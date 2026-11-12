@@ -50,7 +50,7 @@ Scores are from `../ROUTING.md` (files, logic, understanding, judgment, trickine
 
 ---
 
-## [ ] WO-04 [Cline] `bimLyTabs(entries, activeId)`
+## [x] WO-04 [Cline] `bimLyTabs(entries, activeId)`
 
 - **It must:** return a new array `{id, t, label: bimLyLabel(num, name), on: id === activeId}` for each entry, in
   order; `[]` when `entries` is not an array; never change the entries.

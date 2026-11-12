@@ -66,3 +66,18 @@ function bimLyLabel(number, name) {
   }
   return 'Layout';
 }
+
+
+/* WO-04 bimLyTabs: the tab list for all layouts, one tab per entry. */
+function bimLyTabs(entries, activeId) {
+  var out, i, e;
+  if (!(entries instanceof Array)) {
+    return [];
+  }
+  out = [];
+  for (i = 0; i < entries.length; i++) {
+    e = entries[i];
+    out.push({ id: e.id, t: e.t, label: bimLyLabel(e.num, e.name), on: e.id === activeId });
+  }
+  return out;
+}
