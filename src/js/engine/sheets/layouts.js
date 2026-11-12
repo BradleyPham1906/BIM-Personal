@@ -33,3 +33,18 @@ function bimLyNextNumber(numbers, prefix) {
   }
   return prefix + (best + 1);
 }
+
+
+/* WO-02 bimLyNumberValid: a layout number made good, or empty. */
+function bimLyNumberValid(s) {
+  var r;
+  if (typeof s !== 'string') {
+    return '';
+  }
+  s = s.replace(/\s+/g, ' ');
+  s = s.replace(/^\s+|\s+$/g, '');
+  if (s === '' || !/^[A-Za-z0-9 ._-]+$/.test(s)) {
+    return '';
+  }
+  return s.slice(0, 12);
+}

@@ -31,7 +31,7 @@ Scores are from `../ROUTING.md` (files, logic, understanding, judgment, trickine
 
 ---
 
-## [ ] WO-02 [Cline] `bimLyNumberValid(s)`
+## [x] WO-02 [Cline] `bimLyNumberValid(s)`
 
 - **It must:** collapse runs of spaces to one and trim; return `''` when empty or not matching
   `/^[A-Za-z0-9 ._-]+$/`, or when `s` is not a string; else its first 12 characters.
