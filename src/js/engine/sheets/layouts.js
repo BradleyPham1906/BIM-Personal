@@ -48,3 +48,21 @@ function bimLyNumberValid(s) {
   }
   return s.slice(0, 12);
 }
+
+
+/* WO-03 bimLyLabel: a layout's tab label from its number and name. */
+function bimLyLabel(number, name) {
+  var n, m;
+  n = number == null ? '' : String(number).replace(/^\s+|\s+$/g, '');
+  m = name == null ? '' : String(name).replace(/^\s+|\s+$/g, '');
+  if (n !== '' && m !== '') {
+    return n + ' - ' + m;
+  }
+  if (n !== '') {
+    return n;
+  }
+  if (m !== '') {
+    return m;
+  }
+  return 'Layout';
+}

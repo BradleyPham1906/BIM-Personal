@@ -41,7 +41,7 @@ Scores are from `../ROUTING.md` (files, logic, understanding, judgment, trickine
 
 ---
 
-## [ ] WO-03 [Cline] `bimLyLabel(number, name)`
+## [x] WO-03 [Cline] `bimLyLabel(number, name)`
 
 - **It must:** trim both (`null`/`undefined` as `''`); `number + ' - ' + name` when both; else the one there; else `'Layout'`.
 - **Example:** `bimLyLabel(null, '  Site plan ')` returns `'Site plan'`.
