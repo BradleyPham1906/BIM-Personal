@@ -6,3 +6,30 @@
      tab beside Model. This file holds the functions that need nothing of the page or the model: the next number,
      a number made good, a layout's label, the tabs' list, and the numbers used twice. Each is a work order in
      docs/work-orders/v175c/TASKS.md, added below as it is built. */
+
+
+/* WO-01 bimLyNextNumber: the next layout number in one prefix's series. */
+function bimLyNextNumber(numbers, prefix) {
+  var best, i, m, n, re;
+  if (!(numbers instanceof Array)) {
+    return prefix + '101';
+  }
+  re = new RegExp('^' + prefix + '(\\d+)$', 'i');
+  best = null;
+  for (i = 0; i < numbers.length; i++) {
+    if (typeof numbers[i] !== 'string') {
+      continue;
+    }
+    m = numbers[i].replace(/^\s+|\s+$/g, '').match(re);
+    if (m) {
+      n = Number(m[1]);
+      if (best === null || n > best) {
+        best = n;
+      }
+    }
+  }
+  if (best === null || best < 101) {
+    return prefix + '101';
+  }
+  return prefix + (best + 1);
+}

@@ -20,7 +20,7 @@ Scores are from `../ROUTING.md` (files, logic, understanding, judgment, trickine
 
 ---
 
-## [ ] WO-01 [Cline] `bimLyNextNumber(numbers, prefix)`
+## [x] WO-01 [Cline] `bimLyNextNumber(numbers, prefix)`
 
 - **It must:** return `prefix` plus one more than the highest number among the trimmed strings matching
   `new RegExp('^' + prefix + '(\\d+)$', 'i')`; `prefix + '101'` when there is none or the highest is below 101, or
