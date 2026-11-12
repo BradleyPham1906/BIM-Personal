@@ -81,3 +81,38 @@ function bimLyTabs(entries, activeId) {
   }
   return out;
 }
+
+
+/* WO-05 bimLyDupNumbers: the layout numbers used more than once. */
+function bimLyDupNumbers(entries) {
+  var out, i, e, n, key, counts, first;
+  if (!(entries instanceof Array)) {
+    return [];
+  }
+  out = [];
+  counts = {};
+  first = {};
+  for (i = 0; i < entries.length; i++) {
+    e = entries[i];
+    if (e == null) {
+      continue;
+    }
+    n = e.num;
+    if (n == null) {
+      continue;
+    }
+    n = String(n).replace(/^\s+|\s+$/g, '');
+    if (n === '') {
+      continue;
+    }
+    key = n.toLowerCase();
+    if (first[key] === undefined) {
+      first[key] = n;
+    }
+    counts[key] = (counts[key] || 0) + 1;
+    if (counts[key] === 2) {
+      out.push(first[key]);
+    }
+  }
+  return out;
+}

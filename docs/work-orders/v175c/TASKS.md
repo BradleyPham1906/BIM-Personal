@@ -59,7 +59,7 @@ Scores are from `../ROUTING.md` (files, logic, understanding, judgment, trickine
 
 ---
 
-## [ ] WO-05 [Cline] `bimLyDupNumbers(entries)`
+## [x] WO-05 [Cline] `bimLyDupNumbers(entries)`
 
 - **It must:** return each number used by more than one entry (compared trimmed, without case) once, in the order
   in which each one's second use appears, written as first written (trimmed); empty numbers never count; `[]` for
