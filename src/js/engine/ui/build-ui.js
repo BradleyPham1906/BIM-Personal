@@ -57,6 +57,7 @@ import { bimAnimPlay, bimAnimStop } from '../site-analysis/motion.js';
 import { bimDgPropChange, bimDgPropClick } from '../site-analysis/land-use.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimHandleImportFile } from '../io/import-entry.js';
+import { bimSkSet } from '../render/surface-kinds.js';
 import { bimRvProp } from '../render/rendered-view.js';
 import { bimFindSearch } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
@@ -86,9 +87,8 @@ import {
   bimSheetDblClick, bimSheetPointerDown, bimSheetPointerMove, bimSheetPointerUp, bimSheetWheel
 } from '../sheets/viewports.js';
 import { bimBrowserToggle } from './project-browser.js';
-import {
-  A3D_LT_EDITING, bimLayoutNew, bimLayoutRename, bimLayoutTabMenu, bimLtMenuClose
-} from '../sheets/layout-tabs.js';
+import { A3D_LT_EDITING, bimLayoutRename, bimLayoutTabMenu, bimLtMenuClose } from '../sheets/layout-tabs.js';
+import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
 import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
 import { a3dToast, objById } from '../bim/csg-booleans.js';
@@ -168,12 +168,12 @@ import { size } from './canvas-size.js';
         '</div>'+
         '<div class="a3d-palhd a3d-palhd2">Project Browser'+
           '<span class="a3d-palbtns">'+
-            '<button class="a3d-palbtn" id="a3d-viewsave" title="Save current camera as a named view">+View</button>'+
-            '<button class="a3d-palbtn" id="a3d-sheetadd" title="New Sheet">+Sht</button>'+
-            '<button class="a3d-palbtn" id="a3d-lvladd" title="Add Level">+Lvl</button>'+
-            '<button class="a3d-palbtn" id="a3d-bldadd" title="Add Building">+Bldg</button>'+
-            '<button class="a3d-palbtn" id="a3d-famsave" title="Save selection as a Family">+Fam</button>'+
-            '<button class="a3d-palbtn" id="a3d-famimport" title="Import OBJ/STL as a Family">Imp</button>'+
+            '<button class="a3d-palbtn" id="a3d-viewsave" title="Save current camera as a named view">+ View</button>'+
+            '<button class="a3d-palbtn" id="a3d-sheetadd" title="New Sheet">+ Sheet</button>'+
+            '<button class="a3d-palbtn" id="a3d-lvladd" title="Add Level">+ Level</button>'+
+            '<button class="a3d-palbtn" id="a3d-bldadd" title="Add Building">+ Building</button>'+
+            '<button class="a3d-palbtn" id="a3d-famsave" title="Save selection as a Family">+ Family</button>'+
+            '<button class="a3d-palbtn" id="a3d-famimport" title="Import OBJ/STL as a Family">Import</button>'+
           '</span>'+
         '</div>'+
         '<input type="file" id="a3d-famfilein" accept=".obj,.stl,.skp" style="display:none">'+
@@ -904,6 +904,7 @@ import { size } from './canvas-size.js';
         var mk=mp.getAttribute('data-propmodel'),mv=mp.value;
         if(mk==='truenorth'){bimSetTrueNorth(mv);return;}   /* __acad3dV103 */
         if(mk==='sunlat'||mk==='sunlon'||mk==='suntz'||mk==='sundate'||mk==='suntime'||mk==='sundst'){bimSetSun(mk.slice(3),mv);return;}   /* __acad3dV107; __acad3dV171d: sundst */
+        if(mk==='colours'){bimSkSet(mv);refreshProps();return;}   /* __acad3dV197 */
         if(mk==='rendered'||mk.indexOf('rv')===0){bimRvProp(mk,mv);return;}   /* __acad3dV194: this browser's display, not the project's */
         if(mk==='project'){A3D.titleBlock.project=mv;}
         else if(mk==='client'){A3D.titleBlock.client=mv;}
@@ -1014,11 +1015,12 @@ import { size } from './canvas-size.js';
         if(!tab||A3D_LT_EDITING)return;
         var k=tab.getAttribute('data-lt');
         if(k==='model')bimShowModel();
-        else if(k==='new')bimLayoutNew();
+        else if(k==='new'){var r=tab.getBoundingClientRect();bimLayoutAddMenu(r.left,r.top-4);}   /* __acad3dV175c: + Layout */
         else if(k==='sheet')bimActivateView('sheet',tab.getAttribute('data-ltsheet'));
+        else if(k==='board')bimPresOpenBoard(tab.getAttribute('data-ltsheet'));
       });
       ltBox.addEventListener('dblclick',function(ev){
-        var tab=ev.target&&ev.target.closest?ev.target.closest('[data-lt="sheet"]'):null;
+        var tab=ev.target&&ev.target.closest?ev.target.closest('[data-lt="sheet"],[data-lt="board"]'):null;
         if(tab&&!A3D_LT_EDITING){ev.preventDefault();bimLayoutRename(tab.getAttribute('data-ltsheet'));}
       });
       ltBox.addEventListener('contextmenu',function(ev){

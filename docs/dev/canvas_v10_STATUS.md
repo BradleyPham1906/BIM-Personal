@@ -16808,6 +16808,28 @@ with the viewport as an object, in steps; D3's quick fixes first.
   through `__a3dSnapSet`). Browser check `tests/e2e/bim_phase175c_drafting_aids_check.mjs`, 10 of 10; unit tests 214
   of 214. Not run: the full regression.
 
+### V175c step 1: one list of layouts (2026-11-13)
+
+Spec and work orders `docs/work-orders/v175c/` (the owner's D5, D6, D7). WO-01 to WO-05 by Cline (the five pure
+functions of `sheets/layouts.js`: the next number, a number made good, a label, the tabs, numbers used twice; all
+19 cases passing at review, none changed; committed on Claude's branch, since the PC was on it, not through the
+gate). WO-06 by Claude:
+
+- **One series (D6).** A board has a number (`board.num`, kept by `bimBrdKeep`). A board without one (every board
+  made before V175c, and each new one) is given the next, after the sheets', in the set's order (`bimPresData`,
+  `bimLyGiveNums`), not as an undo step. `bimNextSheetNumber` reads the same series.
+- **The tabs beside Model** list every layout of the set, sheets and boards (`bimLyEntries`, `bimLyTabs`), each
+  "A101 - Site plan"; a board's tab opens the board, its double-click renumbers it (`bimBoardSetNum`, one undo
+  step; a bad number changes nothing), and its right-click has Renumber and the board's own menu.
+- **One + Layout (D5):** the tabs' + and the Presentation panel's button: Drawing sheet, Board, or a site analysis
+  board. + Page and + Board are gone. A number used twice is said in the panel.
+- **Found by the browser check, and fixed:** the tabs were not redrawn when a board was added, opened or closed
+  (they had only listed sheets); `bimPresPanelRefresh` now draws them too (`bimLayoutTabsDraw`).
+- **Checks.** Unit tests 245 of 245 (`tests/unit/layouts.test.mjs`, the work orders' 19 and WO-06's); `npm run
+  check`; the browser check `tests/e2e/bim_phase175c_layouts_check.mjs`, 16 of 16. Not run: the full regression.
+- **Open, for step 2:** with a board open over a sheet, the status bar still says PAPER and the sheet's hint; one
+  editor (step 2) removes the two views.
+
 ## Phase 194 (V194) - The rendered view: the model in daylight
 
 `RENDER`, or Properties > View > Display > Rendered, shows the model lit by the sun and the sky, with soft shadows,
@@ -16867,3 +16889,43 @@ IFC class; storeys as levels; GlobalId, storey and property sets in Properties.
 - Checks: syntax, `npm run modules`, the build, `npm run check`, `tools/check_runtime.py`, `npm test` 217 of 217
   (3 new: a hand-written IFC4 wall with an opening, storey and property set). Not run: the app's own browser check.
   Node timings through the full read: FZK-Haus 0.2 s, dental_clinic 0.8 s, schependomlaan 1.5 s, advanced_model 2.7 s.
+
+## Phase 197 (V197) - colours by surface kind
+
+View, Colours: own colours, Study model or Natural (the owner's choice of both, 2026-11-12), saved with the project.
+Roofs, walls, ground, water, trees and BIM and IFC elements by type, in both views.
+
+- Research: `docs/research/research-surface-kinds.md`.
+- `render/surface-kinds.js`; `render/gpu-batches.js` gives a map or city building a second table row for its roof
+  (`B.roof`, apart from `B.slots`), its upward triangles (normal's up part over 0.25) on that row; `gpu-pick.js` reads
+  it; `rendered-scene.js` includes it in a chunk's signature; terrain and the older paths take the palette after the lens.
+- Found: the face rule cannot apply to BIM or IFC elements (a wall's top looks up); they are coloured whole.
+- Checks: syntax, `npm run modules`, the build, `npm run check`, `npm test` 224 of 224 (7 new). Not run: the app's
+  own browser check.
+
+## Phase 198 (V198) - the map in the rendered view
+
+The basemap on the ground and draped on a terrain in the rendered view, lit and shadowed; the shaded view's tiles.
+
+- Research: `docs/research/research-rendered-map.md`.
+- `render/rendered-map.js` (new): the frame's map (asks for tiles, records `lastMapDrawn` as `'rendered'`, evicts:
+  the rendered view skips WebGL, where that used to happen), the atlas layout, the ground's squares, the drape's u, v.
+- `render/rendered-scene.js`: `bimRvPlan(edges, view)` adds the ground map and the drape; `rendered-view.js` passes
+  the view and the ground colour; `rendered-core.js` makes the map mesh (CanvasTexture, sRGB, not flipped) and frees
+  its material and texture; sky, ground and ground map drawn first in that order.
+- Found in the browser: the ground map lost the depth test to the ground disc at low angles (white streaks); now it
+  neither tests nor writes depth. It does not fog.
+- Checks: syntax, `npm run modules`, the build, `npm run check`, `npm test` 229 of 229 (5 new), the browser check 12 of 12.
+
+## Phase 199 (V199) - the interface pass
+
+A walkthrough on desktop, tablet and phone (`tests/e2e/bim_ui_walkthrough.mjs`); the owner chose three groups of fixes.
+
+- Research: `docs/research/research-ui-pass.md` (findings F1 to F8).
+- CSS: the status bar and the dock row scroll rather than cut (`engine-chrome.css`), under 1280 px the coordinates and
+  some words go; a scrolling docked left panel keeps its content inside its scroll bar, dark (`top-bar-start.css`);
+  the layers' List by dark (`layers-presentation.css`); a usage's figures under its name (`properties-analyze.css`,
+  `properties/usages.js`).
+- Notices (`a3dToast`, `bim/csg-booleans.js`; `left-shell.css`) at the top of the drawing area.
+- Project Browser buttons in words (`ui/build-ui.js`, `sheets/presentation-panel.js`).
+- Checks: syntax, `npm run modules`, the build, `npm run check`, `npm test` 250 of 250, the walkthrough re-run.

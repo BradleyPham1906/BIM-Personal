@@ -6,55 +6,56 @@
      tab beside Model. This file holds the functions that need nothing of the page or the model: the next number,
      a number made good, a layout's label, the tabs' list, and the numbers used twice. Each is a work order in
      docs/work-orders/v175c/TASKS.md, added below as it is built. */
-
-
-/* WO-01 bimLyNextNumber: the next layout number in one prefix's series. */
+/* WO-01 bimLyNextNumber(numbers, prefix): the next layout number in a series */
 function bimLyNextNumber(numbers, prefix) {
-  var best, i, m, n, re;
+  var re, i, s, m, n, best;
   if (!(numbers instanceof Array)) {
     return prefix + '101';
   }
   re = new RegExp('^' + prefix + '(\\d+)$', 'i');
-  best = null;
-  for (i = 0; i < numbers.length; i++) {
-    if (typeof numbers[i] !== 'string') {
+  best = 0;
+  for (i = 0; i < numbers.length; i += 1) {
+    s = numbers[i];
+    if (typeof s !== 'string') {
       continue;
     }
-    m = numbers[i].replace(/^\s+|\s+$/g, '').match(re);
+    s = s.replace(/^\s+|\s+$/g, '');
+    m = s.match(re);
     if (m) {
-      n = Number(m[1]);
-      if (best === null || n > best) {
+      n = parseInt(m[1], 10);
+      if (n > best) {
         best = n;
       }
     }
   }
-  if (best === null || best < 101) {
+  if (best === 0) {
     return prefix + '101';
   }
-  return prefix + (best + 1);
+  n = best + 1;
+  if (n < 101) {
+    n = 101;
+  }
+  return prefix + n;
 }
-
-
-/* WO-02 bimLyNumberValid: a layout number made good, or empty. */
+/* WO-02 bimLyNumberValid(s): a layout number made good */
 function bimLyNumberValid(s) {
-  var r;
+  var t;
   if (typeof s !== 'string') {
     return '';
   }
-  s = s.replace(/\s+/g, ' ');
-  s = s.replace(/^\s+|\s+$/g, '');
-  if (s === '' || !/^[A-Za-z0-9 ._-]+$/.test(s)) {
+  t = s.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  if (t === '' || !/^[A-Za-z0-9 ._-]+$/.test(t)) {
     return '';
   }
-  return s.slice(0, 12);
+  return t.slice(0, 12);
 }
-
-
-/* WO-03 bimLyLabel: a layout's tab label from its number and name. */
+/* WO-03 bimLyLabel(number, name): a layout's tab label */
 function bimLyLabel(number, name) {
   var n, m;
-  n = number == null ? '' : String(number).replace(/^\s+|\s+$/g, '');
-  m = name == null ? '' : String(name).replace(/^\s+|\s+$/g, '');
+  n = number === null || number === undefined ? '' : String(number);
+  m = name === null || name === undefined ? '' : String(name);
+  n = n.replace(/^\s+|\s+$/g, '');
+  m = m.replace(/^\s+|\s+$/g, '');
   if (n !== '' && m !== '') {
     return n + ' - ' + m;
   }
@@ -66,53 +67,57 @@ function bimLyLabel(number, name) {
   }
   return 'Layout';
 }
-
-
-/* WO-04 bimLyTabs: the tab list for all layouts, one tab per entry. */
+/* WO-04 bimLyTabs(entries, activeId): the layout tabs list */
 function bimLyTabs(entries, activeId) {
   var out, i, e;
   if (!(entries instanceof Array)) {
     return [];
   }
   out = [];
-  for (i = 0; i < entries.length; i++) {
+  for (i = 0; i < entries.length; i += 1) {
     e = entries[i];
-    out.push({ id: e.id, t: e.t, label: bimLyLabel(e.num, e.name), on: e.id === activeId });
+    out.push({id: e.id, t: e.t, label: bimLyLabel(e.num, e.name), on: e.id === activeId});
   }
   return out;
 }
-
-
-/* WO-05 bimLyDupNumbers: the layout numbers used more than once. */
+/* WO-05 bimLyDupNumbers(entries): numbers used by more than one layout */
 function bimLyDupNumbers(entries) {
-  var out, i, e, n, key, counts, first;
+  var out, i, e, s, key, first, count, dupOrder, j, dupKey;
   if (!(entries instanceof Array)) {
     return [];
   }
-  out = [];
-  counts = {};
-  first = {};
-  for (i = 0; i < entries.length; i++) {
+  first = Object.create(null);
+  count = Object.create(null);
+  dupOrder = [];
+  for (i = 0; i < entries.length; i += 1) {
     e = entries[i];
-    if (e == null) {
+    if (e === null || e === undefined) {
       continue;
     }
-    n = e.num;
-    if (n == null) {
+    s = e.num;
+    if (typeof s !== 'string') {
       continue;
     }
-    n = String(n).replace(/^\s+|\s+$/g, '');
-    if (n === '') {
+    s = s.replace(/^\s+|\s+$/g, '');
+    if (s === '') {
       continue;
     }
-    key = n.toLowerCase();
-    if (first[key] === undefined) {
-      first[key] = n;
+    key = s.toLowerCase();
+    if (count[key] === undefined) {
+      first[key] = s;
+      count[key] = 1;
+    } else {
+      count[key] += 1;
+      if (count[key] === 2) {
+        dupOrder.push(key);
+      }
     }
-    counts[key] = (counts[key] || 0) + 1;
-    if (counts[key] === 2) {
-      out.push(first[key]);
-    }
+  }
+  out = [];
+  for (j = 0; j < dupOrder.length; j += 1) {
+    dupKey = dupOrder[j];
+    out.push(first[dupKey]);
   }
   return out;
 }
+export { bimLyDupNumbers, bimLyLabel, bimLyNextNumber, bimLyNumberValid, bimLyTabs };

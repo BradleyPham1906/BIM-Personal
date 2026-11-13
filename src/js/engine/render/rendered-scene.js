@@ -6,7 +6,9 @@ import { bimTerrainSuperseded } from '../terrain/grading.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { bimAwCtxCol } from '../site-analysis/analysis-workspace.js';
 import { bimGlProjMatrix, bimHexToRgb } from './webgl.js';
+import { bimSkCol } from './surface-kinds.js';
 import { bimSceneSync } from './gpu-batches.js';
+import { bimRvMapDrape, bimRvMapFlatItem, bimRvMapFrame } from './rendered-map.js';
 import { bimSunVector } from '../site/shadows.js';
 
 
@@ -27,10 +29,20 @@ import { bimSunVector } from '../site/shadows.js';
     if(s){r=r*0.55+s[0]*0.45;g=g*0.55+s[1]*0.45;b=b*0.55+s[2]*0.45;}
     return [bimRvLin(r),bimRvLin(g),bimRvLin(b)];
   }
+  /* what an object looks like: glass for a window, metal for steel or aluminium, matte otherwise  __acad3dV194 */
+  function bimRvLook(o){
+    var m;
+    if(!o||!o.bim)return 'matte';
+    if(o.bim.type==='window')return 'glass';
+    m=o.bim.material||'';
+    if(/steel|metal|alumin/i.test(m))return 'metal';
+    return 'matte';
+  }
   /* what a chunk looks like now, in a few characters: its triangles' version and every row of its objects */
   function bimRvChunkSig(B,c){
     var d=B.data,h=0,i,o,k;
-    for(i=0;i<c.ids.length;i++){o=B.slots[c.ids[i]]*8;for(k=0;k<8;k++)h=(h*31+Math.round(d[o+k]*1000))|0;}
+    for(i=0;i<c.ids.length;i++){o=B.slots[c.ids[i]]*8;for(k=0;k<8;k++)h=(h*31+Math.round(d[o+k]*1000))|0;
+      if(B.roof&&B.roof.hasOwnProperty(c.ids[i])){o=B.roof[c.ids[i]]*8;for(k=0;k<8;k++)h=(h*31+Math.round(d[o+k]*1000))|0;}}   /* __acad3dV197 */
     return c.ver+':'+c.ids.length+':'+h;
   }
   /* a chunk's triangles for the picture: world positions and linear colours, the opaque ones and the see-through
@@ -76,7 +88,7 @@ import { bimSunVector } from '../site/shadows.js';
       if(tin.P[i][0]>box[3])box[3]=tin.P[i][0];if(tin.H[i]>box[4])box[4]=tin.H[i];if(tin.P[i][1]>box[5])box[5]=tin.P[i][1];
     }
     sel=(o.id===A3D.sel||(A3D.selSet&&A3D.selSet.indexOf(o.id)>=0));
-    hx=sel?'#4ea1ff':(bimAwCtxCol(o)||o.col||'#b08559');
+    hx=sel?'#4ea1ff':(bimAwCtxCol(o)||bimSkCol(o)||o.col||'#b08559');   /* __acad3dV197 */
     return {key:'t'+o.id,sig:tin.tris.__rv+':'+tin.H.length+':'+h+':'+hx,terrain:tin,col:hx,box:box};
   }
   function bimRvTerrainArrays(it){
@@ -98,8 +110,10 @@ import { bimSunVector } from '../site/shadows.js';
   }
   /* the frame's part: the description brought up to date, and what the picture is made of: a part for each chunk and
      each terrain shown, each with a key and its look in a few characters, the box of them all, the faces */
-  function bimRvPlan(edges){
-    var F=bimSceneSync(),B=F.S,items=[],box=null,i,c,o,t,nt=0;
+  function bimRvPlan(edges,view){
+    var F=bimSceneSync(),B=F.S,items=[],box=null,i,c,o,t,nt=0,M=null,mf,dr;
+    /* __acad3dV198: the map, when the view is given (the frame's, not a test's): on the ground and draped */
+    if(view){M=bimRvMapFrame(view.V,view.W,view.H,view.bg);mf=M?bimRvMapFlatItem(M):null;if(mf)items.push(mf);}
     for(i=0;i<B.chunks.length;i++){
       c=B.chunks[i];
       if(!c.rv)c.rv=++BIM_RV_SEQ;
@@ -110,13 +124,16 @@ import { bimSunVector } from '../site/shadows.js';
       o=A3D.objs[i];
       if(o.t!=='terrain'||!o.survey||!bimLayerShown(o)||bimTerrainSuperseded(o))continue;
       t=bimRvTerrainItem(o);
+      if(t&&M){dr=bimRvMapDrape(o,M,t.col);if(dr){t.drape=dr;t.sig+='|'+dr.sig;}}   /* __acad3dV198 */
       if(t){items.push(t);box=bimRvBoxAdd(box,t.box);nt++;}
     }
-    return {S:B,items:items,box:box,totalFaces:F.totalFaces,terrains:nt,edges:!!edges};
+    return {S:B,items:items,box:box,totalFaces:F.totalFaces,terrains:nt,edges:!!edges,map:M?M.drawn:0};
   }
   /* the arrays of one of the plan's parts, asked for only when the part is new or looks different */
   function bimRvBuild(plan,it){
     if(it.chunk)return bimRvChunkArrays(plan.S,it.chunk,plan.edges);
+    if(it.map)return {map:it.map};   /* __acad3dV198 */
+    if(it.terrain&&it.drape){var A=bimRvTerrainArrays(it);return {map:{flat:false,pos:A.op.pos,uv:it.drape.uv,n:A.op.n,atlas:it.drape.atlas}};}
     if(it.terrain)return bimRvTerrainArrays(it);
     return null;
   }

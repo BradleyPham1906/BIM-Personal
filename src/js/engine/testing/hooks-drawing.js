@@ -66,7 +66,10 @@ import {
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
 import {
-  A3D_CULL, A3D_GL_BATCH, A3D_SCENE, bimSceneRelease, setA3D_CULL, setA3D_GL_BATCH
+  BIM_SK_PAL, bimSkCol, bimSkKey, bimSkPalette, bimSkRoofy, bimSkSet
+} from '../render/surface-kinds.js';
+import {
+  A3D_CULL, A3D_GL_BATCH, A3D_SCENE, bimSceneRelease, bimSceneSync, setA3D_CULL, setA3D_GL_BATCH
 } from '../render/gpu-batches.js';
 import { A3D_PICK_GPU, setA3D_PICK_GPU } from '../render/gpu-pick.js';
 import {
@@ -74,8 +77,12 @@ import {
   bimRvSunDisc, bimRvUnit
 } from '../render/rendered-core.js';
 import {
-  bimRvBoxAdd, bimRvChunkArrays, bimRvChunkSig, bimRvLin, bimRvRowColour, bimRvTerrainArrays, bimRvTerrainItem
+  bimRvBoxAdd, bimRvBuild, bimRvChunkArrays, bimRvChunkSig, bimRvLin, bimRvPlan, bimRvRowColour,
+  bimRvTerrainArrays, bimRvTerrainItem
 } from '../render/rendered-scene.js';
+import {
+  bimRvMapCanvas, bimRvMapDrape, bimRvMapFlatItem, bimRvMapFrame, bimRvMapLayout, bimRvMapTilesSig, bimRvMapUV
+} from '../render/rendered-map.js';
 import {
   A3D_RV, BIM_RV_FILE, BIM_RV_KEY, BIM_RV_SRI, BIM_RV_VER, bimRvDrop, bimRvLoad, bimRvSetOn, bimRvSetting,
   bimRvSettings, bimRvSources, bimRvStateText
@@ -84,8 +91,8 @@ import {
   A3D_GPU, bimBenchmark, bimGpuCompare, bimGpuPref, bimGpuStart, bimGraphicsLabel, bimGraphicsSet,
   bimRenderBench, bimStressModel
 } from '../render/webgpu.js';
-import { A3D_MAP, bimMapDrop } from '../map/map-tiles.js';
-import { paint } from '../map/terrain-3d.js';
+import { A3D_MAP, bimMapDrop, bimMapTileCorners, bimMapTileUrl } from '../map/map-tiles.js';
+import { bimDrapeTiles, bimTerrainMeshData, paint } from '../map/terrain-3d.js';
 import { bimAnnotGripPoints } from '../annotation/annotation-grips.js';
 import { bimShortcutGroups } from '../ui/shortcuts.js';
 import { bimGizmoWantsKey } from '../gizmo/gizmo-handles.js';
@@ -393,6 +400,15 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       sun:R.sun?R.sun.text:null,sky:R.sky?R.sky.n:null,info:R.info,canvas:!!R.cv,text:bimRvStateText()};
   };
   window.__a3dRenderedSet=function(k,v){return bimRvSetting(k,v);};
+  /* __acad3dV198: the map in the rendered view */
+  window.__acad3dV198='rvmap,rvdrape,atlas';
+  window.__a3dRvMap={layout:bimRvMapLayout,uv:bimRvMapUV,frame:bimRvMapFrame,flat:bimRvMapFlatItem,drape:bimRvMapDrape,
+    canvas:bimRvMapCanvas,tilesSig:bimRvMapTilesSig,plan:bimRvPlan,build:bimRvBuild,meshData:bimTerrainMeshData,drapeTiles:bimDrapeTiles,
+    corners:bimMapTileCorners,tileUrl:bimMapTileUrl};
+  /* __acad3dV197: colours by surface kind */
+  window.__acad3dV197='colours,study,natural,roofrows,kinds';
+  window.__a3dKinds={pal:BIM_SK_PAL,key:bimSkKey,col:bimSkCol,roofy:bimSkRoofy,set:bimSkSet,palette:bimSkPalette,
+    sync:bimSceneSync,scene:function(){return A3D_SCENE;}};
   /* __acad3dV196: full IFC import */
   window.__acad3dV196='ifcin,ccifc,manifold,openings,storeys,psets,ifcclasslayers';
   window.__a3dIfc={importBuffer:bimIfcImportBuffer,read:bimIfcRead,meshParts:bimIfcMeshParts,storeys:bimIfcStoreys,containers:bimIfcContainers,
