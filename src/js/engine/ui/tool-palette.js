@@ -3,6 +3,7 @@ import { cancelSketch, setNav } from '../drawing/plan-mode-sketch.js';
 import { bimFileNotWork } from '../io/file-save.js';
 import { bimWireLayersPanel } from '../layers/analysis-data-rows.js';
 import { bimAwTab } from '../site-analysis/analysis-workspace.js';
+import { bimCraftAppTab } from '../bim/bimcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFrameBounds, bimWorldBounds } from './chrome-framing.js';
 import {
@@ -298,6 +299,7 @@ import { bimRunAct } from './dock-tooltips.js';
     try{bimCleanShell();}
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
+    bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
     return true;
   }
   function bimBuildShell(){
@@ -318,6 +320,8 @@ import { bimRunAct } from './dock-tooltips.js';
       bimRailIcon('assets')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="analyze" data-short="Analyze" title="Analyze" aria-label="Analyze">'+   /* __acad3dV141 */
       bimRailIcon('analyze')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="bimcraft" data-short="BimCraft" title="BimCraft: the whole BIM authoring app, as a mode" aria-label="BimCraft">'+   /* __acad3dV309 */
+      bimRailIcon('bimcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+

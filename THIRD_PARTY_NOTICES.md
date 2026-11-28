@@ -254,6 +254,19 @@ decoder (`examples/jsm/libs/meshopt_decoder.module.js`, MIT, Copyright (c) 2016-
 three.js ships them, from https://github.com/google/draco, under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). They are fetched only to read a Draco-compressed glTF file.
 
+## BimCraft's browser edition 0.11.0 (V309)
+
+`runtime/bimcraft-app/0.11.0/` is the browser edition of BimCraft 0.11.0, `bimcraft-browser-edition-v0.11.0.zip` from
+the release `bimcraft-v0.11.0` of https://github.com/getcadcraft/bimcraft (SHA-256
+5430bea9cd230633c77adb4ab559ba32b43ab77bad341adaced0563c75f2f3bf), under the Apache License, Version 2.0. Its files are
+copied byte for byte by `tools/bimcraft/copy_edition.py`, except the language files of the 75 languages other than
+English, and two edits to `index.html` (the language list, and the "Save for offline" list without the files left out);
+`FILES.json` there records every file and index.html's original SHA-256. Its LICENSE, NOTICE, PROVENANCE.md,
+TRADEMARKS.md and THIRD_PARTY.md ship beside it, unchanged: THIRD_PARTY.md names each library it carries and its licence
+(MIT, ISC, BSD-3-Clause and Apache-2.0; OFL-1.1 for the Liberation Sans and Archivo fonts; the Unlicense for
+robust-predicates; PSF-2.0 for CPython as WebAssembly). "BimCraft" and "CadCraft" are their owner's names, used here only
+to say whose program this is (TRADEMARKS.md).
+
 ## cc-ifc, BimCraft's IFC engine, and Manifold (V196)
 
 `vendor/cc-ifc/ifc/` is `app/ifc/` of https://github.com/getcadcraft/bimcraft at commit cfbd948, unchanged, under the

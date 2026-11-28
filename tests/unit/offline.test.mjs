@@ -53,6 +53,8 @@ test('the worker answers the page and the bundles from its cache, the runtime fr
   assert.equal(W.bimSwRoute(s + '?open=1', s, 'GET', 'navigate'), 'page');
   assert.equal(W.bimSwRoute(s + 'docs/index.html', s, 'GET', 'navigate'), null, 'the guide is in scope but not ours');
   assert.equal(W.bimSwRoute(s + 'v/v171/index.html', s, 'GET', 'navigate'), null);
+  assert.equal(W.bimSwRoute(s + 'runtime/bimcraft-app/0.11.0/assets/js/i18n.js', s, 'GET', 'no-cors'), null, 'V309: BimCraft caches itself');
+  assert.equal(W.bimSwRoute(s + 'runtime/three/x.js', s, 'GET', 'no-cors'), 'runtime');
   assert.equal(W.bimSwRoute(s + 'canvas_v10.html', s, 'GET', 'navigate'), null);
   assert.equal(W.bimSwRoute(s + 'app/engine.js?v=a3ad3b63adc9', s, 'GET', 'no-cors'), 'app');
   assert.equal(W.bimSwRoute(s + 'runtime/pyodide/pyodide.asm.wasm', s, 'GET', 'cors'), 'runtime');

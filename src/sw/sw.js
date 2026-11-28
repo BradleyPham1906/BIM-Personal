@@ -21,6 +21,7 @@ function bimSwRoute(url, scope, method, mode) {
   var path = url.slice(scope.length).replace(/[?#].*$/, '');
   if (mode === 'navigate') return (path === '' || path === 'index.html') ? 'page' : null;
   if (/^app\/[^\/]+$/.test(path)) return 'app';
+  if (/^runtime\/bimcraft-app\//.test(path)) return null;   /* V309: BimCraft's edition (73 MB) has its own "Save for offline" */
   if (/^runtime\//.test(path)) return 'runtime';
   return null;
 }

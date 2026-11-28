@@ -15,7 +15,7 @@ suites are in `tests/e2e/`.
     docs/            the user guide (built *.html, its src/ and data/), published on Pages
     docs/dev/        PIPELINE.md, CLAUDE_INSTRUCTIONS.md, the engineering log canvas_v10_STATUS.md
     docs/research/   each phase's research note, plans, experiments
-    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-ifc (V196), cc-dwg (V252), OpenCASCADE (V264), occt-import-js (V270), pinned
+    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-ifc (V196), cc-dwg (V252), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), pinned
     vendor/          third-party sources the vendored builds come from
     canvas_v10.html  the build output (committed: Pages and offline use)
 
@@ -224,7 +224,8 @@ browser suites, Pages and offline use read it.
 An open-source library may ship in the app when all of these hold:
 
 - **License:** compatible with distributing this Apache-2.0 repository: MIT, BSD, ISC, Apache-2.0,
-  MPL-2.0, or LGPL kept as its own replaceable file. GPL or AGPL only as a separate program (the
+  MPL-2.0, zlib (the owner, 2026-11-28: pako inside That Open), OFL-1.1 for fonts, the Unlicense, PSF-2.0
+  (the owner, 2026-11-28: inside BimCraft's browser edition, V309), or LGPL kept as its own replaceable file. GPL or AGPL only as a separate program (the
   owner, 2026-11-13, `docs/research/research-ifcopenshell-app.md` D1): its own unchanged file under
   `runtime/`, run only inside the Python worker, reached only by messages, never joined into the app's
   own code or `canvas_v10.html`; the app must work without it (IfcOpenShell's wheel, which contains
