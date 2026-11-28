@@ -15,3 +15,7 @@ body.light-theme .a3d-design{--ink:#1a1d22;--ink-2:#555c66;--line:#9aa1ab;--grid
 .a3d-dsn-side td{padding:2px 6px 2px 0}
 .a3d-dsn-side summary span{opacity:.6}
 @media (pointer:coarse){.a3d-design .a3d-rvw-bar select{min-height:40px}}
+/* __acad3dV309: BimCraft whole (bim/bimcraft-app.js), its edition in a frame under the Review view's bar */
+.a3d-bca .a3d-bca-name{align-self:center;margin-right:8px}
+.a3d-bca .a3d-bca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-bca .a3d-rvw-status a{color:inherit}

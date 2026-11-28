@@ -76,6 +76,9 @@ import { bimTorCompare, bimTorGuidValid } from '../io/ifc-review.js';
 import { A3D_TOE, bimToeLoad, bimToeRead } from '../io/thatopen-runtime.js';
 import { A3D_RVW } from '../io/thatopen-review.js';
 import { A3D_DSN } from '../bim/bimcraft-design.js';
+import {
+  A3D_BCA, bimCraftAppBring, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend
+} from '../bim/bimcraft-app.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
 import {
@@ -447,6 +450,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV308: Design (bim/bimcraft-design.js) */
   window.__acad3dV308='design,bimcraft,planview,drawingset';
   window.__a3dDesign=function(){return A3D_DSN;};
+  /* __acad3dV309: BimCraft whole (bim/bimcraft-app.js) */
+  window.__acad3dV309='bimcraft,edition,handoff';
+  window.__a3dBimCraft={state:function(){return A3D_BCA;},send:bimCraftAppSend,bring:bimCraftAppBring,put:bimCraftAppPut,load:bimCraftAppLoad};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},use:bimIfcEngineUse,
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

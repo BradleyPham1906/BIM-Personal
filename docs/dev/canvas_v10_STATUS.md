@@ -17036,3 +17036,19 @@ reuse the codes, dont write new stuff". Research: `docs/research/research-bimcra
   console errors from file:// (Design takes Manifold only over http).
 - Checks: `npm test` 521 of 521, `npm run check`, check_runtime, e05 11 of 11, `tests/e2e/bim_phase308_design_check.mjs`
   17 of 17 and the Review check 21 of 21 (http and file://).
+
+## Phase 309 (V309) - BIMCRAFT, the whole of BimCraft in the app
+
+The owner, 2026-11-28: "no i want everything and dont want you to skip things like that. i want all those files"; then
+everything with English help, the OFL-1.1, Unlicense and PSF-2.0 libraries allowed, web only.
+Research: `docs/research/research-bimcraft-gap.md` part 5, e06.
+- `runtime/bimcraft-app/0.11.0`: BimCraft's browser edition 0.11.0, 2,275 of its 4,905 files (73 MB; the other 75
+  languages left out), copied by `tools/bimcraft/copy_edition.py` from the release zip pinned by SHA-256, pinned file by
+  file in its `FILES.json`, which `runtime/MANIFEST.json` pins ("tree"; `tools/check_runtime.py` reads it).
+- BIMCRAFT (`bim/bimcraft-app.js`): the edition in a frame on the app's origin; Send our model (IFC by IfcOpenShell,
+  handed by BimCraft's handoff protocol); Bring into our model (BimCraft's Save as IFC caught, through the app's import,
+  a second replacing the first); Close keeps the session; from file:// it says it runs from the web version.
+- Found by the browser check and fixed: BimCraft's hardware report to getcadcraft.com (on by default in a browser) starts
+  off through its own setting. The app's service worker leaves `runtime/bimcraft-app/` to the network.
+- Checks: `npm test` 524 of 524, `npm run check`, check_runtime (2,337 files), `copy_edition.py --check`,
+  `tests/e2e/bim_phase309_bimcraft_check.mjs` 11 of 11 (http) and 3 of 3 (file://).

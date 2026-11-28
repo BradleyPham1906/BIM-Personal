@@ -1,0 +1,151 @@
+import { bimLbBase } from '../ladybug/runtime.js';
+import { bimIfcImportBuffer } from '../io/ifc-full.js';
+import { bimIfcExportText } from '../io/ifcos-worker.js';
+import { bimDsnDropSent } from './bimcraft-design.js';
+import { a3dToast } from './csg-booleans.js';
+
+/* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
+   2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
+   the other languages (runtime/bimcraft-app/0.11.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
+   app's own origin: every one of its tools, panels and add-ons, as BimCraft ships them.
+   - Send our model: the model as IFC (bimIfcExportText) handed to BimCraft by its own protocol (handoff.js: IndexedDB
+     "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
+   - Bring into our model: BimCraft's own Save as IFC, caught as it downloads, brought in by the app's IFC import; a
+     second bring replaces the first (the elements keep their file's name, bim.file).
+   - Close hides the frame and keeps BimCraft's session; BIMCRAFT again shows it as it was.
+   Over http(s) only: BimCraft is ES modules and import maps, which a file:// page cannot load (the owner, 2026-11-28,
+   "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
+var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'bim-personal',hw:'cc-hw-share',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null};
+
+/* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
+/* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
+function bimCraftAppUrl(protocol,base,id){
+  var p=String(protocol||'');
+  if(p!=='http:'&&p!=='https:')return null;
+  return String(base)+BIM_CRAFT_APP.dir+BIM_CRAFT_APP.page+(id?'?handoff='+id:'');
+}
+/* a version-4 UUID from 16 random bytes, as handoff.js makes one (its ID_RE accepts it) */
+function bimCraftAppId(bytes){
+  var b=[],i,h='';
+  for(i=0;i<16;i++)b.push(bytes[i]&255);
+  b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+  for(i=0;i<16;i++)h+=('0'+b[i].toString(16)).slice(-2);
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+/* the record handoff.js's takeHandoff reads */
+function bimCraftAppRecord(file,name,now){
+  return {file:file,name:String(name),from:BIM_CRAFT_APP.from,at:now,meta:{}};
+}
+/* is this download BimCraft's IFC: a name ending .ifc */
+function bimCraftAppIsIfc(name){return /\.ifc$/i.test(String(name||''));}
+
+/* ---- the handoff, in the app's own words (handoff.js's protocol) ---- */
+function bimCraftAppPut(id,file){
+  return new Promise(function(res,rej){
+    var rq;
+    try{rq=window.indexedDB.open(BIM_CRAFT_APP.db,1);}catch(e){rej(e);return;}
+    rq.onupgradeneeded=function(){rq.result.createObjectStore(BIM_CRAFT_APP.store);};
+    rq.onerror=function(){rej(new Error('this browser did not allow local storage'));};
+    rq.onsuccess=function(){
+      var db=rq.result,t=db.transaction(BIM_CRAFT_APP.store,'readwrite');
+      t.objectStore(BIM_CRAFT_APP.store).put(bimCraftAppRecord(file,file.name,Date.now()),id);
+      t.oncomplete=function(){db.close();res(id);};
+      t.onerror=t.onabort=function(){db.close();rej(new Error('local storage failed'));};
+    };
+  });
+}
+
+/* ---- the frame ---- */
+function bimCraftAppStatus(s){
+  var D=A3D_BCA,n=D.el&&D.el.querySelector('.a3d-rvw-status');
+  if(n)n.textContent=s;
+}
+function bimCraftAppLoad(id){
+  var D=A3D_BCA,url=bimCraftAppUrl(window.location&&window.location.protocol,bimLbBase(),id);
+  D.ready=false;D.st='loading';
+  /* BimCraft's anonymous hardware report (compute/report.js: the GPU, cores, memory and screen, posted to getcadcraft.com
+     once a month) is on by default in a browser; the app sends nothing to other sites unasked, so it starts off here, by
+     BimCraft's own setting (Settings, Global, Hardware specs), which the person can still turn on */
+  try{if(!window.localStorage.getItem(BIM_CRAFT_APP.hw))window.localStorage.setItem(BIM_CRAFT_APP.hw,'off');}catch(eS){}
+  D.frame.onload=function(){D.ready=true;D.st='ready';bimCraftAppWatch();
+    bimCraftAppStatus(id?'BimCraft opened '+D.sent+'. Edit it there, then Bring into our model.':'BimCraft is open: every tool of its own. Send our model, or start one there.');};
+  D.frame.src=url;
+}
+/* BimCraft's Save as IFC downloads through a link it adds to its page (host.js download): caught here when Bring asked */
+function bimCraftAppWatch(){
+  var D=A3D_BCA,doc;
+  try{doc=D.frame.contentDocument;}catch(e){doc=null;}
+  if(!doc||doc.__a3dBca)return;
+  doc.__a3dBca=true;
+  doc.addEventListener('click',function(ev){
+    var a=ev.target,name;
+    if(!D.catching||!a||String(a.tagName).toUpperCase()!=='A'||!a.hasAttribute('download'))return;
+    name=a.getAttribute('download');
+    if(!bimCraftAppIsIfc(name))return;
+    ev.preventDefault();
+    var done=D.catching;D.catching=null;
+    D.frame.contentWindow.fetch(a.href).then(function(r){return r.arrayBuffer();}).then(function(buf){done.res({bytes:new Uint8Array(buf),name:name});},done.rej);
+  },true);
+}
+function bimCraftAppSend(){
+  var D=A3D_BCA;
+  bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
+  return bimIfcExportText().then(function(R){
+    var name='bim-personal-model.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
+    window.crypto.getRandomValues(b);id=bimCraftAppId(b);
+    D.sent=name;
+    return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BimCraft ('+R.written+' elements)...');bimCraftAppLoad(id);return R.written;});
+  }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be sent: '+s);console.warn('[BIM] BimCraft: send',e);return 0;});
+}
+function bimCraftAppBring(){
+  var D=A3D_BCA,doc,btn;
+  try{doc=D.frame.contentDocument;}catch(e){doc=null;}
+  btn=doc&&doc.querySelector('[data-save]');
+  if(!D.ready||!btn){bimCraftAppStatus('BimCraft has no model open to bring.');return Promise.resolve(null);}
+  if(btn.disabled){bimCraftAppStatus('BimCraft has no unsaved changes: its model is the one already in ours, or none is open.');return Promise.resolve(null);}
+  bimCraftAppWatch();
+  var got=new Promise(function(res,rej){D.catching={res:res,rej:rej};setTimeout(function(){if(D.catching){D.catching=null;rej(new Error('BimCraft did not save'));}},60000);});
+  btn.click();
+  return got.then(function(F){
+    var gone=bimDsnDropSent(F.name);   /* Design's: what an earlier bring of this file brought goes first, one undo step */
+    bimCraftAppStatus('Bringing '+F.name+' into our model'+(gone?' (replacing the '+gone+' elements brought before)':'')+'...');
+    return bimIfcImportBuffer(F.bytes,F.name).then(function(r){a3dToast(r.text);bimCraftAppStatus('In our model: '+r.ids.length+' elements from '+F.name);return r.ids.length;});
+  }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('It could not be brought in: '+s);console.warn('[BIM] BimCraft: bring',e);return null;});
+}
+function bimCraftAppHtml(web){
+  if(!web)return '<div class="a3d-rvw-bar" role="toolbar" aria-label="BimCraft"><strong class="a3d-bca-name">BimCraft</strong><button type="button" data-bca="close">Close</button></div>'+
+    '<div class="a3d-rvw-status" aria-live="polite">BimCraft runs from the web version of this app (GitHub Pages, or any web server), not from a file opened on this computer: '+
+    'its code is ES modules, which a browser does not load from a file. <a href="'+BIM_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open BimCraft on its own</a>.</div>';
+  return '<div class="a3d-rvw-bar" role="toolbar" aria-label="BimCraft"><strong class="a3d-bca-name">BimCraft '+BIM_CRAFT_APP.version+'</strong>'+
+    '<button type="button" data-bca="send" title="Write our model as IFC and open it in BimCraft (BimCraft\'s current session is replaced)">Send our model</button>'+
+    '<button type="button" data-bca="bring" title="BimCraft\'s Save as IFC, brought into our model; a second bring replaces the first">Bring into our model</button>'+
+    '<button type="button" data-bca="close" title="Hide BimCraft; its session stays open">Close</button></div>'+
+    '<div class="a3d-rvw-status" aria-live="polite">Loading BimCraft...</div><iframe class="a3d-bca-frame" title="BimCraft"></iframe>';
+}
+function bimCraftAppOpen(){
+  var D=A3D_BCA,web=!!bimCraftAppUrl(window.location&&window.location.protocol,'x');
+  if(D.el){D.el.style.display='';D.open=true;return Promise.resolve(true);}
+  var el=document.createElement('div');
+  el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BimCraft');
+  el.innerHTML=bimCraftAppHtml(web);
+  document.body.appendChild(el);
+  D.el=el;D.open=true;
+  el.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-bca]'),a=b&&b.getAttribute('data-bca');
+    if(a==='close')bimCraftAppClose();else if(a==='send')bimCraftAppSend();else if(a==='bring')bimCraftAppBring();
+  });
+  if(!web)return Promise.resolve(false);
+  D.frame=el.querySelector('iframe');
+  bimCraftAppLoad('');
+  return Promise.resolve(true);
+}
+function bimCraftAppClose(){
+  var D=A3D_BCA;
+  if(!D.el)return;
+  if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
+  D.open=false;
+}
+function bimCraftAppCommand(){if(A3D_BCA.open)bimCraftAppClose();else bimCraftAppOpen();}
+export { A3D_BCA, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend };

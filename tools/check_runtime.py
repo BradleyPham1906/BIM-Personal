@@ -21,6 +21,16 @@ def check():
     except (OSError, ValueError) as e:
         return ['runtime/MANIFEST.json cannot be read: %s' % e], 0, 0
     want = {f['path']: f for f in m.get('files', [])}
+    # V309: a folder copied whole (BimCraft's browser edition) is pinned by its own list, FILES.json, which the
+    # manifest pins in turn ("tree": the folder); its files are checked against that list here.
+    for f in list(want.values()):
+        if f.get('tree'):
+            try:
+                rec = json.loads((RT / f['path']).read_text(encoding='utf-8'))
+            except (OSError, ValueError) as e:
+                return ['runtime/%s cannot be read: %s' % (f['path'], e)], 0, 0
+            for rel, n, h in rec['files']:
+                want[f['tree'] + '/' + rel] = {'path': f['tree'] + '/' + rel, 'bytes': n, 'sha256': h}
     have = {p.relative_to(RT).as_posix() for p in RT.rglob('*') if p.is_file()} - {'MANIFEST.json'}
     for rel in sorted(have - set(want)):
         faults.append('runtime/%s is not in the manifest' % rel)

@@ -386,4 +386,4 @@ function bimDesignClose(){
   D.el=null;D.pv=null;D.ed=null;D.pts=[];D.keys=null;D.tool='select';
 }
 function bimDesignCommand(){if(A3D_DSN.open)bimDesignClose();else bimDesignOpen();}
-export { A3D_DSN, bimDesignCommand };
+export { A3D_DSN, bimDesignCommand, bimDsnDropSent };

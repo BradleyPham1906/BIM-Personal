@@ -12,6 +12,8 @@ codes, dont write new stuff". The evidence is in four parts and two experiments:
 | Architecture | how BimCraft stores its model (IFC itself, one writer with an undo journal), its module graph, self-containment, licence and trademarks, tests and churn; the integration plan | `research-bimcraft-gap/architecture.md` |
 | e05 | BimCraft's own test house built through the copied core in this app's runtime: 11 of 11 of their hand-worked checks, http and file:// | `experiments/bimcraft/e05/` |
 | Browser check | DESIGN driven by clicks on BimCraft's plan view: 17 of 17, http and file:// | `tests/e2e/bim_phase308_design_check.mjs` |
+| e06 | BimCraft's whole browser edition, unchanged, in a frame on this app's origin, handed an IFC by its own protocol | `experiments/bimcraft/e06/` |
+| Browser check (V309) | BIMCRAFT: walls drawn in BimCraft brought into the model, the model sent back as IFC: 11 of 11 (http), 3 of 3 (file://) | `tests/e2e/bim_phase309_bimcraft_check.mjs` |
 
 ## 1. Findings
 
@@ -59,7 +61,36 @@ The owner chose option A, copy unchanged (2026-11-28). Built:
 Keep the design in the project file and reopen it; Open IFC into DESIGN; curtain walls, stairs and families in the panel
 (the code is in the bundle: model-curtain, stair-family, family-model); grids; phases; the plan in the app's sheets.
 
-## 5. References
+## 5. Everything: BimCraft's whole browser edition (V309)
+
+The owner, after DESIGN: "no i want everything and dont want you to skip things like that. i want all those files".
+DESIGN carries 181 of the 1,589 files of BimCraft's app; what it leaves out (curtain walls, stairs, families, phases,
+grids, sheets, schedules, clash, energy, the add-ons and the rest) is most of BimCraft. Copying all of it into the
+engine's ES5 closure is not possible as it stands: it is ES modules with import maps, workers and WebAssembly, written
+against its own shell (host.js, i18n, the settings dialog).
+
+- e06 (`experiments/bimcraft/e06/`): BimCraft's own release, the browser edition 0.11.0, unchanged, served on this
+  app's origin beside it and opened in a frame, handed an IFC by BimCraft's own protocol (handoff.js: IndexedDB
+  "cadcraft-handoff", then `?handoff=<id>`). It loaded in 6.2 s, no failed request, no page error, and said "Opened
+  from-our-app.ifc, sent from bim-personal." (P, measured here).
+- The release is 4,905 files, 431 MB unpacked: help in 76 languages 242 MB, app wording 79 MB, add-ons 33 MB, libraries
+  42 MB. The owner's choices (2026-11-28): everything with English help and wording (2,275 files, 73 MB); the OFL-1.1,
+  Unlicense and PSF-2.0 libraries in it allowed; web only (a file:// page cannot load ES modules).
+- Built: `tools/bimcraft/copy_edition.py` copies the zip (pinned by SHA-256) byte for byte but for the other languages,
+  and edits `index.html` twice so it asks for none of them (its language list; its offline list). `FILES.json` pins every
+  file; `tools/check_runtime.py` checks the folder through it. BIMCRAFT (`bim/bimcraft-app.js`) opens the edition in a
+  frame: Send our model (the model as IFC through IfcOpenShell, handed by BimCraft's protocol), Bring into our model
+  (BimCraft's own Save as IFC, caught as it downloads, through the app's IFC import, a second bring replacing the
+  first), Close keeping BimCraft's session. The app's offline worker leaves the folder to BimCraft's own "Save for
+  offline".
+- Found by the browser check and settled: BimCraft posts an anonymous hardware report to getcadcraft.com once a month,
+  on by default in a browser (compute/report.js). BIMCRAFT starts it off through BimCraft's own setting (cc-hw-share),
+  which the person can turn on; the check asserts no request leaves the app's site.
+- Edges: two models, joined by IFC both ways (what our model cannot write, IfcOpenShell skips and the console lists);
+  Bring needs a change in BimCraft (its Save is off without one); upstream moves weekly, and a new edition is a new folder
+  through the same script with the browser check re-run.
+
+## 6. References
 
 BimCraft @ 79b603f6683f2f000b9e8346c1fc92cf466ab01d, https://github.com/getcadcraft/bimcraft, read and copied
-2026-11-28 (P). The four part notes list every file and line read.
+2026-11-28 (P). BimCraft's browser edition 0.11.0, the release bimcraft-v0.11.0's zip, run and copied 2026-11-28 (P). The four part notes list every file and line read.
