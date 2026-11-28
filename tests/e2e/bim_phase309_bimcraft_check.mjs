@@ -31,12 +31,16 @@ await page.evaluate(() => { window.__a3dEnter(); window.__a3dTestSetObjs([]); })
 const status = () => page.locator('.a3d-bca .a3d-rvw-status').textContent();
 
 if (mode === 'file') {
-  await page.evaluate(() => window.__a3dRunCmd('bimcraft'));
+  await page.click('#a3d-rail .a3d-railbtn[data-tab="bimcraft"]');
   ck(/web version of this app/.test(await status()) && await page.locator('.a3d-bca iframe').count() === 0, 'from a file, BIMCRAFT says it runs from the web version, and links BimCraft on its own');
   await page.click('[data-bca="close"]');
-  ck(await page.locator('.a3d-bca').count() === 0, 'Close takes the panel away');
+  ck(await page.locator('.a3d-bca').count() === 0 && await page.evaluate(() => document.getElementById('a3d-shell').getAttribute('data-tab')) === 'browser', 'Back takes the panel away and returns to the Project Browser');
 } else {
-  await page.evaluate(() => window.__a3dRunCmd('bimcraft'));
+  // a mode of the left rail, beside Analyze: its tab shows BimCraft beside the rail, under the top bar
+  await page.click('#a3d-rail .a3d-railbtn[data-tab="bimcraft"]');
+  const side = await page.evaluate(() => { const r = document.getElementById('a3d-rail').getBoundingClientRect(), f = document.querySelector('.a3d-bca').getBoundingClientRect(), b = document.querySelector('#a3d-rail .a3d-railbtn[data-tab="bimcraft"]');
+    return { rail: Math.round(r.right), left: Math.round(f.left), top: Math.round(f.top), on: b.classList.contains('active'), palette: !!document.querySelector('.a3d-tpal') && getComputedStyle(document.querySelector('.a3d-tpal')).display }; });
+  ck(side.on && side.left >= side.rail && side.top > 0 && side.palette !== 'flex', 'the BimCraft tab on the rail opens it beside the rail, the rail and top bar still there, the tool palette hidden (' + JSON.stringify(side) + ')');
   await page.waitForFunction(() => window.__a3dBimCraft.state().ready, null, { timeout: 60000 });
   const fr = () => page.frames().find((x) => /bimcraft-app\/0\.11\.0\//.test(x.url()));
   await fr().waitForSelector('[data-save]', { state: 'attached', timeout: 60000 });
@@ -48,8 +52,10 @@ if (mode === 'file') {
   await fr().waitForSelector('canvas.is-drawing', { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(1500);
   await fr().locator('[data-mtool][title^="Draw walls"]').click();
-  const o = await page.evaluate(() => { const r = document.querySelector('.a3d-bca-frame').getBoundingClientRect(); return { x: r.x, y: r.y }; });
-  for (const [x, y] of [[700, 520], [1000, 520], [1000, 790], [700, 790], [700, 520]]) { await page.mouse.click(o.x + x, o.y + y); await page.waitForTimeout(250); }
+  // four corners in the plan's lower right, clear of its view panel, wherever the frame sits
+  const c = await page.evaluate(() => { const f = document.querySelector('.a3d-bca-frame').getBoundingClientRect(), r = f && document.querySelector('.a3d-bca-frame').contentDocument.querySelector('canvas.is-drawing').getBoundingClientRect();
+    return { x0: f.x + r.x + r.width * 0.58, x1: f.x + r.x + r.width * 0.9, y0: f.y + r.y + r.height * 0.62, y1: f.y + r.y + r.height * 0.9 }; });
+  for (const [x, y] of [[c.x0, c.y0], [c.x1, c.y0], [c.x1, c.y1], [c.x0, c.y1], [c.x0, c.y0]]) { await page.mouse.click(x, y); await page.waitForTimeout(250); }
   await page.keyboard.press('Escape'); await page.waitForTimeout(800);
   ck(await fr().evaluate(() => !document.querySelector('[data-save]').disabled), 'walls drawn by clicks on BimCraft\'s plan (' + (await fr().evaluate(() => (document.querySelector('.bc-status, [data-status]') || {}).textContent || '').catch(() => '')) + ')');
   if (shots) await page.screenshot({ path: path.join(shots, 'bimcraft-' + mode + '.png') });
@@ -59,11 +65,17 @@ if (mode === 'file') {
   const s1 = await status(), n1 = await page.evaluate(() => window.__a3dIfcEdit.list().length);
   ck(/In our model: [1-9]\d* elements from New building\.ifc/.test(s1) && n1 >= 3, 'Bring into our model: ' + s1 + ' (' + n1 + ' offered for Make editable)');
   ck(/no unsaved changes/.test(await (async () => { await page.click('[data-bca="bring"]'); return status(); })()), 'a second Bring with nothing changed says so, and brings nothing');
-  // Close keeps BimCraft's session; BIMCRAFT shows it again as it was
+  // another tab leaves the mode and keeps BimCraft's session; its tab shows it again as it was; Back returns
+  await fr().evaluate(() => { window.__a3dSameSession = 1; });
+  await page.click('#a3d-rail .a3d-railbtn[data-tab="layers"]');
+  ck(await page.evaluate(() => getComputedStyle(document.querySelector('.a3d-bca')).display === 'none' && !window.__a3dBimCraft.state().open && !document.body.classList.contains('a3d-bcamode')), 'the Layers tab leaves BimCraft (hidden, its session kept)');
+  await page.click('#a3d-rail .a3d-railbtn[data-tab="bimcraft"]');
+  const same = await fr().evaluate(() => ({ kept: window.__a3dSameSession === 1, models: (window.bimcraftModels ? window.bimcraftModels.list() : []).map((m) => m.name) }));
+  ck(same.kept && same.models.length === 1 && /New building/.test(same.models[0]), 'the BimCraft tab again shows the same session, not reloaded (' + JSON.stringify(same) + ')');
   await page.click('[data-bca="close"]');
-  ck(await page.evaluate(() => getComputedStyle(document.querySelector('.a3d-bca')).display === 'none' && !window.__a3dBimCraft.state().open), 'Close hides BimCraft and keeps its session');
+  ck(await page.evaluate(() => document.getElementById('a3d-shell').getAttribute('data-tab')) === 'layers', 'Back returns to the tab BimCraft was opened from (Layers)');
   await page.evaluate(() => window.__a3dRunCmd('bimcraft'));
-  ck(await fr().evaluate(() => !!document.querySelector('canvas.is-drawing') || document.querySelectorAll('[data-mtool]').length > 0), 'BIMCRAFT again shows the same session');
+  ck(await page.evaluate(() => window.__a3dBimCraft.state().open && document.getElementById('a3d-shell').getAttribute('data-tab') === 'bimcraft'), 'the BIMCRAFT command switches to the same mode');
   // Send our model: written as IFC by the app (IfcOpenShell), handed over by BimCraft's protocol, opened there
   await page.click('[data-bca="send"]');
   await page.waitForFunction(() => /BimCraft opened|could not be sent/.test(document.querySelector('.a3d-bca .a3d-rvw-status').textContent), null, { timeout: 300000 });
@@ -73,8 +85,9 @@ if (mode === 'file') {
   ck(/BimCraft opened bim-personal-model\.ifc/.test(await status()) && got.models.includes('bim-personal-model.ifc') && got.said, 'Send our model: the model as IFC, opened in BimCraft (' + JSON.stringify(got) + ')');
   // phone width
   await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
-  const lay = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth - window.innerWidth, frame: Math.round(document.querySelector('.a3d-bca-frame').getBoundingClientRect().height) }));
-  ck(lay.scroll <= 0 && lay.frame > 400, 'on a phone BimCraft fills the screen under the bar, no sideways scroll (' + JSON.stringify(lay) + ')');
+  const lay = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth - window.innerWidth, frame: Math.round(document.querySelector('.a3d-bca-frame').getBoundingClientRect().height),
+    gap: Math.round(document.getElementById('a3d-rail').getBoundingClientRect().top - document.querySelector('.a3d-bca').getBoundingClientRect().bottom) }));
+  ck(lay.scroll <= 0 && lay.frame > 400 && lay.gap >= 0, 'on a phone BimCraft fills the screen above the tab bar, which still switches modes, no sideways scroll (' + JSON.stringify(lay) + ')');
   if (shots) await page.screenshot({ path: path.join(shots, 'bimcraft-phone-' + mode + '.png') });
   await page.setViewportSize({ width: 1400, height: 900 });
   ck(away.length === 0, 'no request leaves the app\'s own site' + (away.length ? ': ' + [...new Set(away)].slice(0, 10).join(' | ') : ''));

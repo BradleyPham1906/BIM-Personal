@@ -17045,10 +17045,11 @@ Research: `docs/research/research-bimcraft-gap.md` part 5, e06.
 - `runtime/bimcraft-app/0.11.0`: BimCraft's browser edition 0.11.0, 2,275 of its 4,905 files (73 MB; the other 75
   languages left out), copied by `tools/bimcraft/copy_edition.py` from the release zip pinned by SHA-256, pinned file by
   file in its `FILES.json`, which `runtime/MANIFEST.json` pins ("tree"; `tools/check_runtime.py` reads it).
-- BIMCRAFT (`bim/bimcraft-app.js`): the edition in a frame on the app's origin; Send our model (IFC by IfcOpenShell,
+- BIMCRAFT (`bim/bimcraft-app.js`): a mode of the left rail beside Analyze (the owner: "it should just be switching mode"):
+  its tab shows the edition beside the rail, any other tab hides it and keeps its session, Back returns; Send our model (IFC by IfcOpenShell,
   handed by BimCraft's handoff protocol); Bring into our model (BimCraft's Save as IFC caught, through the app's import,
   a second replacing the first); Close keeps the session; from file:// it says it runs from the web version.
 - Found by the browser check and fixed: BimCraft's hardware report to getcadcraft.com (on by default in a browser) starts
   off through its own setting. The app's service worker leaves `runtime/bimcraft-app/` to the network.
 - Checks: `npm test` 524 of 524, `npm run check`, check_runtime (2,337 files), `copy_edition.py --check`,
-  `tests/e2e/bim_phase309_bimcraft_check.mjs` 11 of 11 (http) and 3 of 3 (file://).
+  `tests/e2e/bim_phase309_bimcraft_check.mjs` 14 of 14 (http) and 3 of 3 (file://).

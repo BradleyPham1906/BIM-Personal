@@ -2,6 +2,7 @@ import { bimLbBase } from '../ladybug/runtime.js';
 import { bimIfcImportBuffer } from '../io/ifc-full.js';
 import { bimIfcExportText } from '../io/ifcos-worker.js';
 import { bimDsnDropSent } from './bimcraft-design.js';
+import { bimShellSetTab } from '../ui/tool-palette.js';
 import { a3dToast } from './csg-booleans.js';
 
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
@@ -12,12 +13,13 @@ import { a3dToast } from './csg-booleans.js';
      "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
    - Bring into our model: BimCraft's own Save as IFC, caught as it downloads, brought in by the app's IFC import; a
      second bring replaces the first (the elements keep their file's name, bim.file).
-   - Close hides the frame and keeps BimCraft's session; BIMCRAFT again shows it as it was.
+   - A mode of the left rail, beside Analyze (the owner, 2026-11-28: "it should just be switching mode"): its tab shows
+     BimCraft beside the rail, any other tab hides it and keeps its session; Back returns to the tab it came from.
    Over http(s) only: BimCraft is ES modules and import maps, which a file:// page cannot load (the owner, 2026-11-28,
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
 var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'bim-personal',hw:'cc-hw-share',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
-var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser'};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
 /* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
@@ -121,11 +123,12 @@ function bimCraftAppHtml(web){
   return '<div class="a3d-rvw-bar" role="toolbar" aria-label="BimCraft"><strong class="a3d-bca-name">BimCraft '+BIM_CRAFT_APP.version+'</strong>'+
     '<button type="button" data-bca="send" title="Write our model as IFC and open it in BimCraft (BimCraft\'s current session is replaced)">Send our model</button>'+
     '<button type="button" data-bca="bring" title="BimCraft\'s Save as IFC, brought into our model; a second bring replaces the first">Bring into our model</button>'+
-    '<button type="button" data-bca="close" title="Hide BimCraft; its session stays open">Close</button></div>'+
+    '<button type="button" data-bca="close" title="Back to the tab before; BimCraft\'s session stays open">Back</button></div>'+
     '<div class="a3d-rvw-status" aria-live="polite">Loading BimCraft...</div><iframe class="a3d-bca-frame" title="BimCraft"></iframe>';
 }
 function bimCraftAppOpen(){
   var D=A3D_BCA,web=!!bimCraftAppUrl(window.location&&window.location.protocol,'x');
+  document.body.classList.add('a3d-bcamode');
   if(D.el){D.el.style.display='';D.open=true;return Promise.resolve(true);}
   var el=document.createElement('div');
   el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BimCraft');
@@ -134,7 +137,7 @@ function bimCraftAppOpen(){
   D.el=el;D.open=true;
   el.addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-bca]'),a=b&&b.getAttribute('data-bca');
-    if(a==='close')bimCraftAppClose();else if(a==='send')bimCraftAppSend();else if(a==='bring')bimCraftAppBring();
+    if(a==='close')bimShellSetTab(D.prev||'browser');else if(a==='send')bimCraftAppSend();else if(a==='bring')bimCraftAppBring();
   });
   if(!web)return Promise.resolve(false);
   D.frame=el.querySelector('iframe');
@@ -146,6 +149,16 @@ function bimCraftAppClose(){
   if(!D.el)return;
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
+  document.body.classList.remove('a3d-bcamode');
 }
-function bimCraftAppCommand(){if(A3D_BCA.open)bimCraftAppClose();else bimCraftAppOpen();}
-export { A3D_BCA, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend };
+/* the rail's tab: BimCraft shows with its tab and hides with any other (tool-palette.js bimShellSetTab) */
+function bimCraftAppTab(t,was){
+  var D=A3D_BCA;
+  if(t==='bimcraft'){if(was&&was!=='bimcraft')D.prev=was;if(!D.open)bimCraftAppOpen();}
+  else if(D.open)bimCraftAppClose();
+}
+function bimCraftAppCommand(){bimShellSetTab(A3D_BCA.open?(A3D_BCA.prev||'browser'):'bimcraft');}
+export {
+  A3D_BCA, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend,
+  bimCraftAppTab
+};

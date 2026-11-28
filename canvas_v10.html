@@ -1515,6 +1515,10 @@ body.light-theme .a3d-design{--ink:#1a1d22;--ink-2:#555c66;--line:#9aa1ab;--grid
 .a3d-bca .a3d-bca-name{align-self:center;margin-right:8px}
 .a3d-bca .a3d-bca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-bca .a3d-rvw-status a{color:inherit}
+/* a mode of the left rail: beside the rail and under the top bar, so the rail switches it */
+.a3d-review.a3d-bca{left:54px;top:var(--a3d-top-h,0px);z-index:9590}
+body.a3d-bcamode #a3d-dock,body.a3d-bcamode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-bca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 @media(max-width:720px),(max-height:500px){
 .a3d-drawerbtn{display:inline-block}
 .a3d-tb{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -44846,12 +44850,13 @@ function bimDesignCommand(){if(A3D_DSN.open)bimDesignClose();else bimDesignOpen(
      "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
    - Bring into our model: BimCraft's own Save as IFC, caught as it downloads, brought in by the app's IFC import; a
      second bring replaces the first (the elements keep their file's name, bim.file).
-   - Close hides the frame and keeps BimCraft's session; BIMCRAFT again shows it as it was.
+   - A mode of the left rail, beside Analyze (the owner, 2026-11-28: "it should just be switching mode"): its tab shows
+     BimCraft beside the rail, any other tab hides it and keeps its session; Back returns to the tab it came from.
    Over http(s) only: BimCraft is ES modules and import maps, which a file:// page cannot load (the owner, 2026-11-28,
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
 var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'bim-personal',hw:'cc-hw-share',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
-var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser'};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
 /* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
@@ -44955,11 +44960,12 @@ function bimCraftAppHtml(web){
   return '<div class="a3d-rvw-bar" role="toolbar" aria-label="BimCraft"><strong class="a3d-bca-name">BimCraft '+BIM_CRAFT_APP.version+'</strong>'+
     '<button type="button" data-bca="send" title="Write our model as IFC and open it in BimCraft (BimCraft\'s current session is replaced)">Send our model</button>'+
     '<button type="button" data-bca="bring" title="BimCraft\'s Save as IFC, brought into our model; a second bring replaces the first">Bring into our model</button>'+
-    '<button type="button" data-bca="close" title="Hide BimCraft; its session stays open">Close</button></div>'+
+    '<button type="button" data-bca="close" title="Back to the tab before; BimCraft\'s session stays open">Back</button></div>'+
     '<div class="a3d-rvw-status" aria-live="polite">Loading BimCraft...</div><iframe class="a3d-bca-frame" title="BimCraft"></iframe>';
 }
 function bimCraftAppOpen(){
   var D=A3D_BCA,web=!!bimCraftAppUrl(window.location&&window.location.protocol,'x');
+  document.body.classList.add('a3d-bcamode');
   if(D.el){D.el.style.display='';D.open=true;return Promise.resolve(true);}
   var el=document.createElement('div');
   el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BimCraft');
@@ -44968,7 +44974,7 @@ function bimCraftAppOpen(){
   D.el=el;D.open=true;
   el.addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-bca]'),a=b&&b.getAttribute('data-bca');
-    if(a==='close')bimCraftAppClose();else if(a==='send')bimCraftAppSend();else if(a==='bring')bimCraftAppBring();
+    if(a==='close')bimShellSetTab(D.prev||'browser');else if(a==='send')bimCraftAppSend();else if(a==='bring')bimCraftAppBring();
   });
   if(!web)return Promise.resolve(false);
   D.frame=el.querySelector('iframe');
@@ -44980,8 +44986,15 @@ function bimCraftAppClose(){
   if(!D.el)return;
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
+  document.body.classList.remove('a3d-bcamode');
 }
-function bimCraftAppCommand(){if(A3D_BCA.open)bimCraftAppClose();else bimCraftAppOpen();}
+/* the rail's tab: BimCraft shows with its tab and hides with any other (tool-palette.js bimShellSetTab) */
+function bimCraftAppTab(t,was){
+  var D=A3D_BCA;
+  if(t==='bimcraft'){if(was&&was!=='bimcraft')D.prev=was;if(!D.open)bimCraftAppOpen();}
+  else if(D.open)bimCraftAppClose();
+}
+function bimCraftAppCommand(){bimShellSetTab(A3D_BCA.open?(A3D_BCA.prev||'browser'):'bimcraft');}
   // ---- Unified import entry point ----
   function bimHandleImportFile(file){
     if(!file)return;
@@ -63786,6 +63799,8 @@ function bimCpScores(tp, fp, fn) {
     {sel:'[data-a3dasdel]',why:'removes a model, block or template the user added to the library, after asking'},
     /* __acad3dV141: the Analyze tab -- each driven by the V141 suite before it was claimed */
     {sel:'.a3d-railbtn[data-tab="analyze"]',why:'Analyze tab: every analysis, what it shows now, run it or open its settings'},
+    {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BimCraft mode: the whole BimCraft app beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
+    {sel:'[data-bca]',why:'BimCraft mode: send our model, bring BimCraft\'s model into ours, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
     {sel:'[data-saact]',why:'Site analysis: Analyze site, the legend, a category\'s data and boards, the property line'},   /* __acad3dV164 */
@@ -64336,6 +64351,8 @@ function bimCpScores(tp, fp, fn) {
     assets:'<path d="m9 2 1.8 4.2L15 8l-4.2 1.8L9 14l-1.8-4.2L3 8l4.2-1.8z"/>',
     /* __acad3dV141: bars and a trend, the Analyze tab */
     analyze:'<path d="M2.5 15.5h13"/><path d="M4.5 13V9.5M8 13V6.5M11.5 13V8.5M15 13V4"/><path d="M3.5 7.5 7.5 4l3.5 2.5 4.5-4" stroke-dasharray="1.6 1.4"/>',
+    /* __acad3dV309: a building with a gable and its floors, the BimCraft mode */
+    bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
     /* __acad3dV158: a pin on a site outline, the Site analysis tab */
     site:'<path d="M2.5 11.5 6 9.5l3.5 1.5 3-1.5 3 1.8v4.2l-3-1.8-3 1.5L6 13.7l-3.5 2z"/><path d="M9 8.6S6.4 6.2 6.4 4.4a2.6 2.6 0 0 1 5.2 0C11.6 6.2 9 8.6 9 8.6z"/>'
   };
@@ -64730,6 +64747,7 @@ function bimAstCredit(e){
     try{bimCleanShell();}
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
+    bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
     return true;
   }
   function bimBuildShell(){
@@ -64750,6 +64768,8 @@ function bimAstCredit(e){
       bimRailIcon('assets')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="analyze" data-short="Analyze" title="Analyze" aria-label="Analyze">'+   /* __acad3dV141 */
       bimRailIcon('analyze')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="bimcraft" data-short="BimCraft" title="BimCraft: the whole BIM authoring app, as a mode" aria-label="BimCraft">'+   /* __acad3dV309 */
+      bimRailIcon('bimcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+

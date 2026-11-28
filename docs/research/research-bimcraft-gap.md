@@ -13,7 +13,7 @@ codes, dont write new stuff". The evidence is in four parts and two experiments:
 | e05 | BimCraft's own test house built through the copied core in this app's runtime: 11 of 11 of their hand-worked checks, http and file:// | `experiments/bimcraft/e05/` |
 | Browser check | DESIGN driven by clicks on BimCraft's plan view: 17 of 17, http and file:// | `tests/e2e/bim_phase308_design_check.mjs` |
 | e06 | BimCraft's whole browser edition, unchanged, in a frame on this app's origin, handed an IFC by its own protocol | `experiments/bimcraft/e06/` |
-| Browser check (V309) | BIMCRAFT: walls drawn in BimCraft brought into the model, the model sent back as IFC: 11 of 11 (http), 3 of 3 (file://) | `tests/e2e/bim_phase309_bimcraft_check.mjs` |
+| Browser check (V309) | BIMCRAFT: walls drawn in BimCraft brought into the model, the model sent back as IFC: 14 of 14 (http), 3 of 3 (file://) | `tests/e2e/bim_phase309_bimcraft_check.mjs` |
 
 ## 1. Findings
 
@@ -78,8 +78,8 @@ against its own shell (host.js, i18n, the settings dialog).
   Unlicense and PSF-2.0 libraries in it allowed; web only (a file:// page cannot load ES modules).
 - Built: `tools/bimcraft/copy_edition.py` copies the zip (pinned by SHA-256) byte for byte but for the other languages,
   and edits `index.html` twice so it asks for none of them (its language list; its offline list). `FILES.json` pins every
-  file; `tools/check_runtime.py` checks the folder through it. BIMCRAFT (`bim/bimcraft-app.js`) opens the edition in a
-  frame: Send our model (the model as IFC through IfcOpenShell, handed by BimCraft's protocol), Bring into our model
+  file; `tools/check_runtime.py` checks the folder through it. BIMCRAFT (`bim/bimcraft-app.js`), a mode of the left rail beside Analyze, opens the
+  edition in a frame: Send our model (the model as IFC through IfcOpenShell, handed by BimCraft's protocol), Bring into our model
   (BimCraft's own Save as IFC, caught as it downloads, through the app's IFC import, a second bring replacing the
   first), Close keeping BimCraft's session. The app's offline worker leaves the folder to BimCraft's own "Save for
   offline".
