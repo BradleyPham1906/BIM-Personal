@@ -3,7 +3,7 @@
 2026-11-29. The owner: "yes please check" (the queued phases that may duplicate what the BIM mode now has, PR 140). The
 owner holds Cline meanwhile. Each phase's SPEC title against BimCraft 0.11.0 as copied in `runtime/bimcraft-app/0.11.0`,
 read in its own module headers (P, 2026-11-29); "the BIM mode" is where those modules run, on the project's building
-(V311 to V315). A verdict is a recommendation: the owner decides, and nothing in `QUEUE.md` is changed until then.
+(V311 to V315). Applied 2026-11-29 with the owner's "yes" (ASCE 7-16 wind and AISC 360-16 steel accepted): the dropped and parked phases are out of `QUEUE.md`'s ready table, listed below it; v223 is parked with v222, which it follows.
 
 - **Drop**: BimCraft does it on the building; building it again in the app's engine is duplicate work.
 - **Park**: BimCraft does part of it, or the phase serves the app's own objects (site, context) where BimCraft does not
