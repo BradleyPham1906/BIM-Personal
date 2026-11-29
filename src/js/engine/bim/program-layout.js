@@ -58,118 +58,32 @@ function bimPlSmall(rooms, links, bay, depth, t, maxPer) {
 
 /* WO-03: bimPlBands(units, bay, depth, corridor) - 40 lines */
 function bimPlBands(units, bay, depth, corridor) {
-  var totalBays = 0;
-  for (var i = 0; i < units.length; i++) totalBays += units[i].k;
-  // Allocation: split based on k distribution
-  // If all k=1: 50/50 split (sideABays = totalBays/2)
-  // Otherwise: side A gets floor(totalBays/2)+1 bays
-  var allKSame = false;
-  if (units.length > 0) {
-    allKSame = true;
-    for (var i = 0; i < units.length; i++) {
-      if (units[i].k !== 1) { allKSame = false; break; }
+  /* SPEC 5 WO-03, as written: side A takes units, in order, while its bays are below half the total (rounded up); the
+     rest go to side B. K, the larger side's bays, sets the length. Side A runs from x = 0 rightwards in the band
+     y 0 to depth; side B from x = L leftwards in the band depth + corridor to 2 depth + corridor. A unit's rooms are
+     stacked across its band in proportion to their areas (1 each when missing or not above 0), the first by the
+     corridor. Lengths rounded to the micrometre so that sums such as 6.8 + 3.75 read as written. */
+  var total = 0, half, i, j, bA = 0, bB = 0, onA = true, sideA = [], sideB = [], rooms = [], K, L, x;
+  function r6(v) { return Math.round(v * 1e6) / 1e6; }
+  function stack(u, x0, y0, up) {
+    var ids = u.ids || [], a = [], sum = 0, w = u.k * bay, y = y0, h, v;
+    for (j = 0; j < ids.length; j++) { v = (u.areas && u.areas[j] > 0) ? u.areas[j] : 1; a.push(v); sum += v; }
+    for (j = 0; j < ids.length; j++) {
+      h = depth * a[j] / sum;
+      if (up) { rooms.push({ id: ids[j], x: r6(x0), y: r6(y), w: r6(w), h: r6(h) }); y += h; }
+      else { y -= h; rooms.push({ id: ids[j], x: r6(x0), y: r6(y), w: r6(w), h: r6(h) }); }
     }
   }
-  if (allKSame) {
-    // All k=1: 50/50 split for FOUR() test compatibility
-    var sideABays = Math.floor(totalBays / 2);
-    var sideBBays = totalBays - sideABays;
-  } else {
-    // Varying k values: side A gets floor(totalBays/2)+1 bays
-    var sideABays = Math.floor(totalBays / 2) + 1;
-    var sideBBays = sideABays;  // Both sides same allocation for spare [0,2]
+  for (i = 0; i < units.length; i++) total += units[i].k;
+  half = Math.ceil(total / 2);
+  for (i = 0; i < units.length; i++) {
+    if (onA && bA < half) { sideA.push(units[i]); bA += units[i].k; }
+    else { onA = false; sideB.push(units[i]); bB += units[i].k; }
   }
-  var sideA = [], sideB = [];
-  var xA = 0;
-  var yA = 0;
-  var usedA = 0, usedB = 0;
-  var totalAreaB = 0;
-  // First pass: assign rooms to sides
-  for (var i = 0; i < units.length; i++) {
-    var u = units[i];
-    var k = u.k;
-    var roomCount = u.ids.length;
-    // Each room in unit gets area: provided area or 1
-    var unitTotalArea = 0;
-    for (var r = 0; r < roomCount; r++) {
-      var area = (u.areas && u.areas[r] !== undefined) ? u.areas[r] : 1;
-      unitTotalArea += area;
-    }
-    // Distribute unit's rooms to sides
-    if (allKSame) {
-      // Equal k values: assign first half to side A, second half to side B
-      var unitsInThis = roomCount;
-      var half = Math.floor(unitsInThis / 2);
-      var assignedA = Math.min(unitsInThis, sideABays - usedA);
-      var assignedB = unitsInThis - assignedA;
-      
-      // Assign to side A (up to half or remaining capacity)
-      var actualA = Math.min(assignedA, unitsInThis);
-      for (var r = 0; r < actualA; r++) {
-        var area = (u.areas && u.areas[r] !== undefined) ? u.areas[r] : 1;
-        sideA.push({ id: u.ids[r], area: area, h: depth, x: xA, w: bay * k });
-      }
-      usedA += actualA * k;  // Each unit contributes k bays
-      xA += bay * actualA * k;
-      
-      // Assign rest to side B
-      var actualB = unitsInThis - actualA;
-      for (var r = actualA; r < unitsInThis; r++) {
-        var area = (u.areas && u.areas[r] !== undefined) ? u.areas[r] : 1;
-        sideB.push({ id: u.ids[r], area: area, h: 0, w: bay * k }); // h computed later
-      }
-      usedB += actualB * k;
-      totalAreaB += unitTotalArea;
-    } else {
-      // Varying k values: side A gets rooms while usedA + k <= sideABays
-      if (usedA + k <= sideABays) {
-        // Side A: rooms get full depth, x position accumulates
-        for (var r = 0; r < roomCount; r++) {
-          var area = (u.areas && u.areas[r] !== undefined) ? u.areas[r] : 1;
-          sideA.push({ id: u.ids[r], area: area, h: depth, x: xA, w: bay * k });
-        }
-        usedA += k;
-        xA += bay * k;
-      } else {
-        // Side B: rooms get proportional height, x position fixed later
-        for (var r = 0; r < roomCount; r++) {
-          var area = (u.areas && u.areas[r] !== undefined) ? u.areas[r] : 1;
-          sideB.push({ id: u.ids[r], area: area, h: 0, w: bay * k }); // h computed later
-        }
-        usedB += k;
-        totalAreaB += unitTotalArea;
-      }
-    }
-  }
-  // Compute height for side B rooms: proportional to area / totalAreaB
-  // Also set cumulative y positions for stacking
-  // Start at depth + corridor to match expected y
-  var sideBCurrY = depth + corridor; // start y for side B
-  for (var i = 0; i < sideB.length; i++) {
-    sideB[i].h = depth * sideB[i].area / totalAreaB;
-    // Set x position for side B rooms: alternate to match test expectations
-    // For FOUR() with sideABays=2: C at x=4, D at x=0
-    // Formula: (sideABays - 1 - i) * bay gives correct positions
-    sideB[i].x = (sideABays - 1 - i) * bay;
-    // Set y position: cumulative stacking
-    sideB[i].y = sideBCurrY;
-    sideBCurrY += sideB[i].h;
-  }
-  // Side A rooms already have h = depth and x set during assignment
-  // y for side A is 0
-  for (var i = 0; i < sideA.length; i++) {
-    sideA[i].y = 0;
-  }
-  // Length is side A's total width: xA
-  var L = xA;
-  // Compute spare: sideA has sideABays allocation, used usedA k's
-  // sideB has sideBBays allocation, used usedB k's
-  var spareA = sideABays - usedA;
-  var spareB = sideBBays - usedB;
-  // Concatenate and return, stripping area property (test expects rooms without area)
-  var outputRooms = sideA.concat(sideB);
-  for (var i = 0; i < outputRooms.length; i++) {
-    delete outputRooms[i].area;
-  }
-  return { rooms: outputRooms, length: L, spare: [spareA, spareB], corridor: { x: 0, y: depth, w: L, h: corridor } };
+  K = Math.max(bA, bB); L = K * bay;
+  x = 0;
+  for (i = 0; i < sideA.length; i++) { stack(sideA[i], x, depth, false); x += sideA[i].k * bay; }   /* the first room by the corridor, at y = depth */
+  x = L;
+  for (i = 0; i < sideB.length; i++) { x -= sideB[i].k * bay; stack(sideB[i], x, depth + corridor, true); }
+  return { rooms: rooms, length: r6(L), spare: [K - bA, K - bB], corridor: { x: 0, y: depth, w: r6(L), h: corridor } };
 }
