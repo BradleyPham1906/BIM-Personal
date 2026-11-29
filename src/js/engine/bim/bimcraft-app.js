@@ -170,6 +170,8 @@ function bimCraftAppAct(a){
   else if(a==='bring')return bimCraftAppBring();
   else if(a==='help')bimCraftAppPress('[data-help-open]');
   else if(a==='settings')bimCraftAppPress('[data-settings-open]');
+  else if(a==='fullscreen')bimCraftAppPress('[data-fs-cycle]');   /* __acad3dV323 */
+  else if(a==='undo'||a==='redo'){var d0=null;try{d0=A3D_BCA.frame.contentDocument;}catch(eU){}var u=d0&&d0.querySelector('.ws-titlebar [data-ws-command="'+a+'"]');if(!u)return false;u.click();return true;}
   return null;
 }
 function bimCraftAppOpen(){

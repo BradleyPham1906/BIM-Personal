@@ -17221,3 +17221,23 @@ feel like it is not right now and the panels looks really messy with data that i
   test the right Properties panel's width on a computer; that panel is now docked at the left there, so their desktop
   cases need rewriting to the dock.
 
+## Phase 323 (V323) - every BimCraft tool in the ribbon
+
+The owner, 2026-11-29: "on the top navigation bar, we are excluding some of the features from BIMcraft, such as the VR
+mode. Can you please check the original code"; then "We dont leave them out. Only add them in. The revit style layout
+nav is the framework standard, we add stuff around that".
+
+- Found: BimCraft's AutoRev (Revit-style) layout hides its 3D view's toolbar (`.bc-toolbar.ws-hide`) and its title row,
+  and its ribbon does not carry 51 of their tools (VR, Render, Live view, Walk, Section, Measure, the exports, point
+  clouds, map layers, the library tools, clipboard, visibility, view presets and layouts, the print stage add-on, Open
+  IFC and Save as IFC, Full screen, What each tool does). All 98 of its ribbon's commands were already in ours.
+- `ui/ribbon.js`: `bimRibExtraList` reads those buttons from its page (a selector of each button's own data attributes);
+  `bimRibPlace` (pure, unit-tested; `BIM_RIB_PLACE`) gives each a tab and panel, an unknown one Add-Ins; `bimRibExtras`
+  adds them to the open tab as small tools; `bimRibLabel` (pure) takes a shortcut off a label into its tip;
+  `bimRibIcons` links BimCraft's own Bootstrap Icons stylesheet from its edition; the toolbar's states are watched.
+  `bimRibFit`/`bimRibDrop`: from the right, a panel that does not fit becomes a drop-down of its title (both modes).
+- `bim/bimcraft-app.js`: `bimCraftAppAct` full screen, undo, redo; `drawing/plan-mode-sketch.js`: `doUndo`/`doRedo` in
+  the BIM mode undo and redo the BIM model.
+- Checks: `tests/e2e/bim_phase323_tools_check.mjs` 8 of 8 (twice); V322 12 of 12, V309 19 of 19, V308 18 of 18, V312 21
+  of 21; `npm test` 544 of 544.
+

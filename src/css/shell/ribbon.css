@@ -37,3 +37,10 @@ body.light-theme .a3d-rib-panel{border-right-color:rgba(0,0,0,.08)}
 .a3d-viewctl .a3d-vc-title{color:#d5d7da}
 .a3d-rib-info{margin-left:auto;display:inline-flex;align-items:center;gap:2px;align-self:center}
 .a3d-rib-info .a3d-rib-tool{height:20px;padding:0 8px}
+.a3d-rib-tool > i.bi{font-size:20px;line-height:1;display:block}
+.a3d-rib-stack .a3d-rib-tool > i.bi{font-size:14px;display:inline-block}
+.a3d-rib-collapsed > .a3d-rib-tools{display:none}
+.a3d-rib-collapsed > .a3d-rib-title{display:none}
+.a3d-rib-collapsed.open > .a3d-rib-tools{display:flex;position:fixed;z-index:9650;padding:6px;gap:4px;background:#262b31;border:1px solid #3a4149;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.a3d-rib-collapsed.open > .a3d-rib-drop{background:rgba(59,130,246,.22)}
+body.light-theme .a3d-rib-collapsed.open > .a3d-rib-tools{background:#fff;border-color:#d6d9de}

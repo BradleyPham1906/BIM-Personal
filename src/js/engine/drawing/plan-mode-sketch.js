@@ -15,6 +15,7 @@ import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
 import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
+import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
 import { bimBldRestored, bimBldValid } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
@@ -367,12 +368,14 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return true;
   }
   function doUndo(){
+    if(A3D_BCA.open&&bimCraftAppAct('undo'))return;   /* __acad3dV323: in the BIM mode the BIM model's undo */
     if(!UNDO_STACK.length){a3dToast('Nothing to undo');return;}
     REDO_STACK.push(bimSnapshotState());
     var st=UNDO_STACK.pop();
     if(bimRestoreState(st)){saveSoon();a3dToast('Undo');}
   }
   function doRedo(){
+    if(A3D_BCA.open&&bimCraftAppAct('redo'))return;
     if(!REDO_STACK.length){a3dToast('Nothing to redo');return;}
     UNDO_STACK.push(bimSnapshotState());
     var st=REDO_STACK.pop();
