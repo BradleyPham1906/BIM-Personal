@@ -17260,3 +17260,19 @@ panel at the right on a computer; since V322 it is the left dock's top pane).
   stylesheet does; `bimDockNext` (pure, unit-tested) gives a press's next share.
 - Checks: V147 33 of 33, V166b 67 of 67, V166d 22 of 22, V322 12 of 12, V323 8 of 8, V309 19 of 19; `npm test` 545 of 545.
 
+## Phase 325 (V325) - wrapped up: three.js 0.187.0, Revit's selection toggles
+
+The owner, 2026-11-29: "dude why you leaving open end items like that ? when i tell u to wrap it up u wrap it up".
+
+- three.js 0.187.0: `tools/three/package.json`, `build_three.mjs` (WANT; the REVISION readout takes either quote),
+  `tools/thatopen/package.json` and `build_thatopen.mjs` PINS (That Open's peer range is three >= 0.182.0); both
+  rebuilt, `runtime/three/0.186.1/` removed, MANIFEST written by the builds; `render/rendered-view.js` BIM_RV_VER and
+  BIM_RV_SRI, `io/thatopen-runtime.js` the bundle's SRI; `tests/unit/gltf.test.mjs` the bundle's path.
+- Selection toggles: `layers/layer-rules.js` A3D_SELT, `bimSelToggleOk` (pure, unit-tested), `bimSelOk`, in
+  `bimLayerPickable` and `bimLayerSelectable`; `layers/select-change.js` `bimLayerPickRefusal` names the toggle;
+  `ui/revit-dock.js` `bimSelBar`, `bimSelSet`, `bimSelLoad` (`a3dSelToggles`); `css/shell/revit-dock.css`.
+- Not added, on purpose: Revit's "select elements by face" and "drag elements on selection": nothing in the app for them
+  to switch (no face selection, no press-drag move); a button that switches nothing would be a placeholder.
+- Checks: `bim_phase194_rendered_view_check.mjs` 15 of 15, `bim_phase198_rendered_map_check.mjs` 12 of 12, V206 21 of 21,
+  `bim_phase325_selection_check.mjs` 5 of 5, V322 12 of 12, V309 19 of 19, V166b 67 of 67; `npm test` 546 of 546.
+

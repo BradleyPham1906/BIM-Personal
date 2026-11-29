@@ -1,4 +1,5 @@
 import { bimRightDesktop } from '../history/branches-merge.js';
+import { A3D_SELT } from '../layers/layer-rules.js';
 import { A3D_BCA, bimCraftAppPalette } from '../bim/bimcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_SHELL_TIER } from '../assets/library-drag.js';
@@ -83,6 +84,7 @@ function bimDockApply(){
     document.body.classList.remove('a3d-revitdock');
   }
   bimNavEnsure();
+  bimSelBar();
   if(moved)setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},0);
   return true;
 }
@@ -111,6 +113,37 @@ function bimDockSplitWire(g,lp){
     else if(ev.key==='Enter'||ev.key===' '){bimDockSetFrac(bimDockNext(f));ev.preventDefault();}
     ev.stopPropagation();   /* the model's keys are left alone while the splitter has the focus */
   });
+}
+
+/* ---- __acad3dV325: Revit's selection toggles, at the status bar's end (the app's own mode; BimCraft has no such filter) ---- */
+var BIM_SELT_KEY='a3dSelToggles',BIM_SELT=[
+  ['links','Select links','<svg viewBox="0 0 18 18"><path d="M7.5 10.5l3-3M6 8.5L4.5 10a2.5 2.5 0 0 0 3.5 3.5L9.5 12M12 9.5l1.5-1.5A2.5 2.5 0 0 0 10 4.5L8.5 6"/></svg>'],
+  ['underlay','Select underlay elements (on a level other than the active one)','<svg viewBox="0 0 18 18"><path d="M3 11.5l6 3 6-3M3 8l6-3 6 3-6 3z"/></svg>'],
+  ['pinned','Select pinned elements','<svg viewBox="0 0 18 18"><path d="M10.5 3l4.5 4.5-2 .8-2.6 2.6.3 2.6-1.2 1.2-2.4-2.4L4 15.4l-.5-.5 3.1-3.1-2.4-2.4 1.2-1.2 2.6.3 2.6-2.6z"/></svg>']];
+function bimSelLoad(){
+  var v=null;try{v=JSON.parse(localStorage.getItem(BIM_SELT_KEY)||'null');}catch(e){v=null;}
+  BIM_SELT.forEach(function(t){A3D_SELT[t[0]]=!(v&&v[t[0]]===false);});
+}
+function bimSelSet(k,on){
+  if(!(k in A3D_SELT))return null;
+  A3D_SELT[k]=on===undefined?!A3D_SELT[k]:!!on;
+  try{localStorage.setItem(BIM_SELT_KEY,JSON.stringify(A3D_SELT));}catch(e){}
+  bimSelBar();try{paint();}catch(e2){}
+  return A3D_SELT[k];
+}
+function bimSelBar(){
+  var sb=document.getElementById('a3d-statusbar'),bar;
+  if(!sb)return null;
+  bar=document.getElementById('a3d-selt');
+  if(!bar){
+    bimSelLoad();
+    bar=document.createElement('span');bar.id='a3d-selt';bar.className='a3d-selt';bar.setAttribute('role','group');bar.setAttribute('aria-label','Selection toggles');
+    sb.appendChild(bar);
+    bar.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-selt]');if(b)bimSelSet(b.getAttribute('data-selt'));});
+  }
+  bar.innerHTML=BIM_SELT.map(function(t){var on=A3D_SELT[t[0]]!==false;
+    return '<button type="button" class="a3d-stbtn'+(on?' on':'')+'" data-selt="'+t[0]+'" aria-pressed="'+on+'" title="'+t[1]+': '+(on?'on':'off')+'" aria-label="'+t[1]+'">'+t[2]+'</button>';}).join('');
+  return bar;
 }
 
 /* ---- the navigation bar, over the drawing area's top right ---- */

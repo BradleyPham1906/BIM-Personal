@@ -109,34 +109,6 @@
    "licence": "AGPL-3.0 (its dist-info/licenses/LICENSE)"
   },
   {
-   "path": "three/0.186.1/LICENSE",
-   "bytes": 1081,
-   "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
-   "from": "npm three@0.186.1, LICENSE (the tarball sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==)",
-   "licence": "MIT (three.js)"
-  },
-  {
-   "path": "three/0.186.1/bim-three.min.js",
-   "bytes": 859434,
-   "sha256": "9e532116d159e3c1295f0e268a546ab9a4ff1dcd093ebdc8a86e8b088359a391",
-   "from": "npm three@0.186.1 (the tarball sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==), bundled unchanged by esbuild 0.28.2: tools/three/build_three.mjs",
-   "licence": "MIT (three.js)"
-  },
-  {
-   "path": "three/0.186.1/draco/draco_decoder.wasm",
-   "bytes": 192420,
-   "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
-   "from": "npm three@0.186.1, examples/jsm/libs/draco/gltf/draco_decoder.wasm",
-   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
-  },
-  {
-   "path": "three/0.186.1/draco/draco_wasm_wrapper.js",
-   "bytes": 58456,
-   "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
-   "from": "npm three@0.186.1, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
-   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
-  },
-  {
    "path": "cc-ifc/cfbd948/LICENSE",
    "bytes": 10351,
    "sha256": "eb3d7b5485466acbd81f2b496f595ab637d2792e268206b27d99e793bdb67549",
@@ -375,41 +347,6 @@
    "licence": "LGPL-2.1 (occt-import-js; OpenCASCADE)"
   },
   {
-   "path": "thatopen/3.6.0/bim-thatopen.min.js",
-   "bytes": 2636284,
-   "sha256": "10c25b2d8b2083f1b43717445cf7a73c8b49988bae77dc0a341334e5594fb420",
-   "from": "npm @thatopen/components@3.6.0 (the tarball sha512-NFO8G8axXVgsXklxhTS7gYcP5O1pe/PnS+jzDSwICaeE2zENk23vCtxHQfHlfWmx15E5Iu4LwsqfRdgM5iSNtA==), npm @thatopen/components-front@3.6.1 (the tarball sha512-y9PmqH/NFsx2pHh5S/OOGqCMBN9aL38O/WZzZVkqX7UTzpb5D5txsEl/H4apBeWADfF6WY8LA30ao+a4SlRmpQ==), npm @thatopen/fragments@3.6.1 (the tarball sha512-dHrzuJGI0yx4tj/5Rcf4eU/FsJZBdDwDfmYuce8JGqVnq1aUupWGecBjJ4SClfcsEm2phg9gJPHLlgWaZG2liQ==) and @nodable/entities, anynum, camera-controls, core-util-is, earcut, fast-xml-builder, fast-xml-parser, flatbuffers, immediate, inherits, isarray, jszip, lie, lru-cache, pako, path-expression-matcher, process-nextick-args, readable-stream, safe-buffer, setimmediate, string_decoder, strnum, three, three-mesh-bvh, util-deprecate, xml-naming, xxhash-wasm, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
-   "licence": "MIT (That Open) and the licences in LICENSES.txt"
-  },
-  {
-   "path": "thatopen/3.6.0/bim-webifc.min.js",
-   "bytes": 3655299,
-   "sha256": "8cfc089391cc973861d45c68727b5749e32c88695ac892c8e3090d72238daee7",
-   "from": "npm web-ifc@0.0.81 (the tarball sha512-1RV6EGpny6im7USgSXMn0HYavy4VCNZCp9UV+zfy1xffku3OBLL5DxQR475HMgs1CCfMvxG41dqGtQYAkGS5lw==), web-ifc-api.js, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
-   "licence": "MPL-2.0 (web-ifc)"
-  },
-  {
-   "path": "thatopen/3.6.0/bim-potree.min.js",
-   "bytes": 271265,
-   "sha256": "98fa332fe4fe4e58a44c321711ab96b078292489ff80988a91d159a57516757c",
-   "from": "npm potree-core@2.0.17 (the tarball sha512-bTm1fB7SO5I6B76Cox2AcVYja/rYYw7TI5KqspvH6dpXWQqjJRg//Mbl+lPmLgOVaSdZJQCYr2t3PxXb7bENyA==) and base64-js, brotli, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
-   "licence": "MIT (potree-core, brotli)"
-  },
-  {
-   "path": "thatopen/3.6.0/bim-webifc-wasm.js",
-   "bytes": 2295909,
-   "sha256": "cc34edca0faee9d3e9115c1922a2ee8a7dd680103478134dbb0edf1193d4cf3c",
-   "from": "npm web-ifc@0.0.81 (the tarball sha512-1RV6EGpny6im7USgSXMn0HYavy4VCNZCp9UV+zfy1xffku3OBLL5DxQR475HMgs1CCfMvxG41dqGtQYAkGS5lw==), web-ifc.wasm as base64: tools/thatopen/build_thatopen.mjs",
-   "licence": "MPL-2.0 (web-ifc)"
-  },
-  {
-   "path": "thatopen/3.6.0/LICENSES.txt",
-   "bytes": 98098,
-   "sha256": "111e704e25fba1168f1176395a8c854fb378ed49e11eeda3a1678c0246dc9c1a",
-   "from": "the licence file of every package bundled: tools/thatopen/build_thatopen.mjs",
-   "licence": "as listed in it"
-  },
-  {
    "path": "bimcraft-app/0.11.0/FILES.json",
    "bytes": 289930,
    "sha256": "8495ce5ceb68b4040b73fa492bd0cf006749742c9287fff139e83e0554bb0ac8",
@@ -437,9 +374,72 @@
    "sha256": "01881f0164263ff433110caf34719e9bb3ff1759f5e677118a54d8a0ed807c6d",
    "from": "getcadcraft/bimcraft@79b603f6 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
    "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "three/0.187.0/LICENSE",
+   "bytes": 1081,
+   "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+   "from": "npm three@0.187.0, LICENSE (the tarball sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==)",
+   "licence": "MIT (three.js)"
+  },
+  {
+   "path": "three/0.187.0/bim-three.min.js",
+   "bytes": 867302,
+   "sha256": "f86093258729667b589d9ec26e2d819ba42664ff0c0e0bd6812e2966d6ec3ca7",
+   "from": "npm three@0.187.0 (the tarball sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==), bundled unchanged by esbuild 0.28.2: tools/three/build_three.mjs",
+   "licence": "MIT (three.js)"
+  },
+  {
+   "path": "three/0.187.0/draco/draco_decoder.wasm",
+   "bytes": 192420,
+   "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
+   "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_decoder.wasm",
+   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "three/0.187.0/draco/draco_wasm_wrapper.js",
+   "bytes": 58456,
+   "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
+   "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
+   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "thatopen/3.6.0/bim-thatopen.min.js",
+   "bytes": 2637911,
+   "sha256": "ae55146e67e09fdda70743dadfed73ddde4d1590b0dbd91144df6773116cb42e",
+   "from": "npm @thatopen/components@3.6.0 (the tarball sha512-NFO8G8axXVgsXklxhTS7gYcP5O1pe/PnS+jzDSwICaeE2zENk23vCtxHQfHlfWmx15E5Iu4LwsqfRdgM5iSNtA==), npm @thatopen/components-front@3.6.1 (the tarball sha512-y9PmqH/NFsx2pHh5S/OOGqCMBN9aL38O/WZzZVkqX7UTzpb5D5txsEl/H4apBeWADfF6WY8LA30ao+a4SlRmpQ==), npm @thatopen/fragments@3.6.1 (the tarball sha512-dHrzuJGI0yx4tj/5Rcf4eU/FsJZBdDwDfmYuce8JGqVnq1aUupWGecBjJ4SClfcsEm2phg9gJPHLlgWaZG2liQ==) and @nodable/entities, anynum, camera-controls, core-util-is, earcut, fast-xml-builder, fast-xml-parser, flatbuffers, immediate, inherits, isarray, jszip, lie, lru-cache, pako, path-expression-matcher, process-nextick-args, readable-stream, safe-buffer, setimmediate, string_decoder, strnum, three, three-mesh-bvh, util-deprecate, xml-naming, xxhash-wasm, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
+   "licence": "MIT (That Open) and the licences in LICENSES.txt"
+  },
+  {
+   "path": "thatopen/3.6.0/bim-webifc.min.js",
+   "bytes": 3655299,
+   "sha256": "8cfc089391cc973861d45c68727b5749e32c88695ac892c8e3090d72238daee7",
+   "from": "npm web-ifc@0.0.81 (the tarball sha512-1RV6EGpny6im7USgSXMn0HYavy4VCNZCp9UV+zfy1xffku3OBLL5DxQR475HMgs1CCfMvxG41dqGtQYAkGS5lw==), web-ifc-api.js, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
+   "licence": "MPL-2.0 (web-ifc)"
+  },
+  {
+   "path": "thatopen/3.6.0/bim-potree.min.js",
+   "bytes": 271265,
+   "sha256": "98fa332fe4fe4e58a44c321711ab96b078292489ff80988a91d159a57516757c",
+   "from": "npm potree-core@2.0.17 (the tarball sha512-bTm1fB7SO5I6B76Cox2AcVYja/rYYw7TI5KqspvH6dpXWQqjJRg//Mbl+lPmLgOVaSdZJQCYr2t3PxXb7bENyA==) and base64-js, brotli, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
+   "licence": "MIT (potree-core, brotli)"
+  },
+  {
+   "path": "thatopen/3.6.0/bim-webifc-wasm.js",
+   "bytes": 2295909,
+   "sha256": "cc34edca0faee9d3e9115c1922a2ee8a7dd680103478134dbb0edf1193d4cf3c",
+   "from": "npm web-ifc@0.0.81 (the tarball sha512-1RV6EGpny6im7USgSXMn0HYavy4VCNZCp9UV+zfy1xffku3OBLL5DxQR475HMgs1CCfMvxG41dqGtQYAkGS5lw==), web-ifc.wasm as base64: tools/thatopen/build_thatopen.mjs",
+   "licence": "MPL-2.0 (web-ifc)"
+  },
+  {
+   "path": "thatopen/3.6.0/LICENSES.txt",
+   "bytes": 98098,
+   "sha256": "979d85e9781cc273c069073bb3499ceb5ec51a5b4499c0f1a9c139a62ec67cd8",
+   "from": "the licence file of every package bundled: tools/thatopen/build_thatopen.mjs",
+   "licence": "as listed in it"
   }
  ],
- "three": "0.186.1",
+ "three": "0.187.0",
  "cc-ifc": "cfbd948",
  "jolt": "1.1.1",
  "ifcopenshell": "0.8.5",

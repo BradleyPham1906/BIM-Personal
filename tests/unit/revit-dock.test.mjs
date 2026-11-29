@@ -26,3 +26,17 @@ test('a press on the splitter steps Properties\' share: 30, 45, 60, then back to
   assert.equal(E.bimDockNext(0.6), 0.3);
   assert.equal(E.bimDockNext(0.85), 0.3);
 });
+
+test('the selection toggles: links, underlay on another level, pinned; each off refuses only its own', () => {
+  const on = { links: true, underlay: true, pinned: true };
+  const wall = { id: 'a' }, pinned = { id: 'b', locked: true }, xref = { id: 'c', xref: { id: 'x' }, locked: true }, bld = { id: 'd', bim: { building: true } };
+  assert.ok([wall, pinned, xref, bld].every((o) => E.bimSelToggleOk(o, on, 'L1', 'L1')));
+  assert.equal(E.bimSelToggleOk(xref, { ...on, links: false }, 'L1', 'L1'), false);
+  assert.equal(E.bimSelToggleOk(bld, { ...on, links: false }, 'L1', 'L1'), false);
+  assert.equal(E.bimSelToggleOk(xref, { ...on, pinned: false }, 'L1', 'L1'), true, 'a link is a link, not a pinned element');
+  assert.equal(E.bimSelToggleOk(pinned, { ...on, pinned: false }, 'L1', 'L1'), false);
+  assert.equal(E.bimSelToggleOk(wall, { ...on, pinned: false }, 'L1', 'L1'), true);
+  assert.equal(E.bimSelToggleOk(wall, { ...on, underlay: false }, 'L1', 'L2'), false);
+  assert.equal(E.bimSelToggleOk(wall, { ...on, underlay: false }, 'L1', 'L1'), true);
+  assert.equal(E.bimSelToggleOk(wall, { ...on, underlay: false }, 'L1', null), true, 'an object on no level is never underlay');
+});

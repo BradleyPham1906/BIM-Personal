@@ -93,7 +93,7 @@ function glb() {
 test('a GLB is read by three.js own loader into a part where it stands, in its colour, with its outline', async () => {
   // three.js, as the browser has it once the rendered view or an import has loaded it. Placing the parts in the model
   // and in Assets is the SketchUp import's way, and draws the Layers panel: it is checked in the browser.
-  if (!globalThis.BIMTHREE) vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'runtime', 'three', '0.186.1', 'bim-three.min.js'), 'utf8'));
+  if (!globalThis.BIMTHREE) vm.runInThisContext(fs.readFileSync(path.join(ROOT, 'runtime', 'three', '0.187.0', 'bim-three.min.js'), 'utf8'));
   const T = globalThis.BIMTHREE;
   const g = await new Promise((res, rej) => new T.GLTFLoader().parse(glb(), '', res, rej));
   const R = G.parts(T, g.scene);

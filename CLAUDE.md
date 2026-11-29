@@ -187,7 +187,7 @@ browser suites, Pages and offline use read it.
     runtime/                  Pyodide 0.29.5 and Ladybug's four wheels, committed and pinned by size and
                               SHA-256 in MANIFEST.json (tools/check_runtime.py): V172b's first pinned
                               library, loaded only when a Ladybug analysis runs;
-                              and three.js 0.186.1 as one classic script (tools/three builds it), the
+                              and three.js 0.187.0 (V325) as one classic script (tools/three builds it), the
                               second (V194, the owner, 2026-11-11), loaded only when the rendered view is asked for
 
 - **Each engine file is an ES module.** It starts with `import { ... } from '../folder/file.js';` for

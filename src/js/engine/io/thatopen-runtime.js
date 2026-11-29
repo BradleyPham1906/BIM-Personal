@@ -21,7 +21,7 @@ var BIM_TOE={ver:'3.6.0',dir:'thatopen/3.6.0/',wasmUrl:'https://bim-webifc.inval
   files:[
     {f:'bim-webifc.min.js',g:'BIMWEBIFC',sri:'sha256-jPwIk5HMlzhh1FxocntXSeMsiGlayJLI4wkNciONruc='},
     {f:'bim-webifc-wasm.js',g:'BIMWEBIFC_WASM',sri:'sha256-zDTtyg+u6dPpEVwZIqLuin3WgBA0eBNNuw7fEZPUzzw='},
-    {f:'bim-thatopen.min.js',g:'BIMTOE',sri:'sha256-EMJbLYsgg/G0NxdEXPenPItJmIuud9wKNBM05VlPtCA='}],
+    {f:'bim-thatopen.min.js',g:'BIMTOE',sri:'sha256-rlUUbmfgn92nB0Pa3+1z3d5NFZCw29kRRN9ncxFstC4='}],
   /* potree-core (MIT) is its own file, fetched only when the Review view opens a point cloud (the owner, 2026-11-28) */
   potree:{f:'bim-potree.min.js',g:'BIMPOTREE',sri:'sha256-mPozL+T+TlikTDIXEauWsHgpJIn/gJiKkdFZpXUWdXw='},
   maxTris:1500000,chunk:400,
