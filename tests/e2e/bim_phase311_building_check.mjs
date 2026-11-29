@@ -26,7 +26,7 @@ console.log('V311 check, Chromium ' + browser.version());
 const boot = async () => { await page.waitForFunction(() => window.__acad3dV311 && window.__a3dRunCmd, null, { timeout: 60000 }); await page.evaluate(() => window.__a3dEnter()); };
 await page.goto(base + '/canvas_v10.html');
 await boot();
-await page.evaluate(() => window.__a3dTestSetObjs([]));
+await page.evaluate(() => { window.__a3dTestSetObjs([]); localStorage.setItem('cc-workspace', 'standard'); });   // the sync steps use BimCraft's standard workspace
 const bld = () => page.evaluate(() => window.__a3dBuilding.state());
 ck((await bld()).rev === 0, 'a new project has no building yet');
 

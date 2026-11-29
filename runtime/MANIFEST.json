@@ -412,7 +412,7 @@
   {
    "path": "bimcraft-app/0.11.0/FILES.json",
    "bytes": 289930,
-   "sha256": "4e6005a064c37bff76ee73e2830c52b6f1b99e017dad7b67f654e88ee20cae32",
+   "sha256": "7f5528c03e4e57c2b8e41ee4fe113819f0e014e93f26a20f945126106769101a",
    "tree": "bimcraft-app/0.11.0",
    "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.11.0/bimcraft-browser-edition-v0.11.0.zip (SHA-256 5430bea9cd230633c77adb4ab559ba32b43ab77bad341adaced0563c75f2f3bf), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 2,274 files",
    "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"

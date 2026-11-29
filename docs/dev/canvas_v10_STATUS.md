@@ -17129,3 +17129,17 @@ on right and left) so it consistent with our app rather than look like an app in
 - Checks: `bim_phase309_bimcraft_check.mjs` 16 of 16 (new: no border over 1 px in BimCraft's interface, its buttons the
   app's grey, its tabs the app's switch), `bim_phase311_building_check.mjs` 16 of 16, check_runtime.
 
+## Phase 317 (V317) - the BIM mode in Revit's layout
+
+The owner, 2026-11-29: "now we need to update the nav tools/ UI just like how revit has. i like how BIMcraft copy how
+revit drage the pane like how revit does." BimCraft ships that layout as its AutoRev workspace (assets/js/app-workspace.js):
+the quick access row, Revit's ribbon tabs and panels (Select, Build, Circulation, Model, Room and Area, Opening, Datum,
+Work Plane), the options bar, Properties and the Project Browser docked left, the view control bar (scale, detail, view
+range, zoom to fit), the status bar, panes that drag and dock (shell-grip).
+- `bim/bimcraft-app.js`: the BIM mode sets BimCraft's `cc-workspace` to `autorev` when none was chosen; a layout chosen in
+  its Settings stays. `tools/bimcraft/brand.css`: section rules a hairline in AutoRev too.
+- Checks: `bim_phase309_bimcraft_check.mjs` 17 of 17 (new: a fresh BIM mode opens in AutoRev, Revit's ribbon tabs and its
+  Wall tool; the drawing steps then switch to BimCraft's standard layout, which they are written against; the look case
+  allows a ribbon tab's 2 px underline and a border under the side panel's zoom), `bim_phase311_building_check.mjs` 16 of
+  16 (the standard layout), file:// 3 of 3.
+

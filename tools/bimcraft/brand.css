@@ -95,3 +95,4 @@ html { --ic-a: #5f6670; --ic-b: #5f6670; --ic-c: #5f6670; --ic-d: #5f6670; --ic-
 /* the plan's tools: no box round each, as the app's tool palette */
 .bc-modelbar .bc-tool { border-color: transparent !important; background: transparent; }
 .bc-modelbar .bc-tool:hover:not(:disabled) { background: var(--a3d-btn); }
+.bc-sec { border-bottom-width: 1px !important; }   /* V317: a section rule a hairline in AutoRev too */
