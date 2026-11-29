@@ -18,3 +18,11 @@ test('the dock splitter keeps Properties between 15 and 85 percent, 45 by defaul
   assert.equal(E.bimDockFrac(3), 0.85);
   assert.equal(E.bimDockFrac('x'), 0.45);
 });
+
+test('a press on the splitter steps Properties\' share: 30, 45, 60, then back to 30', () => {
+  assert.equal(E.bimDockNext(0.15), 0.3);
+  assert.equal(E.bimDockNext(0.3), 0.45);
+  assert.equal(E.bimDockNext(0.45), 0.6);
+  assert.equal(E.bimDockNext(0.6), 0.3);
+  assert.equal(E.bimDockNext(0.85), 0.3);
+});

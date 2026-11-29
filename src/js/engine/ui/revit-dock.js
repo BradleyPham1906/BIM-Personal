@@ -1,3 +1,4 @@
+import { bimRightDesktop } from '../history/branches-merge.js';
 import { A3D_BCA, bimCraftAppPalette } from '../bim/bimcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_SHELL_TIER } from '../assets/library-drag.js';
@@ -16,7 +17,7 @@ import { bimZoomAbout } from '../sheets/presentation-panel.js';
    - View > User Interface: which of Properties, the Project Browser, the navigation bar and the status bar show; in the
      BIM mode also the palettes (Color, Issues, Library, ...), each opened on demand. Kept per browser. */
 
-var A3D_DOCK={home:null,next:null,ro:null,menu:null};
+var A3D_DOCK={home:null,next:null,ro:null,menu:null,tap:0};
 var BIM_UI_KEY='a3dUserInterface',BIM_UI_ITEMS=[['props','Properties'],['browser','Project Browser'],['nav','Navigation Bar'],['status','Status Bar']];
 var BIM_DOCK_KEY='a3dDockSplit';
 
@@ -31,6 +32,8 @@ function bimUiParse(s){
 /* the Properties pane's share of the dock: a fraction kept between 0.15 and 0.85, 0.45 when none is kept */
 function bimDockFrac(f){f=+f;return isFinite(f)&&f>0?Math.max(0.15,Math.min(0.85,f)):0.45;}
 
+/* the next share a press gives: 30, 45, 60 percent, then back to 30 */
+function bimDockNext(f){var st=[0.3,0.45,0.6],i;for(i=0;i<st.length;i++)if(st[i]>f+0.001)return st[i];return st[0];}
 /* ---- the user interface's parts ---- */
 function bimUiGet(){var s=null;try{s=localStorage.getItem(BIM_UI_KEY);}catch(e){}return bimUiParse(s);}
 function bimUiSet(k,on){
@@ -48,7 +51,8 @@ function bimUiApply(){
 }
 
 /* ---- the left dock ---- */
-function bimDockDesktop(){return A3D_SHELL_TIER!=='phone'&&A3D_SHELL_TIER!=='overlay';}
+/* where Properties sat docked beside the drawing (its own query, V166d), not a drawer or a sheet */
+function bimDockDesktop(){return A3D_SHELL_TIER!=='phone'&&A3D_SHELL_TIER!=='overlay'&&bimRightDesktop();}
 function bimDockFracGet(){var s=null;try{s=localStorage.getItem(BIM_DOCK_KEY);}catch(e){}return bimDockFrac(s);}
 function bimDockSetFrac(f){
   f=bimDockFrac(f);try{localStorage.setItem(BIM_DOCK_KEY,String(f));}catch(e){}
@@ -66,9 +70,9 @@ function bimDockApply(){
     if(!pane){
       pane=document.createElement('div');pane.id='a3d-dockprops';
       head=lp.querySelector('.a3d-projhead');lp.insertBefore(pane,head?head.nextSibling:lp.firstChild);
-      var g=document.createElement('div');g.id='a3d-docksplit';g.tabIndex=0;g.title='Drag to share the dock between Properties and the Project Browser';
+      var g=document.createElement('div');g.id='a3d-docksplit';g.tabIndex=0;g.title='Drag, press, or use the arrow keys to share the dock between Properties and the Project Browser; double-click to put it back';
       g.setAttribute('role','separator');g.setAttribute('aria-orientation','horizontal');g.setAttribute('aria-label','Properties and Project Browser');
-      g.setAttribute('aria-valuemin','15');g.setAttribute('aria-valuemax','85');
+      g.setAttribute('aria-valuemin','15');g.setAttribute('aria-valuemax','85');g.setAttribute('aria-controls','a3d-dockprops');
       lp.insertBefore(g,pane.nextSibling);bimDockSplitWire(g,lp);
     }
     if(rp.parentNode!==pane){pane.appendChild(rp);moved=true;}
@@ -86,17 +90,26 @@ function bimDockSplitWire(g,lp){
   var drag=null;
   g.addEventListener('pointerdown',function(ev){
     var pane=document.getElementById('a3d-dockprops');if(!pane)return;
-    drag={y:ev.clientY,top:pane.getBoundingClientRect().top,h:lp.getBoundingClientRect().bottom-pane.getBoundingClientRect().top};
+    drag={y:ev.clientY,top:pane.getBoundingClientRect().top,h:lp.getBoundingClientRect().height-70};   /* the share is of the panel less 70 px (revit-dock.css), so the splitter follows the pointer */
     try{g.setPointerCapture(ev.pointerId);}catch(e){}ev.preventDefault();
   });
-  g.addEventListener('pointermove',function(ev){if(drag)bimDockSetFrac((ev.clientY-drag.top)/(drag.h||1));});
-  var end=function(){if(drag){drag=null;try{window.dispatchEvent(new Event('resize'));}catch(e){}}};
+  g.addEventListener('pointermove',function(ev){if(drag){if(Math.abs(ev.clientY-drag.y)>3)drag.moved=true;if(drag.moved)bimDockSetFrac((ev.clientY-drag.top)/(drag.h||1));}});
+  var end=function(ev){
+    if(!drag)return;
+    var still=!drag.moved&&ev&&ev.type==='pointerup';drag=null;
+    if(still){clearTimeout(A3D_DOCK.tap);A3D_DOCK.tap=setTimeout(function(){bimDockSetFrac(bimDockNext(bimDockFracGet()));},320);}   /* a press without a drag: the next share (WCAG 2.2 2.5.7), once a double click has had its time */
+    try{window.dispatchEvent(new Event('resize'));}catch(e){}
+  };
   g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
-  g.addEventListener('dblclick',function(){bimDockSetFrac(0.45);});
+  g.addEventListener('dblclick',function(){clearTimeout(A3D_DOCK.tap);bimDockSetFrac(0.45);});
   g.addEventListener('keydown',function(ev){
     var f=bimDockFracGet();
     if(ev.key==='ArrowUp'){bimDockSetFrac(f-0.05);ev.preventDefault();}
     else if(ev.key==='ArrowDown'){bimDockSetFrac(f+0.05);ev.preventDefault();}
+    else if(ev.key==='Home'){bimDockSetFrac(0.15);ev.preventDefault();}
+    else if(ev.key==='End'){bimDockSetFrac(0.85);ev.preventDefault();}
+    else if(ev.key==='Enter'||ev.key===' '){bimDockSetFrac(bimDockNext(f));ev.preventDefault();}
+    ev.stopPropagation();   /* the model's keys are left alone while the splitter has the focus */
   });
 }
 
@@ -112,7 +125,7 @@ function bimNavEnsure(){
     document.body.appendChild(n);
     n.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-nav]');if(b)bimNavAct(b.getAttribute('data-nav'));});
     if(window.ResizeObserver){A3D_DOCK.ro=new ResizeObserver(bimNavPlace);A3D_DOCK.ro.observe(v);}
-    window.addEventListener('resize',bimNavPlace);
+    window.addEventListener('resize',function(){bimNavPlace();bimDockApply();});   /* Properties' query can change where the shell's tier does not */
   }
   bimNavPlace();
   return n;
