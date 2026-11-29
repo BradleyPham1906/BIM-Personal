@@ -104,3 +104,6 @@ html.a3d-embedded .ws-view-controls, html.a3d-embedded .ws-bottom { display: non
 html.a3d-embedded aside.bc-panel, html.a3d-embedded .ws-palettes { display: none !important; }
 html.a3d-embedded main.bc { grid-template-columns: minmax(0, 1fr) !important; }   /* the stage, alone, fills the view */
 html.a3d-embedded main.bc > .bc-stage { grid-column: 1 / -1 !important; }
+/* V322: Revit's view cube is at the view's top right, the visual style in the app's view control bar */
+html.a3d-embedded .cc-vc.at-bottom-right { top: .5rem !important; bottom: auto !important; }
+html.a3d-embedded .bc-display-mode { display: none !important; }

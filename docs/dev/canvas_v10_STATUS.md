@@ -17191,3 +17191,33 @@ everytime they update their codes on their repos? like BIMcraft and that open th
   `bim_phase308_design_check.mjs` 18 of 18 (new: under the ribbon), `bim_phase206_review_check.mjs` 21 of 21.
 - First report, 2026-11-29: three.js 0.187.0 published (ours 0.186.1); That Open 3.6.0/3.6.1, web-ifc 0.0.81 current;
   BimCraft not reachable from this session's network (the workflow reads it on GitHub).
+
+## Phase 322 (V322) - Revit's frame for both modes
+
+The owner, 2026-11-29, with Revit's interface figures: "just check again, do we have exact set up like revit yet? becuz i
+feel like it is not right now and the panels looks really messy with data that i have to scroll all the way down"; then
+"Yeah try to be efficient with this task. Everything must be seemlessly synchronomous".
+
+- `ui/revit-dock.js` (new): `bimDockApply` moves `#a3d-right` (the app's Properties) into `#a3d-dockprops`, the left
+  panel's top pane, on a computer, and back to its place on a phone or tablet (called on a tier change and on entry);
+  `#a3d-docksplit` shares the dock (`--a3d-dock-f`, 0.15 to 0.85, kept in `a3dDockSplit`; drag, arrow keys, double
+  click). `bimNavEnsure`/`bimNavPlace`/`bimNavAct`: the navigation bar, fixed over the drawing area's top right; the
+  app's view by `fitScene` and `bimZoomAbout`, the BIM view by its Zoom to Fit and a wheel at its view's middle.
+  `bimUiMenu`/`bimUiSet`/`bimUiApply`: View > User Interface (`a3dUserInterface`), body classes `a3d-ui-no*`.
+  Pure, unit-tested: `bimUiParse`, `bimDockFrac`.
+- `bim/bimcraft-app.js`: `bimCraftAppPanels` mirrors `section.ws-properties` into `#a3d-bimprops` (in the dock's top pane)
+  and `section.ws-browser` into the left panel's BIM tab; `aside.bc-right` into the palette `#a3d-bimright`, shut until
+  `bimCraftAppPalette(id)` presses that tab in BimCraft's page; `bimCraftAppCtx`: right click on a browser row or
+  group lists its own buttons (hidden in the copy) and presses the chosen one.
+- `ui/ribbon.js`: the User Interface button at the tab row's end in both modes; BimCraft's visual styles
+  (`[data-display-mode] [data-display-set]`) in the view control bar; its selection (`#a3d-stsel`) at the status bar's end.
+- `css/shell/revit-dock.css` (new), `css/panels/bim-mirror.css`: the panes, the property grid and group bars, the tree,
+  the palette, the navigation bar, the menu; in the BIM mode the app view's header (`.a3d-tb`), level picker, drawing
+  aids and layout tabs hidden. `tools/bimcraft/brand.css`: the view cube at the top right, its display-mode group hidden
+  (re-copied, FILES.json re-pinned). `ui/canvas-size.js` finds `#a3d-right` by id (it may already be docked).
+- Checks: `tests/e2e/bim_phase322_revit_check.mjs` 12 of 12; V309 19 of 19, V311 16 of 16, V312 21 of 21, V308 18 of 18,
+  V206 21 of 21; `npm test` 542 of 542.
+- Not done: Revit's selection toggles (BimCraft has no such filters). Not run: the V147, V166b and V166d suites, which
+  test the right Properties panel's width on a computer; that panel is now docked at the left there, so their desktop
+  cases need rewriting to the dock.
+

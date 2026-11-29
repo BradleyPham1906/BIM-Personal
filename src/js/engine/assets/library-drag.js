@@ -15,6 +15,7 @@ import { bimShellDockW, bimShellMore, bimShellSetTab, bimTPalPlace } from '../ui
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { A3D_PRP, bimPresPanelHtml, bimPresThumbsQueue } from '../sheets/presentation-panel.js';
 import { a3dToast, groundPoint } from '../bim/csg-booleans.js';
+import { bimDockApply } from '../ui/revit-dock.js';
 
   /* ================= __acad3dV124: drag from the library onto the drawing =================
      A press is not a drag until it travels past the click distance (V123); a drag ends with a drop
@@ -237,6 +238,7 @@ import { a3dToast, groundPoint } from '../bim/csg-booleans.js';
       b.classList.toggle('a3d-tier-phone',tr==='phone');
       b.classList.toggle('a3d-tier-overlay',tr!=='desktop');
       if(tr!=='phone')bimShellMore(false);
+      try{bimDockApply();}catch(eRD){console.warn('[BIM] The Revit dock could not follow the screen',eRD);}   /* __acad3dV322 */
     }
     bimShellDockW();
     try{bimTPalPlace();}catch(eTP){}   /* __acad3dV150 */

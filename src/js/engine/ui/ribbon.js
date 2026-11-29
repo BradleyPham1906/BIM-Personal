@@ -2,6 +2,7 @@ import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
+import { bimUiMenu } from './revit-dock.js';
 import { bimRunAct } from './dock-tooltips.js';
 
 /* ribbon.js -- V318: one Revit-style ribbon and one view control bar for the whole app, both modes. The owner, 2026-11-29:
@@ -63,8 +64,9 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribui]');
     if(!t)return;
+    if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
     if(t.getAttribute('aria-disabled')==='true')return;
     if(t.hasAttribute('data-ribact')){try{bimRunAct(t.getAttribute('data-ribact'));}catch(e){console.warn('[BIM] Ribbon: '+t.getAttribute('data-ribact'),e);}return;}
@@ -77,12 +79,14 @@ function bimRibTab(id){
   if(A3D_RIB.mode==='bim'){bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]');return;}
   A3D_RIB.tab=id;bimRibRender();
 }
+/* __acad3dV322: Revit's View > User Interface, at the tab row's right end in both modes */
+function bimRibUi(){return '<button type="button" class="a3d-rib-tool" data-ribui="1" aria-haspopup="menu" title="User Interface: which panels, bars and palettes show"><span>User Interface \u25be</span></button>';}
 /* the app's own ribbon, or the BIM mode's */
 function bimRibRender(){
   var el=bimRibEnsure();
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
-  el.innerHTML=bimRibHtml(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),A3D_RIB.tab,'data-ribact','');
+  el.innerHTML=bimRibHtml(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),A3D_RIB.tab,'data-ribact','','<span class="a3d-rib-info">'+bimRibUi()+'</span>');
   bimVcRender();
   return true;
 }
@@ -120,7 +124,7 @@ function bimRibBimRender(el){
   var sync='<span class="a3d-rib-info">'+
     bimRibTool({id:'send',label:'Load our model',title:'Write our model as IFC and open it here (what is open in BIM is replaced)'},false,'data-ribbca')+
     bimRibTool({id:'bring',label:'Apply to our model',title:'Save the BIM model as IFC into our model'},false,'data-ribbca')+
-    bimRibTool({id:'help',label:'Help'},false,'data-ribbca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribbca')+'</span>';   /* in the tab row's right end, where Revit has its Info Center */
+    bimRibUi()+bimRibTool({id:'help',label:'Help'},false,'data-ribbca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribbca')+'</span>';   /* in the tab row's right end, where Revit has its Info Center */
   if(!M){el.innerHTML='<div class="a3d-rib-tabs"><span class="a3d-rib-note">BIM</span>'+sync+'</div><div class="a3d-rib-panels">'+
     '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>';bimVcRender();return true;}
   el.innerHTML=bimRibHtml(M.tabs,M.cur,'data-ribbim','',sync);
@@ -137,9 +141,10 @@ function bimRibBimWatch(d){
   if(A3D_RIB.frameDoc===d)return;
   if(A3D_RIB.obs)A3D_RIB.obs.disconnect();
   A3D_RIB.frameDoc=d;
-  var top=d.querySelector('.ws-top')||d.body,vc=d.querySelector('.ws-view-controls'),bt=d.querySelector('.ws-bottom');
+  var top=d.querySelector('.ws-top')||d.body,vc=d.querySelector('.ws-view-controls'),bt=d.querySelector('.ws-bottom'),dm=d.querySelector('[data-display-mode]');
   A3D_RIB.obs=new MutationObserver(bimRibSoon);
   [top,vc,bt].forEach(function(n){if(n)A3D_RIB.obs.observe(n,{subtree:true,attributes:true,childList:true,characterData:true,attributeFilter:['aria-disabled','aria-pressed','aria-selected','disabled','hidden']});});
+  if(dm)A3D_RIB.obs.observe(dm,{subtree:true,attributes:true,attributeFilter:['aria-pressed','class']});   /* __acad3dV322: the visual style */
 }
 /* the mode changes: the BIM mode's ribbon, or the app's */
 function bimRibMode(m){
@@ -173,14 +178,23 @@ function bimVcRender(){
       h+='<button type="button" class="a3d-stbtn" data-vcact="bim:'+bimRibEsc(b.getAttribute('data-ws-command'))+'"'+(b.getAttribute('aria-disabled')==='true'?' disabled':'')+
         ' title="'+bimRibEsc(b.getAttribute('title')||'')+'">'+bimRibEsc(b.getAttribute('aria-label')||b.textContent.trim())+'</button>';
     });
+    /* __acad3dV322: the visual style, Revit's in the view control bar (BimCraft's shaded, edges, wireframe) */
+    var ds=[].slice.call(d.querySelectorAll('[data-display-mode] button[data-display-set]'));
+    if(ds.length)h+='<span class="a3d-vc-styles" role="group" aria-label="Visual style">'+ds.map(function(b){var k=b.getAttribute('data-display-set'),on=b.getAttribute('aria-pressed')==='true'||b.classList.contains('is-active')||b.classList.contains('active');
+      return '<button type="button" class="a3d-stbtn'+(on?' on':'')+'" data-vcact="style:'+bimRibEsc(k)+'" aria-pressed="'+on+'" title="'+bimRibEsc(b.getAttribute('title')||k)+'">'+bimRibEsc(BIM_VC_STYLE[k]||b.getAttribute('title')||k)+'</button>';}).join('')+'</span>';
     var sel=(d.querySelector('.ws-bottom [data-ws-selection]')||{}).textContent||'',st=(d.querySelector('.ws-bottom [data-status]')||{}).textContent||'';
-    var hint=document.getElementById('a3d-sthint');if(hint)hint.textContent=(st||sel||'').slice(0,160);
+    var hint=document.getElementById('a3d-sthint');if(hint)hint.textContent=(/^No element is selected/.test(st)&&!/^Nothing selected/.test(sel)?'':st||'').slice(0,160);   /* its own status lags its selection */
+    var sc=document.getElementById('a3d-stsel');
+    if(!sc){sc=document.createElement('span');sc.id='a3d-stsel';sc.className='a3d-stsel';sc.setAttribute('aria-live','polite');sb.appendChild(sc);}
+    sc.textContent=sel;
   }else{
+    var sc0=document.getElementById('a3d-stsel');if(sc0)sc0.textContent='';
     h='<button type="button" class="a3d-stbtn" data-vcact="fit" title="Zoom to fit: the whole model in view">Zoom to Fit</button>';
   }
   if(vc.innerHTML!==h)vc.innerHTML=h;
   return true;
 }
+var BIM_VC_STYLE={shaded:'Shaded',edges:'Edges',wireframe:'Wireframe'};
 function bimVcSet(k,v){
   var d=bimRibBimDoc(),s=d&&d.querySelector('.ws-view-controls select[data-ws-setting="'+k+'"]');
   if(!s)return;
@@ -189,5 +203,6 @@ function bimVcSet(k,v){
 function bimVcAct(a){
   if(a==='fit'){try{fitScene();paint();}catch(e){console.warn('[BIM] Zoom to fit',e);}return;}
   if(a.indexOf('bim:')===0)bimRibBimPress('.ws-view-controls button[data-ws-command="'+a.slice(4)+'"]');
+  if(a.indexOf('style:')===0)bimRibBimPress('[data-display-mode] button[data-display-set="'+a.slice(6)+'"]');
 }
 export { bimRibMode, bimRibRender };

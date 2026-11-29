@@ -210,7 +210,7 @@ import { bimRunAct } from './dock-tooltips.js';
      sits beside the drawing rather than over it */
   function bimLeftMax(){
     var rp=document.getElementById('a3d-right'),rw=0,cs;
-    if(rp){cs=getComputedStyle(rp);if(cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed')rw=rp.getBoundingClientRect().width;}
+    if(rp&&!document.body.classList.contains('a3d-revitdock')){cs=getComputedStyle(rp);if(cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed')rw=rp.getBoundingClientRect().width;}   /* __acad3dV322: docked, it is in this panel */
     return Math.max(BIM_LEFT_MIN,Math.min(BIM_LEFT_MAX,Math.floor((window.innerWidth||0)-BIM_LEFT_RAIL-rw-BIM_LEFT_KEEP)));
   }
   /* the width the panel gets: the one kept, within what the screen allows now; the one kept stays */

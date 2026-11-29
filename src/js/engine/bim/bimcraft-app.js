@@ -7,6 +7,7 @@ import { bimBldBytes, bimBldCommit } from './bim-model.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { a3dToast } from './csg-booleans.js';
 import { bimRibMode } from '../ui/ribbon.js';
+import { bimNavPlace } from '../ui/revit-dock.js';
 
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
@@ -22,7 +23,7 @@ import { bimRibMode } from '../ui/ribbon.js';
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
 var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
-var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,ro:null};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
 /* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
@@ -219,6 +220,7 @@ function bimCraftAppClose(){
   document.body.classList.remove('a3d-bcamode');
   bimCraftAppPanelsOff();   /* __acad3dV319: the app's own panels again */
   bimRibMode('design');   /* __acad3dV318: the app's own ribbon again */
+  try{bimNavPlace();}catch(eN){}   /* __acad3dV322: the navigation bar where the app's view has it */
 }
 /* the rail's tab: BimCraft shows with its tab and hides with any other (tool-palette.js bimShellSetTab) */
 function bimCraftAppTab(t,was){
@@ -236,41 +238,92 @@ function bimCraftAppFit(){
   if(!(r.width>0&&r.height>0))return false;
   D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
   D.el.style.right='auto';D.el.style.bottom='auto';
+  bimCraftAppPalPlace();try{bimNavPlace();}catch(eN){}
   if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_BCA.open)bimCraftAppFit();});D.ro.observe(v);}
   return true;
 }
-/* the app's left panel (the rail's BIM tab) and a right panel in the place of the app's, each a copy of BimCraft's */
+/* __acad3dV322: Revit's frame (ui/revit-dock.js). On a computer, BimCraft's Properties fill the dock's Properties pane and
+   its Project Browser the pane under it, each its own copy; its right panel (Color, Issues, Library, ...) is a palette
+   over the drawing area, shut until one is chosen in View > User Interface, as Revit opens its browsers. A phone or
+   tablet, with no dock, keeps both of BimCraft's left palettes in the left panel. */
 function bimCraftAppPanels(){
-  var D=A3D_BCA,d,L,R,lp=document.getElementById('a3d-leftpanel'),rp=document.getElementById('a3d-right'),left,right;
+  var D=A3D_BCA,d,P,B,L,R,lp=document.getElementById('a3d-leftpanel'),dock=document.getElementById('a3d-dockprops'),left,props,right;
   if(!D.open||!D.ready)return false;
   try{d=D.frame.contentDocument;}catch(e){d=null;}
   if(!d)return false;
-  L=d.querySelector('.ws-palettes')||d.querySelector('aside.bc-left');R=d.querySelector('aside.bc-right');
+  P=dock&&d.querySelector('section.ws-properties');B=d.querySelector('section.ws-browser');
+  L=(P&&B)?B:(d.querySelector('.ws-palettes')||d.querySelector('aside.bc-left'));R=d.querySelector('aside.bc-right');
   if(lp&&L){
     left=lp.querySelector('.a3d-bim-left');
-    if(!left){left=document.createElement('div');left.className='a3d-tabbody a3d-bim-left a3d-mir';lp.appendChild(left);}
+    if(!left){left=document.createElement('div');left.className='a3d-tabbody a3d-bim-left a3d-mir';lp.appendChild(left);left.addEventListener('contextmenu',bimCraftAppCtx);}
     if(!D.mirL||D.mirL.src!==L){bimMirStop(D.mirL);D.mirL=bimMirStart(L,left,D.frame.contentWindow);}
   }
-  if(rp&&R){
+  if(P){
+    props=document.getElementById('a3d-bimprops');
+    if(!props){props=document.createElement('div');props.id='a3d-bimprops';props.className='a3d-mir';dock.appendChild(props);}
+    if(!D.mirP||D.mirP.src!==P){bimMirStop(D.mirP);D.mirP=bimMirStart(P,props,D.frame.contentWindow);}
+  }else{bimMirStop(D.mirP);D.mirP=null;}
+  if(R){
     right=document.getElementById('a3d-bimright');
-    if(!right){right=document.createElement('div');right.id='a3d-bimright';right.className='a3d-mir';rp.parentNode.insertBefore(right,rp.nextSibling);}
-    right.style.width=Math.round(rp.getBoundingClientRect().width||280)+'px';
-    right.hidden=false;
-    if(!D.mirR||D.mirR.src!==R){bimMirStop(D.mirR);D.mirR=bimMirStart(R,right,D.frame.contentWindow);}
+    if(!right){
+      right=document.createElement('div');right.id='a3d-bimright';right.hidden=true;right.setAttribute('role','dialog');
+      right.innerHTML='<div class="a3d-bimpal-hd"><span class="a3d-bimpal-ttl">Palette</span><button type="button" data-bimpal="close" title="Close" aria-label="Close">\u00d7</button></div><div class="a3d-bimpal-body a3d-mir"></div>';
+      document.body.appendChild(right);
+      right.querySelector('[data-bimpal="close"]').addEventListener('click',function(){bimCraftAppPalette(null);});
+    }
+    if(!D.mirR||D.mirR.src!==R){bimMirStop(D.mirR);D.mirR=bimMirStart(R,right.querySelector('.a3d-bimpal-body'),D.frame.contentWindow);}
   }
   document.body.classList.add('a3d-bimpanels');
   setTimeout(bimCraftAppFit,0);
   return true;
 }
+/* a palette of BimCraft's right panel, by its tab (null shuts it), over the drawing area's right */
+function bimCraftAppPalette(id){
+  var D=A3D_BCA,right=document.getElementById('a3d-bimright'),d=null,t;
+  if(!right)return false;
+  if(!id||(D.pal===id&&!right.hidden)){right.hidden=true;D.pal=null;return false;}
+  try{d=D.frame.contentDocument;}catch(e){d=null;}
+  t=d&&d.querySelector('aside.bc-right .bc-rtab[data-rtab="'+id+'"]');
+  if(!t)return false;
+  t.click();D.pal=id;
+  right.querySelector('.a3d-bimpal-ttl').textContent=t.textContent.trim();
+  right.hidden=false;bimCraftAppPalPlace();
+  return true;
+}
+function bimCraftAppPalPlace(){
+  var right=document.getElementById('a3d-bimright'),c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!right||right.hidden||!v)return;
+  r=v.getBoundingClientRect();
+  right.style.top=Math.round(r.top+8)+'px';right.style.left=Math.round(r.right-right.offsetWidth-64)+'px';
+  right.style.maxHeight=Math.round(Math.max(160,r.height-16))+'px';
+}
+/* Revit's right click in the Project Browser: a row's or a group's own actions (BimCraft's buttons beside it, hidden in
+   the copy), pressed in the copy and so in BimCraft's page */
+function bimCraftAppCtx(ev){
+  var t=ev.target,row=t&&t.closest&&(t.closest('li')||t.closest('details')),acts=[],m;
+  if(!row)return;
+  if(row.tagName==='LI')acts=[].slice.call(row.querySelectorAll(':scope > button:not(.bc-pb-go)'));
+  else acts=[].slice.call(row.querySelectorAll(':scope > .bc-pb-actions button'));
+  if(!acts.length)return;
+  ev.preventDefault();
+  m=document.querySelector('.a3d-uimenu');if(m)m.parentNode.removeChild(m);
+  m=document.createElement('div');m.className='a3d-uimenu';m.setAttribute('role','menu');
+  acts.forEach(function(b,i){var o=document.createElement('button');o.type='button';o.setAttribute('role','menuitem');o.textContent=(b.getAttribute('title')||b.textContent||'').trim();o.setAttribute('data-ctx',String(i));m.appendChild(o);});
+  document.body.appendChild(m);
+  m.style.top=Math.round(Math.min(ev.clientY,window.innerHeight-m.offsetHeight-8))+'px';m.style.left=Math.round(Math.min(ev.clientX,window.innerWidth-m.offsetWidth-8))+'px';
+  m.addEventListener('click',function(e2){var o=e2.target.closest('[data-ctx]');if(o)acts[+o.getAttribute('data-ctx')].click();if(m.parentNode)m.parentNode.removeChild(m);});
+  setTimeout(function(){document.addEventListener('pointerdown',function off(e3){if(m.contains(e3.target))return;document.removeEventListener('pointerdown',off,true);if(m.parentNode)m.parentNode.removeChild(m);},true);},0);
+}
 function bimCraftAppPanelsOff(){
-  var D=A3D_BCA,left=document.querySelector('#a3d-leftpanel .a3d-bim-left'),right=document.getElementById('a3d-bimright');
-  bimMirStop(D.mirL);bimMirStop(D.mirR);D.mirL=null;D.mirR=null;
+  var D=A3D_BCA,left=document.querySelector('#a3d-leftpanel .a3d-bim-left'),right=document.getElementById('a3d-bimright'),props=document.getElementById('a3d-bimprops');
+  bimMirStop(D.mirL);bimMirStop(D.mirR);bimMirStop(D.mirP);D.mirL=null;D.mirR=null;D.mirP=null;
   if(left&&left.parentNode)left.parentNode.removeChild(left);
-  if(right)right.hidden=true;
+  if(props&&props.parentNode)props.parentNode.removeChild(props);
+  if(right){right.hidden=true;D.pal=null;}
   document.body.classList.remove('a3d-bimpanels');
 }
 
 export {
-  A3D_BCA, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPut,
-  bimCraftAppSend, bimCraftAppTab
+  A3D_BCA, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPalette,
+  bimCraftAppPut, bimCraftAppSend, bimCraftAppTab
 };

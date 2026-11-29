@@ -1540,9 +1540,7 @@ body.a3d-tier-phone .a3d-review:not(.a3d-bca){left:0;bottom:calc(58px + env(safe
 
 /* ---- V319: BimCraft's panels in the app's (bim/bim-mirror.js): the left panel's BIM tab and the right panel in the BIM
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
-#a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left){display:none!important}
-#a3d-bimright{flex:0 0 auto;min-width:0;background:#202428;border-left:1px solid #30353c;overflow:auto}
-#a3d-bimright[hidden]{display:none}
+#a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
@@ -1572,10 +1570,88 @@ body.a3d-bimpanels #a3d-right{display:none!important}
 .a3d-mir [role="tab"],.a3d-mir .bc-rtab{flex:1 1 28%;border:0;background:transparent;color:#a9b0bb;border-radius:6px;padding:4px 6px;margin:0}
 .a3d-mir [role="tab"][aria-selected="true"],.a3d-mir .bc-rtab[aria-selected="true"]{background:#202428;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
 body.light-theme .a3d-mir{color:#22262b}
-body.light-theme #a3d-bimright{background:#fff;border-left-color:#d6d9de}
+body.light-theme #a3d-bimright{background:#fff;border-color:#d6d9de}
 body.light-theme .a3d-mir button{color:#22262b;background:#eceef1;border-color:rgba(0,0,0,.12)}
 body.light-theme .a3d-mir input:not([type=checkbox]),body.light-theme .a3d-mir select,body.light-theme .a3d-mir textarea{color:#111;background:#fff;border-color:rgba(0,0,0,.15)}
 .a3d-mir .a3d-mir-canvas{display:block;max-width:100%;height:auto}
+/* ---- V322: Revit's palettes. BimCraft's Properties in the dock's top pane, its Project Browser in the pane under it, its
+   right panel a palette over the drawing area, shut until chosen (View > User Interface). ---- */
+body.a3d-bimpanels #a3d-dockprops:has(#a3d-bimprops) > #a3d-right{display:none!important}
+#a3d-bimprops{flex:1 1 auto;min-height:0;overflow:auto}
+#a3d-bimprops .ws-palette-heading,.a3d-bim-left .ws-palette-heading{position:sticky;top:0;z-index:1;background:#262b31;font-size:12.5px;padding:6px 10px}
+.a3d-bim-left{overflow:auto}
+#a3d-bimprops .ws-palette-heading button{font-size:11px;padding:1px 7px}
+/* the type selector: the element's class and type, then its type list */
+#a3d-bimprops .ws-prop-identity,#a3d-bimprops .bc-prop-cls{display:flex;align-items:center;gap:8px;margin:0;padding:8px 10px 0;color:#a9b0bb;font-size:11px}
+#a3d-bimprops .ws-prop-identity strong{color:#e6e8eb;font-size:13px}
+#a3d-bimprops .bc-prop-name{margin:0;padding:2px 10px 8px;color:#e6e8eb;font-weight:600;font-size:13px;border-bottom:1px solid rgba(255,255,255,.08)}
+/* property groups as Revit's bars; values in two columns */
+.a3d-mir .bc-h,.a3d-mir details.bc-set > summary{margin:0;padding:5px 10px;background:#262b31;font-size:11.5px;font-weight:600;letter-spacing:.01em;border-bottom:1px solid rgba(255,255,255,.08)}
+.a3d-mir details.bc-set{border-bottom:0}
+.a3d-mir dl{display:grid;grid-template-columns:minmax(84px,44%) minmax(0,1fr);margin:0}
+.a3d-mir dt,.a3d-mir dd{margin:0;padding:3px 8px;min-height:25px;display:flex;align-items:center;gap:4px;border-bottom:1px solid rgba(255,255,255,.06);overflow-wrap:anywhere}
+.a3d-mir dt{color:#a9b0bb;border-right:1px solid rgba(255,255,255,.06)}
+.a3d-mir dd > input:not([type=checkbox]):not([type=radio]),.a3d-mir dd > select{flex:1 1 auto;min-width:0;width:100%}
+.a3d-mir dt.bc-mp-wide:empty{display:none}
+.a3d-mir dd.bc-mp-wide{grid-column:1 / -1}
+#a3d-bimprops p.bc-muted,#a3d-bimprops .ws-note,.a3d-bim-left .ws-browser-hint{display:none}
+#a3d-bimprops .ws-props-units{position:sticky;bottom:0;background:#202428;border-top:1px solid rgba(255,255,255,.08);padding:4px 10px}
+/* the Project Browser as Revit's tree; a row's or a group's own actions by right click */
+.a3d-bim-left details{border-bottom:0}
+.a3d-bim-left details > summary{list-style:none;position:relative;padding:3px 8px 3px 24px;font-weight:500}
+.a3d-bim-left details > summary::-webkit-details-marker{display:none}
+.a3d-bim-left details > summary::before{content:"+";position:absolute;left:8px;top:6px;width:9px;height:9px;border:1px solid #6b7280;font-size:9px;line-height:8px;text-align:center;color:#a9b0bb}
+.a3d-bim-left details[open] > summary::before{content:"\2212"}
+.a3d-bim-left details ul{list-style:none;margin:0 0 2px 12px;padding:0 0 0 12px;border-left:1px dotted rgba(255,255,255,.2)}
+.a3d-bim-left details li{display:flex;align-items:center;margin:0}
+.a3d-bim-left li > button.bc-pb-go{flex:1 1 auto;text-align:left;background:none;border:0;border-radius:3px;margin:0;padding:2px 6px}
+.a3d-bim-left li > button.bc-pb-go:hover{background:rgba(59,130,246,.2)}
+.a3d-bim-left li > button:not(.bc-pb-go),.a3d-bim-left .bc-pb-actions{display:none}
+/* the palette */
+#a3d-bimright{position:fixed;z-index:9620;width:320px;display:flex;flex-direction:column;background:#202428;border:1px solid #30353c;border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:hidden}
+#a3d-bimright[hidden]{display:none!important}
+.a3d-bimpal-hd{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;font:600 12.5px Inter,system-ui,sans-serif;color:#e6e8eb;border-bottom:1px solid #30353c}
+.a3d-bimpal-hd button{background:none;border:0;color:#a9b0bb;font-size:16px;line-height:1;width:24px;height:24px;border-radius:4px;cursor:pointer}
+.a3d-bimpal-hd button:hover{background:#3a4149;color:#fff}
+.a3d-bimpal-body{flex:1 1 auto;min-height:0;overflow:auto}
+.a3d-bimpal-body .bc-rtabs,.a3d-bimpal-body .shell-grip{display:none!important}
+body.light-theme .a3d-mir .bc-h,body.light-theme .a3d-mir details.bc-set > summary,body.light-theme #a3d-bimprops .ws-palette-heading,body.light-theme .a3d-bim-left .ws-palette-heading{background:#f1f3f5}
+.a3d-bimpal-body ul{list-style:none;padding-left:6px}
+/* ---- V322: Revit's frame (ui/revit-dock.js). On a computer the left dock holds Properties over the Project Browser, each
+   its own pane with its own scroll and a splitter between; no panel is fixed at the right. ---- */
+#a3d-dockprops,#a3d-docksplit{display:none}
+body.a3d-revitdock #a3d-dockprops{display:flex;flex-direction:column;flex:0 0 calc(var(--a3d-dock-f,.45) * (100% - 70px));min-height:80px;min-width:242px;overflow:hidden}
+body.a3d-revitdock #a3d-dockprops > #a3d-right{display:flex;flex:1 1 auto;width:auto!important;min-height:0;border-left:0;position:static}
+body.a3d-revitdock #a3d-dockprops .a3d-rgrip,body.a3d-revitdock #a3d-dockprops .a3d-rsheetbar,body.a3d-revitdock #a3d-dockprops .a3d-rpwbtn,body.a3d-revitdock #a3d-dockprops #a3d-rminbtn{display:none!important}
+body.a3d-revitdock #a3d-docksplit{display:block;flex:0 0 6px;cursor:row-resize;background:#1c2024;border-top:1px solid #30353c;border-bottom:1px solid #30353c;min-width:242px}
+body.a3d-revitdock #a3d-docksplit:hover,body.a3d-revitdock #a3d-docksplit:focus-visible{background:#3b82f6;outline:0}
+/* View > User Interface */
+body.a3d-ui-noprops #a3d-dockprops,body.a3d-ui-noprops #a3d-docksplit,body.a3d-ui-nobrowser #a3d-docksplit{display:none!important}
+body.a3d-revitdock.a3d-ui-nobrowser #a3d-leftpanel > :not(.a3d-projhead):not(#a3d-dockprops){display:none!important}
+body.a3d-revitdock.a3d-ui-nobrowser #a3d-dockprops{flex:1 1 auto}
+body.a3d-ui-nonav .a3d-navbar{display:none!important}
+body.a3d-ui-nostatus #a3d-statusbar{display:none!important}
+.a3d-uimenu{position:fixed;z-index:9700;min-width:210px;display:flex;flex-direction:column;padding:4px;background:#262b31;border:1px solid #3a4149;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);font:12px/1.3 Inter,system-ui,sans-serif}
+.a3d-uimenu button{display:flex;gap:6px;align-items:center;text-align:left;background:none;border:0;color:#d5d7da;padding:5px 10px 5px 6px;border-radius:4px;font:inherit;cursor:pointer}
+.a3d-uimenu button:hover,.a3d-uimenu button:focus-visible{background:#3a4149;outline:0}
+.a3d-uimenu button i{width:14px;font-style:normal;color:#60a5fa}
+.a3d-uimenu-sep{font-size:10.5px;color:#8b939e;padding:7px 8px 3px;border-top:1px solid #3a4149;margin-top:4px;letter-spacing:.04em;text-transform:uppercase}
+/* the navigation bar, at the drawing area's top right under the view cube */
+.a3d-navbar{position:fixed;z-index:9615;display:flex;flex-direction:column;gap:2px;padding:3px;background:rgba(32,36,40,.94);border:1px solid #30353c;border-radius:6px}
+.a3d-navbar[hidden],body.a3d-tier-phone .a3d-navbar,body:has(.a3d-review:not(.a3d-bca)) .a3d-navbar{display:none}
+.a3d-navbar button{width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:4px;background:transparent;color:#d5d7da;cursor:pointer;padding:0}
+.a3d-navbar button:hover,.a3d-navbar button:focus-visible{background:#3a4149;outline:0}
+.a3d-navbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round}
+/* the status bar in the BIM mode: BimCraft's view and selection; the app's own drawing aids belong to the app's view */
+body.a3d-bcamode #a3d-laytabs,body.a3d-bcamode .a3d-stlvl,body.a3d-bcamode #a3d-stcoords,body.a3d-bcamode #a3d-snapgrp,body.a3d-bcamode #a3d-navgrp,body.a3d-bcamode #a3d-stspace,body.a3d-bcamode #a3d-stfile{display:none!important}
+.a3d-stsel{padding:0 10px;color:#a9b0bb;white-space:nowrap}
+body:not(.a3d-bcamode) .a3d-stsel{display:none}
+.a3d-vc-styles{display:inline-flex;gap:2px;margin-left:4px}
+body.light-theme .a3d-uimenu,body.light-theme .a3d-navbar{background:#fff;border-color:#d6d9de}
+body.light-theme .a3d-uimenu button,body.light-theme .a3d-navbar button{color:#22262b}
+body.light-theme .a3d-uimenu button:hover,body.light-theme .a3d-navbar button:hover{background:#eceef1}
+body.light-theme #a3d-docksplit{background:#eceef1;border-color:#d6d9de}
+body.a3d-bcamode .a3d-tb{display:none!important}   /* the app view's header: the BIM view names its own (the view tabs, the view control bar) */
 @media(max-width:720px),(max-height:500px){
 .a3d-drawerbtn{display:inline-block}
 .a3d-tb{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -45175,7 +45251,7 @@ function bimDsnDataAct(a){
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
 var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
-var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,ro:null};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
 /* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
@@ -45372,6 +45448,7 @@ function bimCraftAppClose(){
   document.body.classList.remove('a3d-bcamode');
   bimCraftAppPanelsOff();   /* __acad3dV319: the app's own panels again */
   bimRibMode('design');   /* __acad3dV318: the app's own ribbon again */
+  try{bimNavPlace();}catch(eN){}   /* __acad3dV322: the navigation bar where the app's view has it */
 }
 /* the rail's tab: BimCraft shows with its tab and hides with any other (tool-palette.js bimShellSetTab) */
 function bimCraftAppTab(t,was){
@@ -45389,37 +45466,88 @@ function bimCraftAppFit(){
   if(!(r.width>0&&r.height>0))return false;
   D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
   D.el.style.right='auto';D.el.style.bottom='auto';
+  bimCraftAppPalPlace();try{bimNavPlace();}catch(eN){}
   if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_BCA.open)bimCraftAppFit();});D.ro.observe(v);}
   return true;
 }
-/* the app's left panel (the rail's BIM tab) and a right panel in the place of the app's, each a copy of BimCraft's */
+/* __acad3dV322: Revit's frame (ui/revit-dock.js). On a computer, BimCraft's Properties fill the dock's Properties pane and
+   its Project Browser the pane under it, each its own copy; its right panel (Color, Issues, Library, ...) is a palette
+   over the drawing area, shut until one is chosen in View > User Interface, as Revit opens its browsers. A phone or
+   tablet, with no dock, keeps both of BimCraft's left palettes in the left panel. */
 function bimCraftAppPanels(){
-  var D=A3D_BCA,d,L,R,lp=document.getElementById('a3d-leftpanel'),rp=document.getElementById('a3d-right'),left,right;
+  var D=A3D_BCA,d,P,B,L,R,lp=document.getElementById('a3d-leftpanel'),dock=document.getElementById('a3d-dockprops'),left,props,right;
   if(!D.open||!D.ready)return false;
   try{d=D.frame.contentDocument;}catch(e){d=null;}
   if(!d)return false;
-  L=d.querySelector('.ws-palettes')||d.querySelector('aside.bc-left');R=d.querySelector('aside.bc-right');
+  P=dock&&d.querySelector('section.ws-properties');B=d.querySelector('section.ws-browser');
+  L=(P&&B)?B:(d.querySelector('.ws-palettes')||d.querySelector('aside.bc-left'));R=d.querySelector('aside.bc-right');
   if(lp&&L){
     left=lp.querySelector('.a3d-bim-left');
-    if(!left){left=document.createElement('div');left.className='a3d-tabbody a3d-bim-left a3d-mir';lp.appendChild(left);}
+    if(!left){left=document.createElement('div');left.className='a3d-tabbody a3d-bim-left a3d-mir';lp.appendChild(left);left.addEventListener('contextmenu',bimCraftAppCtx);}
     if(!D.mirL||D.mirL.src!==L){bimMirStop(D.mirL);D.mirL=bimMirStart(L,left,D.frame.contentWindow);}
   }
-  if(rp&&R){
+  if(P){
+    props=document.getElementById('a3d-bimprops');
+    if(!props){props=document.createElement('div');props.id='a3d-bimprops';props.className='a3d-mir';dock.appendChild(props);}
+    if(!D.mirP||D.mirP.src!==P){bimMirStop(D.mirP);D.mirP=bimMirStart(P,props,D.frame.contentWindow);}
+  }else{bimMirStop(D.mirP);D.mirP=null;}
+  if(R){
     right=document.getElementById('a3d-bimright');
-    if(!right){right=document.createElement('div');right.id='a3d-bimright';right.className='a3d-mir';rp.parentNode.insertBefore(right,rp.nextSibling);}
-    right.style.width=Math.round(rp.getBoundingClientRect().width||280)+'px';
-    right.hidden=false;
-    if(!D.mirR||D.mirR.src!==R){bimMirStop(D.mirR);D.mirR=bimMirStart(R,right,D.frame.contentWindow);}
+    if(!right){
+      right=document.createElement('div');right.id='a3d-bimright';right.hidden=true;right.setAttribute('role','dialog');
+      right.innerHTML='<div class="a3d-bimpal-hd"><span class="a3d-bimpal-ttl">Palette</span><button type="button" data-bimpal="close" title="Close" aria-label="Close">\u00d7</button></div><div class="a3d-bimpal-body a3d-mir"></div>';
+      document.body.appendChild(right);
+      right.querySelector('[data-bimpal="close"]').addEventListener('click',function(){bimCraftAppPalette(null);});
+    }
+    if(!D.mirR||D.mirR.src!==R){bimMirStop(D.mirR);D.mirR=bimMirStart(R,right.querySelector('.a3d-bimpal-body'),D.frame.contentWindow);}
   }
   document.body.classList.add('a3d-bimpanels');
   setTimeout(bimCraftAppFit,0);
   return true;
 }
+/* a palette of BimCraft's right panel, by its tab (null shuts it), over the drawing area's right */
+function bimCraftAppPalette(id){
+  var D=A3D_BCA,right=document.getElementById('a3d-bimright'),d=null,t;
+  if(!right)return false;
+  if(!id||(D.pal===id&&!right.hidden)){right.hidden=true;D.pal=null;return false;}
+  try{d=D.frame.contentDocument;}catch(e){d=null;}
+  t=d&&d.querySelector('aside.bc-right .bc-rtab[data-rtab="'+id+'"]');
+  if(!t)return false;
+  t.click();D.pal=id;
+  right.querySelector('.a3d-bimpal-ttl').textContent=t.textContent.trim();
+  right.hidden=false;bimCraftAppPalPlace();
+  return true;
+}
+function bimCraftAppPalPlace(){
+  var right=document.getElementById('a3d-bimright'),c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!right||right.hidden||!v)return;
+  r=v.getBoundingClientRect();
+  right.style.top=Math.round(r.top+8)+'px';right.style.left=Math.round(r.right-right.offsetWidth-64)+'px';
+  right.style.maxHeight=Math.round(Math.max(160,r.height-16))+'px';
+}
+/* Revit's right click in the Project Browser: a row's or a group's own actions (BimCraft's buttons beside it, hidden in
+   the copy), pressed in the copy and so in BimCraft's page */
+function bimCraftAppCtx(ev){
+  var t=ev.target,row=t&&t.closest&&(t.closest('li')||t.closest('details')),acts=[],m;
+  if(!row)return;
+  if(row.tagName==='LI')acts=[].slice.call(row.querySelectorAll(':scope > button:not(.bc-pb-go)'));
+  else acts=[].slice.call(row.querySelectorAll(':scope > .bc-pb-actions button'));
+  if(!acts.length)return;
+  ev.preventDefault();
+  m=document.querySelector('.a3d-uimenu');if(m)m.parentNode.removeChild(m);
+  m=document.createElement('div');m.className='a3d-uimenu';m.setAttribute('role','menu');
+  acts.forEach(function(b,i){var o=document.createElement('button');o.type='button';o.setAttribute('role','menuitem');o.textContent=(b.getAttribute('title')||b.textContent||'').trim();o.setAttribute('data-ctx',String(i));m.appendChild(o);});
+  document.body.appendChild(m);
+  m.style.top=Math.round(Math.min(ev.clientY,window.innerHeight-m.offsetHeight-8))+'px';m.style.left=Math.round(Math.min(ev.clientX,window.innerWidth-m.offsetWidth-8))+'px';
+  m.addEventListener('click',function(e2){var o=e2.target.closest('[data-ctx]');if(o)acts[+o.getAttribute('data-ctx')].click();if(m.parentNode)m.parentNode.removeChild(m);});
+  setTimeout(function(){document.addEventListener('pointerdown',function off(e3){if(m.contains(e3.target))return;document.removeEventListener('pointerdown',off,true);if(m.parentNode)m.parentNode.removeChild(m);},true);},0);
+}
 function bimCraftAppPanelsOff(){
-  var D=A3D_BCA,left=document.querySelector('#a3d-leftpanel .a3d-bim-left'),right=document.getElementById('a3d-bimright');
-  bimMirStop(D.mirL);bimMirStop(D.mirR);D.mirL=null;D.mirR=null;
+  var D=A3D_BCA,left=document.querySelector('#a3d-leftpanel .a3d-bim-left'),right=document.getElementById('a3d-bimright'),props=document.getElementById('a3d-bimprops');
+  bimMirStop(D.mirL);bimMirStop(D.mirR);bimMirStop(D.mirP);D.mirL=null;D.mirR=null;D.mirP=null;
   if(left&&left.parentNode)left.parentNode.removeChild(left);
-  if(right)right.hidden=true;
+  if(props&&props.parentNode)props.parentNode.removeChild(props);
+  if(right){right.hidden=true;D.pal=null;}
   document.body.classList.remove('a3d-bimpanels');
 }
 
@@ -65076,6 +65204,7 @@ function bimCpScores(tp, fp, fn) {
       b.classList.toggle('a3d-tier-phone',tr==='phone');
       b.classList.toggle('a3d-tier-overlay',tr!=='desktop');
       if(tr!=='phone')bimShellMore(false);
+      try{bimDockApply();}catch(eRD){console.warn('[BIM] The Revit dock could not follow the screen',eRD);}   /* __acad3dV322 */
     }
     bimShellDockW();
     try{bimTPalPlace();}catch(eTP){}   /* __acad3dV150 */
@@ -65352,7 +65481,7 @@ function bimAstCredit(e){
      sits beside the drawing rather than over it */
   function bimLeftMax(){
     var rp=document.getElementById('a3d-right'),rw=0,cs;
-    if(rp){cs=getComputedStyle(rp);if(cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed')rw=rp.getBoundingClientRect().width;}
+    if(rp&&!document.body.classList.contains('a3d-revitdock')){cs=getComputedStyle(rp);if(cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed')rw=rp.getBoundingClientRect().width;}   /* __acad3dV322: docked, it is in this panel */
     return Math.max(BIM_LEFT_MIN,Math.min(BIM_LEFT_MAX,Math.floor((window.innerWidth||0)-BIM_LEFT_RAIL-rw-BIM_LEFT_KEEP)));
   }
   /* the width the panel gets: the one kept, within what the screen allows now; the one kept stays */
@@ -79686,8 +79815,9 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribui]');
     if(!t)return;
+    if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
     if(t.getAttribute('aria-disabled')==='true')return;
     if(t.hasAttribute('data-ribact')){try{bimRunAct(t.getAttribute('data-ribact'));}catch(e){console.warn('[BIM] Ribbon: '+t.getAttribute('data-ribact'),e);}return;}
@@ -79700,12 +79830,14 @@ function bimRibTab(id){
   if(A3D_RIB.mode==='bim'){bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]');return;}
   A3D_RIB.tab=id;bimRibRender();
 }
+/* __acad3dV322: Revit's View > User Interface, at the tab row's right end in both modes */
+function bimRibUi(){return '<button type="button" class="a3d-rib-tool" data-ribui="1" aria-haspopup="menu" title="User Interface: which panels, bars and palettes show"><span>User Interface \u25be</span></button>';}
 /* the app's own ribbon, or the BIM mode's */
 function bimRibRender(){
   var el=bimRibEnsure();
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
-  el.innerHTML=bimRibHtml(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),A3D_RIB.tab,'data-ribact','');
+  el.innerHTML=bimRibHtml(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),A3D_RIB.tab,'data-ribact','','<span class="a3d-rib-info">'+bimRibUi()+'</span>');
   bimVcRender();
   return true;
 }
@@ -79743,7 +79875,7 @@ function bimRibBimRender(el){
   var sync='<span class="a3d-rib-info">'+
     bimRibTool({id:'send',label:'Load our model',title:'Write our model as IFC and open it here (what is open in BIM is replaced)'},false,'data-ribbca')+
     bimRibTool({id:'bring',label:'Apply to our model',title:'Save the BIM model as IFC into our model'},false,'data-ribbca')+
-    bimRibTool({id:'help',label:'Help'},false,'data-ribbca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribbca')+'</span>';   /* in the tab row's right end, where Revit has its Info Center */
+    bimRibUi()+bimRibTool({id:'help',label:'Help'},false,'data-ribbca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribbca')+'</span>';   /* in the tab row's right end, where Revit has its Info Center */
   if(!M){el.innerHTML='<div class="a3d-rib-tabs"><span class="a3d-rib-note">BIM</span>'+sync+'</div><div class="a3d-rib-panels">'+
     '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>';bimVcRender();return true;}
   el.innerHTML=bimRibHtml(M.tabs,M.cur,'data-ribbim','',sync);
@@ -79760,9 +79892,10 @@ function bimRibBimWatch(d){
   if(A3D_RIB.frameDoc===d)return;
   if(A3D_RIB.obs)A3D_RIB.obs.disconnect();
   A3D_RIB.frameDoc=d;
-  var top=d.querySelector('.ws-top')||d.body,vc=d.querySelector('.ws-view-controls'),bt=d.querySelector('.ws-bottom');
+  var top=d.querySelector('.ws-top')||d.body,vc=d.querySelector('.ws-view-controls'),bt=d.querySelector('.ws-bottom'),dm=d.querySelector('[data-display-mode]');
   A3D_RIB.obs=new MutationObserver(bimRibSoon);
   [top,vc,bt].forEach(function(n){if(n)A3D_RIB.obs.observe(n,{subtree:true,attributes:true,childList:true,characterData:true,attributeFilter:['aria-disabled','aria-pressed','aria-selected','disabled','hidden']});});
+  if(dm)A3D_RIB.obs.observe(dm,{subtree:true,attributes:true,attributeFilter:['aria-pressed','class']});   /* __acad3dV322: the visual style */
 }
 /* the mode changes: the BIM mode's ribbon, or the app's */
 function bimRibMode(m){
@@ -79796,14 +79929,23 @@ function bimVcRender(){
       h+='<button type="button" class="a3d-stbtn" data-vcact="bim:'+bimRibEsc(b.getAttribute('data-ws-command'))+'"'+(b.getAttribute('aria-disabled')==='true'?' disabled':'')+
         ' title="'+bimRibEsc(b.getAttribute('title')||'')+'">'+bimRibEsc(b.getAttribute('aria-label')||b.textContent.trim())+'</button>';
     });
+    /* __acad3dV322: the visual style, Revit's in the view control bar (BimCraft's shaded, edges, wireframe) */
+    var ds=[].slice.call(d.querySelectorAll('[data-display-mode] button[data-display-set]'));
+    if(ds.length)h+='<span class="a3d-vc-styles" role="group" aria-label="Visual style">'+ds.map(function(b){var k=b.getAttribute('data-display-set'),on=b.getAttribute('aria-pressed')==='true'||b.classList.contains('is-active')||b.classList.contains('active');
+      return '<button type="button" class="a3d-stbtn'+(on?' on':'')+'" data-vcact="style:'+bimRibEsc(k)+'" aria-pressed="'+on+'" title="'+bimRibEsc(b.getAttribute('title')||k)+'">'+bimRibEsc(BIM_VC_STYLE[k]||b.getAttribute('title')||k)+'</button>';}).join('')+'</span>';
     var sel=(d.querySelector('.ws-bottom [data-ws-selection]')||{}).textContent||'',st=(d.querySelector('.ws-bottom [data-status]')||{}).textContent||'';
-    var hint=document.getElementById('a3d-sthint');if(hint)hint.textContent=(st||sel||'').slice(0,160);
+    var hint=document.getElementById('a3d-sthint');if(hint)hint.textContent=(/^No element is selected/.test(st)&&!/^Nothing selected/.test(sel)?'':st||'').slice(0,160);   /* its own status lags its selection */
+    var sc=document.getElementById('a3d-stsel');
+    if(!sc){sc=document.createElement('span');sc.id='a3d-stsel';sc.className='a3d-stsel';sc.setAttribute('aria-live','polite');sb.appendChild(sc);}
+    sc.textContent=sel;
   }else{
+    var sc0=document.getElementById('a3d-stsel');if(sc0)sc0.textContent='';
     h='<button type="button" class="a3d-stbtn" data-vcact="fit" title="Zoom to fit: the whole model in view">Zoom to Fit</button>';
   }
   if(vc.innerHTML!==h)vc.innerHTML=h;
   return true;
 }
+var BIM_VC_STYLE={shaded:'Shaded',edges:'Edges',wireframe:'Wireframe'};
 function bimVcSet(k,v){
   var d=bimRibBimDoc(),s=d&&d.querySelector('.ws-view-controls select[data-ws-setting="'+k+'"]');
   if(!s)return;
@@ -79812,7 +79954,176 @@ function bimVcSet(k,v){
 function bimVcAct(a){
   if(a==='fit'){try{fitScene();paint();}catch(e){console.warn('[BIM] Zoom to fit',e);}return;}
   if(a.indexOf('bim:')===0)bimRibBimPress('.ws-view-controls button[data-ws-command="'+a.slice(4)+'"]');
+  if(a.indexOf('style:')===0)bimRibBimPress('[data-display-mode] button[data-display-set="'+a.slice(6)+'"]');
 }
+/* revit-dock.js -- V322: Revit's frame for both modes. The owner, 2026-11-29, with Revit's interface figures: "do we have
+   exact set up like revit yet? ... the panels looks really messy with data that i have to scroll all the way down";
+   then "Everything must be seemlessly synchronomous".
+   - The left dock: Properties on top, the Project Browser (the rail's open tab) under it, each its own titled pane
+     with its own scroll, a splitter between them that is dragged (or moved by the arrow keys) and kept. On a computer
+     the app's Properties (#a3d-right) moves into the dock, so no panel is fixed at the right; a phone or tablet keeps
+     its sheet and drawer.
+   - The navigation bar at the drawing area's top right, under the view cube: Zoom to Fit, Zoom In, Zoom Out; in the
+     BIM mode passed to BimCraft's view.
+   - View > User Interface: which of Properties, the Project Browser, the navigation bar and the status bar show; in the
+     BIM mode also the palettes (Color, Issues, Library, ...), each opened on demand. Kept per browser. */
+
+var A3D_DOCK={home:null,next:null,ro:null,menu:null};
+var BIM_UI_KEY='a3dUserInterface',BIM_UI_ITEMS=[['props','Properties'],['browser','Project Browser'],['nav','Navigation Bar'],['status','Status Bar']];
+var BIM_DOCK_KEY='a3dDockSplit';
+
+/* ---- pure (tests/unit/revit-dock.test.mjs) ---- */
+/* what shows: every item on unless kept off; anything not an item is dropped */
+function bimUiParse(s){
+  var v={},o=null,i;
+  try{o=JSON.parse(s||'null');}catch(e){o=null;}
+  for(i=0;i<BIM_UI_ITEMS.length;i++){var k=BIM_UI_ITEMS[i][0];v[k]=!(o&&typeof o==='object'&&o[k]===false);}
+  return v;
+}
+/* the Properties pane's share of the dock: a fraction kept between 0.15 and 0.85, 0.45 when none is kept */
+function bimDockFrac(f){f=+f;return isFinite(f)&&f>0?Math.max(0.15,Math.min(0.85,f)):0.45;}
+
+/* ---- the user interface's parts ---- */
+function bimUiGet(){var s=null;try{s=localStorage.getItem(BIM_UI_KEY);}catch(e){}return bimUiParse(s);}
+function bimUiSet(k,on){
+  var v=bimUiGet();if(!(k in v))return v;
+  v[k]=on===undefined?!v[k]:!!on;
+  try{localStorage.setItem(BIM_UI_KEY,JSON.stringify(v));}catch(e){}
+  bimUiApply();return v;
+}
+function bimUiApply(){
+  var v=bimUiGet(),b=document.body;
+  b.classList.toggle('a3d-ui-noprops',!v.props);b.classList.toggle('a3d-ui-nobrowser',!v.browser);
+  b.classList.toggle('a3d-ui-nonav',!v.nav);b.classList.toggle('a3d-ui-nostatus',!v.status);
+  try{window.dispatchEvent(new Event('resize'));}catch(e){}
+  return v;
+}
+
+/* ---- the left dock ---- */
+function bimDockDesktop(){return A3D_SHELL_TIER!=='phone'&&A3D_SHELL_TIER!=='overlay';}
+function bimDockFracGet(){var s=null;try{s=localStorage.getItem(BIM_DOCK_KEY);}catch(e){}return bimDockFrac(s);}
+function bimDockSetFrac(f){
+  f=bimDockFrac(f);try{localStorage.setItem(BIM_DOCK_KEY,String(f));}catch(e){}
+  var lp=document.getElementById('a3d-leftpanel');if(lp)lp.style.setProperty('--a3d-dock-f',String(f));
+  var g=document.getElementById('a3d-docksplit');if(g)g.setAttribute('aria-valuenow',String(Math.round(f*100)));
+  return f;
+}
+/* Properties into the dock on a computer, back to its own place on a phone or tablet */
+function bimDockApply(){
+  var lp=document.getElementById('a3d-leftpanel'),rp=document.getElementById('a3d-right'),pane,head,moved=false;
+  if(!lp||!rp)return false;
+  if(!A3D_DOCK.home&&rp.parentNode&&rp.parentNode!==document.getElementById('a3d-dockprops')){A3D_DOCK.home=rp.parentNode;A3D_DOCK.next=rp.nextSibling;}
+  pane=document.getElementById('a3d-dockprops');
+  if(bimDockDesktop()){
+    if(!pane){
+      pane=document.createElement('div');pane.id='a3d-dockprops';
+      head=lp.querySelector('.a3d-projhead');lp.insertBefore(pane,head?head.nextSibling:lp.firstChild);
+      var g=document.createElement('div');g.id='a3d-docksplit';g.tabIndex=0;g.title='Drag to share the dock between Properties and the Project Browser';
+      g.setAttribute('role','separator');g.setAttribute('aria-orientation','horizontal');g.setAttribute('aria-label','Properties and Project Browser');
+      g.setAttribute('aria-valuemin','15');g.setAttribute('aria-valuemax','85');
+      lp.insertBefore(g,pane.nextSibling);bimDockSplitWire(g,lp);
+    }
+    if(rp.parentNode!==pane){pane.appendChild(rp);moved=true;}
+    document.body.classList.add('a3d-revitdock');
+    bimDockSetFrac(bimDockFracGet());
+  }else if(document.body.classList.contains('a3d-revitdock')){
+    if(A3D_DOCK.home&&rp.parentNode!==A3D_DOCK.home){A3D_DOCK.home.insertBefore(rp,A3D_DOCK.next&&A3D_DOCK.next.parentNode===A3D_DOCK.home?A3D_DOCK.next:null);moved=true;}
+    document.body.classList.remove('a3d-revitdock');
+  }
+  bimNavEnsure();
+  if(moved)setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},0);
+  return true;
+}
+function bimDockSplitWire(g,lp){
+  var drag=null;
+  g.addEventListener('pointerdown',function(ev){
+    var pane=document.getElementById('a3d-dockprops');if(!pane)return;
+    drag={y:ev.clientY,top:pane.getBoundingClientRect().top,h:lp.getBoundingClientRect().bottom-pane.getBoundingClientRect().top};
+    try{g.setPointerCapture(ev.pointerId);}catch(e){}ev.preventDefault();
+  });
+  g.addEventListener('pointermove',function(ev){if(drag)bimDockSetFrac((ev.clientY-drag.top)/(drag.h||1));});
+  var end=function(){if(drag){drag=null;try{window.dispatchEvent(new Event('resize'));}catch(e){}}};
+  g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+  g.addEventListener('dblclick',function(){bimDockSetFrac(0.45);});
+  g.addEventListener('keydown',function(ev){
+    var f=bimDockFracGet();
+    if(ev.key==='ArrowUp'){bimDockSetFrac(f-0.05);ev.preventDefault();}
+    else if(ev.key==='ArrowDown'){bimDockSetFrac(f+0.05);ev.preventDefault();}
+  });
+}
+
+/* ---- the navigation bar, over the drawing area's top right ---- */
+function bimNavEnsure(){
+  var n=document.getElementById('a3d-navbar'),c=document.getElementById('a3d-canvas'),v=c&&c.parentElement;
+  if(!v)return null;
+  if(!n){
+    n=document.createElement('div');n.id='a3d-navbar';n.className='a3d-navbar';n.setAttribute('role','toolbar');n.setAttribute('aria-label','Navigation bar');n.setAttribute('aria-orientation','vertical');
+    n.innerHTML='<button type="button" data-nav="fit" title="Zoom to Fit" aria-label="Zoom to Fit"><svg viewBox="0 0 18 18"><path d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4"/><rect x="6" y="6" width="6" height="6" rx="1"/></svg></button>'+
+      '<button type="button" data-nav="in" title="Zoom In" aria-label="Zoom In"><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M8 5.5v5M5.5 8h5M12 12l3.5 3.5"/></svg></button>'+
+      '<button type="button" data-nav="out" title="Zoom Out" aria-label="Zoom Out"><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M5.5 8h5M12 12l3.5 3.5"/></svg></button>';
+    document.body.appendChild(n);
+    n.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-nav]');if(b)bimNavAct(b.getAttribute('data-nav'));});
+    if(window.ResizeObserver){A3D_DOCK.ro=new ResizeObserver(bimNavPlace);A3D_DOCK.ro.observe(v);}
+    window.addEventListener('resize',bimNavPlace);
+  }
+  bimNavPlace();
+  return n;
+}
+/* under the view cube, as Revit has it: the drawing area's top right */
+function bimNavPlace(){
+  var n=document.getElementById('a3d-navbar'),c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!n||!v)return;
+  r=v.getBoundingClientRect();
+  n.style.top=Math.round(r.top+(A3D_BCA.open?126:150))+'px';   /* under BimCraft's view cube, or the app's north arrow */n.style.left=Math.round(r.right-n.offsetWidth-10)+'px';
+  n.hidden=!(r.width>0&&r.height>0);
+}
+function bimNavAct(a){
+  if(A3D_BCA.open){bimNavBim(a);return;}
+  try{
+    if(a==='fit')fitScene();else bimZoomAbout(a==='in'?0.8:1.25);
+    paint();
+  }catch(e){console.warn('[BIM] Navigation bar: '+a,e);}
+}
+/* the BIM view: BimCraft's own Zoom to Fit; a zoom is its wheel, at the middle of the view in use */
+function bimNavBim(a){
+  var d=null;try{d=A3D_BCA.frame.contentDocument;}catch(e){d=null;}
+  if(!d)return;
+  if(a==='fit'){var f=d.querySelector('.ws-view-controls button[data-ws-command="fit"]');if(f)f.click();return;}
+  var cs=[].slice.call(d.querySelectorAll('main.bc canvas')).filter(function(x){var r=x.getBoundingClientRect();return r.width>40&&r.height>40;});
+  cs.sort(function(p,q){var a1=p.getBoundingClientRect(),b1=q.getBoundingClientRect();return b1.width*b1.height-a1.width*a1.height;});
+  var t=cs[0];if(!t)return;
+  var r=t.getBoundingClientRect(),W=A3D_BCA.frame.contentWindow;
+  t.dispatchEvent(new W.WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:a==='in'?-240:240,deltaMode:0,clientX:r.left+r.width/2,clientY:r.top+r.height/2}));
+}
+
+/* ---- View > User Interface, at the ribbon's tab row ---- */
+/* BimCraft's palettes, from its page: [{id, label, on}] */
+function bimUiPalettes(){
+  var d=null,out=[],openId=(document.getElementById('a3d-bimright')||{}).hidden===false?A3D_BCA.pal:null;
+  if(!A3D_BCA.open)return out;
+  try{d=A3D_BCA.frame.contentDocument;}catch(e){d=null;}
+  if(d)[].slice.call(d.querySelectorAll('aside.bc-right .bc-rtab[data-rtab]')).forEach(function(b){var id=b.getAttribute('data-rtab');out.push({id:id,label:b.textContent.trim(),on:id===openId});});
+  return out;
+}
+function bimUiMenu(anchor){
+  var m=A3D_DOCK.menu,v=bimUiGet(),h='',pals;
+  if(m&&m.parentNode){m.parentNode.removeChild(m);A3D_DOCK.menu=null;if(m.__from===anchor)return null;}
+  m=document.createElement('div');m.className='a3d-uimenu';m.setAttribute('role','menu');m.__from=anchor;
+  BIM_UI_ITEMS.forEach(function(it){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+v[it[0]]+'" data-uiitem="'+it[0]+'"><i>'+(v[it[0]]?'✓':'')+'</i>'+it[1]+'</button>';});
+  pals=bimUiPalettes();
+  if(pals.length){h+='<div class="a3d-uimenu-sep">Palettes</div>';pals.forEach(function(p){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+p.on+'" data-uipal="'+p.id+'"><i>'+(p.on?'✓':'')+'</i>'+p.label+'</button>';});}
+  m.innerHTML=h;document.body.appendChild(m);A3D_DOCK.menu=m;
+  var r=anchor.getBoundingClientRect();m.style.top=Math.round(r.bottom+2)+'px';m.style.left=Math.round(Math.min(r.left,window.innerWidth-m.offsetWidth-8))+'px';
+  m.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-uiitem'))bimUiSet(b.getAttribute('data-uiitem'));
+    else if(b.hasAttribute('data-uipal'))bimCraftAppPalette(b.getAttribute('data-uipal'));
+    if(m.parentNode)m.parentNode.removeChild(m);A3D_DOCK.menu=null;
+  });
+  setTimeout(function(){document.addEventListener('pointerdown',function off(ev){if(m.contains(ev.target)||ev.target===anchor||anchor.contains(ev.target))return;document.removeEventListener('pointerdown',off,true);if(m.parentNode)m.parentNode.removeChild(m);A3D_DOCK.menu=null;},true);},0);
+  return m;
+}
+
   /* ================= __acad3dV128: one catalogue of every command ================= */
   /* A ribbon action that IS a typed command: one entry, the command's, with the ribbon place added */
   var BIM_ACT_CMD={'bim:wall':'wall','s:poly':'poly','s:rect':'rect','s:circle':'circle','bim:arc':'arc','bim:floor':'floorTool',
@@ -81452,12 +81763,13 @@ function bimVcAct(a){
          .a3d-tree (and this section inside it) OUT of el.root and into #a3d-leftpanel, so
          a shell-scoped lookup returns null here and the move silently does nothing. */
       var propsSec=document.getElementById('a3d-propssec');
-      var rightPane=el.root&&el.root.querySelector('#a3d-right');
+      var rightPane=document.getElementById('a3d-right');   /* __acad3dV322: on a computer it may already be in the left dock */
       if(propsSec&&rightPane&&propsSec.parentNode!==rightPane){
         rightPane.appendChild(propsSec);
         document.body.classList.add('a3d-props-right');
       }
       try{bimRightWire(rightPane,propsSec);}catch(eRw){console.warn('[BIM] The Properties panel could not be made resizable.',eRw);}   /* __acad3dV147 */
+      try{bimDockApply();bimUiApply();}catch(eRd){console.warn('[BIM] Properties could not be docked over the Project Browser.',eRd);a3dToast('Properties stays at the right');}   /* __acad3dV322: Revit's dock */
     }catch(eRight){console.warn('[BIM] Could not move Properties to the right inspector; it stays in the left column.',eRight);a3dToast('Properties panel could not be docked right');}
     /* __acad3dV70: the dock is the tool surface in this workspace now. Built on entry rather
        than at buildUI time so it always reflects the current A3DR_TABS, and bound once. */
