@@ -42,6 +42,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
 import { openDlg } from './touch-input.js';
 import { a3dToast, doBool, objById } from '../bim/csg-booleans.js';
 import { bimBuildDock } from './discipline-tabs.js';
+import { bimDockApply, bimUiApply } from './revit-dock.js';
 import { bimBindDock } from './dock-tooltips.js';
 import { bimSyncGlCanvasSize, buildUI } from './build-ui.js';
 import { bimWireOcclusionNotice } from '../testing/hooks-view-gizmo.js';
@@ -140,12 +141,13 @@ import { bimWireOcclusionNotice } from '../testing/hooks-view-gizmo.js';
          .a3d-tree (and this section inside it) OUT of el.root and into #a3d-leftpanel, so
          a shell-scoped lookup returns null here and the move silently does nothing. */
       var propsSec=document.getElementById('a3d-propssec');
-      var rightPane=el.root&&el.root.querySelector('#a3d-right');
+      var rightPane=document.getElementById('a3d-right');   /* __acad3dV322: on a computer it may already be in the left dock */
       if(propsSec&&rightPane&&propsSec.parentNode!==rightPane){
         rightPane.appendChild(propsSec);
         document.body.classList.add('a3d-props-right');
       }
       try{bimRightWire(rightPane,propsSec);}catch(eRw){console.warn('[BIM] The Properties panel could not be made resizable.',eRw);}   /* __acad3dV147 */
+      try{bimDockApply();bimUiApply();}catch(eRd){console.warn('[BIM] Properties could not be docked over the Project Browser.',eRd);a3dToast('Properties stays at the right');}   /* __acad3dV322: Revit's dock */
     }catch(eRight){console.warn('[BIM] Could not move Properties to the right inspector; it stays in the left column.',eRight);a3dToast('Properties panel could not be docked right');}
     /* __acad3dV70: the dock is the tool surface in this workspace now. Built on entry rather
        than at buildUI time so it always reflects the current A3DR_TABS, and bound once. */

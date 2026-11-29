@@ -21,3 +21,21 @@ test('the real tab definitions make a ribbon with Revit\'s first tab', () => {
   assert.equal(M[0].name, 'Architecture');
   assert.ok(M[0].panels.some((p) => p.title === 'Build' && p.big.some((t) => t.id === 'bim:wall')));
 });
+
+// V323: BimCraft's tools left out of its Revit-style ribbon are added to it, by place; none is lost
+test('a left-out tool goes to its tab and panel by its attribute; an unknown one to Add-Ins', () => {
+  assert.deepEqual(E.bimRibPlace({ 'data-xr-enter': '' }), ['view', 'Presentation']);
+  assert.deepEqual(E.bimRibPlace({ 'data-toggle': 'walk' }), ['view', 'Presentation']);
+  assert.deepEqual(E.bimRibPlace({ 'data-toggle': 'section' }), ['view', '3D Views']);
+  assert.deepEqual(E.bimRibPlace({ 'data-usd-export': '' }), ['insert', 'Export']);
+  assert.deepEqual(E.bimRibPlace({ 'data-act': 'paste-in-place' }), ['modify', 'Clipboard']);
+  assert.deepEqual(E.bimRibPlace({ 'data-ws-command': 'save', 'data-ws-block': 'titlebar' }), ['insert', 'BIM File']);
+  assert.deepEqual(E.bimRibPlace({ 'data-addon-tool': 'print3d:stage' }), ['add-ins', 'Add-Ins']);
+  assert.deepEqual(E.bimRibPlace({ 'data-something-new': '' }), ['add-ins', 'Add-Ins']);
+});
+
+test('a tool\'s words lose their shortcut, which is kept for its tip', () => {
+  assert.deepEqual(E.bimRibLabel('Cut Ctrl+X', 'Ctrl+X'), { label: 'Cut', key: 'Ctrl+X' });
+  assert.deepEqual(E.bimRibLabel('Delete Delete', 'Delete'), { label: 'Delete', key: 'Delete' });
+  assert.deepEqual(E.bimRibLabel(' Point  cloud ', ''), { label: 'Point cloud', key: '' });
+});
