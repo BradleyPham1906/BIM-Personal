@@ -3,6 +3,9 @@ import { doRedo, doUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { bimIfcLoad } from '../io/ifc-full.js';
+import {
+  bimDsnMoreAct, bimDsnMoreClick, bimDsnMoreFinish, bimDsnMoreHint, bimDsnMoreScene
+} from './bimcraft-design-tools.js';
 import { bimBldBytes, bimBldCommit } from './bim-model.js';
 import { a3dToast } from './csg-booleans.js';
 
@@ -18,7 +21,7 @@ import { a3dToast } from './csg-booleans.js';
    it lands as the app's elements with their GlobalIds, storeys and property sets. Lengths here are BimCraft's: millimetres,
    plan x right and y up. */
 var BIM_CRAFT={rev:'79b603f6',dir:'bimcraft/79b603f6/',file:'bim-craft.min.js',global:'BIMCRAFT',
-  sri:'sha256-z/vpKH8dV+8ooAEnzdTu/aVpcy2o1eQ8xqTsOjZ+wTc=',snapMm:600};
+  sri:'sha256-aRlnsqI8QEG3DA27cHo9OfIch6hAtmTshO6L9q3Fdg0=',snapMm:600};
 var A3D_DSN={open:false,el:null,C:null,M:null,ed:null,pv:null,level:null,tool:'select',pts:[],load:null,st:'',fitted:false,rev:null,
   wallType:'ext-300',doorType:'door-single',winType:'win-double-hung',keys:null,name:'Building'};
 var BIM_DSN_TOOLS={select:'Select',wall:'Wall',door:'Door',window:'Window',floor:'Floor',ceiling:'Ceiling',roof:'Roof',section:'Section'};
@@ -151,7 +154,7 @@ function bimDsnScene(snap,lv){
     var at=sp?sp.seed:bimDsnCentre(poly);
     scene.rooms.push({key:'room-'+i,poly:poly,at:at,label:[(sp?(sp.number+' '+sp.name).trim():'Room'),(Math.round(r.area/1e4)/100)+' m2']});
   }
-  return scene;
+  return bimDsnMoreScene(scene,lv);   /* __acad3dV312: the level's other elements and the grids */
 }
 function bimDsnInside(poly,p){
   var c=false,i,j,n=poly.length,xi,yi,xj,yj;
@@ -196,8 +199,16 @@ function bimDsnChange(op,what){
     var s=String(e&&(e.key||e.message)||e);
     bimDsnStatus(what+' could not be made: '+s);console.warn('[BIM] Design: '+what,e);return false;
   }
-  /* __acad3dV311: kept as the project's building, one step of the app's Undo, drawn in the model */
-  bimBldCommit(new TextDecoder('utf-8').decode(D.ed.save()),D.name);
+  /* __acad3dV311: kept as the project's building, one step of the app's Undo, drawn in the model. __acad3dV312: a change
+     BimCraft cannot write (measured: a ceiling placed in a room just after one of its walls was erased writes a number
+     that is not finite) is taken back, so the building stays one that saves */
+  var text;
+  try{text=new TextDecoder('utf-8').decode(D.ed.save());}catch(eS){
+    try{D.ed.undo();}catch(eU){}
+    bimDsnStatus(what+' could not be kept ('+String(eS&&eS.message||eS)+'); it was taken back');console.warn('[BIM] Design: '+what+' could not be written',eS);
+    bimDsnRefresh();return false;
+  }
+  bimBldCommit(text,D.name);
   D.rev=A3D.bimModel.rev;
   bimDsnRefresh();
   return true;
@@ -207,6 +218,7 @@ function bimDsnChange(op,what){
 function bimDsnClick(pt){
   var D=A3D_DSN,C=D.C,OPS=C.modelOps,snap,lv,w;
   if(!D.ed)return;
+  if(bimDsnMoreClick(pt))return;   /* __acad3dV312: the tools of bimcraft-design-tools.js */
   snap=bimDsnSnap();lv=bimDsnLevel(snap);if(!lv)return;
   var walls=snap.walls.filter(function(x){return x.storey===lv.id;});
   if(D.tool==='wall'){D.pts.push([pt[0],pt[1]]);bimDsnOverlay();bimDsnStatus('Wall: click the next corner; double-click or Enter ends it; Escape drops it');return;}
@@ -256,7 +268,7 @@ function bimDsnTool(t){
   for(i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-dsntool')===D.tool);
   bimDsnStatus({select:'Select: pan by dragging, zoom with the wheel or two fingers',wall:'Wall ('+D.wallType+'): click its corners',
     door:'Door ('+D.doorType+'): click on a wall',window:'Window ('+D.winType+'): click on a wall',floor:'Floor: click inside a room',
-    ceiling:'Ceiling: click inside a room',roof:'Roof: click inside the walls it covers',section:'Section: click where the line starts'}[D.tool]);
+    ceiling:'Ceiling: click inside a room',roof:'Roof: click inside the walls it covers',section:'Section: click where the line starts'}[D.tool]||bimDsnMoreHint(D.tool));
 }
 
 /* ---- the drawing set, the files, and sending the building to the model ---- */
@@ -298,6 +310,7 @@ function bimDsnAct(a){
   else if(a==='redo')doRedo();
   else if(a==='fit'&&D.pv){D.pv.fit();D.pv.render();}
   else if(a==='set')bimDsnDrawingSet();
+  else if(bimDsnMoreAct(a)){}   /* __acad3dV312 */
   else if(a==='plan'){
     try{var snap=bimDsnSnap(),lv=bimDsnLevel(snap),r=D.C.planExport.planFile(D.ed,{level:lv.guid,format:'pdf',paper:'a3',name:D.name});
       bimDsnSave(r.bytes,D.name+' '+lv.name+' plan.pdf','application/pdf');bimDsnStatus('Plan of '+lv.name+' saved as a PDF at 1:'+r.scale);}
@@ -316,7 +329,7 @@ function bimDsnHtml(){
     '<select data-dsntype="wall" title="Wall type">'+opt(C.modelWalls.WALL_TYPES,A3D_DSN.wallType)+'</select>'+
     '<select data-dsntype="door" title="Door type">'+opt(C.openingTypes.DOOR_TYPES,A3D_DSN.doorType)+'</select>'+
     '<select data-dsntype="window" title="Window type">'+opt(C.openingTypes.WINDOW_TYPES,A3D_DSN.winType)+'</select>'+
-    '<button type="button" data-dsn="undo">Undo</button><button type="button" data-dsn="redo">Redo</button><button type="button" data-dsn="fit">Fit</button>'+
+    '<button type="button" data-dsn="level" title="A new level above the highest">+ Level</button><button type="button" data-dsn="undo">Undo</button><button type="button" data-dsn="redo">Redo</button><button type="button" data-dsn="fit">Fit</button>'+
     '<button type="button" data-dsn="plan" title="This level\'s plan as a PDF">Plan PDF</button>'+
     '<button type="button" data-dsn="set" title="Plans, elevations, sections and schedules on sheets, as one PDF">Drawing set</button>'+
     '<button type="button" data-dsn="ifc">Save IFC</button>'+
@@ -341,6 +354,7 @@ function bimDsnWire(){
     if(ev.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName))return;
     if(ev.key==='Escape'){if(D.pts.length){D.pts=[];bimDsnOverlay();}else if(D.tool!=='select')bimDsnTool('select');else bimDesignClose();ev.preventDefault();}
     else if(ev.key==='Enter'&&D.tool==='wall'){bimDsnFinishWall();ev.preventDefault();}
+    else if(ev.key==='Enter'&&bimDsnMoreFinish())ev.preventDefault();
     else if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){bimDsnAct(ev.shiftKey?'redo':'undo');ev.preventDefault();}
   };
   document.addEventListener('keydown',D.keys,true);
@@ -361,7 +375,7 @@ function bimDesignOpen(){
     var cv=el.querySelector('.a3d-dsn-plan canvas');
     D.pv=new D.C.modelPlanview.PlanView(cv,{
       click:function(pt){bimDsnClick(pt);},
-      dblclick:function(){if(D.tool==='wall')bimDsnFinishWall();},
+      dblclick:function(){if(D.tool==='wall')bimDsnFinishWall();else bimDsnMoreFinish();},
       move:function(pt){if(D.pts.length)bimDsnOverlay(pt);},
       leave:function(){},contextmenu:function(){}
     });
@@ -384,4 +398,7 @@ function bimDesignClose(){
   D.el=null;D.pv=null;D.ed=null;D.pts=[];D.keys=null;D.tool='select';
 }
 function bimDesignCommand(){if(A3D_DSN.open)bimDesignClose();else bimDesignOpen();}
-export { A3D_DSN, bimDesignCommand, bimDsnLoad, bimDsnReload };
+export {
+  A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDesignCommand, bimDsnChange, bimDsnLevel, bimDsnLoad, bimDsnOverlay,
+  bimDsnRefresh, bimDsnReload, bimDsnSnap, bimDsnStatus, bimDsnWallAt
+};

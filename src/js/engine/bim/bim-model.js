@@ -4,7 +4,7 @@ import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimSkpLayer } from '../io/sketchup-import.js';
 import { bimGltfFeatureEdges, bimGltfWeld } from '../io/gltf.js';
-import { A3D_DSN, bimDsnLoad, bimDsnReload } from './bimcraft-design.js';
+import { A3D_DSN, bimDsnLoad, bimDsnRefresh, bimDsnReload } from './bimcraft-design.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from './region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
@@ -28,7 +28,7 @@ var BIM_BLD={layer:'Building (BIM)',
     IfcRailing:'#7a7a7a',IfcRamp:'#c4beb4',IfcCurtainWall:'#8fb6d4',IfcPlate:'#8fb6d4',IfcFooting:'#a8a39a',IfcFurnishingElement:'#b09070'},
   see:{IfcWindow:0.45,IfcCurtainWall:0.45,IfcPlate:0.5},
   kind:{IfcWall:'wall',IfcWallStandardCase:'wall',IfcSlab:'floor',IfcRoof:'roof',IfcDoor:'door',IfcWindow:'window',IfcColumn:'column',IfcBeam:'beam',IfcStair:'stair'}};
-var A3D_BLD={eng:null,model:null,load:null,st:'',err:''};
+var A3D_BLD={eng:null,model:null,load:null,st:'',err:'',plan:[]};
 
 /* ---- pure (tests/unit/bim-model.test.mjs) ---- */
 /* a stored building is an IFC text (ISO 10303-21) with a name */
@@ -54,6 +54,22 @@ function bimBldPart(tris,t){
 /* the translation of a coordination matrix (column-major 4 x 4), or none */
 function bimBldShift(M){
   return (M&&M.length===16)?[+M[12]||0,+M[13]||0,+M[14]||0]:[0,0,0];
+}
+
+/* the convex hull of plan points [[x, y]] (Andrew's monotone chain), counter-clockwise, as a closed outline */
+function bimBldHull(P){
+  var p=P.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}),lo=[],up=[],i,cr=function(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);};
+  if(p.length<3)return p;
+  for(i=0;i<p.length;i++){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p[i])<=0)lo.pop();lo.push(p[i]);}
+  for(i=p.length-1;i>=0;i--){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p[i])<=0)up.pop();up.push(p[i]);}
+  lo.pop();up.pop();
+  return lo.concat(up);
+}
+/* an element's footprint for a plan: its plan outline in mm (x east, y north = -z) and its height range in mm */
+function bimBldFootprint(pos){
+  var pts=[],y0=1e18,y1=-1e18,i;
+  for(i=0;i+2<pos.length;i+=3){pts.push([Math.round(pos[i]*1000),Math.round(-pos[i+2]*1000)]);y0=Math.min(y0,pos[i+1]*1000);y1=Math.max(y1,pos[i+1]*1000);}
+  return {hull:bimBldHull(pts),y0:y0,y1:y1};
 }
 
 /* ---- the engine: BimCraft's core (Design's loader) and one IfcModel for the building's geometry ---- */
@@ -103,12 +119,14 @@ function bimBldShow(parts,t,m,eng){
   setUndoSuspend(true);
   try{
     bimBldClear();
+    A3D_BLD.plan=[];
     top=bimSkpLayer(BIM_BLD.layer,'#d8d4cc',null,made).ly;
     for(i=0;i<parts.length;i++){
       P=parts[i];cls=P.cls||'IfcBuildingElementProxy';
       if(/^IfcSpace$|^IfcOpeningElement$/.test(cls))continue;
       raw=bimBldPart(P.tris,t);
       if(raw.idx.length<3)continue;
+      if(!/^IfcWall|^IfcDoor$|^IfcWindow$|^IfcSlab$|^IfcCovering$|^IfcRoof$/.test(cls)){var fp=bimBldFootprint(raw.pos);fp.key=P.key;fp.cls=cls;A3D_BLD.plan.push(fp);}   /* __acad3dV312: for Design's plan */
       mm=bimGltfWeld(raw.pos,raw.idx);
       if(!mm.f.length)continue;
       mm.fe=bimGltfFeatureEdges(mm);
@@ -135,7 +153,7 @@ function bimBldCommit(text,name,opts){
   var o=opts||{};
   if(o.undo!==false)pushUndo();
   A3D.bimModel=bimBldNext(A3D.bimModel,text,name);
-  return bimBldDraw().then(function(n){saveSoon();return n;},function(e){
+  return bimBldDraw().then(function(n){saveSoon();if(A3D_DSN.pv&&A3D_DSN.ed)bimDsnRefresh();return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
     var s=String(e&&e.message||e);
     console.warn('[BIM] The building could not be drawn: '+s,e);
     a3dToast('The building could not be drawn: '+s);
@@ -150,4 +168,4 @@ function bimBldRestored(){
   if(!D.ed||D.rev===(A3D.bimModel&&A3D.bimModel.rev))return;
   bimDsnReload();
 }
-export { bimBldBytes, bimBldCommit, bimBldDraw, bimBldRestored, bimBldValid };
+export { A3D_BLD, bimBldBytes, bimBldCommit, bimBldDraw, bimBldRestored, bimBldValid };

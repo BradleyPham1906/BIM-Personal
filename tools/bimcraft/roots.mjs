@@ -19,4 +19,4 @@ export const ROOTS = [
   'anno-standard.js', 'anno-scale-bim.js', 'spaces-geom.js',
   // the plan of a level as the plan view draws it (planSceneOf: joined walls, wall pieces cut at the cut height, door
   // swings and window symbols) and as a file (planFile: PDF, SVG, DWG, DXF)
-  'plan-export.js'];
+  'plan-export.js', 'model-columns.js', 'res-stair.js', 'stair-sketch.js', 'res-railing.js', 'model-ramps.js'];
