@@ -2,7 +2,7 @@
 /**
  * app-start-tip.js — the start / empty-state tip card on the drawing area ("Start a model", "Open a plan set", "Start drawing", …) can be closed (owner 2026-11-09).
  * Every app marks that card [data-hint]. This gives each one the shell's small × (.shell-x, the same as a row-remove ×) at its top-right, unless the app drew its own
- * [data-hint-close] (CadCraft, ModelCraft, CivilCraft: that one is restyled to .shell-x and now remembers too). Closing hides the card (data-hint-dismissed) and
+ * [data-hint-close] (World BIM Platform, ModelCraft, CivilCraft: that one is restyled to .shell-x and now remembers too). Closing hides the card (data-hint-dismissed) and
  * remembers it per app in localStorage (cc-hint-closed:<app>); with storage blocked it stays closed for the page and the card renders normally next time.
  *   - Enter / Space on the × (it is a button), Escape while focus is inside the card, a click: all close it;
  *   - nothing needed to start work is hidden: the card only repeats what the toolbar/menus do (Open, New, Sample…), the card has no action of its own;
@@ -43,14 +43,14 @@
       var cb = document.createElement('input'); cb.type = 'checkbox'; cb.setAttribute('data-hint-never', '');
       cb.addEventListener('change', function () { if (cb.checked) never(card); });
       lab.appendChild(cb); lab.appendChild(document.createTextNode(T('shell.hint.never')));
-      var slot = card.querySelector('[data-hint-never-slot]'); if (slot) slot.appendChild(lab); else card.appendChild(lab);   // a long card (BimCraft) puts it under its buttons
+      var slot = card.querySelector('[data-hint-never-slot]'); if (slot) slot.appendChild(lab); else card.appendChild(lab);   // a long card (World BIM Platform) puts it under its buttons
     }
     card.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !e.defaultPrevented) { e.preventDefault(); close(card); } });
     if (stored() || mem) card.setAttribute('data-hint-dismissed', '');   // no setting = the card shows
   }
   function again() { store(false); mem = false; cards().forEach(function (c) { c.removeAttribute('data-hint-dismissed'); }); if (window.ccShellScreen && window.ccShellScreen.say) try { window.ccShellScreen.say(T('shell.hint.again.said')); } catch (e) { /* ok */ } }
   /* 2026-11-12 (owner): "Try a sample file" at the far left and "Take the tour" at the far right of ONE line, both tiny outline buttons, identical in all eight apps.
-   * An app keeps its own tour button where it has one (CadCraft, ModelCraft); every other app's gets the shared "I'm new" tour (app-newhere.js). Both are moved into one row. */
+   * An app keeps its own tour button where it has one (World BIM Platform, ModelCraft); every other app's gets the shared "I'm new" tour (app-newhere.js). Both are moved into one row. */
   var SAMPLE = '[data-hint-sample], [data-sample], [data-sample-open]', TOUR = '[data-hint-tour], [data-guide-open], [data-newhere-open]';
   function tiny(b) { b.classList.remove('btn-plot', 'btn-sm-cc'); b.classList.add('btn-line', 'shell-hint-tiny'); }
   function pair() {
@@ -71,7 +71,7 @@
   function scan() { cards().forEach(wire); pair(); cards().forEach(function (c) { if (!c.hasAttribute('data-hint-ready')) c.setAttribute('data-hint-ready', ''); }); }
   scan();
   // PERF.56 (2026-11-20): scan only when a node the scan cares about was added (a card, an empty state, a sample button); before, every DOM change in the
-  // page ran five document-wide queries (60 runs, 96 ms in CadCraft's first ten seconds). The scoped test costs a matches/querySelector on the added node only.
+  // page ran five document-wide queries (60 runs, 96 ms in World BIM Platform's first ten seconds). The scoped test costs a matches/querySelector on the added node only.
   var WATCH = '[data-hint], [data-empty], ' + SAMPLE;
   function relevant(recs) {
     for (var i = 0; i < recs.length; i++) {

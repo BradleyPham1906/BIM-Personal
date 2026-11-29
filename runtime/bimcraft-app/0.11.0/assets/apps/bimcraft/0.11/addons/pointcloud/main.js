@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — the Point clouds add-on in BimCraft and CadCraft (0.9 PC.11 / PC.12, add-on API 1.4). The same engine (lib/, a byte-identical copy of lib/pointcloud) and the same
+ * main.js — the Point clouds add-on in World BIM Platform and World BIM Platform (0.9 PC.11 / PC.12, add-on API 1.4). The same engine (lib/, a byte-identical copy of lib/pointcloud) and the same
  * panels as CivilCraft's add-on (build the cloud, look at all of it in the app's 3D view, clean it, sort it into classes where the app can, a section strip); only host.js
  * differs per app. Off until the person switches it on (Settings › Add-ons). The file is read in this browser and the tiles live in this browser's own storage.
  *   window.ccPointCloud  the add-on's ctx: .cloud = the open engine cloud (lib/pointcloud openCloud: select, readRegion, forEachNode, ground, edits) or null,

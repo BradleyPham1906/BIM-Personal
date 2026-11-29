@@ -16,7 +16,7 @@
     }
   ],
   "description": "Adds Kiri:Moto (MIT) to the slicers in 3D Print. It runs in this page, on the web and in Studio, and downloads when first used.",
-  "author": "CadCraft",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "default": "off"
 }

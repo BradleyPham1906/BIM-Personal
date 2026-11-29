@@ -8,12 +8,12 @@
  *   Format 'cadcraft-quantities 1' · Method (the method's id, a plain string) · MethodName (its name, for other programs)
  *   MethodFile (IfcText: the whole pack as JSON when it is an office's own file, '' for a shipped pack; so the file opens the
  *   same on a computer that never loaded that office file)
- * No set = the CadCraft default, which measures exactly as before BK.42.
+ * No set = the World BIM Platform default, which measures exactly as before BK.42.
  *
  *   readMethodSetting(w) → { id, method, own (the office pack | null), missing (the id is not known here: the default is used) }
  *   activeMethod(w) → the method in force (never null) · ruleOf(w, quantity) → methods.js methodRule in mm / mm², null for the default
  *   writeMethodSetting(w, id, own = null)   inside an op; own: a cleaned office pack
- *   MM   the units BimCraft measures in, for methodRule: { m2: 1e6, mm: 1 }
+ *   MM   the units World BIM Platform measures in, for methodRule: { m2: 1e6, mm: 1 }
  */
 import { ids } from './ifc-util.js';
 import { DEFAULT_METHOD, cleanMethod, defaultMethod, findMethod, isDefault, methodRule, builtinMethods } from './quantities/methods.js';
@@ -38,7 +38,7 @@ export function readMethodSetting(w) {
   return method ? { id, method, own, missing: false } : { id, method: defaultMethod(), own: null, missing: true };
 }
 export function activeMethod(w) { return readMethodSetting(w).method; }
-/** The rule of one quantity in BimCraft's units, or null under the default method (callers then measure exactly as before). */
+/** The rule of one quantity in World BIM Platform's units, or null under the default method (callers then measure exactly as before). */
 export function ruleOf(w, quantity) {
   const m = activeMethod(w);
   return isDefault(m) ? null : methodRule(m, quantity, MM);

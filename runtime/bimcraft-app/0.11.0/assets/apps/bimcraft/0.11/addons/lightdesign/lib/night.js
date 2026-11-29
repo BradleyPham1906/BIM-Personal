@@ -77,7 +77,7 @@ const f3 = (x) => (Math.round(x * 1000) / 1000).toString();
 export function iesText(photo, { rotation = 0, name = '' } = {}) {
   const V = photo.vAngles.map(Number), axial = isAxial(photo), step = 5;
   const H = axial ? [0] : Array.from({ length: 360 / step + 1 }, (_, i) => i * step);
-  const lines = ['IESNA:LM-63-2002', '[TEST] generated from a CadCraft luminaire web', '[MANUFAC] ' + String(photo.keywords?.MANUFAC || '').slice(0, 80), '[LUMCAT] ' + String(name || photo.name || '').replace(/[\r\n\[\]]/g, ' ').slice(0, 80), 'TILT=NONE'];
+  const lines = ['IESNA:LM-63-2002', '[TEST] generated from a World BIM Platform luminaire web', '[MANUFAC] ' + String(photo.keywords?.MANUFAC || '').slice(0, 80), '[LUMCAT] ' + String(name || photo.name || '').replace(/[\r\n\[\]]/g, ' ').slice(0, 80), 'TILT=NONE'];
   const mm = (v) => f3((v || 0) / 1000);
   lines.push(['1', f3(photo.lumens > 0 ? photo.lumens : webFlux(photo)), '1', V.length, H.length, '1', '2', mm(photo.width), mm(photo.length), mm(photo.height)].join(' '));
   lines.push(['1', '1', f3(photo.watts || 0)].join(' '));
@@ -88,7 +88,7 @@ export function iesText(photo, { rotation = 0, name = '' } = {}) {
 }
 
 // ------------------------------------------------------------------------------------------------------------- axes
-/** Design space is millimetres, z up. The renderer's scene is metres: 'z' keeps the axes (ModelCraft), 'y' is BimCraft's (x, z, -y). */
+/** Design space is millimetres, z up. The renderer's scene is metres: 'z' keeps the axes (ModelCraft), 'y' is World BIM Platform's (x, z, -y). */
 export function axesOf(axes = 'z') {
   return axes === 'y'
     ? { id: 'y', up: [0, 1, 0], pt: (p) => [p[0] / 1000, p[2] / 1000, -p[1] / 1000], dir: (d) => [d[0], d[2], -d[1]], inv: (p) => [p[0] * 1000, -p[2] * 1000, p[1] * 1000], upIndex: 1 }

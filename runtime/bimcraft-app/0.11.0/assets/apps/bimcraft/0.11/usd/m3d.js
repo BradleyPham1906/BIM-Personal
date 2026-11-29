@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * m3d.js — a model of ModelCraft's kernel (the `m3d` copies in CadCraft and the other 3D apps) written by the conventions
+ * m3d.js — a model of ModelCraft's kernel (the `m3d` copies in World BIM Platform and the other 3D apps) written by the conventions
  * (docs/USD-CONVENTIONS.md §§ 5, 9). Duck-typed on the kernel's data, so it imports no app code: definitions
  * {id, kind, name, verts Map<id, [x,y,z]>, edges Map<id, {a, b}>, faces Map<id, {loops, color}>, insts Map<id, {def, m, name,
  * hidden, color, tag}>, mesh?} in `model.defs` (a Map with 'root'). DOM-free.

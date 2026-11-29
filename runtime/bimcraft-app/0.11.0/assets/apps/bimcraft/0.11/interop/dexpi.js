@@ -135,7 +135,7 @@ export function writeDexpi(model, { date = new Date() } = {}) {
   const iso = date.toISOString();
   w.open('PlantModel', { 'xmlns:xsi': 'http://www.w3.org/2001/XMLSchema-instance', 'xsi:noNamespaceSchemaLocation': 'ProteusPIDSchema_' + SCHEMA + '.xsd' });
   const i = model.info || {};
-  w.open('PlantInformation', { SchemaVersion: i.schema || SCHEMA, OriginatingSystem: i.origin || 'CadCraft', Date: iso.slice(0, 10), Time: iso.slice(11, 19), Is3D: i.is3d || 'no', Units: i.units || 'mm', Discipline: i.discipline || 'PID' });
+  w.open('PlantInformation', { SchemaVersion: i.schema || SCHEMA, OriginatingSystem: i.origin || 'World BIM Platform', Date: iso.slice(0, 10), Time: iso.slice(11, 19), Is3D: i.is3d || 'no', Units: i.units || 'mm', Discipline: i.discipline || 'PID' });
   w.leaf('UnitsOfMeasure', { Distance: i.units || 'mm' });
   w.close();
   if (model.extent) { w.open('Extent'); w.leaf('Min', { X: 0, Y: 0, Z: 0 }); w.leaf('Max', { X: model.extent.w, Y: model.extent.h, Z: 0 }); w.close(); }

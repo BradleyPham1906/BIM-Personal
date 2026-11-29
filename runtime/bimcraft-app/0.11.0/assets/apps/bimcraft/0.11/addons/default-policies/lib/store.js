@@ -2,7 +2,7 @@
 /**
  * store.js: where the Default Policies document is kept on this computer (0.10 DP.1, session bk-defaults-10). No app imports.
  * ONE store for every app: localStorage `cc-default-policies` on the apps' shared origin, so an office sets its defaults once and
- * BimCraft, CadCraft and the others read the same document. Without localStorage (a test, a locked-down browser) it is kept for
+ * World BIM Platform, World BIM Platform and the others read the same document. Without localStorage (a test, a locked-down browser) it is kept for
  * this session only. What is read is always passed through cleanDoc, so a hand-edited or damaged value can never reach an app.
  *
  *   load() → doc                 save(doc) → doc (cleaned)          clear()

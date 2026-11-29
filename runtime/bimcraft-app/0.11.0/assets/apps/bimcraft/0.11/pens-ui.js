@@ -9,7 +9,7 @@
  * (localStorage `bimcraft.pens`, a level's plan) is shown with "Keep these in the file" [data-pen-keep] until it is moved.
  *   Print [data-pen-print] "As shown" | "Through a pen table" (print-style.js; '' = the working style's default), the table
  *   [data-pen-table] (colour / monochrome / grayscale / the model's own), Edit… [data-pen-tableedit] → dialog [data-pt-dialog] (a row per
- *   colour BimCraft draws with: printed colour, weight, screening), Import… a CadCraft plot style file [data-pt-import], Export [data-pt-export].
+ *   colour World BIM Platform draws with: printed colour, weight, screening), Import… a World BIM Platform plot style file [data-pt-import], Export [data-pt-export].
  * Walls get a second outline in the pen (model-planview.js); doors and windows take the weight and colour; cut elements, drafting and
  * dimensions their pen. "Show pen colours in 3D" [data-pen-3d] paints the colour pens on the model in the 3D view (pens.js penColors).
  * Test hook: window.bimcraftPens = { state, add, clear, list, paint3d, keep, print }.
@@ -25,7 +25,7 @@ import { el } from './ui-util.js';
 const KEY = 'bimcraft.pens';
 const load = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
 const save = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* private window: this session only */ } };
-/** The view-range category words BimCraft already has for these IFC classes (views-ui.js CATEGORIES); new ones under model.pens.cat.*. */
+/** The view-range category words World BIM Platform already has for these IFC classes (views-ui.js CATEGORIES); new ones under model.pens.cat.*. */
 const CAT_WORD = { IfcSlab: 'model.pv.cat.slabs', IfcRoof: 'model.pv.cat.roofs', IfcColumn: 'model.pv.cat.columns', IfcBeam: 'model.pv.cat.beams', IfcStair: 'model.pv.cat.stairs', IfcRamp: 'model.pv.cat.ramps',
   IfcRailing: 'model.pv.cat.railings', IfcFurniture: 'model.pv.cat.furniture', IfcFurnishingElement: 'model.pv.cat.furnishing', IfcFlowTerminal: 'model.pv.cat.fixtures', IfcLightFixture: 'model.pv.cat.lights',
   IfcPipeSegment: 'model.pv.cat.pipes', IfcDuctSegment: 'model.pv.cat.ducts', IfcSpace: 'model.pv.cat.rooms' };
@@ -149,7 +149,7 @@ export function mountPens(modelUi) {
     readFile(); fill();
     return true;
   }
-  /** The pen table: one row per colour BimCraft draws with (CadCraft's pens by colour number). */
+  /** The pen table: one row per colour World BIM Platform draws with (World BIM Platform's pens by colour number). */
   function editTable() {
     let table = JSON.parse(JSON.stringify(R.print.table && !BUILTIN.includes(R.print.table.name) ? R.print.table : { name: t('model.pens.pt.newname'), description: '', pens: { ...(R.print.table?.pens || builtinTable('monochrome').pens) } }));
     delete table.builtin;

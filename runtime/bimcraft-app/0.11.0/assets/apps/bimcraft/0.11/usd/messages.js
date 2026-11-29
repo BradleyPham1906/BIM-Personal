@@ -13,8 +13,8 @@
 export const MESSAGES = {
   'ccusd.not_usd': 'This is not a USD file.',
   'ccusd.damaged': 'This USD file is damaged: {reason}.',
-  'ccusd.too_big': 'This USD file is larger than CadCraft reads ({what}).',
-  'ccusd.unsupported': 'This USD file uses something CadCraft does not read yet: {what}.',
+  'ccusd.too_big': 'This USD file is larger than World BIM Platform reads ({what}).',
+  'ccusd.unsupported': 'This USD file uses something World BIM Platform does not read yet: {what}.',
   'ccusd.missing': 'This USD file needs another file that is not here: {name}.',
   'ccusd.bad_scene': 'This scene cannot be written as USD: {why}.',
 

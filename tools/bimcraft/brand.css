@@ -1,0 +1,31 @@
+/* brand.css -- V310: the BIM mode in the app's own look (tools/bimcraft/copy_edition.py adds it last to the edition's
+   page). The owner, 2026-11-29: "i don't like seeing BIMcraft stuff in the BIM mode, we gotta somehow make it our own".
+   BimCraft's own bar (its name, edition, links, Help, Settings, theme) is hidden: the app's BIM bar carries what it needs.
+   The app's font, a smaller type scale (BimCraft's sizes are rem: 17 px body at 16 px; 13.3 px here, the app's panels
+   are 12 to 13 px), and the app's colours on BimCraft's own tokens (assets/css/tokens.css), dark and light. */
+.app-bar { display: none !important; }
+html { font-size: 12.5px; }
+:root {
+  --font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --action: #2f6fd6;
+  --on-action: #ffffff;
+}
+:root[data-space="model"] {
+  --sheet:   #1c2024;
+  --sheet-2: #262626;
+  --ink:     #e6e8eb;
+  --ink-2:   #a9b0bb;
+  --grid:    #2f353c;
+  --line:    #5a616c;
+  --layer-blue: #6e9be8;
+  --action:  #2f6fd6;
+  --on-action: #ffffff;
+  --poche:   #a9b0bb;
+}
+:root[data-space="paper"] {
+  --sheet:   #f6f6f4;
+  --sheet-2: #ffffff;
+  --ink:     #1c2024;
+  --ink-2:   #3b424b;
+  --action:  #2f6fd6;
+}

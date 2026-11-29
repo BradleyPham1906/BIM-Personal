@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * app-popfit.js: a menu or pop-up panel never falls off an edge (owner 2026-11-20: "sweep all the menus/panels to make sure they don't fall off the edges
- * (left, right, top, bottom) - they should respond/calculate to the closeness of the viewport edge"; first report: Discord, unsaph3, CadCraft on Linux,
+ * (left, right, top, bottom) - they should respond/calculate to the closeness of the viewport edge"; first report: Discord, unsaph3, World BIM Platform on Linux,
  * Layers > Tools ran off the panel's left edge).
  *
  * One rule for every app: when a pop-up opens, measure it against what can show it (the window, and every box above it that clips or scrolls) and
@@ -85,7 +85,7 @@
   // PERF.56 (0.11, perf-finish-11): the observer below sees every change in the document, so it only does the cheap name test (role, class) and
   // keeps the element; the style question (is it placed absolute / fixed?) and the anchor lookup wait for the frame, asked once per element there,
   // after the change is done. Asking getComputedStyle inside the callback forced a style pass per added menu item while the DOM was still changing
-  // (52 ms in 8 s of CadCraft drafting with menus opening). fit() answers the same question again, so what gets fitted is unchanged.
+  // (52 ms in 8 s of World BIM Platform drafting with menus opening). fit() answers the same question again, so what gets fitted is unchanged.
   function namedLikeMenu(el) {
     if (el.nodeType !== 1 || (el.dataset && el.dataset.popfit === 'off')) return false;
     var role = el.getAttribute('role');

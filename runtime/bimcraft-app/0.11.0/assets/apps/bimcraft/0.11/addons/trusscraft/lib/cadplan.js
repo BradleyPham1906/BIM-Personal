@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * cadplan.js — truss drawings as plain CadCraft entities (DOM-free; pure; imports no app code). The CadCraft host adds them to the drawing with
- * doc.add inside one doc.change, so they are real lines, closed polylines, text, hatches and dimensions on layers, and DXF / DWG out is CadCraft's own.
+ * cadplan.js — truss drawings as plain World BIM Platform entities (DOM-free; pure; imports no app code). The World BIM Platform host adds them to the drawing with
+ * doc.add inside one doc.change, so they are real lines, closed polylines, text, hatches and dimensions on layers, and DXF / DWG out is World BIM Platform's own.
  * Everything is given in mm and placed with { at: [x, y], k } — k = drawing units per mm (1 for a drawing in mm), at = where the drawing's origin lands.
  *
  *   LAYERS                                              the layers the drawings use { name: { color (ACI), linetype? } }

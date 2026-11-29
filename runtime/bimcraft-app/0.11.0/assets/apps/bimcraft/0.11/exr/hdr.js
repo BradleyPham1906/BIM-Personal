@@ -163,7 +163,7 @@ export function writeHdr(img, { rle = true } = {}) {
   if (!(width >= 1 && height >= 1) || (ch !== 3 && ch !== 4) || !img.data || img.data.length < width * height * ch) {
     throw new ExrError('bad_image', msg('ccexr.write.bad_image', { why: 'size or data' }));
   }
-  const head = '#?RADIANCE\nFORMAT=32-bit_rle_rgbe\nSOFTWARE=CadCraft\n\n-Y ' + height + ' +X ' + width + '\n';
+  const head = '#?RADIANCE\nFORMAT=32-bit_rle_rgbe\nSOFTWARE=World BIM Platform\n\n-Y ' + height + ' +X ' + width + '\n';
   const out = [];
   for (let i = 0; i < head.length; i++) out.push(head.charCodeAt(i));
   const px = new Uint8Array(width * 4);

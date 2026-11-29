@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * rules-hook.js — the one place an add-on can fill in "the building regulations in force" (add-on API 1.2, 0.8 REG.1). Core
- * BimCraft knows no regulations: with no add-on it asks nothing and its stair tools use their built-in limits. DOM-free, no imports.
+ * World BIM Platform knows no regulations: with no add-on it asks nothing and its stair tools use their built-in limits. DOM-free, no imports.
  *
  *   setRules(provider | null)    the add-on's provider (addons/bimcraft-api.js api.rules.provide); null when it is switched off
  *   rules() → provider | null

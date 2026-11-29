@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file: tool definitions and results are read by the assistant (MCP), not shown on the page (AGENTS-SPEC §5) */
 /**
- * ask-tools.js — "talk to the building" (0.8 AC.8 ★, BimCraft's headliner; session bim_PART_2). Three read tools that answer
- * the questions people ask a model in words, so the person's own connected assistant can call them and BimCraft shows the answer in
+ * ask-tools.js — "talk to the building" (0.8 AC.8 ★, World BIM Platform's headliner; session bim_PART_2). Three read tools that answer
+ * the questions people ask a model in words, so the person's own connected assistant can call them and World BIM Platform shows the answer in
  * 3D. No DOM: tools/bimcraft-test/ask-test.mjs (node bin/test-bimcraft.mjs --ask) runs them through host.js's dispatcher.
  *
  *   askTools(app) → [tool definitions] for host.control.tool(def)
@@ -65,7 +65,7 @@ const SHOW = { type: 'boolean', description: 'Select the answer and frame it in 
 const LIMIT_ARG = { type: 'integer', minimum: 1, maximum: LIMIT, description: 'How many elements to return (default 50, at most ' + LIMIT + '); the result says total.' };
 const OFFSET_ARG = { type: 'integer', minimum: 0, maximum: 1000000, description: 'Skip this many elements (for the next page).' };
 const ELEMENT = { type: 'object', description: 'One element of the model.', properties: { id: { type: 'integer' }, guid: { type: ['string', 'null'] }, class: { type: ['string', 'null'] }, name: { type: ['string', 'null'] }, storey: { type: ['string', 'null'] }, type: { type: ['string', 'null'] } } };
-const notOpen = () => new ToolError('not_open', 'No IFC model is open in BimCraft.', { next: ['Ask the person to open the model (there is no open tool).'], retry: 'after_change' });
+const notOpen = () => new ToolError('not_open', 'No IFC model is open in World BIM Platform.', { next: ['Ask the person to open the model (there is no open tool).'], retry: 'after_change' });
 const bad = (message, next) => new ToolError('invalid_argument', message, { next });
 
 export function askTools(app) {

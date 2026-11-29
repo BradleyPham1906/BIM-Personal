@@ -7,7 +7,7 @@
  * dimensions and has NOZZLES: where a pipe meets it, with a position, the direction the pipe leaves in, a size and a flow
  * direction. They are plain shapes of the right proportions — no maker's dimensions, no maker's catalogue — so a person puts
  * their own vendor's figures in the dimensions. A drafting aid. The shapes (the build functions in TYPE) are dedicated to the public
- * domain by CadCraft under CC0 1.0; the code around them is Apache-2.0 like the rest of the add-on.
+ * domain by World BIM Platform under CC0 1.0; the code around them is Apache-2.0 like the rest of the add-on.
  *
  *   TYPES                          the ids; TYPE[id] = { ifc: { cls, predefined }, params: {defaults}, build(params) }
  *   makeEquipment(type, params?) → { type, params, ifc, mesh: { verts: [[x,y,z]], tris: [[a,b,c]] }, bbox, nozzles: [{ name, p, out, size, flow }],

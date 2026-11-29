@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * solid.js — a cabinet as boxes for CadCraft's 3D tab (0.8 SU.1035 step 5, session `fab-08`). DOM-free; imports model.js.
+ * solid.js — a cabinet as boxes for World BIM Platform's 3D tab (0.8 SU.1035 step 5, session `fab-08`). DOM-free; imports model.js.
  *
  *   boxesOf(cab, R) → [{ role, x0, y0, z0, x1, y1, z1 }]   the carcass panels, back, shelves, plinth and fronts in the cabinet's
  *     own frame: x along the wall from its left end, y out from the wall, z up from the floor (rule units; `elev` is not added)

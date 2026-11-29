@@ -4,7 +4,7 @@
  * § 10.1). DOM-free, so Node tests it as is. Part of the shared renderer: canonical in modelcraft/dev/render/, byte-identical copy in
  * bimcraft/dev/render/ (node tools/render/sync.mjs); never edit the copy.
  *
- * A package is one folder (a .zip when it travels): `scene.usdc` (the app's own USD export: ModelCraft's saveUsd, BimCraft's bimUsd)
+ * A package is one folder (a .zip when it travels): `scene.usdc` (the app's own USD export: ModelCraft's saveUsd, World BIM Platform's bimUsd)
  * + the textures it names + `cadcraft-render.json` (the manifest, format `cadcraft-render-1`) + the IES light profiles and the sky
  * picture the manifest names. The engine reads USD's own data where that is good enough and the manifest where it is not, so nothing
  * is lost when an importer drops a field: the exact OpenPBR values per material prim path, the lamps that are on with their power,
@@ -106,11 +106,11 @@ function skyOf(settings, scene) {
 /**
  * The manifest. `scene` is the renderer's plain scene (render-core.js: items, lights, sun, camera(aspect), up …); `primOf(key)` names a
  * material's prim in the USD file; `toStage` is the 4×4 (column-major) that takes the scene's coordinates to the USD stage's world
- * (identity for ModelCraft; BimCraft turns its Y-up viewer to Z up and adds its site transform); `cameras` the scene cameras the USD
+ * (identity for ModelCraft; World BIM Platform turns its Y-up viewer to Z up and adds its site transform); `cameras` the scene cameras the USD
  * file holds as Camera prims [{name, prim}]; `frames` {from, to, fps, count, cameras?: [{world}] one camera-to-world matrix per frame (scene space; moved by toStage)} for an animation; `files` = {name: bytes} listing
  * what rides beside the USD (so the manifest can say how big each is).
  */
-export function buildManifest({ app = 'CadCraft', appVersion = '', scene, settings, w, h, usdFile = 'scene.usdc', primOf = primOfModelCraft, toStage = IDENT, cameras = [], frames = null, files = {}, created = null }) {
+export function buildManifest({ app = 'World BIM Platform', appVersion = '', scene, settings, w, h, usdFile = 'scene.usdc', primOf = primOfModelCraft, toStage = IDENT, cameras = [], frames = null, files = {}, created = null }) {
   const M = toStage || IDENT;
   const cam = scene.camera(w / h);
   const world = matMul(M, cam.world), proj = cam.proj;

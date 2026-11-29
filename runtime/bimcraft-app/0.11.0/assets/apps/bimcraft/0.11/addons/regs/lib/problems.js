@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * problems.js — the regulation check as shared Problems (0.7.1 → 0.8, docs/0.8-PROBLEMS-SPEC.md § Regulations; the `regs` add-on). No DOM,
- * no imports: bin/test-problems.mjs runs it in Node. main.js hands the result to core BimCraft through the rules hook (provider.problems),
- * and core BimCraft to the shell's window.ccProblems as the source 'bimcraft.regs' (kind regulation).
+ * no imports: bin/test-problems.mjs runs it in Node. main.js hands the result to core World BIM Platform through the rules hook (provider.problems),
+ * and core World BIM Platform to the shell's window.ccProblems as the source 'bimcraft.regs' (kind regulation).
  *
  *   regsProblems(rows, profile, { t, fmt }) → [problem]   check.js rows with ok === false (a rule the stair or room does not meet): code =
  *     the rule id, about = the stair or room by GlobalId, source.pack = { id, name, edition, clause, jurisdiction, from (the pack in the

@@ -6,7 +6,7 @@
   "nameKey": "shell.ws.docked",
   "hintKey": "shell.ws.docked.hint",
   "description": "Ribbon tabs over the drawing, Properties and a browser stacked in the left panel, a tab for each open view, a status bar.",
-  "author": "CadCraft (from drsurfbum's workspace, BimCraft 0.7)",
+  "author": "World BIM Platform (from drsurfbum's workspace, World BIM Platform 0.7)",
   "license": "Apache-2.0",
   "look": { "density": "regular", "outline": "faint", "tabs": "filled" },
   "blocks": [

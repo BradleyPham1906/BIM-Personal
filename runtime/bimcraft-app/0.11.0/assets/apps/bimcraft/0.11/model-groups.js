@@ -3,7 +3,7 @@
  * model-groups.js — model groups: picked elements kept as one named thing, placed again elsewhere, and kept alike (0.10, session
  * bk-tools-a-10). No DOM: bin/test-bimcraft.mjs --toolsa runs it in Node. Plan millimetres in the level's own axes.
  *
- * Written as the schema's own form: an IfcGroup (ObjectType CadCraft.ModelGroup, Name = the group's name) and one
+ * Written as the schema's own form: an IfcGroup (ObjectType World BIM Platform.ModelGroup, Name = the group's name) and one
  * IfcRelAssignsToGroup to its members. CadCraft_ModelGroup on the group: Definition (an id every instance of one group shares),
  * Storey (its level's GlobalId), OriginX, OriginY (where the instance stands), AnchorX, AnchorY (its members' lower-left corner
  * measured from the origin) and Content (what it is made of, measured from the origin, as JSON: spaces-geom.js groupContent).
@@ -33,7 +33,7 @@ import { readDrawnFloors, writeDrawnFloor } from './model-floors.js';
 import { groupContent, sameContent } from './spaces-geom.js';
 import { t as tr } from './i18n.js';
 
-export const GROUP_PSET = 'CadCraft_ModelGroup', GROUP_TYPE = 'CadCraft.ModelGroup';
+export const GROUP_PSET = 'CadCraft_ModelGroup', GROUP_TYPE = 'World BIM Platform.ModelGroup';
 const refuse = (key) => { throw Object.assign(new Error(key), { key }); };
 const safe = (w, cls) => { try { return ids(w.api, w.mid, cls); } catch (e) { return []; } };
 const LM = (w, k, mm) => [k, 'IFCLENGTHMEASURE', round(w.u(mm))];

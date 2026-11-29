@@ -3,7 +3,7 @@
 /**
  * doc-templates.js — the example trade templates for Documents from the model (0.8 SU.889, session sx-tags).
  * Each: { id, name (lang key), trade (lang key), tags (definitions it reads: "Add this template's tags" adds the missing ones), text }.
- * Templates per trade in the Library (the plan's step) are not built yet: these four ship with BimCraft (the last two are 0.10 BK.47:
+ * Templates per trade in the Library (the plan's step) are not built yet: these four ship with World BIM Platform (the last two are 0.10 BK.47:
  * the working-drawing schedules and the specification), and a person loads
  * their own .md file or keeps an edited one in this browser.
  */

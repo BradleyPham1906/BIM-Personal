@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * ps-stage.js — the stage model for a host whose document has no print bed of its own (roadmap PS.7; docs/PRINTSTAGE-HOST-CONTRACT.md).
- * Host-free and DOM-free. ModelCraft does not use it (its model IS the stage); PartCraft does, BimCraft and others may.
+ * Host-free and DOM-free. ModelCraft does not use it (its model IS the stage); PartCraft does, World BIM Platform and others may.
  *
  * The stage is a layout: things lie on the printer's bed (millimetres, Z up, the bed's corner at 0,0) as triangle meshes with a
  * placement each. It never changes the host's document: a part keeps its own geometry, only the layout moves. Every change is one

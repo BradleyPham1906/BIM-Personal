@@ -6,7 +6,7 @@
  * A simplified Unicode bidi: the first strong letter sets the line's direction, numbers and Latin stay left to right inside RTL text, neutrals between two
  * stretches of one direction take it, brackets mirror. Not handled: explicit bidi controls, and scripts that need a real shaper (Devanagari and other Indic scripts).
  *
- * For text that is one string per line (drawing text: CadCraft TEXT and MTEXT, 1.0 ORS.17) the same module has the Unicode Bidirectional Algorithm's implicit rules
+ * For text that is one string per line (drawing text: World BIM Platform TEXT and MTEXT, 1.0 ORS.17) the same module has the Unicode Bidirectional Algorithm's implicit rules
  * (UAX #9: W1-W7, N0 for the common brackets, N1-N2, I1-I2, L1-L2, L4 mirroring), written from the published standard:
  *   firstStrong(s)                 → 'rtl' | 'ltr' | null    the paragraph direction rule (P2-P3)
  *   bidiLevels(s, dir?)            → { levels (one per UTF-16 unit), base (0 | 1), rtl }

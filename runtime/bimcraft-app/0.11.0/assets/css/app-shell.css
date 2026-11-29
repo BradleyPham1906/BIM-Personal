@@ -1089,7 +1089,7 @@ html.cc-compact .shell-phone-status :is(button, select, summary) { min-height: 2
   html[data-cc-density="compact"]:not(.cc-phone) body.app-shell > main > aside :is(label.check, .check, summary, li) { min-height: 0; padding-block: .06rem; }
   html[data-cc-density="compact"]:not(.cc-phone) body.app-shell > main > aside :is(h2, h3, h4, legend) { margin-block: var(--shell-d-pad) calc(var(--shell-d-pad) / 2); }
   html[data-cc-density="compact"]:not(.cc-phone) body.app-shell > main > aside :is(fieldset, section, details) { margin-block: var(--shell-d-gap); padding-block: var(--shell-d-gap); }
-  /* toolbar buttons: smaller, closer together (the toolbar is <main>'s direct-child role=toolbar; BimCraft's [data-toolbar]) */
+  /* toolbar buttons: smaller, closer together (the toolbar is <main>'s direct-child role=toolbar; World BIM Platform's [data-toolbar]) */
   html[data-cc-density="compact"]:not(.cc-phone) body.app-shell > main :is([role="toolbar"], [data-toolbar]) :is(button, summary, a[role="button"]) {
     min-height: var(--shell-d-tool); padding-block: .15rem;   /* vertical only: a button never gets wider than it is in Comfortable (a toolbar must not wrap more) */
   }
@@ -1167,7 +1167,7 @@ body.app-embedded .staff-panel, body.app-embedded [data-staff-panel] { display: 
    Toolbar rows (0.8 CP.1(d), session shell-08): Settings › General › Toolbar rows. body[data-shell-tb-rows] is "2" or "1" (Wrap = no
    attribute = the bar as the app draws it). 1 = one line that scrolls sideways; 2 = the groups fill two lines, column by column, and
    scroll sideways when they do not fit. Fine pointers on wide windows only: touch has its own one-row/wrap choice and phones their own bar.
-   CadCraft draws its own (.cc[data-toolbar-rows], its tab in Settings) and hides this row. */
+   World BIM Platform draws its own (.cc[data-toolbar-rows], its tab in Settings) and hides this row. */
 body:has(.cc[data-toolbar-rows]) [data-tb-rows-row] { display: none; }
 html.cc-phone [data-tb-rows-row], html.cc-touch [data-tb-rows-row] { display: none; }
 html:not(.cc-phone):not(.cc-touch) body[data-shell-tb-rows="1"]:not(:has(.cc[data-toolbar-rows])) .shell-tb {
@@ -1191,7 +1191,7 @@ html:not(.cc-phone):not(.cc-touch) body[data-shell-tb-rows="2"]:not(:has(.cc[dat
 .shell-dev-binds li { display: flex; gap: .4rem; align-items: center; }
 
 /* Auto-focus panel (app-settings.js, window.ccAutoFocus): a section heading is the button, a lock sits by the caret, closed sections hide their content */
-/* 2026-11-09 (owner): every section header reads  title … lock … caret  with the caret at the FAR RIGHT of the row (CadCraft's "Layers and drawing" is the model);
+/* 2026-11-09 (owner): every section header reads  title … lock … caret  with the caret at the FAR RIGHT of the row (World BIM Platform's "Layers and drawing" is the model);
    MarkupCraft and the toolbox draw their folds as <details>, whose native triangle sat on the left and whose lock followed the title: they use the same layout now.
    The direction (open down, closed up) is the one line in tokens.css. */
 /* (the direction variables --af-caret-open / --af-caret-closed live in tokens.css, the one line) */
@@ -1232,11 +1232,11 @@ summary:has(> .af-lock):not(:is(main details > summary)) { display: block; posit
 .shell-x .bi { font-size: 1rem; line-height: 1; }
 .shell-x:hover, .shell-x:focus-visible { border-color: var(--line, currentColor); color: var(--ink, inherit); }
 .shell-x:focus-visible { outline: var(--pen-2, 2px) solid var(--action, #1e48c8); outline-offset: 1px; }
-/* the apps' own row-remove classes take the same size (one look, MarkupCraft's chest / colours / signatures, BimCraft's rule rows) */
+/* the apps' own row-remove classes take the same size (one look, MarkupCraft's chest / colours / signatures, World BIM Platform's rule rows) */
 main :is(.mc-x, .bc-forget) { display: inline-grid; place-items: center; flex: none; width: 1.5rem; height: 1.5rem; padding: 0; margin-top: 0; margin-bottom: 0; font-size: 1rem; line-height: 1; }
 main :is(.mc-x, .bc-forget) .bi { font-size: 1rem; line-height: 1; }
 @media (pointer: coarse) { .shell-x, main :is(.mc-x, .bc-forget) { width: 2.5rem; height: 2.5rem; } }
-/* 2026-11-12 (owner: the misaligned close x, "same with" every app): CadCraft's start-card fix (cadcraft.css .cc-hint-close) for every .shell-x. The icon font's glyph
+/* 2026-11-12 (owner: the misaligned close x, "same with" every app): World BIM Platform's start-card fix (cadcraft.css .cc-hint-close) for every .shell-x. The icon font's glyph
    hangs below the text line and an app's own close class (CivilCraft's .cv-hint-close) added side padding, so the x sat off centre in its square. Lab builds only. */
 body.shell-lab .shell-x, body.shell-lab main :is(.mc-x, .bc-forget) { padding: 0; align-self: center; }
 body.shell-lab :is(.shell-x, main .mc-x, main .bc-forget) .bi, body.shell-lab :is(.shell-x, main .mc-x, main .bc-forget) .bi::before { display: block; line-height: 1; vertical-align: 0; }
@@ -1368,7 +1368,7 @@ html.sc-noshadow body.shell-lab dialog[open]:modal:not(.shell-dw-dialog) { box-s
 .shell-alert { margin: .5rem 0; padding: .5rem .75rem; border: 1px solid var(--line, currentColor); border-left: .3rem solid var(--layer-red, #c0392b); border-radius: var(--radius, 2px); background: var(--sheet-2, transparent); color: var(--ink); }
 
 /* 2026-11-12 (owner): tour toasts stand out — white on green, drop shadow, bottom right, minimal height; half the window wide on small
-   screens, a quarter on medium and up. One look for every app's tour: the "I'm new…" offer + card (app-newhere.js / .inc), CadCraft's
+   screens, a quarter on medium and up. One look for every app's tour: the "I'm new…" offer + card (app-newhere.js / .inc), World BIM Platform's
    first-drawing tour (tour.js) and ModelCraft's first-model guide (ui.inc). Only lab code adds .tour-toast, so frozen releases keep
    their old cards. The green is fixed in both themes (#17703A: 6.3:1 with white); the card re-points the shell tokens so everything
    inside it (buttons, dots, rules, the step counter) turns white with it. */
@@ -1381,7 +1381,7 @@ html.sc-noshadow body.shell-lab dialog[open]:modal:not(.shell-dw-dialog) { box-s
   box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .35), 0 .15rem .4rem rgba(0, 0, 0, .25); font-size: 1rem; line-height: 1.45;
 }
 /* 2026-11-12 (owner, second pass: half width was too small to read): full width on phones, 75% on tablets (max 800px), a quarter (at least 22rem) from 992px */
-@media (min-width: 576px) { .tour-toast { width: min(75vw, 800px); } }   /* 2026-11-12 (owner): 75% on tablets, never wider than 800px. vw, not %: the in-drawing tours (CadCraft, ModelCraft) measure the window too, capped by max-width to the drawing area */
+@media (min-width: 576px) { .tour-toast { width: min(75vw, 800px); } }   /* 2026-11-12 (owner): 75% on tablets, never wider than 800px. vw, not %: the in-drawing tours (World BIM Platform, ModelCraft) measure the window too, capped by max-width to the drawing area */
 @media (min-width: 992px) { .tour-toast { width: max(22rem, 25vw); } }
 .tour-toast :is(p, h2) { margin-top: 0; }
 .tour-toast :is(.nh-title, .cc-tour-h, .mc-guide-h) { margin: .1rem 0 .25rem; font-size: 1.1rem; }

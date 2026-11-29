@@ -4,7 +4,7 @@
  *
  * Plain IFC4 / IFC2X3 so other programs open it: the property set `CadCraft_CRS` on the IfcProject, properties
  *   Name (IfcLabel) · Code (IfcInteger, the EPSG number when it has one) · Unit (IfcLabel: m / ft / ftUS) · Proj4 (IfcText, the definition).
- * The file's own IfcProjectedCRS stays as it was; this set says what BimCraft should use when that one names no EPSG code
+ * The file's own IfcProjectedCRS stays as it was; this set says what World BIM Platform should use when that one names no EPSG code
  * (a custom projection) or the wrong one. The checking and the maths are crs-pick.js (the shared library).
  *
  *   PSET

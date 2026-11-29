@@ -71,7 +71,7 @@ const dimLine = (x1, y1, x2, y2, label, th, off = 0, vertical = false) => {
 const toWorld = toWorldF;
 const quad = (frame, s0, s1, o0, o1, o = {}) => ({ type: 'poly', closed: true, pts: [toWorld(frame, s0, o0), toWorld(frame, s1, o0), toWorld(frame, s1, o1), toWorld(frame, s0, o1)], ...o });
 
-/** The plan as CadCraft-shaped entities ({type: line | poly | text}, flags dash / thin / heavy / fill; the parts of a dimension carry `dimPart`). planSvg draws the same list. */
+/** The plan as World BIM Platform-shaped entities ({type: line | poly | text}, flags dash / thin / heavy / fill; the parts of a dimension carry `dimPart`). planSvg draws the same list. */
 export function planEnts(build) {
   const { project, layout, R } = build;
   const u = project.unit, W = project.room.w, D = project.room.d;
@@ -173,7 +173,7 @@ export function elevationEnts(build, runId) {
   const th = Math.max(L.len, project.room.h) * 0.016;
   const cells = (row) => L.rows[row].cells;
   const byNo = new Map(build.cells.map((c) => [c.no, c]));
-  const face = (c, X, base, Z0) => {   // the boxes and lines of one cabinet are tagged `cab` (CadCraft makes one block of the same ones)
+  const face = (c, X, base, Z0) => {   // the boxes and lines of one cabinet are tagged `cab` (World BIM Platform makes one block of the same ones)
     const n0 = ents.length;
     face0(c, X, base, Z0);
     for (let i = n0; i < ents.length; i++) if (ents[i].type !== 'text' && !ents[i].dimPart) ents[i].cab = c.no;

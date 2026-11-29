@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-// spline-fit.js — the control points of a spline stored by fit points (moved out of read.js 0.7 D7.10, so CadCraft's SPLINE command can use
+// spline-fit.js — the control points of a spline stored by fit points (moved out of read.js 0.7 D7.10, so World BIM Platform's SPLINE command can use
 // the same curve without loading the reader). No dependencies.
 
 /**

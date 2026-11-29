@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * compare-ui.js — "Compare with model" and "Check scale and level" in the Point clouds add-on (0.10 SU.1809). Canonical in
- * lib/pointcloud-hosts/, copied byte for byte into the add-on folder of an app whose host can hand over its model (BimCraft) by
+ * lib/pointcloud-hosts/, copied byte for byte into the add-on folder of an app whose host can hand over its model (World BIM Platform) by
  * tools/pointcloud-adapters/sync.mjs. The engine does the work (lib/compare.js, lib/scan-check.js); this is the fold that asks for it.
  *
  *   mountCompare(ctx, host) → <details> fold     host (hosts/<app>.js) gives:

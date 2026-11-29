@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * ifcx-bimcraft.js — IFC5 alpha (IFCX) in BimCraft (0.9 SU.882, session bim-ifcx-09). A LAB option: Settings › BimCraft › "IFC5 alpha
+ * ifcx-bimcraft.js — IFC5 alpha (IFCX) in World BIM Platform (0.9 SU.882, session bim-ifcx-09). A LAB option: Settings › World BIM Platform › "IFC5 alpha
  * (IFCX)". The format is an alpha that still changes; read first, write second. DOM-free (Node tests drive it); the library is
  * cc-ifcx (./ifcx/, a copy of lib/ifcx written by tools/ifcx/sync.mjs).
  *
@@ -8,7 +8,7 @@
  *        One main file; other files with nodes are extra layers (applied after it); files with no nodes, or the ones the main
  *        file imports by file name (ifc@v5a.ifcx …), are schemas. Nothing is fetched from the network: an import that was not
  *        picked is a warning and its attributes are read without a type check.
- *        `text` is the model as a small IFC4 file (ifcxModelToIfc4), which BimCraft opens like any IFC.
+ *        `text` is the model as a small IFC4 file (ifcxModelToIfc4), which World BIM Platform opens like any IFC.
  *   ifcxModelToIfc4(model, { name }) → { text, stats }      project › site › building › storeys › elements (class, name, property
  *        sets, IFC4 quantity sets `Qto_*`, classification, material, colour, triangle mesh, placement)
  *   bimIfcx(entries, { name, matrixOf }) → Promise<{ text, file, report }>     the open models as an .ifcx file (per-batch colours)
@@ -187,7 +187,7 @@ export function ifcxModelToIfc4(model, { name = 'IFCX' } = {}) {
   }
   if (sites.length) rel('RELAGGREGATES', project, sites);
   for (const a of assoc.values()) add('IFC' + a.kind + '(' + guid(null, a.kind + n) + ',$,$,$,(' + a.els.join(',') + '),' + a.target + ')');
-  const text = ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');", 'FILE_NAME(' + str(title + '.ifc') + ",'',(''),(''),'CadCraft BimCraft (from IFCX alpha)','','');",
+  const text = ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');", 'FILE_NAME(' + str(title + '.ifc') + ",'',(''),(''),'World BIM Platform (from IFCX alpha)','','');",
     "FILE_SCHEMA(('IFC4'));", 'ENDSEC;', 'DATA;', ...lines, 'ENDSEC;', 'END-ISO-10303-21;', ''].join('\n');
   return { text, stats };
 }
@@ -197,7 +197,7 @@ export function ifcxModelToIfc4(model, { name = 'IFCX' } = {}) {
 const hexOf = (c) => c.slice(0, 3).map((x) => Math.round(Math.min(1, Math.max(0, x)) * 255));
 const sv = (v) => (v && typeof v === 'object' && 'value' in v ? (v.value === '' || v.value === undefined ? null : v.value) : v ?? null);
 
-export async function bimIfcx(entries, { name = 'model', matrixOf = () => null, author = 'CadCraft', progress = () => {} } = {}) {
+export async function bimIfcx(entries, { name = 'model', matrixOf = () => null, author = 'World BIM Platform', progress = () => {} } = {}) {
   const sites = [];
   let projectName = null, count = 0;
   const total = entries.reduce((s, e) => s + (e.model.elements || 0) + (e.model.spaces || 0), 0) || 1;

@@ -176,7 +176,7 @@ export function mountScheduleLayouts(modelUi, { status = () => {} } = {}) {
   const fileBase = () => String(A.host.fileName?.() || 'model').replace(/\.ifc$/i, '') + ' ' + String(P.last.laid.title || '').toLowerCase().replace(/[\\/:*?"<>|]+/g, ' ').trim();
   async function exportXlsx() {
     if (!P.last) return;
-    const bytes = await writeXlsx([sheetOf(P.last.laid, A.units()), elementsOf(P.last.laid, W(), A.t)], { title: P.last.laid.title, creator: 'BimCraft' });   // i18n-ignore: the program's name in the file
+    const bytes = await writeXlsx([sheetOf(P.last.laid, A.units()), elementsOf(P.last.laid, W(), A.t)], { title: P.last.laid.title, creator: 'World BIM Platform' });   // i18n-ignore: the program's name in the file
     A.host.download(fileBase() + '.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     status(t('sched.xlsx.done', { file: fileBase() + '.xlsx' }));
   }

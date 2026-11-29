@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * panel.js — the shared "Climate future" block (0.9 EG.46): the scenario + year picker, and the flood, wildfire and heat parts, present beside
- * future. Builds its own DOM from `doc` (no app imports), so BimCraft and CivilCraft mount the same block with a few lines (rule 39).
+ * future. Builds its own DOM from `doc` (no app imports), so World BIM Platform and CivilCraft mount the same block with a few lines (rule 39).
  *
  *   createClimate({ doc, t, locale, key, show: ['flood','fire','heat'], cls, host, onChange }) → { el, render(), future() , state }
  *     key       localStorage key for this host's choices (try/catch; works without)

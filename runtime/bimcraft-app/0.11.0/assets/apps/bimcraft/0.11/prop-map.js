@@ -116,7 +116,7 @@ export function buildMap(ix, manifest = null) {
   return { format: MAP_FORMAT, version: 1, rows };
 }
 
-/** Stable shared-parameter GUIDs: a UUID v5 of "<pset>.<name>" in CadCraft's namespace (async: SubtleCrypto). */
+/** Stable shared-parameter GUIDs: a UUID v5 of "<pset>.<name>" in World BIM Platform's namespace (async: SubtleCrypto). */
 const NS = 'c4dc7a2f-5e1b-4d6e-9a43-0b6f1c2d8e91';
 export async function paramGuid(pset, name) {
   const ns = NS.replace(/-/g, '').match(/../g).map((h) => parseInt(h, 16));
@@ -169,7 +169,7 @@ export function readRevitSharedParams(text) {
  * model carries none for a set.
  */
 export function revitIfcPsets(map, { standard = true } = {}) {
-  const out = ['#', '# User Defined PropertySet Definition File', '# Written by CadCraft BimCraft from a property mapping (cadcraft-property-map 1).', '#',   // i18n-ignore: file format
+  const out = ['#', '# User Defined PropertySet Definition File', '# Written by World BIM Platform from a property mapping (cadcraft-property-map 1).', '#',   // i18n-ignore: file format
     '# Format:', '#\tPropertySet:\t<Pset Name>\tI[nstance]/T[ype]\t<element list separated by \',\'>', '#\t<Property Name>\t<Data type>\t<[opt] Revit parameter name, if different from IFC>', '#'];   // i18n-ignore: file format
   const sets = new Map();
   for (const r of map.rows) { if (!standard && r.standard) continue; if (!sets.has(r.pset)) sets.set(r.pset, []); sets.get(r.pset).push(r); }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * draw-advice-model.js: the drawing advice of a whole model, read out of its IFC (0.10 BK.73). BimCraft's Problems source
+ * draw-advice-model.js: the drawing advice of a whole model, read out of its IFC (0.10 BK.73). World BIM Platform's Problems source
  * "Drawing advice" runs this when a file is opened and after every edit, so a warning is there again on reopen and goes when the
  * thing is put right. The rules are draw-advice.js (host-free); this file only reads.
  *   readAdvice(w) → [advice]   w = a ModelWriter over the open model (read only)

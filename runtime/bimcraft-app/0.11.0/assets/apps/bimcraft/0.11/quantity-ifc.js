@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * quantity-ifc.js — the IFC quantity sets follow the project's measurement method (booklet row BK.42, session bk-measure-10).
- * No DOM. Under the CadCraft default nothing here writes anything: the writers measure as before.
+ * No DOM. Under the World BIM Platform default nothing here writes anything: the writers measure as before.
  *
  * What a method changes in the file:
  *   Qto_WallBaseQuantities NetSideArea        the wall's net side area by the method (smallest opening deducted, junctions)

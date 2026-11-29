@@ -18,7 +18,7 @@ import { ids } from './ifc-util.js';
 
 const refuse = (key) => { throw Object.assign(new Error(key), { key }); };
 const cname = (l) => String(l?.constructor?.name || '');
-/** Any element by its GlobalId (ModelWriter.byGuid knows the classes BimCraft draws; a beam from another program is found here). */
+/** Any element by its GlobalId (ModelWriter.byGuid knows the classes World BIM Platform draws; a beam from another program is found here). */
 function anyByGuid(w, g) {
   let list = [];
   try { list = ids(w.api, w.mid, 'IFCELEMENT', true); } catch (e) { return null; }

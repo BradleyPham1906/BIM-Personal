@@ -10,7 +10,7 @@
  *   - a value is used only when its field says state 'stated' and names the clause it was read from;
  *   - 'not-confirmed' (the rule could not be read from a reliable source), 'not-encoded' (the source has a rule this format
  *     cannot hold, such as deductions in bands) and 'not-stated' (the source was read and says nothing on this) all fall back to
- *     the CadCraft default for that field, and the rule text says so for the first two;
+ *     the World BIM Platform default for that field, and the rule text says so for the first two;
  *   - every shipped pack has review state 'unchecked': no quantity surveyor has checked it. The apps show that wherever the
  *     method is named.
  *
@@ -228,8 +228,8 @@ export const TEXT = Object.freeze({
   'reveals.linear': 'Reveals (the returns of the finish into each deducted opening: both jambs and the head, and the sill of a window) are measured by their girth: as a length when no deeper than {width} mm, as an area (girth times depth) when deeper. The depth is taken as half the thickness of the wall.',
   'rule': 'Gross: {gross} Deductions: {deductions} Net: gross less deductions, never below zero.',
   'clauses': 'Read from: {clauses}.',
-  'fallback': 'Not confirmed from the source, so the CadCraft default is used for: {fields}.',
-  'unheld': 'The source has a rule that this method file cannot hold yet, so the CadCraft default is used for: {fields}.',
+  'fallback': 'Not confirmed from the source, so the World BIM Platform default is used for: {fields}.',
+  'unheld': 'The source has a rule that this method file cannot hold yet, so the World BIM Platform default is used for: {fields}.',
   'field.openings': 'the smallest opening deducted',
   'field.junctions': 'how wall junctions are measured',
   'field.reveals': 'reveals',
@@ -245,7 +245,7 @@ export const TEXT = Object.freeze({
   'masonry.waste.none': 'The method states no waste on units: 0% is used unless the wall type has its own.',
   'masonry.mortar': 'Mortar allowance from the method: {pct}% ({clause}).',
   'masonry.mortar.none': 'The method states no mortar allowance: none is added.',
-  'masonry.count': 'The numbers of units and the mortar volume are worked out by CadCraft from the unit size and the joint; they are not part of the measurement method.',
+  'masonry.count': 'The numbers of units and the mortar volume are worked out by World BIM Platform from the unit size and the joint; they are not part of the measurement method.',
 });
 // i18n-ignore-end
 const fill = (s, p = {}) => String(s).replace(/\{(\w+)\}/g, (m, k) => (p[k] !== undefined ? String(p[k]) : m));

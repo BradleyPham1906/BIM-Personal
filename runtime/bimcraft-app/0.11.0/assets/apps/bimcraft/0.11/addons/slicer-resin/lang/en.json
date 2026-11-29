@@ -59,7 +59,7 @@
   "rs.empty": "Put something on the bed first.",
   "rs.off": "Off the screen: {names}. Move it inside the dashed outline.",
   "rs.confirm": "Save {format}: {layers} layers, about {time}, {ml} mL of resin.",
-  "rs.confirm.untested": "This file has been read back by CadCraft only. It has not been loaded on a printer yet: check the layers and run your first print by hand.",
+  "rs.confirm.untested": "This file has been read back by World BIM Platform only. It has not been loaded on a printer yet: check the layers and run your first print by hand.",
   "rs.cancelled": "Nothing was saved.",
   "rs.saved": "Saved {name}: about {time}, {ml} mL of resin. Copy it to the printer.",
   "rs.field.bracing": "Brace tall supports",

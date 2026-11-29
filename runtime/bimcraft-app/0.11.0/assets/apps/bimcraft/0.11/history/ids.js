@@ -3,7 +3,7 @@
  * ids.js — ids that two editing sessions of one file do not both hand out (0.11 DC.27; owner 2026-11-21: "you should probably not
  * have the same id, and there should probably be larger limits", "larger as default"; log docs/0.11-sessions/dc27-ids-11.md).
  * Canonical in lib/history/; every app carries a byte-identical copy in <app>/dev/history/ (tools/history-test/sync.mjs).
- * ModelCraft's m3d kernel (model.js) keeps its own three-line copy of nextNumber (it stays flat for CadCraft's m3d/ copy).
+ * ModelCraft's m3d kernel (model.js) keeps its own three-line copy of nextNumber (it stays flat for World BIM Platform's m3d/ copy).
  *
  * Session tags. When a file opens, the session draws a random 32-bit tag T (crypto.getRandomValues; 1 ≤ T ≤ 2^32 - 2, not the tag
  * of any number the file already uses) and hands out T × 2^21 + 1, + 2, … (at most 2^53: plain safe integers, the same look,

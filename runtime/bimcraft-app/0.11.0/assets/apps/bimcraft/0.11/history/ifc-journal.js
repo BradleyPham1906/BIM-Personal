@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * ifc-journal.js — autosave that writes what changed, for an open IFC model (0.11 PERF.24, BimCraft half). Host-free.
+ * ifc-journal.js — autosave that writes what changed, for an open IFC model (0.11 PERF.24, World BIM Platform half). Host-free.
  *
  * An IfcFile (lib/ifc/model.js) is the bytes it was opened from plus an `edits` map (id → { type, params }: lines written, new or replacing)
  * and a `gone` set (removed ids). So the document the person has is "the opened bytes + the edit map": the autosave need not build the whole IFC

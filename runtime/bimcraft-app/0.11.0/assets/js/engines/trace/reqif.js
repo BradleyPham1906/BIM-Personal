@@ -84,10 +84,10 @@ export function readReqif(text) {
 
 const nc = (s) => { const t = String(s).replace(/[^A-Za-z0-9_.-]/g, '_'); return /^[A-Za-z_]/.test(t) ? t : '_' + t; };
 /** Write a ReqIF 1.2 file. Requirements, elements, tests and documents are all SPEC-OBJECTs of one type with a Kind attribute. */
-export function writeReqif(spec, { title = spec.name || 'Requirements', author = '', now = new Date().toISOString(), tool = 'CadCraft' } = {}) {
+export function writeReqif(spec, { title = spec.name || 'Requirements', author = '', now = new Date().toISOString(), tool = 'World BIM Platform' } = {}) {
   const items = [...spec.items.values()], ids = new Map(items.map((i, n) => [i.id, 'o' + (n + 1) + '-' + nc(i.id).slice(0, 80)]));
   const extra = [...new Set(items.flatMap((i) => Object.keys(i.attrs).filter((k) => k !== 'ReqIF.ForeignID' && k !== 'ReqIF.Type')))].sort();
-  const defs = [['Name', 'ReqIF.Name'], ['Text', 'ReqIF.Text'], ['Status', 'ReqIF.Status'], ['Kind', 'ReqIF.Kind'], ['Id', 'ReqIF.ForeignID'], ['Retired', 'CadCraft.Retired'], ...extra.map((k, n) => ['X' + n, k])];
+  const defs = [['Name', 'ReqIF.Name'], ['Text', 'ReqIF.Text'], ['Status', 'ReqIF.Status'], ['Kind', 'ReqIF.Kind'], ['Id', 'ReqIF.ForeignID'], ['Retired', 'World BIM Platform.Retired'], ...extra.map((k, n) => ['X' + n, k])];
   const D = (k) => 'ad-' + k;
   const o = [];
   o.push('<?xml version="1.0" encoding="UTF-8"?>', '<REQ-IF xmlns="http://www.omg.org/spec/ReqIF/20110401/reqif.xsd" xmlns:xhtml="http://www.w3.org/1999/xhtml">', ' <THE-HEADER>', '  <REQ-IF-HEADER IDENTIFIER="header-1">',

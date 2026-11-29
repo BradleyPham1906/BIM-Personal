@@ -3,7 +3,7 @@
  * local.js — what the apps read from a pack's local-requirement sections (booklet rows BK.67, BK.156, BK.157; session bk-r3-regs). DOM-free
  * and import-free apart from sections.js: active.js hands it the pack list and the resolver, so node tests can use it with plain packs. The
  * regs add-on's UI publishes the result as `window.ccRegsLocal` (ui.js), the one door the host app's permit package, sheet tools and
- * annotation sizes use; nothing here judges a drawing (the permit checklist and the Problems it raises are in BimCraft's permit files).
+ * annotation sizes use; nothing here judges a drawing (the permit checklist and the Problems it raises are in World BIM Platform's permit files).
  *
  *   makeLocal({ list(), profile(id), active() }) → api
  *     list()              every pack that has any section: [{ id, name, country, level, region, review, authority, has: ['process', …] }]

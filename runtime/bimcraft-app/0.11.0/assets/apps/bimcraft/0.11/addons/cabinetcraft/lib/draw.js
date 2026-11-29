@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * draw.js — what a cabinet looks like on the drawing (0.8 SU.1035, session `sx-cabinet`). DOM-free; imports only model.js.
- * Returns plain CadCraft entities (doc.js shapes) for the add-on objects to draw.
+ * Returns plain World BIM Platform entities (doc.js shapes) for the add-on objects to draw.
  *
  *   planEnts(cab, R, k) → the cabinet seen from above, in its own frame: x along the wall (0 = its left end as you face it),
  *     y out from the wall (0 = the wall). The carcass, the fronts in front of it, its number and width; a wall cabinet is drawn

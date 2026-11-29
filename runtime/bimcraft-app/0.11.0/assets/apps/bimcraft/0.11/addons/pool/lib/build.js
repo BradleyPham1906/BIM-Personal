@@ -11,8 +11,8 @@
  * An element = { key, group, ifc (class), predefined, objectType, name, material, color, alpha, pieces, props, qty, ports? }. A piece is either
  *   an extruded prism { profile: [[a, b]…] in the frame's X/Y, origin, x, z (unit vectors; Y = Z × X), depth along the frame's Z }, or
  *   a SLAB { slab: true, poly: [[x, y]…] (plan, counter-clockwise), bot: [a, s], top: [a, s] }: the solid over poly between the planes
- *   z = a + s·x (a floor that falls, a wall on it). The IFC writer and the BimCraft host write a slab as a faceted solid.
- * Every host draws the same list: BimCraft as elements in the model, the IFC writer (ifcout.js) as a file, the drawings (drawings.js) as plan and section.
+ *   z = a + s·x (a floor that falls, a wall on it). The IFC writer and the World BIM Platform host write a slab as a faceted solid.
+ * Every host draws the same list: World BIM Platform as elements in the model, the IFC writer (ifcout.js) as a file, the drawings (drawings.js) as plan and section.
  */
 
 import { pipeFor } from './hydraulics.js';

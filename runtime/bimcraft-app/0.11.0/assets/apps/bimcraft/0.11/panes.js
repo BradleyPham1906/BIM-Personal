@@ -101,7 +101,7 @@ export function cleanPanes(v) {
   const n = paneCount(v.layout);
   const list = (Array.isArray(v.list) ? v.list : []).slice(0, n).map((p) => {
     const ok = p && [p.cx, p.cy, p.h].every(Number.isFinite) && p.h > 0 && Math.abs(p.cx) < 1e15 && Math.abs(p.cy) < 1e15 && p.h < 1e15;
-    const tw = Number.isFinite(p?.tw) && Math.abs(p.tw) <= 100 ? p.tw : 0;   // the pane's view turn, radians (CadCraft 0.5 DR.8; the VPORT table's twist)
+    const tw = Number.isFinite(p?.tw) && Math.abs(p.tw) <= 100 ? p.tw : 0;   // the pane's view turn, radians (World BIM Platform 0.5 DR.8; the VPORT table's twist)
     return ok ? { cx: p.cx, cy: p.cy, h: p.h, ...(tw ? { tw } : {}), ...(typeof p.sheet === 'string' && p.sheet ? { sheet: p.sheet.slice(0, 255) } : {}) } : null;
   });
   while (list.length < n) list.push(null);

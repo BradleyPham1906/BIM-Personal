@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * hoststyle.js — the little stylesheet the panel needs in an app that is not PartCraft (the panel's buttons and fields carry PartCraft's class names, pc-btn / pc-input /
- * pc-select; BimCraft, CadCraft and ModelCraft have their own). It takes the app's text colour and background, so it follows light and dark. Only inside [data-cabinetcraft].
+ * pc-select; World BIM Platform, World BIM Platform and ModelCraft have their own). It takes the app's text colour and background, so it follows light and dark. Only inside [data-cabinetcraft].
  */
 export const HOST_CSS = `
 [data-cabinetcraft]{font-size:.85rem;color:inherit;box-sizing:border-box;max-width:100%}

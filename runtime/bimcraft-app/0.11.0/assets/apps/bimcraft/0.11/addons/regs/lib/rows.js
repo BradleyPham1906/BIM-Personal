@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * rows.js — what every app's check.js builds its rows from (0.8 REG.1 step 4, session `regs_PART_3`; rule 39: one shape for every app). No DOM.
- * BimCraft's add-on is canonical; `node tools/regs/sync.mjs --to …` copies it byte-identical.
+ * World BIM Platform's add-on is canonical; `node tools/regs/sync.mjs --to …` copies it byte-identical.
  *
  *   judge(rule, found) → true | false | null          found against the rule's limits (null: not worked out)
  *   row(kind, where, rule, found, ref) → row          { kind, where, ref, id, label, clause, op, req, unit, found, ok }

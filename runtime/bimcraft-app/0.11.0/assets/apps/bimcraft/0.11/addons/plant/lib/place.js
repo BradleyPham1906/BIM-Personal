@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * place.js — put process equipment into the open BimCraft model (0.7 LC.5 step 2; needs add-on API 1.1, `api.model.write`).
+ * place.js — put process equipment into the open World BIM Platform model (0.7 LC.5 step 2; needs add-on API 1.1, `api.model.write`).
  *
  *   placeEquipment(w, { equip, tag, desc, x, y, z, rot }, storey?, { addPorts }?) → { id, guid, ports: [id…] }
- *     w      BimCraft's ModelWriter (what model.write(label, fn) hands to fn); mm in, relative to the storey
+ *     w      World BIM Platform's ModelWriter (what model.write(label, fn) hands to fn); mm in, relative to the storey
  *     equip  from equip.js makeEquipment (NOT placed): the class, the solids, the nozzles
  *     storey the storey's express id; the first storey when left out
- *     addPorts  `api.mep.addPorts` (0.8 mep-08): the nozzles are written the way BimCraft's own equipment ports are (CadCraft_Port),
+ *     addPorts  `api.mep.addPorts` (0.8 mep-08): the nozzles are written the way World BIM Platform's own equipment ports are (CadCraft_Port),
  *            so runs snap to them and Check connections sees them. Without it (an app that lacks the call) each nozzle is written
  *            here with CadCraft_Nozzle as in 0.7.
  *

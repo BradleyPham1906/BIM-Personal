@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * addons-file.js — "This file uses ..." for BimCraft's IFC files (0.8 AL.6, al_PART_4's seam; mount by bim-model_PART_4).
+ * addons-file.js — "This file uses ..." for World BIM Platform's IFC files (0.8 AL.6, al_PART_4's seam; mount by bim-model_PART_4).
  * An add-on that wrote into the model (api.model.write / mep.placeRun) is recorded on the IfcProject in the property set CadCraft_AddOns
  * as { add-on id: version }. Every other program ignores it, and the data the add-on made (IfcMembers, ports...) stays in the file either way.
  * On open, the record becomes a doc { addons } for the shell's ccAddonsFile.offer(), which says what is missing and offers to add it.

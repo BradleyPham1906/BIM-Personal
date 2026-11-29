@@ -9,7 +9,7 @@
  *     api   the add-on API (t, ui.settingsSection, defaults.provide / changed)
  *     host  the app's adapter:
  *       app                         'bimcraft'
- *       appName                     'BimCraft'
+ *       appName                     'World BIM Platform'
  *       optionsOf(policy, system) → [{ value, label }] | null     the app's list for an optionsFrom policy, and labels for the others
  *       ownText?(policy, system) → string                          what the app does when the policy is not set, in words ('' = say nothing)
  *       lenText?(mm, system) → string · parseLen?(text, system) → mm | NaN          for 'length' policies

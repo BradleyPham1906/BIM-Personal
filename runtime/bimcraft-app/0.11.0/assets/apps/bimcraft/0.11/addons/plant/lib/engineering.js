@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * engineering.js — the Plant panel's engineering checks (0.8 Track CH, CH.9 / CH.11 / CH.12 / CH.16 / CH.17; rule 41): the vessel, pipe stress, relief, consequence and hazardous-area
- * calculators of lib/process in the Plant panel, with what only BimCraft can do with their results:
+ * calculators of lib/process in the Plant panel, with what only World BIM Platform can do with their results:
  *   - a vessel calculator result → "Add the vessel to the equipment table" (a vertical or horizontal vessel of the Plant equipment, sized from the calculator);
  *   - the pipe stress calculator → "Use a pipe run of the model" (the run's points and size fill the input; B31.3 screening of the run as routed);
  *   - the consequence and area calculators → "Put the zones in the model": each zone becomes a closed solid (an IfcBuildingElementProxy) in the open model, one undo step;

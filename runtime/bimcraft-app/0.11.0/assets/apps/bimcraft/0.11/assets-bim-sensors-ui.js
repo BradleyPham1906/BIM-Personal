@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * assets-bim-sensors-ui.js — sensor readings in BimCraft's Assets tab (0.7 LC.12 items 3–4, session bim-ops): open a CSV of
+ * assets-bim-sensors-ui.js — sensor readings in World BIM Platform's Assets tab (0.7 LC.12 items 3–4, session bim-ops): open a CSV of
  * readings (time + one column per asset tag), see each asset's latest reading in the list and on the model (colour by value,
  * a label), a small chart per asset, and limits that flag it. Readings stay in this session; limits are written into the IFC
  * (assets-bim-sensors.js sensorOp). Live feeds (assets-bim-live-ui.js) push into the same store.
@@ -62,7 +62,7 @@ export function sensorSection(host, ctx) {
       legendKey([swatch(COLORS.ramp[0]), swatch(COLORS.ramp[4])], t('assets.sensor.key.ramp'))) : null,
     el('p', { className: 'bc-muted' }, t('assets.sensor.session')));
 }
-/** One legend entry on its own line (styles set through the DOM: BimCraft's stylesheet is mep-07's file). */
+/** One legend entry on its own line (styles set through the DOM: World BIM Platform's stylesheet is mep-07's file). */
 function legendKey(sw, text) { const k = el('span', { className: 'as-key' }, ...sw, text); k.style.display = 'block'; return k; }
 function swatch(c) { const s = el('span', { className: 'as-swatch', 'aria-hidden': 'true' }); s.style.background = c; s.style.display = 'inline-block'; s.style.width = '.75rem'; s.style.height = '.75rem'; s.style.marginRight = '.25rem'; s.style.verticalAlign = '-.1rem'; s.style.border = '1px solid currentColor'; return s; }
 

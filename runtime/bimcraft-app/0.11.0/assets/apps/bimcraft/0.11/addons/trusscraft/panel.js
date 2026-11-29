@@ -1,17 +1,17 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * panel.js — the TrussCraft add-on, host-independent (DOM-light glue; the engine is in lib/). Used by BimCraft, PartCraft, ModelCraft and CadCraft:
+ * panel.js — the TrussCraft add-on, host-independent (DOM-light glue; the engine is in lib/). Used by World BIM Platform, PartCraft, ModelCraft and World BIM Platform:
  * main.js calls start(api, makeHost) with the adapter in host.js, the one file that differs per app (docs/ADDONS-SPEC.md § TrussCraft).
  *
  * The host adapter, makeHost(api, { t }) → {
  *   id                       'bimcraft' | 'partcraft' | 'modelcraft' | 'cadcraft'
- *   roofs()                  roofs of the open model as layout input (BimCraft); [] where the app has none
+ *   roofs()                  roofs of the open model as layout input (World BIM Platform); [] where the app has none
  *   canPlace, placeKey       whether the app can take the trusses into its document, and the button's language key
  *   place({ layout, designs, designFor, roof, species, speciesId, z0, storey, outline }) → Promise<count>
  *   clear?()                 take what place() made away again (one undo step) → Promise<bool>
  *   pickOutline?()           the roof outline from what is selected in the app → [[x, y] mm…] (throws a message when nothing fits)
  *   pickKey                  language key of that button
- *   buttons?: [{ id, key, run({ design, layout, designs, outline, say }) → Promise<string> }]   the app's own outputs (CadCraft: draw elevation …)
+ *   buttons?: [{ id, key, run({ design, layout, designs, outline, say }) → Promise<string> }]   the app's own outputs (World BIM Platform: draw elevation …)
  *   limits()                 what this app cannot do, as plain words: shown in Problems (notes) after the not-a-design label
  * }
  * Panel tab "Trusses", commands trusscraft:design · layout · check · place, exports for the lists, the layout, the elevation, the jig drawing, STL and OBJ.
@@ -139,7 +139,7 @@ export function start(api, makeHost) {
 
   const addCmd = (name, fn, label) => { if (H.addCommand) H.addCommand(name, fn, label); else api.commands?.add(name, fn, { label }); };
   addCmd('design', async () => { try { doDesign(); say0(summary()); } catch (e) { say0(e.message); } }, t('cmd.design'));
-  /** The command-line route (also where an app gives the tab no home, as SuperCad Studio's mounted CadCraft): a selected outline is used when the app can take one. */
+  /** The command-line route (also where an app gives the tab no home, as SuperCad Studio's mounted World BIM Platform): a selected outline is used when the app can take one. */
   const pickIfAny = () => { try { const o = H.pickOutline && H.pickOutline(); if (o && o.length >= 3) { S.outline = o.map((p) => Math.round(p[0] * 10) / 10 + ', ' + Math.round(p[1] * 10) / 10).join('\n'); S.roof = ''; save(); } } catch { /* nothing selected: the typed outline */ } };
   addCmd('layout', async () => { try { pickIfAny(); roofs(); doLayout(); say0(summary()); } catch (e) { say0(e.message); } }, t('cmd.layout'));
   addCmd('check', async () => { try { const d = needDesign(); const p = S.layout ? problemsNow() : trussProblems(d, S.spec); say0(t('result.check', { n: p.filter((x) => x.severity !== 'note').length })); } catch (e) { say0(e.message); } }, t('cmd.check'));

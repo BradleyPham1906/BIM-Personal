@@ -6,7 +6,7 @@
  * the test checks the keys agree).
  *
  * THE TABLE IS DATA and it is CADCRAFT'S OWN STARTING POINT, NOT A STANDARD: no published standard fixes one LOD per stage (a real
- * project sets it per element kind in its BIM execution plan). An office overrides any row (BimCraft: Settings › Default Policies ›
+ * project sets it per element kind in its BIM execution plan). An office overrides any row (World BIM Platform: Settings › Default Policies ›
  * Audit, or the Audit panel), and a stage with no number asks nothing.
  *
  *   STAGE_LOD                         { brief: null, concept: 100, 'design-development': 200, submission: 300, 'working-drawings': 350,
@@ -19,7 +19,7 @@
  */
 import { isLod } from '../walls/lod.js';
 
-export const STAGE_LOD_NOTE = 'CadCraft starting values, not a standard: set them to your project\'s BIM execution plan.';
+export const STAGE_LOD_NOTE = 'World BIM Platform starting values, not a standard: set them to your project\'s BIM execution plan.';
 export const STAGE_LOD = Object.freeze({ brief: null, concept: 100, 'design-development': 200, submission: 300, 'working-drawings': 350, tender: 350, 'close-out': 500 });
 
 export function cleanStageLod(raw, base = STAGE_LOD) {

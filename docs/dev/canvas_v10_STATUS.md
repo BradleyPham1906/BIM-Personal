@@ -17053,3 +17053,21 @@ Research: `docs/research/research-bimcraft-gap.md` part 5, e06.
   off through its own setting. The app's service worker leaves `runtime/bimcraft-app/` to the network.
 - Checks: `npm test` 524 of 524, `npm run check`, check_runtime (2,337 files), `copy_edition.py --check`,
   `tests/e2e/bim_phase309_bimcraft_check.mjs` 14 of 14 (http) and 3 of 3 (file://).
+
+## Phase 310 (V310) - the BIM mode made the app's own
+
+The owner, 2026-11-29: "i don't like seeing BIMcraft stuff in the BIM mode, we gotta somehow make it our own. the
+function is there but it must intergrate in our current app to make it unify". Cline's queue is held by the owner
+meanwhile, for the overlap between its phases and what BimCraft already has.
+- `tools/bimcraft/copy_edition.py` rebrands the copy (BimCraft's TRADEMARKS.md: a changed copy that is shared takes a
+  name of its own): BimCraft and CadCraft become "World BIM Platform" in 643 text files (visible words and the program
+  named in exported files), IFC data names (`CadCraft_...`, `Qto_CadCraft...`) kept; the favicon is the app's
+  (`tools/bimcraft/favicon.svg`); `tools/bimcraft/brand.css` linked last hides BimCraft's bar and puts the app's font,
+  a 12.5 px rem (BimCraft's 17 px body to 13.3 px) and the app's colours on BimCraft's tokens. Legal files unchanged.
+- `bim/bimcraft-app.js`: one slim bar (BIM, Load our model, Apply to our model, the status, Help and Settings, which
+  press BimCraft's hidden ones, Back); the mode follows the app's theme (cc-space, html[data-space]); the model is sent
+  under the project's file name, from "Design". The rail's button and the command are BIM (BIMMODE; BIMCRAFT kept).
+- Checks: `npm test` 524 of 524, `npm run check`, check_runtime, `copy_edition.py --check`,
+  `tests/e2e/bim_phase309_bimcraft_check.mjs` 15 of 15 (http: no BimCraft bar, no BimCraft or CadCraft in any visible
+  text, the app's theme, font and size) and 3 of 3 (file://).
+

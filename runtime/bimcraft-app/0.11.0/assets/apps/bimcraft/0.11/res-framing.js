@@ -452,7 +452,7 @@ function shapeKey(...parts) {
 }
 const isTrue = (v) => v === true || /^(\.?T\.?|true)$/i.test(String(v ?? ''));
 
-/** The host of a framing (a drawn wall, a CadCraft floor, a CadCraft roof) and what its pieces are made from. */
+/** The host of a framing (a drawn wall, a World BIM Platform floor, a World BIM Platform roof) and what its pieces are made from. */
 function hostOf(w, guid, cache) {
   const walls = cache.walls || (cache.walls = readWalls(w));
   const wall = walls.find((x) => x.guid === guid);

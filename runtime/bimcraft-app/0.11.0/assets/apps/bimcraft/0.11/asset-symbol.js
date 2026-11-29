@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * asset-symbol.js — an asset linked to a symbol, in the IFC (0.10 booklet row BK.23, session bk-r3-types-10). No DOM:
- * bin/test-bimcraft.mjs --eltypes runs it in Node. The rule is lib/symbols/symbol-link.js (formFor); this file is BimCraft's way of
+ * bin/test-bimcraft.mjs --eltypes runs it in Node. The rule is lib/symbols/symbol-link.js (formFor); this file is World BIM Platform's way of
  * keeping the links and the views' forms.
  *
  * Place an asset once (a Library item, a family, any element with a body). Link it to a symbol of a registered symbol set

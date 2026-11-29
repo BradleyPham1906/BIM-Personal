@@ -27,8 +27,8 @@
   },
   {
    "id": "ec-bim",
-   "name": "In a real BimCraft page",
-   "result": "In BimCraft's lab build the Hillside ranch model is read: its stucco 2x6 wall type, twelve windows with their compass directions and its floor area; the check runs and the inputs are kept in the drawing (tools/energy-code/browser.mjs)"
+   "name": "In a real World BIM Platform page",
+   "result": "In World BIM Platform's lab build the Hillside ranch model is read: its stucco 2x6 wall type, twelve windows with their compass directions and its floor area; the check runs and the inputs are kept in the drawing (tools/energy-code/browser.mjs)"
   },
   {
    "id": "ec-cbecc-check",
@@ -38,12 +38,12 @@
   {
    "id": "ec-cbecc-file",
    "name": "A written project file against the program's data model",
-   "result": "The file written for the Hillside ranch in BimCraft's lab build (28 objects, 244 properties, 88 words) passes with no problem: zone 13, four walls by direction, twelve windows under their walls, two doors, the floor over the crawl space. A wrong word and an unknown property are both caught when put in on purpose. The file has NOT been opened in CBECC (tools/energy-code/browser.mjs, bin/test-energy-code.mjs)"
+   "result": "The file written for the Hillside ranch in World BIM Platform's lab build (28 objects, 244 properties, 88 words) passes with no problem: zone 13, four walls by direction, twelve windows under their walls, two doors, the floor over the crawl space. A wrong word and an unknown property are both caught when put in on purpose. The file has NOT been opened in CBECC (tools/energy-code/browser.mjs, bin/test-energy-code.mjs)"
   },
   {
    "id": "ec-u",
    "name": "The table's U-factor given to the model",
-   "result": "2x6 at 16 in. with R-21 gives 0.069 Btu/h·ft²·°F, which is 0.3918 W/m²K; with R-5 continuous 0.048, which is 0.2726; only the exterior walls of the chosen type are written, in one undo step, and a value out of range is refused. In BimCraft's lab build the four exterior walls of the Hillside ranch carry 0.2726 after the button is pressed (bin/test-energy-code.mjs, tools/energy-code/browser.mjs)"
+   "result": "2x6 at 16 in. with R-21 gives 0.069 Btu/h·ft²·°F, which is 0.3918 W/m²K; with R-5 continuous 0.048, which is 0.2726; only the exterior walls of the chosen type are written, in one undo step, and a value out of range is refused. In World BIM Platform's lab build the four exterior walls of the Hillside ranch carry 0.2726 after the button is pressed (bin/test-energy-code.mjs, tools/energy-code/browser.mjs)"
   }
  ]
 }

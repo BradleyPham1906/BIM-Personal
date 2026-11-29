@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * library-kinds-bim.js: what BimCraft does with a Type, a project template and a Quick Kit from the Library (0.10 BK.21, BK.98, session
- * bk-r3-library-10). The item format and its checks are libitem.js (shared with CadCraft); the type's recipe is type-pack.js; a project template is
+ * library-kinds-bim.js: what World BIM Platform does with a Type, a project template and a Quick Kit from the Library (0.10 BK.21, BK.98, session
+ * bk-r3-library-10). The item format and its checks are libitem.js (shared with World BIM Platform); the type's recipe is type-pack.js; a project template is
  * the IFC file template-store.js keeps. This file only joins them to the Library panel (library-view.js calls the three host functions).
  *
  *   mountLibraryKinds({ modelUi, t, status, el, placed }) → { addType(item), saveKitTemplate(item), quickKitDialog() }

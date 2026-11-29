@@ -2,7 +2,7 @@
 /* i18n-ignore-file — every word comes from app-addons-account.js (the shell's ccShellT with English fallbacks). */
 /**
  * app-addons-account-mount.js — the account's add-ons in every lab app (0.8 AL.4 / AL.13). app-shell.inc prints `#cc-addons-account` {app, build} and loads this
- * module for dev builds that carry the add-on loader, whether the shell starts it (app-addons.js) or the app does (manifest "addons": "own": BimCraft, CadCraft).
+ * module for dev builds that carry the add-on loader, whether the shell starts it (app-addons.js) or the app does (manifest "addons": "own": World BIM Platform, World BIM Platform).
  *
  * It waits for window.ccAddons, then makes ONE AddonsAccount per page (window.ccAddonsAccount; app-fields.js may have made it first, so it only fills what is
  * missing: the loader's package store, the build's trust check, the tab's token), keeps the list in step every few hours when the tab is signed in (a token

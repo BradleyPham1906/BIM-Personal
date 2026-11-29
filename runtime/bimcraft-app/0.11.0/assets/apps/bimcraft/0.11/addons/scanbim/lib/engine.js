@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * engine.js — scan to BIM (0.9 SU.1132, session `scan-bim-09`): walls, floors and openings PROPOSED from a point cloud. DOM-free; nothing here changes a model.
- * It sits on the 0.7 plan-trace code (scan-walls.js, scan-propose.js, cloud-slice.js, model-rooms.js, copied byte for byte from BimCraft by tools/scanbim/sync.mjs) and adds
+ * It sits on the 0.7 plan-trace code (scan-walls.js, scan-propose.js, cloud-slice.js, model-rooms.js, copied byte for byte from World BIM Platform by tools/scanbim/sync.mjs) and adds
  * what a whole building needs: the floors found from a histogram of heights, a slice per level, the thickness read from the points when a wall was scanned from both sides,
  * the height of each wall, door and window openings found as gaps in the wall's own points, and a measured deviation (mm) for every proposal.
  * Points are plain arrays in millimetres in the plan's axes (x, y) and z up; the host puts the cloud's file coordinates there.

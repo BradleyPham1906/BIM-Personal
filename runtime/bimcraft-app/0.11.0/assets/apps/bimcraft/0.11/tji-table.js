@@ -3,7 +3,7 @@
  * tji-table.js — a joist maker's span table that THE PERSON loads, and the series / depth it picks from a span (0.8 GH.3-E,
  * getcadcraft/bimcraft#3). No DOM, no imports: bin/test-bimcraft.mjs --gh3 runs it in Node.
  *
- * We cannot ship a maker's tables (they are the maker's, and change with each edition), so BimCraft carries NO numbers of its own
+ * We cannot ship a maker's tables (they are the maker's, and change with each edition), so World BIM Platform carries NO numbers of its own
  * here: the person loads the table for the product and edition they use, and the layout is preliminary guidance from it. The
  * only table in the repository is tools/bimcraft-test/fixtures/tji-example.json, made-up numbers marked "EXAMPLE, not for design".
  *

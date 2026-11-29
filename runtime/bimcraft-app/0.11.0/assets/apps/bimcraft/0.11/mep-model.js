@@ -621,7 +621,7 @@ function writePart(w, r, sec, part, lp) {
   const reps = [w.rep('body', 'Body', body.type, body.items)];
   if (part.kind === 'segment') reps.push(w.rep('axis', 'Axis', 'Curve3D', [w.polyline3([part.a, part.b])]));
   w.setShape(id, reps);
-  const S = sysOf(r), style = spec?.colour ? w.surfaceStyle('CadCraft MEP spec ' + spec.id, hexRgb(spec.colour)) : w.surfaceStyle('CadCraft MEP ' + r.kind + ' ' + r.system, S.rgb);
+  const S = sysOf(r), style = spec?.colour ? w.surfaceStyle('World BIM Platform MEP spec ' + spec.id, hexRgb(spec.colour)) : w.surfaceStyle('World BIM Platform MEP ' + r.kind + ' ' + r.system, S.rgb);
   for (const it of body.items) w.styleItem(it, style);
   // type: segments by material and class (or duct shape), fittings and valves by kind
   const tname = part.kind === 'segment' ? (r.kind === 'pipe' ? tr('mep.type.pipe', { cls: tr('mep.cls.' + (MAT_NAMES[r.mat] ? r.mat : 'steel'), { c: r.cls }) }) : (carrierOf(r) ? tr('mep.part.' + carrierOf(r)) : tr('mep.type.duct.' + sec.shape))) : what;

@@ -6,8 +6,8 @@
  * What a painted element carries (plain IFC4 / IFC2X3, so other BIM programs open it):
  *   · the property set `CadCraft_Render`: `Material` = a library id for the whole element, and `Material X+` … `Material Z-`
  *     for the faces whose normal runs along that axis of the element's own placement (a wall's two sides are Y+ and Y−
- *     for walls drawn in BimCraft; a slab's top is Z+, its underside Z−). '' = none. This is what BimCraft reads back.
- *   · its body items styled (IfcStyledItem) with a surface style named "<material> (CadCraft)": the material's colour
+ *     for walls drawn in World BIM Platform; a slab's top is Z+, its underside Z−). '' = none. This is what World BIM Platform reads back.
+ *   · its body items styled (IfcStyledItem) with a surface style named "<material> (World BIM Platform)": the material's colour
  *     (IfcSurfaceStyleRendering) and, in IFC4, an IfcSurfaceStyleWithTextures naming it (IfcImageTexture, URLReference
  *     `cadcraft-material:<id>`) — other programs show the colour; the texture name tells a person what it was.
  *     A side-only paint leaves the style as it is (one item, one style: IFC styles the whole body).
@@ -41,7 +41,7 @@ function bodyItems(api, mid, id) {
 
 /** A surface style for a library material (found again by name, else made). IFC4 adds the texture's name. */
 function materialStyle(w, id) {
-  const m = material(id), name = (m ? id : 'material') + ' (CadCraft)';   // i18n-ignore: a style name written into the file
+  const m = material(id), name = (m ? id : 'material') + ' (World BIM Platform)';   // i18n-ignore: a style name written into the file
   if (!w._matStyles) {
     w._matStyles = new Map();
     for (const sid of ids(w.api, w.mid, 'IFCSURFACESTYLE')) { const n = val(w.api.GetLine(w.mid, sid, false).Name); if (n && !w._matStyles.has(n)) w._matStyles.set(n, sid); }

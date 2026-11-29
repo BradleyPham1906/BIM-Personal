@@ -39,7 +39,7 @@ export function mountFilesWire2(ctx) {
   };
   // …and from a link (#live=<code> on a host's LAN page, ?live=<ROOM>#<secret> from an invite): join; the model comes from the host
   if (/[#&]live=|[?&]live=/.test(location.hash + location.search)) import('./live.js').then((m) => m.joinFromPage(window.bimcraftLive, fileHost), (err) => status(err.message, true));
-  // 0.7 LC.1 (massing): a model handed over from another app (?handoff=<id>, CivilCraft's "Develop in BimCraft"): opened as if it had been dropped
+  // 0.7 LC.1 (massing): a model handed over from another app (?handoff=<id>, CivilCraft's "Develop in World BIM Platform"): opened as if it had been dropped
   if (/[?&]handoff=/.test(location.search)) import('./handoff-in.js').then((m) => m.receiveHandoff({ search: location.search, open: async (f) => { if (ST.siteCtxUi && await ST.siteCtxUi.receive(f)) return; return guard(() => open(f, null)); }, status })).catch((err) => status(err.message, true));
   // 0.8 EG.78 (studio_PART_2): a library item dragged here from another app (PartCraft's part) through Studio's drag module — drop-item.js
   if (window.cadcraftStudio?.drag) Promise.all([import('./drop-item.js'), import('./libitem.js')]).then(([m, L]) => window.cadcraftStudio.drag.accept(m.dropHandlers({ L, startPlacing, get viewer() { return ST.viewer; }, status, t, ready: () => (ST.mode !== 'ifc' || !ST.editor ? t('place.need.ifc') : null) }))).catch((err) => status(err.message, true));

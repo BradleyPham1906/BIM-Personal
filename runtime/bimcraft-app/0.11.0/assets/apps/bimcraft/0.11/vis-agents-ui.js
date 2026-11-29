@@ -47,7 +47,7 @@ export function mountVisAgents(ctx) {
     if (ST.tree) ctx.treeView.reveal([...ST.viewer.selection]);
   }
 
-  // Settings › BimCraft › Assistants turns them on (applyAssist); the banner at the top of the right panel says while one is
+  // Settings › World BIM Platform › Assistants turns them on (applyAssist); the banner at the top of the right panel says while one is
   // connected, with Disconnect; the settings' Activity lists the calls (host.control.log).
   function applyAssist() {
     fileHost.control.configure({ enabled: settings.assistants.enabled, groups: settings.assistants.groups });

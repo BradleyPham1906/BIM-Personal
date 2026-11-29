@@ -131,7 +131,7 @@ export function mountMuiData(ctx) {
     try { materials = readMaterials(new ModelWriter(ed().W, ed().api, ed().mid)); } catch { /* F02: preserve unsupported library; envelope only. */ }
     const scene = {
       through,
-      walls: wallPlanGraphics(walls, S.outlines, allOps, materials, { detail: vr.detail || 'coarse', cutZ: vr.cut, scale: vr.scale || 50, keyBase: k, priority: S.layerPriority !== false, sketch: S.lodSketch !== false }),   // 0.9 WT.5: layer priority at junctions (Settings › BimCraft › Walls)
+      walls: wallPlanGraphics(walls, S.outlines, allOps, materials, { detail: vr.detail || 'coarse', cutZ: vr.cut, scale: vr.scale || 50, keyBase: k, priority: S.layerPriority !== false, sketch: S.lodSketch !== false }),   // 0.9 WT.5: layer priority at junctions (Settings › World BIM Platform › Walls)
       symbols: ops.filter((o) => byWall.has(o.wall) && (!S.drag || S.drag.op.guid !== o.guid)).map((o) => ({ key: k + o.id, guid: o.guid, ...openingSymbol(o, byWall.get(o.wall)) })),
       rooms: hiddenOwn(vr, 'IfcSpace', '') ? [] : roomsScene(), dims: [],
       cut: (S.cut?.cut || []).filter((c) => !own.has(c.key)),

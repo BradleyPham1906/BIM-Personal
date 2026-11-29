@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * hazard-model.js — hazard.js on a BimCraft model (0.8 EG.47, session bim-sim_PART_2). No DOM: bin/test-bimcraft.mjs --hazard runs it in Node.
+ * hazard-model.js — hazard.js on a World BIM Platform model (0.8 EG.47, session bim-sim_PART_2). No DOM: bin/test-bimcraft.mjs --hazard runs it in Node.
  *
  *   floodScene(ed) → { rooms: [{ id, name, level, levelName, floor, area_m2, poly }], openings: [{ id, a, b, sill, kind }], datum_mm, notes }
  *        floor = the room's floor above the LOWEST level's floor (m); an opening's sill is its lowest edge above its own floor (m); a door or window in

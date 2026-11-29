@@ -20,7 +20,7 @@ const GUIDS = { type: 'array', maxItems: 2000, items: { type: 'string', minLengt
 const r1 = (v) => Math.round(v * 10) / 10, m2 = (mm2) => Math.round(mm2 / 1e3) / 1e3;
 
 export function typeSwapTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_found', 'No IFC model is open in BimCraft.', { next: ['Open a model, then try again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_found', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then try again.'] }); return ed; };
   const W = (ed) => new ModelWriter(ed.W, ed.api, ed.mid);
   return [
     {
@@ -39,7 +39,7 @@ export function typeSwapTools(env) {
         const types = swapList(w, guids);
         if (!types.some((x) => x.key === a.type)) throw new ToolError('not_found', 'No wall type with the key ' + a.type + '.', { next: ['Call wall_types_list for the keys.'] });
         const plan = planSwap(readWalls(w), guids, a.type);
-        if (plan.missing.length === guids.length) throw new ToolError('not_found', 'None of these GlobalIds is a wall drawn with BimCraft\'s tools.', { next: ['Call walls_list for the walls of a level.'] });
+        if (plan.missing.length === guids.length) throw new ToolError('not_found', 'None of these GlobalIds is a wall drawn with World BIM Platform\'s tools.', { next: ['Call walls_list for the walls of a level.'] });
         if (!plan.change.length) return { changed: 0, already: plan.same.length, missing: plan.missing.length, summary: ['No wall changed type: the walls already have this type.'] };
         let rep = null;
         const run = swapWallType(guids, a.type);

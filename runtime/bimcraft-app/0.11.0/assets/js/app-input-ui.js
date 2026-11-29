@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * app-input-ui.js — menu styles, keys and mouse on the page, for every app (0.5 track IP: IP.2 moved BimCraft's
+ * app-input-ui.js — menu styles, keys and mouse on the page, for every app (0.5 track IP: IP.2 moved World BIM Platform's
  * input-ui.js here; IP.4 "use this style in every app"; IP.5 export / import; WL.18's carry). The engine is app-input.js.
  * Map: docs/apps/app-input.md.
  *
@@ -212,7 +212,7 @@ function mount(cfg, reg) {
       el('i', { className: 'bi bi-caret-down-fill', 'aria-hidden': 'true' }));
     return el('div', { className: 'cc-in-split cc-in-split-' + size, 'data-split': key }, btn, el('details', { className: 'cc-in-menu cc-in-splitmenu', 'data-in-menu': '' }, sum, list));
   }
-  /** An inline control the app draws (CadCraft: the layer list, colour, linetype, lineweight). Skipped when the app has no such control. */
+  /** An inline control the app draws (World BIM Platform: the layer list, colour, linetype, lineweight). Skipped when the app has no such control. */
   const controls = new Map(Object.entries(H.controls || {}));
   function controlNode(name, size) {
     const fn = controls.get(name);
@@ -436,7 +436,7 @@ function mount(cfg, reg) {
     // 0.10 BK.34: a command line docked in the status strip (a layout's "command": true) takes what is typed anywhere, in every style
     const dock = LAB && H.commandLine !== 'own' ? dockedField() : null;
     if (prof.id === OWN && !matcher.text.size && !dock) return;   // the app's own style, unchanged: nothing at all happens
-    // hooks.keysIn(node): the app's own command line takes a style's keys while it is empty (CadCraft; 0.5 IP.3)
+    // hooks.keysIn(node): the app's own command line takes a style's keys while it is empty (World BIM Platform; 0.5 IP.3)
     if (e.target === cmdInput || (inField(e.target) && !(H.keysIn && H.keysIn(e.target))) || document.querySelector('dialog[open]')) return;
     const combo = IP.eventCombo(e);
     if (!combo) return;

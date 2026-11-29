@@ -4,7 +4,7 @@
  * app-ai-ownkey.js — the Ask box's seam for a model the person brings (their key, their provider, or a model on their own computer;
  * 0.8 AC.11 / AC.7). Owner 2026-11-20: "AI belongs to Studios and passes down to apps."
  *
- *   – In CadCraft Studio and SuperCad Studio the engine is the Studio's. Studio's own window script puts it on the page (id 'studio',
+ *   – In World BIM Platform Studio and SuperCad Studio the engine is the Studio's. Studio's own window script puts it on the page (id 'studio',
  *     host: true; studio/hub/ask-engine.js): nothing to add, no add-on. The key stays in Studio's hub.
  *   – In ONE app without Studio (a browser tab) the "Your own AI key" add-on brings the same engine (id 'own-ai-key', standalone: true;
  *     addons/own-ai-key/). A person adds it on purpose; it is never part of an app build.

@@ -8,7 +8,7 @@
  *   newBuilding({ …, sheet: { number, title, paper, x, y, ratio } })   0.10 BK.74: also the first sheet, with the lowest
  *        level's plan on it (new-defaults.js firstSheet); read by views-model.js readSheets like any saved sheet
  *
- * What it writes (Design Transfer View, millimetres, Z up): owner history (BimCraft), units, the 3D model context with
+ * What it writes (Design Transfer View, millimetres, Z up): owner history (World BIM Platform), units, the 3D model context with
  * Body and FootPrint sub-contexts (ifc-place.js reuses them when items are placed), IfcProject → IfcSite → IfcBuilding →
  * one IfcBuildingStorey per level (placement and Elevation at the level's height above the building), each level's
  * storey height in a `CadCraft_Level` property set (IFC has no height attribute; walls drawn later read it).
@@ -80,9 +80,9 @@ export function newBuilding({ name, siteName, levels, author = '', fileName = 'b
   const ts = Math.floor(now.getTime() / 1000);
 
   const person = add(`IFCPERSON($,${S(author || '')},$,$,$,$,$,$)`);
-  const org = add(`IFCORGANIZATION($,${S('CadCraft')},$,$,$)`);   // i18n-ignore: the maker named in the file
+  const org = add(`IFCORGANIZATION($,${S('World BIM Platform')},$,$,$)`);   // i18n-ignore: the maker named in the file
   const po = add(`IFCPERSONANDORGANIZATION(${person},${org},$)`);
-  const appl = add(`IFCAPPLICATION(${org},${S(version || 'dev')},${S('BimCraft')},${S('BimCraft')})`);   // i18n-ignore: product names in the file
+  const appl = add(`IFCAPPLICATION(${org},${S(version || 'dev')},${S('World BIM Platform')},${S('World BIM Platform')})`);   // i18n-ignore: product names in the file
   const oh = add(`IFCOWNERHISTORY(${po},${appl},$,.ADDED.,${ts},$,$,${ts})`);
 
   const units = [
@@ -139,7 +139,7 @@ export function newBuilding({ name, siteName, levels, author = '', fileName = 'b
     'ISO-10303-21;',
     'HEADER;',
     "FILE_DESCRIPTION(('ViewDefinition [DesignTransferView]'),'2;1');",
-    `FILE_NAME(${S(fileName)},'${iso}',(${S(author || '')}),(''),'BimCraft','BimCraft','');`,   // i18n-ignore: STEP header fields
+    `FILE_NAME(${S(fileName)},'${iso}',(${S(author || '')}),(''),'World BIM Platform','World BIM Platform','');`,   // i18n-ignore: STEP header fields
     "FILE_SCHEMA(('IFC4'));",
     'ENDSEC;',
     'DATA;',

@@ -101,7 +101,7 @@ export function classify(sources, pack = SCREENING_PACK) {
   return { zones, problems, notes };
 }
 const LAYER = { 'Zone 0': 'AREA-ZONE0', 'Zone 1': 'AREA-ZONE1', 'Zone 2': 'AREA-ZONE2' };
-/** Plan view (CadCraft): circles at the release height cut by the ground. */
+/** Plan view (World BIM Platform): circles at the release height cut by the ground. */
 export function planShapes(zones) {
   return zones.filter((z) => z.shape).map((z) => ({ id: z.id, layer: LAYER[z.zone], label: z.zone + (z.tag ? ' ' + z.tag : ''), type: 'circle', cx: z.shape.cx, cy: z.shape.cy, r: z.shape.r }));
 }

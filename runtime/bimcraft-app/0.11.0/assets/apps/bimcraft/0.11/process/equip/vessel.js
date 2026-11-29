@@ -163,7 +163,7 @@ export function vesselSvg(spec) {
   g += txt(W / 2, Hh - 10, 'NOT ENGINEER-REVIEWED' + (spec.shellT ? ' · shell ' + f(spec.shellT) + ' mm' : ''));
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + Hh + '" width="' + W + '" height="' + Hh + '">' + g + '</svg>';
 }
-/** The vessel as BimCraft Plant equipment: its type and dimension parameters (mm). */
+/** The vessel as World BIM Platform Plant equipment: its type and dimension parameters (mm). */
 export function plantParams({ orientation = 'vertical', D, L, support }) {
   return orientation === 'horizontal' ? { type: 'vessel-h', params: { d: Math.round(D), len: Math.round(L), leg: Math.round(support || 500) } } : { type: 'vessel-v', params: { d: Math.round(D), h: Math.round(L), leg: Math.round(support || 600) } };
 }

@@ -197,7 +197,7 @@
     if (d.cols.length !== 3) return null;
     var center = null;
     if (!d.matrix.length) {
-      // No named areas (BimCraft): one row, the panels auto-placed beside one stage element.
+      // No named areas (World BIM Platform): one row, the panels auto-placed beside one stage element.
       var flow = [].filter.call(main.children, function (ch) {
         if (panels.some(function (p) { return p.el === ch; })) return false;
         var cs = getComputedStyle(ch);
@@ -775,7 +775,7 @@
     p.pinBtn = pb; p.closeBtn = cb;
     g.append(hd, mb, pb, cb);
     mb.addEventListener('click', function (e) { e.stopPropagation(); openMenu(p, mb); });
-    // Our own keys: some apps take Enter/Space on the document (CadCraft's command line) before a button acts.
+    // Our own keys: some apps take Enter/Space on the document (World BIM Platform's command line) before a button acts.
     mb.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); openMenu(p, mb); }
     });
@@ -1786,7 +1786,7 @@
     var ro = new ResizeObserver(function () { requestAnimationFrame(FIT ? refit : placeHandles); });
     ro.observe(main);
     panels.forEach(function (p) { ro.observe(p.el); });
-    // 0.5 VP.5: an app's own bars change height without <main> resizing (CadCraft's toolbar wraps or goes compact).
+    // 0.5 VP.5: an app's own bars change height without <main> resizing (World BIM Platform's toolbar wraps or goes compact).
     if (FIT) [].forEach.call(main.children, function (ch) { if (ch.tagName !== 'ASIDE') ro.observe(ch); });
   }
   // Toolbars showing/hiding (screen modes) move the docks without resizing <main>.

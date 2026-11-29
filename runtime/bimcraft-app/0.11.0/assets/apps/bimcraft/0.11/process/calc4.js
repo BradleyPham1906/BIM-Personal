@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * calc4.js — the calculators for the round-4 engines (0.8 chem-draw_PART_4, rule 41): the mount lines chem-engines_PART_4 left, as entries of the calculator registry
- * (calc.js spreads `makeCalcs4(helpers)` into CALCS). One door for the panels of the P&ID add-on (CadCraft) and the Plant tab (BimCraft).
+ * (calc.js spreads `makeCalcs4(helpers)` into CALCS). One door for the panels of the P&ID add-on (World BIM Platform) and the Plant tab (World BIM Platform).
  *
  *   column2     CH.3  inside-out column and rigorous absorber/stripper
  *   mechanism   CH.3  reaction mechanism file (YAML) in a closed vessel
@@ -211,7 +211,7 @@ export function makeCalcs4({ flatten, prob, fromEngine, strip, trendSvg }) {
         // Test the connection (input.test = true): the host's own hostFetch(url, init, secretRef) adds the secret and pins the address. A browser tab has none, so it says so; nothing is sent.
         const hostFetch = i.test && globalThis.ccStudioBridge && typeof globalThis.ccStudioBridge.hostFetch === 'function' ? globalThis.ccStudioBridge.hostFetch : null;
         if (i.test && v.ok && hostFetch) { const r = await L.trial(i, { hostFetch, csv: i.csv }); out.trial = r.steps.map((s) => (s.ok ? 'ok: ' : 'failed: ') + s.step + ' - ' + s.message); for (const p of fromEngine(r.problems)) problems.push(p); }
-        else problems.push(prob('lims2.trial', 'info', i.test ? 'Test the connection needs CadCraft Studio, which adds your secret and pins the address; a browser tab cannot. Nothing was sent.' : 'Set "test": true to test the connection. It runs in CadCraft Studio, which adds your secret and pins the address. The drawing keeps the secret\'s name only.'));
+        else problems.push(prob('lims2.trial', 'info', i.test ? 'Test the connection needs World BIM Platform Studio, which adds your secret and pins the address; a browser tab cannot. Nothing was sent.' : 'Set "test": true to test the connection. It runs in World BIM Platform Studio, which adds your secret and pins the address. The drawing keeps the secret\'s name only.'));
         if (!v.ok) for (const [k, m] of Object.entries(v.errors || {})) problems.push(prob('lims2.field', 'error', k + ': ' + m));
         return { lines: lines(out), problems, screen: L.SCREEN };
       } },

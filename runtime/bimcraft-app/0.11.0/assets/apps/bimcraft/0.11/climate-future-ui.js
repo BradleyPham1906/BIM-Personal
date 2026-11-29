@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * climate-future-ui.js — BimCraft's thin adapter for the shared climate-futures block (0.9 EG.46, session climate-futures-09). The engines and the
- * block are lib/climate (copied into ./climate/ by tools/climate/sync.mjs; never edit the copies). This file only says where BimCraft's site is, how
- * BimCraft saves a file and how the EnergyPlus check is handed a weather file; hazard-ui.js and energy-ep-ui.js mount it.
+ * climate-future-ui.js — World BIM Platform's thin adapter for the shared climate-futures block (0.9 EG.46, session climate-futures-09). The engines and the
+ * block are lib/climate (copied into ./climate/ by tools/climate/sync.mjs; never edit the copies). This file only says where World BIM Platform's site is, how
+ * World BIM Platform saves a file and how the EnergyPlus check is handed a weather file; hazard-ui.js and energy-ep-ui.js mount it.
  *
- *   climateFor(host, { key, show, onChange }) → the lib block (createClimate) with BimCraft's look and site
+ *   climateFor(host, { key, show, onChange }) → the lib block (createClimate) with World BIM Platform's look and site
  *   floodFuture(peakM, f, kind)                 → raiseFlood result for a flood that is `peakM` deep above the lowest floor (depth = level, ground ≈ floor)
  *   handEpw(text, name)                         → gives the EnergyPlus check a weather file (event `cc-bimcraft-climate-epw`)
  */

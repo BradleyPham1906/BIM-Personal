@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * elements.js — the built job as ELEMENTS a host can make out of its own things (0.8 DC.117, session `cabinetcraft_hosts`): one element per cabinet, filler,
- * end panel, closing panel and countertop piece, each with its pieces as plain prisms. DOM-free, pure; the host adapters (BimCraft's IfcFurniture, ModelCraft's
- * group, CadCraft's block) only turn these into the host's objects, so the geometry is made once, here.
+ * end panel, closing panel and countertop piece, each with its pieces as plain prisms. DOM-free, pure; the host adapters (World BIM Platform's IfcFurniture, ModelCraft's
+ * group, World BIM Platform's block) only turn these into the host's objects, so the geometry is made once, here.
  *
  *   cabinetElements(build, { word, origin }) → [{ no, kind ('cabinet' | 'filler' | 'endpanel' | 'counter'), tag ('base' | 'wall' | 'tall' | 'drawers' | …),
  *        name, run, row, w, h, d, elev (mm), material, pieces: [{ name, role, color, pts: [[x, y]…] (counter-clockwise, mm), z0, z1 (mm) }], bbox: [x0, y0, z0, x1, y1, z1] }]

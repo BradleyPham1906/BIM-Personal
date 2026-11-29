@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — tool names, descriptions and results are read by the assistant program, not shown to the person (AGENTS-SPEC §5). */
 /**
- * agents.js — BimCraft for AI assistants and scripts: the Draw edits (0.6 DF.25, session `bim-draw`; docs/AGENTS-SPEC.md §5.2,
- * §6.3). The apps contain no AI: this gives the person's own assistant tools on the open model; Settings › BimCraft ›
+ * agents.js — World BIM Platform for AI assistants and scripts: the Draw edits (0.6 DF.25, session `bim-draw`; docs/AGENTS-SPEC.md §5.2,
+ * §6.3). The apps contain no AI: this gives the person's own assistant tools on the open model; Settings › World BIM Platform ›
  * Assistants decides which groups. Beside bim-agent.js (0.4 X.7: elements_find, elements_isolate, element_properties), which
  * keeps finding and showing elements; bimcraft.js configures the control channel. One source for both paths: the live window
  * (installAgents) and the headless core (tools/cli/headless/ifc.mjs).
@@ -17,7 +17,7 @@
  * Tools:
  *   model_describe  read    levels (name, guid, elevation, height), walls by type, doors, windows, rooms with areas, floors,
  *                           ramps, grids, columns, the site; the wall / door / window types the edit tools take
- *   walls_list      read    the walls drawn with BimCraft's tools on a level: guid, ends, type, thickness, height, length
+ *   walls_list      read    the walls drawn with World BIM Platform's tools on a level: guid, ends, type, thickness, height, length
  *   walls_add       edit    walls along points on a level (closed: back to the first); joined, rooms follow; one undo step
  *   opening_add     edit    a door or window in a wall (by its guid), at an offset along it or in its middle; one undo step
  *   floor_add       edit    a floor or slab of any outline on a level; one undo step
@@ -34,9 +34,9 @@
  *   furniture_add   edit    starter furniture in a room by rules, clear of doors and windows; what does not fit is listed (EG.60)
  *   element_set     edit    an element's Name / Description / ObjectType / Tag, or one property value (its own set; a type's
  *                           set only with type: true — every element of the type follows); IfcEditor's copy-on-write
- *   elements_delete edit    elements by GlobalId: BimCraft-drawn walls / doors / windows / derived floors through the Draw
+ *   elements_delete edit    elements by GlobalId: World BIM Platform-drawn walls / doors / windows / derived floors through the Draw
  *                           module (rooms and joins follow), any other element with its parts and openings; one undo step
- *   elements_move   edit    elements by GlobalId by [dx, dy, dz] mm (their placement; hosted parts follow); a BimCraft-
+ *   elements_move   edit    elements by GlobalId by [dx, dy, dz] mm (their placement; hosted parts follow); a World BIM Platform-
  *                           drawn wall moves through wall_change, a door or window along its wall through opening_change
  *   schedule_list / _read (read) · schedule_setup / _arrange / _remove (edit) · schedule_export (export) · finishes_get (read) · finishes_set (edit):
  *                           schedule set-ups in the office layout and room finishes (0.10 BK.61, BK.39, BK.29; schedule-agents.js)
@@ -159,7 +159,7 @@ export function productIds(ed) {
   return out;
 }
 
-/** BimCraft's drawn elements by kind (the Draw module changes them so rooms, joins and framing follow). */
+/** World BIM Platform's drawn elements by kind (the Draw module changes them so rooms, joins and framing follow). */
 function drawnKinds(ed) {
   const w = writer(ed), snap = snapshotModel(ed);
   let derived = new Set();
@@ -207,7 +207,7 @@ const massingFor = (a) => {
   return massingOptions({ program: a.program, envelope: env, floorHeight: a.floor_height_mm || undefined, heightCap: a.height_cap_mm || 0, efficiency: a.efficiency || undefined });
 };
 export function modelTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new Error('No IFC model is open in BimCraft.'); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new Error('No IFC model is open in World BIM Platform.'); return ed; };
   /** One undo step; a model op's refusal comes back as its sentence (nothing changed). */
   const edit = async (label, op) => { try { return await env.apply(label, op); } catch (e) { throw new Error(said(e)); } };
   // 0.10 BK.44: the massing options kept in the open model, by set (none open: an empty list)
@@ -216,12 +216,12 @@ export function modelTools(env) {
   return [
     {
       name: 'model_describe', group: 'read', untrusted: true, title: 'Describe the model',
-      description: 'The open BimCraft model in millimetres: its levels (name, GlobalId, elevation, height), walls by type, doors, windows, rooms with their areas, floors drawn by outline, ramps, grid line tags, columns and the site; also the wall, door and window types walls_add and opening_add take.',
+      description: 'The open World BIM Platform model in millimetres: its levels (name, GlobalId, elevation, height), walls by type, doors, windows, rooms with their areas, floors drawn by outline, ramps, grid line tags, columns and the site; also the wall, door and window types walls_add and opening_add take.',
       run: () => describeModel(E()),
     },
     {
       name: 'walls_list', group: 'read', untrusted: true, title: 'List walls',
-      description: 'The walls on a level that BimCraft\'s Draw tools can change: GlobalId, start and end (mm, in the level\'s plan), type, thickness, height, length, and the doors and windows in each.',
+      description: 'The walls on a level that World BIM Platform\'s Draw tools can change: GlobalId, start and end (mm, in the level\'s plan), type, thickness, height, length, and the doors and windows in each.',
       inputSchema: obj({ level: LEVEL }),
       run: (a) => {
         const ed = E(), l = levelRef(ed, a.level), snap = snapshotModel(ed);
@@ -407,7 +407,7 @@ export function modelTools(env) {
     },
     {
       name: 'elements_delete', group: 'edit', rollbackPreview: true, title: 'Delete elements',
-      description: 'Delete elements by GlobalId, as one undo step. Walls, doors, windows and floors drawn with BimCraft\'s tools go through the Draw module (walls close up, rooms and joins follow); any other element goes with its parts and openings. Levels, the building and the site are not deleted. Drawn and other elements go in separate calls.',
+      description: 'Delete elements by GlobalId, as one undo step. Walls, doors, windows and floors drawn with World BIM Platform\'s tools go through the Draw module (walls close up, rooms and joins follow); any other element goes with its parts and openings. Levels, the building and the site are not deleted. Drawn and other elements go in separate calls.',
       inputSchema: obj({ guids: { description: 'GlobalIds of the elements to delete.', type: 'array', items: { type: 'string', minLength: 1, maxLength: 64 }, minItems: 1, maxItems: 10000 } }, ['guids']),
       run: async (a) => {
         const ed = E(), k = drawnKinds(ed), P = productIds(ed);
@@ -415,7 +415,7 @@ export function modelTools(env) {
         if (unknown.length) throw new Error('No element with GlobalId ' + unknown.slice(0, 10).join(', ') + '. Nothing deleted.');
         const walls = a.guids.filter((g) => k.walls.has(g)), openings = a.guids.filter((g) => k.openings.has(g)), derived = a.guids.filter((g) => k.derived.has(g));
         const drawn = walls.length + openings.length + derived.length;
-        if (drawn && drawn < a.guids.length) throw new Error('These mix elements drawn with BimCraft\'s tools and other elements: delete them in two calls.');
+        if (drawn && drawn < a.guids.length) throw new Error('These mix elements drawn with World BIM Platform\'s tools and other elements: delete them in two calls.');
         if (drawn) { await edit('delete ' + drawn + (drawn === 1 ? ' element' : ' elements'), removeElements({ walls, openings, derived })); return { deleted: a.guids.length }; }
         let removed = [], refused = [];
         await edit('delete ' + a.guids.length + (a.guids.length === 1 ? ' element' : ' elements'), (editor) => {
@@ -429,12 +429,12 @@ export function modelTools(env) {
     },
     {
       name: 'elements_move', group: 'edit', rollbackPreview: true, title: 'Move elements',
-      description: 'Move elements (by GlobalId) by [dx, dy, dz] millimetres in the model\'s axes (x east, y north, z up on an unturned model), as one undo step; what is hosted on them or placed relative to them moves along. A floor, stair, ramp, railing or other element drawn with BimCraft\'s tools moves as the Move tool moves it, in its level\'s plan ([dx, dy] only). A wall drawn with BimCraft\'s tools moves with wall_change (its ends), a door or window along its wall with opening_change.',
+      description: 'Move elements (by GlobalId) by [dx, dy, dz] millimetres in the model\'s axes (x east, y north, z up on an unturned model), as one undo step; what is hosted on them or placed relative to them moves along. A floor, stair, ramp, railing or other element drawn with World BIM Platform\'s tools moves as the Move tool moves it, in its level\'s plan ([dx, dy] only). A wall drawn with World BIM Platform\'s tools moves with wall_change (its ends), a door or window along its wall with opening_change.',
       inputSchema: obj({ guids: { description: 'GlobalIds of the elements to move.', type: 'array', items: { type: 'string', minLength: 1, maxLength: 64 }, minItems: 1, maxItems: 10000 }, by: { description: 'Movement [dx, dy] or [dx, dy, dz] in millimetres.', type: 'array', items: { type: 'number', minimum: -1e7, maximum: 1e7 }, minItems: 2, maxItems: 3 } }, ['guids', 'by']),
       run: async (a) => {
         const ed = E(), k = drawnKinds(ed);
         const drawn = a.guids.filter((g) => k.walls.has(g) || k.openings.has(g));
-        if (drawn.length) throw new Error(drawn.slice(0, 5).join(', ') + (k.walls.has(drawn[0]) ? ' is a wall drawn with BimCraft\'s tools: move it with wall_change (its ends).' : ' is a door or window: move it along its wall with opening_change (offset).'));
+        if (drawn.length) throw new Error(drawn.slice(0, 5).join(', ') + (k.walls.has(drawn[0]) ? ' is a wall drawn with World BIM Platform\'s tools: move it with wall_change (its ends).' : ' is a door or window: move it along its wall with opening_change (offset).'));
         const d = [a.by[0], a.by[1], a.by[2] || 0], P = productIds(ed);
         const unknown = a.guids.filter((g) => !P.has(g));
         if (unknown.length) throw new Error('No element with GlobalId ' + unknown.slice(0, 10).join(', ') + '. Nothing moved.');
@@ -444,8 +444,8 @@ export function modelTools(env) {
         const spec = new Map(movables(writer(ed)).filter((e) => !['wall', 'item', 'column'].includes(e.kind)).map((e) => [e.guid, e.kind]));
         const own = a.guids.filter((g) => spec.has(g));
         if (own.length) {
-          if (own.length < a.guids.length) throw new Error('These mix elements drawn with BimCraft\'s tools (' + [...new Set(own.map((g) => spec.get(g)))].join(', ') + ') and other elements: move them in two calls.');
-          if (d[2]) throw new Error('A ' + spec.get(own[0]) + ' drawn with BimCraft\'s tools moves in its level\'s plan: give [dx, dy] only (its height is a property of its own).');
+          if (own.length < a.guids.length) throw new Error('These mix elements drawn with World BIM Platform\'s tools (' + [...new Set(own.map((g) => spec.get(g)))].join(', ') + ') and other elements: move them in two calls.');
+          if (d[2]) throw new Error('A ' + spec.get(own[0]) + ' drawn with World BIM Platform\'s tools moves in its level\'s plan: give [dx, dy] only (its height is a property of its own).');
           const r = await edit('move ' + own.length + (own.length === 1 ? ' element' : ' elements'), moveElements(own.map((g) => ({ guid: g, dx: d[0], dy: d[1] }))));
           return { moved: (r?.ids || []).length || own.length, by: d };
         }
@@ -455,7 +455,7 @@ export function modelTools(env) {
     },
     {
       name: 'wall_change', group: 'edit', rollbackPreview: true, title: 'Change a wall',
-      description: 'Change a wall drawn with BimCraft\'s tools (GlobalId from walls_list): its start a and end b (mm, in its level\'s plan) and/or its type. Joined walls, rooms and its doors and windows follow; a door that no longer fits refuses the change. One undo step.',
+      description: 'Change a wall drawn with World BIM Platform\'s tools (GlobalId from walls_list): its start a and end b (mm, in its level\'s plan) and/or its type. Joined walls, rooms and its doors and windows follow; a door that no longer fits refuses the change. One undo step.',
       inputSchema: obj({ guid: { description: 'The wall\'s GlobalId, from walls_list.', type: 'string', minLength: 1, maxLength: 64 }, a: { ...XY, description: 'New start point [x, y] in millimetres.' }, b: { ...XY, description: 'New end point [x, y] in millimetres.' }, type: { description: 'New wall type key.', type: 'string', enum: WALL_TYPES.map((x) => x.key) } }, ['guid']),
       run: async (a) => {
         if (!a.a && !a.b && !a.type) throw new Error('Say what changes: a, b or type.');
@@ -503,18 +503,18 @@ export function installAgents(modelUi, app) {
   const guidOf = (key) => { const e = ed(); if (!e) return null; try { return val(e.api.GetLine(e.mid, key - (app.model()?.keyBase || 0), false)?.GlobalId) || null; } catch (x) { return null; } };
   const info = () => {
     const e = ed();
-    return { app: 'bimcraft', title: 'BimCraft', file: A.host.fileName?.() || null, open: !!e, unsaved: !!e?.dirty, changes: e?.changes.length || 0, draw: !!A.S.on, busy: app.busy?.() || null,
+    return { app: 'bimcraft', title: 'World BIM Platform', file: A.host.fileName?.() || null, open: !!e, unsaved: !!e?.dirty, changes: e?.changes.length || 0, draw: !!A.S.on, busy: app.busy?.() || null,
       levels: e ? snapshotModel(e).levels.length : 0, elements: app.model()?.elements ?? null };
   };
   const live = [
-    { name: 'app_info', group: 'read', title: 'About this window', description: 'BimCraft\'s window: the IFC file open, unsaved changes, whether Draw is on, levels and elements, and what the person is in the middle of.', run: () => info() },
+    { name: 'app_info', group: 'read', title: 'About this window', description: 'World BIM Platform\'s window: the IFC file open, unsaved changes, whether Draw is on, levels and elements, and what the person is in the middle of.', run: () => info() },
     {
       name: 'frame_break', group: 'read', title: 'What breaks first',
       description: 'Finds what gives way first in the analysed frame of the open model: the strength combination that governs, the weakest beam, column or brace, and how far the loads can grow before the first one reaches its limit. Changes nothing; the findings also go to Problems. Needs a design code and its combinations chosen in the Analysis tab (Design checks).',
       inputSchema: obj({}),
       run: async () => {
         const an = app.analysis ? app.analysis() : null;
-        if (!an || !an.runBreak) throw new ToolError('unsupported', 'Break it is not available in this window.', { next: ['Open an IFC model and the Analysis tab in BimCraft.'] });
+        if (!an || !an.runBreak) throw new ToolError('unsupported', 'Break it is not available in this window.', { next: ['Open an IFC model and the Analysis tab in World BIM Platform.'] });
         const r = await an.runBreak();
         if (!r || r.ok === false) throw new ToolError('invalid_argument', 'Break it could not run: ' + String((r && r.error) || 'no result') + '.', { next: ['Choose a design code and make the strength combinations in the Analysis tab (Design checks), then try again.'] });
         const f = r.findings.slice(0, LIMIT), q3 = (v) => (v === null || v === undefined ? null : Math.round(v * 1000) / 1000);
@@ -526,7 +526,7 @@ export function installAgents(modelUi, app) {
     },
     {
       name: 'selection_get', group: 'read', title: 'What is selected',
-      description: 'What the person has selected in BimCraft: GlobalId, class and name of each (up to 1000).',
+      description: 'What the person has selected in World BIM Platform: GlobalId, class and name of each (up to 1000).',
       run: () => { const e = ed(); return { selected: [...(app.selection() || [])].slice(0, LIMIT).map((k) => { const g = guidOf(k), l = e && g ? e.api.GetLine(e.mid, k - (app.model()?.keyBase || 0), false) : null; return { guid: g, class: l?.constructor?.name || null, name: l ? val(l.Name) || '' : null }; }) }; },
     },
     {
@@ -570,11 +570,11 @@ export function installAgents(modelUi, app) {
         const r = await app.usd?.(fmt);
         if (!r) throw new Error('Open an IFC model in the 3D view first.');
         const bytes = typeof r.data === 'string' ? new TextEncoder().encode(r.data) : r.data;
-        if (a.path) { if (!C.files.available) throw new Error('File paths work only in CadCraft Studio (the desktop app).'); return { format: fmt, bytes: bytes.length, report: r.report, path: await C.files.write(a.path, bytes, { overwrite: a.overwrite }) }; }
+        if (a.path) { if (!C.files.available) throw new Error('File paths work only in World BIM Platform Studio (the desktop app).'); return { format: fmt, bytes: bytes.length, report: r.report, path: await C.files.write(a.path, bytes, { overwrite: a.overwrite }) }; }
         app.download(new Blob([bytes], { type: r.type }), r.base + '.' + fmt, r.type);
         return { format: fmt, bytes: bytes.length, report: r.report, downloaded: r.base + '.' + fmt };
       } },
-    { name: 'model_save', group: 'save', title: 'Save the model', description: 'BimCraft\'s own Save as IFC: a new file with every change (desktop: the save dialog; browser: a download). The original file is never changed.', run: async () => ({ saved: await app.save(), ...info() }) },
+    { name: 'model_save', group: 'save', title: 'Save the model', description: 'World BIM Platform\'s own Save as IFC: a new file with every change (desktop: the save dialog; browser: a download). The original file is never changed.', run: async () => ({ saved: await app.save(), ...info() }) },
   ];
   // after an edit outside the Draw module (element_set): the Properties panel shows the new value
   const refresh = () => { try { app.select([...(app.selection() || [])]); } catch (e) { /* nothing selected */ } };

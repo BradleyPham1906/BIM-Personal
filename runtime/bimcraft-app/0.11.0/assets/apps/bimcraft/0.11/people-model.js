@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * people-model.js — people-sim.js on a BimCraft model (0.8 EG.48, session bim-sim_PART_2). No DOM: bin/test-bimcraft.mjs --people runs it in Node.
+ * people-model.js — people-sim.js on a World BIM Platform model (0.8 EG.48, session bim-sim_PART_2). No DOM: bin/test-bimcraft.mjs --people runs it in Node.
  *
  *   peopleScene(ed) → { scene, levels, notes }       every level's rooms (the walls' inner outlines, named from the room tags), the doors in
  *                                                    the walls (a door to outside is an exit) and the stairs (bottom and top of the walk line)

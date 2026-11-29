@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * bimcraft.js — BimCraft browser UI controller (entry module; markup in ui.inc).
+ * bimcraft.js — World BIM Platform browser UI controller (entry module; markup in ui.inc).
  * Opens a local file (picker or drop): IFC → 3D view + storeys + classes + properties;
  * RVT/RFA/RTE/RFT → file card, read by byte range (a 190 MB central costs ~100 KB of reads).
  * DWG/DXF → 2D drawing (DWG: our cc-dwg reader in a worker, dwg/read-async.js; dwg/ = byte-identical copies of lib/dwg; DXF: dxf-model.js; both
@@ -9,7 +9,7 @@
  * shows model space in 3D: dwg-compile3d.js and dwg-view3d.js (ModelCraft's camera, m3d/) are imported on the first switch;
  * a click there picks an object (Ctrl/Cmd+click more) and Properties shows its data (dwg-props.js; 0.4 B2). IFC: toolbar "Section" (key X) cuts the
  * model with one clipping plane (viewer3d.js setSection; search "Section plane").
- * BimCraft only views drawings: "Edit in CadCraft" hands the open DWG/DXF to the drafting app in a new tab
+ * World BIM Platform only views drawings: "Edit in World BIM Platform" hands the open DWG/DXF to the drafting app in a new tab
  * (handoff.js, same-origin IndexedDB; shown only when ui.inc gives data-edit-url).
  * Opens a local folder (picker, folder input or drop): folder-scan.js → folder-view.js; any
  * model or IFC in it opens from there, and its card checks links against the folder.
@@ -30,7 +30,7 @@
  * of the box round them, R turns them, a click places a copy (same geometry and data, new GlobalIds). Cut = copy +
  * delete (a paste after a cut keeps item numbers). Delete takes parts and openings along (one undo step); storeys and
  * spaces are refused. Select all picks every element shown. Redo re-applies what Undo took back (IfcEditor.redo).
- * Settings › BimCraft (settings.inc; localStorage "bimcraft.settings"): spaces, edges and view when a model opens,
+ * Settings › World BIM Platform (settings.inc; localStorage "bimcraft.settings"): spaces, edges and view when a model opens,
  * wall snap when placing starts.
  *
  * Hide and isolate (0.4 B12; ifc-vis.js): the toolbar's Show group and H / I / T / Shift+H hide the picked elements, show
@@ -435,7 +435,7 @@ function init(root) {
     try { await fn(); } catch (err) { if (!err.userFacing) console.error(err); status(err.message || String(err), true); } finally { ST.busy = false; ST.workspace?.refresh(); }
   };
 
-  // ---- Settings › BimCraft (settings.inc; per viewer conveniences, localStorage "bimcraft.settings") ----
+  // ---- Settings › World BIM Platform (settings.inc; per viewer conveniences, localStorage "bimcraft.settings") ----
   //   spaces  show rooms and spaces (IfcSpace) when a model opens        default off
   //   edges   edges when a model opens: on / small (models under SMALL_MODEL triangles) / off   default on
   //           (the viewer never draws them above 1.5 million triangles)
@@ -594,7 +594,7 @@ function init(root) {
     okMargin, okGeoCrs, readAssist, settings,
   });
   const settingsDlg = document.querySelector('[data-app-settings]');
-  if (settingsDlg) bindWorkStyle(settingsDlg, t);   // 0.9 D8.12: Settings › BimCraft › Working style (work-style-ui.js)
+  if (settingsDlg) bindWorkStyle(settingsDlg, t);   // 0.9 D8.12: Settings › World BIM Platform › Working style (work-style-ui.js)
   mountMachineCard(settingsDlg);
   if (settingsDlg) {
     syncSettingsForm();
@@ -651,7 +651,7 @@ function init(root) {
     });
     settingsDlg.addEventListener('cc-settings-reset', () => { Object.assign(settings, SET_DEFAULTS, { assistants: { enabled: false, groups: ['read'] } }); saveSettings(); syncSettingsForm(); applyIfcxOption(); applyCorner(); applyAssist(); });
   }
-  // ---- Corner indicator (Settings › BimCraft): the view cube or an X/Y/Z axis icon in each 3D view (m3d/viewcube.js,
+  // ---- Corner indicator (Settings › World BIM Platform): the view cube or an X/Y/Z axis icon in each 3D view (m3d/viewcube.js,
   // byte-identical copies of ModelCraft's). Never on the 2D drawing: the hosts are the 3D views' own wrappers. ----
   const corners = [];   // { cube, axes } per 3D view
   ST.cube3d = null;     // the IFC view's cube (its compass follows the view turn: applyViewTurn)
@@ -964,7 +964,7 @@ function init(root) {
     const go = () => {
       const P = window.ccProblems;
       if (!P) return;
-      // 0.9 GH.3-A: lengths, areas and volumes in BimCraft's own problems' words follow the display unit (the lists keep the words as made)
+      // 0.9 GH.3-A: lengths, areas and volumes in World BIM Platform's own problems' words follow the display unit (the lists keep the words as made)
       const Qp = (list) => list.map((p) => (p.text ? { ...p, text: localizeQuantities(p.text, getDisplayUnits()) } : p));
       const brkSrc = P.source({ id: 'bimcraft.breakit', kind: 'engine', label: t('problems.src.breakit') });
       ST.breakSet = (list) => brkSrc.set(Qp(list));
@@ -990,7 +990,7 @@ function init(root) {
         select: (p) => { if (!ST.viewer || ST.mode !== 'ifc') return; const keys = [...new Set(p.about.flatMap((r) => keysOfGuid(r.id)))]; if (keys.length) pickKeys(keys); },
       };
       P.adapter(problemsAdapter);
-      // 0.9 GH.3-A: a unit change re-words BimCraft's own lists and re-draws the panel (setting the adapter again repaints it) for every other source
+      // 0.9 GH.3-A: a unit change re-words World BIM Platform's own lists and re-draws the panel (setting the adapter again repaints it) for every other source
       window.addEventListener('bimcraft-units', () => { ST.breakSet(ST.breakProblems); ST.brkScanSet(ST.scanProgProblems); ST.frameSet(ST.frameProblems); if (ST.checksArmed) ST.checksSrc?.invalidate(); P.adapter(problemsAdapter); });
       P.markers(bimMarkers({ viewer: () => ST.viewer, stage: ui.canvas.parentElement, keysOf: keysOfGuid, active: () => ST.mode === 'ifc' }));   // P.6: ⚠ over the 3D view
     };
@@ -1037,7 +1037,7 @@ function init(root) {
   ST.currentIssue = null;
   ST.guidKeys = null;
   // Your name on issues (0.5 SI.9): signed in, it is your account's (fileHost.account()) with nothing to type; a name typed in
-  // Settings › BimCraft or in the issue form wins until it is cleared. Signed out: the form's name box, as before.
+  // Settings › World BIM Platform or in the issue form wins until it is cleared. Signed out: the form's name box, as before.
   const typedAuthor = () => { try { return localStorage.getItem('bimcraft.author') || ''; } catch (e) { return ''; } };
   const accountName = () => { const a = fileHost.account(); return a && typeof a.name === 'string' ? a.name.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 120) : ''; };
   function authorOf() { return typedAuthor() || accountName(); }
@@ -1258,14 +1258,14 @@ function init(root) {
   });
   // ---- Location (0.5 WL.4; ifc-geo.js + the crs.js copy): where a picked point is on the earth. The point goes back to
   // its model's own file coordinates (each federated model has its own georeference), then through IfcMapConversion to
-  // the map grid of its IfcProjectedCRS and on to latitude / longitude in Settings › BimCraft › Location's system; with
+  // the map grid of its IfcProjectedCRS and on to latitude / longitude in Settings › World BIM Platform › Location's system; with
   // no map conversion, from IfcSite's latitude / longitude (approximate). crs.js and its catalog load on the first use.
   ST.crsLib = null;
   ST.pickLib = null;
   ST.geoCache = new WeakMap();   // model entry → readGeoref result (null = none); 0.8 D8.9 replaces it when the model's system changes
   const OWN_UNIT = { m: 'terrain.unit.m', ft: 'terrain.unit.ft', 'us-ft': 'terrain.unit.ftus' };
   // ---- Live view (0.7 RT.3, session realtime): the model in the real-time look beside the 3D view (rt/ is a copy of ModelCraft's,
-  // tools/rt/sync.mjs; BimCraft's adapter rt/rt-bim.js); the same scene, paints, lamps and sun as Render ----
+  // tools/rt/sync.mjs; World BIM Platform's adapter rt/rt-bim.js); the same scene, paints, lamps and sun as Render ----
   ST.liveView = null;
   window.bimcraftRt = { open: openLive, get view() { return ST.liveView; } };   // for tests
   const { exportDae, openVr, openPaint, openViews } = mountXrPaint({
@@ -1384,7 +1384,7 @@ function init(root) {
 
   // ==== Edit menu ===================================================================================
   // Toolbar Undo, Redo, Copy, Paste and the More menu (ui.inc), the same actions on keys. What each one can do in
-  // BimCraft is decided here; an action that cannot act right now is aria-disabled with the reason as its title, and a
+  // World BIM Platform is decided here; an action that cannot act right now is aria-disabled with the reason as its title, and a
   // click or key says the reason in the status line instead of doing nothing.
   const store = (() => { try { return window.localStorage; } catch (e) { return null; } })();
   ST.clip = null;   // this tab's clip (clipboard.js); another tab's newer one in storage wins
@@ -1431,7 +1431,7 @@ function init(root) {
   });
 
   // ---- Menus, keys and mouse (0.5 track IP): the shell's input engine (assets/js/app-input-ui.js, manifest "input":
-  // input-bimcraft.js) runs the styles; it asks BimCraft for the status line, downloads and whether a tool is running ----
+  // input-bimcraft.js) runs the styles; it asks World BIM Platform for the status line, downloads and whether a tool is running ----
   window.ccInputHooks = {
     status: (text, isError) => status(text, isError),
     download,

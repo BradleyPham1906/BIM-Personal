@@ -7,7 +7,7 @@
  *   buildBodies(layout, designFor, { z0, species, speciesId }) → [{ name, truss, mark, role, size, color, a, b, positions, indices, volume }]
  *     positions are ABSOLUTE (plan x, y, height z) so a host maps them into its own axes with one function
  *   stlText(bodies, map) / objText(bodies, map)    ASCII STL / OBJ of the whole set; map(p) → p' (the host's axes; default: as they are)
- * Hosts: PartCraft (mesh bodies, Y up), ModelCraft (placed meshes, metres), BimCraft (IfcMember via place.js), CadCraft (drawn as entities instead).
+ * Hosts: PartCraft (mesh bodies, Y up), ModelCraft (placed meshes, metres), World BIM Platform (IfcMember via place.js), World BIM Platform (drawn as entities instead).
  */
 import { sizeById } from './tables.js';
 

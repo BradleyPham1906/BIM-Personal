@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * roofs.js — the roofs of the open BimCraft model as truss layouts' input. A bundled add-on may use the app's own modules.
- *   readRoofsFrom(w) → [{ guid, name, pitch, overhang, gables, outline (plan mm, the building's outer faces), plan (BimCraft's own roof geometry: faces, ridge / hip /
+ * roofs.js — the roofs of the open World BIM Platform model as truss layouts' input. A bundled add-on may use the app's own modules.
+ *   readRoofsFrom(w) → [{ guid, name, pitch, overhang, gables, outline (plan mm, the building's outer faces), plan (World BIM Platform's own roof geometry: faces, ridge / hip /
  *                         valley lines), top (mm above the walls' storey), storey (GlobalId), level (name) }]
  *   typedRoof — re-exported from roofs-typed.js (shared by every host)
  * Run readRoofsFrom inside api.model.read(fn) / model.write(label, fn). Roofs whose walls are gone (no outline at their seed) are left out.

@@ -3,7 +3,7 @@
  * tables-br.js — pipe sizes of the Brazilian standards (ABNT NBR) for building water and drainage, and their drain slopes.
  * DOM-free. Sizes are named by their DN in millimetres; dimensions are in millimetres as the standards give them (the makers'
  * technical sheets that reproduce them were checked: Wavin "Soldável Água Fria", "Esgoto Série Normal", "Esgoto Série
- * Reforçada"; CEHOP-SE's table of PVC drainage pipe). Not part of CadCraft's Piping add-on (mep/tables.js is its copy).
+ * Reforçada"; CEHOP-SE's table of PVC drainage pipe). Not part of World BIM Platform's Piping add-on (mep/tables.js is its copy).
  *
  *   PVC-U pipe with solvent-weld joints for cold water, NBR 5648 (one pressure class, PN 750 kPa): DN = outside diameter
  *     20 to 110; the usual inch "reference size" (bitola de referência) is kept for labels people know (DN 25 = 3/4").

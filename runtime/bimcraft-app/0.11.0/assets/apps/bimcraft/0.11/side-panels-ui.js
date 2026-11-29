@@ -198,7 +198,7 @@ export function mountSidePanels(ctx) {
   }
   function sendInfra() {   // 0.8 SU.882: a 'cadcraft-quantities' file TakeoffCraft opens
     try {
-      const doc = quantities43(read43(ctx.ifc.api.file(ctx.model.modelID)), { project: ctx.ifcName.replace(/\.ifc$/i, ''), app: 'BimCraft' });
+      const doc = quantities43(read43(ctx.ifc.api.file(ctx.model.modelID)), { project: ctx.ifcName.replace(/\.ifc$/i, ''), app: 'World BIM Platform' });
       const name = ctx.ifcName.replace(/\.ifc$/i, '') + '.quantities.json';   // i18n-ignore: a file name
       ctx.download(name, JSON.stringify(doc, null, 1), 'application/json');
       status(t('qto.downloaded', { name }));

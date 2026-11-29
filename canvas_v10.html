@@ -1519,6 +1519,12 @@ body.light-theme .a3d-design{--ink:#1a1d22;--ink-2:#555c66;--line:#9aa1ab;--grid
 .a3d-review.a3d-bca{left:54px;top:var(--a3d-top-h,0px);z-index:9590}
 body.a3d-bcamode #a3d-dock,body.a3d-bcamode .a3d-tpal{display:none!important}
 body.a3d-tier-phone .a3d-review.a3d-bca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+/* __acad3dV310: one slim bar, the status in it */
+.a3d-bca .a3d-bca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-bca .a3d-bca-bar .a3d-bca-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-bca .a3d-bca-name{margin-right:4px}
+body.a3d-tier-phone .a3d-bca .a3d-bca-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-bca .a3d-bca-bar .a3d-bca-status{order:9;flex-basis:100%}
 @media(max-width:720px),(max-height:500px){
 .a3d-drawerbtn{display:inline-block}
 .a3d-tb{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -2106,7 +2112,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['IFCIN',['IMPORTIFC','IFC','OPENIFC'],'ifcin','Open an IFC model (IFC2x3, IFC4, IFC4.3): every element in its colour with its openings, on layers by class, its storeys as levels and its property sets in Properties'],   /* __acad3dV196 */
     ['REVIEW',['IFCREVIEW','REVIEWIFC','VIEWIFC'],'review','Review IFC models with That Open, without importing them: several files at once, select for IFC data, section planes, length and area, hide and isolate, storeys and classes, then Import'],   /* __acad3dV206 */
     ['DESIGN',['BIMDESIGN','BUILDING'],'design','Design a building with typed compound walls, doors and windows by type, floors, ceilings, roofs, rooms and section lines on a live plan with door swings; make the drawing set (plans, elevations, sections, schedules) as a PDF; send it to the model'],   /* __acad3dV308 */
-    ['BIMCRAFT',['BIMAPP','REVITLIKE'],'bimcraft','Open BimCraft whole, inside the app: every tool, panel and add-on of its browser edition 0.11 (walls, curtain walls, stairs, families, phases, grids, sheets, schedules, clash, energy and the rest); send our model to it as IFC and bring its model back'],   /* __acad3dV309 */
+    ['BIMMODE',['BIMCRAFT','BIMAPP','PRODUCTION'],'bimcraft','BIM mode: production design and documentation (walls by type, curtain walls, stairs, families, phases, grids, sheets, schedules, clash, structure, MEP, energy); load our model into it as IFC and apply its model back'],   /* __acad3dV309; __acad3dV310: our own name */
     ['GLTFIN',['IMPORTGLTF','GLB','GLTF','IMPORTGLB'],'gltfin','Open a glTF or GLB model: its meshes as solids by material, on a layer named after the file, and kept in Assets as a block'],   /* __acad3dV195 */
     ['GLTFOUT',['EXPORTGLTF','EXPORTGLB'],'gltfout','Export the model shown as a .glb, an element a mesh under a node for its layer, for Blender, SketchUp, game engines and headsets'],
     ['EXPORTDWG',['DWGOUT','SAVEDWG'],'dwgout','Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg'],   /* __acad3dV252 */
@@ -44854,7 +44860,7 @@ function bimDesignCommand(){if(A3D_DSN.open)bimDesignClose();else bimDesignOpen(
      BimCraft beside the rail, any other tab hides it and keeps its session; Back returns to the tab it came from.
    Over http(s) only: BimCraft is ES modules and import maps, which a file:// page cannot load (the owner, 2026-11-28,
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
-var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'bim-personal',hw:'cc-hw-share',
+var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
 var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser'};
 
@@ -44908,9 +44914,26 @@ function bimCraftAppLoad(id){
      once a month) is on by default in a browser; the app sends nothing to other sites unasked, so it starts off here, by
      BimCraft's own setting (Settings, Global, Hardware specs), which the person can still turn on */
   try{if(!window.localStorage.getItem(BIM_CRAFT_APP.hw))window.localStorage.setItem(BIM_CRAFT_APP.hw,'off');}catch(eS){}
-  D.frame.onload=function(){D.ready=true;D.st='ready';bimCraftAppWatch();
-    bimCraftAppStatus(id?'BimCraft opened '+D.sent+'. Edit it there, then Bring into our model.':'BimCraft is open: every tool of its own. Send our model, or start one there.');};
+  bimCraftAppTheme();
+  D.frame.onload=function(){D.ready=true;D.st='ready';bimCraftAppWatch();bimCraftAppTheme();
+    bimCraftAppStatus(id?D.sent+' is open in BIM. Edit it here, then Apply to our model.':'Load our model, or start a new building here.');};
   D.frame.src=url;
+}
+/* V310: the mode follows the app's theme (storage-theme.js: body.light-theme), by BimCraft's own setting (cc-space) and
+   its page's attribute (tokens.css: html[data-space]); brand.css maps both to the app's colours */
+function bimCraftAppTheme(){
+  var D=A3D_BCA,sp=document.body.classList.contains('light-theme')?'paper':'model',doc;
+  try{window.localStorage.setItem(BIM_CRAFT_APP.space,sp);}catch(eS){}
+  try{doc=D.frame&&D.frame.contentDocument;}catch(e){doc=null;}
+  if(doc&&doc.documentElement)doc.documentElement.setAttribute('data-space',sp);
+}
+/* BimCraft's own Help and Settings, from the mode's bar (its own bar is hidden: brand.css) */
+function bimCraftAppPress(sel){
+  var D=A3D_BCA,doc,b;
+  try{doc=D.frame&&D.frame.contentDocument;}catch(e){doc=null;}
+  b=doc&&doc.querySelector(sel);
+  if(b){b.click();return true;}
+  return false;
 }
 /* BimCraft's Save as IFC downloads through a link it adds to its page (host.js download): caught here when Bring asked */
 function bimCraftAppWatch(){
@@ -44932,49 +44955,56 @@ function bimCraftAppSend(){
   var D=A3D_BCA;
   bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
   return bimIfcExportText().then(function(R){
-    var name='bim-personal-model.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
+    var name=(bimFileStem()||'model')+'.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
-    return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BimCraft ('+R.written+' elements)...');bimCraftAppLoad(id);return R.written;});
-  }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be sent: '+s);console.warn('[BIM] BimCraft: send',e);return 0;});
+    return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+' elements)...');bimCraftAppLoad(id);return R.written;});
+  }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be loaded: '+s);console.warn('[BIM] BIM mode: load',e);return 0;});
 }
 function bimCraftAppBring(){
   var D=A3D_BCA,doc,btn;
   try{doc=D.frame.contentDocument;}catch(e){doc=null;}
   btn=doc&&doc.querySelector('[data-save]');
-  if(!D.ready||!btn){bimCraftAppStatus('BimCraft has no model open to bring.');return Promise.resolve(null);}
-  if(btn.disabled){bimCraftAppStatus('BimCraft has no unsaved changes: its model is the one already in ours, or none is open.');return Promise.resolve(null);}
+  if(!D.ready||!btn){bimCraftAppStatus('No model is open in BIM.');return Promise.resolve(null);}
+  if(btn.disabled){bimCraftAppStatus('No changes in BIM since the last load or apply.');return Promise.resolve(null);}
   bimCraftAppWatch();
-  var got=new Promise(function(res,rej){D.catching={res:res,rej:rej};setTimeout(function(){if(D.catching){D.catching=null;rej(new Error('BimCraft did not save'));}},60000);});
+  var got=new Promise(function(res,rej){D.catching={res:res,rej:rej};setTimeout(function(){if(D.catching){D.catching=null;rej(new Error('the BIM model was not saved'));}},60000);});
   btn.click();
   return got.then(function(F){
     var gone=bimDsnDropSent(F.name);   /* Design's: what an earlier bring of this file brought goes first, one undo step */
-    bimCraftAppStatus('Bringing '+F.name+' into our model'+(gone?' (replacing the '+gone+' elements brought before)':'')+'...');
+    bimCraftAppStatus('Applying '+F.name+' to our model'+(gone?' (replacing the '+gone+' elements applied before)':'')+'...');
     return bimIfcImportBuffer(F.bytes,F.name).then(function(r){a3dToast(r.text);bimCraftAppStatus('In our model: '+r.ids.length+' elements from '+F.name);return r.ids.length;});
-  }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('It could not be brought in: '+s);console.warn('[BIM] BimCraft: bring',e);return null;});
+  }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('It could not be applied: '+s);console.warn('[BIM] BIM mode: apply',e);return null;});
 }
+/* V310: one slim bar, the app's own (the owner: "make it our own ... unify"): the mode's name, its two moves between the
+   models, its status, BimCraft's Help and Settings, Back */
 function bimCraftAppHtml(web){
-  if(!web)return '<div class="a3d-rvw-bar" role="toolbar" aria-label="BimCraft"><strong class="a3d-bca-name">BimCraft</strong><button type="button" data-bca="close">Close</button></div>'+
-    '<div class="a3d-rvw-status" aria-live="polite">BimCraft runs from the web version of this app (GitHub Pages, or any web server), not from a file opened on this computer: '+
-    'its code is ES modules, which a browser does not load from a file. <a href="'+BIM_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open BimCraft on its own</a>.</div>';
-  return '<div class="a3d-rvw-bar" role="toolbar" aria-label="BimCraft"><strong class="a3d-bca-name">BimCraft '+BIM_CRAFT_APP.version+'</strong>'+
-    '<button type="button" data-bca="send" title="Write our model as IFC and open it in BimCraft (BimCraft\'s current session is replaced)">Send our model</button>'+
-    '<button type="button" data-bca="bring" title="BimCraft\'s Save as IFC, brought into our model; a second bring replaces the first">Bring into our model</button>'+
-    '<button type="button" data-bca="close" title="Back to the tab before; BimCraft\'s session stays open">Back</button></div>'+
-    '<div class="a3d-rvw-status" aria-live="polite">Loading BimCraft...</div><iframe class="a3d-bca-frame" title="BimCraft"></iframe>';
+  if(!web)return '<div class="a3d-rvw-bar a3d-bca-bar" role="toolbar" aria-label="BIM"><strong class="a3d-bca-name">BIM</strong>'+
+    '<span class="a3d-rvw-status a3d-bca-status" aria-live="polite">BIM runs in the web version of this app (GitHub Pages, or any web server), not in a file opened from this computer: '+
+    'its code is ES modules, which a browser does not load from a file. <a href="'+BIM_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open BIM in the web version</a>.</span>'+
+    '<button type="button" data-bca="close">Back</button></div>';
+  return '<div class="a3d-rvw-bar a3d-bca-bar" role="toolbar" aria-label="BIM"><strong class="a3d-bca-name">BIM</strong>'+
+    '<button type="button" data-bca="send" title="Write our model as IFC and open it here (what is open in BIM is replaced)">Load our model</button>'+
+    '<button type="button" data-bca="bring" title="Save the BIM model as IFC into our model; a second apply replaces the first">Apply to our model</button>'+
+    '<span class="a3d-rvw-status a3d-bca-status" aria-live="polite">Loading BIM...</span>'+
+    '<button type="button" data-bca="help" title="Help on the BIM tools (F1)">Help</button>'+
+    '<button type="button" data-bca="settings" title="Settings of the BIM tools">Settings</button>'+
+    '<button type="button" data-bca="close" title="Back to the tab before; the BIM session stays open">Back</button></div>'+
+    '<iframe class="a3d-bca-frame" title="BIM"></iframe>';
 }
 function bimCraftAppOpen(){
   var D=A3D_BCA,web=!!bimCraftAppUrl(window.location&&window.location.protocol,'x');
   document.body.classList.add('a3d-bcamode');
-  if(D.el){D.el.style.display='';D.open=true;return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';D.open=true;bimCraftAppTheme();return Promise.resolve(true);}
   var el=document.createElement('div');
-  el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BimCraft');
+  el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BIM');
   el.innerHTML=bimCraftAppHtml(web);
   document.body.appendChild(el);
   D.el=el;D.open=true;
   el.addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-bca]'),a=b&&b.getAttribute('data-bca');
     if(a==='close')bimShellSetTab(D.prev||'browser');else if(a==='send')bimCraftAppSend();else if(a==='bring')bimCraftAppBring();
+    else if(a==='help')bimCraftAppPress('[data-help-open]');else if(a==='settings')bimCraftAppPress('[data-settings-open]');
   });
   if(!web)return Promise.resolve(false);
   D.frame=el.querySelector('iframe');
@@ -63799,8 +63829,8 @@ function bimCpScores(tp, fp, fn) {
     {sel:'[data-a3dasdel]',why:'removes a model, block or template the user added to the library, after asking'},
     /* __acad3dV141: the Analyze tab -- each driven by the V141 suite before it was claimed */
     {sel:'.a3d-railbtn[data-tab="analyze"]',why:'Analyze tab: every analysis, what it shows now, run it or open its settings'},
-    {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BimCraft mode: the whole BimCraft app beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
-    {sel:'[data-bca]',why:'BimCraft mode: send our model, bring BimCraft\'s model into ours, back to the tab before'},
+    {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BIM mode: production design beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
+    {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
     {sel:'[data-saact]',why:'Site analysis: Analyze site, the legend, a category\'s data and boards, the property line'},   /* __acad3dV164 */
@@ -64768,7 +64798,7 @@ function bimAstCredit(e){
       bimRailIcon('assets')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="analyze" data-short="Analyze" title="Analyze" aria-label="Analyze">'+   /* __acad3dV141 */
       bimRailIcon('analyze')+'</button>'+
-      '<button type="button" class="a3d-railbtn" data-tab="bimcraft" data-short="BimCraft" title="BimCraft: the whole BIM authoring app, as a mode" aria-label="BimCraft">'+   /* __acad3dV309 */
+      '<button type="button" class="a3d-railbtn" data-tab="bimcraft" data-short="BIM" title="BIM: production design and documentation (walls by type, curtain walls, stairs, families, sheets, schedules, structure, MEP)" aria-label="BIM">'+   /* __acad3dV309 */
       bimRailIcon('bimcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */

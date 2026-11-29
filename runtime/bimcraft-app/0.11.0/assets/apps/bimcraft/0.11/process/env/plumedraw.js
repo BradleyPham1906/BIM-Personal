@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * plumedraw.js — the plume contours as drawing entities (0.8 Track CH, CH.19; DOM-free). A host (CadCraft's P&ID add-on, CivilCraft's site plan) draws them.
+ * plumedraw.js — the plume contours as drawing entities (0.8 Track CH, CH.19; DOM-free). A host (World BIM Platform's P&ID add-on, CivilCraft's site plan) draws them.
  *   plumeDrawing({ shapes (dispersion.toPlan(…).shapes), stack: { x, y, label }, windFrom (deg clockwise from north), receptors?, scale = 1, layer = 'AIR' })
  *   → { entities: [{ type: 'polyline' | 'line' | 'circle' | 'text', layer, … }], legend: [{ layer, label }], extent }
  * Units are the site coordinates of the shapes times `scale` (use 1000 for a drawing in mm). It adds the stack marker, a wind arrow that points the way the wind

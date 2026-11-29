@@ -8,8 +8,8 @@
  *   mountShellModules(host, { titleFollow, opened })
  *     titleFollow  (default true) the tab title follows host.document() / host.dirty() (app-doc-title.js); DetailCraft passes false: its render
  *                  calls ccSetDocTitle itself
- *     opened()     the words Suggest is reset with when another file opens and the app gave none. Each app passes its own: CadCraft,
- *                  ModelCraft, BimCraft, PartCraft their 'shellmount.file.opened' key; DetailCraft, MarkupCraft, TakeoffCraft the English
+ *     opened()     the words Suggest is reset with when another file opens and the app gave none. Each app passes its own: World BIM Platform,
+ *                  ModelCraft, World BIM Platform, PartCraft their 'shellmount.file.opened' key; DetailCraft, MarkupCraft, TakeoffCraft the English
  *                  words their copies had (their language files have no such key). This file names no key, so no language check sees one.
  */
 /** The doc's block (shell-modules.md § Mounting 2), as the doc has it; the two app differences are the options above. */

@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * shell-mount.js — BimCraft attaches the shell's seven modules (0.8 round 3, oltl-eg-a_PART_3; docs/apps/shell-modules.md § Mounting): calc sheets (EG.18),
+ * shell-mount.js — World BIM Platform attaches the shell's seven modules (0.8 round 3, oltl-eg-a_PART_3; docs/apps/shell-modules.md § Mounting): calc sheets (EG.18),
  * design reasons (EG.34), running totals (EG.30, fed in bimcraft.js), lessons (EG.23), Suggest (AC.12), the activity log (AC.13) and the Ask box (AC.8).
- * The block in mountShellModules is the doc's, unchanged; bimHost() is what BimCraft hands over.
+ * The block in mountShellModules is the doc's, unchanged; bimHost() is what World BIM Platform hands over.
  *
  * Calc sheets and reasons are kept IN THE IFC, as the property set `CadCraft_Shell` on the IfcProject (rows `Calcs` and `Reasons`, each IfcText JSON; plain
  * IFC, ignored by other programs), so they travel with the model and every change is one undo step through IfcEditor.modelChange. A file with none
- * stays byte-identical (nothing is written until a sheet or a reason exists). BimCraft has no named-parameter table, so `params` is not handed over
+ * stays byte-identical (nothing is written until a sheet or a reason exists). World BIM Platform has no named-parameter table, so `params` is not handed over
  * (the calc panel says so; sheets still compute and convert units).
  *
  *   mountBimShell({ ifc, editor, model, mode, ... accessors }) → { host, changed }   changed(): call after any edit, undo, redo, open or save

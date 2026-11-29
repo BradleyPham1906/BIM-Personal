@@ -10,8 +10,8 @@
  *   Properties of a floor, ceiling or roof: Type [data-mp-eltype] (a swap: the element stays, nothing is drawn again), Edit the type…
  *     [data-mp-eltype-edit] (the wall type editor, on this kind of type). The thickness of a typed element is its type's.
  *   Schedules › Layers: area and volume [data-msched-kind] value `layers`: a row a layer; a click on a row picks its elements.
- *   Schedules › Doors / Windows: an LOD column when Settings › BimCraft › Walls › "Show each wall type's LOD" is on.
- *   Settings › BimCraft › Walls › Draw walls of an LOD 100 or LOD 200 type as one hatched band [name=bcWallLodSketch] (on by default).
+ *   Schedules › Doors / Windows: an LOD column when Settings › World BIM Platform › Walls › "Show each wall type's LOD" is on.
+ *   Settings › World BIM Platform › Walls › Draw walls of an LOD 100 or LOD 200 type as one hatched band [name=bcWallLodSketch] (on by default).
  *   Walls › Type packs lists floor, roof and ceiling types too (type-pack-ui.js asks elementTypeChoices()).
  * Test hook: window.bimcraftElementTypes = { state, types(kind), swap(guids, key), data() }.
  */
@@ -137,7 +137,7 @@ export function mountElementTypes(modelUi) {
   addPicker(A.root.querySelector('[data-mopts="ceiling"]'), 'ceiling');
   addPicker(A.root.querySelector('[data-mopts="roof"]'), 'roof');
 
-  // Settings › BimCraft › Walls: the sketch band
+  // Settings › World BIM Platform › Walls: the sketch band
   const box = document.querySelector('[data-walls-settings] [name="bcWallLodSketch"]');
   R.sketch = readStore().lodsketch !== 'off';
   A.S.lodSketch = R.sketch;

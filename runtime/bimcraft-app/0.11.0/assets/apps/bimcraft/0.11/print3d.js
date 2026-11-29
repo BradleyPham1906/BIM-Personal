@@ -393,7 +393,7 @@ export function zipStored(files) {
 const xmlEsc = (s) => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const num = (v) => { const r = Math.abs(v) < 1e-12 ? 0 : v; return Number(r.toPrecision(10)).toString(); };
 
-export function threeMF(mesh, { name = 'model', app = 'CadCraft' } = {}) {
+export function threeMF(mesh, { name = 'model', app = 'World BIM Platform' } = {}) {
   const P = mesh.positions, I = mesh.indices, nv = P.length / 3, nt = I.length / 3;
   const cols = Array.isArray(mesh.colors) && mesh.colors.some(Boolean) ? mesh.colors : null;
   const palette = [], pidx = new Map();

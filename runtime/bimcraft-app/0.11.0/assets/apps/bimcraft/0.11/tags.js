@@ -3,10 +3,10 @@
  * tags.js — tags that feed schedules (0.8 SU.915, session sx-tags; plan docs/0.8-PART2.md § SU.915 and § Duplicates found item 3).
  * No DOM: tools/bimcraft-test/tags-test.mjs (node bin/test-bimcraft.mjs --sx-tags) runs it in Node.
  *
- * One property model for BimCraft (settled in the plan): a tag is an IFC property.
+ * One property model for World BIM Platform (settled in the plan): a tag is an IFC property.
  *   definitions  property set CadCraft_TagDefs on IfcProject: Definitions (IfcText, JSON below), Format 'cadcraft-tagdefs 1'
  *   values       property set CadCraft_Tags on each element, one IfcPropertySingleValue per tag, named as the tag
- * so any IFC program reads the values as ordinary properties, and BimCraft's Quantities panel, Find and Color by property see
+ * so any IFC program reads the values as ordinary properties, and World BIM Platform's Quantities panel, Find and Color by property see
  * them as the field 'p:CadCraft_Tags.<name>' with nothing added.
  *
  * A definition: { name, kind, values: [allowed…], classes: ['IfcDoor'…], note }

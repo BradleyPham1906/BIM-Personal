@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * common.js — what the BimCraft and CadCraft adapters of the Point clouds add-on share (0.9 PC.11 / PC.12, session `adapters-09`). Canonical in
+ * common.js — what the World BIM Platform and World BIM Platform adapters of the Point clouds add-on share (0.9 PC.11 / PC.12, session `adapters-09`). Canonical in
  * lib/pointcloud-hosts/, copied byte for byte into bimcraft|cadcraft/dev/addons/pointcloud/ by tools/pointcloud-adapters/sync.mjs. DOM-free, no imports.
  *
  *   placement(cloudBounds, hostBox) → { T: [x, y, z], how }   where the cloud sits in the app's Z-up scene (metres): scene = (file point − cloud.origin) + T.

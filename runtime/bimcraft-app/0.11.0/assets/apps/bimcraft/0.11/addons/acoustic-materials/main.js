@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — Acoustic materials add-on for BimCraft. Adds the BRAS absorption/scattering sets (materials.json, CC BY-SA 4.0, see
+ * main.js — Acoustic materials add-on for World BIM Platform. Adds the BRAS absorption/scattering sets (materials.json, CC BY-SA 4.0, see
  * DATA-SOURCES.md) to the acoustic material list in acoustics.js (MATERIALS), so Rooms › Acoustics, the model reader and the pickers see them.
  * Each entry carries basis (measured|estimated), origin and source; the picker label says which. Off until switched on (Settings › Add-ons).
  */

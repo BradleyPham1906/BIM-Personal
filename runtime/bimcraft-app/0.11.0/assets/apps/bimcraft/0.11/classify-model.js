@@ -6,7 +6,7 @@
  * In the file a code is what every BIM program reads: IfcRelAssociatesClassification → IfcClassificationReference (the code in
  * Identification, IFC2X3 ItemReference; the title in Name) → IfcClassification (the system). An element's own code wins over its
  * type's (a code on an IfcWallType is every wall's of that type); a project default by class is written as a real association too,
- * marked by the relation's Name `CadCraft default`, and goes as soon as the element or its type has a code of its own.
+ * marked by the relation's Name `World BIM Platform default`, and goes as soon as the element or its type has a code of its own.
  *
  *   readProjectClassification(w) → { version: 1, systems: [id…], defaults: bool, schedules: bool, defaultCodes: { system: { 'IfcWall': [code, title] … } }, editions: { system: text } }
  *   writeProjectClassification(w, rec)                    the record on IfcProject (CadCraft_Classification.Record), cleaned
@@ -22,7 +22,7 @@ import { ids, val, deleteLine } from './ifc-util.js';
 import { SYSTEM_IDS, systemById, systemOf, cleanCode, cleanTitle, effective, defaultFor } from './classify/classify.js';
 
 export const CLASSIFY_PSET = 'CadCraft_Classification';
-export const DEFAULT_MARK = 'CadCraft default';
+export const DEFAULT_MARK = 'World BIM Platform default';
 const cname = (l) => String(l?.constructor?.name || '');
 const idsOf = (w, name, inherited = false) => { try { return ids(w.api, w.mid, name, inherited); } catch (e) { return []; } };
 const projectId = (w) => idsOf(w, 'IFCPROJECT')[0] || null;

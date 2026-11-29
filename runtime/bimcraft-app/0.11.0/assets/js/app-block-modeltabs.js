@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * app-block-modeltabs.js: the Model / Layout tabs under the drawing (UI.11, footer): a tab for every view the app has (viewtabs mode "all")
- * at view-bottom, with a "+" when the app can add a view (CadCraft paper space, BimCraft sheets). A new block rather than a second
+ * at view-bottom, with a "+" when the app can add a view (World BIM Platform paper space, World BIM Platform sheets). A new block rather than a second
  * `viewtabs` in the layout: the format takes a block kind once (validateLayout), and Drafting needs open files above and every view below.
  * The tabs scroll along their strip and never wrap (owner UI rule); a tab's own close button only where the app lets a view close.
  *   host.views = { list() → [{ id, kind, name, icon, closable }], current() → id, go(id), add?() → id, close?(id) }

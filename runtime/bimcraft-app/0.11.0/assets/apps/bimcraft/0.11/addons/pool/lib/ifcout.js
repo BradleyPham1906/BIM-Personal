@@ -31,7 +31,7 @@ const EN = (v) => '.' + String(v).toUpperCase() + '.';
 const rgb = (hex) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(hex)); const n = m ? parseInt(m[1], 16) : 0xb8b8b0; return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
 const INT_PROPS = new Set(['Risers', 'Treads', 'Bends', 'Side', 'Sides', 'Ports', 'Run', 'Count']);
 
-/** An element's property rows as [name, 'IFCREAL' | 'IFCINTEGER' | 'IFCLABEL', value] (the BimCraft host writes the same rows). */
+/** An element's property rows as [name, 'IFCREAL' | 'IFCINTEGER' | 'IFCLABEL', value] (the World BIM Platform host writes the same rows). */
 export function psetRows(e) {
   const rows = [['Key', 'IFCLABEL', e.key], ['Group', 'IFCLABEL', e.group], ['Material', 'IFCLABEL', e.material]];
   for (const [k, v] of Object.entries(e.props || {})) {
@@ -63,10 +63,10 @@ export function toIfc(result, opts = {}) {
   const L = (list) => '(' + list.join(',') + ')';
   const G = (key) => S(guidFor(name + '|' + key));
   const P3 = (p) => E('IFCCARTESIANPOINT', L(p.map(R))), D3 = (v) => E('IFCDIRECTION', L(v.map(R)));
-  const org = E('IFCORGANIZATION', '$', S('CadCraft'), '$', '$', '$');
+  const org = E('IFCORGANIZATION', '$', S('World BIM Platform'), '$', '$', '$');
   const person = E('IFCPERSON', '$', '$', S(''), '$', '$', '$', '$', '$');
   const pao = E('IFCPERSONANDORGANIZATION', person, org, '$');
-  const app = E('IFCAPPLICATION', org, S('0.11'), S('CadCraft pool generator'), S('cadcraft-pool'));
+  const app = E('IFCAPPLICATION', org, S('0.11'), S('World BIM Platform pool generator'), S('cadcraft-pool'));
   const oh = E('IFCOWNERHISTORY', pao, app, '$', '.ADDED.', '$', '$', '$', String(Math.floor(date.getTime() / 1000)));
   const units = E('IFCUNITASSIGNMENT', L([E('IFCSIUNIT', '*', '.LENGTHUNIT.', '.MILLI.', '.METRE.'), E('IFCSIUNIT', '*', '.AREAUNIT.', '$', '.SQUARE_METRE.'), E('IFCSIUNIT', '*', '.VOLUMEUNIT.', '$', '.CUBIC_METRE.'), E('IFCSIUNIT', '*', '.PLANEANGLEUNIT.', '$', '.RADIAN.')]));
   const o = P3([0, 0, 0]), ax = E('IFCAXIS2PLACEMENT3D', o, '$', '$');
@@ -154,11 +154,11 @@ export function toIfc(result, opts = {}) {
   pset(building, 'building', 'CadCraft_PoolDesign', opts.designRows || designRows(result));
   const stamp = date.toISOString().slice(0, 19);
   return ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [ReferenceView_V1.2]'),'2;1');",
-    'FILE_NAME(' + S(name + '.ifc') + ",'" + stamp + "',(''),('CadCraft'),'CadCraft lib/pool','CadCraft pool generator','');", "FILE_SCHEMA(('IFC4'));", 'ENDSEC;', 'DATA;',
+    'FILE_NAME(' + S(name + '.ifc') + ",'" + stamp + "',(''),('World BIM Platform'),'World BIM Platform lib/pool','World BIM Platform pool generator','');", "FILE_SCHEMA(('IFC4'));", 'ENDSEC;', 'DATA;',
     ...lines, 'ENDSEC;', 'END-ISO-10303-21;', ''].join('\n');
 }
 
-/** The design figures written on the building (and by the BimCraft host on the pool's elements' level). */
+/** The design figures written on the building (and by the World BIM Platform host on the pool's elements' level). */
 export function designRows(result) {
   const d = result.design, c = result.circ, b = result.basis;
   const rows = [

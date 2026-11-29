@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * office-bim.js — BimCraft reads the office standard (BK.181 BimCraft half; mounted 0.11 by session bim-inbox-11). The record and the questions are the shared
+ * office-bim.js — World BIM Platform reads the office standard (BK.181 World BIM Platform half; mounted 0.11 by session bim-inbox-11). The record and the questions are the shared
  * library's (office-standard.js + office-reader.js, copied from lib/office-standard by `node tools/office-standard/sync.mjs --to bimcraft`; never edit the copies).
- * This file says where BimCraft's answers come from, as CadCraft's office-cad.js does:
+ * This file says where World BIM Platform's answers come from, as World BIM Platform's office-cad.js does:
  *   project   the building's own record, kept on IfcProject as the property set CadCraft_OfficeStandard { Record: JSON } (the cc-office-standard record SuperCad and
- *             CadCraft write; a building with none reads as empty)
+ *             World BIM Platform write; a building with none reads as empty)
  *   shared    the team's shared standard when the page has one (window.ccOfficeShared(); the endpoint is off today, so empty)
  *   policies  the person's Default Policies (all.anno.*, all.schedule.*), as before
  * An empty standard changes nothing: the title block, the layer list and the heights are what they were.

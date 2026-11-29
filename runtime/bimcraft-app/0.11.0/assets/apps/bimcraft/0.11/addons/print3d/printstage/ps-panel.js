@@ -16,7 +16,7 @@
  *     showBed(bed | null)                                           draws the bed in the view and frames it
  *     manifold() → Promise<module>                                  manifold-3d, set up
  *     fetchFn, serial (optional), load(key) → any, save(key, value)
- *     worker (optional): { url, manifoldUrl }                       CadCraft basic slices on a worker thread (ps-worker.js)
+ *     worker (optional): { url, manifoldUrl }                       World BIM Platform basic slices on a worker thread (ps-worker.js)
  *     download(name, text, type), print(text), fileName(), confirm(paragraphs[], { title, yes }?) → Promise<boolean>, rerender()
  *   }
  * Safety, by construction: nothing connects or sends until a button is clicked; sending shows what will happen and asks; a plate off

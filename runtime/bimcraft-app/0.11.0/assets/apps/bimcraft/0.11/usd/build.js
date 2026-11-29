@@ -69,7 +69,7 @@ export function valueOf(typeName, x) {
 }
 
 export class UsdBuilder {
-  constructor({ app = 'CadCraft', appVersion = '', source = '', doc = '', metersPerUnit = 1, upAxis = 'Z', root = 'World', kind = 'assembly' } = {}) {
+  constructor({ app = 'World BIM Platform', appVersion = '', source = '', doc = '', metersPerUnit = 1, upAxis = 'Z', root = 'World', kind = 'assembly' } = {}) {
     const L = new Layer();
     this.layer = L;
     L.setMeta('defaultPrim', V('token', root));

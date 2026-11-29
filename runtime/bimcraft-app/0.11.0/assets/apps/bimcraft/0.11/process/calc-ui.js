@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * calc-ui.js — the process calculators' panel (0.8 Track CH, rule 41; lives in lib/process so CadCraft's P&ID add-on and BimCraft's Plant add-on carry the same one): one picker
+ * calc-ui.js — the process calculators' panel (0.8 Track CH, rule 41; lives in lib/process so World BIM Platform's P&ID add-on and World BIM Platform's Plant add-on carry the same one): one picker
  * over lib/process/calc.js, a JSON input the person edits, a results table, the Problems each run raises (published through `publish`) and CSV out. The engine is the host's synced
  * copy (./calc.js); this file is only the form. DOM text goes in through textContent; an engine's SVG (numbers only, made by our code) is parsed, never assigned as HTML.
  *   mountCalc(el, { t, publish, download, calc?, onRun?, drawingItems?, actions? })  →  { run(id, input), select(id), last(), sketch(), sketchReady() }

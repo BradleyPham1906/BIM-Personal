@@ -7,7 +7,7 @@
  *
  * An element = { key, group, ifc (class), predefined, objectType, name, material, color, alpha, pieces, props, qty }. A piece is a closed profile
  * [[r, z]…] in the half-plane through the axis, turned about the axis from the angle a0 to a1 (radians): { rev: true, profile, a0, a1 }. Every host
- * draws the same list: BimCraft as elements in the model, the IFC writer (ifcout.js) as a file, the drawings (drawings.js) as plan and section.
+ * draws the same list: World BIM Platform as elements in the model, the IFC writer (ifcout.js) as a file, the drawings (drawings.js) as plan and section.
  *
  * Layers, from the outside in: the form's membrane, the foam sprayed on its inside, the concrete sprayed on the foam (thicker toward the base),
  * on a ring beam with a floor slab inside it. An opening is cut between two radial planes from its sill to its head: its width is true on the

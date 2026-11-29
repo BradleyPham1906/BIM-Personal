@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * register-ui.js — the "Register scans" dialog (0.7 LC.3, session `scans`) for BimCraft's and CadCraft's point cloud tabs.
+ * register-ui.js — the "Register scans" dialog (0.7 LC.3, session `scans`) for World BIM Platform's and World BIM Platform's point cloud tabs.
  * One module for both: canonical in bimcraft/dev, a byte-identical copy in cadcraft/dev (`node tools/pointcloud/sync.mjs`).
  * The work is register.js's (Session); the files out are scan-export.js's. This file is only the dialog: a list of scans, a
  * plan / front / side picture of them in the registered frame (a click picks a point), pairs → a placement with the residual

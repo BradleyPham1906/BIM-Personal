@@ -3,15 +3,15 @@
 /**
  * ui-util-core.js — the part of every app's dev/ui-util.js that was the same text eight times (0.11 PERF.74; drafted by perf-finish-11
  * code, landed by perf-finish-11 round 2 lane util). Canonical copy here; each app's dev/ carries a byte-identical copy
- * (node tools/shell/sync.mjs), and its own ui-util.js re-exports what it uses and keeps what is its own (BimCraft's day / isPlaceholder,
+ * (node tools/shell/sync.mjs), and its own ui-util.js re-exports what it uses and keeps what is its own (World BIM Platform's day / isPlaceholder,
  * MarkupCraft's download / dates, TakeoffCraft's icon / ask …). Proof that each app's el() is the one it had:
  * tools/shell-test/browser-ui-util-core.mjs (old and new module side by side in a real page).
  *
  * makeEl(rules) builds the app's el(): the element builder is the only way file-derived text reaches the page — children are
  * appended as text nodes (textContent semantics), never parsed as HTML; a drawing or model file is untrusted input. The apps' el()
  * differed in a few property rules, so each app passes the rules its own el() had and gets the same function it had:
- *   on: 'any'    `onX: fn` adds an `x` listener (seven apps)  |  'click': only `onClick` adds a click listener (BimCraft)
- *   dataset      `dataset: {…}` is copied into the element's dataset (seven apps; BimCraft's el had no such rule)
+ *   on: 'any'    `onX: fn` adds an `x` listener (seven apps)  |  'click': only `onClick` adds a click listener (World BIM Platform)
+ *   dataset      `dataset: {…}` is copied into the element's dataset (seven apps; World BIM Platform's el had no such rule)
  *   textareaValue  `value` on a <textarea> sets its text (MarkupCraft)
  *   htmlFor      `htmlFor` sets the label's for (PartCraft)
  *   styleObject  `style: {…}` is copied into element.style (TakeoffCraft)

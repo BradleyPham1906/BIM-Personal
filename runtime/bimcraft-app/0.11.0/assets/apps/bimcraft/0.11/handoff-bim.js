@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * handoff-bim.js — BimCraft's side of the render hand-off (0.8 RE.2, session `engines`; render/handoff.js has the package and the
+ * handoff-bim.js — World BIM Platform's side of the render hand-off (0.8 RE.2, session `engines`; render/handoff.js has the package and the
  * manifest). The Render dialog's `handoff(settings, {w, h})` option is made here from the pieces openRender() already has:
  *
  *   bimHandoff({ scene, entries, matrixOf, name, appVersion, glb? }) → async (settings, { w, h }) → package { manifest, files }
@@ -11,7 +11,7 @@
  *
  * The USD is bimUsd's (usd-bimcraft.js): Z up, each Site's own transform takes the viewer's coordinates back to the IFC file's. The
  * manifest's camera, sun and lamps are written in that composed world (`toStage`), so an engine that loads the stage finds them
- * where BimCraft shows them. Materials: bimUsd writes one `Color_<hex>` material per colour drawn; other looks (library materials
+ * where World BIM Platform shows them. Materials: bimUsd writes one `Color_<hex>` material per colour drawn; other looks (library materials
  * on painted elements) are not in the file, so their manifest entries carry an empty `prim` and only the exact values.
  */
 import { bimUsd } from './usd-bimcraft.js';
@@ -61,7 +61,7 @@ export function bimHandoff({ scene, entries, matrixOf = () => null, name = 'mode
     try {
       const shown = entries.filter((e) => e.visible !== false);
       const { data } = await bimUsd(entries, { format: 'usdc', name, appVersion, matrixOf });
-      const manifest = buildManifest({ app: 'BimCraft', appVersion, scene: sc, settings, w, h, usdFile: 'scene.usdc', primOf: primOfBim, toStage: stageMatrix(shown[0], matrixOf), frames, created: new Date().toISOString() });
+      const manifest = buildManifest({ app: 'World BIM Platform', appVersion, scene: sc, settings, w, h, usdFile: 'scene.usdc', primOf: primOfBim, toStage: stageMatrix(shown[0], matrixOf), frames, created: new Date().toISOString() });
       let extra = {};
       if (wantGlb && glb) {
         // the glTF half of "Open in …" (0.6 DC.22's For rendering file): the same scene, lamps and looks, written by glb-bim.js

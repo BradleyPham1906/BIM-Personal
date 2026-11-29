@@ -2,7 +2,7 @@
 /* i18n-ignore-file — the words are in the drawing's title strip and in an assistant's result, not in the app's interface. */
 /**
  * plan-export.js — the plan of one level of an IFC model as a PDF or an SVG, with no window and no graphics card
- * (FIX-0101-PLAN-HEADLESS, getcadcraft/bimcraft#21). DOM-free. It draws from what BimCraft's tools wrote (walls with their joins,
+ * (FIX-0101-PLAN-HEADLESS, getcadcraft/bimcraft#21). DOM-free. It draws from what World BIM Platform's tools wrote (walls with their joins,
  * the doors and windows in them), with the SAME functions the plan view uses (wallOutlines, wallPieces, openingSymbol), and
  * the PDF is the plan view's own writer (model-pdf.js planPdf): there is no second plan drawing.
  *

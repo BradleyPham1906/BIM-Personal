@@ -13,10 +13,10 @@ import { mountWorkspaces } from 'cc-workspace';
 export function mountAddonsWire(ctx) {
   const { ST, ui, status, guard, redo, act, classOfId, showTab, afterEdit, addonSelection, tagLast, renderAddonExports, saveIfc, undo, entryOf, cur, open, unsavedIn, openHost, fileHost, IFC_TYPES, afterPick, showProps, keysOfGuid, clearProps, showMany, library, root } = ctx;
 
-  // ---- Add-ons (0.5 AO.7; addons/bimcraft-api.js is session `addons`' module, docs/ADDONS-SPEC.md §5.7). BimCraft runs its
+  // ---- Add-ons (0.5 AO.7; addons/bimcraft-api.js is session `addons`' module, docs/ADDONS-SPEC.md §5.7). World BIM Platform runs its
   // own loader (manifest "addons": "own"): add-ons get the open IFC model, the pick, one-undo-step edits, commands, sections
   // in Properties, tabs on the right, importers (a file → IFC) and exporters (buttons beside Save as IFC). An add-on that
-  // fails never stops BimCraft. ----
+  // fails never stops World BIM Platform. ----
   // Only when the manifest says "addons": "own": then app-shell.inc prints no #cc-addons and the shell's generic loader stays
   // away. Until then the shell's loader runs as before and this stays off (the build needs its addons/index.json first).
   // 0.7 API 1.1 (mep-07): an add-on's model.write goes through the Draw module as the assistant tools' edits do (agents.js): the

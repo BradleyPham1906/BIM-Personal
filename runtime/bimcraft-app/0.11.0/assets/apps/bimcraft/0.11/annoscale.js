@@ -3,7 +3,7 @@
  * annoscale.js: draw at 1:1, annotate by scale (0.10 BK.10, session bk-r3-scale-10). THE ONE RULE that sizes text, dimensions, tags,
  * room names, grid bubbles and view titles from PAPER heights and says how big they are in the model at a drawing scale. Host-free:
  * no imports, no DOM. Canonical in lib/annoscale/; copied byte for byte into each host's dev/ by `node tools/annoscale/sync.mjs`;
- * never edit a copy. BimCraft (sheets, plan PDF, the plan on screen, plan symbols) and CadCraft (annotative text and dimensions)
+ * never edit a copy. World BIM Platform (sheets, plan PDF, the plan on screen, plan symbols) and World BIM Platform (annotative text and dimensions)
  * are the first two hosts.
  *
  * The model is always full size. An annotation has a PAPER height (millimetres on the printed sheet, measured as drafting does:

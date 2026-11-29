@@ -7,7 +7,7 @@
  * How these were made (2026-11-11): each source below was fetched from the link given and its text read on that date. A value is
  * 'stated' only where the clause named beside it was read in that text. The standards are copyrighted: only the numbers and the
  * clause references are recorded here, as facts, never the wording. Where a rule could not be read it is 'not-confirmed'; where
- * the source has a rule the format cannot hold it is 'not-encoded'; both use the CadCraft default and the apps say so.
+ * the source has a rule the format cannot hold it is 'not-encoded'; both use the World BIM Platform default and the apps say so.
  * NO PACK HAS BEEN CHECKED BY A QUANTITY SURVEYOR (review state 'unchecked'; docs/community-tests/BK.42-HAND.md asks for it).
  *
  * Read but NOT shipped, and why (session log docs/0.9-sessions/bk-measure-10.md has the detail):
@@ -18,11 +18,11 @@
  *     and a pack has one size for walls.
  *   - SMM7, POMI, CESMM4, ANZSMM: not read from a primary source.
  */
-const DEF = 'CadCraft rule 1';
+const DEF = 'World BIM Platform rule 1';
 export const PACKS = [
   {
-    format: 'cadcraft-measurement-method', version: 1, id: 'cadcraft-default', name: 'CadCraft default (every opening deducted)', region: '',
-    source: { title: 'CadCraft measuring rule', publisher: 'CadCraft', edition: 'rule version 1', url: '', read: '2026-11-11', note: 'Our own plain rule, not a published standard.' },
+    format: 'cadcraft-measurement-method', version: 1, id: 'cadcraft-default', name: 'World BIM Platform default (every opening deducted)', region: '',
+    source: { title: 'World BIM Platform measuring rule', publisher: 'World BIM Platform', edition: 'rule version 1', url: '', read: '2026-11-11', note: 'Our own plain rule, not a published standard.' },
     review: { state: 'unchecked' },
     quantities: {
       'wall.side': { openings: { state: 'stated', clause: DEF, minArea: 0, unit: 'm2', inclusive: true }, junctions: { state: 'stated', clause: DEF, mode: 'centre' } },
@@ -91,7 +91,7 @@ export const PACKS = [
     source: {
       title: 'IS 1200: Method of measurement of building and civil engineering works, Part III Brickwork and Part XII Plastering and pointing', publisher: 'Indian Standards Institution (now Bureau of Indian Standards)', edition: 'Third revision, 1976',
       url: 'https://law.resource.org/pub/in/bis/S03/is.1200.3.1976.pdf', read: '2026-11-11',
-      note: 'Whether a later revision has replaced the 1976 text was not confirmed. Part XII (https://law.resource.org/pub/in/bis/S03/is.1200.12.1976.pdf) deducts openings in plaster in three bands (clauses 3.8.1 and 3.8.2): none up to 0.5 m2; above 0.5 and up to 3 m2 on one face only, with further cases by reveal width; above 3 m2 on each face with jambs, soffits and sills measured. This method file cannot hold bands, so wall finishes use the CadCraft default here. Part III clause 4.1.4 note says a separate lintel or sill counts with the size of the opening: not encoded. Part III has no rule on corners and junctions that we found. Brickwork is generally in m3; walls one brick thick and less are in m2 stating the thickness (4.1, 4.1.1).',
+      note: 'Whether a later revision has replaced the 1976 text was not confirmed. Part XII (https://law.resource.org/pub/in/bis/S03/is.1200.12.1976.pdf) deducts openings in plaster in three bands (clauses 3.8.1 and 3.8.2): none up to 0.5 m2; above 0.5 and up to 3 m2 on one face only, with further cases by reveal width; above 3 m2 on each face with jambs, soffits and sills measured. This method file cannot hold bands, so wall finishes use the World BIM Platform default here. Part III clause 4.1.4 note says a separate lintel or sill counts with the size of the opening: not encoded. Part III has no rule on corners and junctions that we found. Brickwork is generally in m3; walls one brick thick and less are in m2 stating the thickness (4.1, 4.1.1).',
     },
     review: { state: 'unchecked' },
     quantities: {
@@ -118,7 +118,7 @@ export const PACKS = [
     source: {
       title: 'Technical Note 10: Dimensioning and Estimating Brick Masonry', publisher: 'Brick Industry Association (BIA)', edition: 'February 2009',
       url: 'https://www.gobrick.com/media/file/10-dimensioning-and-estimating-brick-masonry.pdf', read: '2026-11-11',
-      note: 'An industry estimating note, not a standard method of measurement: we could not confirm that the United States has a single national one. Its wall-area method takes the net wall area, the gross area less the areas of openings, with no smallest opening. It says to add at least 5 percent to the brick for breakage and waste, and 15 to 25 percent to the mortar: the 15 used here is the low end of that range. Its Table 4 gives 675 modular brick per 100 square feet and 5.5 cubic feet of mortar per 100 square feet at a 3/8 inch joint, before waste; CadCraft works its own numbers out from the unit size and joint, and they can differ a little from the table. Wall finishes are not covered by this note.',
+      note: 'An industry estimating note, not a standard method of measurement: we could not confirm that the United States has a single national one. Its wall-area method takes the net wall area, the gross area less the areas of openings, with no smallest opening. It says to add at least 5 percent to the brick for breakage and waste, and 15 to 25 percent to the mortar: the 15 used here is the low end of that range. Its Table 4 gives 675 modular brick per 100 square feet and 5.5 cubic feet of mortar per 100 square feet at a 3/8 inch joint, before waste; World BIM Platform works its own numbers out from the unit size and joint, and they can differ a little from the table. Wall finishes are not covered by this note.',
     },
     review: { state: 'unchecked' },
     quantities: {

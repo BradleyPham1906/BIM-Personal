@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * lib/walls/hold.js — the Hold block of the wall tool (0.9 WT.3 align and lock, lock dimension; WT.7 walls locked to grid lines; wall
- * tool spec pages 6 and 9; session walls-09). Built once, host-free, so BimCraft, CadCraft plan walls (walls-plan-09) and SuperCad
+ * tool spec pages 6 and 9; session walls-09). Built once, host-free, so World BIM Platform, World BIM Platform plan walls (walls-plan-09) and SuperCad
  * Studio keep the same locks. A hold is a stored record, never guessed again at each edit:
  *
  *   { id, kind: 'line', wall, ref, to: { wall, ref } | { grid }, off }   the wall's line `ref` (its centre line or a face) stays `off`

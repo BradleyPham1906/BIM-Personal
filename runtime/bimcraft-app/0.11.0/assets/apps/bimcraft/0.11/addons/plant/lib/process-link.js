@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * process-link.js — Plant's side of the one living model (0.8 Track CH, CH.4). DOM-free. The shared engine is the host's synced copy of
- * lib/process (../../../process/). BimCraft's pipe runs (api.mep.runs()) and the equipment of the table are described to it; the process model
- * (a `cadcraft-process` block: the flowsheet and its links) is kept in the add-on's storage and travels as process.json; a P&ID in CadCraft or
+ * lib/process (../../../process/). World BIM Platform's pipe runs (api.mep.runs()) and the equipment of the table are described to it; the process model
+ * (a `cadcraft-process` block: the flowsheet and its links) is kept in the add-on's storage and travels as process.json; a P&ID in World BIM Platform or
  * Super reads the same block. What this side does: tie runs and equipment to the model's lines and units, work out the hydraulics of each line
  * from the run as drawn (length, bends, valves, size), and say what the P&ID should change when a pipe's size changed here.
  *

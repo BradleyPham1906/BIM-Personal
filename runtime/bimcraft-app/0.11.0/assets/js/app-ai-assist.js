@@ -23,7 +23,7 @@
  *     assist.guide · assist.history · assist.version()
  *
  * What an app may hand over, read at each use (the pattern of window.ccInputHooks):
- *   window.ccHistorySource = { steps() → [label, …] }     its undo list, oldest first (BimCraft and CadCraft do; without it the history has the
+ *   window.ccHistorySource = { steps() → [label, …] }     its undo list, oldest first (World BIM Platform and World BIM Platform do; without it the history has the
  *                                                         commands started through the shell and what assistants did)
  * What an add-on may hand over: globalThis.ccKnowledge = [{ id, index, read(path) → Promise<text> }] and the event 'cc-knowledge' (addons/knowledge-pack).
  * Words: shell.assist.* and shell.guide.* in assets/lang/shell.

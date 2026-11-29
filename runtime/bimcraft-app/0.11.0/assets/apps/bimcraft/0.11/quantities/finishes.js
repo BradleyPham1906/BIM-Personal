@@ -2,9 +2,9 @@
 /**
  * finishes.js — the ONE finishes model: what covers the floor, the walls and the ceiling of each room, and what that takes
  * (0.10 BK.29, BK.39, BK.47; session bk-r3-schedules-10). Host-free: imports only rules.js beside it, no DOM, one unit in and
- * the same unit out (BimCraft: mm, mm², mm³). Canonical in lib/quantities/, copied by `node tools/quantities/sync.mjs`.
+ * the same unit out (World BIM Platform: mm, mm², mm³). Canonical in lib/quantities/, copied by `node tools/quantities/sync.mjs`.
  *
- * THE DOCUMENT a project keeps (BimCraft: property set CadCraft_Finishes on IfcProject):
+ * THE DOCUMENT a project keeps (World BIM Platform: property set CadCraft_Finishes on IfcProject):
  *   { format: 'cadcraft-finishes', version: 1,
  *     finishes: [{ id, name, kind: 'tile' | 'sheet' | 'coat' | 'board', thickness, code?,
  *                  tile?: { length, width, joint, waste (percent) },            only for kind 'tile'
@@ -14,7 +14,7 @@
  *               from, to,            wall zone: a band between two heights above the floor, on …
  *               walls?: [wall key…], … these walls of the room (none = every wall of the room)
  *               area }…] }           floor or ceiling zone: a typed area, taken out of the room's own finish
- *   A room key and a wall key are the host's own stable names (BimCraft: GlobalIds).
+ *   A room key and a wall key are the host's own stable names (World BIM Platform: GlobalIds).
  *
  * WHAT IS MEASURED, AND HOW (stated in the schedules' note; the host shows FINISH_RULES through its language file):
  *   wall      each stretch of wall on the room's side: its length along the room × the height the finish covers, less the

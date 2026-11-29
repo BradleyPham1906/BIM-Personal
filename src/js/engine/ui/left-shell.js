@@ -38,8 +38,8 @@
     {sel:'[data-a3dasdel]',why:'removes a model, block or template the user added to the library, after asking'},
     /* __acad3dV141: the Analyze tab -- each driven by the V141 suite before it was claimed */
     {sel:'.a3d-railbtn[data-tab="analyze"]',why:'Analyze tab: every analysis, what it shows now, run it or open its settings'},
-    {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BimCraft mode: the whole BimCraft app beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
-    {sel:'[data-bca]',why:'BimCraft mode: send our model, bring BimCraft\'s model into ours, back to the tab before'},
+    {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BIM mode: production design beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
+    {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
     {sel:'[data-saact]',why:'Site analysis: Analyze site, the legend, a category\'s data and boards, the property line'},   /* __acad3dV164 */

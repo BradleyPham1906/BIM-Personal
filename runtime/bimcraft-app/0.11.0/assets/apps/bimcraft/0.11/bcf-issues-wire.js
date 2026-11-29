@@ -9,7 +9,7 @@ import { t } from './i18n.js';
 export function mountBcfIssuesWire(ctx) {
   const { ST, status, settingsDlg, fileHost, typedAuthor, accountName, keepAuthor } = ctx;
 
-  // Settings › BimCraft › Your name on issues: "From your account (<name>)" + "Use another name", or the typed name
+  // Settings › World BIM Platform › Your name on issues: "From your account (<name>)" + "Use another name", or the typed name
   ST.authorOther = false;
   function syncAuthorForm() {
     const box = settingsDlg && settingsDlg.querySelector('[data-bc-author-set]');

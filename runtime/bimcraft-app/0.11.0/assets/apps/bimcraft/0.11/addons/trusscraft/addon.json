@@ -17,8 +17,8 @@
     "files",
     "storage"
   ],
-  "description": "Timber roof trusses in BimCraft, PartCraft, ModelCraft and CadCraft: common, hip, girder with jacks and valley sets from a roof outline; cut, joint and stock lists; a jig layout drawn 1:1; your own loads, combinations, plate and species tables; a first member check in Problems. Not a substitute for engineered truss design or manufacturer sign-off.",
-  "author": "CadCraft",
+  "description": "Timber roof trusses in World BIM Platform, PartCraft, ModelCraft and World BIM Platform: common, hip, girder with jacks and valley sets from a roof outline; cut, joint and stock lists; a jig layout drawn 1:1; your own loads, combinations, plate and species tables; a first member check in Problems. Not a substitute for engineered truss design or manufacturer sign-off.",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "help": "./help/help.js",
   "default": "off"

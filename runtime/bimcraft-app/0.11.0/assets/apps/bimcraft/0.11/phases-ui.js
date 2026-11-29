@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * phases-ui.js — BimCraft's Phases section (0.8 EG.59, session bim_PART_2): a <details> under Tags in the left panel (ui.inc).
+ * phases-ui.js — World BIM Platform's Phases section (0.8 EG.59, session bim_PART_2): a <details> under Tags in the left panel (ui.inc).
  * The core is phases.js (DOM-free, tools/bimcraft-test/phases-test.mjs); every change is one undo step through IfcEditor.modelChange.
  *
  *   mountPhases(host) → { changed(), view(mode), state } | null without the box

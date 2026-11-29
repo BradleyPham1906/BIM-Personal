@@ -35,8 +35,8 @@ export function header14({ format, recordLength, count, scale, offset, min, max,
   hb.set([0x4c, 0x41, 0x53, 0x46], 0);                       // LASF
   dv.setUint16(6, wkt ? 16 : 0, true);                       // global encoding: bit 4 = WKT
   hb[24] = 1; hb[25] = 4;
-  hb.set(textBytes('CadCraft point clouds'), 26);            // system identifier (32)   i18n-ignore: file metadata
-  hb.set(textBytes('CadCraft pointcloud 1'), 58);            // generating software (32)   i18n-ignore: file metadata
+  hb.set(textBytes('World BIM Platform point clouds'), 26);            // system identifier (32)   i18n-ignore: file metadata
+  hb.set(textBytes('World BIM Platform pointcloud 1'), 58);            // generating software (32)   i18n-ignore: file metadata
   const now = new Date();
   dv.setUint16(90, Math.floor((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) - Date.UTC(now.getUTCFullYear(), 0, 1)) / 86400000) + 1, true); dv.setUint16(92, now.getUTCFullYear(), true);
   dv.setUint16(94, headerSize, true); dv.setUint32(96, off, true); dv.setUint32(100, all.length, true);
@@ -95,7 +95,7 @@ export async function exportLas(cloud, target, opts = {}) {
   const chunkSize = opts.chunkSize || 50000;
   const hb = header14({
     format: laz ? format | 128 : format, recordLength: L, count, scale: [sx, sy, sz], offset: [ox, oy, oz], min: absMin, max: absMax, wkt: cloud.meta.wkt || null,
-    vlrs: laz ? [{ user: LAZ_VLR.user, id: LAZ_VLR.recordId, desc: 'CadCraft LAZ', data: lazVlrPayload(format, L, { chunkSize }) }] : [],   // i18n-ignore: file metadata
+    vlrs: laz ? [{ user: LAZ_VLR.user, id: LAZ_VLR.recordId, desc: 'World BIM Platform LAZ', data: lazVlrPayload(format, L, { chunkSize }) }] : [],   // i18n-ignore: file metadata
   });
   // sink
   let write, writeAt = null, close;

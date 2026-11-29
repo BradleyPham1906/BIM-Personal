@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * wall-tools-ui.js — the wall tool on BimCraft's plan (0.9 WT.2 Draw, WT.3 Set and Modify, WT.4 Cut, WT.7 grid locks; FX.67; session
+ * wall-tools-ui.js — the wall tool on World BIM Platform's plan (0.9 WT.2 Draw, WT.3 Set and Modify, WT.4 Cut, WT.7 grid locks; FX.67; session
  * walls-09), through model-ui.js extend(). The recipes are lib/walls (dev/walls/, a byte copy) and the ops wall-tools.js; this file is the
  * clicks, the previews, the options and the Properties rows. Every change is one undo step and ends in the join solver.
  *
@@ -15,7 +15,7 @@
  *     side or a typed distance; Copy makes a parallel copy instead) · Box stretch (two corners, then from and to: every end inside moves) ·
  *     Align and lock (a reference wall face or grid line, then the wall to line up with it; Lock keeps it lined up).
  *   Properties of one wall: its locks (to a wall, to a grid line, an end to a grid line) with Unlock, and Lock to grid line.
- *   Settings › BimCraft › Walls: When a wall is split (joined | free ends) and Measure from (centre line | inside | outside: what the
+ *   Settings › World BIM Platform › Walls: When a wall is split (joined | free ends) and Measure from (centre line | inside | outside: what the
  *     Length field and the plan's wall dimensions read; the model bar's list next to Dimensions is the same setting).
  * Test hook: window.bimcraftWallTools = { state, opts }.
  */
@@ -405,12 +405,12 @@ export function mountWallTools(modelUi) {
   const showOpts = () => { polyRow.hidden = tool() !== 'wpoly'; arcRow.hidden = tool() !== 'warcc'; };
   A.root.addEventListener('click', () => setTimeout(showOpts), true);
   A.root.querySelector('[data-model-wallshape]')?.addEventListener('change', () => setTimeout(showOpts));
-  // the CadCraft icon set (DU.1) on the new buttons when it is loaded; the Bootstrap icon stays otherwise
+  // the World BIM Platform icon set (DU.1) on the new buttons when it is loaded; the Bootstrap icon stays otherwise
   const icons = () => { const set = globalThis.ccIconSet; if (!set?.node) return; for (const i of A.root.querySelectorAll('[data-ccic]')) { const n = set.node(i.dataset.ccic); if (n) { n.dataset.ccic = i.dataset.ccic; i.replaceWith(n); } } };
   icons(); globalThis.addEventListener?.('cc-icon-set', icons);
   for (const menu of A.root.querySelectorAll('[data-wall-tools], [data-wall-shapes]')) for (const b of menu.querySelectorAll('[data-mtool]')) b.addEventListener('click', () => { menu.open = false; });
 
-  // ---- Settings › BimCraft › Walls (decisions D2, D3) and the model bar's Measure from (one setting) ----
+  // ---- Settings › World BIM Platform › Walls (decisions D2, D3) and the model bar's Measure from (one setting) ----
   const fromSel = A.root.querySelector('[data-model-from]');
   const applyFrom = (v, save = true) => {
     if (!MEASURE_FROM.includes(v)) return;

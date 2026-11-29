@@ -3,7 +3,7 @@
  * slab-openings.js — shafts and vertical openings: one sketch that cuts floors, ceilings and roofs (0.10, session bk-tools-a-10).
  * No DOM: bin/test-bimcraft.mjs --toolsa runs it in Node. Plan millimetres in the sketch level's own axes.
  *
- * What a person makes is ONE thing, kept as an IfcGroup (ObjectType CadCraft.Shaft or CadCraft.VerticalOpening) with the property
+ * What a person makes is ONE thing, kept as an IfcGroup (ObjectType World BIM Platform.Shaft or World BIM Platform.VerticalOpening) with the property
  * set CadCraft_Shaft: Kind (shaft | vertical), Storey (the level it was sketched on), Points "x,y;…", and for a shaft BaseLevel,
  * TopLevel, BaseOffset, TopOffset; for a vertical opening Host (the GlobalId of the one floor, ceiling or roof it cuts).
  * What cuts is the schema's own form: an IfcOpeningElement for every element cut, IfcRelVoidsElement to that element (a roof is
@@ -36,7 +36,7 @@ import { outlineArea } from './quantities/rules.js';
 import { t as tr } from './i18n.js';
 
 export const SHAFT_PSET = 'CadCraft_Shaft', SLABOPEN_PSET = 'CadCraft_SlabOpening';
-export const SHAFT_TYPE = 'CadCraft.Shaft', VERTICAL_TYPE = 'CadCraft.VerticalOpening';
+export const SHAFT_TYPE = 'World BIM Platform.Shaft', VERTICAL_TYPE = 'World BIM Platform.VerticalOpening';
 const D2R = Math.PI / 180, PROUD = 10;
 const refuse = (key) => { throw Object.assign(new Error(key), { key }); };
 const safe = (w, cls) => { try { return ids(w.api, w.mid, cls); } catch (e) { return []; } };

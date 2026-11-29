@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * model-site-mass.js — a building mass from CivilCraft's site study, developed into a BimCraft building (0.7 LC.1 B2, session
+ * model-site-mass.js — a building mass from CivilCraft's site study, developed into a World BIM Platform building (0.7 LC.1 B2, session
  * `massing`). No DOM: bin/test-bimcraft.mjs --mass07 runs it in Node.
  *
  * CivilCraft's "Masses as IFC" (civilcraft/dev/ifc-massing.js) writes, per mass, an IfcBuilding with one IfcBuildingStorey per

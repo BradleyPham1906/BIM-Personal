@@ -36,7 +36,7 @@ const ROW = obj({
 }, ['id', 'match', 'basis', 'a1a3']);
 
 export function carbonTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in BimCraft.', { next: ['Open a model, then call this tool again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then call this tool again.'] }); return ed; };
   const W = () => { const ed = E(); return new ModelWriter(ed.W, ed.api, ed.mid); };
   const edit = async (label, op) => { try { return await env.apply(label, op); } catch (e) { throw new ToolError(e?.key ? 'invalid_argument' : 'failed', String(e?.key || e?.message || e), { next: ['Check the rows with carbon_factors_get.'] }); } };
   const problemsOut = (list) => list.slice(0, LIMIT).map((p) => ({ code: p.code, severity: p.severity, text: p.text, about: (p.about || []).slice(0, 10).map((a) => a.id) }));

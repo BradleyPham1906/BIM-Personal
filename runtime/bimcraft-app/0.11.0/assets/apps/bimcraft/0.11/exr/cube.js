@@ -88,7 +88,7 @@ const fmt = (v) => {
 };
 
 export function writeCube(lut) {
-  const out = ['# Written by CadCraft'];
+  const out = ['# Written by World BIM Platform'];
   if (lut.title) out.push('TITLE "' + String(lut.title).replace(/"/g, "'") + '"');
   if (lut.lut1d) out.push('LUT_1D_SIZE ' + lut.size1d);
   if (lut.lut3d) out.push('LUT_3D_SIZE ' + lut.size3d);

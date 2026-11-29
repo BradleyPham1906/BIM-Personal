@@ -16,7 +16,7 @@
  *     is set, and window gets 'cc-pen-hover' {x, y, tiltX, tiltY, altitude, azimuth, height?} for an app's own preview.
  *   - pressure and tilt to sketch tools: 'cc-pen-stroke' {phase: 'down' | 'move' | 'up', samples: [{x, y, pressure, width, tilt,
  *     altitude, azimuth, t}]} on window, coalesced samples included (getCoalescedEvents), and window.ccPen.widthFor(pressure, opts).
- *     Sketch tools (ModelCraft sketch, CadCraft freehand, MarkupCraft pen) take their line width and shading from it.
+ *     Sketch tools (ModelCraft sketch, World BIM Platform freehand, MarkupCraft pen) take their line width and shading from it.
  *   - the Pencil's double-tap and squeeze: NO web API exposes them. Apple's UIPencilInteraction / the Pencil Pro squeeze are native
  *     (UIKit) and reach neither Safari nor a WKWebView, so a plain browser on an iPad cannot see them; the Studio for iPad shell
  *     (IPAD, a 1.0 row) can forward them: it dispatches window 'cc-pencil' {detail: {kind: 'double-tap' | 'squeeze'}}, which this

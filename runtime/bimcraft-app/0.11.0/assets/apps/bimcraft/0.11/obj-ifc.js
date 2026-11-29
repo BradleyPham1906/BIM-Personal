@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * obj-ifc.js — a Wavefront OBJ file opened in BimCraft (0.8 SU.1055, session bim-08). Written from the OBJ format description
+ * obj-ifc.js — a Wavefront OBJ file opened in World BIM Platform (0.8 SU.1055, session bim-08). Written from the OBJ format description
  * (`v`, `f`, `o`, `g`, negative indices, `\` continuation); nothing is copied from another reader. Faces of any size are turned
  * into triangles (a fan), every `o` / `g` object becomes one mesh element (an IfcBuildingElementProxy with an
  * IfcTriangulatedFaceSet, step-ifc.js `solidsToIfc`) on one storey, and the result opens like any IFC: view, properties,

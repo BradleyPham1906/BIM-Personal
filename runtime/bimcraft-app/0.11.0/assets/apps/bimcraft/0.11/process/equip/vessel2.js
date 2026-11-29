@@ -6,7 +6,7 @@
  *       material chart curve (the caller's pairs [[A, B (MPa)], …] for the design temperature, from the book): Pa = 4B / (3 Do/t) (UG-28(c)); left of the curve
  *       Pa = 2 A E / (3 Do/t). The charts themselves are NOT built in (NEEDS A SOURCE: ASME II-D Subpart 3 charts).
  *   stiffeningRing({ Do, Ls, t, As, A })     the required moment of inertia of a ring, Is = Do² Ls (t + As/Ls) A / 14 (UG-29), and the available one for a given section.
- *   bodyProfile(spec)                        the revolved outline [r, z] (mm) of a vessel: shell and two heads; for a PartCraft body, a BimCraft equipment shape or a drawing.
+ *   bodyProfile(spec)                        the revolved outline [r, z] (mm) of a vessel: shell and two heads; for a PartCraft body, a World BIM Platform equipment shape or a drawing.
  *   nozzleOnBody(body, nozzle)               where a nozzle sits (position, axis) on the shell or a head, for placement.
  */
 export const NEEDS_SOURCE = 'ASME BPVC Section II Part D Subpart 3 (external-pressure charts, Figure G and the material charts) and UG-28 to UG-30; type the pairs [A, B] for the material and temperature yourself.';

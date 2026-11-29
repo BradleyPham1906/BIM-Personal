@@ -2,7 +2,7 @@
 /**
  * webm.js — writing a WebM video file from encoded frames (0.6 LC.10), our own, from the Matroska / EBML specifications
  * (IETF RFC 8794 EBML, RFC 9559 Matroska; WebM = the Matroska subset the WebM project names). Shared by ModelCraft and
- * BimCraft: canonical in modelcraft/dev/render/, byte-identical copy in bimcraft/dev/render/ (node tools/render/sync.mjs).
+ * World BIM Platform: canonical in modelcraft/dev/render/, byte-identical copy in bimcraft/dev/render/ (node tools/render/sync.mjs).
  * DOM-free and import-free: the page's encoder (the browser's own WebCodecs VideoEncoder, video.js) hands it frames, and the
  * Node test writes files that ffprobe reads back.
  *
@@ -76,7 +76,7 @@ const ID = {
 };
 
 export class WebmWriter {
-  constructor({ codec = 'V_VP9', width, height, fps = 30, app = 'CadCraft' } = {}) {
+  constructor({ codec = 'V_VP9', width, height, fps = 30, app = 'World BIM Platform' } = {}) {
     if (!['V_VP9', 'V_VP8', 'V_AV1'].includes(codec)) throw new Error('codec');
     if (!(width > 0 && height > 0)) throw new Error('size');
     this.codec = codec; this.width = width | 0; this.height = height | 0; this.fps = fps; this.app = String(app);

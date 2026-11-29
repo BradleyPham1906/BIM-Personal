@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * app-workspace.js — the workspace layout engine, one for every app (0.7 WS.6 + WS.17; plan docs/0.7-PART9.md, map
- * docs/apps/app-workspace.md, contributor guide getcadcraft/addons docs/LAYOUTS.md). Lifted from BimCraft's two layouts
+ * docs/apps/app-workspace.md, contributor guide getcadcraft/addons docs/LAYOUTS.md). Lifted from World BIM Platform's two layouts
  * (Doc's docked ribbon, drsurfbum/bimcraft-SDH F28, and the toolbox and info box) and made data-driven:
  *
  *   a LAYOUT  (`cadcraft-workspace` v1, app-workspace-format.js) says which building blocks go where — the built-ins
@@ -640,7 +640,7 @@ export function mountWorkspaces(A0) {
     if (sig === X.sig) return;
     X.sig = sig;
     const split = X.o.split || Math.ceil(groups.length / 2), visible = X.o.visible || 7;
-    // icons: "set" (Duncan) = the CadCraft icon set (app-workspace-icons.js: layered vectors, Full colour or Outline in the person's colour, Settings ›
+    // icons: "set" (Duncan) = the World BIM Platform icon set (app-workspace-icons.js: layered vectors, Full colour or Outline in the person's colour, Settings ›
     // Icons); a tool it has no drawing for gets Bootstrap Icons, then the app's own. Settings' "Each app's own drawings" keeps the app's for all.
     const mk = (id, compact) => {
       const b = tool(id, 'toolrows', compact);
@@ -708,7 +708,7 @@ export function mountWorkspaces(A0) {
     // an adapter's plain "panel" label names its LEFT panel's content (the ribbon layout's place); in the right panel it is "More panels"
     const panelLabel = () => (typeof pal.panel?.label === 'function' ? pal.panel.label(o.place) : o.place === 'right-panel' ? T('shell.ws.panel.right') : pal.panel?.label);
     const label = (n) => (n === 'panel' ? panelLabel() || T('shell.ws.panel') : named(pal[n]?.label) || n);
-    const dom = (n) => (n === 'panel' ? 'model' : n);   // the host panel's own content keeps the DOM name it had in BimCraft (tests, styles)
+    const dom = (n) => (n === 'panel' ? 'model' : n);   // the host panel's own content keeps the DOM name it had in World BIM Platform (tests, styles)
     if (labDock() && !o.rail && Array.isArray(o.stacks) && o.stacks.length) { mountStacks(o, host, pal, label, dom); return; }   // 0.11 UI.6 (lab): two true stacks
     o = { ...o, ...stacksToPalettes(o) };   // v2: two stacks fill the panel's upper palette and its tabs
     let upper = null;
@@ -913,7 +913,7 @@ export function mountWorkspaces(A0) {
   }
   function mountStatusbar(o) {
     const slot = el('span', { className: 'ws-status-slot' });
-    const cmd = o.command && !(editOn() && document.querySelector('[data-cmd-bar]')) ? dockedCommandLine({ t: T, app: A.app }) : null;   // UI.17 (lab only): an app with its own command bar (CadCraft) keeps that one, never two fields;   // 0.10 BK.34 (app-cmdline.js): the one docked command line: type anywhere, history on focus
+    const cmd = o.command && !(editOn() && document.querySelector('[data-cmd-bar]')) ? dockedCommandLine({ t: T, app: A.app }) : null;   // UI.17 (lab only): an app with its own command bar (World BIM Platform) keeps that one, never two fields;   // 0.10 BK.34 (app-cmdline.js): the one docked command line: type anywhere, history on focus
     const bar = el('footer', { className: 'ws-statusbar ws-block', 'data-ws-blk': 'statusbar' }, cmd, el('span', { className: 'ws-layout-label' }, layoutName(cur.layout)), el('span', { 'data-ws-selection': '' }), slot);
     if (o.tearOff) bar.append(menuButton({ t: T, label: T('shell.ws.status.menu'), backLabel: T('shell.ws.status.back'), isOpen: () => !!sbPop?.isOpen(),
       open: () => { if (!sbOpen()) say(T('shell.ws.tear.blocked'), true); }, back: () => sbPop?.back() }));

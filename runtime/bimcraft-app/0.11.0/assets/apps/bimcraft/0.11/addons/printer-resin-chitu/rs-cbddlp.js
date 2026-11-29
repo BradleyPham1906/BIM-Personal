@@ -153,7 +153,7 @@ export function assembleChitu(sliced, meta, c) {
   const platZ = num(pr.mm && pr.mm[2], count * layerH);
   const grams = num(meta.volumeMl) * num(rs.density, 1.1);
   const cost = grams / 1000 * num(rs.price);
-  const machine = String(pr.type || pr.name || pr.id || 'CadCraft').replace(/[^\x20-\x7e]/g, '?').slice(0, 64);   // 7-bit ASCII, not nul-terminated
+  const machine = String(pr.type || pr.name || pr.id || 'World BIM Platform').replace(/[^\x20-\x7e]/g, '?').slice(0, 64);   // 7-bit ASCII, not nul-terminated
 
   const large = encodeRle15(previewWords(sliced, LARGE[0], LARGE[1]));
   const small = encodeRle15(previewWords(sliced, SMALL[0], SMALL[1]));

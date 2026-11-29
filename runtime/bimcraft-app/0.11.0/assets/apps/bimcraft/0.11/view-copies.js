@@ -15,7 +15,7 @@
  *            'linked' it shows the view it was made from with everything that view has: one set of annotations and settings
  *     range  own copies only. Plans and ceiling plans: { cut, top, bottom, depth, scale, detail, crop, underlay, hiddenClasses,
  *            hiddenGuids, template }; elevations and sections: { detail, scale, crop } (projected-views.js's record)
- * BimCraft before 0.9 reads only entries with a top-level crop as callouts, so it skips copies (they have none) and opens the file.
+ * World BIM Platform before 0.9 reads only entries with a top-level crop as callouts, so it skips copies (they have none) and opens the file.
  *
  *   readCopies(w) → [{ id, name, of, base, mode, range }]
  *   copyRoot(copies, callouts, id, { levels: Set, sections: Set }) → { kind: 'plan'|'rcp'|'elevation'|'section', ref, chain } | null

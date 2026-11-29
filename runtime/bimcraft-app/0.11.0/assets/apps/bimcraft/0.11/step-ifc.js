@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * step-ifc.js — a STEP file (AP203 / AP214 / AP242: a part, equipment or a supplier's model) opened in BimCraft (0.7 D7.26,
+ * step-ifc.js — a STEP file (AP203 / AP214 / AP242: a part, equipment or a supplier's model) opened in World BIM Platform (0.7 D7.26,
  * session part-08). cc-step (./step/, a copy of lib/step/ written only by tools/step/sync.mjs) reads it as triangles in
  * millimetres; this turns them into a small IFC4 file — one IfcBuildingElementProxy per placed solid, its body an
- * IfcTriangulatedFaceSet, on one storey — which BimCraft then opens like any IFC (view, properties, sections, measure, place
+ * IfcTriangulatedFaceSet, on one storey — which World BIM Platform then opens like any IFC (view, properties, sections, measure, place
  * it in a model, save it as IFC). DOM-free; untrusted input (cc-step's caps, errors with `code` step.err.*).
  *
  *   stepToIfc(bytes, { name }) → { text (IFC4 STEP), read (cc-step's read: schema, solids, notes, counts) }
@@ -77,7 +77,7 @@ export function solidsToIfc(solids, { title: name = 'Model', tag = 'STEP', note 
     elems.push(add('IFCBUILDINGELEMENTPROXY(' + str(guid()) + ',' + owner + ',' + str(label) + ",'" + note + "',$," + place(pSto) + ',' + shape + ',$,$)'));
   });
   add('IFCRELCONTAINEDINSPATIALSTRUCTURE(' + str(guid()) + ',' + owner + ',$,$,(' + elems.join(',') + '),' + sto + ')');
-  const text = ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');", 'FILE_NAME(' + str(title + '.ifc') + ",'',(''),(''),'CadCraft BimCraft (from " + from + ")','','');",   // i18n-ignore: file header (data)
+  const text = ['ISO-10303-21;', 'HEADER;', "FILE_DESCRIPTION(('ViewDefinition [ReferenceView]'),'2;1');", 'FILE_NAME(' + str(title + '.ifc') + ",'',(''),(''),'World BIM Platform (from " + from + ")','','');",   // i18n-ignore: file header (data)
     "FILE_SCHEMA(('IFC4'));", 'ENDSEC;', 'DATA;', ...lines, 'ENDSEC;', 'END-ISO-10303-21;', ''].join('\n');
   return text;
 }

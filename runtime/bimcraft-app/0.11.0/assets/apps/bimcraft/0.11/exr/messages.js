@@ -14,8 +14,8 @@ export const MESSAGES = {
   // EXR (exr.js)
   'ccexr.not_exr': 'This is not an OpenEXR image.',
   'ccexr.damaged': 'This EXR image is damaged: {reason}.',
-  'ccexr.too_big': 'This EXR image is larger than CadCraft reads ({what}).',
-  'ccexr.unsupported': 'This EXR image uses something CadCraft does not read yet: {what}.',
+  'ccexr.too_big': 'This EXR image is larger than World BIM Platform reads ({what}).',
+  'ccexr.unsupported': 'This EXR image uses something World BIM Platform does not read yet: {what}.',
   'ccexr.unsupported.version': 'file format version {version}',
   'ccexr.unsupported.deep': 'deep data',
   'ccexr.unsupported.compression': '{name} compression',
@@ -44,7 +44,7 @@ export const MESSAGES = {
   'ccexr.hdr.size': 'its size line is missing or impossible',
   'ccexr.hdr.short': 'it ends before the last row of pixels',
   'ccexr.hdr.run': 'a row of pixels does not unpack',
-  'ccexr.hdr.too_big': 'This HDR image is larger than CadCraft reads ({n} million pixels).',
+  'ccexr.hdr.too_big': 'This HDR image is larger than World BIM Platform reads ({n} million pixels).',
 
   // .cube LUTs (cube.js)
   'ccexr.cube.damaged': 'This .cube colour table is damaged: {reason}.',

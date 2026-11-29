@@ -2,7 +2,7 @@
 /* i18n-ignore-file: the sentences here are the English fallback for a host with no catalog (keys audit.*, iface.*, verify.* in the host language file say the same) and file-format values */
 /**
  * interfaces.js: LOD 350 interface rules between disciplines, host-free (0.10 booklet row BK.20, session bk-r3-checks-10).
- * No imports, no DOM. Synced byte-identical into <app>/dev/modelaudit/ (BimCraft, DetailCraft) by tools/modelaudit/sync.mjs; each
+ * No imports, no DOM. Synced byte-identical into <app>/dev/modelaudit/ (World BIM Platform, DetailCraft) by tools/modelaudit/sync.mjs; each
  * host has a thin adapter that reads ITS model into the plain shapes below. Millimetres.
  *
  * LOD 350 is where an element shows how it meets its neighbours. The rules here check the two interfaces a designer coordinates:
@@ -12,7 +12,7 @@
  *   2. service penetrations: a pipe, duct, cable tray or conduit that crosses a wall or slab has an opening or sleeve there.
  * Findings are reported per discipline pair (architecture | structure, plumbing | architecture …) as advisory Problems.
  *
- * THE LIMITS ARE DATA and CadCraft's own starting values, not taken from a standard (INTERFACE_LIMITS.note says so): a host or an
+ * THE LIMITS ARE DATA and World BIM Platform's own starting values, not taken from a standard (INTERFACE_LIMITS.note says so): a host or an
  * office overrides them (mergeInterfaceLimits).
  *
  *   openingRules(walls, openings, limits) → [finding]
@@ -28,7 +28,7 @@
  *   INTERFACE_CODES, interfaceWords(key, vars)
  */
 export const INTERFACE_LIMITS = Object.freeze({
-  note: 'CadCraft starting values, not a standard: set them to your project\'s rules.',
+  note: 'World BIM Platform starting values, not a standard: set them to your project\'s rules.',
   lintelOver: 1000,       // an opening wider than this needs a lintel / header (element or note); a common single door is under it
   edge: 0,                // an opening may come this close to its wall's end
   head: 0,                // … and this close to its wall's top

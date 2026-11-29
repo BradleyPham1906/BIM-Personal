@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * assets-bim-live-ui.js — the Live feed part of BimCraft's Assets tab (0.7 LC.12 item 4, session bim-ops): readings from the
+ * assets-bim-live-ui.js — the Live feed part of World BIM Platform's Assets tab (0.7 LC.12 item 4, session bim-ops): readings from the
  * person's own MQTT broker (over WebSockets) or an HTTP endpoint they poll, straight from the browser, into the session's
  * sensor store (assets-bim-sensors-ui.js SENSORS). Nothing connects until Connect is clicked; nothing passes through our
  * server; the password or token is read from its box at Connect, handed to the client and the box cleared — it is never

@@ -228,7 +228,7 @@ export const CALCS = [
     input: { id: 'C1', kind: 'jetfire', at: { x: 10, y: 20, z: 2 }, params: { mdot: 5, dHc: 50e6, chi: 0.2, levels: [4700, 12500] } },
     async run(i) {
       const C = await import('./safety/consequence.js'), Z = await import('./safety/zones.js'); const r = C.runCase(i), gj = Z.siteGeoJson(r.zones, { name: 'consequence ' + (i.id || '') });
-      return { lines: flatten({ results: r.results, zones: r.zones.map((z) => ({ id: z.id, type: z.type, r: z.r })) }).concat([{ k: 'site plan (CivilCraft GeoJSON features)', v: String(gj.features.length) }, { k: '3D volumes (BimCraft)', v: String(C.to3D(r.zones).length) }]),
+      return { lines: flatten({ results: r.results, zones: r.zones.map((z) => ({ id: z.id, type: z.type, r: z.r })) }).concat([{ k: 'site plan (CivilCraft GeoJSON features)', v: String(gj.features.length) }, { k: '3D volumes (World BIM Platform)', v: String(C.to3D(r.zones).length) }]),
         problems: fromEngine(r.problems), zones: r.zones, geojson: JSON.stringify(gj), dxf: Z.siteDxf(r.zones) };
     } },
   { id: 'area', group: 'safety', rows: ['CH.17'], title: 'Hazardous area classification (zones from release sources)',
@@ -241,7 +241,7 @@ export const CALCS = [
       }
       const cl = A.classify(A.cleanSources(srcs));
       const lines = cl.zones.map((z) => ({ k: z.id + (z.tag ? ' ' + z.tag : ''), v: `${z.zone}, radius ${z.extent ? +z.extent.toPrecision(4) : 0} m (${z.extentFrom})` }));
-      lines.push({ k: 'plan shapes (CadCraft layers AREA-ZONE*)', v: String(A.planShapes(cl.zones).length) }, { k: 'section shapes', v: String(A.sectionShapes(cl.zones, i.section || {}).length) }, { k: '3D volumes (BimCraft)', v: String(A.volumes(cl.zones).length) });
+      lines.push({ k: 'plan shapes (World BIM Platform layers AREA-ZONE*)', v: String(A.planShapes(cl.zones).length) }, { k: 'section shapes', v: String(A.sectionShapes(cl.zones, i.section || {}).length) }, { k: '3D volumes (World BIM Platform)', v: String(A.volumes(cl.zones).length) });
       return { lines, problems: pre.concat(fromEngine(cl.problems), cl.notes.map((n) => prob('area.note', 'info', n))), zones: cl.zones };
     } },
   { id: 'inventory', group: 'safety', rows: ['CH.18'], title: 'Chemical inventory, SDS gaps, compatibility and thresholds',

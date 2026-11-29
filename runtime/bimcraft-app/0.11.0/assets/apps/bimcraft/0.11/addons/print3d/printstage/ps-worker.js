@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * ps-worker.js — CadCraft basic's slicer on a worker thread (roadmap PS.10), so the page stays alive while a big plate is sliced. No DOM.
+ * ps-worker.js — World BIM Platform basic's slicer on a worker thread (roadmap PS.10), so the page stays alive while a big plate is sliced. No DOM.
  * Loaded as a module worker by ps-engines.js (`new Worker(url, { type: 'module' })`); the same file's `handle` runs in Node for the test.
  *
  *   page → worker   { cmd: 'slice', manifoldUrl, tris: Float64Array (9 numbers a triangle, mm), job }

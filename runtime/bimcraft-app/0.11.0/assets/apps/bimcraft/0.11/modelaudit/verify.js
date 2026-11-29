@@ -10,7 +10,7 @@
  *
  *   unverified  →  checked  →  field-verified          (any step back is allowed too: a record is what a person says now)
  *
- * THE STORED RECORD (a host keeps it on the element; BimCraft: property set VERIFY_PSET on the IFC element, every value a plain text
+ * THE STORED RECORD (a host keeps it on the element; World BIM Platform: property set VERIFY_PSET on the IFC element, every value a plain text
  * property other programs can read):
  *   State        'unverified' | 'checked' | 'field-verified'
  *   By           who checked or measured it ('' for unverified)

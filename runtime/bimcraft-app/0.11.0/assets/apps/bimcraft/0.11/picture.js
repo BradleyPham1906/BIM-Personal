@@ -4,7 +4,7 @@
  * picture.js — pictures as backgrounds (0.8 D8.8, session d88_PART_3; canonical in lib/picture, rule 39: a host carries a byte copy, nobody edits a copy).
  * A PNG, JPEG or WebP placed under a 2D drawing: sized by two picked points and a distance, moved, turned, faded and locked. DOM-free, no
  * imports. Plan millimetres, anticlockwise angles in degrees, the picture's position is its CENTRE (so turning and fading stay in place).
- * The host owns drawing it (canvas), saving it (BimCraft: IfcAnnotation + CadCraft_Picture) and the words; the keys are neutral (pic.*).
+ * The host owns drawing it (canvas), saving it (World BIM Platform: IfcAnnotation + CadCraft_Picture) and the words; the keys are neutral (pic.*).
  *
  *   sniff(bytes) → { kind: 'png'|'jpeg'|'webp', mime, w, h } | null        the type and pixel size from the header alone
  *   makePicture({ name, mime, w, h, x, y, mmPerPx, angle, opacity, locked, scaled, hidden }) → picture (clean numbers; defaults: 20 m wide at (0, 0))

@@ -33,7 +33,7 @@
  * space is part of the storey with its number in the mass's building, counted from the lowest (floor 3 on the third level);
  * a floor above the last level the model has is part of the top level (the space's own placement still stands at the floor's
  * height). Keeping an option never adds levels: several options with other floor counts would fight over them. Developing does.
- * BimCraft's rooms and areas are told apart by their own psets (CadCraft_Room, CadCraft_Area), so floor spaces are neither.
+ * World BIM Platform's rooms and areas are told apart by their own psets (CadCraft_Room, CadCraft_Area), so floor spaces are neither.
  * In a file ModelCraft or CivilCraft wrote, every option arrives with its floor spaces; they stay until one is made current.
  */
 import { op } from './model-ops.js';
@@ -140,7 +140,7 @@ function cleanSpec({ set = '', name = '', pts = [], floors = 1, floorHeight = 32
   const n = Math.round(Number(floors)), fh = Number(floorHeight);
   if (P0.length < 3 || Math.abs(area(P0)) < 1e4 || !(n >= 1) || n > LIMITS.floors || !(fh >= 1000) || fh > 20000) refuse('model.err.mass.shape');
   const fa = Array.isArray(floorAreas_m2) && floorAreas_m2.length === n && floorAreas_m2.every((a) => Number.isFinite(a) && a >= 0) ? floorAreas_m2.map(Number) : null;
-  return { set, name, P: area(P0) < 0 ? P0.slice().reverse() : P0, n, fh, use, current: !!current, fa, volume: Number(volume_m3) > 0 ? Number(volume_m3) : 0, simplified: !!simplified, source: clean(source, 40) || 'BimCraft' };
+  return { set, name, P: area(P0) < 0 ? P0.slice().reverse() : P0, n, fh, use, current: !!current, fa, volume: Number(volume_m3) > 0 ? Number(volume_m3) : 0, simplified: !!simplified, source: clean(source, 40) || 'World BIM Platform' };
 }
 function addIn(w, { set, name, P, n, fh, use, current, fa, volume, simplified, source }) {
   const bid = ids(w.api, w.mid, 'IFCBUILDING')[0];

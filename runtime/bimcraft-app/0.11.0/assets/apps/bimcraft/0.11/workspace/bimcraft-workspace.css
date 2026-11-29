@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* BimCraft's own parts inside the shell's workspace blocks (workspace-bimcraft.js; the blocks themselves: assets/css/app-workspace.css).
+/* World BIM Platform's own parts inside the shell's workspace blocks (workspace-bimcraft.js; the blocks themselves: assets/css/app-workspace.css).
    Doc's Properties and Project Browser look (drsurfbum/bimcraft-SDH F28), the wall workflow (F28-B), the Draw bar's controls when a layout
    moves them into a slot. Scope: a page with a layout on, or a panels window holding the palettes. */
 :is(body.ws-on, :where(.shell-pw:has(.ws-palettes))) .bc-pb { padding: 0; border: 0; }

@@ -402,7 +402,7 @@
     var sig = appBar.clientWidth + '|' + appBar.querySelectorAll('[hidden]').length + '|' + appBar.children.length + '|' + appBar.textContent.length + '|' + (root.classList.contains('cc-phone') ? 1 : 0) + '|' + (root.getAttribute('data-ui-size') || '') + '|' + (root.style.getPropertyValue('--shell-ui') || '');
     if (sig === barSig) return;
     root.classList.remove('cc-bar-narrow', 'cc-bar-tight');
-    // 0.9 FX.89 (owner 2026-11-06, CadCraft at ~1330 px: Help sat on top of the Lab badge): the bar's name block shrinks instead of the bar
+    // 0.9 FX.89 (owner 2026-11-06, World BIM Platform at ~1330 px: Help sat on top of the Lab badge): the bar's name block shrinks instead of the bar
     // overflowing, so scrollWidth alone said "fits". Crowded = the bar overflows, the name block is clipped, or two neighbours overlap.
     var crowded = function () {
       if (appBar.scrollWidth > appBar.clientWidth + 1) return true;
@@ -673,7 +673,7 @@
         seen: function () { return P.seen; },
         down: function () { return penDown; },
         state: function () { return Object.assign({ at: penAt }, last); },
-        // 0.11 SU.1807: would the palm rule drop this touch? (an app's own window listener that takes fingers first, e.g. CadCraft's
+        // 0.11 SU.1807: would the palm rule drop this touch? (an app's own window listener that takes fingers first, e.g. World BIM Platform's
         // finger crosshair, asks and leaves it to the rule below; nothing else changes)
         palm: function (e) { return !!(e && e.pointerType === 'touch' && P.seen && P.palm && (penDown || now() - penAt < PALM_MS || palmSized(e))); },
         prefs: function () { return Object.assign({}, P); },

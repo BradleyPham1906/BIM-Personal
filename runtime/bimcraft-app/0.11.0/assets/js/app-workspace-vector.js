@@ -10,7 +10,7 @@
  *   toolpalette  the left palettes: "Basic" = a fixed-order icon grid of the tools every drawing program puts first (BASIC), and
  *                "Tool Sets" = a row of set icons over the chosen set's tools as icon + name rows (the toolbox's groups, all of them).
  *
- * Icons are the CadCraft set (app-workspace-icons.js), drawn by us, never another program's artwork: the layout copies WHERE things
+ * Icons are the World BIM Platform set (app-workspace-icons.js), drawn by us, never another program's artwork: the layout copies WHERE things
  * are, not how they are drawn. Map: docs/apps/app-workspace.md § Vector.
  */
 import { shapeMenus } from './app-workspace-tools.js';
@@ -58,7 +58,7 @@ export const SKETCH_BY_ID = { 'app.help': 'help', 'app.palette': 'help', 'app.se
  * The Rhino menu set (0.9 RH.1, 2026-11-09, a first-time visitor's ask): File Edit View Curve Surface Solid Mesh Dimension Transform Tools
  * Analyze Render Panels Help, for people who model with curves, surfaces and solids and drive it from a command line. Same rule again: every
  * command under ONE menu. The registry group files most; RHINO_BY_ID files single commands (a boolean is Solid, a measure is Analyze), and
- * RHINO_BY_LAST catches the same verb in any app (move / rotate / mirror / array = Transform) so CadCraft and BimCraft fill it without a table.
+ * RHINO_BY_LAST catches the same verb in any app (move / rotate / mirror / array = Transform) so World BIM Platform and World BIM Platform fill it without a table.
  */
 export const RHINO_ORDER = ['file', 'edit', 'view', 'curve', 'surface', 'solid', 'mesh', 'dimension', 'transform', 'tools', 'analyze', 'render', 'panels', 'help'];
 export const RHINO_BY_GROUP = {
@@ -131,7 +131,7 @@ export const BASIC_RHINO = ['select', 'line', 'polyline', 'circle', 'arc', 'rect
 
 const pretty = (s) => { const w = String(s || '').replace(/[-_]+/g, ' '); return w.charAt(0).toUpperCase() + w.slice(1); };
 
-/** The icon of a tool button in `mode` 'set' (the CadCraft set, Bootstrap Icons for what it lacks) or the app's own drawing. */
+/** The icon of a tool button in `mode` 'set' (the World BIM Platform set, Bootstrap Icons for what it lacks) or the app's own drawing. */
 export function setIcon(b, id, label, on = true) {
   if (b.firstChild && iconsWired()) {   // 0.10 UI.14 (lab builds): the set in every layout, whatever `on` says; Bootstrap only when nothing is drawn (logged)
     const cur = b.firstChild, bi = [...(cur.classList || [])].find((c) => c.startsWith('bi-')) || '';

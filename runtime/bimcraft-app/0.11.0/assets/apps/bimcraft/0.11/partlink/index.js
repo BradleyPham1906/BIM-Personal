@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * cc-partlink: the link between a BIM element and a part (0.10 BK.179 / SU.1814, session bim-part-link-10). Host-free: no DOM, no three.js,
- * no app imports. BimCraft (and, later, SuperCad's window) sends an element; PartCraft (or ModelCraft) opens it as a part with the building
- * around it, read-only; saving there sends back an UPDATE that BimCraft shows as "changed" until the person accepts or rejects it.
+ * no app imports. World BIM Platform (and, later, SuperCad's window) sends an element; PartCraft (or ModelCraft) opens it as a part with the building
+ * around it, read-only; saving there sends back an UPDATE that World BIM Platform shows as "changed" until the person accepts or rejects it.
  * docs/0.10-sessions/bim-part-link-10-spike.md says what the two kinds of model differ in and what the link carries.
  *
  * Frames. A package's geometry is in the ELEMENT'S OWN FRAME: millimetres, Z up, origin at the element's placement (its IfcLocalPlacement,
@@ -22,7 +22,7 @@
  *   cleanPrism(p) · cleanSolid(s) · mapPrism(p, f)      (0.11 SU.1814, su-finish-11) a body as IFC's own solids: a prism (a profile extruded), or a
  *                                                     `csg` list (a base prism, then prisms added or cut in order). Untrusted; null when not usable.
  *   A package may carry `geometry.prism` (the element IS a straight prism); an update may carry `solid` (the part's history as prisms), so
- *   BimCraft can write extrusions and Boolean results instead of a mesh. The mesh always travels too: it is what is compared and the fallback.
+ *   World BIM Platform can write extrusions and Boolean results instead of a mesh. The mesh always travels too: it is what is compared and the fallback.
  */
 
 export const FORMAT = 'cadcraft-part-link';
@@ -305,7 +305,7 @@ export function cleanSolid(s) {
   return { kind: 'csg', steps };
 }
 
-// ---------------------------------------------------------------- the package BimCraft sends
+// ---------------------------------------------------------------- the package World BIM Platform sends
 const text = (v, n = LIMITS.text) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n);
 const LINK_RE = /^[A-Za-z0-9_-]{8,64}$/;
 export const isLinkId = (s) => typeof s === 'string' && LINK_RE.test(s);
@@ -326,9 +326,9 @@ export function makePackage({ link, source, mesh, context = [], omitted = 0, pri
   if (!s.triangles) fail('partlink.err.empty');
   return {
     format: FORMAT, version: VERSION, link, sentAt: now,
-    ...(Number.isInteger(rev) && rev > 0 ? { rev } : {}),   // 0.11: the last revision BimCraft took on this link, so a second send (or the other app) counts on from it
+    ...(Number.isInteger(rev) && rev > 0 ? { rev } : {}),   // 0.11: the last revision World BIM Platform took on this link, so a second send (or the other app) counts on from it
     source: {
-      app: text(source.app || 'BimCraft', 40), file: text(source.file), globalId: text(source.globalId, 64), ifcClass: text(source.ifcClass, 64), name: text(source.name),
+      app: text(source.app || 'World BIM Platform', 40), file: text(source.file), globalId: text(source.globalId, 64), ifcClass: text(source.ifcClass, 64), name: text(source.name),
       typeName: text(source.typeName), storey: text(source.storey), placement: source.placement.map(Number), unit: 'mm',
     },
     geometry: { mesh: encodeMesh(mesh), hash: meshHash(mesh), volume: s.volume, closed: s.closed, box: s.box, ...(cleanPrism(prism) ? { prism: cleanPrism(prism) } : {}) },
@@ -366,7 +366,7 @@ export function readPackage(raw) {
 }
 
 // ---------------------------------------------------------------- the update PartCraft sends back
-/** from: { app, part, file? }; baseHash = the package's geometry hash this update was made from (BimCraft knows if the element moved on since). */
+/** from: { app, part, file? }; baseHash = the package's geometry hash this update was made from (World BIM Platform knows if the element moved on since). */
 export function makeUpdate({ link, rev, mesh, from = {}, baseHash = '', note = '', solid = null, now = new Date().toISOString() }) {
   if (!isLinkId(link)) fail('partlink.err.link');
   if (!Number.isInteger(rev) || rev < 1) fail('partlink.err.rev');
@@ -400,7 +400,7 @@ export function readUpdate(raw) {
 /** The `bimLink` a part file carries (untrusted): { link, globalId, name, ifcClass, file, hash, rev } or null. The geometry and the building around it are NOT in the file: they wait in the store. */
 export function readRef(raw) {
   if (!raw || typeof raw !== 'object' || !isLinkId(raw.link) || !text(raw.globalId, 64)) return null;
-  const prism = cleanPrism(raw.prism);   // 0.11: the element as BimCraft sent it, when it was a straight prism (what a part's history builds on)
+  const prism = cleanPrism(raw.prism);   // 0.11: the element as World BIM Platform sent it, when it was a straight prism (what a part's history builds on)
   return { link: raw.link, globalId: text(raw.globalId, 64), name: text(raw.name), ifcClass: text(raw.ifcClass, 64), file: text(raw.file), hash: text(raw.hash, 32), rev: Number.isInteger(raw.rev) && raw.rev >= 0 ? raw.rev : 0, ...(prism ? { prism } : {}) };
 }
 /** The ref for a package just opened as a part. */
@@ -409,7 +409,7 @@ export const refFromPackage = (pkg) => ({ link: pkg.link, globalId: pkg.source.g
 export function zUpToYUp(p) { const o = new Float64Array(p.length); for (let i = 0; i < p.length; i += 3) { o[i] = p[i]; o[i + 1] = p[i + 2]; o[i + 2] = -p[i + 1]; } return o; }
 export function yUpToZUp(p) { const o = new Float64Array(p.length); for (let i = 0; i < p.length; i += 3) { o[i] = p[i]; o[i + 1] = -p[i + 2]; o[i + 2] = p[i + 1]; } return o; }
 
-// ---------------------------------------------------------------- the state of each link (BimCraft's side)
+// ---------------------------------------------------------------- the state of each link (World BIM Platform's side)
 /**
  * sent → changed (an update arrived: the element is marked) → accepted (the person took it; the model changed) | rejected (kept as it was).
  * A new update for a link that is still `changed` replaces the older one. An update whose baseHash is not the element's present hash is `stale`
@@ -456,11 +456,11 @@ export class LinkBook {
 
 /** The rows of the element's CadCraft_PartLink property set (kept in the IFC; the pending update is not: it waits in the store). */
 export function psetRows(rec) {
-  return [['LinkId', rec.link], ['Status', rec.state], ['Revision', rec.rev || 0], ['Source', rec.from || 'BimCraft'], ['Hash', rec.hash || '']];
+  return [['LinkId', rec.link], ['Status', rec.state], ['Revision', rec.rev || 0], ['Source', rec.from || 'World BIM Platform'], ['Hash', rec.hash || '']];
 }
 
 // ---------------------------------------------------------------- where it waits between the two pages
-/** kinds: 'package' (link → package), 'update' (link → newest update, waiting), 'pending' (link → the update BimCraft took and shows as changed, until accepted or rejected), 'book' (name → rows). Values are plain JSON. */
+/** kinds: 'package' (link → package), 'update' (link → newest update, waiting), 'pending' (link → the update World BIM Platform took and shows as changed, until accepted or rejected), 'book' (name → rows). Values are plain JSON. */
 export function memoryStore() {
   const m = { package: new Map(), update: new Map(), book: new Map(), pending: new Map() };
   return {
@@ -500,7 +500,7 @@ export function openChannel(BC = globalThis.BroadcastChannel, name = 'cadcraft-p
   const ch = new BC(name);
   return { post: (msg) => ch.postMessage(msg), on: (fn) => { ch.onmessage = (e) => fn(e.data); }, close: () => ch.close() };
 }
-/** Take every update waiting for a link BimCraft knows, oldest revision first (the store keeps only the newest per link). */
+/** Take every update waiting for a link World BIM Platform knows, oldest revision first (the store keeps only the newest per link). */
 export async function takeUpdates(store, book, { currentHash = () => null } = {}) {
   const out = [];
   for (const link of await store.keys('update')) {

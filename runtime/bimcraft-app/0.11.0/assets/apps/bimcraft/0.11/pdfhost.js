@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — pdf.js option names and errors for developers. */
 /**
- * pdfhost.js — CadCraft's door to pdf.js (0.7 D7.24). A PDF is untrusted input: it is opened with eval and scripting off
+ * pdfhost.js — World BIM Platform's door to pdf.js (0.7 D7.24). A PDF is untrusted input: it is opened with eval and scripting off
  * (`isEvalSupported: false, enableScripting: false`, no XFA, no annotation layer), as MarkupCraft does, and read only for its
  * drawing: pages, vector shapes, text, optional-content layers, a picture of the page.
  *

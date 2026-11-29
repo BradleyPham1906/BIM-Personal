@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * hosts/bim.js — the BimCraft adapter of the Scan to BIM add-on (0.9 SU.1132; copied to bimcraft/dev/addons/scanbim/host.js by tools/scanbim/sync.mjs).
+ * hosts/bim.js — the World BIM Platform adapter of the Scan to BIM add-on (0.9 SU.1132; copied to bimcraft/dev/addons/scanbim/host.js by tools/scanbim/sync.mjs).
  * The cloud is the Point clouds add-on's (window.ccPointCloud: .cloud the engine cloud, .placement() = { T, how }, see lib/pointcloud-hosts/NOTES.md), read only.
- * Plan millimetres = (file metre + T - cloud.origin) * 1000 in x, y and z: the scene BimCraft's viewer shows, which for a cloud that overlaps the model ('model') is the file's own coordinates.
+ * Plan millimetres = (file metre + T - cloud.origin) * 1000 in x, y and z: the scene World BIM Platform's viewer shows, which for a cloud that overlaps the model ('model') is the file's own coordinates.
  *
  *   detect(api, { t }) → host | null
  *   host.cloudInfo() → { name, count, how, off: [x, y, z] metres } | null          the open cloud, or null (Point clouds off or no cloud built)

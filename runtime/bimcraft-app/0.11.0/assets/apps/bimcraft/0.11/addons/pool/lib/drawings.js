@@ -3,7 +3,7 @@
  * drawings.js — the plan and the long section of a pool as plain 2D entities (0.11 POOL.1 / POOL.3). Host-free; millimetres, y up.
  *   { type: 'line', layer, a: [x, y], b: [x, y] } · { type: 'poly', layer, pts: [[x, y]…], closed } · { type: 'text', layer, at, h, s, ha } ·
  *   { type: 'dim', layer, p1, p2, loc, rot }
- * CadCraft's host turns them into real entities; the panel draws the same list as its preview.
+ * World BIM Platform's host turns them into real entities; the panel draws the same list as its preview.
  */
 import { floorZ } from './build.js';
 import { edges, offset, longestAtY } from './plan.js';

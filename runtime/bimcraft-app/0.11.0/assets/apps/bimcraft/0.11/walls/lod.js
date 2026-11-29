@@ -5,7 +5,7 @@
  * in it is about walls, so the LOD framework on every element (BK.13) can use it as it is.
  *
  * THE STORED FIELD (for BK.13 to reuse): `lod`, a whole number, one of LOD_SCALE (100, 200, 300, 350, 400, 500). No field = not set
- * (never 0, never null, never a string). On a wall type it is a field of the type's recipe (BimCraft: wall-assemblies.js validateAssembly,
+ * (never 0, never null, never a string). On a wall type it is a field of the type's recipe (World BIM Platform: wall-assemblies.js validateAssembly,
  * kept in the IfcWallType's CadCraft_WallType Recipe) and is mirrored for other programs as the plain property LOD_PROPERTY ('LOD',
  * IFCINTEGER) in the same property set, written only when set. An element of its own would carry the same `lod` number and the same
  * plain property; an element with none reads its type's (lodOf(element, type)).

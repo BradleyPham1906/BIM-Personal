@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file: the English fallback for a page with no catalog entry yet; lang.en.json (generated from this file by `node lib/lod/test/words.mjs --write`) holds the same keys for the host's language file */
-/** The sentences of lod-ui.js, by key (BimCraft's own copy of the lod.* words; es-MX and the rest go through lang-10). */
+/** The sentences of lod-ui.js, by key (World BIM Platform's own copy of the lod.* words; es-MX and the rest go through lang-10). */
 export const EN = {
   'lod.title': 'Level of development (LOD)',
   'lod.ms.title': 'LOD milestones',
@@ -56,7 +56,7 @@ export const EN = {
   'lod.ms.intro': 'Shows, element by element, whether the model has reached the LOD a milestone asks for. It advises and never blocks. The table says which LOD each milestone needs; it cannot change what a level means.',
   'lod.ms.milestone': 'Milestone',
   'lod.ms.table': 'Milestone table',
-  'lod.ms.table.starter': 'CadCraft starting table (not a standard)',
+  'lod.ms.table.starter': 'World BIM Platform starting table (not a standard)',
   'lod.ms.table.loaded': '{name} (loaded file)',
   'lod.ms.load': 'Load a table…',
   'lod.ms.load.title': 'A CSV or JSON table of the LOD each milestone needs per IFC class or classification code, such as your project\'s copy of the LOD Specification\'s Part II',

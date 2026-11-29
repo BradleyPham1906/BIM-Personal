@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * res-elec.js — the electrical plan (0.5 part 4, RC.6): outlets, switches, lights, sensors, junction boxes and panels as
- * IFC electrical elements on walls and ceilings, with the CadCraft Electrical add-on's plan symbols (res-elec-symbols.js,
+ * IFC electrical elements on walls and ceilings, with the World BIM Platform Electrical add-on's plan symbols (res-elec-symbols.js,
  * generated from it), switch-to-light links, circuits, and the device and circuit schedules. No DOM: bin/test-bimcraft.mjs
  * --res runs it in Node.
  *

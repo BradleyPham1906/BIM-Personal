@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * classify.js — classification codes on elements and types (0.10 BK.94, session bk-content-10). Host-free: no DOM, no IFC, no imports.
- * BimCraft carries a byte-identical copy in bimcraft/dev/classify/ (tools/classify/sync.mjs); any other host does the same.
+ * World BIM Platform carries a byte-identical copy in bimcraft/dev/classify/ (tools/classify/sync.mjs); any other host does the same.
  *
  * Three systems are known by name: Uniclass, OmniClass and UniFormat. A code is text the person types or picks; the code lists come as
  * DATA PACKS, never as code. A pack is either bundled (only where the publisher's licence allows passing the table on) or loaded by the
@@ -155,7 +155,7 @@ export function packFromCsv(text, { system, name = '', edition = '', source = ''
   }
   if (!rows.length) return { ok: false, error: 'rows' };
   const sys = systemById(system);
-  /* i18n-ignore-start: fall-back words stored in the pack when the host gives no name or source (BimCraft always gives both) */
+  /* i18n-ignore-start: fall-back words stored in the pack when the host gives no name or source (World BIM Platform always gives both) */
   const r = readPack({
     format: PACK_FORMAT, version: 1, system, id: 'own-' + system + '-' + (slug(name) || 'table'), name: strip(name, 160) || sys.name + ' (your table)', edition, publisher: sys.publisher,
     source: { name: strip(source, 200) || 'Your own file', licence: strip(licence, 200) || 'Your own licence from the publisher' }, redistributable: false, verified: false, rows,

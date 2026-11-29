@@ -6,7 +6,7 @@
   "nameKey": "shell.ws.toolbox",
   "hintKey": "shell.ws.toolbox.hint",
   "description": "The app's toolbar across the top, an info box for the running tool or the picked element, a column of tools with your own slots on the left, a navigator with Properties on the right, a tab for every view, quick options at the bottom and an edit palette by the pointer.",
-  "author": "CadCraft",
+  "author": "World BIM Platform",
   "license": "Apache-2.0",
   "look": { "density": "regular", "outline": "box", "tabs": "underline" },
   "blocks": [

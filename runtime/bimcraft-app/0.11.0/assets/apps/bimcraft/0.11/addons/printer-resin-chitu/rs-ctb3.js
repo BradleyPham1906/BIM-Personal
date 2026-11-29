@@ -81,7 +81,7 @@ const hex = (s) => Uint8Array.from(s.match(/../g), (x) => parseInt(x, 16));
 /** Our own neutral 320 bytes (SPEC-GAP 1): text, then spaces. */
 export function disclaimerBytes() {
   const b = new Uint8Array(DISCLAIMER_LEN).fill(0x20);
-  b.set(new TextEncoder().encode("Written by CadCraft's open resin slicer."));
+  b.set(new TextEncoder().encode("Written by World BIM Platform's open resin slicer."));
   return b;
 }
 
@@ -211,7 +211,7 @@ export async function writeCtb3(sliced, meta = {}) {
   const seconds = Math.round(num(meta.seconds));
   const when = meta.time instanceof Date ? meta.time.getTime() : Date.now();
   const minutes = Math.floor(when / 60000);                                                              // SPEC-GAP 12
-  const machine = new TextEncoder().encode(ascii(pr.type || pr.name || pr.id || 'CadCraft', 64));      // SPEC-GAP 15
+  const machine = new TextEncoder().encode(ascii(pr.type || pr.name || pr.id || 'World BIM Platform', 64));      // SPEC-GAP 15
   const aaFlag = opt.antialias === 'on' ? 0x0f : 0x07, aaLevel = opt.antialias === 'on' ? 8 : 1;
   const proj = opt.projection === 'mirrored' ? 1 : 0;
   const seed = opt.layerCipher === 'on' ? SEED : 0;

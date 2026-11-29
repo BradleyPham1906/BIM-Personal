@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * issue-set.js: BimCraft's side of the issue history (0.10 BK.46, BK.48; session bk-r3-stages-10). No DOM:
+ * issue-set.js: World BIM Platform's side of the issue history (0.10 BK.46, BK.48; session bk-r3-stages-10). No DOM:
  * tools/bimcraft-test/issue-set-test.mjs (node bin/test-bimcraft.mjs --issues) runs it in Node. The model, the changelog and the
- * records are the shared lib's (issuelog/history.js); this file says what a BimCraft sheet and element print as, and keeps the
+ * records are the shared lib's (issuelog/history.js); this file says what a World BIM Platform sheet and element print as, and keeps the
  * history in the IFC.
  *
  * In the IFC: property set CadCraft_Issues on the IfcProject:

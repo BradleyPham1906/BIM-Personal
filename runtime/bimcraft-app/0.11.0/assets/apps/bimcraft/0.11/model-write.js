@@ -164,14 +164,14 @@ export class ModelWriter extends IfcPlacer {
     const body = reps.filter((r) => String(val(r.RepresentationIdentifier) || '').toLowerCase() === 'body');
     return (body.length ? body : reps).flatMap((r) => (r.Items || []).map((h) => h.value));
   }
-  /** The surface style a painted material gave the product's body ("<material> (CadCraft)", paint-bim.js), or null. */
+  /** The surface style a painted material gave the product's body ("<material> (World BIM Platform)", paint-bim.js), or null. */
   paintStyleOf(pid) {
     for (const item of this.bodyItemsOf(pid)) for (const st of this.styledOf(item)) {
       const si = this.api.GetLine(this.mid, st, false);
       for (const h of si?.Styles || []) {
         let sid = h.value, s0 = this.api.GetLine(this.mid, sid, false);
         if (s0 && !this.v4 && s0.Styles) { sid = s0.Styles[0]?.value; s0 = sid ? this.api.GetLine(this.mid, sid, false) : null; }   // IFC2X3: IfcPresentationStyleAssignment
-        if (s0 && / \(CadCraft\)$/.test(String(val(s0.Name) || ''))) return sid;
+        if (s0 && / \(World BIM Platform\)$/.test(String(val(s0.Name) || ''))) return sid;
       }
     }
     return null;

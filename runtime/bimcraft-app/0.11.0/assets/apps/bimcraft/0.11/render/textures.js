@@ -2,7 +2,7 @@
 /**
  * textures.js — the material library's textures, drawn by code (0.5 RC.11 (b)). No DOM, no imports: Node tests it, the page
  * turns its pixels into three.js textures. Every texture is made here from numbers (seeded noise and simple geometry), so the
- * library is entirely our own work: CC0 (CREDITS: CadCraft). The same id and size always give the same pixels.
+ * library is entirely our own work: CC0 (CREDITS: World BIM Platform). The same id and size always give the same pixels.
  *
  *   makeTexture(spec, size = 256) → {w, h, albedo: Uint8ClampedArray RGBA, height: Float32Array 0…1 (for bump), rough: Float32Array}
  *                                    (w = size; h follows the tile's real shape `spec.size` [width, height] in metres)

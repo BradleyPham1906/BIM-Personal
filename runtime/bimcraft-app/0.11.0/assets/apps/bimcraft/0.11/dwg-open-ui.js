@@ -22,7 +22,7 @@ export function mountDwgOpen(ctx) {
     const t0 = performance.now();
     ST.lastDwg = { file, path, kind };
     const { db, tag } = await parseDrawing(file, kind);
-    ctx.leave3d();   // back to 2D first; the end of openDwg goes to 3D when Settings › BimCraft says so (the default)
+    ctx.leave3d();   // back to 2D first; the end of openDwg goes to 3D when Settings › World BIM Platform says so (the default)
     ST.dwgOpen = { db, fileName: file.name };
 
     // Linked drawings (xrefs): found by name in the open folder, or among files added by hand.

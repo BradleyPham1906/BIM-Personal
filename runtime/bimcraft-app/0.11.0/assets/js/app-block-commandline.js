@@ -6,7 +6,7 @@
  * `history` (the list above), `log` (the caret that opens the log of what ran), `width` (rem, 20 to 60). Dragged by its grip it floats
  * anywhere over the drawing, or goes to a window; the place is remembered (cc-ws-cmdline:<app>); Ctrl+9 shows and hides it; typed
  * input goes to it from anywhere in the drawing when the layout says so (the app's key gate does that already while the field is on screen).
- * Filled by the app's own command line when it has one (CadCraft's, with its keyword prompts: host.commandLine(opts) → a form) and
+ * Filled by the app's own command line when it has one (World BIM Platform's, with its keyword prompts: host.commandLine(opts) → a form) and
  * by the finder elsewhere (the shared field).
  *
  *   mount(host, region, opts) → { el, input, mode(), setMode(m), toggle(), refresh(), destroy() }
@@ -25,7 +25,7 @@ export const block = {
   opts: { history: bool, log: bool, width: (v) => (Number.isInteger(v) && v >= WIDTH.min && v <= WIDTH.max ? v : undefined), mode: oneOf(MODES) },
   mount(host, region, o = {}) {
     const T = words(host), app = host.app || '', st = store(app);
-    // 0.10 UI.17: ONE command line. An app that has its own (CadCraft's bar with its history, size and float) keeps it; this block then adds no second field.
+    // 0.10 UI.17: ONE command line. An app that has its own (World BIM Platform's bar with its history, size and float) keeps it; this block then adds no second field.
     if (typeof host.ownCommandLine === 'function' && host.ownCommandLine()) return { el: null, input: null, own: true, mode: () => 'own', setMode() {}, toggle() {}, position: () => ({ x: 0, y: 0 }), refresh() {}, destroy() {} };
     const saved = st.get('cmdline', {}) || {};
     let mode = MODES.includes(saved.mode) ? saved.mode : (o.mode || (region.getAttribute?.('data-ws-place') === 'float' ? 'float' : 'docked'));

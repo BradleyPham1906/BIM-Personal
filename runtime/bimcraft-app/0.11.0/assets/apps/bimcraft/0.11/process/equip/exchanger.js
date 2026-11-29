@@ -105,7 +105,7 @@ export function tubeLayout({ Ds, do: d0, pitch, layout = 'triangular', passes = 
   }
   return { n: tubes.length, tubes, pitch, radius: R, layout, passes };
 }
-/** SVG of the tube sheet (shell circle, tube circles) for CadCraft's sheet or a PDF; plain strings. */
+/** SVG of the tube sheet (shell circle, tube circles) for World BIM Platform's sheet or a PDF; plain strings. */
 export function tubeSheetSVG(lay, { Ds, do: d0 }) {
   const s = 1000, vb = (Ds * 1.1 * s).toFixed(0), o = (Ds * 0.55 * s);
   const c = lay.tubes.map((t) => `<circle cx="${(t.x * s + o).toFixed(1)}" cy="${(-t.y * s + o).toFixed(1)}" r="${(d0 / 2 * s).toFixed(1)}" fill="none" stroke="currentColor" stroke-width="1"/>`).join('');

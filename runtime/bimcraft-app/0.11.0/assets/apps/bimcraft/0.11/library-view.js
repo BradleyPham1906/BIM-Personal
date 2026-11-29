@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * library-view.js — BimCraft's Library panel (docs/LIBRARY-SPEC.md §3.1, §3.3, §3.4). Sources:
+ * library-view.js — World BIM Platform's Library panel (docs/LIBRARY-SPEC.md §3.1, §3.3, §3.4). Sources:
  *   This file    the blocks of the open DWG/DXF (libitem.js itemsFromDwg)
  *   Files…       a DWG, DXF, IFC, glTF/GLB, OBJ, RFA or CSV picked here, read by the adapters in this tab
  *   LibraryCraft the same-origin public API (/api/v1/library/*); team items too once signed in (Bearer token)
@@ -157,10 +157,10 @@ export class LibraryPanel {
     if (this.source === 'symbols') {
       this.entries = BUILTIN_SYMBOLS.map((item, i) => ({
         key: 'symbol:' + i, name: item.name, maker: '', model: '', category: item.category, local: true, item,
-        load: async () => ({ item, meta: { library: 'file', source: t('lib.src.symbols'), sourceFile: 'BimCraft built-in symbols (Apache-2.0)', sha256: await L.itemHash(item), notes: [t('lib.src.symbols.license')] } }),
+        load: async () => ({ item, meta: { library: 'file', source: t('lib.src.symbols'), sourceFile: 'World BIM Platform built-in symbols (Apache-2.0)', sha256: await L.itemHash(item), notes: [t('lib.src.symbols.license')] } }),
       }));
     } else if (this.source === 'plants') {
-      // 0.8 LD.1: the plant list written by CadCraft (CC0, plants/plants-seed.json) as library items; one list for CivilCraft, BimCraft and ModelCraft
+      // 0.8 LD.1: the plant list written by World BIM Platform (CC0, plants/plants-seed.json) as library items; one list for CivilCraft, World BIM Platform and ModelCraft
       try {
         const P = await import('./plants/plants.js');
         const bundled = P.readPlants(await (await fetch(new URL('./plants/plants-seed.json', import.meta.url))).json()).library.species;
@@ -736,7 +736,7 @@ export class LibraryPanel {
   /** The view changed: every Place control on screen takes the form for it. */
   syncPlaceButtons() { for (const slot of this.box.querySelectorAll('[data-lib-place-slot]')) this.fillPlaceSlot(slot); }
 
-  /** 0.10 BK.21 / BK.98: the buttons of a Type, a project template and a Quick Kit (their handlers are BimCraft's: library-kinds-bim.js). */
+  /** 0.10 BK.21 / BK.98: the buttons of a Type, a project template and a Quick Kit (their handlers are World BIM Platform's: library-kinds-bim.js). */
   kindActions(kind, put, withdrawn) {
     if (withdrawn) return [];
     const btn = (attr, icon, label, fn) => el('button', { type: 'button', className: 'btn-plot btn-sm-cc', [attr]: '', onClick: fn }, el('i', { className: 'bi ' + icon, 'aria-hidden': 'true' }), ' ' + label);

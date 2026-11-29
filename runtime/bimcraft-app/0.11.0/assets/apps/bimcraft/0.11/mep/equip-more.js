@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * mep/equip-more.js — more equipment kinds for BimCraft's MEP (0.9.1; suggestion #1493 "radiators, terminals", #1499 "import my
+ * mep/equip-more.js — more equipment kinds for World BIM Platform's MEP (0.9.1; suggestion #1493 "radiators, terminals", #1499 "import my
  * OEM models as a family"). No DOM. Like mep/hvac.js this is an EQUIPMENT PACK for mep/equipment.js: each kind joins that
  * module's table when this file loads, so placing, changing, removing, ports, plan symbols, Properties, runs fixed to ports, the
  * Connections check and the IFC writing are the existing ones.

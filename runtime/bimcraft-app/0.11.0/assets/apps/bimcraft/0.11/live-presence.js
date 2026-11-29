@@ -3,7 +3,7 @@
  * live-presence.js — who is where in a Studio Live session, for every app (0.9 SU.1112, session live-cursors-09).
  * Spec docs/STUDIO-LIVE-SPEC.md § 4 (adapter: presence() / drawPresence(peers)) and § 5 (`presence` frames).
  *
- * CadCraft's live.js drew the first cursors (LV.9) and MarkupCraft's live-ui.js the second (SU.910); this is the same
+ * World BIM Platform's live.js drew the first cursors (LV.9) and MarkupCraft's live-ui.js the second (SU.910); this is the same
  * layer once, for any app: other people's pointers with their names in their colour, the things they have selected as
  * outlines, and a short list of the people who are on another sheet, storey or space. Canonical copy here; each app's
  * dev/ carries a byte-identical copy (node tools/shell/sync.mjs), so a build stays self-contained.
@@ -23,7 +23,7 @@
  *   selectionLabel()      shown after the name when no command runs: a selection with no place on screen (optional)
  *   hidden()              true while the view is covered (a 3D view over a plan) (optional)
  *
- * What goes out is `{ sp, cur, sel, cmd }` (CadCraft's keys), merged into whatever else the window sends (XR's `xr`),
+ * What goes out is `{ sp, cur, sel, cmd }` (World BIM Platform's keys), merged into whatever else the window sends (XR's `xr`),
  * at most about 30 a second and only when it changed (asked on pointer / key events and every 250 ms, PERF.75); the client keeps only the newest, so a slow link sends less, never
  * a queue. What comes in is drawn eased toward the newest point, so cursors glide instead of jumping on a slow link.
  * Presence never touches the model: not the file, not the undo history, not storage. Names come from other people and
@@ -173,7 +173,7 @@ export function attachPresence(client, adapter, view, opts = {}) {
   const call = (f, ...a) => { try { return f ? f(...a) : undefined; } catch { return undefined; } };
   const size = () => { if (!el) return { r: null, w: 0, h: 0 }; const r = el.getBoundingClientRect(); return { r, w: r.width, h: r.height }; };
 
-  // ---- the view's element: it may come later (BimCraft's viewer is made with the first model) or be replaced -----------
+  // ---- the view's element: it may come later (World BIM Platform's viewer is made with the first model) or be replaced -----------
   let el = null, host = null, canvas = null, ctx = null, unhome = null;
   let ptr = null, moved = false;
   const onMove = (e) => {

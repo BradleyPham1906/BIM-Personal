@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * workspace-bimcraft.js — BimCraft's adapter for the shell's workspace layout engine (assets/js/app-workspace.js; 0.7 WS.6; maps
+ * workspace-bimcraft.js — World BIM Platform's adapter for the shell's workspace layout engine (assets/js/app-workspace.js; 0.7 WS.6; maps
  * docs/apps/app-workspace.md and docs/apps/bimcraft-workspace.md). The engine builds the blocks a layout file names; this file fills
- * them with BimCraft's own things and keeps everything only BimCraft has:
+ * them with World BIM Platform's own things and keeps everything only World BIM Platform has:
  *
- *   ribbon      Doc's ribbon (workspace/catalog.js), each tool run by Doc's commands (workspace/commands.js) or BimCraft's own
+ *   ribbon      Doc's ribbon (workspace/catalog.js), each tool run by Doc's commands (workspace/commands.js) or World BIM Platform's own
  *               buttons (workspace/engine.js); a selected wall adds the Modify | Walls context tab
  *   toolbox     every Draw tool the build has ([data-mtool]), in groups; each clicks the app's own button (Draw on, a plan first)
  *   slots       level (level + plan kind), document (the Draw bar's right side), layout (plan / split / 3D), units, and for the view
@@ -130,7 +130,7 @@ export function createBimcraftWorkspace({ root, modelUi, views, commands, props,
   const labelOf = (b) => (b?.querySelector('span:not(.visually-hidden)')?.textContent || b?.title || '').trim();
   const known = new Set(GROUPS.flatMap(([, keys]) => keys));
 
-  // ---- Doc's ribbon on BimCraft's tools ----
+  // ---- Doc's ribbon on World BIM Platform's tools ----
   const works = (id) => commands.ids.includes(id) || !!ENGINE[id];
   // 0.10 BK.175: the Duncan layout's tool rows list every Draw tool of the build (nothing removed, only arranged), as the toolbox layout does. A tool with a
   // command of its own keeps running through it; one without (Grid, Column, Ramp, Trim, Pipe, Duct and the rest of the Draw bar) is the Draw bar's own button.

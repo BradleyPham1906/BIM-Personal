@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * libitem.js — the "CadCraft library item", format 1 (docs/LIBRARY-SPEC.md §1), and the file adapters
+ * libitem.js — the "World BIM Platform library item", format 1 (docs/LIBRARY-SPEC.md §1), and the file adapters
  * that need nothing but bytes or an already-parsed file (§2). No DOM, no Node-only APIs, one import (./packver.js, the version rule):
- * BimCraft, CadCraft (a byte-identical copy at cadcraft/dev/libitem.js), the server-side converter
+ * World BIM Platform, World BIM Platform (a byte-identical copy at cadcraft/dev/libitem.js), the server-side converter
  * (tools/library/convert.mjs) and the tests all run this same file.
  *
  * An item is one JSON document per version. Lengths in mm, angles in DEGREES, Z up, plan in XY at z 0,
@@ -557,7 +557,7 @@ export const COMPONENT = {
 export const MATERIAL_MAPS = ['color', 'roughness', 'gloss', 'metalness', 'normal', 'height', 'ao', 'opacity', 'emission'];
 export const MATERIAL_MEDIA = ['image/png', 'image/jpeg', 'image/webp'];
 /** 0.7 W3.19: a connection point of an item (ports) and the variants of one item (variants). Kept in step with LibraryItemFormat.php.
- * Port systems are BimCraft's pipe and duct systems (mep-model.js PIPE_SYSTEMS, DUCT_SYSTEMS) plus 'other'. */
+ * Port systems are World BIM Platform's pipe and duct systems (mep-model.js PIPE_SYSTEMS, DUCT_SYSTEMS) plus 'other'. */
 export const PORT_SYSTEMS = ['cw', 'hw', 'hwr', 'san', 'vent', 'storm', 'chw', 'hhw', 'gas', 'fire', 'supply', 'return', 'exhaust', 'outside', 'other'];
 /** Flow direction at the port: into the item, out of it, or either way. */
 export const PORT_DIRECTIONS = ['in', 'out', 'both'];
@@ -1900,7 +1900,7 @@ function readGltf(u8, notes) {
 }
 
 // ---------------------------------------------------------------------------
-// DWG / DXF blocks (the drawing model of docs/DWG-LIB-SPEC.md: cc-dwg's readDwg or dxf-model.js, as BimCraft's 2D view uses)
+// DWG / DXF blocks (the drawing model of docs/DWG-LIB-SPEC.md: cc-dwg's readDwg or dxf-model.js, as World BIM Platform's 2D view uses)
 
 /** Drawing units → mm per unit, the key, and a note when the drawing does not say. */
 export function drawingUnits(db, override) {

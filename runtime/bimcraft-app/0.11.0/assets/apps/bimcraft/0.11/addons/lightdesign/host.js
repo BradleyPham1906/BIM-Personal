@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * hosts/bim.js — the BimCraft adapter of the Interior lighting design add-on (copied to bimcraft/dev/addons/lightdesign/host.js by tools/lightdesign/sync.mjs).
- * 0.9 IL.9, session `adapters-09`. Same shape as hosts/cad.js; BimCraft's add-on API 1.4 gives it the model's rooms (with their windows) and a writer.
+ * hosts/bim.js — the World BIM Platform adapter of the Interior lighting design add-on (copied to bimcraft/dev/addons/lightdesign/host.js by tools/lightdesign/sync.mjs).
+ * 0.9 IL.9, session `adapters-09`. Same shape as hosts/cad.js; World BIM Platform's add-on API 1.4 gives it the model's rooms (with their windows) and a writer.
  *
  *   detect(api, { t }) → the host, or null when the api has no model.rooms
  *   host.rooms() → [{ name, poly mm, area m², height (the walls' usual height), z, level, storey (GlobalId), windows [{ x, y, w, sill }] }]   from api.model.roomPlans() (api.model.rooms() on an older host)
- *   host.draw({ luminaires, result, room }) → { n, lux }   ONE undo step: the luminaires become IfcLightFixture in the room's level (BimCraft's own ceiling luminaire, with
- *       its plan symbol, tag and Load = the luminaire's watts, so the device schedule and the electrical tools see them; a property set CadCraft_Light (kind, lumens of the web, colour from the colour temperature) makes each a lamp in BimCraft's render; CadCraft_LightDesign holds lumens, watts and
+ *   host.draw({ luminaires, result, room }) → { n, lux }   ONE undo step: the luminaires become IfcLightFixture in the room's level (World BIM Platform's own ceiling luminaire, with
+ *       its plan symbol, tag and Load = the luminaire's watts, so the device schedule and the electrical tools see them; a property set CadCraft_Light (kind, lumens of the web, colour from the colour temperature) makes each a lamp in World BIM Platform's render; CadCraft_LightDesign holds lumens, watts and
  *       the room's calculated mean lux), and the calculated lux are drawn in that level's plan view as numbers (drafting lines, tag 'lightdesign'). Drawing again replaces both.
  *   host.erase() → n   the fixtures this add-on placed and its numbers on the plan     host.count()     host.start(app) → nothing (the panel is the interface)
  *   0.11 SU.1816: draw also names each fixture's light web (CadCraft_Light Ies = renderLamps' name) and keeps the webs on the IfcProject (CadCraft_LightIes Webs), so
- *       BimCraft's own Render lights them with the measured spread, not a plain point. host.modelItems({ room }) → { items, floor, ceiling } | null: the model's own
+ *       World BIM Platform's own Render lights them with the measured spread, not a plain point. host.modelItems({ room }) → { items, floor, ceiling } | null: the model's own
  *       surfaces near the room (api.model.triangles, the 3D view's colours; see-through ones as glass) as night-scene items, whether the model has a floor and a
  *       ceiling over the room's middle (the night view adds its own where it has not) and the ceiling's height there (ceilingZ mm, the lowest face above 0.4 H).
  *   The fixtures are real model elements: moving or deleting one afterwards is the person's, the next Draw removes only the ones this add-on made (they carry CadCraft_LightDesign).
@@ -18,9 +18,9 @@
 import { kelvinToHex, webFlux, renderLamps } from './lib/night.js';
 import { modelItem } from './lib/view.js';
 const PSET = 'CadCraft_LightDesign';
-const LAMP_PSET = 'CadCraft_Light';   // the set BimCraft's own render reads for a light fixture (render-bim.js: Kind, Lumens, Color, On)
+const LAMP_PSET = 'CadCraft_Light';   // the set World BIM Platform's own render reads for a light fixture (render-bim.js: Kind, Lumens, Color, On)
 const TAG = 'lightdesign';
-const WEBS_PSET = 'CadCraft_LightIes';   // 0.11 SU.1816: on the IfcProject, Webs = JSON { name: { file, text } }; BimCraft's Render reads it (render-bim.js bimIes)
+const WEBS_PSET = 'CadCraft_LightIes';   // 0.11 SU.1816: on the IfcProject, Webs = JSON { name: { file, text } }; World BIM Platform's Render reads it (render-bim.js bimIes)
 
 // seven-segment digits as stroke polylines in a 2 × 4 box (x right, y up); one entry per digit, each a list of strokes
 const SEG = { a: [[0, 4], [2, 4]], b: [[2, 4], [2, 2]], c: [[2, 2], [2, 0]], d: [[0, 0], [2, 0]], e: [[0, 0], [0, 2]], f: [[0, 2], [0, 4]], g: [[0, 2], [2, 2]] };
@@ -55,8 +55,8 @@ export function detect(api, { t }) {
   const mine = (E, w) => E.readDevices(w).filter((d) => { try { return !!w.readPset(d.id, PSET); } catch { return false; } });
   const host = {
     id: 'bim',
-    renderer: true,   // BimCraft carries the path tracer's reference (render/pt-*.js): the night view draws a picture
-    axes: 'y',   // the night view's scene axes: BimCraft's (x, z, -y), metres
+    renderer: true,   // World BIM Platform carries the path tracer's reference (render/pt-*.js): the night view draws a picture
+    axes: 'y',   // the night view's scene axes: World BIM Platform's (x, z, -y), metres
     async rooms() {
       let plans = null;
       if (typeof api.model.roomPlans === 'function') { try { plans = await api.model.roomPlans(); } catch { plans = null; } }
@@ -108,14 +108,14 @@ export function detect(api, { t }) {
           if (res && res.id) {
             w.upsertPset(res.id, PSET, [['Lumens', 'IFCREAL', Math.round((p.lumens || 0) * (L.scale ?? 1))], ['Watts', 'IFCREAL', Math.round((p.watts || 0) * (L.scale ?? 1) * 10) / 10], ['Photometry', 'IFCLABEL', String(p.name || '').slice(0, 80)], ['RoomMeanLux', 'IFCREAL', mean]]);
             const web = rl.lamps[luminaires.indexOf(L)]?.name, named = web && rl.ies[web] ? [['Ies', 'IFCLABEL', web]] : [];
-            w.upsertPset(res.id, LAMP_PSET, [['Kind', 'IFCLABEL', 'point'], ['Lumens', 'IFCREAL', Math.max(1, Math.round(webFlux(p) * (L.scale ?? 1)))], ['Color', 'IFCLABEL', kelvinToHex(L.cct ?? cct)], ['On', 'IFCBOOLEAN', true], ...named]);   // SU.1816: the fixture is a lamp in BimCraft's own night render
+            w.upsertPset(res.id, LAMP_PSET, [['Kind', 'IFCLABEL', 'point'], ['Lumens', 'IFCREAL', Math.max(1, Math.round(webFlux(p) * (L.scale ?? 1)))], ['Color', 'IFCLABEL', kelvinToHex(L.cct ?? cct)], ['On', 'IFCBOOLEAN', true], ...named]);   // SU.1816: the fixture is a lamp in World BIM Platform's own night render
             made++;
           }
         }
         const pid = projectOf(w);
         if (pid !== null) w.upsertPset(pid, WEBS_PSET, [['Webs', 'IFCTEXT', JSON.stringify(rl.ies)]]);
       });
-      // the calculated lux as numbers in the level's plan view (drafting lines: BimCraft shows them on screen, on sheets and in the PDF)
+      // the calculated lux as numbers in the level's plan view (drafting lines: World BIM Platform shows them on screen, on sheets and in the PDF)
       const g = result.grid, step = Math.max(1, Math.ceil(g.points.length / 30)), h = Math.max(120, Math.min(250, g.spacing / 4)), items = [];
       g.points.forEach((p, i) => { if (i % step === 0) for (const s of numberStrokes(g.values[i], p[0], p[1], h)) items.push({ level: r.storey, kind: 'lines', pts: s, closed: false }); });
       let lux = 0;

@@ -3,7 +3,7 @@
  * dae-bim.js — Export › Collada: the open IFC models as Collada 1.4.1 for Blender and other 3D programs, or as a Google Earth
  * .kmz placed where the model is on the earth (0.9 SU.1125, session `bim-dae-09`). DOM-free (Node tests drive it). The XML is
  * cc-collada's (collada-write.js, a copy of lib/collada written by tools/collada/sync.mjs; ModelCraft's exportDAE uses the same
- * file); this is BimCraft's thin adapter.
+ * file); this is World BIM Platform's thin adapter.
  *
  *   bimDae(entries, { name, matrixOf(mi), spaces, isHidden(key), geo, lift, date, progress(done, total) })
  *     → Promise<{ text, report: { elements, materials, models, storeys, triangles } }>
@@ -20,7 +20,7 @@
  * (per-element runs), one <triangles> per colour; colours are lambert materials (sRGB, transparency A_ONE).
  * **Coordinates:** metres, Z up, the viewer's scene turned Z up ((x, y, z) → (x, −z, y)) and lifted so z = 0 is the first model's
  * own level 0 (daeLift): the model stays near the origin across the ground, so the numbers stay small for Blender, and sits on
- * z = 0 as drawn; federated models where BimCraft shows them. The geolocation names where that origin is.
+ * z = 0 as drawn; federated models where World BIM Platform shows them. The geolocation names where that origin is.
  * Spaces (IfcSpace) only when asked; hidden elements are left out unless isHidden is not given.
  */
 import { xmlText, fx, ncName, nameExtra, geometryXml, instanceGeometryXml, nodeXml, documentXml, geoExtraXml, kmlModel } from './collada-write.js';
@@ -135,7 +135,7 @@ export async function bimDae(entries, { name = 'model', matrixOf = () => null, s
   progress(total, total);
   report.materials = materials.length;
   const scene = `<visual_scene id="scene" name="${xmlText(ncName(name))}">` + modelNodes.join('') + '</visual_scene>';
-  const text = documentXml({ tool: 'BimCraft', date, effects, materials, geometries, scene, extra: geoExtraXml(geo) });
+  const text = documentXml({ tool: 'World BIM Platform', date, effects, materials, geometries, scene, extra: geoExtraXml(geo) });
   return { text, report };
 }
 

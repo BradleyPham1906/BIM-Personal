@@ -71,7 +71,7 @@ ${bodyText}        }
 `;
 }
 
-export function usdaOf({ parts, tracks, name = 'CadCraft run', fps = 30 }) {
+export function usdaOf({ parts, tracks, name = 'World BIM Platform run', fps = 30 }) {
   const byCol = new Map();
   for (const p of parts) { const k = p.col; if (!byCol.has(k)) byCol.set(k, []); byCol.get(k).push(meshOf(p)); }
   const unit = (l, w, h) => meshOf({ c: [0, 0, 0], s: [l, w, h], yaw: 0, pitch: 0, shape: 'box' });
@@ -92,7 +92,7 @@ export function usdaOf({ parts, tracks, name = 'CadCraft run', fps = 30 }) {
   const end = Math.ceil(tracks.length * fps) + 1;
   return `#usda 1.0
 (
-    doc = "${String(name).replace(/["\\]/g, '')} : a run of the Digital twin add-on, written by CadCraft. Sizes are for the picture."
+    doc = "${String(name).replace(/["\\]/g, '')} : a run of the Digital twin add-on, written by World BIM Platform. Sizes are for the picture."
     defaultPrim = "World"
     metersPerUnit = 1
     upAxis = "Z"

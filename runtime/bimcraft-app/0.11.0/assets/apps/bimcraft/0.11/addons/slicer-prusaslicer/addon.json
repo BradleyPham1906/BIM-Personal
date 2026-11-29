@@ -17,8 +17,8 @@
       "range": "*"
     }
   ],
-  "description": "Adds PrusaSlicer to the slicers in 3D Print, using your own installed copy. PrusaSlicer is separate AGPL-3.0 software that you install yourself; CadCraft never ships it. Works from CadCraft Studio on a computer.",
-  "author": "CadCraft",
+  "description": "Adds PrusaSlicer to the slicers in 3D Print, using your own installed copy. PrusaSlicer is separate AGPL-3.0 software that you install yourself; World BIM Platform never ships it. Works from World BIM Platform Studio on a computer.",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "default": "off"
 }

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * cloud-types.js — which files are point clouds (0.6 PF.2 / PF.3, session `pointcloud`). Import-free and tiny, so an app's
- * main module can import it at start without loading the readers. Canonical here in bimcraft/dev; CadCraft carries a
+ * main module can import it at start without loading the readers. Canonical here in bimcraft/dev; World BIM Platform carries a
  * byte-identical copy (`node tools/pointcloud/sync.mjs [--check]`). pointcloud.js reads the same lists.
  *
  *   CLOUD_READ    extensions the readers open (pointcloud.js)

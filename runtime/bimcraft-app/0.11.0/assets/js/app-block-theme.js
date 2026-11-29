@@ -7,7 +7,7 @@
  * internal names nothing reads. The component prints the same `form.space-toggle` with `button[name=space][value=paper|model]` that
  * site.js already wires, so the click, the cookie and the pressed state work with no change there; used by the Craft menu (a row of icons,
  * never list items), the app bar, its More menu, Settings and the Studio hub (the .inc that prints it is perf-start-10's: Inbox line).
- * CadCraft's own paper space and model space (the drawing's layouts, the MODEL / PAPER status toggle) are not touched.
+ * World BIM Platform's own paper space and model space (the drawing's layouts, the MODEL / PAPER status toggle) are not touched.
  *
  *   themeToggle({ T, current, system }) → the form node          VALUES = { light: 'paper', dark: 'model' }
  *   current: 'paper' | 'model' (default: html[data-space]); system: true adds a third button "Match the system" (value 'system', not stored here)

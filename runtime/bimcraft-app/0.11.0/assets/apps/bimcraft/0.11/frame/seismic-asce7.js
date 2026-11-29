@@ -69,7 +69,7 @@ export const SYSTEMS = Object.freeze([
 ]);
 export const systemById = (id) => SYSTEMS.find((s) => s.id === id) || null;
 
-export function usgsUrl({ edition = '7-16', latitude, longitude, riskCategory = 'II', siteClass = 'D', title = 'CadCraft' }) {
+export function usgsUrl({ edition = '7-16', latitude, longitude, riskCategory = 'II', siteClass = 'D', title = 'World BIM Platform' }) {
   const q = new URLSearchParams({ latitude: String(latitude), longitude: String(longitude), riskCategory, siteClass, title });
   return 'https://earthquake.usgs.gov/ws/building-codes/asce7-' + (edition === '7-22' ? '22' : '16') + '/calculate?' + q.toString();
 }

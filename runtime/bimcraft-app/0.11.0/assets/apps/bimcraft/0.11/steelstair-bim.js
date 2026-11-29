@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * steelstair-bim.js — BimCraft's stair element for the steel stair generator (0.11 SU.1814c, su-finish-11 lane fence-stair). The generator is lib/steelstair
+ * steelstair-bim.js — World BIM Platform's stair element for the steel stair generator (0.11 SU.1814c, su-finish-11 lane fence-stair). The generator is lib/steelstair
  * (copied byte for byte to ./steelstair/ by `node tools/steelstair/sync.mjs bimcraft`; nobody edits the copy); DetailCraft makes the shop drawings from the
  * same record. DOM-free: tools/steelstair-test/bim-test.mjs runs it on the real small house through the real engine.
  *
  *   steelRecord({ start, angle, width, height, rule, treadType, rails }) → the lib record (mm, degrees) for a stair whose bottom nosing line starts at `start`
- *   steelLayout(rec) → lib build() with BimCraft's section table (shapes/sections.js: AISC, EN, UK; plates PL<t>x<w> parametric)
+ *   steelLayout(rec) → lib build() with World BIM Platform's section table (shapes/sections.js: AISC, EN, UK; plates PL<t>x<w> parametric)
  *   steelPreview(spec) → { n, riser, going, run, outline: [[x, y] ×4], problems } for the plan overlay
  *   placeSteelStair(spec) → op for IfcEditor.modelChange: ONE IfcStair (STRAIGHT_RUN_STAIR) on the level whose body holds every part of the generator
  *        (stringers, treads, nosings, landing frames and covers, posts, base plates, rails, balusters) as its section extruded from the part's start to

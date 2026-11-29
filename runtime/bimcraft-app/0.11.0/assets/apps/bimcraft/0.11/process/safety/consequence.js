@@ -145,6 +145,6 @@ export function runCase(c) {
   if (!zones.length) problems.push(problem('consequence.none', 'note', `Case ${c.id}: no level is reached.`, about));
   return { id: c.id, kind: c.kind, results, zones, problems, notes };
 }
-/** Zones for a site plan (CivilCraft) and for 3D (BimCraft): plan shapes and extruded volumes in metres. The host maps metres to its own units. */
+/** Zones for a site plan (CivilCraft) and for 3D (World BIM Platform): plan shapes and extruded volumes in metres. The host maps metres to its own units. */
 export function toPlan(zones) { return zones.map((z) => ({ id: z.id, label: z.label, shape: z.type === 'circle' ? { type: 'circle', cx: z.cx, cy: z.cy, r: z.r } : { type: 'polygon', points: z.polygon } })); }
 export function to3D(zones, z0 = 0) { return zones.map((z) => z.type === 'circle' ? { id: z.id, label: z.label, shape: 'hemisphere', cx: z.cx, cy: z.cy, z: z0, r: z.r } : { id: z.id, label: z.label, shape: 'extrusion', polygon: z.polygon, z0, height: z.zMax }); }

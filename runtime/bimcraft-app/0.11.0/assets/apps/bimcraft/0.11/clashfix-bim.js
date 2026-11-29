@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * clashfix-bim.js — BimCraft's thin adapter for cc-clashfix (0.9 EG.42, session `clash-assistants-09`; engine lib/clashfix, copied
+ * clashfix-bim.js — World BIM Platform's thin adapter for cc-clashfix (0.9 EG.42, session `clash-assistants-09`; engine lib/clashfix, copied
  * byte for byte into ./clashfix/ by tools/clashfix/sync.mjs). bimcraft.js mounts it with a few lines.
  *
  *   - the Clash check's results get a "Propose fixes" button [data-clash-fix]: the clash list becomes a sandbox model (every element
- *     of the open models as its box; the pipe, duct, tray and conduit runs BimCraft drew as centre lines with their sizes, slopes,
+ *     of the open models as its box; the pipe, duct, tray and conduit runs World BIM Platform drew as centre lines with their sizes, slopes,
  *     insulation and fixed ends), each discipline's rule proposer runs, and the shared review panel opens;
- *   - Apply writes the accepted fixes that BimCraft can make — runs moved, detoured or resized (mep-model.js changeRun) and columns
+ *   - Apply writes the accepted fixes that World BIM Platform can make — runs moved, detoured or resized (mep-model.js changeRun) and columns
  *     moved (model-modify.js moveElements) — as ONE undo step, then runs the Clash check again. Anything else (openings, sleeves,
  *     elements of a linked or imported file) is advice: it becomes an issue in the Issues tab;
  *   - a connected assistant (Settings › Assistants) gets two tools, clashes_list and clash_fix_add (lib/clashfix/assistant.js); its
@@ -117,7 +117,7 @@ export function mountClashFix(ctx) {
     return false;
   });
 
-  /** The accepted fixes BimCraft can make, as one change; the rest as issues. */
+  /** The accepted fixes World BIM Platform can make, as one change; the rest as issues. */
   async function apply(review) {
     const acc = review.accepted(), doable = acc.filter(canApply), advice = acc.filter((p) => !canApply(p));
     const F = frames();

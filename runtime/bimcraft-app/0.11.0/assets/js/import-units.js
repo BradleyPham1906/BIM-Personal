@@ -19,7 +19,7 @@
  *   recallSize(storage, file) · rememberSize(storage, file, widthMm)   a picture's width in mm as last set, per file (a picture has no units)
  *   decide({ file, stated, storage, again }) → { how: 'stated' | 'remembered' | 'ask', unit: id | null }   (again: ask even if remembered)
  * Stored: one JSON map under localStorage `cc-import-units` { key: [unit, time] }, the 300 most recent files, shared by every app on
- * this origin (a file answered in CadCraft is not asked again in BimCraft).
+ * this origin (a file answered in World BIM Platform is not asked again in World BIM Platform).
  */
 
 export const STORE_KEY = 'cc-import-units';

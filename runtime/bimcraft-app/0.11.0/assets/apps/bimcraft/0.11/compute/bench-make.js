@@ -81,7 +81,7 @@ export function makeScenes() {
   }
 
   const mat = (name, o = {}) => ({ name, base_color: '#cccccc', base_weight: 1, base_metalness: 0, specular_weight: 1, specular_roughness: 0.5, specular_ior: 1.5, transmission_weight: 0, transmission_color: '#ffffff', thin_walled: false, emission_color: '#ffffff', emission_luminance: 0, ...o });
-  const scene = (name, o) => ({ format: 'cadcraft-render-bench', version: 1, name, license: 'CC0-1.0', source: 'made by CadCraft: tools/bench/render/make-scenes.mjs', up: [0, 0, 1], frames: null, scatter: [], lights: [], sun: null, ...o });
+  const scene = (name, o) => ({ format: 'cadcraft-render-bench', version: 1, name, license: 'CC0-1.0', source: 'made by World BIM Platform: tools/bench/render/make-scenes.mjs', up: [0, 0, 1], frames: null, scatter: [], lights: [], sun: null, ...o });
   const DAY_SKY = { kind: 'gradient', zenith: '#6f9fd8', horizon: '#dfe8f1', ground: '#9a9488', intensity: 1 };
 
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * place.js — write the trusses into the open BimCraft model (add-on API 1.1 `api.model.write`). Each member is an IfcMember (IFC4: CHORD, STRUT or
+ * place.js — write the trusses into the open World BIM Platform model (add-on API 1.1 `api.model.write`). Each member is an IfcMember (IFC4: CHORD, STRUT or
  * POST; IFC2x3: plain IfcMember) as a closed sawn-section solid, contained in the storey, with the property set CadCraft_Truss (truss, mark, role,
  * size, species, timber section, the "indicative" flag). Points are the storey's plan mm. The fn that calls this must be repeatable (Redo runs it again).
  *   boxMesh(a, b, depth, thick, planeDir) → { positions, indices } relative to a, closed, outward faces

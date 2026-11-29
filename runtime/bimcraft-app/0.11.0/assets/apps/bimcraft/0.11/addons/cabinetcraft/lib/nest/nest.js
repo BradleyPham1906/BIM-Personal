@@ -25,7 +25,7 @@
  *              unplaced: [{ part, id, name, copy, why: 'too_big'|'no_room' }], sheets: [{ used (length along x), area }],
  *              length (roll: used length), efficiency (parts' area ÷ sheet area used), area, res, tries, order, ms }
  *   Placement: q = (x, y) + R(rot)·M(p), M = (−x, y) when mirror. An insert {rot, sx: mirror ? −1 : 1, sy: 1, x, y} places
- *   the part the same way (CadCraft's insert transform).
+ *   the part the same way (World BIM Platform's insert transform).
  *
  *   checkNest(result, sheet, {spacing}) → [problems]   the exact re-check (polygon geometry, not the raster): no two parts
  *     overlap, no two closer than spacing, all inside the sheet's margins. [] = good.

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * plate-bim.js — slabs and walls of a building model as plates in the frame model (0.8 SU.1056 step 2; owner question 3's default:
- * IfcSlab / IfcWall → plates, in BimCraft). DOM-free; imports plate-mesh.js. The app reads its elements (BimCraft: bimcraft/dev/analysis-bim.js
+ * IfcSlab / IfcWall → plates, in World BIM Platform). DOM-free; imports plate-mesh.js. The app reads its elements (World BIM Platform: bimcraft/dev/analysis-bim.js
  * readFrameElements) into the plain shapes below; this module meshes them into `raw.plates` of the raw frame model (before cleanFrame),
  * merging plate nodes with the frame's nodes within 1 mm, so a slab on its beams and a wall on its slab are one structure.
  *

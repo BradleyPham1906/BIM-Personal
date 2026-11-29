@@ -3,7 +3,7 @@
  * assets-bim-live.js — live sensor feeds straight from the browser (0.7 LC.12 item 4, session bim-ops). DOM-free:
  * node bin/test-bimcraft.mjs --ops --only feeds (a test broker and endpoint in tools/bimcraft-test/ops-broker.mjs).
  *
- * The person points BimCraft at THEIR OWN broker or endpoint; nothing runs on our server and nothing passes through it.
+ * The person points World BIM Platform at THEIR OWN broker or endpoint; nothing runs on our server and nothing passes through it.
  * Readings go into the session's SensorStore (assets-bim-sensors.js), never into the IFC. A user name, password or token is
  * held only by the running client object (memory) — never in localStorage, never in the IFC. Nothing connects until the
  * person clicks Connect.

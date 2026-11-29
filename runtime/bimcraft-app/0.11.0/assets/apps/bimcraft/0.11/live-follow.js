@@ -3,7 +3,7 @@
  * live-follow.js — follow someone's view, and the people list with what each person is doing (0.9 ED.1 / ED.2; owner
  * 2026-11-03: "allow students to follow the teacher or allow instructor to look at student progress"). For every app.
  * Canonical copy here; each app's dev/ carries a byte-identical copy (node tools/shell/sync.mjs). live-presence.js mounts it
- * for the apps that use the shared presence layer; CadCraft and MarkupCraft mount it from their own live UI.
+ * for the apps that use the shared presence layer; World BIM Platform and MarkupCraft mount it from their own live UI.
  *
  *   attachFollow(client, view, { t }) → detach()      (detach.api = the same object as globalThis.ccLiveFollow)
  *

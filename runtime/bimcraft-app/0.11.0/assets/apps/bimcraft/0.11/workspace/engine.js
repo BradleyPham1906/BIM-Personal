@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * engine.js — BimCraft's own tools behind the docked-ribbon workspace (owner 2026-10-24: "his UX but our engine"; map
+ * engine.js — World BIM Platform's own tools behind the docked-ribbon workspace (owner 2026-10-24: "his UX but our engine"; map
  * docs/apps/bimcraft-workspace.md). Doc's workspace (workspace.js, from drsurfbum/bimcraft-SDH F28) wires a few commands of
  * its own (commands.js: open, save, undo, redo, select, wall, Edit Type, plan, 3D, view range, detail, scale, fit); every other
  * ribbon tool runs the app's own button here, the way the menu styles do (input-bimcraft.js: one code path for every layout).
@@ -30,7 +30,7 @@ export const ENGINE = {
   image: { tool: 'picture' },                          // D8.8 pictures as backgrounds
   cad: { sel: '[data-trace-open]', draw: true },       // Build › From a drawing…: DWG / DXF / PDF / scan, kept as an underlay
   units: { settings: '[data-units-set]' },             // Settings › General › Units
-  // 0.8.1 sweep (BIMBro again, 2026-11-02: "fix these"): every other ribbon tool whose BimCraft tool exists in the other layouts
+  // 0.8.1 sweep (BIMBro again, 2026-11-02: "fix these"): every other ribbon tool whose World BIM Platform tool exists in the other layouts
   move: { tool: 'move' }, align: { tool: 'align' },    // D8.3 Move / Align
   level: { sel: '[data-lv-addmany]', draw: true },     // Add levels… (the Levels panel's dialog)
   phases: { open: '[data-eg59-details]' },             // EG.59 renovation phases (left panel)

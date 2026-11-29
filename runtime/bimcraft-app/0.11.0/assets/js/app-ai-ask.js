@@ -4,7 +4,7 @@
  * "ai-ask": true (AppBuilds::extras; dev builds only). Reads #cc-ai-ask {app, appName}.
  *
  * A box in the app where the person types a question for the AI they connected. It answers by using this app's tools: through an AI app
- * connected over MCP (the question waits there until the AI picks it up), or through the person's own key / a local model: in CadCraft Studio
+ * connected over MCP (the question waits there until the AI picks it up), or through the person's own key / a local model: in World BIM Platform Studio
  * and SuperCad Studio the engine is Studio's and is passed down to the app (nothing to add); in one app without Studio the "Your own AI key"
  * add-on brings the same engine (owner 2026-11-20). The shell holds no engine; app-ai-ownkey.js is the seam. Plain text only; the box shows which tools were used. Nothing in an answer or a tool result is run or opened.
  *

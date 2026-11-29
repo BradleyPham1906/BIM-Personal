@@ -3,7 +3,7 @@
  * crs-pick.js — choose a coordinate system by EPSG number, UTM zone, words, or your own definition (0.8 D8.9, session
  * `d89_PART_3`). DOM-free. It stands on crs.js (CivilCraft's catalog + proj4, docs/GIS-SPEC.md § 1) and adds no second
  * projection library. lib/crs-pick is canonical: `node tools/crs-pick/sync.mjs [--check] [target …]` copies it, byte for byte,
- * next to the crs.js of each app that offers the picker (today BimCraft). Nobody edits a copy.
+ * next to the crs.js of each app that offers the picker (today World BIM Platform). Nobody edits a copy.
  *
  *   await loadCatalog() first (crs.js); in Node tests crs.setCatalog(json).
  *   parse(text, { near:[lon,lat], limit }) → { kind, crs?, entry?, matched?, hits?, notes[], error? }
@@ -17,7 +17,7 @@
  *   readMine(storage) → [{ id, name, proj4, unit }]     the person's own list ("My projections"; localStorage cadcraft.projections)
  *   addMine(storage, crs, name?) → entry · removeMine(storage, id) · mineCrs(entry) → crs
  *   systemFor(value, storage) → entry | crs | null      '4326' / '32633' → catalog; 'my:<id>' → the own list; 'file' → null
- *   toRecord(crs) → { Name, Code, Unit, Proj4 }         what a model keeps (BimCraft: property set CadCraft_CRS on IfcProject)
+ *   toRecord(crs) → { Name, Code, Unit, Proj4 }         what a model keeps (World BIM Platform: property set CadCraft_CRS on IfcProject)
  *   fromRecord(rec) → crs | null                        checked: a record that does not build a projection gives null
  *   sameCoordinates(crsA, crsB) → boolean               the two give the same easting / northing (to 1 mm) at probe points
  */

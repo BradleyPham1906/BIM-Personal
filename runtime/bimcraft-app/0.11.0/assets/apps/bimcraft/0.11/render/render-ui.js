@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * render-ui.js — the Render dialog (0.5 RC.11 (a)), shared by ModelCraft and BimCraft: canonical in modelcraft/dev/render/,
+ * render-ui.js — the Render dialog (0.5 RC.11 (a)), shared by ModelCraft and World BIM Platform: canonical in modelcraft/dev/render/,
  * byte-identical copy in bimcraft/dev/render/ (node tools/render/sync.mjs). Words through t() with keys `render.*`; the
- * sync script copies those keys from ModelCraft's lang/en.json into BimCraft's.
+ * sync script copies those keys from ModelCraft's lang/en.json into World BIM Platform's.
  *
  *   openRenderDialog({
  *     scene(settings) → scene        the app's adapter (render-mc.js / render-bim.js); called at each Render
@@ -13,7 +13,7 @@
  *     settings, save(settings)       the remembered settings (looks.js cleanSettings) and where to keep changes
  *     download(blob, name), fileBase() → string, onClose()
  *     lamps() → [{key, name, lumens, on}], setLamp(key, {on | lumens})   optional: the model's lamps listed to switch and dim
- *                                    (BimCraft's light fixtures; ModelCraft edits its lamps in its own Lights panel)
+ *                                    (World BIM Platform's light fixtures; ModelCraft edits its lamps in its own Lights panel)
  *     engines                        optional: the engine registry (engines.js); default = the page's shared one for `where`
  *     where: 'web' | 'studio'        which edition this is (outside engines run only in Studio; the web saves their package)
  *     handoff(settings, {w, h}) → {files, manifest}   optional: the hand-off package for an outside engine (handoff.js, RE.2)
@@ -799,8 +799,8 @@ export function openRenderDialog(o) {
           const f = compose(layers, settings.mix, { exposure: layers.exposure, wb: layers.wb, show: showKey, post: settings.post, lut, float: true });
           bytes = f instanceof Float32Array ? OUT.png16(f, layers.w, layers.h) : OUT.pngBytes(layers.w, layers.h, Uint16Array.from({ length: layers.w * layers.h * 3 }, (_, i) => f[Math.floor(i / 3) * 4 + (i % 3)] * 257), 16);
           name = base + ' 16-bit.png';
-        } else if (fmt === 'exr') { bytes = OUT.exrBytes(layers, { samples: lastSamples, app: o.appName || 'CadCraft' }); name = base + '.exr'; }
-        else { bytes = OUT.writeRenderFile(layers, settings, { samples: lastSamples, app: o.appName || 'CadCraft', created: new Date().toISOString() }); name = base + '.ccrender'; }
+        } else if (fmt === 'exr') { bytes = OUT.exrBytes(layers, { samples: lastSamples, app: o.appName || 'World BIM Platform' }); name = base + '.exr'; }
+        else { bytes = OUT.writeRenderFile(layers, settings, { samples: lastSamples, app: o.appName || 'World BIM Platform', created: new Date().toISOString() }); name = base + '.ccrender'; }
         blob = new Blob([bytes], { type: fmt === 'png16' ? 'image/png' : 'application/octet-stream' });   // i18n-ignore: media types
       }
       o.download(blob, name);

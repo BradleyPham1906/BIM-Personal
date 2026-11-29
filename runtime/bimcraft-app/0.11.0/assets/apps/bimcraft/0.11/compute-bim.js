@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * compute-bim.js — BimCraft's side of lib/compute (0.7 CU.1; the copy is ./compute/, tools/compute/sync.mjs): the probe and
- * tier for this page, and the "Your machine" card in Settings › BimCraft › Rendering, filled the first time the dialog opens.
+ * compute-bim.js — World BIM Platform's side of lib/compute (0.7 CU.1; the copy is ./compute/, tools/compute/sync.mjs): the probe and
+ * tier for this page, and the "Your machine" card in Settings › World BIM Platform › Rendering, filled the first time the dialog opens.
  *
  *   machine() → Promise<{ facts, info }>     info = tierOf(facts, ?tier= override); one probe per page
  *   mountMachineCard(dialog)                 fills [data-compute-card] when the dialog first opens; inside Studio (its

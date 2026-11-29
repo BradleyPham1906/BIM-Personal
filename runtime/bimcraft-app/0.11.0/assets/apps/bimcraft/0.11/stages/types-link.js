@@ -7,7 +7,7 @@
  * type, the facts read from the model, the words the person's own). This module adds what the rows still lacked:
  *
  *   BK.111  DETAIL LINKS on a type. A wall, floor, roof, door or window type (or any section id of spec-model.js) carries links to the
- *           construction details that belong to it: a detail in DetailCraft or CadCraft (a file name or a web address), or a sheet of this
+ *           construction details that belong to it: a detail in DetailCraft or World BIM Platform (a file name or a web address), or a sheet of this
  *           model. In the IFC: property set CadCraft_TypeLinks on the IfcProject, Links = JSON { <section id>: [{ id, app, title, ref, sheet, note }] }.
  *           Types made in the Library keep the same ids, so a link survives a retype and a save.
  *   BK.110  AGREEMENT between the specification, the schedule and the drawings: findings (the shared Problems shape, source bimcraft.stages):

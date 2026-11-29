@@ -10,7 +10,7 @@
  * out: every IfcElement (walls, slabs, roofs, doors, windows, openings, furniture, family elements, MEP, terrain…), rooms (IfcSpace)
  * and wall dimensions (they measure walls). Before this, New model (new-model.js) gave a name, levels and a height, and an Archicad
  * bundle's template standards (0.8 DF.12b, bundle/standards.js) give layers, pen sets and line types to the drawing apps — neither
- * keeps a BimCraft project's own settings, so nothing here repeats them.
+ * keeps a World BIM Platform project's own settings, so nothing here repeats them.
  *   CadCraft_Template on the project: Format 'cadcraft-bim-template 1' (a template; '' in a model made from one), Name, Made (date),
  *   From (the template a model was made from), Style (the working style as JSON, work-style.js).
  *

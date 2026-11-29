@@ -2,8 +2,8 @@
 /**
  * roofs-typed.js — a roof made from typed (or picked) outline corners, for every host app (DOM-free, no app imports).
  *   typedRoof(outline, { pitch, overhang, ends: 'gable' | 'hip', ridge }) → { outline, plan, pitch, overhang } | { error }
- * The roof plan (faces, ridge / hip / valley lines) comes from the straight-skeleton roof geometry BimCraft uses (lib/bim/res-roofplan.js, a
- * byte-identical copy; canonical in bimcraft/dev), so a roof typed in PartCraft gets the same hips and valleys as one drawn in BimCraft.
+ * The roof plan (faces, ridge / hip / valley lines) comes from the straight-skeleton roof geometry World BIM Platform uses (lib/bim/res-roofplan.js, a
+ * byte-identical copy; canonical in bimcraft/dev), so a roof typed in PartCraft gets the same hips and valleys as one drawn in World BIM Platform.
  */
 import { roofGeometry } from './bim/res-roofplan.js';
 import { ridgeDirection } from './roofset.js';

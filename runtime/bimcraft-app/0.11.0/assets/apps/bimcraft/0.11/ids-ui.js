@@ -8,7 +8,7 @@
  * Where the IDS is kept (lead 2026-10-26: a client's IDS may be confidential and must not travel to every recipient of the IFC):
  *   - the IFC holds only a reference — property set CadCraft_IDS on IfcProject: Name, Hash, Title, Version, Format (one undo step);
  *   - the text stays beside the model in this browser (IndexedDB "cc-ids", by hash; Studio keeps it in its web view the same way);
- *   - Settings › BimCraft › "Keep the IDS inside the IFC" (off by default) also writes the text (Content) into the IFC.
+ *   - Settings › World BIM Platform › "Keep the IDS inside the IFC" (off by default) also writes the text (Content) into the IFC.
  *   Reopened where the text is not found (another computer, another browser): a note in Problems, "IDS … not found — load it again".
  *
  *   mountIds({ box, details, openBtn, t, el, status, ifc(), readRecord(), writeRecord(ref), canWrite(), embed() }) → { changed(), reset() }

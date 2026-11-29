@@ -2,7 +2,7 @@
 /**
  * build.js — a building model (model.js) as an .ifcx file (SU.882).
  *
- *   fromModel(model, { id, author = 'CadCraft', timestamp, dataVersion = '1.0.0' }) → { file, issues }
+ *   fromModel(model, { id, author = 'World BIM Platform', timestamp, dataVersion = '1.0.0' }) → { file, issues }
  *
  * What is written: header { id, ifcxVersion 'ifcx_alpha', dataVersion, author, timestamp }; imports for exactly the published
  * schema files whose names are used; our own schemas for what the published ones do not describe (`cadcraft::pset::<Set>` for
@@ -15,10 +15,10 @@
 import { A, PROPS, IMPORT_URI, KNOWN_CLASS_SYSTEMS, IFC_CLASS_URI } from './names.js';
 import { isIdent, uuidFromText, clone, mulRow, invRow, IDENT } from './util.js';
 
-const NOTE = 'IFC5 alpha (IFCX): written by CadCraft BimCraft while the format is still changing. Read it back with the same version first; do not treat it as an exchange standard yet.';
+const NOTE = 'IFC5 alpha (IFCX): written by World BIM Platform while the format is still changing. Read it back with the same version first; do not treat it as an exchange standard yet.';
 const typeOf = (v) => (typeof v === 'boolean' ? 'Boolean' : typeof v === 'number' ? 'Real' : 'String');
 
-export function fromModel(model, { id = '', author = 'CadCraft', timestamp = '', dataVersion = '1.0.0' } = {}) {
+export function fromModel(model, { id = '', author = 'World BIM Platform', timestamp = '', dataVersion = '1.0.0' } = {}) {
   const issues = [];
   const data = [];
   const schemas = {};
@@ -147,7 +147,7 @@ export function fromModel(model, { id = '', author = 'CadCraft', timestamp = '',
   const root = { path: want(null, 'root:' + model.project.name), children: {} };
   data.push(root);
   const project = spatialNode(model.project, root, 'project:' + model.project.name);
-  project.attributes[A.ALPHA] = { writer: 'CadCraft BimCraft', note: NOTE };
+  project.attributes[A.ALPHA] = { writer: 'World BIM Platform', note: NOTE };
   schemas[A.ALPHA] = { value: { dataType: 'Object', objectRestrictions: { values: { writer: { dataType: 'String' }, note: { dataType: 'String' } } } } };
   for (const s of model.sites) {
     const sn = spatialNode(s, project, 'site:' + s.name);

@@ -15,8 +15,8 @@
       "range": "*"
     }
   ],
-  "description": "Writes the Anycubic Photon Workshop resin files PWMX and PWS. Our own code, written from a specification: read back by CadCraft only, not yet loaded on a printer. Options let you switch the choices the format leaves open.",
-  "author": "CadCraft",
+  "description": "Writes the Anycubic Photon Workshop resin files PWMX and PWS. Our own code, written from a specification: read back by World BIM Platform only, not yet loaded on a printer. Options let you switch the choices the format leaves open.",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "default": "off"
 }

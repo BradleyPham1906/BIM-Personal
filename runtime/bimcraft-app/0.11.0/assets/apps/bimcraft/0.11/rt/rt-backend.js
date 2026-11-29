@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * rt-backend.js — which GPU interface the real-time view draws with (0.7 RT.1, session `realtime`). Canonical in
- * modelcraft/dev/rt/; BimCraft carries a byte-identical copy (node tools/rt/sync.mjs). Never edit a copy.
+ * modelcraft/dev/rt/; World BIM Platform carries a byte-identical copy (node tools/rt/sync.mjs). Never edit a copy.
  *
  *   chooseBackend(facts, {override}) → {backend: 'webgpu' | 'webgl2' | null, reason}   DOM-free (Node tests)
  *     facts = compute/probe.js facts (gpu, webgl2). WebGPU when a hardware adapter answered; a software adapter (SwiftShader,

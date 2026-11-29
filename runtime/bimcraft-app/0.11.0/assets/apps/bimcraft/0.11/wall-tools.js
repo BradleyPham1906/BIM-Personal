@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * wall-tools.js — BimCraft's adapter for lib/walls (0.9 WT.2 Draw, WT.3 Set and Modify, WT.4 Cut, WT.7 grid locks; session walls-09).
+ * wall-tools.js — World BIM Platform's adapter for lib/walls (0.9 WT.2 Draw, WT.3 Set and Modify, WT.4 Cut, WT.7 grid locks; session walls-09).
  * The recipes are lib/walls (copied byte for byte into dev/walls/ by tools/walls/sync.mjs, nobody edits the copy); here is only what
- * BimCraft's IFC model needs: each op is a model-ops.js op() (ONE undo step, a redo makes the same walls with the same GlobalIds), every
+ * World BIM Platform's IFC model needs: each op is a model-ops.js op() (ONE undo step, a redo makes the same walls with the same GlobalIds), every
  * one ends in the same settle step as any wall change (the join record FX.60, rooms, floors, roofs), walls keep their ids, and doors,
  * windows and reference dimensions go with the part they stand in.
  *
@@ -42,7 +42,7 @@ function centreSegs(path, off) {
   const P = straight.points, n = P.length;
   segs.forEach((s, i) => {
     if (!s.bulge) { out.push({ a: P[i], b: P[(i + 1) % n], bulge: 0 }); return; }
-    // an arc on a face: its ends moved square to it by the offset (the same turn), BimCraft's arcCentre
+    // an arc on a face: its ends moved square to it by the offset (the same turn), World BIM Platform's arcCentre
     const th = 4 * Math.atan(s.bulge), u = unit([s.b[0] - s.a[0], s.b[1] - s.a[1]]);
     const rot = (v, f) => [v[0] * Math.cos(f) - v[1] * Math.sin(f), v[0] * Math.sin(f) + v[1] * Math.cos(f)];
     const ta = rot(u, -th / 2), tb = rot(u, th / 2), na = [-ta[1], ta[0]], nb = [-tb[1], tb[0]];

@@ -3,7 +3,7 @@
 /**
  * gravity.js — sanitary drainage by gravity on the MEP.1 router (0.10 MEP.2, suggestion #1557). DOM-free, app-free, no tables of its own:
  * the host gives it the rules of the code in force (sizes, the smallest slope per size, how many fixture units a size carries), so the
- * numbers stay where they are cited (BimCraft: mep/drainage.js, mep/pipes.js). No second router: the plan of the drains is
+ * numbers stay where they are cited (World BIM Platform: mep/drainage.js, mep/pipes.js). No second router: the plan of the drains is
  * network.js (routeNetwork) with `flat: true`, which keeps the search in one horizontal plane; the fall is worked out afterwards.
  *
  * How it goes

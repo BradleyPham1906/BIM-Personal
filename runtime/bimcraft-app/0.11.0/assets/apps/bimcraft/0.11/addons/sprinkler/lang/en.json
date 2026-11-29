@@ -23,7 +23,7 @@
   "label.criteria": "Design criteria are labelled defaults for professional review.",
   "err.room": "The room needs at least three corners.",
   "err.norun": "Lay out the heads first.",
-  "err.write": "This version of BimCraft cannot write into the model for add-ons (needs add-on API 1.1).",
+  "err.write": "This version of World BIM Platform cannot write into the model for add-ons (needs add-on API 1.1).",
   "err.nolevel": "The model has no level.",
   "cmd.layout": "Sprinklers: lay out heads",
   "cmd.calc": "Sprinklers: calculate",

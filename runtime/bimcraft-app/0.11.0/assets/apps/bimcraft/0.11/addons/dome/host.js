@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * host.js — the Dome generator's adapter for BimCraft (copied from tools/dome/src/dome/hosts/bimcraft.js by tools/dome/sync.mjs). 0.11 DOME.2.
+ * host.js — the Dome generator's adapter for World BIM Platform (copied from tools/dome/src/dome/hosts/bimcraft.js by tools/dome/sync.mjs). 0.11 DOME.2.
  *
  * The dome becomes ELEMENTS of the open model on a level: the ring beam (IfcFooting), the floor slab, the stem wall, the shell (IfcRoof, type
  * DOME_ROOF), the foam and the form membrane (IfcCovering), each a set of revolved solids (IfcRevolvedAreaSolid: the true surface of

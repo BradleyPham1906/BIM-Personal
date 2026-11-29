@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * frame-loads-panel.js — the "Wind loads", "Seismic site and system" and "ASCE 7 combinations" blocks of the frame analysis panel
- * (0.9 SU.1056b). Shown where the host says `concrete: true` (BimCraft, DetailCraft: they have the floors the loads act on).
+ * (0.9 SU.1056b). Shown where the host says `concrete: true` (World BIM Platform, DetailCraft: they have the floors the loads act on).
  * Imports only lib/frame. An aid until an engineer has reviewed it: "Not a code check; your engineer reviews the results."
  * The numbers come from loads-sources.js (two public pages each; the standard is not held here); the blocks list those sources and
  * what was left out. Settings are kept in the analysis as `loads` (cleanLoads) and saved with the model.
@@ -189,7 +189,7 @@ export function loadsPanel(ui) {
     if (!f) { host.print(t('frame.ld.s.err.offline')); return; }
     pending = true; usgsMsg = t('frame.ld.s.asking'); ui.rerender();
     try {
-      const res = await f(usgsUrl({ edition: s.edition, latitude: lat, longitude: lon, riskCategory: s.risk === 'I' ? 'I' : s.risk, siteClass: s.siteClass, title: 'CadCraft' }));
+      const res = await f(usgsUrl({ edition: s.edition, latitude: lat, longitude: lon, riskCategory: s.risk === 'I' ? 'I' : s.risk, siteClass: s.siteClass, title: 'World BIM Platform' }));
       const data = parseUsgs(await res.json());
       if (data.error) throw new Error(data.error);
       edit(t('frame.ld.s.undo-usgs'), (l) => {

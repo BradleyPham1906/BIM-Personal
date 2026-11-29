@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * issue-ui.js: the "Issues and revisions" section of BimCraft's left panel (0.10 BK.46, BK.48; session bk-r3-stages-10), a <details>
+ * issue-ui.js: the "Issues and revisions" section of World BIM Platform's left panel (0.10 BK.46, BK.48; session bk-r3-stages-10), a <details>
  * under the Permit package (ui.inc, data-issues). The panel is the shared one (issuelog/panel.js); the model side is issue-set.js.
  * Recording an issue prints every sheet and element, writes the issue into the IFC in one undo step and, when asked, saves a copy
  * of the model as issued (its name, size and SHA-256 go into the issue, so the copy is recognised by Compare later).

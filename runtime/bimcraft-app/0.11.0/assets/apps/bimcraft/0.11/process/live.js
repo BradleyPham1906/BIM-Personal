@@ -3,7 +3,7 @@
  * live.js — the wire between the windows that hold the one living model (0.8 Track CH, CH.4). DOM-free: the channel is handed in
  * (a BroadcastChannel in the apps, a fake in the tests), so nothing here touches `window`.
  *
- * CadCraft (P&ID add-on) and BimCraft (Plant add-on) are separate pages of the same site; when one of them changes the model (a pipe's
+ * World BIM Platform (P&ID add-on) and World BIM Platform (Plant add-on) are separate pages of the same site; when one of them changes the model (a pipe's
  * size made in 3D, a line renumbered on the P&ID) it publishes the whole `cadcraft-process` block, and the other takes it, re-runs the
  * hydraulics and raises Problems where the drawings now disagree. Nothing leaves the browser: BroadcastChannel is same-origin only.
  *

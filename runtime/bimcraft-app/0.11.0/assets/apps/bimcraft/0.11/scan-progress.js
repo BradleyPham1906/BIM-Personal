@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — the CSV column names are a file format, not a screen */
 /**
- * scan-progress.js — a scan against the model, element by element, and against the 4D schedule (0.8 EG.39, the BimCraft half; session
+ * scan-progress.js — a scan against the model, element by element, and against the 4D schedule (0.8 EG.39, the World BIM Platform half; session
  * bim-analysis_PART_4). No DOM, no strings (the panel words the codes), no imports. Tested by tools/bimcraft-test/scan-progress-test.mjs.
  *
  * What it does. The scan is points in the same space as the model (the viewer's: the caller brings both there). Each element is its

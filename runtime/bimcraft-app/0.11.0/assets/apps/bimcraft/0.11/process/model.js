@@ -64,7 +64,7 @@ export function cleanModel(raw) {
     } else if (l.ln) c.ln = str(l.ln);   // a `pipe` unit carries its line number
     m.links[id] = c;
   }
-  if (raw.layout && typeof raw.layout === 'object') {   // the 3D layout the assistant proposed (BimCraft's Plant takes it into its equipment table)
+  if (raw.layout && typeof raw.layout === 'object') {   // the 3D layout the assistant proposed (World BIM Platform's Plant takes it into its equipment table)
     const f = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
     const equipment = (Array.isArray(raw.layout.equipment) ? raw.layout.equipment : []).slice(0, 200).filter((e) => e && typeof e === 'object').map((e) => ({ type: str(e.type, 24), tag: str(e.tag, 24), x: f(e.x), y: f(e.y), z: f(e.z), rot: f(e.rot), params: e.params && typeof e.params === 'object' ? JSON.parse(JSON.stringify(e.params)) : {} }));
     const ep = (x) => (x && typeof x === 'object' ? { equip: str(x.equip, 24), nozzle: str(x.nozzle, 24) } : null);

@@ -40,7 +40,7 @@ const HEADINGS = { ...obj({ case: { type: 'string', enum: CASES, description: 'C
 const COLUMNS = { type: 'array', maxItems: 40, description: 'The columns in order: column ids or headings from schedule_list. A name that is not a column of the schedule is read as a property or tag of the elements (for example FireRating, Pset_DoorCommon.FireRating, Ironmongery) and becomes a column of its own.', items: { type: 'string', minLength: 1, maxLength: 100 } };
 
 export function scheduleTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_found', 'No IFC model is open in BimCraft.', { next: ['Open a model, then try again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_found', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then try again.'] }); return ed; };
   const U = () => (env.units ? env.units() : 'mm');
   /** Everything a tool needs: the schedules with their tables, the saved set-ups, the writer. */
   const ctx = () => {
@@ -132,7 +132,7 @@ export function scheduleTools(env) {
   return [
     {
       name: 'schedule_list', group: 'read', untrusted: true, title: 'List schedules',
-      description: 'The schedules BimCraft can fill from the open model (doors, windows, walls by type, rooms, floors, finishes by room, by wall and by zone, and more), each with its columns (id, heading, kind, and whether it can be grouped as level, type or room) and its row count; the schedule set-ups saved in the file; and the office standard for schedule layout when the office set one (grouping, totals, title, headings), which fills whatever a set-up does not state.',
+      description: 'The schedules World BIM Platform can fill from the open model (doors, windows, walls by type, rooms, floors, finishes by room, by wall and by zone, and more), each with its columns (id, heading, kind, and whether it can be grouped as level, type or room) and its row count; the schedule set-ups saved in the file; and the office standard for schedule layout when the office set one (grouping, totals, title, headings), which fills whatever a set-up does not state.',
       run: () => {
         const c = ctx();
         return {
@@ -144,7 +144,7 @@ export function scheduleTools(env) {
     },
     {
       name: 'schedule_setup', group: 'edit', rollbackPreview: true, title: 'Set up a schedule',
-      description: 'Save a schedule set-up in the model file and get it back filled, in one undo step. Give the source schedule (a key from schedule_list, for example doors), a name, and what you want: the columns in order (a name that is not a column is read from the elements as a property or tag, so "FireRating" and "Ironmongery" become columns), what to group by (level = by floor, type, room, a column id, or none), totals and headings. Whatever you leave out is taken from the office standard, and the answer says which parts were. The set-up then appears in BimCraft\'s Schedules list under its name and follows every change of the model. Example: a door schedule by floor with fire rating and ironmongery = source doors, group_by level, columns mark, type, width, height, FireRating, Ironmongery.',
+      description: 'Save a schedule set-up in the model file and get it back filled, in one undo step. Give the source schedule (a key from schedule_list, for example doors), a name, and what you want: the columns in order (a name that is not a column is read from the elements as a property or tag, so "FireRating" and "Ironmongery" become columns), what to group by (level = by floor, type, room, a column id, or none), totals and headings. Whatever you leave out is taken from the office standard, and the answer says which parts were. The set-up then appears in World BIM Platform\'s Schedules list under its name and follows every change of the model. Example: a door schedule by floor with fire rating and ironmongery = source doors, group_by level, columns mark, type, width, height, FireRating, Ironmongery.',
       inputSchema: obj({
         name: { type: 'string', minLength: 1, maxLength: 120, description: 'The set-up\'s name, shown in the Schedules list, for example "Door schedule by floor".' },
         source: { type: 'string', minLength: 1, maxLength: 60, description: 'The schedule to read: a key from schedule_list (doors, windows, walls, rooms, floors, finishes, roomfinishes, wallfinishes, zonefinishes, finishtotals, …).' },
@@ -200,7 +200,7 @@ export function scheduleTools(env) {
     },
     {
       name: 'schedule_export', group: 'export', title: 'Export a schedule',
-      description: 'A schedule or saved set-up as a file, laid out as schedule_read shows it: csv, xlsx (Excel: numbers are numbers in the unit the column shows, with a second sheet naming the elements behind each line) or sheets (tab-separated text for Google Sheets: paste it into cell A1 of a sheet; BimCraft does not sign in to Google and sends nothing there). In the window the file is downloaded; the text of a csv or sheets export also comes back.',
+      description: 'A schedule or saved set-up as a file, laid out as schedule_read shows it: csv, xlsx (Excel: numbers are numbers in the unit the column shows, with a second sheet naming the elements behind each line) or sheets (tab-separated text for Google Sheets: paste it into cell A1 of a sheet; World BIM Platform does not sign in to Google and sends nothing there). In the window the file is downloaded; the text of a csv or sheets export also comes back.',
       inputSchema: obj({
         id: { type: 'string', maxLength: 120, description: 'A saved set-up: its id or name from schedule_list.' },
         source: { type: 'string', maxLength: 60, description: 'Or a schedule key from schedule_list.' },
@@ -211,7 +211,7 @@ export function scheduleTools(env) {
         const c = ctx(), r = fill(c, a), laid = r.f.laid, fmt = a.format || 'xlsx';
         const base = (laid.title || 'schedule').replace(/[\\/:*?"<>|]+/g, ' ').trim().toLowerCase();
         if (fmt === 'xlsx') {
-          const bytes = await writeXlsx([sheetOf(laid, c.units), elementsOf(laid, c.w, t)], { title: laid.title, creator: 'BimCraft' });
+          const bytes = await writeXlsx([sheetOf(laid, c.units), elementsOf(laid, c.w, t)], { title: laid.title, creator: 'World BIM Platform' });
           if (env.download) env.download(base + '.xlsx', bytes, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
           return { format: 'xlsx', file: base + '.xlsx', bytes: bytes.length, lines: laid.lines.length, downloaded: !!env.download, sheets: [laid.title, t('sched.x.elements')] };
         }

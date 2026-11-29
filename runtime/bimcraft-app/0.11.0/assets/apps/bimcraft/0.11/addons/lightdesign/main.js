@@ -2,14 +2,14 @@
 /**
  * main.js — the Interior lighting design add-on (0.9 LD, session `lightdesign-09`): a room, luminaires from photometry files, and the illuminance, uniformity, glare and
  * power that come out, with the light that bounces off the surfaces. One add-on for every host: the engine is lib/ (DOM-free), the only things that touch an app are this
- * panel and the host adapter (host.js; hosts/cad.js for CadCraft, hosts/bim.js for BimCraft).
+ * panel and the host adapter (host.js; hosts/cad.js for World BIM Platform, hosts/bim.js for World BIM Platform).
  *
  *   The host (detect(api, { t })) provides rooms() → [{ name, poly [[x, y]] mm, area (m²), height? mm }] (may be a Promise), draw({ luminaires, result, room }) → { n },
  *   erase() → n, count(), start(app). app (handed to host.start): run() → { ok, message, summary }, draw() → { n }, report(), csv().
  * Panel: Room → Luminaire → Layout (plan for a target | grid | rows) → Requirements → Calculate → result, map, checks → Draw / Report / CSV.
  * 0.11 SU.1816: optional host parts. A room may carry outdoor: true (it is a site area: Outdoors is ticked when it is chosen) and features: { trees, paths, spots } (mm):
  * then the Landscape layout puts an up-light at each tree, bollards along each path and a pole at each spot (lib/site.js landscapeLuminaires). host.modelItems({ room })
- * → { items, floor, ceiling } gives the night picture the model's own surfaces (BimCraft); a host without draw() (CivilCraft) offers no Draw or Erase.
+ * → { items, floor, ceiling } gives the night picture the model's own surfaces (World BIM Platform); a host without draw() (CivilCraft) offers no Draw or Erase.
  * 0.11 IL.7 (light-finish-11): the 3D lux surface (lib/surface3d.js, drawn on a plain canvas: drag to turn it) under the map, and catalogues the person builds from their own
  * .ldt / .ies files (lib/catalogue.js): stored as the files' text under storage keys 'catalogues' (the list) and 'cat:<id>', searched by name, maker, flux, power and beam.
  * 0.11 IL.10 (road-light-11): "Road lighting" swaps the room for a road cross-section, a luminaire arrangement and the road results (road-ui.js over lib/road.js);
@@ -225,7 +225,7 @@ export function activate(api) {
     if (r.outdoor && !S.outdoor) setOutdoor(true);   // 0.11 SU.1816: a site area (CivilCraft) is outdoors
     if (r.outdoor && r.features && ((r.features.trees || []).length || (r.features.paths || []).length || (r.features.spots || []).length)) S.mode = 'landscape';
     else if (S.mode === 'landscape') S.mode = 'grid';
-    if (Array.isArray(r.windows)) {   // the host knows where the windows are (BimCraft: the model's windows on this room's walls): the height is assumed
+    if (Array.isArray(r.windows)) {   // the host knows where the windows are (World BIM Platform: the model's windows on this room's walls): the height is assumed
       const wins = windowsFromOpenings(r.poly, r.windows, { ceiling: num(S.height, 2800) });
       S.windows = wins.map((q) => [q.edge, q.from, q.width, q.sill, q.head, q.t].join(', ')).join('\n');
     }
@@ -263,7 +263,7 @@ export function activate(api) {
   // ------------------------------------------------------------------------------------------------ the night view (0.10 SU.1816)
   // The luminaires of the result become lamps of the path tracer (its CPU reference, here on this page) with their webs and colour temperature; beside the picture, a
   // false-colour view of the workplane (or the ground) in lux from the same calculation as the table. The picture shows the room or the site the result is for, built
-  // from the outline: not the model. Without the renderer (CadCraft has none) only the false colour and the lamp package are offered.
+  // from the outline: not the model. Without the renderer (World BIM Platform has none) only the false colour and the lamp package are offered.
   const NW = 320, NH = 180;
   let kitP = null;
   const loadKit = () => (!(host && host.renderer) ? Promise.resolve(null) : kitP ||= Promise.all(['pt-pack.js', 'pt-ref.js', 'pt-sampler.js'].map((f) => import('../../render/' + f))).then(([PK, REF, SMP]) => ({ PK, REF, SMP })).catch(() => null));

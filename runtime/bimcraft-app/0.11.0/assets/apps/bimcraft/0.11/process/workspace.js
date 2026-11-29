@@ -11,7 +11,7 @@ import { projectEntry, fromJSON } from './model.js';
 
 export const PROCESS_WORKSPACE = {
   id: 'process', name: 'Process',
-  // the command groups of each engine that the trade reaches for (the P&ID add-on's and Plant add-on's commands are in the CadCraft and BimCraft groups)
+  // the command groups of each engine that the trade reaches for (the P&ID add-on's and Plant add-on's commands are in the World BIM Platform and World BIM Platform groups)
   sets: [['cadcraft', ['draw', 'annotate', 'blocks', 'layers', 'addons']], ['bimcraft', ['model', 'addons']], ['partcraft', ['features', 'assembly', 'simulation']], ['detailcraft', ['place', 'connect']], ['takeoffcraft', ['takeoff']]],
   apps: ['cadcraft', 'bimcraft', 'partcraft'],
   panels: ['process-model', 'streams', 'problems'],

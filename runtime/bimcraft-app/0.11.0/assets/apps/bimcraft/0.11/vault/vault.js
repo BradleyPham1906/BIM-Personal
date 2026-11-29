@@ -4,7 +4,7 @@
  * vault.js — cc-vault, a project document manager on any folder (0.8 SU.1058 with LC.8's asks, session `sx-vault`;
  * plan docs/0.8-PART2.md § SU.1058). DOM-free; works on a VaultFs (vault-fs.js), so Node tests, Studio and the browser run
  * the same code. No server: a shared or synced folder is enough (cloud mode with server-side locks is a later step).
- * Canonical here (lib/vault); CadCraft's copy is written by `node tools/vault/sync.mjs`.
+ * Canonical here (lib/vault); World BIM Platform's copy is written by `node tools/vault/sync.mjs`.
  *
  * On disk, inside the project folder:
  *   .ccvault/vault.json         { format 'cc-vault-1', name, created, seq, logSize, settings, files: { <id>: FileRec } }

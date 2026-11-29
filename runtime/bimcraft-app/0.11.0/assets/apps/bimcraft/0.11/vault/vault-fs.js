@@ -3,7 +3,7 @@
 /**
  * vault-fs.js — the folder a vault lives in, behind one small interface (0.8 SU.1058, session `sx-vault`). DOM-free and
  * import-free: the Node, browser and Studio adapters are built from what the caller hands in, so this file loads anywhere.
- * Canonical here (lib/vault); CadCraft's copy (cadcraft/dev/vault/) is written by `node tools/vault/sync.mjs`.
+ * Canonical here (lib/vault); World BIM Platform's copy (cadcraft/dev/vault/) is written by `node tools/vault/sync.mjs`.
  *
  * A VaultFs (every path is "/"-separated and relative to the project folder; see cleanRel):
  *   kind        'node' | 'memory' | 'browser' | 'desktop'

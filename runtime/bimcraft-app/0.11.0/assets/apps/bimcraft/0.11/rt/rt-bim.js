@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * rt-bim.js — BimCraft's adapter for the live view (0.7 RT.3, session `realtime`; rt-view.js header). Only BimCraft loads it
- * (from its copy of rt/). BimCraft's hook hands over what its Render dialog already builds (render-bim.js), so the live view
+ * rt-bim.js — World BIM Platform's adapter for the live view (0.7 RT.3, session `realtime`; rt-view.js header). Only World BIM Platform loads it
+ * (from its copy of rt/). World BIM Platform's hook hands over what its Render dialog already builds (render-bim.js), so the live view
  * shows the same elements, paints and lamps as a rendered picture.
  *
  *   bimLive({viewer, scene(settings), sun(settings), sunBase(), settings(), key?}) → adapter

@@ -5,7 +5,7 @@
  * <app>/dev/tables/ by `node tools/tables/sync.mjs`. A host hands it a table and a layout and gets the lines to draw, export or
  * hand to an assistant. Every line and every figure keeps the ids of the elements it came from.
  *
- * A TABLE (what a host makes from its model; BimCraft's schedules are this shape plus `cols` and `vals`):
+ * A TABLE (what a host makes from its model; World BIM Platform's schedules are this shape plus `cols` and `vals`):
  *   { key, title, head: [label…], cols: [{ id, kind, role?, order? }…], rows: [[text…]…], vals: [[number | null…]…],
  *     ids: [[element id…]…], cellIds?: [[ [id…] | null …]…], total: [text…] | null, note }
  *   kind   'text' | 'count' | 'length' | 'area' | 'volume' | 'money' | 'number'. count, length, area, volume and money add up

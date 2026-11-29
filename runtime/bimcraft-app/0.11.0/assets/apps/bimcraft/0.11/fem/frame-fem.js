@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * frame-fem.js — what the Analysis panels of BimCraft and DetailCraft call for the finite element engine (0.9 SU.908 / SU.1056). DOM-free.
+ * frame-fem.js — what the Analysis panels of World BIM Platform and DetailCraft call for the finite element engine (0.9 SU.908 / SU.1056). DOM-free.
  * It takes the cleaned lib/frame model the panel already analysed (members, plates, floors, supports), hands it to lib/fem and returns what the
  * panel shows: the natural frequencies, periods and effective modal masses, and each mode as a result set the panel draws the way it draws
  * the deflected shape. One engine: the frame's static results stay lib/frame's (beams and plates); this file adds the modal analysis.

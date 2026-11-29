@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — IFC names; the words are in the language file (pic.*). */
 /**
- * model-picture.js — BimCraft's side of pictures (0.8 D8.8, sessions d88_PART_3 and d88b_PART_3): a PNG / JPEG / WebP kept with the model, on a
+ * model-picture.js — World BIM Platform's side of pictures (0.8 D8.8, sessions d88_PART_3 and d88b_PART_3): a PNG / JPEG / WebP kept with the model, on a
  * level. The maths (place, scale by two points, move, turn, fade, lock, planes) is picture.js (lib/picture, rule 39). No DOM: bin/test-bimcraft.mjs
  * --picture runs it in Node. A picture is an IfcAnnotation ("Picture", Name = the file) in its level with the pset CadCraft_Picture: Name, Mime,
  * Width, Height (pixels), X, Y (the centre: plan mm on a level plane; along the line and height on a vertical plane), MmPerPx, Angle, Opacity,

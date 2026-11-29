@@ -84,7 +84,7 @@
   "dp.o.all.schedule.headings.title": "With Capitals",
 
   "dp.p.bimcraft.units": "Units of a new building",
-  "dp.p.bimcraft.units.hint": "The units switch to this when a new building is created. BimCraft has no precision setting, so there is none here.",
+  "dp.p.bimcraft.units.hint": "The units switch to this when a new building is created. World BIM Platform has no precision setting, so there is none here.",
   "dp.p.bimcraft.levels.count": "Number of levels",
   "dp.p.bimcraft.levels.name": "Level names",
   "dp.p.bimcraft.levels.name.hint": "For example \"Level {n}\" (Level 1, Level 2) or \"Floor {nn0}\" (Floor 00, Floor 01).",
@@ -101,7 +101,7 @@
   "dp.p.bimcraft.audit.lod.workingDrawings": "Working drawings stage",
   "dp.p.bimcraft.audit.lod.tender": "Tender stage",
   "dp.p.bimcraft.audit.lod.closeOut": "Close-out stage",
-  "dp.p.bimcraft.audit.lod.concept.hint": "The audit reports elements below this level of development at that stage. CadCraft's own starting values are not a standard: set your project's.",
+  "dp.p.bimcraft.audit.lod.concept.hint": "The audit reports elements below this level of development at that stage. World BIM Platform's own starting values are not a standard: set your project's.",
   "dp.p.bimcraft.sheet.first": "First sheet",
   "dp.o.bimcraft.sheet.first.sheet": "A first sheet with the lowest level's plan",
   "dp.o.bimcraft.sheet.first.none": "No first sheet",

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * work-style-ui.js — Settings › BimCraft › Working style (0.9 D8.12, session `bim-views-09`): settings.inc's fieldset
+ * work-style-ui.js — Settings › World BIM Platform › Working style (0.9 D8.12, session `bim-views-09`): settings.inc's fieldset
  * [data-bc-workstyle-set]. A preset radio [data-ws9-preset=own|shared] sets all four defaults ([data-ws9=dup|print|count|start]);
  * changing one makes it "Custom" (shown, not pickable), as the workspace layouts do. The hint [data-ws9-hint] says what the preset does.
  * work-style.js keeps it. bindWorkStyle(root, t) — idempotent; it follows changes from other windows (storage events).

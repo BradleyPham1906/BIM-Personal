@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * handoff-in.js — a model handed over from another app (0.7 LC.1 B1, session `massing`). CivilCraft's "Develop in BimCraft" opens
- * BimCraft at `?handoff=<id>` and stores the IFC in IndexedDB (handoff.js, same origin, nothing uploaded); this takes it, takes the
+ * handoff-in.js — a model handed over from another app (0.7 LC.1 B1, session `massing`). CivilCraft's "Develop in World BIM Platform" opens
+ * World BIM Platform at `?handoff=<id>` and stores the IFC in IndexedDB (handoff.js, same origin, nothing uploaded); this takes it, takes the
  * id out of the address, and opens the model as if it had been dropped.
  *
  *   receiveHandoff({ search, open, status, loc, hist }) → Promise<{ file, from, meta } | null>

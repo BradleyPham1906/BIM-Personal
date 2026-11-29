@@ -3,7 +3,7 @@
  * batch.js — batch and bioprocess (0.8 Track CH, CH.6). DOM-free, deterministic.
  *
  *   schedule(recipe, opts)       a recipe's steps placed on the plant's equipment for n batches: start, finish, which vessel, occupancy, utilisation
- *   toScheduleTasks(sched, o)    the same as tasks for BimCraft's schedule view (schedule-io.js ganttSvg; whole days) — SU.931's Gantt
+ *   toScheduleTasks(sched, o)    the same as tasks for World BIM Platform's schedule view (schedule-io.js ganttSvg; whole days) — SU.931's Gantt
  *   occupancySvg(sched, opts)    a Gantt by equipment in hours (what a batch plant is read by)
  *   fermentation(par, opts)      Monod growth in a batch or fed-batch vessel: biomass X, substrate S, product P, volume V (rk45)
  *   inventory(components, ops)   batch mass balance by moles of each component: charge, transfer, react, discharge; closes by atoms

@@ -6,8 +6,8 @@
  * A format is { name, w, h (mm, landscape), margin (mm) }; a title block is { name, place: 'bottom' | 'right', size (mm: the strip's
  * height, or the column's width), fields: [{ key, label, size: 'large' | 'normal' }] } — the fields a sheet fills in (number, title,
  * project, date are always there; the others are words the person types per sheet: drawn by, checked, revision, client, …).
- * Built-ins: every paper BimCraft had (res-sheets.js PAPERS) and A2, A0, ARCH C, ARCH E; the title blocks 'strip' (the bottom
- * strip BimCraft always drew) and 'side' (a column on the right with the usual fields). The model's own are kept in the project's
+ * Built-ins: every paper World BIM Platform had (res-sheets.js PAPERS) and A2, A0, ARCH C, ARCH E; the title blocks 'strip' (the bottom
+ * strip World BIM Platform always drew) and 'side' (a column on the right with the usual fields). The model's own are kept in the project's
  * CadCraft_SheetFormats (one IfcText per item, "format-<n>" / "titleblock-<n>", JSON), so a template carries them; a library file
  * (JSON { format: 'cadcraft-sheet-formats', version: 1, formats, titleBlocks }) moves them between models and people.
  *   BUILTIN_FORMATS, BUILTIN_TITLEBLOCKS

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * app-access.js — drafting and modelling without sight, the shared part (round 3, session shell_PART_3, EG.52; plan docs/spikes/access_PART_2.md;
- * map docs/apps/shell-modules.md § Access). Lifted from CadCraft's access-sound.js, access-voice.js and the live-region part of access-ui.js (rule 39: built
- * for every app and SuperCad Studio; CadCraft is the first host, not the owner). Loaded by app-shell.inc for a build whose manifest says "access": true
+ * map docs/apps/shell-modules.md § Access). Lifted from World BIM Platform's access-sound.js, access-voice.js and the live-region part of access-ui.js (rule 39: built
+ * for every app and SuperCad Studio; World BIM Platform is the first host, not the owner). Loaded by app-shell.inc for a build whose manifest says "access": true
  * (AppBuilds::extras; dev builds only). Reads #cc-access {app, appName}. The pure parts are exported so Node tests them (bin/test-app-access.mjs).
  *
  *   window.ccAccess = {

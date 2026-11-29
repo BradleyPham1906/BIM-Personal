@@ -113,6 +113,6 @@ export function writeIfc({ name = 'Plant equipment', project = 'Plant', items = 
   if (made.length) add('IFCRELCONTAINEDINSPATIALSTRUCTURE(' + G() + ',$,$,$,(' + made.join(',') + '),' + sto + ')');
 
   const stamp = new Date(0).toISOString().replace(/\.\d+Z$/, '');
-  const text = 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'ViewDefinition [CoordinationView]\'),\'2;1\');\nFILE_NAME(\'' + esc(name) + '.ifc\',\'' + (seed === undefined ? new Date().toISOString().replace(/\.\d+Z$/, '') : stamp) + '\',(\'CadCraft\'),(\'CadCraft\'),\'CadCraft Plant\',\'CadCraft\',\'\');\nFILE_SCHEMA((\'IFC4\'));\nENDSEC;\nDATA;\n' + lines.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
+  const text = 'ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((\'ViewDefinition [CoordinationView]\'),\'2;1\');\nFILE_NAME(\'' + esc(name) + '.ifc\',\'' + (seed === undefined ? new Date().toISOString().replace(/\.\d+Z$/, '') : stamp) + '\',(\'World BIM Platform\'),(\'World BIM Platform\'),\'World BIM Platform Plant\',\'World BIM Platform\',\'\');\nFILE_SCHEMA((\'IFC4\'));\nENDSEC;\nDATA;\n' + lines.join('\n') + '\nENDSEC;\nEND-ISO-10303-21;\n';
   return { text, bytes: new TextEncoder().encode(text), counts: { equipment: made.length, ports, triangles: tris } };
 }

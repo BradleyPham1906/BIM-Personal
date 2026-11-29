@@ -5,7 +5,7 @@
  *
  *   Families…  [data-oem-open] (Build ribbon; also on the Valve tool's bar)
  *     the model's families, each with Edit, Download as a Library item (.json, with its ports: the file the Library takes)
- *     and Delete (refused while it is placed). Import a model… reads a manufacturer's file with the readers BimCraft already
+ *     and Delete (refused while it is placed). Import a model… reads a manufacturer's file with the readers World BIM Platform already
  *     has — IFC, STEP (.stp / .step), OBJ, STL, glTF / GLB, or a Library item (.json) — nothing new is parsed here. Then the
  *     ports dialog: the name, maker and model, whether it goes ON a run (a valve, strainer or damper: exactly two ports in
  *     line) or stands as equipment, what it is written as, and one row per port: name, pipe or duct, service, flow direction,

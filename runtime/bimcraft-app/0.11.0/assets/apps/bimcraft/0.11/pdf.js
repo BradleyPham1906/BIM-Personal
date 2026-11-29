@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * pdf.js — a vector PDF 1.4 (one or more pages) written by hand, adapted from the CadCraft drafting app's
+ * pdf.js — a vector PDF 1.4 (one or more pages) written by hand, adapted from the World BIM Platform drafting app's
  * plot.js (assemble + WinAnsi text). No DOM, no library.
  *
  *   toPdf(list | [list, …], { title }) → { bytes: Uint8Array, missing }   one page per list

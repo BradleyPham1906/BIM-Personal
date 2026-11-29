@@ -9,7 +9,7 @@
  *   parseKeynoteFile(text)                       a keynote file ("number<TAB|,|;>text" per line; any numbering, e.g. a CSI-style keynote list the
  *                                                person owns) → { notes: Map(key → text), rows, bad }. Nothing is bundled: no CSI text ships with the apps.
  *   legendToText(legend) / legendFromText(text, legend)   the legend as plain editable lines "n<TAB>text"; edits keep the keys
- *   legendItems(legend, { x, y, size, gap, width })       sheet text items (BimCraft's { t: 'text', s, x, y, size, align, bold })
+ *   legendItems(legend, { x, y, size, gap, width })       sheet text items (World BIM Platform's { t: 'text', s, x, y, size, align, bold })
  */
 export const MAX_NOTES = 5000, MAX_TEXT = 160, MAX_LEGEND = 60;
 const clean = (s, n = MAX_TEXT) => String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);

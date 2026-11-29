@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * ui.js — the Building regulations add-on's screens, the same in every app (0.8 REG.1 step 4, session `regs_PART_3`; rule 39: one library,
- * a thin adapter per app). BimCraft's add-on is canonical; `node tools/regs/sync.mjs --to …` copies this file byte-identical. It has no app
+ * a thin adapter per app). World BIM Platform's add-on is canonical; `node tools/regs/sync.mjs --to …` copies this file byte-identical. It has no app
  * imports: everything the app owns comes in through `host` (the adapter in main.js):
  *
  *   setupRegs(api)             loads the packs, the person's uploads, choices and installed regions (once, before anything asks)
@@ -12,8 +12,8 @@
  *     allRows(prof, ctx) → [row]     every check row of one pack profile on the app's model (lib/check.js rows)
  *     ctx() → object | null          what the last check ran on (allRows' second argument); null before the app has checked
  *     hasModel() · modelName() · onModelChange(fn)
- *     drawing: { read() → JSON text | null, write(label, json text) → Promise }   where this drawing keeps its ticks (BimCraft: an IFC
- *                                       property set; CadCraft: the drawing's own data; CivilCraft and DetailCraft: the project file)
+ *     drawing: { read() → JSON text | null, write(label, json text) → Promise }   where this drawing keeps its ticks (World BIM Platform: an IFC
+ *                                       property set; World BIM Platform: the drawing's own data; CivilCraft and DetailCraft: the project file)
  *     lenText(mm) · areaText(m2)     numbers in the person's units
  *     pdf?(markdown, opts) → { bytes }   optional; without it the PDF button is hidden
  *   }
@@ -109,7 +109,7 @@ const CSS = `
 .rg-tree[data-regs-panel] .rg-note { display: block; }
 `;
 
-const BUILDING_TRADES = ['stair', 'room', 'egress', 'elec', 'found', 'frame', 'energy'];   // the filter buttons BimCraft has always had; an app passes host.trades for its own
+const BUILDING_TRADES = ['stair', 'room', 'egress', 'elec', 'found', 'frame', 'energy'];   // the filter buttons World BIM Platform has always had; an app passes host.trades for its own
 /** Rule trades, for the filter buttons and the groups in a pack's rule table (by rule id prefix, lib/regs.js RULES) */
 const TRADES = [['stair', /^stair\./], ['room', /^(room|hall)\./], ['egress', /^(door|escape)\./], ['elec', /^(elec|alarm)\./], ['found', /^found\./], ['frame', /^frame\./], ['energy', /^energy\./], ['drawing', /^draw\./], ['zone', /^zone\./], ['road', /^road\./], ['conn', /^conn\./]];
 
@@ -181,7 +181,7 @@ export function mountRegsUi(api, host) {
   };
 
 
-  // ---- Settings › BimCraft › Building regulations
+  // ---- Settings › World BIM Platform › Building regulations
   api.ui.settingsSection({
     id: 'regs',
     title: t('regs.legend'),
@@ -360,7 +360,7 @@ export function mountRegsUi(api, host) {
     reset() { api.storage.remove('on'); api.storage.remove('pack'); api.storage.remove('mode'); setMode('each'); setActivePacks(null); },
   });
 
-  // ---- Settings › Global › Building regulations (owner decision 8): the regions installed from the CadCraft Library, once for every app.
+  // ---- Settings › Global › Building regulations (owner decision 8): the regions installed from the World BIM Platform Library, once for every app.
   // A tree: each country a checkbox (ticked = installed on this computer), opening to the packs the Library has for it.
   api.ui.settingsSection({
     id: 'regs-regions',

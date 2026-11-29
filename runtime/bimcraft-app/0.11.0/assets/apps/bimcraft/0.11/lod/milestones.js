@@ -6,8 +6,8 @@
  *
  * A MILESTONE TABLE is data, per country, client or firm ("Part II-style": the LOD Specification's Part II lists model elements
  * classified by Uniformat, OmniClass and Uniclass with the LOD each needs at SD, DD, CD, cost estimate and bid). The table says WHICH
- * level a milestone needs per element kind; it never says what a level means (scale.js, fixed). CadCraft does NOT ship the
- * specification's Part II (it is the BIMForum's to publish and a person loads their project's copy): STARTER_TABLE is CadCraft's own
+ * level a milestone needs per element kind; it never says what a level means (scale.js, fixed). World BIM Platform does NOT ship the
+ * specification's Part II (it is the BIMForum's to publish and a person loads their project's copy): STARTER_TABLE is World BIM Platform's own
  * small starting set, keyed by IFC class, and its `note` says it is not a standard.
  *
  *   table = { format: 'cadcraft-lod-milestones', version: 1, id, name, source, note?, milestones: [{ id, name }], rows: [row] }
@@ -46,10 +46,10 @@ const text = (v, n) => (typeof v === 'string' || typeof v === 'number' ? String(
 const SYSTEMS = ['uniformat', 'omniclass', 'uniclass'];
 
 const row = (name, ifc, req) => Object.freeze({ name, ifc: Object.freeze(ifc), codes: Object.freeze([]), required: Object.freeze({ sd: req[0], dd: req[1], cd: req[2], estimate: req[3], bid: req[4] }) });
-/** CadCraft's own starting values by IFC class: NOT the LOD Specification's Part II and not a standard. An office loads its own. */
+/** World BIM Platform's own starting values by IFC class: NOT the LOD Specification's Part II and not a standard. An office loads its own. */
 export const STARTER_TABLE = Object.freeze({
-  format: TABLE_FORMAT, version: 1, id: 'cadcraft-starter', name: 'CadCraft starting table',
-  source: 'CadCraft starting values, written for this program',
+  format: TABLE_FORMAT, version: 1, id: 'cadcraft-starter', name: 'World BIM Platform starting table',
+  source: 'World BIM Platform starting values, written for this program',
   note: 'Not the LOD Specification\'s Part II and not a standard: starting values by IFC class. Load your project\'s own table (Part II or your firm\'s) over it.',
   milestones: MILESTONES,
   rows: Object.freeze([

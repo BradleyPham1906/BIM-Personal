@@ -2,7 +2,7 @@
     "format": "cadcraft-edition",
     "version": 1,
     "app": "bimcraft",
-    "name": "BimCraft",
+    "name": "World BIM Platform",
     "edition": "browser",
     "release": "0.11",
     "semver": "0.11.0",
@@ -46,5 +46,5 @@
     ],
     "files": 4905,
     "bytes_before_this_file": 437746882,
-    "notes": "CadCraft Studio 0.11 (0.10.1 folded in; owner 2026-11-22)"
+    "notes": "World BIM Platform Studio 0.11 (0.10.1 folded in; owner 2026-11-22)"
 }

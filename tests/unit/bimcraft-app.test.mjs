@@ -16,6 +16,6 @@ test('the handoff id is a version-4 UUID that handoff.js accepts', () => {
 });
 test('the record is what takeHandoff reads, and only IFC downloads are caught', () => {
   const r = E.bimCraftAppRecord({ n: 1 }, 'm.ifc', 5);
-  assert.deepStrictEqual(r, { file: { n: 1 }, name: 'm.ifc', from: 'bim-personal', at: 5, meta: {} });
+  assert.deepStrictEqual(r, { file: { n: 1 }, name: 'm.ifc', from: 'Design', at: 5, meta: {} });
   assert.ok(E.bimCraftAppIsIfc('A.IFC') && !E.bimCraftAppIsIfc('plan.pdf') && !E.bimCraftAppIsIfc(''));
 });

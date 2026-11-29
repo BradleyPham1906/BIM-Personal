@@ -4,7 +4,7 @@
  "system": "uniclass",
  "pack": "uniclass-ef",
  "verified": false,
- "note": "CadCraft's own starting codes for the generic element kinds, from the Elements/ functions table. Chosen by CadCraft, not by the publisher and not checked by a practitioner: check them against your project's standard.",
+ "note": "World BIM Platform's own starting codes for the generic element kinds, from the Elements/ functions table. Chosen by World BIM Platform, not by the publisher and not checked by a practitioner: check them against your project's standard.",
  "classes": {
   "IfcWall": "EF_25_10",
   "IfcCurtainWall": "EF_25_10",

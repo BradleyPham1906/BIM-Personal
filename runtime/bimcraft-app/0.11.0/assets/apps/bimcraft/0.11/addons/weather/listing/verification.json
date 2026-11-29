@@ -27,8 +27,8 @@
   },
   {
    "id": "wx-page",
-   "name": "In a real BimCraft page",
-   "result": "In BimCraft's lab build the add-on lists the nearest stations to a model, opens a station's year in the 3D viewer and hands the figures to Heating and cooling loads, in headless Chromium with software drawing; not tried on a real graphics card, a tablet or a phone (tools/weather/browser.mjs)"
+   "name": "In a real World BIM Platform page",
+   "result": "In World BIM Platform's lab build the add-on lists the nearest stations to a model, opens a station's year in the 3D viewer and hands the figures to Heating and cooling loads, in headless Chromium with software drawing; not tried on a real graphics card, a tablet or a phone (tools/weather/browser.mjs)"
   }
  ]
 }

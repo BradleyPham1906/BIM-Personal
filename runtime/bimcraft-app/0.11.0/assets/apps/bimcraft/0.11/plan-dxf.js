@@ -5,7 +5,7 @@
  *
  *   modelDxf(model) → { text, report: { counts } }
  *
- * BimCraft's own copy of the part of CadCraft's dxf2000.js that writes a model (an app never imports another app's folder),
+ * World BIM Platform's own copy of the part of World BIM Platform's dxf2000.js that writes a model (an app never imports another app's folder),
  * cut down to what plan-cad.js makes: LINE, CIRCLE, ARC, LWPOLYLINE, TEXT, solid HATCH, DIMENSION (with its unnamed *D block),
  * layers with colour, lineweight and linetype, linetypes, the Standard text style and one more, the Standard dimension style
  * with the variables plan-cad.js sets, one layout. Every object has a handle and its owner, as AutoCAD wants them in R2000.

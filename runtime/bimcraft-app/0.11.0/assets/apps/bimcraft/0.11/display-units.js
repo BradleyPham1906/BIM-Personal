@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * display-units.js — one display unit everywhere (0.8 GH.3-A; rule 39: moved out of BimCraft's model-units.js). No DOM, no
+ * display-units.js — one display unit everywhere (0.8 GH.3-A; rule 39: moved out of World BIM Platform's model-units.js). No DOM, no
  * imports. Everything inside an app is millimetres (or SI for calculations); these helpers only turn a number into text in
  * the unit a person picked. The pick is one of six: 'ftin' (feet-inches), 'in', 'ftdec' (decimal feet), 'mm', 'cm', 'm'.
  *

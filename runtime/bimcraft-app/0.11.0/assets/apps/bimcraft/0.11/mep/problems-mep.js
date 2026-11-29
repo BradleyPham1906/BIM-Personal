@@ -4,7 +4,7 @@
  * DOM-free. Each builder takes a result (flow.js, carrier.js, photometry.js, the sprinkler add-on's hydraulics) and returns problems in the
  * shape `problems-bimcraft.js` uses: { code, severity, part, msg: { key, vars }, text, about: [{ kind, id, label }], source: { name }, req, found, fixes }.
  * Source names: `bimcraft.mep.pipes`, `.ducts`, `.carriers`, `.lighting`, `.sprinklers` (kind 'engine' — registered by mep-calc.js).
- * `about` names runs by GlobalId (kind 'run' — the model's CadCraft runs are IfcElementAssembly), so an acceptance survives reopening the file.
+ * `about` names runs by GlobalId (kind 'run' — the model's World BIM Platform runs are IfcElementAssembly), so an acceptance survives reopening the file.
  * Words: `text` is English; the language files carry `msg.key` later (add-on rule: sources outside the page catalog give `text`).
  * Every engine result that rests on a labelled default says so as a `note` (the example demand curve, default K values, the 0.8 light loss factor).
  */

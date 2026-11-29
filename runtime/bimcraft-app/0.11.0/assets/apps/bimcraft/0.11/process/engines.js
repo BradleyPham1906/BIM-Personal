@@ -32,7 +32,7 @@ export function checkLicense(spdx) {
 }
 
 export const BUILTIN = [
-  { id: 'ours', name: 'CadCraft process engine', license: 'Apache-2.0', kind: 'builtin', caps: ['flowsheet', 'equilibrium'], solve: (def) => solve(def) },
+  { id: 'ours', name: 'World BIM Platform process engine', license: 'Apache-2.0', kind: 'builtin', caps: ['flowsheet', 'equilibrium'], solve: (def) => solve(def) },
   { id: 'cantera', name: 'Cantera', license: 'BSD-3-Clause', kind: 'program', program: { exe: 'python', script: 'cc_cantera_equilibrate.py', requires: ['cantera'] }, caps: ['equilibrium'], note: 'Reads a mechanism file the person loads; only single-stream equilibrium is asked of it.' },
   { id: 'idaes', name: 'IDAES with Pyomo', license: 'IDAES-PSE (BSD-style terms, not yet confirmed)', kind: 'program', program: { exe: 'python', script: 'cc_idaes_flowsheet.py', requires: ['idaes', 'pyomo'] }, caps: ['flowsheet'], note: 'Held back until the licence text is confirmed to be permissive.' },
 ];
@@ -103,7 +103,7 @@ export async function solveWith(def, engineId = 'ours', { registry = createRegis
   if (!e) return { result: null, problems: [problem('engine.unknown', 'error', 'There is no engine called ' + engineId + '.', [], { engine: engineId })], engine: engineId };
   if (!e.allowed) return { result: null, problems: [problem('engine.licence', 'error', `${e.name} is not offered: ${e.why}.`, [], { engine: engineId })], engine: engineId };
   if (e.kind === 'builtin') { const r = e.solve(def); return { result: r, problems: r.problems, engine: engineId }; }
-  if (!host || typeof host.runProgram !== 'function') return { result: null, problems: [problem('engine.needs-studio', 'warning', `${e.name} runs as a program installed on this computer, which only CadCraft Studio can start. Open the file in Studio.`, [], { engine: engineId })], engine: engineId };
+  if (!host || typeof host.runProgram !== 'function') return { result: null, problems: [problem('engine.needs-studio', 'warning', `${e.name} runs as a program installed on this computer, which only World BIM Platform Studio can start. Open the file in Studio.`, [], { engine: engineId })], engine: engineId };
   let out;
   try { out = await host.runProgram({ engine: engineId, program: e.program, case: makeCase(def, engineId) }); }
   catch (err) { return { result: null, problems: [problem('engine.failed', 'error', `${e.name} could not be run: ${String(err && err.message || err).slice(0, 200)}`, [], { engine: engineId })], engine: engineId }; }
@@ -112,7 +112,7 @@ export async function solveWith(def, engineId = 'ours', { registry = createRegis
 }
 
 /**
- * Studio's side of `host.runProgram` (0.8 CH.7, owner 2026-10-29): `desktop` is CadCraft Studio's bridge (`window.cadcraftDesktop`); the case goes to its engines (`engines.start`, which only
+ * Studio's side of `host.runProgram` (0.8 CH.7, owner 2026-10-29): `desktop` is World BIM Platform Studio's bridge (`window.cadcraftDesktop`); the case goes to its engines (`engines.start`, which only
  * runs an engine in Studio's own table — Cantera behind the `cantera` build feature — through the shipped script), the job is polled, and the result file comes back as JSON.
  *   const host = studioHost(window.cadcraftDesktop);  await solveWith(def, 'cantera', { host });
  * Nothing from the page is a path or an argument: the engine id and the case's bytes only. Errors from the runner (`cantera_missing`, `script_failed`, `timed_out`…) come back as text.
@@ -120,7 +120,7 @@ export async function solveWith(def, engineId = 'ours', { registry = createRegis
 export function studioHost(desktop, { pollMs = 400, timeoutMs = 10 * 60 * 1000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
   return {
     async runProgram({ engine, case: caseDoc }) {
-      if (!desktop || !desktop.engines || typeof desktop.engines.start !== 'function') throw new Error('this is not CadCraft Studio: it cannot run an installed program');
+      if (!desktop || !desktop.engines || typeof desktop.engines.start !== 'function') throw new Error('this is not World BIM Platform Studio: it cannot run an installed program');
       const found = typeof desktop.engines.find === 'function' ? await desktop.engines.find(engine) : null;
       if (found && found.found === false) throw new Error(`${found.name || engine} is not available on this computer (${found.why || 'not_found'})`);
       const job = await desktop.engines.start(engine, new TextEncoder().encode(JSON.stringify(caseDoc)));

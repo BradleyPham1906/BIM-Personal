@@ -2,11 +2,11 @@
 /**
  * verify-model.js: the verification state of an element in the IFC (0.10 booklet rows BK.64 and BK.49, session bk-r3-checks-10).
  * DOM-free: node bin/test-bimcraft.mjs --checks10. The rules and the record are ./modelaudit/verify.js (lib/modelaudit, shared);
- * this is BimCraft's thin adapter: where the record lives in the file and the ops that change it.
+ * this is World BIM Platform's thin adapter: where the record lives in the file and the ops that change it.
  *
  * In the IFC: property set CadCraft_Verification on the element (a wall, door, window, room, any element): State, By, On, Method,
  * Source, Note, LevelOfDevelopment ('LOD 500' while field-verified). Plain text properties, so any IFC program lists them and
- * BimCraft's Find, Color by property and tag schedules read 'p:CadCraft_Verification.State' with nothing added.
+ * World BIM Platform's Find, Color by property and tag schedules read 'p:CadCraft_Verification.State' with nothing added.
  * An as-built export states the totals on the project: property set CadCraft_AsBuilt (Format, Status, Date, By, Elements,
  * FieldVerified, Checked, Unverified, NotStated, Statement, Note).
  * The lintel / header note of a door or window (BK.20: "a noted one") is property Lintel in CadCraft_Interface on the element.

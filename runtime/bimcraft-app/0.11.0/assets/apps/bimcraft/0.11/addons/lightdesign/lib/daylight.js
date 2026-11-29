@@ -105,7 +105,7 @@ export function runDaylight({ room, windows, eext = DEFAULT_EEXT, spacing = 0, m
 }
 
 /**
- * Windows the host found near the room's walls (BimCraft: { x, y, w, sill } at the window's centre on its wall, mm) as the engine's windows. The model's room list gives no
+ * Windows the host found near the room's walls (World BIM Platform: { x, y, w, sill } at the window's centre on its wall, mm) as the engine's windows. The model's room list gives no
  * window height, so `height` (1200 mm) is assumed and the panel says so. An opening further than `maxDist` from every wall is skipped.
  */
 export function windowsFromOpenings(poly, openings, { height = 1200, maxDist = 700, ceiling = 2800 } = {}) {

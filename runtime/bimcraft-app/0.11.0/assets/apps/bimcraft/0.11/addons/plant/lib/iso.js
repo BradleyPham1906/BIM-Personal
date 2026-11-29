@@ -5,7 +5,7 @@
  * Draws pipe runs as an isometric drawing: the usual 30° projection, pipe on its centre line, elbows and welds marked, valves
  * as symbols turned along the pipe, a flow arrow, the length of every leg, elevations at the ends, spool balloons where the
  * runs carry spool ranges, a bill of materials and a title block, fitted to a sheet. An isometric is Not To Scale: the drawing
- * says so. The result is a list of plain 2D entities in paper millimetres (the same shapes CadCraft draws: line, circle, arc,
+ * says so. The result is a list of plain 2D entities in paper millimetres (the same shapes World BIM Platform draws: line, circle, arc,
  * poly, hatch, text), so it goes to a sheet, to SVG or to DXF the same way. A drafting aid.
  *
  *   iso({ runs, sheet?, units?, title?, north?, welds? }) → { entities, paper: { w, h }, scale, bom, notes }

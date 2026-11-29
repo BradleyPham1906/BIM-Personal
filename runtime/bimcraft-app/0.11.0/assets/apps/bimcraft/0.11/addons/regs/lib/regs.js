@@ -89,7 +89,7 @@ export const RULES = {
   'energy.wall.r.min':       { applies: 'wall',   op: '>=', unit: 'r' },
   'energy.roof.r.min':       { applies: 'roof',   op: '>=', unit: 'r' },
   'energy.window.u.max':     { applies: 'window', op: '<=', unit: 'u' },
-  // 0.8 REG.1 step 4 (regs_PART_3) — drawing practice, CadCraft (check.js drawingRows; the pack's `drawing` table lists the sheet series, the title block fields)
+  // 0.8 REG.1 step 4 (regs_PART_3) — drawing practice, World BIM Platform (check.js drawingRows; the pack's `drawing` table lists the sheet series, the title block fields)
   'draw.dim.suffix':         { applies: 'drawing', op: '<=', unit: 'count' },   // dimensions that write a unit after the number (mm is understood)
   'draw.dim.unit':           { applies: 'drawing', op: '<=', unit: 'count' },   // dimensions written in a unit other than millimetres
   'draw.dim.decimals':       { applies: 'drawing', op: '<=', unit: 'count' },   // dimensions written with decimals

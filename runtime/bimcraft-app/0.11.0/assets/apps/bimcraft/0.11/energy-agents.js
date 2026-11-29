@@ -18,7 +18,7 @@ const r1 = (v) => (Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
 const MAX_IDF = 60000;
 
 export function energyTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in BimCraft.', { next: ['Open a model, then call this tool again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then call this tool again.'] }); return ed; };
   const model = (mode, mass) => {
     const ed = E(), r = prepareModel(ed.W, ed.api, ed.mid, { mode, mass: !!mass });
     if (!r.ok) throw new ToolError('not_found', 'The model has no rooms (IfcSpace with geometry) to write.', { next: ['Draw closed walls and create rooms, then try again.'] });

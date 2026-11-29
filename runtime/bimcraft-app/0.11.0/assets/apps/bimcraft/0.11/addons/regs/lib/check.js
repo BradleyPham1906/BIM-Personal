@@ -363,7 +363,7 @@ export function foundRows(founds, profile, { levelName = () => '' } = {}) {
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // Tier 3 — wood wall framing. framings = [{ guid, storey, host (wall GlobalId), spacing (mm), pieces: [{ role, size ('2x6', '2x10 × 2'),
 // length (mm), guid }] }] (res-framing.js readFraming + each piece's CadCraft_Lumber). Walls whose type key starts with "ext" are taken as
-// bearing, the rest as non-bearing (BimCraft does not record which interior walls bear). Stud table (kind 'stud', data.rows =
+// bearing, the rest as non-bearing (World BIM Platform does not record which interior walls bear). Stud table (kind 'stud', data.rows =
 // [size, bearing height ft, roof only, one floor + roof, two floors + roof, one floor only, nonbearing height ft, nonbearing spacing] in
 // inches / feet, null = not permitted). Header table (kind 'header', data.rows = [{ supporting, size '2-2x10', cells: { '30psf': { '12':
 // '7-8 / 2', … } } }]): the span for the header's plies × size, what it carries (roof only / one / two floors, centre-bearing), the
@@ -447,7 +447,7 @@ export function framingRows(framings, snap, loops, profile, { levelName = () => 
 }
 
 // Floor joists: the pack's joist table (kind 'joist', data.rows = [{ species, grade, size, spans: { '16': '15-7', … } }], the 40 psf
-// living-area table, the stricter of the two). BimCraft does not record the species, so the span asked for is the LOWEST of the
+// living-area table, the stricter of the two). World BIM Platform does not record the species, so the span asked for is the LOWEST of the
 // table's species for that size and spacing (between listed spacings the next wider one). Joists framed as TJI (engineered) are the
 // maker's tables, not the code's, and are left out. A joist's span = its length (the framing tool runs joists wall to wall).
 export function spanFromTable(profile, kind, { size, spacingMm }) {

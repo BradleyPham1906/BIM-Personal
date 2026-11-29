@@ -25,7 +25,7 @@ export const TOPICS = [
     'Connect your own system by its web address (https only) or load exported files. A sample and its results become a proposed stream composition. You accept or reject it; nothing is applied by itself.',
     'The map from analyte names to components is yours. Unmapped analytes, flagged results and sums over 100 percent show up as problems.', END] },
   { id: 'plant', title: 'Plant data', body: [
-    'Live values from a historian (web service or exported file) or from OPC UA through CadCraft Studio, laid on the drawing and compared with the flowsheet. Stale, bad-quality and out-of-limit values are flagged.',
+    'Live values from a historian (web service or exported file) or from OPC UA through World BIM Platform Studio, laid on the drawing and compared with the flowsheet. Stale, bad-quality and out-of-limit values are flagged.',
     'Read only. Nothing is written to the plant. The browser alone cannot speak OPC UA: that needs Studio and a yes for access to the plant network.', END] },
 ];
 export const topic = (id) => TOPICS.find((t) => t.id === id) || null;

@@ -233,7 +233,7 @@
   "night.model.nofloor": "The model has no floor under the room: the outline's floor is used.",
   "night.model.noceiling": "The model has no ceiling over the room: the outline's ceiling is used.",
   "night.model.height": "The model's ceiling over the room is at {z} mm, the calculation's at {h} mm: the lamps in the picture hang under the model's ceiling. Type {z} as the ceiling height and calculate again so the numbers match the picture.",
-  "night.nokit": "This app has no renderer, so only the false-colour view is drawn. Open the design in BimCraft for the night picture, or take the lamps file to a render.",
+  "night.nokit": "This app has no renderer, so only the false-colour view is drawn. Open the design in World BIM Platform for the night picture, or take the lamps file to a render.",
   "night.picture": "Night picture",
   "night.false": "False colour: lux on the workplane or ground, brighter toward red",
   "sec.cat": "Your luminaire catalogues",

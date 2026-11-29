@@ -27,7 +27,7 @@ const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const fail = (key) => { throw Object.assign(new Error(key), { key }); };
 const TAU = 2 * Math.PI;
 
-/** The circle of a curved wall (BimCraft's model-arcs.js arcOf, repeated here so the library stands alone). */
+/** The circle of a curved wall (World BIM Platform's model-arcs.js arcOf, repeated here so the library stands alone). */
 function arcOf(a, b, bulge) {
   const bg = Number(bulge) || 0, dx = b[0] - a[0], dy = b[1] - a[1], c = Math.hypot(dx, dy);
   if (!(Math.abs(bg) > 1e-9) || c < 1e-9) return null;

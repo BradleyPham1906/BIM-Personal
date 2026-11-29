@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * audit-bim.js: BimCraft's thin adapter for the shared audit rule sets (0.10 booklet rows BK.65 and BK.20, session bk-r3-checks-10).
+ * audit-bim.js: World BIM Platform's thin adapter for the shared audit rule sets (0.10 booklet rows BK.65 and BK.20, session bk-r3-checks-10).
  * DOM-free: node bin/test-bimcraft.mjs --checks10. The rules are ./modelaudit/ (lib/modelaudit: audit.js, interfaces.js, stagelod.js,
  * verify.js); this file only READS the open model into the plain shapes they take. Nothing is changed and nothing is blocked: the
  * result goes to the shared Problems list (source 'bimcraft.audit', kind check), where each finding can be accepted like any other.
@@ -112,7 +112,7 @@ export function gatherAudit({ ed, model = null, stage = '', stageName = '', tabl
     const walls = snap.walls.map((x) => ({ id: x.guid, label: wallLabel(x), length: x.len, height: x.height }));
     const ops = snap.openings.map((o) => { const host = snap.walls.find((x) => x.guid === o.wallGuid);
       return { id: o.guid, label: opLabel(o), kind: o.kind, host: o.wallGuid, hasVoid: !!o.openingId, offset: o.offset, width: o.width, sill: o.sill - (host?.baseOffset || 0), height: o.height, lintel: lint.get(o.guid) || null }; });
-    // doors and windows BimCraft did not make (an imported model): only whether each fills an opening in something
+    // doors and windows World BIM Platform did not make (an imported model): only whether each fills an opening in something
     const mine = new Set(snap.openings.map((o) => o.id)), R = w.hostIndex();
     for (const cls of ['IFCDOOR', 'IFCWINDOW']) for (const id of safeIds(w, cls)) {
       if (mine.has(id)) continue;
@@ -164,7 +164,7 @@ export function gatherAudit({ ed, model = null, stage = '', stageName = '', tabl
   return input;
 }
 
-/** The stage → LOD table in force: CadCraft's starting values, the office's Default Policies over them, this browser's own over those. */
+/** The stage → LOD table in force: World BIM Platform's starting values, the office's Default Policies over them, this browser's own over those. */
 const POLICY_KEY = { concept: 'concept', 'design-development': 'designDevelopment', submission: 'submission', 'working-drawings': 'workingDrawings', tender: 'tender', 'close-out': 'closeOut' };
 export function stageTable(own = null) {
   const office = {};

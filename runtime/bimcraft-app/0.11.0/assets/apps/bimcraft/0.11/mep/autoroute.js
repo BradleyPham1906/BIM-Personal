@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * mep/autoroute.js — BimCraft's adapter for the 3D MEP router (0.10 MEP.1, suggestion #1556). No DOM: bin/test-bimcraft.mjs
+ * mep/autoroute.js — World BIM Platform's adapter for the 3D MEP router (0.10 MEP.1, suggestion #1556). No DOM: bin/test-bimcraft.mjs
  * --autoroute runs it. The engine is shared: mep-route/ (a byte-identical copy of lib/mep-route, tools/mep-route/sync.mjs);
  * this file only reads the model for it and draws what it finds as ordinary runs, so the fittings, ports, systems and
  * IfcRelConnectsPorts come from mep-model.js exactly as for a run a person draws (and are made again when one is edited).

@@ -6,7 +6,7 @@
  * Turns the version-neutral model (docs/DWG-LIB-SPEC.md) into DWG objects and lays them out for
  * AC1015 (R2000), AC1018 (R2004), AC1021 (R2007), AC1024 (R2010), AC1027 (R2013) or AC1032 (R2018).
  * Written from the ODA "Open Design Specification for .dwg files" v5.4.1 (ch. 3–10, 20–27) and our own
- * CivilCraft/CadCraft R2000 writer; see objects-write.js and container-write.js for the details and the
+ * CivilCraft/World BIM Platform R2000 writer; see objects-write.js and container-write.js for the details and the
  * "Spec gap:" notes.
  *
  * Handles are renumbered: every object gets a fresh handle in the order it is written (controls and tables,

@@ -1,19 +1,19 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — every word a person reads comes from the add-on (api.t) or the app's language file. */
 /**
- * bimcraft-api.js — BimCraft's add-on API 1.1 and its own add-on loader (0.5 AO.7; docs/ADDONS-SPEC.md §5.7; 1.1: 0.7 LC.9,
+ * bimcraft-api.js — World BIM Platform's add-on API 1.1 and its own add-on loader (0.5 AO.7; docs/ADDONS-SPEC.md §5.7; 1.1: 0.7 LC.9,
  * session `mep-07`; 1.2: 0.8 REG.1, `rules`).
- * Once BimCraft's manifest says "addons": "own", the shell's boot (app-addons.js) steps aside and bimcraft.js calls
+ * Once World BIM Platform's manifest says "addons": "own", the shell's boot (app-addons.js) steps aside and bimcraft.js calls
  * startAddons({ … }) with the open model and the hooks listed below.
  *
  *   api = { ...sharedApi (ui.toolbarGroup, ui.panelSection, ui.settingsSection, files.importer / exporter),
  *           model: { current, properties, selection, select, onChange, write },
- *           edit: { setAttribute, setProperty },   (each one undo step through BimCraft's IfcEditor, then the panels refresh)
+ *           edit: { setAttribute, setProperty },   (each one undo step through World BIM Platform's IfcEditor, then the panels refresh)
  *           mep: { runs, ports },                   (1.1, read-only)
  *           commands: { add, run, has }, props: { section }, ui.panelTab, status }
  *
  * 1.1 (0.7): model.write(label, fn) → Promise<{ created, guids, value }> writes geometry and relations into the open model as ONE
- * undo step. fn(w) gets BimCraft's ModelWriter (model-write.js: make, placeAt, profile, extrudeAt, rep, setShape, upsertPset,
+ * undo step. fn(w) gets World BIM Platform's ModelWriter (model-write.js: make, placeAt, profile, extrudeAt, rep, setShape, upsertPset,
  * contain, relateType, dropProduct, byGuid …; mm in) and returns any JSON value. It goes through IfcEditor.modelChange like the
  * Draw tools (so Studio Live sends it, the plan and the 3D view follow); Redo runs fn again with the same GlobalIds handed out in
  * the same order, so fn must make the same lines from the same model (no clocks, no random numbers; find things by GlobalId).
@@ -25,11 +25,11 @@
  * { storey (GlobalId), kind: 'pipe' | 'duct', system, points: [[x, y, z]] (storey plan mm), pipe: mat, cls, size, slope?; duct:
  * shape, w, h, flow?; ends?: [{ eq, port } | null, …] }; mep.spools() → [{ id, run, index, s0, s1, parts }] the steel spools written (CadCraft_Spool; s0 / s1 = mm along the run's drawn
  * line from its first point); mep.addPorts(w, elementId, ports) — inside model.write's fn only — writes ports on an element the add-on made, the way
- * BimCraft's own equipment has them (IfcDistributionPort nested, CadCraft_Port set; ports in the LibraryCraft item shape:
+ * World BIM Platform's own equipment has them (IfcDistributionPort nested, CadCraft_Port set; ports in the LibraryCraft item shape:
  * { name, system, direction, shape, size, h?, nominal?, x, y, z, axis }, mm in the element's own axes) → [{ id, name }].
  * 1.2 (0.8 REG.1): rules.provide(provider) / rules.changed() — one add-on at a time may say which building regulations are in force: where a
  * new stair starts from, what Properties says about a stair, and one more entry in Schedules (rules-hook.js has the provider's shape). A
- * second add-on's provide() replaces the first's; switching the add-on off removes it. Core BimCraft knows no regulations itself.
+ * second add-on's provide() replaces the first's; switching the add-on off removes it. Core World BIM Platform knows no regulations itself.
  * 1.3 (0.8 P.4b): api.problems.source(def) / available() from the shared addons.js: an add-on's checks go into the shell's Problems.
  * 1.4 (0.8 DC.117, session `cabinetcraft_hosts`): model.levels() · model.roomPlans() · drafting.put(tag, items, { label }) — see ADDONS-SPEC § 5.7. Plain data in, plain data out;
  * the add-on writes its own elements with model.write.
@@ -39,7 +39,7 @@
  * 0.11 (SU.1561, su-finish-11 plant): mep.runs() rows carry `instruments`, and mep.setRunInstruments(changes) writes them (one undo step); added to 1.5, so feature-test it.
  * Add-ons written for 1.0 to 1.4 keep working (the loader takes 1.0 to 1.5 manifests).
  *
- * The model is BimCraft's IFC model (ifc-model.js: properties(id) → { id, cls, name, guid, tag, sets: [{ name, rows: [{ name,
+ * The model is World BIM Platform's IFC model (ifc-model.js: properties(id) → { id, cls, name, guid, tag, sets: [{ name, rows: [{ name,
  * value, edit }] }] }); ids are the open model's express ids. Importers return { ifc: Uint8Array, name } (opened like an .ifc
  * file); exporters get { save: () => IFC bytes with the edits, name }.
  *
@@ -370,13 +370,13 @@ function panelTabMaker(ctx, id, base, track, listSel, tabClass, paneIdPrefix) {
 }
 
 /**
- * Start BimCraft's add-ons. ctx: see makeBimcraftApi, plus openIfc(bytes, name) for importers, and loader options for tests
+ * Start World BIM Platform's add-ons. ctx: see makeBimcraftApi, plus openIfc(bytes, name) for importers, and loader options for tests
  * (packages, storage, importer, fetchJson, base, verify, bundledOnly).
  */
 export async function startAddons(ctx) {
   const registry = { importers: new Map(), exporters: new Map(), listeners: new Set(), changed() { for (const fn of this.listeners) { try { fn(); } catch { /* app */ } } } };
   const full = { ...ctx, registry, commands: new Map(), props: new Map(), tabs: new Map(), changeListeners: new Set() };
-  const opts = { app: 'bimcraft', appName: ctx.appName || 'BimCraft', apiVersion: BIMCRAFT_API_VERSION, makeApi: (b, a) => makeBimcraftApi(b, a, full) };
+  const opts = { app: 'bimcraft', appName: ctx.appName || 'World BIM Platform', apiVersion: BIMCRAFT_API_VERSION, makeApi: (b, a) => makeBimcraftApi(b, a, full) };
   for (const k of ['packages', 'storage', 'importer', 'fetchJson', 'base', 'locale', 'timeout']) if (ctx[k] !== undefined) opts[k] = ctx[k];
   if (ctx.bundledOnly ?? bundledOnly()) opts.packages = NO_PACKAGES;
   if (!ctx.verify) installTrust(AddonLoader); else AddonLoader.verify = ctx.verify;

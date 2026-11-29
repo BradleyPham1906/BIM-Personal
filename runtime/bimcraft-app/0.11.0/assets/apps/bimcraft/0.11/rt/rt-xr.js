@@ -2,7 +2,7 @@
 /**
  * rt-xr.js — the real-time look in the headset (0.7 RT.6, session `realtime`): what the design review (xr/xr-session.js, 0.6
  * LC.19) draws with. Canonical in modelcraft/dev/rt/ (tools/rt/sync.mjs); xr-session.js imports it from both apps' copies, so
- * ModelCraft and BimCraft get it the same way.
+ * ModelCraft and World BIM Platform get it the same way.
  *
  * Drawn by three's WebGL renderer, the headset's proven path: with three 0.186's WebGPURenderer (WebGL 2 back end) in WebXR the
  * controllers stopped reporting new poses in the emulator after a few presses (log § RT.6), so the headset keeps the renderer

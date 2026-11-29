@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * connect-ui.js — "Connect to a device" and the tag map (0.8 XE.9, chem-mount_PART_5): one panel for the P&ID add-on (CadCraft) and the Plant add-on (BimCraft). The person lists the devices
+ * connect-ui.js — "Connect to a device" and the tag map (0.8 XE.9, chem-mount_PART_5): one panel for the P&ID add-on (World BIM Platform) and the Plant add-on (World BIM Platform). The person lists the devices
  * (Modbus TCP, MQTT, BACnet/IP, OPC UA), types or pastes the tag map as a table, checks it (Problems words, a public address needs a yes per host), tries it with a CSV of readings
  * (works anywhere), or reads the devices through Studio when Studio's bridge is there. Read only: nothing here writes to a device. DOM text goes in through textContent.
  *

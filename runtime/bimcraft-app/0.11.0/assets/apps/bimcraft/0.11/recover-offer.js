@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * recover-offer.js — BimCraft's "Recover your work?" that does not lock the page (0.9 FX.41, session bim-fix-09).
+ * recover-offer.js — World BIM Platform's "Recover your work?" that does not lock the page (0.9 FX.41, session bim-fix-09).
  *
  * The shared Autosave.offer() (app-autosave.js) shows its list with showModal(), which makes the rest of the page inert: while saved copies
  * are listed, "New building" and "Choose a file" cannot be pressed. Measured 2026-11-05 (tools/bimcraft-test/browser-recovery09.mjs):
- * with the dialog up, a real click on either button never reaches it. BimCraft lists the copies in the same dialog, but non-modal (show()),
+ * with the dialog up, a real click on either button never reaches it. World BIM Platform lists the copies in the same dialog, but non-modal (show()),
  * as a card at the corner: the person can start a new building, open a file, or press Recover when ready. The shared module is not edited
  * (a byte-identical copy in every app); the one call that makes the dialog is told to open it non-modal.
  *

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * furnish-model.js — furnish.js on a BimCraft model (0.8 EG.60, session bim_PART_2). No DOM: bin/test-bimcraft.mjs --furnish runs it in Node.
+ * furnish-model.js — furnish.js on a World BIM Platform model (0.8 EG.60, session bim_PART_2). No DOM: bin/test-bimcraft.mjs --furnish runs it in Node.
  *
  *   levelRooms(ed, storey) → [{ index, poly, holes, area, centroid }]      the rooms the walls enclose on a level (plan mm)
  *   roomOpenings(ed, storey) → { doors: [{ x, y, w }], windows: [{ x, y, w, sill }] }    middles of the openings in the level's walls

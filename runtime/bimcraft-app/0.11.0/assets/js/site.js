@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* CadCraft — progressive enhancement only. Every page works without this file. */
+/* World BIM Platform — progressive enhancement only. Every page works without this file. */
 (function () {
   'use strict';
   var root = document.documentElement;

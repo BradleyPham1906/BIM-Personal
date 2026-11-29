@@ -67,7 +67,7 @@ export const POLICIES = [
   { id: 'all.schedule.title', app: '*', group: 'schedules', kind: 'pattern', tokens: ['schedule', 'project'], max: 120 },
   { id: 'all.schedule.headings', app: '*', group: 'schedules', kind: 'choice', options: ['asis', 'upper', 'title'] },
 
-  // ---- BimCraft: a new building
+  // ---- World BIM Platform: a new building
   { id: 'bimcraft.units', app: 'bimcraft', group: 'project', kind: 'choice', options: ['mm', 'cm', 'm', 'ftin', 'ftdec', 'in'] },
   { id: 'bimcraft.levels.count', app: 'bimcraft', group: 'levels', kind: 'int', min: 1, max: 200 },
   { id: 'bimcraft.levels.name', app: 'bimcraft', group: 'levels', kind: 'pattern', tokens: ['n', 'n0', 'nn', 'nn0'], max: 60 },
@@ -76,7 +76,7 @@ export const POLICIES = [
   { id: 'bimcraft.wall.starterLod', app: 'bimcraft', group: 'walls', kind: 'choice', options: LOD_OPTIONS },
   { id: 'bimcraft.wall.newLod', app: 'bimcraft', group: 'walls', kind: 'choice', options: LOD_OPTIONS },
   // 0.10 BK.65 (bk-r3-checks-10): the LOD the audit asks of the elements at each project stage (lib/modelaudit/stagelod.js STAGE_LOD is
-  // CadCraft's starting point, not a standard; an office sets its own here). Not set = the starting value.
+  // World BIM Platform's starting point, not a standard; an office sets its own here). Not set = the starting value.
   { id: 'bimcraft.audit.lod.concept', app: 'bimcraft', group: 'audit', kind: 'choice', options: LOD_OPTIONS },
   { id: 'bimcraft.audit.lod.designDevelopment', app: 'bimcraft', group: 'audit', kind: 'choice', options: LOD_OPTIONS },
   { id: 'bimcraft.audit.lod.submission', app: 'bimcraft', group: 'audit', kind: 'choice', options: LOD_OPTIONS },
@@ -90,7 +90,7 @@ export const POLICIES = [
   { id: 'bimcraft.sheet.title', app: 'bimcraft', group: 'sheet', kind: 'pattern', tokens: ['level'], max: 120, perSystem: true, needs: 'bimcraft.sheet.first' },
   { id: 'bimcraft.tool.afterCreate', app: 'bimcraft', group: 'tool', kind: 'choice', options: ['select', 'wall'] },
 
-  // ---- CadCraft: a new drawing
+  // ---- World BIM Platform: a new drawing
   { id: 'cadcraft.units', app: 'cadcraft', group: 'project', kind: 'choice', options: ['none', 'mm', 'cm', 'm', 'in', 'ft'] },
   { id: 'cadcraft.length.format', app: 'cadcraft', group: 'project', kind: 'choice', options: ['decimal', 'architectural', 'engineering', 'fractional', 'scientific'], perSystem: true },
   { id: 'cadcraft.length.precision', app: 'cadcraft', group: 'project', kind: 'int', min: 0, max: 8, perSystem: true },

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * work-style.js — Settings › BimCraft › Working style (0.9 D8.12, session `bim-views-09`; owner 2026-10-30: "feels like a LAYOUT in
+ * work-style.js — Settings › World BIM Platform › Working style (0.9 D8.12, session `bim-views-09`; owner 2026-10-30: "feels like a LAYOUT in
  * settings"). People coming from different BIM programs expect different behaviour, and neither is wrong: a preset sets the
  * defaults of D8.12-A…D, and each default can still be changed on its own, as the workspace layouts (Track WS) work. Names describe
  * the way of working, never a product (trademark rule). No DOM; the store is this browser's (localStorage `bimcraft.workstyle`),

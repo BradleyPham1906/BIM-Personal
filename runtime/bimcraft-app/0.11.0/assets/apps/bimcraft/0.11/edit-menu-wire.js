@@ -78,7 +78,7 @@ export function mountEditMenuWire(ctx) {
     act(name);
   });
   /** 0.8 D8.15: Ctrl+V let through above. A picture on the system clipboard → a picture on the plan (sized when it is the copied
-   *  area's, picture-paste.js); no picture there → the newer of BimCraft's clip and the copied area, as Edit › Paste. */
+   *  area's, picture-paste.js); no picture there → the newer of World BIM Platform's clip and the copied area, as Edit › Paste. */
   ST.pasteKey = 0;
   document.addEventListener('paste', (e) => {
     if (!ST.pasteKey) return;   // only a Ctrl+V this page let through: a paste into a field, or one the shell handled, stays theirs

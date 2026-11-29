@@ -2,7 +2,7 @@
 /**
  * scan-export.js — the registered cloud as LAS and E57 (0.7 LC.3, session `scans`). No DOM: bin/test-register.mjs runs it in
  * Node and reads the files back with pointcloud.js (our readers) and, outside the repo, with laspy and pye57 (libE57Format).
- * Canonical here in bimcraft/dev; CadCraft carries a byte-identical copy (`node tools/pointcloud/sync.mjs`).
+ * Canonical here in bimcraft/dev; World BIM Platform carries a byte-identical copy (`node tools/pointcloud/sync.mjs`).
  *
  *   items = [{ name, cloud, M }]      cloud = pointcloud.js loadCloud's result, M = register.js's row-major 4 × 4 (file
  *                                     coordinates → registered). The points are read from the cloud and moved on the way out;
@@ -36,7 +36,7 @@ function bounds(items) {
 const asciiInto = (view, off, s, len) => { for (let i = 0; i < len; i++) view.setUint8(off + i, i < s.length ? s.charCodeAt(i) & 127 : 0); };
 
 // --------------------------------------------------------------------- LAS 1.2
-export function writeLas(items, { software = 'CadCraft' } = {}) {
+export function writeLas(items, { software = 'World BIM Platform' } = {}) {
   const { lo, hi, n } = bounds(items);
   if (n >= 4294967295) throw fail('too_many', { n });
   const colour = items.length > 0 && items.every((s) => s.cloud.rgb);
@@ -58,7 +58,7 @@ export function writeLas(items, { software = 'CadCraft' } = {}) {
   const H = new DataView(new ArrayBuffer(227));
   asciiInto(H, 0, 'LASF', 4);
   H.setUint8(24, 1); H.setUint8(25, 2);
-  asciiInto(H, 26, 'CadCraft registration', 32); asciiInto(H, 58, software, 32);
+  asciiInto(H, 26, 'World BIM Platform registration', 32); asciiInto(H, 58, software, 32);
   const now = new Date();
   H.setUint16(90, Math.floor((now - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5), true); H.setUint16(92, now.getUTCFullYear(), true);
   H.setUint16(94, 227, true); H.setUint32(96, 227 + vlrBytes, true); H.setUint32(100, vlr.length ? 1 : 0, true);
@@ -146,7 +146,7 @@ export function writeE57(items, { name = 'Registered scans', guid = uuid() } = {
   // i18n-ignore-start: text written into the E57 file (its format name is fixed by the standard)
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<e57Root type="Structure" xmlns="http://www.astm.org/COMMIT/E57/2010-e57-v1.0">\n'
     + tag('formatName', 'String', xmlText('ASTM E57 3D Imaging Data File')) + tag('guid', 'String', xmlText(guid))
-    + tag('versionMajor', 'Integer', 1) + tag('versionMinor', 'Integer', 0) + tag('e57LibraryVersion', 'String', xmlText('CadCraft scan registration'))
+    + tag('versionMajor', 'Integer', 1) + tag('versionMinor', 'Integer', 0) + tag('e57LibraryVersion', 'String', xmlText('World BIM Platform scan registration'))
     + `<creationDateTime type="Structure">${tag('dateTimeValue', 'Float', f(Date.now() / 1000 - 1230768000))}${tag('isAtomicClockReferenced', 'Integer', 0)}</creationDateTime>\n`
     + '<data3D type="Vector" allowHeterogeneousChildren="1">\n';
   for (const m of meta) {

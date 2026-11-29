@@ -10,7 +10,7 @@
  *       plan = { name, module, arrays: [{ id, name, modules, strings: { n, count, perMppt: [..] } }], inverter, inverters (count), ac: { voltage, phases },
  *                panel: 'Main panel', code }
  *   onelineSvg(diagram) → an SVG string (text escaped)
- *   pvOnelineForElectrical(plan) → the plain structure the CadCraft Electrical add-on places as symbols:
+ *   pvOnelineForElectrical(plan) → the plain structure the World BIM Platform Electrical add-on places as symbols:
  *       { format: 'cadcraft-pv-oneline', version: 1, name, units, nodes: [{ id, kind, symbol, label, col, row, rating }], edges: [{ id, from, to, circuit: 'dc'|'ac', current, wire, ocpd, label }], notes }
  *       `symbol` is one of pv-array, fuse, combiner, disconnect, inverter, breaker, panel, meter, utility; col/row are a left-to-right grid (col 0 = the array).
  */
@@ -106,7 +106,7 @@ export function onelineSvg(d) {
 }
 
 const SYMBOL = { 'pv-array': 'pv-array', combiner: 'combiner', disconnect: 'disconnect', inverter: 'inverter', panel: 'panel', utility: 'utility' };
-/** The hand-off to the CadCraft Electrical add-on (docs/0.8-sessions/energy_PART_2-pv-electrical-handoff.md): plain data, no references to BimCraft. */
+/** The hand-off to the World BIM Platform Electrical add-on (docs/0.8-sessions/energy_PART_2-pv-electrical-handoff.md): plain data, no references to World BIM Platform. */
 export function pvOnelineForElectrical(plan) {
   const d = buildOneline(plan);
   const nodes = d.nodes.map((n) => ({ id: n.id, kind: n.kind, symbol: SYMBOL[n.kind] || n.kind, label: n.label, col: n.col, row: n.row, rating: n.rating }));

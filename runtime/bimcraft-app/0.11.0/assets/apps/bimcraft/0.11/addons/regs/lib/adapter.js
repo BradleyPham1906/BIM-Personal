@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * adapter.js — what an app's `regs` add-on does besides reading its own model (0.8 REG.1 step 4, session `regs_PART_3`; rule 39: one library,
- * a thin adapter per app). CadCraft, CivilCraft and DetailCraft start the add-on with this; BimCraft keeps its own main.js because its model
- * is an IFC file and its stairs, schedules and Properties row ask the add-on directly (rules-hook.js). BimCraft's add-on is canonical;
+ * a thin adapter per app). World BIM Platform, CivilCraft and DetailCraft start the add-on with this; World BIM Platform keeps its own main.js because its model
+ * is an IFC file and its stairs, schedules and Properties row ask the add-on directly (rules-hook.js). World BIM Platform's add-on is canonical;
  * `node tools/regs/sync.mjs --to …` copies this file byte-identical.
  *
  *   startRegs(api, opts) → Promise<{ rows(), problems(), stop() }>

@@ -3,7 +3,7 @@
  * record.js — the IDS a project remembers (0.7.1 71.25). Import-free, so an app's file reader can use it without loading the checker.
  *
  *   cleanIdsRecord(raw) → { name, hash, text } | null     from a file: untrusted, bounded (8 MB of text, 200 characters of name)
- *   cleanIdsRef(raw) → { name, hash, title, version } | null   only the reference (no text), as undo snapshots and BimCraft's IFC keep it
+ *   cleanIdsRef(raw) → { name, hash, title, version } | null   only the reference (no text), as undo snapshots and World BIM Platform's IFC keep it
  *   idsHash(text) → 'cc53-' + 14 hex digits   a stable 53-bit hash (cyrb53): tells "the same IDS" from "another"; not a security hash
  *   idsTextStore() → { put(text) → hash, get(hash), has(hash), prune(keep(hash) → bool), size }
  *     the texts kept ONCE, outside the undo snapshots (lead 2026-10-26): a snapshot holds { name, hash } only, so 200 edits with a

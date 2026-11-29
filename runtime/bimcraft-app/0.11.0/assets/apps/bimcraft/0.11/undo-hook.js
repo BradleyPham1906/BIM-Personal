@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — protocol only. */
 /**
- * undo-hook.js — BimCraft's end of the project-level undo (0.8 round 5, EG.77; docs/spikes/EG.77_PART_4.md). The reporter is undo-report.js
- * (byte-identical copy of public_html/assets/js/undo-report.js). Same protocol as CadCraft's hook:
+ * undo-hook.js — World BIM Platform's end of the project-level undo (0.8 round 5, EG.77; docs/spikes/EG.77_PART_4.md). The reporter is undo-report.js
+ * (byte-identical copy of public_html/assets/js/undo-report.js). Same protocol as World BIM Platform's hook:
  *
  *   window event 'cc-undo-report' { detail: { type: 'edit.done', data: { step, label, depth, kind } } }   (Studio's host forwards it to the channel)
  *   window.ccUndoReporter.onMessage('undo.probe' | 'undo.run', data) → the reply Studio's journal waits for   (null = not ours)

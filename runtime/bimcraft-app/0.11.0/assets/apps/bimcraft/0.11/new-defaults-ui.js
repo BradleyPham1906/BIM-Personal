@@ -8,7 +8,7 @@
  *
  * 0.10 DP.1 (bk-defaults-10): the person's Default Policies, when that add-on is on and has something set (new-policy.js asks the
  * defaults hook; nothing here imports the add-on):
- *   startFor({ metricOwn, unitsNow }) → new-policy.js startPolicy with BimCraft's wall types, papers and scale words filled in
+ *   startFor({ metricOwn, unitsNow }) → new-policy.js startPolicy with World BIM Platform's wall types, papers and scale words filled in
  *   startBlock({ …, start })          shows start's wall type and sheet, and marks what a policy set: [data-new-policy="<what>"]
  *   policyMark(el, start, what) → a small "from your Default Policies" span, or null when no policy set that value
  *   startSheet(start, { titleOf, levelName }) → the first sheet's spec for new-model.js, or null (the policy says no first sheet)

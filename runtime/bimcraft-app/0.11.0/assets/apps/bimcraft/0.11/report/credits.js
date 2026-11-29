@@ -5,7 +5,7 @@
  * Every placed Library item keeps its license and credit line in its own file (an IFC property set `CadCraft_LibraryItem`; CC-* block attributes in a
  * drawing), so credits need no network. Two ways in:
  *   - a file: fromFile(name, bytes, { dxfText }) reads IFC and text DXF; a binary DXF too when the host hands in dxfText(bytes) → the file as DXF text
- *     (1.0 ORS.18: CadCraft's dxf-open.js dxfTextOf(bytes).text), else a binary DXF is reported as not checked;
+ *     (1.0 ORS.18: World BIM Platform's dxf-open.js dxfTextOf(bytes).text), else a binary DXF is reported as not checked;
  *   - an open app: entries it reports itself (window.ccLibraryCreditSources, see gather), the only way to read a DWG.
  *
  *   entry   { uuid, version, name, license, attribution, url, sources: [file names] }

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * i18n.js — language files for the CadCraft apps (docs/LANG.md). One module, DOM-optional, no dependencies.
+ * i18n.js — language files for the World BIM Platform apps (docs/LANG.md). One module, DOM-optional, no dependencies.
  *
  * Canonical copy: public_html/assets/js/i18n.js (owner: 0.4 session `lang`). Every app build carries a byte-identical
  * copy as dev/i18n.js (`node tools/lang/sync.mjs` copies, `--check` compares) so a build stays self-contained:

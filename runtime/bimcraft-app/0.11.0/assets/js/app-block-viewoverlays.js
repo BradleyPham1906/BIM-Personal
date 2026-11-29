@@ -11,7 +11,7 @@
  *   navbar     right edge    pan, zoom extents, zoom window, orbit, walk, from the registry (host.nav(): { id: { label, run, pressed } })
  *   axes       bottom left   the app's UCS / axes drawing (host.axes(): an SVG node) or the shared one from the orientation
  * Each overlay is a block a layout turns on, so Drafting (UI.12) and Sketch have them and Toolbox does not. Apps keep their own where
- * they have more (BimCraft's display modes feed viewlabel through host.display()). 2D apps with no 3D view get label, navbar and axes.
+ * they have more (World BIM Platform's display modes feed viewlabel through host.display()). 2D apps with no 3D view get label, navbar and axes.
  */
 import { el, svgEl, words, mark, oneOf } from './app-block-core.js';
 

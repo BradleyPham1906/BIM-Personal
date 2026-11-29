@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * energy-bim-ui.js — the Heating and cooling section of BimCraft's Daylight tab (0.7 LC.20 item 7, session bim-ops): each
+ * energy-bim-ui.js — the Heating and cooling section of World BIM Platform's Daylight tab (0.7 LC.20 item 7, session bim-ops): each
  * room's heat loss, a degree-day year and a cooling peak (energy-bim.js), every input shown and changeable, every element's
  * area, U-value and where the U came from. A design aid, not a compliance calculation: the section says so.
  * Inputs and typed conductivities are this browser's (localStorage `bimcraft.energy`); a typed U-value is written into the

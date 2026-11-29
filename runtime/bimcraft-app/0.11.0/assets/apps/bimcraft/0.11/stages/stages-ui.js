@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * stages/stages-ui.js: the "Project stages" section of BimCraft's left panel (0.10 W1.10, session stages-10): the brief (BK.176), options
+ * stages/stages-ui.js: the "Project stages" section of World BIM Platform's left panel (0.10 W1.10, session stages-10): the brief (BK.176), options
  * against the brief (BK.105), specifications and details on types (BK.110, BK.111), shop drawings back for review (BK.113) and site
  * instructions (BK.178). The rules and the file format are in brief.js, options-side.js, types-link.js and records.js; this is the page.
  * It makes its own <details> and puts it after `host.after` (an element), so mounting it is one import and one call:
