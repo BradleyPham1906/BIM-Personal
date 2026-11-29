@@ -70,8 +70,8 @@ if (mode === 'file') {
   // Bring into our model: BimCraft's own Save as IFC, caught, through the app's IFC import
   await page.click('[data-bca="bring"]');
   await page.waitForFunction(() => /In our model: \d+|could not/.test(document.querySelector('.a3d-bca .a3d-rvw-status').textContent), null, { timeout: 60000 });
-  const s1 = await status(), n1 = await page.evaluate(() => window.__a3dIfcEdit.list().length);
-  ck(/In our model: [1-9]\d* elements from New building\.ifc/.test(s1) && n1 >= 3, 'Bring into our model: ' + s1 + ' (' + n1 + ' offered for Make editable)');
+  const s1 = await status(), n1 = await page.evaluate(() => window.__a3dBuilding.state().walls);   // V311: Apply makes it the project's building
+  ck(/In our model: [1-9]\d* elements from New building\.ifc/.test(s1) && n1 >= 3, 'Bring into our model: ' + s1 + ' (' + n1 + ' walls in the project\'s building)');
   ck(/No changes in BIM/.test(await (async () => { await page.click('[data-bca="bring"]'); return status(); })()), 'a second Bring with nothing changed says so, and brings nothing');
   // another tab leaves the mode and keeps BimCraft's session; its tab shows it again as it was; Back returns
   await fr().evaluate(() => { window.__a3dSameSession = 1; });

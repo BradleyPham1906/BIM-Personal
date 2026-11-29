@@ -81,17 +81,9 @@ dl = page.waitForEvent('download', { timeout: 30000 });
 await page.click('[data-dsn="plan"]');
 d = await dl; pdf = fs.readFileSync(await d.path());
 ck(pdf.subarray(0, 5).toString() === '%PDF-' && /plan\.pdf$/.test(d.suggestedFilename()), 'the level\'s plan as a PDF (' + d.suggestedFilename() + ', ' + pdf.length + ' bytes)');
-// Send to model: the building comes in through the app's IFC import with its GlobalIds; a second send replaces it
-await page.click('[data-dsn="send"]');
-await page.waitForFunction(() => /In the model: \d+/.test(document.querySelector('.a3d-design .a3d-rvw-status').textContent), null, { timeout: 60000 });
-const in1 = await page.evaluate(() => window.__a3dIfcEdit.list ? window.__a3dIfcEdit.list().length : 0);
-const n1 = await page.evaluate(() => window.__a3dToe.summary(window.__a3dIfcEdit.list().map((x) => x.id)));
-await page.evaluate(() => { const st = document.querySelector('.a3d-design .a3d-rvw-status'); window.__dsnLog = [];
-  new MutationObserver(() => window.__dsnLog.push(st.textContent)).observe(st, { childList: true, characterData: true, subtree: true }); });
-await page.click('[data-dsn="send"]');
-await page.waitForFunction(() => { const L = window.__dsnLog, i = L.findIndex((t) => /replacing the \d+ elements/.test(t)); return i >= 0 && L.slice(i).some((t) => /In the model: \d+/.test(t)); }, null, { timeout: 60000 });
-const in2 = await page.evaluate(() => window.__a3dIfcEdit.list().length);
-ck(in1 >= 6 && in2 === in1, 'Send to model: ' + in1 + ' elements offered for Make editable, the walls by class (' + JSON.stringify(n1.byClass) + '); a second send replaces them (' + in2 + ')');
+// V311: no Send to model: the building is the project's, drawn in the model as it is made (bim/bim-model.js)
+const bs = await page.evaluate(() => window.__a3dBuilding.state());
+ck(await page.locator('[data-dsn="send"]').count() === 0 && bs.rev >= 1 && bs.walls >= 5 && bs.objs >= 7, 'the building is in the model as it is drawn: ' + JSON.stringify({ rev: bs.rev, objs: bs.objs, walls: bs.walls }));
 // phone width
 await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400);
 const lay = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth - window.innerWidth, canvas: document.querySelector('.a3d-dsn-plan canvas').getBoundingClientRect().height }));

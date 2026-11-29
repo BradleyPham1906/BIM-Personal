@@ -117,6 +117,13 @@ session like DESIGN. B2 to B5 are what makes BIM feel like Revit day to day.
 
 ## 6. Decisions for the owner
 
+Answered 2026-11-29: 1, BimCraft's IFC model; 2, B1 first; 3, park or drop the overlapping queue phases after a
+feature-by-feature check (the owner holds Cline meanwhile); 4, "u should do the whole thing": Claude builds every step.
+
+B1 done (V311): `bim/bim-model.js`, its check 14 of 14.
+
+### The questions as asked
+
 1. The building's source of truth in BIM: BimCraft's IFC model (recommended), or the app's objects with BimCraft's
    functions translated onto them (much more code, and the overlap stays).
 2. The order of part 3, B1 first (recommended), or another.

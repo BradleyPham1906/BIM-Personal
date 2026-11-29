@@ -17071,3 +17071,22 @@ meanwhile, for the overlap between its phases and what BimCraft already has.
   `tests/e2e/bim_phase309_bimcraft_check.mjs` 15 of 15 (http: no BimCraft bar, no BimCraft or CadCraft in any visible
   text, the app's theme, font and size) and 3 of 3 (file://).
 
+## Phase 311 (V311) - B1, the building as BimCraft's IFC model in the project
+
+The owner, 2026-11-29: BimCraft's IFC model is the building's source of truth in BIM; B1 first; Claude builds all of
+it. Plan: `docs/research/plan-bim-mode.md`.
+- `bim/bim-model.js`: `A3D.bimModel` {ifc, name, rev}, in `bimProjectRecord` (save and file), `bimApplyStoredState`
+  and `bimSnapshotState` (each undo step). `bimBldCommit` keeps a change and draws the building again: BimCraft's IfcModel
+  reloads the text (as BimCraft's own rebuild does), `resViews.modelTriangles` gives each element's triangles in viewer
+  metres, the coordination matrix's translation is taken back (measured: cc-ifc centres the model; +Y up, north -Z as
+  the app), and each element is welded into one locked solid with its GlobalId and storey on "Building (BIM)" by class.
+  `bimBldRestored` makes Design read the building again after Undo, Redo or another project.
+- Design: opens the project's building or starts one on the app's levels, kept at its first change; every change is one
+  app undo step and is in the model at once; Send to model is gone; its Undo and Redo are the app's.
+- The BIM mode: Load sends the building when there is one; Apply makes its edit the building (no imported copies).
+- Make editable refuses the building's elements (edit them in Design or the BIM mode).
+- Found and fixed by the check: Design's loader keeps BimCraft's core in A3D_DSN.C (it resolves to Design's state).
+- Checks: `npm test` 528 of 528, `npm run check`, `tests/e2e/bim_phase311_building_check.mjs` 14 of 14 (walls where
+  drawn, 10 x 7 m standing on the ground; Undo and Redo of building and plan; a reload keeps it; the BIM mode opens it and
+  Apply adds a wall; Design follows; no element twice), `bim_phase308_design_check.mjs` 17 of 17 (http, file://).
+

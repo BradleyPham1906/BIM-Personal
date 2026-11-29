@@ -1,8 +1,8 @@
+import { A3D } from '../core/state.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLbBase } from '../ladybug/runtime.js';
-import { bimIfcImportBuffer } from '../io/ifc-full.js';
 import { bimIfcExportText } from '../io/ifcos-worker.js';
-import { bimDsnDropSent } from './bimcraft-design.js';
+import { bimBldBytes, bimBldCommit } from './bim-model.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { a3dToast } from './csg-booleans.js';
 
@@ -111,12 +111,14 @@ function bimCraftAppWatch(){
 }
 function bimCraftAppSend(){
   var D=A3D_BCA;
-  bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
-  return bimIfcExportText().then(function(R){
-    var name=(bimFileStem()||'model')+'.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
+  /* __acad3dV311: the project's building when it has one (bim/bim-model.js), as it is; else the model written as IFC */
+  var built=bimBldBytes()?Promise.resolve({text:A3D.bimModel.ifc,written:'the building',name:A3D.bimModel.name}):null;
+  if(!built)bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
+  return (built||bimIfcExportText()).then(function(R){
+    var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
-    return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+' elements)...');bimCraftAppLoad(id);return R.written;});
+    return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+(typeof R.written==='number'?' elements':'')+')...');bimCraftAppLoad(id);return R.written;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be loaded: '+s);console.warn('[BIM] BIM mode: load',e);return 0;});
 }
 function bimCraftAppBring(){
@@ -129,9 +131,11 @@ function bimCraftAppBring(){
   var got=new Promise(function(res,rej){D.catching={res:res,rej:rej};setTimeout(function(){if(D.catching){D.catching=null;rej(new Error('the BIM model was not saved'));}},60000);});
   btn.click();
   return got.then(function(F){
-    var gone=bimDsnDropSent(F.name);   /* Design's: what an earlier bring of this file brought goes first, one undo step */
-    bimCraftAppStatus('Applying '+F.name+' to our model'+(gone?' (replacing the '+gone+' elements applied before)':'')+'...');
-    return bimIfcImportBuffer(F.bytes,F.name).then(function(r){a3dToast(r.text);bimCraftAppStatus('In our model: '+r.ids.length+' elements from '+F.name);return r.ids.length;});
+    /* __acad3dV311: the BIM model becomes the project's building (bim/bim-model.js), one step of the app's Undo */
+    var stem=String(F.name).replace(/\.ifc$/i,'').replace(/ \(edited\)$/,'');
+    bimCraftAppStatus('Applying '+F.name+' to our model...');
+    return bimBldCommit(new TextDecoder('utf-8').decode(F.bytes),stem).then(function(n){
+      a3dToast('The building in our model: '+n+' elements');bimCraftAppStatus('In our model: '+n+' elements from '+F.name);return n;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('It could not be applied: '+s);console.warn('[BIM] BIM mode: apply',e);return null;});
 }
 /* V310: one slim bar, the app's own (the owner: "make it our own ... unify"): the mode's name, its two moves between the
