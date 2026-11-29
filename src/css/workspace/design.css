@@ -29,3 +29,10 @@ body.a3d-tier-phone .a3d-review.a3d-bca{left:0;bottom:calc(58px + env(safe-area-
 .a3d-bca .a3d-bca-name{margin-right:4px}
 body.a3d-tier-phone .a3d-bca .a3d-bca-bar{flex-wrap:wrap}
 body.a3d-tier-phone .a3d-bca .a3d-bca-bar .a3d-bca-status{order:9;flex-basis:100%}
+/* __acad3dV314: Design's schedules and wall types in its side panel */
+.a3d-dsn-side h4{margin:12px 0 4px;font-size:12px;opacity:.8}
+.a3d-dsn-side .a3d-dsn-total td{font-weight:600;border-top:1px solid rgba(128,128,128,.4)}
+.a3d-dsn-side .a3d-dsn-newtype label{display:block;margin:4px 0}
+.a3d-dsn-side .a3d-dsn-newtype input:not([type=checkbox]),.a3d-dsn-side .a3d-dsn-newtype textarea{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.45);border-radius:5px;padding:3px 5px}
+.a3d-dsn-side button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.45);border-radius:6px;padding:2px 8px;margin:4px 0;cursor:pointer}
+

@@ -433,9 +433,9 @@
   },
   {
    "path": "bimcraft/79b603f6/bim-craft.min.js",
-   "bytes": 1789412,
-   "sha256": "691967b2a23c4041b70c0dbb707a3d39f21c87a840b664ec84ee8bf6adc5760d",
-   "from": "getcadcraft/bimcraft@79b603f6 app/ (vendor/bimcraft, 39 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
+   "bytes": 1790045,
+   "sha256": "01881f0164263ff433110caf34719e9bb3ff1759f5e677118a54d8a0ed807c6d",
+   "from": "getcadcraft/bimcraft@79b603f6 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
    "licence": "Apache-2.0 (BimCraft)"
   }
  ],

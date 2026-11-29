@@ -91,14 +91,29 @@ await page.waitForTimeout(1500);
 const b = await bld();
 const cls = await page.evaluate(() => { const L = {}; for (const o of window.__a3dBuilding.state ? [] : []) L[o] = 1; return 0; });
 ck(b.rev >= 12 && b.objs >= 10 && b.dups === 0, 'every change is the project\'s building, drawn in the model, each element once (' + JSON.stringify({ rev: b.rev, objs: b.objs, walls: b.walls }) + ')');
+// B9: the schedules in the side panel, from BimCraft's own (doors, windows, walls by type, rooms), each as CSV
+const sch = await page.evaluate(() => [...document.querySelectorAll('.a3d-design .a3d-dsn-sched summary')].map((x) => x.textContent.trim()));
+ck(sch.length === 4 && sch.some((x) => /^Walls by type \d+/.test(x)) && sch.some((x) => /^Rooms/.test(x)), 'the schedules in Design: ' + sch.join('; '));
+const dlc = page.waitForEvent('download', { timeout: 30000 });
+await page.evaluate(() => document.querySelector('.a3d-design [data-dsn="csv-walls"]').click());
+const csv = fs.readFileSync(await (await dlc).path(), 'utf8');
+ck(/walls\.csv$/.test((await dlc).suggestedFilename()) && csv.split('\n').length >= 3, 'Walls by type as CSV (' + csv.split('\n')[0].slice(0, 120) + ')');
+// B8: a wall type of one's own: its layers, saved in the building as a type, then drawn
+await page.evaluate(() => { const d = document.querySelector('.a3d-design .a3d-dsn-newtype'); d.open = true; d.querySelector('[data-dsnnt="name"]').value = 'Brick cavity'; });
+await page.evaluate(() => document.querySelector('.a3d-design [data-dsn="walltype"]').click());
+await settle();
+const wt = await page.evaluate(() => ({ opt: [...document.querySelectorAll('[data-dsntype="wall"] option')].map((o) => o.value), cur: window.__a3dDesign().wallType, st: document.querySelector('.a3d-design .a3d-rvw-status').textContent }));
+ck(wt.opt.includes('wall-brick-cavity') && wt.cur === 'wall-brick-cavity', 'New wall type: saved in the building, chosen in the bar (' + wt.st + ')');
+await view(); await tool('wall'); await click(-1000, 9000); await click(5000, 9000); await page.keyboard.press('Enter'); await settle();
+const wt2 = await snap();
+ck(wt2.types.includes('wall-brick-cavity'), 'a wall drawn with it (' + wt2.types.filter((x) => /brick-cavity/.test(x)).length + ')');
 // Design's plan shows them: the column, stair, ramp, railing and curtain wall cut or below, the grid with its bubbles
 await page.waitForTimeout(1200);
 const sc = await page.evaluate(() => { const s = window.__a3dDesign().pv.scene; return { cut: (s.cut || []).length, below: (s.below || []).length, grids: (s.grids || []).length }; });
 ck(sc.cut + sc.below >= 4 && sc.grids === 2, 'Design\'s plan draws the level\'s other elements and the grids (' + JSON.stringify(sc) + ')');
 // the app's Undo takes the grid back
-const g0 = (await snap()).grids;
 await page.click('[data-dsn="undo"]'); await page.waitForTimeout(1500);
-ck((await snap()).grids === g0 - 1, 'Undo takes the last grid axis back');
+ck(!(await snap()).types.includes('wall-brick-cavity'), 'Undo takes the last change back (the brick cavity wall)');
 if (shots) await page.screenshot({ path: path.join(shots, 'b2-tools-' + mode + '.png') });
 // B5, B6: the drawing set as pages of the app's Presentation, each sheet's drawing on an A1 page; a second run replaces them
 await page.click('[data-dsn="pages"]');

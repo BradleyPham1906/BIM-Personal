@@ -3,6 +3,7 @@ import {
   A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDsnChange, bimDsnEditor, bimDsnLevel, bimDsnOverlay, bimDsnRefresh,
   bimDsnSnap, bimDsnStatus, bimDsnWallAt
 } from './bimcraft-design.js';
+import { bimDsnDataAct } from './bimcraft-design-data.js';
 import { A3D_BLD } from './bim-model.js';
 import { saveSoon } from './region-regenerate.js';
 import { bimBoardById, bimPresData } from '../sheets/boards.js';
@@ -124,6 +125,7 @@ function bimDsnMoreFinish(){
 function bimDsnMoreAct(a){
   var D=A3D_DSN,snap,L;
   if(a==='pages'){bimDsnSetPages();return true;}   /* __acad3dV313 */
+  if(bimDsnDataAct(a))return true;   /* __acad3dV314: a schedule's CSV, a new wall type */
   if(a!=='level')return false;
   snap=bimDsnSnap();L=bimDsnNextLevel(snap.levels);
   if(bimDsnChange(D.C.modelOps.newLevel(L),'The level')){

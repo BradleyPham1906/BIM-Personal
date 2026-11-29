@@ -6,6 +6,7 @@ import { bimIfcLoad } from '../io/ifc-full.js';
 import {
   bimDsnMoreAct, bimDsnMoreClick, bimDsnMoreFinish, bimDsnMoreHint, bimDsnMoreScene, bimDsnSetMake
 } from './bimcraft-design-tools.js';
+import { bimDsnDataSide, bimDsnTypeOptions } from './bimcraft-design-data.js';
 import { bimBldBytes, bimBldCommit } from './bim-model.js';
 import { a3dToast } from './csg-booleans.js';
 
@@ -21,7 +22,7 @@ import { a3dToast } from './csg-booleans.js';
    it lands as the app's elements with their GlobalIds, storeys and property sets. Lengths here are BimCraft's: millimetres,
    plan x right and y up. */
 var BIM_CRAFT={rev:'79b603f6',dir:'bimcraft/79b603f6/',file:'bim-craft.min.js',global:'BIMCRAFT',
-  sri:'sha256-aRlnsqI8QEG3DA27cHo9OfIch6hAtmTshO6L9q3Fdg0=',snapMm:600};
+  sri:'sha256-AYgfAWQmP/QzEQyvNHGem7P/F1n15ncRilTYoO2AfG0=',snapMm:600};
 var A3D_DSN={open:false,el:null,C:null,M:null,ed:null,pv:null,level:null,tool:'select',pts:[],load:null,st:'',fitted:false,rev:null,
   wallType:'ext-300',doorType:'door-single',winType:'win-double-hung',keys:null,name:'Building'};
 var BIM_DSN_TOOLS={select:'Select',wall:'Wall',door:'Door',window:'Window',floor:'Floor',ceiling:'Ceiling',roof:'Roof',section:'Section'};
@@ -189,7 +190,8 @@ function bimDsnSide(snap,lv){
   s.innerHTML=table('Walls',['Type','Length m'],snap.walls.filter(function(w){return w.storey===lv.id;}).map(function(w){return [w.typeKey||'',(w.len/1000).toFixed(2)];}))+
     table('Doors',['Mark','Type','Size'],ops.filter(function(o){return o.kind==='door';}).map(function(o){return [o.mark||'',o.typeName||'',o.sizeName||''];}))+
     table('Windows',['Mark','Type','Size'],ops.filter(function(o){return o.kind==='window';}).map(function(o){return [o.mark||'',o.typeName||'',o.sizeName||''];}))+
-    table('Rooms',['Number','Name'],sp.map(function(r){return [r.number||'',r.name||''];}));
+    table('Rooms',['Number','Name'],sp.map(function(r){return [r.number||'',r.name||''];}))+bimDsnDataSide();   /* __acad3dV314: schedules, wall types */
+  bimDsnTypeOptions();
 }
 function bimDsnStatus(t){var s=A3D_DSN.el&&A3D_DSN.el.querySelector('.a3d-rvw-status');if(s)s.textContent=String(t||'');}
 /* one change through BimCraft's editor (one undo step); a refusal said, not thrown */
@@ -387,5 +389,5 @@ function bimDesignClose(){
 function bimDesignCommand(){if(A3D_DSN.open)bimDesignClose();else bimDesignOpen();}
 export {
   A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDesignCommand, bimDsnChange, bimDsnEditor, bimDsnLevel, bimDsnLoad,
-  bimDsnOverlay, bimDsnRefresh, bimDsnReload, bimDsnSnap, bimDsnStatus, bimDsnWallAt
+  bimDsnOverlay, bimDsnRefresh, bimDsnReload, bimDsnSave, bimDsnSnap, bimDsnStatus, bimDsnWallAt
 };
