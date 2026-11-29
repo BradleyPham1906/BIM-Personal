@@ -122,6 +122,12 @@ feature-by-feature check (the owner holds Cline meanwhile); 4, "u should do the 
 
 B1 done (V311): `bim/bim-model.js`, its check 14 of 14.
 
+Done 2026-11-29, all in the app: B2 to B4 and B7 in Design (V312), B5 and B6 as Presentation pages (V313), B8 and B9
+wall types and schedules in Design (V314); B10 to B12 through the BIM mode, which now loads and applies the building by
+itself (V315). Still in the BIM mode only: families with parameters and their editor, and the panels of clash, BCF,
+IDS, structure, MEP, energy and daylight (they work on the one building). The app's own views do not cut the building
+as a plan; Design's plan does.
+
 ### The questions as asked
 
 1. The building's source of truth in BIM: BimCraft's IFC model (recommended), or the app's objects with BimCraft's

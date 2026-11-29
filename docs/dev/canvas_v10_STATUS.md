@@ -17090,3 +17090,29 @@ it. Plan: `docs/research/plan-bim-mode.md`.
   drawn, 10 x 7 m standing on the ground; Undo and Redo of building and plan; a reload keeps it; the BIM mode opens it and
   Apply adds a wall; Design follows; no element twice), `bim_phase308_design_check.mjs` 17 of 17 (http, file://).
 
+## Phases 312 to 315 (V312 to V315) - B2 to B12, BimCraft's features plugged into the app
+
+The owner, 2026-11-29: "keep going till u done dont just do one by one. and please do it efficiently since u have the
+code from BIMcraft cloned already." Plan: `docs/research/plan-bim-mode.md`.
+- V312 (B2 to B4, B7), `bim/bimcraft-design-tools.js`: Rectangle, Erase (wall, door, window), Retype, + Level, Column,
+  Stair, Ramp, Railing, Curtain wall, Grid in Design, each BimCraft's own operation (model-ops, model-columns, res-stair,
+  model-ramps, res-railing, model-curtain, model-grids); the bundle (`tools/bimcraft/roots.mjs`) gains five modules and
+  i18n.js, re-pinned with its SRI. Design's plan draws the level's other elements from their footprints (bim-model.js
+  bimBldFootprint: the convex hull of an element's plan, its height range), cut where the 1200 mm cut plane passes, else
+  below, and the grids with bubbles. Found: a ceiling placed in a room just after one of its walls was erased makes
+  BimCraft write a non-finite number, so the save fails; Design now takes back a change that cannot be written.
+- V313 (B5, B6): Sheets to pages: BimCraft's drawing set (buildSet) as A1 drawing layouts of the Presentation, each the
+  sheet's own drawing (sheetSvg drawn at 2.4 px/mm, a board image kept once); a second run replaces them. Board object
+  ids are e1, e2... (board-objects.js), found by the check.
+- V314 (B8, B9), `bim/bimcraft-design-data.js`: the live schedules (model-schedule.js schedules: doors, windows, walls by
+  type with gross, deductions and net side area, rooms) in Design's side panel, each as CSV; New wall type (layers
+  exterior first, structure as the core; validateAssembly, saveWallAssembly), then drawn by the Wall tool.
+- V315 (B10 to B12): the BIM mode syncs by itself (bimCraftAppSync, bimCraftAppDirty): shown, it loads the building when
+  its revision changed; left, it applies what was changed in it; both changed is said, not guessed. So BimCraft's clash,
+  BCF issues, IDS, audit, frame and finite-element analysis, MEP, energy and daylight work on the project's building.
+- Checks: `npm test` 535 of 535, `npm run check`, check_runtime, `bim_phase312_tools_check.mjs` 21 of 21 (http,
+  file://), `bim_phase311_building_check.mjs` 16 of 16, `bim_phase309_bimcraft_check.mjs` 15 of 15,
+  `bim_phase308_design_check.mjs` 17 of 17.
+- Not done: the app's own 3D and plan views do not cut the building as a plan (Design's plan does); families with
+  parameters and the family editor, and the native panels of B10 to B12, stay in the BIM mode.
+

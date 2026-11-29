@@ -78,17 +78,17 @@ const p1 = await page.evaluate(() => { const D = window.__a3dDesign(), s = D.C.m
 ck(p1.walls >= 4 && p1.doors === 1, 'Design opens the project\'s building, not a new one (' + JSON.stringify(p1) + ')');
 await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
 
-// the BIM mode loads the same building, and Apply makes its edit the project's building
+// V315: the BIM mode keeps to the building by itself: shown, it has the building (no Load pressed); left, its edit is the
+// building (no Apply pressed); shown again after Design changed it, it has the change
 await page.click('#a3d-rail .a3d-railbtn[data-tab="bimcraft"]');
-await page.waitForFunction(() => window.__a3dBimCraft.state().ready, null, { timeout: 60000 });
-await page.click('[data-bca="send"]');
 await page.waitForFunction(() => /is open in BIM|could not be loaded/.test(document.querySelector('.a3d-bca .a3d-rvw-status').textContent), null, { timeout: 120000 });
 const fr = () => page.frames().find((x) => /bimcraft-app\/0\.11\.0\//.test(x.url()));
 await fr().waitForSelector('[data-save]', { state: 'attached', timeout: 60000 });
 await page.waitForTimeout(3000);
 const m = await fr().evaluate(() => (window.bimcraftModels ? window.bimcraftModels.list() : []).map((x) => x.name));
-ck(m.length === 1 && /\.ifc$/.test(m[0]) && /is open in BIM/.test(await page.locator('.a3d-bca .a3d-rvw-status').textContent()), 'the BIM mode opens the project\'s building (' + m.join(', ') + ')');
-// an edit there: a wall across the building, by BimCraft's own tool on its plan
+const tools = await fr().evaluate(() => ['bimcraftClash', 'bimcraftIssues', 'bimcraftAudit', 'bimcraftMepCalc', 'bimcraftDaylight', 'bimcraftAnalysis'].filter((k) => !!window[k]));
+ck(m.length === 1 && /\.ifc$/.test(m[0]) && (await page.evaluate(() => window.__a3dBimCraft.state().rev)) === (await bld()).rev, 'the BIM mode opens on the project\'s building by itself (' + m.join(', ') + ')');
+ck(tools.length === 6, 'with its clash, issues, audit, MEP, daylight and analysis tools on that building (energy loads with its panel) (' + tools.join(', ') + ')');
 await fr().getByRole('button', { name: 'Plan', exact: true }).first().click().catch(() => {});
 await page.waitForTimeout(800);
 await fr().locator('[data-mtool][title^="Draw walls"]').click();
@@ -97,18 +97,28 @@ const c = await page.evaluate(() => { const f = document.querySelector('.a3d-bca
 await page.mouse.click(c.x0, c.y); await page.waitForTimeout(250); await page.mouse.click(c.x1, c.y); await page.waitForTimeout(250);
 await page.keyboard.press('Escape'); await page.waitForTimeout(800);
 const before = await bld();
-await page.click('[data-bca="bring"]');
-await page.waitForFunction(() => /In our model: \d+|could not/.test(document.querySelector('.a3d-bca .a3d-rvw-status').textContent), null, { timeout: 120000 });
+await page.click('#a3d-rail .a3d-railbtn[data-tab="layers"]');   // leaving applies
+await page.waitForFunction((r) => window.__a3dBuilding.state().rev > r, before.rev, { timeout: 120000 }).catch(() => {});
 const after = await bld();
-ck(after.rev === before.rev + 1 && after.walls > before.walls, 'Apply to our model: the BIM edit becomes the project\'s building, one more wall, one more revision (' + JSON.stringify({ before: before.walls, after: after.walls, rev: after.rev }) + ')');
-await page.click('[data-bca="close"]');
+ck(after.rev === before.rev + 1 && after.walls > before.walls, 'leaving the BIM mode applies its edit to the building by itself: one more wall, one more revision (' + JSON.stringify({ before: before.walls, after: after.walls, rev: after.rev }) + ')');
 await page.evaluate(() => window.__a3dRunCmd('design'));
 await page.waitForFunction(() => window.__a3dDesign().ed, null, { timeout: 60000 });
 await page.waitForTimeout(800);
 const p2 = await page.evaluate(() => { const D = window.__a3dDesign(), s = D.C.modelOps.snapshotModel(D.ed); return { walls: s.walls.length, rev: D.rev }; });
 ck(p2.walls > p1.walls && p2.rev === after.rev, 'Design follows: it shows the wall the BIM mode added (' + JSON.stringify(p2) + ')');
-if (shots) await page.screenshot({ path: path.join(shots, 'b1-after-bim.png') });
+// a change in Design, then the BIM mode again: it loads the changed building by itself
+await page.click('[data-dsntool="door"]');
+const dw = await page.evaluate(() => { const D = window.__a3dDesign(), s = D.C.modelOps.snapshotModel(D.ed), w = s.walls[0]; return { a: w.a, b: w.b }; });
+await click((dw.a[0] + dw.b[0]) / 2, (dw.a[1] + dw.b[1]) / 2);
+await page.waitForTimeout(1500);
+const r3 = (await bld()).rev;
 await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+await page.click('#a3d-rail .a3d-railbtn[data-tab="bimcraft"]');
+await page.waitForFunction((r) => window.__a3dBimCraft.state().rev === r && window.__a3dBimCraft.state().ready, r3, { timeout: 120000 }).catch(() => {});
+await fr().waitForSelector('[data-save]', { state: 'attached', timeout: 60000 }).catch(() => {});
+ck(r3 === after.rev + 1 && (await page.evaluate(() => window.__a3dBimCraft.state().rev)) === r3, 'shown again after Design changed the building, the BIM mode has the change (revision ' + r3 + ')');
+if (shots) await page.screenshot({ path: path.join(shots, 'b1-after-bim.png') });
+await page.click('[data-bca="close"]');
 // one building, not copies: the elements in the model are the building's, once each
 const dup = (await bld()).dups;
 ck(dup === 0, 'each element of the building is in the model once');

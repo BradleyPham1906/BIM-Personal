@@ -45178,7 +45178,7 @@ function bimDsnDataAct(a){
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
 var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
-var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser'};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
 /* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
@@ -45276,6 +45276,7 @@ function bimCraftAppSend(){
     var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
+    D.rev=built?A3D.bimModel.rev:null;   /* __acad3dV315: the revision of the building now open in BIM */
     return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+(typeof R.written==='number'?' elements':'')+')...');bimCraftAppLoad(id);return R.written;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be loaded: '+s);console.warn('[BIM] BIM mode: load',e);return 0;});
 }
@@ -45293,6 +45294,7 @@ function bimCraftAppBring(){
     var stem=String(F.name).replace(/\.ifc$/i,'').replace(/ \(edited\)$/,'');
     bimCraftAppStatus('Applying '+F.name+' to our model...');
     return bimBldCommit(new TextDecoder('utf-8').decode(F.bytes),stem).then(function(n){
+      D.rev=A3D.bimModel?A3D.bimModel.rev:null;   /* __acad3dV315: what BIM shows is the building now */
       a3dToast('The building in our model: '+n+' elements');bimCraftAppStatus('In our model: '+n+' elements from '+F.name);return n;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('It could not be applied: '+s);console.warn('[BIM] BIM mode: apply',e);return null;});
 }
@@ -45315,7 +45317,7 @@ function bimCraftAppHtml(web){
 function bimCraftAppOpen(){
   var D=A3D_BCA,web=!!bimCraftAppUrl(window.location&&window.location.protocol,'x');
   document.body.classList.add('a3d-bcamode');
-  if(D.el){D.el.style.display='';D.open=true;bimCraftAppTheme();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';D.open=true;bimCraftAppTheme();bimCraftAppSync();return Promise.resolve(true);}
   var el=document.createElement('div');
   el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BIM');
   el.innerHTML=bimCraftAppHtml(web);
@@ -45328,12 +45330,31 @@ function bimCraftAppOpen(){
   });
   if(!web)return Promise.resolve(false);
   D.frame=el.querySelector('iframe');
-  bimCraftAppLoad('');
+  if(D.auto&&bimBldBytes())bimCraftAppSend();else bimCraftAppLoad('');   /* __acad3dV315: the project's building at once */
   return Promise.resolve(true);
+}
+/* __acad3dV315 (B10 to B12 of docs/research/plan-bim-mode.md): the BIM mode keeps to the project's building by itself, so
+   its every tool (clash, BCF issues, IDS checks, the frame and finite-element analysis, MEP, energy, daylight, quantities,
+   the rest) works on the one building: shown again, the building is loaded when it changed since BIM last had it; left,
+   what was changed in BIM is applied to it (one step of the app's Undo). Load and Apply stay, for doing it by hand. */
+function bimCraftAppSync(){
+  var D=A3D_BCA;
+  if(!D.auto||!D.frame||!bimBldBytes()||D.rev===A3D.bimModel.rev)return false;
+  if(bimCraftAppDirty()){bimCraftAppStatus('The building changed outside BIM while BIM has changes of its own: Apply or Load to choose');return false;}
+  bimCraftAppSend();
+  return true;
+}
+/* has BIM changes not yet in the building (its Save as IFC is on) */
+function bimCraftAppDirty(){
+  var D=A3D_BCA,doc,btn;
+  try{doc=D.frame&&D.frame.contentDocument;}catch(e){doc=null;}
+  btn=doc&&doc.querySelector('[data-save]');
+  return !!(D.ready&&btn&&!btn.disabled);
 }
 function bimCraftAppClose(){
   var D=A3D_BCA;
   if(!D.el)return;
+  if(D.frame&&D.auto&&bimCraftAppDirty())bimCraftAppBring();   /* __acad3dV315: left, BIM's changes go to the building */
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-bcamode');
