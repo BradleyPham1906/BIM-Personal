@@ -50,6 +50,11 @@ if (mode === 'file') {
   await page.waitForTimeout(2500);
   const own = await fr().evaluate(() => { const bar = document.querySelector('.app-bar'), txt = document.body.innerText + ' ' + [...document.querySelectorAll('[title],[aria-label]')].map((e) => (e.getAttribute('title') || '') + ' ' + (e.getAttribute('aria-label') || '')).join(' ');
     return { bar: bar ? getComputedStyle(bar).display : 'none', names: (txt.match(/BimCraft|CadCraft/g) || []).length, space: document.documentElement.getAttribute('data-space'), font: getComputedStyle(document.body).fontFamily.slice(0, 20), size: getComputedStyle(document.body).fontSize }; });
+  // V316: its interface in the app's: no border over 1 px, the app's grey buttons, the segmented tabs
+  const look = await fr().evaluate(() => { let thick = 0; for (const e of document.querySelectorAll('main.bc *')) { const c = getComputedStyle(e); if (e.getBoundingClientRect().width && ['Top', 'Right', 'Bottom', 'Left'].some((k) => c['border' + k + 'Style'] !== 'none' && parseFloat(c['border' + k + 'Width']) > 1.01)) thick++; }
+    const b = document.querySelector('.bc-folder-btn'), t = document.querySelector('.bc-rtabs');
+    return { thick, btn: b && getComputedStyle(b).backgroundColor, radius: t && getComputedStyle(t).borderRadius }; });
+  ck(look.thick === 0 && look.btn === 'rgb(47, 53, 60)' && look.radius === '8px', 'its panels, buttons and tabs in the app\'s look: hairlines only, grey buttons, segmented tabs (' + JSON.stringify(look) + ')');
   const bar = await page.evaluate(() => ({ rows: Math.round(document.querySelector('.a3d-bca-bar').getBoundingClientRect().height), name: document.querySelector('.a3d-bca-name').textContent }));
   ck(own.bar === 'none' && own.names === 0 && own.space === 'model' && /Inter/.test(own.font) && parseFloat(own.size) < 15 && bar.rows < 48 && bar.name === 'BIM', 'the mode is the app\'s own: no BimCraft bar or name, the app\'s dark theme, font and size, one slim bar (' + JSON.stringify(own) + ' ' + JSON.stringify(bar) + ')');
   // a building drawn in BimCraft by clicks on its own plan: New building, Wall, four corners

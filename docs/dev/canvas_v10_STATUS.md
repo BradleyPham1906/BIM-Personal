@@ -17116,3 +17116,16 @@ code from BIMcraft cloned already." Plan: `docs/research/plan-bim-mode.md`.
 - Not done: the app's own 3D and plan views do not cut the building as a plan (Design's plan does); families with
   parameters and the family editor, and the native panels of B10 to B12, stay in the BIM mode.
 
+## Phase 316 (V316) - the BIM mode's interface in the app's look
+
+The owner, 2026-11-29: "keep it the way it is now. but we gotta clean up the BIM mode UI (the frame, nav, properties bar
+on right and left) so it consistent with our app rather than look like an app in an app".
+- `tools/bimcraft/brand.css` (copied into the edition by `copy_edition.py`, linked last): BimCraft's pens (--pen-1 to
+  --pen-3, read by CSS only, never by its drawing code: a search of its scripts, 2026-11-29) at 1 px and every interface
+  border the app's hairline; .btn-line, .btn-plot and the folder buttons as the app's grey buttons (the primary the app's
+  #2f5d8a); the right panel's .bc-rtab tabs as the app's segmented switch; .shell-grip headers as the app's panel titles;
+  the icons one tone (BimCraft's coloured fills a soft grey, lines the app's icon grey), the chosen tool in the app's blue;
+  the plan's tools without boxes; the status and coordinates quiet; the plan and 3D splitter a hairline; fields dark.
+- Checks: `bim_phase309_bimcraft_check.mjs` 16 of 16 (new: no border over 1 px in BimCraft's interface, its buttons the
+  app's grey, its tabs the app's switch), `bim_phase311_building_check.mjs` 16 of 16, check_runtime.
+
