@@ -2,9 +2,11 @@ import { A3D } from '../core/state.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { bimIfcExportText } from '../io/ifcos-worker.js';
+import { bimMirStart, bimMirStop } from './bim-mirror.js';
 import { bimBldBytes, bimBldCommit } from './bim-model.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { a3dToast } from './csg-booleans.js';
+import { bimRibMode } from '../ui/ribbon.js';
 
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
@@ -20,7 +22,7 @@ import { a3dToast } from './csg-booleans.js';
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
 var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
-var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,ro:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
 /* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
@@ -62,8 +64,9 @@ function bimCraftAppPut(id,file){
 
 /* ---- the frame ---- */
 function bimCraftAppStatus(s){
-  var D=A3D_BCA,n=D.el&&D.el.querySelector('.a3d-rvw-status');
+  var D=A3D_BCA,n=D.el&&D.el.querySelector('.a3d-rvw-status'),h=document.getElementById('a3d-sthint');
   if(n)n.textContent=s;
+  if(h&&D.open)h.textContent=String(s||'').slice(0,160);   /* __acad3dV318: in the app's status bar, the one there is */
 }
 function bimCraftAppLoad(id){
   var D=A3D_BCA,url=bimCraftAppUrl(window.location&&window.location.protocol,bimLbBase(),id);
@@ -78,6 +81,10 @@ function bimCraftAppLoad(id){
   try{if(!window.localStorage.getItem(BIM_CRAFT_APP.ws))window.localStorage.setItem(BIM_CRAFT_APP.ws,'autorev');}catch(eW){}
   bimCraftAppTheme();
   D.frame.onload=function(){D.ready=true;D.st='ready';bimCraftAppWatch();bimCraftAppTheme();
+    /* __acad3dV318: inside the app, BimCraft's own title row, ribbon, view controls and status bar give way to the app's
+       (brand.css html.a3d-embedded); the app's ribbon and view control bar show and press its own */
+    try{D.frame.contentDocument.documentElement.classList.add('a3d-embedded');}catch(eE){}
+    setTimeout(function(){if(D.open){bimRibMode('bim');bimCraftAppPanels();}},400);
     bimCraftAppStatus(id?D.sent+' is open in BIM. Edit it here, then Apply to our model.':'Load our model, or start a new building here.');};
   D.frame.src=url;
 }
@@ -147,23 +154,27 @@ function bimCraftAppBring(){
 /* V310: one slim bar, the app's own (the owner: "make it our own ... unify"): the mode's name, its two moves between the
    models, its status, BimCraft's Help and Settings, Back */
 function bimCraftAppHtml(web){
-  if(!web)return '<div class="a3d-rvw-bar a3d-bca-bar" role="toolbar" aria-label="BIM"><strong class="a3d-bca-name">BIM</strong>'+
+  /* __acad3dV318: no bar of its own: the app's ribbon carries Load, Apply, Help and Settings, the app's status bar the
+     words; the status line stays for the record and the checks, out of sight */
+  if(!web)return '<div class="a3d-rvw-bar a3d-bca-bar a3d-bca-file" role="toolbar" aria-label="BIM"><strong class="a3d-bca-name">BIM</strong>'+
     '<span class="a3d-rvw-status a3d-bca-status" aria-live="polite">BIM runs in the web version of this app (GitHub Pages, or any web server), not in a file opened from this computer: '+
     'its code is ES modules, which a browser does not load from a file. <a href="'+BIM_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open BIM in the web version</a>.</span>'+
     '<button type="button" data-bca="close">Back</button></div>';
-  return '<div class="a3d-rvw-bar a3d-bca-bar" role="toolbar" aria-label="BIM"><strong class="a3d-bca-name">BIM</strong>'+
-    '<button type="button" data-bca="send" title="Write our model as IFC and open it here (what is open in BIM is replaced)">Load our model</button>'+
-    '<button type="button" data-bca="bring" title="Save the BIM model as IFC into our model; a second apply replaces the first">Apply to our model</button>'+
-    '<span class="a3d-rvw-status a3d-bca-status" aria-live="polite">Loading BIM...</span>'+
-    '<button type="button" data-bca="help" title="Help on the BIM tools (F1)">Help</button>'+
-    '<button type="button" data-bca="settings" title="Settings of the BIM tools">Settings</button>'+
-    '<button type="button" data-bca="close" title="Back to the tab before; the BIM session stays open">Back</button></div>'+
-    '<iframe class="a3d-bca-frame" title="BIM"></iframe>';
+  return '<span class="a3d-rvw-status a3d-bca-status a3d-bca-quiet" aria-live="polite">Loading BIM...</span><iframe class="a3d-bca-frame" title="BIM"></iframe>';
+}
+/* the BIM mode's own buttons, from the app's ribbon (ribbon.js) */
+function bimCraftAppAct(a){
+  if(a==='close')bimShellSetTab(A3D_BCA.prev||'browser');
+  else if(a==='send')return bimCraftAppSend();
+  else if(a==='bring')return bimCraftAppBring();
+  else if(a==='help')bimCraftAppPress('[data-help-open]');
+  else if(a==='settings')bimCraftAppPress('[data-settings-open]');
+  return null;
 }
 function bimCraftAppOpen(){
   var D=A3D_BCA,web=!!bimCraftAppUrl(window.location&&window.location.protocol,'x');
   document.body.classList.add('a3d-bcamode');
-  if(D.el){D.el.style.display='';D.open=true;bimCraftAppTheme();bimCraftAppSync();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';D.open=true;bimCraftAppTheme();bimCraftAppSync();bimRibMode('bim');bimCraftAppFit();bimCraftAppPanels();return Promise.resolve(true);}
   var el=document.createElement('div');
   el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BIM');
   el.innerHTML=bimCraftAppHtml(web);
@@ -171,11 +182,13 @@ function bimCraftAppOpen(){
   D.el=el;D.open=true;
   el.addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('[data-bca]'),a=b&&b.getAttribute('data-bca');
-    if(a==='close')bimShellSetTab(D.prev||'browser');else if(a==='send')bimCraftAppSend();else if(a==='bring')bimCraftAppBring();
-    else if(a==='help')bimCraftAppPress('[data-help-open]');else if(a==='settings')bimCraftAppPress('[data-settings-open]');
+    if(a)bimCraftAppAct(a);
   });
   if(!web)return Promise.resolve(false);
   D.frame=el.querySelector('iframe');
+  bimRibMode('bim');   /* __acad3dV318 */
+  bimCraftAppFit();
+  window.addEventListener('resize',bimCraftAppFit);
   if(D.auto&&bimBldBytes())bimCraftAppSend();else bimCraftAppLoad('');   /* __acad3dV315: the project's building at once */
   return Promise.resolve(true);
 }
@@ -204,6 +217,8 @@ function bimCraftAppClose(){
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-bcamode');
+  bimCraftAppPanelsOff();   /* __acad3dV319: the app's own panels again */
+  bimRibMode('design');   /* __acad3dV318: the app's own ribbon again */
 }
 /* the rail's tab: BimCraft shows with its tab and hides with any other (tool-palette.js bimShellSetTab) */
 function bimCraftAppTab(t,was){
@@ -212,7 +227,50 @@ function bimCraftAppTab(t,was){
   else if(D.open)bimCraftAppClose();
 }
 function bimCraftAppCommand(){bimShellSetTab(A3D_BCA.open?(A3D_BCA.prev||'browser'):'bimcraft');}
+/* ---- __acad3dV319: the BIM view in the app's drawing area only; the app's left and right panels carry BimCraft's ---- */
+/* the BIM view over the app's viewport (the drawing area between the app's panels, ribbon and status bar), following it */
+function bimCraftAppFit(){
+  var D=A3D_BCA,c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!D.el||!D.frame||!v)return false;
+  r=v.getBoundingClientRect();
+  if(!(r.width>0&&r.height>0))return false;
+  D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
+  D.el.style.right='auto';D.el.style.bottom='auto';
+  if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_BCA.open)bimCraftAppFit();});D.ro.observe(v);}
+  return true;
+}
+/* the app's left panel (the rail's BIM tab) and a right panel in the place of the app's, each a copy of BimCraft's */
+function bimCraftAppPanels(){
+  var D=A3D_BCA,d,L,R,lp=document.getElementById('a3d-leftpanel'),rp=document.getElementById('a3d-right'),left,right;
+  if(!D.open||!D.ready)return false;
+  try{d=D.frame.contentDocument;}catch(e){d=null;}
+  if(!d)return false;
+  L=d.querySelector('.ws-palettes')||d.querySelector('aside.bc-left');R=d.querySelector('aside.bc-right');
+  if(lp&&L){
+    left=lp.querySelector('.a3d-bim-left');
+    if(!left){left=document.createElement('div');left.className='a3d-tabbody a3d-bim-left a3d-mir';lp.appendChild(left);}
+    if(!D.mirL||D.mirL.src!==L){bimMirStop(D.mirL);D.mirL=bimMirStart(L,left,D.frame.contentWindow);}
+  }
+  if(rp&&R){
+    right=document.getElementById('a3d-bimright');
+    if(!right){right=document.createElement('div');right.id='a3d-bimright';right.className='a3d-mir';rp.parentNode.insertBefore(right,rp.nextSibling);}
+    right.style.width=Math.round(rp.getBoundingClientRect().width||280)+'px';
+    right.hidden=false;
+    if(!D.mirR||D.mirR.src!==R){bimMirStop(D.mirR);D.mirR=bimMirStart(R,right,D.frame.contentWindow);}
+  }
+  document.body.classList.add('a3d-bimpanels');
+  setTimeout(bimCraftAppFit,0);
+  return true;
+}
+function bimCraftAppPanelsOff(){
+  var D=A3D_BCA,left=document.querySelector('#a3d-leftpanel .a3d-bim-left'),right=document.getElementById('a3d-bimright');
+  bimMirStop(D.mirL);bimMirStop(D.mirR);D.mirL=null;D.mirR=null;
+  if(left&&left.parentNode)left.parentNode.removeChild(left);
+  if(right)right.hidden=true;
+  document.body.classList.remove('a3d-bimpanels');
+}
+
 export {
-  A3D_BCA, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend,
-  bimCraftAppTab
+  A3D_BCA, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPut,
+  bimCraftAppSend, bimCraftAppTab
 };

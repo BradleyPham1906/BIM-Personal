@@ -1,0 +1,39 @@
+/* ---- V318: one Revit-style ribbon (ui/ribbon.js) under the top bar's project tabs, both modes; the floating dock gives
+   way on desktop. --a3d-top-h grows by the ribbon, so every surface placed against it moves down with it. ---- */
+body.a3d-ribbon{--a3d-rib-h:100px;--a3d-top-h:calc(52px + var(--a3d-rib-h))}
+@media(max-width:720px),(max-height:500px){body.a3d-ribbon{--a3d-top-h:calc(44px + var(--a3d-rib-h))}}
+body.a3d-ribbon #a3d-dock{display:none!important}
+.a3d-rib{height:var(--a3d-rib-h);box-sizing:border-box;background:#1d2022;border-bottom:1px solid #101214;color:#d5d7da;display:flex;flex-direction:column;font:11px/1.2 "Segoe UI",Inter,system-ui,sans-serif}
+.a3d-rib-tabs{display:flex;align-items:flex-end;gap:2px;height:24px;padding:0 8px;background:#1a1d1f;overflow:hidden}
+.a3d-rib-tab{height:22px;padding:0 12px;border:0;border-radius:4px 4px 0 0;background:transparent;color:#a9abae;font:inherit;cursor:pointer;white-space:nowrap}
+.a3d-rib-tab:hover{color:#fff;background:#26292c}
+.a3d-rib-tab.on{color:#fff;background:#1d2022;box-shadow:inset 0 2px 0 #2f6fd6}
+.a3d-rib-panels{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:0 4px}
+.a3d-rib-panel{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08);padding:3px 4px 0;flex:0 0 auto}
+.a3d-rib-tools{flex:1;display:flex;align-items:flex-start;gap:2px}
+.a3d-rib-title{height:15px;line-height:15px;text-align:center;color:#8a929c;font-size:10.5px;white-space:nowrap}
+.a3d-rib-tool{display:flex;align-items:center;gap:5px;border:0;border-radius:5px;background:transparent;color:#d5d7da;font:inherit;cursor:pointer;padding:2px 5px;white-space:nowrap}
+.a3d-rib-tool:hover:not([aria-disabled="true"]){background:#2f353c}
+.a3d-rib-tool.on{background:rgba(47,111,214,.25);color:#fff}
+.a3d-rib-tool[aria-disabled="true"]{opacity:.42;cursor:default}
+.a3d-rib-tool svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.a3d-rib-big{flex-direction:column;justify-content:flex-start;min-width:44px;height:58px;padding:4px 5px;gap:3px}
+.a3d-rib-big svg{width:26px;height:26px}
+.a3d-rib-stack{display:flex;flex-direction:column;gap:1px}
+.a3d-rib-stack .a3d-rib-tool{height:18px}
+.a3d-rib-note{align-self:center;color:#8a929c;padding:0 10px}
+.a3d-rib-sync{margin-left:auto;border-left:1px solid rgba(255,255,255,.08);border-right:0}
+body.light-theme .a3d-rib{background:#f3f4f6;color:#22262b;border-bottom-color:#d6d9de}
+body.light-theme .a3d-rib-tabs{background:#e9ebee}
+body.light-theme .a3d-rib-tab{color:#4a525c}
+body.light-theme .a3d-rib-tab.on{background:#f3f4f6;color:#111}
+body.light-theme .a3d-rib-tool{color:#22262b}
+body.light-theme .a3d-rib-tool:hover:not([aria-disabled="true"]){background:#e1e4e8}
+body.light-theme .a3d-rib-panel{border-right-color:rgba(0,0,0,.08)}
+/* the view control bar, in the status bar */
+.a3d-viewctl{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.a3d-viewctl label{display:inline-flex;align-items:center;gap:4px}
+.a3d-viewctl select{font:inherit;color:inherit;background:#26292c;border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:1px 4px;max-width:150px}
+.a3d-viewctl .a3d-vc-title{color:#d5d7da}
+.a3d-rib-info{margin-left:auto;display:inline-flex;align-items:center;gap:2px;align-self:center}
+.a3d-rib-info .a3d-rib-tool{height:20px;padding:0 8px}

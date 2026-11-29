@@ -35,4 +35,7 @@ body.a3d-tier-phone .a3d-bca .a3d-bca-bar .a3d-bca-status{order:9;flex-basis:100
 .a3d-dsn-side .a3d-dsn-newtype label{display:block;margin:4px 0}
 .a3d-dsn-side .a3d-dsn-newtype input:not([type=checkbox]),.a3d-dsn-side .a3d-dsn-newtype textarea{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.45);border-radius:5px;padding:3px 5px}
 .a3d-dsn-side button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.45);border-radius:6px;padding:2px 8px;margin:4px 0;cursor:pointer}
+/* __acad3dV318: the BIM mode between the app's ribbon and its status bar, no bar of its own */
+.a3d-review.a3d-bca{bottom:26px}
+.a3d-bca .a3d-bca-quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 

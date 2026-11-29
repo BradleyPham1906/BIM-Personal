@@ -1,0 +1,37 @@
+/* ---- V319: BimCraft's panels in the app's (bim/bim-mirror.js): the left panel's BIM tab and the right panel in the BIM
+   mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
+#a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left){display:none!important}
+#a3d-bimright{flex:0 0 auto;min-width:0;background:#202428;border-left:1px solid #30353c;overflow:auto}
+#a3d-bimright[hidden]{display:none}
+body.a3d-bimpanels #a3d-right{display:none!important}
+.a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
+.a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
+.a3d-mir *{box-sizing:border-box;max-width:100%}
+.a3d-mir section,.a3d-mir header{display:block}
+.a3d-mir header,.a3d-mir .shell-grip,.a3d-mir .ws-palette-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px;font-weight:600;font-size:13px;border-bottom:1px solid rgba(255,255,255,.08)}
+.a3d-mir .shell-grip-btn,.a3d-mir .shell-grip-menu{display:none}
+.a3d-mir p{margin:6px 12px;color:#a9b0bb}
+.a3d-mir h2,.a3d-mir h3,.a3d-mir h4,.a3d-mir .bc-h{font-size:12.5px;font-weight:600;margin:10px 12px 4px}
+.a3d-mir button{font:inherit;color:#d5d7da;background:#2f353c;border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:2px 8px;margin:2px;cursor:pointer;line-height:1.3}
+.a3d-mir button:hover{background:#3a4149}
+.a3d-mir button[aria-disabled="true"],.a3d-mir button:disabled{opacity:.45;cursor:default}
+.a3d-mir input:not([type=checkbox]):not([type=radio]),.a3d-mir select,.a3d-mir textarea{font:inherit;color:#e6e8eb;background:#1c2024;border:1px solid rgba(255,255,255,.1);border-radius:5px;padding:2px 6px}
+.a3d-mir label{display:inline-flex;align-items:center;gap:5px;margin:2px 0}
+.a3d-mir table{width:100%;border-collapse:collapse;margin:4px 0}
+.a3d-mir th,.a3d-mir td{text-align:left;padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.06);font-weight:400;vertical-align:top}
+.a3d-mir th{color:#a9b0bb}
+.a3d-mir details{margin:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.a3d-mir summary{cursor:pointer;padding:7px 12px;font-weight:600}
+.a3d-mir ul,.a3d-mir ol{margin:2px 0;padding-left:18px}
+.a3d-mir li{margin:1px 0}
+.a3d-mir svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:middle}
+.a3d-mir .bi{display:none}
+.a3d-mir .a3d-mir-media{display:block;height:120px;margin:6px 12px;border:1px dashed rgba(255,255,255,.12);border-radius:6px}
+/* BimCraft's tab rows as the app's segmented switch */
+.a3d-mir [role="tablist"],.a3d-mir .bc-rtabs{display:flex;flex-wrap:wrap;gap:3px;padding:5px;margin:6px 8px;background:#2a2f35;border-radius:8px}
+.a3d-mir [role="tab"],.a3d-mir .bc-rtab{flex:1 1 28%;border:0;background:transparent;color:#a9b0bb;border-radius:6px;padding:4px 6px;margin:0}
+.a3d-mir [role="tab"][aria-selected="true"],.a3d-mir .bc-rtab[aria-selected="true"]{background:#202428;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+body.light-theme .a3d-mir{color:#22262b}
+body.light-theme #a3d-bimright{background:#fff;border-left-color:#d6d9de}
+body.light-theme .a3d-mir button{color:#22262b;background:#eceef1;border-color:rgba(0,0,0,.12)}
+body.light-theme .a3d-mir input:not([type=checkbox]),body.light-theme .a3d-mir select,body.light-theme .a3d-mir textarea{color:#111;background:#fff;border-color:rgba(0,0,0,.15)}

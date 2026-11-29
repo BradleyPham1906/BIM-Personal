@@ -17143,3 +17143,32 @@ range, zoom to fit), the status bar, panes that drag and dock (shell-grip).
   allows a ribbon tab's 2 px underline and a border under the side panel's zoom), `bim_phase311_building_check.mjs` 16 of
   16 (the standard layout), file:// 3 of 3.
 
+## Phases 318 and 319 (V318, V319) - one shell for both modes
+
+The owner, 2026-11-29, on the BIM mode: "this nav bar should just be our main nav not just BIM mode"; its left panel "is
+duplicate"; "why this is separate from our main app? we also have a separate prop right pane too? why cant they merge
+with us"; the view control bar: "we missing this feature on our main app"; "the BIM mode still feel like an app in an app".
+- V318 `ui/ribbon.js`, `css/shell/ribbon.css`: one Revit-style ribbon under the top bar's project tabs, for the whole app
+  (desktop; phones keep the dock). --a3d-top-h grows by the ribbon (100 px), so every surface placed against it moves down.
+  In the app's modes it is built from A3DR_TABS (bimRibModel: tabs, panels, large tools and stacks of three small), its
+  tools run by bimRunAct; drawn with the dock (bimBuildDock calls bimRibRender); the dock is hidden. In the BIM mode it is
+  BimCraft's AutoRev ribbon read from its page (tabs [role=tab][data-ws-tab], groups section.ws-group, tools
+  button.ws-tool[data-ws-command] large or in a .ws-stack, their icons) and pressed there, kept current by a
+  MutationObserver; Load our model, Apply to our model, Help and Settings at the tab row's right end. The view control bar
+  is in the status bar (#a3d-viewctl): Zoom to Fit in the app's modes; in the BIM mode BimCraft's scale and detail lists,
+  View Range and Zoom to Fit, mirrored and passed on; BimCraft's status and selection in the status bar's hint.
+- V319 `bim/bim-mirror.js`, `css/panels/bim-mirror.css`: a panel of BimCraft's page copied live into the app's (its markup,
+  values, states; what it hides stays hidden; canvases a blank box), each copy mapped to its original (a WeakMap), and a
+  click, a value typed or chosen, a box ticked, Enter or Escape done to the original in BimCraft's page; redrawn when
+  BimCraft's changes (MutationObserver), never while a field in it is typed in. The rail's BIM tab shows BimCraft's
+  Properties and Project Browser in the app's left panel; a right panel in the app's place (#a3d-bimright, the app's own
+  hidden meanwhile) shows its Properties and library. The BIM view covers only the app's drawing area (bimCraftAppFit,
+  following it by ResizeObserver). Embedded (html.a3d-embedded), BimCraft's title row, ribbon tabs and ribbon, view
+  controls, status bar and side panels are hidden and its stage fills its page (brand.css); its options bar stays under
+  the app's ribbon, as Revit's.
+- Checks: `npm test` 540 of 540 (ribbon and mirror cases), `bim_phase309_bimcraft_check.mjs` 18 of 18 (new: one shell;
+  New building pressed in its copy in the app's left panel), `bim_phase311_building_check.mjs` 16 of 16,
+  `bim_phase308_design_check.mjs` 17 of 17, `bim_phase312_tools_check.mjs` 21 of 21, file:// 3 of 3.
+- Not done: Design and Review still open over the whole window (above the ribbon); a canvas in a copied panel (a chart)
+  shows as a blank box: open it in the BIM view.
+

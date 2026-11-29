@@ -118,7 +118,7 @@ await page.waitForFunction((r) => window.__a3dBimCraft.state().rev === r && wind
 await fr().waitForSelector('[data-save]', { state: 'attached', timeout: 60000 }).catch(() => {});
 ck(r3 === after.rev + 1 && (await page.evaluate(() => window.__a3dBimCraft.state().rev)) === r3, 'shown again after Design changed the building, the BIM mode has the change (revision ' + r3 + ')');
 if (shots) await page.screenshot({ path: path.join(shots, 'b1-after-bim.png') });
-await page.click('[data-bca="close"]');
+await page.click('#a3d-rail .a3d-railbtn[data-tab="layers"]');
 // one building, not copies: the elements in the model are the building's, once each
 const dup = (await bld()).dups;
 ck(dup === 0, 'each element of the building is in the model once');

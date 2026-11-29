@@ -96,3 +96,11 @@ html { --ic-a: #5f6670; --ic-b: #5f6670; --ic-c: #5f6670; --ic-d: #5f6670; --ic-
 .bc-modelbar .bc-tool { border-color: transparent !important; background: transparent; }
 .bc-modelbar .bc-tool:hover:not(:disabled) { background: var(--a3d-btn); }
 .bc-sec { border-bottom-width: 1px !important; }   /* V317: a section rule a hairline in AutoRev too */
+/* V318: inside the app (html.a3d-embedded, set by bim/bimcraft-app.js) its title row, ribbon tabs and ribbon, view
+   controls and status bar give way to the app's ribbon and status bar; its options bar stays, under the app's ribbon */
+html.a3d-embedded .ws-titlebar, html.a3d-embedded .ws-ribbon-tabs, html.a3d-embedded .ws-ribbon, html.a3d-embedded .ws-ribbon-box,
+html.a3d-embedded .ws-view-controls, html.a3d-embedded .ws-bottom { display: none !important; }
+/* V319: inside the app its side panels give way to the app's, which carry copies of them (bim/bim-mirror.js) */
+html.a3d-embedded aside.bc-panel, html.a3d-embedded .ws-palettes { display: none !important; }
+html.a3d-embedded main.bc { grid-template-columns: minmax(0, 1fr) !important; }   /* the stage, alone, fills the view */
+html.a3d-embedded main.bc > .bc-stage { grid-column: 1 / -1 !important; }
