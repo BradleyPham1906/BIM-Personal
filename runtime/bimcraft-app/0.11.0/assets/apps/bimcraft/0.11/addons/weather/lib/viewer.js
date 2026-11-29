@@ -829,7 +829,7 @@ export function openViewer(host, source, settings = null) {
     const ks = Object.keys(edits);
     if (!ks.length) { said = t('wx.v.edit.nothing'); bad = true; need(); return null; }
     if (!src.text) { said = t('wx.v.edit.nofile'); bad = true; need(); return null; }
-    const text = writeEpw(src.text, epw.hours, ks, 'Changed with the CadCraft Weather files add-on: ' + editNote() + '. Design conditions in this header were not worked out again.');
+    const text = writeEpw(src.text, epw.hours, ks, 'Changed with the World BIM Platform Weather files add-on: ' + editNote() + '. Design conditions in this header were not worked out again.');
     host.download(fileStem() + '-changed.epw', text, 'text/plain'); said = t('wx.v.edit.saved'); bad = false; need();
     return text;
   }

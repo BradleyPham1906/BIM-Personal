@@ -20,7 +20,7 @@ export function mountIdsWire(ctx) {
     box: ui.idsBox, details: ui.idsDetails, openBtn: ui.idsOpen, t, el, status: (m) => status(m, false, true),
     ifc: () => (ST.editor && ST.mode === 'ifc' && typeof ST.editor.api?.file === 'function' ? ST.editor.api.file(ST.editor.mid) : null),
     canWrite: () => !!ST.editor && ST.mode === 'ifc',
-    embed: () => settings.idsEmbed === true,   // Settings › BimCraft › Keep the IDS inside the IFC (off)
+    embed: () => settings.idsEmbed === true,   // Settings › World BIM Platform › Keep the IDS inside the IFC (off)
     readRecord: () => {
       if (!ST.editor || ST.mode !== 'ifc') return null;
       try {

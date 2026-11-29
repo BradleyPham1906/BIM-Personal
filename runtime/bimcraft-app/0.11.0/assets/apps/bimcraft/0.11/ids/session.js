@@ -2,7 +2,7 @@
 /* i18n-ignore-file: cc-ids is a standalone library; words come from the app's t. */
 /**
  * session.js — one app's IDS check, start to end, without the DOM: the IDS the project remembers, reading it, checking the
- * app's IFC against it, the Problems list and the report summary. BimCraft, CivilCraft and DetailCraft each wrap it in their
+ * app's IFC against it, the Problems list and the report summary. World BIM Platform, CivilCraft and DetailCraft each wrap it in their
  * own dialog and Problems source (`<app>.ids`, kind check, live: re-run after every change).
  *
  *   const s = idsSession({ t, setKey: 'ids', ifc: () => IfcFile | null | Promise, severity })

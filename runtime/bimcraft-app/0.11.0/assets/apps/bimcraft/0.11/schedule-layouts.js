@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * schedule-layouts.js — schedule set-ups, the office standard and the exports of BimCraft's model schedules (0.10 BK.39,
+ * schedule-layouts.js — schedule set-ups, the office standard and the exports of World BIM Platform's model schedules (0.10 BK.39,
  * BK.149, BK.61, BK.142; session bk-r3-schedules-10). No DOM: bin/test-bimcraft.mjs --schedules runs it in Node. A thin adapter
  * over tables/table.js (the one layout engine, shared with TakeoffCraft): it turns a schedule of model-schedule.js /
  * quantity-schedules.js / finishes-model.js into the engine's table (which column is a length, an area, a level …, and which

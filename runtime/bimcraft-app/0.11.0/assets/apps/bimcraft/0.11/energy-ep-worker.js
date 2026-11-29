@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * energy-ep-worker.js — the Web Worker that runs the person's EnergyPlus WebAssembly build (0.8 EG.13). Gets { engine, job } from energy-ep-run.js's
- * runInWorker, loads <engine>/energyplus.js, .wasm and Energy+.idd only now, runs, and sends the answer files back. Nothing else in BimCraft imports it.
+ * runInWorker, loads <engine>/energyplus.js, .wasm and Energy+.idd only now, runs, and sends the answer files back. Nothing else in World BIM Platform imports it.
  */
 import { runWith, ENGINE_FILES } from './energy-ep-run.js';
 

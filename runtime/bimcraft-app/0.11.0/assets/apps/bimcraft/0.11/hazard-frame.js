@@ -2,7 +2,7 @@
 /* i18n-ignore-file — the load cases made here are named for the solver only; nothing is shown to the person. */
 /**
  * hazard-frame.js — the floor stiffness of a real frame, for the earthquake run (0.8 EG.47, session bim-sim_PART_3). No DOM: tools/bimcraft-test/hazard-test.mjs
- * (node bin/test-bimcraft.mjs --hazard) runs it in Node. Written for any host that has a frame model (frame/frame-model.js): BimCraft's Analysis tab today,
+ * (node bin/test-bimcraft.mjs --hazard) runs it in Node. Written for any host that has a frame model (frame/frame-model.js): World BIM Platform's Analysis tab today,
  * DetailCraft's frame the same way.
  *
  * What it does, in plain words. The Analysis tab's solver already knows the frame (members, sections, supports, plates). For each floor in turn we push the

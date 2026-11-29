@@ -18,7 +18,7 @@ export const EN = {
   'types.err.noproject': 'This file has no project to keep links in.', 'types.err.type': 'That is not a type of this model.', 'types.err.link': 'A detail needs a title and a file, an address or a sheet.',
   'types.err.many': 'At most {n} types can carry links.', 'types.err.per-type': 'A type carries at most {n} details.', 'types.err.gone': 'That link is not there any more.',
   'types.title': 'Types, specifications and details', 'types.details': 'Details', 'types.sheet': 'sheet {sheet}',
-  'types.app.detailcraft': 'DetailCraft', 'types.app.cadcraft': 'CadCraft', 'types.app.bimcraft': 'this model', 'types.app.other': 'other',
+  'types.app.detailcraft': 'DetailCraft', 'types.app.cadcraft': 'World BIM Platform', 'types.app.bimcraft': 'this model', 'types.app.other': 'other',
   'spec.text.none': 'No specification text yet.',
   'records.p.shop.overdue': '{ref} {title}: still open past its due date {due}', 'records.p.shop.revise': '{ref} {title}: revise and resubmit (revision {rev} is waiting for the trade)',
   'records.err.noproject': 'This file has no project to keep records in.', 'records.err.title': 'Give the record a title.', 'records.err.state': 'That is not a review result.',

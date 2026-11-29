@@ -7,7 +7,7 @@
  * so the tools now make what was asked and say so here; they still refuse only what cannot be built at all (under FLOOR mm, or
  * no number). The advice is a warning in the shared Problems panel (source "bimcraft.advice"), never an error and never a stop.
  *
- * No DOM and no app imports: Node tests, BimCraft and any host (SuperCad Studio) use the same file.
+ * No DOM and no app imports: Node tests, World BIM Platform and any host (SuperCad Studio) use the same file.
  *
  *   FLOOR, CEIL                      mm: under FLOOR or over CEIL nothing sensible can be built; that alone is refused
  *   USUAL                            the usual ranges, by kind (data: change a number here, nowhere else)

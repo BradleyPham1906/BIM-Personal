@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * lib/walls/square.js — moving walls and keeping their corners (0.9 FX.22, FX.62, FX.67). Canonical here since walls-plan-09, so CadCraft
- * plan walls and BimCraft run ONE solver; the code is BimCraft's wall-square.js, byte for byte apart from this header (the test
- * lib/walls/test/test.mjs checks they still agree; BimCraft's own copy can be replaced by this one when its owner syncs). No DOM and
+ * lib/walls/square.js — moving walls and keeping their corners (0.9 FX.22, FX.62, FX.67). Canonical here since walls-plan-09, so World BIM Platform
+ * plan walls and World BIM Platform run ONE solver; the code is World BIM Platform's wall-square.js, byte for byte apart from this header (the test
+ * lib/walls/test/test.mjs checks they still agree; World BIM Platform's own copy can be replaced by this one when its owner syncs). No DOM and
  * no model access: each function takes the walls of a level as rows { guid, a, b, t, bulge, storey, joins } (plan mm; joins =
  * [{ other, pos, otherPos, kind }], the stored join record, which the solver uses instead of looking at where ends are) and answers
  * with the new ends, a Map guid → { a, b }. A refusal throws { key: 'model.err.short' }.

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * problems-bimcraft.js — BimCraft's model checks (ifc-checks.js, 0.4 B19) as shared Problems (0.7.1 → 0.8; spec docs/0.8-PROBLEMS-SPEC.md
+ * problems-bimcraft.js — World BIM Platform's model checks (ifc-checks.js, 0.4 B19) as shared Problems (0.7.1 → 0.8; spec docs/0.8-PROBLEMS-SPEC.md
  * § Migration). No DOM: bin/test-problems.mjs runs it in Node; bimcraft.js hands the result to the shell's window.ccProblems (manifest
  * "problems") each time Model checks run. The regulations add-on brings its own problems (addons/regs/lib/problems.js) through rules-hook.js.
  *

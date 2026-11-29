@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * app-hardware.js — the hardware specs from the apps that carry no compute engine (0.7 HW.2, owner 2026-10-24: "build HW.2 in
- * 0.7"): CadCraft, MarkupCraft, TakeoffCraft, CivilCraft, DetailCraft, PartCraft. BimCraft and ModelCraft send theirs from their
+ * 0.7"): World BIM Platform, MarkupCraft, TakeoffCraft, CivilCraft, DetailCraft, PartCraft. World BIM Platform and ModelCraft send theirs from their
  * own compute/ (compute-bim.js / compute-mc.js), so their manifests never opt in here. Map: docs/apps/compute.md § report.js.
  *
  * Loaded by app-shell.inc only for a build whose manifest says "hardware": true (AppBuilds::hardware; dev builds — frozen releases

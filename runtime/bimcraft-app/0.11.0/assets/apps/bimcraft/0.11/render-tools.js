@@ -2,7 +2,7 @@
 /* i18n-ignore-file — tool names, descriptions and results are read by the assistant program, not shown to the person. */
 /**
  * render-tools.js — the Render dialog for AI assistants (0.7 AS.6, session assistants-gaps): `render_still` and `render_queue`.
- * Shared by ModelCraft and BimCraft: canonical in modelcraft/dev/, byte-identical copy in bimcraft/dev/ (bin/test-agents.mjs
+ * Shared by ModelCraft and World BIM Platform: canonical in modelcraft/dev/, byte-identical copy in bimcraft/dev/ (bin/test-agents.mjs
  * checks it). Each app's agents.js registers these tools with the app's own Render dialog hooks.
  *
  * No second renderer: a picture goes through the same calls the Render dialog's Render button makes (render/render-ui.js go():
@@ -72,7 +72,7 @@ export function renderTools(C, prepare, { toolResult = null } = {}) {
     return i;
   };
   const write = async (path, bytes, overwrite) => {
-    if (!C.files.available) throw new Error('File paths work only in CadCraft Studio (the desktop app).');
+    if (!C.files.available) throw new Error('File paths work only in World BIM Platform Studio (the desktop app).');
     return C.files.write(path, bytes, { overwrite });
   };
 
@@ -123,8 +123,8 @@ export function renderTools(C, prepare, { toolResult = null } = {}) {
         else {
           if (!r.layers) throw new Error('This engine (' + r.engine + ') keeps no linear picture: EXR and .ccrender need WebGPU (engine auto).');
           const OUT = await import('./render/pt-output.js');
-          bytes = fmt === 'exr' ? OUT.exrBytes(r.layers, { samples: r.passes, app: o.appName || 'CadCraft' })
-            : OUT.writeRenderFile(r.layers, s, { samples: r.passes, app: o.appName || 'CadCraft', created: new Date().toISOString() });
+          bytes = fmt === 'exr' ? OUT.exrBytes(r.layers, { samples: r.passes, app: o.appName || 'World BIM Platform' })
+            : OUT.writeRenderFile(r.layers, s, { samples: r.passes, app: o.appName || 'World BIM Platform', created: new Date().toISOString() });
         }
         const info = { format: fmt, width: r.w, height: r.h, mode: s.mode, quality: s.quality, sky: s.sky, exposure: s.exposure, preset: sceneOf(s) || 'none', samples: r.passes, ms: r.ms, engine: r.engine, ...(r.fallback && r.fallback !== 'no-webgpu' ? { fallback: r.fallback } : {}), ...(r.stopped || r.budget ? { stoppedEarly: true } : {}), ...(si >= 0 ? { scene: o.scenes()[si] } : {}), bytes: bytes.length };
         const name = (o.fileBase ? o.fileBase() : 'render') + ' render.' + RENDER_FORMATS[fmt].ext;

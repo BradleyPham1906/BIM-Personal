@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * mep/hvac.js — split, multi-split / VRF and fan-coil equipment for BimCraft's MEP (0.8 SU.888, session `sx-mep`; suggestion
+ * mep/hvac.js — split, multi-split / VRF and fan-coil equipment for World BIM Platform's MEP (0.8 SU.888, session `sx-mep`; suggestion
  * #888 "MEP modeler, fan coil tubes mono and multi split duct"). No DOM: tools/bimcraft-test/hvac-test.mjs runs it in Node.
  *
  * This is an EQUIPMENT PACK for the 0.7 MEP model (mep/equipment.js, LC.9): each kind below is added to that module's

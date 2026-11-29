@@ -2,7 +2,7 @@
 /**
  * collada-write.js — cc-collada: the Collada 1.4.1 writer every app shares (0.9 SU.1125, session `bim-dae-09`). DOM-free, no
  * dependency, no words. Canonical here (lib/collada); `node tools/collada/sync.mjs` copies it byte for byte, flat, as
- * collada-write.js into modelcraft/dev (io.js exportDAE, and through the m3d kernel copy into CadCraft) and bimcraft/dev
+ * collada-write.js into modelcraft/dev (io.js exportDAE, and through the m3d kernel copy into World BIM Platform) and bimcraft/dev
  * (dae-bim.js). Each host keeps a thin adapter that walks its own model and hands this file plain data.
  *
  * The writer makes the XML text only; what goes in comes from the adapter:
@@ -19,7 +19,7 @@
  *   kmlModel({ name, href, lon, lat, alt, altitudeMode, heading })   Google Earth's doc.kml for a .kmz (KML 2.2 <Model>)
  *
  * Geolocation: Collada 1.4.1 has no place for it (1.5's <coverage> came later), so the .dae carries it in a root <extra>
- * (technique profile "CadCraft", the 1.5 element names) that every reader may skip; Google Earth places a model from the
+ * (technique profile "World BIM Platform", the 1.5 element names) that every reader may skip; Google Earth places a model from the
  * KML <Model> of a .kmz (kmlModel), which is what the hosts write when asked for Google Earth.
  */
 
@@ -94,7 +94,7 @@ const ALT_MODES = new Set(['relativeToGround', 'absolute', 'clampToGround']);
 export function geoExtraXml(geo) {
   if (!geo || !Number.isFinite(geo.lon) || !Number.isFinite(geo.lat)) return '';
   const mode = ALT_MODES.has(geo.altitudeMode) ? geo.altitudeMode : 'relativeToGround';
-  return '<extra><technique profile="CadCraft"><geographic_location>' +
+  return '<extra><technique profile="World BIM Platform"><geographic_location>' +
     `<longitude>${fx(geo.lon)}</longitude><latitude>${fx(geo.lat)}</latitude><altitude mode="${mode}">${fx(geo.alt || 0)}</altitude>` +
     `<heading>${fx(geo.heading || 0)}</heading>` + (geo.crs ? `<crs>${xmlText(geo.crs)}</crs>` : '') +
     '</geographic_location></technique></extra>';

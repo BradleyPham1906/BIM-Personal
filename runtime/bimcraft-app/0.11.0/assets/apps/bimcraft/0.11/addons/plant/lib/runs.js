@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * runs.js — pipe runs as BimCraft writes them, read through the add-on API (0.7 LC.5 step 2). DOM-free (tested in Node).
+ * runs.js — pipe runs as World BIM Platform writes them, read through the add-on API (0.7 LC.5 step 2). DOM-free (tested in Node).
  *
  * A run is an IfcElementAssembly with the property set CadCraft_MepRun (mep-model.js): Kind, System, Material, Class, Size,
  * PointsMm (JSON text: [[x, y, z] mm]), Valves (JSON text: [{ s, kind }]), Slope. api.model.properties(id) returns those rows;

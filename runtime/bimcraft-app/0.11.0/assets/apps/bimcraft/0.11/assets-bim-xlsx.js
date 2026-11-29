@@ -2,7 +2,7 @@
 /**
  * assets-bim-xlsx.js — a small Office Open XML workbook writer and reader for the COBie spreadsheet (0.7 LC.12 item 2,
  * session bim-ops). No library. DOM-free (node bin/test-bimcraft.mjs --ops --only cobie; read back and written by openpyxl
- * as the oracle). The writer is the shared one (tables/xlsx.js, 0.10 BK.39: one workbook writer for BimCraft and TakeoffCraft); the
+ * as the oracle). The writer is the shared one (tables/xlsx.js, 0.10 BK.39: one workbook writer for World BIM Platform and TakeoffCraft); the
  * reader is here, with the zip and XML reader taken from bcf.js.
  *
  *   writeXlsx([{ name, rows: [[cell…]…], cols?: [widths], freeze?: rows }], { title }) → Promise<Uint8Array>
@@ -23,7 +23,7 @@ export const MAX_SHEETS = 64, MAX_ROWS = 20000, MAX_COLS = 200, MAX_TEXT = 1000;
 // 0.10 BK.39 (bk-r3-schedules-10): the writer is the one shared workbook writer (tables/xlsx.js; canonical lib/tables/xlsx.js,
 // also TakeoffCraft's). This file names the program and keeps the reader.
 export { xmlText, colName, looksLikeFormula } from './tables/xlsx.js';
-export const writeXlsx = (sheets, { title = '', created = new Date() } = {}) => write(sheets, { title, created, creator: 'BimCraft' });
+export const writeXlsx = (sheets, { title = '', created = new Date() } = {}) => write(sheets, { title, created, creator: 'World BIM Platform' });
 
 // ---------------------------------------------------------------- reading (untrusted)
 const dec = new TextDecoder();

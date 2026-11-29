@@ -2,8 +2,8 @@
 /**
  * res-roofplan.js — the pure part of res-roof.js: the roof over an outline (roofGeometry), the height of its underside (heightAt), the
  * distance from a point to a segment (segDist) and the roof defaults. No DOM, no IFC, no app modules: it imports only res-skeleton.js and
- * model-rooms.js (both pure). res-roof.js re-exports it, so every BimCraft import keeps working; the TrussCraft add-on carries byte-identical
- * copies of these three files (tools/trusscraft/sync.mjs) so a roof can be planned in PartCraft, ModelCraft and CadCraft too.
+ * model-rooms.js (both pure). res-roof.js re-exports it, so every World BIM Platform import keeps working; the TrussCraft add-on carries byte-identical
+ * copies of these three files (tools/trusscraft/sync.mjs) so a roof can be planned in PartCraft, ModelCraft and World BIM Platform too.
  * Nobody edits a copy: change this file, then run `node tools/trusscraft/sync.mjs`.
  */
 import { skeleton, faceZ, polyArea } from './res-skeleton.js';

@@ -48,7 +48,7 @@ export const SHEETS = {
   Document: ['Name', 'CreatedBy', 'CreatedOn', 'Category', 'ApprovalBy', 'Stage', 'SheetName', 'RowName', 'Directory', 'File', 'ExtSystem', 'ExtObject', 'ExtIdentifier', 'Description', 'Reference'],
   Attribute: ['Name', 'CreatedBy', 'CreatedOn', 'Category', 'SheetName', 'RowName', 'Value', 'Unit', 'ExtSystem', 'ExtObject', 'ExtIdentifier', 'Description', 'AllowedValues'],
 };
-const NA = 'n/a', EXT = 'BimCraft';
+const NA = 'n/a', EXT = 'World BIM Platform';
 /** Our per-component Attribute rows: COBie attribute name → the Assets field. */
 export const ATTRS = { WarrantyEndDate: 'warrantyEnd', WarrantyIdentifier: 'warrantyId', Manufacturer: 'maker', ModelNumber: 'model', ModelReference: 'ref', ServiceLife: 'life' };
 const UNIT = { 1: 'millimeters', 10: 'centimeters', 1000: 'meters', 25.4: 'inches', 304.8: 'feet' };

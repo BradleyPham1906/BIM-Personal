@@ -267,6 +267,13 @@ TRADEMARKS.md and THIRD_PARTY.md ship beside it, unchanged: THIRD_PARTY.md names
 robust-predicates; PSF-2.0 for CPython as WebAssembly). "BimCraft" and "CadCraft" are their owner's names, used here only
 to say whose program this is (TRADEMARKS.md).
 
+Since V310 the copy is changed, so, as TRADEMARKS.md asks of a changed copy that is shared, it carries this app's own
+name and not BimCraft's: `copy_edition.py` replaces the names BimCraft and CadCraft with "World BIM Platform" in the
+app's text files (what a person reads, and what an exported file names as the program that made it; IFC data names such
+as `CadCraft_Port` are kept), replaces the favicon (their logo) with this app's own, and adds `assets/css/brand.css`
+(this app's look; BimCraft's own bar hidden). It is based on BimCraft by The Data Design Group, Inc., and is not made
+or endorsed by them. The legal files above ship unchanged.
+
 ## cc-ifc, BimCraft's IFC engine, and Manifold (V196)
 
 `vendor/cc-ifc/ifc/` is `app/ifc/` of https://github.com/getcadcraft/bimcraft at commit cfbd948, unchanged, under the

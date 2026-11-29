@@ -54,7 +54,7 @@ function typeDataComponent(td, itemUnit, cid) {
 /**
  * BK.42: the bricks or blocks and the mortar of a wall type as two components with quantities. td.masonry = { units (per m² of
  * net wall face, all leaves, before waste), wastePct, mortar (m³ per m² of net wall face, or null), unit, mortarName }.
- * Units to order = ceil(A × units per area × (1 + waste)): a whole number, the same count BimCraft's schedule shows. A rate per
+ * Units to order = ceil(A × units per area × (1 + waste)): a whole number, the same count World BIM Platform's schedule shows. A rate per
  * unit, per 1000 units or per m³ of mortar is the component's material rate.
  */
 function masonryComponents(td, itemUnit, id) {

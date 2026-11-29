@@ -4,7 +4,7 @@
  * app-shell.inc for a build whose manifest says "ai-activity": true (AppBuilds::extras; dev builds only). Reads #cc-ai-activity {app, appName}.
  *
  * Every call an assistant makes in this window — reads, previews, suggestions, accepted and rejected ones, edits, saves, exports, refusals — is a
- * sentence ("Claude added 3 objects in CadCraft — done."). The panel filters by assistant and kind, takes a change back through the undo
+ * sentence ("Claude added 3 objects in World BIM Platform — done."). The panel filters by assistant and kind, takes a change back through the undo
  * step it made, opens the file's history at that moment, and exports what it shows as CSV, JSON or plain text. In Studio the hub window
  * adds every app's entries (`merge`), so one list spans the suite. Settings › Assistants › Activity keeps its short per-window list.
  *

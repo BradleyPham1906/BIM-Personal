@@ -31,7 +31,7 @@ export function mountAssistantsWire(ctx) {
   $('[data-assist-disconnect]')?.addEventListener('click', () => { fileHost.control.disconnect(); renderAssist(); status(t('assist.disconnected')); });
   fileHost.control.on('change', () => renderAssist());
   fileHost.control.configure({
-    title: 'BimCraft', enabled: settings.assistants.enabled, groups: settings.assistants.groups,   // i18n-ignore: the product name
+    title: 'World BIM Platform', enabled: settings.assistants.enabled, groups: settings.assistants.groups,   // i18n-ignore: the product name
     info: () => ({ model: ST.mode === 'ifc' ? ST.ifcName || null : null, elements: ST.mode === 'ifc' && ST.model ? ST.model.elements : 0, unsaved: models.some((m) => unsavedIn(m.editor)) }),
     busy: () => (ST.busy ? 'opening or saving a file' : ST.placing ? 'placing a library item' : null),   // i18n-ignore: read by the assistant
   });

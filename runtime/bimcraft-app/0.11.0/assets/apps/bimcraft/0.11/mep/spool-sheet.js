@@ -127,7 +127,7 @@ function assemble(pages, W, H, title) {
   }
   objs[catalog - 1] = '<< /Type /Catalog /Pages ' + tree + ' 0 R >>';
   objs[tree - 1] = '<< /Type /Pages /Kids [' + kids.map((k) => k + ' 0 R').join(' ') + '] /Count ' + kids.length + ' >>';
-  const info = add('<< /Producer (CadCraft BimCraft) /Title (' + String(title).replace(/[()\\]/g, '').replace(/[^\x20-\x7e]/g, '?').slice(0, 200) + ') >>');
+  const info = add('<< /Producer (World BIM Platform) /Title (' + String(title).replace(/[()\\]/g, '').replace(/[^\x20-\x7e]/g, '?').slice(0, 200) + ') >>');
   let out = '%PDF-1.4\n';
   const offs = [];
   objs.forEach((o, i) => { offs.push(out.length); out += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });

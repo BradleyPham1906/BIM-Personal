@@ -543,7 +543,7 @@ export function mountSpaces(modelUi) {
     const did = e.key === 'Escape' ? X().escape() : (e.key === 'Enter' || e.key === 'Backspace') ? X().key(e) : false;
     if (did) { e.preventDefault(); e.stopImmediatePropagation(); A.drawOverlay(); }
   }, true);
-  // the words on the buttons, the CadCraft icon set (DU.1) when it is loaded
+  // the words on the buttons, the World BIM Platform icon set (DU.1) when it is loaded
   const sum = document.querySelector('[data-space-tools] > summary');
   if (sum) { sum.title = t('menu.title'); const sp = sum.querySelector('span'); if (sp) sp.textContent = t('menu'); }
   for (const name of SPACE_TOOLS) { const b = document.querySelector(`[data-mtool="${name}"]`); if (b) { b.title = t('tool.' + name + '.title'); const sp = b.querySelector('span'); if (sp) sp.textContent = t('tool.' + name); } }

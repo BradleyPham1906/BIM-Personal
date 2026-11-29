@@ -6,7 +6,7 @@
  *   bimUsd(entries, { format = 'usda' | 'usdc' | 'usdz', name, appVersion, matrixOf(mi), progress(done, total) })
  *     → Promise<{ data, report: { elements, storeys, materials, models } }>
  *   entries = the federated models [{ mi, ifc: IfcModel, model: load result, name, visible }]; matrixOf(mi) = the viewer's
- *   placement of that model (viewer.modelMatrix), so federated models land where BimCraft shows them.
+ *   placement of that model (viewer.modelMatrix), so federated models land where World BIM Platform shows them.
  *
  * What is written (one model each, under /World): Site › Building › storeys (by elevation) › discipline groups (§ 3) ›
  * one Xform per element (kind component) with a `Body` mesh (its triangles from the viewer's per-element runs, corner
@@ -16,7 +16,7 @@
  * model draws with (OpenPBR + preview; transparency → geometry_opacity).
  * **Coordinates:** points are the viewer's (metres, the model moved near the origin so floats keep precision), turned Z up;
  * each Site's own transform takes them back to the IFC file's coordinates (the coordination offset, as doubles). Element
- * geometry is written in those coordinates with no placement of its own (BimCraft reads triangles, not IFC placements).
+ * geometry is written in those coordinates with no placement of its own (World BIM Platform reads triangles, not IFC placements).
  */
 import { UsdBuilder, V } from './usd/index.js';
 import { disciplineOf, writeIfcElement } from './usd/ifc.js';
@@ -44,7 +44,7 @@ const str = (v) => (v && typeof v === 'object' && 'value' in v ? (v.value === ''
 const hexOf = (c) => '#' + [0, 1, 2].map((k) => Math.round(Math.min(1, Math.max(0, c[k])) * 255).toString(16).padStart(2, '0')).join('');
 
 export async function bimUsd(entries, { format = 'usda', name = 'model', appVersion = '', matrixOf = () => null, progress = () => {} } = {}) {
-  const b = new UsdBuilder({ app: 'BimCraft', appVersion, source: name, doc: entries.map((e) => e.name).join(', ') });
+  const b = new UsdBuilder({ app: 'World BIM Platform', appVersion, source: name, doc: entries.map((e) => e.name).join(', ') });
   const report = { elements: 0, storeys: 0, materials: 0, models: 0 };
   const mats = new Map();
   const material = (color) => {

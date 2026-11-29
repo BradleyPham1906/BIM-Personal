@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * daylight-bim-sky-ui.js — the sky, sun and grid parts of BimCraft's Daylight tab (0.7 LC.20 item 6, session bim-ops):
+ * daylight-bim-sky-ui.js — the sky, sun and grid parts of World BIM Platform's Daylight tab (0.7 LC.20 item 6, session bim-ops):
  * each window's vertical sky component and obstruction angle (in a room's detail), the sun through each room's windows on
  * a date, and the daylight factor on a grid in each room, drawn on the room's plan. Design aids, not compliance
  * calculations: every panel with a number says so. Inputs are this browser's (localStorage `bimcraft.daylight.sky`).

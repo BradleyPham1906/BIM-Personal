@@ -2,14 +2,14 @@
 /* i18n-ignore-file: the sentences here are the English fallback for a host with no catalog (keys lod.* in the host language file say the same) and file-format values */
 /**
  * record.js: the LOD record every element carries, and its three parts, host-free (0.10 booklet rows BK.13 and BK.14, session bim-lod-10).
- * No DOM. THE STORED FIELDS (a host keeps them on the element; BimCraft: property set LOD_PSET, plain integers other programs can read):
+ * No DOM. THE STORED FIELDS (a host keeps them on the element; World BIM Platform: property set LOD_PSET, plain integers other programs can read):
  *
  *   LOD            the element's level of development, one of the scale (scale.js). Missing = not stated (never 0, never text).
  *   LODGeometry · LODInformation · LODDocumentation     the level each of the three PARTS has reached (ISO 7817-1: geometry,
  *                  alphanumeric information, documentation). Each may be stated alone: rich data with rough geometry, or the reverse.
  *
  * An element's IFC class is the element's own (the file says it) and its classification codes are the classification module's
- * (BimCraft: classify-model.js); this record does not copy either, `frameworkOf` only reads them together so every element answers
+ * (World BIM Platform: classify-model.js); this record does not copy either, `frameworkOf` only reads them together so every element answers
  * "LOD, IFC class, classification, three parts" in one shape.
  *
  * "Each level includes the ones below" (BK.14): a part that has reached 300 has reached 200. A part's mark against the element's own LOD:

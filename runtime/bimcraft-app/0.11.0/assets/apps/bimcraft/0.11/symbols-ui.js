@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * symbols-ui.js — BimCraft's host for the shared symbol palette (lib/symbols; 0.8 GH.3-F electrical symbols one click away, GH.3-G plumbing plan
+ * symbols-ui.js — World BIM Platform's host for the shared symbol palette (lib/symbols; 0.8 GH.3-F electrical symbols one click away, GH.3-G plumbing plan
  * symbols). The palette lists every registered set: Electrical (the symbols the Electrical tool places, res-elec-symbols.js) and Plumbing (plumbing-set.js,
  * data), searchable, with favourites kept in this browser. One click picks a symbol; the plan then places it by the SAME path as before:
  *   Electrical   the Electrical tool (res-ui.js) takes the kind through the `bc-symbol-pick` event; placing is its click, one undo step each.
@@ -21,11 +21,11 @@ import { t } from './i18n.js';
 const FAV_KEY = 'bimcraft.symbols.favourites';
 const D2R = Math.PI / 180;
 
-/** The registry BimCraft starts with: Electrical (from the symbols res-ui places) and Plumbing (data). */
+/** The registry World BIM Platform starts with: Electrical (from the symbols res-ui places) and Plumbing (data). */
 export function bimcraftSymbolSets() {
   const reg = createSymbolSets();
   const problems = [];
-  const elec = reg.register({ id: 'electrical', version: 1, name: 'Electrical', nameKey: 'sym.set.electrical', license: 'Apache-2.0', source: 'The CadCraft Electrical add-on’s installation symbols (res-elec-symbols.js).',
+  const elec = reg.register({ id: 'electrical', version: 1, name: 'Electrical', nameKey: 'sym.set.electrical', license: 'Apache-2.0', source: 'The World BIM Platform Electrical add-on’s installation symbols (res-elec-symbols.js).',
     categories: EL_GROUPS.map((g) => ({ id: g, name: g, nameKey: 'res.el.group.' + g })),
     symbols: EL_SYMBOLS.map((s) => ({ key: s.key, category: s.group, name: s.key, nameKey: 'res.el.kind.' + s.key, kind: 'symbol', ents: s.ents })) });
   problems.push(...elec.problems.map((p) => ({ ...p, set: 'electrical' })));

@@ -268,7 +268,7 @@ export function equipmentItem(kind, values, { name = '' } = {}) {
   const def = EQUIPMENT[kind];
   return {
     format: 'cadcraft-library-item', format_version: 1, name: name || kind, kind: 'equipment', category: def.category,
-    description: 'Generic ' + kind + ' (CadCraft, sized by typed values; not a maker\'s product).',   // i18n-ignore: written into the file as the item's description
+    description: 'Generic ' + kind + ' (World BIM Platform, sized by typed values; not a maker\'s product).',   // i18n-ignore: written into the file as the item's description
     ifc: { class: IFC4_NAME[clsFor(kind, v)[0]], predefined: clsFor(kind, v)[2] },
     plan: { layers: [{ name: '0' }], entities: b.plan.map((e) => ({ ...e })) },
     body: b.mesh ? { type: 'mesh', positions: b.mesh.positions, indices: b.mesh.indices } : meshOf(b.solids),   // 0.9.1: a family brings its own mesh
@@ -361,7 +361,7 @@ function typeFor(w, kind, values, name) {
   const cls = clsFor(kind, values), key = kind + ':' + JSON.stringify(values);
   const tcls = w.v4 ? cls[1] : cls[4], pre = w.v4 ? cls[2] : cls[5];
   try { for (const x of ids(w.api, w.mid, tcls)) if (w.readPset(x, EQ_PSET)?.Key === key) return x; } catch (e) { /* none yet */ }
-  const id = w.make(tcls, w.guid(), w.ownerHistory(), w.L(name), w.X('Generic equipment, sized by typed values (CadCraft).'), null, null, null, null, null, pre);   // i18n-ignore: file content
+  const id = w.make(tcls, w.guid(), w.ownerHistory(), w.L(name), w.X('Generic equipment, sized by typed values (World BIM Platform).'), null, null, null, null, null, pre);   // i18n-ignore: file content
   w.upsertPset(id, EQ_PSET, [['Key', 'IFCTEXT', key], ['Kind', 'IFCLABEL', kind]]);
   return id;
 }
@@ -383,7 +383,7 @@ function writeBody(w, id, eq, item) {
   const fp = w.footprintItems(item.plan);
   if (fp.length) reps.push(w.rep('foot', 'FootPrint', 'GeometricCurveSet', fp));
   w.setShape(id, reps);
-  const style = w.surfaceStyle('CadCraft MEP equipment', [0.62, 0.64, 0.68]);   // i18n-ignore: style name in the file
+  const style = w.surfaceStyle('World BIM Platform MEP equipment', [0.62, 0.64, 0.68]);   // i18n-ignore: style name in the file
   for (const it of body.items) w.styleItem(it, style);
 }
 function writeSets(w, id, eq, item) {

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * app-workspace-icons.js — the CadCraft tool icons (0.9 DU.1, owner 2026-11-05: "a whole set … Full Color, or Outline with a colour the user
+ * app-workspace-icons.js — the World BIM Platform tool icons (0.9 DU.1, owner 2026-11-05: "a whole set … Full Color, or Outline with a colour the user
  * picks … at this level of quality … and scalable"). Original drawings, one family: a 32 x 32 grid, a 1.5-unit round stroke, flat two-tone
  * fills. Pure vectors: the stroke is in grid units (no vector-effect), the size is a rem (`--ic-size`), so an icon scales with the
  * interface size and stays sharp at any zoom.
@@ -1068,7 +1068,7 @@ const BY_ID = {
   'view.bottom': 'vcbottom',
   'view.right': 'vcright',
   'view.left': 'vcleft',
-  // the wall tools: command ids of the wall tool menu (BimCraft first; CadCraft plan walls and SuperCad Studio use the same ids)
+  // the wall tools: command ids of the wall tool menu (World BIM Platform first; World BIM Platform plan walls and SuperCad Studio use the same ids)
   'wall.line': 'wallplan',
   'wall.straight': 'wallplan',
   'wall.chain': 'wallchain',
@@ -1108,18 +1108,18 @@ const BY_ID = {
   'wall.opening': 'wallopen',
   'wall.thickness': 'wallthick',
   'wall.moveloc': 'wallmoveloc',
-  // CadCraft plan walls (walls-plan-10): the Hold block's grid lock and list, and the join finder, on drawings the set already has
+  // World BIM Platform plan walls (walls-plan-10): the Hold block's grid lock and list, and the join finder, on drawings the set already has
   'wall.gridlock': 'grid',
   'wall.locks': 'checklist',
   'wall.joins': 'walljoinsw',
   'wallopening': 'wallopen',
   'editprofile': 'wallprofile',
   'endjoin': 'walljoin',
-  // BimCraft rooms, areas, openings through floors, model groups (bk-tools-a-10): the commands, then the ribbon layouts' tool keys
+  // World BIM Platform rooms, areas, openings through floors, model groups (bk-tools-a-10): the commands, then the ribbon layouts' tool keys
   'room.place': 'room', 'room.separator': 'roomsep', 'room.tag': 'roomtag', 'area.place': 'area', 'area.boundary': 'areabound', 'area.tag': 'areatag',
   'opening.shaft': 'shaft', 'opening.vertical': 'vertopen', 'group.model': 'modelgroup',
   'roomseparator': 'roomsep', 'tagroom': 'roomtag', 'areaboundary': 'areabound', 'tagarea': 'areatag', 'shaft': 'shaft', 'vertical': 'vertopen', 'modelgroup': 'modelgroup',
-  // BimCraft curtain systems and the work plane (bk-tools-b-10): the commands, then the ribbon layouts' tool keys
+  // World BIM Platform curtain systems and the work plane (bk-tools-b-10): the commands, then the ribbon layouts' tool keys
   'curtain.system': 'curtainsystem', 'curtain.grid': 'curtaingrid', 'curtain.mullion': 'mullion', 'model.byface': 'byface',
   'workplane.set': 'workplane', 'workplane.show': 'showplane', 'workplane.reference': 'refplane', 'workplane.viewer': 'planeviewer', 'model.text': 'modeltext', 'model.line': 'modelline',
   'curtain': 'curtainsystem', 'curtaingrid': 'curtaingrid', 'mullion': 'mullion', 'byface': 'byface', 'workplane': 'workplane', 'showplane': 'showplane', 'referenceplane': 'refplane', 'viewer': 'planeviewer', 'modeltext': 'modeltext', 'modelline': 'modelline',

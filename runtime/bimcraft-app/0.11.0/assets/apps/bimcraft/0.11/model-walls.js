@@ -46,7 +46,7 @@ import { deriveJoins, reconcile, joinsIndex, joinKey, kindOf } from './wall-join
 import { squareMove, setLength, setLengthGrow } from './wall-square.js';   // 0.9 FX.65: a location line that holds moves the centre line square, the joined walls follow
 import { wallSide } from './quantities/rules.js';   // BK.11 (bk-quantities-10): the one stated measuring rule, shared with the schedules and TakeoffCraft
 import { starterLod } from './new-policy.js';   // 0.10 DP.1 (bk-defaults-10): the LOD tag starter types carry when the person's Default Policies say so (not set = no tag, as before)
-import { cornerEnds, parseStyleToken, styleToken } from './walls/joinstyle.js';   // 0.9 WT.5 (walls-join-10): the join style of an L corner, shared with CadCraft plan walls
+import { cornerEnds, parseStyleToken, styleToken } from './walls/joinstyle.js';   // 0.9 WT.5 (walls-join-10): the join style of an L corner, shared with World BIM Platform plan walls
 import { add2 as add, cross2 as cross, dist2 as dist, dot2 as dot, scale2 as mul, sub2 as sub } from './geom-vec.js';   // shared helpers (0.11 PERF.74; tools/perf/util-copies.mjs)
 
 /** Where a plan cuts, mm above its level (the Draw plan's CUT; rooms close against what the cut meets). */
@@ -680,11 +680,11 @@ export function deleteWalls(w, guids) {
 // ------------------------------------------------------------------------------------------------------------ the join record
 /**
  * 0.9 FX.60 (wall tool spec section 5): a join is stored as IfcRelConnectsPathElements between the two walls: RelatingElement and
- * RelatedElement in guid order, each with where it meets (ATSTART | ATEND | ATPATH = along its side), named "CadCraft join L|T|X".
+ * RelatedElement in guid order, each with where it meets (ATSTART | ATEND | ATPATH = along its side), named "World BIM Platform join L|T|X".
  * Other programs read it; the style and the per-end Disallow switch live on the wall (CadCraft_Wall JoinOff = 'a', 'b', 'ab' or 'none').
  * Only records with that name are ours: syncJoins never removes another program's.
  */
-const JOIN_NAME = 'CadCraft join';
+const JOIN_NAME = 'World BIM Platform join';
 const CONN = { start: 'ATSTART', end: 'ATEND', mid: 'ATPATH' };
 const POS_OF = { ATSTART: 'start', ATEND: 'end', ATPATH: 'mid' };
 const enumOf = (v) => String(val(v) ?? '').replace(/\./g, '').toUpperCase();
@@ -701,7 +701,7 @@ export function readJoinRecords(w) {
     const A = g(r.RelatingElement), B = g(r.RelatedElement), pa = POS_OF[enumOf(r.RelatingConnectionType)], pb = POS_OF[enumOf(r.RelatedConnectionType)];
     if (!A || !B || !pa || !pb) continue;
     const a = { guid: A, pos: pa }, b = { guid: B, pos: pb };
-    const st = parseStyleToken(String(val(r.Name)).slice(JOIN_NAME.length));   // 0.9 WT.5: "CadCraft join L butt 2"; no word (older files) = mitre
+    const st = parseStyleToken(String(val(r.Name)).slice(JOIN_NAME.length));   // 0.9 WT.5: "World BIM Platform join L butt 2"; no word (older files) = mitre
     out.push({ relId, key: joinKey(a, b), kind: kindOf(pa, pb), a, b, style: st.style, through: st.style === 'mitre' ? null : (st.through === 2 ? B : A) });
   }
   return out;
@@ -723,8 +723,8 @@ export function syncJoins(w, walls) {
 }
 
 /**
- * 0.9 WT.5 (walls-join-10): the style of one join, kept IN its record (the IfcRelConnectsPathElements' Name: "CadCraft join L butt 1" = butt, the
- * RelatingElement runs through; 2 = the RelatedElement). Other programs still read the relationship; an older BimCraft reads the record and
+ * 0.9 WT.5 (walls-join-10): the style of one join, kept IN its record (the IfcRelConnectsPathElements' Name: "World BIM Platform join L butt 1" = butt, the
+ * RelatingElement runs through; 2 = the RelatedElement). Other programs still read the relationship; an older World BIM Platform reads the record and
  * ignores the word. The style stays with the record while the join exists (syncJoins never rewrites a kept record) and goes when the join goes.
  * `through` = the GlobalId of the wall that runs through (one of the two; default the first). → the record, or throws model.err.nojoin.
  */

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * acoustics-model.js — acoustics.js on a BimCraft model (0.8 EG.49, session bim-sim_PART_2). No DOM: bin/test-bimcraft.mjs --acoustics runs it in Node.
+ * acoustics-model.js — acoustics.js on a World BIM Platform model (0.8 EG.49, session bim-sim_PART_2). No DOM: bin/test-bimcraft.mjs --acoustics runs it in Node.
  *
  *   acousticsRooms(ed, settings) → [{ id, name, level, levelName, area_m2, height_m, volume_m3, at, spec, res, surfaces }]
  *        settings = { env?: { T, RH, p }, defaults?: { floor, wall, ceiling }, rooms?: { [roomId]: { floor, wall, ceiling, extra?: [{ name, a: [6] }] } } }

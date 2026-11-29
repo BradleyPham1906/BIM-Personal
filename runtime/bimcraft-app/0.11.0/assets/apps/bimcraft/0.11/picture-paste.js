@@ -3,9 +3,9 @@
 /**
  * picture-paste.js — paste a copied area as a picture at its true size (0.8 D8.15). DOM-free: node bin/test-bimcraft.mjs --picture runs it.
  * MarkupCraft's Copy area tool puts a PNG on the system clipboard and a clip in localStorage "cadcraft.areaclip" (areaclip.js, a byte copy:
- * never edit it here). BimCraft pastes it through the pictures it already has (picture-ui.js, D8.8): one more picture on the level's plan.
+ * never edit it here). World BIM Platform pastes it through the pictures it already has (picture-ui.js, D8.8): one more picture on the level's plan.
  *
- * Which paste wins (the least surprising rule, one place): BimCraft's own clipboard (clipboard.js, "bimcraft.clipboard") and the area clip
+ * Which paste wins (the least surprising rule, one place): World BIM Platform's own clipboard (clipboard.js, "bimcraft.clipboard") and the area clip
  * each carry the time they were copied; the newer one is what Ctrl+V and Edit › Paste paste. An area clip counts only while it is recent
  * (AREA_MAX_AGE, the window areaclip.js's sameImage uses for the system clipboard too), so last week's copy never comes back by surprise.
  * Ctrl+V can also see the system clipboard (the browser's paste event; Edit › Paste cannot read it without asking): a picture there whose
@@ -14,8 +14,8 @@
  *
  *   readAreaClip(storage)                         → clean clip | null (untrusted: cleanAreaClip)
  *   areaRecent(area, now)                         → copied within AREA_MAX_AGE?
- *   areaWins(area, own, now)                      → a recent area clip newer than BimCraft's own clip (own: clipboard.js clip | null)
- *   route({ area, own, ownOk, image, now })       → 'image-area' | 'image' | 'area' | 'own' | 'none'   (image: { w, h } | null; ownOk: BimCraft's paste can act)
+ *   areaWins(area, own, now)                      → a recent area clip newer than World BIM Platform's own clip (own: clipboard.js clip | null)
+ *   route({ area, own, ownOk, image, now })       → 'image-area' | 'image' | 'area' | 'own' | 'none'   (image: { w, h } | null; ownOk: World BIM Platform's paste can act)
  *   pasteSize(area, w)                            → { mmPerPx, scaled, use: 'real' | 'paper' } for a picture `w` pixels wide (after any shrink)
  *   pastePatch(area, info, at)                    → makePicture patch: centred on `at`, the area's size, its overlay opacity
  *   pngBytes(src)                                 → Uint8Array from the clip's PNG data URL
@@ -33,7 +33,7 @@ export function areaRecent(area, now = Date.now()) {
   const t = when(area?.at);
   return Number.isFinite(t) && now - t >= -60000 && now - t <= AREA_MAX_AGE;
 }
-/** A recent area clip newer than BimCraft's own clip (an own clip with no readable time loses to it). */
+/** A recent area clip newer than World BIM Platform's own clip (an own clip with no readable time loses to it). */
 export function areaWins(area, own, now = Date.now()) {
   if (!area || !areaRecent(area, now)) return false;
   if (!own) return true;

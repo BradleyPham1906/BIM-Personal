@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — the Building regulations add-on for BimCraft (0.8 REG.1, owner 2026-10-25; docs/0.8-ZA-STANDARDS.md § 1a), on add-on API 1.2. Since 0.8 (regs_PART_3) the screens live in lib/ui.js, shared with the other apps; this file is BimCraft's adapter.
+ * main.js — the Building regulations add-on for World BIM Platform (0.8 REG.1, owner 2026-10-25; docs/0.8-ZA-STANDARDS.md § 1a), on add-on API 1.2. Since 0.8 (regs_PART_3) the screens live in lib/ui.js, shared with the other apps; this file is World BIM Platform's adapter.
  * Off until the person switches it on (Settings › Add-ons). It fills the building-regulations hook (rules-hook.js through api.rules):
  *
  *   Settings    Building regulations (owner 2026-10-26): the packs as a checkbox tree in sets by place (country, then the state, county and
@@ -10,7 +10,7 @@
  *   Stairs      a new stair starts from the tightest riser and tread of the ticked packs; Properties says what each ticked pack makes of it
  *   Schedules   "Building regulations": every named room (wall height, window and openable area) and every stair against each ticked pack
  *   Problems    the same check, live: each rule a stair or room does not meet is a regulation problem in the shell's ⚠ panel, with the
- *               pack, edition and clause (provider.problems / provider.packs; core BimCraft re-checks after each edit)
+ *               pack, edition and clause (provider.problems / provider.packs; core World BIM Platform re-checks after each edit)
  *
  * The packs are data (packs/*.json, format lib/regs.js): numbers, units and clause numbers, never the standard's text. Today they are
  * the files beside this add-on and the person's uploads; they are meant to come from LibraryCraft as their own kind of item, so loading
@@ -44,13 +44,13 @@ import { useStairLimits } from '../../res-stair.js';
 import { activeTji, tjiMaxSpan } from '../../tji-table.js';   // GH.3-E: used only while the person has loaded a joist maker's table
 /** The loaded TJI table as the joist check wants it, or null (then TJI joists stay skipped, as before). */
 const tjiForRules = () => { const a = activeTji(); return a ? { table: a.table, caseId: a.caseId, maxSpan: (size, spacing) => { const h = tjiMaxSpan(a.table, size, spacing, a.caseId); return h ? { span: h.span, name: a.table.id + ' (' + a.table.edition + ')' } : null; } } : null; };
-import { fmtLen, fmtArea, getDisplayUnits } from '../../model-units.js';   // the person's units (7¾" or 197 mm), as the rest of BimCraft writes them
+import { fmtLen, fmtArea, getDisplayUnits } from '../../model-units.js';   // the person's units (7¾" or 197 mm), as the rest of World BIM Platform writes them
 
 const PSET = 'CadCraft_Regulations';
 
 export async function activate(api) {
   setReleaseCheck(validatePackVersion);   // a pack's release record is checked by the one shared validator
-  setLimitsApplier(useStairLimits);   // the engine (lib/active.js) has no app imports; BimCraft applies the limits through its stair tool
+  setLimitsApplier(useStairLimits);   // the engine (lib/active.js) has no app imports; World BIM Platform applies the limits through its stair tool
   const t = api.t;
   setAppliesFilter(['stair', 'railing', 'room', 'door', 'window', 'building', 'storey', 'foundation', 'wall', 'header', 'floor', 'roof'], { sections: true });   // the packs for drawing practice, zoning, roads and connections belong to the other apps
   await setupRegs(api);

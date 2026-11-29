@@ -11,7 +11,7 @@
  *
  *   indexLinks(path, bytes) → { uses: [Link], number? }    DXF xrefs (BLOCK with flag 4, group 1 = its path), IFC document
  *       references, PartCraft assemblies (parts with instance counts) and parts (their number). A DWG is binary: the app that
- *       read it hands its xrefs in (CadCraft: xrefs(doc) → linksFromXrefs).
+ *       read it hands its xrefs in (World BIM Platform: xrefs(doc) → linksFromXrefs).
  *   linksFromXrefs(path, list)  [{ name, path }] (xref.js xrefs(doc)) → [Link]
  *   resolveRef(fromPath, ref)   → the project-relative path, or null (absolute paths and ones that climb out of the folder)
  *   linkTarget(files, link)     → the FileRec a link points to, or null

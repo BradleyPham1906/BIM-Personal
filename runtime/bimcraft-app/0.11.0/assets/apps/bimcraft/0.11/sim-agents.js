@@ -33,7 +33,7 @@ const LIMIT = 100;
 const problemsOut = (list) => list.slice(0, LIMIT).map((p) => ({ code: p.code, severity: p.severity, text: p.text, about: (p.about || []).slice(0, 10).map((a) => a.id), req: p.req, found: p.found }));
 
 export function simTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in BimCraft.', { next: ['Open a model, then call this tool again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then call this tool again.'] }); return ed; };
   const names = (scene) => {
     const m = new Map();
     let d = 0, s = 0;

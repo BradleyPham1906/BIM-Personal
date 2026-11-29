@@ -37,7 +37,7 @@ export const LIMITS = {
 const F32 = new Float32Array(1);
 const U32 = new Uint32Array(F32.buffer);
 /** 0.11 PERF.57: the 65,536-entry table is built on the first half read, not when the module loads (it was ~10 ms of every
- *  ModelCraft and BimCraft start, which import the renderer and with it this file, though most starts read no EXR). */
+ *  ModelCraft and World BIM Platform start, which import the renderer and with it this file, though most starts read no EXR). */
 let HALF_TABLE = null;
 export function halfTable() {
   if (HALF_TABLE) return HALF_TABLE;

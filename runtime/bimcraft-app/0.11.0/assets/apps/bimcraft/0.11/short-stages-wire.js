@@ -10,9 +10,9 @@ import { isTextEntry } from './workspace/commands.js';
 export function mountShortStagesWire(ctx) {
   const { ST, ui, status, guard, act, toggleIfcEquipment, checkUpdates, showCredits, revealRightPanel, revealPaletteOf, showTab, stopPlacing, syncPlacebar, moveGhost, toggleSnap, toggleSection, setPressed, toolButton, syncDisplayButtons, exportIfcx, ensureMaps, cloudPressed, openRender, openLive, exportGlb, exportUsd, visAct, measureOff, measureOn, walkOff, walkOn, redrawMeasure, togglePrint, toggle3d, pick3d, openVr, exportDae, openPaint, openViews, visMenu, root } = ctx;
 
-  // ---- short stages (closing 0.7 part 2 § A; as CadCraft's fitBars, 0.5 VP.5): the classic toolbar is CadCraft's band of named
+  // ---- short stages (closing 0.7 part 2 § A; as World BIM Platform's fitBars, 0.5 VP.5): the classic toolbar is World BIM Platform's band of named
   // groups, over the top of the view. When it would cover more than 30 % of the stage's height (a short window, a laptop at
-  // 125–150 %), it drops its words and group names (titles and screen readers keep them), as CadCraft's toolbar does. Not in
+  // 125–150 %), it drops its words and group names (titles and screen readers keep them), as World BIM Platform's toolbar does. Not in
   // the phone layout (one row already) or a workspace layout's strip. Measured on the stage's resize only, so it can't loop. ----
   {
     let frame = 0;

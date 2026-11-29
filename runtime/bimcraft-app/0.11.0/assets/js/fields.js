@@ -43,7 +43,7 @@ export function readPack(json, { knownIds = null } = {}) {
   const j = json && typeof json === 'object' ? json : null;
   if (!j) return { ok: false, pack: null, warnings, errors: ['Not a field pack.'] };
   if (j.format !== FORMAT) errors.push('This is not a field pack (format "' + text(j.format, 40) + '").');
-  else if (j.version !== VERSION) errors.push(Number(j.version) > VERSION ? 'This field pack was made for a newer CadCraft.' : 'Unknown field pack version.');
+  else if (j.version !== VERSION) errors.push(Number(j.version) > VERSION ? 'This field pack was made for a newer World BIM Platform.' : 'Unknown field pack version.');
   if (errors.length) return { ok: false, pack: null, warnings, errors };
   const id = text(j.id, LIMITS.id);
   if (!ID_RE.test(id)) errors.push('The id must look like field.<name>.');
@@ -122,7 +122,7 @@ export function readPack(json, { knownIds = null } = {}) {
   const pack = {
     format: FORMAT, version: VERSION, id, name, summary: text(j.summary, LIMITS.summary), packVersion: text(j.packVersion, 20) || '0.1.0',
     status: j.status === 'reviewed' ? 'reviewed' : 'starter', coverage, hosts, calcs, lessons, checklists, tables, samples,
-    rows: (Array.isArray(j.rows) ? j.rows : []).slice(0, 8).map((r) => text(r, 20)).filter(Boolean), license: text(j.license, 40) || 'Apache-2.0', author: text(j.author, 80) || 'CadCraft',
+    rows: (Array.isArray(j.rows) ? j.rows : []).slice(0, 8).map((r) => text(r, 20)).filter(Boolean), license: text(j.license, 40) || 'Apache-2.0', author: text(j.author, 80) || 'World BIM Platform',
     notice: text(j.notice, 400),
   };
   return { ok: true, pack, warnings, errors };

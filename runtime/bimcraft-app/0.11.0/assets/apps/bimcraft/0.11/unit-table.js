@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * unit-table.js — the one table of units every CadCraft app uses (0.7 UNITS; canonical in lib/units/, copied byte for
+ * unit-table.js — the one table of units every World BIM Platform app uses (0.7 UNITS; canonical in lib/units/, copied byte for
  * byte into each app's dev/ by `node tools/units/sync.mjs`; never edit a copy). No DOM, no imports.
  *
  * Kinds and their base unit (every value is held in the base unit):

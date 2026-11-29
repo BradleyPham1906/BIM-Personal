@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * assets-bim-cobie-ui.js — the COBie part of BimCraft's Assets tab (0.7 LC.12 item 2, session bim-ops): save the model and its
+ * assets-bim-cobie-ui.js — the COBie part of World BIM Platform's Assets tab (0.7 LC.12 item 2, session bim-ops): save the model and its
  * asset data as a COBie spreadsheet (.xlsx), and read one back — every change listed first, applied in one undo step.
  * The spreadsheet code (assets-bim-cobie.js, assets-bim-xlsx.js) loads on the first click.
  *

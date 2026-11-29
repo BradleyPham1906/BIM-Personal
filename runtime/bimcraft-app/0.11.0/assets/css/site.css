@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* CadCraft — site styles. Tokens live in tokens.css (load it first).
+/* World BIM Platform — site styles. Tokens live in tokens.css (load it first).
  * Rules: no gradients (except the drafting grid), no drop shadows, no card kit.
  * Boxes are ruled (pen weights 1 / 1.5 / 2px, 2px radius). Colour only from layers.
  * Class reference: the site conventions → "CSS vocabulary".
@@ -342,7 +342,7 @@ a.status-chip:hover, a.status-chip:focus-visible { background: var(--ink); color
 .app-card .app-short { margin: 0; }
 .app-card .app-meta { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; color: var(--ink-2); font-size: var(--fs-sm); }
 .app-card .app-thumb { border: var(--pen-1) solid var(--grid); border-radius: var(--radius); background: var(--sheet); }
-/* Limited access (Catalog::upcoming()): a full-width card, the CadCraft mark in a circle */
+/* Limited access (Catalog::upcoming()): a full-width card, the World BIM Platform mark in a circle */
 .app-wide-li { grid-column: 1 / -1; list-style: none; }
 .app-wide { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; padding: 1.5rem 1.5rem 1.5rem 2.25rem; border: var(--pen-2) solid var(--ink); border-left: 0; background: var(--sheet); }
 /* the left edge: the eight layer colours as blocks in a line, in lineup order */

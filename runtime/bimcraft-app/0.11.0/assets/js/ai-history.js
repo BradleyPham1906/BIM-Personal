@@ -200,7 +200,7 @@ export function modelExcerpt({ app = '', version = '', context = {}, details = n
 export function reportTools({ open }) {
   return [{
     name: 'problem_report', group: 'read', title: 'Draft a problem report',
-    description: 'Opens the app\'s Report a problem box with your draft of what went wrong, and offers the person the steps from this window\'s history and, only if they tick it, a small model excerpt. Nothing is sent: the person reads it, changes it and sends it themselves through CadCraft\'s own form. Write what happened, what was expected and what happened instead, in plain sentences. Returns opened: false when the box is not there.',
+    description: 'Opens the app\'s Report a problem box with your draft of what went wrong, and offers the person the steps from this window\'s history and, only if they tick it, a small model excerpt. Nothing is sent: the person reads it, changes it and sends it themselves through World BIM Platform\'s own form. Write what happened, what was expected and what happened instead, in plain sentences. Returns opened: false when the box is not there.',
     inputSchema: { type: 'object', properties: {
       what: { type: 'string', maxLength: 2000, description: 'What went wrong, in the person\'s terms: what they did, what they expected, what happened instead.' },
     }, required: ['what'], additionalProperties: false },

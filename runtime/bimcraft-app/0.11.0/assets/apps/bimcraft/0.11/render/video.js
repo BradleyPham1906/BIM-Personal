@@ -2,7 +2,7 @@
 /**
  * video.js — frames to a video file in the browser (0.6 LC.10), with the browser's own encoder: WebCodecs `VideoEncoder`
  * (VP9, else VP8) → webm.js (ours) → a .webm file. No encoder (an older browser) → the frames as numbered PNG pictures in a
- * ZIP, which any video editor turns into a video. Nothing leaves the computer. Shared by ModelCraft and BimCraft: canonical
+ * ZIP, which any video editor turns into a video. Nothing leaves the computer. Shared by ModelCraft and World BIM Platform: canonical
  * in modelcraft/dev/render/, byte-identical copy in bimcraft/dev/render/ (node tools/render/sync.mjs).
  *
  *   videoSupport(w, h, fps) → Promise<{webm: {codec, id} | null, mp4: {codec} | null}>   what this browser can encode at that size
@@ -52,7 +52,7 @@ function frameCanvas(src, w, h, keep) {
   return c;
 }
 
-export async function createVideoSink({ kind = 'webm', w, h, fps = 30, app = 'CadCraft' } = {}) {
+export async function createVideoSink({ kind = 'webm', w, h, fps = 30, app = 'World BIM Platform' } = {}) {
   w = even(w); h = even(h);
   const keep = {};
   if (kind === 'webm') {

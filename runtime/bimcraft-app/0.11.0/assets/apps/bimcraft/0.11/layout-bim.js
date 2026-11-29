@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * layout-bim.js — field points from an IFC model (0.6 LC.22, session lc-structure): the places a crew sets out from the
- * model, numbered and written for a total station (layout/layout-points.js, the file CivilCraft and CadCraft's
+ * model, numbered and written for a total station (layout/layout-points.js, the file CivilCraft and World BIM Platform's
  * EXPORTPOINTS use), and as-built points read back and compared. No DOM: bin/test-layout.mjs runs it in Node.
  *
  *   KINDS = ['column', 'wall', 'anchor', 'sleeve', 'element']

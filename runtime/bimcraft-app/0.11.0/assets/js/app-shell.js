@@ -11,7 +11,7 @@
  * Esc (the browser's own full-screen exit) drops back to normal. Nothing is remembered:
  * full screen needs a click or key press every time.
  *
- * The bars are the app bar plus any toolbar that is a direct child of <main> (CadCraft,
+ * The bars are the app bar plus any toolbar that is a direct child of <main> (World BIM Platform,
  * MarkupCraft, TakeoffCraft); every app redraws through its ResizeObserver when they go. A workspace layout that puts the
  * toolbar in the drawing area (.ws-toolbar-strip, app-workspace.js) keeps it a bar: it hides with the others.
  *
@@ -510,12 +510,12 @@
 
 /* 0.9 FX.87: the version / lab build is the title of the area badge (app-bar.inc); app-tooltips.js shows it as the one Bootstrap tooltip. */
 
-/* 2026-11-09 (owner): ONE function sets the tab title for every app. The page's own title (app-shell.inc) is "<App> | CadCraft" on /use and "<App> — Lab | CadCraft" on /lab;
- * with a document open it becomes  [• ]<document name> — <App>[ — Lab] | CadCraft : the unsaved mark first, a long document name cut in its own text (never the app name or the
- * suffix), and the "| CadCraft" suffix always last. ccSetDocTitle(name, dirty) with no name puts the plain page title back.
+/* 2026-11-09 (owner): ONE function sets the tab title for every app. The page's own title (app-shell.inc) is "<App> | World BIM Platform" on /use and "<App> — Lab | World BIM Platform" on /lab;
+ * with a document open it becomes  [• ]<document name> — <App>[ — Lab] | World BIM Platform : the unsaved mark first, a long document name cut in its own text (never the app name or the
+ * suffix), and the "| World BIM Platform" suffix always last. ccSetDocTitle(name, dirty) with no name puts the plain page title back.
  * THE PATTERN IS THIS ONE FUNCTION (TITLE_MAX is the cut length). */
 (function () {
-  var TITLE_MAX = 48, base = document.title, SUFFIX = ' | CadCraft';
+  var TITLE_MAX = 48, base = document.title, SUFFIX = ' | World BIM Platform';
   var head = base.slice(-SUFFIX.length) === SUFFIX ? base.slice(0, -SUFFIX.length) : base;
   window.ccSetDocTitle = function (name, dirty) {
     var n = String(name == null ? '' : name).trim();

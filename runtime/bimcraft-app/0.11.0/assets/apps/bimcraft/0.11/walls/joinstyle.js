@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * lib/walls/joinstyle.js — the join STYLE of a corner (0.9 WT.5, wall tool spec sections 5 and 8; session walls-join-10). Host-free:
- * no DOM, no IFC, no app imports; plan millimetres. BimCraft (model-walls.js wallOutlines), CadCraft plan walls (lib/plan2d/walls.js)
+ * no DOM, no IFC, no app imports; plan millimetres. World BIM Platform (model-walls.js wallOutlines), World BIM Platform plan walls (lib/plan2d/walls.js)
  * and SuperCad Studio use this one file; each host keeps only where it stores the style.
  *
  * What a style is. Two walls meet end + end at a corner (an L join). The style says how the two wall ENDS are cut:
@@ -29,9 +29,9 @@
  *     `style` in the answer is the style that was APPLIED: 'mitre' comes back when butt or square could not be made (walls in one line, or a
  *     corner so sharp that an end point would be more than SHARP × the larger half thickness (+ tol) from the corner: about under 30 or
  *     over 150 degrees between the walls). A mitre point that far away is not used either: that face ends square (p ± left(d)·h).
- *     Curved walls: not handled here; a host keeps its own mitre for a corner with a curved wall (BimCraft does).
+ *     Curved walls: not handled here; a host keeps its own mitre for a corner with a curved wall (World BIM Platform does).
  *
- *   The stored form (BimCraft writes it into the join record's name, "CadCraft join L butt 1"; another host may store the two fields):
+ *   The stored form (World BIM Platform writes it into the join record's name, "World BIM Platform join L butt 1"; another host may store the two fields):
  *   styleToken({ style, through })   → '' (mitre) | 'butt 1' | 'butt 2' | 'square 1' | 'square 2'   (1 = the record's first wall runs through)
  *   parseStyleToken(text)            → { style, through: 1 | 2 }; text with no style word = { style: 'mitre', through: 1 } (older records)
  *   nextStyle(style)                 mitre → butt → square → mitre (the Join style tool's click)

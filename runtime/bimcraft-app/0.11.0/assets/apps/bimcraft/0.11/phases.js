@@ -4,7 +4,7 @@
  * No DOM: tools/bimcraft-test/phases-test.mjs (node bin/test-bimcraft.mjs --phases) runs it in Node.
  *
  * One property model, as tags.js: the phase is an IFC property. Property set CadCraft_Phase on each element, property Status
- * (IfcLabel) EXISTING | DEMOLISH | NEW, so any IFC program reads it as an ordinary property and BimCraft's Find, Color by property and
+ * (IfcLabel) EXISTING | DEMOLISH | NEW, so any IFC program reads it as an ordinary property and World BIM Platform's Find, Color by property and
  * Quantities panel see the field 'p:CadCraft_Phase.Status' with nothing added. An element with no Status is "unassigned"; a renovation
  * that has been phased treats unassigned as new (summary() says how many). Doors and windows follow their wall (hosted = true).
  *

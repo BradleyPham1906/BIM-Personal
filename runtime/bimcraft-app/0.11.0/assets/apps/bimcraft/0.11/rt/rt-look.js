@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * rt-look.js — what the real-time view draws, as numbers (0.7 RT.2, session `realtime`). DOM-free (Node tests); the GPU side
- * (rt-mats.js, rt-post.js, rt-gi.js) reads these. Canonical in modelcraft/dev/rt/, copied to BimCraft by tools/rt/sync.mjs.
+ * (rt-mats.js, rt-post.js, rt-gi.js) reads these. Canonical in modelcraft/dev/rt/, copied to World BIM Platform by tools/rt/sync.mjs.
  *
  *   QUALITY ('low' | 'medium' | 'high'), presetFor(tier, quality?) → a frozen preset   the effects a tier gets by default
  *     (compute/probe.js TIER_DEFAULTS[tier].realtime / .shadowMap / .textureMax: the one place per-tier numbers live); a

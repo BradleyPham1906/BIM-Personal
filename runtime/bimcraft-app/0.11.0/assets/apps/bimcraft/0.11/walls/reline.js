@@ -5,7 +5,7 @@
  * wall's location line. The other wall keeps its direction unless the user is dragging that end"; session walls-plan-10). Host-free, no
  * DOM, no model access; the rows are square.js's: { guid, a, b, t, bulge, storey, joins } in plan mm (joins = [{ other, pos, otherPos,
  * kind }], the stored join record; rows without `joins` are joined by where their ends are). square.js is not changed: it stays byte for
- * byte BimCraft's wall-square.js; this file only calls its setLengthGrow for a drag along the wall.
+ * byte World BIM Platform's wall-square.js; this file only calls its setLengthGrow for a drag along the wall.
  *
  *   relineJoined(walls, lines)        lines = Map guid → { a, b }: where the person put these walls. Each joined wall that the person
  *                                     did not move keeps its direction and its far end: its joined end slides along its OWN line to

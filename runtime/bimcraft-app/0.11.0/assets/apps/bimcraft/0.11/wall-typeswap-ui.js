@@ -14,7 +14,7 @@
  *     moved to keep their location line, doors and windows hosted again, each room whose area changed with its area before and after).
  *     The status bar says it in one line. The report only tells: nothing is refused because of it.
  *   Properties › Wall type (one wall or many) goes through the same swap.
- *   Settings › BimCraft › Walls › Show each wall type's LOD in the wall schedule: a last column LOD in Walls by type (off by default).
+ *   Settings › World BIM Platform › Walls › Show each wall type's LOD in the wall schedule: a last column LOD in Walls by type (off by default).
  * Test hook: window.bimcraftTypeSwap = { state, open, close, swap, list }.
  */
 import { swapWallType, swapList, reportText, statusText, addLodColumn } from './wall-typeswap.js';
@@ -103,7 +103,7 @@ export function mountTypeSwap(modelUi) {
     typeSwapBlock(guids) { return block(guids); },
     /** Properties › Wall type: the same swap (model-ui.js asks; true = it was handled here). */
     swapType(guids, key, meta) { swap(guids, key, meta); return true; },
-    /** Settings › BimCraft › Walls: the type's LOD as a last column of the Walls by type schedule. */
+    /** Settings › World BIM Platform › Walls: the type's LOD as a last column of the Walls by type schedule. */
     scheduleColumns(all) { if (R.lodCol) addLodColumn(all, A.S.data?.walls || [], { label: t('typeswap.sch.lod') }); },
   });
   const STORE = 'bimcraft.walls';   // the Walls settings' record (wall-tools-ui.js, wall-joinstyle-ui.js): `lodcol` is ours

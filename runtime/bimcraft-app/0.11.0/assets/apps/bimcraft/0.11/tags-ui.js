@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * tags-ui.js — BimCraft's Tags section and Documents from the model (0.8 SU.915 + SU.889, session sx-tags): two <details> under
+ * tags-ui.js — World BIM Platform's Tags section and Documents from the model (0.8 SU.915 + SU.889, session sx-tags): two <details> under
  * Quantities in the left panel (ui.inc), so they show and hide with it. The cores are tags.js and doc-template.js (DOM-free,
  * tools/bimcraft-test/tags-test.mjs); every change goes through IfcEditor.modelChange (one undo step) and host.afterEdit().
  *

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — the Fire sprinklers add-on for BimCraft (0.8 EG.3, session `mep_PART_2`): heads on a grid by hazard class, the cross main and branch
+ * main.js — the Fire sprinklers add-on for World BIM Platform (0.8 EG.3, session `mep_PART_2`): heads on a grid by hazard class, the cross main and branch
  * lines that feed them, and the density/area hydraulic calculation, on add-on API 1.1 (`model.write`, `mep.placeRun`). Panel tab "Sprinklers",
  * commands sprinkler:layout · sprinkler:calc · sprinkler:place. Problems go to the shell's Problems when the app has `api.problems` (API 1.3).
  * A design aid, not an approval. The design criteria are the person's table (lib/hazard.js).

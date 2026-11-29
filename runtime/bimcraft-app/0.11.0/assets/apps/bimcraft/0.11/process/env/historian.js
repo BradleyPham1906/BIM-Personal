@@ -56,7 +56,7 @@ export function csvAdapter({ text, id = 'csv' }) {
     async history(tag, from, to) { const a = Date.parse(from), b = Date.parse(to); return pts.filter((p) => p.tag === tag && p.t != null && p.t >= a && p.t <= b).sort((x, y) => x.t - y.t); } };
 }
 export function opcuaAdapter({ bridge = null, id = 'opcua' }) {
-  const need = () => { if (!bridge || typeof bridge.read !== 'function') throw new Error('OPC UA needs CadCraft Studio: the browser cannot speak the protocol. Ask Studio for host access to a plant network first.'); };
+  const need = () => { if (!bridge || typeof bridge.read !== 'function') throw new Error('OPC UA needs World BIM Platform Studio: the browser cannot speak the protocol. Ask Studio for host access to a plant network first.'); };
   return { id, kind: 'opcua', available: !!(bridge && bridge.read), describe: () => ({ id, kind: 'opcua', available: !!(bridge && bridge.read), writes: false }),
     async read(nodeIds) { need(); return (await bridge.read(nodeIds)).slice(0, 2000).map((r) => cleanPoint({ tag: r.nodeId, time: r.sourceTime ?? r.time, value: r.value, quality: r.statusCode ?? r.quality })); },
     async history(nodeId, from, to) { need(); if (typeof bridge.history !== 'function') throw new Error('This Studio bridge has no history call.'); return (await bridge.history(nodeId, from, to)).slice(0, 20000).map((r) => cleanPoint({ tag: nodeId, time: r.sourceTime ?? r.time, value: r.value, quality: r.statusCode ?? r.quality })); } };

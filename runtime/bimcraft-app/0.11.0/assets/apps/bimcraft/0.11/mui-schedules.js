@@ -20,7 +20,7 @@ export function mountMuiSchedules(mc) {
   const { ui, S, exts, PR, ed, kb, projectWallType, host } = mc;
 
   // 0.7.1 → 0.8 (docs/0.8-PROBLEMS-SPEC.md § Regulations): the regulations add-on's check as a live source of the shell's Problems (manifest
-  // "problems") — re-checked a moment after each edit (the store's debounce and budget), gone when the add-on is switched off; core BimCraft
+  // "problems") — re-checked a moment after each edit (the store's debounce and budget), gone when the add-on is switched off; core World BIM Platform
   // knows no regulations, it only asks the provider (rules-hook.js problems). Draw's stairs and rooms are found again by GlobalId (problemKeys).
   function rulesCtx() {
     const loops = new Map();

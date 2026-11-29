@@ -14,7 +14,7 @@ export function mountFoldersIfcx(ctx) {
   const { ST, ui, status, frame, guard, addModel, showStage, root } = ctx;
 
   // ---- IFC5 alpha (IFCX), a lab option (0.9 SU.882, session bim-ifcx-09) ----
-  // Settings › BimCraft › "IFC5 alpha (IFCX) - the format is still changing; read first" turns on Open IFC5 alpha (one or several
+  // Settings › World BIM Platform › "IFC5 alpha (IFCX) - the format is still changing; read first" turns on Open IFC5 alpha (one or several
   // files together: the file, its layers, its schema files) and Export › IFC5 alpha. The reading is ifcx-bimcraft.js on cc-ifcx
   // (./ifcx/, lib/ifcx synced): the file becomes a small IFC4 model that opens like any IFC. Nothing is fetched from the network.
   function applyIfcxOption() {

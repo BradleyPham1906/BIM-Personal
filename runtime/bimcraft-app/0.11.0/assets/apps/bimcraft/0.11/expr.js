@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * expr.js — the parameter expression language (DOM-free, import-free). CANONICAL COPY: CadCraft keeps a
+ * expr.js — the parameter expression language (DOM-free, import-free). CANONICAL COPY: World BIM Platform keeps a
  * byte-identical copy (cadcraft/dev/expr.js; bin/test-cadcraft.mjs checks it) — change both or neither.
  *
  * A small tokenizer + recursive-descent parser + tree walker. NEVER eval / Function: an expression can

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * panel-focus.js — the side panels' sections as an accordion (0.9 FX.55, BIMBro 2026-11-05): opening one collapsible section
- * (Find, Quantity totals, Checks, Clash …) closes the others in the same panel when Settings › BimCraft › Side panels is on (default off), so the one you opened is what you see. A lock
+ * (Find, Quantity totals, Checks, Clash …) closes the others in the same panel when Settings › World BIM Platform › Side panels is on (default off), so the one you opened is what you see. A lock
  * beside the caret keeps a section open (it neither closes when another opens nor is closed by it); the locks are remembered
  * on this device. Mounted once on the app's root; sections the app adds later are picked up as they appear.
  *   mountPanelFocus(root, { t })  →  { locked(key) → boolean }
@@ -43,7 +43,7 @@ export function mountPanelFocus(root, { t }) {
   // toggle does not bubble: listen in the capture phase
   root.addEventListener('toggle', (e) => {
     const d = e.target;
-    if (!root.hasAttribute('data-panel-focus') || !(d instanceof HTMLDetailsElement) || !d.matches(SEL) || !d.open) return;   // Settings › BimCraft › Side panels, default off
+    if (!root.hasAttribute('data-panel-focus') || !(d instanceof HTMLDetailsElement) || !d.matches(SEL) || !d.open) return;   // Settings › World BIM Platform › Side panels, default off
     const panel = panelOf(d);
     for (const o of panel.querySelectorAll(SEL)) if (o !== d && o.open && !locks.has(keyOf(o))) o.open = false;
   }, true);

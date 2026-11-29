@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — no words here: the add-on turns the results into sentences. */
 /**
- * fit.js — where a Material flow layout stands in a BimCraft building, and whether its equipment touches the walls (0.9 TW.16, session bim-hosts-09). DOM-free, no imports: Node tests it.
+ * fit.js — where a Material flow layout stands in a World BIM Platform building, and whether its equipment touches the walls (0.9 TW.16, session bim-hosts-09). DOM-free, no imports: Node tests it.
  *
  * The layout is in metres, Z up, its own origin. The building gives it a place: an anchor { level (GlobalId), x, y (mm in the level's plan), rot (degrees), elevation (mm of the level) }.
  *

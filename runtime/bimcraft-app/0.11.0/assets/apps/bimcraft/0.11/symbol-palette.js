@@ -2,7 +2,7 @@
 /**
  * symbol-palette.js — the symbol palette: a flyout panel (a bottom sheet at phone width) that lists the symbols of every registered set with
  * their pictures and names, searchable, with favourites kept per browser, click to pick. Canonical in lib/symbols/; copied by tools/symbols/sync.mjs
- * (never edit a copy). The host decides what a pick does (BimCraft: it starts the Electrical tool, or the plan-symbol tool, with that symbol).
+ * (never edit a copy). The host decides what a pick does (World BIM Platform: it starts the Electrical tool, or the plan-symbol tool, with that symbol).
  *
  *   const pal = mountSymbolPalette(container, { registry, favourites, t, onPick(setId, symbol), onClose?, initialSet? })
  *   pal.show(opener?) · pal.hide() · pal.toggle(opener?) · pal.isOpen() · pal.setSet(id | '') · pal.setQuery(q) · pal.refresh() · pal.say(text) · pal.destroy()

@@ -8,7 +8,7 @@
  *     built; with the ground (default on, as the renderers draw it): the tracer's square of side 120 R at groundAt, square to up
  *   createWalker(bvh, {up, eye, forward, opts}) → walker
  *     eye = [x, y, z] where the walk starts (the eye; settled onto the floor below it when there is one), forward = view direction
- *     opts = {height 1.6, speed 1.4 m/s (× 3 running), radius 0.25, step 0.4, gravity true, collide true, fov 60°}: BimCraft's
+ *     opts = {height 1.6, speed 1.4 m/s (× 3 running), radius 0.25, step 0.4, gravity true, collide true, fov 60°}: World BIM Platform's
  *     own walk (viewer3d.js) uses the same numbers, so both apps walk alike
  *   walker.step(dt, keys) → true while anything moves     keys: Set of 'forward' 'back' 'left' 'right' 'up' 'down' 'run'
  *   walker.look(dx, dy)                                     a drag of dx, dy pixels turns and tilts the view

@@ -120,7 +120,7 @@ export function mountXrPaint(ctx) {
           const C = frameC(), now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
           const vp = { guid: newGuid(), camera: { kind: 'perspective', viewPoint: toIfcPoint(C, x.camera.viewPoint), direction: toIfcDir(C, x.camera.direction), up: toIfcDir(C, x.camera.up), fov: x.camera.fov },
             selection: [], visibility: { defaultVisible: true, exceptions: [] }, clipping: [], snapshot: x.snapshot };
-          ctx.issues.push({ guid: newGuid(), title: x.title, status: 'Open', type: 'Issue', author: authorOf() || 'BimCraft', created: now, description: x.description, comments: [], viewpoints: [vp] });   // i18n-ignore: BCF values
+          ctx.issues.push({ guid: newGuid(), title: x.title, status: 'Open', type: 'Issue', author: authorOf() || 'World BIM Platform', created: now, description: x.description, comments: [], viewpoints: [vp] });   // i18n-ignore: BCF values
           renderIssues();
         },
         presence: live ? { send: (p) => live.setPresence(p), peers: () => live.peers(), nameOf: (c) => live.nameOf(c) } : null,

@@ -686,7 +686,7 @@ export function mountWorkPlane(modelUi) {
     /** For other tools (curtain-ui.js By Face): the plane in force and a flat face under a point of the 3D view. */
     workPlane: () => R.wp,
   });
-  // the words on the menu buttons, the CadCraft icon set when it is loaded
+  // the words on the menu buttons, the World BIM Platform icon set when it is loaded
   const words = { workplane: 'tool.workplane', refplane: 'tool.refplane', modelline: 'tool.modelline', modeltext: 'tool.modeltext' };
   for (const [name, key] of Object.entries(words)) { const b = A.root.querySelector(`[data-mtool="${name}"]`); if (b) { b.title = t(key + '.title'); b.querySelector('span').textContent = t(key); } }
   const sb = A.root.querySelector('[data-wp-show]'), vb = A.root.querySelector('[data-wp-viewer]');

@@ -206,7 +206,7 @@ export function importProfile(text) {
   return { profile, dropped };
 }
 
-// ---- wheel: a mouse wheel, a trackpad's two fingers, a pinch (0.7 D7.56's rule, PadDetector in CadCraft's wheel-pad.js) ----
+// ---- wheel: a mouse wheel, a trackpad's two fingers, a pinch (0.7 D7.56's rule, PadDetector in World BIM Platform's wheel-pad.js) ----
 /** mem: { until } kept by the caller between events. → 'pinch' | 'pad' | 'wheel' | 'tilt' (a mouse wheel tilted sideways). */
 export function classifyWheel(e, mem = {}) {
   if (e.ctrlKey && e.deltaMode === 0 && !Number.isInteger(e.deltaY)) { mem.until = (e.timeStamp || 0) + 400; return 'pinch'; }

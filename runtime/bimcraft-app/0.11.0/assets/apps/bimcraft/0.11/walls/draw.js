@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * lib/walls/draw.js — the Draw recipes of the wall tool (0.9 WT.2, wall tool spec page 5; session walls-09). Host-free: plan
- * millimetres in, centre-line paths out, no DOM and no model. Every host (BimCraft's adapter in dev/, CadCraft plan walls through
+ * millimetres in, centre-line paths out, no DOM and no model. Every host (World BIM Platform's adapter in dev/, World BIM Platform plan walls through
  * walls-plan-09, SuperCad Studio through its owner) turns a path into walls with its own "draw walls" call and then runs its join
  * solver, so the corners are joins like any others, made in one undo step.
  *
@@ -27,7 +27,7 @@
  * area around the point), 'walls.err.tangent' (the end lies on the tangent line: a straight wall, not an arc).
  */
 export const MIN = 10;
-/** The most one curved wall may turn (BimCraft's BULGE_MAX is 270°); a longer sweep is cut in equal pieces. */
+/** The most one curved wall may turn (World BIM Platform's BULGE_MAX is 270°); a longer sweep is cut in equal pieces. */
 export const MAX_TURN = 270 * Math.PI / 180;
 const TAU = 2 * Math.PI;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];

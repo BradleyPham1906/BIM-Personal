@@ -3,7 +3,7 @@
 /**
  * water.js — domestic cold and hot water on the MEP.1 router (0.10 MEP.3, suggestion #1558). DOM-free, app-free. No second router
  * (routeNetwork with pipe: true) and no second hydraulics: demand, friction and fitting losses are the host's functions
- * (BimCraft: mep/flow.js demandFor, hazenWilliams, PIPE_K), so the numbers stay where they are labelled. lib/waternet's solver
+ * (World BIM Platform: mep/flow.js demandFor, hazenWilliams, PIPE_K), so the numbers stay where they are labelled. lib/waternet's solver
  * is for looped networks with node demands; a branched supply from one source is series arithmetic along each path, which is what is
  * done here (a loop is a fixed-flow return line, sized by the person's own size).
  *

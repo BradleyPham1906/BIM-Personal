@@ -15,7 +15,7 @@
  *                 outside a control; "autohide" hides the bars in the window right away.
  *   tb, tbGroups  toolbar buttons: icons and labels / icons only / labels only; group names on or off
  *   tbTouch       on a touch screen (html.cc-touch, app-phone.js): the toolbar is one row that swipes ('row') or wraps ('wrap')
- *   tbRows        0.8 CP.1(d): toolbar rows 'wrap' (default) | '2' | '1' → body[data-shell-tb-rows] (app-shell.css § Toolbar rows); CadCraft has its own
+ *   tbRows        0.8 CP.1(d): toolbar rows 'wrap' (default) | '2' | '1' → body[data-shell-tb-rows] (app-shell.css § Toolbar rows); World BIM Platform has its own
  *                 in its tab (.cc[data-toolbar-rows]) and the shell's row hides there
  *   order         toolbar order: "Arrange the toolbar…" lets tools be dragged within their group and
  *                 groups by their name (arrow keys move the focused one). Saved as keys (data-* of each
@@ -49,7 +49,7 @@
  *   Layout density    item 1: s.density 'comfortable' (default, today's look) | 'compact' → html[data-cc-density="compact"] (set before
  *                     first paint by app-settings.inc; app-shell.css § Compact density). Settings › General › Sizes and panels. Reading
  *                     choice like the interface size: Reset the layout leaves it, Settings' own Reset puts it back.
- * The toolbar is <main>'s direct-child role=toolbar (BimCraft: the [data-toolbar] one in its stage);
+ * The toolbar is <main>'s direct-child role=toolbar (World BIM Platform: the [data-toolbar] one in its stage);
  * groups are its role=group children, tools the children of each group's *-tool-row.
  * The panels are found by shape, not by name: <main>'s direct-child <aside>s whose class ends in
  * -left / -right (every app's ui.inc follows that). Apps redraw through their ResizeObserver.
@@ -102,7 +102,7 @@
   function save() {
     try {
       // app-panels.js keeps its layout in the same entry ("panels"), and an app may keep its command line's place there ("cmdline":
-      // CadCraft's cmdline.js, 0.9 SU.1083); keep both.
+      // World BIM Platform's cmdline.js, 0.9 SU.1083); keep both.
       var cur = JSON.parse(localStorage.getItem(KEY) || '{}'), keep = {};
       if (cur && cur.panels) keep.panels = cur.panels;
       if (cur && cur.cmdline) keep.cmdline = cur.cmdline;
@@ -412,7 +412,7 @@
     relayoutSoon();
   }
   /** 0.8 CP.1(d): body[data-shell-tb-rows] = "1" | "2". A bar that already fits in two lines (or one) when wrapped stays as it is for "2":
-   *  a two-row grid would only make it taller (CadCraft's data-rows-wrap rule). Measured with the attribute off. */
+   *  a two-row grid would only make it taller (World BIM Platform's data-rows-wrap rule). Measured with the attribute off. */
   function applyRows() {
     if (!DENSITY) return;
     var want = s.tbRows;
@@ -1691,7 +1691,7 @@
       if (!x && !y) { var r = (e.target.getBoundingClientRect ? e.target : tb).getBoundingClientRect(); x = r.left; y = r.bottom; }   // the context-menu key
       openCtx(x, y, document.activeElement && document.activeElement !== body ? document.activeElement : null);
     });
-    // Shift+F10 and the menu key, before the apps (CadCraft takes F10 for polar tracking)
+    // Shift+F10 and the menu key, before the apps (World BIM Platform takes F10 for polar tracking)
     window.addEventListener('keydown', function (e) {
       if (!(e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey))) return;
       var a = document.activeElement;

@@ -14,7 +14,7 @@
  *
  * 0.10 BK.42 (bk-measure-10): the project's measurement method.
  *   measureCtx(snap, method, t) → { method, rules: { quantity: rule in mm² }, cuts, note(quantity), line, masonryNote } | null for the
- *     CadCraft default (null = everything measures as before BK.42). Hand it on as `measure` to schedules() and quantitySchedules().
+ *     World BIM Platform default (null = everything measures as before BK.42). Hand it on as `measure` to schedules() and quantitySchedules().
  *   Bricks or blocks and mortar (quantities/masonry.js) are counted for every wall type whose takeoff data has a unit length and
  *   height, under any method: `masonry` on a wallTypeAmounts row, three more columns in the takeoff schedule.
  */

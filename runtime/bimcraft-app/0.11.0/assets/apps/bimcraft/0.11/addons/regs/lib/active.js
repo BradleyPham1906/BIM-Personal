@@ -3,7 +3,7 @@
  * active.js — which regulation packs the app checks against (0.8 REG.1, the `regs` add-on; owner decisions 7 and 8, docs/0.8-ZA-STANDARDS.md).
  * No DOM: bin/test-bimcraft.mjs --regs runs it in Node. Three sources of packs, one place that merges them:
  *   bundled   the files beside the add-on (packs/index.json); a fallback and the lab's test packs
- *   library   the packs of the regions the person installed from the CadCraft Library (lib/library.js; the same on this computer for every app)
+ *   library   the packs of the regions the person installed from the World BIM Platform Library (lib/library.js; the same on this computer for every app)
  *             — a Library pack wins over a bundled pack with the same id
  *   own       the person's uploaded packs ("Your pack"; never "reviewed"; never a bundled or Library id)
  * Three layers of choice:
@@ -11,7 +11,7 @@
  *             country is shown, as before regions existed
  *   listed    the packs ticked in Settings › <App> › Building regulations: shown in the Regulations panel, and ticked for a drawing that
  *             has no ticks of its own
- *   drawing   the drawing's own ticks (packs, rules switched off, how disagreeing packs combine) — saved in the drawing (BimCraft: the
+ *   drawing   the drawing's own ticks (packs, rules switched off, how disagreeing packs combine) — saved in the drawing (World BIM Platform: the
  *             IFC, CadCraft_Regulations on IfcProject); null = the drawing has none yet, the listed packs and the app's mode apply
  *
  *   loadPacks({ fetchJson, base }) → Promise<void>      the bundled packs (a pack that fails to read or validate is left out: loadProblems())
@@ -32,7 +32,7 @@
  */
 import { cleanPack, resolve, stairLimitsFrom, strictest } from './regs.js';
 
-/** The app's way of applying the checked packs' limits to what it draws (BimCraft: the stair tool's limits). Set once by the app's main.js, so this
+/** The app's way of applying the checked packs' limits to what it draws (World BIM Platform: the stair tool's limits). Set once by the app's main.js, so this
  *  file has no app imports and is the same in every app (tools/regs/sync.mjs). Called with the limits, or null for none. */
 let applyLimits = () => {};
 export const setLimitsApplier = (fn) => { applyLimits = typeof fn === 'function' ? fn : () => {}; };
@@ -93,7 +93,7 @@ export const regions = () => (state.regions ? state.regions.slice() : null);
 
 let withSections = false;
 /** `sections`: the app also lists a pack that holds only local requirements (an approval process, a submission list, drawing conventions,
- *  standard notes: BK.67/156/157), so a person can tick it, though it has no rule the app checks. BimCraft (permit package, sheets) does. */
+ *  standard notes: BK.67/156/157), so a person can tick it, though it has no rule the app checks. World BIM Platform (permit package, sheets) does. */
 export function setAppliesFilter(kinds, { sections = false } = {}) { appliesFilter = Array.isArray(kinds) && kinds.length ? new Set(kinds) : null; withSections = !!sections; return apply(); }
 const relevant = (id) => { if (!appliesFilter) return true; const pr = resolve(all(), id); return !!pr && (pr.list().some((r) => appliesFilter.has(r.applies)) || (withSections && Object.keys(pr.sections || {}).length > 0)); };
 const shownCountry = (c) => state.regions === null || state.regions.includes(c);

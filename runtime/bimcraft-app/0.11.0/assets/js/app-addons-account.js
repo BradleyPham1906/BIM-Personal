@@ -272,7 +272,7 @@ export class AddonsAccount {
    * person where to approve (Studio opens the system browser, a phone shows the code); `wait(ms)` is the pause between polls (a test hands a fast one).
    * The token is kept for the tab like the popup's, then the list is synced. → { ok, synced } or { ok:false, reason }.
    */
-  async deviceSignIn({ show = () => {}, wait = (ms) => new Promise((r) => setTimeout(r, ms)), clientName = 'CadCraft Studio' } = {}) {
+  async deviceSignIn({ show = () => {}, wait = (ms) => new Promise((r) => setTimeout(r, ms)), clientName = 'World BIM Platform Studio' } = {}) {
     if (!this.fetch) return { ok: false, reason: 'offline' };
     const post = async (path, body) => {
       const r = await this.fetch(this.base + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

@@ -2,9 +2,9 @@
 /**
  * model.js: the wall finishes a project keeps (0.10 BK.25, BK.26, BK.27; session bim-finishes-10). Host-free, no DOM, no imports but face.js.
  * The wall stays a raw core; a finish is a layer on one face of it. Everything is in FACE COORDINATES (face.js): s along the wall from its
- * start, v above its base. A wall is named by its stable id (BimCraft: GlobalId).
+ * start, v above its base. A wall is named by its stable id (World BIM Platform: GlobalId).
  *
- * THE DOCUMENT (BimCraft: property set CadCraft_WallFinishes on IfcProject):
+ * THE DOCUMENT (World BIM Platform: property set CadCraft_WallFinishes on IfcProject):
  *   { format: 'cadcraft-wall-finishes', version: 1,
  *     types: [{ id, name, kind: 'tile' | 'paint' | 'plaster' | 'board' | 'panel' | 'other', code?,
  *               layers: [{ role: 'substrate' | 'waterproofing' | 'adhesive' | 'finish', material, thickness }]   (nearest the wall first),

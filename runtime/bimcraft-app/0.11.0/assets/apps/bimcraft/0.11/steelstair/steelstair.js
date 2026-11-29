@@ -2,7 +2,7 @@
 /**
  * lib/steelstair/steelstair.js: the steel stair generator (0.10 SU.1814c, session detail-10). Host-free: no DOM, no imports. Millimetres, kilograms, z up.
  * lib/steelstair/ is canonical; each host carries a byte-identical copy in <app>/dev/steelstair/ (node tools/steelstair/sync.mjs [--check] <host>).
- * Hosts: DetailCraft (stair.js, build.js: the stair becomes parts, marks, shop drawings, NC, IFC like any other); BimCraft's mount (one stair element
+ * Hosts: DetailCraft (stair.js, build.js: the stair becomes parts, marks, shop drawings, NC, IFC like any other); World BIM Platform's mount (one stair element
  * from `bimElement`) is an Inbox line to `bim-core-10`.
  *
  * Starting values, not design. Nothing here checks a stringer, a tread or a rail for strength; the rule sets below limit the SHAPE of the stair (rise,

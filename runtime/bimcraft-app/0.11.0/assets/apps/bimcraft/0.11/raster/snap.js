@@ -3,7 +3,7 @@
 /**
  * snap.js — snapping to the lines of a scanned drawing (0.7 LC.6 b). DOM-free. The sheet is not traced as a whole: the tile
  * under the pointer is traced when it is first asked for (trace.js on a small window, cached), and the traced centre lines'
- * ends, middles, corners and crossings are offered as snap points, in the kinds CadCraft already draws (`end`, `mid`, `int`,
+ * ends, middles, corners and crossings are offered as snap points, in the kinds World BIM Platform already draws (`end`, `mid`, `int`,
  * `cen`). A corner (two lines that meet) and a crossing are both `int`; an end that nothing else meets is `end`. A line cut by the
  * edge of the traced tile offers no end there and no middle (it is longer than the tile): only crossings and corners are sure.
  *

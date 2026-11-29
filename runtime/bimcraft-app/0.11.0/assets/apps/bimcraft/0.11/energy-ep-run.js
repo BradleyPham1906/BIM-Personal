@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * energy-ep-run.js — running EnergyPlus on an IDF, only when the person asks (0.8 EG.13, session `energy_PART_2`). The engine is NOT part of
- * BimCraft: it is the person's (or the site's) own WebAssembly build of EnergyPlus (docs/spikes/LC.20-energyplus.md: 35.7 MB, 6.1 MB brotli, plus
+ * World BIM Platform: it is the person's (or the site's) own WebAssembly build of EnergyPlus (docs/spikes/LC.20-energyplus.md: 35.7 MB, 6.1 MB brotli, plus
  * the 4.6 MB Energy+.idd), fetched from an address they set, in a Web Worker, once they press Simulate. Nothing loads at start-up.
  *
  *   EP_GATE                      { licenceCleared } — the owner's answers on the licence (docs/0.7-sessions/bim-ops.md § C); false until he says so

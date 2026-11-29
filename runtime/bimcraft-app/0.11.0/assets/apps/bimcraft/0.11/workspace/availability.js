@@ -2,7 +2,7 @@
 import { ENGINE, engineWhy } from './engine.js';
 /**
  * Can ribbon tool `id` run now, and if not, why (in words for the person). Doc's own commands (commands.js) answer for
- * themselves; a tool BimCraft has (engine.js) asks the app's own button; anything else is not built yet.
+ * themselves; a tool World BIM Platform has (engine.js) asks the app's own button; anything else is not built yet.
  * ctx = { root, t } (the app root and its text function).
  */
 export function availability(id, commands, state, { root, t }) {

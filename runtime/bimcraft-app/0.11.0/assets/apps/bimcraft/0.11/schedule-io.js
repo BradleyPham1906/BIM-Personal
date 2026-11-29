@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file: file-format element and column names (MSPDI, CSV); the page words every message code. */
 /**
- * schedule-io.js — project schedules in and out of BimCraft's 4D schedule (0.8 SU.931). No DOM: bin/test-bimcraft.mjs --schedule.
+ * schedule-io.js — project schedules in and out of World BIM Platform's 4D schedule (0.8 SU.931). No DOM: bin/test-bimcraft.mjs --schedule.
  *
  * A schedule task is ifc-4d.js's task ({ name, start, finish, stage, package, rows }, days since 1970-01-01 UTC, Finish
  * inclusive) plus { uid, preds: [{ uid, type: 'FS'|'SS'|'FF'|'SF', lag }] } (lag in whole days, negative = lead).
@@ -100,7 +100,7 @@ function dangling(tasks) {
   return out;
 }
 
-export function writeMspdi(tasks, { title = 'BimCraft schedule', perDay = MINUTES_PER_DAY } = {}) {
+export function writeMspdi(tasks, { title = 'World BIM Platform schedule', perDay = MINUTES_PER_DAY } = {}) {
   const iso = (d, end) => dayText(d) + (end ? 'T17:00:00' : 'T08:00:00');
   const lines = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', '<Project xmlns="http://schemas.microsoft.com/project">',
     `<Name>${esc(title)}</Name>`, `<MinutesPerDay>${perDay}</MinutesPerDay>`, '<Tasks>'];

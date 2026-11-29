@@ -43,16 +43,16 @@
   {
    "id": "dome-ifc",
    "name": "The IFC file read back",
-   "result": "Our own reader opens the file as IFC4 with every line carrying the attributes its class has, unique GlobalIds, one revolved solid per piece and no facets; BimCraft's lab build opens it and shows the dome with its openings (bin/test-dome.mjs, looked at 2026-11-20)"
+   "result": "Our own reader opens the file as IFC4 with every line carrying the attributes its class has, unique GlobalIds, one revolved solid per piece and no facets; World BIM Platform's lab build opens it and shows the dome with its openings (bin/test-dome.mjs, looked at 2026-11-20)"
   },
   {
    "id": "dome-bim",
-   "name": "In a real BimCraft model",
+   "name": "In a real World BIM Platform model",
    "result": "Placed in the showcase house model as 6 elements and their revolved solids in their own classes, taken back out by one Undo, placed again, replaced on placing again, removed exactly; no console error (tools/dome/browser.mjs)"
   },
   {
    "id": "dome-cad",
-   "name": "In a real CadCraft drawing",
+   "name": "In a real World BIM Platform drawing",
    "result": "Plan and section drawn as arcs, circles, polylines, text and dimensions on DOME- layers, one undo, removed cleanly; no console error (tools/dome/browser.mjs)"
   },
   {
@@ -98,7 +98,7 @@
   {
    "id": "dome-super",
    "name": "Inside SuperCad Studio",
-   "result": "With BimCraft and CadCraft mounted in SuperCad Studio's lab build the Dome generator is listed, carried by BimCraft, and switches on with no page error (tools/super-test/hosts.mjs)"
+   "result": "With World BIM Platform and World BIM Platform mounted in SuperCad Studio's lab build the Dome generator is listed, carried by World BIM Platform, and switches on with no page error (tools/super-test/hosts.mjs)"
   }
  ]
 }

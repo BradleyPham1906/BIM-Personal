@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * cc-ifcx — CadCraft's own reader and writer for the IFC5 alpha file format (IFCX), SU.882. DOM-free, no dependencies.
+ * cc-ifcx — World BIM Platform's own reader and writer for the IFC5 alpha file format (IFCX), SU.882. DOM-free, no dependencies.
  *
  *   readIfcx(input, { resolve, extra, name }) → Promise<{ model, composed, issues }>     parse, compose, validate, map
  *   writeIfcx(model, options) → { text, file, issues }

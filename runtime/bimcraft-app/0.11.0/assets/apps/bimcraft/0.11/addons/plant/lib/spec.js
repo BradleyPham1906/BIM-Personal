@@ -4,12 +4,12 @@
  *
  * A PIPE SPEC is a named class of pipe the way a plant writes them: which material and wall (class) it is, from which size to
  * which, which valves it may carry and where, how its bends are made, and how a branch is made off a header of each size. It is
- * data (format `cadcraft-pipespec`, version 1), ours: written from the public size tables (the BimCraft MEP tables:
+ * data (format `cadcraft-pipespec`, version 1), ours: written from the public size tables (the World BIM Platform MEP tables:
  * ASME B36.10M steel, ASTM B88 copper, ASTM D1785 PVC, ASTM F876 PEX) and general practice, not from any company's spec book
  * or any maker's catalogue. The sizes and walls come from the tables; the spec only chooses among them. A drafting aid:
  * a person who is responsible for the plant owns the spec.
  *
- * The runs BimCraft draws (mep-model.js) already say their material and class (`CadCraft_MepRun`); a spec is found by that pair,
+ * The runs World BIM Platform draws (mep-model.js) already say their material and class (`CadCraft_MepRun`); a spec is found by that pair,
  * so a run needs nothing added to be checked.
  *
  *   SPEC_FORMAT · SPEC_VERSION · STARTERS (the specs that come with the add-on)
@@ -29,7 +29,7 @@ import { MATERIALS, CLASSES, sizesFor, nominal, pipeSize, bendRadius as tableBen
 
 export const SPEC_FORMAT = 'cadcraft-pipespec';
 export const SPEC_VERSION = 1;
-export const VALVES = ['gate', 'globe', 'ball', 'check'];   // the kinds BimCraft's runs carry (mep-model.js VALVE_KINDS)
+export const VALVES = ['gate', 'globe', 'ball', 'check'];   // the kinds World BIM Platform's runs carry (mep-model.js VALVE_KINDS)
 export const BENDS = ['long', 'short'];
 export const BRANCH_KINDS = ['tee', 'reducing-tee', 'stub-in'];
 export const LIMITS = { id: 24, name: 60, notes: 200, rules: 12 };

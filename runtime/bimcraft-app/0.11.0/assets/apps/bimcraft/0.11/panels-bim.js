@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — geometry and panel specs; the words are the host's (panels.* and frm.* keys). */
 /**
- * panels-bim.js — BimCraft's walls, floors and roofs as framing PANELS in timber or light-gauge steel (0.8 EG.6, round 5, session bim-build_PART_5).
+ * panels-bim.js — World BIM Platform's walls, floors and roofs as framing PANELS in timber or light-gauge steel (0.8 EG.6, round 5, session bim-build_PART_5).
  * DOM-free; bin/test-bimcraft.mjs --r52. The panel maths is framing.js (a byte-identical copy of DetailCraft's: wallPanel, floorPanel, roofPanel, cutList,
  * panelSvg, panelProblems, panelsPdf); this file only turns a drawn wall, floor or roof into the spec framing.js takes (cleanPanelSpec).
  *

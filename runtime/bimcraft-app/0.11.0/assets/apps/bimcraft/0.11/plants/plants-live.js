@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * plants-live.js — 0.8 LD.1 (session `landscape_PART_4`). The plants list the apps use: read live from the Library at run time, the bundled
- * seed list (plants-seed.json, CC0) as the fallback. DOM-free; shared by CivilCraft's Landscape workspace, BimCraft's library view and
+ * seed list (plants-seed.json, CC0) as the fallback. DOM-free; shared by CivilCraft's Landscape workspace, World BIM Platform's library view and
  * ModelCraft's starter library (rule 39), so there is one copy of this logic.
  *
  *   NET.2: every response is capped (MAX_PLANTS_BYTES, MAX_COLLECTION_BYTES, readCapped) and timeoutMs covers the body too.

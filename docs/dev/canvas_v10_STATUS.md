@@ -17053,3 +17053,122 @@ Research: `docs/research/research-bimcraft-gap.md` part 5, e06.
   off through its own setting. The app's service worker leaves `runtime/bimcraft-app/` to the network.
 - Checks: `npm test` 524 of 524, `npm run check`, check_runtime (2,337 files), `copy_edition.py --check`,
   `tests/e2e/bim_phase309_bimcraft_check.mjs` 14 of 14 (http) and 3 of 3 (file://).
+
+## Phase 310 (V310) - the BIM mode made the app's own
+
+The owner, 2026-11-29: "i don't like seeing BIMcraft stuff in the BIM mode, we gotta somehow make it our own. the
+function is there but it must intergrate in our current app to make it unify". Cline's queue is held by the owner
+meanwhile, for the overlap between its phases and what BimCraft already has.
+- `tools/bimcraft/copy_edition.py` rebrands the copy (BimCraft's TRADEMARKS.md: a changed copy that is shared takes a
+  name of its own): BimCraft and CadCraft become "World BIM Platform" in 643 text files (visible words and the program
+  named in exported files), IFC data names (`CadCraft_...`, `Qto_CadCraft...`) kept; the favicon is the app's
+  (`tools/bimcraft/favicon.svg`); `tools/bimcraft/brand.css` linked last hides BimCraft's bar and puts the app's font,
+  a 12.5 px rem (BimCraft's 17 px body to 13.3 px) and the app's colours on BimCraft's tokens. Legal files unchanged.
+- `bim/bimcraft-app.js`: one slim bar (BIM, Load our model, Apply to our model, the status, Help and Settings, which
+  press BimCraft's hidden ones, Back); the mode follows the app's theme (cc-space, html[data-space]); the model is sent
+  under the project's file name, from "Design". The rail's button and the command are BIM (BIMMODE; BIMCRAFT kept).
+- Checks: `npm test` 524 of 524, `npm run check`, check_runtime, `copy_edition.py --check`,
+  `tests/e2e/bim_phase309_bimcraft_check.mjs` 15 of 15 (http: no BimCraft bar, no BimCraft or CadCraft in any visible
+  text, the app's theme, font and size) and 3 of 3 (file://).
+
+## Phase 311 (V311) - B1, the building as BimCraft's IFC model in the project
+
+The owner, 2026-11-29: BimCraft's IFC model is the building's source of truth in BIM; B1 first; Claude builds all of
+it. Plan: `docs/research/plan-bim-mode.md`.
+- `bim/bim-model.js`: `A3D.bimModel` {ifc, name, rev}, in `bimProjectRecord` (save and file), `bimApplyStoredState`
+  and `bimSnapshotState` (each undo step). `bimBldCommit` keeps a change and draws the building again: BimCraft's IfcModel
+  reloads the text (as BimCraft's own rebuild does), `resViews.modelTriangles` gives each element's triangles in viewer
+  metres, the coordination matrix's translation is taken back (measured: cc-ifc centres the model; +Y up, north -Z as
+  the app), and each element is welded into one locked solid with its GlobalId and storey on "Building (BIM)" by class.
+  `bimBldRestored` makes Design read the building again after Undo, Redo or another project.
+- Design: opens the project's building or starts one on the app's levels, kept at its first change; every change is one
+  app undo step and is in the model at once; Send to model is gone; its Undo and Redo are the app's.
+- The BIM mode: Load sends the building when there is one; Apply makes its edit the building (no imported copies).
+- Make editable refuses the building's elements (edit them in Design or the BIM mode).
+- Found and fixed by the check: Design's loader keeps BimCraft's core in A3D_DSN.C (it resolves to Design's state).
+- Checks: `npm test` 528 of 528, `npm run check`, `tests/e2e/bim_phase311_building_check.mjs` 14 of 14 (walls where
+  drawn, 10 x 7 m standing on the ground; Undo and Redo of building and plan; a reload keeps it; the BIM mode opens it and
+  Apply adds a wall; Design follows; no element twice), `bim_phase308_design_check.mjs` 17 of 17 (http, file://).
+
+## Phases 312 to 315 (V312 to V315) - B2 to B12, BimCraft's features plugged into the app
+
+The owner, 2026-11-29: "keep going till u done dont just do one by one. and please do it efficiently since u have the
+code from BIMcraft cloned already." Plan: `docs/research/plan-bim-mode.md`.
+- V312 (B2 to B4, B7), `bim/bimcraft-design-tools.js`: Rectangle, Erase (wall, door, window), Retype, + Level, Column,
+  Stair, Ramp, Railing, Curtain wall, Grid in Design, each BimCraft's own operation (model-ops, model-columns, res-stair,
+  model-ramps, res-railing, model-curtain, model-grids); the bundle (`tools/bimcraft/roots.mjs`) gains five modules and
+  i18n.js, re-pinned with its SRI. Design's plan draws the level's other elements from their footprints (bim-model.js
+  bimBldFootprint: the convex hull of an element's plan, its height range), cut where the 1200 mm cut plane passes, else
+  below, and the grids with bubbles. Found: a ceiling placed in a room just after one of its walls was erased makes
+  BimCraft write a non-finite number, so the save fails; Design now takes back a change that cannot be written.
+- V313 (B5, B6): Sheets to pages: BimCraft's drawing set (buildSet) as A1 drawing layouts of the Presentation, each the
+  sheet's own drawing (sheetSvg drawn at 2.4 px/mm, a board image kept once); a second run replaces them. Board object
+  ids are e1, e2... (board-objects.js), found by the check.
+- V314 (B8, B9), `bim/bimcraft-design-data.js`: the live schedules (model-schedule.js schedules: doors, windows, walls by
+  type with gross, deductions and net side area, rooms) in Design's side panel, each as CSV; New wall type (layers
+  exterior first, structure as the core; validateAssembly, saveWallAssembly), then drawn by the Wall tool.
+- V315 (B10 to B12): the BIM mode syncs by itself (bimCraftAppSync, bimCraftAppDirty): shown, it loads the building when
+  its revision changed; left, it applies what was changed in it; both changed is said, not guessed. So BimCraft's clash,
+  BCF issues, IDS, audit, frame and finite-element analysis, MEP, energy and daylight work on the project's building.
+- Checks: `npm test` 535 of 535, `npm run check`, check_runtime, `bim_phase312_tools_check.mjs` 21 of 21 (http,
+  file://), `bim_phase311_building_check.mjs` 16 of 16, `bim_phase309_bimcraft_check.mjs` 15 of 15,
+  `bim_phase308_design_check.mjs` 17 of 17.
+- Not done: the app's own 3D and plan views do not cut the building as a plan (Design's plan does); families with
+  parameters and the family editor, and the native panels of B10 to B12, stay in the BIM mode.
+
+## Phase 316 (V316) - the BIM mode's interface in the app's look
+
+The owner, 2026-11-29: "keep it the way it is now. but we gotta clean up the BIM mode UI (the frame, nav, properties bar
+on right and left) so it consistent with our app rather than look like an app in an app".
+- `tools/bimcraft/brand.css` (copied into the edition by `copy_edition.py`, linked last): BimCraft's pens (--pen-1 to
+  --pen-3, read by CSS only, never by its drawing code: a search of its scripts, 2026-11-29) at 1 px and every interface
+  border the app's hairline; .btn-line, .btn-plot and the folder buttons as the app's grey buttons (the primary the app's
+  #2f5d8a); the right panel's .bc-rtab tabs as the app's segmented switch; .shell-grip headers as the app's panel titles;
+  the icons one tone (BimCraft's coloured fills a soft grey, lines the app's icon grey), the chosen tool in the app's blue;
+  the plan's tools without boxes; the status and coordinates quiet; the plan and 3D splitter a hairline; fields dark.
+- Checks: `bim_phase309_bimcraft_check.mjs` 16 of 16 (new: no border over 1 px in BimCraft's interface, its buttons the
+  app's grey, its tabs the app's switch), `bim_phase311_building_check.mjs` 16 of 16, check_runtime.
+
+## Phase 317 (V317) - the BIM mode in Revit's layout
+
+The owner, 2026-11-29: "now we need to update the nav tools/ UI just like how revit has. i like how BIMcraft copy how
+revit drage the pane like how revit does." BimCraft ships that layout as its AutoRev workspace (assets/js/app-workspace.js):
+the quick access row, Revit's ribbon tabs and panels (Select, Build, Circulation, Model, Room and Area, Opening, Datum,
+Work Plane), the options bar, Properties and the Project Browser docked left, the view control bar (scale, detail, view
+range, zoom to fit), the status bar, panes that drag and dock (shell-grip).
+- `bim/bimcraft-app.js`: the BIM mode sets BimCraft's `cc-workspace` to `autorev` when none was chosen; a layout chosen in
+  its Settings stays. `tools/bimcraft/brand.css`: section rules a hairline in AutoRev too.
+- Checks: `bim_phase309_bimcraft_check.mjs` 17 of 17 (new: a fresh BIM mode opens in AutoRev, Revit's ribbon tabs and its
+  Wall tool; the drawing steps then switch to BimCraft's standard layout, which they are written against; the look case
+  allows a ribbon tab's 2 px underline and a border under the side panel's zoom), `bim_phase311_building_check.mjs` 16 of
+  16 (the standard layout), file:// 3 of 3.
+
+## Phases 318 and 319 (V318, V319) - one shell for both modes
+
+The owner, 2026-11-29, on the BIM mode: "this nav bar should just be our main nav not just BIM mode"; its left panel "is
+duplicate"; "why this is separate from our main app? we also have a separate prop right pane too? why cant they merge
+with us"; the view control bar: "we missing this feature on our main app"; "the BIM mode still feel like an app in an app".
+- V318 `ui/ribbon.js`, `css/shell/ribbon.css`: one Revit-style ribbon under the top bar's project tabs, for the whole app
+  (desktop; phones keep the dock). --a3d-top-h grows by the ribbon (100 px), so every surface placed against it moves down.
+  In the app's modes it is built from A3DR_TABS (bimRibModel: tabs, panels, large tools and stacks of three small), its
+  tools run by bimRunAct; drawn with the dock (bimBuildDock calls bimRibRender); the dock is hidden. In the BIM mode it is
+  BimCraft's AutoRev ribbon read from its page (tabs [role=tab][data-ws-tab], groups section.ws-group, tools
+  button.ws-tool[data-ws-command] large or in a .ws-stack, their icons) and pressed there, kept current by a
+  MutationObserver; Load our model, Apply to our model, Help and Settings at the tab row's right end. The view control bar
+  is in the status bar (#a3d-viewctl): Zoom to Fit in the app's modes; in the BIM mode BimCraft's scale and detail lists,
+  View Range and Zoom to Fit, mirrored and passed on; BimCraft's status and selection in the status bar's hint.
+- V319 `bim/bim-mirror.js`, `css/panels/bim-mirror.css`: a panel of BimCraft's page copied live into the app's (its markup,
+  values, states; what it hides stays hidden; canvases a blank box), each copy mapped to its original (a WeakMap), and a
+  click, a value typed or chosen, a box ticked, Enter or Escape done to the original in BimCraft's page; redrawn when
+  BimCraft's changes (MutationObserver), never while a field in it is typed in. The rail's BIM tab shows BimCraft's
+  Properties and Project Browser in the app's left panel; a right panel in the app's place (#a3d-bimright, the app's own
+  hidden meanwhile) shows its Properties and library. The BIM view covers only the app's drawing area (bimCraftAppFit,
+  following it by ResizeObserver). Embedded (html.a3d-embedded), BimCraft's title row, ribbon tabs and ribbon, view
+  controls, status bar and side panels are hidden and its stage fills its page (brand.css); its options bar stays under
+  the app's ribbon, as Revit's.
+- Checks: `npm test` 540 of 540 (ribbon and mirror cases), `bim_phase309_bimcraft_check.mjs` 18 of 18 (new: one shell;
+  New building pressed in its copy in the app's left panel), `bim_phase311_building_check.mjs` 16 of 16,
+  `bim_phase308_design_check.mjs` 17 of 17, `bim_phase312_tools_check.mjs` 21 of 21, file:// 3 of 3.
+- Not done: Design and Review still open over the whole window (above the ribbon); a canvas in a copied panel (a chart)
+  shows as a blank box: open it in the BIM view.
+

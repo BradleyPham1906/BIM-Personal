@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * ps-engines.js — the slicer is swappable (roadmap PS.12): one job in, G-code out, whichever engine the person picked. No DOM.
- * CadCraft basic is here, so printing works with nothing else added. Every other slicer is an add-on of its own (slicer-kiri, slicer-prusaslicer, slicer-orcaslicer)
+ * World BIM Platform basic is here, so printing works with nothing else added. Every other slicer is an add-on of its own (slicer-kiri, slicer-prusaslicer, slicer-orcaslicer)
  * that adds itself to window.ccPrintSlicers and fires `cc-print-slicers`, whichever of them loads first.
  *
  *   a slicer: { id, name, license, where: 'page' | 'studio', url, label, slice?(tris, job, ctx) → Promise<[lines]> }
@@ -13,14 +13,14 @@
  *   stlBinary(tris) → Uint8Array
  *   readGcode(lines, job) → { layers, seconds, filament, grams, min: [x, y, z], max: [x, y, z], heats }
  *   checkGcode(lines, job) → null | 'nomoves' | 'bed'      every engine's output passes here before anyone can send it
- *     host.worker (optional): { url, manifoldUrl } puts CadCraft basic on a module worker (ps-worker.js); a worker that cannot start falls back to the page
+ *     host.worker (optional): { url, manifoldUrl } puts World BIM Platform basic on a module worker (ps-worker.js); a worker that cannot start falls back to the page
  *   studioRun(id, host, tris, job, extra, opts) → { bytes } | { detail }   a run of the person's own program through Studio
  *   studioSettings(job) → the typed fields Studio's engines.rs turns into a command line (the page never builds one)
  */
 import { slice } from './ps-slice.js';
 import { startLines, endLines } from './ps-profiles.js';
 
-export const BASIC = { id: 'cadcraft', name: 'CadCraft basic', license: 'Apache-2.0', where: 'page', url: '' };
+export const BASIC = { id: 'cadcraft', name: 'World BIM Platform basic', license: 'Apache-2.0', where: 'page', url: '' };
 const good = (d) => d && typeof d === 'object' && /^[a-z][a-z0-9-]{1,40}$/.test(d.id) && d.id !== BASIC.id && typeof d.name === 'string' && (d.where === 'studio' || (d.where === 'page' && typeof d.slice === 'function'));
 export function slicers(reg = globalThis.ccPrintSlicers) {
   const seen = new Set(), out = [];
@@ -121,7 +121,7 @@ async function sliceInStudio(id, host, tris, job, opts) {
   return finish(new TextDecoder().decode(r.bytes).split(/\r?\n/), job);
 }
 
-/** CadCraft basic on a worker. → the slice result | null when no worker could start (the caller slices in the page). Cancel ends the worker. */
+/** World BIM Platform basic on a worker. → the slice result | null when no worker could start (the caller slices in the page). Cancel ends the worker. */
 function sliceInWorker(host, tris, job, { onProgress, signal } = {}) {
   const w = host.worker;
   if (!w?.url || !w.manifoldUrl || typeof Worker === 'undefined') return Promise.resolve(null);

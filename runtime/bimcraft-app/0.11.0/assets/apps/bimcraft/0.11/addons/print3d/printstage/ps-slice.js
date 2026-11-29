@@ -384,7 +384,7 @@ export async function slice(MF, tris, job, { yieldEvery = 8, onProgress = null, 
       if (hangs) warnings.push({ kind: 'overhang' });
     }
 
-    const out = [';Made by CadCraft print stage', ';Layer height: ' + H, ';Infill: ' + job.infill + '%', ...startLines(job)];
+    const out = [';Made by World BIM Platform print stage', ';Layer height: ' + H, ';Infill: ' + job.infill + '%', ...startLines(job)];
     let x = 0, y = 0, retracted = false, seconds = 0, filament = 0, thinMax = 0, bridgeCount = 0, bridgeArea = 0;
     const fmt = (v) => String(Math.round(v * 1000) / 1000);
     const travelF = 150 * 60, retractLen = job.retract, RF = 40 * 60;

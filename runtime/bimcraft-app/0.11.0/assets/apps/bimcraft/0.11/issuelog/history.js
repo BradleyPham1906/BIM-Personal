@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * history.js: the ONE issue history (0.10 BK.46, BK.48; session bk-r3-stages-10). Host-free, no DOM, no imports: BimCraft's sheets,
+ * history.js: the ONE issue history (0.10 BK.46, BK.48; session bk-r3-stages-10). Host-free, no DOM, no imports: World BIM Platform's sheets,
  * MarkupCraft's pages, TakeoffCraft's sheets and DetailCraft's shop drawings all record issues in this shape, so a drawing changelog
  * reads the same in every app and in SuperCad Studio. Synced byte-identical into <app>/dev/issuelog/ by tools/issuelog/sync.mjs.
  *

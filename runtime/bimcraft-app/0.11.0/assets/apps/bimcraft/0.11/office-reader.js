@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * office-reader.js — how an APP reads the office standard (BK.181, session office-std-10). The record is office-standard.js; this is the read side every host
- * shares, so CadCraft and BimCraft (and Super's apps) ask the same questions and get the same answers. Host-free: no DOM, no storage, no network; the host hands in
+ * shares, so World BIM Platform and World BIM Platform (and Super's apps) ask the same questions and get the same answers. Host-free: no DOM, no storage, no network; the host hands in
  * what it has and gets plain data back. Canonical in lib/office-standard/, copied byte for byte by tools/office-standard/sync.mjs; never edit a copy.
  *
  * A standard states only what the office decided. Everything here answers "not stated" (null / [] / the host's own value) for the rest, so an empty standard changes

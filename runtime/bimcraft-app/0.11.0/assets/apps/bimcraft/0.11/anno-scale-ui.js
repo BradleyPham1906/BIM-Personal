@@ -6,7 +6,7 @@
  *
  *   mountAnnoScale(modelUi) → { open(), startFromOffice() }
  *     Project browser › Sheets › Annotation sizes [data-pb-anno] opens the dialog [data-anno-dialog]: one box per kind
- *     [data-anno-h="<kind>"] in millimetres on paper (empty = BimCraft's own, shown as the placeholder), "Use my office's sizes"
+ *     [data-anno-h="<kind>"] in millimetres on paper (empty = World BIM Platform's own, shown as the placeholder), "Use my office's sizes"
  *     [data-anno-office] (only when the Default Policies add-on has some set), Save [data-anno-ok] = one undo step.
  *     startFromOffice(): a NEW building takes the office's sizes (policies all.anno.<kind>); nothing when none is set.
  */

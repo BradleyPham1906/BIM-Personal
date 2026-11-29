@@ -295,7 +295,7 @@ const words = (s) => String(s).replace(/^Ifc/, '').replace(/([a-z])([A-Z])/g, '$
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** A 'cadcraft-quantities' document (TakeoffCraft's fixedqty.js reads it): a count per class and predefined type, and its length, area and volume when the file states them. */
-export function quantitiesFile(r, { project = '', app = 'BimCraft', made = new Date().toISOString().replace(/\.\d+Z$/, 'Z') } = {}) {
+export function quantitiesFile(r, { project = '', app = 'World BIM Platform', made = new Date().toISOString().replace(/\.\d+Z$/, 'Z') } = {}) {
   const items = [];
   for (const row of summary(r)) {
     const base = 'ifc43:' + slug(row.cls.replace(/^Ifc/, '')) + (row.predefined ? ':' + slug(row.predefined) : '');

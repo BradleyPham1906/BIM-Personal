@@ -1,0 +1,193 @@
+import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
+import { paint } from '../map/terrain-3d.js';
+import { fitScene } from './tool-palette.js';
+import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
+import { bimRunAct } from './dock-tooltips.js';
+
+/* ribbon.js -- V318: one Revit-style ribbon and one view control bar for the whole app, both modes. The owner, 2026-11-29:
+   "this nav bar should just be our main nav not just BIM mode"; "we missing this feature on our main app" (the view
+   control bar); the BIM mode "still feel like an app in an app". Revit's layout (the owner's figures): the quick access
+   row (the app's top bar), the ribbon's tabs and panels with large tools and stacks of small ones, the options bar, the
+   drawing area, the view control bar and the status bar.
+   - In the app's own modes the ribbon is built from the app's tab and panel definitions (discipline-tabs.js A3DR_TABS),
+     its tools run by bimRunAct, as the dock ran them; the floating dock is hidden on desktop.
+   - In the BIM mode the ribbon shows BimCraft's own (its AutoRev workspace: tabs [role=tab][data-ws-tab], groups
+     section.ws-group with their titles, tools button.ws-tool[data-ws-command] large or in a .ws-stack), read from its
+     page and pressed there, so every tool is BimCraft's; BimCraft's own title row, tabs and ribbon are hidden
+     (brand.css, html.a3d-embedded), its options bar kept just under this ribbon, as Revit has it.
+   - The view control bar is in the app's status bar: Zoom to fit in the app's modes; in the BIM mode BimCraft's scale,
+     detail level, View Range and Zoom to Fit, mirrored and passed on. Phones keep the dock (no room for a ribbon). */
+
+var A3D_RIB={on:false,mode:'design',tab:'arch',obs:null,frameDoc:null,raf:0};
+
+/* ---- pure (tests/unit/ribbon.test.mjs) ---- */
+/* the app's tabs as the ribbon's model: tabs [{id, name, panels: [{title, big: [tool], small: [tool]}]}]; a tool
+   {id, label, icon, off}; labels and icons come from the given readers */
+function bimRibModel(tabs,label,icon,unimpl){
+  return (tabs||[]).map(function(t){
+    return {id:t.id,name:t.name,panels:(t.panels||[]).map(function(p){
+      var tool=function(e){var a=typeof e==='string'?e:e.act;return {id:a,label:(typeof e==='object'&&e.label)||label(a),icon:icon(a),off:!!unimpl(a)};};
+      return {title:p.t||'',big:(p.big||[]).map(tool),small:(p.small||[]).map(tool)};
+    })};
+  });
+}
+/* small tools in columns of three, as Revit stacks them */
+function bimRibStacks(list,n){var out=[],i;n=n||3;for(i=0;i<list.length;i+=n)out.push(list.slice(i,i+n));return out;}
+
+/* ---- the ribbon ---- */
+function bimRibEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function bimRibTool(t,big,attr){
+  return '<button type="button" class="a3d-rib-tool'+(big?' a3d-rib-big':'')+(t.on?' on':'')+'" '+attr+'="'+bimRibEsc(t.id)+'"'+(t.off?' aria-disabled="true"':'')+
+    ' title="'+bimRibEsc(t.title||t.label)+'">'+(t.icon||'')+'<span>'+bimRibEsc(t.label)+'</span></button>';
+}
+function bimRibHtml(model,cur,attr,extra,tabsEnd){
+  var tab=null,i,h='<div class="a3d-rib-tabs" role="tablist">';
+  for(i=0;i<model.length;i++){if(model[i].id===cur||(!tab&&i===model.length-1&&!cur))tab=model[i];}
+  if(!tab)tab=model[0];
+  for(i=0;i<model.length;i++)h+='<button type="button" role="tab" class="a3d-rib-tab'+(model[i]===tab?' on':'')+'" aria-selected="'+(model[i]===tab)+'" data-ribtab="'+bimRibEsc(model[i].id)+'">'+bimRibEsc(model[i].name)+'</button>';
+  h+=(tabsEnd||'')+'</div><div class="a3d-rib-panels">';
+  if(tab)tab.panels.forEach(function(p){
+    h+='<section class="a3d-rib-panel"><div class="a3d-rib-tools">'+p.big.map(function(t){return bimRibTool(t,true,attr);}).join('')+
+      bimRibStacks(p.small).map(function(s){return '<div class="a3d-rib-stack">'+s.map(function(t){return bimRibTool(t,false,attr);}).join('')+'</div>';}).join('')+
+      '</div><div class="a3d-rib-title">'+bimRibEsc(p.title)+'</div></section>';
+  });
+  return h+(extra||'')+'</div>';
+}
+/* the ribbon in place (desktop only), under the top bar's project tabs */
+function bimRibEnsure(){
+  if(A3D_RIB.on)return document.getElementById('a3d-ribbon');
+  var sh=document.getElementById('acad-shell');
+  if(!sh||document.body.classList.contains('a3d-tier-phone'))return null;
+  var el=document.createElement('div');el.id='a3d-ribbon';el.className='a3d-rib';
+  sh.appendChild(el);
+  document.body.classList.add('a3d-ribbon');
+  A3D_RIB.on=true;
+  el.addEventListener('click',function(ev){
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca]');
+    if(!t)return;
+    if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
+    if(t.getAttribute('aria-disabled')==='true')return;
+    if(t.hasAttribute('data-ribact')){try{bimRunAct(t.getAttribute('data-ribact'));}catch(e){console.warn('[BIM] Ribbon: '+t.getAttribute('data-ribact'),e);}return;}
+    if(t.hasAttribute('data-ribbim')){bimRibBimPress('[data-ws-block="ribbon"][data-ws-command="'+t.getAttribute('data-ribbim')+'"]');return;}
+    if(t.hasAttribute('data-ribbca'))bimCraftAppAct(t.getAttribute('data-ribbca'));
+  });
+  return el;
+}
+function bimRibTab(id){
+  if(A3D_RIB.mode==='bim'){bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]');return;}
+  A3D_RIB.tab=id;bimRibRender();
+}
+/* the app's own ribbon, or the BIM mode's */
+function bimRibRender(){
+  var el=bimRibEnsure();
+  if(!el)return false;
+  if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
+  el.innerHTML=bimRibHtml(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),A3D_RIB.tab,'data-ribact','');
+  bimVcRender();
+  return true;
+}
+
+/* ---- the BIM mode: BimCraft's ribbon, read from its page and pressed there ---- */
+function bimRibBimDoc(){var D=A3D_BCA,d=null;try{d=D.frame&&D.frame.contentDocument;}catch(e){d=null;}return d;}
+function bimRibBimPress(sel){
+  var d=bimRibBimDoc(),b=d&&d.querySelector(sel);
+  if(b){b.click();bimRibSoon();return true;}
+  return false;
+}
+/* BimCraft's ribbon as the same model: its tabs, the open tab's groups, their large tools and stacks */
+function bimRibBimModel(d){
+  var tabs=[].slice.call(d.querySelectorAll('.ws-ribbon-tabs [role="tab"][data-ws-tab]')),cur=null,panel,out=[];
+  var tool=function(b){var ic=b.querySelector('svg');return {id:b.getAttribute('data-ws-command'),label:b.getAttribute('aria-label')||b.textContent.trim(),
+    icon:ic?ic.outerHTML:'',off:b.getAttribute('aria-disabled')==='true',on:b.getAttribute('aria-pressed')==='true',title:b.getAttribute('title')||''};};
+  tabs.forEach(function(t){if(t.getAttribute('aria-selected')==='true')cur=t.getAttribute('data-ws-tab');});
+  panel=d.querySelector('.ws-ribbon[data-ws-tab-id="'+cur+'"]')||d.querySelector('.ws-ribbon');
+  tabs.forEach(function(t){
+    var id=t.getAttribute('data-ws-tab'),m={id:id,name:t.textContent.trim(),panels:[]};
+    if(id===cur&&panel)[].slice.call(panel.querySelectorAll('section.ws-group')).forEach(function(g){
+      var p={title:(g.querySelector('.ws-group-title')||{}).textContent||'',big:[],small:[]},tools=g.querySelector('.ws-group-tools')||g;
+      [].slice.call(tools.children).forEach(function(c){
+        if(c.matches('button.ws-tool'))p.big.push(tool(c));
+        else if(c.classList.contains('ws-stack'))[].slice.call(c.querySelectorAll('button.ws-tool')).forEach(function(b){p.small.push(tool(b));});
+      });
+      m.panels.push(p);
+    });
+    out.push(m);
+  });
+  return {tabs:out,cur:cur};
+}
+function bimRibBimRender(el){
+  var d=bimRibBimDoc(),M=d&&d.querySelector('.ws-ribbon-tabs')?bimRibBimModel(d):null;
+  var sync='<span class="a3d-rib-info">'+
+    bimRibTool({id:'send',label:'Load our model',title:'Write our model as IFC and open it here (what is open in BIM is replaced)'},false,'data-ribbca')+
+    bimRibTool({id:'bring',label:'Apply to our model',title:'Save the BIM model as IFC into our model'},false,'data-ribbca')+
+    bimRibTool({id:'help',label:'Help'},false,'data-ribbca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribbca')+'</span>';   /* in the tab row's right end, where Revit has its Info Center */
+  if(!M){el.innerHTML='<div class="a3d-rib-tabs"><span class="a3d-rib-note">BIM</span>'+sync+'</div><div class="a3d-rib-panels">'+
+    '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>';bimVcRender();return true;}
+  el.innerHTML=bimRibHtml(M.tabs,M.cur,'data-ribbim','',sync);
+  bimRibBimWatch(d);
+  bimVcRender();
+  return true;
+}
+/* BimCraft's ribbon and view controls change (a tab, a tool on or off, a model opened): the ribbon follows */
+function bimRibSoon(){
+  if(A3D_RIB.raf)return;
+  A3D_RIB.raf=(window.requestAnimationFrame||setTimeout)(function(){A3D_RIB.raf=0;bimRibRender();});
+}
+function bimRibBimWatch(d){
+  if(A3D_RIB.frameDoc===d)return;
+  if(A3D_RIB.obs)A3D_RIB.obs.disconnect();
+  A3D_RIB.frameDoc=d;
+  var top=d.querySelector('.ws-top')||d.body,vc=d.querySelector('.ws-view-controls'),bt=d.querySelector('.ws-bottom');
+  A3D_RIB.obs=new MutationObserver(bimRibSoon);
+  [top,vc,bt].forEach(function(n){if(n)A3D_RIB.obs.observe(n,{subtree:true,attributes:true,childList:true,characterData:true,attributeFilter:['aria-disabled','aria-pressed','aria-selected','disabled','hidden']});});
+}
+/* the mode changes: the BIM mode's ribbon, or the app's */
+function bimRibMode(m){
+  A3D_RIB.mode=m==='bim'?'bim':'design';
+  if(A3D_RIB.mode==='design'&&A3D_RIB.obs){A3D_RIB.obs.disconnect();A3D_RIB.obs=null;A3D_RIB.frameDoc=null;}
+  bimRibRender();
+}
+
+/* ---- the view control bar, in the app's status bar ---- */
+function bimVcRender(){
+  var sb=document.getElementById('a3d-statusbar'),vc;
+  if(!sb)return false;
+  vc=document.getElementById('a3d-viewctl');
+  if(!vc){
+    vc=document.createElement('span');vc.id='a3d-viewctl';vc.className='a3d-viewctl';vc.setAttribute('role','toolbar');vc.setAttribute('aria-label','View controls');
+    var at=document.getElementById('a3d-snapgrp');sb.insertBefore(vc,at||null);
+    vc.addEventListener('change',function(ev){var s=ev.target;if(s&&s.hasAttribute('data-vcset'))bimVcSet(s.getAttribute('data-vcset'),s.value);});
+    vc.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-vcact]');if(!b||b.disabled)return;bimVcAct(b.getAttribute('data-vcact'));});
+  }
+  var d=A3D_RIB.mode==='bim'?bimRibBimDoc():null,h='';
+  if(d&&d.querySelector('.ws-view-controls')){
+    var title=(d.querySelector('.ws-view-controls .ws-drawing-title')||{}).textContent||'';
+    h='<span class="a3d-vc-title">'+bimRibEsc(title)+'</span>';
+    ['scale','detail'].forEach(function(k){
+      var s=d.querySelector('.ws-view-controls select[data-ws-setting="'+k+'"]');
+      if(!s)return;
+      h+='<label>'+(k==='scale'?'Scale':'Detail')+' <select data-vcset="'+k+'"'+(s.disabled?' disabled':'')+'>'+[].slice.call(s.options).map(function(o){
+        return '<option value="'+bimRibEsc(o.value)+'"'+(o.selected?' selected':'')+'>'+bimRibEsc(o.textContent)+'</option>';}).join('')+'</select></label>';
+    });
+    [].slice.call(d.querySelectorAll('.ws-view-controls button[data-ws-command]')).forEach(function(b){
+      h+='<button type="button" class="a3d-stbtn" data-vcact="bim:'+bimRibEsc(b.getAttribute('data-ws-command'))+'"'+(b.getAttribute('aria-disabled')==='true'?' disabled':'')+
+        ' title="'+bimRibEsc(b.getAttribute('title')||'')+'">'+bimRibEsc(b.getAttribute('aria-label')||b.textContent.trim())+'</button>';
+    });
+    var sel=(d.querySelector('.ws-bottom [data-ws-selection]')||{}).textContent||'',st=(d.querySelector('.ws-bottom [data-status]')||{}).textContent||'';
+    var hint=document.getElementById('a3d-sthint');if(hint)hint.textContent=(st||sel||'').slice(0,160);
+  }else{
+    h='<button type="button" class="a3d-stbtn" data-vcact="fit" title="Zoom to fit: the whole model in view">Zoom to Fit</button>';
+  }
+  if(vc.innerHTML!==h)vc.innerHTML=h;
+  return true;
+}
+function bimVcSet(k,v){
+  var d=bimRibBimDoc(),s=d&&d.querySelector('.ws-view-controls select[data-ws-setting="'+k+'"]');
+  if(!s)return;
+  s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}));bimRibSoon();
+}
+function bimVcAct(a){
+  if(a==='fit'){try{fitScene();paint();}catch(e){console.warn('[BIM] Zoom to fit',e);}return;}
+  if(a.indexOf('bim:')===0)bimRibBimPress('.ws-view-controls button[data-ws-command="'+a.slice(4)+'"]');
+}
+export { bimRibMode, bimRibRender };

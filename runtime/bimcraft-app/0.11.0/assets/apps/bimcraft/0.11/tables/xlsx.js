@@ -2,12 +2,12 @@
 /**
  * xlsx.js — THE Office Open XML workbook writer, and the zip it lives in (0.10 BK.39, session bk-r3-schedules-10). No library,
  * no imports, DOM-free. One copy for every host: canonical in lib/tables/, byte-identical in <app>/dev/tables/ by
- * `node tools/tables/sync.mjs`. It is TakeoffCraft's writer (0.4 K6) and BimCraft's COBie writer (0.7 LC.12) made one:
+ * `node tools/tables/sync.mjs`. It is TakeoffCraft's writer (0.4 K6) and World BIM Platform's COBie writer (0.7 LC.12) made one:
  * takeoffcraft/dev/xlsx.js and bimcraft/dev/assets-bim-xlsx.js now only hand their app's name and currency to this file.
  *
  *   const bytes = await writeXlsx([{ name, cols: [widths], rows: [[cell, …], …], freeze: 1 }], { title, creator, currency, created, stamp })
  *   cell = null | 'text' | 12.5 | { v, f (formula, no "="), s (style key) }
- *   creator   the program named in the file ('CadCraft' when none is given)
+ *   creator   the program named in the file ('World BIM Platform' when none is given)
  *   currency  the symbol of the two money formats ('$' when none is given)
  *   created   the workbook's creation time (default now) · stamp: the date on the zip entries (default none: 1980-01-01, so two
  *             writes of the same workbook are the same bytes)
@@ -151,7 +151,7 @@ function sheetXml(sh) {
 }
 
 /** sheets: [{ name, rows, cols?, freeze? }] → .xlsx bytes. */
-export async function writeXlsx(sheets, { title = '', creator = 'CadCraft', currency = '$', created = new Date(), stamp = null, compress = true } = {}) {
+export async function writeXlsx(sheets, { title = '', creator = 'World BIM Platform', currency = '$', created = new Date(), stamp = null, compress = true } = {}) {
   const used = new Set();
   const named = sheets.map((s) => ({ ...s, name: sheetName(s.name, used) }));
   const formulas = named.some((s) => s.rows.some((row) => (row || []).some((v) => v && typeof v === 'object' && v.f)));

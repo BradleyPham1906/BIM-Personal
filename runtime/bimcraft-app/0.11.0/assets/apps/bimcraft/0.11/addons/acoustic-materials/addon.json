@@ -7,8 +7,8 @@
   "license": "Apache-2.0",
   "entry": "./main.js",
   "permissions": [],
-  "description": "Adds the BRAS benchmark's absorption and scattering sets to BimCraft's acoustic material lists, each labelled measured or estimated with its source. Data: BRAS, TU Berlin / RWTH Aachen, CC BY-SA 4.0. A design aid: have a licensed acoustician review your results.",
-  "author": "CadCraft",
+  "description": "Adds the BRAS benchmark's absorption and scattering sets to World BIM Platform's acoustic material lists, each labelled measured or estimated with its source. Data: BRAS, TU Berlin / RWTH Aachen, CC BY-SA 4.0. A design aid: have a licensed acoustician review your results.",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "default": "off"
 }

@@ -129,7 +129,7 @@ export function createTeamwork({ request, drawing = '' } = {}) {
     if (res.status >= 200 && res.status < 300) { const d = (json && json.data) || {}; await tw.load(); return { ok: true, imported: d.imported | 0, skipped: d.skipped | 0, comments: d.comments | 0, problems: d.problems || [] }; }
     return fail({ code: String((json && (json.code || json.error)) || (res.status >= 500 ? 'server' : 'error')), message: (json && json.message) || '' });
   };
-  // ---- the project's team model (BimCraft "Several models"): which files sit together, with discipline and placement
+  // ---- the project's team model (World BIM Platform "Several models"): which files sit together, with discipline and placement
   tw.projectModel = async (project) => {
     if (!UUID_RE.test(project || '')) return { ok: false, code: 'invalid', message: 'No project.' };
     const r = await call('GET', '/api/v1/team/model?' + qs({ project }));

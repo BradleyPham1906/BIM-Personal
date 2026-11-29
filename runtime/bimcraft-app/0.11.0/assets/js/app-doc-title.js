@@ -2,7 +2,7 @@
 /* i18n-ignore-file — no words of its own. */
 /**
  * app-doc-title.js — the tab title follows the open document in EVERY app (owner 2026-11-09), through the one pattern function ccSetDocTitle (app-shell.js):
- *   <document name> — <App>[ — Lab] | CadCraft, with "• " first while unsaved; no document name = the plain page title.
+ *   <document name> — <App>[ — Lab] | World BIM Platform, with "• " first while unsaved; no document name = the plain page title.
  * An app's shell-mount hands over the host it already builds for the shared modules: ccDocTitleFollow(host) reads host.document().name and host.dirty() (optional) about once a
  * second and only calls ccSetDocTitle when the pair changed. Dev builds only (app-shell.inc); nothing is read from the network.
  */

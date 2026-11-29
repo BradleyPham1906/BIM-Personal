@@ -42,7 +42,7 @@ export function mountEditMenu(ctx) {
     ST.srcMemo = { k, p: p && libKey(p) === c.key ? p : null };
     return ST.srcMemo.p;
   }
-  /** Why an action cannot act right now ('' = it can). `area` false: BimCraft's own clip only (0.8 D8.15: a copied area newer than it
+  /** Why an action cannot act right now ('' = it can). `area` false: World BIM Platform's own clip only (0.8 D8.15: a copied area newer than it
    *  makes Paste the area's, picture-ui.js). */
   function whyNot(name, { area = true } = {}) {
     const ifcOpen = ST.mode === 'ifc' && !!ST.editor;
@@ -105,7 +105,7 @@ export function mountEditMenu(ctx) {
     if (name === 'copy') { if (why) status(why); else copyPicked(); return; }
     if (name === 'paste' || name === 'paste-in-place') {
       if (why) { status(why); return; }
-      // 0.8 D8.15: a copied area newer than BimCraft's own clip becomes a picture on this level's plan (picture-ui.js)
+      // 0.8 D8.15: a copied area newer than World BIM Platform's own clip becomes a picture on this level's plan (picture-ui.js)
       if (name === 'paste' && ST.picturesUi?.areaWins(currentClip())) { guard(() => ST.picturesUi.paste({ own: currentClip(), ownOk: false })); return; }
       if (name === 'paste') startPaste(currentClip());
       else guard(() => pasteInPlace(currentClip()));

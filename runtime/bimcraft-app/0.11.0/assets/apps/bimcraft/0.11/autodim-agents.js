@@ -30,7 +30,7 @@ export function autodimTools(env) {
     outputSchema: obj({ dimensions: { type: 'integer', minimum: 0, maximum: 2000 }, counts: { type: 'object' }, notes: { type: 'array', maxItems: 20, items: { type: 'string' } } }),
     run: async (a) => {
       const ed = env.ed();
-      if (!ed) throw new ToolError('not_found', 'No IFC model is open in BimCraft.', { next: ['Open a model, then try again.'] });
+      if (!ed) throw new ToolError('not_found', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then try again.'] });
       const level = (env.levels?.() || []).find((l) => l.guid === a.level);
       if (!level) throw new ToolError('not_found', 'No level with GlobalId ' + a.level + '.', { next: ['Get the level ids from model_describe.'] });
       const w = new ModelWriter(ed.W, ed.api, ed.mid);

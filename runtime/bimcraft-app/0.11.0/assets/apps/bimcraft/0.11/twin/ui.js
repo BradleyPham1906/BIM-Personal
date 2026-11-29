@@ -179,7 +179,7 @@ export function mountTwin(el, host) {
     const b = built();
     if (!R.player || !b) { R.msg.out = t('twin.show.needRun'); render(); return null; }
     const tr = tracks(), parts = equipmentParts(L(), b, { looks: S.looks, detail: 'light' }), fl = floorPart(parts);
-    const text = usdaOf({ parts: fl ? [fl, ...parts] : parts, tracks: tr, name: 'CadCraft run', fps: 30 });
+    const text = usdaOf({ parts: fl ? [fl, ...parts] : parts, tracks: tr, name: 'World BIM Platform run', fps: 30 });
     host.download('digital-twin-run.usda', text, 'model/vnd.usda');
     R.msg.out = t('twin.out.usdDone', { name: 'digital-twin-run.usda', loads: tr.loads.length, s: num3(tr.length) }); render();
     return text;

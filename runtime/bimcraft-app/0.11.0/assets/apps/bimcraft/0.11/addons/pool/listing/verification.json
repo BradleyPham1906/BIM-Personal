@@ -42,13 +42,13 @@
   },
   {
    "id": "pool-bim",
-   "name": "Placed in a real BimCraft page",
-   "result": "In BimCraft's lab build the add-on is switched on, a pool is placed in a model as elements with the CadCraft_Pool property set, placing again replaces them, and Undo takes them out (tools/pool/browser.mjs)"
+   "name": "Placed in a real World BIM Platform page",
+   "result": "In World BIM Platform's lab build the add-on is switched on, a pool is placed in a model as elements with the CadCraft_Pool property set, placing again replaces them, and Undo takes them out (tools/pool/browser.mjs)"
   },
   {
    "id": "pool-cad",
-   "name": "Drawn in a real CadCraft page",
-   "result": "In CadCraft's lab build the plan and section are drawn on POOL- layers in one undo step and removed again (tools/pool/browser.mjs)"
+   "name": "Drawn in a real World BIM Platform page",
+   "result": "In World BIM Platform's lab build the plan and section are drawn on POOL- layers in one undo step and removed again (tools/pool/browser.mjs)"
   },
   {
    "id": "pool-ifc",

@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — words come from the add-on's lang/en.json (api.t); this file returns keys and numbers. */
 /**
- * bodies.js — what BimCraft puts on the print stage (roadmap PS.7; docs/PRINTSTAGE-HOST-CONTRACT.md). DOM-free, so Node and the page run the same code.
+ * bodies.js — what World BIM Platform puts on the print stage (roadmap PS.7; docs/PRINTSTAGE-HOST-CONTRACT.md). DOM-free, so Node and the page run the same code.
  *
- * BimCraft's 3D view draws every IFC element as runs of triangles in batches (viewer3d.js / ifc-model.js: bt.positions, bt.indices, bt.elems {ids, t0, tn, v0, vn}),
+ * World BIM Platform's 3D view draws every IFC element as runs of triangles in batches (viewer3d.js / ifc-model.js: bt.positions, bt.indices, bt.elems {ids, t0, tn, v0, vn}),
  * already carrying each element's IFC placement and its model's placement, Y up, metres. The bed is Z up, millimetres, so a scene point (x, y, z) is (x, −z, y) × 1000
  * on the bed: a proper turn (volumes keep their sign), the same as the Collada export's.
  *

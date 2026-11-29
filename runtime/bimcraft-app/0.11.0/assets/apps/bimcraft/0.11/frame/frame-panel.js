@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * frame-panel.js — the frame analysis panel both apps show (0.6 LC.4; DetailCraft's Analysis tab, BimCraft's Analysis
+ * frame-panel.js — the frame analysis panel both apps show (0.6 LC.4; DetailCraft's Analysis tab, World BIM Platform's Analysis
  * panel): model assumptions, load cases and combinations, loads on the selected members, Run, results in a table and on
  * the model, the report (PDF, CSV) and the model as a CraftScript file for PartCraft's frame3d. An analysis aid, not a
  * code check — the panel says so first. Imports only the other lib/frame modules: the page's DOM helper, words and model
@@ -27,7 +27,7 @@
  *     live: { frameLive }   (0.8 round 3, EG.29) a Live switch: after an edit the frame is solved again, the answer shown when it is still wanted (study/live.js)
  *     concrete: true                                               (0.8 SU.1056) the app lets people set up concrete sections and floors: the Concrete and Seismic blocks show
  *     sections() → [{ name, A, Iy, Iz }]                           the sections the drawn members use (Concrete block); problems(list) → the checks' problems for the app's ⚠ panel
- *     floorLoads: true                                             (0.9 SU.1056, BimCraft) the Loads block also takes a pressure on every slab ({ type: 'floor', p }); the app's frame builder turns it into area loads (plate-bim.js floorLoadCases)
+ *     floorLoads: true                                             (0.9 SU.1056, World BIM Platform) the Loads block also takes a pressure on every slab ({ type: 'floor', p }); the app's frame builder turns it into area loads (plate-bim.js floorLoadCases)
  *     fem: { modal(model, { n, bending, masses }) → out, modeSolution(sol, out, k) → { sol, key }, note, dyn: DYN }   (0.9 SU.908, optional) the finite element engine (lib/fem/frame-fem.js, imported by the app): the Finite elements block shows natural frequencies, periods, effective modal masses and each mode on the model
  *     len: { text(mm), num(mm), mark(), point([x, y, z]), small(mm), smallMark(), parse(text) → mm | NaN }   (0.9 GH.3-A, optional) the app's one
  *               display unit: load positions (shown and typed), points, deflections, floor heights and drifts follow it. Without it (DetailCraft)

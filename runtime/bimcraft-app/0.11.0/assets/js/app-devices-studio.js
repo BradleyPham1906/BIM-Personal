@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * app-devices-studio.js — the two missing browser doors for 3D mice and MIDI controllers inside CadCraft Studio's own window
+ * app-devices-studio.js — the two missing browser doors for 3D mice and MIDI controllers inside World BIM Platform Studio's own window
  * (0.8 ID.8, session `render_PART_4`; plan docs/spikes/studio-devices.md § 3). DOM-free: everything it touches comes in `win`.
  *
  * Studio's web views on Linux (WebKitGTK) and macOS (WKWebView) have no WebHID and no Web MIDI, so the page layer

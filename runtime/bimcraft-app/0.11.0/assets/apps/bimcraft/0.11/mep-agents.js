@@ -45,7 +45,7 @@ const messages = {
 };
 
 export function mepTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in BimCraft.', { next: ['Open a model, then call this tool again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then call this tool again.'] }); return ed; };
   const W = () => { const ed = E(); return new ModelWriter(ed.W, ed.api, ed.mid); };
   const edit = async (label, op) => { try { return await env.apply(label, op); } catch (e) { throw new ToolError(e?.key ? 'invalid_argument' : 'failed', String(e?.key || e?.message || e), { next: [] }); } };
   const segOut = (s) => ({ run: s.run, from: s.a, to: s.b, lengthM: r2(s.length), flowLps: r2(s.flow * 1000), velocityMs: r2(s.V), frictionPaPerM: r2(s.rate), lossPa: r1(s.dp), size: s.size, status: s.status, needs: s.need ?? undefined });

@@ -75,7 +75,7 @@ export function shellsInSeries(eps1, Cr, n) {
   const z = Math.pow((1 - eps1 * Cr) / (1 - eps1), n);
   return (z - 1) / (z - Cr);
 }
-/** Neutral entities for a drawing host (CadCraft draws them): shell circle, tube circles, pass lane and tags. Units of the layout (m); scale to mm with `scale`. */
+/** Neutral entities for a drawing host (World BIM Platform draws them): shell circle, tube circles, pass lane and tags. Units of the layout (m); scale to mm with `scale`. */
 export function tubeSheetEntities(lay, { Ds, do: d0, scale = 1000, tag = '' }) {
   const E = [{ type: 'circle', layer: 'HX-SHELL', cx: 0, cy: 0, r: Ds / 2 * scale }];
   for (const t of lay.tubes) E.push({ type: 'circle', layer: 'HX-TUBES' + (lay.passes > 1 ? '-P' + (t.pass + 1) : ''), cx: t.x * scale, cy: t.y * scale, r: d0 / 2 * scale });

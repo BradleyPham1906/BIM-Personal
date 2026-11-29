@@ -260,7 +260,7 @@ function assemble(content, W, H, title, xobj = []) {
     null,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-    `<< /Title ${t} /Producer (BimCraft) >>`,   // i18n-ignore: PDF metadata (the program's name)
+    `<< /Title ${t} /Producer (World BIM Platform) >>`,   // i18n-ignore: PDF metadata (the program's name)
     ...extra,
   ];
   const parts = [], offs = [];

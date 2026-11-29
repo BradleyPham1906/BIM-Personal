@@ -167,7 +167,7 @@ export function mountDrawWire(ctx) {
     viewer: () => ST.viewer, models: () => models, host: () => (ST.mode === 'ifc' ? cur() : null), editor: () => (ST.mode === 'ifc' ? ST.editor : null), modelUi: ST.modelUi,
     entryOf, nameOfKey, results: () => ST.clashRes, rerun: runClash, status: (m, bad) => status(m, bad), control: fileHost.control,
     show: (keys) => { ST.viewer.vis.isolate(keys, { ghost: true }); ST.viewer.applyVisibility(); ST.viewer.select(keys); afterPick(); showMany(); ST.viewer.frameKeys(keys); treeView.sync(); },
-    addIssue: ({ title, description }) => { ST.issues.push({ guid: newGuid(), title, status: 'Open', type: 'Issue', author: authorOf() || 'BimCraft', created: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'), description, comments: [], viewpoints: [] }); renderIssues(); },   // i18n-ignore: BCF values
+    addIssue: ({ title, description }) => { ST.issues.push({ guid: newGuid(), title, status: 'Open', type: 'Issue', author: authorOf() || 'World BIM Platform', created: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'), description, comments: [], viewpoints: [] }); renderIssues(); },   // i18n-ignore: BCF values
   });
   if (ST.modelUi) installAgents(ST.modelUi, {
     control: fileHost.control,
@@ -197,7 +197,7 @@ export function mountDrawWire(ctx) {
       const H = await renderHooks();
       let saved = H.saved;
       return { scene: H.scene, viewSize: () => ({ w: ui.canvas.clientWidth, h: ui.canvas.clientHeight }), settings: () => { try { saved = JSON.parse(localStorage.getItem('bimcraft.render') || 'null'); } catch { /* the last one read */ } return saved; },
-        fileBase: () => (ST.ifcName || 'model').replace(/\.ifc$/i, ''), download: (blob, name) => fileHost.download(blob, name, blob.type || 'image/png'), appName: 'BimCraft' };
+        fileBase: () => (ST.ifcName || 'model').replace(/\.ifc$/i, ''), download: (blob, name) => fileHost.download(blob, name, blob.type || 'image/png'), appName: 'World BIM Platform' };
     },
     download: (blob, name, type) => fileHost.download(blob, name, type),
     undo: async () => { if (ST.coreCommands) ST.coreCommands.execute('undo'); else ui.undo.click(); },

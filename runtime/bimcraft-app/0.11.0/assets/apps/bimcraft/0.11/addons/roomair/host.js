@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * host.js — the BimCraft side of the Room air add-on (0.11 SU.1812, su-finish-11 lane cfd). Reads only; it writes nothing into the model.
+ * host.js — the World BIM Platform side of the Room air add-on (0.11 SU.1812, su-finish-11 lane cfd). Reads only; it writes nothing into the model.
  *
  *   detect(api) → the host, or null when the add-on API has no rooms (model.roomPlans, API 1.4)
  *   host.rooms() → [{ name, poly mm, area m², height mm (the median height of the walls on its edge), z, storey (GlobalId) }]
- *   host.terminals(room) → [{ kind, x, y, z, w, d, h?, rot, flowLps, T, rh, name, guid, from }]   the diffusers, grilles and fan coils BimCraft placed
+ *   host.terminals(room) → [{ kind, x, y, z, w, d, h?, rot, flowLps, T, rh, name, guid, from }]   the diffusers, grilles and fan coils World BIM Platform placed
  *       (mep.equipment(): CadCraft_MepEquipment) whose plan point lies in the room on its level. The airflow is the element's CadCraft_MepCalc AirflowLps (the
  *       one the duct calculation reads; 0 when not set, and the panel says so). A diffuser or grille is a supply or a return from its duct system; the supply
  *       air temperature and humidity are not in the model, so the panel fills its own defaults and says so.

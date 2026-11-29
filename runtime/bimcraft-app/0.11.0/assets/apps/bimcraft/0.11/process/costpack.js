@@ -73,8 +73,8 @@ export function takeoffPack(cap, meta = {}) {
     rates[key] = { mat: Math.round(purchased * 1e4), lab: 0, components: { 'Purchased equipment': { mat: Math.round(purchased * 1e4), lab: 0 }, ['Installation (Lang factor ' + lang + ')']: { mat: 0, lab: Math.round(install * 1e4) } } };
   }
   return { format: 'takeoffcraft-pack', version: 1, id, packVersion: '0.1.0', name: str(meta.name || 'Process equipment estimate', 80), trade: 'Process equipment',
-    description: 'Equipment from a CadCraft process cost estimate (correlations of Turton et al. and Lang factors). The costs are in the sample block; install it only if you accept them as a class 4–5 estimate.',
-    author: 'CadCraft process calculators', license: 'CC0-1.0', status: 'starter', csi: [],
+    description: 'Equipment from a World BIM Platform process cost estimate (correlations of Turton et al. and Lang factors). The costs are in the sample block; install it only if you accept them as a class 4–5 estimate.',
+    author: 'World BIM Platform process calculators', license: 'CC0-1.0', status: 'starter', csi: [],
     sources: [{ id: 'turton', title: 'Turton, Bailie, Whiting, Shaeiwitz, Analysis, Synthesis and Design of Chemical Processes, Appendix A (cost correlations; constants not yet checked against the book)' }, { id: 'lang', title: 'Lang factors, Peters and Timmerhaus, Plant Design and Economics for Chemical Engineers' }],
-    items, samples: { label: str(meta.label || 'CadCraft process cost estimate', 200), region: str(meta.region || 'USA', 120), date, currency: /^[A-Z]{3}$/.test(meta.currency || '') ? meta.currency : 'USD', rates } };
+    items, samples: { label: str(meta.label || 'World BIM Platform process cost estimate', 200), region: str(meta.region || 'USA', 120), date, currency: /^[A-Z]{3}$/.test(meta.currency || '') ? meta.currency : 'USD', rates } };
 }

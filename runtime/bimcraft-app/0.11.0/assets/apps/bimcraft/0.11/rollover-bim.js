@@ -3,7 +3,7 @@
  * rollover-bim.js — rollover information on the plan (0.10 BK.33, session bk-r3-shell-10): rest the pointer on a wall, a door, a
  * window, a room or a dimension, WITHOUT picking it, and read its type, its level, its size, and whether a wall is straight or skew.
  * The mechanism (when to ask, the tooltip beside the pointer, when it goes) is the shell's tooltip engine: window.ccTooltips.hover
- * (assets/js/app-tooltips.js; every tooltip is a Bootstrap tooltip). This file is BimCraft's thin adapter: the hit test is the
+ * (assets/js/app-tooltips.js; every tooltip is a Bootstrap tooltip). This file is World BIM Platform's thin adapter: the hit test is the
  * plan's own (PlanView.hit, the one a click uses) and the numbers come from the plan's data (model-ops.js snapshotModel).
  *
  *   wallShape(walls, wall)   → { kind: 'curved' | 'straight' | 'skew', deg }   DOM-free. Straight = square to the main direction of

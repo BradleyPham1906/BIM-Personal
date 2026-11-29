@@ -5,7 +5,7 @@
  * import-free. The one copy that is edited is lib/layout/; `node tools/layout/sync.mjs` copies it into bimcraft/dev/layout/
  * and cadcraft/dev/layout/ (`--check` fails on drift).
  *
- * The file follows CivilCraft's point files (civilcraft/dev/points.js) and CadCraft's EXPORTPOINTS (ptexport.js, 0.6 DF.7),
+ * The file follows CivilCraft's point files (civilcraft/dev/points.js) and World BIM Platform's EXPORTPOINTS (ptexport.js, 0.6 DF.7),
  * whose writer this is — bin/test-layout.mjs checks that formatPoints here writes the same bytes as ptexport.js for the
  * same points: one point per line, CRLF, 3 decimals, an empty Z when there is none, a description in double quotes when
  * it holds the delimiter or a quote, columns P point, N northing (y), E easting (x), Z elevation, D description.

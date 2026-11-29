@@ -16,7 +16,7 @@
     }
   ],
   "description": "A test part and a ladder of exposures for finding the right exposure for your resin and printer: one file for each exposure, in a zip.",
-  "author": "CadCraft",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "default": "off"
 }

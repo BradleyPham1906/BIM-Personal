@@ -2,7 +2,7 @@
 /**
  * compare.js — Compare with model (0.10 SU.1809): the distance from every scan point to the model's SURFACE, in tolerance bands, and a
  * report per element. DOM-free, no app imports. The model arrives as plain triangles (a thin adapter per app turns its elements into
- * them), so BimCraft's IFC, a mesh from ModelCraft or a made-up test model all use this one comparison.
+ * them), so World BIM Platform's IFC, a mesh from ModelCraft or a made-up test model all use this one comparison.
  *
  *   await compareWithModel({ cloud | points, model, offset, tol, bands, maxDist, budget, minPoints, signal, progress }) → report
  *     cloud     an open engine cloud (openCloud); its nodes are read at full detail, thinned evenly to `budget` points; or

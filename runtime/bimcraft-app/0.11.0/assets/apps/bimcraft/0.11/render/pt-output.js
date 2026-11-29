@@ -9,7 +9,7 @@
  *   exrChannels(layers) → [{name, type 'float', data}]   every layer as linear ACEScg (AP1) floats: R G B (the picture as
  *     rendered: no exposure, white balance or grade — an EXR stays scene-referred), the render elements (albedo.RGB,
  *     N.XYZ, Z, diffuse_direct.RGB … emission.RGB, objectId, materialId) and each light group (light_<key>.RGB)
- *   exrBytes(layers, meta) → Uint8Array          one-part EXR, ZIP compression, ACEScg chromaticities, CadCraft attributes
+ *   exrBytes(layers, meta) → Uint8Array          one-part EXR, ZIP compression, ACEScg chromaticities, World BIM Platform attributes
  *   writeRenderFile(layers, settings, meta) → Uint8Array   the .ccrender file: a stored ZIP of render.json (format, version, size,
  *     samples, groups, settings incl. the mix and the post) and layers.exr (every layer as Σ values + the sample counts, so
  *     reopening gives back exactly the buffers the dialog mixes and grades)
@@ -95,7 +95,7 @@ export function exrBytes(L, meta = {}, { raw = false } = {}) {
     width: L.w, height: L.h, channels: exrChannels(L, { raw }), compression: 'zip',
     attributes: {
       chromaticities: { type: 'chromaticities', value: ACESCG },
-      'cadcraft.app': { type: 'string', value: String(meta.app || 'CadCraft') },
+      'cadcraft.app': { type: 'string', value: String(meta.app || 'World BIM Platform') },
       'cadcraft.samples': { type: 'int', value: Math.round(meta.samples || 0) },
     },
   });
@@ -104,7 +104,7 @@ export function exrBytes(L, meta = {}, { raw = false } = {}) {
 // ---- the .ccrender file ----
 export function writeRenderFile(L, settings, meta = {}) {
   const json = {
-    format: RENDER_FORMAT, version: RENDER_VERSION, app: meta.app || 'CadCraft', created: meta.created || null,
+    format: RENDER_FORMAT, version: RENDER_VERSION, app: meta.app || 'World BIM Platform', created: meta.created || null,
     w: L.w, h: L.h, samples: meta.samples || 0, elements: L.nElements || 0, stride: L.stride || 0,
     groups: (L.groups || []).map((g) => ({ kind: g.kind, name: g.name || '' })), exposure: L.exposure || 0, wb: L.wb || [1, 1, 1], settings,
   };

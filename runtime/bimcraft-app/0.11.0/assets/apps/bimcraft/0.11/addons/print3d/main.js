@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — the 3D Print add-on for BimCraft (roadmap PS.7; docs/PRINTSTAGE-HOST-CONTRACT.md) on the shared add-on API: a "Print stage" tab in the right panel and a
+ * main.js — the 3D Print add-on for World BIM Platform (roadmap PS.7; docs/PRINTSTAGE-HOST-CONTRACT.md) on the shared add-on API: a "Print stage" tab in the right panel and a
  * toolbar button. The IFC elements the person picks (or everything shown) lie on the printer's bed beside the model and go to the printer through the same slicer and
- * printer add-ons as ModelCraft and PartCraft. Everything loads on first use; BimCraft's own code is not changed. print-host.js and bodies.js are this app's side,
+ * printer add-ons as ModelCraft and PartCraft. Everything loads on first use; World BIM Platform's own code is not changed. print-host.js and bodies.js are this app's side,
  * lib/printstage's copy in printstage/ the rest. The 3D view is the page's Viewer3D, found on its canvas (as the Point clouds add-on finds it).
  */
 const MORE = [{ addon: 'slicer-kiri', engine: 'kiri', name: 'Kiri:Moto' }, { addon: 'slicer-prusaslicer', engine: 'prusaslicer', name: 'PrusaSlicer' }, { addon: 'slicer-orcaslicer', engine: 'orcaslicer', name: 'OrcaSlicer' }];

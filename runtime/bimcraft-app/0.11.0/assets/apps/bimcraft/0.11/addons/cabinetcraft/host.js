@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * hosts/bim.js — the BimCraft adapter of CabinetCraft (copied to bimcraft/dev/addons/cabinetcraft/host.js by tools/cabinetcraft/sync.mjs). 0.8 DC.117, session `cabinetcraft_hosts`.
+ * hosts/bim.js — the World BIM Platform adapter of CabinetCraft (copied to bimcraft/dev/addons/cabinetcraft/host.js by tools/cabinetcraft/sync.mjs). 0.8 DC.117, session `cabinetcraft_hosts`.
  *
- * What BimCraft does with the cabinets: they become BIM ELEMENTS in the open model — one IfcFurniture per cabinet, filler and end panel (IFC2X3: IfcFurnishingElement), one
+ * What World BIM Platform does with the cabinets: they become BIM ELEMENTS in the open model — one IfcFurniture per cabinet, filler and end panel (IFC2X3: IfcFurnishingElement), one
  * IfcBuildingElementProxy per countertop piece — standing on the storey the room came from, each with a solid body of one extruded prism per panel and a CabinetCraft property set (number,
  * template, run, size, elevation, material, job). The room comes from the model: "Use this room" lists the rooms the walls enclose (the ones touching the walls you selected first), and the
  * doors and windows near the room's edge become the job's openings. One placement is ONE undo step (`api.model.write`); placing again replaces the job's elements. The plan is also put on the
  * storey's plan view as drafting lines (`api.drafting.put`, API 1.4, one undo step). The schedule is read BACK from the model's elements, and a check compares it with the job.
- * What BimCraft cannot do: G-code (a CAM export is PartCraft's), and elevations/sections of the cabinets are BimCraft's own views of the elements (the job's own set is saved as HTML).
+ * What World BIM Platform cannot do: G-code (a CAM export is PartCraft's), and elevations/sections of the cabinets are World BIM Platform's own views of the elements (the job's own set is saved as HTML).
  * detect(api, { t }) → the host descriptor, or null when the api cannot write into a model (no api.model.write).
  */
 import { ids } from '../../ifc-util.js';

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — the Scan to BIM add-on (0.9 SU.1132, session `scan-bim-09`): floors, walls, doors and windows PROPOSED from a point cloud already open in BimCraft (the Point clouds
+ * main.js — the Scan to BIM add-on (0.9 SU.1132, session `scan-bim-09`): floors, walls, doors and windows PROPOSED from a point cloud already open in World BIM Platform (the Point clouds
  * add-on's), each with its measured distance from the scanned points. Nothing changes the model until the person accepts; Accept draws the ticked proposals as ONE undo step.
  * The engine is lib/engine.js (DOM-free, tested in Node on synthetic clouds); the host adapter (host.js) reads the cloud and writes the model.
  * Panel: Cloud → Find floors → pick a floor (floor and ceiling heights can be typed) → Propose → table of proposals (tick, edit, reject) → Show on plan / Accept / Reject.

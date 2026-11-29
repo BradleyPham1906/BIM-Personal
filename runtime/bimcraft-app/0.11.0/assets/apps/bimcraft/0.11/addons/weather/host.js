@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * host.js — the Weather files add-on's adapter for BimCraft (copied from tools/weather/src/weather/hosts/bimcraft.js by tools/weather/sync.mjs).
+ * host.js — the Weather files add-on's adapter for World BIM Platform (copied from tools/weather/src/weather/hosts/bimcraft.js by tools/weather/sync.mjs).
  * 0.11 WX.5. Where the model stands = IfcSite's latitude and longitude (ifc-geo.js readGeoref; a map-projected file gives no latitude here, so
  * the person types the place). Two actions: the station's design figures into Heating and cooling loads (energy-bim-ui.js setEnergyInputs:
  * winter outside temperature = the 99.6 % figure, summer = the 0.4 % figure, degree-days at 18.3 °C, ground = the station's ground figure), and

@@ -3,7 +3,7 @@
  * model-schedule.js — the live schedules of what was drawn (0.5 part 3, BM.7): doors, windows, walls by type, rooms. No
  * DOM: bin/test-bimcraft.mjs --model runs it in Node. Built from the same reading the tools use (model-ops.js
  * snapshotModel + the levels' room loops), so they change with every edit; the CSV goes through ifc-qto.js tableCsv like
- * every other BimCraft table.
+ * every other World BIM Platform table.
  *
  *   schedules(snap, loops, { fmtLen, fmtArea, t, unit }) → { doors, windows, walls, rooms }, each { head: [labels], rows: [[cells]],
  *     total: [cells] | null, nums: [[numbers]] } — cells are text in the chosen units; nums the same rows in mm / mm² for tests
@@ -11,7 +11,7 @@
  *   the walls schedule states gross, deductions and net side area and carries `note` (the measuring rule) and `rule` (its id)
  *   sideOf(wall) → mm² | null: the gross face of a shaped wall (quantity-schedules.js grossSideReader); none = length × height
  *   measure (0.10 BK.42): { rules: { quantity: methods.js methodRule in mm² }, cuts: junctions.js junctionCuts, note(quantity) } from
- *     quantity-schedules.js measureCtx: the project's measurement method. None = the CadCraft default, measured as before.
+ *     quantity-schedules.js measureCtx: the project's measurement method. None = the World BIM Platform default, measured as before.
  *   countBy 'reported' (default) leaves out walls reported as another class (0.9 D8.12-C: snap.reported); 'drawn' counts them as drawn
  */
 import { loopAt } from './model-rooms.js';

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * cadents.js — the job as CAD drawing content for CadCraft (0.8 DC.117, session `cabinetcraft_hosts`): the plan, the elevation of every run, the section of every
- * distinct cabinet, the cabinet schedule, the cut list and the nested sheets, as plain CadCraft entities (cadcraft/dev/doc.js shapes: line, poly, text, dim, insert,
- * hatch) on named layers, with one BLOCK per cabinet type in the elevations. DOM-free, pure: the CadCraft adapter only does `doc.add`.
+ * cadents.js — the job as CAD drawing content for World BIM Platform (0.8 DC.117, session `cabinetcraft_hosts`): the plan, the elevation of every run, the section of every
+ * distinct cabinet, the cabinet schedule, the cut list and the nested sheets, as plain World BIM Platform entities (cadcraft/dev/doc.js shapes: line, poly, text, dim, insert,
+ * hatch) on named layers, with one BLOCK per cabinet type in the elevations. DOM-free, pure: the World BIM Platform adapter only does `doc.add`.
  *
  *   cadSheets(build, { t, list, nest, est, unit }) → { layers: { NAME: { color, linetype?, lineweight? } }, blocks: [{ name, base, entities }],
  *                                                     sheets: [{ id, title, w, h, entities }] }
@@ -21,7 +21,7 @@ export const LAYERS = {
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const rad = (d) => (d * Math.PI) / 180;
 
-/** One drawing-list entity → the CadCraft entities it becomes (a fill adds a hatch under the outline). */
+/** One drawing-list entity → the World BIM Platform entities it becomes (a fill adds a hatch under the outline). */
 export function toCad(e, { layer = null } = {}) {
   const out = [];
   if (e.dimPart) return out;   // dimensions are real dimension entities (below), not the lines and text that draw them in the SVG

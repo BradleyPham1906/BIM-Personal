@@ -2,7 +2,7 @@
 /**
  * network.js — a duct (or pipe) network from one source to many terminals, found with route.js (0.10 MEP.1, suggestion #1556).
  * DOM-free and app-free: a host gives it ports, boxes and a sizing rule, and gets back centre lines with a section each, ready to
- * be drawn as runs. The host's run model makes the fittings (BimCraft's mepLayout: an elbow at a corner, a tee where a run ends
+ * be drawn as runs. The host's run model makes the fittings (World BIM Platform's mepLayout: an elbow at a corner, a tee where a run ends
  * on another run's line, a reducer where two runs of different sizes meet end to end).
  *
  * How it goes: the terminal farthest from the source is reached first, and that route is the MAIN. Every other terminal is
@@ -17,7 +17,7 @@
  *     source    { p: [x, y, z] mm, out: unit axis vector, section? }        section = { shape: 'rect'|'round'|'oval', w, h } mm
  *     terminals [{ id, p, out, flow, section? }]   flow in the host's unit (only sums and the sizing rule use it)
  *     obstacles [{ min, max, id? }]                 boxes in the same frame (mm)
- *     sizeFor(flow) → section                       the host's sizing rule (BimCraft: equal friction, ductForFlow)
+ *     sizeFor(flow) → section                       the host's sizing rule (World BIM Platform: equal friction, ductForFlow)
  *     clearance mm kept from every obstacle (default 25), on top of the duct's own half size
  *   → { ok, runs: [{ role: 'main'|'branch', path, points, section, flow, start: 'source'|'tee'|'joint', end: 'terminal'|'joint',
  *        terminal (id) | null, host (path index of the main, for a branch) }],
@@ -38,7 +38,7 @@ export const bendRadiusOf = (s) => (s.shape === 'round' ? 1.5 * s.w : sectionMax
 const halfOf = (s) => [sectionMax(s) / 2, sectionMax(s) / 2, (s.shape === 'round' ? s.w : Number(s.h) || s.w) / 2];
 const sameSec = (a, b) => a.shape === b.shape && Math.abs(a.w - b.w) < 0.5 && Math.abs((a.h || a.w) - (b.h || b.w)) < 0.5;
 const fits = (small, big) => small.w <= big.w + 0.5 && (small.h || small.w) <= (big.h || big.w) + 0.5;
-/** the tee's half lengths as BimCraft's mepLayout makes them: m along the host, mb along the branch */
+/** the tee's half lengths as World BIM Platform's mepLayout makes them: m along the host, mb along the branch */
 const teeHalf = (host, br) => ({ m: Math.max(25, 0.5 * sectionMax(br) + 0.25 * sectionMax(host)), mb: Math.max(25, 0.5 * sectionMax(host) + 0.25 * sectionMax(br)) });
 /** a reducer's length as mepLayout makes it (ducts: 15° a side, at least 150 mm; pipes: the bigger size, at least 38) */
 const reducerLen = (a, b, pipe) => (pipe ? Math.max(38, Math.max(sectionMax(a), sectionMax(b)))

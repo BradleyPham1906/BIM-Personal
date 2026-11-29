@@ -235,6 +235,6 @@ export function nozzleLoads(analysis, node, limit = null) {
   if (limit && out.thermal) { const F = Math.hypot(...out.thermal.slice(0, 3)), M = Math.hypot(...out.thermal.slice(3)); out.check = { F, M, ok: (!limit.F || F <= limit.F) && (!limit.M || M <= limit.M) }; }
   return out;
 }
-/** Plant run (BimCraft `plant` shape: { points, size, valves }) → spec skeleton; the caller adds material, temperatures and supports. */
+/** Plant run (World BIM Platform `plant` shape: { points, size, valves }) → spec skeleton; the caller adds material, temperatures and supports. */
 export const fromPlantRun = (run, extra = {}) => ({ points: run.points, size: run.size, ...extra });
 export { memberExtremes };

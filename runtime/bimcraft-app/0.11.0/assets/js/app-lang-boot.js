@@ -1,6 +1,6 @@
 /* i18n-ignore-file — no words of its own: it swaps in the language files the edition ships.
  *
- * app-lang-boot.js — the language of a PACKED page (a browser edition, or an app inside the CadCraft Studio suite).
+ * app-lang-boot.js — the language of a PACKED page (a browser edition, or an app inside the World BIM Platform Studio suite).
  * On the website the server reads the cc_lang cookie and renders the right language. A packed page is rendered once, in
  * English, so this classic script (loaded by devshell/render.php --edition only, right after the #cc-lang catalog and
  * before any module or the shell scripts read it) picks the language in the browser:

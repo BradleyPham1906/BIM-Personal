@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * register.js — registering several scans (0.7 LC.3, session `scans`). No DOM, no three.js: bin/test-register.mjs runs all
- * of it in Node. Canonical here in bimcraft/dev; CadCraft carries a byte-identical copy (`node tools/pointcloud/sync.mjs`).
+ * of it in Node. Canonical here in bimcraft/dev; World BIM Platform carries a byte-identical copy (`node tools/pointcloud/sync.mjs`).
  * Everything is JavaScript (the Rust E57 crate, RS.7, is not built).
  *
  * A scan keeps its points exactly as read. Registering gives each scan ONE transform — a rigid 4 × 4 matrix, row-major

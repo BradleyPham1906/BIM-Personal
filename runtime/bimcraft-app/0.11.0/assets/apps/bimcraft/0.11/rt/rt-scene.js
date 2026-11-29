@@ -2,7 +2,7 @@
 /**
  * rt-scene.js — the apps' plain render scene as a three.js scene for the real-time view (0.7 RT.2, session `realtime`).
  * Canonical in modelcraft/dev/rt/ (tools/rt/sync.mjs). Takes the same plain scene the renderer and the path tracer take
- * (render/render-core.js header; ModelCraft render-mc.js, BimCraft render-bim.js), so all three draw one model.
+ * (render/render-core.js header; ModelCraft render-mc.js, World BIM Platform render-bim.js), so all three draw one model.
  *
  *   buildScene(THREE, plain, settings, preset, {backend, renderer, TSL, skyUp}) → {
  *     scene, camera, sun, lamps, bounds: {c, R, up}, items: n,

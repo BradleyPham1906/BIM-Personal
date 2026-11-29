@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * scan-progress-ui.js — "Compare the scan with the model" (0.8 EG.39, BimCraft half). While a point cloud is open beside an IFC, the panel
+ * scan-progress-ui.js — "Compare the scan with the model" (0.8 EG.39, World BIM Platform half). While a point cloud is open beside an IFC, the panel
  * judges every element against the scan (scan-progress.js), shows a table you can filter and click, colours the model by what was seen,
  * says how far behind or ahead of the 4D schedule the site is on the 4D day, puts the elements behind schedule in Problems, and saves a CSV.
  * The markup side (permit comments and progress notes) stays a column a person moves; nothing here writes into the IFC.

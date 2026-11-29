@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * wall-finishes.js: finishes on the faces of raw walls in BimCraft (0.10 BK.25, BK.26, BK.27, BK.28, BK.130; session bim-finishes-10). No DOM:
+ * wall-finishes.js: finishes on the faces of raw walls in World BIM Platform (0.10 BK.25, BK.26, BK.27, BK.28, BK.130; session bim-finishes-10). No DOM:
  * lib/finishes/test/adapter.test.mjs runs it in Node. A thin adapter over lib/finishes (dev/finishes/lib/, byte copies: node lib/finishes/sync.mjs bimcraft).
  * The rules (faces, zones, build-ups, tile set-out, quantities, the covering description) are the library's; this file reads the model into its plain rows
  * and writes the answer back. It uses the wall solver's own outlines (model-walls.js wallOutlines, which is lib/walls) to find where a face really starts and
@@ -13,7 +13,7 @@
  *   the elements   one IfcCovering (CLADDING) per zone, made from the document by syncWallFinishCoverings(w): each related to its wall by
  *                  IfcRelCoversBldgElements, with a Body of one extruded rectangle for each piece the finish covers (openings and zones laid over it left out),
  *                  property set CadCraft_WallFinish (Type, Zone, Face, Kind, Wall, Layers, Signature), Pset_CoveringCommon.Reference, Qto_CoveringBaseQuantities
- *                  (Width = the build-up, GrossArea, NetArea). The elements are DERIVED: a program that only reads the IFC sees the finishes; BimCraft remakes
+ *                  (Width = the build-up, GrossArea, NetArea). The elements are DERIVED: a program that only reads the IFC sees the finishes; World BIM Platform remakes
  *                  them from the document whenever it changes and (the host's one line, see the log) whenever a wall changes.
  *
  *   readWallFinishes(w) → document (empty when the file has none)

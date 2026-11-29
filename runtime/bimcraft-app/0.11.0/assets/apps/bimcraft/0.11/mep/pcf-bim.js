@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * mep/pcf-bim.js — PCF piping component files in and out of BimCraft's pipe runs (0.8 IND.4). No DOM: bin/test-interop.mjs runs it in Node.
+ * mep/pcf-bim.js — PCF piping component files in and out of World BIM Platform's pipe runs (0.8 IND.4). No DOM: bin/test-interop.mjs runs it in Node.
  * The file format is the shared ../interop/pcf.js copy (lib/interop, tools/interop/sync.mjs bimcraft); this file knows the runs.
  *
  *   exportPcf(runs, {perLine}) → { text, model, problems }

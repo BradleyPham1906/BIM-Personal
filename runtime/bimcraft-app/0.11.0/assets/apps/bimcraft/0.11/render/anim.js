@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * anim.js — an animation on a timeline (0.6 LC.10; 0.7 AN.1 any property, curves, cycles, clips): a camera path, object
- * keyframes and property tracks, played in the view and rendered to video frame by frame. Shared by ModelCraft and BimCraft:
+ * keyframes and property tracks, played in the view and rendered to video frame by frame. Shared by ModelCraft and World BIM Platform:
  * canonical in modelcraft/dev/render/, byte-identical copy in bimcraft/dev/render/ (node tools/render/sync.mjs). DOM-free and
  * import-free, so Node tests drive it as the page does. Owner from 0.7: session `anim` (render's hand-over).
  *

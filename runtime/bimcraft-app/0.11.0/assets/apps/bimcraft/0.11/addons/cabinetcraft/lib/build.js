@@ -2,7 +2,7 @@
 /**
  * build.js — from a laid-out job to everything the shop needs: the parts of every cabinet, filler and end panel, the fronts as
  * they are drawn, the drilling, the hardware (0.8 DC.117, session `cabinetcraft_addon`). DOM-free. It adds to the shared cabinet
- * model (model.js, hardware.js: the CadCraft Cabinets add-on's, frameless 32 mm) three things the designer workflow needs:
+ * model (model.js, hardware.js: the World BIM Platform Cabinets add-on's, frameless 32 mm) three things the designer workflow needs:
  *
  *   FACE FRAME   the carcass is made with a shallower depth (the frame takes `ff.t` of it); a frame of stiles and rails goes on the
  *                front; doors and drawer fronts are overlay (`ff.overlay` over the frame opening, `ff.gap` between doors, and half the

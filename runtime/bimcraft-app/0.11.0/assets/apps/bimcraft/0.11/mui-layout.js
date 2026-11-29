@@ -71,7 +71,7 @@ export function mountMuiLayout(ctx) {
     applyLayout();
   };
 
-  /** Fit the plan below BimCraft's toolbar and the model bar, which sit over its top. */
+  /** Fit the plan below World BIM Platform's toolbar and the model bar, which sit over its top. */
   function fitPlan() {
     if (!MS.pv) return;
     MS.pv.resize();   // the pane may just have changed size (Split / Plan)

@@ -95,7 +95,7 @@ export function mountStructure(ctx) {
     const topics = openingTopics(S.open, {
       title: (r) => t('mep.st.bcf.title', { n: r.n, size: sizeText(r), what: ctx.nameOfKey(r.element) }),
       description: (r) => t('mep.st.bcf.desc', { run: t(r.kind === 'duct' ? 'mep.run.duct' : 'mep.run.pipe') + ' ' + r.sizeLabel + ' ' + systemLabel(r.kind, r.system), size: sizeText(r), ins: Math.round(r.insulation), gap: Math.round(r.gap), level: levelName(r.storey), x: Math.round(r.at[0]), y: Math.round(r.at[1]), z: Math.round(r.at[2]) }),
-      author: ctx.author?.() || 'BimCraft', now, guidOf, worldOf: (r) => r.world.map((x) => x / 1000), newGuid,   // i18n-ignore: author fallback written into the file
+      author: ctx.author?.() || 'World BIM Platform', now, guidOf, worldOf: (r) => r.world.map((x) => x / 1000), newGuid,   // i18n-ignore: author fallback written into the file
     });
     const bytes = await writeBcf({ topics, file: { name: ctx.fileName() } });
     ctx.download(base() + '-openings.bcf', bytes, 'application/octet-stream');

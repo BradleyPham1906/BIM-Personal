@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — layer names, linetype names and file-format text: what CAD programs show, not the app's words. */
 /**
- * plan-cad.js — BimCraft's drawings as DWG and DXF, at true size (SU.1994: "add DXF export of sheets and views, with layers kept
+ * plan-cad.js — World BIM Platform's drawings as DWG and DXF, at true size (SU.1994: "add DXF export of sheets and views, with layers kept
  * and text and dimensions as native entities, and DWG"). DOM-free: model-ui.js (the plan's Save as DWG or DXF), res-ui.js (the
  * drawing set's) and plan-export.js (headless, `cadcraft plot model.ifc plan.dwg`) use it; bin/test-plan-cad.mjs checks it.
  *
@@ -15,7 +15,7 @@
  * in the model's own place, in millimetres (inches for a feet-and-inches model), one layer per kind of line (CAD_LAYERS, with
  * colour, lineweight and linetype), solid fills as solid HATCH, door swings as real arcs, text as TEXT (Arial; Arial Bold for room
  * names and grid tags) at the height it prints at on paper times the scale, and dimensions as real aligned DIMENSIONs (their
- * points, the text BimCraft shows, the unnamed *D block that draws them, and a Standard dimension style sized for that scale).
+ * points, the text World BIM Platform shows, the unnamed *D block that draws them, and a Standard dimension style sized for that scale).
  * A view's pen overrides keep their colour (true colour), weight and dash. A set puts every plan in a row at the plans' own
  * coordinates (the first level where the model is), and the elevations and sections in a row under them, each titled.
  * Not written: pictures, the white masks under door and window symbols (a CAD file has no "white"), a crop region's clip (the
@@ -149,7 +149,7 @@ class CadOut {
   }
   /**
    * An aligned dimension: a, b the measured points (model mm), off how far the dimension line sits from them (model mm, to the
-   * left of a→b), witnesses the points its extension lines start from (default a, b), text what BimCraft shows, hPaper its height.
+   * left of a→b), witnesses the points its extension lines start from (default a, b), text what World BIM Platform shows, hPaper its height.
    * Written as DIMENSION + its *D block, drawn as the plan PDF draws it: line, extension lines (0.8 mm gap, 1.5 mm past), 45°
    * ticks, the text 0.8 mm above the line.
    */

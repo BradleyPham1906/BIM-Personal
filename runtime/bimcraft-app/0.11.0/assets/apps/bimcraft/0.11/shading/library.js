@@ -5,7 +5,7 @@
  * (fetch + crypto.subtle: the page and Node 18+). Everything fetched is untrusted: the item's graph goes through cleanGraph, its
  * pictures are only bytes until the page decodes them.
  *
- *   API                                     '/api/v1/library' (same origin, as BimCraft's and CadCraft's library panels)
+ *   API                                     '/api/v1/library' (same origin, as World BIM Platform's and World BIM Platform's library panels)
  *   listMaterials({fetch, base}) → [{uuid, slug, name, category, version, license, preview_url, item_url, page_url}]
  *   loadMaterial(entry, {fetch}) → {item, pictures: {role: {media, bytes: Uint8Array, file}}}   throws {code: 'not_material' |
  *                                    'bad_graph' | 'sha256' | 'too_big' | 'fetch'}

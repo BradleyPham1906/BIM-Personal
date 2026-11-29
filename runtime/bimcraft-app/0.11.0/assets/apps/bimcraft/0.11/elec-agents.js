@@ -34,7 +34,7 @@ const r1 = (v) => (Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
 const deg = (rad) => r1((rad * 180 / Math.PI + 360) % 360);
 
 export function elecTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in BimCraft.', { next: ['Open a model, then call this tool again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then call this tool again.'] }); return ed; };
   const W = () => { const ed = E(); return new ModelWriter(ed.W, ed.api, ed.mid); };
   const edit = async (label, op) => { try { return await env.apply(label, op); } catch (e) { throw new ToolError(e?.key ? 'invalid_argument' : 'failed', refusal(e), { next: [] }); } };
   const refusal = (e) => ({ 'res.err.elkind': 'That kind is not a device kind. Valid kinds: ' + KINDS.join(', ') + '.', 'res.err.elwall': 'A wall device needs a wall within 600 mm of its point.',

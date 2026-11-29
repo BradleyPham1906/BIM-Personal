@@ -71,7 +71,7 @@ export function isHandoverLocation(s) {
 export async function bundle({ ifc, modelFile = 'model.ifc', name = 'model', schema = '', pictures = [], handover = [], deflate = null, now = new Date() }) {
   const manifest = {
     format: 'cadcraft-project-bundle', version: 1,
-    generator: { name: 'BimCraft' },
+    generator: { name: 'World BIM Platform' },
     project: { name: String(name).slice(0, 255), kind: 'project', exported_at: now.toISOString() },
     model: { file: modelFile, ...(schema ? { schema: String(schema).slice(0, 40) } : {}) },
     stories: [], views: [], layouts: [],

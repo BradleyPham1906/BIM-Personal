@@ -4,7 +4,7 @@
  *   { type: 'line', layer, a: [x, y], b: [x, y] } · { type: 'poly', layer, pts: [[x, y]…], closed } · { type: 'circle', layer, c, r } ·
  *   { type: 'arc', layer, c, r, a0, a1 (radians, counter-clockwise from a0 to a1) } · { type: 'text', layer, at, h, s, ha } ·
  *   { type: 'dim', layer, p1, p2, loc, rot (0 | 90) }
- * CadCraft's host turns them into real entities; the panel draws the same list as its preview. The section is cut through the axis, between
+ * World BIM Platform's host turns them into real entities; the panel draws the same list as its preview. The section is cut through the axis, between
  * the openings (it shows the whole shell).
  */
 import { clipZ } from './geometry.js';

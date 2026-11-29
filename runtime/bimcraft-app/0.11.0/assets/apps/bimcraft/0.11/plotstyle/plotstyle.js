@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * plotstyle.js — plot style tables for the CadCraft drafting app (0.6 DC.14). No DOM: bin/test-cadcraft.mjs runs it in Node.
+ * plotstyle.js — plot style tables for the World BIM Platform drafting app (0.6 DC.14). No DOM: bin/test-cadcraft.mjs runs it in Node.
  *
  * A table is colour-dependent, as a CTB file is: each of the 255 standard colours (ACI) has a pen that says what an object
  * of that colour prints as.

@@ -731,7 +731,7 @@
   "bim.check.ok": "The model has all {n} elements of the job and nothing else.",
   "bim.check.diff": "The model and the job differ: {missing} missing, {extra} extra ({list}). Place again to bring the model up to date.",
   "bim.draft.title": "Plan on the level's plan view",
-  "bim.draft.note": "Draws the job's plan (room outline, cabinets, countertops, doors, windows) as drafting lines in the plan view of the level, so it shows in the plan views and on sheets. One undo step; drawing again replaces it. Elevations and sections of the cabinets are BimCraft's own, cut from the elements; the job's own set can be saved above as a printable sheet set.",
+  "bim.draft.note": "Draws the job's plan (room outline, cabinets, countertops, doors, windows) as drafting lines in the plan view of the level, so it shows in the plan views and on sheets. One undo step; drawing again replaces it. Elevations and sections of the cabinets are World BIM Platform's own, cut from the elements; the job's own set can be saved above as a printable sheet set.",
   "bim.draft.do": "Draw the plan on the level",
   "bim.draft.label": "plan drawing",
   "bim.draft.done": "{n} drafting lines drawn on level {level}.",

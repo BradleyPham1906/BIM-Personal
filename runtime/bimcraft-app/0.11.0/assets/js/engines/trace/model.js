@@ -69,7 +69,7 @@ export class Spec {
   toJSON() { return { format: 'cadcraft-trace', version: 1, name: this.name, items: [...this.items.values()], links: this.links, results: this.results }; }
   static fromJSON(o) {
     const s = new Spec(o?.name);
-    if (!o || o.format !== 'cadcraft-trace') { s.errors.push('Not a CadCraft trace file.'); return s; }
+    if (!o || o.format !== 'cadcraft-trace') { s.errors.push('Not a World BIM Platform trace file.'); return s; }
     for (const i of Array.isArray(o.items) ? o.items : []) s.add(i);
     for (const l of Array.isArray(o.links) ? o.links : []) s.link(l.from, l.to, l.type);
     for (const r of Array.isArray(o.results) ? o.results : []) s.record(r);

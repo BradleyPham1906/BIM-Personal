@@ -64,7 +64,7 @@ export function writePlcopen(project, opts = {}) {
   const pous = project.pous instanceof Map ? [...project.pous.values()] : project.pous;
   const date = opts.date || '1970-01-01T00:00:00';
   let x = '<?xml version="1.0" encoding="utf-8"?>\n<project xmlns="' + NS + '">\n';
-  x += '  <fileHeader companyName="' + esc(opts.company || project.company || '') + '" productName="' + esc(opts.productName || 'CadCraft') + '" productVersion="' + esc(opts.productVersion || '1') + '" creationDateTime="' + esc(date) + '"/>\n';
+  x += '  <fileHeader companyName="' + esc(opts.company || project.company || '') + '" productName="' + esc(opts.productName || 'World BIM Platform') + '" productVersion="' + esc(opts.productVersion || '1') + '" creationDateTime="' + esc(date) + '"/>\n';
   x += '  <contentHeader name="' + esc(project.name || 'Project') + '"><coordinateInfo><fbd><scaling x="1" y="1"/></fbd><ld><scaling x="1" y="1"/></ld><sfc><scaling x="1" y="1"/></sfc></coordinateInfo></contentHeader>\n';
   x += '  <types>\n    <dataTypes/>\n    <pous>\n';
   for (const p of pous) {

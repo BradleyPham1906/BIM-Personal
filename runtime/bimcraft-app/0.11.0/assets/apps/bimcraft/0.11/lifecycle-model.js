@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — English fallbacks for the assistant's results and file text; the panels pass t() and show the language files' words. */
 /**
- * lifecycle-model.js — lifecycle.js on a BimCraft model (0.8 EG.45, session bim-sim_PART_2). No DOM: bin/test-bimcraft.mjs --lifecycle runs it in Node.
+ * lifecycle-model.js — lifecycle.js on a World BIM Platform model (0.8 EG.45, session bim-sim_PART_2). No DOM: bin/test-bimcraft.mjs --lifecycle runs it in Node.
  *
  *   lifecycleParts(ed) → { parts: [{ key, name, qty, unit, life }], notes }      what the model holds, with the default life of each
  *        windows (m² of opening), exterior and interior doors (each: a door with a room on one side only is exterior), exterior wall (m² net of openings),

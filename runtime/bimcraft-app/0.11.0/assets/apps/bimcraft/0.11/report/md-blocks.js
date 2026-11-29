@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * md-blocks.js — Markdown → the blocks doc-pdf.js draws. Shared copy of BimCraft's doc-template.js parser (SU.889). DOM-free.
+ * md-blocks.js — Markdown → the blocks doc-pdf.js draws. Shared copy of World BIM Platform's doc-template.js parser (SU.889). DOM-free.
  */
 /** Inline Markdown: **bold**, *italic* / _italic_, `code`, \ escapes. */
 export function inline(s) {

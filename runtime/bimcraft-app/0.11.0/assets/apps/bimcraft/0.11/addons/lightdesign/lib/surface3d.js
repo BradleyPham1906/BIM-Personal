@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * surface3d.js — the 3D lux surface (isolines.js luxSurface) as a picture the panel can draw on a plain 2D canvas (0.11 IL.7, session `light-finish-11`). DOM-free.
- * No WebGL, so it works in every host (CadCraft has no 3D view): an orthographic view turned by `yaw` about the vertical and tilted by `pitch` (0 = from the side,
+ * No WebGL, so it works in every host (World BIM Platform has no 3D view): an orthographic view turned by `yaw` about the vertical and tilted by `pitch` (0 = from the side,
  * 90 = from above), triangles drawn back to front (painter's order), each with the mean colour of its three corners and a little shade from its slope.
  *
  *   projectSurface(surface, { yaw, pitch, w, h, pad, outline, marks, posts }) → { tris: [{ p: [[x, y] × 3], rgb: [r, g, b] 0..255, depth }], outline: [[x, y]], marks: [[x, y]], posts: [[[x, y], [x, y]]], scale }

@@ -3,9 +3,9 @@
  * print-style.js — how a model prints (0.9 D8.12-B, session `bim-views-09`). No DOM: node bin/test-bimcraft.mjs --views09 --only b.
  *   'shown'  sheets and the PDF draw exactly what the screen shows: the views' pen overrides in their weight, line and colour
  *            (res-sheets.js / model-pdf.js read them from the scene); the default of the working style "Each view its own"
- *   'table'  everything goes through a pen table, colour → printed colour, weight and ink, in CadCraft's plot-style format (0.6 DC.14:
+ *   'table'  everything goes through a pen table, colour → printed colour, weight and ink, in World BIM Platform's plot-style format (0.6 DC.14:
  *            the same JSON 'cadcraft-plotstyle' v1 file, the same built-ins colour / monochrome / grayscale; plotstyle/plotstyle.js is
- *            CadCraft's own file, copied by tools/bimcraft-test/plotstyle-sync.mjs); the default of "Shared annotations and pen tables"
+ *            World BIM Platform's own file, copied by tools/bimcraft-test/plotstyle-sync.mjs); the default of "Shared annotations and pen tables"
  * In the file: the project's CadCraft_PrintStyle — Mode ('shown' | 'table' | '' = the working style's default), Table (a built-in's name,
  * or the table as the plot-style JSON).
  *
@@ -14,7 +14,7 @@
  *   tableOf(name | table) → a table (built-in by name) | null
  *   tableItems(items, table) → the sheet items as printed through it ('ink' for black and the plain greys' own colours)
  *   tableSheets(sheets, table) → the same for a list of sheets (res-sheets.js shape)
- *   PEN_ROWS → [{ token, hex, aci }] the colours BimCraft draws with, for the table editor
+ *   PEN_ROWS → [{ token, hex, aci }] the colours World BIM Platform draws with, for the table editor
  *   setActive(table | null) / active()   the table the open model prints through now (pens-ui.js keeps it in step); printSheets(sheets)
  */
 import { op } from './model-ops.js';
@@ -66,7 +66,7 @@ export function setPrintStyle(ch) {
 export const modeIn = (fileMode, styleDefault) => (MODES.includes(fileMode) ? fileMode : styleDefault === 'table' ? 'table' : 'shown');
 
 const greyHex = (g) => { const v = Math.max(0, Math.min(255, Math.round((Number(g) || 0) * 255))).toString(16).padStart(2, '0'); return '#' + v + v + v; };
-/** One item's colour as BimCraft draws it: black (and no colour) is 'ink', ACI 7 — the pen a plot style sets for "black / white". */
+/** One item's colour as World BIM Platform draws it: black (and no colour) is 'ink', ACI 7 — the pen a plot style sets for "black / white". */
 const colourOf = (it) => {
   const c = it.color ? String(it.color).toLowerCase() : null;
   if (c && c !== '#000000') return c;

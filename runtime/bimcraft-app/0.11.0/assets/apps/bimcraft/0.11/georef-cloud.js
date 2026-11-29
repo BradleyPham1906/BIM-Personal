@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * georef-cloud.js — move a loaded point cloud or a list of ground points into another coordinate system (0.8 D8.9 item 3, session
- * `d89b_PART_3`). DOM-free. The projection is crs-georef.js reproject(); this file only turns BimCraft's shapes into x/y arrays and back.
+ * `d89b_PART_3`). DOM-free. The projection is crs-georef.js reproject(); this file only turns World BIM Platform's shapes into x/y arrays and back.
  * The file on disk is never written: the loaded copy changes, and opening the file again gives back its own system.
  *
  *   cloudXY(cloud) → Float64Array [x, y, …] absolute, in the cloud's unit        (pointcloud.js cloud: pos relative to origin)

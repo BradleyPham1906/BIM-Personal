@@ -79,7 +79,7 @@ export function mountBcfIssues(ctx) {
     status(t('bcf.shown', { title: tp0.title || t('bcf.untitled') }) + (missing ? ' ' + t('bcf.missing', { n: missing }) : '') + (clipNote ? ' ' + clipNote : ''));
   }
   /**
-   * One plane, or six making a box, along the model's axes → BimCraft's section plane or box. Any other set of planes (up to
+   * One plane, or six making a box, along the model's axes → World BIM Platform's section plane or box. Any other set of planes (up to
    * MAX_PLANES, tilted or not) → a section volume: the whole model's box cut by those planes (WL.1). → false when too many.
    */
   function applyBcfClipping(planes, C) {
@@ -135,7 +135,7 @@ export function mountBcfIssues(ctx) {
         keepAuthor(who.value.trim());   // SI.9: the account's own name is not kept as a typed one
         const now = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
         const vp = captureViewpoint();
-        const tp = { guid: newGuid(), title: title.value.trim(), status: st.value, type: 'Issue', author: who.value.trim() || accountName() || 'BimCraft', created: now, description: comment.value.trim(), comments: [], viewpoints: [vp] };
+        const tp = { guid: newGuid(), title: title.value.trim(), status: st.value, type: 'Issue', author: who.value.trim() || accountName() || 'World BIM Platform', created: now, description: comment.value.trim(), comments: [], viewpoints: [vp] };
         if (comment.value.trim()) tp.comments.push({ guid: newGuid(), date: now, author: tp.author, text: comment.value.trim(), viewpoint: vp.guid });
         ST.issues.push(tp);
         ST.issueForm = false;

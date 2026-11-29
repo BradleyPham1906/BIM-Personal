@@ -26,7 +26,7 @@ export function mountSection(ctx) {
     if (ST.turnOf?.model !== ST.model) { let deg = 0; try { deg = ST.editor.placer().planRotation(null); } catch (e) { deg = 0; } ST.turnOf = { model: ST.model, deg: deg > 45 ? deg - 90 : deg }; }
     return ST.turnOf.deg;
   }
-  // 0.6 DC.57 (Discord: "the model imports at an angle", "section cuts don't line up"): with Settings › BimCraft › A building
+  // 0.6 DC.57 (Discord: "the model imports at an angle", "section cuts don't line up"): with Settings › World BIM Platform › A building
   // turned in its site = Square to the building (the default), such a building is seen square — the view presets, the view
   // cube's faces and every new section follow its walls; the cube's compass keeps the model's north. 'placed' = the
   // model's axes, as in 0.5 (the section bar's "Square to the building" still turns a cut either way).
@@ -171,7 +171,7 @@ export function mountSection(ctx) {
   };
 
   /**
-   * Section box round the pick (0.4 B4; 0.5 WL.2: the margin is Settings › BimCraft › Section box, default 300 mm): from the
+   * Section box round the pick (0.4 B4; 0.5 WL.2: the margin is Settings › World BIM Platform › Section box, default 300 mm): from the
    * box's own button, the Show menu or Shift+X; turns the section box on when it is off. A volume of several boxes keeps the
    * others: the box being edited goes round the pick.
    */

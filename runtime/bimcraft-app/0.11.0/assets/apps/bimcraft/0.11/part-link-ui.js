@@ -98,7 +98,7 @@ export function mountPartLinks(h) {
   }
 
   /* 0.11 SU.1814 (su-finish-11 super-link): the same links for a host window (SuperCad's Links window). Plain records, no DOM; the actions run the
-     card's own accept / keep mine / send, so the host never copies BimCraft's logic. */
+     card's own accept / keep mine / send, so the host never copies World BIM Platform's logic. */
   async function list() {
     const out = [];
     for (const ent of h.models()) {
@@ -147,7 +147,7 @@ export function mountPartLinks(h) {
     } catch (e) { return words(e); }
   }
 
-  // 0.11 (su-finish-11): a render that lands while BimCraft reloads the model after an edit (the old model is closed, the new one not yet in
+  // 0.11 (su-finish-11): a render that lands while World BIM Platform reloads the model after an edit (the old model is closed, the new one not yet in
   // place) would read a closed model; it waits a moment and draws again instead of throwing into the page
   async function render() { try { await renderNow(); } catch { setTimeout(() => renderNow().catch(() => {}), 400); } }
   async function renderNow() {

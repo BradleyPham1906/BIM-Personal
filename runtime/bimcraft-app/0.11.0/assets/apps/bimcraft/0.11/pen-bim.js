@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — geometry only; no words. */
 /**
- * pen-bim.js — BimCraft's sketch tools read the pen (0.11 SU.1807 / BK.181 BimCraft half, session bim-inbox-11; CadCraft's pen-cad.js is the pattern).
+ * pen-bim.js — World BIM Platform's sketch tools read the pen (0.11 SU.1807 / BK.181 World BIM Platform half, session bim-inbox-11; World BIM Platform's pen-cad.js is the pattern).
  * The pen is the shell's one module (assets/js/app-pen.js): with a pen it sends window 'cc-pen-stroke' {phase, samples: [{x, y, pressure, …}], pointerId}.
  * It runs only where the page carries #cc-pen (the owner's .env switch PEN_SHARED, off), so without it nothing here changes: the stair sketch is
  * clicked as before.

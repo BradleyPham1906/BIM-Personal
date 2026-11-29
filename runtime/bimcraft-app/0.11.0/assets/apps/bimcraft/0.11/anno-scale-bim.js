@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * anno-scale-bim.js: BimCraft's adapter over the shared annotation-scale rule (0.10 BK.10, session bk-r3-scale-10; the rule itself
- * is annoscale.js, a byte copy of lib/annoscale/annoscale.js). State only, no DOM, no IFC: Node runs it. Everything in BimCraft
+ * anno-scale-bim.js: World BIM Platform's adapter over the shared annotation-scale rule (0.10 BK.10, session bk-r3-scale-10; the rule itself
+ * is annoscale.js, a byte copy of lib/annoscale/annoscale.js). State only, no DOM, no IFC: Node runs it. Everything in World BIM Platform
  * that sizes a text, a dimension, a tag, a room name, a grid bubble, a view title or a plan symbol asks here.
  *
  * The standard in force is the BUILDING's own (anno-standard.js keeps it in the file); a building with none uses the app's own

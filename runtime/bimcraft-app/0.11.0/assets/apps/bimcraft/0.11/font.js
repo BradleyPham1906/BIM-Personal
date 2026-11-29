@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * font.js — Helvetica metrics (copied from the CadCraft drafting app; an app never imports another's folder).
+ * font.js — Helvetica metrics (copied from the World BIM Platform drafting app; an app never imports another's folder).
  * Shop drawings print in the PDF reader's built-in Helvetica, so these widths center and right-align
  * dimension text. No DOM.
  */

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * fence-bim.js — BimCraft's adapter for the fence generator (0.10 SU.1814b; lib/fence is civil-site-10's, copied to ./fence/ by tools/fence/sync.mjs;
+ * fence-bim.js — World BIM Platform's adapter for the fence generator (0.10 SU.1814b; lib/fence is civil-site-10's, copied to ./fence/ by tools/fence/sync.mjs;
  * the Inbox line of civil-site-10 asked for this, written by bim-part-link-10). DOM-free: tools/fence-test/bim-test.mjs runs it on a real IFC.
  *
  *   fenceRecord(points, opts) → the lib record (metres; points in plan mm): posts every 2.4 m (labelled usual choices, a designer sets the real ones), a 1.8 m panel fence
@@ -15,7 +15,7 @@
  *
  * Styles: placeFence takes 'panel' and 'rails' and refuses pickets (it draws one solid). placeFenceParts also takes 'pickets'.
  * What it is not: CivilCraft writes each post, panel and gate as its own element in a system (ifc-civil.js). Here a fence is one element, so a schedule
- * reads CadCraft_Fence (posts, panels, rails, gates, length) and a post cannot be picked alone. Ground is the level (no terrain in BimCraft's plan).
+ * reads CadCraft_Fence (posts, panels, rails, gates, length) and a post cannot be picked alone. Ground is the level (no terrain in World BIM Platform's plan).
  */
 import * as FN from './fence/index.js';
 import { ModelWriter, round } from './model-write.js';

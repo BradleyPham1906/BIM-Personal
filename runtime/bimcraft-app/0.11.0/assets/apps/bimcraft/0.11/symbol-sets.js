@@ -2,7 +2,7 @@
 /**
  * symbol-sets.js — the registry of plan symbol sets (0.8 round 3, GH.3-F/G, session `gh3sym_PART_3`). Canonical in lib/symbols/; copied
  * byte for byte into a host's dev/ by `node tools/symbols/sync.mjs <host>`; never edit a copy. No DOM, no imports: bin/test-symbols.mjs
- * runs it in Node. BimCraft is the first host (rule 39); electrical and plumbing are the first two sets; any host or add-on can register more.
+ * runs it in Node. World BIM Platform is the first host (rule 39); electrical and plumbing are the first two sets; any host or add-on can register more.
  *
  * A SET is data (rule 44, content first):
  *   { id, version, name, license: 'Apache-2.0' | 'CC0-1.0', source: 'what it was drawn from', scale: 'paper',
@@ -22,7 +22,7 @@
  *   setProblems(setId, problems) · placedProblems(placed, registry) → the shared Problems shape (docs/0.8-PROBLEMS-SPEC.md § 1–2)
  *   symbolBounds(sym) · symbolSvg(sym, { size, pad }) → an <svg> string for the picture (no scripts, no external references)
  *   symbolPlan(sym, at, angle, scale) → { lines, arcs, thin, poly, text }   the symbol in the plan (plan mm): turned so its +y points along `angle`
- *                                      (radians), scaled by `scale` plan mm per paper mm, moved to `at`; the same maths as BimCraft's electrical symbols
+ *                                      (radians), scaled by `scale` plan mm per paper mm, moved to `at`; the same maths as World BIM Platform's electrical symbols
  *   createFavourites(storage, key) → { has(set, key), toggle(set, key), list(), clear() }   kept per browser; storage failures are swallowed
  */
 

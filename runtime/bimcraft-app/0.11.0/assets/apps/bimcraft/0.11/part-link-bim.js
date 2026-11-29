@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file: errors carry a `code`; part-link-ui.js words them through t() */
 /**
- * part-link-bim.js — BimCraft's side of the link to PartCraft (0.10 BK.179 / SU.1814, session bim-part-link-10). The package, the update and the
+ * part-link-bim.js — World BIM Platform's side of the link to PartCraft (0.10 BK.179 / SU.1814, session bim-part-link-10). The package, the update and the
  * link book are cc-partlink's (./partlink/, a copy of lib/partlink/ written only by tools/partlink/sync.mjs); this file reads an element out of the
  * open model and writes an accepted update back into it. DOM-free: tools/partlink-test/bim-test.mjs runs it in Node on a real IFC.
  *
@@ -90,7 +90,7 @@ export function elementPackage(ent, id, { radius = 3000, budget, file = '', now,
   const storey = model.storeys?.find?.((s) => s.expressID === model.storeyOf.get(id));
   const pkg = PL.makePackage({
     link: link || PL.newLinkId(),
-    source: { app: 'BimCraft', file, globalId: guid, ifcClass: cls, name: val(line.Name) || cls, storey: storey?.name || '', placement: F.placement },
+    source: { app: 'World BIM Platform', file, globalId: guid, ifcClass: cls, name: val(line.Name) || cls, storey: storey?.name || '', placement: F.placement },
     mesh, context: ctx.meshes, omitted: ctx.omitted + (cand.length - near.length), now, rev,
     prism: meshToPrism(mesh.positions, mesh.indices),   // 0.11: PartCraft builds a cut or an added feature on it as solids
   });

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * cloud-ui.js — point clouds in BimCraft's 3D view (0.5 SG.1, suggestions #507 "test the workflow completely within
- * BimCraft" and #600 "as-built drawings"). Imported by bimcraft.js the first time a cloud is opened.
+ * cloud-ui.js — point clouds in World BIM Platform's 3D view (0.5 SG.1, suggestions #507 "test the workflow completely within
+ * World BIM Platform" and #600 "as-built drawings"). Imported by bimcraft.js the first time a cloud is opened.
  *
  *   const pc = installClouds(host)   host = { root, viewer(), ensureViewer(), models(), status, frame, sendHandoff }
  *   await pc.open(file)               LAS / LAZ / XYZ / PTS / PLY / PCD / PTX into the scene, beside an open model (or on its
@@ -19,8 +19,8 @@
  * coordinates when they put the cloud near the model, else centered (said). Alone, a cloud sits round the origin.
  * The placement is worked out when it is chosen and then kept: drawing or editing the model never moves the cloud.
  * The bar (`[data-cloudbar]`): colour by, point size, points to show (re-reads the file), units when the file does not
- * say, placement, the slice (off / top / front / side, where, how thick — the as-built cut to trace from), Trace in CadCraft
- * (hands the file over; CadCraft attaches it under the drawing), hide, remove. Its choices persist in localStorage
+ * say, placement, the slice (off / top / front / side, where, how thick — the as-built cut to trace from), Trace in World BIM Platform
+ * (hands the file over; World BIM Platform attaches it under the drawing), hide, remove. Its choices persist in localStorage
  * "bimcraft.cloud" {color, size, budget, thick}.
  */
 import { readCloudInfo, loadCloud, colorize, colorModes, cloudSummary, nativeCard, UNIT_M } from './pointcloud.js';
@@ -310,7 +310,7 @@ export function installClouds(host) {
         el('label', {}, t('pc.slice.at'), ' ', el('input', { type: 'range', min: '0', max: '1', step: '0.0005', 'data-cloud-at': '' })),
         el('label', {}, t('pc.slice.thick'), ' ', el('input', { type: 'text', className: 'bc-input bc-num', inputmode: 'decimal', 'data-cloud-thick': '' })),   // GH.3-A: the unit is in the box (the display unit)
         el('span', { className: 'bc-sub', 'data-cloud-atval': '' })),
-      el('button', { type: 'button', className: 'btn-line btn-sm-cc', 'data-cloud-trace': '', hidden: true }, t('pc.trace', { app: host.root.dataset.editApp || 'CadCraft' })),   // i18n-ignore: app name
+      el('button', { type: 'button', className: 'btn-line btn-sm-cc', 'data-cloud-trace': '', hidden: true }, t('pc.trace', { app: host.root.dataset.editApp || 'World BIM Platform' })),   // i18n-ignore: app name
       el('button', { type: 'button', className: 'btn-line btn-sm-cc', 'data-cloud-hide': '' }, t('pc.hide')),
       el('button', { type: 'button', className: 'btn-line btn-sm-cc', 'data-cloud-remove': '' }, t('pc.remove')));
     const q = (s) => root.querySelector(s);

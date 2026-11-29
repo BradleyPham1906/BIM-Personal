@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * handover-docs-ui.js: the Handover documents part of BimCraft's Assets tab (booklet row BK.114, session bk-stages-10): the
+ * handover-docs-ui.js: the Handover documents part of World BIM Platform's Assets tab (booklet row BK.114, session bk-stages-10): the
  * completion certificate, the occupancy certificate, warranties, manuals, as-built drawings and other handover papers of the
  * PROJECT: add, edit, remove, open, and build the handover package (a zip: cover, list, COBie workbook, the model, attached files).
  * Rules and the IFC: handover-docs.js. The zip writer (bcf.js) and the COBie writer load on the first click.

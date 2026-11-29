@@ -10,7 +10,7 @@
  *   typePackScratch(WebIFC, IfcModel) → { toIfc(pack, { name }) → bytes, fromIfc(bytes) → { pack, notes }, close() }
  *       toIfc: a small IFC4 file: an IfcProjectLibrary that declares (IfcRelDeclares) every IfcWallType of the pack, each with its
  *       IfcMaterialLayerSet (IfcRelAssociatesMaterial), its classification references and the property set CadCraft_WallType (Key,
- *       Thickness, Recipe: the whole recipe as text, so CadCraft reads it back exactly), plus the pack's families as IFC types. Any BIM
+ *       Thickness, Recipe: the whole recipe as text, so World BIM Platform reads it back exactly), plus the pack's families as IFC types. Any BIM
  *       program reads the types, layers, materials and codes; only the tags IFC has no place for live in the Recipe text.
  */
 import { newBuilding, stackLevels } from './new-model.js';

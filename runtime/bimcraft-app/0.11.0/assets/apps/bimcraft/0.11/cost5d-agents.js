@@ -32,7 +32,7 @@ const ROW = obj({
 }, ['id', 'match', 'unit']);
 
 export function cost5dTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in BimCraft.', { next: ['Open a model, then call this tool again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then call this tool again.'] }); return ed; };
   const W = () => { const ed = E(); return new ModelWriter(ed.W, ed.api, ed.mid); };
   const edit = async (label, op) => { try { return await env.apply(label, op); } catch (e) { throw new ToolError(e?.key ? 'invalid_argument' : 'failed', String(e?.key || e?.message || e), { next: ['Check the rows with cost5d_prices_get.'] }); } };
   return [
@@ -41,7 +41,7 @@ export function cost5dTools(env) {
       description: 'Prices every element of the open model from the price table (material and labour per unit, waste), adds the cost to each task of the 4D schedule (an element in several tasks is split evenly), and returns cost by stage, work package and task, the cash-flow curve and, for a date, planned vs built. Prices are the person\'s own: with no price table the result is empty. An estimate, not a bid.',
       inputSchema: obj({ per: { type: 'string', enum: ['day', 'week', 'month'], description: 'Curve period; default week.' }, profile: { type: 'string', enum: [...PROFILES], description: 'How a task\'s cost spreads over its days; default the saved one (even).' }, date: { type: 'string', description: 'A date YYYY-MM-DD for planned vs built.', maxLength: 10 }, limit: { type: 'integer', minimum: 1, maximum: 1000, default: LIMIT, description: 'Most rows per list.' } }),
       run: (a) => {
-        if (typeof env.index !== 'function' || typeof env.tasks !== 'function') throw new ToolError('unsupported', 'This build has no 4D schedule to cost.', { next: ['Open the 4D schedule in BimCraft, load tasks, and call again.'] });
+        if (typeof env.index !== 'function' || typeof env.tasks !== 'function') throw new ToolError('unsupported', 'This build has no 4D schedule to cost.', { next: ['Open the 4D schedule in World BIM Platform, load tasks, and call again.'] });
         const set = readCostSettings(W());
         if (!set.rows.length) throw new ToolError('not_found', 'There is no price table yet.', { next: ['Call cost5d_prices_set with rows from the person\'s own price list.'] });
         const tasks = env.tasks() || [];

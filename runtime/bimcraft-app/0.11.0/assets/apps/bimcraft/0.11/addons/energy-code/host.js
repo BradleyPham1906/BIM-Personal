@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * host.js — the Energy code check's adapter for BimCraft (copied from tools/energy-code/src/energy-code/hosts/bimcraft.js by
+ * host.js — the Energy code check's adapter for World BIM Platform (copied from tools/energy-code/src/energy-code/hosts/bimcraft.js by
  * tools/energy-code/sync.mjs). 0.11 T24.6. Plain facts out of the open model, in the pack's units (a California pack: ft²):
  *
  *   postcode   IfcBuilding's or IfcSite's postal address, when the file has one

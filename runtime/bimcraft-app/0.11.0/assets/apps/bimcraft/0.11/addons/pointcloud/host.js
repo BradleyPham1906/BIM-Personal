@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * hosts/bim.js — the BimCraft adapter of the Point clouds add-on (0.9 PC.11; copied to bimcraft/dev/addons/pointcloud/host.js by tools/pointcloud-adapters/sync.mjs).
- * BimCraft's 3D view is Viewer3D (viewer3d.js): Y up, metres, OrbitControls; the page keeps it on its canvas as `canvas.viewer` (created with the first model). This adapter
+ * hosts/bim.js — the World BIM Platform adapter of the Point clouds add-on (0.9 PC.11; copied to bimcraft/dev/addons/pointcloud/host.js by tools/pointcloud-adapters/sync.mjs).
+ * World BIM Platform's 3D view is Viewer3D (viewer3d.js): Y up, metres, OrbitControls; the page keeps it on its canvas as `canvas.viewer` (created with the first model). This adapter
  * presents it to the shared cloud view in the Z-up frame the engine uses: a camera that reads/writes the viewer's camera, a wrapper group turned Z-up → Y-up that the cloud hangs
  * under in the viewer's `root`, and the viewer's render() wrapped so the cloud is selected and loaded every frame.
- *   engineDeps() → { las, thin, groundClassify, groundSurface }   the app's own LAS reader; the ground modules are CivilCraft's, copied next to this file (sync.mjs) because BimCraft has none
+ *   engineDeps() → { las, thin, groundClassify, groundSurface }   the app's own LAS reader; the ground modules are CivilCraft's, copied next to this file (sync.mjs) because World BIM Platform has none
  *   readers() → the app's pointcloud.js (E57, PLY, PCD, PTX, XYZ, PTS)      accept      ground = true: the Classify fold shows
  *   app(ctx) → { show3D, view3d } | null (no viewer yet: open a model first)    placementOf(ctx) → { T, how }
  */

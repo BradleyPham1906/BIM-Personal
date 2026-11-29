@@ -40,7 +40,7 @@ export function mountPicture(modelUi, host = {}) {
   const t = (...a) => A.t(...a);
   const q = (s) => A.root.querySelector(s);
   const W = () => new ModelWriter(A.ed().W, A.ed().api, A.ed().mid);
-  /** The engine has a model open (BimCraft reloads it after each edit; for a moment it has none). */
+  /** The engine has a model open (World BIM Platform reloads it after each edit; for a moment it has none). */
   const ready = () => { const e = A?.ed(); return !!e && e.mid !== null && e.mid !== undefined; };
   const levelGuid = () => (A.S.data?.levels || []).find((l) => l.id === A.S.level)?.guid;
   const here = () => R.pics.filter((p) => p.storey === A.S.level);
@@ -453,7 +453,7 @@ export function mountPicture(modelUi, host = {}) {
       let ifc, files;
       try { ifc = editor.save(); files = tr.result.files; } finally { tr.undo(); }
       const zip = await makeBundle({ ifc, modelFile: base + '.ifc', name: base, schema: editor.api.GetModelSchema?.(editor.mid) || '', pictures: files, handover, deflate: deflateRaw });
-      return { bytes: zip, name: base + '.ccbundle', mime: 'application/zip', types: [{ description: 'CadCraft project bundle', extensions: ['.ccbundle'] }], notice: t('pic.save.bundled', { n: files.length }) + (handover.length ? ' ' + t('handover.save.bundled', { n: handover.length }) : '') };   // i18n-ignore: a file type label
+      return { bytes: zip, name: base + '.ccbundle', mime: 'application/zip', types: [{ description: 'World BIM Platform project bundle', extensions: ['.ccbundle'] }], notice: t('pic.save.bundled', { n: files.length }) + (handover.length ? ' ' + t('handover.save.bundled', { n: handover.length }) : '') };   // i18n-ignore: a file type label
     }
     const tr = transient(editor, embedFor(P.LIMITS.embedBytes));
     let bytes;
@@ -496,11 +496,11 @@ export function mountPicture(modelUi, host = {}) {
     const size = { name, w: fmtLen(info.w * patch.mmPerPx, A.S.units), h: fmtLen(info.h * patch.mmPerPx, A.S.units) };
     say(patch.scaled ? 'pic.paste.real' : 'pic.paste.paper', size, false);
   }
-  /** Is a recent copied area newer than BimCraft's own clip (`own`, clipboard.js)? Then Paste is the area's. */
+  /** Is a recent copied area newer than World BIM Platform's own clip (`own`, clipboard.js)? Then Paste is the area's. */
   const areaWins = (own) => PP.areaWins(PP.readAreaClip(store()), own);
   /**
    * Paste (bimcraft.js): `file` is the system clipboard's picture (Ctrl+V's paste event) or null (Edit › Paste: the browser does not
-   * hand it over unasked). → true when a picture paste took it (or said why not); false: BimCraft's own paste does it.
+   * hand it over unasked). → true when a picture paste took it (or said why not); false: World BIM Platform's own paste does it.
    */
   async function paste({ own = null, ownOk = false, file = null } = {}) {
     const area = PP.readAreaClip(store());
@@ -518,7 +518,7 @@ export function mountPicture(modelUi, host = {}) {
     await pasteArea(area);
     return true;
   }
-  /** Ctrl+V: let the browser's paste event through (it carries the system clipboard) while the plan is on screen and BimCraft's own clip
+  /** Ctrl+V: let the browser's paste event through (it carries the system clipboard) while the plan is on screen and World BIM Platform's own clip
    *  is not what Paste would paste anyway. */
   const wantsKey = ({ own = null, ownOk = false } = {}) => !!A.S.on && (!ownOk || areaWins(own));
 

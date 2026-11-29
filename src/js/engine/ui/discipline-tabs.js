@@ -4,6 +4,7 @@ import { bimRenderInto } from '../site-analysis/panel.js';
 import { A3D_MODKEY, bimCatForAct, bimFilterShortcuts } from './shortcuts.js';
 import { A3DR_ICONS } from './touch-input.js';
 import { a3dToast } from '../bim/csg-booleans.js';
+import { bimRibRender } from './ribbon.js';
 import { bimActHint, bimCmdCatalog, bimCmdUsed } from '../commands/command-catalogue.js';
 import {
   A3DR_ALL_ICON, A3DR_SEARCH_ICON, a3drAllCommands, bimBindDockTips, bimDockLabelsOn, bimTipHide
@@ -239,6 +240,7 @@ import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
      search. Everything else is in the Tools and shortcuts panel. */
   function bimBuildDock(){
     var host=document.getElementById('a3d-dock');
+    try{bimRibRender();}catch(eR){console.warn('[BIM] The ribbon could not be drawn',eR);}   /* __acad3dV318: the ribbon from the same tabs */
     if(!host)return false;
     var cat=bimCmdCatalog(),pins=bimDockPins(A3D_DISC_CUR),i,a;
     var names=bimDockLabelsOn();   /* __acad3dV129: tool names under the icons, unless Icons only */

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * model-modify.js — Move (with Copy), Align and Distribute for the elements BimCraft draws (0.8 D8.3, session bim-08). No DOM:
+ * model-modify.js — Move (with Copy), Align and Distribute for the elements World BIM Platform draws (0.8 D8.3, session bim-08). No DOM:
  * bin/test-bimcraft.mjs --modify runs it in Node. Plan mm, in the elements' own storey axes. The names (MOVE, ALIGN, DISTRIBUTE)
- * and the options are CadCraft's (cadcraft/dev/align.js): side left | center | right | top | middle | bottom, to selection | first |
+ * and the options are World BIM Platform's (cadcraft/dev/align.js): side left | center | right | top | middle | bottom, to selection | first |
  * last | point, axis h | v, mode centers | gaps.
  *
  *   movables(w, storey?) → [{ kind: 'wall'|'floor'|'column'|'item', guid, storey, box: { minX, minY, maxX, maxY } }]

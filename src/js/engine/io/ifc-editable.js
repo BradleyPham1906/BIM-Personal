@@ -43,6 +43,7 @@ import { a3dToast, objById } from '../bim/csg-booleans.js';
   function bimIfcEditPlan(o){
     var b=o&&o.bim,e=b&&b.edit,k,turn,pts,box,want,i,S,mv;
     if(!b||!b.imported)return {why:'it was not imported from an IFC file'};
+    if(b.building)return {why:'it is part of the BIM building: edit it in Design or the BIM mode'};   /* __acad3dV311 */
     if(b.type!=='wall'&&b.type!=='floor')return {why:'only imported walls and floors can be made editable'};
     if(!e||!e.profile||!(e.height>0))return {why:'its shape is not a vertical extrusion the walls-and-slabs reader can follow'};
     if(b.type==='wall'&&e.voided)return {why:'an opening cuts it, and Make editable does not rebuild the cut yet'};

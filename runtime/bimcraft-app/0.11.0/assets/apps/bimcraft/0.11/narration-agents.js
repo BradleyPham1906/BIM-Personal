@@ -15,7 +15,7 @@ import { cleanNarration, MAX_CUES, MAX_TEXT } from './narration.js';
 const obj = (properties, required = [], description) => ({ type: 'object', ...(description ? { description } : {}), properties, required, additionalProperties: false });
 
 export function narrationTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_found', 'No IFC model is open in BimCraft.', { next: ['Open a model, then try again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_found', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then try again.'] }); return ed; };
   return [
     {
       name: 'walks_list', group: 'read', untrusted: true, title: 'List the saved walkthroughs',

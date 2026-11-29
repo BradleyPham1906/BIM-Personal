@@ -4,7 +4,7 @@
  *
  * A layout is the equipment of a room placed on its floor: each item is a rectangle (width × depth, turned), with the space a
  * person needs on each side to use and maintain it. Equipment comes from LibraryCraft items (format 1: `params.width`,
- * `depth`, `height` in mm, `weight_kg`) or from what BimCraft already wrote when an item was placed (the CadCraft_Equipment
+ * `depth`, `height` in mm, `weight_kg`) or from what World BIM Platform already wrote when an item was placed (the CadCraft_Equipment
  * property set), so a layout reads real equipment, not stand-ins. The checks are the common-sense ones; the limits (aisle width,
  * floor load) are the person's to set and are said as limits, never as a code requirement.
  *
@@ -53,7 +53,7 @@ export function itemFromEquipment(eq, place = {}) {
   return layoutItem({ id: place.id ?? '', name: place.name ?? eq.type, tag: place.tag, w, d, h: eq.bbox.max[2] - eq.bbox.min[2], weight: place.weight, x: (place.x || 0) + cx * c - cy * s, y: (place.y || 0) + cx * s + cy * c, rot: place.rot || 0, clear: place.clear });
 }
 
-/** rows: [{ name, value }] of the CadCraft_Equipment property set, lengths in mm (BimCraft's properties in model units are the caller's to convert). */
+/** rows: [{ name, value }] of the CadCraft_Equipment property set, lengths in mm (World BIM Platform's properties in model units are the caller's to convert). */
 export function itemFromPset(rows, place = {}) {
   const get = (n) => Number(rows.find((r) => r.name === n)?.value);
   const name = String(rows.find((r) => r.name === 'Name')?.value ?? '');

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * fromroom.js — a room that a HOST knows (BimCraft's walls, a ModelCraft floor face, a closed CadCraft polyline) becomes the job's room
+ * fromroom.js — a room that a HOST knows (World BIM Platform's walls, a ModelCraft floor face, a closed World BIM Platform polyline) becomes the job's room
  * (0.8 DC.117, session `cabinetcraft_hosts`). DOM-free, pure.
  *
  *   applyModelRoom(project, model) → { project, placed, skipped }

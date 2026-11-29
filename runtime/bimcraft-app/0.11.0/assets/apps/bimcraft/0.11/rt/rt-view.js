@@ -2,7 +2,7 @@
 /**
  * rt-view.js — the live view: the model in the real-time look beside the app's own view, following it as you edit
  * (0.7 RT.3, session `realtime`). Canonical in modelcraft/dev/rt/ (tools/rt/sync.mjs). Each app hands it an adapter
- * (rt-mc.js, rt-bim.js) and its own `t()`; strings are `rt.*` keys (copied into BimCraft's language files by the sync).
+ * (rt-mc.js, rt-bim.js) and its own `t()`; strings are `rt.*` keys (copied into World BIM Platform's language files by the sync).
  *
  *   openLiveView(adapter, {t, parent, pool, window: bool}) → view   a floating panel over the app (drag its title bar, pull its
  *     corner), or with window: true a separate browser window (a second screen); a blocked pop-up falls back to the panel

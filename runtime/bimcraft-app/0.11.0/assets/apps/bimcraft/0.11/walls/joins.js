@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * lib/walls/joins.js — the join record (0.9 FX.60, wall tool spec section 5). No DOM, no model: walls in, records out.
- * Canonical here since walls-plan-09 (FX.59); the rules are BimCraft's wall-joins.js, byte for byte apart from this header (the
- * test lib/walls/test/test.mjs checks they still agree). CadCraft plan walls store the same record in the wall's own data
- * (plan2d/walls.js `jn`); BimCraft keeps it in the file as IfcRelConnectsPathElements.
+ * Canonical here since walls-plan-09 (FX.59); the rules are World BIM Platform's wall-joins.js, byte for byte apart from this header (the
+ * test lib/walls/test/test.mjs checks they still agree). World BIM Platform plan walls store the same record in the wall's own data
+ * (plan2d/walls.js `jn`); World BIM Platform keeps it in the file as IfcRelConnectsPathElements.
  *
  * A join is a record in the model, made when a wall end lands on another wall: { key, a: { guid, pos }, b: { guid, pos }, kind }.
  * pos is where on that wall: 'start' | 'end' | 'mid'. kind is derived from the two positions: L (end + end), T (end + mid),

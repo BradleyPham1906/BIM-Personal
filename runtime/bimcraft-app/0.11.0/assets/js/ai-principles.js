@@ -161,7 +161,7 @@ export function principleStatus({ ledger, answer } = {}) {
 export function principleTools({ ledger } = {}) {
   return [{
     name: 'principles_get', group: 'read', title: 'The rules every assistant follows',
-    description: 'The four rules an assistant follows in CadCraft: optional, the model calculates (you never write a figure: call a tool and quote its result), trust but verify (what you make is unverified until a person checks it; estimates and audits are signed off by a person, not you), model data only. Each comes with how the app checks it. Read it once before answering with numbers.',
+    description: 'The four rules an assistant follows in World BIM Platform: optional, the model calculates (you never write a figure: call a tool and quote its result), trust but verify (what you make is unverified until a person checks it; estimates and audits are signed off by a person, not you), model data only. Each comes with how the app checks it. Read it once before answering with numbers.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
     run: () => ({ principles: principleStatus({ ledger }).map((p) => ({ id: p.id, rule: p.rule, how: p.how, rows: p.rows })), resultsKnown: ledger ? ledger.size : 0 }),
   }];

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * host.js — the Pool generator's adapter for BimCraft (copied from tools/pool/src/pool/hosts/bimcraft.js by tools/pool/sync.mjs). 0.11 POOL.2.
+ * host.js — the Pool generator's adapter for World BIM Platform (copied from tools/pool/src/pool/hosts/bimcraft.js by tools/pool/sync.mjs). 0.11 POOL.2.
  *
  * The pool becomes ELEMENTS of the open model on a level: slab, walls, stair flight, coverings, railing, filter, pump, tank, pipe segments, each
  * with a swept-solid body, a colour, the `CadCraft_Pool` property set and base quantities. One placement is one undo step (api.model.write);
@@ -9,7 +9,7 @@
  * POOL.8: slab pieces (a sloping floor, any outline) are faceted solids; pipes, fittings, terminals, pumps and filters carry their ports
  * (IFC4: IfcRelNests, IFC2X3: IfcRelConnectsPortToElement) and the ports that meet are connected (IfcRelConnectsPorts); the gate is an IfcDoor
  * (type GATE in IFC4); bars are IfcReinforcingBar in IFC4 (a proxy in IFC2X3, which asks for a steel grade we do not know).
- * Not written: the machine room's IfcSpace (BimCraft makes spaces from its own rooms).
+ * Not written: the machine room's IfcSpace (World BIM Platform makes spaces from its own rooms).
  */
 import { ids } from '../../ifc-util.js';
 import { psetRows, qtyRows } from './lib/ifcout.js';

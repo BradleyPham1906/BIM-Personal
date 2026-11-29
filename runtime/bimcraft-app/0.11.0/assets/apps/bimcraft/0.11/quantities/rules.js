@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * rules.js — the measuring rules for quantities, written down ONCE (booklet rows BK.11 and BK.84, session bk-quantities-10).
- * Host-free: no imports, no DOM, no units of its own (give it one unit, get the same unit back). BimCraft's schedules, the
- * IFC Qto values BimCraft writes and TakeoffCraft's wall areas and area marks all call these functions, so a quantity is
+ * Host-free: no imports, no DOM, no units of its own (give it one unit, get the same unit back). World BIM Platform's schedules, the
+ * IFC Qto values World BIM Platform writes and TakeoffCraft's wall areas and area marks all call these functions, so a quantity is
  * measured one way everywhere. Canonical copy: lib/quantities/; each app carries a byte-identical copy in
  * <app>/dev/quantities/ (node tools/quantities/sync.mjs). Nobody edits a copy.
  *
@@ -16,7 +16,7 @@
  *   finishFaces(layers)         the faces of a wall type that carry a finish: [{ index, mat, materialId, side }]
  *   addMeasures(list)           the sum of several measures (still gross - deductions = net)
  *
- * BK.42 (bk-measure-10): the rules above are the DEFAULT method ("CadCraft default": every opening deducted, lengths on the centre
+ * BK.42 (bk-measure-10): the rules above are the DEFAULT method ("World BIM Platform default": every opening deducted, lengths on the centre
  * line, reveals not measured). A project may pick another measurement method (methods.js: packs of data, each stating its source).
  * A method reaches these functions as a resolved `rule` (methods.js methodRule): { minArea, inclusive } in the caller's own area
  * unit. No rule = the default, so every caller written before BK.42 measures as it did. RULE_VERSION stays 1: the default did not change.

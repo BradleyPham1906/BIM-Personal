@@ -9,7 +9,7 @@
  * each element with a CadCraft_ReportAs set is written as Class with PredefinedType (USERDEFINED takes ObjectType = the name), under
  * the same express ID (as 0.4 B11 swaps a class), so every relation still points at it; then it is put back at once. On opening
  * (IfcEditor → restoreDrawnClasses) an element whose class is its reported one and whose DrawnAs differs is turned back into the
- * drawing tool's class in memory, so BimCraft's tools find it again. The set: CadCraft_ReportAs on the element —
+ * drawing tool's class in memory, so World BIM Platform's tools find it again. The set: CadCraft_ReportAs on the element —
  *   Class (IfcLabel, 'IfcCovering'), PredefinedType (IfcLabel, 'FLOORING' | '' ), Name (IfcLabel, for USERDEFINED),
  *   DrawnAs (IfcLabel, the tool's class 'IfcSlab'), DrawnType (IfcLabel, its own predefined type 'FLOOR' | ''), DrawnObjectType (its own
  *   ObjectType, given back when a USERDEFINED name had replaced it).

@@ -94,7 +94,7 @@ export function mountNewBuilding(ctx) {
     renderChanges();
     status(t('new.done', { name: result.name, n: result.levels.length }));
     ST.modelUi?.show(true);   // a new building opens with its plan, ready to draw
-    try { if (ST.annoUi?.startFromOffice()) status(t('new.done', { name: result.name, n: result.levels.length })); } catch (e) { /* the building keeps BimCraft's own sizes */ }   // 0.10 BK.10: the office's paper heights (Default Policies), when set
+    try { if (ST.annoUi?.startFromOffice()) status(t('new.done', { name: result.name, n: result.levels.length })); } catch (e) { /* the building keeps World BIM Platform's own sizes */ }   // 0.10 BK.10: the office's paper heights (Default Policies), when set
     if (start.tool === 'wall') ST.modelUi?.useTool?.('wall');   // 0.10 DP.1: the "tool after Create" policy (not set: Select, as before)
   }
 

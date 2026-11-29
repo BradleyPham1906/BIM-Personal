@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — the Digital twin add-on for BimCraft (0.9 TW.16, session `bim-hosts-09`): a thin adapter over lib/twin and lib/flow (copies in ../../twin, ../../flow, ../../plc, written by
+ * main.js — the Digital twin add-on for World BIM Platform (0.9 TW.16, session `bim-hosts-09`): a thin adapter over lib/twin and lib/flow (copies in ../../twin, ../../flow, ../../plc, written by
  * tools/{twin,flow,plc}/sync.mjs; nobody edits them), on the shared add-on API. The shared Digital twin panel does the work (cells, run, soft PLC, faults, tests, compare, measured line, bill of
- * materials, USD); this file gives it BimCraft's side:
+ * materials, USD); this file gives it World BIM Platform's side:
  *   - the layout lives IN THE IFC FILE: property set CadCraft_Flow on IfcProject (Layout = the cadcraft-flow JSON, Anchor = where it stands), written as one undo step through model.write;
  *     Undo and Redo bring the old layout back (the add-on reads the file again on every change);
  *   - the building gives the layout a place: a level, x and y (mm) and a turn; the equipment is drawn there in the 3D view (a Z-up group in the viewer's scene, found on the canvas as the Point

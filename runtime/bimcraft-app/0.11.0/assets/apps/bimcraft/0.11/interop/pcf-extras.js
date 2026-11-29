@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * pcf-extras.js — what a PCF file holds that a pipe run cannot draw: supports, olets, flanges, gaskets, blind flanges and caps (0.8 IND.4, ifc_PART_4).
- * DOM-free, import-free. importPcf (BimCraft mep/pcf-bim.js) turns straight chains into runs; this lists the rest as data with positions and says in the
+ * DOM-free, import-free. importPcf (World BIM Platform mep/pcf-bim.js) turns straight chains into runs; this lists the rest as data with positions and says in the
  * Problems shape exactly what was NOT drawn, so nothing disappears silently.
  *
  *   extrasOf(model) → { supports: [{ pipeline, at, tag, attrs }], olets: [{ pipeline, centre, branch: {x,y,z,bore}, bore }],

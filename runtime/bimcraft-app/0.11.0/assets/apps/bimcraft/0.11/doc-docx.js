@@ -2,7 +2,7 @@
 /* i18n-ignore-file — Office Open XML markup and style ids; nothing here is read by a person. */
 /**
  * doc-docx.js — a document's blocks (doc-template.js parseMarkdown) as a Word document, .docx (0.8 SU.889, session sx-tags).
- * No library: the zip is bcf.js's (stored entries, the one BimCraft's BCF writer uses) and the parts are the minimum ECMA-376
+ * No library: the zip is bcf.js's (stored entries, the one World BIM Platform's BCF writer uses) and the parts are the minimum ECMA-376
  * WordprocessingML a word processor opens — [Content_Types].xml, _rels/.rels, word/document.xml, word/styles.xml,
  * word/_rels/document.xml.rels, docProps/core.xml. DOM-free; doc-test.mjs unzips it and reads document.xml back.
  *
@@ -54,7 +54,7 @@ ${[1, 2, 3, 4].map((n) => `<w:style w:type="paragraph" w:styleId="Heading${n}"><
 <w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr></w:style>
 </w:styles>`;
 
-export function docDocx(blocks, { title = '', creator = 'BimCraft', created = new Date() } = {}) {
+export function docDocx(blocks, { title = '', creator = 'World BIM Platform', created = new Date() } = {}) {
   const when = new Date(created).toISOString().replace(/\.\d{3}Z$/, 'Z');
   const files = {
     '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

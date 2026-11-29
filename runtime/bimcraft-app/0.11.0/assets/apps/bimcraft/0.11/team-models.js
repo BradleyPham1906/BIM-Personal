@@ -8,7 +8,7 @@
  *     addModel (file, {link}) → entry | null    the app's addModel(); the entry's `offset` (metres) is set here
  *     request  (path) → { status, bytes() } | null   the signed-in transport (window.ccVaultCloud.request, else same-origin fetch)
  *     have     () → [uuid]   cloud files already open (never opened twice)
- * Offsets are millimetres in the team model; BimCraft keeps metres. A turn (rot, degrees about Z) is not applied: the placement matrix of a model here
+ * Offsets are millimetres in the team model; World BIM Platform keeps metres. A turn (rot, degrees about Z) is not applied: the placement matrix of a model here
  * is an offset only, so a turned model is opened unturned and the result says how many. Files that are not IFC are skipped with a reason.
  */
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

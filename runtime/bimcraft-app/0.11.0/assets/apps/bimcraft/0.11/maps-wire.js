@@ -16,7 +16,7 @@ export function mountMapsWire(ctx) {
   const { openModelCrs, openMapOrigin } = mountCrsModel({
     ST, status, guard, renderChanges, cur,
   });
-  // Settings › BimCraft › Location: "Choose another system…" (any EPSG system, UTM zone or one of your own)
+  // Settings › World BIM Platform › Location: "Choose another system…" (any EPSG system, UTM zone or one of your own)
   settingsDlg?.querySelector('[data-bc-geo-more]')?.addEventListener('click', () => guard(async () => {
     const [{ openCrsPicker }, P] = await Promise.all([import('./crs-pick-ui.js'), import('./crs-pick.js')]);
     await openCrsPicker({ mode: 'target', onPick: (c) => {

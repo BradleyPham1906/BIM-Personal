@@ -6,7 +6,7 @@
  *
  *   pointInPolygon(x, y, pts)   even-odd ray cast over pts = [{x, y}, …] (the ring is closed by itself; the same arithmetic the 18 copies had,
  *                               so a point exactly on an edge answers as it always did: edges are half-open, bottom/left in, top/right out)
- *   pointInRing(x, y, ring)     the same ray cast over ring = [[x, y], …] (0.11 PERF.74: the array-point copies in BimCraft, ModelCraft, PartCraft)
+ *   pointInRing(x, y, ring)     the same ray cast over ring = [[x, y], …] (0.11 PERF.74: the array-point copies in World BIM Platform, ModelCraft, PartCraft)
  *   signedArea(pts)             shoelace area of [{x, y}, …], counter-clockwise positive, the sum taken from point 0 in order (as the copies did)
  *   ringArea(ring)              the same over [[x, y], …]
  * Array vectors (dot, cross, length, …) are in geom-vec.js next to this file.

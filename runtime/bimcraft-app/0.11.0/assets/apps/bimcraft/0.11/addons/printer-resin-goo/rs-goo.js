@@ -175,13 +175,13 @@ export async function writeGoo(sliced, meta = {}) {
   const hd = new Out(2 * (SMALL * SMALL + BIG * BIG) + 1024, LE);   // roomy; trimmed to what was written below
   hd.str(VERSION, 5); hd.o -= 1;                           // the 4 characters fill the whole field; no closing zero here
   hd.bytes(MAGIC);
-  hd.str('CadCraft', 32);
+  hd.str('World BIM Platform', 32);
   hd.str(meta.softwareVersion || '0.9', 24);
   hd.str(stamp(meta.time instanceof Date ? meta.time : new Date()), 24);
   hd.str(pr.name || pr.id, 32);
   hd.str(pr.type || pr.id, 32);                            // SPEC-GAP: "Printer type" is not explained; the printer's id is the stable short name
   hd.str(rs.name, 32);
-  hd.i16(1);       // SPEC-GAP: "Anti-aliasing level setting by slicer": CadCraft's layers carry their own grey edge, written as level 1
+  hd.i16(1);       // SPEC-GAP: "Anti-aliasing level setting by slicer": World BIM Platform's layers carry their own grey edge, written as level 1
   hd.i16(255);     // SPEC-GAP: "Grey level" is not explained; 255, the top value a pixel here can take
   hd.i16(0);       // blur level: none applied
   hd.bytes(sm); hd.bytes(CRLF); hd.bytes(big); hd.bytes(CRLF);

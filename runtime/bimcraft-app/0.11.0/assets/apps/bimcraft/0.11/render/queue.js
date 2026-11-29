@@ -2,7 +2,7 @@
 /**
  * queue.js — the render queue (0.7 RN.10): high-quality pictures and animation frames waiting their turn, run one after another
  * (overnight too), kept in the browser so a queue survives closing the page and goes on where it stopped. Shared by ModelCraft
- * and BimCraft; the dialog's Queue section (render-ui.js) and the video dialog (video-ui.js) add to it.
+ * and World BIM Platform; the dialog's Queue section (render-ui.js) and the video dialog (video-ui.js) add to it.
  *
  *   openQueue({ app, store? }) → queue      store = idbStore(name) by default (IndexedDB), memoryStore() for tests
  *   queue.list() → Promise<job[]>          queue.get(id)          queue.remove(id)          queue.clearDone()

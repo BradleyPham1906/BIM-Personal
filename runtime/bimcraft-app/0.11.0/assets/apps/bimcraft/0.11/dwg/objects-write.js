@@ -5,7 +5,7 @@
  *
  * Written from the ODA "Open Design Specification for .dwg files" v5.4.1: ch. 2 (bit codes), ch. 9 (header
  * variables), ch. 10 (classes), ch. 20 (common object/entity formats 20.1–20.2, prescriptions 20.4.x), ch. 28
- * (EED); and our own CivilCraft/CadCraft R2000 writer. Where the document is wrong or silent, the facts were
+ * (EED); and our own CivilCraft/World BIM Platform R2000 writer. Where the document is wrong or silent, the facts were
  * found by experiment — writing files and opening them in the ODA File Converter, LibreDWG and libdxfrw, which are
  * test-only black boxes (their behaviour observed, never their source read, never shipped; see PROVENANCE.md), or
  * printing files saved by AutoCAD (testfiles/dwg-samples) with LibreDWG's `dwgread -v5` and comparing field

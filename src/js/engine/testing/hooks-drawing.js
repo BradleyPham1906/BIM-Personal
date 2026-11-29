@@ -79,6 +79,7 @@ import { A3D_DSN } from '../bim/bimcraft-design.js';
 import {
   A3D_BCA, bimCraftAppBring, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend
 } from '../bim/bimcraft-app.js';
+import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
 import {
@@ -450,6 +451,14 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV308: Design (bim/bimcraft-design.js) */
   window.__acad3dV308='design,bimcraft,planview,drawingset';
   window.__a3dDesign=function(){return A3D_DSN;};
+  /* __acad3dV311: the building, BimCraft's IFC model in the project (bim/bim-model.js) */
+  window.__acad3dV311='building,bimmodel,b1';
+  window.__a3dBuilding={state:function(){
+    var b=A3D.bimModel,objs=A3D.objs.filter(function(o){return o.bim&&o.bim.building;}),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+    objs.forEach(function(o){var v=o.mesh&&o.mesh.v||[];for(var i=0;i<v.length;i++)for(var k=0;k<3;k++){mn[k]=Math.min(mn[k],v[i][k]);mx[k]=Math.max(mx[k],v[i][k]);}});
+    return {rev:b?b.rev:0,name:b?b.name:'',bytes:b?b.ifc.length:0,objs:objs.length,walls:objs.filter(function(o){return o.bim.type==='wall';}).length,
+      guids:objs.filter(function(o){return o.bim.guid;}).length,pages:(A3D.pres&&A3D.pres.boards||[]).filter(function(b){return /^BIM [A-Z]+-?\d/.test(String(b.name||''));}).map(function(b){return {name:b.name,img:(b.objs||[]).filter(function(o){return o.t==='image'&&o.src;}).length,page:b.page?b.page.key:''};}),dups:(function(){var g={},d=0;A3D.objs.forEach(function(o){var k=o.bim&&o.bim.guid;if(k){if(g[k])d++;g[k]=1;}});return d;})(),box:objs.length?[mn,mx]:null,locked:objs.every(function(o){return o.locked;})};
+  },draw:bimBldDraw,commit:bimBldCommit};
   /* __acad3dV309: BimCraft whole (bim/bimcraft-app.js) */
   window.__acad3dV309='bimcraft,edition,handoff';
   window.__a3dBimCraft={state:function(){return A3D_BCA;},send:bimCraftAppSend,bring:bimCraftAppBring,put:bimCraftAppPut,load:bimCraftAppLoad};

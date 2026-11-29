@@ -4,7 +4,7 @@
  * canonical in modelcraft/dev/render/, byte-identical copy in bimcraft/dev/render/ (node tools/render/sync.mjs); never edit the copy.
  *
  * An engine of kind `link` (Studio only): the person picks their project folder once (`pickProject`), then each Render ▸ Send writes
- * `<project>/CadCraft/<name>/` through Studio's engines.rs: the scene, the manifest, IES files and textures are replaced; the stage's
+ * `<project>/World BIM Platform/<name>/` through Studio's engines.rs: the scene, the manifest, IES files and textures are replaced; the stage's
  * root layer and the person's own layer are written once and never again (docs/spikes/RE.5.md), so their edits in Unreal cannot be lost
  * to a reload. The plug-in in the project (its own repo, tools/render/engines/unreal/plugin/ until then) opens the stage, applies the
  * manifest, reloads when the scene file changes and renders a chosen camera through Movie Render Queue.
@@ -16,7 +16,7 @@
  *   unrealFolderName(name) → the folder's name, exactly as engines.rs `safe_folder_name` makes it
  *   unrealLayers(name, sceneFile) → {root, user}   the stage's root layer and the person's empty layer, byte for byte engines.rs `unreal_layers`
  *   unrealFolder(pkg, base, {stage}) → {folder, files: {'<folder>/<file>': bytes}}   what engines.rs `unreal_send` writes into
- *     <project>/CadCraft/<folder>/; `stage: false` leaves the root and user layers out (a later send: the person's own layer is kept)
+ *     <project>/World BIM Platform/<folder>/; `stage: false` leaves the root and user layers out (a later send: the person's own layer is kept)
  *   unrealFileEngine() → engine {id 'open.unreal', kind 'open', where ['web', 'studio'], saveAs(pkg, {base, opts}) → {blob, name}}
  *   registerUnrealFile(registry) → ['open.unreal'] | []
  * `available()` is the program's own state (found + version, or why not), plus whether a project folder is set: "ok" needs the program
@@ -90,7 +90,7 @@ export function unrealFolder(pkg, base = 'scene', { stage = true } = {}) {
 
 export const UNREAL_FILE_FIELDS = Object.freeze([{ key: 'stage', type: 'check', default: true, labelKey: 'render.engine.unreal.stage' }]);
 
-/** "Unreal project folder (.zip)": the folder Send to Unreal writes, saved for the person to unzip into <project>/CadCraft/. */
+/** "Unreal project folder (.zip)": the folder Send to Unreal writes, saved for the person to unzip into <project>/World BIM Platform/. */
 export function unrealFileEngine() {
   return {
     id: 'open.unreal', nameKey: 'render.engine.open.unreal', kind: 'open', where: ['web', 'studio'], queueable: false, settings: UNREAL_FILE_FIELDS.slice(),

@@ -21,8 +21,8 @@
  *
  * Receiving: strip `handoff` from the address (history.replaceState), takeHandoff, open the file as if dropped, and
  * declare `"accepts": ["handoff"]` in the build's manifest — senders show their button only for a build that does.
- * 0.7 LC.1: `meta` lets a sender say what the file is for — CivilCraft's building masses go to BimCraft as an IFC with
- * meta { kind: 'mass' } (BimCraft's manifest declares `"accepts": ["handoff", "mass"]` and opens the model as if dropped).
+ * 0.7 LC.1: `meta` lets a sender say what the file is for — CivilCraft's building masses go to World BIM Platform as an IFC with
+ * meta { kind: 'mass' } (World BIM Platform's manifest declares `"accepts": ["handoff", "mass"]` and opens the model as if dropped).
  * Errors thrown have `code`: 'blocked' (the browser blocked the new tab), 'storage' (IndexedDB refused or failed).
  */
 

@@ -8,7 +8,7 @@
  *
  * Where a person finds it: left panel › Model checks › Audit [data-audit-details] (Tools › Audit, command tools.audit, typed AUDIT,
  * opens it): the project stage [data-audit-stage] and the LOD it asks for, the rule sets to run [data-audit-set=<set>], the widest
- * opening without a lintel [data-audit-lintel], the LOD each stage asks for [data-audit-lod=<stage>] (CadCraft's starting values,
+ * opening without a lintel [data-audit-lintel], the LOD each stage asks for [data-audit-lod=<stage>] (World BIM Platform's starting values,
  * not a standard; an office sets its own in Settings › Default Policies › Audit, and the table here is this computer's own on top),
  * Show verification marks in the plan [data-audit-marks], Run the audit [data-audit-run]; then a line per rule set
  * [data-audit-sum=<set>], the findings per discipline pair [data-audit-pairs], Open the Problems list [data-audit-problems] and

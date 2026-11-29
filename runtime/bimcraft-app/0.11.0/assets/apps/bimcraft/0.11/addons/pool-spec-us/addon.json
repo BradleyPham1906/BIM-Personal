@@ -17,7 +17,7 @@
     }
   ],
   "description": "The United States spec for the Pool generator: concrete shell and pool water values from ACI 318, ACI 350, the shotcrete association's pool statements, the International Swimming Pool and Spa Code and the Model Aquatic Health Code. Every value names its standard, clause and whether it was read in the standard itself. Not a substitute for the standards or an engineer.",
-  "author": "CadCraft",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "default": "off"
 }

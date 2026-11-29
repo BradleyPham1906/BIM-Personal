@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * wall-shape.js — BimCraft's adapter for the wall Shape tools (0.9 WT.6, wall tool spec page 7; session walls-09, design in
+ * wall-shape.js — World BIM Platform's adapter for the wall Shape tools (0.9 WT.6, wall tool spec page 7; session walls-09, design in
  * docs/0.9-sessions/walls-09.md § WT.6 design). The geometry is lib/walls/shape.js (copied to dev/walls/ by tools/walls/sync.mjs);
  * this file reads and writes the IFC. No DOM: `node bin/test-bimcraft.mjs --wallshape` runs it in Node.
  *

@@ -10,7 +10,7 @@
  *                        by, stale, summary, window, files, live} (+ app, document where the hub knows them). `live` = { session, as, role, sheet?, area? }:
  *                        the call was made inside a Studio Live session (set by studio/hub/live/window-live.js from host.control.acting). What is kept is bounded; the
  *                        arguments were already cut at 200 characters by the dispatcher and a result is never kept (spec § 4.2).
- *   log.words(entry)     { who, verb, what, status, kind, text } — one plain sentence about it ("Claude added 3 objects in CadCraft.")
+ *   log.words(entry)     { who, verb, what, status, kind, text } — one plain sentence about it ("Claude added 3 objects in World BIM Platform.")
  *   log.list(filter)     newest first; filter { client, app, tool, outcome, group, kind: 'changes'|'reads'|'all', since, until, q, document, live: true|false }
  *   log.link(entry)      { undo, undoIndex, document, version } — what the panel needs to take a change back or open the file's history
  *   log.sent(entry)      { text, fields, held: [{ path, why }], bytes } | null — what went back to the assistant for that call, in words (BK.145):
@@ -38,7 +38,7 @@ const VERBS = [
   [/(^|_)(undo|redo)$/, 'undid', 'change'],
 ];
 const PAST = { add: 'added', create: 'created', insert: 'inserted', place: 'placed', draw: 'drew', make: 'made', new: 'made', start: 'started', apply: 'applied', run: 'ran', set: 'changed', move: 'moved', rotate: 'rotated', scale: 'scaled', update: 'updated', rename: 'renamed', change: 'changed', edit: 'edited', mirror: 'mirrored', copy: 'copied', offset: 'offset', trim: 'trimmed', extend: 'extended', fillet: 'filleted', accept: 'accepted' };
-const APP_NAMES = { cad: 'CadCraft', bim: 'BimCraft', model: 'ModelCraft', markup: 'MarkupCraft', takeoff: 'TakeoffCraft', civil: 'CivilCraft', detail: 'DetailCraft', part: 'PartCraft', studio: 'Studio' };
+const APP_NAMES = { cad: 'World BIM Platform', bim: 'World BIM Platform', model: 'ModelCraft', markup: 'MarkupCraft', takeoff: 'TakeoffCraft', civil: 'CivilCraft', detail: 'DetailCraft', part: 'PartCraft', studio: 'Studio' };
 
 const SENT_WHY = { person: "a person's name", contact: 'contact details', account: 'account or company details', licence: 'a licence, key or password', computer: "the computer's identity", email: 'an email address', folder: "a folder with a user's name", deep: 'nested too deep to check' };
 /** The dispatcher's `sent` record (ai-model-only.js sentRecord), bounded: it came over a channel in Studio. */

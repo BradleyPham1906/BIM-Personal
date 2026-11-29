@@ -18,7 +18,7 @@
  *   v.focusModelPoint(x, y, sheetKey);   // go to a model point (on that sheet if it shows it) and ring it
  */
 
-import { PadDetector } from './wheel-pad.js';   // 0.8 D7.56 (CadCraft's copy, byte-identical): a trackpad's two-finger swipe pans
+import { PadDetector } from './wheel-pad.js';   // 0.8 D7.56 (World BIM Platform's copy, byte-identical): a trackpad's two-finger swipe pans
 import { wheelFactor } from './input-mouse.js';   // 0.5 IP.1: buttons and wheel from the input profile
 import { affineMul as mul } from './geom-vec.js';   // shared helpers (0.11 PERF.74; tools/perf/util-copies.mjs)
 

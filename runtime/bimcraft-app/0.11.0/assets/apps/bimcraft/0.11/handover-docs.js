@@ -45,7 +45,7 @@ export const EXPECTED = ['completion', 'occupancy'];
 export const HANDOVER_REL = 'CadCraft_HandoverDocument';
 /** The kind as a COBie Category and an IFC Purpose (data in the file, English). */
 export const KIND_TEXT = { completion: 'Certificate of completion', occupancy: 'Certificate of occupancy', warranty: 'Warranty', manual: 'Operations and maintenance manual', asbuilt: 'As-built drawings', other: 'Handover document' };   // i18n-ignore: COBie / IFC values (data)
-const NA = 'n/a', EXT = 'BimCraft', USE = 'Handover';
+const NA = 'n/a', EXT = 'World BIM Platform', USE = 'Handover';
 const err = (key) => Object.assign(new Error(key), { key });
 const clip = (s, n = 255) => String(s ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, n);
 const tryIds = (api, mid, cls, inh = false) => { try { return ids(api, mid, cls, inh); } catch { return []; } };

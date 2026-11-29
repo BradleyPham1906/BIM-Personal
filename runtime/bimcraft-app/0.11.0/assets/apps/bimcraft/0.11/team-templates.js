@@ -62,7 +62,7 @@ export function teamTemplates({ account = () => (typeof window !== 'undefined' ?
     const r = await call(PATH + '?owner=' + encodeURIComponent(owner) + '&team=' + encodeURIComponent(team) + '&id=' + encodeURIComponent(id));
     if (!r.ok) throw new Error(r.message);
     let b = null; try { b = JSON.parse(r.data.item?.body || 'null'); } catch { b = null; }
-    if (!b || b.format !== FORMAT || typeof b.ifc !== 'string' || !b.ifc.startsWith('ISO-10303-21')) throw new Error('not a BimCraft template');   // i18n-ignore: shown inside new.from.teamgone
+    if (!b || b.format !== FORMAT || typeof b.ifc !== 'string' || !b.ifc.startsWith('ISO-10303-21')) throw new Error('not a World BIM Platform template');   // i18n-ignore: shown inside new.from.teamgone
     return new TextEncoder().encode(b.ifc);
   }
   return { list, share, bytes, available: () => !!acc() };

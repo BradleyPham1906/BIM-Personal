@@ -12,7 +12,15 @@ bimcraft-v0.11.0, pinned by its SHA-256 below. Its files are copied byte for byt
   - index.html, two mechanical edits, so the page does not ask for the files that are not there: the Settings
     language list keeps Automatic and English, and the "Save for offline" list (#cc-offline) drops the files left out.
 FILES.json records every file's size and SHA-256, the zip's, what was left out and index.html's original SHA-256;
-tools/check_runtime.py checks the folder against it, and --check here proves FILES.json is what this script writes."""
+tools/check_runtime.py checks the folder against it, and --check here proves FILES.json is what this script writes.
+
+V310, the owner, 2026-11-29: "i don't like seeing BIMcraft stuff in the BIM mode, we gotta somehow make it our own".
+BimCraft's TRADEMARKS.md: a changed copy that is shared takes a name of its own and loses the CadCraft logo. So the
+copy is rebranded (brand()): in every text file of the app (not its legal files, not assets/vendor), the names BimCraft
+and CadCraft become the app's name (BRAND), in what a person reads and in what an exported file says made it; IFC data
+names (CadCraft_..., Qto_CadCraft...) stay, as files depend on them. The favicon (their logo) is the app's own, the
+page's title the app's, and brand.css (the app's look; BimCraft's own bar hidden) is linked last. LICENSE, NOTICE,
+PROVENANCE.md, THIRD_PARTY.md and TRADEMARKS.md stay as released: the credit Apache-2.0 asks for."""
 import argparse, hashlib, io, json, pathlib, re, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -24,6 +32,11 @@ ZIP_SHA256 = '5430bea9cd230633c77adb4ab559ba32b43ab77bad341adaced0563c75f2f3bf'
 TOP = 'bimcraft-browser-edition-v0.11.0/'
 OUT = ROOT / 'runtime' / 'bimcraft-app' / VERSION
 KEEP_LANGS = {'en'}
+BRAND = 'World BIM Platform'
+HERE = pathlib.Path(__file__).resolve().parent
+LEGAL = {'LICENSE', 'NOTICE', 'PROVENANCE.md', 'THIRD_PARTY.md', 'TRADEMARKS.md', 'README.md', 'INSTALL.md'}
+TEXT = ('.html', '.js', '.json', '.css', '.txt', '.md', '.svg', '.xml', '.ifc')
+CADCRAFT = re.compile(r'(?<!_)CadCraft(?![_A-Za-z0-9])')
 
 
 def sha(b):
@@ -82,6 +95,39 @@ def patch_index(s, drop, gone):
                'bytes before': n0, 'bytes after': len(s.encode('utf-8'))}
 
 
+def rebrand_text(t):
+    """The names in one text: BimCraft, and CadCraft where it is the program (not an IFC data name)."""
+    t = t.replace('CadCraft BimCraft', BRAND).replace('BimCraft', BRAND)
+    return CADCRAFT.sub(BRAND, t)
+
+
+def brand(files):
+    """V310: the copy under the app's own name and look (TRADEMARKS.md). Changes files in place; → counts."""
+    n = 0
+    for rel in list(files):
+        name = rel.split('/')[-1]
+        if rel in LEGAL or name in ('LICENSE', 'NOTICE') or rel.startswith('assets/vendor/') or not rel.endswith(TEXT):
+            continue
+        try:
+            t = files[rel].decode('utf-8')
+        except UnicodeDecodeError:
+            continue
+        u = rebrand_text(t)
+        if u != t:
+            files[rel] = u.encode('utf-8')
+            n += 1
+    for icon in ('favicon.ico', 'favicon-32.png'):
+        files.pop(icon, None)
+    files['favicon.svg'] = (HERE / 'favicon.svg').read_bytes()
+    files['assets/css/brand.css'] = (HERE / 'brand.css').read_bytes()
+    page = files['index.html'].decode('utf-8').replace('"favicon-32.png","favicon.ico",', '')   # the offline list
+    page = re.sub(r'<title>[^<]*</title>', '<title>' + BRAND + ' - BIM</title>', page, count=1)
+    assert page.count('</head>') == 1
+    page = page.replace('</head>', '<link rel="stylesheet" href="./assets/css/brand.css">\n</head>')
+    files['index.html'] = page.encode('utf-8')
+    return {'text files renamed': n, 'name': BRAND}
+
+
 def build(zbytes, langs):
     if sha(zbytes) != ZIP_SHA256:
         sys.exit('the zip has SHA-256 %s, not the release\'s %s' % (sha(zbytes), ZIP_SHA256))
@@ -98,12 +144,14 @@ def build(zbytes, langs):
     orig = files['index.html']
     text, edits = patch_index(orig.decode('utf-8'), drop, gone)
     files['index.html'] = text.encode('utf-8')
+    branded = brand(files)
     rec = {
         'what': 'BimCraft\'s browser edition %s (getcadcraft/bimcraft, Apache-2.0), from the release zip, byte for byte '
-                'but for the languages left out and two edits to index.html: tools/bimcraft/copy_edition.py' % VERSION,
+                'but for the languages left out, two edits to index.html, and the app\'s name and look (V310): '
+                'tools/bimcraft/copy_edition.py' % VERSION,
         'zip': ZIP_URL, 'zip_sha256': ZIP_SHA256, 'zip_files': len(names),
         'languages_kept': sorted(all_l - drop), 'languages_left_out': sorted(drop), 'files_left_out': len(gone),
-        'index_html_original_sha256': sha(orig), 'index_html_edits': edits,
+        'index_html_original_sha256': sha(orig), 'index_html_edits': edits, 'brand': branded,
         'files': [[rel, len(files[rel]), sha(files[rel])] for rel in sorted(files)],
     }
     return files, rec
@@ -146,9 +194,9 @@ def main():
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_bytes(b)
     fj.write_text(json.dumps(rec, indent=0, ensure_ascii=False) + '\n', encoding='utf-8')
-    print('copied %d of %d files (%d bytes), left out %d files of %d languages; index.html: %s'
+    print('copied %d of %d files (%d bytes), left out %d files of %d languages; index.html: %s; brand: %s'
           % (len(files), rec['zip_files'], sum(len(b) for b in files.values()), rec['files_left_out'],
-             len(rec['languages_left_out']), rec['index_html_edits']))
+             len(rec['languages_left_out']), rec['index_html_edits'], rec['brand']))
 
 
 if __name__ == '__main__':

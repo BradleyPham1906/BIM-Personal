@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — the Plant add-on for BimCraft (0.7 LC.5 step 2, session plant-design): pipe specs, isometrics, process equipment
- * with nozzles and a factory layout check, on BimCraft's add-on API 1.0, and 1.1 where the app has it (docs/ADDONS-SPEC.md §5.7).
+ * main.js — the Plant add-on for World BIM Platform (0.7 LC.5 step 2, session plant-design): pipe specs, isometrics, process equipment
+ * with nozzles and a factory layout check, on World BIM Platform's add-on API 1.0, and 1.1 where the app has it (docs/ADDONS-SPEC.md §5.7).
  *
  *   Properties    a "Pipe spec" section for a selected pipe run: the spec its material and class name, whether its size and
  *                 valves are allowed, its bends and branches (lib/spec.js)
@@ -9,7 +9,7 @@
  *   Panel tab     Plant: the equipment table (type, tag, place), the specs, the isometric, the layout check
  *   Commands      plant:spec-check · plant:iso-svg · plant:iso-dxf · plant:equipment-ifc · plant:layout-check
  *
- * What needs BimCraft to WRITE into the open model — placing equipment in it (`api.model.write`, nozzles as `CadCraft_Port` through
+ * What needs World BIM Platform to WRITE into the open model — placing equipment in it (`api.model.write`, nozzles as `CadCraft_Port` through
  * `api.mep.addPorts`), drawing a found route (`api.mep.placeRun`) — needs add-on API 1.1 (session mep-07). Until the app has it those
  * say so; nothing here edits the model. 0.8 (mep-08): the isometric numbers its spools from `api.mep.spools()` and the layout check
  * also reads equipment placed from LibraryCraft (`api.model.read`).
@@ -37,7 +37,7 @@ import { PidLink, describe3d } from './lib/pid-link.js';   // 0.10 SU.1561: one 
 import { mountEngineering, zoneEquip } from './lib/engineering.js';   // 0.8 CH.9/11/12/16/17: the vessel, pipe stress, relief, consequence and area calculators (not engineer-reviewed)
 
 const FIELD = 40;
-/** BimCraft has no "process" system: a drawn route goes into one of its pipe systems (the person picks). */
+/** World BIM Platform has no "process" system: a drawn route goes into one of its pipe systems (the person picks). */
 const ROUTE_SYSTEMS = ['chw', 'hhw', 'cw', 'hw', 'gas', 'fire'];
 const fin = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -118,7 +118,7 @@ export function activate(api) {
   });
 
   // ---------------------------------------------------------------------------------------------- files
-  /** The spools BimCraft numbered on a run (`mep.spools()`, steel runs cut into spools): [{ id, s0, s1 }] — the isometric balloons them, nothing is numbered twice. */
+  /** The spools World BIM Platform numbered on a run (`mep.spools()`, steel runs cut into spools): [{ id, s0, s1 }] — the isometric balloons them, nothing is numbered twice. */
   function spoolsOf(guid) {
     if (!api.mep || typeof api.mep.spools !== 'function') return [];
     try { return api.mep.spools().filter((x) => x.run === guid).map((x) => ({ id: String(x.id), s0: x.s0, s1: x.s1 })); } catch { return []; }
@@ -127,7 +127,7 @@ export function activate(api) {
     const runs = await selectedRuns();
     if (!runs.length) throw new Error(t('err.noruns'));
     const name = api.model.current()?.name || '';
-    return iso({ runs: runs.map((r) => ({ id: r.guid, tag: r.tag, size: r.size, mat: r.mat, cls: r.cls, spec: specFor(specs(), r.mat, r.cls)?.id, od: r.od, points: r.points, valves: r.valves, spools: spoolsOf(r.guid) })), units: stored('units', 'mm'), title: { project: name.replace(/\.[^.]+$/, ''), drawing: runs.length === 1 && runs[0].tag ? runs[0].tag : t('iso.drawing'), drawn: 'CadCraft', date: new Date().toISOString().slice(0, 10) } });
+    return iso({ runs: runs.map((r) => ({ id: r.guid, tag: r.tag, size: r.size, mat: r.mat, cls: r.cls, spec: specFor(specs(), r.mat, r.cls)?.id, od: r.od, points: r.points, valves: r.valves, spools: spoolsOf(r.guid) })), units: stored('units', 'mm'), title: { project: name.replace(/\.[^.]+$/, ''), drawing: runs.length === 1 && runs[0].tag ? runs[0].tag : t('iso.drawing'), drawn: 'World BIM Platform', date: new Date().toISOString().slice(0, 10) } });
   }
   api.files.exporter({ id: 'iso-svg', label: t('export.iso.svg'), extension: 'svg', mime: 'image/svg+xml', write: async () => toSvg(await isoOf()) });
   api.files.exporter({ id: 'iso-dxf', label: t('export.iso.dxf'), extension: 'dxf', mime: 'application/dxf', write: async () => toDxf(await isoOf()) });
@@ -166,7 +166,7 @@ export function activate(api) {
     return todo.length;
   }
   api.commands.add('place-equipment', () => placeRows(), { label: t('cmd.place-equipment') });
-  /** Safety zones (consequence and area calculators, metres) as closed solids in the open model: one undo step. → how many, or null when this BimCraft cannot write. */
+  /** Safety zones (consequence and area calculators, metres) as closed solids in the open model: one undo step. → how many, or null when this World BIM Platform cannot write. */
   function writeZones(volumes) {
     if (typeof api.model.write !== 'function' || !api.model.current()) return null;
     let n = 0;
@@ -216,7 +216,7 @@ export function activate(api) {
 
 
   // ---------------------------------------------------------------------------------------------- the process model (0.8 CH.4)
-  // The model (a `cadcraft-process` block: flowsheet and links) is kept in this add-on's storage and travels as process.json; a P&ID in CadCraft or
+  // The model (a `cadcraft-process` block: flowsheet and links) is kept in this add-on's storage and travels as process.json; a P&ID in World BIM Platform or
   // SuperCad Studio reads the same block. Here: tie the runs and equipment to its lines and units, work out each line's hydraulics from the run as
   // drawn, and say what the P&ID has to change when a pipe's size changed in 3D.
   const processModel = () => { const raw = api.storage.get('process'); return typeof raw === 'string' ? PM.fromJSON(raw) : null; };
@@ -232,7 +232,7 @@ export function activate(api) {
     return r;
   }
   const processSource = (() => { try { return api.problems?.available?.() ? api.problems.source({ id: 'process', kind: 'engine', label: t('proc.legend') }) : null; } catch { return null; } })();
-  // The wire to the P&ID (CH.4): a size made in 3D reruns the hydraulics here and goes to every window that holds the model (a CadCraft tab opens it
+  // The wire to the P&ID (CH.4): a size made in 3D reruns the hydraulics here and goes to every window that holds the model (a World BIM Platform tab opens it
   // in its P&ID add-on); a model that arrives is kept, checked against the runs as drawn, and the Problems say what now disagrees. Nothing is written
   // into the 3D model by a message: "Apply the P&ID sizes to the pipe runs" in the panel does that, one undo step.
   let lastDesc = null, wireTimer = 0, wireNote = '';
@@ -500,7 +500,7 @@ export function activate(api) {
       el('p', { class: 'plant-note' }, t('p4.live.note')), p4out,
     ]);
     const writeNote = el('p', { class: 'plant-note' }, typeof api.model.write === 'function' ? t('note.write.yes') : t('need.write'));
-    // engineering checks (0.8 CH.9/11/12/16/17): the calculators with what only BimCraft can do with their results
+    // engineering checks (0.8 CH.9/11/12/16/17): the calculators with what only World BIM Platform can do with their results
     // i18n-ignore: English shown only when the catalog is not loaded; the key is in lang/en.json (words-11)
     const engSec = el('details', { class: 'plant-sec', 'data-plant-eng': '' }, el('summary', {}, t('eng.title') === 'eng.title' ? 'Engineering checks' : t('eng.title')));
     mountEngineering(engSec, { t, runs: () => { try { return typeof api.mep?.runs === 'function' ? api.mep.runs() : []; } catch { return []; } },

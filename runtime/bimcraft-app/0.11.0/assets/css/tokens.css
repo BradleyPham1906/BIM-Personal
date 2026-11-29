@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* CadCraft design tokens.
+/* World BIM Platform design tokens.
  * Paper space (light) = the plotted sheet. Model space (dark) = the drafting canvas.
  * <html data-space="paper|model"> is set before paint (header.inc + pre-paint script);
  * with no attribute (JS off, no cookie) the OS preference decides via the media query.

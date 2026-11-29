@@ -20,7 +20,7 @@
  * What the numbers are: lumber nominal sizes with their dressed sizes in millimetres (38 × 89 for a 2×4: PS 20 / CSA O141 softwood lumber) and
  * light-gauge C-studs with a track, named by their depth and thickness. Header sizes, stud spacing and the number of top plates are the
  * person's; the defaults are common starting values, not a code check. Whether a stud at that spacing carries that wall, and a header that span,
- * is for the code tables (BimCraft's Regulations add-on has the IRC's) and the engineer.
+ * is for the code tables (World BIM Platform's Regulations add-on has the IRC's) and the engineer.
  */
 import { nestBars } from './nest.js';
 import { toPdf } from './pdf.js';

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * library.js — the regions installed from the CadCraft Library (0.8 REG.1, owner decision 8: one engine add-on, packs are Library data
+ * library.js — the regions installed from the World BIM Platform Library (0.8 REG.1, owner decision 8: one engine add-on, packs are Library data
  * installed per region; docs/0.8-ZA-STANDARDS.md). The installed packs are kept on this computer in ONE place for every app
  * (localStorage `cc-regs:library`, the same origin as every app), so a region is picked once and works offline.
  *

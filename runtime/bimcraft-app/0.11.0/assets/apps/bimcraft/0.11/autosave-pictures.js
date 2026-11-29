@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * autosave-pictures.js — 0.11 PERF.24 (BimCraft, models with pictures): the autosave journal (history/ifc-journal.js) carries the model's pictures
+ * autosave-pictures.js — 0.11 PERF.24 (World BIM Platform, models with pictures): the autosave journal (history/ifc-journal.js) carries the model's pictures
  * as files beside it instead of falling back to the whole IFC on every write. A picture (model-picture.js, round 3) is an IfcAnnotation + an
  * IfcDocumentReference whose Location names bytes kept in picture-store.js; the IFC lines are journaled as any other edit, and the bytes go in
  * the copy as `files` ([loc, bytes]): all of them with a base or a whole copy, then only the ones that changed (by the bytes object: the store

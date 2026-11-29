@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * mep/route-systems.js — BimCraft's adapter for the three siblings of MEP.1 (0.10, suggestions #1557, #1558, #1559). No DOM:
+ * mep/route-systems.js — World BIM Platform's adapter for the three siblings of MEP.1 (0.10, suggestions #1557, #1558, #1559). No DOM:
  * tools/mep-route/systems-test.mjs runs it in Node. The engines are shared (mep-route/gravity.js, water.js, refrigerant.js: byte-identical
  * copies of lib/mep-route, tools/mep-route/sync.mjs); this file reads the model for them (fixture connectors, equipment ports, the
  * tables of the plumbing standard in force) and draws what they find as ordinary runs (placeRun / placeNetwork of mep/autoroute.js),

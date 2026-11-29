@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * pipes.js — every pipe the Pipe tool draws, from one place: the US tables (mep/tables.js, a copy of CadCraft's Piping
+ * pipes.js — every pipe the Pipe tool draws, from one place: the US tables (mep/tables.js, a copy of World BIM Platform's Piping
  * add-on: steel, copper, PVC Schedule 40 / 80, PEX) and the Brazilian ones (mep/tables-br.js: PVC soldável NBR 5648, PVC
  * esgoto NBR 5688). DOM-free. Which standard a run follows comes from its material.
  *

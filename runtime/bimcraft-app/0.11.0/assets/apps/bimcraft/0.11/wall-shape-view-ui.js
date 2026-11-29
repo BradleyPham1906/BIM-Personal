@@ -556,7 +556,7 @@ export function mountWallShapeViews(modelUi) {
     picked() { if (mine()) grips3d(); },
     refresh() { wire3d(); if (mine()) grips3d(); },
   });
-  // the words on the menu buttons, the CadCraft icon set (DU.1) when it is loaded, the two option rows
+  // the words on the menu buttons, the World BIM Platform icon set (DU.1) when it is loaded, the two option rows
   for (const name of TOOLS) { const b = A.root.querySelector(`[data-mtool="${name}"]`); if (b) { b.title = t('tool.' + name + '.title'); const sp = b.querySelector('span'); if (sp) sp.textContent = t('tool.' + name); } }
   const icons = () => { const set = globalThis.ccIconSet; if (!set?.node) return; for (const name of TOOLS) { const i = A.root.querySelector(`[data-mtool="${name}"] [data-ccic]`); const n = i && set.node(i.dataset.ccic); if (n) { n.dataset.ccic = i.dataset.ccic; i.replaceWith(n); } } };
   icons(); globalThis.addEventListener?.('cc-icon-set', icons);

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * modify-ui.js — Move, Align and Distribute on the plan and on what is picked in 3D (0.8 D8.3, session `bim-08`), through
- * model-ui.js `extend()`. The names are CadCraft's (MOVE, ALIGN, DISTRIBUTE); M stays Measure, so Move's key is Shift+M.
+ * model-ui.js `extend()`. The names are World BIM Platform's (MOVE, ALIGN, DISTRIBUTE); M stays Measure, so Move's key is Shift+M.
  *   Move        [data-mtool="move"]        pick what to move (plan or 3D), click a base point, then a second point — or type a
  *                                          distance (along the pointer's direction), "dx,dy" (@ for relative) or "len<angle"; C
  *                                          switches Copy on and off (copies stay until Esc). Walls take their doors and windows,

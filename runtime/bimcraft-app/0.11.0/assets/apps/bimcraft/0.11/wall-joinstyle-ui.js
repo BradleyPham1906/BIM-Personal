@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * wall-joinstyle-ui.js — the Join tools on BimCraft's plan (0.9 WT.5 Join style and Layer priority, FX.70 Disallow join as a tool; session
+ * wall-joinstyle-ui.js — the Join tools on World BIM Platform's plan (0.9 WT.5 Join style and Layer priority, FX.70 Disallow join as a tool; session
  * walls-join-10), through model-ui.js extend(); mounted by wall-tools-ui.js. The rules are lib/walls (dev/walls/joinstyle.js, layerjoin.js),
  * the ops wall-joinstyle.js. Every change is one undo step and ends in the join solver's settle step.
  *
@@ -10,7 +10,7 @@
  *   Edit › Walls › Disallow join (wdisjoin): click near a wall end: that end is freed (Disallow join), or joined again. Free ends are marked.
  *   Edit › Walls › Layer priority: opens the wall assembly of the picked wall (else the Wall tool's type), where each layer has its priority.
  *   Properties of one wall: Join style at start / at end (+ Runs through), and "Where it crosses" for each crossing wall.
- *   Settings › BimCraft › Walls: Clean layers at junctions (on by default; localStorage bimcraft.walls `prio`).
+ *   Settings › World BIM Platform › Walls: Clean layers at junctions (on by default; localStorage bimcraft.walls `prio`).
  * Test hook: window.bimcraftWallJoins = { state, places }.
  */
 import { joinPlaces, nearestJoin, wallEndAt, nextChoice, otherThrough, setJoinStyle } from './wall-joinstyle.js';
@@ -130,7 +130,7 @@ export function mountWallJoins(modelUi) {
     A.ask('openAssembly', w?.typeKey || undefined);
     for (const m of A.root.querySelectorAll('[data-wall-tools]')) if (m.open) m.open = false;
   });
-  // ---- Settings › BimCraft › Walls: clean the layers at junctions by priority (on unless switched off) ----
+  // ---- Settings › World BIM Platform › Walls: clean the layers at junctions by priority (on unless switched off) ----
   const box = document.querySelector('[data-walls-settings] [name="bcWallPrio"]');
   const setPrio = (on, save = true) => {
     A.S.layerPriority = on; if (box) box.checked = on;

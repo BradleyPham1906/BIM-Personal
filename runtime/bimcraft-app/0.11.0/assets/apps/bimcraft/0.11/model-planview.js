@@ -33,7 +33,7 @@ import { dimensionFootprint } from './dimension-geometry.js';
  * click (≤ 4 px of movement) goes to the handlers with the plan point; a left drag with no tool pans.
  */
 import { PHASE_PLAN } from './phase-pens.js';   // 0.8 EG.59: the plan's phase pens
-import { PadDetector } from './wheel-pad.js';   // 0.8 D7.56 (CadCraft's copy, byte-identical): a trackpad's two-finger swipe pans
+import { PadDetector } from './wheel-pad.js';   // 0.8 D7.56 (World BIM Platform's copy, byte-identical): a trackpad's two-finger swipe pans
 import { panButton, wheelFactor } from './input-mouse.js';   // 0.5 IP.1: buttons and wheel from the input profile
 import { pointInRing as inPoly } from './geom2d.js';   // shared helpers (0.11 PERF.74; tools/perf/util-copies.mjs)
 const TOKENS = ['--ink', '--ink-2', '--line', '--grid', '--grid-minor', '--sheet', '--sheet-2', '--action', '--poche', '--layer-blue', '--layer-red', '--layer-ochre',

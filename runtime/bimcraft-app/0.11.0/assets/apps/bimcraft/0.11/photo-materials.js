@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* i18n-ignore-file — data written into the project's IFC and a programming-error vocabulary; the words a person reads are in the language file (paint.photo.*). */
 /**
- * photo-materials.js — "material from a photo" for BimCraft (0.8 EG.62's BimCraft half, session `eg62`): a photo becomes a tiling
+ * photo-materials.js — "material from a photo" for World BIM Platform (0.8 EG.62's World BIM Platform half, session `eg62`): a photo becomes a tiling
  * material of the OPEN FILE (colour map; roughness and relief are worked out again from it), painted like a library material.
  * DOM-free apart from the injected decoder; the Node test runs it on cc-ifc. The image processing is lib/photo-material
  * (photo-material.js here, a byte copy: tools/photo-material/sync.mjs).

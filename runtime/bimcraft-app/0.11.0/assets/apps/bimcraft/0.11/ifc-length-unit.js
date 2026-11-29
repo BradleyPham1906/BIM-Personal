@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * ifc-length-unit.js — an IFC file that states no length unit (0.10 BK.8, units on import). DOM-free, no imports, Node-tested
- * (bin/test-import-units.mjs). The IFC standard reads such a file in meters; BimCraft asks instead (the shell's one dialog) and
+ * (bin/test-import-units.mjs). The IFC standard reads such a file in meters; World BIM Platform asks instead (the shell's one dialog) and
  * writes the answer INTO the model text before it is loaded, so the reader, the viewer and a later Save all agree and the saved
  * file states its unit from then on.
  *

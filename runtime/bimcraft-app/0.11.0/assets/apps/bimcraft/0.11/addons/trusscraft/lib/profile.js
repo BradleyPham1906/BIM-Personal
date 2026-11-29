@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * profile.js — a truss from a roof profile (DOM-free; pure), and the profile of the roof along a line (DOM-free; takes BimCraft's roof plan).
+ * profile.js — a truss from a roof profile (DOM-free; pure), and the profile of the roof along a line (DOM-free; takes World BIM Platform's roof plan).
  *   sectionProfile(plan, P0, P1) → [[x, z], ...]   the roof's underside along the plan line P0 → P1 (x = distance from P0, z above the wall plate)
  *   profileTruss({ span, profile, panels, extra, overhangL, overhangR, form }) → the same frame shape generate() gives, or { ok: false, error }
  *   classify(profile) → { peaks, flats, notches, symmetric, apex, ... }   what the profile is, in words the layout uses

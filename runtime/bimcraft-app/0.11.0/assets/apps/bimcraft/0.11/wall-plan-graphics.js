@@ -144,7 +144,7 @@ export function wallPlanGraphics(walls, outlines, openings, materials, { detail 
 }
 
 /**
- * 0.9 WT.5 (walls-join-10): layer priority at junctions (walls/layerjoin.js, shared with CadCraft plan walls): at an L, T or X of two
+ * 0.9 WT.5 (walls-join-10): layer priority at junctions (walls/layerjoin.js, shared with World BIM Platform plan walls): at an L, T or X of two
  * straight walls whose layers are drawn, the stronger layer cuts the weaker, so cores join to cores and a finish stops against the
  * stronger layer. Display only: the envelope (row.poly, row.pieces), the join record and the model are not touched. Each row's layer
  * polygons lose what another wall's layer took (`cuts`) and gain what its own layers took (`adds`); its boundary lines are interrupted

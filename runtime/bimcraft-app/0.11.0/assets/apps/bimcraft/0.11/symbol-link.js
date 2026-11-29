@@ -3,7 +3,7 @@
  * symbol-link.js — an asset linked to a symbol: place once, each view shows the right form (0.10 booklet row BK.23, session
  * bk-r3-types-10). Canonical in lib/symbols/; copied byte for byte into a host's dev/ by `node tools/symbols/sync.mjs <host>`; never
  * edit a copy. No DOM, no imports: tools/bimcraft-test/eltypes-test.mjs runs it in Node. The rule only: a host keeps the links and the
- * views' settings its own way (BimCraft: asset-symbol.js, in the IFC).
+ * views' settings its own way (World BIM Platform: asset-symbol.js, in the IFC).
  *
  * A LINK says which symbol of a registered symbol set (symbol-sets.js) stands for one placed element: { set, key, turn? (degrees the
  * symbol is turned against the element, 0 | 90 | 180 | 270) }. The element is ONE element: it has a body (3D), a plan form (what a

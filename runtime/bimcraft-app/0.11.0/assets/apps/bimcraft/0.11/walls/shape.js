@@ -3,7 +3,7 @@
  * lib/walls/shape.js — the Shape block of the wall tool (0.9 WT.6, wall tool spec page 7: attach top / base, edit profile, slanted wall;
  * session walls-09, design in docs/0.9-sessions/walls-09.md § WT.6 design). Host-free: no DOM, no IFC, plan millimetres. The host gives
  * the wall's joined plan outline and its heights; this answers the shaped body as a closed shell of planar faces, which the host writes in
- * its own format (BimCraft: IfcFacetedBrep). The plan outline, the joins and the location line are never changed by a shape.
+ * its own format (World BIM Platform: IfcFacetedBrep). The plan outline, the joins and the location line are never changed by a shape.
  *
  * A wall here: { a, b, t, height, bulge? } (bulge = tan(θ / 4) of a curved wall's centre line, + anticlockwise, 0 or missing = straight).
  * Heights are the wall's own: 0 at its base. A curved wall (walls-shape-10): `s` runs along its arc, its outline comes in chords (the
@@ -208,7 +208,7 @@ function planar(P) {
 // ------------------------------------------------------------------------------------------------- curved walls (walls-shape-10)
 const TAU = 2 * Math.PI;
 const wrapPi = (x) => { let y = (x + Math.PI) % TAU; if (y <= 0) y += TAU; return y - Math.PI; };
-/** A curved wall's own coordinates (the same arc BimCraft's model-arcs.js arcOf gives): null when the wall is straight. */
+/** A curved wall's own coordinates (the same arc World BIM Platform's model-arcs.js arcOf gives): null when the wall is straight. */
 export function arcFrame(wall) {
   const bg = Number(wall?.bulge) || 0, a = wall.a, b = wall.b, c = dist(a, b);
   if (!(Math.abs(bg) > 1e-9) || c < 1e-9) return null;

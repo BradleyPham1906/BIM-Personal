@@ -2,7 +2,7 @@
 /**
  * limsconnect-ui.js — the "Connect your lab system" panel (0.9, CH.26): draws limsconnect.SCREEN as a form for the P&ID add-on. The person picks web service or exported files,
  * names the connection, types the https address, the header NAME and which saved key to use, then checks the settings (works anywhere) or tests the connection step by step (only
- * inside CadCraft Studio, whose bridge.hostFetch(url, init, secretRef) adds the secret and pins the address; a browser tab sends nothing). What is saved is `redact(profile)`:
+ * inside World BIM Platform Studio, whose bridge.hostFetch(url, init, secretRef) adds the secret and pins the address; a browser tab sends nothing). What is saved is `redact(profile)`:
  * never a secret. Nothing is written back to the lab system unless the person ticks "Send calculated values back". Not an engineering approval. DOM text goes in through textContent.
  *
  *   mountLims(el, { load(), save(profile), bridge?(), publish?(problems) }) → { check(), test(), profile(), refresh() }
@@ -12,7 +12,7 @@ import { SCREEN, validate, redact, trial } from './limsconnect.js';
 export const WORDS = {
   lede: 'Connect your own lab system so its samples and results can become proposed streams. You accept or reject each proposal; nothing is applied by itself.',
   check: 'Check the settings', test: 'Test the connection', save: 'Save',
-  ok: 'The settings are complete.', needStudio: 'Testing the connection needs CadCraft Studio, which adds your key and pins the address. A browser tab cannot; nothing was sent. The settings check works anywhere.',
+  ok: 'The settings are complete.', needStudio: 'Testing the connection needs World BIM Platform Studio, which adds your key and pins the address. A browser tab cannot; nothing was sent. The settings check works anywhere.',
   saved: 'Saved. Only the name of the key is kept, never the key.', note: 'Read only unless you tick "Send calculated values back". Values sent back are labelled calculated. A drafting and study aid, not an engineering approval.',
   mapHelp: 'One per line, name=value',
 };

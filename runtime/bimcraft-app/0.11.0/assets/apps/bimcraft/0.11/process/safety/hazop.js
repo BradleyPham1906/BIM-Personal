@@ -4,7 +4,7 @@
  * NO/NOT, MORE, LESS, AS WELL AS, PART OF, REVERSE, OTHER THAN; parameters; node; deviation; cause; consequence; safeguard; recommendation). The risk matrix is
  * DATA: the default is an EXAMPLE 5 x 5 matrix, labelled so, because a company's matrix is its own; replace it with `setMatrix`.
  *
- *   node  { id, name, intent, equipment: [tags], lines: [line numbers], conditions: {text}, marks: [{ sheet, box:[x0,y0,x1,y1] }] (MarkupCraft), region: [[x,y]…] (CadCraft) }
+ *   node  { id, name, intent, equipment: [tags], lines: [line numbers], conditions: {text}, marks: [{ sheet, box:[x0,y0,x1,y1] }] (MarkupCraft), region: [[x,y]…] (World BIM Platform) }
  *   row   { id, node, guideword, parameter, question (What-If), deviation, causes[], consequences[], safeguards[], S, L, risk, actions[], status, by, who, note }
  *           status: draft | suggested (an assistant's, waiting for the team) | accepted | rejected;  by: person | assistant
  *   action { id, row, text, owner, due, status: open | done | rejected, closed: { by, date, note } }

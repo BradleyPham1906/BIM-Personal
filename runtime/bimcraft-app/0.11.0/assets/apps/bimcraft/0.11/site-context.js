@@ -2,7 +2,7 @@
 /* i18n-ignore-file — data format and geometry only; the words are the host apps'. */
 /**
  * site-context — what "Address to site" found around a point, as a small file another app can take as SUGGESTIONS (0.8 EG.63, civil_PART_4; rule 39: one
- * shared file, synced byte-identical into CivilCraft, BimCraft and ModelCraft by tools/site-context/sync.mjs; never edit a copy). No DOM, no imports.
+ * shared file, synced byte-identical into CivilCraft, World BIM Platform and ModelCraft by tools/site-context/sync.mjs; never edit a copy). No DOM, no imports.
  *
  * The file (`*.ccsite.json`, format `cc-site-context` v1) holds, in METRES east and north of the address point (equirectangular: 111,320 m per degree of
  * latitude and that times cos(latitude) per degree of longitude, good to a few metres within a few kilometres), the things the open sources gave:

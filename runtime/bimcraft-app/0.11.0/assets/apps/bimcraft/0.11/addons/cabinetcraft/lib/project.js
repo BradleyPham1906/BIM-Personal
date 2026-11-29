@@ -115,7 +115,7 @@ export function cleanProject(raw) {
     return { id, name: txt(r.name, MAX.name), wall, from, to, autoFiller: r.autoFiller !== false, endPanels: { start: tri(ep.start), end: tri(ep.end) }, base: items(r.base).filter((x) => x.kind !== 'cab' || rowOf(x) === 'base'), upper: items(r.upper).filter((x) => x.kind !== 'cab' || rowOf(x) === 'upper') };
   }).filter(Boolean);
   p.openings = cleanOpenings(raw.openings, p.room, unit);
-  { const site = cleanSite(raw.site); if (site) p.site = site; }   // where the room sits in the host's model (BimCraft storey, ModelCraft floor, CadCraft drawing): see fromroom.js
+  { const site = cleanSite(raw.site); if (site) p.site = site; }   // where the room sits in the host's model (World BIM Platform storey, ModelCraft floor, World BIM Platform drawing): see fromroom.js
   p.islands = cleanIslands(raw.islands, p.room, unit, seen, (a) => (Array.isArray(a) ? a.slice(0, MAX.items) : []).map((x) => cleanItem(x, unit)).filter(Boolean));
   return p;
 }

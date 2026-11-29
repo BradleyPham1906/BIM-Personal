@@ -5,7 +5,7 @@
  *
  * One section per type in use: each wall type, door type, window type, floor kind and room finish. A section's FACTS are read
  * from the model every time (the build-up layer by layer, sizes, how many and how much, the classification codes its elements
- * carry); its TEXT is the person's own words, kept in the file, and nothing else is ever put there: BimCraft writes no clause
+ * carry); its TEXT is the person's own words, kept in the file, and nothing else is ever put there: World BIM Platform writes no clause
  * of any standard. A section whose type is no longer in the model keeps its text in the file and is listed as not in use.
  *
  * Stored on IfcProject as the property set CadCraft_Specification: Format 'cadcraft-specification 1', Sections (IfcText, JSON

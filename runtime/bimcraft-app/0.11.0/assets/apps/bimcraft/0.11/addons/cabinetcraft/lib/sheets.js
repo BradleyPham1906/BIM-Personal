@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * sheets.js — the per-job cut list and sheet optimisation, on the shared lib/cutlist and lib/nest (0.8 DC.117, session `cabinetcraft_addon`).
- * DOM-free. The CadCraft Cabinets add-on's job.js nests with one sheet size for the whole job; here every material has its own sheet
+ * DOM-free. The World BIM Platform Cabinets add-on's job.js nests with one sheet size for the whole job; here every material has its own sheet
  * (a 2800 × 2070 back board beside 2440 × 1220 melamine), parts that are cut by length (the face frame's hardwood) are left out of
  * the sheets and listed as linear stock, and a nest that leaves parts unplaced says which and why.
  *

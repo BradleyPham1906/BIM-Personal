@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * energy-ep.js — an EnergyPlus input file (IDF) from a BimCraft model, and the reading of what EnergyPlus writes back (0.8 EG.13, session
+ * energy-ep.js — an EnergyPlus input file (IDF) from a World BIM Platform model, and the reading of what EnergyPlus writes back (0.8 EG.13, session
  * `energy_PART_2`; the 0.7 spike was tools/bim-ops/idf-spike.mjs, docs/spikes/LC.20-energyplus.md). DOM-free. The engine itself is energy-ep-run.js;
  * nothing here runs it. A checked answer next to the quick design aid of energy-bim.js, not a compliance tool.
  *
@@ -75,7 +75,7 @@ function loop(tris) {
 const newell = (P) => { const n = [0, 0, 0]; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); } return n; };
 const ccwAbout = (P, out) => { const n = newell(P); return n[0] * out[0] + n[1] * out[1] + n[2] * out[2] >= 0 ? P : P.slice().reverse(); };
 
-export function idfFromModel(W, api, mid, { g, e, uMap, inputs = {}, site = null, name = 'BimCraft model', mode = 'design', mass = false, gains = mode === 'year' } = {}) {
+export function idfFromModel(W, api, mid, { g, e, uMap, inputs = {}, site = null, name = 'World BIM Platform model', mode = 'design', mass = false, gains = mode === 'year' } = {}) {
   const I = { ...INPUTS, ...inputs }, skipped = [], notes = [];
   const lat = site?.lat ?? 51.5, lon = site?.lon ?? 0, tz = Math.round(lon / 15);
   const roomById = new Map(e.rooms.map((r) => [r.id, r]));
@@ -105,7 +105,7 @@ export function idfFromModel(W, api, mid, { g, e, uMap, inputs = {}, site = null
     return layered.get(key).name;
   };
   if (mass) notes.push('ep.note.layers');
-  let text = '! EnergyPlus input written by BimCraft (0.8 EG.13): ' + nm(name) + '\n! A design aid\'s second opinion, not a code-compliance calculation.\n\n';
+  let text = '! EnergyPlus input written by World BIM Platform (0.8 EG.13): ' + nm(name) + '\n! A design aid\'s second opinion, not a code-compliance calculation.\n\n';
   text += obj('Version', [EP_VERSION.split('.').slice(0, 2).join('.')]);
   // run for design days only (sizing), or sizing and a weather-file run period
   text += obj('SimulationControl', ['Yes', 'No', 'No', 'Yes', mode === 'year' ? 'Yes' : 'No', 'No', '1']);
@@ -211,7 +211,7 @@ export function idfFromModel(W, api, mid, { g, e, uMap, inputs = {}, site = null
 }
 
 /** The whole reading of the open model: rooms → boundaries → U-values → the IDF, and our own loads beside it. `W` = the web-ifc namespace (as ModelWriter takes). */
-export function prepareModel(W, api, mid, { inputs = {}, lambdas = {}, mode = 'design', mass = false, gains, name = 'BimCraft model' } = {}) {
+export function prepareModel(W, api, mid, { inputs = {}, lambdas = {}, mode = 'design', mass = false, gains, name = 'World BIM Platform model' } = {}) {
   const g = gatherRooms(W, api, mid, { keep: true });
   if (!g?.rooms?.length) return { ok: false, key: 'ep.err.norooms' };
   const e = gatherEnergy(W, api, mid, g);

@@ -2,7 +2,7 @@
 /* i18n-ignore-file — the notes are returned as data with codes; the plan dialog and the assistant tool word them. */
 /**
  * autodim.js — dimension a plan by rules (0.8 EG.20, session bim-model_PART_4). DOM-free: it turns a level's walls and openings into the saved wall
- * dimensions BimCraft already has (wall-dimensions.js: two references on walls, an axis, an offset), so every dimension it makes follows the walls when
+ * dimensions World BIM Platform already has (wall-dimensions.js: two references on walls, an axis, an offset), so every dimension it makes follows the walls when
  * they move, can be picked and edited like one drawn by hand, and is made in ONE undo step (saveWallDimensions).
  *
  *   planAutoDimensions({ walls, openingRows, level, view, existing, overall, chains, openings: bool, gap, step, tol })

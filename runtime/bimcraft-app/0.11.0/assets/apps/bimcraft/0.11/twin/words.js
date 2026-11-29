@@ -31,7 +31,7 @@ export const WORDS = {
   'twin.fault.belt-stop': 'Belt stops', 'twin.fault.station-down': 'Station down', 'twin.fault.gate-stuck': 'Gate stuck shut', 'twin.fault.sensor-stuck': 'Photo-eye stuck on', 'twin.fault.estop': 'Emergency stop',
   'twin.c.tests': 'Tests', 'twin.c.runTests': 'Run the tests', 'twin.c.testsBusy': 'Test {n} of {m}', 'twin.c.pass': 'Passed', 'twin.c.fail': 'Failed', 'twin.c.csv': 'Save the report', 'twin.c.testsDone': '{p} of {n} tests passed.',
   'twin.c.check': 'Check', 'twin.c.at': 'At (s)', 'twin.c.found': 'Found',
-  'twin.c.real': 'To use a real PLC: Material flow lists the Modbus TCP addresses and CadCraft Studio serves them while the model runs live.',
+  'twin.c.real': 'To use a real PLC: Material flow lists the Modbus TCP addresses and World BIM Platform Studio serves them while the model runs live.',
   'twin.test.steady': 'Runs for ten minutes without a stall', 'twin.test.belt-stop': 'A belt stops for two minutes and starts again', 'twin.test.station-down': 'A station goes down for two minutes and comes back', 'twin.test.estop': 'Emergency stop closes every PLC gate, and restart opens them', 'twin.test.eye-stuck': 'A photo-eye sticks on for a minute',
 
   'twin.p.title': 'Will the load ride?',

@@ -90,6 +90,18 @@ against its own shell (host.js, i18n, the settings dialog).
   Bring needs a change in BimCraft (its Save is off without one); upstream moves weekly, and a new edition is a new folder
   through the same script with the browser check re-run.
 
+### 5.1 Made the app's own (V310)
+
+The owner, 2026-11-29, after using the mode: it "felt like autodesk forma and revit and autocad in the same app", but
+"i don't like seeing BIMcraft stuff in the BIM mode". BimCraft's TRADEMARKS.md (read 2026-11-29, P): the code may be
+changed and shared under Apache-2.0; a changed copy that is shared takes a name of its own and loses the CadCraft logo;
+"based on CadCraft" may be said truthfully. So the copy is rebranded by the copy script, its look is the app's
+(brand.css on BimCraft's own tokens), and the app's slim bar replaces BimCraft's. Measured: no BimCraft or CadCraft in
+any visible text or title of the mode (the browser check); 643 of 2,274 files renamed; no code compares those names (a
+search of every string test and regular expression, 2026-11-29), so the rename changes words, not behaviour.
+Open: the help still links getcadcraft.com pages; features that need BimCraft's site (the add-on store, accounts,
+Studio) remain in the menus.
+
 ## 6. References
 
 BimCraft @ 79b603f6683f2f000b9e8346c1fc92cf466ab01d, https://github.com/getcadcraft/bimcraft, read and copied

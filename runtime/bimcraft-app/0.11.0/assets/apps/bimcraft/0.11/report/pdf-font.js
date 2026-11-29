@@ -17,7 +17,7 @@
  *   subsetTtf(font, gids)          → { bytes (a smaller TrueType font: these glyphs from id 1, in this order), newGid(old), n }
  *   await fontObjects(use, first, pack) → { objects: [{ n, parts }] (Type0, CIDFont, descriptor, font file, ToUnicode), … }
  */
-/* stand-ins for characters a font lacks (the same table as CadCraft's font.js) */
+/* stand-ins for characters a font lacks (the same table as World BIM Platform's font.js) */
 const SUBST = { '⌀': 'Ø', '−': '-', '′': "'", '″': '"', '\t': ' ' };
 
 const u16 = (v, o) => v.getUint16(o), i16 = (v, o) => v.getInt16(o), u32 = (v, o) => v.getUint32(o);

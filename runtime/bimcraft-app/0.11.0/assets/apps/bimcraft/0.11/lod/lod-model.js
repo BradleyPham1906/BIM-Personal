@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * lod-model.js: the LOD framework in the IFC, BimCraft's thin adapter (0.10 booklet rows BK.13, BK.14, BK.17, BK.150, BK.151; session
+ * lod-model.js: the LOD framework in the IFC, World BIM Platform's thin adapter (0.10 booklet rows BK.13, BK.14, BK.17, BK.150, BK.151; session
  * bim-lod-10). DOM-free: node lib/lod/test/adapter.mjs. The rules are ./scale.js, ./record.js, ./milestones.js, ./fixes.js (a byte-identical
  * copy of lib/lod, made by `node lib/lod/sync.mjs`); this file only says where the record lives in the file and reads the model into
  * the plain shapes those take. It READS the verification, classification and type data other modules own and never writes them.

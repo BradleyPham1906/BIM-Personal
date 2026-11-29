@@ -3,7 +3,7 @@
  * mep/oem-families.js — manufacturers' valve and equipment models as MEP families (0.9.1, suggestion #1499: "import my custom
  * OEM valve models as a family for connecting"). DOM-free and IMPORT-FREE.
  *
- * A FAMILY is one model a person brought in (through the readers BimCraft already has: IFC, STEP, OBJ, glTF / GLB, a Library
+ * A FAMILY is one model a person brought in (through the readers World BIM Platform already has: IFC, STEP, OBJ, glTF / GLB, a Library
  * item) with the connection ports they gave it: a triangle mesh in millimetres in the model's own axes, and ports
  * { name, kind (pipe | duct), system, direction, shape, size, h?, nominal, end, x, y, z, axis } — where a pipe or duct meets
  * it, the way that connection faces (out of the body), its size (a pipe's outside diameter, a duct's width) and the nominal

@@ -16,8 +16,8 @@ import { defaultUnit, fillSelect, isOn } from './unit-prefs.js';
 
 /*
  * Display units and the toolbar selector: Joel (yisraelk), getcadcraft/bimcraft PR #4 (0.7). Since 0.7 UNITS they are
- * BimCraft's use of the shared unit table: the selector lists the units turned on in Settings › General › Units (plus
- * the one in use), a new browser starts on the starred length unit when BimCraft has it, and the choice saved in
+ * World BIM Platform's use of the shared unit table: the selector lists the units turned on in Settings › General › Units (plus
+ * the one in use), a new browser starts on the starred length unit when World BIM Platform has it, and the choice saved in
  * localStorage "bimcraft.model.units" is kept as it was.
  */
 // GH.3-A (rule 39): the six units, the table ids and every number-to-text helper live in the neutral display-units.js
@@ -42,7 +42,7 @@ export function lengthHooks(units = () => getDisplayUnits()) {
 }
 const FROM_TABLE = Object.fromEntries(Object.entries(TABLE_ID).map(([k, v]) => [v, k]));
 let displayUnits = null;
-/** A unit BimCraft shows only while Settings › General › Units has it turned on: turning feet and inches off moves a person to metric. */
+/** A unit World BIM Platform shows only while Settings › General › Units has it turned on: turning feet and inches off moves a person to metric. */
 const offered = (u) => isOn(TABLE_ID[u]);
 export function getDisplayUnits() {
   if (displayUnits && offered(displayUnits)) return displayUnits;
@@ -54,7 +54,7 @@ export function getDisplayUnits() {
 }
 /**
  * The toolbar's unit <select> rebuilt from Settings › General › Units: the units turned on (in the table's order) and
- * `current` always; each option keeps BimCraft's own words (read once from the options ui.inc printed).
+ * `current` always; each option keeps World BIM Platform's own words (read once from the options ui.inc printed).
  */
 export function fillUnitSelect(select, current) {
   if (!select) return [];

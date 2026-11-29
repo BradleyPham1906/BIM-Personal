@@ -6,7 +6,7 @@
   "nameKey": "shell.ws.drafting",
   "hintKey": "shell.ws.drafting.hint",
   "description": "A 2D drafting workspace: the app mark and name at the top with the Craft menu, a menu bar, quick-access tools and a search box, a ribbon with contextual tabs, file tabs, a viewport label, view cube and navigation bar over the drawing, a command line, Model and Layout tabs and a status bar of toggles with the scale. Dark chrome.",
-  "author": "CadCraft",
+  "author": "World BIM Platform",
   "license": "Apache-2.0",
   "look": { "density": "compact", "outline": "box", "tabs": "underline", "tone": "dark" },
   "blocks": [

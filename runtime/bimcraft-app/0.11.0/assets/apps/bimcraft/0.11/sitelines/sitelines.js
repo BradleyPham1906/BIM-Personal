@@ -2,10 +2,10 @@
 /**
  * sitelines.js: site constraints as plain geometry (booklet row BK.104, session bk-stages-10). Host-free: no DOM, no IFC, no imports.
  * lib/sitelines/ is canonical; each host carries a byte-identical copy in <app>/dev/sitelines/ (node tools/sitelines/sync.mjs).
- * Hosts: BimCraft (model-site-constraints.js: building lines, servitudes and the crossing warning), CivilCraft (zoning.js: the
+ * Hosts: World BIM Platform (model-site-constraints.js: building lines, servitudes and the crossing warning), CivilCraft (zoning.js: the
  * setback envelope calls mitreInset here, so the setback rule lives once).
  *
- * Units are the caller's (BimCraft: plan millimetres). Points are [x, y]; mitreInset alone takes { x, y } (CivilCraft's shape).
+ * Units are the caller's (World BIM Platform: plan millimetres). Points are [x, y]; mitreInset alone takes { x, y } (CivilCraft's shape).
  *
  * THE RULES (advisory: the caller warns, it never refuses an edit)
  *   site boundary   a wall is over it when any part of the wall's plan footprint lies outside the site outline.

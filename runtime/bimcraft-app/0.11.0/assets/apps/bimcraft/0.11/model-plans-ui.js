@@ -6,7 +6,7 @@
  * scan (PNG, JPEG, TIFF, several pages) is squared, cleaned and traced (raster/), then plan-pages.js turns the lines into walls and the
  * gaps beside swing arcs or sill lines into doors and windows. Each page is a level: the person picks which page goes to which level (or a
  * new level, or none). The scale comes from the paper (1 : n) or from two picked points and a distance; the page stays as its level's
- * underlay. Make → model-trace.js tracePages: every page, one undo step. Rooms follow by themselves: BimCraft makes a room of every
+ * underlay. Make → model-trace.js tracePages: every page, one undo step. Rooms follow by themselves: World BIM Platform makes a room of every
  * closed loop of walls (model-slabs.js syncDerived), as for walls drawn by hand.
  * Test hook: window.bimcraftPlans = { state }.
  *

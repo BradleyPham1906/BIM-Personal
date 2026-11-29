@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * roofset.js — the truss set for a roof from the roof's own geometry (DOM-free; pure, plan mm). It takes BimCraft's roof plan (res-roof.js
+ * roofset.js — the truss set for a roof from the roof's own geometry (DOM-free; pure, plan mm). It takes World BIM Platform's roof plan (res-roof.js
  * roofGeometry: faces, ridge / hip / valley lines) and cuts it with the planes the trusses stand in, so the profile of every truss IS the roof:
  *   layoutRoof(roof, opts) → { ok, trusses: [{ id, kind, u, span, a, b, end, key, zBase, ... }], designs: Map(key → request), groups, issues, failures, ... }
  *   valleySet(p) → the triangular valley trusses that carry a lower wing roof on a main roof (typed numbers, or taken from a valley pair of the plan)

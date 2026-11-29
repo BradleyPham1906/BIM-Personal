@@ -16,7 +16,7 @@
     }
   ],
   "description": "Slice for resin printers: layer pictures for your printer's screen, hollowing with vent holes, supports and a raft, a layer preview and resin cost. Free, with no locked features and no upgrade pop-ups. Needs a file-format add-on for your printer (Elegoo GOO or SL1).",
-  "author": "CadCraft",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "default": "off"
 }

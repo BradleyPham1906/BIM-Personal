@@ -7,7 +7,7 @@
  *
  * SOURCES. The six levels and "each level includes everything below it" are the BIMForum Level of Development (LOD) Specification
  * (2025), Part I, as the architects' booklet 0.4.1 (chapter 03) and its rows BK.87 to BK.92 state them. The sentences below are
- * CadCraft's own plain-words summary of those rows, NOT the specification's text (SCALE_SOURCE says so, and the panel shows it).
+ * World BIM Platform's own plain-words summary of those rows, NOT the specification's text (SCALE_SOURCE says so, and the panel shows it).
  * The split of an element's needs into geometry, information and documentation is ISO 7817-1 (level of information need): parts.js.
  *
  * LEVEL OF DEVELOPMENT IS NOT LEVEL OF DETAIL (BK.100). Development = how far the element has been thought through, so how much
@@ -36,7 +36,7 @@ import { LOD_SCALE, isLod, parseLod, lodLabel, lodBand, lodOf, lodChange } from 
 export { LOD_SCALE, isLod, parseLod, lodLabel, lodBand, lodOf, lodChange };
 
 export const SCALE_ID = 'cadcraft-lod-scale 1';
-export const SCALE_SOURCE = 'Levels 100 to 500 and "each level includes the ones below": BIMForum Level of Development (LOD) Specification, 2025, Part I, as summarised in the architects\' booklet 0.4.1 (chapter 03, rows BK.87 to BK.92). The sentences are CadCraft\'s own plain-words summary, not the specification\'s text. Geometry, information and documentation as separate parts: ISO 7817-1 (level of information need).';
+export const SCALE_SOURCE = 'Levels 100 to 500 and "each level includes the ones below": BIMForum Level of Development (LOD) Specification, 2025, Part I, as summarised in the architects\' booklet 0.4.1 (chapter 03, rows BK.87 to BK.92). The sentences are World BIM Platform\'s own plain-words summary, not the specification\'s text. Geometry, information and documentation as separate parts: ISO 7817-1 (level of information need).';
 
 const deep = (o) => { if (o && typeof o === 'object') { for (const v of Object.values(o)) deep(v); Object.freeze(o); } return o; };
 
@@ -44,19 +44,19 @@ export const LOD_LEVELS = deep([
   { lod: 100, key: 'symbol', name: 'Symbol or generic representation',
     means: 'A symbol or generic representation. Information can be read from it but is approximate; it need not be geometry.',
     example: 'A room before its walls, a switch on a layout, a space with a target area.',
-    drawn: 'a symbol, a hatched band or a bare shape', reliable: 'that the thing exists and roughly where', home: 'BimCraft' },
+    drawn: 'a symbol, a hatched band or a bare shape', reliable: 'that the thing exists and roughly where', home: 'World BIM Platform' },
   { lod: 200, key: 'placeholder', name: 'Generic placeholder',
     means: 'A generic element with approximate quantity, size, shape, location and orientation. It is in 3D and recognisable.',
     example: 'A generic 230 mm wall, a door of approximate width.',
-    drawn: 'a simple solid or a hatched band', reliable: 'roughly how big, what shape and where', home: 'BimCraft' },
+    drawn: 'a simple solid or a hatched band', reliable: 'roughly how big, what shape and where', home: 'World BIM Platform' },
   { lod: 300, key: 'specific', name: 'Specific and measurable',
     means: 'A specific element as designed, measurable, enough for design intent. It is not necessarily free of clashes.',
     example: 'A 230 clay brick wall with its build-up and takeoff data, a specific door type and size.',
-    drawn: 'the designed shape, with its layers', reliable: 'the designed size, place and build-up, and quantities taken from it', home: 'BimCraft' },
+    drawn: 'the designed shape, with its layers', reliable: 'the designed size, place and build-up, and quantities taken from it', home: 'World BIM Platform' },
   { lod: 350, key: 'coordinated', name: 'Interfaces coordinated',
     means: 'As LOD 300, plus the interfaces with the elements next to it: a wall with its openings, lintels and service penetrations coordinated.',
     example: 'A wall with its door openings, the lintels over them and the sleeves for the pipes.',
-    drawn: 'as 300, with the pieces it meets', reliable: 'that it fits what it touches', home: 'BimCraft' },
+    drawn: 'as 300, with the pieces it meets', reliable: 'that it fits what it touches', home: 'World BIM Platform' },
   { lod: 400, key: 'fabrication', name: 'Fabrication and installation',
     means: 'A specific element with the detail needed to fabricate and install it: coursing, cut sizes.',
     example: 'Brick coursing of a wall, cut lengths of a steel member.',
@@ -64,7 +64,7 @@ export const LOD_LEVELS = deep([
   { lod: 500, key: 'field-verified', name: 'Field-verified, as built',
     means: 'Measured on site. The element is marked verified: a tick on the element, who checked it, when and how.',
     example: 'A wall measured with a tape or a scan after it was built.',
-    drawn: 'as built', reliable: 'that it is how it stands on site', home: 'BimCraft (the verification mark)' },
+    drawn: 'as built', reliable: 'that it is how it stands on site', home: 'World BIM Platform (the verification mark)' },
 ]);
 
 const BY = new Map(LOD_LEVELS.map((l) => [l.lod, l]));
@@ -146,7 +146,7 @@ export function compareDetail(drawn, lod) {
 }
 
 const EN = {
-  'lod.scale.redefined': '"{path}" carries its own definition of the levels of development. The scale is fixed in CadCraft; the block is ignored.',
+  'lod.scale.redefined': '"{path}" carries its own definition of the levels of development. The scale is fixed in World BIM Platform; the block is ignored.',
   'lod.scale.fingerprint': '"{path}" was made for a different LOD scale than this one. The scale is fixed; its levels are used as they are.',
   'lod.scale.id': '"{path}" names the scale "{id}". The scale is fixed; its levels are used as they are.',
   'lod.scale.number': '"{path}" is {n}, which is not a level of the scale (100, 200, 300, 350, 400, 500).',

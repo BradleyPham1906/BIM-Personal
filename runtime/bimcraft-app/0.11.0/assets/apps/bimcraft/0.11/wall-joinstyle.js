@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * wall-joinstyle.js — the Join tools' model side (0.9 WT.5 join style, FX.70 Disallow join as a tool; session walls-join-10). No DOM:
- * bin/test-bimcraft.mjs --joinstyle runs it in Node. The rules are lib/walls/joinstyle.js (dev/walls/, a byte copy, shared with CadCraft
+ * bin/test-bimcraft.mjs --joinstyle runs it in Node. The rules are lib/walls/joinstyle.js (dev/walls/, a byte copy, shared with World BIM Platform
  * plan walls); the style is kept in the join record (model-walls.js setJoinStyleRecord); this file is the op and where the joins are.
  *
  *   joinPlaces(walls)                  the joins of a level's walls (readWalls rows): [{ key, kind: 'L'|'T'|'X', a, b (GlobalIds, the record's order),

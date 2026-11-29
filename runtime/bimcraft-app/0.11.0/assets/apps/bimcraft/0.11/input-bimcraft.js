@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * input-bimcraft.js — BimCraft's command registry for the shell's input engine (0.5 track IP: IP.1 here, IP.2 moved the
+ * input-bimcraft.js — World BIM Platform's command registry for the shell's input engine (0.5 track IP: IP.1 here, IP.2 moved the
  * engine to assets/js/app-input.js + app-input-ui.js; manifest "input": "input-bimcraft.js"). DOM-free data, plus
  * hooks() which runs only on the page (docs/apps/app-input.md).
  *
@@ -10,12 +10,12 @@
  *   icon      Bootstrap Icons class
  *   sel       the button the shell (app-input-ui.js) clicks to run it (the app's own button: one code path for every style)
  *   draw      the button lives in Draw's model bar: hooks().prepare turns Draw on first
- *   defKeys   the keys BimCraft has without any profile (bimcraft.js / model-ui.js handlers) — the CadCraft style
+ *   defKeys   the keys World BIM Platform has without any profile (bimcraft.js / model-ui.js handlers) — the World BIM Platform style
  *   fixed     keys nobody can take or move (Delete, Esc)
  *   keyOnly / optional   needs no menu place / exists only in some areas (the DetailCraft hand-off)
  * Labels are text keys `input.cmd.<id>` in lang/en.json.
  *
- * STYLES: CadCraft (today's toolbar), Home design, BIM ribbon, Drafting classic, Viewer (0.5 IP.3: open and check models). Named for a way of working, never for
+ * STYLES: World BIM Platform (today's toolbar), Home design, BIM ribbon, Drafting classic, Viewer (0.5 IP.3: open and check models). Named for a way of working, never for
  * a product (trademark rule). Menu, tab and panel labels are text keys `input.m.*`.
  */
 
@@ -44,7 +44,7 @@ export const COMMANDS = [
   C('model.draw', 'model', 'bi-bricks', '[data-model-toggle]'),
   C('model.select', 'model', 'bi-cursor', '[data-mtool="select"]', { draw: true, defKeys: ['V'] }),
   C('model.wall', 'model', 'bi-bricks', '[data-mtool="wall"]', { draw: true, defKeys: ['W'] }),
-  // 0.9 WT.2-WT.4 (walls-09): the wall tool's commands (ids = the DU.1 icon set's wall.* ids, so layouts show the CadCraft icons)
+  // 0.9 WT.2-WT.4 (walls-09): the wall tool's commands (ids = the DU.1 icon set's wall.* ids, so layouts show the World BIM Platform icons)
   C('wall.rect', 'model', 'bi-square', '[data-mtool="wrect"]', { draw: true }),
   C('wall.rectrot', 'model', 'bi-diamond', '[data-mtool="wrectrot"]', { draw: true }),
   C('wall.polygon', 'model', 'bi-hexagon', '[data-mtool="wpoly"]', { draw: true }),
@@ -203,7 +203,7 @@ export const COMMANDS = [
 ];
 export const GROUPS = ['file', 'edit', 'model', 'view', 'show', 'tools', 'library', 'app'];
 
-// CadCraft's own keys = the registry's (what the app does with no profile at all)
+// World BIM Platform's own keys = the registry's (what the app does with no profile at all)
 const DEFAULT_KEYS = Object.fromEntries(COMMANDS.filter((c) => c.defKeys.length && !c.fixed).map((c) => [c.id, c.defKeys.slice()]));
 const CTRL_KEYS = Object.fromEntries(Object.entries(DEFAULT_KEYS).filter(([, k]) => k.every((x) => /^(Ctrl|F\d)/.test(x))));
 

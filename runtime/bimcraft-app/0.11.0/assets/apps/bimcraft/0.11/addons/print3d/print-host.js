@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * print-host.js — BimCraft as a host of the print stage (roadmap PS.7; docs/PRINTSTAGE-HOST-CONTRACT.md; lib/printstage's copy in printstage/).
+ * print-host.js — World BIM Platform as a host of the print stage (roadmap PS.7; docs/PRINTSTAGE-HOST-CONTRACT.md; lib/printstage's copy in printstage/).
  * The stage is a print LAYOUT beside the model: the IFC elements the person picked (or everything shown) lie on the printer's bed as copies of the geometry
  * the 3D view draws (placements applied), as a scale model or life size, are laid flat, turned, arranged and sent. Nothing here changes the model.
  * The layout has its own undo (Undo layout / Redo layout in the card). An element that is not a closed solid, or has no geometry, is left off the bed and named.

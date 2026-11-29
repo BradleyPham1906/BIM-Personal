@@ -80,7 +80,7 @@ const messages = {
 const failed = (r, next) => { throw new ToolError(r.key === 'pv.err.noarray' || r.key === 'pv.err.noface' || r.key === 'pv.err.nolevel' ? 'not_found' : r.key === 'pv.err.nosite' || r.key === 'pv.err.module' ? 'invalid_argument' : 'failed', messages[r.key] || 'The calculation could not run (' + r.key + ').', { next }); };
 
 export function pvTools(env) {
-  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in BimCraft.', { next: ['Open a model, then call this tool again.'] }); return ed; };
+  const E = () => { const ed = env.ed(); if (!ed) throw new ToolError('not_open', 'No IFC model is open in World BIM Platform.', { next: ['Open a model, then call this tool again.'] }); return ed; };
   const W = () => { const ed = E(); return new ModelWriter(ed.W, ed.api, ed.mid); };
   const siteArg = (s) => (s ? { lat: s.lat, lon: s.lon, north: s.trueNorth } : null);
   const edit = async (label, op) => { try { return await env.apply(label, op); } catch (e) { throw new ToolError(e?.key ? 'invalid_argument' : 'failed', String(e?.key || e?.message || e), { next: [] }); } };

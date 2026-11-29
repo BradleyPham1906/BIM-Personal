@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js — the CabinetCraft add-on (0.8 DC.117, sessions `cabinetcraft_addon` and `cabinetcraft_hosts`; canonical in lib/cabinetcraft/, copied byte for byte into PartCraft, BimCraft, CadCraft and
+ * main.js — the CabinetCraft add-on (0.8 DC.117, sessions `cabinetcraft_addon` and `cabinetcraft_hosts`; canonical in lib/cabinetcraft/, copied byte for byte into PartCraft, World BIM Platform, World BIM Platform and
  * ModelCraft by tools/cabinetcraft/sync.mjs): the cabinet-designer workflow on top of the
- * cabinet model, lib/cutlist and lib/nest that CadCraft's Cabinets add-on (SU.1035) already carries. Add-on API 1.0 (the PartCraft API of
+ * cabinet model, lib/cutlist and lib/nest that World BIM Platform's Cabinets add-on (SU.1035) already carries. Add-on API 1.0 (the PartCraft API of
  * docs/ADDONS-SPEC.md § 5.7). It adds a panel tab "CabinetCraft", four exporters (cut list, drilling list lives in the tab, job file,
  * drawings), three commands, and a source of Problems when the page has the Problems panel.
  *
@@ -278,7 +278,7 @@ export function activate(api) {
   exp('job', t('export.job'), 'json', 'application/json', () => X.jobJson(S.project));
   exp('drawings', t('export.drawings'), 'html', 'text/html', () => sheetSetHtml(app.sheets(), { title: S.project.name, unit: S.project.unit }));
 
-  // commands: PartCraft's and BimCraft's `api.commands.add(name, fn, { label })`; CadCraft's different shape and the apps with no command registry are the adapter's (host.command)
+  // commands: PartCraft's and World BIM Platform's `api.commands.add(name, fn, { label })`; World BIM Platform's different shape and the apps with no command registry are the adapter's (host.command)
   const addCmd = (name, fn, label) => { try { if (host && typeof host.command === 'function') host.command(name, fn, label); else if (api.commands && typeof api.commands.add === 'function') api.commands.add(name, fn, { label }); } catch (e) { api.log('command ' + name + ' not added', e); /* i18n-ignore */ } };
   addCmd('sample', () => { app.change(app.sample(S.project.unit), { reset: true }); tellStatus(t('msg.sample')); }, t('cmd.sample'));
   addCmd('nest', () => { app.nest(); }, t('cmd.nest'));

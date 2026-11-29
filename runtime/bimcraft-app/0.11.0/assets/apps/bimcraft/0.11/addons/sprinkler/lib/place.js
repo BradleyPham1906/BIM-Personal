@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * place.js — put sprinkler heads into the open BimCraft model (0.8 EG.3; add-on API 1.1 `api.model.write`). The heads are IfcFireSuppressionTerminal
+ * place.js — put sprinkler heads into the open World BIM Platform model (0.8 EG.3; add-on API 1.1 `api.model.write`). The heads are IfcFireSuppressionTerminal
  * .SPRINKLER. (IFC2X3: IfcFlowTerminal) with a small pendent body, contained in the storey, with the property set CadCraft_Sprinkler (K-factor, coverage,
  * design density, hazard class). Points are in the storey's plan mm. The fn that calls this must be repeatable (model.write runs it again on Redo).
  */

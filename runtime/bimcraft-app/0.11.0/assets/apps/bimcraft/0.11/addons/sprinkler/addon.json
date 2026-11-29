@@ -15,7 +15,7 @@
     "storage"
   ],
   "description": "Sprinkler heads on a grid in a room by hazard class, the branch lines and cross main that feed them, and a density/area hydraulic calculation (Hazen-Williams, K-factor heads, hose allowance, a water-supply test). The design criteria are your table; the defaults are labelled for professional review. A design aid, not an approval.",
-  "author": "CadCraft",
+  "author": "World BIM Platform",
   "lang": "./lang/",
   "help": "./help/help.js",
   "default": "off"

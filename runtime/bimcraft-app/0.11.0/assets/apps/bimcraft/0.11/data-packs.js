@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * data-packs.js — swappable DATA SOURCES for BimCraft's carbon, cost and PV panes (0.8 EG.14 / EG.17 / EG.15; owner decisions 2026-10-29, session dec-eg_PART_3).
+ * data-packs.js — swappable DATA SOURCES for World BIM Platform's carbon, cost and PV panes (0.8 EG.14 / EG.17 / EG.15; owner decisions 2026-10-29, session dec-eg_PART_3).
  * DOM-free. A source is never built in: the person (or an add-on that carries a file) brings it, so the factor, price or climate source can be swapped without
  * touching the engines. Nothing here holds a factor, a price or a climate number of its own, and nothing is fetched except when `fetchClimate` is called
  * from a button the person pressed. Every imported row is `checked: false` and names its source.

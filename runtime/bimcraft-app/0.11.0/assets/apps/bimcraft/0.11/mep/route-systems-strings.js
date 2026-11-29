@@ -3,7 +3,7 @@
    (docs/0.10-sessions/mep-10.md § Inbox, and docs/0.10-sessions/mep-10-lang-en.json); other languages fall back to this English. */
 export const STRINGS = {
   'mep.rs.title': 'Route other systems automatically',
-  'mep.rs.intro': 'Drainage by gravity, cold and hot water, or split and multi-split refrigerant pipes: BimCraft finds the runs round the open model and draws them with their fittings. A drafting aid: you check the design against the code in force.',
+  'mep.rs.intro': 'Drainage by gravity, cold and hot water, or split and multi-split refrigerant pipes: World BIM Platform finds the runs round the open model and draws them with their fittings. A drafting aid: you check the design against the code in force.',
   'mep.rs.system': 'System',
   'mep.rs.sys.drain': 'Sanitary drainage by gravity',
   'mep.rs.sys.water': 'Cold and hot water',

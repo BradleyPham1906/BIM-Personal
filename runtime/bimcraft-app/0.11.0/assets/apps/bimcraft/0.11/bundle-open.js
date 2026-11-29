@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// BimCraft's side of a project bundle: the generic reader is the shared library (./bundle/read.js, rule 39); what stays here reads the
+// World BIM Platform's side of a project bundle: the generic reader is the shared library (./bundle/read.js, rule 39); what stays here reads the
 // IFC model it opened (layers, storeys, view plans). DOM-free.
 /* i18n-ignore-file: file-format code. */
 export * from './bundle/read.js';

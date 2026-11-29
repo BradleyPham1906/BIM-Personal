@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* app-workspace.css — the workspace layout engine's building blocks (assets/js/app-workspace.js; 0.7 WS.6; map docs/apps/app-workspace.md).
-   From BimCraft's two layouts (Doc's docked ribbon, drsurfbum/bimcraft-SDH F28, and the toolbox and info box), keyed on the engine's own
+   From World BIM Platform's two layouts (Doc's docked ribbon, drsurfbum/bimcraft-SDH F28, and the toolbox and info box), keyed on the engine's own
    classes, never on an app's markup: body.ws-on + ws-b-<block> for each block in the layout, ws-look-<outline>, ws-tabs-<style>, ws-dense;
    the app's <main> = .ws-host, its drawing area = .ws-stage, regions .ws-<place>, the drawing's own parts .ws-fill / .ws-flow.
    Our tokens only (Paper and Model follow), rem sizes (hairlines px), no shadows, motion only with prefers-reduced-motion: no-preference. */
@@ -437,7 +437,7 @@ body[data-shell-tb="icons"] .tbx-ig { padding-block: .2rem; }
 .ws-cmd-pop kbd { margin-left: auto; padding: 0 .25rem; border: 1px solid currentColor; border-radius: 2px; background: transparent; color: inherit; font-size: .6875rem; opacity: .8; }
 .ws-statusbar > .ws-popout-menu, .ws-statusbar > .shell-tb-tear { margin-left: auto; }
 
-/* ---- the CadCraft icon set (app-workspace-icons.js): roles, not colours; two styles; vectors that scale with their size ---- */
+/* ---- the World BIM Platform icon set (app-workspace-icons.js): roles, not colours; two styles; vectors that scale with their size ---- */
 html { --ic-a: #8fd3f5; --ic-b: #ffb870; --ic-c: #ffe07a; --ic-d: #f58b83; --ic-e: #93dca3; --ic-s1: #1d8fd0; --ic-s2: #e2761b; --ic-paper: var(--sheet, #fff); --ic-line: var(--ink, #1d2733); }
 /* the body too (owner 2026-11-22): the app colour (--layer, body.layer-*) only exists from the body down */
 html[data-cc-icons="outline"], html[data-cc-icons="outline"] body { --ic-a: none; --ic-b: none; --ic-c: none; --ic-d: none; --ic-e: none; --ic-paper: none; --ic-line: var(--cc-icon-color, var(--layer, #1b7fb5)); --ic-s1: var(--ic-line); --ic-s2: var(--ic-line); }
@@ -728,8 +728,8 @@ body.ws-skin-pro main > .shell-split::after { background: var(--pro-line); }
 .ws-skin-pro .tbx-toolbox { background: var(--pro-panel); border-color: var(--pro-line); min-width: 11.5rem; }
 /* 0.11 FX.435: the compact bar (icons without labels: Settings › Toolbar buttons, and app-fit.js room(true)) needs no room for names, so the tool chest is its two
    columns of icons wide (about 4.75rem), not the 11.5rem the names need; its head keeps the grip and the buttons, the name stays on the head's aria-label and the
-   grip's tooltip. Measured at 1920 x 1080 in room(true) (tools/shell-test/browser-drawing-share.mjs): CadCraft Toolbox 72.0 % to 76.5 % (the older styles have the Pro skin
-   since FX.310), CadCraft PRO-cad3 71.3 % to 75.7 %, BimCraft PRO-cad3 74.0 % to 78.4 %. */
+   grip's tooltip. Measured at 1920 x 1080 in room(true) (tools/shell-test/browser-drawing-share.mjs): World BIM Platform Toolbox 72.0 % to 76.5 % (the older styles have the Pro skin
+   since FX.310), World BIM Platform PRO-cad3 71.3 % to 75.7 %, World BIM Platform PRO-cad3 74.0 % to 78.4 %. */
 body.ws-skin-pro[data-shell-tb="icons"] .tbx-toolbox { min-width: 0; }
 body[data-shell-tb="icons"] :is(.ws-stage-left, .ws-stage-right) > .tbx-toolbox > .ws-head > .ws-head-name { display: none; }
 .ws-skin-pro .tbx-head { min-height: 1.75rem; padding: 0 .25rem 0 .5rem; background: var(--pro-bar); border-bottom: 1px solid var(--pro-line); font-size: .75rem; }
@@ -819,7 +819,7 @@ body.ws-skin-pro > .ws-cmd-pop li[aria-selected="true"], body.ws-skin-pro > .ws-
 /* the pro skins set --ic-line on their own root (the grey icon ink), which beat the person's Outline colour set on <html> (bin/test-app-workspaces.mjs [6], failing since 0.10 UI.1's first run): the chosen colour wins in every skin */
 html[data-cc-icons="outline"] :is(.ws-skin-pro, .ws-skin-pro .ws-tool, .ws-skin-pro .tbx-tool, .ws-skin-pro .vw-cell, .ws-skin-pro .vw-row) { --ic-line: var(--cc-icon-color, var(--layer, #1b7fb5)); }
 
-/* Owner 2026-11-22 ("these icons should be WHITE on this layout"): on the Pro skins' dark title bar (and menu bar) the CadCraft icon set draws in the
+/* Owner 2026-11-22 ("these icons should be WHITE on this layout"): on the Pro skins' dark title bar (and menu bar) the World BIM Platform icon set draws in the
    bar's own ink, not the app colour or the person's outline colour, which are for the light toolbars. Line only, no fills; disabled = the muted ink. */
 html:root .ws-skin-pro :is(.ws-titlebar, .vw-menubar), html:root .ws-skin-pro :is(.ws-titlebar, .vw-menubar) * {
   --ic-line: var(--pro-title-ink); --ic-s1: var(--pro-title-ink); --ic-s2: var(--pro-title-ink); --ic-hue: var(--pro-title-ink);

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * rt-mc.js — ModelCraft's adapter for the live view (0.7 RT.3, session `realtime`; rt-view.js header). Only ModelCraft loads it
- * (BimCraft's copy of rt/ carries it unused). The plain scene is render-mc.js's, so the live view, the fast render and the
+ * (World BIM Platform's copy of rt/ carries it unused). The plain scene is render-mc.js's, so the live view, the fast render and the
  * path tracer see the same model.
  *
  *   mcLive({model, cam, view, host, settings, scatter}) → adapter     model = the kernel, cam = view3d's Camera, view = the 3D

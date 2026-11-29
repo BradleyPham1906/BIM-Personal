@@ -2,7 +2,7 @@
 /**
  * lib/fence/index.js: the fence generator (0.10 SU.1814b, session civil-site-10). Host-free: no DOM, no imports. lib/fence/ is canonical; each host
  * carries a byte-identical copy in <app>/dev/fence/ (node tools/fence/sync.mjs <host>). Hosts: CivilCraft (fence-ui.js, site-gen-agent.js);
- * BimCraft's adapter is an Inbox line to `bim-core-10`.
+ * World BIM Platform's adapter is an Inbox line to `bim-core-10`.
  *
  * Units are the caller's (project units, metres or feet); the defaults below are labelled usual choices, a designer sets the real ones, and
  * local rules limit a fence's height. Nothing here is a code requirement.

@@ -11,7 +11,7 @@
  *   → { cmd: 'stream', id, bytes, ix, settings, passes, sliceMs }
  *   ← { id, C }  then  { id, pieces: [{ pass, id, index, total, color: [r,g,b,a], matrix, pos, nrm, idx }] } …  then  { id, done: true, elements }
  *   ← { id, error }                                  → { cmd: 'cancel', id }
- * passes: [null, ['IFCSPACE']] = StreamAllMeshes, then StreamAllMeshesWithTypes(IFCSPACE) (what BimCraft's ifc-model.js asks for).
+ * passes: [null, ['IFCSPACE']] = StreamAllMeshes, then StreamAllMeshesWithTypes(IFCSPACE) (what World BIM Platform's ifc-model.js asks for).
  */
 import { IfcFile } from './model.js';
 import { IfcAPI } from './api.js';
@@ -94,7 +94,7 @@ self.onmessage = async (e) => {
 };
 
 /**
- * verts (x y z nx ny nz per vertex, file units) placed by the column-major 4x4 m: the same arithmetic, in the same order, as BimCraft's
+ * verts (x y z nx ny nz per vertex, file units) placed by the column-major 4x4 m: the same arithmetic, in the same order, as World BIM Platform's
  * ifc-model.js appendGeometry, so the Float32 values are identical to the ones the page made before (rule 62).
  */
 function place(verts, m) {

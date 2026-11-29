@@ -34,7 +34,7 @@ export function blockHost(E) {
       const why = I()?.why ? I().why(id) : '';
       return { id, label: window.ccShellT?.has?.(c.label) ? window.ccShellT(c.label) : String(c.label || id), icon: c.icon || 'bi-dot', group: c.group, pressed: n.getAttribute('aria-pressed') === 'true', enabled: !why, toggle: n.hasAttribute('aria-pressed') };
     },
-    ownCommandLine: () => !!document.querySelector('[data-cmd-bar]'),   // CadCraft's own command bar (UI.17: one command line)
+    ownCommandLine: () => !!document.querySelector('[data-cmd-bar]'),   // World BIM Platform's own command bar (UI.17: one command line)
     run: (id) => I()?.run?.(id),
     commands: () => (I()?.commands || []).map((c) => c.id),
     layouts: () => E.layouts(), layout: () => E.layout(), setLayout: (k) => E.setLayout(k),

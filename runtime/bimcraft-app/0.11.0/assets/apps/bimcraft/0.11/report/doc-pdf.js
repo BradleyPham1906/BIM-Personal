@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * doc-pdf.js — a document's blocks (md-blocks.js parseMarkdown) as a PDF 1.4. Shared copy of BimCraft's doc-pdf.js (SU.889) for hosts with no app of their own. Written by hand
- * like BimCraft's other PDFs (model-pdf.js, res-sheets.js setPdf, frame/frame-pdf.js): no library, no compression, the Core 14 fonts
+ * doc-pdf.js — a document's blocks (md-blocks.js parseMarkdown) as a PDF 1.4. Shared copy of World BIM Platform's doc-pdf.js (SU.889) for hosts with no app of their own. Written by hand
+ * like World BIM Platform's other PDFs (model-pdf.js, res-sheets.js setPdf, frame/frame-pdf.js): no library, no compression, the Core 14 fonts
  * Helvetica / -Bold / -Oblique / -BoldOblique and Courier in WinAnsiEncoding (a character outside Windows-1252 prints "?" and is
  * counted in `missing`). Those writers draw sheets and landscape report tables; a specification is portrait text that flows over
  * pages, so the flow lives here and the measuring is frame-pdf.js's textWidth (the same Helvetica metrics). DOM-free, Node-tested.
@@ -79,7 +79,7 @@ const shapeBlocks = (blocks) => {
 
 export function docPdf(blocks, opts = {}) {
   const r = layout(blocks, opts);
-  return { bytes: assemble(r.pages, r.W, r.H, opts.title || '', r.miss, opts.producer || 'CadCraft', []), pages: r.pages.length, missing: r.miss.n, rows: r.rows };
+  return { bytes: assemble(r.pages, r.W, r.H, opts.title || '', r.miss, opts.producer || 'World BIM Platform', []), pages: r.pages.length, missing: r.miss.n, rows: r.rows };
 }
 export async function docPdfFonts(blocks, { fonts = [], ...opts } = {}) {
   if (!fonts.length) return docPdf(blocks, opts);
@@ -94,7 +94,7 @@ export async function docPdfFonts(blocks, { fonts = [], ...opts } = {}) {
     objs.push(...f.objects);
     n += f.objects.length;
   }
-  return { bytes: assemble(r.pages, r.W, r.H, opts.title || '', r.miss, opts.producer || 'CadCraft', objs, res.join(' ')), pages: r.pages.length, missing: r.miss.n, rows: r.rows };
+  return { bytes: assemble(r.pages, r.W, r.H, opts.title || '', r.miss, opts.producer || 'World BIM Platform', objs, res.join(' ')), pages: r.pages.length, missing: r.miss.n, rows: r.rows };
 }
 
 function layout(blocks, { paper = 'a4', page = (n, of) => n + ' / ' + of, footer = '', extras = [] } = {}) {

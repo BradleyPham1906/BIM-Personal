@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
  * new-policy.js : what a new building starts with once the person's Default Policies are asked (0.10 DP.1, owner 2026-11-11,
- * session bk-defaults-10). BimCraft's READERS of the defaults hook, in one place: each value is the app's own (new-defaults.js)
+ * session bk-defaults-10). World BIM Platform's READERS of the defaults hook, in one place: each value is the app's own (new-defaults.js)
  * unless a policy is set for it, and `from` says which ones a policy set so the New building dialog can say so. With no add-on,
  * or with nothing set, every value here equals new-defaults.js: the test bin/test-bimcraft.mjs --defaults proves it.
  * No DOM, no engine; imports only the hook and new-defaults.js, so Node runs it. The add-on is never imported.

@@ -2,7 +2,7 @@
 /* i18n-ignore-file: the only words here are data field names and English fallbacks the apps replace with their own
    translated words (codes in notes are translated by each app: plants.note.*). */
 /**
- * plants.js — the `plants` library: one species table that CivilCraft (the Landscape workspace), BimCraft and ModelCraft all
+ * plants.js — the `plants` library: one species table that CivilCraft (the Landscape workspace), World BIM Platform and ModelCraft all
  * place from (0.7 LD.1, session `landscape`). No DOM, no imports. Canonical here (lib/plants/); byte-identical copies in
  * civilcraft/dev/landscape/, bimcraft/dev/plants/ and modelcraft/dev/plants/ by `node tools/plants/sync.mjs [--check]`.
  *
@@ -26,7 +26,7 @@
  *   displayName(sp, lang) · sizeOf(sp, 'plant'|'mature') → {h, s} · spacingOf(sp) · symbolOf(sp) · modelOf(sp)
  *   mergeLists(base, own) → species[]                          own rows (the project's list) replace base rows with the same key
  *   symbolPlan(sp, {which, scale}) → {layers, entities}         a 2D planting symbol drawn from numbers, at the plant's spread
- *   libraryItem(sp, {which, body}) → a CadCraft library item, format 1, without uuid/version/license/provenance
+ *   libraryItem(sp, {which, body}) → a World BIM Platform library item, format 1, without uuid/version/license/provenance
  *   defaultsFor(type, form, mature) → {plant, container, spacing}   the defaults the seed list uses (and the CSV import offers)
  *
  * Version 2 (0.8 LA.6, session `landscape-arch_PART_4`). A v1 file still reads; writePlants writes version 1 while no row uses a v2
@@ -429,7 +429,7 @@ export function search(species, query = '', filters = {}) {
 
 // ---- symbols (drawn from numbers; ours, CC0) ----
 /** A 2D planting symbol centred on (0,0), radius = half the spread, in `scale` units per metre (1000 → mm). Entities in the
- *  CadCraft Doc subset the library item format uses: circle {x,y,r}, arc {x,y,r,a0,a1}, line, poly {pts, closed}. */
+ *  World BIM Platform Doc subset the library item format uses: circle {x,y,r}, arc {x,y,r,a0,a1}, line, poly {pts, closed}. */
 export function symbolPlan(sp, { which = 'mature', scale = 1000, sym = null } = {}) {
   const R = (sizeOf(sp, which).s / 2) * scale, kind = sym || symbolOf(sp);
   const L = 'PLANT', D = 'PLANT-DETAIL';
@@ -462,7 +462,7 @@ export function symbolPlan(sp, { which = 'mature', scale = 1000, sym = null } = 
   return { layers: [{ name: L, color: 3 }, { name: D, color: 8 }], entities: E };
 }
 
-/** A library item (format 1, partial: no uuid/version/license/provenance) — what BimCraft and ModelCraft place. `body` = an
+/** A library item (format 1, partial: no uuid/version/license/provenance) — what World BIM Platform and ModelCraft place. `body` = an
  *  optional mesh in mm (the app passes the entourage model scaled to this plant), else null (2D only). */
 export function libraryItem(sp, { which = 'mature', body = null, lang = 'en' } = {}) {
   const sz = sizeOf(sp, which), mm = (v) => Math.round(v * 1000);

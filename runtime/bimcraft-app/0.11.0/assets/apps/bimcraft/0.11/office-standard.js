@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * office-standard.js — THE OFFICE STANDARD (booklet BK.165 / BK.36 / BK.171 / BK.181; sessions bk-r4-office-10, office-std-10). Canonical in lib/office-standard/; copied byte for byte by
- * `node tools/office-standard/sync.mjs` (Super: dev/super-office.js; CadCraft and BimCraft: dev/office-standard.js); never edit a copy. DOM-free, no imports but annoscale.js; tested in Node
+ * `node tools/office-standard/sync.mjs` (Super: dev/super-office.js; World BIM Platform and World BIM Platform: dev/office-standard.js); never edit a copy. DOM-free, no imports but annoscale.js; tested in Node
  * (bin/test-super-office.mjs). ONE record per office, format `cc-office-standard`:
  *
  *   { format: 'cc-office-standard', version: 1, name,

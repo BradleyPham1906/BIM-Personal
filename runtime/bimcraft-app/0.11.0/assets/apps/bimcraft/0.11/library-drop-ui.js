@@ -103,7 +103,7 @@ export function mountLibraryDrop(ctx) {
     } else if (ext === 'step' || ext === 'stp') {
       await openStep(file, path);   // 0.7 D7.26 (session part-08): a part's STEP, read as triangles and opened as an IFC
     } else if (ext === 'ifcx') {
-      await openIfcx([file], path, { checked: true });   // 0.9 SU.882: IFC5 alpha, a lab option (Settings › BimCraft)
+      await openIfcx([file], path, { checked: true });   // 0.9 SU.882: IFC5 alpha, a lab option (Settings › World BIM Platform)
     } else if (ext === 'obj') {
       await openObj(file, path);   // 0.8 SU.1055 (session bim-08): a Wavefront OBJ, opened as mesh elements of a small IFC
     } else if (ext === 'ifc' || startsWith(head, 'ISO-10303-21')) {

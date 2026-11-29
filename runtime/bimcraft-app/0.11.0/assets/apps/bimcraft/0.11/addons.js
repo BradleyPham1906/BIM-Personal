@@ -402,7 +402,7 @@ export class AddonLoader {
     // those are the person's choice, so a manifest's default "off" does not apply to them. A switch-off of their own still does.
     this.chosenIndex = !!(index && index.chosen === true);
     const names = index && Array.isArray(index.addons) ? index.addons.filter((n) => typeof n === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(n)) : [];
-    // PERF.52: the manifests are read at once (13 serial round trips in CadCraft), then added in index order.
+    // PERF.52: the manifests are read at once (13 serial round trips in World BIM Platform), then added in index order.
     const raws = await Promise.all(names.map((dir) => this.fetchJson(this.base + dir + '/addon.json')));
     names.forEach((dir, i) => add(this.entryFor(raws[i], { source: 'bundled', root: this.base + dir + '/', key: dir })));
     // Installed.
@@ -451,7 +451,7 @@ export class AddonLoader {
    */
   async loadStrings(e) {
     // FX.437: an app's own loader is made before the shell's deferred script defines ccShellT, so the constructor saw no locale and every
-    // add-on of CadCraft and BimCraft stayed English. Ask the shell again now; a locale given to the loader still wins.
+    // add-on of World BIM Platform and World BIM Platform stayed English. Ask the shell again now; a locale given to the loader still wins.
     if (!this.localeGiven && typeof window !== 'undefined' && window.ccShellT && window.ccShellT.locale) { const l = window.ccShellT.locale(); if (l) this.locale = l; }
     const want = [...new Set([this.locale, this.locale.split('-')[0], 'en'])].reverse();
     const out = {}, en = {};
@@ -718,12 +718,12 @@ export class AddonLoader {
 
 // ------------------------------------------------------------------ the API every app shares (A.6)
 // The shell's boot (assets/js/app-addons.js) uses it for every app; an app with its own loader (manifest "addons": "own",
-// e.g. CadCraft's A.3) builds its API as { ...sharedApi(base, addon, registry), def, … }. registry = {importers: Map,
+// e.g. World BIM Platform's A.3) builds its API as { ...sharedApi(base, addon, registry), def, … }. registry = {importers: Map,
 // exporters: Map, changed()}.
 
 const shellMain = () => document.querySelector('body.app-shell > main');
 
-/** The app's toolbar, the way app-settings.js finds it: <main>'s direct-child role=toolbar, else BimCraft's [data-toolbar]. */
+/** The app's toolbar, the way app-settings.js finds it: <main>'s direct-child role=toolbar, else World BIM Platform's [data-toolbar]. */
 export function findToolbar() {
   const m = shellMain();
   if (!m) return null;
@@ -933,7 +933,7 @@ export function sharedApi(base, addon, registry) {
         el.append(row);
         tb.append(el);
       } else {
-        // A toolbar without groups (BimCraft): a separator and the buttons in a run of their own.
+        // A toolbar without groups (World BIM Platform): a separator and the buttons in a run of their own.
         el = document.createElement('span');
         el.className = 'shell-addon-run';
         el.setAttribute('data-addon-group', key(id));
@@ -1129,7 +1129,7 @@ export function sharedApi(base, addon, registry) {
     ui.panelTab = ({ id, title, render } = {}) => ui.panelSection({ id, title, side: 'right', render: (body) => { if (typeof render === 'function') render(body); } });
   }
   // Add-on API 1.4, 0.8 RE.7: a render engine. Needs the manifest permission "engine.run"; the script a `run` engine names is read from the add-on's own
-  // package (installed files, else its own folder), never from anywhere else. Only apps with render/ (ModelCraft, BimCraft) have the registry.
+  // package (installed files, else its own folder), never from anywhere else. Only apps with render/ (ModelCraft, World BIM Platform) have the registry.
   const bytesOf = async (path) => {
     const f = addon.files && addon.files[path];
     if (f) return f instanceof Uint8Array ? f : new Uint8Array(typeof f === 'string' ? new TextEncoder().encode(f) : await new Blob([f]).arrayBuffer());
@@ -1161,7 +1161,7 @@ export function sharedApi(base, addon, registry) {
 
 /**
  * What an app attaches to its window.ccAddons so the host APIs above reach its model (add-on API 1.4). `registry` is the one the app
- * made for its loader; the shell's boot (app-addons.js) and CadCraft's own loader spread this into the object they publish.
+ * made for its loader; the shell's boot (app-addons.js) and World BIM Platform's own loader spread this into the object they publish.
  *   rules() → the provider the active add-on gave, or null · onRules(fn) → off
  *   setModelHost({ current() → { name } | null, read(fn) → fn(reader), addBodies?, removeBodies?, bodies?, rooms? }) · modelChanged(why)  the app tells its add-ons the document changed
  */

@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * main.js: the Default Policies add-on for BimCraft (0.10 DP.1, owner 2026-11-11, session bk-defaults-10; add-on API 1.5). Off until
- * the person switches it on (Settings › Add-ons). It fills BimCraft's defaults hook (defaults-hook.js through api.defaults): the app
+ * main.js: the Default Policies add-on for World BIM Platform (0.10 DP.1, owner 2026-11-11, session bk-defaults-10; add-on API 1.5). Off until
+ * the person switches it on (Settings › Add-ons). It fills World BIM Platform's defaults hook (defaults-hook.js through api.defaults): the app
  * asks, policy by policy, what a new building starts with (new-policy.js), and uses its own built-in default for every policy that
  * is not set. The engine, the store and the screens are lib/ (canonical lib/defaults, copied by tools/defaults/sync.mjs, never edited
- * here); this file is BimCraft's adapter: the lists only BimCraft knows (wall types, papers, scales, units) and how it writes a length.
+ * here); this file is World BIM Platform's adapter: the lists only World BIM Platform knows (wall types, papers, scales, units) and how it writes a length.
  *
  *   Settings › Global › Default Policies      the office name, the unit system for every app, save to / load from a file, reset all
- *   Settings › BimCraft › Default Policies    units, levels (count, names, height), first wall type per unit system, LOD tags,
+ *   Settings › World BIM Platform › Default Policies    units, levels (count, names, height), first wall type per unit system, LOD tags,
  *                                             first sheet (paper, scale, number, name, or none), the tool after Create
  */
 import { mountDefaultsUi } from './lib/ui.js';
@@ -21,7 +21,7 @@ import { t as tr } from '../../i18n.js';
 const unitOf = (system) => (system === 'imperial' ? 'ftin' : 'mm');
 const lenText = (mm, system) => (system === 'imperial' ? fmtLen(mm, 'ftin') : (Math.round(mm * 1000) / 1000) + ' mm');
 const paperName = (k) => { const key = 'res.sh.paper.' + k, v = tr(key); return v !== key ? v : String(k).toUpperCase(); };
-// a starter type as BimCraft itself makes it (no LOD policy applied to the name)
+// a starter type as World BIM Platform itself makes it (no LOD policy applied to the name)
 const typeLabel = (key, system) => { const x = wallType(key); return x ? typeName(x) + ' (' + lenText(typeThickness(x), system) + ')' : key; };
 
 export function optionsOf(policy, system) {
@@ -32,7 +32,7 @@ export function optionsOf(policy, system) {
   if (policy.optionsFrom === 'scales') return scalesFor(unitOf(system)).map((s) => ({ value: s.ratio, label: s.label }));
   return null;
 }
-/** What BimCraft does when a policy is not set, in words (new-defaults.js is the source). */
+/** What World BIM Platform does when a policy is not set, in words (new-defaults.js is the source). */
 export function ownText(policy, system) {
   const d = startDefaults({ metric: system !== 'imperial' });
   switch (policy.id) {

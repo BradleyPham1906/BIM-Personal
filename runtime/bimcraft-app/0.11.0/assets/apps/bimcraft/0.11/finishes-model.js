@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /**
- * finishes-model.js — room finishes in BimCraft: kept in the IFC, measured from the rooms, shown as schedules (0.10 BK.29,
+ * finishes-model.js — room finishes in World BIM Platform: kept in the IFC, measured from the rooms, shown as schedules (0.10 BK.29,
  * BK.39, BK.47; session bk-r3-schedules-10). No DOM: bin/test-bimcraft.mjs --schedules runs it in Node. A thin adapter over
  * quantities/finishes.js (the one finishes model, host-free): this file reads and writes the document, turns each room into the
  * stretches of wall on its side with their doors and windows, and words the four schedules.
