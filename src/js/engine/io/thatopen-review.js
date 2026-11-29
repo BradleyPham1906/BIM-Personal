@@ -405,4 +405,4 @@ function bimReviewClose(){
   R.el=null;R.c=null;R.world=null;R.grid=null;R.deferred=false;R.fm=null;R.hl=null;R.clip=null;R.len=null;R.area=null;R.hider=null;R.models=[];R.keys=null;
 }
 function bimReviewCommand(){if(A3D_RVW.open)bimReviewClose();else bimReviewOpen();}
-export { A3D_RVW, bimReviewCommand };
+export { A3D_RVW, bimReviewClose, bimReviewCommand };

@@ -388,6 +388,7 @@ function bimDesignClose(){
 }
 function bimDesignCommand(){if(A3D_DSN.open)bimDesignClose();else bimDesignOpen();}
 export {
-  A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDesignCommand, bimDsnChange, bimDsnEditor, bimDsnLevel, bimDsnLoad,
-  bimDsnOverlay, bimDsnRefresh, bimDsnReload, bimDsnSave, bimDsnSnap, bimDsnStatus, bimDsnWallAt
+  A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDesignClose, bimDesignCommand, bimDsnChange, bimDsnEditor,
+  bimDsnLevel, bimDsnLoad, bimDsnOverlay, bimDsnRefresh, bimDsnReload, bimDsnSave, bimDsnSnap, bimDsnStatus,
+  bimDsnWallAt
 };

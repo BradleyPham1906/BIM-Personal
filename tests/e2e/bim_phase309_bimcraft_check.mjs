@@ -65,6 +65,17 @@ if (mode === 'file') {
       viewctl: !!document.querySelector('#a3d-viewctl select[data-vcset="scale"]'), status: vis(document.getElementById('a3d-statusbar')), frameTop: Math.round(document.querySelector('.a3d-bca').getBoundingClientRect().top) }; });
   ck(one.ribbon && !one.theirRibbon && !one.theirPanels && one.left && one.right && one.viewctl && one.status, 'one shell: the app\'s ribbon, panels and status bar carry the BIM mode\'s, its own hidden (' + JSON.stringify(one) + ')');
 
+  // V320: a chart in a copied panel is a picture of it, kept current (a canvas drawn into BimCraft's right panel, then redrawn)
+  await page.evaluate(() => { const d = document.querySelector('.a3d-bca-frame').contentDocument, c = d.createElement('canvas'); c.id = 'a3d-test-chart'; c.width = 40; c.height = 20;
+    const g = c.getContext('2d'); g.fillStyle = '#ff0000'; g.fillRect(0, 0, 40, 20); d.querySelector('aside.bc-right').appendChild(c); });
+  await page.waitForTimeout(1200);
+  const px = () => page.evaluate(() => { const cs = [...document.querySelectorAll('#a3d-bimright canvas')]; const c = cs[cs.length - 1]; if (!c) return null; const v = c.getContext('2d').getImageData(10, 10, 1, 1).data; return [v[0], v[1], v[2]]; });
+  const red = await px();
+  await page.evaluate(() => { const c = document.querySelector('.a3d-bca-frame').contentDocument.getElementById('a3d-test-chart'), g = c.getContext('2d'); g.fillStyle = '#0000ff'; g.fillRect(0, 0, 40, 20); });
+  await page.waitForTimeout(1500);
+  const blue = await px();
+  await page.evaluate(() => document.querySelector('.a3d-bca-frame').contentDocument.getElementById('a3d-test-chart').remove());
+  ck(red && red[0] > 200 && red[2] < 50 && blue && blue[2] > 200 && blue[0] < 50, 'a chart in a copied panel shows as it is drawn, and follows when it is drawn again (' + JSON.stringify({ red, blue }) + ')');
   // V317: the BIM mode opens in BimCraft's AutoRev workspace: Revit's ribbon tabs and panels, Properties and the Project Browser
   const rev = await page.evaluate(() => ({ wall: !!document.querySelector('.a3d-bca-frame').contentDocument.querySelector('[data-ws-command="wall"]'), tabs: [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].filter((x) => /^(Architecture|Structure|Systems|Annotate|Manage)$/.test(x.textContent.trim())).length, ws: localStorage.getItem('cc-workspace') }));   // Revit's tabs, in the app's ribbon
   ck(rev.wall && rev.tabs >= 5 && rev.ws === 'autorev', 'it opens in the Revit-style workspace: Revit\'s ribbon tabs and its Wall tool (' + JSON.stringify(rev) + ')');

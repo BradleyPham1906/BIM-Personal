@@ -17172,3 +17172,22 @@ with us"; the view control bar: "we missing this feature on our main app"; "the 
 - Not done: Design and Review still open over the whole window (above the ribbon); a canvas in a copied panel (a chart)
   shows as a blank box: open it in the BIM view.
 
+## Phases 320 and 321 (V320, V321) - the one shell finished; the upstreams watched
+
+The owner, 2026-11-29: "ok fix those to wrap this up"; "what if our tool need updates from their repos? how do we sync
+everytime they update their codes on their repos? like BIMcraft and that open they work on it all the time".
+
+- V320 `css/workspace/design.css`: Design and Review (`.a3d-review:not(.a3d-bca)`) start under the ribbon
+  (`--a3d-top-h`) and beside the rail (54 px); on a phone, above the dock. `ui/tool-palette.js`: a mode switch closes
+  Design and Review (`bimDesignClose`, `bimReviewClose` now exported).
+- V320 `bim/bim-mirror.js`: a canvas in a mirrored panel (BimCraft's charts) is the app's canvas, drawn from the original
+  (`bimMirPaint`, drawImage) at each copy and every 900 ms; a click on it is sent to the original at the same place
+  (pointer and mouse events with mapped clientX/clientY). A WebGL canvas that keeps no buffer still comes out blank.
+- V321 `tools/upstream_check.py` (reads only): the pins of `tools/thatopen/package.json`, BimCraft's `TAG`
+  (`copy_edition.py`) and `REV` (`roots.mjs`) against the npm registry's latest and GitHub's latest release and default
+  branch head. `.github/workflows/upstream.yml`: Mondays, one issue "Upstream updates" opened or edited while one is
+  behind, closed when all are current. `docs/dev/UPSTREAM.md`: the steps per upstream and the checks before a merge.
+- Checks: `npm test` 540 of 540, `bim_phase309_bimcraft_check.mjs` 19 of 19 (new: a chart copied),
+  `bim_phase308_design_check.mjs` 18 of 18 (new: under the ribbon), `bim_phase206_review_check.mjs` 21 of 21.
+- First report, 2026-11-29: three.js 0.187.0 published (ours 0.186.1); That Open 3.6.0/3.6.1, web-ifc 0.0.81 current;
+  BimCraft not reachable from this session's network (the workflow reads it on GitHub).
