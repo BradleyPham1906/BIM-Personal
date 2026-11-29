@@ -100,6 +100,23 @@ const g0 = (await snap()).grids;
 await page.click('[data-dsn="undo"]'); await page.waitForTimeout(1500);
 ck((await snap()).grids === g0 - 1, 'Undo takes the last grid axis back');
 if (shots) await page.screenshot({ path: path.join(shots, 'b2-tools-' + mode + '.png') });
+// B5, B6: the drawing set as pages of the app's Presentation, each sheet's drawing on an A1 page; a second run replaces them
+await page.click('[data-dsn="pages"]');
+await page.waitForFunction(() => /pages of the Presentation|could not be made/.test(document.querySelector('.a3d-design .a3d-rvw-status').textContent), null, { timeout: 120000 });
+let pg = (await bld()).pages;
+ck(pg.length >= 3 && pg.every((x) => x.img === 1 && x.page === 'iso-A1'), 'Sheets to pages: ' + pg.length + ' A1 pages, each the sheet\'s drawing (' + JSON.stringify(pg) + ')');
+const n1 = pg.length;
+await page.click('[data-dsn="pages"]');
+await page.waitForFunction(() => /made before replaced|could not be made/.test(document.querySelector('.a3d-design .a3d-rvw-status').textContent), null, { timeout: 120000 });
+pg = (await bld()).pages;
+ck(pg.length === n1, 'a second run replaces the pages, not adds to them (' + pg.length + ')');
+if (shots) {
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  await page.click('#a3d-rail .a3d-railbtn[data-tab="presentation"]'); await page.waitForTimeout(800);
+  await page.locator('[data-prpitem]').filter({ hasText: 'A-101' }).first().click().catch(() => {});
+  await page.waitForTimeout(2000);
+  await page.screenshot({ path: path.join(shots, 'b6-page-' + mode + '.png') });
+}
 ck(errs.length === 0, 'no page or console errors' + (errs.length ? ': ' + errs.slice(0, 8).join(' | ') : ''));
 console.log(pass + ' passed, ' + fail + ' failed');
 await browser.close(); srv.close();

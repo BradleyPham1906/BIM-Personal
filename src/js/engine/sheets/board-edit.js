@@ -489,7 +489,7 @@ import { a3dToast } from '../bim/csg-booleans.js';
   }
 export {
   A3D_BRD, bimBrdAddFig, bimBrdCatalogue, bimBrdDlgClose, bimBrdDlgOpen, bimBrdDup, bimBrdDupBoard,
-  bimBrdEdit, bimBrdEsc, bimBrdFit, bimBrdMenu, bimBrdNewUi, bimBrdNudge, bimBrdOptsDlg, bimBrdOptsSet,
-  bimBrdRedraw, bimBrdRemove, bimBrdRename, bimBrdReset, bimBrdRestored, bimBrdSnap, bimBrdSnapSync,
-  bimBrdSwap, bimBrdWire, bimBrdWorking
+  bimBrdEdit, bimBrdEsc, bimBrdFit, bimBrdMenu, bimBrdNew, bimBrdNewUi, bimBrdNudge, bimBrdOptsDlg,
+  bimBrdOptsSet, bimBrdRedraw, bimBrdRemove, bimBrdRename, bimBrdReset, bimBrdRestored, bimBrdSnap,
+  bimBrdSnapSync, bimBrdSwap, bimBrdWire, bimBrdWorking
 };

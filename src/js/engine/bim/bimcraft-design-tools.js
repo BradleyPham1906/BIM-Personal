@@ -1,8 +1,14 @@
+import { pushUndo, setUndoSuspend, undoSuspend } from '../drawing/plan-mode-sketch.js';
 import {
-  A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDsnChange, bimDsnLevel, bimDsnOverlay, bimDsnRefresh, bimDsnSnap,
-  bimDsnStatus, bimDsnWallAt
+  A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDsnChange, bimDsnEditor, bimDsnLevel, bimDsnOverlay, bimDsnRefresh,
+  bimDsnSnap, bimDsnStatus, bimDsnWallAt
 } from './bimcraft-design.js';
 import { A3D_BLD } from './bim-model.js';
+import { saveSoon } from './region-regenerate.js';
+import { bimBoardById, bimPresData } from '../sheets/boards.js';
+import { bimBrdNew } from '../sheets/board-edit.js';
+import { bimBimgAdd } from '../sheets/board-images.js';
+import { bimPresPanelRefresh } from '../sheets/presentation-panel.js';
 
 /* bimcraft-design-tools.js -- V312, B2 to B4 and B7 of docs/research/plan-bim-mode.md: more of BimCraft's building tools
    in Design, each one of BimCraft's own operations (model-ops.js, model-columns.js, res-stair.js, model-ramps.js,
@@ -117,6 +123,7 @@ function bimDsnMoreFinish(){
 /* a button of the bar: true when it took it */
 function bimDsnMoreAct(a){
   var D=A3D_DSN,snap,L;
+  if(a==='pages'){bimDsnSetPages();return true;}   /* __acad3dV313 */
   if(a!=='level')return false;
   snap=bimDsnSnap();L=bimDsnNextLevel(snap.levels);
   if(bimDsnChange(D.C.modelOps.newLevel(L),'The level')){
@@ -145,7 +152,79 @@ function bimDsnMoreScene(scene,lv){
   }catch(eG){scene.grids=[];}
   return scene;
 }
+/* ---- B5, B6: the drawing set on the app's pages ---- */
+/* __acad3dV313: the set itself (BimCraft's buildSet), for the PDF and for the app's pages */
+function bimDsnSetMake(){
+  var D=A3D_DSN,C=D.C,bytes=D.ed.save();
+  return bimDsnEditor(bytes).then(function(S){
+    var snap=C.modelOps.snapshotModel(S.ed),w=new C.modelWrite.ModelWriter(C.ifc,S.ed.api,S.ed.mid),V=C.resViews,SH=C.resSheets,MG=C.modelGrids;
+    var g=snap.levels[0],M=C.modelPlan.viewerToPlan(S.eng.api.GetCoordinationMatrix(S.model.modelID),w.storeyWorld(g.id));
+    var els=V.modelTriangles(S.model,M),axes=MG.toPlan(w,g.id,MG.readGrids(w)).flatMap(function(x){return x.axes;}),elev=[],k;
+    for(k in V.elevationDirs)if(V.elevationDirs.hasOwnProperty(k)){
+      var v=V.projectView(els,{dir:V.elevationDirs[k]});v.grids=MG.gridsInView(axes,V.elevationDirs[k]);
+      elev.push({ref:k,title:k.charAt(0).toUpperCase()+k.slice(1)+' elevation',view:v});
+    }
+    var secs=SH.readSectionLines(w).map(function(sl){var sd=SH.sectionDir(sl);return {ref:sl.name,title:'Section '+sl.name,view:V.projectView(els,{dir:sd.dir,cut:{o:sd.o},far:sl.depth})};});
+    var ops=snap.openings||[],kind=function(k2){return ops.filter(function(o){return o.kind===k2;});};
+    var input={plans:snap.levels.map(function(l,i){return {ref:'p'+i,title:l.name+' plan',scene:C.planExport.planSceneOf(snap,l.id)};}),elevations:elev,sections:secs,
+      schedules:[{ref:'doors',title:'Doors',head:['Mark','Type','Size'],rows:kind('door').map(function(o){return [o.mark,o.typeName,o.sizeName];}),total:null},
+        {ref:'windows',title:'Windows',head:['Mark','Type','Size'],rows:kind('window').map(function(o){return [o.mark,o.typeName,o.sizeName];}),total:null}]};
+    var opts={paper:'a1',units:'mm',project:D.name,date:new Date().toISOString().slice(0,10)};
+    return SH.buildSet(input,opts);
+  });
+}
+/* the name of a page made from a sheet of the set; such pages are found again by it */
+function bimDsnPageName(sh){return ('BIM '+String(sh.number||'')+' '+String(sh.title||'')).replace(/\s+/g,' ').trim().slice(0,80);}
+function bimDsnIsSetPage(b){return !!(b&&b.kind==='custom'&&/^BIM [A-Z]+-?\d/.test(String(b.name||'')));}
+/* one sheet as a PNG File: BimCraft's own drawing of it (res-sheets.js sheetSvg), drawn at 2.4 px a millimetre */
+function bimDsnSheetPng(SH,sh,name){
+  var svg=SH.sheetSvg(sh,{paper:'a1'}),W=841,H=594,k=2.4;
+  return new Promise(function(res,rej){
+    var im=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+    im.onload=function(){
+      try{
+        var c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
+        var g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+        URL.revokeObjectURL(u);
+        c.toBlob(function(b){if(!b){rej(new Error('the sheet could not be drawn'));return;}res(new File([b],name+'.png',{type:'image/png'}));},'image/png');
+      }catch(e){rej(e);}
+    };
+    im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('the sheet\'s drawing could not be read'));};
+    im.src=u;
+  });
+}
+/* every sheet of the set as a page of the app's Presentation (an A1 landscape page, the sheet's drawing filling it),
+   replacing the pages an earlier run made; one step of the app's Undo */
+function bimDsnSetPages(){
+  var D=A3D_DSN,SH=D.C.resSheets;
+  bimDsnStatus('Making the drawing set as pages...');
+  return bimDsnSetMake().then(function(set){
+    var made=[];
+    return set.reduce(function(chain,sh){
+      return chain.then(function(){
+        var name=bimDsnPageName(sh);
+        return bimDsnSheetPng(SH,sh,name).then(function(f){
+          return new Promise(function(res){bimBimgAdd(f,function(h){made.push({name:name,h:h});res();});});
+        });
+      });
+    },Promise.resolve()).then(function(){
+      var P=bimPresData(),gone=0,i;
+      pushUndo();
+      var held=undoSuspend;setUndoSuspend(true);
+      try{
+        for(i=P.boards.length-1;i>=0;i--)if(bimDsnIsSetPage(P.boards[i])){P.order=P.order.filter(function(x){return x!==P.boards[i].id;});P.boards.splice(i,1);gone++;}
+        made.forEach(function(m){
+          var id=bimBrdNew(m.name,[],[{id:'e1',t:'image',x:0,y:0,w:841,h:594,src:m.h,nm:m.name}]),B=bimBoardById(id);
+          if(B){B.page={key:'iso-A1',o:'l'};B.drawing=true;}
+        });
+      }finally{setUndoSuspend(held);}
+      saveSoon();bimPresPanelRefresh();
+      bimDsnStatus('The drawing set is '+made.length+' pages of the Presentation'+(gone?' (the '+gone+' made before replaced)':'')+': '+made.map(function(m){return m.name.slice(4,12).trim();}).join(', '));
+      return made.length;
+    });
+  }).then(null,function(e){bimDsnStatus('The pages could not be made: '+String(e&&e.message||e));console.warn('[BIM] Design: pages',e);return 0;});
+}
 function bimDsnMoreHint(t){return BIM_DSN_MORE.hints[t]||'';}
 /* the tools join Design's bar, after its own */
 (function(){var k;for(k in BIM_DSN_MORE.tools)if(BIM_DSN_MORE.tools.hasOwnProperty(k))BIM_DSN_TOOLS[k]=BIM_DSN_MORE.tools[k];})();
-export { bimDsnMoreAct, bimDsnMoreClick, bimDsnMoreFinish, bimDsnMoreHint, bimDsnMoreScene };
+export { bimDsnMoreAct, bimDsnMoreClick, bimDsnMoreFinish, bimDsnMoreHint, bimDsnMoreScene, bimDsnSetMake };

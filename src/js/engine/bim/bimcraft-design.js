@@ -4,7 +4,7 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { bimIfcLoad } from '../io/ifc-full.js';
 import {
-  bimDsnMoreAct, bimDsnMoreClick, bimDsnMoreFinish, bimDsnMoreHint, bimDsnMoreScene
+  bimDsnMoreAct, bimDsnMoreClick, bimDsnMoreFinish, bimDsnMoreHint, bimDsnMoreScene, bimDsnSetMake
 } from './bimcraft-design-tools.js';
 import { bimBldBytes, bimBldCommit } from './bim-model.js';
 import { a3dToast } from './csg-booleans.js';
@@ -280,23 +280,10 @@ function bimDsnSave(bytes,name,type){
 /* the drawing set as BimCraft's test house makes it: each level's plan, the four elevations, a section per section line,
    the door and window schedules, on A1 sheets with title blocks, as one PDF */
 function bimDsnDrawingSet(){
-  var D=A3D_DSN,C=D.C,bytes=D.ed.save();
+  var D=A3D_DSN;
   bimDsnStatus('Making the drawing set...');
-  return bimDsnEditor(bytes).then(function(S){
-    var snap=C.modelOps.snapshotModel(S.ed),w=new C.modelWrite.ModelWriter(C.ifc,S.ed.api,S.ed.mid),V=C.resViews,SH=C.resSheets,MG=C.modelGrids;
-    var g=snap.levels[0],M=C.modelPlan.viewerToPlan(S.eng.api.GetCoordinationMatrix(S.model.modelID),w.storeyWorld(g.id));
-    var els=V.modelTriangles(S.model,M),axes=MG.toPlan(w,g.id,MG.readGrids(w)).flatMap(function(x){return x.axes;}),elev=[],k;
-    for(k in V.elevationDirs)if(V.elevationDirs.hasOwnProperty(k)){
-      var v=V.projectView(els,{dir:V.elevationDirs[k]});v.grids=MG.gridsInView(axes,V.elevationDirs[k]);
-      elev.push({ref:k,title:k.charAt(0).toUpperCase()+k.slice(1)+' elevation',view:v});
-    }
-    var secs=SH.readSectionLines(w).map(function(sl){var sd=SH.sectionDir(sl);return {ref:sl.name,title:'Section '+sl.name,view:V.projectView(els,{dir:sd.dir,cut:{o:sd.o},far:sl.depth})};});
-    var ops=snap.openings||[],kind=function(k2){return ops.filter(function(o){return o.kind===k2;});};
-    var input={plans:snap.levels.map(function(l,i){return {ref:'p'+i,title:l.name+' plan',scene:C.planExport.planSceneOf(snap,l.id)};}),elevations:elev,sections:secs,
-      schedules:[{ref:'doors',title:'Doors',head:['Mark','Type','Size'],rows:kind('door').map(function(o){return [o.mark,o.typeName,o.sizeName];}),total:null},
-        {ref:'windows',title:'Windows',head:['Mark','Type','Size'],rows:kind('window').map(function(o){return [o.mark,o.typeName,o.sizeName];}),total:null}]};
-    var opts={paper:'a1',units:'mm',project:D.name,date:new Date().toISOString().slice(0,10)};
-    var set=SH.buildSet(input,opts),pdf=SH.setPdf(set,{paper:'a1',title:D.name});
+  return bimDsnSetMake().then(function(set){
+    var pdf=D.C.resSheets.setPdf(set,{paper:'a1',title:D.name});
     bimDsnSave(pdf,D.name+' drawings.pdf','application/pdf');
     bimDsnStatus('Drawing set: '+set.length+' sheets ('+set.map(function(s){return s.number;}).join(', ')+'), saved as a PDF');
     return {sheets:set.map(function(s){return s.number;}),bytes:pdf.length};
@@ -332,7 +319,7 @@ function bimDsnHtml(){
     '<button type="button" data-dsn="level" title="A new level above the highest">+ Level</button><button type="button" data-dsn="undo">Undo</button><button type="button" data-dsn="redo">Redo</button><button type="button" data-dsn="fit">Fit</button>'+
     '<button type="button" data-dsn="plan" title="This level\'s plan as a PDF">Plan PDF</button>'+
     '<button type="button" data-dsn="set" title="Plans, elevations, sections and schedules on sheets, as one PDF">Drawing set</button>'+
-    '<button type="button" data-dsn="ifc">Save IFC</button>'+
+    '<button type="button" data-dsn="pages" title="The drawing set as pages of the app\'s Presentation, replacing those made before">Sheets to pages</button><button type="button" data-dsn="ifc">Save IFC</button>'+
     '<button type="button" data-dsn="close" class="a3d-rvw-close">Close</button></div>'+
     '<div class="a3d-rvw-main"><div class="a3d-rvw-view a3d-dsn-plan"><canvas></canvas></div><div class="a3d-rvw-side a3d-dsn-side"></div></div>'+
     '<div class="a3d-rvw-status" aria-live="polite">Design: the building is drawn in the model as you go</div>';
@@ -399,6 +386,6 @@ function bimDesignClose(){
 }
 function bimDesignCommand(){if(A3D_DSN.open)bimDesignClose();else bimDesignOpen();}
 export {
-  A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDesignCommand, bimDsnChange, bimDsnLevel, bimDsnLoad, bimDsnOverlay,
-  bimDsnRefresh, bimDsnReload, bimDsnSnap, bimDsnStatus, bimDsnWallAt
+  A3D_DSN, BIM_CRAFT, BIM_DSN_TOOLS, bimDesignCommand, bimDsnChange, bimDsnEditor, bimDsnLevel, bimDsnLoad,
+  bimDsnOverlay, bimDsnRefresh, bimDsnReload, bimDsnSnap, bimDsnStatus, bimDsnWallAt
 };
