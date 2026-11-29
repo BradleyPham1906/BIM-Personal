@@ -17,7 +17,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const WANT = '0.186.1';
+const WANT = '0.187.0';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
 const mod = path.join(here, 'node_modules');
@@ -90,4 +90,4 @@ const b = fs.readFileSync(out);
 console.log('runtime/three/' + WANT + '/bim-three.min.js: ' + b.length + ' bytes');
 console.log('sha256 ' + sha(b));
 console.log('sri    sha256-' + crypto.createHash('sha256').update(b).digest('base64'));
-console.log('REVISION ' + (/REVISION\s*=\s*"(\d+)"/.exec(read(path.join(mod, 'three', 'build', 'three.core.js'))) || [])[1]);
+console.log('REVISION ' + (/REVISION\s*=\s*["'](\d+)["']/.exec(read(path.join(mod, 'three', 'build', 'three.core.js'))) || [])[1]);

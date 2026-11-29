@@ -297,6 +297,7 @@
   "bimRvUnit",
   "bimSceneRelease",
   "bimSegNormal",
+  "bimSelToggleOk",
   "bimSetUnits",
   "bimSheetApplyOne",
   "bimSheetEvaluate",
