@@ -17241,3 +17241,22 @@ nav is the framework standard, we add stuff around that".
 - Checks: `tests/e2e/bim_phase323_tools_check.mjs` 8 of 8 (twice); V322 12 of 12, V309 19 of 19, V308 18 of 18, V312 21
   of 21; `npm test` 544 of 544.
 
+## Phase 324 (V324) - the older Properties suites brought to the dock
+
+The owner, 2026-11-29: "then do it then. wrap this up" (the V147, V166b and V166d suites, which measured a Properties
+panel at the right on a computer; since V322 it is the left dock's top pane).
+
+- Run against the build before V322 they passed but for V166b's two Programme cases (V236 added the group; a failure
+  from before, now in their expectations). Against V323 their computer cases failed by design.
+- Rewritten: V147 parts 3 and 4 (Properties in the dock as wide as the left panel, the drawing to the right edge; the
+  splitter's drag follows the pointer, is kept across a reload, a double click resets it; off and on in View > User
+  Interface, kept); V166b's 1280 px case; V166d parts 1 to 4 as the splitter's (a window splitter: role, orientation,
+  controls, value 15 to 85; a press steps 30, 45, 60 after 320 ms so a double click can cancel it; Down, Up, Home, End,
+  Enter; its keys stop at it; a mouse drag; a tap on a tablet on its side) and part 5 (the left dock exactly where
+  Properties was docked, no old button or edge anywhere).
+- Fixed in the app: `ui/left-shell.js` `bimShellAudit` leaves out Properties' body wherever Properties is and claims
+  `#a3d-docksplit` and the BIM copies (`.a3d-mir`); `ui/revit-dock.js` `bimDockDesktop` follows Properties' own query
+  (`bimRightDesktop`), applied again on every resize; the splitter's drag maps the pointer to the share as the
+  stylesheet does; `bimDockNext` (pure, unit-tested) gives a press's next share.
+- Checks: V147 33 of 33, V166b 67 of 67, V166d 22 of 22, V322 12 of 12, V323 8 of 8, V309 19 of 19; `npm test` 545 of 545.
+
