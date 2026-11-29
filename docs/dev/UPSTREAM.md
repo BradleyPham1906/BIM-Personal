@@ -1,0 +1,60 @@
+# Keeping the vendored upstreams current (V321)
+
+The owner, 2026-11-29: "what if our tool need updates from their repos? how do we sync everytime they update their
+codes on their repos? like BIMcraft and that open they work on it all the time".
+
+## How it works
+
+The app never fetches an upstream at run time: each one is a pinned copy under `runtime/`, checked by size and SHA-256
+(`runtime/MANIFEST.json`, `tools/check_runtime.py`). So an upstream release changes nothing until someone takes it.
+That is on purpose: the app talks to these libraries through adapters (the BIM mode's panel mirror reads BimCraft's
+markup, Design calls BimCraft's `model-ops`, Review calls That Open's API), and a new release can rename any of them.
+
+1. **Watch (automatic).** `.github/workflows/upstream.yml` runs `tools/upstream_check.py` every Monday and keeps one issue,
+   "Upstream updates", open while anything is behind (closed when all are current). Run it by hand at any time:
+   `python3 tools/upstream_check.py`.
+2. **Take an update (a person decides, Claude does the steps).** One upstream at a time, on its own branch and pull
+   request, by the steps below. Read the upstream's changelog first for renamed or removed APIs.
+3. **Prove it.** The checks below; a pull request that fails any of them is not merged.
+
+| Upstream | Where pinned | What runs it |
+|---|---|---|
+| That Open (`@thatopen/components`, `-front`, `fragments`), web-ifc, camera-controls, potree-core | `tools/thatopen/package.json` and `PINS` in `build_thatopen.mjs` | Review view, IFC import |
+| three.js | the same two places, and `tools/three/package.json` | the rendered view, Review |
+| BimCraft browser edition | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/bimcraft/copy_edition.py` | the BIM mode |
+| BimCraft source core | `REV` in `tools/bimcraft/roots.mjs` | Design's tools on the building |
+
+## Steps
+
+**That Open, web-ifc, three.js**
+
+1. Set the new versions in `tools/thatopen/package.json` and in `PINS` in `tools/thatopen/build_thatopen.mjs` (and
+   `tools/three/package.json` for three.js).
+2. `cd tools/thatopen && npm install --ignore-scripts && node build_thatopen.mjs`. That writes `runtime/thatopen/<ver>/`,
+   the licences and the manifest entries. For three.js, also `node tools/three/build_three.mjs`.
+3. Point the loader at the new folder if the version is part of the path (`src/js/engine/io/thatopen-runtime.js`).
+
+**BimCraft browser edition (a new release)**
+
+1. Download the release zip from `github.com/getcadcraft/bimcraft/releases`, note its SHA-256.
+2. Set `VERSION`, `TAG`, `ZIP_NAME`, `ZIP_SHA256`, `TOP` in `tools/bimcraft/copy_edition.py`.
+3. `python3 tools/bimcraft/copy_edition.py <zip>`; then re-pin the `FILES.json` tree entry in `runtime/MANIFEST.json`.
+4. Point `BIM_CRAFT_APP` in `src/js/engine/bim/bimcraft-app.js` at the new folder. Remove the old folder in the same PR.
+
+**BimCraft source core (a new commit)**
+
+1. `git clone https://github.com/getcadcraft/bimcraft <dir> && git -C <dir> checkout <rev>`.
+2. Set `REV` in `tools/bimcraft/roots.mjs`; `node tools/bimcraft/copy_upstream.mjs <dir>`;
+   `node tools/bimcraft/build_bimcraft.mjs`.
+3. Re-pin `BIM_CRAFT.sri` in `src/js/engine/bim/bimcraft-design.js` to the new bundle's SHA-256.
+
+## Checks for every update
+
+- `python3 tools/check_runtime.py`, `npm run check`, `npm test`, `python3 tools/build_app.py`.
+- The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase206_review_check.mjs`; BimCraft:
+  `bim_phase308_design_check.mjs`, `bim_phase309_bimcraft_check.mjs`, `bim_phase311_building_check.mjs`,
+  `bim_phase312_tools_check.mjs`.
+- When a BimCraft suite fails on a panel or ribbon, the likely cause is a renamed selector in its AutoRev markup
+  (`.ws-ribbon`, `.ws-tool[data-ws-command]`, `aside.bc-panel`): fix `ribbon.js`, `bim-mirror.js` or `brand.css`, never
+  BimCraft's files.
+- The licence of each upstream is read again: a change of licence stops the update until the owner decides.

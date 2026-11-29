@@ -38,4 +38,7 @@ body.a3d-tier-phone .a3d-bca .a3d-bca-bar .a3d-bca-status{order:9;flex-basis:100
 /* __acad3dV318: the BIM mode between the app's ribbon and its status bar, no bar of its own */
 .a3d-review.a3d-bca{bottom:26px}
 .a3d-bca .a3d-bca-quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* __acad3dV320: Design and Review in the app's shell too: under the ribbon, beside the rail (the rail's other modes close them) */
+body.a3d-ribbon .a3d-review:not(.a3d-bca){top:var(--a3d-top-h);left:54px}
+body.a3d-tier-phone .a3d-review:not(.a3d-bca){left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 

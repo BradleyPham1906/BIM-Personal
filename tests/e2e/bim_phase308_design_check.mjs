@@ -92,6 +92,12 @@ if (shots) await page.screenshot({ path: path.join(shots, 'design-phone-' + mode
 await page.setViewportSize({ width: 1400, height: 900 });
 await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
 ck(await page.locator('.a3d-design').count() === 0, 'Escape leaves the tool, then closes Design');
+// V320: Design opens under the app's ribbon, beside the rail; another mode on the rail closes it
+await page.evaluate(() => window.__a3dRunCmd('design'));
+await page.waitForFunction(() => window.__a3dDesign().ed, null, { timeout: 60000 });
+const pos = await page.evaluate(() => { const r = document.querySelector('.a3d-design').getBoundingClientRect(), rb = document.getElementById('a3d-ribbon'); return { top: Math.round(r.top), left: Math.round(r.left), rib: rb ? Math.round(rb.getBoundingClientRect().bottom) : 0 }; });
+await page.click('#a3d-rail .a3d-railbtn[data-tab="layers"]');
+ck(pos.top >= pos.rib && pos.left >= 54 && await page.locator('.a3d-design').count() === 0, 'Design sits under the ribbon beside the rail, and another mode closes it (' + JSON.stringify(pos) + ')');
 ck(errs.length === 0, 'no page or console errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
 console.log(pass + ' passed, ' + fail + ' failed');
 await browser.close(); srv.close();

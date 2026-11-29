@@ -35,3 +35,4 @@ body.light-theme .a3d-mir{color:#22262b}
 body.light-theme #a3d-bimright{background:#fff;border-left-color:#d6d9de}
 body.light-theme .a3d-mir button{color:#22262b;background:#eceef1;border-color:rgba(0,0,0,.12)}
 body.light-theme .a3d-mir input:not([type=checkbox]),body.light-theme .a3d-mir select,body.light-theme .a3d-mir textarea{color:#111;background:#fff;border-color:rgba(0,0,0,.15)}
+.a3d-mir .a3d-mir-canvas{display:block;max-width:100%;height:auto}
