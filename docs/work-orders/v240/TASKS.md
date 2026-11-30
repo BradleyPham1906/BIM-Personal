@@ -28,7 +28,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimWindQz(z, exp, V, Kzt, Ke)`
+## [x] WO-02 [Cline] `bimWindQz(z, exp, V, Kzt, Ke)`
 
 - **It must:** SPEC 5 WO-02: 0.613 x bimWindKz(z, exp) x Kzt x Ke x V^2, in Pa; Kzt and Ke are 1 when not finite. Example: (7, 'C', 50) gives 1422.9.
 - **May use:** bimWindKz (WO-01).

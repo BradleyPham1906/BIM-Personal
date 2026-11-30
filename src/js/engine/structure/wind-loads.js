@@ -15,4 +15,10 @@ function bimWindKz(z, exp) {
   return 2.41 * Math.pow(z / zg_m, 2 / alpha);
 }
 
+function bimWindQz(z, exp, V, Kzt, Ke) {
+  Kzt = typeof Kzt !== 'number' || !isFinite(Kzt) ? 1 : Kzt;
+  Ke = typeof Ke !== 'number' || !isFinite(Ke) ? 1 : Ke;
+  return 0.613 * bimWindKz(z, exp) * Kzt * Ke * V * V;
+}
+
 /********** __acad3dV240: Wind loads from the place, the pure part ********** docs/research/research-physical-world.md and docs/work-orders/v240/SPEC.md. ASCE 7-22's directional procedure for an enclosed rigid building: Kz, q, the leeward Cp (Ke is given: 1.0 unless the user sets it), storey forces, the four load cases, the approximate frequency. Each function is a work order, added below as it is built; none uses another file's names. */
