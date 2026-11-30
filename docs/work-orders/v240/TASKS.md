@@ -18,7 +18,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimWindKz(z, exp)`
+## [x] WO-01 [Cline] `bimWindKz(z, exp)`
 
 - **It must:** SPEC 5 WO-01: with BIM_WIND_EXP just above it, {B: [7.5, 3280], C: [9.8, 2460], D: [11.5, 1935]} (alpha, zg in ft): NaN for another exposure or a z that is not finite. zg in m = zg ft x 0.3048; z below 4.572 m is taken as 4.572; at or above zg, 2.41; else 2.41 (z/zg)^(2/alpha). Example: (7, 'C') gives 0.9285.
 - **May use:** BIM_WIND_EXP (this task).
