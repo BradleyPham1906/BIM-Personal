@@ -59,6 +59,7 @@ import {
   A3DR_TABS, A3DR_UNIMPL, a3drActOf, a3drExt, a3drIsUnimpl, a3drLabel, bimActUsed, bimBuildDock,
   bimOpenToolsPanel, setA3D_DISC_CUR
 } from './discipline-tabs.js';
+import { hubHandOff } from '../hub/hub.js';
 import { BIM_ACT_CMD, bimCmdCatalog } from '../commands/command-catalogue.js';
 import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
 import { BIM_SHEET_ACTS } from '../commands/command-map.js';
@@ -197,6 +198,7 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
   /* __acad3dV128: a ribbon action, run as its button runs it -- by a click, or from the command
      search. false when it was refused or is not a command; anything else ran. */
   function bimRunAct(act){
+    if(hubHandOff(act))return true;   /* __acad3dV327: the building's tools are BimCraft's (hub, the owner's D2) */
     if(bimSheetOnScreen()&&!BIM_SHEET_ACTS[act]){a3dToast('That works on the model: go to the Model tab first');return false;}   /* __acad3dV116 */
     /* __acad3dV71: registered commands run first, so a domain pack does not have to reach into
        the 60-branch chain below -- and can deliberately override a built-in for its domain. */

@@ -48,7 +48,12 @@ when it cannot read a file). The overlaps, the same feature in different domains
 ## Decisions for the owner
 
 - **D1 (made by default):** `ifc.read`: That Open first, cc-ifc as its fallback, as the app does now.
-- **D2:** For each overlap: keep both, one per domain (one button; the router picks by where you work), or retire one
+- **D2 (the owner, 2026-11-30: "yup that looks good on what u proposed, as long as they not colliding, each has each
+  purpose, as they were designed for"):** the building is BimCraft's, the site the app's, Review That Open's. Done in
+  V327: the app's building tools (wall, door, window, column, floor, roof, ceiling, stair, room, tag room, level, beam,
+  foundations, structural analysis) are in the `building` domain with BimCraft the winner; pressed on the app's ribbon,
+  dock or palette, `hubHandOff` opens the BIM mode and starts BimCraft's own tool. The app's site tools stay its own;
+  the app's commands typed by name still run its own code. As proposed: keep both, one per domain (one button; the router picks by where you work), or retire one
   (its button leaves the interface; its code stays and can take over again). Proposed default: the building's tools are
   BimCraft's, the site's the app's, Review's That Open's; retire the app's own `wall`, `room`, `room.tag`, `sheet` and
   `structure` for the building once the BIM mode covers your use of them.
@@ -57,8 +62,20 @@ when it cannot read a file). The overlaps, the same feature in different domains
 
 - **A (done, V326):** the registry, router and event bus, the three blocks' manifests, the collision and overlap
   report; unit-tested.
-- **B:** the ribbon, the command palette and Properties built from the registry through `hubRun`.
-- **C:** the blocks announce `selection.changed`, `model.changed`, `level.changed`, `view.changed` on the bus.
-- **D:** the overlaps the owner retires leave the interface.
-- **E, a new repo:** licence check; pin and vendor it; its manifest; `hubCollisions` and `hubOverlaps` list what it
-  duplicates; the owner chooses winners; its adapter; a test per capability; added to `tools/upstream_check.py`.
+- **B (done, V327, V328):** the app's ribbon, dock and palette go through the hub: `bimRunAct` asks `hubHandOff` first
+  (the building's tools to BimCraft), and a block's own tool that names a place in the app's ribbon (a manifest line's
+  `ribbon: {tab, panel}`) is added there by `hubRibbonModel` and run by `hubRun` (That Open's Review IFC, Insert, Review).
+- **C (done, V328):** the blocks announce on the bus: `selection.changed` (refreshTree), `model.changed` (saveSoon),
+  `level.changed` (refreshLevels), `building.changed` (bimBldCommit), `mode.changed` (the BIM mode opened or left).
+- **D (done, V327):** the overlaps the owner retired (D2) leave the interface: the app's building tools hand off.
+- **E (the pipeline for a new repo):**
+  1. Its licence is one the library rule allows (CLAUDE.md, Third-party libraries); the owner approves it after a
+     research note.
+  2. Pinned and vendored under `runtime/` (MANIFEST.json, `tools/check_runtime.py`), loaded on demand.
+  3. Its manifest lines in `src/js/engine/hub/manifests.js`: block, capability, domain, label, how it runs (`cmd` or
+     `press`, or an adapter function), and `ribbon: {tab, panel}` where its tool belongs in the app's ribbon.
+  4. `npm run hub` lists what it collides with and overlaps; the owner chooses a winner for each collision in
+     `HUB_WINNERS` (`tests/unit/hub.test.mjs` fails until every collision has one).
+  5. Its adapter in `src/js/engine/<feature>/`, listening and announcing on the bus (`hubOn`, `hubEmit`).
+  6. A browser check of its capabilities in `tests/e2e/`.
+  7. Added to `tools/upstream_check.py`, so its releases are watched with BimCraft's and That Open's.

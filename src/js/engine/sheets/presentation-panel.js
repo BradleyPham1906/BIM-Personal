@@ -62,6 +62,7 @@ import {
 } from './boards.js';
 import { bimBoardLabel } from './board-figures.js';
 import { a3dToast, groundPoint, objById } from '../bim/csg-booleans.js';
+import { A3D_HUB, hubEmit } from '../hub/hub.js';
 import { bimDevicePixelRatio } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV122: the Presentation panel =================
@@ -430,6 +431,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     el.browser.innerHTML=h;
   }
   function refreshTree(){
+    var hs=(A3D.selSet||[]).join(',')+'|'+(A3D.sel||'');if(hs!==A3D_HUB.sel){A3D_HUB.sel=hs;hubEmit('selection.changed',{ids:(A3D.selSet||[]).slice()});}   /* __acad3dV328 */
     bimSyncStatusHint();
     /* __acad3dV80: the left shell's file card names the PROJECT, and a rename changes no DOM
        inside the panel -- so the MutationObserver that drives the cleanup never fires for it.

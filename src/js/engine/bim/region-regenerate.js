@@ -18,6 +18,7 @@ import { A3D_VIEW } from '../views/saved-views.js';
 import { bimPagesStale } from '../sheets/pages-display.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { a3dToast, objById } from './csg-booleans.js';
+import { hubEmit } from '../hub/hub.js';
 
   /* ================= __acad3dV99: regenerate regions whose plane changed ================= */
   var A3D_REGEN_BUSY=false;
@@ -94,6 +95,7 @@ import { a3dToast, objById } from './csg-booleans.js';
   }
   var A3D_SAVE_DUE=0;   /* __acad3dV172h: when the waiting save is due (core/offline.js) */
   function saveSoon(){
+    hubEmit('model.changed',{});   /* __acad3dV328 */
     bimAdoptLayers();   /* __acad3dV121 */
     if(bimLayerDropUnselectable()){refreshTree();refreshProps();paint();}   /* __acad3dV121 */
     /* __acad3dV99: every model mutation passes through here, so this is where a change to

@@ -152,6 +152,7 @@ import { a3dToast, objById } from '../bim/csg-booleans.js';
 import {
   A3DR_TABS, A3D_DISC_CUR, A3D_DOCK_PIN_DEFAULTS, a3drTabGroups, bimDockPins, bimOpenToolsPanel, bimSetDockPin
 } from '../ui/discipline-tabs.js';
+import { hubEmit, hubOn, hubRun, hubWinners } from '../hub/hub.js';
 import {
   BIM_CMD_USE_KEY, bimCmdCatalog, bimCmdPublic, bimCmdRecent, bimCmdRun, bimCmdSearch, bimCmdUsage
 } from '../commands/command-catalogue.js';
@@ -725,6 +726,7 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
   window.__acad3dV128='commandcatalog,ribbonmerged,aliases,synonyms,keysfromsheet,ribbonplace,layeredmatch,fuzzy,typo,'+
     'keychordsearch,frequency,recent,unavailablereason,typeanywhere,tabcycle,shortcutmode,ariacombobox,docksearchunified,'+
     'ribbontooltips,shortcutsheetsearch';
+  window.__a3dHub={on:hubOn,emit:hubEmit,run:hubRun,winners:hubWinners};   /* __acad3dV328: the hub, for the V327/V328 suite */
   window.__a3dRunCmd=function(act){
     var f=BIM_CMD_MAP[act];
     if(!f)return false;

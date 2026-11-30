@@ -1,4 +1,5 @@
 import { A3D_BCA, bimCraftAppPress } from '../bim/bimcraft-app.js';
+import { bimShellSetTab } from '../ui/tool-palette.js';
 import { a3dToast } from '../bim/csg-booleans.js';
 import { HUB_MANIFESTS, HUB_WINNERS } from './manifests.js';
 
@@ -12,7 +13,7 @@ import { HUB_MANIFESTS, HUB_WINNERS } from './manifests.js';
      per browser with hubChoose; a capability with two or more providers in one domain is a collision (hubCollisions).
    - The router: hubRun(cap) runs the winner for the domain in use (the BIM mode open: "building"; else "site").
    - The event bus: hubOn / hubEmit, so blocks hear each other (selection, model, view, level) without calling them. */
-var A3D_HUB={prov:{},win:{},on:{},key:'a3dHubWinners'};
+var A3D_HUB={prov:{},win:{},on:{},key:'a3dHubWinners',sel:'',level:null};
 
 /* ---- pure (tests/unit/hub.test.mjs) ---- */
 /* the providers of a manifest list grouped as {cap: {domain: [block, ...]}} */
@@ -44,6 +45,20 @@ function hubOverlaps(list){
     if(Object.keys(by).length>1)out.push({cap:cap,blocks:by});
   });
   return out;
+}
+/* __acad3dV328: the app's ribbon model with every block's own tools that name a place in it (a manifest line's ribbon:
+   {tab, panel}), outside the building (the BIM mode has BimCraft's ribbon); each tool runs by the hub ("hub:<cap>@<domain>") */
+function hubRibbonModel(model,list){
+  (list||[]).forEach(function(m){
+    if(!m.ribbon||m.block==='app'||m.domain==='building')return;
+    var t=null,p=null,i;
+    for(i=0;i<model.length;i++)if(model[i].id===m.ribbon.tab){t=model[i];break;}
+    if(!t)return;
+    for(i=0;i<t.panels.length;i++)if(t.panels[i].title===m.ribbon.panel){p=t.panels[i];break;}
+    if(!p){p={title:m.ribbon.panel,big:[],small:[]};t.panels.push(p);}
+    p.big.push({id:'hub:'+m.cap+'@'+m.domain,label:m.label,icon:'',off:false,title:m.label+' ('+m.block+')'});
+  });
+  return model;
 }
 /* who runs cap in domain: the winner chosen, if it provides it there; else the only provider; else null (a collision
    with no choice made runs nothing rather than a guess) */
@@ -90,9 +105,28 @@ function hubRun(cap,domain){
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
   return ok;
 }
+/* __acad3dV327: an app action whose capability belongs to another block (D2): the app's building tools open the BIM
+   mode and start BimCraft's own tool there, on the project's building; true when it was handed off */
+function hubHandOff(act){
+  var i,m=null,L=hubList(),b,p;
+  for(i=0;i<L.length;i++)if(L[i].block==='app'&&L[i].act===act){m=L[i];break;}
+  if(!m)return false;
+  b=hubPick(L,hubWinners(),m.cap,m.domain);
+  if(!b||b==='app')return false;
+  p=hubProvider(b,m.cap);
+  if(!p||!p.press||b!=='bimcraft')return false;
+  if(!A3D_BCA.open)bimShellSetTab('bimcraft');
+  var t0=Date.now(),go=function(){
+    if(A3D_BCA.ready&&(!p.tab||bimCraftAppPress('[role="tab"][data-ws-tab="'+p.tab+'"]'))&&bimCraftAppPress(p.press)){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return;}
+    if(Date.now()-t0<30000)setTimeout(go,250);else a3dToast(m.label+': the BIM mode did not open in time');
+  };
+  go();
+  return true;
+}
 /* ---- the event bus ---- */
 function hubOn(ev,fn){(A3D_HUB.on[ev]||(A3D_HUB.on[ev]=[])).push(fn);return function(){A3D_HUB.on[ev]=(A3D_HUB.on[ev]||[]).filter(function(f){return f!==fn;});};}
 function hubEmit(ev,data){
   (A3D_HUB.on[ev]||[]).slice().forEach(function(fn){try{fn(data);}catch(e){console.warn('[BIM] Hub listener for '+ev,e);}});
   return (A3D_HUB.on[ev]||[]).length;
 }
+export { A3D_HUB, hubEmit, hubHandOff, hubOn, hubRibbonModel, hubRun, hubWinners };
