@@ -17276,3 +17276,12 @@ The owner, 2026-11-29: "dude why you leaving open end items like that ? when i t
 - Checks: `bim_phase194_rendered_view_check.mjs` 15 of 15, `bim_phase198_rendered_map_check.mjs` 12 of 12, V206 21 of 21,
   `bim_phase325_selection_check.mjs` 5 of 5, V322 12 of 12, V309 19 of 19, V166b 67 of 67; `npm test` 546 of 546.
 
+## Phase 326 (V326) - the hub, phase A
+
+The owner, 2026-11-30: the platform as a playground, the repos as blocks, nothing duplicated, a router, a pipeline;
+"can u do execute this efficiently". Design and decisions: `docs/research/plan-block-architecture.md`.
+- `hub/hub.js` (new): `hubIndex`, `hubCollisions`, `hubOverlaps`, `hubPick` (pure, `tests/unit/hub.test.mjs`); `hubRun`
+  (the winner for `hubDomain()`: by an app command or a control in BimCraft's page), `hubChoose`/`hubWinners`
+  (`a3dHubWinners`), `hubOn`/`hubEmit`. `hub/manifests.js` (new): `HUB_MANIFESTS` (43 lines, 3 blocks), `HUB_WINNERS`.
+- Checks: `npm test` 550 of 550 (a test fails if a same-domain collision ships without a winner).
+

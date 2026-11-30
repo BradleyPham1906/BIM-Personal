@@ -1,0 +1,98 @@
+import { A3D_BCA, bimCraftAppPress } from '../bim/bimcraft-app.js';
+import { a3dToast } from '../bim/csg-booleans.js';
+import { HUB_MANIFESTS, HUB_WINNERS } from './manifests.js';
+
+/* hub.js -- V326: the hub between the platform and its blocks. The owner, 2026-11-30: "our platform is like a playground,
+   and these repo app (BIMcraft and that open) are like lego blocks. the playground must be able to accommodate the lego
+   blocks and must not have anything duplicate ... a router? a pipeline? ... parts that works together and not collide.
+   and communicate with each other too." docs/research/plan-block-architecture.md has the design.
+   - The registry: each block (the app's engine, BimCraft, That Open, any later one) provides capabilities, named
+     ("measure.length"), in a domain ("site": the app's own model and map; "building": the IFC building; "any").
+   - The winners: one provider per capability and domain, the owner's choice (hub/manifests.js HUB_WINNERS), changed
+     per browser with hubChoose; a capability with two or more providers in one domain is a collision (hubCollisions).
+   - The router: hubRun(cap) runs the winner for the domain in use (the BIM mode open: "building"; else "site").
+   - The event bus: hubOn / hubEmit, so blocks hear each other (selection, model, view, level) without calling them. */
+var A3D_HUB={prov:{},win:{},on:{},key:'a3dHubWinners'};
+
+/* ---- pure (tests/unit/hub.test.mjs) ---- */
+/* the providers of a manifest list grouped as {cap: {domain: [block, ...]}} */
+function hubIndex(list){
+  var out={};
+  (list||[]).forEach(function(m){
+    var c=out[m.cap]||(out[m.cap]={}),d=m.domain||'any';
+    (c[d]||(c[d]=[])).indexOf(m.block)<0&&c[d].push(m.block);
+  });
+  return out;
+}
+/* every capability that more than one block provides in one domain (an "any" provider collides in every domain) */
+function hubCollisions(list){
+  var ix=hubIndex(list),out=[];
+  Object.keys(ix).sort().forEach(function(cap){
+    var d=ix[cap],anyB=d.any||[];
+    Object.keys(d).forEach(function(dom){
+      var bs=dom==='any'?d.any:d[dom].concat(anyB.filter(function(b){return d[dom].indexOf(b)<0;}));
+      if(bs.length>1)out.push({cap:cap,domain:dom,blocks:bs.slice()});
+    });
+  });
+  return out;
+}
+/* every capability more than one block provides, in any domains: what the owner looks at to retire duplicates */
+function hubOverlaps(list){
+  var ix=hubIndex(list),out=[];
+  Object.keys(ix).sort().forEach(function(cap){
+    var by={};Object.keys(ix[cap]).forEach(function(d){ix[cap][d].forEach(function(b){(by[b]||(by[b]=[])).push(d);});});
+    if(Object.keys(by).length>1)out.push({cap:cap,blocks:by});
+  });
+  return out;
+}
+/* who runs cap in domain: the winner chosen, if it provides it there; else the only provider; else null (a collision
+   with no choice made runs nothing rather than a guess) */
+function hubPick(list,winners,cap,domain){
+  var ix=hubIndex(list),d=ix[cap];
+  if(!d)return null;
+  var here=(d[domain]||[]).concat((d.any||[]).filter(function(b){return (d[domain]||[]).indexOf(b)<0;}));
+  if(!here.length)return null;
+  var w=winners&&(winners[cap+'@'+domain]||winners[cap]);
+  if(w&&here.indexOf(w)>=0)return w;
+  return here.length===1?here[0]:null;
+}
+
+/* ---- the live hub ---- */
+function hubList(){return HUB_MANIFESTS;}
+function hubWinners(){
+  var o={},k,s=null;for(k in HUB_WINNERS)o[k]=HUB_WINNERS[k];
+  try{s=JSON.parse(localStorage.getItem(A3D_HUB.key)||'null');}catch(e){s=null;}
+  if(s&&typeof s==='object')for(k in s)o[k]=s[k];
+  return o;
+}
+function hubChoose(cap,domain,block){
+  var s={};try{s=JSON.parse(localStorage.getItem(A3D_HUB.key)||'{}')||{};}catch(e){s={};}
+  if(block)s[cap+'@'+domain]=block;else delete s[cap+'@'+domain];
+  try{localStorage.setItem(A3D_HUB.key,JSON.stringify(s));}catch(e2){}
+  hubEmit('hub.winners',{cap:cap,domain:domain,block:block});
+  return hubWinners();
+}
+function hubDomain(){return (typeof A3D_BCA!=='undefined'&&A3D_BCA.open)?'building':'site';}
+/* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
+function hubProvider(block,cap){
+  var i,m,L=hubList();
+  for(i=0;i<L.length;i++){m=L[i];if(m.block===block&&m.cap===cap)return m;}
+  return null;
+}
+function hubRun(cap,domain){
+  domain=domain||hubDomain();
+  var b=hubPick(hubList(),hubWinners(),cap,domain),m=b&&hubProvider(b,cap),ok=false;
+  if(!m){a3dToast(cap+': '+(b?'no way to run it':'more than one block does it here and none is chosen'));return false;}
+  try{
+    if(m.cmd)ok=!!window.__a3dRunCmd&&window.__a3dRunCmd(m.cmd)!==false;
+    else if(m.press)ok=bimCraftAppPress(m.press);
+  }catch(e){console.warn('[BIM] Hub: '+cap+' by '+b,e);a3dToast(cap+' could not run');}
+  hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
+  return ok;
+}
+/* ---- the event bus ---- */
+function hubOn(ev,fn){(A3D_HUB.on[ev]||(A3D_HUB.on[ev]=[])).push(fn);return function(){A3D_HUB.on[ev]=(A3D_HUB.on[ev]||[]).filter(function(f){return f!==fn;});};}
+function hubEmit(ev,data){
+  (A3D_HUB.on[ev]||[]).slice().forEach(function(fn){try{fn(data);}catch(e){console.warn('[BIM] Hub listener for '+ev,e);}});
+  return (A3D_HUB.on[ev]||[]).length;
+}
