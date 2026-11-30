@@ -21,6 +21,23 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'export.ifc',domain:'site',label:'Export IFC',cmd:'ifcout'},
   {block:'app',cap:'export.gltf',domain:'site',label:'Export glTF',cmd:'gltfout'},
   {block:'app',cap:'ifc.read',domain:'any',label:'IFC reader (cc-ifc)'},
+  /* __acad3dV327: the app's own building tools, in the building's domain, where BimCraft is the owner's choice (D2) */
+  {block:'app',cap:'wall',domain:'building',label:'wall',act:'bim:wall'},
+  {block:'app',cap:'door',domain:'building',label:'door',act:'bim:door'},
+  {block:'app',cap:'window',domain:'building',label:'window',act:'bim:window'},
+  {block:'app',cap:'column',domain:'building',label:'column',act:'bim:column'},
+  {block:'app',cap:'floor',domain:'building',label:'floor',act:'bim:floor'},
+  {block:'app',cap:'roof',domain:'building',label:'roof',act:'bim:roof'},
+  {block:'app',cap:'ceiling',domain:'building',label:'ceiling',act:'bim:ceiling'},
+  {block:'app',cap:'stair',domain:'building',label:'stair',act:'bim:stair'},
+  {block:'app',cap:'room',domain:'building',label:'room',act:'bim:room'},
+  {block:'app',cap:'room.tag',domain:'building',label:'room.tag',act:'bim:tagroom'},
+  {block:'app',cap:'level',domain:'building',label:'level',act:'bim:level'},
+  {block:'app',cap:'beam',domain:'building',label:'beam',act:'bim:beam'},
+  {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:footing'},
+  {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundslab'},
+  {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundwall'},
+  {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},
   /* BimCraft: the building, in the BIM mode */
   {block:'bimcraft',cap:'measure.length',domain:'building',label:'Measure',press:'[data-toggle="measure"]'},
   {block:'bimcraft',cap:'walk',domain:'building',label:'Walk',press:'[data-toggle="walk"]'},
@@ -28,13 +45,23 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'section.plane',domain:'building',label:'Section',press:'[data-toggle="section"]'},
   {block:'bimcraft',cap:'select.all',domain:'building',label:'Select all',press:'[data-act="select-all"]'},
   {block:'bimcraft',cap:'hide.isolate',domain:'building',label:'Hide, isolate',press:'[data-vis="hide"]'},
-  {block:'bimcraft',cap:'wall',domain:'building',label:'Wall',press:'[data-ws-command="wall"]'},
+  {block:'bimcraft',cap:'wall',domain:'building',label:'Wall',press:'[data-ws-command="wall"]',tab:'architecture'},
+  {block:'bimcraft',cap:'door',domain:'building',label:'door',press:'[data-ws-command="door"]',tab:'architecture'},
+  {block:'bimcraft',cap:'window',domain:'building',label:'window',press:'[data-ws-command="window"]',tab:'architecture'},
+  {block:'bimcraft',cap:'column',domain:'building',label:'column',press:'[data-ws-command="column"]',tab:'architecture'},
+  {block:'bimcraft',cap:'floor',domain:'building',label:'floor',press:'[data-ws-command="floor"]',tab:'architecture'},
+  {block:'bimcraft',cap:'roof',domain:'building',label:'roof',press:'[data-ws-command="roof"]',tab:'architecture'},
+  {block:'bimcraft',cap:'ceiling',domain:'building',label:'ceiling',press:'[data-ws-command="ceiling"]',tab:'architecture'},
+  {block:'bimcraft',cap:'stair',domain:'building',label:'stair',press:'[data-ws-command="stair"]',tab:'architecture'},
+  {block:'bimcraft',cap:'level',domain:'building',label:'level',press:'[data-ws-command="level"]',tab:'architecture'},
+  {block:'bimcraft',cap:'beam',domain:'building',label:'beam',press:'[data-ws-command="framing"]',tab:'structure'},
+  {block:'bimcraft',cap:'foundation',domain:'building',label:'foundation',press:'[data-ws-command="foundation"]',tab:'structure'},
   {block:'bimcraft',cap:'grid',domain:'building',label:'Grid',press:'[data-ws-command="grid"]'},
-  {block:'bimcraft',cap:'room',domain:'building',label:'Room',press:'[data-ws-command="room"]'},
-  {block:'bimcraft',cap:'room.tag',domain:'building',label:'Tag room',press:'[data-ws-command="tagroom"]'},
+  {block:'bimcraft',cap:'room',domain:'building',label:'Room',press:'[data-ws-command="room"]',tab:'architecture'},
+  {block:'bimcraft',cap:'room.tag',domain:'building',label:'Tag room',press:'[data-ws-command="tagroom"]',tab:'architecture'},
   {block:'bimcraft',cap:'sheet',domain:'building',label:'Sheet',press:'[data-ws-command="sheet"]'},
   {block:'bimcraft',cap:'schedule',domain:'building',label:'Schedules',press:'[data-ws-command="schedule"]'},
-  {block:'bimcraft',cap:'structure',domain:'building',label:'Structural analysis',press:'[data-ws-command="analysis"]'},
+  {block:'bimcraft',cap:'structure',domain:'building',label:'Structural analysis',press:'[data-ws-command="analysis"]',tab:'analyze'},
   {block:'bimcraft',cap:'clash',domain:'building',label:'Interference check',press:'[data-ws-command="clash"]'},
   {block:'bimcraft',cap:'import.ifc',domain:'building',label:'Open IFC',press:'.ws-titlebar [data-ws-command="open"]'},
   {block:'bimcraft',cap:'export.ifc',domain:'building',label:'Save as IFC',press:'.ws-titlebar [data-ws-command="save"]'},
@@ -52,5 +79,10 @@ var HUB_MANIFESTS=[
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
-var HUB_WINNERS={'ifc.read':'thatopen'};
+var HUB_WINNERS={'ifc.read':'thatopen',
+  /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
+     building is BimCraft's, the site the app's, Review That Open's */
+  'wall@building':'bimcraft','door@building':'bimcraft','window@building':'bimcraft','column@building':'bimcraft','floor@building':'bimcraft',
+  'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
+  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft'};
 export { HUB_MANIFESTS, HUB_WINNERS };

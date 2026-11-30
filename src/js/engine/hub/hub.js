@@ -1,4 +1,5 @@
 import { A3D_BCA, bimCraftAppPress } from '../bim/bimcraft-app.js';
+import { bimShellSetTab } from '../ui/tool-palette.js';
 import { a3dToast } from '../bim/csg-booleans.js';
 import { HUB_MANIFESTS, HUB_WINNERS } from './manifests.js';
 
@@ -90,9 +91,28 @@ function hubRun(cap,domain){
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
   return ok;
 }
+/* __acad3dV327: an app action whose capability belongs to another block (D2): the app's building tools open the BIM
+   mode and start BimCraft's own tool there, on the project's building; true when it was handed off */
+function hubHandOff(act){
+  var i,m=null,L=hubList(),b,p;
+  for(i=0;i<L.length;i++)if(L[i].block==='app'&&L[i].act===act){m=L[i];break;}
+  if(!m)return false;
+  b=hubPick(L,hubWinners(),m.cap,m.domain);
+  if(!b||b==='app')return false;
+  p=hubProvider(b,m.cap);
+  if(!p||!p.press||b!=='bimcraft')return false;
+  if(!A3D_BCA.open)bimShellSetTab('bimcraft');
+  var t0=Date.now(),go=function(){
+    if(A3D_BCA.ready&&(!p.tab||bimCraftAppPress('[role="tab"][data-ws-tab="'+p.tab+'"]'))&&bimCraftAppPress(p.press)){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return;}
+    if(Date.now()-t0<30000)setTimeout(go,250);else a3dToast(m.label+': the BIM mode did not open in time');
+  };
+  go();
+  return true;
+}
 /* ---- the event bus ---- */
 function hubOn(ev,fn){(A3D_HUB.on[ev]||(A3D_HUB.on[ev]=[])).push(fn);return function(){A3D_HUB.on[ev]=(A3D_HUB.on[ev]||[]).filter(function(f){return f!==fn;});};}
 function hubEmit(ev,data){
   (A3D_HUB.on[ev]||[]).slice().forEach(function(fn){try{fn(data);}catch(e){console.warn('[BIM] Hub listener for '+ev,e);}});
   return (A3D_HUB.on[ev]||[]).length;
 }
+export { hubHandOff };

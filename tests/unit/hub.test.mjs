@@ -36,3 +36,12 @@ test('the event bus: listeners hear an event, a listener removed does not, one t
   E.hubEmit('t.ev', 1); off(); E.hubEmit('t.ev', 2);
   assert.deepEqual(heard, ['a1', 'c1', 'c2']);
 });
+
+test('D2: the app\'s building tools in the building domain go to BimCraft; site tools stay the app\'s; no collision is unchosen', () => {
+  const M = E.HUB_MANIFESTS, W = E.HUB_WINNERS;
+  for (const c of ['wall', 'door', 'window', 'column', 'floor', 'roof', 'stair', 'room', 'room.tag', 'level', 'beam', 'foundation', 'structure'])
+    assert.equal(E.hubPick(M, W, c, 'building'), 'bimcraft', c);
+  for (const c of ['walk', 'render', 'measure.length', 'grid']) assert.equal(E.hubPick(M, W, c, 'site'), 'app', c);
+  assert.equal(E.hubPick(M, W, 'review', 'review'), 'thatopen');
+  for (const m of M.filter((x) => x.block === 'bimcraft' && x.domain === 'building')) assert.ok(m.press, m.cap + ' can be pressed');
+});

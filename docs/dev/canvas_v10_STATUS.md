@@ -17285,3 +17285,10 @@ The owner, 2026-11-30: the platform as a playground, the repos as blocks, nothin
   (`a3dHubWinners`), `hubOn`/`hubEmit`. `hub/manifests.js` (new): `HUB_MANIFESTS` (43 lines, 3 blocks), `HUB_WINNERS`.
 - Checks: `npm test` 550 of 550 (a test fails if a same-domain collision ships without a winner).
 
+## Phase 327 (V327) - the hub, the owner's D2
+
+The owner, 2026-11-30: "yup that looks good on what u proposed, as long as they not colliding, each has each purpose,
+as they were designed for". `hub/manifests.js`: 16 app lines in the `building` domain (by their ribbon actions), the
+BimCraft lines with their tabs, D2's winners in `HUB_WINNERS`; `hub/hub.js` `hubHandOff(act)`; `ui/dock-tooltips.js`
+`bimRunAct` asks it first. Checks: `bim_phase327_handoff_check.mjs` 3 of 3, V322 12 of 12, `npm test` 551 of 551.
+
