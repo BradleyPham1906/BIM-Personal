@@ -60,6 +60,7 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 ## Dropped and parked against BimCraft (the owner, 2026-11-29)
 
 `OVERLAP-BIMCRAFT.md` has the evidence. Dropped: BimCraft does it on the building, in the BIM mode (PR 140). Parked: partly done there, or to re-scope for the app's own side; out of Cline's way until the owner puts one back.
+`tools/gate.py` refuses every phase this table marks Dropped or Parked. The Dropped phases' folders and their source files were removed on 2026-11-29 (the owner); v243's stays, as its cracking part is parked. They are in git history: `git log --all -- docs/work-orders/v241`.
 
 | Phase | What | Verdict | Why |
 |---|---|---|---|
