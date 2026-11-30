@@ -48,7 +48,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimWindStoreys(o)`
+## [x] WO-04 [Cline] `bimWindStoreys(o)`
 
 - **It must:** SPEC 5 WO-04: o {levels: [heights of the floor levels above the base, m, rising], B (width across the wind, m), L (depth along it), V, exp, Kzt, Ke, Kd (0.85 when not finite), G (0.85 when not finite)}. {error: 'bad input'} unless there is at least one level, B, L and V are positive and exp is B, C or D; {error: 'levels must rise above 0'} unless each level is above the one before (the first above 0). qh = bimWindQz at the top level; the leeward pressure pl = qh Kd G bimWindCpLee(L/B) for every level. Level i's band: from halfway to the level below (z0/2 for the first) to halfway to the level above (the top level's band ends at its height). For each level {z, Kz, qz (bimWindQz at z), pw = qz Kd G 0.8, pl, lo, hi, F = (pw - pl) B (hi - lo) / 1000 kN}. Returns {levels: [...], qh, total: the sum of F}. Internal pressure cancels in F. Example: levels [3.5, 7, 10.5], B 30, L 20, V 50, 'C' gives F 137.79, 144.98, 76.21 kN.
 - **May use:** bimWindQz (WO-02), bimWindKz (WO-01), bimWindCpLee (WO-03).
