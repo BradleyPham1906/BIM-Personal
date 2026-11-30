@@ -58,7 +58,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimWindCases(Fx, Fz, Bx, Bz)`
+## [x] WO-05 [Cline] `bimWindCases(Fx, Fz, Bx, Bz)`
 
 - **It must:** SPEC 5 WO-05: the four load cases of ASCE 7-22 Figure 27.3-8 from the case 1 storey forces in X (Fx, wind along X, the building's width across it Bx) and Z (Fz, Bz), arrays of the same levels (a missing value is 0; the length is the longer one's). For each level {c1x: Fx, c1z: Fz, c2x: 0.75 Fx, c2z: 0.75 Fz, mt2x: 0.75 Fx 0.15 Bx, mt2z: 0.75 Fz 0.15 Bz, c3x: 0.75 Fx, c3z: 0.75 Fz, c4x: 0.563 Fx, c4z: 0.563 Fz, mt4: 0.563 (Fx 0.15 Bx + Fz 0.15 Bz)}. Example: Fx 137.79, Bx 30 gives mt2x 465.04 kN m.
 - **May use:** nothing.

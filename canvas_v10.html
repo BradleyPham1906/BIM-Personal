@@ -68651,6 +68651,9 @@ function bimWindStoreys(o){
 }
 
 /********** __acad3dV240: Wind loads from the place, the pure part ********** docs/research/research-physical-world.md and docs/work-orders/v240/SPEC.md. ASCE 7-22's directional procedure for an enclosed rigid building: Kz, q, the leeward Cp (Ke is given: 1.0 unless the user sets it), storey forces, the four load cases, the approximate frequency. Each function is a work order, added below as it is built; none uses another file's names. */
+function bimWindCases(Fx,Fz,Bx,Bz){var n=Math.max(Fx.length,Fz.length),c=[];for(var i=0;i<n;i++){var f=Fx[i]||0,g=Fz[i]||0;c.push({c1x:f,c1z:g,c2x:0.75*f,c2z:0.75*g,mt2x:0.75*f*0.15*Bx,mt2z:0.75*g*0.15*Bz,c3x:0.75*f,c3z:0.75*g,c4x:0.563*f,c4z:0.563*g,mt4:0.563*(f*0.15*Bx+g*0.15*Bz)})}return c;}
+
+/********** __acad3dV240: Wind loads from the place, the pure part ********** docs/research/research-physical-world.md and docs/work-orders/v240/SPEC.md. ASCE 7-22's directional procedure for an enclosed rigid building: Kz, q, the leeward Cp (Ke is given: 1.0 unless the user sets it), storey forces, the four load cases, the approximate frequency. Each function is a work order, added below as it is built; none uses another file's names. */
 
 
   /* ================= __acad3dV241: Earthquake loads from the place, the pure part =================
