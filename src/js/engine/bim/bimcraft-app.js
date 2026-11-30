@@ -327,5 +327,5 @@ function bimCraftAppPanelsOff(){
 
 export {
   A3D_BCA, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPalette,
-  bimCraftAppPut, bimCraftAppSend, bimCraftAppTab
+  bimCraftAppPress, bimCraftAppPut, bimCraftAppSend, bimCraftAppTab
 };
