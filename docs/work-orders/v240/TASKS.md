@@ -38,7 +38,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimWindCpLee(r)`
+## [x] WO-03 [Cline] `bimWindCpLee(r)`
 
 - **It must:** SPEC 5 WO-03: the leeward wall Cp for r = L/B: NaN unless r >= 0; -0.5 up to 1; -0.5 + 0.2 (r - 1) up to 2; -0.3 + 0.05 (r - 2) up to 4; -0.2 above. Example: 1.5 gives -0.4.
 - **May use:** nothing.
