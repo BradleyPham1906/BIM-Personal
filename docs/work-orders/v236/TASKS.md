@@ -48,7 +48,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimPlWallGraph(rects, ext)`
+## [x] WO-04 [Cline] `bimPlWallGraph(rects, ext)`
 
 - **It must:** SPEC 5 WO-04: vertices: every rectangle corner, and every corner of any rectangle lying on another's side strictly between its ends (a T-junction), coordinates rounded to 1e-6, numbered in order of first use (rectangles in order; each side from corner 0 to 3 round (x, y), (x + w, y), (x + w, y + h), (x, y + h); along a side, its pieces in order). Edges: one per wall piece between consecutive vertices along a side, {a, b (a < b), len, ext: true when only one rectangle side covers it, cost: len, times ext (3 unless above 0) when exterior}, numbered in order of first use. roomV and roomE: each rectangle id's vertices and edges, ascending.
 - **May use:** nothing.
@@ -58,7 +58,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimPlRoute(g, from, to, allowed)`
+## [x] WO-05 [Cline] `bimPlRoute(g, from, to, allowed)`
 
 - **It must:** SPEC 5 WO-05: Dijkstra by cost from every vertex of room `from` (cost 0) to the first vertex of room `to` taken (the unvisited vertex of least cost, ties to the lowest index; an update only when cheaper by over 1e-12), over the edges whose index is a key of `allowed` (all when allowed is not given). {cost, edges: the edge indices from the start to that vertex, end: that vertex}; null when either room has no vertices or none of `to`'s is reached.
 - **May use:** nothing.
@@ -68,7 +68,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimPlCorridors(g, paths, opts)`
+## [x] WO-06 [Cline] `bimPlCorridors(g, paths, opts)`
 
 - **It must:** SPEC 5 WO-06: opts: spine 2 and door 0.9 unless given. A room's wall length on a set of edges: the sum of len of its edges in the set. For each path's consecutive rooms A, B: when B's wall length on A's edges is at least door, the leg is direct (listed, not routed). Else route A to B (bimPlRoute; none: listed as failed); then attach each end: when the room's wall length on the route's edges is below door, add the room's edge meeting the route's vertex at that end (its start for A, its end for B) preferring an interior edge, then the longest, then the first. Each path counts each edge once: use[edge] = {count, weight (primary 3, secondary 2, occasional 1, else 1)}; spine when count is at least the threshold. Spurs: the rooms (sorted ids of roomE) whose wall length on the network is below door are joined one at a time, the cheapest route from the network's vertices first (ties to the earlier in that order), with the end attached as above; each {room, edges, length: of the edges new to the network}; rooms then reached are dropped. {edges: use, direct, spurs, noAccess: the rooms left (all when there is no network), failed}.
 - **May use:** bimPlRoute (WO-05).
@@ -78,7 +78,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-07 [Cline] `bimPlStair(g, net, cands, demand, mode)`
+## [x] WO-07 [Cline] `bimPlStair(g, net, cands, demand, mode)`
 
 - **It must:** SPEC 5 WO-07: over the edges listed in net only: for each candidate vertex, the route cost (bimPlRoute) to every room with a demand weight above 0 (sorted ids); a candidate that cannot reach one is skipped. sum = sum of weight cost, worst = the largest weight cost. mode 'centre' ranks by worst then sum, otherwise by sum then worst (differences within 1e-9 equal), then the lower vertex. {vertex, sum, worst} or null.
 - **May use:** bimPlRoute (WO-05).
@@ -88,7 +88,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-08 [Cline] `bimPlScore(rects, items, relations, corridorArea, floorArea)`
+## [x] WO-08 [Cline] `bimPlScore(rects, items, relations, corridorArea, floorArea)`
 
 - **It must:** SPEC 5 WO-08: the scorecard. A room's target: the mean of areaMin and areaMax, else the one given, else none. area per id summed over its rectangles; deviation[id] = area / target - 1 for ids with a target above 0; worst: the deviation largest in size (0 when none). Relations not rejected whose rel is 'next' or absent: required ones count, and are met when their two rooms' rectangles share a wall of at least 1 m; forbidden ones broken when they do. {fill: room area / floorArea, corridorShare: corridorArea / floorArea (both null when floorArea is not above 0), deviation, worst, required, met, adjacency: met / required (null when none), forbidden}.
 - **May use:** nothing.
