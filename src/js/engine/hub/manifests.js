@@ -69,7 +69,7 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'pointcloud',domain:'building',label:'Point cloud',press:'[data-cloud-open]'},
   {block:'bimcraft',cap:'vr',domain:'building',label:'VR',press:'[data-xr-enter]'},
   /* That Open: IFC files under review (Review), and the IFC reader of the app's import */
-  {block:'thatopen',cap:'review',domain:'review',label:'Review IFC',cmd:'review'},
+  {block:'thatopen',cap:'review',domain:'review',label:'Review IFC',cmd:'review',ribbon:{tab:'a3dinsert',panel:'Review'}},
   {block:'thatopen',cap:'measure.length',domain:'review',label:'Length',cmd:'review'},
   {block:'thatopen',cap:'measure.area',domain:'review',label:'Area',cmd:'review'},
   {block:'thatopen',cap:'section.plane',domain:'review',label:'Section plane',cmd:'review'},

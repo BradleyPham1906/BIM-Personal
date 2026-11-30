@@ -363,6 +363,7 @@
   "hubOn",
   "hubOverlaps",
   "hubPick",
+  "hubRibbonModel",
   "mkBoxP",
   "setBIM_PAT_SVG_SEQ",
   "vcross",

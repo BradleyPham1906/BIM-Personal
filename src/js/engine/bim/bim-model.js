@@ -9,6 +9,7 @@ import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from './region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { a3dToast } from './csg-booleans.js';
+import { hubEmit } from '../hub/hub.js';
 
 /* bim-model.js -- V311, B1 of docs/research/plan-bim-mode.md: the building as BimCraft's IFC model, in the project.
    The owner, 2026-11-29: the building's source of truth in BIM is BimCraft's IFC model; plug BimCraft's features in one
@@ -153,7 +154,7 @@ function bimBldCommit(text,name,opts){
   var o=opts||{};
   if(o.undo!==false)pushUndo();
   A3D.bimModel=bimBldNext(A3D.bimModel,text,name);
-  return bimBldDraw().then(function(n){saveSoon();if(A3D_DSN.pv&&A3D_DSN.ed)bimDsnRefresh();return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
+  return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});if(A3D_DSN.pv&&A3D_DSN.ed)bimDsnRefresh();return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
     var s=String(e&&e.message||e);
     console.warn('[BIM] The building could not be drawn: '+s,e);
     a3dToast('The building could not be drawn: '+s);

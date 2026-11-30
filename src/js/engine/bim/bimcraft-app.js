@@ -8,6 +8,7 @@ import { bimShellSetTab } from '../ui/tool-palette.js';
 import { a3dToast } from './csg-booleans.js';
 import { bimRibMode } from '../ui/ribbon.js';
 import { bimNavPlace } from '../ui/revit-dock.js';
+import { hubEmit } from '../hub/hub.js';
 
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
@@ -177,6 +178,7 @@ function bimCraftAppAct(a){
 function bimCraftAppOpen(){
   var D=A3D_BCA,web=!!bimCraftAppUrl(window.location&&window.location.protocol,'x');
   document.body.classList.add('a3d-bcamode');
+  hubEmit('mode.changed',{mode:'bim'});   /* __acad3dV328 */
   if(D.el){D.el.style.display='';D.open=true;bimCraftAppTheme();bimCraftAppSync();bimRibMode('bim');bimCraftAppFit();bimCraftAppPanels();return Promise.resolve(true);}
   var el=document.createElement('div');
   el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BIM');
@@ -220,6 +222,7 @@ function bimCraftAppClose(){
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-bcamode');
+  hubEmit('mode.changed',{mode:'design'});   /* __acad3dV328 */
   bimCraftAppPanelsOff();   /* __acad3dV319: the app's own panels again */
   bimRibMode('design');   /* __acad3dV318: the app's own ribbon again */
   try{bimNavPlace();}catch(eN){}   /* __acad3dV322: the navigation bar where the app's view has it */

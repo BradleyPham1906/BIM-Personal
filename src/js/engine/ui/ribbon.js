@@ -3,6 +3,8 @@ import { paint } from '../map/terrain-3d.js';
 import { fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
 import { bimUiMenu } from './revit-dock.js';
+import { HUB_MANIFESTS } from '../hub/manifests.js';
+import { hubRibbonModel, hubRun } from '../hub/hub.js';
 import { bimRunAct } from './dock-tooltips.js';
 
 /* ribbon.js -- V318: one Revit-style ribbon and one view control bar for the whole app, both modes. The owner, 2026-11-29:
@@ -99,6 +101,7 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
     if(t.getAttribute('aria-disabled')==='true')return;
+    if(t.hasAttribute('data-ribact')&&t.getAttribute('data-ribact').indexOf('hub:')===0){var hc=t.getAttribute('data-ribact').slice(4).split('@');hubRun(hc[0],hc[1]);return;}   /* __acad3dV328 */
     if(t.hasAttribute('data-ribact')){try{bimRunAct(t.getAttribute('data-ribact'));}catch(e){console.warn('[BIM] Ribbon: '+t.getAttribute('data-ribact'),e);}return;}
     if(t.hasAttribute('data-ribbim')){var rb=t.getAttribute('data-ribbim');
       if(rb.indexOf('x:')===0){bimRibBimPress('.bc-toolbar[data-toolbar] '+rb.slice(2))||bimRibBimPress('.ws-titlebar '+rb.slice(2));return;}   /* __acad3dV323 */
@@ -142,7 +145,7 @@ function bimRibRender(){
   var el=bimRibEnsure();
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
-  el.innerHTML=bimRibHtml(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),A3D_RIB.tab,'data-ribact','','<span class="a3d-rib-info">'+bimRibUi()+'</span>');
+  el.innerHTML=bimRibHtml(hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS),A3D_RIB.tab,'data-ribact','','<span class="a3d-rib-info">'+bimRibUi()+'</span>');
   bimRibFit(el);
   bimVcRender();
   return true;

@@ -7,6 +7,7 @@ import { saveSoon } from './region-regenerate.js';
 import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
 import { a3dToast, objById } from './csg-booleans.js';
+import { A3D_HUB, hubEmit } from '../hub/hub.js';
 
   /* ---------- Phase 47: Classification system ----------
      A lightweight, original classification-code registry: each entry is just a code and a
@@ -118,6 +119,7 @@ import { a3dToast, objById } from './csg-booleans.js';
     d.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}});
   }
   function refreshLevels(){
+    if(A3D.activeLevel!==A3D_HUB.level){A3D_HUB.level=A3D.activeLevel;hubEmit('level.changed',{level:A3D.activeLevel});}   /* __acad3dV328 */
     bimSyncStatusLevel();
     if(el.browser)refreshBrowser();
     if(!el.lvlrows)return;

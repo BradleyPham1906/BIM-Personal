@@ -17292,3 +17292,12 @@ as they were designed for". `hub/manifests.js`: 16 app lines in the `building` d
 BimCraft lines with their tabs, D2's winners in `HUB_WINNERS`; `hub/hub.js` `hubHandOff(act)`; `ui/dock-tooltips.js`
 `bimRunAct` asks it first. Checks: `bim_phase327_handoff_check.mjs` 3 of 3, V322 12 of 12, `npm test` 551 of 551.
 
+## Phase 328 (V328) - the hub, phases B, C and E
+
+The owner, 2026-11-30: "work on the todo so we can wrap it up". `hub/hub.js` `hubRibbonModel` (pure, unit-tested);
+`ui/ribbon.js` builds the app's ribbon through it and runs a `hub:<cap>@<domain>` tool by `hubRun`; `hub/manifests.js`
+That Open's Review IFC on Insert. Events emitted in `bim/region-regenerate.js` saveSoon, `sheets/presentation-panel.js`
+refreshTree, `bim/classification.js` refreshLevels, `bim/bim-model.js` bimBldCommit, `bim/bimcraft-app.js` open and
+close. `tools/hub_report.mjs`, `npm run hub`; the test hook `window.__a3dHub`. Checks: V327 5 of 5, V322 12 of 12,
+V323 8 of 8, `npm test` 552 of 552.
+

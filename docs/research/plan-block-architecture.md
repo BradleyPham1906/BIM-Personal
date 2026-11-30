@@ -62,8 +62,20 @@ when it cannot read a file). The overlaps, the same feature in different domains
 
 - **A (done, V326):** the registry, router and event bus, the three blocks' manifests, the collision and overlap
   report; unit-tested.
-- **B (begun, V327):** the app's ribbon, dock and palette go through the hub (`bimRunAct` asks `hubHandOff` first); next, the ribbon itself built from the registry.
-- **C:** the blocks announce `selection.changed`, `model.changed`, `level.changed`, `view.changed` on the bus.
-- **D:** the overlaps the owner retires leave the interface.
-- **E, a new repo:** licence check; pin and vendor it; its manifest; `hubCollisions` and `hubOverlaps` list what it
-  duplicates; the owner chooses winners; its adapter; a test per capability; added to `tools/upstream_check.py`.
+- **B (done, V327, V328):** the app's ribbon, dock and palette go through the hub: `bimRunAct` asks `hubHandOff` first
+  (the building's tools to BimCraft), and a block's own tool that names a place in the app's ribbon (a manifest line's
+  `ribbon: {tab, panel}`) is added there by `hubRibbonModel` and run by `hubRun` (That Open's Review IFC, Insert, Review).
+- **C (done, V328):** the blocks announce on the bus: `selection.changed` (refreshTree), `model.changed` (saveSoon),
+  `level.changed` (refreshLevels), `building.changed` (bimBldCommit), `mode.changed` (the BIM mode opened or left).
+- **D (done, V327):** the overlaps the owner retired (D2) leave the interface: the app's building tools hand off.
+- **E (the pipeline for a new repo):**
+  1. Its licence is one the library rule allows (CLAUDE.md, Third-party libraries); the owner approves it after a
+     research note.
+  2. Pinned and vendored under `runtime/` (MANIFEST.json, `tools/check_runtime.py`), loaded on demand.
+  3. Its manifest lines in `src/js/engine/hub/manifests.js`: block, capability, domain, label, how it runs (`cmd` or
+     `press`, or an adapter function), and `ribbon: {tab, panel}` where its tool belongs in the app's ribbon.
+  4. `npm run hub` lists what it collides with and overlaps; the owner chooses a winner for each collision in
+     `HUB_WINNERS` (`tests/unit/hub.test.mjs` fails until every collision has one).
+  5. Its adapter in `src/js/engine/<feature>/`, listening and announcing on the bus (`hubOn`, `hubEmit`).
+  6. A browser check of its capabilities in `tests/e2e/`.
+  7. Added to `tools/upstream_check.py`, so its releases are watched with BimCraft's and That Open's.

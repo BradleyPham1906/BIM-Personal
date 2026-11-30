@@ -28,6 +28,17 @@ await page.waitForTimeout(1200);
 const box = (s) => page.evaluate((q) => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right), b: Math.round(r.bottom), d: getComputedStyle(e).display }; }, s);
 
 
+// V328: the blocks' announcements, heard on the hub's bus
+await page.evaluate(() => { window.__heard = []; ['selection.changed', 'mode.changed', 'model.changed', 'level.changed'].forEach((e) => window.__a3dHub.on(e, () => window.__heard.push(e))); });
+// V328: That Open's Review on the Insert tab, from its manifest, run by the hub
+await page.click('#a3d-ribbon [data-ribtab="a3dinsert"]'); await page.waitForTimeout(300);
+const rv = await page.$('#a3d-ribbon [data-ribact="hub:review@review"]');
+if (rv) { await rv.click(); await page.waitForTimeout(1500); }
+const rvOpen = await page.evaluate(() => !!document.querySelector('.a3d-review:not(.a3d-bca)'));
+ck(!!rv && rvOpen, 'Review IFC on the Insert tab, from That Open\'s manifest, opens That Open\'s Review through the hub');
+await page.keyboard.press('Escape'); await page.evaluate(() => { try { window.__a3dRunCmd('review'); } catch (e) {} }); await page.waitForTimeout(500);
+await page.evaluate(() => { window.__a3dColumnAt([5, 5], 0, 0.4, 0.4, 3); const o = window.__a3dState().objs; window.__a3dSelectFor([o[o.length - 1].id]); });
+await page.waitForTimeout(400);
 const walk0 = await page.evaluate(() => !!window.__a3dBimCraft && window.__a3dBimCraft.state().open);
 await page.click('#a3d-ribbon [data-ribtab="arch"]').catch(() => {});
 await page.evaluate(() => { window.__hubRan = []; });
@@ -43,6 +54,8 @@ const usage = await page.$('#a3d-ribbon [data-ribact="bim:usage"]');
 if (usage) { await usage.click(); await page.waitForTimeout(1200); await page.keyboard.press('Escape'); }
 const site = await page.evaluate(() => window.__a3dBimCraft.state().open);
 ck(!!usage && site === false, 'back in the app\'s mode, a site tool (Usage) runs as the app\'s own and does not open the BIM mode');
+const heard = await page.evaluate(() => [...new Set(window.__heard)].sort());
+ck(['mode.changed', 'model.changed', 'selection.changed'].every((e) => heard.includes(e)), 'the blocks announce on the hub: selection, model, mode (' + heard.join(', ') + ')');
 ck(errs.length === 0, 'no page errors (' + errs.slice(0, 3).join(' | ') + ')');
 console.log(pass + ' passed, ' + fail + ' failed');
 await browser.close(); srv.close();

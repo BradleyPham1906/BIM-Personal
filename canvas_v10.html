@@ -9376,6 +9376,7 @@ function bimM2Visible(a, b, tris, view, samples) {
     d.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}});
   }
   function refreshLevels(){
+    if(A3D.activeLevel!==A3D_HUB.level){A3D_HUB.level=A3D.activeLevel;hubEmit('level.changed',{level:A3D.activeLevel});}   /* __acad3dV328 */
     bimSyncStatusLevel();
     if(el.browser)refreshBrowser();
     if(!el.lvlrows)return;
@@ -45434,6 +45435,7 @@ function bimCraftAppAct(a){
 function bimCraftAppOpen(){
   var D=A3D_BCA,web=!!bimCraftAppUrl(window.location&&window.location.protocol,'x');
   document.body.classList.add('a3d-bcamode');
+  hubEmit('mode.changed',{mode:'bim'});   /* __acad3dV328 */
   if(D.el){D.el.style.display='';D.open=true;bimCraftAppTheme();bimCraftAppSync();bimRibMode('bim');bimCraftAppFit();bimCraftAppPanels();return Promise.resolve(true);}
   var el=document.createElement('div');
   el.className='a3d-review a3d-bca';el.setAttribute('role','dialog');el.setAttribute('aria-label','BIM');
@@ -45477,6 +45479,7 @@ function bimCraftAppClose(){
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-bcamode');
+  hubEmit('mode.changed',{mode:'design'});   /* __acad3dV328 */
   bimCraftAppPanelsOff();   /* __acad3dV319: the app's own panels again */
   bimRibMode('design');   /* __acad3dV318: the app's own ribbon again */
   try{bimNavPlace();}catch(eN){}   /* __acad3dV322: the navigation bar where the app's view has it */
@@ -45835,7 +45838,7 @@ function bimBldCommit(text,name,opts){
   var o=opts||{};
   if(o.undo!==false)pushUndo();
   A3D.bimModel=bimBldNext(A3D.bimModel,text,name);
-  return bimBldDraw().then(function(n){saveSoon();if(A3D_DSN.pv&&A3D_DSN.ed)bimDsnRefresh();return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
+  return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});if(A3D_DSN.pv&&A3D_DSN.ed)bimDsnRefresh();return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
     var s=String(e&&e.message||e);
     console.warn('[BIM] The building could not be drawn: '+s,e);
     a3dToast('The building could not be drawn: '+s);
@@ -66761,6 +66764,7 @@ function bimAstCredit(e){
   }
   var A3D_SAVE_DUE=0;   /* __acad3dV172h: when the waiting save is due (core/offline.js) */
   function saveSoon(){
+    hubEmit('model.changed',{});   /* __acad3dV328 */
     bimAdoptLayers();   /* __acad3dV121 */
     if(bimLayerDropUnselectable()){refreshTree();refreshProps();paint();}   /* __acad3dV121 */
     /* __acad3dV99: every model mutation passes through here, so this is where a change to
@@ -78371,6 +78375,7 @@ function bimRptPlan(families) {
     el.browser.innerHTML=h;
   }
   function refreshTree(){
+    var hs=(A3D.selSet||[]).join(',')+'|'+(A3D.sel||'');if(hs!==A3D_HUB.sel){A3D_HUB.sel=hs;hubEmit('selection.changed',{ids:(A3D.selSet||[]).slice()});}   /* __acad3dV328 */
     bimSyncStatusHint();
     /* __acad3dV80: the left shell's file card names the PROJECT, and a rename changes no DOM
        inside the panel -- so the MutationObserver that drives the cleanup never fires for it.
@@ -79883,6 +79888,7 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
     if(t.getAttribute('aria-disabled')==='true')return;
+    if(t.hasAttribute('data-ribact')&&t.getAttribute('data-ribact').indexOf('hub:')===0){var hc=t.getAttribute('data-ribact').slice(4).split('@');hubRun(hc[0],hc[1]);return;}   /* __acad3dV328 */
     if(t.hasAttribute('data-ribact')){try{bimRunAct(t.getAttribute('data-ribact'));}catch(e){console.warn('[BIM] Ribbon: '+t.getAttribute('data-ribact'),e);}return;}
     if(t.hasAttribute('data-ribbim')){var rb=t.getAttribute('data-ribbim');
       if(rb.indexOf('x:')===0){bimRibBimPress('.bc-toolbar[data-toolbar] '+rb.slice(2))||bimRibBimPress('.ws-titlebar '+rb.slice(2));return;}   /* __acad3dV323 */
@@ -79926,7 +79932,7 @@ function bimRibRender(){
   var el=bimRibEnsure();
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
-  el.innerHTML=bimRibHtml(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),A3D_RIB.tab,'data-ribact','','<span class="a3d-rib-info">'+bimRibUi()+'</span>');
+  el.innerHTML=bimRibHtml(hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS),A3D_RIB.tab,'data-ribact','','<span class="a3d-rib-info">'+bimRibUi()+'</span>');
   bimRibFit(el);
   bimVcRender();
   return true;
@@ -80380,7 +80386,7 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'pointcloud',domain:'building',label:'Point cloud',press:'[data-cloud-open]'},
   {block:'bimcraft',cap:'vr',domain:'building',label:'VR',press:'[data-xr-enter]'},
   /* That Open: IFC files under review (Review), and the IFC reader of the app's import */
-  {block:'thatopen',cap:'review',domain:'review',label:'Review IFC',cmd:'review'},
+  {block:'thatopen',cap:'review',domain:'review',label:'Review IFC',cmd:'review',ribbon:{tab:'a3dinsert',panel:'Review'}},
   {block:'thatopen',cap:'measure.length',domain:'review',label:'Length',cmd:'review'},
   {block:'thatopen',cap:'measure.area',domain:'review',label:'Area',cmd:'review'},
   {block:'thatopen',cap:'section.plane',domain:'review',label:'Section plane',cmd:'review'},
@@ -80406,7 +80412,7 @@ var HUB_WINNERS={'ifc.read':'thatopen',
      per browser with hubChoose; a capability with two or more providers in one domain is a collision (hubCollisions).
    - The router: hubRun(cap) runs the winner for the domain in use (the BIM mode open: "building"; else "site").
    - The event bus: hubOn / hubEmit, so blocks hear each other (selection, model, view, level) without calling them. */
-var A3D_HUB={prov:{},win:{},on:{},key:'a3dHubWinners'};
+var A3D_HUB={prov:{},win:{},on:{},key:'a3dHubWinners',sel:'',level:null};
 
 /* ---- pure (tests/unit/hub.test.mjs) ---- */
 /* the providers of a manifest list grouped as {cap: {domain: [block, ...]}} */
@@ -80438,6 +80444,20 @@ function hubOverlaps(list){
     if(Object.keys(by).length>1)out.push({cap:cap,blocks:by});
   });
   return out;
+}
+/* __acad3dV328: the app's ribbon model with every block's own tools that name a place in it (a manifest line's ribbon:
+   {tab, panel}), outside the building (the BIM mode has BimCraft's ribbon); each tool runs by the hub ("hub:<cap>@<domain>") */
+function hubRibbonModel(model,list){
+  (list||[]).forEach(function(m){
+    if(!m.ribbon||m.block==='app'||m.domain==='building')return;
+    var t=null,p=null,i;
+    for(i=0;i<model.length;i++)if(model[i].id===m.ribbon.tab){t=model[i];break;}
+    if(!t)return;
+    for(i=0;i<t.panels.length;i++)if(t.panels[i].title===m.ribbon.panel){p=t.panels[i];break;}
+    if(!p){p={title:m.ribbon.panel,big:[],small:[]};t.panels.push(p);}
+    p.big.push({id:'hub:'+m.cap+'@'+m.domain,label:m.label,icon:'',off:false,title:m.label+' ('+m.block+')'});
+  });
+  return model;
 }
 /* who runs cap in domain: the winner chosen, if it provides it there; else the only provider; else null (a collision
    with no choice made runs nothing rather than a guess) */
@@ -83383,6 +83403,7 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV128='commandcatalog,ribbonmerged,aliases,synonyms,keysfromsheet,ribbonplace,layeredmatch,fuzzy,typo,'+
     'keychordsearch,frequency,recent,unavailablereason,typeanywhere,tabcycle,shortcutmode,ariacombobox,docksearchunified,'+
     'ribbontooltips,shortcutsheetsearch';
+  window.__a3dHub={on:hubOn,emit:hubEmit,run:hubRun,winners:hubWinners};   /* __acad3dV328: the hub, for the V327/V328 suite */
   window.__a3dRunCmd=function(act){
     var f=BIM_CMD_MAP[act];
     if(!f)return false;

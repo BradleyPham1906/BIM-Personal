@@ -45,3 +45,13 @@ test('D2: the app\'s building tools in the building domain go to BimCraft; site 
   assert.equal(E.hubPick(M, W, 'review', 'review'), 'thatopen');
   for (const m of M.filter((x) => x.block === 'bimcraft' && x.domain === 'building')) assert.ok(m.press, m.cap + ' can be pressed');
 });
+
+test('B: a block\'s tool naming a place in the app\'s ribbon is added there; building tools and app lines are not', () => {
+  const model = [{ id: 'a3dinsert', name: 'Insert', panels: [{ title: 'Link', big: [], small: [] }] }];
+  E.hubRibbonModel(model, [{ block: 'thatopen', cap: 'review', domain: 'review', label: 'Review IFC', ribbon: { tab: 'a3dinsert', panel: 'Review' } },
+    { block: 'bimcraft', cap: 'wall', domain: 'building', label: 'Wall', ribbon: { tab: 'a3dinsert', panel: 'X' } },
+    { block: 'app', cap: 'x', domain: 'site', label: 'X', ribbon: { tab: 'a3dinsert', panel: 'X' } },
+    { block: 'newrepo', cap: 'y', domain: 'site', label: 'Y', ribbon: { tab: 'nosuchtab', panel: 'X' } }]);
+  assert.deepEqual(model[0].panels.map((p) => p.title), ['Link', 'Review']);
+  assert.equal(model[0].panels[1].big[0].id, 'hub:review@review');
+});
