@@ -10,7 +10,8 @@ in batches (.claude/skills/audit), instead of blocking every task.
     python3 tools/gate.py ship  v175c WO-01 --dry-run  everything but the commit and the push
 
 What it proves (any failure stops it; nothing is pushed):
-  1. the task is a [Cline] task in docs/work-orders/<phase>/TASKS*.md, still open;
+  1. the task is a [Cline] task in docs/work-orders/<phase>/TASKS*.md, still open, and its phase is not
+     Dropped or Parked in docs/work-orders/QUEUE.md;
   2. scope: every changed file is one the task names (src/ files and the tests it names), its phase's
      TASKS file (checkboxes only), or canvas_v10.html; nothing in the protected paths;
   3. tests are the oracle: a test file may only gain lines, never lose them; SPEC files are untouched;
@@ -123,6 +124,23 @@ def find_tasks(phase, ids):
     return [found[i] for i in ids]
 
 
+def queue_verdict(phase, text=None):
+    """'Dropped' or 'Parked' when docs/work-orders/QUEUE.md's table gives PHASE that verdict, else None.
+    The owner drops or parks a phase there (2026-11-29: v240 and v241 shipped after they were dropped)."""
+    if text is None:
+        path = os.path.join(ROOT, "docs", "work-orders", "QUEUE.md")
+        if not os.path.exists(path):
+            return None
+        text = open(path, encoding="utf-8").read()
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) > 2 and cells[0].lower() == phase.lower():
+            for c in cells[1:]:
+                if c in ("Dropped", "Parked"):
+                    return c
+    return None
+
+
 def paths_in(text):
     """Repo paths in backticks, leaving out those named as off limits ("do not change `x.js`")."""
     text = re.sub(r"(?i)\b(do not|don't|never|not)\b[^.;\n]*", "", text)
@@ -232,6 +250,11 @@ def check(phase, ids, gate, llm=True, strict_llm=False):
         return find_tasks(phase, ids), None
     tasks = find_tasks(phase, ids)
     print("gate: %s %s" % (phase, ", ".join(t["id"] + " " + t["title"] for t in tasks)))
+    verdict = queue_verdict(phase)
+    if verdict:
+        gate.fail("%s is %s in docs/work-orders/QUEUE.md (the owner's decision); its tasks do not ship. Take the "
+                  "first open task in the queue's \"Ready for Cline\" table instead, and report this to the owner."
+                  % (phase, verdict))
     for t in tasks:
         if t["who"] != "Cline":
             gate.fail("%s is a [%s] task; only [Cline] tasks go through the gate" % (t["id"], t["who"]))
