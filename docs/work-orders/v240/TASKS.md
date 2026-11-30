@@ -68,7 +68,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimWindNa(system, h)`
+## [x] WO-06 [Cline] `bimWindNa(system, h)`
 
 - **It must:** SPEC 5 WO-06: the approximate natural frequency in Hz from the height h in m, with hf = h / 0.3048: 'steel-mrf' 22.2 / hf^0.8, 'concrete-mrf' 43.5 / hf^0.9, 'other' 75 / hf; NaN for another system or h not positive. Example: ('steel-mrf', 10.5) gives 1.308.
 - **May use:** nothing.
