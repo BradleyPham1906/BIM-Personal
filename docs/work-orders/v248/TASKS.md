@@ -24,7 +24,7 @@ were checked against a reference implementation (all pass); against the scaffold
 
 ---
 
-## [ ] WO-01 [Cline] `bimCurvature` in `src/js/engine/terrain/terrain-shape.js`
+## [x] WO-01 [Cline] `bimCurvature` in `src/js/engine/terrain/terrain-shape.js`
 
 - **Implement:** plan and profile curvature at every cell by Zevenbergen and Thorne (1987), as SPEC part 4 says.
 - **It must:**
