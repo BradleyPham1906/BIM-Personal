@@ -19,7 +19,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimHsUrlBytes(url)`
+## [x] WO-01 [Cline] `bimHsUrlBytes(url)`
 
 - **It must:** SPEC 4 WO-01: the `p` parameter of the link (found anywhere among the parameters), read as URL-safe
   base64: replace `-` by `+` and `_` by `/`, add `=` until the length is a multiple of 4, decode with `atob` inside a
@@ -36,7 +36,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimHsProfileDecode(bytes)`
+## [x] WO-02 [Cline] `bimHsProfileDecode(bytes)`
 
 - **It must:** SPEC 4 WO-02 in full: start from the Cardboard v2 default
   `{vendor: '', model: '', sl: 0.039, il: 0.064, fov: [60, 60, 60, 60], valign: 'bottom', tl: 0.035, k: [0.34, 0.55], button: 'magnet'}`
@@ -62,7 +62,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimHsDistort(k, t)`
+## [x] WO-03 [Cline] `bimHsDistort(k, t)`
 
 - **It must:** SPEC 4 WO-03: `t * (1 + k[0] t^2 + k[1] t^4 + ...)` for every coefficient; `t` when `k` is empty.
 - **Example:** `bimHsDistort([0.34, 0.55], 0.5)` returns `0.5596875`.
@@ -76,7 +76,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimHsLayout(P, S)`
+## [x] WO-04 [Cline] `bimHsLayout(P, S)`
 
 - **It must:** SPEC 4 WO-04: `mpp = 0.0254 / S.ppi`; `dx = P.il / 2 / mpp`; `bezel = S.bezel` when it is a number
   (0 included), else 0.004; `y` is `(P.tl - bezel) / mpp` for `valign` 'bottom', `S.h / 2` for 'center',
@@ -92,7 +92,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimHsEyeTan(P, S, L, eye)`
+## [x] WO-05 [Cline] `bimHsEyeTan(P, S, L, eye)`
 
 - **It must:** SPEC 4 WO-05: with `c` the eye's lens (`L.lensL` or `L.lensR`) and its half of the screen (left eye
   x from 0 to `S.w / 2`, right eye from `S.w / 2` to `S.w`), the distances in metres from `c` to the half's left,
@@ -111,7 +111,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimHsHeadQuat(alpha, beta, gamma, screenDeg)`
+## [x] WO-06 [Cline] `bimHsHeadQuat(alpha, beta, gamma, screenDeg)`
 
 - **It must:** SPEC 4 WO-06 exactly: null when `alpha`, `beta` or `gamma` is null or undefined; otherwise, in radians,
   x = beta, y = alpha, z = -gamma; `q` from the 'YXZ' formula in the SPEC; then `q` times `[-Math.SQRT1_2, 0, 0, Math.SQRT1_2]`;
@@ -129,7 +129,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-07 [Cline] `bimHsYaw(q)`
+## [x] WO-07 [Cline] `bimHsYaw(q)`
 
 - **It must:** SPEC 4 WO-07: `fx = -2 (x z + w y)`, `fz = -(1 - 2 (x x + y y))` from `q = [x, y, z, w]`; return 0 when
   both are under 1e-9 in size, else `Math.atan2(-fx, -fz)`.
@@ -144,7 +144,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-08 [Cline] `bimHsRecentre(q, yaw)`
+## [x] WO-08 [Cline] `bimHsRecentre(q, yaw)`
 
 - **It must:** SPEC 4 WO-08: with `s = Math.sin(-yaw / 2)`, `c = Math.cos(-yaw / 2)` and `q = [x, y, z, w]`, return
   `[c x + s z, c y + s w, c z - s x, c w - s y]` (the turn `[0, s, 0, c]` times `q`).
@@ -159,7 +159,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-09 [Cline] `bimHsSupport(env)`
+## [x] WO-09 [Cline] `bimHsSupport(env)`
 
 - **It must:** SPEC 4 WO-09: `{ok: !!(env.secure && env.webgl2), notes}`, the notes for each false item in the order
   and words of the SPEC.
