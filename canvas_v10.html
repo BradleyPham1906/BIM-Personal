@@ -10870,7 +10870,21 @@ function bimRunCatchment(dir, nx, ny, k) {
   /* WO-02: the terrain ruggedness index at every cell, sqrt of the summed squared differences to its eight
      neighbours, as a Float64Array; NaN without all eight */
   function bimTri(G){
-    return null;
+    var nx=G.nx,nz=G.nz,H=G.H,ok=G.ok,N=nx*nz,out=new Float64Array(N),
+      i,j,k,di,dj,qi,qj,s,bad;
+    for(j=0;j<nz;j++)for(i=0;i<nx;i++){
+      k=j*nx+i;
+      if(!ok[k]){out[k]=NaN;continue;}
+      s=0;bad=0;
+      for(dj=-1;dj<=1&&!bad;dj++)for(di=-1;di<=1&&!bad;di++){
+        if(di===0&&dj===0)continue;
+        qi=i+di;qj=j+dj;
+        if(qi<0||qj<0||qi>=nx||qj>=nz||!ok[qj*nx+qi]){bad=1;break;}
+        var diff=H[qj*nx+qi]-H[k];s+=diff*diff;
+      }
+      if(bad)out[k]=NaN;else out[k]=Math.sqrt(s);
+    }
+    return out;
   }
   /* WO-03: what can be seen from cell (oi, oj) with the eye eyeH above the ground, targets tgtH tall, within maxR
      metres, as a Uint8Array: 1 seen, 0 hidden, 255 out of reach or without ground */

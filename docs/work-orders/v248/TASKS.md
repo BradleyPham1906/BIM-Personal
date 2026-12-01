@@ -40,7 +40,7 @@ were checked against a reference implementation (all pass); against the scaffold
 
 ---
 
-## [ ] WO-02 [Cline] `bimTri` in `src/js/engine/terrain/terrain-shape.js`
+## [x] WO-02 [Cline] `bimTri` in `src/js/engine/terrain/terrain-shape.js`
 
 - **Implement:** the terrain ruggedness index at every cell, as SPEC part 4 says.
 - **It must:**
