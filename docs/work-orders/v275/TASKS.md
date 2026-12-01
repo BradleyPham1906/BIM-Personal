@@ -19,7 +19,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimXvRanks(levels)`
+## [x] WO-01 [Cline] `bimXvRanks(levels)`
 
 - **It must:** SPEC 4 WO-01: group the levels by `buildingId` (missing or empty is the group `''`); in each group sort
   copies `{id, e: elev, i: index}` by `e`, then by `i`; give rank 0, 1, 2 ... in that order; return `{id: rank}`;
@@ -35,7 +35,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimXvLevelOf(item, levels)`
+## [x] WO-02 [Cline] `bimXvLevelOf(item, levels)`
 
 - **It must:** SPEC 4 WO-02's four rules in order: an existing `item.levelId`; a level named `item.storey + ' (IFC)'`
   when `item.storey` is not empty; by `item.minY` when it is a finite number (the highest `elev` at most
@@ -52,7 +52,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimXvGap(levels)`
+## [x] WO-03 [Cline] `bimXvGap(levels)`
 
 - **It must:** SPEC 4 WO-03: the largest `height` that is a finite number above 0; 3 when there is none or `levels` is null.
 - **User path:** internal only.
@@ -65,7 +65,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimXvOffset(rank, amount, gap)`
+## [x] WO-04 [Cline] `bimXvOffset(rank, amount, gap)`
 
 - **It must:** SPEC 4 WO-04: `[0, 0, 0]` when `rank` is null or undefined; else `[0, rank * gap * a, 0]` with
   `a = amount > 1 ? 1 : (amount > 0 ? amount : 0)`.
@@ -79,7 +79,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimXvOffsets(items, levels, amount)`
+## [x] WO-05 [Cline] `bimXvOffsets(items, levels, amount)`
 
 - **It must:** SPEC 4 WO-05: ranks once (`bimXvRanks`), the gap once (`bimXvGap`); for each item its level
   (`bimXvLevelOf`), its offset (`bimXvOffset` with the level's rank, or null when no level); keep only offsets whose
@@ -94,7 +94,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimXvNext(state, action)`
+## [x] WO-06 [Cline] `bimXvNext(state, action)`
 
 - **It must:** SPEC 4 WO-06: `s = state || {on: false, amount: 0}`; toggle: when `s.on`, `{on: false, amount: s.amount}`,
   else `{on: true, amount: s.amount > 0 ? s.amount : 0.5}`; set: `a` the amount kept between 0 and 1,
