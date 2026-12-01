@@ -18,7 +18,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimFfSolve(A, B)`
+## [x] WO-01 [Cline] `bimFfSolve(A, B)`
 
 - **It must:** SPEC 5 WO-01: solves A X = B for several right-hand sides (B an array of rows, one per row of A) by Gaussian elimination with partial pivoting on a copy; null when a pivot's absolute value is not above 1e-12. Returns X as rows. Example: [[0, 2], [1, 1]] and [[2, 4], [3, 3]] give [[2, 1], [1, 2]].
 - **May use:** nothing.
@@ -28,7 +28,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimFdm(o)`
+## [x] WO-02 [Cline] `bimFdm(o)`
 
 - **It must:** SPEC 5 WO-02: o {xyz: [[x, y, z]] per node, edges: [[i, j]], q: [one force density per edge], fixed: [node indexes], loads: [[px, py, pz]] per node (missing: 0)}. {error: 'bad input'} without nodes, edges, or with q not one per edge. Free nodes are the others, in index order. Assemble D (free x free) and the right-hand side R (free x 3, starting at the free nodes' loads): for each edge and each of its ends s with other end t, when s is free: D[s][s] += q; then D[s][t] -= q when t is free, else R[s] += q xyz[t]. X = bimFfSolve(D, R); when null, {error: 'singular: a free node has no path to a support, or q is zero'}. The result: a copy of xyz with the free nodes from X; lengths of the edges; forces = q length. Returns {xyz, lengths, forces}; the input is not changed. Example: one node on the four corners of a 2 x 2 square, q 1, load -1 in z: (1, 1, -0.25).
 - **May use:** bimFfSolve (WO-01).
@@ -38,7 +38,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimDr(o)`
+## [x] WO-03 [Cline] `bimDr(o)`
 
 - **It must:** SPEC 5 WO-03: dynamic relaxation of springs: o {xyz, edges, k (stiffness per edge), rest (rest length per edge, 0 when missing), fixed, loads, tol (1e-9 when not finite), kmax (10000 unless positive)}. Work on a copy of xyz. Mass of a node: half the sum of k over its edges (1 when it has none). Residual R of a node: its load plus, for each edge to another node, fd (x_other - x_this), fd = k (L - rest) / L (k when L is 0). Start with R, velocities 0, a fresh start, previous kinetic energy 0. Each iteration: for every free node and axis, v = R/(2 m) on a fresh start, else v + R/m; x += v; sum the kinetic energy 0.5 m |v|^2. When it is below the previous: kinetic damping: for every free node and axis x = x - 1.5 v + 0.5 R/m and v = 0, the energy is 0, the next iteration is a fresh start. Keep the energy as the previous, recompute R, and when the largest |R| over the free nodes is below tol return {xyz, iterations, residual, converged: true}. After kmax iterations {xyz, iterations: kmax, residual, converged: false}. Example: the 5 x 5 net with k 1, unit loads down, reaches the centre at -1.125 in about 81 iterations.
 - **May use:** nothing.
