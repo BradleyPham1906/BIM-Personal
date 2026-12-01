@@ -55,7 +55,7 @@ were checked against a reference implementation (all pass); against the scaffold
 
 ---
 
-## [ ] WO-03 [Cline] `bimViewshed` in `src/js/engine/terrain/terrain-shape.js`
+## [x] WO-03 [Cline] `bimViewshed` in `src/js/engine/terrain/terrain-shape.js`
 
 - **Implement:** what can be seen from a cell over the ground, by sight lines sampled at half-cell steps, as SPEC part 4 says.
 - **It must:**

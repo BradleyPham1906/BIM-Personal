@@ -58,6 +58,37 @@
   /* WO-03: what can be seen from cell (oi, oj) with the eye eyeH above the ground, targets tgtH tall, within maxR
      metres, as a Uint8Array: 1 seen, 0 hidden, 255 out of reach or without ground */
   function bimViewshed(G,oi,oj,eyeH,tgtH,maxR){
-    return null;
+    var nx=G.nx,nz=G.nz,H=G.H,ok=G.ok,N=nx*nz,out=new Uint8Array(N),
+      i,j,k,dc,dist,m,s,f,x,y,h,st,qi,qj,xk,xl,v1,v2,v3,v4,o1,o2,o3,o4,fx,fy,hidden,eye;
+    for(k=0;k<N;k++)out[k]=255;
+    if(!ok[oj*nx+oi])return out;
+    eye=H[oj*nx+oi]+eyeH;
+    for(j=0;j<nz;j++)for(i=0;i<nx;i++){
+      k=j*nx+i;
+      if(!ok[k])continue;
+      dc=Math.sqrt((i-oi)*(i-oi)+(j-oj)*(j-oj));
+      dist=dc*G.cell;
+      if(dist>maxR)continue;
+      if(i===oi&&j===oj){out[k]=1;continue;}
+      st=(H[k]+tgtH-eye)/dc;
+      m=Math.ceil(2*dc);
+      hidden=0;
+      for(s=1;s<m&&!hidden;s++){
+        f=s/m;
+        x=oi+(i-oi)*f;y=oj+(j-oj)*f;
+        qi=Math.floor(x);qj=Math.floor(y);
+        xk=qi+1;if(xk>=nx)xk=nx-1;
+        xl=qj+1;if(xl>=nz)xl=nz-1;
+        if(qi<0)qi=0;if(qj<0)qj=0;
+        v1=H[qj*nx+qi];v2=H[qj*nx+xk];v3=H[xl*nx+qi];v4=H[xl*nx+xk];
+        o1=ok[qj*nx+qi];o2=ok[qj*nx+xk];o3=ok[xl*nx+qi];o4=ok[xl*nx+xk];
+        if(v1!==v1||v2!==v2||v3!==v3||v4!==v4||!o1||!o2||!o3||!o4)continue;
+        fx=x-qi;fy=y-qj;
+        h=(1-fx)*(1-fy)*v1+fx*(1-fy)*v2+(1-fx)*fy*v3+fx*fy*v4;
+        if(h===h&&(h-eye)/(dc*f)>=st)hidden=1;
+      }
+      if(hidden)out[k]=0;else out[k]=1;
+    }
+    return out;
   }
 export { bimCurvature, bimTri, bimViewshed };
