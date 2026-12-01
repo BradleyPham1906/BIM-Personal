@@ -18,7 +18,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimRunFill(z, nx, ny, eps)`
+## [x] WO-01 [Cline] `bimRunFill(z, nx, ny, eps)`
 
 - **It must:** SPEC 5 WO-01: with BIM_RUN_DR = [-1, -1, 0, 1, 1, 1, 0, -1] and BIM_RUN_DC = [0, 1, 1, 1, 0, -1, -1, -1] just above it (the neighbours N, NE, E, SE, S, SW, W, NW; z is row by row, row 0 north, nx columns, ny rows; z[r nx + c]). null unless z has nx ny entries. eps is 0 unless positive. Works on a copy. NoData cells (null or not finite) are left as they are and never visited. Seed a priority queue (lowest elevation first, ties in the order pushed: write a small binary heap inside the function) with every cell on the grid's edge or next to a NoData cell, marking them closed. Pop the lowest; for each unclosed neighbour inside the grid: close it, raise it to the popped cell's value + eps when it is not above it, push it. Returns the filled copy. Example: the research's 4 x 4 plane with a pit of 6.0 gives 7.001 there with eps 0.001.
 - **May use:** BIM_RUN_DR, BIM_RUN_DC (this task).
@@ -28,7 +28,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimRunD8(z, nx, ny, cell)`
+## [x] WO-02 [Cline] `bimRunD8(z, nx, ny, cell)`
 
 - **It must:** SPEC 5 WO-02: null unless z has nx ny entries; cell is 1 unless positive. For each cell, row by row: -1 when it is NoData; else the index k (0 to 7, BIM_RUN_DR and BIM_RUN_DC) of the neighbour inside the grid and not NoData with the largest drop (z - z_neighbour) / (cell, times sqrt 2 for a diagonal), only when that drop is above 0 and a later neighbour must be strictly steeper to win; -1 when no neighbour is lower. Returns the array of directions.
 - **May use:** BIM_RUN_DR, BIM_RUN_DC (WO-01).
@@ -38,7 +38,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimRunAccum(dir, nx, ny)`
+## [x] WO-03 [Cline] `bimRunAccum(dir, nx, ny)`
 
 - **It must:** SPEC 5 WO-03: null unless dir has nx ny entries. Each cell starts at 1. A cell's target is the neighbour its direction points to (none for -1 or off the grid). Count each cell's inflows; start from the cells with none; take one, add its count to its target, and when the target has no inflow left take it too. null when not every cell was taken (a cycle). Returns the counts.
 - **May use:** BIM_RUN_DR, BIM_RUN_DC (WO-01).
@@ -48,7 +48,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimRunC(parts)`
+## [x] WO-04 [Cline] `bimRunC(parts)`
 
 - **It must:** SPEC 5 WO-04: the composite runoff coefficient of parts [{C, area}]: NaN when a part has C outside 0 to 1 or an area below 0, or the total area is 0 (or there are no parts); else sum(C area) / sum(area).
 - **May use:** nothing.
@@ -58,7 +58,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimRunRational(C, i, A)`
+## [x] WO-05 [Cline] `bimRunRational(C, i, A)`
 
 - **It must:** SPEC 5 WO-05: {error: 'bad input'} unless 0 <= C <= 1, i >= 0 and A >= 0. {Q: C i A / 360 (m3/s, i in mm/h, A in ha), warn: 'over 80 ha: the rational method does not apply' when A is above 80, else ''}. Example: (0.6, 100, 2) gives Q 0.3333.
 - **May use:** nothing.
@@ -68,7 +68,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimRunCatchment(dir, nx, ny, k)`
+## [x] WO-06 [Cline] `bimRunCatchment(dir, nx, ny, k)`
 
 - **It must:** SPEC 5 WO-06: null unless dir has nx ny entries. Returns an array of nx ny numbers, 1 for cell k and for every cell whose path along `dir` reaches k, 0 for the rest. A cell's target is the neighbour its direction points to (BIM_RUN_DR and BIM_RUN_DC; none for -1 or off the grid). List each cell's upstream cells, then walk upstream from k, marking each cell once (so a cycle ends). All 0 when k is not a whole number from 0 to nx ny - 1. Never changes `dir`.
 - **May use:** BIM_RUN_DR, BIM_RUN_DC (WO-01).
