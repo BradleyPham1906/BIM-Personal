@@ -47853,6 +47853,88 @@ function bimHsSupport(env) {
      eye, a capsule on every bone, the two-hand handle bar, and the pointer's press, drag and release. Each function is a
      work order, added below as it is built; none uses another file's names. */
 
+function bimHdFrom21(lm) {
+  // Returns: the 25 joints (new arrays): the wrist; the thumb's four from MediaPipe 1 to 4;
+  // for each finger, its metacarpal at wrist + (knuckle - wrist) * f with f 0.37 (index), 0.32 (middle),
+  // 0.33 (ring), 0.5 (pinky), the knuckle being MediaPipe 5, 9, 13, 17; then the finger's four MediaPipe
+  // points in order. Null unless lm has 21 points.
+  if (!lm || lm.length !== 21) return null;
+  var wrist = lm[0].slice();
+  var result = [wrist.slice()];
+  // Thumb: MediaPipe 1 to 4
+  for (var i = 1; i <= 4; i++) result.push(lm[i].slice());
+  // Index finger: knuckle MediaPipe 5, fraction 0.37
+  var mc5 = [
+    wrist[0] + (lm[5][0] - wrist[0]) * 0.37,
+    wrist[1] + (lm[5][1] - wrist[1]) * 0.37,
+    wrist[2] + (lm[5][2] - wrist[2]) * 0.37
+  ];
+  result.push(mc5.slice(), lm[5].slice(), lm[6].slice(), lm[7].slice(), lm[8].slice());
+  // Middle finger: knuckle MediaPipe 9, fraction 0.32
+  var mc9 = [
+    wrist[0] + (lm[9][0] - wrist[0]) * 0.32,
+    wrist[1] + (lm[9][1] - wrist[1]) * 0.32,
+    wrist[2] + (lm[9][2] - wrist[2]) * 0.32
+  ];
+  result.push(mc9.slice(), lm[9].slice(), lm[10].slice(), lm[11].slice(), lm[12].slice());
+  // Ring finger: knuckle MediaPipe 13, fraction 0.33
+  var mc13 = [
+    wrist[0] + (lm[13][0] - wrist[0]) * 0.33,
+    wrist[1] + (lm[13][1] - wrist[1]) * 0.33,
+    wrist[2] + (lm[13][2] - wrist[2]) * 0.33
+  ];
+  result.push(mc13.slice(), lm[13].slice(), lm[14].slice(), lm[15].slice(), lm[16].slice());
+  // Pinky finger: knuckle MediaPipe 17, fraction 0.5
+  var mc17 = [
+    wrist[0] + (lm[17][0] - wrist[0]) * 0.5,
+    wrist[1] + (lm[17][1] - wrist[1]) * 0.5,
+    wrist[2] + (lm[17][2] - wrist[2]) * 0.5
+  ];
+  result.push(mc17.slice(), lm[17].slice(), lm[18].slice(), lm[19].slice(), lm[20].slice());
+  return result;
+}
+
+function bimHdEuro(state, x, t, opts) {
+  // An inner function `alpha(fc, dt)` that applies the One Euro filter.
+  // Defaults when an option is null or missing; never change `state`.
+  var fc = opts && opts.fc !== undefined ? opts.fc : 1;
+  var dCutoff = opts && opts.dCutoff !== undefined ? opts.dCutoff : 0.5;
+  var beta = opts && opts.beta !== undefined ? opts.beta : 0.3;
+  var minCutoff = opts && opts.minCutoff !== undefined ? opts.minCutoff : 0;
+  var d0 = state && state.d0 !== undefined ? state.d0 : x;
+  
+  // inner function alpha (One Euro filter)
+  function alpha(fc, dt) {
+    if (dt <= 0) return fc / (2 * Math.PI);
+    return 1 / (1 + (fc / (2 * Math.PI)) / dt);
+  }
+  
+  var dt = t - (state && state.t !== undefined ? state.t : t);
+  var rc = alpha(fc, dt);
+  
+  // Beta adjusts the cut-off based on speed to follow fast movements more closely
+  var speed = Math.abs((x - d0) / Math.max(Math.abs(dt), 1e-10));
+  var ac = rc;
+  if (beta > 0 && speed > 0) {
+    var bf = Math.min(speed * beta, 1);
+    ac = rc * (1 - bf) + (minCutoff * beta);
+  }
+  
+  var d = d0 + ac * (x - d0);
+  
+  // Update state
+  var ns = {};
+  if (state) {
+    ns.t = t;
+    ns.d0 = d;
+  } else {
+    ns.t = t;
+    ns.d0 = d;
+  }
+  
+  return {value: d, state: ns};
+}
+
 
   /* ================= __acad3dV220: Water and presentation rendering, the pure part =================
      docs/research/research-notion-later-water-presentation.md and docs/work-orders/v220/SPEC.md. A heightfield wave step,
