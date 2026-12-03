@@ -5905,6 +5905,15 @@ try{
      placement; symmetric tensors in Mandel's six components; principal values by cyclic Jacobi; isotropic and orthotropic
      elasticity. Units: base SI. Each function is a work order, added below as it is built; none uses another file's names. */
 
+
+
+function bimV3Add(a, b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+function bimV3Sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function bimV3Scale(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
+function bimV3Dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+function bimV3Cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function bimV3Len(a) { return Math.sqrt(bimV3Dot(a, a)); }
+function bimV3Norm(a) { var l=bimV3Len(a); return l===0? [0,0,0]: bimV3Scale(a, 1/l); }
   var LSK='acad3dV1';
   /* __acad3dV172g: D5. WebKit refuses storage to a page opened from a file: reading window.localStorage throws
      SecurityError and so does indexedDB.open (part 4.4). Known once, first, so the app says one true thing -- the project
@@ -47910,6 +47919,7 @@ function bimHdEuro(state, x, t, opts) {
   }
   
   var dt = t - (state && state.t !== undefined ? state.t : t);
+  if (dt <= 0) return {value: state ? state.x : x, state: {t: t, d0: state ? (state.d0 !== undefined ? state.d0 : x) : x}};
   var rc = alpha(fc, dt);
   
   // Beta adjusts the cut-off based on speed to follow fast movements more closely
@@ -47933,6 +47943,163 @@ function bimHdEuro(state, x, t, opts) {
   }
   
   return {value: d, state: ns};
+}
+
+function bimHdPinch(prev, d, enter, exit) {
+  // Default thresholds: enter 0.015, exit 0.025
+  if (enter === undefined) enter = 0.015;
+  if (exit === undefined) exit = 0.025;
+  // false when d is not a finite number
+  if (!isFinite(d)) return false;
+  // when prev, d < exit; else d < enter
+  if (prev) return d < exit;
+  return d < enter;
+}
+
+function bimHdDepth(spanM, spanPx, fPx) {
+  // null unless all three are above 0
+  if (spanM <= 0 || spanPx <= 0 || fPx <= 0) return null;
+  return spanM * fPx / spanPx;
+}
+
+function bimHdPalmFacing(j, hand, eye, cosMin) {
+  // default cosMin 0.5
+  if (cosMin === undefined) cosMin = 0.5;
+  // the normal n = (j[6] - j[0]) x (j[21] - j[0])
+  var wrist = j[0];
+  var indexKnuckle = j[6];
+  var pinkyKnuckle = j[21];
+  var n = [
+    (indexKnuckle[1] - wrist[1]) * (pinkyKnuckle[2] - wrist[2]) - (indexKnuckle[2] - wrist[2]) * (pinkyKnuckle[1] - wrist[1]),
+    (indexKnuckle[2] - wrist[2]) * (pinkyKnuckle[0] - wrist[0]) - (indexKnuckle[0] - wrist[0]) * (pinkyKnuckle[2] - wrist[2]),
+    (indexKnuckle[0] - wrist[0]) * (pinkyKnuckle[1] - wrist[1]) - (indexKnuckle[1] - wrist[1]) * (pinkyKnuckle[0] - wrist[0])
+  ];
+  // reverse for left hand
+  if (hand === 'left') n = [-n[0], -n[1], -n[2]];
+  // palm centre = mean of j[0], j[6], j[21]
+  var palmCenter = [
+    (wrist[0] + indexKnuckle[0] + pinkyKnuckle[0]) / 3,
+    (wrist[1] + indexKnuckle[1] + pinkyKnuckle[1]) / 3,
+    (wrist[2] + indexKnuckle[2] + pinkyKnuckle[2]) / 3
+  ];
+  // direction from palm centre to eye
+  var dir = [eye[0] - palmCenter[0], eye[1] - palmCenter[1], eye[2] - palmCenter[2]];
+  // dot product / (length of n * length of dir)
+  var lenN = Math.sqrt(n[0]*n[0] + n[1]*n[1] + n[2]*n[2]);
+  var lenD = Math.sqrt(dir[0]*dir[0] + dir[1]*dir[1] + dir[2]*dir[2]);
+  // false when either length is under 1e-12
+  if (lenN < 1e-12 || lenD < 1e-12) return false;
+  var cos = (n[0]*dir[0] + n[1]*dir[1] + n[2]*dir[2]) / (lenN * lenD);
+  // true when cosine above cosMin
+  return cos > cosMin;
+}
+
+function bimHdCapsules(j, radii) {
+  if (j.length !== 25) return [];
+  if (radii === undefined) radii = null;
+  var result = [];
+  for (var i = 1; i <= 24; i++) {
+    var parent = i === 1 ? 0 : i === 5 ? 0 : i === 9 ? 0 : i === 13 ? 0 : i === 17 ? 0 : i - 1;
+    var r = (radii && radii[i] > 0) ? radii[i] : 0.008;
+    result.push({from: parent, to: i, a: j[parent], b: j[i], r: r});
+  }
+  return result;
+}
+
+function bimInTwoHand(a0, b0, a1, b1) {
+  // Null when hands started under 2 cm apart or are now on top of each other
+  var startDist = Math.sqrt(Math.pow(b0[0] - a0[0], 2) + Math.pow(b0[1] - a0[1], 2) + Math.pow(b0[2] - a0[2], 2));
+  var endDist = Math.sqrt(Math.pow(b1[0] - a1[0], 2) + Math.pow(b1[1] - a1[1], 2) + Math.pow(b1[2] - a1[2], 2));
+  if (startDist < 0.02 || endDist < 0.02) return null;
+
+  // s = |b1 - a1| / |b0 - a0|
+  var startMag = Math.sqrt(Math.pow(b0[0] - a0[0], 2) + Math.pow(b0[1] - a0[1], 2) + Math.pow(b0[2] - a0[2], 2));
+  var endMag = Math.sqrt(Math.pow(b1[0] - a1[0], 2) + Math.pow(b1[1] - a1[1], 2) + Math.pow(b1[2] - a1[2], 2));
+  var s = endMag / startMag;
+
+  // rot = atan2(dz, dx) of vector from a to b, brought into (-pi, pi]
+  var dx1 = b0[0] - a0[0];
+  var dz1 = b0[2] - a0[2];
+  var rot1 = Math.atan2(dz1, dx1);
+  var dx2 = b1[0] - a1[0];
+  var dz2 = b1[2] - a1[2];
+  var rot2 = Math.atan2(dz2, dx2);
+  var rot = rot2 - rot1;
+  // Bring into (-pi, pi]
+  if (rot > Math.PI) rot -= 2 * Math.PI;
+  if (rot <= -Math.PI) rot += 2 * Math.PI;
+
+  // t = move of the midpoint
+  var mid0 = [(a0[0] + b0[0]) / 2, (a0[1] + b0[1]) / 2, (a0[2] + b0[2]) / 2];
+  var mid1 = [(a1[0] + b1[0]) / 2, (a1[1] + b1[1]) / 2, (a1[2] + b1[2]) / 2];
+  var t = [mid1[0] - mid0[0], mid1[1] - mid0[1], mid1[2] - mid0[2]];
+
+  return {s: s, rot: rot, t: t};
+}
+
+function bimInPointerNext(state, ev, threshold) {
+  // default threshold 0.01
+  if (threshold === undefined) threshold = 0.01;
+  // From idle: down gives phase 'down' with start a copy of ev.p and ['press']
+  // From down: move farther than threshold from start gives 'drag' and ['dragstart', 'drag']
+  //           move nearer than threshold gives nothing
+  //           up gives idle and ['release', 'click']
+  // From drag: move gives ['drag']
+  //           up gives idle and ['release', 'dragend']
+  // Cancel from down or drag gives idle and ['cancel']
+  // A down while not idle, and any other event, change nothing
+
+  var phase = state ? state.phase : 'idle';
+  var start = state ? state.start : null;
+
+  // Use 2D distance if points are 2D (no z or z=0), otherwise 3D
+  var dist = function(p1, p2) {
+    var dx = p1[0] - p2[0];
+    var dy = p1[1] - p2[1];
+    var dz = (p1.length > 2 && p2.length > 2 && p1[2] !== 0 && p2[2] !== 0) ? p1[2] - p2[2] : 0;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  };
+
+  if (phase === 'idle') {
+    if (ev.type === 'down') {
+      return {state: {phase: 'down', start: ev.p.slice ? ev.p.slice() : ev.p}, emit: ['press']};
+    }
+    // move or up gives nothing from idle
+    return {state: state, emit: []};
+  }
+
+  if (phase === 'down') {
+    if (ev.type === 'move') {
+      var d = dist(ev.p, start);
+      if (d > threshold) {
+        return {state: {phase: 'drag', start: start}, emit: ['dragstart', 'drag']};
+      }
+      // under threshold: still a press, change nothing
+      return {state: {phase: 'down', start: start}, emit: []};
+    }
+    if (ev.type === 'up') {
+      return {state: {phase: 'idle'}, emit: ['release', 'click']};
+    }
+    if (ev.type === 'cancel') {
+      return {state: {phase: 'idle'}, emit: ['cancel']};
+    }
+  }
+
+  if (phase === 'drag') {
+    if (ev.type === 'move') {
+      var d = dist(ev.p, start);
+      return {state: {phase: 'drag', start: start}, emit: ['drag']};
+    }
+    if (ev.type === 'up') {
+      return {state: {phase: 'idle'}, emit: ['release', 'dragend']};
+    }
+    if (ev.type === 'cancel') {
+      return {state: {phase: 'idle'}, emit: ['cancel']};
+    }
+  }
+
+  // A down while not idle, and any other event, change nothing
+  return {state: state, emit: []};
 }
 
 

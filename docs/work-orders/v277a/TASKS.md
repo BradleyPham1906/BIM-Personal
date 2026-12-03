@@ -19,7 +19,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] vec3: `bimV3Add`, `bimV3Sub`, `bimV3Scale`, `bimV3Dot`, `bimV3Cross`, `bimV3Len`, `bimV3Norm`
+## [x] WO-01 [Cline] vec3: `bimV3Add`, `bimV3Sub`, `bimV3Scale`, `bimV3Dot`, `bimV3Cross`, `bimV3Len`, `bimV3Norm`
 
 - **It must:** SPEC 5 WO-01: vec3: `bimV3Add(a, b)`, `bimV3Sub(a, b)` (a - b), `bimV3Scale(a, s)`, `bimV3Dot(a, b)`, `bimV3Cross(a, b)` (right-handed: x cross y = z), `bimV3Len(a)`, `bimV3Norm(a)` (the unit vector; [0, 0, 0] for a zero vector, never NaN). Each returns a new array or a number.
 - **May use:** nothing.
