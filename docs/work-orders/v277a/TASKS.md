@@ -29,7 +29,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] mat3, row-major: `bimM3Ident`, `bimM3Mul`, `bimM3T`, `bimM3MulV`, `bimM3Det`
+## [x] WO-02 [Cline] mat3, row-major: `bimM3Ident`, `bimM3Mul`, `bimM3T`, `bimM3MulV`, `bimM3Det`
 
 - **It must:** SPEC 5 WO-02: mat3, row-major: `bimM3Ident()`, `bimM3Mul(a, b)` (a times b), `bimM3T(a)`, `bimM3MulV(m, v)`, `bimM3Det(m)`.
 - **May use:** nothing.
@@ -39,7 +39,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] quaternion basics: `bimQMul`, `bimQConj`, `bimQNormalize`, `bimQCanon`
+## [x] WO-03 [Cline] quaternion basics: `bimQMul`, `bimQConj`, `bimQNormalize`, `bimQCanon`
 
 - **It must:** SPEC 5 WO-03: quaternion basics: `bimQMul(a, b)` the Hamilton product a b: [aw bx + ax bw + ay bz - az by, aw by - ax bz + ay bw + az bx, aw bz + ax by - ay bx + az bw, aw bw - ax bx - ay by - az bz]; `bimQConj(q)` [-x, -y, -z, w]; `bimQNormalize(q)` (q / |q|; [0, 0, 0, 1] when |q| is 0); `bimQCanon(q)` (-q when w < 0, else a copy of q).
 - **May use:** nothing.
