@@ -38,3 +38,7 @@ function bimQCanon(q) {
   if (q[3] < 0) return [-q[0], -q[1], -q[2], -q[3]];
   return [q[0], q[1], q[2], q[3]];
 }
+
+function bimQFromAxisAngle(axis, angle) { var len = Math.sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]); if (len === 0) return [0, 0, 0, 1]; var s = Math.sin(angle / 2) / len; return [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(angle / 2)]; }
+
+function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var vx = v[0], vy = v[1], vz = v[2]; return [(1-2*sy*sy-2*sz*sz)*vx + 2*(sx*sy-sz*sw)*vy + 2*(sx*sz+sy*sw)*vz, 2*(sx*sy+sz*sw)*vx + (1-2*sx*sx-2*sz*sz)*vy + 2*(sy*sz-sx*sw)*vz, 2*(sx*sz-sy*sw)*vx + 2*(sy*sz+sx*sw)*vy + (1-2*sx*sx-2*sy*sy)*vz]; }

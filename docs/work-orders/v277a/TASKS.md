@@ -49,7 +49,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimQRotate`, `bimQFromAxisAngle`
+## [x] WO-04 [Cline] `bimQRotate`, `bimQFromAxisAngle`
 
 - **It must:** SPEC 5 WO-04: `bimQRotate(q, v)`: q v q* for a unit q, as v + w t + u x t with u = (x, y, z) and t = 2 u x v. `bimQFromAxisAngle(axis, angle)`: [axis/|axis| sin(angle/2), cos(angle/2)]; [0, 0, 0, 1] when |axis| is 0.
 - **May use:** nothing.
