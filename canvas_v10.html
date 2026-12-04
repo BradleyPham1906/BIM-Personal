@@ -9808,6 +9808,11 @@ function bimM2Visible(a, b, tris, view, samples) {
     }
     return out;
   }
+  function bimWxWetness(wet, intensity, dt) {
+    var goal = intensity > 0 ? 1 : 0;
+    var tau = intensity > 0 ? 600 / Math.max(intensity, 0.1) : 10800;
+    return wet + (goal - wet) * (1 - Math.exp(-dt / tau));
+  }
   /* ================= __acad3dV108: terrain -- TIN, contours, earthwork =================
      A surface is its survey points and nothing else: the triangles are derived from them whenever
      they are needed (Delaunay, Bowyer-Watson), never stored beside them. Each triangle is a plane,

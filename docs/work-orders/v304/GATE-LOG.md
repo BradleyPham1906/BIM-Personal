@@ -11,3 +11,4 @@ Written by `tools/gate.py ship`. Claude's audit marks each row (`/audit`).
 | 2026-12-04 | WO-05 | 5 passed, 1 warning(s) | skipped | open |
 | 2026-12-04 | WO-06 | 5 passed, 1 warning(s) | skipped | open |
 | 2026-12-04 | WO-07 | 5 passed, 1 warning(s) | skipped | open |
+| 2026-12-04 | WO-08 | 5 passed, 1 warning(s) | skipped | open |

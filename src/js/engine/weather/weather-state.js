@@ -106,3 +106,8 @@
     }
     return out;
   }
+  function bimWxWetness(wet, intensity, dt) {
+    var goal = intensity > 0 ? 1 : 0;
+    var tau = intensity > 0 ? 600 / Math.max(intensity, 0.1) : 10800;
+    return wet + (goal - wet) * (1 - Math.exp(-dt / tau));
+  }

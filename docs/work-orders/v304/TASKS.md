@@ -90,7 +90,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-08 [Cline] `bimWxWetness`
+## [x] WO-08 [Cline] `bimWxWetness`
 
 - **It must:** SPEC 5 WO-08:`bimWxWetness(wet, intensity, dt)`: while intensity > 0 it moves toward 1 with tau = 600 / max(intensity, 0.1) s; otherwise toward 0 with tau = 10800 s: wet + (goal - wet)(1 - exp(-dt / tau)).
 - **May use:** nothing.
