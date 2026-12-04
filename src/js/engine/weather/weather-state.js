@@ -79,3 +79,12 @@
       precipIntensity: intensity, thunder: w.thunder, windSpeed: windSpeed, windFrom: windFrom, gust: gust,
       snowCover: Math.max(0, Math.min(1, snowDepth / 0.05)), codeKnown: w.known };
   }
+  function bimWxBlend(x, target, dt, tau) {
+    if (tau <= 0) return target;
+    return x + (target - x) * (1 - Math.exp(-dt / tau));
+  }
+  function bimWxAngleBlend(a, b, dt, tau) {
+    var factor = tau <= 0 ? 1 : 1 - Math.exp(-dt / tau);
+    var delta = ((b - a) % 360 + 540) % 360 - 180;
+    return ((a + delta * factor) % 360 + 360) % 360;
+  }

@@ -70,7 +70,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimWxBlend`, `bimWxAngleBlend`
+## [x] WO-06 [Cline] `bimWxBlend`, `bimWxAngleBlend`
 
 - **It must:** SPEC 5 WO-06:`bimWxBlend(x, target, dt, tau)`: target when tau is not above 0; else x + (target - x)(1 - exp(-dt / tau)). `bimWxAngleBlend(a, b, dt, tau)`: degrees, the short way: d = ((b - a) mod 360 + 540) mod 360 - 180; a + d times the same factor (1 when tau is not above 0), wrapped to [0, 360).
 - **May use:** nothing.
