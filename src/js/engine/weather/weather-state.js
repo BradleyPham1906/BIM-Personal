@@ -88,3 +88,21 @@
     var delta = ((b - a) % 360 + 540) % 360 - 180;
     return ((a + delta * factor) % 360 + 360) % 360;
   }
+  function bimWxBlendState(s, t, dt, tau) {
+    var out = {}, key, fields = ['cloudCoverage', 'cloudLow', 'cloudMid', 'cloudHigh', 'cloudDensity', 'overcast',
+      'fogSigma', 'precipIntensity', 'windSpeed', 'gust', 'snowCover'], i;
+    for (key in t) if (Object.prototype.hasOwnProperty.call(t, key)) out[key] = t[key];
+    if (s) {
+      for (i = 0; i < fields.length; i++) {
+        key = fields[i];
+        if (typeof s[key] === 'number' && isFinite(s[key]) && typeof t[key] === 'number' && isFinite(t[key])) {
+          out[key] = bimWxBlend(s[key], t[key], dt, tau);
+        }
+      }
+      if (typeof s.windFrom === 'number' && isFinite(s.windFrom) && typeof t.windFrom === 'number' && isFinite(t.windFrom)) {
+        out.windFrom = bimWxAngleBlend(s.windFrom, t.windFrom, dt, tau);
+      }
+      out.vis = Math.log(20) / out.fogSigma; out.fogExp2 = Math.sqrt(Math.log(20)) / out.vis;
+    }
+    return out;
+  }

@@ -80,7 +80,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-07 [Cline] `bimWxBlendState`
+## [x] WO-07 [Cline] `bimWxBlendState`
 
 - **It must:** SPEC 5 WO-07:`bimWxBlendState(s, t, dt, tau)`: a new object with every field of t; when s is given, the numbers cloudCoverage, cloudLow, cloudMid, cloudHigh, cloudDensity, overcast, fogSigma, precipIntensity, windSpeed, gust and snowCover blended by bimWxBlend, windFrom by bimWxAngleBlend, then vis = ln(20) / fogSigma and fogExp2 = sqrt(ln 20) / vis; the other fields (precipKind, thunder, fog, codeKnown) are t's.
 - **May use:** bimWxBlend, bimWxAngleBlend (WO-06).
