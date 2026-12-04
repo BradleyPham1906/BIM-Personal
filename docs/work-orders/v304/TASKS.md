@@ -20,7 +20,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `BIM_WX_WMO`, `bimWxWmo`
+## [x] WO-01 [Cline] `BIM_WX_WMO`, `bimWxWmo`
 
 - **It must:** SPEC 5 WO-01:`BIM_WX_WMO` (a table just above the function) and `bimWxWmo(code)`: WMO 4677 codes as Open-Meteo reports them, each [kind, intensity, flag]: 0, 1, 2, 3 none 0; 45, 48 none 0 fog; 51 drizzle 0.15, 53 drizzle 0.25, 55 drizzle 0.35; 56 freezing 0.2, 57 freezing 0.4; 61 rain 0.3, 63 rain 0.6, 65 rain 0.9; 66 freezing 0.4, 67 freezing 0.8; 71 snow 0.3, 73 snow 0.6, 75 snow 0.9, 77 snow 0.2; 80 rain 0.4, 81 rain 0.7, 82 rain 1; 85 snow 0.4, 86 snow 0.9; 95 rain 0.8 thunder; 96 hail 0.8 thunder; 97 rain 1 thunder; 99 hail 1 thunder. Returns {kind, intensity, fog, thunder, known: true}; for anything else (another number, a string, null) {kind: 'none', intensity: 0, fog: false, thunder: false, known: false}.
 - **May use:** nothing.

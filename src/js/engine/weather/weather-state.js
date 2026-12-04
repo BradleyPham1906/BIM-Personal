@@ -7,3 +7,28 @@
      moment, when to fetch, and the fallback order. Each function is a work order, added below as it is built; none uses
      another file's names. */
 
+  var BIM_WX_WMO = {
+    0: ['none', 0, false, false], 1: ['none', 0, false, false],
+    2: ['none', 0, false, false], 3: ['none', 0, false, false],
+    45: ['none', 0, true, false], 48: ['none', 0, true, false],
+    51: ['drizzle', 0.15, false, false], 53: ['drizzle', 0.25, false, false],
+    55: ['drizzle', 0.35, false, false], 56: ['freezing', 0.2, false, false],
+    57: ['freezing', 0.4, false, false], 61: ['rain', 0.3, false, false],
+    63: ['rain', 0.6, false, false], 65: ['rain', 0.9, false, false],
+    66: ['freezing', 0.4, false, false], 67: ['freezing', 0.8, false, false],
+    71: ['snow', 0.3, false, false], 73: ['snow', 0.6, false, false],
+    75: ['snow', 0.9, false, false], 77: ['snow', 0.2, false, false],
+    80: ['rain', 0.4, false, false], 81: ['rain', 0.7, false, false],
+    82: ['rain', 1, false, false], 85: ['snow', 0.4, false, false],
+    86: ['snow', 0.9, false, false], 95: ['rain', 0.8, false, true],
+    96: ['hail', 0.8, false, true], 97: ['rain', 1, false, true],
+    99: ['hail', 1, false, true]
+  };
+  function bimWxWmo(code) {
+    var entry;
+    if (typeof code !== 'number' || !isFinite(code) || !Object.prototype.hasOwnProperty.call(BIM_WX_WMO, code)) {
+      return { kind: 'none', intensity: 0, fog: false, thunder: false, known: false };
+    }
+    entry = BIM_WX_WMO[code];
+    return { kind: entry[0], intensity: entry[1], fog: entry[2], thunder: entry[3], known: true };
+  }
