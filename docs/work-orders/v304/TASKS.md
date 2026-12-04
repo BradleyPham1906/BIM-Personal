@@ -50,7 +50,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimWxClouds`
+## [x] WO-04 [Cline] `bimWxClouds`
 
 - **It must:** SPEC 5 WO-04:`bimWxClouds(v)`: from v.cloud_cover, v.cloud_cover_low, _mid, _high (percent, each used only when a number): low = the low layer, else the total, else 0; mid and high else 0; each /100 clamped 0..1; coverage = total/100 clamped when the total is a number, else 1 - (1 - low)(1 - mid)(1 - high); density = clamp(0.3 + 0.6 low, 0, 1); overcast = clamp((coverage - 0.6) / 0.4, 0, 1). Returns {coverage, low, mid, high, density, overcast}.
 - **May use:** nothing.

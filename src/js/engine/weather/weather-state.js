@@ -43,3 +43,18 @@
     if (V > 100000) V = 100000;
     return { vis: V, sigma: L / V, exp2: Math.sqrt(L) / V };
   }
+  function bimWxClouds(v) {
+    var total, low, mid, high, coverage; v = v || {};
+    total = typeof v.cloud_cover === 'number' && isFinite(v.cloud_cover) ? v.cloud_cover : null;
+    low = typeof v.cloud_cover_low === 'number' && isFinite(v.cloud_cover_low) ? v.cloud_cover_low : total;
+    mid = typeof v.cloud_cover_mid === 'number' && isFinite(v.cloud_cover_mid) ? v.cloud_cover_mid : 0;
+    high = typeof v.cloud_cover_high === 'number' && isFinite(v.cloud_cover_high) ? v.cloud_cover_high : 0;
+    low = Math.max(0, Math.min(1, (low === null ? 0 : low) / 100));
+    mid = Math.max(0, Math.min(1, mid / 100));
+    high = Math.max(0, Math.min(1, high / 100));
+    coverage = total === null ? 1 - (1 - low) * (1 - mid) * (1 - high) : total / 100;
+    coverage = Math.max(0, Math.min(1, coverage));
+    return { coverage: coverage, low: low, mid: mid, high: high,
+      density: Math.max(0, Math.min(1, 0.3 + 0.6 * low)),
+      overcast: Math.max(0, Math.min(1, (coverage - 0.6) / 0.4)) };
+  }
