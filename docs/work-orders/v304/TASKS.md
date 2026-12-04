@@ -130,7 +130,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-12 [Cline] `bimWxSource`
+## [x] WO-12 [Cline] `bimWxSource`
 
 - **It must:** SPEC 5 WO-12:`bimWxSource(o)`: the source to use, in order: 'open-meteo' when o.omOk; 'met-norway' when o.metAccepted and o.metOk (W8: only after the owner accepts its terms); 'cache' when o.cacheCovers; 'normals' when o.hasNormals; else 'preset' (also for no argument).
 - **May use:** nothing.

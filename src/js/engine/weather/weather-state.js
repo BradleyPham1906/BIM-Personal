@@ -165,3 +165,10 @@
     if (!cache || typeof cache.fetchedAt !== 'number' || !isFinite(cache.fetchedAt)) return true;
     return nowMs - cache.fetchedAt >= 3600000;
   }
+  function bimWxSource(o) {
+    if (o && o.omOk) return 'open-meteo';
+    if (o && o.metAccepted && o.metOk) return 'met-norway';
+    if (o && o.cacheCovers) return 'cache';
+    if (o && o.hasNormals) return 'normals';
+    return 'preset';
+  }

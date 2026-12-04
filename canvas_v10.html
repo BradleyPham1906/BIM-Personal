@@ -9867,6 +9867,13 @@ function bimM2Visible(a, b, tris, view, samples) {
     if (!cache || typeof cache.fetchedAt !== 'number' || !isFinite(cache.fetchedAt)) return true;
     return nowMs - cache.fetchedAt >= 3600000;
   }
+  function bimWxSource(o) {
+    if (o && o.omOk) return 'open-meteo';
+    if (o && o.metAccepted && o.metOk) return 'met-norway';
+    if (o && o.cacheCovers) return 'cache';
+    if (o && o.hasNormals) return 'normals';
+    return 'preset';
+  }
   /* ================= __acad3dV108: terrain -- TIN, contours, earthwork =================
      A surface is its survey points and nothing else: the triangles are derived from them whenever
      they are needed (Delaunay, Bowyer-Watson), never stored beside them. Each triangle is a plane,
