@@ -110,7 +110,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-10 [Cline] `bimWxSample`
+## [x] WO-10 [Cline] `bimWxSample`
 
 - **It must:** SPEC 5 WO-10:`bimWxSample(resp, t)`: the sample at Unix second t from an Open-Meteo answer: null unless resp.minutely_15.time is a non-empty array with time[0] <= t <= its last; i the last step with time[i] <= t; for precipitation, rain, snowfall, visibility, wind_speed_10m and wind_gusts_10m the linear interpolation between steps i and i+1 (the value of step i when t is exactly on it or i is the last; null when a value needed is not a number); wind_direction_10m the same the short way round (as WO-06); weather_code that of step i; the hourly cloud_cover, cloud_cover_low, _mid, _high and snow_depth interpolated the same way on resp.hourly.time (null when absent or outside); stepHours 0.25.
 - **May use:** nothing.

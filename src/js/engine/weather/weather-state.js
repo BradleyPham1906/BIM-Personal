@@ -120,3 +120,43 @@
       '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,snow_depth' +
       '&past_minutely_15=8&forecast_minutely_15=96&forecast_days=2&timeformat=unixtime&wind_speed_unit=ms';
   }
+  function bimWxSample(resp, t) {
+    var minute, times, i, hourly, hourTimes, h = -1, result;
+    if (!resp || !resp.minutely_15 || typeof t !== 'number' || !isFinite(t)) return null;
+    minute = resp.minutely_15; times = minute.time;
+    if (!Array.isArray(times) || !times.length || typeof times[0] !== 'number' || !isFinite(times[0]) ||
+        typeof times[times.length - 1] !== 'number' || !isFinite(times[times.length - 1]) ||
+        t < times[0] || t > times[times.length - 1]) return null;
+    i = 0; while (i + 1 < times.length && times[i + 1] <= t) i++;
+    hourly = resp.hourly; hourTimes = hourly && hourly.time;
+    if (Array.isArray(hourTimes) && hourTimes.length && typeof hourTimes[0] === 'number' &&
+        isFinite(hourTimes[0]) && typeof hourTimes[hourTimes.length - 1] === 'number' &&
+        isFinite(hourTimes[hourTimes.length - 1]) && t >= hourTimes[0] && t <= hourTimes[hourTimes.length - 1]) {
+      h = 0; while (h + 1 < hourTimes.length && hourTimes[h + 1] <= t) h++;
+    }
+    function sample(values, sampleTimes, index, angle) {
+      var a, b, fraction, delta;
+      if (!Array.isArray(values) || index < 0 || index >= values.length || index >= sampleTimes.length) return null;
+      a = values[index]; if (typeof a !== 'number' || !isFinite(a)) return null;
+      if (t === sampleTimes[index] || index === sampleTimes.length - 1) return a;
+      b = values[index + 1];
+      if (typeof b !== 'number' || !isFinite(b) || typeof sampleTimes[index + 1] !== 'number' ||
+          !isFinite(sampleTimes[index + 1]) || sampleTimes[index + 1] <= sampleTimes[index]) return null;
+      fraction = (t - sampleTimes[index]) / (sampleTimes[index + 1] - sampleTimes[index]);
+      if (angle) {
+        delta = ((b - a) % 360 + 540) % 360 - 180;
+        return ((a + delta * fraction) % 360 + 360) % 360;
+      }
+      return a + (b - a) * fraction;
+    }
+    result = { precipitation: sample(minute.precipitation, times, i), rain: sample(minute.rain, times, i),
+      snowfall: sample(minute.snowfall, times, i), visibility: sample(minute.visibility, times, i),
+      wind_speed_10m: sample(minute.wind_speed_10m, times, i), wind_direction_10m: sample(minute.wind_direction_10m, times, i, true),
+      wind_gusts_10m: sample(minute.wind_gusts_10m, times, i),
+      cloud_cover: sample(hourly && hourly.cloud_cover, hourTimes, h), cloud_cover_low: sample(hourly && hourly.cloud_cover_low, hourTimes, h),
+      cloud_cover_mid: sample(hourly && hourly.cloud_cover_mid, hourTimes, h), cloud_cover_high: sample(hourly && hourly.cloud_cover_high, hourTimes, h),
+      snow_depth: sample(hourly && hourly.snow_depth, hourTimes, h),
+      weather_code: Array.isArray(minute.weather_code) && typeof minute.weather_code[i] === 'number' && isFinite(minute.weather_code[i]) ? minute.weather_code[i] : null,
+      stepHours: 0.25 };
+    return result;
+  }
