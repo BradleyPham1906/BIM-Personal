@@ -133,6 +133,12 @@ image work as in the shaded view; `RENDER` again goes back to it. The view is dr
 first time it is asked for (about 750 KB). With the map on, the rendered view shows it on the ground and
 draped on a terrain, in the sun and with the model's shadows, from the same tiles as the shaded view. Sheets
 and Presentation are not rendered yet. Steel and aluminium take a metal finish, and a window's frame a smooth one.
+**Live weather (V304).** Properties → View → Display → Rendered has a Live weather switch. When first enabled for a
+project, the app asks permission to send that project's site coordinates to Open-Meteo; its response is saved with the
+project, and the Open-Meteo credit appears while the switch is on. Requests run only while the rendered view is open and
+the page is visible. The selected sun time uses the forecast within two hours behind and 24 hours ahead, or Open-Meteo's
+archive for an earlier time; a later time outside the forecast window falls back to the selected sky. V304 supplies the
+weather data state; the rendered weather effects are added in V305.
 
 **Walking through the model.** `WALK`, or View → Walk, puts you in the model as a person, at eye height, standing
 on the floor below the middle of the view, in whatever style the view is in (shaded or rendered). W, A, S and D

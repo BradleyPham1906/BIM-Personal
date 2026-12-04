@@ -72,3 +72,15 @@ write `unknown`; do not infer it from the final green gate.
 | 2026-11-18 | unknown | v187 WO-03 | A | unknown | unknown | 0 | no |
 | 2026-11-18 | unknown | v187 WO-04 | A | unknown | unknown | 0 | no |
 | 2026-11-18 | unknown | v187 WO-05 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-01 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-02 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-03 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-04 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-05 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-06 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-07 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-08 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-09 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-10 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-11 | A | unknown | unknown | 0 | no |
+| 2026-12-04 | unknown | v304 WO-12 | A | unknown | unknown | 0 | no |

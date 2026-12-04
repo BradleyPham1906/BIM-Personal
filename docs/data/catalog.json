@@ -1,7 +1,7 @@
 {
  "version": {
-  "v": "V172",
-  "date": "2026-11-01"
+  "v": "V304",
+  "date": "2026-12-04"
  },
  "commands": [
   {
@@ -133,10 +133,21 @@
    "anchor": "cmd-ARC"
   },
   {
+   "id": "cmd:AREA",
+   "name": "AREA",
+   "aliases": [
+    "AA"
+   ],
+   "desc": "Measure the area and perimeter of picked points or of the selected closed objects",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-AREA"
+  },
+  {
    "id": "cmd:AREAPLAN",
    "name": "AREAPLAN",
    "aliases": [
-    "AREA",
     "GROSSAREA",
     "AP"
    ],
@@ -204,6 +215,41 @@
    "anchor": "cmd-ASSETS"
   },
   {
+   "id": "cmd:ATTDEF",
+   "name": "ATTDEF",
+   "aliases": [
+    "ATT"
+   ],
+   "desc": "Define an attribute a block asks for when it is inserted",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-ATTDEF"
+  },
+  {
+   "id": "cmd:ATTEDIT",
+   "name": "ATTEDIT",
+   "aliases": [
+    "ATE",
+    "EATTEDIT"
+   ],
+   "desc": "Edit the attributes of a selected block insert",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-ATTEDIT"
+  },
+  {
+   "id": "cmd:BCLOSE",
+   "name": "BCLOSE",
+   "aliases": [],
+   "desc": "Close the block editor, saving or discarding",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-BCLOSE"
+  },
+  {
    "id": "cmd:BEAM",
    "name": "BEAM",
    "aliases": [
@@ -216,6 +262,18 @@
    ],
    "keys": null,
    "anchor": "cmd-BEAM"
+  },
+  {
+   "id": "cmd:BEDIT",
+   "name": "BEDIT",
+   "aliases": [
+    "BE"
+   ],
+   "desc": "Edit a block definition; every insert follows",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-BEDIT"
   },
   {
    "id": "cmd:BENCHMARK",
@@ -232,6 +290,20 @@
    "anchor": "cmd-BENCHMARK"
   },
   {
+   "id": "cmd:BIMMODE",
+   "name": "BIMMODE",
+   "aliases": [
+    "BIMCRAFT",
+    "BIMAPP",
+    "PRODUCTION"
+   ],
+   "desc": "BIM mode: production design and documentation (walls by type, curtain walls, stairs, families, phases, grids, sheets, schedules, clash, structure, MEP, energy); load our model into it as IFC and apply its model back",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-BIMMODE"
+  },
+  {
    "id": "cmd:BLOCK",
    "name": "BLOCK",
    "aliases": [
@@ -243,6 +315,18 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-BLOCK"
+  },
+  {
+   "id": "cmd:BOM",
+   "name": "BOM",
+   "aliases": [
+    "PARTSLIST"
+   ],
+   "desc": "Bill of materials of an assembly, as CSV",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-BOM"
   },
   {
    "id": "cmd:BOUNDARY",
@@ -379,6 +463,16 @@
    "anchor": "cmd-CHAMFER"
   },
   {
+   "id": "cmd:CHAMFEREDGE",
+   "name": "CHAMFEREDGE",
+   "aliases": [],
+   "desc": "Bevel the edges of a solid",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-CHAMFEREDGE"
+  },
+  {
    "id": "act:bim:checkmodel",
    "name": "CHECKMODEL",
    "aliases": [],
@@ -403,6 +497,42 @@
    ],
    "keys": null,
    "anchor": "cmd-CIRCLE"
+  },
+  {
+   "id": "cmd:CIRCLE2P",
+   "name": "CIRCLE2P",
+   "aliases": [
+    "C2P"
+   ],
+   "desc": "Draw a circle by the two ends of its diameter",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-CIRCLE2P"
+  },
+  {
+   "id": "cmd:CIRCLE3P",
+   "name": "CIRCLE3P",
+   "aliases": [
+    "C3P"
+   ],
+   "desc": "Draw a circle through three points",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-CIRCLE3P"
+  },
+  {
+   "id": "cmd:CIRCLETTR",
+   "name": "CIRCLETTR",
+   "aliases": [
+    "TTR"
+   ],
+   "desc": "Draw a circle tangent to two lines with a radius",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-CIRCLETTR"
   },
   {
    "id": "cmd:CITYJSONIN",
@@ -632,16 +762,24 @@
     "CO",
     "CP"
    ],
-   "desc": "Copy selection",
+   "desc": "Copy selection from a base point",
    "kind": "cmd",
-   "where": [
-    "Drafting › Modify"
-   ],
+   "where": [],
    "keys": [
     "Ctrl",
     "D"
    ],
    "anchor": "cmd-COPY"
+  },
+  {
+   "id": "cmd:COUNT",
+   "name": "COUNT",
+   "aliases": [],
+   "desc": "How many inserts of each block the drawing holds",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-COUNT"
   },
   {
    "id": "cmd:CUTFILL",
@@ -712,6 +850,16 @@
    "anchor": "act-con-angle"
   },
   {
+   "id": "cmd:DCDIAMETER",
+   "name": "DCDIAMETER",
+   "aliases": [],
+   "desc": "Constraint: the diameter of an arc of the selected sketch",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DCDIAMETER"
+  },
+  {
    "id": "act:con:distance",
    "name": "DCDISTANCE",
    "aliases": [],
@@ -724,6 +872,41 @@
    "anchor": "act-con-distance"
   },
   {
+   "id": "cmd:DCRADIUS",
+   "name": "DCRADIUS",
+   "aliases": [],
+   "desc": "Constraint: the radius of an arc of the selected sketch",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DCRADIUS"
+  },
+  {
+   "id": "cmd:DESIGN",
+   "name": "DESIGN",
+   "aliases": [
+    "BIMDESIGN",
+    "BUILDING"
+   ],
+   "desc": "Design a building with typed compound walls, doors and windows by type, floors, ceilings, roofs, rooms and section lines on a live plan with door swings; make the drawing set (plans, elevations, sections, schedules) as a PDF; send it to the model",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DESIGN"
+  },
+  {
+   "id": "act:con:diameter",
+   "name": "DIAMETER",
+   "aliases": [],
+   "desc": "Diameter",
+   "kind": "act",
+   "where": [
+    "Drafting › Constraints"
+   ],
+   "keys": null,
+   "anchor": "act-con-diameter"
+  },
+  {
    "id": "act:bim:dimang",
    "name": "DIMANGULAR",
    "aliases": [],
@@ -734,6 +917,30 @@
    ],
    "keys": null,
    "anchor": "act-bim-dimang"
+  },
+  {
+   "id": "cmd:DIMBASELINE",
+   "name": "DIMBASELINE",
+   "aliases": [
+    "DBA"
+   ],
+   "desc": "Dimensions from the first point of the last linear dimension",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DIMBASELINE"
+  },
+  {
+   "id": "cmd:DIMCONTINUE",
+   "name": "DIMCONTINUE",
+   "aliases": [
+    "DCO"
+   ],
+   "desc": "Dimensions chained from the last linear dimension",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DIMCONTINUE"
   },
   {
    "id": "act:bim:dimdia",
@@ -763,6 +970,18 @@
    "anchor": "cmd-DIMLINEAR"
   },
   {
+   "id": "cmd:DIMORDINATE",
+   "name": "DIMORDINATE",
+   "aliases": [
+    "DOR"
+   ],
+   "desc": "The X or Y of a point from the origin",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DIMORDINATE"
+  },
+  {
    "id": "act:bim:dimrad",
    "name": "DIMRADIUS",
    "aliases": [],
@@ -775,12 +994,28 @@
    "anchor": "act-bim-dimrad"
   },
   {
+   "id": "cmd:DIMSTYLE",
+   "name": "DIMSTYLE",
+   "aliases": [
+    "D",
+    "DST",
+    "DDIM"
+   ],
+   "desc": "The dimension style: text, arrows, precision, spacing",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DIMSTYLE"
+  },
+  {
    "id": "cmd:DIST",
    "name": "DIST",
    "aliases": [
-    "DI"
+    "DI",
+    "MEASUREGEOM",
+    "MEA"
    ],
-   "desc": "Measure distance",
+   "desc": "Measure the distance and angle between two points, leaving nothing in the drawing",
    "kind": "cmd",
    "where": [],
    "keys": null,
@@ -826,6 +1061,31 @@
    "anchor": "cmd-DOCS"
   },
   {
+   "id": "cmd:DONUT",
+   "name": "DONUT",
+   "aliases": [
+    "DO"
+   ],
+   "desc": "Donut",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DONUT"
+  },
+  {
+   "id": "cmd:DONUT",
+   "name": "DONUT",
+   "aliases": [
+    "DO",
+    "DOUGHNUT"
+   ],
+   "desc": "Filled rings and dots",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DONUT"
+  },
+  {
    "id": "cmd:DOOR",
    "name": "DOOR",
    "aliases": [
@@ -840,6 +1100,42 @@
    "anchor": "cmd-DOOR"
   },
   {
+   "id": "cmd:DRAFTANGLE",
+   "name": "DRAFTANGLE",
+   "aliases": [
+    "TAPER"
+   ],
+   "desc": "Tilt the sides of a solid by a draft angle",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DRAFTANGLE"
+  },
+  {
+   "id": "cmd:DRAWORDER",
+   "name": "DRAWORDER",
+   "aliases": [
+    "DR"
+   ],
+   "desc": "Bring to front or send to back",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-DRAWORDER"
+  },
+  {
+   "id": "act:m:dup",
+   "name": "DUPLICATE",
+   "aliases": [],
+   "desc": "Duplicate",
+   "kind": "act",
+   "where": [
+    "Drafting › Modify"
+   ],
+   "keys": null,
+   "anchor": "act-m-dup"
+  },
+  {
    "id": "cmd:ELEVATIONMAP",
    "name": "ELEVATIONMAP",
    "aliases": [
@@ -851,6 +1147,18 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-ELEVATIONMAP"
+  },
+  {
+   "id": "cmd:ELLIPSE",
+   "name": "ELLIPSE",
+   "aliases": [
+    "EL"
+   ],
+   "desc": "Draw an ellipse",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-ELLIPSE"
   },
   {
    "id": "act:ellipsoid",
@@ -909,6 +1217,33 @@
    "anchor": "cmd-EXCLUSIONS"
   },
   {
+   "id": "cmd:EXPLODE",
+   "name": "EXPLODE",
+   "aliases": [
+    "X"
+   ],
+   "desc": "Explode into segments",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-EXPLODE"
+  },
+  {
+   "id": "cmd:EXPORTDWG",
+   "name": "EXPORTDWG",
+   "aliases": [
+    "DWGOUT",
+    "SAVEDWG"
+   ],
+   "desc": "Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg",
+   "kind": "cmd",
+   "where": [
+    "Manage › Export"
+   ],
+   "keys": null,
+   "anchor": "cmd-EXPORTDWG"
+  },
+  {
    "id": "act:m:exportdxf",
    "name": "EXPORTDXF",
    "aliases": [],
@@ -945,6 +1280,18 @@
    "anchor": "act-m-exportpng"
   },
   {
+   "id": "cmd:EXPORTSTEP",
+   "name": "EXPORTSTEP",
+   "aliases": [
+    "STEPOUT"
+   ],
+   "desc": "Export solids as a STEP file",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-EXPORTSTEP"
+  },
+  {
    "id": "act:m:exportsvg",
    "name": "EXPORTSVG",
    "aliases": [],
@@ -969,6 +1316,18 @@
    ],
    "keys": null,
    "anchor": "cmd-EXTEND"
+  },
+  {
+   "id": "cmd:EXTRUDE",
+   "name": "EXTRUDE",
+   "aliases": [
+    "EXT"
+   ],
+   "desc": "Extrude closed sketches into true solids (OpenCASCADE)",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-EXTRUDE"
   },
   {
    "id": "act:bim:famimport",
@@ -1007,6 +1366,16 @@
    ],
    "keys": null,
    "anchor": "cmd-FILLET"
+  },
+  {
+   "id": "cmd:FILLETEDGE",
+   "name": "FILLETEDGE",
+   "aliases": [],
+   "desc": "Round the edges of a solid",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-FILLETEDGE"
   },
   {
    "id": "cmd:FINDADDRESS",
@@ -1162,6 +1531,16 @@
    "anchor": "act-con-perpendicular"
   },
   {
+   "id": "cmd:GCPOINTONARC",
+   "name": "GCPOINTONARC",
+   "aliases": [],
+   "desc": "Constraint: a point on an arc of the selected sketch",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-GCPOINTONARC"
+  },
+  {
    "id": "act:con:pointonline",
    "name": "GCPOINTONLINE",
    "aliases": [],
@@ -1196,6 +1575,16 @@
    ],
    "keys": null,
    "anchor": "act-con-symmetric_pt"
+  },
+  {
+   "id": "cmd:GCTANGENT",
+   "name": "GCTANGENT",
+   "aliases": [],
+   "desc": "Constraint: a line tangent to an arc of the selected sketch",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-GCTANGENT"
   },
   {
    "id": "act:con:vertical",
@@ -1372,6 +1761,16 @@
    "anchor": "cmd-HISTORY"
   },
   {
+   "id": "cmd:ID",
+   "name": "ID",
+   "aliases": [],
+   "desc": "Show the coordinates of a point",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-ID"
+  },
+  {
    "id": "cmd:IFCIN",
    "name": "IFCIN",
    "aliases": [
@@ -1384,6 +1783,22 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-IFCIN"
+  },
+  {
+   "id": "cmd:IFCOUT",
+   "name": "IFCOUT",
+   "aliases": [
+    "EXPORTIFC",
+    "SAVEIFC",
+    "SAVEASIFC"
+   ],
+   "desc": "Export the model shown as an IFC4 file through IfcOpenShell: levels as storeys, walls, floors, doors, windows and columns as IFC elements, everything else with its shape and class",
+   "kind": "cmd",
+   "where": [
+    "Manage › Export"
+   ],
+   "keys": null,
+   "anchor": "cmd-IFCOUT"
   },
   {
    "id": "act:bim:importcad",
@@ -1428,13 +1843,25 @@
    "aliases": [
     "J"
    ],
-   "desc": "Join two colinear walls into one",
+   "desc": "Join lines end to end into polylines, or two walls into one",
    "kind": "cmd",
    "where": [
     "Modify › Modify"
    ],
    "keys": null,
    "anchor": "cmd-JOIN"
+  },
+  {
+   "id": "cmd:JOINT",
+   "name": "JOINT",
+   "aliases": [
+    "ASSEMBLYJOINT"
+   ],
+   "desc": "Join two parts: fixed, a hinge or a slider (the base first)",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-JOINT"
   },
   {
    "id": "act:bim:joinwalls",
@@ -1489,6 +1916,78 @@
    "anchor": "cmd-LAYER"
   },
   {
+   "id": "cmd:LAYERP",
+   "name": "LAYERP",
+   "aliases": [
+    "LAYP"
+   ],
+   "desc": "Undo the last change to the layer settings",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYERP"
+  },
+  {
+   "id": "cmd:LAYFRZ",
+   "name": "LAYFRZ",
+   "aliases": [],
+   "desc": "Freeze the layers of the selected objects",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYFRZ"
+  },
+  {
+   "id": "cmd:LAYISO",
+   "name": "LAYISO",
+   "aliases": [],
+   "desc": "Isolate the layers of the selected objects: every other layer off",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYISO"
+  },
+  {
+   "id": "cmd:LAYLCK",
+   "name": "LAYLCK",
+   "aliases": [],
+   "desc": "Lock the layers of the selected objects",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYLCK"
+  },
+  {
+   "id": "cmd:LAYMCUR",
+   "name": "LAYMCUR",
+   "aliases": [],
+   "desc": "Make the selected object's layer current",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYMCUR"
+  },
+  {
+   "id": "cmd:LAYOFF",
+   "name": "LAYOFF",
+   "aliases": [],
+   "desc": "Turn off the layers of the selected objects",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYOFF"
+  },
+  {
+   "id": "cmd:LAYON",
+   "name": "LAYON",
+   "aliases": [],
+   "desc": "Turn every layer on",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYON"
+  },
+  {
    "id": "cmd:LAYOUT",
    "name": "LAYOUT",
    "aliases": [
@@ -1501,6 +2000,36 @@
    ],
    "keys": null,
    "anchor": "cmd-LAYOUT"
+  },
+  {
+   "id": "cmd:LAYTHW",
+   "name": "LAYTHW",
+   "aliases": [],
+   "desc": "Thaw every layer",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYTHW"
+  },
+  {
+   "id": "cmd:LAYULK",
+   "name": "LAYULK",
+   "aliases": [],
+   "desc": "Unlock every layer",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYULK"
+  },
+  {
+   "id": "cmd:LAYUNISO",
+   "name": "LAYUNISO",
+   "aliases": [],
+   "desc": "Put back the layers LAYISO turned off",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LAYUNISO"
   },
   {
    "id": "cmd:LEADER",
@@ -1568,6 +2097,19 @@
    "anchor": "act-bim-linkifc"
   },
   {
+   "id": "cmd:LIST",
+   "name": "LIST",
+   "aliases": [
+    "LI",
+    "LS"
+   ],
+   "desc": "List the selected objects' properties and sizes",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LIST"
+  },
+  {
    "id": "cmd:LOAD",
    "name": "LOAD",
    "aliases": [
@@ -1607,6 +2149,16 @@
    "anchor": "cmd-LODCHECK"
   },
   {
+   "id": "cmd:LOFT",
+   "name": "LOFT",
+   "aliases": [],
+   "desc": "A solid through closed sketches at different heights",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-LOFT"
+  },
+  {
    "id": "cmd:MAP",
    "name": "MAP",
    "aliases": [
@@ -1619,6 +2171,43 @@
    ],
    "keys": null,
    "anchor": "cmd-MAP"
+  },
+  {
+   "id": "cmd:MASSPROP",
+   "name": "MASSPROP",
+   "aliases": [],
+   "desc": "Area, centroid and moments of inertia of the selected closed outlines",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-MASSPROP"
+  },
+  {
+   "id": "cmd:MATCHPROP",
+   "name": "MATCHPROP",
+   "aliases": [
+    "MA",
+    "PAINTER"
+   ],
+   "desc": "Copy one object's properties to others",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-MATCHPROP"
+  },
+  {
+   "id": "cmd:MATERIALS",
+   "name": "MATERIALS",
+   "aliases": [
+    "MAT",
+    "MATBROWSEROPEN",
+    "RMAT"
+   ],
+   "desc": "The material library: cards, FreeCAD .FCMat import and export, assign",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-MATERIALS"
   },
   {
    "id": "cmd:MEASURE",
@@ -1645,6 +2234,30 @@
    "anchor": "cmd-MERGE"
   },
   {
+   "id": "cmd:MESHREPAIR",
+   "name": "MESHREPAIR",
+   "aliases": [
+    "MESHFIX"
+   ],
+   "desc": "Repair meshes: weld points, drop bad faces, turn faces outward, report holes",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-MESHREPAIR"
+  },
+  {
+   "id": "cmd:MESHTOSOLID",
+   "name": "MESHTOSOLID",
+   "aliases": [
+    "CONVTOSOLID"
+   ],
+   "desc": "Make closed meshes true solids (OpenCASCADE)",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-MESHTOSOLID"
+  },
+  {
    "id": "cmd:MIRROR",
    "name": "MIRROR",
    "aliases": [
@@ -1669,6 +2282,18 @@
    "anchor": "cmd-MODEL"
   },
   {
+   "id": "cmd:MOVE",
+   "name": "MOVE",
+   "aliases": [
+    "M"
+   ],
+   "desc": "Move selection",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-MOVE"
+  },
+  {
    "id": "cmd:MSPACE",
    "name": "MSPACE",
    "aliases": [
@@ -1687,7 +2312,7 @@
     "T",
     "MT"
    ],
-   "desc": "Text box",
+   "desc": "Multiline text, with its height and rotation",
    "kind": "cmd",
    "where": [
     "Drafting › Dimension"
@@ -1749,18 +2374,45 @@
    "anchor": "cmd-ORTHO"
   },
   {
+   "id": "cmd:OSMODE",
+   "name": "OSMODE",
+   "aliases": [
+    "F3"
+   ],
+   "desc": "Toggle object snap",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-OSMODE"
+  },
+  {
    "id": "cmd:OSNAP",
    "name": "OSNAP",
    "aliases": [
-    "OS"
+    "OS",
+    "DSETTINGS",
+    "DS",
+    "SE"
    ],
-   "desc": "Toggle object snap",
+   "desc": "Object snap and polar tracking settings",
    "kind": "cmd",
    "where": [],
    "keys": [
     "F3"
    ],
    "anchor": "cmd-OSNAP"
+  },
+  {
+   "id": "cmd:OVERKILL",
+   "name": "OVERKILL",
+   "aliases": [
+    "OV"
+   ],
+   "desc": "Delete duplicate lines and repeated vertices",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-OVERKILL"
   },
   {
    "id": "act:p:pad",
@@ -1840,6 +2492,28 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-POINT"
+  },
+  {
+   "id": "act:con:pointonarc",
+   "name": "POINTONARC",
+   "aliases": [],
+   "desc": "Point on Arc",
+   "kind": "act",
+   "where": [
+    "Drafting › Constraints"
+   ],
+   "keys": null,
+   "anchor": "act-con-pointonarc"
+  },
+  {
+   "id": "cmd:POLAR",
+   "name": "POLAR",
+   "aliases": [],
+   "desc": "Toggle polar tracking (F10)",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-POLAR"
   },
   {
    "id": "cmd:POLYGON",
@@ -1945,6 +2619,31 @@
    "anchor": "cmd-PSPACE"
   },
   {
+   "id": "cmd:QUICKCALC",
+   "name": "QUICKCALC",
+   "aliases": [
+    "QC",
+    "CAL"
+   ],
+   "desc": "A calculator",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-QUICKCALC"
+  },
+  {
+   "id": "act:con:radius",
+   "name": "RADIUS",
+   "aliases": [],
+   "desc": "Radius",
+   "kind": "act",
+   "where": [
+    "Drafting › Constraints"
+   ],
+   "keys": null,
+   "anchor": "act-con-radius"
+  },
+  {
    "id": "cmd:RAINFLOW",
    "name": "RAINFLOW",
    "aliases": [
@@ -2027,6 +2726,44 @@
    "anchor": "cmd-RENDER"
   },
   {
+   "id": "cmd:REVCLOUD",
+   "name": "REVCLOUD",
+   "aliases": [
+    "RC"
+   ],
+   "desc": "Draw a revision cloud round a rectangle",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-REVCLOUD"
+  },
+  {
+   "id": "cmd:REVIEW",
+   "name": "REVIEW",
+   "aliases": [
+    "IFCREVIEW",
+    "REVIEWIFC",
+    "VIEWIFC"
+   ],
+   "desc": "Review IFC models with That Open, without importing them: several files at once, select for IFC data, section planes, length and area, hide and isolate, storeys and classes, then Import",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-REVIEW"
+  },
+  {
+   "id": "cmd:REVOLVE",
+   "name": "REVOLVE",
+   "aliases": [
+    "REV"
+   ],
+   "desc": "Revolve a closed sketch about an axis",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-REVOLVE"
+  },
+  {
    "id": "cmd:ROOF",
    "name": "ROOF",
    "aliases": [
@@ -2100,10 +2837,9 @@
    "id": "cmd:SAVE",
    "name": "SAVE",
    "aliases": [
-    "QSAVE",
-    "SAVEAS"
+    "QSAVE"
    ],
-   "desc": "Save this project as a file",
+   "desc": "Save this project to its file",
    "kind": "cmd",
    "where": [
     "Manage › Project"
@@ -2113,6 +2849,20 @@
     "S"
    ],
    "anchor": "cmd-SAVE"
+  },
+  {
+   "id": "cmd:SAVEAS",
+   "name": "SAVEAS",
+   "aliases": [],
+   "desc": "Save this project to a new file, plain or compressed",
+   "kind": "cmd",
+   "where": [],
+   "keys": [
+    "Ctrl",
+    "Shift",
+    "S"
+   ],
+   "anchor": "cmd-SAVEAS"
   },
   {
    "id": "act:bim:saveview",
@@ -2191,6 +2941,29 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-SELECTALL"
+  },
+  {
+   "id": "cmd:SHEETLAYOUT",
+   "name": "SHEETLAYOUT",
+   "aliases": [
+    "OPENASLAYOUT",
+    "SHEETTOLAYOUT"
+   ],
+   "desc": "Open the sheet on screen as a layout in the board editor: its viewports become map frames, it prints as one vector page",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-SHEETLAYOUT"
+  },
+  {
+   "id": "cmd:SHELL",
+   "name": "SHELL",
+   "aliases": [],
+   "desc": "Hollow a solid, its top open",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-SHELL"
   },
   {
    "id": "cmd:SHORTCUTS",
@@ -2328,6 +3101,54 @@
    "anchor": "cmd-SOLAR"
   },
   {
+   "id": "cmd:SOLIDINTERSECT",
+   "name": "SOLIDINTERSECT",
+   "aliases": [
+    "INTERSECTSOLID"
+   ],
+   "desc": "Keep where the solids overlap",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-SOLIDINTERSECT"
+  },
+  {
+   "id": "cmd:SOLIDPATTERN",
+   "name": "SOLIDPATTERN",
+   "aliases": [
+    "PATTERN"
+   ],
+   "desc": "Linear, polar or mirrored copies joined into a solid",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-SOLIDPATTERN"
+  },
+  {
+   "id": "cmd:SOLIDSUBTRACT",
+   "name": "SOLIDSUBTRACT",
+   "aliases": [
+    "SUBTRACTSOLID"
+   ],
+   "desc": "Cut the other solids out of the first",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-SOLIDSUBTRACT"
+  },
+  {
+   "id": "cmd:SOLIDUNION",
+   "name": "SOLIDUNION",
+   "aliases": [
+    "UNIONSOLID"
+   ],
+   "desc": "Join solids made by the solid tools",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-SOLIDUNION"
+  },
+  {
    "id": "act:sphere",
    "name": "SPHERE",
    "aliases": [],
@@ -2352,6 +3173,19 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-SPOTELEV"
+  },
+  {
+   "id": "cmd:SPREADSHEET",
+   "name": "SPREADSHEET",
+   "aliases": [
+    "SHEETCALC",
+    "PARAMSHEET"
+   ],
+   "desc": "A spreadsheet whose cells read and drive the model (FreeCAD's Spreadsheet)",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-SPREADSHEET"
   },
   {
    "id": "cmd:STAIR",
@@ -2393,6 +3227,30 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-STATION"
+  },
+  {
+   "id": "cmd:STRETCH",
+   "name": "STRETCH",
+   "aliases": [
+    "S"
+   ],
+   "desc": "Stretch what a crossing window catches",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-STRETCH"
+  },
+  {
+   "id": "cmd:STYLE",
+   "name": "STYLE",
+   "aliases": [
+    "ST"
+   ],
+   "desc": "The text style: font and the height of new text",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-STYLE"
   },
   {
    "id": "act:b:cut",
@@ -2485,6 +3343,16 @@
    "anchor": "cmd-SURVEYCHECK"
   },
   {
+   "id": "cmd:SWEEP",
+   "name": "SWEEP",
+   "aliases": [],
+   "desc": "Sweep a closed sketch along an open one into a solid",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-SWEEP"
+  },
+  {
    "id": "act:bim:syncclones",
    "name": "SYNCCLONES",
    "aliases": [],
@@ -2509,6 +3377,18 @@
    ],
    "keys": null,
    "anchor": "cmd-TAGALLROOMS"
+  },
+  {
+   "id": "act:con:tangent",
+   "name": "TANGENT",
+   "aliases": [],
+   "desc": "Tangent",
+   "kind": "act",
+   "where": [
+    "Drafting › Constraints"
+   ],
+   "keys": null,
+   "anchor": "act-con-tangent"
   },
   {
    "id": "cmd:TERRAINANALYSISOFF",
@@ -2539,15 +3419,28 @@
    "id": "cmd:TEXT",
    "name": "TEXT",
    "aliases": [
-    "DT"
+    "DT",
+    "DTEXT"
    ],
-   "desc": "Text box",
+   "desc": "Text, with its height and rotation",
    "kind": "cmd",
    "where": [
     "Drafting › Dimension"
    ],
    "keys": null,
    "anchor": "cmd-TEXT"
+  },
+  {
+   "id": "cmd:THICKNESS",
+   "name": "THICKNESS",
+   "aliases": [
+    "THICKEN"
+   ],
+   "desc": "Hollow a solid, the top, the bottom or both open",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-THICKNESS"
   },
   {
    "id": "act:bim:titleblock",
@@ -2734,6 +3627,19 @@
    "anchor": "act-v-iso"
   },
   {
+   "id": "cmd:VIEWBASE",
+   "name": "VIEWBASE",
+   "aliases": [
+    "TECHDRAW",
+    "SOLIDVIEWS"
+   ],
+   "desc": "Drawing views of solids: front, top, right, isometric, hidden lines exact",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-VIEWBASE"
+  },
+  {
    "id": "act:v:front",
    "name": "VIEWFRONT",
    "aliases": [],
@@ -2780,6 +3686,22 @@
    ],
    "keys": null,
    "anchor": "act-v-top"
+  },
+  {
+   "id": "cmd:WALK",
+   "name": "WALK",
+   "aliases": [
+    "WALKTHROUGH",
+    "FIRSTPERSON",
+    "WALKMODE"
+   ],
+   "desc": "Walk through the model as a person: walls stop you, stairs a code allows you climb; V third person, F fly, Esc to leave",
+   "kind": "cmd",
+   "where": [
+    "View › Create"
+   ],
+   "keys": null,
+   "anchor": "cmd-WALK"
   },
   {
    "id": "cmd:WALKTIMES",
@@ -2850,6 +3772,28 @@
    "anchor": "cmd-WINDOW"
   },
   {
+   "id": "cmd:WIPEOUT",
+   "name": "WIPEOUT",
+   "aliases": [],
+   "desc": "Mask what is under an area with the background",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-WIPEOUT"
+  },
+  {
+   "id": "cmd:XATTACH",
+   "name": "XATTACH",
+   "aliases": [
+    "XA"
+   ],
+   "desc": "Attach a DXF or DWG drawing as a reference",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-XATTACH"
+  },
+  {
    "id": "cmd:XLINE",
    "name": "XLINE",
    "aliases": [
@@ -2860,6 +3804,19 @@
    "where": [],
    "keys": null,
    "anchor": "cmd-XLINE"
+  },
+  {
+   "id": "cmd:XREF",
+   "name": "XREF",
+   "aliases": [
+    "XR",
+    "EXTERNALREFERENCES"
+   ],
+   "desc": "The attached drawings: reload, detach",
+   "kind": "cmd",
+   "where": [],
+   "keys": null,
+   "anchor": "cmd-XREF"
   },
   {
    "id": "cmd:ZONING",
@@ -3080,8 +4037,18 @@
       "S"
      ],
      "alt": false,
-     "label": "Export the project file",
+     "label": "Save the project to its file",
      "cmd": "SAVE"
+    },
+    {
+     "keys": [
+      "Ctrl",
+      "Shift",
+      "S"
+     ],
+     "alt": false,
+     "label": "Save the project to a new file",
+     "cmd": "SAVEAS"
     },
     {
      "keys": [

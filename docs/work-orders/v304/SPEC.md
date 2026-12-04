@@ -22,8 +22,10 @@ Implementation target: local `main`. Written by Claude, 2026-11-24.
 
 ## 2. What it does for the user
 
-Nothing visible yet: V304 gives the rendered view a WeatherState from live data, and V305 draws it (the sky, fog, wet
-surfaces). Claude's C-13 adds the fetch, the consent (W2), the credits (W7) and storage with the project.
+Nothing visible yet: V304 gives the rendered view a WeatherState for the sun view's selected moment, and V305 draws it
+(the sky, fog, wet surfaces). Claude's C-13 adds the fetch, the consent (W2), the credits (W7) and storage with the
+project. The forecast serves the current and next 24 hours; an older moment uses a cached, one-day Open-Meteo archive
+answer. A future moment outside that window, or unavailable data, uses the selected sky preset.
 
 ## 3. The pieces
 
@@ -92,9 +94,11 @@ may use an earlier one of this file, as its task says. "A number" means `typeof 
 
 ## 6. Order of the work
 
-WO-01 to WO-12 in order. Then Claude: **C-13** the wiring: a fetch only while the rendered view is open, visible and
-"Live weather" is on, after a one-time consent per project (W2); the answer kept with the project; a 429's Retry-After
-stored as cache.retryAt; one live request to confirm the parameters answer (the research's machine was rate-limited);
+WO-01 to WO-12 in order. Then Claude: **C-13** the wiring: requests only while the rendered view is open, visible and
+"Live weather" is on, after a one-time consent per project (W2); forecast sampling at the studied moment when it is
+within two hours behind or 24 hours ahead; a one-day archive request, keyed by UTC date, for an older moment; no
+forecast request for a future moment outside that window; answers kept with the project; a 429's Retry-After stored as
+cache.retryAt; one live forecast request to confirm the parameters answer (the research's machine was rate-limited);
 the state blended each frame (tau 20 s for clouds and fog, 5 s for rain); the credit "Weather data by Open-Meteo.com"
 with its link while live weather is on (W7); MET Norway left off until the owner accepts its terms (W8); then the tests
 to `tests/unit/`, `npm run modules`, the build and the records. V305 draws the state (the sky, fog, wet surfaces).

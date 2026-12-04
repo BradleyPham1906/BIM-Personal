@@ -13,6 +13,12 @@ Libraries pinned in this work are cc-dwg (V252), OpenCASCADE through replicad (V
 (V270, IGES). Still open from those lists: IGES export (no writer in either OpenCASCADE build); joints
 beyond fixed, vertical hinge and slider; and Make2D on meshes (v189, Cline's). Next: the queue as before.
 
+2026-12-04: V304 complete. WO-01 to WO-12 are shipped and audited (`docs/work-orders/v304/GATE-LOG.md`);
+C-13 adds the consented Open-Meteo feed, project cache, retry handling, selected-time forecast/archive routing,
+WeatherState blending and Properties credit. MET Norway remains off pending the owner's acceptance of its terms.
+V304 provides the data state; V305 draws it. Checks: 12/12 V304 acceptance cases, 563/563 unit tests,
+`npm run check`, the two-case browser check, and one live Open-Meteo request at synthetic coordinates (0, 0), HTTP 200.
+
 ## Repository restructure (2026-11-07)
 
 The engine's 196 files are ES modules (imports and exports written by `tools/engine_modules.cjs`);

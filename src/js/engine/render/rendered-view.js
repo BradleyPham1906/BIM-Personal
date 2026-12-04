@@ -1,4 +1,9 @@
 import { A3D, el } from '../core/state.js';
+import { bimSunNow } from '../site/sun-position.js';
+import {
+  bimWxArchiveSample, bimWxArchiveUrl, bimWxBlend, bimWxBlendState, bimWxDue, bimWxSample, bimWxSource,
+  bimWxState, bimWxUrl
+} from '../weather/weather-state.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropRow } from '../properties/palette.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -11,6 +16,7 @@ import { bimRvBuild, bimRvCamera, bimRvPlan, bimRvReach, bimRvSun } from './rend
 import { A3D_BENCH } from './webgpu.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_WALK } from '../walk/walk-mode.js';
+import { saveSoon } from '../bim/region-regenerate.js';
 import { bimShadowGround } from '../site/shadows.js';
 import { a3dToast } from '../bim/csg-booleans.js';
 import { cvScale } from '../ui/canvas-size.js';
@@ -40,7 +46,8 @@ import { cvScale } from '../ui/canvas-size.js';
      around the walker (the shadow camera follows the focus, the walker's eyes); still for 300 ms, the passes are added */
   var BIM_RV_WALK_REACH=25,BIM_RV_WALK_STILL_MS=300;
   var A3D_RV={on:false,st:'idle',err:'',T:null,core:null,cv:null,sig:'',done:0,want:64,raf:0,per:1,last:0,stillAt:0,
-    load:null,hold:false,drew:false,set:null,sun:null,sky:null,info:null};
+    load:null,hold:false,drew:false,set:null,sun:null,sky:null,info:null,weather:null,weatherRaf:0,weatherLast:0,
+    weatherFetch:false,weatherSource:'',weatherError:''};
   /* the view's settings, this browser's: the sky, the ground, the edges, the quality */
   function bimRvSettings(){
     if(A3D_RV.set)return A3D_RV.set;
@@ -127,14 +134,14 @@ import { cvScale } from '../ui/canvas-size.js';
     if(!R.core)return;
     R.core=null;   /* its context is gone: nothing to give back */
     bimRvDrop();
-    R.on=false;R.err='the graphics context was lost';
+    R.on=false;R.err='the graphics context was lost';bimRvWeatherStop();
     console.warn('[BIM] Rendered view: the graphics context was lost; the shaded view is back.');
     a3dToast('The rendered view lost its graphics context. The shaded view is back.');
     setTimeout(function(){if(A3D.on)paint();refreshProps();},0);
   }
   function bimRvFail(e){
     var R=A3D_RV,s=String(e&&e.message||e);
-    R.on=false;R.err=s;
+    R.on=false;R.err=s;bimRvWeatherStop();
     console.warn('[BIM] Rendered view stopped: '+s,e);
     a3dToast('The rendered view stopped: '+s+'. The shaded view is back.');
     bimRvDrop();
@@ -220,18 +227,149 @@ import { cvScale } from '../ui/canvas-size.js';
     var e=document.querySelector('[data-rvstate]');
     if(e)e.textContent=bimRvStateText();
   }
+  /* __acad3dV304: consented live weather feeds the WeatherState; V305 draws it */
+  function bimRvWeatherSummary(){
+    var site=A3D.site||{},cache=site.weather||{};
+    if(!site.liveWeather)return 'Off';
+    if(!site.sun||typeof site.sun.lat!=='number'||!isFinite(site.sun.lat)||site.sun.lat < -90||site.sun.lat > 90||
+        typeof site.sun.lon!=='number'||!isFinite(site.sun.lon)||site.sun.lon < -180||site.sun.lon > 180)
+      return 'Set valid site latitude and longitude first';
+    if(A3D_RV.weatherError)return A3D_RV.weatherError+'; using '+(A3D_RV.weatherSource||'the sky preset');
+    return A3D_RV.weatherSource||(cache.answer?'Using saved weather':'Waiting for Open-Meteo');
+  }
+  function bimRvWeatherTell(){
+    var e=document.querySelector('[data-rvweather]');
+    if(e)e.textContent=bimRvWeatherSummary();
+  }
+  function bimRvWeatherStop(){
+    var R=A3D_RV;
+    if(R.weatherRaf){cancelAnimationFrame(R.weatherRaf);R.weatherRaf=0;}
+    R.weatherLast=0;
+  }
+  function bimRvWeatherFail(cache,error){
+    var R=A3D_RV,now=Date.now(),message=String(error&&error.message||error);
+    if(typeof cache.retryAt!=='number'||cache.retryAt<=now)cache.retryAt=now+3600000;
+    cache.error=message;cache.source=cache.answer?'open-meteo':'preset';
+    R.weatherError=message;
+    console.warn('[BIM] Live weather is unavailable: '+message,error);
+    a3dToast('Live weather: '+message+'; using '+cache.source);
+    saveSoon();bimRvWeatherTell();
+  }
+  function bimRvWeatherFetchRecord(cache,url,archive){
+    var R=A3D_RV,request;
+    if(!url||R.weatherFetch)return false;
+    R.weatherFetch=true;
+    if(cache.answer)cache.source='open-meteo';
+    try{request=fetch(url);}catch(eF){R.weatherFetch=false;bimRvWeatherFail(cache,eF);return false;}
+    request.then(function(response){
+      if(response.status===429){
+        var retry=response.headers&&response.headers.get('Retry-After'),seconds=Number(retry),date,now=Date.now();
+        if(retry!==null&&retry!==''&&isFinite(seconds))cache.retryAt=now+Math.max(0,seconds)*1000;
+        else{date=retry?Date.parse(retry):NaN;cache.retryAt=isFinite(date)&&date>now?date:now+3600000;}
+        throw new Error('Open-Meteo rate limited this request');
+      }
+      if(!response.ok)throw new Error('Open-Meteo returned HTTP '+response.status);
+      return response.json();
+    }).then(function(data){
+      var time=data&&(archive?data.hourly&&data.hourly.time:data.minutely_15&&data.minutely_15.time);
+      if(!Array.isArray(time)||!time.length)
+        throw new Error(archive?'Open-Meteo returned no hourly archive':'Open-Meteo returned no 15-minute forecast');
+      cache.answer=data;cache.fetchedAt=Date.now();cache.source='open-meteo';cache.error='';
+      delete cache.retryAt;
+      R.weatherError='';R.weatherSource='open-meteo';
+      saveSoon();bimRvWeatherTell();
+    }).catch(function(eW){try{bimRvWeatherFail(cache,eW);}finally{R.weatherFetch=false;}}).then(function(){R.weatherFetch=false;});
+    return true;
+  }
+  function bimRvWeatherFetch(cache,lat,lon){
+    if(cache.answer)cache.source='open-meteo';
+    return bimRvWeatherFetchRecord(cache,bimWxUrl(lat,lon),false);
+  }
+  function bimRvWeatherArchiveFetch(cache,lat,lon,date){
+    return bimRvWeatherFetchRecord(cache,bimWxArchiveUrl(lat,lon,date),true);
+  }
+  function bimRvWeatherMoment(){
+    var sun=bimSunNow(),st=sun&&sun.settings,dm,tm,ms,tz;
+    if(!sun||sun.missing||!st||st.trial||typeof sun.tzUsed!=='number'||!isFinite(sun.tzUsed))return null;
+    dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(st.date||''));
+    tm=/^(\d{1,2}):(\d{2})/.exec(String(st.time||''));
+    if(!dm||!tm)return null;
+    tz=sun.tzUsed;
+    ms=Date.UTC(+dm[1],+dm[2]-1,+dm[3],+tm[1],+tm[2])-tz*3600000;
+    if(!isFinite(ms))return null;
+    return {ms:ms,date:new Date(ms).toISOString().slice(0,10)};
+  }
+  function bimRvWeatherFrame(frameMs){
+    var R=A3D_RV,site=A3D.site,cache,lat,lon,nowMs=Date.now(),moment,record,sample,target,dt,previous,source,oldSource,oldError;
+    R.weatherRaf=0;
+    if(!R.on||!site||!site.liveWeather)return;
+    oldSource=R.weatherSource;oldError=R.weatherError;
+    if(document.visibilityState==='visible'){
+      cache=site.weather||(site.weather={});
+      lat=site.sun&&site.sun.lat;lon=site.sun&&site.sun.lon;
+      if(typeof lat==='number'&&isFinite(lat)&&lat>=-90&&lat<=90&&typeof lon==='number'&&isFinite(lon)&&lon>=-180&&lon<=180){
+        moment=bimRvWeatherMoment();
+        record=null;sample=null;
+        if(!moment){R.weather=null;R.weatherSource='preset';R.weatherError='Set a valid site date, time and UTC offset';}
+        else if(moment.ms<=nowMs+86400000){
+          if(moment.ms>=nowMs-7200000){
+            record=cache;
+            if(bimWxDue(cache,nowMs)&&!R.weatherFetch)bimRvWeatherFetch(cache,lat,lon);
+            sample=cache.answer&&bimWxSample(cache.answer,moment.ms/1000);
+          }else{
+            cache.archive=cache.archive||{};
+            record=cache.archive[moment.date]||(cache.archive[moment.date]={});
+            if(!record.answer&&bimWxDue(record,nowMs)&&!R.weatherFetch)
+              bimRvWeatherArchiveFetch(record,lat,lon,moment.date);
+            sample=record.answer&&bimWxArchiveSample(record.answer,moment.ms/1000);
+          }
+        }else{R.weather=null;R.weatherSource='preset';R.weatherError='Selected time is outside the forecast window';}
+        if(sample){
+          target=bimWxState(sample,sample.stepHours);
+          dt=R.weatherLast?Math.max(0,(frameMs-R.weatherLast)/1000):0;
+          previous=R.weather;R.weather=bimWxBlendState(previous,target,dt,20);
+          if(previous)R.weather.precipIntensity=bimWxBlend(previous.precipIntensity,target.precipIntensity,dt,5);
+          source=bimWxSource({omOk:record.source==='open-meteo'&&(!record.retryAt||record.retryAt<=nowMs),cacheCovers:true});
+          R.weatherSource=source;R.weatherError=record.error||'';
+        }else if(record){R.weather=null;R.weatherSource=bimWxSource({hasNormals:false});R.weatherError=record.error||'';}
+      }else{R.weather=null;R.weatherSource='preset';R.weatherError='Set valid site latitude and longitude first';}
+      R.weatherLast=frameMs;
+    }
+    if(oldSource!==R.weatherSource||oldError!==R.weatherError)bimRvWeatherTell();
+    if(R.on&&site.liveWeather)R.weatherRaf=requestAnimationFrame(bimRvWeatherFrame);
+  }
+  function bimRvWeatherSet(on){
+    var site=A3D.site||(A3D.site={});
+    if(on&&!site.weatherConsent){
+      if(!window.confirm('Live weather sends this project site\'s latitude and longitude to Open-Meteo and stores its response with this project. The free API is for non-commercial use. See https://open-meteo.com/en/terms. Continue?')){
+        refreshProps();return false;
+      }
+      site.weatherConsent=true;
+    }
+    site.liveWeather=!!on;
+    if(on)bimRvWeatherStart();else bimRvWeatherStop();
+    saveSoon();refreshProps();
+    return true;
+  }
+  function bimRvWeatherStart(){
+    var R=A3D_RV;
+    if(!R.on||!A3D.site||!A3D.site.liveWeather||!A3D.site.weatherConsent||R.weatherRaf)return;
+    R.weatherLast=0;
+    R.weatherRaf=requestAnimationFrame(bimRvWeatherFrame);
+  }
   /* the view turned on or off; a promise of whether it is on */
   function bimRvSetOn(on){
     var R=A3D_RV;
     if(!on){
       R.on=false;R.drew=false;R.sig='';
       if(R.raf){cancelAnimationFrame(R.raf);R.raf=0;}
+      bimRvWeatherStop();
       if(A3D.on)paint();
       refreshProps();
       return Promise.resolve(false);
     }
     if(!A3D.on){a3dToast('Open the model (3D) first');return Promise.resolve(false);}
-    R.on=true;R.sig='';
+    R.on=true;R.sig='';bimRvWeatherStart();
     if(R.st!=='ready')a3dToast('Rendered view: loading three.js (about 750 KB, once)');
     refreshProps();
     return bimRvLoad().then(function(){
@@ -257,6 +395,7 @@ import { cvScale } from '../ui/canvas-size.js';
   /* Properties > View: the display, and the rendered view's settings while it is on */
   function bimRvProp(mk,mv){
     if(mk==='rendered'){bimRvSetOn(mv==='1');return true;}
+    if(mk==='rvweather')return bimRvWeatherSet(mv==='1');
     if(mk==='rvsky')return bimRvSetting('sky',mv);
     if(mk==='rvquality')return bimRvSetting('quality',mv);
     if(mk==='rvground')return bimRvSetting('ground',mv);
@@ -264,7 +403,7 @@ import { cvScale } from '../ui/canvas-size.js';
     return false;
   }
   function bimRvPropsHtml(){
-    var R=A3D_RV,s=bimRvSettings(),h,k,o='';
+    var R=A3D_RV,s=bimRvSettings(),site=A3D.site||{},h,k,o='';
     function two(key,on,a,b){
       return '<select data-propmodel="'+key+'"><option value="1"'+(on?' selected':'')+'>'+a+'</option><option value="0"'+(on?'':' selected')+'>'+b+'</option></select>';
     }
@@ -278,6 +417,11 @@ import { cvScale } from '../ui/canvas-size.js';
     h+=bimPropRow('Quality','<select data-propmodel="rvquality">'+o+'</select>');
     h+=bimPropRow('Ground',two('rvground',s.ground,'Shown','Hidden'));
     h+=bimPropRow('Edges',two('rvedges',s.edges,'Shown','Hidden'));
+    h+=bimPropRow('Live weather',two('rvweather',!!site.liveWeather,'On','Off'));
+    if(site.liveWeather){
+      h+=bimPropRow('Weather','<span class="a3d-pstatic" data-rvweather="1">'+bimEsc(bimRvWeatherSummary())+'</span>');
+      h+=bimPropRow('Credit','<a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>');
+    }
     h+=bimPropRow('Rendered','<span class="a3d-pstatic" data-rvstate="1">'+bimEsc(bimRvStateText())+'</span>');
     return h;
   }

@@ -120,6 +120,17 @@
       '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,snow_depth' +
       '&past_minutely_15=8&forecast_minutely_15=96&forecast_days=2&timeformat=unixtime&wind_speed_unit=ms';
   }
+  function bimWxArchiveUrl(lat, lon, date) {
+    var match;
+    if (typeof lat !== 'number' || !isFinite(lat) || lat < -90 || lat > 90 ||
+        typeof lon !== 'number' || !isFinite(lon) || lon < -180 || lon > 180 ||
+        typeof date !== 'string' || !(match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)) || +match[1] < 100 ||
+        new Date(Date.UTC(+match[1], +match[2] - 1, +match[3])).toISOString().slice(0, 10) !== date) return null;
+    return 'https://archive-api.open-meteo.com/v1/archive?latitude=' + String(Math.round(lat * 1e4) / 1e4) +
+      '&longitude=' + String(Math.round(lon * 1e4) / 1e4) + '&start_date=' + date + '&end_date=' + date +
+      '&hourly=precipitation,rain,snowfall,weather_code,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+      ',cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,snow_depth&timeformat=unixtime&wind_speed_unit=ms&timezone=GMT';
+  }
   function bimWxSample(resp, t) {
     var minute, times, i, hourly, hourTimes, h = -1, result;
     if (!resp || !resp.minutely_15 || typeof t !== 'number' || !isFinite(t)) return null;
@@ -160,6 +171,13 @@
       stepHours: 0.25 };
     return result;
   }
+  function bimWxArchiveSample(resp, t) {
+    var hourly = resp && resp.hourly, sample;
+    if (!hourly || !Array.isArray(hourly.time)) return null;
+    sample = bimWxSample({ minutely_15: hourly, hourly: hourly }, t);
+    if (sample) sample.stepHours = 1;
+    return sample;
+  }
   function bimWxDue(cache, nowMs) {
     if (cache && typeof cache.retryAt === 'number' && isFinite(cache.retryAt) && cache.retryAt > nowMs) return false;
     if (!cache || typeof cache.fetchedAt !== 'number' || !isFinite(cache.fetchedAt)) return true;
@@ -172,3 +190,7 @@
     if (o && o.hasNormals) return 'normals';
     return 'preset';
   }
+export {
+  bimWxArchiveSample, bimWxArchiveUrl, bimWxBlend, bimWxBlendState, bimWxDue, bimWxSample, bimWxSource,
+  bimWxState, bimWxUrl
+};

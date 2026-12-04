@@ -140,9 +140,14 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] C-13 [Claude] The wiring, consent, credits and records
+## [x] C-13 [Claude] The wiring, consent, credits and records
 
-- SPEC 6: the fetch while the rendered view is open, visible and live weather is on, after a one-time consent per
-  project (W2); the answer kept with the project; Retry-After; one live request to confirm the parameters; the state
-  blended each frame; the Open-Meteo credit (W7); MET Norway off until the owner accepts its terms (W8); the tests to
-  `tests/unit/`, `npm run modules`, the build, PIPELINE, the log and Notion.
+- SPEC 6: fetch while the rendered view is open, visible and live weather is on, after one-time project consent (W2);
+  sample the selected sun time from the forecast (up to two hours past and 24 hours ahead) or a cached UTC-day archive
+  for earlier moments, and use the sky preset outside that forecast window or when data is unavailable; save answers
+  with the project and honor Retry-After; blend each frame; show the Open-Meteo credit (W7); leave MET Norway off until
+  the owner accepts its terms (W8).
+- Tests: `tests/unit/weather.test.mjs`, `tests/e2e/bim_phase304_weather_check.py`, the V304 acceptance tests; `npm test`,
+  `npm run modules`, the build and `npm run check` pass. One live forecast request at synthetic coordinates (0, 0)
+  returned HTTP 200. PIPELINE and the engineering log are updated; Notion could not be updated because no authorized
+  connector was available.

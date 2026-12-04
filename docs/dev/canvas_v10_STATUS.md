@@ -17301,3 +17301,17 @@ refreshTree, `bim/classification.js` refreshLevels, `bim/bim-model.js` bimBldCom
 close. `tools/hub_report.mjs`, `npm run hub`; the test hook `window.__a3dHub`. Checks: V327 5 of 5, V322 12 of 12,
 V323 8 of 8, `npm test` 552 of 552.
 
+## Phase 304 (V304) - live weather data feed (2026-12-04)
+
+- Restored `weather/weather-state.js`: WMO 4677 mapping, precipitation, fog, cloud cover, WeatherState, blending,
+  wetness, Open-Meteo forecast and archive URLs/sampling, fetch cadence and source order. Weather samples follow the
+  selected sun time: forecast within two hours behind and 24 hours ahead; the UTC-day archive for older moments; the
+  selected sky preset outside the forecast window or when data is unavailable. The 12 shipped Cline work orders were
+  audited: all 12 match SPEC; no code fixes or reopenings.
+- C-13 in `render/rendered-view.js`: per-project consent and cached response, Open-Meteo fetch only while the rendered
+  view is on and the page visible, Retry-After handling, frame-rate blending, a Properties switch/status and linked
+  credit. MET Norway remains disabled until the owner accepts its terms. V304 supplies the state; V305 draws weather.
+- Checks: v304 acceptance 12/12; `npm test` 563/563; `npm run check` passed; `tests/e2e/bim_phase304_weather_check.py`
+  passed 2/2 with no console or page errors. One request at synthetic coordinates (0, 0) returned HTTP 200 with 104
+  15-minute samples and 48 hourly samples. Notion was not synced: no authorized Notion connector was available.
+
