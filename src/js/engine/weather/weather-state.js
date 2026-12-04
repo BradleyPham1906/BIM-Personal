@@ -58,3 +58,24 @@
       density: Math.max(0, Math.min(1, 0.3 + 0.6 * low)),
       overcast: Math.max(0, Math.min(1, (coverage - 0.6) / 0.4)) };
   }
+  function bimWxState(v, stepHours) {
+    var w, f, c, step, rate, intensity, snowy, windSpeed, windFrom, gust, snowDepth;
+    v = v || {};
+    step = typeof stepHours === 'number' && isFinite(stepHours) && stepHours > 0 ? stepHours : 1;
+    w = bimWxWmo(v.weather_code);
+    f = bimWxFog(v.visibility);
+    c = bimWxClouds(v);
+    rate = typeof v.precipitation === 'number' && isFinite(v.precipitation) && v.precipitation > 0 ? v.precipitation / step : 0;
+    intensity = Math.max(w.intensity * (rate > 0 || !w.known ? 1 : 0.6), bimWxRate(rate));
+    snowy = w.kind === 'snow' || (typeof v.snowfall === 'number' && isFinite(v.snowfall) && v.snowfall > 0 &&
+      !(typeof v.rain === 'number' && isFinite(v.rain) && v.rain > 0));
+    windSpeed = typeof v.wind_speed_10m === 'number' && isFinite(v.wind_speed_10m) ? v.wind_speed_10m : 0;
+    windFrom = typeof v.wind_direction_10m === 'number' && isFinite(v.wind_direction_10m) ? v.wind_direction_10m : 0;
+    gust = typeof v.wind_gusts_10m === 'number' && isFinite(v.wind_gusts_10m) ? v.wind_gusts_10m : windSpeed;
+    snowDepth = typeof v.snow_depth === 'number' && isFinite(v.snow_depth) ? v.snow_depth : 0;
+    return { cloudCoverage: c.coverage, cloudLow: c.low, cloudMid: c.mid, cloudHigh: c.high, cloudDensity: c.density,
+      overcast: c.overcast, vis: f.vis, fogSigma: f.sigma, fogExp2: f.exp2, fog: w.fog,
+      precipKind: intensity === 0 ? 'none' : snowy ? 'snow' : w.kind === 'none' ? 'rain' : w.kind,
+      precipIntensity: intensity, thunder: w.thunder, windSpeed: windSpeed, windFrom: windFrom, gust: gust,
+      snowCover: Math.max(0, Math.min(1, snowDepth / 0.05)), codeKnown: w.known };
+  }

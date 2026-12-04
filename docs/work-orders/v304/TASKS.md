@@ -60,7 +60,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimWxState`
+## [x] WO-05 [Cline] `bimWxState`
 
 - **It must:** SPEC 5 WO-05:`bimWxState(v, stepHours)`: the WeatherState of one sample v (Open-Meteo names) whose precipitation is the amount over stepHours (default 1 when not above 0): w = bimWxWmo(v.weather_code), f = bimWxFog(v.visibility), c = bimWxClouds(v); rate = v.precipitation / stepHours when a number above 0, else 0; intensity = max(w.intensity times (1 when rate > 0 or the code is unknown, else 0.6), bimWxRate(rate)); snowy when w.kind is 'snow', or v.snowfall > 0 and v.rain is not above 0. Returns {cloudCoverage, cloudLow, cloudMid, cloudHigh, cloudDensity, overcast (from c), vis, fogSigma, fogExp2 (from f), fog: w.fog, precipKind: 'none' when intensity is 0, else 'snow' when snowy, else 'rain' when w.kind is 'none', else w.kind; precipIntensity, thunder: w.thunder, windSpeed: v.wind_speed_10m or 0, windFrom: v.wind_direction_10m or 0, gust: v.wind_gusts_10m or windSpeed, snowCover: clamp(v.snow_depth / 0.05, 0, 1) or 0, codeKnown: w.known}.
 - **May use:** bimWxWmo (WO-01), bimWxRate (WO-02), bimWxFog (WO-03), bimWxClouds (WO-04).
