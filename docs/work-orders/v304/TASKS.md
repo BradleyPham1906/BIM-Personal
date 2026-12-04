@@ -40,7 +40,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimWxFog`
+## [x] WO-03 [Cline] `bimWxFog`
 
 - **It must:** SPEC 5 WO-03:`bimWxFog(vis)`: V = vis clamped to 20 .. 100000 when vis is a number (0 becomes 20: dense fog), else 50000; returns {vis: V, sigma: ln(20) / V, exp2: sqrt(ln 20) / V} (exp2: three.js FogExp2's density for the same distance).
 - **May use:** nothing.

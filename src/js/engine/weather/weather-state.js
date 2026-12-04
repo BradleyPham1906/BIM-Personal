@@ -36,3 +36,10 @@
     if (typeof mmh !== 'number' || !isFinite(mmh) || mmh <= 0) return 0;
     return Math.max(0, Math.min(1, Math.log(mmh / 0.1) / Math.log(500)));
   }
+  function bimWxFog(vis) {
+    var V = typeof vis === 'number' && isFinite(vis) ? vis : 50000;
+    var L = Math.log(20);
+    if (V < 20) V = 20;
+    if (V > 100000) V = 100000;
+    return { vis: V, sigma: L / V, exp2: Math.sqrt(L) / V };
+  }
