@@ -160,3 +160,8 @@
       stepHours: 0.25 };
     return result;
   }
+  function bimWxDue(cache, nowMs) {
+    if (cache && typeof cache.retryAt === 'number' && isFinite(cache.retryAt) && cache.retryAt > nowMs) return false;
+    if (!cache || typeof cache.fetchedAt !== 'number' || !isFinite(cache.fetchedAt)) return true;
+    return nowMs - cache.fetchedAt >= 3600000;
+  }

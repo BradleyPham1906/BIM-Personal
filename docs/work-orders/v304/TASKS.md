@@ -120,7 +120,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-11 [Cline] `bimWxDue`
+## [x] WO-11 [Cline] `bimWxDue`
 
 - **It must:** SPEC 5 WO-11:`bimWxDue(cache, nowMs)`: false while cache.retryAt (a number, ms) is after nowMs (a 429's Retry-After); else true when there is no cache or no cache.fetchedAt; else true when nowMs - cache.fetchedAt >= 3600000.
 - **May use:** nothing.
