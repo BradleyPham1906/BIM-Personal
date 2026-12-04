@@ -111,3 +111,12 @@
     var tau = intensity > 0 ? 600 / Math.max(intensity, 0.1) : 10800;
     return wet + (goal - wet) * (1 - Math.exp(-dt / tau));
   }
+  function bimWxUrl(lat, lon) {
+    if (typeof lat !== 'number' || !isFinite(lat) || lat < -90 || lat > 90 ||
+        typeof lon !== 'number' || !isFinite(lon) || lon < -180 || lon > 180) return null;
+    return 'https://api.open-meteo.com/v1/forecast?latitude=' + String(Math.round(lat * 1e4) / 1e4) +
+      '&longitude=' + String(Math.round(lon * 1e4) / 1e4) +
+      '&minutely_15=precipitation,rain,snowfall,weather_code,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m' +
+      '&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,snow_depth' +
+      '&past_minutely_15=8&forecast_minutely_15=96&forecast_days=2&timeformat=unixtime&wind_speed_unit=ms';
+  }

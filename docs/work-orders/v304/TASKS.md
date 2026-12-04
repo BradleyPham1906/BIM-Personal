@@ -100,7 +100,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-09 [Cline] `bimWxUrl`
+## [x] WO-09 [Cline] `bimWxUrl`
 
 - **It must:** SPEC 5 WO-09:`bimWxUrl(lat, lon)`: null unless both are numbers, -90 <= lat <= 90 and -180 <= lon <= 180; else exactly `https://api.open-meteo.com/v1/forecast?latitude=<lat>&longitude=<lon>&minutely_15=precipitation,rain,snowfall,weather_code,visibility,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,snow_depth&past_minutely_15=8&forecast_minutely_15=96&forecast_days=2&timeformat=unixtime&wind_speed_unit=ms` with each coordinate as String(Math.round(x * 1e4) / 1e4).
 - **May use:** nothing.
