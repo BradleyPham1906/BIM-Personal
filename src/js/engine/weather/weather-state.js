@@ -32,3 +32,7 @@
     entry = BIM_WX_WMO[code];
     return { kind: entry[0], intensity: entry[1], fog: entry[2], thunder: entry[3], known: true };
   }
+  function bimWxRate(mmh) {
+    if (typeof mmh !== 'number' || !isFinite(mmh) || mmh <= 0) return 0;
+    return Math.max(0, Math.min(1, Math.log(mmh / 0.1) / Math.log(500)));
+  }

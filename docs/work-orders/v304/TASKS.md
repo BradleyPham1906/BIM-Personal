@@ -30,7 +30,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimWxRate`
+## [x] WO-02 [Cline] `bimWxRate`
 
 - **It must:** SPEC 5 WO-02:`bimWxRate(mmh)`: 0 unless mmh is a number above 0; else clamp(ln(mmh / 0.1) / ln(500), 0, 1).
 - **May use:** nothing.
