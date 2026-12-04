@@ -3,6 +3,9 @@ import { cancelSketch, setNav } from '../drawing/plan-mode-sketch.js';
 import { bimFileNotWork } from '../io/file-save.js';
 import { bimWireLayersPanel } from '../layers/analysis-data-rows.js';
 import { bimAwTab } from '../site-analysis/analysis-workspace.js';
+import { A3D_RVW, bimReviewClose } from '../io/thatopen-review.js';
+import { A3D_DSN, bimDesignClose } from '../bim/bimcraft-design.js';
+import { bimCraftAppTab } from '../bim/bimcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFrameBounds, bimWorldBounds } from './chrome-framing.js';
 import {
@@ -207,7 +210,7 @@ import { bimRunAct } from './dock-tooltips.js';
      sits beside the drawing rather than over it */
   function bimLeftMax(){
     var rp=document.getElementById('a3d-right'),rw=0,cs;
-    if(rp){cs=getComputedStyle(rp);if(cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed')rw=rp.getBoundingClientRect().width;}
+    if(rp&&!document.body.classList.contains('a3d-revitdock')){cs=getComputedStyle(rp);if(cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed')rw=rp.getBoundingClientRect().width;}   /* __acad3dV322: docked, it is in this panel */
     return Math.max(BIM_LEFT_MIN,Math.min(BIM_LEFT_MAX,Math.floor((window.innerWidth||0)-BIM_LEFT_RAIL-rw-BIM_LEFT_KEEP)));
   }
   /* the width the panel gets: the one kept, within what the screen allows now; the one kept stays */
@@ -298,6 +301,8 @@ import { bimRunAct } from './dock-tooltips.js';
     try{bimCleanShell();}
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
+    bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
+    if(t!==was){try{if(A3D_DSN.open)bimDesignClose();if(A3D_RVW.open)bimReviewClose();}catch(eC){console.warn('[BIM] Design or Review could not be closed',eC);}}   /* __acad3dV320: another mode closes them */
     return true;
   }
   function bimBuildShell(){
@@ -318,6 +323,8 @@ import { bimRunAct } from './dock-tooltips.js';
       bimRailIcon('assets')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="analyze" data-short="Analyze" title="Analyze" aria-label="Analyze">'+   /* __acad3dV141 */
       bimRailIcon('analyze')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="bimcraft" data-short="BIM" title="BIM: production design and documentation (walls by type, curtain walls, stairs, families, sheets, schedules, structure, MEP)" aria-label="BIM">'+   /* __acad3dV309 */
+      bimRailIcon('bimcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+

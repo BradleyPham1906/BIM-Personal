@@ -31,6 +31,7 @@ import {
   TYPE_CATS, bimAssignTypeTo, bimRebuildWall, bimSetGraphicsOverride, bimSetMaterial, bimSetWallTypeOf,
   bimTypeNameOf, openTypeDlg
 } from '../bim/type-instance-params.js';
+import { bimClrPropChange, bimClrPropClick } from '../bim/interiors-clearance-model.js';
 import { bimSetRoomField } from '../bim/room-colour-fill.js';
 import { bimOpenProjectFileObj } from '../io/project-file.js';
 import { bimBuildColumnGeometry, bimRebuildColumn } from '../bim/columns-openings.js';
@@ -39,8 +40,10 @@ import { bimRebuildRoof } from '../bim/roofs.js';
 import {
   bimLayerPickRefusal, bimObjSetLayer, bimSelectByRule, setActiveLayer
 } from '../layers/select-change.js';
+import { bimObjLookField } from '../layers/object-look.js';
 import { bimLenInputToMetres, bimPropGroupToggle } from '../properties/palette.js';
 import { bimUsagePropChange, bimUsagePropClick } from '../properties/usages.js';
+import { bimIntProgChange, bimIntProgClick } from '../properties/programme.js';
 import {
   A3D_STD_UI, BIM_STD_DRAFT_KEYS, bimStdDraftClear, bimStdPropChange, bimStdPropClick, bimStdPropVal
 } from '../properties/site-standards.js';
@@ -56,11 +59,15 @@ import { bimStdOverride } from '../standards/registry.js';
 import { bimAnimPlay, bimAnimStop } from '../site-analysis/motion.js';
 import { bimDgPropChange, bimDgPropClick } from '../site-analysis/land-use.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimJointPropField, bimJointRemove } from '../assembly/joints.js';
+import { bimIfcMakeEditable } from '../io/ifc-editable.js';
 import { bimHandleImportFile } from '../io/import-entry.js';
 import { bimSkSet } from '../render/surface-kinds.js';
 import { bimRvProp } from '../render/rendered-view.js';
 import { bimFindSearch } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimPcPropField, openPcGroundDlg } from '../map/pointcloud-view.js';
+import { bimWalkProp } from '../walk/walk-mode.js';
 import { bimCloseGizmoMenu } from '../gizmo/gizmo-handles.js';
 import { bimFaceDblClick, bimPrimBase } from '../editing/faces-push-pull.js';
 import { bimDeleteSketchConstraint } from '../drawing/sketch-constraints.js';
@@ -88,6 +95,7 @@ import {
 } from '../sheets/viewports.js';
 import { bimBrowserToggle } from './project-browser.js';
 import { A3D_LT_EDITING, bimLayoutRename, bimLayoutTabMenu, bimLtMenuClose } from '../sheets/layout-tabs.js';
+import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
 import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
@@ -144,7 +152,7 @@ import { size } from './canvas-size.js';
     '<div class="a3d-tb">'+
       '<button class="a3d-btn a3d-drawerbtn" data-a3d="drawer" title="Show panel">\u2630</button>'+
       '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Props</button>'+
-      '<input type="file" id="a3d-filein" accept=".dxf,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.cityjson,.xml,.landxml" style="display:none">'+
+      '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.las,.ply,.laz,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.cityjson,.xml,.landxml" style="display:none">'+
       '<input type="file" id="a3d-projin" accept=".json,.gz,application/json,application/gzip" style="display:none">'+   /* __acad3dV115 */
       '<span class="a3d-hud">View: <b id="a3d-view">Home</b><span id="a3d-count">0 objects</span></span>'+
       '<span class="a3d-uiwrap">'+
@@ -217,6 +225,7 @@ import { size } from './canvas-size.js';
           '<button class="a3d-btn a3d-lyonly" id="a3d-sheettbedit" title="Edit title block info">Title Block</button>'+
           '<button class="a3d-btn a3d-lyonly" id="a3d-sheetpng" title="Export sheet as PNG">Export PNG</button>'+
           '<button class="a3d-btn a3d-lyonly" id="a3d-sheetsvg" title="Export sheet as vector SVG">Export SVG</button>'+
+          '<button class="a3d-btn a3d-lyonly" id="a3d-sheetlayout" title="Open this sheet as a layout in the board editor: its viewports become map frames (Undo brings the sheet back)">Open as layout</button>'+   /* __acad3dV175c WO-18 */
           '<button class="a3d-btn a3d-btn-pri a3d-lyonly" id="a3d-sheetprint" title="Print sheet (vector)">Print</button>'+
           '<button class="a3d-btn a3d-btn-pri" id="a3d-sheetpresent" title="Present the pages full screen, one at a time, from this one">Present</button>'+   /* __acad3dV122 */
           '<button class="a3d-btn" id="a3d-sheetclose" title="Close (back to model)">× Close</button>'+
@@ -439,6 +448,8 @@ import { size } from './canvas-size.js';
     if(sheetPngBtn)sheetPngBtn.addEventListener('click',function(){bimExportSheetPNG();});
     var sheetSvgBtn=root.querySelector('#a3d-sheetsvg');
     if(sheetSvgBtn)sheetSvgBtn.addEventListener('click',function(){bimExportSheetSVG();});
+    var sheetLayoutBtn=root.querySelector('#a3d-sheetlayout');
+    if(sheetLayoutBtn)sheetLayoutBtn.addEventListener('click',function(){bimLoOpenSheet(A3D.activeSheetId);});   /* __acad3dV175c WO-18 */
     var sheetPrintBtn=root.querySelector('#a3d-sheetprint');
     if(sheetPrintBtn)sheetPrintBtn.addEventListener('click',function(){bimPrintSheet();});
     var sheetCloseBtn2=root.querySelector('#a3d-sheetclose');
@@ -515,6 +526,8 @@ import { size } from './canvas-size.js';
       }
       if(f==='editclass'){openClassificationDlg();return;}
       if(f.indexOf('terrdrop:')===0){var tdo=objById(A3D.sel);if(tdo)bimTerrainEdit(tdo,f.slice(9));return;}   /* __acad3dV144 */
+      if(f==='pcground'){openPcGroundDlg(objById(A3D.sel));return;}   /* __acad3dV190 */
+      if(f==='jointdel'){bimJointRemove(objById(A3D.sel));return;}   /* __acad3dV273 */
       if(f==='terrlandxml'){var tlo=objById(A3D.sel);if(tlo)bimLandXmlExport([tlo.id]);return;}
       if(f==='regrade'){bimRegrade(objById(A3D.sel));return;}   /* __acad3dV145 */
       if(f==='gradespots'){bimGradeSpots(objById(A3D.sel));return;}
@@ -527,6 +540,11 @@ import { size } from './canvas-size.js';
     /* __acad3dV59: graphics-override reset buttons live inside the Graphics prop rows but are
        plain <button data-propgfxreset> elements, not <input data-propf>, so they need their own
        click delegate rather than reusing the generic [data-propf] one above. */
+    /* __acad3dV177: an imported IFC wall or floor, Make editable */
+    if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
+      var eb=ev.target&&ev.target.closest?ev.target.closest('[data-ifcedit]'):null;
+      if(eb)bimIfcMakeEditable(eb.getAttribute('data-ifcedit'));
+    });
     /* __acad3dV146: the History group's buttons, and Enter in its message */
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       var hb=ev.target&&ev.target.closest?ev.target.closest('[data-histact]'):null;
@@ -563,6 +581,9 @@ import { size } from './canvas-size.js';
       var o=objById(A3D.sel);
       if(!o)return;
       var f=inp.getAttribute('data-propf');
+      if(bimObjLookField(o,f,inp))return;   /* __acad3dV257 */
+      if(bimPcPropField(o,f,inp))return;   /* __acad3dV190 */
+      if(bimJointPropField(o,f,inp))return;   /* __acad3dV273 */
       if(f==='terrint'){bimSetTerrainInterval(o,inp.value);return;}   /* __acad3dV108 */
       if(f==='terrview'){bimTerrainSetView(o,inp.value);return;}      /* __acad3dV144 */
       if(f==='cutslope'||f==='fillslope'){bimSetPadSlope(o,f,inp.value);return;}   /* __acad3dV145 */
@@ -600,6 +621,11 @@ import { size } from './canvas-size.js';
       }else if(f==='locked'){
         bimSetLocked(o,inp.checked);
         refreshProps();
+      }else if(f==='egressExit'){
+        if(!o.bim||o.bim.type!=='door'){a3dToast('Only a door can be marked as an exit');refreshProps();return;}
+        pushUndo();
+        if(inp.checked)o.bim.exit=true;else delete o.bim.exit;
+        refreshTree();refreshProps();paint();saveSoon();
       }else if(f==='thickness'||f==='height'){
         var v=parseFloat(inp.value);
         if(!isFinite(v)||v<=0){a3dToast('Must be a positive number');refreshProps();return;}
@@ -761,6 +787,20 @@ import { size } from './canvas-size.js';
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       try{bimUsagePropClick(ev);}catch(eUK){console.warn('[BIM] Usage edit failed',eUK);a3dToast('That could not be changed - see the console');}
     });
+    /* __acad3dV179: the Programme */
+    if(el.propsbody)el.propsbody.addEventListener('change',function(ev){
+      try{bimIntProgChange(ev);}catch(eIC){console.warn('[BIM] Programme edit failed',eIC);a3dToast('That could not be changed - see the console');}
+    });
+    if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
+      try{bimIntProgClick(ev);}catch(eIK){console.warn('[BIM] Programme edit failed',eIK);a3dToast('That could not be changed - see the console');}
+    });
+    /* __acad3dV180: an item's clearance */
+    if(el.propsbody)el.propsbody.addEventListener('change',function(ev){
+      try{bimClrPropChange(ev);}catch(eCC){console.warn('[BIM] Clearance edit failed',eCC);a3dToast('That could not be changed - see the console');}
+    });
+    if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
+      try{bimClrPropClick(ev);}catch(eCK){console.warn('[BIM] Clearance edit failed',eCK);a3dToast('That could not be changed - see the console');}
+    });
     /* __acad3dV141: Properties' tabs */
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       try{bimPropTabClick(ev);}catch(eTB){console.warn('[BIM] Properties tab',eTB);}
@@ -905,7 +945,8 @@ import { size } from './canvas-size.js';
         if(mk==='truenorth'){bimSetTrueNorth(mv);return;}   /* __acad3dV103 */
         if(mk==='sunlat'||mk==='sunlon'||mk==='suntz'||mk==='sundate'||mk==='suntime'||mk==='sundst'){bimSetSun(mk.slice(3),mv);return;}   /* __acad3dV107; __acad3dV171d: sundst */
         if(mk==='colours'){bimSkSet(mv);refreshProps();return;}   /* __acad3dV197 */
-        if(mk==='rendered'||mk.indexOf('rv')===0){bimRvProp(mk,mv);return;}   /* __acad3dV194: this browser's display, not the project's */
+        if(mk==='rendered'||mk.indexOf('rv')===0){bimRvProp(mk,mv);return;}
+        if(mk.indexOf('walk')===0){bimWalkProp(mk,mv);return;}   /* __acad3dV203: this browser's walker, not the project's */   /* __acad3dV194: this browser's display, not the project's */
         if(mk==='project'){A3D.titleBlock.project=mv;}
         else if(mk==='client'){A3D.titleBlock.client=mv;}
         else if(mk==='site'){updateSite('name',mv);}

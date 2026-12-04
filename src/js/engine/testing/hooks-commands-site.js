@@ -3,6 +3,7 @@ import { camVecs } from '../core/mesh-primitives.js';
 import { A3D_TYPING, UNDO_STACK, bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimParseCoordInput, bimPromptFor, bimRecordCmd, sketchCCW } from '../drawing/drawing-input.js';
 import { bimParseSurvey } from '../terrain/terrain-tin.js';
+import { bimCurvature, bimTri, bimViewshed } from '../terrain/terrain-shape.js';
 import {
   A3D_MERGE, bimHistBase, bimHistBranchDelete, bimHistBranchNew, bimHistBranches, bimHistCompare,
   bimHistMergeAbort, bimHistMergeChoose, bimHistMergeFinish, bimHistMergeStart, bimHistSwitch
@@ -100,6 +101,12 @@ import {
   bimOsmRings
 } from '../map/site-context.js';
 import {
+  BIM_3DEP_URL, BIM_NBI_URL, bimCityHeightPick, bimCityRecs, bimDep3ElevAt, bimDep3Url, bimNbiPick, bimTiffF32
+} from '../map/measured-context.js';
+import { bimCompass, bimCtxCards, bimPlaceFacts } from '../map/site-ui.js';
+import { bimDatumShift, bimGeoidAt } from '../map/cog-datum.js';
+import { bimFootprintHeight, bimGemCell, bimSurfaceOffset } from '../map/surface-model.js';
+import {
   BIM_OVERPASS_MIRRORS, bimCtxAlong, bimCtxCreditHtml, bimCtxFetch, bimCtxRemove, bimCtxWidth, bimRoadUse,
   bimTagMetres
 } from '../map/surroundings-3d.js';
@@ -145,6 +152,7 @@ import { a3dToast, objById } from '../bim/csg-booleans.js';
 import {
   A3DR_TABS, A3D_DISC_CUR, A3D_DOCK_PIN_DEFAULTS, a3drTabGroups, bimDockPins, bimOpenToolsPanel, bimSetDockPin
 } from '../ui/discipline-tabs.js';
+import { hubEmit, hubOn, hubRun, hubWinners } from '../hub/hub.js';
 import {
   BIM_CMD_USE_KEY, bimCmdCatalog, bimCmdPublic, bimCmdRecent, bimCmdRun, bimCmdSearch, bimCmdUsage
 } from '../commands/command-catalogue.js';
@@ -265,9 +273,14 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
     'addfeaturelayer,addservicelayers,addgeojsonitem,addsocrata,more,failuresnamed,findcredit,findpanel,findcommand';
   window.__acad3dV134d='overpassmirrors,overpassget';
   window.__a3dOverpassMirrors=function(){return BIM_OVERPASS_MIRRORS.slice();};
+  /* __acad3dV202: the measured context's pure functions, for the suites */
+  window.__a3dMeasured=function(){return {tiff:bimTiffF32,url:bimDep3Url,elevAt:bimDep3ElevAt,city:bimCityHeightPick,nbi:bimNbiPick,recs:bimCityRecs,dep3:BIM_3DEP_URL,nbiUrl:BIM_NBI_URL};};
   window.__acad3dV134='datakinds,arcgisquery,wfsgetfeature,geojsonfile,presets,areafilter,maxfeatures,featuresoutsideundo,'+
     'featuressaved,planoverlay,notonpaper,clicktoread,pickorder,parceltoproperty,failuresnamed,datacredit,datapanel,datacommand';
   /* __acad3dV133: site context */
+  window.__a3dGroundData=function(){return {geoid:bimGeoidAt,datum:bimDatumShift,   /* __acad3dV202c, V248 */
+    gemCell:bimGemCell,offset:bimSurfaceOffset,footprint:bimFootprintHeight,curvature:bimCurvature,tri:bimTri,viewshed:bimViewshed};};
+  window.__a3dSiteUi=function(){return {cards:bimCtxCards,place:bimPlaceFacts,compass:bimCompass};};   /* __acad3dV202u */
   window.__a3dCtxSettings=function(){return bimCtxSettings();};
   window.__a3dCtxSet=function(f,v){return bimCtxSet(f,v);};
   window.__a3dCtxArea=function(){return bimCtxArea();};
@@ -713,6 +726,7 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
   window.__acad3dV128='commandcatalog,ribbonmerged,aliases,synonyms,keysfromsheet,ribbonplace,layeredmatch,fuzzy,typo,'+
     'keychordsearch,frequency,recent,unavailablereason,typeanywhere,tabcycle,shortcutmode,ariacombobox,docksearchunified,'+
     'ribbontooltips,shortcutsheetsearch';
+  window.__a3dHub={on:hubOn,emit:hubEmit,run:hubRun,winners:hubWinners};   /* __acad3dV328: the hub, for the V327/V328 suite */
   window.__a3dRunCmd=function(act){
     var f=BIM_CMD_MAP[act];
     if(!f)return false;

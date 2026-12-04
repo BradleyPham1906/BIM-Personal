@@ -1,5 +1,7 @@
 import { A3D, el } from '../core/state.js';
 import { bimLinetypeDef } from './select-change.js';
+import { bimObjLook } from './object-look.js';
+import { bimObjectLevelId } from '../views/saved-views.js';
 import { bimBobBlend } from '../sheets/board-objects.js';
 import { cvScale } from '../ui/canvas-size.js';
 
@@ -73,9 +75,23 @@ import { cvScale } from '../ui/canvas-size.js';
     var s=bimObjLayerState(o);
     return s.on&&!s.frozen&&(s.plot||!A3D_PLOT.on);
   }
+  /* __acad3dV325: Revit's selection toggles, at the status bar's end (ui/revit-dock.js): links (an xref, the project's
+     BIM building), underlay (what is on a level other than the active one) and pinned (an object pinned in the Layers
+     panel or Properties), each selectable or not; kept per browser */
+  var A3D_SELT={links:true,underlay:true,pinned:true};
+  function bimSelToggleOk(o,t,active,lvl){
+    if(!o)return true;
+    t=t||A3D_SELT;
+    var link=!!(o.xref||(o.bim&&o.bim.building));
+    if(link)return t.links!==false;
+    if(t.underlay===false&&lvl&&active&&lvl!==active)return false;
+    if(t.pinned===false&&o.locked)return false;
+    return true;
+  }
+  function bimSelOk(o){return bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
   function bimLayerPickable(o){
     var s=bimObjLayerState(o);
-    return s.on&&!s.frozen&&!s.locked;
+    return s.on&&!s.frozen&&!s.locked&&bimSelOk(o);
   }
   /* ================= __acad3dV121: what a layer looks like, By Layer =================
      The linework drawn with LINE, PLINE, ARC, CIRCLE, RECTANG, POLYGON and POINT takes its layer's
@@ -112,11 +128,11 @@ import { cvScale } from '../ui/canvas-size.js';
     return a;
   }
   function bimLayerLook(o){
-    var ly=bimLayerOf(o);
-    return {color:(ly&&/^#[0-9a-fA-F]{6}$/.test(ly.color||''))?ly.color:'#5ec4b8',
-            linetype:(ly&&bimLinetypeDef(ly.linetype))?bimLinetypeDef(ly.linetype).name:'Continuous',
-            dash:bimLinetypeDash(ly&&ly.linetype,(A3D.sheetCapture&&A3D_PLOT.pxmm>0)?A3D_PLOT.pxmm:BIM_LT_SCREEN_PXMM),
-            width:bimLineweightPx(ly?ly.lineweight:null,1.6),
+    var ly=bimLayerOf(o),own=bimObjLook(o,ly);   /* __acad3dV257: the object's own, else its layer's */
+    return {color:own.color,
+            linetype:own.linetype,
+            dash:bimLinetypeDash(own.linetype,(A3D.sheetCapture&&A3D_PLOT.pxmm>0)?A3D_PLOT.pxmm:BIM_LT_SCREEN_PXMM),
+            width:bimLineweightPx(own.lineweight,1.6),
             alpha:bimLayerAlpha(o)};
   }
   function bimHexA(hex,a){
@@ -129,9 +145,10 @@ import { cvScale } from '../ui/canvas-size.js';
      a selection. Whoever selects this way says how many of the selection cannot be seen. */
   function bimLayerSelectable(o){
     var s=bimObjLayerState(o);
-    return !s.frozen&&!s.locked;
+    return !s.frozen&&!s.locked&&bimSelOk(o);
   }
 export {
-  A3D_PLOT, bimHexA, bimLayerAlpha, bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff, bimLayerLook,
-  bimLayerOf, bimLayerPickable, bimLayerSelectable, bimLayerShown, bimLayerZero, bimObjLayerState
+  A3D_PLOT, A3D_SELT, bimHexA, bimLayerAlpha, bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff,
+  bimLayerLook, bimLayerOf, bimLayerPickable, bimLayerSelectable, bimLayerShown, bimLayerZero,
+  bimObjLayerState, bimSelOk
 };

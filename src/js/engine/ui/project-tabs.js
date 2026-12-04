@@ -12,6 +12,7 @@ import { refreshLevels } from '../bim/classification.js';
 import { bimEnsureTypes } from '../bim/type-instance-params.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimBldRestored } from '../bim/bim-model.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimExitSection } from '../views/section-tool.js';
 import { A3D_REV, bimProjectRecord, save3d, saveT, setA3D_REV, setSaveT } from '../core/objects-save.js';
@@ -199,6 +200,7 @@ import { a3dToast } from '../bim/csg-booleans.js';
     /* __acad3dV175a (D11): another project is another model, so what was drawn at a revision is drawn again. Not a
        saveSoon: opening a project does not change it */
     setA3D_REV(A3D_REV+1);
+    try{bimBldRestored();}catch(eB){console.warn('[BIM] Design could not follow the building of this project',eB);}   /* __acad3dV311 */
   }
   /* __acad3dV172g: where the browser keeps nothing (D5), a project left for another tab is parked here */
   var A3D_DOC_MEM={};

@@ -13,6 +13,8 @@
     {sel:'[data-rpwidth]',why:'widens Properties a step at a time: its edge, by one press'},
     {sel:'#a3d-rminbtn',why:'minimises Properties to a strip; on a phone or a tablet, closes its sheet or drawer'},   /* __acad3dV147, driven by its suite */
     {sel:'.a3d-rsheetbar',why:'on a phone, raises or lowers the Properties sheet'},
+    {sel:'#a3d-docksplit',why:'the dock\'s splitter: shares it between Properties and the Project Browser, by drag, press or keys'},   /* __acad3dV324, driven by the V166d suite */
+    {sel:'.a3d-mir',why:'BIM mode: a copy of a BimCraft panel, each control done in its page (bim/bim-mirror.js)'},   /* driven by the V309 and V322 suites */
     {sel:'[data-railmore]',why:'on a phone, shows the rail\'s tools over the tab bar'},   /* __acad3dV149 */
     {sel:'[data-tpact]',why:'the palette: a tool, Select, Pan or every tool'},   /* __acad3dV150 */
     {sel:'[data-tpgrip]',why:'the palette\'s grip: drag to move it'},
@@ -38,6 +40,8 @@
     {sel:'[data-a3dasdel]',why:'removes a model, block or template the user added to the library, after asking'},
     /* __acad3dV141: the Analyze tab -- each driven by the V141 suite before it was claimed */
     {sel:'.a3d-railbtn[data-tab="analyze"]',why:'Analyze tab: every analysis, what it shows now, run it or open its settings'},
+    {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BIM mode: production design beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
+    {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
     {sel:'[data-saact]',why:'Site analysis: Analyze site, the legend, a category\'s data and boards, the property line'},   /* __acad3dV164 */
@@ -78,8 +82,8 @@
        header, its edge, the phone's grab bar -- sits outside the shell. Its body (the fields of what is
        selected) is not the shell's. */
     var Q='button,[role="button"],[role="separator"][tabindex],a[href],input,select',rpA=document.getElementById('a3d-right');
-    var nodes=[].slice.call(shell.querySelectorAll(Q));
-    if(rpA)[].forEach.call(rpA.querySelectorAll(Q),function(e){if(!e.closest('#a3d-propsbody'))nodes.push(e);});
+    var nodes=[].slice.call(shell.querySelectorAll(Q)).filter(function(e){return !e.closest('#a3d-propsbody');});   /* __acad3dV324: docked (V322) it is in the shell; its body still is not the shell's */
+    if(rpA&&!shell.contains(rpA))[].forEach.call(rpA.querySelectorAll(Q),function(e){if(!e.closest('#a3d-propsbody'))nodes.push(e);});
     var unclaimed=[],claimed=0,i,j;
     for(i=0;i<nodes.length;i++){
       var e=nodes[i];
@@ -100,5 +104,4 @@
     }
     return {ok:unclaimed.length===0,claimed:claimed,unclaimed:unclaimed};
   }
-
 export { bimShellAudit };

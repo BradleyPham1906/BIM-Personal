@@ -109,34 +109,6 @@
    "licence": "AGPL-3.0 (its dist-info/licenses/LICENSE)"
   },
   {
-   "path": "three/0.186.1/LICENSE",
-   "bytes": 1081,
-   "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
-   "from": "npm three@0.186.1, LICENSE (the tarball sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==)",
-   "licence": "MIT (three.js)"
-  },
-  {
-   "path": "three/0.186.1/bim-three.min.js",
-   "bytes": 859434,
-   "sha256": "9e532116d159e3c1295f0e268a546ab9a4ff1dcd093ebdc8a86e8b088359a391",
-   "from": "npm three@0.186.1 (the tarball sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==), bundled unchanged by esbuild 0.28.2: tools/three/build_three.mjs",
-   "licence": "MIT (three.js)"
-  },
-  {
-   "path": "three/0.186.1/draco/draco_decoder.wasm",
-   "bytes": 192420,
-   "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
-   "from": "npm three@0.186.1, examples/jsm/libs/draco/gltf/draco_decoder.wasm",
-   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
-  },
-  {
-   "path": "three/0.186.1/draco/draco_wasm_wrapper.js",
-   "bytes": 58456,
-   "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
-   "from": "npm three@0.186.1, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
-   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
-  },
-  {
    "path": "cc-ifc/cfbd948/LICENSE",
    "bytes": 10351,
    "sha256": "eb3d7b5485466acbd81f2b496f595ab637d2792e268206b27d99e793bdb67549",
@@ -170,8 +142,311 @@
    "sha256": "eba5764071dfab7be3973293a722b42d863df0773b52acd26d8ede4f481b1b97",
    "from": "getcadcraft/bimcraft@cfbd948 app/ifc (vendor/cc-ifc) and npm manifold-3d@3.5.4, bundled unchanged by esbuild 0.28.2: tools/ifc/build_ifc.mjs",
    "licence": "Apache-2.0 (cc-ifc, Manifold)"
+  },
+  {
+   "path": "jolt/1.1.1/LICENSE",
+   "bytes": 1074,
+   "sha256": "9907e3cd4976e88e7b4d8aee1a035ffa7d3ebe84993d00b6b273f716c74b794c",
+   "from": "npm jolt-physics@1.1.1, LICENSE (the tarball sha512-kMCQu/b4wbHwy7EgZWaSbUyDthIKZUvAGGqta4pBF4Pdq+ljWaNvQoa5hPr/PkVCUVsqcoLwXITUm6975mQhiQ==)",
+   "licence": "MIT (Jolt Physics, JoltPhysics.js)"
+  },
+  {
+   "path": "jolt/1.1.1/bim-jolt.min.js",
+   "bytes": 4011306,
+   "sha256": "0a35863a474aef55d39633da4b284572f6ef86ab81f0249d54fca35b9c9a31fd",
+   "from": "npm jolt-physics@1.1.1 (the tarball sha512-kMCQu/b4wbHwy7EgZWaSbUyDthIKZUvAGGqta4pBF4Pdq+ljWaNvQoa5hPr/PkVCUVsqcoLwXITUm6975mQhiQ==), dist/jolt-physics.wasm-compat.js bundled unchanged by esbuild 0.28.2: tools/jolt/build_jolt.mjs",
+   "licence": "MIT (Jolt Physics, JoltPhysics.js)"
+  },
+  {
+   "path": "ifcos/0.8.5/COPYING",
+   "bytes": 32473,
+   "sha256": "1b3782ccad7b8614100cda30d3faf42fc39f2e97932908c543005053b654ca68",
+   "from": "https://raw.githubusercontent.com/IfcOpenShell/IfcOpenShell/v0.8.0/COPYING",
+   "licence": "GPL-3.0 (the text)"
+  },
+  {
+   "path": "ifcos/0.8.5/COPYING.LESSER",
+   "bytes": 7652,
+   "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+   "from": "https://raw.githubusercontent.com/IfcOpenShell/IfcOpenShell/v0.8.0/COPYING.LESSER",
+   "licence": "LGPL-3.0 (the text)"
+  },
+  {
+   "path": "ifcos/0.8.5/NOTICE",
+   "bytes": 2604,
+   "sha256": "e3584492cfc3306a2998ca7fc14a398d784cb15242e2d78c7c4648b5d66cec7f",
+   "from": "BIM-Personal: what each file is, its licence and its source (V177)",
+   "licence": "Apache-2.0 (ours)"
+  },
+  {
+   "path": "ifcos/0.8.5/ifcopenshell-0.8.5-cp313-cp313-pyodide_2025_0_wasm32.whl",
+   "bytes": 14654346,
+   "sha256": "fbebb7a7144277be213d156ed9b77de30de1d92b0b2b0c815e4a07555bfb929c",
+   "from": "https://raw.githubusercontent.com/IfcOpenShell/wasm-wheels/v0.8.5/ifcopenshell-0.8.5-cp313-cp313-pyodide_2025_0_wasm32.whl",
+   "licence": "LGPL-3.0-or-later (IfcOpenShell); the file as a whole GPL-3.0, for the CGAL packages inside it (NOTICE)"
+  },
+  {
+   "path": "ifcos/0.8.5/isodate-0.7.2-py3-none-any.whl",
+   "bytes": 22320,
+   "sha256": "28009937d8031054830160fce6d409ed342816b543597cece116d966c6d99e15",
+   "from": "https://files.pythonhosted.org/packages/15/aa/0aca39a37d3c7eb941ba736ede56d689e7be91cab5d9ca846bde3999eba6/isodate-0.7.2-py3-none-any.whl",
+   "licence": "BSD-3-Clause"
+  },
+  {
+   "path": "ifcos/0.8.5/lark-1.3.1-py3-none-any.whl",
+   "bytes": 113151,
+   "sha256": "c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12",
+   "from": "https://files.pythonhosted.org/packages/82/3d/14ce75ef66813643812f3093ab17e46d3a206942ce7376d31ec2d36229e7/lark-1.3.1-py3-none-any.whl",
+   "licence": "MIT"
+  },
+  {
+   "path": "ifcos/0.8.5/python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+   "bytes": 229892,
+   "sha256": "1fe3a0346ef21bc85b295227256d6aed72aa8116178b019fc5ae5d57fbd213cf",
+   "from": "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/python_dateutil-2.9.0.post0-py2.py3-none-any.whl (as pyodide-lock.json pins it)",
+   "licence": "Apache-2.0 or BSD-3-Clause"
+  },
+  {
+   "path": "ifcos/0.8.5/shapely-2.0.7-cp313-cp313-pyemscripten_2025_0_wasm32.whl",
+   "bytes": 832503,
+   "sha256": "586daa7290c2d309f9e8d14589d4aa940b1d84502defb3adecc23e17897e476d",
+   "from": "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/shapely-2.0.7-cp313-cp313-pyemscripten_2025_0_wasm32.whl (its SHA-256 as pyodide-lock.json pins it)",
+   "licence": "BSD-3-Clause (Shapely); GEOS inside it LGPL-2.1"
+  },
+  {
+   "path": "ifcos/0.8.5/six-1.17.0-py2.py3-none-any.whl",
+   "bytes": 11050,
+   "sha256": "bc830cfdc71a224b6d0e4337183a87ea53f21b6623deca5771ee3bc866fd8da2",
+   "from": "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/six-1.17.0-py2.py3-none-any.whl (as pyodide-lock.json pins it)",
+   "licence": "MIT"
+  },
+  {
+   "path": "ifcos/0.8.5/typing_extensions-4.15.0-py3-none-any.whl",
+   "bytes": 44613,
+   "sha256": "42190f892f6219350c50e107954f57cb6196acac818fece4a7d21689c94f71de",
+   "from": "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/typing_extensions-4.15.0-py3-none-any.whl (as pyodide-lock.json pins it)",
+   "licence": "PSF-2.0"
+  },
+  {
+   "path": "geotiff/3.0.5/geotiff.min.js",
+   "bytes": 550900,
+   "sha256": "8cfc01ffc945904766d8fb89f19da7afb799e342834454f5592fbcf0bcfe2db5",
+   "from": "npm geotiff@3.0.5 (the tarball sha512-OWcL9S9+yDZ6iAlXMt32T1iwUApJM8UiD47xbm6ZP1h33d10fqkPs14EG/ttT5EnefpZSx3G15iDFC5FxUNUwA==), dist-browser/geotiff.js unchanged (V202 part C, the owner, 2026-11-21)",
+   "licence": "MIT (geotiff.js); bundled lerc Apache-2.0, pako MIT and Zlib, zstddec MIT and BSD-3-Clause: THIRD-PARTY.txt"
+  },
+  {
+   "path": "geotiff/3.0.5/LICENSE",
+   "bytes": 1088,
+   "sha256": "da0811089f254e909f69f75fa496ca97e5167a8eaa945d9a6bffdd8499b47a49",
+   "from": "npm geotiff@3.0.5 (the tarball sha512-OWcL9S9+yDZ6iAlXMt32T1iwUApJM8UiD47xbm6ZP1h33d10fqkPs14EG/ttT5EnefpZSx3G15iDFC5FxUNUwA==), LICENSE",
+   "licence": "MIT (geotiff.js)"
+  },
+  {
+   "path": "geotiff/3.0.5/THIRD-PARTY.txt",
+   "bytes": 27315,
+   "sha256": "21bda29c25a235bd7b2976db814bed79524e1382b8a17c8c79df1b07a0512c13",
+   "from": "the licences of the packages geotiff.js 3.0.5 bundles, from their npm tarballs (2026-11-21)",
+   "licence": "as each section says"
+  },
+  {
+   "path": "cc-dwg/e36a94d/LICENSE",
+   "bytes": 10174,
+   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+   "from": "getcadcraft/bimcraft@e36a94d, LICENSE",
+   "licence": "Apache-2.0 (cc-dwg)"
+  },
+  {
+   "path": "cc-dwg/e36a94d/NOTICE",
+   "bytes": 422,
+   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
+   "from": "getcadcraft/bimcraft@e36a94d, NOTICE",
+   "licence": "Apache-2.0 (cc-dwg)"
+  },
+  {
+   "path": "cc-dwg/e36a94d/bim-dwg.min.js",
+   "bytes": 315128,
+   "sha256": "797baf6e7175118e5e1fc7db4861f4a17f01244ae4f17fff739a76ab3b797c09",
+   "from": "getcadcraft/bimcraft@e36a94d tests/lib/dwg (vendor/cc-dwg), bundled unchanged by esbuild 0.28.2: tools/dwg/build_dwg.mjs",
+   "licence": "Apache-2.0 (cc-dwg)"
+  },
+  {
+   "path": "occt/1.2.1/bim-replicad.min.js",
+   "bytes": 373412,
+   "sha256": "8696c3d445a6e82d94755e61d51fa4e4695329e5e2521b7d0030c7ba864daf5f",
+   "from": "npm replicad@1.2.1 with flatbush, flatqueue, opentype.js, bundled unchanged by esbuild 0.28.2: tools/occt/build_occt.mjs",
+   "licence": "MIT (replicad, opentype.js), ISC (flatbush, flatqueue)"
+  },
+  {
+   "path": "occt/1.2.1/REPLICAD-LICENSE",
+   "bytes": 1063,
+   "sha256": "7a3c098c1cf5d8de05efa0b930e7c8398c221da2a59032b617057fb7f122cf70",
+   "from": "npm replicad@1.2.1, LICENSE",
+   "licence": "MIT (replicad, opentype.js), ISC (flatbush, flatqueue)"
+  },
+  {
+   "path": "occt/1.2.1/replicad_single.js",
+   "bytes": 60483,
+   "sha256": "465b68c209b416396857fad30a6e33e7f5407907373cfe240c194af6d80c4a1d",
+   "from": "npm replicad-opencascadejs@1.2.1, dist/replicad_single.js, unchanged",
+   "licence": "LGPL-2.1-only (OpenCASCADE, replicad-opencascadejs)"
+  },
+  {
+   "path": "occt/1.2.1/replicad_single.wasm",
+   "bytes": 22942327,
+   "sha256": "a9335919fa64bfeaee3e241d3139ad134022682429c6688e20d8ca12093d33d9",
+   "from": "npm replicad-opencascadejs@1.2.1, dist/replicad_single.wasm, unchanged",
+   "licence": "LGPL-2.1-only (OpenCASCADE, replicad-opencascadejs)"
+  },
+  {
+   "path": "occt/1.2.1/OCCT-LICENSE",
+   "bytes": 26526,
+   "sha256": "20c17d8b8c48a600800dfd14f95d5cb9ff47066a9641ddeab48dc54aec96e331",
+   "from": "npm replicad-opencascadejs@1.2.1, LICENSE",
+   "licence": "LGPL-2.1-only (OpenCASCADE, replicad-opencascadejs)"
+  },
+  {
+   "path": "occt/1.2.1/OCCT-SOURCE.md",
+   "bytes": 1057,
+   "sha256": "6ea202662d0face2c746a5d71ca0ad7cc5f2e28922f8ee1a7ccd02af463453ae",
+   "from": "written by tools/occt/build_occt.mjs: the source offer",
+   "licence": "LGPL-2.1-only (OpenCASCADE, replicad-opencascadejs)"
+  },
+  {
+   "path": "occt-import/0.0.23/occt-import-js.js",
+   "bytes": 96871,
+   "sha256": "3fb44ce11d00611f9b3f3c5775d520ebab48930c1f08279b7b1316f05f0d3379",
+   "from": "npm occt-import-js@0.0.23, dist/occt-import-js.js, unchanged",
+   "licence": "LGPL-2.1 (occt-import-js; OpenCASCADE)"
+  },
+  {
+   "path": "occt-import/0.0.23/occt-import-js.wasm",
+   "bytes": 7604031,
+   "sha256": "33391fc9d94ea5c869a6718488bf0a9a464222bac9bdc764dfe1690cef281952",
+   "from": "npm occt-import-js@0.0.23, dist/occt-import-js.wasm, unchanged",
+   "licence": "LGPL-2.1 (occt-import-js; OpenCASCADE)"
+  },
+  {
+   "path": "occt-import/0.0.23/LICENSE-occt-import-js.txt",
+   "bytes": 27030,
+   "sha256": "7ffe1954587c77dfba1cf8eb9b2ea743671fa6e63f9e7a2f258119d42e14eefe",
+   "from": "npm occt-import-js@0.0.23, dist/license.occt-import-js.txt",
+   "licence": "LGPL-2.1 (occt-import-js; OpenCASCADE)"
+  },
+  {
+   "path": "occt-import/0.0.23/LICENSE-occt.txt",
+   "bytes": 26936,
+   "sha256": "090f8eb6ba63e72887c1f89b009fb1656cfda02d83b6e9805b20468520a5d77f",
+   "from": "npm occt-import-js@0.0.23, dist/license.occt.txt",
+   "licence": "LGPL-2.1 (occt-import-js; OpenCASCADE)"
+  },
+  {
+   "path": "occt-import/0.0.23/SOURCE.md",
+   "bytes": 929,
+   "sha256": "9af885467c05afe44008ce4bd2fe8e87bdef112607374f4bc6082cb8a5b24100",
+   "from": "written by tools/occt/build_occt_import.mjs: the source offer",
+   "licence": "LGPL-2.1 (occt-import-js; OpenCASCADE)"
+  },
+  {
+   "path": "bimcraft-app/0.11.0/FILES.json",
+   "bytes": 289930,
+   "sha256": "8495ce5ceb68b4040b73fa492bd0cf006749742c9287fff139e83e0554bb0ac8",
+   "tree": "bimcraft-app/0.11.0",
+   "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.11.0/bimcraft-browser-edition-v0.11.0.zip (SHA-256 5430bea9cd230633c77adb4ab559ba32b43ab77bad341adaced0563c75f2f3bf), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 2,274 files",
+   "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
+  },
+  {
+   "path": "bimcraft/79b603f6/LICENSE",
+   "bytes": 10174,
+   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+   "from": "getcadcraft/bimcraft@79b603f6, LICENSE",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft/79b603f6/NOTICE",
+   "bytes": 422,
+   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
+   "from": "getcadcraft/bimcraft@79b603f6, NOTICE",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft/79b603f6/bim-craft.min.js",
+   "bytes": 1790045,
+   "sha256": "01881f0164263ff433110caf34719e9bb3ff1759f5e677118a54d8a0ed807c6d",
+   "from": "getcadcraft/bimcraft@79b603f6 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "three/0.187.0/LICENSE",
+   "bytes": 1081,
+   "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+   "from": "npm three@0.187.0, LICENSE (the tarball sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==)",
+   "licence": "MIT (three.js)"
+  },
+  {
+   "path": "three/0.187.0/bim-three.min.js",
+   "bytes": 867302,
+   "sha256": "f86093258729667b589d9ec26e2d819ba42664ff0c0e0bd6812e2966d6ec3ca7",
+   "from": "npm three@0.187.0 (the tarball sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==), bundled unchanged by esbuild 0.28.2: tools/three/build_three.mjs",
+   "licence": "MIT (three.js)"
+  },
+  {
+   "path": "three/0.187.0/draco/draco_decoder.wasm",
+   "bytes": 192420,
+   "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
+   "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_decoder.wasm",
+   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "three/0.187.0/draco/draco_wasm_wrapper.js",
+   "bytes": 58456,
+   "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
+   "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
+   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "thatopen/3.6.0/bim-thatopen.min.js",
+   "bytes": 2637911,
+   "sha256": "ae55146e67e09fdda70743dadfed73ddde4d1590b0dbd91144df6773116cb42e",
+   "from": "npm @thatopen/components@3.6.0 (the tarball sha512-NFO8G8axXVgsXklxhTS7gYcP5O1pe/PnS+jzDSwICaeE2zENk23vCtxHQfHlfWmx15E5Iu4LwsqfRdgM5iSNtA==), npm @thatopen/components-front@3.6.1 (the tarball sha512-y9PmqH/NFsx2pHh5S/OOGqCMBN9aL38O/WZzZVkqX7UTzpb5D5txsEl/H4apBeWADfF6WY8LA30ao+a4SlRmpQ==), npm @thatopen/fragments@3.6.1 (the tarball sha512-dHrzuJGI0yx4tj/5Rcf4eU/FsJZBdDwDfmYuce8JGqVnq1aUupWGecBjJ4SClfcsEm2phg9gJPHLlgWaZG2liQ==) and @nodable/entities, anynum, camera-controls, core-util-is, earcut, fast-xml-builder, fast-xml-parser, flatbuffers, immediate, inherits, isarray, jszip, lie, lru-cache, pako, path-expression-matcher, process-nextick-args, readable-stream, safe-buffer, setimmediate, string_decoder, strnum, three, three-mesh-bvh, util-deprecate, xml-naming, xxhash-wasm, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
+   "licence": "MIT (That Open) and the licences in LICENSES.txt"
+  },
+  {
+   "path": "thatopen/3.6.0/bim-webifc.min.js",
+   "bytes": 3655299,
+   "sha256": "8cfc089391cc973861d45c68727b5749e32c88695ac892c8e3090d72238daee7",
+   "from": "npm web-ifc@0.0.81 (the tarball sha512-1RV6EGpny6im7USgSXMn0HYavy4VCNZCp9UV+zfy1xffku3OBLL5DxQR475HMgs1CCfMvxG41dqGtQYAkGS5lw==), web-ifc-api.js, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
+   "licence": "MPL-2.0 (web-ifc)"
+  },
+  {
+   "path": "thatopen/3.6.0/bim-potree.min.js",
+   "bytes": 271265,
+   "sha256": "98fa332fe4fe4e58a44c321711ab96b078292489ff80988a91d159a57516757c",
+   "from": "npm potree-core@2.0.17 (the tarball sha512-bTm1fB7SO5I6B76Cox2AcVYja/rYYw7TI5KqspvH6dpXWQqjJRg//Mbl+lPmLgOVaSdZJQCYr2t3PxXb7bENyA==) and base64-js, brotli, bundled unchanged by esbuild 0.28.2: tools/thatopen/build_thatopen.mjs",
+   "licence": "MIT (potree-core, brotli)"
+  },
+  {
+   "path": "thatopen/3.6.0/bim-webifc-wasm.js",
+   "bytes": 2295909,
+   "sha256": "cc34edca0faee9d3e9115c1922a2ee8a7dd680103478134dbb0edf1193d4cf3c",
+   "from": "npm web-ifc@0.0.81 (the tarball sha512-1RV6EGpny6im7USgSXMn0HYavy4VCNZCp9UV+zfy1xffku3OBLL5DxQR475HMgs1CCfMvxG41dqGtQYAkGS5lw==), web-ifc.wasm as base64: tools/thatopen/build_thatopen.mjs",
+   "licence": "MPL-2.0 (web-ifc)"
+  },
+  {
+   "path": "thatopen/3.6.0/LICENSES.txt",
+   "bytes": 98098,
+   "sha256": "979d85e9781cc273c069073bb3499ceb5ec51a5b4499c0f1a9c139a62ec67cd8",
+   "from": "the licence file of every package bundled: tools/thatopen/build_thatopen.mjs",
+   "licence": "as listed in it"
   }
  ],
- "three": "0.186.1",
- "cc-ifc": "cfbd948"
+ "three": "0.187.0",
+ "cc-ifc": "cfbd948",
+ "jolt": "1.1.1",
+ "ifcopenshell": "0.8.5",
+ "geotiff": "3.0.5",
+ "cc-dwg": "e36a94d",
+ "occt": "1.2.1",
+ "occtImport": "0.0.23",
+ "thatopen": "3.6.0",
+ "bimcraft": "79b603f6"
 }

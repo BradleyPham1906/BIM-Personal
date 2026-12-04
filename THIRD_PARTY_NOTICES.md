@@ -217,6 +217,35 @@ of `canvas_v10.html`; the rendered view loads it when first asked for. Its licen
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
     THE SOFTWARE.
 
+## Jolt Physics (V203, served beside the app in runtime/)
+
+`runtime/jolt/1.1.1/bim-jolt.min.js` is JoltPhysics.js 1.1.1 (https://github.com/jrouwe/JoltPhysics.js), the
+JavaScript and WebAssembly build of Jolt Physics (https://github.com/jrouwe/JoltPhysics), its `wasm-compat` file
+unchanged as published on npm, bundled into one classic script by `tools/jolt/build_jolt.mjs`. It is not part of
+`canvas_v10.html`; the walkthrough loads it when Walk is first used. Its licence is beside it.
+
+    MIT License
+
+    Copyright (c) 2022-2024 Jorrit Rouwe
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
 ## three.js's glTF addons and Draco (V195)
 
 The same bundle carries three.js's `GLTFLoader`, `GLTFExporter` and `DRACOLoader` (MIT, as above) and its meshopt
@@ -224,6 +253,26 @@ decoder (`examples/jsm/libs/meshopt_decoder.module.js`, MIT, Copyright (c) 2016-
 `runtime/three/0.186.1/draco/` holds Draco's glTF decoder, `draco_decoder.wasm` and `draco_wasm_wrapper.js`, as
 three.js ships them, from https://github.com/google/draco, under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). They are fetched only to read a Draco-compressed glTF file.
+
+## BimCraft's browser edition 0.11.0 (V309)
+
+`runtime/bimcraft-app/0.11.0/` is the browser edition of BimCraft 0.11.0, `bimcraft-browser-edition-v0.11.0.zip` from
+the release `bimcraft-v0.11.0` of https://github.com/getcadcraft/bimcraft (SHA-256
+5430bea9cd230633c77adb4ab559ba32b43ab77bad341adaced0563c75f2f3bf), under the Apache License, Version 2.0. Its files are
+copied byte for byte by `tools/bimcraft/copy_edition.py`, except the language files of the 75 languages other than
+English, and two edits to `index.html` (the language list, and the "Save for offline" list without the files left out);
+`FILES.json` there records every file and index.html's original SHA-256. Its LICENSE, NOTICE, PROVENANCE.md,
+TRADEMARKS.md and THIRD_PARTY.md ship beside it, unchanged: THIRD_PARTY.md names each library it carries and its licence
+(MIT, ISC, BSD-3-Clause and Apache-2.0; OFL-1.1 for the Liberation Sans and Archivo fonts; the Unlicense for
+robust-predicates; PSF-2.0 for CPython as WebAssembly). "BimCraft" and "CadCraft" are their owner's names, used here only
+to say whose program this is (TRADEMARKS.md).
+
+Since V310 the copy is changed, so, as TRADEMARKS.md asks of a changed copy that is shared, it carries this app's own
+name and not BimCraft's: `copy_edition.py` replaces the names BimCraft and CadCraft with "World BIM Platform" in the
+app's text files (what a person reads, and what an exported file names as the program that made it; IFC data names such
+as `CadCraft_Port` are kept), replaces the favicon (their logo) with this app's own, and adds `assets/css/brand.css`
+(this app's look; BimCraft's own bar hidden). It is based on BimCraft by The Data Design Group, Inc., and is not made
+or endorsed by them. The legal files above ship unchanged.
 
 ## cc-ifc, BimCraft's IFC engine, and Manifold (V196)
 

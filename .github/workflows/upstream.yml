@@ -1,0 +1,33 @@
+# V321: once a week, compares the pinned upstreams (That Open, web-ifc, three.js, BimCraft) with what they have
+# published, and keeps one open issue, "Upstream updates", current. It only reports: taking an update is a person's
+# decision, by docs/dev/UPSTREAM.md, since a new upstream can break the app's adapters. Runs no tests, changes no code.
+name: Upstream updates
+
+on:
+  schedule:
+    - cron: '17 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the pins with upstream
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/upstream_check.py --out report.md
+      - name: Keep the issue current (opened when something is behind, closed when all are current)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          num=$(gh issue list --state open --search 'in:title "Upstream updates"' --json number --jq '.[0].number // empty')
+          if grep -q '| behind |' report.md; then
+            if [ -n "$num" ]; then gh issue edit "$num" --body-file report.md; else gh issue create --title 'Upstream updates' --body-file report.md; fi
+          elif [ -n "$num" ]; then
+            gh issue comment "$num" --body-file report.md && gh issue close "$num"
+          fi

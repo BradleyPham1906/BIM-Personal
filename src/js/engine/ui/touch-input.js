@@ -12,13 +12,18 @@ import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimFileNotWork, bimFileOpen, bimFileSave } from '../io/file-save.js';
 import { bimClbKey } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { A3D_RVW } from '../io/thatopen-review.js';
+import { A3D_DSN } from '../bim/bimcraft-design.js';
+import { A3D_BCA } from '../bim/bimcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
+import { A3D_WALK } from '../walk/walk-mode.js';
 import { bimCloseRailPop } from './shortcuts.js';
 import { bimCancelZoomWindow } from './zoom-window-save-image.js';
 import { bimCloseGizmoMenu, bimGizmoTypeKey, bimTypingDrag } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceExit, bimFaceKeyFor, bimFaceKeyRun } from '../editing/faces-push-pull.js';
 import { cancelConstraintPick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
+import { bimTogglePolar } from '../drawing/object-snaps.js';
 import { bimNudgeObject } from '../editing/modify-toolbox.js';
 import { bimAssetDragCancel } from '../assets/library-drag.js';
 import { bimExitSection } from '../views/section-tool.js';
@@ -154,6 +159,8 @@ import { a3dToast } from '../bim/csg-booleans.js';
   }
   function onKey(ev){
     if(!A3D.on)return;
+    if(A3D_RVW.open||A3D_DSN.open||A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app */   /* __acad3dV308: Design's keys are its own too */   /* __acad3dV206: the Review view is over the app; its keys are its own (io/thatopen-review.js) */
+    if(A3D_WALK.on)return;   /* __acad3dV203: walking, the keys are the walk's (walk/walk-controls.js): Space is a jump, not the last command again */
     /* __acad3dV124: a drag from the library is the innermost thing Escape can end */
     if(ev.key==='Escape'&&bimAssetDragCancel()){a3dToast('Nothing placed');ev.preventDefault();ev.stopImmediatePropagation();return;}
     if(A3D_SLIDESHOW.on){bimSlideshowKey(ev);return;}   /* __acad3dV122: nothing typed reaches the model */
@@ -235,6 +242,7 @@ import { a3dToast } from '../bim/csg-booleans.js';
     }
     if(ev.key==='F8'){A3D_SNAP.ortho=!A3D_SNAP.ortho;a3dToast('Ortho '+(A3D_SNAP.ortho?'on':'off')+' (F8)');syncSnapPill();paint();ev.preventDefault();return;}
     if(ev.key==='F3'){A3D_SNAP.point=!A3D_SNAP.point;a3dToast('Object snap '+(A3D_SNAP.point?'on':'off')+' (F3)');syncSnapPill();paint();ev.preventDefault();return;}
+    if(ev.key==='F10'){bimTogglePolar();ev.preventDefault();return;}   /* __acad3dV249 */
     if(ev.key==='F9'){A3D_SNAP.grid=!A3D_SNAP.grid;a3dToast('Grid snap '+(A3D_SNAP.grid?'on':'off')+' (F9)');syncSnapPill();paint();ev.preventDefault();return;}
     if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&(ev.key==='z'||ev.key==='Z')){
       doUndo();ev.preventDefault();ev.stopImmediatePropagation();return;
@@ -407,6 +415,10 @@ import { a3dToast } from '../bim/csg-booleans.js';
     'con:midpoint':ric('<path d="M4 12h16"/><circle cx="12" cy="12" r="2.2"/><path d="M4 9v6M20 9v6" stroke-dasharray="2 2"/>'),
     'con:symmetric_pt':ric('<circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="12" r="1.2"/><path d="M5 12h14" stroke-dasharray="2 2"/>'),
     'con:symmetric_line':ric('<path d="M12 4v16" stroke-dasharray="2 2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 12h12"/>'),
+    'con:tangent':ric('<circle cx="12" cy="13" r="6"/><path d="M3 7h18"/>'),   /* __acad3dV267 */
+    'con:pointonarc':ric('<path d="M5 17a8 8 0 0 1 14 0"/><circle cx="12" cy="9" r="2.2"/>'),
+    'con:radius':ric('<circle cx="12" cy="12" r="8"/><path d="M12 12l6-5"/><text x="7" y="19" font-size="6" stroke="none" fill="currentColor">R</text>'),
+    'con:diameter':ric('<circle cx="12" cy="12" r="8"/><path d="M6 17L18 7"/>'),
     'bim:wall':ric('<rect x="3" y="9" width="18" height="6"/><path d="M3 9l4-4M8 9l4-4M13 9l4-4M18 9l3-3"/>'),
     'bim:floor':ric('<rect x="4" y="6" width="16" height="12"/><path d="M4 10h16M4 14h16M9.3 6v12M14.6 6v12"/>'),
     'bim:column':ric('<rect x="8" y="4" width="8" height="16"/><path d="M6 4h12M6 20h12"/>'),
@@ -453,6 +465,7 @@ import { a3dToast } from '../bim/csg-booleans.js';
     'bim:linkifc':ric('<path d="M10 13a4 4 0 0 0 6 .6l2-2a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M14 11a4 4 0 0 0-6-.6l-2 2a4 4 0 0 0 5.6 5.6l1-1"/>'),
     'bim:linkcad':ric('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M7 15l4-6 3 4 2-2 2 4"/>'),
     'bim:importcad':ric('<path d="M4 15v4h16v-4"/><path d="M12 4v10M8 10l4 4 4-4"/><rect x="3" y="2" width="18" height="3"/>'),
+    'v:walk':ric('<circle cx="12" cy="4.5" r="2"/><path d="M12 7v6l-3 7M12 13l3 7M8 11l4-3 4 3"/>'),   /* __acad3dV203 */
     'bim:saveview':ric('<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 5v6h8V5"/><circle cx="12" cy="15" r="2"/>'),
     'bim:sheet':ric('<rect x="4" y="3" width="16" height="18"/><path d="M7 7h10M7 11h10M14 15h3M14 18h3"/>'),
     'bim:titleblock':ric('<rect x="3" y="4" width="18" height="16"/><path d="M3 15h18M14 15v5M3 15V4"/>'),
@@ -473,6 +486,7 @@ import { a3dToast } from '../bim/csg-booleans.js';
     saveproj:ric('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4"/><rect x="8" y="13" width="8" height="7"/>'),
     openproj:ric('<path d="M3 7h6l2 2h10v10H3z"/>'),
     exportdxf:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12l6 6M15 12l-6 6"/>'),
+    exportifc:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 18v-5l3-2 3 2v5z"/><path d="M12 11v7"/>'),   /* __acad3dV177 */
     exportsvg:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M8 17c1.5-5 5-4.5 6-9"/><circle cx="8" cy="17" r="1.1"/><circle cx="14" cy="8" r="1.1"/>'),
     'bim:section':ric('<path d="M4 4v16M4 4l16 4M4 20l16-4"/><path d="M15 6l4 12"/>'),
     exitsection:ric('<path d="M6 18L18 6M6 6l12 12"/>'),
@@ -492,7 +506,6 @@ import { a3dToast } from '../bim/csg-booleans.js';
     exportpng:ric('<rect x="3" y="3" width="18" height="14" rx="1"/><path d="M3 13l5-5 4 4 4-4 5 5"/><circle cx="8" cy="8" r="1.5"/>'),
     exportpdf:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M8.5 13.5h1.2c.7 0 1.3.6 1.3 1.3s-.6 1.3-1.3 1.3H8.5v-2.6z"/>')
   };
-
 export {
   A3DR_ICONS, bimSubmitTouchLen, bimSyncTouchLenInput, bimTouchDist, bimTouchFakeEvent, bimTouchMid, closeDlg,
   onKey, onTouchEnd, onTouchMove, onTouchStart, openDlg, ric

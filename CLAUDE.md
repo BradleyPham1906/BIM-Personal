@@ -1,7 +1,7 @@
 # BIM-Personal: start here
 
 A browser CAD/BIM app (vetted, pinned open-source libraries allowed since 2026-11-13: see
-"Third-party libraries" below), built phase by phase (V1 to V172 so far). Its source is `src/`,
+"Third-party libraries" below), built phase by phase. Its source is `src/`,
 split by feature; the engine's files are ES modules with explicit imports and exports. `tools/build_app.py`
 joins them into `canvas_v10.html`, the one-file build, and Pages serves it as separate files (see
 "The source" below). Fast unit tests are in `tests/unit/` (`npm test`, under a second); the browser
@@ -15,7 +15,7 @@ suites are in `tests/e2e/`.
     docs/            the user guide (built *.html, its src/ and data/), published on Pages
     docs/dev/        PIPELINE.md, CLAUDE_INSTRUCTIONS.md, the engineering log canvas_v10_STATUS.md
     docs/research/   each phase's research note, plans, experiments
-    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), pinned
+    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-ifc (V196), cc-dwg (V252), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), pinned
     vendor/          third-party sources the vendored builds come from
     canvas_v10.html  the build output (committed: Pages and offline use)
 
@@ -25,16 +25,18 @@ suites are in `tests/e2e/`.
    Cline's local prototype workflow, Ollama, Aider as backup, the four rules). If the owner starts
    without `/start`, suggest it once. Do not use `/finish` to push a local Cline prototype unless
    the owner asks to publish it.
-1. Read `docs/dev/PIPELINE.md` first, in full: the build's hash and size, the test counts, and the ordered
-   path, with the phase marked **Start here**.
+1. Read `docs/dev/PIPELINE.md` first for the build contract and project snapshot. The active phase and
+   next open Cline task are authoritative in `docs/work-orders/QUEUE.md`; do not infer them from an
+   older phase heading in PIPELINE.
 2. Then `docs/dev/CLAUDE_INSTRUCTIONS.md`: the build contract (ES5, vetted libraries only, phase markers,
    failures warned and toasted), the patch protocol (anchored Python scripts asserting exact counts
    and the base hash), the test protocol and the standing laws. Its paths under `claude/` and on a
    Mac are from an older setup: the layout is the one above. Where it says the app is edited as one
    file, or that each phase keeps a backup in `Phase/` and falsification scripts, "The source" below
    and Rule #1 replace it (Phase/ was removed 2026-11-07; old builds are in git history).
-3. The current work plan is `docs/research/plan-v167-v170.md`; each phase's research note is in
-   `docs/research/`; the engineering log is `docs/dev/canvas_v10_STATUS.md` (search it, never read it whole).
+3. The current work plan is `docs/work-orders/QUEUE.md` and the selected phase's `SPEC.md` and
+   `TASKS.md`. Research notes are in `docs/research/`; the engineering log is
+   `docs/dev/canvas_v10_STATUS.md` (search it, never read it whole). Older numbered plans remain historical.
 
 ## Rule #1: do not test unless the table says so (the owner, 2026-11-01)
 
@@ -62,8 +64,8 @@ If a bigger check seems needed, ask in one sentence; don't run it.
   exported function. Test logic here; test what the page draws in `tests/e2e/`.
 - **Build** (cheap): `python3 tools/build_app.py`, which proves `src/` still joins into
   `canvas_v10.html`. A change under `src/` is not done until `canvas_v10.html` is rebuilt and committed.
-  `npm run check` runs every build check; CI (`.github/workflows/ci.yml`) runs it and `npm test` on every
-  push and pull request.
+  `npm run check` also enforces targeted static rules, including unique `window.__a3d*` hook
+  assignments; CI (`.github/workflows/ci.yml`) runs it and `npm test` on every push and pull request.
 - **Browser check** (expensive, only when the owner approves): load the build, report console errors only.
 - **Full regression / a phase's browser suite** (only when the owner asks): `tests/e2e/` (`npm run
   test:e2e`) and the test protocol in `docs/dev/CLAUDE_INSTRUCTIONS.md` section 4, which says how, not when.
@@ -100,7 +102,7 @@ marked `[Cline]` or `[Claude]`; Cline completes behavior rather than adding thro
 
 **The gate ships, Claude audits (the owner, 2026-11-13).** "im still have to wait for you to review the
 code ... in order for it to actually commit and push to main." Cline finishes a `[Cline]` task, then runs
-`python3 tools/gate.py ship <phase> <id>` (`.clinerules/workflows/ship-task.md`): it checks scope,
+`python3 tools/gate.py ship <phase> <id>` (`.cline/skills/ship-task/SKILL.md`): it checks scope,
 the build contract and the task's tests, asks the local model for a second opinion, and only then
 commits and pushes `main`. Claude does not block on each task: it audits shipped work in batches
 (`/audit`, `GATE-LOG.md` per phase) and spends its time keeping `docs/work-orders/QUEUE.md` two or
@@ -135,6 +137,8 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/vendor/openskp.js            SketchUp reader (third-party, never edited by hand)
     src/js/engine/_begin.js, _end.js    open and close the engine's one closure
     src/js/engine/core/                 state, IndexedDB store, storage/theme, mesh primitives, save
+    src/js/engine/math/                 the math core: vectors, rotations, quaternions, tensors (V277)
+    src/js/engine/weather/              live weather: the WeatherState, blending, the Open-Meteo request (V304)
     src/js/engine/render/               WebGL/WebGPU, GPU batches and picking, view cube, the rendered view (three.js)
     src/js/engine/drawing/              drawing tools: lines, arcs, curves, construction lines, endings
     src/js/engine/editing/              selection, push/pull, offset/align/trim, precision, modify toolbox
@@ -183,7 +187,7 @@ browser suites, Pages and offline use read it.
     runtime/                  Pyodide 0.29.5 and Ladybug's four wheels, committed and pinned by size and
                               SHA-256 in MANIFEST.json (tools/check_runtime.py): V172b's first pinned
                               library, loaded only when a Ladybug analysis runs;
-                              and three.js 0.186.1 as one classic script (tools/three builds it), the
+                              and three.js 0.187.0 (V325) as one classic script (tools/three builds it), the
                               second (V194, the owner, 2026-11-11), loaded only when the rendered view is asked for
 
 - **Each engine file is an ES module.** It starts with `import { ... } from '../folder/file.js';` for
@@ -204,7 +208,8 @@ browser suites, Pages and offline use read it.
 - **A new file:** create it in its folder, add its `<!-- @include -->` line to `src/index.html` where
   its code belongs in the order, then run `npm run modules`.
 - **A new unit test:** `tests/unit/<area>.test.mjs`, with `import { loadEngine } from './helpers/engine.mjs'`
-  and Node's `node:test` and `node:assert`; see `tests/unit/geometry.test.mjs`.
+  and Node's `node:test` and `node:assert`; see `tests/unit/geometry.test.mjs`. `loadEngine()` exposes
+  module exports and test-used file-private helpers; `npm run modules` keeps that test API current.
 - **Playwright:** pin the Python package to the Chromium in `/opt/pw-browsers`, whatever
   `docs/dev/PIPELINE.md` last recorded: `ls /opt/pw-browsers`, then the release that drives that build
   (1.63.0 for chromium-1243, 2026-10-25; 1.56 for chromium-1194). A wrong pin fails at launch with
@@ -219,8 +224,13 @@ browser suites, Pages and offline use read it.
 An open-source library may ship in the app when all of these hold:
 
 - **License:** compatible with distributing this Apache-2.0 repository: MIT, BSD, ISC, Apache-2.0,
-  MPL-2.0, or LGPL kept as its own replaceable file. Never GPL or AGPL, never non-commercial or
-  proprietary terms. Its license file and credit ship with it.
+  MPL-2.0, zlib (the owner, 2026-11-28: pako inside That Open), OFL-1.1 for fonts, the Unlicense, PSF-2.0
+  (the owner, 2026-11-28: inside BimCraft's browser edition, V309), or LGPL kept as its own replaceable file. GPL or AGPL only as a separate program (the
+  owner, 2026-11-13, `docs/research/research-ifcopenshell-app.md` D1): its own unchanged file under
+  `runtime/`, run only inside the Python worker, reached only by messages, never joined into the app's
+  own code or `canvas_v10.html`; the app must work without it (IfcOpenShell's wheel, which contains
+  CGAL's GPL code; Ladybug, AGPL). Never non-commercial or proprietary terms. Its license file and
+  credit ship with it.
 - **Pinned and vendored:** committed under `runtime/`, pinned by version, size and SHA-256 in
   `MANIFEST.json` and checked by `tools/check_runtime.py`, as Pyodide (V172b) and three.js (V194) are.
   Never fetched from a CDN at run time.

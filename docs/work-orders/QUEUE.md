@@ -2,23 +2,100 @@
 
 Claude keeps this list full; Cline takes from the top. A phase is listed here only when its research
 is done, the owner's decisions are made, and every `[Cline]` task has its test and names its file(s).
-Claude's aim is to keep two or more phases ready ahead, so Cline never waits for a spec.
 
-Cline: `/ship-task.md` with no arguments takes the first open `[Cline]` task below.
+Cline: `/ship-task` with no arguments takes the first open `[Cline]` task below.
 
-## Ready for Cline
+The owner's decisions (2026-11-14): for every phase below, all as its research recommends (each SPEC lists them;
+overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
+sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-| Phase | Tasks | Where |
-|---|---|---|
-| v194 | T-07 (`[Cline]`) | `v194/TASKS.md`, test in `tests/unit/rendered.test.mjs` |
-| v176 | WO-01 to WO-04 (`[Cline]`), in order | `v176/TASKS.md`, tests in `v176/v176.test.mjs` (outside `npm test`; the first run fetches about 7 MB of pinned wheels) |
+## Ready for Cline, in order (210 tasks)
 
-## Claude's next (research and specs, not blocked on Cline)
+| Phase | What | Tasks | Where | Tests |
+|---|---|---|---|---|
+| v202 | Site context C3: measured heights, ground and bridges; part B, the Site and Map interface; part C, heights on one datum and the GEM-15 surface model (the owner, 2026-11-21: next) | WO-01 to WO-05, WO-12 to WO-14, WO-22 to WO-26 (13), any order | `v202/TASKS.md` | `v202/v202.test.mjs`, `v202/v202-ui.test.mjs`, `v202/v202-datum.test.mjs`, `v202/v202-surface.test.mjs` |
+| v178 | Presentation P3, the report (Site Analysis and DA), styles, export | WO-01 to WO-12 (12) | `v178/TASKS.md` | `v178/v178.test.mjs` |
+| v181 | Interiors I3, circulation and escape routes | WO-01 to WO-05 (5) | `v181/TASKS.md` | `v181/v181.test.mjs` |
+| v182 | Interiors I4, sightlines and views | WO-01 to WO-05 (5) | `v182/TASKS.md` | `v182/v182.test.mjs` |
+| v183 | Freeform F1, NURBS curves | WO-01 to WO-06 (6) | `v183/TASKS.md` | `v183/v183.test.mjs` |
+| v184 | Freeform F2, surfaces from curves | WO-01 to WO-06 (6) | `v184/TASKS.md` | `v184/v184.test.mjs` |
+| v185 | Freeform F3, sweeps, pipes and caps | WO-01 to WO-05 (5) | `v185/TASKS.md` | `v185/v185.test.mjs` |
+| v186 | Freeform F4, surface analysis | WO-01 to WO-05 (5) | `v186/TASKS.md` | `v186/v186.test.mjs` |
+| v187 | Freeform F5, point editing and blends | WO-01 to WO-05 (5) | `v187/TASKS.md` | `v187/v187.test.mjs` |
+| v188 | Freeform F6, picture planes, text objects, flow along a surface | WO-01 to WO-05 (5) | `v188/TASKS.md` | `v188/v188.test.mjs` |
+| v189 | Freeform F7, Make2D (hidden-line drawings) | WO-01 to WO-04 (4) | `v189/TASKS.md` | `v189/v189.test.mjs` |
+| v191 | LOD-D, LOD1.3 and LOD2.2 roofs from LiDAR | WO-01 to WO-05 (5) | `v191/TASKS.md` | `v191/v191.test.mjs` |
+| v192 | LOD-E, facade images rectified onto walls | WO-01 to WO-06 (6) | `v192/TASKS.md` | `v192/v192.test.mjs` |
+| v193 | LOD-F, LOD3 openings on rectified facades | WO-01 to WO-05 (5) | `v193/TASKS.md` | `v193/v193.test.mjs` |
+| v204 | The Parametric Design Foundation, sketch to Pad to Pocket | WO-01 to WO-04 (4) | `v204/TASKS.md` | `v204/v204.test.mjs` |
+| v205 | LOD-G, Gaussian splats as a backdrop | WO-01 to WO-05 (5) | `v205/TASKS.md` | `v205/v205.test.mjs` |
+| v212 | Survey control, traverses and closure | WO-01 to WO-05 (5) | `v212/TASKS.md` | `v212/v212.test.mjs` |
+| v213 | Generators: massing, parking, lots | WO-01 to WO-05 (5) | `v213/TASKS.md` | `v213/v213.test.mjs` |
+| v214 | Costs and pro forma | WO-01 to WO-04 (4) | `v214/TASKS.md` | `v214/v214.test.mjs` |
+| v215 | Flows and an app SDK | WO-01 to WO-04 (4) | `v215/TASKS.md` | `v215/v215.test.mjs` |
+| v216 | Hub H4, share and sync through GitHub | WO-01 to WO-05 (5) | `v216/TASKS.md` | `v216/v216.test.mjs` |
+| v217 | Hub H5, the server's access rules | WO-01 to WO-04 (4) | `v217/TASKS.md` | `v217/v217.test.mjs` |
+| v218 | Streaming: OGC 3D Tiles | WO-01 to WO-03 (3) | `v218/TASKS.md` | `v218/v218.test.mjs` |
+| v219 | WebGPU compute: the CPU reference first | WO-01 to WO-04 (4) | `v219/TASKS.md` | `v219/v219.test.mjs` |
+| v220 | Water and presentation rendering | WO-01 to WO-04 (4) | `v220/TASKS.md` | `v220/v220.test.mjs` |
+| v221 | Wind around buildings: the lattice Boltzmann reference | WO-01 to WO-04 (4) | `v221/TASKS.md` | `v221/v221.test.mjs` |
+| v224 | Track E, field work: positions without GPS and step-by-step instructions | WO-01 to WO-04 (4) | `v224/TASKS.md` | `v224/v224.test.mjs` |
+| v225 | The OpenBridge UI foundation | WO-01 to WO-04 (4) | `v225/TASKS.md` | `v225/v225.test.mjs` |
+| v226 | Track C, the PennDOT LRFD input writer | WO-01 to WO-03 (3) | `v226/TASKS.md` | `v226/v226.test.mjs` |
+| v227 | Track D, the drone bridge project: flight planning | WO-01 to WO-05 (5) | `v227/TASKS.md` | `v227/v227.test.mjs` |
+| v228 | Generated elements: a stable key, re-run in place, hand overrides | WO-01 to WO-05 (5) | `v228/TASKS.md` | `v228/v228.test.mjs` |
+| v229 | A split grammar for facades | WO-01 to WO-05 (5) | `v229/TASKS.md` | `v229/v229.test.mjs` |
+| v234 | The programme graph engine: bubble diagram, matrix, links from parameters | WO-01 to WO-07 (7) | `v234/TASKS.md` | `v234/v234.test.mjs` |
+| v235 | Graph analysis and user paths | WO-01 to WO-09 (9) | `v235/TASKS.md` | `v235/v235.test.mjs` |
+| v236 | The layout view: bay grid, corridors from paths, scorecard | WO-01 to WO-08 (8) | `v236/TASKS.md` | `v236/v236.test.mjs` |
+| v246 | Form-finding: force density, dynamic relaxation | WO-01 to WO-03 (3) | `v246/TASKS.md` | `v246/v246.test.mjs` |
+| v247 | Stormwater runoff on the site | WO-01 to WO-06 (6) | `v247/TASKS.md` | `v247/v247.test.mjs` |
+| v248 | The shape of the ground: curvature, ruggedness, a viewshed | WO-01 to WO-03 (3) | `v248/TASKS.md` | `v248/v248.test.mjs` |
+| v277a | The math core, layer 1: vectors, rotations (quaternions [x, y, z, w]), Mandel tensors, Jacobi principal values, orthotropic timber (the owner, 2026-11-24: all as recommended, `research-tensors-rotations.md`) | WO-01 to WO-19 (19), in order | `v277a/TASKS.md` | `v277a/v277a.test.mjs` |
+| v304 | Live weather, the pure part: WMO codes, fog from visibility, the WeatherState, blending, wetness, the Open-Meteo request, sampling, when to fetch, the fallback order (the owner, 2026-11-24: "do what best", `research-world-look.md`) | WO-01 to WO-12 (12), in order | `v304/TASKS.md` | `v304/v304.test.mjs` |
+| v275 | The Explode view: storeys pulled apart upward by one amount, display only (the owner's decisions E1, E2, 2026-11-23, `research-xr-interaction.md`) | WO-01 to WO-06 (6) | `v275/TASKS.md` | `v275/v275.test.mjs` |
+| v276 | The input layer and the simulated hand: MediaPipe's 21 points as WebXR's 25 joints, the One Euro filter, pinch, depth, palm facing, a capsule on every bone, two hands, the pointer (the owner's E4, 2026-11-23) | WO-01 to WO-08 (8) | `v276/TASKS.md` | `v276/v276.test.mjs` |
+| v274 | XR-1, the headset view: a cardboard viewer's settings from its QR link, lenses, each eye's field, the head from the motion sensors (the owner's decisions 2026-11-23, `research-devices-xr.md`) | WO-01 to WO-09 (9) | `v274/TASKS.md` | `v274/v274.test.mjs` |
 
-| Phase | Next step |
+## Dropped and parked against BimCraft (the owner, 2026-11-29)
+
+`OVERLAP-BIMCRAFT.md` has the evidence. Dropped: BimCraft does it on the building, in the BIM mode (PR 140). Parked: partly done there, or to re-scope for the app's own side; out of Cline's way until the owner puts one back.
+`tools/gate.py` refuses every phase this table marks Dropped or Parked. The Dropped phases' folders and their source files were removed on 2026-11-29 (the owner); v243's stays, as its cracking part is parked. They are in git history: `git log --all -- docs/work-orders/v241`.
+
+| Phase | What | Verdict | Why |
+|---|---|---|---|
+| v307 | OB3, types as IFC type objects (after v305 WO-01) | Dropped | IfcWallType and kin with layer sets: wall-assemblies.js |
+| v201 | MEP runs, first slice (a checked tree, straight friction only) | Dropped | pipe and duct runs, sizing, pressure drop: mep-model.js, mep-calc.js |
+| v240 | Wind loads: Kz, q, Cp, storey forces, load cases | Dropped | ASCE 7 wind, 7-10 and 7-16 forms (7-16 accepted by the owner): wind-asce7.js |
+| v241 | Earthquake loads: spectra, ELF, the USGS service, drift | Dropped | site coefficients, SDS, SD1, the USGS lookup, ELF, drift: seismic-asce7.js, loads-asce7.js |
+| v242 | Modes and the response spectrum | Dropped | modal, response spectrum: fem/frame-dyn.js |
+| v244 | Steel members: AISC 360-22 checks | Dropped | AISC 360-16 LRFD (accepted by the owner in place of 360-22): frame-design-aisc.js |
+| v245 | The building under a ground motion | Dropped | time history, pushover: fem/frame-dyn.js, fem/frame-push.js |
+| v305 | OB1, IFC identity: GlobalIds that last across saves (the owner, 2026-11-28: the gap plan's first) | Parked | the building's GlobalIds are BimCraft's; only the app's own objects outside it need this |
+| v306 | OB2, IFC class and predefined type (IFC4's lists, from web-ifc's schema) | Parked | as v305 |
+| v239 | Floor loads: live loads, reduction, roof | Parked | re-scope as the source of the live loads BimCraft's frame panel takes |
+| v243 | Concrete members: cracking and strength | Parked | strength is BimCraft's (rc-aci318.js); the cracking part to re-scope |
+| v222 | 4D/5D construction planning, CP0 to CP3: quantities, cost lines, allocation | Parked | 4D and quantities are BimCraft's; cost lines and allocation to re-scope |
+| v223 | 4D/5D construction planning, CP4 and CP5: procurement and drawing intake | Parked | follows v222 |
+| v190 | LOD-C point clouds, first slice (local LAS and PLY) | Parked | point clouds of the building are BimCraft's (addons/pointcloud); the site context's to re-scope |
+| v207 | glTF models in Assets, and valdrada's credited models | Parked | the design side's Assets; revisit |
+| v208 | Walkthrough W2, drive | Parked | walks inside the building are BimCraft's; the site's to revisit |
+| v209 | Walkthrough W3, fly and drone | Parked | as v208 |
+| v210 | Walkthrough W4, swim | Parked | as v208 |
+| v211 | Walkthrough W5, record and replay | Parked | as v208 |
+
+Every test was run against a reference version that was not committed (all passing) and against the empty files
+(every case failing), so a task is done exactly when its own cases pass. Each phase's new file is already in the
+build order with its header only; `npm test` and `npm run check` are green. After a phase's `[Cline]` tasks, its
+TASKS file lists Claude's own: wiring the functions into the app, the one browser check of the new interface, the
+records.
+
+## Elsewhere
+
+| Phase | Where |
 |---|---|
-| v175c | Step 1 built (WO-01 to WO-05 by Cline, WO-06 by Claude). Next: step 2's spec and work orders (one editor, the viewport an object), in the next spec sprint |
-| v194 | T-08 done as V198 (PR #99), T-09 done as V195 (PR #91); T-06 covered by V198's browser check of the rendered view. Left: Claude wires T-07's look into the materials after Cline ships it |
-| v176-v177 | IfcOpenShell (the owner, 2026-11-13: V176 and V177; the DA report is now V178). V176's orders are ready; next Claude: review them (WO-05), then V177's research and spec |
-| That Open | Research done (`docs/research/research-thatopen.md`); the owner's decisions 2026-11-13: a Review view, on the app's three.js without WebGPU paths, That Open also for IFC import (replacing cc-ifc), after V176-V177. Next Claude: e02 (draw, clip, measure in a canvas; import fragments into the editable model), then the spec; phase number with PIPELINE.md |
-| next phases | Research and specs from `docs/research/plan-v167-v170.md` and `docs/dev/PIPELINE.md`, in a spec sprint |
+| v206 That Open | Done 2026-11-28: WO-01 to WO-07 shipped by Cline (WO-03, WO-04 rewritten without BigInt in the audit); Claude's WO-08 (the Review view, 18 of 18) and WO-09 (the import through That Open, e03: 12 of 13 agree, the 13th better). cc-ifc's retirement and the gap plan wait for the owner: `docs/research/research-thatopen-gap.md` part 11 |
+| v203 Walkthrough W1 | Done 2026-11-21: WO-01 to WO-08 shipped by Cline; Claude's C-02 to C-08 (WALK, its controls, the rendered view's moving mode, the browser check 25 of 25) |
+| v175c | Done 2026-11-21: WO-11 to WO-17 shipped; Claude's WO-18 (Open as layout, Work in viewport, the vector page; 13 of 13) and WO-19 |
+| v177 | Done 2026-11-21: steps 1, 2a and 2b; the browser check on Cline's functions and Make editable, 26 of 26 |
+| v194 | Done 2026-11-21: T-07's looks wired into the materials; T-06's browser check, 15 of 15 |

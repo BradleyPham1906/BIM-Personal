@@ -25,9 +25,12 @@ import {
   bimGeoExport, bimGeoImportPick, bimMapCommand, openFindAddressDlg
 } from '../properties/map-address-site-data.js';
 import { bimDataCommand } from '../properties/context-lod-data.js';
+import { bimExportDWG } from '../io/dwg-io.js';
+import { bimIfcExport } from '../io/ifcos-worker.js';
 import { openPadDlg } from '../io/import-entry.js';
 import { bimCtxFetch } from '../map/surroundings-3d.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimWalkCommand } from '../walk/walk-mode.js';
 import { A3D_MODKEY } from './shortcuts.js';
 import { bimPressPullCommand } from '../editing/faces-push-pull.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
@@ -56,6 +59,7 @@ import {
   A3DR_TABS, A3DR_UNIMPL, a3drActOf, a3drExt, a3drIsUnimpl, a3drLabel, bimActUsed, bimBuildDock,
   bimOpenToolsPanel, setA3D_DISC_CUR
 } from './discipline-tabs.js';
+import { hubHandOff } from '../hub/hub.js';
 import { BIM_ACT_CMD, bimCmdCatalog } from '../commands/command-catalogue.js';
 import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
 import { BIM_SHEET_ACTS } from '../commands/command-map.js';
@@ -194,6 +198,7 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
   /* __acad3dV128: a ribbon action, run as its button runs it -- by a click, or from the command
      search. false when it was refused or is not a command; anything else ran. */
   function bimRunAct(act){
+    if(hubHandOff(act))return true;   /* __acad3dV327: the building's tools are BimCraft's (hub, the owner's D2) */
     if(bimSheetOnScreen()&&!BIM_SHEET_ACTS[act]){a3dToast('That works on the model: go to the Model tab first');return false;}   /* __acad3dV116 */
     /* __acad3dV71: registered commands run first, so a domain pack does not have to reach into
        the 60-branch chain below -- and can deliberately override a built-in for its domain. */
@@ -245,6 +250,7 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='bim:famimport'){var ffi=document.getElementById('a3d-famfilein');if(ffi){ffi.value='';ffi.click();}return;}
     if(act==='bim:linkifc'||act==='bim:importcad'){var fi2=document.getElementById('a3d-filein');if(fi2){fi2.value='';fi2.click();}return;}
     if(act==='bim:saveview'){bimSaveCurrentView();return;}
+    if(act==='v:walk'){bimWalkCommand();return;}   /* __acad3dV203 */
     if(act==='bim:sheet'){if(A3D.sheets.length){bimActivateView('sheet',A3D.activeSheetId&&bimSheetById(A3D.activeSheetId)?A3D.activeSheetId:A3D.sheets[0].id);}else{bimOpenNewSheetDlg();}return;}   /* __acad3dV116 */
     if(act==='bim:titleblock'){bimOpenTitleBlockDlg();return;}
     if(act==='bim:level'){if(typeof openAddLevelDlg==='function')openAddLevelDlg();else a3dToast('Add a level from the Project Browser');return;}
@@ -271,7 +277,9 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='m:exportpng'){bimExportPNG();return;}
     if(act==='m:exportpdf'){bimExportPDF();return;}
     if(act==='m:exportdxf'){bimExportDXF();return;}
+    if(act==='m:exportdwg'){bimExportDWG();return;}   /* __acad3dV252 */
     if(act==='m:exportsvg'){bimExportSVG();return;}
+    if(act==='m:exportifc'){bimIfcExport();return;}   /* __acad3dV177 */
     if(act==='m:saveproj'){bimFileSave(false);return;}   /* __acad3dV172g */
     if(act==='m:openproj'){bimFileOpen();return;}   /* __acad3dV115: opens in a tab of its own; __acad3dV172g */   /* __acad3dV115: opens in a tab of its own */
     if(act==='m:exitsection'){bimExitSection();return;}
@@ -292,7 +300,6 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(TYPES[act]){openDlg(act);return;}
     return false;
   }
-
 export {
   A3DR_ALL_ICON, A3DR_PIN_ICON, A3DR_SEARCH_ICON, a3drAllCommands, bimBindDock, bimBindDockTips,
   bimDockLabelsOn, bimDockTipData, bimRunAct, bimSetDockLabels, bimTipHide

@@ -142,16 +142,16 @@ async def run():
             mp = await model_props()
             ck(mp.get('tabs') == [['project', 'Project'], ['site', 'Site'], ['view', 'View']], "with nothing selected: Project, Site, View (%s)" % mp.get('tabs'))
             G = dict((g[0], g[1]) for g in mp.get('groups', []))
-            ck(G == {'Identity Data': 'project', 'Usages': 'project', 'Statistics': 'project', 'History': 'project',
+            ck(G == {'Identity Data': 'project', 'Programme': 'project', 'Usages': 'project', 'Statistics': 'project', 'History': 'project',
                      'Location': 'site', 'Map': 'site', 'Site Context': 'site', 'Data Layers': 'site', 'View': 'view',
-                     'Standards': 'site'},   # AMENDED FOR V167: the standards registry's group, on Site
+                     'Standards': 'site'},   # AMENDED FOR V167: the standards registry's group, on Site; AMENDED FOR V236: the programme's, on Project
                "every group on its tab, the usages on Project (%s)" % G)
             h = mp.get('html', '')
             ck('data-ptab="analysis"' not in h and 'data-ptabbtn="analysis"' not in h and 'Floor Loads' not in h and 'data-propstr=' not in h
                and 'Areas by Usage' not in h and 'data-propmodel="dl"' not in h,
                "nothing of the old Analysis tab is left in Properties: no floor loads, no frame settings, no areas")
             order = [g[0] for g in mp.get('groups', []) if g[1] == 'project']
-            ck(order == ['Identity Data', 'Usages', 'Statistics', 'History'], "Project: Identity Data, Usages, Statistics, History (%s)" % order)
+            ck(order == ['Identity Data', 'Programme', 'Usages', 'Statistics', 'History'], "Project: Identity Data, Programme, Usages, Statistics, History (%s)" % order)   # AMENDED FOR V236
             ck(await safe("()=>window.__a3dSetPropTab('analysis')") is False and await safe("()=>window.__a3dPropTabOf('Usages')") == 'project'
                and await safe("()=>window.__a3dPropTabOf('Analysis')") is None and await safe("()=>window.__a3dPropTabOf('Areas by Usage')") is None,
                "there is no Analysis tab to show; Usages is Project's")
@@ -438,29 +438,21 @@ async def run():
               getComputedStyle(document.getElementById('a3d-leftpanel')).backgroundColor];};var d=f();document.body.classList.add('light-theme');var l=f();document.body.classList.remove('light-theme');return [d,l];}""") or [[], []]
             ck(hc[0][:2] == ['rgb(154, 163, 173)', 'rgb(255, 255, 255)'] and hc[1][:2] == ['rgb(107, 114, 128)', 'rgb(107, 114, 128)'] and hc[1][3] == 'rgb(255, 255, 255)',
                "the header's buttons show on both themes: grey on the light theme's white, the collapse no longer white on white (%s)" % hc)
-            # the drawing keeps 320 px beside Properties
+            # AMENDED FOR V322: on a computer Properties is in the left dock (no panel at the right), so the left
+            # panel gives way to nothing: on a 1280 px screen it reaches 560 and the drawing keeps far more than 320
             await safe("()=>{window.__a3dSetLeftWidth(560);}")
             await page.set_viewport_size({'width': 1280, 'height': 900})
             await page.wait_for_timeout(400)
-            await safe("()=>window.__a3dRightSetWidth(560)")
-            await page.wait_for_timeout(300)
-            r = await safe("""()=>{var a=document.getElementById('acad3d').getBoundingClientRect(),rp=document.getElementById('a3d-right').getBoundingClientRect();
-              return {lp:window.__a3dLeftPanel(),draw:Math.round(rp.left-a.left),rw:Math.round(rp.width)};}""") or {}
-            ck(r.get('rw') == 560 and r.get('lp', {}).get('w') == 346 and r.get('lp', {}).get('kept') == 560 and r.get('draw') == 320,
-               "on a 1280 px screen with Properties at 560, the panel gives way to 346 and the drawing keeps 320; the 560 kept (%s)" % r)
-            await safe("()=>window.__a3dRightSetWidth(280)")
-            await page.wait_for_timeout(300)
-            ck((await lp()).get('w') == 560, "Properties narrower again: the panel is back at its 560 (%s)" % (await lp()).get('w'))
-            await safe("()=>window.__a3dRightSetWidth(560)")
-            await page.wait_for_timeout(300)
+            r = await safe("""()=>{var a=document.getElementById('acad3d').getBoundingClientRect(),c=document.getElementById('a3d-canvas').parentElement.getBoundingClientRect(),rp=document.getElementById('a3d-right').getBoundingClientRect();
+              return {lp:window.__a3dLeftPanel(),draw:Math.round(c.width),rw:Math.round(rp.width),docked:document.getElementById('a3d-dockprops').contains(document.getElementById('a3d-right'))};}""") or {}
+            ck(r.get('docked') and r.get('lp', {}).get('w') == 560 and abs(r.get('rw', 0) - 560) <= 1 and r.get('draw', 0) >= 320,
+               "on a 1280 px screen Properties is in the left dock at the panel's 560, and the drawing keeps more than 320 (%s)" % r)
             st = []
             for k in range(3):
                 await page.click('#a3d-leftpanel [data-lpwidth]')
                 await page.wait_for_timeout(250)
                 st.append((await lp()).get('w'))
-            ck(st == [242, 320, 346], "where the screen allows 346 at most, the button goes 242, 320, then 346 (%s)" % st)
-            await safe("()=>window.__a3dRightSetWidth(280)")
-            await page.wait_for_timeout(300)
+            ck(st == [242, 320, 400], "with nothing at the right the button goes 242, 320, 400 on a 1280 px screen (%s)" % st)
             # an upright tablet and a phone: the drawer keeps its width
             await safe("()=>window.__a3dSetLeftWidth(450)")
             for nm, vw, vh, dw, dock in (('tablet', 820, 1180, 340, '54px'), ('phone', 390, 844, 343, '0px')):

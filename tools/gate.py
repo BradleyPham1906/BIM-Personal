@@ -10,12 +10,14 @@ in batches (.claude/skills/audit), instead of blocking every task.
     python3 tools/gate.py ship  v175c WO-01 --dry-run  everything but the commit and the push
 
 What it proves (any failure stops it; nothing is pushed):
-  1. the task is a [Cline] task in docs/work-orders/<phase>/TASKS*.md, still open;
+  1. the task is a [Cline] task in docs/work-orders/<phase>/TASKS*.md, still open, and its phase is not
+     Dropped or Parked in docs/work-orders/QUEUE.md;
   2. scope: every changed file is one the task names (src/ files and the tests it names), its phase's
      TASKS file (checkboxes only), or canvas_v10.html; nothing in the protected paths;
   3. tests are the oracle: a test file may only gain lines, never lose them; SPEC files are untouched;
   4. the build contract on added src/ lines: ES5, no emojis, no WO- stubs, no import/export edits,
-     no debugger, no bim* name that is declared nowhere in src/ (an invented name);
+     no debugger, no bim* name that is declared nowhere in src/ (an invented name), and exactly one
+     declaration of the task's named function;
   5. size: added src/ lines within the task's budget (`- **Budget:** N`, default 120 per task);
   6. node --check on each changed .js; the task's own tests (at least one ran, none failed);
      npm test; npm run check (canvas_v10.html current, modules current, embedded Python, guide).
@@ -38,6 +40,9 @@ PROTECTED = ("src/js/engine/core/", "src/js/engine/render/rendered-core.js", "sr
              "src/js/engine/_begin.js", "src/js/engine/_end.js", "src/js/vendor/", "src/index.html",
              "tools/", ".github/", "runtime/", "vendor/", "tests/unit/helpers/", "tests/fixtures/",
              ".clinerules/", ".claude/", "CLAUDE.md", "package.json", "docs/dev/")
+# Files inside a protected folder that Claude scaffolded as pure work-order files for Cline (no shared state,
+# no saving or loading): the folder stays protected, only these named files are open to a [Cline] task.
+PROTECTED_EXEMPT = ("src/js/engine/history/hub-files.js", "src/js/engine/history/hub-access.js")
 HEADING = re.compile(r"^## \[( |x|skipped)\] ((?:WO|T)-\d+) \[(Cline|Claude)\] (.*)$")
 TICK = re.compile(r"^(## )\[( |x|skipped)\]")
 ES6 = [(re.compile(r"\b(let|const)\s+[A-Za-z_$\[{]"), "let/const"), (re.compile(r"=>"), "arrow function"),
@@ -47,6 +52,7 @@ BAD = [(re.compile(r"throw\s+new\s+Error\(\s*['\"]WO-"), "WO- throw stub"), (re.
        (re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F]"), "emoji")]
 NAME_CALL = re.compile(r"\b(bim[A-Za-z0-9_]*)\s*\(")
 DEFAULT_BUDGET = 120
+PY = "python" if os.name == "nt" else "python3"  # the owner's Windows PCs have python; macOS has python3
 
 
 class Gate(object):
@@ -118,6 +124,23 @@ def find_tasks(phase, ids):
     return [found[i] for i in ids]
 
 
+def queue_verdict(phase, text=None):
+    """'Dropped' or 'Parked' when docs/work-orders/QUEUE.md's table gives PHASE that verdict, else None.
+    The owner drops or parks a phase there (2026-11-29: v240 and v241 shipped after they were dropped)."""
+    if text is None:
+        path = os.path.join(ROOT, "docs", "work-orders", "QUEUE.md")
+        if not os.path.exists(path):
+            return None
+        text = open(path, encoding="utf-8").read()
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) > 2 and cells[0].lower() == phase.lower():
+            for c in cells[1:]:
+                if c in ("Dropped", "Parked"):
+                    return c
+    return None
+
+
 def paths_in(text):
     """Repo paths in backticks, leaving out those named as off limits ("do not change `x.js`")."""
     text = re.sub(r"(?i)\b(do not|don't|never|not)\b[^.;\n]*", "", text)
@@ -143,7 +166,9 @@ def task_scope(t):
     srcs = [p for p in named if p.startswith("src/")]
     budget = re.search(r"\*\*Budget:\*\*\s*(\d+)", t["block"])
     names = set(re.findall(r"`(bim[A-Za-z0-9_]*)", t["block"]))
-    return {"src": srcs, "tests": tests, "budget": int(budget.group(1)) if budget else DEFAULT_BUDGET, "names": names}
+    function = re.match(r"`(bim[A-Za-z0-9_]*)\s*\(", t["title"])
+    return {"src": srcs, "tests": tests, "budget": int(budget.group(1)) if budget else DEFAULT_BUDGET,
+            "names": names, "function": function.group(1) if function else None}
 
 
 # ---------- the diff ----------
@@ -187,11 +212,49 @@ def declared_names():
     return names
 
 
+def function_declaration_count(source, name):
+    pattern = r"^\s*function\s+" + re.escape(name) + r"\s*\("
+    return len(re.findall(pattern, source, re.M))
+
+
 # ---------- the checks ----------
 
+def is_protected(path):
+    return path.startswith(PROTECTED) and path not in PROTECTED_EXEMPT
+
+
+def preflight(gate):
+    """Stop early, with the fix spelled out, on the two mistakes that are never Cline's to work around."""
+    git("fetch", "-q", "origin", "main", check=False)
+    newer = git("diff", "--name-only", "HEAD...origin/main", "--", "tools/", ".cline/", check=False).split()
+    if newer and subprocess.run(["git", "merge-base", "--is-ancestor", "origin/main", "HEAD"], cwd=ROOT).returncode:
+        gate.fail("origin/main has a newer gate or skill (%s). Get it first, keeping your work, one command at a time:\n"
+                  "         git stash push -m wip\n"
+                  "         git pull --ff-only origin main\n"
+                  "         git stash pop\n"
+                  "       then run the gate again." % ", ".join(newer))
+    if git("ls-remote", "--heads", "origin", "wip/park", check=False).strip():
+        gate.fail("work from another machine is parked on wip/park. Bring it here first, then run the gate again:\n"
+                  "         %s tools/handoff.py resume" % PY)
+    edited = set(git("diff", "--name-only", "HEAD").split()) | set(git("ls-files", "--others", "--exclude-standard").split())
+    mine = sorted(f for f in edited if is_protected(f))
+    if mine:
+        gate.fail("protected path(s) edited locally: %s. They are Claude's: never edit them to get past the gate.\n"
+                  "         Undo with: git checkout -- %s   (delete any new file there), then report to the owner."
+                  % (", ".join(mine), " ".join(mine)))
+    return not gate.fails
+
+
 def check(phase, ids, gate, llm=True, strict_llm=False):
+    if not preflight(gate):
+        return find_tasks(phase, ids), None
     tasks = find_tasks(phase, ids)
     print("gate: %s %s" % (phase, ", ".join(t["id"] + " " + t["title"] for t in tasks)))
+    verdict = queue_verdict(phase)
+    if verdict:
+        gate.fail("%s is %s in docs/work-orders/QUEUE.md (the owner's decision); its tasks do not ship. Take the "
+                  "first open task in the queue's \"Ready for Cline\" table instead, and report this to the owner."
+                  % (phase, verdict))
     for t in tasks:
         if t["who"] != "Cline":
             gate.fail("%s is a [%s] task; only [Cline] tasks go through the gate" % (t["id"], t["who"]))
@@ -203,17 +266,22 @@ def check(phase, ids, gate, llm=True, strict_llm=False):
     task_files = set(t["file"] for t in tasks)
     if not allowed_src:
         gate.fail("the task names no src/ file; add `- **Files:** `src/...`` to its block")
+    for p in sorted(allowed_src):
+        if is_protected(p):
+            gate.fail("spec error (Claude's, not yours): the task names %s, a protected path. Stop and report it to "
+                      "the owner; do not move the code or edit the gate." % p)
     base = base_commit()
     files = changed_files(base)
     if not files:
         gate.fail("nothing changed since origin/main")
     added_src = 0
     js = []
+    stray = []
     for f in files:
         added, removed = file_diff(base, f)
         if f == "canvas_v10.html":
             continue
-        if f.startswith(PROTECTED):
+        if is_protected(f):
             gate.fail("%s is a protected path (Claude's)" % f)
             continue
         if f in task_files or f == "docs/work-orders/%s/GATE-LOG.md" % phase:
@@ -231,6 +299,7 @@ def check(phase, ids, gate, llm=True, strict_llm=False):
             continue
         if f not in allowed_src:
             gate.fail("%s is outside the task's scope (allowed: %s)" % (f, ", ".join(sorted(allowed_src)) or "none"))
+            stray.append(f)
             continue
         if f.endswith(".js"):
             js.append(f)
@@ -253,18 +322,46 @@ def check(phase, ids, gate, llm=True, strict_llm=False):
                     known = known if known is not None else declared_names()
                     if name not in known:
                         gate.fail("%s: calls %s, declared nowhere in src/ (invented?)" % (f, name))
+    for task, scope in zip(tasks, scopes):
+        if not scope["function"] or not any(f.endswith(".js") for f in scope["src"]):
+            continue
+        name = scope["function"]
+        definitions = []
+        for root, _, names in os.walk(os.path.join(ROOT, "src", "js")):
+            for filename in names:
+                if not filename.endswith(".js"):
+                    continue
+                path = os.path.join(root, filename)
+                source = open(path, encoding="utf-8", errors="replace").read()
+                count = function_declaration_count(source, name)
+                if count:
+                    rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                    definitions.append((rel, count))
+        total = sum(count for _, count in definitions)
+        if total != 1:
+            gate.fail("%s: expected exactly one declaration of %s in src/js; found %d%s" % (
+                task["id"], name, total, " (" + ", ".join(path for path, _ in definitions) + ")" if definitions else ""))
+        elif definitions[0][0] not in scope["src"]:
+            gate.fail("%s: %s is declared in %s, not a file named by the task" % (
+                task["id"], name, definitions[0][0]))
+    if stray:
+        print("       Other work is in the working tree. Ship one phase at a time: set it aside, ship, bring it back:\n"
+              "         git stash push -m other -- %s\n"
+              "         %s tools/gate.py ship %s %s\n"
+              "         git stash pop" % (" ".join(stray), PY, phase, " ".join(ids)))
     budget = sum(s["budget"] for s in scopes)
     if added_src > budget:
         gate.fail("%d src lines added, over the budget of %d; split the task or ask Claude" % (added_src, budget))
     elif not gate.fails:
         gate.ok("scope and contract: %d file(s), %d src line(s) added (budget %d)" % (len(files), added_src, budget))
-    if gate.fails:
-        return tasks, None
     for f in js:
         run(["node", "--check", f], "node --check " + f, gate)
+    if gate.fails:
+        return tasks, None
     for tf in sorted(allowed_tests):
         code, out = run(["node", "--test", "--test-reporter=tap", "--test-name-pattern=" + "|".join(ids), tf], "task tests " + tf, gate)
-        ran = re.findall(r"^\s*ok \d+ - (?:%s)\b" % "|".join(ids), out, re.M)
+        # a skipped case ("ok 3 - WO-09 ... # SKIP") did not run
+        ran = re.findall(r"^\s*ok \d+ - (?:%s)\b(?![^\n]*# SKIP)" % "|".join(ids), out, re.M)
         if not code and not ran:
             gate.fail("%s: no test named %s ran; the gate needs the task's own tests" % (tf, "/".join(ids)))
     if not allowed_tests:

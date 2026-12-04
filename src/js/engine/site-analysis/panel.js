@@ -21,14 +21,19 @@ import {
 } from '../bim/type-instance-params.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import {
+  bimClrDoorHtml, bimClrIsItem, bimClrPropsHtml, bimClrRoomHtml
+} from '../bim/interiors-clearance-model.js';
+import {
   BIM_ROOM_FIELDS, bimOccDatalist, bimRoomField, bimRoomLoadFactorHint, bimRoomOccupantsText
 } from '../bim/room-data-occupancy.js';
 import { bimDimKind } from '../annotation/dimensions.js';
+import { bimObjLookRows } from '../layers/object-look.js';
 import { bimEsc, bimLayerOptionsHtml } from '../layers/layer-manager.js';
 import {
   bimDispNum, bimObjTypeLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText
 } from '../properties/palette.js';
 import { bimUsageLibraryHtml, bimUsagePropsHtml } from '../properties/usages.js';
+import { bimIntPropsHtml } from '../properties/programme.js';
 import { bimStdPropsHtml } from '../properties/site-standards.js';
 import { bimGeoPropsHtml, bimMapPropsHtml } from '../properties/map-address-site-data.js';
 import {
@@ -50,6 +55,7 @@ import {
 import { bimAccFetch } from './access-data.js';
 import { bimAccSaHtml } from './movement-data.js';
 import { A3D_AW, bimAwOwns, bimAwRender, bimAwTitleSync } from './analysis-workspace.js';
+import { bimJointPropsHtml } from '../assembly/joints.js';
 import { bimSkpPropsHtml } from '../io/sketchup-import.js';
 import { bimIfcPropsHtml } from '../io/ifc-full.js';
 import { bimSkPropsHtml } from '../render/surface-kinds.js';
@@ -57,6 +63,8 @@ import { bimRvPropsHtml } from '../render/rendered-view.js';
 import { A3D_BENCH, bimBenchmarkText, bimGraphicsLabel } from '../render/webgpu.js';
 import { bimLodOf } from '../map/lod-solids.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimPcPropsHtml } from '../map/pointcloud-view.js';
+import { bimWalkPropsHtml } from '../walk/walk-mode.js';
 import { bimNoteDef } from '../annotation/annotation-overlay.js';
 import { bimPrimBase, bimPrmLabel } from '../editing/faces-push-pull.js';
 import { bimEstimateSketchDOF, bimSketchConstraintDesc } from '../drawing/sketch-constraints.js';
@@ -72,6 +80,7 @@ import { bimUsageTarget } from '../bim/usages-live-areas.js';
 import { bimIsFrameMember } from '../structure/analytical-model.js';
 import { bimStructPropsHtml } from '../structure/analysis-properties.js';
 import { bimEntPropsHtml } from '../assets/scale-assets.js';
+import { bimMatQty } from '../assets/material-cards.js';
 import { A3D_VIEW } from '../views/saved-views.js';
 import { bimBoardShow } from '../sheets/boards.js';
 import { bimBdeOwnsProps } from '../sheets/board-design-edit.js';
@@ -196,6 +205,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       '<option value="1"'+(A3D.presentMode?' selected':'')+'>Presentation</option></select>');
     vrows+=bimSkPropsHtml();   /* __acad3dV197: colours by surface kind, the project's */
     vrows+=bimRvPropsHtml();   /* __acad3dV194: Shaded or Rendered, and the rendered view's settings while it is on */
+    vrows+=bimWalkPropsHtml();   /* __acad3dV203: who walks */
     /* Read-only and honest: the engine works in metres throughout and there is no unit
        conversion layer, so this states the fact rather than offering a switch that would not
        convert anything. */
@@ -228,6 +238,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     /* __acad3dV166b: the active level's floor loads and the frame's settings are in Analyze's Frame
        analysis, the project's areas by usage in its Areas by usage. The usages are the project's own --
        the rooms, floors and masses take them, Colour by and the schedules read them -- so they are here. */
+    h+=bimPTab('project',bimPropGroup('Programme',bimIntPropsHtml()));   /* __acad3dV179: the building's programme and relations */
     h+=bimPTab('project',bimPropGroup('Usages',bimUsageLibraryHtml()));   /* __acad3dV131 */
     h+=bimPTab('project',bimPropGroup('Statistics',srows));
     h+=bimPTab('project',bimPropGroup('History',bimHistHtml()));   /* __acad3dV146 */
@@ -397,10 +408,15 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     if(o.bim&&o.bim.baseY!==undefined)cons+=bimPropLenText('Base Elevation',o.bim.baseY);
     h+=bimPropGroup('Constraints',cons);
     if(o.asset&&o.asset.k)h+=bimEntPropsHtml(o);   /* __acad3dV169: the asset's sizes and their standards */
+    /* __acad3dV180: clearance: an item's zone, a door's clear width, a room's turning space */
+    if(bimClrIsItem(o))h+=bimClrPropsHtml(o);
+    else if(o.t==='opening'&&o.bim&&o.bim.type==='door')h+=bimClrDoorHtml(o);
+    else if(o.t==='room')h+=bimClrRoomHtml(o);
 
     // ---- Graphics ----
     var gfx='';
     gfx+=bimPropRow('Layer','<select data-propf="layer">'+bimLayerOptionsHtml(o.layer||A3D.activeLayer)+'</select>');
+    if(o.t==='sketch')gfx+=bimObjLookRows(o);   /* __acad3dV257: its own colour, linetype, lineweight, or ByLayer */
     h+=bimPropGroup('Graphics',gfx);
 
     /* __acad3dV59: Phase 51 graphic override. Instance-level only here -- the shared TYPE default
@@ -457,10 +473,14 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
            that is always empty reads as a value the app failed to compute rather than as a
            property the material has not been given. Revit hides parameters that do not
            apply for the same reason. A card that does carry them shows them. */
-        if(isFinite(curMat.youngsModulus))
-          matRows+=bimPropText('Young\u2019s Modulus (GPa)',bimDispNum(curMat.youngsModulus,1));
+        var curE=bimMatQty('youngsModulus',curMat.youngsModulus);   /* __acad3dV268: the cards keep E as "210 GPa" */
+        if(curE!=null&&isFinite(curE))
+          matRows+=bimPropText('Young\u2019s Modulus (GPa)',bimDispNum(curE,1));
         if(isFinite(curMat.poissonRatio))
           matRows+=bimPropText('Poisson\u2019s Ratio',bimDispNum(curMat.poissonRatio,2));
+        [['yieldStrength','Yield Strength (MPa)',0],['tensileStrength','Tensile Strength (MPa)',0],['conductivity','Thermal Conductivity (W/m\u00b7K)',3],
+          ['specificHeat','Specific Heat (J/kg\u00b7K)',0],['expansion','Thermal Expansion (\u00b5m/m\u00b7K)',1]].forEach(function(r){   /* __acad3dV268 */
+          if(isFinite(curMat[r[0]])&&curMat[r[0]]!==null)matRows+=bimPropText(r[1],bimDispNum(curMat[r[0]],r[2]));});
       }
       var mVol=bimObjVolume(o),mMass=bimObjMass(o);
       // bimDispNum returns an em dash for null, which is the same 'no closed volume' signal
@@ -609,6 +629,8 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     h+=bimPropGroup('Dimensions',dims);
     if(o.t==='terrain'&&o.survey&&!o.grading)h+=bimPropGroup('Survey Check',bimSurveyCheckHtml(o));   /* __acad3dV138; __acad3dV145: not a proposed one */
     if(o.t==='terrain'&&o.survey)h+=bimPropGroup('Terrain Analysis',bimTerrainPropsHtml(o));   /* __acad3dV144 */
+    if(o.t==='pointcloud'&&o.pc)h+=bimPropGroup('Point Cloud',bimPcPropsHtml(o));   /* __acad3dV190 */
+    if(o.joint)h+=bimPropGroup('Assembly',bimJointPropsHtml(o));   /* __acad3dV273 */
     if(o.t==='terrain'&&o.grading)h+=bimPropGroup('Grading',bimGradePropsHtml(o));            /* __acad3dV145 */
     if(bimIsFrameMember(o))h+=bimStructPropsHtml(o);   /* __acad3dV125 */
     if(bimIsAlignment(o))h+=bimAlignPropsHtml(o);       /* __acad3dV127 */
@@ -642,6 +664,8 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     // ---- Identity Data ----
     var idd='';
     idd+=bimPropRow('Name','<input type="text" data-propf="name" value="'+bimEsc(o.name)+'">');
+    if(o.t==='opening'&&o.bim&&o.bim.type==='door')
+      idd+=bimPropRow('Marked exit','<input type="checkbox" data-propf="egressExit"'+(o.bim.exit?' checked':'')+'>');
     if(o.t==='text')idd+=bimPropRow('Text','<input type="text" data-propf="textcontent" value="'+bimEsc(o.text||'')+'">');
     if(o.t==='note'){
       if(o.kind==='note'){

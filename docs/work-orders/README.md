@@ -13,7 +13,13 @@ when Cline is unavailable or the owner asks to switch.
       v175/SPEC.md          the phase's spec and roadmap
       v175/TASKS.md         its work orders, ticked as they are done
 
-The phase's tests live in `tests/unit/<area>.test.mjs`, where `npm test` finds them.
+The phase's tests live in `tests/unit/<area>.test.mjs`, where `npm test` finds them. For each
+user-facing task, record the user name and route in **User path**. The generated user command
+reference at `docs/commands.html` remains the source for command names and ribbon locations; work
+orders connect the changed feature to its exact test and evidence instead of copying that catalogue.
+Give each behavioral test a distinguishing case: a realistic wrong implementation must fail for
+the behavior under test, not merely because the fixture or page failed to load. For numeric or
+geometric behavior, prefer an independent reference or deterministic seeded properties.
 
 ## How a phase runs
 
@@ -23,15 +29,17 @@ The phase's tests live in `tests/unit/<area>.test.mjs`, where `npm test` finds t
 | 2. Spec | Claude | `vNNN/SPEC.md`: what the feature does, every file and function, inputs and outputs, edge cases, the order of the work. |
 | 3. Tests and tasks | Claude | Write focused tests and `vNNN/TASKS.md`. Mark first-pass implementation tasks `[Cline]`; reserve `[Claude]` for decisions or work that should not be delegated. |
 | 4. Build | Cline | On `main`, implement one task at a time from the research, spec and tests. Complete behavior; do not add deliberate throw stubs. |
-| 5. Gate and ship | Cline | `python3 tools/gate.py check <phase> <id>`, fix every FAIL, then `ship`: it rebuilds `canvas_v10.html`, ticks the task, logs it in `GATE-LOG.md`, commits and pushes `main` (`.clinerules/workflows/ship-task.md`). No wait for Claude. |
+| 5. Gate and ship | Cline | `python3 tools/gate.py check <phase> <id>`, fix every FAIL, then immediately `ship`: it rebuilds `canvas_v10.html`, ticks the task, logs it in `GATE-LOG.md`, commits and pushes `main` (`.cline/skills/ship-task/SKILL.md`). No wait for Claude. |
 | 6. Audit | Claude | In batches, not per task (`/audit`): read what shipped against the research and spec; fix, or reopen the task. Meanwhile Claude keeps `QUEUE.md` two phases ahead. Browser checks and full regression still require owner approval. |
 | 7. Backup | Aider | Take over only when Cline is unavailable or the owner asks. Follow the same local-main, no-push and check rules. |
 
 ## Doing a task with Cline
 
-In VS Code, on `main`, type `/ship-task.md` (the first open task in `QUEUE.md`) or
-`/ship-task.md v175c WO-01`. Cline implements the task, runs the gate and ships it. If the gate still
+In VS Code, on `main`, type `/ship-task` (the first open task in `QUEUE.md`) or
+`/ship-task v175c WO-01`. Cline implements the task, runs the gate, and ships it before reporting completion. If the gate still
 fails after two focused fix attempts, it stops, preserves the diff and reports the FAIL lines.
+After shipping, record the task's first gate result and any post-ship audit changes in
+`CLINE-OUTCOMES.md`; do not count Aider or Claude work as Cline calibration data.
 
 ## The gate (`tools/gate.py`)
 
@@ -40,13 +48,18 @@ The review Claude used to do by hand, as checks a script runs in seconds. It fai
 - a changed file is outside the task's files (its `**Files:**` line, else the paths in its block, else
   the TASKS file's opening paragraph; paths after "do not" / "not" are left out), or in a protected
   path (`core/`, `history/`, `rendered-core.js`, `tools/`, `.github/`, `runtime/`, `vendor/`,
-  `src/index.html`, the rules and docs/dev);
+  `src/index.html`, the rules and docs/dev; `history/hub-files.js` and `history/hub-access.js` are
+  exempt, as pure files Claude scaffolded for V216/V217; a new exemption is a line in `PROTECTED_EXEMPT`;
+  `tools/check_work_orders.py`, in `npm run check`, fails CI when an open `[Cline]` task names a protected
+  path, no src/ file or no test, so a spec Cline cannot ship is caught before Cline starts it);
 - a test line is removed or changed (tests may only grow), a SPEC changes, or a TASKS file changes
   beyond its checkboxes;
 - added code is not ES5, has an emoji, a `WO-` stub or `debugger`, touches import/export lines, or
   calls a `bim*` name declared nowhere in `src/`;
+- a task-named JavaScript function is missing, duplicated, or declared outside the task's named source file;
 - more src lines are added than the task's `**Budget:**` (default 120);
-- `node --check`, the task's own tests (at least one must run), `npm test` or `npm run check` fail.
+- `node --check`, the task's own tests (at least one must run), `npm test` or `npm run check` fail. Syntax
+  checks still run when another gate check fails, so malformed code is reported alongside the original failure.
 Then the local model (Qwen, `tools/local_llm.py`) reads the task and the diff and answers PASS or
 CONCERN. A CONCERN is logged and flagged for the audit; `--strict-llm` makes it a failure.
 
@@ -63,7 +76,8 @@ phases in one sprint, instead of one phase at a time behind Cline.
 
 A model is more reliable on a small, exact task than on a vague one. Each work order:
 - **one file, one function**, ideally under 40 lines of body;
-- says **where**: the file and the function's name (it is already declared there);
+- says **where**: the file and the function's name (it is already declared there); Cline replaces that
+  function in place, never appends a duplicate, and the gate verifies there is exactly one declaration;
 - says **what**: inputs, output, and every edge case, in plain words, with an example input and its
   expected result;
 - lists **the existing names it may use**, with their files; nothing else may be called;

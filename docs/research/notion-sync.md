@@ -74,6 +74,9 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-access-people.md` | `3fecbfcc3a3881598684fed1479bb711` |
 | `docs/research/research-analysis-workspace.md` | `404cbfcc3a3881aaa157c4d99f450c3d` |
 | `docs/research/research-archimap-site-report.md` | `40bcbfcc3a3881d5985acef03d120b1b` |
+| `docs/research/research-program-to-plan.md` (and its folder) | `41acbfcc3a3881efa777e71e7d2182ea` |
+| `docs/research/research-algorithmic-design.md` (and its folder) | `419cbfcc3a388166aaf4f10da9849507` (task: `419cbfcc3a3881178f6cdad201c92900`) |
+| `docs/research/research-physical-world.md` (and its folder) | `41fcbfcc3a388199add3e1ec27affe0c` (tasks V239 to V247: `41fcbfcc3a3881cca911de2d782f45cf`, `41fcbfcc3a388151b408d22885b53ff0`, `41fcbfcc3a3881728e77f8b7fa8b05ac`, `41fcbfcc3a38815bbd28e6cbba672cfd`, `41fcbfcc3a388111929cef26d8755359`, `41fcbfcc3a3881b88a67e5deaff06b74`, `41fcbfcc3a3881f4ba70e657a79cb21d`, `41fcbfcc3a3881d98a30c2eebb8f378d`, `41fcbfcc3a3881768c09c78f830bc894`) |
 | `docs/research/research-alignment.md` | `3fecbfcc3a3881e881cdd2408e75b9a5` |
 | `docs/research/research-animation.md` | `403cbfcc3a388101837ec19cf0e0a894` |
 | `docs/research/research-traffic.md` | `403cbfcc3a388128b93be79356396b92` |
@@ -121,7 +124,11 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-usages.md` | `3fecbfcc3a3881ac8050e475f67cc902` |
 | `docs/research/research-usd-brep.md` | `40bcbfcc3a3881aa8002e692ab9c6765` |
 | `docs/research/research-valdrada.md` | `3fecbfcc3a3881b1a8b7edb323f75420` |
+| `docs/research/research-walkthrough.md` (and `experiments/w1-walk/`) | `418cbfcc3a38815491c0c045b8bf2f8a` |
 | `docs/research/research-zoning-envelope-yield.md` | `3fecbfcc3a388107b391f35fd6a8f7d4` |
+| `docs/research/research-terrain-surface.md` (and `experiments/terrain-surface/`) | `41fcbfcc3a3881dc9a96d9d3095b807c` |
+| `docs/research/research-devices-xr.md` (and `research-devices-xr/`) | `421cbfcc3a38810095d8d8c4a5c0273b` |
+| `docs/research/research-xr-interaction.md` (and `research-xr-interaction/`) | `421cbfcc3a3881b69787efd51191c0e2` |
 
 ## Internal Task DB pages
 
@@ -194,10 +201,17 @@ Search Notion before creating anything, so nothing is made twice.
 | Later: Model import (glTF, valdrada's models) | `3fecbfcc3a3881a8aac2ccef7bcee713` |
 | Later: Hub H3, full IFC | `3fecbfcc3a3881f38adaf9da8b70bf26` |
 | Later: Hub H4, share and sync | `3fecbfcc3a3881a0ae89deed1c5dab5c` |
+| V202 (parts A, B, C) | `417cbfcc3a3881a1bc33faf0c50075ff` |
+| V248 | `420cbfcc3a3881839893ce97a1543e53` |
+| V274 XR-1, the headset view | `421cbfcc3a3881fa9190dc967deb839a` |
+| V275 The Explode view | `421cbfcc3a38819bae3ae2cfa731f7a2` |
+| V276 The input layer and the simulated hand | `421cbfcc3a3881bfb1d6ce852c3f1644` |
 | Later: Hub H5, the server | `3fecbfcc3a3881139bc7ed9832d6b76a` |
 | Later: Streaming | `3fecbfcc3a3881e3a2c7f3e240ba7f89` |
 | Later: Rendering on WebGPU | `3fecbfcc3a388102af55eae8049f4eb6` |
 | Later: Water and presentation rendering | `3fecbfcc3a38819a8f57e83effb3d081` |
+| V203 Walkthrough W1: walk | `418cbfcc3a388151b91dcbeab6e66ce8` |
+| Later: Walkthrough W2-W5, drive, fly, swim, record | `418cbfcc3a3881b4a094e4b8b8595195` |
 | Later: Structural and wind analysis | `3fecbfcc3a388188b060ced595518127` |
 | Later: Survey control | `3fecbfcc3a3881c3ade9ffb1b87d3e18` |
 | Later: Generators | `3fecbfcc3a38811ca674e1ee19166f0a` |
@@ -240,3 +254,6 @@ Search Notion before creating anything, so nothing is made twice.
 
 - Internal Task DB: **V198 The map in the rendered view**, page `417cbfcc3a38814baa38cfdbd0762cba` (Completed; PR #99 merged 2026-11-13).
 - Documentation DB: **V198: the map and draped terrain in the rendered view** (`docs/research/research-rendered-map.md`), page `417cbfcc3a3881aea799d88402d3448b`.
+
+- Internal Task DB: **V202 Site context C3: measured heights, ground and bridges**, page `417cbfcc3a3881a1bc33faf0c50075ff` (In Progress; research done 2026-11-13, waiting on the owner's D1 to D5).
+- Documentation DB: **Research: site context at true scale (V202)** (`docs/research/research-site-context-accuracy.md`), page `417cbfcc3a3881248964d4f0bad47654`.

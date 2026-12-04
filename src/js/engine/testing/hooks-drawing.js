@@ -1,6 +1,8 @@
 import { A3D, el } from '../core/state.js';
 import { camVecs } from '../core/mesh-primitives.js';
-import { A3D_TYPING, bimClinesOnPlane, bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
+import {
+  A3D_TYPING, bimClinesOnPlane, bimEnterDraftingMode, bimObjOffset, pushUndo
+} from '../drawing/plan-mode-sketch.js';
 import { startPolygonTool } from '../drawing/command-ending.js';
 import {
   BIM_SKETCH_KEYS, bimCommitTypedPoint, bimSetArcMode, bimSketchKeyFor, skPlacePoint
@@ -42,6 +44,7 @@ import {
   bimCircleFrom3Points, bimComputeAngularDim, bimCreateAngularDim, bimCreateDim, bimCreateLeader,
   bimCreateRadialDim, bimCreateTextLabel
 } from '../annotation/dimensions.js';
+import { bimDimStyle, bimTextStyle } from '../annotation/dim-tools.js';
 import { bimBuildSimplePdf } from '../annotation/annotation-pick.js';
 import {
   bimBuildProjectEnvelope, bimExportProjectFile, bimImportProjectFile, bimParseProjectEnvelope
@@ -55,21 +58,36 @@ import {
   startStairTool
 } from '../bim/stairs.js';
 import { bimImportDXF } from '../io/import-dxf.js';
+import { bimXrefList } from '../io/xref.js';
+import { A3D_OCCT, bimOcctIsSolid, bimOcctShapeOf } from '../solids/occt-adapter.js';
+import { bimIfcEditParams } from '../io/import-ifc.js';
 import {
   BIM_GLTF, bimGltfArrays, bimGltfElements, bimGltfExportBytes, bimGltfFeatureEdges, bimGltfGather,
   bimGltfHex, bimGltfImportBuffer, bimGltfParts, bimGltfWeld, bimGltfWhy
 } from '../io/gltf.js';
 import {
-  BIM_IFC, bimIfcClass, bimIfcContainers, bimIfcHex, bimIfcImportBuffer, bimIfcMeshParts, bimIfcPropsHtml,
-  bimIfcRead, bimIfcSet, bimIfcSources, bimIfcStoreys, bimIfcVal
+  BIM_IFC, bimIfcClass, bimIfcContainers, bimIfcEngineUse, bimIfcHex, bimIfcImportBuffer, bimIfcMeshParts,
+  bimIfcPropsHtml, bimIfcRead, bimIfcSet, bimIfcSources, bimIfcStoreys, bimIfcVal
 } from '../io/ifc-full.js';
+import { bimIfcEdBox, bimIfcEdSame, bimIfcEditPlan, bimIfcMakeEditable } from '../io/ifc-editable.js';
+import { BIM_IFC_SAVE } from '../io/ifc-save.js';
+import { A3D_IFCOS, bimIfcExportText } from '../io/ifcos-worker.js';
+import { bimTorCompare, bimTorGuidValid } from '../io/ifc-review.js';
+import { A3D_TOE, bimToeLoad, bimToeRead } from '../io/thatopen-runtime.js';
+import { A3D_RVW } from '../io/thatopen-review.js';
+import { A3D_DSN } from '../bim/bimcraft-design.js';
+import {
+  A3D_BCA, bimCraftAppBring, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend
+} from '../bim/bimcraft-app.js';
+import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
 import {
   BIM_SK_PAL, bimSkCol, bimSkKey, bimSkPalette, bimSkRoofy, bimSkSet
 } from '../render/surface-kinds.js';
 import {
-  A3D_CULL, A3D_GL_BATCH, A3D_SCENE, bimSceneRelease, bimSceneSync, setA3D_CULL, setA3D_GL_BATCH
+  A3D_CULL, A3D_GL_BATCH, A3D_SCENE, bimSceneExtras, bimSceneRelease, bimSceneSync, setA3D_CULL,
+  setA3D_GL_BATCH
 } from '../render/gpu-batches.js';
 import { A3D_PICK_GPU, setA3D_PICK_GPU } from '../render/gpu-pick.js';
 import {
@@ -93,6 +111,8 @@ import {
 } from '../render/webgpu.js';
 import { A3D_MAP, bimMapDrop, bimMapTileCorners, bimMapTileUrl } from '../map/map-tiles.js';
 import { bimDrapeTiles, bimTerrainMeshData, paint } from '../map/terrain-3d.js';
+import { bimWalkPhysChar } from '../walk/walk-physics.js';
+import { A3D_WALK, bimWalkCam, bimWalkEnter, bimWalkLeave } from '../walk/walk-mode.js';
 import { bimAnnotGripPoints } from '../annotation/annotation-grips.js';
 import { bimShortcutGroups } from '../ui/shortcuts.js';
 import { bimGizmoWantsKey } from '../gizmo/gizmo-handles.js';
@@ -111,6 +131,7 @@ import {
   bimArcSegments, bimBulgeArc, bimBulgeFrom3Pts, bimBulgedArea, bimBulgedLength, bimBulgedSignedArea,
   bimFlattenPoly, bimFlattenSketch
 } from '../drawing/arc-storage.js';
+import { openOsnapDlg, setOsnapModes } from '../drawing/object-snaps.js';
 import { bimAddHatch, bimHatchArea, bimHatchGraphics, bimIsHatch } from '../drawing/hatch.js';
 import {
   bimClineArcIntersect, bimClineCrossings, bimClineDir, bimClineModeForKey, bimClineModeLabels,
@@ -405,12 +426,63 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dRvMap={layout:bimRvMapLayout,uv:bimRvMapUV,frame:bimRvMapFrame,flat:bimRvMapFlatItem,drape:bimRvMapDrape,
     canvas:bimRvMapCanvas,tilesSig:bimRvMapTilesSig,plan:bimRvPlan,build:bimRvBuild,meshData:bimTerrainMeshData,drapeTiles:bimDrapeTiles,
     corners:bimMapTileCorners,tileUrl:bimMapTileUrl};
+  /* __acad3dV177: the model as the data Save as IFC hands IfcOpenShell (io/ifc-save.js) */
+  window.__a3dIfcSave=BIM_IFC_SAVE;
+  window.__acad3dV177='ifcout,ifcos,ifcsave,ifcedit';
+  window.__a3dIfcExport=function(){return bimIfcExportText();};
+  window.__a3dIfcEdit={params:bimIfcEditParams,plan:bimIfcEditPlan,make:function(id){var n=bimIfcMakeEditable(id);return n?n.id:null;},box:bimIfcEdBox,same:bimIfcEdSame,
+    /* the imported walls and floors, each with why it cannot be made editable ('' when it can) */
+    list:function(){return A3D.objs.filter(function(o){return o.bim&&o.bim.imported&&(o.bim.type==='wall'||o.bim.type==='floor');})
+      .map(function(o){var P=bimIfcEditPlan(o);return {id:o.id,name:o.name,type:o.bim.type,guid:o.bim.guid,why:P.why||''};});},
+    info:function(id){var o=objById(id),b=o&&o.bim;return b?{name:o.name,layer:o.layer,type:b.type,imported:!!b.imported,guid:b.guid,
+      centerline:b.centerline||null,profile:b.profile||null,thickness:b.thickness,box:bimIfcEdBox(o.mesh)}:null;},
+    byGuid:function(g){for(var i=0;i<A3D.objs.length;i++)if(A3D.objs[i].bim&&A3D.objs[i].bim.guid===g)return A3D.objs[i].id;return null;},
+    count:function(){return A3D.objs.length;}};
+  window.__a3dIfcos=function(){return {st:A3D_IFCOS.st,err:A3D_IFCOS.err,version:A3D_IFCOS.version,ms:A3D_IFCOS.ms};};
   /* __acad3dV197: colours by surface kind */
   window.__acad3dV197='colours,study,natural,roofrows,kinds';
   window.__a3dKinds={pal:BIM_SK_PAL,key:bimSkKey,col:bimSkCol,roofy:bimSkRoofy,set:bimSkSet,palette:bimSkPalette,
     sync:bimSceneSync,scene:function(){return A3D_SCENE;}};
   /* __acad3dV196: full IFC import */
   window.__acad3dV196='ifcin,ccifc,manifold,openings,storeys,psets,ifcclasslayers';
+  /* __acad3dV206: That Open, its reader and which engine the import uses first (docs/research/experiments/thatopen/e03) */
+  window.__acad3dV206='thatopen,toeread,toeengine,review';
+  window.__a3dReview=function(){return A3D_RVW;};
+  /* __acad3dV308: Design (bim/bimcraft-design.js) */
+  window.__acad3dV308='design,bimcraft,planview,drawingset';
+  window.__a3dDesign=function(){return A3D_DSN;};
+  /* __acad3dV311: the building, BimCraft's IFC model in the project (bim/bim-model.js) */
+  window.__acad3dV311='building,bimmodel,b1';
+  window.__a3dBuilding={state:function(){
+    var b=A3D.bimModel,objs=A3D.objs.filter(function(o){return o.bim&&o.bim.building;}),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+    objs.forEach(function(o){var v=o.mesh&&o.mesh.v||[];for(var i=0;i<v.length;i++)for(var k=0;k<3;k++){mn[k]=Math.min(mn[k],v[i][k]);mx[k]=Math.max(mx[k],v[i][k]);}});
+    return {rev:b?b.rev:0,name:b?b.name:'',bytes:b?b.ifc.length:0,objs:objs.length,walls:objs.filter(function(o){return o.bim.type==='wall';}).length,
+      guids:objs.filter(function(o){return o.bim.guid;}).length,pages:(A3D.pres&&A3D.pres.boards||[]).filter(function(b){return /^BIM [A-Z]+-?\d/.test(String(b.name||''));}).map(function(b){return {name:b.name,img:(b.objs||[]).filter(function(o){return o.t==='image'&&o.src;}).length,page:b.page?b.page.key:''};}),dups:(function(){var g={},d=0;A3D.objs.forEach(function(o){var k=o.bim&&o.bim.guid;if(k){if(g[k])d++;g[k]=1;}});return d;})(),box:objs.length?[mn,mx]:null,locked:objs.every(function(o){return o.locked;})};
+  },draw:bimBldDraw,commit:bimBldCommit};
+  /* __acad3dV309: BimCraft whole (bim/bimcraft-app.js) */
+  window.__acad3dV309='bimcraft,edition,handoff';
+  window.__a3dBimCraft={state:function(){return A3D_BCA;},send:bimCraftAppSend,bring:bimCraftAppBring,put:bimCraftAppPut,load:bimCraftAppLoad};
+  window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},use:bimIfcEngineUse,
+    compare:bimTorCompare,
+    /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */
+    levels:function(){return A3D.levels.filter(function(l){return /\(IFC\)$/.test(l.name);}).map(function(l){return {name:l.name,elev:Math.round(l.elev*1000)/1000};});},
+    clearLevels:function(){for(var i=A3D.levels.length-1;i>=0;i--)if(/\(IFC\)$/.test(A3D.levels[i].name))A3D.levels.splice(i,1);},
+    /* what an import made, for e03: elements by IFC class, valid GlobalIds, storeys, sets, triangles, the box (metres) */
+    summary:function(ids){
+      var set={},by={},cols={},bad=[],g=0,ps=0,tri=0,st={},mn=[1e18,1e18,1e18],mx=[-1e18,-1e18,-1e18],i,k,o;
+      for(i=0;i<(ids||[]).length;i++)set[ids[i]]=true;
+      for(i=0;i<A3D.objs.length;i++){
+        o=A3D.objs[i];if(!set[o.id]||!o.bim)continue;
+        k=bimIfcClass(o.bim.ifcType);by[k]=(by[k]||0)+1;cols[o.col]=(cols[o.col]||0)+1;
+        if(bimTorGuidValid(o.bim.guid))g++;else if(bad.length<4)bad.push([o.bim.ifcType,String(o.bim.guid).slice(0,40),o.name]);
+        ps+=(o.bim.psets||[]).length;if(o.bim.storey)st[o.bim.storey]=1;
+        tri+=o.mesh&&o.mesh.f?o.mesh.f.length:0;
+        for(k=0;o.mesh&&k<o.mesh.v.length;k++){var v=o.mesh.v[k];
+          mn=[Math.min(mn[0],v[0]),Math.min(mn[1],v[1]),Math.min(mn[2],v[2])];mx=[Math.max(mx[0],v[0]),Math.max(mx[1],v[1]),Math.max(mx[2],v[2])];}
+      }
+      return {byClass:by,cols:cols,guids:g,bad:bad,psets:ps,storeys:Object.keys(st).length,tris:tri,
+        box:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]].map(function(x){return Math.round(x*1000)/1000;}),min:mn};
+    }};
   window.__a3dIfc={importBuffer:bimIfcImportBuffer,read:bimIfcRead,meshParts:bimIfcMeshParts,storeys:bimIfcStoreys,containers:bimIfcContainers,
     set:bimIfcSet,val:bimIfcVal,cls:bimIfcClass,hex:bimIfcHex,sources:bimIfcSources,propsHtml:bimIfcPropsHtml,limits:BIM_IFC};
   /* __acad3dV195: glTF in and out */
@@ -418,6 +490,17 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dGltf={importBuffer:bimGltfImportBuffer,exportBytes:bimGltfExportBytes,weld:bimGltfWeld,edges:bimGltfFeatureEdges,
     gather:bimGltfGather,parts:bimGltfParts,why:bimGltfWhy,hex:bimGltfHex,elements:bimGltfElements,arrays:bimGltfArrays,limits:BIM_GLTF};
   window.__acad3dV194='rendered,threejs,passes,sky,ground,edges,terrain,saveimage';
+  /* __acad3dV203: Walk. The keys and the pointer are the page's own (a test sends real events); these read the walk and
+     put the walker somewhere to start a case */
+  window.__acad3dV203='walk,jolt,firstperson,thirdperson,fly,ghost,joystick,rvmoving';
+  window.__a3dWalk={
+    state:function(){var W=A3D_WALK;return {on:W.on,st:W.st,err:W.err,mode:W.mode,view:W.view,ghost:W.ghost,p:W.p.slice(),yaw:W.yaw,pitch:W.pitch,
+      cap:W.cap,held:Object.keys(W.held),joy:W.joy,tris:W.phys?W.phys.tris:0,extra:bimSceneExtras().map(function(o){return o.id;}),
+      cam:JSON.parse(JSON.stringify(A3D.cam)),flat:!!A3D.flat};},
+    place:function(p,yaw){var W=A3D_WALK;if(!W.on)return false;W.p=[p[0],p[1],p[2]];if(typeof yaw==='number'){W.yaw=yaw;W.pitch=0;}
+      bimWalkPhysChar(W.phys,W.cap,W.p);bimWalkCam();return true;},
+    enter:function(){return bimWalkEnter();},leave:function(){return bimWalkLeave();}
+  };
   window.__a3dRv={halton:bimRvHalton,unit:bimRvUnit,cross:bimRvCross,basis:bimRvBasis,hemisphere:bimRvHemisphere,sunDisc:bimRvSunDisc,
     farPlane:bimRvFarPlane,jitter:bimRvJitter,lin:bimRvLin,rowColour:bimRvRowColour,chunkSig:bimRvChunkSig,chunkArrays:bimRvChunkArrays,
     terrainItem:bimRvTerrainItem,terrainArrays:bimRvTerrainArrays,boxAdd:bimRvBoxAdd,sources:bimRvSources,load:bimRvLoad,drop:bimRvDrop,
@@ -443,6 +526,30 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dPickInfo=function(x,y){var t=performance.now(),o=pick(x,y);return {id:o&&o.id?o.id:null,path:A3D.lastPickPath||null,ms:performance.now()-t};};
   window.__a3dCull=function(on){if(on!==undefined){setA3D_CULL(!!on);paint();}return A3D_CULL;};
   window.__a3dChunkCells=function(){var B=A3D_SCENE;return B?B.chunks.map(function(c){return {cell:c.cell,objects:c.ids.length,cull:c.cull,box:c.wb?c.wb.slice(0,6):null};}):[];};
+  /* __acad3dV249: the running object snaps' settings and the live hover (kind, polar angle) */
+  window.__a3dOsnap={set:function(o){return JSON.parse(JSON.stringify(setOsnapModes(o||{})));},
+    hover:function(){var h=A3D.sk&&A3D.sk.hover;return h?JSON.parse(JSON.stringify(h)):null;},
+    dialog:function(){openOsnapDlg();return !!(el.dlg&&el.dlg.querySelector('[data-a3dos]'));}};
+  /* __acad3dV250: every sketch as world points, for the modify commands' check */
+  window.__a3dSketchWorld=function(){return A3D.objs.filter(function(o){return o.t==='sketch';}).map(function(o){
+    var q=bimObjOffset(o);return {id:o.id,closed:o.closed!==false,col:o.col||null,layer:o.layer||null,bulges:o.bulges||null,
+      pts:o.pts.map(function(p){return [Math.round((p[0]+q[0])*1e6)/1e6,Math.round((p[1]+q[2])*1e6)/1e6];})};});};
+  window.__a3dSketchSetProps=function(id,props){var o=objById(id),k;if(!o)return false;for(k in props)if(props.hasOwnProperty(k))o[k]=props[k];paint();return true;};
+  /* __acad3dV258: every dimension as stored, and the dimension style */
+  window.__a3dDimsAll=function(){return JSON.parse(JSON.stringify(A3D.objs.filter(function(o){return o.t==='dim';})));};
+  window.__a3dDimStyle=function(){return JSON.parse(JSON.stringify(bimDimStyle()));};
+  window.__a3dTextObjs=function(){return JSON.parse(JSON.stringify(A3D.objs.filter(function(o){return o.t==='text';})));};   /* __acad3dV259 */
+  window.__a3dTextStyle=function(){return JSON.parse(JSON.stringify(bimTextStyle()));};
+  /* __acad3dV264: the solids made by OpenCASCADE, each with its B-rep's volume as OpenCASCADE measures it */
+  window.__a3dOcct={solids:function(){
+    var R=A3D_OCCT.R;
+    return A3D.objs.filter(bimOcctIsSolid).map(function(o){return {id:o.id,name:o.name,tris:o.mesh.f.length,
+      volume:R?R.measureVolume(bimOcctShapeOf(R,o)):null};});
+  },state:function(){return {st:A3D_OCCT.st,err:A3D_OCCT.err};},
+  brep:function(id){var o=objById(id);return o&&o.occt?o.occt.brep:null;}};
+  window.__a3dHatches=function(){return JSON.parse(JSON.stringify(A3D.objs.filter(function(o){return o.t==='hatch';})));};   /* __acad3dV265 */
+  window.__a3dBlockRefs=function(){return A3D.objs.filter(function(o){return !!o.blockRef;}).map(function(o){return {id:o.id,t:o.t,blockRef:o.blockRef};});};
+  window.__a3dXrefs=function(){return bimXrefList(A3D.objs);};
   window.__a3dTestSetObjs=function(list){A3D.objs=list;A3D.sel=null;A3D.sel2=null;A3D.selSet=[];};
   window.__a3dTestPaint=function(){paint();};
   window.__a3dTestRotate=function(d){A3D.cam.yaw+=d;};

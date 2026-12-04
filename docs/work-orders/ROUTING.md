@@ -38,7 +38,8 @@ backup, not a separate default tier.
 phase; reviewing Cline's work; a bug whose cause is unknown; anything touching saving, loading or
 deleting the owner's files; security; the build tools and CI.
 
-**Never A, whatever the score:** anything in `src/js/engine/core/`, `render/` or `history/`, and the
+**Never A, whatever the score:** anything in `src/js/engine/core/`, `render/` or `history/` (except a
+pure file the gate lists in `PROTECTED_EXEMPT`: put a new Cline file in `history/` there first), and the
 import/export lines (tier B at most, with a test).
 
 ## Examples
@@ -71,8 +72,11 @@ import/export lines (tier B at most, with a test).
 ## Getting better over time
 
 `aider-log.md` is the historical record of Aider fallback tasks. Do not infer Nemotron performance
-from Aider's Qwen results. Before changing Cline's thresholds, record its first-pass outcomes and
-Claude's fixes in a separate Cline-specific record, then review that evidence with the owner.
+from Aider's Qwen results. Record Cline-only outcomes in [`CLINE-OUTCOMES.md`](./CLINE-OUTCOMES.md):
+the model, route tier, first gate result, gate retries, post-ship audit changes, and whether the
+task was reopened or reverted. Record outcomes after audit, and mark unknown first-pass data as
+unknown rather than reconstructing it from the final passing gate. Before changing thresholds,
+review at least five comparable tasks with the owner; a model change starts a new baseline.
 
 | What the log shows for a total score | Change |
 |---|---|
@@ -89,3 +93,6 @@ the evidence over: note it in the history and recalibrate.
 |---|---|---|
 | 2026-11-11 | First version: A 0-2, B 3-4, C 5-7, D 8-12 | None yet: starting estimates |
 | 2026-11-11 | Cline/Nemotron replaces Aider/Qwen as the A/B worker; calibration starts fresh | No Cline task history yet; Aider results remain historical |
+| 2026-11-15 | First audit sample: score 0: 7 ok; score 1: 3 ok; score 2: 2 ok; score 3: 1 ok, 1 fixed; score 4: 1 ok | 14 ok, 1 fixed across v175c, v177 and v194; v177 WO-13–15 were manually committed, not Cline first-pass evidence; first-gate attempts remain unknown, so no threshold change |
+| 2026-11-21 | Second audit sample (v178 to v187, 50 tasks): score 0: 19 ok, 7 fixed; score 1: 9 ok, 6 fixed; score 2: 5 ok, 2 fixed; score 3: 2 ok | No score reached 80% clean or fell under 50%, so no threshold change. The 15 fixes were edge defaults the tests did not hold (a missing or non-number argument, a floor) and one overfit: v183 WO-06 measured the unit circle of its own test. Claude's specs now add a case off the example (another position, 3D, a bad argument) for each rule a test can satisfy by accident |
+| 2026-12-04 | V304 audit: score 0: 7 ok; score 1: 4 ok; score 2: 1 ok | 12 tasks match their specs; no audit fixes or reopenings. First-gate outcomes remain unknown, so no threshold change |

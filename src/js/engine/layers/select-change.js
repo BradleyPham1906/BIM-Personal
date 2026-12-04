@@ -1,9 +1,10 @@
 import { A3D, el } from '../core/state.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import {
-  bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff, bimLayerOf, bimLayerPickable, bimLayerSelectable,
-  bimLayerShown, bimLayerZero, bimObjLayerState
+  A3D_SELT, bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff, bimLayerOf, bimLayerPickable,
+  bimLayerSelectable, bimLayerShown, bimLayerZero, bimObjLayerState, bimSelOk
 } from './layer-rules.js';
+import { bimLayerRecordPrev } from './layer-commands.js';
 import { bimLayerKids, bimLayerParentOk } from './layers-panel.js';
 import { refreshLayers } from './analysis-data-rows.js';
 import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
@@ -23,6 +24,7 @@ import { a3dToast, objById } from '../bim/csg-booleans.js';
      frozen or locked layer: saveSoon drops one (bimLayerDropUnselectable). */
   function bimLayerPickRefusal(o){
     var s=bimObjLayerState(o);
+    if(s.on&&!s.frozen&&!s.locked&&!bimSelOk(o))return o.name+' cannot be selected: '+((o.xref||(o.bim&&o.bim.building))?'Select links':(o.locked&&A3D_SELT.pinned===false?'Select pinned elements':'Select underlay elements'))+' is off in the status bar';   /* __acad3dV325 */
     if(s.on&&!s.frozen&&!s.locked)return '';
     return o.name+' is on a layer that is '+(!s.on?'off':(s.frozen?'frozen':'locked'))+': it cannot be selected';
   }
@@ -255,6 +257,7 @@ import { a3dToast, objById } from '../bim/csg-booleans.js';
     else was=ly[field];
     if(was===v)return true;
     pushUndo();
+    if(field!=='name'&&field!=='description')bimLayerRecordPrev();   /* __acad3dV256: LAYERP steps back over it */
     ly[field]=v;
     if(field==='visible'&&!v&&cur&&bimLayerUnder(cur,ly.id))a3dToast('The current layer is off: what you draw on it will not show until it is on');
     bimLayerChanged();

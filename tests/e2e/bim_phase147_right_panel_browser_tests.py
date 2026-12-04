@@ -5,9 +5,9 @@ Measured in the browser, not read from the stylesheet:
   1. TOKENS: the panel's colours come from one set of variables, redefined for the light theme.
   2. THE GRID: group headers in sentence case on a hairline, not uppercase boxes; every row's label
      and value inside the panel's padding; every input the same height; one button shape.
-  3. RESIZE: from the left edge, by dragging, clamped to 240-560 px, remembered across a reload,
-     the drawing taking the room given up; a double click resets it; not on a narrow screen.
-  4. MINIMISE: to a strip and back, remembered; the header still says Properties.
+  3. RESIZE (V322): in the left dock, its width the left panel's, the drawing taking the room given up;
+     its share of the dock by the splitter, remembered across a reload; a double click resets it.
+  4. OFF AND ON (V322): View > User Interface, remembered; the header still says Properties.
   5. LONG LISTS end in Show all.
 
 The harness never waits without a bound (V123).
@@ -111,47 +111,61 @@ async def run():
             pc = await safe("()=>document.querySelectorAll('#a3d-propsbody [data-propf]').length")
             ck(pc and pc > 5, "the controls keep their data attributes (%d)" % pc)
 
-            print("\n-- 3. resize")
-            w0, c0 = await width(), await canvas_w()
-            ck(abs(w0 - 280) < 1, "the panel starts at 280 px (%s)" % w0)
-            r = await safe("()=>window.__a3dRightSetWidth(380)")
-            await page.wait_for_timeout(120)
+            # AMENDED FOR V322 (the owner, 2026-11-29, Revit's frame): on a computer Properties is no longer a
+            # panel at the right with its own edge and minimise; it is the left dock's top pane, its width the
+            # left panel's (V166b), its height shared with the Project Browser by the dock's splitter, and it
+            # is turned off and on in View > User Interface. Sections 3 and 4 measure that.
+            print("\n-- 3. resize: in the left dock")
+            dk = await safe("""()=>{var r=document.getElementById('a3d-right'),d=document.getElementById('a3d-dockprops'),lp=document.getElementById('a3d-leftpanel'),c=document.getElementById('a3d-canvas').parentElement.getBoundingClientRect();
+              return {docked:!!d&&d.contains(r),w:Math.round(r.getBoundingClientRect().width),lw:Math.round(lp.getBoundingClientRect().width),right:Math.round(c.right),vw:innerWidth,
+                grip:getComputedStyle(r.querySelector('.a3d-rgrip')).display,min:getComputedStyle(document.getElementById('a3d-rminbtn')).display};}""") or {}
+            ck(dk.get('docked') and abs(dk.get('w', 0) - dk.get('lw', 0)) <= 1 and dk.get('right') == dk.get('vw'),
+               "Properties is the left dock's top pane, as wide as the left panel; the drawing runs to the right edge (%s)" % dk)
+            ck(dk.get('grip') == 'none' and dk.get('min') == 'none', "docked, the old right edge and minimise give way to the dock's own (%s)" % [dk.get('grip'), dk.get('min')])
+            c0 = await canvas_w()
+            await safe("()=>window.__a3dSetLeftWidth(380)")
+            await page.wait_for_timeout(400)
             w1, c1 = await width(), await canvas_w()
-            ck(abs(w1 - 380) < 1 and abs((c0 - c1) - 100) < 2, "set to 380 px, the drawing gives up the 100 px (%s, %s)" % (w1, c0 - c1))
-            ck(abs(((await safe("()=>window.__a3dRightSetWidth(100)")) or {}).get('w', 0) - 240) < 1 and abs(((await safe("()=>window.__a3dRightSetWidth(2000)")) or {}).get('w', 0) - 560) < 1,
-               "clamped to 240 and 560 px")
-            await safe("()=>window.__a3dRightSetWidth(300)")
-            gb = await safe("()=>{var r=document.querySelector('#a3d-right .a3d-rgrip').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}")
-            await page.mouse.move(gb[0], gb[1])
+            ck(abs(w1 - 380) <= 1 and abs((c0 - c1) - (380 - dk.get('lw', 242))) < 3,
+               "the left panel set to 380 px: Properties is 380 px and the drawing gives up the room (%s, %s)" % (w1, c0 - c1))
+            hp = await safe("()=>document.getElementById('a3d-dockprops').getBoundingClientRect().height")
+            sp = await safe("()=>{var r=document.getElementById('a3d-docksplit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}")
+            await page.mouse.move(sp[0], sp[1])
             await page.mouse.down()
-            await page.mouse.move(gb[0] - 40, gb[1], steps=4)
-            await page.mouse.move(gb[0] - 60, gb[1], steps=4)
+            await page.mouse.move(sp[0], sp[1] + 40, steps=4)
+            await page.mouse.move(sp[0], sp[1] + 90, steps=4)
             await page.mouse.up()
-            await page.wait_for_timeout(120)
-            w2 = await width()
-            ck(abs(w2 - 360) < 2, "dragging its left edge 60 px out widens it to 360 px (%s)" % w2)
+            await page.wait_for_timeout(150)
+            hp1 = await safe("()=>document.getElementById('a3d-dockprops').getBoundingClientRect().height")
+            ck(hp1 and hp and abs((hp1 - hp) - 90) < 4, "dragging the dock's splitter 90 px down gives Properties 90 px more (%s to %s)" % (hp, hp1))
             await page.wait_for_timeout(300)
             await within(page.reload(), 'reload')
             await page.wait_for_timeout(2300)
-            ck(abs((await width()) - 360) < 2, "the width is remembered across a reload")
-            gb = await safe("()=>{var r=document.querySelector('#a3d-right .a3d-rgrip').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}")
-            await page.mouse.dblclick(gb[0], gb[1])
-            await page.wait_for_timeout(120)
-            ck(abs((await width()) - 280) < 1, "a double click on the edge puts it back to 280 px")
+            ck(abs((await width()) - 380) <= 1 and abs((await safe("()=>document.getElementById('a3d-dockprops').getBoundingClientRect().height")) - hp1) < 3,
+               "its width and its share of the dock are remembered across a reload")
+            sp = await safe("()=>{var r=document.getElementById('a3d-docksplit').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}")
+            await page.mouse.dblclick(sp[0], sp[1])
+            await page.wait_for_timeout(150)
+            ck(abs((await safe("()=>+localStorage.getItem('a3dDockSplit')")) - 0.45) < 0.001, "a double click on the splitter puts the share back to 45%")
+            await safe("()=>window.__a3dSetLeftWidth(null)")
 
-            print("\n-- 4. minimise")
+            print("\n-- 4. turned off and on: View > User Interface")
             hd = await safe("()=>document.querySelector('#a3d-right .a3d-palhd').textContent.trim()")
-            await page.click('#a3d-rminbtn')
-            await page.wait_for_timeout(120)
-            st = await safe("()=>[document.getElementById('a3d-right').getBoundingClientRect().width,getComputedStyle(document.getElementById('a3d-propsbody')).display,document.getElementById('a3d-rminbtn').getAttribute('aria-pressed')]")
-            ck(hd == 'Properties' and st and abs(st[0] - 42) < 1 and st[1] == 'none' and st[2] == 'true', "Minimise: a 42 px strip, the body hidden; the header still says Properties (%s)" % st)
+            await page.click('#a3d-ribbon [data-ribui]')
+            await page.click('.a3d-uimenu [data-uiitem="props"]')
+            await page.wait_for_timeout(150)
+            st = await safe("()=>[getComputedStyle(document.getElementById('a3d-dockprops')).display,Math.round(document.querySelector('#a3d-leftpanel .a3d-tree').getBoundingClientRect().height)]")
+            ck(hd == 'Properties' and st and st[0] == 'none' and st[1] > 600, "Properties off: the Project Browser takes the dock; the header said Properties (%s)" % st)
             await page.wait_for_timeout(300)
             await within(page.reload(), 'reload')
             await page.wait_for_timeout(2300)
-            ck(abs((await width()) - 42) < 1, "minimised is remembered across a reload")
-            await page.click('#a3d-rminbtn')
-            await page.wait_for_timeout(120)
-            ck(abs((await width()) - 280) < 1 and await safe("()=>getComputedStyle(document.getElementById('a3d-propsbody')).display") != 'none', "and the button brings it back")
+            ck(await safe("()=>getComputedStyle(document.getElementById('a3d-dockprops')).display") == 'none', "off is remembered across a reload")
+            await page.click('#a3d-ribbon [data-ribui]')
+            await page.click('.a3d-uimenu [data-uiitem="props"]')
+            await page.wait_for_timeout(150)
+            ck(await safe("()=>getComputedStyle(document.getElementById('a3d-dockprops')).display") != 'none' and await safe("()=>getComputedStyle(document.getElementById('a3d-propsbody')).display") != 'none',
+               "and the same item brings it back")
+            await safe("(i)=>{window.__a3dSelectFor([i]);window.__a3dRefreshProps();}", cid)
 
             print("\n-- 5. long lists")
             await safe("()=>{for(var i=0;i<20;i++)window.__a3dSketch('poly',[[i*3,40],[i*3+1,40],[i*3+1,41]]);window.__a3dSelectFor([]);window.__a3dSetPropTab('project');window.__a3dRefreshProps();}")
