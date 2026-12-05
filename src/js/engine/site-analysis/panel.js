@@ -77,8 +77,6 @@ import { bimIsCline } from '../drawing/construction-lines.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimLevelName, bimWallLength } from '../views/schedules.js';
 import { bimUsageTarget } from '../bim/usages-live-areas.js';
-import { bimIsFrameMember } from '../structure/analytical-model.js';
-import { bimStructPropsHtml } from '../structure/analysis-properties.js';
 import { bimEntPropsHtml } from '../assets/scale-assets.js';
 import { bimMatQty } from '../assets/material-cards.js';
 import { A3D_VIEW } from '../views/saved-views.js';
@@ -630,7 +628,6 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     if(o.t==='terrain'&&o.survey)h+=bimPropGroup('Terrain Analysis',bimTerrainPropsHtml(o));   /* __acad3dV144 */
     if(o.joint)h+=bimPropGroup('Assembly',bimJointPropsHtml(o));   /* __acad3dV273 */
     if(o.t==='terrain'&&o.grading)h+=bimPropGroup('Grading',bimGradePropsHtml(o));            /* __acad3dV145 */
-    if(bimIsFrameMember(o))h+=bimStructPropsHtml(o);   /* __acad3dV125 */
     if(bimIsAlignment(o))h+=bimAlignPropsHtml(o);       /* __acad3dV127 */
     if(bimUsageTarget(o))h+=bimUsagePropsHtml(o);       /* __acad3dV131 */
     if(o.geo)h+=bimGeoPropsHtml(o);                     /* __acad3dV132 */

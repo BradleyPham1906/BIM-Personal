@@ -12,7 +12,6 @@ import { A3D_RV } from '../render/rendered-view.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
 import { bimLevelAreas, bimLevelById } from '../views/schedules.js';
-import { bimColumnLoads, bimTribLevel } from '../structure/tributary-loads.js';
 import { bimEntBare } from '../assets/scale-assets.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
 
@@ -170,53 +169,6 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
     else a3dToast('Sun study: '+st.time+' on '+st.date+', altitude '+sun.elevation.toFixed(1)+', azimuth '+sun.azimuth.toFixed(1)+' deg (NOAA)');
     return true;
   }
-  function bimTribCentroid(cells){
-    var W=0,X=0,Z=0,i,j,p,q,n,a,x,z,cr;
-    for(i=0;i<cells.length;i++){
-      p=cells[i];n=p.length;a=0;x=0;z=0;
-      for(j=0;j<n;j++){q=p[(j+1)%n];cr=p[j][0]*q[1]-q[0]*p[j][1];a+=cr;x+=(p[j][0]+q[0])*cr;z+=(p[j][1]+q[1])*cr;}
-      if(Math.abs(a)>1e-12){W+=Math.abs(a);X+=x/(3*a)*Math.abs(a);Z+=z/(3*a)*Math.abs(a);}
-    }
-    return W>0?[X/W,Z/W]:null;
-  }
-  function drawTribAreas(ctx,V,W,H){
-    A3D.lastTribDrawn=null;
-    if(!A3D.showTrib||A3D.section||A3D.sheetCapture)return;
-    var lv=bimTribLevel(A3D.activeLevel),res,i,j,s,r,cells,sp,ok,ce,cp,txt,drawn=[],y;
-    if(!lv)return;
-    y=lv.elev||0;
-    ctx.save();
-    try{
-      res=bimColumnLoads();
-      ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-      for(i=0;i<res.rows.length;i++){
-        r=res.rows[i];
-        if(r.supportsId!==lv.id)continue;
-        cells=res.cells[r.id]||[];
-        ctx.setLineDash([6,4]);ctx.lineWidth=1.2;ctx.strokeStyle='#f0b429';
-        for(j=0;j<cells.length;j++){
-          sp=cells[j].map(function(p){return toScreen([p[0],y,p[1]],V,W,H);});
-          ok=sp.every(function(q){return q&&isFinite(q[0])&&isFinite(q[1]);});
-          if(!ok)continue;
-          ctx.beginPath();ctx.moveTo(sp[0][0],sp[0][1]);
-          for(s=1;s<sp.length;s++)ctx.lineTo(sp[s][0],sp[s][1]);
-          ctx.closePath();ctx.stroke();
-        }
-        ce=bimTribCentroid(cells);cp=ce?toScreen([ce[0],y,ce[1]],V,W,H):null;
-        if(cp){
-          txt=r.name+'  '+Number(r.tribArea).toFixed(2)+' m²';
-          ctx.setLineDash([]);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,0.75)';ctx.strokeText(txt,cp[0],cp[1]);
-          ctx.fillStyle='#ffe8a3';ctx.fillText(txt,cp[0],cp[1]);
-        }
-        drawn.push({id:r.id,name:r.name,area:r.tribArea,cells:cells.length});
-      }
-      A3D.lastTribDrawn={levelId:lv.id,items:drawn};
-    }catch(e){
-      console.warn('[BIM] tributary areas',e);
-      if(!A3D.tribWarned){A3D.tribWarned=true;a3dToast('Tributary areas could not be drawn');}
-    }
-    ctx.restore();
-  }
   /* __acad3dV105b: the area plan overlay. It reads bimLevelAreas, which is what the schedule and
      the toast read, so the ring on screen and the number in the schedule cannot disagree. */
   function bimToggleAreaPlan(){
@@ -273,5 +225,5 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
   }
 export {
   bimFillProjected, bimShadowCasters, bimShadowGround, bimShadowPoint, bimSunVector, bimToggleAreaPlan,
-  bimToggleSun, drawAreaPlan, drawSunPath, drawSunShadows, drawTribAreas
+  bimToggleSun, drawAreaPlan, drawSunPath, drawSunShadows
 };

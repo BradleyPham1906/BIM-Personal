@@ -77,8 +77,7 @@ import { bimCleanShell, bimShellDrawer, bimShellOverlay } from '../assets/librar
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from '../bim/region-regenerate.js';
 import {
-  SCHEDULE_DEFS, bimExportScheduleCSV, bimLoadDraftInput, bimStructPropChange, bimStructPropClick,
-  bimSyncScheduleCats, refreshSchedule
+  SCHEDULE_DEFS, bimExportScheduleCSV, bimSyncScheduleCats, refreshSchedule
 } from '../structure/analysis-properties.js';
 import { bimFamilyLibraryGet, bimFamilyLibraryRemove } from '../assets/family-library.js';
 import { bimEntPropSet, bimImportFamilyFile, openSaveAsFamilyDlg } from '../assets/scale-assets.js';
@@ -770,14 +769,6 @@ import { size } from './canvas-size.js';
     });
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       try{bimDgPropClick(ev);}catch(eDK){console.warn('[BIM] Site analysis element action failed',eDK);a3dToast('That did not work - see the console');}
-    });
-    /* __acad3dV125: the Structural and Analysis pages */
-    if(el.propsbody){el.propsbody.addEventListener('input',bimLoadDraftInput,true);el.propsbody.addEventListener('change',bimLoadDraftInput,true);}
-    if(el.propsbody)el.propsbody.addEventListener('change',function(ev){
-      try{bimStructPropChange(ev);}catch(eSP){console.warn('[BIM] Analysis setting failed',eSP);a3dToast('That setting could not be changed - see the console');}
-    });
-    if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
-      try{bimStructPropClick(ev);}catch(eSC){console.warn('[BIM] Load edit failed',eSC);a3dToast('That load could not be changed - see the console');}
     });
     /* __acad3dV131: the Usage page and the usages */
     if(el.propsbody)el.propsbody.addEventListener('change',function(ev){

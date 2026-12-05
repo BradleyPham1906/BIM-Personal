@@ -2113,7 +2113,6 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['TAGALLROOMS',['TAGALL'],'roomtagall','Tag every untagged room on the active level'],
     ['COLOURBY',['COLORBY','LENS'],'colourby','Colour the model by usage, level, type, layer, material, height or any property, with a legend'],   /* __acad3dV136 */
     ['ROOMCOLOR',['COLORFILL','ROOMCOLOUR'],'roomcolor','Fill rooms by Department, then by Occupancy, then off'],   /* __acad3dV105 */
-    ['TRIBAREA',['TRIBUTARY','TRIB'],'tribarea','Show or hide the tributary area each column carries on this level'],   /* __acad3dV106 */
     ['AREAPLAN',['GROSSAREA','AP'],'areaplan','Show or hide the gross area inside the exterior walls on this level'],   /* __acad3dV105b */
     ['SUNSTUDY',['SHADOWS','SUNPATH'],'sunstudy','Show or hide the shadows on the ground and the sun path, for the site date and time'],   /* __acad3dV107 */
     ['COMMIT',['CHECKPOINT','SAVEVERSION'],'commit','Keep this state of the model as a version, with a message: what changed, element by element'],   /* __acad3dV146 */
@@ -2211,7 +2210,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     /* __acad3dV124: the library */
     ['BLOCK',['B','BMAKE'],'blockmake','Save the selection to the library as a block'],
     /* __acad3dV125: the frame analysis -- a display turned on and off, as Rhino's analysis modes are */
-    ['ANALYZE',['ANALYSE','AN'],'analyze','Solve the frame and show its forces and deflection over the model'],
+    ['ANALYZE',['ANALYSE','AN'],'analyze','Open the structural analysis in the BIM mode'],
     ['SUNHOURS',['SUNLIGHTHOURS','DAYLIGHTHOURS'],'sunhours','Hours of direct sun on the ground through the site\'s date, drawn over the plan'],   /* __acad3dV143 */
     ['SOLAR',['SOLARRADIATION','INSOLATION','IRRADIATION'],'solar','A clear-sky year of sun on the roofs and facades: kWh/m2 on each building, shaded by the others'],
     ['RAINFLOW',['RAIN','DRAINAGE','PONDING','RUNOFF'],'rainflow','Where rain runs and ponds on the terrain: flow lines and ponds over the plan'],
@@ -2219,9 +2218,6 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['DOCS',['GUIDE','MANUAL','USERGUIDE'],'docs','Open the user guide: getting started, every topic, and the command reference'],   /* __acad3dV142 */
     ['RELEASENOTES',['VERSION','WHATSNEW'],'releasenotes','What changed in this version, and every version before it'],
     ['ANALYSES',['ANALYZEPANEL','ANALYSISPANEL'],'analyses','The Analyze tab: every analysis, what it shows now, and its settings'],   /* __acad3dV141 */
-    ['ANALYZEOFF',['ANALYSEOFF'],'analyzeoff','Turn the analysis display off'],
-    ['SUPPORT',['SUP'],'structsupport','Set how the selected column\'s base is held (Properties)'],
-    ['LOAD',['LD'],'structload','Add a load to the selected beam or column (Properties)'],
     /* __acad3dV127: the alignment */
     ['ALIGNMENT',['ALIGN_CREATE','ALN'],'alignment','Make the selected open polyline an alignment: its vertices become the PIs'],
     ['PROFILEVIEW',['PV'],'profileview','Place the selected alignment\'s profile view where you click'],
@@ -5962,7 +5958,6 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     buildings:[{id:'bldg-0',name:'Building 1'}], activeBuilding:'bldg-0',
     site:{name:'Site'},
     roomScheme:'',   /* __acad3dV105: '' off, 'dept' or 'occupancy' -- the room colour fill */
-    showTrib:false,   /* __acad3dV106: the TRIBAREA overlay, a view toggle */
     showSun:false,   /* __acad3dV107: shadows and the sun path, a view toggle */
     layers:[{id:'layer-0',name:'Model',color:'#7f9db8',visible:true,locked:false}], activeLayer:'layer-0',
     sheets:[], activeSheetId:null, sheetSelVp:null, sheetDrag:null,
@@ -24423,7 +24418,7 @@ function bimOpnToWall(rect, len, height) {
   BIM_ANZ_GROUP_OF.dgtraffic='access';   /* __acad3dV171 */
   /* __acad3dV168: land */
   BIM_ANZ_GROUP_OF.dglanduse='location';BIM_ANZ_GROUP_OF.dgfigure='location';BIM_ANZ_GROUP_OF.dggreen='ecology';BIM_ANZ_GROUP_OF.dgzoning='legal';
-  var BIM_ANZ_MODEL=['lens','areas','lod','stats','structure','egress'];
+  var BIM_ANZ_MODEL=['lens','areas','lod','stats','egress'];
   function bimAnzStateText(s){return s==='on'?'On':s==='warn'?'Check':s==='fail'?'Problems':s==='stale'?'Out of date':s==='busy'?'Running':'Off';}
   function bimAnzBtn(a){
     return '<button type="button" class="a3d-anzbtn'+(a.pri?' pri':'')+(a.lay?' lay':'')+'" data-anzact="'+a.act+'"'+(a.off?' disabled title="'+bimEsc(a.off)+'"':(a.tip?' title="'+bimEsc(a.tip)+'"':''))+'>'+bimEsc(a.label)+'</button>';
@@ -24446,20 +24441,13 @@ function bimOpnToWall(rect, len, height) {
   }
   /* each analysis: what it shows now, and its buttons */
   function bimAnzCards(){
-    var C=[],i,o,nC=0,nB=0,nU=0,nTer=0,sv={pass:0,warn:0,fail:0},lods={};
+    var C=[],i,o,nU=0,nTer=0,sv={pass:0,warn:0,fail:0},lods={};
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
-      if(bimIsFrameMember(o)){if(o.bim.type==='column')nC++;else nB++;}
       if(o.usage)nU++;
       if(o.t==='terrain'&&o.survey&&!o.grading){nTer++;try{var rs=bimSurveyCheck(o);if(rs)sv[rs.verdict]=(sv[rs.verdict]||0)+1;}catch(eS){}}
       var L=bimLodOf(o);if(L)lods[L.lod]=(lods[L.lod]||0)+1;
     }
-    var fr=nC+nB;
-    C.push({id:'structure',title:'Frame analysis',state:A3D_STRUCT.show?'on':'off',
-      status:fr?nC+' column'+(nC===1?'':'s')+', '+nB+' beam'+(nB===1?'':'s')+(A3D_STRUCT.show?': forces and deflection shown':''):'No frame yet: place columns and beams',
-      extra:bimAnzFrameHtml(),   /* __acad3dV166b: its settings, and the floor loads, in the row */
-      acts:[{act:'structure:run',label:A3D_STRUCT.show?'Run again':'Run',pri:true,off:fr?'':'Place columns and beams first'},
-        {act:'structure:off',label:'Hide',off:A3D_STRUCT.show?'':'Not shown'}]});
     var sun=bimSunNow();
     C.push({id:'sun',title:'Sun and shadows',state:A3D.showSun?'on':'off',
       status:sun.missing?'Set the site '+sun.missing.join(', ')+' (Site: Location)':(sun.settings.time+' on '+sun.settings.date+(sun.elevation>0?', the sun at '+sun.elevation.toFixed(1)+'\u00b0':', the sun below the horizon')),
@@ -24588,9 +24576,7 @@ function bimOpnToWall(rect, len, height) {
       bimAnalyzeRefresh();
       return true;
     }
-    if(k==='structure:run')bimAnalyzeCommand();
-    else if(k==='structure:off')bimAnalyzeOff();
-    else if(k==='egress:run'){bimEgRouteRun();paint();bimAnalyzeRefresh(true);return true;}
+    if(k==='egress:run'){bimEgRouteRun();paint();bimAnalyzeRefresh(true);return true;}
     else if(k==='egress:hide'){bimEgRouteHide();paint();}
     else if(k==='sun:toggle')bimToggleSun();
     else if(k==='survey:run')bimSurveyCheckCommand();
@@ -34273,7 +34259,6 @@ function bimDr(o) {
     if(o.t==='terrain'&&o.survey)h+=bimPropGroup('Terrain Analysis',bimTerrainPropsHtml(o));   /* __acad3dV144 */
     if(o.joint)h+=bimPropGroup('Assembly',bimJointPropsHtml(o));   /* __acad3dV273 */
     if(o.t==='terrain'&&o.grading)h+=bimPropGroup('Grading',bimGradePropsHtml(o));            /* __acad3dV145 */
-    if(bimIsFrameMember(o))h+=bimStructPropsHtml(o);   /* __acad3dV125 */
     if(bimIsAlignment(o))h+=bimAlignPropsHtml(o);       /* __acad3dV127 */
     if(bimUsageTarget(o))h+=bimUsagePropsHtml(o);       /* __acad3dV131 */
     if(o.geo)h+=bimGeoPropsHtml(o);                     /* __acad3dV132 */
@@ -52341,8 +52326,6 @@ function bimWtrCaustic(oldA, newA) {
     drawDims(ctx,V,W,H);
     drawTextLabels(ctx,V,W,H);
     drawRoomTags(ctx,V,W,H);       /* __acad3dV101 */
-    drawTribAreas(ctx,V,W,H);          /* __acad3dV106 */
-    drawStructResults(ctx,V,W,H);      /* __acad3dV125: the analysis display */
     if(!capMode)bimTrDraw(ctx,V,W,H);  /* __acad3dV171: the cars and walkers, while the clock plays or holds a moment */
     drawDiagrams(ctx,V,W,H,'over');    /* __acad3dV164: the site analysis's lines, symbols and words */
     drawAreaPlan(ctx,V,W,H);           /* __acad3dV105b */
@@ -66193,22 +66176,8 @@ function bimPfmMetrics(noi, cost, cap) {
         level:bimLevelName(o.bim.levelId)};
     });
   }
-  /* ================= __acad3dV106: tributary areas and the column load takedown =================
-     Our own arithmetic, stated so it can be checked by hand:
-       - A column carries the slab of the level its top reaches (within 50 mm), in its building.
-       - Its tributary area is the part of that level's floors and roofs nearer to it than to any
-         other column carrying the same level: the perpendicular-bisector (Voronoi) cell, clipped
-         to each slab outline. On a regular grid that is exactly the half-bay rule.
-       - Floor load = tributary area x the level's dead and live load (kPa, set in Levels).
-       - Axial load = its own floor load + the axial load of every column standing on it (same
-         plan position within 50 mm, base at its top), taken down from the top.
-       - Reported unfactored (D, L, D+L) and as 1.2D + 1.6L (ASCE 7 strength combination 2).
-     Not included, and labelled where the numbers show: live load reduction (ASCE 7 4.7; leaving
-     it out is conservative), column and beam self-weight, walls carrying floor load, slab
-     openings, lateral load. A level with no load set leaves every total that needs it blank,
-     never 0. */
-  var BIM_TRIB_TOL=0.05;
-  function bimTribLevel(id){var i;for(i=0;i<A3D.levels.length;i++)if(A3D.levels[i].id===id)return A3D.levels[i];return null;}
+  /* __acad3dV333: what is left of V106's tributary areas (BimCraft's analysis replaced them): the half-plane clip
+     the terrain and the land and water boards use. */
   /* Keeps the side of nx*x + nz*z = c where the value is <= c (Sutherland-Hodgman, one edge).
      A concave slab stays area-exact, because a half-plane is convex. */
   function bimClipHalfPlane(poly,nx,nz,c){
@@ -66221,131 +66190,6 @@ function bimPfmMetrics(noi, cost, cap) {
     }
     return out;
   }
-  /* The slabs a level holds up, in world plan coordinates: floors by their profile, roofs by their
-     footprint -- roof load is taken on the horizontal projection. */
-  function bimTribSlabs(levelId){
-    var out=[],i,o,q,pts;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(o.t!=='solid'||!o.bim||bimObjectLevelId(o)!==levelId)continue;
-      pts=o.bim.type==='floor'?o.bim.profile:(o.bim.type==='roof'?o.bim.footprint:null);
-      if(!pts||pts.length<3)continue;
-      q=bimObjOffset(o);
-      out.push({id:o.id,name:o.name,pts:pts.map(function(p){return [p[0]+q[0],p[1]+q[2]];})});
-    }
-    return out;
-  }
-  function bimTribColumns(){
-    var out=[],i,o,q,lv,b;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(!(o.t==='solid'&&o.bim&&o.bim.type==='column'&&o.bim.center))continue;
-      q=bimObjOffset(o);lv=bimTribLevel(bimObjectLevelId(o));b=(o.bim.baseY||0)+q[1];
-      out.push({id:o.id,name:o.name,x:o.bim.center[0]+q[0],z:o.bim.center[1]+q[2],base:b,top:b+(o.bim.height||0),
-        level:lv,bldg:lv?lv.buildingId:null,area:0,cells:[],notes:[],missing:[],carriedBy:''});
-    }
-    out.sort(function(a,b){return a.id<b.id?-1:(a.id>b.id?1:0);});
-    return out;
-  }
-  function bimTribSupported(c){
-    var best=null,bd=BIM_TRIB_TOL,i,lv,d;
-    for(i=0;i<A3D.levels.length;i++){
-      lv=A3D.levels[i];
-      if(c.bldg&&lv.buildingId&&lv.buildingId!==c.bldg)continue;
-      d=Math.abs((lv.elev||0)-c.top);
-      if(d<=bd){best=lv;bd=d;}
-    }
-    return best;
-  }
-  /* "B-3": the grid lines a point lies on (within 50 mm), letters before numbers, the way a column
-     location mark reads. Blank off the grid. */
-  function bimGridMark(x,z){
-    var on=[],i,g,dx,dz,L;
-    for(i=0;i<A3D.grids.length;i++){
-      g=A3D.grids[i];dx=g.p2[0]-g.p1[0];dz=g.p2[1]-g.p1[1];L=Math.sqrt(dx*dx+dz*dz);
-      if(L>1e-9&&Math.abs((x-g.p1[0])*dz-(z-g.p1[1])*dx)/L<=BIM_TRIB_TOL)on.push(String(g.name));
-    }
-    on.sort(function(a,b){var na=/^\d/.test(a),nb=/^\d/.test(b);if(na!==nb)return na?1:-1;return a<b?-1:(a>b?1:0);});
-    return on.join('-');
-  }
-  function bimColumnLoads(){
-    var cols=bimTribColumns(),byLvl={},res={rows:[],levels:[],cells:{}},i,j,k,m,c,d,u,lv,cell,slabs,sup,slabArea,onCols,twin,nx,nz,ca,low,both;
-    var blank=function(v){return v==null?'':v;};
-    for(i=0;i<cols.length;i++){
-      c=cols[i];c.sup=bimTribSupported(c);
-      if(c.sup)(byLvl['k'+c.sup.id]=byLvl['k'+c.sup.id]||[]).push(c);else c.notes.push('reaches no level');
-    }
-    for(i=0;i<A3D.levels.length;i++){
-      lv=A3D.levels[i];slabs=bimTribSlabs(lv.id);sup=byLvl['k'+lv.id]||[];slabArea=0;onCols=0;
-      for(k=0;k<slabs.length;k++)slabArea+=bimPolyArea(slabs[k].pts);
-      for(j=0;j<sup.length;j++){
-        c=sup[j];twin=null;
-        for(k=0;k<j;k++)if(Math.abs(sup[k].x-c.x)<1e-6&&Math.abs(sup[k].z-c.z)<1e-6){twin=sup[k];break;}
-        if(twin){c.notes.push('same place as '+twin.name+', which takes the area');continue;}
-        if(!slabs.length)c.notes.push('no floor or roof on '+lv.name);
-        for(k=0;k<slabs.length;k++){
-          cell=slabs[k].pts.slice();
-          for(m=0;m<sup.length&&cell.length>=3;m++){
-            d=sup[m];nx=d.x-c.x;nz=d.z-c.z;
-            if(d===c||(Math.abs(nx)<1e-6&&Math.abs(nz)<1e-6))continue;
-            cell=bimClipHalfPlane(cell,nx,nz,nx*(c.x+d.x)/2+nz*(c.z+d.z)/2);
-          }
-          if(cell.length>=3){ca=bimPolyArea(cell);if(ca>1e-9){c.area+=ca;c.cells.push(cell);}}
-        }
-        onCols+=c.area;
-      }
-      if(slabs.length||sup.length)res.levels.push({levelId:lv.id,level:lv.name,slabArea:slabArea,onColumns:onCols,
-        columns:sup.length,unsupported:Math.max(0,slabArea-onCols)});
-    }
-    for(i=0;i<cols.length;i++){
-      c=cols[i];
-      if(!c.sup){c.fD=0;c.fL=0;continue;}
-      c.fD=c.sup.dl==null?null:c.area*c.sup.dl;c.fL=c.sup.ll==null?null:c.area*c.sup.ll;
-      if(c.sup.dl==null||c.sup.ll==null)c.missing.push(c.sup.name);
-    }
-    /* the takedown: highest base first, so every column above is finished before the one under it */
-    var order=cols.slice().sort(function(a,b){return b.base-a.base;});
-    for(i=0;i<order.length;i++){
-      c=order[i];c.aD=c.fD;c.aL=c.fL;
-      for(j=0;j<i;j++){
-        u=order[j];
-        if(u.carriedBy||u.bldg!==c.bldg||Math.abs(u.base-c.top)>BIM_TRIB_TOL||Math.abs(u.x-c.x)>BIM_TRIB_TOL||Math.abs(u.z-c.z)>BIM_TRIB_TOL)continue;
-        u.carriedBy=c.name;
-        c.aD=(c.aD==null||u.aD==null)?null:c.aD+u.aD;
-        c.aL=(c.aL==null||u.aL==null)?null:c.aL+u.aL;
-        for(k=0;k<u.missing.length;k++)if(c.missing.indexOf(u.missing[k])<0)c.missing.push(u.missing[k]);
-      }
-    }
-    for(i=0;i<cols.length;i++){
-      c=cols[i];
-      if(!c.carriedBy)for(k=0;k<A3D.objs.length;k++){
-        d=A3D.objs[k];
-        if(d.t==='solid'&&d.bim&&d.bim.type==='footing'&&(d.bim.hostId===c.id||d.hostId===c.id)){c.carriedBy=d.name;break;}
-      }
-      if(!c.carriedBy){
-        low=null;
-        for(k=0;k<A3D.levels.length;k++){lv=A3D.levels[k];if((!c.bldg||lv.buildingId===c.bldg)&&(low===null||(lv.elev||0)<low))low=lv.elev||0;}
-        if(low!==null&&c.base>low+BIM_TRIB_TOL)c.notes.push('nothing under it');
-      }
-      if(c.missing.length)c.notes.push('loads not set on '+c.missing.join(', '));
-      both=c.aD!=null&&c.aL!=null;
-      res.rows.push({id:c.id,name:c.name,grid:bimGridMark(c.x,c.z),level:c.level?c.level.name:'-',
-        supports:c.sup?c.sup.name:'',supportsId:c.sup?c.sup.id:'',tribArea:c.sup?c.area:'',
-        floorD:blank(c.fD),floorL:blank(c.fL),axialD:blank(c.aD),axialL:blank(c.aL),
-        service:both?c.aD+c.aL:'',factored:both?1.2*c.aD+1.6*c.aL:'',carriedBy:c.carriedBy,note:c.notes.join('; '),
-        x:c.x,z:c.z,base:c.base});
-      res.cells[c.id]=c.cells;
-    }
-    res.rows.sort(function(a,b){
-      var ga=a.grid||('~'+a.name),gb=b.grid||('~'+b.name);
-      if(ga!==gb)return ga<gb?-1:1;
-      return b.base-a.base;
-    });
-    return res;
-  }
-  /* __acad3dV106: TRIBAREA. The slab on the ACTIVE level, cut into the cells of the columns that
-     carry it (the ones below), each labelled with its column and area -- the numbers the Column
-     Loads schedule uses, drawn from the same call. A view toggle for checking, not saved. */
   /* ================= __acad3dV107: shadows on the ground =================
      Each solid's mesh is projected along the sun's rays onto the ground plane (the lowest level's
      elevation) and the model's own plan footprint is cut out of the result, so a building never
@@ -66500,53 +66344,6 @@ function bimPfmMetrics(noi, cost, cap) {
     else a3dToast('Sun study: '+st.time+' on '+st.date+', altitude '+sun.elevation.toFixed(1)+', azimuth '+sun.azimuth.toFixed(1)+' deg (NOAA)');
     return true;
   }
-  function bimTribCentroid(cells){
-    var W=0,X=0,Z=0,i,j,p,q,n,a,x,z,cr;
-    for(i=0;i<cells.length;i++){
-      p=cells[i];n=p.length;a=0;x=0;z=0;
-      for(j=0;j<n;j++){q=p[(j+1)%n];cr=p[j][0]*q[1]-q[0]*p[j][1];a+=cr;x+=(p[j][0]+q[0])*cr;z+=(p[j][1]+q[1])*cr;}
-      if(Math.abs(a)>1e-12){W+=Math.abs(a);X+=x/(3*a)*Math.abs(a);Z+=z/(3*a)*Math.abs(a);}
-    }
-    return W>0?[X/W,Z/W]:null;
-  }
-  function drawTribAreas(ctx,V,W,H){
-    A3D.lastTribDrawn=null;
-    if(!A3D.showTrib||A3D.section||A3D.sheetCapture)return;
-    var lv=bimTribLevel(A3D.activeLevel),res,i,j,s,r,cells,sp,ok,ce,cp,txt,drawn=[],y;
-    if(!lv)return;
-    y=lv.elev||0;
-    ctx.save();
-    try{
-      res=bimColumnLoads();
-      ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-      for(i=0;i<res.rows.length;i++){
-        r=res.rows[i];
-        if(r.supportsId!==lv.id)continue;
-        cells=res.cells[r.id]||[];
-        ctx.setLineDash([6,4]);ctx.lineWidth=1.2;ctx.strokeStyle='#f0b429';
-        for(j=0;j<cells.length;j++){
-          sp=cells[j].map(function(p){return toScreen([p[0],y,p[1]],V,W,H);});
-          ok=sp.every(function(q){return q&&isFinite(q[0])&&isFinite(q[1]);});
-          if(!ok)continue;
-          ctx.beginPath();ctx.moveTo(sp[0][0],sp[0][1]);
-          for(s=1;s<sp.length;s++)ctx.lineTo(sp[s][0],sp[s][1]);
-          ctx.closePath();ctx.stroke();
-        }
-        ce=bimTribCentroid(cells);cp=ce?toScreen([ce[0],y,ce[1]],V,W,H):null;
-        if(cp){
-          txt=r.name+'  '+Number(r.tribArea).toFixed(2)+' m²';
-          ctx.setLineDash([]);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,0.75)';ctx.strokeText(txt,cp[0],cp[1]);
-          ctx.fillStyle='#ffe8a3';ctx.fillText(txt,cp[0],cp[1]);
-        }
-        drawn.push({id:r.id,name:r.name,area:r.tribArea,cells:cells.length});
-      }
-      A3D.lastTribDrawn={levelId:lv.id,items:drawn};
-    }catch(e){
-      console.warn('[BIM] tributary areas',e);
-      if(!A3D.tribWarned){A3D.tribWarned=true;a3dToast('Tributary areas could not be drawn');}
-    }
-    ctx.restore();
-  }
   /* __acad3dV105b: the area plan overlay. It reads bimLevelAreas, which is what the schedule and
      the toast read, so the ring on screen and the number in the schedule cannot disagree. */
   function bimToggleAreaPlan(){
@@ -66638,27 +66435,8 @@ function bimDpLines(width, spacing) {
   if (spacing <= 0) return null;
   return Math.ceil(width / spacing - 1e-9) + 1;
 }
-  /* ================= __acad3dV125: the analytical model =================
-     Derived on every call from the live columns and beams, never stored: the lines cannot fall out
-     of step with the members they stand for. Units kN, m, kPa. */
-  var BIM_AN_TOL=0.05;
-  var BIM_SUPPORTS=['fixed','pinned','free'];
-  /* '210 GPa' -> kN/m2 */
-  function bimModulusKPa(s){
-    var m=/([0-9]*\.?[0-9]+)\s*(GPa|MPa|kPa)/i.exec(String(s||''));
-    if(!m)return null;
-    var v=parseFloat(m[1]),u=m[2].toLowerCase();
-    return u==='gpa'?v*1e6:(u==='mpa'?v*1e3:v);
-  }
-  /* the member's own material, else its type's, else Concrete */
-  function bimMemberMaterial(o){
-    var n=o&&o.materialName||null;
-    if(!n&&o&&o.bim&&o.bim.typeId){
-      try{var ty=bimFindType(o.bim.typeCat||o.bim.type,o.bim.typeId);if(ty&&ty.params&&ty.params.material)n=ty.params.material;}
-      catch(eT){console.warn('[BIM] A member type could not be read',eT);}
-    }
-    return bimMaterialByName(n||'Concrete')||bimMaterialByName('Concrete');
-  }
+  /* __acad3dV333: what is left of the V125 frame analysis (BimCraft's analysis replaced it): the section of a
+     column or beam, which section profiles, their properties and the schedules read. */
   /* A rectangle hy deep along the member's local y and hz wide along its local z. J by the
      Saint-Venant series for a rectangle, a the long side and b the short. */
   function bimRectSection(hy,hz){
@@ -66673,466 +66451,8 @@ function bimDpLines(width, spacing) {
     if(b.section)return b.section;
     return b.type==='column'?{shape:'rect',d:b.width,b:b.depth}:{shape:'rect',d:b.depth,b:b.width};
   }
-  function bimVSub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
-  function bimVDot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
-  function bimVLen(a){return Math.sqrt(bimVDot(a,a));}
-  function bimVCross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-  function bimVUnit(a){var l=bimVLen(a);return l>1e-12?[a[0]/l,a[1]/l,a[2]/l]:null;}
-  /* A member's local axes: x along it; y the reference direction made square to x; z = x cross y. */
-  function bimMemberAxes(p1,p2,yRef){
-    var ex=bimVUnit(bimVSub(p2,p1));
-    if(!ex)return null;
-    var y=bimVSub(yRef,[ex[0]*bimVDot(yRef,ex),ex[1]*bimVDot(yRef,ex),ex[2]*bimVDot(yRef,ex)]);
-    var ey=bimVUnit(y);
-    if(!ey){y=Math.abs(ex[1])<0.9?[0,1,0]:[1,0,0];ey=bimVUnit(bimVSub(y,[ex[0]*bimVDot(y,ex),ex[1]*bimVDot(y,ex),ex[2]*bimVDot(y,ex)]));}
-    return {ex:ex,ey:ey,ez:bimVCross(ex,ey)};
-  }
   function bimIsFrameMember(o){
     return !!(o&&o.t==='solid'&&o.bim&&(o.bim.type==='column'||o.bim.type==='beam'));
-  }
-  function bimStructOf(o){
-    return (o&&o.bim&&o.bim.struct&&typeof o.bim.struct==='object')?o.bim.struct:{};
-  }
-  /* The lowest level's elevation: a column that starts there stands on the ground. */
-  function bimLowestElev(){
-    var i,m=Infinity;
-    for(i=0;i<A3D.levels.length;i++)if(isFinite(A3D.levels[i].elev)&&A3D.levels[i].elev<m)m=A3D.levels[i].elev;
-    return isFinite(m)?m:0;
-  }
-  /* A column's base support: what is set on it, or -- unset -- Fixed on a footing or the lowest
-     level, and otherwise nothing: it stands on whatever it meets there. */
-  function bimColumnSupport(o,baseY,automatic){
-    var s=automatic?null:bimStructOf(o).support;
-    if(BIM_SUPPORTS.indexOf(s)>=0)return {kind:s==='free'?null:s,set:true};
-    if(bimFootingOf(o.id))return {kind:'fixed',set:false,why:'on its footing'};
-    if(Math.abs(baseY-bimLowestElev())<=BIM_AN_TOL)return {kind:'fixed',set:false,why:'on the lowest level'};
-    return {kind:null,set:false,why:'stands on what it meets'};
-  }
-  function bimAnalyticalModel(){
-    var nodes=[],members=[],els=[],skipped=[],notAnalysed={},i,j,k;
-    function nodeAt(p){
-      for(var n=0;n<nodes.length;n++){
-        var q=nodes[n].p;
-        if(Math.abs(q[0]-p[0])<=BIM_AN_TOL&&Math.abs(q[1]-p[1])<=BIM_AN_TOL&&Math.abs(q[2]-p[2])<=BIM_AN_TOL)return n;
-      }
-      nodes.push({i:nodes.length,p:[p[0],p[1],p[2]],sup:null,supBy:null,supWhy:''});
-      return nodes.length-1;
-    }
-    for(i=0;i<A3D.objs.length;i++){
-      var o=A3D.objs[i];
-      if(!bimIsFrameMember(o)){
-        if(o.t==='solid'&&o.bim&&o.bim.type&&o.bim.type!=='opening'){
-          var kk=o.bim.type;notAnalysed[kk]=(notAnalysed[kk]||0)+1;
-        }
-        continue;
-      }
-      var q=bimObjOffset(o),b=o.bim,p1,p2,yRef;
-      if(b.type==='column'){
-        if(!b.center||!(b.height>0)||!(b.width>0)||!(b.depth>0)){skipped.push({id:o.id,name:o.name,why:'has no parametric size'});continue;}
-        var r=b.rotation||0;
-        p1=[b.center[0]+q[0],b.baseY+q[1],b.center[1]+q[2]];
-        p2=[p1[0],p1[1]+b.height,p1[2]];
-        yRef=[Math.cos(r),0,Math.sin(r)];
-      }else{
-        if(!b.p1||!b.p2||!(b.width>0)||!(b.depth>0)){skipped.push({id:o.id,name:o.name,why:'has no parametric size'});continue;}
-        var ty=(isFinite(b.topY)?b.topY:(b.baseY+b.depth))+q[1];
-        p1=[b.p1[0]+q[0],ty,b.p1[1]+q[2]];
-        p2=[b.p2[0]+q[0],ty,b.p2[1]+q[2]];
-        yRef=[0,1,0];
-      }
-      var ax=bimMemberAxes(p1,p2,yRef);
-      if(!ax){skipped.push({id:o.id,name:o.name,why:'has no length'});continue;}
-      var mat=bimMemberMaterial(o),E=bimModulusKPa(mat&&mat.youngsModulus);
-      var nu=mat&&isFinite(mat.poissonRatio)?mat.poissonRatio:0.2;
-      if(!(E>0)){skipped.push({id:o.id,name:o.name,why:'its material ('+(mat?mat.name:'none')+') has no modulus'});continue;}
-      var pf=bimMemberSection(o),pq=bimProfileProblem(pf);   /* __acad3dV126 */
-      if(pq){skipped.push({id:o.id,name:o.name,why:'its section cannot be read: '+pq});continue;}
-      var sec=bimProfileProps(pf);
-      /* __acad3dV166c: only what the solve, its signature and the display read. The section's sizes
-         are its profile's (bimMemberSection); the far end, p2, is read through L and ax. */
-      members.push({id:o.id,name:o.name,kind:b.type,p1:p1,L:bimVLen(bimVSub(p2,p1)),ax:ax,
-        n1:nodeAt(p1),n2:nodeAt(p2),sec:sec,E:E,G:E/(2*(1+nu)),rho:mat&&mat.density||0,els:[]});
-    }
-    /* a node on another member's line splits it there */
-    for(i=0;i<members.length;i++){
-      var m=members[i],on=[];
-      for(k=0;k<nodes.length;k++){
-        if(k===m.n1||k===m.n2)continue;
-        var d=bimVSub(nodes[k].p,m.p1),s=bimVDot(d,m.ax.ex);
-        if(s<=BIM_AN_TOL||s>=m.L-BIM_AN_TOL)continue;
-        var perp=bimVSub(d,[m.ax.ex[0]*s,m.ax.ex[1]*s,m.ax.ex[2]*s]);
-        if(bimVLen(perp)<=BIM_AN_TOL)on.push({n:k,s:s});
-      }
-      on.sort(function(a,c){return a.s-c.s;});
-      var chain=[{n:m.n1,s:0}].concat(on).concat([{n:m.n2,s:m.L}]);
-      for(j=0;j+1<chain.length;j++){
-        var e={i:els.length,member:i,memberId:m.id,name:m.name,kind:m.kind,n1:chain[j].n,n2:chain[j+1].n,
-          s0:chain[j].s,s1:chain[j+1].s,L:chain[j+1].s-chain[j].s,ax:m.ax,sec:m.sec,E:m.E,G:m.G,rho:m.rho};
-        /* __acad3dV125: a pinned beam releases both bending rotations at its two ENDS -- the
-           pieces between split points stay continuous */
-        var rel=[];
-        if(m.kind==='beam'&&bimStructOf(objById(m.id)).ends==='pinned'){
-          if(j===0)rel.push(4,5);
-          if(j+2===chain.length)rel.push(10,11);
-        }
-        e.rel=rel;
-        els.push(e);m.els.push(e.i);
-      }
-    }
-    /* supports: a column base */
-    for(i=0;i<members.length;i++){
-      if(members[i].kind!=='column')continue;
-      var co=objById(members[i].id),sp=bimColumnSupport(co,members[i].p1[1]),nd=nodes[members[i].n1];
-      if(sp.kind&&(!nd.sup||sp.kind==='fixed')){nd.sup=sp.kind;nd.supBy=members[i].id;nd.supWhy=sp.set?'set':sp.why;}
-    }
-    return {nodes:nodes,members:members,els:els,skipped:skipped,notAnalysed:notAnalysed};
-  }
-  /* ================= __acad3dV125: loads and combinations ================= */
-  var BIM_G=9.80665;
-  /* __acad3dV167: the combinations are the registry's (asce7.combos): bimCombos */
-  var BIM_LOAD_KINDS={line:'Line (kN/m, down)',point:'Point (kN, down)',lateral:'Lateral at top (kN)'};
-  /* the analysis settings and the last result: a view of the model, not saved with it */
-  var A3D_STRUCT={combo:'1.2D+1.6L',selfWeight:true,show:false,diagram:'M',deflected:true,res:null};
-  function bimCombo(name){
-    var i;
-    var C=bimCombos();
-    for(i=0;i<C.length;i++)if(C[i].name===name||C[i].key===name)return C[i];
-    return null;
-  }
-  /* Is a load one this member can carry? Returns null when it is, the reason when not. */
-  function bimLoadProblem(o,ld){
-    if(!ld||(ld.lc!=='D'&&ld.lc!=='L'))return 'A load is in case D or L';
-    if(!BIM_LOAD_KINDS[ld.kind])return 'Unknown kind of load';
-    if(!isFinite(ld.v))return 'A load needs a value';
-    var kind=o&&o.bim&&o.bim.type;
-    if((ld.kind==='line'||ld.kind==='point')&&kind!=='beam')return 'Line and point loads go on beams';
-    if(ld.kind==='lateral'&&kind!=='column')return 'A lateral load goes on a column';
-    if(ld.kind==='lateral'&&ld.dir!=='x'&&ld.dir!=='z')return 'A lateral load is along X or Z';
-    if(ld.kind==='point'){
-      var L=o.bim.length||(o.bim.p1&&o.bim.p2?Math.hypot(o.bim.p2[0]-o.bim.p1[0],o.bim.p2[1]-o.bim.p1[1]):0);
-      if(!isFinite(ld.at)||ld.at<0||ld.at>L+1e-9)return 'A point load is between 0 and '+bimDispNum(L,3)+' m from the start';
-    }
-    return null;
-  }
-  /* The factored loads of one combination on the analytical model:
-       el[i]    {q:[x,y,z] kN/m global, pts:[{a, P:[x,y,z]}]} on each element
-       nodal[n] [fx,fy,fz] kN on each node
-       total    [Fx,Fy,Fz], everything applied -- the equilibrium check's other side */
-  function bimStructLoads(model,combo,selfWeight){
-    var el=model.els.map(function(){return {q:[0,0,0],pts:[]};}),nodal={},total=[0,0,0],i,j,k;
-    var fD=combo.f.D||0;
-    if(selfWeight&&fD){
-      for(i=0;i<model.els.length;i++){
-        var e=model.els[i],w=e.rho*e.sec.A*BIM_G/1000*fD;
-        el[i].q[1]-=w;total[1]-=w*e.L;
-      }
-    }
-    for(i=0;i<model.members.length;i++){
-      var m=model.members[i],o=objById(m.id),loads=bimStructOf(o).loads||[];
-      for(j=0;j<loads.length;j++){
-        var ld=loads[j],f=combo.f[ld.lc]||0;
-        if(!f||bimLoadProblem(o,ld))continue;
-        var v=ld.v*f;
-        if(ld.kind==='line'){
-          for(k=0;k<m.els.length;k++){var ee=model.els[m.els[k]];el[m.els[k]].q[1]-=v;total[1]-=v*ee.L;}
-        }else if(ld.kind==='point'){
-          for(k=0;k<m.els.length;k++){
-            var ep=model.els[m.els[k]];
-            if(ld.at>=ep.s0-1e-9&&(ld.at<ep.s1-1e-9||k===m.els.length-1)){
-              el[m.els[k]].pts.push({a:Math.min(Math.max(ld.at-ep.s0,0),ep.L),P:[0,-v,0]});total[1]-=v;break;
-            }
-          }
-        }else if(ld.kind==='lateral'){
-          var nd=nodal[m.n2]||(nodal[m.n2]=[0,0,0]),ix=ld.dir==='x'?0:2;
-          nd[ix]+=v;total[ix]+=v;
-        }
-      }
-    }
-    return {el:el,nodal:nodal,total:total};
-  }
-  /* ================= __acad3dV125: the frame solve (direct stiffness) ================= */
-  /* A prismatic member's stiffness in its own axes; dofs u v w rx ry rz at each end. */
-  function bimFrameKLocal(e){
-    var L=e.L,E=e.E,G=e.G,A=e.sec.A,Iy=e.sec.Iy,Iz=e.sec.Iz,J=e.sec.J,k=[],i,j;
-    for(i=0;i<12;i++){k.push([]);for(j=0;j<12;j++)k[i].push(0);}
-    var a=E*A/L,t=G*J/L,z1=12*E*Iz/(L*L*L),z2=6*E*Iz/(L*L),z3=4*E*Iz/L,z4=2*E*Iz/L;
-    var y1=12*E*Iy/(L*L*L),y2=6*E*Iy/(L*L),y3=4*E*Iy/L,y4=2*E*Iy/L;
-    function s(r,c,v){k[r][c]=v;k[c][r]=v;}
-    s(0,0,a);s(0,6,-a);s(6,6,a);
-    s(3,3,t);s(3,9,-t);s(9,9,t);
-    s(1,1,z1);s(1,5,z2);s(1,7,-z1);s(1,11,z2);s(5,5,z3);s(5,7,-z2);s(5,11,z4);s(7,7,z1);s(7,11,-z2);s(11,11,z3);
-    s(2,2,y1);s(2,4,-y2);s(2,8,-y1);s(2,10,-y2);s(4,4,y3);s(4,8,y2);s(4,10,y4);s(8,8,y1);s(8,10,y2);s(10,10,y3);
-    return k;
-  }
-  function bimFrameRot(e){return [e.ax.ex,e.ax.ey,e.ax.ez];}
-  /* local = R global, for a 12-vector (four 3-blocks) */
-  function bimFrameToLocal(R,g){
-    var l=[],b,i;
-    for(b=0;b<4;b++)for(i=0;i<3;i++)l.push(R[i][0]*g[b*3]+R[i][1]*g[b*3+1]+R[i][2]*g[b*3+2]);
-    return l;
-  }
-  function bimFrameToGlobal(R,l){
-    var g=[],b,i;
-    for(b=0;b<4;b++)for(i=0;i<3;i++)g.push(R[0][i]*l[b*3]+R[1][i]*l[b*3+1]+R[2][i]*l[b*3+2]);
-    return g;
-  }
-  /* The load an element carries, in its own axes: q (kN/m) and point loads {a, P}. */
-  function bimFrameElLoad(e,ld){
-    var R=bimFrameRot(e);
-    function loc(v){return [bimVDot(R[0],v),bimVDot(R[1],v),bimVDot(R[2],v)];}
-    return {q:loc(ld.q),pts:ld.pts.map(function(p){return {a:p.a,P:loc(p.P)};})};
-  }
-  /* Fixed-end forces (the forces the fixed ends put on the member) of those loads, local. */
-  function bimFrameFef(e,lq){
-    var L=e.L,r=[0,0,0,0,0,0,0,0,0,0,0,0],q=lq.q,i;
-    r[0]-=q[0]*L/2;r[6]-=q[0]*L/2;
-    r[1]-=q[1]*L/2;r[5]-=q[1]*L*L/12;r[7]-=q[1]*L/2;r[11]+=q[1]*L*L/12;
-    r[2]-=q[2]*L/2;r[4]+=q[2]*L*L/12;r[8]-=q[2]*L/2;r[10]-=q[2]*L*L/12;
-    for(i=0;i<lq.pts.length;i++){
-      var a=lq.pts[i].a,b=L-a,P=lq.pts[i].P,L2=L*L,L3=L2*L;
-      r[0]-=P[0]*b/L;r[6]-=P[0]*a/L;
-      r[1]-=P[1]*b*b*(3*a+b)/L3;r[5]-=P[1]*a*b*b/L2;r[7]-=P[1]*a*a*(a+3*b)/L3;r[11]+=P[1]*a*a*b/L2;
-      r[2]-=P[2]*b*b*(3*a+b)/L3;r[4]+=P[2]*a*b*b/L2;r[8]-=P[2]*a*a*(a+3*b)/L3;r[10]-=P[2]*a*a*b/L2;
-    }
-    return r;
-  }
-  /* Gauss-Jordan inverse of a small matrix (a released set is at most four rotations). */
-  function bimSmallInv(M){
-    var n=M.length,A=M.map(function(r,i){var x=r.slice();for(var j=0;j<n;j++)x.push(i===j?1:0);return x;}),i,j,k;
-    for(i=0;i<n;i++){
-      var p=i;for(k=i+1;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;
-      if(Math.abs(A[p][i])<1e-300)return null;
-      var t=A[i];A[i]=A[p];A[p]=t;
-      var d=A[i][i];for(j=0;j<2*n;j++)A[i][j]/=d;
-      for(k=0;k<n;k++)if(k!==i){var f=A[k][i];if(f)for(j=0;j<2*n;j++)A[k][j]-=f*A[i][j];}
-    }
-    return A.map(function(r){return r.slice(n);});
-  }
-  /* Condense the released dofs out of an element's stiffness and fixed-end forces. Returns the
-     condensed pair and what it needs to recover the released rotations. */
-  function bimFrameCondense(kl,fef,rel){
-    if(!rel||!rel.length)return {k:kl,fef:fef,inv:null};
-    var keep=[],i,j,a,b;
-    for(i=0;i<12;i++)if(rel.indexOf(i)<0)keep.push(i);
-    var kbb=rel.map(function(r){return rel.map(function(c){return kl[r][c];});}),inv=bimSmallInv(kbb);
-    if(!inv)return {k:kl,fef:fef,inv:null};
-    var k=kl.map(function(r){return r.slice();}),f=fef.slice();
-    for(i=0;i<keep.length;i++){
-      a=keep[i];
-      for(j=0;j<keep.length;j++){
-        b=keep[j];var s=0,p,q;
-        for(p=0;p<rel.length;p++)for(q=0;q<rel.length;q++)s+=kl[a][rel[p]]*inv[p][q]*kl[rel[q]][b];
-        k[a][b]=kl[a][b]-s;
-      }
-      var sf=0,p2,q2;
-      for(p2=0;p2<rel.length;p2++)for(q2=0;q2<rel.length;q2++)sf+=kl[a][rel[p2]]*inv[p2][q2]*fef[rel[q2]];
-      f[a]=fef[a]-sf;
-    }
-    for(i=0;i<rel.length;i++){f[rel[i]]=0;for(j=0;j<12;j++){k[rel[i]][j]=0;k[j][rel[i]]=0;}}
-    return {k:k,fef:f,inv:inv,rel:rel,kl:kl,fef0:fef};
-  }
-  /* Reverse Cuthill-McKee: a node order that keeps the stiffness a narrow band. */
-  function bimFrameRcm(nN,els){
-    var adj=[],i,seen=[],order=[];
-    for(i=0;i<nN;i++){adj.push([]);seen.push(false);}
-    for(i=0;i<els.length;i++){
-      var a=els[i].n1,b=els[i].n2;
-      if(adj[a].indexOf(b)<0)adj[a].push(b);
-      if(adj[b].indexOf(a)<0)adj[b].push(a);
-    }
-    var byDeg=[];for(i=0;i<nN;i++)byDeg.push(i);
-    byDeg.sort(function(x,y){return adj[x].length-adj[y].length||x-y;});
-    for(var s=0;s<byDeg.length;s++){
-      if(seen[byDeg[s]])continue;
-      var queue=[byDeg[s]];seen[byDeg[s]]=true;
-      while(queue.length){
-        var n=queue.shift();order.push(n);
-        var nb=adj[n].filter(function(x){return !seen[x];}).sort(function(x,y){return adj[x].length-adj[y].length||x-y;});
-        for(i=0;i<nb.length;i++){seen[nb[i]]=true;queue.push(nb[i]);}
-      }
-    }
-    return order.reverse();
-  }
-  var BIM_DOF_NAMES=['moves along X','moves along Y','moves along Z','turns about X','turns about Y','turns about Z'];
-  function bimFrameSolve(model,combo,selfWeight){
-    if(!model.els.length)return {error:'There are no columns or beams to analyse'};
-    var nN=model.nodes.length,i,j,k,m,e;
-    var sup=0;for(i=0;i<nN;i++)if(model.nodes[i].sup)sup++;
-    if(!sup)return {error:'Nothing holds the frame up: no column stands on a footing or the lowest level, and no support is set'};
-    var ld=bimStructLoads(model,combo,selfWeight);
-    /* equation numbers: a restrained dof has none */
-    var order=bimFrameRcm(nN,model.els),eq=[],nEq=0;
-    for(i=0;i<nN;i++)eq.push([-1,-1,-1,-1,-1,-1]);
-    for(k=0;k<order.length;k++){
-      var nd=model.nodes[order[k]],fix=nd.sup==='fixed'?6:(nd.sup==='pinned'?3:0);
-      for(j=0;j<6;j++)if(j>=fix)eq[order[k]][j]=nEq++;
-    }
-    function edofs(e){var d=[],j2;for(j2=0;j2<6;j2++)d.push(eq[e.n1][j2]);for(j2=0;j2<6;j2++)d.push(eq[e.n2][j2]);return d;}
-    var hb=0;
-    for(i=0;i<model.els.length;i++){
-      var dd=edofs(model.els[i]).filter(function(x){return x>=0;});
-      if(dd.length)hb=Math.max(hb,Math.max.apply(null,dd)-Math.min.apply(null,dd));
-    }
-    var K=[],F=new Float64Array(nEq);
-    for(i=0;i<nEq;i++)K.push(new Float64Array(hb+1));
-    var info=[];
-    for(i=0;i<model.els.length;i++){
-      e=model.els[i];
-      var R=bimFrameRot(e),T=[],r,c;
-      var lq=bimFrameElLoad(e,ld.el[i]),cond=bimFrameCondense(bimFrameKLocal(e),bimFrameFef(e,lq),e.rel);
-      var kl=cond.k,fef=cond.fef;
-      /* kg = T' kl T, with T four copies of R */
-      var kg=[];
-      for(r=0;r<12;r++){kg.push(new Array(12));}
-      var tmp=[];
-      for(r=0;r<12;r++){tmp.push(new Array(12));for(c=0;c<12;c++){var bc=Math.floor(c/3)*3,cc=c%3,sm=0;
-        for(m=0;m<3;m++)sm+=kl[r][bc+m]*R[m][cc];tmp[r][c]=sm;}}
-      for(r=0;r<12;r++){var br=Math.floor(r/3)*3,rr=r%3;for(c=0;c<12;c++){var sm2=0;
-        for(m=0;m<3;m++)sm2+=R[m][rr]*tmp[br+m][c];kg[r][c]=sm2;}}
-      var dofs=edofs(e);
-      for(r=0;r<12;r++){if(dofs[r]<0)continue;for(c=0;c<12;c++){if(dofs[c]<dofs[r])continue;K[dofs[r]][dofs[c]-dofs[r]]+=kg[r][c];}}
-      var fg=bimFrameToGlobal(R,fef);
-      for(r=0;r<12;r++)if(dofs[r]>=0)F[dofs[r]]-=fg[r];
-      info.push({R:R,kl:kl,lq:lq,fef:fef,dofs:dofs,cond:cond});
-    }
-    var nk;
-    for(nk in ld.nodal)if(ld.nodal.hasOwnProperty(nk))for(j=0;j<3;j++){var q=eq[+nk][j];if(q>=0)F[q]+=ld.nodal[nk][j];}
-    /* banded Cholesky, L stored by row as L[i][i-j] */
-    var diag0=new Float64Array(nEq),maxd=0;
-    for(i=0;i<nEq;i++){diag0[i]=K[i][0];if(diag0[i]>maxd)maxd=diag0[i];}
-    var Lb=[];for(i=0;i<nEq;i++)Lb.push(new Float64Array(hb+1));
-    function A(ii,jj){return jj<=ii?(ii-jj<=hb?K[jj][ii-jj]:0):0;}
-    var bad=-1;
-    for(i=0;i<nEq&&bad<0;i++){
-      var j0=Math.max(0,i-hb);
-      for(j=j0;j<=i;j++){
-        var s=A(i,j),kk;
-        for(kk=j0;kk<j;kk++)s-=Lb[i][i-kk]*Lb[j][j-kk];
-        if(i===j){
-          if(!(s>1e-10*Math.max(diag0[i],1e-12*maxd))||!isFinite(s)){bad=i;break;}
-          Lb[i][0]=Math.sqrt(s);
-        }else Lb[i][i-j]=s/Lb[j][0];
-      }
-    }
-    if(bad>=0){
-      var bn=-1,bd=-1;
-      for(i=0;i<nN&&bn<0;i++)for(j=0;j<6;j++)if(eq[i][j]===bad){bn=i;bd=j;break;}
-      var near='';
-      for(i=0;i<model.els.length&&!near;i++)if(model.els[i].n1===bn||model.els[i].n2===bn)near=model.els[i].name;
-      var np=model.nodes[bn]?model.nodes[bn].p:[0,0,0];
-      return {error:'The frame is unstable: the node at '+np.map(function(v){return v.toFixed(2);}).join(', ')+
-        (near?' ('+near+')':'')+' '+(BIM_DOF_NAMES[bd]||'moves')+' freely. Set a support, or connect it.',node:bn,dof:bd};
-    }
-    var y=new Float64Array(nEq),x=new Float64Array(nEq);
-    for(i=0;i<nEq;i++){var s1=F[i];for(k=Math.max(0,i-hb);k<i;k++)s1-=Lb[i][i-k]*y[k];y[i]=s1/Lb[i][0];}
-    for(i=nEq-1;i>=0;i--){var s2=y[i];for(k=i+1;k<=Math.min(nEq-1,i+hb);k++)s2-=Lb[k][k-i]*x[k];x[i]=s2/Lb[i][0];}
-    var disp=[];
-    for(i=0;i<nN;i++){var dv=[];for(j=0;j<6;j++)dv.push(eq[i][j]>=0?x[eq[i][j]]:0);disp.push(dv);}
-    /* member end forces, and what the supports push back with */
-    var nodeF=[];for(i=0;i<nN;i++)nodeF.push([0,0,0,0,0,0]);
-    var elRes=[];
-    for(i=0;i<model.els.length;i++){
-      e=model.els[i];var inf=info[i];
-      var dgl=disp[e.n1].concat(disp[e.n2]),dl=bimFrameToLocal(inf.R,dgl),f=[];
-      for(r=0;r<12;r++){var sf=inf.fef[r];for(c=0;c<12;c++)sf+=inf.kl[r][c]*dl[c];f.push(sf);}
-      /* a released end's own rotation: theta = -kbb^-1 (fef_b + kba d_a) */
-      if(inf.cond.inv){
-        var cd=inf.cond,p3,q3,c3;
-        for(p3=0;p3<cd.rel.length;p3++){
-          var th=0;
-          for(q3=0;q3<cd.rel.length;q3++){
-            var rhs=cd.fef0[cd.rel[q3]];
-            for(c3=0;c3<12;c3++)if(cd.rel.indexOf(c3)<0)rhs+=cd.kl[cd.rel[q3]][c3]*dl[c3];
-            th-=cd.inv[p3][q3]*rhs;
-          }
-          dl[cd.rel[p3]]=th;
-        }
-      }
-      var fgl=bimFrameToGlobal(inf.R,f);
-      for(j=0;j<6;j++){nodeF[e.n1][j]+=fgl[j];nodeF[e.n2][j]+=fgl[6+j];}
-      elRes.push({f:f,dl:dl,lq:inf.lq});
-    }
-    var reactions=[],rs=[0,0,0];
-    for(i=0;i<nN;i++){
-      if(!model.nodes[i].sup)continue;
-      var Rv=nodeF[i].slice(),an=ld.nodal[i]||[0,0,0];
-      for(j=0;j<3;j++)Rv[j]-=an[j];
-      for(j=0;j<6;j++)if(eq[i][j]>=0)Rv[j]=0;
-      reactions.push({node:i,p:model.nodes[i].p,sup:model.nodes[i].sup,by:model.nodes[i].supBy,R:Rv});
-      for(j=0;j<3;j++)rs[j]+=Rv[j];
-    }
-    var errMax=0;for(j=0;j<3;j++)errMax=Math.max(errMax,Math.abs(rs[j]+ld.total[j]));
-    var res={combo:combo.name,selfWeight:!!selfWeight,disp:disp,els:elRes,reactions:reactions,
-      equilibrium:{load:ld.total.slice(),reaction:rs,err:errMax},members:[]};
-    for(i=0;i<model.members.length;i++)res.members.push(bimFrameMemberResult(model,res,i));
-    return res;
-  }
-  /* Forces and deflection at x along one element, from its end forces f and its loads. */
-  function bimFrameAt(e,er,x){
-    var f=er.f,q=er.lq.q,pts=er.lq.pts,L=e.L,i;
-    var N=-(f[0]+q[0]*x),Vy=f[1]+q[1]*x,Vz=f[2]+q[2]*x;
-    var Mz=-f[5]+f[1]*x+q[1]*x*x/2,My=-(f[4]+f[2]*x+q[2]*x*x/2),Tq=-f[3];
-    for(i=0;i<pts.length;i++){
-      var a=pts[i].a,P=pts[i].P;
-      if(x>a+1e-12){N-=P[0];Vy+=P[1];Vz+=P[2];Mz+=P[1]*(x-a);My-=P[2]*(x-a);}
-    }
-    /* deflection: Hermite on the end movements, plus the fixed-end deflection of the loads */
-    var dl=er.dl,xi=x/L,h1=1-3*xi*xi+2*xi*xi*xi,h2=L*(xi-2*xi*xi+xi*xi*xi),h3=3*xi*xi-2*xi*xi*xi,h4=L*(-xi*xi+xi*xi*xi);
-    var u=dl[0]+(dl[6]-dl[0])*xi;
-    var v=h1*dl[1]+h2*dl[5]+h3*dl[7]+h4*dl[11];
-    var w=h1*dl[2]-h2*dl[4]+h3*dl[8]-h4*dl[10];
-    var EIz=e.E*e.sec.Iz,EIy=e.E*e.sec.Iy;
-    v+=q[1]*x*x*(L-x)*(L-x)/(24*EIz);w+=q[2]*x*x*(L-x)*(L-x)/(24*EIy);
-    for(i=0;i<pts.length;i++){
-      var aa=pts[i].a,bb=L-aa,PP=pts[i].P,L3=L*L*L,fp;
-      if(x<=aa)fp=x*x*(3*aa*L-(3*aa+bb)*x)*bb*bb/(6*L3);
-      else{var xr=L-x;fp=xr*xr*(3*bb*L-(3*bb+aa)*xr)*aa*aa/(6*L3);}
-      v+=PP[1]*fp/EIz;w+=PP[2]*fp/EIy;
-    }
-    return {N:N,Vy:Vy,Vz:Vz,Mz:Mz,My:My,T:Tq,u:u,v:v,w:w};
-  }
-  /* A member's results: the extremes along it, sampled at twenty points a piece and at every point
-     load; its deflection measured from the line joining its moved ends, and its largest movement. */
-  function bimFrameMemberResult(model,res,mi){
-    var m=model.members[mi],out={id:m.id,name:m.name,kind:m.kind,L:m.L,N:[0,0],V:0,Mz:{v:0,at:0},My:{v:0,at:0},T:0,dmax:0,drel:0,samples:[]};
-    var k,s,first=true;
-    var d1=res.disp[m.n1],d2=res.disp[m.n2];
-    for(k=0;k<m.els.length;k++){
-      var e=model.els[m.els[k]],er=res.els[m.els[k]],xs=[],i;
-      for(i=0;i<=20;i++)xs.push(e.L*i/20);
-      for(i=0;i<er.lq.pts.length;i++)xs.push(er.lq.pts[i].a);
-      xs.sort(function(a,b){return a-b;});
-      /* and where a shear passes through zero -- where the moment peaks between loads -- so the
-         extreme reported is the extreme, not the nearest sample to it */
-      var qv=er.lq.q,zs=[];
-      for(i=0;i+1<xs.length;i++){
-        var x0=xs[i],x1=xs[i+1];
-        if(x1-x0<1e-9)continue;
-        var r0=bimFrameAt(e,er,x0+(x1-x0)*1e-9);
-        if(Math.abs(qv[1])>1e-12){var zy=x0+(x1-x0)*1e-9-r0.Vy/qv[1];if(zy>x0&&zy<x1)zs.push(zy);}
-        if(Math.abs(qv[2])>1e-12){var zz=x0+(x1-x0)*1e-9-r0.Vz/qv[2];if(zz>x0&&zz<x1)zs.push(zz);}
-      }
-      xs=xs.concat(zs).sort(function(a,b){return a-b;});
-      for(i=0;i<xs.length;i++){
-        var x=xs[i],r=bimFrameAt(e,er,x),sm=e.s0+x,R=bimFrameRot(e);
-        var gd=[R[0][0]*r.u+R[1][0]*r.v+R[2][0]*r.w,R[0][1]*r.u+R[1][1]*r.v+R[2][1]*r.w,R[0][2]*r.u+R[1][2]*r.v+R[2][2]*r.w];
-        if(first||r.N>out.N[1])out.N[1]=r.N;
-        if(first||r.N<out.N[0])out.N[0]=r.N;
-        first=false;
-        var vv=Math.sqrt(r.Vy*r.Vy+r.Vz*r.Vz);if(vv>out.V)out.V=vv;
-        if(Math.abs(r.Mz)>Math.abs(out.Mz.v))out.Mz={v:r.Mz,at:sm};
-        if(Math.abs(r.My)>Math.abs(out.My.v))out.My={v:r.My,at:sm};
-        if(Math.abs(r.T)>out.T)out.T=Math.abs(r.T);
-        var mag=bimVLen(gd);if(mag>out.dmax)out.dmax=mag;
-        /* movement across the line joining the member's moved ends */
-        var t2=sm/m.L,ch=[d1[0]+(d2[0]-d1[0])*t2,d1[1]+(d2[1]-d1[1])*t2,d1[2]+(d2[2]-d1[2])*t2];
-        var rel=bimVSub(gd,ch),along=bimVDot(rel,m.ax.ex);
-        var tr=bimVLen(bimVSub(rel,[m.ax.ex[0]*along,m.ax.ex[1]*along,m.ax.ex[2]*along]));
-        if(tr>out.drel)out.drel=tr;
-        out.samples.push({s:sm,N:r.N,Mz:r.Mz,My:r.My,Vy:r.Vy,d:gd});
-      }
-    }
-    return out;
   }
 /* ================= __acad3dV226: Track C, the PennDOT LRFD input writer, the pure part ================
    docs/research/penndot/PENNDOT_INPUT_SPEC.md and docs/work-orders/v226/SPEC.md. PennDOT's LRFD programs' commands:
@@ -67220,311 +66540,6 @@ function bimPdStOrder(codes) {
 }
 
 /* ================= __acad3dV226: end of pure functions =============== */
-  /* ================= __acad3dV125: the analysis display ================= */
-  var BIM_DIAGRAMS={M:'Bending moment (kN\u00b7m)',N:'Axial force (kN)',V:'Shear (kN)'};
-  /* what the solve depends on: when it changes, the result on screen is out of date */
-  function bimStructSig(model){
-    var loads=model.members.map(function(m){var st=bimStructOf(objById(m.id));return [m.id,st.loads||[],st.ends||'',st.support||''];});
-    return JSON.stringify({n:model.nodes.map(function(n){return [n.p,n.sup];}),
-      e:model.els.map(function(e){return [e.n1,e.n2,e.E,e.G,e.rho,e.sec,e.rel,e.ax.ey];}),
-      l:loads,c:A3D_STRUCT.combo,w:A3D_STRUCT.selfWeight});
-  }
-  /* Solve, or return the result already solved for exactly this model. */
-  function bimStructAnalyze(){
-    var model=bimAnalyticalModel(),sig=bimStructSig(model);
-    if(A3D_STRUCT.res&&A3D_STRUCT.res.sig===sig)return A3D_STRUCT.res;
-    var combo=bimCombo(A3D_STRUCT.combo)||bimCombos()[0],res;
-    try{res=bimFrameSolve(model,combo,A3D_STRUCT.selfWeight);}
-    catch(eS){console.warn('[BIM] The frame could not be solved',eS);res={error:'The frame could not be solved - see the console'};}
-    res.sig=sig;res.model=model;
-    A3D_STRUCT.res=res;
-    return res;
-  }
-  /* the last result, if it is still the model's -- otherwise null */
-  function bimStructCurrent(){
-    var r=A3D_STRUCT.res;
-    if(!r||r.error)return null;
-    return bimStructSig(bimAnalyticalModel())===r.sig?r:null;
-  }
-  /* Karamba's headline numbers: the largest moment, the largest deflection and its span ratio, and
-     equilibrium */
-  function bimStructHeadline(r){
-    var mM=null,mD=null,i,a;
-    for(i=0;i<r.members.length;i++){
-      var m=r.members[i];
-      a=Math.max(Math.abs(m.Mz.v),Math.abs(m.My.v));
-      if(!mM||a>mM.v)mM={v:a,name:m.name};
-      if(!mD||m.drel>mD.v)mD={v:m.drel,name:m.name,L:m.L};
-    }
-    var ld=r.equilibrium.load,re=r.equilibrium.reaction;
-    return {moment:mM,defl:mD,
-      ratio:mD&&mD.v>1e-9?Math.round(mD.L/mD.v):null,
-      load:Math.sqrt(ld[0]*ld[0]+ld[1]*ld[1]+ld[2]*ld[2]),reaction:Math.sqrt(re[0]*re[0]+re[1]*re[1]+re[2]*re[2]),
-      balanced:r.equilibrium.err<=1e-6*Math.max(1,Math.abs(ld[1])+Math.abs(ld[0])+Math.abs(ld[2]))};
-  }
-  function bimStructSummary(r){
-    var h=bimStructHeadline(r);
-    return r.combo+': '+r.members.length+' member(s). Largest moment '+(h.moment?h.moment.v.toFixed(1)+' kN\u00b7m ('+h.moment.name+')':'none')+
-      '. Largest deflection '+(h.defl?(h.defl.v*1000).toFixed(1)+' mm'+(h.ratio?' = L/'+h.ratio:'')+' ('+h.defl.name+')':'none')+
-      '. Loads '+h.load.toFixed(1)+' kN, reactions '+h.reaction.toFixed(1)+' kN'+(h.balanced?'':' -- NOT in equilibrium')+'.';
-  }
-  function bimAnalyzeCommand(){
-    A3D_STRUCT.res=null;
-    var r=bimStructAnalyze();
-    if(r.error){A3D_STRUCT.show=false;paint();refreshProps();a3dToast(r.error);return false;}
-    A3D_STRUCT.show=true;
-    if(!A3D_STRUCT.diagram)A3D_STRUCT.diagram='M';
-    paint();refreshProps();
-    var na=r.model.notAnalysed,k,parts=[];
-    for(k in na)if(na.hasOwnProperty(k))parts.push(na[k]+' '+k+(na[k]===1?'':'s'));
-    a3dToast(bimStructSummary(r)+(parts.length?' Not in the frame: '+parts.join(', ')+'.':''));
-    return true;
-  }
-  function bimAnalyzeOff(){
-    A3D_STRUCT.show=false;paint();refreshProps();
-    a3dToast('Analysis display off');
-    return true;
-  }
-  /* the value a diagram shows at one sample */
-  function bimDiagramValue(s,kind){
-    return kind==='N'?s.N:(kind==='V'?s.Vy:s.Mz);
-  }
-  function drawStructResults(ctx,V,W,H){
-    A3D.lastStructDrawn=null;
-    if(!A3D_STRUCT.show||A3D.section||A3D.sheetCapture)return;
-    ctx.save();
-    try{
-      var r=bimStructCurrent();
-      if(!r){
-        ctx.font='12px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
-        var msg='Analysis results are out of date - run ANALYZE';
-        ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,0.75)';ctx.strokeText(msg,14,14);
-        ctx.fillStyle='#ffe8a3';ctx.fillText(msg,14,14);
-        A3D.lastStructDrawn={stale:true};
-        ctx.restore();return;
-      }
-      var m=r.model,i,j,k,drawn={stale:false,lines:0,diagram:A3D_STRUCT.diagram||'',diagPts:0,deflPts:0,labels:[]};
-      /* the model's size sets the scales: a diagram's peak is an eighth of it, the largest movement a
-         twentieth */
-      var mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
-      for(i=0;i<m.nodes.length;i++)for(k=0;k<3;k++){mn[k]=Math.min(mn[k],m.nodes[i].p[k]);mx[k]=Math.max(mx[k],m.nodes[i].p[k]);}
-      var ext=Math.max(bimVLen(bimVSub(mx,mn)),1);
-      function sc(p){var q=toScreen(p,V,W,H);return q&&isFinite(q[0])&&isFinite(q[1])?q:null;}
-      /* the analytical lines */
-      ctx.setLineDash([]);ctx.lineWidth=1.5;ctx.strokeStyle='#5ec8f0';
-      for(i=0;i<m.els.length;i++){
-        var a=sc(m.nodes[m.els[i].n1].p),b=sc(m.nodes[m.els[i].n2].p);
-        if(!a||!b)continue;
-        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();drawn.lines++;
-      }
-      /* supports: a filled triangle fixed, an open one pinned */
-      for(i=0;i<m.nodes.length;i++){
-        var nd=m.nodes[i];if(!nd.sup)continue;
-        var sp=sc(nd.p);if(!sp)continue;
-        ctx.beginPath();ctx.moveTo(sp[0],sp[1]);ctx.lineTo(sp[0]-7,sp[1]+11);ctx.lineTo(sp[0]+7,sp[1]+11);ctx.closePath();
-        ctx.strokeStyle='#5ec8f0';ctx.fillStyle='#5ec8f0';
-        if(nd.sup==='fixed')ctx.fill();else ctx.stroke();
-      }
-      /* the diagram, drawn on each member's local y side: a sagging moment below a beam */
-      var kind=A3D_STRUCT.diagram,peak=0;
-      if(BIM_DIAGRAMS[kind]){
-        for(i=0;i<r.members.length;i++)for(j=0;j<r.members[i].samples.length;j++)peak=Math.max(peak,Math.abs(bimDiagramValue(r.members[i].samples[j],kind)));
-        var dsc=peak>1e-9?ext/8/peak:0;
-        drawn.diagScale=dsc;
-        ctx.lineWidth=1.2;ctx.strokeStyle=kind==='N'?'#9be38a':(kind==='V'?'#f5a3ff':'#ff9d6b');
-        ctx.fillStyle=kind==='N'?'rgba(155,227,138,0.10)':(kind==='V'?'rgba(245,163,255,0.10)':'rgba(255,157,107,0.10)');
-        for(i=0;i<r.members.length;i++){
-          var rm=r.members[i],mm=null;
-          for(k=0;k<m.members.length;k++)if(m.members[k].id===rm.id)mm=m.members[k];
-          if(!mm||!rm.samples.length)continue;
-          var ey=mm.ax.ey,pts=[],best=null;
-          for(j=0;j<rm.samples.length;j++){
-            var s=rm.samples[j],val=bimDiagramValue(s,kind);
-            var base=[mm.p1[0]+mm.ax.ex[0]*s.s,mm.p1[1]+mm.ax.ex[1]*s.s,mm.p1[2]+mm.ax.ex[2]*s.s];
-            var off=kind==='M'?-val*dsc:val*dsc;
-            pts.push({b:base,o:[base[0]+ey[0]*off,base[1]+ey[1]*off,base[2]+ey[2]*off]});
-            if(!best||Math.abs(val)>Math.abs(best.v))best={v:val,o:pts[pts.length-1].o};
-          }
-          var b0=sc(pts[0].b),poly=[];
-          for(j=0;j<pts.length;j++){var q=sc(pts[j].o);if(q)poly.push(q);}
-          var b1=sc(pts[pts.length-1].b);
-          if(b0&&b1&&poly.length>1){
-            ctx.beginPath();ctx.moveTo(b0[0],b0[1]);
-            for(j=0;j<poly.length;j++)ctx.lineTo(poly[j][0],poly[j][1]);
-            ctx.lineTo(b1[0],b1[1]);ctx.closePath();ctx.fill();ctx.stroke();
-            drawn.diagPts+=poly.length;
-          }
-          /* the member's peak, where it is -- only where it matters, to keep the picture clear */
-          if(best&&peak>0&&Math.abs(best.v)>=0.05*peak){
-            var lp=sc(best.o);
-            if(lp){
-              var txt=best.v.toFixed(1);
-              ctx.font='11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-              ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,0.75)';ctx.strokeText(txt,lp[0],lp[1]);
-              ctx.fillStyle='#fff3e6';ctx.fillText(txt,lp[0],lp[1]);
-              drawn.labels.push({member:rm.name,v:best.v});
-              ctx.lineWidth=1.2;ctx.strokeStyle=kind==='N'?'#9be38a':(kind==='V'?'#f5a3ff':'#ff9d6b');
-            }
-          }
-        }
-      }
-      /* the deflected shape, dashed, at a stated scale */
-      if(A3D_STRUCT.deflected){
-        var dmax=0;
-        for(i=0;i<r.members.length;i++)dmax=Math.max(dmax,r.members[i].dmax);
-        var fs=dmax>1e-12?ext/20/dmax:0;
-        drawn.deflScale=fs;
-        ctx.setLineDash([5,4]);ctx.lineWidth=1.4;ctx.strokeStyle='#ffd24a';
-        for(i=0;i<r.members.length;i++){
-          var rs=r.members[i],m2=null;
-          for(k=0;k<m.members.length;k++)if(m.members[k].id===rs.id)m2=m.members[k];
-          if(!m2)continue;
-          ctx.beginPath();var st=false;
-          for(j=0;j<rs.samples.length;j++){
-            var sj=rs.samples[j],bp=[m2.p1[0]+m2.ax.ex[0]*sj.s+sj.d[0]*fs,m2.p1[1]+m2.ax.ex[1]*sj.s+sj.d[1]*fs,m2.p1[2]+m2.ax.ex[2]*sj.s+sj.d[2]*fs];
-            var qq=sc(bp);if(!qq)continue;
-            if(st)ctx.lineTo(qq[0],qq[1]);else{ctx.moveTo(qq[0],qq[1]);st=true;}
-            drawn.deflPts++;
-          }
-          ctx.stroke();
-        }
-        ctx.setLineDash([]);
-      }
-      /* what is shown, stated once */
-      var cap=r.combo+(BIM_DIAGRAMS[kind]?'  \u00b7  '+BIM_DIAGRAMS[kind]:'')+
-        (A3D_STRUCT.deflected&&drawn.deflScale?'  \u00b7  deflection x'+Math.round(drawn.deflScale):'');
-      ctx.font='12px sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
-      ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,0.75)';ctx.strokeText(cap,14,14);
-      ctx.fillStyle='#dfe7f1';ctx.fillText(cap,14,14);
-      drawn.caption=cap;
-      A3D.lastStructDrawn=drawn;
-    }catch(e){
-      console.warn('[BIM] analysis display',e);
-      if(!A3D.structWarned){A3D.structWarned=true;a3dToast('The analysis display could not be drawn');}
-    }
-    ctx.restore();
-  }
-  /* the two tables */
-  function bimMemberForceRows(){
-    var r=bimStructAnalyze();
-    if(r.error)return [{member:'',note:r.error}];
-    return r.members.map(function(m){
-      return {member:m.name,kind:m.kind==='beam'?'Beam':'Column',combo:r.combo,length:m.L,
-        tension:Math.max(m.N[1],0),compression:Math.max(-m.N[0],0),shear:m.V,mz:m.Mz.v,my:m.My.v,
-        defl:m.drel*1000,ratio:m.drel>1e-9?'L/'+Math.round(m.L/m.drel):'',note:''};
-    });
-  }
-  function bimReactionRows(){
-    var r=bimStructAnalyze();
-    if(r.error)return [{at:'',note:r.error}];
-    return r.reactions.map(function(x){
-      var by=objById(x.by);
-      return {at:(by?by.name:'')+' base',support:x.sup==='fixed'?'Fixed':'Pinned',combo:r.combo,
-        fx:x.R[0],fy:x.R[1],fz:x.R[2],mx:x.R[3],my:x.R[4],mz:x.R[5],note:''};
-    });
-  }
-  /* ================= __acad3dV125: the analysis in Properties ================= */
-  function bimLoadLabel(ld){
-    var s=ld.lc+'  ';
-    if(ld.kind==='line')s+=bimDispNum(ld.v,2)+' kN/m along the beam';
-    else if(ld.kind==='point')s+=bimDispNum(ld.v,2)+' kN at '+bimDispNum(ld.at,3)+' m';
-    else s+=bimDispNum(ld.v,2)+' kN along '+(ld.dir==='z'?'Z':'X')+' at the top';
-    return s;
-  }
-  function bimOpt(v,label,cur){return '<option value="'+v+'"'+(v===cur?' selected':'')+'>'+bimEsc(label)+'</option>';}
-  /* __acad3dV126: the section's rows -- the numbers the analysis uses */
-  function bimSectionPropsRows(o){
-    var pf=bimMemberSection(o),pq=bimProfileProblem(pf),rows='';
-    if(pq)return bimPropText('Section','Cannot be read: '+pq);
-    var pp=bimProfileProps(pf),mat=bimMemberMaterial(o),tn=bimTypeNameOf(o);
-    rows+=bimPropText('Section',(pf.shape!=='rect'&&tn?tn+' \u00b7 ':'')+BIM_PROFILE_SHAPES[pf.shape]);
-    rows+=bimPropText('Area (cm\u00b2)',bimDispNum(pp.A*1e4,2));
-    rows+=bimPropText('Iz (cm\u2074)',bimDispNum(pp.Iz*1e8,1));
-    rows+=bimPropText('Iy (cm\u2074)',bimDispNum(pp.Iy*1e8,1));
-    rows+=bimPropText('J (cm\u2074)',bimDispNum(pp.J*1e8,1));
-    rows+=bimPropText('Mass (kg/m)',mat&&mat.density?bimDispNum(pp.A*mat.density,1)+' ('+mat.name+')':'\u2014');
-    rows+=bimPropText('Basis',pf.shape==='rect'?'Solid rectangle':'Nominal dimensions; fillets not modelled');
-    return rows;
-  }
-  function bimStructPropsHtml(o){
-    var st=bimStructOf(o),rows=bimSectionPropsRows(o),i;
-    if(o.bim.type==='column'){
-      var auto=bimColumnSupport(o,o.bim.baseY+bimObjOffset(o)[1],true);
-      var autoTxt='Automatic ('+(auto.kind?(auto.kind==='fixed'?'Fixed':'Pinned')+', '+auto.why:'none: '+auto.why)+')';
-      rows+=bimPropRow('Support at base','<select data-propstr="support">'+bimOpt('',autoTxt,st.support||'')+
-        bimOpt('fixed','Fixed',st.support)+bimOpt('pinned','Pinned',st.support)+bimOpt('free','Free (not held)',st.support)+'</select>');
-    }else{
-      rows+=bimPropRow('End connections','<select data-propstr="ends">'+bimOpt('','Rigid (moment)',st.ends==='pinned'?'x':'')+
-        bimOpt('pinned','Pinned (shear only)',st.ends)+'</select>');
-    }
-    var loads=st.loads||[];
-    for(i=0;i<loads.length;i++)
-      rows+=bimPropRow('Load '+(i+1),'<span class="a3d-pstatic">'+bimEsc(bimLoadLabel(loads[i]))+'</span>'+
-        '<button type="button" class="a3d-bdel" data-propstrdel="'+i+'" title="Remove this load">\u00d7</button>');
-    /* the new-load row renders from a draft kept per member, so a re-render of the panel -- which any
-       change in it may cause -- cannot throw away what is being typed */
-    var kinds=o.bim.type==='column'?['lateral']:['line','point'],dr=bimLoadDraft(o);
-    if(kinds.indexOf(dr.kind)<0)dr.kind=kinds[0];
-    rows+=bimPropRow('New load','<select data-propstrnew="lc">'+bimOpt('D','Dead (D)',dr.lc)+bimOpt('L','Live (L)',dr.lc)+'</select>');
-    rows+=bimPropRow('Kind','<select data-propstrnew="kind">'+kinds.map(function(k){return bimOpt(k,BIM_LOAD_KINDS[k],dr.kind);}).join('')+'</select>');
-    rows+=bimPropRow('Value','<input type="number" step="any" data-propstrnew="v" value="'+bimEsc(dr.v)+'" placeholder="'+(o.bim.type==='column'?'kN':'kN/m or kN')+'">');
-    if(o.bim.type==='column')rows+=bimPropRow('Direction','<select data-propstrnew="dir">'+bimOpt('x','Along X',dr.dir)+bimOpt('z','Along Z',dr.dir)+'</select>');
-    else rows+=bimPropRow('At (m from start)','<input type="number" step="any" min="0" data-propstrnew="at" value="'+bimEsc(dr.at)+'" placeholder="point loads">');
-    rows+=bimPropRow('','<button type="button" class="a3d-pedit" data-propstract="addload">Add load</button>');
-    return bimPropGroup('Structural',rows);
-  }
-  function bimLoadDraft(o){
-    var d=A3D_STRUCT.draft;
-    if(!d||d.id!==o.id)d=A3D_STRUCT.draft={id:o.id,lc:'D',kind:'',v:'',at:'',dir:'x'};
-    return d;
-  }
-  /* read first, in the capture phase, before any handler can re-render the panel */
-  function bimLoadDraftInput(ev){
-    var f=ev.target&&ev.target.getAttribute?ev.target.getAttribute('data-propstrnew'):null;
-    var o=objById(A3D.sel);
-    if(!f||!bimIsFrameMember(o))return;
-    bimLoadDraft(o)[f]=ev.target.value;
-  }
-  /* __acad3dV166b: Frame analysis's settings and results, and the active level's floor loads, in its
-     row in Analyze. They were Properties' Analysis page (V125) and its Floor Loads (V106). The fields
-     keep their keys (data-propstr), so one handler serves them; the floor loads' are data-anzload. */
-  function bimAnzField(id,label,ctl){return '<div class="a3d-anzfld"><label class="a3d-anzlab" for="a3d-anzf-'+id+'">'+bimEsc(label)+'</label>'+ctl+'</div>';}
-  function bimAnzKv(rows){return '<dl class="a3d-anzkv">'+rows.map(function(r){return '<dt>'+bimEsc(r[0])+'</dt><dd>'+bimEsc(r[1])+'</dd>';}).join('')+'</dl>';}
-  function bimAnzFrameHtml(){
-    var h='',cur=A3D_STRUCT.show?(A3D_STRUCT.diagram||'M'):'off',nC=0,nB=0,i,lvA=null,kv=[];
-    for(i=0;i<A3D.objs.length;i++)if(bimIsFrameMember(A3D.objs[i])){if(A3D.objs[i].bim.type==='column')nC++;else nB++;}
-    if(nC||nB){
-      h+='<div class="a3d-anzform">'+
-        bimAnzField('combo','Combination','<select id="a3d-anzf-combo" data-propstr="combo">'+bimCombos().map(function(c){return bimOpt(c.name,c.name,A3D_STRUCT.combo);}).join('')+'</select>')+
-        bimAnzField('selfweight','Self-weight','<select id="a3d-anzf-selfweight" data-propstr="selfweight">'+bimOpt('1','Included in D',A3D_STRUCT.selfWeight?'1':'0')+bimOpt('0','Not included',A3D_STRUCT.selfWeight?'1':'0')+'</select>')+
-        bimAnzField('display','Display','<select id="a3d-anzf-display" data-propstr="display">'+bimOpt('off','Off',cur)+bimOpt('M','Bending moment',cur)+bimOpt('N','Axial force',cur)+bimOpt('V','Shear',cur)+'</select>')+
-        bimAnzField('deflected','Deflected shape','<select id="a3d-anzf-deflected" data-propstr="deflected">'+bimOpt('1','Shown',A3D_STRUCT.deflected?'1':'0')+bimOpt('0','Hidden',A3D_STRUCT.deflected?'1':'0')+'</select>')+
-        '</div>';
-      kv.push(['Basis',(bimCombo(A3D_STRUCT.combo)||bimCombos()[0]).why]);
-      var r=A3D_STRUCT.res;
-      if(r&&r.error)kv.push(['Result',r.error]);
-      else{
-        var c=bimStructCurrent();
-        if(c){
-          var hd=bimStructHeadline(c);
-          kv.push(['Largest moment',hd.moment?hd.moment.v.toFixed(1)+' kN\u00b7m, '+hd.moment.name:'none']);
-          kv.push(['Largest deflection',hd.defl?(hd.defl.v*1000).toFixed(1)+' mm'+(hd.ratio?' (L/'+hd.ratio+')':'')+', '+hd.defl.name:'none']);
-          kv.push(['Equilibrium',hd.balanced?'Balanced, '+hd.load.toFixed(1)+' kN':'NOT balanced: loads '+hd.load.toFixed(1)+', reactions '+hd.reaction.toFixed(1)+' kN']);
-        }else kv.push(['Result',r?'Out of date: run it again':'Run it to solve the frame']);
-      }
-      kv.push(['Not included','Floor loads, wind, seismic']);
-      h+=bimAnzKv(kv);
-    }
-    for(i=0;i<A3D.levels.length;i++)if(A3D.levels[i].id===A3D.activeLevel)lvA=A3D.levels[i];
-    if(lvA){
-      h+='<div class="a3d-anzsub">Floor loads on '+bimEsc(lvA.name)+'</div>'+
-        '<div class="a3d-anzform">'+
-        bimAnzField('dl','Dead (kPa)','<input type="number" step="any" min="0" inputmode="decimal" id="a3d-anzf-dl" data-anzload="dl" value="'+(lvA.dl==null?'':lvA.dl)+'" placeholder="not set" title="Dead load on '+bimEsc(lvA.name)+', kPa: slab self-weight plus superimposed">')+
-        bimAnzField('ll','Live (kPa)','<input type="number" step="any" min="0" inputmode="decimal" id="a3d-anzf-ll" data-anzload="ll" value="'+(lvA.ll==null?'':lvA.ll)+'" placeholder="not set" title="Live load on '+bimEsc(lvA.name)+', kPa, unreduced">')+
-        '</div><div class="a3d-anzcap">What this level\'s floors and roof put on the columns under them, in the Column Loads schedule and TRIBAREA. The active level is set in Properties, View.</div>';
-    }
-    return h;
-  }
   /* __acad3dV166b: the project's areas by usage, in Areas by usage's row: each usage, then the total */
   function bimAnzAreasHtml(){
     var s=bimUsageSummary(null),h='';
@@ -67542,80 +66557,6 @@ function bimPdStOrder(codes) {
       '<div class="a3d-anzareav">GBA '+bimDispNum(s.total.GBA,2)+' \u00b7 GFA '+bimDispNum(s.total.GFA,2)+' \u00b7 NSA '+bimDispNum(s.total.NSA,2)+' m\u00b2</div></div>';
     return h;
   }
-  /* SUPPORT and LOAD: Properties, opened at the field they name */
-  function bimStructFocus(what){
-    var o=objById(A3D.sel);
-    if(what==='support'&&!(o&&o.bim&&o.bim.type==='column')){a3dToast('Select a column: SUPPORT sets how its base is held');return false;}
-    if(what==='load'&&!bimIsFrameMember(o)){a3dToast('Select a beam or a column: LOAD adds a load to it');return false;}
-    A3D_PROP_GROUPS_OPEN['Structural']=true;
-    refreshProps();
-    var f=document.querySelector(what==='support'?'[data-propstr="support"]':'[data-propstrnew="v"]');
-    if(f){if(f.scrollIntoView)f.scrollIntoView({block:'center'});f.focus();}
-    a3dToast(what==='support'?'Set the support at the base of '+o.name+' in Properties':'Add a load to '+o.name+' in Properties');
-    return true;
-  }
-  function bimStructEdit(o,fn){
-    pushUndo();
-    var st=JSON.parse(JSON.stringify(bimStructOf(o)));
-    fn(st);
-    o.bim.struct=st;
-    refreshProps();paint();saveSoon();
-  }
-  function bimStructPropChange(ev){
-    var el2=ev.target&&ev.target.closest?ev.target.closest('[data-propstr]'):null;
-    if(!el2)return false;
-    var k=el2.getAttribute('data-propstr'),v=el2.value,o=objById(A3D.sel);
-    if(k==='combo'||k==='selfweight'){
-      if(k==='combo'&&bimCombo(v))A3D_STRUCT.combo=v;
-      if(k==='selfweight')A3D_STRUCT.selfWeight=(v==='1');
-      if(A3D_STRUCT.show)bimStructAnalyze();
-      refreshProps();paint();return true;
-    }
-    if(k==='display'){
-      if(v==='off'){bimAnalyzeOff();return true;}
-      A3D_STRUCT.diagram=v;
-      if(!A3D_STRUCT.show)bimAnalyzeCommand();else{paint();refreshProps();}
-      return true;
-    }
-    if(k==='deflected'){A3D_STRUCT.deflected=(v==='1');paint();refreshProps();return true;}
-    if(!bimIsFrameMember(o))return true;
-    if(k==='support')bimStructEdit(o,function(st){if(BIM_SUPPORTS.indexOf(v)>=0)st.support=v;else delete st.support;});
-    else if(k==='ends')bimStructEdit(o,function(st){if(v==='pinned')st.ends='pinned';else delete st.ends;});
-    return true;
-  }
-  function bimStructPropClick(ev){
-    var o=objById(A3D.sel);
-    var del=ev.target&&ev.target.closest?ev.target.closest('[data-propstrdel]'):null;
-    if(del&&bimIsFrameMember(o)){
-      var ix=parseInt(del.getAttribute('data-propstrdel'),10);
-      bimStructEdit(o,function(st){if(st.loads&&st.loads[ix])st.loads.splice(ix,1);});
-      a3dToast('Load removed from '+o.name);
-      return true;
-    }
-    var add=ev.target&&ev.target.closest?ev.target.closest('[data-propstract="addload"]'):null;
-    if(!add||!bimIsFrameMember(o))return false;
-    var dr=bimLoadDraft(o);
-    var ld={lc:dr.lc,kind:dr.kind||(o.bim.type==='column'?'lateral':'line'),v:parseFloat(dr.v)};
-    if(ld.kind==='point')ld.at=parseFloat(dr.at);
-    if(ld.kind==='lateral')ld.dir=dr.dir;
-    var bad=bimLoadProblem(o,ld);
-    if(bad){a3dToast(bad);return true;}
-    dr.v='';dr.at='';
-    bimStructEdit(o,function(st){(st.loads=st.loads||[]).push(ld);});
-    a3dToast(bimLoadLabel(ld)+' added to '+o.name);
-    return true;
-  }
-  function bimToggleTrib(){
-    A3D.showTrib=!A3D.showTrib;
-    paint();
-    if(!A3D.showTrib){a3dToast('Tributary areas hidden');return false;}
-    var res=bimColumnLoads(),t=null,k;
-    for(k=0;k<res.levels.length;k++)if(res.levels[k].levelId===A3D.activeLevel)t=res.levels[k];
-    if(!t)a3dToast('Tributary areas: no floor or roof on this level, and no column under it');
-    else if(!t.columns)a3dToast('No column carries the '+t.slabArea.toFixed(2)+' m² of slab on this level');
-    else a3dToast('Tributary areas: '+t.onColumns.toFixed(2)+' of '+t.slabArea.toFixed(2)+' m² on '+t.columns+' column'+(t.columns===1?'':'s')+' below');
-    return true;
-  }
   function bimBuildColumnSchedule(){
     return A3D.objs.filter(function(o){return o.t==='solid'&&o.bim&&o.bim.type==='column';}).map(function(o){
       return bimMergeRow(bimMatRow(o),{name:o.name,width:o.bim.width,depth:o.bim.depth,height:o.bim.height,level:bimLevelName(o.bim.levelId)});
@@ -67628,15 +66569,12 @@ function bimPdStOrder(codes) {
     wall:{label:'Walls',build:bimBuildWallSchedule,cols:[{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'length',label:'Length (m)',fmt:2},{key:'thickness',label:'Thickness (m)',fmt:2},{key:'height',label:'Height (m)',fmt:2},{key:'area',label:'Area (m\u00b2)',fmt:2}].concat(BIM_MAT_COLS)},
     ceiling:{label:'Ceilings',build:bimBuildCeilingSchedule,cols:[{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'area',label:'Area (m\u00b2)',fmt:2},{key:'height',label:'Height (m)',fmt:2},{key:'thickness',label:'Thickness (m)',fmt:3}].concat(BIM_MAT_COLS)},
     column:{label:'Columns',build:bimBuildColumnSchedule,cols:[{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'width',label:'Width (m)',fmt:2},{key:'depth',label:'Depth (m)',fmt:2},{key:'height',label:'Height (m)',fmt:2}].concat(BIM_MAT_COLS)},
-    colload:{label:'Column Loads',build:function(){return bimColumnLoads().rows;},cols:[{key:'name',label:'Column'},{key:'grid',label:'Grid'},{key:'level',label:'Level'},{key:'supports',label:'Carries'},{key:'tribArea',label:'Tributary (m²)',fmt:2},{key:'floorD',label:'Floor D (kN)',fmt:1},{key:'floorL',label:'Floor L (kN)',fmt:1},{key:'axialD',label:'Axial D, slabs only (kN)',fmt:1},{key:'axialL',label:'Axial L, unreduced (kN)',fmt:1},{key:'service',label:'D+L (kN)',fmt:1},{key:'factored',label:'1.2D+1.6L (kN)',fmt:1},{key:'carriedBy',label:'On'},{key:'note',label:'Note'}]},   /* __acad3dV106 */
     earthwork:{label:'Earthwork',build:bimEarthwork,cols:[{key:'pad',label:'Pad'},{key:'surface',label:'Surface'},{key:'padElev',label:'Pad Elevation (m)',fmt:3},{key:'padArea',label:'Pad Area (m\u00b2)',fmt:2},{key:'onSurface',label:'Measured (m\u00b2)',fmt:2},{key:'cut',label:'Cut (m\u00b3)',fmt:2},{key:'fill',label:'Fill (m\u00b3)',fmt:2},{key:'net',label:'Net Cut (m\u00b3)',fmt:2},{key:'method',label:'Method'},{key:'note',label:'Note'}]},   /* __acad3dV108 */
     footing:{label:'Isolated Footings',build:function(){return bimBuildFootingSchedule('footing');},cols:[{key:'name',label:'Name'},{key:'type',label:'Type'},{key:'host',label:'Under'},{key:'width',label:'Width (m)',fmt:2},{key:'length',label:'Length (m)',fmt:2},{key:'thickness',label:'Thickness (m)',fmt:2},{key:'volume',label:'Concrete (m\u00b3)',fmt:3},{key:'level',label:'Level'}]},   /* __acad3dV102 */
     stripfooting:{label:'Wall Foundations',build:function(){return bimBuildFootingSchedule('stripfooting');},cols:[{key:'name',label:'Name'},{key:'type',label:'Type'},{key:'host',label:'Under'},{key:'length',label:'Length (m)',fmt:2},{key:'width',label:'Width (m)',fmt:2},{key:'thickness',label:'Thickness (m)',fmt:2},{key:'volume',label:'Concrete (m\u00b3)',fmt:3},{key:'level',label:'Level'}]},
     beam:{label:'Beams',build:bimBuildBeamSchedule,cols:[{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'span',label:'Span (m)',fmt:2},{key:'width',label:'Width (m)',fmt:2},{key:'depth',label:'Depth (m)',fmt:2},{key:'topY',label:'Top elev (m)',fmt:3}].concat(BIM_MAT_COLS)},
-    memberforces:{label:'Member Forces',build:bimMemberForceRows,cols:[{key:'member',label:'Member'},{key:'kind',label:'Kind'},{key:'combo',label:'Combination'},{key:'length',label:'Length (m)',fmt:2},{key:'tension',label:'Tension (kN)',fmt:1},{key:'compression',label:'Compression (kN)',fmt:1},{key:'shear',label:'Shear (kN)',fmt:1},{key:'mz',label:'Moment, major (kN\u00b7m)',fmt:1},{key:'my',label:'Moment, minor (kN\u00b7m)',fmt:1},{key:'defl',label:'Deflection (mm)',fmt:1},{key:'ratio',label:'Span / deflection'},{key:'note',label:'Note'}]},   /* __acad3dV125 */
     alignment:{label:'Alignment',build:bimAlignScheduleRows,cols:[{key:'alignment',label:'Alignment'},{key:'pi',label:'PI'},{key:'station',label:'Station'},{key:'delta',label:'Deflection (\u00b0)'},{key:'turn',label:'Turn'},{key:'radius',label:'Radius (m)',fmt:3},{key:'tangent',label:'T (m)',fmt:3},{key:'length',label:'L (m)',fmt:3},{key:'external',label:'E (m)',fmt:3},{key:'pc',label:'PC'},{key:'pt',label:'PT'},{key:'note',label:'Note'}]},   /* __acad3dV127 */
     profile:{label:'Profile',build:bimProfileScheduleRows,cols:[{key:'alignment',label:'Alignment'},{key:'pvi',label:'PVI'},{key:'station',label:'Station'},{key:'elev',label:'Elevation (m)',fmt:3},{key:'gin',label:'Grade in (%)',fmt:3},{key:'gout',label:'Grade out (%)',fmt:3},{key:'L',label:'Curve L (m)',fmt:2},{key:'K',label:'K',fmt:2},{key:'kind',label:'Curve'},{key:'turn',label:'High / low point'},{key:'note',label:'Note'}]},
-    reactions:{label:'Reactions',build:bimReactionRows,cols:[{key:'at',label:'At'},{key:'support',label:'Support'},{key:'combo',label:'Combination'},{key:'fx',label:'Fx (kN)',fmt:1},{key:'fy',label:'Fy (kN)',fmt:1},{key:'fz',label:'Fz (kN)',fmt:1},{key:'mx',label:'Mx (kN\u00b7m)',fmt:1},{key:'my',label:'My (kN\u00b7m)',fmt:1},{key:'mz',label:'Mz (kN\u00b7m)',fmt:1},{key:'note',label:'Note'}]},
     usage:{label:'Areas by Usage',build:bimUsageScheduleRows,cols:[{key:'usage',label:'Usage'},{key:'level',label:'Level'},{key:'objects',label:'Objects'},{key:'gba',label:'GBA (m\u00b2)',fmt:2},{key:'gfa',label:'GFA (m\u00b2)',fmt:2},{key:'nsa',label:'NSA (m\u00b2)',fmt:2},{key:'values',label:'Formulas'}]},   /* __acad3dV131 */
     arealevel:{label:'Areas by Level',build:bimBuildAreaSchedule,cols:[{key:'level',label:'Level'},{key:'gross',label:'Gross (m\u00b2)',fmt:2},{key:'net',label:'Net (m\u00b2)',fmt:2},{key:'efficiency',label:'Efficiency (%)',fmt:1},{key:'rooms',label:'Rooms'},{key:'occupants',label:'Occupant Load'},{key:'note',label:'Note'}]}   /* __acad3dV105b */
   };
@@ -78890,7 +77828,6 @@ var HUB_MANIFESTS=[
   /* __acad3dV331: wall, grid, room and tag room are BimCraft's in every domain (the owner, 2026-12-05) */
   {block:'app',cap:'text',domain:'site',label:'Text',cmd:'text'},
   {block:'app',cap:'sheet',domain:'site',label:'Sheet layout',cmd:'sheetlayout'},
-  {block:'app',cap:'structure',domain:'site',label:'Structural loads',cmd:'structload'},
   {block:'app',cap:'import.ifc',domain:'site',label:'Import IFC',cmd:'ifcin'},
   {block:'app',cap:'export.ifc',domain:'site',label:'Export IFC',cmd:'ifcout'},
   {block:'app',cap:'export.gltf',domain:'site',label:'Export glTF',cmd:'gltfout'},
@@ -78911,7 +77848,7 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:footing'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundslab'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundwall'},
-  {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},
+  {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},   /* __acad3dV333: the button; the analysis is BimCraft's */
   /* __acad3dV329: the ribbon's other building tools (duplication-audit.md bug 4) */
   {block:'app',cap:'grid',domain:'building',label:'grid',act:'bim:grid'},
   {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:joinwalls'},
@@ -79160,7 +78097,7 @@ function hubEmit(ev,data){
     REDO:'again forward',ROTATE:'turn spin angle',SCALE:'resize size bigger smaller',PLOT:'print pdf paper',SAVE:'export file download',SAVEAS:'save as new file copy compressed gzip',   /* __acad3dV172g */
     
     OPEN:'load file import project',NEW:'project file blank',RECTANG:'box square',CIRCLE:'round',PLINE:'polyline path lines',
-    LINE:'segment',SELECTALL:'everything select',CLEAR:'deselect none',ANALYZE:'structural frame solve stiffness forces moments deflection',
+    LINE:'segment',SELECTALL:'everything select',CLEAR:'deselect none',ANALYZE:'structural frame solve stiffness forces moments deflection bimcraft',
     USAGE:'program use department gross floor area gfa gba nsa net saleable lettable yield efficiency residential office retail',   /* __acad3dV131 */
     USAGES:'program library gross net area ratios efficiency formulas parameters units',
     MAP:'basemap satellite imagery aerial photo street openstreetmap osm tiles background giraffe',   /* __acad3dV132 */
@@ -79206,11 +78143,11 @@ function hubEmit(ev,data){
     LANDXMLIN:'landxml civil 3d import tin surface survey xml',
     DATALAYERS:'gis arcgis wfs geojson parcels lots zoning flood fema council open data layers attributes lookup',   /* __acad3dV134 */
     FINDDATA:'search catalog portal hub socrata city county state federal datasets browse discover',   /* __acad3dV135 */
-    ANALYZEOFF:'hide analysis',LOAD:'force kn',SUPPORT:'fixed pinned boundary base',ALIGNMENT:'road route centerline centreline chainage highway',
+    ALIGNMENT:'road route centerline centreline chainage highway',
     STATION:'chainage offset',PROFILEVIEW:'vertical profile grade',SURVEY:'terrain topography topo tin contours ground',SURVEYCHECK:'verify validate qa qc quality accuracy rmse bust blunder control benchmark check shots report',
     PROPERTYLINE:'parcel lot boundary site',GRIDLINE:'axis grid line',ROOM:'space area',SECTIONTOOL:'cut elevation',SECTION:'cut elevation',
     BLOCK:'group symbol save',INSERT:'place block',ASSETS:'library models blocks templates content',PRESSPULL:'extrude push pull face',
-    SUNSTUDY:'sun shadow daylight',TRIBAREA:'tributary load area',AREAPLAN:'gross area',FOOTING:'foundation pad',WALLFOUNDATION:'strip footing',
+    SUNSTUDY:'sun shadow daylight',AREAPLAN:'gross area',FOOTING:'foundation pad',WALLFOUNDATION:'strip footing',
     FOUNDATIONSLAB:'mat raft slab',COLUMN:'post pillar',BEAM:'girder joist',FLOOR:'slab deck',JOIN:'merge walls',OSNAP:'snap object',
     ORTHO:'orthogonal perpendicular',GRID:'snap grid',SHORTCUTS:'keyboard keys help hotkeys',LAYOUT:'sheet paper',PSPACE:'paper sheet',
     MSPACE:'model viewport',GIZMO:'transform move handles',BOUNDARY:'region outline',DIVIDE:'split equal points',MEASURE:'spacing points',
@@ -79567,7 +78504,6 @@ function hubEmit(ev,data){
     if(act==='bim:dimrad'){startRadialDimTool(false);return;}
     if(act==='bim:dimdia'){startRadialDimTool(true);return;}
     if(act==='bim:leader'){startLeaderTool();return;}
-    if(act==='bim:analyze'){bimAnalyzeCommand();return;}   /* __acad3dV125 */
     if(act==='v:fit'){fitScene();return;}
     if(act==='v:iso'){setView('iso');return;}
     if(act.indexOf('v:')===0){setView(act.slice(2));return;}
@@ -80268,14 +79204,6 @@ function hubEmit(ev,data){
     });
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       try{bimDgPropClick(ev);}catch(eDK){console.warn('[BIM] Site analysis element action failed',eDK);a3dToast('That did not work - see the console');}
-    });
-    /* __acad3dV125: the Structural and Analysis pages */
-    if(el.propsbody){el.propsbody.addEventListener('input',bimLoadDraftInput,true);el.propsbody.addEventListener('change',bimLoadDraftInput,true);}
-    if(el.propsbody)el.propsbody.addEventListener('change',function(ev){
-      try{bimStructPropChange(ev);}catch(eSP){console.warn('[BIM] Analysis setting failed',eSP);a3dToast('That setting could not be changed - see the console');}
-    });
-    if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
-      try{bimStructPropClick(ev);}catch(eSC){console.warn('[BIM] Load edit failed',eSC);a3dToast('That load could not be changed - see the console');}
     });
     /* __acad3dV131: the Usage page and the usages */
     if(el.propsbody)el.propsbody.addEventListener('change',function(ev){
@@ -80990,7 +79918,6 @@ function hubEmit(ev,data){
     roomtagall:bimBuildingCmd('roomtagall'),         /* __acad3dV101 */
     colourby:function(){bimLensCommand();},          /* __acad3dV136 */
     roomcolor:function(){bimCycleRoomScheme();},       /* __acad3dV105 */
-    tribarea:function(){bimToggleTrib();},             /* __acad3dV106 */
     areaplan:function(){bimToggleAreaPlan();},        /* __acad3dV105b */
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
@@ -81055,7 +79982,7 @@ function hubEmit(ev,data){
     gizmo:function(){bimGizmoCommand();},     /* __acad3dV110 */
     presspull:function(){bimPressPullCommand();},   /* __acad3dV123 */
     blockmake:function(){openSaveBlockDlg();},                   /* __acad3dV124 */
-    analyze:function(){bimAnalyzeCommand();},                    /* __acad3dV125 */
+    analyze:bimBuildingCmd('analyze'),   /* __acad3dV333: BimCraft's analysis */
     analyses:function(){bimAnalyzeCommandTab();},                 /* __acad3dV141 */
     docs:function(){bimDocsOpen('index.html');},                  /* __acad3dV142 */
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
@@ -81106,9 +80033,6 @@ function hubEmit(ev,data){
     datalayers:function(){bimDataCommand();},                    /* __acad3dV134 */                /* __acad3dV127 */
     profileview:function(){bimStartProfileViewTool();},
     stationoffset:function(){bimStartStationTool();},
-    analyzeoff:function(){bimAnalyzeOff();},
-    structsupport:function(){bimStructFocus('support');},
-    structload:function(){bimStructFocus('load');},
     blockinsert:function(){bimOpenLibraryAt('blocks');},
     assets:function(){bimOpenLibraryAt(null);},
     rotate:function(){startRotateTool();},
@@ -83036,34 +81960,6 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dImportGuess=function(mesh){return bimGuessImportUnit(mesh);};
   window.__a3dImportMesh=function(mesh,unit,zUp){return bimImportModelMesh(mesh,unit,!!zUp);};
   window.__a3dAssetsUI=function(){return {q:A3D_ASSETS_UI.q,closed:JSON.parse(JSON.stringify(A3D_ASSETS_UI.closed)),dragging:!!(A3D_ASDRAG&&A3D_ASDRAG.on)};};
-  /* __acad3dV125: the analysis, read as data */
-  window.__a3dStructModel=function(){
-    var m=bimAnalyticalModel();
-    return {nodes:m.nodes.map(function(n){return {p:n.p.slice(),sup:n.sup,why:n.supWhy};}),
-      els:m.els.map(function(e){return {member:e.memberId,name:e.name,kind:e.kind,n1:e.n1,n2:e.n2,L:e.L,rel:e.rel.slice(),
-        E:e.E,G:e.G,A:e.sec.A,Iy:e.sec.Iy,Iz:e.sec.Iz,J:e.sec.J,rho:e.rho,ey:e.ax.ey.slice()};}),
-      notAnalysed:JSON.parse(JSON.stringify(m.notAnalysed)),skipped:JSON.parse(JSON.stringify(m.skipped))};
-  };
-  window.__a3dStructSolve=function(combo,selfWeight){
-    var c=bimCombo(combo||A3D_STRUCT.combo);
-    if(!c)return {error:'no such combination'};
-    var r=bimFrameSolve(bimAnalyticalModel(),c,selfWeight===undefined?A3D_STRUCT.selfWeight:!!selfWeight);
-    if(r.error)return {error:r.error,node:r.node,dof:r.dof};
-    return JSON.parse(JSON.stringify({combo:r.combo,disp:r.disp,reactions:r.reactions,equilibrium:r.equilibrium,
-      members:r.members.map(function(m){return {id:m.id,name:m.name,kind:m.kind,L:m.L,N:m.N,V:m.V,Mz:m.Mz,My:m.My,T:m.T,dmax:m.dmax,drel:m.drel,
-        samples:m.samples.map(function(s){return {s:s.s,N:s.N,Mz:s.Mz,My:s.My,Vy:s.Vy};})};})}));
-  };
-  window.__a3dStructSettings=function(patch){
-    var k;if(patch)for(k in patch)if(patch.hasOwnProperty(k)&&k!=='res')A3D_STRUCT[k]=patch[k];
-    return {combo:A3D_STRUCT.combo,selfWeight:A3D_STRUCT.selfWeight,show:A3D_STRUCT.show,diagram:A3D_STRUCT.diagram,
-      deflected:A3D_STRUCT.deflected,current:!!bimStructCurrent(),error:A3D_STRUCT.res&&A3D_STRUCT.res.error||null};
-  };
-  window.__a3dStructEditFor=function(id,st){
-    var o=objById(id);if(!bimIsFrameMember(o))return false;
-    bimStructEdit(o,function(s){var k;for(k in s)if(s.hasOwnProperty(k))delete s[k];for(k in st)if(st.hasOwnProperty(k))s[k]=JSON.parse(JSON.stringify(st[k]));});
-    return true;
-  };
-  window.__a3dStructOf=function(id){var o=objById(id);return o?JSON.parse(JSON.stringify(bimStructOf(o))):null;};
   window.__a3dStructDrawn=function(){paint();return A3D.lastStructDrawn?JSON.parse(JSON.stringify(A3D.lastStructDrawn)):null;};
   window.__a3dCombos=function(){return bimCombos().map(function(c){return c.name;});};
   /* __acad3dV127: the alignment */
@@ -83159,10 +82055,6 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dTypeParams=function(cat,id){var ty=bimFindType(cat,id);return ty?JSON.parse(JSON.stringify(ty.params)):null;};
   window.__acad3dV126='profileshapes,profileprops,profileloops,sweepmesh,sectioncatalogue,typeseeding,typegroups,'+
     'edittypelocked,beamsection,columnsection,sectionrebuilds,sizelocked,sectionanalysis,sectionprops,assetsections';
-  window.__acad3dV125='analyticalmodel,nodemerge,membersplit,rectsection,materialmodulus,supports,pinnedends,'+
-    'loadcases,selfweight,lineload,pointload,lateralload,combinations,directstiffness,rcmband,cholesky,'+
-    'unstablerefused,equilibrium,memberforces,shearzero,deflection,analysisdisplay,stale,analyzeoff,'+
-    'structuralprops,analysisprops,supportcommand,loadcommand,analyzebutton,memberforceschedule,reactionschedule';
   window.__acad3dV124b='libsavetoast,libtoastonce,libsaveworksagain,libsavereturns';
   window.__acad3dV124='librarykinds,starterset,thumbnails,importunit,importupaxis,blocks,blocklinks,blocklevel,'+
     'selectionmodel,templates,librarypanel,librarysearch,folds,removeasks,clickatviewcentre,dragdrop,dropsnap,'+
@@ -83831,11 +82723,6 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dRoomScheme=function(by){if(by!==undefined)bimSetRoomScheme(by);return A3D.roomScheme||'';};
   window.__a3dRoomLegend=function(){return A3D.lastRoomLegend||null;};
   window.__acad3dV105='occupantload,ibc1004_5,roomloadfactor,roomcopyfields,roomcolourfill,roomlegend,schemesinks';
-  /* __acad3dV106: the takedown, read from the one function the schedule and the overlay use. */
-  window.__a3dColumnLoads=function(){var r=bimColumnLoads();return {rows:r.rows,levels:r.levels,cells:r.cells};};
-  window.__a3dTribShown=function(){return A3D.lastTribDrawn||null;};
-  window.__a3dGridMark=function(x,z){return bimGridMark(x,z);};
-  window.__acad3dV106='levelloads,tributaryvoronoi,loadtakedown,colloadschedule,tribareaoverlay,gridmark';
   /* __acad3dV107: the sun and its shadows, read from the functions the renderer uses. */
   window.__a3dSunCalc=function(lat,lon,tz,d,t){return bimSunCalc(lat,lon,tz,d,t);};
   window.__a3dSunSettings=function(){return bimSunSettings();};

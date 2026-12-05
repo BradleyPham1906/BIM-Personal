@@ -144,7 +144,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/editing/              selection, push/pull, offset/align/trim, precision, modify toolbox
     src/js/engine/gizmo/                transform gizmo and its handles
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
-    src/js/engine/structure/            analytical model, frame solve, tributary loads, results display
+    src/js/engine/structure/            member sections, schedules, the PennDOT input writer (analysis is BimCraft's, V333)
     src/js/engine/annotation/           dimensions, annotation overlay, picking, grips
     src/js/engine/layers/               layer manager, rules, panel, plot-by-layer
     src/js/engine/properties/           properties palette, usages, site data and standards fields

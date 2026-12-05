@@ -40,7 +40,6 @@ import {
 import { bimApplyTrim, bimNudgeObject } from '../editing/modify-toolbox.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimLevelAreas, bimLevelGrossRings } from '../views/schedules.js';
-import { bimColumnLoads, bimGridMark } from '../structure/tributary-loads.js';
 import { bimShadowCasters, bimShadowGround, bimShadowPoint, bimSunVector } from '../site/shadows.js';
 import {
   SCHEDULE_DEFS, bimRegisterSchedule, bimScheduleKeys, refreshSchedule
@@ -638,11 +637,6 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
   window.__a3dRoomScheme=function(by){if(by!==undefined)bimSetRoomScheme(by);return A3D.roomScheme||'';};
   window.__a3dRoomLegend=function(){return A3D.lastRoomLegend||null;};
   window.__acad3dV105='occupantload,ibc1004_5,roomloadfactor,roomcopyfields,roomcolourfill,roomlegend,schemesinks';
-  /* __acad3dV106: the takedown, read from the one function the schedule and the overlay use. */
-  window.__a3dColumnLoads=function(){var r=bimColumnLoads();return {rows:r.rows,levels:r.levels,cells:r.cells};};
-  window.__a3dTribShown=function(){return A3D.lastTribDrawn||null;};
-  window.__a3dGridMark=function(x,z){return bimGridMark(x,z);};
-  window.__acad3dV106='levelloads,tributaryvoronoi,loadtakedown,colloadschedule,tribareaoverlay,gridmark';
   /* __acad3dV107: the sun and its shadows, read from the functions the renderer uses. */
   window.__a3dSunCalc=function(lat,lon,tz,d,t){return bimSunCalc(lat,lon,tz,d,t);};
   window.__a3dSunSettings=function(){return bimSunSettings();};

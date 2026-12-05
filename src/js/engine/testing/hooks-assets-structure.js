@@ -54,12 +54,7 @@ import { A3D_ASDRAG, bimAssetDropAt } from '../assets/library-drag.js';
 import { bimLeftSetWidth, bimLeftState } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimTemplateSave, bimTemplateUse } from '../assets/templates.js';
-import {
-  A3D_STRUCT, bimAnalyticalModel, bimCombo, bimIsFrameMember, bimMemberSection, bimStructOf
-} from '../structure/analytical-model.js';
-import { bimFrameSolve } from '../structure/frame-solve.js';
-import { bimStructCurrent } from '../structure/analysis-display.js';
-import { bimStructEdit } from '../structure/analysis-properties.js';
+import { bimIsFrameMember, bimMemberSection } from '../structure/analytical-model.js';
 import {
   A3D_ASSET_BUILTINS, A3D_FAMLIB, bimAssetKind, bimFamilyLibraryGet
 } from '../assets/family-library.js';
@@ -90,34 +85,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dImportGuess=function(mesh){return bimGuessImportUnit(mesh);};
   window.__a3dImportMesh=function(mesh,unit,zUp){return bimImportModelMesh(mesh,unit,!!zUp);};
   window.__a3dAssetsUI=function(){return {q:A3D_ASSETS_UI.q,closed:JSON.parse(JSON.stringify(A3D_ASSETS_UI.closed)),dragging:!!(A3D_ASDRAG&&A3D_ASDRAG.on)};};
-  /* __acad3dV125: the analysis, read as data */
-  window.__a3dStructModel=function(){
-    var m=bimAnalyticalModel();
-    return {nodes:m.nodes.map(function(n){return {p:n.p.slice(),sup:n.sup,why:n.supWhy};}),
-      els:m.els.map(function(e){return {member:e.memberId,name:e.name,kind:e.kind,n1:e.n1,n2:e.n2,L:e.L,rel:e.rel.slice(),
-        E:e.E,G:e.G,A:e.sec.A,Iy:e.sec.Iy,Iz:e.sec.Iz,J:e.sec.J,rho:e.rho,ey:e.ax.ey.slice()};}),
-      notAnalysed:JSON.parse(JSON.stringify(m.notAnalysed)),skipped:JSON.parse(JSON.stringify(m.skipped))};
-  };
-  window.__a3dStructSolve=function(combo,selfWeight){
-    var c=bimCombo(combo||A3D_STRUCT.combo);
-    if(!c)return {error:'no such combination'};
-    var r=bimFrameSolve(bimAnalyticalModel(),c,selfWeight===undefined?A3D_STRUCT.selfWeight:!!selfWeight);
-    if(r.error)return {error:r.error,node:r.node,dof:r.dof};
-    return JSON.parse(JSON.stringify({combo:r.combo,disp:r.disp,reactions:r.reactions,equilibrium:r.equilibrium,
-      members:r.members.map(function(m){return {id:m.id,name:m.name,kind:m.kind,L:m.L,N:m.N,V:m.V,Mz:m.Mz,My:m.My,T:m.T,dmax:m.dmax,drel:m.drel,
-        samples:m.samples.map(function(s){return {s:s.s,N:s.N,Mz:s.Mz,My:s.My,Vy:s.Vy};})};})}));
-  };
-  window.__a3dStructSettings=function(patch){
-    var k;if(patch)for(k in patch)if(patch.hasOwnProperty(k)&&k!=='res')A3D_STRUCT[k]=patch[k];
-    return {combo:A3D_STRUCT.combo,selfWeight:A3D_STRUCT.selfWeight,show:A3D_STRUCT.show,diagram:A3D_STRUCT.diagram,
-      deflected:A3D_STRUCT.deflected,current:!!bimStructCurrent(),error:A3D_STRUCT.res&&A3D_STRUCT.res.error||null};
-  };
-  window.__a3dStructEditFor=function(id,st){
-    var o=objById(id);if(!bimIsFrameMember(o))return false;
-    bimStructEdit(o,function(s){var k;for(k in s)if(s.hasOwnProperty(k))delete s[k];for(k in st)if(st.hasOwnProperty(k))s[k]=JSON.parse(JSON.stringify(st[k]));});
-    return true;
-  };
-  window.__a3dStructOf=function(id){var o=objById(id);return o?JSON.parse(JSON.stringify(bimStructOf(o))):null;};
   window.__a3dStructDrawn=function(){paint();return A3D.lastStructDrawn?JSON.parse(JSON.stringify(A3D.lastStructDrawn)):null;};
   window.__a3dCombos=function(){return bimCombos().map(function(c){return c.name;});};
   /* __acad3dV127: the alignment */
@@ -213,10 +180,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dTypeParams=function(cat,id){var ty=bimFindType(cat,id);return ty?JSON.parse(JSON.stringify(ty.params)):null;};
   window.__acad3dV126='profileshapes,profileprops,profileloops,sweepmesh,sectioncatalogue,typeseeding,typegroups,'+
     'edittypelocked,beamsection,columnsection,sectionrebuilds,sizelocked,sectionanalysis,sectionprops,assetsections';
-  window.__acad3dV125='analyticalmodel,nodemerge,membersplit,rectsection,materialmodulus,supports,pinnedends,'+
-    'loadcases,selfweight,lineload,pointload,lateralload,combinations,directstiffness,rcmband,cholesky,'+
-    'unstablerefused,equilibrium,memberforces,shearzero,deflection,analysisdisplay,stale,analyzeoff,'+
-    'structuralprops,analysisprops,supportcommand,loadcommand,analyzebutton,memberforceschedule,reactionschedule';
   window.__acad3dV124b='libsavetoast,libtoastonce,libsaveworksagain,libsavereturns';
   window.__acad3dV124='librarykinds,starterset,thumbnails,importunit,importupaxis,blocks,blocklinks,blocklevel,'+
     'selectionmodel,templates,librarypanel,librarysearch,folds,removeasks,clickatviewcentre,dragdrop,dropsnap,'+
