@@ -13,7 +13,7 @@ import { hubEmit } from '../hub/hub.js';
 
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
-   the other languages (runtime/bimcraft-app/0.11.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
+   the other languages (runtime/bimcraft-app/0.12.1, tools/bimcraft/copy_edition.py) and opened here in a frame on the
    app's own origin: every one of its tools, panels and add-ons, as BimCraft ships them.
    - Send our model: the project's building as IFC (V334: the building only) handed to BimCraft by its own protocol (handoff.js: IndexedDB
      "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
@@ -23,8 +23,8 @@ import { hubEmit } from '../hub/hub.js';
      BimCraft beside the rail, any other tab hides it and keeps its session; Back returns to the tab it came from.
    Over http(s) only: BimCraft is ES modules and import maps, which a file:// page cannot load (the owner, 2026-11-28,
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
-var BIM_CRAFT_APP={version:'0.11.0',dir:'bimcraft-app/0.11.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.11.0/index.html'};
+var BIM_CRAFT_APP={version:'0.12.1',dir:'bimcraft-app/0.12.1/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.12.1/index.html'};
 var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
