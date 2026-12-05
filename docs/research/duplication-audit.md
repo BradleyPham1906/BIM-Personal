@@ -282,7 +282,7 @@ tools that are now duplicates. From now on, an outside engine passes this gate b
 | 5 | cc-ifc | "yes" | Retired: That Open alone reads IFC; Manifold moves to BimCraft's copy first. V334 |
 | 6 | IfcOpenShell | "remove since we have That Open" | Removed: the building's IFC is BimCraft's (its own Save as IFC; the app exports the project's building as it is). V334 |
 | 7 | The overlap gate | "yes" | In `plan-block-architecture.md` Phase E, step 0 |
-| 8 | FreeCAD | "whatever I'm missing right now from BimCraft; they have a CadCraft repo too" | A gap research note (V336): what the app needs that BimCraft lacks, and whether CadCraft or a FreeCAD piece fills it, under the overlap gate |
+| 8 | FreeCAD | "whatever I'm missing right now from BimCraft; they have a CadCraft repo too" | A gap research note (V336): what the app needs that BimCraft lacks, and whether CadCraft or a FreeCAD piece fills it, under the overlap gate: `research-v336-gaps.md` (2026-12-05) |
 
 ## 10. Method and limits
 
