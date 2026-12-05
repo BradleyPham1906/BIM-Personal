@@ -101,8 +101,6 @@ import { bimDocsCreate } from '../ui/project-tabs.js';
 import { bimDocsClose } from '../assets/templates.js';
 import { openSheetDlg } from '../views/spreadsheet.js';
 import { bimToggleAreaPlan, bimToggleSun } from '../site/shadows.js';
-import { bimAnalyzeCommand, bimAnalyzeOff } from '../structure/analysis-display.js';
-import { bimStructFocus, bimToggleTrib } from '../structure/analysis-properties.js';
 import { openSaveBlockDlg } from '../assets/blocks.js';
 import { bimAttedit, openAttdefDlg } from '../assets/block-attribs.js';
 import { openBcloseDlg, openBeditDlg } from '../assets/block-editor.js';
@@ -154,7 +152,6 @@ import { bimCmdHandOff } from './command-catalogue.js';
     roomtagall:bimBuildingCmd('roomtagall'),         /* __acad3dV101 */
     colourby:function(){bimLensCommand();},          /* __acad3dV136 */
     roomcolor:function(){bimCycleRoomScheme();},       /* __acad3dV105 */
-    tribarea:function(){bimToggleTrib();},             /* __acad3dV106 */
     areaplan:function(){bimToggleAreaPlan();},        /* __acad3dV105b */
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
@@ -219,7 +216,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     gizmo:function(){bimGizmoCommand();},     /* __acad3dV110 */
     presspull:function(){bimPressPullCommand();},   /* __acad3dV123 */
     blockmake:function(){openSaveBlockDlg();},                   /* __acad3dV124 */
-    analyze:function(){bimAnalyzeCommand();},                    /* __acad3dV125 */
+    analyze:bimBuildingCmd('analyze'),   /* __acad3dV333: BimCraft's analysis */
     analyses:function(){bimAnalyzeCommandTab();},                 /* __acad3dV141 */
     docs:function(){bimDocsOpen('index.html');},                  /* __acad3dV142 */
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
@@ -270,9 +267,6 @@ import { bimCmdHandOff } from './command-catalogue.js';
     datalayers:function(){bimDataCommand();},                    /* __acad3dV134 */                /* __acad3dV127 */
     profileview:function(){bimStartProfileViewTool();},
     stationoffset:function(){bimStartStationTool();},
-    analyzeoff:function(){bimAnalyzeOff();},
-    structsupport:function(){bimStructFocus('support');},
-    structload:function(){bimStructFocus('load');},
     blockinsert:function(){bimOpenLibraryAt('blocks');},
     assets:function(){bimOpenLibraryAt(null);},
     rotate:function(){startRotateTool();},

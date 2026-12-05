@@ -52,8 +52,7 @@ import { bimDrawFaceMode, bimFaceCurrent } from '../editing/faces-push-pull.js';
 import { bimDrawGrips } from '../drawing/add-vertex.js';
 import { drawMarqueeRect } from '../editing/selection-tools.js';
 import { drawWipeouts } from '../drawing/hatch-more.js';
-import { drawAreaPlan, drawSunPath, drawSunShadows, drawTribAreas } from '../site/shadows.js';
-import { drawStructResults } from '../structure/analysis-display.js';
+import { drawAreaPlan, drawSunPath, drawSunShadows } from '../site/shadows.js';
 import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
@@ -516,8 +515,6 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
     drawDims(ctx,V,W,H);
     drawTextLabels(ctx,V,W,H);
     drawRoomTags(ctx,V,W,H);       /* __acad3dV101 */
-    drawTribAreas(ctx,V,W,H);          /* __acad3dV106 */
-    drawStructResults(ctx,V,W,H);      /* __acad3dV125: the analysis display */
     if(!capMode)bimTrDraw(ctx,V,W,H);  /* __acad3dV171: the cars and walkers, while the clock plays or holds a moment */
     drawDiagrams(ctx,V,W,H,'over');    /* __acad3dV164: the site analysis's lines, symbols and words */
     drawAreaPlan(ctx,V,W,H);           /* __acad3dV105b */

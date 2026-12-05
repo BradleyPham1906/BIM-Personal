@@ -39,7 +39,6 @@ import {
 import { bimOpenLibraryAt } from '../assets/library.js';
 import { fitScene } from './tool-palette.js';
 import { bimExitSection, bimFlipSection, startSectionTool } from '../views/section-tool.js';
-import { bimAnalyzeCommand } from '../structure/analysis-display.js';
 import { openSaveAsFamilyDlg } from '../assets/scale-assets.js';
 import { bimActivateView, bimSaveCurrentView } from '../views/saved-views.js';
 import { bimSheetById } from '../sheets/sheets.js';
@@ -242,7 +241,6 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='bim:dimrad'){startRadialDimTool(false);return;}
     if(act==='bim:dimdia'){startRadialDimTool(true);return;}
     if(act==='bim:leader'){startLeaderTool();return;}
-    if(act==='bim:analyze'){bimAnalyzeCommand();return;}   /* __acad3dV125 */
     if(act==='v:fit'){fitScene();return;}
     if(act==='v:iso'){setView('iso');return;}
     if(act.indexOf('v:')===0){setView(act.slice(2));return;}

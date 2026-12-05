@@ -31,9 +31,7 @@ import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimToggleSun } from '../site/shadows.js';
-import { A3D_STRUCT, bimIsFrameMember } from '../structure/analytical-model.js';
-import { bimAnalyzeCommand, bimAnalyzeOff } from '../structure/analysis-display.js';
-import { bimAnzAreasHtml, bimAnzFrameHtml } from '../structure/analysis-properties.js';
+import { bimAnzAreasHtml } from '../structure/analysis-properties.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 
   /* ================= __acad3dV141: Properties' tabs, with nothing selected =================
@@ -120,7 +118,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   BIM_ANZ_GROUP_OF.dgtraffic='access';   /* __acad3dV171 */
   /* __acad3dV168: land */
   BIM_ANZ_GROUP_OF.dglanduse='location';BIM_ANZ_GROUP_OF.dgfigure='location';BIM_ANZ_GROUP_OF.dggreen='ecology';BIM_ANZ_GROUP_OF.dgzoning='legal';
-  var BIM_ANZ_MODEL=['lens','areas','lod','stats','structure','egress'];
+  var BIM_ANZ_MODEL=['lens','areas','lod','stats','egress'];
   function bimAnzStateText(s){return s==='on'?'On':s==='warn'?'Check':s==='fail'?'Problems':s==='stale'?'Out of date':s==='busy'?'Running':'Off';}
   function bimAnzBtn(a){
     return '<button type="button" class="a3d-anzbtn'+(a.pri?' pri':'')+(a.lay?' lay':'')+'" data-anzact="'+a.act+'"'+(a.off?' disabled title="'+bimEsc(a.off)+'"':(a.tip?' title="'+bimEsc(a.tip)+'"':''))+'>'+bimEsc(a.label)+'</button>';
@@ -143,20 +141,13 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   }
   /* each analysis: what it shows now, and its buttons */
   function bimAnzCards(){
-    var C=[],i,o,nC=0,nB=0,nU=0,nTer=0,sv={pass:0,warn:0,fail:0},lods={};
+    var C=[],i,o,nU=0,nTer=0,sv={pass:0,warn:0,fail:0},lods={};
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
-      if(bimIsFrameMember(o)){if(o.bim.type==='column')nC++;else nB++;}
       if(o.usage)nU++;
       if(o.t==='terrain'&&o.survey&&!o.grading){nTer++;try{var rs=bimSurveyCheck(o);if(rs)sv[rs.verdict]=(sv[rs.verdict]||0)+1;}catch(eS){}}
       var L=bimLodOf(o);if(L)lods[L.lod]=(lods[L.lod]||0)+1;
     }
-    var fr=nC+nB;
-    C.push({id:'structure',title:'Frame analysis',state:A3D_STRUCT.show?'on':'off',
-      status:fr?nC+' column'+(nC===1?'':'s')+', '+nB+' beam'+(nB===1?'':'s')+(A3D_STRUCT.show?': forces and deflection shown':''):'No frame yet: place columns and beams',
-      extra:bimAnzFrameHtml(),   /* __acad3dV166b: its settings, and the floor loads, in the row */
-      acts:[{act:'structure:run',label:A3D_STRUCT.show?'Run again':'Run',pri:true,off:fr?'':'Place columns and beams first'},
-        {act:'structure:off',label:'Hide',off:A3D_STRUCT.show?'':'Not shown'}]});
     var sun=bimSunNow();
     C.push({id:'sun',title:'Sun and shadows',state:A3D.showSun?'on':'off',
       status:sun.missing?'Set the site '+sun.missing.join(', ')+' (Site: Location)':(sun.settings.time+' on '+sun.settings.date+(sun.elevation>0?', the sun at '+sun.elevation.toFixed(1)+'\u00b0':', the sun below the horizon')),
@@ -285,9 +276,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       bimAnalyzeRefresh();
       return true;
     }
-    if(k==='structure:run')bimAnalyzeCommand();
-    else if(k==='structure:off')bimAnalyzeOff();
-    else if(k==='egress:run'){bimEgRouteRun();paint();bimAnalyzeRefresh(true);return true;}
+    if(k==='egress:run'){bimEgRouteRun();paint();bimAnalyzeRefresh(true);return true;}
     else if(k==='egress:hide'){bimEgRouteHide();paint();}
     else if(k==='sun:toggle')bimToggleSun();
     else if(k==='survey:run')bimSurveyCheckCommand();

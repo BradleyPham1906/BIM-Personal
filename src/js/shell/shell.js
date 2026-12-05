@@ -56,7 +56,6 @@
     ['TAGALLROOMS',['TAGALL'],'roomtagall','Tag every untagged room on the active level'],
     ['COLOURBY',['COLORBY','LENS'],'colourby','Colour the model by usage, level, type, layer, material, height or any property, with a legend'],   /* __acad3dV136 */
     ['ROOMCOLOR',['COLORFILL','ROOMCOLOUR'],'roomcolor','Fill rooms by Department, then by Occupancy, then off'],   /* __acad3dV105 */
-    ['TRIBAREA',['TRIBUTARY','TRIB'],'tribarea','Show or hide the tributary area each column carries on this level'],   /* __acad3dV106 */
     ['AREAPLAN',['GROSSAREA','AP'],'areaplan','Show or hide the gross area inside the exterior walls on this level'],   /* __acad3dV105b */
     ['SUNSTUDY',['SHADOWS','SUNPATH'],'sunstudy','Show or hide the shadows on the ground and the sun path, for the site date and time'],   /* __acad3dV107 */
     ['COMMIT',['CHECKPOINT','SAVEVERSION'],'commit','Keep this state of the model as a version, with a message: what changed, element by element'],   /* __acad3dV146 */
@@ -154,7 +153,7 @@
     /* __acad3dV124: the library */
     ['BLOCK',['B','BMAKE'],'blockmake','Save the selection to the library as a block'],
     /* __acad3dV125: the frame analysis -- a display turned on and off, as Rhino's analysis modes are */
-    ['ANALYZE',['ANALYSE','AN'],'analyze','Solve the frame and show its forces and deflection over the model'],
+    ['ANALYZE',['ANALYSE','AN'],'analyze','Open the structural analysis in the BIM mode'],
     ['SUNHOURS',['SUNLIGHTHOURS','DAYLIGHTHOURS'],'sunhours','Hours of direct sun on the ground through the site\'s date, drawn over the plan'],   /* __acad3dV143 */
     ['SOLAR',['SOLARRADIATION','INSOLATION','IRRADIATION'],'solar','A clear-sky year of sun on the roofs and facades: kWh/m2 on each building, shaded by the others'],
     ['RAINFLOW',['RAIN','DRAINAGE','PONDING','RUNOFF'],'rainflow','Where rain runs and ponds on the terrain: flow lines and ponds over the plan'],
@@ -162,9 +161,6 @@
     ['DOCS',['GUIDE','MANUAL','USERGUIDE'],'docs','Open the user guide: getting started, every topic, and the command reference'],   /* __acad3dV142 */
     ['RELEASENOTES',['VERSION','WHATSNEW'],'releasenotes','What changed in this version, and every version before it'],
     ['ANALYSES',['ANALYZEPANEL','ANALYSISPANEL'],'analyses','The Analyze tab: every analysis, what it shows now, and its settings'],   /* __acad3dV141 */
-    ['ANALYZEOFF',['ANALYSEOFF'],'analyzeoff','Turn the analysis display off'],
-    ['SUPPORT',['SUP'],'structsupport','Set how the selected column\'s base is held (Properties)'],
-    ['LOAD',['LD'],'structload','Add a load to the selected beam or column (Properties)'],
     /* __acad3dV127: the alignment */
     ['ALIGNMENT',['ALIGN_CREATE','ALN'],'alignment','Make the selected open polyline an alignment: its vertices become the PIs'],
     ['PROFILEVIEW',['PV'],'profileview','Place the selected alignment\'s profile view where you click'],

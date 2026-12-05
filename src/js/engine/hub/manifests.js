@@ -13,7 +13,6 @@ var HUB_MANIFESTS=[
   /* __acad3dV331: wall, grid, room and tag room are BimCraft's in every domain (the owner, 2026-12-05) */
   {block:'app',cap:'text',domain:'site',label:'Text',cmd:'text'},
   {block:'app',cap:'sheet',domain:'site',label:'Sheet layout',cmd:'sheetlayout'},
-  {block:'app',cap:'structure',domain:'site',label:'Structural loads',cmd:'structload'},
   {block:'app',cap:'import.ifc',domain:'site',label:'Import IFC',cmd:'ifcin'},
   {block:'app',cap:'export.ifc',domain:'site',label:'Export IFC',cmd:'ifcout'},
   {block:'app',cap:'export.gltf',domain:'site',label:'Export glTF',cmd:'gltfout'},
@@ -34,7 +33,7 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:footing'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundslab'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundwall'},
-  {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},
+  {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},   /* __acad3dV333: the button; the analysis is BimCraft's */
   /* __acad3dV329: the ribbon's other building tools (duplication-audit.md bug 4) */
   {block:'app',cap:'grid',domain:'building',label:'grid',act:'bim:grid'},
   {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:joinwalls'},

@@ -51,7 +51,6 @@ import { bimPresValid } from '../sheets/boards.js';
     buildings:[{id:'bldg-0',name:'Building 1'}], activeBuilding:'bldg-0',
     site:{name:'Site'},
     roomScheme:'',   /* __acad3dV105: '' off, 'dept' or 'occupancy' -- the room colour fill */
-    showTrib:false,   /* __acad3dV106: the TRIBAREA overlay, a view toggle */
     showSun:false,   /* __acad3dV107: shadows and the sun path, a view toggle */
     layers:[{id:'layer-0',name:'Model',color:'#7f9db8',visible:true,locked:false}], activeLayer:'layer-0',
     sheets:[], activeSheetId:null, sheetSelVp:null, sheetDrag:null,
