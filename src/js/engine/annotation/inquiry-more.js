@@ -1,10 +1,10 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimInquiryShow } from './inquiry.js';
 import { bimTrimNum, bimUnitDef, bimUnitDp } from '../properties/palette.js';
 import { bimFlattenPoly, bimHasBulge } from '../drawing/arc-storage.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV262: MASSPROP, COUNT and CAL (D8) =================
      MASSPROP (the region properties AutoCAD reports for a REGION, here for any closed outline): area, perimeter,

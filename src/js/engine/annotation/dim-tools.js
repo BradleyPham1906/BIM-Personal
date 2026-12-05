@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimDimKind } from './dimensions.js';
@@ -7,10 +8,9 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { bimUnitDef } from '../properties/palette.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV258: AutoCAD's dimension tools and style (D4) =================
      DIMBASELINE (DBA) and DIMCONTINUE (DCO) from a linear dimension, DIMORDINATE (DOR), and DIMSTYLE (D): one

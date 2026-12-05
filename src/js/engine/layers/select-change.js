@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import {
   A3D_SELT, bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff, bimLayerOf, bimLayerPickable,
@@ -10,11 +11,10 @@ import { refreshLayers } from './analysis-data-rows.js';
 import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimBobBlend, bimBobOnLayer } from '../sheets/board-objects.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg, ric } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV121: selecting, by the layers =================
      A click, a window and a list row pick what is shown and unlocked (bimLayerPickable); a list row

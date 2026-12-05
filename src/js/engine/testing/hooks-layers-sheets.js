@@ -1,4 +1,5 @@
 import { A3D, A3D_DOCS, A3D_NO_STORAGE, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { A3D_CANVAS_CLEARED, A3D_CANVAS_KEYS, A3D_THEME_AT_START } from '../core/storage-theme.js';
 import {
   REDO_STACK, UNDO_STACK, bimStatusHintText, bimSyncPresentPill
@@ -24,11 +25,10 @@ import {
   bimAddSketchConstraint, bimDeleteSketchConstraint, bimEstimateSketchDOF, bimResolveSketch,
   bimSketchConstraintDesc, bimSolveSketchConstraints, startConstraintTool
 } from '../drawing/sketch-constraints.js';
-import { A3D_REV } from '../core/objects-save.js';
+import { A3D_REV, saveSoon } from '../core/objects-save.js';
 import { A3D_SPILL, A3D_STORE, bimIdbGet, bimIdbKeys, bimIdbPut } from '../core/idb-store.js';
 import { bimDocEntry, bimDocName, bimDocsActivate, bimDocsCreate } from '../ui/project-tabs.js';
 import { bimDocsClose, bimDocsRemove } from '../assets/templates.js';
-import { saveSoon } from '../bim/region-regenerate.js';
 import { A3D_FAMLIB_DIRTY, A3D_FAMLIB_IDB, A3D_FAMLIB_LOADING } from '../assets/family-library.js';
 import { bimJournalNewer, bimJournalWrite, bimLegacyScan, bimRecordEmpty } from '../core/project-store.js';
 import { A3D_TAB, bimTabTakeOver } from '../core/tab-lock.js';
@@ -64,7 +64,6 @@ import { bimBmapBar, bimBmapNiceDen } from '../sheets/board-map.js';
 import { A3D_BDE, bimBdeAdd, bimBdeDo, bimBdeSelect, bimBdeSet } from '../sheets/board-design-edit.js';
 import { bimBdeArrange, bimBdeLaySet, bimBdePageSet } from '../sheets/board-design-tools.js';
 import { A3D_PRP, bimPresHost, bimPresOpenPage } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { a3drIcon, a3drLabel } from '../ui/discipline-tabs.js';
 
   /* __acad3dV121b: what this start removed, and the names it removes */

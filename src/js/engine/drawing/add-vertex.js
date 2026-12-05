@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { bimWorldElev, bimWorldPt } from './plan-mode-sketch.js';
 import { bimIsPoint } from './point-node.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
@@ -10,7 +11,6 @@ import { BIM_BULGE_EPS, bimBulgeArc, bimBulgeAt, bimHasBulge } from './arc-stora
 import { bimArcPointAt } from './curve-break.js';
 import { bimArcBulgeBetween } from './curve-offset.js';
 import { drag } from '../sheets/presentation-panel.js';
-import { objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV97: add a vertex to a sketch ================= */
   function bimSketchSegCount(o){

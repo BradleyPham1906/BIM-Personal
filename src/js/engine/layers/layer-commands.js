@@ -1,8 +1,8 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { UNDO_STACK, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLayerById, bimLayerOf } from './layer-rules.js';
 import { bimLayerChanged, bimLayerMakeCurrent, bimLayerUnder } from './select-change.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV256: AutoCAD's layer commands (docs/research/research-cadcraft-gap.md) =================
      LAYISO and LAYUNISO, LAYOFF, LAYFRZ, LAYLCK, LAYON, LAYTHW, LAYMCUR and LAYERP, by AutoCAD's names: each acts on

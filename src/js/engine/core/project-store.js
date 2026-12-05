@@ -1,6 +1,7 @@
 import {
   A3D, A3D_BOOT_IDB, A3D_DOCS, A3D_DOCS_KEY, A3D_DOC_PREFIX, A3D_JOURNAL_PREFIX, A3D_NO_STORAGE, LSK
 } from './state.js';
+import { a3dToast } from './app-util.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimProjectRecord, save3d } from './objects-save.js';
 import {
@@ -14,7 +15,6 @@ import {
   A3D_FAMLIB, A3D_FAMLIB_DIRTY, A3D_FAMLIB_LOADING, A3D_FAMLIB_RETIRE, bimSaveFamilyLibrary, setA3D_FAMLIB_IDB
 } from '../assets/family-library.js';
 import { bimTabClaim } from './tab-lock.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV172f: every project in the browser's database; the older keys copied, checked, retired =================
      docs/research/research-local-storage.md, part 13 (the owner's D1, D7, D9, D10; F2). At start the database is opened:

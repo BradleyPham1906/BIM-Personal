@@ -1,4 +1,5 @@
 import { A3D_DOCS } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimFileDownload, bimFileRead } from './file-save.js';
 import { BIM_APP_VERSION } from '../ui/guide-versions.js';
 import { fitScene } from '../ui/tool-palette.js';
@@ -6,7 +7,6 @@ import { bimProjectRecord } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimDocsOpenData } from '../assets/templates.js';
 import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV14: Project file save/load. Builds on bimSnapshotState/bimRestoreState (the
   // existing, already-tested undo/redo machinery) rather than a parallel serialization system --

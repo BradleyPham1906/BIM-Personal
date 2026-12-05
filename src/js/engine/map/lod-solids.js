@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { meshOf } from '../core/mesh-primitives.js';
 import { earClip, sketchCCW } from '../drawing/drawing-input.js';
 import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
@@ -10,7 +11,6 @@ import { bimOsmHeight } from './site-context.js';
 import { BIM_ROOF_ANGLE } from './lod2-roofs.js';
 import { paint } from './terrain-3d.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV139: LOD1.3 from building parts, and valid solids =================
      OSM's Simple 3D Buildings: a building's outline, and parts inside it each with its own height and

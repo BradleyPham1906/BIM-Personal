@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimSurveyCheck, bimSurveyReportExport, bimSurveySetControl } from '../survey/survey-check.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_PROP_GROUPS_OPEN, bimDispNum, bimPropGroup, bimPropRow, bimPropText } from './palette.js';
@@ -23,7 +24,6 @@ import {
 } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV133: site context in Properties ================= */
   function bimCtxCountsText(c){

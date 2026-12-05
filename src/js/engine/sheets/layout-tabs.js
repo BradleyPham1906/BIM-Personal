@@ -1,8 +1,9 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_CLB } from '../site-analysis/climate-board.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimActivateView, bimViewSync } from '../views/saved-views.js';
 import {
   SHEET_NEW_SIZE, bimAddSheet, bimConfirmDeleteSheet, bimNextSheetNumber, bimSheetById, bimSheetLabel,
@@ -16,7 +17,6 @@ import {
   bimPresIndex, bimPresSeq, bimPresStep
 } from './boards.js';
 import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV116: Model and layout tabs =================
      AutoCAD's tabs at the left of the status bar: Model, then one tab per sheet, then + for a new

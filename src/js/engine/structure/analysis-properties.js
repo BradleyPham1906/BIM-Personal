@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEarthwork } from '../survey/survey-check.js';
 import { bimAlignScheduleRows, bimProfileScheduleRows } from '../site/alignment-profile.js';
@@ -14,7 +15,7 @@ import { bimUsageNum, bimUsageSwatch } from '../properties/usages.js';
 import { bimCombos } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimBuildRoomSchedule, bimLevelName } from '../views/schedules.js';
 import {
   bimBuildAreaSchedule, bimBuildBeamSchedule, bimBuildCeilingSchedule, bimBuildDoorSchedule,
@@ -30,7 +31,6 @@ import {
   bimStructHeadline
 } from './analysis-display.js';
 import { refreshBrowser } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV125: the analysis in Properties ================= */
   function bimLoadLabel(ld){

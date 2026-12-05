@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { bimSyncPresentPill } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimSunCalc, bimSunNow, bimSunSettings } from '../site/sun-position.js';
@@ -37,7 +38,7 @@ import {
   bimAfterSketchEdit, bimPropagateFrom, bimRemeasureRoomFromSource
 } from '../bim/region-dependents.js';
 import { bimApplyTrim, bimNudgeObject } from '../editing/modify-toolbox.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimLevelAreas, bimLevelGrossRings } from '../views/schedules.js';
 import { bimColumnLoads, bimGridMark } from '../structure/tributary-loads.js';
 import { bimShadowCasters, bimShadowGround, bimShadowPoint, bimSunVector } from '../site/shadows.js';
@@ -46,7 +47,6 @@ import {
 } from '../structure/analysis-properties.js';
 import { bimResolveViewportSource, bimSheetById } from '../sheets/sheets.js';
 import { bimBuildPlanViewportSVG, bimBuildSheetSVG } from '../sheets/viewports.js';
-import { objById } from '../bim/csg-booleans.js';
 import {
   A3DR_TABS, A3DR_UNIMPL, A3D_DISCIPLINES, A3D_DISC_CUR, a3drActOf, a3drIcon, a3drLabel, a3drRegisterCommand,
   a3drRegisterDiscipline, a3drRegisterTab, bimBuildDock, bimOpenToolsPanel, setA3D_DISC_CUR

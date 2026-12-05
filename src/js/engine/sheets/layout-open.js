@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEscXml } from '../io/export-mappings.js';
 import { bimLayerById, bimLayerZero } from '../layers/layer-rules.js';
@@ -6,7 +7,7 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { bimStd } from '../standards/registry.js';
 import { A3D_CLB, bimClbClose, bimClbOpen } from '../site-analysis/climate-board.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { A3D_VIEW, bimActivateView } from '../views/saved-views.js';
 import { bimSheetById, bimSheetLabel } from './sheets.js';
 import { bimBuildSheetSVG } from './viewports.js';
@@ -19,7 +20,6 @@ import { bimBobKind } from './board-objects.js';
 import { bimPgBoardPage, bimPgDims, bimPgFamilies, bimPgSize } from './page-sizes.js';
 import { bimBmapFit } from './board-map.js';
 import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV175c WO-18: one editor, one print, in the app =================
      docs/research/research-one-paper-space.md (the owner's D1 to D8) and docs/work-orders/v175c/SPEC-step2.md.

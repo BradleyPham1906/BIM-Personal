@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimCanon, bimHash, bimHex8 } from '../history/element-history.js';
 import { bimDispNum } from '../properties/palette.js';
@@ -7,9 +8,8 @@ import { BIM_SA_CLS, bimSaAuto, bimSaPair, bimSaToday } from '../site-analysis/w
 import { bimSaRefresh, refreshProps } from '../site-analysis/panel.js';
 import { bimCakeLiftObj } from '../map/layer-cake.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimEntRefit } from '../assets/scale-assets.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV167: the standards registry =================
      docs/research/research-standards-registry.md. Every standard, guideline and assumption an analysis

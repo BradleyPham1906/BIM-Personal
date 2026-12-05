@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend, undoSuspend } from '../drawing/plan-mode-sketch.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -6,9 +7,8 @@ import { bimSkpLayer } from '../io/sketchup-import.js';
 import { bimGltfFeatureEdges, bimGltfWeld } from '../io/gltf.js';
 import { A3D_DSN, bimDsnLoad, bimDsnRefresh, bimDsnReload } from './bimcraft-design.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from './csg-booleans.js';
 import { hubEmit } from '../hub/hub.js';
 
 /* bim-model.js -- V311, B1 of docs/research/plan-bim-mode.md: the building as BimCraft's IFC model, in the project.

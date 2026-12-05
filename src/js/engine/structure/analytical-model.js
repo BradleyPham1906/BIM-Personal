@@ -1,11 +1,11 @@
 import { A3D } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimProfileProblem, bimProfileProps } from '../bim/section-profiles.js';
 import { bimFootingOf } from '../bim/footings.js';
 import { bimFindType, bimMaterialByName } from '../bim/type-instance-params.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimCombos } from '../standards/registry.js';
-import { objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV125: the analytical model =================
      Derived on every call from the live columns and beams, never stored: the lines cannot fall out

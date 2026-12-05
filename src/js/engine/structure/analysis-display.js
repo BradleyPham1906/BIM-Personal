@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimCombos } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
@@ -7,7 +8,6 @@ import {
   A3D_STRUCT, bimAnalyticalModel, bimCombo, bimStructOf, bimVLen, bimVSub
 } from './analytical-model.js';
 import { bimFrameSolve } from './frame-solve.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV125: the analysis display ================= */
   var BIM_DIAGRAMS={M:'Bending moment (kN\u00b7m)',N:'Axial force (kN)',V:'Shear (kN)'};

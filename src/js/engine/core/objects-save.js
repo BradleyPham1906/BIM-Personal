@@ -1,12 +1,19 @@
 import { A3D, A3D_DOCS, A3D_NO_STORAGE, LSK } from './state.js';
+import { a3dToast } from './app-util.js';
 import { TYPES, mergePrm, meshMinY, meshOf, validatePrm } from './mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
+import { bimSweepFootingHosts } from '../bim/footings.js';
+import { bimSweepOrphanTags } from '../bim/room-tags.js';
+import { bimFileTouch } from '../io/file-save.js';
+import { bimLayerDropUnselectable } from '../layers/select-change.js';
+import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_SPILL, A3D_STORE, bimSpillSave } from './idb-store.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { bimAdoptLayers, bimRegenerateRegions, refreshHud } from '../bim/region-regenerate.js';
 import { A3D_TAB, bimTabReadOnlyEdit } from './tab-lock.js';
+import { bimPagesStale } from '../sheets/pages-display.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { hubEmit } from '../hub/hub.js';
 
   function add3d(t,prm){
     var tp=TYPES[t];if(!tp)return null;
@@ -82,7 +89,25 @@ import { a3dToast } from '../bim/csg-booleans.js';
   function setA3D_REV(v){A3D_REV=v;return v;}
   function setA3D_SAVE_FAILED(v){A3D_SAVE_FAILED=v;return v;}
   function setSaveT(v){saveT=v;return v;}
+  /* V330: from bim/region-regenerate.js (plan-building-handover.md) */
+  var A3D_SAVE_DUE=0;   /* __acad3dV172h: when the waiting save is due (core/offline.js) */
+  function saveSoon(){
+    hubEmit('model.changed',{});   /* __acad3dV328 */
+    bimAdoptLayers();   /* __acad3dV121 */
+    if(bimLayerDropUnselectable()){refreshTree();refreshProps();paint();}   /* __acad3dV121 */
+    /* __acad3dV99: every model mutation passes through here, so this is where a change to
+       WHICH shapes bound a region is noticed. */
+    bimSweepOrphanTags();   /* __acad3dV101 */
+    bimSweepFootingHosts(); /* __acad3dV102 */
+    bimRegenerateRegions();
+    setA3D_REV(A3D_REV+1);   /* __acad3dV122 */
+    bimFileTouch();   /* __acad3dV172g: changed since its file (D2) */
+    bimPagesStale();
+    if(saveT)clearTimeout(saveT);
+    setSaveT(setTimeout(save3d,300));
+    A3D_SAVE_DUE=Date.now()+300;   /* __acad3dV172h: until then a save is waiting (saveT stays set after it fires) */
+  }
 export {
-  A3D_REV, A3D_SAVE_FAILED, add3d, bimProjectRecord, del3d, save3d, saveT, setA3D_REV, setA3D_SAVE_FAILED,
-  setSaveT
+  A3D_REV, A3D_SAVE_DUE, A3D_SAVE_FAILED, add3d, bimProjectRecord, del3d, save3d, saveSoon, saveT, setA3D_REV,
+  setA3D_SAVE_FAILED, setSaveT
 };

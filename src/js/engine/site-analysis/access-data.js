@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimSunSettings } from '../site/sun-position.js';
 import { bimPropertyGeometry } from '../site/property.js';
@@ -16,8 +17,7 @@ import { bimCtxSettings } from '../map/site-context.js';
 import { bimCtxErr, bimCtxOverpass } from '../map/surroundings-3d.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV161: Site analysis SA4, access and people: the data =================
      docs/research/research-access-people.md. Asked only when asked, from two free sources, no key:

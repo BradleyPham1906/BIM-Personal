@@ -1,24 +1,16 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
-import { bimSweepFootingHosts } from './footings.js';
 import { bimBoundaryEdges } from './rooms.js';
-import { bimSweepOrphanTags } from './room-tags.js';
-import { bimFileTouch } from '../io/file-save.js';
 import { bimLayerById, bimLayerZero } from '../layers/layer-rules.js';
-import { bimLayerDropUnselectable } from '../layers/select-change.js';
-import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimCutSource, bimGraphObjKey, bimGraphPropagate, bimGraphRoomSourceId } from './dependency-graph.js';
 import {
   BIM_REGION_WANT, bimEdgesSig, bimFollowSource, bimGraphVisit, bimInteriorPoint, bimIsRegionDep,
   bimRegionPlaneY, bimRegionTraceAt, bimRemeasureRoomFromSource
 } from './region-dependents.js';
-import { A3D_REV, save3d, saveT, setA3D_REV, setSaveT } from '../core/objects-save.js';
 import { A3D_VIEW } from '../views/saved-views.js';
-import { bimPagesStale } from '../sheets/pages-display.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from './csg-booleans.js';
-import { hubEmit } from '../hub/hub.js';
 
   /* ================= __acad3dV99: regenerate regions whose plane changed ================= */
   var A3D_REGEN_BUSY=false;
@@ -93,23 +85,6 @@ import { hubEmit } from '../hub/hub.js';
     }
     return n;
   }
-  var A3D_SAVE_DUE=0;   /* __acad3dV172h: when the waiting save is due (core/offline.js) */
-  function saveSoon(){
-    hubEmit('model.changed',{});   /* __acad3dV328 */
-    bimAdoptLayers();   /* __acad3dV121 */
-    if(bimLayerDropUnselectable()){refreshTree();refreshProps();paint();}   /* __acad3dV121 */
-    /* __acad3dV99: every model mutation passes through here, so this is where a change to
-       WHICH shapes bound a region is noticed. */
-    bimSweepOrphanTags();   /* __acad3dV101 */
-    bimSweepFootingHosts(); /* __acad3dV102 */
-    bimRegenerateRegions();
-    setA3D_REV(A3D_REV+1);   /* __acad3dV122 */
-    bimFileTouch();   /* __acad3dV172g: changed since its file (D2) */
-    bimPagesStale();
-    if(saveT)clearTimeout(saveT);
-    setSaveT(setTimeout(save3d,300));
-    A3D_SAVE_DUE=Date.now()+300;   /* __acad3dV172h: until then a save is waiting (saveT stays set after it fires) */
-  }
   function refreshHud(){
     /* __acad3dV119: the View readout names the active view -- "Level 0 - Floor Plan", "3D View", an
        elevation, a saved view by its own name, a sheet by its number and name. It showed the camera's
@@ -118,4 +93,4 @@ import { hubEmit } from '../hub/hub.js';
     if(el.view)el.view.textContent=A3D_VIEW.name;
     if(el.count)el.count.textContent=A3D.objs.length+' object'+(A3D.objs.length===1?'':'s');
   }
-export { A3D_SAVE_DUE, bimAdoptLayers, bimRegenerateRegions, refreshHud, saveSoon };
+export { bimAdoptLayers, bimRegenerateRegions, refreshHud };

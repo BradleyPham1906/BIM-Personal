@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, bimWorldPt } from '../drawing/plan-mode-sketch.js';
 import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
@@ -8,8 +9,8 @@ import { bimObjLayerState } from '../layers/layer-rules.js';
 import { bimIsDiag } from '../standards/registry.js';
 import { bimDgBounds } from '../site-analysis/motion.js';
 import { paint } from '../map/terrain-3d.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { cvH, cvW } from './canvas-size.js';
 
   /* ================= __acad3dV79: framing that respects the floating chrome =================

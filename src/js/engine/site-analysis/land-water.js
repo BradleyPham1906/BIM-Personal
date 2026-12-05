@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimSunNum, bimSunSettings } from '../site/sun-position.js';
 import { bimTinIndexOf } from '../terrain/grading.js';
@@ -16,9 +17,8 @@ import { BIM_TERRARIUM_URL, bimCtxDatum, bimCtxElevAt, bimCtxTerrain } from '../
 import { bimCtxErr } from '../map/surroundings-3d.js';
 import { bimDataParse, bimDataQueryUrl } from '../map/data-layers.js';
 import { bimPointSegDist } from '../render/viewcube.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimClipHalfPlane } from '../structure/tributary-loads.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV165: site analysis in the model II, land and water =================
      docs/research/research-site-analysis-in-model.md, section 2. The ground at the site's scale -- a grid

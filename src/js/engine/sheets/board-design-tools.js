@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimLayerById, bimLayerZero } from '../layers/layer-rules.js';
 import { bimStd } from '../standards/registry.js';
 import { bimPresIndex } from './boards.js';
@@ -15,7 +16,6 @@ import { bimBdsToday } from './board-design.js';
 import {
   A3D_BDE, bimBdeCommit, bimBdeFigBox, bimBdeMoveFig, bimBdePickable, bimBdeSel, bimBdeWork
 } from './board-design-edit.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 
   /* ================= __acad3dV174b, __acad3dV174c: a board's arranging tools and its page =================

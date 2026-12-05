@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { bimWallFaceRings, bimWallInsetAt } from '../bim/import-compliance.js';
 import { bimBoundaryEdges, bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
 import { bimRoomField, bimRoomLoadFactor, bimRoomOccupants } from '../bim/room-data-occupancy.js';
@@ -7,7 +8,6 @@ import {
   BIM_BULGE_EPS, bimBulgedLength, bimBulgedSignedArea, bimFlattenPoly
 } from '../drawing/arc-storage.js';
 import { bimArrangeEdges, bimBuildEdgeGraph, bimTraceEdgeFaces } from '../drawing/planar-arrangement.js';
-import { objById } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV19: Schedules. Read-only tabular views generated fresh from A3D.objs on
   // every refreshTree() call (the same central "something changed" hook Levels/Layers/Props

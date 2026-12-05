@@ -1,7 +1,7 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
-import { bimSyncActiveGlobal, setActiveLevel } from '../bim/levels-walls-floors.js';
-import { refreshLevels } from '../bim/classification.js';
+import { bimSyncActiveGlobal, refreshLevels, setActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimFileNotWork } from '../io/file-save.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_CLB, bimClbClose } from '../site-analysis/climate-board.js';
@@ -9,11 +9,11 @@ import { bimRenderInto, refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { VIEWS, bimAimPreset } from '../editing/modify-toolbox.js';
 import { bimEnterSection, bimExitSection, bimFlipSection } from './section-tool.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimSheetById, bimSheetLabel } from '../sheets/sheets.js';
 import { bimCloseSheetView, bimOpenSheetView } from '../sheets/present.js';
 import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV23: Saved views + view-specific annotations + level filtering ----
   // Saved views capture camera/mode/level/section (the section's cut PLANE only -- the cut-mesh

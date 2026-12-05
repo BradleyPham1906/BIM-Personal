@@ -1,7 +1,6 @@
-import { save3d, saveT, setSaveT } from './objects-save.js';
+import { a3dToast } from './app-util.js';
+import { A3D_SAVE_DUE, save3d, saveT, setSaveT } from './objects-save.js';
 import { A3D_SPILL, bimSpillWhenIdle } from './idb-store.js';
-import { A3D_SAVE_DUE } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 
   /* ================= __acad3dV172h: installable and offline =================

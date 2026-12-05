@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset, bimUndoHold, pushUndo, setBimUndoHold } from '../drawing/plan-mode-sketch.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
@@ -38,9 +39,8 @@ import { bimCtxArea, bimCtxSettings } from '../map/site-context.js';
 import { bimDataFeats, bimDataList } from '../map/data-layers.js';
 import { bimDataModel } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { a3drIcon } from '../ui/discipline-tabs.js';
 
   /* ================= __acad3dV168: Site analysis IV, land =================

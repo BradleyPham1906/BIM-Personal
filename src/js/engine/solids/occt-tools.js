@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { UNDO_STACK, bimEnterDraftingMode, bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from '../io/project-file.js';
@@ -12,10 +13,10 @@ import { paint } from '../map/terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimHasBulge } from '../drawing/arc-storage.js';
 import { fitScene } from '../ui/tool-palette.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV264: the solid tools on OpenCASCADE =================
      AutoCAD's names for FreeCAD's Part and PartDesign operations: EXTRUDE (EXT) a closed sketch into a solid; FILLETEDGE

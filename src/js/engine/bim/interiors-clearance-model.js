@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSegNormal } from './section-profiles.js';
 import { bimAlignOffsets } from './footings.js';
@@ -13,8 +14,7 @@ import { bimStd, bimStdEdition, bimStdUsedText } from '../standards/registry.js'
 import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from './region-regenerate.js';
-import { a3dToast, objById } from './csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
 
   /* ================= __acad3dV180: Interiors I2 on the live model =================

@@ -1,12 +1,12 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { UNDO_STACK, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimOcctReplace } from '../solids/occt-adapter.js';
 import { bimOcctRun } from '../solids/occt-tools.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV271: FreeCAD's Mesh workbench: repair, and a mesh made a solid =================
      MESHREPAIR (FreeCAD's Mesh "Analyze and repair"): on the selected meshes, points closer than a tolerance welded

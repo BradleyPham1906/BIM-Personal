@@ -1,4 +1,5 @@
 import { A3D, SCALE, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { TYPES, mergePrm } from '../core/mesh-primitives.js';
 import { bimSyncStatusHint } from '../drawing/plan-mode-sketch.js';
 import { bimIsPoint } from '../drawing/point-node.js';
@@ -73,7 +74,7 @@ import { bimFollowsText } from '../bim/source-contract.js';
 import { bimHasBulge } from '../drawing/arc-storage.js';
 import { bimHatchArea, bimIsHatch } from '../drawing/hatch.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimLevelName, bimWallLength } from '../views/schedules.js';
 import { bimUsageTarget } from '../bim/usages-live-areas.js';
 import { bimIsFrameMember } from '../structure/analytical-model.js';
@@ -84,7 +85,6 @@ import { A3D_VIEW } from '../views/saved-views.js';
 import { bimBoardShow } from '../sheets/boards.js';
 import { bimBdeOwnsProps } from '../sheets/board-design-edit.js';
 import { bimBdePropsHtml, bimBdePropsWire } from '../sheets/board-design-props.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { a3drIcon } from '../ui/discipline-tabs.js';
 import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
 

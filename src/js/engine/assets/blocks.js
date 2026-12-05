@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import {
   UNDO_STACK, bimEnterDraftingMode, bimObjOffset, pushUndo, undoSuspend
 } from '../drawing/plan-mode-sketch.js';
@@ -11,14 +12,14 @@ import { bimDuplicateObject } from '../editing/selection-tools.js';
 import { bimCloneRegion, bimIsRegionDep } from '../bim/region-dependents.js';
 import { bimWorldBounds } from '../ui/chrome-framing.js';
 import { refreshAssets } from './library.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { A3D_FAMLIB, bimAssetKind, bimFamilyLibraryGet, bimSaveFamilyLibrary } from './family-library.js';
 import { bimCreateFamilyInstance, bimRecsPlanLines, bimRecsThumb } from './scale-assets.js';
 import { bimAttribsAfterInsert } from './block-attribs.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV124: blocks =================
      A block is object RECORDS, not a mesh, so what comes back is what went in: a wall with its

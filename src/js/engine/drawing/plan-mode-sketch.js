@@ -1,11 +1,11 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs, meshOf } from '../core/mesh-primitives.js';
 import { bimEndSketch, finishPoly } from './command-ending.js';
 import { bimPromptFor } from './drawing-input.js';
 import { bimIsPoint } from './point-node.js';
-import { bimGetActiveLevel, bimSyncActiveGlobal } from '../bim/levels-walls-floors.js';
+import { bimGetActiveLevel, bimSyncActiveGlobal, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
-import { refreshLevels } from '../bim/classification.js';
 import { bimGridSnapPoints } from '../bim/structural-grids.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { finishWall } from '../bim/footings.js';
@@ -27,7 +27,8 @@ import {
   bimClineCrossings, bimClineSegIntersect, bimClipInfinite, bimDrawingExtent2D, bimIsCline
 } from './construction-lines.js';
 import { bimExitSection } from '../views/section-tool.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import {
   A3D_VIEW, bimActivateView, bimCameraIsPlan, bimSetActiveView, refreshViews
 } from '../views/saved-views.js';
@@ -39,7 +40,7 @@ import { bimRenderLayoutTabs } from '../sheets/layout-tabs.js';
 import { bimPresValid } from '../sheets/boards.js';
 import { bimBrdRestored, bimBrdSnapSync } from '../sheets/board-edit.js';
 import { bimPresPanelRefresh, cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, groundPoint, objById } from '../bim/csg-booleans.js';
+import { groundPoint } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   // ---- __acad3dV4: Snaptrude-style 2D plan mode + sketch + Pad/Pocket ----

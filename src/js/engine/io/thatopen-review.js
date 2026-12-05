@@ -1,3 +1,4 @@
+import { a3dToast } from '../core/app-util.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimIfcImportBuffer } from './ifc-full.js';
 import {
@@ -7,7 +8,6 @@ import {
 import {
   BIM_TOE, bimToeClassLists, bimToeImporterSetup, bimToeLoad, bimToePotreeLoad
 } from './thatopen-runtime.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 /* ================= __acad3dV206 WO-08: the Review view =================
    docs/research/research-thatopen.md (the owner's choice B, 2026-11-13) and research-thatopen-gap/. One or more IFC

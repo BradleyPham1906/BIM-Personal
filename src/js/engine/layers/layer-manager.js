@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff } from './layer-rules.js';
 import {
   BIM_LINETYPES, BIM_LINEWEIGHTS, bimLayerDelete, bimLayerMakeCurrent, bimLayerNew, bimLayerSet, bimLayerStep,
@@ -8,7 +9,6 @@ import { A3D_LY, BIM_LY_IC, bimLayerContents, bimLayerTree } from './layers-pane
 import { bimRenderInto } from '../site-analysis/panel.js';
 import { bimBobBlends, bimBobOnLayer } from '../sheets/board-objects.js';
 import { closeDlg, ric } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV121: the Layer Properties Manager (LAYER, LA) =================
      AutoCAD's table: Status, Name, On, Freeze, Lock, Plot, Color, Linetype, Lineweight,

@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimStd, bimStdSay } from '../standards/registry.js';
 import { BIM_ANIM } from '../site-analysis/motion.js';
 import { bimDgSite } from '../site-analysis/model-analyses.js';
@@ -7,7 +8,6 @@ import { bimTrAt, bimTrNet } from './traffic-network.js';
 import { bimTrDemand, bimTrLotAcres, bimTrToward, bimTrTripsOf, bimTrUses } from './traffic-demand.js';
 import { bimTrPlan, bimTrSig } from './traffic-signals.js';
 import { bimTrWalkRoute } from './traffic-walkers.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV171: traffic and people around the site: the run =================
      docs/research/research-traffic.md, sections 1 to 3 and 8. One run at a time, on V170's clock: built when it starts

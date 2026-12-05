@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { UNDO_STACK, bimObjOffset, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimObjMass, bimObjVolume, bimRebuildWall } from '../bim/type-instance-params.js';
 import { bimEsc } from '../layers/layer-manager.js';
@@ -7,14 +8,14 @@ import { paint } from '../map/terrain-3d.js';
 import { bimResolveSketch, bimSketchConstraintDesc } from '../drawing/sketch-constraints.js';
 import { bimAfterSketchEdit, bimPropagateFrom } from '../bim/region-dependents.js';
 import { bimBulgedArea, bimBulgedLength } from '../drawing/arc-storage.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import {
   BIM_SHEET_COLS, BIM_SHEET_FN, BIM_SHEET_ROWS, bimSheetColName, bimSheetEvaluate, bimSheetParseRef,
   bimSheetRefName
 } from './spreadsheet-eval.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV269: SPREADSHEET, cells that read and drive the model =================
      FreeCAD's Spreadsheet: a project sheet (A3D.sheet, saved with it) of cells (spreadsheet-eval.js), each with an

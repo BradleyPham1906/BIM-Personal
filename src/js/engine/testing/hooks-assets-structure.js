@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { A3D_SNAP, bimWorldPt, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { finishPoly, startSketch } from '../drawing/command-ending.js';
@@ -51,8 +52,8 @@ import { bimPropagateFrom } from '../bim/region-dependents.js';
 import { A3D_ASSETS_UI, bimAssetSelIds, bimViewCentrePlan } from '../assets/library.js';
 import { A3D_ASDRAG, bimAssetDropAt } from '../assets/library-drag.js';
 import { bimLeftSetWidth, bimLeftState } from '../ui/tool-palette.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimTemplateSave, bimTemplateUse } from '../assets/templates.js';
-import { saveSoon } from '../bim/region-regenerate.js';
 import {
   A3D_STRUCT, bimAnalyticalModel, bimCombo, bimIsFrameMember, bimMemberSection, bimStructOf
 } from '../structure/analytical-model.js';
@@ -65,7 +66,6 @@ import {
 import { bimGuessImportUnit, bimImportModelMesh } from '../assets/scale-assets.js';
 import { bimBlockSave, bimInsertBlock, refreshFamilyPanel } from '../assets/blocks.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* __acad3dV124: the library, read and driven */

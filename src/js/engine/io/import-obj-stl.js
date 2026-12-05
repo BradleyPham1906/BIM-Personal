@@ -1,13 +1,13 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { addLayer } from '../layers/select-change.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimDecodeUtf8 } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { fitScene } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- OBJ (Wavefront, Y-up - matches this engine's convention directly) ----
   function objParse(text){

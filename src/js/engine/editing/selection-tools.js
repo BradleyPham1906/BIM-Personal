@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, bimWorldPt, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimRemoveGrid } from '../site/alignment-profile.js';
@@ -17,10 +18,10 @@ import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimIsHatch } from '../drawing/hatch.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimRelinkCopies, bimRelinkNote } from '../assets/blocks.js';
 import { drag, refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   // ---- __acad3dV7: Selection tools (marquee select, group move/delete, duplicate, linear array) ----

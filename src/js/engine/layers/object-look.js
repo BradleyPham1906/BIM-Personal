@@ -1,3 +1,4 @@
+import { a3dToast } from '../core/app-util.js';
 import { UNDO_STACK, bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLayerOf } from './layer-rules.js';
 import { BIM_LINETYPES, BIM_LINEWEIGHTS, bimLinetypeDef } from './select-change.js';
@@ -6,8 +7,7 @@ import { bimPropRow } from '../properties/palette.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV257: an object's own colour, linetype and lineweight (D5) =================
      AutoCAD gives every object three appearance properties that are ByLayer unless set: a line takes its layer's

@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimRestoreState, bimSnapshotState, pushUndo } from '../drawing/plan-mode-sketch.js';
 import {
   bimCanon, bimHash, bimHist, bimHistChanges, bimHistCommit, bimHistCommitById, bimHistCommitDiff,
@@ -11,10 +12,9 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellOverlay } from '../assets/library-drag.js';
 import { BIM_LEFT_KEEP, BIM_LEFT_MIN, BIM_LEFT_RAIL, bimShellDockW } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimWallLength } from '../views/schedules.js';
 import { bimUsageSummary } from '../bim/usages-live-areas.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 import { size } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV151: branches and merge (the Hub's H2) =================

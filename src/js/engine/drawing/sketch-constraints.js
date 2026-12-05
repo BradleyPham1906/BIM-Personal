@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimEnterDraftingMode, pushUndo, selSketch } from './plan-mode-sketch.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
 import { bimPickAnnotation } from '../annotation/annotation-pick.js';
@@ -14,10 +15,9 @@ import {
   bimConArcOf, bimConArcRefs, bimConArcResidual, bimConArcStart, bimConIsArcKind
 } from './sketch-arc-constraints.js';
 import { bimAfterSketchEdit } from '../bim/region-dependents.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV45: Sketch geometric constraints -- an original 2D constraint solver (damped
   // Gauss-Newton / Levenberg-Marquardt over a numeric central-difference Jacobian, a standard

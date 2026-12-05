@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs, vcross, vdot, vnorm } from '../core/mesh-primitives.js';
 import {
   A3D_SNAP, bimObjOffset, bimSnapCandidates, bimSyncStatusHint, pushUndo
@@ -20,10 +21,9 @@ import {
   bimRotateObjectInPlace, setA3D_MATERIALIZED
 } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimRelinkCopies, bimRelinkNote } from '../assets/blocks.js';
 import { drag, refreshTree, setDrag } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   function bimGizmoVisible(){

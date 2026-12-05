@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimEnterDraftingMode, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimObjMass, bimObjVolume } from '../bim/type-instance-params.js';
@@ -10,10 +11,9 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimRotateObjectInPlace } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV273: FreeCAD's Assembly workbench: parts, joints, a bill of materials =================
      JOINT joins two selected objects, the first the base and the second the part that moves: Fixed (it follows the

@@ -1,4 +1,5 @@
 import { el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLayersPanelRefresh } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
@@ -7,8 +8,7 @@ import { bimFltClause, bimFltParse, bimFltTest } from './layer-filter.js';
 import { bimDataAttrKeys } from './colour-lens.js';
 import { bimDataById, bimDataFeats } from './data-layers.js';
 import { paint } from './terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
 
   /* ================= __acad3dV173b: a data layer's filter and labels, applied and set =================

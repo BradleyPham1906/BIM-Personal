@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { meshOf } from '../core/mesh-primitives.js';
 import { bimTerrainSuperseded } from '../terrain/grading.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
@@ -20,7 +21,6 @@ import { bimWalkControlsOff, bimWalkControlsOn, bimWalkControlsTell } from './wa
 import { bimShadowGround } from '../site/shadows.js';
 import { bimEntBody, bimEntChairMesh, bimEntPersonMesh } from '../assets/scale-assets.js';
 import { A3D_VIEW, bimObjectVisibleOnLevel } from '../views/saved-views.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV203: Walkthrough W1, the walk =================
      docs/research/research-walkthrough.md (the owner's D1 to D7, 2026-11-14) and docs/work-orders/v203/SPEC.md, C-05.

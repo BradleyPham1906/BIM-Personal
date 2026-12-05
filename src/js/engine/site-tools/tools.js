@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimDispNum } from '../properties/palette.js';
@@ -10,8 +11,7 @@ import { A3D_AW, bimAwPick, bimAwRefresh } from '../site-analysis/analysis-works
 import { A3D_TL, BIM_TL_MARGIN, bimTlDecode, bimTlEncode, bimTlGrid } from './grid.js';
 import { BIM_TL_SRC, bimTlSource, bimTlSrc, bimTlState } from './sources.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV172: the site analysis tools: the tools, their parameters, their runs =================
      Esri's geoprocessing pane, read at the source (docs/research/research-site-analysis-tools.md, 2): every tool opens the

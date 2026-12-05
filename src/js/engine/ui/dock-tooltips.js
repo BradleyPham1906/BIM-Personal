@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { TYPES } from '../core/mesh-primitives.js';
 import { startArcTool, startSketch } from '../drawing/command-ending.js';
 import { openClassificationDlg } from '../bim/classification.js';
@@ -54,7 +55,7 @@ import { bimSheetOnScreen } from '../sheets/present.js';
 import { bimOpenNewSheetDlg, bimOpenTitleBlockDlg } from '../sheets/viewports.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { openDlg, ric } from './touch-input.js';
-import { a3dToast, doBool, objById } from '../bim/csg-booleans.js';
+import { doBool } from '../bim/csg-booleans.js';
 import {
   A3DR_TABS, A3DR_UNIMPL, a3drActOf, a3drExt, a3drIsUnimpl, a3drLabel, bimActUsed, bimBuildDock,
   bimOpenToolsPanel, setA3D_DISC_CUR

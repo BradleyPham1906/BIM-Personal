@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { meshOf } from '../core/mesh-primitives.js';
 import { bimFileStem } from './project-file.js';
 import { bimLayerById, bimLayerShown } from '../layers/layer-rules.js';
@@ -6,7 +7,6 @@ import { BIM_LB_PYODIDE, bimLbBase } from '../ladybug/runtime.js';
 import { BIM_IFC_SAVE } from './ifc-save.js';
 import { BIM_IFCOS_PY } from './ifcos-py.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 /* ================= __acad3dV177: IfcOpenShell in a worker, and Save as IFC =================
    docs/research/research-ifcopenshell-app.md. IfcOpenShell 0.8.5's WebAssembly wheel, unchanged, run by the app's

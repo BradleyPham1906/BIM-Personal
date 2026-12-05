@@ -1,10 +1,10 @@
 import { A3D_BOOT_V2 } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { mkBoxP, mkCylP } from '../core/mesh-primitives.js';
 import { bimIdbDel, bimIdbGet, bimIdbPut } from '../core/idb-store.js';
 import { bimRetire } from '../core/project-store.js';
 import { bimMeshThumb } from './scale-assets.js';
 import { refreshFamilyPanel } from './blocks.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV21: Family Library. Persists SEPARATELY from project data (its own localStorage
   // key, like UI prefs) since a family library is reusable content meant to survive across

@@ -1,4 +1,5 @@
 import { A3D, A3D_DOCS, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { A3D_SNAP, doRedo, doUndo } from '../drawing/plan-mode-sketch.js';
 import { openPolygonDlg, startArcTool, startSketch } from '../drawing/command-ending.js';
 import {
@@ -124,7 +125,6 @@ import { bimLayoutNew } from '../sheets/layout-tabs.js';
 import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimBoardShow } from '../sheets/boards.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
 
   /* ================= __acad3dV86: the command palette runs against the BIM engine =========

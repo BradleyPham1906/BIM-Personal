@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import {
   A3D_SNAP, REDO_STACK, UNDO_STACK, bimObjOffset, bimSnapCandidates, bimStatusHintText
@@ -21,7 +22,6 @@ import { bimChromeRects, bimSafeViewRect, bimWorldBounds, bimZoomToSelection } f
 import { bimShellAudit } from '../ui/left-shell.js';
 import { bimCleanShell } from '../assets/library-drag.js';
 import { drag } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* __acad3dV75: the world-offset invariant, exposed so a suite can assert it directly rather

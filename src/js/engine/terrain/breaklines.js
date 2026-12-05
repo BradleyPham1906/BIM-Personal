@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { sketchCCW } from '../drawing/drawing-input.js';
 import { bimIsPoint } from '../drawing/point-node.js';
@@ -25,10 +26,9 @@ import { paint } from '../map/terrain-3d.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
 import { fitScene } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV144: breaklines, boundaries, own faces =================
      The triangles of a surface: its own (o.faces, from LandXML) as they are; else Delaunay of its

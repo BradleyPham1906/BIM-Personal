@@ -1,6 +1,6 @@
+import { a3dToast } from '../core/app-util.js';
 import { A3D_BCA, bimCraftAppPress } from '../bim/bimcraft-app.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 import { HUB_MANIFESTS, HUB_WINNERS } from './manifests.js';
 
 /* hub.js -- V326: the hub between the platform and its blocks. The owner, 2026-11-30: "our platform is like a playground,

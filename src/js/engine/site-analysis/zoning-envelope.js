@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { earClip } from '../drawing/drawing-input.js';
@@ -19,12 +20,11 @@ import { bimDataFeats, bimDataList } from '../map/data-layers.js';
 import { bimDataModel } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
-import { saveSoon } from '../bim/region-regenerate.js';
 import { bimUsageMeasure, bimUsageSummary, bimUsageTarget } from '../bim/usages-live-areas.js';
 import { bimBrdRec, bimFigCapKpis } from '../sheets/board-figures.js';
 import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV160: Site analysis SA3, regulation: zoning, the envelope, the yield =================
      docs/research/research-zoning-envelope-yield.md. A3D.site.zoning is the record; everything else is

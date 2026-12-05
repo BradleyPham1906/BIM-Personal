@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimIsPoint } from '../drawing/point-node.js';
@@ -12,10 +13,11 @@ import { paint } from '../map/terrain-3d.js';
 import { BIM_OPENING_REPLACE_TOL } from './dependency-graph.js';
 import { bimSourceBoundaryWorld } from './source-contract.js';
 import { bimAfterWallRebuild } from './region-dependents.js';
-import { refreshHud, saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from './region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, csgSubtract, meshPolys, objById, polysToMesh } from './csg-booleans.js';
+import { csgSubtract, meshPolys, polysToMesh } from './csg-booleans.js';
 
   function bimGetFloorProfile(){
     var o=objById(A3D.sel);

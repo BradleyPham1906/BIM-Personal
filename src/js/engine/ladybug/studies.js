@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { LIGHT, faceNormal, meshOf, vdot } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSunNow, bimSunSettings } from '../site/sun-position.js';
@@ -19,9 +20,8 @@ import { bimLbNote, bimLbRefresh, bimLbRows } from './panel.js';
 import { shade, toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV172c: sun-hours and radiation on the model, by Ladybug =================
      docs/research/research-ladybug-sun-radiation.md (5b). Two studies, beside V143's Solar and V148's Sun hours (kept,

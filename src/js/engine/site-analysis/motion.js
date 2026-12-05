@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { PILL_PAUSE, PILL_PLAY } from '../drawing/plan-mode-sketch.js';
 import {
@@ -15,7 +16,6 @@ import { A3D_CAKE } from '../map/layer-cake.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist, inPoly } from '../render/viewcube.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV170: the analyses in motion =================

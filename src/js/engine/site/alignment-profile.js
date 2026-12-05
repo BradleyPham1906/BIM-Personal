@@ -1,8 +1,8 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { bimEnterDraftingMode, bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
-import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
-import { refreshLevels } from '../bim/classification.js';
+import { bimGetActiveLevel, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimParseSurvey, bimSurveyToModel, bimTerrainTin } from '../terrain/terrain-tin.js';
 import { BIM_SURVEY_CHECK_CODE, bimCreateTerrain } from '../survey/survey-check.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
@@ -14,10 +14,9 @@ import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
 import { bimArcSegments, bimHasBulge } from '../drawing/arc-storage.js';
 import { fitScene } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV127: the alignment and its profile ================= */

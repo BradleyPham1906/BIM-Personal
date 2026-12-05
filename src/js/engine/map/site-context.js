@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { BIM_SURVEY_UNITS } from '../terrain/terrain-tin.js';
 import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
@@ -7,8 +8,7 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { bimGeoToModel, bimLatToTileY, bimLonToTileX, bimMapOrigin, bimModelToGeo } from './map-tiles.js';
 import { BIM_CTX_LANDUSE, BIM_CTX_LAND_AREAS } from './surroundings-3d.js';
 import { bimCtxStand, paint } from './terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV133: site context in one click =================
      The buildings, roads, water, green and trees around the site from OpenStreetMap (through the

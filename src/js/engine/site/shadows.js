@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import {
   bimPad2, bimSunCalc, bimSunDayText, bimSunNow, bimSunNum, bimSunStudy, bimSunTzAt
@@ -14,7 +15,6 @@ import { bimLevelAreas, bimLevelById } from '../views/schedules.js';
 import { bimColumnLoads, bimTribLevel } from '../structure/tributary-loads.js';
 import { bimEntBare } from '../assets/scale-assets.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV107: shadows on the ground =================
      Each solid's mesh is projected along the sun's rays onto the ground plane (the lowest level's

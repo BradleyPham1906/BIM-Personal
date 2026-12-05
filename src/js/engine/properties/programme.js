@@ -1,12 +1,12 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimIntRelation } from '../bim/interiors.js';
 import { bimIntBuilding, bimIntProgOf, bimIntReport, bimIntWarnOnce } from '../bim/interiors-model.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropRow, bimPropText } from './palette.js';
 import { refreshProps } from '../site-analysis/panel.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
 
   /* ================= __acad3dV179: the Programme in Properties =================

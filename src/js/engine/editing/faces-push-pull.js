@@ -1,4 +1,5 @@
 import { A3D, SCALE } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import {
   TYPES, camVecs, faceNormal, mergePrm, meshMinY, meshOf, vdot, vnorm
 } from '../core/mesh-primitives.js';
@@ -30,7 +31,6 @@ import { bimWallLength } from '../views/schedules.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV123: FACES -- PUSH AND PULL =================

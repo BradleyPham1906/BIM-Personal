@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { TYPES, camVecs, faceNormal, meshOf, vdot } from '../core/mesh-primitives.js';
 import { bimObjOffset, bimWorldElev, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
@@ -9,7 +10,7 @@ import { bimGizmoSnapSetup, bimGizmoStarts } from './gizmo-handles.js';
 import { setA3D_MATERIALIZED } from '../editing/precision-editing.js';
 import { bimHasBulge } from '../drawing/arc-storage.js';
 import { bimIsHatch } from '../drawing/hatch.js';
-import { a3dToast, groundPoint, objById } from '../bim/csg-booleans.js';
+import { groundPoint } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV76: the translate gizmo =================

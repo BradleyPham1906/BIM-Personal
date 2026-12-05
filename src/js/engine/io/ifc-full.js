@@ -1,7 +1,7 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
-import { clampLevelElev } from '../bim/levels-walls-floors.js';
-import { refreshLevels } from '../bim/classification.js';
+import { clampLevelElev, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimLayerById } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimPropGroup, bimPropText } from '../properties/palette.js';
@@ -15,9 +15,8 @@ import { A3D_TOE, bimToeRead } from './thatopen-runtime.js';
 import { bimHandleImportFile } from './import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { fitScene } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 /* __acad3dV196: full IFC import, through BimCraft's IFC engine (cc-ifc, Apache-2.0) and Manifold (Apache-2.0), a
    pinned runtime loaded only when an IFC file is opened (runtime/cc-ifc/<rev>/, tools/ifc/build_ifc.mjs). Every

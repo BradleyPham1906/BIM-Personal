@@ -1,11 +1,12 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { A3D_SNAP, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLayerById, bimLayerEff, bimLayerZero } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { A3D_UNITS } from '../properties/palette.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimLoDrawKinds } from './layout-open.js';
 import {
@@ -25,7 +26,6 @@ import { bimBdsFigBoxer, bimBdsPos, bimBdsPres, bimBdsPx } from './board-design.
 import { bimBmapFit, bimBmapSources } from './board-map.js';
 import { bimBdePage } from './board-design-tools.js';
 import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 
   /* ================= __acad3dV174a: drawing on a board, in Edit =================

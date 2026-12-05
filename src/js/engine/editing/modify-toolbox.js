@@ -1,4 +1,5 @@
 import { A3D, DEFCAM, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimBuildWallGeometry, bimCarryBim, bimIsLocked } from '../bim/import-compliance.js';
@@ -17,12 +18,12 @@ import { bimObjBounds2D, bimOffsetObject } from './offset-align-trim.js';
 import { bimBulgeAt, bimBulgedLength, bimHasBulge } from '../drawing/arc-storage.js';
 import { bimExtendBulged, bimLengthenBulged } from '../drawing/curve-extend.js';
 import { bimBreakBulged, bimPtDistToBulgedSeg, bimTrimBulged } from '../drawing/curve-break.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimRelinkCopies, bimRelinkNote } from '../assets/blocks.js';
 import { bimActivateView } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV87: the modify toolbox, part one =========================
 

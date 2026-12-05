@@ -1,10 +1,10 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimObjOffset } from './plan-mode-sketch.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimBulgeArc, bimBulgeAt } from './arc-storage.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV249: object snaps and polar tracking (D1) =================
      AutoCAD's running object snaps, by its names: ENDpoint, MIDpoint, CENter, QUAdrant,

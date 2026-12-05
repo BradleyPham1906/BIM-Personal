@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimSunNum, bimSunSettings, bimSunZoneStd } from '../site/sun-position.js';
 import { bimDispNum } from '../properties/palette.js';
@@ -12,8 +13,7 @@ import { bimSaRefresh, refreshProps } from './panel.js';
 import { bimMapHost } from '../map/map-tiles.js';
 import { bimCtxErr } from '../map/surroundings-3d.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV159: Site analysis SA2, climate and risk: the data =================
      docs/research/research-climate-risk-presentation.md. Fetched only when asked; what is worked out

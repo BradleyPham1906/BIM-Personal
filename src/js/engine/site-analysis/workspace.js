@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimPad2, bimSunCalc, bimSunNum, bimSunSettings } from '../site/sun-position.js';
 import { bimTerrainRange, bimTerrainTin } from '../terrain/terrain-tin.js';
@@ -15,8 +16,7 @@ import { bimCtxDatum } from '../map/site-context.js';
 import { BIM_ROAD_USE_LABEL } from '../map/surroundings-3d.js';
 import { bimDataList } from '../map/data-layers.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV158: Site analysis SA1, the workspace and the standard =================
      The standard is docs/research/research-site-analysis-process.md: ten fixed categories, and findings

@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { meshOf, mkBoxP, mkCylP } from '../core/mesh-primitives.js';
 import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
@@ -14,7 +15,8 @@ import { objParse, stlIsBinary, stlParseAscii, stlParseBinary } from '../io/impo
 import { bimImportSKP } from '../io/sketchup-import.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import {
   FAMILY_CATEGORIES, bimAssetKind, bimCloneMesh, bimFamilyLibraryAdd, bimMergeMeshes, bimMeshBounds,
   bimSaveFamilyLibrary
@@ -22,7 +24,6 @@ import {
 import { refreshFamilyPanel } from './blocks.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV169: assets for scale and the simulations =================
      People, a wheelchair user, a cycle and its stand, a parking bay and trees, each a solid whose mesh is built from

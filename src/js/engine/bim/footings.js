@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import {
   bimEnterDraftingMode, bimObjOffset, bimSyncStatusHint, pushUndo
 } from '../drawing/plan-mode-sketch.js';
@@ -12,12 +13,11 @@ import { bimFloorProfileFrom, buildFloorSolid } from './ceiling-floor-profile.js
 import { paint } from '../map/terrain-3d.js';
 import { bimBulgeAt, bimFlattenPoly, bimHasBulge } from '../drawing/arc-storage.js';
 import { bimPtDistToBulgedSeg } from '../drawing/curve-break.js';
-import { saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimWallLength } from '../views/schedules.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from './csg-booleans.js';
 
   /* ================= __acad3dV102: footings ================= */
   /* The strip's length is the wall's, measured along the curve (V89). */

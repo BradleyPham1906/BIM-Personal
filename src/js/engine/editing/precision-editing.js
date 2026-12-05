@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { TYPES, mergePrm } from '../core/mesh-primitives.js';
 import { bimEnterDraftingMode, bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
@@ -15,11 +16,11 @@ import { paint } from '../map/terrain-3d.js';
 import { bimCutSource } from '../bim/dependency-graph.js';
 import { bimAfterSketchEdit, bimAfterWallRebuild } from '../bim/region-dependents.js';
 import { bimWallIsCurved } from './modify-toolbox.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimCloneMesh } from '../assets/family-library.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV17: Precision editing for BIM objects (Mirror, Rotate, Polar Array, Wall Join).
   // Operates on A3D.objs directly. ----

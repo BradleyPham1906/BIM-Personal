@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { sketchCCW } from '../drawing/drawing-input.js';
 import { bimIsFooting, bimRebuildFooting } from './footings.js';
@@ -15,7 +16,6 @@ import { bimFlattenPoly, bimHasBulge } from '../drawing/arc-storage.js';
 import { bimIsHatch } from '../drawing/hatch.js';
 import { bimTraceBoundary } from '../drawing/planar-arrangement.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from './csg-booleans.js';
 
   /* ================= __acad3dV99: region dependents =================
 

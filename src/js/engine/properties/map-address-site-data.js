@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { objBBox, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimAddPoint, bimIsPoint } from '../drawing/point-node.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
@@ -26,7 +27,7 @@ import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimIsHatch } from '../drawing/hatch.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
 import { fitScene } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import {
   bimMeshSliceLoops, bimUsageById, bimUsageMeasure, bimUsageTarget
 } from '../bim/usages-live-areas.js';
@@ -34,7 +35,6 @@ import { bimShadowGround } from '../site/shadows.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV132: the map in Properties, the address, site data ================= */
   function bimGeoFmt(v,pos,neg){return Math.abs(v).toFixed(6)+'\u00b0 '+(v>=0?pos:neg);}

@@ -1,6 +1,6 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimIdbGet, bimIdbPut, bimIdbPutMany } from '../core/idb-store.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 
   /* ================= __acad3dV174a: a board's images, kept once =================

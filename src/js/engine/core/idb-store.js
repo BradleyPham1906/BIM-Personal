@@ -1,7 +1,7 @@
 import { A3D_BOOT_IDB, A3D_BOOT_V2 } from './state.js';
+import { a3dToast } from './app-util.js';
 import { A3D_SAVE_FAILED, save3d, saveT, setA3D_SAVE_FAILED, setSaveT } from './objects-save.js';
 import { bimIndexTouch, bimJournalDrop } from './project-store.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV172d: the browser's database, for a project too large for localStorage =================
      docs/research/research-local-storage.md, phase A1. localStorage holds about 5.2 million characters for the whole

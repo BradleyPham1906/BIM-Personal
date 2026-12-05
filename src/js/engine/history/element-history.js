@@ -1,7 +1,7 @@
 import { A3D } from '../core/state.js';
 import { bimSnapshotState } from '../drawing/plan-mode-sketch.js';
 import { bimDispNum, bimObjTypeLabel } from '../properties/palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV146: history, by element (the Hub's H1) =================
      A commit is the model split into its elements -- each object by its id, and each of the

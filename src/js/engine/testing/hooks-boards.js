@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { mkBoxP } from '../core/mesh-primitives.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimPolyArea } from '../bim/rooms.js';
@@ -36,7 +37,6 @@ import { A3D_BDE } from '../sheets/board-design-edit.js';
 import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
-import { objById } from '../bim/csg-booleans.js';
 
   /* __acad3dV172b: a board's figures and Edit, for the suite */
   function bimBrdHookErr(e){return {error:String(e&&e.message||e)};}

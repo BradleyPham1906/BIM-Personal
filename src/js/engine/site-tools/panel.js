@@ -1,3 +1,4 @@
+import { a3dToast } from '../core/app-util.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimResById, bimResLayers, bimResultLayerSet } from '../analysis/results-layers.js';
@@ -12,8 +13,7 @@ import {
   bimTlRun, bimTlStale, bimTlTool
 } from './tools.js';
 import { BIM_TL_HOW_C, BIM_TL_HOW_V, bimTlScale } from './suitability.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV172: the site analysis tools in the analysis workspace =================
      The owner (2026-10-27): the tools live in the analysis workspace. A Tools group in its left list, a row for each

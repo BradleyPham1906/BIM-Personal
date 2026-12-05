@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimSunNow } from '../site/sun-position.js';
 import {
   bimWxArchiveSample, bimWxArchiveUrl, bimWxBlend, bimWxBlendState, bimWxDue, bimWxSample, bimWxSource,
@@ -16,9 +17,8 @@ import { bimRvBuild, bimRvCamera, bimRvPlan, bimRvReach, bimRvSun } from './rend
 import { A3D_BENCH } from './webgpu.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_WALK } from '../walk/walk-mode.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimShadowGround } from '../site/shadows.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 import { cvScale } from '../ui/canvas-size.js';
 
 

@@ -1,4 +1,5 @@
 import { A3D, SCALE, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs, mergePrm, meshOf, validatePrm, vdot } from '../core/mesh-primitives.js';
 import { A3D_SNAP, UNDO_STACK, bimObjOffset, bimWorldPt, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
@@ -21,11 +22,10 @@ import {
 } from './faces-push-pull.js';
 import { bimFlushMaterialized, setA3D_MATERIALIZED } from './precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimWallLength } from '../views/schedules.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { drag, refreshTree, setDrag } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV123: PUSH AND PULL =================

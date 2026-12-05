@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimEnterDraftingMode, bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
@@ -10,7 +11,6 @@ import { paint } from '../map/terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimBulgedArea, bimBulgedLength, bimHasBulge } from '../drawing/arc-storage.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV255: AutoCAD's inquiry commands (D8) =================
      ID, DIST (DI), AREA (AA) and LIST (LI), by AutoCAD's names: they measure and leave nothing in the drawing, unlike

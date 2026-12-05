@@ -6107,6 +6107,43 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   var A3D_DOCS_KEY='acad3dDocsV1',A3D_DOC_PREFIX='acad3dDocV1:';
   var A3D_DOCS=bimDocsBoot();
   var A3D_DOC_RT={};
+/* core/app-util.js -- V330: the engine's two most shared helpers, out of bim/csg-booleans.js, so that file and the
+   building's other files can leave (docs/research/plan-building-handover.md): the toast every part of the app speaks
+   through, and an object of the model by its id. */
+  /* __acad3dV114: published for the chrome outside this engine -- the quick-access bar, the command
+     palette, the project tabs and the Start page all toast through it (V120). */
+  window.__a3dToast=function(m){return a3dToast(m);};
+  function a3dToast(msg){
+    try{
+      var tx=document.getElementById('a3d-toast');
+      if(!tx){
+        tx=document.createElement('div');
+        tx.id='a3d-toast';
+        tx.style.cssText='position:fixed;left:calc((100vw + var(--a3d-left-w,0px)) / 2);transform:translateX(-50%);top:108px;max-width:min(560px,calc(100vw - 32px));background:#1f2733;color:#dfe7f1;border:1px solid #3b4a5e;border-radius:6px;padding:8px 14px;font-size:12px;z-index:99990;opacity:0;transition:opacity .25s;pointer-events:none;';
+        /* __acad3dV199: at the top of the drawing area, under its header: at the bottom it covered the tool bar and the
+           status bar (SNAP on a phone) */
+        /* __acad3dV115: on the page, not inside the drawing area: the Start page sits above the
+           drawing area, and a message about what just happened there has to be seen */
+        document.body.appendChild(tx);
+      }
+      /* __acad3dV99: toasts raised in the same turn stack, so a consequence is not hidden
+         by the summary of the action that caused it */
+      if(a3dToast._same&&tx.textContent){
+        var lines=(tx.textContent+'\n'+msg).split('\n');
+        tx.textContent=lines.slice(Math.max(0,lines.length-4)).join('\n');
+      }else tx.textContent=msg;
+      tx.style.whiteSpace='pre-line';
+      if(!a3dToast._same){a3dToast._same=true;setTimeout(function(){a3dToast._same=false;},0);}
+      tx.style.opacity='1';
+      if(a3dToast._t)clearTimeout(a3dToast._t);
+      a3dToast._t=setTimeout(function(){tx.style.opacity='0';},2600);
+    }catch(e2){}
+  }
+  function objById(id){
+    var i;
+    for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===id)return A3D.objs[i];
+    return null;
+  }
   /* ================= __acad3dV121b: the old canvas's saved data, cleared =================
      The old canvas this file grew from kept its board, its predecessor's board, and the 2D wire
      shell's drawings, layouts, blocks, dock and grid in browser storage under these names. Nothing
@@ -9082,6 +9119,43 @@ function bimM2Visible(a, b, tris, view, samples) {
     saveSoon();
     a3dToast(lvl.name+' added at elevation '+top);
   }
+  /* V330: the levels panel, from bim/classification.js (plan-building-handover.md) */
+  function refreshLevels(){
+    if(A3D.activeLevel!==A3D_HUB.level){A3D_HUB.level=A3D.activeLevel;hubEmit('level.changed',{level:A3D.activeLevel});}   /* __acad3dV328 */
+    bimSyncStatusLevel();
+    if(el.browser)refreshBrowser();
+    if(!el.lvlrows)return;
+    bimEnsureBuildings();
+    var h='',i,j;
+    h+='<div class="a3d-lvlrow a3d-siterow" style="background:#20242a;cursor:default">'+
+      '<span class="a3d-lvlnm" style="opacity:.7">Site</span>'+
+      '<input type="text" data-sitef="name" value="'+bimEsc(A3D.site.name)+'" title="Site name" style="flex:1 1 auto">'+
+      '</div>';
+    for(i=0;i<A3D.buildings.length;i++){
+      var bd=A3D.buildings[i];
+      h+='<div class="a3d-lvlrow a3d-bldrow'+(A3D.activeBuilding===bd.id?' active':'')+'" data-a3dbldg="'+bd.id+'">'+
+        '<input type="text" class="a3d-bldnm" data-bldf="name" data-bldid="'+bd.id+'" value="'+bimEsc(bd.name)+'" title="Building name">'+
+        '<button class="a3d-lvldel" data-blddel="'+bd.id+'" title="Delete building">\u00d7</button></div>';
+      for(j=0;j<A3D.levels.length;j++){
+        var lv=A3D.levels[j];
+        if(lv.buildingId!==bd.id)continue;
+        h+='<div class="a3d-lvlrow a3d-lvlsub'+(A3D.activeLevel===lv.id?' active':'')+'" data-a3dlvl="'+lv.id+'">'+
+          '<span class="a3d-lvlnm" title="'+bimEsc(lv.name)+'">'+bimEsc(lv.name)+'</span>'+
+          '<input type="number" step="any" data-lvlf="elev" data-lvlid="'+lv.id+'" value="'+lv.elev+'" title="Elevation">'+
+          '<input type="number" step="any" min="0.1" data-lvlf="height" data-lvlid="'+lv.id+'" value="'+lv.height+'" title="Level height">'+
+          '<button class="a3d-lvldel" data-lvldel="'+lv.id+'" title="Delete level">\u00d7</button></div>';
+      }
+    }
+    h+='<div class="a3d-lvlrow" style="background:#20242a;cursor:default">'+
+      '<span class="a3d-lvlnm" style="opacity:.7">Grids ('+A3D.grids.length+')</span></div>';
+    for(i=0;i<A3D.grids.length;i++){
+      var gd=A3D.grids[i];
+      h+='<div class="a3d-lvlrow'+(A3D.selGrid===gd.id&&!A3D.sel?' active':'')+'" data-a3dgrid="'+gd.id+'">'+   /* __acad3dV98 */
+        '<span class="a3d-lvlnm" title="Grid '+bimEsc(gd.name)+'">Grid '+bimEsc(gd.name)+'</span>'+
+        '<button class="a3d-lvldel" data-griddel="'+gd.id+'" title="Delete grid">\u00d7</button></div>';
+    }
+    bimRenderInto(el.lvlrows,h);   /* __acad3dV118 */
+  }
   /* ---------- Phase 42: level-as-datum integrity ----------
      A BIM level is a datum, not a label. Everything hosted on it must follow it when
      its elevation moves, and nothing may be left pointing at a level that no longer
@@ -9413,42 +9487,7 @@ function bimM2Visible(a, b, tris, view, samples) {
     });
     d.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}});
   }
-  function refreshLevels(){
-    if(A3D.activeLevel!==A3D_HUB.level){A3D_HUB.level=A3D.activeLevel;hubEmit('level.changed',{level:A3D.activeLevel});}   /* __acad3dV328 */
-    bimSyncStatusLevel();
-    if(el.browser)refreshBrowser();
-    if(!el.lvlrows)return;
-    bimEnsureBuildings();
-    var h='',i,j;
-    h+='<div class="a3d-lvlrow a3d-siterow" style="background:#20242a;cursor:default">'+
-      '<span class="a3d-lvlnm" style="opacity:.7">Site</span>'+
-      '<input type="text" data-sitef="name" value="'+bimEsc(A3D.site.name)+'" title="Site name" style="flex:1 1 auto">'+
-      '</div>';
-    for(i=0;i<A3D.buildings.length;i++){
-      var bd=A3D.buildings[i];
-      h+='<div class="a3d-lvlrow a3d-bldrow'+(A3D.activeBuilding===bd.id?' active':'')+'" data-a3dbldg="'+bd.id+'">'+
-        '<input type="text" class="a3d-bldnm" data-bldf="name" data-bldid="'+bd.id+'" value="'+bimEsc(bd.name)+'" title="Building name">'+
-        '<button class="a3d-lvldel" data-blddel="'+bd.id+'" title="Delete building">\u00d7</button></div>';
-      for(j=0;j<A3D.levels.length;j++){
-        var lv=A3D.levels[j];
-        if(lv.buildingId!==bd.id)continue;
-        h+='<div class="a3d-lvlrow a3d-lvlsub'+(A3D.activeLevel===lv.id?' active':'')+'" data-a3dlvl="'+lv.id+'">'+
-          '<span class="a3d-lvlnm" title="'+bimEsc(lv.name)+'">'+bimEsc(lv.name)+'</span>'+
-          '<input type="number" step="any" data-lvlf="elev" data-lvlid="'+lv.id+'" value="'+lv.elev+'" title="Elevation">'+
-          '<input type="number" step="any" min="0.1" data-lvlf="height" data-lvlid="'+lv.id+'" value="'+lv.height+'" title="Level height">'+
-          '<button class="a3d-lvldel" data-lvldel="'+lv.id+'" title="Delete level">\u00d7</button></div>';
-      }
-    }
-    h+='<div class="a3d-lvlrow" style="background:#20242a;cursor:default">'+
-      '<span class="a3d-lvlnm" style="opacity:.7">Grids ('+A3D.grids.length+')</span></div>';
-    for(i=0;i<A3D.grids.length;i++){
-      var gd=A3D.grids[i];
-      h+='<div class="a3d-lvlrow'+(A3D.selGrid===gd.id&&!A3D.sel?' active':'')+'" data-a3dgrid="'+gd.id+'">'+   /* __acad3dV98 */
-        '<span class="a3d-lvlnm" title="Grid '+bimEsc(gd.name)+'">Grid '+bimEsc(gd.name)+'</span>'+
-        '<button class="a3d-lvldel" data-griddel="'+gd.id+'" title="Delete grid">\u00d7</button></div>';
-    }
-    bimRenderInto(el.lvlrows,h);   /* __acad3dV118 */
-  }
+
   /* ---------- Phase 42: structural grid datums ----------
      Grids are datums, not model elements: they live in A3D.grids rather than A3D.objs,
      span every level (a grid is a vertical plane in Revit, so it is stored as a plan
@@ -65883,6 +65922,24 @@ function bimPfmMetrics(noi, cost, cap) {
   function setA3D_REV(v){A3D_REV=v;return v;}
   function setA3D_SAVE_FAILED(v){A3D_SAVE_FAILED=v;return v;}
   function setSaveT(v){saveT=v;return v;}
+  /* V330: from bim/region-regenerate.js (plan-building-handover.md) */
+  var A3D_SAVE_DUE=0;   /* __acad3dV172h: when the waiting save is due (core/offline.js) */
+  function saveSoon(){
+    hubEmit('model.changed',{});   /* __acad3dV328 */
+    bimAdoptLayers();   /* __acad3dV121 */
+    if(bimLayerDropUnselectable()){refreshTree();refreshProps();paint();}   /* __acad3dV121 */
+    /* __acad3dV99: every model mutation passes through here, so this is where a change to
+       WHICH shapes bound a region is noticed. */
+    bimSweepOrphanTags();   /* __acad3dV101 */
+    bimSweepFootingHosts(); /* __acad3dV102 */
+    bimRegenerateRegions();
+    setA3D_REV(A3D_REV+1);   /* __acad3dV122 */
+    bimFileTouch();   /* __acad3dV172g: changed since its file (D2) */
+    bimPagesStale();
+    if(saveT)clearTimeout(saveT);
+    setSaveT(setTimeout(save3d,300));
+    A3D_SAVE_DUE=Date.now()+300;   /* __acad3dV172h: until then a save is waiting (saveT stays set after it fires) */
+  }
   /* ================= __acad3dV172d: the browser's database, for a project too large for localStorage =================
      docs/research/research-local-storage.md, phase A1. localStorage holds about 5.2 million characters for the whole
      origin (measured in Chromium, 2026-10-31), so an imported model of about 165,000 triangles could not be saved,
@@ -66588,23 +66645,6 @@ function bimPfmMetrics(noi, cost, cap) {
       else if(!ids[o.layer]){o.layer=first.id;n++;}
     }
     return n;
-  }
-  var A3D_SAVE_DUE=0;   /* __acad3dV172h: when the waiting save is due (core/offline.js) */
-  function saveSoon(){
-    hubEmit('model.changed',{});   /* __acad3dV328 */
-    bimAdoptLayers();   /* __acad3dV121 */
-    if(bimLayerDropUnselectable()){refreshTree();refreshProps();paint();}   /* __acad3dV121 */
-    /* __acad3dV99: every model mutation passes through here, so this is where a change to
-       WHICH shapes bound a region is noticed. */
-    bimSweepOrphanTags();   /* __acad3dV101 */
-    bimSweepFootingHosts(); /* __acad3dV102 */
-    bimRegenerateRegions();
-    setA3D_REV(A3D_REV+1);   /* __acad3dV122 */
-    bimFileTouch();   /* __acad3dV172g: changed since its file (D2) */
-    bimPagesStale();
-    if(saveT)clearTimeout(saveT);
-    setSaveT(setTimeout(save3d,300));
-    A3D_SAVE_DUE=Date.now()+300;   /* __acad3dV172h: until then a save is waiting (saveT stays set after it fires) */
   }
   function refreshHud(){
     /* __acad3dV119: the View readout names the active view -- "Level 0 - Floor Plan", "3D View", an
@@ -79114,35 +79154,6 @@ function bimRptPlan(families) {
   };
   // ---- __acad3dV3: CSG solid booleans + pair selection + drag-move ----
   var CSG_EPS=1e-5;
-  /* __acad3dV114: published for the chrome outside this engine -- the quick-access bar, the command
-     palette, the project tabs and the Start page all toast through it (V120). */
-  window.__a3dToast=function(m){return a3dToast(m);};
-  function a3dToast(msg){
-    try{
-      var tx=document.getElementById('a3d-toast');
-      if(!tx){
-        tx=document.createElement('div');
-        tx.id='a3d-toast';
-        tx.style.cssText='position:fixed;left:calc((100vw + var(--a3d-left-w,0px)) / 2);transform:translateX(-50%);top:108px;max-width:min(560px,calc(100vw - 32px));background:#1f2733;color:#dfe7f1;border:1px solid #3b4a5e;border-radius:6px;padding:8px 14px;font-size:12px;z-index:99990;opacity:0;transition:opacity .25s;pointer-events:none;';
-        /* __acad3dV199: at the top of the drawing area, under its header: at the bottom it covered the tool bar and the
-           status bar (SNAP on a phone) */
-        /* __acad3dV115: on the page, not inside the drawing area: the Start page sits above the
-           drawing area, and a message about what just happened there has to be seen */
-        document.body.appendChild(tx);
-      }
-      /* __acad3dV99: toasts raised in the same turn stack, so a consequence is not hidden
-         by the summary of the action that caused it */
-      if(a3dToast._same&&tx.textContent){
-        var lines=(tx.textContent+'\n'+msg).split('\n');
-        tx.textContent=lines.slice(Math.max(0,lines.length-4)).join('\n');
-      }else tx.textContent=msg;
-      tx.style.whiteSpace='pre-line';
-      if(!a3dToast._same){a3dToast._same=true;setTimeout(function(){a3dToast._same=false;},0);}
-      tx.style.opacity='1';
-      if(a3dToast._t)clearTimeout(a3dToast._t);
-      a3dToast._t=setTimeout(function(){tx.style.opacity='0';},2600);
-    }catch(e2){}
-  }
   function planeOf(v){var n=faceNormal(v);return {n:n,w:vdot(n,v[0])};}
   function cpoly(v,pl){return {v:v,p:pl||planeOf(v)};}
   function cflip(p){
@@ -79297,11 +79308,6 @@ function bimRptPlan(families) {
     return {v:verts,f:faces};
   }
   var BOOLNAMES={union:'Union',cut:'Cut',isect:'Intersect'};
-  function objById(id){
-    var i;
-    for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===id)return A3D.objs[i];
-    return null;
-  }
   function csgUnion(ap,bp){var a=new CNode(ap),b=new CNode(bp);a.clipTo(b);b.clipTo(a);b.invert();b.clipTo(a);b.invert();a.build(b.all());return a.all();}
   function csgSubtract(ap,bp){var a=new CNode(ap),b=new CNode(bp);a.invert();a.clipTo(b);b.clipTo(a);b.invert();b.clipTo(a);b.invert();a.build(b.all());a.invert();return a.all();}
   function csgIntersect(ap,bp){var a=new CNode(ap),b=new CNode(bp);a.invert();b.clipTo(a);b.invert();a.clipTo(b);b.clipTo(a);a.build(b.all());a.invert();return a.all();}

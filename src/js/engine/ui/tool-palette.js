@@ -1,4 +1,5 @@
 import { A3D, DEFCAM } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { cancelSketch, setNav } from '../drawing/plan-mode-sketch.js';
 import { bimFileNotWork } from '../io/file-save.js';
 import { bimWireLayersPanel } from '../layers/analysis-data-rows.js';
@@ -16,9 +17,8 @@ import {
   bimAssetDragMove, bimAssetDragUp, bimCleanShell, bimKbFit, bimRailIcon, bimShellApplyTier, bimShellDrawer,
   bimShellOverlay, setA3D_SHELL_OBS
 } from '../assets/library-drag.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimWirePresPanel } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 import { bimOpenToolsPanel } from './discipline-tabs.js';
 import { bimRunAct } from './dock-tooltips.js';
 

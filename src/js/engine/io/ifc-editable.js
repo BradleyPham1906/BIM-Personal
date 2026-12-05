@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { buildWallSolid } from '../bim/import-compliance.js';
@@ -7,9 +8,8 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropRow } from '../properties/palette.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV177: Make editable, an imported IFC wall or floor as one of the app's own =================
      docs/work-orders/v177/SPEC.md part 1 (the owner's D3, 2026-11-13: editing imported walls and slabs in V177). The
