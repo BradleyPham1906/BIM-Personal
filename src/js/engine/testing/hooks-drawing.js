@@ -73,7 +73,6 @@ import { A3D_IFCOS, bimIfcExportText } from '../io/ifcos-worker.js';
 import { bimTorCompare, bimTorGuidValid } from '../io/ifc-review.js';
 import { A3D_TOE, bimToeLoad, bimToeRead } from '../io/thatopen-runtime.js';
 import { A3D_RVW } from '../io/thatopen-review.js';
-import { A3D_DSN } from '../bim/bimcraft-design.js';
 import {
   A3D_BCA, bimCraftAppBring, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend
 } from '../bim/bimcraft-app.js';
@@ -447,7 +446,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dReview=function(){return A3D_RVW;};
   /* __acad3dV308: Design (bim/bimcraft-design.js) */
   window.__acad3dV308='design,bimcraft,planview,drawingset';
-  window.__a3dDesign=function(){return A3D_DSN;};
   /* __acad3dV311: the building, BimCraft's IFC model in the project (bim/bim-model.js) */
   window.__acad3dV311='building,bimmodel,b1';
   window.__a3dBuilding={state:function(){

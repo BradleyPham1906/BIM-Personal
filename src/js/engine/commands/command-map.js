@@ -70,7 +70,6 @@ import { bimGltfExport, bimGltfPick } from '../io/gltf.js';
 import { bimIfcPick } from '../io/ifc-full.js';
 import { bimIfcExport } from '../io/ifcos-worker.js';
 import { bimReviewCommand } from '../io/thatopen-review.js';
-import { bimDesignCommand } from '../bim/bimcraft-design.js';
 import { bimCraftAppCommand } from '../bim/bimcraft-app.js';
 import { bimRvCommand } from '../render/rendered-view.js';
 import { bimBenchmark, bimGraphicsCommand } from '../render/webgpu.js';
@@ -96,7 +95,7 @@ import {
   startExtendTool, startLengthenTool, startScaleTool, startTrimTool
 } from '../editing/modify-toolbox.js';
 import { bimOpenLibraryAt } from '../assets/library.js';
-import { fitScene } from '../ui/tool-palette.js';
+import { bimShellSetTab, fitScene } from '../ui/tool-palette.js';
 import { startSectionTool } from '../views/section-tool.js';
 import { bimDocsCreate } from '../ui/project-tabs.js';
 import { bimDocsClose } from '../assets/templates.js';
@@ -260,7 +259,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     cityjsonin:function(){bimCityJsonPick();},
     ifcin:function(){bimIfcPick();},   /* __acad3dV196 */
     review:function(){bimReviewCommand();},   /* __acad3dV206 */
-    design:function(){bimDesignCommand();},   /* __acad3dV308 */
+    design:function(){bimShellSetTab('bimcraft');},   /* __acad3dV332: DESIGN opens the BIM mode, where the building is edited */
     bimcraft:function(){bimCraftAppCommand();},   /* __acad3dV309 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
