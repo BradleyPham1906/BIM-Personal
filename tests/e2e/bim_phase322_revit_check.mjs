@@ -53,7 +53,7 @@ if (shots) await page.screenshot({ path: path.join(shots, 'v322-design.png') });
 // the BIM mode: BimCraft's Properties in the same pane, its browser under it as a tree, its right panel a palette shut until chosen
 await page.click('#a3d-rail .a3d-railbtn[data-tab="bimcraft"]');
 await page.waitForFunction(() => window.__a3dBimCraft.state().ready, null, { timeout: 60000 });
-const fr = () => page.frames().find((x) => /bimcraft-app\/0\.11\.0\//.test(x.url()));
+const fr = () => page.frames().find((x) => /bimcraft-app\/[0-9.]+\//.test(x.url()));
 await fr().waitForSelector('[data-save]', { state: 'attached', timeout: 60000 });
 await page.waitForTimeout(2500);
 await fr().locator('button:visible', { hasText: 'New building' }).first().click();

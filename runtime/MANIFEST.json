@@ -242,27 +242,6 @@
    "licence": "LGPL-2.1 (occt-import-js; OpenCASCADE)"
   },
   {
-   "path": "bimcraft/79b603f6/LICENSE",
-   "bytes": 10174,
-   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
-   "from": "getcadcraft/bimcraft@79b603f6, LICENSE",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
-   "path": "bimcraft/79b603f6/NOTICE",
-   "bytes": 422,
-   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
-   "from": "getcadcraft/bimcraft@79b603f6, NOTICE",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
-   "path": "bimcraft/79b603f6/bim-craft.min.js",
-   "bytes": 1790045,
-   "sha256": "01881f0164263ff433110caf34719e9bb3ff1759f5e677118a54d8a0ed807c6d",
-   "from": "getcadcraft/bimcraft@79b603f6 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
    "path": "three/0.187.0/LICENSE",
    "bytes": 1081,
    "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
@@ -326,6 +305,27 @@
    "licence": "as listed in it"
   },
   {
+   "path": "bimcraft/60cc5666/LICENSE",
+   "bytes": 10174,
+   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+   "from": "getcadcraft/bimcraft@60cc5666, LICENSE",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft/60cc5666/NOTICE",
+   "bytes": 422,
+   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
+   "from": "getcadcraft/bimcraft@60cc5666, NOTICE",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft/60cc5666/bim-craft.min.js",
+   "bytes": 1977086,
+   "sha256": "7d38d890d8c7f605a53c082ee3083ef9b7665b83fd3f28cc8df99ebcda353694",
+   "from": "getcadcraft/bimcraft@60cc5666 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
    "path": "bimcraft-app/0.12.1/FILES.json",
    "bytes": 356122,
    "sha256": "f4a6f88e90e9cdafaf4df4653a458483d5cf2e36250439bed299ae1cba63eaff",
@@ -341,5 +341,5 @@
  "occt": "1.2.1",
  "occtImport": "0.0.23",
  "thatopen": "3.6.0",
- "bimcraft": "79b603f6"
+ "bimcraft": "60cc5666"
 }
