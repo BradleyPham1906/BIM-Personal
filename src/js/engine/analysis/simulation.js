@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimHHMM, bimPad2, bimSunCalc, bimSunNow, bimSunNum, bimSunSettings } from '../site/sun-position.js';
@@ -11,10 +12,9 @@ import { bimAnalyzeRefresh } from './analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimShadowCasters, bimShadowGround, bimShadowPoint, bimSunVector } from '../site/shadows.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
-import { objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV143: Simulation ================= */
   var A3D_SIM={sun:null,solar:null,rain:null,busy:null};

@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropRow, bimPropText } from './palette.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
@@ -11,7 +12,6 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellOverlay } from '../assets/library-drag.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV167: Properties, Site, Standards ================= */
   var A3D_STD_UI={open:{},edit:null,place:false,pending:null,draft:{}};

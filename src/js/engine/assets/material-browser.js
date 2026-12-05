@@ -1,16 +1,16 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { UNDO_STACK, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimMaterialCards, bimSetMaterial } from '../bim/type-instance-params.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import {
   BIM_MAT_FIELDS, bimFcmatParse, bimFcmatWrite, bimMatCardValid, bimMatQty
 } from './material-cards.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV268: MATERIALS, the material library's browser and editor =================
      AutoCAD's MATBROWSEROPEN, FreeCAD's material editor: the cards (material-cards.js) in a list, the chosen one in a

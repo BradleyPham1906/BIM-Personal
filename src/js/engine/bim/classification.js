@@ -1,13 +1,11 @@
 import { A3D, el } from '../core/state.js';
-import { bimSyncStatusLevel, pushUndo } from '../drawing/plan-mode-sketch.js';
-import { bimEnsureBuildings } from './building-site-hierarchy.js';
+import { a3dToast, objById } from '../core/app-util.js';
+import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimRenderInto, refreshProps } from '../site-analysis/panel.js';
-import { saveSoon } from './region-regenerate.js';
-import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
+import { refreshProps } from '../site-analysis/panel.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from './csg-booleans.js';
-import { A3D_HUB, hubEmit } from '../hub/hub.js';
 
   /* ---------- Phase 47: Classification system ----------
      A lightweight, original classification-code registry: each entry is just a code and a
@@ -118,43 +116,8 @@ import { A3D_HUB, hubEmit } from '../hub/hub.js';
     });
     d.addEventListener('keydown',function(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}});
   }
-  function refreshLevels(){
-    if(A3D.activeLevel!==A3D_HUB.level){A3D_HUB.level=A3D.activeLevel;hubEmit('level.changed',{level:A3D.activeLevel});}   /* __acad3dV328 */
-    bimSyncStatusLevel();
-    if(el.browser)refreshBrowser();
-    if(!el.lvlrows)return;
-    bimEnsureBuildings();
-    var h='',i,j;
-    h+='<div class="a3d-lvlrow a3d-siterow" style="background:#20242a;cursor:default">'+
-      '<span class="a3d-lvlnm" style="opacity:.7">Site</span>'+
-      '<input type="text" data-sitef="name" value="'+bimEsc(A3D.site.name)+'" title="Site name" style="flex:1 1 auto">'+
-      '</div>';
-    for(i=0;i<A3D.buildings.length;i++){
-      var bd=A3D.buildings[i];
-      h+='<div class="a3d-lvlrow a3d-bldrow'+(A3D.activeBuilding===bd.id?' active':'')+'" data-a3dbldg="'+bd.id+'">'+
-        '<input type="text" class="a3d-bldnm" data-bldf="name" data-bldid="'+bd.id+'" value="'+bimEsc(bd.name)+'" title="Building name">'+
-        '<button class="a3d-lvldel" data-blddel="'+bd.id+'" title="Delete building">\u00d7</button></div>';
-      for(j=0;j<A3D.levels.length;j++){
-        var lv=A3D.levels[j];
-        if(lv.buildingId!==bd.id)continue;
-        h+='<div class="a3d-lvlrow a3d-lvlsub'+(A3D.activeLevel===lv.id?' active':'')+'" data-a3dlvl="'+lv.id+'">'+
-          '<span class="a3d-lvlnm" title="'+bimEsc(lv.name)+'">'+bimEsc(lv.name)+'</span>'+
-          '<input type="number" step="any" data-lvlf="elev" data-lvlid="'+lv.id+'" value="'+lv.elev+'" title="Elevation">'+
-          '<input type="number" step="any" min="0.1" data-lvlf="height" data-lvlid="'+lv.id+'" value="'+lv.height+'" title="Level height">'+
-          '<button class="a3d-lvldel" data-lvldel="'+lv.id+'" title="Delete level">\u00d7</button></div>';
-      }
-    }
-    h+='<div class="a3d-lvlrow" style="background:#20242a;cursor:default">'+
-      '<span class="a3d-lvlnm" style="opacity:.7">Grids ('+A3D.grids.length+')</span></div>';
-    for(i=0;i<A3D.grids.length;i++){
-      var gd=A3D.grids[i];
-      h+='<div class="a3d-lvlrow'+(A3D.selGrid===gd.id&&!A3D.sel?' active':'')+'" data-a3dgrid="'+gd.id+'">'+   /* __acad3dV98 */
-        '<span class="a3d-lvlnm" title="Grid '+bimEsc(gd.name)+'">Grid '+bimEsc(gd.name)+'</span>'+
-        '<button class="a3d-lvldel" data-griddel="'+gd.id+'" title="Delete grid">\u00d7</button></div>';
-    }
-    bimRenderInto(el.lvlrows,h);   /* __acad3dV118 */
-  }
+
 export {
-  addClassification, bimClassificationInUseCount, openClassificationDlg, refreshLevels, removeClassification,
+  addClassification, bimClassificationInUseCount, openClassificationDlg, removeClassification,
   setObjectClassification, updateClassification
 };

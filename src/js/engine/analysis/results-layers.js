@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimTerrainTin } from '../terrain/terrain-tin.js';
 import { bimTerrainBands } from '../terrain/breaklines.js';
@@ -18,9 +19,8 @@ import { bimTlDataOk } from '../site-tools/grid.js';
 import { bimTlImage, bimTlLayerRerun, bimTlStale } from '../site-tools/tools.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV148: results as layers =================
      A result kept as a layer. Sun hours and rain are kept as they were when run -- their picture is

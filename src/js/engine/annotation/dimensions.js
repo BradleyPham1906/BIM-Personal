@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimDrawLinearDim, bimDrawOrdinateDim, bimTextStyle } from './dim-tools.js';
@@ -6,11 +7,11 @@ import { bimLayerAlpha, bimLayerShown } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimAnnotationVisible, bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV13: Annotation (linear dimensions, text labels) + PNG/PDF export ----
   // ---- __acad3dV25: angular / radius / diameter dimensions + leaders. All stored as t:'dim'

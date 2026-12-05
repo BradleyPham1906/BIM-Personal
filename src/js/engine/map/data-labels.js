@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import { bimDgDrawText } from '../site-analysis/model-layers.js';
 import { toScreen } from '../io/import-entry.js';
@@ -6,7 +7,6 @@ import { bimDataMask } from './data-filter-ui.js';
 import { bimCakeLift } from './layer-cake.js';
 import { bimDataFeats, bimDataList } from './data-layers.js';
 import { bimDataModel } from './find-open-data.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 
   /* ================= __acad3dV173b: a data layer's labels =================

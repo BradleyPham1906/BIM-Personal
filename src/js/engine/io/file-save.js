@@ -1,4 +1,5 @@
 import { A3D, A3D_DOCS, A3D_NO_STORAGE } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import {
   A3D_PERSIST, bimAskPersist, bimBuildProjectEnvelope, bimFileStem, bimImportProjectFile, bimOpenProjectPicker
@@ -6,7 +7,6 @@ import {
 import { A3D_REV } from '../core/objects-save.js';
 import { A3D_STORE, bimIdbDel, bimIdbGet, bimIdbPut } from '../core/idb-store.js';
 import { bimDocEntry, bimDocName, bimDocsSave } from '../ui/project-tabs.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
 
   /* ================= __acad3dV172g: files as the real save =================

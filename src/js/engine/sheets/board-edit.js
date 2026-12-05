@@ -1,11 +1,11 @@
+import { a3dToast } from '../core/app-util.js';
 import { A3D_SNAP, pushUndo } from '../drawing/plan-mode-sketch.js';
 import {
   A3D_CLB, bimClbClose, bimClbE, bimClbEl, bimClbOpen, bimClbTipHide
 } from '../site-analysis/climate-board.js';
 import { BIM_LB_COND } from '../ladybug/figures.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
-import { A3D_REV } from '../core/objects-save.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { A3D_REV, saveSoon } from '../core/objects-save.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimBoardById, bimPresData, bimPresIndex, bimPresOpenBoard, bimPresSeq } from './boards.js';
 import {
@@ -17,7 +17,6 @@ import { bimBobSync } from './board-objects.js';
 import { bimBdeDrawMenu, bimBdeEsc, bimBdeWire } from './board-design-edit.js';
 import { bimBdePageDlg } from './board-design-tools.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV172b: Edit, on a board =================
      The board's own Edit. A figure moves by its handle or its body and sizes by its corner, and the

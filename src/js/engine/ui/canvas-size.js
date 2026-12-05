@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import {
   bimSyncStatusBar, doRedo, doUndo, selSketch, syncSnapPill, toggleFlat
@@ -6,10 +7,9 @@ import {
 import { finishCircle, finishPoly, finishRect, startSketch } from '../drawing/command-ending.js';
 import { doPad, doPocket } from '../drawing/point-node.js';
 import {
-  addLevel, bimGetActiveLevel, bimSyncActiveGlobal, setActiveLevel
+  addLevel, bimGetActiveLevel, bimSyncActiveGlobal, refreshLevels, setActiveLevel
 } from '../bim/levels-walls-floors.js';
 import { bimObjectsOnLevel, bimShiftLevelContents } from '../bim/level-datum.js';
-import { refreshLevels } from '../bim/classification.js';
 import { bimAddGrid, bimGridNextName, bimGridSnapPoints, bimSegIntersect } from '../bim/structural-grids.js';
 import { bimRightWire } from '../history/branches-merge.js';
 import { bimRemoveGrid } from '../site/alignment-profile.js';
@@ -34,13 +34,13 @@ import { bimShellOverlay } from '../assets/library-drag.js';
 import {
   bimBuildShell, bimShellDockW, bimTPalPlace, bimTPalSync, bimWatchShell, fitScene
 } from './tool-palette.js';
-import { add3d, del3d } from '../core/objects-save.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { add3d, del3d, saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimBuildBeamSchedule } from '../bim/usages-live-areas.js';
 import { A3D_VIEW, bimActivateView } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { openDlg } from './touch-input.js';
-import { a3dToast, doBool, objById } from '../bim/csg-booleans.js';
+import { doBool } from '../bim/csg-booleans.js';
 import { bimBuildDock } from './discipline-tabs.js';
 import { bimDockApply, bimUiApply } from './revit-dock.js';
 import { bimBindDock } from './dock-tooltips.js';

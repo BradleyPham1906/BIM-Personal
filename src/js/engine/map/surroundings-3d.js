@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimAddPoint } from '../drawing/point-node.js';
@@ -21,11 +22,10 @@ import {
 import { bimCtxPairParts, bimOsmPartRange } from './lod-solids.js';
 import { bimOsmRoof, bimRoofCountText } from './lod2-roofs.js';
 import { bimCtxStand, paint } from './terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimShadowGround } from '../site/shadows.js';
 import { bimEntCrownRatio, bimEntLeafOf, bimEntTreeMesh } from '../assets/scale-assets.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV157: the surroundings in 3D =================
      A road, a railway or a runway keeps its centre line, the element; its surface is that

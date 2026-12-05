@@ -1,14 +1,15 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { UNDO_STACK, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { paint } from '../map/terrain-3d.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { A3D_FAMLIB, bimAssetKind, bimFamilyLibraryGet, bimSaveFamilyLibrary } from './family-library.js';
 import { bimRecsThumb } from './scale-assets.js';
 import { bimInsertBlock, refreshFamilyPanel } from './blocks.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV265: the block editor (BEDIT, BCLOSE) =================
      AutoCAD's BEDIT: a block's definition opened for editing, and BCLOSE saving it, which redefines every insert of it.

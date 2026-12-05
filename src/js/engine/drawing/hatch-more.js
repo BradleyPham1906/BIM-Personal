@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimEnterDraftingMode, bimObjOffset, pushUndo } from './plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
@@ -8,11 +9,10 @@ import { paint } from '../map/terrain-3d.js';
 import { bimBulgedArea, bimFlattenPoly, bimHasBulge } from './arc-storage.js';
 import { bimAddHatch, bimHatchOutline, bimIsHatch } from './hatch.js';
 import { bimCircleSketch } from './curve-walking.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV265: hatch holes, DONUT and WIPEOUT =================
      A hatch may now have holes (o.holes: [{pts, bulges}]), filled even-odd, as AutoCAD fills a hatch with islands: a

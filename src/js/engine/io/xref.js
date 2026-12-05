@@ -1,14 +1,14 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { dxfTextFromBytes } from './dxf-entities.js';
 import { bimImportDXF } from './import-dxf.js';
 import { bimImportDWG } from './dwg-io.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV265: external references (XATTACH, XREF) =================
      AutoCAD's XATTACH: another drawing shown in this one for reference, not merged into it. Here a DXF or DWG is read by

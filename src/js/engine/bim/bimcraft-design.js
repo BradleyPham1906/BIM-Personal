@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { doRedo, doUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimLbBase } from '../ladybug/runtime.js';
@@ -8,7 +9,6 @@ import {
 } from './bimcraft-design-tools.js';
 import { bimDsnDataSide, bimDsnTypeOptions } from './bimcraft-design-data.js';
 import { bimBldBytes, bimBldCommit } from './bim-model.js';
-import { a3dToast } from './csg-booleans.js';
 
 /* ================= __acad3dV308: DESIGN, building design on BimCraft's authoring core =================
    The owner, 2026-11-28: "we need to update to bridge the gap for BIM design features like revit ... copy their code,

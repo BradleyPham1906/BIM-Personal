@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { faceNormal, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { earClip, sketchCCW } from '../drawing/drawing-input.js';
@@ -13,9 +14,8 @@ import { bimCtxDatum } from './site-context.js';
 import { bimLodBuildings, bimLodOf, bimSolidCheck } from './lod-solids.js';
 import { paint } from './terrain-3d.js';
 import { fitScene } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV139: CityJSON =================
      CityGML's JSON form (cityjson.org, 2.0): vertices once, as integers with a scale and a translate;

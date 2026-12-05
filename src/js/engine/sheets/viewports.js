@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { A3D_SNAP, bimSyncStatusHint, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimIsPoint, bimPointMarkerSegs } from '../drawing/point-node.js';
@@ -23,8 +24,8 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimHatchGraphics, bimHatchOutline, bimIsHatch } from '../drawing/hatch.js';
 import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
-import { saveSoon } from '../bim/region-regenerate.js';
 import { bimActivateView, bimObjectLevelId } from '../views/saved-views.js';
 import {
   SHEET_EXPORT_PXMM, SHEET_NEW_SIZE, SHEET_PREVIEW_PXMM, SHEET_SCALES, SHEET_SIZES, bimAddSheet,
@@ -44,7 +45,6 @@ import {
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { refreshBrowser } from './presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV116: model space through a viewport =================
      AutoCAD's MSPACE and Revit's Activate View. Double-click a viewport and it becomes a window onto

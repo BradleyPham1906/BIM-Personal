@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { bimRoomTagLayout } from '../bim/room-tags.js';
 import { bimDimKind } from './dimensions.js';
@@ -9,7 +10,6 @@ import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
 import { bimAnnotationVisible, bimObjectVisibleOnLevel } from '../views/saved-views.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV98: the pick shape of an annotation =================

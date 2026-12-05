@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { TYPES, camVecs, mergePrm, validatePrm } from '../core/mesh-primitives.js';
 import {
   A3D_SNAP, A3D_TYPING, bimCommitTypedLength, bimSyncStatusHint, doRedo, doUndo, syncSnapPill, toggleFlat
@@ -7,7 +8,7 @@ import { bimEndSketch } from '../drawing/command-ending.js';
 import {
   BIM_COORD_TOOLS, bimCommitTypedPoint, bimFinishCurrent, bimRepeatLastCommand, bimSketchKeyFor, onHover
 } from '../drawing/drawing-input.js';
-import { refreshLevels } from '../bim/classification.js';
+import { refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimFileNotWork, bimFileOpen, bimFileSave } from '../io/file-save.js';
 import { bimClbKey } from '../site-analysis/climate-board.js';
@@ -27,13 +28,11 @@ import { bimTogglePolar } from '../drawing/object-snaps.js';
 import { bimNudgeObject } from '../editing/modify-toolbox.js';
 import { bimAssetDragCancel } from '../assets/library-drag.js';
 import { bimExitSection } from '../views/section-tool.js';
-import { add3d } from '../core/objects-save.js';
+import { add3d, saveSoon } from '../core/objects-save.js';
 import { bimStartShowing } from './project-tabs.js';
-import { saveSoon } from '../bim/region-regenerate.js';
 import { A3D_SLIDESHOW, bimSheetOnScreen, bimSlideshowKey } from '../sheets/present.js';
 import { bimKeyForControl, bimSheetKey } from '../sheets/viewports.js';
 import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV8: Touch input (single-finger nav/select/move, long-press marquee, two-finger pinch/pan, touch-aim sketch placement) ----
   var BIM_IS_TOUCH=(('ontouchstart' in window)||(navigator.maxTouchPoints>0));

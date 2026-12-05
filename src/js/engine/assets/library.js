@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { meshOf } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
@@ -16,8 +17,8 @@ import {
 } from '../annotation/annotation-overlay.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimTemplateUse, openSaveTemplateDlg } from './templates.js';
-import { saveSoon } from '../bim/region-regenerate.js';
 import {
   A3D_ASSET_BUILTINS, bimAssetKind, bimFamilyLibraryGet, bimFamilyLibraryRemove, bimLibEntries
 } from './family-library.js';
@@ -26,7 +27,7 @@ import {
 } from './scale-assets.js';
 import { bimInsertBlock, bimPlaceFamilyInstance, openSaveBlockDlg, refreshFamilyPanel } from './blocks.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, groundPoint, objById } from '../bim/csg-booleans.js';
+import { groundPoint } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV124: the Assets library =================
      The owner, in V119: Assets "should be blocks templates premade for easy drag and drop into the

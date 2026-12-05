@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import {
   bimEnterDraftingMode, bimObjOffset, bimSyncStatusHint, pushUndo
 } from '../drawing/plan-mode-sketch.js';
@@ -9,11 +10,10 @@ import { bimLayerAlpha, bimLayerShown } from '../layers/layer-rules.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimInteriorPoint } from './region-dependents.js';
-import { saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from './csg-booleans.js';
 
   /* ================= __acad3dV101: room tags ================= */
   /* A room's own label, for every place that writes one (plan exports). LOCAL coordinates, like

@@ -5,7 +5,7 @@ import {
 } from './bimcraft-design.js';
 import { bimDsnDataAct } from './bimcraft-design-data.js';
 import { A3D_BLD } from './bim-model.js';
-import { saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimBoardById, bimPresData } from '../sheets/boards.js';
 import { bimBrdNew } from '../sheets/board-edit.js';
 import { bimBimgAdd } from '../sheets/board-images.js';

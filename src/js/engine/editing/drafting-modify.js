@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { UNDO_STACK, bimEnterDraftingMode, bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimBuildWallGeometry, bimCarryBim, bimIsLocked } from '../bim/import-compliance.js';
@@ -11,11 +12,11 @@ import { bimDuplicateObject } from './selection-tools.js';
 import { applyMergeWalls } from './precision-editing.js';
 import { bimAfterSketchEdit, bimAfterWallRebuild, bimPropagateFrom } from '../bim/region-dependents.js';
 import { BIM_BULGE_EPS, bimBulgeAt } from '../drawing/arc-storage.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimRelinkCopies, bimRelinkNote } from '../assets/blocks.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV250: AutoCAD's modify commands (D2) =================
      MOVE, COPY, STRETCH, EXPLODE, JOIN (polylines), OVERKILL, DRAWORDER and MATCHPROP, by

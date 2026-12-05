@@ -1,4 +1,5 @@
 import { A3D, A3D_MATERIAL_LIBRARY, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { sketchCCW } from '../drawing/drawing-input.js';
 import { BIM_PROFILE_SHAPES, bimBuildBeamGeometry } from './section-profiles.js';
@@ -10,11 +11,10 @@ import { bimMeshClosureCheck } from './stairs.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimAfterWallRebuild } from './region-dependents.js';
-import { saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimMatLibrary } from '../assets/material-cards.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from './csg-booleans.js';
 
   // ---- __acad3dV38: Type / instance parameters -- the core BIM data model gap. In Revit a Wall
   // Type ("Generic - 300mm") governs many instances: change the type's thickness and every wall

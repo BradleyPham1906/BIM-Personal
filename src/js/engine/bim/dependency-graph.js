@@ -1,11 +1,11 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimIsFooting } from './footings.js';
 import { bimFindType } from './type-instance-params.js';
 import { bimCutOpeningsIntoWall, bimOpeningSpecsFor } from './columns-openings.js';
 import { bimIsRegionDep } from './region-dependents.js';
 import { bimLevelName } from '../views/schedules.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
-import { a3dToast, objById } from './csg-booleans.js';
 
   // ---- __acad3dV50: Parametric dependency graph ------------------------------------------
   // Every parametric relationship in this model used to propagate through hand-written code at

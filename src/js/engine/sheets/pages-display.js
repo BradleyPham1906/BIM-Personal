@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimSyncStatusHint } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_REV } from '../core/objects-save.js';
@@ -9,7 +10,6 @@ import {
 } from './sheets.js';
 import { bimSheetOnScreen } from './present.js';
 import { bimPresThumbsQueue } from './presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 import { bimDevicePixelRatio } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV122: the Pages display =================

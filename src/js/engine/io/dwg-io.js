@@ -1,3 +1,4 @@
+import { a3dToast } from '../core/app-util.js';
 import { bimPatternDef } from '../bim/type-instance-params.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from './project-file.js';
@@ -8,7 +9,6 @@ import {
   dxfSplinePts, dxfTextPlain, dxfXform
 } from './dxf-entities.js';
 import { DXF_UNIT_SCALE, bimImportParsed, dxfAciToHex, dxfParse } from './import-dxf.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV252: DWG open and save, through cc-dwg =================
      The owner's approval, 2026-11-22: "yes". cc-dwg is BimCraft's own DWG library (Apache-2.0,

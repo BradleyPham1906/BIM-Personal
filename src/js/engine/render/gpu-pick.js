@@ -1,8 +1,8 @@
 import { A3D, el } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { A3D_GL, bimGlCompile, bimGlProjMatrix, bimGlViewMatrix } from './webgl.js';
 import { BIM_GB_TEXW, bimGbInit, bimGbPrepare } from './gpu-batches.js';
-import { objById } from '../bim/csg-booleans.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV156: a click picked by the GPU =================

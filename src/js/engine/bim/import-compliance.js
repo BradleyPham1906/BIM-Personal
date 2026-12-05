@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { sketchCCW } from '../drawing/drawing-input.js';
 import { bimOffsetRing } from './section-profiles.js';
@@ -7,9 +8,9 @@ import { bimAlignOffsets } from './footings.js';
 import { bimEnsureTypes } from './type-instance-params.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFlattenPoly, bimHasBulge } from '../drawing/arc-storage.js';
-import { refreshHud, saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from './region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from './csg-booleans.js';
 
   // ---- __acad3dV11: BIM import compliance -- object lock/pin, and recovering full parametric
   // wall data (centerline/thickness/align) from a simple rectangular imported profile so an

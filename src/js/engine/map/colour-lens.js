@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { TYPES, meshOf } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { BIM_SCHEME_COLS } from '../bim/room-colour-fill.js';
@@ -13,9 +14,8 @@ import { bimDataPasses } from './data-filter-ui.js';
 import { bimDataFeats, bimDataList } from './data-layers.js';
 import { paint } from './terrain-3d.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimUsageById } from '../bim/usages-live-areas.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV136: the colour-by-property lens ================= */
   var BIM_LENS_BY=['usage','level','type','layer','material','height','prop'];

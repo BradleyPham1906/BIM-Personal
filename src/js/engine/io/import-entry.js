@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { selSketch } from '../drawing/plan-mode-sketch.js';
 import { doPad, doPocket } from '../drawing/point-node.js';
 import { bimLandXmlImport } from '../terrain/breaklines.js';
@@ -15,7 +16,6 @@ import { bimImportGLTF } from './gltf.js';
 import { bimImportIFCFull } from './ifc-full.js';
 import { bimCityJsonFile } from '../map/cityjson.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- Unified import entry point ----
   function bimHandleImportFile(file){

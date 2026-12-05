@@ -1,42 +1,15 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { TYPES, camVecs, faceNormal, meshOf, vcross, vdot, vsub } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { paint } from '../map/terrain-3d.js';
-import { refreshHud, saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from './region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   // ---- __acad3dV3: CSG solid booleans + pair selection + drag-move ----
   var CSG_EPS=1e-5;
-  /* __acad3dV114: published for the chrome outside this engine -- the quick-access bar, the command
-     palette, the project tabs and the Start page all toast through it (V120). */
-  window.__a3dToast=function(m){return a3dToast(m);};
-  function a3dToast(msg){
-    try{
-      var tx=document.getElementById('a3d-toast');
-      if(!tx){
-        tx=document.createElement('div');
-        tx.id='a3d-toast';
-        tx.style.cssText='position:fixed;left:calc((100vw + var(--a3d-left-w,0px)) / 2);transform:translateX(-50%);top:108px;max-width:min(560px,calc(100vw - 32px));background:#1f2733;color:#dfe7f1;border:1px solid #3b4a5e;border-radius:6px;padding:8px 14px;font-size:12px;z-index:99990;opacity:0;transition:opacity .25s;pointer-events:none;';
-        /* __acad3dV199: at the top of the drawing area, under its header: at the bottom it covered the tool bar and the
-           status bar (SNAP on a phone) */
-        /* __acad3dV115: on the page, not inside the drawing area: the Start page sits above the
-           drawing area, and a message about what just happened there has to be seen */
-        document.body.appendChild(tx);
-      }
-      /* __acad3dV99: toasts raised in the same turn stack, so a consequence is not hidden
-         by the summary of the action that caused it */
-      if(a3dToast._same&&tx.textContent){
-        var lines=(tx.textContent+'\n'+msg).split('\n');
-        tx.textContent=lines.slice(Math.max(0,lines.length-4)).join('\n');
-      }else tx.textContent=msg;
-      tx.style.whiteSpace='pre-line';
-      if(!a3dToast._same){a3dToast._same=true;setTimeout(function(){a3dToast._same=false;},0);}
-      tx.style.opacity='1';
-      if(a3dToast._t)clearTimeout(a3dToast._t);
-      a3dToast._t=setTimeout(function(){tx.style.opacity='0';},2600);
-    }catch(e2){}
-  }
   function planeOf(v){var n=faceNormal(v);return {n:n,w:vdot(n,v[0])};}
   function cpoly(v,pl){return {v:v,p:pl||planeOf(v)};}
   function cflip(p){
@@ -191,11 +164,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return {v:verts,f:faces};
   }
   var BOOLNAMES={union:'Union',cut:'Cut',isect:'Intersect'};
-  function objById(id){
-    var i;
-    for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===id)return A3D.objs[i];
-    return null;
-  }
   function csgUnion(ap,bp){var a=new CNode(ap),b=new CNode(bp);a.clipTo(b);b.clipTo(a);b.invert();b.clipTo(a);b.invert();a.build(b.all());return a.all();}
   function csgSubtract(ap,bp){var a=new CNode(ap),b=new CNode(bp);a.invert();a.clipTo(b);b.clipTo(a);b.invert();b.clipTo(a);b.invert();a.build(b.all());a.invert();return a.all();}
   function csgIntersect(ap,bp){var a=new CNode(ap),b=new CNode(bp);a.invert();b.clipTo(a);b.invert();a.clipTo(b);b.clipTo(a);a.build(b.all());a.invert();return a.all();}
@@ -247,4 +215,4 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(t<=0)return null;
     return [V.eye[0]+dir[0]*t,y0,V.eye[2]+dir[2]*t];
   }
-export { a3dToast, csgSubtract, doBool, groundPoint, meshPolys, objById, polysToMesh };
+export { csgSubtract, doBool, groundPoint, meshPolys, polysToMesh };

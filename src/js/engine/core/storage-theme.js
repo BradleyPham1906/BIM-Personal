@@ -1,5 +1,5 @@
 import { A3D_NO_STORAGE } from './state.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { a3dToast } from './app-util.js';
 
   /* ================= __acad3dV121b: the old canvas's saved data, cleared =================
      The old canvas this file grew from kept its board, its predecessor's board, and the 2D wire

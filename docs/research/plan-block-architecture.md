@@ -48,6 +48,9 @@ when it cannot read a file). The overlaps, the same feature in different domains
 ## Decisions for the owner
 
 - **D1 (made by default):** `ifc.read`: That Open first, cc-ifc as its fallback, as the app does now.
+  The owner, 2026-12-05: cc-ifc retired, That Open alone (`plan-building-handover.md`, V334).
+- **D3 (the owner, 2026-12-05):** walls, rooms and grids are BimCraft's in every domain, not only the building; the
+  app's own go (`plan-building-handover.md`). IfcOpenShell is removed; BimCraft writes the building's IFC.
 - **D2 (the owner, 2026-11-30: "yup that looks good on what u proposed, as long as they not colliding, each has each
   purpose, as they were designed for"):** the building is BimCraft's, the site the app's, Review That Open's. Done in
   V327: the app's building tools (wall, door, window, column, floor, roof, ceiling, stair, room, tag room, level, beam,
@@ -69,6 +72,13 @@ when it cannot read a file). The overlaps, the same feature in different domains
   `level.changed` (refreshLevels), `building.changed` (bimBldCommit), `mode.changed` (the BIM mode opened or left).
 - **D (done, V327):** the overlaps the owner retired (D2) leave the interface: the app's building tools hand off.
 - **E (the pipeline for a new repo):**
+  0. **The overlap read, before its research is approved** (the owner, 2026-12-05: "yes"; `duplication-audit.md`
+     section 8): every user-facing capability of the candidate, from its own commands and menus, matched against the
+     app and every block already in, at the function level, with evidence; written as manifest lines, all of them;
+     a verdict per capability (the newcomer wins, the existing one wins, or not used), the owner's; the size it adds
+     and which of its engines repeat ones already shipped (IFC, OpenCASCADE, three.js, geometry). Every way of starting
+     a tool (ribbon, typed, palette, dock, touch) goes through the hub. The manifests are to carry the app's CAD, site
+     and analysis capabilities too, so `hubOverlaps` sees what a newcomer repeats.
   1. Its licence is one the library rule allows (CLAUDE.md, Third-party libraries); the owner approves it after a
      research note.
   2. Pinned and vendored under `runtime/` (MANIFEST.json, `tools/check_runtime.py`), loaded on demand.

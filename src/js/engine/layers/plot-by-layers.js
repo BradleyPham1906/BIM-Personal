@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimIsPoint, bimPointMarkerSegs } from '../drawing/point-node.js';
 import { bimFormatBearing } from '../survey/survey-arithmetic.js';
 import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
@@ -18,7 +19,6 @@ import { bimLinetypeDef } from './select-change.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimHatchGraphics, bimHatchOutline, bimIsHatch } from '../drawing/hatch.js';
 import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV121: a plot, by the layers =================
      A plot leaves out a layer that is off, frozen or set not to plot, does not fade a locked layer,

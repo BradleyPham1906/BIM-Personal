@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimUndoHold, pushUndo, setBimUndoHold } from '../drawing/plan-mode-sketch.js';
 import { updateLevel } from '../bim/level-datum.js';
 import { A3D_SUNX, bimSunNum, bimSunSettings } from '../site/sun-position.js';
@@ -38,8 +39,7 @@ import { shade } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellDrawer, bimShellOverlay } from '../assets/library-drag.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV171b: the analysis workspace =================
      docs/research/research-analysis-workspace.md. The site analysis is a place one goes into and leaves, as archiMap's

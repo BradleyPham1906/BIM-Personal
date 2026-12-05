@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLayerOf } from './layer-rules.js';
 import { A3D_LY, bimLyRowHtml } from './layers-panel.js';
@@ -9,8 +10,7 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { bimMapHost } from '../map/map-tiles.js';
 import { A3D_DATA, bimDataById, bimDataList } from '../map/data-layers.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
 
   /* ================= __acad3dV173c: Layers, listed by drawing order, source or selection =================

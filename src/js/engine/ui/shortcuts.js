@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimThemeStore } from '../core/storage-theme.js';
 import { A3D_SNAP, bimSyncPresentPill } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
@@ -10,10 +11,9 @@ import { bimStartZoomWindow } from './zoom-window-save-image.js';
 import { A3D_FACE_GESTURES, A3D_FACE_KEYS } from '../editing/faces-push-pull.js';
 import { bimZoomToSelection } from './chrome-framing.js';
 import { fitScene } from './tool-palette.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { A3D_PAGEVIEW_KEYS } from '../sheets/pages-display.js';
 import { A3D_SHOW_KEYS } from '../sheets/present.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 import {
   A3DR_TABS, A3D_DISCIPLINES, A3D_DISC_CUR, a3drIcon, a3drIsUnimpl, a3drLabel, a3drTabGroups, bimDockPins,
   bimToggleDockPin

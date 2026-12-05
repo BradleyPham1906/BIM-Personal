@@ -1,11 +1,12 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { paint } from '../map/terrain-3d.js';
 import { fitScene } from '../ui/tool-palette.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV270: IGES import, through occt-import-js =================
      The owner's approval, 2026-11-22: "Yes". occt-import-js 0.0.23 (LGPL-2.1) is OpenCASCADE's IGES reader as

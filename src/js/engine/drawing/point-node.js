@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import {
   bimEnterDraftingMode, bimObjOffset, bimSyncStatusHint, objBBox, pushUndo
 } from './plan-mode-sketch.js';
@@ -18,10 +19,11 @@ import { bimAddHatch, bimHatchArea, bimIsHatch } from './hatch.js';
 import { BIM_CLINE_MODES, BIM_CLINE_MODE_ORDER, bimClineDir } from './construction-lines.js';
 import { bimTraceBoundary } from './planar-arrangement.js';
 import { bimDividePoints, bimMeasurePoints } from './curve-walking.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, csgSubtract, meshPolys, objById, polysToMesh } from '../bim/csg-booleans.js';
+import { csgSubtract, meshPolys, polysToMesh } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV93: the POINT node ================= */
   var BIM_POINT_MARK=0.15;          /* half-length of the marker cross, in model units */

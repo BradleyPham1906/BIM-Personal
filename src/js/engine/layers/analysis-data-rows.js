@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { BIM_ASPECT, BIM_ELEV_COLS, BIM_SLOPE_COLS } from '../terrain/breaklines.js';
 import { BIM_CUTFILL_COLS, bimBandsOf } from '../terrain/grading.js';
@@ -27,10 +28,9 @@ import { bimCakeSet } from '../map/layer-cake.js';
 import { A3D_DATA, bimDataById, bimDataFeats, bimDataList } from '../map/data-layers.js';
 import { bimDataOpacity, bimDataRemove, bimDataSet } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { A3D_BDE, bimBdeSelect } from '../sheets/board-design-edit.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV148: Analysis and Data, in Layers =================
      A row's key is its section and its id: res:<id> a result layer, data:<id> a data layer. */

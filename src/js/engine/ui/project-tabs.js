@@ -2,13 +2,13 @@ import {
   A3D, A3D_BOOT_DOC, A3D_BOOT_V2, A3D_DOCS, A3D_DOCS_KEY, A3D_DOC_PREFIX, A3D_DOC_RT, A3D_INDEX_KEY,
   A3D_NO_STORAGE, A3D_PROJECT_DEFAULTS, LSK, bimApplyStoredState
 } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import {
   A3D_TYPING, REDO_STACK, UNDO_STACK, bimSyncStatusBar, setREDO_STACK, setUNDO_STACK, setUndoSuspend
 } from '../drawing/plan-mode-sketch.js';
 import { bimEndSketch } from '../drawing/command-ending.js';
-import { bimSyncActiveGlobal } from '../bim/levels-walls-floors.js';
+import { bimSyncActiveGlobal, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
-import { refreshLevels } from '../bim/classification.js';
 import { bimEnsureTypes } from '../bim/type-instance-params.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -28,7 +28,6 @@ import {
 import { bimCloseSheetView } from '../sheets/present.js';
 import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from './touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV115: projects side by side =================
      AutoCAD's file tabs and Revit's open projects: several projects open at once, each its own

@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import {
   A3D_TYPING, bimClinesOnPlane, bimEnterDraftingMode, bimObjOffset, pushUndo
@@ -159,7 +160,8 @@ import {
 import {
   bimClipMeshToPlane, bimComputeSectionCuts, bimEnterSection, bimExitSection, bimFlipSection
 } from '../views/section-tool.js';
-import { bimRegenerateRegions, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { bimRegenerateRegions } from '../bim/region-regenerate.js';
 import { bimBuildRoomSchedule, bimWallLength } from '../views/schedules.js';
 import { bimBuildDoorSchedule, bimBuildWallSchedule } from '../bim/usages-live-areas.js';
 import { bimScheduleToCSV } from '../structure/analysis-properties.js';
@@ -171,7 +173,6 @@ import { bimActivateView, bimCaptureView, bimToggleLevelFilter } from '../views/
 import { bimKeyForControl } from '../sheets/viewports.js';
 import { drag, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimTouchDist, bimTouchFakeEvent, bimTouchMid } from '../ui/touch-input.js';
-import { objById } from '../bim/csg-booleans.js';
 import { bimLoadUIPanelPrefs, bimSetUIPanelVisible } from '../ui/build-ui.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 

@@ -1,4 +1,5 @@
 import { A3D, SCALE, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { mergePrm, meshMinY, meshOf, validatePrm } from '../core/mesh-primitives.js';
 import {
   A3D_SNAP, PILL_GRID, PILL_ORBIT, PILL_ORTHO, PILL_PAN, PILL_PLAY, PILL_SNAP, PILL_STOP, bimStatusHover,
@@ -73,7 +74,8 @@ import { bimDeleteSketchConstraint } from '../drawing/sketch-constraints.js';
 import { syncLinkedClones } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
 import { bimCleanShell, bimShellDrawer, bimShellOverlay } from '../assets/library-drag.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import {
   SCHEDULE_DEFS, bimExportScheduleCSV, bimLoadDraftInput, bimStructPropChange, bimStructPropClick,
   bimSyncScheduleCats, refreshSchedule
@@ -98,7 +100,6 @@ import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
 import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 import { size } from './canvas-size.js';
 
   // ---- __acad3dV20: UI panel visibility dropdown, matching the "show/hide panels" convention

@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { UNDO_STACK, bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimCreateTextLabel } from '../annotation/dimensions.js';
@@ -6,9 +7,8 @@ import { bimTextStyle } from '../annotation/dim-tools.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV260: block attributes (ATTDEF, ATTEDIT) =================
      AutoCAD's attributes: data a block carries in text, asked for when it is inserted (a title block's sheet number,

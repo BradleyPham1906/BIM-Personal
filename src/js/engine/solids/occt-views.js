@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimCreateTextLabel } from '../annotation/dimensions.js';
@@ -6,10 +7,10 @@ import { bimLayerByName, bimLayerChanged, bimLayerNew } from '../layers/select-c
 import { bimOcctIsSolid, bimOcctShapeAt } from './occt-adapter.js';
 import { bimOcctRun, bimOcctSel } from './occt-tools.js';
 import { paint } from '../map/terrain-3d.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV272: drawing views of solids (AutoCAD's VIEWBASE, FreeCAD's TechDraw) =================
      The selected OpenCASCADE solids projected with OpenCASCADE's exact hidden-line removal (HLRBRep, through

@@ -1,5 +1,5 @@
+import { a3dToast } from '../core/app-util.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV142: the user guide, and versions =================
      The guide is in docs/ beside the app, on the same site (and in the repository, so it opens

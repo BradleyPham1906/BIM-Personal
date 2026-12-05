@@ -1,10 +1,10 @@
 import { A3D_DOCS } from './state.js';
+import { a3dToast } from './app-util.js';
 import { paint } from '../map/terrain-3d.js';
 import { save3d, saveT, setSaveT } from './objects-save.js';
 import { A3D_SPILL, A3D_STORE, bimSpillWhenIdle } from './idb-store.js';
 import { bimDocsNotify, bimLoadProjectRecord, bimProjectLabel } from '../ui/project-tabs.js';
 import { bimProjectRead } from './project-store.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV172f: a project open in one tab opens read-only in a second (D7, the owner's F2) =================
      docs/research/research-local-storage.md, part 13. The tab with a project on screen holds a Web Lock named for it.

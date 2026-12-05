@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import {
   bimGeoCleanProps, bimGeoJsonFeatures, bimGeoParts, bimGeoPositions
 } from '../properties/map-address-site-data.js';
@@ -7,8 +8,7 @@ import { bimMapHost } from './map-tiles.js';
 import { bimCtxArea } from './site-context.js';
 import { bimCtxErr } from './surroundings-3d.js';
 import { paint } from './terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV134: data layers =================
      The public record of a site -- parcels, zoning, flood zones -- from the GIS servers councils and

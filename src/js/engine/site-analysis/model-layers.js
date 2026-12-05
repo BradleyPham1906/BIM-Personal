@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset, bimUndoHold, pushUndo, setBimUndoHold } from '../drawing/plan-mode-sketch.js';
 import { bimSunCalc, bimSunNum, bimSunStudy, bimSunTzAt } from '../site/sun-position.js';
 import { bimLayerAlpha, bimLayerById, bimLayerShown } from '../layers/layer-rules.js';
@@ -20,12 +21,11 @@ import { refreshProps } from './panel.js';
 import { A3D_AW, bimAwInk, bimAwLook } from './analysis-workspace.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import {
   bimFillProjected, bimShadowCasters, bimShadowGround, bimShadowPoint, bimSunVector
 } from '../site/shadows.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
-import { a3dToast, objById } from '../bim/csg-booleans.js';
 
   /* ---- the layers: Site analysis, and one under it for each analysis ---- */
   function bimDgLayerFind(id,name,parentId){

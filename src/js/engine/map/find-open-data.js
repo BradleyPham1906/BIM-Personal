@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLegsFromRing, bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimClosureText, bimNewProperty, bimPropertyGeometry } from '../site/property.js';
@@ -23,10 +24,10 @@ import {
 } from './data-layers.js';
 import { paint } from './terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimShadowGround } from '../site/shadows.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, groundPoint } from '../bim/csg-booleans.js';
+import { groundPoint } from '../bim/csg-booleans.js';
 import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from '../ui/build-ui.js';
 import { cvH } from '../ui/canvas-size.js';
 

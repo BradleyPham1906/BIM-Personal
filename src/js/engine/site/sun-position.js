@@ -1,11 +1,11 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimPropRow, bimPropText } from '../properties/palette.js';
 import { A3D_ANIM, bimAnimLive } from '../site-analysis/motion.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV107: sun position =================
      The NOAA Solar Calculator equations (after Meeus, Astronomical Algorithms) as NOAA's

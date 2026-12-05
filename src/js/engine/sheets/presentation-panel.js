@@ -1,9 +1,10 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { TYPES, camVecs } from '../core/mesh-primitives.js';
 import { bimObjOffset, bimSnapPoint, bimSyncStatusHint, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { skClick } from '../drawing/drawing-input.js';
-import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
-import { bimClassificationInUseCount, refreshLevels } from '../bim/classification.js';
+import { bimGetActiveLevel, refreshLevels } from '../bim/levels-walls-floors.js';
+import { bimClassificationInUseCount } from '../bim/classification.js';
 import { bimGridById, bimPickGrid, bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
 import { bimFileNotWork } from '../io/file-save.js';
@@ -40,8 +41,8 @@ import { setA3D_MATERIALIZED } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
 import { VIEWS, cubeHit, inRect, setView } from '../editing/modify-toolbox.js';
 import { bimCleanShell } from '../assets/library-drag.js';
-import { A3D_REV } from '../core/objects-save.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { A3D_REV, saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { SCHEDULE_DEFS, bimScheduleKeys, refreshSchedule } from '../structure/analysis-properties.js';
 import { bimLibEntries } from '../assets/family-library.js';
 import { A3D_VIEW, bimActivateView } from '../views/saved-views.js';
@@ -61,7 +62,7 @@ import {
   bimPresBoardThumb, bimPresMoveNear, bimPresOpenBoard, bimPresSeq
 } from './boards.js';
 import { bimBoardLabel } from './board-figures.js';
-import { a3dToast, groundPoint, objById } from '../bim/csg-booleans.js';
+import { groundPoint } from '../bim/csg-booleans.js';
 import { A3D_HUB, hubEmit } from '../hub/hub.js';
 import { bimDevicePixelRatio } from '../ui/canvas-size.js';
 

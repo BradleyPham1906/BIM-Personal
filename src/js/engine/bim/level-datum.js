@@ -1,14 +1,16 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
-import { bimSyncActiveGlobal, clampLevelElev, clampLevelHeight } from './levels-walls-floors.js';
-import { refreshLevels } from './classification.js';
+import {
+  bimSyncActiveGlobal, clampLevelElev, clampLevelHeight, refreshLevels
+} from './levels-walls-floors.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPropagateFrom } from './region-dependents.js';
-import { refreshHud, saveSoon } from './region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from './region-regenerate.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast } from './csg-booleans.js';
 
   /* ---------- Phase 42: level-as-datum integrity ----------
      A BIM level is a datum, not a label. Everything hosted on it must follow it when

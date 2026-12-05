@@ -4,7 +4,7 @@ import { A3D_PLOT } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropRow } from '../properties/palette.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 
 /* __acad3dV197: colours by surface kind, in the shaded view and the rendered view alike. The project chooses (View,
    Colours; saved with it as A3D.site.colours): its own colours (the default), Study model or Natural, the owner's two

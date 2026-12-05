@@ -1,10 +1,10 @@
+import { objById } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimIsPoint, bimSketchOutline } from '../drawing/point-node.js';
 import { bimPolyArea } from './rooms.js';
 import { bimGraphRoomSourceId } from './dependency-graph.js';
 import { bimIsRegionDep } from './region-dependents.js';
 import { bimHasBulge } from '../drawing/arc-storage.js';
-import { objById } from './csg-booleans.js';
 
   /* ================= __acad3dV97: the source contract =================
 

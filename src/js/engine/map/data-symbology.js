@@ -1,3 +1,4 @@
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLayersPanelRefresh } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
@@ -7,8 +8,7 @@ import { BIM_RAMPS, BIM_RAMP_ORDER, bimRampColours } from './colour-ramps.js';
 import { BIM_LENS_MAX_ROWS, bimDataLensScale, bimLensRows } from './colour-lens.js';
 import { bimDataById, bimDataFeats } from './data-layers.js';
 import { paint } from './terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
 
   /* ================= __acad3dV173a: a data layer's graduated colours =================

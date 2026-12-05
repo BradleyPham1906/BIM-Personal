@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSunNum, bimSunSettings } from '../site/sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
@@ -12,9 +13,9 @@ import { A3D_GPU } from '../render/webgpu.js';
 import { bimCtxCreditHtml } from './surroundings-3d.js';
 import { bimDataCreditHtml } from './find-open-data.js';
 import { paint } from './terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimShadowGround } from '../site/shadows.js';
-import { a3dToast, groundPoint } from '../bim/csg-booleans.js';
+import { groundPoint } from '../bim/csg-booleans.js';
 import { cvScale } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV132: the map =================

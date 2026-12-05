@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLayerById } from '../layers/layer-rules.js';
 import { bimLayerChanged } from '../layers/select-change.js';
@@ -13,8 +14,7 @@ import { bimTrDemand } from './traffic-demand.js';
 import { bimTrPlan } from './traffic-signals.js';
 import { A3D_TR, BIM_TR_Q, bimTrDeviceQ, bimTrResults, bimTrSettings, bimTrStop } from './traffic-sim.js';
 import { paint } from '../map/terrain-3d.js';
-import { saveSoon } from '../bim/region-regenerate.js';
-import { a3dToast } from '../bim/csg-booleans.js';
+import { saveSoon } from '../core/objects-save.js';
 
   /* ================= __acad3dV171: traffic and people around the site: the analysis =================
      Traffic and people is an analysis of Analyze's Access category, as the movement layers are: its row turns the

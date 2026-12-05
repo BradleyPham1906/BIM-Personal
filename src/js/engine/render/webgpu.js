@@ -1,4 +1,5 @@
 import { A3D, SCALE, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { LIGHT, camVecs } from '../core/mesh-primitives.js';
 import { bimTerrainSuperseded } from '../terrain/grading.js';
 import { A3D_PLOT, bimLayerShown } from '../layers/layer-rules.js';
@@ -14,7 +15,6 @@ import {
 } from '../map/map-tiles.js';
 import { BIM_DRAPE_ZREF, bimDrapeTiles, bimGlRender, bimTerrainMeshData, paint } from '../map/terrain-3d.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV153: the WebGPU engine =================

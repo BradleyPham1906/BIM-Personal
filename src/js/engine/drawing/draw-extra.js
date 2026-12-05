@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimObjOffset } from './plan-mode-sketch.js';
 import { addSketchObj } from './command-ending.js';
 import { bimPolySignedArea } from '../bim/rooms.js';
@@ -9,7 +10,6 @@ import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { BIM_BULGE_EPS, bimBulgeAt } from './arc-storage.js';
 import { bimCircleSketch } from './curve-walking.js';
 import { closeDlg } from '../ui/touch-input.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   /* ================= __acad3dV253: AutoCAD's other draw commands (D3) =================
      CIRCLE's 2P and 3P forms, ELLIPSE (EL) by its axis endpoints and the other half-axis, and REVCLOUD's rectangular

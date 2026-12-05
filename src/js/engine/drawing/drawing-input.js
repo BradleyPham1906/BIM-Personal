@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import {
   A3D_TYPING, SK_TOOLS, bimObjOffset, bimSnapPoint, bimSyncStatusHint, pushUndo
@@ -65,13 +66,14 @@ import {
   bimApplyBreak, bimApplyExtend, bimApplyTrim, openLengthenDlg, openScaleDlg
 } from '../editing/modify-toolbox.js';
 import { bimEnterSection } from '../views/section-tool.js';
-import { refreshHud, saveSoon } from '../bim/region-regenerate.js';
+import { saveSoon } from '../core/objects-save.js';
+import { refreshHud } from '../bim/region-regenerate.js';
 import { bimFamilyLibraryGet } from '../assets/family-library.js';
 import { bimPlaceFamilyInstance } from '../assets/blocks.js';
 import { bimAttdefPlace } from '../assets/block-attribs.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
-import { a3dToast, groundPoint, objById } from '../bim/csg-booleans.js';
+import { groundPoint } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV86: AutoCAD-shaped drawing input =================

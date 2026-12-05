@@ -1,4 +1,5 @@
 import { A3D, el } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimWithPlotPass } from '../layers/plot-by-layers.js';
@@ -7,8 +8,8 @@ import { paint } from '../map/terrain-3d.js';
 import { VIEWS } from '../editing/modify-toolbox.js';
 import { bimWorldBounds } from '../ui/chrome-framing.js';
 import { bimComputeSectionCuts } from '../views/section-tool.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
-import { saveSoon } from '../bim/region-regenerate.js';
 import { SCHEDULE_DEFS, bimFmtScheduleValue, bimScheduleKeys } from '../structure/analysis-properties.js';
 import { A3D_VIEW, bimObjectLevelId, bimSetActiveView } from '../views/saved-views.js';
 import { A3D_PAGES, bimPagesRefresh } from './pages-display.js';
@@ -19,7 +20,6 @@ import { bimLyNextNumber } from './layouts.js';
 import { bimLyNumbers } from './boards.js';
 import { bimPgEnsureSheetSize } from './page-sizes.js';
 import { refreshBrowser } from './presentation-panel.js';
-import { a3dToast } from '../bim/csg-booleans.js';
 
   // ---- __acad3dV44: Sheets (printable layouts). A Sheet is a titled page composing one or more
   // Viewports, each a scaled window onto an existing orthographic Plan/Elevation/Section view (or

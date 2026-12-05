@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimEnsureBuildings } from './building-site-hierarchy.js';
 import {
@@ -9,7 +10,6 @@ import { bimFindWallSegmentAt } from './columns-openings.js';
 import { A3D_CLB, bimClbE } from '../site-analysis/climate-board.js';
 import { BIM_OPENING_REPLACE_TOL } from './dependency-graph.js';
 import { bimUsageById } from './usages-live-areas.js';
-import { objById } from './csg-booleans.js';
 
 
   /* ================= __acad3dV179: Interiors I1 on the live model =================
