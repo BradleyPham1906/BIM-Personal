@@ -28,7 +28,9 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimPdShared()`
+## [x] WO-02 [Cline] `bimPdShared()`
+
+Done outside the gate (arrived with V311, e460198f); the phase's tests pass 3 of 3 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 5 WO-02: the STLRFD codes that PSLRFD also has, sorted (23).
 - **May use:** BIM_PD_PS, BIM_PD_ST (WO-01).
@@ -38,7 +40,9 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimPdStOrder(codes)`
+## [x] WO-03 [Cline] `bimPdStOrder(codes)`
+
+Done outside the gate (arrived with V311, e460198f); the phase's tests pass 3 of 3 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 5 WO-03: {ok: false, why: 'not an STLRFD command: C'} for the first unknown code; else the codes that come before an earlier one's section, as {ok: false, why: "out of the manual's order: A, B"}; else {ok: true}.
 - **May use:** BIM_PD_ST (WO-01).
