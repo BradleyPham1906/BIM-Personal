@@ -142,7 +142,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
   }
   function bimSyncTouchLenInput(){
     if(!el.touchLen)return;
-    var show=BIM_IS_TOUCH&&!!A3D.sk&&(A3D.sk.tool==='poly'||A3D.sk.tool==='wall');
+    var show=BIM_IS_TOUCH&&!!A3D.sk&&A3D.sk.tool==='poly';
     el.touchLen.style.display=show?'flex':'none';
     if(show){
       var hint=el.touchLen.querySelector('.a3d-tl-hint');

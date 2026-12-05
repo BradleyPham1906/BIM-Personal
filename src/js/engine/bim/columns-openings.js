@@ -1,13 +1,11 @@
-import { A3D, el } from '../core/state.js';
+import { A3D } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
+import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimIsPoint } from '../drawing/point-node.js';
-import { bimGetActiveLevel } from './levels-walls-floors.js';
 import { bimProfileProblem, bimSweepMesh } from './section-profiles.js';
 import { bimBuildWallGeometry } from './import-compliance.js';
 import { bimTypeNameOf } from './type-instance-params.js';
-import { buildFloorSolid } from './ceiling-floor-profile.js';
 import { bimMeshClosureCheck } from './stairs.js';
 import { paint } from '../map/terrain-3d.js';
 import { BIM_OPENING_REPLACE_TOL } from './dependency-graph.js';
@@ -16,7 +14,6 @@ import { bimAfterWallRebuild } from './region-dependents.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from './region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { closeDlg } from '../ui/touch-input.js';
 import { csgSubtract, meshPolys, polysToMesh } from './csg-booleans.js';
 
   function bimGetFloorProfile(){
@@ -32,65 +29,6 @@ import { csgSubtract, meshPolys, polysToMesh } from './csg-booleans.js';
       return {pts:sketchCCW(sb.ring),y:sb.y,sourceType:sb.type,sourceId:o.id};
     }
     return null;
-  }
-  function startFloorTool(){
-    // Floor originally required a pre-SELECTED closed wall/sketch, while Room, Ceiling and Roof
-    // all use click-inside-a-boundary. That inconsistency surfaced immediately in real browser
-    // testing (drawing a wall, making a Room, then Floor silently did nothing because the Room
-    // was now the selection). Floor now accepts either: it uses the current selection if that
-    // already yields a valid profile, otherwise it falls back to the same click-inside flow --
-    // which also gives it multi-wall-loop detection for free, via bimFindRoomBoundaryAt.
-    closeDlg();
-    var prof=bimGetFloorProfile();
-    if(prof){openFloorDlg(prof);return;}
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'floor',pts:[],y:lvl.elev,on:null};
-    a3dToast('Floor: click inside an enclosed wall loop or closed sketch on '+lvl.name);
-    paint();
-  }
-  function startColumnTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'column',pts:[],y:lvl.elev,on:null};
-    a3dToast('Column: click a point to place a column on '+lvl.name);
-    paint();
-  }
-  function openColumnDlg(pt,y0){
-    closeDlg();
-    var lvl=bimGetActiveLevel();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Column parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.02" data-a3dp="w" value="0.4"></div>'+
-      '<div class="a3d-dlgrow"><label>Depth</label><input type="number" step="any" min="0.02" data-a3dp="d" value="0.4"></div>'+
-      '<div class="a3d-dlgrow"><label>Height</label><input type="number" step="any" min="0.1" data-a3dp="h" value="'+lvl.height+'"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="w"]'),dI=d.querySelector('[data-a3dp="d"]'),hI=d.querySelector('[data-a3dp="h"]');
-    function submit(){
-      var w=parseFloat(wI.value),dep=parseFloat(dI.value),h=parseFloat(hI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<=0){eb.textContent='Width must be a positive number';return;}
-      if(!isFinite(dep)||dep<=0){eb.textContent='Depth must be a positive number';return;}
-      if(!isFinite(h)||h<=0){eb.textContent='Height must be a positive number';return;}
-      closeDlg();
-      buildColumnSolid(pt,y0,w,dep,h);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    wI.focus();wI.select();
   }
   /* __acad3dV81: rot is the column's orientation about the vertical axis, in radians.
 
@@ -177,18 +115,6 @@ import { csgSubtract, meshPolys, polysToMesh } from './csg-booleans.js';
       if(!best||d<best.d)best={a:a,b:b,t:t,center:[cx,cz],d:d};
     }
     return best;
-  }
-  function bimFindWallNear(xz,y0){
-    var i,o,best=null,bestSeg=null;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(o.t!=='solid'||!o.bim||o.bim.type!=='wall')continue;
-      if(Math.abs(o.bim.baseY-y0)>0.5)continue;
-      var seg=bimFindWallSegmentAt(o,xz);
-      if(seg&&seg.d<1.5&&(!bestSeg||seg.d<bestSeg.d)){bestSeg=seg;best=o;}
-    }
-    if(!best)return null;
-    return {wall:best,seg:bestSeg};
   }
   function bimBuildOpeningBoxPoly(center,dirXZ,width,thickness,sillY,height){
     var nx=-dirXZ[1],nz=dirXZ[0];
@@ -325,86 +251,6 @@ import { csgSubtract, meshPolys, polysToMesh } from './csg-booleans.js';
        the 3D view. */
     return {mesh:res.mesh,center:mine.center,dir:mine.dir,skipped:res.skipped,lost:res.skipped.length};
   }
-  function startDoorTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    A3D.sk={tool:'door',pts:[],y:bimGetActiveLevel().elev,on:null};
-    a3dToast('Door: click a point along an existing wall');
-    paint();
-  }
-  function startWindowTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    A3D.sk={tool:'window',pts:[],y:bimGetActiveLevel().elev,on:null};
-    a3dToast('Window: click a point along an existing wall');
-    paint();
-  }
-  function openDoorDlg(hit,clickXZ){
-    closeDlg();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Door parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.3" data-a3dp="w" value="0.9"></div>'+
-      '<div class="a3d-dlgrow"><label>Height</label><input type="number" step="any" min="0.5" data-a3dp="h" value="2.1"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="w"]'),hI=d.querySelector('[data-a3dp="h"]');
-    function submit(){
-      var w=parseFloat(wI.value),h=parseFloat(hI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<=0){eb.textContent='Width must be a positive number';return;}
-      if(!isFinite(h)||h<=0){eb.textContent='Height must be a positive number';return;}
-      closeDlg();
-      buildDoorOpening(hit.wall,clickXZ,w,h);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    wI.focus();wI.select();
-  }
-  function openWindowDlg(hit,clickXZ){
-    closeDlg();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Window parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.3" data-a3dp="w" value="1.2"></div>'+
-      '<div class="a3d-dlgrow"><label>Height</label><input type="number" step="any" min="0.3" data-a3dp="h" value="1.2"></div>'+
-      '<div class="a3d-dlgrow"><label>Sill height</label><input type="number" step="any" min="0" data-a3dp="s" value="0.9"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="w"]'),hI=d.querySelector('[data-a3dp="h"]'),sI=d.querySelector('[data-a3dp="s"]');
-    function submit(){
-      var w=parseFloat(wI.value),h=parseFloat(hI.value),s=parseFloat(sI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<=0){eb.textContent='Width must be a positive number';return;}
-      if(!isFinite(h)||h<=0){eb.textContent='Height must be a positive number';return;}
-      if(!isFinite(s)||s<0){eb.textContent='Sill height must be zero or positive';return;}
-      closeDlg();
-      buildWindowOpening(hit.wall,clickXZ,w,h,s);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    wI.focus();wI.select();
-  }
   function buildDoorOpening(wall,clickXZ,width,height){
     var res=bimBuildWallOpening(wall,clickXZ,width,height,0);
     if(res.error){a3dToast(res.error);return null;}
@@ -437,43 +283,8 @@ import { csgSubtract, meshPolys, polysToMesh } from './csg-booleans.js';
     if(res.lost)a3dToast(res.lost+' existing opening'+(res.lost===1?'':'s')+' could not be re-cut - see console, or undo');
     return marker;
   }
-  function openFloorDlg(prof){
-    closeDlg();
-    var lvl=bimGetActiveLevel();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    var opts='',i;
-    for(i=0;i<FLOOR_MATERIALS.length;i++)opts+='<option value="'+FLOOR_MATERIALS[i]+'">'+FLOOR_MATERIALS[i]+'</option>';
-    d.innerHTML='<div class="a3d-dlghd">Floor parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Thickness</label><input type="number" step="any" min="0.02" data-a3dp="thk" value="0.2"></div>'+
-      '<div class="a3d-dlgrow"><label>Material</label><select data-a3dp="mat">'+opts+'</select></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var thkI=d.querySelector('[data-a3dp="thk"]'),matI=d.querySelector('[data-a3dp="mat"]');
-    function submit(){
-      var thk=parseFloat(thkI.value),mat=matI.value;
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(thk)||thk<=0){eb.textContent='Thickness must be a positive number';return;}
-      closeDlg();
-      buildFloorSolid(prof,thk,mat,lvl);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    thkI.focus();thkI.select();
-  }
 export {
-  bimBuildColumnGeometry, bimCutOpeningsIntoWall, bimFindWallNear, bimFindWallSegmentAt, bimGetFloorProfile,
+  bimBuildColumnGeometry, bimCutOpeningsIntoWall, bimFindWallSegmentAt, bimGetFloorProfile,
   bimOpeningSpecsFor, bimRebuildColumn, bimRectFootprint, buildColumnSolid, buildDoorOpening,
-  buildWindowOpening, openColumnDlg, openDoorDlg, openFloorDlg, openWindowDlg, startColumnTool, startDoorTool,
-  startFloorTool, startWindowTool
+  buildWindowOpening
 };

@@ -38,9 +38,7 @@ import {
   bimBoundaryEdges, bimFindEnclosingWallFace, bimFindRoomBoundaryAt, bimPointInPoly, bimPolyArea
 } from '../bim/rooms.js';
 import { bimNextRoomNumber, bimSetRoomField } from '../bim/room-colour-fill.js';
-import {
-  bimRoomLabelPoint, bimRoomTagText, bimRoomTagged, bimTagAllRooms, bimTagRoomAt
-} from '../bim/room-tags.js';
+import { bimRoomLabelPoint, bimRoomTagText, bimRoomTagged, bimTagRoomAt } from '../bim/room-tags.js';
 import {
   bimCircleFrom3Points, bimComputeAngularDim, bimCreateAngularDim, bimCreateDim, bimCreateLeader,
   bimCreateRadialDim, bimCreateTextLabel
@@ -55,8 +53,7 @@ import { bimBuildDXF, bimExportDXF } from '../io/export-mappings.js';
 import { bimFloorProfileFrom, buildFloorSolid } from '../bim/ceiling-floor-profile.js';
 import { bimFindRoofBoundaryAt, buildRoofSolid } from '../bim/roofs.js';
 import {
-  bimBuildStairGuardMesh, bimBuildStairLayout, bimBuildStairPathGeometry, buildStairSolid, finishStair,
-  startStairTool
+  bimBuildStairGuardMesh, bimBuildStairLayout, bimBuildStairPathGeometry, buildStairSolid
 } from '../bim/stairs.js';
 import { bimImportDXF } from '../io/import-dxf.js';
 import { bimXrefList } from '../io/xref.js';
@@ -222,7 +219,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV100='escapekeeps,viewchangekeeps,newcommandkeeps,plineenteropen,plinetwopoints';
   /* __acad3dV101: room data and room tags. */
   window.__a3dTagRoomAt=function(pt){var t=bimTagRoomAt(pt);return t?t.id:null;};
-  window.__a3dTagAllRooms=bimTagAllRooms;
   window.__a3dSetRoomField=function(id,k,v){return bimSetRoomField(objById(id),k,v);};
   window.__a3dNextRoomNumber=bimNextRoomNumber;
   window.__a3dRoomTagText=function(id){var o=objById(id);return o?bimRoomTagText(o):null;};
@@ -600,8 +596,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dBuildStairPathGeometry=bimBuildStairPathGeometry;
   window.__a3dStairLayout=bimBuildStairLayout;
   window.__a3dStairGuardMesh=bimBuildStairGuardMesh;
-  window.__a3dFinishStair=finishStair;
-  window.__a3dStairToolStart=startStairTool;
   window.__a3dSkPush=function(pt){if(A3D.sk)A3D.sk.pts.push([pt[0],pt[1]]);return A3D.sk?A3D.sk.pts.length:null;};
   window.__a3dFindRoofBoundary=bimFindRoofBoundaryAt;
   window.__a3dIsLocked=bimIsLocked;

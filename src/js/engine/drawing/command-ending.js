@@ -5,8 +5,6 @@ import {
 } from './plan-mode-sketch.js';
 import { bimFinishCurrent, bimRecordCmd } from './drawing-input.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
-import { bimWallDlgDefaults } from '../bim/footings.js';
-import { buildWallSolid } from '../bim/import-compliance.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { BIM_BULGE_EPS, bimBulgeArc, bimBulgeFrom3Pts, bimHasBulge } from './arc-storage.js';
@@ -21,7 +19,7 @@ import { closeDlg } from '../ui/touch-input.js';
      least one complete segment. Everything else (an arc with two of its three points, a
      rectangle with one corner, a pick tool) has nothing complete and is simply ended. */
   function bimSketchKeepable(sk){
-    return !!(sk&&sk.pts&&sk.pts.length>=2&&(sk.tool==='line'||sk.tool==='poly'||sk.tool==='wall'));
+    return !!(sk&&sk.pts&&sk.pts.length>=2&&(sk.tool==='line'||sk.tool==='poly'));
   }
   /* The one way a command is interrupted -- Escape, a view change, another command starting.
      Keeps through the SAME finisher Enter uses, so the two cannot produce different things. */
@@ -29,13 +27,7 @@ import { closeDlg } from '../ui/touch-input.js';
     var sk=A3D.sk;
     if(!sk)return false;
     try{
-      if(bimSketchKeepable(sk)&&sk.tool==='wall'){
-        /* built with the dialog's own defaults -- no dialog left behind the next command */
-        var wd=bimWallDlgDefaults(),wp=sk.pts.slice(),wb=sk.bulges?sk.bulges.slice():null,wy=sk.y;
-        A3D.sk=null;
-        buildWallSolid(wp,wy,wd.hgt,wd.thk,wd.align,false,wb);
-      }
-      else if(bimSketchKeepable(sk))bimFinishCurrent();
+      if(bimSketchKeepable(sk))bimFinishCurrent();
       else cancelSketch();
     }catch(eE){
       console.warn('[BIM] Ending the command failed; the points drawn were not kept.',eE);

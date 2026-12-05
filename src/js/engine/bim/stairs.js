@@ -1,15 +1,12 @@
-import { A3D, el } from '../core/state.js';
+import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
-import { bimGetActiveLevel } from './levels-walls-floors.js';
+import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimOffsetRing, bimSegNormal } from './section-profiles.js';
 import { bimWeldMesh } from './roofs.js';
-import { bimEsc } from '../layers/layer-manager.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from './region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { closeDlg } from '../ui/touch-input.js';
 
   // ---- __acad3dV43: multi-flight stairs (landings/turns) + stepped guard railings ----
   // Path-based stair engine. A stair is now defined by a click-polyline centerline (bim.path);
@@ -494,71 +491,6 @@ import { closeDlg } from '../ui/touch-input.js';
     }
     return {mesh:mesh,bim:{type:'stair',path:layout.path,width:width,baseY:baseY,numSteps:numSteps,riserH:riserH,treadD:treadD,landingLen:landingLen,totalRise:totalRise,totalRun:layout.finalRun,railings:railingsOk,railHeight:railingsOk?railH:null}};
   }
-  function startStairTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'stair',pts:[],y:lvl.elev,on:null};
-    a3dToast('Stair: click points to trace the centerline (turns become landings), press Enter to finish');
-    paint();
-  }
-  function finishStair(){
-    var sk=A3D.sk;
-    if(!sk||sk.pts.length<2){a3dToast('Stair needs at least 2 points');A3D.sk=null;paint();return;}
-    openStairDlg(sk.pts.slice(),sk.y);
-  }
-  function openStairDlg(path,baseY){
-    closeDlg();
-    var opts='',i;
-    for(i=0;i<A3D.levels.length;i++)opts+='<option value="'+i+'">'+bimEsc(A3D.levels[i].name)+'</option>';
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Stair parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.4" data-a3dp="w" value="1.0"></div>'+
-      '<div class="a3d-dlgrow"><label>Target level</label><select data-a3dp="lvl">'+opts+'</select></div>'+
-      '<div class="a3d-dlgrow"><label>Target riser height</label><input type="number" step="any" min="0.1" max="0.3" data-a3dp="rh" value="0.178"></div>'+
-      '<div class="a3d-dlgrow"><label>Tread depth</label><input type="number" step="any" min="0.15" data-a3dp="td" value="0.28"></div>'+
-      '<div class="a3d-dlgrow"><label>Landing size</label><input type="number" step="any" min="0.4" data-a3dp="ll" value="1.0"></div>'+
-      '<div class="a3d-dlgrow"><label>Add railings</label><input type="checkbox" data-a3dp="rail"></div>'+
-      '<div class="a3d-dlgrow" id="a3d-stairrhrow" style="display:none"><label>Railing height</label><input type="number" step="any" min="0.6" max="1.5" data-a3dp="railh" value="0.9"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="w"]'),lvlI=d.querySelector('[data-a3dp="lvl"]'),rhI=d.querySelector('[data-a3dp="rh"]'),tdI=d.querySelector('[data-a3dp="td"]');
-    var llI=d.querySelector('[data-a3dp="ll"]'),railI=d.querySelector('[data-a3dp="rail"]'),railhI=d.querySelector('[data-a3dp="railh"]');
-    var railhRow=d.querySelector('#a3d-stairrhrow');
-    function syncRail(){railhRow.style.display=railI.checked?'':'none';}
-    railI.addEventListener('change',syncRail);
-    syncRail();
-    function submit(){
-      var w=parseFloat(wI.value),targetLvl=A3D.levels[parseInt(lvlI.value,10)],rh=parseFloat(rhI.value),td=parseFloat(tdI.value);
-      var ll=parseFloat(llI.value),railings=!!railI.checked,railh=parseFloat(railhI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<0.4){eb.textContent='Width must be at least 0.4';return;}
-      if(!targetLvl){eb.textContent='Pick a target level';return;}
-      var totalRise=targetLvl.elev-baseY;
-      if(!(totalRise>0)){eb.textContent='Target level must be above the current level';return;}
-      if(!isFinite(rh)||rh<=0){eb.textContent='Riser height must be a positive number';return;}
-      if(!isFinite(td)||td<=0){eb.textContent='Tread depth must be a positive number';return;}
-      if(!isFinite(ll)||ll<0.4){eb.textContent='Landing size must be at least 0.4';return;}
-      if(railings&&(!isFinite(railh)||railh<=0)){eb.textContent='Railing height must be a positive number';return;}
-      closeDlg();
-      A3D.sk=null;
-      buildStairSolid(path,w,baseY,totalRise,rh,td,ll,targetLvl,railings,railh);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else{closeDlg();A3D.sk=null;paint();}
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();A3D.sk=null;paint();}
-    });
-    wI.focus();wI.select();
-  }
   function buildStairSolid(path,width,baseY,totalRise,targetRiserH,treadD,landingLen,targetLvl,railings,railHeight){
     var res=bimBuildStairPathGeometry(path,width,baseY,totalRise,targetRiserH,treadD,landingLen,railings,railHeight);
     if(res.error){a3dToast(res.error);return null;}
@@ -576,5 +508,5 @@ import { closeDlg } from '../ui/touch-input.js';
 
 export {
   bimBuildStairGuardMesh, bimBuildStairLayout, bimBuildStairPathGeometry, bimMeshClosureCheck,
-  bimMeshSanityCheck, buildStairSolid, finishStair, startStairTool
+  bimMeshSanityCheck, buildStairSolid
 };

@@ -1,9 +1,6 @@
 import { A3D } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import {
-  bimEnterDraftingMode, bimObjOffset, bimSyncStatusHint, pushUndo
-} from '../drawing/plan-mode-sketch.js';
-import { bimGetActiveLevel } from './levels-walls-floors.js';
+import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimPointInPoly } from './rooms.js';
 import { bimAnnotDrawable, bimMeasureLabel } from '../annotation/annotation-pick.js';
 import { bimLayerAlpha, bimLayerShown } from '../layers/layer-rules.js';
@@ -13,7 +10,6 @@ import { bimInteriorPoint } from './region-dependents.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimObjectLevelId } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { closeDlg } from '../ui/touch-input.js';
 
   /* ================= __acad3dV101: room tags ================= */
   /* A room's own label, for every place that writes one (plan exports). LOCAL coordinates, like
@@ -116,32 +112,6 @@ import { closeDlg } from '../ui/touch-input.js';
   }
   /* Revit's Tag All Not Tagged: every room on the active level without a tag in this view,
      tagged at a point inside it. One undo step for the lot. */
-  function bimTagAllRooms(){
-    var todo=[],i,o,seen=0;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(o.t!=='room'||!o.pts||o.pts.length<3)continue;
-      if(bimObjectLevelId(o)&&bimObjectLevelId(o)!==A3D.activeLevel)continue;
-      if(!bimLayerShown(o))continue;   /* __acad3dV121 */
-      seen++;
-      if(!bimRoomTagged(o.id))todo.push(o);
-    }
-    if(!seen){a3dToast('There are no rooms on '+bimGetActiveLevel().name+' to tag');return [];}
-    if(!todo.length){a3dToast('Every room on '+bimGetActiveLevel().name+' is already tagged in this view');return [];}
-    pushUndo();
-    var made=[];
-    for(i=0;i<todo.length;i++){
-      var q=bimObjOffset(todo[i]);
-      var ip=bimInteriorPoint(todo[i].pts.map(function(p){return [p[0]+q[0],p[1]+q[2]];}));
-      if(!ip){console.warn('[BIM] No point inside '+todo[i].name+' to put its tag');continue;}
-      var t=bimNewRoomTag(todo[i],ip);
-      A3D.objs.push(t);made.push(t.id);
-    }
-    refreshTree();paint();saveSoon();
-    a3dToast('Tagged '+made.length+' room'+(made.length===1?'':'s')+
-      (made.length<todo.length?' ('+(todo.length-made.length)+' could not be placed - see console)':''));
-    return made;
-  }
   /* A tag whose room has gone some other way than Delete (undo of a room, a purge, an import)
      would draw nothing and stay selectable in the browser. Removed, and said. */
   function bimSweepOrphanTags(){
@@ -157,23 +127,7 @@ import { closeDlg } from '../ui/touch-input.js';
     a3dToast(gone+' room tag'+(gone===1?'':'s')+' removed - the room was deleted');
     return gone;
   }
-  function startRoomTagTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'roomtag',pts:[],y:lvl.elev,on:null};
-    bimSyncStatusHint();paint();
-    a3dToast('Tag Room: click inside a room to tag it; Escape when finished');
-  }
-  function startRoomTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'room',pts:[],y:lvl.elev,on:null};
-    a3dToast('Room: click inside an enclosed wall loop or closed sketch on '+lvl.name);
-    paint();
-  }
 export {
   bimRoomLabelPoint, bimRoomLabelText, bimRoomTagLayout, bimRoomTagText, bimRoomTagged, bimSweepOrphanTags,
-  bimTagAllRooms, bimTagRoomAt, drawRoomTags, startRoomTagTool, startRoomTool
+  bimTagRoomAt, drawRoomTags
 };

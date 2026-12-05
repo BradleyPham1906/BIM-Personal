@@ -1,15 +1,13 @@
-import { A3D, el } from '../core/state.js';
+import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
+import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { earClip, sketchCCW } from '../drawing/drawing-input.js';
-import { bimGetActiveLevel } from './levels-walls-floors.js';
 import { bimFindRoomBoundaryAt } from './rooms.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimCloneRegion } from './region-dependents.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from './region-regenerate.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { closeDlg } from '../ui/touch-input.js';
 
   // ---- __acad3dV12: Roof tool (tilted-plane roof from a footprint + pitch, sitting on top of the wall
   // height rather than at floor level) and Stair tool (straight-run stair, built as an explicit welded
@@ -398,79 +396,6 @@ import { closeDlg } from '../ui/touch-input.js';
     b.roofBaseY=b.y+(b.wallHeight||0);
     return b;
   }
-  function startRoofTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'roof',pts:[],y:lvl.elev,on:null};
-    a3dToast('Roof: click inside an enclosed wall loop or closed sketch on '+lvl.name);
-    paint();
-  }
-  function openRoofDlg(boundary){
-    closeDlg();
-    /* Edge indices must match the solver's own cleaned CCW ordering, so derive
-       the label list from bimSkClean rather than the raw boundary points. */
-    var GP=bimSkClean(boundary.pts)||[],gableHtml='',gi;
-    for(gi=0;gi<GP.length;gi++){
-      var ga=GP[gi],gb=GP[(gi+1)%GP.length];
-      var glen=Math.sqrt((gb[0]-ga[0])*(gb[0]-ga[0])+(gb[1]-ga[1])*(gb[1]-ga[1]));
-      gableHtml+='<label style="display:block"><input type="checkbox" data-gable="'+gi+'"> Edge '+(gi+1)+' ('+glen.toFixed(2)+' m)</label>';
-    }
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Roof parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Style</label><select data-a3dp="style">'+
-        '<option value="shed">Shed (single plane)</option>'+
-        '<option value="hip">Hip</option>'+
-        '<option value="gable">Gable</option>'+
-      '</select></div>'+
-      '<div class="a3d-dlgrow"><label>Pitch (degrees)</label><input type="number" step="any" min="0" max="80" data-a3dp="pitch" value="20"></div>'+
-      '<div class="a3d-dlgrow" id="a3d-roofdirrow"><label>Slope direction (deg)</label><input type="number" step="any" data-a3dp="dir" value="0"></div>'+
-      '<div class="a3d-dlgrow"><label>Thickness</label><input type="number" step="any" min="0.02" data-a3dp="thk" value="0.2"></div>'+
-      '<div id="a3d-roofgables" style="display:none;max-height:120px;overflow:auto;margin:4px 0;padding:4px;border:1px solid #35393d">'+
-        '<div style="opacity:.7;margin-bottom:3px">Gable ends</div>'+gableHtml+'</div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var pI=d.querySelector('[data-a3dp="pitch"]'),dI=d.querySelector('[data-a3dp="dir"]'),tI=d.querySelector('[data-a3dp="thk"]');
-    var sI=d.querySelector('[data-a3dp="style"]');
-    var gBox=d.querySelector('#a3d-roofgables'),dRow=d.querySelector('#a3d-roofdirrow');
-    function syncStyle(){
-      var st=sI.value;
-      if(gBox)gBox.style.display=(st==='gable')?'block':'none';
-      if(dRow)dRow.style.display=(st==='shed')?'':'none';
-    }
-    sI.addEventListener('change',syncStyle);
-    syncStyle();
-    function submit(){
-      var pitch=parseFloat(pI.value),dir=parseFloat(dI.value),thk=parseFloat(tI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(pitch)||pitch<0||pitch>=90){eb.textContent='Pitch must be between 0 and 90 degrees';return;}
-      if(!isFinite(dir)){eb.textContent='Slope direction must be a number';return;}
-      if(!isFinite(thk)||thk<=0){eb.textContent='Thickness must be a positive number';return;}
-      var style=sI.value,gables=[];
-      if(style==='gable'){
-        var cbs=d.querySelectorAll('[data-gable]'),ci;
-        for(ci=0;ci<cbs.length;ci++)if(cbs[ci].checked)gables.push(parseInt(cbs[ci].getAttribute('data-gable'),10));
-        if(!gables.length){eb.textContent='Select at least one gable end, or choose Hip';return;}
-        if(gables.length>=GP.length){eb.textContent='At least one edge must stay a sloped hip face';return;}
-      }
-      closeDlg();
-      buildRoofSolid(boundary,pitch,dir,thk,{style:style,gables:gables});
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    pI.focus();pI.select();
-  }
   function buildRoofSolid(boundary,pitchDeg,slopeDirDeg,thickness,opts){
     var res=bimBuildRoofGeometry(boundary.pts,boundary.roofBaseY,pitchDeg,slopeDirDeg,thickness,opts);
     if(res.error){a3dToast(res.error);return null;}
@@ -567,6 +492,5 @@ import { closeDlg } from '../ui/touch-input.js';
   }
 export {
   bimBuildRoofGeometry, bimBuildStairGeometry, bimFindRoofBoundaryAt, bimRebuildRoof, bimSkClean, bimSkCross,
-  bimSkDist, bimSkDot, bimSkLen, bimSkNorm, bimSkShoelace, bimSkSub, bimSkelSolve, bimWeldMesh,
-  buildRoofSolid, openRoofDlg, startRoofTool
+  bimSkDist, bimSkDot, bimSkLen, bimSkNorm, bimSkShoelace, bimSkSub, bimSkelSolve, bimWeldMesh, buildRoofSolid
 };
