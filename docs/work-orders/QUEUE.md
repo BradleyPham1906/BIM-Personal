@@ -9,7 +9,7 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (201 tasks)
+## Ready for Cline, in order (206 tasks)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
@@ -54,6 +54,7 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 | v275 | The Explode view: storeys pulled apart upward by one amount, display only (the owner's decisions E1, E2, 2026-11-23, `research-xr-interaction.md`) | WO-01 to WO-06 (6) | `v275/TASKS.md` | `v275/v275.test.mjs` |
 | v276 | The input layer and the simulated hand: MediaPipe's 21 points as WebXR's 25 joints, the One Euro filter, pinch, depth, palm facing, a capsule on every bone, two hands, the pointer (the owner's E4, 2026-11-23) | WO-01 to WO-08 (8) | `v276/TASKS.md` | `v276/v276.test.mjs` |
 | v274 | XR-1, the headset view: a cardboard viewer's settings from its QR link, lenses, each eye's field, the head from the motion sensors (the owner's decisions 2026-11-23, `research-devices-xr.md`) | WO-01 to WO-09 (9) | `v274/TASKS.md` | `v274/v274.test.mjs` |
+| v221 | Wind around buildings, on BimCraft's lattice Boltzmann solver: the wind frame, the domain, the buildings as cells, the speeds read back (rescoped 2026-12-05: the solver is BimCraft's `lbm3d.js`, D3Q19; qualitative until a benchmark) | WO-01 to WO-05 (5) | `v221/TASKS.md` | `v221/v221.test.mjs` |
 
 ## Dropped and parked against BimCraft (the owner, 2026-11-29)
 
@@ -63,7 +64,6 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 | Phase | What | Verdict | Why |
 |---|---|---|---|
 | v181 | Interiors I3, circulation and escape routes | Dropped | BimCraft's people-sim and people-model (travel distances, crowds); the owner, 2026-12-05: the building is BimCraft's; the app's built routes went in V335 (`plan-building-handover.md`) |
-| v221 | Wind around buildings: the lattice Boltzmann reference | Parked | rescope on BimCraft's `addons/roomair/lib/lbm3d.js` (D3Q19) before Cline starts; Claude rewrites its SPEC and TASKS (`plan-building-handover.md`) |
 | v307 | OB3, types as IFC type objects (after v305 WO-01) | Dropped | IfcWallType and kin with layer sets: wall-assemblies.js |
 | v201 | MEP runs, first slice (a checked tree, straight friction only) | Dropped | pipe and duct runs, sizing, pressure drop: mep-model.js, mep-calc.js |
 | v240 | Wind loads: Kz, q, Cp, storey forces, load cases | Dropped | ASCE 7 wind, 7-10 and 7-16 forms (7-16 accepted by the owner): wind-asce7.js |
