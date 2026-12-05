@@ -1,10 +1,10 @@
-/* bim_phase266_273_check.mjs -- the browser check of the FreeCAD gaps closed in V266 to V273 and V190's import
+/* bim_phase266_273_check.mjs -- the browser check of the FreeCAD gaps closed in V266 to V273
    (docs/research/research-freecad-gap.md): each new interface driven as a user drives it, with the mouse, the keys,
    the dialogs and the Properties panel, and read back through the test hooks (hooks-freecad.js and the older ones).
      V266 an edge picked with the mouse and filleted; a solid turned by ROTATE still a solid; THICKNESS, DRAFTANGLE,
           SOLIDPATTERN, SWEEP
      V267 DCRADIUS on a circle      V268 MATERIALS: a new card, assigned, exported as .FCMat
-     V269 SPREADSHEET: a cell bound to a solid's elevation      V190 a LAS cloud imported, drawn, ground to surface
+     V269 SPREADSHEET: a cell bound to a solid's elevation
      V271 an STL soup repaired and made a solid      V272 VIEWBASE      V273 JOINT (a hinge) and BOM
      V270 an IGES file of our own imported and made a solid
 
@@ -197,48 +197,6 @@ dpos = (await snap(D.id)).pos;
 ck(dpos && near(dpos[1], 3, 1e-9), 'changing A1 to 1 moves it to 3');
 await shot('v269-spreadsheet');
 await press('[data-a3dlg="cancel"]');
-
-// ---- V190: a LAS cloud ----
-function lasFile(file) {
-  const pts = [];
-  for (let i = 0; i < 20; i++) for (let j = 0; j < 20; j++) pts.push([500000 + i, 4400000 + j, 100 + i * 0.1, 2]);
-  for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) for (let h = 0; h < 5; h++) pts.push([500005 + i, 4400005 + j, 101 + h, 6]);
-  const hs = 227, rl = 26, buf = Buffer.alloc(hs + rl * pts.length);
-  buf.write('LASF', 0, 'latin1'); buf.writeUInt8(1, 24); buf.writeUInt8(2, 25); buf.writeUInt16LE(hs, 94); buf.writeUInt32LE(hs, 96);
-  buf.writeUInt8(2, 104); buf.writeUInt16LE(rl, 105); buf.writeUInt32LE(pts.length, 107);
-  const sc = 0.01, off = [500000, 4400000, 0];
-  for (let k = 0; k < 3; k++) { buf.writeDoubleLE(sc, 131 + 8 * k); buf.writeDoubleLE(off[k], 155 + 8 * k);
-    buf.writeDoubleLE(Math.max(...pts.map((p) => p[k])), 179 + 16 * k); buf.writeDoubleLE(Math.min(...pts.map((p) => p[k])), 187 + 16 * k); }
-  pts.forEach((p, i) => { const at = hs + i * rl;
-    for (let k = 0; k < 3; k++) buf.writeInt32LE(Math.round((p[k] - off[k]) / sc), at + 4 * k);
-    buf.writeUInt8(p[3], at + 15); buf.writeUInt16LE(p[3] === 2 ? 30000 : 60000, at + 20); buf.writeUInt16LE(20000, at + 22); buf.writeUInt16LE(10000, at + 24); });
-  fs.writeFileSync(file, buf);
-  return pts.length;
-}
-const lasPath = path.join(DL, 'test-cloud.las'), nPts = lasFile(lasPath);
-await ev(`window.__a3dSelectFor([]);`); await pickFile(lasPath);
-let PC = await waitFor(async () => { const s = await ev('return window.__a3dPcState();'); return s.clouds.length ? s : null; }, 10000);
-const cloud = PC && PC.clouds[0];
-ck(cloud && cloud.n === nPts && cloud.loaded && JSON.stringify(cloud.classes) === '[2,6]', 'a LAS file imports as a cloud: ' + nPts + ' points, ground and building classes (' + JSON.stringify(cloud) + ')');
-ck(cloud && JSON.stringify(cloud.origin) === '[500009,4400009,100]', 'its whole-metre origin kept (' + JSON.stringify(cloud && cloud.origin) + ')');
-await ev(`window.__a3dRunAct('v:iso');`); await sleep(300); await ev(`window.__a3dSelectFor([${JSON.stringify(cloud.id)}]);window.__a3dRunCmd('zoomSel')||window.__a3dRunCmd('zoomFit');`); await sleep(800);
-PC = await ev('return window.__a3dPcState();');
-ck(PC.drewGl, 'drawn as points with WebGL');
-await shot('v190-01-cloud');
-// Properties: colour by class, then ground to surface
-await ev(`window.__a3dSelectFor([${JSON.stringify(cloud.id)}]);`);
-await waitFor(() => ev(`return !!document.querySelector('[data-propf="pcmode"]');`), 5000); await sleep(700);
-const modeOk = await ev(`const s=document.querySelector('[data-propf="pcmode"]');if(!s)return false;s.value='class';s.dispatchEvent(new Event('change',{bubbles:true}));return true;`);
-await sleep(300);
-ck(modeOk && (await ev('return window.__a3dPcState();')).clouds[0].mode === 'class', 'Properties colours it by class');
-await ev(`const b=document.querySelector('[data-propf="pcground"]');b&&b.click();`); await sleep(300);
-await fill('data-a3dpg', { cell: '2' }, '[data-a3dpgact="preview"]'); await sleep(300);
-PC = await ev('return window.__a3dPcState();');
-ck(PC.preview === 121, 'Ground to surface previews the lowest ground point of each 2 m cell: 11 by 11 over the 20 m grid (' + PC.preview + ')');
-await shot('v190-02-ground-preview');
-await press('[data-a3dpgact="create"]'); await sleep(500);
-const terr = (await ev('return window.__a3dObjects();')).filter((o) => o.t === 'terrain');
-ck(terr.length === 1, 'Create makes a terrain surface from them');
 
 // ---- V271: an STL soup repaired and made a solid ----
 const stl = ['solid soup'];

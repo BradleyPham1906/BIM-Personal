@@ -19,7 +19,9 @@ Nothing calls these functions until Claude's tasks after them. Scores are from `
 
 ---
 
-## [ ] WO-01 [Cline] `bimHdFrom21(lm)`
+## [x] WO-01 [Cline] `bimHdFrom21(lm)`
+
+Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pass 8 of 8 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 4 WO-01: null unless `lm` has 21 points; else a new array of 25 new `[x, y, z]`: `lm[0]`; `lm[1]`
   to `lm[4]`; then for the fingers `[[5, 0.37], [9, 0.32], [13, 0.33], [17, 0.5]]` (knuckle index, fraction): the
@@ -37,7 +39,9 @@ Nothing calls these functions until Claude's tasks after them. Scores are from `
 
 ---
 
-## [ ] WO-02 [Cline] `bimHdEuro(state, x, t, opts)`
+## [x] WO-02 [Cline] `bimHdEuro(state, x, t, opts)`
+
+Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pass 8 of 8 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 4 WO-02's formulas exactly, with an inner function `alpha(fc, dt)`; defaults when an option is
   null or missing; never change `state`.
@@ -54,7 +58,9 @@ Nothing calls these functions until Claude's tasks after them. Scores are from `
 
 ---
 
-## [ ] WO-03 [Cline] `bimHdPinch(prev, d, enter, exit)`
+## [x] WO-03 [Cline] `bimHdPinch(prev, d, enter, exit)`
+
+Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pass 8 of 8 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 4 WO-03: false when `d` is not a finite number; else `prev ? d < exit : d < enter`, with `enter`
   0.015 and `exit` 0.025 when null or missing.
@@ -68,7 +74,9 @@ Nothing calls these functions until Claude's tasks after them. Scores are from `
 
 ---
 
-## [ ] WO-04 [Cline] `bimHdDepth(spanM, spanPx, fPx)`
+## [x] WO-04 [Cline] `bimHdDepth(spanM, spanPx, fPx)`
+
+Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pass 8 of 8 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 4 WO-04: null unless all three are above 0; else `spanM * fPx / spanPx`.
 - **User path:** internal only.
@@ -80,7 +88,9 @@ Nothing calls these functions until Claude's tasks after them. Scores are from `
 
 ---
 
-## [ ] WO-05 [Cline] `bimHdPalmFacing(j, hand, eye, cosMin)`
+## [x] WO-05 [Cline] `bimHdPalmFacing(j, hand, eye, cosMin)`
+
+Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pass 8 of 8 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 4 WO-05: `u = j[6] - j[0]`, `v = j[21] - j[0]`, `n = u x v` (`[uy vz - uz vy, uz vx - ux vz,
   ux vy - uy vx]`), reversed when `hand` is 'left'; the centre the mean of `j[0]`, `j[6]`, `j[21]`; `e = eye - centre`;
@@ -96,7 +106,9 @@ Nothing calls these functions until Claude's tasks after them. Scores are from `
 
 ---
 
-## [ ] WO-06 [Cline] `bimHdCapsules(j, radii)`
+## [x] WO-06 [Cline] `bimHdCapsules(j, radii)`
+
+Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pass 8 of 8 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 4 WO-06: `[]` unless `j` has 25 joints; the parents
   `[-1, 0, 1, 2, 3, 0, 5, 6, 7, 8, 0, 10, 11, 12, 13, 0, 15, 16, 17, 18, 0, 20, 21, 22, 23]`; for each joint 1 to 24,
@@ -112,7 +124,9 @@ Nothing calls these functions until Claude's tasks after them. Scores are from `
 
 ---
 
-## [ ] WO-07 [Cline] `bimInTwoHand(a0, b0, a1, b1)`
+## [x] WO-07 [Cline] `bimInTwoHand(a0, b0, a1, b1)`
+
+Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pass 8 of 8 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 4 WO-07: `d0 = |b0 - a0|`, `d1 = |b1 - a1|` (`Math.hypot`); null when `d0 < 0.02` or `d1 < 1e-9`;
   `rot = atan2(b1z - a1z, b1x - a1x) - atan2(b0z - a0z, b0x - a0x)`, then add or take `2 pi` until it is in (-pi, pi];
@@ -127,7 +141,9 @@ Nothing calls these functions until Claude's tasks after them. Scores are from `
 
 ---
 
-## [ ] WO-08 [Cline] `bimInPointerNext(state, ev, threshold)`
+## [x] WO-08 [Cline] `bimInPointerNext(state, ev, threshold)`
+
+Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pass 8 of 8 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 4 WO-08's table exactly; `state` null is `{phase: 'idle', start: null}`; the distance is over all
   of `ev.p`'s coordinates; every returned state is a new object with `start` copied.

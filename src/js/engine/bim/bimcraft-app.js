@@ -4,6 +4,7 @@ import { bimLbBase } from '../ladybug/runtime.js';
 import { bimIfcExportText } from '../io/ifcos-worker.js';
 import { bimMirStart, bimMirStop } from './bim-mirror.js';
 import { bimBldBytes, bimBldCommit } from './bim-model.js';
+import { bimMapOrigin } from '../map/map-tiles.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { a3dToast } from './csg-booleans.js';
 import { bimRibMode } from '../ui/ribbon.js';
@@ -46,6 +47,33 @@ function bimCraftAppRecord(file,name,now){
   return {file:file,name:String(name),from:BIM_CRAFT_APP.from,at:now,meta:{}};
 }
 /* is this download BimCraft's IFC: a name ending .ifc */
+/* __acad3dV329 (duplication-audit.md bug 6): the project's site place written into the IFC that BIM opens, so BimCraft's
+   map, georeference, sun and daylight work where the project is (its ifc-geo.js reads IfcSite RefLatitude, RefLongitude).
+   An IfcCompoundPlaneAngleMeasure: degrees, minutes, seconds, millionths of a second, every part with the angle's sign. */
+function bimCraftAppDms(deg){
+  var g=Number(deg),s=g<0?-1:1,us=Math.round(Math.abs(g)*3600e6),p=[Math.floor(us/3600e6),Math.floor(us/60e6)%60,Math.floor(us/1e6)%60,us%1e6];
+  return '('+p.map(function(x){return x===0?'0':String(s*x);}).join(',')+')';
+}
+/* the text with its first IfcSite's RefLatitude and RefLongitude (its 10th and 11th attributes in IFC2X3, IFC4 and
+   IFC4X3) set to lat and lon; unchanged when it has no IfcSite or the place is not a number */
+function bimCraftAppSiteGeo(text,lat,lon){
+  var t=String(text||''),m=/^#\d+\s*=\s*IFCSITE\s*\(/im.exec(t),i,c,depth=0,q=false,cut=[],a;
+  if(!m||!isFinite(lat)||!isFinite(lon)||lat===null||lon===null)return t;
+  a=m.index+m[0].length;
+  for(i=a;i<t.length;i++){
+    c=t.charAt(i);
+    if(q){if(c==="'"){if(t.charAt(i+1)==="'")i++;else q=false;}continue;}
+    if(c==="'")q=true;
+    else if(c==='(')depth++;
+    else if(c===')'){if(depth===0)break;depth--;}
+    else if(c===','&&depth===0)cut.push(i);
+  }
+  if(i>=t.length||cut.length<10)return t;
+  var args=[],from=a;
+  cut.concat([i]).forEach(function(k){args.push(t.slice(from,k));from=k+1;});
+  args[9]=bimCraftAppDms(lat);args[10]=bimCraftAppDms(lon);
+  return t.slice(0,a)+args.join(',')+t.slice(i);
+}
 function bimCraftAppIsIfc(name){return /\.ifc$/i.test(String(name||''));}
 
 /* ---- the handoff, in the app's own words (handoff.js's protocol) ---- */
@@ -128,7 +156,8 @@ function bimCraftAppSend(){
   var built=bimBldBytes()?Promise.resolve({text:A3D.bimModel.ifc,written:'the building',name:A3D.bimModel.name}):null;
   if(!built)bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
   return (built||bimIfcExportText()).then(function(R){
-    var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
+    var org=bimMapOrigin(),text=org?bimCraftAppSiteGeo(R.text,org.lat,org.lon):R.text;   /* __acad3dV329 */
+    var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
     D.rev=built?A3D.bimModel.rev:null;   /* __acad3dV315: the revision of the building now open in BIM */

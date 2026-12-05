@@ -10,7 +10,8 @@ import { saveSoon } from '../bim/region-regenerate.js';
      The history travels with the project. Restoring a version is an edit like any other (undo
      takes it back); nothing in the history is ever rewritten. */
   var BIM_HIST_PARTS=[['levels','Levels'],['grids','Grids'],['layers','Layers'],['types','Types'],['sheets','Sheets'],['titleBlock','Title Block'],
-    ['buildings','Buildings'],['site','Site'],['classifications','Classifications'],['views','Saved Views']];
+    ['buildings','Buildings'],['site','Site'],['classifications','Classifications'],['views','Saved Views'],
+    ['bimModel','Building model']];   /* __acad3dV329: the building's IFC (V311) is kept by a version, so restoring one keeps it */
   var BIM_HIST_META=['counts','activeLevel','activeLayer','activeWallType','activeBuilding','levelFilter','roomScheme'];
   /* JSON with every object's keys in order: the same content, the same text */
   function bimCanon(v){

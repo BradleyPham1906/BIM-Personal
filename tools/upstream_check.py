@@ -8,9 +8,9 @@
 The owner, 2026-11-29: "what if our tool need updates from their repos? how do we sync everytime they update their
 codes on their repos? like BIMcraft and that open they work on it all the time". The app runs pinned copies (runtime/,
 MANIFEST.json); nothing is fetched at run time, so an upstream change never reaches the app by itself. This script only
-reads: it compares each pin with what upstream has published and says what is newer. Updating is a person's decision,
-done by the steps in docs/dev/UPSTREAM.md, because a new upstream can break the app's adapters (the mirror's selectors,
-the model-ops calls, That Open's API). .github/workflows/upstream.yml runs it weekly and keeps one issue current.
+reads: it compares each pin with what upstream has published and says what is newer. Since V329 the update itself is
+taken by tools/upstream_update.py, which .github/workflows/upstream.yml runs daily (docs/dev/UPSTREAM.md); this report
+keeps the "Upstream updates" issue current.
 
 Pins read from the repository (never typed twice):
   - That Open and web-ifc: tools/thatopen/package.json devDependencies, against the npm registry's latest;
@@ -92,7 +92,7 @@ def markdown(rows):
         if r.get('url') and r['state'] == 'behind':
             latest = '[%s](%s)' % (latest, r['url'])
         out.append('| %s | `%s` | %s | %s | %s |' % (r['what'], r['where'], r['have'], latest, r['state']))
-    out += ['', 'Nothing here updates the app. To take an update, follow `docs/dev/UPSTREAM.md`.']
+    out += ['', 'Updates are taken automatically by `.github/workflows/upstream.yml` (`docs/dev/UPSTREAM.md`).']
     return '\n'.join(out) + '\n'
 
 

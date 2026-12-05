@@ -6062,7 +6062,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       A3D.textStyle=bimTextStyleValid(st&&st.textStyle);   /* __acad3dV259: its text style */
       A3D.matCards=bimMatCardsValid(st&&st.matCards);   /* __acad3dV268: its own material cards */
       A3D.sheet=bimSheetValid(st&&st.sheet);   /* __acad3dV269: its spreadsheet */
-      bimPcRestoreData(st&&st.pcData);   /* __acad3dV190: its point clouds' points */
+      A3D.objs=A3D.objs.filter(function(o){return o.t!=='pointcloud';});   /* 2026-12-05: point clouds are BimCraft's; an older project's clouds are left out */
       setA3D_RES_IMG({});
       if(st&&Array.isArray(st.classifications)){
         A3D.classifications=st.classifications.filter(function(c){return c&&typeof c.id==='string'&&typeof c.code==='string';});
@@ -9449,19 +9449,6 @@ function bimM2Visible(a, b, tris, view, samples) {
     }
     bimRenderInto(el.lvlrows,h);   /* __acad3dV118 */
   }
-/* ================= __acad3dV305 OB1: IFC identity, GlobalIds that last =================
-   docs/research/research-thatopen-gap.md (the owner's answers, 2026-11-28) and research-thatopen-gap/authoring-openbim.md
-   part 9. Every element, wall segment, opening, building, storey, the site and the project keeps one IFC GlobalId from
-   the first save on, in its own record (bim.ifc), so a second save writes the same GlobalIds and BCF issues, model
-   diffs and federated coordination can follow an element. A copy is a new element and forgets its identity.
-   Each function is a work order (docs/work-orders/v305/), added below as it is built; all are pure but the two that
-   say they stamp a record. */
-/* ================= __acad3dV306 OB2: IFC class and predefined type =================
-   docs/research/research-thatopen-gap.md (the owner's answers, 2026-11-28) and research-thatopen-gap/authoring-openbim.md
-   part 9. Which IFC4 class and predefined type each element is written as: from the element's own choice (bim.ifc)
-   when it has one, else from what the element is (a wall is an IfcWall STANDARD). The predefined types are IFC4 ADD2
-   TC1's enumerations, read from web-ifc's schema (docs/research/experiments/thatopen-gap/ifc4-predefined.json).
-   Each function is a work order (docs/work-orders/v306/), added below as it is built; all are pure. */
   /* ---------- Phase 42: structural grid datums ----------
      Grids are datums, not model elements: they live in A3D.grids rather than A3D.objs,
      span every level (a grid is a vertical plane in Revit, so it is stored as a plan
@@ -11150,7 +11137,8 @@ function bimRunCatchment(dir, nx, ny, k) {
      The history travels with the project. Restoring a version is an edit like any other (undo
      takes it back); nothing in the history is ever rewritten. */
   var BIM_HIST_PARTS=[['levels','Levels'],['grids','Grids'],['layers','Layers'],['types','Types'],['sheets','Sheets'],['titleBlock','Title Block'],
-    ['buildings','Buildings'],['site','Site'],['classifications','Classifications'],['views','Saved Views']];
+    ['buildings','Buildings'],['site','Site'],['classifications','Classifications'],['views','Saved Views'],
+    ['bimModel','Building model']];   /* __acad3dV329: the building's IFC (V311) is kept by a version, so restoring one keeps it */
   var BIM_HIST_META=['counts','activeLevel','activeLayer','activeWallType','activeBuilding','levelFilter','roomScheme'];
   /* JSON with every object's keys in order: the same content, the same text */
   function bimCanon(v){
@@ -34916,7 +34904,6 @@ function bimDr(o) {
     h+=bimPropGroup('Dimensions',dims);
     if(o.t==='terrain'&&o.survey&&!o.grading)h+=bimPropGroup('Survey Check',bimSurveyCheckHtml(o));   /* __acad3dV138; __acad3dV145: not a proposed one */
     if(o.t==='terrain'&&o.survey)h+=bimPropGroup('Terrain Analysis',bimTerrainPropsHtml(o));   /* __acad3dV144 */
-    if(o.t==='pointcloud'&&o.pc)h+=bimPropGroup('Point Cloud',bimPcPropsHtml(o));   /* __acad3dV190 */
     if(o.joint)h+=bimPropGroup('Assembly',bimJointPropsHtml(o));   /* __acad3dV273 */
     if(o.t==='terrain'&&o.grading)h+=bimPropGroup('Grading',bimGradePropsHtml(o));            /* __acad3dV145 */
     if(bimIsFrameMember(o))h+=bimStructPropsHtml(o);   /* __acad3dV125 */
@@ -42278,11 +42265,6 @@ function bimGenLots(frontage, target) {
   };
   window.__a3dMatCards=function(){return JSON.parse(JSON.stringify(bimMaterialCards()));};
   window.__a3dSheetState=function(){return JSON.parse(JSON.stringify(bimSheet()));};
-  window.__a3dPcState=function(){
-    return {drewGl:!!A3D_PC.drewGl,budget:A3D_PC.budget,preview:A3D_PC.preview?A3D_PC.preview.pts.length:0,
-      clouds:A3D.objs.filter(bimPcIsCloud).map(function(o){var D=bimPcData(o);return {id:o.id,name:o.name,n:o.pc.n,count:o.pc.count,origin:o.pc.origin,
-        mode:o.pc.mode,classes:o.pc.classes,hidden:o.pc.hidden,loaded:!!D};})};
-  };
   window.__a3dWorldToScreen=function(p){var s=toScreen(p,camVecs(A3D.cam),cvW(),cvH());return [s[0],s[1]];};
   // ---- OBJ (Wavefront, Y-up - matches this engine's convention directly) ----
   function objParse(text){
@@ -45967,6 +45949,33 @@ function bimCraftAppRecord(file,name,now){
   return {file:file,name:String(name),from:BIM_CRAFT_APP.from,at:now,meta:{}};
 }
 /* is this download BimCraft's IFC: a name ending .ifc */
+/* __acad3dV329 (duplication-audit.md bug 6): the project's site place written into the IFC that BIM opens, so BimCraft's
+   map, georeference, sun and daylight work where the project is (its ifc-geo.js reads IfcSite RefLatitude, RefLongitude).
+   An IfcCompoundPlaneAngleMeasure: degrees, minutes, seconds, millionths of a second, every part with the angle's sign. */
+function bimCraftAppDms(deg){
+  var g=Number(deg),s=g<0?-1:1,us=Math.round(Math.abs(g)*3600e6),p=[Math.floor(us/3600e6),Math.floor(us/60e6)%60,Math.floor(us/1e6)%60,us%1e6];
+  return '('+p.map(function(x){return x===0?'0':String(s*x);}).join(',')+')';
+}
+/* the text with its first IfcSite's RefLatitude and RefLongitude (its 10th and 11th attributes in IFC2X3, IFC4 and
+   IFC4X3) set to lat and lon; unchanged when it has no IfcSite or the place is not a number */
+function bimCraftAppSiteGeo(text,lat,lon){
+  var t=String(text||''),m=/^#\d+\s*=\s*IFCSITE\s*\(/im.exec(t),i,c,depth=0,q=false,cut=[],a;
+  if(!m||!isFinite(lat)||!isFinite(lon)||lat===null||lon===null)return t;
+  a=m.index+m[0].length;
+  for(i=a;i<t.length;i++){
+    c=t.charAt(i);
+    if(q){if(c==="'"){if(t.charAt(i+1)==="'")i++;else q=false;}continue;}
+    if(c==="'")q=true;
+    else if(c==='(')depth++;
+    else if(c===')'){if(depth===0)break;depth--;}
+    else if(c===','&&depth===0)cut.push(i);
+  }
+  if(i>=t.length||cut.length<10)return t;
+  var args=[],from=a;
+  cut.concat([i]).forEach(function(k){args.push(t.slice(from,k));from=k+1;});
+  args[9]=bimCraftAppDms(lat);args[10]=bimCraftAppDms(lon);
+  return t.slice(0,a)+args.join(',')+t.slice(i);
+}
 function bimCraftAppIsIfc(name){return /\.ifc$/i.test(String(name||''));}
 
 /* ---- the handoff, in the app's own words (handoff.js's protocol) ---- */
@@ -46049,7 +46058,8 @@ function bimCraftAppSend(){
   var built=bimBldBytes()?Promise.resolve({text:A3D.bimModel.ifc,written:'the building',name:A3D.bimModel.name}):null;
   if(!built)bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
   return (built||bimIfcExportText()).then(function(R){
-    var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
+    var org=bimMapOrigin(),text=org?bimCraftAppSiteGeo(R.text,org.lat,org.lon):R.text;   /* __acad3dV329 */
+    var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
     D.rev=built?A3D.bimModel.rev:null;   /* __acad3dV315: the revision of the building now open in BIM */
@@ -46557,14 +46567,11 @@ function bimBldRestored(){
     }else if(ext==='step'||ext==='stp'){   /* __acad3dV264: through OpenCASCADE */
       reader.onload=function(ev){bimOcctImportStep(ev.target.result,name);};
       reader.readAsArrayBuffer(file);
-    }else if(ext==='las'||ext==='laz'||ext==='ply'){   /* __acad3dV190: point clouds */
-      reader.onload=function(ev){try{bimPcImport(ev.target.result,name);}catch(eI){console.warn('[BIM] point cloud import crashed:',eI);a3dToast('Point cloud import failed: '+(eI&&eI.message?eI.message:eI));}};
-      reader.readAsArrayBuffer(file);
     }else if(ext==='iges'||ext==='igs'){   /* __acad3dV270: through occt-import-js, loaded now */
       reader.onload=function(ev){bimImportIGES(ev.target.result,name);};
       reader.readAsArrayBuffer(file);
     }else{
-      a3dToast('Unsupported file type: .'+ext+' (supported: .dxf, .dwg, .ifc, .obj, .stl, .glb and .gltf, .skp SketchUp, .json project files, .geojson and .kml site data, .city.json CityJSON, .xml LandXML, .step, .iges, .las and .ply point clouds)');
+      a3dToast('Unsupported file type: .'+ext+' (supported: .dxf, .dwg, .ifc, .obj, .stl, .glb and .gltf, .skp SketchUp, .json project files, .geojson and .kml site data, .city.json CityJSON, .xml LandXML, .step and .iges; point clouds open in BIM mode)');
     }
   }
 
@@ -49054,7 +49061,6 @@ function bimWtrCaustic(oldA, newA) {
   }
   /* what WebGPU does not draw yet: the map, and a terrain surface in 3D */
   function bimGpuNeedsGl(V,W,H){
-    if(bimPcVisible().length)return 'a point cloud is drawn with WebGL';   /* __acad3dV190 */
     return '';   /* __acad3dV154: the map and the terrain are drawn with WebGPU too */
   }
   function bimGpuBuf(dev,arr,usage){
@@ -53350,7 +53356,6 @@ function bimWtrCaustic(oldA, newA) {
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     bimMapDrawGl(G,V,W,H);   /* __acad3dV132: the basemap, under everything */
     bimTerrainDrawGl(G,V,W,H);   /* __acad3dV137: the terrain in 3D, the map draped on it */
-    bimPcDrawGl(G,V,W,H);   /* __acad3dV190: point clouds */
     if(A3D_GL_BATCH&&bimGbRender(G,V,W,H)){   /* __acad3dV152: the batches */
       var kb;for(kb in G.bufs)if(G.bufs.hasOwnProperty(kb)){bimGlDisposeBuffer(G,G.bufs[kb]);delete G.bufs[kb];}
       return true;
@@ -53501,7 +53506,6 @@ function bimWtrCaustic(oldA, newA) {
        presentation graphics are on, which forces glOn false (see the glOn line above), so it can
        never double-draw against the GPU path. __acad3dV122: on a sheet too. */
     drawTerrain(ctx,V,W,H);                  /* __acad3dV108: the ground, under everything */
-    if(!capMode)bimPcDraw2d(ctx,V,W,H,glOn);  /* __acad3dV190: point clouds, where WebGL did not draw them */
     if(!capMode)drawSunShadows(ctx,V,W,H);   /* __acad3dV107: first, so everything else draws over it */
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
@@ -53653,635 +53657,6 @@ function bimWtrCaustic(oldA, newA) {
     {n:'front',f:[4,5,6,7]},{n:'back',f:[1,0,3,2]},
     {n:'right',f:[5,1,2,6]},{n:'left',f:[0,4,7,3]}
   ];
-
-
-  /* ================= __acad3dV190: LOD-C point clouds, the pure part =================
-     docs/research/research-notion-v188-point-clouds.md (the owner's decisions as recommended, 2026-11-14) and
-     docs/work-orders/v190/SPEC.md. Local LAS (1.2 to 1.4, formats 0 to 3 and 6 to 8) and PLY (ASCII and binary
-     little-endian) read from their bytes, sampled to a point budget and rebased on a whole-metre origin in double
-     precision before float32; ASPRS class names, a height ramp, ground points thinned by cell. LAZ, COPC and EPT come
-     later, behind the library rule. Each function is a work order in docs/work-orders/v190/TASKS.md, added below as
-     it is built; none uses another file's names. */
-
-/**
- * bimPcSniff(b) - detect point cloud format from first bytes
- * (a Uint8Array): 'las' for LASF (bytes 76 65 83 70),
- *   'laz' when also byte 104 has bit 6 or 7 set (& 0xC0),
- *   'ply' for ply followed by \n or \r, else '' (also for under 4 bytes).
- */
-function bimPcSniff(b) {
-  if (b === null || b === undefined || b.length < 4) {
-    return '';
-  }
-  if (b[0] === 76 && b[1] === 65 && b[2] === 83 && b[3] === 70) {
-    if (b.length > 104 && (b[104] & 0xC0) !== 0) {
-      return 'laz';
-    }
-    return 'las';
-  }
-  if (b[0] === 112 && b[1] === 108 && b[2] === 121 && (b[3] === 10 || b[3] === 13)) {
-    return 'ply';
-  }
-  return '';
-}
-
-var BIM_PC_MINLEN = { 0: 20, 1: 28, 2: 26, 3: 34, 6: 30, 7: 36, 8: 38 };
-
-function bimPcLasHeader(dv) {
-  if (dv.byteLength < 227) {
-    return { error: 'too short' };
-  }
-  var versionMajor = dv.getUint8(24);
-  var versionMinor = dv.getUint8(25);
-  var headerSize = dv.getUint16(94, true);
-  var offsetToPoints = dv.getUint32(96, true);
-  var pointFormat = dv.getUint8(104) & 0x3f;
-  var recordLength = dv.getUint16(105, true);
-  var count = dv.getUint32(107, true);
-  var minLen = BIM_PC_MINLEN[pointFormat];
-  if (minLen === undefined) {
-    return { error: 'point format ' + pointFormat + ' not supported' };
-  }
-  if (recordLength < minLen) {
-    return { error: 'record too short' };
-  }
-  if (offsetToPoints < headerSize || offsetToPoints + count * recordLength > dv.byteLength) {
-    return { error: 'truncated' };
-  }
-  if (count === 0 && versionMinor >= 4) {
-    count = dv.getUint32(247, true) + dv.getUint32(251, true) * 0x100000000;
-  }
-  var scale = [dv.getFloat64(131, true), dv.getFloat64(139, true), dv.getFloat64(147, true)];
-  var offset = [dv.getFloat64(155, true), dv.getFloat64(163, true), dv.getFloat64(171, true)];
-  var min = [dv.getFloat64(187, true), dv.getFloat64(203, true), dv.getFloat64(219, true)];
-  var max = [dv.getFloat64(179, true), dv.getFloat64(195, true), dv.getFloat64(211, true)];
-  return {
-    versionMajor: versionMajor,
-    versionMinor: versionMinor,
-    headerSize: headerSize,
-    offsetToPoints: offsetToPoints,
-    pointFormat: pointFormat,
-    recordLength: recordLength,
-    count: count,
-    scale: scale,
-    offset: offset,
-    min: min,
-    max: max
-  };
-}
-
-function bimPcStep(count, max) {
-  if (typeof max === 'number' && max >= 1) {
-    max = Math.floor(max);
-  } else {
-    max = count;
-  }
-  if (count <= max) {
-    return 1;
-  }
-  return Math.ceil(count / max);
-}
-
-var BIM_PC_RGB = { 2: 20, 3: 28, 7: 30, 8: 30 };
-
-function bimPcLasPoints(dv, h, max, origin) {
-  var step = bimPcStep(h.count, max);
-  var n = Math.ceil(h.count / step);
-  var xyz = new Float32Array(n * 3);
-  var cls = null;
-  var rgb = null;
-  var rgbAt = BIM_PC_RGB[h.pointFormat];
-  if (rgbAt !== undefined) {
-    rgb = new Uint8Array(n * 3);
-  }
-  if (h.pointFormat < 6) {
-    cls = new Uint8Array(n);
-  } else {
-    cls = new Uint8Array(n);
-  }
-  if (origin === null || origin === undefined) {
-    origin = [0, 0, 0];
-  }
-  var pi = 0;
-  for (var i = 0; i < h.count; i += step) {
-    var at = h.offsetToPoints + i * h.recordLength;
-    for (var j = 0; j < 3; j++) {
-      var v = dv.getInt32(at + 4 * j, true) * h.scale[j] + h.offset[j] - origin[j];
-      xyz[pi * 3 + j] = v;
-    }
-    if (h.pointFormat < 6) {
-      cls[pi] = dv.getUint8(at + 15) & 0x1f;
-    } else {
-      cls[pi] = dv.getUint8(at + 16);
-    }
-    if (rgb) {
-      for (var j = 0; j < 3; j++) {
-        rgb[pi * 3 + j] = dv.getUint16(at + rgbAt + 2 * j, true) >> 8;
-      }
-    }
-    pi++;
-  }
-  return { n: n, xyz: xyz, cls: cls, rgb: rgb };
-}
-
-function bimPcOrigin(h) {
-  return [
-    Math.floor((h.min[0] + h.max[0]) / 2),
-    Math.floor((h.min[1] + h.max[1]) / 2),
-    Math.floor(h.min[2])
-  ];
-}
-
-function bimPcPlyHeader(text) {
-  if (typeof text !== 'string') {
-    return { error: 'not text' };
-  }
-  var lines = text.split('\n');
-  if (lines[0].indexOf('ply') !== 0) {
-    return { error: 'not a PLY header' };
-  }
-  var endIdx = -1;
-  for (var i = 0; i < lines.length; i++) {
-    if (lines[i].indexOf('end_header') === 0) {
-      endIdx = i;
-      break;
-    }
-  }
-  if (endIdx === -1) {
-    return { error: 'not a PLY header' };
-  }
-  var headerEnd = text.indexOf('end_header') + 11;
-  while (headerEnd < text.length && (text.charAt(headerEnd) === '\r' || text.charAt(headerEnd) === '\n')) {
-    headerEnd++;
-  }
-  var format = null, count = 0, props = [], inVertex = false, hasListProp = false, hasVertex = false;
-  for (var i = 1; i < endIdx; i++) {
-    var p = lines[i].replace(/\r$/, '').split(/\s+/);
-    var k = [];
-    for (var j = 0; j < p.length; j++) if (p[j] !== '') k.push(p[j]);
-    if (k.length === 0) continue;
-    if (k[0] === 'comment' || k[0] === 'obj_info') continue;
-    if (k[0] === 'format') { format = k[1]; }
-    else if (k[0] === 'element') {
-      if (k[1] === 'vertex') { inVertex = true; hasVertex = true; count = parseInt(k[2], 10); }
-      else inVertex = false;
-    } else if (k[0] === 'property' && inVertex) {
-      if (k[1] === 'list') { hasListProp = true; }
-      else props.push({ name: k[2], type: k[1] });
-    }
-  }
-  if (hasListProp) return { error: 'a list property on vertices' };
-  if (format === null) return { error: 'format missing not supported' };
-  if (format !== 'ascii' && format !== 'binary_little_endian') return { error: 'format ' + format + ' not supported' };
-  if (!hasVertex) return { error: 'no vertex element' };
-  return { format: format, count: count, props: props, headerBytes: headerEnd };
-}
-
-var BIM_PC_PLYSIZE = {
-  char: 1, int8: 1,
-  uchar: 1, uint8: 1,
-  short: 2, int16: 2,
-  ushort: 2, uint16: 2,
-  int: 4, int32: 4,
-  uint: 4, uint32: 4,
-  float: 4, float32: 4,
-  double: 8, float64: 8
-};
-
-function bimPcPlyRead(dv, at, type) {
-  var m = {
-    char: 'getInt8', int8: 'getInt8',
-    uchar: 'getUint8', uint8: 'getUint8',
-    short: 'getInt16', int16: 'getInt16',
-    ushort: 'getUint16', uint16: 'getUint16',
-    int: 'getInt32', int32: 'getInt32',
-    uint: 'getUint32', uint32: 'getUint32',
-    float: 'getFloat32', float32: 'getFloat32',
-    double: 'getFloat64', float64: 'getFloat64'
-  }[type];
-  return dv[m](at, true);
-}
-
-function bimPcPlyPoints(bytes, h, max, origin) {
-  var xi = -1, yi = -1, zi = -1, ri = -1, gi = -1, bi = -1;
-  for (var i = 0; i < h.props.length; i++) {
-    var nm = h.props[i].name;
-    if (nm === 'x') xi = i;
-    else if (nm === 'y') yi = i;
-    else if (nm === 'z') zi = i;
-    else if (nm === 'red') ri = i;
-    else if (nm === 'green') gi = i;
-    else if (nm === 'blue') bi = i;
-  }
-  if (xi < 0 || yi < 0 || zi < 0) return { error: 'no x, y, z' };
-  var hasRgb = ri >= 0 && gi >= 0 && bi >= 0;
-  var step = bimPcStep(h.count, max);
-  var n = Math.ceil(h.count / step);
-  var xyz = new Float32Array(n * 3);
-  var rgb = hasRgb ? new Uint8Array(n * 3) : null;
-  if (origin === null || origin === undefined) origin = [0, 0, 0];
-  var M = {
-    char: 'getInt8', int8: 'getInt8',
-    uchar: 'getUint8', uint8: 'getUint8',
-    short: 'getInt16', int16: 'getInt16',
-    ushort: 'getUint16', uint16: 'getUint16',
-    int: 'getInt32', int32: 'getInt32',
-    uint: 'getUint32', uint32: 'getUint32',
-    float: 'getFloat32', float32: 'getFloat32',
-    double: 'getFloat64', float64: 'getFloat64'
-  };
-  var offAt = function (pos) {
-    var o = 0;
-    for (var k = 0; k < pos; k++) o += BIM_PC_PLYSIZE[h.props[k].type];
-    return o;
-  };
-  if (h.format === 'ascii') {
-    var text = new TextDecoder().decode(bytes).split('\n');
-    var dl = [], started = false;
-    for (var i = 0; i < text.length; i++) {
-      if (started) dl.push(text[i]);
-      else if (text[i].indexOf('end_header') === 0) started = true;
-    }
-    var pi = 0;
-    for (var si = 0; si < h.count; si += step) {
-      if (si >= dl.length) return { error: 'truncated' };
-      var vk = dl[si].replace(/\r$/, '').split(/\s+/);
-      var kk = [];
-      for (var j = 0; j < vk.length; j++) if (vk[j] !== '') kk.push(vk[j]);
-      xyz[pi * 3] = parseFloat(kk[xi]) - origin[0];
-      xyz[pi * 3 + 1] = parseFloat(kk[yi]) - origin[1];
-      xyz[pi * 3 + 2] = parseFloat(kk[zi]) - origin[2];
-      if (rgb) { rgb[pi * 3] = parseInt(kk[ri], 10); rgb[pi * 3 + 1] = parseInt(kk[gi], 10); rgb[pi * 3 + 2] = parseInt(kk[bi], 10); }
-      pi++;
-    }
-  } else {
-    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    var stride = 0;
-    for (var i = 0; i < h.props.length; i++) stride += BIM_PC_PLYSIZE[h.props[i].type];
-    if (bytes.length < h.headerBytes + h.count * stride) return { error: 'truncated' };
-    var pi = 0;
-    for (var si = 0; si < h.count; si += step) {
-      var at = h.headerBytes + si * stride;
-      for (var j = 0; j < 3; j++) {
-        var pos = j === 0 ? xi : (j === 1 ? yi : zi);
-        var ptype = h.props[pos].type;
-        var o = offAt(pos);
-        xyz[pi * 3 + j] = dv[M[ptype]](at + o, true) - origin[j];
-      }
-      if (rgb) {
-        for (var j = 0; j < 3; j++) {
-          var pos = j === 0 ? ri : (j === 1 ? gi : bi);
-          var ptype = h.props[pos].type;
-          var o = offAt(pos);
-          rgb[pi * 3 + j] = dv[M[ptype]](at + o, true);
-        }
-      }
-      pi++;
-    }
-  }
-  return { n: n, xyz: xyz, cls: null, rgb: rgb };
-}
-
-var BIM_PC_CLASS = {
-  0: 'Never classified', 1: 'Unclassified', 2: 'Ground', 3: 'Low vegetation',
-  4: 'Medium vegetation', 5: 'High vegetation', 6: 'Building', 7: 'Low point',
-  9: 'Water', 10: 'Rail', 11: 'Road surface', 13: 'Wire guard',
-  14: 'Wire conductor', 15: 'Transmission tower', 17: 'Bridge deck', 18: 'High noise'
-};
-
-function bimPcClassName(c) {
-  var n = BIM_PC_CLASS[c];
-  return n !== undefined ? n : 'Class ' + c;
-}
-
-function bimPcHeightColour(z, zmin, zmax) {
-  var t = zmax <= zmin ? 0.5 : (z - zmin) / (zmax - zmin);
-  if (t < 0) t = 0;
-  if (t > 1) t = 1;
-  return [
-    Math.round(255 * Math.min(1, 2 * t)),
-    Math.round(255 * Math.min(1, 2 * (1 - t))),
-    Math.round(255 * (1 - t) * 0.5)
-  ];
-}
-
-function bimPcGround(cloud, cell) {
-  if (!cloud.cls) return [];
-  if (typeof cell !== 'number' || cell <= 0) cell = 1;
-  var seen = {};
-  var order = [];
-  var best = {};
-  for (var i = 0; i < cloud.n; i++) {
-    if (cloud.cls[i] !== 2) continue;
-    var cx = Math.floor(cloud.xyz[i * 3] / cell);
-    var cy = Math.floor(cloud.xyz[i * 3 + 1] / cell);
-    var key = cx + ',' + cy;
-    if (!(key in seen)) {
-      seen[key] = true;
-      order.push(key);
-      best[key] = cloud.xyz[i * 3 + 2];
-      best['x' + key] = cloud.xyz[i * 3];
-      best['y' + key] = cloud.xyz[i * 3 + 1];
-    } else if (cloud.xyz[i * 3 + 2] < best[key]) {
-      best[key] = cloud.xyz[i * 3 + 2];
-      best['x' + key] = cloud.xyz[i * 3];
-      best['y' + key] = cloud.xyz[i * 3 + 1];
-    }
-  }
-  var res = [];
-  for (var i = 0; i < order.length; i++) {
-    var key = order[i];
-    res.push([best['x' + key], best['y' + key], best[key]]);
-  }
-  return res;
-}
-  /* ================= __acad3dV190 WO-12, WO-13: point clouds in the model =================
-     docs/work-orders/v190/SPEC.md parts 1 and 5, on pointcloud.js's pure functions (Cline's WO-01 to WO-11).
-     - Import a .las or .ply: sniffed (a .laz is named, not read: LAZ waits for laz-perf's research), sampled to the
-       point budget (2,000,000 unless set), rebased on its whole-metre origin, which the object keeps in double
-       precision. A cloud has no known CRS here, so it opens as an "unregistered preview" at the model's origin, for
-       the owner to place (MOVE); nothing is georeferenced silently.
-     - Its points live beside the object (A3D_PC.data), not in it, so an undo step does not copy them. A cloud of
-       up to 500,000 points is saved with the project (its sampled points, base64); a larger one keeps a reference,
-       and after a reload asks for its file again.
-     - Drawn as GL points (a WebGPU frame hands a frame with a cloud to WebGL), else, without WebGL, a thinned set
-       on the 2D canvas. Coloured by RGB when the file has it, else by height; Properties sets RGB, class or height,
-       hides classes, and runs Ground to surface: the lowest ground point per cell, previewed, then on confirmation
-       a terrain surface (V108) whose survey check (V138) is reported. */
-  var A3D_PC={data:{},gl:null,preview:null,budget:2000000};
-  var BIM_PC_KEEP=500000,BIM_PC_2D_MAX=60000;
-  /* ---------- reading ---------- */
-  function bimPcLatin1(bytes,n){
-    var s='',i,end=Math.min(bytes.length,n),CH=8192;
-    for(i=0;i<end;i+=CH)s+=String.fromCharCode.apply(null,Array.prototype.slice.call(bytes.subarray(i,Math.min(end,i+CH))));
-    return s;
-  }
-  /* A file's bytes to {kind, count, origin, cloud} or {error}. Pure on its inputs. */
-  function bimPcReadBytes(bytes,max){
-    var kind=bimPcSniff(bytes),dv,h,origin,cloud;
-    if(kind==='laz')return {error:'LAZ (compressed LAS) is not read yet: decompress it to .las first (for example: laszip -i in.laz -o out.las)'};
-    if(kind==='las'){
-      dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-      h=bimPcLasHeader(dv);
-      if(h.error)return {error:'LAS: '+h.error};
-      origin=bimPcOrigin(h);
-      cloud=bimPcLasPoints(dv,h,max,origin);
-      return {kind:'las',count:h.count,origin:origin,cloud:cloud,version:h.versionMajor+'.'+h.versionMinor,format:h.pointFormat};
-    }
-    if(kind==='ply'){
-      h=bimPcPlyHeader(bimPcLatin1(bytes,65536));
-      if(h.error)return {error:'PLY: '+h.error};
-      cloud=bimPcPlyPoints(bytes,h,max,[0,0,0]);
-      if(cloud.error)return {error:'PLY: '+cloud.error};
-      origin=bimPcRebase(cloud);   /* PLY has no bounds in its header: the origin from its points */
-      return {kind:'ply',count:h.count,origin:origin,cloud:cloud,format:h.format};
-    }
-    return {error:'Not a LAS or PLY file'};
-  }
-  /* A cloud read at [0, 0, 0] moved onto its own whole-metre origin (as bimPcOrigin's for LAS). Pure. */
-  function bimPcRebase(cloud){
-    var mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity],i,k;
-    for(i=0;i<cloud.n;i++)for(k=0;k<3;k++){var v=cloud.xyz[i*3+k];if(v<mn[k])mn[k]=v;if(v>mx[k])mx[k]=v;}
-    if(!cloud.n)return [0,0,0];
-    var o=[Math.floor((mn[0]+mx[0])/2),Math.floor((mn[1]+mx[1])/2),Math.floor(mn[2])];
-    for(i=0;i<cloud.n;i++)for(k=0;k<3;k++)cloud.xyz[i*3+k]-=o[k];
-    return o;
-  }
-  /* The cloud's height range (its own z, the file's up). Pure. */
-  function bimPcZRange(cloud){
-    var lo=Infinity,hi=-Infinity,i;
-    for(i=0;i<cloud.n;i++){var z=cloud.xyz[i*3+2];if(z<lo)lo=z;if(z>hi)hi=z;}
-    return cloud.n?[lo,hi]:[0,0];
-  }
-  /* The classes a cloud has, sorted. Pure. */
-  function bimPcClasses(cloud){
-    var seen={},out=[],i;
-    if(!cloud.cls)return out;
-    for(i=0;i<cloud.n;i++)if(!seen[cloud.cls[i]]){seen[cloud.cls[i]]=1;out.push(cloud.cls[i]);}
-    return out.sort(function(a,b){return a-b;});
-  }
-  /* Each point's colour in a mode: 'rgb' (else height), 'class', 'height'; a hidden class's points alpha 0. Pure. */
-  var BIM_PC_CLASS_COL={0:[150,150,150],1:[190,190,190],2:[166,124,82],3:[120,190,90],4:[70,160,60],5:[30,120,40],6:[220,90,70],7:[255,0,255],9:[70,130,220],
-    10:[120,100,90],11:[90,90,90],13:[250,210,60],14:[250,170,40],15:[200,200,60],17:[160,160,200],18:[255,0,128]};
-  function bimPcColours(cloud,mode,hidden){
-    var out=new Uint8Array(cloud.n*4),zr=bimPcZRange(cloud),i;
-    var m=mode==='class'&&cloud.cls?'class':(mode==='rgb'||!mode)&&cloud.rgb?'rgb':'height';
-    for(i=0;i<cloud.n;i++){
-      var c;
-      if(m==='rgb')c=[cloud.rgb[i*3],cloud.rgb[i*3+1],cloud.rgb[i*3+2]];
-      else if(m==='class')c=BIM_PC_CLASS_COL[cloud.cls[i]]||[200,200,200];
-      else c=bimPcHeightColour(cloud.xyz[i*3+2],zr[0],zr[1]);
-      out[i*4]=c[0];out[i*4+1]=c[1];out[i*4+2]=c[2];
-      out[i*4+3]=(hidden&&cloud.cls&&hidden[cloud.cls[i]])?0:255;
-    }
-    return out;
-  }
-  /* ---------- in the model ---------- */
-  function bimPcAdd(res,name,bytes){
-    var cl=res.cloud;
-    if(!cl.n)return null;
-    pushUndo();
-    A3D.counts.pointcloud=(A3D.counts.pointcloud||0)+1;
-    var o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'pointcloud',name:'Cloud_'+A3D.counts.pointcloud+' '+String(name||'').replace(/\.[^.]+$/,'').slice(0,40),
-      pos:[0,0,0],layer:A3D.activeLayer,col:'#9ec1ff',
-      pc:{file:String(name||'').slice(0,120),bytes:bytes||0,kind:res.kind,count:res.count,n:cl.n,origin:res.origin,
-        unregistered:true,mode:cl.rgb?'rgb':'height',hidden:{},zr:bimPcZRange(cl),classes:bimPcClasses(cl),hasRgb:!!cl.rgb}};
-    o.pc.dataId=o.id;   /* a copy (COPY, MIRROR) shares the points by this */
-    A3D_PC.data[o.id]={cloud:cl};
-    A3D.objs.push(o);
-    A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
-    refreshTree();refreshHud();refreshProps();paint();saveSoon();
-    return o;
-  }
-  function bimPcImport(buf,name){
-    var bytes=new Uint8Array(buf),res=bimPcReadBytes(bytes,A3D_PC.budget);
-    if(res.error){a3dToast(name+': '+res.error);return null;}
-    var o=bimPcAdd(res,name,bytes.length);
-    if(!o){a3dToast(name+': no points');return null;}
-    fitScene();
-    a3dToast(o.name+': '+o.pc.n.toLocaleString()+' points'+(o.pc.n<o.pc.count?' of '+o.pc.count.toLocaleString()+' (sampled to the budget)':'')+
-      '. An unregistered preview: place it with MOVE');
-    return o;
-  }
-  function bimPcIsCloud(o){return !!(o&&o.t==='pointcloud'&&o.pc);}
-  /* the cloud's point i where the model shows it: file (x east, y north, z up) to app (x, y up, z south), plus pos */
-  function bimPcWorld(o,cl,i){var q=bimObjOffset(o);return [cl.xyz[i*3]+q[0],cl.xyz[i*3+2]+q[1],-cl.xyz[i*3+1]+q[2]];}
-  function bimPcData(o){return bimPcIsCloud(o)?A3D_PC.data[o.pc.dataId||o.id]||null:null;}
-  /* the colours per object (a copy may colour its shared points its own way) */
-  function bimPcColOf(o){
-    var D=bimPcData(o);if(!D)return null;
-    if(!D.cols)D.cols={};
-    var key=o.pc.mode+'|'+JSON.stringify(o.pc.hidden||{}),C=D.cols[o.id];
-    if(!C||C.key!==key){if(C&&C.gl&&C.G)C.G.gl.deleteBuffer(C.gl);C=D.cols[o.id]={key:key,col:bimPcColours(D.cloud,o.pc.mode,o.pc.hidden),gl:null};}
-    return C;
-  }
-  function bimPcVisible(){return A3D.objs.filter(function(o){return bimPcData(o)&&bimLayerShown(o);});}
-  /* The cloud under a screen point: the nearest of its points (every k-th, at most 20,000) within 6 px. */
-  function bimPcPick(x,y){
-    var L=bimPcVisible(),V=camVecs(A3D.cam),W=cvW(),H=cvH(),best=null,bd=6,i,j;
-    for(i=0;i<L.length;i++){
-      var o=L[i],D=bimPcData(o),n=D.cloud.n,step=Math.max(1,Math.ceil(n/20000));
-      for(j=0;j<n;j+=step){var s=toScreen(bimPcWorld(o,D.cloud,j),V,W,H),d=Math.abs(s[0]-x)+Math.abs(s[1]-y);if(d<bd){bd=d;best=o;}}
-    }
-    return best;
-  }
-  /* ---------- drawing ---------- */
-  function bimPcGlProg(G){
-    if(A3D_PC.gl&&A3D_PC.gl.G===G)return A3D_PC.gl;
-    var gl=G.gl;
-    var vs=bimGlCompile(gl,gl.VERTEX_SHADER,'attribute vec3 aPos;attribute vec4 aCol;uniform mat4 uView;uniform mat4 uProj;uniform vec3 uOffset;uniform float uSize;varying vec4 vCol;'+
-      'void main(){vCol=aCol;gl_Position=uProj*uView*vec4(aPos.x+uOffset.x,aPos.z+uOffset.y,-aPos.y+uOffset.z,1.0);gl_PointSize=aCol.a>0.0?uSize:0.0;}');
-    var fs=bimGlCompile(gl,gl.FRAGMENT_SHADER,'precision mediump float;varying vec4 vCol;uniform vec3 uSel;uniform float uIsSel;'+
-      'void main(){if(vCol.a<0.5)discard;gl_FragColor=vec4(mix(vCol.rgb,uSel,uIsSel*0.35),1.0);}');
-    if(!vs||!fs)return null;
-    var p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
-    if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.warn('[BIM] point cloud shader: '+gl.getProgramInfoLog(p));return null;}
-    A3D_PC.gl={G:G,prog:p,pos:gl.getAttribLocation(p,'aPos'),col:gl.getAttribLocation(p,'aCol'),view:gl.getUniformLocation(p,'uView'),
-      proj:gl.getUniformLocation(p,'uProj'),off:gl.getUniformLocation(p,'uOffset'),size:gl.getUniformLocation(p,'uSize'),
-      sel:gl.getUniformLocation(p,'uSel'),isSel:gl.getUniformLocation(p,'uIsSel')};
-    return A3D_PC.gl;
-  }
-  function bimPcDrawGl(G,V,W,H){
-    A3D_PC.drewGl=false;
-    var L=bimPcVisible();if(!L.length)return;
-    var P=bimPcGlProg(G);if(!P)return;
-    var gl=G.gl,i;
-    gl.useProgram(P.prog);
-    gl.uniformMatrix4fv(P.view,false,bimGlViewMatrix(V));
-    gl.uniformMatrix4fv(P.proj,false,bimGlProjMatrix(W,H,A3D.flat,A3D.cam.dist));
-    gl.uniform1f(P.size,Math.max(1,Math.round(2*cvScale(el.cv))));
-    gl.uniform3f(P.sel,0.306,0.631,1.0);
-    gl.enableVertexAttribArray(P.pos);gl.enableVertexAttribArray(P.col);
-    for(i=0;i<L.length;i++){
-      var o=L[i],D=bimPcData(o),C=bimPcColOf(o),q=bimObjOffset(o);
-      if(!D.glPos||D.glG!==G){D.glPos=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,D.glPos);gl.bufferData(gl.ARRAY_BUFFER,D.cloud.xyz,gl.STATIC_DRAW);D.glG=G;}
-      if(!C.gl||C.G!==G){C.gl=gl.createBuffer();C.G=G;gl.bindBuffer(gl.ARRAY_BUFFER,C.gl);gl.bufferData(gl.ARRAY_BUFFER,C.col,gl.STATIC_DRAW);}
-      gl.uniform3f(P.off,q[0],q[1],q[2]);
-      gl.uniform1f(P.isSel,(A3D.sel===o.id||(A3D.selSet&&A3D.selSet.indexOf(o.id)>=0))?1:0);
-      gl.bindBuffer(gl.ARRAY_BUFFER,D.glPos);gl.vertexAttribPointer(P.pos,3,gl.FLOAT,false,0,0);
-      gl.bindBuffer(gl.ARRAY_BUFFER,C.gl);gl.vertexAttribPointer(P.col,4,gl.UNSIGNED_BYTE,true,0,0);
-      gl.drawArrays(gl.POINTS,0,D.cloud.n);
-    }
-    gl.disableVertexAttribArray(P.pos);gl.disableVertexAttribArray(P.col);
-    A3D_PC.drewGl=true;
-  }
-  /* Without WebGL: every k-th point, at most BIM_PC_2D_MAX, as small squares on the 2D canvas. */
-  function bimPcDraw2d(ctx,V,W,H,glOn){
-    var L=bimPcVisible(),i,j;
-    if(A3D_PC.preview)bimPcDrawPreview(ctx,V,W,H);
-    if(!L.length||(glOn&&A3D_PC.drewGl))return;
-    for(i=0;i<L.length;i++){
-      var o=L[i],D=bimPcData(o),col=bimPcColOf(o).col,n=D.cloud.n,step=Math.max(1,Math.ceil(n/BIM_PC_2D_MAX));
-      for(j=0;j<n;j+=step){
-        if(!col[j*4+3])continue;
-        var s=toScreen(bimPcWorld(o,D.cloud,j),V,W,H);
-        if(s[0]<0||s[1]<0||s[0]>W||s[1]>H)continue;
-        ctx.fillStyle='rgb('+col[j*4]+','+col[j*4+1]+','+col[j*4+2]+')';
-        ctx.fillRect(s[0]-1,s[1]-1,2,2);
-      }
-    }
-  }
-  function bimPcDrawPreview(ctx,V,W,H){
-    var P=A3D_PC.preview,o=objById(P&&P.id),i;
-    if(!o)return;
-    var q=bimObjOffset(o);
-    ctx.save();ctx.fillStyle='#ff9f1a';
-    for(i=0;i<P.pts.length;i++){var p=P.pts[i],s=toScreen([p[0]+q[0],p[2]+q[1],-p[1]+q[2]],V,W,H);ctx.fillRect(s[0]-2,s[1]-2,4,4);}
-    ctx.restore();
-  }
-  /* ---------- saved with the project ---------- */
-  function bimPcB64(arr){
-    var b=new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength),s='',i,CH=8192;
-    for(i=0;i<b.length;i+=CH)s+=String.fromCharCode.apply(null,Array.prototype.slice.call(b.subarray(i,i+CH)));
-    return btoa(s);
-  }
-  function bimPcUnB64(s,Type){
-    var t=atob(String(s||'')),b=new Uint8Array(t.length),i;
-    for(i=0;i<t.length;i++)b[i]=t.charCodeAt(i);
-    return new Type(b.buffer);
-  }
-  function bimPcSaveData(){
-    var out={},i;
-    for(i=0;i<A3D.objs.length;i++){
-      var o=A3D.objs[i],D=bimPcData(o),k=o.pc&&(o.pc.dataId||o.id);
-      if(!D||D.cloud.n>BIM_PC_KEEP||out[k])continue;
-      try{out[k]={n:D.cloud.n,xyz:bimPcB64(D.cloud.xyz),cls:D.cloud.cls?bimPcB64(D.cloud.cls):null,rgb:D.cloud.rgb?bimPcB64(D.cloud.rgb):null};}
-      catch(e){console.warn('[BIM] point cloud not saved: '+o.name,e);}
-    }
-    return out;
-  }
-  function bimPcRestoreData(saved){
-    A3D_PC.data={};A3D_PC.preview=null;
-    if(!saved||typeof saved!=='object')return;
-    var k;
-    for(k in saved){
-      var s=saved[k];
-      try{
-        var cl={n:+s.n,xyz:bimPcUnB64(s.xyz,Float32Array),cls:s.cls?bimPcUnB64(s.cls,Uint8Array):null,rgb:s.rgb?bimPcUnB64(s.rgb,Uint8Array):null};
-        if(cl.xyz.length===cl.n*3)A3D_PC.data[k]={cloud:cl};
-      }catch(e){console.warn('[BIM] a saved point cloud could not be read',e);}
-    }
-  }
-  /* ---------- Properties ---------- */
-  function bimPcPropsHtml(o){
-    var p=o.pc,D=bimPcData(o),h='',modes=[['rgb','RGB'],['class','Class'],['height','Height']];
-    h+=bimPropText('Points',p.n.toLocaleString()+(p.n<p.count?' of '+p.count.toLocaleString()+' (sampled)':''));
-    h+=bimPropText('File',p.file+' ('+String(p.kind).toUpperCase()+')');
-    h+=bimPropText('Origin (file x, y, z)',p.origin.join(', '));
-    if(p.unregistered)h+=bimPropText('Placement','Unregistered preview: no CRS; place it with MOVE');
-    if(!D)return h+'<div class="a3d-propnote">Its points are not in this session (a cloud over '+BIM_PC_KEEP.toLocaleString()+' points is not saved inside the project): import '+bimEsc(p.file)+' again.</div>';
-    h+=bimPropRow('Colour by','<select data-propf="pcmode">'+modes.filter(function(m){return m[0]!=='rgb'||p.hasRgb;}).filter(function(m){return m[0]!=='class'||p.classes.length;})
-      .map(function(m){return '<option value="'+m[0]+'"'+(p.mode===m[0]?' selected':'')+'>'+m[1]+'</option>';}).join('')+'</select>');
-    p.classes.forEach(function(c){
-      h+=bimPropRow(bimEsc(bimPcClassName(c)),'<input type="checkbox" data-propf="pccls:'+c+'"'+(p.hidden&&p.hidden[c]?'':' checked')+'> shown');
-    });
-    h+=bimPropRow('Budget for imports','<input type="number" min="1000" step="1000" data-propf="pcbudget" value="'+A3D_PC.budget+'">');
-    if(p.classes.indexOf(2)>=0)h+=bimPropRow('Ground to surface','<button data-propf="pcground">Preview…</button>');
-    return h;
-  }
-  function bimPcPropField(o,f,inp){
-    if(!bimPcIsCloud(o))return false;
-    if(f==='pcmode'){pushUndo();o.pc.mode=inp.value;paint();saveSoon();return true;}
-    if(f.indexOf('pccls:')===0){pushUndo();var c=+f.slice(6);if(!o.pc.hidden)o.pc.hidden={};if(inp.checked)delete o.pc.hidden[c];else o.pc.hidden[c]=true;paint();saveSoon();return true;}
-    if(f==='pcbudget'){var b=Math.floor(+inp.value);if(!(b>=1000)){a3dToast('A budget is 1,000 points or more');refreshProps();return true;}A3D_PC.budget=b;a3dToast('The next import keeps up to '+b.toLocaleString()+' points');return true;}
-    return false;
-  }
-  /* Ground to surface: the lowest ground point per cell, previewed; on confirmation a terrain surface, checked. */
-  function openPcGroundDlg(o){
-    var D=bimPcData(o);
-    if(!D){a3dToast('Select a point cloud whose points are loaded');return null;}
-    closeDlg();
-    var d=document.createElement('div');d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Ground to surface</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Cell, m</label><input type="number" min="0.1" step="any" data-a3dpg="cell" value="2"></div>'+
-      '<div class="a3d-propnote" data-a3dpg="msg">The lowest ground point (class 2) in each cell. Preview shows them; Create makes a terrain surface and checks it.</div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dpgact="preview">Preview</button><button data-a3dpgact="create">Create surface</button></div>';
-    el.root.appendChild(d);el.dlg=d;
-    function pts(){
-      var cell=+d.querySelector('[data-a3dpg="cell"]').value;
-      if(!(cell>0)){d.querySelector('#a3d-dlgerr').textContent='The cell is more than 0';return null;}
-      var g=bimPcGround(D.cloud,cell);
-      if(g.length<3){d.querySelector('#a3d-dlgerr').textContent='Fewer than 3 ground points: a larger cell, or a cloud with ground classified';return null;}
-      if(g.length>40000){d.querySelector('#a3d-dlgerr').textContent=g.length.toLocaleString()+' cells is more than a surface should take (40,000): a larger cell';return null;}
-      return g;
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dpgact],[data-a3dlg]'):null;if(!b)return;
-      if(b.getAttribute('data-a3dlg')){A3D_PC.preview=null;closeDlg();paint();return;}
-      var g=pts();if(!g)return;
-      if(b.getAttribute('data-a3dpgact')==='preview'){
-        A3D_PC.preview={id:o.id,pts:g};paint();
-        d.querySelector('[data-a3dpg="msg"]').textContent=g.length.toLocaleString()+' ground points (orange). Create makes the surface.';
-        return;
-      }
-      A3D_PC.preview=null;closeDlg();
-      var q=bimObjOffset(o),model=g.map(function(p,i){return [p[0]+q[0],-p[1]+q[2],p[2]+q[1],'G'+(i+1),'ground'];});
-      var t=bimCreateTerrain(model,{format:'Point cloud ground',units:'m',file:o.pc.file,from:o.id});
-      if(t){var r=bimSurveyCheck(t);a3dToast(t.name+' from '+g.length+' ground points'+(r?': survey check '+r.verdict:''));}
-    });
-    return d;
-  }
    /* ================= __acad3dV191: LOD-D, LOD1.3 and LOD2.2 roofs from LiDAR, the pure part =================
      docs/research/research-notion-v189-roofs.md and docs/work-orders/v191/SPEC.md. Roof planes from LiDAR points: Jacobi
      eigenvectors, the least-squares plane and its RMS, points in a footprint, coverage, heights on a plane. Each function
@@ -55302,281 +54677,6 @@ function bimWalkKeys(h, j) {
     U.joyId=null;U.lookId=null;
     if(U.knob)U.knob.style.transform='';
   }
-
-
-  /* ================= __acad3dV208: Walkthrough W2, drive, the pure part =================
-     docs/research/research-walkthrough.md (W2) and docs/work-orders/v208/SPEC.md. Driving: a kinematic bicycle-model step,
-     the turning radius, the chase camera, km/h. Each function is a work order, added below as it is built; none uses
-     another file's names. */
-
-/* WO-01 bimDrvStep(s, inp, dt, P): one kinematic-bicycle-model step; SPEC 5 WO-01 */
-function bimDrvStep(s, inp, dt, P) {
-  var wheelbase = P && P.wheelbase > 0 ? P.wheelbase : 2.7;
-  var maxSteer = P && P.maxSteer > 0 ? P.maxSteer : 0.6;
-  var accel = P && P.accel > 0 ? P.accel : 3;
-  var decel = P && P.decel > 0 ? P.decel : 7;
-  var drag = P && P.drag !== undefined ? P.drag : 0.05;
-  var vmax = P && P.vmax > 0 ? P.vmax : 13.9;
-  var throttle = inp && inp.throttle !== undefined ? inp.throttle : 0;
-  var brake = inp && inp.brake !== undefined ? inp.brake : 0;
-  var steer = inp && inp.steer !== undefined ? inp.steer : 0;
-  var angle = steer * maxSteer;
-  if (angle > maxSteer) {
-    angle = maxSteer;
-  }
-  if (angle < -maxSteer) {
-    angle = -maxSteer;
-  }
-  var speed = s.speed + (throttle * accel - drag * s.speed) * dt;
-  speed = speed - brake * decel * dt;
-  if (speed < 0) {
-    speed = 0;
-  }
-  if (speed > vmax) {
-    speed = vmax;
-  }
-  var h = s.heading + speed / wheelbase * Math.tan(angle) * dt;
-  return {
-    x: s.x + speed * Math.cos(h) * dt,
-    z: s.z + speed * Math.sin(h) * dt,
-    heading: h,
-    speed: speed
-  };
-}
-
-/* WO-02 bimDrvTurnRadius(L, steer): the turning radius at a steering angle; Infinity when straight */
-function bimDrvTurnRadius(L, steer) {
-  var s = steer < 0 ? -steer : steer;
-  if (s < 1e-9) {
-    return Infinity;
-  }
-  return L / Math.tan(s);
-}
-
-/* WO-03 bimDrvChase(s, dist, height): the chase camera behind the car at a height */
-function bimDrvChase(s, dist, height) {
-  return {
-    eye: [s.x - dist * Math.cos(s.heading), height, s.z - dist * Math.sin(s.heading)],
-    target: [s.x, 0.4 * height, s.z]
-  };
-}
-
-/* WO-04 bimDrvKmh(ms): metres per second to kilometres per hour for the dashboard */
-function bimDrvKmh(ms) {
-  return Math.round(ms * 3.6);
-}
-
-
-  /* ================= __acad3dV209: Walkthrough W3, fly and drone, the pure part =================
-     docs/research/research-walkthrough.md (W3) and docs/work-orders/v209/SPEC.md. The drone: the altitude band, an orbit,
-     a waypoint route and the point along it. Each function is a work order, added below as it is built; none uses another
-     file's names. */
-
-/* WO-01 bimDrnClamp(p, minAlt, maxAlt, ground): p with its height clamped to ground + minAlt .. ground + maxAlt; minAlt defaults to 2, maxAlt to 120, ground to 0; SPEC 5 WO-01 */
-function bimDrnClamp(p, minAlt, maxAlt, ground) {
-  var m = minAlt >= 0 ? minAlt : 2;
-  var a = maxAlt > 0 ? maxAlt : 120;
-  var g = typeof ground === 'number' ? ground : 0;
-  var lo = g + m;
-  var hi = g + a;
-  var y = p[1];
-  if (y < lo) {
-    y = lo;
-  }
-  if (y > hi) {
-    y = hi;
-  }
-  return [p[0], y, p[2]];
-}
-
-/* WO-02 bimDrnOrbit(c, r, h, t, period): the eye on an orbit of radius r at height h about c, one turn per period (30 s default), and the target c; SPEC 5 WO-02 */
-function bimDrnOrbit(c, r, h, t, period) {
-  var per = period > 0 ? period : 30;
-  var angle = 2 * Math.PI * t / per;
-  return {
-    eye: [c[0] + r * Math.cos(angle), c[1] + h, c[2] + r * Math.sin(angle)],
-    target: [c[0], c[1], c[2]]
-  };
-}
-
-/* WO-03 bimDrnRoute(pts): the 3D length of each leg and their sum; SPEC 5 WO-03 */
-function bimDrnRoute(pts) {
-  var segs = [];
-  var total = 0;
-  var i;
-  for (i = 0; i + 1 < pts.length; i++) {
-    var dx = pts[i + 1][0] - pts[i][0];
-    var dy = pts[i + 1][1] - pts[i][1];
-    var dz = pts[i + 1][2] - pts[i][2];
-    var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    segs.push(d);
-    total = total + d;
-  }
-  return { segs: segs, length: total };
-}
-
-/* WO-04 bimDrnAt(pts, route, dist): the point dist along the route, clamped to 0..length and interpolated on its leg; null for no points; SPEC 5 WO-04 */
-function bimDrnAt(pts, route, dist) {
-  if (!pts || pts.length === 0) {
-    return null;
-  }
-  var d = dist < 0 ? 0 : dist;
-  if (d > route.length) {
-    d = route.length;
-  }
-  var i;
-  var acc = 0;
-  for (i = 0; i + 1 < pts.length; i++) {
-    var seg = route.segs[i];
-    if (d <= acc + seg) {
-      var k = seg > 0 ? (d - acc) / seg : 0;
-      return [
-        pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k,
-        pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k,
-        pts[i][2] + (pts[i + 1][2] - pts[i][2]) * k
-      ];
-    }
-    acc = acc + seg;
-  }
-  return [pts[pts.length - 1][0], pts[pts.length - 1][1], pts[pts.length - 1][2]];
-}
-
-
-  /* ================= __acad3dV210: Walkthrough W4, swim, the pure part =================
-     docs/research/research-walkthrough.md (W4) and docs/work-orders/v210/SPEC.md. Swimming: under the surface or not, a
-     step with thrust, drag and buoyancy, the haze by depth, staying under the surface. Each function is a work order, added
-     below as it is built; none uses another file's names. */
-
-/* WO-01 bimSwmUnder(eyeY, waterY): true when waterY is a number and eyeY < waterY; SPEC 5 WO-01 */
-function bimSwmUnder(eyeY, waterY) {
-  return typeof waterY === 'number' && eyeY < waterY;
-}
-
-/* WO-02 bimSwmStep(v, inp, dt, P): each axis i: v_i + (inp_i thrust - drag v_i + (buoy on the y axis)) dt; SPEC 5 WO-02 */
-function bimSwmStep(v, inp, dt, P) {
-  var drag = P && P.drag > 0 ? P.drag : 2;
-  var thrust = P && P.thrust > 0 ? P.thrust : 1.5;
-  var buoy = P && typeof P.buoy === 'number' ? P.buoy : 0.3;
-  var out = [];
-  var i;
-  for (i = 0; i < v.length; i++) {
-    var input = inp && i < inp.length && typeof inp[i] === 'number' ? inp[i] : 0;
-    var b = i === 1 ? buoy : 0;
-    out[i] = v[i] + (input * thrust - drag * v[i] + b) * dt;
-  }
-  return out;
-}
-
-/* WO-03 bimSwmFog(depth, clear): depth / clear clamped to 0..1; clear defaults to 8 unless positive; SPEC 5 WO-03 */
-function bimSwmFog(depth, clear) {
-  var c = clear > 0 ? clear : 8;
-  var f = depth / c;
-  if (f < 0) {
-    f = 0;
-  }
-  if (f > 1) {
-    f = 1;
-  }
-  return f;
-}
-
-/* WO-04 bimSwmSurface(pos, waterY, eye): when pos[1] > waterY - eye, the point at waterY - eye; else a copy; SPEC 5 WO-04 */
-function bimSwmSurface(pos, waterY, eye) {
-  var e = eye > 0 ? eye : 0.2;
-  var surface = waterY - e;
-  if (pos[1] > surface) {
-    return [pos[0], surface, pos[2]];
-  }
-  return [pos[0], pos[1], pos[2]];
-}
-
-
-  /* ================= __acad3dV211: Walkthrough W5, record and replay, the pure part =================
-     docs/research/research-walkthrough.md (W5) and docs/work-orders/v211/SPEC.md. A recorded path: the shortest turn, a pose
-     kept when it changed enough, the pose at a time, the path's length and duration. Each function is a work order, added
-     below as it is built; none uses another file's names. */
-
-
-function bimRecAngle(a, b) {
-  var d = b - a;
-  d = d % (2 * Math.PI);
-  if (d > Math.PI) {
-    d = d - 2 * Math.PI;
-  }
-  if (d < -Math.PI) {
-    d = d + 2 * Math.PI;
-  }
-  return d;
-}
-
-
-function bimRecAdd(path, pose, t, minDist, minTurn) {
-  var copy = path.slice();
-  minDist = minDist === undefined ? 0.05 : minDist;
-  minTurn = minTurn === undefined ? 0.02 : minTurn;
-  var last = copy[copy.length - 1];
-  if (last) {
-    var dx = pose.p[0] - last.p[0];
-    var dy = pose.p[1] - last.p[1];
-    var dz = pose.p[2] - last.p[2];
-    var d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    var turn = Math.abs(bimRecAngle(last.yaw, pose.yaw));
-    var pitch = pose.pitch === undefined ? 0 : pose.pitch;
-    var dpitch = Math.abs(pitch - last.pitch);
-    if (d < minDist && turn < minTurn && dpitch < minTurn) {
-      return copy;
-    }
-  }
-  copy.push({ t: t, p: [pose.p[0], pose.p[1], pose.p[2]], yaw: pose.yaw, pitch: pose.pitch === undefined ? 0 : pose.pitch });
-  return copy;
-}
-
-
-function bimRecAt(path, t) {
-  if (path.length === 0) {
-    return null;
-  }
-  var last = path[path.length - 1];
-  if (t >= last.t) {
-    return last;
-  }
-  var first = path[0];
-  if (t <= first.t) {
-    return first;
-  }
-  var i;
-  for (i = 0; i < path.length - 1; i = i + 1) {
-    var a = path[i];
-    var b = path[i + 1];
-    if (t >= a.t && t <= b.t) {
-      var u = (t - a.t) / (b.t - a.t);
-      var p = [
-        a.p[0] + (b.p[0] - a.p[0]) * u,
-        a.p[1] + (b.p[1] - a.p[1]) * u,
-        a.p[2] + (b.p[2] - a.p[2]) * u
-      ];
-      var pitch = a.pitch + (b.pitch - a.pitch) * u;
-      var yaw = a.yaw + bimRecAngle(a.yaw, b.yaw) * u;
-      return { t: t, p: p, yaw: yaw, pitch: pitch };
-    }
-  }
-  return last;
-}
-
-
-function bimRecInfo(path) {
-  var length = 0, i;
-  for (i = 1; i < path.length; i = i + 1) {
-    var a = path[i - 1], b = path[i];
-    var dx = b.p[0] - a.p[0], dy = b.p[1] - a.p[1], dz = b.p[2] - a.p[2];
-    length = length + Math.sqrt(dx * dx + dy * dy + dz * dz);
-  }
-  var duration = 0, poses = path.length;
-  if (poses > 0) {
-    duration = path[path.length - 1].t - path[0].t;
-  }
-  return { length: length, duration: duration, poses: poses };
-}
   /* ================= __acad3dV98: annotation grips =================
      The grip list and the drag below index the SAME points, in the same order, per kind. */
   function bimAnnotGripPoints(o){
@@ -59988,8 +59088,6 @@ function bimRecInfo(path) {
       if(A3D.lastPolys[i].lock)continue;
       if(inPoly(x,y,A3D.lastPolys[i].pts))return A3D.lastPolys[i].o;
     }
-    var pcHit=bimPcPick(x,y);   /* __acad3dV190: a point cloud, by its nearest point */
-    if(pcHit)return pcHit;
     return bimPickSketch(x,y);
   }
   /* ================= __acad3dV267: constraints on a sketch's arcs =================
@@ -61855,110 +60953,6 @@ function bimPfmMetrics(noi, cost, cap) {
   }
   return { yieldOnCost: yieldOnCost, value: value, profit: profit, marginOnCost: marginOnCost };
 }
-
-
-  /* ================= __acad3dV222: 4D/5D construction planning, CP0 to CP3: quantities, cost lines, allocation, the pure part =================
-     docs/research/research-4d-5d-cp0-cp3.md and docs/work-orders/v222/SPEC.md. A slab's net volume, a cost line, an
-     allocation that never exceeds 100%, planned cost by bucket. Each function is a work order, added below as it is built;
-     none uses another file's names. */
-function bimCpSlabNet(w, l, t, holes) {
-  var i, net = w * l * t;
-  for (i = 0; i < holes.length; i += 1) {
-    var h = holes[i].t > 0 ? (holes[i].t > t ? t : holes[i].t) : t;
-    net = net - holes[i].w * holes[i].l * h;
-  }
-  if (net < 0) net = 0;
-  return net;
-}
-
-function bimCpLine(q, P) {
-  var waste = P.waste !== undefined && P.waste >= 0 ? P.waste : 0;
-  var order = q * (1 + waste);
-  var material = order * P.matRate;
-  var hours = q * P.hoursPer;
-  var labour = hours * P.labRate;
-  var total = material + labour;
-  return { order: order, material: material, hours: hours, labour: labour, total: total };
-}
-
-function bimCpAllocate(amount, splits) {
-  var i, total = 0;
-  for (i = 0; i < splits.length; i += 1) {
-    if (splits[i] < 0) return { error: 'invalid allocation' };
-    total += splits[i];
-  }
-  if (total > 1 + 1e-12) return { error: 'invalid allocation' };
-  var result = { assigned: [], unallocated: 0 };
-  var remaining = amount;
-  for (i = 0; i < splits.length; i += 1) {
-    var share = splits[i];
-    var assigned = amount * share;
-    result.assigned.push(assigned);
-    remaining -= assigned;
-  }
-  result.unallocated = remaining;
-  return result;
-}
-
-function bimCpBuckets(items) {
-  var i, day1 = 0, day2 = 0;
-  for (i = 0; i < items.length; i += 1) {
-    var split = items[i].split;
-    if (split.day1 !== undefined) day1 += split.day1 * items[i].amount;
-    if (split.day2 !== undefined) day2 += split.day2 * items[i].amount;
-  }
-  return { day1: day1, day2: day2 };
-}
-/* ================= __acad3dV223: 4D/5D construction planning, CP4 and CP5: procurement and drawing intake, the pure part ================
-   docs/research/research-4d-5d-cp4-cp5.md and docs/work-orders/v223/SPEC.md. Calendar dates, the working day n days
-   before a need, precision and recall of a check. Each function is a work order, added below as it is built; none uses another file's names.
-*/
-function bimCpDate(s) {
-  // YYYY-MM-DD as Date.UTC(year, month - 1, day); null for anything else
-  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!m) return null;
-  var year = parseInt(m[1], 10);
-  var month = parseInt(m[2], 10) - 1;
-  var day = parseInt(m[3], 10);
-  if (month < 0 || month > 11 || day < 1 || day > 31) return null;
-  return Date.UTC(year, month, day);
-}
-function bimCpIso(t) {
-  // 'YYYY-MM-DD' from Date.UTC(t); null for anything else
-  if (typeof t !== 'number') return null;
-  var d = new Date(t);
-  return d.getUTCFullYear() + '-' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + d.getUTCDate()).slice(-2);
-}
-function bimCpWorkdayBefore(need, n, holidays) {
-  // null for a bad date or n under 0
-  if (typeof need !== 'string' || n < 0 || !need.match(/^(\d{4})-(\d{2})-(\d{2})$/)) return null;
-  if (n === 0) return need;
-  var h = {};
-  for (var i = 0; i < holidays.length; i++) h[holidays[i]] = true;
-  var d = bimCpDate(need);
-  if (d === null) return null;
-  var r = n;
-  while (r > 0) {
-    d -= 86400000;
-    var D = new Date(d);
-    var w = D.getUTCDay();
-    if (w === 0 || w === 6) continue;
-    var I = D.getUTCFullYear() + '-' + ('0' + (D.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + D.getUTCDate()).slice(-2);
-    if (h[I]) continue;
-    r--;
-  }
-  return D.getUTCFullYear() + '-' + ('0' + (D.getUTCMonth() + 1)).slice(-2) + '-' + ('0' + D.getUTCDate()).slice(-2);
-}
-function bimCpScores(tp, fp, fn) {
-  // {precision: tp / (tp + fp), recall: tp / (tp + fn)}, each null when its denominator is 0
-  return { precision: tp + fp > 0 ? tp / (tp + fp) : null, recall: tp + fn > 0 ? tp / (tp + fn) : null };
-}
-
-
-  /* ================= __acad3dV223: 4D/5D construction planning, CP4 and CP5: procurement and drawing intake, the pure part =================
-     docs/research/research-4d-5d-cp4-cp5.md and docs/work-orders/v223/SPEC.md. Calendar dates, the working day n days
-     before a need, precision and recall of a check. Each function is a work order, added below as it is built; none uses
-     another file's names. */
   /* ================= __acad3dV97: the source contract =================
 
      The ONE reader of a boundary source. Everything built on a sketch or a closed wall -- room,
@@ -66162,66 +65156,6 @@ function bimCpScores(tp, fp, fn) {
   }
   /* setters: other files assign these through them (an ES module cannot assign to an import) */
   function setA3D_SHELL_OBS(v){A3D_SHELL_OBS=v;return v;}
-
-
-  /* ================= __acad3dV207: glTF models in Assets, and valdrada's credited models, the pure part =================
-     docs/research/research-notion-gltf-assets.md and docs/work-orders/v207/SPEC.md. A glTF's counts from its JSON, a model
-     seated on the origin, the limits that ask first, the credit line. Each function is a work order, added below as it is
-     built; none uses another file's names. */
-function bimAstGltfStats(g){
-  if(g===null)return null;if(typeof g!=='object')return null;
-  var m=0,p=0,t=0,mat=0,tex=0,ext;
-  if(g.accessors!==undefined){
-    if(g.extensionsUsed!==undefined){
-      var a=[];for(var i=0;i<g.extensionsUsed.length;i++)a[a.length]=g.extensionsUsed[i];ext=a.sort()
-    }
-  }
-  if(g.meshes!==undefined){
-    for(var r=0;r<g.meshes.length;r++){
-      m++;var mg=g.meshes[r];
-      if(mg.primitives!==undefined){
-        for(var k=0;k<mg.primitives.length;k++){
-          p++;var pr=mg.primitives[k];var mo=pr.mode;
-          if(mo===4||mo===undefined){
-            var co;if(pr.indices!==undefined){var ai=pr.indices;if(g.accessors[ai]!==undefined)co=g.accessors[ai].count;else co=0}else{var pa=pr.attributes?pr.attributes.POSITION:undefined;if(pa!==undefined){if(g.accessors[pa]!==undefined)co=g.accessors[pa].count;else co=0}else co=0;}t+=Math.floor(co/3)
-          }
-        }
-      }
-    }
-  }
-  if(g.materials!==undefined)mat=g.materials.length;
-  if(g.textures!==undefined)tex=g.textures.length;
-  return{meshes:m,primitives:p,triangles:t,materials:mat,textures:tex,extensions:ext}
-}
-function bimAstFitBox(min,max,size){
-  var e=[max[0]-min[0],max[1]-min[1],max[2]-min[2]];var l=e[0];if(e[1]>l)l=e[1];if(e[2]>l)l=e[2];
-  var s;if(size>0&&l>0)s=size/l;else s=1;
-  var m0=-(min[0]+max[0])*s/2,m1=-min[1]*s,m2=-(min[2]+max[2])*s/2;if(m0===0)m0=0;if(m1===0)m1=0;if(m2===0)m2=0;
-  var s0=e[0]*s,s1=e[1]*s,s2=e[2]*s;return{scale:s,move:[m0,m1,m2],size:[s0,s1,s2]}
-}
-function bimAstCheck(s,b,l){
-  if(s===null||typeof s!=='object'||Array.isArray(s))return['not a glTF file'];
-  var m=[],t=200000,bc=20971520;
-  if(l!==undefined){
-    if(l.triangles!==undefined)t=l.triangles;
-    if(l.bytes!==undefined)bc=l.bytes;
-  }
-  if(s.triangles!==undefined&&s.triangles>t)m.push(s.triangles+' triangles, over '+t);
-  if(b!==undefined&&b>bc){
-    var f=function(n){var s=n.toFixed(1);return s.endsWith('.0')?s.slice(0,-2):s;};
-    m.push(f(b/1048576)+' MB, over '+f(bc/1048576)+' MB');
-  }
-  return m;
-}
-function bimAstCredit(e){
-  if(e===null||typeof e!=='object'||Array.isArray(e))return'not a glTF file';
-  if(!e.title)return'"Untitled"';
-  var r='"'+e.title+'"';
-  if(e.author){r=r+' by '+e.author}
-  if(e.license){r=r+', '+e.license}
-  if(e.source){r=r+' ('+e.source+')'}
-  return r;
-}
   /* ================= __acad3dV150: the tool palette, on a phone and a tablet =================
      The essential tools in a capsule over the drawing, dragged where the hand wants them, folded
      to one button when the drawing wants the room. Where it was left is kept in this browser. */
@@ -66917,7 +65851,7 @@ function bimAstCredit(e){
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
   function bimProjectRecord(){
-    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,pcData:bimPcSaveData(),bimModel:A3D.bimModel||null};   /* __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
+    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null};   /* __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
   }
   /* __acad3dV115: a save that failed went into an empty catch, so a full browser store lost every
      later edit without a word. It says so now -- once per run of failures, not once per edit. */
@@ -69482,16 +68416,6 @@ function bimDpLines(width, spacing) {
     }
     return out;
   }
-
-
-  /* ================= __acad3dV239: Floor loads from the place, the pure part =================
-     docs/research/research-physical-world.md and docs/work-orders/v239/SPEC.md. Live load reduction (ASCE 7-22 4.7, IBC 1607.12.1), its KLL, and the roof live load (4.8). Each function is a work order,
-     added below as it is built; none uses another file's names. */
-
-
-  /* ================= __acad3dV243: Concrete members: cracking and strength, the pure part =================
-     docs/research/research-physical-world.md and docs/work-orders/v243/SPEC.md. ACI 318-19's material values, the cracked section, Mcr, Ie (Table 24.2.3.5), the cracking state, flexural strength, the ratio bands. Each function is a work order,
-     added below as it is built; none uses another file's names. */
 /* ================= __acad3dV226: Track C, the PennDOT LRFD input writer, the pure part ================
    docs/research/penndot/PENNDOT_INPUT_SPEC.md and docs/work-orders/v226/SPEC.md. PennDOT's LRFD programs' commands:
    meaning by program, the shared core, STLRFD's order. Each function is a work order, added below as it is built; none
@@ -81307,6 +80231,12 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundslab'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundwall'},
   {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},
+  /* __acad3dV329: the ribbon's other building tools (duplication-audit.md bug 4) */
+  {block:'app',cap:'grid',domain:'building',label:'grid',act:'bim:grid'},
+  {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:joinwalls'},
+  {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:mergewalls'},
+  {block:'app',cap:'room.tagall',domain:'building',label:'room.tagall',act:'bim:tagallrooms'},
+  {block:'app',cap:'classification',domain:'building',label:'classification',act:'bim:classification'},
   /* BimCraft: the building, in the BIM mode */
   {block:'bimcraft',cap:'measure.length',domain:'building',label:'Measure',press:'[data-toggle="measure"]'},
   {block:'bimcraft',cap:'walk',domain:'building',label:'Walk',press:'[data-toggle="walk"]'},
@@ -81326,6 +80256,9 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'beam',domain:'building',label:'beam',press:'[data-ws-command="framing"]',tab:'structure'},
   {block:'bimcraft',cap:'foundation',domain:'building',label:'foundation',press:'[data-ws-command="foundation"]',tab:'structure'},
   {block:'bimcraft',cap:'grid',domain:'building',label:'Grid',press:'[data-ws-command="grid"]'},
+  {block:'bimcraft',cap:'wall.join',domain:'building',label:'Join walls',press:'[data-mtool="wrejoin"]'},   /* __acad3dV329: input-bimcraft.js wall.connect */
+  {block:'bimcraft',cap:'room.tagall',domain:'building',label:'Tag all rooms',press:'[data-sp-tagall]'},   /* spaces-ui.js: Tag all untagged */
+  {block:'bimcraft',cap:'classification',domain:'building',label:'Classification',press:'[data-cls-open]'},   /* classify-ui.js */
   {block:'bimcraft',cap:'room',domain:'building',label:'Room',press:'[data-ws-command="room"]',tab:'architecture'},
   {block:'bimcraft',cap:'room.tag',domain:'building',label:'Tag room',press:'[data-ws-command="tagroom"]',tab:'architecture'},
   {block:'bimcraft',cap:'sheet',domain:'building',label:'Sheet',press:'[data-ws-command="sheet"]'},
@@ -81353,7 +80286,9 @@ var HUB_WINNERS={'ifc.read':'thatopen',
      building is BimCraft's, the site the app's, Review That Open's */
   'wall@building':'bimcraft','door@building':'bimcraft','window@building':'bimcraft','column@building':'bimcraft','floor@building':'bimcraft',
   'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
-  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft'};
+  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft',
+  /* __acad3dV329 */
+  'grid@building':'bimcraft','wall.join@building':'bimcraft','room.tagall@building':'bimcraft','classification@building':'bimcraft'};
 /* hub.js -- V326: the hub between the platform and its blocks. The owner, 2026-11-30: "our platform is like a playground,
    and these repo app (BIMcraft and that open) are like lego blocks. the playground must be able to accommodate the lego
    blocks and must not have anything duplicate ... a router? a pipeline? ... parts that works together and not collide.
@@ -81746,6 +80681,17 @@ function hubEmit(ev,data){
     if(ran)bimCmdUsed(it.id);
     return ran;
   }
+  /* __acad3dV329 (duplication-audit.md bug 3): a typed command whose ribbon action belongs to another block (the hub,
+     the owner's D2) goes where its button goes: WALL typed opens BimCraft's wall, as the ribbon's Wall does */
+  function bimCmdActOf(cad){
+    var a;
+    for(a in BIM_ACT_CMD)if(BIM_ACT_CMD.hasOwnProperty(a)&&BIM_ACT_CMD[a]===cad)return a;
+    return null;
+  }
+  function bimCmdHandOff(cad){
+    var a=bimCmdActOf(cad);
+    return !!a&&hubHandOff(a);
+  }
   /* __acad3dV128: the command a ribbon action answers to when typed: "  . type WALL or WA" */
   function bimActHint(act,cat){
     var cad=BIM_ACT_CMD[act],i,it;
@@ -82041,7 +80987,7 @@ function hubEmit(ev,data){
     '<div class="a3d-tb">'+
       '<button class="a3d-btn a3d-drawerbtn" data-a3d="drawer" title="Show panel">\u2630</button>'+
       '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Props</button>'+
-      '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.las,.ply,.laz,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.cityjson,.xml,.landxml" style="display:none">'+
+      '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.cityjson,.xml,.landxml" style="display:none">'+
       '<input type="file" id="a3d-projin" accept=".json,.gz,application/json,application/gzip" style="display:none">'+   /* __acad3dV115 */
       '<span class="a3d-hud">View: <b id="a3d-view">Home</b><span id="a3d-count">0 objects</span></span>'+
       '<span class="a3d-uiwrap">'+
@@ -82471,7 +81417,6 @@ function hubEmit(ev,data){
       if(!o)return;
       var f=inp.getAttribute('data-propf');
       if(bimObjLookField(o,f,inp))return;   /* __acad3dV257 */
-      if(bimPcPropField(o,f,inp))return;   /* __acad3dV190 */
       if(bimJointPropField(o,f,inp))return;   /* __acad3dV273 */
       if(f==='terrint'){bimSetTerrainInterval(o,inp.value);return;}   /* __acad3dV108 */
       if(f==='terrview'){bimTerrainSetView(o,inp.value);return;}      /* __acad3dV144 */
@@ -84361,6 +83306,7 @@ function bimSdkSnapshot(state, fields) {
     if(!f)return false;
     /* __acad3dV115: on the Start page no project is current, so there is nothing to act on */
     if(bimStartShowing()&&!BIM_START_CMDS[act]){a3dToast('Open a project to use that command');return false;}
+    if(bimCmdHandOff(act))return true;   /* __acad3dV329: a building tool typed goes to BimCraft, as its button does */
     /* __acad3dV116: on a sheet only the commands that make sense on paper run */
     if(bimSheetOnScreen()&&!BIM_SHEET_CMDS[act]){a3dToast('That works on the model: go to the Model tab first');return false;}
     try{f();bimRecordCmd(f,act);return true;}

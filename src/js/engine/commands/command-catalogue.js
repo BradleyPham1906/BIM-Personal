@@ -4,6 +4,7 @@ import { bimStartShowing } from '../ui/project-tabs.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { a3dToast } from '../bim/csg-booleans.js';
 import { a3drIsUnimpl, a3drLabel } from '../ui/discipline-tabs.js';
+import { hubHandOff } from '../hub/hub.js';
 import { a3drAllCommands, bimRunAct } from '../ui/dock-tooltips.js';
 import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './command-map.js';
 
@@ -273,6 +274,17 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     if(ran)bimCmdUsed(it.id);
     return ran;
   }
+  /* __acad3dV329 (duplication-audit.md bug 3): a typed command whose ribbon action belongs to another block (the hub,
+     the owner's D2) goes where its button goes: WALL typed opens BimCraft's wall, as the ribbon's Wall does */
+  function bimCmdActOf(cad){
+    var a;
+    for(a in BIM_ACT_CMD)if(BIM_ACT_CMD.hasOwnProperty(a)&&BIM_ACT_CMD[a]===cad)return a;
+    return null;
+  }
+  function bimCmdHandOff(cad){
+    var a=bimCmdActOf(cad);
+    return !!a&&hubHandOff(a);
+  }
   /* __acad3dV128: the command a ribbon action answers to when typed: "  . type WALL or WA" */
   function bimActHint(act,cat){
     var cad=BIM_ACT_CMD[act],i,it;
@@ -283,6 +295,6 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     return '';
   }
 export {
-  BIM_ACT_CMD, BIM_ACT_DESC, BIM_CMD_USE_KEY, bimActHint, bimCmdCatalog, bimCmdPublic, bimCmdRecent,
-  bimCmdRun, bimCmdSearch, bimCmdUsage, bimCmdUsed
+  BIM_ACT_CMD, BIM_ACT_DESC, BIM_CMD_USE_KEY, bimActHint, bimCmdCatalog, bimCmdHandOff, bimCmdPublic,
+  bimCmdRecent, bimCmdRun, bimCmdSearch, bimCmdUsage, bimCmdUsed
 };

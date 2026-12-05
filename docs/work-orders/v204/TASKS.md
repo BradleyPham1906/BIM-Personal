@@ -48,7 +48,9 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimPfRebuild(fs, params, last)`
+## [x] WO-04 [Cline] `bimPfRebuild(fs, params, last)`
+
+Done outside the gate (arrived with V311, e460198f); the phase's tests pass 5 of 5 (2026-12-05). Audit pending.
 
 - **It must:** SPEC 5 WO-04: the cycle error as {error: 'cycle', ids}; else in order: sketch {status 'ok', w, l, area} when both expressions are positive, else failed 'the sketch needs a positive width and length'; pad on its first ref: ok {depth, area, w, l, volume: area depth} when its sketch is ok and depth > 0, else failed 'its sketch or depth is not valid'; pocket on its pad: failed 'its pad is not valid', or failed 'the pocket does not fit in its pad' (any size not positive, w or l over the pad's, depth over its depth), else ok {volume: pad volume - w l depth}; any other kind failed 'unknown kind'. A failed feature whose entry in last was ok carries it as kept. {order, results}.
 - **May use:** bimPfOrder (WO-01), bimPfExpr (WO-03).
