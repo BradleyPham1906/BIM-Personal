@@ -1,32 +1,102 @@
-# V321: once a week, compares the pinned upstreams (That Open, web-ifc, three.js, BimCraft) with what they have
-# published, and keeps one open issue, "Upstream updates", current. It only reports: taking an update is a person's
-# decision, by docs/dev/UPSTREAM.md, since a new upstream can break the app's adapters. Runs no tests, changes no code.
+# V321, V329: every day, compares the pinned upstreams (That Open, web-ifc, three.js, BimCraft) with what they have
+# published. For each one that is behind, tools/upstream_update.py takes the release by the steps of
+# docs/dev/UPSTREAM.md and runs the checks (runtime pins, build, npm run check, npm test, the browser checks of what
+# that upstream runs); the result goes to a pull request on the branch upstream/<id>, merged here when it is "ready"
+# (every check passed, no licence changed). A "blocked" (licence) or "failed" update stays an open pull request for
+# the owner or Claude. The owner, 2026-12-05: "i want everything automatic. im too lazy to update and click".
+# Pull requests and pushes made with GITHUB_TOKEN start no other workflow, so the checks run here, and Pages is
+# started by hand (workflow_dispatch) after a merge.
 name: Upstream updates
 
 on:
   schedule:
-    - cron: '17 14 * * 1'
+    - cron: '17 14 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
   issues: write
+  actions: write
+
+concurrency:
+  group: upstream-updates
+  cancel-in-progress: false
 
 jobs:
-  report:
+  update:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
-      - name: Compare the pins with upstream
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Anything behind?
+        id: list
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 tools/upstream_check.py --out report.md
-      - name: Keep the issue current (opened when something is behind, closed when all are current)
+        run: |
+          ids=$(python3 tools/upstream_update.py --list | python3 -c 'import sys, json; print(" ".join(x["id"] for x in json.load(sys.stdin)))')
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "behind: ${ids:-nothing}"
+      - name: The app's development tools
+        if: steps.list.outputs.ids != ''
+        run: npm ci
+      - name: Playwright and Chromium, where the browser checks import them (/opt/node-tools)
+        if: steps.list.outputs.ids != ''
+        run: |
+          sudo mkdir -p /opt/node-tools && sudo chown "$USER" /opt/node-tools
+          npm install --prefix /opt/node-tools --no-audit --no-fund playwright@1.63.0
+          /opt/node-tools/node_modules/.bin/playwright install --with-deps chromium
+      - name: Take each update, check it, open its pull request, merge it when ready
+        if: steps.list.outputs.ids != ''
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          merged=0
+          for id in ${{ steps.list.outputs.ids }}; do
+            echo "::group::$id"
+            git checkout -q main && git reset -q --hard origin/main && git clean -qfd -e node_modules && git pull -q --ff-only origin main
+            br="upstream/$id"
+            git checkout -q -B "$br"
+            python3 tools/upstream_update.py "$id" | tee out.txt
+            verdict=$(tail -1 out.txt); title=$(tail -2 out.txt | head -1); rm -f out.txt
+            git add -A
+            if git diff --cached --quiet; then echo "$id: nothing changed"; echo "::endgroup::"; continue; fi
+            git commit -q -m "Upstream: $title ($verdict)" -m "Taken by tools/upstream_update.py (.github/workflows/upstream.yml)."
+            git push -q -f origin "$br"
+            num=$(gh pr list --head "$br" --state open --json number --jq '.[0].number // empty')
+            if [ -n "$num" ]; then gh pr edit "$num" --title "Upstream: $title" --body-file upstream-update.md
+            else num=$(gh pr create --base main --head "$br" --title "Upstream: $title" --body-file upstream-update.md | grep -oE '[0-9]+$'); fi
+            if [ "$verdict" = "ready" ]; then
+              if gh pr merge "$num" --squash --delete-branch; then merged=1; git fetch -q origin main
+              else gh pr comment "$num" --body "The checks passed, but the merge was refused (a branch rule?). Merge it by hand."; fi
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$merged" = 1 ]; then gh workflow run pages.yml --ref main; fi
+      - name: Keep the issue current (open while something is behind, closed when all are current)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git checkout -q main && git reset -q --hard origin/main && git pull -q --ff-only origin main || true
+          python3 tools/upstream_check.py --out report.md
           num=$(gh issue list --state open --search 'in:title "Upstream updates"' --json number --jq '.[0].number // empty')
           if grep -q '| behind |' report.md; then
+            echo "" >> report.md
+            echo "Updates are taken automatically (tools/upstream_update.py); a pull request named \"Upstream: ...\" that is still open was blocked by a licence or failed a check." >> report.md
             if [ -n "$num" ]; then gh issue edit "$num" --body-file report.md; else gh issue create --title 'Upstream updates' --body-file report.md; fi
           elif [ -n "$num" ]; then
             gh issue comment "$num" --body-file report.md && gh issue close "$num"

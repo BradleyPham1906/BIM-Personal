@@ -1,0 +1,57 @@
+/* tools/upstream_update.py (V329): the parts of an automatic upstream update that decide what is merged -- a licence
+   that changes or appears blocks it; BimCraft's new commands are listed; the loaders' SRIs follow the new files. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const PY = process.platform === 'win32' ? 'python' : 'python3';
+
+function py(body, arg) {
+  const code = 'import sys, json, pathlib; sys.path.insert(0, "tools"); import upstream_update as U; a = json.loads(sys.argv[1])\n' + body;
+  const r = spawnSync(PY, ['-c', code, JSON.stringify(arg || {})], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  return JSON.parse(r.stdout);
+}
+
+test('licences: the same set passes; a new allowed one, a GPL one and an unknown one are each named', () => {
+  const v = py('print(json.dumps([U.lic_verdict(U.lic_tokens(a["o"]), U.lic_tokens(t)) for t in a["n"]]))',
+    { o: 'MIT and Apache-2.0, ISC', n: ['ISC; MIT; Apache-2.0', 'MIT Apache-2.0 ISC Zlib', 'MIT GPL-3.0-only', 'MIT SSPL-1.0'] });
+  assert.deepEqual(v[0], []);
+  assert.equal(v[1].length, 1); assert.match(v[1][0], /Zlib$/);
+  assert.match(v[2][0], /GPL-3\.0-only \(not one the library rule allows\)/);
+  assert.match(v[3][0], /SSPL-1\.0 \(not one/);
+});
+
+test("BimCraft's commands and add-ons are read from an edition folder", () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-'));
+  const app = path.join(d, 'assets', 'apps', 'bimcraft', '0.1');
+  fs.mkdirSync(path.join(app, 'addons'), { recursive: true });
+  fs.writeFileSync(path.join(app, 'input-bimcraft.js'), "C('build.wall', 'model'),\n  C('build.pad', 'model'), notC('x')");
+  fs.writeFileSync(path.join(app, 'addons', 'index.json'), '{"addons": ["pointcloud", "regs"]}');
+  const v = py('c, ad = U.commands_of(pathlib.Path(a["d"])); print(json.dumps([sorted(c), sorted(ad)]))', { d });
+  assert.deepEqual(v, [['build.pad', 'build.wall'], ['pointcloud', 'regs']]);
+});
+
+test('an SRI is the file\'s SHA-256 in base64, as the loaders pin it', () => {
+  const v = py('print(json.dumps(U.sri(b"abc")))');
+  assert.equal(v, 'sha256-ungWv48Bz+pBQUDeXa4iI7ADYaOWF3qctBD/YfIAFa0=');
+});
+
+test('set_const changes exactly one pin and refuses a missing or doubled one', () => {
+  const rel = path.join('tests', 'unit', '.tmp-pins-' + process.pid + '.py');
+  const f = path.join(ROOT, rel);
+  fs.writeFileSync(f, "VERSION = '0.11.0'\nTAG = 'bimcraft-v0.11.0'\nX = 1\nX2 = 'a'\nX2 = 'b'\n");
+  try {
+    const v = py('U.set_const(a["f"], "TAG", "bimcraft-v0.12.1")\nout = []\n' +
+      'for n in ("NOPE", "X2"):\n    try:\n        U.set_const(a["f"], n, "z"); out.append("changed")\n    except U.Failed as e:\n        out.append(str(e))\n' +
+      'print(json.dumps([pathlib.Path(U.ROOT / a["f"]).read_text(), out]))', { f: rel });
+    assert.match(v[0], /^VERSION = '0\.11\.0'\nTAG = 'bimcraft-v0\.12\.1'\n/);
+    assert.match(v[1][0], /NOPE found 0 times/);
+    assert.match(v[1][1], /X2 found 2 times/);
+  } finally { fs.unlinkSync(f); }
+});

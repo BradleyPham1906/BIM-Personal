@@ -10,12 +10,25 @@ The app never fetches an upstream at run time: each one is a pinned copy under `
 That is on purpose: the app talks to these libraries through adapters (the BIM mode's panel mirror reads BimCraft's
 markup, Design calls BimCraft's `model-ops`, Review calls That Open's API), and a new release can rename any of them.
 
-1. **Watch (automatic).** `.github/workflows/upstream.yml` runs `tools/upstream_check.py` every Monday and keeps one issue,
-   "Upstream updates", open while anything is behind (closed when all are current). Run it by hand at any time:
-   `python3 tools/upstream_check.py`.
-2. **Take an update (a person decides, Claude does the steps).** One upstream at a time, on its own branch and pull
-   request, by the steps below. Read the upstream's changelog first for renamed or removed APIs.
-3. **Prove it.** The checks below; a pull request that fails any of them is not merged.
+Since V329 (the owner, 2026-12-05: "i want everything automatic. im too lazy to update and click") all of it is
+automatic. Every day `.github/workflows/upstream.yml`:
+
+1. **Watches.** `python3 tools/upstream_update.py --list` names each upstream that is behind (`tools/upstream_check.py`
+   is the same comparison, as a report).
+2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`)
+   does the steps below on the branch `upstream/<id>`: pins, rebuild, the loaders' paths and SRIs, the old folder
+   removed, the licences read again, BimCraft's commands and add-ons compared.
+3. **Proves it.** The checks below, browser suites included, run in the same job.
+4. **Merges or stops.** The result is a pull request "Upstream: ..." whose body is the script's report. "ready" (every
+   check passed, no licence changed) is merged at once and Pages is redeployed. "blocked" (a licence appeared or
+   changed) or "failed" (a check failed) stays open: the owner decides on a licence; Claude fixes a failed adapter on
+   that branch (the failing lines are in the report). New BimCraft commands are listed, not blocking: the audit's
+   overlap gate (`docs/research/duplication-audit.md`) decides whether the app exposes them.
+5. **Reports.** The "Upstream updates" issue stays open while anything is behind, closed when all are current.
+
+Run any of it by hand: `python3 tools/upstream_update.py --list`, `python3 tools/upstream_update.py thatopen`, or the
+workflow's "Run workflow" button. Pull requests made by the workflow do not start CI (GitHub's rule for its own token);
+the workflow runs the same checks itself, and more.
 
 | Upstream | Where pinned | What runs it |
 |---|---|---|
@@ -24,7 +37,7 @@ markup, Design calls BimCraft's `model-ops`, Review calls That Open's API), and 
 | BimCraft browser edition | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/bimcraft/copy_edition.py` | the BIM mode |
 | BimCraft source core | `REV` in `tools/bimcraft/roots.mjs` | Design's tools on the building |
 
-## Steps
+## Steps (what `tools/upstream_update.py` does)
 
 **That Open, web-ifc, three.js**
 

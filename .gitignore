@@ -26,3 +26,6 @@ tools/occt/node_modules/
 # V176: IfcOpenShell and its dependencies, fetched by docs/work-orders/v176/v176.test.mjs
 .cache/
 node_modules/
+
+# V329: the report tools/upstream_update.py writes for its pull request
+upstream-update.md
