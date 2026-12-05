@@ -69,6 +69,7 @@ import { bimSkpPick } from '../io/sketchup-import.js';
 import { bimGltfExport, bimGltfPick } from '../io/gltf.js';
 import { bimIfcPick } from '../io/ifc-full.js';
 import { bimCraftAppCommand, bimIfcExport } from '../bim/bimcraft-app.js';
+import { civilCraftAppCommand } from '../civil/civilcraft-app.js';
 import { bimRvCommand } from '../render/rendered-view.js';
 import { bimBenchmark, bimGraphicsCommand } from '../render/webgpu.js';
 import { bimCtxFetch, bimCtxRemove } from '../map/surroundings-3d.js';
@@ -256,6 +257,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     review:function(){bimShellSetTab('bimcraft');},   /* __acad3dV334: IFC files are looked at in the BIM mode (Review retired) */
     design:function(){bimShellSetTab('bimcraft');},   /* __acad3dV332: DESIGN opens the BIM mode, where the building is edited */
     bimcraft:function(){bimCraftAppCommand();},   /* __acad3dV309 */
+    civilcraft:function(){civilCraftAppCommand();},   /* __acad3dV337 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
     ifcout:function(){bimIfcExport();},

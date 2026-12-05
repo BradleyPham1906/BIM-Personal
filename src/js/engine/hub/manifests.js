@@ -1,7 +1,7 @@
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft") or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
-   "building": the project's IFC building in the BIM mode; "any"), its
+   "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
    plan-block-architecture.md lists them with the owner's decisions. */
 var HUB_MANIFESTS=[
@@ -77,6 +77,39 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'export.gltf',domain:'building',label:'Export glTF',press:'[data-glb-export]'},
   {block:'bimcraft',cap:'pointcloud',domain:'building',label:'Point cloud',press:'[data-cloud-open]'},
   {block:'bimcraft',cap:'vr',domain:'building',label:'VR',press:'[data-xr-enter]'},
+  /* __acad3dV337: CivilCraft, civil design, in the Civil mode (research-v336-gaps.md decision 2); pressed in its page */
+  {block:'civilcraft',cap:'alignment',domain:'civil',label:'Alignment',press:'[data-cmd="alignment"]'},
+  {block:'civilcraft',cap:'profile',domain:'civil',label:'Profile view',press:'[data-cmd="profile"]'},
+  {block:'civilcraft',cap:'corridor',domain:'civil',label:'Corridor templates',press:'[data-cmd="corridor-templates"]'},
+  {block:'civilcraft',cap:'grading.pad',domain:'civil',label:'Pad to grade',press:'[data-cmd="pad"]'},
+  {block:'civilcraft',cap:'surface.merge',domain:'civil',label:'Merge and clip surfaces',press:'[data-cmd="surface-merge"]'},
+  {block:'civilcraft',cap:'terrain.contours',domain:'civil',label:'Terrain from contours',press:'[data-cmd="ground-contours"]'},
+  {block:'civilcraft',cap:'breakline',domain:'civil',label:'Breakline',press:'[data-cmd="breakline"]'},
+  {block:'civilcraft',cap:'feature.line',domain:'civil',label:'Feature line',press:'[data-cmd="feature"]'},
+  {block:'civilcraft',cap:'section.cross',domain:'civil',label:'Cross sections',press:'[data-cmd="sections"]'},
+  {block:'civilcraft',cap:'pipe.gravity',domain:'civil',label:'Gravity pipe',press:'[data-cmd="pipe"]'},
+  {block:'civilcraft',cap:'pipe.pressure',domain:'civil',label:'Water mains',press:'[data-cmd="water"]'},
+  {block:'civilcraft',cap:'utility',domain:'civil',label:'Utility networks',press:'[data-cmd="utilities"]'},
+  {block:'civilcraft',cap:'pond',domain:'civil',label:'Detention ponds',press:'[data-cmd="eg-pond"]'},
+  {block:'civilcraft',cap:'runoff',domain:'civil',label:'Make it rain',press:'[data-cmd="eg-rain"]'},
+  {block:'civilcraft',cap:'earthwork.balance',domain:'civil',label:'Earthwork balancer',press:'[data-cmd="eg-earthwork"]'},
+  {block:'civilcraft',cap:'route.best',domain:'civil',label:'Best route',press:'[data-cmd="eg-route"]'},
+  {block:'civilcraft',cap:'parking',domain:'civil',label:'Parking lot',press:'[data-cmd="parking"]'},
+  {block:'civilcraft',cap:'survey.adjust',domain:'civil',label:'Survey adjustment',press:'[data-cmd="geo-survey"]'},
+  {block:'civilcraft',cap:'survey.points',domain:'civil',label:'Point groups',press:'[data-cmd="point-groups"]'},
+  {block:'civilcraft',cap:'crs',domain:'civil',label:'Coordinate system',press:'[data-cmd="crs"]'},
+  {block:'civilcraft',cap:'gis.import',domain:'civil',label:'Import GIS',press:'[data-cmd="gis-import"]'},
+  {block:'civilcraft',cap:'gis.export',domain:'civil',label:'Export GIS',press:'[data-cmd="gis-export"]'},
+  {block:'civilcraft',cap:'gis.analysis',domain:'civil',label:'GIS analysis',press:'[data-cmd="gis-analysis"]'},
+  {block:'civilcraft',cap:'basemap',domain:'civil',label:'Map layers',press:'[data-cmd="basemap"]'},
+  {block:'civilcraft',cap:'soils',domain:'civil',label:'Soils and slopes',press:'[data-cmd="geo-soil"]'},
+  {block:'civilcraft',cap:'junction',domain:'civil',label:'Junctions and striping',press:'[data-cmd="geo-road"]'},
+  {block:'civilcraft',cap:'solar',domain:'civil',label:'Solar arrays',press:'[data-cmd="solar"]'},
+  {block:'civilcraft',cap:'measure.length',domain:'civil',label:'Measure',press:'[data-cmd="measure"]'},
+  {block:'civilcraft',cap:'view.3d',domain:'civil',label:'3D view',press:'[data-cmd="view3d"]'},
+  {block:'civilcraft',cap:'export.landxml',domain:'civil',label:'Export LandXML',press:'[data-cmd="landxml"]'},
+  {block:'civilcraft',cap:'export.dwg',domain:'civil',label:'Export DWG',press:'[data-cmd="dwg"]'},
+  {block:'civilcraft',cap:'export.ifc',domain:'civil',label:'Export IFC',press:'[data-cmd="ifc"]'},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];

@@ -164,6 +164,16 @@ full; how CivilCraft's add-ons meet the "free, keyless, credited" rule; a CadCra
 | 11 | FreeCAD | No clone; OpenSCAD dropped (PartCraft's scripting instead) |
 | 12 | DetailCraft, MarkupCraft, TakeoffCraft | Not now; DetailCraft only if steel fabrication becomes a goal |
 
+### The owner's answers (2026-12-05)
+
+The owner: "all as recommended". So:
+
+- Decision 1 is done: BimCraft 0.12.1 is in (PR 159, with the core 60cc5666 in PR 158).
+- Decisions 2 to 4: CivilCraft is next, as V337 (its measured note, then its integration).
+- Decisions 5 to 7: CadCraft follows as V338, with the cc-dwg refresh. The app's own drafting stays until a round trip is proven.
+- Decisions 8 and 9: PartCraft follows as V339, with h5wasm's licence approved by name once measured.
+- Decisions 10 to 12: no ModelCraft and no FreeCAD clone; OpenSCAD is dropped; DetailCraft, MarkupCraft and TakeoffCraft are not now.
+
 ## 12. References
 
 - getcadcraft repositories at the heads in section 3: README.md, LICENSE, THIRD_PARTY.md, PROVENANCE.md, TRADEMARKS.md,

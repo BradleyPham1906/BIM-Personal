@@ -92,7 +92,8 @@ records.
 
 ## Elsewhere
 
-Claude's own phases, the building handed over to BimCraft (the owner, 2026-12-05): V330 to V336 in
+Claude's own phases, the building handed over to BimCraft (the owner, 2026-12-05): V330 to V336, then the other blocks
+(V337 CivilCraft, V338 CadCraft, V339 PartCraft; the owner's "all as recommended", 2026-12-05) in
 `docs/research/plan-building-handover.md`, one pull request each, in order.
 
 | Phase | Where |

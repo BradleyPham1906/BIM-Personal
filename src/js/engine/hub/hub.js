@@ -1,5 +1,6 @@
 import { a3dToast } from '../core/app-util.js';
 import { A3D_BCA, bimCraftAppPress } from '../bim/bimcraft-app.js';
+import { A3D_CCA, civilCraftAppPress } from '../civil/civilcraft-app.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { HUB_MANIFESTS, HUB_WINNERS } from './manifests.js';
 
@@ -87,7 +88,11 @@ function hubChoose(cap,domain,block){
   hubEmit('hub.winners',{cap:cap,domain:domain,block:block});
   return hubWinners();
 }
-function hubDomain(){return (typeof A3D_BCA!=='undefined'&&A3D_BCA.open)?'building':'site';}
+function hubDomain(){
+  if(typeof A3D_BCA!=='undefined'&&A3D_BCA.open)return 'building';
+  if(typeof A3D_CCA!=='undefined'&&A3D_CCA.open)return 'civil';   /* __acad3dV337 */
+  return 'site';
+}
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
 function hubProvider(block,cap){
   var i,m,L=hubList();
@@ -100,7 +105,7 @@ function hubRun(cap,domain){
   if(!m){a3dToast(cap+': '+(b?'no way to run it':'more than one block does it here and none is chosen'));return false;}
   try{
     if(m.cmd)ok=!!window.__a3dRunCmd&&window.__a3dRunCmd(m.cmd)!==false;
-    else if(m.press)ok=bimCraftAppPress(m.press);
+    else if(m.press)ok=b==='civilcraft'?civilCraftAppPress(m.press):bimCraftAppPress(m.press);   /* __acad3dV337 */
   }catch(e){console.warn('[BIM] Hub: '+cap+' by '+b,e);a3dToast(cap+' could not run');}
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
   return ok;
