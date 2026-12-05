@@ -47,7 +47,8 @@ const left = await page.evaluate(() => {
 });
 ck(left.cmds.length === 0 && left.hooks.length === 0, 'the analysis\'s commands and hooks are gone (' + JSON.stringify(left) + ')');
 const keys = await page.evaluate(() => window.__a3dScheduleKeys());
-ck(!keys.some((k) => ['colload', 'memberforces', 'reactions'].indexOf(k) >= 0) && keys.indexOf('column') >= 0 && keys.indexOf('usage') >= 0,
+ck(!keys.some((k) => ['colload', 'memberforces', 'reactions'].indexOf(k) >= 0) && keys.indexOf('usage') >= 0,   // V335: the column schedule is BimCraft's too
+ 
   'the analysis\'s schedules are gone, the others stay (' + keys.join(', ') + ')');
 const cards = await page.evaluate(() => { const c = window.__a3dAnalyzeCards(); return (c || []).map((x) => x.id); });
 ck(cards.indexOf('structure') < 0 && cards.indexOf('sun') >= 0 && cards.indexOf('areas') >= 0, 'the Analyze tab has no frame card; sun and areas stay (' + cards.join(', ') + ')');

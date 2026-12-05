@@ -28,10 +28,7 @@ import {
 } from '../site/alignment-profile.js';
 import { bimRenameGrid, bimSelectGrid, bimSelectedGrid, bimSetGridEnds } from '../bim/grid-editing.js';
 import { bimSetLocked } from '../bim/import-compliance.js';
-import {
-  TYPE_CATS, bimAssignTypeTo, bimRebuildWall, bimSetGraphicsOverride, bimSetMaterial, bimSetWallTypeOf,
-  bimTypeNameOf, openTypeDlg
-} from '../bim/type-instance-params.js';
+import { bimRebuildWall, bimSetGraphicsOverride, bimSetMaterial } from '../bim/type-instance-params.js';
 import { bimClrPropChange, bimClrPropClick } from '../bim/interiors-clearance-model.js';
 import { bimSetRoomField } from '../bim/room-colour-fill.js';
 import { bimOpenProjectFileObj } from '../io/project-file.js';
@@ -516,12 +513,6 @@ import { size } from './canvas-size.js';
       if(!b||b.tagName!=='BUTTON')return;
       var f=b.getAttribute('data-propf');
       if(f==='apply'){refreshProps();paint();a3dToast('Applied');return;}
-      if(f==='edittype'){
-        var eo=objById(A3D.sel);
-        if(eo&&eo.bim&&TYPE_CATS[eo.bim.type])openTypeDlg(eo);
-        else a3dToast('This object has no editable type');
-        return;
-      }
       if(f==='editclass'){openClassificationDlg();return;}
       if(f.indexOf('terrdrop:')===0){var tdo=objById(A3D.sel);if(tdo)bimTerrainEdit(tdo,f.slice(9));return;}   /* __acad3dV144 */
       if(f==='jointdel'){bimJointRemove(objById(A3D.sel));return;}   /* __acad3dV273 */
@@ -612,11 +603,6 @@ import { size } from './canvas-size.js';
       }else if(f==='locked'){
         bimSetLocked(o,inp.checked);
         refreshProps();
-      }else if(f==='egressExit'){
-        if(!o.bim||o.bim.type!=='door'){a3dToast('Only a door can be marked as an exit');refreshProps();return;}
-        pushUndo();
-        if(inp.checked)o.bim.exit=true;else delete o.bim.exit;
-        refreshTree();refreshProps();paint();saveSoon();
       }else if(f==='thickness'||f==='height'){
         var v=parseFloat(inp.value);
         if(!isFinite(v)||v<=0){a3dToast('Must be a positive number');refreshProps();return;}
@@ -678,18 +664,6 @@ import { size } from './canvas-size.js';
           a3dToast('This roof has no gable ends recorded; redraw it to pick them');refreshProps();return;
         }
         bimRebuildRoof(o,o.bim.pitch,o.bim.slopeDir,o.bim.thickness,inp.value);
-      }else if(f==='walltype'){
-        bimSetWallTypeOf(o,inp.value);
-      }else if(f==='objtype'){   /* __acad3dV102 */
-        if(!o.bim||!TYPE_CATS[o.bim.type]){a3dToast('This object has no type');return;}
-        pushUndo();
-        if(bimAssignTypeTo(o,o.bim.type,inp.value)){
-          A3D.meshes={};refreshTree();paint();saveSoon();
-          a3dToast(o.name+' is now '+(bimTypeNameOf(o)||'the selected type'));
-        }else{
-          a3dToast('That type could not be applied to '+o.name+' - see the console');
-          console.warn('[BIM] Type change failed for '+o.name,inp.value);
-        }
       }else if(f==='classid'){
         setObjectClassification(o.id,inp.value||null);
         a3dToast(inp.value?'Classification assigned':'Classification cleared');

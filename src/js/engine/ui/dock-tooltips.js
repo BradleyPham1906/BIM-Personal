@@ -36,7 +36,6 @@ import {
   applyFilletCorner, openAlignDlg, openArrayDlg, openOffsetDlg, setView, startBreakTool, startChamferTool,
   startExtendTool, startLengthenTool, startScaleTool, startTrimTool
 } from '../editing/modify-toolbox.js';
-import { bimOpenLibraryAt } from '../assets/library.js';
 import { fitScene } from './tool-palette.js';
 import { bimExitSection, bimFlipSection, startSectionTool } from '../views/section-tool.js';
 import { openSaveAsFamilyDlg } from '../assets/scale-assets.js';
@@ -225,9 +224,7 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='bim:clonelinked'){openCloneLinkedDlg();return;}
     if(act==='bim:syncclones'){applySyncClones();return;}
     if(A3DR_UNIMPL[act]){a3dToast(a3drLabel(act)+' is not implemented yet');return false;}
-    if(act==='bim:component'){bimOpenLibraryAt('families');return;}   /* __acad3dV124 */
     if(act==='bim:famsave'){openSaveAsFamilyDlg();return;}
-    if(act==='bim:famimport'){var ffi=document.getElementById('a3d-famfilein');if(ffi){ffi.value='';ffi.click();}return;}
     if(act==='bim:linkifc'||act==='bim:importcad'){var fi2=document.getElementById('a3d-filein');if(fi2){fi2.value='';fi2.click();}return;}
     if(act==='bim:saveview'){bimSaveCurrentView();return;}
     if(act==='v:walk'){bimWalkCommand();return;}   /* __acad3dV203 */

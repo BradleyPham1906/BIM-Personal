@@ -17,8 +17,8 @@ import { bimGridPropsHtml, bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimFootingHostOf, bimFootingLength, bimFootingVolume, bimIsFooting } from '../bim/footings.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
 import {
-  BIM_HATCH_PATTERNS, TYPE_CATS, bimEnsureObjType, bimEnsureTypes, bimMaterialCards, bimMaterialOf,
-  bimObjMass, bimObjVolume, bimPatternDraws, bimPatternLabel, bimResolveGraphics, bimTypeOptionsHtml
+  BIM_HATCH_PATTERNS, TYPE_CATS, bimMaterialCards, bimMaterialOf, bimObjMass, bimObjVolume, bimPatternDraws,
+  bimPatternLabel, bimResolveGraphics, bimTypeNameOf
 } from '../bim/type-instance-params.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import {
@@ -374,24 +374,13 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
        '<div class="a3d-ptypeic">'+(a3drIcon('bim:'+((o.bim&&o.bim.type)||o.t))||a3drIcon('box'))+'</div>'+
        '<div class="a3d-ptypetx"><div class="a3d-ptypename">'+bimEsc(o.name)+'</div>'+
        '<div class="a3d-ptypesub">'+bimEsc(bimObjTypeLabel(o))+'</div></div>'+
-       '<button class="a3d-pedit" data-propf="edittype" title="Type properties">Edit Type</button>'+
-       '</div>';
+       '</div>';   /* __acad3dV335: Edit Type is BimCraft's, in the BIM mode */
 
     // ---- Constraints ----
     var lvlName=bimLevelName((o.bim&&o.bim.levelId)||o.levelId)||'-';
     var cons='';
-    if(o.bim&&o.bim.type==='wall'&&o.bim.centerline){
-      bimEnsureTypes();
-      cons+=bimPropRow('Type','<select data-propf="walltype">'+
-        A3D.types.wall.map(function(x){return '<option value="'+x.id+'"'+(o.bim.typeId===x.id?' selected':'')+'>'+bimEsc(x.name)+'</option>';}).join('')+
-        '</select>');
-    }
-    /* __acad3dV102: a Type selector for every typed category (walls keep their own row above) */
-    if(o.bim&&TYPE_CATS[o.bim.type]&&o.bim.type!=='wall'){
-      bimEnsureTypes();
-      var cur=bimEnsureObjType(o);
-      cons+=bimPropRow('Type','<select data-propf="objtype">'+bimTypeOptionsHtml(o.bim.type,cur&&cur.id)+'</select>');
-    }
+    /* __acad3dV335: the building's types are BimCraft's (the BIM mode); an older project's element shows its type's name */
+    if(o.bim&&TYPE_CATS[o.bim.type]&&bimTypeNameOf(o))cons+=bimPropText('Type',bimTypeNameOf(o));
     cons+=bimPropText('Level',lvlName);
     /* __acad3dV77: Revit's own name for this field, and Revit's own home for Location Line --
        it constrains where the wall sits relative to its centreline, which is a constraint, not
@@ -659,8 +648,6 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     // ---- Identity Data ----
     var idd='';
     idd+=bimPropRow('Name','<input type="text" data-propf="name" value="'+bimEsc(o.name)+'">');
-    if(o.t==='opening'&&o.bim&&o.bim.type==='door')
-      idd+=bimPropRow('Marked exit','<input type="checkbox" data-propf="egressExit"'+(o.bim.exit?' checked':'')+'>');
     if(o.t==='text')idd+=bimPropRow('Text','<input type="text" data-propf="textcontent" value="'+bimEsc(o.text||'')+'">');
     if(o.t==='note'){
       if(o.kind==='note'){
