@@ -1496,9 +1496,22 @@ body.a3d-tier-phone .a3d-bca .a3d-bca-bar .a3d-bca-status{order:9;flex-basis:100
 body.a3d-ribbon .a3d-review:not(.a3d-bca){top:var(--a3d-top-h);left:54px}
 body.a3d-tier-phone .a3d-review:not(.a3d-bca){left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 
+/* __acad3dV337: the Civil mode (civil/civilcraft-app.js): CivilCraft in a frame over the drawing area, under its slim bar */
+.a3d-review.a3d-cca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-cca .a3d-cca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-cca .a3d-cca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-cca .a3d-cca-name{align-self:center;margin-right:4px}
+.a3d-cca .a3d-cca-bar .a3d-cca-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-cca .a3d-rvw-status a{color:inherit}
+body.a3d-ccamode #a3d-dock,body.a3d-ccamode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-cca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+body.a3d-tier-phone .a3d-cca .a3d-cca-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-cca .a3d-cca-bar .a3d-cca-status{order:9;flex-basis:100%}
 /* ---- V319: BimCraft's panels in the app's (bim/bim-mirror.js): the left panel's BIM tab and the right panel in the BIM
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
+/* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
+#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
@@ -2245,6 +2258,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['REVIEW',['IFCREVIEW','REVIEWIFC','VIEWIFC'],'review','Open the BIM mode, where IFC files are opened to look at: select, section, measure, hide and isolate'],   /* __acad3dV334 */
     ['DESIGN',['BIMDESIGN','BUILDING'],'design','Design a building with typed compound walls, doors and windows by type, floors, ceilings, roofs, rooms and section lines on a live plan with door swings; make the drawing set (plans, elevations, sections, schedules) as a PDF; send it to the model'],   /* __acad3dV308 */
     ['BIMMODE',['BIMCRAFT','BIMAPP','PRODUCTION'],'bimcraft','BIM mode: production design and documentation (walls by type, curtain walls, stairs, families, phases, grids, sheets, schedules, clash, structure, MEP, energy); load our model into it as IFC and apply its model back'],   /* __acad3dV309; __acad3dV310: our own name */
+    ['CIVIL',['CIVILMODE','CIVILCRAFT'],'civilcraft','Civil mode: alignments, profiles, corridors, grading, pipe and utility networks, survey adjustment, GIS and coordinate systems; send the site\'s ground to it as LandXML and bring its surfaces back'],   /* __acad3dV337 */
     ['GLTFIN',['IMPORTGLTF','GLB','GLTF','IMPORTGLB'],'gltfin','Open a glTF or GLB model: its meshes as solids by material, on a layer named after the file, and kept in Assets as a block'],   /* __acad3dV195 */
     ['GLTFOUT',['EXPORTGLTF','EXPORTGLB'],'gltfout','Export the model shown as a .glb, an element a mesh under a node for its layer, for Blender, SketchUp, game engines and headsets'],
     ['EXPORTDWG',['DWGOUT','SAVEDWG'],'dwgout','Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg'],   /* __acad3dV252 */
@@ -42926,6 +42940,189 @@ function bimCraftAppPanelsOff(){
   document.body.classList.remove('a3d-bimpanels');
 }
 
+/* civilcraft-app.js -- V337: CIVIL, the whole of CivilCraft (getcadcraft/civilcraft, Apache-2.0) inside the app, the way
+   the BIM mode holds BimCraft (bim/bimcraft-app.js). The owner, 2026-12-05 ("all as recommended", docs/research/
+   research-v336-gaps.md decision 2): CivilCraft is the block for civil design (alignments, profiles, corridors, grading,
+   pipe and utility networks, survey adjustment, GIS, coordinate systems, parking, ponds, earthwork) in a domain of its
+   own, "civil"; the app's own site analysis stays the app's. Its browser edition 0.12.1 is committed, English only and
+   under the app's name (runtime/civilcraft-app/0.12.1, tools/civilcraft/copy_edition.py), and opened here in a frame on
+   the app's own origin.
+   - Send the site's ground: the project's terrain surfaces as LandXML (terrain/breaklines.js bimLandXmlDoc), opened in
+     CivilCraft by its own openText (it accepts no handoff: its manifest takes "live" only).
+   - Bring back: CivilCraft's project as its own Export > LandXML writes it (civil-agent.js landXmlOf: the existing
+     ground and the graded surface), read by the app's LandXML import (one step of Undo).
+   - A mode of the left rail, beside BIM: its tab shows CivilCraft, any other tab hides it and keeps its session.
+   Over http(s) only, as BIM: ES modules and import maps. research: docs/research/research-civilcraft.md,
+   experiments/v337-civilcraft. */
+var CIVIL_CRAFT_APP={version:'0.12.1',dir:'civilcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/civilcraft-app/0.12.1/index.html'};
+var A3D_CCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null};
+
+/* ---- pure helpers (tests/unit/civilcraft-app.test.mjs) ---- */
+/* the edition's address from the runtime's base; null from a page CivilCraft cannot run in (file://) */
+function civilCraftAppUrl(protocol,base){
+  var p=String(protocol||'');
+  if(p!=='http:'&&p!=='https:')return null;
+  return String(base)+CIVIL_CRAFT_APP.dir+CIVIL_CRAFT_APP.page;
+}
+/* the address of CivilCraft's own module that writes its LandXML (the edition's core is assets/apps/civilcraft/<v>/) */
+function civilCraftAppAgentUrl(pageUrl){
+  var u=String(pageUrl||'').split('?')[0].replace(/[^\/]*$/,'');
+  return u+'assets/apps/civilcraft/'+CIVIL_CRAFT_APP.version+'/civil-agent.js';
+}
+/* a file name for what is sent: the project's name, .xml */
+function civilCraftAppName(stem){
+  var s=String(stem||'').replace(/[\\\/:*?"<>|]+/g,' ').replace(/^\s+|\s+$/g,'');
+  return (s||'site')+'.xml';
+}
+
+/* ---- the frame ---- */
+function civilCraftAppWin(){
+  var D=A3D_CCA,w=null;
+  try{w=D.frame&&D.frame.contentWindow;}catch(e){w=null;}
+  return w;
+}
+function civilCraftAppDoc(){
+  var D=A3D_CCA,d=null;
+  try{d=D.frame&&D.frame.contentDocument;}catch(e){d=null;}
+  return d;
+}
+function civilCraftAppStatus(s){
+  var D=A3D_CCA,n=D.el&&D.el.querySelector('.a3d-cca-status'),h=document.getElementById('a3d-sthint');
+  if(n)n.textContent=s;
+  if(h&&D.open)h.textContent=String(s||'').slice(0,160);
+}
+/* the mode follows the app's theme, by CivilCraft's own setting (cc-space) and its page's attribute (data-space) */
+function civilCraftAppTheme(){
+  var sp=document.body.classList.contains('light-theme')?'paper':'model',doc=civilCraftAppDoc();
+  try{window.localStorage.setItem(CIVIL_CRAFT_APP.space,sp);}catch(eS){}
+  if(doc&&doc.documentElement)doc.documentElement.setAttribute('data-space',sp);
+}
+function civilCraftAppLoad(){
+  var D=A3D_CCA,url=civilCraftAppUrl(window.location&&window.location.protocol,bimLbBase());
+  D.ready=false;D.st='loading';
+  /* the anonymous hardware report (to getcadcraft.com) starts off, by CivilCraft's own setting, as in the BIM mode */
+  try{if(!window.localStorage.getItem(CIVIL_CRAFT_APP.hw))window.localStorage.setItem(CIVIL_CRAFT_APP.hw,'off');}catch(eS){}
+  civilCraftAppTheme();
+  D.frame.onload=function(){
+    var t0=Date.now(),wait=function(){
+      var w=civilCraftAppWin();
+      if(w&&w.civilcraft&&w.civilcraft.project){D.ready=true;D.st='ready';civilCraftAppTheme();
+        civilCraftAppStatus('Civil is open. Send the site\'s ground to it, or start here; Bring back puts its surfaces in our model.');return;}
+      if(Date.now()-t0<60000)setTimeout(wait,200);else{D.st='failed';civilCraftAppStatus('Civil did not start');}
+    };
+    wait();
+  };
+  D.frame.src=url;
+}
+/* CivilCraft's own control, by its selector (its Help, Settings, or a tool such as [data-cmd="alignment"]) */
+function civilCraftAppPress(sel){
+  var doc=civilCraftAppDoc(),b=doc&&doc.querySelector(sel);
+  if(b){b.click();return true;}
+  return false;
+}
+/* the site's ground to CivilCraft: every terrain surface of the project, as LandXML, opened by its openText */
+function civilCraftAppSend(){
+  var D=A3D_CCA,w=civilCraftAppWin(),d,name;
+  if(!D.ready||!w||!w.civilcraft){civilCraftAppStatus('Civil is not open yet.');return Promise.resolve(0);}
+  d=bimLandXmlDoc(null);
+  if(d.error){civilCraftAppStatus(d.error+': draw or import a terrain first');a3dToast(d.error);return Promise.resolve(0);}
+  name=civilCraftAppName(bimFileStem());
+  civilCraftAppStatus('Sending the ground to Civil...');
+  return Promise.resolve(w.civilcraft.openText(d.xml,name)).then(function(){
+    D.sent=name;
+    civilCraftAppStatus('In Civil: '+d.surfaces+' surface'+(d.surfaces===1?'':'s')+', '+d.points+' points, '+d.faces+' triangles from '+name);
+    return d.points;
+  },function(e){civilCraftAppStatus('Civil could not open the ground: '+String(e&&e.message||e));console.warn('[BIM] Civil mode: send',e);return 0;});
+}
+/* CivilCraft's surfaces into our model: its own LandXML writer (civil-agent.js), loaded in its page, read by our import */
+function civilCraftAppBring(){
+  var D=A3D_CCA,w=civilCraftAppWin(),imp;
+  if(!D.ready||!w||!w.civilcraft||!w.civilcraft.project){civilCraftAppStatus('No project is open in Civil.');return Promise.resolve(null);}
+  try{imp=new w.Function('u','return import(u)');}catch(eF){imp=null;}
+  if(!imp){civilCraftAppStatus('Civil\'s LandXML writer could not be reached');return Promise.resolve(null);}
+  civilCraftAppStatus('Bringing Civil\'s surfaces into our model...');
+  return imp(civilCraftAppAgentUrl(String(w.location.href))).then(function(m){
+    var text=m.landXmlOf(w.civilcraft.project,{date:new Date()}),r;
+    if(!/<Surface[\s>]/.test(String(text||''))){civilCraftAppStatus('Civil has no surface yet: open or build one there first');return null;}
+    r=bimLandXmlImport(String(text),'Civil.xml');
+    if(!r||r.error){civilCraftAppStatus('It could not be brought in'+(r&&r.error?': '+r.error:''));return null;}
+    var k=(r.surfaces&&r.surfaces.length)||0;   /* bimLandXmlImport: {ids, surfaces: [{name, points, faces}], units} */
+    civilCraftAppStatus('In our model: '+k+' surface'+(k===1?'':'s')+' from Civil');
+    return r;
+  }).then(null,function(e){civilCraftAppStatus('It could not be brought in: '+String(e&&e.message||e));console.warn('[BIM] Civil mode: bring',e);return null;});
+}
+/* the mode's one slim bar: its name, its two moves between the models, Help, Settings, its status, Back (CivilCraft's own
+   bar is hidden, as BimCraft's: tools/bimcraft/brand.css) */
+function civilCraftAppHtml(web){
+  if(!web)return '<div class="a3d-rvw-bar a3d-cca-bar" role="toolbar" aria-label="Civil"><strong class="a3d-cca-name">Civil</strong>'+
+    '<span class="a3d-rvw-status a3d-cca-status" aria-live="polite">Civil runs in the web version of this app (GitHub Pages, or any web server), not in a file opened from this computer: '+
+    'its code is ES modules, which a browser does not load from a file. <a href="'+CIVIL_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open Civil in the web version</a>.</span>'+
+    '<button type="button" data-cca="close">Back</button></div>';
+  return '<div class="a3d-rvw-bar a3d-cca-bar" role="toolbar" aria-label="Civil"><strong class="a3d-cca-name">Civil</strong>'+
+    '<button type="button" data-cca="send" title="Open the site\'s terrain surfaces in Civil, as LandXML">Send ground</button>'+
+    '<button type="button" data-cca="bring" title="Bring Civil\'s existing ground and graded surface into our model">Bring back</button>'+
+    '<span class="a3d-rvw-status a3d-cca-status" aria-live="polite">Loading Civil...</span>'+
+    '<button type="button" data-cca="help">Help</button><button type="button" data-cca="settings">Settings</button>'+
+    '<button type="button" data-cca="close">Back</button></div><iframe class="a3d-cca-frame" title="Civil"></iframe>';
+}
+function civilCraftAppAct(a){
+  if(a==='close')bimShellSetTab(A3D_CCA.prev||'browser');
+  else if(a==='send')return civilCraftAppSend();
+  else if(a==='bring')return civilCraftAppBring();
+  else if(a==='help')return civilCraftAppPress('[data-help-open]');
+  else if(a==='settings')return civilCraftAppPress('[data-settings-open]');
+  return null;
+}
+/* the Civil view over the app's viewport (the drawing area between the app's panels, ribbon and status bar) */
+function civilCraftAppFit(){
+  var D=A3D_CCA,c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!D.el||!D.open||!v)return false;
+  r=v.getBoundingClientRect();
+  if(!(r.width>0&&r.height>0))return false;
+  D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
+  D.el.style.right='auto';D.el.style.bottom='auto';
+  if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_CCA.open)civilCraftAppFit();});D.ro.observe(v);}
+  return true;
+}
+function civilCraftAppOpen(){
+  var D=A3D_CCA,web=!!civilCraftAppUrl(window.location&&window.location.protocol,'x');
+  document.body.classList.add('a3d-ccamode');
+  D.open=true;
+  hubEmit('mode.changed',{mode:'civil'});
+  if(D.el){D.el.style.display='';civilCraftAppTheme();civilCraftAppFit();return Promise.resolve(true);}
+  var el=document.createElement('div');
+  el.className='a3d-review a3d-cca';el.setAttribute('role','dialog');el.setAttribute('aria-label','Civil');
+  el.innerHTML=civilCraftAppHtml(web);
+  document.body.appendChild(el);
+  D.el=el;
+  el.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-cca]'),a=b&&b.getAttribute('data-cca');
+    if(a)civilCraftAppAct(a);
+  });
+  if(!web)return Promise.resolve(false);
+  D.frame=el.querySelector('iframe');
+  civilCraftAppFit();
+  window.addEventListener('resize',civilCraftAppFit);
+  civilCraftAppLoad();
+  return Promise.resolve(true);
+}
+function civilCraftAppClose(){
+  var D=A3D_CCA;
+  if(!D.el)return;
+  if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
+  D.open=false;
+  document.body.classList.remove('a3d-ccamode');
+  hubEmit('mode.changed',{mode:'design'});
+}
+/* the rail's tab: CivilCraft shows with its tab and hides with any other (tool-palette.js bimShellSetTab) */
+function civilCraftAppTab(t,was){
+  var D=A3D_CCA;
+  if(t==='civilcraft'){if(was&&was!=='civilcraft')D.prev=was;if(!D.open)civilCraftAppOpen();}
+  else if(D.open)civilCraftAppClose();
+}
+function civilCraftAppCommand(){bimShellSetTab(A3D_CCA.open?(A3D_CCA.prev||'browser'):'civilcraft');}
+
 /* bim-mirror.js -- V319: one left panel and one right panel for both modes. The owner, 2026-11-29, on the BIM mode's
    panels: "The same thing in the normal mode this is duplicate"; "why this is separate from our main app? we also have a
    separate prop right pane too? why cant they merge with us". In the BIM mode the app's own left panel (the rail's BIM tab)
@@ -61205,6 +61402,7 @@ function bimPfmMetrics(noi, cost, cap) {
     /* __acad3dV141: the Analyze tab -- each driven by the V141 suite before it was claimed */
     {sel:'.a3d-railbtn[data-tab="analyze"]',why:'Analyze tab: every analysis, what it shows now, run it or open its settings'},
     {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BIM mode: production design beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
+    {sel:'.a3d-railbtn[data-tab="civilcraft"]',why:'Civil mode: civil design (alignments, corridors, grading, pipes, survey, GIS) beside the rail; another tab leaves it, its session kept'},   /* __acad3dV337 */
     {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
@@ -61758,6 +61956,8 @@ function bimPfmMetrics(noi, cost, cap) {
     analyze:'<path d="M2.5 15.5h13"/><path d="M4.5 13V9.5M8 13V6.5M11.5 13V8.5M15 13V4"/><path d="M3.5 7.5 7.5 4l3.5 2.5 4.5-4" stroke-dasharray="1.6 1.4"/>',
     /* __acad3dV309: a building with a gable and its floors, the BimCraft mode */
     bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
+    /* __acad3dV337: a road curving between its edges over contours, the Civil mode */
+    civilcraft:'<path d="M4 16c0-5 4-6 5-9s0-5 0-5"/><path d="M9.5 16c0-4 3.5-5 4.5-8.5"/><path d="M2 6.5c2-1 4-1 5.5 0M11.5 4.5c1.5-.8 3-.8 4.5 0" stroke-dasharray="1.6 1.4"/>',
     /* __acad3dV158: a pin on a site outline, the Site analysis tab */
     site:'<path d="M2.5 11.5 6 9.5l3.5 1.5 3-1.5 3 1.8v4.2l-3-1.8-3 1.5L6 13.7l-3.5 2z"/><path d="M9 8.6S6.4 6.2 6.4 4.4a2.6 2.6 0 0 1 5.2 0C11.6 6.2 9 8.6 9 8.6z"/>'
   };
@@ -62094,6 +62294,7 @@ function bimPfmMetrics(noi, cost, cap) {
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
     bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
+    civilCraftAppTab(t,was);   /* __acad3dV337: CivilCraft too */
     return true;
   }
   function bimBuildShell(){
@@ -62116,6 +62317,8 @@ function bimPfmMetrics(noi, cost, cap) {
       bimRailIcon('analyze')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="bimcraft" data-short="BIM" title="BIM: production design and documentation (walls by type, curtain walls, stairs, families, sheets, schedules, structure, MEP)" aria-label="BIM">'+   /* __acad3dV309 */
       bimRailIcon('bimcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="civilcraft" data-short="Civil" title="Civil: alignments, profiles, corridors, grading, pipe and utility networks, survey, GIS and coordinate systems" aria-label="Civil">'+   /* __acad3dV337 */
+      bimRailIcon('civilcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+
@@ -75739,9 +75942,9 @@ function bimUiMenu(anchor){
 }
 
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft") or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
-   "building": the project's IFC building in the BIM mode; "any"), its
+   "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
    plan-block-architecture.md lists them with the owner's decisions. */
 var HUB_MANIFESTS=[
@@ -75817,6 +76020,39 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'export.gltf',domain:'building',label:'Export glTF',press:'[data-glb-export]'},
   {block:'bimcraft',cap:'pointcloud',domain:'building',label:'Point cloud',press:'[data-cloud-open]'},
   {block:'bimcraft',cap:'vr',domain:'building',label:'VR',press:'[data-xr-enter]'},
+  /* __acad3dV337: CivilCraft, civil design, in the Civil mode (research-v336-gaps.md decision 2); pressed in its page */
+  {block:'civilcraft',cap:'alignment',domain:'civil',label:'Alignment',press:'[data-cmd="alignment"]'},
+  {block:'civilcraft',cap:'profile',domain:'civil',label:'Profile view',press:'[data-cmd="profile"]'},
+  {block:'civilcraft',cap:'corridor',domain:'civil',label:'Corridor templates',press:'[data-cmd="corridor-templates"]'},
+  {block:'civilcraft',cap:'grading.pad',domain:'civil',label:'Pad to grade',press:'[data-cmd="pad"]'},
+  {block:'civilcraft',cap:'surface.merge',domain:'civil',label:'Merge and clip surfaces',press:'[data-cmd="surface-merge"]'},
+  {block:'civilcraft',cap:'terrain.contours',domain:'civil',label:'Terrain from contours',press:'[data-cmd="ground-contours"]'},
+  {block:'civilcraft',cap:'breakline',domain:'civil',label:'Breakline',press:'[data-cmd="breakline"]'},
+  {block:'civilcraft',cap:'feature.line',domain:'civil',label:'Feature line',press:'[data-cmd="feature"]'},
+  {block:'civilcraft',cap:'section.cross',domain:'civil',label:'Cross sections',press:'[data-cmd="sections"]'},
+  {block:'civilcraft',cap:'pipe.gravity',domain:'civil',label:'Gravity pipe',press:'[data-cmd="pipe"]'},
+  {block:'civilcraft',cap:'pipe.pressure',domain:'civil',label:'Water mains',press:'[data-cmd="water"]'},
+  {block:'civilcraft',cap:'utility',domain:'civil',label:'Utility networks',press:'[data-cmd="utilities"]'},
+  {block:'civilcraft',cap:'pond',domain:'civil',label:'Detention ponds',press:'[data-cmd="eg-pond"]'},
+  {block:'civilcraft',cap:'runoff',domain:'civil',label:'Make it rain',press:'[data-cmd="eg-rain"]'},
+  {block:'civilcraft',cap:'earthwork.balance',domain:'civil',label:'Earthwork balancer',press:'[data-cmd="eg-earthwork"]'},
+  {block:'civilcraft',cap:'route.best',domain:'civil',label:'Best route',press:'[data-cmd="eg-route"]'},
+  {block:'civilcraft',cap:'parking',domain:'civil',label:'Parking lot',press:'[data-cmd="parking"]'},
+  {block:'civilcraft',cap:'survey.adjust',domain:'civil',label:'Survey adjustment',press:'[data-cmd="geo-survey"]'},
+  {block:'civilcraft',cap:'survey.points',domain:'civil',label:'Point groups',press:'[data-cmd="point-groups"]'},
+  {block:'civilcraft',cap:'crs',domain:'civil',label:'Coordinate system',press:'[data-cmd="crs"]'},
+  {block:'civilcraft',cap:'gis.import',domain:'civil',label:'Import GIS',press:'[data-cmd="gis-import"]'},
+  {block:'civilcraft',cap:'gis.export',domain:'civil',label:'Export GIS',press:'[data-cmd="gis-export"]'},
+  {block:'civilcraft',cap:'gis.analysis',domain:'civil',label:'GIS analysis',press:'[data-cmd="gis-analysis"]'},
+  {block:'civilcraft',cap:'basemap',domain:'civil',label:'Map layers',press:'[data-cmd="basemap"]'},
+  {block:'civilcraft',cap:'soils',domain:'civil',label:'Soils and slopes',press:'[data-cmd="geo-soil"]'},
+  {block:'civilcraft',cap:'junction',domain:'civil',label:'Junctions and striping',press:'[data-cmd="geo-road"]'},
+  {block:'civilcraft',cap:'solar',domain:'civil',label:'Solar arrays',press:'[data-cmd="solar"]'},
+  {block:'civilcraft',cap:'measure.length',domain:'civil',label:'Measure',press:'[data-cmd="measure"]'},
+  {block:'civilcraft',cap:'view.3d',domain:'civil',label:'3D view',press:'[data-cmd="view3d"]'},
+  {block:'civilcraft',cap:'export.landxml',domain:'civil',label:'Export LandXML',press:'[data-cmd="landxml"]'},
+  {block:'civilcraft',cap:'export.dwg',domain:'civil',label:'Export DWG',press:'[data-cmd="dwg"]'},
+  {block:'civilcraft',cap:'export.ifc',domain:'civil',label:'Export IFC',press:'[data-cmd="ifc"]'},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -75913,7 +76149,11 @@ function hubChoose(cap,domain,block){
   hubEmit('hub.winners',{cap:cap,domain:domain,block:block});
   return hubWinners();
 }
-function hubDomain(){return (typeof A3D_BCA!=='undefined'&&A3D_BCA.open)?'building':'site';}
+function hubDomain(){
+  if(typeof A3D_BCA!=='undefined'&&A3D_BCA.open)return 'building';
+  if(typeof A3D_CCA!=='undefined'&&A3D_CCA.open)return 'civil';   /* __acad3dV337 */
+  return 'site';
+}
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
 function hubProvider(block,cap){
   var i,m,L=hubList();
@@ -75926,7 +76166,7 @@ function hubRun(cap,domain){
   if(!m){a3dToast(cap+': '+(b?'no way to run it':'more than one block does it here and none is chosen'));return false;}
   try{
     if(m.cmd)ok=!!window.__a3dRunCmd&&window.__a3dRunCmd(m.cmd)!==false;
-    else if(m.press)ok=bimCraftAppPress(m.press);
+    else if(m.press)ok=b==='civilcraft'?civilCraftAppPress(m.press):bimCraftAppPress(m.press);   /* __acad3dV337 */
   }catch(e){console.warn('[BIM] Hub: '+cap+' by '+b,e);a3dToast(cap+' could not run');}
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
   return ok;
@@ -77915,6 +78155,7 @@ function hubEmit(ev,data){
     review:function(){bimShellSetTab('bimcraft');},   /* __acad3dV334: IFC files are looked at in the BIM mode (Review retired) */
     design:function(){bimShellSetTab('bimcraft');},   /* __acad3dV332: DESIGN opens the BIM mode, where the building is edited */
     bimcraft:function(){bimCraftAppCommand();},   /* __acad3dV309 */
+    civilcraft:function(){civilCraftAppCommand();},   /* __acad3dV337 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
     ifcout:function(){bimIfcExport();},
@@ -79077,6 +79318,9 @@ function bimSdkSnapshot(state, fields) {
   /* __acad3dV309: BimCraft whole (bim/bimcraft-app.js) */
   window.__acad3dV309='bimcraft,edition,handoff';
   window.__a3dBimCraft={state:function(){return A3D_BCA;},send:bimCraftAppSend,bring:bimCraftAppBring,put:bimCraftAppPut,load:bimCraftAppLoad};
+  /* __acad3dV337: CivilCraft whole (civil/civilcraft-app.js) */
+  window.__acad3dV337='civilcraft,edition,landxml';
+  window.__a3dCivilCraft={state:function(){return A3D_CCA;},send:civilCraftAppSend,bring:civilCraftAppBring,act:civilCraftAppAct};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

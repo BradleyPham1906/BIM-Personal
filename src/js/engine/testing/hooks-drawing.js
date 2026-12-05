@@ -68,6 +68,7 @@ import { A3D_TOE, bimToeLoad, bimToeRead } from '../io/thatopen-runtime.js';
 import {
   A3D_BCA, bimCraftAppBring, bimCraftAppIfcText, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend
 } from '../bim/bimcraft-app.js';
+import { A3D_CCA, civilCraftAppAct, civilCraftAppBring, civilCraftAppSend } from '../civil/civilcraft-app.js';
 import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
@@ -436,6 +437,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV309: BimCraft whole (bim/bimcraft-app.js) */
   window.__acad3dV309='bimcraft,edition,handoff';
   window.__a3dBimCraft={state:function(){return A3D_BCA;},send:bimCraftAppSend,bring:bimCraftAppBring,put:bimCraftAppPut,load:bimCraftAppLoad};
+  /* __acad3dV337: CivilCraft whole (civil/civilcraft-app.js) */
+  window.__acad3dV337='civilcraft,edition,landxml';
+  window.__a3dCivilCraft={state:function(){return A3D_CCA;},send:civilCraftAppSend,bring:civilCraftAppBring,act:civilCraftAppAct};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

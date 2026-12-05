@@ -5,6 +5,7 @@ import { bimFileNotWork } from '../io/file-save.js';
 import { bimWireLayersPanel } from '../layers/analysis-data-rows.js';
 import { bimAwTab } from '../site-analysis/analysis-workspace.js';
 import { bimCraftAppTab } from '../bim/bimcraft-app.js';
+import { civilCraftAppTab } from '../civil/civilcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFrameBounds, bimWorldBounds } from './chrome-framing.js';
 import {
@@ -300,6 +301,7 @@ import { bimRunAct } from './dock-tooltips.js';
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
     bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
+    civilCraftAppTab(t,was);   /* __acad3dV337: CivilCraft too */
     return true;
   }
   function bimBuildShell(){
@@ -322,6 +324,8 @@ import { bimRunAct } from './dock-tooltips.js';
       bimRailIcon('analyze')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="bimcraft" data-short="BIM" title="BIM: production design and documentation (walls by type, curtain walls, stairs, families, sheets, schedules, structure, MEP)" aria-label="BIM">'+   /* __acad3dV309 */
       bimRailIcon('bimcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="civilcraft" data-short="Civil" title="Civil: alignments, profiles, corridors, grading, pipe and utility networks, survey, GIS and coordinate systems" aria-label="Civil">'+   /* __acad3dV337 */
+      bimRailIcon('civilcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+

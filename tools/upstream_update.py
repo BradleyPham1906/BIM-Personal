@@ -2,7 +2,7 @@
 """upstream_update.py -- take an upstream's new release into the app, by the steps of docs/dev/UPSTREAM.md (V329).
 
   python3 tools/upstream_update.py --list            the updates waiting, as JSON ([{id, from, to}])
-  python3 tools/upstream_update.py ID [--to VER]     take one: thatopen, bimcraft-edition or bimcraft-core
+  python3 tools/upstream_update.py ID [--to VER]     take one: thatopen, bimcraft-edition, civilcraft-edition or bimcraft-core
   python3 tools/upstream_update.py ID --skip-e2e     the same, without the browser checks
 
 The owner, 2026-12-05: "is there a way this can be updated automatically when a repo integration got update and it auto
@@ -34,7 +34,11 @@ LIC_OK = {'MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', 'MPL-2.0',
           '0BSD', 'CC0-1.0'}
 E2E = {'thatopen': ['bim_phase206_review_check.mjs'],
        'bimcraft-edition': ['bim_phase309_bimcraft_check.mjs', 'bim_phase327_handoff_check.mjs', 'bim_phase331_building_tools_check.mjs'],
-       'bimcraft-core': ['bim_phase332_design_gone_check.mjs', 'bim_phase329_fixes_check.mjs']}
+       'bimcraft-core': ['bim_phase332_design_gone_check.mjs', 'bim_phase329_fixes_check.mjs'],
+       'civilcraft-edition': ['bim_phase337_civilcraft_check.mjs']}
+# each browser edition: its name, repository, copy script and runtime folder (V337: CivilCraft beside BimCraft)
+EDITIONS = {uid: {'name': name, 'repo': repo, 'script': script, 'dir': uid.replace('-edition', '-app')}
+            for uid, name, repo, script in upstream_check.EDITIONS}
 
 
 class Failed(Exception):
@@ -150,8 +154,8 @@ def waiting():
     for r in rows:
         if r['state'] != 'behind':
             continue
-        if r['what'] == 'BimCraft browser edition':
-            out.append({'id': 'bimcraft-edition', 'from': r['have'], 'to': r['latest']})
+        if r.get('id') in EDITIONS:
+            out.append({'id': r['id'], 'from': r['have'], 'to': r['latest']})
         elif r['what'] == 'BimCraft source core':
             out.append({'id': 'bimcraft-core', 'from': r['have'], 'to': r['latest']})
     return out
@@ -210,11 +214,12 @@ def update_thatopen(to, log, notes):
 
 # ---- BimCraft's browser edition ----
 
-def update_edition(tag, log, notes):
-    ce = (ROOT / 'tools' / 'bimcraft' / 'copy_edition.py').read_text()
+def update_edition(uid, tag, log, notes):
+    E = EDITIONS[uid]
+    ce = (ROOT / E['script']).read_text()
     old_ver = re.search(r"^VERSION = '([^']+)'", ce, re.M).group(1)
-    rel = get('https://api.github.com/repos/%s/releases/tags/%s' % (BIMCRAFT_REPO, tag))
-    asset = [a for a in rel.get('assets', []) if re.match(r'bimcraft-browser-edition-.*\.zip$', a['name'])]
+    rel = get('https://api.github.com/repos/%s/releases/tags/%s' % (E['repo'], tag))
+    asset = [a for a in rel.get('assets', []) if re.match(E['name'].lower() + r'-browser-edition-.*\.zip$', a['name'])]
     if len(asset) != 1:
         raise Failed('release %s has %d browser-edition zips' % (tag, len(asset)))
     name = asset[0]['name']
@@ -228,44 +233,44 @@ def update_edition(tag, log, notes):
     if not m:
         raise Failed('no version in the tag %s' % tag)
     ver = m.group(1)
-    old_dir, new_dir = RT / 'bimcraft-app' / old_ver, RT / 'bimcraft-app' / ver
+    old_dir, new_dir = RT / E['dir'] / old_ver, RT / E['dir'] / ver
     # licences: the edition's LICENSE and the licences named in its THIRD_PARTY.md, against ours
     old_lic = (old_dir / 'LICENSE').read_bytes() if (old_dir / 'LICENSE').exists() else b''
     new_lic = z.read(top + 'LICENSE') if (top + 'LICENSE') in z.namelist() else b''
     if sha_hex(old_lic) != sha_hex(new_lic):
-        notes['blocked'].append('BimCraft\'s LICENSE file changed')
+        notes['blocked'].append('%s\'s LICENSE file changed' % E['name'])
     old_tp = (old_dir / 'THIRD_PARTY.md').read_text(errors='replace') if (old_dir / 'THIRD_PARTY.md').exists() else ''
     new_tp = z.read(top + 'THIRD_PARTY.md').decode('utf-8', 'replace') if (top + 'THIRD_PARTY.md') in z.namelist() else ''
     notes['blocked'] += lic_verdict(lic_tokens(old_tp), lic_tokens(new_tp))
-    notes['licences'].append('BimCraft LICENSE %s; libraries: %s' % ('unchanged' if sha_hex(old_lic) == sha_hex(new_lic) else 'CHANGED',
+    notes['licences'].append(E['name'] + ' LICENSE %s; libraries: %s' % ('unchanged' if sha_hex(old_lic) == sha_hex(new_lic) else 'CHANGED',
                                                                       ', '.join(sorted(lic_tokens(new_tp))) or '?'))
     old_cmds, old_add = commands_of(old_dir)
     # the pins, the copy, FILES.json in the manifest
     for k, v in (('VERSION', ver), ('TAG', tag), ('ZIP_NAME', name), ('ZIP_SHA256', sha_hex(zb)), ('TOP', top)):
-        set_const('tools/bimcraft/copy_edition.py', k, v)
+        set_const(E['script'], k, v)
     with tempfile.TemporaryDirectory() as td:
         zp = pathlib.Path(td) / name
         zp.write_bytes(zb)
-        run([sys.executable, 'tools/bimcraft/copy_edition.py', str(zp)], log=log)
-    run([sys.executable, 'tools/bimcraft/copy_edition.py', '--check'], log=log)
+        run([sys.executable, E['script'], str(zp)], log=log)
+    run([sys.executable, E['script'], '--check'], log=log)
     fj = new_dir / 'FILES.json'
     rec = json.loads(fj.read_text(encoding='utf-8'))
     b = fj.read_bytes()
     man_p = RT / 'MANIFEST.json'
     man = json.loads(man_p.read_text(encoding='utf-8'))
-    olde = [f for f in man['files'] if f.get('tree') == 'bimcraft-app/' + old_ver]
-    entry = dict(olde[0]) if olde else {'licence': 'Apache-2.0 (BimCraft): THIRD_PARTY.md in the folder'}
-    entry.update({'path': 'bimcraft-app/%s/FILES.json' % ver, 'bytes': len(b), 'sha256': sha_hex(b), 'tree': 'bimcraft-app/' + ver,
+    olde = [f for f in man['files'] if f.get('tree') == E['dir'] + '/' + old_ver]
+    entry = dict(olde[0]) if olde else {'licence': 'Apache-2.0 (%s): THIRD_PARTY.md in the folder' % E['name']}
+    entry.update({'path': '%s/%s/FILES.json' % (E['dir'], ver), 'bytes': len(b), 'sha256': sha_hex(b), 'tree': E['dir'] + '/' + ver,
                   'from': '%s (SHA-256 %s), English only, under the app\'s name and look (V310), copied by '
-                          'tools/bimcraft/copy_edition.py; its FILES.json pins each of its %s files'
-                          % (asset[0]['browser_download_url'], sha_hex(zb), format(len(rec['files']), ','))})
-    man['files'] = [f for f in man['files'] if f.get('tree') != 'bimcraft-app/' + old_ver] + [entry]
+                          '%s; its FILES.json pins each of its %s files'
+                          % (asset[0]['browser_download_url'], sha_hex(zb), E['script'], format(len(rec['files']), ','))})
+    man['files'] = [f for f in man['files'] if f.get('tree') != E['dir'] + '/' + old_ver] + [entry]
     man_p.write_text(json.dumps(man, indent=1) + '\n')
     new_cmds, new_add = commands_of(new_dir)
     if ver != old_ver:
         shutil.rmtree(old_dir, ignore_errors=True)
-        replace_all([('bimcraft-app/%s' % old_ver, 'bimcraft-app/%s' % ver), ("version:'%s'" % old_ver, "version:'%s'" % ver)])
-    notes['title'] = 'BimCraft browser edition %s -> %s' % (old_ver, ver)
+        replace_all([('%s/%s' % (E['dir'], old_ver), '%s/%s' % (E['dir'], ver)), ("version:'%s',dir:'%s/" % (old_ver, E['dir']), "version:'%s',dir:'%s/" % (ver, E['dir']))])
+    notes['title'] = '%s browser edition %s -> %s' % (E['name'], old_ver, ver)
     notes['links'].append(rel.get('html_url', ''))
     notes['new'] = {'commands added': sorted(new_cmds - old_cmds), 'commands removed': sorted(old_cmds - new_cmds),
                     'add-ons added': sorted(new_add - old_add), 'add-ons removed': sorted(old_add - new_add)}
@@ -334,7 +339,7 @@ def report(uid, notes, verdict, log):
     out += ['### Checks', ''] + ['- ' + c for c in notes['checks']] + ['']
     out += ['### Licences', ''] + ['- ' + c for c in notes['licences']] + ['- ' + c for c in notes['blocked']] + ['']
     if notes.get('new'):
-        out += ['### New in BimCraft (for the duplication audit, docs/research/duplication-audit.md part 8)', '']
+        out += ['### New in the edition (for the duplication audit, docs/research/duplication-audit.md part 8)', '']
         for k, v in notes['new'].items():
             out.append('- %s: %s' % (k, ', '.join(v) if v else 'none'))
         out.append('')
@@ -346,7 +351,7 @@ def report(uid, notes, verdict, log):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('id', nargs='?', choices=['thatopen', 'bimcraft-edition', 'bimcraft-core'])
+    ap.add_argument('id', nargs='?', choices=['thatopen', 'bimcraft-core'] + sorted(EDITIONS))
     ap.add_argument('--to', help='the version, tag or revision to take (default: what upstream_check.py finds)')
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--skip-e2e', action='store_true')
@@ -363,7 +368,10 @@ def main():
         return 0
     log, notes = [], {'title': '', 'links': [], 'licences': [], 'blocked': [], 'checks': [], 'failed': [], 'new': None}
     try:
-        {'thatopen': update_thatopen, 'bimcraft-edition': update_edition, 'bimcraft-core': update_core}[a.id](to, log, notes)
+        if a.id in EDITIONS:
+            update_edition(a.id, to, log, notes)
+        else:
+            {'thatopen': update_thatopen, 'bimcraft-core': update_core}[a.id](to, log, notes)
         checks(a.id, a.skip_e2e, log, notes)
     except Failed as e:
         notes['failed'].append(str(e))

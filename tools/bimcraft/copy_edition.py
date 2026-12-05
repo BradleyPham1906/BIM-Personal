@@ -33,7 +33,10 @@ TOP = 'bimcraft-browser-edition-v0.12.1/'
 OUT = ROOT / 'runtime' / 'bimcraft-app' / VERSION
 KEEP_LANGS = {'en'}
 BRAND = 'World BIM Platform'
+APP = 'BimCraft'          # the program's name in its own files (V337: tools/civilcraft/copy_edition.py sets CivilCraft)
+TITLE = 'BIM'             # after the app's name in the page's title
 HERE = pathlib.Path(__file__).resolve().parent
+SCRIPT = 'tools/bimcraft/copy_edition.py'
 LEGAL = {'LICENSE', 'NOTICE', 'PROVENANCE.md', 'THIRD_PARTY.md', 'TRADEMARKS.md', 'README.md', 'INSTALL.md'}
 TEXT = ('.html', '.js', '.json', '.css', '.txt', '.md', '.svg', '.xml', '.ifc')
 CADCRAFT = re.compile(r'(?<!_)CadCraft(?![_A-Za-z0-9])')
@@ -97,7 +100,7 @@ def patch_index(s, drop, gone):
 
 def rebrand_text(t):
     """The names in one text: BimCraft, and CadCraft where it is the program (not an IFC data name)."""
-    t = t.replace('CadCraft BimCraft', BRAND).replace('BimCraft', BRAND)
+    t = t.replace('CadCraft ' + APP, BRAND).replace(APP, BRAND).replace('CadCraft BimCraft', BRAND).replace('BimCraft', BRAND)
     return CADCRAFT.sub(BRAND, t)
 
 
@@ -121,7 +124,7 @@ def brand(files):
     files['favicon.svg'] = (HERE / 'favicon.svg').read_bytes()
     files['assets/css/brand.css'] = (HERE / 'brand.css').read_bytes()
     page = files['index.html'].decode('utf-8').replace('"favicon-32.png","favicon.ico",', '')   # the offline list
-    page = re.sub(r'<title>[^<]*</title>', '<title>' + BRAND + ' - BIM</title>', page, count=1)
+    page = re.sub(r'<title>[^<]*</title>', '<title>' + BRAND + ' - ' + TITLE + '</title>', page, count=1)
     assert page.count('</head>') == 1
     page = page.replace('</head>', '<link rel="stylesheet" href="./assets/css/brand.css">\n</head>')
     files['index.html'] = page.encode('utf-8')
@@ -146,9 +149,9 @@ def build(zbytes, langs):
     files['index.html'] = text.encode('utf-8')
     branded = brand(files)
     rec = {
-        'what': 'BimCraft\'s browser edition %s (getcadcraft/bimcraft, Apache-2.0), from the release zip, byte for byte '
+        'what': '%s\'s browser edition %s (getcadcraft/%s, Apache-2.0), from the release zip, byte for byte '
                 'but for the languages left out, two edits to index.html, and the app\'s name and look (V310): '
-                'tools/bimcraft/copy_edition.py' % VERSION,
+                '%s' % (APP, VERSION, APP.lower(), SCRIPT),
         'zip': ZIP_URL, 'zip_sha256': ZIP_SHA256, 'zip_files': len(names),
         'languages_kept': sorted(all_l - drop), 'languages_left_out': sorted(drop), 'files_left_out': len(gone),
         'index_html_original_sha256': sha(orig), 'index_html_edits': edits, 'brand': branded,
@@ -181,7 +184,7 @@ def main():
         if faults:
             print('\n'.join(faults[:40]))
             sys.exit(1)
-        print('runtime/bimcraft-app/%s is the copied edition: %d files, %d bytes' % (VERSION, len(want), sum(r[1] for r in want.values())))
+        print('%s is the copied edition: %d files, %d bytes' % (OUT.relative_to(ROOT).as_posix(), len(want), sum(r[1] for r in want.values())))
         return
     if not a.zip:
         sys.exit('give the release zip (%s)' % ZIP_URL)

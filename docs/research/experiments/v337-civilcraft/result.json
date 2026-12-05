@@ -1,0 +1,24 @@
+{
+ "served": "http://127.0.0.1:42331/civil/",
+ "console_errors": [],
+ "page_errors": [],
+ "left_the_site": [],
+ "failed": [],
+ "ready_ms": 648,
+ "isolated": false,
+ "read": {
+  "units": "m",
+  "surface_keys": [
+   "pts",
+   "faces"
+  ],
+  "points": 25,
+  "faces": 32,
+  "first": [
+   5000,
+   1000,
+   100
+  ],
+  "max_height_error": 1.4210854715202004e-14
+ }
+}

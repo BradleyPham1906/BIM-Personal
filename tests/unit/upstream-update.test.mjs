@@ -55,3 +55,20 @@ test('set_const changes exactly one pin and refuses a missing or doubled one', (
     assert.match(v[1][1], /X2 found 2 times/);
   } finally { fs.unlinkSync(f); }
 });
+
+test('V337: every vendored edition (BimCraft, CivilCraft) has its five pins once, a runtime folder and a browser check', () => {
+  const v = py('import re\nout = {}\n' +
+    'for uid, E in U.EDITIONS.items():\n' +
+    '    s = (U.ROOT / E["script"]).read_text()\n' +
+    '    pins = {k: len(re.findall(r"^%s = \'" % k, s, re.M)) for k in ("VERSION", "TAG", "ZIP_NAME", "ZIP_SHA256", "TOP")}\n' +
+    '    ver = re.search(r"^VERSION = \'([^\']+)\'", s, re.M).group(1)\n' +
+    '    out[uid] = [E["name"], E["dir"], pins, (U.RT / E["dir"] / ver / "FILES.json").exists(), U.E2E.get(uid, [])]\n' +
+    'print(json.dumps(out))');
+  assert.deepEqual(Object.keys(v).sort(), ['bimcraft-edition', 'civilcraft-edition']);
+  for (const [uid, [name, dir, pins, copied, e2e]] of Object.entries(v)) {
+    assert.equal(dir, uid.replace('-edition', '-app'));
+    assert.deepEqual(pins, { VERSION: 1, TAG: 1, ZIP_NAME: 1, ZIP_SHA256: 1, TOP: 1 }, name);
+    assert.ok(copied, name + ': the runtime copy');
+    assert.ok(e2e.length > 0, name + ': its browser check');
+  }
+});

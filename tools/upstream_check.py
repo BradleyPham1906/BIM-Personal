@@ -14,7 +14,8 @@ keeps the "Upstream updates" issue current.
 
 Pins read from the repository (never typed twice):
   - That Open and web-ifc: tools/thatopen/package.json devDependencies, against the npm registry's latest;
-  - BimCraft's browser edition: TAG in tools/bimcraft/copy_edition.py, against the repository's latest release;
+  - each getcadcraft browser edition (EDITIONS: BimCraft, CivilCraft since V337): TAG in its copy_edition.py, against
+    its repository's latest release;
   - BimCraft's source core: REV in tools/bimcraft/roots.mjs, against the head of its default branch.
 GITHUB_TOKEN, when set, is sent to api.github.com only (a higher rate limit). A source that cannot be reached is
 reported as such, never as current."""
@@ -22,6 +23,9 @@ import argparse, json, os, pathlib, re, sys, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BIMCRAFT_REPO = 'getcadcraft/bimcraft'
+# the vendored getcadcraft browser editions: (id, name, repository, the copy script that pins its TAG)
+EDITIONS = [('bimcraft-edition', 'BimCraft', BIMCRAFT_REPO, 'tools/bimcraft/copy_edition.py'),
+            ('civilcraft-edition', 'CivilCraft', 'getcadcraft/civilcraft', 'tools/civilcraft/copy_edition.py')]
 NPM_WATCH = ['@thatopen/components', '@thatopen/components-front', '@thatopen/fragments', 'web-ifc', 'three',
              'camera-controls', 'potree-core']
 
@@ -38,12 +42,14 @@ def get_json(url):
 def pins():
     pkg = json.loads((ROOT / 'tools' / 'thatopen' / 'package.json').read_text())
     dev = pkg.get('devDependencies', {})
-    ce = (ROOT / 'tools' / 'bimcraft' / 'copy_edition.py').read_text()
     rm = (ROOT / 'tools' / 'bimcraft' / 'roots.mjs').read_text()
-    tag = re.search(r"^TAG = '([^']+)'", ce, re.M)
+    tags = {}
+    for uid, name, repo, script in EDITIONS:
+        t = re.search(r"^TAG = '([^']+)'", (ROOT / script).read_text(), re.M)
+        tags[uid] = t.group(1) if t else None
     rev = re.search(r"export const REV = '([0-9a-f]+)'", rm)
     return {'npm': {n: dev[n] for n in NPM_WATCH if n in dev},
-            'bimcraft_tag': tag.group(1) if tag else None,
+            'editions': tags,
             'bimcraft_rev': rev.group(1) if rev else None}
 
 
@@ -61,15 +67,16 @@ def check():
         except Exception as e:
             row['latest'], row['state'] = None, 'unreachable (%s)' % type(e).__name__
         rows.append(row)
-    row = {'what': 'BimCraft browser edition', 'where': 'tools/bimcraft/copy_edition.py TAG', 'have': p['bimcraft_tag']}
-    try:
-        rel = get_json('https://api.github.com/repos/%s/releases/latest' % BIMCRAFT_REPO)
-        row['latest'] = rel.get('tag_name')
-        row['state'] = 'current' if row['latest'] == row['have'] else 'behind'
-        row['url'] = rel.get('html_url')
-    except Exception as e:
-        row['latest'], row['state'] = None, 'unreachable (%s)' % type(e).__name__
-    rows.append(row)
+    for uid, name, repo, script in EDITIONS:
+        row = {'what': name + ' browser edition', 'id': uid, 'where': script + ' TAG', 'have': p['editions'][uid]}
+        try:
+            rel = get_json('https://api.github.com/repos/%s/releases/latest' % repo)
+            row['latest'] = rel.get('tag_name')
+            row['state'] = 'current' if row['latest'] == row['have'] else 'behind'
+            row['url'] = rel.get('html_url')
+        except Exception as e:
+            row['latest'], row['state'] = None, 'unreachable (%s)' % type(e).__name__
+        rows.append(row)
     row = {'what': 'BimCraft source core', 'where': 'tools/bimcraft/roots.mjs REV', 'have': p['bimcraft_rev']}
     try:
         head = get_json('https://api.github.com/repos/%s/commits?per_page=1' % BIMCRAFT_REPO)[0]

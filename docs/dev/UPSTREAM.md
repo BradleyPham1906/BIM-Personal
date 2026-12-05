@@ -15,7 +15,7 @@ automatic. Every day `.github/workflows/upstream.yml`:
 
 1. **Watches.** `python3 tools/upstream_update.py --list` names each upstream that is behind (`tools/upstream_check.py`
    is the same comparison, as a report).
-2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`)
+2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`, `civilcraft-edition`)
    does the steps below on the branch `upstream/<id>`: pins, rebuild, the loaders' paths and SRIs, the old folder
    removed, the licences read again, BimCraft's commands and add-ons compared.
 3. **Proves it.** The checks below, browser suites included, run in the same job.
@@ -36,6 +36,7 @@ the workflow runs the same checks itself, and more.
 | three.js | the same two places, and `tools/three/package.json` | the rendered view |
 | BimCraft browser edition | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/bimcraft/copy_edition.py` | the BIM mode |
 | BimCraft source core | `REV` in `tools/bimcraft/roots.mjs` | Design's tools on the building |
+| CivilCraft browser edition (V337) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/civilcraft/copy_edition.py` | the Civil mode |
 
 ## Steps (what `tools/upstream_update.py` does)
 
@@ -54,6 +55,12 @@ the workflow runs the same checks itself, and more.
 3. `python3 tools/bimcraft/copy_edition.py <zip>`; then re-pin the `FILES.json` tree entry in `runtime/MANIFEST.json`.
 4. Point `BIM_CRAFT_APP` in `src/js/engine/bim/bimcraft-app.js` at the new folder. Remove the old folder in the same PR.
 
+**CivilCraft browser edition (V337, a new release)**
+
+The same steps as BimCraft's edition, with `tools/civilcraft/copy_edition.py` (it runs BimCraft's script with CivilCraft's
+pins, so the languages, the two edits to `index.html` and the app's name and look are the same), the folder
+`runtime/civilcraft-app/<version>/` and `CIVIL_CRAFT_APP` in `src/js/engine/civil/civilcraft-app.js`.
+
 **BimCraft source core (a new commit)**
 
 1. `git clone https://github.com/getcadcraft/bimcraft <dir> && git -C <dir> checkout <rev>`.
@@ -66,7 +73,7 @@ the workflow runs the same checks itself, and more.
 - `python3 tools/check_runtime.py`, `npm run check`, `npm test`, `python3 tools/build_app.py`.
 - The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase206_review_check.mjs`; BimCraft:
   `bim_phase309_bimcraft_check.mjs`, `bim_phase327_handoff_check.mjs`, `bim_phase329_fixes_check.mjs`,
-  `bim_phase331_building_tools_check.mjs`, `bim_phase332_design_gone_check.mjs`.
+  `bim_phase331_building_tools_check.mjs`, `bim_phase332_design_gone_check.mjs`; CivilCraft: `bim_phase337_civilcraft_check.mjs`.
 - When a BimCraft suite fails on a panel or ribbon, the likely cause is a renamed selector in its AutoRev markup
   (`.ws-ribbon`, `.ws-tool[data-ws-command]`, `aside.bc-panel`): fix `ribbon.js`, `bim-mirror.js` or `brand.css`, never
   BimCraft's files.
