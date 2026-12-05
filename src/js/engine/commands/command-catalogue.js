@@ -37,8 +37,8 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     'con:perpendicular':'GCPERPENDICULAR','con:equal':'GCEQUAL','con:pointonline':'GCPOINTONLINE','con:midpoint':'GCMIDPOINT',
     'con:symmetric_pt':'GCSYMMETRICPOINT','con:symmetric_line':'GCSYMMETRICLINE','con:distance':'DCDISTANCE','con:angle':'DCANGLE'};
   /* what a ribbon-only tool does, where its button's label alone does not say */
-  var BIM_ACT_DESC={'bim:joinwalls':'Join two walls at their corner','bim:component':'Place a model from the library',
-    'bim:famsave':'Save the selection to the library as a model','bim:famimport':'Load an OBJ or STL model into the library',
+  var BIM_ACT_DESC={'bim:joinwalls':'Join two walls at their corner','bim:component':'Place a component in the BIM mode',
+    'bim:famsave':'Save the selection to the app\'s library as a model','bim:famimport':'Load a family in the BIM mode',
     'bim:level':'Add a level','v:top':'Look at the model from above','v:front':'Look at the model from the front',
     'v:right':'Look at the model from the right','v:iso':'The default 3D view','v:home':'The home 3D view',
     'con:coincident':'Make two sketch points meet','con:horizontal':'Make a sketch line horizontal','con:vertical':'Make a sketch line vertical',

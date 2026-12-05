@@ -2,8 +2,7 @@ import { A3D } from '../core/state.js';
 import { objById } from '../core/app-util.js';
 import { TYPES, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, objBBox } from '../drawing/plan-mode-sketch.js';
-import { bimFootingHostOf, bimFootingLength, bimFootingVolume, bimIsFooting } from './footings.js';
-import { bimEnsureTypes, bimMatRow, bimMergeRow, bimTypeNameOf } from './type-instance-params.js';
+import { bimEnsureTypes, bimMatRow, bimMergeRow } from './type-instance-params.js';
 import { bimPointInPoly, bimPolyArea } from './rooms.js';
 import { bimChainEdgesToLoops } from '../views/section-tool.js';
 import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.js';
@@ -288,12 +287,6 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
       return {name:o.name,width:o.bim.width,height:o.bim.height,hostWall:host?host.name:'(host wall missing)'};
     });
   }
-  function bimBuildWindowSchedule(){
-    return A3D.objs.filter(function(o){return o.t==='opening'&&o.bim&&o.bim.type==='window';}).map(function(o){
-      var host=objById(o.bim.hostWallId);
-      return {name:o.name,width:o.bim.width,height:o.bim.height,sillHeight:o.bim.sillHeight,hostWall:host?host.name:'(host wall missing)'};
-    });
-  }
   function bimBuildWallSchedule(){
     return A3D.objs.filter(function(o){return o.t==='solid'&&o.bim&&o.bim.type==='wall';}).map(function(o){
       var hasCenterline=!!(o.bim.centerline);
@@ -309,11 +302,6 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
       });
     });
   }
-  function bimBuildCeilingSchedule(){
-    return A3D.objs.filter(function(o){return o.t==='solid'&&o.bim&&o.bim.type==='ceiling';}).map(function(o){
-      return bimMergeRow(bimMatRow(o),{name:o.name,area:o.bim.profile?bimPolyArea(o.bim.profile):null,height:o.bim.heightAbove,thickness:o.bim.thickness,level:bimLevelName(o.bim.levelId)});
-    });
-  }
   function bimBuildBeamSchedule(){
     return A3D.objs.filter(function(o){return o.t==='solid'&&o.bim&&o.bim.type==='beam';}).map(function(o){
       return bimMergeRow(bimMatRow(o),{name:o.name,span:o.bim.length,width:o.bim.width,depth:o.bim.depth,
@@ -321,17 +309,8 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
     });
   }
   /* __acad3dV102 */
-  function bimBuildFootingSchedule(kind){
-    return A3D.objs.filter(function(o){return bimIsFooting(o)&&o.bim.type===kind;}).map(function(o){
-      var h=bimFootingHostOf(o);
-      return {name:o.name,type:bimTypeNameOf(o)||'-',host:h?h.name:'(none)',width:o.bim.width,
-        length:bimFootingLength(o),thickness:o.bim.thickness,volume:bimFootingVolume(o),
-        level:bimLevelName(o.bim.levelId)};
-    });
-  }
 export {
-  BIM_EXPR_NAMES, BIM_USAGE_DEFAULTS, bimBuildAreaSchedule, bimBuildBeamSchedule, bimBuildCeilingSchedule,
-  bimBuildDoorSchedule, bimBuildFootingSchedule, bimBuildWallSchedule, bimBuildWindowSchedule, bimExpr,
-  bimExprParse, bimMeshSliceArea, bimMeshSliceLoops, bimUsageById, bimUsageKeyProblem, bimUsageMeasure,
-  bimUsageScheduleRows, bimUsageSummary, bimUsageTarget, bimUsages
+  BIM_EXPR_NAMES, BIM_USAGE_DEFAULTS, bimBuildAreaSchedule, bimBuildBeamSchedule, bimBuildDoorSchedule,
+  bimBuildWallSchedule, bimExpr, bimExprParse, bimMeshSliceArea, bimMeshSliceLoops, bimUsageById,
+  bimUsageKeyProblem, bimUsageMeasure, bimUsageScheduleRows, bimUsageSummary, bimUsageTarget, bimUsages
 };

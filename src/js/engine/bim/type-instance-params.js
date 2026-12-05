@@ -1,20 +1,18 @@
-import { A3D, A3D_MATERIAL_LIBRARY, el } from '../core/state.js';
+import { A3D, A3D_MATERIAL_LIBRARY } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { sketchCCW } from '../drawing/drawing-input.js';
-import { BIM_PROFILE_SHAPES, bimBuildBeamGeometry } from './section-profiles.js';
+import { bimBuildBeamGeometry } from './section-profiles.js';
 import { bimRebuildFooting } from './footings.js';
 import { bimBuildWallGeometry, bimCarryBim, bimIsLocked } from './import-compliance.js';
 import { bimBuildColumnGeometry } from './columns-openings.js';
 import { bimBuildFloorGeometry } from './ceiling-floor-profile.js';
 import { bimMeshClosureCheck } from './stairs.js';
-import { bimEsc } from '../layers/layer-manager.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimAfterWallRebuild } from './region-dependents.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimMatLibrary } from '../assets/material-cards.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { closeDlg } from '../ui/touch-input.js';
 
   // ---- __acad3dV38: Type / instance parameters -- the core BIM data model gap. In Revit a Wall
   // Type ("Generic - 300mm") governs many instances: change the type's thickness and every wall
@@ -659,26 +657,7 @@ import { closeDlg } from '../ui/touch-input.js';
     }
     return {updated:updated,skipped:skipped};
   }
-  function bimDuplicateTypeIn(cat,id,newName){
-    var src=bimFindType(cat,id);
-    if(!src)return null;
-    var copy={id:'ty-'+Date.now().toString(36)+'-'+Math.floor(Math.random()*1e5),
-      name:newName,params:JSON.parse(JSON.stringify(src.params))};
-    A3D.types[cat].push(copy);
-    return copy;
-  }
   /* __acad3dV126: a category's types as options, grouped by material once there is more than one */
-  function bimTypeOptionsHtml(cat,curId){
-    var list=A3D.types[cat]||[],groups=[],by={},i;
-    for(i=0;i<list.length;i++){
-      var m=(list[i].params&&list[i].params.material)||'Other';
-      if(!by[m]){by[m]=[];groups.push(m);}
-      by[m].push(list[i]);
-    }
-    function opts(a){return a.map(function(x){return '<option value="'+x.id+'"'+(curId===x.id?' selected':'')+'>'+bimEsc(x.name)+'</option>';}).join('');}
-    if(groups.length<2)return opts(list);
-    return groups.map(function(g){return '<optgroup label="'+bimEsc(g)+'">'+opts(by[g])+'</optgroup>';}).join('');
-  }
   function bimAssignTypeTo(o,cat,typeId){
     var t=bimFindType(cat,typeId);
     if(!t||!o.bim||o.bim.type!==cat)return false;
@@ -717,153 +696,6 @@ import { closeDlg } from '../ui/touch-input.js';
       updated++;
     }
     return {updated:updated,skipped:skipped};
-  }
-  function openTypeDlg(o){
-    bimEnsureTypes();
-    var cat=(o&&o.bim&&o.bim.type)||'wall';
-    var def=TYPE_CATS[cat];
-    if(!def){a3dToast('This object category has no editable types');return;}
-    var t=bimEnsureObjType(o)||A3D.types[cat][0];
-    closeDlg();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    var prof=t.params&&t.params.profile;   /* __acad3dV126 */
-    var paramRows=(prof?'<div class="a3d-dlgrow"><label>Section</label><span class="a3d-pstatic">'+bimEsc(BIM_PROFILE_SHAPES[prof.shape]||prof.shape)+'</span></div>':'')+
-      def.typeParams.map(function(k){
-      return '<div class="a3d-dlgrow"><label>'+k.charAt(0).toUpperCase()+k.slice(1)+' (m)</label>'+
-        '<input type="number" step="any" min="0.001" data-typep="'+k+'" value="'+t.params[k]+'"'+
-        (prof?' disabled title="Set by the section: choose another type to change it"':'')+'></div>';
-    }).join('');
-    /* __acad3dV59: Phase 51 type-level graphics rows. Same six fields as the instance-level
-       override in the Properties palette, but written straight to t.graphics[mode][key] on OK --
-       there is no "reset" concept at the type level, since the type itself IS the default an
-       instance override resets back to. */
-    var tGraphicsRows=['technical','presentation'].map(function(gm){
-      var gg=t.graphics[gm];
-      return '<div class="a3d-propnote" style="margin-top:8px">'+(gm==='technical'?'Technical':'Presentation')+' appearance</div>'+
-        '<div class="a3d-dlgrow"><label>Line Weight (mm)</label><input type="number" step="0.05" min="0.05" data-tgfx="'+gm+':lineWeight" value="'+gg.lineWeight+'"></div>'+
-        '<div class="a3d-dlgrow"><label>Line Color</label><input type="color" data-tgfx="'+gm+':lineColor" value="'+gg.lineColor+'"></div>'+
-        '<div class="a3d-dlgrow"><label>Fill (Poch\u00e9)</label><input type="checkbox" data-tgfxfillon="'+gm+'"'+(gg.fill!=='none'?' checked':'')+
-          '> <input type="color" data-tgfx="'+gm+':fill" value="'+(gg.fill!=='none'?gg.fill:'#cccccc')+'"'+(gg.fill==='none'?' disabled':'')+'></div>'+
-        '<div class="a3d-dlgrow"><label>Pattern</label><select data-tgfx="'+gm+':pattern">'+BIM_HATCH_PATTERNS.map(function(p){
-          return '<option value="'+p+'"'+(gg.pattern===p?' selected':'')+'>'+bimEsc(bimPatternLabel(p))+'</option>';
-        }).join('')+'</select></div>'+
-        // __acad3dV63: unlike the Properties palette (which re-renders on every change and so can
-        // hide these when pattern is 'none'), this dialog is built once and read back on OK, so
-        // the rows are always present -- a hidden input here would submit a stale value.
-        '<div class="a3d-dlgrow"><label>Pattern Color</label><input type="color" data-tgfx="'+gm+':patternColor" value="'+gg.patternColor+'"></div>'+
-        '<div class="a3d-dlgrow"><label>Pattern Scale</label><input type="number" step="0.1" min="0.1" max="8" data-tgfx="'+gm+':patternScale" value="'+gg.patternScale+'"></div>'+
-        '<div class="a3d-dlgrow"><label>Opacity</label><input type="range" min="0" max="1" step="0.05" data-tgfx="'+gm+':opacity" value="'+gg.opacity+'"></div>'+
-        '<div class="a3d-dlgrow"><label>Shadow</label><input type="checkbox" data-tgfx="'+gm+':shadow"'+(gg.shadow?' checked':'')+'></div>';
-    }).join('');
-    d.innerHTML='<div class="a3d-dlghd">Type Properties \u2014 '+def.label+'</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Family</label><span class="a3d-pstatic">'+bimEsc(def.family)+'</span></div>'+
-      '<div class="a3d-dlgrow"><label>Type</label>'+
-        '<select data-typesel>'+A3D.types[cat].map(function(x){
-          return '<option value="'+x.id+'"'+(x.id===t.id?' selected':'')+'>'+bimEsc(x.name)+'</option>';}).join('')+'</select>'+
-        '<button data-typedup title="Create an independent copy of this type">Duplicate</button></div>'+
-      paramRows+
-      '<div class="a3d-propnote">Type parameters are shared \u2014 changing one updates every instance of this type. Pinned instances are skipped.</div>'+
-      tGraphicsRows+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var curId=t.id;
-    d.addEventListener('change',function(ev){
-      var sel=ev.target&&ev.target.closest?ev.target.closest('[data-typesel]'):null;
-      if(sel){
-        pushUndo();
-        if(bimAssignTypeTo(o,cat,sel.value)){
-          if(cat==='wall')A3D.activeWallType=sel.value;
-          refreshTree();paint();saveSoon();a3dToast('Type changed');
-        }
-        closeDlg();openTypeDlg(o);
-        return;
-      }
-      /* __acad3dV59: Fill on/off just toggles the paired swatch's disabled state live -- the
-         actual value isn't written until OK, same as every other row in this dialog. */
-      var fo=ev.target&&ev.target.closest?ev.target.closest('[data-tgfxfillon]'):null;
-      if(fo){
-        var fom=fo.getAttribute('data-tgfxfillon');
-        var sw=d.querySelector('[data-tgfx="'+fom+':fill"]');
-        if(sw)sw.disabled=!fo.checked;
-      }
-    });
-    d.addEventListener('click',function(ev){
-      var dupBtn=ev.target&&ev.target.closest?ev.target.closest('[data-typedup]'):null;
-      if(dupBtn){
-        ev.preventDefault();
-        var cur=bimFindType(cat,curId);
-        var nm=window.prompt('Name for the duplicated type',(cur?cur.name:'Type')+' copy');
-        if(nm===null)return;
-        nm=String(nm).trim();
-        if(!nm){a3dToast('Type name cannot be empty');return;}
-        pushUndo();
-        var cp=bimDuplicateTypeIn(cat,curId,nm);
-        if(!cp){a3dToast('Could not duplicate that type');return;}
-        bimAssignTypeTo(o,cat,cp.id);
-        if(cat==='wall')A3D.activeWallType=cp.id;
-        refreshTree();paint();saveSoon();
-        a3dToast('Duplicated as "'+nm+'"');
-        closeDlg();openTypeDlg(o);
-        return;
-      }
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')!=='ok'){closeDlg();return;}
-      var eb=document.getElementById('a3d-dlgerr'),i,vals={};
-      for(i=0;i<def.typeParams.length;i++){
-        var k=def.typeParams[i];
-        var inp=d.querySelector('[data-typep="'+k+'"]');
-        var v=inp?parseFloat(inp.value):NaN;
-        if(!isFinite(v)||v<=0){eb.textContent=k.charAt(0).toUpperCase()+k.slice(1)+' must be a positive number';return;}
-        vals[k]=v;
-      }
-      var tt=bimFindType(cat,curId);
-      if(!tt){eb.textContent='Type no longer exists';return;}
-      /* __acad3dV59: validate the graphics fields BEFORE pushUndo/mutation, same discipline as
-         the geometry params above -- a bad value here should abort the whole OK, not partially
-         apply thickness while leaving graphics untouched (or vice versa). */
-      var gVals={technical:{},presentation:{}},gm2,gModesList=['technical','presentation'];
-      for(i=0;i<gModesList.length;i++){
-        gm2=gModesList[i];
-        var lwInp=d.querySelector('[data-tgfx="'+gm2+':lineWeight"]');
-        var lw=lwInp?parseFloat(lwInp.value):NaN;
-        if(!isFinite(lw)||lw<=0){eb.textContent='Line weight must be a positive number';return;}
-        gVals[gm2].lineWeight=lw;
-        var lcInp=d.querySelector('[data-tgfx="'+gm2+':lineColor"]');
-        gVals[gm2].lineColor=(lcInp&&bimValidGraphicsColor(lcInp.value))?lcInp.value:'#000000';
-        var fillOnInp=d.querySelector('[data-tgfxfillon="'+gm2+'"]');
-        var fillSwatch=d.querySelector('[data-tgfx="'+gm2+':fill"]');
-        gVals[gm2].fill=(fillOnInp&&fillOnInp.checked&&fillSwatch&&bimValidGraphicsColor(fillSwatch.value))?fillSwatch.value:'none';
-        var patInp=d.querySelector('[data-tgfx="'+gm2+':pattern"]');
-        gVals[gm2].pattern=(patInp&&BIM_HATCH_PATTERNS.indexOf(patInp.value)>=0)?patInp.value:'none';
-        // __acad3dV63: read back with the same clamping the sanitizer applies, so a value typed
-        // into the dialog and a value loaded from a project file can never disagree.
-        var pcInp=d.querySelector('[data-tgfx="'+gm2+':patternColor"]');
-        gVals[gm2].patternColor=(pcInp&&bimValidGraphicsColor(pcInp.value)&&pcInp.value!=='none')?pcInp.value:'#555555';
-        var psInp=d.querySelector('[data-tgfx="'+gm2+':patternScale"]');
-        var ps=psInp?parseFloat(psInp.value):1;
-        gVals[gm2].patternScale=(isFinite(ps)&&ps>0)?Math.max(0.1,Math.min(8,ps)):1;
-        var opInp=d.querySelector('[data-tgfx="'+gm2+':opacity"]');
-        var op=opInp?parseFloat(opInp.value):1;
-        gVals[gm2].opacity=isFinite(op)?Math.max(0,Math.min(1,op)):1;
-        var shInp=d.querySelector('[data-tgfx="'+gm2+':shadow"]');
-        gVals[gm2].shadow=!!(shInp&&shInp.checked);
-      }
-      pushUndo();
-      for(i=0;i<def.typeParams.length;i++)tt.params[def.typeParams[i]]=vals[def.typeParams[i]];
-      for(i=0;i<gModesList.length;i++){
-        gm2=gModesList[i];
-        var gk;
-        for(gk in gVals[gm2])if(gVals[gm2].hasOwnProperty(gk))bimSetTypeGraphics(cat,curId,gm2,gk,gVals[gm2][gk]);
-      }
-      var r=bimApplyTypeToInstances(cat,curId);
-      closeDlg();
-      refreshTree();paint();saveSoon();
-      a3dToast('Type updated \u2014 '+r.updated+' instance(s) rebuilt'+(r.skipped?', '+r.skipped+' skipped':''));
-    });
   }
   function bimSetWallTypeOf(o,typeId){
     var t=bimFindType('wall',typeId);
@@ -904,5 +736,5 @@ export {
   bimMaterialByName, bimMaterialCards, bimMaterialOf, bimMaterialPattern, bimMergeRow, bimObjMass,
   bimObjVolume, bimPatternAlways, bimPatternDef, bimPatternDraws, bimPatternLabel, bimPatternRotation,
   bimPatternTileSize, bimRebuildWall, bimResolveGraphics, bimSetGraphicsOverride, bimSetMaterial,
-  bimSetTypeGraphics, bimSetWallTypeOf, bimTypeNameOf, bimTypeOptionsHtml, openTypeDlg
+  bimSetTypeGraphics, bimSetWallTypeOf, bimTypeNameOf
 };

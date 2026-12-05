@@ -32,7 +32,10 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:footing'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundslab'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundwall'},
-  {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},   /* __acad3dV333: the button; the analysis is BimCraft's */
+  {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},
+  /* __acad3dV335: the Build tab's family tools (the app's own library stays, for the site and CAD) */
+  {block:'app',cap:'family.place',domain:'building',label:'Component',act:'bim:component'},
+  {block:'app',cap:'family.load',domain:'building',label:'Load Family',act:'bim:famimport'},   /* __acad3dV333: the button; the analysis is BimCraft's */
   /* __acad3dV329: the ribbon's other building tools (duplication-audit.md bug 4) */
   {block:'app',cap:'grid',domain:'building',label:'grid',act:'bim:grid'},
   {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:joinwalls'},
@@ -66,6 +69,8 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'sheet',domain:'building',label:'Sheet',press:'[data-ws-command="sheet"]'},
   {block:'bimcraft',cap:'schedule',domain:'building',label:'Schedules',press:'[data-ws-command="schedule"]'},
   {block:'bimcraft',cap:'structure',domain:'building',label:'Structural analysis',press:'[data-ws-command="analysis"]',tab:'analyze'},
+  {block:'bimcraft',cap:'family.place',domain:'building',label:'Component',press:'[data-ws-command="component"]',tab:'architecture'},
+  {block:'bimcraft',cap:'family.load',domain:'building',label:'Load Family',press:'[data-ws-command="loadfamily"]',tab:'insert'},
   {block:'bimcraft',cap:'clash',domain:'building',label:'Interference check',press:'[data-ws-command="clash"]'},
   {block:'bimcraft',cap:'import.ifc',domain:'building',label:'Open IFC',press:'.ws-titlebar [data-ws-command="open"]'},
   {block:'bimcraft',cap:'export.ifc',domain:'building',label:'Save as IFC',press:'.ws-titlebar [data-ws-command="save"]'},
@@ -81,7 +86,7 @@ var HUB_WINNERS={'ifc.read':'thatopen',
      building is BimCraft's, the site the app's */
   'wall@building':'bimcraft','door@building':'bimcraft','window@building':'bimcraft','column@building':'bimcraft','floor@building':'bimcraft',
   'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
-  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft',
+  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft','family.place@building':'bimcraft','family.load@building':'bimcraft',
   /* __acad3dV329 */
   'grid@building':'bimcraft','wall.join@building':'bimcraft','room.tagall@building':'bimcraft','classification@building':'bimcraft'};
 export { HUB_MANIFESTS, HUB_WINNERS };

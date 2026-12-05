@@ -62,7 +62,7 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 
 | Phase | What | Verdict | Why |
 |---|---|---|---|
-| v181 | Interiors I3, circulation and escape routes | Dropped | BimCraft's people-sim and people-model (travel distances, crowds); the owner, 2026-12-05: the building is BimCraft's; the app's built routes go in V335 (`plan-building-handover.md`) |
+| v181 | Interiors I3, circulation and escape routes | Dropped | BimCraft's people-sim and people-model (travel distances, crowds); the owner, 2026-12-05: the building is BimCraft's; the app's built routes went in V335 (`plan-building-handover.md`) |
 | v221 | Wind around buildings: the lattice Boltzmann reference | Parked | rescope on BimCraft's `addons/roomair/lib/lbm3d.js` (D3Q19) before Cline starts; Claude rewrites its SPEC and TASKS (`plan-building-handover.md`) |
 | v307 | OB3, types as IFC type objects (after v305 WO-01) | Dropped | IfcWallType and kin with layer sets: wall-assemblies.js |
 | v201 | MEP runs, first slice (a checked tree, straight friction only) | Dropped | pipe and duct runs, sizing, pressure drop: mep-model.js, mep-calc.js |

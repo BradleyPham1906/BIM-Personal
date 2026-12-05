@@ -1,18 +1,13 @@
-import { A3D, el } from '../core/state.js';
+import { el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimEarthwork } from '../survey/survey-check.js';
 import { bimAlignScheduleRows, bimProfileScheduleRows } from '../site/alignment-profile.js';
-import { BIM_MAT_COLS, bimMatRow, bimMergeRow } from '../bim/type-instance-params.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimUsageNum, bimUsageSwatch } from '../properties/usages.js';
-import { bimBuildRoomSchedule, bimLevelName } from '../views/schedules.js';
-import {
-  bimBuildAreaSchedule, bimBuildBeamSchedule, bimBuildCeilingSchedule, bimBuildDoorSchedule,
-  bimBuildFootingSchedule, bimBuildWallSchedule, bimBuildWindowSchedule, bimUsageScheduleRows, bimUsageSummary
-} from '../bim/usages-live-areas.js';
+import { bimBuildAreaSchedule, bimUsageScheduleRows, bimUsageSummary } from '../bim/usages-live-areas.js';
 import { refreshBrowser } from '../sheets/presentation-panel.js';
 
   /* __acad3dV166b: the project's areas by usage, in Areas by usage's row: each usage, then the total */
@@ -32,22 +27,10 @@ import { refreshBrowser } from '../sheets/presentation-panel.js';
       '<div class="a3d-anzareav">GBA '+bimDispNum(s.total.GBA,2)+' \u00b7 GFA '+bimDispNum(s.total.GFA,2)+' \u00b7 NSA '+bimDispNum(s.total.NSA,2)+' m\u00b2</div></div>';
     return h;
   }
-  function bimBuildColumnSchedule(){
-    return A3D.objs.filter(function(o){return o.t==='solid'&&o.bim&&o.bim.type==='column';}).map(function(o){
-      return bimMergeRow(bimMatRow(o),{name:o.name,width:o.bim.width,depth:o.bim.depth,height:o.bim.height,level:bimLevelName(o.bim.levelId)});
-    });
-  }
+  /* __acad3dV335: the building's element schedules (rooms, doors, windows, walls, ceilings, columns, footings, beams) are
+     BimCraft's, in the BIM mode; the site's stay */
   var SCHEDULE_DEFS={
-    room:{label:'Rooms',build:bimBuildRoomSchedule,cols:[{key:'number',label:'Number'},{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'area',label:'Area (m\u00b2)',fmt:2},{key:'dept',label:'Department'},{key:'occupancy',label:'Occupancy'},{key:'loadFactor',label:'Load Factor (m²/person)',fmt:2},{key:'loadBasis',label:'Basis'},{key:'loadSrc',label:'Factor Source'},{key:'occupants',label:'Occupant Load'},{key:'finishFloor',label:'Floor'},{key:'finishWall',label:'Wall'},{key:'finishCeiling',label:'Ceiling'},{key:'source',label:'Source'}]},
-    door:{label:'Doors',build:bimBuildDoorSchedule,cols:[{key:'name',label:'Name'},{key:'hostWall',label:'Host Wall'},{key:'width',label:'Width (m)',fmt:2},{key:'height',label:'Height (m)',fmt:2}]},
-    window:{label:'Windows',build:bimBuildWindowSchedule,cols:[{key:'name',label:'Name'},{key:'hostWall',label:'Host Wall'},{key:'width',label:'Width (m)',fmt:2},{key:'height',label:'Height (m)',fmt:2},{key:'sillHeight',label:'Sill (m)',fmt:2}]},
-    wall:{label:'Walls',build:bimBuildWallSchedule,cols:[{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'length',label:'Length (m)',fmt:2},{key:'thickness',label:'Thickness (m)',fmt:2},{key:'height',label:'Height (m)',fmt:2},{key:'area',label:'Area (m\u00b2)',fmt:2}].concat(BIM_MAT_COLS)},
-    ceiling:{label:'Ceilings',build:bimBuildCeilingSchedule,cols:[{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'area',label:'Area (m\u00b2)',fmt:2},{key:'height',label:'Height (m)',fmt:2},{key:'thickness',label:'Thickness (m)',fmt:3}].concat(BIM_MAT_COLS)},
-    column:{label:'Columns',build:bimBuildColumnSchedule,cols:[{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'width',label:'Width (m)',fmt:2},{key:'depth',label:'Depth (m)',fmt:2},{key:'height',label:'Height (m)',fmt:2}].concat(BIM_MAT_COLS)},
     earthwork:{label:'Earthwork',build:bimEarthwork,cols:[{key:'pad',label:'Pad'},{key:'surface',label:'Surface'},{key:'padElev',label:'Pad Elevation (m)',fmt:3},{key:'padArea',label:'Pad Area (m\u00b2)',fmt:2},{key:'onSurface',label:'Measured (m\u00b2)',fmt:2},{key:'cut',label:'Cut (m\u00b3)',fmt:2},{key:'fill',label:'Fill (m\u00b3)',fmt:2},{key:'net',label:'Net Cut (m\u00b3)',fmt:2},{key:'method',label:'Method'},{key:'note',label:'Note'}]},   /* __acad3dV108 */
-    footing:{label:'Isolated Footings',build:function(){return bimBuildFootingSchedule('footing');},cols:[{key:'name',label:'Name'},{key:'type',label:'Type'},{key:'host',label:'Under'},{key:'width',label:'Width (m)',fmt:2},{key:'length',label:'Length (m)',fmt:2},{key:'thickness',label:'Thickness (m)',fmt:2},{key:'volume',label:'Concrete (m\u00b3)',fmt:3},{key:'level',label:'Level'}]},   /* __acad3dV102 */
-    stripfooting:{label:'Wall Foundations',build:function(){return bimBuildFootingSchedule('stripfooting');},cols:[{key:'name',label:'Name'},{key:'type',label:'Type'},{key:'host',label:'Under'},{key:'length',label:'Length (m)',fmt:2},{key:'width',label:'Width (m)',fmt:2},{key:'thickness',label:'Thickness (m)',fmt:2},{key:'volume',label:'Concrete (m\u00b3)',fmt:3},{key:'level',label:'Level'}]},
-    beam:{label:'Beams',build:bimBuildBeamSchedule,cols:[{key:'name',label:'Name'},{key:'level',label:'Level'},{key:'span',label:'Span (m)',fmt:2},{key:'width',label:'Width (m)',fmt:2},{key:'depth',label:'Depth (m)',fmt:2},{key:'topY',label:'Top elev (m)',fmt:3}].concat(BIM_MAT_COLS)},
     alignment:{label:'Alignment',build:bimAlignScheduleRows,cols:[{key:'alignment',label:'Alignment'},{key:'pi',label:'PI'},{key:'station',label:'Station'},{key:'delta',label:'Deflection (\u00b0)'},{key:'turn',label:'Turn'},{key:'radius',label:'Radius (m)',fmt:3},{key:'tangent',label:'T (m)',fmt:3},{key:'length',label:'L (m)',fmt:3},{key:'external',label:'E (m)',fmt:3},{key:'pc',label:'PC'},{key:'pt',label:'PT'},{key:'note',label:'Note'}]},   /* __acad3dV127 */
     profile:{label:'Profile',build:bimProfileScheduleRows,cols:[{key:'alignment',label:'Alignment'},{key:'pvi',label:'PVI'},{key:'station',label:'Station'},{key:'elev',label:'Elevation (m)',fmt:3},{key:'gin',label:'Grade in (%)',fmt:3},{key:'gout',label:'Grade out (%)',fmt:3},{key:'L',label:'Curve L (m)',fmt:2},{key:'K',label:'K',fmt:2},{key:'kind',label:'Curve'},{key:'turn',label:'High / low point'},{key:'note',label:'Note'}]},
     usage:{label:'Areas by Usage',build:bimUsageScheduleRows,cols:[{key:'usage',label:'Usage'},{key:'level',label:'Level'},{key:'objects',label:'Objects'},{key:'gba',label:'GBA (m\u00b2)',fmt:2},{key:'gfa',label:'GFA (m\u00b2)',fmt:2},{key:'nsa',label:'NSA (m\u00b2)',fmt:2},{key:'values',label:'Formulas'}]},   /* __acad3dV131 */
@@ -110,7 +93,7 @@ import { refreshBrowser } from '../sheets/presentation-panel.js';
   }
   function refreshSchedule(){
     if(!el.schedbody)return;
-    var cat=el.schedcat?el.schedcat.value:'room';
+    var cat=el.schedcat?el.schedcat.value:'usage';
     var def=SCHEDULE_DEFS[cat];
     if(!def){el.schedbody.innerHTML='';return;}
     var rows=def.build();
@@ -128,7 +111,7 @@ import { refreshBrowser } from '../sheets/presentation-panel.js';
     el.schedbody.innerHTML=h;
   }
   function bimExportScheduleCSV(){
-    var cat=el.schedcat?el.schedcat.value:'room';
+    var cat=el.schedcat?el.schedcat.value:'usage';
     var def=SCHEDULE_DEFS[cat];
     if(!def)return;
     var rows=def.build();
