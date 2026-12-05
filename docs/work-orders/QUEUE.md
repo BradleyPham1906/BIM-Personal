@@ -9,13 +9,12 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (210 tasks)
+## Ready for Cline, in order (201 tasks)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
 | v202 | Site context C3: measured heights, ground and bridges; part B, the Site and Map interface; part C, heights on one datum and the GEM-15 surface model (the owner, 2026-11-21: next) | WO-01 to WO-05, WO-12 to WO-14, WO-22 to WO-26 (13), any order | `v202/TASKS.md` | `v202/v202.test.mjs`, `v202/v202-ui.test.mjs`, `v202/v202-datum.test.mjs`, `v202/v202-surface.test.mjs` |
 | v178 | Presentation P3, the report (Site Analysis and DA), styles, export | WO-01 to WO-12 (12) | `v178/TASKS.md` | `v178/v178.test.mjs` |
-| v181 | Interiors I3, circulation and escape routes | WO-01 to WO-05 (5) | `v181/TASKS.md` | `v181/v181.test.mjs` |
 | v182 | Interiors I4, sightlines and views | WO-01 to WO-05 (5) | `v182/TASKS.md` | `v182/v182.test.mjs` |
 | v183 | Freeform F1, NURBS curves | WO-01 to WO-06 (6) | `v183/TASKS.md` | `v183/v183.test.mjs` |
 | v184 | Freeform F2, surfaces from curves | WO-01 to WO-06 (6) | `v184/TASKS.md` | `v184/v184.test.mjs` |
@@ -38,7 +37,6 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 | v218 | Streaming: OGC 3D Tiles | WO-01 to WO-03 (3) | `v218/TASKS.md` | `v218/v218.test.mjs` |
 | v219 | WebGPU compute: the CPU reference first | WO-01 to WO-04 (4) | `v219/TASKS.md` | `v219/v219.test.mjs` |
 | v220 | Water and presentation rendering | WO-01 to WO-04 (4) | `v220/TASKS.md` | `v220/v220.test.mjs` |
-| v221 | Wind around buildings: the lattice Boltzmann reference | WO-01 to WO-04 (4) | `v221/TASKS.md` | `v221/v221.test.mjs` |
 | v224 | Track E, field work: positions without GPS and step-by-step instructions | WO-01 to WO-04 (4) | `v224/TASKS.md` | `v224/v224.test.mjs` |
 | v225 | The OpenBridge UI foundation | WO-01 to WO-04 (4) | `v225/TASKS.md` | `v225/v225.test.mjs` |
 | v226 | Track C, the PennDOT LRFD input writer | WO-01 to WO-03 (3) | `v226/TASKS.md` | `v226/v226.test.mjs` |
@@ -64,6 +62,8 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 
 | Phase | What | Verdict | Why |
 |---|---|---|---|
+| v181 | Interiors I3, circulation and escape routes | Dropped | BimCraft's people-sim and people-model (travel distances, crowds); the owner, 2026-12-05: the building is BimCraft's; the app's built routes go in V335 (`plan-building-handover.md`) |
+| v221 | Wind around buildings: the lattice Boltzmann reference | Parked | rescope on BimCraft's `addons/roomair/lib/lbm3d.js` (D3Q19) before Cline starts; Claude rewrites its SPEC and TASKS (`plan-building-handover.md`) |
 | v307 | OB3, types as IFC type objects (after v305 WO-01) | Dropped | IfcWallType and kin with layer sets: wall-assemblies.js |
 | v201 | MEP runs, first slice (a checked tree, straight friction only) | Dropped | pipe and duct runs, sizing, pressure drop: mep-model.js, mep-calc.js |
 | v240 | Wind loads: Kz, q, Cp, storey forces, load cases | Dropped | ASCE 7 wind, 7-10 and 7-16 forms (7-16 accepted by the owner): wind-asce7.js |
@@ -91,6 +91,9 @@ TASKS file lists Claude's own: wiring the functions into the app, the one browse
 records.
 
 ## Elsewhere
+
+Claude's own phases, the building handed over to BimCraft (the owner, 2026-12-05): V330 to V336 in
+`docs/research/plan-building-handover.md`, one pull request each, in order.
 
 | Phase | Where |
 |---|---|

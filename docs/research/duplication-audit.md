@@ -43,7 +43,7 @@ That Open is not a workspace. It is the IFC reader under the hood (D1) and Revie
 | 2 | **Fixed (V329):** `bimModel` is a history part. A history version does not keep the building model | `history/element-history.js:12` `BIM_HIST_PARTS` has no `bimModel`; `bimHistStateOf` builds the state from those parts; `bimRestoreState` sets `A3D.bimModel=null` when the state has none (`drawing/plan-mode-sketch.js:357`) | Restoring a version or switching a branch drops the building's IFC while its solids stay. Undo brings it back, but saving afterwards loses it. |
 | 3 | **Fixed (V329):** `__a3dRunCmd` asks `bimCmdHandOff` first. Typed commands bypass the hand-off | `commands/command-catalogue.js:268` runs `it.cad` directly; only `bimRunAct` (`ui/dock-tooltips.js:201`) calls `hubHandOff` | WALL, DOOR, WINDOW, COLUMN, FLOOR, CEILING, ROOF, STAIR, BEAM, ROOM, ROOMTAG, GRIDLINE, FOOTING, FOUNDATIONSLAB and ANALYZE, typed or picked from the palette, run the app's own tools. The ribbon gives BimCraft's. |
 | 4 | **Fixed (V329):** in the manifests, BimCraft's `[data-ws-command="grid"]`, `[data-mtool="wrejoin"]`, `[data-sp-tagall]`, `[data-cls-open]`. Ribbon actions missing from the hand-off | `bim:grid`, `bim:joinwalls`, `bim:mergewalls`, `bim:tagallrooms`, `bim:classification`; `HUB_WINNERS` has no `grid@building` | The same as 3, from the ribbon |
-| 5 | Two sun positions disagree | The app's `site/sun-position.js` (NOAA spreadsheet, Meeus, with refraction, time zones and DST); BimCraft's `render/sun.js` (Spencer's series, no refraction) behind its render, daylight and PV; `pv-sun.js` defaults to `tz = round(lon/15)` with no DST | Measured here: elevation differs by up to 0.54 degrees and azimuth by up to 1.47 degrees (5 places by 5 dates, hourly, above 5 degrees). PV can be an hour off in summer. |
+| 5 | **Closed (the owner, 2026-12-05: two kinds of sun study, the render and the solar panels; both stay).** Two sun positions differ slightly | The app's `site/sun-position.js` (NOAA spreadsheet, with refraction, time zones and DST) for the site's sun study; BimCraft's `render/sun.js` behind its render, daylight and PV | Measured here: elevation differs by up to 0.54 degrees and azimuth by up to 1.47 degrees (5 places by 5 dates, hourly, above 5 degrees): too small to matter for a render or a yield. **Correction (2026-12-05):** PV is not an hour off. `pv-sun.js` works in solar hours (`solarToClock` turns a solar hour into the clock hour `sunAt` asks for, with the same `tz` both ways), so the time-zone default cancels out. Since V329 both read the project's latitude and longitude from the IfcSite |
 | 6 | **Fixed (V329):** `bimCraftAppSiteGeo` writes RefLatitude and RefLongitude into the IfcSite sent to BIM (BimCraft's `ifc-geo.js` reads them; TrueNorth is not yet written). The building gets no site location | The app writes no IfcMapConversion or IfcSite latitude and longitude (no hits under `src/`) | BimCraft's map layers, georeference and sun work from its own defaults, not from the project's site |
 | 7 | v247's runoff repeats the app's own rain flow | `terrain/runoff.js` and `analysis/simulation.js` `bimRainFlow`: the same Priority-Flood and D8 | A second answer to the same question once v247 is wired |
 
@@ -252,7 +252,7 @@ tools that are now duplicates. From now on, an outside engine passes this gate b
 1. **Fix the bugs in section 2 first.**
    - Bug 1 sits in v277a, the owner's work with Cline. The fix is `k++` in `bimM3Mul`'s loop.
    - Bugs 2, 3, 4 and 6 are Claude's: fixed in V329 (the owner, 2026-12-05: "all of it"), `tests/unit/duplication-fixes.test.mjs`.
-   - Bug 5 needs a choice. Recommended: the app's sun is the one source, passed to BimCraft's render (`settings.sun`) and PV.
+   - Bug 5: closed, no change (the owner: two kinds of sun study; see section 2's correction).
 2. **Walls, rooms and grids on the site:** keep the app's own for the site and CAD, or let every wall be BimCraft's? This
    decides whether section 3's tools are removed or only moved off the building.
 3. **Section 3's removals, in order:**
@@ -270,6 +270,19 @@ tools that are now duplicates. From now on, an outside engine passes this gate b
 6. **IfcOpenShell (31 MB):** keep it as the writer for the app's own objects, or research BimCraft core's writer to replace it.
 7. **The overlap gate (section 8):** add it to `plan-block-architecture.md` and the hub's manifests.
 8. **FreeCAD:** name the feature wanted; no clone.
+
+### The owner's answers (2026-12-05)
+
+| # | Decision | The owner's answer | What follows |
+|---|---|---|---|
+| 1 | The bugs | "all of it" | 2, 3, 4, 6 fixed and checked in a browser (V329, PR 148); 5 closed, no change; 1 is v277a's (Cline); 7 when v247 is wired |
+| 2 | Walls, rooms and grids on the site | "use BimCraft, remove ours since I probably developed them in the early phase" | Every wall, room and grid tool is BimCraft's, in every domain; the app's go (the MERGE rows keep only what import, export and the site's drawing need). `plan-building-handover.md` |
+| 3 | The order of removals | (not answered: the recommended order is used) | `plan-building-handover.md`, V330 to V335 |
+| 4 | v221 | (not answered: the recommendation is used) | Parked in QUEUE until its SPEC is rewritten on BimCraft's `lbm3d.js` |
+| 5 | cc-ifc | "yes" | Retired: That Open alone reads IFC; Manifold moves to BimCraft's copy first. V334 |
+| 6 | IfcOpenShell | "remove since we have That Open" | Removed: the building's IFC is BimCraft's (its own Save as IFC; the app exports the project's building as it is). V334 |
+| 7 | The overlap gate | "yes" | In `plan-block-architecture.md` Phase E, step 0 |
+| 8 | FreeCAD | "whatever I'm missing right now from BimCraft; they have a CadCraft repo too" | A gap research note (V336): what the app needs that BimCraft lacks, and whether CadCraft or a FreeCAD piece fills it, under the overlap gate |
 
 ## 10. Method and limits
 
