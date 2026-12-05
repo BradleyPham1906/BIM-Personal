@@ -11137,7 +11137,8 @@ function bimRunCatchment(dir, nx, ny, k) {
      The history travels with the project. Restoring a version is an edit like any other (undo
      takes it back); nothing in the history is ever rewritten. */
   var BIM_HIST_PARTS=[['levels','Levels'],['grids','Grids'],['layers','Layers'],['types','Types'],['sheets','Sheets'],['titleBlock','Title Block'],
-    ['buildings','Buildings'],['site','Site'],['classifications','Classifications'],['views','Saved Views']];
+    ['buildings','Buildings'],['site','Site'],['classifications','Classifications'],['views','Saved Views'],
+    ['bimModel','Building model']];   /* __acad3dV329: the building's IFC (V311) is kept by a version, so restoring one keeps it */
   var BIM_HIST_META=['counts','activeLevel','activeLayer','activeWallType','activeBuilding','levelFilter','roomScheme'];
   /* JSON with every object's keys in order: the same content, the same text */
   function bimCanon(v){
@@ -45948,6 +45949,33 @@ function bimCraftAppRecord(file,name,now){
   return {file:file,name:String(name),from:BIM_CRAFT_APP.from,at:now,meta:{}};
 }
 /* is this download BimCraft's IFC: a name ending .ifc */
+/* __acad3dV329 (duplication-audit.md bug 6): the project's site place written into the IFC that BIM opens, so BimCraft's
+   map, georeference, sun and daylight work where the project is (its ifc-geo.js reads IfcSite RefLatitude, RefLongitude).
+   An IfcCompoundPlaneAngleMeasure: degrees, minutes, seconds, millionths of a second, every part with the angle's sign. */
+function bimCraftAppDms(deg){
+  var g=Number(deg),s=g<0?-1:1,us=Math.round(Math.abs(g)*3600e6),p=[Math.floor(us/3600e6),Math.floor(us/60e6)%60,Math.floor(us/1e6)%60,us%1e6];
+  return '('+p.map(function(x){return x===0?'0':String(s*x);}).join(',')+')';
+}
+/* the text with its first IfcSite's RefLatitude and RefLongitude (its 10th and 11th attributes in IFC2X3, IFC4 and
+   IFC4X3) set to lat and lon; unchanged when it has no IfcSite or the place is not a number */
+function bimCraftAppSiteGeo(text,lat,lon){
+  var t=String(text||''),m=/^#\d+\s*=\s*IFCSITE\s*\(/im.exec(t),i,c,depth=0,q=false,cut=[],a;
+  if(!m||!isFinite(lat)||!isFinite(lon)||lat===null||lon===null)return t;
+  a=m.index+m[0].length;
+  for(i=a;i<t.length;i++){
+    c=t.charAt(i);
+    if(q){if(c==="'"){if(t.charAt(i+1)==="'")i++;else q=false;}continue;}
+    if(c==="'")q=true;
+    else if(c==='(')depth++;
+    else if(c===')'){if(depth===0)break;depth--;}
+    else if(c===','&&depth===0)cut.push(i);
+  }
+  if(i>=t.length||cut.length<10)return t;
+  var args=[],from=a;
+  cut.concat([i]).forEach(function(k){args.push(t.slice(from,k));from=k+1;});
+  args[9]=bimCraftAppDms(lat);args[10]=bimCraftAppDms(lon);
+  return t.slice(0,a)+args.join(',')+t.slice(i);
+}
 function bimCraftAppIsIfc(name){return /\.ifc$/i.test(String(name||''));}
 
 /* ---- the handoff, in the app's own words (handoff.js's protocol) ---- */
@@ -46030,7 +46058,8 @@ function bimCraftAppSend(){
   var built=bimBldBytes()?Promise.resolve({text:A3D.bimModel.ifc,written:'the building',name:A3D.bimModel.name}):null;
   if(!built)bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
   return (built||bimIfcExportText()).then(function(R){
-    var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([R.text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
+    var org=bimMapOrigin(),text=org?bimCraftAppSiteGeo(R.text,org.lat,org.lon):R.text;   /* __acad3dV329 */
+    var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
     D.rev=built?A3D.bimModel.rev:null;   /* __acad3dV315: the revision of the building now open in BIM */
@@ -80202,6 +80231,12 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundslab'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundwall'},
   {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},
+  /* __acad3dV329: the ribbon's other building tools (duplication-audit.md bug 4) */
+  {block:'app',cap:'grid',domain:'building',label:'grid',act:'bim:grid'},
+  {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:joinwalls'},
+  {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:mergewalls'},
+  {block:'app',cap:'room.tagall',domain:'building',label:'room.tagall',act:'bim:tagallrooms'},
+  {block:'app',cap:'classification',domain:'building',label:'classification',act:'bim:classification'},
   /* BimCraft: the building, in the BIM mode */
   {block:'bimcraft',cap:'measure.length',domain:'building',label:'Measure',press:'[data-toggle="measure"]'},
   {block:'bimcraft',cap:'walk',domain:'building',label:'Walk',press:'[data-toggle="walk"]'},
@@ -80221,6 +80256,9 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'beam',domain:'building',label:'beam',press:'[data-ws-command="framing"]',tab:'structure'},
   {block:'bimcraft',cap:'foundation',domain:'building',label:'foundation',press:'[data-ws-command="foundation"]',tab:'structure'},
   {block:'bimcraft',cap:'grid',domain:'building',label:'Grid',press:'[data-ws-command="grid"]'},
+  {block:'bimcraft',cap:'wall.join',domain:'building',label:'Join walls',press:'[data-mtool="wrejoin"]'},   /* __acad3dV329: input-bimcraft.js wall.connect */
+  {block:'bimcraft',cap:'room.tagall',domain:'building',label:'Tag all rooms',press:'[data-sp-tagall]'},   /* spaces-ui.js: Tag all untagged */
+  {block:'bimcraft',cap:'classification',domain:'building',label:'Classification',press:'[data-cls-open]'},   /* classify-ui.js */
   {block:'bimcraft',cap:'room',domain:'building',label:'Room',press:'[data-ws-command="room"]',tab:'architecture'},
   {block:'bimcraft',cap:'room.tag',domain:'building',label:'Tag room',press:'[data-ws-command="tagroom"]',tab:'architecture'},
   {block:'bimcraft',cap:'sheet',domain:'building',label:'Sheet',press:'[data-ws-command="sheet"]'},
@@ -80248,7 +80286,9 @@ var HUB_WINNERS={'ifc.read':'thatopen',
      building is BimCraft's, the site the app's, Review That Open's */
   'wall@building':'bimcraft','door@building':'bimcraft','window@building':'bimcraft','column@building':'bimcraft','floor@building':'bimcraft',
   'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
-  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft'};
+  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft',
+  /* __acad3dV329 */
+  'grid@building':'bimcraft','wall.join@building':'bimcraft','room.tagall@building':'bimcraft','classification@building':'bimcraft'};
 /* hub.js -- V326: the hub between the platform and its blocks. The owner, 2026-11-30: "our platform is like a playground,
    and these repo app (BIMcraft and that open) are like lego blocks. the playground must be able to accommodate the lego
    blocks and must not have anything duplicate ... a router? a pipeline? ... parts that works together and not collide.
@@ -80640,6 +80680,17 @@ function hubEmit(ev,data){
     }
     if(ran)bimCmdUsed(it.id);
     return ran;
+  }
+  /* __acad3dV329 (duplication-audit.md bug 3): a typed command whose ribbon action belongs to another block (the hub,
+     the owner's D2) goes where its button goes: WALL typed opens BimCraft's wall, as the ribbon's Wall does */
+  function bimCmdActOf(cad){
+    var a;
+    for(a in BIM_ACT_CMD)if(BIM_ACT_CMD.hasOwnProperty(a)&&BIM_ACT_CMD[a]===cad)return a;
+    return null;
+  }
+  function bimCmdHandOff(cad){
+    var a=bimCmdActOf(cad);
+    return !!a&&hubHandOff(a);
   }
   /* __acad3dV128: the command a ribbon action answers to when typed: "  . type WALL or WA" */
   function bimActHint(act,cat){
@@ -83255,6 +83306,7 @@ function bimSdkSnapshot(state, fields) {
     if(!f)return false;
     /* __acad3dV115: on the Start page no project is current, so there is nothing to act on */
     if(bimStartShowing()&&!BIM_START_CMDS[act]){a3dToast('Open a project to use that command');return false;}
+    if(bimCmdHandOff(act))return true;   /* __acad3dV329: a building tool typed goes to BimCraft, as its button does */
     /* __acad3dV116: on a sheet only the commands that make sense on paper run */
     if(bimSheetOnScreen()&&!BIM_SHEET_CMDS[act]){a3dToast('That works on the model: go to the Model tab first');return false;}
     try{f();bimRecordCmd(f,act);return true;}

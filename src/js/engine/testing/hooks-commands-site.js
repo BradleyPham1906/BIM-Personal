@@ -154,7 +154,8 @@ import {
 } from '../ui/discipline-tabs.js';
 import { hubEmit, hubOn, hubRun, hubWinners } from '../hub/hub.js';
 import {
-  BIM_CMD_USE_KEY, bimCmdCatalog, bimCmdPublic, bimCmdRecent, bimCmdRun, bimCmdSearch, bimCmdUsage
+  BIM_CMD_USE_KEY, bimCmdCatalog, bimCmdHandOff, bimCmdPublic, bimCmdRecent, bimCmdRun, bimCmdSearch,
+  bimCmdUsage
 } from '../commands/command-catalogue.js';
 import { bimDockLabelsOn, bimDockTipData, bimRunAct, bimSetDockLabels } from '../ui/dock-tooltips.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
@@ -732,6 +733,7 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
     if(!f)return false;
     /* __acad3dV115: on the Start page no project is current, so there is nothing to act on */
     if(bimStartShowing()&&!BIM_START_CMDS[act]){a3dToast('Open a project to use that command');return false;}
+    if(bimCmdHandOff(act))return true;   /* __acad3dV329: a building tool typed goes to BimCraft, as its button does */
     /* __acad3dV116: on a sheet only the commands that make sense on paper run */
     if(bimSheetOnScreen()&&!BIM_SHEET_CMDS[act]){a3dToast('That works on the model: go to the Model tab first');return false;}
     try{f();bimRecordCmd(f,act);return true;}

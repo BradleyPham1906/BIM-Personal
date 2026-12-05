@@ -40,11 +40,11 @@ That Open is not a workspace. It is the IFC reader under the hood (D1) and Revie
 | # | Bug | Evidence | Effect |
 |---|---|---|---|
 | 1 | `bimM3Mul` never ends: its inner loop never increments `k` | `src/js/engine/math/math.js:18` | Any call hangs. This is why `v277a.test.mjs` hangs. v277a WO-02 is ticked although its test cannot finish. |
-| 2 | A history version does not keep the building model | `history/element-history.js:12` `BIM_HIST_PARTS` has no `bimModel`; `bimHistStateOf` builds the state from those parts; `bimRestoreState` sets `A3D.bimModel=null` when the state has none (`drawing/plan-mode-sketch.js:357`) | Restoring a version or switching a branch drops the building's IFC while its solids stay. Undo brings it back, but saving afterwards loses it. |
-| 3 | Typed commands bypass the hand-off | `commands/command-catalogue.js:268` runs `it.cad` directly; only `bimRunAct` (`ui/dock-tooltips.js:201`) calls `hubHandOff` | WALL, DOOR, WINDOW, COLUMN, FLOOR, CEILING, ROOF, STAIR, BEAM, ROOM, ROOMTAG, GRIDLINE, FOOTING, FOUNDATIONSLAB and ANALYZE, typed or picked from the palette, run the app's own tools. The ribbon gives BimCraft's. |
-| 4 | Ribbon actions missing from the hand-off | `bim:grid`, `bim:joinwalls`, `bim:mergewalls`, `bim:tagallrooms`, `bim:classification`; `HUB_WINNERS` has no `grid@building` | The same as 3, from the ribbon |
+| 2 | **Fixed (V329):** `bimModel` is a history part. A history version does not keep the building model | `history/element-history.js:12` `BIM_HIST_PARTS` has no `bimModel`; `bimHistStateOf` builds the state from those parts; `bimRestoreState` sets `A3D.bimModel=null` when the state has none (`drawing/plan-mode-sketch.js:357`) | Restoring a version or switching a branch drops the building's IFC while its solids stay. Undo brings it back, but saving afterwards loses it. |
+| 3 | **Fixed (V329):** `__a3dRunCmd` asks `bimCmdHandOff` first. Typed commands bypass the hand-off | `commands/command-catalogue.js:268` runs `it.cad` directly; only `bimRunAct` (`ui/dock-tooltips.js:201`) calls `hubHandOff` | WALL, DOOR, WINDOW, COLUMN, FLOOR, CEILING, ROOF, STAIR, BEAM, ROOM, ROOMTAG, GRIDLINE, FOOTING, FOUNDATIONSLAB and ANALYZE, typed or picked from the palette, run the app's own tools. The ribbon gives BimCraft's. |
+| 4 | **Fixed (V329):** in the manifests, BimCraft's `[data-ws-command="grid"]`, `[data-mtool="wrejoin"]`, `[data-sp-tagall]`, `[data-cls-open]`. Ribbon actions missing from the hand-off | `bim:grid`, `bim:joinwalls`, `bim:mergewalls`, `bim:tagallrooms`, `bim:classification`; `HUB_WINNERS` has no `grid@building` | The same as 3, from the ribbon |
 | 5 | Two sun positions disagree | The app's `site/sun-position.js` (NOAA spreadsheet, Meeus, with refraction, time zones and DST); BimCraft's `render/sun.js` (Spencer's series, no refraction) behind its render, daylight and PV; `pv-sun.js` defaults to `tz = round(lon/15)` with no DST | Measured here: elevation differs by up to 0.54 degrees and azimuth by up to 1.47 degrees (5 places by 5 dates, hourly, above 5 degrees). PV can be an hour off in summer. |
-| 6 | The building gets no site location | The app writes no IfcMapConversion or IfcSite latitude and longitude (no hits under `src/`) | BimCraft's map layers, georeference and sun work from its own defaults, not from the project's site |
+| 6 | **Fixed (V329):** `bimCraftAppSiteGeo` writes RefLatitude and RefLongitude into the IfcSite sent to BIM (BimCraft's `ifc-geo.js` reads them; TrueNorth is not yet written). The building gets no site location | The app writes no IfcMapConversion or IfcSite latitude and longitude (no hits under `src/`) | BimCraft's map layers, georeference and sun work from its own defaults, not from the project's site |
 | 7 | v247's runoff repeats the app's own rain flow | `terrain/runoff.js` and `analysis/simulation.js` `bimRainFlow`: the same Priority-Flood and D8 | A second answer to the same question once v247 is wired |
 
 ## 3. The building domain: what goes (verdict REMOVE or MERGE)
@@ -251,7 +251,7 @@ tools that are now duplicates. From now on, an outside engine passes this gate b
 
 1. **Fix the bugs in section 2 first.**
    - Bug 1 sits in v277a, the owner's work with Cline. The fix is `k++` in `bimM3Mul`'s loop.
-   - Bugs 2, 3, 4 and 6 are Claude's: small and testable.
+   - Bugs 2, 3, 4 and 6 are Claude's: fixed in V329 (the owner, 2026-12-05: "all of it"), `tests/unit/duplication-fixes.test.mjs`.
    - Bug 5 needs a choice. Recommended: the app's sun is the one source, passed to BimCraft's render (`settings.sun`) and PV.
 2. **Walls, rooms and grids on the site:** keep the app's own for the site and CAD, or let every wall be BimCraft's? This
    decides whether section 3's tools are removed or only moved off the building.

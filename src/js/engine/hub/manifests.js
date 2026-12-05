@@ -38,6 +38,12 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundslab'},
   {block:'app',cap:'foundation',domain:'building',label:'foundation',act:'bim:foundwall'},
   {block:'app',cap:'structure',domain:'building',label:'structure',act:'bim:analyze'},
+  /* __acad3dV329: the ribbon's other building tools (duplication-audit.md bug 4) */
+  {block:'app',cap:'grid',domain:'building',label:'grid',act:'bim:grid'},
+  {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:joinwalls'},
+  {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:mergewalls'},
+  {block:'app',cap:'room.tagall',domain:'building',label:'room.tagall',act:'bim:tagallrooms'},
+  {block:'app',cap:'classification',domain:'building',label:'classification',act:'bim:classification'},
   /* BimCraft: the building, in the BIM mode */
   {block:'bimcraft',cap:'measure.length',domain:'building',label:'Measure',press:'[data-toggle="measure"]'},
   {block:'bimcraft',cap:'walk',domain:'building',label:'Walk',press:'[data-toggle="walk"]'},
@@ -57,6 +63,9 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'beam',domain:'building',label:'beam',press:'[data-ws-command="framing"]',tab:'structure'},
   {block:'bimcraft',cap:'foundation',domain:'building',label:'foundation',press:'[data-ws-command="foundation"]',tab:'structure'},
   {block:'bimcraft',cap:'grid',domain:'building',label:'Grid',press:'[data-ws-command="grid"]'},
+  {block:'bimcraft',cap:'wall.join',domain:'building',label:'Join walls',press:'[data-mtool="wrejoin"]'},   /* __acad3dV329: input-bimcraft.js wall.connect */
+  {block:'bimcraft',cap:'room.tagall',domain:'building',label:'Tag all rooms',press:'[data-sp-tagall]'},   /* spaces-ui.js: Tag all untagged */
+  {block:'bimcraft',cap:'classification',domain:'building',label:'Classification',press:'[data-cls-open]'},   /* classify-ui.js */
   {block:'bimcraft',cap:'room',domain:'building',label:'Room',press:'[data-ws-command="room"]',tab:'architecture'},
   {block:'bimcraft',cap:'room.tag',domain:'building',label:'Tag room',press:'[data-ws-command="tagroom"]',tab:'architecture'},
   {block:'bimcraft',cap:'sheet',domain:'building',label:'Sheet',press:'[data-ws-command="sheet"]'},
@@ -84,5 +93,7 @@ var HUB_WINNERS={'ifc.read':'thatopen',
      building is BimCraft's, the site the app's, Review That Open's */
   'wall@building':'bimcraft','door@building':'bimcraft','window@building':'bimcraft','column@building':'bimcraft','floor@building':'bimcraft',
   'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
-  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft'};
+  'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft',
+  /* __acad3dV329 */
+  'grid@building':'bimcraft','wall.join@building':'bimcraft','room.tagall@building':'bimcraft','classification@building':'bimcraft'};
 export { HUB_MANIFESTS, HUB_WINNERS };
