@@ -60,7 +60,7 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 ## Dropped and parked against BimCraft (the owner, 2026-11-29)
 
 `OVERLAP-BIMCRAFT.md` has the evidence. Dropped: BimCraft does it on the building, in the BIM mode (PR 140). Parked: partly done there, or to re-scope for the app's own side; out of Cline's way until the owner puts one back.
-`tools/gate.py` refuses every phase this table marks Dropped or Parked. The Dropped phases' folders and their source files were removed on 2026-11-29 (the owner); on 2026-12-05 the owner dropped the parked ones too, and their folders and unused source files went the same way (v305, v306, v239, v243, v222, v223, v207 to v211). Only v190 stays parked: its point clouds are wired into the app (import, save, the view). All are in git history: `git log --all -- docs/work-orders/v241`.
+`tools/gate.py` refuses every phase this table marks Dropped or Parked. The Dropped phases' folders and their source files were removed on 2026-11-29 (the owner); on 2026-12-05 the owner dropped the parked ones too, and their folders and unused source files went the same way (v305, v306, v239, v243, v222, v223, v207 to v211). v190's point clouds, though wired into the app, went too (the owner: no duplicate of BimCraft's). All are in git history: `git log --all -- docs/work-orders/v241`.
 
 | Phase | What | Verdict | Why |
 |---|---|---|---|
@@ -77,7 +77,7 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 | v243 | Concrete members: cracking and strength | Dropped | strength is BimCraft's (rc-aci318.js); the cracking part to re-scope |
 | v222 | 4D/5D construction planning, CP0 to CP3: quantities, cost lines, allocation | Dropped | 4D and quantities are BimCraft's; cost lines and allocation to re-scope |
 | v223 | 4D/5D construction planning, CP4 and CP5: procurement and drawing intake | Dropped | follows v222 |
-| v190 | LOD-C point clouds, first slice (local LAS and PLY) | Parked | point clouds of the building are BimCraft's (addons/pointcloud); the site context's to re-scope. The owner, 2026-12-05: keep the app's own (on the map); extend it by reusing BimCraft's reader, not by growing ours |
+| v190 | LOD-C point clouds, first slice (local LAS and PLY) | Dropped | BimCraft's addons/pointcloud does it (LAS, LAZ, E57, classify, clean, compare); the owner, 2026-12-05: no duplicate, so the app's own was removed and point clouds open in BIM mode |
 | v207 | glTF models in Assets, and valdrada's credited models | Dropped | the design side's Assets; revisit |
 | v208 | Walkthrough W2, drive | Dropped | walks inside the building are BimCraft's; the site's to revisit |
 | v209 | Walkthrough W3, fly and drone | Dropped | as v208 |
