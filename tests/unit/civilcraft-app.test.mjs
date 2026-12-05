@@ -32,3 +32,29 @@ test('every pressed control is in the vendored page', async () => {
   for (const m of E.HUB_MANIFESTS.filter((x) => x.block === 'civilcraft')) assert.ok(page.includes(m.press.slice(1, -1)), m.press);
   assert.ok(page.includes('data-help-open') && page.includes('data-settings-open'));
 });
+test('V337c: the same ground has the same signature whenever it is written', () => {
+  const a = '<LandXML version="1.2" date="2026-12-05" time="10:00:00"><Surface name="G"/></LandXML>';
+  const b = '<LandXML version="1.2" date="2027-01-01" time="11:11:11"><Surface name="G"/></LandXML>';
+  assert.strictEqual(E.civilCraftAppSig(a), E.civilCraftAppSig(b));
+  assert.notStrictEqual(E.civilCraftAppSig(a), E.civilCraftAppSig(a.replace('"G"', '"H"')));
+});
+test('V337c: Civil\'s existing ground, unchanged since it was sent, is left out of what comes back', () => {
+  // a stand-in for the DOM: surfaces in order, each removable
+  const doc = (n) => { const kids = []; const root = { removeChild: (c) => kids.splice(kids.indexOf(c), 1) };
+    for (let i = 0; i < n; i++) kids.push({ name: 'S' + i, parentNode: root });
+    return { getElementsByTagNameNS: () => kids.slice(), kids }; };
+  let d = doc(2); const ser = (x) => x.kids.map((k) => k.name).join(',');
+  assert.strictEqual(E.civilCraftAppDropFirst('x', true, () => d, ser), 'S1');
+  d = doc(2); assert.strictEqual(E.civilCraftAppDropFirst('x', false, () => d, ser), 'S0,S1');
+  d = doc(1); assert.strictEqual(E.civilCraftAppDropFirst('x', true, () => d, ser), null, 'nothing new');
+});
+test('V337c: Civil is a tab of the app\'s ribbon after the app\'s own, its tools in panels, each run by the hub', () => {
+  const model = E.hubRibbonModel([{ id: 'arch', name: 'Architecture', panels: [] }, { id: 'struct', name: 'Structure', panels: [] }], E.HUB_MANIFESTS, E.HUB_CRAFTS);
+  assert.deepStrictEqual(model.map((t) => t.name), ['Architecture', 'Structure', 'Civil']);
+  const civil = model[2];
+  assert.deepStrictEqual(civil.panels.map((p) => p.title), ['Ground', 'Design', 'Networks', 'Water and Earth', 'Survey and GIS', 'View', 'Export']);
+  const tools = civil.panels.flatMap((p) => p.big);
+  assert.strictEqual(tools.length, E.HUB_MANIFESTS.filter((m) => m.block === 'civilcraft').length);
+  for (const t of tools) assert.match(t.id, /^hub:[a-z0-9.]+@civil$/);
+  assert.strictEqual(model[0].panels.length, 0, 'the app\'s own tabs get no Civil tool');
+});

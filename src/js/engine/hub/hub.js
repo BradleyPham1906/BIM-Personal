@@ -49,7 +49,12 @@ function hubOverlaps(list){
 }
 /* __acad3dV328: the app's ribbon model with every block's own tools that name a place in it (a manifest line's ribbon:
    {tab, panel}), outside the building (the BIM mode has BimCraft's ribbon); each tool runs by the hub ("hub:<cap>@<domain>") */
-function hubRibbonModel(model,list){
+function hubRibbonModel(model,list,crafts){
+  /* __acad3dV337c: each sister app's own tab, after the app's (HUB_CRAFTS) */
+  (crafts||[]).forEach(function(c){
+    var i;for(i=0;i<model.length;i++)if(model[i].id===c.id)return;
+    model.push({id:c.id,name:c.name,panels:[],craft:c});
+  });
   (list||[]).forEach(function(m){
     if(!m.ribbon||m.block==='app'||m.domain==='building')return;
     var t=null,p=null,i;
@@ -105,10 +110,23 @@ function hubRun(cap,domain){
   if(!m){a3dToast(cap+': '+(b?'no way to run it':'more than one block does it here and none is chosen'));return false;}
   try{
     if(m.cmd)ok=!!window.__a3dRunCmd&&window.__a3dRunCmd(m.cmd)!==false;
-    else if(m.press)ok=b==='civilcraft'?civilCraftAppPress(m.press):bimCraftAppPress(m.press);   /* __acad3dV337 */
+    else if(m.press&&b==='civilcraft')ok=hubCivilPress(m.press);   /* __acad3dV337c: the Civil mode opened first, its tool when it is ready */
+    else if(m.press)ok=bimCraftAppPress(m.press);
   }catch(e){console.warn('[BIM] Hub: '+cap+' by '+b,e);a3dToast(cap+' could not run');}
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
   return ok;
+}
+/* __acad3dV337c: a CivilCraft tool from the app's ribbon: its mode is opened (its tab) if it is not, then the tool is
+   pressed in its page once that is ready; true when it was pressed or is on its way */
+function hubCivilPress(sel){
+  if(A3D_CCA.open&&A3D_CCA.ready)return civilCraftAppPress(sel);
+  if(!A3D_CCA.open)bimShellSetTab('civilcraft');
+  var t0=Date.now(),go=function(){
+    if(A3D_CCA.ready){civilCraftAppPress(sel);return;}
+    if(Date.now()-t0<60000)setTimeout(go,250);else a3dToast('Civil did not open in time');
+  };
+  setTimeout(go,0);
+  return true;
 }
 /* __acad3dV327: an app action whose capability belongs to another block (D2): the app's building tools open the BIM
    mode and start BimCraft's own tool there, on the project's building; true when it was handed off */

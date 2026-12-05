@@ -31,3 +31,7 @@ body.a3d-ccamode #a3d-dock,body.a3d-ccamode .a3d-tpal{display:none!important}
 body.a3d-tier-phone .a3d-review.a3d-cca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 body.a3d-tier-phone .a3d-cca .a3d-cca-bar{flex-wrap:wrap}
 body.a3d-tier-phone .a3d-cca .a3d-cca-bar .a3d-cca-status{order:9;flex-basis:100%}
+/* __acad3dV337c: on a computer, Civil is a tab of the ribbon, beside Architecture and Structure: its tools, Send ground,
+   Bring back, Help and Settings are there, so its rail button and its own bar give way (a phone keeps both: no ribbon) */
+body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="civilcraft"]{display:none}
+body.a3d-ribbon .a3d-cca .a3d-cca-web{display:none}

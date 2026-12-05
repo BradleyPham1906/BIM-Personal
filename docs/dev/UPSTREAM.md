@@ -77,4 +77,6 @@ pins, so the languages, the two edits to `index.html` and the app's name and loo
 - When a BimCraft suite fails on a panel or ribbon, the likely cause is a renamed selector in its AutoRev markup
   (`.ws-ribbon`, `.ws-tool[data-ws-command]`, `aside.bc-panel`): fix `ribbon.js`, `bim-mirror.js` or `brand.css`, never
   BimCraft's files.
+- When the CivilCraft suite fails on the ribbon's Civil tab, the likely cause is a renamed selector in its toolbar
+  (`.cv-tools`, `.cv-tool-group`, `.cv-tool-row`, `[data-cmd]`): fix `civil/civilcraft-app.js`, never CivilCraft's files.
 - The licence of each upstream is read again: a change of licence stops the update until the owner decides.
