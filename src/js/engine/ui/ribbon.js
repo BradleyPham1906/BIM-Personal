@@ -1,9 +1,10 @@
 import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
+import { A3D_CCA, civilCraftAppAct, civilCraftAppCmd, civilCraftAppModel } from '../civil/civilcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
-import { fitScene } from './tool-palette.js';
+import { bimShellSetTab, fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
 import { bimUiMenu } from './revit-dock.js';
-import { HUB_MANIFESTS } from '../hub/manifests.js';
+import { HUB_CRAFTS, HUB_MANIFESTS } from '../hub/manifests.js';
 import { hubRibbonModel, hubRun } from '../hub/hub.js';
 import { bimRunAct } from './dock-tooltips.js';
 
@@ -22,6 +23,8 @@ import { bimRunAct } from './dock-tooltips.js';
      detail level, View Range and Zoom to Fit, mirrored and passed on. Phones keep the dock (no room for a ribbon). */
 
 var A3D_RIB={on:false,mode:'design',tab:'arch',obs:null,frameDoc:null,raf:0,xtab:null,drop:null};
+/* __acad3dV337c: the sister apps' tabs (hub/manifests.js HUB_CRAFTS), by id */
+function bimRibCraftOf(id){var i;for(i=0;i<HUB_CRAFTS.length;i++)if(HUB_CRAFTS[i].id===id)return HUB_CRAFTS[i];return null;}
 
 /* ---- pure (tests/unit/ribbon.test.mjs) ---- */
 /* the app's tabs as the ribbon's model: tabs [{id, name, panels: [{title, big: [tool], small: [tool]}]}]; a tool
@@ -95,7 +98,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribui],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribui],[data-ribdrop]');
     if(!t)return;
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -107,11 +110,17 @@ function bimRibEnsure(){
       if(rb.indexOf('x:')===0){bimRibBimPress('.bc-toolbar[data-toolbar] '+rb.slice(2))||bimRibBimPress('.ws-titlebar '+rb.slice(2));return;}   /* __acad3dV323 */
       bimRibBimPress('[data-ws-block="ribbon"][data-ws-command="'+rb+'"]');return;}
     if(t.hasAttribute('data-ribbca'))bimCraftAppAct(t.getAttribute('data-ribbca'));
+    if(t.hasAttribute('data-ribcca'))civilCraftAppAct(t.getAttribute('data-ribcca'));   /* __acad3dV337c */
+    if(t.hasAttribute('data-ribciv')){civilCraftAppCmd(t.getAttribute('data-ribciv'));setTimeout(bimRibRender,80);}
   });
   return el;
 }
 function bimRibTab(id){
   A3D_RIB.drop=null;
+  /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
+  var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
+  if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
+  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(A3D_CCA.prev&&A3D_CCA.prev!=='bimcraft'&&A3D_CCA.prev!==was.rail?A3D_CCA.prev:'browser');bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
@@ -145,7 +154,15 @@ function bimRibRender(){
   var el=bimRibEnsure();
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
-  el.innerHTML=bimRibHtml(hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS),A3D_RIB.tab,'data-ribact','','<span class="a3d-rib-info">'+bimRibUi()+'</span>');
+  var model=hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS,HUB_CRAFTS),end=bimRibUi();
+  var civ=A3D_RIB.tab==='civil'?civilCraftAppModel():null,attr='data-ribact';
+  if(A3D_RIB.tab==='civil'){   /* __acad3dV337c: CivilCraft's own toolbar, every tool of it, once it is open (until then the hub's list); its two moves at the row's end */
+    if(civ){model.forEach(function(t){if(t.id==='civil')t.panels=civ;});attr='data-ribciv';}
+    end=bimRibTool({id:'send',label:'Send ground',title:'Open the site\'s ground in Civil (Civil\'s project is replaced)'},false,'data-ribcca')+
+      bimRibTool({id:'bring',label:'Bring back',title:'Bring what Civil graded into our model (in place of what it brought before)'},false,'data-ribcca')+
+      end+bimRibTool({id:'help',label:'Help'},false,'data-ribcca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribcca');
+  }
+  el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
   bimRibFit(el);
   bimVcRender();
   return true;
@@ -179,6 +196,7 @@ function bimRibBimModel(d){
     out.push(m);
   });
   bimRibExtras(d,out,cur);
+  HUB_CRAFTS.forEach(function(c){out.push({id:c.id,name:c.name,panels:[],craft:c});});   /* __acad3dV337c: the sister apps, from BIM too */
   return {tabs:out,cur:cur};
 }
 /* __acad3dV323: BimCraft's tools outside its ribbon, read from its page each time, added to the tabs by bimRibPlace; each
@@ -257,6 +275,13 @@ function bimRibBimWatch(d){
   var tbx=d.querySelector('.bc-toolbar[data-toolbar]');
   if(tbx)A3D_RIB.obs.observe(tbx,{subtree:true,attributes:true,childList:true,attributeFilter:['aria-pressed','aria-disabled','disabled']});   /* __acad3dV323: the added tools' states */
 }
+/* a sister app's mode shown (its tab chosen) or left (the app's first tab again) */
+function bimRibCraft(id,on){
+  if(on)A3D_RIB.tab=id;
+  else if(A3D_RIB.tab===id)A3D_RIB.tab='arch';
+  if(A3D_RIB.mode!=='bim')bimRibRender();
+  return A3D_RIB.tab;
+}
 /* the mode changes: the BIM mode's ribbon, or the app's */
 function bimRibMode(m){
   A3D_RIB.mode=m==='bim'?'bim':'design';
@@ -316,4 +341,4 @@ function bimVcAct(a){
   if(a.indexOf('bim:')===0)bimRibBimPress('.ws-view-controls button[data-ws-command="'+a.slice(4)+'"]');
   if(a.indexOf('style:')===0)bimRibBimPress('[data-display-mode] button[data-display-set="'+a.slice(6)+'"]');
 }
-export { bimRibMode, bimRibRender };
+export { bimRibCraft, bimRibMode, bimRibRender };

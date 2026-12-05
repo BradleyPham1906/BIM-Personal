@@ -86,6 +86,31 @@ Can CivilCraft's browser edition be held inside the app the way BimCraft's is (V
 - **Tests.** `tests/unit/civilcraft-app.test.mjs` checks the addresses, the hub domain, and that every pressed control
   is in the vendored page.
 
+### V337c: Civil on the ribbon, one app (the owner, 2026-12-05)
+
+The owner: "civil and other craft products should be on the top nav bar next to architecture, structure ... they must act
+like in the same app not separate system that dont talk to each other". So:
+
+- **A ribbon tab.** Civil is a tab of the app's ribbon after Architecture, Structure and the app's other tabs. It is in
+  the BIM mode's ribbon too. The sister apps are listed once, as data (`hub/manifests.js` `HUB_CRAFTS`), so CadCraft
+  (V338) and PartCraft (V339) are one line each.
+- **CivilCraft's own tools.** The tab is CivilCraft's toolbar, read from its page each time, as the BIM mode reads
+  BimCraft's ribbon (`civilCraftAppModel`).
+  - Its groups (File, Edit, View, Export, Surface, Design, GIS, and Landscape and Power lines, which it adds at run
+    time) become the tab's panels.
+  - Its buttons, with their own icons, are the large tools; every item of its More menus is a small tool.
+  - The tool in use shows as on.
+  - CivilCraft's own toolbar and the app's left panel give way on a computer. A phone keeps them, as it has no ribbon.
+- **Models in step.** The two models keep in step by themselves, as the BIM mode's do (V315):
+  - Opened, Civil gets the site's ground when it changed and Civil has nothing of its own to lose. Otherwise the status
+    says that Send ground replaces Civil's project.
+  - Left, what Civil changed comes back into the app's model, in one Undo step, in place of what it brought before
+    (`fromCivil` on those terrains).
+  - Civil's existing ground, unchanged since it was sent, is not brought back. The ground is never doubled.
+- **The hub.** A civil tool run from anywhere opens the Civil tab first, then presses the tool once CivilCraft is
+  ready. Both moves are announced on the hub's bus (`model.changed`).
+- **Checks.** The browser check `bim_phase337_civilcraft_check.mjs` passes 19 of 19, and `npm test` passes 521.
+
 ## 7. Alternatives
 
 | Option | For | Against |

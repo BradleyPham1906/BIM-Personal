@@ -1,6 +1,8 @@
 /* bim_phase337_civilcraft_check.mjs -- V337's browser check: the Civil mode (civil/civilcraft-app.js) holds CivilCraft's
-   browser edition (runtime/civilcraft-app/<version>/) beside the rail, the site's ground goes to it as LandXML and its
-   surfaces come back, the hub runs a civil tool in it, and another tab leaves it.
+   browser edition (runtime/civilcraft-app/<version>/), the site's ground goes to it as LandXML and its surfaces come back,
+   the hub runs a civil tool in it, and another tab leaves it. V337c: Civil is a tab of the app's ribbon beside
+   Architecture and Structure (and of the BIM mode's), its tools CivilCraft's own with their icons; the ground goes in by
+   itself, what Civil changed comes back when the tab is left, in place of what it brought before.
      node tests/e2e/bim_phase337_civilcraft_check.mjs
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
@@ -34,12 +36,36 @@ for (let i = 0; i < N - 1; i++) for (let j = 0; j < N - 1; j++) { const a = i * 
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2"><Units><Metric linearUnit="meter" areaUnit="squareMeter" volumeUnit="cubicMeter"/></Units>' +
   '<Surfaces><Surface name="Ground"><Definition surfType="TIN"><Pnts>' + pts.map((p, k) => '<P id="' + (k + 1) + '">' + p.map((v) => v.toFixed(4)).join(' ') + '</P>').join('') +
   '</Pnts><Faces>' + faces.map((f) => '<F>' + f.join(' ') + '</F>').join('') + '</Faces></Definition></Surface></Surfaces></LandXML>\n';
+const fr = () => page.frames().find((x) => /civilcraft-app\/[0-9.]+\//.test(x.url()));
+const fr0 = () => page.evaluate(() => { const f = document.querySelector('.a3d-cca iframe'); const t = f && f.contentWindow.civilcraft && f.contentWindow.civilcraft.project.state.surface.tin; return t ? t.pts.length : 0; });
 const imp = await page.evaluate((t) => { const r = window.__a3dLandXmlImport(t, 'ground.xml'); return { surfaces: (r.surfaces || []).length, err: r.error || '' }; }, xml);
 ck(imp.surfaces === 1, 'the site has a ground surface (' + JSON.stringify(imp) + ')');
 
-await page.click('#a3d-rail .a3d-railbtn[data-tab="civilcraft"]');
+const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.textContent));
+const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="civilcraft"]')).display);
+ck(tabs0.indexOf('Civil') > tabs0.indexOf('Structure') && tabs0.indexOf('Structure') > 0 && rail === 'none', 'Civil is a tab of the ribbon after Architecture and Structure, not a rail button (' + tabs0.join(', ') + ')');
+await page.click('#a3d-ribbon [data-ribtab="civil"]');
 await page.waitForFunction(() => window.__a3dCivilCraft.state().ready, null, { timeout: 90000 });
-const fr = () => page.frames().find((x) => /civilcraft-app\/[0-9.]+\//.test(x.url()));
+await page.waitForFunction(() => { const f = document.querySelector('.a3d-cca iframe'); const t = f && f.contentWindow.civilcraft && f.contentWindow.civilcraft.project.state.surface.tin; return t && t.pts.length === 25; }, null, { timeout: 30000 }).catch(() => {});
+const auto = await fr0();
+ck(auto === 25, 'opened, Civil has the site\'s ground by itself: 25 points (' + auto + ')');
+await page.waitForTimeout(500);
+const rib = await page.evaluate(() => ({ on: document.querySelector('#a3d-ribbon [data-ribtab="civil"]').classList.contains('on'),
+  panels: [...document.querySelectorAll('#a3d-ribbon .a3d-rib-panel .a3d-rib-title')].map((t) => t.textContent),
+  tools: document.querySelectorAll('#a3d-ribbon [data-ribciv]').length,
+  icons: document.querySelectorAll('#a3d-ribbon [data-ribciv] i.bi').length,
+  moves: [...document.querySelectorAll('#a3d-ribbon [data-ribcca]')].map((b) => b.getAttribute('data-ribcca')).join(','),
+  bar: getComputedStyle(document.querySelector('.a3d-cca .a3d-cca-web')).display,
+  own: getComputedStyle(document.querySelector('.a3d-cca iframe').contentDocument.querySelector('.cv-tools')).display,
+  left: document.getElementById('a3d-shell').classList.contains('collapsed'),
+  gap: Math.round(document.querySelector('.a3d-cca').getBoundingClientRect().left - document.getElementById('a3d-rail').getBoundingClientRect().right),
+  cut: (document.querySelector('#a3d-ribbon [data-ribciv="cut"]') || {}).textContent }));
+const cmds = await fr().evaluate(() => [...new Set([...document.querySelectorAll('.cv-tools [data-cmd]')].map((b) => b.getAttribute('data-cmd')))].length);   // each at least once (its groups added at run time, Landscape and Power lines, too)
+ck(rib.on && ['File', 'Edit', 'View', 'Export', 'Surface', 'Design', 'GIS'].every((g) => rib.panels.includes(g)) && rib.tools >= cmds && rib.icons >= 25 && rib.moves === 'send,bring,help,settings' && rib.bar === 'none' && rib.own === 'none' && rib.left && rib.gap < 4 && rib.cut === 'Cut',
+  'the Civil tab is CivilCraft\'s own toolbar, every tool of it (' + cmds + '), with its icons; its own toolbar and the app\'s left panel give way (' + JSON.stringify(rib) + ')');
+const pressed = await page.evaluate(() => { document.querySelector('#a3d-ribbon [data-ribciv="pad"]').click(); return new Promise((r) => setTimeout(() => r({ tool: document.querySelector('.a3d-cca iframe').contentWindow.civilcraft.tool, on: document.querySelector('#a3d-ribbon [data-ribciv="pad"]').classList.contains('on') }), 300)); });
+ck(pressed.tool === 'pad' && pressed.on, 'a tool on the ribbon (Pad) is CivilCraft\'s, shown in use (' + JSON.stringify(pressed) + ')');
+await fr().evaluate(() => window.civilcraft.setTool && window.civilcraft.setTool('select'));
 const geo = await page.evaluate(() => {
   const e = document.querySelector('.a3d-cca'), c = document.getElementById('a3d-canvas').parentElement, a = e.getBoundingClientRect(), b = c.getBoundingClientRect();
   return { tab: document.getElementById('a3d-shell').getAttribute('data-tab'), cls: document.body.classList.contains('a3d-ccamode'),
@@ -55,11 +81,19 @@ const sent = await page.evaluate(() => window.__a3dCivilCraft.send());
 const got = await fr().evaluate(() => { const t = window.civilcraft.project.state.surface.tin; return t ? { pts: t.pts.length, faces: t.faces.length > 96 ? t.faces.length / 3 : t.faces.length } : null; });
 ck(sent === 25 && got && got.pts === 25 && got.faces === 32, 'Send ground opens the site\'s surface in Civil: 25 points, 32 triangles (' + JSON.stringify({ sent, got }) + ')');
 
-const n0 = await page.evaluate(() => window.__a3dState().objs.filter((o) => o.t === 'terrain').length);
-const br = await page.evaluate(() => window.__a3dCivilCraft.bring().then((r) => r ? { surfaces: r.surfaces.length, names: r.surfaces.map((s) => s.name + ':' + s.points) } : null));
-const n1 = await page.evaluate(() => window.__a3dState().objs.filter((o) => o.t === 'terrain').length);
-ck(br && br.surfaces >= 1 && n1 === n0 + br.surfaces, 'Bring back reads Civil\'s own LandXML into our model (' + JSON.stringify({ br, n0, n1 }) + ')');
-
+const terr = () => page.evaluate(() => window.__a3dState().objs.filter((o) => o.t === 'terrain').map((o) => (o.fromCivil ? 'civil:' : 'own:') + o.name).sort().join(','));
+const none = await page.evaluate(() => window.__a3dCivilCraft.bring().then((r) => r));
+ck(none === null && (await terr()) === 'own:Ground', 'Bring back with nothing changed in Civil brings nothing: our ground is not doubled (' + await terr() + ')');
+// a change in Civil: another ground opened there (a 3 x 3 plane), brought back; brought again it replaces the first
+const plane = (z) => xml.replace(/<Pnts>[\s\S]*<\/Faces>/, '<Pnts><P id="1">1000 5000 ' + z + '</P><P id="2">1000 5004 ' + z + '</P><P id="3">1004 5000 ' + z + '</P><P id="4">1004 5004 ' + z + '</P></Pnts><Faces><F>1 2 4</F><F>1 4 3</F></Faces>').replace('name="Ground"', 'name="Civil ground"');
+await fr().evaluate((t) => window.civilcraft.openText(t, 'civil.xml'), plane(90));
+const b1 = await page.evaluate(() => window.__a3dCivilCraft.bring().then((r) => r && r.ids.length));
+const t1 = await terr();
+await fr().evaluate((t) => window.civilcraft.openText(t, 'civil.xml'), plane(95));
+const b2 = await page.evaluate(() => window.__a3dCivilCraft.bring().then((r) => r && r.ids.length));
+const t2 = await terr();
+const u = await page.evaluate(() => { const o = window.__a3dState().objs.find((x) => x.fromCivil); return o && o.survey ? Math.round(o.survey[0][2] * 100) / 100 : null; });
+ck(b1 === 1 && b2 === 1 && t1 === 'civil:Civil ground,own:Ground' && t2 === t1, 'what Civil changed comes back, and again in place of what it brought before (' + JSON.stringify({ b1, b2, t1, t2, u }) + ')');
 const ran = await page.evaluate(() => window.__a3dHub.run('alignment'));
 const tool = await fr().evaluate(() => String(window.civilcraft.tool || ''));
 ck(ran === true && /align/i.test(tool), 'the hub runs a civil tool (Alignment) in CivilCraft (' + JSON.stringify({ ran, tool }) + ')');
@@ -68,12 +102,24 @@ ck(help === true, 'Help on the mode\'s bar presses CivilCraft\'s own Help');
 await fr().evaluate(() => { const d = document.querySelector('dialog[open]'); if (d) d.close(); });
 if (shots) await page.screenshot({ path: path.join(shots, 'v337-civil.png') });
 
-await page.click('#a3d-rail .a3d-railbtn[data-tab="browser"]'); await page.waitForTimeout(600);
+await fr().evaluate((t) => window.civilcraft.openText(t, 'civil.xml'), plane(99));
+await page.click('#a3d-ribbon [data-ribtab="arch"]'); await page.waitForFunction(() => { const o = window.__a3dState().objs.find((x) => x.fromCivil); return o && Math.round(o.survey[0][2]) === 99; }, null, { timeout: 15000 }).catch(() => {});
+const back2 = await page.evaluate(() => ({ tab: document.querySelector('#a3d-ribbon .a3d-rib-tab.on').getAttribute('data-ribtab'), z: (window.__a3dState().objs.find((x) => x.fromCivil) || {}).survey }));
+await page.waitForTimeout(0);
+ck(back2.tab === 'arch' && back2.z && Math.round(back2.z[0][2]) === 99 && (await terr()) === 'civil:Civil ground,own:Ground', 'Architecture leaves Civil, and what Civil changed comes back by itself, in place (' + back2.tab + ', ' + await terr() + ')');
 const left = await page.evaluate(() => ({ open: window.__a3dCivilCraft.state().open, shown: getComputedStyle(document.querySelector('.a3d-cca')).display, cls: document.body.classList.contains('a3d-ccamode') }));
 ck(!left.open && left.shown === 'none' && !left.cls, 'another tab leaves the Civil mode, its session kept (' + JSON.stringify(left) + ')');
 await page.evaluate(() => window.__a3dRunCmd('civilcraft')); await page.waitForTimeout(400);
+const ctab = await page.evaluate(() => document.querySelector('#a3d-ribbon .a3d-rib-tab.on').getAttribute('data-ribtab'));
+ck(ctab === 'civil', 'the CIVIL command chooses the ribbon\'s Civil tab (' + ctab + ')');
 const back = await page.evaluate(() => ({ open: window.__a3dCivilCraft.state().open, pts: document.querySelector('.a3d-cca iframe').contentWindow.civilcraft.project.state.surface.tin.pts.length }));
-ck(back.open && back.pts === 25, 'the CIVIL command opens it again where it was (' + JSON.stringify(back) + ')');
+ck(back.open && back.pts === 4, 'the CIVIL command opens it again where it was (' + JSON.stringify(back) + ')');
+await page.click('#a3d-rail .a3d-railbtn[data-tab="bimcraft"]');
+await page.waitForFunction(() => window.__a3dBimCraft.state().ready, null, { timeout: 90000 }); await page.waitForTimeout(1500);
+const inBim = await page.evaluate(() => !!document.querySelector('#a3d-ribbon [data-ribtab="civil"]'));
+await page.click('#a3d-ribbon [data-ribtab="civil"]'); await page.waitForTimeout(1000);
+const fromBim = await page.evaluate(() => ({ civil: window.__a3dCivilCraft.state().open, bim: window.__a3dBimCraft.state().open, tab: document.querySelector('#a3d-ribbon .a3d-rib-tab.on').getAttribute('data-ribtab') }));
+ck(inBim && fromBim.civil && !fromBim.bim && fromBim.tab === 'civil', 'the BIM mode\'s ribbon has the Civil tab too, and it goes straight to Civil (' + JSON.stringify(fromBim) + ')');
 ck(away.length === 0, 'nothing left the site (' + away.slice(0, 3).join(' | ') + ')');
 ck(errs.length === 0, 'no page errors (' + errs.slice(0, 3).join(' | ') + ')');
 console.log(pass + ' passed, ' + fail + ' failed');
