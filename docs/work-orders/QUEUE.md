@@ -77,7 +77,7 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 | v243 | Concrete members: cracking and strength | Dropped | strength is BimCraft's (rc-aci318.js); the cracking part to re-scope |
 | v222 | 4D/5D construction planning, CP0 to CP3: quantities, cost lines, allocation | Dropped | 4D and quantities are BimCraft's; cost lines and allocation to re-scope |
 | v223 | 4D/5D construction planning, CP4 and CP5: procurement and drawing intake | Dropped | follows v222 |
-| v190 | LOD-C point clouds, first slice (local LAS and PLY) | Parked | point clouds of the building are BimCraft's (addons/pointcloud); the site context's to re-scope |
+| v190 | LOD-C point clouds, first slice (local LAS and PLY) | Parked | point clouds of the building are BimCraft's (addons/pointcloud); the site context's to re-scope. The owner, 2026-12-05: keep the app's own (on the map); extend it by reusing BimCraft's reader, not by growing ours |
 | v207 | glTF models in Assets, and valdrada's credited models | Dropped | the design side's Assets; revisit |
 | v208 | Walkthrough W2, drive | Dropped | walks inside the building are BimCraft's; the site's to revisit |
 | v209 | Walkthrough W3, fly and drone | Dropped | as v208 |
