@@ -5,7 +5,7 @@ import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimSkpLayer } from '../io/sketchup-import.js';
 import { bimGltfFeatureEdges, bimGltfWeld } from '../io/gltf.js';
-import { A3D_DSN, bimDsnLoad, bimDsnRefresh, bimDsnReload } from './bimcraft-design.js';
+import { A3D_BCC, bimCoreLoad } from './bimcraft-core.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
@@ -17,8 +17,8 @@ import { hubEmit } from '../hub/hub.js';
    steps (plan-mode-sketch.js bimSnapshotState) and in its file. Every change to it goes through bimBldCommit, which keeps
    the new text and draws the building again in the app's 3D view: BimCraft's own reload (as its library-place-ui.js
    rebuild does), its triangles by element (res-views.js modelTriangles), the coordination shift cc-ifc applies taken
-   back, each element one locked solid of the app on a "Building (BIM)" layer by class (bim.building). Design edits it
-   (bim/bimcraft-design.js), the BIM mode loads and applies it (bim/bimcraft-app.js); the app's Undo undoes either.
+   back, each element one locked solid of the app on a "Building (BIM)" layer by class (bim.building). The BIM mode loads
+   and applies it (bim/bimcraft-app.js); the app's Undo undoes either.
    Measured 2026-11-29 (the probe in the V311 check): cc-ifc gives viewer metres, +Y up, north along -Z (the app's axes),
    centred by the coordination matrix's translation, so app = viewer - translation. */
 
@@ -73,15 +73,15 @@ function bimBldFootprint(pos){
   return {hull:bimBldHull(pts),y0:y0,y1:y1};
 }
 
-/* ---- the engine: BimCraft's core (Design's loader) and one IfcModel for the building's geometry ---- */
+/* ---- the engine: BimCraft's core (bim/bimcraft-core.js) and one IfcModel for the building's geometry ---- */
 function bimBldEngine(){
   var B=A3D_BLD;
   if(B.load)return B.load;
   B.st='loading';
-  B.load=bimDsnLoad().then(function(){
-    var C=A3D_DSN.C;   /* Design's loader keeps BimCraft's core there */
+  B.load=bimCoreLoad().then(function(){
+    var C=A3D_BCC.C;
     if(!C)throw new Error('the building engine could not be loaded');
-    return C.ifcModel.IfcModel.create(C.ifc,null,A3D_DSN.M?{manifold:A3D_DSN.M}:undefined).then(function(eng){B.eng=eng;B.st='ready';return {C:C,eng:eng};});
+    return C.ifcModel.IfcModel.create(C.ifc,null,A3D_BCC.M?{manifold:A3D_BCC.M}:undefined).then(function(eng){B.eng=eng;B.st='ready';return {C:C,eng:eng};});
   }).then(null,function(e){B.load=null;B.st='failed';B.err=String(e&&e.message||e);throw e;});
   return B.load;
 }
@@ -154,7 +154,7 @@ function bimBldCommit(text,name,opts){
   var o=opts||{};
   if(o.undo!==false)pushUndo();
   A3D.bimModel=bimBldNext(A3D.bimModel,text,name);
-  return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});if(A3D_DSN.pv&&A3D_DSN.ed)bimDsnRefresh();return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
+  return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
     var s=String(e&&e.message||e);
     console.warn('[BIM] The building could not be drawn: '+s,e);
     a3dToast('The building could not be drawn: '+s);
@@ -163,10 +163,4 @@ function bimBldCommit(text,name,opts){
 }
 /* the building's text, as bytes for BimCraft, or null */
 function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode(A3D.bimModel.ifc):null;}
-/* after Undo, Redo or another project: Design's open editor follows the building as it now is */
-function bimBldRestored(){
-  var D=A3D_DSN;
-  if(!D.ed||D.rev===(A3D.bimModel&&A3D.bimModel.rev))return;
-  bimDsnReload();
-}
-export { A3D_BLD, bimBldBytes, bimBldCommit, bimBldDraw, bimBldRestored, bimBldValid };
+export { bimBldBytes, bimBldCommit, bimBldDraw, bimBldValid };

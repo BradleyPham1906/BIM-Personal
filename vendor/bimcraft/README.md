@@ -21,4 +21,4 @@ model through BimCraft's own cc-ifc (`app/ifc/`, at the same revision as the res
   through the bundle and checks what their `house-test.mjs` checks, from numbers worked by hand.
 
 Never edit these files by hand; to move to a newer revision, set `REV` in `tools/bimcraft/roots.mjs`, copy, rebuild, and
-rerun e05 and `tests/e2e/bim_phase308_design_check.mjs`. DESIGN (`src/js/engine/bim/bimcraft-design.js`) is the app's panel on it.
+rerun e05 and `tests/e2e/bim_phase332_design_gone_check.mjs`. `src/js/engine/bim/bimcraft-core.js` loads it; it draws the project's building into the model (DESIGN, the app's panel on it, was retired in V332).

@@ -15,7 +15,7 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
 import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
 import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
-import { bimBldRestored, bimBldValid } from '../bim/bim-model.js';
+import { bimBldValid } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFaceCurrent, bimFaceHint, bimFaceObjKind } from '../editing/faces-push-pull.js';
@@ -364,7 +364,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     bimPresPanelRefresh();   /* __acad3dV162 */
     bimBrdRestored();   /* __acad3dV172b: the open board, as the record now is */
     undoSuspend=false;
-    try{bimBldRestored();}catch(eB){console.warn('[BIM] Design could not follow the building after the undo',eB);}   /* __acad3dV311 */
     return true;
   }
   function doUndo(){

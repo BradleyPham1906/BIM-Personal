@@ -59,14 +59,14 @@ the workflow runs the same checks itself, and more.
 1. `git clone https://github.com/getcadcraft/bimcraft <dir> && git -C <dir> checkout <rev>`.
 2. Set `REV` in `tools/bimcraft/roots.mjs`; `node tools/bimcraft/copy_upstream.mjs <dir>`;
    `node tools/bimcraft/build_bimcraft.mjs`.
-3. Re-pin `BIM_CRAFT.sri` in `src/js/engine/bim/bimcraft-design.js` to the new bundle's SHA-256.
+3. Re-pin `BIM_CRAFT.sri` in `src/js/engine/bim/bimcraft-core.js` to the new bundle's SHA-256.
 
 ## Checks for every update
 
 - `python3 tools/check_runtime.py`, `npm run check`, `npm test`, `python3 tools/build_app.py`.
 - The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase206_review_check.mjs`; BimCraft:
-  `bim_phase308_design_check.mjs`, `bim_phase309_bimcraft_check.mjs`, `bim_phase311_building_check.mjs`,
-  `bim_phase312_tools_check.mjs`.
+  `bim_phase309_bimcraft_check.mjs`, `bim_phase327_handoff_check.mjs`, `bim_phase329_fixes_check.mjs`,
+  `bim_phase331_building_tools_check.mjs`, `bim_phase332_design_gone_check.mjs`.
 - When a BimCraft suite fails on a panel or ribbon, the likely cause is a renamed selector in its AutoRev markup
   (`.ws-ribbon`, `.ws-tool[data-ws-command]`, `aside.bc-panel`): fix `ribbon.js`, `bim-mirror.js` or `brand.css`, never
   BimCraft's files.

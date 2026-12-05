@@ -1494,23 +1494,7 @@ body:not(.light-theme) .a3d-rvw-view{background:#2a2d31}
   .a3d-rvw-bar{gap:4px;padding:6px 16px}
   .a3d-rvw-bar button{font-size:12px;padding:7px 9px}
 }
-/* __acad3dV308: Design (bim/bimcraft-design.js), in the Review view's frame (review.css), with the tokens BimCraft's plan
-   view reads for its ink, poche and lines (vendor/bimcraft/app/model-planview.js TOKENS) */
-.a3d-design{--ink:#e8eaee;--ink-2:#a9b0bb;--line:#5a616c;--grid:#2f343b;--grid-minor:#262a30;--sheet:#1e2126;--sheet-2:#252930;
-  --action:#3a8fd8;--poche:#8d939c;--layer-blue:#4b8fe0;--layer-red:#e05a4b;--layer-ochre:#c9a227;--layer-green:#4fb06b;
-  --layer-orange:#e08a3a;--layer-magenta:#c45bb5;--layer-violet:#8a6be0;--layer-cyan:#3fb6c4}
-body.light-theme .a3d-design{--ink:#1a1d22;--ink-2:#555c66;--line:#9aa1ab;--grid:#e3e6ea;--grid-minor:#eef0f2;--sheet:#ffffff;
-  --sheet-2:#f5f6f8;--poche:#6c727b}
-.a3d-design .a3d-dsn-plan{background:var(--sheet)}
-.a3d-design .a3d-dsn-plan canvas{cursor:crosshair}
-.a3d-design .a3d-rvw-bar select{font:inherit;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.45);border-radius:7px;
-  padding:5px 8px;min-height:32px;max-width:150px}
-.a3d-design .a3d-rvw-bar select option{color:#111}
-.a3d-dsn-side table{width:100%;border-collapse:collapse;font-size:12px;margin:2px 0 8px}
-.a3d-dsn-side th{text-align:left;font-weight:500;opacity:.7;padding:2px 6px 2px 0}
-.a3d-dsn-side td{padding:2px 6px 2px 0}
-.a3d-dsn-side summary span{opacity:.6}
-@media (pointer:coarse){.a3d-design .a3d-rvw-bar select{min-height:40px}}
+/* the BIM mode's frame (bim/bimcraft-app.js). V332: DESIGN's rules removed with DESIGN */
 /* __acad3dV309: BimCraft whole (bim/bimcraft-app.js), its edition in a frame under the Review view's bar */
 .a3d-bca .a3d-bca-name{align-self:center;margin-right:8px}
 .a3d-bca .a3d-bca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
@@ -1525,12 +1509,6 @@ body.a3d-tier-phone .a3d-review.a3d-bca{left:0;bottom:calc(58px + env(safe-area-
 .a3d-bca .a3d-bca-name{margin-right:4px}
 body.a3d-tier-phone .a3d-bca .a3d-bca-bar{flex-wrap:wrap}
 body.a3d-tier-phone .a3d-bca .a3d-bca-bar .a3d-bca-status{order:9;flex-basis:100%}
-/* __acad3dV314: Design's schedules and wall types in its side panel */
-.a3d-dsn-side h4{margin:12px 0 4px;font-size:12px;opacity:.8}
-.a3d-dsn-side .a3d-dsn-total td{font-weight:600;border-top:1px solid rgba(128,128,128,.4)}
-.a3d-dsn-side .a3d-dsn-newtype label{display:block;margin:4px 0}
-.a3d-dsn-side .a3d-dsn-newtype input:not([type=checkbox]),.a3d-dsn-side .a3d-dsn-newtype textarea{width:100%;box-sizing:border-box;font:inherit;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.45);border-radius:5px;padding:3px 5px}
-.a3d-dsn-side button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.45);border-radius:6px;padding:2px 8px;margin:4px 0;cursor:pointer}
 /* __acad3dV318: the BIM mode between the app's ribbon and its status bar, no bar of its own */
 .a3d-review.a3d-bca{bottom:26px}
 .a3d-bca .a3d-bca-quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -6722,7 +6700,6 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     bimPresPanelRefresh();   /* __acad3dV162 */
     bimBrdRestored();   /* __acad3dV172b: the open board, as the record now is */
     undoSuspend=false;
-    try{bimBldRestored();}catch(eB){console.warn('[BIM] Design could not follow the building after the undo',eB);}   /* __acad3dV311 */
     return true;
   }
   function doUndo(){
@@ -44618,90 +44595,33 @@ function bimReviewClose(){
   R.el=null;R.c=null;R.world=null;R.grid=null;R.deferred=false;R.fm=null;R.hl=null;R.clip=null;R.len=null;R.area=null;R.hider=null;R.models=[];R.keys=null;
 }
 function bimReviewCommand(){if(A3D_RVW.open)bimReviewClose();else bimReviewOpen();}
-/* ================= __acad3dV308: DESIGN, building design on BimCraft's authoring core =================
-   The owner, 2026-11-28: "we need to update to bridge the gap for BIM design features like revit ... copy their code,
-   reuse the codes, dont write new stuff". docs/research/research-bimcraft-gap/ (walls, views, families, architecture).
-   BimCraft's core (vendor/bimcraft, Apache-2.0, unchanged; runtime/bimcraft/<rev>/bim-craft.min.js, global BIMCRAFT,
-   loaded on demand) does the work: compound walls by type that join, doors and windows by type cut into them, floors,
-   ceilings and roofs by room, rooms with numbers and areas, section lines, its live plan view (PlanView: cut walls in
-   their layers, door swings, window symbols), and the drawing set (plan, elevations, sections and schedules on sheets with
-   title blocks, PDF), on an IFC model with undo. This file is only the panel around it and the meeting with the app: the
-   building starts from the app's levels, and Send to model brings it in through the app's IFC import (io/ifc-full.js), so
-   it lands as the app's elements with their GlobalIds, storeys and property sets. Lengths here are BimCraft's: millimetres,
-   plan x right and y up. */
+/* bim/bimcraft-core.js -- V332: BimCraft's source core (vendor/bimcraft, Apache-2.0, unchanged;
+   runtime/bimcraft/<rev>/bim-craft.min.js, global BIMCRAFT, pinned by SRI), loaded on demand. Its IfcModel draws the
+   project's building into the app's model (bim/bim-model.js). DESIGN, the second building editor that first loaded it
+   (V308), is gone: the building is edited in the BIM mode (docs/research/plan-building-handover.md). */
+
 var BIM_CRAFT={rev:'79b603f6',dir:'bimcraft/79b603f6/',file:'bim-craft.min.js',global:'BIMCRAFT',
   sri:'sha256-AYgfAWQmP/QzEQyvNHGem7P/F1n15ncRilTYoO2AfG0=',snapMm:600};
-var A3D_DSN={open:false,el:null,C:null,M:null,ed:null,pv:null,level:null,tool:'select',pts:[],load:null,st:'',fitted:false,rev:null,
-  wallType:'ext-300',doorType:'door-single',winType:'win-double-hung',keys:null,name:'Building'};
-var BIM_DSN_TOOLS={select:'Select',wall:'Wall',door:'Door',window:'Window',floor:'Floor',ceiling:'Ceiling',roof:'Roof',section:'Section'};
+var A3D_BCC={C:null,M:null,load:null,st:''};
 
-/* ---- pure helpers (tests/unit/bimcraft-design.test.mjs) ---- */
-/* BimCraft's levels from the app's: count, the floor-to-floor height in mm (the first level's height, 3000 when it has
-   none) and each name; at least one */
-function bimDsnLevelsSpec(levels){
-  var L=(levels||[]).slice().sort(function(a,b){return (+a.elev||0)-(+b.elev||0);}),h=3000,names=[],i;
-  if(L.length&&isFinite(+L[0].height)&&+L[0].height>0)h=Math.round(+L[0].height*1000);
-  for(i=0;i<L.length;i++)names.push(String(L[i].name||('Level '+i)));
-  if(!names.length)names.push('Ground floor');
-  return {count:names.length,height:h,names:names};
-}
-/* the clicks of the wall tool as BimCraft's segments [{a, b}]: repeated points (a double-click) dropped, closed into a
-   ring when the last point is within tol mm of the first */
-function bimDsnWallSegs(pts,tol){
-  var P=[],i,a,b,out=[];
-  tol=tol>0?tol:1;
-  for(i=0;i<(pts||[]).length;i++){
-    a=pts[i];if(!a||a.length<2||!isFinite(a[0])||!isFinite(a[1]))continue;
-    b=P[P.length-1];
-    if(!b||Math.abs(a[0]-b[0])>tol||Math.abs(a[1]-b[1])>tol)P.push([+a[0],+a[1]]);
-  }
-  var ring=P.length>3&&Math.abs(P[0][0]-P[P.length-1][0])<=tol*100&&Math.abs(P[0][1]-P[P.length-1][1])<=tol*100;
-  if(ring)P[P.length-1]=P[0].slice();
-  for(i=1;i<P.length;i++)out.push({a:P[i-1],b:P[i]});
-  return out;
-}
-/* the wall a click on the plan means: the nearest wall of the level within maxD mm of p, and where along it; null for
-   none. walls [{guid, a, b}] in plan mm */
-function bimDsnWallAt(walls,p,maxD){
-  var best=null,i,w,dx,dy,L2,t,qx,qy,d;
-  for(i=0;i<(walls||[]).length;i++){
-    w=walls[i];dx=w.b[0]-w.a[0];dy=w.b[1]-w.a[1];L2=dx*dx+dy*dy;if(!(L2>0))continue;
-    t=((p[0]-w.a[0])*dx+(p[1]-w.a[1])*dy)/L2;t=Math.max(0,Math.min(1,t));
-    qx=w.a[0]+dx*t;qy=w.a[1]+dy*t;d=Math.sqrt((p[0]-qx)*(p[0]-qx)+(p[1]-qy)*(p[1]-qy));
-    if(d<=maxD&&(!best||d<best.d))best={guid:w.guid,offset:t*Math.sqrt(L2),d:d,t:t};
-  }
-  return best;
-}
-/* the next section line's name: A, B, ... Z, then AA, AB ... after the names in use */
-function bimDsnNextSection(names){
-  var used={},i,n,s;
-  for(i=0;i<(names||[]).length;i++)used[String(names[i])]=true;
-  for(n=0;n<702;n++){
-    s=n<26?String.fromCharCode(65+n):String.fromCharCode(64+Math.floor(n/26))+String.fromCharCode(65+n%26);
-    if(!used[s])return s;
-  }
-  return 'S'+(names||[]).length;
-}
-
-/* ---- the runtime ---- */
-function bimDsnSources(protocol,base){
+function bimCoreSources(protocol,base){
   var p=String(protocol||''),out=[];
   if(p!=='http:'&&p!=='https:')out.push({u:'runtime/'+BIM_CRAFT.dir+BIM_CRAFT.file,sri:false});
   out.push({u:String(base)+BIM_CRAFT.dir+BIM_CRAFT.file,sri:true});
   return out;
 }
 /* BimCraft's core, and Manifold from the app's IFC runtime (the same 3.5.4 BimCraft pins): a promise of {C, M} */
-function bimDsnLoad(){
-  var D=A3D_DSN;
+function bimCoreLoad(){
+  var D=A3D_BCC;
   if(D.load)return D.load;
   D.st='loading';
   /* Manifold (openings cut in the 3D meshes) from the app's IFC runtime over http; from a file:// page the browser refuses
-     its WebAssembly, and nothing Design draws needs it (the plan, the drawing set and Send to model: e05, file://) */
+     its WebAssembly, and the building is still drawn without it */
   var web=/^https?:$/.test(String(window.location&&window.location.protocol||''));
-  D.load=(web?bimIfcLoad().then(null,function(e){console.warn('[BIM] Design: Manifold could not be had; openings are not cut in 3D',e);return {M:null};}):Promise.resolve({M:null})).then(function(R){
+  D.load=(web?bimIfcLoad().then(null,function(e){console.warn('[BIM] The building engine: Manifold could not be had; openings are not cut in 3D',e);return {M:null};}):Promise.resolve({M:null})).then(function(R){
     D.M=R&&R.M||null;
     if(window[BIM_CRAFT.global])return window[BIM_CRAFT.global];
-    var src=bimDsnSources(window.location&&window.location.protocol,bimLbBase()),i=0;
+    var src=bimCoreSources(window.location&&window.location.protocol,bimLbBase()),i=0;
     return new Promise(function(res,rej){
       function next(){
         if(i>=src.length){rej(new Error('the design engine could not be loaded from '+src.map(function(s){return s.u;}).join(' or ')));return;}
@@ -44716,592 +44636,6 @@ function bimDsnLoad(){
     });
   }).then(function(C){D.C=C;D.st='ready';return D;},function(e){D.st='failed';D.load=null;throw e;});
   return D.load;
-}
-/* a BimCraft IFC model and editor on the given bytes (their engine meshes on the page, as their tests run it) */
-function bimDsnEditor(bytes){
-  var D=A3D_DSN,C=D.C;
-  window.ccIfcGeoWorker=false;
-  return C.ifcModel.IfcModel.create(C.ifc,null,D.M?{manifold:D.M}:undefined).then(function(eng){
-    return Promise.resolve(eng.load(bytes,function(){},{worker:false})).then(function(model){
-      return {eng:eng,model:model,ed:new C.ifcEdit.IfcEditor(C.ifc,eng)};
-    });
-  });
-}
-/* __acad3dV311 (B1): Design edits the project's building (bim/bim-model.js): the one kept, or a new one on the app's
-   levels, kept at its first change */
-function bimDsnNew(){
-  var D=A3D_DSN,C=D.C,bytes=bimBldBytes();
-  if(bytes)return bimDsnEditor(bytes).then(function(S){D.ed=S.ed;D.rev=A3D.bimModel.rev;D.name=A3D.bimModel.name||D.name;D.level=null;D.fitted=false;bimDsnRefresh();return S;});
-  var spec=bimDsnLevelsSpec(A3D.levels);
-  var text=C.newModel.newBuilding({name:D.name,siteName:'Site',levels:C.newModel.stackLevels(spec.count,spec.height,function(i){return spec.names[i]||('Level '+i);}),
-    fileName:D.name+'.ifc',now:new Date()});
-  return bimDsnEditor(new TextEncoder().encode(text)).then(function(S){D.ed=S.ed;D.rev=null;D.level=null;D.fitted=false;bimDsnRefresh();return S;});
-}
-/* the building changed elsewhere (Undo, Redo, the BIM mode, another project): the editor reads it again */
-function bimDsnReload(){
-  var D=A3D_DSN;
-  if(!D.C)return Promise.resolve(false);
-  return bimDsnNew().then(function(){bimDsnStatus('The building as it now is');return true;},function(e){console.warn('[BIM] Design: the building could not be read again',e);return false;});
-}
-function bimDsnSnap(){return A3D_DSN.C.modelOps.snapshotModel(A3D_DSN.ed);}
-function bimDsnLevel(snap){
-  var D=A3D_DSN,L=snap.levels,i;
-  for(i=0;i<L.length;i++)if(L[i].guid===D.level)return L[i];
-  D.level=L.length?L[0].guid:null;
-  return L[0]||null;
-}
-/* the plan of the level: BimCraft's own scene (plan-export.js planSceneOf), with its rooms labelled */
-function bimDsnScene(snap,lv){
-  var C=A3D_DSN.C,scene=C.planExport.planSceneOf(snap,lv.id),loops={},i,r,sp;
-  try{loops=C.modelOps.loopsOf(A3D_DSN.ed,lv.id)||{};}catch(eL){loops={};}
-  var rooms=loops.rooms||[],spaces=(snap.derived&&snap.derived.spaces||[]).filter(function(s){return s.storey===lv.id;});
-  scene.rooms=[];
-  for(i=0;i<rooms.length;i++){
-    r=rooms[i];var poly=r.poly||r.ring||r.loop||null;if(!poly)continue;
-    sp=null;
-    for(var k=0;k<spaces.length;k++)if(spaces[k].seed&&C.planExport&&bimDsnInside(poly,spaces[k].seed))sp=spaces[k];
-    var at=sp?sp.seed:bimDsnCentre(poly);
-    scene.rooms.push({key:'room-'+i,poly:poly,at:at,label:[(sp?(sp.number+' '+sp.name).trim():'Room'),(Math.round(r.area/1e4)/100)+' m2']});
-  }
-  return bimDsnMoreScene(scene,lv);   /* __acad3dV312: the level's other elements and the grids */
-}
-function bimDsnInside(poly,p){
-  var c=false,i,j,n=poly.length,xi,yi,xj,yj;
-  for(i=0,j=n-1;i<n;j=i++){
-    xi=poly[i][0];yi=poly[i][1];xj=poly[j][0];yj=poly[j][1];
-    if(((yi>p[1])!==(yj>p[1]))&&(p[0]<(xj-xi)*(p[1]-yi)/((yj-yi)||1e-12)+xi))c=!c;
-  }
-  return c;
-}
-function bimDsnCentre(poly){var x=0,y=0,i;for(i=0;i<poly.length;i++){x+=poly[i][0];y+=poly[i][1];}return poly.length?[x/poly.length,y/poly.length]:[0,0];}
-/* the plan view shown again after a change, and the panel's list */
-function bimDsnRefresh(){
-  var D=A3D_DSN;
-  if(!D.ed||!D.pv)return;
-  var snap=bimDsnSnap(),lv=bimDsnLevel(snap);
-  if(!lv)return;
-  D.pv.setScene(bimDsnScene(snap,lv));
-  if(!D.fitted&&snap.walls.length){D.pv.fit();D.fitted=true;}
-  D.pv.render();
-  bimDsnSide(snap,lv);
-}
-function bimDsnSide(snap,lv){
-  var D=A3D_DSN,s=D.el&&D.el.querySelector('.a3d-dsn-side');
-  if(!s)return;
-  var sel=D.el.querySelector('[data-dsnlevel]');
-  if(sel){sel.innerHTML=snap.levels.map(function(l){return '<option value="'+bimEsc(l.guid)+'"'+(l.guid===lv.guid?' selected':'')+'>'+bimEsc(l.name)+'</option>';}).join('');}
-  var ops=snap.openings||[],sp=(snap.derived&&snap.derived.spaces)||[];
-  function table(title,head,rows){
-    return '<details open><summary>'+bimEsc(title)+' <span>'+rows.length+'</span></summary><table><tr>'+head.map(function(h){return '<th>'+bimEsc(h)+'</th>';}).join('')+'</tr>'+
-      rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+bimEsc(c)+'</td>';}).join('')+'</tr>';}).join('')+'</table></details>';
-  }
-  s.innerHTML=table('Walls',['Type','Length m'],snap.walls.filter(function(w){return w.storey===lv.id;}).map(function(w){return [w.typeKey||'',(w.len/1000).toFixed(2)];}))+
-    table('Doors',['Mark','Type','Size'],ops.filter(function(o){return o.kind==='door';}).map(function(o){return [o.mark||'',o.typeName||'',o.sizeName||''];}))+
-    table('Windows',['Mark','Type','Size'],ops.filter(function(o){return o.kind==='window';}).map(function(o){return [o.mark||'',o.typeName||'',o.sizeName||''];}))+
-    table('Rooms',['Number','Name'],sp.map(function(r){return [r.number||'',r.name||''];}))+bimDsnDataSide();   /* __acad3dV314: schedules, wall types */
-  bimDsnTypeOptions();
-}
-function bimDsnStatus(t){var s=A3D_DSN.el&&A3D_DSN.el.querySelector('.a3d-rvw-status');if(s)s.textContent=String(t||'');}
-/* one change through BimCraft's editor (one undo step); a refusal said, not thrown */
-function bimDsnChange(op,what){
-  var D=A3D_DSN;
-  try{D.ed.modelChange(op);}catch(e){
-    var s=String(e&&(e.key||e.message)||e);
-    bimDsnStatus(what+' could not be made: '+s);console.warn('[BIM] Design: '+what,e);return false;
-  }
-  /* __acad3dV311: kept as the project's building, one step of the app's Undo, drawn in the model. __acad3dV312: a change
-     BimCraft cannot write (measured: a ceiling placed in a room just after one of its walls was erased writes a number
-     that is not finite) is taken back, so the building stays one that saves */
-  var text;
-  try{text=new TextDecoder('utf-8').decode(D.ed.save());}catch(eS){
-    try{D.ed.undo();}catch(eU){}
-    bimDsnStatus(what+' could not be kept ('+String(eS&&eS.message||eS)+'); it was taken back');console.warn('[BIM] Design: '+what+' could not be written',eS);
-    bimDsnRefresh();return false;
-  }
-  bimBldCommit(text,D.name);
-  D.rev=A3D.bimModel.rev;
-  bimDsnRefresh();
-  return true;
-}
-
-/* ---- the tools ---- */
-function bimDsnClick(pt){
-  var D=A3D_DSN,C=D.C,OPS=C.modelOps,snap,lv,w;
-  if(!D.ed)return;
-  if(bimDsnMoreClick(pt))return;   /* __acad3dV312: the tools of bimcraft-design-tools.js */
-  snap=bimDsnSnap();lv=bimDsnLevel(snap);if(!lv)return;
-  var walls=snap.walls.filter(function(x){return x.storey===lv.id;});
-  if(D.tool==='wall'){D.pts.push([pt[0],pt[1]]);bimDsnOverlay();bimDsnStatus('Wall: click the next corner; double-click or Enter ends it; Escape drops it');return;}
-  if(D.tool==='section'){
-    D.pts.push([pt[0],pt[1]]);
-    if(D.pts.length<2){bimDsnStatus('Section: click where the line ends');bimDsnOverlay();return;}
-    var name=bimDsnNextSection(C.resSheets.readSectionLines(new C.modelWrite.ModelWriter(C.ifc,D.ed.api,D.ed.mid)).map(function(x){return x.name;}));
-    if(bimDsnChange(C.resSheets.placeSectionLine({level:lv.guid,a:D.pts[0],b:D.pts[1],name:name}),'The section line'))bimDsnStatus('Section '+name+' placed');
-    D.pts=[];bimDsnOverlay();return;
-  }
-  if(D.tool==='door'||D.tool==='window'){
-    w=bimDsnWallAt(walls,pt,BIM_CRAFT.snapMm);
-    if(!w){bimDsnStatus('Click on a wall to place a '+D.tool);return;}
-    if(bimDsnChange(OPS.placeOpening({wall:w.guid,typeKey:D.tool==='door'?D.doorType:D.winType,offset:w.offset,face:'right'}),'The '+D.tool))
-      bimDsnStatus((D.tool==='door'?'Door ':'Window ')+'placed; its mark and size are in the list');
-    return;
-  }
-  if(D.tool==='floor'||D.tool==='ceiling'){
-    var f=D.tool==='floor'?OPS.placeFloor:OPS.placeCeiling;
-    if(bimDsnChange(f({storey:lv.guid,seed:pt,mode:'room'}),'The '+D.tool))bimDsnStatus((D.tool==='floor'?'Floor':'Ceiling')+' placed in the room clicked; the room is listed');
-    return;
-  }
-  if(D.tool==='roof'){
-    if(bimDsnChange(OPS.placeRoof({storey:lv.guid,seed:pt,pitch:30,overhang:300,edges:''}),'The roof'))bimDsnStatus('Roof placed over the walls round the point clicked (30 degrees, 300 mm overhang)');
-  }
-}
-function bimDsnFinishWall(){
-  var D=A3D_DSN,C=D.C,segs=bimDsnWallSegs(D.pts,1),snap,lv;
-  D.pts=[];bimDsnOverlay();
-  if(!segs.length){bimDsnStatus('A wall needs two corners');return;}
-  snap=bimDsnSnap();lv=bimDsnLevel(snap);
-  if(bimDsnChange(C.modelOps.drawWalls({storey:lv.guid,segs:segs,typeKey:D.wallType,extSide:'right'}),'The wall'))
-    bimDsnStatus(segs.length+' wall'+(segs.length===1?'':'s')+' of type '+D.wallType+', joined at their corners');
-}
-function bimDsnOverlay(pt){
-  var D=A3D_DSN,P=D.pts.slice(),lines=[],i;
-  if(!D.pv)return;
-  if(pt&&P.length)P.push(pt);
-  for(i=1;i<P.length;i++)lines.push([P[i-1][0],P[i-1][1],P[i][0],P[i][1]]);
-  D.pv.setOverlay(lines.length||P.length?{lines:lines,points:D.pts.slice(),dashed:D.tool==='section'}:null);
-  D.pv.render();
-}
-function bimDsnTool(t){
-  var D=A3D_DSN,b,i;
-  D.tool=BIM_DSN_TOOLS.hasOwnProperty(t)?t:'select';D.pts=[];bimDsnOverlay();
-  b=D.el.querySelectorAll('[data-dsntool]');
-  for(i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-dsntool')===D.tool);
-  bimDsnStatus({select:'Select: pan by dragging, zoom with the wheel or two fingers',wall:'Wall ('+D.wallType+'): click its corners',
-    door:'Door ('+D.doorType+'): click on a wall',window:'Window ('+D.winType+'): click on a wall',floor:'Floor: click inside a room',
-    ceiling:'Ceiling: click inside a room',roof:'Roof: click inside the walls it covers',section:'Section: click where the line starts'}[D.tool]||bimDsnMoreHint(D.tool));
-}
-
-/* ---- the drawing set, the files, and sending the building to the model ---- */
-function bimDsnSave(bytes,name,type){
-  var a=document.createElement('a'),u=URL.createObjectURL(new Blob([bytes],{type:type}));
-  a.href=u;a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(u);if(a.parentNode)a.parentNode.removeChild(a);},1000);
-}
-/* the drawing set as BimCraft's test house makes it: each level's plan, the four elevations, a section per section line,
-   the door and window schedules, on A1 sheets with title blocks, as one PDF */
-function bimDsnDrawingSet(){
-  var D=A3D_DSN;
-  bimDsnStatus('Making the drawing set...');
-  return bimDsnSetMake().then(function(set){
-    var pdf=D.C.resSheets.setPdf(set,{paper:'a1',title:D.name});
-    bimDsnSave(pdf,D.name+' drawings.pdf','application/pdf');
-    bimDsnStatus('Drawing set: '+set.length+' sheets ('+set.map(function(s){return s.number;}).join(', ')+'), saved as a PDF');
-    return {sheets:set.map(function(s){return s.number;}),bytes:pdf.length};
-  }).then(null,function(e){bimDsnStatus('The drawing set could not be made: '+String(e&&e.message||e));console.warn('[BIM] Design: drawing set',e);return null;});
-}
-function bimDsnAct(a){
-  var D=A3D_DSN;
-  if(a==='close'){bimDesignClose();return;}
-  if(!D.ed)return;
-  if(a==='undo')doUndo();   /* __acad3dV311: the app's Undo, which takes the building back too */
-  else if(a==='redo')doRedo();
-  else if(a==='fit'&&D.pv){D.pv.fit();D.pv.render();}
-  else if(a==='set')bimDsnDrawingSet();
-  else if(bimDsnMoreAct(a)){}   /* __acad3dV312 */
-  else if(a==='plan'){
-    try{var snap=bimDsnSnap(),lv=bimDsnLevel(snap),r=D.C.planExport.planFile(D.ed,{level:lv.guid,format:'pdf',paper:'a3',name:D.name});
-      bimDsnSave(r.bytes,D.name+' '+lv.name+' plan.pdf','application/pdf');bimDsnStatus('Plan of '+lv.name+' saved as a PDF at 1:'+r.scale);}
-    catch(eP){bimDsnStatus('The plan could not be saved: '+String(eP&&eP.message||eP));}
-  }
-  else if(a==='ifc'){bimDsnSave(D.ed.save(),D.name+'.ifc','application/x-step');bimDsnStatus('Saved as IFC');}
-
-}
-
-/* ---- the panel ---- */
-function bimDsnHtml(){
-  var t,b='',opt=function(list,sel){return list.map(function(x){return '<option'+(x.key===sel?' selected':'')+'>'+x.key+'</option>';}).join('');},C=A3D_DSN.C;
-  for(t in BIM_DSN_TOOLS)if(BIM_DSN_TOOLS.hasOwnProperty(t))b+='<button type="button" data-dsntool="'+t+'">'+BIM_DSN_TOOLS[t]+'</button>';
-  return '<div class="a3d-rvw-bar" role="toolbar" aria-label="Design">'+
-    '<select data-dsnlevel title="Level"></select>'+b+
-    '<select data-dsntype="wall" title="Wall type">'+opt(C.modelWalls.WALL_TYPES,A3D_DSN.wallType)+'</select>'+
-    '<select data-dsntype="door" title="Door type">'+opt(C.openingTypes.DOOR_TYPES,A3D_DSN.doorType)+'</select>'+
-    '<select data-dsntype="window" title="Window type">'+opt(C.openingTypes.WINDOW_TYPES,A3D_DSN.winType)+'</select>'+
-    '<button type="button" data-dsn="level" title="A new level above the highest">+ Level</button><button type="button" data-dsn="undo">Undo</button><button type="button" data-dsn="redo">Redo</button><button type="button" data-dsn="fit">Fit</button>'+
-    '<button type="button" data-dsn="plan" title="This level\'s plan as a PDF">Plan PDF</button>'+
-    '<button type="button" data-dsn="set" title="Plans, elevations, sections and schedules on sheets, as one PDF">Drawing set</button>'+
-    '<button type="button" data-dsn="pages" title="The drawing set as pages of the app\'s Presentation, replacing those made before">Sheets to pages</button><button type="button" data-dsn="ifc">Save IFC</button>'+
-    '<button type="button" data-dsn="close" class="a3d-rvw-close">Close</button></div>'+
-    '<div class="a3d-rvw-main"><div class="a3d-rvw-view a3d-dsn-plan"><canvas></canvas></div><div class="a3d-rvw-side a3d-dsn-side"></div></div>'+
-    '<div class="a3d-rvw-status" aria-live="polite">Design: the building is drawn in the model as you go</div>';
-}
-function bimDsnWire(){
-  var D=A3D_DSN,el=D.el;
-  el.addEventListener('click',function(ev){
-    var b=ev.target.closest&&ev.target.closest('[data-dsn],[data-dsntool]');
-    if(!b)return;
-    if(b.hasAttribute('data-dsntool'))bimDsnTool(b.getAttribute('data-dsntool'));else bimDsnAct(b.getAttribute('data-dsn'));
-  });
-  el.addEventListener('change',function(ev){
-    var t=ev.target;
-    if(t.hasAttribute('data-dsnlevel')){D.level=t.value;D.pts=[];bimDsnRefresh();}
-    else if(t.hasAttribute('data-dsntype')){var k=t.getAttribute('data-dsntype');if(k==='wall')D.wallType=t.value;else if(k==='door')D.doorType=t.value;else D.winType=t.value;bimDsnTool(D.tool);}
-  });
-  D.keys=function(ev){
-    if(!D.open)return;
-    if(ev.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName))return;
-    if(ev.key==='Escape'){if(D.pts.length){D.pts=[];bimDsnOverlay();}else if(D.tool!=='select')bimDsnTool('select');else bimDesignClose();ev.preventDefault();}
-    else if(ev.key==='Enter'&&D.tool==='wall'){bimDsnFinishWall();ev.preventDefault();}
-    else if(ev.key==='Enter'&&bimDsnMoreFinish())ev.preventDefault();
-    else if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==='z'){bimDsnAct(ev.shiftKey?'redo':'undo');ev.preventDefault();}
-  };
-  document.addEventListener('keydown',D.keys,true);
-}
-/* DESIGN: the panel over the app, the engine loaded the first time, a new building on the app's levels */
-function bimDesignOpen(){
-  var D=A3D_DSN;
-  if(D.open)return Promise.resolve(true);
-  var el=document.createElement('div');
-  el.className='a3d-review a3d-design';el.setAttribute('role','dialog');el.setAttribute('aria-label','Design');
-  el.innerHTML='<div class="a3d-rvw-status" aria-live="polite">Loading the design engine (about 0.5 MB, once)...</div>';
-  document.body.appendChild(el);
-  D.el=el;D.open=true;
-  return bimDsnLoad().then(function(){
-    if(!D.open)return false;
-    el.innerHTML=bimDsnHtml();
-    bimDsnWire();
-    var cv=el.querySelector('.a3d-dsn-plan canvas');
-    D.pv=new D.C.modelPlanview.PlanView(cv,{
-      click:function(pt){bimDsnClick(pt);},
-      dblclick:function(){if(D.tool==='wall')bimDsnFinishWall();else bimDsnMoreFinish();},
-      move:function(pt){if(D.pts.length)bimDsnOverlay(pt);},
-      leave:function(){},contextmenu:function(){}
-    });
-    D.pv.dragPan=true;
-    return bimDsnNew().then(function(){bimDsnTool('wall');return true;});
-  }).then(null,function(e){
-    var s=String(e&&e.message||e);
-    console.warn('[BIM] Design: the engine could not be loaded',e);
-    bimDsnStatus('The design engine could not be loaded: '+s);a3dToast('Design: the engine could not be loaded: '+s);
-    return false;
-  });
-}
-function bimDesignClose(){
-  var D=A3D_DSN;
-  if(!D.open)return;
-  D.open=false;
-  if(D.keys)document.removeEventListener('keydown',D.keys,true);
-  try{if(D.pv&&D.pv.ro)D.pv.ro.disconnect();}catch(eR){}
-  if(D.el&&D.el.parentNode)D.el.parentNode.removeChild(D.el);
-  D.el=null;D.pv=null;D.ed=null;D.pts=[];D.keys=null;D.tool='select';
-}
-function bimDesignCommand(){if(A3D_DSN.open)bimDesignClose();else bimDesignOpen();}
-/* bimcraft-design-tools.js -- V312, B2 to B4 and B7 of docs/research/plan-bim-mode.md: more of BimCraft's building tools
-   in Design, each one of BimCraft's own operations (model-ops.js, model-columns.js, res-stair.js, model-ramps.js,
-   res-railing.js, model-curtain.js, model-grids.js, all in runtime/bimcraft), each change kept as the project's building
-   and drawn in the model (bim/bim-model.js through bimDsnChange). The owner, 2026-11-29: "keep going till u done ... do
-   it efficiently since u have the code from BIMcraft". Plan millimetres throughout, as BimCraft's plan view gives them. */
-
-var BIM_DSN_MORE={
-  tools:{rect:'Rectangle',erase:'Erase',retype:'Retype',column:'Column',stair:'Stair',ramp:'Ramp',railing:'Railing',curtain:'Curtain wall',grid:'Grid'},
-  hints:{rect:'Rectangle: click two opposite corners; four walls of the wall type, joined',
-    erase:'Erase: click a wall, door or window',retype:'Retype: click a wall to give it the wall type chosen',
-    column:'Column: click where each column stands',stair:'Stair: click where it starts, then the way up',
-    ramp:'Ramp: click where it starts, then the way up',railing:'Railing: click its points; double-click or Enter ends it',
-    curtain:'Curtain wall: click where it starts and where it ends',grid:'Grid: click where an axis starts and where it ends'},
-  two:{rect:1,stair:1,ramp:1,curtain:1,grid:1}
-};
-
-/* ---- pure (tests/unit/bimcraft-design-tools.test.mjs) ---- */
-/* the four walls of a rectangle from two opposite corners, as a closed ring of segments; none for a line */
-function bimDsnRectSegs(p,q){
-  var a=[Math.min(p[0],q[0]),Math.min(p[1],q[1])],b=[Math.max(p[0],q[0]),Math.max(p[1],q[1])];
-  if(b[0]-a[0]<1||b[1]-a[1]<1)return [];
-  var c=[[a[0],a[1]],[b[0],a[1]],[b[0],b[1]],[a[0],b[1]]],out=[],i;
-  for(i=0;i<4;i++)out.push({a:c[i],b:c[(i+1)%4]});
-  return out;
-}
-/* the direction from p to q in degrees (0 along +x, counter-clockwise), as res-stair.js and model-ramps.js take it */
-function bimDsnAngle(p,q){
-  var a=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;
-  return Math.round(((a%360)+360)%360*100)/100;
-}
-/* the door or window nearest the point (its centre along its wall), within d mm; null for none */
-function bimDsnOpeningAt(openings,walls,p,d){
-  var best=null,bd=d,i,o,w,L,ux,uy,cx,cy,dd;
-  for(i=0;i<openings.length;i++){
-    o=openings[i];w=null;
-    for(var k=0;k<walls.length;k++)if(walls[k].guid===o.wallGuid)w=walls[k];
-    if(!w||!w.a||!w.b)continue;
-    L=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);if(!(L>0))continue;
-    ux=(w.b[0]-w.a[0])/L;uy=(w.b[1]-w.a[1])/L;
-    cx=w.a[0]+ux*((+o.offset||0)+(+o.width||0)/2);cy=w.a[1]+uy*((+o.offset||0)+(+o.width||0)/2);
-    dd=Math.hypot(p[0]-cx,p[1]-cy);
-    if(dd<=bd){bd=dd;best=o;}
-  }
-  return best;
-}
-/* the next level: above the highest, at its height */
-function bimDsnNextLevel(levels){
-  var L=(levels||[]).slice().sort(function(a,b){return (+a.elevation||0)-(+b.elevation||0);}),top=L[L.length-1],h=3000;
-  if(top&&+top.height>0)h=+top.height;
-  return {name:'Level '+L.length,elevation:top?(+top.elevation||0)+h:0,height:h};
-}
-
-/* ---- the tools ---- */
-/* a click with one of these tools: true when it took it */
-function bimDsnMoreClick(pt){
-  var D=A3D_DSN,C=D.C,T=D.tool,snap,lv,walls,p=[pt[0],pt[1]],w,o,q;
-  if(!BIM_DSN_MORE.tools.hasOwnProperty(T))return false;
-  snap=bimDsnSnap();lv=bimDsnLevel(snap);if(!lv)return true;
-  walls=snap.walls.filter(function(x){return x.storey===lv.id;});
-  if(T==='erase'){
-    o=bimDsnOpeningAt((snap.openings||[]).filter(function(x){return x.storey===lv.id;}),walls,p,600);
-    if(o){if(bimDsnChange(C.modelOps.removeElements({openings:[o.guid]}),'The erase'))bimDsnStatus('Erased '+(o.kind==='door'?'door ':'window ')+(o.mark||''));return true;}
-    w=bimDsnWallAt(walls,p,BIM_CRAFT.snapMm);
-    if(w){if(bimDsnChange(C.modelOps.removeElements({walls:[w.guid]}),'The erase'))bimDsnStatus('Erased a wall; the walls it met join again');return true;}
-    bimDsnStatus('Nothing to erase there: click a wall, door or window');return true;
-  }
-  if(T==='retype'){
-    w=bimDsnWallAt(walls,p,BIM_CRAFT.snapMm);
-    if(!w){bimDsnStatus('Click on a wall to retype it');return true;}
-    if(bimDsnChange(C.modelOps.changeWall(w.guid,{typeKey:D.wallType}),'The retype'))bimDsnStatus('The wall is now '+D.wallType+'; its doors and windows keep their places');
-    return true;
-  }
-  if(T==='column'){
-    if(bimDsnChange(C.modelColumns.placeColumns({storey:lv.guid,points:[p]}),'The column'))bimDsnStatus('Column placed (300 x 300 mm, to the level above)');
-    return true;
-  }
-  if(T==='railing'){D.pts.push(p);bimDsnOverlay();bimDsnStatus('Railing: the next point; double-click or Enter ends it');return true;}
-  /* the two-click tools */
-  D.pts.push(p);
-  if(D.pts.length<2){bimDsnOverlay();bimDsnStatus({rect:'Rectangle: click the opposite corner',stair:'Stair: click the way up',ramp:'Ramp: click the way up',
-    curtain:'Curtain wall: click where it ends',grid:'Grid: click where the axis ends'}[T]);return true;}
-  q=D.pts[1];p=D.pts[0];D.pts=[];bimDsnOverlay();
-  if(T==='rect'){
-    var segs=bimDsnRectSegs(p,q);
-    if(!segs.length){bimDsnStatus('A rectangle needs two different corners');return true;}
-    if(bimDsnChange(C.modelOps.drawWalls({storey:lv.guid,segs:segs,typeKey:D.wallType,extSide:'right'}),'The rectangle'))bimDsnStatus('Four walls of type '+D.wallType+', joined');
-  }else if(T==='stair'){
-    var lh=(lv.height>0?lv.height:3000);
-    if(bimDsnChange(C.resStair.placeStair({level:lv.guid,start:p,angle:bimDsnAngle(p,q),kind:'straight',fixedHeight:lh}),'The stair'))bimDsnStatus('Straight stair placed, rising '+Math.round(lh)+' mm, with its railings');
-  }else if(T==='ramp'){
-    if(bimDsnChange(C.modelRamps.placeRamp({storey:lv.guid,start:p,angle:bimDsnAngle(p,q),rise:750}),'The ramp'))bimDsnStatus('Ramp placed: 750 mm up at 1:12, with its landings');
-  }else if(T==='curtain'){
-    var cw=C.modelCurtain.wallCurtain({a:p,b:q,z:0,height:(lv.height>0?lv.height:3000)});
-    if(!cw){bimDsnStatus('A curtain wall needs two different points');return true;}
-    if(bimDsnChange(C.modelCurtain.placeCurtain({storey:lv.guid,frame:cw.frame,outline:cw.outline}),'The curtain wall'))bimDsnStatus('Curtain wall placed: 1.5 m panels, mullions');
-  }else if(T==='grid'){
-    if(bimDsnChange(C.modelGrids.placeGrid({storey:lv.guid,axes:[{a:p,b:q}]}),'The grid axis'))bimDsnStatus('Grid axis placed; the next one takes the next tag');
-  }
-  return true;
-}
-/* Enter or a double-click: the railing ends; true when it took it */
-function bimDsnMoreFinish(){
-  var D=A3D_DSN,snap,lv,pts;
-  if(D.tool!=='railing')return false;
-  pts=D.pts;D.pts=[];bimDsnOverlay();
-  if(pts.length<2){bimDsnStatus('A railing needs two points');return true;}
-  snap=bimDsnSnap();lv=bimDsnLevel(snap);
-  if(bimDsnChange(D.C.resRailing.placeRailing({level:lv.guid,points:pts}),'The railing'))bimDsnStatus('Railing placed (guard, 1070 mm)');
-  return true;
-}
-/* a button of the bar: true when it took it */
-function bimDsnMoreAct(a){
-  var D=A3D_DSN,snap,L;
-  if(a==='pages'){bimDsnSetPages();return true;}   /* __acad3dV313 */
-  if(bimDsnDataAct(a))return true;   /* __acad3dV314: a schedule's CSV, a new wall type */
-  if(a!=='level')return false;
-  snap=bimDsnSnap();L=bimDsnNextLevel(snap.levels);
-  if(bimDsnChange(D.C.modelOps.newLevel(L),'The level')){
-    snap=bimDsnSnap();
-    for(var i=0;i<snap.levels.length;i++)if(snap.levels[i].name===L.name)D.level=snap.levels[i].guid;
-    bimDsnRefresh();bimDsnStatus(L.name+' added at '+Math.round(L.elevation)+' mm; drawing on it now');
-  }
-  return true;
-}
-/* Design's plan shows the building's other elements of the level too (columns, stairs, ramps, railings, curtain walls):
-   cut (filled outline) where the cut plane, 1200 mm above the level, passes through them, else below (thin outline);
-   and the grids with their bubbles (model-grids.js toPlan) */
-function bimDsnMoreScene(scene,lv){
-  var D=A3D_DSN,C=D.C,base=+lv.elevation||0,cz=base+1200,top=base+((+lv.height)>0?+lv.height:3000),i,e,h,segs,k,cut=[],below=[];
-  for(i=0;i<A3D_BLD.plan.length;i++){
-    e=A3D_BLD.plan[i];h=e.hull;
-    if(h.length<3||e.y1<base-1||e.y0>top-1)continue;
-    segs=[];for(k=0;k<h.length;k++){var b=h[(k+1)%h.length];segs.push(h[k][0],h[k][1],b[0],b[1]);}
-    if(e.y0<=cz&&e.y1>=cz)cut.push({key:'bld-'+e.key,loops:[[].concat.apply([],h)],segs:segs});
-    else below.push({key:'bld-'+e.key,segs:segs});
-  }
-  scene.cut=(scene.cut||[]).concat(cut);scene.below=(scene.below||[]).concat(below);
-  try{
-    var w=new C.modelWrite.ModelWriter(C.ifc,D.ed.api,D.ed.mid);
-    scene.grids=C.modelGrids.toPlan(w,lv.id,C.modelGrids.readGrids(w)).reduce(function(a,g){return a.concat(g.axes.map(function(x){return {tag:x.tag,a:x.a,b:x.b,bubbles:g.bubbles||'both'};}));},[]);
-  }catch(eG){scene.grids=[];}
-  return scene;
-}
-/* ---- B5, B6: the drawing set on the app's pages ---- */
-/* __acad3dV313: the set itself (BimCraft's buildSet), for the PDF and for the app's pages */
-function bimDsnSetMake(){
-  var D=A3D_DSN,C=D.C,bytes=D.ed.save();
-  return bimDsnEditor(bytes).then(function(S){
-    var snap=C.modelOps.snapshotModel(S.ed),w=new C.modelWrite.ModelWriter(C.ifc,S.ed.api,S.ed.mid),V=C.resViews,SH=C.resSheets,MG=C.modelGrids;
-    var g=snap.levels[0],M=C.modelPlan.viewerToPlan(S.eng.api.GetCoordinationMatrix(S.model.modelID),w.storeyWorld(g.id));
-    var els=V.modelTriangles(S.model,M),axes=MG.toPlan(w,g.id,MG.readGrids(w)).flatMap(function(x){return x.axes;}),elev=[],k;
-    for(k in V.elevationDirs)if(V.elevationDirs.hasOwnProperty(k)){
-      var v=V.projectView(els,{dir:V.elevationDirs[k]});v.grids=MG.gridsInView(axes,V.elevationDirs[k]);
-      elev.push({ref:k,title:k.charAt(0).toUpperCase()+k.slice(1)+' elevation',view:v});
-    }
-    var secs=SH.readSectionLines(w).map(function(sl){var sd=SH.sectionDir(sl);return {ref:sl.name,title:'Section '+sl.name,view:V.projectView(els,{dir:sd.dir,cut:{o:sd.o},far:sl.depth})};});
-    var ops=snap.openings||[],kind=function(k2){return ops.filter(function(o){return o.kind===k2;});};
-    var input={plans:snap.levels.map(function(l,i){return {ref:'p'+i,title:l.name+' plan',scene:C.planExport.planSceneOf(snap,l.id)};}),elevations:elev,sections:secs,
-      schedules:[{ref:'doors',title:'Doors',head:['Mark','Type','Size'],rows:kind('door').map(function(o){return [o.mark,o.typeName,o.sizeName];}),total:null},
-        {ref:'windows',title:'Windows',head:['Mark','Type','Size'],rows:kind('window').map(function(o){return [o.mark,o.typeName,o.sizeName];}),total:null}]};
-    var opts={paper:'a1',units:'mm',project:D.name,date:new Date().toISOString().slice(0,10)};
-    return SH.buildSet(input,opts);
-  });
-}
-/* the name of a page made from a sheet of the set; such pages are found again by it */
-function bimDsnPageName(sh){return ('BIM '+String(sh.number||'')+' '+String(sh.title||'')).replace(/\s+/g,' ').trim().slice(0,80);}
-function bimDsnIsSetPage(b){return !!(b&&b.kind==='custom'&&/^BIM [A-Z]+-?\d/.test(String(b.name||'')));}
-/* one sheet as a PNG File: BimCraft's own drawing of it (res-sheets.js sheetSvg), drawn at 2.4 px a millimetre */
-function bimDsnSheetPng(SH,sh,name){
-  var svg=SH.sheetSvg(sh,{paper:'a1'}),W=841,H=594,k=2.4;
-  return new Promise(function(res,rej){
-    var im=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
-    im.onload=function(){
-      try{
-        var c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
-        var g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
-        URL.revokeObjectURL(u);
-        c.toBlob(function(b){if(!b){rej(new Error('the sheet could not be drawn'));return;}res(new File([b],name+'.png',{type:'image/png'}));},'image/png');
-      }catch(e){rej(e);}
-    };
-    im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('the sheet\'s drawing could not be read'));};
-    im.src=u;
-  });
-}
-/* every sheet of the set as a page of the app's Presentation (an A1 landscape page, the sheet's drawing filling it),
-   replacing the pages an earlier run made; one step of the app's Undo */
-function bimDsnSetPages(){
-  var D=A3D_DSN,SH=D.C.resSheets;
-  bimDsnStatus('Making the drawing set as pages...');
-  return bimDsnSetMake().then(function(set){
-    var made=[];
-    return set.reduce(function(chain,sh){
-      return chain.then(function(){
-        var name=bimDsnPageName(sh);
-        return bimDsnSheetPng(SH,sh,name).then(function(f){
-          return new Promise(function(res){bimBimgAdd(f,function(h){made.push({name:name,h:h});res();});});
-        });
-      });
-    },Promise.resolve()).then(function(){
-      var P=bimPresData(),gone=0,i;
-      pushUndo();
-      var held=undoSuspend;setUndoSuspend(true);
-      try{
-        for(i=P.boards.length-1;i>=0;i--)if(bimDsnIsSetPage(P.boards[i])){P.order=P.order.filter(function(x){return x!==P.boards[i].id;});P.boards.splice(i,1);gone++;}
-        made.forEach(function(m){
-          var id=bimBrdNew(m.name,[],[{id:'e1',t:'image',x:0,y:0,w:841,h:594,src:m.h,nm:m.name}]),B=bimBoardById(id);
-          if(B){B.page={key:'iso-A1',o:'l'};B.drawing=true;}
-        });
-      }finally{setUndoSuspend(held);}
-      saveSoon();bimPresPanelRefresh();
-      bimDsnStatus('The drawing set is '+made.length+' pages of the Presentation'+(gone?' (the '+gone+' made before replaced)':'')+': '+made.map(function(m){return m.name.slice(4,12).trim();}).join(', '));
-      return made.length;
-    });
-  }).then(null,function(e){bimDsnStatus('The pages could not be made: '+String(e&&e.message||e));console.warn('[BIM] Design: pages',e);return 0;});
-}
-function bimDsnMoreHint(t){return BIM_DSN_MORE.hints[t]||'';}
-/* the tools join Design's bar, after its own */
-(function(){var k;for(k in BIM_DSN_MORE.tools)if(BIM_DSN_MORE.tools.hasOwnProperty(k))BIM_DSN_TOOLS[k]=BIM_DSN_MORE.tools[k];})();
-/* bimcraft-design-data.js -- V314, B8 and B9 of docs/research/plan-bim-mode.md: the building's types and schedules in
-   Design, from BimCraft's own code (in runtime/bimcraft): wall types as layered assemblies (wall-assemblies.js
-   validateAssembly, model-ops.js saveWallAssembly: an IfcWallType with its layer set, the walls of the type rebuilt), and
-   the live schedules of doors, windows, walls by type (gross, deductions, net side area) and rooms (model-schedule.js
-   schedules, scheduleCsv). Each change is the project's building (bim/bim-model.js through bimDsnChange). */
-
-/* ---- pure (tests/unit/bimcraft-design-data.test.mjs) ---- */
-/* a wall type from the form: its name, and one layer a line, "material thickness function", exterior first; the
-   structure layers are its core. A key the model can keep ('wall-' and the name's letters). Errors in words. */
-function bimDsnTypeRecipe(name,text,exterior){
-  var nm=String(name||'').replace(/\s+/g,' ').trim(),lines=String(text||'').split(/\n/),layers=[],i,m,bad=[];
-  if(!nm)return {error:'Give the wall type a name'};
-  for(i=0;i<lines.length;i++){
-    if(!lines[i].trim())continue;
-    m=/^\s*(.+?)\s+(\d+(?:\.\d+)?)\s*(?:mm)?\s+(finish|substrate|structure|insulation|membrane)\s*$/i.exec(lines[i]);
-    if(!m){bad.push(i+1);continue;}
-    layers.push({mat:m[1].trim(),t:+m[2],function:m[3].toLowerCase(),core:m[3].toLowerCase()==='structure'});
-  }
-  if(bad.length)return {error:'Line '+bad[0]+' is not "material thickness function" (functions: finish, substrate, structure, insulation, membrane)'};
-  if(!layers.length)return {error:'A wall type needs at least one layer'};
-  if(!layers.some(function(l){return l.core;}))return {error:'One layer at least must be structure: it is the wall\'s core'};
-  var key='wall-'+nm.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60);
-  return {recipe:{version:1,key:key,name:nm,exterior:!!exterior,layers:layers}};
-}
-/* a schedule (head, rows, total) as an HTML table, its CSV a button away */
-function bimDsnSchedHtml(title,s,key,esc){
-  if(!s||!s.head)return '';
-  return '<details class="a3d-dsn-sched"><summary>'+esc(title)+' <span>'+s.rows.length+'</span></summary><table><tr>'+s.head.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+'</tr>'+
-    s.rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>';}).join('')+
-    (s.total?'<tr class="a3d-dsn-total">'+s.total.map(function(c){return '<td>'+esc(c)+'</td>';}).join('')+'</tr>':'')+
-    '</table><button type="button" data-dsn="csv-'+key+'">CSV</button></details>';
-}
-
-/* ---- the schedules ---- */
-function bimDsnSchedules(){
-  var D=A3D_DSN,C=D.C,snap=bimDsnSnap(),loops=new Map(),i;
-  for(i=0;i<snap.levels.length;i++){try{loops.set(snap.levels[i].id,C.modelOps.loopsOf(D.ed,snap.levels[i].id));}catch(eL){}}
-  return C.modelSchedule.schedules(snap,loops,{fmtLen:function(v){return (Math.round(v)/1000).toFixed(2);},fmtArea:function(v){return (v/1e6).toFixed(2);},
-    t:C.i18n.t,unit:'m'});
-}
-/* Design's side panel gains the schedules and the types (after its own lists) */
-function bimDsnDataSide(){
-  var S;
-  try{S=bimDsnSchedules();}catch(e){console.warn('[BIM] Design: schedules',e);return '<p>The schedules could not be read: '+bimEsc(String(e&&e.message||e))+'</p>';}
-  return '<h4>Schedules</h4>'+bimDsnSchedHtml('Doors',S.doors,'doors',bimEsc)+bimDsnSchedHtml('Windows',S.windows,'windows',bimEsc)+
-    bimDsnSchedHtml('Walls by type',S.walls,'walls',bimEsc)+bimDsnSchedHtml('Rooms',S.rooms,'rooms',bimEsc)+
-    '<h4>Wall types</h4><div class="a3d-dsn-types">'+bimDsnTypeList()+'</div>'+
-    '<details class="a3d-dsn-newtype"><summary>New wall type</summary><label>Name <input data-dsnnt="name" maxlength="100"></label>'+
-    '<label><input type="checkbox" data-dsnnt="ext" checked> Exterior</label>'+
-    '<label>Layers, exterior first: material, mm, function<textarea data-dsnnt="layers" rows="4">brick 100 finish\ncavity insulation 50 insulation\nconcrete block 140 structure\ngypsum 13 finish</textarea></label>'+
-    '<button type="button" data-dsn="walltype">Save the type</button></details>';
-}
-/* the wall types the building knows: BimCraft's starter types and those made here (its assemblies) */
-function bimDsnWallTypes(){
-  var D=A3D_DSN,C=D.C,out=C.modelWalls.WALL_TYPES.map(function(x){return {key:x.key,name:x.key,t:x.layers.reduce(function(a,l){return a+l.t;},0),own:false};});
-  try{
-    var w=new C.modelWrite.ModelWriter(C.ifc,D.ed.api,D.ed.mid);
-    C.wallAssemblies.readAssemblies(w,'wall').forEach(function(r){out.push({key:r.key,name:r.name||r.key,t:(r.layers||[]).reduce(function(a,l){return a+(+l.t||0);},0),own:true});});
-  }catch(eA){}
-  return out;
-}
-function bimDsnTypeList(){
-  return '<table><tr><th>Type</th><th>mm</th></tr>'+bimDsnWallTypes().map(function(x){return '<tr><td>'+bimEsc(x.name)+(x.own?' (made here)':'')+'</td><td>'+Math.round(x.t)+'</td></tr>';}).join('')+'</table>';
-}
-/* the wall type list of the bar, with the types made here */
-function bimDsnTypeOptions(){
-  var D=A3D_DSN,sel=D.el&&D.el.querySelector('[data-dsntype="wall"]');
-  if(!sel)return;
-  sel.innerHTML=bimDsnWallTypes().map(function(x){return '<option value="'+bimEsc(x.key)+'"'+(x.key===D.wallType?' selected':'')+'>'+bimEsc(x.name)+'</option>';}).join('');
-}
-/* a button of the side panel: a CSV, or a new wall type; true when it took it */
-function bimDsnDataAct(a){
-  var D=A3D_DSN,m=/^csv-(doors|windows|walls|rooms)$/.exec(a);
-  if(m){
-    var S=bimDsnSchedules()[m[1]];
-    bimDsnSave(D.C.modelSchedule.scheduleCsv(S),D.name+' '+m[1]+'.csv','text/csv');
-    bimDsnStatus('The '+m[1]+' schedule saved as CSV ('+S.rows.length+' rows)');
-    return true;
-  }
-  if(a!=='walltype')return false;
-  var q=function(k){return D.el.querySelector('[data-dsnnt="'+k+'"]');};
-  var R=bimDsnTypeRecipe(q('name')&&q('name').value,q('layers')&&q('layers').value,q('ext')&&q('ext').checked);
-  if(R.error){bimDsnStatus(R.error);return true;}
-  try{D.C.wallAssemblies.validateAssembly(R.recipe);}catch(eV){bimDsnStatus('The wall type is not valid: '+String(eV&&eV.message||eV));return true;}
-  if(bimDsnChange(D.C.modelOps.saveWallAssembly(R.recipe),'The wall type')){
-    D.wallType=R.recipe.key;bimDsnTypeOptions();
-    bimDsnStatus('Wall type '+R.recipe.name+' saved in the building ('+R.recipe.layers.reduce(function(a,l){return a+l.t;},0)+' mm); the Wall tool draws it now');
-  }
-  return true;
 }
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
@@ -45765,8 +45099,8 @@ function bimMirStop(M){
    steps (plan-mode-sketch.js bimSnapshotState) and in its file. Every change to it goes through bimBldCommit, which keeps
    the new text and draws the building again in the app's 3D view: BimCraft's own reload (as its library-place-ui.js
    rebuild does), its triangles by element (res-views.js modelTriangles), the coordination shift cc-ifc applies taken
-   back, each element one locked solid of the app on a "Building (BIM)" layer by class (bim.building). Design edits it
-   (bim/bimcraft-design.js), the BIM mode loads and applies it (bim/bimcraft-app.js); the app's Undo undoes either.
+   back, each element one locked solid of the app on a "Building (BIM)" layer by class (bim.building). The BIM mode loads
+   and applies it (bim/bimcraft-app.js); the app's Undo undoes either.
    Measured 2026-11-29 (the probe in the V311 check): cc-ifc gives viewer metres, +Y up, north along -Z (the app's axes),
    centred by the coordination matrix's translation, so app = viewer - translation. */
 
@@ -45821,15 +45155,15 @@ function bimBldFootprint(pos){
   return {hull:bimBldHull(pts),y0:y0,y1:y1};
 }
 
-/* ---- the engine: BimCraft's core (Design's loader) and one IfcModel for the building's geometry ---- */
+/* ---- the engine: BimCraft's core (bim/bimcraft-core.js) and one IfcModel for the building's geometry ---- */
 function bimBldEngine(){
   var B=A3D_BLD;
   if(B.load)return B.load;
   B.st='loading';
-  B.load=bimDsnLoad().then(function(){
-    var C=A3D_DSN.C;   /* Design's loader keeps BimCraft's core there */
+  B.load=bimCoreLoad().then(function(){
+    var C=A3D_BCC.C;
     if(!C)throw new Error('the building engine could not be loaded');
-    return C.ifcModel.IfcModel.create(C.ifc,null,A3D_DSN.M?{manifold:A3D_DSN.M}:undefined).then(function(eng){B.eng=eng;B.st='ready';return {C:C,eng:eng};});
+    return C.ifcModel.IfcModel.create(C.ifc,null,A3D_BCC.M?{manifold:A3D_BCC.M}:undefined).then(function(eng){B.eng=eng;B.st='ready';return {C:C,eng:eng};});
   }).then(null,function(e){B.load=null;B.st='failed';B.err=String(e&&e.message||e);throw e;});
   return B.load;
 }
@@ -45902,7 +45236,7 @@ function bimBldCommit(text,name,opts){
   var o=opts||{};
   if(o.undo!==false)pushUndo();
   A3D.bimModel=bimBldNext(A3D.bimModel,text,name);
-  return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});if(A3D_DSN.pv&&A3D_DSN.ed)bimDsnRefresh();return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
+  return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
     var s=String(e&&e.message||e);
     console.warn('[BIM] The building could not be drawn: '+s,e);
     a3dToast('The building could not be drawn: '+s);
@@ -45911,12 +45245,6 @@ function bimBldCommit(text,name,opts){
 }
 /* the building's text, as bytes for BimCraft, or null */
 function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode(A3D.bimModel.ifc):null;}
-/* after Undo, Redo or another project: Design's open editor follows the building as it now is */
-function bimBldRestored(){
-  var D=A3D_DSN;
-  if(!D.ed||D.rev===(A3D.bimModel&&A3D.bimModel.rev))return;
-  bimDsnReload();
-}
   // ---- Unified import entry point ----
   function bimHandleImportFile(file){
     if(!file)return;
@@ -64826,7 +64154,7 @@ function bimPfmMetrics(noi, cost, cap) {
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
     bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
-    if(t!==was){try{if(A3D_DSN.open)bimDesignClose();if(A3D_RVW.open)bimReviewClose();}catch(eC){console.warn('[BIM] Design or Review could not be closed',eC);}}   /* __acad3dV320: another mode closes them */
+    if(t!==was){try{if(A3D_RVW.open)bimReviewClose();}catch(eC){console.warn('[BIM] Design or Review could not be closed',eC);}}   /* __acad3dV320: another mode closes them */
     return true;
   }
   function bimBuildShell(){
@@ -65599,7 +64927,6 @@ function bimPfmMetrics(noi, cost, cap) {
     /* __acad3dV175a (D11): another project is another model, so what was drawn at a revision is drawn again. Not a
        saveSoon: opening a project does not change it */
     setA3D_REV(A3D_REV+1);
-    try{bimBldRestored();}catch(eB){console.warn('[BIM] Design could not follow the building of this project',eB);}   /* __acad3dV311 */
   }
   /* __acad3dV172g: where the browser keeps nothing (D5), a project left for another tab is parked here */
   var A3D_DOC_MEM={};
@@ -78156,7 +77483,7 @@ function bimRptPlan(families) {
   }
   function onKey(ev){
     if(!A3D.on)return;
-    if(A3D_RVW.open||A3D_DSN.open||A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app */   /* __acad3dV308: Design's keys are its own too */   /* __acad3dV206: the Review view is over the app; its keys are its own (io/thatopen-review.js) */
+    if(A3D_RVW.open||A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app */   /* __acad3dV308: Design's keys are its own too */   /* __acad3dV206: the Review view is over the app; its keys are its own (io/thatopen-review.js) */
     if(A3D_WALK.on)return;   /* __acad3dV203: walking, the keys are the walk's (walk/walk-controls.js): Space is a jump, not the last command again */
     /* __acad3dV124: a drag from the library is the innermost thing Escape can end */
     if(ev.key==='Escape'&&bimAssetDragCancel()){a3dToast('Nothing placed');ev.preventDefault();ev.stopImmediatePropagation();return;}
@@ -81768,7 +81095,7 @@ function hubEmit(ev,data){
     cityjsonin:function(){bimCityJsonPick();},
     ifcin:function(){bimIfcPick();},   /* __acad3dV196 */
     review:function(){bimReviewCommand();},   /* __acad3dV206 */
-    design:function(){bimDesignCommand();},   /* __acad3dV308 */
+    design:function(){bimShellSetTab('bimcraft');},   /* __acad3dV332: DESIGN opens the BIM mode, where the building is edited */
     bimcraft:function(){bimCraftAppCommand();},   /* __acad3dV309 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
@@ -82937,7 +82264,6 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dReview=function(){return A3D_RVW;};
   /* __acad3dV308: Design (bim/bimcraft-design.js) */
   window.__acad3dV308='design,bimcraft,planview,drawingset';
-  window.__a3dDesign=function(){return A3D_DSN;};
   /* __acad3dV311: the building, BimCraft's IFC model in the project (bim/bim-model.js) */
   window.__acad3dV311='building,bimmodel,b1';
   window.__a3dBuilding={state:function(){
