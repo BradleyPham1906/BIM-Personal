@@ -6665,7 +6665,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     if(sk.pts.length>=3){
       var d0x=nx-sk.pts[0][0],d0z=nz-sk.pts[0][1];
       if(Math.sqrt(d0x*d0x+d0z*d0z)<0.09){
-        if(sk.tool==='wall')finishWall(true);else finishPoly();
+        finishPoly();
         return;
       }
     }
@@ -6830,7 +6830,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
      least one complete segment. Everything else (an arc with two of its three points, a
      rectangle with one corner, a pick tool) has nothing complete and is simply ended. */
   function bimSketchKeepable(sk){
-    return !!(sk&&sk.pts&&sk.pts.length>=2&&(sk.tool==='line'||sk.tool==='poly'||sk.tool==='wall'));
+    return !!(sk&&sk.pts&&sk.pts.length>=2&&(sk.tool==='line'||sk.tool==='poly'));
   }
   /* The one way a command is interrupted -- Escape, a view change, another command starting.
      Keeps through the SAME finisher Enter uses, so the two cannot produce different things. */
@@ -6838,13 +6838,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     var sk=A3D.sk;
     if(!sk)return false;
     try{
-      if(bimSketchKeepable(sk)&&sk.tool==='wall'){
-        /* built with the dialog's own defaults -- no dialog left behind the next command */
-        var wd=bimWallDlgDefaults(),wp=sk.pts.slice(),wb=sk.bulges?sk.bulges.slice():null,wy=sk.y;
-        A3D.sk=null;
-        buildWallSolid(wp,wy,wd.hgt,wd.thk,wd.align,false,wb);
-      }
-      else if(bimSketchKeepable(sk))bimFinishCurrent();
+      if(bimSketchKeepable(sk))bimFinishCurrent();
       else cancelSketch();
     }catch(eE){
       console.warn('[BIM] Ending the command failed; the points drawn were not kept.',eE);
@@ -7109,13 +7103,11 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
        transcripts offer Close after ONE segment -- so 2 points. */
     if(sk.tool==='line')return sk.pts.length>=3;
     if(sk.tool==='poly')return sk.pts.length>=3;
-    if(sk.tool==='wall')return sk.pts.length>=3;
     return false;
   }
   function bimCloseCurrent(){
     var sk=A3D.sk;if(!bimCanClose(sk))return false;
     if(sk.tool==='line')finishLine(true);
-    else if(sk.tool==='wall')finishWall(true);
     else finishPoly();
     bimSyncStatusHint();
     return true;
@@ -7123,9 +7115,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   function bimFinishCurrent(){
     var sk=A3D.sk;if(!sk)return false;
     if(sk.tool==='line'){if(sk.pts.length>=2)finishLine(false);else{A3D.sk=null;paint();}}
-    else if(sk.tool==='wall'){if(sk.pts.length>=2)finishWall(false);else{A3D.sk=null;paint();}}
     else if(sk.tool==='poly'){if(sk.pts.length>=2)finishPoly(true);else{A3D.sk=null;paint();}}   /* __acad3dV100: Enter ends it OPEN */
-    else if(sk.tool==='stair'){if(sk.pts.length>=2)finishStair();else{A3D.sk=null;paint();}}
     else if(sk.tool==='inqarea')bimInquiryFinish(sk);   /* __acad3dV255 */
     else if(sk.tool==='wipeout')bimWipeoutFinish(sk);   /* __acad3dV265 */
     else if(sk.tool==='occtedge')bimOcctEdgeFinish(sk);   /* __acad3dV266 */
@@ -7189,7 +7179,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
      consults, so the prompt can never offer a mode the key refuses. */
   function bimCanArc(sk){
     if(!sk||!sk.pts)return false;
-    if(sk.tool!=='wall'&&sk.tool!=='poly')return false;
+    if(sk.tool!=='poly')return false;
     return sk.pts.length>=2;
   }
   function bimSetArcMode(sk,on){
@@ -7261,10 +7251,6 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     if(sk.tool==='inqarea')return n?'Specify next point or press ENTER for total:':'Specify first corner point:';
     /* __acad3dV93: the form is already chosen, so the prompt states it rather than offering
        [Inscribed/Circumscribed] at a point where no key would answer it. */
-    if(sk.tool==='roomtag')return 'Select a room to tag (Escape when finished):';   /* __acad3dV101 */
-    if(sk.tool==='footing')return 'Select a column to put a footing under (Escape when finished):';   /* __acad3dV102 */
-    if(sk.tool==='wallfoundation')return 'Select a wall to put a foundation under (Escape when finished):';
-    if(sk.tool==='foundslab')return 'Pick a point inside the slab boundary:';
     if(sk.tool==='hatch')return 'Pick an internal point to hatch (Escape when finished):'; /* __acad3dV96 */
     if(sk.tool==='boundary')return 'Pick an internal point (Escape when finished):';  /* __acad3dV95 */
     if(sk.tool==='point')return 'Specify a point (Escape when finished):';   /* __acad3dV93 */
@@ -7285,8 +7271,6 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
        only the 3-point form, so offering [Center/End] would advertise what it refuses. */
     if(sk.tool==='arc')return n===0?'Specify start point of arc:'
       :(n===1?'Specify second point on arc:':'Specify end point of arc:');
-    if(sk.tool==='wall')return n?('Wall \u00b7 Specify next point'+bimPromptOpts(sk)+':')
-                                :'Wall \u00b7 Specify start point:';
     /* __acad3dV87: the modify tools take a PICK, not a length, so they do not print the
        typed-length hint the drawing tools print. Each states what its next click does. */
     if(sk.tool==='extend')return 'Extend \u00b7 select the wall end to extend:';
@@ -7384,62 +7368,10 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
         else if(sk.tool==='polygon')finishPolygon();   /* __acad3dV93 */
         else finishCircle();
       }
-    }else if(sk.tool==='grid'){
-      sk.pts.push([gx,gz]);
-      if(sk.pts.length>=2){A3D.sk=null;bimAddGrid(sk.pts[0],sk.pts[1]);}
-    }else if(sk.tool==='beam'){
-      sk.pts.push([gx,gz]);
-      if(sk.pts.length>=2){var bmY=sk.y,bp1=sk.pts[0],bp2=sk.pts[1];A3D.sk=null;openBeamDlg(bp1,bp2,bmY);}
-    }else if(sk.tool==='column'){
-      var colY=sk.y;
-      A3D.sk=null;
-      openColumnDlg([gx,gz],colY);
-    }else if(sk.tool==='footing'){   /* __acad3dV102: stays live */
-      var fc=bimColumnAtWorld([gx,gz]);
-      if(!fc)a3dToast('Isolated Footing: click a column');else bimAddFootingUnder(fc);
-    }else if(sk.tool==='wallfoundation'){   /* __acad3dV102: stays live */
-      var fw=bimWallAtWorld([gx,gz]);
-      if(!fw)a3dToast('Wall Foundation: click a wall');else bimAddFootingUnder(fw);
-    }else if(sk.tool==='foundslab'){   /* __acad3dV102 */
-      var fsy=sk.y;
-      A3D.sk=null;
-      bimFoundationSlabAt([gx,gz],fsy);
-    }else if(sk.tool==='roomtag'){   /* __acad3dV101: stays live for the next room */
-      bimTagRoomAt([gx,gz]);
-    }else if(sk.tool==='room'){
-      var roomY=sk.y;
-      var boundary=bimFindRoomBoundaryAt([gx,gz],roomY);
-      if(!boundary){a3dToast('Click inside a closed wall loop or closed sketch to create a room');return;}
-      A3D.sk=null;
-      bimCreateRoom(boundary);
-    }else if(sk.tool==='floor'){
-      var flB=bimFindRoomBoundaryAt([gx,gz],sk.y);
-      if(!flB){a3dToast('Click inside a closed wall loop or closed sketch to place a floor');return;}
-      A3D.sk=null;
-      openFloorDlg(bimFloorProfileFrom(flB));   /* __acad3dV97, region __acad3dV99 */
     }else if(sk.tool==='trim'){
       var trimCutter=sk.cutterId;
       A3D.sk=null;
       bimApplyTrim(trimCutter,[gx,gz]);
-    }else if(sk.tool==='ceiling'){
-      var ceilB=bimFindRoomBoundaryAt([gx,gz],sk.y);
-      if(!ceilB){a3dToast('Click inside a closed wall loop or closed sketch to place a ceiling');return;}
-      A3D.sk=null;
-      openCeilingDlg(ceilB);
-    }else if(sk.tool==='roof'){
-      var roofY=sk.y;
-      var roofBoundary=bimFindRoofBoundaryAt([gx,gz],roofY);
-      if(!roofBoundary){a3dToast('Click inside a closed wall loop or closed sketch to place a roof');return;}
-      A3D.sk=null;
-      openRoofDlg(roofBoundary);
-    }else if(sk.tool==='stair'){
-      // Multi-point path: accumulate only (no auto-finish at 2 points, unlike the legacy tool).
-      // Enter finishes the path, mirroring the wall tool; a stair does not support close-to-loop.
-      if(sk.pts.length){
-        var lastStairPt=sk.pts[sk.pts.length-1];
-        if(Math.abs(lastStairPt[0]-gx)<1e-9&&Math.abs(lastStairPt[1]-gz)<1e-9){paint();return;}
-      }
-      sk.pts.push([gx,gz]);
     }else if(sk.tool==='section'){
       sk.pts.push([gx,gz]);
       if(sk.pts.length>=2){
@@ -7451,7 +7383,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
         if(seclen<1e-6){a3dToast('Second click must set the cut line direction (cannot be the same point)');return;}
         bimEnterSection(secStart,[secdx/seclen,secdz/seclen],secOrigCam);
       }
-    }else if((sk.tool==='wall'||sk.tool==='poly')&&sk.arcMode&&sk.pts.length>=1){
+    }else if(sk.tool==='poly'&&sk.arcMode&&sk.pts.length>=1){
       /* __acad3dV90: an arc segment, tangent to the run so far. The bulge belongs to the
          segment being closed - index pts.length-1 - so it is written BEFORE the point is
          pushed, which keeps bulges[i] describing the segment from pts[i] to pts[i+1] exactly
@@ -7560,12 +7492,6 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       var textY=sk.y;
       A3D.sk=null;
       openTextLabelDlg([gx,gz],textY);
-    }else if(sk.tool==='door'||sk.tool==='window'){
-      var owY=sk.y;
-      A3D.sk=null;
-      var wallHit=bimFindWallNear([gx,gz],owY);
-      if(!wallHit){a3dToast('Click closer to an existing wall to place a '+(sk.tool==='door'?'door':'window'));return;}
-      if(sk.tool==='door')openDoorDlg(wallHit,[gx,gz]);else openWindowDlg(wallHit,[gx,gz]);
     }else{
       if(xy&&sk.pts.length>=3){
         var V=camVecs(A3D.cam),p0=toScreen([sk.pts[0][0],sk.y,sk.pts[0][1]],V,cvW(),cvH());
@@ -7573,8 +7499,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
           /* __acad3dV86: LINE closes into SEGMENTS, not into one polygon. Routing it through
              finishPoly would have quietly turned a closed run of lines into a single sketch
              loop -- the exact distinction this phase exists to get right. */
-          if(sk.tool==='wall')finishWall(true);
-          else if(sk.tool==='line')finishLine(true);
+          if(sk.tool==='line')finishLine(true);
           else finishPoly();
           return;
         }
@@ -13530,14 +13455,6 @@ function bimSrvAudit(user, action, elId, allowed, when) {
             bimPropLenText('Length',Math.sqrt(dx*dx+dz*dz));
     return h+bimPropGroup('Identity Data',ident)+bimPropGroup('Extents',geo);
   }
-  function startGridTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'grid',pts:[],y:lvl.elev,on:null};
-    a3dToast('Grid: click the start and end of the grid line');
-    paint();
-  }
   function drawGrids(ctx,V,W,H){
     if(A3D.section)return;
     if(!A3D.grids||!A3D.grids.length)return;
@@ -13723,57 +13640,6 @@ function bimSrvAudit(user, action, elId, allowed, when) {
     a3dToast(o.name+' created \u2014 '+res.length.toFixed(2)+' m');
     return o;
   }
-  function startBeamTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'beam',pts:[],y:lvl.elev,on:null};
-    a3dToast('Beam: click the start and end of the beam on '+lvl.name);
-    paint();
-  }
-  function openBeamDlg(p1,p2,topY){
-    closeDlg();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    var dx=p2[0]-p1[0],dz=p2[1]-p1[1];
-    var L=Math.sqrt(dx*dx+dz*dz);
-    d.innerHTML='<div class="a3d-dlghd">Beam parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Span</label><input type="text" value="'+L.toFixed(3)+' m" disabled></div>'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.02" data-a3dp="bw" value="0.25"></div>'+
-      '<div class="a3d-dlgrow"><label>Depth</label><input type="number" step="any" min="0.02" data-a3dp="bd" value="0.5"></div>'+
-      '<div class="a3d-dlgrow"><label>Justification</label><select data-a3dp="bj">'+
-        '<option value="top">Top at level</option>'+
-        '<option value="center">Centred on level</option>'+
-        '<option value="bottom">Bottom at level</option>'+
-      '</select></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="bw"]'),dI=d.querySelector('[data-a3dp="bd"]'),jI=d.querySelector('[data-a3dp="bj"]');
-    function submit(){
-      var w=parseFloat(wI.value),dep=parseFloat(dI.value),just=jI.value;
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<=0){eb.textContent='Width must be a positive number';return;}
-      if(!isFinite(dep)||dep<=0){eb.textContent='Depth must be a positive number';return;}
-      var top=topY;
-      if(just==='center')top=topY+dep/2;
-      else if(just==='bottom')top=topY+dep;
-      closeDlg();
-      buildBeamSolid(p1,p2,top,w,dep);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    wI.focus();wI.select();
-  }
   function bimSegNormal(a,b){
     var dx=b[0]-a[0],dz=b[1]-a[1],len=Math.sqrt(dx*dx+dz*dz)||1;
     return [-dz/len,dx/len];
@@ -13936,34 +13802,6 @@ function bimSrvAudit(user, action, elId, allowed, when) {
   }
   /* World-aware pickers for the footing tools: a column whose footprint holds the point (or the
      nearest column centre within 1 m), a wall whose centreline passes within 1 m. */
-  function bimColumnAtWorld(pt){
-    var best=null,bd=1.0,i,o,q,d;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(!(o.t==='solid'&&o.bim&&o.bim.type==='column'&&o.bim.center))continue;
-      if(bimObjectLevelId(o)&&bimObjectLevelId(o)!==A3D.activeLevel)continue;
-      q=bimObjOffset(o);
-      d=Math.sqrt(Math.pow(pt[0]-o.bim.center[0]-q[0],2)+Math.pow(pt[1]-o.bim.center[1]-q[2],2));
-      if(d<Math.max(bd,Math.max(o.bim.width||0,o.bim.depth||0)/2)&&(!best||d<bd)){best=o;bd=d;}
-    }
-    return best;
-  }
-  function bimWallAtWorld(pt){
-    var best=null,bd=1.0,i,o,q,cl,n,segs,k,d;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(!(o.t==='solid'&&o.bim&&o.bim.type==='wall'&&o.bim.centerline))continue;
-      if(bimObjectLevelId(o)&&bimObjectLevelId(o)!==A3D.activeLevel)continue;
-      q=bimObjOffset(o);
-      cl=o.bim.centerline.map(function(p){return [p[0]+q[0],p[1]+q[2]];});
-      n=cl.length;segs=o.bim.closed?n:n-1;
-      for(k=0;k<segs;k++){
-        d=bimPtDistToBulgedSeg(pt,cl[k],cl[(k+1)%n],bimBulgeAt(o.bim.bulges,k)).dist;
-        if(d<bd){bd=d;best=o;}
-      }
-    }
-    return best;
-  }
   /* Every column on the level that has no footing. One undo step. */
   function bimFootingsUnderAllColumns(){
     var todo=[],i,o;
@@ -13991,22 +13829,6 @@ function bimSrvAudit(user, action, elId, allowed, when) {
     if(n)a3dToast(n+' footing'+(n===1?' is':'s are')+' no longer under anything - the host was removed; kept where they are');
     return n;
   }
-  function startFootingTool(kind){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:kind==='wall'?'wallfoundation':'footing',pts:[],y:lvl.elev,on:null};
-    bimSyncStatusHint();paint();
-    a3dToast(kind==='wall'?'Wall Foundation: click a wall; Escape when finished':'Isolated Footing: click a column; Escape when finished');
-  }
-  function startFoundationSlabTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'foundslab',pts:[],y:lvl.elev,on:null};
-    bimSyncStatusHint();paint();
-    a3dToast('Foundation Slab: click inside an enclosed region on '+lvl.name);
-  }
   /* A foundation slab is a floor in the foundation category: same geometry, same region
      following (V99), its own name and flag, 300 mm by default. */
   function bimFoundationSlabAt(pt,y){
@@ -14029,61 +13851,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
     if(align==='right')return {dLeft:thickness,dRight:0};
     return {dLeft:thickness/2,dRight:thickness/2};
   }
-  function startWallTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'wall',pts:[],y:lvl.elev,on:null};
-    a3dToast('Wall on '+lvl.name+': click along the centerline. C = close the loop, Enter = finish open, Escape = cancel');
-    paint();
-  }
-  function finishWall(closed){
-    var sk=A3D.sk;
-    if(!sk||sk.pts.length<2){a3dToast('Wall needs at least 2 points');A3D.sk=null;paint();return;}
-    openWallDlg(sk.pts.slice(),sk.y,!!closed,sk.bulges?sk.bulges.slice():null);   /* __acad3dV90 */
-  }
   /* __acad3dV100: what the wall dialog offers, and what an interrupted chain is built with. */
-  function bimWallDlgDefaults(){
-    var lvl=bimGetActiveLevel();
-    return {thk:0.3,hgt:lvl.height,align:'center'};
-  }
-  function openWallDlg(pts,y0,closed,bulges){
-    closeDlg();
-    var lvl=bimGetActiveLevel(),wd=bimWallDlgDefaults();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Wall parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Thickness</label><input type="number" step="any" min="0.02" data-a3dp="thk" value="'+wd.thk+'"></div>'+
-      '<div class="a3d-dlgrow"><label>Height</label><input type="number" step="any" min="0.1" data-a3dp="hgt" value="'+wd.hgt+'"></div>'+
-      '<div class="a3d-dlgrow"><label>Alignment</label><select data-a3dp="align">'+
-        '<option value="center">Center</option><option value="left">Left</option><option value="right">Right</option>'+
-      '</select></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var thkI=d.querySelector('[data-a3dp="thk"]'),hgtI=d.querySelector('[data-a3dp="hgt"]'),alignI=d.querySelector('[data-a3dp="align"]');
-    function submit(){
-      var thk=parseFloat(thkI.value),hgt=parseFloat(hgtI.value),align=alignI.value;
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(thk)||thk<=0){eb.textContent='Thickness must be a positive number';return;}
-      if(!isFinite(hgt)||hgt<=0){eb.textContent='Height must be a positive number';return;}
-      closeDlg();
-      A3D.sk=null;
-      buildWallSolid(pts,y0,hgt,thk,align,closed,bulges);   /* __acad3dV90 */
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else{closeDlg();A3D.sk=null;paint();}
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();A3D.sk=null;paint();}
-    });
-    thkI.focus();thkI.select();
-  }
   // ---- __acad3dV11: BIM import compliance -- object lock/pin, and recovering full parametric
   // wall data (centerline/thickness/align) from a simple rectangular imported profile so an
   // imported IFC wall becomes a genuine editable/hostable wall, not just an inert mesh. ----
@@ -17517,32 +17285,6 @@ function bimOpnToWall(rect, len, height) {
   }
   /* Revit's Tag All Not Tagged: every room on the active level without a tag in this view,
      tagged at a point inside it. One undo step for the lot. */
-  function bimTagAllRooms(){
-    var todo=[],i,o,seen=0;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(o.t!=='room'||!o.pts||o.pts.length<3)continue;
-      if(bimObjectLevelId(o)&&bimObjectLevelId(o)!==A3D.activeLevel)continue;
-      if(!bimLayerShown(o))continue;   /* __acad3dV121 */
-      seen++;
-      if(!bimRoomTagged(o.id))todo.push(o);
-    }
-    if(!seen){a3dToast('There are no rooms on '+bimGetActiveLevel().name+' to tag');return [];}
-    if(!todo.length){a3dToast('Every room on '+bimGetActiveLevel().name+' is already tagged in this view');return [];}
-    pushUndo();
-    var made=[];
-    for(i=0;i<todo.length;i++){
-      var q=bimObjOffset(todo[i]);
-      var ip=bimInteriorPoint(todo[i].pts.map(function(p){return [p[0]+q[0],p[1]+q[2]];}));
-      if(!ip){console.warn('[BIM] No point inside '+todo[i].name+' to put its tag');continue;}
-      var t=bimNewRoomTag(todo[i],ip);
-      A3D.objs.push(t);made.push(t.id);
-    }
-    refreshTree();paint();saveSoon();
-    a3dToast('Tagged '+made.length+' room'+(made.length===1?'':'s')+
-      (made.length<todo.length?' ('+(todo.length-made.length)+' could not be placed - see console)':''));
-    return made;
-  }
   /* A tag whose room has gone some other way than Delete (undo of a room, a purge, an import)
      would draw nothing and stay selectable in the browser. Removed, and said. */
   function bimSweepOrphanTags(){
@@ -17557,22 +17299,6 @@ function bimOpnToWall(rect, len, height) {
     if(A3D.selSet)A3D.selSet=A3D.selSet.filter(function(id){return !!objById(id);});
     a3dToast(gone+' room tag'+(gone===1?'':'s')+' removed - the room was deleted');
     return gone;
-  }
-  function startRoomTagTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'roomtag',pts:[],y:lvl.elev,on:null};
-    bimSyncStatusHint();paint();
-    a3dToast('Tag Room: click inside a room to tag it; Escape when finished');
-  }
-  function startRoomTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'room',pts:[],y:lvl.elev,on:null};
-    a3dToast('Room: click inside an enclosed wall loop or closed sketch on '+lvl.name);
-    paint();
   }
   // ---- __acad3dV13: Annotation (linear dimensions, text labels) + PNG/PDF export ----
   // ---- __acad3dV25: angular / radius / diameter dimensions + leaders. All stored as t:'dim'
@@ -19158,65 +18884,6 @@ function bimOpnToWall(rect, len, height) {
     }
     return null;
   }
-  function startFloorTool(){
-    // Floor originally required a pre-SELECTED closed wall/sketch, while Room, Ceiling and Roof
-    // all use click-inside-a-boundary. That inconsistency surfaced immediately in real browser
-    // testing (drawing a wall, making a Room, then Floor silently did nothing because the Room
-    // was now the selection). Floor now accepts either: it uses the current selection if that
-    // already yields a valid profile, otherwise it falls back to the same click-inside flow --
-    // which also gives it multi-wall-loop detection for free, via bimFindRoomBoundaryAt.
-    closeDlg();
-    var prof=bimGetFloorProfile();
-    if(prof){openFloorDlg(prof);return;}
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'floor',pts:[],y:lvl.elev,on:null};
-    a3dToast('Floor: click inside an enclosed wall loop or closed sketch on '+lvl.name);
-    paint();
-  }
-  function startColumnTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'column',pts:[],y:lvl.elev,on:null};
-    a3dToast('Column: click a point to place a column on '+lvl.name);
-    paint();
-  }
-  function openColumnDlg(pt,y0){
-    closeDlg();
-    var lvl=bimGetActiveLevel();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Column parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.02" data-a3dp="w" value="0.4"></div>'+
-      '<div class="a3d-dlgrow"><label>Depth</label><input type="number" step="any" min="0.02" data-a3dp="d" value="0.4"></div>'+
-      '<div class="a3d-dlgrow"><label>Height</label><input type="number" step="any" min="0.1" data-a3dp="h" value="'+lvl.height+'"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="w"]'),dI=d.querySelector('[data-a3dp="d"]'),hI=d.querySelector('[data-a3dp="h"]');
-    function submit(){
-      var w=parseFloat(wI.value),dep=parseFloat(dI.value),h=parseFloat(hI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<=0){eb.textContent='Width must be a positive number';return;}
-      if(!isFinite(dep)||dep<=0){eb.textContent='Depth must be a positive number';return;}
-      if(!isFinite(h)||h<=0){eb.textContent='Height must be a positive number';return;}
-      closeDlg();
-      buildColumnSolid(pt,y0,w,dep,h);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    wI.focus();wI.select();
-  }
   /* __acad3dV81: rot is the column's orientation about the vertical axis, in radians.
 
      Before this, a column had no orientation at all, so every rebuild -- including the one
@@ -19302,18 +18969,6 @@ function bimOpnToWall(rect, len, height) {
       if(!best||d<best.d)best={a:a,b:b,t:t,center:[cx,cz],d:d};
     }
     return best;
-  }
-  function bimFindWallNear(xz,y0){
-    var i,o,best=null,bestSeg=null;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(o.t!=='solid'||!o.bim||o.bim.type!=='wall')continue;
-      if(Math.abs(o.bim.baseY-y0)>0.5)continue;
-      var seg=bimFindWallSegmentAt(o,xz);
-      if(seg&&seg.d<1.5&&(!bestSeg||seg.d<bestSeg.d)){bestSeg=seg;best=o;}
-    }
-    if(!best)return null;
-    return {wall:best,seg:bestSeg};
   }
   function bimBuildOpeningBoxPoly(center,dirXZ,width,thickness,sillY,height){
     var nx=-dirXZ[1],nz=dirXZ[0];
@@ -19450,86 +19105,6 @@ function bimOpnToWall(rect, len, height) {
        the 3D view. */
     return {mesh:res.mesh,center:mine.center,dir:mine.dir,skipped:res.skipped,lost:res.skipped.length};
   }
-  function startDoorTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    A3D.sk={tool:'door',pts:[],y:bimGetActiveLevel().elev,on:null};
-    a3dToast('Door: click a point along an existing wall');
-    paint();
-  }
-  function startWindowTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    A3D.sk={tool:'window',pts:[],y:bimGetActiveLevel().elev,on:null};
-    a3dToast('Window: click a point along an existing wall');
-    paint();
-  }
-  function openDoorDlg(hit,clickXZ){
-    closeDlg();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Door parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.3" data-a3dp="w" value="0.9"></div>'+
-      '<div class="a3d-dlgrow"><label>Height</label><input type="number" step="any" min="0.5" data-a3dp="h" value="2.1"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="w"]'),hI=d.querySelector('[data-a3dp="h"]');
-    function submit(){
-      var w=parseFloat(wI.value),h=parseFloat(hI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<=0){eb.textContent='Width must be a positive number';return;}
-      if(!isFinite(h)||h<=0){eb.textContent='Height must be a positive number';return;}
-      closeDlg();
-      buildDoorOpening(hit.wall,clickXZ,w,h);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    wI.focus();wI.select();
-  }
-  function openWindowDlg(hit,clickXZ){
-    closeDlg();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Window parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.3" data-a3dp="w" value="1.2"></div>'+
-      '<div class="a3d-dlgrow"><label>Height</label><input type="number" step="any" min="0.3" data-a3dp="h" value="1.2"></div>'+
-      '<div class="a3d-dlgrow"><label>Sill height</label><input type="number" step="any" min="0" data-a3dp="s" value="0.9"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="w"]'),hI=d.querySelector('[data-a3dp="h"]'),sI=d.querySelector('[data-a3dp="s"]');
-    function submit(){
-      var w=parseFloat(wI.value),h=parseFloat(hI.value),s=parseFloat(sI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<=0){eb.textContent='Width must be a positive number';return;}
-      if(!isFinite(h)||h<=0){eb.textContent='Height must be a positive number';return;}
-      if(!isFinite(s)||s<0){eb.textContent='Sill height must be zero or positive';return;}
-      closeDlg();
-      buildWindowOpening(hit.wall,clickXZ,w,h,s);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    wI.focus();wI.select();
-  }
   function buildDoorOpening(wall,clickXZ,width,height){
     var res=bimBuildWallOpening(wall,clickXZ,width,height,0);
     if(res.error){a3dToast(res.error);return null;}
@@ -19561,40 +19136,6 @@ function bimOpnToWall(rect, len, height) {
     a3dToast('Window opening cut into '+wall.name);
     if(res.lost)a3dToast(res.lost+' existing opening'+(res.lost===1?'':'s')+' could not be re-cut - see console, or undo');
     return marker;
-  }
-  function openFloorDlg(prof){
-    closeDlg();
-    var lvl=bimGetActiveLevel();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    var opts='',i;
-    for(i=0;i<FLOOR_MATERIALS.length;i++)opts+='<option value="'+FLOOR_MATERIALS[i]+'">'+FLOOR_MATERIALS[i]+'</option>';
-    d.innerHTML='<div class="a3d-dlghd">Floor parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Thickness</label><input type="number" step="any" min="0.02" data-a3dp="thk" value="0.2"></div>'+
-      '<div class="a3d-dlgrow"><label>Material</label><select data-a3dp="mat">'+opts+'</select></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var thkI=d.querySelector('[data-a3dp="thk"]'),matI=d.querySelector('[data-a3dp="mat"]');
-    function submit(){
-      var thk=parseFloat(thkI.value),mat=matI.value;
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(thk)||thk<=0){eb.textContent='Thickness must be a positive number';return;}
-      closeDlg();
-      buildFloorSolid(prof,thk,mat,lvl);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    thkI.focus();thkI.select();
   }
   // ---- __acad3dV24: DXF export + Ceiling tool ----
   // DXF export writes standard ASCII DXF (HEADER/TABLES/ENTITIES). Only the 2D plan footprint of
@@ -20340,58 +19881,6 @@ function bimOpnToWall(rect, len, height) {
   }
   // Ceiling: same geometry as Floor but extruded UPWARD from a height offset below the level
   // above, rather than downward from the level datum. Reuses bimBuildFloorGeometry entirely.
-  function startCeilingTool(){
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'ceiling',pts:[],y:lvl.elev,on:null};
-    a3dToast('Ceiling: click inside an enclosed wall loop or closed sketch on '+lvl.name);
-    paint();
-  }
-  function openCeilingDlg(boundary){
-    closeDlg();
-    var lvl=bimGetActiveLevel();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Ceiling parameters</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Height above level</label><input type="number" step="any" min="0.1" data-a3dp="h" value="'+(lvl.height||3)+'"></div>'+
-      '<div class="a3d-dlgrow"><label>Thickness</label><input type="number" step="any" min="0.01" data-a3dp="t" value="0.1"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);el.dlg=d;
-    var hI=d.querySelector('[data-a3dp="h"]'),tI=d.querySelector('[data-a3dp="t"]');
-    function submit(){
-      var h=parseFloat(hI.value),t=parseFloat(tI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(h)||h<=0){eb.textContent='Height must be a positive number';return;}
-      if(!isFinite(t)||t<=0){eb.textContent='Thickness must be a positive number';return;}
-      closeDlg();
-      buildCeilingSolid(boundary,h,t);
-    }
-    d.addEventListener('click',function(ev){var bt=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;if(!bt)return;if(bt.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();});
-    d.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}});
-    hI.focus();hI.select();
-  }
-  function buildCeilingSolid(boundary,heightAbove,thickness){
-    var lvl=bimGetActiveLevel();
-    var ceilY=boundary.y+heightAbove;
-    var res=bimBuildFloorGeometry(sketchCCW(boundary.pts),ceilY+thickness,thickness);
-    if(res.error){a3dToast(res.error.replace('Floor','Ceiling'));return null;}
-    pushUndo();
-    A3D.counts.ceiling=(A3D.counts.ceiling||0)+1;
-    var o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:'Ceiling_'+A3D.counts.ceiling,col:'#b8bfc7',pos:[0,0,0],mesh:res.mesh,
-      bim:{type:'ceiling',thickness:thickness,heightAbove:heightAbove,levelId:lvl.id,baseY:ceilY,profile:sketchCCW(boundary.pts)},layer:A3D.activeLayer};
-    if(boundary.sourceId&&(boundary.sourceType==='sketch'||boundary.sourceType==='wall')){   /* __acad3dV97 */
-      o.sourceId=boundary.sourceId;o.sourceType=boundary.sourceType;
-    }else if(boundary.region){   /* __acad3dV99 */
-      o.region=bimCloneRegion(boundary.region);o.sourceType=boundary.sourceType;o.sourceId=null;
-    }
-    bimEnsureObjType(o);
-    A3D.objs.push(o);
-    A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
-    refreshTree();refreshHud();paint();saveSoon();
-    a3dToast(o.name+' created');
-    return o;
-  }
   function bimBuildFloorGeometry(profPts,y,thickness){
     var m;
     try{m=padMesh(profPts,y-thickness,thickness);}
@@ -20821,79 +20310,6 @@ function bimOpnToWall(rect, len, height) {
     if(!b)return null;
     b.roofBaseY=b.y+(b.wallHeight||0);
     return b;
-  }
-  function startRoofTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'roof',pts:[],y:lvl.elev,on:null};
-    a3dToast('Roof: click inside an enclosed wall loop or closed sketch on '+lvl.name);
-    paint();
-  }
-  function openRoofDlg(boundary){
-    closeDlg();
-    /* Edge indices must match the solver's own cleaned CCW ordering, so derive
-       the label list from bimSkClean rather than the raw boundary points. */
-    var GP=bimSkClean(boundary.pts)||[],gableHtml='',gi;
-    for(gi=0;gi<GP.length;gi++){
-      var ga=GP[gi],gb=GP[(gi+1)%GP.length];
-      var glen=Math.sqrt((gb[0]-ga[0])*(gb[0]-ga[0])+(gb[1]-ga[1])*(gb[1]-ga[1]));
-      gableHtml+='<label style="display:block"><input type="checkbox" data-gable="'+gi+'"> Edge '+(gi+1)+' ('+glen.toFixed(2)+' m)</label>';
-    }
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Roof parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Style</label><select data-a3dp="style">'+
-        '<option value="shed">Shed (single plane)</option>'+
-        '<option value="hip">Hip</option>'+
-        '<option value="gable">Gable</option>'+
-      '</select></div>'+
-      '<div class="a3d-dlgrow"><label>Pitch (degrees)</label><input type="number" step="any" min="0" max="80" data-a3dp="pitch" value="20"></div>'+
-      '<div class="a3d-dlgrow" id="a3d-roofdirrow"><label>Slope direction (deg)</label><input type="number" step="any" data-a3dp="dir" value="0"></div>'+
-      '<div class="a3d-dlgrow"><label>Thickness</label><input type="number" step="any" min="0.02" data-a3dp="thk" value="0.2"></div>'+
-      '<div id="a3d-roofgables" style="display:none;max-height:120px;overflow:auto;margin:4px 0;padding:4px;border:1px solid #35393d">'+
-        '<div style="opacity:.7;margin-bottom:3px">Gable ends</div>'+gableHtml+'</div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var pI=d.querySelector('[data-a3dp="pitch"]'),dI=d.querySelector('[data-a3dp="dir"]'),tI=d.querySelector('[data-a3dp="thk"]');
-    var sI=d.querySelector('[data-a3dp="style"]');
-    var gBox=d.querySelector('#a3d-roofgables'),dRow=d.querySelector('#a3d-roofdirrow');
-    function syncStyle(){
-      var st=sI.value;
-      if(gBox)gBox.style.display=(st==='gable')?'block':'none';
-      if(dRow)dRow.style.display=(st==='shed')?'':'none';
-    }
-    sI.addEventListener('change',syncStyle);
-    syncStyle();
-    function submit(){
-      var pitch=parseFloat(pI.value),dir=parseFloat(dI.value),thk=parseFloat(tI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(pitch)||pitch<0||pitch>=90){eb.textContent='Pitch must be between 0 and 90 degrees';return;}
-      if(!isFinite(dir)){eb.textContent='Slope direction must be a number';return;}
-      if(!isFinite(thk)||thk<=0){eb.textContent='Thickness must be a positive number';return;}
-      var style=sI.value,gables=[];
-      if(style==='gable'){
-        var cbs=d.querySelectorAll('[data-gable]'),ci;
-        for(ci=0;ci<cbs.length;ci++)if(cbs[ci].checked)gables.push(parseInt(cbs[ci].getAttribute('data-gable'),10));
-        if(!gables.length){eb.textContent='Select at least one gable end, or choose Hip';return;}
-        if(gables.length>=GP.length){eb.textContent='At least one edge must stay a sloped hip face';return;}
-      }
-      closeDlg();
-      buildRoofSolid(boundary,pitch,dir,thk,{style:style,gables:gables});
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    pI.focus();pI.select();
   }
   function buildRoofSolid(boundary,pitchDeg,slopeDirDeg,thickness,opts){
     var res=bimBuildRoofGeometry(boundary.pts,boundary.roofBaseY,pitchDeg,slopeDirDeg,thickness,opts);
@@ -21471,71 +20887,6 @@ function bimOpnToWall(rect, len, height) {
       if(!railingsOk)a3dToast('Railings could not be added to this stair (kept the stair solid)');
     }
     return {mesh:mesh,bim:{type:'stair',path:layout.path,width:width,baseY:baseY,numSteps:numSteps,riserH:riserH,treadD:treadD,landingLen:landingLen,totalRise:totalRise,totalRun:layout.finalRun,railings:railingsOk,railHeight:railingsOk?railH:null}};
-  }
-  function startStairTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'stair',pts:[],y:lvl.elev,on:null};
-    a3dToast('Stair: click points to trace the centerline (turns become landings), press Enter to finish');
-    paint();
-  }
-  function finishStair(){
-    var sk=A3D.sk;
-    if(!sk||sk.pts.length<2){a3dToast('Stair needs at least 2 points');A3D.sk=null;paint();return;}
-    openStairDlg(sk.pts.slice(),sk.y);
-  }
-  function openStairDlg(path,baseY){
-    closeDlg();
-    var opts='',i;
-    for(i=0;i<A3D.levels.length;i++)opts+='<option value="'+i+'">'+bimEsc(A3D.levels[i].name)+'</option>';
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    d.innerHTML='<div class="a3d-dlghd">Stair parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.4" data-a3dp="w" value="1.0"></div>'+
-      '<div class="a3d-dlgrow"><label>Target level</label><select data-a3dp="lvl">'+opts+'</select></div>'+
-      '<div class="a3d-dlgrow"><label>Target riser height</label><input type="number" step="any" min="0.1" max="0.3" data-a3dp="rh" value="0.178"></div>'+
-      '<div class="a3d-dlgrow"><label>Tread depth</label><input type="number" step="any" min="0.15" data-a3dp="td" value="0.28"></div>'+
-      '<div class="a3d-dlgrow"><label>Landing size</label><input type="number" step="any" min="0.4" data-a3dp="ll" value="1.0"></div>'+
-      '<div class="a3d-dlgrow"><label>Add railings</label><input type="checkbox" data-a3dp="rail"></div>'+
-      '<div class="a3d-dlgrow" id="a3d-stairrhrow" style="display:none"><label>Railing height</label><input type="number" step="any" min="0.6" max="1.5" data-a3dp="railh" value="0.9"></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="w"]'),lvlI=d.querySelector('[data-a3dp="lvl"]'),rhI=d.querySelector('[data-a3dp="rh"]'),tdI=d.querySelector('[data-a3dp="td"]');
-    var llI=d.querySelector('[data-a3dp="ll"]'),railI=d.querySelector('[data-a3dp="rail"]'),railhI=d.querySelector('[data-a3dp="railh"]');
-    var railhRow=d.querySelector('#a3d-stairrhrow');
-    function syncRail(){railhRow.style.display=railI.checked?'':'none';}
-    railI.addEventListener('change',syncRail);
-    syncRail();
-    function submit(){
-      var w=parseFloat(wI.value),targetLvl=A3D.levels[parseInt(lvlI.value,10)],rh=parseFloat(rhI.value),td=parseFloat(tdI.value);
-      var ll=parseFloat(llI.value),railings=!!railI.checked,railh=parseFloat(railhI.value);
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<0.4){eb.textContent='Width must be at least 0.4';return;}
-      if(!targetLvl){eb.textContent='Pick a target level';return;}
-      var totalRise=targetLvl.elev-baseY;
-      if(!(totalRise>0)){eb.textContent='Target level must be above the current level';return;}
-      if(!isFinite(rh)||rh<=0){eb.textContent='Riser height must be a positive number';return;}
-      if(!isFinite(td)||td<=0){eb.textContent='Tread depth must be a positive number';return;}
-      if(!isFinite(ll)||ll<0.4){eb.textContent='Landing size must be at least 0.4';return;}
-      if(railings&&(!isFinite(railh)||railh<=0)){eb.textContent='Railing height must be a positive number';return;}
-      closeDlg();
-      A3D.sk=null;
-      buildStairSolid(path,w,baseY,totalRise,rh,td,ll,targetLvl,railings,railh);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else{closeDlg();A3D.sk=null;paint();}
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();A3D.sk=null;paint();}
-    });
-    wI.focus();wI.select();
   }
   function buildStairSolid(path,width,baseY,totalRise,targetRiserH,treadD,landingLen,targetLvl,railings,railHeight){
     var res=bimBuildStairPathGeometry(path,width,baseY,totalRise,targetRiserH,treadD,landingLen,railings,railHeight);
@@ -78789,7 +78140,7 @@ function bimRptPlan(families) {
   }
   function bimSyncTouchLenInput(){
     if(!el.touchLen)return;
-    var show=BIM_IS_TOUCH&&!!A3D.sk&&(A3D.sk.tool==='poly'||A3D.sk.tool==='wall');
+    var show=BIM_IS_TOUCH&&!!A3D.sk&&A3D.sk.tool==='poly';
     el.touchLen.style.display=show?'flex':'none';
     if(show){
       var hint=el.touchLen.querySelector('.a3d-tl-hint');
@@ -80209,10 +79560,7 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'walk',domain:'site',label:'Walk',cmd:'walk'},
   {block:'app',cap:'render',domain:'site',label:'Rendered view',cmd:'render'},
   {block:'app',cap:'select.all',domain:'site',label:'Select all',cmd:'selAll'},
-  {block:'app',cap:'wall',domain:'site',label:'Wall',cmd:'wall'},
-  {block:'app',cap:'grid',domain:'site',label:'Grid',cmd:'grid'},
-  {block:'app',cap:'room',domain:'site',label:'Room',cmd:'room'},
-  {block:'app',cap:'room.tag',domain:'site',label:'Tag room',cmd:'roomtag'},
+  /* __acad3dV331: wall, grid, room and tag room are BimCraft's in every domain (the owner, 2026-12-05) */
   {block:'app',cap:'text',domain:'site',label:'Text',cmd:'text'},
   {block:'app',cap:'sheet',domain:'site',label:'Sheet layout',cmd:'sheetlayout'},
   {block:'app',cap:'structure',domain:'site',label:'Structural loads',cmd:'structload'},
@@ -80854,13 +80202,6 @@ function hubEmit(ev,data){
     if(act.indexOf('con:')===0){startConstraintTool(act.slice(4));return;}
     if(act==='p:pad'){openPadDlg('pad');return;}
     if(act==='p:pocket'){openPadDlg('pocket');return;}
-    if(act==='bim:wall'){startWallTool();return;}
-    if(act==='bim:floor'){startFloorTool();return;}
-    if(act==='bim:room'){startRoomTool();return;}
-    if(act==='bim:tagroom'){startRoomTagTool();return;}       /* __acad3dV101 */
-    if(act==='bim:footing'){startFootingTool('column');return;}  /* __acad3dV102 */
-    if(act==='bim:foundwall'){startFootingTool('wall');return;}
-    if(act==='bim:foundslab'){startFoundationSlabTool();return;}
     if(act==='bim:property'){openPropertyDlg(null);return;}              /* __acad3dV103 */
     if(act==='bim:propshape'){bimPropertyFromSketch(objById(A3D.sel));return;}
     if(act==='bim:truenorth'){openTrueNorthDlg();return;}
@@ -80873,17 +80214,12 @@ function hubEmit(ev,data){
     if(act==='m:exportgeojson'){bimGeoExport();return;}
     if(act==='bim:context'){bimCtxFetch();return;}                      /* __acad3dV133 */
     if(act==='bim:datalayers'){bimDataCommand();return;}                /* __acad3dV134 */            /* __acad3dV127 */
-    if(act==='bim:tagallrooms'){bimTagAllRooms();return;}     /* __acad3dV101 */
-    if(act==='bim:roof'){startRoofTool();return;}
-    if(act==='bim:stair'){startStairTool();return;}
     if(act==='bim:dim'){startDimTool();return;}
     if(act==='bim:text'){startTextTool();return;}
     if(act==='bim:section'){startSectionTool();return;}
-    if(act==='bim:ceiling'){startCeilingTool();return;}
     if(act==='bim:offset'){openOffsetDlg();return;}
     if(act==='bim:trim'){startTrimTool();return;}
     if(act==='bim:align'){openAlignDlg();return;}
-    if(act==='bim:mergewalls'){applyMergeWalls();return;}
     if(act==='bim:checkmodel'){openCheckModelDlg();return;}
     if(act==='bim:clonelinked'){openCloneLinkedDlg();return;}
     if(act==='bim:syncclones'){applySyncClones();return;}
@@ -80904,12 +80240,7 @@ function hubEmit(ev,data){
     if(act==='bim:dimrad'){startRadialDimTool(false);return;}
     if(act==='bim:dimdia'){startRadialDimTool(true);return;}
     if(act==='bim:leader'){startLeaderTool();return;}
-    if(act==='bim:beam'){startBeamTool();return;}
     if(act==='bim:analyze'){bimAnalyzeCommand();return;}   /* __acad3dV125 */
-    if(act==='bim:grid'){startGridTool();return;}
-    if(act==='bim:column'){startColumnTool();return;}
-    if(act==='bim:door'){startDoorTool();return;}
-    if(act==='bim:window'){startWindowTool();return;}
     if(act==='v:fit'){fitScene();return;}
     if(act==='v:iso'){setView('iso');return;}
     if(act.indexOf('v:')===0){setView(act.slice(2));return;}
@@ -80930,7 +80261,6 @@ function hubEmit(ev,data){
     if(act==='bim:mirror'){startMirrorTool();return;}
     if(act==='bim:rotate'){startRotateTool();return;}
     if(act==='bim:polararray'){startPolarArrayTool();return;}
-    if(act==='bim:joinwalls'){applyWallJoin();return;}
     if(act==='bim:extend'){startExtendTool();return;}
     if(act==='bim:arc'){startArcTool();return;}
     if(act==='bim:fillet'){applyFilletCorner();return;}
@@ -82328,9 +81658,9 @@ function hubEmit(ev,data){
     arc:function(){startArcTool();},          /* __acad3dV88 */
     polygon:function(){openPolygonDlg();},    /* __acad3dV93 */
     /* __acad3dV95: the BIM toolset, reachable from the command line. */
-    room:function(){startRoomTool();},
-    roomtag:function(){startRoomTagTool();},          /* __acad3dV101 */
-    roomtagall:function(){bimTagAllRooms();},         /* __acad3dV101 */
+    room:bimBuildingCmd('room'),
+    roomtag:bimBuildingCmd('roomtag'),          /* __acad3dV101 */
+    roomtagall:bimBuildingCmd('roomtagall'),         /* __acad3dV101 */
     colourby:function(){bimLensCommand();},          /* __acad3dV136 */
     roomcolor:function(){bimCycleRoomScheme();},       /* __acad3dV105 */
     tribarea:function(){bimToggleTrib();},             /* __acad3dV106 */
@@ -82361,23 +81691,23 @@ function hubEmit(ev,data){
     terrainviewoff:function(){bimTerrainViewCommand('');},
     landxmlout:function(){bimLandXmlExport(null);},
     landxmlin:function(){bimLandXmlPick();},
-    footing:function(){startFootingTool('column');},  /* __acad3dV102 */
+    footing:bimBuildingCmd('footing'),  /* __acad3dV102 */
     footingall:function(){bimFootingsUnderAllColumns();},
-    wallfoundation:function(){startFootingTool('wall');},
-    foundslab:function(){startFoundationSlabTool();},
+    wallfoundation:bimBuildingCmd('wallfoundation'),
+    foundslab:bimBuildingCmd('foundslab'),
     propertyline:function(){openPropertyDlg(null);},                                   /* __acad3dV103 */
     propertyshape:function(){bimPropertyFromSketch(objById(A3D.sel));},
     propertyedit:function(){var o=objById(A3D.sel);if(bimIsProperty(o))openPropertyDlg(o);else a3dToast('Select a property line to edit');},
     truenorth:function(){openTrueNorthDlg();},
-    floorTool:function(){startFloorTool();},
-    ceilingTool:function(){startCeilingTool();},
-    roofTool:function(){startRoofTool();},
-    stairTool:function(){startStairTool();},
-    columnTool:function(){startColumnTool();},
-    beamTool:function(){startBeamTool();},
-    doorTool:function(){startDoorTool();},
-    windowTool:function(){startWindowTool();},
-    gridline:function(){startGridTool();},
+    floorTool:bimBuildingCmd('floorTool'),
+    ceilingTool:bimBuildingCmd('ceilingTool'),
+    roofTool:bimBuildingCmd('roofTool'),
+    stairTool:bimBuildingCmd('stairTool'),
+    columnTool:bimBuildingCmd('columnTool'),
+    beamTool:bimBuildingCmd('beamTool'),
+    doorTool:bimBuildingCmd('doorTool'),
+    windowTool:bimBuildingCmd('windowTool'),
+    gridline:bimBuildingCmd('gridline'),
     sectionTool:function(){startSectionTool();},
     hatch:function(){bimOpenHatchDlg('new');},     /* __acad3dV96 */
     hatchedit:function(){bimOpenHatchDlg('edit');},/* __acad3dV96 */
@@ -82387,7 +81717,7 @@ function hubEmit(ev,data){
     pointTool:function(){startPointTool();},  /* __acad3dV93 */
     divide:function(){bimOpenSpacingDlg('divide');},     /* __acad3dV93 */
     measurePts:function(){bimOpenSpacingDlg('measure');},/* __acad3dV93 */
-    wall:function(){startWallTool();},        /* __acad3dV90: built in V5, unreachable until now */
+    wall:bimBuildingCmd('wall'),        /* __acad3dV90: built in V5, unreachable until now */
     extend:function(){startExtendTool();},
     'break':function(){startBreakTool(false);},
     breakat:function(){startBreakTool(true);},
@@ -82566,6 +81896,12 @@ function hubEmit(ev,data){
     }
   };
   window.__a3dCmdSupported=function(act){return !!BIM_CMD_MAP[act];};
+/* __acad3dV331: the building's tools are BimCraft's (plan-building-handover.md): their typed names stay, and go to
+   BimCraft's tool as the ribbon's buttons do (__a3dRunCmd hands them off first; this is the answer when it cannot) */
+function bimBuildingCmd(cad){
+  return function(){if(!bimCmdHandOff(cad))a3dToast('That tool is in the BIM mode: open BIM from the left rail');};
+}
+
 
 
   /* ================= __acad3dV215: Flows and an app SDK, the pure part =================
@@ -83373,7 +82709,6 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV100='escapekeeps,viewchangekeeps,newcommandkeeps,plineenteropen,plinetwopoints';
   /* __acad3dV101: room data and room tags. */
   window.__a3dTagRoomAt=function(pt){var t=bimTagRoomAt(pt);return t?t.id:null;};
-  window.__a3dTagAllRooms=bimTagAllRooms;
   window.__a3dSetRoomField=function(id,k,v){return bimSetRoomField(objById(id),k,v);};
   window.__a3dNextRoomNumber=bimNextRoomNumber;
   window.__a3dRoomTagText=function(id){var o=objById(id);return o?bimRoomTagText(o):null;};
@@ -83751,8 +83086,6 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dBuildStairPathGeometry=bimBuildStairPathGeometry;
   window.__a3dStairLayout=bimBuildStairLayout;
   window.__a3dStairGuardMesh=bimBuildStairGuardMesh;
-  window.__a3dFinishStair=finishStair;
-  window.__a3dStairToolStart=startStairTool;
   window.__a3dSkPush=function(pt){if(A3D.sk)A3D.sk.pts.push([pt[0],pt[1]]);return A3D.sk?A3D.sk.pts.length:null;};
   window.__a3dFindRoofBoundary=bimFindRoofBoundaryAt;
   window.__a3dIsLocked=bimIsLocked;

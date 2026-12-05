@@ -10,10 +10,7 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'walk',domain:'site',label:'Walk',cmd:'walk'},
   {block:'app',cap:'render',domain:'site',label:'Rendered view',cmd:'render'},
   {block:'app',cap:'select.all',domain:'site',label:'Select all',cmd:'selAll'},
-  {block:'app',cap:'wall',domain:'site',label:'Wall',cmd:'wall'},
-  {block:'app',cap:'grid',domain:'site',label:'Grid',cmd:'grid'},
-  {block:'app',cap:'room',domain:'site',label:'Room',cmd:'room'},
-  {block:'app',cap:'room.tag',domain:'site',label:'Tag room',cmd:'roomtag'},
+  /* __acad3dV331: wall, grid, room and tag room are BimCraft's in every domain (the owner, 2026-12-05) */
   {block:'app',cap:'text',domain:'site',label:'Text',cmd:'text'},
   {block:'app',cap:'sheet',domain:'site',label:'Sheet layout',cmd:'sheetlayout'},
   {block:'app',cap:'structure',domain:'site',label:'Structural loads',cmd:'structload'},

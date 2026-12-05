@@ -1,14 +1,12 @@
-import { A3D, el } from '../core/state.js';
+import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
+import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { earClip } from '../drawing/drawing-input.js';
-import { bimGetActiveLevel } from './levels-walls-floors.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from './region-regenerate.js';
 import { bimRectSection } from '../structure/analytical-model.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { closeDlg } from '../ui/touch-input.js';
 
   /* ================= __acad3dV126: section profiles ================= */
   var BIM_PROFILE_SHAPES={rect:'Rectangle',circle:'Round',hss:'Rectangular hollow (HSS)',pipe:'Pipe',ibeam:'I (W, IPE)',channel:'Channel'};
@@ -160,57 +158,6 @@ import { closeDlg } from '../ui/touch-input.js';
     a3dToast(o.name+' created \u2014 '+res.length.toFixed(2)+' m');
     return o;
   }
-  function startBeamTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'beam',pts:[],y:lvl.elev,on:null};
-    a3dToast('Beam: click the start and end of the beam on '+lvl.name);
-    paint();
-  }
-  function openBeamDlg(p1,p2,topY){
-    closeDlg();
-    var d=document.createElement('div');
-    d.className='a3d-dlg';
-    var dx=p2[0]-p1[0],dz=p2[1]-p1[1];
-    var L=Math.sqrt(dx*dx+dz*dz);
-    d.innerHTML='<div class="a3d-dlghd">Beam parameters</div>'+
-      '<div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Span</label><input type="text" value="'+L.toFixed(3)+' m" disabled></div>'+
-      '<div class="a3d-dlgrow"><label>Width</label><input type="number" step="any" min="0.02" data-a3dp="bw" value="0.25"></div>'+
-      '<div class="a3d-dlgrow"><label>Depth</label><input type="number" step="any" min="0.02" data-a3dp="bd" value="0.5"></div>'+
-      '<div class="a3d-dlgrow"><label>Justification</label><select data-a3dp="bj">'+
-        '<option value="top">Top at level</option>'+
-        '<option value="center">Centred on level</option>'+
-        '<option value="bottom">Bottom at level</option>'+
-      '</select></div>'+
-      '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
-      '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
-    el.root.appendChild(d);
-    el.dlg=d;
-    var wI=d.querySelector('[data-a3dp="bw"]'),dI=d.querySelector('[data-a3dp="bd"]'),jI=d.querySelector('[data-a3dp="bj"]');
-    function submit(){
-      var w=parseFloat(wI.value),dep=parseFloat(dI.value),just=jI.value;
-      var eb=document.getElementById('a3d-dlgerr');
-      if(!isFinite(w)||w<=0){eb.textContent='Width must be a positive number';return;}
-      if(!isFinite(dep)||dep<=0){eb.textContent='Depth must be a positive number';return;}
-      var top=topY;
-      if(just==='center')top=topY+dep/2;
-      else if(just==='bottom')top=topY+dep;
-      closeDlg();
-      buildBeamSolid(p1,p2,top,w,dep);
-    }
-    d.addEventListener('click',function(ev){
-      var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
-      if(!b)return;
-      if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();
-    });
-    d.addEventListener('keydown',function(ev){
-      if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}
-      else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}
-    });
-    wI.focus();wI.select();
-  }
   function bimSegNormal(a,b){
     var dx=b[0]-a[0],dz=b[1]-a[1],len=Math.sqrt(dx*dx+dz*dz)||1;
     return [-dz/len,dx/len];
@@ -236,5 +183,5 @@ import { closeDlg } from '../ui/touch-input.js';
   }
 export {
   BIM_PROFILE_SHAPES, bimBuildBeamGeometry, bimMeshSignedVolume, bimOffsetRing, bimProfileLoops,
-  bimProfileProblem, bimProfileProps, bimSegNormal, bimSweepMesh, buildBeamSolid, openBeamDlg, startBeamTool
+  bimProfileProblem, bimProfileProps, bimSegNormal, bimSweepMesh, buildBeamSolid
 };

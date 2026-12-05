@@ -41,7 +41,9 @@ test('D2: the app\'s building tools in the building domain go to BimCraft; site 
   const M = E.HUB_MANIFESTS, W = E.HUB_WINNERS;
   for (const c of ['wall', 'door', 'window', 'column', 'floor', 'roof', 'stair', 'room', 'room.tag', 'level', 'beam', 'foundation', 'structure'])
     assert.equal(E.hubPick(M, W, c, 'building'), 'bimcraft', c);
-  for (const c of ['walk', 'render', 'measure.length', 'grid']) assert.equal(E.hubPick(M, W, c, 'site'), 'app', c);
+  for (const c of ['walk', 'render', 'measure.length']) assert.equal(E.hubPick(M, W, c, 'site'), 'app', c);
+  // V331 (the owner, 2026-12-05): walls, grids and rooms are BimCraft's everywhere; the app no longer provides them on the site
+  for (const c of ['wall', 'grid', 'room', 'room.tag']) assert.ok(!M.some((x) => x.block === 'app' && x.cap === c && x.domain === 'site'), c);
   assert.equal(E.hubPick(M, W, 'review', 'review'), 'thatopen');
   for (const m of M.filter((x) => x.block === 'bimcraft' && x.domain === 'building')) assert.ok(m.press, m.cap + ' can be pressed');
 });

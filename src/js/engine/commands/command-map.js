@@ -18,23 +18,14 @@ import { bimIsProperty, bimPropertyFromSketch, openPropertyDlg } from '../site/p
 import {
   bimAlignmentCommand, bimStartProfileViewTool, bimStartStationTool, openSurveyDlg, openTrueNorthDlg
 } from '../site/alignment-profile.js';
-import { startGridTool } from '../bim/grid-editing.js';
-import { startBeamTool } from '../bim/section-profiles.js';
-import {
-  bimFootingsUnderAllColumns, startFootingTool, startFoundationSlabTool, startWallTool
-} from '../bim/footings.js';
+import { bimFootingsUnderAllColumns } from '../bim/footings.js';
 import { bimCycleRoomScheme } from '../bim/room-colour-fill.js';
-import { bimTagAllRooms, startRoomTagTool, startRoomTool } from '../bim/room-tags.js';
 import { startDimTool, startLeaderTool, startTextTool } from '../annotation/dimensions.js';
 import { bimListCommand, startInquiryTool } from '../annotation/inquiry.js';
 import { bimCountCommand, bimMassprop, openCalDlg } from '../annotation/inquiry-more.js';
 import { openDimStyleDlg, openTextStyleDlg, startDimChainTool } from '../annotation/dim-tools.js';
 import { bimExportPDF } from '../annotation/annotation-pick.js';
 import { bimFileOpen, bimFileSave } from '../io/file-save.js';
-import { startColumnTool, startDoorTool, startFloorTool, startWindowTool } from '../bim/columns-openings.js';
-import { startCeilingTool } from '../bim/ceiling-floor-profile.js';
-import { startRoofTool } from '../bim/roofs.js';
-import { startStairTool } from '../bim/stairs.js';
 import { bimSelectByRule } from '../layers/select-change.js';
 import {
   bimLayAll, bimLayCmdApply, bimLayIso, bimLayMcur, bimLayUniso, bimLayerPrevious, bimSelLayerIds
@@ -126,6 +117,7 @@ import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimBoardShow } from '../sheets/boards.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
+import { bimCmdHandOff } from './command-catalogue.js';
 
   /* ================= __acad3dV86: the command palette runs against the BIM engine =========
 
@@ -158,9 +150,9 @@ import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
     arc:function(){startArcTool();},          /* __acad3dV88 */
     polygon:function(){openPolygonDlg();},    /* __acad3dV93 */
     /* __acad3dV95: the BIM toolset, reachable from the command line. */
-    room:function(){startRoomTool();},
-    roomtag:function(){startRoomTagTool();},          /* __acad3dV101 */
-    roomtagall:function(){bimTagAllRooms();},         /* __acad3dV101 */
+    room:bimBuildingCmd('room'),
+    roomtag:bimBuildingCmd('roomtag'),          /* __acad3dV101 */
+    roomtagall:bimBuildingCmd('roomtagall'),         /* __acad3dV101 */
     colourby:function(){bimLensCommand();},          /* __acad3dV136 */
     roomcolor:function(){bimCycleRoomScheme();},       /* __acad3dV105 */
     tribarea:function(){bimToggleTrib();},             /* __acad3dV106 */
@@ -191,23 +183,23 @@ import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
     terrainviewoff:function(){bimTerrainViewCommand('');},
     landxmlout:function(){bimLandXmlExport(null);},
     landxmlin:function(){bimLandXmlPick();},
-    footing:function(){startFootingTool('column');},  /* __acad3dV102 */
+    footing:bimBuildingCmd('footing'),  /* __acad3dV102 */
     footingall:function(){bimFootingsUnderAllColumns();},
-    wallfoundation:function(){startFootingTool('wall');},
-    foundslab:function(){startFoundationSlabTool();},
+    wallfoundation:bimBuildingCmd('wallfoundation'),
+    foundslab:bimBuildingCmd('foundslab'),
     propertyline:function(){openPropertyDlg(null);},                                   /* __acad3dV103 */
     propertyshape:function(){bimPropertyFromSketch(objById(A3D.sel));},
     propertyedit:function(){var o=objById(A3D.sel);if(bimIsProperty(o))openPropertyDlg(o);else a3dToast('Select a property line to edit');},
     truenorth:function(){openTrueNorthDlg();},
-    floorTool:function(){startFloorTool();},
-    ceilingTool:function(){startCeilingTool();},
-    roofTool:function(){startRoofTool();},
-    stairTool:function(){startStairTool();},
-    columnTool:function(){startColumnTool();},
-    beamTool:function(){startBeamTool();},
-    doorTool:function(){startDoorTool();},
-    windowTool:function(){startWindowTool();},
-    gridline:function(){startGridTool();},
+    floorTool:bimBuildingCmd('floorTool'),
+    ceilingTool:bimBuildingCmd('ceilingTool'),
+    roofTool:bimBuildingCmd('roofTool'),
+    stairTool:bimBuildingCmd('stairTool'),
+    columnTool:bimBuildingCmd('columnTool'),
+    beamTool:bimBuildingCmd('beamTool'),
+    doorTool:bimBuildingCmd('doorTool'),
+    windowTool:bimBuildingCmd('windowTool'),
+    gridline:bimBuildingCmd('gridline'),
     sectionTool:function(){startSectionTool();},
     hatch:function(){bimOpenHatchDlg('new');},     /* __acad3dV96 */
     hatchedit:function(){bimOpenHatchDlg('edit');},/* __acad3dV96 */
@@ -217,7 +209,7 @@ import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
     pointTool:function(){startPointTool();},  /* __acad3dV93 */
     divide:function(){bimOpenSpacingDlg('divide');},     /* __acad3dV93 */
     measurePts:function(){bimOpenSpacingDlg('measure');},/* __acad3dV93 */
-    wall:function(){startWallTool();},        /* __acad3dV90: built in V5, unreachable until now */
+    wall:bimBuildingCmd('wall'),        /* __acad3dV90: built in V5, unreachable until now */
     extend:function(){startExtendTool();},
     'break':function(){startBreakTool(false);},
     breakat:function(){startBreakTool(true);},
@@ -396,4 +388,10 @@ import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
     }
   };
   window.__a3dCmdSupported=function(act){return !!BIM_CMD_MAP[act];};
+/* __acad3dV331: the building's tools are BimCraft's (plan-building-handover.md): their typed names stay, and go to
+   BimCraft's tool as the ribbon's buttons do (__a3dRunCmd hands them off first; this is the answer when it cannot) */
+function bimBuildingCmd(cad){
+  return function(){if(!bimCmdHandOff(cad))a3dToast('That tool is in the BIM mode: open BIM from the left rail');};
+}
+
 export { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS };

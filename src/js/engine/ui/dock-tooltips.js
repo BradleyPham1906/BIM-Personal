@@ -5,21 +5,13 @@ import { startArcTool, startSketch } from '../drawing/command-ending.js';
 import { openClassificationDlg } from '../bim/classification.js';
 import { bimPropertyFromSketch, openPropertyDlg } from '../site/property.js';
 import { bimAlignmentCommand, openTrueNorthDlg } from '../site/alignment-profile.js';
-import { startGridTool } from '../bim/grid-editing.js';
-import { startBeamTool } from '../bim/section-profiles.js';
-import { startFootingTool, startFoundationSlabTool, startWallTool } from '../bim/footings.js';
-import { bimTagAllRooms, startRoomTagTool, startRoomTool } from '../bim/room-tags.js';
 import {
   startAngularDimTool, startDimTool, startLeaderTool, startRadialDimTool, startTextTool
 } from '../annotation/dimensions.js';
 import { bimExportPDF, bimExportPNG } from '../annotation/annotation-pick.js';
 import { bimFileOpen, bimFileSave } from '../io/file-save.js';
-import { startColumnTool, startDoorTool, startFloorTool, startWindowTool } from '../bim/columns-openings.js';
 import { bimExportDXF } from '../io/export-mappings.js';
 import { bimExportSVG } from '../layers/plot-by-layers.js';
-import { startCeilingTool } from '../bim/ceiling-floor-profile.js';
-import { startRoofTool } from '../bim/roofs.js';
-import { startStairTool } from '../bim/stairs.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUsageCommand, bimUsageLibraryCommand } from '../properties/usages.js';
 import {
@@ -37,7 +29,7 @@ import { bimPressPullCommand } from '../editing/faces-push-pull.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
 import {
-  applyMergeWalls, applyWallJoin, openCheckModelDlg, startMirrorTool, startPolarArrayTool, startRotateTool
+  openCheckModelDlg, startMirrorTool, startPolarArrayTool, startRotateTool
 } from '../editing/precision-editing.js';
 import { applySyncClones, openCloneLinkedDlg } from '../bim/region-dependents.js';
 import {
@@ -212,13 +204,6 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act.indexOf('con:')===0){startConstraintTool(act.slice(4));return;}
     if(act==='p:pad'){openPadDlg('pad');return;}
     if(act==='p:pocket'){openPadDlg('pocket');return;}
-    if(act==='bim:wall'){startWallTool();return;}
-    if(act==='bim:floor'){startFloorTool();return;}
-    if(act==='bim:room'){startRoomTool();return;}
-    if(act==='bim:tagroom'){startRoomTagTool();return;}       /* __acad3dV101 */
-    if(act==='bim:footing'){startFootingTool('column');return;}  /* __acad3dV102 */
-    if(act==='bim:foundwall'){startFootingTool('wall');return;}
-    if(act==='bim:foundslab'){startFoundationSlabTool();return;}
     if(act==='bim:property'){openPropertyDlg(null);return;}              /* __acad3dV103 */
     if(act==='bim:propshape'){bimPropertyFromSketch(objById(A3D.sel));return;}
     if(act==='bim:truenorth'){openTrueNorthDlg();return;}
@@ -231,17 +216,12 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='m:exportgeojson'){bimGeoExport();return;}
     if(act==='bim:context'){bimCtxFetch();return;}                      /* __acad3dV133 */
     if(act==='bim:datalayers'){bimDataCommand();return;}                /* __acad3dV134 */            /* __acad3dV127 */
-    if(act==='bim:tagallrooms'){bimTagAllRooms();return;}     /* __acad3dV101 */
-    if(act==='bim:roof'){startRoofTool();return;}
-    if(act==='bim:stair'){startStairTool();return;}
     if(act==='bim:dim'){startDimTool();return;}
     if(act==='bim:text'){startTextTool();return;}
     if(act==='bim:section'){startSectionTool();return;}
-    if(act==='bim:ceiling'){startCeilingTool();return;}
     if(act==='bim:offset'){openOffsetDlg();return;}
     if(act==='bim:trim'){startTrimTool();return;}
     if(act==='bim:align'){openAlignDlg();return;}
-    if(act==='bim:mergewalls'){applyMergeWalls();return;}
     if(act==='bim:checkmodel'){openCheckModelDlg();return;}
     if(act==='bim:clonelinked'){openCloneLinkedDlg();return;}
     if(act==='bim:syncclones'){applySyncClones();return;}
@@ -262,12 +242,7 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='bim:dimrad'){startRadialDimTool(false);return;}
     if(act==='bim:dimdia'){startRadialDimTool(true);return;}
     if(act==='bim:leader'){startLeaderTool();return;}
-    if(act==='bim:beam'){startBeamTool();return;}
     if(act==='bim:analyze'){bimAnalyzeCommand();return;}   /* __acad3dV125 */
-    if(act==='bim:grid'){startGridTool();return;}
-    if(act==='bim:column'){startColumnTool();return;}
-    if(act==='bim:door'){startDoorTool();return;}
-    if(act==='bim:window'){startWindowTool();return;}
     if(act==='v:fit'){fitScene();return;}
     if(act==='v:iso'){setView('iso');return;}
     if(act.indexOf('v:')===0){setView(act.slice(2));return;}
@@ -288,7 +263,6 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='bim:mirror'){startMirrorTool();return;}
     if(act==='bim:rotate'){startRotateTool();return;}
     if(act==='bim:polararray'){startPolarArrayTool();return;}
-    if(act==='bim:joinwalls'){applyWallJoin();return;}
     if(act==='bim:extend'){startExtendTool();return;}
     if(act==='bim:arc'){startArcTool();return;}
     if(act==='bim:fillet'){applyFilletCorner();return;}

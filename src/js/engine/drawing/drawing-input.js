@@ -11,30 +11,16 @@ import {
   bimAddPoint, bimApplyBoundary, bimApplyHatchAt, bimClineCanSetMode, bimClineReadyDir, bimIsPoint,
   bimPlaceCline, bimPointMarkerSegs, bimSetClineMode
 } from './point-node.js';
-import { bimAddGrid } from '../bim/structural-grids.js';
 import { bimIsAlignment, bimPlaceProfileView, bimStationAt } from '../site/alignment-profile.js';
-import { openBeamDlg } from '../bim/section-profiles.js';
-import {
-  bimAddFootingUnder, bimColumnAtWorld, bimFoundationSlabAt, bimWallAtWorld, finishWall
-} from '../bim/footings.js';
 import { BIM_LW_TO_PX, bimCanvasPatternFill, bimResolveGraphics } from '../bim/type-instance-params.js';
-import { bimFindRoomBoundaryAt } from '../bim/rooms.js';
-import {
-  BIM_SCHEME_ALPHA, bimCreateRoom, bimRoomSchemeEntry, bimRoomSchemeMap
-} from '../bim/room-colour-fill.js';
-import { bimRoomTagged, bimTagRoomAt } from '../bim/room-tags.js';
+import { BIM_SCHEME_ALPHA, bimRoomSchemeEntry, bimRoomSchemeMap } from '../bim/room-colour-fill.js';
+import { bimRoomTagged } from '../bim/room-tags.js';
 import {
   bimCreateAngularDim, bimCreateDim, bimCreateRadialDim, openLeaderTextDlg, openTextLabelDlg
 } from '../annotation/dimensions.js';
 import { bimInquiryFinish, bimInquiryPoint, bimIsInquiryTool } from '../annotation/inquiry.js';
 import { bimDimChainPoint, bimIsDimChainTool } from '../annotation/dim-tools.js';
-import {
-  bimFindWallNear, openColumnDlg, openDoorDlg, openFloorDlg, openWindowDlg
-} from '../bim/columns-openings.js';
 import { bimPresentGraphics } from '../layers/plot-by-layers.js';
-import { bimFloorProfileFrom, openCeilingDlg } from '../bim/ceiling-floor-profile.js';
-import { bimFindRoofBoundaryAt, openRoofDlg } from '../bim/roofs.js';
-import { finishStair } from '../bim/stairs.js';
 import { bimHexA, bimLayerAlpha, bimLayerLook, bimLayerShown } from '../layers/layer-rules.js';
 import { bimWideLook } from '../layers/object-look.js';
 import { bimUnitDef } from '../properties/palette.js';
@@ -167,13 +153,11 @@ import { cvH, cvW } from '../ui/canvas-size.js';
        transcripts offer Close after ONE segment -- so 2 points. */
     if(sk.tool==='line')return sk.pts.length>=3;
     if(sk.tool==='poly')return sk.pts.length>=3;
-    if(sk.tool==='wall')return sk.pts.length>=3;
     return false;
   }
   function bimCloseCurrent(){
     var sk=A3D.sk;if(!bimCanClose(sk))return false;
     if(sk.tool==='line')finishLine(true);
-    else if(sk.tool==='wall')finishWall(true);
     else finishPoly();
     bimSyncStatusHint();
     return true;
@@ -181,9 +165,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   function bimFinishCurrent(){
     var sk=A3D.sk;if(!sk)return false;
     if(sk.tool==='line'){if(sk.pts.length>=2)finishLine(false);else{A3D.sk=null;paint();}}
-    else if(sk.tool==='wall'){if(sk.pts.length>=2)finishWall(false);else{A3D.sk=null;paint();}}
     else if(sk.tool==='poly'){if(sk.pts.length>=2)finishPoly(true);else{A3D.sk=null;paint();}}   /* __acad3dV100: Enter ends it OPEN */
-    else if(sk.tool==='stair'){if(sk.pts.length>=2)finishStair();else{A3D.sk=null;paint();}}
     else if(sk.tool==='inqarea')bimInquiryFinish(sk);   /* __acad3dV255 */
     else if(sk.tool==='wipeout')bimWipeoutFinish(sk);   /* __acad3dV265 */
     else if(sk.tool==='occtedge')bimOcctEdgeFinish(sk);   /* __acad3dV266 */
@@ -247,7 +229,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      consults, so the prompt can never offer a mode the key refuses. */
   function bimCanArc(sk){
     if(!sk||!sk.pts)return false;
-    if(sk.tool!=='wall'&&sk.tool!=='poly')return false;
+    if(sk.tool!=='poly')return false;
     return sk.pts.length>=2;
   }
   function bimSetArcMode(sk,on){
@@ -319,10 +301,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(sk.tool==='inqarea')return n?'Specify next point or press ENTER for total:':'Specify first corner point:';
     /* __acad3dV93: the form is already chosen, so the prompt states it rather than offering
        [Inscribed/Circumscribed] at a point where no key would answer it. */
-    if(sk.tool==='roomtag')return 'Select a room to tag (Escape when finished):';   /* __acad3dV101 */
-    if(sk.tool==='footing')return 'Select a column to put a footing under (Escape when finished):';   /* __acad3dV102 */
-    if(sk.tool==='wallfoundation')return 'Select a wall to put a foundation under (Escape when finished):';
-    if(sk.tool==='foundslab')return 'Pick a point inside the slab boundary:';
     if(sk.tool==='hatch')return 'Pick an internal point to hatch (Escape when finished):'; /* __acad3dV96 */
     if(sk.tool==='boundary')return 'Pick an internal point (Escape when finished):';  /* __acad3dV95 */
     if(sk.tool==='point')return 'Specify a point (Escape when finished):';   /* __acad3dV93 */
@@ -343,8 +321,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
        only the 3-point form, so offering [Center/End] would advertise what it refuses. */
     if(sk.tool==='arc')return n===0?'Specify start point of arc:'
       :(n===1?'Specify second point on arc:':'Specify end point of arc:');
-    if(sk.tool==='wall')return n?('Wall \u00b7 Specify next point'+bimPromptOpts(sk)+':')
-                                :'Wall \u00b7 Specify start point:';
     /* __acad3dV87: the modify tools take a PICK, not a length, so they do not print the
        typed-length hint the drawing tools print. Each states what its next click does. */
     if(sk.tool==='extend')return 'Extend \u00b7 select the wall end to extend:';
@@ -442,62 +418,10 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         else if(sk.tool==='polygon')finishPolygon();   /* __acad3dV93 */
         else finishCircle();
       }
-    }else if(sk.tool==='grid'){
-      sk.pts.push([gx,gz]);
-      if(sk.pts.length>=2){A3D.sk=null;bimAddGrid(sk.pts[0],sk.pts[1]);}
-    }else if(sk.tool==='beam'){
-      sk.pts.push([gx,gz]);
-      if(sk.pts.length>=2){var bmY=sk.y,bp1=sk.pts[0],bp2=sk.pts[1];A3D.sk=null;openBeamDlg(bp1,bp2,bmY);}
-    }else if(sk.tool==='column'){
-      var colY=sk.y;
-      A3D.sk=null;
-      openColumnDlg([gx,gz],colY);
-    }else if(sk.tool==='footing'){   /* __acad3dV102: stays live */
-      var fc=bimColumnAtWorld([gx,gz]);
-      if(!fc)a3dToast('Isolated Footing: click a column');else bimAddFootingUnder(fc);
-    }else if(sk.tool==='wallfoundation'){   /* __acad3dV102: stays live */
-      var fw=bimWallAtWorld([gx,gz]);
-      if(!fw)a3dToast('Wall Foundation: click a wall');else bimAddFootingUnder(fw);
-    }else if(sk.tool==='foundslab'){   /* __acad3dV102 */
-      var fsy=sk.y;
-      A3D.sk=null;
-      bimFoundationSlabAt([gx,gz],fsy);
-    }else if(sk.tool==='roomtag'){   /* __acad3dV101: stays live for the next room */
-      bimTagRoomAt([gx,gz]);
-    }else if(sk.tool==='room'){
-      var roomY=sk.y;
-      var boundary=bimFindRoomBoundaryAt([gx,gz],roomY);
-      if(!boundary){a3dToast('Click inside a closed wall loop or closed sketch to create a room');return;}
-      A3D.sk=null;
-      bimCreateRoom(boundary);
-    }else if(sk.tool==='floor'){
-      var flB=bimFindRoomBoundaryAt([gx,gz],sk.y);
-      if(!flB){a3dToast('Click inside a closed wall loop or closed sketch to place a floor');return;}
-      A3D.sk=null;
-      openFloorDlg(bimFloorProfileFrom(flB));   /* __acad3dV97, region __acad3dV99 */
     }else if(sk.tool==='trim'){
       var trimCutter=sk.cutterId;
       A3D.sk=null;
       bimApplyTrim(trimCutter,[gx,gz]);
-    }else if(sk.tool==='ceiling'){
-      var ceilB=bimFindRoomBoundaryAt([gx,gz],sk.y);
-      if(!ceilB){a3dToast('Click inside a closed wall loop or closed sketch to place a ceiling');return;}
-      A3D.sk=null;
-      openCeilingDlg(ceilB);
-    }else if(sk.tool==='roof'){
-      var roofY=sk.y;
-      var roofBoundary=bimFindRoofBoundaryAt([gx,gz],roofY);
-      if(!roofBoundary){a3dToast('Click inside a closed wall loop or closed sketch to place a roof');return;}
-      A3D.sk=null;
-      openRoofDlg(roofBoundary);
-    }else if(sk.tool==='stair'){
-      // Multi-point path: accumulate only (no auto-finish at 2 points, unlike the legacy tool).
-      // Enter finishes the path, mirroring the wall tool; a stair does not support close-to-loop.
-      if(sk.pts.length){
-        var lastStairPt=sk.pts[sk.pts.length-1];
-        if(Math.abs(lastStairPt[0]-gx)<1e-9&&Math.abs(lastStairPt[1]-gz)<1e-9){paint();return;}
-      }
-      sk.pts.push([gx,gz]);
     }else if(sk.tool==='section'){
       sk.pts.push([gx,gz]);
       if(sk.pts.length>=2){
@@ -509,7 +433,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         if(seclen<1e-6){a3dToast('Second click must set the cut line direction (cannot be the same point)');return;}
         bimEnterSection(secStart,[secdx/seclen,secdz/seclen],secOrigCam);
       }
-    }else if((sk.tool==='wall'||sk.tool==='poly')&&sk.arcMode&&sk.pts.length>=1){
+    }else if(sk.tool==='poly'&&sk.arcMode&&sk.pts.length>=1){
       /* __acad3dV90: an arc segment, tangent to the run so far. The bulge belongs to the
          segment being closed - index pts.length-1 - so it is written BEFORE the point is
          pushed, which keeps bulges[i] describing the segment from pts[i] to pts[i+1] exactly
@@ -618,12 +542,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       var textY=sk.y;
       A3D.sk=null;
       openTextLabelDlg([gx,gz],textY);
-    }else if(sk.tool==='door'||sk.tool==='window'){
-      var owY=sk.y;
-      A3D.sk=null;
-      var wallHit=bimFindWallNear([gx,gz],owY);
-      if(!wallHit){a3dToast('Click closer to an existing wall to place a '+(sk.tool==='door'?'door':'window'));return;}
-      if(sk.tool==='door')openDoorDlg(wallHit,[gx,gz]);else openWindowDlg(wallHit,[gx,gz]);
     }else{
       if(xy&&sk.pts.length>=3){
         var V=camVecs(A3D.cam),p0=toScreen([sk.pts[0][0],sk.y,sk.pts[0][1]],V,cvW(),cvH());
@@ -631,8 +549,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
           /* __acad3dV86: LINE closes into SEGMENTS, not into one polygon. Routing it through
              finishPoly would have quietly turned a closed run of lines into a single sketch
              loop -- the exact distinction this phase exists to get right. */
-          if(sk.tool==='wall')finishWall(true);
-          else if(sk.tool==='line')finishLine(true);
+          if(sk.tool==='line')finishLine(true);
           else finishPoly();
           return;
         }

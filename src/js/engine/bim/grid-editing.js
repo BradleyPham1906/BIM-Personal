@@ -1,7 +1,7 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
-import { bimEnterDraftingMode, pushUndo } from '../drawing/plan-mode-sketch.js';
+import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel, refreshLevels } from './levels-walls-floors.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispLen, bimLenLabel, bimPropGroup, bimPropLenText, bimPropRow } from '../properties/palette.js';
@@ -11,7 +11,6 @@ import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { closeDlg } from '../ui/touch-input.js';
 import { a3drIcon } from '../ui/discipline-tabs.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
@@ -101,14 +100,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
             bimPropLenText('Length',Math.sqrt(dx*dx+dz*dz));
     return h+bimPropGroup('Identity Data',ident)+bimPropGroup('Extents',geo);
   }
-  function startGridTool(){
-    closeDlg();
-    bimEnterDraftingMode();
-    var lvl=bimGetActiveLevel();
-    A3D.sk={tool:'grid',pts:[],y:lvl.elev,on:null};
-    a3dToast('Grid: click the start and end of the grid line');
-    paint();
-  }
   function drawGrids(ctx,V,W,H){
     if(A3D.section)return;
     if(!A3D.grids||!A3D.grids.length)return;
@@ -146,5 +137,5 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      top of the section and depth runs downward. ---------- */
 export {
   bimGridById, bimGridPropsHtml, bimPickGrid, bimRenameGrid, bimSelectGrid, bimSelectedGrid, bimSetGridEnds,
-  drawGrids, startGridTool
+  drawGrids
 };

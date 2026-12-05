@@ -8,7 +8,6 @@ import { bimGetActiveLevel, bimSyncActiveGlobal, refreshLevels } from '../bim/le
 import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
 import { bimGridSnapPoints } from '../bim/structural-grids.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
-import { finishWall } from '../bim/footings.js';
 import { bimEnsureTypes } from '../bim/type-instance-params.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
@@ -308,7 +307,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(sk.pts.length>=3){
       var d0x=nx-sk.pts[0][0],d0z=nz-sk.pts[0][1];
       if(Math.sqrt(d0x*d0x+d0z*d0z)<0.09){
-        if(sk.tool==='wall')finishWall(true);else finishPoly();
+        finishPoly();
         return;
       }
     }
