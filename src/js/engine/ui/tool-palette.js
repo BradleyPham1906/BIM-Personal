@@ -4,7 +4,6 @@ import { cancelSketch, setNav } from '../drawing/plan-mode-sketch.js';
 import { bimFileNotWork } from '../io/file-save.js';
 import { bimWireLayersPanel } from '../layers/analysis-data-rows.js';
 import { bimAwTab } from '../site-analysis/analysis-workspace.js';
-import { A3D_RVW, bimReviewClose } from '../io/thatopen-review.js';
 import { bimCraftAppTab } from '../bim/bimcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFrameBounds, bimWorldBounds } from './chrome-framing.js';
@@ -301,7 +300,6 @@ import { bimRunAct } from './dock-tooltips.js';
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
     bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
-    if(t!==was){try{if(A3D_RVW.open)bimReviewClose();}catch(eC){console.warn('[BIM] Design or Review could not be closed',eC);}}   /* __acad3dV320: another mode closes them */
     return true;
   }
   function bimBuildShell(){

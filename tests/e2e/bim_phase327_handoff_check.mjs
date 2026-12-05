@@ -30,13 +30,10 @@ const box = (s) => page.evaluate((q) => { const e = document.querySelector(q); i
 
 // V328: the blocks' announcements, heard on the hub's bus
 await page.evaluate(() => { window.__heard = []; ['selection.changed', 'mode.changed', 'model.changed', 'level.changed'].forEach((e) => window.__a3dHub.on(e, () => window.__heard.push(e))); });
-// V328: That Open's Review on the Insert tab, from its manifest, run by the hub
+// V334: That Open's Review is retired (That Open only reads IFC for the import): no Review button on the Insert tab
 await page.click('#a3d-ribbon [data-ribtab="a3dinsert"]'); await page.waitForTimeout(300);
 const rv = await page.$('#a3d-ribbon [data-ribact="hub:review@review"]');
-if (rv) { await rv.click(); await page.waitForTimeout(1500); }
-const rvOpen = await page.evaluate(() => !!document.querySelector('.a3d-review:not(.a3d-bca)'));
-ck(!!rv && rvOpen, 'Review IFC on the Insert tab, from That Open\'s manifest, opens That Open\'s Review through the hub');
-await page.keyboard.press('Escape'); await page.evaluate(() => { try { window.__a3dRunCmd('review'); } catch (e) {} }); await page.waitForTimeout(500);
+ck(!rv, 'no Review IFC button on the Insert tab (Review retired, V334)');
 await page.evaluate(() => { window.__a3dColumnAt([5, 5], 0, 0.4, 0.4, 3); const o = window.__a3dState().objs; window.__a3dSelectFor([o[o.length - 1].id]); });
 await page.waitForTimeout(400);
 const walk0 = await page.evaluate(() => !!window.__a3dBimCraft && window.__a3dBimCraft.state().open);

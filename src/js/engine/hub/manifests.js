@@ -1,7 +1,7 @@
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
    ("app"), BimCraft ("bimcraft") or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
-   "building": the project's IFC building in the BIM mode; "review": IFC files open in That Open's Review; "any"), its
+   "building": the project's IFC building in the BIM mode; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
    plan-block-architecture.md lists them with the owner's decisions. */
 var HUB_MANIFESTS=[
@@ -16,7 +16,6 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'import.ifc',domain:'site',label:'Import IFC',cmd:'ifcin'},
   {block:'app',cap:'export.ifc',domain:'site',label:'Export IFC',cmd:'ifcout'},
   {block:'app',cap:'export.gltf',domain:'site',label:'Export glTF',cmd:'gltfout'},
-  {block:'app',cap:'ifc.read',domain:'any',label:'IFC reader (cc-ifc)'},
   /* __acad3dV327: the app's own building tools, in the building's domain, where BimCraft is the owner's choice (D2) */
   {block:'app',cap:'wall',domain:'building',label:'wall',act:'bim:wall'},
   {block:'app',cap:'door',domain:'building',label:'door',act:'bim:door'},
@@ -73,20 +72,13 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'export.gltf',domain:'building',label:'Export glTF',press:'[data-glb-export]'},
   {block:'bimcraft',cap:'pointcloud',domain:'building',label:'Point cloud',press:'[data-cloud-open]'},
   {block:'bimcraft',cap:'vr',domain:'building',label:'VR',press:'[data-xr-enter]'},
-  /* That Open: IFC files under review (Review), and the IFC reader of the app's import */
-  {block:'thatopen',cap:'review',domain:'review',label:'Review IFC',cmd:'review',ribbon:{tab:'a3dinsert',panel:'Review'}},
-  {block:'thatopen',cap:'measure.length',domain:'review',label:'Length',cmd:'review'},
-  {block:'thatopen',cap:'measure.area',domain:'review',label:'Area',cmd:'review'},
-  {block:'thatopen',cap:'section.plane',domain:'review',label:'Section plane',cmd:'review'},
-  {block:'thatopen',cap:'hide.isolate',domain:'review',label:'Hide, isolate',cmd:'review'},
-  {block:'thatopen',cap:'pointcloud',domain:'review',label:'Point cloud',cmd:'review'},
-  {block:'thatopen',cap:'splat',domain:'review',label:'Gaussian splat',cmd:'review'},
+  /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
-     building is BimCraft's, the site the app's, Review That Open's */
+     building is BimCraft's, the site the app's */
   'wall@building':'bimcraft','door@building':'bimcraft','window@building':'bimcraft','column@building':'bimcraft','floor@building':'bimcraft',
   'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
   'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft',

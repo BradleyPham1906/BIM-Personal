@@ -283,25 +283,5 @@ import { refreshTree } from '../sheets/presentation-panel.js';
      import so Make editable can rebuild the element as one of the app's own: its profile in plan (IFC's x and y, in
      metres), its foot and its height; a wall's centreline and thickness when its profile is a rectangle; whether an
      opening voids it (IfcRelVoidsElement). Elements the reader cannot follow (not a vertical extrusion) are left out. */
-  function bimIfcEditParams(text){
-    var byId=ifcTokenize(text),scale=ifcFindLengthScale(byId),R=ifcMakeResolver(byId),out={},voided={},k,e,res,prof,g,rec;
-    for(k in byId)if(byId.hasOwnProperty(k)){
-      e=byId[k];
-      if(e.type==='IFCRELVOIDSELEMENT'&&e.args[4]&&e.args[4].ref!==undefined)voided[e.args[4].ref]=1;
-    }
-    for(k in byId)if(byId.hasOwnProperty(k)){
-      e=byId[k];
-      if(e.type!=='IFCWALL'&&e.type!=='IFCWALLSTANDARDCASE'&&e.type!=='IFCSLAB')continue;
-      g=e.args[0];
-      if(typeof g!=='string'||!g)continue;
-      try{res=R.resolveVerticalExtrusion(parseInt(k,10));}catch(eR){res=null;}
-      if(!res||!res.ok||!res.profileXY)continue;
-      prof=res.profileXY.map(function(p){return [p[0]*scale,p[1]*scale];});
-      rec={kind:e.type==='IFCSLAB'?'floor':'wall',profile:prof,baseY:res.baseZ*scale,height:res.height*scale,voided:!!voided[k]};
-      if(rec.kind==='wall')rec.wall=bimTryRecoverWallFromRectProfile(prof,rec.baseY,rec.height);
-      out[g]=rec;
-    }
-    return out;
-  }
 
-export { bimIfcEditParams, bimImportIFC };
+export { bimImportIFC };

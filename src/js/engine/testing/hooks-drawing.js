@@ -58,23 +58,15 @@ import {
 import { bimImportDXF } from '../io/import-dxf.js';
 import { bimXrefList } from '../io/xref.js';
 import { A3D_OCCT, bimOcctIsSolid, bimOcctShapeOf } from '../solids/occt-adapter.js';
-import { bimIfcEditParams } from '../io/import-ifc.js';
 import {
   BIM_GLTF, bimGltfArrays, bimGltfElements, bimGltfExportBytes, bimGltfFeatureEdges, bimGltfGather,
   bimGltfHex, bimGltfImportBuffer, bimGltfParts, bimGltfWeld, bimGltfWhy
 } from '../io/gltf.js';
-import {
-  BIM_IFC, bimIfcClass, bimIfcContainers, bimIfcEngineUse, bimIfcHex, bimIfcImportBuffer, bimIfcMeshParts,
-  bimIfcPropsHtml, bimIfcRead, bimIfcSet, bimIfcSources, bimIfcStoreys, bimIfcVal
-} from '../io/ifc-full.js';
-import { bimIfcEdBox, bimIfcEdSame, bimIfcEditPlan, bimIfcMakeEditable } from '../io/ifc-editable.js';
-import { BIM_IFC_SAVE } from '../io/ifc-save.js';
-import { A3D_IFCOS, bimIfcExportText } from '../io/ifcos-worker.js';
+import { BIM_IFC, bimIfcClass, bimIfcImportBuffer, bimIfcPropsHtml } from '../io/ifc-full.js';
 import { bimTorCompare, bimTorGuidValid } from '../io/ifc-review.js';
 import { A3D_TOE, bimToeLoad, bimToeRead } from '../io/thatopen-runtime.js';
-import { A3D_RVW } from '../io/thatopen-review.js';
 import {
-  A3D_BCA, bimCraftAppBring, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend
+  A3D_BCA, bimCraftAppBring, bimCraftAppIfcText, bimCraftAppLoad, bimCraftAppPut, bimCraftAppSend
 } from '../bim/bimcraft-app.js';
 import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
@@ -422,30 +414,17 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dRvMap={layout:bimRvMapLayout,uv:bimRvMapUV,frame:bimRvMapFrame,flat:bimRvMapFlatItem,drape:bimRvMapDrape,
     canvas:bimRvMapCanvas,tilesSig:bimRvMapTilesSig,plan:bimRvPlan,build:bimRvBuild,meshData:bimTerrainMeshData,drapeTiles:bimDrapeTiles,
     corners:bimMapTileCorners,tileUrl:bimMapTileUrl};
-  /* __acad3dV177: the model as the data Save as IFC hands IfcOpenShell (io/ifc-save.js) */
-  window.__a3dIfcSave=BIM_IFC_SAVE;
-  window.__acad3dV177='ifcout,ifcos,ifcsave,ifcedit';
-  window.__a3dIfcExport=function(){return bimIfcExportText();};
-  window.__a3dIfcEdit={params:bimIfcEditParams,plan:bimIfcEditPlan,make:function(id){var n=bimIfcMakeEditable(id);return n?n.id:null;},box:bimIfcEdBox,same:bimIfcEdSame,
-    /* the imported walls and floors, each with why it cannot be made editable ('' when it can) */
-    list:function(){return A3D.objs.filter(function(o){return o.bim&&o.bim.imported&&(o.bim.type==='wall'||o.bim.type==='floor');})
-      .map(function(o){var P=bimIfcEditPlan(o);return {id:o.id,name:o.name,type:o.bim.type,guid:o.bim.guid,why:P.why||''};});},
-    info:function(id){var o=objById(id),b=o&&o.bim;return b?{name:o.name,layer:o.layer,type:b.type,imported:!!b.imported,guid:b.guid,
-      centerline:b.centerline||null,profile:b.profile||null,thickness:b.thickness,box:bimIfcEdBox(o.mesh)}:null;},
-    byGuid:function(g){for(var i=0;i<A3D.objs.length;i++)if(A3D.objs[i].bim&&A3D.objs[i].bim.guid===g)return A3D.objs[i].id;return null;},
-    count:function(){return A3D.objs.length;}};
-  window.__a3dIfcos=function(){return {st:A3D_IFCOS.st,err:A3D_IFCOS.err,version:A3D_IFCOS.version,ms:A3D_IFCOS.ms};};
+  /* __acad3dV177, __acad3dV334: IFCOUT, the project's building as BimCraft wrote it, with the site's place */
+  window.__acad3dV334='ifcout,thatopenonly,manifold';
+  window.__a3dIfcExport=function(){return bimCraftAppIfcText();};
   /* __acad3dV197: colours by surface kind */
   window.__acad3dV197='colours,study,natural,roofrows,kinds';
   window.__a3dKinds={pal:BIM_SK_PAL,key:bimSkKey,col:bimSkCol,roofy:bimSkRoofy,set:bimSkSet,palette:bimSkPalette,
     sync:bimSceneSync,scene:function(){return A3D_SCENE;}};
   /* __acad3dV196: full IFC import */
-  window.__acad3dV196='ifcin,ccifc,manifold,openings,storeys,psets,ifcclasslayers';
+  window.__acad3dV196='ifcin,openings,storeys,psets,ifcclasslayers';
   /* __acad3dV206: That Open, its reader and which engine the import uses first (docs/research/experiments/thatopen/e03) */
-  window.__acad3dV206='thatopen,toeread,toeengine,review';
-  window.__a3dReview=function(){return A3D_RVW;};
-  /* __acad3dV308: Design (bim/bimcraft-design.js) */
-  window.__acad3dV308='design,bimcraft,planview,drawingset';
+  window.__acad3dV206='thatopen,toeread';
   /* __acad3dV311: the building, BimCraft's IFC model in the project (bim/bim-model.js) */
   window.__acad3dV311='building,bimmodel,b1';
   window.__a3dBuilding={state:function(){
@@ -457,7 +436,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV309: BimCraft whole (bim/bimcraft-app.js) */
   window.__acad3dV309='bimcraft,edition,handoff';
   window.__a3dBimCraft={state:function(){return A3D_BCA;},send:bimCraftAppSend,bring:bimCraftAppBring,put:bimCraftAppPut,load:bimCraftAppLoad};
-  window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},use:bimIfcEngineUse,
+  window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */
     levels:function(){return A3D.levels.filter(function(l){return /\(IFC\)$/.test(l.name);}).map(function(l){return {name:l.name,elev:Math.round(l.elev*1000)/1000};});},
@@ -478,8 +457,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       return {byClass:by,cols:cols,guids:g,bad:bad,psets:ps,storeys:Object.keys(st).length,tris:tri,
         box:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]].map(function(x){return Math.round(x*1000)/1000;}),min:mn};
     }};
-  window.__a3dIfc={importBuffer:bimIfcImportBuffer,read:bimIfcRead,meshParts:bimIfcMeshParts,storeys:bimIfcStoreys,containers:bimIfcContainers,
-    set:bimIfcSet,val:bimIfcVal,cls:bimIfcClass,hex:bimIfcHex,sources:bimIfcSources,propsHtml:bimIfcPropsHtml,limits:BIM_IFC};
+  window.__a3dIfc={importBuffer:bimIfcImportBuffer,cls:bimIfcClass,propsHtml:bimIfcPropsHtml,limits:BIM_IFC};
   /* __acad3dV195: glTF in and out */
   window.__acad3dV195='gltfin,gltfout,draco,meshopt,featureedges,assets';
   window.__a3dGltf={importBuffer:bimGltfImportBuffer,exportBytes:bimGltfExportBytes,weld:bimGltfWeld,edges:bimGltfFeatureEdges,

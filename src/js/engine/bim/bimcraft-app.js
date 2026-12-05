@@ -1,10 +1,10 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
+import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLbBase } from '../ladybug/runtime.js';
-import { bimIfcExportText } from '../io/ifcos-worker.js';
 import { bimMirStart, bimMirStop } from './bim-mirror.js';
-import { bimBldBytes, bimBldCommit } from './bim-model.js';
+import { bimBldBytes, bimBldCommit, bimBldValid } from './bim-model.js';
 import { bimMapOrigin } from '../map/map-tiles.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { bimRibMode } from '../ui/ribbon.js';
@@ -15,7 +15,7 @@ import { hubEmit } from '../hub/hub.js';
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
    the other languages (runtime/bimcraft-app/0.11.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
    app's own origin: every one of its tools, panels and add-ons, as BimCraft ships them.
-   - Send our model: the model as IFC (bimIfcExportText) handed to BimCraft by its own protocol (handoff.js: IndexedDB
+   - Send our model: the project's building as IFC (V334: the building only) handed to BimCraft by its own protocol (handoff.js: IndexedDB
      "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
    - Bring into our model: BimCraft's own Save as IFC, caught as it downloads, brought in by the app's IFC import; a
      second bring replaces the first (the elements keep their file's name, bim.file).
@@ -134,6 +134,22 @@ function bimCraftAppPress(sel){
   if(b){b.click();return true;}
   return false;
 }
+/* __acad3dV334: IFCOUT -- the project's building as BimCraft wrote it, with the site's place as BimCraft is sent it
+   (V329). IfcOpenShell, which wrote the app's own model as IFC, is retired (plan-building-handover.md). */
+function bimCraftAppIfcText(){
+  var b=A3D.bimModel,org;
+  if(!bimBldValid(b))return null;
+  org=bimMapOrigin();
+  return org?bimCraftAppSiteGeo(b.ifc,org.lat,org.lon):b.ifc;
+}
+function bimIfcExport(){
+  var text=bimCraftAppIfcText(),name;
+  if(text==null){a3dToast('No building to save yet: draw it in the BIM mode, then IFCOUT saves it as IFC');bimShellSetTab('bimcraft');return {error:'no building'};}
+  name=bimFileStem()+'.ifc';
+  bimTriggerDownload(text,name,'application/x-step');
+  a3dToast('Saved '+name+': the building, '+Math.max(1,Math.round(text.length/1024))+' KB');
+  return {text:text,name:name};
+}
 /* BimCraft's Save as IFC downloads through a link it adds to its page (host.js download): caught here when Bring asked */
 function bimCraftAppWatch(){
   var D=A3D_BCA,doc;
@@ -152,15 +168,16 @@ function bimCraftAppWatch(){
 }
 function bimCraftAppSend(){
   var D=A3D_BCA;
-  /* __acad3dV311: the project's building when it has one (bim/bim-model.js), as it is; else the model written as IFC */
-  var built=bimBldBytes()?Promise.resolve({text:A3D.bimModel.ifc,written:'the building',name:A3D.bimModel.name}):null;
-  if(!built)bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
-  return (built||bimIfcExportText()).then(function(R){
-    var org=bimMapOrigin(),text=org?bimCraftAppSiteGeo(R.text,org.lat,org.lon):R.text;   /* __acad3dV329 */
+  /* __acad3dV311: the project's building (bim/bim-model.js), as it is, with the site's place (V329). __acad3dV334: with no
+     building, the BIM mode opens empty to draw one (the app's own model is no longer written as IFC: IfcOpenShell retired) */
+  var text=bimCraftAppIfcText();
+  if(text==null){bimCraftAppStatus('No building yet: draw it here, then Apply brings it into our model');bimCraftAppLoad('');return Promise.resolve(0);}
+  var R={text:text,written:'the building',name:A3D.bimModel.name};
+  return Promise.resolve(R).then(function(R){
     var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
-    D.rev=built?A3D.bimModel.rev:null;   /* __acad3dV315: the revision of the building now open in BIM */
+    D.rev=A3D.bimModel.rev;   /* __acad3dV315: the revision of the building now open in BIM */
     return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+(typeof R.written==='number'?' elements':'')+')...');bimCraftAppLoad(id);return R.written;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be loaded: '+s);console.warn('[BIM] BIM mode: load',e);return 0;});
 }
@@ -358,6 +375,7 @@ function bimCraftAppPanelsOff(){
 }
 
 export {
-  A3D_BCA, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppLoad, bimCraftAppPalette,
-  bimCraftAppPress, bimCraftAppPut, bimCraftAppSend, bimCraftAppTab
+  A3D_BCA, BIM_CRAFT_APP, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppIfcText,
+  bimCraftAppLoad, bimCraftAppPalette, bimCraftAppPress, bimCraftAppPut, bimCraftAppSend, bimCraftAppTab,
+  bimIfcExport
 };

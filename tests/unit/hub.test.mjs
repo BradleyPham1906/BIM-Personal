@@ -44,7 +44,10 @@ test('D2: the app\'s building tools in the building domain go to BimCraft; site 
   for (const c of ['walk', 'render', 'measure.length']) assert.equal(E.hubPick(M, W, c, 'site'), 'app', c);
   // V331 (the owner, 2026-12-05): walls, grids and rooms are BimCraft's everywhere; the app no longer provides them on the site
   for (const c of ['wall', 'grid', 'room', 'room.tag']) assert.ok(!M.some((x) => x.block === 'app' && x.cap === c && x.domain === 'site'), c);
-  assert.equal(E.hubPick(M, W, 'review', 'review'), 'thatopen');
+  // V334 (the owner, 2026-12-05): That Open's Review is retired; That Open is only the reader behind Import IFC
+  assert.ok(!M.some((x) => x.domain === 'review'), 'no Review domain');
+  assert.deepEqual(M.filter((x) => x.block === 'thatopen').map((x) => x.cap), ['ifc.read']);
+  assert.ok(!M.some((x) => x.block === 'app' && x.cap === 'ifc.read'), 'cc-ifc retired');
   for (const m of M.filter((x) => x.block === 'bimcraft' && x.domain === 'building')) assert.ok(m.press, m.cap + ' can be pressed');
 });
 

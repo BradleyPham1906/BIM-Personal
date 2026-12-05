@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const NAMES = ["bimTorMesh", "bimTorGuidValid", "bimTorGuidFromHex", "bimTorGuidToHex", "bimTorCompare", "bimTorArea", "bimTorClip"];
+const NAMES = ["bimTorMesh", "bimTorGuidValid", "bimTorGuidFromHex", "bimTorGuidToHex", "bimTorCompare"];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/io/ifc-review.js'), 'utf8');
   if (process.env.V206_REF) src += fs.readFileSync(process.env.V206_REF, 'utf8');
@@ -50,13 +50,4 @@ test('WO-04 and back: the GUID to hex', () => {
 test('WO-05 two imports compared class by class (That Open against V196)', () => {
   assert.deepEqual(fn('bimTorCompare')({ IfcWall: 4, IfcSlab: 2, IfcDoor: 1 }, { IfcWall: 4, IfcSlab: 3, IfcWindow: 2 }),
     { same: ['IfcWall'], diff: [{ cls: 'IfcDoor', a: 1, b: 0 }, { cls: 'IfcSlab', a: 2, b: 3 }, { cls: 'IfcWindow', a: 0, b: 2 }] });
-});
-test('WO-06 a planar polygon\'s area in 3D', () => {
-  near(fn('bimTorArea')([[0, 0, 0], [4, 0, 0], [4, 3, 3], [0, 3, 3]]), 4 * Math.hypot(3, 3), 1e-12);
-  assert.equal(fn('bimTorArea')([]), 0);
-});
-test('WO-07 which side of a clipping plane', () => {
-  const pl = { p: [0, 1, 0], n: [0, 1, 0] };
-  assert.equal(fn('bimTorClip')([5, 2, 5], pl), true);
-  assert.equal(fn('bimTorClip')([5, 1, 5], pl), false, 'on the plane is kept');
 });

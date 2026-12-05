@@ -16,13 +16,14 @@ import { bimRvLoad } from '../render/rendered-view.js';
    Two things make it work from file:// (e01, e02): web-ifc's wasm is carried in a script and handed to web-ifc by a
    fetch wrapper that answers only its address, and the fragments worker is made a classic worker by the library's own
    toClassicWorker(). This file is the only meeting point with the library: its loader, and the reader that turns an
-   IFC file into the import's data (the same shape as io/ifc-full.js's bimIfcRead). */
+   IFC file into the import's data (the shape io/ifc-full.js's import takes). */
 var BIM_TOE={ver:'3.6.0',dir:'thatopen/3.6.0/',wasmUrl:'https://bim-webifc.invalid/web-ifc.wasm',
   files:[
     {f:'bim-webifc.min.js',g:'BIMWEBIFC',sri:'sha256-jPwIk5HMlzhh1FxocntXSeMsiGlayJLI4wkNciONruc='},
     {f:'bim-webifc-wasm.js',g:'BIMWEBIFC_WASM',sri:'sha256-zDTtyg+u6dPpEVwZIqLuin3WgBA0eBNNuw7fEZPUzzw='},
     {f:'bim-thatopen.min.js',g:'BIMTOE',sri:'sha256-rlUUbmfgn92nB0Pa3+1z3d5NFZCw29kRRN9ncxFstC4='}],
-  /* potree-core (MIT) is its own file, fetched only when the Review view opens a point cloud (the owner, 2026-11-28) */
+  /* potree-core (MIT) is its own file of That Open's build (tools/thatopen); V334: no longer fetched, as the Review view
+     that opened point clouds is retired; pinned still, as the build makes it */
   potree:{f:'bim-potree.min.js',g:'BIMPOTREE',sri:'sha256-mPozL+T+TlikTDIXEauWsHgpJIn/gJiKkdFZpXUWdXw='},
   maxTris:1500000,chunk:400,
   /* as V196: spaces are rooms, not solids (web-ifc and cc-ifc leave them out too); the facility parts are added */
@@ -86,8 +87,6 @@ function bimToeLoad(){
   }).then(null,function(e){R.st='failed';R.err=String(e&&e.message||e);R.load=null;throw e;});
   return R.load;
 }
-/* potree-core, after That Open: a promise of BIMPOTREE */
-function bimToePotreeLoad(){return bimToeLoad().then(function(){return bimToeScript(BIM_TOE.potree);});}
 /* a That Open session: components with a fragments manager on the classic worker, and an IFC loader that never fetches
    (its wasm comes through the shim). Each caller disposes its own (components.dispose()) */
 function bimToeSession(L){
@@ -117,7 +116,7 @@ function bimToeChunks(ids,fn){
   }
   return next();
 }
-/* the IFC file read through That Open, as io/ifc-full.js's bimIfcRead gives it: {parts: [{id, type, guid, name, col,
+/* the IFC file read through That Open, as io/ifc-full.js's import takes it: {parts: [{id, type, guid, name, col,
    opacity, mesh, psets}], storeys: [{id, name, elev}], holder, tris, cut, skipped, notes, booleans, schema, coord}.
    Meshes in metres, +Y up, moved near the origin as web-ifc's COORDINATE_TO_ORIGIN does; coord's translation is the
    shift from the file's frame, as cc-ifc's coordination matrix (e02: equal to it in meaning, by measurement) */
@@ -210,4 +209,4 @@ function bimToeClassLists(){
   A3D_TOE.names=out;
   return out;
 }
-export { A3D_TOE, BIM_TOE, bimToeClassLists, bimToeImporterSetup, bimToeLoad, bimToePotreeLoad, bimToeRead };
+export { A3D_TOE, bimToeLoad, bimToeRead };
