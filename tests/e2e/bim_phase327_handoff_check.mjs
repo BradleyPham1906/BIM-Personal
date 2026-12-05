@@ -41,7 +41,7 @@ await page.click('#a3d-ribbon [data-ribtab="arch"]').catch(() => {});
 await page.evaluate(() => { window.__hubRan = []; });
 await page.click('#a3d-ribbon [data-ribact="bim:wall"]');
 await page.waitForFunction(() => window.__a3dBimCraft.state().ready, null, { timeout: 60000 });
-const fr = () => page.frames().find((x) => /bimcraft-app\/0\.11\.0\//.test(x.url()));
+const fr = () => page.frames().find((x) => /bimcraft-app\/[0-9.]+\//.test(x.url()));
 await page.waitForTimeout(3000);
 const st = await page.evaluate(() => ({ open: window.__a3dBimCraft.state().open, tab: document.getElementById('a3d-shell').getAttribute('data-tab') }));
 const pressed = await fr().evaluate(() => { const b = document.querySelector('[data-ws-command="wall"]'); return b && (b.getAttribute('aria-pressed') === 'true' || /wall/i.test((document.querySelector('.ws-options') || {}).textContent || '')); });

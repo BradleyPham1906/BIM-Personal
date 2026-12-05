@@ -6,8 +6,8 @@ const E = loadEngine();
 
 test('the edition opens only over http(s), under the runtime, with the handoff id', () => {
   assert.strictEqual(E.bimCraftAppUrl('file:', 'https://x/runtime/', ''), null);
-  assert.strictEqual(E.bimCraftAppUrl('http:', 'http://h/runtime/', ''), 'http://h/runtime/bimcraft-app/0.11.0/index.html');
-  assert.strictEqual(E.bimCraftAppUrl('https:', 'https://h/r/', 'abc'), 'https://h/r/bimcraft-app/0.11.0/index.html?handoff=abc');
+  assert.strictEqual(E.bimCraftAppUrl('http:', 'http://h/runtime/', ''), 'http://h/runtime/bimcraft-app/0.12.1/index.html');
+  assert.strictEqual(E.bimCraftAppUrl('https:', 'https://h/r/', 'abc'), 'https://h/r/bimcraft-app/0.12.1/index.html?handoff=abc');
 });
 test('the handoff id is a version-4 UUID that handoff.js accepts', () => {
   const id = E.bimCraftAppId([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255]);

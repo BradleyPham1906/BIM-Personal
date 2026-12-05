@@ -1,5 +1,5 @@
 /* bim_phase309_bimcraft_check.mjs -- V309's browser check: BIMCRAFT (bim/bimcraft-app.js), BimCraft's whole browser edition
-   (runtime/bimcraft-app/0.11.0) in a frame on the app's origin, driven through the page as a person would.
+   (runtime/bimcraft-app/0.12.1) in a frame on the app's origin, driven through the page as a person would.
      node tests/e2e/bim_phase309_bimcraft_check.mjs [http|file] [screenshot dir]
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
@@ -42,7 +42,7 @@ if (mode === 'file') {
     return { rail: Math.round(r.right), left: Math.round(f.left), top: Math.round(f.top), on: b.classList.contains('active'), palette: !!document.querySelector('.a3d-tpal') && getComputedStyle(document.querySelector('.a3d-tpal')).display }; });
   ck(side.on && side.left >= side.rail && side.top > 0 && side.palette !== 'flex', 'the BimCraft tab on the rail opens it beside the rail, the rail and top bar still there, the tool palette hidden (' + JSON.stringify(side) + ')');
   await page.waitForFunction(() => window.__a3dBimCraft.state().ready, null, { timeout: 60000 });
-  const fr = () => page.frames().find((x) => /bimcraft-app\/0\.11\.0\//.test(x.url()));
+  const fr = () => page.frames().find((x) => /bimcraft-app\/[0-9.]+\//.test(x.url()));
   await fr().waitForSelector('[data-save]', { state: 'attached', timeout: 60000 });
   const ui = await fr().evaluate(() => ({ title: document.title, tools: document.querySelectorAll('[data-mtool]').length, buttons: document.querySelectorAll('button').length }));
   ck(/World BIM Platform/.test(ui.title) && ui.tools >= 10, 'the BIM tools open in the frame on the app\'s origin, under the app\'s name (' + JSON.stringify(ui) + ')');
