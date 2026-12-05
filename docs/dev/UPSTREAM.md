@@ -8,7 +8,7 @@ codes on their repos? like BIMcraft and that open they work on it all the time".
 The app never fetches an upstream at run time: each one is a pinned copy under `runtime/`, checked by size and SHA-256
 (`runtime/MANIFEST.json`, `tools/check_runtime.py`). So an upstream release changes nothing until someone takes it.
 That is on purpose: the app talks to these libraries through adapters (the BIM mode's panel mirror reads BimCraft's
-markup, Design calls BimCraft's `model-ops`, Review calls That Open's API), and a new release can rename any of them.
+markup, the building is drawn by BimCraft's core, Import IFC calls That Open's API), and a new release can rename any of them.
 
 Since V329 (the owner, 2026-12-05: "i want everything automatic. im too lazy to update and click") all of it is
 automatic. Every day `.github/workflows/upstream.yml`:
@@ -32,8 +32,8 @@ the workflow runs the same checks itself, and more.
 
 | Upstream | Where pinned | What runs it |
 |---|---|---|
-| That Open (`@thatopen/components`, `-front`, `fragments`), web-ifc, camera-controls, potree-core | `tools/thatopen/package.json` and `PINS` in `build_thatopen.mjs` | Review view, IFC import |
-| three.js | the same two places, and `tools/three/package.json` | the rendered view, Review |
+| That Open (`@thatopen/components`, `-front`, `fragments`), web-ifc, camera-controls, potree-core | `tools/thatopen/package.json` and `PINS` in `build_thatopen.mjs` | IFC import (Review retired in V334) |
+| three.js | the same two places, and `tools/three/package.json` | the rendered view |
 | BimCraft browser edition | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/bimcraft/copy_edition.py` | the BIM mode |
 | BimCraft source core | `REV` in `tools/bimcraft/roots.mjs` | Design's tools on the building |
 

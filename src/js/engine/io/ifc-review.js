@@ -28,8 +28,6 @@ function bimTorGuidToHex(g){
   return out;
 }
 function bimTorCompare(a,b){var C={};for(var cls in a)C[cls]=true;for(var cls in b)C[cls]=true;var S=[];for(var cls in C)S.push(cls);S.sort();var same=[],diff=[];for(var i=0;i<S.length;i++){var cls=S[i],ca=a[cls]||0,cb=b[cls]||0;if(ca===cb)same.push(cls);else diff.push({cls:cls,a:ca,b:cb})}return{same:same,diff:diff}}
-function bimTorArea(pts){if(pts.length===0)return 0;var Nx=0,Ny=0,Nz=0,n=pts.length;for(var i=0;i<n;i++){var j=(i+1)%n,xi=pts[i][0],yi=pts[i][1],zi=pts[i][2],xj=pts[j][0],yj=pts[j][1],zj=pts[j][2];Nx+=yi*zj-zi*yj;Ny+=zi*xj-xi*zj;Nz+=xi*yj-yi*xj}return 0.5*Math.sqrt(Nx*Nx+Ny*Ny+Nz*Nz)}
-function bimTorClip(p,plane){var dp=(p[0]-plane.p[0])*plane.n[0]+(p[1]-plane.p[1])*plane.n[1]+(p[2]-plane.p[2])*plane.n[2];return dp>1e-9}
 
 /* ---- __acad3dV206 WO-09 (Claude): That Open's data as the import's (docs/research/experiments/thatopen/e02) ----
    That Open's values come as {value, type}; its geometry as parts already +Y up in metres, each with a 4x4 transform
@@ -187,21 +185,6 @@ function bimToeLook(defs){
    a last one (storey null) for what no storey holds; spatial elements themselves are not listed */
 var BIM_TOE_SPATIAL={IFCPROJECT:1,IFCSITE:1,IFCBUILDING:1,IFCBUILDINGSTOREY:1,IFCFACILITY:1,IFCFACILITYPART:1,IFCBRIDGE:1,
   IFCROAD:1,IFCRAILWAY:1,IFCMARINEFACILITY:1};
-function bimToeStoreyClasses(root){
-  var T=bimToeTree(root),rows=[],at={},id,c,r,i;
-  for(i=0;i<T.storeys.length;i++){at[T.storeys[i]]=rows.length;rows.push({storey:T.storeys[i],classes:{}});}
-  var rest={storey:null,classes:{}};
-  for(id in T.cats){
-    if(!T.cats.hasOwnProperty(id))continue;
-    c=T.cats[id];if(!c||BIM_TOE_SPATIAL[c])continue;
-    r=T.holder[id]!=null&&at.hasOwnProperty(T.holder[id])?rows[at[T.holder[id]]]:rest;
-    (r.classes[c]||(r.classes[c]=[])).push(+id);
-  }
-  for(i=0;i<rows.length;i++)for(c in rows[i].classes)if(rows[i].classes.hasOwnProperty(c))rows[i].classes[c].sort(function(a,b){return a-b;});
-  for(c in rest.classes)if(rest.classes.hasOwnProperty(c))rest.classes[c].sort(function(a,b){return a-b;});
-  for(c in rest.classes)if(rest.classes.hasOwnProperty(c)){rows.push(rest);break;}
-  return rows;
-}
 /* the schema's spelling of a class That Open names in capitals (IFCWALLSTANDARDCASE -> IfcWallStandardCase), from lists
    of class names (web-ifc's IFC4X3, IFC4 and IFC2X3 namespaces, newest first); a guess from the capitals if none has it */
 function bimToeClassName(up,lists){
@@ -213,22 +196,9 @@ function bimToeClassName(up,lists){
 /* an HTTP Range header ("bytes=a-b", b inclusive, or "bytes=a-") as {start, end} with end exclusive, clamped to a file
    of size bytes; null for none or one that cannot be served. For the Review view's point clouds read from local files
    (potree-core asks for byte ranges of octree.bin and hierarchy.bin) */
-function bimToeRange(header,size){
-  var m=/^\s*bytes\s*=\s*(\d+)\s*-\s*(\d*)\s*$/.exec(String(header||'')),n=Math.max(0,Math.floor(+size||0)),a,b;
-  if(!m)return null;
-  a=parseInt(m[1],10);b=m[2]===''?n:Math.min(n,parseInt(m[2],10)+1);
-  if(a>=n||b<=a)return null;
-  return {start:a,end:b};
-}
 /* a Potree 2.0 cloud's files that are not among the names chosen (only the base names count) */
 var BIM_TOE_POTREE=['metadata.json','hierarchy.bin','octree.bin'];
-function bimToePotreeMissing(names){
-  var have={},i,n;
-  for(i=0;i<(names||[]).length;i++){n=String(names[i]||'').split(/[\\\/]/).pop();have[n]=true;}
-  return BIM_TOE_POTREE.filter(function(f){return !have[f];});
-}
 export {
-  bimToeClassName, bimToeLook, bimToeMesh, bimToePartsLook, bimToePotreeMissing, bimToeRange, bimToeRaw,
-  bimToeSets, bimToeStoreyClasses, bimToeTree, bimToeUnit, bimToeVal, bimTorArea, bimTorClip, bimTorCompare,
-  bimTorGuidValid
+  bimToeClassName, bimToeLook, bimToeMesh, bimToePartsLook, bimToeRaw, bimToeSets, bimToeTree, bimToeUnit,
+  bimToeVal, bimTorCompare, bimTorGuidValid
 };

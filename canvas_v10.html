@@ -1459,7 +1459,8 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
   .a3d-walking .a3d-walkbar{top:6px;gap:4px;padding:4px;max-width:calc(100% - 32px);flex-wrap:wrap;justify-content:center}
   .a3d-walkbar button{font-size:12px;padding:7px 9px}
 }
-/* __acad3dV206: the Review view (io/thatopen-review.js): That Open's world over the app, with its bar, tree and data */
+/* __acad3dV206: the Review view's frame, bar and status line. V334: Review is retired (plan-building-handover.md); the
+   BIM mode (bim/bimcraft-app.js) keeps using the frame (a3d-review), its bar and its status line */
 .a3d-review{position:fixed;inset:0;z-index:30000;display:flex;flex-direction:column;background:var(--bg,#191919);color:var(--text,#fff);
   font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
 .a3d-rvw-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;border-bottom:1px solid rgba(128,128,128,.3)}
@@ -1467,30 +1468,9 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
   padding:6px 11px;min-height:32px;cursor:pointer;white-space:nowrap}
 .a3d-rvw-bar button:hover{background:rgba(128,128,128,.15)}
 .a3d-rvw-bar button.on{background:#3a6fd8;border-color:#3a6fd8;color:#fff}
-.a3d-rvw-bar .a3d-rvw-close{margin-left:auto}
-.a3d-rvw-main{flex:1;display:flex;min-height:0;overflow:hidden}
-.a3d-rvw-view{position:relative;flex:1;min-width:0;outline:none;touch-action:none;background:#e9ebee}
-body:not(.light-theme) .a3d-rvw-view{background:#2a2d31}
-.a3d-rvw-view canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
-.a3d-rvw-side{width:320px;max-width:40%;overflow:auto;border-left:1px solid rgba(128,128,128,.3);padding:8px 12px}
-.a3d-rvw-side details{margin:2px 0}
-.a3d-rvw-side summary{cursor:pointer;padding:3px 0}
-.a3d-rvw-side ul{list-style:none;margin:0;padding:0 0 0 18px}
-.a3d-rvw-side li{display:flex;align-items:center;gap:4px}
-.a3d-rvw-side li button{font:inherit;color:inherit;background:none;border:0;padding:3px 2px;cursor:pointer;text-align:left;flex:1}
-.a3d-rvw-side li button:hover{text-decoration:underline}
-.a3d-rvw-side li span{opacity:.6}
-.a3d-rvw-props h4{margin:12px 0 6px;font-size:14px}
-.a3d-rvw-props table{width:100%;border-collapse:collapse;font-size:12px}
-.a3d-rvw-props th{text-align:left;font-weight:500;opacity:.7;padding:2px 8px 2px 0;vertical-align:top;width:42%;word-break:break-word}
-.a3d-rvw-props td{padding:2px 0;word-break:break-word}
-.a3d-rvw-hint{opacity:.7}
 .a3d-rvw-status{padding:6px 16px;border-top:1px solid rgba(128,128,128,.3);font-size:12px;opacity:.85;min-height:18px}
 @media (pointer:coarse){.a3d-rvw-bar button{min-height:40px;padding:8px 12px}}
-/* phone and narrow tablet: the tree and data under the view */
 @media (max-width:760px){
-  .a3d-rvw-main{flex-direction:column}
-  .a3d-rvw-side{width:auto;max-width:none;max-height:38%;border-left:0;border-top:1px solid rgba(128,128,128,.3)}
   .a3d-rvw-bar{gap:4px;padding:6px 16px}
   .a3d-rvw-bar button{font-size:12px;padding:7px 9px}
 }
@@ -2262,13 +2242,13 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['CITYJSONOUT',['EXPORTCITYJSON','CITYJSON'],'cityjsonout','Export the buildings as CityJSON 2.0, in the site\'s UTM zone'],
     ['CITYJSONIN',['IMPORTCITYJSON'],'cityjsonin','Import a CityJSON file\'s buildings, placed by their UTM coordinates'],
     ['IFCIN',['IMPORTIFC','IFC','OPENIFC'],'ifcin','Open an IFC model (IFC2x3, IFC4, IFC4.3): every element in its colour with its openings, on layers by class, its storeys as levels and its property sets in Properties'],   /* __acad3dV196 */
-    ['REVIEW',['IFCREVIEW','REVIEWIFC','VIEWIFC'],'review','Review IFC models with That Open, without importing them: several files at once, select for IFC data, section planes, length and area, hide and isolate, storeys and classes, then Import'],   /* __acad3dV206 */
+    ['REVIEW',['IFCREVIEW','REVIEWIFC','VIEWIFC'],'review','Open the BIM mode, where IFC files are opened to look at: select, section, measure, hide and isolate'],   /* __acad3dV334 */
     ['DESIGN',['BIMDESIGN','BUILDING'],'design','Design a building with typed compound walls, doors and windows by type, floors, ceilings, roofs, rooms and section lines on a live plan with door swings; make the drawing set (plans, elevations, sections, schedules) as a PDF; send it to the model'],   /* __acad3dV308 */
     ['BIMMODE',['BIMCRAFT','BIMAPP','PRODUCTION'],'bimcraft','BIM mode: production design and documentation (walls by type, curtain walls, stairs, families, phases, grids, sheets, schedules, clash, structure, MEP, energy); load our model into it as IFC and apply its model back'],   /* __acad3dV309; __acad3dV310: our own name */
     ['GLTFIN',['IMPORTGLTF','GLB','GLTF','IMPORTGLB'],'gltfin','Open a glTF or GLB model: its meshes as solids by material, on a layer named after the file, and kept in Assets as a block'],   /* __acad3dV195 */
     ['GLTFOUT',['EXPORTGLTF','EXPORTGLB'],'gltfout','Export the model shown as a .glb, an element a mesh under a node for its layer, for Blender, SketchUp, game engines and headsets'],
     ['EXPORTDWG',['DWGOUT','SAVEDWG'],'dwgout','Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg'],   /* __acad3dV252 */
-    ['IFCOUT',['EXPORTIFC','SAVEIFC','SAVEASIFC'],'ifcout','Export the model shown as an IFC4 file through IfcOpenShell: levels as storeys, walls, floors, doors, windows and columns as IFC elements, everything else with its shape and class'],   /* __acad3dV177 */
+    ['IFCOUT',['EXPORTIFC','SAVEIFC','SAVEASIFC'],'ifcout','Save the project\'s building as an IFC file, as the BIM mode wrote it, with the site\'s place'],   /* __acad3dV177; __acad3dV334 */
     ['SKPIN',['IMPORTSKP','SKETCHUP'],'skpin','Open a SketchUp file: its faces as solids, its tags as layers, its components as blocks'],   /* __acad3dV163 */
     /* __acad3dV134: data layers */
     ['FINDDATA',['OPENDATA','PORTAL'],'finddata','Find open data: search a US city, county, state or federal portal and add what it holds as a data layer'],   /* __acad3dV135 */
@@ -42019,26 +41999,6 @@ function bimGenLots(frontage, target) {
      import so Make editable can rebuild the element as one of the app's own: its profile in plan (IFC's x and y, in
      metres), its foot and its height; a wall's centreline and thickness when its profile is a rectangle; whether an
      opening voids it (IfcRelVoidsElement). Elements the reader cannot follow (not a vertical extrusion) are left out. */
-  function bimIfcEditParams(text){
-    var byId=ifcTokenize(text),scale=ifcFindLengthScale(byId),R=ifcMakeResolver(byId),out={},voided={},k,e,res,prof,g,rec;
-    for(k in byId)if(byId.hasOwnProperty(k)){
-      e=byId[k];
-      if(e.type==='IFCRELVOIDSELEMENT'&&e.args[4]&&e.args[4].ref!==undefined)voided[e.args[4].ref]=1;
-    }
-    for(k in byId)if(byId.hasOwnProperty(k)){
-      e=byId[k];
-      if(e.type!=='IFCWALL'&&e.type!=='IFCWALLSTANDARDCASE'&&e.type!=='IFCSLAB')continue;
-      g=e.args[0];
-      if(typeof g!=='string'||!g)continue;
-      try{res=R.resolveVerticalExtrusion(parseInt(k,10));}catch(eR){res=null;}
-      if(!res||!res.ok||!res.profileXY)continue;
-      prof=res.profileXY.map(function(p){return [p[0]*scale,p[1]*scale];});
-      rec={kind:e.type==='IFCSLAB'?'floor':'wall',profile:prof,baseY:res.baseZ*scale,height:res.height*scale,voided:!!voided[k]};
-      if(rec.kind==='wall')rec.wall=bimTryRecoverWallFromRectProfile(prof,rec.baseY,rec.height);
-      out[g]=rec;
-    }
-    return out;
-  }
 
   /* ================= __acad3dV163: SketchUp files =================
      A .skp file is read by openskp's reader (MIT; the script block above the engine), which takes
@@ -42654,60 +42614,11 @@ function bimGenLots(frontage, target) {
       return {error:s};
     });
   }
-/* __acad3dV196: full IFC import, through BimCraft's IFC engine (cc-ifc, Apache-2.0) and Manifold (Apache-2.0), a
-   pinned runtime loaded only when an IFC file is opened (runtime/cc-ifc/<rev>/, tools/ifc/build_ifc.mjs). Every
+/* __acad3dV196: full IFC import. __acad3dV334: through That Open alone (io/thatopen-runtime.js; cc-ifc retired). Every
    element with geometry comes in as one locked solid, in its own colour, with its openings cut, on a layer for its
    IFC class under a layer named after the file; its GlobalId, storey and property sets are kept for Properties; the
-   storeys become levels. When the runtime cannot be loaded the walls-and-slabs reader (import-ifc.js) is used.
-   docs/research/research-ifc-engine.md. */
-  var BIM_IFC={rev:'cfbd948',file:'cc-ifc/cfbd948/bim-ifc.min.js',wasm:'cc-ifc/cfbd948/manifold.wasm',
-    sri:'sha256-66V2QHHfq3vjlzKTpyK0LYY98Hc7UqzSbY7eT0gbG5c=',
-    maxTris:1500000,warnTris:300000,maxSets:40,maxProps:80,maxText:200};
-  var A3D_IFC={load:null,st:'',err:'',B:null,M:null};
-  /* where the runtime is looked for: beside the page when it is opened as a file, then the site (as V194's three.js) */
-  function bimIfcSources(protocol,base){
-    var p=String(protocol||''),out=[];
-    if(p!=='http:'&&p!=='https:')out.push({u:'runtime/'+BIM_IFC.file,sri:false,base:'runtime/'});
-    out.push({u:String(base)+BIM_IFC.file,sri:true,base:String(base)});
-    return out;
-  }
-  /* the engine, asked for once: a promise of {B, M} (M null when Manifold's wasm could not be had: no openings cut) */
-  function bimIfcLoad(){
-    var R=A3D_IFC;
-    if(R.load)return R.load;
-    var src=bimIfcSources(window.location&&window.location.protocol,bimLbBase()),i=0,from='';
-    R.st='loading';R.err='';
-    R.load=new Promise(function(res,rej){
-      if(window.BIMIFC&&window.BIMIFC.IfcAPI){from=src[src.length-1].base;res(window.BIMIFC);return;}
-      function next(){
-        if(i>=src.length){rej(new Error('the IFC engine could not be loaded from '+src.map(function(s){return s.u;}).join(' or ')));return;}
-        var s=src[i++],tag=document.createElement('script');
-        tag.src=s.u;
-        if(s.sri){tag.integrity=BIM_IFC.sri;tag.crossOrigin='anonymous';}
-        tag.onload=function(){if(window.BIMIFC&&window.BIMIFC.IfcAPI){from=s.base;res(window.BIMIFC);}else next();};
-        tag.onerror=function(){if(tag.parentNode)tag.parentNode.removeChild(tag);next();};
-        document.head.appendChild(tag);
-      }
-      next();
-    }).then(function(B){
-      R.B=B;
-      /* Manifold's wasm beside the bundle; from a file:// page the browser refuses it, and the site's copy is tried */
-      var bases=[from].concat(from!==String(bimLbBase())?[String(bimLbBase())]:[]),k=0;
-      function tryM(){
-        if(k>=bases.length)return Promise.resolve(null);
-        var b=bases[k++];
-        return Promise.resolve().then(function(){
-          return B.Manifold({locateFile:function(f){return /\.wasm$/.test(f)?b+BIM_IFC.wasm:f;}});
-        }).then(function(M){M.setup();return M;},function(e){console.warn('[BIM] IFC: Manifold from '+b+' failed: '+(e&&e.message||e));return tryM();});
-      }
-      return tryM().then(function(M){R.M=M;R.st='ready';return R;});
-    },function(e){R.st='failed';R.err=String(e&&e.message||e);R.load=null;throw e;});
-    return R.load;
-  }
-  function bimIfcHex(c){
-    if(!c)return '#b8b8b0';
-    return '#'+[c.x,c.y,c.z].map(function(x){var h=Math.max(0,Math.min(255,Math.round((+x||0)*255))).toString(16);return h.length<2?'0'+h:h;}).join('');
-  }
+   storeys become levels. When That Open cannot be loaded the walls-and-slabs reader (import-ifc.js) is used. */
+  var BIM_IFC={maxTris:1500000,warnTris:300000,maxSets:40,maxProps:80,maxText:200};
   function bimIfcVal(v){
     if(v==null)return '';
     if(typeof v==='object'&&v.value!==undefined)v=v.value;
@@ -42716,128 +42627,18 @@ function bimGenLots(frontage, target) {
     if(Array.isArray(v))return v.map(bimIfcVal).join(', ');
     return String(v);
   }
-  function bimIfcText(v){return bimIfcVal(v).replace(/\s+/g,' ').slice(0,BIM_IFC.maxText);}
   /* every element's meshes, in metres with +Y up, as parts: [{id, type, guid, name, col, opacity, mesh}], each element
      one welded mesh (all its pieces), in the colour that covers most of it; at most maxTris triangles */
-  function bimIfcMeshParts(api,mid,maxTris){
-    var parts=[],tris=0,cut=0,skipped=0;
-    maxTris=maxTris||BIM_IFC.maxTris;
-    api.StreamAllMeshes(mid,function(mesh){
-      var g=mesh.geometries,n=g.size(),pos=[],idx=[],cols={},best='',bestN=-1,op=0,opN=0,i,k,base,count=0;
-      for(i=0;i<n;i++){
-        var pg=g.get(i),geo=api.GetGeometry(mid,pg.geometryExpressID),
-          v=api.GetVertexArray(geo.GetVertexData(),geo.GetVertexDataSize()),ix=api.GetIndexArray(geo.GetIndexData(),geo.GetIndexDataSize()),
-          m=pg.flatTransformation,t=ix.length/3,hex=bimIfcHex(pg.color),a=pg.color&&isFinite(pg.color.w)?+pg.color.w:1;
-        if(geo.delete)geo.delete();
-        if(!t)continue;
-        base=pos.length/3;
-        for(k=0;k<v.length;k+=6){
-          var x=v[k],y=v[k+1],z=v[k+2];
-          pos.push(m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]);
-        }
-        for(k=0;k<ix.length;k++)idx.push(base+ix[k]);
-        cols[hex]=(cols[hex]||0)+t;
-        if(a>=0.99&&cols[hex]>bestN){best=hex;bestN=cols[hex];}
-        op+=a*t;opN+=t;count+=t;
-      }
-      if(!count){skipped++;return;}
-      if(tris+count>maxTris){cut+=count;return;}
-      var mm=bimGltfWeld(pos,idx);
-      if(!mm.f.length){skipped++;return;}
-      mm.fe=bimGltfFeatureEdges(mm);
-      if(!best)for(var h in cols)if(cols.hasOwnProperty(h)&&cols[h]>bestN){best=h;bestN=cols[h];}
-      tris+=mm.f.length;
-      var L=api.GetLine(mid,mesh.expressID)||{};
-      parts.push({id:mesh.expressID,type:api.GetNameFromTypeCode(api.GetLineType(mid,mesh.expressID))||'IfcProduct',
-        guid:bimIfcText(L.GlobalId),name:bimIfcText(L.Name),col:best,opacity:opN?Math.max(0.05,Math.min(1,op/opN)):1,mesh:mm});
-    });
-    return {parts:parts,tris:tris,cut:cut,skipped:skipped};
-  }
   /* the storeys, as levels: [{id, name, elev}] (metres, in the model's frame) */
-  function bimIfcStoreys(api,mid,B){
-    var ids=api.GetLineIDsWithType(mid,B.IFCBUILDINGSTOREY),out=[],i,u=1,C=api.GetCoordinationMatrix(mid);
-    try{u=api.geometry(mid).g.lengthUnit||1;}catch(eU){u=1;}
-    for(i=0;i<ids.size();i++){
-      var L=api.GetLine(mid,ids.get(i))||{},e=L.Elevation&&L.Elevation.value;
-      out.push({id:ids.get(i),name:bimIfcText(L.Name)||('Storey '+(i+1)),elev:typeof e==='number'?e*u+(C[13]||0):null});
-    }
-    return out;
-  }
   /* element id -> the storey (or other spatial element) that holds it */
-  function bimIfcContainers(tree){
-    var map={};
-    (function walk(n,holder){
-      if(!n)return;
-      var t=String(n.type||'').toUpperCase(),here=(t==='IFCBUILDINGSTOREY'||t==='IFCSPACE'&&!holder)?n.expressID:holder;
-      if(n.expressID!=null&&holder!=null&&map[n.expressID]==null)map[n.expressID]=holder;
-      (n.children||[]).forEach(function(c){walk(c,here);});
-    })(tree,null);
-    return map;
-  }
   /* a property set or quantity set line as {name, rows: [[name, value]]} */
-  function bimIfcSet(L){
-    if(!L)return null;
-    var list=L.HasProperties||L.Quantities||[],rows=[],i,q,k,val;
-    for(i=0;i<list.length&&rows.length<BIM_IFC.maxProps;i++){
-      q=list[i];if(!q||!q.Name)continue;
-      val='';
-      for(k in q)if(q.hasOwnProperty(k)&&/Value$/.test(k)&&q[k]!=null){val=bimIfcText(q[k]);break;}
-      if(!val&&q.EnumerationValues)val=bimIfcText(q.EnumerationValues);
-      if(!val&&q.ListValues)val=bimIfcText(q.ListValues);
-      rows.push([bimIfcText(q.Name),val]);
-    }
-    return {name:bimIfcText(L.Name)||'Properties',rows:rows};
-  }
-  function bimIfcPsets(api,mid,id){
-    return api.properties.getPropertySets(mid,id,true).then(function(list){
-      var out=[],i,s;
-      for(i=0;i<list.length&&out.length<BIM_IFC.maxSets;i++){s=bimIfcSet(list[i]);if(s&&s.rows.length)out.push(s);}
-      return out;
-    },function(){return [];});
-  }
   /* the file read: {parts, storeys, holder, tris, cut, skipped, notes, booleans, schema} (async, for the property sets) */
-  function bimIfcRead(R,bytes){
-    var api=new R.B.IfcAPI();
-    return api.Init({manifold:R.M||false}).then(function(){
-      var mid=api.OpenModel(bytes,{COORDINATE_TO_ORIGIN:true});
-      if(mid<0)throw new Error('not a readable IFC file (ISO 10303-21)');
-      var S=bimIfcMeshParts(api,mid,BIM_IFC.maxTris),st=bimIfcStoreys(api,mid,R.B),notes=[];
-      try{api.notes(mid).forEach(function(n,why){notes.push(why+' ('+n+')');});}catch(eN){notes=[];}
-      return api.properties.getSpatialStructure(mid,false).then(function(tree){
-        var holder=bimIfcContainers(tree),i=0;
-        function more(){
-          if(i>=S.parts.length)return Promise.resolve();
-          var q=S.parts[i++];
-          return bimIfcPsets(api,mid,q.id).then(function(ps){q.psets=ps;return more();});
-        }
-        return more().then(function(){
-          var schema='';try{schema=api.GetModelSchema(mid);}catch(eS){schema='';}
-          var coord=null;try{coord=Array.prototype.slice.call(api.GetCoordinationMatrix(mid));}catch(eC){coord=null;}   /* __acad3dV177: the shift to the origin */
-          api.CloseModel(mid);
-          return {parts:S.parts,storeys:st,holder:holder,tris:S.tris,cut:S.cut,skipped:S.skipped,notes:notes,booleans:!!api.booleans,schema:schema,coord:coord};
-        });
-      });
-    });
-  }
-  /* __acad3dV206 WO-09: the file read through That Open (io/thatopen-runtime.js, the owner's choice of 2026-11-13), and
-     through cc-ifc when That Open cannot be loaded or cannot read it; D.engine says which. cc-ifc stays until the two
-     agree on V196's 13 files (docs/research/experiments/thatopen/e03) */
-  var BIM_IFC_ENGINE={use:'thatopen'};
-  /* which engine reads first: 'thatopen' (the default) or 'cc-ifc' (e03 compares the two through the same import) */
-  function bimIfcEngineUse(n){BIM_IFC_ENGINE.use=n==='cc-ifc'?'cc-ifc':'thatopen';return BIM_IFC_ENGINE.use;}
+  /* __acad3dV206 WO-09: the file read through That Open (io/thatopen-runtime.js, the owner's choice of 2026-11-13).
+     __acad3dV334: That Open alone; cc-ifc, which read it when That Open could not, is retired (plan-building-handover.md) */
   function bimIfcReadAny(bytes){
     var text='';
     try{text=new TextDecoder('utf-8').decode(bytes.subarray(0,Math.min(bytes.length,4194304)));}catch(eT){text='';}
-    function viaCc(why){
-      if(why)console.warn('[BIM] IFC import: That Open did not read the file ('+why+'); cc-ifc is used');
-      return bimIfcLoad().then(function(R){return bimIfcRead(R,bytes);}).then(function(D){D.engine='cc-ifc';return D;});
-    }
-    if(BIM_IFC_ENGINE.use!=='thatopen')return viaCc('');
-    return bimToeRead(bytes,text).then(function(D){
-      if(!D.parts.length)return viaCc('no elements with geometry');
-      D.engine='That Open';
-      return D;
-    },function(e){return viaCc(String(e&&e.message||e));});
+    return bimToeRead(bytes,text).then(function(D){D.engine='That Open';return D;});
   }
   /* IfcWallStandardCase -> IfcWall: the class an element's layer is named after */
   function bimIfcClass(t){return String(t||'IfcProduct').replace(/StandardCase$|ElementedCase$/,'');}
@@ -42848,9 +42649,7 @@ function bimGenLots(frontage, target) {
     return bimIfcReadAny(bytes).then(function(D){
       var tRead=Date.now()-t0;
       if(!D.parts.length)throw new Error('no elements with geometry in '+name);
-      var made=[],ids=[],byClass={},names={},levels=0,i,EP={};
-      /* __acad3dV177: the walls-and-slabs reader's parameters, for Make editable (bimIfcMakeEditable) */
-      try{EP=bimIfcEditParams(new TextDecoder('utf-8').decode(bytes));}catch(eE){console.warn('[BIM] IFC import: walls and slabs could not be read for Make editable',eE);EP={};}
+      var made=[],ids=[],byClass={},names={},levels=0,i;
       for(i=0;i<D.storeys.length;i++)names[D.storeys[i].id]=D.storeys[i].name;
       pushUndo();
       setUndoSuspend(true);
@@ -42876,11 +42675,6 @@ function bimGenLots(frontage, target) {
           }
           var hold=D.holder[q.id],bim={type:BIM_IFC_KIND[cls]||'ifc',imported:true,ifcType:q.type,guid:q.guid,
             storey:hold!=null&&names[hold]?names[hold]:'',file:name.slice(0,120),psets:q.psets||[]};
-          if(bim.type!=='ifc'&&q.guid&&EP.hasOwnProperty(q.guid)&&EP[q.guid].kind===bim.type){
-            bim.edit=EP[q.guid];
-            /* the import moved the model to the origin: the shift, in the app's axes, from the engine's coordination matrix */
-            bim.edit.shift=(D.coord&&D.coord.length===16)?[D.coord[12],D.coord[13],D.coord[14]]:[0,0,0];
-          }
           var o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:(q.name||cls+' '+q.id).slice(0,80),col:q.col,
             pos:[0,0,0],mesh:q.mesh,layer:byClass[key].id,locked:true,bim:bim};
           A3D.objs.push(o);ids.push(o.id);
@@ -42905,7 +42699,7 @@ function bimGenLots(frontage, target) {
     return bimIfcImportBuffer(buf,name).then(function(r){a3dToast(r.text);return r;},function(e){
       var s=String(e&&e.message||e);
       console.warn('[BIM] IFC import: '+s,e);
-      if(A3D_IFC.st==='failed'&&A3D_TOE.st!=='ready'){
+      if(A3D_TOE.st!=='ready'){
         a3dToast('The IFC engine could not be loaded, so only walls and slabs are read');
         var text='';
         try{text=new TextDecoder('utf-8').decode(buf);}catch(eD){text='';}
@@ -42921,7 +42715,7 @@ function bimGenLots(frontage, target) {
     var b=o&&o.bim;
     if(!b||!b.ifcType||!b.guid)return '';
     var h='',rows=bimPropText('IFC Class',b.ifcType)+bimPropText('GlobalId',b.guid)+(b.storey?bimPropText('Storey',b.storey):'')+
-      (b.file?bimPropText('File',b.file):'')+bimIfcEditButtonHtml(o);   /* __acad3dV177: Make editable */
+      (b.file?bimPropText('File',b.file):'');
     h+=bimPropGroup('IFC',rows);
     (b.psets||[]).forEach(function(s){
       h+=bimPropGroup(s.name,s.rows.map(function(r){return bimPropText(r[0],r[1]);}).join(''));
@@ -42934,822 +42728,6 @@ function bimGenLots(frontage, target) {
     inp.onchange=function(){var f=inp.files&&inp.files[0];if(f)bimHandleImportFile(f);};
     inp.click();
     return true;
-  }
-  /* ================= __acad3dV177: Make editable, an imported IFC wall or floor as one of the app's own =================
-     docs/work-orders/v177/SPEC.md part 1 (the owner's D3, 2026-11-13: editing imported walls and slabs in V177). The
-     full import keeps each IfcWall's and IfcSlab's walls-and-slabs parameters (import-ifc.js, bimIfcEditParams) in
-     bim.edit. Make editable rebuilds the element from them as an app wall or floor, under the same GlobalId, so Save as
-     IFC writes it back as the element it was. The rebuilt shape must lie where the imported one does: the reader's
-     plan is tried in IFC's axes and turned to the app's (z = -north), each moved by the import's shift to the origin
-     (bim.edit.shift, the engine's coordination matrix), and the one whose box matches the imported mesh's is taken; neither matching, or a wall voided by an opening (the cut is not rebuilt), it is refused and says why. */
-  /* a mesh's box [minX, minY, minZ, maxX, maxY, maxZ], or null */
-  function bimIfcEdBox(m){
-    var v=m&&m.v,i,b=null,p;
-    if(!v||!v.length)return null;
-    for(i=0;i<v.length;i++){
-      p=v[i];
-      if(!b){b=[p[0],p[1],p[2],p[0],p[1],p[2]];continue;}
-      if(p[0]<b[0])b[0]=p[0];if(p[1]<b[1])b[1]=p[1];if(p[2]<b[2])b[2]=p[2];
-      if(p[0]>b[3])b[3]=p[0];if(p[1]>b[4])b[4]=p[1];if(p[2]>b[5])b[5]=p[2];
-    }
-    return b;
-  }
-  /* whether two boxes agree to 2 cm, or 1% of the larger's size */
-  function bimIfcEdSame(a,b){
-    var i,t;
-    if(!a||!b)return false;
-    t=Math.max(0.02,0.01*Math.max(a[3]-a[0],a[4]-a[1],a[5]-a[2]));
-    for(i=0;i<6;i++)if(Math.abs(a[i]-b[i])>t)return false;
-    return true;
-  }
-  /* the plan of the rebuild, pure: {kind:'wall', pts, y0, height, thickness} or {kind:'floor', pts, top, thickness};
-     {why} when it cannot be made editable */
-  function bimIfcEditPlan(o){
-    var b=o&&o.bim,e=b&&b.edit,k,turn,pts,box,want,i,S,mv;
-    if(!b||!b.imported)return {why:'it was not imported from an IFC file'};
-    if(b.building)return {why:'it is part of the BIM building: edit it in Design or the BIM mode'};   /* __acad3dV311 */
-    if(b.type!=='wall'&&b.type!=='floor')return {why:'only imported walls and floors can be made editable'};
-    if(!e||!e.profile||!(e.height>0))return {why:'its shape is not a vertical extrusion the walls-and-slabs reader can follow'};
-    if(b.type==='wall'&&e.voided)return {why:'an opening cuts it, and Make editable does not rebuild the cut yet'};
-    if(b.type==='wall'&&!e.wall)return {why:'its plan is not a rectangle, so it has no single centreline'};
-    box=bimIfcEdBox(o.mesh);
-    if(!box)return {why:'it has no shape'};
-    S=(e.shift&&e.shift.length===3)?e.shift:[0,0,0];
-    for(k=0;k<2;k++){
-      turn=k===1;
-      mv=function(p){return [p[0]+S[0],(turn?-p[1]:p[1])+S[2]];};
-      pts=e.profile.map(mv);
-      want=[Infinity,e.baseY+S[1],Infinity,-Infinity,e.baseY+e.height+S[1],-Infinity];
-      for(i=0;i<pts.length;i++){
-        if(pts[i][0]<want[0])want[0]=pts[i][0];if(pts[i][1]<want[2])want[2]=pts[i][1];
-        if(pts[i][0]>want[3])want[3]=pts[i][0];if(pts[i][1]>want[5])want[5]=pts[i][1];
-      }
-      if(!bimIfcEdSame(box,want))continue;
-      if(b.type==='floor')return {kind:'floor',pts:pts,top:e.baseY+e.height+S[1],thickness:e.height};
-      return {kind:'wall',pts:e.wall.centerline.map(mv),y0:e.wall.baseY+S[1],height:e.wall.height,thickness:e.wall.thickness};
-    }
-    return {why:'the walls-and-slabs reader places it elsewhere than the imported shape'};
-  }
-  /* Make editable: the element rebuilt as the app's own, in its place on the list, keeping its name, layer, GlobalId,
-     IFC class, storey and property sets; one undo step. The new element, or null (a toast says why). */
-  function bimIfcMakeEditable(id){
-    var o=objById(id),P,n=null,b,k,at;
-    if(!o){a3dToast('Nothing to make editable');return null;}
-    P=bimIfcEditPlan(o);
-    if(P.why){a3dToast(o.name+' cannot be made editable: '+P.why);return null;}
-    b=o.bim;
-    pushUndo();
-    setUndoSuspend(true);
-    try{
-      if(P.kind==='wall')n=buildWallSolid(P.pts,P.y0,P.height,P.thickness,'center',false);
-      else n=buildFloorSolid({pts:P.pts,y:P.top},P.thickness,'Concrete',bimGetActiveLevel());
-      if(n){
-        n.name=o.name;n.layer=o.layer;
-        for(k in {guid:1,ifcType:1,storey:1,file:1,psets:1})if(b[k]!==undefined)n.bim[k]=b[k];
-        at=A3D.objs.indexOf(o);
-        A3D.objs.splice(A3D.objs.indexOf(n),1);
-        A3D.objs.splice(at,1,n);
-        A3D.sel=n.id;A3D.sel2=null;A3D.selSet=[n.id];
-      }
-    }catch(eM){
-      console.warn('[BIM] Make editable failed for '+o.name,eM);
-      n=null;
-    }finally{setUndoSuspend(false);}
-    if(!n){a3dToast(o.name+' could not be made editable - see the console');return null;}
-    refreshTree();refreshProps();paint();saveSoon();
-    a3dToast(o.name+' is now an editable '+P.kind+', saved under its GlobalId');
-    return n;
-  }
-  /* Properties: the button, for an imported wall or floor */
-  function bimIfcEditButtonHtml(o){
-    var b=o&&o.bim;
-    if(!b||!b.imported||(b.type!=='wall'&&b.type!=='floor'))return '';
-    var P=bimIfcEditPlan(o);
-    return bimPropRow('Editing',P.why?'<span title="'+bimEsc(P.why)+'">Not editable: '+bimEsc(P.why)+'</span>':
-      '<button type="button" class="a3d-pedit" data-ifcedit="'+bimEsc(o.id)+'">Make editable</button>');
-  }
-/* __acad3dV177: the model as the plain data IfcOpenShell's adapter writes as an IFC file (src/py/bim_ifcos.py,
-   bim_ifcos_export; docs/work-orders/v177/SPEC.md part 3). Metres; IFC's axes are X east, Y north, Z up: the app's
-   x, minus its z, its y. Straight walls, floors, rectangular columns, doors and windows go as IFC's own elements;
-   every other element as its triangles with its IFC class. An element that came from an IFC file keeps its GlobalId
-   (bim.guid). Nothing here reads the scene: each function is given what it works on, so the unit tests can call it.
-   docs/research/research-ifcopenshell-app.md. */
-  /* the functions of this file by name, for the tests (window.__a3dIfcSave): each is added below its definition */
-  var BIM_IFC_SAVE={};
-  /* the IFC class of an element sent as triangles, by its bim.type; anything else is a proxy */
-  var BIM_IFC_SAVE_CLASS={wall:'IfcWall',floor:'IfcSlab',column:'IfcColumn',beam:'IfcBeam',roof:'IfcRoof',stair:'IfcStair',
-    ceiling:'IfcCovering',footing:'IfcFooting',door:'IfcDoor',window:'IfcWindow'};
-  /* a point of the plan ([x, z]) as IFC's [X, Y], and a point of a mesh ([x, y, z]) as IFC's [X, Y, Z]; to the
-     millimetre's tenth, so the file's numbers are short */
-  function bimIfcSaveNum(v){return Math.round((+v||0)*1e4)/1e4+0;}
-  function bimIfcSavePt(p){return [bimIfcSaveNum(p[0]),bimIfcSaveNum(-p[1])];}
-  function bimIfcSavePt3(p){return [bimIfcSaveNum(p[0]),bimIfcSaveNum(-p[2]),bimIfcSaveNum(p[1])];}
-  /* the other files' functions this file's work orders use, named here so tools/engine_modules.cjs writes their
-     imports once (a work order may not add an import): a segment's left normal, a wall's two side distances, whether
-     a wall has arcs, a column's four corners */
-  var BIM_IFC_SAVE_USES=[bimSegNormal,bimAlignOffsets,bimHasBulge,bimRectFootprint];
-  BIM_IFC_SAVE.uses=BIM_IFC_SAVE_USES;BIM_IFC_SAVE.num=bimIfcSaveNum;BIM_IFC_SAVE.pt=bimIfcSavePt;BIM_IFC_SAVE.pt3=bimIfcSavePt3;BIM_IFC_SAVE.cls=BIM_IFC_SAVE_CLASS;
-function bimIfcSaveBase(o, layerName){
-  var b=o.bim||{},r={id:o.id,name:String(o.name||o.id),psets:[]},sets=b.psets||[],i,j,ps,props,row,hasProps;
-  if(typeof b.guid==='string'&&b.guid.length===22)r.guid=b.guid;
-  r.psets.push({name:'BIM_Personal',props:{Type:String(b.type||o.t||''),Layer:String(layerName||'')}});
-  for(i=0;i<sets.length;i++){
-    ps=sets[i];if(!ps.name||ps.name==='BIM_Personal')continue;
-    props={};hasProps=false;
-    for(j=0;j<(ps.rows||[]).length;j++){
-      row=ps.rows[j];
-      if(row&&row[0]!==undefined&&row[0]!==''){props[String(row[0])]=String(row[1]==null?'':row[1]);hasProps=true;}
-    }
-    if(hasProps)r.psets.push({name:String(ps.name),props:props});
-  }
-  return r;
-}
-BIM_IFC_SAVE.base = bimIfcSaveBase;
-
-function bimIfcSaveLevels(lv){
-  var list=[],at={},i,l;
-  if(Array.isArray(lv))for(i=0;i<lv.length;i++){
-    l=lv[i];list.push({name:String(l.name||'Level '+i),elev:bimIfcSaveNum(l.elev)});at[l.id||'lvl-'+i]=i;
-  }
-  return {list:list,at:at};
-}
-BIM_IFC_SAVE.levels = bimIfcSaveLevels;
-
-function bimIfcSaveLevel(o, lv, y){
-  var at=lv&&lv.at,id=o&&o.bim&&o.bim.levelId,best=-Infinity,index=0,i;
-  if(id!==undefined&&id!==null&&at&&Object.prototype.hasOwnProperty.call(at,id))return at[id];
-  if(lv&&lv.list)for(i=0;i<lv.list.length;i++){
-    if(lv.list[i].elev<=y+1e-6&&lv.list[i].elev>best){best=lv.list[i].elev;index=i;}
-  }
-  return index;
-}
-BIM_IFC_SAVE.level = bimIfcSaveLevel;
-
-function bimIfcSaveMoved(o){
-  return !!(o&&o.pos&&(Math.abs(o.pos[0]||0)>1e-9||Math.abs(o.pos[1]||0)>1e-9||Math.abs(o.pos[2]||0)>1e-9));
-}
-
-function bimIfcSaveWalls(o, lv, base){
-  var b=o&&o.bim,p,off,n,i,a,q,dx,dz,len,nr,s,item,k,walls=[];
-  if(!b||b.type!=='wall'||!b.centerline||b.centerline.length<2||bimHasBulge(b.bulges)||bimIfcSaveMoved(o)||!(b.thickness>0)||!(b.height>0))return null;
-  p=b.centerline;off=bimAlignOffsets(b.thickness,b.align);n=p.length-1+(b.closed&&p.length>2?1:0);
-  for(i=0;i<n;i++){
-    a=p[i%p.length];q=p[(i+1)%p.length];dx=q[0]-a[0];dz=q[1]-a[1];len=Math.sqrt(dx*dx+dz*dz);
-    if(len<1e-6)continue;
-    nr=bimSegNormal(a,q);s=(nr[0]*dz-nr[1]*dx)/len;var oZ=Math.min(s*off.dLeft,-s*off.dRight);item={};
-    for(k in base)if(base.hasOwnProperty(k))item[k]=base[k];
-    q=bimIfcSavePt(q);a=bimIfcSavePt(a);
-    item.level=bimIfcSaveLevel(o,lv,b.baseY);item.x0=a[0];item.y0=a[1];item.x1=q[0];item.y1=q[1];
-    item.base=bimIfcSaveNum(b.baseY);item.height=bimIfcSaveNum(b.height);
-    item.thickness=bimIfcSaveNum(off.dLeft+off.dRight);item.offset=bimIfcSaveNum(oZ);
-    if(walls.length){item.id=o.id+'#'+i;delete item.guid;}
-    walls.push(item);
-  }
-  if(!walls.length)return null;
-  if(walls.length>1)for(i=0;i<walls.length;i++)walls[i].name=String(base.name)+' '+(i+1);
-  return walls;
-}
-BIM_IFC_SAVE.walls = bimIfcSaveWalls;
-function bimIfcSavePrism(o, lv, base){
-  var b=o&&o.bim,item,k,i,pts=[],cls,dpth;
-  if(!b||bimIfcSaveMoved(o))return null;
-  if(b.type==='floor'&&Array.isArray(b.profile)&&b.profile.length>=3&&b.thickness>0){
-    cls='IfcSlab';pts=b.profile;dpth=b.thickness;
-  }else if(b.type==='column'&&!b.section&&b.center&&b.width>0&&b.depth>0&&b.height>0){
-    cls='IfcColumn';pts=bimRectFootprint(b.center,b.width,b.depth,b.rotation||0);dpth=b.height;
-  }else return null;
-  item={cls:cls};
-  for(k in base)if(base.hasOwnProperty(k))item[k]=base[k];
-  item.level=bimIfcSaveLevel(o,lv,b.baseY);
-  for(i=0;i<pts.length;i++)pts[i]=bimIfcSavePt(pts[i]);
-  item.pts=pts;
-  item.base=bimIfcSaveNum(cls==='IfcSlab'?b.baseY-b.thickness:b.baseY);
-  item.depth=bimIfcSaveNum(dpth);
-  return item;
-}
-BIM_IFC_SAVE.prism=bimIfcSavePrism;
-function bimIfcSaveOpening(o, walls, base){
-  var b=o&&o.bim,item,k,c,t,best,bestd,d,s,i,x,y,wl;
-  if(o.t!=='opening'||!b||(b.type!=='door'&&b.type!=='window')||!b.center||!(b.width>0)||!(b.height>0))return null;
-  c=bimIfcSavePt(b.center);wl=[];
-  for(i=0;i<walls.length;i++){if(walls[i].id===b.hostWallId||walls[i].id.indexOf(b.hostWallId+'#')===0)wl.push(walls[i]);}
-  if(!wl.length)return null;
-  best=null;bestd=Infinity;
-  for(i=0;i<wl.length;i++){
-    s=wl[i];d=[s.x1-s.x0,s.y1-s.y0];t=((c[0]-s.x0)*d[0]+(c[1]-s.y0)*d[1])/(d[0]*d[0]+d[1]*d[1]);t=Math.max(0,Math.min(1,t));
-    x=s.x0+t*d[0];y=s.y0+t*d[1];d=Math.sqrt((c[0]-x)*(c[0]-x)+(c[1]-y)*(c[1]-y));
-    if(d<bestd){bestd=d;best=s;}
-  }
-  if(!best)return null;
-  t=((c[0]-best.x0)*(best.x1-best.x0)+(c[1]-best.y0)*(best.y1-best.y0))/((best.x1-best.x0)*(best.x1-best.x0)+(best.y1-best.y0)*(best.y1-best.y0));
-  t=Math.max(0,Math.min(1,t));
-  x=best.x0+t*(best.x1-best.x0);y=best.y0+t*(best.y1-best.y0);
-  item={cls:b.type==='window'?'IfcWindow':'IfcDoor',host:best.id,x:bimIfcSaveNum(x),y:bimIfcSaveNum(y),a:Math.atan2(best.y1-best.y0,best.x1-best.x0),base:bimIfcSaveNum(best.base+(b.sillHeight||0)),width:bimIfcSaveNum(b.width),height:bimIfcSaveNum(b.height),depth:bimIfcSaveNum(best.thickness+0.2)};
-  for(k in base)if(base.hasOwnProperty(k))item[k]=base[k];
-  return item;
-}
-BIM_IFC_SAVE.opening=bimIfcSaveOpening;
-function bimIfcSaveMesh(o, m, lv, base){
-  var b=o&&o.bim,item,k,i,j,f,verts=[],faces=[],cls,miny=Infinity,p;
-  if(!m||!m.v||!m.f)return null;
-  for(i=0;i<m.v.length;i++){p=[m.v[i][0]+(o.pos&&o.pos[0]||0),m.v[i][1]+(o.pos&&o.pos[1]||0),m.v[i][2]+(o.pos&&o.pos[2]||0)];verts.push(bimIfcSavePt3(p));if(p[1]<miny)miny=p[1];}
-  if(verts.length<3)return null;
-  for(i=0;i<m.f.length;i++){
-    f=m.f[i];
-    if(!f||f.length<3)continue;
-    for(j=2;j<f.length;j++)faces.push([f[0],f[j-1],f[j]]);
-  }
-  if(!faces.length)return null;
-  cls='IfcBuildingElementProxy';
-  if(b&&b.imported&&b.ifcType&&/^Ifc[A-Za-z0-9]+$/.test(b.ifcType))cls=b.ifcType.replace(/(StandardCase|ElementedCase)$/,'');
-  else if(b&&BIM_IFC_SAVE_CLASS[b.type])cls=BIM_IFC_SAVE_CLASS[b.type];
-  item={cls:cls};
-  for(k in base)if(base.hasOwnProperty(k))item[k]=base[k];
-  item.level=bimIfcSaveLevel(o,lv,miny);item.verts=verts;item.faces=faces;
-  return item;
-}
-BIM_IFC_SAVE.mesh=bimIfcSaveMesh;
-function bimIfcSaveModel(name, levels, entries){
-  var lv=bimIfcSaveLevels(levels),model={name:String(name||'Project'),levels:lv.list,walls:[],prisms:[],openings:[],meshes:[]},left=[],i,e,b,item,opens=[];
-  for(i=0;i<entries.length;i++){
-    e=entries[i];b=bimIfcSaveBase(e.o,e.layer);item=null;
-    if(e.o.t!=='opening'){
-      item=bimIfcSaveWalls(e.o,lv,b);
-      if(item)model.walls=model.walls.concat(item);
-      else{
-        item=bimIfcSavePrism(e.o,lv,b);
-        if(item)model.prisms.push(item);
-        else{
-          item=bimIfcSaveMesh(e.o,e.mesh,lv,b);
-          if(item)model.meshes.push(item);else left.push({id:e.o.id,why:'no shape'});
-        }
-      }
-    }
-    if(e.o.t==='opening')opens.push({o:e.o,base:b});
-  }
-  for(i=0;i<opens.length;i++){
-    e=opens[i];item=bimIfcSaveOpening(e.o,model.walls,e.base);
-    if(item)model.openings.push(item);else left.push({id:e.o.id,why:'its wall is not written as a straight wall'});
-  }
-  return {model:model,left:left};
-}
-BIM_IFC_SAVE.model=bimIfcSaveModel;
-  /* ================= __acad3dV177: the IfcOpenShell adapter's Python, as text =================
-     Written by tools/embed_py.py from src/py/bim_ifcos.py: edit the .py, then run the tool (--check proves the two
-     agree). The IFC worker (io/ifcos-worker.js) writes it into Pyodide's site-packages beside the pinned wheels;
-     IfcOpenShell's own code runs unchanged beneath it (docs/research/research-ifcopenshell-app.md). */
-  var BIM_IFCOS_PY=[
-    "\"\"\"__acad3dV176: the app's adapter to IfcOpenShell (LGPL-3.0, its WebAssembly wheel, unchanged), run by the app's own",
-    "Pyodide. docs/work-orders/v176/SPEC.md says what each function does; docs/work-orders/v176/v176.test.mjs tests them.",
-    "",
-    "Every function takes plain values and answers a plain dict (JSON), so JavaScript calls it the same way it calls the",
-    "Ladybug adapter. The project being built is kept in _bim_ifcos_file. A failure answers {\"error\": \"...\"}; nothing is",
-    "printed or raised to the caller.\"\"\"",
-    "import math",
-    "import os",
-    "",
-    "import numpy",
-    "import ifcopenshell",
-    "import ifcopenshell.api",
-    "import ifcopenshell.api.aggregate",
-    "import ifcopenshell.api.context",
-    "import ifcopenshell.api.feature",
-    "import ifcopenshell.api.geometry",
-    "import ifcopenshell.api.project",
-    "import ifcopenshell.api.pset",
-    "import ifcopenshell.api.root",
-    "import ifcopenshell.api.spatial",
-    "import ifcopenshell.api.unit",
-    "import ifcopenshell.guid",
-    "import ifcopenshell.util.element",
-    "import ifcopenshell.util.placement",
-    "import ifcopenshell.util.unit",
-    "",
-    "_bim_ifcos_file = None",
-    "",
-    "",
-    "def bim_ifcos_summary(path):",
-    "    try:",
-    "        if path:",
-    "            if not os.path.exists(path):",
-    "                return {\"error\": \"not found\"}",
-    "            f = ifcopenshell.open(path)",
-    "        else:",
-    "            f = _bim_ifcos_file",
-    "            if f is None:",
-    "                return {\"error\": \"no project\"}",
-    "        scale = ifcopenshell.util.unit.calculate_unit_scale(f)",
-    "        products = {}",
-    "        for element in f.by_type(\"IfcProduct\"):",
-    "            if element.is_a() == \"IfcOpeningElement\":",
-    "                continue",
-    "            products[element.is_a()] = products.get(element.is_a(), 0) + 1",
-    "        storeys = [{\"name\": s.Name,",
-    "                    \"elevation\": round((s.Elevation or 0) * scale, 6)}",
-    "                   for s in f.by_type(\"IfcBuildingStorey\")]",
-    "        return {\"schema\": f.schema, \"products\": products, \"storeys\": storeys}",
-    "    except Exception:",
-    "        return {\"error\": \"unreadable\"}",
-    "",
-    "",
-    "def bim_ifcos_new_project(name, elevation):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        f = ifcopenshell.api.project.create_file(version=\"IFC4\")",
-    "        _bim_ifcos_file = f",
-    "        project = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcProject\", name=name)",
-    "        units = [",
-    "            ifcopenshell.api.unit.add_si_unit(f, unit_type=\"LENGTHUNIT\"),",
-    "            ifcopenshell.api.unit.add_si_unit(f, unit_type=\"AREAUNIT\"),",
-    "            ifcopenshell.api.unit.add_si_unit(f, unit_type=\"VOLUMEUNIT\"),",
-    "        ]",
-    "        ifcopenshell.api.unit.assign_unit(f, units=units)",
-    "        model = ifcopenshell.api.context.add_context(f, context_type=\"Model\")",
-    "        ifcopenshell.api.context.add_context(",
-    "            f,",
-    "            context_type=\"Model\",",
-    "            context_identifier=\"Body\",",
-    "            target_view=\"MODEL_VIEW\",",
-    "            parent=model,",
-    "        )",
-    "        site = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcSite\", name=\"Site\")",
-    "        building = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcBuilding\", name=\"Building\")",
-    "        storey = ifcopenshell.api.root.create_entity(",
-    "            f, ifc_class=\"IfcBuildingStorey\", name=\"Level 0\"",
-    "        )",
-    "        storey.Elevation = elevation",
-    "        ifcopenshell.api.aggregate.assign_object(f, products=[site], relating_object=project)",
-    "        ifcopenshell.api.aggregate.assign_object(f, products=[building], relating_object=site)",
-    "        ifcopenshell.api.aggregate.assign_object(f, products=[storey], relating_object=building)",
-    "        return bim_ifcos_summary(\"\")",
-    "    except Exception:",
-    "        return {\"error\": \"unreadable\"}",
-    "",
-    "",
-    "def bim_ifcos_add_wall(name, x0, y0, x1, y1, height, thickness):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        f = _bim_ifcos_file",
-    "        if f is None:",
-    "            return {\"error\": \"no project\"}",
-    "        L = math.hypot(x1 - x0, y1 - y0)",
-    "        if L < 1e-9:",
-    "            return {\"error\": \"zero length\"}",
-    "        storey = f.by_type(\"IfcBuildingStorey\")[0]",
-    "        body = None",
-    "        for c in f.by_type(\"IfcGeometricRepresentationSubContext\"):",
-    "            if c.ContextIdentifier == \"Body\":",
-    "                body = c",
-    "                break",
-    "        wall = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcWall\", name=name)",
-    "        representation = ifcopenshell.api.geometry.add_wall_representation(",
-    "            f, context=body, length=L, height=height, thickness=thickness",
-    "        )",
-    "        ifcopenshell.api.geometry.assign_representation(f, product=wall, representation=representation)",
-    "        a = math.atan2(y1 - y0, x1 - x0)",
-    "        M = numpy.array([",
-    "            [math.cos(a), -math.sin(a), 0, x0],",
-    "            [math.sin(a), math.cos(a), 0, y0],",
-    "            [0, 0, 1, storey.Elevation],",
-    "            [0, 0, 0, 1],",
-    "        ], dtype=float)",
-    "        ifcopenshell.api.geometry.edit_object_placement(f, product=wall, matrix=M)",
-    "        ifcopenshell.api.spatial.assign_container(f, products=[wall], relating_structure=storey)",
-    "        return {\"guid\": wall.GlobalId}",
-    "    except Exception:",
-    "        return {\"error\": \"unreadable\"}",
-    "",
-    "",
-    "def bim_ifcos_write_read(path):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        f = _bim_ifcos_file",
-    "        if f is None:",
-    "            return {\"error\": \"no project\"}",
-    "        f.write(path)",
-    "        return {\"bytes\": os.path.getsize(path), \"summary\": bim_ifcos_summary(path)}",
-    "    except Exception:",
-    "        return {\"error\": \"unreadable\"}",
-    "",
-    "",
-    "def bim_ifcos_matrix(x, y, z, a):",
-    "    return numpy.array([",
-    "        [math.cos(a), -math.sin(a), 0, x],",
-    "        [math.sin(a), math.cos(a), 0, y],",
-    "        [0, 0, 1, z],",
-    "        [0, 0, 0, 1],",
-    "    ], dtype=float)",
-    "",
-    "",
-    "def bim_ifcos_storey(level):",
-    "    storeys = _bim_ifcos_file.by_type(\"IfcBuildingStorey\")",
-    "    if isinstance(level, int) and 0 <= level < len(storeys):",
-    "        return storeys[level]",
-    "    return storeys[0]",
-    "",
-    "",
-    "def bim_ifcos_body():",
-    "    for c in _bim_ifcos_file.by_type(\"IfcGeometricRepresentationSubContext\"):",
-    "        if c.ContextIdentifier == \"Body\":",
-    "            return c",
-    "",
-    "",
-    "def bim_ifcos_keep_guid(product, guid):",
-    "    ok = (",
-    "        isinstance(guid, str)",
-    "        and len(guid) == 22",
-    "        and all(c in \"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_$\" for c in guid)",
-    "    )",
-    "    if ok:",
-    "        try:",
-    "            _bim_ifcos_file.by_guid(guid)",
-    "        except Exception:",
-    "            product.GlobalId = guid",
-    "    return product.GlobalId",
-    "",
-    "",
-    "def bim_ifcos_begin(name, levels):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        if not levels:",
-    "            levels = [{\"name\": \"Level 0\", \"elev\": 0}]",
-    "        r = bim_ifcos_new_project(name, levels[0][\"elev\"])",
-    "        if \"error\" in r:",
-    "            return r",
-    "        f = _bim_ifcos_file",
-    "        storeys = f.by_type(\"IfcBuildingStorey\")",
-    "        storeys[0].Name = levels[0][\"name\"]",
-    "        building = f.by_type(\"IfcBuilding\")[0]",
-    "        for lv in levels[1:]:",
-    "            storey = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcBuildingStorey\", name=lv[\"name\"])",
-    "            storey.Elevation = lv[\"elev\"]",
-    "            ifcopenshell.api.aggregate.assign_object(f, products=[storey], relating_object=building)",
-    "        for s in f.by_type(\"IfcBuildingStorey\"):",
-    "            ifcopenshell.api.geometry.edit_object_placement(",
-    "                f, product=s, matrix=bim_ifcos_matrix(0, 0, s.Elevation, 0)",
-    "            )",
-    "        return bim_ifcos_summary(\"\")",
-    "    except Exception:",
-    "        return {\"error\": \"failed\"}",
-    "",
-    "",
-    "def bim_ifcos_put_wall(w):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        f = _bim_ifcos_file",
-    "        if f is None:",
-    "            return {\"error\": \"no project\"}",
-    "        L = math.hypot(w[\"x1\"] - w[\"x0\"], w[\"y1\"] - w[\"y0\"])",
-    "        if L < 1e-9:",
-    "            return {\"error\": \"zero length\"}",
-    "        wall = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcWall\", name=w.get(\"name\"))",
-    "        rep = ifcopenshell.api.geometry.add_wall_representation(",
-    "            f, context=bim_ifcos_body(), length=L, height=w[\"height\"],",
-    "            thickness=w[\"thickness\"], offset=w.get(\"offset\", 0)",
-    "        )",
-    "        ifcopenshell.api.geometry.assign_representation(f, product=wall, representation=rep)",
-    "        a = math.atan2(w[\"y1\"] - w[\"y0\"], w[\"x1\"] - w[\"x0\"])",
-    "        M = bim_ifcos_matrix(w[\"x0\"], w[\"y0\"], w[\"base\"], a)",
-    "        ifcopenshell.api.geometry.edit_object_placement(f, product=wall, matrix=M)",
-    "        ifcopenshell.api.spatial.assign_container(",
-    "            f, products=[wall], relating_structure=bim_ifcos_storey(w.get(\"level\"))",
-    "        )",
-    "        return {\"guid\": bim_ifcos_keep_guid(wall, w.get(\"guid\"))}",
-    "    except Exception:",
-    "        return {\"error\": \"failed\"}",
-    "",
-    "",
-    "def bim_ifcos_put_prism(p):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        f = _bim_ifcos_file",
-    "        if f is None:",
-    "            return {\"error\": \"no project\"}",
-    "        pts = p.get(\"pts\") or []",
-    "        depth = p.get(\"depth\")",
-    "        if len(pts) < 3 or depth is None or depth <= 0:",
-    "            return {\"error\": \"bad outline\"}",
-    "        element = ifcopenshell.api.root.create_entity(",
-    "            f, ifc_class=p.get(\"cls\") or \"IfcSlab\", name=p.get(\"name\")",
-    "        )",
-    "        rep = ifcopenshell.api.geometry.add_slab_representation(",
-    "            f, context=bim_ifcos_body(), depth=p[\"depth\"],",
-    "            polyline=[(float(x), float(y)) for (x, y) in pts]",
-    "        )",
-    "        ifcopenshell.api.geometry.assign_representation(f, product=element, representation=rep)",
-    "        ifcopenshell.api.geometry.edit_object_placement(",
-    "            f, product=element, matrix=bim_ifcos_matrix(0, 0, p[\"base\"], 0)",
-    "        )",
-    "        ifcopenshell.api.spatial.assign_container(",
-    "            f, products=[element], relating_structure=bim_ifcos_storey(p.get(\"level\"))",
-    "        )",
-    "        return {\"guid\": bim_ifcos_keep_guid(element, p.get(\"guid\"))}",
-    "    except Exception:",
-    "        return {\"error\": \"failed\"}",
-    "",
-    "",
-    "def bim_ifcos_put_opening(o):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        f = _bim_ifcos_file",
-    "        if f is None:",
-    "            return {\"error\": \"no project\"}",
-    "        try:",
-    "            host = f.by_guid(o[\"host\"])",
-    "        except Exception:",
-    "            return {\"error\": \"no host\"}",
-    "        if not host.is_a(\"IfcWall\"):",
-    "            return {\"error\": \"no host\"}",
-    "        if o[\"width\"] <= 0 or o[\"height\"] <= 0 or o[\"depth\"] <= 0:",
-    "            return {\"error\": \"bad size\"}",
-    "        a = o[\"a\"]",
-    "        M = bim_ifcos_matrix(o[\"x\"] - math.cos(a) * o[\"width\"] / 2, o[\"y\"] - math.sin(a) * o[\"width\"] / 2, o[\"base\"], a)",
-    "        body = bim_ifcos_body()",
-    "        opening = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcOpeningElement\", name=o.get(\"name\"))",
-    "        rep = ifcopenshell.api.geometry.add_wall_representation(",
-    "            f, context=body, length=o[\"width\"], height=o[\"height\"], thickness=o[\"depth\"], offset=-o[\"depth\"] / 2",
-    "        )",
-    "        ifcopenshell.api.geometry.assign_representation(f, product=opening, representation=rep)",
-    "        ifcopenshell.api.geometry.edit_object_placement(f, product=opening, matrix=M)",
-    "        ifcopenshell.api.feature.add_feature(f, feature=opening, element=host)",
-    "        if o.get(\"cls\") == \"IfcWindow\":",
-    "            element = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcWindow\", name=o.get(\"name\"))",
-    "            rep2 = ifcopenshell.api.geometry.add_window_representation(f, context=body, overall_height=o[\"height\"], overall_width=o[\"width\"])",
-    "        else:",
-    "            element = ifcopenshell.api.root.create_entity(f, ifc_class=\"IfcDoor\", name=o.get(\"name\"))",
-    "            rep2 = ifcopenshell.api.geometry.add_door_representation(f, context=body, overall_height=o[\"height\"], overall_width=o[\"width\"])",
-    "        ifcopenshell.api.geometry.assign_representation(f, product=element, representation=rep2)",
-    "        ifcopenshell.api.geometry.edit_object_placement(f, product=element, matrix=M)",
-    "        ifcopenshell.api.feature.add_filling(f, opening=opening, element=element)",
-    "        ifcopenshell.api.spatial.assign_container(f, products=[element], relating_structure=ifcopenshell.util.element.get_container(host))",
-    "        return {\"guid\": bim_ifcos_keep_guid(element, o.get(\"guid\")), \"opening\": opening.GlobalId}",
-    "    except Exception:",
-    "        return {\"error\": \"failed\"}",
-    "",
-    "",
-    "def bim_ifcos_put_mesh(m):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        f = _bim_ifcos_file",
-    "        if f is None:",
-    "            return {\"error\": \"no project\"}",
-    "        verts = m.get(\"verts\")",
-    "        faces = m.get(\"faces\")",
-    "        if not verts or not faces:",
-    "            return {\"error\": \"empty mesh\"}",
-    "        element = ifcopenshell.api.root.create_entity(",
-    "            f, ifc_class=m.get(\"cls\") or \"IfcBuildingElementProxy\", name=m.get(\"name\")",
-    "        )",
-    "        rep = ifcopenshell.api.geometry.add_mesh_representation(",
-    "            f, context=bim_ifcos_body(),",
-    "            vertices=[[(float(x), float(y), float(z)) for (x, y, z) in verts]],",
-    "            faces=[[(int(i), int(j), int(k)) for (i, j, k) in faces]],",
-    "        )",
-    "        ifcopenshell.api.geometry.assign_representation(f, product=element, representation=rep)",
-    "        ifcopenshell.api.geometry.edit_object_placement(",
-    "            f, product=element, matrix=bim_ifcos_matrix(0, 0, 0, 0)",
-    "        )",
-    "        ifcopenshell.api.spatial.assign_container(",
-    "            f, products=[element], relating_structure=bim_ifcos_storey(m.get(\"level\"))",
-    "        )",
-    "        return {\"guid\": bim_ifcos_keep_guid(element, m.get(\"guid\"))}",
-    "    except Exception:",
-    "        return {\"error\": \"failed\"}",
-    "",
-    "",
-    "def bim_ifcos_put_psets(guid, psets):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        f = _bim_ifcos_file",
-    "        if f is None:",
-    "            return {\"error\": \"no project\"}",
-    "        try:",
-    "            element = f.by_guid(guid)",
-    "        except Exception:",
-    "            return {\"error\": \"not found\"}",
-    "        count = 0",
-    "        for s in psets or []:",
-    "            props = s.get(\"props\")",
-    "            if not props:",
-    "                continue",
-    "            pset = ifcopenshell.api.pset.add_pset(f, product=element, name=s[\"name\"])",
-    "            ifcopenshell.api.pset.edit_pset(f, pset=pset, properties=props)",
-    "            count += 1",
-    "        return {\"psets\": count}",
-    "    except Exception:",
-    "        return {\"error\": \"failed\"}",
-    "",
-    "",
-    "def bim_ifcos_export(model, path):",
-    "    global _bim_ifcos_file",
-    "    try:",
-    "        r = bim_ifcos_begin(model.get(\"name\") or \"Project\", model.get(\"levels\") or [])",
-    "        if \"error\" in r:",
-    "            return r",
-    "        written = 0; skipped = []; written_guids = {}",
-    "        for w in model.get(\"walls\") or []:",
-    "            res = bim_ifcos_put_wall(w)",
-    "            if \"error\" in res:",
-    "                skipped.append({\"id\": w.get(\"id\"), \"why\": res[\"error\"]})",
-    "            else:",
-    "                written_guids[w.get(\"id\")] = res[\"guid\"]; written += 1",
-    "                if w.get(\"psets\"): bim_ifcos_put_psets(res[\"guid\"], w[\"psets\"])",
-    "        for p in model.get(\"prisms\") or []:",
-    "            res = bim_ifcos_put_prism(p)",
-    "            if \"error\" in res:",
-    "                skipped.append({\"id\": p.get(\"id\"), \"why\": res[\"error\"]})",
-    "            else:",
-    "                written_guids[p.get(\"id\")] = res[\"guid\"]; written += 1",
-    "                if p.get(\"psets\"): bim_ifcos_put_psets(res[\"guid\"], p[\"psets\"])",
-    "        for o in model.get(\"openings\") or []:",
-    "            item = dict(o); item[\"host\"] = written_guids.get(o.get(\"host\"), \"\")",
-    "            res = bim_ifcos_put_opening(item)",
-    "            if \"error\" in res:",
-    "                skipped.append({\"id\": o.get(\"id\"), \"why\": res[\"error\"]})",
-    "            else:",
-    "                written_guids[o.get(\"id\")] = res[\"guid\"]; written += 1",
-    "                if o.get(\"psets\"): bim_ifcos_put_psets(res[\"guid\"], o[\"psets\"])",
-    "        for m in model.get(\"meshes\") or []:",
-    "            res = bim_ifcos_put_mesh(m)",
-    "            if \"error\" in res:",
-    "                skipped.append({\"id\": m.get(\"id\"), \"why\": res[\"error\"]})",
-    "            else:",
-    "                written_guids[m.get(\"id\")] = res[\"guid\"]; written += 1",
-    "                if m.get(\"psets\"): bim_ifcos_put_psets(res[\"guid\"], m[\"psets\"])",
-    "        return {**bim_ifcos_write_read(path), \"skipped\": skipped, \"written\": written}",
-    "    except Exception:",
-    "        return {\"error\": \"failed\"}"
-  ].join('\n')+'\n';
-/* ================= __acad3dV177: IfcOpenShell in a worker, and Save as IFC =================
-   docs/research/research-ifcopenshell-app.md. IfcOpenShell 0.8.5's WebAssembly wheel, unchanged, run by the app's
-   Pyodide in a Web Worker of its own, made the first time a model is saved as IFC: the app opens as fast as before
-   and never waits on it. The wheel contains GPL code (CGAL), so it stays a separate program (the owner's D1): its
-   own files under runtime/ifcos/ (runtime/MANIFEST.json, their NOTICE), fetched only here, reached only by this
-   worker's messages; none of it is joined into the app. The worker checks each wheel's SHA-256 before unpacking
-   it, then writes the app's adapter (src/py/bim_ifcos.py, embedded as BIM_IFCOS_PY) beside them. The model goes in
-   as plain data (io/ifc-save.js) and the file's text comes back. */
-  var BIM_IFCOS={dir:'ifcos/0.8.5/',mb:16,wheels:[
-    {f:'six-1.17.0-py2.py3-none-any.whl',h:'bc830cfdc71a224b6d0e4337183a87ea53f21b6623deca5771ee3bc866fd8da2'},
-    {f:'python_dateutil-2.9.0.post0-py2.py3-none-any.whl',h:'1fe3a0346ef21bc85b295227256d6aed72aa8116178b019fc5ae5d57fbd213cf'},
-    {f:'typing_extensions-4.15.0-py3-none-any.whl',h:'42190f892f6219350c50e107954f57cb6196acac818fece4a7d21689c94f71de'},
-    {f:'shapely-2.0.7-cp313-cp313-pyemscripten_2025_0_wasm32.whl',h:'586daa7290c2d309f9e8d14589d4aa940b1d84502defb3adecc23e17897e476d'},
-    {f:'isodate-0.7.2-py3-none-any.whl',h:'28009937d8031054830160fce6d409ed342816b543597cece116d966c6d99e15'},
-    {f:'lark-1.3.1-py3-none-any.whl',h:'c629b661023a014c37da873b4ff58a817398d12635d3bbb2c5a03be7fe5d1e12'},
-    {f:'ifcopenshell-0.8.5-cp313-cp313-pyodide_2025_0_wasm32.whl',h:'fbebb7a7144277be213d156ed9b77de30de1d92b0b2b0c815e4a07555bfb929c'}]};
-  var BIM_IFCOS_BOOT_MS=240000,BIM_IFCOS_RUN_MS=300000;
-  var A3D_IFCOS={w:null,st:'idle',err:'',seq:0,pend:{},boot:null,version:'',ms:null};
-  /* the worker's whole program: it is made from this function's own text, so it reads nothing of the engine's */
-  function bimIfcosWorkerMain(){
-    var PY=null;
-    function hex(buf){var a=new Uint8Array(buf),s='',i;for(i=0;i<a.length;i++)s+=('0'+a[i].toString(16)).slice(-2);return s;}
-    function say(m){self.postMessage(m);}
-    function boot(m){
-      var t0=Date.now(),B=m.base;
-      if(!(self.crypto&&self.crypto.subtle)){say({t:'fail',s:'This page cannot check IfcOpenShell\'s files (no secure context)'});return;}
-      try{importScripts(B+m.pyodide+'pyodide.js');}catch(x){say({t:'fail',s:'The Python runtime could not be loaded from '+B+' ('+(x&&x.message||x)+')'});return;}
-      if(typeof self.loadPyodide!=='function'){say({t:'fail',s:'The Python runtime at '+B+' did not start'});return;}
-      self.loadPyodide({indexURL:B+m.pyodide}).then(function(py){
-        PY=py;
-        return py.loadPackage('numpy');
-      }).then(function(){
-        return Promise.all(m.wheels.map(function(w){
-          return fetch(B+m.dir+w.f).then(function(r){if(!r.ok)throw new Error(w.f+': HTTP '+r.status);return r.arrayBuffer();})
-            .then(function(buf){return self.crypto.subtle.digest('SHA-256',buf).then(function(h){
-              if(hex(h)!==w.h)throw new Error(w.f+' does not match its SHA-256');
-              return buf;});});
-        }));
-      }).then(function(bufs){
-        var sp=PY.runPython('import site\nsite.getsitepackages()[0]');
-        bufs.forEach(function(buf){PY.unpackArchive(buf,'wheel',{extractDir:sp});});
-        PY.FS.writeFile(sp+'/bim_ifcos.py',m.py);
-        var v=PY.runPython('import bim_ifcos, importlib.metadata\nimportlib.metadata.version("ifcopenshell")');
-        say({t:'ready',ms:Date.now()-t0,version:String(v)});
-      }).then(null,function(x){say({t:'fail',s:String(x&&x.message||x)});});
-    }
-    /* one call: the adapter's function by name, its arguments as JSON, its answer as JSON; and, when asked, a file
-       it wrote read back as text and removed */
-    function run(m){
-      var r,text=null;
-      try{
-        if(!/^bim_ifcos_[a-z_]+$/.test(String(m.fn)))throw new Error('not an adapter function: '+m.fn);
-        PY.globals.set('_bim_args',m.args);
-        r=String(PY.runPython('import json, bim_ifcos\njson.dumps(getattr(bim_ifcos, "'+m.fn+'")(*json.loads(_bim_args)))'));
-        if(m.read){
-          try{text=PY.FS.readFile(m.read,{encoding:'utf8'});PY.FS.unlink(m.read);}catch(eR){text=null;}
-        }
-        say({t:'done',id:m.id,r:r,text:text});
-      }catch(x){say({t:'err',id:m.id,s:String(x&&x.message||x)});}
-    }
-    self.onmessage=function(e){var m=e.data||{};if(m.t==='boot')boot(m);else if(m.t==='run'&&PY)run(m);};
-  }
-  /* the worker ended, and every call waiting on it told why; the next call starts a fresh one */
-  function bimIfcosStop(s){
-    var k,P=A3D_IFCOS.pend;
-    try{if(A3D_IFCOS.w)A3D_IFCOS.w.terminate();}catch(eT){}
-    A3D_IFCOS.w=null;A3D_IFCOS.boot=null;A3D_IFCOS.pend={};
-    for(k in P)if(P.hasOwnProperty(k)){clearTimeout(P[k].timer);P[k].rej(new Error(s));}
-    A3D_IFCOS.st='failed';A3D_IFCOS.err=s;
-    console.warn('[BIM] IfcOpenShell: '+s);
-  }
-  function bimIfcosOnMessage(e){
-    var m=e.data||{},p=A3D_IFCOS.pend[m.id];
-    if(!p)return;
-    clearTimeout(p.timer);delete A3D_IFCOS.pend[m.id];
-    if(m.t==='done')p.res({r:m.r,text:m.text});else p.rej(new Error(m.s||'IfcOpenShell failed'));
-  }
-  /* IfcOpenShell, started once; a promise of it */
-  function bimIfcosStart(){
-    var w,s;
-    if(A3D_IFCOS.boot)return A3D_IFCOS.boot;
-    if(typeof Worker!=='function'||typeof Blob!=='function'||!window.URL||!URL.createObjectURL||typeof WebAssembly!=='object'){
-      s='This browser cannot run IfcOpenShell: it has no Web Workers or no WebAssembly';
-      A3D_IFCOS.st='failed';A3D_IFCOS.err=s;console.warn('[BIM] IfcOpenShell: '+s);
-      return Promise.reject(new Error(s));
-    }
-    try{w=new Worker(URL.createObjectURL(new Blob(['('+bimIfcosWorkerMain.toString()+')();'],{type:'text/javascript'})));}
-    catch(eW){
-      s='The IfcOpenShell worker could not be made ('+eW+')';
-      A3D_IFCOS.st='failed';A3D_IFCOS.err=s;console.warn('[BIM] IfcOpenShell: '+s);
-      return Promise.reject(new Error(s));
-    }
-    A3D_IFCOS.w=w;A3D_IFCOS.st='loading';A3D_IFCOS.err='';
-    A3D_IFCOS.boot=new Promise(function(res,rej){
-      var timer=setTimeout(function(){var t='IfcOpenShell did not load in '+Math.round(BIM_IFCOS_BOOT_MS/1000)+' s from '+bimLbBase();bimIfcosStop(t);rej(new Error(t));},BIM_IFCOS_BOOT_MS);
-      w.onmessage=function(e){
-        var m=e.data||{};
-        if(m.t==='ready'){
-          clearTimeout(timer);
-          A3D_IFCOS.st='ready';A3D_IFCOS.version=String(m.version||'');A3D_IFCOS.ms=m.ms;
-          w.onmessage=bimIfcosOnMessage;
-          res(true);
-        }else if(m.t==='fail'){clearTimeout(timer);bimIfcosStop(String(m.s||'IfcOpenShell failed to start'));rej(new Error(A3D_IFCOS.err));}
-      };
-      w.onerror=function(e){clearTimeout(timer);var t='The IfcOpenShell worker failed ('+(e&&e.message||'no message')+')';bimIfcosStop(t);rej(new Error(t));};
-      w.postMessage({t:'boot',base:bimLbBase(),pyodide:'pyodide/'+BIM_LB_PYODIDE+'/',dir:BIM_IFCOS.dir,wheels:BIM_IFCOS.wheels,py:BIM_IFCOS_PY});
-    });
-    return A3D_IFCOS.boot;
-  }
-  /* one call into the adapter: its function's name and its arguments (a list); read names a file the function
-     wrote, to be handed back as text. A promise of {r: the answer's object, text} */
-  function bimIfcosCall(fn,args,read){
-    return bimIfcosStart().then(function(){
-      return new Promise(function(res,rej){
-        var id=++A3D_IFCOS.seq;
-        A3D_IFCOS.pend[id]={res:res,rej:rej,timer:setTimeout(function(){
-          delete A3D_IFCOS.pend[id];rej(new Error('IfcOpenShell\'s '+fn+' did not finish in '+Math.round(BIM_IFCOS_RUN_MS/1000)+' s'));},BIM_IFCOS_RUN_MS)};
-        A3D_IFCOS.w.postMessage({t:'run',id:id,fn:fn,args:JSON.stringify(args||[]),read:read||null});
-      });
-    }).then(function(A){
-      var r;
-      try{r=JSON.parse(A.r);}catch(eP){throw new Error('IfcOpenShell\'s '+fn+' answered something unreadable');}
-      return {r:r,text:A.text};
-    });
-  }
-  /* what is saved: every element shown that has a shape, and the doors' and windows' markers; with its mesh and
-     its layer's name */
-  function bimIfcExportEntries(){
-    var out=[],i,o,m,ly;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(!bimLayerShown(o))continue;
-      m=o.t==='opening'?null:meshOf(o);
-      if(o.t!=='opening'&&!(m&&m.f&&m.f.length&&m.v&&m.v.length))continue;
-      ly=bimLayerById(o.layer);
-      out.push({o:o,mesh:m,layer:ly?String(ly.name):''});
-    }
-    return out;
-  }
-  /* the model as an IFC file's text; a promise of {text, written, left, summary, ms}: left is what was not written,
-     [{id, why}], from the app's side and from IfcOpenShell's */
-  function bimIfcExportText(){
-    var E=bimIfcExportEntries(),R,t0=Date.now();
-    if(typeof BIM_IFC_SAVE.model!=='function')return Promise.reject(new Error('this build cannot write IFC yet'));
-    if(!E.length)return Promise.reject(new Error('There is nothing shown to export'));
-    R=BIM_IFC_SAVE.model(bimProjectLabel(),A3D.levels,E);
-    return bimIfcosCall('bim_ifcos_export',[R.model,'/tmp/model.ifc'],'/tmp/model.ifc').then(function(A){
-      if(!A.r||A.r.error)throw new Error('IfcOpenShell could not write the file ('+((A.r&&A.r.error)||'no answer')+')');
-      if(!A.text)throw new Error('IfcOpenShell wrote no file');
-      return {text:A.text,written:A.r.written,left:R.left.concat(A.r.skipped||[]),summary:A.r.summary,ms:Date.now()-t0};
-    });
-  }
-  /* File, Export, IFC */
-  function bimIfcExport(){
-    a3dToast(A3D_IFCOS.st==='ready'?'Writing the model as IFC...':'Writing the model as IFC (the first time loads IfcOpenShell, about '+BIM_IFCOS.mb+' MB)...');
-    return bimIfcExportText().then(function(R){
-      var a=document.createElement('a'),url=URL.createObjectURL(new Blob([R.text],{type:'application/x-step'})),i;
-      a.href=url;a.download=bimFileStem()+'.ifc';
-      document.body.appendChild(a);a.click();document.body.removeChild(a);
-      setTimeout(function(){URL.revokeObjectURL(url);},4000);
-      for(i=0;i<R.left.length;i++)console.warn('[BIM] IFC export: '+R.left[i].id+' was not written: '+R.left[i].why);
-      a3dToast('Saved '+a.download+': '+R.written+' element'+(R.written===1?'':'s')+', '+Math.max(1,Math.round(R.text.length/1024))+' KB'+
-        (R.left.length?'; '+R.left.length+' not written (the console lists them)':''));
-      return R;
-    },function(e){
-      var s=String(e&&e.message||e);
-      console.warn('[BIM] IFC export failed: '+s,e);
-      a3dToast('IFC export failed: '+s);
-      return {error:s};
-    });
   }
 /* ================= __acad3dV206: That Open: the Review view and IFC import (with Hub H3's identity), the pure part ================
    docs/research/research-thatopen.md, research-notion-hub-h3-ifc.md and docs/work-orders/v206/SPEC.md. That Open's
@@ -43781,8 +42759,6 @@ function bimTorGuidToHex(g){
   return out;
 }
 function bimTorCompare(a,b){var C={};for(var cls in a)C[cls]=true;for(var cls in b)C[cls]=true;var S=[];for(var cls in C)S.push(cls);S.sort();var same=[],diff=[];for(var i=0;i<S.length;i++){var cls=S[i],ca=a[cls]||0,cb=b[cls]||0;if(ca===cb)same.push(cls);else diff.push({cls:cls,a:ca,b:cb})}return{same:same,diff:diff}}
-function bimTorArea(pts){if(pts.length===0)return 0;var Nx=0,Ny=0,Nz=0,n=pts.length;for(var i=0;i<n;i++){var j=(i+1)%n,xi=pts[i][0],yi=pts[i][1],zi=pts[i][2],xj=pts[j][0],yj=pts[j][1],zj=pts[j][2];Nx+=yi*zj-zi*yj;Ny+=zi*xj-xi*zj;Nz+=xi*yj-yi*xj}return 0.5*Math.sqrt(Nx*Nx+Ny*Ny+Nz*Nz)}
-function bimTorClip(p,plane){var dp=(p[0]-plane.p[0])*plane.n[0]+(p[1]-plane.p[1])*plane.n[1]+(p[2]-plane.p[2])*plane.n[2];return dp>1e-9}
 
 /* ---- __acad3dV206 WO-09 (Claude): That Open's data as the import's (docs/research/experiments/thatopen/e02) ----
    That Open's values come as {value, type}; its geometry as parts already +Y up in metres, each with a 4x4 transform
@@ -43940,21 +42916,6 @@ function bimToeLook(defs){
    a last one (storey null) for what no storey holds; spatial elements themselves are not listed */
 var BIM_TOE_SPATIAL={IFCPROJECT:1,IFCSITE:1,IFCBUILDING:1,IFCBUILDINGSTOREY:1,IFCFACILITY:1,IFCFACILITYPART:1,IFCBRIDGE:1,
   IFCROAD:1,IFCRAILWAY:1,IFCMARINEFACILITY:1};
-function bimToeStoreyClasses(root){
-  var T=bimToeTree(root),rows=[],at={},id,c,r,i;
-  for(i=0;i<T.storeys.length;i++){at[T.storeys[i]]=rows.length;rows.push({storey:T.storeys[i],classes:{}});}
-  var rest={storey:null,classes:{}};
-  for(id in T.cats){
-    if(!T.cats.hasOwnProperty(id))continue;
-    c=T.cats[id];if(!c||BIM_TOE_SPATIAL[c])continue;
-    r=T.holder[id]!=null&&at.hasOwnProperty(T.holder[id])?rows[at[T.holder[id]]]:rest;
-    (r.classes[c]||(r.classes[c]=[])).push(+id);
-  }
-  for(i=0;i<rows.length;i++)for(c in rows[i].classes)if(rows[i].classes.hasOwnProperty(c))rows[i].classes[c].sort(function(a,b){return a-b;});
-  for(c in rest.classes)if(rest.classes.hasOwnProperty(c))rest.classes[c].sort(function(a,b){return a-b;});
-  for(c in rest.classes)if(rest.classes.hasOwnProperty(c)){rows.push(rest);break;}
-  return rows;
-}
 /* the schema's spelling of a class That Open names in capitals (IFCWALLSTANDARDCASE -> IfcWallStandardCase), from lists
    of class names (web-ifc's IFC4X3, IFC4 and IFC2X3 namespaces, newest first); a guess from the capitals if none has it */
 function bimToeClassName(up,lists){
@@ -43966,20 +42927,8 @@ function bimToeClassName(up,lists){
 /* an HTTP Range header ("bytes=a-b", b inclusive, or "bytes=a-") as {start, end} with end exclusive, clamped to a file
    of size bytes; null for none or one that cannot be served. For the Review view's point clouds read from local files
    (potree-core asks for byte ranges of octree.bin and hierarchy.bin) */
-function bimToeRange(header,size){
-  var m=/^\s*bytes\s*=\s*(\d+)\s*-\s*(\d*)\s*$/.exec(String(header||'')),n=Math.max(0,Math.floor(+size||0)),a,b;
-  if(!m)return null;
-  a=parseInt(m[1],10);b=m[2]===''?n:Math.min(n,parseInt(m[2],10)+1);
-  if(a>=n||b<=a)return null;
-  return {start:a,end:b};
-}
 /* a Potree 2.0 cloud's files that are not among the names chosen (only the base names count) */
 var BIM_TOE_POTREE=['metadata.json','hierarchy.bin','octree.bin'];
-function bimToePotreeMissing(names){
-  var have={},i,n;
-  for(i=0;i<(names||[]).length;i++){n=String(names[i]||'').split(/[\\\/]/).pop();have[n]=true;}
-  return BIM_TOE_POTREE.filter(function(f){return !have[f];});
-}
 /* ================= __acad3dV206: That Open Engine, loaded on demand =================
    docs/research/research-thatopen.md (the owner's decisions, 2026-11-13) and research-thatopen-gap/. That Open
    (@thatopen/components 3.6.0, components-front 3.6.1, fragments 3.6.1, MIT) and web-ifc 0.0.81 (MPL-2.0) are three
@@ -43990,13 +42939,14 @@ function bimToePotreeMissing(names){
    Two things make it work from file:// (e01, e02): web-ifc's wasm is carried in a script and handed to web-ifc by a
    fetch wrapper that answers only its address, and the fragments worker is made a classic worker by the library's own
    toClassicWorker(). This file is the only meeting point with the library: its loader, and the reader that turns an
-   IFC file into the import's data (the same shape as io/ifc-full.js's bimIfcRead). */
+   IFC file into the import's data (the shape io/ifc-full.js's import takes). */
 var BIM_TOE={ver:'3.6.0',dir:'thatopen/3.6.0/',wasmUrl:'https://bim-webifc.invalid/web-ifc.wasm',
   files:[
     {f:'bim-webifc.min.js',g:'BIMWEBIFC',sri:'sha256-jPwIk5HMlzhh1FxocntXSeMsiGlayJLI4wkNciONruc='},
     {f:'bim-webifc-wasm.js',g:'BIMWEBIFC_WASM',sri:'sha256-zDTtyg+u6dPpEVwZIqLuin3WgBA0eBNNuw7fEZPUzzw='},
     {f:'bim-thatopen.min.js',g:'BIMTOE',sri:'sha256-rlUUbmfgn92nB0Pa3+1z3d5NFZCw29kRRN9ncxFstC4='}],
-  /* potree-core (MIT) is its own file, fetched only when the Review view opens a point cloud (the owner, 2026-11-28) */
+  /* potree-core (MIT) is its own file of That Open's build (tools/thatopen); V334: no longer fetched, as the Review view
+     that opened point clouds is retired; pinned still, as the build makes it */
   potree:{f:'bim-potree.min.js',g:'BIMPOTREE',sri:'sha256-mPozL+T+TlikTDIXEauWsHgpJIn/gJiKkdFZpXUWdXw='},
   maxTris:1500000,chunk:400,
   /* as V196: spaces are rooms, not solids (web-ifc and cc-ifc leave them out too); the facility parts are added */
@@ -44060,8 +43010,6 @@ function bimToeLoad(){
   }).then(null,function(e){R.st='failed';R.err=String(e&&e.message||e);R.load=null;throw e;});
   return R.load;
 }
-/* potree-core, after That Open: a promise of BIMPOTREE */
-function bimToePotreeLoad(){return bimToeLoad().then(function(){return bimToeScript(BIM_TOE.potree);});}
 /* a That Open session: components with a fragments manager on the classic worker, and an IFC loader that never fetches
    (its wasm comes through the shim). Each caller disposes its own (components.dispose()) */
 function bimToeSession(L){
@@ -44091,7 +43039,7 @@ function bimToeChunks(ids,fn){
   }
   return next();
 }
-/* the IFC file read through That Open, as io/ifc-full.js's bimIfcRead gives it: {parts: [{id, type, guid, name, col,
+/* the IFC file read through That Open, as io/ifc-full.js's import takes it: {parts: [{id, type, guid, name, col,
    opacity, mesh, psets}], storeys: [{id, name, elev}], holder, tris, cut, skipped, notes, booleans, schema, coord}.
    Meshes in metres, +Y up, moved near the origin as web-ifc's COORDINATE_TO_ORIGIN does; coord's translation is the
    shift from the file's frame, as cc-ifc's coordination matrix (e02: equal to it in meaning, by measurement) */
@@ -44184,409 +43132,14 @@ function bimToeClassLists(){
   A3D_TOE.names=out;
   return out;
 }
-/* ================= __acad3dV206 WO-08: the Review view =================
-   docs/research/research-thatopen.md (the owner's choice B, 2026-11-13) and research-thatopen-gap/. One or more IFC
-   models looked at as they are, without importing them, in That Open's own world on the app's three.js: fast display
-   of large and federated models, picking with their IFC data, section planes, length and area measuring, hiding and
-   isolating, and a tree of storeys and classes. Import brings the model under review into the editable model through
-   the same reader as File, Import (io/ifc-full.js). It opens over the app, on every screen size, and gives everything
-   back when closed. Loaded on demand (io/thatopen-runtime.js): nothing of That Open is fetched until REVIEW. */
-var A3D_RVW={open:false,busy:false,el:null,L:null,c:null,world:null,fm:null,hl:null,clip:null,len:null,area:null,hider:null,
-  mode:'select',models:[],seq:0,keys:null};
-var BIM_RVW_MODES={select:'Select',clip:'Section',length:'Length',area:'Area'};
-function bimRvwStatus(t){var R=A3D_RVW,s=R.el&&R.el.querySelector('.a3d-rvw-status');if(s)s.textContent=String(t||'');}
-function bimRvwHtml(){
-  var m,b='';
-  for(m in BIM_RVW_MODES)if(BIM_RVW_MODES.hasOwnProperty(m))b+='<button type="button" data-rvwmode="'+m+'">'+BIM_RVW_MODES[m]+'</button>';
-  return '<div class="a3d-rvw-bar" role="toolbar" aria-label="Review">'+
-    '<button type="button" data-rvw="open" title="Open one or more IFC files to review">Open IFC</button>'+
-    '<button type="button" data-rvw="cloud" title="Open a Potree 2.0 point cloud: choose its metadata.json, hierarchy.bin and octree.bin">Point cloud</button>'+
-    '<button type="button" data-rvw="splat" title="Open a Gaussian splat (.ply or .compressed.ply)">Splat</button>'+
-    '<button type="button" data-rvw="fit" title="Frame every model">Fit</button>'+b+
-    '<button type="button" data-rvw="clear" title="Remove the section planes and measurements">Clear</button>'+
-    '<button type="button" data-rvw="hide" title="Hide the selection">Hide</button>'+
-    '<button type="button" data-rvw="isolate" title="Show only the selection">Isolate</button>'+
-    '<button type="button" data-rvw="show" title="Show everything">Show all</button>'+
-    '<button type="button" data-rvw="import" title="Bring the model under review into the editable model">Import</button>'+
-    '<button type="button" data-rvw="close" class="a3d-rvw-close" title="Close the Review view">Close</button>'+
-    '<input type="file" accept=".ifc" multiple hidden data-rvwfile>'+
-    '<input type="file" multiple hidden data-rvwcloud>'+
-    '<input type="file" accept=".ply" hidden data-rvwsplat></div>'+
-    '<div class="a3d-rvw-main"><div class="a3d-rvw-view" tabindex="0"></div>'+
-    '<div class="a3d-rvw-side"><div class="a3d-rvw-tree"><p class="a3d-rvw-hint">Open an IFC file to review it.</p></div>'+
-    '<div class="a3d-rvw-props"></div></div></div>'+
-    '<div class="a3d-rvw-status" aria-live="polite">Review: That Open Engine (MIT) on web-ifc (MPL-2.0)</div>';
-}
-/* the world, once per opening: scene, renderer and camera in the view's box; fragments on the classic worker; the tools */
-function bimRvwWorld(L){
-  var R=A3D_RVW,T=L.T,OBC=L.OBC,OBF=L.OBF,c=new OBC.Components(),view=R.el.querySelector('.a3d-rvw-view');
-  var w=c.get(OBC.Worlds).create();
-  w.scene=new OBC.SimpleScene(c);w.scene.setup();w.scene.three.background=null;
-  /* That Open's PostproductionRenderer (a SimpleRenderer with its passes): point clouds are drawn only in its deferred
-     occlusion pass (components-front PointCloudLoader 323-324, 592-598) */
-  w.renderer=new OBF.PostproductionRenderer(c,view);
-  w.camera=new OBC.OrthoPerspectiveCamera(c);
-  c.init();
-  var grid=c.get(OBC.Grids).create(w);
-  var fm=c.get(OBC.FragmentsManager);
-  fm.init(L.worker,{classicWorker:true});
-  w.camera.controls.addEventListener('update',function(){fm.core.update();});
-  fm.list.onItemSet.add(function(e){e.value.useCamera(w.camera.three);w.scene.three.add(e.value.object);fm.core.update(true);});
-  c.get(OBC.Raycasters).get(w);
-  var hl=c.get(OBF.Highlighter);
-  hl.setup({world:w,selectMaterialDefinition:{color:new T.Color('#3a8fd8'),opacity:1,transparent:false,renderedFaces:0}});
-  hl.events.select.onHighlight.add(function(map){bimRvwProps(map);});
-  hl.events.select.onClear.add(function(){var p=R.el&&R.el.querySelector('.a3d-rvw-props');if(p)p.innerHTML='';});
-  var clip=c.get(OBC.Clipper);clip.enabled=false;
-  var len=c.get(OBF.LengthMeasurement);len.world=w;len.enabled=false;len.color=new T.Color('#e8a33a');
-  var area=c.get(OBF.AreaMeasurement);area.world=w;area.enabled=false;area.color=new T.Color('#e8a33a');
-  area.list.onItemAdded.add(function(a){bimRvwStatus(bimRvwAreaText(a));});
-  R.grid=grid;R.deferred=false;
-  R.c=c;R.world=w;R.fm=fm;R.hl=hl;R.clip=clip;R.len=len;R.area=area;R.hider=c.get(OBC.Hider);
-}
-/* an area's readout: That Open's value, checked against the app's own Newell area of the same points (bimTorArea) */
-function bimRvwAreaText(a){
-  var pts=[];
-  try{a.points.forEach(function(p){pts.push([p.x,p.y,p.z]);});}catch(eP){pts=[];}
-  var ours=bimTorArea(pts),theirs=+a.value;
-  return 'Area: '+(isFinite(theirs)?theirs:ours).toFixed(3)+' m2 ('+pts.length+' points'+
-    (isFinite(theirs)&&Math.abs(theirs-ours)>1e-3*Math.max(1,ours)?'; out of plane, the app measures '+ours.toFixed(3):'')+')';
-}
-/* the picked element's IFC data in the side panel: class, GlobalId, name, storey, then its property and quantity sets */
-function bimRvwProps(map){
-  var R=A3D_RVW,p=R.el&&R.el.querySelector('.a3d-rvw-props'),mid,id,n=0,k;
-  if(!p)return;
-  for(k in map)if(map.hasOwnProperty(k)){map[k].forEach(function(x){if(id==null){id=x;mid=k;}n++;});}
-  if(id==null){p.innerHTML='';return;}
-  var M=R.fm.list.get(mid);
-  if(!M)return;
-  M.getItemsData([id],{attributesDefault:true,relations:{IsDefinedBy:{attributes:true,relations:true},ContainedInStructure:{attributes:true,relations:false}}})
-  .then(function(d){
-    var it=d&&d[0]||{},sets=bimToeSets(it),st=(it.ContainedInStructure||[])[0],h='';
-    function row(a,b){return '<tr><th>'+bimEsc(a)+'</th><td>'+bimEsc(b)+'</td></tr>';}
-    h+='<h4>'+bimEsc(bimToeVal(it.Name)||bimToeClassName(bimToeVal(it._category),bimToeClassLists()))+(n>1?' <small>and '+(n-1)+' more</small>':'')+'</h4>';
-    h+='<table>'+row('IFC Class',bimToeClassName(bimToeVal(it._category),bimToeClassLists()))+row('GlobalId',bimToeVal(it._guid))+
-      (st?row('Contained in',bimToeVal(st.Name)+' ('+bimToeClassName(bimToeVal(st._category),bimToeClassLists())+')'):'')+row('Model',(bimRvwModel(mid)||{}).name||'')+'</table>';
-    sets.forEach(function(s){h+='<details><summary>'+bimEsc(s.name)+'</summary><table>'+s.rows.map(function(r){return row(r[0],r[1]);}).join('')+'</table></details>';});
-    p.innerHTML=h;
-  },function(e){p.textContent='The element\'s data could not be read: '+String(e&&e.message||e);});
-}
-function bimRvwModel(mid){var R=A3D_RVW,i;for(i=0;i<R.models.length;i++)if(R.models[i].id===mid)return R.models[i];return null;}
-/* the tree of each model: storeys, then classes with their counts; a box shows or hides, a name selects */
-function bimRvwTree(){
-  var R=A3D_RVW,t=R.el&&R.el.querySelector('.a3d-rvw-tree');
-  if(!t)return Promise.resolve();
-  if(!R.models.length){t.innerHTML='<p class="a3d-rvw-hint">Open an IFC file to review it.</p>';return Promise.resolve();}
-  return Promise.all(R.models.map(function(m){
-    return m.model.getSpatialStructure().then(function(root){
-      var rows=bimToeStoreyClasses(root),ids=rows.filter(function(r){return r.storey!=null;}).map(function(r){return r.storey;});
-      return (ids.length?m.model.getItemsData(ids,{attributesDefault:true}):Promise.resolve([])).then(function(sd){
-        var names={};
-        (sd||[]).forEach(function(x){names[bimToeRaw(x._localId)]=bimToeVal(x.Name);});
-        m.rows=rows;m.names=names;
-      });
-    });
-  })).then(function(){
-    var h='',mi,ri,c;
-    for(mi=0;mi<R.models.length;mi++){
-      var m=R.models[mi];
-      h+='<details open><summary><label><input type="checkbox" checked data-rvwvis="'+mi+'"> '+bimEsc(m.name)+'</label></summary>';
-      for(ri=0;ri<(m.rows||[]).length;ri++){
-        var r=m.rows[ri],nm=r.storey!=null?(m.names[r.storey]||('Storey '+(ri+1))):'Not in a storey';
-        h+='<details open><summary><label><input type="checkbox" checked data-rvwvis="'+mi+','+ri+'"> '+bimEsc(nm)+'</label></summary><ul>';
-        for(c in r.classes)if(r.classes.hasOwnProperty(c))
-          h+='<li><label><input type="checkbox" checked data-rvwvis="'+mi+','+ri+','+bimEsc(c)+'"></label> <button type="button" data-rvwsel="'+mi+','+ri+','+bimEsc(c)+'">'+
-            bimEsc(bimToeClassName(c,bimToeClassLists()))+' <span>'+r.classes[c].length+'</span></button></li>';
-        h+='</ul></details>';
-      }
-      h+='</details>';
-    }
-    t.innerHTML=h;
-  });
-}
-/* a tree key ("model", "model,row" or "model,row,CLASS") as That Open's {modelId: Set of ids} */
-function bimRvwMap(key){
-  var R=A3D_RVW,k=String(key).split(','),m=R.models[+k[0]],out={},ids=[],ri,c;
-  if(!m)return out;
-  var rows=k.length>1?[m.rows[+k[1]]]:(m.rows||[]);
-  for(ri=0;ri<rows.length;ri++){
-    if(!rows[ri])continue;
-    for(c in rows[ri].classes)if(rows[ri].classes.hasOwnProperty(c)&&(k.length<3||c===k[2]))ids=ids.concat(rows[ri].classes[c]);
-  }
-  out[m.id]=new Set(ids);
-  return out;
-}
-function bimRvwMode(mode){
-  var R=A3D_RVW,b,i;
-  if(!R.c)return;
-  if(R.area&&R.area.enabled)try{R.area.cancelCreation();}catch(eA){}
-  if(R.len&&R.len.enabled)try{R.len.cancelCreation();}catch(eL){}
-  R.mode=BIM_RVW_MODES.hasOwnProperty(mode)?mode:'select';R.lenPts=0;
-  R.hl.config.selectEnabled=R.mode==='select';
-  R.clip.enabled=R.mode==='clip';
-  R.len.enabled=R.mode==='length';
-  R.area.enabled=R.mode==='area';
-  b=R.el.querySelectorAll('[data-rvwmode]');
-  for(i=0;i<b.length;i++)b[i].classList.toggle('on',b[i].getAttribute('data-rvwmode')===R.mode);
-  bimRvwStatus({select:'Select: tap an element for its IFC data',clip:'Section: double-click a face to cut there; Delete removes the plane under the pointer',
-    length:'Length: double-click two points',area:'Area: double-click the corners, Enter to finish'}[R.mode]);
-}
-function bimRvwFit(){
-  var R=A3D_RVW;
-  if(!R.world||!R.models.length)return Promise.resolve();
-  return Promise.resolve(R.world.camera.fitToItems()).then(function(){return R.fm.core.update(true);});
-}
-/* files opened into the review: each read by That Open into a fragments model of its own (nothing enters the project) */
-function bimRvwAdd(bytes,name){
-  var R=A3D_RVW,L=R.L,ld=R.c.get(L.OBC.IfcLoader),id='review-'+(++R.seq);
-  return ld.setup({autoSetWasm:false,wasm:{path:BIM_TOE.wasmUrl.replace(/[^\/]*$/,''),absolute:true}}).then(function(){
-    return ld.load(bytes,true,id,{instanceCallback:function(imp){bimToeImporterSetup(imp,false);}});
-  }).then(function(model){
-    R.models.push({id:id,name:String(name||'model.ifc'),bytes:bytes,model:model});
-    return bimRvwTree().then(bimRvwFit);
-  });
-}
-function bimRvwFiles(list){
-  var R=A3D_RVW,files=[],i,k=0;
-  for(i=0;i<(list||[]).length;i++)files.push(list[i]);
-  if(!files.length)return Promise.resolve();
-  R.busy=true;
-  function next(){
-    if(k>=files.length)return Promise.resolve();
-    var f=files[k++];
-    bimRvwStatus('Reading '+f.name+'...');
-    return f.arrayBuffer().then(function(b){return bimRvwAdd(new Uint8Array(b),f.name);}).then(function(){
-      bimRvwStatus(f.name+': ready. '+R.models.length+' model'+(R.models.length===1?'':'s')+' under review');
-      return next();
-    });
-  }
-  return next().then(function(){R.busy=false;},function(e){
-    R.busy=false;
-    var s=String(e&&e.message||e);
-    bimRvwStatus('The file could not be read: '+s);a3dToast('Review: the file could not be read: '+s);
-  });
-}
-/* the section planes' report: how many of each model's elements have their placement point on the cut-away side
-   (bimTorClip). The plane is read from what is drawn (its three.js plane, current after a drag); three.js cuts away
-   the side where the signed distance is negative, so bimTorClip is given the opposite normal */
-function bimRvwSectionText(){
-  var R=A3D_RVW,T=R.L.T,planes=[];
-  R.clip.list.forEach(function(pl){
-    var P=pl&&pl.three;if(!P||!P.normal)return;
-    var c=P.coplanarPoint(new T.Vector3());
-    planes.push({n:[-P.normal.x,-P.normal.y,-P.normal.z],p:[c.x,c.y,c.z]});
-  });
-  if(!planes.length||!R.models.length)return Promise.resolve('');
-  return Promise.all(R.models.map(function(m){return m.model.getPositions();})).then(function(all){
-    var cut=0,n=0,i,j,k,p;
-    for(i=0;i<all.length;i++)for(j=0;j<(all[i]||[]).length;j++){
-      p=all[i][j];n++;
-      for(k=0;k<planes.length;k++)if(bimTorClip([p.x,p.y,p.z],planes[k])){cut++;break;}
-    }
-    return 'Section: '+planes.length+' plane'+(planes.length===1?'':'s')+'; '+cut+' of '+n+' elements have their placement point cut away';
-  },function(){return '';});
-}
-/* point clouds (and splats) are drawn only in the deferred occlusion pass of That Open's PostproductionRenderer: turned on
-   at the first one, as That Open's own example sets it (components-front PointCloudLoader/example.ts 64-68: enabled,
-   DEFERRED, pen and shadows, the grid kept out of the passes); off until then, as it costs frame time */
-function bimRvwDeferred(){
-  var R=A3D_RVW,pp=R.world.renderer.postproduction,OBF=R.L.OBF;
-  if(R.deferred)return;
-  pp.enabled=true;
-  pp.mode=OBF.PostproductionMode.DEFERRED;
-  pp.style=OBF.PostproductionAspect.COLOR_PEN_SHADOWS;
-  if(R.grid&&R.grid.material&&pp.basePass&&pp.basePass.isolatedMaterials)pp.basePass.isolatedMaterials.push(R.grid.material);
-  R.deferred=true;
-}
-/* the camera on a box, as That Open's examples frame a cloud or a splat: from a radius out, a little above */
-function bimRvwFrame(box){
-  var R=A3D_RVW,T=R.L.T;
-  if(!box||box.isEmpty())return;
-  var c=box.getCenter(new T.Vector3()),r=box.getSize(new T.Vector3()).length()/2||8;
-  R.world.camera.controls.setLookAt(c.x+r,c.y+r*0.7,c.z+r,c.x,c.y,c.z,true);
-}
-/* __acad3dV206, the owner's decision 11 (2026-11-28): point clouds and splats beside the models, through That Open. A Potree 2.0
-   cloud is read from the three files chosen on this device: potree-core (bim-potree.min.js, fetched now, once) asks for
-   byte ranges, which are cut from the files here (bimToeRange), so nothing goes over the network */
-function bimRvwCloud(list){
-  var R=A3D_RVW,files={},names=[],i;
-  for(i=0;i<(list||[]).length;i++){files[list[i].name]=list[i];names.push(list[i].name);}
-  var miss=bimToePotreeMissing(names);
-  if(miss.length){bimRvwStatus('A Potree 2.0 point cloud needs '+miss.join(', ')+' too: choose its three files together');return Promise.resolve(false);}
-  var rm={
-    getUrl:function(u){return 'local/'+u;},
-    fetch:function(input,init){
-      var u=String(input&&input.url||input),name=u.split(/[\\\/]/).pop().split('?')[0],f=files[name],h=null;
-      if(!f)return Promise.resolve(new Response(null,{status:404}));
-      try{h=new Headers(init&&init.headers).get('Range');}catch(eH){h=null;}
-      var r=bimToeRange(h,f.size);
-      return Promise.resolve(r?new Response(f.slice(r.start,r.end),{status:206}):new Response(f));
-    }
-  };
-  bimRvwStatus('Reading the point cloud (the first time loads its reader, about 100 KB)...');
-  return bimToePotreeLoad().then(function(){
-    var pcl=R.c.get(R.L.OBF.PointCloudLoader);
-    pcl.world=R.world;
-    bimRvwDeferred();
-    return pcl.load({url:'local',requestManager:rm},{id:'cloud-'+(++R.seq)});
-  }).then(function(cloud){
-    bimRvwFrame(cloud&&cloud.box);
-    var z=cloud&&cloud.box&&!cloud.box.isEmpty()?cloud.box.getSize(new R.L.T.Vector3()):null;
-    bimRvwStatus('Point cloud'+(z?' of '+z.x.toFixed(2)+' x '+z.z.toFixed(2)+' m, '+z.y.toFixed(2)+' m high':'')+
-      '. A section plane cuts it as it cuts the models');
-    return true;
-  },function(e){
-    var s=String(e&&e.message||e);
-    bimRvwStatus('The point cloud could not be read: '+s);a3dToast('Review: the point cloud could not be read: '+s);
-    return false;
-  });
-}
-/* a Gaussian splat (.ply, .compressed.ply: INRIA 3DGS) from this device, drawn among the models by That Open's own
-   WebGL2 splat renderer, in the same deferred pass as the clouds */
-function bimRvwSplat(file){
-  var R=A3D_RVW;
-  bimRvwStatus('Reading '+file.name+'...');
-  return file.arrayBuffer().then(function(b){
-    var sl=R.c.get(R.L.OBF.SplatLoader);
-    sl.world=R.world;
-    bimRvwDeferred();
-    return Promise.resolve(sl.load({fileBytes:new Uint8Array(b)},{id:file.name+'-'+(++R.seq)})).then(function(h){
-      var box=h&&h.box&&!h.box.isEmpty()?h.box:null,z=box?box.getSize(new R.L.T.Vector3()):null;
-      bimRvwFrame(box);
-      bimRvwStatus('Splat '+file.name+(z?': '+z.x.toFixed(2)+' x '+z.z.toFixed(2)+' m, '+z.y.toFixed(2)+' m high':''));
-      return true;
-    });
-  }).then(null,function(e){
-    var s=String(e&&e.message||e);
-    bimRvwStatus('The splat could not be read: '+s);a3dToast('Review: the splat could not be read: '+s);
-    return false;
-  });
-}
-function bimRvwAct(a){
-  var R=A3D_RVW,sel=R.hl?R.hl.selection.select:null,has=false,k;
-  for(k in sel||{})if(sel.hasOwnProperty(k)&&sel[k]&&sel[k].size)has=true;
-  if(a==='open'||a==='cloud'||a==='splat'){
-    var f=R.el.querySelector(a==='open'?'[data-rvwfile]':a==='cloud'?'[data-rvwcloud]':'[data-rvwsplat]');
-    f.value='';f.click();return;
-  }
-  if(a==='close'){bimReviewClose();return;}
-  if(!R.c)return;
-  if(a==='fit')bimRvwFit();
-  else if(a==='clear'){R.clip.deleteAll();R.len.list.clear();R.area.list.clear();bimRvwStatus('Section planes and measurements removed');}
-  else if(a==='hide'){if(has)R.hider.set(false,sel).then(function(){return R.hl.clear('select');});else bimRvwStatus('Select an element to hide first');}
-  else if(a==='isolate'){if(has)R.hider.isolate(sel);else bimRvwStatus('Select an element to isolate first');}
-  else if(a==='show')R.hider.set(true);
-  else if(a==='import'){
-    var m=null;
-    for(k in sel||{})if(sel.hasOwnProperty(k)&&sel[k]&&sel[k].size)m=bimRvwModel(k);
-    if(!m&&R.models.length===1)m=R.models[0];
-    if(!m){bimRvwStatus(R.models.length?'Select an element of the model to import':'Open an IFC file first');return;}
-    bimRvwStatus('Importing '+m.name+'...');
-    var bytes=m.bytes,name=m.name;
-    bimReviewClose();
-    bimIfcImportBuffer(bytes,name).then(function(r){a3dToast(r.text);},function(e){a3dToast('IFC import failed: '+String(e&&e.message||e));});
-  }
-}
-function bimRvwWire(){
-  var R=A3D_RVW,el=R.el,view=el.querySelector('.a3d-rvw-view');
-  el.addEventListener('click',function(ev){
-    var t=ev.target,b=t.closest&&t.closest('[data-rvw],[data-rvwmode],[data-rvwsel]');
-    if(!b)return;
-    if(b.hasAttribute('data-rvwmode'))bimRvwMode(b.getAttribute('data-rvwmode'));
-    else if(b.hasAttribute('data-rvwsel')){if(R.hl)R.hl.highlightByID('select',bimRvwMap(b.getAttribute('data-rvwsel')),true,true);}
-    else bimRvwAct(b.getAttribute('data-rvw'));
-  });
-  el.addEventListener('change',function(ev){
-    var t=ev.target;
-    if(t.hasAttribute('data-rvwfile'))bimRvwFiles(t.files);
-    else if(t.hasAttribute('data-rvwcloud'))bimRvwCloud(t.files);
-    else if(t.hasAttribute('data-rvwsplat')&&t.files&&t.files[0])bimRvwSplat(t.files[0]);
-    else if(t.hasAttribute('data-rvwvis')&&R.hider){
-      R.hider.set(!!t.checked,bimRvwMap(t.getAttribute('data-rvwvis')));
-      var box=t.closest('details'),sub=box?box.querySelectorAll('[data-rvwvis]'):[],i;
-      for(i=0;i<sub.length;i++)if(sub[i]!==t&&sub[i].getAttribute('data-rvwvis').indexOf(t.getAttribute('data-rvwvis')+',')===0)sub[i].checked=t.checked;
-    }
-  });
-  /* That Open's measuring tools take their point from the last pointer move over the canvas; a tap on a touch screen
-     makes none, so the view sends one where the double-click is and waits (at most 800 ms) for the pick to settle */
-  function pointAt(ev,tool){
-    var cv=R.world.renderer.three.domElement,was=tool.lastPick&&tool.lastPick.point?tool.lastPick.point.clone():null,t0=Date.now();
-    try{cv.dispatchEvent(new PointerEvent('pointermove',{clientX:ev.clientX,clientY:ev.clientY,bubbles:true,pointerType:'mouse'}));}catch(eP){}
-    return new Promise(function(res){
-      (function wait(){
-        var p=tool.lastPick&&tool.lastPick.point;
-        if((p&&(!was||!p.equals(was)))||Date.now()-t0>800){res();return;}
-        setTimeout(wait,30);
-      })();
-    });
-  }
-  view.addEventListener('dblclick',function(ev){
-    if(!R.c)return;
-    if(R.mode==='clip')Promise.resolve(R.clip.create(R.world)).then(bimRvwSectionText).then(function(s){if(s)bimRvwStatus(s);});
-    else if(R.mode==='length'){
-      /* a length is two points: its readout once the second is placed, from the finished measurement */
-      R.lenPts=(R.lenPts||0)+1;
-      pointAt(ev,R.len).then(function(){return R.len.create();}).then(function(){
-        if(R.lenPts<2){bimRvwStatus('Length: double-click the second point');return;}
-        R.lenPts=0;
-        var last=null;R.len.list.forEach(function(l){last=l;});
-        if(last)bimRvwStatus('Length: '+(+last.value).toFixed(3)+' m');
-      });
-    }
-    else if(R.mode==='area')pointAt(ev,R.area).then(function(){return R.area.create();});
-  });
-  R.keys=function(ev){
-    if(!R.open)return;
-    if(ev.key==='Escape'){if(R.mode!=='select')bimRvwMode('select');else bimReviewClose();ev.preventDefault();}
-    else if(ev.key==='Enter'&&R.mode==='area'){try{R.area.endCreation();}catch(eE){}ev.preventDefault();}
-    else if((ev.key==='Delete'||ev.key==='Backspace')&&R.mode==='clip'){R.clip.delete(R.world);ev.preventDefault();}
-  };
-  document.addEventListener('keydown',R.keys,true);
-  ['dragover','drop'].forEach(function(n){el.addEventListener(n,function(ev){
-    ev.preventDefault();
-    if(n==='drop'&&ev.dataTransfer)bimRvwFiles([].filter.call(ev.dataTransfer.files||[],function(f){return /\.ifc$/i.test(f.name);}));
-  });});
-}
-/* REVIEW: the view opened (That Open loaded the first time), optionally with files */
-function bimReviewOpen(files){
-  var R=A3D_RVW;
-  if(R.open){if(files)bimRvwFiles(files);return Promise.resolve(true);}
-  var el=document.createElement('div');
-  el.className='a3d-review';el.setAttribute('role','dialog');el.setAttribute('aria-label','Review IFC models');
-  el.innerHTML=bimRvwHtml();
-  document.body.appendChild(el);
-  R.el=el;R.open=true;R.models=[];
-  bimRvwWire();
-  bimRvwStatus('Loading That Open (about 2 MB, once)...');
-  return bimToeLoad().then(function(L){
-    if(!R.open)return false;
-    R.L=L;bimRvwWorld(L);bimRvwMode('select');
-    if(files)return bimRvwFiles(files).then(function(){return true;});
-    return true;
-  },function(e){
-    var s=String(e&&e.message||e);
-    console.warn('[BIM] Review: That Open could not be loaded',e);
-    bimRvwStatus('That Open could not be loaded: '+s);a3dToast('Review: That Open could not be loaded: '+s);
-    return false;
-  });
-}
-function bimReviewClose(){
-  var R=A3D_RVW;
-  if(!R.open)return;
-  R.open=false;
-  if(R.keys)document.removeEventListener('keydown',R.keys,true);
-  try{if(R.c)R.c.dispose();}catch(eD){console.warn('[BIM] Review: That Open could not be closed cleanly',eD);}
-  if(R.el&&R.el.parentNode)R.el.parentNode.removeChild(R.el);
-  R.el=null;R.c=null;R.world=null;R.grid=null;R.deferred=false;R.fm=null;R.hl=null;R.clip=null;R.len=null;R.area=null;R.hider=null;R.models=[];R.keys=null;
-}
-function bimReviewCommand(){if(A3D_RVW.open)bimReviewClose();else bimReviewOpen();}
 /* bim/bimcraft-core.js -- V332: BimCraft's source core (vendor/bimcraft, Apache-2.0, unchanged;
    runtime/bimcraft/<rev>/bim-craft.min.js, global BIMCRAFT, pinned by SRI), loaded on demand. Its IfcModel draws the
    project's building into the app's model (bim/bim-model.js). DESIGN, the second building editor that first loaded it
    (V308), is gone: the building is edited in the BIM mode (docs/research/plan-building-handover.md). */
 
 var BIM_CRAFT={rev:'79b603f6',dir:'bimcraft/79b603f6/',file:'bim-craft.min.js',global:'BIMCRAFT',
-  sri:'sha256-AYgfAWQmP/QzEQyvNHGem7P/F1n15ncRilTYoO2AfG0=',snapMm:600};
+  sri:'sha256-AYgfAWQmP/QzEQyvNHGem7P/F1n15ncRilTYoO2AfG0=',snapMm:600,
+  manifold:'assets/vendor/manifold-3d/3.5.4/manifold.js'};
 var A3D_BCC={C:null,M:null,load:null,st:''};
 
 function bimCoreSources(protocol,base){
@@ -44595,16 +43148,26 @@ function bimCoreSources(protocol,base){
   out.push({u:String(base)+BIM_CRAFT.dir+BIM_CRAFT.file,sri:true});
   return out;
 }
-/* BimCraft's core, and Manifold from the app's IFC runtime (the same 3.5.4 BimCraft pins): a promise of {C, M} */
+/* Manifold (openings cut in the 3D meshes): BimCraft's own copy, manifold-3d 3.5.4 in its browser edition (V334: cc-ifc's
+   copy retired). An ES module; a dynamic import made through the Function constructor keeps this file ES5, as the
+   OpenCASCADE adapter does. A promise of the set-up module, or null: from a file:// page the browser refuses it, and
+   the building is still drawn, its openings not cut. */
+var bimCoreImport=null;
+function bimCoreManifold(){
+  var web=/^https?:$/.test(String(window.location&&window.location.protocol||''));
+  if(!web)return Promise.resolve(null);
+  if(!bimCoreImport)bimCoreImport=new Function('u','return import(u);');
+  var u=new URL(String(bimLbBase())+BIM_CRAFT_APP.dir+BIM_CRAFT.manifold,document.baseURI).href;
+  return Promise.resolve().then(function(){return bimCoreImport(u);}).then(function(mod){return mod.default();})
+    .then(function(M){M.setup();return M;},function(e){console.warn('[BIM] The building engine: Manifold could not be had from '+u+'; openings are not cut in 3D',e);return null;});
+}
+/* BimCraft's core and Manifold: a promise of {C, M} */
 function bimCoreLoad(){
   var D=A3D_BCC;
   if(D.load)return D.load;
   D.st='loading';
-  /* Manifold (openings cut in the 3D meshes) from the app's IFC runtime over http; from a file:// page the browser refuses
-     its WebAssembly, and the building is still drawn without it */
-  var web=/^https?:$/.test(String(window.location&&window.location.protocol||''));
-  D.load=(web?bimIfcLoad().then(null,function(e){console.warn('[BIM] The building engine: Manifold could not be had; openings are not cut in 3D',e);return {M:null};}):Promise.resolve({M:null})).then(function(R){
-    D.M=R&&R.M||null;
+  D.load=bimCoreManifold().then(function(M){
+    D.M=M;
     if(window[BIM_CRAFT.global])return window[BIM_CRAFT.global];
     var src=bimCoreSources(window.location&&window.location.protocol,bimLbBase()),i=0;
     return new Promise(function(res,rej){
@@ -44626,7 +43189,7 @@ function bimCoreLoad(){
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
    the other languages (runtime/bimcraft-app/0.11.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
    app's own origin: every one of its tools, panels and add-ons, as BimCraft ships them.
-   - Send our model: the model as IFC (bimIfcExportText) handed to BimCraft by its own protocol (handoff.js: IndexedDB
+   - Send our model: the project's building as IFC (V334: the building only) handed to BimCraft by its own protocol (handoff.js: IndexedDB
      "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
    - Bring into our model: BimCraft's own Save as IFC, caught as it downloads, brought in by the app's IFC import; a
      second bring replaces the first (the elements keep their file's name, bim.file).
@@ -44745,6 +43308,22 @@ function bimCraftAppPress(sel){
   if(b){b.click();return true;}
   return false;
 }
+/* __acad3dV334: IFCOUT -- the project's building as BimCraft wrote it, with the site's place as BimCraft is sent it
+   (V329). IfcOpenShell, which wrote the app's own model as IFC, is retired (plan-building-handover.md). */
+function bimCraftAppIfcText(){
+  var b=A3D.bimModel,org;
+  if(!bimBldValid(b))return null;
+  org=bimMapOrigin();
+  return org?bimCraftAppSiteGeo(b.ifc,org.lat,org.lon):b.ifc;
+}
+function bimIfcExport(){
+  var text=bimCraftAppIfcText(),name;
+  if(text==null){a3dToast('No building to save yet: draw it in the BIM mode, then IFCOUT saves it as IFC');bimShellSetTab('bimcraft');return {error:'no building'};}
+  name=bimFileStem()+'.ifc';
+  bimTriggerDownload(text,name,'application/x-step');
+  a3dToast('Saved '+name+': the building, '+Math.max(1,Math.round(text.length/1024))+' KB');
+  return {text:text,name:name};
+}
 /* BimCraft's Save as IFC downloads through a link it adds to its page (host.js download): caught here when Bring asked */
 function bimCraftAppWatch(){
   var D=A3D_BCA,doc;
@@ -44763,15 +43342,16 @@ function bimCraftAppWatch(){
 }
 function bimCraftAppSend(){
   var D=A3D_BCA;
-  /* __acad3dV311: the project's building when it has one (bim/bim-model.js), as it is; else the model written as IFC */
-  var built=bimBldBytes()?Promise.resolve({text:A3D.bimModel.ifc,written:'the building',name:A3D.bimModel.name}):null;
-  if(!built)bimCraftAppStatus('Writing our model as IFC (the first time loads IfcOpenShell)...');
-  return (built||bimIfcExportText()).then(function(R){
-    var org=bimMapOrigin(),text=org?bimCraftAppSiteGeo(R.text,org.lat,org.lon):R.text;   /* __acad3dV329 */
+  /* __acad3dV311: the project's building (bim/bim-model.js), as it is, with the site's place (V329). __acad3dV334: with no
+     building, the BIM mode opens empty to draw one (the app's own model is no longer written as IFC: IfcOpenShell retired) */
+  var text=bimCraftAppIfcText();
+  if(text==null){bimCraftAppStatus('No building yet: draw it here, then Apply brings it into our model');bimCraftAppLoad('');return Promise.resolve(0);}
+  var R={text:text,written:'the building',name:A3D.bimModel.name};
+  return Promise.resolve(R).then(function(R){
     var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
-    D.rev=built?A3D.bimModel.rev:null;   /* __acad3dV315: the revision of the building now open in BIM */
+    D.rev=A3D.bimModel.rev;   /* __acad3dV315: the revision of the building now open in BIM */
     return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+(typeof R.written==='number'?' elements':'')+')...');bimCraftAppLoad(id);return R.written;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be loaded: '+s);console.warn('[BIM] BIM mode: load',e);return 0;});
 }
@@ -64137,7 +62717,6 @@ function bimPfmMetrics(noi, cost, cap) {
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
     bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
-    if(t!==was){try{if(A3D_RVW.open)bimReviewClose();}catch(eC){console.warn('[BIM] Design or Review could not be closed',eC);}}   /* __acad3dV320: another mode closes them */
     return true;
   }
   function bimBuildShell(){
@@ -76421,7 +75000,7 @@ function bimRptPlan(families) {
   }
   function onKey(ev){
     if(!A3D.on)return;
-    if(A3D_RVW.open||A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app */   /* __acad3dV308: Design's keys are its own too */   /* __acad3dV206: the Review view is over the app; its keys are its own (io/thatopen-review.js) */
+    if(A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app (V334: Review retired) */
     if(A3D_WALK.on)return;   /* __acad3dV203: walking, the keys are the walk's (walk/walk-controls.js): Space is a jump, not the last command again */
     /* __acad3dV124: a drag from the library is the innermost thing Escape can end */
     if(ev.key==='Escape'&&bimAssetDragCancel()){a3dToast('Nothing placed');ev.preventDefault();ev.stopImmediatePropagation();return;}
@@ -77816,7 +76395,7 @@ function bimUiMenu(anchor){
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
    ("app"), BimCraft ("bimcraft") or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
-   "building": the project's IFC building in the BIM mode; "review": IFC files open in That Open's Review; "any"), its
+   "building": the project's IFC building in the BIM mode; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
    plan-block-architecture.md lists them with the owner's decisions. */
 var HUB_MANIFESTS=[
@@ -77831,7 +76410,6 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'import.ifc',domain:'site',label:'Import IFC',cmd:'ifcin'},
   {block:'app',cap:'export.ifc',domain:'site',label:'Export IFC',cmd:'ifcout'},
   {block:'app',cap:'export.gltf',domain:'site',label:'Export glTF',cmd:'gltfout'},
-  {block:'app',cap:'ifc.read',domain:'any',label:'IFC reader (cc-ifc)'},
   /* __acad3dV327: the app's own building tools, in the building's domain, where BimCraft is the owner's choice (D2) */
   {block:'app',cap:'wall',domain:'building',label:'wall',act:'bim:wall'},
   {block:'app',cap:'door',domain:'building',label:'door',act:'bim:door'},
@@ -77888,20 +76466,13 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'export.gltf',domain:'building',label:'Export glTF',press:'[data-glb-export]'},
   {block:'bimcraft',cap:'pointcloud',domain:'building',label:'Point cloud',press:'[data-cloud-open]'},
   {block:'bimcraft',cap:'vr',domain:'building',label:'VR',press:'[data-xr-enter]'},
-  /* That Open: IFC files under review (Review), and the IFC reader of the app's import */
-  {block:'thatopen',cap:'review',domain:'review',label:'Review IFC',cmd:'review',ribbon:{tab:'a3dinsert',panel:'Review'}},
-  {block:'thatopen',cap:'measure.length',domain:'review',label:'Length',cmd:'review'},
-  {block:'thatopen',cap:'measure.area',domain:'review',label:'Area',cmd:'review'},
-  {block:'thatopen',cap:'section.plane',domain:'review',label:'Section plane',cmd:'review'},
-  {block:'thatopen',cap:'hide.isolate',domain:'review',label:'Hide, isolate',cmd:'review'},
-  {block:'thatopen',cap:'pointcloud',domain:'review',label:'Point cloud',cmd:'review'},
-  {block:'thatopen',cap:'splat',domain:'review',label:'Gaussian splat',cmd:'review'},
+  /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
-     building is BimCraft's, the site the app's, Review That Open's */
+     building is BimCraft's, the site the app's */
   'wall@building':'bimcraft','door@building':'bimcraft','window@building':'bimcraft','column@building':'bimcraft','floor@building':'bimcraft',
   'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
   'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft',
@@ -78960,7 +77531,6 @@ function hubEmit(ev,data){
       }
       if(f==='editclass'){openClassificationDlg();return;}
       if(f.indexOf('terrdrop:')===0){var tdo=objById(A3D.sel);if(tdo)bimTerrainEdit(tdo,f.slice(9));return;}   /* __acad3dV144 */
-      if(f==='pcground'){openPcGroundDlg(objById(A3D.sel));return;}   /* __acad3dV190 */
       if(f==='jointdel'){bimJointRemove(objById(A3D.sel));return;}   /* __acad3dV273 */
       if(f==='terrlandxml'){var tlo=objById(A3D.sel);if(tlo)bimLandXmlExport([tlo.id]);return;}
       if(f==='regrade'){bimRegrade(objById(A3D.sel));return;}   /* __acad3dV145 */
@@ -78974,11 +77544,6 @@ function hubEmit(ev,data){
     /* __acad3dV59: graphics-override reset buttons live inside the Graphics prop rows but are
        plain <button data-propgfxreset> elements, not <input data-propf>, so they need their own
        click delegate rather than reusing the generic [data-propf] one above. */
-    /* __acad3dV177: an imported IFC wall or floor, Make editable */
-    if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
-      var eb=ev.target&&ev.target.closest?ev.target.closest('[data-ifcedit]'):null;
-      if(eb)bimIfcMakeEditable(eb.getAttribute('data-ifcedit'));
-    });
     /* __acad3dV146: the History group's buttons, and Enter in its message */
     if(el.propsbody)el.propsbody.addEventListener('click',function(ev){
       var hb=ev.target&&ev.target.closest?ev.target.closest('[data-histact]'):null;
@@ -80021,7 +78586,7 @@ function hubEmit(ev,data){
     cityjsonout:function(){bimCityJsonExport();},
     cityjsonin:function(){bimCityJsonPick();},
     ifcin:function(){bimIfcPick();},   /* __acad3dV196 */
-    review:function(){bimReviewCommand();},   /* __acad3dV206 */
+    review:function(){bimShellSetTab('bimcraft');},   /* __acad3dV334: IFC files are looked at in the BIM mode (Review retired) */
     design:function(){bimShellSetTab('bimcraft');},   /* __acad3dV332: DESIGN opens the BIM mode, where the building is edited */
     bimcraft:function(){bimCraftAppCommand();},   /* __acad3dV309 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
@@ -81164,30 +79729,17 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dRvMap={layout:bimRvMapLayout,uv:bimRvMapUV,frame:bimRvMapFrame,flat:bimRvMapFlatItem,drape:bimRvMapDrape,
     canvas:bimRvMapCanvas,tilesSig:bimRvMapTilesSig,plan:bimRvPlan,build:bimRvBuild,meshData:bimTerrainMeshData,drapeTiles:bimDrapeTiles,
     corners:bimMapTileCorners,tileUrl:bimMapTileUrl};
-  /* __acad3dV177: the model as the data Save as IFC hands IfcOpenShell (io/ifc-save.js) */
-  window.__a3dIfcSave=BIM_IFC_SAVE;
-  window.__acad3dV177='ifcout,ifcos,ifcsave,ifcedit';
-  window.__a3dIfcExport=function(){return bimIfcExportText();};
-  window.__a3dIfcEdit={params:bimIfcEditParams,plan:bimIfcEditPlan,make:function(id){var n=bimIfcMakeEditable(id);return n?n.id:null;},box:bimIfcEdBox,same:bimIfcEdSame,
-    /* the imported walls and floors, each with why it cannot be made editable ('' when it can) */
-    list:function(){return A3D.objs.filter(function(o){return o.bim&&o.bim.imported&&(o.bim.type==='wall'||o.bim.type==='floor');})
-      .map(function(o){var P=bimIfcEditPlan(o);return {id:o.id,name:o.name,type:o.bim.type,guid:o.bim.guid,why:P.why||''};});},
-    info:function(id){var o=objById(id),b=o&&o.bim;return b?{name:o.name,layer:o.layer,type:b.type,imported:!!b.imported,guid:b.guid,
-      centerline:b.centerline||null,profile:b.profile||null,thickness:b.thickness,box:bimIfcEdBox(o.mesh)}:null;},
-    byGuid:function(g){for(var i=0;i<A3D.objs.length;i++)if(A3D.objs[i].bim&&A3D.objs[i].bim.guid===g)return A3D.objs[i].id;return null;},
-    count:function(){return A3D.objs.length;}};
-  window.__a3dIfcos=function(){return {st:A3D_IFCOS.st,err:A3D_IFCOS.err,version:A3D_IFCOS.version,ms:A3D_IFCOS.ms};};
+  /* __acad3dV177, __acad3dV334: IFCOUT, the project's building as BimCraft wrote it, with the site's place */
+  window.__acad3dV334='ifcout,thatopenonly,manifold';
+  window.__a3dIfcExport=function(){return bimCraftAppIfcText();};
   /* __acad3dV197: colours by surface kind */
   window.__acad3dV197='colours,study,natural,roofrows,kinds';
   window.__a3dKinds={pal:BIM_SK_PAL,key:bimSkKey,col:bimSkCol,roofy:bimSkRoofy,set:bimSkSet,palette:bimSkPalette,
     sync:bimSceneSync,scene:function(){return A3D_SCENE;}};
   /* __acad3dV196: full IFC import */
-  window.__acad3dV196='ifcin,ccifc,manifold,openings,storeys,psets,ifcclasslayers';
+  window.__acad3dV196='ifcin,openings,storeys,psets,ifcclasslayers';
   /* __acad3dV206: That Open, its reader and which engine the import uses first (docs/research/experiments/thatopen/e03) */
-  window.__acad3dV206='thatopen,toeread,toeengine,review';
-  window.__a3dReview=function(){return A3D_RVW;};
-  /* __acad3dV308: Design (bim/bimcraft-design.js) */
-  window.__acad3dV308='design,bimcraft,planview,drawingset';
+  window.__acad3dV206='thatopen,toeread';
   /* __acad3dV311: the building, BimCraft's IFC model in the project (bim/bim-model.js) */
   window.__acad3dV311='building,bimmodel,b1';
   window.__a3dBuilding={state:function(){
@@ -81199,7 +79751,7 @@ function bimSdkSnapshot(state, fields) {
   /* __acad3dV309: BimCraft whole (bim/bimcraft-app.js) */
   window.__acad3dV309='bimcraft,edition,handoff';
   window.__a3dBimCraft={state:function(){return A3D_BCA;},send:bimCraftAppSend,bring:bimCraftAppBring,put:bimCraftAppPut,load:bimCraftAppLoad};
-  window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},use:bimIfcEngineUse,
+  window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */
     levels:function(){return A3D.levels.filter(function(l){return /\(IFC\)$/.test(l.name);}).map(function(l){return {name:l.name,elev:Math.round(l.elev*1000)/1000};});},
@@ -81220,8 +79772,7 @@ function bimSdkSnapshot(state, fields) {
       return {byClass:by,cols:cols,guids:g,bad:bad,psets:ps,storeys:Object.keys(st).length,tris:tri,
         box:[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]].map(function(x){return Math.round(x*1000)/1000;}),min:mn};
     }};
-  window.__a3dIfc={importBuffer:bimIfcImportBuffer,read:bimIfcRead,meshParts:bimIfcMeshParts,storeys:bimIfcStoreys,containers:bimIfcContainers,
-    set:bimIfcSet,val:bimIfcVal,cls:bimIfcClass,hex:bimIfcHex,sources:bimIfcSources,propsHtml:bimIfcPropsHtml,limits:BIM_IFC};
+  window.__a3dIfc={importBuffer:bimIfcImportBuffer,cls:bimIfcClass,propsHtml:bimIfcPropsHtml,limits:BIM_IFC};
   /* __acad3dV195: glTF in and out */
   window.__acad3dV195='gltfin,gltfout,draco,meshopt,featureedges,assets';
   window.__a3dGltf={importBuffer:bimGltfImportBuffer,exportBytes:bimGltfExportBytes,weld:bimGltfWeld,edges:bimGltfFeatureEdges,

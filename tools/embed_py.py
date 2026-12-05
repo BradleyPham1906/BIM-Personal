@@ -5,7 +5,6 @@
   python3 tools/embed_py.py --check  exit 1 when a pair differs
 
   src/py/bim_ladybug.py -> src/js/engine/ladybug/adapter-py.js  (BIM_LB_PY, the Ladybug analyses)
-  src/py/bim_ifcos.py   -> src/js/engine/io/ifcos-py.js         (BIM_IFCOS_PY, Save as IFC through IfcOpenShell)
 
 An adapter is the app's own Python (read it, edit it, run it natively in the suites' reference). Its worker writes
 it into Pyodide's site-packages beside the pinned wheels, so it travels inside the app's build, versioned with the
@@ -21,12 +20,6 @@ PAIRS = [
      agree). The worker writes it into Pyodide's site-packages beside the pinned wheels; Ladybug's own code runs
      unchanged beneath it (docs/research/research-ladybug-weather-comfort.md). */
   var BIM_LB_PY=[
-'''},
-    {'py': 'src/py/bim_ifcos.py', 'js': 'js/engine/io/ifcos-py.js', 'head': '''  /* ================= __acad3dV177: the IfcOpenShell adapter's Python, as text =================
-     Written by tools/embed_py.py from src/py/bim_ifcos.py: edit the .py, then run the tool (--check proves the two
-     agree). The IFC worker (io/ifcos-worker.js) writes it into Pyodide's site-packages beside the pinned wheels;
-     IfcOpenShell's own code runs unchanged beneath it (docs/research/research-ifcopenshell-app.md). */
-  var BIM_IFCOS_PY=[
 '''},
 ]
 

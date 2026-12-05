@@ -19,7 +19,7 @@ import {
 } from '../properties/map-address-site-data.js';
 import { bimDataCommand } from '../properties/context-lod-data.js';
 import { bimExportDWG } from '../io/dwg-io.js';
-import { bimIfcExport } from '../io/ifcos-worker.js';
+import { bimIfcExport } from '../bim/bimcraft-app.js';
 import { openPadDlg } from '../io/import-entry.js';
 import { bimCtxFetch } from '../map/surroundings-3d.js';
 import { paint } from '../map/terrain-3d.js';

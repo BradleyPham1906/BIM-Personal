@@ -15,7 +15,7 @@ suites are in `tests/e2e/`.
     docs/            the user guide (built *.html, its src/ and data/), published on Pages
     docs/dev/        PIPELINE.md, CLAUDE_INSTRUCTIONS.md, the engineering log canvas_v10_STATUS.md
     docs/research/   each phase's research note, plans, experiments
-    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-ifc (V196), cc-dwg (V252), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), pinned
+    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-dwg (V252), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), pinned
     vendor/          third-party sources the vendored builds come from
     canvas_v10.html  the build output (committed: Pages and offline use)
 
@@ -228,8 +228,8 @@ An open-source library may ship in the app when all of these hold:
   (the owner, 2026-11-28: inside BimCraft's browser edition, V309), or LGPL kept as its own replaceable file. GPL or AGPL only as a separate program (the
   owner, 2026-11-13, `docs/research/research-ifcopenshell-app.md` D1): its own unchanged file under
   `runtime/`, run only inside the Python worker, reached only by messages, never joined into the app's
-  own code or `canvas_v10.html`; the app must work without it (IfcOpenShell's wheel, which contains
-  CGAL's GPL code; Ladybug, AGPL). Never non-commercial or proprietary terms. Its license file and
+  own code or `canvas_v10.html`; the app must work without it (Ladybug, AGPL; IfcOpenShell's wheel was
+  one until V334 removed it). Never non-commercial or proprietary terms. Its license file and
   credit ship with it.
 - **Pinned and vendored:** committed under `runtime/`, pinned by version, size and SHA-256 in
   `MANIFEST.json` and checked by `tools/check_runtime.py`, as Pyodide (V172b) and three.js (V194) are.

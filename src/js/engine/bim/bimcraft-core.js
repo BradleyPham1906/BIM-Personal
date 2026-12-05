@@ -1,5 +1,5 @@
 import { bimLbBase } from '../ladybug/runtime.js';
-import { bimIfcLoad } from '../io/ifc-full.js';
+import { BIM_CRAFT_APP } from './bimcraft-app.js';
 
 /* bim/bimcraft-core.js -- V332: BimCraft's source core (vendor/bimcraft, Apache-2.0, unchanged;
    runtime/bimcraft/<rev>/bim-craft.min.js, global BIMCRAFT, pinned by SRI), loaded on demand. Its IfcModel draws the
@@ -7,7 +7,8 @@ import { bimIfcLoad } from '../io/ifc-full.js';
    (V308), is gone: the building is edited in the BIM mode (docs/research/plan-building-handover.md). */
 
 var BIM_CRAFT={rev:'79b603f6',dir:'bimcraft/79b603f6/',file:'bim-craft.min.js',global:'BIMCRAFT',
-  sri:'sha256-AYgfAWQmP/QzEQyvNHGem7P/F1n15ncRilTYoO2AfG0=',snapMm:600};
+  sri:'sha256-AYgfAWQmP/QzEQyvNHGem7P/F1n15ncRilTYoO2AfG0=',snapMm:600,
+  manifold:'assets/vendor/manifold-3d/3.5.4/manifold.js'};
 var A3D_BCC={C:null,M:null,load:null,st:''};
 
 function bimCoreSources(protocol,base){
@@ -16,16 +17,26 @@ function bimCoreSources(protocol,base){
   out.push({u:String(base)+BIM_CRAFT.dir+BIM_CRAFT.file,sri:true});
   return out;
 }
-/* BimCraft's core, and Manifold from the app's IFC runtime (the same 3.5.4 BimCraft pins): a promise of {C, M} */
+/* Manifold (openings cut in the 3D meshes): BimCraft's own copy, manifold-3d 3.5.4 in its browser edition (V334: cc-ifc's
+   copy retired). An ES module; a dynamic import made through the Function constructor keeps this file ES5, as the
+   OpenCASCADE adapter does. A promise of the set-up module, or null: from a file:// page the browser refuses it, and
+   the building is still drawn, its openings not cut. */
+var bimCoreImport=null;
+function bimCoreManifold(){
+  var web=/^https?:$/.test(String(window.location&&window.location.protocol||''));
+  if(!web)return Promise.resolve(null);
+  if(!bimCoreImport)bimCoreImport=new Function('u','return import(u);');
+  var u=new URL(String(bimLbBase())+BIM_CRAFT_APP.dir+BIM_CRAFT.manifold,document.baseURI).href;
+  return Promise.resolve().then(function(){return bimCoreImport(u);}).then(function(mod){return mod.default();})
+    .then(function(M){M.setup();return M;},function(e){console.warn('[BIM] The building engine: Manifold could not be had from '+u+'; openings are not cut in 3D',e);return null;});
+}
+/* BimCraft's core and Manifold: a promise of {C, M} */
 function bimCoreLoad(){
   var D=A3D_BCC;
   if(D.load)return D.load;
   D.st='loading';
-  /* Manifold (openings cut in the 3D meshes) from the app's IFC runtime over http; from a file:// page the browser refuses
-     its WebAssembly, and the building is still drawn without it */
-  var web=/^https?:$/.test(String(window.location&&window.location.protocol||''));
-  D.load=(web?bimIfcLoad().then(null,function(e){console.warn('[BIM] The building engine: Manifold could not be had; openings are not cut in 3D',e);return {M:null};}):Promise.resolve({M:null})).then(function(R){
-    D.M=R&&R.M||null;
+  D.load=bimCoreManifold().then(function(M){
+    D.M=M;
     if(window[BIM_CRAFT.global])return window[BIM_CRAFT.global];
     var src=bimCoreSources(window.location&&window.location.protocol,bimLbBase()),i=0;
     return new Promise(function(res,rej){

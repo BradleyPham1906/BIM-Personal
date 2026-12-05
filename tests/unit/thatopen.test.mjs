@@ -148,19 +148,6 @@ test('class names in the schema\'s spelling, from web-ifc\'s class lists', () =>
   assert.equal(E.bimToeClassName('', lists), 'IfcProduct');
 });
 
-test('the Review tree: each storey\'s classes, and what no storey holds', () => {
-  const item = (id, kids = []) => ({ category: null, localId: id, children: kids });
-  const cat = (c, kids) => ({ category: c, localId: null, children: kids });
-  const root = cat('IFCPROJECT', [item(1, [cat('IFCSITE', [item(2, [cat('IFCGEOGRAPHICELEMENT', [item(9)]), cat('IFCBUILDING', [item(3, [
-    cat('IFCBUILDINGSTOREY', [item(10, [cat('IFCWALL', [item(101), item(100)]), cat('IFCSPACE', [item(110, [cat('IFCFURNITURE', [item(111)])])])]),
-      item(20, [cat('IFCSLAB', [item(200)])])])])])])])])]);
-  assert.deepEqual(E.bimToeStoreyClasses(root), [
-    { storey: 10, classes: { IFCWALL: [100, 101], IFCSPACE: [110], IFCFURNITURE: [111] } },
-    { storey: 20, classes: { IFCSLAB: [200] } },
-    { storey: null, classes: { IFCGEOGRAPHICELEMENT: [9] } }]);
-  assert.deepEqual(E.bimToeStoreyClasses(cat('IFCPROJECT', [item(1)])), [], 'nothing but spatial elements: no rows');
-});
-
 test('an item\'s colour by cc-ifc\'s rule: the opaque material over most triangles; opacity weighted by triangles', () => {
   const tri = (n) => ({ length: 3 * n });
   const mats = { 1: { r: 200, g: 100, b: 50, a: 255 }, 2: { r: 0, g: 128, b: 255, a: 51 }, 3: { r: 10, g: 10, b: 10, a: 255 } };
@@ -182,21 +169,3 @@ test('an item\'s colour by cc-ifc\'s rule: the opaque material over most triangl
   assert.equal(E.bimToePartsLook(null, null, null), null);
 });
 
-test('a byte range from potree-core, served from a local file', () => {
-  assert.deepEqual(E.bimToeRange('bytes=0-21', 28800), { start: 0, end: 22 }, 'the end is inclusive in HTTP');
-  assert.deepEqual(E.bimToeRange('bytes=100-', 28800), { start: 100, end: 28800 });
-  assert.deepEqual(E.bimToeRange('bytes=28000-99999', 28800), { start: 28000, end: 28800 }, 'clamped to the file');
-  assert.deepEqual(E.bimToeRange(' bytes = 5 - 9 ', 100), { start: 5, end: 10 });
-  assert.equal(E.bimToeRange('bytes=28800-', 28800), null, 'past the end');
-  assert.equal(E.bimToeRange('bytes=9-5', 100), null);
-  assert.equal(E.bimToeRange('bytes=-500', 100), null, 'a suffix range is not one potree-core asks for');
-  assert.equal(E.bimToeRange(null, 100), null);
-  assert.equal(E.bimToeRange('items=0-5', 100), null);
-});
-
-test('a Potree 2.0 cloud needs its three files', () => {
-  assert.deepEqual(E.bimToePotreeMissing(['metadata.json', 'hierarchy.bin', 'octree.bin']), []);
-  assert.deepEqual(E.bimToePotreeMissing(['scan/metadata.json', 'scan\\octree.bin', 'log.txt']), ['hierarchy.bin'], 'folders do not count');
-  assert.deepEqual(E.bimToePotreeMissing([]), ['metadata.json', 'hierarchy.bin', 'octree.bin']);
-  assert.deepEqual(E.bimToePotreeMissing(null), ['metadata.json', 'hierarchy.bin', 'octree.bin']);
-});
