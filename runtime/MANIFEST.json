@@ -345,6 +345,14 @@
    "licence": "Apache-2.0 (TakeoffCraft); its libraries under MIT, ISC, Apache-2.0 and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
+   "path": "markupcraft-app/0.12.1/FILES.json",
+   "bytes": 97928,
+   "sha256": "d8c71e67d13a7a142d263e23f5246c09431be69d3f8949adbd76972435163e08",
+   "tree": "markupcraft-app/0.12.1",
+   "from": "https://github.com/getcadcraft/markupcraft/releases/download/markupcraft-v0.12.1/markupcraft-browser-edition-v0.12.1.zip (SHA-256 c766ce9ce32111b10d2f4098760416ebbe06f95d923c75540c5d7f63ae97e00b), English only (its OCR data too: eng of tessdata_fast 4.1.0, research-eight-apps.md D2), under the app's name and look (V310), copied by tools/markupcraft/copy_edition.py; its FILES.json pins each of its 790 files",
+   "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
+  },
+  {
    "path": "cc-dwg/cadcraft-v0.12.1/LICENSE",
    "bytes": 10174,
    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",

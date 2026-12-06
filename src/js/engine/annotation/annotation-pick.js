@@ -226,6 +226,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }catch(eD){console.warn('[BIM] PDF export failed: ',eD);a3dToast('PDF export failed: '+(eD&&eD.message?eD.message:eD));}
   }
 export {
-  bimAnnotDrawable, bimBuildSimplePdf, bimExportPDF, bimExportPNG, bimMeasureLabel, bimPickAnnotation,
-  bimTriggerDownload
+  bimAnnotDrawable, bimBuildSimplePdf, bimExportPDF, bimExportPNG, bimGetCanvasRGB, bimMeasureLabel,
+  bimPickAnnotation, bimTriggerDownload
 };

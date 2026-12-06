@@ -74,6 +74,9 @@ import { A3D_PCA, partCraftAppAct, partCraftAppBring, partCraftAppSend } from '.
 import {
   A3D_TCA, takeoffCraftAppAct, takeoffCraftAppRows, takeoffCraftAppSend
 } from '../takeoff/takeoffcraft-app.js';
+import {
+  A3D_MCA, markupCraftAppAct, markupCraftAppInfo, markupCraftAppSend
+} from '../markup/markupcraft-app.js';
 import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
@@ -455,6 +458,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV341: TakeoffCraft whole (takeoff/takeoffcraft-app.js) */
   window.__acad3dV341='takeoffcraft,edition,quantities';
   window.__a3dTakeoffCraft={state:function(){return A3D_TCA;},send:takeoffCraftAppSend,rows:takeoffCraftAppRows,act:takeoffCraftAppAct};
+  /* __acad3dV342: MarkupCraft whole (markup/markupcraft-app.js) */
+  window.__acad3dV342='markupcraft,edition,sheet';
+  window.__a3dMarkupCraft={state:function(){return A3D_MCA;},send:markupCraftAppSend,info:markupCraftAppInfo,act:markupCraftAppAct};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

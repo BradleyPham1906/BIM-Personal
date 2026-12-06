@@ -214,6 +214,7 @@ import { bimDockApply } from '../ui/revit-dock.js';
     bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
     /* __acad3dV337: a road curving between its edges over contours, the Civil mode */
     partcraft:'<circle cx="9" cy="9" r="3"/><path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16M4 4l1.8 1.8M12.2 12.2L14 14M4 14l1.8-1.8M12.2 5.8L14 4"/>',   /* __acad3dV339 */
+    markupcraft:'<path d="M4 2.5h10v13H4z"/><path d="M6.5 7c1-1.6 2.6-1.6 3.4 0s2.4 1.6 3.1 0"/><path d="M6.5 11.5l3 1.5 3.5-3"/>',   /* __acad3dV342: a sheet with a cloud and a tick */
     takeoffcraft:'<path d="M4 2.5h7l3 3v10H4z"/><path d="M6.5 8h5M6.5 10.5h5M6.5 13h3"/><path d="M11 2.5v3h3"/>',   /* __acad3dV341: a quantity sheet */
     cadcraft:'<path d="M3 15L15 3"/><path d="M3 15h12M3 15V3"/><circle cx="11" cy="7" r="2.5"/>',   /* __acad3dV338 */
     civilcraft:'<path d="M4 16c0-5 4-6 5-9s0-5 0-5"/><path d="M9.5 16c0-4 3.5-5 4.5-8.5"/><path d="M2 6.5c2-1 4-1 5.5 0M11.5 4.5c1.5-.8 3-.8 4.5 0" stroke-dasharray="1.6 1.4"/>',

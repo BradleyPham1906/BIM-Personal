@@ -85,7 +85,7 @@ test('Takeoff is a tab of the app\'s ribbon after Parts, and leaving it goes bac
   const m = E.hubRibbonModel([{ id: 'arch', name: 'Architecture', panels: [] }], E.HUB_MANIFESTS, E.HUB_CRAFTS);
   const t = m.find((x) => x.id === 'takeoff');
   assert.ok(t && t.craft.rail === 'takeoffcraft');
-  assert.deepStrictEqual(m.map((x) => x.id).slice(-2), ['parts', 'takeoff']);
+  assert.deepStrictEqual(m.map((x) => x.id).slice(-3, -1), ['parts', 'takeoff']);
   assert.deepStrictEqual(t.panels.map((x) => x.title), ['File', 'Measure', 'Count', 'Export']);
   assert.strictEqual(E.bimRibPrev('takeoffcraft'), 'browser');
 });
