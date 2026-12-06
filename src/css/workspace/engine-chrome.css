@@ -257,3 +257,9 @@ body.light-theme .a3d-filedlg-x{color:#4a4f55}
 .a3d-xset-row small{display:block;color:#8b939e;font-size:11.5px}
 .a3d-xset-row.off{cursor:default;opacity:.62}
 .a3d-xset-row.off b{color:#8b939e}
+/* __acad3dV349f: one status bar: the view on screen, the selection, what is going on (ui/studio-bar.js) */
+.a3d-stinfo{display:flex;align-items:center;gap:0;flex:0 0 auto;white-space:nowrap}
+.a3d-sbi{padding:0 9px;border-left:1px solid #101214;color:#a9abae}
+.a3d-sbi-act.busy{color:#d9b45a}
+body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
+@media (max-width:900px){.a3d-stinfo .a3d-sbi:not(.a3d-sbi-act){display:none}}

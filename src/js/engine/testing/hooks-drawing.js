@@ -490,6 +490,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV349c='workspace tabs,mixed groups,view group names,finalize and export';
   window.__acad3dV349d='docks fed by every app';
   window.__acad3dV349e='split view,page tabs';
+  window.__acad3dV349f='status bar,prompt line,file toolbar';
+  window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
   window.__a3dHome={page:bimHomePage,act:bimHomeAct};   /* __acad3dV349a: shell.js draws the Home page with it */

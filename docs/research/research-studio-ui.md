@@ -260,3 +260,14 @@ in its browser check.
     frame. At half width a sister app may switch to its own narrow layout.
   - Page tabs (W12): Model, Sheets, Schedules, Takeoff and Markup, before the layout tabs. Sheets opens the first sheet,
     or makes one; Schedules opens the first schedule; Takeoff and Markup open the Quantities and Sheets and markup views.
+- **V349f:** one status bar, the prompt line and the file toolbar (`ui/studio-bar.js`).
+  - Status bar (W13): the view on screen (both, with Split), what is selected in the model, and what is going on
+    ("Starting up..." while an app loads, else "Ready"), whatever app draws the view. A sister app's own selection is
+    not read here. The timer is V350's (F3); there is no team sync to show (D5, local only).
+  - Prompt line (W6), at the end of the views row: the model's own prompt while a tool runs, else "Pick something in a
+    view, or choose a tool from the ribbon"; for another view, where its tools and panels are.
+  - File toolbar (W7): Home, Export (V347c's set) and Find a tool join the top bar's Save, Open, Undo, Redo and Plot.
+    Save as folder, Open folder, Links and Workflow are V350's.
+  - **Not done:** D4's panes dragged to the other side. The left dock's width and place are read across the app's
+    layout (`--a3d-left-w`), so a dock on the right is a layout change of its own; the panes keep V322's splitter and
+    View > User Interface.
