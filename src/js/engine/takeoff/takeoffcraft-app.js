@@ -129,7 +129,7 @@ function takeoffCraftAppLoad(){
       if(p&&typeof p.importQuantities==='function'&&p.quantities&&doc&&doc.querySelector('.tc-tools')){
         D.ready=true;D.st='ready';takeoffCraftAppTheme();takeoffCraftAppIcons();takeoffCraftAppEmbed();
         takeoffCraftAppStatus('Takeoff is open: its tools are on the ribbon\'s Takeoff tab. Our model\'s quantities come in by themselves and stay linked.');
-        bimCraftDocReady('takeoff',takeoffCraftAppSyncIn);bimRibCraft('takeoff',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('takeoff',takeoffCraftAppSyncIn);bimRibCraft('takeoff',!!A3D_TCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         try{var w=takeoffCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},true);
           takeoffCraftAppWatch(w,doc.querySelector('.tc-tools'));}catch(eL){}

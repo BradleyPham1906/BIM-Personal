@@ -43210,7 +43210,7 @@ function civilCraftAppLoad(){
       var w=civilCraftAppWin();
       if(w&&w.civilcraft&&w.civilcraft.project){D.ready=true;D.st='ready';civilCraftAppTheme();civilCraftAppIcons();civilCraftAppEmbed();
         civilCraftAppStatus('Civil is open: its tools are on the ribbon\'s Civil tab. The site\'s ground comes in by itself; what Civil grades goes back to our model when you leave.');
-        bimCraftDocReady('civil',civilCraftAppSyncIn);bimRibCraft('civil',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('civil',civilCraftAppSyncIn);bimRibCraft('civil',!!A3D_CCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         /* the ribbon follows Civil's tool in use */
         try{w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_CCA.open)bimRibCraft('civil',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_CCA.open)bimRibCraft('civil',true);},true);}catch(eL){}
@@ -43537,7 +43537,7 @@ function cadCraftAppLoad(){
       var w=cadCraftAppWin();
       if(w&&w.cadcraft&&w.cadcraft.doc&&w.cadcraft.exportSet){D.ready=true;D.st='ready';cadCraftAppTheme();cadCraftAppIcons();cadCraftAppEmbed();
         cadCraftAppStatus('CAD is open: its tools are on the ribbon\'s CAD tab. Our model comes in as a drawing by itself; what you draw goes back to our model when you leave.');
-        bimCraftDocReady('cad',cadCraftAppSyncIn);bimRibCraft('cad',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('cad',cadCraftAppSyncIn);bimRibCraft('cad',!!A3D_KCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         try{w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_KCA.open)bimRibCraft('cad',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_KCA.open)bimRibCraft('cad',true);},true);}catch(eL){}
         return;}
@@ -43856,7 +43856,7 @@ function partCraftAppLoad(){
       var p=partCraftAppPc();
       if(p&&p.part&&p.exportBytes){D.ready=true;D.st='ready';partCraftAppTheme();partCraftAppIcons();partCraftAppEmbed();
         partCraftAppStatus('Parts is open: its tools are on the ribbon\'s Parts tab. Selected solids come in by themselves; the part goes back in their place when you leave.');
-        bimCraftDocReady('parts',partCraftAppSyncIn);bimRibCraft('parts',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('parts',partCraftAppSyncIn);bimRibCraft('parts',!!A3D_PCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         try{var w=partCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_PCA.open)bimRibCraft('parts',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_PCA.open)bimRibCraft('parts',true);},true);}catch(eL){}
         return;}
@@ -44172,7 +44172,7 @@ function takeoffCraftAppLoad(){
       if(p&&typeof p.importQuantities==='function'&&p.quantities&&doc&&doc.querySelector('.tc-tools')){
         D.ready=true;D.st='ready';takeoffCraftAppTheme();takeoffCraftAppIcons();takeoffCraftAppEmbed();
         takeoffCraftAppStatus('Takeoff is open: its tools are on the ribbon\'s Takeoff tab. Our model\'s quantities come in by themselves and stay linked.');
-        bimCraftDocReady('takeoff',takeoffCraftAppSyncIn);bimRibCraft('takeoff',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('takeoff',takeoffCraftAppSyncIn);bimRibCraft('takeoff',!!A3D_TCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         try{var w=takeoffCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},true);
           takeoffCraftAppWatch(w,doc.querySelector('.tc-tools'));}catch(eL){}
@@ -44395,7 +44395,7 @@ function markupCraftAppLoad(){
       if(p&&typeof p.openFiles==='function'&&p.store&&doc&&doc.querySelector('.mc-tools')){
         D.ready=true;D.st='ready';markupCraftAppTheme();markupCraftAppIcons();markupCraftAppEmbed();
         markupCraftAppStatus('Markup is open: its tools are on the ribbon\'s Markup tab. Send sheet puts our plan up for review.');
-        bimCraftDocReady('markup',markupCraftAppSyncIn);bimRibCraft('markup',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('markup',markupCraftAppSyncIn);bimRibCraft('markup',!!A3D_MCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         try{var w=markupCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_MCA.open)bimRibCraft('markup',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_MCA.open)bimRibCraft('markup',true);},true);
           markupCraftAppWatch(w,doc.querySelector('.mc-tools'));}catch(eL){}
@@ -44645,7 +44645,7 @@ function modelCraftAppLoad(){
         modelCraftAppIo().then(function(){
           D.ready=true;D.st='ready';modelCraftAppTheme();modelCraftAppIcons();modelCraftAppEmbed();
           modelCraftAppStatus('Model is open: its tools are on the ribbon\'s Model tab. Selected solids come in by themselves; what you model goes back in their place when you leave.');
-          bimCraftDocReady('model',modelCraftAppSyncIn);bimRibCraft('model',true);   /* __acad3dV345: the project's work there first */
+          bimCraftDocReady('model',modelCraftAppSyncIn);bimRibCraft('model',!!A3D_MDC.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
           try{var w=modelCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_MDC.open)bimRibCraft('model',true);},60);},true);
             w.document.addEventListener('keyup',function(){if(A3D_MDC.open)bimRibCraft('model',true);},true);
             modelCraftAppWatch(w,doc.querySelector('.mc-tools'));}catch(eL){}
@@ -44999,7 +44999,7 @@ function detailCraftAppLoad(){
         detailCraftAppProfiles().then(function(){
           D.ready=true;D.st='ready';detailCraftAppTheme();detailCraftAppIcons();detailCraftAppEmbed();
           detailCraftAppStatus('Detail is open: its tools are on the ribbon\'s Detail tab. Our steel columns and beams come in by themselves and stay linked.');
-          bimCraftDocReady('detail',detailCraftAppSyncIn);bimRibCraft('detail',true);   /* __acad3dV345: the project's work there first */
+          bimCraftDocReady('detail',detailCraftAppSyncIn);bimRibCraft('detail',!!A3D_DTC.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
           try{var w=detailCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_DTC.open)bimRibCraft('detail',true);},60);},true);
             w.document.addEventListener('keyup',function(){if(A3D_DTC.open)bimRibCraft('detail',true);},true);
             detailCraftAppWatch(w,doc.querySelector('.dc-tools'));}catch(eL){}
@@ -78125,6 +78125,7 @@ function bimRibStacks(list,n){var out=[],i;n=n||3;for(i=0;i<list.length;i+=n)out
 /* ---- the ribbon ---- */
 function bimRibEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function bimRibTool(t,big,attr){
+  attr=t.attr||attr;   /* __acad3dV349c: a tool may say how it is pressed (a workspace's tab mixes apps) */
   return '<button type="button" class="a3d-rib-tool'+(big?' a3d-rib-big':'')+(t.on?' on':'')+'" '+attr+'="'+bimRibEsc(t.id)+'"'+(t.off?' aria-disabled="true"':'')+
     ' title="'+bimRibEsc(t.title||t.label)+'">'+(t.icon||'')+'<span>'+bimRibEsc(t.label)+'</span></button>';
 }
@@ -78151,7 +78152,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop],[data-ribview]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop],[data-ribview],[data-ribcraft]');
     if(!t)return;
     if(t.hasAttribute('data-ribview')){bimViewGo(t.getAttribute('data-ribview'));return;}   /* __acad3dV349b: a view */
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
@@ -78160,7 +78161,8 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
     if(t.getAttribute('aria-disabled')==='true')return;
     if(t.hasAttribute('data-ribact')&&t.getAttribute('data-ribact').indexOf('hub:')===0){var hc=t.getAttribute('data-ribact').slice(4).split('@');hubRun(hc[0],hc[1]);return;}   /* __acad3dV328 */
-    if(t.hasAttribute('data-ribact')){try{bimRunAct(t.getAttribute('data-ribact'));}catch(e){console.warn('[BIM] Ribbon: '+t.getAttribute('data-ribact'),e);}return;}
+    if(t.hasAttribute('data-ribcraft')){bimWsrCraft(t.getAttribute('data-ribcraft'));return;}   /* __acad3dV349c */
+    if(t.hasAttribute('data-ribact')){var ra=t.getAttribute('data-ribact'),rr=function(a){try{bimRunAct(a);}catch(e){console.warn('[BIM] Ribbon: '+a,e);}};if(bimWsrOn())bimWsrOwn(ra,rr);else rr(ra);return;}
     if(t.hasAttribute('data-ribbim')){var rb=t.getAttribute('data-ribbim');
       if(rb.indexOf('x:')===0){bimRibBimPress('.bc-toolbar[data-toolbar] '+rb.slice(2))||bimRibBimPress('.ws-titlebar '+rb.slice(2));return;}   /* __acad3dV323 */
       bimRibBimPress('[data-ws-block="ribbon"][data-ws-command="'+rb+'"]');return;}
@@ -78184,6 +78186,7 @@ function bimRibEnsure(){
 }
 function bimRibTab(id){
   A3D_RIB.drop=null;
+  if(String(id).indexOf('ws:')===0){bimRibWorkspace(id.slice(3));return;}   /* __acad3dV349c: a workspace's tab */
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
@@ -78277,7 +78280,8 @@ function bimRibRender(){
   model.forEach(function(t){if(t.craft){var vn=bimViewById(bimViewOfTab(t.id,false));if(vn&&vn.tab===t.id)t.name=vn.name;}});   /* __acad3dV349b: a sister app's tab named by its view */
   A3D_RIB.full=model;model=bimWsModel(model,A3D_RIB.tab);   /* __acad3dV347b: the workspace's tabs */
   A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);
-  el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
+  if(bimWsrOn())el.innerHTML=bimRibHtml(bimWsrBuild(A3D_RIB.full),'ws:'+bimWsCur(),'data-ribact','','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV349c */
+  else el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
   el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
   bimVcRender();
@@ -78686,7 +78690,9 @@ var BIM_WORKSPACES=[
   {id:'build',name:'Design and build',start:'arch',tabs:['arch','struct','a3dmodify','a3ddraft','a3dannotate','a3dinsert','a3dview','detail'],ui:{props:true,browser:true}},
   {id:'model',name:'Model and make',start:'model',tabs:['model','parts','a3dmodify','a3dinsert','a3dview'],ui:{props:true,browser:false}},
   {id:'price',name:'Report and price',start:'takeoff',tabs:['takeoff','a3dannotate','a3dview','a3dmanage'],ui:{props:false,browser:true}},
-  {id:'issue',name:'Issue',start:'markup',tabs:['cad','markup','a3dannotate','a3dinsert','a3dview'],ui:{props:false,browser:true}}
+  {id:'issue',name:'Issue',start:'markup',tabs:['cad','markup','a3dannotate','a3dinsert','a3dview'],ui:{props:false,browser:true}},
+  /* __acad3dV349c: every app's export in one tab (out: only what writes something out) */
+  {id:'final',name:'Finalize and export',start:'a3dmanage',tabs:['a3dmanage','civil','cad','parts','takeoff','markup','model','detail'],out:true,ui:{props:false,browser:true}}
 ];
 var A3D_WS={menu:null};
 
@@ -78819,7 +78825,8 @@ var BIM_HOME_WS_TEXT={
   build:'Draw the plans, model the building and its structure, and detail the steel connections.',
   model:'Work in 3D: free-form solids and surfaces, and parts made for printing or machining.',
   price:'Take off quantities from the model or a PDF and put a price on the work.',
-  issue:'Put the drawings together, review and mark them up, and issue them.'
+  issue:'Put the drawings together, review and mark them up, and issue them.',
+  final:'Write out what goes to the client, the authority or the builder: every app\'s exports in one place, and the export set.'
 };
 /* the name each tab gives the work it draws on (D3: plain chips); the app's own tabs are the building */
 var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',markup:'Markup',
@@ -79032,6 +79039,81 @@ function bimViewsBrowserHtml(){
 function bimViewsBrowserPick(id,ws){
   if(ws&&ws!==bimWsCur())bimRibWorkspace(ws);
   return bimViewGo(id);
+}
+/* __acad3dV349c: workspaces as ribbon tabs. The owner, 2026-12-06, decision D4: as the reference studio has it, in a
+   workspace the ribbon's tabs are the workspaces, and the one chosen holds every tool its stage needs, from the app and
+   from each sister app, in named groups ("Quantities: Takeoff", "2D drawing: Draw"). A sister app's tool runs as Ctrl+K
+   runs it (hub/craft-search.js): its view opens first when it is not on screen. Finalize and export holds every app's
+   export. "All tools" keeps the sixteen tabs as before. docs/research/research-studio-ui.md, rows W2 to W4 and 4.5. */
+
+/* the groups of a sister app's toolbar a stage leaves out: its own file and edit menus (the app's are on top) */
+var BIM_WSR_SKIP=/^(file|edit)$/i;
+/* a tool that writes something out, for Finalize and export */
+var BIM_WSR_OUT=/export|output|plot|print|publish|pdf|step|stl|3mf|ifc|dxf|dwg|gltf|glb|obj|bcf|csv|xlsx|landxml|bill of materials|report/i;
+
+/* ---- pure (tests/unit/ws-ribbon.test.mjs) ---- */
+/* the panels a sister app gives a stage, from its toolbar's rows [tab, group, id, label, title]: one per group, in the
+   toolbar's order, titled "<view>: <group>"; out keeps only what writes something out */
+function bimWsrCraftPanels(rows,tab,view,out){
+  var by={},order=[];
+  (rows||[]).forEach(function(r){
+    if(r[0]!==tab)return;
+    var g=r[1],keep=out?(BIM_WSR_OUT.test(g)||BIM_WSR_OUT.test(r[3])):!BIM_WSR_SKIP.test(g);
+    if(!keep)return;
+    var key=out?'Export':g;
+    if(!by[key]){by[key]={title:view+': '+key,big:[],small:[],seen:{}};order.push(key);}
+    if(by[key].seen[r[2]])return;
+    by[key].seen[r[2]]=1;
+    by[key].small.push({id:tab+'|'+r[2],label:r[3],title:r[4]||r[3],attr:'data-ribcraft',off:false});
+  });
+  return order.map(function(k){var p=by[k];delete p.seen;return p;});
+}
+/* the app's own panels a stage takes from one of its tabs; out keeps only the Export panel */
+function bimWsrOwnPanels(tab,out){
+  return (tab.panels||[]).filter(function(p){return !out||/export/i.test(p.title);}).map(function(p){
+    var f=function(t){var o={};for(var k in t)if(t.hasOwnProperty(k))o[k]=t[k];o.attr='data-ribact';return o;};
+    return {title:p.title,big:(p.big||[]).map(f),small:(p.small||[]).map(f)};
+  });
+}
+/* the ribbon in a workspace: one tab per workspace; the chosen one's panels from its tabs, in the ribbon's order */
+function bimWsrModel(list,full,rows,cur,viewName){
+  var w=null;
+  list.forEach(function(x){if(x.id===cur)w=x;});
+  return list.filter(function(x){return !!x.tabs;}).map(function(x){
+    var m={id:'ws:'+x.id,name:x.name,panels:[]};
+    if(x!==w)return m;
+    (full||[]).forEach(function(t){
+      if(x.tabs.indexOf(t.id)<0)return;
+      m.panels=m.panels.concat(t.craft?bimWsrCraftPanels(rows,t.id,viewName(t.id)||t.name,!!x.out):bimWsrOwnPanels(t,!!x.out));
+    });
+    return m;
+  });
+}
+
+/* ---- live ---- */
+function bimWsrOn(){var c=bimWsCur(),w=bimWsOf(c);return !!(w&&w.tabs);}
+/* the ribbon's tabs and panels in a workspace, each sister app's tool marked when it cannot run now */
+function bimWsrBuild(full){
+  var m=bimWsrModel(BIM_WORKSPACES,full,typeof HUB_CRAFT_TOOLS!=='undefined'?HUB_CRAFT_TOOLS:[],bimWsCur(),function(tab){
+    var v=bimViewById(bimViewOfTab(tab,false));return v&&v.tab===tab?v.name:'';});
+  m.forEach(function(t){t.panels.forEach(function(p){p.small.forEach(function(x){
+    if(x.attr!=='data-ribcraft')return;
+    var i=x.id.indexOf('|'),why=hubCraftToolOff(x.id.slice(0,i),x.id.slice(i+1));
+    if(why){x.off=true;x.title=x.label+': '+why;}
+  });});});
+  return m;
+}
+/* a sister app's tool pressed in a workspace's tab */
+function bimWsrCraft(v){
+  var i=v.indexOf('|'),tab=v.slice(0,i),tid=v.slice(i+1),why=hubCraftToolOff(tab,tid);
+  if(why){a3dToast(why);return false;}
+  return hubCraftToolRun(tab,tid);
+}
+/* one of the app's own tools pressed while a sister app's view is on screen: the model comes back first */
+function bimWsrOwn(act,run){
+  if(bimViewCur()==='own'){run(act);return;}
+  bimViewGo('own');
+  setTimeout(function(){run(act);},250);
 }
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
    ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343), DetailCraft ("detailcraft", V344) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
@@ -83537,6 +83619,7 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV347c='export set,zip,readme';
   window.__acad3dV349a='home,rail,greeting,quick actions,workspace cards,chips,help,recent,this project,fold';
   window.__acad3dV349b='views row,view names,workspace name,starting up,browser workspaces';
+  window.__acad3dV349c='workspace tabs,mixed groups,view group names,finalize and export';
   window.__a3dHome={page:bimHomePage,act:bimHomeAct};   /* __acad3dV349a: shell.js draws the Home page with it */
   window.__a3dExportSet={rows:function(){return BIM_XSET.map(function(r){return {id:r.id,fmt:r.fmt,by:r.by,off:bimXsetOff(r)};});},make:function(ids){return bimXsetMake(ids,false).then(function(x){return {name:x.name,size:x.zip.length,done:x.done,left:x.left,zip:x.zip};});},ask:bimXsetAsk};
   window.__a3dRoute={kind:bimRouteKind,targets:bimRouteTargets,file:bimRouteFile,go:bimRouteGo};

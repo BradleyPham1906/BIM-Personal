@@ -95,7 +95,7 @@ function modelCraftAppLoad(){
         modelCraftAppIo().then(function(){
           D.ready=true;D.st='ready';modelCraftAppTheme();modelCraftAppIcons();modelCraftAppEmbed();
           modelCraftAppStatus('Model is open: its tools are on the ribbon\'s Model tab. Selected solids come in by themselves; what you model goes back in their place when you leave.');
-          bimCraftDocReady('model',modelCraftAppSyncIn);bimRibCraft('model',true);   /* __acad3dV345: the project's work there first */
+          bimCraftDocReady('model',modelCraftAppSyncIn);bimRibCraft('model',!!A3D_MDC.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
           try{var w=modelCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_MDC.open)bimRibCraft('model',true);},60);},true);
             w.document.addEventListener('keyup',function(){if(A3D_MDC.open)bimRibCraft('model',true);},true);
             modelCraftAppWatch(w,doc.querySelector('.mc-tools'));}catch(eL){}

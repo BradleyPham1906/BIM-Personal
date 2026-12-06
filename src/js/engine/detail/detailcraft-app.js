@@ -142,7 +142,7 @@ function detailCraftAppLoad(){
         detailCraftAppProfiles().then(function(){
           D.ready=true;D.st='ready';detailCraftAppTheme();detailCraftAppIcons();detailCraftAppEmbed();
           detailCraftAppStatus('Detail is open: its tools are on the ribbon\'s Detail tab. Our steel columns and beams come in by themselves and stay linked.');
-          bimCraftDocReady('detail',detailCraftAppSyncIn);bimRibCraft('detail',true);   /* __acad3dV345: the project's work there first */
+          bimCraftDocReady('detail',detailCraftAppSyncIn);bimRibCraft('detail',!!A3D_DTC.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
           try{var w=detailCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_DTC.open)bimRibCraft('detail',true);},60);},true);
             w.document.addEventListener('keyup',function(){if(A3D_DTC.open)bimRibCraft('detail',true);},true);
             detailCraftAppWatch(w,doc.querySelector('.dc-tools'));}catch(eL){}

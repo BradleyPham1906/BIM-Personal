@@ -105,4 +105,6 @@ function bimViewsBrowserPick(id,ws){
   if(ws&&ws!==bimWsCur())bimRibWorkspace(ws);
   return bimViewGo(id);
 }
-export { bimViewById, bimViewGo, bimViewOfTab, bimViewsBrowserHtml, bimViewsBrowserPick, bimViewsRow };
+export {
+  bimViewById, bimViewCur, bimViewGo, bimViewOfTab, bimViewsBrowserHtml, bimViewsBrowserPick, bimViewsRow
+};

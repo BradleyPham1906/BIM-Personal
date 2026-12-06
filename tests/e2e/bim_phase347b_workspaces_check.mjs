@@ -1,4 +1,5 @@
-/* bim_phase347b_workspaces_check.mjs -- V347b's browser check: workspaces by stage (ui/workspaces.js). The ribbon shows
+/* bim_phase347b_workspaces_check.mjs -- V347b's browser check (its tab assertions describe the ribbon before V349c, which made
+   workspaces ribbon tabs: tests/e2e/bim_phase349c_ws_ribbon_check.mjs checks the ribbon now): workspaces by stage (ui/workspaces.js). The ribbon shows
    the chosen stage's tabs and its panels; a tab added to a stage stays with it after a reload; All tools is every tab.
      node tests/e2e/bim_phase347b_workspaces_check.mjs
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */

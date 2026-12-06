@@ -67,11 +67,11 @@ await page.evaluate(() => { const b = document.querySelector('.a3d-railbtn[data-
 await page.waitForTimeout(300);
 const tree = await page.evaluate(() => ({ grp: !!document.querySelector('[data-a3dbgrp="workspaces"]'), leaves: document.querySelectorAll('[data-a3dbvw]').length,
   price: !!document.querySelector('[data-a3dbvw="quantities"][data-a3dbws="price"]') }));
-ck(tree.grp && tree.leaves === 13 && tree.price, 'the browser has Workspaces with their views (' + tree.leaves + ' views)');
+ck(tree.grp && tree.leaves === 21 && tree.price, 'the browser has Workspaces with their views (' + tree.leaves + ' views)');
 await page.click('[data-a3dbvw="quantities"][data-a3dbws="price"]');
 await page.waitForTimeout(600);
 r = await row();
-ck(r.ws === 'Report and price' && r.on === 'quantities' && (await ribTab()) === 'takeoff', 'Report and price > Quantities opens Takeoff in that workspace (' + r.ws + ', ' + r.on + ')');
+ck(r.ws === 'Report and price' && r.on === 'quantities' && (await ribTab()) === 'ws:price', 'Report and price > Quantities opens Takeoff in that workspace (' + r.ws + ', ' + r.on + ')');
 
 ck(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 console.log(pass + ' passed, ' + fail + ' failed');

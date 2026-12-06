@@ -92,7 +92,7 @@ function civilCraftAppLoad(){
       var w=civilCraftAppWin();
       if(w&&w.civilcraft&&w.civilcraft.project){D.ready=true;D.st='ready';civilCraftAppTheme();civilCraftAppIcons();civilCraftAppEmbed();
         civilCraftAppStatus('Civil is open: its tools are on the ribbon\'s Civil tab. The site\'s ground comes in by itself; what Civil grades goes back to our model when you leave.');
-        bimCraftDocReady('civil',civilCraftAppSyncIn);bimRibCraft('civil',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('civil',civilCraftAppSyncIn);bimRibCraft('civil',!!A3D_CCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         /* the ribbon follows Civil's tool in use */
         try{w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_CCA.open)bimRibCraft('civil',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_CCA.open)bimRibCraft('civil',true);},true);}catch(eL){}

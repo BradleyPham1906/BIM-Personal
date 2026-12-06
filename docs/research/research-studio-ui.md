@@ -230,3 +230,17 @@ in its browser check.
   - Opening the apps' own items.
   - Contacts and a call log, with email through the person's own mail program and no team sync.
 - **D6:** the order as planned, V349a to V349f, then V350.
+
+## 14. As built
+
+- **V349a** (PR 177): the Home page. H1 to H6 and H9 to H12, without the rail's workflow entries, which come in V350.
+- **V349b** (PR 178): the views row under the ribbon, views named by content, and the browser's Workspaces group.
+  "Project model" is the app's own modeller.
+- **V349c:**
+  - Workspaces as ribbon tabs, mixing groups: own groups by title, sister apps' groups as "<view>: <group>", their
+    File and Edit menus left out.
+  - Finalize and export: everything that writes something out.
+  - A sister app's tool runs as Ctrl+K runs it.
+  - Fixed on the way: a sister app that finished loading after its view was left took the ribbon back to its tab.
+  - **Moved:** W6, the prompt line, and W7, the file toolbar, to V349f. They sit with the status bar's prompt and the
+    quick-access bar; another row would take more height from the drawing.

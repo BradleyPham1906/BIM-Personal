@@ -170,7 +170,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/analysis/             Analyze tab, result layers, simulation glue
     src/js/engine/standards/registry.js industry standards as data, with editions (V167)
     src/js/engine/history/              element history, branches and merge
-    src/js/engine/ui/                   UI build, chrome, tabs, docks/tooltips, project browser, guide; workspaces by stage (V347b, ui/workspaces.js); the Home page (V349a, ui/home.js); views named by content (V349b, ui/view-tabs.js)
+    src/js/engine/ui/                   UI build, chrome, tabs, docks/tooltips, project browser, guide; workspaces by stage (V347b, ui/workspaces.js); the Home page (V349a, ui/home.js); views named by content (V349b, ui/view-tabs.js); workspaces as ribbon tabs (V349c, ui/ws-ribbon.js)
     src/js/engine/commands/             command catalogue and map (every sister app's tools in it, Ctrl+K, V346: hub/craft-search.js, its index written by tools/craft_tools.py)
     src/js/engine/testing/              window.__a3d* hooks the suites drive
     src/py/bim_ladybug.py               Ladybug adapter (Python), embedded by tools/embed_py.py
