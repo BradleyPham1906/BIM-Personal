@@ -282,3 +282,13 @@ in its browser check.
   - The calendar writes its events as an iCalendar file (RFC 5545: text escaped, lines folded at 75 octets, all-day
     events as DATE values) for the person's own calendar program, in place of a calendar account.
   - Home's Workflow tools (H7): Tasks, Time, Events and Notes, each with what the project holds and its first action.
+- **V350b:** the workflow's records (`workflow/wf-records.js`), the Workflow panel's fifth tab, Records.
+  - Restore points (F9): a named version in the project's own history (V151's commits), listed newest first along the
+    current branch, each restored with Undo to go back; Project history opens the full history with its branches.
+  - Issue a set (F10): every file V347c's export set can write now, in one zip named `<project> issue NN.zip`, its
+    README saying who wrote each file and why any was left out. The model is kept as the restore point "Issue N: ..."
+    at that moment, and the issue (number, what for, to whom, date, files, how many left out, the point) goes into the
+    project's issue log, checked on load with the rest of the workflow record.
+  - The report binder (F5): one HTML page with a contents list: the model's elements by kind, every registered
+    schedule, the restore points, the issue log, tasks, time, events and notes; read in the browser or printed to PDF.
+  - A fifth summary chip, Issued, and a fifth Home card, Issue a set; the ISSUESET command (ISSUE, RESTOREPOINT, BINDER).

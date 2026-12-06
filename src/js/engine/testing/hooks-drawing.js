@@ -494,6 +494,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV349f='status bar,prompt line,file toolbar';
   window.__acad3dV350a='workflow: notes,tasks,timer,calendar';
   window.__a3dWorkflow=function(tab){return bimWfOpen(tab);};   /* the top bar's and Home's Workflow */
+  window.__acad3dV350b='workflow: restore points, issue a set, report binder';
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
@@ -590,6 +591,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__a3dBlockRefs=function(){return A3D.objs.filter(function(o){return !!o.blockRef;}).map(function(o){return {id:o.id,t:o.t,blockRef:o.blockRef};});};
   window.__a3dXrefs=function(){return bimXrefList(A3D.objs);};
   window.__a3dTestSetObjs=function(list){A3D.objs=list;A3D.sel=null;A3D.sel2=null;A3D.selSet=[];};
+  window.__a3dTestObjs=function(){return A3D.objs;};   /* __acad3dV350b: the model's elements, as they are */
   window.__a3dTestPaint=function(){paint();};
   window.__a3dTestRotate=function(d){A3D.cam.yaw+=d;};
   window.__a3dTestForceCpu=function(on){setA3D_GL_FAILED(!!on);A3D_GPU.forceOff=!!on;if(on){bimSceneRelease();setA3D_GL(null);}};

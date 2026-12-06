@@ -6,6 +6,7 @@ import {
   bimWfAdd, bimWfAddTime, bimWfChips, bimWfDay, bimWfDur, bimWfFind, bimWfIcs, bimWfNew, bimWfRemove,
   bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
 } from './wf-store.js';
+import { bimWfRecordsClick, bimWfRecordsSubmit, bimWfRecordsTab } from './wf-records.js';
 
 /* __acad3dV350a: the Workflow panel. Notes, Tasks, Timer and Calendar, one tab each, over the project's summary chips
    (W9); opened from the top bar's Workflow, from Home, and by command. Everything is the project's own and stays in
@@ -13,7 +14,7 @@ import {
    docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
 
 var A3D_WF={tab:'tasks',tick:0};
-var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar']];
+var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['records','Records']];   /* __acad3dV350b: Records */
 
 function bimWfEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the project's workflow, made on first use */
@@ -61,7 +62,7 @@ function bimWfTabHtml(w,tab,now){
       return '<li class="'+(e.day<today?'done':'')+'"><div class="a3d-wf-it"><b>'+bimWfEsc(e.day)+(e.time?' '+e.time:'')+'</b><span>'+bimWfEsc(e.title)+(e.where?', '+bimWfEsc(e.where):'')+'</span>'+
         '<button type="button" class="a3d-wf-x" data-wfdel="events|'+e.id+'" aria-label="Delete the event '+bimWfEsc(e.title)+'">×</button></div></li>';}).join('')+'</ul>'+
       '<p><button type="button" class="a3d-btn" data-wfics>Add to my calendar (.ics)</button></p>':'<p class="a3d-wf-empty">No events yet.</p>';
-  }
+  }else if(tab==='records')h=bimWfRecordsTab(w);
   return h;
 }
 function bimWfClock(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+':'+(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60);}
@@ -87,7 +88,7 @@ function bimWfClose(){
   if(A3D_WF.tick){clearInterval(A3D_WF.tick);A3D_WF.tick=0;}
   if(d&&d.parentNode)d.parentNode.removeChild(d);
 }
-/* open the panel, on a tab (notes, tasks, timer, events) */
+/* open the panel, on a tab (notes, tasks, timer, events, records) */
 function bimWfOpen(tab){
   var d=document.getElementById('a3d-wf');
   if(tab)A3D_WF.tab=tab;
@@ -99,11 +100,12 @@ function bimWfOpen(tab){
     '<div class="a3d-wf-body"></div>';
   document.body.appendChild(d);
   d.addEventListener('click',function(ev){
-    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose]'),w,p,now=Date.now();
+    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder]'),w,p,now=Date.now();
     if(!b)return;
     if(b.hasAttribute('data-wfclose')){bimWfClose();return;}
     if(b.hasAttribute('data-wftab')){A3D_WF.tab=b.getAttribute('data-wftab');bimWfDraw();return;}
     if(b.hasAttribute('data-wfgo')){A3D_WF.tab=b.getAttribute('data-wfgo');bimWfDraw();return;}
+    if(bimWfRecordsClick(b,bimWfDraw))return;
     w=bimWf();
     if(b.hasAttribute('data-wfdel')){p=b.getAttribute('data-wfdel').split('|');bimWfRemove(w,p[0],p[1]);bimWfChanged();return;}
     if(b.hasAttribute('data-wfics')){
@@ -125,6 +127,7 @@ function bimWfOpen(tab){
   d.addEventListener('submit',function(ev){
     var f=ev.target,k=f.getAttribute('data-wfform'),w=bimWf(),v=function(n){var e=f.elements[n];return e?e.value:'';},now=Date.now(),ok;
     ev.preventDefault();
+    if(bimWfRecordsSubmit(k,w,v,bimWfDraw))return;
     if(k==='time')ok=bimWfAddTime(w,parseFloat(v('min')),v('note'),now);
     else ok=bimWfAdd(w,k,{title:v('title'),text:v('text'),due:v('due'),day:v('day'),time:v('time'),where:v('where')},now);
     if(!ok){a3dToast(k==='time'?'Give the minutes, 1 to 1440':'Give a day for the event');return;}
