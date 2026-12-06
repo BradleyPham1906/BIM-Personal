@@ -257,3 +257,14 @@ Search Notion before creating anything, so nothing is made twice.
 
 - Internal Task DB: **V202 Site context C3: measured heights, ground and bridges**, page `417cbfcc3a3881a1bc33faf0c50075ff` (In Progress; research done 2026-11-13, waiting on the owner's D1 to D5).
 - Documentation DB: **Research: site context at true scale (V202)** (`docs/research/research-site-context-accuracy.md`), page `417cbfcc3a3881248964d4f0bad47654`.
+
+## Added 2026-12-06 (V337 to V339)
+
+- Internal Task DB: **V337 CivilCraft as a block, the Civil mode**, page `42ecbfcc3a3881219e95f1f050e2bdec` (Completed; PR #161 merged 2026-12-05).
+- Internal Task DB: **V337b The civil overlaps handed to CivilCraft; V337c Civil on the ribbon**, page `42ecbfcc3a3881aa9c85f1515a2fce83` (Completed; PR #162 merged 2026-12-05).
+- Internal Task DB: **V338 CadCraft as the drawing block; cc-dwg from CadCraft**, page `42ecbfcc3a388161b373cdc1a38028e2` (Completed; PR #163 merged 2026-12-06).
+- Internal Task DB: **V339 PartCraft as the block for parts and assemblies**, page `42ecbfcc3a3881529ac8dde8036b96ba` (Completed; PR #164 merged 2026-12-06).
+- Documentation DB: **V337: CivilCraft as a block (the civil domain)** (`docs/research/research-civilcraft.md`), page `42ecbfcc3a3881c3898bf13c0c061e2c`.
+- Documentation DB: **V338: CadCraft as a block (the cad domain), and cc-dwg from CadCraft** (`docs/research/research-cadcraft.md`), page `42ecbfcc3a3881aebae2cf37a3076170`.
+- Documentation DB: **V339: PartCraft as a block (the parts domain)** (`docs/research/research-partcraft.md`), page `42ecbfcc3a388140b480e275a4090eaa`.
+- Pull requests are mirrored on their own in the project's **BIM-Personal GitHub Pull Requests** database.
