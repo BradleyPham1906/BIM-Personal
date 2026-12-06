@@ -615,6 +615,12 @@ body.light-theme .a3d-filedlg-x{color:#4a4f55}
 .a3d-xset-row small{display:block;color:#8b939e;font-size:11.5px}
 .a3d-xset-row.off{cursor:default;opacity:.62}
 .a3d-xset-row.off b{color:#8b939e}
+/* __acad3dV349f: one status bar: the view on screen, the selection, what is going on (ui/studio-bar.js) */
+.a3d-stinfo{display:flex;align-items:center;gap:0;flex:0 0 auto;white-space:nowrap}
+.a3d-sbi{padding:0 9px;border-left:1px solid #101214;color:#a9abae}
+.a3d-sbi-act.busy{color:#d9b45a}
+body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
+@media (max-width:900px){.a3d-stinfo .a3d-sbi:not(.a3d-sbi-act){display:none}}
 /* __acad3dV116: the layout tabs, the space button, and the menus they open */
 .a3d-laytabs{display:flex;align-items:stretch;align-self:stretch;flex:0 1 auto;min-width:0;overflow:hidden;margin-left:-10px;border-right:1px solid #101214}
 .a3d-lt{flex:0 1 auto;min-width:0;max-width:180px;background:transparent;border:0;border-right:1px solid #101214;color:#a9abae;padding:0 12px;font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1932,6 +1938,10 @@ body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-help butt
 @media(max-width:640px){#acad-start .hm{flex-direction:column}#acad-start .hm-rail{flex:none;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid #2e333a}
   #acad-start .hm-fill,#acad-start .hm-note{display:none}#acad-start .hm-nav{white-space:nowrap}
   #acad-start .hm-main{padding:16px}#acad-start .hm-top{flex-direction:column}#acad-start .hm-quick{grid-template-columns:1fr}}
+/* __acad3dV349f: the file toolbar's words (Home, Export, Find a tool) */
+.acad-qbtn.acad-qtxt{width:auto;padding:0 8px;font:12px/1 Inter,system-ui,"Segoe UI",sans-serif;white-space:nowrap}
+.acad-qbtn.acad-qtxt:hover{background:#30353b;color:#fff}
+@media (max-width:640px){.acad-qbtn.acad-qtxt[data-acad-ui="export"]{display:none}}
 /* ---- V318: one Revit-style ribbon (ui/ribbon.js) under the top bar's project tabs, both modes; the floating dock gives
    way on desktop. --a3d-top-h grows by the ribbon, so every surface placed against it moves down with it. ---- */
 body.a3d-ribbon{--a3d-rib-h:124px;--a3d-top-h:calc(52px + var(--a3d-rib-h))}
@@ -1992,6 +2002,10 @@ body.light-theme .a3d-vt.on,body.light-theme .a3d-vt:hover{color:#10161e;backgro
 .a3d-vt-split{margin-left:8px;border-left:1px solid rgba(255,255,255,.08)}
 body.a3d-split .a3d-vp{margin-right:var(--a3d-split-m,0px)}
 body.a3d-split .a3d-review{transform:translateX(100%);border-left:2px solid #2f6fd6}
+/* __acad3dV349f: the prompt line, at the end of the views row */
+.a3d-vt-prompt{flex:1 1 auto;min-width:0;align-self:center;margin-left:12px;color:#8f969f;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.light-theme .a3d-vt-prompt{color:#5b626b}
+@media (max-width:900px){.a3d-vt-prompt{display:none}}
 /* __acad3dV171b: the analysis workspace. Its bar over the view, the analyses on the left, the one analysis on the
    right; dark with the app, light with body.light-theme. While it is open nothing to draw with is on screen, so the
    app's messages have the bottom to themselves. */
@@ -2249,13 +2263,23 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     qat.innerHTML='<div class="acad-logo" title="CAD/BIM workspace">A</div>'+QAT.map(function(q){
       if(q==='|')return '<div class="acad-qsep"></div>';
       return '<button class="acad-qbtn" data-acad-act="'+q[0]+'" title="'+q[1]+'">'+q[2]+'</button>';
-    }).join('')+'<div class="acad-spring"></div>';
+    }).join('')+
+      /* __acad3dV349f: the file toolbar's other moves (W7): Home, every app's export at once, and any tool by name */
+      '<div class="acad-qsep"></div>'+
+      '<button class="acad-qbtn acad-qtxt" data-acad-ui="home" title="Home: workspaces, recent projects, help">Home</button>'+
+      '<button class="acad-qbtn acad-qtxt" data-acad-ui="export" title="Export set: every app\'s files in one zip">Export</button>'+
+      '<button class="acad-qbtn acad-qtxt" data-acad-ui="find" title="Find any tool, in every app (Ctrl+K)">Find a tool</button>'+
+      '<div class="acad-spring"></div>';
     shell.appendChild(qat);
     var dt=document.createElement('div');dt.id='acad-doctabs';
     shell.appendChild(dt);
     shell.addEventListener('click',function(e){
       var ab=e.target.closest('[data-acad-act]');
       if(ab)dispatch(ab.getAttribute('data-acad-act'));
+      var ub=e.target.closest('[data-acad-ui]'),u=ub&&ub.getAttribute('data-acad-ui'),hb;
+      if(u==='home'){hb=document.querySelector('#acad-doctabs [data-dt="start"]');if(hb)hb.click();}
+      else if(u==='find'){if(window.openPalette)window.openPalette();}
+      else if(u==='export'){if(window.__a3dExportSetAsk)window.__a3dExportSetAsk();else if(window.__a3dToast)window.__a3dToast('Open a project first');}
     });
     document.body.appendChild(shell);
     document.body.classList.add('acad-on');
@@ -79027,8 +79051,8 @@ function bimViewNote(id){var f=BIM_VIEW_ST[id],D=f&&f();return D&&D.el&&!D.ready
 function bimViewsRow(){
   var w=bimWsOf(bimWsCur())||BIM_WORKSPACES[0],cur=bimViewCur();
   A3D_VIEWS.last=cur;
-  setTimeout(bimPageTabsDraw,0);   /* __acad3dV349e: the page tabs follow the view */
-  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur),bimSplitRow(cur));
+  setTimeout(function(){bimPageTabsDraw();bimSbarStart();bimSbarDraw();},0);   /* __acad3dV349e: the page tabs follow the view; __acad3dV349f: the status bar and the prompt line too */
+  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur),bimSplitRow(cur)+'<span class="a3d-vt-prompt" aria-live="polite"></span>');
 }
 /* open a view: BimCraft by its rail, a sister app by its tab, the model by leaving both for the workspace's own tab */
 function bimViewGo(id){
@@ -79331,6 +79355,59 @@ function bimPageTabGo(id){
     refreshSchedule();refreshBrowser();
   });return true;}
   return false;
+}
+/* __acad3dV349f: one status bar and the prompt line. The owner, 2026-12-06, the reference studio's frame:
+   - the status bar (W13) says, whatever app draws the view, which view is on screen (and what it is split with), what
+     is selected in the model, and what is going on (an app starting up, or ready);
+   - the prompt line (W6), at the end of the views row under the ribbon, says what to do next: the tool's prompt in the
+     model, or where another view's tools and panels are.
+   docs/research/research-studio-ui.md, rows W6 and W13. */
+
+var A3D_SBAR={timer:0,last:''};
+
+/* ---- pure (tests/unit/studio-bar.test.mjs) ---- */
+function bimSbarEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* what the status bar says: the view (and Split), the selection (only the model's is known here), the activity */
+function bimSbarHtml(o){
+  var v=(o.view||'Project model')+(o.split?' | Project model':''),sel='',act=o.note||'Ready';
+  if(o.own)sel=o.sel>0?(o.sel===1?'1 selected':o.sel+' selected'):'Nothing selected';
+  return '<span class="a3d-sbi" title="The view on screen">'+bimSbarEsc(v)+'</span>'+
+    (sel?'<span class="a3d-sbi" title="What is selected in the model">'+bimSbarEsc(sel)+'</span>':'')+
+    '<span class="a3d-sbi a3d-sbi-act'+(o.note?' busy':'')+'" role="status" title="What is going on">'+bimSbarEsc(act)+'</span>';
+}
+/* the prompt line: the model's own prompt when it has one, a plain next step when not; another view's where-to-look */
+function bimSbarPrompt(own,viewName,hint){
+  if(!own)return viewName+': its tools are on the ribbon, its panels in the docks';
+  hint=String(hint||'').trim();
+  return hint&&!/^ready\.?$/i.test(hint)?hint:'Pick something in a view, or choose a tool from the ribbon';   /* the model idle says only Ready */
+}
+
+/* ---- live ---- */
+function bimSbarSel(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet.length:(A3D.sel?1:0);}
+function bimSbarDraw(){
+  var sb=document.getElementById('a3d-statusbar'),box,cur,v,own,h,pr,hint,txt;
+  if(!sb)return false;
+  box=document.getElementById('a3d-stinfo');
+  if(!box){
+    box=document.createElement('span');box.id='a3d-stinfo';box.className='a3d-stinfo';
+    var sp=sb.querySelector('.a3d-stspring');sb.insertBefore(box,sp?sp.nextSibling:null);
+  }
+  cur=bimViewCur();v=bimViewById(cur);own=cur==='own';
+  h=bimSbarHtml({view:v&&v.name,own:own,split:!!A3D_SPLIT.on,sel:own?bimSbarSel():0,note:bimViewNote(cur)});
+  if(h!==A3D_SBAR.last){box.innerHTML=h;A3D_SBAR.last=h;}
+  pr=document.querySelector('#a3d-ribbon .a3d-vt-prompt');
+  if(pr){
+    hint=document.getElementById('a3d-sthint');
+    txt=bimSbarPrompt(own,v?v.name:'',own&&hint?hint.textContent:'');
+    if(pr.textContent!==txt){pr.textContent=txt;pr.title=txt;}
+  }
+  return true;
+}
+/* kept current by a light timer: the view, the selection and the apps' loading change from many places */
+function bimSbarStart(){
+  if(A3D_SBAR.timer)return;
+  A3D_SBAR.timer=setInterval(function(){if(!document.hidden)bimSbarDraw();},600);
+  bimSbarDraw();
 }
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
    ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343), DetailCraft ("detailcraft", V344) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
@@ -83839,6 +83916,8 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV349c='workspace tabs,mixed groups,view group names,finalize and export';
   window.__acad3dV349d='docks fed by every app';
   window.__acad3dV349e='split view,page tabs';
+  window.__acad3dV349f='status bar,prompt line,file toolbar';
+  window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
   window.__a3dHome={page:bimHomePage,act:bimHomeAct};   /* __acad3dV349a: shell.js draws the Home page with it */

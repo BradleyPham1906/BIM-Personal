@@ -11,6 +11,7 @@ import { A3D_BROWSER_OPEN, bimBrowserGroup, bimBrowserLeaf } from './project-bro
 import { A3D_RIB, bimRibRender, bimRibTab, bimRibWorkspace } from './ribbon.js';
 import { BIM_WORKSPACES, bimWsCur, bimWsModel, bimWsOf } from './workspaces.js';
 import { bimPageTabsDraw, bimSplitRow, bimSplitToggle } from './view-split.js';
+import { bimSbarDraw, bimSbarStart } from './studio-bar.js';
 
 /* __acad3dV349b: views, not apps. The owner, 2026-12-06, decision D2: tabs and the project browser name the view, by what
    it shows (Site, 2D drawing, Building, 3D model, Sheets and markup, Quantities), as the reference studio does, not the
@@ -71,8 +72,8 @@ function bimViewNote(id){var f=BIM_VIEW_ST[id],D=f&&f();return D&&D.el&&!D.ready
 function bimViewsRow(){
   var w=bimWsOf(bimWsCur())||BIM_WORKSPACES[0],cur=bimViewCur();
   A3D_VIEWS.last=cur;
-  setTimeout(bimPageTabsDraw,0);   /* __acad3dV349e: the page tabs follow the view */
-  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur),bimSplitRow(cur));
+  setTimeout(function(){bimPageTabsDraw();bimSbarStart();bimSbarDraw();},0);   /* __acad3dV349e: the page tabs follow the view; __acad3dV349f: the status bar and the prompt line too */
+  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur),bimSplitRow(cur)+'<span class="a3d-vt-prompt" aria-live="polite"></span>');
 }
 /* open a view: BimCraft by its rail, a sister app by its tab, the model by leaving both for the workspace's own tab */
 function bimViewGo(id){
@@ -109,5 +110,6 @@ function bimViewsBrowserPick(id,ws){
   return bimViewGo(id);
 }
 export {
-  bimViewById, bimViewCur, bimViewGo, bimViewOfTab, bimViewsBrowserHtml, bimViewsBrowserPick, bimViewsRow
+  bimViewById, bimViewCur, bimViewGo, bimViewNote, bimViewOfTab, bimViewsBrowserHtml, bimViewsBrowserPick,
+  bimViewsRow
 };

@@ -137,3 +137,7 @@ body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-help butt
 @media(max-width:640px){#acad-start .hm{flex-direction:column}#acad-start .hm-rail{flex:none;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid #2e333a}
   #acad-start .hm-fill,#acad-start .hm-note{display:none}#acad-start .hm-nav{white-space:nowrap}
   #acad-start .hm-main{padding:16px}#acad-start .hm-top{flex-direction:column}#acad-start .hm-quick{grid-template-columns:1fr}}
+/* __acad3dV349f: the file toolbar's words (Home, Export, Find a tool) */
+.acad-qbtn.acad-qtxt{width:auto;padding:0 8px;font:12px/1 Inter,system-ui,"Segoe UI",sans-serif;white-space:nowrap}
+.acad-qbtn.acad-qtxt:hover{background:#30353b;color:#fff}
+@media (max-width:640px){.acad-qbtn.acad-qtxt[data-acad-ui="export"]{display:none}}

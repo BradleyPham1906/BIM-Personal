@@ -58,3 +58,7 @@ body.light-theme .a3d-vt.on,body.light-theme .a3d-vt:hover{color:#10161e;backgro
 .a3d-vt-split{margin-left:8px;border-left:1px solid rgba(255,255,255,.08)}
 body.a3d-split .a3d-vp{margin-right:var(--a3d-split-m,0px)}
 body.a3d-split .a3d-review{transform:translateX(100%);border-left:2px solid #2f6fd6}
+/* __acad3dV349f: the prompt line, at the end of the views row */
+.a3d-vt-prompt{flex:1 1 auto;min-width:0;align-self:center;margin-left:12px;color:#8f969f;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.light-theme .a3d-vt-prompt{color:#5b626b}
+@media (max-width:900px){.a3d-vt-prompt{display:none}}

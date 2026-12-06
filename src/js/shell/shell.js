@@ -23,13 +23,23 @@
     qat.innerHTML='<div class="acad-logo" title="CAD/BIM workspace">A</div>'+QAT.map(function(q){
       if(q==='|')return '<div class="acad-qsep"></div>';
       return '<button class="acad-qbtn" data-acad-act="'+q[0]+'" title="'+q[1]+'">'+q[2]+'</button>';
-    }).join('')+'<div class="acad-spring"></div>';
+    }).join('')+
+      /* __acad3dV349f: the file toolbar's other moves (W7): Home, every app's export at once, and any tool by name */
+      '<div class="acad-qsep"></div>'+
+      '<button class="acad-qbtn acad-qtxt" data-acad-ui="home" title="Home: workspaces, recent projects, help">Home</button>'+
+      '<button class="acad-qbtn acad-qtxt" data-acad-ui="export" title="Export set: every app\'s files in one zip">Export</button>'+
+      '<button class="acad-qbtn acad-qtxt" data-acad-ui="find" title="Find any tool, in every app (Ctrl+K)">Find a tool</button>'+
+      '<div class="acad-spring"></div>';
     shell.appendChild(qat);
     var dt=document.createElement('div');dt.id='acad-doctabs';
     shell.appendChild(dt);
     shell.addEventListener('click',function(e){
       var ab=e.target.closest('[data-acad-act]');
       if(ab)dispatch(ab.getAttribute('data-acad-act'));
+      var ub=e.target.closest('[data-acad-ui]'),u=ub&&ub.getAttribute('data-acad-ui'),hb;
+      if(u==='home'){hb=document.querySelector('#acad-doctabs [data-dt="start"]');if(hb)hb.click();}
+      else if(u==='find'){if(window.openPalette)window.openPalette();}
+      else if(u==='export'){if(window.__a3dExportSetAsk)window.__a3dExportSetAsk();else if(window.__a3dToast)window.__a3dToast('Open a project first');}
     });
     document.body.appendChild(shell);
     document.body.classList.add('acad-on');

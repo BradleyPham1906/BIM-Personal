@@ -305,6 +305,8 @@
   "bimRvTerrainItem",
   "bimRvUnit",
   "bimRvWeatherFrame",
+  "bimSbarHtml",
+  "bimSbarPrompt",
   "bimSceneRelease",
   "bimSelToggleOk",
   "bimSetUnits",
