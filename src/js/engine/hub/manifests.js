@@ -42,6 +42,18 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:mergewalls'},
   {block:'app',cap:'room.tagall',domain:'building',label:'room.tagall',act:'bim:tagallrooms'},
   {block:'app',cap:'classification',domain:'building',label:'classification',act:'bim:classification'},
+  /* __acad3dV337b: the app's own site tools that CivilCraft does more deeply (research-v336-gaps.md decision 3, the owner's
+     "all as recommended"): in the civil domain, CivilCraft's (HUB_WINNERS); the app's ribbon action (act) or typed command
+     (cmds) opens the Civil tab and starts CivilCraft's tool. The app's code stays: its TIN is what the analysis boards read */
+  {block:'app',cap:'alignment',domain:'civil',label:'Alignment',act:'bim:alignment',cmds:['alignment']},
+  {block:'app',cap:'profile',domain:'civil',label:'Profile view',cmds:['profileview']},
+  {block:'app',cap:'station.offset',domain:'civil',label:'Station and offset',cmds:['stationoffset']},
+  {block:'app',cap:'grading.pad',domain:'civil',label:'Grade pads',cmds:['grade']},
+  {block:'app',cap:'breakline',domain:'civil',label:'Breakline',cmds:['breakline']},
+  {block:'app',cap:'surface.boundary',domain:'civil',label:'Terrain boundary',cmds:['terrainboundary']},
+  {block:'app',cap:'runoff',domain:'civil',label:'Rain flow',cmds:['rainflow']},
+  {block:'app',cap:'gis.import',domain:'civil',label:'Import GeoJSON or KML',act:'bim:geoimport',cmds:['geoimport']},
+  {block:'app',cap:'gis.export',domain:'civil',label:'Export GeoJSON',cmds:['geoexport']},
   /* BimCraft: the building, in the BIM mode */
   {block:'bimcraft',cap:'measure.length',domain:'building',label:'Measure',press:'[data-toggle="measure"]'},
   {block:'bimcraft',cap:'walk',domain:'building',label:'Walk',press:'[data-toggle="walk"]'},
@@ -81,6 +93,7 @@ var HUB_MANIFESTS=[
   {block:'civilcraft',cap:'surface.merge',domain:'civil',label:'Merge and clip surfaces',press:'[data-cmd="surface-merge"]',ribbon:{tab:'civil',panel:'Ground'}},
   {block:'civilcraft',cap:'terrain.contours',domain:'civil',label:'Terrain from contours',press:'[data-cmd="ground-contours"]',ribbon:{tab:'civil',panel:'Ground'}},
   {block:'civilcraft',cap:'breakline',domain:'civil',label:'Breakline',press:'[data-cmd="breakline"]',ribbon:{tab:'civil',panel:'Ground'}},
+  {block:'civilcraft',cap:'surface.boundary',domain:'civil',label:'Boundary',press:'[data-cmd="boundary"]',ribbon:{tab:'civil',panel:'Ground'}},   /* __acad3dV337b */
   {block:'civilcraft',cap:'feature.line',domain:'civil',label:'Feature line',press:'[data-cmd="feature"]',ribbon:{tab:'civil',panel:'Ground'}},
   {block:'civilcraft',cap:'section.cross',domain:'civil',label:'Cross sections',press:'[data-cmd="sections"]',ribbon:{tab:'civil',panel:'Ground'}},
   {block:'civilcraft',cap:'alignment',domain:'civil',label:'Alignment',press:'[data-cmd="alignment"]',ribbon:{tab:'civil',panel:'Design'}},
@@ -106,6 +119,7 @@ var HUB_MANIFESTS=[
   {block:'civilcraft',cap:'gis.analysis',domain:'civil',label:'GIS analysis',press:'[data-cmd="gis-analysis"]',ribbon:{tab:'civil',panel:'Survey and GIS'}},
   {block:'civilcraft',cap:'basemap',domain:'civil',label:'Map layers',press:'[data-cmd="basemap"]',ribbon:{tab:'civil',panel:'Survey and GIS'}},
   {block:'civilcraft',cap:'measure.length',domain:'civil',label:'Measure',press:'[data-cmd="measure"]',ribbon:{tab:'civil',panel:'View'}},
+  {block:'civilcraft',cap:'station.offset',domain:'civil',label:'Station and offset',press:'[data-cmd="measure-sta"]',ribbon:{tab:'civil',panel:'View'}},   /* __acad3dV337b */
   {block:'civilcraft',cap:'view.3d',domain:'civil',label:'3D view',press:'[data-cmd="view3d"]',ribbon:{tab:'civil',panel:'View'}},
   {block:'civilcraft',cap:'export.landxml',domain:'civil',label:'Export LandXML',press:'[data-cmd="landxml"]',ribbon:{tab:'civil',panel:'Export'}},
   {block:'civilcraft',cap:'export.dwg',domain:'civil',label:'Export DWG',press:'[data-cmd="dwg"]',ribbon:{tab:'civil',panel:'Export'}},
@@ -126,5 +140,8 @@ var HUB_WINNERS={'ifc.read':'thatopen',
   'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
   'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft','family.place@building':'bimcraft','family.load@building':'bimcraft',
   /* __acad3dV329 */
-  'grid@building':'bimcraft','wall.join@building':'bimcraft','room.tagall@building':'bimcraft','classification@building':'bimcraft'};
+  'grid@building':'bimcraft','wall.join@building':'bimcraft','room.tagall@building':'bimcraft','classification@building':'bimcraft',
+  /* __acad3dV337b: decision 3, the civil overlaps are CivilCraft's */
+  'alignment@civil':'civilcraft','profile@civil':'civilcraft','station.offset@civil':'civilcraft','grading.pad@civil':'civilcraft','breakline@civil':'civilcraft',
+  'surface.boundary@civil':'civilcraft','runoff@civil':'civilcraft','gis.import@civil':'civilcraft','gis.export@civil':'civilcraft'};
 export { HUB_CRAFTS, HUB_MANIFESTS, HUB_WINNERS };

@@ -111,6 +111,35 @@ like in the same app not separate system that dont talk to each other". So:
   ready. Both moves are announced on the hub's bus (`model.changed`).
 - **Checks.** The browser check `bim_phase337_civilcraft_check.mjs` passes 19 of 19, and `npm test` passes 521.
 
+### V337b: the overlaps handed to CivilCraft (decision 3)
+
+The app's own tools that CivilCraft does more deeply are CivilCraft's in the civil domain (`HUB_WINNERS`):
+
+| Capability | The app's tool | CivilCraft's tool |
+|---|---|---|
+| `alignment` | ALIGNMENT and the Massing & Site Alignment button | Alignment |
+| `profile` | PROFILEVIEW | Profile view |
+| `station.offset` | STATION | Station and offset |
+| `grading.pad` | GRADE | Pad |
+| `breakline` | BREAKLINE | Breakline |
+| `surface.boundary` | TERRAINBOUNDARY | Boundary |
+| `runoff` | RAINFLOW | Make it rain |
+| `gis.import` | GEOIMPORT and its Site button | GIS import |
+| `gis.export` | GEOEXPORT | GIS export |
+
+How the hand-off works:
+
+- Each of the app's tools listed above opens the Civil tab and starts CivilCraft's tool (`hubHandOff`, `hubHandOffCmd`).
+- The app's code stays: the terrain, its LandXML in and out, and the analysis boards still read the app's TIN, as
+  decision 3 asked ("keep a thin TIN reader").
+- The choice can be turned back per browser with `hubChoose`.
+- Where CivilCraft cannot run (a page opened from a file, offline), the app's own tool runs. So the app still works
+  without CivilCraft, as the third-party rule asks, and the older browser suites, which open the page from a file
+  (V127, V132, V144, V145), still test the app's own code.
+
+Checks: `npm test` passes 521. The browser check passes 21 of 21: typed GRADE starts CivilCraft's Pad, and the Massing &
+Site Alignment button starts CivilCraft's Alignment. Opened from a file, ALIGNMENT runs the app's own tool.
+
 ## 7. Alternatives
 
 | Option | For | Against |

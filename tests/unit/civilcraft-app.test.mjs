@@ -18,11 +18,14 @@ test('what is sent is named after the project, as a file name can be', () => {
   assert.strictEqual(E.civilCraftAppName('a/b:c'), 'a b c.xml');
   assert.strictEqual(E.civilCraftAppName(''), 'site.xml');
 });
-test('the civil domain is CivilCraft\'s alone: every line can be pressed and none collides', () => {
-  const C = E.HUB_MANIFESTS.filter((m) => m.domain === 'civil');
+test('the civil domain is CivilCraft\'s: every line of it can be pressed, every overlap with the app chosen for it (V337b)', () => {
+  const C = E.HUB_MANIFESTS.filter((m) => m.domain === 'civil' && m.block === 'civilcraft');
   assert.ok(C.length >= 20, 'its tools are listed');
-  for (const m of C) { assert.strictEqual(m.block, 'civilcraft', m.cap); assert.match(m.press, /^\[data-cmd="[a-z0-9-]+"\]$/, m.cap); }
-  assert.deepStrictEqual(E.hubCollisions(E.HUB_MANIFESTS).filter((c) => c.domain === 'civil'), []);
+  for (const m of C) assert.match(m.press, /^\[data-cmd="[a-z0-9-]+"\]$/, m.cap);
+  const A = E.HUB_MANIFESTS.filter((m) => m.domain === 'civil' && m.block === 'app');
+  assert.ok(A.length >= 9, 'the app\'s overlaps are listed');
+  for (const m of A) { assert.ok(m.act || (m.cmds && m.cmds.length), m.cap); assert.strictEqual(E.hubPick(E.HUB_MANIFESTS, E.HUB_WINNERS, m.cap, 'civil'), 'civilcraft', m.cap); }
+  for (const c of E.hubCollisions(E.HUB_MANIFESTS).filter((x) => x.domain === 'civil')) assert.ok(E.HUB_WINNERS[c.cap + '@civil'], c.cap);
   assert.strictEqual(E.hubPick(E.HUB_MANIFESTS, E.HUB_WINNERS, 'measure.length', 'civil'), 'civilcraft');
   assert.strictEqual(E.hubPick(E.HUB_MANIFESTS, E.HUB_WINNERS, 'measure.length', 'site'), 'app', 'the site stays the app\'s');
 });

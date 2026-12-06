@@ -113,6 +113,7 @@ import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimBoardShow } from '../sheets/boards.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
+import { hubHandOffCmd } from '../hub/hub.js';
 import { bimCmdHandOff } from './command-catalogue.js';
 
   /* ================= __acad3dV86: the command palette runs against the BIM engine =========
@@ -155,8 +156,8 @@ import { bimCmdHandOff } from './command-catalogue.js';
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
     surveycheck:function(){bimSurveyCheckCommand();},  /* __acad3dV138 */
-    breakline:function(){bimBreaklineCommand();},      /* __acad3dV144 */
-    grade:function(){bimGradeCommand();},              /* __acad3dV145 */
+    breakline:function(){if(!hubHandOffCmd('breakline'))bimBreaklineCommand();},      /* __acad3dV144 */
+    grade:function(){if(!hubHandOffCmd('grade'))bimGradeCommand();},              /* __acad3dV145 */
     commit:function(){bimHistCommitCommand();},        /* __acad3dV146 */
     history:function(){bimHistReveal(false);},
     branch:function(){bimHistReveal(false);setTimeout(function(){var i=document.querySelector('#a3d-propsbody [data-brname]');if(i)i.focus();},0);},   /* __acad3dV151 */
@@ -171,7 +172,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     cutfillmap:function(){bimCutFillMapCommand();},
     spotelev:function(){bimSpotCommand();},
     slopearrows:function(){bimSlopeArrowsCommand();},
-    terrainboundary:function(){bimBoundaryCommand();},
+    terrainboundary:function(){if(!hubHandOffCmd('terrainboundary'))bimBoundaryCommand();},
     slopemap:function(){bimTerrainViewCommand('slope');},
     elevationmap:function(){bimTerrainViewCommand('elevation');},
     aspectmap:function(){bimTerrainViewCommand('aspect');},
@@ -220,17 +221,17 @@ import { bimCmdHandOff } from './command-catalogue.js';
     docs:function(){bimDocsOpen('index.html');},                  /* __acad3dV142 */
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
     solar:function(){bimSolarCommand();},
-    rainflow:function(){bimRainCommand(null);},
+    rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},
-    alignment:function(){bimAlignmentCommand();},
+    alignment:function(){if(!hubHandOffCmd('alignment'))bimAlignmentCommand();}   /* __acad3dV337b: these civil tools are CivilCraft's (hub) */,
     usage:function(){bimUsageCommand();},                        /* __acad3dV131 */
     usages:function(){bimUsageLibraryCommand();},
     map:function(){bimMapCommand();},                            /* __acad3dV132 */
     findaddress:function(){openFindAddressDlg();},
     standards:function(){bimStdCommand();},                      /* __acad3dV167 */
-    geoimport:function(){bimGeoImportPick();},
-    geoexport:function(){bimGeoExport();},
+    geoimport:function(){if(!hubHandOffCmd('geoimport'))bimGeoImportPick();},
+    geoexport:function(){if(!hubHandOffCmd('geoexport'))bimGeoExport();},
     context:function(){bimCtxFetch();},                          /* __acad3dV133 */
     siteanalysis:function(){bimAnzView();},                      /* __acad3dV158; __acad3dV162: Analyze is one list */
     siteworkspace:function(){bimAwEnter();},                     /* __acad3dV171b: the analysis workspace */
@@ -265,8 +266,8 @@ import { bimCmdHandOff } from './command-catalogue.js';
     skpin:function(){bimSkpPick();},                  /* __acad3dV163 */
     finddata:function(){bimFindCommand();},                      /* __acad3dV135 */
     datalayers:function(){bimDataCommand();},                    /* __acad3dV134 */                /* __acad3dV127 */
-    profileview:function(){bimStartProfileViewTool();},
-    stationoffset:function(){bimStartStationTool();},
+    profileview:function(){if(!hubHandOffCmd('profileview'))bimStartProfileViewTool();},
+    stationoffset:function(){if(!hubHandOffCmd('stationoffset'))bimStartStationTool();},
     blockinsert:function(){bimOpenLibraryAt('blocks');},
     assets:function(){bimOpenLibraryAt(null);},
     rotate:function(){startRotateTool();},
