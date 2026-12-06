@@ -158,7 +158,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/views/                saved views, sections, schedules
     src/js/engine/sheets/               sheets, layouts, pages, presentation, editable boards
     src/js/engine/assets/               library, families, blocks, templates, drag-in
-    src/js/engine/io/                   project file (with the sister apps' work, V345); import DXF/IFC/OBJ/STL/SketchUp; DXF export
+    src/js/engine/io/                   project file (with the sister apps' work, V345); open any file, routed to the app that reads it (V347a); import DXF/IFC/OBJ/STL/SketchUp; DXF export
     src/js/engine/map/                  map tiles, open-data layers, CityJSON, LOD solids and roofs
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks

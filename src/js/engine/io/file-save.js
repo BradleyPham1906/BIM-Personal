@@ -398,6 +398,6 @@ import { bimDocEntry, bimDocName, bimDocsSave } from '../ui/project-tabs.js';
     if(b){ev.preventDefault();bimFileSave(false);}
   });
 export {
-  bimFileDownload, bimFileNotWork, bimFileOpen, bimFilePickers, bimFileRead, bimFileSave, bimFileState,
-  bimFileTouch, bimGzip
+  bimFileAsk, bimFileDownload, bimFileNotWork, bimFileOpen, bimFilePickers, bimFileRead, bimFileSave,
+  bimFileState, bimFileTouch, bimGzip
 };
