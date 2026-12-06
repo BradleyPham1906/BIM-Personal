@@ -95,6 +95,7 @@ import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
 import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
+import { bimViewsBrowserPick } from './view-tabs.js';
 import { size } from './canvas-size.js';
 
   // ---- __acad3dV20: UI panel visibility dropdown, matching the "show/hide panels" convention
@@ -388,6 +389,8 @@ import { size } from './canvas-size.js';
         return;
       }
       if(g){bimBrowserToggle(g.getAttribute('data-a3dbgrp'));return;}
+      var vw=ev.target.closest&&ev.target.closest('[data-a3dbvw]');   /* __acad3dV349b: a view of a workspace */
+      if(vw){bimViewsBrowserPick(vw.getAttribute('data-a3dbvw'),vw.getAttribute('data-a3dbws'));setTimeout(refreshBrowser,300);return;}
       /* __acad3dV84: every one of these rows opens a VIEW, so every one goes through the
          single activation path. The floor-plan row used to read "if(!A3D.flat)toggleFlat()",
          which is inert whenever the CURRENT view is also flat -- from any elevation it changed
