@@ -1917,7 +1917,7 @@ body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-help butt
   #acad-start .hm-main{padding:16px}#acad-start .hm-top{flex-direction:column}#acad-start .hm-quick{grid-template-columns:1fr}}
 /* ---- V318: one Revit-style ribbon (ui/ribbon.js) under the top bar's project tabs, both modes; the floating dock gives
    way on desktop. --a3d-top-h grows by the ribbon, so every surface placed against it moves down with it. ---- */
-body.a3d-ribbon{--a3d-rib-h:100px;--a3d-top-h:calc(52px + var(--a3d-rib-h))}
+body.a3d-ribbon{--a3d-rib-h:124px;--a3d-top-h:calc(52px + var(--a3d-rib-h))}
 @media(max-width:720px),(max-height:500px){body.a3d-ribbon{--a3d-top-h:calc(44px + var(--a3d-rib-h))}}
 body.a3d-ribbon #a3d-dock{display:none!important}
 .a3d-rib{height:var(--a3d-rib-h);box-sizing:border-box;background:#1d2022;border-bottom:1px solid #101214;color:#d5d7da;display:flex;flex-direction:column;font:11px/1.2 "Segoe UI",Inter,system-ui,sans-serif}
@@ -1961,6 +1961,16 @@ body.light-theme .a3d-rib-panel{border-right-color:rgba(0,0,0,.08)}
 .a3d-rib-collapsed.open > .a3d-rib-tools{display:flex;position:fixed;z-index:9650;padding:6px;gap:4px;background:#262b31;border:1px solid #3a4149;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .a3d-rib-collapsed.open > .a3d-rib-drop{background:rgba(59,130,246,.22)}
 body.light-theme .a3d-rib-collapsed.open > .a3d-rib-tools{background:#fff;border-color:#d6d9de}
+/* __acad3dV349b: the views row under the ribbon (ui/view-tabs.js) */
+.a3d-vtabs{display:flex;align-items:stretch;gap:2px;height:24px;flex:0 0 24px;padding:0 8px;background:#181b1d;border-top:1px solid #101214;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.a3d-vt-ws{display:flex;align-items:center;padding-right:10px;margin-right:4px;border-right:1px solid #30353b;color:#8a929c;font-weight:600;white-space:nowrap}
+.a3d-vt{border:0;background:transparent;color:#a9abae;font:inherit;padding:0 12px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.a3d-vt:hover{color:#fff;background:#22262a}
+.a3d-vt.on{color:#fff;border-bottom-color:#2f6fd6;background:#1d2022}
+.a3d-vt-note{display:flex;align-items:center;margin-left:auto;color:#d9b45a;white-space:nowrap}
+body.light-theme .a3d-vtabs{background:#eceef1;border-top-color:#d0d4d9}
+body.light-theme .a3d-vt{color:#4a5059}
+body.light-theme .a3d-vt.on,body.light-theme .a3d-vt:hover{color:#10161e;background:#fff}
 /* __acad3dV171b: the analysis workspace. Its bar over the view, the analyses on the left, the one analysis on the
    right; dark with the app, light with body.light-theme. While it is open nothing to draw with is on screen, so the
    app's messages have the bottom to themselves. */
@@ -76536,6 +76546,7 @@ function bimRptPlan(families) {
     bimRenderLayoutTabs();   /* __acad3dV116 */
     if(!el.browser)return;
     var h='',i,O=A3D_BROWSER_OPEN;
+    h+=bimViewsBrowserHtml();   /* __acad3dV349b: the workspaces and their views, first */
 
     // ---- Views ----
     h+=bimBrowserGroup('views','Views',null,0);
@@ -78140,8 +78151,9 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop],[data-ribview]');
     if(!t)return;
+    if(t.hasAttribute('data-ribview')){bimViewGo(t.getAttribute('data-ribview'));return;}   /* __acad3dV349b: a view */
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribws')){bimWsMenu(t,A3D_RIB.full,function(o){if(o&&o.tab)bimRibTab(o.tab);else bimRibRender();});return;}   /* __acad3dV347b: the workspace */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -78262,9 +78274,11 @@ function bimRibRender(){
       bimRibTool({id:'bring',label:'Bring back',title:'Bring what Civil graded into our model (in place of what it brought before)'},false,'data-ribcca')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribcca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribcca');
   }
+  model.forEach(function(t){if(t.craft){var vn=bimViewById(bimViewOfTab(t.id,false));if(vn&&vn.tab===t.id)t.name=vn.name;}});   /* __acad3dV349b: a sister app's tab named by its view */
   A3D_RIB.full=model;model=bimWsModel(model,A3D_RIB.tab);   /* __acad3dV347b: the workspace's tabs */
   A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);
   el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
+  el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
   bimVcRender();
   return true;
@@ -78343,9 +78357,10 @@ function bimRibBimRender(el){
     bimRibTool({id:'bring',label:'Apply to our model',title:'Save the BIM model as IFC into our model'},false,'data-ribbca')+
     bimRibUi()+bimRibTool({id:'fullscreen',label:'Full Screen',title:'Full screen: the BIM view alone (Ctrl+Shift+F)'},false,'data-ribbca')+bimRibTool({id:'help',label:'Help'},false,'data-ribbca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribbca')+'</span>';   /* in the tab row's right end, where Revit has its Info Center */
   if(!M){el.innerHTML='<div class="a3d-rib-tabs"><span class="a3d-rib-note">BIM</span>'+sync+'</div><div class="a3d-rib-panels">'+
-    '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>';bimVcRender();return true;}
+    '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>'+bimViewsRow();bimVcRender();return true;}
   bimRibIcons();
   el.innerHTML=bimRibHtml(M.tabs,M.cur,'data-ribbim','',sync);
+  el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
   bimRibBimWatch(d);
   bimVcRender();
@@ -78923,6 +78938,100 @@ function bimHomeAct(el,s){
     return true;
   }
   return false;
+}
+/* __acad3dV349b: views, not apps. The owner, 2026-12-06, decision D2: tabs and the project browser name the view, by what
+   it shows (Site, 2D drawing, Building, 3D model, Sheets and markup, Quantities), as the reference studio does, not the
+   app that draws it. A row under the ribbon holds the workspace's name and its views; the one on screen is marked,
+   and "Starting up..." shows while its app loads. The project browser lists every workspace with its views.
+   docs/research/research-studio-ui.md, rows W1, W8 and D2. */
+
+/* id, name, the ribbon tab that opens it (a sister app's), or the rail it opens on (BimCraft's); 'own' is the app's model */
+var BIM_VIEWS=[
+  {id:'own',name:'Project model'},
+  {id:'building',name:'Building',rail:'bimcraft'},
+  {id:'site',name:'Site',tab:'civil'},
+  {id:'drawing',name:'2D drawing',tab:'cad'},
+  {id:'model3d',name:'3D model',tab:'model'},
+  {id:'parts',name:'Parts',tab:'parts'},
+  {id:'steel',name:'Steel',tab:'detail'},
+  {id:'quantities',name:'Quantities',tab:'takeoff'},
+  {id:'sheets',name:'Sheets and markup',tab:'markup'}
+];
+var A3D_VIEWS={last:''};
+/* the browser's Workspaces group and each workspace in it start open */
+A3D_BROWSER_OPEN.workspaces=true;
+BIM_WORKSPACES.forEach(function(w){if(w.tabs)A3D_BROWSER_OPEN['ws_'+w.id]=true;});
+
+/* ---- pure (tests/unit/view-tabs.test.mjs) ---- */
+function bimViewById(id){for(var i=0;i<BIM_VIEWS.length;i++)if(BIM_VIEWS[i].id===id)return BIM_VIEWS[i];return null;}
+/* the view on screen: BimCraft's when it is open, a sister app's when its tab is, else the app's own model */
+function bimViewOfTab(tab,bimOpen){
+  if(bimOpen)return 'building';
+  for(var i=0;i<BIM_VIEWS.length;i++)if(BIM_VIEWS[i].tab&&BIM_VIEWS[i].tab===tab)return BIM_VIEWS[i].id;
+  return 'own';
+}
+/* a workspace's views, in BIM_VIEWS's order: the model always; the building in Design and build; each sister app's
+   tab it has; every view in All tools (ws null or without tabs) */
+function bimViewsFor(ws){
+  if(!ws||!ws.tabs)return BIM_VIEWS.map(function(v){return v.id;});
+  return BIM_VIEWS.filter(function(v){
+    return v.id==='own'||(v.id==='building'&&ws.id==='build')||(v.tab&&ws.tabs.indexOf(v.tab)>=0);
+  }).map(function(v){return v.id;});
+}
+function bimViewsEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* the row: the workspace's name, its views (the one on screen too, if the workspace lacks it), a note while loading */
+function bimViewsRowHtml(ids,cur,wsName,note){
+  var list=ids.slice();
+  if(cur&&list.indexOf(cur)<0)list.push(cur);
+  return '<div class="a3d-vtabs" role="tablist" aria-label="Views"><span class="a3d-vt-ws">'+bimViewsEsc(wsName)+'</span>'+
+    list.map(function(id){var v=bimViewById(id);if(!v)return '';
+      return '<button type="button" role="tab" class="a3d-vt'+(id===cur?' on':'')+'" aria-selected="'+(id===cur)+'" data-ribview="'+id+'">'+bimViewsEsc(v.name)+'</button>';
+    }).join('')+(note?'<span class="a3d-vt-note" role="status">'+bimViewsEsc(note)+'</span>':'')+'</div>';
+}
+
+/* ---- live ---- */
+var BIM_VIEW_ST={site:function(){return A3D_CCA;},drawing:function(){return A3D_KCA;},model3d:function(){return A3D_MDC;},parts:function(){return A3D_PCA;},
+  steel:function(){return A3D_DTC;},quantities:function(){return A3D_TCA;},sheets:function(){return A3D_MCA;},building:function(){return A3D_BCA;}};
+function bimViewCur(){return bimViewOfTab(A3D_RIB.tab,!!(A3D_BCA&&A3D_BCA.open));}
+/* "Starting up..." while the view's app is loading */
+function bimViewNote(id){var f=BIM_VIEW_ST[id],D=f&&f();return D&&D.el&&!D.ready?'Starting up...':'';}
+function bimViewsRow(){
+  var w=bimWsOf(bimWsCur())||BIM_WORKSPACES[0],cur=bimViewCur();
+  A3D_VIEWS.last=cur;
+  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur));
+}
+/* open a view: BimCraft by its rail, a sister app by its tab, the model by leaving both for the workspace's own tab */
+function bimViewGo(id){
+  var v=bimViewById(id),i,t=null,m;
+  if(!v)return false;
+  if(v.rail){bimShellSetTab(v.rail);return true;}
+  if(A3D_BCA&&A3D_BCA.open)bimShellSetTab(A3D_BCA.prev&&A3D_BCA.prev!=='bimcraft'?A3D_BCA.prev:'browser');
+  if(v.tab){bimRibTab(v.tab);return true;}
+  m=bimWsModel(A3D_RIB.full||[],null);
+  for(i=0;i<m.length;i++)if(!m[i].craft){t=m[i].id;break;}
+  bimRibTab(t||'arch');
+  return true;
+}
+/* the project browser's Workspaces group: each workspace, its views under it */
+function bimViewsBrowserHtml(){
+  var h=bimBrowserGroup('workspaces','Workspaces',null,0),cur=bimViewCur(),wc=bimWsCur();
+  if(!A3D_BROWSER_OPEN.workspaces)return h;
+  BIM_WORKSPACES.forEach(function(w){
+    if(!w.tabs)return;
+    var key='ws_'+w.id;
+    h+=bimBrowserGroup(key,w.name,null,1);
+    if(!A3D_BROWSER_OPEN[key])return;
+    bimViewsFor(w).forEach(function(id){
+      var v=bimViewById(id);
+      h+=bimBrowserLeaf(v.name,{data:'data-a3dbvw="'+id+'" data-a3dbws="'+w.id+'"',sel:(w.id===wc&&id===cur),ico:'▢',title:'Open '+v.name+' in '+w.name},2);
+    });
+  });
+  return h;
+}
+/* a view chosen in the browser: its workspace first, then the view */
+function bimViewsBrowserPick(id,ws){
+  if(ws&&ws!==bimWsCur())bimRibWorkspace(ws);
+  return bimViewGo(id);
 }
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
    ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343), DetailCraft ("detailcraft", V344) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
@@ -81061,6 +81170,8 @@ function hubCraftToolRun(tab,tid){
         return;
       }
       if(g){bimBrowserToggle(g.getAttribute('data-a3dbgrp'));return;}
+      var vw=ev.target.closest&&ev.target.closest('[data-a3dbvw]');   /* __acad3dV349b: a view of a workspace */
+      if(vw){bimViewsBrowserPick(vw.getAttribute('data-a3dbvw'),vw.getAttribute('data-a3dbws'));setTimeout(refreshBrowser,300);return;}
       /* __acad3dV84: every one of these rows opens a VIEW, so every one goes through the
          single activation path. The floor-plan row used to read "if(!A3D.flat)toggleFlat()",
          which is inert whenever the CURRENT view is also flat -- from any elevation it changed
@@ -83425,6 +83536,7 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV347b='workspaces,stage tabs,panels';
   window.__acad3dV347c='export set,zip,readme';
   window.__acad3dV349a='home,rail,greeting,quick actions,workspace cards,chips,help,recent,this project,fold';
+  window.__acad3dV349b='views row,view names,workspace name,starting up,browser workspaces';
   window.__a3dHome={page:bimHomePage,act:bimHomeAct};   /* __acad3dV349a: shell.js draws the Home page with it */
   window.__a3dExportSet={rows:function(){return BIM_XSET.map(function(r){return {id:r.id,fmt:r.fmt,by:r.by,off:bimXsetOff(r)};});},make:function(ids){return bimXsetMake(ids,false).then(function(x){return {name:x.name,size:x.zip.length,done:x.done,left:x.left,zip:x.zip};});},ask:bimXsetAsk};
   window.__a3dRoute={kind:bimRouteKind,targets:bimRouteTargets,file:bimRouteFile,go:bimRouteGo};

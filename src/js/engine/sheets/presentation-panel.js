@@ -63,6 +63,7 @@ import {
 } from './boards.js';
 import { bimBoardLabel } from './board-figures.js';
 import { groundPoint } from '../bim/csg-booleans.js';
+import { bimViewsBrowserHtml } from '../ui/view-tabs.js';
 import { A3D_HUB, hubEmit } from '../hub/hub.js';
 import { bimDevicePixelRatio } from '../ui/canvas-size.js';
 
@@ -311,6 +312,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     bimRenderLayoutTabs();   /* __acad3dV116 */
     if(!el.browser)return;
     var h='',i,O=A3D_BROWSER_OPEN;
+    h+=bimViewsBrowserHtml();   /* __acad3dV349b: the workspaces and their views, first */
 
     // ---- Views ----
     h+=bimBrowserGroup('views','Views',null,0);

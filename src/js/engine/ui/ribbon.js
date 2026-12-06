@@ -17,6 +17,7 @@ import { bimShellSetTab, fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
 import { bimUiMenu } from './revit-dock.js';
 import { bimWsButton, bimWsChoose, bimWsHere, bimWsMenu, bimWsModel } from './workspaces.js';
+import { bimViewById, bimViewGo, bimViewOfTab, bimViewsRow } from './view-tabs.js';
 import { HUB_CRAFTS, HUB_MANIFESTS } from '../hub/manifests.js';
 import { hubRibbonModel, hubRun } from '../hub/hub.js';
 import { bimRunAct } from './dock-tooltips.js';
@@ -118,8 +119,9 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop],[data-ribview]');
     if(!t)return;
+    if(t.hasAttribute('data-ribview')){bimViewGo(t.getAttribute('data-ribview'));return;}   /* __acad3dV349b: a view */
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribws')){bimWsMenu(t,A3D_RIB.full,function(o){if(o&&o.tab)bimRibTab(o.tab);else bimRibRender();});return;}   /* __acad3dV347b: the workspace */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -240,9 +242,11 @@ function bimRibRender(){
       bimRibTool({id:'bring',label:'Bring back',title:'Bring what Civil graded into our model (in place of what it brought before)'},false,'data-ribcca')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribcca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribcca');
   }
+  model.forEach(function(t){if(t.craft){var vn=bimViewById(bimViewOfTab(t.id,false));if(vn&&vn.tab===t.id)t.name=vn.name;}});   /* __acad3dV349b: a sister app's tab named by its view */
   A3D_RIB.full=model;model=bimWsModel(model,A3D_RIB.tab);   /* __acad3dV347b: the workspace's tabs */
   A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);
   el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
+  el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
   bimVcRender();
   return true;
@@ -321,9 +325,10 @@ function bimRibBimRender(el){
     bimRibTool({id:'bring',label:'Apply to our model',title:'Save the BIM model as IFC into our model'},false,'data-ribbca')+
     bimRibUi()+bimRibTool({id:'fullscreen',label:'Full Screen',title:'Full screen: the BIM view alone (Ctrl+Shift+F)'},false,'data-ribbca')+bimRibTool({id:'help',label:'Help'},false,'data-ribbca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribbca')+'</span>';   /* in the tab row's right end, where Revit has its Info Center */
   if(!M){el.innerHTML='<div class="a3d-rib-tabs"><span class="a3d-rib-note">BIM</span>'+sync+'</div><div class="a3d-rib-panels">'+
-    '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>';bimVcRender();return true;}
+    '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>'+bimViewsRow();bimVcRender();return true;}
   bimRibIcons();
   el.innerHTML=bimRibHtml(M.tabs,M.cur,'data-ribbim','',sync);
+  el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
   bimRibBimWatch(d);
   bimVcRender();
@@ -421,4 +426,4 @@ function bimVcAct(a){
   if(a.indexOf('bim:')===0)bimRibBimPress('.ws-view-controls button[data-ws-command="'+a.slice(4)+'"]');
   if(a.indexOf('style:')===0)bimRibBimPress('[data-display-mode] button[data-display-set="'+a.slice(6)+'"]');
 }
-export { bimRibCraft, bimRibMode, bimRibRender, bimRibWorkspace };
+export { A3D_RIB, bimRibCraft, bimRibMode, bimRibRender, bimRibTab, bimRibWorkspace };

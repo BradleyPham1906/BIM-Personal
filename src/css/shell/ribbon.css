@@ -1,6 +1,6 @@
 /* ---- V318: one Revit-style ribbon (ui/ribbon.js) under the top bar's project tabs, both modes; the floating dock gives
    way on desktop. --a3d-top-h grows by the ribbon, so every surface placed against it moves down with it. ---- */
-body.a3d-ribbon{--a3d-rib-h:100px;--a3d-top-h:calc(52px + var(--a3d-rib-h))}
+body.a3d-ribbon{--a3d-rib-h:124px;--a3d-top-h:calc(52px + var(--a3d-rib-h))}
 @media(max-width:720px),(max-height:500px){body.a3d-ribbon{--a3d-top-h:calc(44px + var(--a3d-rib-h))}}
 body.a3d-ribbon #a3d-dock{display:none!important}
 .a3d-rib{height:var(--a3d-rib-h);box-sizing:border-box;background:#1d2022;border-bottom:1px solid #101214;color:#d5d7da;display:flex;flex-direction:column;font:11px/1.2 "Segoe UI",Inter,system-ui,sans-serif}
@@ -44,3 +44,13 @@ body.light-theme .a3d-rib-panel{border-right-color:rgba(0,0,0,.08)}
 .a3d-rib-collapsed.open > .a3d-rib-tools{display:flex;position:fixed;z-index:9650;padding:6px;gap:4px;background:#262b31;border:1px solid #3a4149;border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
 .a3d-rib-collapsed.open > .a3d-rib-drop{background:rgba(59,130,246,.22)}
 body.light-theme .a3d-rib-collapsed.open > .a3d-rib-tools{background:#fff;border-color:#d6d9de}
+/* __acad3dV349b: the views row under the ribbon (ui/view-tabs.js) */
+.a3d-vtabs{display:flex;align-items:stretch;gap:2px;height:24px;flex:0 0 24px;padding:0 8px;background:#181b1d;border-top:1px solid #101214;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.a3d-vt-ws{display:flex;align-items:center;padding-right:10px;margin-right:4px;border-right:1px solid #30353b;color:#8a929c;font-weight:600;white-space:nowrap}
+.a3d-vt{border:0;background:transparent;color:#a9abae;font:inherit;padding:0 12px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.a3d-vt:hover{color:#fff;background:#22262a}
+.a3d-vt.on{color:#fff;border-bottom-color:#2f6fd6;background:#1d2022}
+.a3d-vt-note{display:flex;align-items:center;margin-left:auto;color:#d9b45a;white-space:nowrap}
+body.light-theme .a3d-vtabs{background:#eceef1;border-top-color:#d0d4d9}
+body.light-theme .a3d-vt{color:#4a5059}
+body.light-theme .a3d-vt.on,body.light-theme .a3d-vt:hover{color:#10161e;background:#fff}
