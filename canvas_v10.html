@@ -1602,8 +1602,16 @@ body.a3d-ribbon .a3d-dtc .a3d-dtc-web{display:none}
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 /* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
-#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="modelcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="detailcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
+#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="modelcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="detailcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
+/* __acad3dV349d: a sister app's panels in the docks (ui/craft-docks.js): its tree fills the left panel under the project's
+   head, its right panel the dock's Properties pane in place of ours; without the dock they stay in its page */
+.a3d-craft-left,#a3d-craftprops{display:none}
+body.a3d-craftdock #a3d-leftpanel > .a3d-craft-left{display:flex;flex-direction:column;overflow:auto;flex:1 1 auto;min-height:0}
+body.a3d-craftdock #a3d-dockprops > :not(#a3d-craftprops){display:none!important}
+body.a3d-craftdock #a3d-craftprops{display:block;overflow:auto;flex:1 1 auto;min-height:0}
+#a3d-craftleft .bi,#a3d-craftprops .bi{display:inline-block;font-size:13px;line-height:1}
+.a3d-craft-left > aside,#a3d-craftprops > aside{display:block;width:auto!important;min-width:0!important;max-height:none!important;position:static!important;border:0!important;background:transparent!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
 .a3d-mir *{box-sizing:border-box;max-width:100%}
@@ -78401,6 +78409,7 @@ function bimRibCraft(id,on){
   if(on)A3D_RIB.tab=id;
   else if(A3D_RIB.tab===id)A3D_RIB.tab='arch';
   if(A3D_RIB.mode!=='bim')bimRibRender();
+  bimCdockSync();   /* __acad3dV349d: the docks follow the view on screen */
   return A3D_RIB.tab;
 }
 /* the mode changes: the BIM mode's ribbon, or the app's */
@@ -79114,6 +79123,86 @@ function bimWsrOwn(act,run){
   if(bimViewCur()==='own'){run(act);return;}
   bimViewGo('own');
   setTimeout(function(){run(act);},250);
+}
+/* __acad3dV349d: the docks fed by every app. The owner, 2026-12-06, the reference studio's frame: one left dock and one
+   Properties pane whatever app draws the view. When a sister app's view is on screen on a computer, its own left panel
+   (its tree: Site, Layers, Feature history, Sheets, Outliner, Model) fills the left dock and its right panel (Properties,
+   Items, Markup panels, Entity info) the dock's Properties pane, each a live copy (bim/bim-mirror.js) that does what is
+   done in it to the original, as BimCraft's have since V322; the app's own panels give way in its page. Leaving the view
+   gives the docks back. A phone or tablet, with no dock, keeps the app's panels in its page.
+   docs/research/research-studio-ui.md, rows D1 to D5. */
+
+/* each sister app's state, by its ribbon tab */
+var BIM_CDOCK_ST={civil:function(){return A3D_CCA;},cad:function(){return A3D_KCA;},parts:function(){return A3D_PCA;},
+  takeoff:function(){return A3D_TCA;},markup:function(){return A3D_MCA;},model:function(){return A3D_MDC;},detail:function(){return A3D_DTC;}};
+var A3D_CDOCK={id:'',L:null,R:null};
+
+/* ---- pure (tests/unit/craft-docks.test.mjs) ---- */
+/* an app's two side panels in its page, found by their classes (cv-panel cv-left, cc-panel cc-right, ...): its prefix too */
+function bimCdockSides(doc){
+  var L=doc&&doc.querySelector('aside[class*="-panel"][class*="-left"]'),R=doc&&doc.querySelector('aside[class*="-panel"][class*="-right"]'),
+    m=L&&/(?:^|\s)([a-z]+)-left(?:\s|$)/.exec(L.className||'');
+  return {left:L||null,right:R||null,pre:m?m[1]:''};
+}
+/* the rule, in the app's page, that hides the two panels while they are in the docks */
+function bimCdockCss(pre){
+  if(!/^[a-z]+$/.test(pre||''))return '';
+  return 'html.a3d-docked aside.'+pre+'-left,html.a3d-docked aside.'+pre+'-right{display:none!important}';
+}
+/* the app whose view is on screen and loaded, among [id, state] pairs: the first open and ready one */
+function bimCdockPick(list){
+  for(var i=0;i<list.length;i++){var D=list[i][1];if(D&&D.open&&D.ready&&D.frame)return list[i][0];}
+  return '';
+}
+
+/* ---- live ---- */
+function bimCdockOn(){var b=document.body;return b.classList.contains('a3d-ribbon')&&b.classList.contains('a3d-revitdock');}
+function bimCdockDoc(D){try{return D.frame.contentDocument;}catch(e){return null;}}
+/* the icon font the copies' buttons draw with (Bootstrap Icons, MIT), from the app's own copy, once (as Civil's, V337) */
+function bimCdockIcons(d){
+  var src=d.querySelector('link[href*="bootstrap-icons"]'),l;
+  if(document.getElementById('a3d-bi-css')||!src||!/^https?:/.test(String(src.href)))return;
+  l=document.createElement('link');l.id='a3d-bi-css';l.rel='stylesheet';l.href=src.href;
+  document.head.appendChild(l);
+}
+/* the docks give back: the copies stop, the app's page shows its own panels again */
+function bimCdockStop(){
+  var D=A3D_CDOCK.id&&BIM_CDOCK_ST[A3D_CDOCK.id](),d=D&&bimCdockDoc(D);
+  bimMirStop(A3D_CDOCK.L);bimMirStop(A3D_CDOCK.R);
+  A3D_CDOCK.L=A3D_CDOCK.R=null;A3D_CDOCK.id='';
+  if(d&&d.documentElement)d.documentElement.classList.remove('a3d-docked');
+  ['a3d-craftleft','a3d-craftprops'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='';});
+  document.body.classList.remove('a3d-craftdock');
+}
+/* called whenever a sister app's view is shown, loaded or left (ribbon.js bimRibCraft): the docks follow it */
+function bimCdockSync(){
+  var id=bimCdockOn()?bimCdockPick(Object.keys(BIM_CDOCK_ST).map(function(k){return [k,BIM_CDOCK_ST[k]()];})):'',D,d,S,lp,dock,left,props,st,css,sh,fresh;
+  if(!id){if(A3D_CDOCK.id)bimCdockStop();return '';}
+  fresh=A3D_CDOCK.id!==id;
+  if(A3D_CDOCK.id&&A3D_CDOCK.id!==id)bimCdockStop();
+  D=BIM_CDOCK_ST[id]();d=bimCdockDoc(D);
+  if(!d)return '';
+  S=bimCdockSides(d);
+  lp=document.getElementById('a3d-leftpanel');dock=document.getElementById('a3d-dockprops');
+  if(!S.left||!lp)return '';
+  left=document.getElementById('a3d-craftleft');
+  if(!left){left=document.createElement('div');left.id='a3d-craftleft';left.className='a3d-tabbody a3d-craft-left a3d-mir';lp.appendChild(left);}
+  if(!A3D_CDOCK.L||A3D_CDOCK.L.src!==S.left){bimMirStop(A3D_CDOCK.L);A3D_CDOCK.L=bimMirStart(S.left,left,D.frame.contentWindow);}
+  if(S.right&&dock){
+    props=document.getElementById('a3d-craftprops');
+    if(!props){props=document.createElement('div');props.id='a3d-craftprops';props.className='a3d-mir';dock.appendChild(props);}
+    if(!A3D_CDOCK.R||A3D_CDOCK.R.src!==S.right){bimMirStop(A3D_CDOCK.R);A3D_CDOCK.R=bimMirStart(S.right,props,D.frame.contentWindow);}
+  }
+  css=bimCdockCss(S.pre);
+  if(css&&!d.getElementById('a3d-dock-css')){st=d.createElement('style');st.id='a3d-dock-css';st.textContent=css;d.head.appendChild(st);}
+  d.documentElement.classList.add('a3d-docked');
+  bimCdockIcons(d);
+  A3D_CDOCK.id=id;
+  document.body.classList.add('a3d-craftdock');
+  /* the left panel, which the app shut for its own panels (V337c), opens again when they come in: they are in it now */
+  sh=document.getElementById('a3d-shell');
+  if(fresh&&sh&&sh.classList.contains('collapsed')){sh.classList.remove('collapsed');try{bimShellDockW();}catch(eW){}}
+  return id;
 }
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
    ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343), DetailCraft ("detailcraft", V344) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
@@ -83620,6 +83709,8 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV349a='home,rail,greeting,quick actions,workspace cards,chips,help,recent,this project,fold';
   window.__acad3dV349b='views row,view names,workspace name,starting up,browser workspaces';
   window.__acad3dV349c='workspace tabs,mixed groups,view group names,finalize and export';
+  window.__acad3dV349d='docks fed by every app';
+  window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
   window.__a3dHome={page:bimHomePage,act:bimHomeAct};   /* __acad3dV349a: shell.js draws the Home page with it */
   window.__a3dExportSet={rows:function(){return BIM_XSET.map(function(r){return {id:r.id,fmt:r.fmt,by:r.by,off:bimXsetOff(r)};});},make:function(ids){return bimXsetMake(ids,false).then(function(x){return {name:x.name,size:x.zip.length,done:x.done,left:x.left,zip:x.zip};});},ask:bimXsetAsk};
   window.__a3dRoute={kind:bimRouteKind,targets:bimRouteTargets,file:bimRouteFile,go:bimRouteGo};

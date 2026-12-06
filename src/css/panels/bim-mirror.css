@@ -2,8 +2,16 @@
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 /* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
-#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="modelcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="detailcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
+#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="modelcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="detailcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
+/* __acad3dV349d: a sister app's panels in the docks (ui/craft-docks.js): its tree fills the left panel under the project's
+   head, its right panel the dock's Properties pane in place of ours; without the dock they stay in its page */
+.a3d-craft-left,#a3d-craftprops{display:none}
+body.a3d-craftdock #a3d-leftpanel > .a3d-craft-left{display:flex;flex-direction:column;overflow:auto;flex:1 1 auto;min-height:0}
+body.a3d-craftdock #a3d-dockprops > :not(#a3d-craftprops){display:none!important}
+body.a3d-craftdock #a3d-craftprops{display:block;overflow:auto;flex:1 1 auto;min-height:0}
+#a3d-craftleft .bi,#a3d-craftprops .bi{display:inline-block;font-size:13px;line-height:1}
+.a3d-craft-left > aside,#a3d-craftprops > aside{display:block;width:auto!important;min-width:0!important;max-height:none!important;position:static!important;border:0!important;background:transparent!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
 .a3d-mir *{box-sizing:border-box;max-width:100%}

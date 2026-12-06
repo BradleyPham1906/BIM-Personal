@@ -244,3 +244,12 @@ in its browser check.
   - Fixed on the way: a sister app that finished loading after its view was left took the ribbon back to its tab.
   - **Moved:** W6, the prompt line, and W7, the file toolbar, to V349f. They sit with the status bar's prompt and the
     quick-access bar; another row would take more height from the drawing.
+- **V349d:** the docks fed by every app (`ui/craft-docks.js`).
+  - On a computer, a sister app's view puts its own left panel (its tree: Site, Layers and drawing, Feature history,
+    Sheets, Outliner, Model) in the left dock and its right panel (Properties, Items, Markup panels, Entity info) in the
+    dock's Properties pane, in place of ours. Each is a live copy through V319's mirror, so a click, a value or Enter in
+    it is done in the app's page. The app's own panels give way in its page, and the left panel opens for them.
+  - D5, "pick in any panel": picking in the app's tree shows in the one Properties pane, since that pane is the app's.
+  - The copies draw their icons with the app's own copy of Bootstrap Icons (MIT).
+  - Leaving the view, or another view, gives the docks back. A phone or tablet, with no dock, keeps the app's panels in
+    its page.
