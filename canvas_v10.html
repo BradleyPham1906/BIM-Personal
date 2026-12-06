@@ -76136,6 +76136,18 @@ var HUB_MANIFESTS=[
   {block:'app',cap:'wall.join',domain:'building',label:'wall.join',act:'bim:mergewalls'},
   {block:'app',cap:'room.tagall',domain:'building',label:'room.tagall',act:'bim:tagallrooms'},
   {block:'app',cap:'classification',domain:'building',label:'classification',act:'bim:classification'},
+  /* __acad3dV337b: the app's own site tools that CivilCraft does more deeply (research-v336-gaps.md decision 3, the owner's
+     "all as recommended"): in the civil domain, CivilCraft's (HUB_WINNERS); the app's ribbon action (act) or typed command
+     (cmds) opens the Civil tab and starts CivilCraft's tool. The app's code stays: its TIN is what the analysis boards read */
+  {block:'app',cap:'alignment',domain:'civil',label:'Alignment',act:'bim:alignment',cmds:['alignment']},
+  {block:'app',cap:'profile',domain:'civil',label:'Profile view',cmds:['profileview']},
+  {block:'app',cap:'station.offset',domain:'civil',label:'Station and offset',cmds:['stationoffset']},
+  {block:'app',cap:'grading.pad',domain:'civil',label:'Grade pads',cmds:['grade']},
+  {block:'app',cap:'breakline',domain:'civil',label:'Breakline',cmds:['breakline']},
+  {block:'app',cap:'surface.boundary',domain:'civil',label:'Terrain boundary',cmds:['terrainboundary']},
+  {block:'app',cap:'runoff',domain:'civil',label:'Rain flow',cmds:['rainflow']},
+  {block:'app',cap:'gis.import',domain:'civil',label:'Import GeoJSON or KML',act:'bim:geoimport',cmds:['geoimport']},
+  {block:'app',cap:'gis.export',domain:'civil',label:'Export GeoJSON',cmds:['geoexport']},
   /* BimCraft: the building, in the BIM mode */
   {block:'bimcraft',cap:'measure.length',domain:'building',label:'Measure',press:'[data-toggle="measure"]'},
   {block:'bimcraft',cap:'walk',domain:'building',label:'Walk',press:'[data-toggle="walk"]'},
@@ -76175,6 +76187,7 @@ var HUB_MANIFESTS=[
   {block:'civilcraft',cap:'surface.merge',domain:'civil',label:'Merge and clip surfaces',press:'[data-cmd="surface-merge"]',ribbon:{tab:'civil',panel:'Ground'}},
   {block:'civilcraft',cap:'terrain.contours',domain:'civil',label:'Terrain from contours',press:'[data-cmd="ground-contours"]',ribbon:{tab:'civil',panel:'Ground'}},
   {block:'civilcraft',cap:'breakline',domain:'civil',label:'Breakline',press:'[data-cmd="breakline"]',ribbon:{tab:'civil',panel:'Ground'}},
+  {block:'civilcraft',cap:'surface.boundary',domain:'civil',label:'Boundary',press:'[data-cmd="boundary"]',ribbon:{tab:'civil',panel:'Ground'}},   /* __acad3dV337b */
   {block:'civilcraft',cap:'feature.line',domain:'civil',label:'Feature line',press:'[data-cmd="feature"]',ribbon:{tab:'civil',panel:'Ground'}},
   {block:'civilcraft',cap:'section.cross',domain:'civil',label:'Cross sections',press:'[data-cmd="sections"]',ribbon:{tab:'civil',panel:'Ground'}},
   {block:'civilcraft',cap:'alignment',domain:'civil',label:'Alignment',press:'[data-cmd="alignment"]',ribbon:{tab:'civil',panel:'Design'}},
@@ -76200,6 +76213,7 @@ var HUB_MANIFESTS=[
   {block:'civilcraft',cap:'gis.analysis',domain:'civil',label:'GIS analysis',press:'[data-cmd="gis-analysis"]',ribbon:{tab:'civil',panel:'Survey and GIS'}},
   {block:'civilcraft',cap:'basemap',domain:'civil',label:'Map layers',press:'[data-cmd="basemap"]',ribbon:{tab:'civil',panel:'Survey and GIS'}},
   {block:'civilcraft',cap:'measure.length',domain:'civil',label:'Measure',press:'[data-cmd="measure"]',ribbon:{tab:'civil',panel:'View'}},
+  {block:'civilcraft',cap:'station.offset',domain:'civil',label:'Station and offset',press:'[data-cmd="measure-sta"]',ribbon:{tab:'civil',panel:'View'}},   /* __acad3dV337b */
   {block:'civilcraft',cap:'view.3d',domain:'civil',label:'3D view',press:'[data-cmd="view3d"]',ribbon:{tab:'civil',panel:'View'}},
   {block:'civilcraft',cap:'export.landxml',domain:'civil',label:'Export LandXML',press:'[data-cmd="landxml"]',ribbon:{tab:'civil',panel:'Export'}},
   {block:'civilcraft',cap:'export.dwg',domain:'civil',label:'Export DWG',press:'[data-cmd="dwg"]',ribbon:{tab:'civil',panel:'Export'}},
@@ -76220,7 +76234,10 @@ var HUB_WINNERS={'ifc.read':'thatopen',
   'roof@building':'bimcraft','ceiling@building':'bimcraft','stair@building':'bimcraft','room@building':'bimcraft','room.tag@building':'bimcraft',
   'level@building':'bimcraft','beam@building':'bimcraft','foundation@building':'bimcraft','structure@building':'bimcraft','family.place@building':'bimcraft','family.load@building':'bimcraft',
   /* __acad3dV329 */
-  'grid@building':'bimcraft','wall.join@building':'bimcraft','room.tagall@building':'bimcraft','classification@building':'bimcraft'};
+  'grid@building':'bimcraft','wall.join@building':'bimcraft','room.tagall@building':'bimcraft','classification@building':'bimcraft',
+  /* __acad3dV337b: decision 3, the civil overlaps are CivilCraft's */
+  'alignment@civil':'civilcraft','profile@civil':'civilcraft','station.offset@civil':'civilcraft','grading.pad@civil':'civilcraft','breakline@civil':'civilcraft',
+  'surface.boundary@civil':'civilcraft','runoff@civil':'civilcraft','gis.import@civil':'civilcraft','gis.export@civil':'civilcraft'};
 /* hub.js -- V326: the hub between the platform and its blocks. The owner, 2026-11-30: "our platform is like a playground,
    and these repo app (BIMcraft and that open) are like lego blocks. the playground must be able to accommodate the lego
    blocks and must not have anything duplicate ... a router? a pipeline? ... parts that works together and not collide.
@@ -76347,13 +76364,17 @@ function hubCivilPress(sel){
 }
 /* __acad3dV327: an app action whose capability belongs to another block (D2): the app's building tools open the BIM
    mode and start BimCraft's own tool there, on the project's building; true when it was handed off */
-function hubHandOff(act){
+function hubHandOff(act,cmd){
   var i,m=null,L=hubList(),b,p;
-  for(i=0;i<L.length;i++)if(L[i].block==='app'&&L[i].act===act){m=L[i];break;}
+  for(i=0;i<L.length;i++)if(L[i].block==='app'&&(act?L[i].act===act:(L[i].cmds||[]).indexOf(cmd)>=0)){m=L[i];break;}
   if(!m)return false;
   b=hubPick(L,hubWinners(),m.cap,m.domain);
   if(!b||b==='app')return false;
   p=hubProvider(b,m.cap);
+  /* __acad3dV337b: a civil tool goes to CivilCraft: the Civil tab opened, its tool pressed once it is ready */
+  if(p&&p.press&&b==='civilcraft'){
+    if(!civilCraftAppUrl(window.location&&window.location.protocol,''))return false;   /* a page Civil cannot run in (file://, offline): the app's own tool */
+    hubCivilPress(p.press);hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return true;}
   if(!p||!p.press||b!=='bimcraft')return false;
   if(!A3D_BCA.open)bimShellSetTab('bimcraft');
   var t0=Date.now(),go=function(){
@@ -76363,6 +76384,8 @@ function hubHandOff(act){
   go();
   return true;
 }
+/* __acad3dV337b: a typed command of the app's whose capability is another block's: handed off as its ribbon action is */
+function hubHandOffCmd(name){return hubHandOff(null,String(name||''));}
 /* ---- the event bus ---- */
 function hubOn(ev,fn){(A3D_HUB.on[ev]||(A3D_HUB.on[ev]=[])).push(fn);return function(){A3D_HUB.on[ev]=(A3D_HUB.on[ev]||[]).filter(function(f){return f!==fn;});};}
 function hubEmit(ev,data){
@@ -78227,8 +78250,8 @@ function hubEmit(ev,data){
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
     surveycheck:function(){bimSurveyCheckCommand();},  /* __acad3dV138 */
-    breakline:function(){bimBreaklineCommand();},      /* __acad3dV144 */
-    grade:function(){bimGradeCommand();},              /* __acad3dV145 */
+    breakline:function(){if(!hubHandOffCmd('breakline'))bimBreaklineCommand();},      /* __acad3dV144 */
+    grade:function(){if(!hubHandOffCmd('grade'))bimGradeCommand();},              /* __acad3dV145 */
     commit:function(){bimHistCommitCommand();},        /* __acad3dV146 */
     history:function(){bimHistReveal(false);},
     branch:function(){bimHistReveal(false);setTimeout(function(){var i=document.querySelector('#a3d-propsbody [data-brname]');if(i)i.focus();},0);},   /* __acad3dV151 */
@@ -78243,7 +78266,7 @@ function hubEmit(ev,data){
     cutfillmap:function(){bimCutFillMapCommand();},
     spotelev:function(){bimSpotCommand();},
     slopearrows:function(){bimSlopeArrowsCommand();},
-    terrainboundary:function(){bimBoundaryCommand();},
+    terrainboundary:function(){if(!hubHandOffCmd('terrainboundary'))bimBoundaryCommand();},
     slopemap:function(){bimTerrainViewCommand('slope');},
     elevationmap:function(){bimTerrainViewCommand('elevation');},
     aspectmap:function(){bimTerrainViewCommand('aspect');},
@@ -78292,17 +78315,17 @@ function hubEmit(ev,data){
     docs:function(){bimDocsOpen('index.html');},                  /* __acad3dV142 */
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
     solar:function(){bimSolarCommand();},
-    rainflow:function(){bimRainCommand(null);},
+    rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},
-    alignment:function(){bimAlignmentCommand();},
+    alignment:function(){if(!hubHandOffCmd('alignment'))bimAlignmentCommand();}   /* __acad3dV337b: these civil tools are CivilCraft's (hub) */,
     usage:function(){bimUsageCommand();},                        /* __acad3dV131 */
     usages:function(){bimUsageLibraryCommand();},
     map:function(){bimMapCommand();},                            /* __acad3dV132 */
     findaddress:function(){openFindAddressDlg();},
     standards:function(){bimStdCommand();},                      /* __acad3dV167 */
-    geoimport:function(){bimGeoImportPick();},
-    geoexport:function(){bimGeoExport();},
+    geoimport:function(){if(!hubHandOffCmd('geoimport'))bimGeoImportPick();},
+    geoexport:function(){if(!hubHandOffCmd('geoexport'))bimGeoExport();},
     context:function(){bimCtxFetch();},                          /* __acad3dV133 */
     siteanalysis:function(){bimAnzView();},                      /* __acad3dV158; __acad3dV162: Analyze is one list */
     siteworkspace:function(){bimAwEnter();},                     /* __acad3dV171b: the analysis workspace */
@@ -78337,8 +78360,8 @@ function hubEmit(ev,data){
     skpin:function(){bimSkpPick();},                  /* __acad3dV163 */
     finddata:function(){bimFindCommand();},                      /* __acad3dV135 */
     datalayers:function(){bimDataCommand();},                    /* __acad3dV134 */                /* __acad3dV127 */
-    profileview:function(){bimStartProfileViewTool();},
-    stationoffset:function(){bimStartStationTool();},
+    profileview:function(){if(!hubHandOffCmd('profileview'))bimStartProfileViewTool();},
+    stationoffset:function(){if(!hubHandOffCmd('stationoffset'))bimStartStationTool();},
     blockinsert:function(){bimOpenLibraryAt('blocks');},
     assets:function(){bimOpenLibraryAt(null);},
     rotate:function(){startRotateTool();},

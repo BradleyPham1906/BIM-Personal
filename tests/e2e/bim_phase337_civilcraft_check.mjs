@@ -120,6 +120,17 @@ const inBim = await page.evaluate(() => !!document.querySelector('#a3d-ribbon [d
 await page.click('#a3d-ribbon [data-ribtab="civil"]'); await page.waitForTimeout(1000);
 const fromBim = await page.evaluate(() => ({ civil: window.__a3dCivilCraft.state().open, bim: window.__a3dBimCraft.state().open, tab: document.querySelector('#a3d-ribbon .a3d-rib-tab.on').getAttribute('data-ribtab') }));
 ck(inBim && fromBim.civil && !fromBim.bim && fromBim.tab === 'civil', 'the BIM mode\'s ribbon has the Civil tab too, and it goes straight to Civil (' + JSON.stringify(fromBim) + ')');
+// V337b: the app's own civil tools hand off to CivilCraft's (the hub's civil winners): typed, and from the ribbon
+await page.click('#a3d-ribbon [data-ribtab="arch"]'); await page.waitForTimeout(800);
+await page.evaluate(() => window.__a3dRunCmd('grade'));
+await page.waitForFunction(() => { const f = document.querySelector('.a3d-cca iframe'); return window.__a3dCivilCraft.state().open && f.contentWindow.civilcraft.tool === 'pad'; }, null, { timeout: 30000 }).catch(() => {});
+const typed = await page.evaluate(() => ({ open: window.__a3dCivilCraft.state().open, tool: document.querySelector('.a3d-cca iframe').contentWindow.civilcraft.tool, tab: document.querySelector('#a3d-ribbon .a3d-rib-tab.on').getAttribute('data-ribtab') }));
+ck(typed.open && typed.tool === 'pad' && typed.tab === 'civil', 'typed GRADE opens the Civil tab and starts CivilCraft\'s Pad (' + JSON.stringify(typed) + ')');
+await page.click('#a3d-ribbon [data-ribtab="a3dmassing"]'); await page.waitForTimeout(800);
+await page.click('#a3d-ribbon [data-ribact="bim:alignment"]');
+await page.waitForFunction(() => { const f = document.querySelector('.a3d-cca iframe'); return window.__a3dCivilCraft.state().open && f.contentWindow.civilcraft.tool === 'alignment'; }, null, { timeout: 30000 }).catch(() => {});
+const rb = await page.evaluate(() => ({ open: window.__a3dCivilCraft.state().open, tool: document.querySelector('.a3d-cca iframe').contentWindow.civilcraft.tool }));
+ck(rb.open && rb.tool === 'alignment', 'Alignment on Massing & Site starts CivilCraft\'s Alignment (' + JSON.stringify(rb) + ')');
 ck(away.length === 0, 'nothing left the site (' + away.slice(0, 3).join(' | ') + ')');
 ck(errs.length === 0, 'no page errors (' + errs.slice(0, 3).join(' | ') + ')');
 console.log(pass + ' passed, ' + fail + ' failed');
