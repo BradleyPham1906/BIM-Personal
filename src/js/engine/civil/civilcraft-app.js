@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { bimLandXmlDoc, bimLandXmlImport } from '../terrain/breaklines.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLbBase } from '../ladybug/runtime.js';
+import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -91,7 +92,7 @@ function civilCraftAppLoad(){
       var w=civilCraftAppWin();
       if(w&&w.civilcraft&&w.civilcraft.project){D.ready=true;D.st='ready';civilCraftAppTheme();civilCraftAppIcons();civilCraftAppEmbed();
         civilCraftAppStatus('Civil is open: its tools are on the ribbon\'s Civil tab. The site\'s ground comes in by itself; what Civil grades goes back to our model when you leave.');
-        civilCraftAppSyncIn();bimRibCraft('civil',true);
+        bimCraftDocReady('civil',civilCraftAppSyncIn);bimRibCraft('civil',true);   /* __acad3dV345: the project's work there first */
         /* the ribbon follows Civil's tool in use */
         try{w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_CCA.open)bimRibCraft('civil',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_CCA.open)bimRibCraft('civil',true);},true);}catch(eL){}
@@ -281,7 +282,7 @@ function civilCraftAppOpen(){
   if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(civilCraftAppFit,260);}   /* the drawing area widens: the view follows */
   hubEmit('mode.changed',{mode:'civil'});
   bimRibCraft('civil',true);   /* __acad3dV337c: the ribbon's Civil tab */
-  if(D.el){D.el.style.display='';civilCraftAppTheme();civilCraftAppFit();civilCraftAppSyncIn();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';civilCraftAppTheme();civilCraftAppFit();if(!bimCraftDocStale('civil'))civilCraftAppSyncIn();return Promise.resolve(true);}
   var el=document.createElement('div');
   el.className='a3d-review a3d-cca';el.setAttribute('role','dialog');el.setAttribute('aria-label','Civil');
   el.innerHTML=civilCraftAppHtml(web);
@@ -301,7 +302,7 @@ function civilCraftAppOpen(){
 function civilCraftAppClose(){
   var D=A3D_CCA;
   if(!D.el)return;
-  civilCraftAppSyncOut();   /* __acad3dV337c: left, what Civil changed comes back */
+  bimCraftDocLeave('civil',civilCraftAppSyncOut());   /* __acad3dV345: then its work is kept with the project */   /* __acad3dV337c: left, what Civil changed comes back */
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-ccamode');
@@ -317,6 +318,7 @@ function civilCraftAppTab(t,was){
 function civilCraftAppCommand(){bimShellSetTab(A3D_CCA.open?(A3D_CCA.prev||'browser'):'civilcraft');}
 
 export {
-  A3D_CCA, civilCraftAppAct, civilCraftAppBring, civilCraftAppCmd, civilCraftAppCommand, civilCraftAppModel,
-  civilCraftAppPress, civilCraftAppSend, civilCraftAppTab, civilCraftAppUrl
+  A3D_CCA, civilCraftAppAct, civilCraftAppBring, civilCraftAppCmd, civilCraftAppCommand, civilCraftAppLoad,
+  civilCraftAppModel, civilCraftAppPress, civilCraftAppSend, civilCraftAppSig, civilCraftAppTab,
+  civilCraftAppUrl, civilCraftAppXml
 };

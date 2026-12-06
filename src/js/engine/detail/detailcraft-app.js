@@ -2,6 +2,7 @@ import { A3D } from '../core/state.js';
 import { bimFindType } from '../bim/type-instance-params.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLbBase } from '../ladybug/runtime.js';
+import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { bimMemberSection } from '../structure/analytical-model.js';
 import { bimRibCraft } from '../ui/ribbon.js';
@@ -141,7 +142,7 @@ function detailCraftAppLoad(){
         detailCraftAppProfiles().then(function(){
           D.ready=true;D.st='ready';detailCraftAppTheme();detailCraftAppIcons();detailCraftAppEmbed();
           detailCraftAppStatus('Detail is open: its tools are on the ribbon\'s Detail tab. Our steel columns and beams come in by themselves and stay linked.');
-          detailCraftAppSyncIn();bimRibCraft('detail',true);
+          bimCraftDocReady('detail',detailCraftAppSyncIn);bimRibCraft('detail',true);   /* __acad3dV345: the project's work there first */
           try{var w=detailCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_DTC.open)bimRibCraft('detail',true);},60);},true);
             w.document.addEventListener('keyup',function(){if(A3D_DTC.open)bimRibCraft('detail',true);},true);
             detailCraftAppWatch(w,doc.querySelector('.dc-tools'));}catch(eL){}
@@ -273,7 +274,7 @@ function detailCraftAppOpen(){
   if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(detailCraftAppFit,260);}
   hubEmit('mode.changed',{mode:'detail'});
   bimRibCraft('detail',true);
-  if(D.el){D.el.style.display='';detailCraftAppTheme();detailCraftAppFit();detailCraftAppSyncIn();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';detailCraftAppTheme();detailCraftAppFit();if(!bimCraftDocStale('detail'))detailCraftAppSyncIn();return Promise.resolve(true);}
   el=document.createElement('div');
   el.className='a3d-review a3d-dtc';el.setAttribute('role','dialog');el.setAttribute('aria-label','Detail');
   el.innerHTML=detailCraftAppHtml(web);
@@ -293,6 +294,7 @@ function detailCraftAppOpen(){
 function detailCraftAppClose(){
   var D=A3D_DTC;
   if(!D.el)return;
+  bimCraftDocLeave('detail',null);   /* __acad3dV345: its work is kept with the project */
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-dtcmode');
@@ -307,5 +309,6 @@ function detailCraftAppTab(t,was){
 function detailCraftAppCommand(){bimShellSetTab(A3D_DTC.open?(A3D_DTC.prev||'browser'):'detailcraft');}
 export {
   A3D_DTC, detailCraftAppAct, detailCraftAppCmd, detailCraftAppCommand, detailCraftAppInfo,
-  detailCraftAppModel, detailCraftAppPress, detailCraftAppSend, detailCraftAppTab, detailCraftAppUrl
+  detailCraftAppLoad, detailCraftAppModel, detailCraftAppPress, detailCraftAppSend, detailCraftAppTab,
+  detailCraftAppUrl
 };

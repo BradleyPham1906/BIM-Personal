@@ -4,6 +4,7 @@ import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import {
   A3D_PERSIST, bimAskPersist, bimBuildProjectEnvelope, bimFileStem, bimImportProjectFile, bimOpenProjectPicker
 } from './project-file.js';
+import { CRAFT_DOCS, bimCraftDocFlush } from './craft-docs.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { A3D_STORE, bimIdbDel, bimIdbGet, bimIdbPut } from '../core/idb-store.js';
 import { bimDocEntry, bimDocName, bimDocsSave } from '../ui/project-tabs.js';
@@ -221,10 +222,12 @@ import { bimDocEntry, bimDocName, bimDocsSave } from '../ui/project-tabs.js';
   }
 
   /* ---- Save and Save as ---- */
-  function bimFileSave(asNew){
+  function bimFileSave(asNew,flushed){
     if(A3D_FILE.busy){a3dToast('A save to a file is already under way');return false;}
     var e=bimFileEntryNow();
     if(!e){a3dToast('Open a project to save it');return false;}
+    /* __acad3dV345: a sister app's tab is open: its work joins the project first */
+    if(!flushed&&CRAFT_DOCS.some(function(C){var D=C.st();return D&&D.open&&D.ready;})){bimCraftDocFlush().then(function(){bimFileSave(asNew,true);});return true;}
     if(bimFilePickers()){bimFileSavePicked(A3D_DOCS.active,!!asNew);return true;}
     if(asNew){
       bimFileAsk('Save as','Save "'+bimDocName(A3D_DOCS.active)+'" as a plain project file, or compressed to about a third of the size.',

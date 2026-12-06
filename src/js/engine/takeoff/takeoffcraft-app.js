@@ -3,6 +3,7 @@ import { meshOf } from '../core/mesh-primitives.js';
 import { bimMeshSignedVolume } from '../bim/section-profiles.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLbBase } from '../ladybug/runtime.js';
+import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { bimWallLength } from '../views/schedules.js';
 import { bimRibCraft } from '../ui/ribbon.js';
@@ -128,7 +129,7 @@ function takeoffCraftAppLoad(){
       if(p&&typeof p.importQuantities==='function'&&p.quantities&&doc&&doc.querySelector('.tc-tools')){
         D.ready=true;D.st='ready';takeoffCraftAppTheme();takeoffCraftAppIcons();takeoffCraftAppEmbed();
         takeoffCraftAppStatus('Takeoff is open: its tools are on the ribbon\'s Takeoff tab. Our model\'s quantities come in by themselves and stay linked.');
-        takeoffCraftAppSyncIn();bimRibCraft('takeoff',true);
+        bimCraftDocReady('takeoff',takeoffCraftAppSyncIn);bimRibCraft('takeoff',true);   /* __acad3dV345: the project's work there first */
         try{var w=takeoffCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},true);
           takeoffCraftAppWatch(w,doc.querySelector('.tc-tools'));}catch(eL){}
@@ -260,7 +261,7 @@ function takeoffCraftAppOpen(){
   if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(takeoffCraftAppFit,260);}
   hubEmit('mode.changed',{mode:'takeoff'});
   bimRibCraft('takeoff',true);
-  if(D.el){D.el.style.display='';takeoffCraftAppTheme();takeoffCraftAppFit();takeoffCraftAppSyncIn();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';takeoffCraftAppTheme();takeoffCraftAppFit();if(!bimCraftDocStale('takeoff'))takeoffCraftAppSyncIn();return Promise.resolve(true);}
   el=document.createElement('div');
   el.className='a3d-review a3d-tca';el.setAttribute('role','dialog');el.setAttribute('aria-label','Takeoff');
   el.innerHTML=takeoffCraftAppHtml(web);
@@ -280,6 +281,7 @@ function takeoffCraftAppOpen(){
 function takeoffCraftAppClose(){
   var D=A3D_TCA;
   if(!D.el)return;
+  bimCraftDocLeave('takeoff',null);   /* __acad3dV345: its work is kept with the project */
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-tcamode');
@@ -293,6 +295,7 @@ function takeoffCraftAppTab(t,was){
 }
 function takeoffCraftAppCommand(){bimShellSetTab(A3D_TCA.open?(A3D_TCA.prev||'browser'):'takeoffcraft');}
 export {
-  A3D_TCA, takeoffCraftAppAct, takeoffCraftAppCmd, takeoffCraftAppCommand, takeoffCraftAppModel,
-  takeoffCraftAppPress, takeoffCraftAppRows, takeoffCraftAppSend, takeoffCraftAppTab, takeoffCraftAppUrl
+  A3D_TCA, takeoffCraftAppAct, takeoffCraftAppCmd, takeoffCraftAppCommand, takeoffCraftAppLoad,
+  takeoffCraftAppModel, takeoffCraftAppPress, takeoffCraftAppRows, takeoffCraftAppSend, takeoffCraftAppTab,
+  takeoffCraftAppUrl
 };
