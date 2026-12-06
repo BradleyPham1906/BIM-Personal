@@ -1,5 +1,5 @@
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -154,6 +154,21 @@ var HUB_MANIFESTS=[
   {block:'partcraft',cap:'assembly.new',domain:'parts',label:'New assembly',press:'[data-cmd="asm-new"]',ribbon:{tab:'parts',panel:'Assembly'}},
   {block:'partcraft',cap:'assembly.joint',domain:'parts',label:'Joint',press:'[data-cmd="asm-joint"]',ribbon:{tab:'parts',panel:'Assembly'}},
   {block:'partcraft',cap:'assembly.check',domain:'parts',label:'Check interference',press:'[data-cmd="asm-check"]',ribbon:{tab:'parts',panel:'Assembly'}},
+  /* __acad3dV341: TakeoffCraft, the block for quantity takeoff and estimating (takeoff/takeoffcraft-app.js), in a domain of its own */
+  {block:'takeoffcraft',cap:'takeoff.new',domain:'takeoff',label:'New takeoff',press:'[data-act="new-takeoff"]',ribbon:{tab:'takeoff',panel:'File'}},
+  {block:'takeoffcraft',cap:'plans.open',domain:'takeoff',label:'Open plans',press:'[data-act="open-pdf"]',ribbon:{tab:'takeoff',panel:'File'}},
+  {block:'takeoffcraft',cap:'takeoff.open',domain:'takeoff',label:'Open takeoff',press:'[data-act="open-project"]',ribbon:{tab:'takeoff',panel:'File'}},
+  {block:'takeoffcraft',cap:'takeoff.save',domain:'takeoff',label:'Save takeoff',press:'[data-act="save-project"]',ribbon:{tab:'takeoff',panel:'File'}},
+  {block:'takeoffcraft',cap:'scale.calibrate',domain:'takeoff',label:'Calibrate',press:'[data-tool="calibrate"]',ribbon:{tab:'takeoff',panel:'Measure'}},
+  {block:'takeoffcraft',cap:'measure.linear',domain:'takeoff',label:'Linear',press:'[data-tool="linear"]',ribbon:{tab:'takeoff',panel:'Measure'}},
+  {block:'takeoffcraft',cap:'measure.area',domain:'takeoff',label:'Area',press:'[data-tool="area"]',ribbon:{tab:'takeoff',panel:'Measure'}},
+  {block:'takeoffcraft',cap:'room.fill',domain:'takeoff',label:'Room fill',press:'[data-tool="room"]',ribbon:{tab:'takeoff',panel:'Measure'}},
+  {block:'takeoffcraft',cap:'count',domain:'takeoff',label:'Count',press:'[data-tool="count"]',ribbon:{tab:'takeoff',panel:'Count'}},
+  {block:'takeoffcraft',cap:'count.auto',domain:'takeoff',label:'Auto count',press:'[data-tool="autocount"]',ribbon:{tab:'takeoff',panel:'Count'}},
+  {block:'takeoffcraft',cap:'estimate.xlsx',domain:'takeoff',label:'Estimate as XLSX',press:'[data-act="export-xlsx"]',ribbon:{tab:'takeoff',panel:'Export'}},
+  {block:'takeoffcraft',cap:'estimate.csv',domain:'takeoff',label:'Estimate as CSV',press:'[data-act="export-csv"]',ribbon:{tab:'takeoff',panel:'Export'}},
+  {block:'takeoffcraft',cap:'materials.list',domain:'takeoff',label:'Material list',press:'[data-act="export-materials"]',ribbon:{tab:'takeoff',panel:'Export'}},
+  {block:'takeoffcraft',cap:'plans.marked',domain:'takeoff',label:'Marked PDF',press:'[data-act="export-pdf"]',ribbon:{tab:'takeoff',panel:'Export'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -163,7 +178,8 @@ var HUB_MANIFESTS=[
    the left rail's tab that is the mode. A later app (CadCraft, PartCraft) adds its line. */
 var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:'civilcraft'},
   {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'},   /* __acad3dV338 */
-  {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'}];   /* __acad3dV339 */
+  {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'},   /* __acad3dV339 */
+  {id:'takeoff',name:'Takeoff',block:'takeoffcraft',domain:'takeoff',rail:'takeoffcraft'}];   /* __acad3dV341 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the

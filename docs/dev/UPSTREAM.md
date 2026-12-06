@@ -15,7 +15,7 @@ automatic. Every day `.github/workflows/upstream.yml`:
 
 1. **Watches.** `python3 tools/upstream_update.py --list` names each upstream that is behind (`tools/upstream_check.py`
    is the same comparison, as a report).
-2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`, `civilcraft-edition`, `cadcraft-edition`, `partcraft-edition`)
+2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`, `civilcraft-edition`, `cadcraft-edition`, `partcraft-edition`, `takeoffcraft-edition`)
    does the steps below on the branch `upstream/<id>`: pins, rebuild, the loaders' paths and SRIs, the old folder
    removed, the licences read again, BimCraft's commands and add-ons compared.
 3. **Proves it.** The checks below, browser suites included, run in the same job.
@@ -39,6 +39,7 @@ the workflow runs the same checks itself, and more.
 | CivilCraft browser edition (V337) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/civilcraft/copy_edition.py` | the Civil mode |
 | CadCraft browser edition (V338) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/cadcraft/copy_edition.py` | the CAD mode |
 | PartCraft browser edition (V339) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/partcraft/copy_edition.py` | the Parts mode |
+| TakeoffCraft browser edition (V341) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/takeoffcraft/copy_edition.py` | the Takeoff mode |
 
 ## Steps (what `tools/upstream_update.py` does)
 
@@ -73,6 +74,12 @@ The same again, with `tools/cadcraft/copy_edition.py`, the folder `runtime/cadcr
 The same again, with `tools/partcraft/copy_edition.py`, the folder `runtime/partcraft-app/<version>/` and `PART_CRAFT_APP`
 in `src/js/engine/parts/partcraft-app.js`. Read h5wasm's licence again: the owner approved it by name at 0.10.3.
 
+**TakeoffCraft browser edition (V341, a new release)**
+
+The same again, with `tools/takeoffcraft/copy_edition.py`, the folder `runtime/takeoffcraft-app/<version>/` and
+`TAKEOFF_CRAFT_APP` in `src/js/engine/takeoff/takeoffcraft-app.js`. Check `fixedqty.js` still reads the
+`cadcraft-quantities` file at version 1 and `units.js` still lists the units the model's quantities use (the unit test does).
+
 **BimCraft source core (a new commit)**
 
 1. `git clone https://github.com/getcadcraft/bimcraft <dir> && git -C <dir> checkout <rev>`.
@@ -86,11 +93,11 @@ in `src/js/engine/parts/partcraft-app.js`. Read h5wasm's licence again: the owne
 - The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase206_review_check.mjs`; BimCraft:
   `bim_phase309_bimcraft_check.mjs`, `bim_phase327_handoff_check.mjs`, `bim_phase329_fixes_check.mjs`,
   `bim_phase331_building_tools_check.mjs`, `bim_phase332_design_gone_check.mjs`; CivilCraft: `bim_phase337_civilcraft_check.mjs`; CadCraft:
-  `bim_phase338_cadcraft_check.mjs`; PartCraft: `bim_phase339_partcraft_check.mjs`.
+  `bim_phase338_cadcraft_check.mjs`; PartCraft: `bim_phase339_partcraft_check.mjs`; TakeoffCraft: `bim_phase341_takeoffcraft_check.mjs`.
 - When a BimCraft suite fails on a panel or ribbon, the likely cause is a renamed selector in its AutoRev markup
   (`.ws-ribbon`, `.ws-tool[data-ws-command]`, `aside.bc-panel`): fix `ribbon.js`, `bim-mirror.js` or `brand.css`, never
   BimCraft's files.
 - When the CivilCraft suite fails on the ribbon's Civil tab, the likely cause is a renamed selector in its toolbar
   (`.cv-tools`, `.cv-tool-group`, `.cv-tool-row`, `[data-cmd]`): fix `civil/civilcraft-app.js`, never CivilCraft's files.
-  CadCraft's is the same with `.cc-tools` (`cad/cadcraft-app.js`), PartCraft's with `.pc-tools` (`parts/partcraft-app.js`).
+  CadCraft's is the same with `.cc-tools` (`cad/cadcraft-app.js`), PartCraft's with `.pc-tools` (`parts/partcraft-app.js`), TakeoffCraft's with `.tc-tools` and `data-act` or `data-tool` (`takeoff/takeoffcraft-app.js`).
 - The licence of each upstream is read again: a change of licence stops the update until the owner decides.
