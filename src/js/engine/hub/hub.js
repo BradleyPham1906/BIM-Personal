@@ -1,6 +1,7 @@
 import { a3dToast } from '../core/app-util.js';
 import { A3D_BCA, bimCraftAppPress } from '../bim/bimcraft-app.js';
 import { A3D_CCA, civilCraftAppPress, civilCraftAppUrl } from '../civil/civilcraft-app.js';
+import { A3D_KCA, cadCraftAppPress, cadCraftAppUrl } from '../cad/cadcraft-app.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { HUB_MANIFESTS, HUB_WINNERS } from './manifests.js';
 
@@ -96,6 +97,7 @@ function hubChoose(cap,domain,block){
 function hubDomain(){
   if(typeof A3D_BCA!=='undefined'&&A3D_BCA.open)return 'building';
   if(typeof A3D_CCA!=='undefined'&&A3D_CCA.open)return 'civil';   /* __acad3dV337 */
+  if(typeof A3D_KCA!=='undefined'&&A3D_KCA.open)return 'cad';   /* __acad3dV338 */
   return 'site';
 }
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
@@ -110,7 +112,7 @@ function hubRun(cap,domain){
   if(!m){a3dToast(cap+': '+(b?'no way to run it':'more than one block does it here and none is chosen'));return false;}
   try{
     if(m.cmd)ok=!!window.__a3dRunCmd&&window.__a3dRunCmd(m.cmd)!==false;
-    else if(m.press&&b==='civilcraft')ok=hubCivilPress(m.press);   /* __acad3dV337c: the Civil mode opened first, its tool when it is ready */
+    else if(m.press&&hubCraftApi(b))ok=hubCraftPress(b,m.press);   /* __acad3dV337c: the sister app's mode opened first, its tool when it is ready */
     else if(m.press)ok=bimCraftAppPress(m.press);
   }catch(e){console.warn('[BIM] Hub: '+cap+' by '+b,e);a3dToast(cap+' could not run');}
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
@@ -118,16 +120,25 @@ function hubRun(cap,domain){
 }
 /* __acad3dV337c: a CivilCraft tool from the app's ribbon: its mode is opened (its tab) if it is not, then the tool is
    pressed in its page once that is ready; true when it was pressed or is on its way */
-function hubCivilPress(sel){
-  if(A3D_CCA.open&&A3D_CCA.ready)return civilCraftAppPress(sel);
-  if(!A3D_CCA.open)bimShellSetTab('civilcraft');
+/* __acad3dV338: each sister app's mode, by its block: its state, its press, its address, its rail tab and its name */
+function hubCraftApi(block){
+  if(block==='civilcraft')return {st:A3D_CCA,press:civilCraftAppPress,url:civilCraftAppUrl,rail:'civilcraft',name:'Civil'};
+  if(block==='cadcraft')return {st:A3D_KCA,press:cadCraftAppPress,url:cadCraftAppUrl,rail:'cadcraft',name:'CAD'};
+  return null;
+}
+function hubCraftPress(block,sel){
+  var a=hubCraftApi(block);
+  if(!a)return false;
+  if(a.st.open&&a.st.ready)return a.press(sel);
+  if(!a.st.open)bimShellSetTab(a.rail);
   var t0=Date.now(),go=function(){
-    if(A3D_CCA.ready){civilCraftAppPress(sel);return;}
-    if(Date.now()-t0<60000)setTimeout(go,250);else a3dToast('Civil did not open in time');
+    if(a.st.ready){a.press(sel);return;}
+    if(Date.now()-t0<60000)setTimeout(go,250);else a3dToast(a.name+' did not open in time');
   };
   setTimeout(go,0);
   return true;
 }
+function hubCivilPress(sel){return hubCraftPress('civilcraft',sel);}
 /* __acad3dV327: an app action whose capability belongs to another block (D2): the app's building tools open the BIM
    mode and start BimCraft's own tool there, on the project's building; true when it was handed off */
 function hubHandOff(act,cmd){
@@ -138,9 +149,9 @@ function hubHandOff(act,cmd){
   if(!b||b==='app')return false;
   p=hubProvider(b,m.cap);
   /* __acad3dV337b: a civil tool goes to CivilCraft: the Civil tab opened, its tool pressed once it is ready */
-  if(p&&p.press&&b==='civilcraft'){
-    if(!civilCraftAppUrl(window.location&&window.location.protocol,''))return false;   /* a page Civil cannot run in (file://, offline): the app's own tool */
-    hubCivilPress(p.press);hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return true;}
+  if(p&&p.press&&hubCraftApi(b)){
+    if(!hubCraftApi(b).url(window.location&&window.location.protocol,''))return false;   /* a page it cannot run in (file://, offline): the app's own tool */
+    hubCraftPress(b,p.press);hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return true;}
   if(!p||!p.press||b!=='bimcraft')return false;
   if(!A3D_BCA.open)bimShellSetTab('bimcraft');
   var t0=Date.now(),go=function(){

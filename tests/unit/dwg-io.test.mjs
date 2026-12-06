@@ -13,7 +13,7 @@ const ent = (o) => Object.assign({ layer: 'A-WALL', color: { index: 256 }, invis
 function ccdwg() {
   const ctx = { console, TextDecoder, TextEncoder, performance, Uint8Array, ArrayBuffer, DataView };
   vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync(new URL('../../runtime/cc-dwg/e36a94d/bim-dwg.min.js', import.meta.url), 'utf8') + ';this.D=BIMDWG;', ctx);
+  vm.runInContext(fs.readFileSync(new URL('../../runtime/cc-dwg/cadcraft-v0.12.1/bim-dwg.min.js', import.meta.url), 'utf8') + ';this.D=BIMDWG;', ctx);
   return ctx.D;
 }
 

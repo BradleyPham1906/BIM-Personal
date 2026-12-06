@@ -1,5 +1,5 @@
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -124,6 +124,20 @@ var HUB_MANIFESTS=[
   {block:'civilcraft',cap:'export.landxml',domain:'civil',label:'Export LandXML',press:'[data-cmd="landxml"]',ribbon:{tab:'civil',panel:'Export'}},
   {block:'civilcraft',cap:'export.dwg',domain:'civil',label:'Export DWG',press:'[data-cmd="dwg"]',ribbon:{tab:'civil',panel:'Export'}},
   {block:'civilcraft',cap:'export.ifc',domain:'civil',label:'Export IFC',press:'[data-cmd="ifc"]',ribbon:{tab:'civil',panel:'Export'}},
+  /* __acad3dV338: CadCraft, the drawing block (cad/cadcraft-app.js), in a domain of its own: each a [data-cmd] control of its page */
+  {block:'cadcraft',cap:'file.open',domain:'cad',label:'Open DWG or DXF',press:'[data-cmd="OPEN"]',ribbon:{tab:'cad',panel:'File'}},
+  {block:'cadcraft',cap:'file.save',domain:'cad',label:'Save',press:'[data-cmd="SAVE"]',ribbon:{tab:'cad',panel:'File'}},
+  {block:'cadcraft',cap:'plot.pdf',domain:'cad',label:'Plot',press:'[data-cmd="PLOT"]',ribbon:{tab:'cad',panel:'File'}},
+  {block:'cadcraft',cap:'line',domain:'cad',label:'Line',press:'[data-cmd="LINE"]',ribbon:{tab:'cad',panel:'Draw'}},
+  {block:'cadcraft',cap:'polyline',domain:'cad',label:'Polyline',press:'[data-cmd="PLINE"]',ribbon:{tab:'cad',panel:'Draw'}},
+  {block:'cadcraft',cap:'circle',domain:'cad',label:'Circle',press:'[data-cmd="CIRCLE"]',ribbon:{tab:'cad',panel:'Draw'}},
+  {block:'cadcraft',cap:'move',domain:'cad',label:'Move',press:'[data-cmd="MOVE"]',ribbon:{tab:'cad',panel:'Modify'}},
+  {block:'cadcraft',cap:'offset',domain:'cad',label:'Offset',press:'[data-cmd="OFFSET"]',ribbon:{tab:'cad',panel:'Modify'}},
+  {block:'cadcraft',cap:'trim',domain:'cad',label:'Trim',press:'[data-cmd="TRIM"]',ribbon:{tab:'cad',panel:'Modify'}},
+  {block:'cadcraft',cap:'dim.linear',domain:'cad',label:'Linear dimension',press:'[data-cmd="DIMLINEAR"]',ribbon:{tab:'cad',panel:'Annotate'}},
+  {block:'cadcraft',cap:'leader',domain:'cad',label:'Leader',press:'[data-cmd="MLEADER"]',ribbon:{tab:'cad',panel:'Annotate'}},
+  {block:'cadcraft',cap:'block.insert',domain:'cad',label:'Insert block',press:'[data-cmd="INSERT"]',ribbon:{tab:'cad',panel:'Blocks'}},
+  {block:'cadcraft',cap:'sheet.new',domain:'cad',label:'New sheet',press:'[data-cmd="LAYOUT"]',ribbon:{tab:'cad',panel:'Sheets'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -131,7 +145,8 @@ var HUB_MANIFESTS=[
    "civil and other craft products should be on the top nav bar ... they must act like in the same app"): a tab of the
    app's ribbon that opens its block's mode, its panels the block's tools (manifest lines with ribbon {tab: id}); rail,
    the left rail's tab that is the mode. A later app (CadCraft, PartCraft) adds its line. */
-var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:'civilcraft'}];
+var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:'civilcraft'},
+  {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'}];   /* __acad3dV338 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the

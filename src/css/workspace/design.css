@@ -35,3 +35,16 @@ body.a3d-tier-phone .a3d-cca .a3d-cca-bar .a3d-cca-status{order:9;flex-basis:100
    Bring back, Help and Settings are there, so its rail button and its own bar give way (a phone keeps both: no ribbon) */
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="civilcraft"]{display:none}
 body.a3d-ribbon .a3d-cca .a3d-cca-web{display:none}
+/* __acad3dV338: the CAD mode (cad/cadcraft-app.js): CadCraft the same way */
+.a3d-review.a3d-kca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-kca .a3d-kca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-kca .a3d-kca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-kca .a3d-kca-name{align-self:center;margin-right:4px}
+.a3d-kca .a3d-kca-bar .a3d-kca-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-kca .a3d-rvw-status a{color:inherit}
+body.a3d-kcamode #a3d-dock,body.a3d-kcamode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-kca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+body.a3d-tier-phone .a3d-kca .a3d-kca-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-kca .a3d-kca-bar .a3d-kca-status{order:9;flex-basis:100%}
+body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="cadcraft"]{display:none}
+body.a3d-ribbon .a3d-kca .a3d-kca-web{display:none}

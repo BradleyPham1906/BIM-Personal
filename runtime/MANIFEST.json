@@ -144,27 +144,6 @@
    "licence": "as each section says"
   },
   {
-   "path": "cc-dwg/e36a94d/LICENSE",
-   "bytes": 10174,
-   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
-   "from": "getcadcraft/bimcraft@e36a94d, LICENSE",
-   "licence": "Apache-2.0 (cc-dwg)"
-  },
-  {
-   "path": "cc-dwg/e36a94d/NOTICE",
-   "bytes": 422,
-   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
-   "from": "getcadcraft/bimcraft@e36a94d, NOTICE",
-   "licence": "Apache-2.0 (cc-dwg)"
-  },
-  {
-   "path": "cc-dwg/e36a94d/bim-dwg.min.js",
-   "bytes": 315128,
-   "sha256": "797baf6e7175118e5e1fc7db4861f4a17f01244ae4f17fff739a76ab3b797c09",
-   "from": "getcadcraft/bimcraft@e36a94d tests/lib/dwg (vendor/cc-dwg), bundled unchanged by esbuild 0.28.2: tools/dwg/build_dwg.mjs",
-   "licence": "Apache-2.0 (cc-dwg)"
-  },
-  {
    "path": "occt/1.2.1/bim-replicad.min.js",
    "bytes": 373412,
    "sha256": "8696c3d445a6e82d94755e61d51fa4e4695329e5e2521b7d0030c7ba864daf5f",
@@ -340,12 +319,41 @@
    "tree": "civilcraft-app/0.12.1",
    "from": "https://github.com/getcadcraft/civilcraft/releases/download/civilcraft-v0.12.1/civilcraft-browser-edition-v0.12.1.zip (SHA-256 5fbcd54e6d5b2433cb636d728ee60d5be7edb01b29a60273b956398ae376fd2a), English only, under the app's name and look (V310), copied by tools/civilcraft/copy_edition.py; its FILES.json pins each of its 1,645 files",
    "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
+  },
+  {
+   "path": "cadcraft-app/0.12.1/FILES.json",
+   "bytes": 374820,
+   "sha256": "d90114f6729659c3bbcad61e4df45cf2dc35f15710a4efacbe062f1b1994e638",
+   "tree": "cadcraft-app/0.12.1",
+   "from": "https://github.com/getcadcraft/cadcraft/releases/download/cadcraft-v0.12.1/cadcraft-browser-edition-v0.12.1.zip (SHA-256 c0767f4b4ad7db82bfa6811c2932091839081c532011762bcaa92ca4e4ae3d6b), English only, under the app's name and look (V310), copied by tools/cadcraft/copy_edition.py; its FILES.json pins each of its 2,832 files",
+   "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
+  },
+  {
+   "path": "cc-dwg/cadcraft-v0.12.1/LICENSE",
+   "bytes": 10174,
+   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+   "from": "getcadcraft/cadcraft@cadcraft-v0.12.1 (its browser edition's dwg/; index.js from getcadcraft/bimcraft@e36a94d), LICENSE",
+   "licence": "Apache-2.0 (cc-dwg)"
+  },
+  {
+   "path": "cc-dwg/cadcraft-v0.12.1/NOTICE",
+   "bytes": 422,
+   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
+   "from": "getcadcraft/cadcraft@cadcraft-v0.12.1 (its browser edition's dwg/; index.js from getcadcraft/bimcraft@e36a94d), NOTICE",
+   "licence": "Apache-2.0 (cc-dwg)"
+  },
+  {
+   "path": "cc-dwg/cadcraft-v0.12.1/bim-dwg.min.js",
+   "bytes": 318765,
+   "sha256": "6ba4c361f9300a58d5b0d8b90eca46925d91a153fe0c52adea162c4393f9a6c6",
+   "from": "getcadcraft/cadcraft@cadcraft-v0.12.1 (its browser edition's dwg/; index.js from getcadcraft/bimcraft@e36a94d) tests/lib/dwg (vendor/cc-dwg), bundled unchanged by esbuild 0.28.2: tools/dwg/build_dwg.mjs",
+   "licence": "Apache-2.0 (cc-dwg)"
   }
  ],
  "three": "0.187.0",
  "jolt": "1.1.1",
  "geotiff": "3.0.5",
- "cc-dwg": "e36a94d",
+ "cc-dwg": "cadcraft-v0.12.1",
  "occt": "1.2.1",
  "occtImport": "0.0.23",
  "thatopen": "3.6.0",
