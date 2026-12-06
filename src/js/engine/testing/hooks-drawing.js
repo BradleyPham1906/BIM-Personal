@@ -476,6 +476,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV344: DetailCraft whole (detail/detailcraft-app.js) */
   window.__acad3dV344='detailcraft,edition,members';
   window.__acad3dV345='crafts,record,file';
+  window.__acad3dV346='search,crafts,off';
   window.__a3dDetailCraft={state:function(){return A3D_DTC;},send:detailCraftAppSend,info:detailCraftAppInfo,act:detailCraftAppAct};
   window.__a3dCraftDocs={state:function(){return A3D_CRAFTDOC;},record:function(){return A3D.crafts;},capture:bimCraftDocCapture,leave:bimCraftDocLeave,flush:bimCraftDocFlush,forFile:bimCraftDocsForFile};   /* __acad3dV345 */
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
