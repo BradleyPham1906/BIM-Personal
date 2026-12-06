@@ -321,6 +321,7 @@ function partCraftAppTab(t,was){
 }
 function partCraftAppCommand(){bimShellSetTab(A3D_PCA.open?(A3D_PCA.prev||'browser'):'partcraft');}
 export {
-  A3D_PCA, partCraftAppAct, partCraftAppBring, partCraftAppCmd, partCraftAppCommand, partCraftAppModel,
-  partCraftAppPress, partCraftAppSend, partCraftAppTab, partCraftAppUrl
+  A3D_PCA, partCraftAppAct, partCraftAppBring, partCraftAppCmd, partCraftAppCommand, partCraftAppFromStl,
+  partCraftAppModel, partCraftAppPress, partCraftAppSend, partCraftAppSig, partCraftAppStl, partCraftAppTab,
+  partCraftAppUrl
 };

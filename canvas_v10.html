@@ -1563,11 +1563,24 @@ body.a3d-tier-phone .a3d-mca .a3d-mca-bar{flex-wrap:wrap}
 body.a3d-tier-phone .a3d-mca .a3d-mca-bar .a3d-mca-status{order:9;flex-basis:100%}
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="markupcraft"]{display:none}
 body.a3d-ribbon .a3d-mca .a3d-mca-web{display:none}
+/* __acad3dV343: the Model mode (model/modelcraft-app.js): ModelCraft the same way */
+.a3d-review.a3d-mdc{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-mdc .a3d-mdc-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-mdc .a3d-mdc-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-mdc .a3d-mdc-name{align-self:center;margin-right:4px}
+.a3d-mdc .a3d-mdc-bar .a3d-mdc-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-mdc .a3d-rvw-status a{color:inherit}
+body.a3d-mdcmode #a3d-dock,body.a3d-mdcmode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-mdc{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+body.a3d-tier-phone .a3d-mdc .a3d-mdc-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-mdc .a3d-mdc-bar .a3d-mdc-status{order:9;flex-basis:100%}
+body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="modelcraft"]{display:none}
+body.a3d-ribbon .a3d-mdc .a3d-mdc-web{display:none}
 /* ---- V319: BimCraft's panels in the app's (bim/bim-mirror.js): the left panel's BIM tab and the right panel in the BIM
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 /* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
-#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
+#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="modelcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
@@ -2319,6 +2332,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['PARTS',['PARTMODE','PARTCRAFT','PARTDESIGN'],'partcraft','Parts mode: mechanical parts and assemblies (sketches, features with history and parameters, joints, interference, GD&T drawings, CAM, sheet metal); send the selected solids to it and bring the part back in their place'],   /* __acad3dV339 */
     ['TAKEOFF',['TAKEOFFMODE','TAKEOFFCRAFT','ESTIMATE'],'takeoffcraft','Takeoff mode: quantity takeoff from PDF and DWG plans, counts, prices and the estimate; our model\'s quantities come in linked, updated in place when the model changes'],   /* __acad3dV341 */
     ['MARKUP',['MARKUPMODE','MARKUPCRAFT','REVIEWPDF'],'markupcraft','Markup mode: review sheets and PDFs with clouds, callouts, stamps and measures, compare revisions, read text (OCR), issues as BCF; our plan comes in as a sheet'],   /* __acad3dV342 */
+    ['MODELCRAFT',['MODELMODE','FREEFORM','SKETCHMODEL'],'modelcraft','Model mode: free-form 3D modelling beside the app\'s own (push/pull, follow me, components, solid tools); selected solids go there and come back in place'],   /* __acad3dV343 */
     ['GLTFIN',['IMPORTGLTF','GLB','GLTF','IMPORTGLB'],'gltfin','Open a glTF or GLB model: its meshes as solids by material, on a layer named after the file, and kept in Assets as a block'],   /* __acad3dV195 */
     ['GLTFOUT',['EXPORTGLTF','EXPORTGLB'],'gltfout','Export the model shown as a .glb, an element a mesh under a node for its layer, for Blender, SketchUp, game engines and headsets'],
     ['EXPORTDWG',['DWGOUT','SAVEDWG'],'dwgout','Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg'],   /* __acad3dV252 */
@@ -44433,6 +44447,307 @@ function markupCraftAppTab(t,was){
   else if(D.open)markupCraftAppClose();
 }
 function markupCraftAppCommand(){bimShellSetTab(A3D_MCA.open?(A3D_MCA.prev||'browser'):'markupcraft');}
+/* modelcraft-app.js -- V343: MODEL, the whole of ModelCraft (getcadcraft/modelcraft, Apache-2.0) inside the app, as the
+   Civil, CAD, Parts, Takeoff and Markup modes hold their sister apps. The owner, 2026-12-06 (docs/research/
+   research-eight-apps.md D1, D3): the third of the four, a tab beside the app's own modeller, both kept; the hub's winners
+   choose where the two do one thing. Its browser edition 0.12.1 is committed, English only and under the app's name
+   (runtime/modelcraft-app/0.12.1, tools/modelcraft/copy_edition.py).
+   - Send model: the selected solids as a binary STL (millimetres, Z up: the axes ModelCraft's own STL reader and writer
+     use, io/stl.js), imported by ModelCraft's own Import, as a group in its model.
+   - Bring back: ModelCraft's model as its own STL writer writes it (io/stl.js exportStl), in place of the solids that were
+     sent and of what it brought before, in one step of Undo. It comes back by itself when the tab is left and the model
+     there changed.
+   - ModelCraft's own toolbar is the ribbon's Model tab: its push/pull, follow me, components, solid tools and exports.
+   Over http(s) only: ES modules and import maps. research: docs/research/research-modelcraft.md. */
+var MODEL_CRAFT_APP={version:'0.12.1',dir:'modelcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  stl:'assets/apps/modelcraft/0.12.1/io/stl.js',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/modelcraft-app/0.12.1/index.html'};
+var A3D_MDC={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',sentIds:[],prev:'browser',ro:null,auto:true,selSig:'',modelSig:'',io:null};
+
+/* ---- pure helpers (tests/unit/modelcraft-app.test.mjs) ---- */
+function modelCraftAppUrl(protocol,base){
+  var p=String(protocol||'');
+  if(p!=='http:'&&p!=='https:')return null;
+  return String(base)+MODEL_CRAFT_APP.dir+MODEL_CRAFT_APP.page;
+}
+function modelCraftAppName(stem){
+  var s=String(stem||'').replace(/[\\\/:*?"<>|]+/g,' ').replace(/^\s+|\s+$/g,'');
+  return (s||'model')+'.stl';
+}
+/* a ribbon id ("act:x", "tool:x" or "export:x") to ModelCraft's own button */
+function modelCraftAppSel(id){
+  var s=String(id||''),i=s.indexOf(':'),kind=s.slice(0,i),v=s.slice(i+1).replace(/"/g,'');
+  if(i<1||(kind!=='act'&&kind!=='tool'&&kind!=='export')||!v)return null;
+  return '.mc-tools [data-'+kind+'="'+v+'"]';
+}
+/* the number of triangles a binary STL holds (0 for none or a short file) */
+function modelCraftAppTris(b){
+  var u;
+  if(!b)return 0;
+  u=b instanceof Uint8Array?b:new Uint8Array(b.buffer||b,b.byteOffset||0,b.byteLength);
+  if(u.length<84)return 0;
+  return new DataView(u.buffer,u.byteOffset,u.byteLength).getUint32(80,true);
+}
+
+/* ---- the frame ---- */
+function modelCraftAppWin(){var D=A3D_MDC,w=null;try{w=D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w;}
+function modelCraftAppDoc(){var D=A3D_MDC,d=null;try{d=D.frame&&D.frame.contentDocument;}catch(e){d=null;}return d;}
+function modelCraftAppMc(){var w=modelCraftAppWin(),p=null;try{p=w&&w.modelcraft;}catch(e){p=null;}return p||null;}
+function modelCraftAppStatus(s){
+  var D=A3D_MDC,n=D.el&&D.el.querySelector('.a3d-mdc-status'),h=document.getElementById('a3d-sthint');
+  if(n)n.textContent=s;
+  if(h&&D.open)h.textContent=String(s||'').slice(0,160);
+}
+function modelCraftAppTheme(){
+  var sp=document.body.classList.contains('light-theme')?'paper':'model',doc=modelCraftAppDoc();
+  try{window.localStorage.setItem(MODEL_CRAFT_APP.space,sp);}catch(eS){}
+  if(doc&&doc.documentElement)doc.documentElement.setAttribute('data-space',sp);
+}
+/* ModelCraft's own STL module (io/stl.js), loaded in its page by a dynamic import there */
+function modelCraftAppIo(){
+  var D=A3D_MDC,w=modelCraftAppWin();
+  if(D.io)return Promise.resolve(D.io);
+  if(!w)return Promise.reject(new Error('ModelCraft is not open'));
+  return new w.Function('u','return import(u)')(new w.URL(MODEL_CRAFT_APP.stl,w.location.href).href).then(function(m){D.io=m;return m;});
+}
+/* ModelCraft's model as its STL writer writes it (millimetres, Z up), or null */
+function modelCraftAppModelStl(){
+  var p=modelCraftAppMc();
+  if(!p||!p.model)return Promise.resolve(null);
+  return modelCraftAppIo().then(function(io){var r=io.exportStl(p.model,{color:false});return r&&r.bytes?r.bytes:null;},function(){return null;});
+}
+function modelCraftAppLoad(){
+  var D=A3D_MDC,url=modelCraftAppUrl(window.location&&window.location.protocol,bimLbBase());
+  D.ready=false;D.st='loading';D.io=null;
+  try{if(!window.localStorage.getItem(MODEL_CRAFT_APP.hw))window.localStorage.setItem(MODEL_CRAFT_APP.hw,'off');}catch(eS){}
+  modelCraftAppTheme();
+  D.frame.onload=function(){
+    var t0=Date.now(),wait=function(){
+      var p=modelCraftAppMc(),doc=modelCraftAppDoc();
+      if(p&&p.model&&doc&&doc.querySelector('.mc-tools')&&doc.querySelector('input[data-file-import]')){
+        modelCraftAppIo().then(function(){
+          D.ready=true;D.st='ready';modelCraftAppTheme();modelCraftAppIcons();modelCraftAppEmbed();
+          modelCraftAppStatus('Model is open: its tools are on the ribbon\'s Model tab. Selected solids come in by themselves; what you model goes back in their place when you leave.');
+          modelCraftAppSyncIn();bimRibCraft('model',true);
+          try{var w=modelCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_MDC.open)bimRibCraft('model',true);},60);},true);
+            w.document.addEventListener('keyup',function(){if(A3D_MDC.open)bimRibCraft('model',true);},true);
+            modelCraftAppWatch(w,doc.querySelector('.mc-tools'));}catch(eL){}
+        },function(eI){D.st='failed';modelCraftAppStatus('Model did not start: its STL reader did not load ('+(eI&&eI.message?eI.message:eI)+')');});
+        return;}
+      if(Date.now()-t0<60000)setTimeout(wait,200);else{D.st='failed';modelCraftAppStatus('Model did not start');}
+    };
+    wait();
+  };
+  D.frame.src=url;
+}
+/* the ribbon follows ModelCraft's own toolbar: a tool it turns on or off (a selection made) redraws the tab */
+function modelCraftAppWatch(w,bar){
+  var t=0;
+  if(!bar||!w.MutationObserver)return null;
+  return new w.MutationObserver(function(){
+    clearTimeout(t);t=setTimeout(function(){if(A3D_MDC.open)bimRibCraft('model',true);},120);
+  }).observe(bar,{subtree:true,attributes:true,attributeFilter:['disabled','aria-disabled','aria-pressed','class','hidden']});
+}
+function modelCraftAppPress(sel){
+  var doc=modelCraftAppDoc(),b=doc&&doc.querySelector(sel);
+  if(b){b.click();return true;}
+  return false;
+}
+/* the solids chosen to go: the selection's objects that have a mesh */
+function modelCraftAppPicked(){
+  var ids=(A3D.selSet&&A3D.selSet.length?A3D.selSet:(A3D.sel?[A3D.sel]:[])),out=[];
+  A3D.objs.forEach(function(o){var m;if(!o||ids.indexOf(o.id)<0)return;m=meshOf(o);if(m&&m.v&&m.v.length&&m.f&&m.f.length)out.push({o:o,v:m.v,f:m.f,off:o.pos||[0,0,0]});});
+  return out;
+}
+/* the selected solids to ModelCraft: an STL, imported by its own Import (a group in its model, one step of its Undo) */
+function modelCraftAppSend(){
+  var D=A3D_MDC,w=modelCraftAppWin(),doc=modelCraftAppDoc(),inp=doc&&doc.querySelector('input[type="file"][data-file-import]'),L,name,dt,t0;
+  if(!D.ready||!w||!inp){modelCraftAppStatus('Model is not open yet.');return Promise.resolve(0);}
+  L=modelCraftAppPicked();
+  if(!L.length){modelCraftAppStatus('Select one or more solids first: Send model opens them in Model');return Promise.resolve(0);}
+  name=modelCraftAppName(L.length===1?(L[0].o.name||bimFileStem()):bimFileStem());
+  return modelCraftAppModelStl().then(function(before){
+    var n0=modelCraftAppTris(before);
+    try{dt=new w.DataTransfer();dt.items.add(new w.File([partCraftAppStl(L)],name,{type:'model/stl'}));inp.files=dt.files;}
+    catch(eF){modelCraftAppStatus('Model could not be given the solids: '+String(eF&&eF.message||eF));return 0;}
+    modelCraftAppStatus('Sending '+L.length+' solid'+(L.length===1?'':'s')+' to Model...');
+    inp.dispatchEvent(new w.Event('change',{bubbles:true}));
+    t0=Date.now();
+    return new Promise(function(res){
+      var go=function(){
+        modelCraftAppModelStl().then(function(s){
+          if(modelCraftAppTris(s)>n0){res(s);return;}
+          if(Date.now()-t0<30000)setTimeout(go,150);else res(null);
+        });
+      };
+      go();
+    }).then(function(s){
+      if(!s){modelCraftAppStatus('Model did not take the solids in time');return 0;}
+      var ids=L.map(function(x){return x.o.id;});
+      D.sent=name;D.sentIds=n0?D.sentIds.concat(ids.filter(function(i){return D.sentIds.indexOf(i)<0;})):ids;   /* added to a model: all go back as one */
+      D.selSig=partCraftAppSig(ids.join(','));D.modelSig=partCraftAppSig(s);
+      modelCraftAppStatus('In Model: '+L.length+' solid'+(L.length===1?'':'s')+' from '+name+'; they come back in place when you leave');
+      hubEmit('model.changed',{block:'modelcraft',what:'solids sent'});
+      return L.length;
+    });
+  });
+}
+/* ModelCraft's model into ours, in one step of Undo: in place of the solids sent and of what it brought before */
+function modelCraftAppBring(){
+  var D=A3D_MDC;
+  if(!D.ready){modelCraftAppStatus('Model is not open yet.');return Promise.resolve(null);}
+  return modelCraftAppModelStl().then(function(stl){
+    var m,gone,o,lyr;
+    if(!modelCraftAppTris(stl)){modelCraftAppStatus('There is nothing in Model to bring.');return null;}
+    if(partCraftAppSig(stl)===D.modelSig){modelCraftAppStatus('Nothing new from Model: change the model there first');return null;}
+    m=partCraftAppFromStl(stl);
+    if(!m.f.length){modelCraftAppStatus('Model\'s model has no triangles to bring');return null;}
+    gone=A3D.objs.filter(function(x){return x&&(x.fromModelCraft||D.sentIds.indexOf(x.id)>=0);}).map(function(x){return x.id;});
+    pushUndo();
+    lyr=addLayer('Model','#b8c4a8');
+    o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:String((modelCraftAppMc().fileName||'').replace(/\.[^.]+$/,'')||'Model'),col:'#b8c4a8',pos:[0,0,0],mesh:m,layer:lyr.id,fromModelCraft:true};
+    A3D.objs=A3D.objs.filter(function(x){return gone.indexOf(x.id)<0;});
+    A3D.objs.push(o);
+    D.sentIds=[o.id];D.modelSig=partCraftAppSig(stl);
+    refreshTree();refreshLayers();paint();saveSoon();
+    modelCraftAppStatus('In our model: '+m.f.length+' triangles from Model'+(gone.length?', in place of '+gone.length+' solid'+(gone.length===1?'':'s'):''));
+    hubEmit('model.changed',{block:'modelcraft',what:'model brought',ids:[o.id]});
+    return {id:o.id,triangles:m.f.length,replaced:gone.length};
+  });
+}
+/* the two models keep in step by themselves: shown, Model gets the selected solids when the selection changed and Model
+   has nothing of its own; left, a model that changed there comes back */
+function modelCraftAppSyncIn(){
+  var D=A3D_MDC,L;
+  if(!D.auto||!D.ready)return Promise.resolve(false);
+  L=modelCraftAppPicked();
+  if(!L.length||partCraftAppSig(L.map(function(x){return x.o.id;}).join(','))===D.selSig)return Promise.resolve(false);
+  return modelCraftAppModelStl().then(function(s){
+    if(!modelCraftAppTris(s))return modelCraftAppSend().then(function(n){return n>0;});
+    modelCraftAppStatus('Other solids are selected: Send model adds them to the model in Model');
+    return false;
+  });
+}
+function modelCraftAppSyncOut(){
+  var D=A3D_MDC;
+  if(!D.auto||!D.ready||!D.modelSig)return Promise.resolve(null);
+  return modelCraftAppModelStl().then(function(s){
+    if(!modelCraftAppTris(s)||partCraftAppSig(s)===D.modelSig)return null;
+    return modelCraftAppBring();
+  });
+}
+/* ModelCraft's own toolbar as the ribbon's Model tab, read from its page each time. Its buttons carry data-act (an action),
+   data-tool (a drawing tool) or data-export (a file to write): the ribbon's ids are "act:<name>", "tool:<name>" and
+   "export:<name>". */
+function modelCraftAppModel(){
+  var doc=modelCraftAppDoc(),out=[];
+  if(!A3D_MDC.ready||!doc||!doc.querySelector('.mc-tools'))return null;
+  [].slice.call(doc.querySelectorAll('.mc-tools .mc-tool-group')).forEach(function(g){
+    var p={title:g.getAttribute('aria-label')||'',big:[],small:[]},seen={};
+    if(g.hidden||g.closest('[hidden]'))return;
+    var one=function(b,big){
+      var a=b.getAttribute('data-act'),tl=b.getAttribute('data-tool'),ex=b.getAttribute('data-export'),
+        id=a?'act:'+a:(tl?'tool:'+tl:'export:'+ex),ic=b.querySelector('i.bi'),kb=b.querySelector('kbd'),c=(b.querySelector('span')||b).cloneNode(true),lab;
+      [].slice.call(c.querySelectorAll('kbd,i')).forEach(function(k){k.parentNode.removeChild(k);});
+      lab=c.textContent.replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+      if((!a&&!tl&&!ex)||seen[id])return;
+      seen[id]=1;
+      (big?p.big:p.small).push({id:id,label:lab||b.getAttribute('title')||id,title:(b.getAttribute('title')||lab)+(kb?' ('+kb.textContent+')':''),icon:ic?ic.outerHTML:'',
+        off:b.disabled||b.getAttribute('aria-disabled')==='true',on:b.getAttribute('aria-pressed')==='true'||b.classList.contains('is-active')});
+    };
+    [].slice.call(g.querySelectorAll('.mc-tool-row > button.mc-tool[data-act],.mc-tool-row > button.mc-tool[data-tool]')).forEach(function(b){one(b,true);});
+    [].slice.call(g.querySelectorAll('[role^="menuitem"][data-act],[role^="menuitem"][data-tool],[role^="menuitem"][data-export]')).forEach(function(b){one(b,false);});
+    if(p.big.length||p.small.length)out.push(p);
+  });
+  return out;
+}
+function modelCraftAppCmd(id){
+  var s=modelCraftAppSel(id);
+  return s?modelCraftAppPress(s):false;
+}
+function modelCraftAppEmbed(){
+  var doc=modelCraftAppDoc(),st;
+  if(!doc||!doc.documentElement)return;
+  if(!doc.getElementById('a3d-embed-css')){st=doc.createElement('style');st.id='a3d-embed-css';st.textContent='html.a3d-embedded .mc-tools{display:none!important}';doc.head.appendChild(st);}
+  doc.documentElement.classList.toggle('a3d-embedded',document.body.classList.contains('a3d-ribbon'));
+}
+function modelCraftAppIcons(){
+  var w=modelCraftAppWin(),l;
+  if(document.getElementById('a3d-bi-css')||!w||!/^https?:/.test(String(w.location&&w.location.protocol)))return;
+  l=document.createElement('link');l.id='a3d-bi-css';l.rel='stylesheet';
+  l.href=new URL('assets/vendor/bootstrap-icons/1.13.2/bootstrap-icons.min.css',w.location.href).href;
+  document.head.appendChild(l);
+}
+function modelCraftAppHtml(web){
+  if(!web)return '<div class="a3d-rvw-bar a3d-mdc-bar" role="toolbar" aria-label="Model"><strong class="a3d-mdc-name">Model</strong>'+
+    '<span class="a3d-rvw-status a3d-mdc-status" aria-live="polite">Model runs in the web version of this app (GitHub Pages, or any web server), not in a file opened from this computer: '+
+    'its code is ES modules, which a browser does not load from a file. <a href="'+MODEL_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open Model in the web version</a>.</span>'+
+    '<button type="button" data-mdc="close">Back</button></div>';
+  return '<div class="a3d-rvw-bar a3d-mdc-bar a3d-mdc-web" role="toolbar" aria-label="Model"><strong class="a3d-mdc-name">Model</strong>'+
+    '<button type="button" data-mdc="send" title="Open the selected solids in Model">Send model</button>'+
+    '<button type="button" data-mdc="bring" title="Bring Model\'s model into ours, in place of the solids sent">Bring back</button>'+
+    '<span class="a3d-rvw-status a3d-mdc-status" aria-live="polite">Loading Model...</span>'+
+    '<button type="button" data-mdc="help">Help</button><button type="button" data-mdc="settings">Settings</button>'+
+    '<button type="button" data-mdc="close">Back</button></div><iframe class="a3d-mdc-frame" title="Model"></iframe>';
+}
+function modelCraftAppAct(a){
+  if(a==='close')bimShellSetTab(A3D_MDC.prev||'browser');
+  else if(a==='send')return modelCraftAppSend();
+  else if(a==='bring')return modelCraftAppBring();
+  else if(a==='help')return modelCraftAppPress('[data-help-open]');
+  else if(a==='settings')return modelCraftAppPress('[data-settings-open]');
+  return null;
+}
+function modelCraftAppFit(){
+  var D=A3D_MDC,c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!D.el||!D.open||!v)return false;
+  r=v.getBoundingClientRect();
+  if(!(r.width>0&&r.height>0))return false;
+  D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
+  D.el.style.right='auto';D.el.style.bottom='auto';
+  if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_MDC.open)modelCraftAppFit();});D.ro.observe(v);}
+  return true;
+}
+function modelCraftAppOpen(){
+  var D=A3D_MDC,web=!!modelCraftAppUrl(window.location&&window.location.protocol,'x'),sh=document.getElementById('a3d-shell'),el;
+  document.body.classList.add('a3d-mdcmode');
+  D.open=true;
+  if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(modelCraftAppFit,260);}
+  hubEmit('mode.changed',{mode:'model'});
+  bimRibCraft('model',true);
+  if(D.el){D.el.style.display='';modelCraftAppTheme();modelCraftAppFit();modelCraftAppSyncIn();return Promise.resolve(true);}
+  el=document.createElement('div');
+  el.className='a3d-review a3d-mdc';el.setAttribute('role','dialog');el.setAttribute('aria-label','Model');
+  el.innerHTML=modelCraftAppHtml(web);
+  document.body.appendChild(el);
+  D.el=el;
+  el.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-mdc]'),a=b&&b.getAttribute('data-mdc');
+    if(a)modelCraftAppAct(a);
+  });
+  if(!web)return Promise.resolve(false);
+  D.frame=el.querySelector('iframe');
+  modelCraftAppFit();
+  window.addEventListener('resize',modelCraftAppFit);
+  modelCraftAppLoad();
+  return Promise.resolve(true);
+}
+function modelCraftAppClose(){
+  var D=A3D_MDC;
+  if(!D.el)return;
+  modelCraftAppSyncOut();
+  if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
+  D.open=false;
+  document.body.classList.remove('a3d-mdcmode');
+  hubEmit('mode.changed',{mode:'design'});
+  bimRibCraft('model',false);
+}
+function modelCraftAppTab(t,was){
+  var D=A3D_MDC;
+  if(t==='modelcraft'){if(was&&was!=='modelcraft')D.prev=was;if(!D.open)modelCraftAppOpen();}
+  else if(D.open)modelCraftAppClose();
+}
+function modelCraftAppCommand(){bimShellSetTab(A3D_MDC.open?(A3D_MDC.prev||'browser'):'modelcraft');}
 /* bim-mirror.js -- V319: one left panel and one right panel for both modes. The owner, 2026-11-29, on the BIM mode's
    panels: "The same thing in the normal mode this is duplicate"; "why this is separate from our main app? we also have a
    separate prop right pane too? why cant they merge with us". In the BIM mode the app's own left panel (the rail's BIM tab)
@@ -62717,6 +63032,7 @@ function bimPfmMetrics(noi, cost, cap) {
     {sel:'.a3d-railbtn[data-tab="partcraft"]',why:'Parts mode: parts and assemblies beside the rail; another tab leaves it, its session kept'},   /* __acad3dV339 */
     {sel:'.a3d-railbtn[data-tab="takeoffcraft"]',why:'Takeoff mode: quantities and the estimate, our model\'s quantities linked; another tab leaves it, its session kept'},   /* __acad3dV341 */
     {sel:'.a3d-railbtn[data-tab="markupcraft"]',why:'Markup mode: review sheets and PDFs, our plan sent as a sheet; another tab leaves it, its session kept'},   /* __acad3dV342 */
+    {sel:'.a3d-railbtn[data-tab="modelcraft"]',why:'Model mode: free-form 3D modelling, selected solids there and back; another tab leaves it, its session kept'},   /* __acad3dV343 */
     {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
@@ -63272,6 +63588,7 @@ function bimPfmMetrics(noi, cost, cap) {
     bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
     /* __acad3dV337: a road curving between its edges over contours, the Civil mode */
     partcraft:'<circle cx="9" cy="9" r="3"/><path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16M4 4l1.8 1.8M12.2 12.2L14 14M4 14l1.8-1.8M12.2 5.8L14 4"/>',   /* __acad3dV339 */
+    modelcraft:'<path d="M9 2.5l6 3.2v6.6L9 15.5l-6-3.2V5.7z"/><path d="M3 5.7l6 3.2 6-3.2M9 8.9v6.6"/>',   /* __acad3dV343: a block */
     markupcraft:'<path d="M4 2.5h10v13H4z"/><path d="M6.5 7c1-1.6 2.6-1.6 3.4 0s2.4 1.6 3.1 0"/><path d="M6.5 11.5l3 1.5 3.5-3"/>',   /* __acad3dV342: a sheet with a cloud and a tick */
     takeoffcraft:'<path d="M4 2.5h7l3 3v10H4z"/><path d="M6.5 8h5M6.5 10.5h5M6.5 13h3"/><path d="M11 2.5v3h3"/>',   /* __acad3dV341: a quantity sheet */
     cadcraft:'<path d="M3 15L15 3"/><path d="M3 15h12M3 15V3"/><circle cx="11" cy="7" r="2.5"/>',   /* __acad3dV338 */
@@ -63617,6 +63934,7 @@ function bimPfmMetrics(noi, cost, cap) {
     partCraftAppTab(t,was);   /* __acad3dV339: and PartCraft */
     takeoffCraftAppTab(t,was);   /* __acad3dV341: and TakeoffCraft */
     markupCraftAppTab(t,was);   /* __acad3dV342: and MarkupCraft */
+    modelCraftAppTab(t,was);   /* __acad3dV343: and ModelCraft */
     return true;
   }
   function bimBuildShell(){
@@ -63649,6 +63967,8 @@ function bimPfmMetrics(noi, cost, cap) {
       bimRailIcon('takeoffcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="markupcraft" data-short="Markup" title="Markup: review sheets and PDFs (clouds, callouts, stamps, measures, compare revisions, OCR, BCF issues)" aria-label="Markup">'+   /* __acad3dV342 */
       bimRailIcon('markupcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="modelcraft" data-short="Model" title="Model: free-form 3D modelling (push/pull, follow me, components, solid tools) beside the app\'s own" aria-label="Model">'+   /* __acad3dV343 */
+      bimRailIcon('modelcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+
@@ -76847,7 +77167,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribui],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribui],[data-ribdrop]');
     if(!t)return;
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -76869,6 +77189,8 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribtko')){takeoffCraftAppCmd(t.getAttribute('data-ribtko'));setTimeout(bimRibRender,80);}
     if(t.hasAttribute('data-ribmca'))markupCraftAppAct(t.getAttribute('data-ribmca'));   /* __acad3dV342 */
     if(t.hasAttribute('data-ribmkp')){markupCraftAppCmd(t.getAttribute('data-ribmkp'));setTimeout(bimRibRender,80);}
+    if(t.hasAttribute('data-ribmdc'))modelCraftAppAct(t.getAttribute('data-ribmdc'));   /* __acad3dV343 */
+    if(t.hasAttribute('data-ribmdl')){modelCraftAppCmd(t.getAttribute('data-ribmdl'));setTimeout(bimRibRender,80);}
   });
   return el;
 }
@@ -76877,7 +77199,7 @@ function bimRibTab(id){
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
-  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(({cad:A3D_KCA,parts:A3D_PCA,takeoff:A3D_TCA,markup:A3D_MCA}[was.id]||A3D_CCA).prev));bimRibRender();return;}
+  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(({cad:A3D_KCA,parts:A3D_PCA,takeoff:A3D_TCA,markup:A3D_MCA,model:A3D_MDC}[was.id]||A3D_CCA).prev));bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
@@ -76937,6 +77259,13 @@ function bimRibRender(){
     if(mkp){model.forEach(function(t){if(t.id==='markup')t.panels=mkp;});attr='data-ribmkp';}
     end=bimRibTool({id:'send',label:'Send sheet',title:'Send our plan to Markup as a sheet for review: each sending is a sheet of its own, to compare'},false,'data-ribmca')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribmca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribmca');
+  }
+  if(A3D_RIB.tab==='model'){   /* __acad3dV343: ModelCraft's own toolbar, the same way; the selected solids there and back */
+    var mdl=modelCraftAppModel();
+    if(mdl){model.forEach(function(t){if(t.id==='model')t.panels=mdl;});attr='data-ribmdl';}
+    end=bimRibTool({id:'send',label:'Send model',title:'Open the selected solids in Model'},false,'data-ribmdc')+
+      bimRibTool({id:'bring',label:'Bring back',title:'Bring Model\'s model into ours, in place of the solids sent'},false,'data-ribmdc')+
+      end+bimRibTool({id:'help',label:'Help'},false,'data-ribmdc')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribmdc');
   }
   if(A3D_RIB.tab==='civil'){   /* __acad3dV337c: CivilCraft's own toolbar, every tool of it, once it is open (until then the hub's list); its two moves at the row's end */
     if(civ){model.forEach(function(t){if(t.id==='civil')t.panels=civ;});attr='data-ribciv';}
@@ -77336,7 +77665,7 @@ function bimUiMenu(anchor){
 }
 
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -77520,6 +77849,22 @@ var HUB_MANIFESTS=[
   {block:'markupcraft',cap:'sheets.ocr',domain:'markup',label:'Read text (OCR)',press:'[data-act="ocr"]',ribbon:{tab:'markup',panel:'File'}},
   {block:'markupcraft',cap:'issues.bcf',domain:'markup',label:'Issues as BCF',press:'[data-act="list-bcf"]',ribbon:{tab:'markup',panel:'File'}},
   {block:'markupcraft',cap:'issues.xlsx',domain:'markup',label:'Markup list as XLSX',press:'[data-act="list-xlsx"]',ribbon:{tab:'markup',panel:'File'}},
+  /* __acad3dV343: ModelCraft, the block for free-form 3D modelling (model/modelcraft-app.js), in a domain of its own beside the app's modeller (D3) */
+  {block:'modelcraft',cap:'model.new',domain:'model',label:'New model',press:'[data-act="new"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.open',domain:'model',label:'Open model',press:'[data-act="open"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.import',domain:'model',label:'Import',press:'[data-act="import"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.save',domain:'model',label:'Save model',press:'[data-act="save"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.stl',domain:'model',label:'Export STL',press:'[data-export="stl"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.pushpull',domain:'model',label:'Push/Pull',press:'[data-tool="push"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.follow',domain:'model',label:'Follow Me',press:'[data-tool="follow"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.offset',domain:'model',label:'Offset',press:'[data-tool="offset"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.move',domain:'model',label:'Move',press:'[data-tool="move"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.rotate',domain:'model',label:'Rotate',press:'[data-tool="rotate"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.scale',domain:'model',label:'Scale',press:'[data-tool="scale"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.component',domain:'model',label:'Make component',press:'[data-act="component"]',ribbon:{tab:'model',panel:'Organize'}},
+  {block:'modelcraft',cap:'model.group',domain:'model',label:'Make group',press:'[data-act="group"]',ribbon:{tab:'model',panel:'Organize'}},
+  {block:'modelcraft',cap:'model.union',domain:'model',label:'Solid union',press:'[data-act="solid-union"]',ribbon:{tab:'model',panel:'Organize'}},
+  {block:'modelcraft',cap:'model.subtract',domain:'model',label:'Solid subtract',press:'[data-act="solid-subtract"]',ribbon:{tab:'model',panel:'Organize'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -77531,7 +77876,8 @@ var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:
   {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'},   /* __acad3dV338 */
   {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'},   /* __acad3dV339 */
   {id:'takeoff',name:'Takeoff',block:'takeoffcraft',domain:'takeoff',rail:'takeoffcraft'},   /* __acad3dV341 */
-  {id:'markup',name:'Markup',block:'markupcraft',domain:'markup',rail:'markupcraft'}];   /* __acad3dV342 */
+  {id:'markup',name:'Markup',block:'markupcraft',domain:'markup',rail:'markupcraft'},   /* __acad3dV342 */
+  {id:'model',name:'Model',block:'modelcraft',domain:'model',rail:'modelcraft'}];   /* __acad3dV343 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
@@ -77640,6 +77986,7 @@ function hubDomain(){
   if(typeof A3D_PCA!=='undefined'&&A3D_PCA.open)return 'parts';   /* __acad3dV339 */
   if(typeof A3D_TCA!=='undefined'&&A3D_TCA.open)return 'takeoff';   /* __acad3dV341 */
   if(typeof A3D_MCA!=='undefined'&&A3D_MCA.open)return 'markup';   /* __acad3dV342 */
+  if(typeof A3D_MDC!=='undefined'&&A3D_MDC.open)return 'model';   /* __acad3dV343 */
   return 'site';
 }
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
@@ -77669,6 +78016,7 @@ function hubCraftApi(block){
   if(block==='partcraft')return {st:A3D_PCA,press:partCraftAppPress,url:partCraftAppUrl,rail:'partcraft',name:'Parts'};
   if(block==='takeoffcraft')return {st:A3D_TCA,press:takeoffCraftAppPress,url:takeoffCraftAppUrl,rail:'takeoffcraft',name:'Takeoff'};
   if(block==='markupcraft')return {st:A3D_MCA,press:markupCraftAppPress,url:markupCraftAppUrl,rail:'markupcraft',name:'Markup'};
+  if(block==='modelcraft')return {st:A3D_MDC,press:modelCraftAppPress,url:modelCraftAppUrl,rail:'modelcraft',name:'Model'};
   return null;
 }
 function hubCraftPress(block,sel){
@@ -79679,6 +80027,7 @@ function hubEmit(ev,data){
     partcraft:function(){partCraftAppCommand();},   /* __acad3dV339 */
     takeoffcraft:function(){takeoffCraftAppCommand();},   /* __acad3dV341 */
     markupcraft:function(){markupCraftAppCommand();},   /* __acad3dV342 */
+    modelcraft:function(){modelCraftAppCommand();},   /* __acad3dV343 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
     ifcout:function(){bimIfcExport();},
@@ -80857,6 +81206,9 @@ function bimSdkSnapshot(state, fields) {
   /* __acad3dV342: MarkupCraft whole (markup/markupcraft-app.js) */
   window.__acad3dV342='markupcraft,edition,sheet';
   window.__a3dMarkupCraft={state:function(){return A3D_MCA;},send:markupCraftAppSend,info:markupCraftAppInfo,act:markupCraftAppAct};
+  /* __acad3dV343: ModelCraft whole (model/modelcraft-app.js) */
+  window.__acad3dV343='modelcraft,edition,solids';
+  window.__a3dModelCraft={state:function(){return A3D_MDC;},send:modelCraftAppSend,bring:modelCraftAppBring,stl:modelCraftAppModelStl,act:modelCraftAppAct};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

@@ -10,6 +10,7 @@ import { cadCraftAppTab } from '../cad/cadcraft-app.js';
 import { partCraftAppTab } from '../parts/partcraft-app.js';
 import { takeoffCraftAppTab } from '../takeoff/takeoffcraft-app.js';
 import { markupCraftAppTab } from '../markup/markupcraft-app.js';
+import { modelCraftAppTab } from '../model/modelcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFrameBounds, bimWorldBounds } from './chrome-framing.js';
 import {
@@ -310,6 +311,7 @@ import { bimRunAct } from './dock-tooltips.js';
     partCraftAppTab(t,was);   /* __acad3dV339: and PartCraft */
     takeoffCraftAppTab(t,was);   /* __acad3dV341: and TakeoffCraft */
     markupCraftAppTab(t,was);   /* __acad3dV342: and MarkupCraft */
+    modelCraftAppTab(t,was);   /* __acad3dV343: and ModelCraft */
     return true;
   }
   function bimBuildShell(){
@@ -342,6 +344,8 @@ import { bimRunAct } from './dock-tooltips.js';
       bimRailIcon('takeoffcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="markupcraft" data-short="Markup" title="Markup: review sheets and PDFs (clouds, callouts, stamps, measures, compare revisions, OCR, BCF issues)" aria-label="Markup">'+   /* __acad3dV342 */
       bimRailIcon('markupcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="modelcraft" data-short="Model" title="Model: free-form 3D modelling (push/pull, follow me, components, solid tools) beside the app\'s own" aria-label="Model">'+   /* __acad3dV343 */
+      bimRailIcon('modelcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+

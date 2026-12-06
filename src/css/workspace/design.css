@@ -87,3 +87,16 @@ body.a3d-tier-phone .a3d-mca .a3d-mca-bar{flex-wrap:wrap}
 body.a3d-tier-phone .a3d-mca .a3d-mca-bar .a3d-mca-status{order:9;flex-basis:100%}
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="markupcraft"]{display:none}
 body.a3d-ribbon .a3d-mca .a3d-mca-web{display:none}
+/* __acad3dV343: the Model mode (model/modelcraft-app.js): ModelCraft the same way */
+.a3d-review.a3d-mdc{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-mdc .a3d-mdc-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-mdc .a3d-mdc-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-mdc .a3d-mdc-name{align-self:center;margin-right:4px}
+.a3d-mdc .a3d-mdc-bar .a3d-mdc-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-mdc .a3d-rvw-status a{color:inherit}
+body.a3d-mdcmode #a3d-dock,body.a3d-mdcmode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-mdc{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+body.a3d-tier-phone .a3d-mdc .a3d-mdc-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-mdc .a3d-mdc-bar .a3d-mdc-status{order:9;flex-basis:100%}
+body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="modelcraft"]{display:none}
+body.a3d-ribbon .a3d-mdc .a3d-mdc-web{display:none}

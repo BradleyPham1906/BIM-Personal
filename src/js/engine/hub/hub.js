@@ -5,6 +5,7 @@ import { A3D_KCA, cadCraftAppPress, cadCraftAppUrl } from '../cad/cadcraft-app.j
 import { A3D_PCA, partCraftAppPress, partCraftAppUrl } from '../parts/partcraft-app.js';
 import { A3D_TCA, takeoffCraftAppPress, takeoffCraftAppUrl } from '../takeoff/takeoffcraft-app.js';
 import { A3D_MCA, markupCraftAppPress, markupCraftAppUrl } from '../markup/markupcraft-app.js';
+import { A3D_MDC, modelCraftAppPress, modelCraftAppUrl } from '../model/modelcraft-app.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { HUB_MANIFESTS, HUB_WINNERS } from './manifests.js';
 
@@ -104,6 +105,7 @@ function hubDomain(){
   if(typeof A3D_PCA!=='undefined'&&A3D_PCA.open)return 'parts';   /* __acad3dV339 */
   if(typeof A3D_TCA!=='undefined'&&A3D_TCA.open)return 'takeoff';   /* __acad3dV341 */
   if(typeof A3D_MCA!=='undefined'&&A3D_MCA.open)return 'markup';   /* __acad3dV342 */
+  if(typeof A3D_MDC!=='undefined'&&A3D_MDC.open)return 'model';   /* __acad3dV343 */
   return 'site';
 }
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
@@ -133,6 +135,7 @@ function hubCraftApi(block){
   if(block==='partcraft')return {st:A3D_PCA,press:partCraftAppPress,url:partCraftAppUrl,rail:'partcraft',name:'Parts'};
   if(block==='takeoffcraft')return {st:A3D_TCA,press:takeoffCraftAppPress,url:takeoffCraftAppUrl,rail:'takeoffcraft',name:'Takeoff'};
   if(block==='markupcraft')return {st:A3D_MCA,press:markupCraftAppPress,url:markupCraftAppUrl,rail:'markupcraft',name:'Markup'};
+  if(block==='modelcraft')return {st:A3D_MDC,press:modelCraftAppPress,url:modelCraftAppUrl,rail:'modelcraft',name:'Model'};
   return null;
 }
 function hubCraftPress(block,sel){

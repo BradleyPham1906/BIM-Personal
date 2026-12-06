@@ -48,7 +48,8 @@ test('Markup is a tab of the app\'s ribbon after Takeoff, and leaving it goes ba
   const m = E.hubRibbonModel([{ id: 'arch', name: 'Architecture', panels: [] }], E.HUB_MANIFESTS, E.HUB_CRAFTS);
   const t = m.find((x) => x.id === 'markup');
   assert.ok(t && t.craft.rail === 'markupcraft');
-  assert.deepStrictEqual(m.map((x) => x.id).slice(-2), ['takeoff', 'markup']);
+  const ids = m.map((x) => x.id);
+  assert.strictEqual(ids.indexOf('markup'), ids.indexOf('takeoff') + 1);
   assert.deepStrictEqual(t.panels.map((x) => x.title), ['File', 'Revise', 'Annotate', 'Measure']);
   assert.strictEqual(E.bimRibPrev('markupcraft'), 'browser');
 });

@@ -353,6 +353,14 @@
    "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
+   "path": "modelcraft-app/0.12.1/FILES.json",
+   "bytes": 201739,
+   "sha256": "195e997dc483c3532afe8564ba9c1cbe191c640d2d07a6460ae6f761d57d0af3",
+   "tree": "modelcraft-app/0.12.1",
+   "from": "https://github.com/getcadcraft/modelcraft/releases/download/modelcraft-v0.12.1/modelcraft-browser-edition-v0.12.1.zip (SHA-256 a9f9611f1b9c357da9c68be2a10444c3109386e86eb0fc4e252604e3ac0d4691), English only, under the app's name and look (V310), copied by tools/modelcraft/copy_edition.py; its FILES.json pins each of its 1,547 files",
+   "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
+  },
+  {
    "path": "cc-dwg/cadcraft-v0.12.1/LICENSE",
    "bytes": 10174,
    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",

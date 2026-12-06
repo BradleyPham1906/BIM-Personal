@@ -1,5 +1,5 @@
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -183,6 +183,22 @@ var HUB_MANIFESTS=[
   {block:'markupcraft',cap:'sheets.ocr',domain:'markup',label:'Read text (OCR)',press:'[data-act="ocr"]',ribbon:{tab:'markup',panel:'File'}},
   {block:'markupcraft',cap:'issues.bcf',domain:'markup',label:'Issues as BCF',press:'[data-act="list-bcf"]',ribbon:{tab:'markup',panel:'File'}},
   {block:'markupcraft',cap:'issues.xlsx',domain:'markup',label:'Markup list as XLSX',press:'[data-act="list-xlsx"]',ribbon:{tab:'markup',panel:'File'}},
+  /* __acad3dV343: ModelCraft, the block for free-form 3D modelling (model/modelcraft-app.js), in a domain of its own beside the app's modeller (D3) */
+  {block:'modelcraft',cap:'model.new',domain:'model',label:'New model',press:'[data-act="new"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.open',domain:'model',label:'Open model',press:'[data-act="open"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.import',domain:'model',label:'Import',press:'[data-act="import"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.save',domain:'model',label:'Save model',press:'[data-act="save"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.stl',domain:'model',label:'Export STL',press:'[data-export="stl"]',ribbon:{tab:'model',panel:'File'}},
+  {block:'modelcraft',cap:'model.pushpull',domain:'model',label:'Push/Pull',press:'[data-tool="push"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.follow',domain:'model',label:'Follow Me',press:'[data-tool="follow"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.offset',domain:'model',label:'Offset',press:'[data-tool="offset"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.move',domain:'model',label:'Move',press:'[data-tool="move"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.rotate',domain:'model',label:'Rotate',press:'[data-tool="rotate"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.scale',domain:'model',label:'Scale',press:'[data-tool="scale"]',ribbon:{tab:'model',panel:'Modify'}},
+  {block:'modelcraft',cap:'model.component',domain:'model',label:'Make component',press:'[data-act="component"]',ribbon:{tab:'model',panel:'Organize'}},
+  {block:'modelcraft',cap:'model.group',domain:'model',label:'Make group',press:'[data-act="group"]',ribbon:{tab:'model',panel:'Organize'}},
+  {block:'modelcraft',cap:'model.union',domain:'model',label:'Solid union',press:'[data-act="solid-union"]',ribbon:{tab:'model',panel:'Organize'}},
+  {block:'modelcraft',cap:'model.subtract',domain:'model',label:'Solid subtract',press:'[data-act="solid-subtract"]',ribbon:{tab:'model',panel:'Organize'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -194,7 +210,8 @@ var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:
   {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'},   /* __acad3dV338 */
   {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'},   /* __acad3dV339 */
   {id:'takeoff',name:'Takeoff',block:'takeoffcraft',domain:'takeoff',rail:'takeoffcraft'},   /* __acad3dV341 */
-  {id:'markup',name:'Markup',block:'markupcraft',domain:'markup',rail:'markupcraft'}];   /* __acad3dV342 */
+  {id:'markup',name:'Markup',block:'markupcraft',domain:'markup',rail:'markupcraft'},   /* __acad3dV342 */
+  {id:'model',name:'Model',block:'modelcraft',domain:'model',rail:'modelcraft'}];   /* __acad3dV343 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
