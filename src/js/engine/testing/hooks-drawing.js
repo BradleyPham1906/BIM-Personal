@@ -495,6 +495,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV350a='workflow: notes,tasks,timer,calendar';
   window.__a3dWorkflow=function(tab){return bimWfOpen(tab);};   /* the top bar's and Home's Workflow */
   window.__acad3dV350b='workflow: restore points, issue a set, report binder';
+  window.__acad3dV350c='workflow: the apps\' own items';
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};

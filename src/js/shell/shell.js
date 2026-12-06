@@ -71,6 +71,7 @@
     ['AREAPLAN',['GROSSAREA','AP'],'areaplan','Show or hide the gross area inside the exterior walls on this level'],   /* __acad3dV105b */
     ['WORKFLOW',['WF','NOTES','TASKS','TIMER'],'workflow','The project\'s notes, tasks, timer and calendar'],   /* __acad3dV350a */
     ['ISSUESET',['ISSUE','RESTOREPOINT','BINDER'],'wfrecords','Restore points, issue a set and the report binder'],   /* __acad3dV350b */
+    ['WFAPPS',['CLASHCHECK','QUICKKITS','BCFTOPICS'],'wfapps','The apps\' own items: clash checks, office standard, Quick Kits, site instructions, BCF topics, review link'],   /* __acad3dV350c */
     ['SUNSTUDY',['SHADOWS','SUNPATH'],'sunstudy','Show or hide the shadows on the ground and the sun path, for the site date and time'],   /* __acad3dV107 */
     ['COMMIT',['CHECKPOINT','SAVEVERSION'],'commit','Keep this state of the model as a version, with a message: what changed, element by element'],   /* __acad3dV146 */
     ['HISTORY',['VERSIONS','VERSIONHISTORY'],'history','The model\'s versions: what changed in each, element by element, and Restore'],
