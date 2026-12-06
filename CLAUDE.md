@@ -15,7 +15,7 @@ suites are in `tests/e2e/`.
     docs/            the user guide (built *.html, its src/ and data/), published on Pages
     docs/dev/        PIPELINE.md, CLAUDE_INSTRUCTIONS.md, the engineering log canvas_v10_STATUS.md
     docs/research/   each phase's research note, plans, experiments
-    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-dwg (V252; refreshed from CadCraft, V338), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), CivilCraft's (V337), CadCraft's (V338), PartCraft's (V339), TakeoffCraft's (V341), MarkupCraft's (V342), ModelCraft's (V343), pinned
+    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-dwg (V252; refreshed from CadCraft, V338), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), CivilCraft's (V337), CadCraft's (V338), PartCraft's (V339), TakeoffCraft's (V341), MarkupCraft's (V342), ModelCraft's (V343), DetailCraft's (V344), pinned
     vendor/          third-party sources the vendored builds come from
     canvas_v10.html  the build output (committed: Pages and offline use)
 
@@ -150,6 +150,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/takeoff/              the Takeoff mode: TakeoffCraft's browser edition in a frame, the model's quantities linked (V341)
     src/js/engine/markup/               the Markup mode: MarkupCraft's browser edition in a frame, our plan sent as a sheet (V342)
     src/js/engine/model/                the Model mode: ModelCraft's browser edition in a frame, beside the app's modeller (V343)
+    src/js/engine/detail/               the Detail mode: DetailCraft's browser edition in a frame, the model's steel members linked (V344)
     src/js/engine/structure/            member sections, schedules, the PennDOT input writer (analysis is BimCraft's, V333)
     src/js/engine/annotation/           dimensions, annotation overlay, picking, grips
     src/js/engine/layers/               layer manager, rules, panel, plot-by-layer

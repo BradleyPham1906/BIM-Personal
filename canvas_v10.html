@@ -1576,11 +1576,24 @@ body.a3d-tier-phone .a3d-mdc .a3d-mdc-bar{flex-wrap:wrap}
 body.a3d-tier-phone .a3d-mdc .a3d-mdc-bar .a3d-mdc-status{order:9;flex-basis:100%}
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="modelcraft"]{display:none}
 body.a3d-ribbon .a3d-mdc .a3d-mdc-web{display:none}
+/* __acad3dV344: the Detail mode (detail/detailcraft-app.js): DetailCraft the same way */
+.a3d-review.a3d-dtc{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-dtc .a3d-dtc-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-dtc .a3d-dtc-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-dtc .a3d-dtc-name{align-self:center;margin-right:4px}
+.a3d-dtc .a3d-dtc-bar .a3d-dtc-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-dtc .a3d-rvw-status a{color:inherit}
+body.a3d-dtcmode #a3d-dock,body.a3d-dtcmode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-dtc{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+body.a3d-tier-phone .a3d-dtc .a3d-dtc-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-dtc .a3d-dtc-bar .a3d-dtc-status{order:9;flex-basis:100%}
+body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="detailcraft"]{display:none}
+body.a3d-ribbon .a3d-dtc .a3d-dtc-web{display:none}
 /* ---- V319: BimCraft's panels in the app's (bim/bim-mirror.js): the left panel's BIM tab and the right panel in the BIM
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 /* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
-#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="modelcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
+#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="modelcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="detailcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
@@ -2333,6 +2346,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['TAKEOFF',['TAKEOFFMODE','TAKEOFFCRAFT','ESTIMATE'],'takeoffcraft','Takeoff mode: quantity takeoff from PDF and DWG plans, counts, prices and the estimate; our model\'s quantities come in linked, updated in place when the model changes'],   /* __acad3dV341 */
     ['MARKUP',['MARKUPMODE','MARKUPCRAFT','REVIEWPDF'],'markupcraft','Markup mode: review sheets and PDFs with clouds, callouts, stamps and measures, compare revisions, read text (OCR), issues as BCF; our plan comes in as a sheet'],   /* __acad3dV342 */
     ['MODELCRAFT',['MODELMODE','FREEFORM','SKETCHMODEL'],'modelcraft','Model mode: free-form 3D modelling beside the app\'s own (push/pull, follow me, components, solid tools); selected solids go there and come back in place'],   /* __acad3dV343 */
+    ['DETAIL',['DETAILMODE','DETAILCRAFT','STEELDETAIL','CONNECTIONS'],'detailcraft','Detail mode: steel detailing (connections, plates, bolts and welds, shop drawings, NC1 files); our steel columns and beams come in linked, updated in place when the model changes'],   /* __acad3dV344 */
     ['GLTFIN',['IMPORTGLTF','GLB','GLTF','IMPORTGLB'],'gltfin','Open a glTF or GLB model: its meshes as solids by material, on a layer named after the file, and kept in Assets as a block'],   /* __acad3dV195 */
     ['GLTFOUT',['EXPORTGLTF','EXPORTGLB'],'gltfout','Export the model shown as a .glb, an element a mesh under a node for its layer, for Blender, SketchUp, game engines and headsets'],
     ['EXPORTDWG',['DWGOUT','SAVEDWG'],'dwgout','Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg'],   /* __acad3dV252 */
@@ -44748,6 +44762,304 @@ function modelCraftAppTab(t,was){
   else if(D.open)modelCraftAppClose();
 }
 function modelCraftAppCommand(){bimShellSetTab(A3D_MDC.open?(A3D_MDC.prev||'browser'):'modelcraft');}
+/* detailcraft-app.js -- V344: DETAIL, the whole of DetailCraft (getcadcraft/detailcraft, Apache-2.0) inside the app, as the
+   Civil, CAD, Parts, Takeoff, Markup and Model modes hold their sister apps. The owner, 2026-12-06 (docs/research/
+   research-eight-apps.md D1): the fourth of the four, for steel detailing (connections, plates, bolts and welds, shop
+   drawings, NC1 files). Its browser edition 0.12.1 is committed, English only and under the app's name
+   (runtime/detailcraft-app/0.12.1, tools/detailcraft/copy_edition.py).
+   - Linked, not copied: our steel columns and beams go to DetailCraft as its members, through its own edit path (one step
+     of its Undo): its catalogue size when our type is one (W, HSS, Pipe), else a profile of its own made from our
+     section. Each of our members keeps the member it made there, so a changed model updates the same members in place
+     and the connections detailed on them stay; one deleted here goes there too.
+   - Sent by themselves each time the tab is shown and the members changed; Send members sends them at once.
+   - DetailCraft's own toolbar is the ribbon's Detail tab: its connections, drawings, NC1, bill of materials and IFC.
+   Over http(s) only: ES modules and import maps. research: docs/research/research-detailcraft.md. */
+var DETAIL_CRAFT_APP={version:'0.12.1',dir:'detailcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  profiles:'assets/apps/detailcraft/0.12.1/profiles.js',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/detailcraft-app/0.12.1/index.html'};
+var A3D_DTC={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',map:{},prev:'browser',ro:null,auto:true,prof:null};
+
+/* ---- pure helpers (tests/unit/detailcraft-app.test.mjs) ---- */
+function detailCraftAppUrl(protocol,base){
+  var p=String(protocol||'');
+  if(p!=='http:'&&p!=='https:')return null;
+  return String(base)+DETAIL_CRAFT_APP.dir+DETAIL_CRAFT_APP.page;
+}
+function detailCraftAppMm(x){return Math.round(x*10000)/10;}
+/* our point (metres, Y up) as DetailCraft's (millimetres, Z up): (x, y, z) is (x, -z, y), as Parts' and Model's STL */
+function detailCraftAppPt(x,y,z){return [detailCraftAppMm(x),detailCraftAppMm(-z)||0,detailCraftAppMm(y)];}
+/* our steel section as a DetailCraft profile of its own (its CUSTOM_KINDS, millimetres), or null for one that is not steel */
+function detailCraftAppCustom(sec,label){
+  var s=sec||{},mm=detailCraftAppMm,p=null,dims;
+  if(s.shape==='ibeam')p={kind:'I',d:mm(s.d),bf:mm(s.bf),tw:mm(s.tw),tf:mm(s.tf),r:0};
+  else if(s.shape==='channel')p={kind:'C',d:mm(s.d),bf:mm(s.bf),tw:mm(s.tw),tf:mm(s.tf)};
+  else if(s.shape==='hss')p={kind:'RHS',h:mm(s.H),b:mm(s.B),t:mm(s.t)};
+  else if(s.shape==='pipe')p={kind:'CHS',D:mm(s.D),t:mm(s.t)};
+  if(!p)return null;
+  dims=p.kind==='RHS'?[p.h,p.b,p.t]:p.kind==='CHS'?[p.D,p.t]:[p.d,p.bf,p.tw,p.tf];
+  p.name=('WBP '+(label?String(label).replace(/[\u0000-\u001f]/g,'').slice(0,20)+' ':'')+p.kind+' '+dims.join('x')).slice(0,40);
+  return p;
+}
+/* our steel columns and beams as DetailCraft members: [{key, type, name, start, end, rotation, position, profile, custom}].
+   typeName(o) gives our type's name ('' for none); isCatalog(name) says whether DetailCraft's catalogue has it (the name
+   it knows it by, or ''). A concrete member (a rectangle or a round) is not steel and stays out. */
+function detailCraftAppMembers(objs,typeName,isCatalog){
+  var out=[],i,o,b,sec,tn,cat,cu,a,c,s,top;
+  for(i=0;i<(objs||[]).length;i++){
+    o=objs[i];b=o&&o.bim;
+    if(!b||(b.type!=='column'&&b.type!=='beam'))continue;
+    sec=bimMemberSection(o);
+    cu=detailCraftAppCustom(sec,'');
+    if(!cu)continue;
+    tn=typeName?String(typeName(o)||''):'';
+    cat=tn&&isCatalog?(isCatalog(tn)||isCatalog(tn.replace(/\s+/g,''))||''):'';
+    if(!cat&&tn)cu=detailCraftAppCustom(sec,tn);
+    if(b.type==='column'){
+      c=b.center||[0,0];
+      a=detailCraftAppPt(c[0],+b.baseY||0,c[1]);s=detailCraftAppPt(c[0],(+b.baseY||0)+(+b.height||0),c[1]);
+      out.push({key:o.id,type:'column',name:String(o.name||'').slice(0,40),start:a,end:s,
+        rotation:Math.round(-(+b.rotation||0)*180/Math.PI*1000)/1000||0,position:'middle',profile:cat||cu.name,custom:cat?null:cu});
+    }else{
+      top=b.topY!=null?+b.topY:(+b.baseY||0)+(+b.depth||0);
+      out.push({key:o.id,type:'beam',name:String(o.name||'').slice(0,40),start:detailCraftAppPt(b.p1[0],top,b.p1[1]),end:detailCraftAppPt(b.p2[0],top,b.p2[1]),
+        rotation:0,position:'top',profile:cat||cu.name,custom:cat?null:cu});
+    }
+  }
+  return out;
+}
+function detailCraftAppSig(list){
+  var s=JSON.stringify(list),h=0,i;
+  for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
+  return s.length+':'+h;
+}
+/* our members into DetailCraft's model, in one step of its Undo (model.change): a member made before is updated in place
+   (its connections stay), a new one is added, one gone from our model is removed there. map: our id -> its member id,
+   updated here. -> {added, updated, removed} */
+function detailCraftAppApply(model,list,map,label){
+  var r={added:0,updated:0,removed:0};
+  model.change(label||'Members from our model',function(tx){
+    var st=model.state,have={},prof={},keep={},k,i,m,gone=[];
+    (st.members||[]).forEach(function(x){have[x.id]=1;});
+    (st.profiles||[]).forEach(function(x){prof[String(x.name).toUpperCase()]=1;});
+    for(i=0;i<list.length;i++){
+      m=list[i];
+      if(m.custom&&!prof[m.custom.name.toUpperCase()]){tx.addProfile(m.custom);prof[m.custom.name.toUpperCase()]=1;}
+      keep[m.key]=1;
+      if(map[m.key]&&have[map[m.key]]){tx.updateMember(map[m.key],{start:m.start,end:m.end,rotation:m.rotation,position:m.position,profile:m.profile,name:m.name});r.updated++;}
+      else{map[m.key]=tx.addMember({type:m.type,profile:m.profile,start:m.start,end:m.end,rotation:m.rotation,position:m.position,name:m.name});r.added++;}
+    }
+    for(k in map)if(Object.prototype.hasOwnProperty.call(map,k)&&!keep[k]){if(have[map[k]])gone.push(map[k]);delete map[k];}
+    if(gone.length){tx.removeMembers(gone);r.removed=gone.length;}
+  });
+  return r;
+}
+
+/* ---- the frame ---- */
+function detailCraftAppWin(){var D=A3D_DTC,w=null;try{w=D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w;}
+function detailCraftAppDoc(){var D=A3D_DTC,d=null;try{d=D.frame&&D.frame.contentDocument;}catch(e){d=null;}return d;}
+function detailCraftAppDc(){var w=detailCraftAppWin(),p=null;try{p=w&&w.detailcraft;}catch(e){p=null;}return p||null;}
+function detailCraftAppStatus(s){
+  var D=A3D_DTC,n=D.el&&D.el.querySelector('.a3d-dtc-status'),h=document.getElementById('a3d-sthint');
+  if(n)n.textContent=s;
+  if(h&&D.open)h.textContent=String(s||'').slice(0,160);
+}
+function detailCraftAppTheme(){
+  var sp=document.body.classList.contains('light-theme')?'paper':'model',doc=detailCraftAppDoc();
+  try{window.localStorage.setItem(DETAIL_CRAFT_APP.space,sp);}catch(eS){}
+  if(doc&&doc.documentElement)doc.documentElement.setAttribute('data-space',sp);
+}
+/* DetailCraft's own profile catalogue (profiles.js), loaded in its page by a dynamic import there */
+function detailCraftAppProfiles(){
+  var D=A3D_DTC,w=detailCraftAppWin();
+  if(D.prof)return Promise.resolve(D.prof);
+  if(!w)return Promise.reject(new Error('DetailCraft is not open'));
+  return new w.Function('u','return import(u)')(new w.URL(DETAIL_CRAFT_APP.profiles,w.location.href).href).then(function(m){D.prof=m;return m;});
+}
+function detailCraftAppTypeName(o){
+  var b=o.bim,t=null;
+  try{t=b.typeId?bimFindType(b.typeCat||b.type,b.typeId):null;}catch(e){t=null;}
+  return t?t.name:'';
+}
+function detailCraftAppList(){
+  var P=A3D_DTC.prof,isCat=function(n){var p=P&&P.getProfile?P.getProfile(n):null;return p&&p.source!=='custom'?p.name:'';};
+  return detailCraftAppMembers(A3D.objs,detailCraftAppTypeName,isCat);
+}
+function detailCraftAppLoad(){
+  var D=A3D_DTC,url=detailCraftAppUrl(window.location&&window.location.protocol,bimLbBase());
+  D.ready=false;D.st='loading';D.prof=null;D.map={};D.sent='';
+  try{if(!window.localStorage.getItem(DETAIL_CRAFT_APP.hw))window.localStorage.setItem(DETAIL_CRAFT_APP.hw,'off');}catch(eS){}
+  detailCraftAppTheme();
+  D.frame.onload=function(){
+    var t0=Date.now(),wait=function(){
+      var p=detailCraftAppDc(),doc=detailCraftAppDoc();
+      if(p&&p.model&&typeof p.model.change==='function'&&doc&&doc.querySelector('.dc-tools')){
+        detailCraftAppProfiles().then(function(){
+          D.ready=true;D.st='ready';detailCraftAppTheme();detailCraftAppIcons();detailCraftAppEmbed();
+          detailCraftAppStatus('Detail is open: its tools are on the ribbon\'s Detail tab. Our steel columns and beams come in by themselves and stay linked.');
+          detailCraftAppSyncIn();bimRibCraft('detail',true);
+          try{var w=detailCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_DTC.open)bimRibCraft('detail',true);},60);},true);
+            w.document.addEventListener('keyup',function(){if(A3D_DTC.open)bimRibCraft('detail',true);},true);
+            detailCraftAppWatch(w,doc.querySelector('.dc-tools'));}catch(eL){}
+        },function(eI){D.st='failed';detailCraftAppStatus('Detail did not start: its profile catalogue did not load ('+(eI&&eI.message?eI.message:eI)+')');});
+        return;}
+      if(Date.now()-t0<60000)setTimeout(wait,200);else{D.st='failed';detailCraftAppStatus('Detail did not start');}
+    };
+    wait();
+  };
+  D.frame.src=url;
+}
+/* the ribbon follows DetailCraft's own toolbar: a tool it turns on or off (a member picked) redraws the tab */
+function detailCraftAppWatch(w,bar){
+  var t=0;
+  if(!bar||!w.MutationObserver)return null;
+  return new w.MutationObserver(function(){
+    clearTimeout(t);t=setTimeout(function(){if(A3D_DTC.open)bimRibCraft('detail',true);},120);
+  }).observe(bar,{subtree:true,attributes:true,attributeFilter:['disabled','aria-disabled','aria-pressed','class','hidden']});
+}
+function detailCraftAppPress(sel){
+  var doc=detailCraftAppDoc(),b=doc&&doc.querySelector(sel);
+  if(b){b.click();return true;}
+  return false;
+}
+/* our steel columns and beams to DetailCraft, linked. -> the number of members sent */
+function detailCraftAppSend(){
+  var D=A3D_DTC,p=detailCraftAppDc(),list,r;
+  if(!D.ready||!p){detailCraftAppStatus('Detail is not open yet.');return 0;}
+  list=detailCraftAppList();
+  if(!list.length&&!Object.keys(D.map).length){detailCraftAppStatus('Our model has no steel columns or beams yet (a W, HSS, Pipe or channel section). Detail\'s own tools are on the Detail tab.');return 0;}
+  try{r=detailCraftAppApply(p.model,list,D.map,'Members from '+bimFileStem());}
+  catch(eA){detailCraftAppStatus('Detail did not take our members: '+(eA&&eA.message?eA.message:eA));return 0;}
+  D.sent=detailCraftAppSig(list);
+  detailCraftAppStatus('In Detail: '+list.length+' member'+(list.length===1?'':'s')+' from our model ('+r.added+' new, '+r.updated+' updated'+(r.removed?', '+r.removed+' removed':'')+'); linked: they update in place, their connections kept');
+  hubEmit('model.changed',{block:'detailcraft',what:'members sent',n:list.length});
+  return list.length;
+}
+/* the tab shown: the members sent again when they changed since they were last sent */
+function detailCraftAppSyncIn(){
+  var D=A3D_DTC,list;
+  if(!D.auto||!D.ready)return false;
+  list=detailCraftAppList();
+  if((!list.length&&!Object.keys(D.map).length)||detailCraftAppSig(list)===D.sent)return false;
+  return detailCraftAppSend()>0;
+}
+/* what DetailCraft has now: its members, connections and the members made from ours */
+function detailCraftAppInfo(){
+  var p=detailCraftAppDc(),s=p&&p.model?p.model.state:null;
+  return {members:s?s.members.length:0,connections:s?s.connections.length:0,linked:Object.keys(A3D_DTC.map).length,tool:p?p.tool:null};
+}
+/* DetailCraft's own toolbar as the ribbon's Detail tab, read from its page each time. Its buttons carry data-act (an
+   action; its placing tools are acts named "tool:<kind>"): the ribbon's ids are "act:<name>". */
+function detailCraftAppModel(){
+  var doc=detailCraftAppDoc(),out=[];
+  if(!A3D_DTC.ready||!doc||!doc.querySelector('.dc-tools'))return null;
+  [].slice.call(doc.querySelectorAll('.dc-tools .dc-tool-group')).forEach(function(g){
+    var p={title:g.getAttribute('aria-label')||'',big:[],small:[]},seen={};
+    if(g.hidden||g.closest('[hidden]'))return;
+    var one=function(b,big){
+      var a=b.getAttribute('data-act'),tl=b.getAttribute('data-tool'),id=a?'act:'+a:'tool:'+tl,ic=b.querySelector('i.bi'),kb=b.querySelector('kbd'),c=(b.querySelector('span')||b).cloneNode(true),lab;
+      [].slice.call(c.querySelectorAll('kbd,i')).forEach(function(k){k.parentNode.removeChild(k);});
+      lab=c.textContent.replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+      if((!a&&!tl)||seen[id])return;
+      seen[id]=1;
+      (big?p.big:p.small).push({id:id,label:lab||b.getAttribute('title')||id,title:(b.getAttribute('title')||lab)+(kb?' ('+kb.textContent+')':''),icon:ic?ic.outerHTML:'',
+        off:b.disabled||b.getAttribute('aria-disabled')==='true',on:b.getAttribute('aria-pressed')==='true'||b.classList.contains('is-active')});
+    };
+    [].slice.call(g.querySelectorAll('.dc-tool-row > button.dc-tool[data-act],.dc-tool-row > button.dc-tool[data-tool]')).forEach(function(b){one(b,true);});
+    [].slice.call(g.querySelectorAll('[role^="menuitem"][data-act],[role^="menuitem"][data-tool]')).forEach(function(b){one(b,false);});
+    if(p.big.length||p.small.length)out.push(p);
+  });
+  return out;
+}
+/* a ribbon id ("act:x" or "tool:x") to DetailCraft's own button; an act may itself hold a colon ("act:tool:beam") */
+function detailCraftAppSel(id){
+  var s=String(id||''),i=s.indexOf(':'),kind=s.slice(0,i),v=s.slice(i+1).replace(/"/g,'');
+  if(i<1||(kind!=='act'&&kind!=='tool')||!v)return null;
+  return '.dc-tools [data-'+kind+'="'+v+'"]';
+}
+function detailCraftAppCmd(id){
+  var s=detailCraftAppSel(id);
+  return s?detailCraftAppPress(s):false;
+}
+function detailCraftAppEmbed(){
+  var doc=detailCraftAppDoc(),st;
+  if(!doc||!doc.documentElement)return;
+  if(!doc.getElementById('a3d-embed-css')){st=doc.createElement('style');st.id='a3d-embed-css';st.textContent='html.a3d-embedded .dc-tools{display:none!important}';doc.head.appendChild(st);}
+  doc.documentElement.classList.toggle('a3d-embedded',document.body.classList.contains('a3d-ribbon'));
+}
+function detailCraftAppIcons(){
+  var w=detailCraftAppWin(),l;
+  if(document.getElementById('a3d-bi-css')||!w||!/^https?:/.test(String(w.location&&w.location.protocol)))return;
+  l=document.createElement('link');l.id='a3d-bi-css';l.rel='stylesheet';
+  l.href=new URL('assets/vendor/bootstrap-icons/1.13.2/bootstrap-icons.min.css',w.location.href).href;
+  document.head.appendChild(l);
+}
+function detailCraftAppHtml(web){
+  if(!web)return '<div class="a3d-rvw-bar a3d-dtc-bar" role="toolbar" aria-label="Detail"><strong class="a3d-dtc-name">Detail</strong>'+
+    '<span class="a3d-rvw-status a3d-dtc-status" aria-live="polite">Detail runs in the web version of this app (GitHub Pages, or any web server), not in a file opened from this computer: '+
+    'its code is ES modules, which a browser does not load from a file. <a href="'+DETAIL_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open Detail in the web version</a>.</span>'+
+    '<button type="button" data-dtc="close">Back</button></div>';
+  return '<div class="a3d-rvw-bar a3d-dtc-bar a3d-dtc-web" role="toolbar" aria-label="Detail"><strong class="a3d-dtc-name">Detail</strong>'+
+    '<button type="button" data-dtc="send" title="Send our steel columns and beams to Detail: the members they made before update in place">Send members</button>'+
+    '<span class="a3d-rvw-status a3d-dtc-status" aria-live="polite">Loading Detail...</span>'+
+    '<button type="button" data-dtc="help">Help</button><button type="button" data-dtc="settings">Settings</button>'+
+    '<button type="button" data-dtc="close">Back</button></div><iframe class="a3d-dtc-frame" title="Detail"></iframe>';
+}
+function detailCraftAppAct(a){
+  if(a==='close')bimShellSetTab(A3D_DTC.prev||'browser');
+  else if(a==='send')return detailCraftAppSend();
+  else if(a==='help')return detailCraftAppPress('[data-help-open]');
+  else if(a==='settings')return detailCraftAppPress('[data-settings-open]');
+  return null;
+}
+function detailCraftAppFit(){
+  var D=A3D_DTC,c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!D.el||!D.open||!v)return false;
+  r=v.getBoundingClientRect();
+  if(!(r.width>0&&r.height>0))return false;
+  D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
+  D.el.style.right='auto';D.el.style.bottom='auto';
+  if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_DTC.open)detailCraftAppFit();});D.ro.observe(v);}
+  return true;
+}
+function detailCraftAppOpen(){
+  var D=A3D_DTC,web=!!detailCraftAppUrl(window.location&&window.location.protocol,'x'),sh=document.getElementById('a3d-shell'),el;
+  document.body.classList.add('a3d-dtcmode');
+  D.open=true;
+  if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(detailCraftAppFit,260);}
+  hubEmit('mode.changed',{mode:'detail'});
+  bimRibCraft('detail',true);
+  if(D.el){D.el.style.display='';detailCraftAppTheme();detailCraftAppFit();detailCraftAppSyncIn();return Promise.resolve(true);}
+  el=document.createElement('div');
+  el.className='a3d-review a3d-dtc';el.setAttribute('role','dialog');el.setAttribute('aria-label','Detail');
+  el.innerHTML=detailCraftAppHtml(web);
+  document.body.appendChild(el);
+  D.el=el;
+  el.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-dtc]'),a=b&&b.getAttribute('data-dtc');
+    if(a)detailCraftAppAct(a);
+  });
+  if(!web)return Promise.resolve(false);
+  D.frame=el.querySelector('iframe');
+  detailCraftAppFit();
+  window.addEventListener('resize',detailCraftAppFit);
+  detailCraftAppLoad();
+  return Promise.resolve(true);
+}
+function detailCraftAppClose(){
+  var D=A3D_DTC;
+  if(!D.el)return;
+  if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
+  D.open=false;
+  document.body.classList.remove('a3d-dtcmode');
+  hubEmit('mode.changed',{mode:'design'});
+  bimRibCraft('detail',false);
+}
+function detailCraftAppTab(t,was){
+  var D=A3D_DTC;
+  if(t==='detailcraft'){if(was&&was!=='detailcraft')D.prev=was;if(!D.open)detailCraftAppOpen();}
+  else if(D.open)detailCraftAppClose();
+}
+function detailCraftAppCommand(){bimShellSetTab(A3D_DTC.open?(A3D_DTC.prev||'browser'):'detailcraft');}
 /* bim-mirror.js -- V319: one left panel and one right panel for both modes. The owner, 2026-11-29, on the BIM mode's
    panels: "The same thing in the normal mode this is duplicate"; "why this is separate from our main app? we also have a
    separate prop right pane too? why cant they merge with us". In the BIM mode the app's own left panel (the rail's BIM tab)
@@ -63033,6 +63345,7 @@ function bimPfmMetrics(noi, cost, cap) {
     {sel:'.a3d-railbtn[data-tab="takeoffcraft"]',why:'Takeoff mode: quantities and the estimate, our model\'s quantities linked; another tab leaves it, its session kept'},   /* __acad3dV341 */
     {sel:'.a3d-railbtn[data-tab="markupcraft"]',why:'Markup mode: review sheets and PDFs, our plan sent as a sheet; another tab leaves it, its session kept'},   /* __acad3dV342 */
     {sel:'.a3d-railbtn[data-tab="modelcraft"]',why:'Model mode: free-form 3D modelling, selected solids there and back; another tab leaves it, its session kept'},   /* __acad3dV343 */
+    {sel:'.a3d-railbtn[data-tab="detailcraft"]',why:'Detail mode: steel connections, shop drawings and NC1, our steel members linked; another tab leaves it, its session kept'},   /* __acad3dV344 */
     {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
@@ -63588,6 +63901,7 @@ function bimPfmMetrics(noi, cost, cap) {
     bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
     /* __acad3dV337: a road curving between its edges over contours, the Civil mode */
     partcraft:'<circle cx="9" cy="9" r="3"/><path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16M4 4l1.8 1.8M12.2 12.2L14 14M4 14l1.8-1.8M12.2 5.8L14 4"/>',   /* __acad3dV339 */
+    detailcraft:'<path d="M3 4h12M3 14h12M9 4v10"/><rect x="10.5" y="6.5" width="3.5" height="5" rx=".4"/><circle cx="12.25" cy="8" r=".6"/><circle cx="12.25" cy="10" r=".6"/>',   /* __acad3dV344: a beam with an end plate */
     modelcraft:'<path d="M9 2.5l6 3.2v6.6L9 15.5l-6-3.2V5.7z"/><path d="M3 5.7l6 3.2 6-3.2M9 8.9v6.6"/>',   /* __acad3dV343: a block */
     markupcraft:'<path d="M4 2.5h10v13H4z"/><path d="M6.5 7c1-1.6 2.6-1.6 3.4 0s2.4 1.6 3.1 0"/><path d="M6.5 11.5l3 1.5 3.5-3"/>',   /* __acad3dV342: a sheet with a cloud and a tick */
     takeoffcraft:'<path d="M4 2.5h7l3 3v10H4z"/><path d="M6.5 8h5M6.5 10.5h5M6.5 13h3"/><path d="M11 2.5v3h3"/>',   /* __acad3dV341: a quantity sheet */
@@ -63935,6 +64249,7 @@ function bimPfmMetrics(noi, cost, cap) {
     takeoffCraftAppTab(t,was);   /* __acad3dV341: and TakeoffCraft */
     markupCraftAppTab(t,was);   /* __acad3dV342: and MarkupCraft */
     modelCraftAppTab(t,was);   /* __acad3dV343: and ModelCraft */
+    detailCraftAppTab(t,was);   /* __acad3dV344: and DetailCraft */
     return true;
   }
   function bimBuildShell(){
@@ -63969,6 +64284,8 @@ function bimPfmMetrics(noi, cost, cap) {
       bimRailIcon('markupcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="modelcraft" data-short="Model" title="Model: free-form 3D modelling (push/pull, follow me, components, solid tools) beside the app\'s own" aria-label="Model">'+   /* __acad3dV343 */
       bimRailIcon('modelcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="detailcraft" data-short="Detail" title="Detail: steel detailing (connections, plates, bolts and welds, shop drawings, NC1 files)" aria-label="Detail">'+   /* __acad3dV344 */
+      bimRailIcon('detailcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+
@@ -77167,7 +77484,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribui],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribdrop]');
     if(!t)return;
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -77191,6 +77508,8 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribmkp')){markupCraftAppCmd(t.getAttribute('data-ribmkp'));setTimeout(bimRibRender,80);}
     if(t.hasAttribute('data-ribmdc'))modelCraftAppAct(t.getAttribute('data-ribmdc'));   /* __acad3dV343 */
     if(t.hasAttribute('data-ribmdl')){modelCraftAppCmd(t.getAttribute('data-ribmdl'));setTimeout(bimRibRender,80);}
+    if(t.hasAttribute('data-ribdtc'))detailCraftAppAct(t.getAttribute('data-ribdtc'));   /* __acad3dV344 */
+    if(t.hasAttribute('data-ribdtl')){detailCraftAppCmd(t.getAttribute('data-ribdtl'));setTimeout(bimRibRender,80);}
   });
   return el;
 }
@@ -77199,7 +77518,7 @@ function bimRibTab(id){
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
-  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(({cad:A3D_KCA,parts:A3D_PCA,takeoff:A3D_TCA,markup:A3D_MCA,model:A3D_MDC}[was.id]||A3D_CCA).prev));bimRibRender();return;}
+  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(({cad:A3D_KCA,parts:A3D_PCA,takeoff:A3D_TCA,markup:A3D_MCA,model:A3D_MDC,detail:A3D_DTC}[was.id]||A3D_CCA).prev));bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
@@ -77266,6 +77585,12 @@ function bimRibRender(){
     end=bimRibTool({id:'send',label:'Send model',title:'Open the selected solids in Model'},false,'data-ribmdc')+
       bimRibTool({id:'bring',label:'Bring back',title:'Bring Model\'s model into ours, in place of the solids sent'},false,'data-ribmdc')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribmdc')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribmdc');
+  }
+  if(A3D_RIB.tab==='detail'){   /* __acad3dV344: DetailCraft's own toolbar, the same way; our steel members linked */
+    var dtl=detailCraftAppModel();
+    if(dtl){model.forEach(function(t){if(t.id==='detail')t.panels=dtl;});attr='data-ribdtl';}
+    end=bimRibTool({id:'send',label:'Send members',title:'Send our steel columns and beams to Detail: the members they made before update in place'},false,'data-ribdtc')+
+      end+bimRibTool({id:'help',label:'Help'},false,'data-ribdtc')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribdtc');
   }
   if(A3D_RIB.tab==='civil'){   /* __acad3dV337c: CivilCraft's own toolbar, every tool of it, once it is open (until then the hub's list); its two moves at the row's end */
     if(civ){model.forEach(function(t){if(t.id==='civil')t.panels=civ;});attr='data-ribciv';}
@@ -77665,7 +77990,7 @@ function bimUiMenu(anchor){
 }
 
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343), DetailCraft ("detailcraft", V344) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -77865,6 +78190,23 @@ var HUB_MANIFESTS=[
   {block:'modelcraft',cap:'model.group',domain:'model',label:'Make group',press:'[data-act="group"]',ribbon:{tab:'model',panel:'Organize'}},
   {block:'modelcraft',cap:'model.union',domain:'model',label:'Solid union',press:'[data-act="solid-union"]',ribbon:{tab:'model',panel:'Organize'}},
   {block:'modelcraft',cap:'model.subtract',domain:'model',label:'Solid subtract',press:'[data-act="solid-subtract"]',ribbon:{tab:'model',panel:'Organize'}},
+  /* __acad3dV344: DetailCraft, the block for steel detailing (detail/detailcraft-app.js), in a domain of its own */
+  {block:'detailcraft',cap:'detail.new',domain:'detail',label:'New model',press:'[data-act="new"]',ribbon:{tab:'detail',panel:'File'}},
+  {block:'detailcraft',cap:'detail.open',domain:'detail',label:'Open model',press:'[data-act="open"]',ribbon:{tab:'detail',panel:'File'}},
+  {block:'detailcraft',cap:'detail.save',domain:'detail',label:'Save model',press:'[data-act="save"]',ribbon:{tab:'detail',panel:'File'}},
+  {block:'detailcraft',cap:'detail.ifc',domain:'detail',label:'Export IFC',press:'[data-act="ifc"]',ribbon:{tab:'detail',panel:'File'}},
+  {block:'detailcraft',cap:'steel.beam',domain:'detail',label:'Beam',press:'[data-act="tool:beam"]',ribbon:{tab:'detail',panel:'Place'}},
+  {block:'detailcraft',cap:'steel.column',domain:'detail',label:'Column',press:'[data-act="tool:column"]',ribbon:{tab:'detail',panel:'Place'}},
+  {block:'detailcraft',cap:'steel.brace',domain:'detail',label:'Brace',press:'[data-act="tool:brace"]',ribbon:{tab:'detail',panel:'Place'}},
+  {block:'detailcraft',cap:'steel.plate',domain:'detail',label:'Plate',press:'[data-act="tool:plate"]',ribbon:{tab:'detail',panel:'Place'}},
+  {block:'detailcraft',cap:'conn.endplates',domain:'detail',label:'End plates',press:'[data-act="endplates"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'conn.baseplate',domain:'detail',label:'Base plate',press:'[data-act="baseplate"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'conn.splice',domain:'detail',label:'Splice',press:'[data-act="splice"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'conn.gusset',domain:'detail',label:'Gusset',press:'[data-act="gusset"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'conn.sheartabs',domain:'detail',label:'Shear tabs',press:'[data-act="sheartabs"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'shop.drawings',domain:'detail',label:'Drawings',press:'[data-act="drawings"]',ribbon:{tab:'detail',panel:'Output'}},
+  {block:'detailcraft',cap:'shop.nc1',domain:'detail',label:'NC1 files',press:'[data-act="nc"]',ribbon:{tab:'detail',panel:'Output'}},
+  {block:'detailcraft',cap:'shop.bom',domain:'detail',label:'Bill of materials',press:'[data-act="bom"]',ribbon:{tab:'detail',panel:'Output'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -77877,7 +78219,8 @@ var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:
   {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'},   /* __acad3dV339 */
   {id:'takeoff',name:'Takeoff',block:'takeoffcraft',domain:'takeoff',rail:'takeoffcraft'},   /* __acad3dV341 */
   {id:'markup',name:'Markup',block:'markupcraft',domain:'markup',rail:'markupcraft'},   /* __acad3dV342 */
-  {id:'model',name:'Model',block:'modelcraft',domain:'model',rail:'modelcraft'}];   /* __acad3dV343 */
+  {id:'model',name:'Model',block:'modelcraft',domain:'model',rail:'modelcraft'},   /* __acad3dV343 */
+  {id:'detail',name:'Detail',block:'detailcraft',domain:'detail',rail:'detailcraft'}];   /* __acad3dV344 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
@@ -77987,6 +78330,7 @@ function hubDomain(){
   if(typeof A3D_TCA!=='undefined'&&A3D_TCA.open)return 'takeoff';   /* __acad3dV341 */
   if(typeof A3D_MCA!=='undefined'&&A3D_MCA.open)return 'markup';   /* __acad3dV342 */
   if(typeof A3D_MDC!=='undefined'&&A3D_MDC.open)return 'model';   /* __acad3dV343 */
+  if(typeof A3D_DTC!=='undefined'&&A3D_DTC.open)return 'detail';   /* __acad3dV344 */
   return 'site';
 }
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
@@ -78017,6 +78361,7 @@ function hubCraftApi(block){
   if(block==='takeoffcraft')return {st:A3D_TCA,press:takeoffCraftAppPress,url:takeoffCraftAppUrl,rail:'takeoffcraft',name:'Takeoff'};
   if(block==='markupcraft')return {st:A3D_MCA,press:markupCraftAppPress,url:markupCraftAppUrl,rail:'markupcraft',name:'Markup'};
   if(block==='modelcraft')return {st:A3D_MDC,press:modelCraftAppPress,url:modelCraftAppUrl,rail:'modelcraft',name:'Model'};
+  if(block==='detailcraft')return {st:A3D_DTC,press:detailCraftAppPress,url:detailCraftAppUrl,rail:'detailcraft',name:'Detail'};
   return null;
 }
 function hubCraftPress(block,sel){
@@ -80028,6 +80373,7 @@ function hubEmit(ev,data){
     takeoffcraft:function(){takeoffCraftAppCommand();},   /* __acad3dV341 */
     markupcraft:function(){markupCraftAppCommand();},   /* __acad3dV342 */
     modelcraft:function(){modelCraftAppCommand();},   /* __acad3dV343 */
+    detailcraft:function(){detailCraftAppCommand();},   /* __acad3dV344 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
     ifcout:function(){bimIfcExport();},
@@ -81209,6 +81555,9 @@ function bimSdkSnapshot(state, fields) {
   /* __acad3dV343: ModelCraft whole (model/modelcraft-app.js) */
   window.__acad3dV343='modelcraft,edition,solids';
   window.__a3dModelCraft={state:function(){return A3D_MDC;},send:modelCraftAppSend,bring:modelCraftAppBring,stl:modelCraftAppModelStl,act:modelCraftAppAct};
+  /* __acad3dV344: DetailCraft whole (detail/detailcraft-app.js) */
+  window.__acad3dV344='detailcraft,edition,members';
+  window.__a3dDetailCraft={state:function(){return A3D_DTC;},send:detailCraftAppSend,info:detailCraftAppInfo,act:detailCraftAppAct};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

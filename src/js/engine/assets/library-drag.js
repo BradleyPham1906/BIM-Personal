@@ -214,6 +214,7 @@ import { bimDockApply } from '../ui/revit-dock.js';
     bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
     /* __acad3dV337: a road curving between its edges over contours, the Civil mode */
     partcraft:'<circle cx="9" cy="9" r="3"/><path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16M4 4l1.8 1.8M12.2 12.2L14 14M4 14l1.8-1.8M12.2 5.8L14 4"/>',   /* __acad3dV339 */
+    detailcraft:'<path d="M3 4h12M3 14h12M9 4v10"/><rect x="10.5" y="6.5" width="3.5" height="5" rx=".4"/><circle cx="12.25" cy="8" r=".6"/><circle cx="12.25" cy="10" r=".6"/>',   /* __acad3dV344: a beam with an end plate */
     modelcraft:'<path d="M9 2.5l6 3.2v6.6L9 15.5l-6-3.2V5.7z"/><path d="M3 5.7l6 3.2 6-3.2M9 8.9v6.6"/>',   /* __acad3dV343: a block */
     markupcraft:'<path d="M4 2.5h10v13H4z"/><path d="M6.5 7c1-1.6 2.6-1.6 3.4 0s2.4 1.6 3.1 0"/><path d="M6.5 11.5l3 1.5 3.5-3"/>',   /* __acad3dV342: a sheet with a cloud and a tick */
     takeoffcraft:'<path d="M4 2.5h7l3 3v10H4z"/><path d="M6.5 8h5M6.5 10.5h5M6.5 13h3"/><path d="M11 2.5v3h3"/>',   /* __acad3dV341: a quantity sheet */

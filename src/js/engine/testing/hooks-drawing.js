@@ -80,6 +80,9 @@ import {
 import {
   A3D_MDC, modelCraftAppAct, modelCraftAppBring, modelCraftAppModelStl, modelCraftAppSend
 } from '../model/modelcraft-app.js';
+import {
+  A3D_DTC, detailCraftAppAct, detailCraftAppInfo, detailCraftAppSend
+} from '../detail/detailcraft-app.js';
 import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
@@ -467,6 +470,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV343: ModelCraft whole (model/modelcraft-app.js) */
   window.__acad3dV343='modelcraft,edition,solids';
   window.__a3dModelCraft={state:function(){return A3D_MDC;},send:modelCraftAppSend,bring:modelCraftAppBring,stl:modelCraftAppModelStl,act:modelCraftAppAct};
+  /* __acad3dV344: DetailCraft whole (detail/detailcraft-app.js) */
+  window.__acad3dV344='detailcraft,edition,members';
+  window.__a3dDetailCraft={state:function(){return A3D_DTC;},send:detailCraftAppSend,info:detailCraftAppInfo,act:detailCraftAppAct};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */
