@@ -67,7 +67,7 @@ test('CAD is a tab of the app\'s ribbon after Civil, its panels CadCraft\'s', ()
   const model = E.hubRibbonModel([{ id: 'arch', name: 'Architecture', panels: [] }], E.HUB_MANIFESTS, E.HUB_CRAFTS);
   const cad = model.find((t) => t.id === 'cad');
   assert.ok(cad && cad.craft.rail === 'cadcraft' && cad.craft.block === 'cadcraft');
-  assert.deepStrictEqual(model.map((t) => t.id), ['arch', 'civil', 'cad', 'parts', 'takeoff', 'markup']);
+  assert.deepStrictEqual(model.map((t) => t.id), ['arch', 'civil', 'cad', 'parts', 'takeoff', 'markup', 'model']);
   assert.deepStrictEqual(cad.panels.map((p) => p.title), ['File', 'Draw', 'Modify', 'Annotate', 'Blocks', 'Sheets']);
   for (const t of cad.panels.flatMap((p) => p.big)) assert.match(t.id, /^hub:[a-z.]+@cad$/);
 });
