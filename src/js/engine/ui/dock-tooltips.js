@@ -20,6 +20,7 @@ import {
 import { bimDataCommand } from '../properties/context-lod-data.js';
 import { bimExportDWG } from '../io/dwg-io.js';
 import { bimIfcExport } from '../bim/bimcraft-app.js';
+import { bimXsetAsk } from '../io/export-set.js';
 import { openPadDlg } from '../io/import-entry.js';
 import { bimCtxFetch } from '../map/surroundings-3d.js';
 import { paint } from '../map/terrain-3d.js';
@@ -251,6 +252,7 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='m:exportdwg'){bimExportDWG();return;}   /* __acad3dV252 */
     if(act==='m:exportsvg'){bimExportSVG();return;}
     if(act==='m:exportifc'){bimIfcExport();return;}   /* __acad3dV177 */
+    if(act==='m:exportset'){bimXsetAsk();return;}   /* __acad3dV347c */
     if(act==='m:saveproj'){bimFileSave(false);return;}   /* __acad3dV172g */
     if(act==='m:openproj'){bimFileOpen();return;}   /* __acad3dV115: opens in a tab of its own; __acad3dV172g */   /* __acad3dV115: opens in a tab of its own */
     if(act==='m:exitsection'){bimExitSection();return;}
