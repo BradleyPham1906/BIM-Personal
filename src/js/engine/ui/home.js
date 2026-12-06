@@ -28,7 +28,7 @@ var BIM_HOME_WS_TEXT={
 var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',markup:'Markup',
   model:'Model',detail:'Detail'};
 /* what each workflow card opens */
-var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note'};
+var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',records:'Issue a set'};
 var BIM_HOME_SECS=['quick','ws','flow','help','recent'];
 
 /* ---- pure (tests/unit/home.test.mjs) ---- */

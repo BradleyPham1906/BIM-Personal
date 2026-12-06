@@ -6,7 +6,7 @@
 var BIM_WF_MAX=2000;   /* items of one kind a project keeps: a guard on a bad file, not a working limit */
 
 /* ---- pure (tests/unit/workflow.test.mjs) ---- */
-function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],timer:{start:0,acc:0,note:''}};}
+function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],issues:[],timer:{start:0,acc:0,note:''}};}
 function bimWfStr(s,n){return typeof s==='string'?s.slice(0,n):'';}
 function bimWfNum(x){return typeof x==='number'&&isFinite(x)&&x>=0?x:0;}
 /* a stored workflow made safe: unknown fields dropped, each item checked; null when it is not one */
@@ -21,6 +21,8 @@ function bimWfClean(w){
   each(w.time,function(x,k){return {id:k,start:bimWfNum(x.start),ms:bimWfNum(x.ms),note:bimWfStr(x.note,300)};},o.time);
   each(w.events,function(x,k){return {id:k,title:bimWfStr(x.title,300),day:/^\d{4}-\d{2}-\d{2}$/.test(x.day||'')?x.day:'',time:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:'',where:bimWfStr(x.where,300),note:bimWfStr(x.note,2000)};},o.events);
   o.events=o.events.filter(function(e){return !!e.day;});
+  each(w.issues,function(x,k){return {id:k,no:Math.max(1,Math.floor(bimWfNum(x.no))),title:bimWfStr(x.title,300),to:bimWfStr(x.to,300),at:bimWfNum(x.at),
+    point:bimWfStr(x.point,80),files:Array.isArray(x.files)?x.files.filter(function(f){return typeof f==='string';}).slice(0,200).map(function(f){return f.slice(0,300);}):[],left:Math.floor(bimWfNum(x.left))};},o.issues);   /* __acad3dV350b */
   if(w.timer&&typeof w.timer==='object')o.timer={start:bimWfNum(w.timer.start),acc:bimWfNum(w.timer.acc),note:bimWfStr(w.timer.note,300)};
   o.seq=Math.max(seq,typeof w.seq==='number'&&isFinite(w.seq)?Math.floor(w.seq):1);
   return o;
@@ -56,6 +58,28 @@ function bimWfAddTime(w,minutes,note,now){
   id=bimWfId(w);w.time.unshift({id:id,start:now-ms,ms:ms,note:bimWfStr(note,300)});
   return id;
 }
+/* __acad3dV350b: an issued set, kept in the issue log: its number (one more than the last), what and whom it was for, the
+   files it held, how many were left out, and the restore point the model was at */
+function bimWfIssueNext(w){return (w.issues||[]).reduce(function(m,x){return Math.max(m,x.no);},0)+1;}
+function bimWfIssueAdd(w,f,now){
+  var id;
+  if(!w.issues)w.issues=[];
+  id=bimWfId(w);
+  w.issues.unshift({id:id,no:bimWfIssueNext(w),title:bimWfStr(f.title,300)||'Issue',to:bimWfStr(f.to,300),at:now,point:bimWfStr(f.point,80),
+    files:(f.files||[]).filter(function(x){return typeof x==='string';}).slice(0,200),left:Math.max(0,Math.floor(+f.left||0))});
+  return id;
+}
+/* the issued set's zip: the project's stem, the issue's number */
+function bimWfIssueZip(stem,no){return (stem||'project')+' issue '+(no<10?'0':'')+no+'.zip';}
+/* the restore points: the history's versions on one branch, newest first ({id,msg,at,objs}) */
+function bimWfPoints(H,branch){
+  var C=(H&&H.commits)||[],by={},out=[],i,c,id;
+  for(i=0;i<C.length;i++)by[C[i].id]=C[i];
+  id=H&&H.branches&&H.branches[branch||H.branch||'main'];
+  if(id===undefined&&H)id=H.head;
+  while(id&&by[id]&&out.length<500){c=by[id];out.push({id:c.id,msg:c.msg,at:c.at,objs:(c.tree||[]).length});id=c.parent;}
+  return out;
+}
 function bimWfDur(ms){var m=Math.floor((ms||0)/60000),h=Math.floor(m/60);return h?h+' h '+(m%60)+' min':m+' min';}
 /* the summary chips (W9): what the project's workflow holds, each "none yet" until used */
 function bimWfChips(w,now){
@@ -66,7 +90,8 @@ function bimWfChips(w,now){
     {k:'tasks',name:'Tasks',val:w.tasks.length?open+' open of '+w.tasks.length:'none yet'},
     {k:'timer',name:'Time',val:ms>=60000?bimWfDur(ms)+(w.timer.start?', running':''):(w.timer.start?'running':'none yet')},
     {k:'events',name:'Events',val:w.events.length?soon+' coming':'none yet'},
-    {k:'notes',name:'Notes',val:w.notes.length?String(w.notes.length):'none yet'}
+    {k:'notes',name:'Notes',val:w.notes.length?String(w.notes.length):'none yet'},
+    {k:'records',name:'Issued',val:(w.issues||[]).length?'Issue '+w.issues[0].no+', '+bimWfDay(w.issues[0].at):'none yet'}
   ];
 }
 function bimWfPad(n){return (n<10?'0':'')+n;}
@@ -92,6 +117,7 @@ function bimWfIcs(w,project,stamp){
   return L.map(bimWfIcsFold).join('\r\n')+'\r\n';
 }
 export {
-  bimWfAdd, bimWfAddTime, bimWfChips, bimWfClean, bimWfDay, bimWfDur, bimWfFind, bimWfIcs, bimWfNew,
-  bimWfRemove, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
+  bimWfAdd, bimWfAddTime, bimWfChips, bimWfClean, bimWfDay, bimWfDur, bimWfFind, bimWfIcs, bimWfIssueAdd,
+  bimWfIssueZip, bimWfNew, bimWfPoints, bimWfRemove, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart,
+  bimWfTimerStop
 };

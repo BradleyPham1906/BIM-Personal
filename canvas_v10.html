@@ -1720,7 +1720,7 @@ body.light-theme .a3d-mir .bc-h,body.light-theme .a3d-mir details.bc-set > summa
 .a3d-wf-tabs button.on{color:#fff;border-bottom-color:#2f6fd6}
 .a3d-wf-body{overflow:auto;padding:10px 12px;min-height:120px}
 .a3d-wf-form{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
-.a3d-wf-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.a3d-wf-row,.a3d-wf-form.a3d-wf-row{display:flex;flex-direction:row;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .a3d-wf-row > input{flex:1 1 120px;min-width:0}
 .a3d-wf input:not([type=checkbox]),.a3d-wf textarea{font:inherit;color:#e6e8eb;background:#1c2024;border:1px solid #3a4048;border-radius:5px;padding:4px 7px}
 .a3d-wf textarea{resize:vertical}
@@ -1739,6 +1739,12 @@ body.light-theme .a3d-wf{background:#fff;border-color:#d6d9de;color:#22262b}
 body.light-theme .a3d-wf input:not([type=checkbox]),body.light-theme .a3d-wf textarea{background:#fff;color:#111;border-color:#c9cdd3}
 body.light-theme .a3d-wf-chip{background:#f1f3f5;border-color:#d6d9de;color:#22262b}
 @media (max-width:640px){.a3d-wf{right:8px;left:8px;width:auto;top:auto;bottom:8px;max-height:70vh}}
+/* __acad3dV350b: the Records tab: restore points, issue a set, the report binder */
+.a3d-wf-sec{margin-bottom:12px}
+.a3d-wf-sec h4{margin:4px 0 6px;font-size:12.5px;color:#e6e8eb}
+.a3d-wf-note{color:#8f969f;font-size:11.5px}
+.a3d-wf-sec .a3d-wf-it .a3d-btn{padding:2px 8px;font-size:11.5px}
+body.light-theme .a3d-wf-sec h4{color:#22262b}
 /* ---- V322: Revit's frame (ui/revit-dock.js). On a computer the left dock holds Properties over the Project Browser, each
    its own pane with its own scroll and a splitter between; no panel is fixed at the right. ---- */
 #a3d-dockprops,#a3d-docksplit{display:none}
@@ -2353,6 +2359,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['ROOMCOLOR',['COLORFILL','ROOMCOLOUR'],'roomcolor','Fill rooms by Department, then by Occupancy, then off'],   /* __acad3dV105 */
     ['AREAPLAN',['GROSSAREA','AP'],'areaplan','Show or hide the gross area inside the exterior walls on this level'],   /* __acad3dV105b */
     ['WORKFLOW',['WF','NOTES','TASKS','TIMER'],'workflow','The project\'s notes, tasks, timer and calendar'],   /* __acad3dV350a */
+    ['ISSUESET',['ISSUE','RESTOREPOINT','BINDER'],'wfrecords','Restore points, issue a set and the report binder'],   /* __acad3dV350b */
     ['SUNSTUDY',['SHADOWS','SUNPATH'],'sunstudy','Show or hide the shadows on the ground and the sun path, for the site date and time'],   /* __acad3dV107 */
     ['COMMIT',['CHECKPOINT','SAVEVERSION'],'commit','Keep this state of the model as a version, with a message: what changed, element by element'],   /* __acad3dV146 */
     ['HISTORY',['VERSIONS','VERSIONHISTORY'],'history','The model\'s versions: what changed in each, element by element, and Restore'],
@@ -78925,7 +78932,7 @@ var BIM_HOME_WS_TEXT={
 var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',markup:'Markup',
   model:'Model',detail:'Detail'};
 /* what each workflow card opens */
-var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note'};
+var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',records:'Issue a set'};
 var BIM_HOME_SECS=['quick','ws','flow','help','recent'];
 
 /* ---- pure (tests/unit/home.test.mjs) ---- */
@@ -79472,7 +79479,7 @@ function bimSbarStart(){
 var BIM_WF_MAX=2000;   /* items of one kind a project keeps: a guard on a bad file, not a working limit */
 
 /* ---- pure (tests/unit/workflow.test.mjs) ---- */
-function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],timer:{start:0,acc:0,note:''}};}
+function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],issues:[],timer:{start:0,acc:0,note:''}};}
 function bimWfStr(s,n){return typeof s==='string'?s.slice(0,n):'';}
 function bimWfNum(x){return typeof x==='number'&&isFinite(x)&&x>=0?x:0;}
 /* a stored workflow made safe: unknown fields dropped, each item checked; null when it is not one */
@@ -79487,6 +79494,8 @@ function bimWfClean(w){
   each(w.time,function(x,k){return {id:k,start:bimWfNum(x.start),ms:bimWfNum(x.ms),note:bimWfStr(x.note,300)};},o.time);
   each(w.events,function(x,k){return {id:k,title:bimWfStr(x.title,300),day:/^\d{4}-\d{2}-\d{2}$/.test(x.day||'')?x.day:'',time:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:'',where:bimWfStr(x.where,300),note:bimWfStr(x.note,2000)};},o.events);
   o.events=o.events.filter(function(e){return !!e.day;});
+  each(w.issues,function(x,k){return {id:k,no:Math.max(1,Math.floor(bimWfNum(x.no))),title:bimWfStr(x.title,300),to:bimWfStr(x.to,300),at:bimWfNum(x.at),
+    point:bimWfStr(x.point,80),files:Array.isArray(x.files)?x.files.filter(function(f){return typeof f==='string';}).slice(0,200).map(function(f){return f.slice(0,300);}):[],left:Math.floor(bimWfNum(x.left))};},o.issues);   /* __acad3dV350b */
   if(w.timer&&typeof w.timer==='object')o.timer={start:bimWfNum(w.timer.start),acc:bimWfNum(w.timer.acc),note:bimWfStr(w.timer.note,300)};
   o.seq=Math.max(seq,typeof w.seq==='number'&&isFinite(w.seq)?Math.floor(w.seq):1);
   return o;
@@ -79522,6 +79531,28 @@ function bimWfAddTime(w,minutes,note,now){
   id=bimWfId(w);w.time.unshift({id:id,start:now-ms,ms:ms,note:bimWfStr(note,300)});
   return id;
 }
+/* __acad3dV350b: an issued set, kept in the issue log: its number (one more than the last), what and whom it was for, the
+   files it held, how many were left out, and the restore point the model was at */
+function bimWfIssueNext(w){return (w.issues||[]).reduce(function(m,x){return Math.max(m,x.no);},0)+1;}
+function bimWfIssueAdd(w,f,now){
+  var id;
+  if(!w.issues)w.issues=[];
+  id=bimWfId(w);
+  w.issues.unshift({id:id,no:bimWfIssueNext(w),title:bimWfStr(f.title,300)||'Issue',to:bimWfStr(f.to,300),at:now,point:bimWfStr(f.point,80),
+    files:(f.files||[]).filter(function(x){return typeof x==='string';}).slice(0,200),left:Math.max(0,Math.floor(+f.left||0))});
+  return id;
+}
+/* the issued set's zip: the project's stem, the issue's number */
+function bimWfIssueZip(stem,no){return (stem||'project')+' issue '+(no<10?'0':'')+no+'.zip';}
+/* the restore points: the history's versions on one branch, newest first ({id,msg,at,objs}) */
+function bimWfPoints(H,branch){
+  var C=(H&&H.commits)||[],by={},out=[],i,c,id;
+  for(i=0;i<C.length;i++)by[C[i].id]=C[i];
+  id=H&&H.branches&&H.branches[branch||H.branch||'main'];
+  if(id===undefined&&H)id=H.head;
+  while(id&&by[id]&&out.length<500){c=by[id];out.push({id:c.id,msg:c.msg,at:c.at,objs:(c.tree||[]).length});id=c.parent;}
+  return out;
+}
 function bimWfDur(ms){var m=Math.floor((ms||0)/60000),h=Math.floor(m/60);return h?h+' h '+(m%60)+' min':m+' min';}
 /* the summary chips (W9): what the project's workflow holds, each "none yet" until used */
 function bimWfChips(w,now){
@@ -79532,7 +79563,8 @@ function bimWfChips(w,now){
     {k:'tasks',name:'Tasks',val:w.tasks.length?open+' open of '+w.tasks.length:'none yet'},
     {k:'timer',name:'Time',val:ms>=60000?bimWfDur(ms)+(w.timer.start?', running':''):(w.timer.start?'running':'none yet')},
     {k:'events',name:'Events',val:w.events.length?soon+' coming':'none yet'},
-    {k:'notes',name:'Notes',val:w.notes.length?String(w.notes.length):'none yet'}
+    {k:'notes',name:'Notes',val:w.notes.length?String(w.notes.length):'none yet'},
+    {k:'records',name:'Issued',val:(w.issues||[]).length?'Issue '+w.issues[0].no+', '+bimWfDay(w.issues[0].at):'none yet'}
   ];
 }
 function bimWfPad(n){return (n<10?'0':'')+n;}
@@ -79557,13 +79589,144 @@ function bimWfIcs(w,project,stamp){
   L.push('END:VCALENDAR');
   return L.map(bimWfIcsFold).join('\r\n')+'\r\n';
 }
+/* __acad3dV350b: the workflow's records. The owner, 2026-12-06, decision D5, local only:
+   - restore points (F9): a named version of the model in the project's own history (history/element-history.js), listed
+     newest first, each one restored with Undo to go back; Project history opens the full history with its branches;
+   - issue a set (F10): every file of V347c's export set that can be written now, in one zip numbered Issue 01, 02...,
+     the model kept as a restore point at that moment, and the issue entered in the project's issue log;
+   - the report binder (F5): one document that gathers the project's reports (its elements, its schedules, its restore
+     points, its issue log, its tasks, time, events and notes), saved as a page to read or print to PDF.
+   docs/research/research-studio-ui.md, rows F5, F9 and F10. */
+
+var A3D_WFR={busy:false};
+
+/* ---- pure (tests/unit/workflow-records.test.mjs) ---- */
+function bimWfrEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function bimWfrWhen(ms){var d=new Date(ms);return isNaN(d.getTime())?'':bimWfDay(ms)+' '+(d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes();}
+/* the Records tab: restore points, issue a set, the report binder */
+function bimWfRecordsHtml(w,points,canIssue){
+  var h='<section class="a3d-wf-sec"><h4>Restore points</h4>'+
+    '<form class="a3d-wf-form a3d-wf-row" data-wfform="point"><input name="title" placeholder="Name this point" aria-label="Restore point name" maxlength="200">'+
+    '<button class="a3d-btn a3d-btn-pri">Make a restore point</button></form>';
+  h+=points.length?'<ul class="a3d-wf-list">'+points.slice(0,30).map(function(p,i){
+    return '<li><div class="a3d-wf-it"><span><b>'+bimWfrEsc(p.msg)+'</b>'+(i===0?' <small>latest</small>':'')+'</span><small>'+bimWfrEsc(bimWfrWhen(Date.parse(p.at)))+'</small>'+
+      '<button type="button" class="a3d-btn" data-wfrestore="'+bimWfrEsc(p.id)+'" title="The model as it was at this point; Undo goes back">Restore</button></div></li>';}).join('')+'</ul>':
+    '<p class="a3d-wf-empty">No restore points yet.</p>';
+  h+='<p><button type="button" class="a3d-btn" data-wfhist>Project history</button></p></section>';
+  h+='<section class="a3d-wf-sec"><h4>Issue a set</h4>'+
+    '<form class="a3d-wf-form" data-wfform="issue"><div class="a3d-wf-row"><input name="title" placeholder="What it is for (For tender...)" aria-label="What the issue is for" maxlength="300">'+
+    '<input name="to" placeholder="To" aria-label="Who it goes to" maxlength="300"></div>'+
+    '<div class="a3d-wf-row"><button class="a3d-btn a3d-btn-pri"'+(canIssue?'':' disabled')+'>Issue a set</button>'+
+    '<small class="a3d-wf-note">'+(canIssue?'Every file the export set can write now, in one numbered zip':'Nothing can be written yet: draw or open something first')+'</small></div></form>';
+  h+=(w.issues||[]).length?'<ul class="a3d-wf-list">'+w.issues.map(function(x){
+    return '<li><div class="a3d-wf-it"><b>Issue '+(x.no<10?'0':'')+x.no+'</b><span>'+bimWfrEsc(x.title)+(x.to?', to '+bimWfrEsc(x.to):'')+'</span><small>'+bimWfrEsc(bimWfDay(x.at))+'</small></div>'+
+      '<p>'+x.files.length+' file'+(x.files.length===1?'':'s')+(x.left?', '+x.left+' left out':'')+'</p></li>';}).join('')+'</ul>':'<p class="a3d-wf-empty">Nothing issued yet.</p>';
+  h+='</section><section class="a3d-wf-sec"><h4>Report binder</h4><p class="a3d-wf-note">One document with the project\'s reports: its elements, schedules, restore points, issues, tasks, time, events and notes. Open it to read, or print it to PDF.</p>'+
+    '<p><button type="button" class="a3d-btn a3d-btn-pri" data-wfbinder>Make the report binder</button></p></section>';
+  return h;
+}
+/* the report binder: one page, every report of the project. o: {project, when, counts:[[name,n]], schedules:[{label,
+   cols:[label], rows:[[text]]}], points, w} */
+function bimWfBinderHtml(o){
+  var w=o.w||bimWfNew(),E=bimWfrEsc,sec=[],toc=[],n=0;
+  function add(title,body){n++;toc.push('<li><a href="#s'+n+'">'+E(title)+'</a></li>');sec.push('<section id="s'+n+'"><h2>'+n+'. '+E(title)+'</h2>'+body+'</section>');}
+  function table(head,rows,empty){
+    if(!rows.length)return '<p class="none">'+E(empty)+'</p>';
+    return '<table><thead><tr>'+head.map(function(c){return '<th>'+E(c)+'</th>';}).join('')+'</tr></thead><tbody>'+
+      rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+E(c)+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+  }
+  var total=(o.counts||[]).reduce(function(s,c){return s+c[1];},0);
+  add('The model',table(['Element','Count'],(o.counts||[]).map(function(c){return [c[0],String(c[1])];}),'The model has no elements yet.')+(total?'<p>'+total+' elements in all.</p>':''));
+  (o.schedules||[]).forEach(function(s){add('Schedule: '+s.label,table(s.cols,s.rows,'No '+String(s.label).toLowerCase()+' in the model yet.'));});
+  add('Restore points',table(['Point','Made','Items'],(o.points||[]).map(function(p){return [p.msg,bimWfrWhen(Date.parse(p.at)),String(p.objs)];}),'No restore points yet.'));
+  add('Issue log',table(['Issue','For','To','Date','Files','Left out'],(w.issues||[]).map(function(x){return [String(x.no),x.title,x.to,bimWfDay(x.at),String(x.files.length),String(x.left)];}),'Nothing issued yet.'));
+  add('Tasks',table(['Task','Due','Done'],w.tasks.map(function(t){return [t.title,t.due,t.done?'yes':'no'];}),'No tasks yet.'));
+  var ms=w.time.reduce(function(s,t){return s+t.ms;},0);
+  add('Time',table(['Day','Time','For'],w.time.map(function(t){return [bimWfDay(t.start),bimWfDur(t.ms),t.note];}),'No time kept yet.')+(ms?'<p>'+E(bimWfDur(ms))+' in all.</p>':''));
+  add('Events',table(['Day','Time','Event','Where'],w.events.slice().sort(function(a,b){return (a.day+a.time)<(b.day+b.time)?-1:1;}).map(function(e){return [e.day,e.time,e.title,e.where];}),'No events yet.'));
+  add('Notes',w.notes.length?w.notes.map(function(x){return '<h3>'+E(x.title)+'</h3><p class="note">'+E(x.text)+'</p>';}).join(''):'<p class="none">No notes yet.</p>');
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+E(o.project)+': report binder</title><style>'+
+    'body{font:13px/1.5 system-ui,"Segoe UI",sans-serif;color:#1d2126;max-width:900px;margin:30px auto;padding:0 20px}'+
+    'h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #1d2126;padding-bottom:3px;margin-top:28px}h3{font-size:13px;margin:12px 0 2px}'+
+    'table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #c7ccd2;padding:3px 6px;text-align:left;vertical-align:top}th{background:#eef0f3}'+
+    '.none,.sub{color:#68707a}.note{white-space:pre-wrap;margin:0}ol{columns:2}'+
+    '@media print{body{margin:0;max-width:none}section{break-inside:auto}h2{break-after:avoid}a{color:inherit;text-decoration:none}}'+
+    '</style></head><body><h1>'+E(o.project)+'</h1><p class="sub">Report binder, made '+E(bimWfrWhen(o.when))+'</p><h2>Contents</h2><ol>'+toc.join('')+'</ol>'+sec.join('')+'</body></html>';
+}
+
+/* ---- live ---- */
+function bimWfrPoints(){try{return bimWfPoints(bimHist());}catch(e){return [];}}
+function bimWfrIssuable(){return BIM_XSET.filter(function(r){try{return !bimXsetOff(r);}catch(e){return false;}}).map(function(r){return r.id;});}
+/* what the binder gathers, from the model on screen */
+function bimWfBinderData(project){
+  var by={},counts=[],k,sch=[];
+  (A3D.objs||[]).forEach(function(o){var t='Other';try{t=String(bimObjTypeLabel(o)||'Other').split(' : ')[0];}catch(e){}by[t]=(by[t]||0)+1;});
+  for(k in by)if(by.hasOwnProperty(k))counts.push([k,by[k]]);
+  counts.sort(function(a,b){return b[1]-a[1]||(a[0]<b[0]?-1:1);});
+  for(k in SCHEDULE_DEFS)if(SCHEDULE_DEFS.hasOwnProperty(k)){
+    var d=SCHEDULE_DEFS[k],rows=[];
+    try{rows=d.build()||[];}catch(eS){console.warn('[BIM] Report binder: schedule '+k,eS);rows=[];}
+    sch.push({label:d.label,cols:d.cols.map(function(c){return c.label;}),rows:rows.map(function(r){return d.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});})});
+  }
+  return {project:project,when:Date.now(),counts:counts,schedules:sch,points:bimWfrPoints(),w:A3D.workflow||bimWfNew()};
+}
+function bimWfBinderSave(){
+  var stem=bimFileStem()||'project',h=bimWfBinderHtml(bimWfBinderData(stem));
+  bimTriggerDownload(h,stem+' report binder.html','text/html');
+  a3dToast('Saved '+stem+' report binder.html: open it to read, or print it to PDF');
+  return h;
+}
+function bimWfPointMake(name){
+  var r=bimHistDoCommit(String(name||'').trim()||'Restore point');
+  return !r.error;
+}
+function bimWfPointRestore(id){
+  var r=bimHistRestore(id);
+  if(r.error){a3dToast(r.error);return false;}
+  a3dToast('Restored "'+r.msg+'": Undo goes back');
+  return true;
+}
+/* issue a set: the model kept as a restore point, the set written, the zip numbered and the issue logged */
+function bimWfIssueSet(w,title,to,redraw){
+  var ids=bimWfrIssuable(),no,point,c,hd;
+  if(A3D_WFR.busy){a3dToast('An issue is being written');return Promise.resolve(null);}
+  if(!ids.length){a3dToast('Nothing can be written yet: draw or open something first');return Promise.resolve(null);}
+  no=(w.issues||[]).reduce(function(m,x){return Math.max(m,x.no);},0)+1;
+  title=String(title||'').trim()||'Issue';
+  try{c=bimHistCommit('Issue '+no+': '+title);}catch(eC){c={error:String(eC)};}
+  hd=bimHistHead();point=c&&!c.error?c.id:(hd?hd.id:'');
+  A3D_WFR.busy=true;
+  return bimXsetMake(ids,false).then(function(res){
+    var name=bimWfIssueZip(bimFileStem(),no);
+    bimTriggerDownload(res.zip,name,'application/zip');
+    bimWfIssueAdd(w,{title:title,to:to,point:point,files:res.done.map(function(f){return f.path;}),left:res.left.length},Date.now());
+    saveSoon();
+    a3dToast('Issued '+name+': '+res.done.length+' file'+(res.done.length===1?'':'s')+(res.left.length?'; '+res.left.length+' left out (README.txt says why)':''));
+    return res;
+  })['catch'](function(e){console.warn('[BIM] Issue a set failed',e);a3dToast('Issue a set failed: '+(e&&e.message?e.message:e));return null;}).then(function(res){
+    A3D_WFR.busy=false;if(redraw)redraw();return res;
+  });
+}
+/* the panel's Records tab, its buttons and its forms (wf-panel.js hands them on) */
+function bimWfRecordsTab(w){return bimWfRecordsHtml(w,bimWfrPoints(),bimWfrIssuable().length>0);}
+function bimWfRecordsClick(b,redraw){
+  if(b.hasAttribute('data-wfrestore')){bimWfPointRestore(b.getAttribute('data-wfrestore'));redraw();return true;}
+  if(b.hasAttribute('data-wfhist')){bimHistReveal(false);return true;}
+  if(b.hasAttribute('data-wfbinder')){bimWfBinderSave();return true;}
+  return false;
+}
+function bimWfRecordsSubmit(kind,w,v,redraw){
+  if(kind==='point'){if(bimWfPointMake(v('title')))redraw();return true;}
+  if(kind==='issue'){bimWfIssueSet(w,v('title'),v('to'),redraw);return true;}
+  return false;
+}
 /* __acad3dV350a: the Workflow panel. Notes, Tasks, Timer and Calendar, one tab each, over the project's summary chips
    (W9); opened from the top bar's Workflow, from Home, and by command. Everything is the project's own and stays in
    this browser and in the project file; events go to the person's own calendar program as an .ics file.
    docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
 
 var A3D_WF={tab:'tasks',tick:0};
-var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar']];
+var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['records','Records']];   /* __acad3dV350b: Records */
 
 function bimWfEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the project's workflow, made on first use */
@@ -79611,7 +79774,7 @@ function bimWfTabHtml(w,tab,now){
       return '<li class="'+(e.day<today?'done':'')+'"><div class="a3d-wf-it"><b>'+bimWfEsc(e.day)+(e.time?' '+e.time:'')+'</b><span>'+bimWfEsc(e.title)+(e.where?', '+bimWfEsc(e.where):'')+'</span>'+
         '<button type="button" class="a3d-wf-x" data-wfdel="events|'+e.id+'" aria-label="Delete the event '+bimWfEsc(e.title)+'">×</button></div></li>';}).join('')+'</ul>'+
       '<p><button type="button" class="a3d-btn" data-wfics>Add to my calendar (.ics)</button></p>':'<p class="a3d-wf-empty">No events yet.</p>';
-  }
+  }else if(tab==='records')h=bimWfRecordsTab(w);
   return h;
 }
 function bimWfClock(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+':'+(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60);}
@@ -79637,7 +79800,7 @@ function bimWfClose(){
   if(A3D_WF.tick){clearInterval(A3D_WF.tick);A3D_WF.tick=0;}
   if(d&&d.parentNode)d.parentNode.removeChild(d);
 }
-/* open the panel, on a tab (notes, tasks, timer, events) */
+/* open the panel, on a tab (notes, tasks, timer, events, records) */
 function bimWfOpen(tab){
   var d=document.getElementById('a3d-wf');
   if(tab)A3D_WF.tab=tab;
@@ -79649,11 +79812,12 @@ function bimWfOpen(tab){
     '<div class="a3d-wf-body"></div>';
   document.body.appendChild(d);
   d.addEventListener('click',function(ev){
-    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose]'),w,p,now=Date.now();
+    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder]'),w,p,now=Date.now();
     if(!b)return;
     if(b.hasAttribute('data-wfclose')){bimWfClose();return;}
     if(b.hasAttribute('data-wftab')){A3D_WF.tab=b.getAttribute('data-wftab');bimWfDraw();return;}
     if(b.hasAttribute('data-wfgo')){A3D_WF.tab=b.getAttribute('data-wfgo');bimWfDraw();return;}
+    if(bimWfRecordsClick(b,bimWfDraw))return;
     w=bimWf();
     if(b.hasAttribute('data-wfdel')){p=b.getAttribute('data-wfdel').split('|');bimWfRemove(w,p[0],p[1]);bimWfChanged();return;}
     if(b.hasAttribute('data-wfics')){
@@ -79675,6 +79839,7 @@ function bimWfOpen(tab){
   d.addEventListener('submit',function(ev){
     var f=ev.target,k=f.getAttribute('data-wfform'),w=bimWf(),v=function(n){var e=f.elements[n];return e?e.value:'';},now=Date.now(),ok;
     ev.preventDefault();
+    if(bimWfRecordsSubmit(k,w,v,bimWfDraw))return;
     if(k==='time')ok=bimWfAddTime(w,parseFloat(v('min')),v('note'),now);
     else ok=bimWfAdd(w,k,{title:v('title'),text:v('text'),due:v('due'),day:v('day'),time:v('time'),where:v('where')},now);
     if(!ok){a3dToast(k==='time'?'Give the minutes, 1 to 1440':'Give a day for the event');return;}
@@ -82894,6 +83059,7 @@ function hubCraftToolRun(tab,tid){
     areaplan:function(){bimToggleAreaPlan();},        /* __acad3dV105b */
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
     workflow:function(){bimWfOpen();},                /* __acad3dV350a: notes, tasks, timer, calendar */
+    wfrecords:function(){bimWfOpen('records');},      /* __acad3dV350b: restore points, issue a set, report binder */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
     surveycheck:function(){bimSurveyCheckCommand();},  /* __acad3dV138 */
     breakline:function(){if(!hubHandOffCmd('breakline'))bimBreaklineCommand();},      /* __acad3dV144 */
@@ -84201,6 +84367,7 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV349f='status bar,prompt line,file toolbar';
   window.__acad3dV350a='workflow: notes,tasks,timer,calendar';
   window.__a3dWorkflow=function(tab){return bimWfOpen(tab);};   /* the top bar's and Home's Workflow */
+  window.__acad3dV350b='workflow: restore points, issue a set, report binder';
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
@@ -84297,6 +84464,7 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dBlockRefs=function(){return A3D.objs.filter(function(o){return !!o.blockRef;}).map(function(o){return {id:o.id,t:o.t,blockRef:o.blockRef};});};
   window.__a3dXrefs=function(){return bimXrefList(A3D.objs);};
   window.__a3dTestSetObjs=function(list){A3D.objs=list;A3D.sel=null;A3D.sel2=null;A3D.selSet=[];};
+  window.__a3dTestObjs=function(){return A3D.objs;};   /* __acad3dV350b: the model's elements, as they are */
   window.__a3dTestPaint=function(){paint();};
   window.__a3dTestRotate=function(d){A3D.cam.yaw+=d;};
   window.__a3dTestForceCpu=function(on){setA3D_GL_FAILED(!!on);A3D_GPU.forceOff=!!on;if(on){bimSceneRelease();setA3D_GL(null);}};
