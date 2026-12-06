@@ -306,3 +306,12 @@ in its browser check.
     `act:client-review`.
   - Greyed with the reason where an app cannot open (a page from a file, an app that failed to start). The WFAPPS command
     (CLASHCHECK, QUICKKITS, BCFTOPICS).
+- **V350d:** contacts and a call log (`workflow/wf-people.js`), the Workflow panel's Contacts tab (F1), local only.
+  - A contact: name, role, firm, email and phone; only a plain address (for a `mailto:` link, RFC 6068) and a plain
+    number (for a `tel:` link, RFC 3966) are kept. Email opens the person's own mail program with the project's name in
+    the subject; Call their own phone program. Nothing is sent from the app and there is no team sync (D5).
+  - A call logged with a contact: who called, minutes, what was said; the contact's name is kept with the call, so the
+    log reads the same if the contact is removed. Contacts and calls go with the project, checked on load.
+  - The Contacts chip and Home card (New contact); the CONTACTS command (CALLLOG, PEOPLE). The panel's seven tabs stay
+    on one line, scrolled sideways on a narrow panel.
+- **V350 done:** the workflow layer, local only, in four pull requests (183, 184, 185 and this one).

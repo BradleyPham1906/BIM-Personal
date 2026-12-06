@@ -6,7 +6,7 @@
 var BIM_WF_MAX=2000;   /* items of one kind a project keeps: a guard on a bad file, not a working limit */
 
 /* ---- pure (tests/unit/workflow.test.mjs) ---- */
-function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],issues:[],timer:{start:0,acc:0,note:''}};}
+function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],issues:[],contacts:[],calls:[],timer:{start:0,acc:0,note:''}};}
 function bimWfStr(s,n){return typeof s==='string'?s.slice(0,n):'';}
 function bimWfNum(x){return typeof x==='number'&&isFinite(x)&&x>=0?x:0;}
 /* a stored workflow made safe: unknown fields dropped, each item checked; null when it is not one */
@@ -21,6 +21,8 @@ function bimWfClean(w){
   each(w.time,function(x,k){return {id:k,start:bimWfNum(x.start),ms:bimWfNum(x.ms),note:bimWfStr(x.note,300)};},o.time);
   each(w.events,function(x,k){return {id:k,title:bimWfStr(x.title,300),day:/^\d{4}-\d{2}-\d{2}$/.test(x.day||'')?x.day:'',time:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:'',where:bimWfStr(x.where,300),note:bimWfStr(x.note,2000)};},o.events);
   o.events=o.events.filter(function(e){return !!e.day;});
+  each(w.contacts,function(x,k){return bimWfContact(x,k);},o.contacts);   /* __acad3dV350d */
+  each(w.calls,function(x,k){return bimWfCall(x,k,x.at);},o.calls);
   each(w.issues,function(x,k){return {id:k,no:Math.max(1,Math.floor(bimWfNum(x.no))),title:bimWfStr(x.title,300),to:bimWfStr(x.to,300),at:bimWfNum(x.at),
     point:bimWfStr(x.point,80),files:Array.isArray(x.files)?x.files.filter(function(f){return typeof f==='string';}).slice(0,200).map(function(f){return f.slice(0,300);}):[],left:Math.floor(bimWfNum(x.left))};},o.issues);   /* __acad3dV350b */
   if(w.timer&&typeof w.timer==='object')o.timer={start:bimWfNum(w.timer.start),acc:bimWfNum(w.timer.acc),note:bimWfStr(w.timer.note,300)};
@@ -69,6 +71,33 @@ function bimWfIssueAdd(w,f,now){
     files:(f.files||[]).filter(function(x){return typeof x==='string';}).slice(0,200),left:Math.max(0,Math.floor(+f.left||0))});
   return id;
 }
+/* __acad3dV350d: a contact (who works on the project, how to reach them) and a call logged with one. Only addresses and
+   numbers of a plain form are kept: an email for a mailto: link (RFC 6068), a number for a tel: link (RFC 3966) */
+function bimWfEmail(s){s=bimWfStr(s,254).trim();return /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s)?s:'';}
+function bimWfPhone(s){s=bimWfStr(s,40).trim();return /^\+?[0-9 ().-]{3,40}$/.test(s)&&/[0-9]{3}/.test(s.replace(/[^0-9]/g,''))?s:'';}
+function bimWfContact(f,id){return {id:id,name:bimWfStr(f.name,200).trim()||'Unnamed contact',role:bimWfStr(f.role,100),org:bimWfStr(f.org,200),
+  email:bimWfEmail(f.email),phone:bimWfPhone(f.phone),note:bimWfStr(f.note,1000)};}
+function bimWfCall(f,id,now){return {id:id,contact:bimWfStr(f.contact,20),name:bimWfStr(f.name,200),at:bimWfNum(now),dir:f.dir==='in'?'in':'out',
+  min:Math.min(1440,Math.max(0,Math.round(+f.min||0))),note:bimWfStr(f.note,1000)};}
+function bimWfContactAdd(w,f){var id;if(!w.contacts)w.contacts=[];id=bimWfId(w);w.contacts.push(bimWfContact(f,id));
+  w.contacts.sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1;});return id;}
+/* a call with a contact: its name kept with it, so the log reads the same if the contact is removed later */
+function bimWfCallAdd(w,f,now){
+  var c=bimWfFind(w,'contacts',f.contact),id;
+  if(!c)return '';
+  if(!w.calls)w.calls=[];
+  id=bimWfId(w);w.calls.unshift(bimWfCall({contact:c.id,name:c.name,dir:f.dir,min:f.min,note:f.note},id,now));
+  return id;
+}
+/* the links that hand a message or a call to the person's own programs */
+function bimWfMailto(c,subject,body){
+  var q=[];
+  if(!c||!c.email)return '';
+  if(subject)q.push('subject='+encodeURIComponent(subject));
+  if(body)q.push('body='+encodeURIComponent(body));
+  return 'mailto:'+c.email+(q.length?'?'+q.join('&'):'');
+}
+function bimWfTel(c){return c&&c.phone?'tel:'+c.phone.replace(/[\s()]/g,''):'';}
 /* the issued set's zip: the project's stem, the issue's number */
 function bimWfIssueZip(stem,no){return (stem||'project')+' issue '+(no<10?'0':'')+no+'.zip';}
 /* the restore points: the history's versions on one branch, newest first ({id,msg,at,objs}) */
@@ -91,6 +120,7 @@ function bimWfChips(w,now){
     {k:'timer',name:'Time',val:ms>=60000?bimWfDur(ms)+(w.timer.start?', running':''):(w.timer.start?'running':'none yet')},
     {k:'events',name:'Events',val:w.events.length?soon+' coming':'none yet'},
     {k:'notes',name:'Notes',val:w.notes.length?String(w.notes.length):'none yet'},
+    {k:'people',name:'Contacts',val:(w.contacts||[]).length?w.contacts.length+((w.calls||[]).length?', '+w.calls.length+' call'+(w.calls.length===1?'':'s'):''):'none yet'},
     {k:'records',name:'Issued',val:(w.issues||[]).length?'Issue '+w.issues[0].no+', '+bimWfDay(w.issues[0].at):'none yet'}
   ];
 }
@@ -117,7 +147,7 @@ function bimWfIcs(w,project,stamp){
   return L.map(bimWfIcsFold).join('\r\n')+'\r\n';
 }
 export {
-  bimWfAdd, bimWfAddTime, bimWfChips, bimWfClean, bimWfDay, bimWfDur, bimWfFind, bimWfIcs, bimWfIssueAdd,
-  bimWfIssueZip, bimWfNew, bimWfPoints, bimWfRemove, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart,
-  bimWfTimerStop
+  bimWfAdd, bimWfAddTime, bimWfCallAdd, bimWfChips, bimWfClean, bimWfContact, bimWfContactAdd, bimWfDay,
+  bimWfDur, bimWfFind, bimWfIcs, bimWfIssueAdd, bimWfIssueZip, bimWfMailto, bimWfNew, bimWfPoints,
+  bimWfRemove, bimWfTel, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
 };

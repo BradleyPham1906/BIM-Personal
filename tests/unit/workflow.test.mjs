@@ -56,14 +56,14 @@ test('V350a: a stored workflow is checked: bad items and duplicate ids dropped, 
 });
 
 test('V350a: the summary chips say none yet until used', () => {
-  assert.deepEqual(E.bimWfChips(null, T0).map((c) => c.val), ['none yet', 'none yet', 'none yet', 'none yet', 'none yet']);
+  assert.deepEqual(E.bimWfChips(null, T0).map((c) => c.val), ['none yet', 'none yet', 'none yet', 'none yet', 'none yet', 'none yet']);
   const w = E.bimWfNew();
   E.bimWfAdd(w, 'tasks', { title: 'a' }, T0); E.bimWfAdd(w, 'tasks', { title: 'b' }, T0); w.tasks[0].done = true;
   E.bimWfAddTime(w, 90, '', T0);
   E.bimWfAdd(w, 'events', { title: 'old', day: '2020-01-01' }, T0); E.bimWfAdd(w, 'events', { title: 'new', day: '2099-01-01' }, T0);
   const c = E.bimWfChips(w, T0);
-  assert.deepEqual(c.map((x) => x.k), ['tasks', 'timer', 'events', 'notes', 'records']);
-  assert.deepEqual(c.map((x) => x.val), ['1 open of 2', '1 h 30 min', '1 coming', 'none yet', 'none yet']);
+  assert.deepEqual(c.map((x) => x.k), ['tasks', 'timer', 'events', 'notes', 'people', 'records']);
+  assert.deepEqual(c.map((x) => x.val), ['1 open of 2', '1 h 30 min', '1 coming', 'none yet', 'none yet', 'none yet']);
 });
 
 test('V350a: events as an iCalendar file: escaped text, all-day and timed, CRLF lines', () => {
