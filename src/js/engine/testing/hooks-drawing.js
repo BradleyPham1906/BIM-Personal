@@ -184,6 +184,7 @@ import { bimTouchDist, bimTouchFakeEvent, bimTouchMid } from '../ui/touch-input.
 import { bimHomeAct, bimHomePage } from '../ui/home.js';
 import { A3D_CDOCK } from '../ui/craft-docks.js';
 import { A3D_SPLIT } from '../ui/view-split.js';
+import { bimWfOpen } from '../workflow/wf-panel.js';
 import { bimLoadUIPanelPrefs, bimSetUIPanelVisible } from '../ui/build-ui.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
@@ -491,6 +492,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV349d='docks fed by every app';
   window.__acad3dV349e='split view,page tabs';
   window.__acad3dV349f='status bar,prompt line,file toolbar';
+  window.__acad3dV350a='workflow: notes,tasks,timer,calendar';
+  window.__a3dWorkflow=function(tab){return bimWfOpen(tab);};   /* the top bar's and Home's Workflow */
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};

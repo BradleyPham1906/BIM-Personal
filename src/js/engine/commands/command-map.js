@@ -119,6 +119,7 @@ import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimBoardShow } from '../sheets/boards.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
+import { bimWfOpen } from '../workflow/wf-panel.js';
 import { hubHandOffCmd } from '../hub/hub.js';
 import { bimCmdHandOff } from './command-catalogue.js';
 
@@ -160,6 +161,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     roomcolor:function(){bimCycleRoomScheme();},       /* __acad3dV105 */
     areaplan:function(){bimToggleAreaPlan();},        /* __acad3dV105b */
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
+    workflow:function(){bimWfOpen();},                /* __acad3dV350a: notes, tasks, timer, calendar */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
     surveycheck:function(){bimSurveyCheckCommand();},  /* __acad3dV138 */
     breakline:function(){if(!hubHandOffCmd('breakline'))bimBreaklineCommand();},      /* __acad3dV144 */

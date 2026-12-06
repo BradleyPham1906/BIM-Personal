@@ -271,3 +271,14 @@ in its browser check.
   - **Not done:** D4's panes dragged to the other side. The left dock's width and place are read across the app's
     layout (`--a3d-left-w`), so a dock on the right is a layout change of its own; the panes keep V322's splitter and
     View > User Interface.
+- **V350**, built in four parts, one pull request each: V350a notes, tasks, timer and calendar; V350b report binder,
+  restore points and issue a set; V350c the apps' own items; V350d contacts and a call log.
+- **V350a:** the workflow layer's first group (`workflow/wf-store.js`, `workflow/wf-panel.js`).
+  - The project keeps a `workflow` record (notes, tasks, time entries, the timer, events) in its record and its file,
+    checked on load like the sister apps' work (V345). Nothing leaves the browser.
+  - The Workflow panel (F2 to F4): a palette at the right of the drawing, so the timer runs while one works, with
+    Notes, Tasks, Timer and Calendar tabs under the summary chips (W9), each "none yet" until used. Opened from the top
+    bar's Workflow (W7), from Home, and by the WORKFLOW command (WF, NOTES, TASKS, TIMER).
+  - The calendar writes its events as an iCalendar file (RFC 5545: text escaped, lines folded at 75 octets, all-day
+    events as DATE values) for the person's own calendar program, in place of a calendar account.
+  - Home's Workflow tools (H7): Tasks, Time, Events and Notes, each with what the project holds and its first action.

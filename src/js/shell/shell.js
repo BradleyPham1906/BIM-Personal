@@ -28,6 +28,7 @@
       '<div class="acad-qsep"></div>'+
       '<button class="acad-qbtn acad-qtxt" data-acad-ui="home" title="Home: workspaces, recent projects, help">Home</button>'+
       '<button class="acad-qbtn acad-qtxt" data-acad-ui="export" title="Export set: every app\'s files in one zip">Export</button>'+
+      '<button class="acad-qbtn acad-qtxt" data-acad-ui="workflow" title="Workflow: the project\'s notes, tasks, timer and calendar">Workflow</button>'+   /* __acad3dV350a */
       '<button class="acad-qbtn acad-qtxt" data-acad-ui="find" title="Find any tool, in every app (Ctrl+K)">Find a tool</button>'+
       '<div class="acad-spring"></div>';
     shell.appendChild(qat);
@@ -38,6 +39,7 @@
       if(ab)dispatch(ab.getAttribute('data-acad-act'));
       var ub=e.target.closest('[data-acad-ui]'),u=ub&&ub.getAttribute('data-acad-ui'),hb;
       if(u==='home'){hb=document.querySelector('#acad-doctabs [data-dt="start"]');if(hb)hb.click();}
+      else if(u==='workflow'){if(window.__a3dWorkflow)window.__a3dWorkflow();}
       else if(u==='find'){if(window.openPalette)window.openPalette();}
       else if(u==='export'){if(window.__a3dExportSetAsk)window.__a3dExportSetAsk();else if(window.__a3dToast)window.__a3dToast('Open a project first');}
     });
@@ -67,6 +69,7 @@
     ['COLOURBY',['COLORBY','LENS'],'colourby','Colour the model by usage, level, type, layer, material, height or any property, with a legend'],   /* __acad3dV136 */
     ['ROOMCOLOR',['COLORFILL','ROOMCOLOUR'],'roomcolor','Fill rooms by Department, then by Occupancy, then off'],   /* __acad3dV105 */
     ['AREAPLAN',['GROSSAREA','AP'],'areaplan','Show or hide the gross area inside the exterior walls on this level'],   /* __acad3dV105b */
+    ['WORKFLOW',['WF','NOTES','TASKS','TIMER'],'workflow','The project\'s notes, tasks, timer and calendar'],   /* __acad3dV350a */
     ['SUNSTUDY',['SHADOWS','SUNPATH'],'sunstudy','Show or hide the shadows on the ground and the sun path, for the site date and time'],   /* __acad3dV107 */
     ['COMMIT',['CHECKPOINT','SAVEVERSION'],'commit','Keep this state of the model as a version, with a message: what changed, element by element'],   /* __acad3dV146 */
     ['HISTORY',['VERSIONS','VERSIONHISTORY'],'history','The model\'s versions: what changed in each, element by element, and Restore'],

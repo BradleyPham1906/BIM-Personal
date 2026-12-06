@@ -10,6 +10,7 @@ import { bimAdoptLayers } from '../bim/region-regenerate.js';
 import { bimSheetValid } from '../views/spreadsheet.js';
 import { bimMatCardsValid } from '../assets/material-cards.js';
 import { bimPresValid } from '../sheets/boards.js';
+import { bimWfClean } from '../workflow/wf-store.js';
 
   var LSK='acad3dV1';
   /* __acad3dV172g: D5. WebKit refuses storage to a page opened from a file: reading window.localStorage throws
@@ -71,6 +72,7 @@ import { bimPresValid } from '../sheets/boards.js';
       if(st&&st.objs&&st.objs.length){A3D.objs=st.objs;}
       A3D.bimModel=(st&&bimBldValid(st.bimModel))?st.bimModel:null;   /* __acad3dV311: the building's IFC */
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
+      A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}
       if(st&&st.counts){A3D.counts=st.counts;}

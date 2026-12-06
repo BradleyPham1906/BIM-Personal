@@ -3,6 +3,8 @@ import { a3dToast } from '../core/app-util.js';
 import { bimDocsOpen } from './guide-versions.js';
 import { bimRibWorkspace } from './ribbon.js';
 import { BIM_WORKSPACES, bimWsCur } from './workspaces.js';
+import { bimWfChips } from '../workflow/wf-store.js';
+import { bimWfOpen } from '../workflow/wf-panel.js';
 
 /* __acad3dV349a: the Home page, in place of V115's Start page. The owner, 2026-12-06, with a reference studio's home
    screen: "make sure u inspect every single part of their UI and i dont want u to leave out anything"; decisions D1
@@ -25,7 +27,9 @@ var BIM_HOME_WS_TEXT={
 /* the name each tab gives the work it draws on (D3: plain chips); the app's own tabs are the building */
 var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',markup:'Markup',
   model:'Model',detail:'Detail'};
-var BIM_HOME_SECS=['quick','ws','help','recent'];
+/* what each workflow card opens */
+var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note'};
+var BIM_HOME_SECS=['quick','ws','flow','help','recent'];
 
 /* ---- pure (tests/unit/home.test.mjs) ---- */
 function bimHomeEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -85,6 +89,11 @@ function bimHomeHtml(c){
       '<span class="hm-wsd">'+bimHomeEsc(w.text)+'</span>'+
       '<span class="hm-chips" aria-label="Works with">'+w.chips.map(function(x){return '<span class="hm-chip">'+bimHomeEsc(x)+'</span>';}).join('')+'</span></button>';
   }).join('')+'</div>');
+  /* __acad3dV350a: the workflow tools (H7), each card with what the project holds of it (W9) */
+  if(a&&c.flow&&c.flow.length)h+=bimHomeSec('flow','Workflow tools',fold,'<div class="hm-flow">'+c.flow.map(function(f){
+    return '<button type="button" class="hm-flowcard" data-home="wf" data-k="'+bimHomeEsc(f.k)+'"><span class="hm-wst">'+bimHomeEsc(f.name)+'</span>'+
+      '<span class="hm-wsd">'+bimHomeEsc(f.val)+'</span><span class="hm-flowgo">'+bimHomeEsc(BIM_HOME_FLOW[f.k]||'Open')+'</span></button>';
+  }).join('')+'</div>');
   h+=bimHomeSec('help','Help',fold,'<div class="hm-help">'+
     '<button type="button" data-home="find">Find a tool (Ctrl+K)</button>'+
     '<button type="button" data-home="guide">Open the user guide</button>'+
@@ -114,7 +123,7 @@ function bimHomeFoldSet(k){
 /* the page for shell.js, from what the engine knows */
 function bimHomePage(cards,active){
   return bimHomeHtml({now:new Date(),fold:bimHomeFold(),cards:cards,active:active,apps:active?bimHomeAppsWith(A3D.crafts):[],
-    ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur())});
+    ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(A3D.workflow,Date.now()):null});
 }
 /* what a press does; s: shell.js's {create, open, hide, active, rebuild}. Returns true when handled. */
 function bimHomeAct(el,s){
@@ -126,6 +135,7 @@ function bimHomeAct(el,s){
   if(a==='find'){if(window.openPalette)window.openPalette();else a3dToast('The tool search is still loading; try again in a moment');return true;}
   if(a==='guide'){bimDocsOpen('index.html');return true;}
   if(a==='space'){space();return true;}
+  if(a==='wf'){space();setTimeout(function(){bimWfOpen(k);},60);return true;}   /* __acad3dV350a */
   if(a==='file'){
     space();
     var fi=document.getElementById('a3d-filein');
