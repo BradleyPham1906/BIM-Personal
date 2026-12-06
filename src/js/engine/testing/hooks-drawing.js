@@ -183,6 +183,7 @@ import { drag, refreshBrowser, refreshTree } from '../sheets/presentation-panel.
 import { bimTouchDist, bimTouchFakeEvent, bimTouchMid } from '../ui/touch-input.js';
 import { bimHomeAct, bimHomePage } from '../ui/home.js';
 import { A3D_CDOCK } from '../ui/craft-docks.js';
+import { A3D_SPLIT } from '../ui/view-split.js';
 import { bimLoadUIPanelPrefs, bimSetUIPanelVisible } from '../ui/build-ui.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
@@ -488,6 +489,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV349b='views row,view names,workspace name,starting up,browser workspaces';
   window.__acad3dV349c='workspace tabs,mixed groups,view group names,finalize and export';
   window.__acad3dV349d='docks fed by every app';
+  window.__acad3dV349e='split view,page tabs';
+  window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
   window.__a3dHome={page:bimHomePage,act:bimHomeAct};   /* __acad3dV349a: shell.js draws the Home page with it */
   window.__a3dExportSet={rows:function(){return BIM_XSET.map(function(r){return {id:r.id,fmt:r.fmt,by:r.by,off:bimXsetOff(r)};});},make:function(ids){return bimXsetMake(ids,false).then(function(x){return {name:x.name,size:x.zip.length,done:x.done,left:x.left,zip:x.zip};});},ask:bimXsetAsk};

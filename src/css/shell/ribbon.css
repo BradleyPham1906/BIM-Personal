@@ -54,3 +54,7 @@ body.light-theme .a3d-rib-collapsed.open > .a3d-rib-tools{background:#fff;border
 body.light-theme .a3d-vtabs{background:#eceef1;border-top-color:#d0d4d9}
 body.light-theme .a3d-vt{color:#4a5059}
 body.light-theme .a3d-vt.on,body.light-theme .a3d-vt:hover{color:#10161e;background:#fff}
+/* __acad3dV349e: split view: the model keeps the drawing area's left half, the other view's frame the right half */
+.a3d-vt-split{margin-left:8px;border-left:1px solid rgba(255,255,255,.08)}
+body.a3d-split .a3d-vp{margin-right:var(--a3d-split-m,0px)}
+body.a3d-split .a3d-review{transform:translateX(100%);border-left:2px solid #2f6fd6}
