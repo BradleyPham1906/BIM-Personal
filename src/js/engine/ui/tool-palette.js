@@ -7,6 +7,7 @@ import { bimAwTab } from '../site-analysis/analysis-workspace.js';
 import { bimCraftAppTab } from '../bim/bimcraft-app.js';
 import { civilCraftAppTab } from '../civil/civilcraft-app.js';
 import { cadCraftAppTab } from '../cad/cadcraft-app.js';
+import { partCraftAppTab } from '../parts/partcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFrameBounds, bimWorldBounds } from './chrome-framing.js';
 import {
@@ -304,6 +305,7 @@ import { bimRunAct } from './dock-tooltips.js';
     bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
     civilCraftAppTab(t,was);   /* __acad3dV337: CivilCraft too */
     cadCraftAppTab(t,was);   /* __acad3dV338: and CadCraft */
+    partCraftAppTab(t,was);   /* __acad3dV339: and PartCraft */
     return true;
   }
   function bimBuildShell(){
@@ -330,6 +332,8 @@ import { bimRunAct } from './dock-tooltips.js';
       bimRailIcon('civilcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="cadcraft" data-short="CAD" title="CAD: DWG and DXF drafting, dimensions, blocks, sheets and plotting" aria-label="CAD">'+   /* __acad3dV338 */
       bimRailIcon('cadcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="partcraft" data-short="Parts" title="Parts: mechanical parts and assemblies (feature history, parameters, joints, GD&amp;T drawings, CAM, sheet metal)" aria-label="Parts">'+   /* __acad3dV339 */
+      bimRailIcon('partcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+

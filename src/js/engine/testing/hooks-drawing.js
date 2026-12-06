@@ -70,6 +70,7 @@ import {
 } from '../bim/bimcraft-app.js';
 import { A3D_CCA, civilCraftAppAct, civilCraftAppBring, civilCraftAppSend } from '../civil/civilcraft-app.js';
 import { A3D_KCA, cadCraftAppAct, cadCraftAppBring, cadCraftAppSend } from '../cad/cadcraft-app.js';
+import { A3D_PCA, partCraftAppAct, partCraftAppBring, partCraftAppSend } from '../parts/partcraft-app.js';
 import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
@@ -444,6 +445,10 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV338: CadCraft whole (cad/cadcraft-app.js) */
   window.__acad3dV338='cadcraft,edition,dxf';
   window.__a3dCadCraft={state:function(){return A3D_KCA;},send:cadCraftAppSend,bring:cadCraftAppBring,act:cadCraftAppAct};
+  /* __acad3dV339: PartCraft whole (parts/partcraft-app.js) */
+  window.__acad3dV339='partcraft,edition,stl';
+  window.__a3dPartCraft={state:function(){return A3D_PCA;},send:partCraftAppSend,bring:partCraftAppBring,act:partCraftAppAct,
+    select:function(ids){A3D.selSet=(ids||[]).slice();A3D.sel=A3D.selSet[0]||null;return A3D.selSet.length;}};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

@@ -1,6 +1,7 @@
 import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
 import { A3D_CCA, civilCraftAppAct, civilCraftAppCmd, civilCraftAppModel } from '../civil/civilcraft-app.js';
 import { A3D_KCA, cadCraftAppAct, cadCraftAppCmd, cadCraftAppModel } from '../cad/cadcraft-app.js';
+import { A3D_PCA, partCraftAppAct, partCraftAppCmd, partCraftAppModel } from '../parts/partcraft-app.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab, fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
@@ -106,7 +107,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribui],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribui],[data-ribdrop]');
     if(!t)return;
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -122,6 +123,8 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribciv')){civilCraftAppCmd(t.getAttribute('data-ribciv'));setTimeout(bimRibRender,80);}
     if(t.hasAttribute('data-ribkca'))cadCraftAppAct(t.getAttribute('data-ribkca'));   /* __acad3dV338 */
     if(t.hasAttribute('data-ribcad')){cadCraftAppCmd(t.getAttribute('data-ribcad'));setTimeout(bimRibRender,80);}
+    if(t.hasAttribute('data-ribpca'))partCraftAppAct(t.getAttribute('data-ribpca'));   /* __acad3dV339 */
+    if(t.hasAttribute('data-ribpart')){partCraftAppCmd(t.getAttribute('data-ribpart'));setTimeout(bimRibRender,80);}
   });
   return el;
 }
@@ -130,7 +133,7 @@ function bimRibTab(id){
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
-  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(was.id==='cad'?A3D_KCA.prev:A3D_CCA.prev));bimRibRender();return;}
+  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(was.id==='cad'?A3D_KCA.prev:was.id==='parts'?A3D_PCA.prev:A3D_CCA.prev));bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
@@ -171,6 +174,13 @@ function bimRibRender(){
     end=bimRibTool({id:'send',label:'Send drawing',title:'Open our model in CAD as a drawing (in a tab of its own)'},false,'data-ribkca')+
       bimRibTool({id:'bring',label:'Bring back',title:'Bring what was drawn or changed in CAD into our model (in place of what it brought before)'},false,'data-ribkca')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribkca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribkca');
+  }
+  if(A3D_RIB.tab==='parts'){   /* __acad3dV339: PartCraft's own toolbar, the same way */
+    var prt=partCraftAppModel();
+    if(prt){model.forEach(function(t){if(t.id==='parts')t.panels=prt;});attr='data-ribpart';}
+    end=bimRibTool({id:'send',label:'Send part',title:'Open the selected solids in Parts'},false,'data-ribpca')+
+      bimRibTool({id:'bring',label:'Bring back',title:'Bring the part into our model, in place of the solids sent'},false,'data-ribpca')+
+      end+bimRibTool({id:'help',label:'Help'},false,'data-ribpca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribpca');
   }
   if(A3D_RIB.tab==='civil'){   /* __acad3dV337c: CivilCraft's own toolbar, every tool of it, once it is open (until then the hub's list); its two moves at the row's end */
     if(civ){model.forEach(function(t){if(t.id==='civil')t.panels=civ;});attr='data-ribciv';}

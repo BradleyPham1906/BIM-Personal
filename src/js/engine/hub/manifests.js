@@ -1,5 +1,5 @@
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -138,6 +138,22 @@ var HUB_MANIFESTS=[
   {block:'cadcraft',cap:'leader',domain:'cad',label:'Leader',press:'[data-cmd="MLEADER"]',ribbon:{tab:'cad',panel:'Annotate'}},
   {block:'cadcraft',cap:'block.insert',domain:'cad',label:'Insert block',press:'[data-cmd="INSERT"]',ribbon:{tab:'cad',panel:'Blocks'}},
   {block:'cadcraft',cap:'sheet.new',domain:'cad',label:'New sheet',press:'[data-cmd="LAYOUT"]',ribbon:{tab:'cad',panel:'Sheets'}},
+  /* __acad3dV339: PartCraft, the block for parts and assemblies (parts/partcraft-app.js), in a domain of its own */
+  {block:'partcraft',cap:'part.new',domain:'parts',label:'New part',press:'[data-cmd="new"]',ribbon:{tab:'parts',panel:'File'}},
+  {block:'partcraft',cap:'part.open',domain:'parts',label:'Open part',press:'[data-cmd="open"]',ribbon:{tab:'parts',panel:'File'}},
+  {block:'partcraft',cap:'sketch',domain:'parts',label:'Sketch',press:'[data-cmd="sketch"]',ribbon:{tab:'parts',panel:'Sketch'}},
+  {block:'partcraft',cap:'extrude',domain:'parts',label:'Extrude',press:'[data-cmd="extrude"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'cut.extrude',domain:'parts',label:'Cut extrude',press:'[data-cmd="cut-extrude"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'revolve',domain:'parts',label:'Revolve',press:'[data-cmd="revolve"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'hole',domain:'parts',label:'Hole',press:'[data-cmd="hole"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'fillet',domain:'parts',label:'Fillet',press:'[data-cmd="fillet"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'chamfer',domain:'parts',label:'Chamfer',press:'[data-cmd="chamfer"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'shell',domain:'parts',label:'Shell',press:'[data-cmd="shell"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'part.drawing',domain:'parts',label:'Drawing',press:'[data-cmd="drawing"]',ribbon:{tab:'parts',panel:'Drawing'}},
+  {block:'partcraft',cap:'gdt.fcf',domain:'parts',label:'Feature control frame',press:'[data-cmd="dr-fcf"]',ribbon:{tab:'parts',panel:'Drawing'}},
+  {block:'partcraft',cap:'assembly.new',domain:'parts',label:'New assembly',press:'[data-cmd="asm-new"]',ribbon:{tab:'parts',panel:'Assembly'}},
+  {block:'partcraft',cap:'assembly.joint',domain:'parts',label:'Joint',press:'[data-cmd="asm-joint"]',ribbon:{tab:'parts',panel:'Assembly'}},
+  {block:'partcraft',cap:'assembly.check',domain:'parts',label:'Check interference',press:'[data-cmd="asm-check"]',ribbon:{tab:'parts',panel:'Assembly'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -146,7 +162,8 @@ var HUB_MANIFESTS=[
    app's ribbon that opens its block's mode, its panels the block's tools (manifest lines with ribbon {tab: id}); rail,
    the left rail's tab that is the mode. A later app (CadCraft, PartCraft) adds its line. */
 var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:'civilcraft'},
-  {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'}];   /* __acad3dV338 */
+  {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'},   /* __acad3dV338 */
+  {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'}];   /* __acad3dV339 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the

@@ -1524,11 +1524,24 @@ body.a3d-tier-phone .a3d-kca .a3d-kca-bar{flex-wrap:wrap}
 body.a3d-tier-phone .a3d-kca .a3d-kca-bar .a3d-kca-status{order:9;flex-basis:100%}
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="cadcraft"]{display:none}
 body.a3d-ribbon .a3d-kca .a3d-kca-web{display:none}
+/* __acad3dV339: the Parts mode (parts/partcraft-app.js): PartCraft the same way */
+.a3d-review.a3d-pca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-pca .a3d-pca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-pca .a3d-pca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-pca .a3d-pca-name{align-self:center;margin-right:4px}
+.a3d-pca .a3d-pca-bar .a3d-pca-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-pca .a3d-rvw-status a{color:inherit}
+body.a3d-pcamode #a3d-dock,body.a3d-pcamode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-pca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+body.a3d-tier-phone .a3d-pca .a3d-pca-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-pca .a3d-pca-bar .a3d-pca-status{order:9;flex-basis:100%}
+body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="partcraft"]{display:none}
+body.a3d-ribbon .a3d-pca .a3d-pca-web{display:none}
 /* ---- V319: BimCraft's panels in the app's (bim/bim-mirror.js): the left panel's BIM tab and the right panel in the BIM
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 /* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
-#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
+#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
@@ -2277,6 +2290,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['BIMMODE',['BIMCRAFT','BIMAPP','PRODUCTION'],'bimcraft','BIM mode: production design and documentation (walls by type, curtain walls, stairs, families, phases, grids, sheets, schedules, clash, structure, MEP, energy); load our model into it as IFC and apply its model back'],   /* __acad3dV309; __acad3dV310: our own name */
     ['CIVIL',['CIVILMODE','CIVILCRAFT'],'civilcraft','Civil mode: alignments, profiles, corridors, grading, pipe and utility networks, survey adjustment, GIS and coordinate systems; send the site\'s ground to it as LandXML and bring its surfaces back'],   /* __acad3dV337 */
     ['CAD',['CADMODE','CADCRAFT','DRAFTING'],'cadcraft','CAD mode: DWG and DXF drafting (lines, polylines, dimensions, blocks, walls, constraints, sheets, plotting); send our model to it as a drawing and bring what is drawn back'],   /* __acad3dV338 */
+    ['PARTS',['PARTMODE','PARTCRAFT','PARTDESIGN'],'partcraft','Parts mode: mechanical parts and assemblies (sketches, features with history and parameters, joints, interference, GD&T drawings, CAM, sheet metal); send the selected solids to it and bring the part back in their place'],   /* __acad3dV339 */
     ['GLTFIN',['IMPORTGLTF','GLB','GLTF','IMPORTGLB'],'gltfin','Open a glTF or GLB model: its meshes as solids by material, on a layer named after the file, and kept in Assets as a block'],   /* __acad3dV195 */
     ['GLTFOUT',['EXPORTGLTF','EXPORTGLB'],'gltfout','Export the model shown as a .glb, an element a mesh under a node for its layer, for Blender, SketchUp, game engines and headsets'],
     ['EXPORTDWG',['DWGOUT','SAVEDWG'],'dwgout','Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg'],   /* __acad3dV252 */
@@ -43573,6 +43587,314 @@ function cadCraftAppTab(t,was){
   else if(D.open)cadCraftAppClose();
 }
 function cadCraftAppCommand(){bimShellSetTab(A3D_KCA.open?(A3D_KCA.prev||'browser'):'cadcraft');}
+/* partcraft-app.js -- V339: PARTS, the whole of PartCraft (getcadcraft/partcraft, Apache-2.0) inside the app, as the Civil
+   and CAD modes hold their sister apps (civil/civilcraft-app.js, cad/cadcraft-app.js). The owner, 2026-12-05 ("all as
+   recommended", docs/research/research-v336-gaps.md decision 8): PartCraft is the block for parts and assemblies (feature
+   history and parameters, an assembly solver, GD&T drawings, CAM, sheet metal, robot export, part FEM), in a domain of its
+   own, "parts"; the app's OpenCASCADE solids stay. Its browser edition 0.12.1 is committed, English only and under the
+   app's name (runtime/partcraft-app/0.12.1, tools/partcraft/copy_edition.py). It runs without cross-origin isolation (its
+   thread pool is used only when the page is isolated: pool.js), so GitHub Pages serves it as it is.
+   - Send part: the selected solids as a binary STL (millimetres, Z up: PartCraft's own STL axes, export.js zUp), opened by
+     PartCraft's own Open, whose mesh dialog is answered with its defaults (mm, Z up: drawing-export-ui.js importMesh).
+   - Bring back: PartCraft's part as its own STL writer writes it (window.partcraft.exportBytes('stl')), in place of the
+     solids that were sent and of what it brought before, in one step of Undo.
+   - A mode of the left rail, beside BIM, Civil and CAD; on a computer, a tab of the ribbon.
+   Over http(s) only: ES modules and import maps. research: docs/research/research-partcraft.md. */
+var PART_CRAFT_APP={version:'0.12.1',dir:'partcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/partcraft-app/0.12.1/index.html'};
+var A3D_PCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',sentIds:[],prev:'browser',ro:null,auto:true,selSig:'',partSig:''};
+
+/* ---- pure helpers (tests/unit/partcraft-app.test.mjs) ---- */
+function partCraftAppUrl(protocol,base){
+  var p=String(protocol||'');
+  if(p!=='http:'&&p!=='https:')return null;
+  return String(base)+PART_CRAFT_APP.dir+PART_CRAFT_APP.page;
+}
+function partCraftAppName(stem){
+  var s=String(stem||'').replace(/[\\\/:*?"<>|]+/g,' ').replace(/^\s+|\s+$/g,'');
+  return (s||'part')+'.stl';
+}
+/* a short signature of bytes or a text (its length and a 32-bit hash) */
+function partCraftAppSig(b){
+  var h=0,i,n,u;
+  if(b==null)return '';
+  if(typeof b==='string'){for(i=0;i<b.length;i++)h=(h*31+b.charCodeAt(i))|0;return b.length+':'+h;}
+  u=b instanceof Uint8Array?b:new Uint8Array(b.buffer||b,b.byteOffset||0,b.byteLength);
+  n=u.length;for(i=0;i<n;i++)h=(h*31+u[i])|0;
+  return n+':'+h;
+}
+/* our solids as one binary STL in PartCraft's axes: our metres, Y up (x, y, z) are its millimetres, Z up (x, -z, y);
+   items [{v, f, off}], faces of more than three corners as fans */
+function partCraftAppStl(items){
+  var T=[],i,j,k,it,f,dv,buf,o,p,q;
+  for(i=0;i<(items||[]).length;i++){
+    it=items[i];
+    for(j=0;j<it.f.length;j++){f=it.f[j];if(f.length<3)continue;for(k=2;k<f.length;k++)T.push([it.v[f[0]],it.v[f[k-1]],it.v[f[k]],it.off||[0,0,0]]);}
+  }
+  buf=new ArrayBuffer(84+50*T.length);dv=new DataView(buf);
+  dv.setUint32(80,T.length,true);
+  for(i=0;i<T.length;i++){
+    o=84+i*50+12;
+    for(j=0;j<3;j++){p=T[i][j];q=T[i][3];
+      dv.setFloat32(o+j*12,(p[0]+q[0])*1000,true);dv.setFloat32(o+j*12+4,-(p[2]+q[2])*1000,true);dv.setFloat32(o+j*12+8,(p[1]+q[1])*1000,true);}
+  }
+  return buf;
+}
+/* PartCraft's binary STL (millimetres, Z up) as our mesh (metres, Y up), its corners welded: {v, f} */
+function partCraftAppFromStl(buf){
+  var b=buf instanceof ArrayBuffer?buf:buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),dv,n,i,j,o,x,y,z,key,ix={},v=[],f=[],tri;
+  if(b.byteLength<84)return {v:v,f:f};
+  dv=new DataView(b);n=dv.getUint32(80,true);
+  if(84+n*50>b.byteLength)return {v:v,f:f};
+  for(i=0;i<n;i++){
+    tri=[];
+    for(j=0;j<3;j++){
+      o=84+i*50+12+j*12;x=dv.getFloat32(o,true)/1000;y=dv.getFloat32(o+8,true)/1000;z=-dv.getFloat32(o+4,true)/1000;
+      key=Math.round(x*1e6)+','+Math.round(y*1e6)+','+Math.round(z*1e6);
+      if(ix[key]===undefined){ix[key]=v.length;v.push([x,y,z]);}
+      tri.push(ix[key]);
+    }
+    if(tri[0]!==tri[1]&&tri[1]!==tri[2]&&tri[0]!==tri[2])f.push(tri);
+  }
+  return {v:v,f:f};
+}
+
+/* ---- the frame ---- */
+function partCraftAppWin(){var D=A3D_PCA,w=null;try{w=D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w;}
+function partCraftAppDoc(){var D=A3D_PCA,d=null;try{d=D.frame&&D.frame.contentDocument;}catch(e){d=null;}return d;}
+function partCraftAppPc(){var w=partCraftAppWin(),p=null;try{p=w&&w.partcraft;}catch(e){p=null;}return p||null;}
+function partCraftAppStatus(s){
+  var D=A3D_PCA,n=D.el&&D.el.querySelector('.a3d-pca-status'),h=document.getElementById('a3d-sthint');
+  if(n)n.textContent=s;
+  if(h&&D.open)h.textContent=String(s||'').slice(0,160);
+}
+function partCraftAppTheme(){
+  var sp=document.body.classList.contains('light-theme')?'paper':'model',doc=partCraftAppDoc();
+  try{window.localStorage.setItem(PART_CRAFT_APP.space,sp);}catch(eS){}
+  if(doc&&doc.documentElement)doc.documentElement.setAttribute('data-space',sp);
+}
+/* has PartCraft's part nothing of its own (no feature) */
+function partCraftAppEmpty(){
+  var p=partCraftAppPc();
+  try{return !(p&&p.part&&p.part.features&&p.part.features.length);}catch(e){return true;}
+}
+/* the part's mesh as PartCraft's STL writer writes it, or null when it has none */
+function partCraftAppPartStl(){
+  var p=partCraftAppPc();
+  try{return p&&p.regen&&p.regen.mesh?p.exportBytes('stl'):null;}catch(e){return null;}
+}
+/* the solids chosen to go: the selection's objects that have a mesh */
+function partCraftAppPicked(){
+  var ids=(A3D.selSet&&A3D.selSet.length?A3D.selSet:(A3D.sel?[A3D.sel]:[])),out=[];
+  A3D.objs.forEach(function(o){var m;if(!o||ids.indexOf(o.id)<0)return;m=meshOf(o);if(m&&m.v&&m.v.length&&m.f&&m.f.length)out.push({o:o,v:m.v,f:m.f,off:o.pos||[0,0,0]});});
+  return out;
+}
+function partCraftAppLoad(){
+  var D=A3D_PCA,url=partCraftAppUrl(window.location&&window.location.protocol,bimLbBase());
+  D.ready=false;D.st='loading';
+  try{if(!window.localStorage.getItem(PART_CRAFT_APP.hw))window.localStorage.setItem(PART_CRAFT_APP.hw,'off');}catch(eS){}
+  partCraftAppTheme();
+  D.frame.onload=function(){
+    var t0=Date.now(),wait=function(){
+      var p=partCraftAppPc();
+      if(p&&p.part&&p.exportBytes){D.ready=true;D.st='ready';partCraftAppTheme();partCraftAppIcons();partCraftAppEmbed();
+        partCraftAppStatus('Parts is open: its tools are on the ribbon\'s Parts tab. Selected solids come in by themselves; the part goes back in their place when you leave.');
+        partCraftAppSyncIn();bimRibCraft('parts',true);
+        try{var w=partCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_PCA.open)bimRibCraft('parts',true);},60);},true);
+          w.document.addEventListener('keyup',function(){if(A3D_PCA.open)bimRibCraft('parts',true);},true);}catch(eL){}
+        return;}
+      if(Date.now()-t0<60000)setTimeout(wait,200);else{D.st='failed';partCraftAppStatus('Parts did not start');}
+    };
+    wait();
+  };
+  D.frame.src=url;
+}
+function partCraftAppPress(sel){
+  var doc=partCraftAppDoc(),b=doc&&doc.querySelector(sel);
+  if(b){b.click();return true;}
+  return false;
+}
+/* the selected solids to PartCraft: an STL, opened by its own Open; its mesh dialog answered with its defaults (mm, Z up),
+   as a new part when it has none, added to it when it has */
+function partCraftAppSend(){
+  var D=A3D_PCA,w=partCraftAppWin(),doc=partCraftAppDoc(),inp=doc&&doc.querySelector('input[type="file"][data-file]'),L,name,dt,t0,was=partCraftAppEmpty();
+  if(!D.ready||!w||!inp){partCraftAppStatus('Parts is not open yet.');return Promise.resolve(0);}
+  L=partCraftAppPicked();
+  if(!L.length){partCraftAppStatus('Select one or more solids first: Send part opens them in Parts');return Promise.resolve(0);}
+  name=partCraftAppName(L.length===1?(L[0].o.name||bimFileStem()):bimFileStem());
+  try{dt=new w.DataTransfer();dt.items.add(new w.File([partCraftAppStl(L)],name,{type:'model/stl'}));inp.files=dt.files;}
+  catch(eF){partCraftAppStatus('Parts could not be given the solids: '+String(eF&&eF.message||eF));return Promise.resolve(0);}
+  partCraftAppStatus('Sending '+L.length+' solid'+(L.length===1?'':'s')+' to Parts...');
+  inp.dispatchEvent(new w.Event('change',{bubbles:true}));
+  t0=Date.now();
+  return new Promise(function(res){
+    var go=function(){
+      var dlg=doc.querySelector('[data-mesh-import]'),box=dlg&&dlg.closest('dialog,[role="dialog"]'),ok=box&&box.querySelector('.pc-btn.is-primary');
+      if(ok&&dlg.querySelector('[data-mesh-closed="1"]')){ok.click();setTimeout(function(){wait2();},50);return;}
+      if(ok&&dlg.querySelector('[data-mesh-closed="0"]')){ok.click();res('open');return;}
+      if(Date.now()-t0<30000)setTimeout(go,120);else res('late');
+    },wait2=function(){
+      var s=partCraftAppPartStl();
+      if(s&&!partCraftAppEmpty()){res('ok');return;}
+      if(Date.now()-t0<30000)setTimeout(wait2,150);else res('late');
+    };
+    go();
+  }).then(function(r){
+    if(r==='open'){partCraftAppStatus('Parts takes closed solids only: the selection is not closed');return 0;}
+    if(r!=='ok'){partCraftAppStatus('Parts did not open the solids in time');return 0;}
+    var ids=L.map(function(x){return x.o.id;});
+    D.sent=name;D.sentIds=was?ids:D.sentIds.concat(ids.filter(function(i){return D.sentIds.indexOf(i)<0;}));   /* added to a part: both go back as one */
+    D.selSig=partCraftAppSig(ids.join(','));D.partSig=partCraftAppSig(partCraftAppPartStl());
+    partCraftAppStatus('In Parts: '+L.length+' solid'+(L.length===1?'':'s')+' from '+name);
+    hubEmit('model.changed',{block:'partcraft',what:'solids sent'});
+    return L.length;
+  });
+}
+/* PartCraft's part into our model, in one step of Undo: in place of the solids sent and of what it brought before */
+function partCraftAppBring(){
+  var D=A3D_PCA,stl=partCraftAppPartStl(),m,gone,o,lyr;
+  if(!D.ready||!stl){partCraftAppStatus('There is no part in Parts to bring.');return Promise.resolve(null);}
+  if(partCraftAppSig(stl)===D.partSig){partCraftAppStatus('Nothing new from Parts: change the part there first');return Promise.resolve(null);}
+  m=partCraftAppFromStl(stl);
+  if(!m.f.length){partCraftAppStatus('The part has no triangles to bring');return Promise.resolve(null);}
+  gone=A3D.objs.filter(function(x){return x&&(x.fromPart||D.sentIds.indexOf(x.id)>=0);}).map(function(x){return x.id;});
+  pushUndo();
+  lyr=addLayer('Parts','#9db4c8');
+  o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:String((partCraftAppPc().part||{}).name||'Part'),col:'#9db4c8',pos:[0,0,0],mesh:m,layer:lyr.id,fromPart:true};
+  A3D.objs=A3D.objs.filter(function(x){return gone.indexOf(x.id)<0;});
+  A3D.objs.push(o);
+  D.sentIds=[o.id];D.partSig=partCraftAppSig(stl);
+  refreshTree();refreshLayers();paint();saveSoon();
+  partCraftAppStatus('In our model: the part, '+m.f.length+' triangles'+(gone.length?', in place of '+gone.length+' solid'+(gone.length===1?'':'s'):''));
+  hubEmit('model.changed',{block:'partcraft',what:'part brought',ids:[o.id]});
+  return Promise.resolve({id:o.id,triangles:m.f.length,replaced:gone.length});
+}
+/* the two models keep in step by themselves: shown, Parts gets the selected solids when the selection changed and Parts has
+   no part of its own; left, a part that changed comes back */
+function partCraftAppSyncIn(){
+  var D=A3D_PCA,L;
+  if(!D.auto||!D.ready)return false;
+  L=partCraftAppPicked();
+  if(!L.length||partCraftAppSig(L.map(function(x){return x.o.id;}).join(','))===D.selSig)return false;
+  if(partCraftAppEmpty()){partCraftAppSend();return true;}
+  partCraftAppStatus('Other solids are selected: Send part adds them to the part in Parts');
+  return false;
+}
+function partCraftAppSyncOut(){
+  var D=A3D_PCA,stl;
+  if(!D.auto||!D.ready)return Promise.resolve(null);
+  stl=partCraftAppPartStl();
+  if(!stl||partCraftAppSig(stl)===D.partSig)return Promise.resolve(null);
+  return partCraftAppBring();
+}
+/* PartCraft's own toolbar as the ribbon's Parts tab, read from its page each time (as Civil's and CAD's) */
+function partCraftAppModel(){
+  var doc=partCraftAppDoc(),out=[];
+  if(!A3D_PCA.ready||!doc||!doc.querySelector('.pc-tools'))return null;
+  [].slice.call(doc.querySelectorAll('.pc-tools .pc-tool-group')).forEach(function(g){
+    var p={title:g.getAttribute('aria-label')||'',big:[],small:[]},seen={};
+    if(g.hidden||g.closest('[hidden]'))return;
+    var one=function(b,big){
+      var cmd=b.getAttribute('data-cmd'),ic=b.querySelector('i.bi'),kb=b.querySelector('kbd'),c=(b.querySelector('span')||b).cloneNode(true),lab;
+      [].slice.call(c.querySelectorAll('kbd')).forEach(function(k){k.parentNode.removeChild(k);});
+      lab=c.textContent.replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+      if(!cmd||seen[cmd])return;
+      seen[cmd]=1;
+      (big?p.big:p.small).push({id:cmd,label:lab||b.getAttribute('title')||cmd,title:(b.getAttribute('title')||lab)+(kb?' ('+kb.textContent+')':''),icon:ic?ic.outerHTML:'',
+        off:b.disabled||b.getAttribute('aria-disabled')==='true',on:b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-checked')==='true'});
+    };
+    [].slice.call(g.querySelectorAll('.pc-tool-row > button.pc-tool[data-cmd]')).forEach(function(b){one(b,true);});
+    [].slice.call(g.querySelectorAll('[role^="menuitem"][data-cmd]')).forEach(function(b){one(b,false);});
+    if(p.big.length||p.small.length)out.push(p);
+  });
+  return out;
+}
+function partCraftAppCmd(cmd){
+  return partCraftAppPress('.pc-tools [data-cmd="'+String(cmd).replace(/"/g,'')+'"]');
+}
+function partCraftAppEmbed(){
+  var doc=partCraftAppDoc(),st;
+  if(!doc||!doc.documentElement)return;
+  if(!doc.getElementById('a3d-embed-css')){st=doc.createElement('style');st.id='a3d-embed-css';st.textContent='html.a3d-embedded .pc-tools{display:none!important}';doc.head.appendChild(st);}
+  doc.documentElement.classList.toggle('a3d-embedded',document.body.classList.contains('a3d-ribbon'));
+}
+function partCraftAppIcons(){
+  var w=partCraftAppWin(),l;
+  if(document.getElementById('a3d-bi-css')||!w||!/^https?:/.test(String(w.location&&w.location.protocol)))return;
+  l=document.createElement('link');l.id='a3d-bi-css';l.rel='stylesheet';
+  l.href=new URL('assets/vendor/bootstrap-icons/1.13.2/bootstrap-icons.min.css',w.location.href).href;
+  document.head.appendChild(l);
+}
+function partCraftAppHtml(web){
+  if(!web)return '<div class="a3d-rvw-bar a3d-pca-bar" role="toolbar" aria-label="Parts"><strong class="a3d-pca-name">Parts</strong>'+
+    '<span class="a3d-rvw-status a3d-pca-status" aria-live="polite">Parts runs in the web version of this app (GitHub Pages, or any web server), not in a file opened from this computer: '+
+    'its code is ES modules, which a browser does not load from a file. <a href="'+PART_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open Parts in the web version</a>.</span>'+
+    '<button type="button" data-pca="close">Back</button></div>';
+  return '<div class="a3d-rvw-bar a3d-pca-bar a3d-pca-web" role="toolbar" aria-label="Parts"><strong class="a3d-pca-name">Parts</strong>'+
+    '<button type="button" data-pca="send" title="Open the selected solids in Parts">Send part</button>'+
+    '<button type="button" data-pca="bring" title="Bring the part into our model, in place of the solids sent">Bring back</button>'+
+    '<span class="a3d-rvw-status a3d-pca-status" aria-live="polite">Loading Parts...</span>'+
+    '<button type="button" data-pca="help">Help</button><button type="button" data-pca="settings">Settings</button>'+
+    '<button type="button" data-pca="close">Back</button></div><iframe class="a3d-pca-frame" title="Parts"></iframe>';
+}
+function partCraftAppAct(a){
+  if(a==='close')bimShellSetTab(A3D_PCA.prev||'browser');
+  else if(a==='send')return partCraftAppSend();
+  else if(a==='bring')return partCraftAppBring();
+  else if(a==='help')return partCraftAppPress('[data-help-open]');
+  else if(a==='settings')return partCraftAppPress('[data-settings-open]');
+  return null;
+}
+function partCraftAppFit(){
+  var D=A3D_PCA,c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!D.el||!D.open||!v)return false;
+  r=v.getBoundingClientRect();
+  if(!(r.width>0&&r.height>0))return false;
+  D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
+  D.el.style.right='auto';D.el.style.bottom='auto';
+  if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_PCA.open)partCraftAppFit();});D.ro.observe(v);}
+  return true;
+}
+function partCraftAppOpen(){
+  var D=A3D_PCA,web=!!partCraftAppUrl(window.location&&window.location.protocol,'x'),sh=document.getElementById('a3d-shell'),el;
+  document.body.classList.add('a3d-pcamode');
+  D.open=true;
+  if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(partCraftAppFit,260);}
+  hubEmit('mode.changed',{mode:'parts'});
+  bimRibCraft('parts',true);
+  if(D.el){D.el.style.display='';partCraftAppTheme();partCraftAppFit();partCraftAppSyncIn();return Promise.resolve(true);}
+  el=document.createElement('div');
+  el.className='a3d-review a3d-pca';el.setAttribute('role','dialog');el.setAttribute('aria-label','Parts');
+  el.innerHTML=partCraftAppHtml(web);
+  document.body.appendChild(el);
+  D.el=el;
+  el.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-pca]'),a=b&&b.getAttribute('data-pca');
+    if(a)partCraftAppAct(a);
+  });
+  if(!web)return Promise.resolve(false);
+  D.frame=el.querySelector('iframe');
+  partCraftAppFit();
+  window.addEventListener('resize',partCraftAppFit);
+  partCraftAppLoad();
+  return Promise.resolve(true);
+}
+function partCraftAppClose(){
+  var D=A3D_PCA;
+  if(!D.el)return;
+  partCraftAppSyncOut();
+  if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
+  D.open=false;
+  document.body.classList.remove('a3d-pcamode');
+  hubEmit('mode.changed',{mode:'design'});
+  bimRibCraft('parts',false);
+}
+function partCraftAppTab(t,was){
+  var D=A3D_PCA;
+  if(t==='partcraft'){if(was&&was!=='partcraft')D.prev=was;if(!D.open)partCraftAppOpen();}
+  else if(D.open)partCraftAppClose();
+}
+function partCraftAppCommand(){bimShellSetTab(A3D_PCA.open?(A3D_PCA.prev||'browser'):'partcraft');}
 /* bim-mirror.js -- V319: one left panel and one right panel for both modes. The owner, 2026-11-29, on the BIM mode's
    panels: "The same thing in the normal mode this is duplicate"; "why this is separate from our main app? we also have a
    separate prop right pane too? why cant they merge with us". In the BIM mode the app's own left panel (the rail's BIM tab)
@@ -61854,6 +62176,7 @@ function bimPfmMetrics(noi, cost, cap) {
     {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BIM mode: production design beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
     {sel:'.a3d-railbtn[data-tab="civilcraft"]',why:'Civil mode: civil design (alignments, corridors, grading, pipes, survey, GIS) beside the rail; another tab leaves it, its session kept'},   /* __acad3dV337 */
     {sel:'.a3d-railbtn[data-tab="cadcraft"]',why:'CAD mode: DWG and DXF drafting beside the rail; another tab leaves it, its session kept'},   /* __acad3dV338 */
+    {sel:'.a3d-railbtn[data-tab="partcraft"]',why:'Parts mode: parts and assemblies beside the rail; another tab leaves it, its session kept'},   /* __acad3dV339 */
     {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
@@ -62408,6 +62731,7 @@ function bimPfmMetrics(noi, cost, cap) {
     /* __acad3dV309: a building with a gable and its floors, the BimCraft mode */
     bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
     /* __acad3dV337: a road curving between its edges over contours, the Civil mode */
+    partcraft:'<circle cx="9" cy="9" r="3"/><path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16M4 4l1.8 1.8M12.2 12.2L14 14M4 14l1.8-1.8M12.2 5.8L14 4"/>',   /* __acad3dV339 */
     cadcraft:'<path d="M3 15L15 3"/><path d="M3 15h12M3 15V3"/><circle cx="11" cy="7" r="2.5"/>',   /* __acad3dV338 */
     civilcraft:'<path d="M4 16c0-5 4-6 5-9s0-5 0-5"/><path d="M9.5 16c0-4 3.5-5 4.5-8.5"/><path d="M2 6.5c2-1 4-1 5.5 0M11.5 4.5c1.5-.8 3-.8 4.5 0" stroke-dasharray="1.6 1.4"/>',
     /* __acad3dV158: a pin on a site outline, the Site analysis tab */
@@ -62748,6 +63072,7 @@ function bimPfmMetrics(noi, cost, cap) {
     bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
     civilCraftAppTab(t,was);   /* __acad3dV337: CivilCraft too */
     cadCraftAppTab(t,was);   /* __acad3dV338: and CadCraft */
+    partCraftAppTab(t,was);   /* __acad3dV339: and PartCraft */
     return true;
   }
   function bimBuildShell(){
@@ -62774,6 +63099,8 @@ function bimPfmMetrics(noi, cost, cap) {
       bimRailIcon('civilcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="cadcraft" data-short="CAD" title="CAD: DWG and DXF drafting, dimensions, blocks, sheets and plotting" aria-label="CAD">'+   /* __acad3dV338 */
       bimRailIcon('cadcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="partcraft" data-short="Parts" title="Parts: mechanical parts and assemblies (feature history, parameters, joints, GD&amp;T drawings, CAM, sheet metal)" aria-label="Parts">'+   /* __acad3dV339 */
+      bimRailIcon('partcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+
@@ -75972,7 +76299,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribui],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribui],[data-ribdrop]');
     if(!t)return;
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -75988,6 +76315,8 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribciv')){civilCraftAppCmd(t.getAttribute('data-ribciv'));setTimeout(bimRibRender,80);}
     if(t.hasAttribute('data-ribkca'))cadCraftAppAct(t.getAttribute('data-ribkca'));   /* __acad3dV338 */
     if(t.hasAttribute('data-ribcad')){cadCraftAppCmd(t.getAttribute('data-ribcad'));setTimeout(bimRibRender,80);}
+    if(t.hasAttribute('data-ribpca'))partCraftAppAct(t.getAttribute('data-ribpca'));   /* __acad3dV339 */
+    if(t.hasAttribute('data-ribpart')){partCraftAppCmd(t.getAttribute('data-ribpart'));setTimeout(bimRibRender,80);}
   });
   return el;
 }
@@ -75996,7 +76325,7 @@ function bimRibTab(id){
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
-  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(was.id==='cad'?A3D_KCA.prev:A3D_CCA.prev));bimRibRender();return;}
+  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(was.id==='cad'?A3D_KCA.prev:was.id==='parts'?A3D_PCA.prev:A3D_CCA.prev));bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
@@ -76037,6 +76366,13 @@ function bimRibRender(){
     end=bimRibTool({id:'send',label:'Send drawing',title:'Open our model in CAD as a drawing (in a tab of its own)'},false,'data-ribkca')+
       bimRibTool({id:'bring',label:'Bring back',title:'Bring what was drawn or changed in CAD into our model (in place of what it brought before)'},false,'data-ribkca')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribkca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribkca');
+  }
+  if(A3D_RIB.tab==='parts'){   /* __acad3dV339: PartCraft's own toolbar, the same way */
+    var prt=partCraftAppModel();
+    if(prt){model.forEach(function(t){if(t.id==='parts')t.panels=prt;});attr='data-ribpart';}
+    end=bimRibTool({id:'send',label:'Send part',title:'Open the selected solids in Parts'},false,'data-ribpca')+
+      bimRibTool({id:'bring',label:'Bring back',title:'Bring the part into our model, in place of the solids sent'},false,'data-ribpca')+
+      end+bimRibTool({id:'help',label:'Help'},false,'data-ribpca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribpca');
   }
   if(A3D_RIB.tab==='civil'){   /* __acad3dV337c: CivilCraft's own toolbar, every tool of it, once it is open (until then the hub's list); its two moves at the row's end */
     if(civ){model.forEach(function(t){if(t.id==='civil')t.panels=civ;});attr='data-ribciv';}
@@ -76436,7 +76772,7 @@ function bimUiMenu(anchor){
 }
 
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -76575,6 +76911,22 @@ var HUB_MANIFESTS=[
   {block:'cadcraft',cap:'leader',domain:'cad',label:'Leader',press:'[data-cmd="MLEADER"]',ribbon:{tab:'cad',panel:'Annotate'}},
   {block:'cadcraft',cap:'block.insert',domain:'cad',label:'Insert block',press:'[data-cmd="INSERT"]',ribbon:{tab:'cad',panel:'Blocks'}},
   {block:'cadcraft',cap:'sheet.new',domain:'cad',label:'New sheet',press:'[data-cmd="LAYOUT"]',ribbon:{tab:'cad',panel:'Sheets'}},
+  /* __acad3dV339: PartCraft, the block for parts and assemblies (parts/partcraft-app.js), in a domain of its own */
+  {block:'partcraft',cap:'part.new',domain:'parts',label:'New part',press:'[data-cmd="new"]',ribbon:{tab:'parts',panel:'File'}},
+  {block:'partcraft',cap:'part.open',domain:'parts',label:'Open part',press:'[data-cmd="open"]',ribbon:{tab:'parts',panel:'File'}},
+  {block:'partcraft',cap:'sketch',domain:'parts',label:'Sketch',press:'[data-cmd="sketch"]',ribbon:{tab:'parts',panel:'Sketch'}},
+  {block:'partcraft',cap:'extrude',domain:'parts',label:'Extrude',press:'[data-cmd="extrude"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'cut.extrude',domain:'parts',label:'Cut extrude',press:'[data-cmd="cut-extrude"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'revolve',domain:'parts',label:'Revolve',press:'[data-cmd="revolve"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'hole',domain:'parts',label:'Hole',press:'[data-cmd="hole"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'fillet',domain:'parts',label:'Fillet',press:'[data-cmd="fillet"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'chamfer',domain:'parts',label:'Chamfer',press:'[data-cmd="chamfer"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'shell',domain:'parts',label:'Shell',press:'[data-cmd="shell"]',ribbon:{tab:'parts',panel:'Features'}},
+  {block:'partcraft',cap:'part.drawing',domain:'parts',label:'Drawing',press:'[data-cmd="drawing"]',ribbon:{tab:'parts',panel:'Drawing'}},
+  {block:'partcraft',cap:'gdt.fcf',domain:'parts',label:'Feature control frame',press:'[data-cmd="dr-fcf"]',ribbon:{tab:'parts',panel:'Drawing'}},
+  {block:'partcraft',cap:'assembly.new',domain:'parts',label:'New assembly',press:'[data-cmd="asm-new"]',ribbon:{tab:'parts',panel:'Assembly'}},
+  {block:'partcraft',cap:'assembly.joint',domain:'parts',label:'Joint',press:'[data-cmd="asm-joint"]',ribbon:{tab:'parts',panel:'Assembly'}},
+  {block:'partcraft',cap:'assembly.check',domain:'parts',label:'Check interference',press:'[data-cmd="asm-check"]',ribbon:{tab:'parts',panel:'Assembly'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -76583,7 +76935,8 @@ var HUB_MANIFESTS=[
    app's ribbon that opens its block's mode, its panels the block's tools (manifest lines with ribbon {tab: id}); rail,
    the left rail's tab that is the mode. A later app (CadCraft, PartCraft) adds its line. */
 var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:'civilcraft'},
-  {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'}];   /* __acad3dV338 */
+  {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'},   /* __acad3dV338 */
+  {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'}];   /* __acad3dV339 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
@@ -76689,6 +77042,7 @@ function hubDomain(){
   if(typeof A3D_BCA!=='undefined'&&A3D_BCA.open)return 'building';
   if(typeof A3D_CCA!=='undefined'&&A3D_CCA.open)return 'civil';   /* __acad3dV337 */
   if(typeof A3D_KCA!=='undefined'&&A3D_KCA.open)return 'cad';   /* __acad3dV338 */
+  if(typeof A3D_PCA!=='undefined'&&A3D_PCA.open)return 'parts';   /* __acad3dV339 */
   return 'site';
 }
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
@@ -76715,6 +77069,7 @@ function hubRun(cap,domain){
 function hubCraftApi(block){
   if(block==='civilcraft')return {st:A3D_CCA,press:civilCraftAppPress,url:civilCraftAppUrl,rail:'civilcraft',name:'Civil'};
   if(block==='cadcraft')return {st:A3D_KCA,press:cadCraftAppPress,url:cadCraftAppUrl,rail:'cadcraft',name:'CAD'};
+  if(block==='partcraft')return {st:A3D_PCA,press:partCraftAppPress,url:partCraftAppUrl,rail:'partcraft',name:'Parts'};
   return null;
 }
 function hubCraftPress(block,sel){
@@ -78722,6 +79077,7 @@ function hubEmit(ev,data){
     bimcraft:function(){bimCraftAppCommand();},   /* __acad3dV309 */
     civilcraft:function(){civilCraftAppCommand();},   /* __acad3dV337 */
     cadcraft:function(){cadCraftAppCommand();},   /* __acad3dV338 */
+    partcraft:function(){partCraftAppCommand();},   /* __acad3dV339 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
     ifcout:function(){bimIfcExport();},
@@ -79890,6 +80246,10 @@ function bimSdkSnapshot(state, fields) {
   /* __acad3dV338: CadCraft whole (cad/cadcraft-app.js) */
   window.__acad3dV338='cadcraft,edition,dxf';
   window.__a3dCadCraft={state:function(){return A3D_KCA;},send:cadCraftAppSend,bring:cadCraftAppBring,act:cadCraftAppAct};
+  /* __acad3dV339: PartCraft whole (parts/partcraft-app.js) */
+  window.__acad3dV339='partcraft,edition,stl';
+  window.__a3dPartCraft={state:function(){return A3D_PCA;},send:partCraftAppSend,bring:partCraftAppBring,act:partCraftAppAct,
+    select:function(ids){A3D.selSet=(ids||[]).slice();A3D.sel=A3D.selSet[0]||null;return A3D.selSet.length;}};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

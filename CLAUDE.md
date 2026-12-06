@@ -15,7 +15,7 @@ suites are in `tests/e2e/`.
     docs/            the user guide (built *.html, its src/ and data/), published on Pages
     docs/dev/        PIPELINE.md, CLAUDE_INSTRUCTIONS.md, the engineering log canvas_v10_STATUS.md
     docs/research/   each phase's research note, plans, experiments
-    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-dwg (V252; refreshed from CadCraft, V338), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), CivilCraft's (V337), CadCraft's (V338), pinned
+    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-dwg (V252; refreshed from CadCraft, V338), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), CivilCraft's (V337), CadCraft's (V338), PartCraft's (V339), pinned
     vendor/          third-party sources the vendored builds come from
     canvas_v10.html  the build output (committed: Pages and offline use)
 
@@ -146,6 +146,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
     src/js/engine/civil/                the Civil mode: CivilCraft's browser edition in a frame, LandXML both ways (V337)
     src/js/engine/cad/                  the CAD mode: CadCraft's browser edition in a frame, DXF both ways (V338)
+    src/js/engine/parts/                the Parts mode: PartCraft's browser edition in a frame, STL both ways (V339)
     src/js/engine/structure/            member sections, schedules, the PennDOT input writer (analysis is BimCraft's, V333)
     src/js/engine/annotation/           dimensions, annotation overlay, picking, grips
     src/js/engine/layers/               layer manager, rules, panel, plot-by-layer
@@ -227,7 +228,8 @@ An open-source library may ship in the app when all of these hold:
 
 - **License:** compatible with distributing this Apache-2.0 repository: MIT, BSD, ISC, Apache-2.0,
   MPL-2.0, zlib (the owner, 2026-11-28: pako inside That Open), OFL-1.1 for fonts, the Unlicense, PSF-2.0
-  (the owner, 2026-11-28: inside BimCraft's browser edition, V309), or LGPL kept as its own replaceable file. GPL or AGPL only as a separate program (the
+  (the owner, 2026-11-28: inside BimCraft's browser edition, V309), h5wasm's NIST statement with HDF5's BSD-style licence
+  (the owner, 2026-12-05, by name: inside PartCraft's browser edition, V339), or LGPL kept as its own replaceable file. GPL or AGPL only as a separate program (the
   owner, 2026-11-13, `docs/research/research-ifcopenshell-app.md` D1): its own unchanged file under
   `runtime/`, run only inside the Python worker, reached only by messages, never joined into the app's
   own code or `canvas_v10.html`; the app must work without it (Ladybug, AGPL; IfcOpenShell's wheel was
