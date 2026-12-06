@@ -6,8 +6,8 @@
 // runtime/cc-dwg/<rev>/. runtime/MANIFEST.json pins every file by size and SHA-256 (tools/check_runtime.py); this
 // script writes their entries, so the manifest cannot fall behind the files.
 //
-// It uses the esbuild that tools/ifc pins (one build tool, one version):
-//   cd tools/ifc && npm ci --ignore-scripts
+// It uses the esbuild that tools/thatopen pins (one build tool, one version):
+//   cd tools/thatopen && npm ci --ignore-scripts
 //   node tools/dwg/build_dwg.mjs            writes the bundle, the licence and the manifest's entries
 //   node tools/dwg/build_dwg.mjs --check    builds in memory and fails when the committed bundle differs
 import fs from 'node:fs';
@@ -16,11 +16,13 @@ import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
-const REV = 'e36a94d';
+// V338: refreshed from CadCraft's browser edition 0.12.1 (its assets/apps/cadcraft/0.12.1/dwg/, the same library with a newer
+// write side, docs/research/research-cadcraft.md); index.js and civil.js stay BimCraft's e36a94d (CadCraft ships neither)
+const REV = 'cadcraft-v0.12.1';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..', '..');
-const mod = path.join(root, 'tools', 'ifc', 'node_modules');
-if (!fs.existsSync(path.join(mod, 'esbuild'))) { console.error('Run npm ci --ignore-scripts in tools/ifc first'); process.exit(2); }
+const mod = path.join(root, 'tools', 'thatopen', 'node_modules');   // V338: tools/ifc went with V334; tools/thatopen pins the same esbuild
+if (!fs.existsSync(path.join(mod, 'esbuild'))) { console.error('Run npm ci --ignore-scripts in tools/thatopen first'); process.exit(2); }
 const esbuild = createRequire(path.join(mod, 'x.js'))('esbuild');
 const read = (p) => fs.readFileSync(p, 'utf8');
 const ebver = JSON.parse(read(path.join(mod, 'esbuild', 'package.json'))).version;
@@ -33,8 +35,8 @@ const r = await esbuild.build({
   minify: true, legalComments: 'none', charset: 'ascii', write: false, logLevel: 'warning'
 });
 const banner =
-  '/* __acad3dV252: cc-dwg, the DWG library of BimCraft (github.com/getcadcraft/bimcraft @ ' + REV + ', tests/lib/dwg,\n' +
-  '   Apache-2.0, Copyright 2026 The Data Design Group, Inc.; see NOTICE), every file unchanged, bundled into one classic\n' +
+  '/* __acad3dV252: cc-dwg, the DWG library of BimCraft and CadCraft (github.com/getcadcraft/cadcraft @ ' + REV + ', dwg/,\n' +
+  '   Apache-2.0, Copyright 2026 The Data Design Group, Inc.; see NOTICE, V338), every file unchanged, bundled into one classic\n' +
   '   script by esbuild ' + ebver + ' (tools/dwg/build_dwg.mjs). Its only global is BIMDWG. The licence is beside this file. */\n';
 const text = banner + r.outputFiles[0].text;
 const dir = path.join(root, 'runtime', 'cc-dwg', REV);
@@ -59,7 +61,7 @@ const entry = (rel, from, licence) => {
   const b = fs.readFileSync(path.join(root, 'runtime', rel));
   return { path: rel, bytes: b.length, sha256: sha(b), from, licence };
 };
-const base = 'cc-dwg/' + REV + '/', up = 'getcadcraft/bimcraft@' + REV;
+const base = 'cc-dwg/' + REV + '/', up = 'getcadcraft/cadcraft@' + REV + ' (its browser edition\'s dwg/; index.js from getcadcraft/bimcraft@e36a94d)';
 const mine = [
   entry(base + 'LICENSE', up + ', LICENSE', 'Apache-2.0 (cc-dwg)'),
   entry(base + 'NOTICE', up + ', NOTICE', 'Apache-2.0 (cc-dwg)'),

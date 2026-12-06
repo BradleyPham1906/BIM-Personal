@@ -6,7 +6,7 @@
  * Turns the version-neutral model (docs/DWG-LIB-SPEC.md) into DWG objects and lays them out for
  * AC1015 (R2000), AC1018 (R2004), AC1021 (R2007), AC1024 (R2010), AC1027 (R2013) or AC1032 (R2018).
  * Written from the ODA "Open Design Specification for .dwg files" v5.4.1 (ch. 3–10, 20–27) and our own
- * CivilCraft/CadCraft R2000 writer; see objects-write.js and container-write.js for the details and the
+ * CivilCraft/World BIM Platform R2000 writer; see objects-write.js and container-write.js for the details and the
  * "Spec gap:" notes.
  *
  * Handles are renumbered: every object gets a fresh handle in the order it is written (controls and tables,
@@ -20,6 +20,7 @@
  * UTF-16; before that ANSI_1252 with \U+XXXX for anything outside it.
  */
 import { msg } from './messages.js';
+import { VERSION_NUM } from './header-vars.js';
 import { encode1252, atLeast, cleanText } from './bits-write.js';
 import { encodeObject, encodeEarly, encodeHeader, encodeClasses, CLASSED, julian } from './objects-write.js';
 import { ObjectStore } from './object-store.js';
@@ -170,6 +171,8 @@ export function writeDwg(model = {}, opts = {}) {
   // ---------------------------------------------------------------- layers
   const xrefBlockNames = new Set((model.blocks || []).filter((b) => (b.flags & 4) && b.name).map((b) => String(b.name).toUpperCase()));   // links kept as links
   const layers = [];
+  const psHandles = new Map();   // ORS3.2: a named plot style a layer uses → its placeholder in the plot style dictionary
+  const psNamed = (n) => { if (!psHandles.has(n)) psHandles.set(n, next()); return psHandles.get(n); };
   const layerByName = new Map();                   // original name → record
   const layerByNew = new Map();                    // written name → record
   const addLayer = (l) => {
@@ -197,7 +200,7 @@ export function writeDwg(model = {}, opts = {}) {
     mapSrc(l.handle, h);
     const rec = { t: 'LAYER', h, owner: H.layerCtl, name, color, off, frozen: !!l.frozen, locked: !!l.locked, plot: l.plot !== false, frozenNew: !!l.frozenInNewViewports, ...(dep ? { xdep: true, xrefOf } : {}),
       lwIndex: l.lineweight === undefined ? 31 : lwIndex(l.lineweight), ltype: ltypeRef(l.linetype).h || (srcMap.get(hexKey(l.linetype))) || H.ltContinuous,
-      plotstyle: H.plotStyleNormal };
+      plotstyle: l.plotStyleName ? psNamed(l.plotStyleName) : H.plotStyleNormal };   // ORS3.2: a layer's named plot style
     layers.push(rec); layerByName.set(orig, rec); layerByNew.set(name, rec);
     report.layers.push({ name, color: color.rgb !== undefined ? color : color.index });
     return rec;
@@ -261,7 +264,7 @@ export function writeDwg(model = {}, opts = {}) {
     && v.upperRight.x > v.lowerLeft.x && v.upperRight.y > v.lowerLeft.y);
   // (one record with its own view twist — a turned view, 0.5 DR.8 — is written as given too)
   const actives = actIn.length >= 2 && actIn.length <= 4 ? actIn.map((v, i) => ({ v, h: i ? next() : H.vport }))
-    : actIn.length === 1 && num(actIn[0].twist) ? [{ v: actIn[0], h: H.vport }] : [{ v: null, h: H.vport }];
+    : actIn.length === 1 && (num(actIn[0].twist) || actIn[0].asGiven) ? [{ v: actIn[0], h: H.vport }] : [{ v: null, h: H.vport }];   // ORS2.13: asGiven = the view on screen when it was saved (cadcraft's viewstate.js)
 
   // ---------------------------------------------------------------- blocks (records + their entities)
   const blocksIn = Array.isArray(model.blocks) ? model.blocks.slice() : [];
@@ -697,10 +700,16 @@ export function writeDwg(model = {}, opts = {}) {
   // ---------------------------------------------------------------- records for the fixed objects
   const classes = [];
   const classNums = new Map();
+  // FX (sg-2166, AutoCAD 2024 "Drawing file is not valid"): the type number AutoCAD itself gives these objects. In every AutoCAD sample
+  // (testfiles/dwg-samples, R2000 … R2018) an XRECORD is type 79 in every version, and from R2004 on ACDBPLACEHOLDER is 80 and LAYOUT 82 —
+  // their classes are still listed (with their counts) but no object uses the class number. Writing them through a class number (500+)
+  // was a file only lenient readers (the ODA File Converter, ours) take; the ODA File Converter itself saves them as 79 / 80 / 82.
+  const FIXED_TYPE = { XRECORD: 79, ...(VERSION_NUM[version] >= 18 ? { PLACEHOLDER: 80, LAYOUT: 82 } : {}) };
   const classNum = (t) => {
+    if (t === 'XRECORD') return FIXED_TYPE.XRECORD;   // not a class in AutoCAD's files
     if (!classNums.has(t)) { const c = { ...CLASSED[t], num: 500 + classes.length, count: 0 }; classes.push(c); classNums.set(t, c.num); }
     const c = classes.find((x) => x.num === classNums.get(t)); c.count++;
-    return classNums.get(t);
+    return FIXED_TYPE[t] ?? classNums.get(t);
   };
   // fix block names now that paper spaces are settled
   for (const B of blocks) blockByName.set(B.name.toUpperCase(), B);
@@ -746,8 +755,9 @@ export function writeDwg(model = {}, opts = {}) {
   // every AutoCAD file has the (empty) page setups dictionary, and the header names it (DICTIONARY_PLOTSETTINGS); it was left 0
   push({ t: 'DICTIONARY', h: H.plotSettingsDict, owner: H.nod, reactors: [H.nod], items: [] });
   push({ t: 'DICTIONARY', h: H.mlsDict, owner: H.nod, reactors: [H.nod], items: [['Standard', H.mlstyle]] });
-  push({ t: 'DICTIONARYWDFLT', h: H.plotStyleDict, owner: H.nod, reactors: [H.nod], items: [['Normal', H.plotStyleNormal]], defaultEntry: H.plotStyleNormal });
+  push({ t: 'DICTIONARYWDFLT', h: H.plotStyleDict, owner: H.nod, reactors: [H.nod], items: [['Normal', H.plotStyleNormal], ...[...psHandles]], defaultEntry: H.plotStyleNormal });
   push({ t: 'PLACEHOLDER', h: H.plotStyleNormal, owner: H.plotStyleDict, reactors: [H.plotStyleDict] });
+  for (const [, ph] of psHandles) push({ t: 'PLACEHOLDER', h: ph, owner: H.plotStyleDict, reactors: [H.plotStyleDict] });   // ORS3.2
   push({ t: 'MLINESTYLE', h: H.mlstyle, owner: H.mlsDict, reactors: [H.mlsDict], name: 'Standard', ltByLayer: H.ltByLayer });
   // linetypes
   push({ t: 'LTYPE', h: H.ltByBlock, owner: H.ltypeCtl, name: 'ByBlock', elements: [] });
@@ -831,6 +841,11 @@ export function writeDwg(model = {}, opts = {}) {
   for (const r of recs) {
     if (!r.eed) continue;
     r.eed = r.eed.filter((blk) => {
+      // perf-finish-11 (PERF.30): a block with no handle in it keeps its items as they are (it was copied pair by pair for every entity:
+      // about a gigabyte of arrays at a million entities that carry xdata); one with a handle is rebuilt as before
+      let refs = false;
+      for (const it of blk.items) if (it[0] === 1005 || it[0] === 1003) { refs = true; break; }
+      if (!refs) return true;
       const items = [];
       for (const [code, v] of blk.items) {
         if (code === 1005 || code === 1003) {
@@ -847,13 +862,18 @@ export function writeDwg(model = {}, opts = {}) {
   }
   if (droppedEed) report.notes.push(msg('ccdwg.write.eed_dropped', { n: droppedEed }));
   let entities = 0;
-  for (const r of recs) {
+  // perf-finish-11 (PERF.30): each record is let go once it is encoded (the blocks' lists of them first), so the records and their bytes are
+  // not both held at the end of a big drawing
+  for (const B of blocks) B.ents = null;
+  for (let i = 0; i < recs.length; i++) {
+    const r = recs[i]; recs[i] = null;
     if (r.pre !== undefined) { storeSeq.push(r.pre); entities++; continue; }   // encoded when it was made (a plain entity)
     const data = encodeObject(r, ctx, true);   // a view of a reused buffer: the store copies it at once
     if (!data) { report.notes.push(`internal: no encoder for ${r.t}`); continue; }
     storeSeq.push(store.add(r.h, data));
     if (!/CONTROL|^LAYER$|^STYLE$|^LTYPE$|^APPID$|^DIMSTYLE$|^VPORT$|^VIEW$|DICTIONARY|PLACEHOLDER|MLINESTYLE|LAYOUT|BLOCK_HEADER/.test(r.t)) entities++;
   }
+  recs.length = 0;
   const objects = store.seal(storeSeq);   // iterates as the { handle, data } list, in handle order
   const hv = { ...hdrIn };
   if (hv.INSUNITS === undefined) hv.INSUNITS = 0;
@@ -868,6 +888,7 @@ export function writeDwg(model = {}, opts = {}) {
   const jd = { created: julian(created), updated: julian(created) };
   const parts = { header: headerBytes, classes: classBytes, objects, measurement: ctx.metric, jd, handseed,
     keys: [handseed, H.blockCtl, H.layerCtl, H.styleCtl, H.ltypeCtl, H.viewCtl, H.ucsCtl, H.vportCtl, H.appidCtl, H.dimstyleCtl, H.vpentCtl, H.nod, H.mlsDict, H.groupDict] };
+  if (model.preview && model.preview.bytes && version !== 'AC1021') parts.preview = model.preview;   // ORS.19 step 1: a picture in the preview section (R2007's pages are laid out another way: no picture there yet)
   parts.acds = SOL.dataStorage();   // R2013+: AcDb:AcDsPrototype_1b (solid-write.js / acds.js), null without ACIS entities
   let bytes;
   if (version === 'AC1015') bytes = layoutR2000(parts);

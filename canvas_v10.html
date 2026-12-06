@@ -1511,11 +1511,24 @@ body.a3d-tier-phone .a3d-cca .a3d-cca-bar .a3d-cca-status{order:9;flex-basis:100
    Bring back, Help and Settings are there, so its rail button and its own bar give way (a phone keeps both: no ribbon) */
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="civilcraft"]{display:none}
 body.a3d-ribbon .a3d-cca .a3d-cca-web{display:none}
+/* __acad3dV338: the CAD mode (cad/cadcraft-app.js): CadCraft the same way */
+.a3d-review.a3d-kca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-kca .a3d-kca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-kca .a3d-kca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-kca .a3d-kca-name{align-self:center;margin-right:4px}
+.a3d-kca .a3d-kca-bar .a3d-kca-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-kca .a3d-rvw-status a{color:inherit}
+body.a3d-kcamode #a3d-dock,body.a3d-kcamode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-kca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+body.a3d-tier-phone .a3d-kca .a3d-kca-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-kca .a3d-kca-bar .a3d-kca-status{order:9;flex-basis:100%}
+body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="cadcraft"]{display:none}
+body.a3d-ribbon .a3d-kca .a3d-kca-web{display:none}
 /* ---- V319: BimCraft's panels in the app's (bim/bim-mirror.js): the left panel's BIM tab and the right panel in the BIM
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 /* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
-#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
+#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
@@ -2263,6 +2276,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['DESIGN',['BIMDESIGN','BUILDING'],'design','Design a building with typed compound walls, doors and windows by type, floors, ceilings, roofs, rooms and section lines on a live plan with door swings; make the drawing set (plans, elevations, sections, schedules) as a PDF; send it to the model'],   /* __acad3dV308 */
     ['BIMMODE',['BIMCRAFT','BIMAPP','PRODUCTION'],'bimcraft','BIM mode: production design and documentation (walls by type, curtain walls, stairs, families, phases, grids, sheets, schedules, clash, structure, MEP, energy); load our model into it as IFC and apply its model back'],   /* __acad3dV309; __acad3dV310: our own name */
     ['CIVIL',['CIVILMODE','CIVILCRAFT'],'civilcraft','Civil mode: alignments, profiles, corridors, grading, pipe and utility networks, survey adjustment, GIS and coordinate systems; send the site\'s ground to it as LandXML and bring its surfaces back'],   /* __acad3dV337 */
+    ['CAD',['CADMODE','CADCRAFT','DRAFTING'],'cadcraft','CAD mode: DWG and DXF drafting (lines, polylines, dimensions, blocks, walls, constraints, sheets, plotting); send our model to it as a drawing and bring what is drawn back'],   /* __acad3dV338 */
     ['GLTFIN',['IMPORTGLTF','GLB','GLTF','IMPORTGLB'],'gltfin','Open a glTF or GLB model: its meshes as solids by material, on a layer named after the file, and kept in Assets as a block'],   /* __acad3dV195 */
     ['GLTFOUT',['EXPORTGLTF','EXPORTGLB'],'gltfout','Export the model shown as a .glb, an element a mesh under a node for its layer, for Blender, SketchUp, game engines and headsets'],
     ['EXPORTDWG',['DWGOUT','SAVEDWG'],'dwgout','Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg'],   /* __acad3dV252 */
@@ -39486,7 +39500,7 @@ function bimGenLots(frontage, target) {
      ellipses, splines, hatches' boundaries -- through the same code. SAVE: the plan is written as the DXF export
      writes it (bimBuildDXF), read back by the same DXF reader, and handed to the library's writer, so a DWG carries
      exactly what the DXF does. */
-  var BIM_DWG={rev:'e36a94d',file:'cc-dwg/e36a94d/bim-dwg.min.js',sri:'sha256-eXuvbnF1EY5eH8fbSGH0oX8BJErk8X//c5p2qzt5fAk=',
+  var BIM_DWG={rev:'cadcraft-v0.12.1',file:'cc-dwg/cadcraft-v0.12.1/bim-dwg.min.js',sri:'sha256-a6TDYfkwCljVsNi5DspGkl2RoVP+DFKt6hYsQ5P5psY=',
     saveVersion:'AC1027'};
   var A3D_DWG={load:null,st:'',err:''};
   function bimDwgLoad(){
@@ -43250,6 +43264,315 @@ function civilCraftAppTab(t,was){
 }
 function civilCraftAppCommand(){bimShellSetTab(A3D_CCA.open?(A3D_CCA.prev||'browser'):'civilcraft');}
 
+/* cadcraft-app.js -- V338: CAD, the whole of CadCraft (getcadcraft/cadcraft, Apache-2.0) inside the app, as the Civil mode
+   holds CivilCraft (civil/civilcraft-app.js). The owner, 2026-12-05 ("all as recommended", docs/research/
+   research-v336-gaps.md decision 2): CadCraft is the drawing block (DWG and DXF drafting, dimensions, blocks, sheets), in a
+   domain of its own, "cad"; the app's own drafting stays until a round trip is proven. Its browser edition 0.12.1 is
+   committed, English only and under the app's name (runtime/cadcraft-app/0.12.1, tools/cadcraft/copy_edition.py).
+   - Send the drawing: the model as the app's own DXF (io/export-mappings.js bimBuildDXF), opened in CadCraft by its own
+     Open (its file input: a drawing open already keeps its tab, as AutoCAD's).
+   - Bring back: CadCraft's drawing as its own DXF writer writes it (window.cadcraft.exportSet.run('dxf')), less what we
+     sent and it did not change, read by the app's DXF import (one step of Undo), in place of what it brought before.
+   - A mode of the left rail, beside BIM and Civil; on a computer, a tab of the ribbon.
+   Over http(s) only: ES modules and import maps. research: docs/research/research-cadcraft.md. */
+var CAD_CRAFT_APP={version:'0.12.1',dir:'cadcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/cadcraft-app/0.12.1/index.html'};
+var A3D_KCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true,modelSig:'',base:null,cadVer:-1};
+
+/* ---- pure helpers (tests/unit/cadcraft-app.test.mjs) ---- */
+/* the edition's address from the runtime's base; null from a page CadCraft cannot run in (file://) */
+function cadCraftAppUrl(protocol,base){
+  var p=String(protocol||'');
+  if(p!=='http:'&&p!=='https:')return null;
+  return String(base)+CAD_CRAFT_APP.dir+CAD_CRAFT_APP.page;
+}
+/* a file name for what is sent: the project's name, .dxf */
+function cadCraftAppName(stem){
+  var s=String(stem||'').replace(/[\\\/:*?"<>|]+/g,' ').replace(/^\s+|\s+$/g,'');
+  return (s||'drawing')+'.dxf';
+}
+/* a short signature of a text (its length and a 32-bit hash), to know whether the model changed since it was sent */
+function cadCraftAppSig(text){
+  var s=String(text||''),h=0,i;
+  for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
+  return s.length+':'+h;
+}
+/* a DXF's ENTITIES section, split into its entities: {head, ents: [[lines]], tail}, the lines as written; a VERTEX, an
+   ATTRIB and a SEQEND belong to the entity before them (a POLYLINE's vertices, an INSERT's attributes) */
+function cadCraftAppDxfSplit(text){
+  var L=String(text||'').replace(/\r\n?/g,'\n').split('\n'),i,s=-1,e=-1,ents=[],cur=null,c,v;
+  for(i=0;i+3<L.length;i+=2)if(L[i].trim()==='0'&&L[i+1].trim()==='SECTION'&&L[i+2].trim()==='2'&&L[i+3].trim()==='ENTITIES'){s=i+4;break;}
+  if(s<0)return null;
+  for(i=s;i+1<L.length;i+=2){
+    c=L[i].trim();v=L[i+1].trim();
+    if(c==='0'&&v==='ENDSEC'){e=i;break;}
+    if(c==='0'&&!(cur&&/^(VERTEX|ATTRIB|SEQEND)$/.test(v)))ents.push(cur=[]);
+    if(cur)cur.push(L[i],L[i+1]);
+  }
+  if(e<0)return null;
+  return {head:L.slice(0,s),ents:ents,tail:L.slice(e)};
+}
+/* an entity's content, its handle and owners left out (a writer may number them anew) */
+function cadCraftAppEntKey(lines){
+  var out=[],i,c;
+  for(i=0;i+1<lines.length;i+=2){c=lines[i].trim();if(c==='5'||c==='330'||c==='360')continue;out.push(c+'='+lines[i+1].trim());}
+  return out.join('|');
+}
+/* what a DXF holds, as counts of its entities' keys: the base a bring is measured against */
+function cadCraftAppBase(text){
+  var d=cadCraftAppDxfSplit(text),m={};
+  if(!d)return null;
+  d.ents.forEach(function(en){var k=cadCraftAppEntKey(en);m[k]=(m[k]||0)+1;});
+  return m;
+}
+/* the DXF with only what is new or changed since base (each entity of base taken out once); null when nothing is */
+function cadCraftAppNewOnly(text,base){
+  var d=cadCraftAppDxfSplit(text),left={},k,keep;
+  if(!d)return null;
+  for(k in (base||{}))left[k]=base[k];
+  keep=d.ents.filter(function(en){var q=cadCraftAppEntKey(en);if(left[q]>0){left[q]--;return false;}return true;});
+  if(!keep.length)return null;
+  return {text:d.head.concat([].concat.apply([],keep),d.tail).join('\n'),count:keep.length};
+}
+
+/* ---- the frame ---- */
+function cadCraftAppWin(){var D=A3D_KCA,w=null;try{w=D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w;}
+function cadCraftAppDoc(){var D=A3D_KCA,d=null;try{d=D.frame&&D.frame.contentDocument;}catch(e){d=null;}return d;}
+function cadCraftAppStatus(s){
+  var D=A3D_KCA,n=D.el&&D.el.querySelector('.a3d-kca-status'),h=document.getElementById('a3d-sthint');
+  if(n)n.textContent=s;
+  if(h&&D.open)h.textContent=String(s||'').slice(0,160);
+}
+function cadCraftAppTheme(){
+  var sp=document.body.classList.contains('light-theme')?'paper':'model',doc=cadCraftAppDoc();
+  try{window.localStorage.setItem(CAD_CRAFT_APP.space,sp);}catch(eS){}
+  if(doc&&doc.documentElement)doc.documentElement.setAttribute('data-space',sp);
+}
+/* CadCraft's drawing open now (window.cadcraft.doc), or null */
+function cadCraftAppCad(){var w=cadCraftAppWin(),c=null;try{c=w&&w.cadcraft&&w.cadcraft.doc;}catch(e){c=null;}return c||null;}
+/* has CadCraft's drawing nothing of its own (nothing to lose when ours is opened in it) */
+function cadCraftAppEmpty(){
+  var c=cadCraftAppCad();
+  if(!c)return true;
+  return !(c.model&&c.model.size)&&!(c.layouts||[]).some(function(l){return l&&l.entities&&l.entities.size;});
+}
+function cadCraftAppLoad(){
+  var D=A3D_KCA,url=cadCraftAppUrl(window.location&&window.location.protocol,bimLbBase());
+  D.ready=false;D.st='loading';
+  try{if(!window.localStorage.getItem(CAD_CRAFT_APP.hw))window.localStorage.setItem(CAD_CRAFT_APP.hw,'off');}catch(eS){}
+  cadCraftAppTheme();
+  D.frame.onload=function(){
+    var t0=Date.now(),wait=function(){
+      var w=cadCraftAppWin();
+      if(w&&w.cadcraft&&w.cadcraft.doc&&w.cadcraft.exportSet){D.ready=true;D.st='ready';cadCraftAppTheme();cadCraftAppIcons();cadCraftAppEmbed();
+        cadCraftAppStatus('CAD is open: its tools are on the ribbon\'s CAD tab. Our model comes in as a drawing by itself; what you draw goes back to our model when you leave.');
+        cadCraftAppSyncIn();bimRibCraft('cad',true);
+        try{w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_KCA.open)bimRibCraft('cad',true);},60);},true);
+          w.document.addEventListener('keyup',function(){if(A3D_KCA.open)bimRibCraft('cad',true);},true);}catch(eL){}
+        return;}
+      if(Date.now()-t0<60000)setTimeout(wait,200);else{D.st='failed';cadCraftAppStatus('CAD did not start');}
+    };
+    wait();
+  };
+  D.frame.src=url;
+}
+function cadCraftAppPress(sel){
+  var doc=cadCraftAppDoc(),b=doc&&doc.querySelector(sel);
+  if(b){b.click();return true;}
+  return false;
+}
+/* CadCraft's drawing as its own DXF writer writes it (no download: exportSet.run gives the bytes) */
+function cadCraftAppDxf(){
+  var w=cadCraftAppWin();
+  if(!A3D_KCA.ready||!w||!w.cadcraft||!w.cadcraft.exportSet)return Promise.reject(new Error('no drawing is open in CAD'));
+  return Promise.resolve(w.cadcraft.exportSet.run('dxf')).then(function(r){
+    var b=r&&r[0]&&r[0].bytes;
+    if(!b)throw new Error('CAD wrote no DXF');
+    return typeof b==='string'?b:new TextDecoder().decode(b);
+  });
+}
+/* the base a bring is measured against: CadCraft's own DXF of what it has, right after ours was opened (its writer, so
+   the numbers are written the same way both times) */
+function cadCraftAppMark(){
+  var D=A3D_KCA,c=cadCraftAppCad();
+  return cadCraftAppDxf().then(function(t){D.base=cadCraftAppBase(t);D.cadVer=c?c.version:-1;return true;},function(){D.base=null;return false;});
+}
+/* our model to CadCraft: its DXF, opened by CadCraft's own Open (its file input), as a file dropped on it */
+function cadCraftAppSend(){
+  var D=A3D_KCA,w=cadCraftAppWin(),doc=cadCraftAppDoc(),inp=doc&&doc.querySelector('input[type="file"][data-file]'),r,name,dt,c0,v0,t0;
+  if(!D.ready||!w||!inp){cadCraftAppStatus('CAD is not open yet.');return Promise.resolve(0);}
+  try{r=bimBuildDXF();}catch(eB){r=null;console.warn('[BIM] CAD mode: DXF',eB);}
+  if(!r||!r.text){cadCraftAppStatus('Our model could not be written as DXF');a3dToast('Our model could not be written as DXF');return Promise.resolve(0);}
+  name=cadCraftAppName(bimFileStem());
+  try{dt=new w.DataTransfer();dt.items.add(new w.File([r.text],name,{type:'application/dxf'}));inp.files=dt.files;}
+  catch(eF){cadCraftAppStatus('CAD could not be given the drawing: '+String(eF&&eF.message||eF));return Promise.resolve(0);}
+  c0=cadCraftAppCad();v0=c0?c0.version:-1;
+  cadCraftAppStatus('Sending our model to CAD...');
+  inp.dispatchEvent(new w.Event('change',{bubbles:true}));
+  t0=Date.now();
+  return new Promise(function(res){
+    var go=function(){
+      var c=cadCraftAppCad();
+      if(c&&c.meta&&c.meta.source===name&&c.version!==v0){res(true);return;}
+      if(Date.now()-t0<30000)setTimeout(go,150);else res(false);
+    };
+    go();
+  }).then(function(ok){
+    if(!ok){cadCraftAppStatus('CAD did not open the drawing in time');return 0;}
+    var n=(r.stats&&(r.stats.lwpolyline+r.stats.line+r.stats.text))||0;
+    D.sent=name;D.modelSig=cadCraftAppSig(r.text);
+    hubEmit('model.changed',{block:'cadcraft',what:'drawing sent'});
+    return cadCraftAppMark().then(function(){cadCraftAppStatus('In CAD: '+n+' object'+(n===1?'':'s')+' from '+name);return n;});
+  });
+}
+/* CadCraft's drawing into our model, by our DXF import, in one step of Undo: what it drew or changed since ours was sent;
+   what it brought before is replaced, so a second bring does not double it */
+function cadCraftAppBring(){
+  var D=A3D_KCA,c=cadCraftAppCad();
+  if(!D.ready||!c){cadCraftAppStatus('No drawing is open in CAD.');return Promise.resolve(null);}
+  cadCraftAppStatus('Bringing CAD\'s drawing into our model...');
+  return cadCraftAppDxf().then(function(text){
+    var nw=cadCraftAppNewOnly(text,D.base),old,n0,ids;
+    if(!nw){D.cadVer=c.version;cadCraftAppStatus('Nothing new from CAD: draw or change something there first');return null;}
+    old=A3D.objs.filter(function(o){return o&&o.fromCad;}).map(function(o){return o.id;});
+    n0=A3D.objs.length;
+    bimImportDXF(nw.text,'CAD.dxf');   /* one Undo step: its own pushUndo, before the old ones go below */
+    ids=A3D.objs.slice(n0).map(function(o){o.fromCad=true;return o.id;});
+    if(!ids.length){cadCraftAppStatus('CAD\'s drawing could not be brought in');return null;}
+    if(old.length){A3D.objs=A3D.objs.filter(function(o){return old.indexOf(o.id)<0;});refreshTree();paint();saveSoon();}
+    D.cadVer=c.version;
+    cadCraftAppStatus('In our model: '+ids.length+' object'+(ids.length===1?'':'s')+' from CAD'+(old.length?', in place of the '+old.length+' brought before':''));
+    hubEmit('model.changed',{block:'cadcraft',what:'drawing brought',ids:ids});
+    return {ids:ids,entities:nw.count};
+  }).then(null,function(e){cadCraftAppStatus('It could not be brought in: '+String(e&&e.message||e));console.warn('[BIM] CAD mode: bring',e);return null;});
+}
+/* the two models keep in step by themselves, as the BIM and Civil modes' do: shown, CAD gets our model when it changed and
+   CAD has nothing of its own to lose; left, what CAD changed comes back */
+function cadCraftAppSyncIn(){
+  var D=A3D_KCA,sig;
+  if(!D.auto||!D.ready||!A3D.objs.length)return false;
+  try{sig=cadCraftAppSig(bimBuildDXF().text);}catch(e){return false;}
+  if(sig===D.modelSig)return false;
+  if(cadCraftAppEmpty()){cadCraftAppSend();return true;}
+  cadCraftAppStatus('Our model changed since CAD had it: Send drawing opens it in CAD, in a tab of its own');
+  return false;
+}
+function cadCraftAppSyncOut(){
+  var D=A3D_KCA,c=cadCraftAppCad();
+  if(!D.auto||!D.ready||!c||c.version===D.cadVer||cadCraftAppEmpty())return Promise.resolve(null);
+  return cadCraftAppBring();
+}
+/* CadCraft's own toolbar as the ribbon's CAD tab, read from its page each time (as Civil's): each group a panel, its
+   buttons the large tools, the items of its More menus the small ones; null until it is open */
+function cadCraftAppModel(){
+  var doc=cadCraftAppDoc(),out=[];
+  if(!A3D_KCA.ready||!doc||!doc.querySelector('.cc-tools'))return null;
+  [].slice.call(doc.querySelectorAll('.cc-tools .cc-tool-group')).forEach(function(g){
+    var p={title:g.getAttribute('aria-label')||'',big:[],small:[]},seen={};
+    var one=function(b,big){
+      var cmd=b.getAttribute('data-cmd'),ic=b.querySelector('i.bi'),kb=b.querySelector('kbd'),c=(b.querySelector('span')||b).cloneNode(true),lab;
+      [].slice.call(c.querySelectorAll('kbd')).forEach(function(k){k.parentNode.removeChild(k);});
+      lab=c.textContent.replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+      if(!cmd||seen[cmd])return;
+      seen[cmd]=1;
+      (big?p.big:p.small).push({id:cmd,label:lab||b.getAttribute('title')||cmd,title:(b.getAttribute('title')||lab)+(kb?' ('+kb.textContent+')':''),icon:ic?ic.outerHTML:'',
+        off:b.disabled||b.getAttribute('aria-disabled')==='true',on:b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-checked')==='true'});
+    };
+    [].slice.call(g.querySelectorAll('.cc-tool-row > button.cc-tool[data-cmd]')).forEach(function(b){one(b,true);});
+    [].slice.call(g.querySelectorAll('[role^="menuitem"][data-cmd]')).forEach(function(b){one(b,false);});
+    if(p.big.length||p.small.length)out.push(p);
+  });
+  return out;
+}
+function cadCraftAppCmd(cmd){
+  return cadCraftAppPress('.cc-tools [data-cmd="'+String(cmd).replace(/"/g,'')+'"]');
+}
+/* under the app's ribbon (a computer), CadCraft's own toolbar gives way to it */
+function cadCraftAppEmbed(){
+  var doc=cadCraftAppDoc(),st;
+  if(!doc||!doc.documentElement)return;
+  if(!doc.getElementById('a3d-embed-css')){st=doc.createElement('style');st.id='a3d-embed-css';st.textContent='html.a3d-embedded .cc-tools{display:none!important}';doc.head.appendChild(st);}
+  doc.documentElement.classList.toggle('a3d-embedded',document.body.classList.contains('a3d-ribbon'));
+}
+/* Bootstrap Icons' stylesheet (MIT), from the edition's own copy, for the ribbon's CAD tools */
+function cadCraftAppIcons(){
+  var w=cadCraftAppWin(),l;
+  if(document.getElementById('a3d-bi-css')||!w||!/^https?:/.test(String(w.location&&w.location.protocol)))return;
+  l=document.createElement('link');l.id='a3d-bi-css';l.rel='stylesheet';
+  l.href=new URL('assets/vendor/bootstrap-icons/1.13.2/bootstrap-icons.min.css',w.location.href).href;
+  document.head.appendChild(l);
+}
+function cadCraftAppHtml(web){
+  if(!web)return '<div class="a3d-rvw-bar a3d-kca-bar" role="toolbar" aria-label="CAD"><strong class="a3d-kca-name">CAD</strong>'+
+    '<span class="a3d-rvw-status a3d-kca-status" aria-live="polite">CAD runs in the web version of this app (GitHub Pages, or any web server), not in a file opened from this computer: '+
+    'its code is ES modules, which a browser does not load from a file. <a href="'+CAD_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open CAD in the web version</a>.</span>'+
+    '<button type="button" data-kca="close">Back</button></div>';
+  return '<div class="a3d-rvw-bar a3d-kca-bar a3d-kca-web" role="toolbar" aria-label="CAD"><strong class="a3d-kca-name">CAD</strong>'+
+    '<button type="button" data-kca="send" title="Open our model in CAD as a DXF drawing">Send drawing</button>'+
+    '<button type="button" data-kca="bring" title="Bring what was drawn or changed in CAD into our model">Bring back</button>'+
+    '<span class="a3d-rvw-status a3d-kca-status" aria-live="polite">Loading CAD...</span>'+
+    '<button type="button" data-kca="help">Help</button><button type="button" data-kca="settings">Settings</button>'+
+    '<button type="button" data-kca="close">Back</button></div><iframe class="a3d-kca-frame" title="CAD"></iframe>';
+}
+function cadCraftAppAct(a){
+  if(a==='close')bimShellSetTab(A3D_KCA.prev||'browser');
+  else if(a==='send')return cadCraftAppSend();
+  else if(a==='bring')return cadCraftAppBring();
+  else if(a==='help')return cadCraftAppPress('[data-help-open]');
+  else if(a==='settings')return cadCraftAppPress('[data-settings-open]');
+  return null;
+}
+function cadCraftAppFit(){
+  var D=A3D_KCA,c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!D.el||!D.open||!v)return false;
+  r=v.getBoundingClientRect();
+  if(!(r.width>0&&r.height>0))return false;
+  D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
+  D.el.style.right='auto';D.el.style.bottom='auto';
+  if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_KCA.open)cadCraftAppFit();});D.ro.observe(v);}
+  return true;
+}
+function cadCraftAppOpen(){
+  var D=A3D_KCA,web=!!cadCraftAppUrl(window.location&&window.location.protocol,'x'),sh=document.getElementById('a3d-shell'),el;
+  document.body.classList.add('a3d-kcamode');
+  D.open=true;
+  if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(cadCraftAppFit,260);}
+  hubEmit('mode.changed',{mode:'cad'});
+  bimRibCraft('cad',true);
+  if(D.el){D.el.style.display='';cadCraftAppTheme();cadCraftAppFit();cadCraftAppSyncIn();return Promise.resolve(true);}
+  el=document.createElement('div');
+  el.className='a3d-review a3d-kca';el.setAttribute('role','dialog');el.setAttribute('aria-label','CAD');
+  el.innerHTML=cadCraftAppHtml(web);
+  document.body.appendChild(el);
+  D.el=el;
+  el.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-kca]'),a=b&&b.getAttribute('data-kca');
+    if(a)cadCraftAppAct(a);
+  });
+  if(!web)return Promise.resolve(false);
+  D.frame=el.querySelector('iframe');
+  cadCraftAppFit();
+  window.addEventListener('resize',cadCraftAppFit);
+  cadCraftAppLoad();
+  return Promise.resolve(true);
+}
+function cadCraftAppClose(){
+  var D=A3D_KCA;
+  if(!D.el)return;
+  cadCraftAppSyncOut();
+  if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
+  D.open=false;
+  document.body.classList.remove('a3d-kcamode');
+  hubEmit('mode.changed',{mode:'design'});
+  bimRibCraft('cad',false);
+}
+/* the rail's tab: CadCraft shows with its tab and hides with any other (tool-palette.js bimShellSetTab) */
+function cadCraftAppTab(t,was){
+  var D=A3D_KCA;
+  if(t==='cadcraft'){if(was&&was!=='cadcraft')D.prev=was;if(!D.open)cadCraftAppOpen();}
+  else if(D.open)cadCraftAppClose();
+}
+function cadCraftAppCommand(){bimShellSetTab(A3D_KCA.open?(A3D_KCA.prev||'browser'):'cadcraft');}
 /* bim-mirror.js -- V319: one left panel and one right panel for both modes. The owner, 2026-11-29, on the BIM mode's
    panels: "The same thing in the normal mode this is duplicate"; "why this is separate from our main app? we also have a
    separate prop right pane too? why cant they merge with us". In the BIM mode the app's own left panel (the rail's BIM tab)
@@ -61530,6 +61853,7 @@ function bimPfmMetrics(noi, cost, cap) {
     {sel:'.a3d-railbtn[data-tab="analyze"]',why:'Analyze tab: every analysis, what it shows now, run it or open its settings'},
     {sel:'.a3d-railbtn[data-tab="bimcraft"]',why:'BIM mode: production design beside the rail; another tab leaves it, its session kept'},   /* __acad3dV309 */
     {sel:'.a3d-railbtn[data-tab="civilcraft"]',why:'Civil mode: civil design (alignments, corridors, grading, pipes, survey, GIS) beside the rail; another tab leaves it, its session kept'},   /* __acad3dV337 */
+    {sel:'.a3d-railbtn[data-tab="cadcraft"]',why:'CAD mode: DWG and DXF drafting beside the rail; another tab leaves it, its session kept'},   /* __acad3dV338 */
     {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
@@ -62084,6 +62408,7 @@ function bimPfmMetrics(noi, cost, cap) {
     /* __acad3dV309: a building with a gable and its floors, the BimCraft mode */
     bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
     /* __acad3dV337: a road curving between its edges over contours, the Civil mode */
+    cadcraft:'<path d="M3 15L15 3"/><path d="M3 15h12M3 15V3"/><circle cx="11" cy="7" r="2.5"/>',   /* __acad3dV338 */
     civilcraft:'<path d="M4 16c0-5 4-6 5-9s0-5 0-5"/><path d="M9.5 16c0-4 3.5-5 4.5-8.5"/><path d="M2 6.5c2-1 4-1 5.5 0M11.5 4.5c1.5-.8 3-.8 4.5 0" stroke-dasharray="1.6 1.4"/>',
     /* __acad3dV158: a pin on a site outline, the Site analysis tab */
     site:'<path d="M2.5 11.5 6 9.5l3.5 1.5 3-1.5 3 1.8v4.2l-3-1.8-3 1.5L6 13.7l-3.5 2z"/><path d="M9 8.6S6.4 6.2 6.4 4.4a2.6 2.6 0 0 1 5.2 0C11.6 6.2 9 8.6 9 8.6z"/>'
@@ -62422,6 +62747,7 @@ function bimPfmMetrics(noi, cost, cap) {
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
     bimCraftAppTab(t,was);   /* __acad3dV309: BimCraft is a mode the same way */
     civilCraftAppTab(t,was);   /* __acad3dV337: CivilCraft too */
+    cadCraftAppTab(t,was);   /* __acad3dV338: and CadCraft */
     return true;
   }
   function bimBuildShell(){
@@ -62446,6 +62772,8 @@ function bimPfmMetrics(noi, cost, cap) {
       bimRailIcon('bimcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="civilcraft" data-short="Civil" title="Civil: alignments, profiles, corridors, grading, pipe and utility networks, survey, GIS and coordinate systems" aria-label="Civil">'+   /* __acad3dV337 */
       bimRailIcon('civilcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="cadcraft" data-short="CAD" title="CAD: DWG and DXF drafting, dimensions, blocks, sheets and plotting" aria-label="CAD">'+   /* __acad3dV338 */
+      bimRailIcon('cadcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+
@@ -75563,6 +75891,13 @@ function bimRptPlan(families) {
 
 var A3D_RIB={on:false,mode:'design',tab:'arch',obs:null,frameDoc:null,raf:0,xtab:null,drop:null};
 /* __acad3dV337c: the sister apps' tabs (hub/manifests.js HUB_CRAFTS), by id */
+/* __acad3dV338: the tab a sister app's mode goes back to when one of the app's tabs is chosen: the one it came from,
+   unless that was another mode (BIM, a sister app) */
+function bimRibPrev(p){
+  var i;if(!p||p==='bimcraft')return 'browser';
+  for(i=0;i<HUB_CRAFTS.length;i++)if(HUB_CRAFTS[i].rail===p)return 'browser';
+  return p;
+}
 function bimRibCraftOf(id){var i;for(i=0;i<HUB_CRAFTS.length;i++)if(HUB_CRAFTS[i].id===id)return HUB_CRAFTS[i];return null;}
 
 /* ---- pure (tests/unit/ribbon.test.mjs) ---- */
@@ -75637,7 +75972,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribui],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribui],[data-ribdrop]');
     if(!t)return;
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -75651,6 +75986,8 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribbca'))bimCraftAppAct(t.getAttribute('data-ribbca'));
     if(t.hasAttribute('data-ribcca'))civilCraftAppAct(t.getAttribute('data-ribcca'));   /* __acad3dV337c */
     if(t.hasAttribute('data-ribciv')){civilCraftAppCmd(t.getAttribute('data-ribciv'));setTimeout(bimRibRender,80);}
+    if(t.hasAttribute('data-ribkca'))cadCraftAppAct(t.getAttribute('data-ribkca'));   /* __acad3dV338 */
+    if(t.hasAttribute('data-ribcad')){cadCraftAppCmd(t.getAttribute('data-ribcad'));setTimeout(bimRibRender,80);}
   });
   return el;
 }
@@ -75659,7 +75996,7 @@ function bimRibTab(id){
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
-  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(A3D_CCA.prev&&A3D_CCA.prev!=='bimcraft'&&A3D_CCA.prev!==was.rail?A3D_CCA.prev:'browser');bimRibRender();return;}
+  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(was.id==='cad'?A3D_KCA.prev:A3D_CCA.prev));bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
@@ -75694,7 +76031,13 @@ function bimRibRender(){
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
   var model=hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS,HUB_CRAFTS),end=bimRibUi();
-  var civ=A3D_RIB.tab==='civil'?civilCraftAppModel():null,attr='data-ribact';
+  var civ=A3D_RIB.tab==='civil'?civilCraftAppModel():null,attr='data-ribact',cad=A3D_RIB.tab==='cad'?cadCraftAppModel():null;
+  if(A3D_RIB.tab==='cad'){   /* __acad3dV338: CadCraft's own toolbar, the same way */
+    if(cad){model.forEach(function(t){if(t.id==='cad')t.panels=cad;});attr='data-ribcad';}
+    end=bimRibTool({id:'send',label:'Send drawing',title:'Open our model in CAD as a drawing (in a tab of its own)'},false,'data-ribkca')+
+      bimRibTool({id:'bring',label:'Bring back',title:'Bring what was drawn or changed in CAD into our model (in place of what it brought before)'},false,'data-ribkca')+
+      end+bimRibTool({id:'help',label:'Help'},false,'data-ribkca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribkca');
+  }
   if(A3D_RIB.tab==='civil'){   /* __acad3dV337c: CivilCraft's own toolbar, every tool of it, once it is open (until then the hub's list); its two moves at the row's end */
     if(civ){model.forEach(function(t){if(t.id==='civil')t.panels=civ;});attr='data-ribciv';}
     end=bimRibTool({id:'send',label:'Send ground',title:'Open the site\'s ground in Civil (Civil\'s project is replaced)'},false,'data-ribcca')+
@@ -76093,7 +76436,7 @@ function bimUiMenu(anchor){
 }
 
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -76218,6 +76561,20 @@ var HUB_MANIFESTS=[
   {block:'civilcraft',cap:'export.landxml',domain:'civil',label:'Export LandXML',press:'[data-cmd="landxml"]',ribbon:{tab:'civil',panel:'Export'}},
   {block:'civilcraft',cap:'export.dwg',domain:'civil',label:'Export DWG',press:'[data-cmd="dwg"]',ribbon:{tab:'civil',panel:'Export'}},
   {block:'civilcraft',cap:'export.ifc',domain:'civil',label:'Export IFC',press:'[data-cmd="ifc"]',ribbon:{tab:'civil',panel:'Export'}},
+  /* __acad3dV338: CadCraft, the drawing block (cad/cadcraft-app.js), in a domain of its own: each a [data-cmd] control of its page */
+  {block:'cadcraft',cap:'file.open',domain:'cad',label:'Open DWG or DXF',press:'[data-cmd="OPEN"]',ribbon:{tab:'cad',panel:'File'}},
+  {block:'cadcraft',cap:'file.save',domain:'cad',label:'Save',press:'[data-cmd="SAVE"]',ribbon:{tab:'cad',panel:'File'}},
+  {block:'cadcraft',cap:'plot.pdf',domain:'cad',label:'Plot',press:'[data-cmd="PLOT"]',ribbon:{tab:'cad',panel:'File'}},
+  {block:'cadcraft',cap:'line',domain:'cad',label:'Line',press:'[data-cmd="LINE"]',ribbon:{tab:'cad',panel:'Draw'}},
+  {block:'cadcraft',cap:'polyline',domain:'cad',label:'Polyline',press:'[data-cmd="PLINE"]',ribbon:{tab:'cad',panel:'Draw'}},
+  {block:'cadcraft',cap:'circle',domain:'cad',label:'Circle',press:'[data-cmd="CIRCLE"]',ribbon:{tab:'cad',panel:'Draw'}},
+  {block:'cadcraft',cap:'move',domain:'cad',label:'Move',press:'[data-cmd="MOVE"]',ribbon:{tab:'cad',panel:'Modify'}},
+  {block:'cadcraft',cap:'offset',domain:'cad',label:'Offset',press:'[data-cmd="OFFSET"]',ribbon:{tab:'cad',panel:'Modify'}},
+  {block:'cadcraft',cap:'trim',domain:'cad',label:'Trim',press:'[data-cmd="TRIM"]',ribbon:{tab:'cad',panel:'Modify'}},
+  {block:'cadcraft',cap:'dim.linear',domain:'cad',label:'Linear dimension',press:'[data-cmd="DIMLINEAR"]',ribbon:{tab:'cad',panel:'Annotate'}},
+  {block:'cadcraft',cap:'leader',domain:'cad',label:'Leader',press:'[data-cmd="MLEADER"]',ribbon:{tab:'cad',panel:'Annotate'}},
+  {block:'cadcraft',cap:'block.insert',domain:'cad',label:'Insert block',press:'[data-cmd="INSERT"]',ribbon:{tab:'cad',panel:'Blocks'}},
+  {block:'cadcraft',cap:'sheet.new',domain:'cad',label:'New sheet',press:'[data-cmd="LAYOUT"]',ribbon:{tab:'cad',panel:'Sheets'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -76225,7 +76582,8 @@ var HUB_MANIFESTS=[
    "civil and other craft products should be on the top nav bar ... they must act like in the same app"): a tab of the
    app's ribbon that opens its block's mode, its panels the block's tools (manifest lines with ribbon {tab: id}); rail,
    the left rail's tab that is the mode. A later app (CadCraft, PartCraft) adds its line. */
-var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:'civilcraft'}];
+var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:'civilcraft'},
+  {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'}];   /* __acad3dV338 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
@@ -76330,6 +76688,7 @@ function hubChoose(cap,domain,block){
 function hubDomain(){
   if(typeof A3D_BCA!=='undefined'&&A3D_BCA.open)return 'building';
   if(typeof A3D_CCA!=='undefined'&&A3D_CCA.open)return 'civil';   /* __acad3dV337 */
+  if(typeof A3D_KCA!=='undefined'&&A3D_KCA.open)return 'cad';   /* __acad3dV338 */
   return 'site';
 }
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
@@ -76344,7 +76703,7 @@ function hubRun(cap,domain){
   if(!m){a3dToast(cap+': '+(b?'no way to run it':'more than one block does it here and none is chosen'));return false;}
   try{
     if(m.cmd)ok=!!window.__a3dRunCmd&&window.__a3dRunCmd(m.cmd)!==false;
-    else if(m.press&&b==='civilcraft')ok=hubCivilPress(m.press);   /* __acad3dV337c: the Civil mode opened first, its tool when it is ready */
+    else if(m.press&&hubCraftApi(b))ok=hubCraftPress(b,m.press);   /* __acad3dV337c: the sister app's mode opened first, its tool when it is ready */
     else if(m.press)ok=bimCraftAppPress(m.press);
   }catch(e){console.warn('[BIM] Hub: '+cap+' by '+b,e);a3dToast(cap+' could not run');}
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
@@ -76352,16 +76711,25 @@ function hubRun(cap,domain){
 }
 /* __acad3dV337c: a CivilCraft tool from the app's ribbon: its mode is opened (its tab) if it is not, then the tool is
    pressed in its page once that is ready; true when it was pressed or is on its way */
-function hubCivilPress(sel){
-  if(A3D_CCA.open&&A3D_CCA.ready)return civilCraftAppPress(sel);
-  if(!A3D_CCA.open)bimShellSetTab('civilcraft');
+/* __acad3dV338: each sister app's mode, by its block: its state, its press, its address, its rail tab and its name */
+function hubCraftApi(block){
+  if(block==='civilcraft')return {st:A3D_CCA,press:civilCraftAppPress,url:civilCraftAppUrl,rail:'civilcraft',name:'Civil'};
+  if(block==='cadcraft')return {st:A3D_KCA,press:cadCraftAppPress,url:cadCraftAppUrl,rail:'cadcraft',name:'CAD'};
+  return null;
+}
+function hubCraftPress(block,sel){
+  var a=hubCraftApi(block);
+  if(!a)return false;
+  if(a.st.open&&a.st.ready)return a.press(sel);
+  if(!a.st.open)bimShellSetTab(a.rail);
   var t0=Date.now(),go=function(){
-    if(A3D_CCA.ready){civilCraftAppPress(sel);return;}
-    if(Date.now()-t0<60000)setTimeout(go,250);else a3dToast('Civil did not open in time');
+    if(a.st.ready){a.press(sel);return;}
+    if(Date.now()-t0<60000)setTimeout(go,250);else a3dToast(a.name+' did not open in time');
   };
   setTimeout(go,0);
   return true;
 }
+function hubCivilPress(sel){return hubCraftPress('civilcraft',sel);}
 /* __acad3dV327: an app action whose capability belongs to another block (D2): the app's building tools open the BIM
    mode and start BimCraft's own tool there, on the project's building; true when it was handed off */
 function hubHandOff(act,cmd){
@@ -76372,9 +76740,9 @@ function hubHandOff(act,cmd){
   if(!b||b==='app')return false;
   p=hubProvider(b,m.cap);
   /* __acad3dV337b: a civil tool goes to CivilCraft: the Civil tab opened, its tool pressed once it is ready */
-  if(p&&p.press&&b==='civilcraft'){
-    if(!civilCraftAppUrl(window.location&&window.location.protocol,''))return false;   /* a page Civil cannot run in (file://, offline): the app's own tool */
-    hubCivilPress(p.press);hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return true;}
+  if(p&&p.press&&hubCraftApi(b)){
+    if(!hubCraftApi(b).url(window.location&&window.location.protocol,''))return false;   /* a page it cannot run in (file://, offline): the app's own tool */
+    hubCraftPress(b,p.press);hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return true;}
   if(!p||!p.press||b!=='bimcraft')return false;
   if(!A3D_BCA.open)bimShellSetTab('bimcraft');
   var t0=Date.now(),go=function(){
@@ -78353,6 +78721,7 @@ function hubEmit(ev,data){
     design:function(){bimShellSetTab('bimcraft');},   /* __acad3dV332: DESIGN opens the BIM mode, where the building is edited */
     bimcraft:function(){bimCraftAppCommand();},   /* __acad3dV309 */
     civilcraft:function(){civilCraftAppCommand();},   /* __acad3dV337 */
+    cadcraft:function(){cadCraftAppCommand();},   /* __acad3dV338 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
     ifcout:function(){bimIfcExport();},
@@ -79518,6 +79887,9 @@ function bimSdkSnapshot(state, fields) {
   /* __acad3dV337: CivilCraft whole (civil/civilcraft-app.js) */
   window.__acad3dV337='civilcraft,edition,landxml';
   window.__a3dCivilCraft={state:function(){return A3D_CCA;},send:civilCraftAppSend,bring:civilCraftAppBring,act:civilCraftAppAct};
+  /* __acad3dV338: CadCraft whole (cad/cadcraft-app.js) */
+  window.__acad3dV338='cadcraft,edition,dxf';
+  window.__a3dCadCraft={state:function(){return A3D_KCA;},send:cadCraftAppSend,bring:cadCraftAppBring,act:cadCraftAppAct};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

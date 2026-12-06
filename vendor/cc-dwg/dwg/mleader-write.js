@@ -185,7 +185,7 @@ export function encodeMleaderStyle(rec, ctx) {
 /**
  * Multileaders whose style is not in the written file (a model built by a program, or a style left out) get a
  * Standard style, in an ACAD_MLEADERSTYLE dictionary of the named-object dictionary. 0.6.1: a multileader that brings
- * its style along (`styleObject`, a MLEADERSTYLE model object, + `styleName`: CadCraft keeps them on multileaders it
+ * its style along (`styleObject`, a MLEADERSTYLE model object, + `styleName`: World BIM Platform keeps them on multileaders it
  * opened, dwg-keep.js) gets that style instead, one per name; its text style, linetype, arrowhead and block are found by
  * name (`textStyleName`, `leaderLinetypeName`, `arrowheadName`, `blockName` on the style object) through
  * `defaults.styleRef` / `defaults.blockRef`, else the Standard text style, ByBlock and none.

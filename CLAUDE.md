@@ -15,7 +15,7 @@ suites are in `tests/e2e/`.
     docs/            the user guide (built *.html, its src/ and data/), published on Pages
     docs/dev/        PIPELINE.md, CLAUDE_INSTRUCTIONS.md, the engineering log canvas_v10_STATUS.md
     docs/research/   each phase's research note, plans, experiments
-    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-dwg (V252), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), CivilCraft's (V337), pinned
+    runtime/         Pyodide and Ladybug's wheels (V172b), three.js (V194), cc-dwg (V252; refreshed from CadCraft, V338), OpenCASCADE (V264), occt-import-js (V270), BimCraft's whole browser edition (V309), CivilCraft's (V337), CadCraft's (V338), pinned
     vendor/          third-party sources the vendored builds come from
     canvas_v10.html  the build output (committed: Pages and offline use)
 
@@ -145,6 +145,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/gizmo/                transform gizmo and its handles
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
     src/js/engine/civil/                the Civil mode: CivilCraft's browser edition in a frame, LandXML both ways (V337)
+    src/js/engine/cad/                  the CAD mode: CadCraft's browser edition in a frame, DXF both ways (V338)
     src/js/engine/structure/            member sections, schedules, the PennDOT input writer (analysis is BimCraft's, V333)
     src/js/engine/annotation/           dimensions, annotation overlay, picking, grips
     src/js/engine/layers/               layer manager, rules, panel, plot-by-layer

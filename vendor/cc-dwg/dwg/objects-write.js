@@ -5,7 +5,7 @@
  *
  * Written from the ODA "Open Design Specification for .dwg files" v5.4.1: ch. 2 (bit codes), ch. 9 (header
  * variables), ch. 10 (classes), ch. 20 (common object/entity formats 20.1–20.2, prescriptions 20.4.x), ch. 28
- * (EED); and our own CivilCraft/CadCraft R2000 writer. Where the document is wrong or silent, the facts were
+ * (EED); and our own CivilCraft/World BIM Platform R2000 writer. Where the document is wrong or silent, the facts were
  * found by experiment — writing files and opening them in the ODA File Converter, LibreDWG and libdxfrw, which are
  * test-only black boxes (their behaviour observed, never their source read, never shipped; see PROVENANCE.md), or
  * printing files saved by AutoCAD (testfiles/dwg-samples) with LibreDWG's `dwgread -v5` and comparing field
@@ -514,11 +514,11 @@ ENC.LAYOUT = (w, r) => {
   for (const m of [p.left, p.bottom, p.right, p.top]) w.BD(num(m, 6.35));
   w.BD(num(p.w, 215.9)); w.BD(num(p.h, 279.4));
   w.TV(p.name || 'Letter_(8.50_x_11.00_Inches)');
-  w.BD2(0, 0);
+  w.BD2(num(p.origin?.x), num(p.origin?.y));   // ORS3.1: the plot offset
   w.BS(p.units ?? (r.tab ? 1 : 0)); w.BS(p.rotation ?? 1); w.BS(p.plotType ?? (r.tab ? 5 : 0));
-  w.BD2(0, 0); w.BD2(0, 0);
+  w.BD2(num(p.windowMin?.x), num(p.windowMin?.y)); w.BD2(num(p.windowMax?.x), num(p.windowMax?.y));   // ORS3.1: the plot window
   if (!w.r2004) w.T8('');                      // plot view name (R13–R2000; R2004+ uses a handle)
-  w.BD(1); w.BD(num(p.drawingUnits, 1));
+  w.BD(num(p.realWorldUnits, 1)); w.BD(num(p.drawingUnits, 1));
   w.TV(p.styleSheet || '');
   w.BS(p.scaleType ?? (r.tab ? 16 : 0)); w.BD(num(p.scale, 1));
   w.BD2(0, 0);
@@ -1084,6 +1084,7 @@ const HEADER_DEFAULTS = {
   LOFTANG1: Math.PI / 2, LOFTANG2: Math.PI / 2, LOFTPARAM: 7, LOFTNORMALS: 1, LATITUDE: 37.795, LONGITUDE: -122.394,
   TIMEZONE: -8000, LIGHTGLYPHDISPLAY: 1, TILEMODELIGHTSYNCH: 1, DWFFRAME: 2, INTERFERECOLOR: { index: 1 },
   CECOLOR: { index: 256 }, DIMLWD: -2, DIMLWE: -2, PSTYLEMODE: 1,
+  UNKNOWN_20: 10, UNKNOWN_21: 1, UNKNOWN_22: 1,   // sg-2166: the R2007+ unknowns as every AutoCAD sample (2007 … 2018) and the ODA File Converter write them (we wrote 0, 0.0, 0)
 };
 /** Header handle variables → the writer's fixed handles (write.js `H`). */
 const HEADER_HANDLES = {

@@ -53,7 +53,7 @@ test('V337c: Civil\'s existing ground, unchanged since it was sent, is left out 
 });
 test('V337c: Civil is a tab of the app\'s ribbon after the app\'s own, its tools in panels, each run by the hub', () => {
   const model = E.hubRibbonModel([{ id: 'arch', name: 'Architecture', panels: [] }, { id: 'struct', name: 'Structure', panels: [] }], E.HUB_MANIFESTS, E.HUB_CRAFTS);
-  assert.deepStrictEqual(model.map((t) => t.name), ['Architecture', 'Structure', 'Civil']);
+  assert.deepStrictEqual(model.map((t) => t.name), ['Architecture', 'Structure', 'Civil', 'CAD']);
   const civil = model[2];
   assert.deepStrictEqual(civil.panels.map((p) => p.title), ['Ground', 'Design', 'Networks', 'Water and Earth', 'Survey and GIS', 'View', 'Export']);
   const tools = civil.panels.flatMap((p) => p.big);

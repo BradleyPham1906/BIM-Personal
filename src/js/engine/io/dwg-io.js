@@ -20,7 +20,7 @@ import { DXF_UNIT_SCALE, bimImportParsed, dxfAciToHex, dxfParse } from './import
      ellipses, splines, hatches' boundaries -- through the same code. SAVE: the plan is written as the DXF export
      writes it (bimBuildDXF), read back by the same DXF reader, and handed to the library's writer, so a DWG carries
      exactly what the DXF does. */
-  var BIM_DWG={rev:'e36a94d',file:'cc-dwg/e36a94d/bim-dwg.min.js',sri:'sha256-eXuvbnF1EY5eH8fbSGH0oX8BJErk8X//c5p2qzt5fAk=',
+  var BIM_DWG={rev:'cadcraft-v0.12.1',file:'cc-dwg/cadcraft-v0.12.1/bim-dwg.min.js',sri:'sha256-a6TDYfkwCljVsNi5DspGkl2RoVP+DFKt6hYsQ5P5psY=',
     saveVersion:'AC1027'};
   var A3D_DWG={load:null,st:'',err:''};
   function bimDwgLoad(){

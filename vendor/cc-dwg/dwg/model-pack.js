@@ -5,7 +5,7 @@
  * drawing over by TRANSFER instead of structured clone (cc-dwg, Apache-2.0; PERF.9 / PERF.22).
  *
  * Why: the structured clone of a million-object model is made on the page's thread when the message arrives (1.3 s of freeze
- * for Plans.dwg in CadCraft) and holds the worker's copy and the page's copy at once. A packed list is five typed arrays: the
+ * for Plans.dwg in World BIM Platform) and holds the worker's copy and the page's copy at once. A packed list is five typed arrays: the
  * worker transfers their buffers (no copy), the page rebuilds the objects a slice at a time, and the worker's own objects can
  * be dropped as soon as a slice is sent.
  *
