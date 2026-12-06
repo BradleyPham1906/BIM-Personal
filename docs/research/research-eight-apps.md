@@ -105,11 +105,12 @@ unified layer is its own design, built on the open apps and on Studio's open mod
 | V345 | One project file: every app's own save inside the app's project, with the link table |
 | V346 | One search over every tool (Ctrl+K), with why a tool cannot run |
 | V347 | Open any file (routing), workspaces by stage, one export set |
-| V348 | One shared library store, if the Pages site passes 0.6 GB |
+| V348 | One shared library store, if the Pages site passes 0.6 GB. Measured 2026-12-06, after V347c: 481 MB, so not built yet. 105 MB of it is one library in several apps (RDKit, CoolProp, pdf.js, three.js, Kiri:Moto), what the store would share |
 
 ## 8. Risks
 
 - **Size.** About 0.5 GB served; Pages fails above 1 GB. V348 is the remedy.
+  Measured 2026-12-06 (`tools/build_site.py`): 481 MB, 471 MB of it `runtime/`; 105 MB duplicated across the apps' editions.
 - **Not published interfaces.** Each app is driven through its page's controls and `window.<app>`. The unit tests check
   the vendored pages and the browser checks catch the rest, as for the first four.
 - **Trademarks.** As before, every copy runs under the app's own name (TRADEMARKS.md).
