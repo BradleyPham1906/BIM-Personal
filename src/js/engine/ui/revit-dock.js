@@ -218,4 +218,4 @@ function bimUiMenu(anchor){
   return m;
 }
 
-export { bimDockApply, bimNavPlace, bimUiApply, bimUiMenu };
+export { bimDockApply, bimNavPlace, bimUiApply, bimUiGet, bimUiMenu, bimUiSet };

@@ -16,6 +16,7 @@ import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab, fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
 import { bimUiMenu } from './revit-dock.js';
+import { bimWsButton, bimWsHere, bimWsMenu, bimWsModel } from './workspaces.js';
 import { HUB_CRAFTS, HUB_MANIFESTS } from '../hub/manifests.js';
 import { hubRibbonModel, hubRun } from '../hub/hub.js';
 import { bimRunAct } from './dock-tooltips.js';
@@ -34,7 +35,7 @@ import { bimRunAct } from './dock-tooltips.js';
    - The view control bar is in the app's status bar: Zoom to fit in the app's modes; in the BIM mode BimCraft's scale,
      detail level, View Range and Zoom to Fit, mirrored and passed on. Phones keep the dock (no room for a ribbon). */
 
-var A3D_RIB={on:false,mode:'design',tab:'arch',obs:null,frameDoc:null,raf:0,xtab:null,drop:null};
+var A3D_RIB={full:null,on:false,mode:'design',tab:'arch',obs:null,frameDoc:null,raf:0,xtab:null,drop:null};
 /* __acad3dV337c: the sister apps' tabs (hub/manifests.js HUB_CRAFTS), by id */
 /* __acad3dV338: the tab a sister app's mode goes back to when one of the app's tabs is chosen: the one it came from,
    unless that was another mode (BIM, a sister app) */
@@ -117,9 +118,10 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop]');
     if(!t)return;
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
+    if(t.hasAttribute('data-ribws')){bimWsMenu(t,A3D_RIB.full,function(o){if(o&&o.tab)bimRibTab(o.tab);else bimRibRender();});return;}   /* __acad3dV347b: the workspace */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
     if(t.getAttribute('aria-disabled')==='true')return;
@@ -185,7 +187,7 @@ function bimRibRender(){
   var el=bimRibEnsure();
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
-  var model=hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS,HUB_CRAFTS),end=bimRibUi();
+  var model=hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS,HUB_CRAFTS),end=bimWsButton()+bimRibUi();
   var civ=A3D_RIB.tab==='civil'?civilCraftAppModel():null,attr='data-ribact',cad=A3D_RIB.tab==='cad'?cadCraftAppModel():null;
   if(A3D_RIB.tab==='cad'){   /* __acad3dV338: CadCraft's own toolbar, the same way */
     if(cad){model.forEach(function(t){if(t.id==='cad')t.panels=cad;});attr='data-ribcad';}
@@ -231,6 +233,8 @@ function bimRibRender(){
       bimRibTool({id:'bring',label:'Bring back',title:'Bring what Civil graded into our model (in place of what it brought before)'},false,'data-ribcca')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribcca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribcca');
   }
+  A3D_RIB.full=model;model=bimWsModel(model,A3D_RIB.tab);   /* __acad3dV347b: the workspace's tabs */
+  A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);
   el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
   bimRibFit(el);
   bimVcRender();
