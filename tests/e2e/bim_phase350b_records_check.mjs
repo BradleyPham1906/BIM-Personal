@@ -77,7 +77,7 @@ ck(/ issue 01\.zip$/.test(zname) && zip.slice(0, 4).toString('hex') === '504b030
 await page.waitForFunction(() => /Issue 01/.test(document.querySelector('#a3d-wf .a3d-wf-body').textContent));
 const iss = await page.evaluate(() => [...document.querySelectorAll('#a3d-wf .a3d-wf-sec')][1].querySelector('li').textContent);
 const chips = () => page.evaluate(() => [...document.querySelectorAll('#a3d-wf .a3d-wf-chip')].map((c) => c.textContent));
-ck(/For review, to The client/.test(iss) && /\d+ files?/.test(iss) && /^Issued Issue 1, /.test((await chips())[4]), 'the issue is logged and its chip says so (' + iss + '; ' + (await chips())[4] + ')');
+ck(/For review, to The client/.test(iss) && /\d+ files?/.test(iss) && /^Issued Issue 1, /.test((await chips())[5]), 'the issue is logged and its chip says so (' + iss + '; ' + (await chips())[5] + ')');
 ck((await pts())[0] === 'Issue 1: For review', 'the issue kept the model as a restore point (' + (await pts())[0] + ')');
 
 // 6. the report binder: one page with the project's reports

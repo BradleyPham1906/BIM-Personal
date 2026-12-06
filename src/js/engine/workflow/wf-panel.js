@@ -6,6 +6,7 @@ import {
   bimWfAdd, bimWfAddTime, bimWfChips, bimWfDay, bimWfDur, bimWfFind, bimWfIcs, bimWfNew, bimWfRemove,
   bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
 } from './wf-store.js';
+import { bimWfPeopleHtml, bimWfPeopleSubmit } from './wf-people.js';
 import { bimWfRecordsClick, bimWfRecordsSubmit, bimWfRecordsTab } from './wf-records.js';
 import { bimWfAppOpen, bimWfAppsTab } from './wf-apps.js';
 
@@ -15,7 +16,7 @@ import { bimWfAppOpen, bimWfAppsTab } from './wf-apps.js';
    docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
 
 var A3D_WF={tab:'tasks',tick:0};
-var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['records','Records'],['apps','Apps']];   /* __acad3dV350b: Records; __acad3dV350c: Apps */
+var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['people','Contacts'],['records','Records'],['apps','Apps']];   /* __acad3dV350b Records, V350c Apps, V350d Contacts */
 
 function bimWfEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the project's workflow, made on first use */
@@ -65,6 +66,7 @@ function bimWfTabHtml(w,tab,now){
       '<p><button type="button" class="a3d-btn" data-wfics>Add to my calendar (.ics)</button></p>':'<p class="a3d-wf-empty">No events yet.</p>';
   }else if(tab==='records')h=bimWfRecordsTab(w);
   else if(tab==='apps')h=bimWfAppsTab();
+  else if(tab==='people')h=bimWfPeopleHtml(w,bimWfProjectName());
   return h;
 }
 function bimWfClock(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+':'+(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60);}
@@ -81,16 +83,19 @@ function bimWfDraw(){
   return true;
 }
 /* the open project's name, for the file's name */
-function bimWfProject(){
+function bimWfProjectName(){
   var n='',i,D=A3D_DOCS;
   if(D&&D.docs)for(i=0;i<D.docs.length;i++)if(D.docs[i].id===D.active)n=D.docs[i].name;
-  return String(n||'project').replace(/[^A-Za-z0-9 -]/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'project';}
+  return String(n||'');
+}
+function bimWfProject(){
+  return String(bimWfProjectName()||'project').replace(/[^A-Za-z0-9 -]/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'project';}
 function bimWfClose(){
   var d=document.getElementById('a3d-wf');
   if(A3D_WF.tick){clearInterval(A3D_WF.tick);A3D_WF.tick=0;}
   if(d&&d.parentNode)d.parentNode.removeChild(d);
 }
-/* open the panel, on a tab (notes, tasks, timer, events, records, apps) */
+/* open the panel, on a tab (notes, tasks, timer, events, people, records, apps) */
 function bimWfOpen(tab){
   var d=document.getElementById('a3d-wf');
   if(tab)A3D_WF.tab=tab;
@@ -131,6 +136,9 @@ function bimWfOpen(tab){
     var f=ev.target,k=f.getAttribute('data-wfform'),w=bimWf(),v=function(n){var e=f.elements[n];return e?e.value:'';},now=Date.now(),ok;
     ev.preventDefault();
     if(bimWfRecordsSubmit(k,w,v,bimWfDraw))return;
+    ok=bimWfPeopleSubmit(k,w,v,now);
+    if(ok===true)return;
+    if(ok==='ok'){bimWfChanged();var fp=d.querySelector('.a3d-wf-form input');if(fp)fp.focus();return;}
     if(k==='time')ok=bimWfAddTime(w,parseFloat(v('min')),v('note'),now);
     else ok=bimWfAdd(w,k,{title:v('title'),text:v('text'),due:v('due'),day:v('day'),time:v('time'),where:v('where')},now);
     if(!ok){a3dToast(k==='time'?'Give the minutes, 1 to 1440':'Give a day for the event');return;}

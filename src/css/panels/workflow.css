@@ -41,3 +41,9 @@ body.light-theme .a3d-wf-chip{background:#f1f3f5;border-color:#d6d9de;color:#222
 .a3d-wf-note{color:#8f969f;font-size:11.5px}
 .a3d-wf-sec .a3d-wf-it .a3d-btn{padding:2px 8px;font-size:11.5px}
 body.light-theme .a3d-wf-sec h4{color:#22262b}
+/* __acad3dV350d: seven tabs on one line, scrolled sideways on a narrow panel; the Contacts tab's links look like its buttons */
+.a3d-wf-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.a3d-wf-tabs button{flex:1 0 auto;padding:7px 4px;font-size:12px;white-space:nowrap}
+.a3d-wf-it a.a3d-btn{padding:2px 8px;font-size:11.5px;text-decoration:none}
+.a3d-wf select{font:inherit;color:#e6e8eb;background:#1c2024;border:1px solid #3a4048;border-radius:5px;padding:4px 6px}
+body.light-theme .a3d-wf select{background:#fff;color:#111;border-color:#c9cdd3}

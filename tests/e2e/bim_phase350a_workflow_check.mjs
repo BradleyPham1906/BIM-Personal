@@ -1,5 +1,5 @@
 /* bim_phase350a_workflow_check.mjs -- V350a's browser check: the Workflow panel (workflow/wf-panel.js): notes, tasks, timer and
-   calendar, kept with the project, and Home's workflow tools. V350b added the fifth chip, Issued.
+   calendar, kept with the project, and Home's workflow tools. V350b added the chip Issued, V350d Contacts.
      node tests/e2e/bim_phase350a_workflow_check.mjs
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
@@ -35,7 +35,7 @@ await boot();
 // 1. the top bar's Workflow opens the panel: four chips, none yet
 await page.click('#acad-qat [data-acad-ui="workflow"]');
 await page.waitForSelector('#a3d-wf');
-ck(JSON.stringify(await chips()) === JSON.stringify(['Tasks none yet', 'Time none yet', 'Events none yet', 'Notes none yet', 'Issued none yet']), 'Workflow opens with five chips, none yet (' + await chips() + ')');
+ck(JSON.stringify(await chips()) === JSON.stringify(['Tasks none yet', 'Time none yet', 'Events none yet', 'Notes none yet', 'Contacts none yet', 'Issued none yet']), 'Workflow opens with six chips, none yet (' + await chips() + ')');
 
 // 2. a task added, then done
 await tab('tasks');
@@ -84,13 +84,13 @@ await boot();
 await page.evaluate(() => window.__a3dRunCmd('workflow'));
 await page.waitForSelector('#a3d-wf');
 const c6 = await chips();
-ck(JSON.stringify(c6) === JSON.stringify(['Tasks 0 open of 1', 'Time 45 min', 'Events 1 coming', 'Notes 1', 'Issued none yet']), 'after a reload the project keeps it all; the WORKFLOW command opens it (' + c6 + ')');
+ck(JSON.stringify(c6) === JSON.stringify(['Tasks 0 open of 1', 'Time 45 min', 'Events 1 coming', 'Notes 1', 'Contacts none yet', 'Issued none yet']), 'after a reload the project keeps it all; the WORKFLOW command opens it (' + c6 + ')');
 await page.keyboard.press('Escape');
 
 // 7. Home: the workflow tools, each opening its tab
 await page.click('#acad-doctabs [data-dt="start"]'); await page.waitForSelector('#acad-start.show .hm');
 const cards = await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-flowcard')].map((c) => c.getAttribute('data-k') + ':' + c.querySelector('.hm-wsd').textContent));
-ck(cards.length === 5 && cards[0] === 'tasks:0 open of 1', 'Home has the five workflow tools with what the project holds (' + cards + ')');
+ck(cards.length === 6 && cards[0] === 'tasks:0 open of 1', 'Home has the six workflow tools with what the project holds (' + cards + ')');
 await page.click('#acad-start .hm-flowcard[data-k="events"]');
 await page.waitForSelector('#a3d-wf');
 ck(await page.evaluate(() => document.querySelector('#a3d-wf [data-wftab="events"]').classList.contains('on') && !document.getElementById('acad-start').classList.contains('show')), 'a card leaves Home and opens its tab');

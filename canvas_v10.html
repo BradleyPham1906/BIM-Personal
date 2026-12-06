@@ -1745,6 +1745,12 @@ body.light-theme .a3d-wf-chip{background:#f1f3f5;border-color:#d6d9de;color:#222
 .a3d-wf-note{color:#8f969f;font-size:11.5px}
 .a3d-wf-sec .a3d-wf-it .a3d-btn{padding:2px 8px;font-size:11.5px}
 body.light-theme .a3d-wf-sec h4{color:#22262b}
+/* __acad3dV350d: seven tabs on one line, scrolled sideways on a narrow panel; the Contacts tab's links look like its buttons */
+.a3d-wf-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.a3d-wf-tabs button{flex:1 0 auto;padding:7px 4px;font-size:12px;white-space:nowrap}
+.a3d-wf-it a.a3d-btn{padding:2px 8px;font-size:11.5px;text-decoration:none}
+.a3d-wf select{font:inherit;color:#e6e8eb;background:#1c2024;border:1px solid #3a4048;border-radius:5px;padding:4px 6px}
+body.light-theme .a3d-wf select{background:#fff;color:#111;border-color:#c9cdd3}
 /* ---- V322: Revit's frame (ui/revit-dock.js). On a computer the left dock holds Properties over the Project Browser, each
    its own pane with its own scroll and a splitter between; no panel is fixed at the right. ---- */
 #a3d-dockprops,#a3d-docksplit{display:none}
@@ -2360,6 +2366,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['AREAPLAN',['GROSSAREA','AP'],'areaplan','Show or hide the gross area inside the exterior walls on this level'],   /* __acad3dV105b */
     ['WORKFLOW',['WF','NOTES','TASKS','TIMER'],'workflow','The project\'s notes, tasks, timer and calendar'],   /* __acad3dV350a */
     ['ISSUESET',['ISSUE','RESTOREPOINT','BINDER'],'wfrecords','Restore points, issue a set and the report binder'],   /* __acad3dV350b */
+    ['CONTACTS',['CALLLOG','PEOPLE'],'wfpeople','The project\'s contacts and the log of calls with them'],   /* __acad3dV350d */
     ['WFAPPS',['CLASHCHECK','QUICKKITS','BCFTOPICS'],'wfapps','The apps\' own items: clash checks, office standard, Quick Kits, site instructions, BCF topics, review link'],   /* __acad3dV350c */
     ['SUNSTUDY',['SHADOWS','SUNPATH'],'sunstudy','Show or hide the shadows on the ground and the sun path, for the site date and time'],   /* __acad3dV107 */
     ['COMMIT',['CHECKPOINT','SAVEVERSION'],'commit','Keep this state of the model as a version, with a message: what changed, element by element'],   /* __acad3dV146 */
@@ -78933,7 +78940,7 @@ var BIM_HOME_WS_TEXT={
 var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',markup:'Markup',
   model:'Model',detail:'Detail'};
 /* what each workflow card opens */
-var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',records:'Issue a set'};
+var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',people:'New contact',records:'Issue a set'};
 var BIM_HOME_SECS=['quick','ws','flow','help','recent'];
 
 /* ---- pure (tests/unit/home.test.mjs) ---- */
@@ -79480,7 +79487,7 @@ function bimSbarStart(){
 var BIM_WF_MAX=2000;   /* items of one kind a project keeps: a guard on a bad file, not a working limit */
 
 /* ---- pure (tests/unit/workflow.test.mjs) ---- */
-function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],issues:[],timer:{start:0,acc:0,note:''}};}
+function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],issues:[],contacts:[],calls:[],timer:{start:0,acc:0,note:''}};}
 function bimWfStr(s,n){return typeof s==='string'?s.slice(0,n):'';}
 function bimWfNum(x){return typeof x==='number'&&isFinite(x)&&x>=0?x:0;}
 /* a stored workflow made safe: unknown fields dropped, each item checked; null when it is not one */
@@ -79495,6 +79502,8 @@ function bimWfClean(w){
   each(w.time,function(x,k){return {id:k,start:bimWfNum(x.start),ms:bimWfNum(x.ms),note:bimWfStr(x.note,300)};},o.time);
   each(w.events,function(x,k){return {id:k,title:bimWfStr(x.title,300),day:/^\d{4}-\d{2}-\d{2}$/.test(x.day||'')?x.day:'',time:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:'',where:bimWfStr(x.where,300),note:bimWfStr(x.note,2000)};},o.events);
   o.events=o.events.filter(function(e){return !!e.day;});
+  each(w.contacts,function(x,k){return bimWfContact(x,k);},o.contacts);   /* __acad3dV350d */
+  each(w.calls,function(x,k){return bimWfCall(x,k,x.at);},o.calls);
   each(w.issues,function(x,k){return {id:k,no:Math.max(1,Math.floor(bimWfNum(x.no))),title:bimWfStr(x.title,300),to:bimWfStr(x.to,300),at:bimWfNum(x.at),
     point:bimWfStr(x.point,80),files:Array.isArray(x.files)?x.files.filter(function(f){return typeof f==='string';}).slice(0,200).map(function(f){return f.slice(0,300);}):[],left:Math.floor(bimWfNum(x.left))};},o.issues);   /* __acad3dV350b */
   if(w.timer&&typeof w.timer==='object')o.timer={start:bimWfNum(w.timer.start),acc:bimWfNum(w.timer.acc),note:bimWfStr(w.timer.note,300)};
@@ -79543,6 +79552,33 @@ function bimWfIssueAdd(w,f,now){
     files:(f.files||[]).filter(function(x){return typeof x==='string';}).slice(0,200),left:Math.max(0,Math.floor(+f.left||0))});
   return id;
 }
+/* __acad3dV350d: a contact (who works on the project, how to reach them) and a call logged with one. Only addresses and
+   numbers of a plain form are kept: an email for a mailto: link (RFC 6068), a number for a tel: link (RFC 3966) */
+function bimWfEmail(s){s=bimWfStr(s,254).trim();return /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s)?s:'';}
+function bimWfPhone(s){s=bimWfStr(s,40).trim();return /^\+?[0-9 ().-]{3,40}$/.test(s)&&/[0-9]{3}/.test(s.replace(/[^0-9]/g,''))?s:'';}
+function bimWfContact(f,id){return {id:id,name:bimWfStr(f.name,200).trim()||'Unnamed contact',role:bimWfStr(f.role,100),org:bimWfStr(f.org,200),
+  email:bimWfEmail(f.email),phone:bimWfPhone(f.phone),note:bimWfStr(f.note,1000)};}
+function bimWfCall(f,id,now){return {id:id,contact:bimWfStr(f.contact,20),name:bimWfStr(f.name,200),at:bimWfNum(now),dir:f.dir==='in'?'in':'out',
+  min:Math.min(1440,Math.max(0,Math.round(+f.min||0))),note:bimWfStr(f.note,1000)};}
+function bimWfContactAdd(w,f){var id;if(!w.contacts)w.contacts=[];id=bimWfId(w);w.contacts.push(bimWfContact(f,id));
+  w.contacts.sort(function(a,b){return a.name.toLowerCase()<b.name.toLowerCase()?-1:1;});return id;}
+/* a call with a contact: its name kept with it, so the log reads the same if the contact is removed later */
+function bimWfCallAdd(w,f,now){
+  var c=bimWfFind(w,'contacts',f.contact),id;
+  if(!c)return '';
+  if(!w.calls)w.calls=[];
+  id=bimWfId(w);w.calls.unshift(bimWfCall({contact:c.id,name:c.name,dir:f.dir,min:f.min,note:f.note},id,now));
+  return id;
+}
+/* the links that hand a message or a call to the person's own programs */
+function bimWfMailto(c,subject,body){
+  var q=[];
+  if(!c||!c.email)return '';
+  if(subject)q.push('subject='+encodeURIComponent(subject));
+  if(body)q.push('body='+encodeURIComponent(body));
+  return 'mailto:'+c.email+(q.length?'?'+q.join('&'):'');
+}
+function bimWfTel(c){return c&&c.phone?'tel:'+c.phone.replace(/[\s()]/g,''):'';}
 /* the issued set's zip: the project's stem, the issue's number */
 function bimWfIssueZip(stem,no){return (stem||'project')+' issue '+(no<10?'0':'')+no+'.zip';}
 /* the restore points: the history's versions on one branch, newest first ({id,msg,at,objs}) */
@@ -79565,6 +79601,7 @@ function bimWfChips(w,now){
     {k:'timer',name:'Time',val:ms>=60000?bimWfDur(ms)+(w.timer.start?', running':''):(w.timer.start?'running':'none yet')},
     {k:'events',name:'Events',val:w.events.length?soon+' coming':'none yet'},
     {k:'notes',name:'Notes',val:w.notes.length?String(w.notes.length):'none yet'},
+    {k:'people',name:'Contacts',val:(w.contacts||[]).length?w.contacts.length+((w.calls||[]).length?', '+w.calls.length+' call'+(w.calls.length===1?'':'s'):''):'none yet'},
     {k:'records',name:'Issued',val:(w.issues||[]).length?'Issue '+w.issues[0].no+', '+bimWfDay(w.issues[0].at):'none yet'}
   ];
 }
@@ -79589,6 +79626,54 @@ function bimWfIcs(w,project,stamp){
   });
   L.push('END:VCALENDAR');
   return L.map(bimWfIcsFold).join('\r\n')+'\r\n';
+}
+/* __acad3dV350d: the Workflow panel's Contacts tab. The owner, 2026-12-06, decision D5, local only (F1): the people of the
+   project and a log of the calls with them. Email opens the person's own mail program with the project named in the
+   subject (a mailto: link, RFC 6068), Call their own phone program (tel:, RFC 3966); nothing is sent from here and there
+   is no team sync. The contacts go with the project, in its record and its file. docs/research/research-studio-ui.md, row F1. */
+
+/* ---- pure (tests/unit/workflow-people.test.mjs) ---- */
+function bimWfPeEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* the tab: a form for a contact, the contacts (each with Email, Call and Remove), a form to log a call, the call log */
+function bimWfPeopleHtml(w,project){
+  var C=w.contacts||[],L=w.calls||[],E=bimWfPeEsc,h;
+  h='<form class="a3d-wf-form" data-wfform="contact"><div class="a3d-wf-row"><input name="name" placeholder="Name" aria-label="Name" maxlength="200">'+
+    '<input name="role" placeholder="Role (Structural engineer...)" aria-label="Role" maxlength="100"></div>'+
+    '<div class="a3d-wf-row"><input name="org" placeholder="Firm" aria-label="Firm" maxlength="200"><input name="email" type="email" placeholder="Email" aria-label="Email" maxlength="254"></div>'+
+    '<div class="a3d-wf-row"><input name="phone" type="tel" placeholder="Phone" aria-label="Phone" maxlength="40"><button class="a3d-btn a3d-btn-pri">Add contact</button></div></form>';
+  h+=C.length?'<ul class="a3d-wf-list">'+C.map(function(c){
+    var m=bimWfMailto(c,project?project+': ':''),t=bimWfTel(c);
+    return '<li><div class="a3d-wf-it"><span><b>'+E(c.name)+'</b>'+(c.role||c.org?' <small>'+E([c.role,c.org].filter(Boolean).join(', '))+'</small>':'')+'</span>'+
+      (m?'<a class="a3d-btn" href="'+E(m)+'" data-wfmail="'+E(c.id)+'" title="Write to '+E(c.email)+' in your mail program">Email</a>':'')+
+      (t?'<a class="a3d-btn" href="'+E(t)+'" title="Call '+E(c.phone)+'">Call</a>':'')+
+      '<button type="button" class="a3d-wf-x" data-wfdel="contacts|'+E(c.id)+'" aria-label="Remove the contact '+E(c.name)+'">×</button></div>'+
+      ((c.email||c.phone)?'<p>'+E([c.email,c.phone].filter(Boolean).join('  |  '))+'</p>':'')+'</li>';}).join('')+'</ul>':'<p class="a3d-wf-empty">No contacts yet.</p>';
+  if(C.length){
+    h+='<form class="a3d-wf-form" data-wfform="call"><div class="a3d-wf-row"><select name="contact" aria-label="Who">'+C.map(function(c){return '<option value="'+E(c.id)+'">'+E(c.name)+'</option>';}).join('')+'</select>'+
+      '<select name="dir" aria-label="Who called"><option value="out">I called</option><option value="in">They called</option></select>'+
+      '<input name="min" type="number" min="0" max="1440" placeholder="Minutes" aria-label="Minutes"></div>'+
+      '<div class="a3d-wf-row"><input name="note" placeholder="What was said" aria-label="What was said" maxlength="1000"><button class="a3d-btn">Log the call</button></div></form>';
+  }
+  h+=L.length?'<ul class="a3d-wf-list">'+L.map(function(x){
+    return '<li><div class="a3d-wf-it"><b>'+E(x.name)+'</b><span>'+(x.dir==='in'?'called in':'called')+(x.min?', '+x.min+' min':'')+'</span><small>'+E(bimWfDay(x.at))+'</small>'+
+      '<button type="button" class="a3d-wf-x" data-wfdel="calls|'+E(x.id)+'" aria-label="Delete this call">×</button></div>'+(x.note?'<p>'+E(x.note)+'</p>':'')+'</li>';}).join('')+'</ul>':
+    (C.length?'<p class="a3d-wf-empty">No calls logged yet.</p>':'');
+  return h;
+}
+
+/* ---- live: the panel hands its forms here ---- */
+function bimWfPeopleSubmit(kind,w,v,now){
+  if(kind==='contact'){
+    if(!String(v('name')).trim()){a3dToast('Give the contact a name');return true;}
+    if(v('email')&&!bimWfContact({email:v('email')},'x').email)a3dToast('That email does not look like an address: the contact is kept without it');
+    bimWfContactAdd(w,{name:v('name'),role:v('role'),org:v('org'),email:v('email'),phone:v('phone')});
+    return 'ok';
+  }
+  if(kind==='call'){
+    if(!bimWfCallAdd(w,{contact:v('contact'),dir:v('dir'),min:v('min'),note:v('note')},now)){a3dToast('Choose who the call was with');return true;}
+    return 'ok';
+  }
+  return false;
 }
 /* __acad3dV350b: the workflow's records. The owner, 2026-12-06, decision D5, local only:
    - restore points (F9): a named version of the model in the project's own history (history/element-history.js), listed
@@ -79812,7 +79897,7 @@ function bimWfAppsTab(){return bimWfAppsHtml(BIM_WF_APPS,bimWfAppOffLive);}
    docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
 
 var A3D_WF={tab:'tasks',tick:0};
-var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['records','Records'],['apps','Apps']];   /* __acad3dV350b: Records; __acad3dV350c: Apps */
+var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['people','Contacts'],['records','Records'],['apps','Apps']];   /* __acad3dV350b Records, V350c Apps, V350d Contacts */
 
 function bimWfEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the project's workflow, made on first use */
@@ -79862,6 +79947,7 @@ function bimWfTabHtml(w,tab,now){
       '<p><button type="button" class="a3d-btn" data-wfics>Add to my calendar (.ics)</button></p>':'<p class="a3d-wf-empty">No events yet.</p>';
   }else if(tab==='records')h=bimWfRecordsTab(w);
   else if(tab==='apps')h=bimWfAppsTab();
+  else if(tab==='people')h=bimWfPeopleHtml(w,bimWfProjectName());
   return h;
 }
 function bimWfClock(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+':'+(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60);}
@@ -79878,16 +79964,19 @@ function bimWfDraw(){
   return true;
 }
 /* the open project's name, for the file's name */
-function bimWfProject(){
+function bimWfProjectName(){
   var n='',i,D=A3D_DOCS;
   if(D&&D.docs)for(i=0;i<D.docs.length;i++)if(D.docs[i].id===D.active)n=D.docs[i].name;
-  return String(n||'project').replace(/[^A-Za-z0-9 -]/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'project';}
+  return String(n||'');
+}
+function bimWfProject(){
+  return String(bimWfProjectName()||'project').replace(/[^A-Za-z0-9 -]/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'project';}
 function bimWfClose(){
   var d=document.getElementById('a3d-wf');
   if(A3D_WF.tick){clearInterval(A3D_WF.tick);A3D_WF.tick=0;}
   if(d&&d.parentNode)d.parentNode.removeChild(d);
 }
-/* open the panel, on a tab (notes, tasks, timer, events, records, apps) */
+/* open the panel, on a tab (notes, tasks, timer, events, people, records, apps) */
 function bimWfOpen(tab){
   var d=document.getElementById('a3d-wf');
   if(tab)A3D_WF.tab=tab;
@@ -79928,6 +80017,9 @@ function bimWfOpen(tab){
     var f=ev.target,k=f.getAttribute('data-wfform'),w=bimWf(),v=function(n){var e=f.elements[n];return e?e.value:'';},now=Date.now(),ok;
     ev.preventDefault();
     if(bimWfRecordsSubmit(k,w,v,bimWfDraw))return;
+    ok=bimWfPeopleSubmit(k,w,v,now);
+    if(ok===true)return;
+    if(ok==='ok'){bimWfChanged();var fp=d.querySelector('.a3d-wf-form input');if(fp)fp.focus();return;}
     if(k==='time')ok=bimWfAddTime(w,parseFloat(v('min')),v('note'),now);
     else ok=bimWfAdd(w,k,{title:v('title'),text:v('text'),due:v('due'),day:v('day'),time:v('time'),where:v('where')},now);
     if(!ok){a3dToast(k==='time'?'Give the minutes, 1 to 1440':'Give a day for the event');return;}
@@ -83148,6 +83240,7 @@ function hubCraftToolRun(tab,tid){
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
     workflow:function(){bimWfOpen();},                /* __acad3dV350a: notes, tasks, timer, calendar */
     wfrecords:function(){bimWfOpen('records');},
+    wfpeople:function(){bimWfOpen('people');},        /* __acad3dV350d: contacts and the call log */
     wfapps:function(){bimWfOpen('apps');},            /* __acad3dV350c: clash checks, office standard, Quick Kits, site instructions, BCF, review link */      /* __acad3dV350b: restore points, issue a set, report binder */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
     surveycheck:function(){bimSurveyCheckCommand();},  /* __acad3dV138 */
@@ -84458,6 +84551,7 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dWorkflow=function(tab){return bimWfOpen(tab);};   /* the top bar's and Home's Workflow */
   window.__acad3dV350b='workflow: restore points, issue a set, report binder';
   window.__acad3dV350c='workflow: the apps\' own items';
+  window.__acad3dV350d='workflow: contacts and a call log';
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
