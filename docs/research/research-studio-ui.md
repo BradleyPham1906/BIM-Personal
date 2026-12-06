@@ -292,3 +292,17 @@ in its browser check.
   - The report binder (F5): one HTML page with a contents list: the model's elements by kind, every registered
     schedule, the restore points, the issue log, tasks, time, events and notes; read in the browser or printed to PDF.
   - A fifth summary chip, Issued, and a fifth Home card, Issue a set; the ISSUESET command (ISSUE, RESTOREPOINT, BINDER).
+- **V350c:** the apps' own items (`workflow/wf-apps.js`), the Workflow panel's sixth tab, Apps. Each item stays in the
+  app that owns it; Open opens that app's tab and, once its page has the control, goes to the item there. The controls
+  were read from the apps' own pages (0.12.1), by a probe of the running frames:
+  - Clash check: BimCraft's `[data-ws-command="clash"]`; Steel clashes: DetailCraft's Clashes report
+    (`[data-tab="clashes"]`); Parts interference: PartCraft's `cmd:asm-check`.
+  - Office standard: CadCraft's OFFICESTANDARD command, run through its own engine (`cadcraft.engine.run`); it has no
+    toolbar button.
+  - Quick Kits: BimCraft's Library (`[data-lib-tool="library"]`); its Kits source lists them when the Library is reachable.
+  - Site instructions: TakeoffCraft's issue history (`details[data-issues-details]`), where an issue, a site instruction
+    or a shop drawing is recorded.
+  - BCF topics: MarkupCraft's Markups list (`[data-tab="list"]`), with BCF in and out; Client review link: its
+    `act:client-review`.
+  - Greyed with the reason where an app cannot open (a page from a file, an app that failed to start). The WFAPPS command
+    (CLASHCHECK, QUICKKITS, BCFTOPICS).

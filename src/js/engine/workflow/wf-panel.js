@@ -7,6 +7,7 @@ import {
   bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
 } from './wf-store.js';
 import { bimWfRecordsClick, bimWfRecordsSubmit, bimWfRecordsTab } from './wf-records.js';
+import { bimWfAppOpen, bimWfAppsTab } from './wf-apps.js';
 
 /* __acad3dV350a: the Workflow panel. Notes, Tasks, Timer and Calendar, one tab each, over the project's summary chips
    (W9); opened from the top bar's Workflow, from Home, and by command. Everything is the project's own and stays in
@@ -14,7 +15,7 @@ import { bimWfRecordsClick, bimWfRecordsSubmit, bimWfRecordsTab } from './wf-rec
    docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
 
 var A3D_WF={tab:'tasks',tick:0};
-var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['records','Records']];   /* __acad3dV350b: Records */
+var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['records','Records'],['apps','Apps']];   /* __acad3dV350b: Records; __acad3dV350c: Apps */
 
 function bimWfEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the project's workflow, made on first use */
@@ -63,6 +64,7 @@ function bimWfTabHtml(w,tab,now){
         '<button type="button" class="a3d-wf-x" data-wfdel="events|'+e.id+'" aria-label="Delete the event '+bimWfEsc(e.title)+'">×</button></div></li>';}).join('')+'</ul>'+
       '<p><button type="button" class="a3d-btn" data-wfics>Add to my calendar (.ics)</button></p>':'<p class="a3d-wf-empty">No events yet.</p>';
   }else if(tab==='records')h=bimWfRecordsTab(w);
+  else if(tab==='apps')h=bimWfAppsTab();
   return h;
 }
 function bimWfClock(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+':'+(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60);}
@@ -88,7 +90,7 @@ function bimWfClose(){
   if(A3D_WF.tick){clearInterval(A3D_WF.tick);A3D_WF.tick=0;}
   if(d&&d.parentNode)d.parentNode.removeChild(d);
 }
-/* open the panel, on a tab (notes, tasks, timer, events, records) */
+/* open the panel, on a tab (notes, tasks, timer, events, records, apps) */
 function bimWfOpen(tab){
   var d=document.getElementById('a3d-wf');
   if(tab)A3D_WF.tab=tab;
@@ -100,11 +102,12 @@ function bimWfOpen(tab){
     '<div class="a3d-wf-body"></div>';
   document.body.appendChild(d);
   d.addEventListener('click',function(ev){
-    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder]'),w,p,now=Date.now();
+    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder],[data-wfapp]'),w,p,now=Date.now();
     if(!b)return;
     if(b.hasAttribute('data-wfclose')){bimWfClose();return;}
     if(b.hasAttribute('data-wftab')){A3D_WF.tab=b.getAttribute('data-wftab');bimWfDraw();return;}
     if(b.hasAttribute('data-wfgo')){A3D_WF.tab=b.getAttribute('data-wfgo');bimWfDraw();return;}
+    if(b.hasAttribute('data-wfapp')){bimWfAppOpen(b.getAttribute('data-wfapp'));return;}
     if(bimWfRecordsClick(b,bimWfDraw))return;
     w=bimWf();
     if(b.hasAttribute('data-wfdel')){p=b.getAttribute('data-wfdel').split('|');bimWfRemove(w,p[0],p[1]);bimWfChanged();return;}

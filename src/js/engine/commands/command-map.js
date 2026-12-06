@@ -162,7 +162,8 @@ import { bimCmdHandOff } from './command-catalogue.js';
     areaplan:function(){bimToggleAreaPlan();},        /* __acad3dV105b */
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
     workflow:function(){bimWfOpen();},                /* __acad3dV350a: notes, tasks, timer, calendar */
-    wfrecords:function(){bimWfOpen('records');},      /* __acad3dV350b: restore points, issue a set, report binder */
+    wfrecords:function(){bimWfOpen('records');},
+    wfapps:function(){bimWfOpen('apps');},            /* __acad3dV350c: clash checks, office standard, Quick Kits, site instructions, BCF, review link */      /* __acad3dV350b: restore points, issue a set, report binder */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
     surveycheck:function(){bimSurveyCheckCommand();},  /* __acad3dV138 */
     breakline:function(){if(!hubHandOffCmd('breakline'))bimBreaklineCommand();},      /* __acad3dV144 */

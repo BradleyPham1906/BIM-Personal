@@ -2360,6 +2360,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['AREAPLAN',['GROSSAREA','AP'],'areaplan','Show or hide the gross area inside the exterior walls on this level'],   /* __acad3dV105b */
     ['WORKFLOW',['WF','NOTES','TASKS','TIMER'],'workflow','The project\'s notes, tasks, timer and calendar'],   /* __acad3dV350a */
     ['ISSUESET',['ISSUE','RESTOREPOINT','BINDER'],'wfrecords','Restore points, issue a set and the report binder'],   /* __acad3dV350b */
+    ['WFAPPS',['CLASHCHECK','QUICKKITS','BCFTOPICS'],'wfapps','The apps\' own items: clash checks, office standard, Quick Kits, site instructions, BCF topics, review link'],   /* __acad3dV350c */
     ['SUNSTUDY',['SHADOWS','SUNPATH'],'sunstudy','Show or hide the shadows on the ground and the sun path, for the site date and time'],   /* __acad3dV107 */
     ['COMMIT',['CHECKPOINT','SAVEVERSION'],'commit','Keep this state of the model as a version, with a message: what changed, element by element'],   /* __acad3dV146 */
     ['HISTORY',['VERSIONS','VERSIONHISTORY'],'history','The model\'s versions: what changed in each, element by element, and Restore'],
@@ -79720,13 +79721,98 @@ function bimWfRecordsSubmit(kind,w,v,redraw){
   if(kind==='issue'){bimWfIssueSet(w,v('title'),v('to'),redraw);return true;}
   return false;
 }
+/* __acad3dV350c: the workflow items the sister apps keep, opened from the Workflow panel's Apps tab. The owner, 2026-12-06,
+   decision D5: each stays in the app that owns it (its data, its file, its rules); the panel only takes one there:
+   - clash checks: the building's (BimCraft), the steel's (DetailCraft) and the parts' interference (PartCraft);
+   - the office standard (CadCraft's OFFICESTANDARD) and Quick Kits (BimCraft's Library);
+   - site instructions, in the issue history (TakeoffCraft); BCF topics, with the markups (MarkupCraft); the client review
+     link (MarkupCraft).
+   The app is opened (its tab) if it is not, then, once its page has the control, the control is pressed, a fold opened or
+   its command run. The controls were read from the apps' own pages (0.12.1); one greyed out or folded away says what it needs. docs/research/research-studio-ui.md, rows
+   F7, F8, F10 and H8. */
+
+var BIM_WF_APPS=[
+  {k:'clash',name:'Clash check',app:'BIM',block:'bimcraft',what:'Elements running into each other, such as a duct through a beam',open:'details[data-clash-details]',need:'BIM shows it once a building model is open in it'},
+  {k:'steelclash',name:'Steel clashes',app:'Detail',block:'detailcraft',what:'Steel into steel, and steel into a footing',press:'[data-tab="clashes"]'},
+  {k:'interference',name:'Parts interference',app:'Parts',block:'partcraft',what:'The parts of an assembly checked for interference',press:'.pc-tools [data-cmd="asm-check"]'},
+  {k:'office',name:'Office standard',app:'CAD',block:'cadcraft',what:'Text heights on paper, office layers and title block fields',run:'OFFICESTANDARD'},
+  {k:'kits',name:'Quick Kits',app:'BIM',block:'bimcraft',what:'The Library\'s kits and project templates (its Kits source, when the Library is reachable)',press:'[data-lib-tool="library"]'},
+  {k:'instructions',name:'Site instructions',app:'Takeoff',block:'takeoffcraft',what:'Issues and revisions: site instructions and shop drawings against the issue they belong to',open:'details[data-issues-details]'},
+  {k:'bcf',name:'BCF topics',app:'Markup',block:'markupcraft',what:'The markups as issues, exchanged as BCF with other programs',press:'[data-tab="list"]'},
+  {k:'review',name:'Client review link',app:'Markup',block:'markupcraft',what:'A link for the client to review the marked-up sheets',press:'.mc-tools [data-act="client-review"]',need:'Markup offers it once a sheet is open in it'}
+];
+var A3D_WFAPP={wait:0};
+
+/* ---- pure (tests/unit/workflow-apps.test.mjs) ---- */
+function bimWfAppEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function bimWfAppByKey(k){var i;for(i=0;i<BIM_WF_APPS.length;i++)if(BIM_WF_APPS[i].k===k)return BIM_WF_APPS[i];return null;}
+/* why an item cannot be opened from here, or '': the sister apps run only from a page served over the web */
+function bimWfAppOff(it,protocol,failed){
+  if(!it)return 'not an item of a sister app';
+  if(!/^https?:$/.test(protocol||''))return it.app+' opens only when the app is served over the web (http or https), not from a file';
+  if(failed)return it.app+' did not start: reload the page to try again';
+  return '';
+}
+/* the Apps tab: one row per item, its app, what it is, Open (greyed with why when it cannot) */
+function bimWfAppsHtml(list,offOf){
+  return '<p class="a3d-wf-note">Kept in the app that owns them; Open takes you there.</p><ul class="a3d-wf-list">'+list.map(function(it){
+    var why=offOf(it);
+    return '<li><div class="a3d-wf-it"><span><b>'+bimWfAppEsc(it.name)+'</b> <small>'+bimWfAppEsc(it.app)+'</small></span>'+
+      '<button type="button" class="a3d-btn" data-wfapp="'+bimWfAppEsc(it.k)+'"'+(why?' disabled title="'+bimWfAppEsc(why)+'"':' title="Open it in '+bimWfAppEsc(it.app)+'"')+'>Open</button></div>'+
+      '<p>'+bimWfAppEsc(why||it.what)+'</p></li>';
+  }).join('')+'</ul>';
+}
+
+/* ---- live ---- */
+/* the app's mode: its state (with its frame), its rail tab and its name; BimCraft's is its own */
+function bimWfAppApi(block){
+  if(block==='bimcraft')return {st:A3D_BCA,rail:'bimcraft',name:'BIM'};
+  return hubCraftApi(block);
+}
+function bimWfAppOffLive(it){
+  var a=it&&bimWfAppApi(it.block);
+  return bimWfAppOff(a?it:null,window.location&&window.location.protocol,!!(a&&a.st&&a.st.st==='failed'));
+}
+function bimWfAppDo(it,a){
+  var w=null,d=null,e;
+  try{w=a.st.frame&&a.st.frame.contentWindow;d=a.st.frame&&a.st.frame.contentDocument;}catch(x){w=null;d=null;}
+  if(!d)return false;
+  if(it.run){
+    if(!(w.cadcraft&&w.cadcraft.engine&&typeof w.cadcraft.engine.run==='function'))return false;
+    w.cadcraft.engine.run(it.run);return true;
+  }
+  e=d.querySelector(it.press||it.open);
+  if(!e)return false;
+  if(e.disabled||e.getAttribute('aria-disabled')==='true'||(e.closest&&e.closest('[hidden]'))){   /* there, but not now: say what it needs */
+    a3dToast(it.name+': '+(it.need||(it.app+' has it greyed out now')));return true;
+  }
+  if(it.open){e.open=true;if(e.scrollIntoView)e.scrollIntoView({block:'nearest'});}
+  else e.click();
+  return true;
+}
+/* open one: the app's tab first, then its control once its page has it (a minute at most) */
+function bimWfAppOpen(k){
+  var it=bimWfAppByKey(k),a=it&&bimWfAppApi(it.block),why=bimWfAppOffLive(it),t0=Date.now();
+  if(why){a3dToast(why);return false;}
+  if(A3D_WFAPP.wait){clearTimeout(A3D_WFAPP.wait);A3D_WFAPP.wait=0;}
+  if(!a.st.open)bimShellSetTab(a.rail);
+  var go=function(){
+    A3D_WFAPP.wait=0;
+    if(a.st.ready&&bimWfAppDo(it,a))return;
+    if(Date.now()-t0<60000){A3D_WFAPP.wait=setTimeout(go,300);return;}
+    a3dToast(it.name+': '+a.name+' did not show it in time');
+  };
+  go();
+  return true;
+}
+function bimWfAppsTab(){return bimWfAppsHtml(BIM_WF_APPS,bimWfAppOffLive);}
 /* __acad3dV350a: the Workflow panel. Notes, Tasks, Timer and Calendar, one tab each, over the project's summary chips
    (W9); opened from the top bar's Workflow, from Home, and by command. Everything is the project's own and stays in
    this browser and in the project file; events go to the person's own calendar program as an .ics file.
    docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
 
 var A3D_WF={tab:'tasks',tick:0};
-var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['records','Records']];   /* __acad3dV350b: Records */
+var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['records','Records'],['apps','Apps']];   /* __acad3dV350b: Records; __acad3dV350c: Apps */
 
 function bimWfEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the project's workflow, made on first use */
@@ -79775,6 +79861,7 @@ function bimWfTabHtml(w,tab,now){
         '<button type="button" class="a3d-wf-x" data-wfdel="events|'+e.id+'" aria-label="Delete the event '+bimWfEsc(e.title)+'">×</button></div></li>';}).join('')+'</ul>'+
       '<p><button type="button" class="a3d-btn" data-wfics>Add to my calendar (.ics)</button></p>':'<p class="a3d-wf-empty">No events yet.</p>';
   }else if(tab==='records')h=bimWfRecordsTab(w);
+  else if(tab==='apps')h=bimWfAppsTab();
   return h;
 }
 function bimWfClock(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+':'+(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60);}
@@ -79800,7 +79887,7 @@ function bimWfClose(){
   if(A3D_WF.tick){clearInterval(A3D_WF.tick);A3D_WF.tick=0;}
   if(d&&d.parentNode)d.parentNode.removeChild(d);
 }
-/* open the panel, on a tab (notes, tasks, timer, events, records) */
+/* open the panel, on a tab (notes, tasks, timer, events, records, apps) */
 function bimWfOpen(tab){
   var d=document.getElementById('a3d-wf');
   if(tab)A3D_WF.tab=tab;
@@ -79812,11 +79899,12 @@ function bimWfOpen(tab){
     '<div class="a3d-wf-body"></div>';
   document.body.appendChild(d);
   d.addEventListener('click',function(ev){
-    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder]'),w,p,now=Date.now();
+    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder],[data-wfapp]'),w,p,now=Date.now();
     if(!b)return;
     if(b.hasAttribute('data-wfclose')){bimWfClose();return;}
     if(b.hasAttribute('data-wftab')){A3D_WF.tab=b.getAttribute('data-wftab');bimWfDraw();return;}
     if(b.hasAttribute('data-wfgo')){A3D_WF.tab=b.getAttribute('data-wfgo');bimWfDraw();return;}
+    if(b.hasAttribute('data-wfapp')){bimWfAppOpen(b.getAttribute('data-wfapp'));return;}
     if(bimWfRecordsClick(b,bimWfDraw))return;
     w=bimWf();
     if(b.hasAttribute('data-wfdel')){p=b.getAttribute('data-wfdel').split('|');bimWfRemove(w,p[0],p[1]);bimWfChanged();return;}
@@ -83059,7 +83147,8 @@ function hubCraftToolRun(tab,tid){
     areaplan:function(){bimToggleAreaPlan();},        /* __acad3dV105b */
     sunstudy:function(){bimToggleSun();},             /* __acad3dV107 */
     workflow:function(){bimWfOpen();},                /* __acad3dV350a: notes, tasks, timer, calendar */
-    wfrecords:function(){bimWfOpen('records');},      /* __acad3dV350b: restore points, issue a set, report binder */
+    wfrecords:function(){bimWfOpen('records');},
+    wfapps:function(){bimWfOpen('apps');},            /* __acad3dV350c: clash checks, office standard, Quick Kits, site instructions, BCF, review link */      /* __acad3dV350b: restore points, issue a set, report binder */
     survey:function(){openSurveyDlg();},              /* __acad3dV108 */
     surveycheck:function(){bimSurveyCheckCommand();},  /* __acad3dV138 */
     breakline:function(){if(!hubHandOffCmd('breakline'))bimBreaklineCommand();},      /* __acad3dV144 */
@@ -84368,6 +84457,7 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV350a='workflow: notes,tasks,timer,calendar';
   window.__a3dWorkflow=function(tab){return bimWfOpen(tab);};   /* the top bar's and Home's Workflow */
   window.__acad3dV350b='workflow: restore points, issue a set, report binder';
+  window.__acad3dV350c='workflow: the apps\' own items';
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
