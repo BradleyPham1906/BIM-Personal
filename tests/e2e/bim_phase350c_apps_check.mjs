@@ -53,7 +53,7 @@ const saidSheet = await page.waitForFunction(() => /Client review link: Markup o
 ck(saidSheet, 'Client review link with no sheet in Markup says it needs one (' + (await toast()).slice(0, 120) + ')');
 await page.evaluate(() => window.__a3dMarkupCraft.send());
 await page.waitForFunction(() => { const f = window.__a3dMarkupCraft.state().frame; return f && f.contentWindow.markupcraft && f.contentWindow.markupcraft.files.length; }, null, { timeout: 60000 }).catch(() => {});
-await open('review', frameOf.markupcraft, "[...d.querySelectorAll('dialog[open],[role=dialog]')].some((x)=>x.offsetParent!==null&&/review/i.test(x.textContent))", 'Client review link opens Markup\'s review link dialog');
+await open('review', frameOf.markupcraft, "[...d.querySelectorAll('dialog[open]')].some((x)=>/client review link/i.test(x.textContent))", 'Client review link opens Markup\'s review link dialog');
 await page.keyboard.press('Escape');
 await open('office', frameOf.cadcraft, "/office standard/i.test(d.body.innerText)", 'Office standard runs CAD\'s OFFICESTANDARD');
 await page.keyboard.press('Escape');
