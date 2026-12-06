@@ -12,6 +12,8 @@ test('V350c: the apps\' own items, each with its app and one way in', () => {
     assert.ok(x.name && x.app && x.what && x.block, x.k);
   });
   assert.equal(L.find((x) => x.k === 'office').run, 'OFFICESTANDARD');
+  assert.equal(L.find((x) => x.k === 'clash').open, 'details[data-clash-details]', 'BIM\'s clash check is a fold of its left panel');
+  assert.match(L.find((x) => x.k === 'review').need, /sheet is open/);
 });
 
 test('V350c: an item opens only from a page served over the web, and not when its app failed', () => {

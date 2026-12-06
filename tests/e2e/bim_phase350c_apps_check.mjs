@@ -46,11 +46,22 @@ const open = async (k, hook, test, label) => {
 await open('steelclash', frameOf.detailcraft, "d.querySelector('[data-tab=\"clashes\"]').getAttribute('aria-selected')==='true'", 'Steel clashes opens Detail on its Clashes report');
 await open('instructions', frameOf.takeoffcraft, "d.querySelector('details[data-issues-details]').open", 'Site instructions opens Takeoff with its issue history unfolded');
 await open('bcf', frameOf.markupcraft, "!d.getElementById('mc-pane-list').hidden", 'BCF topics opens Markup on its markups list, where BCF goes in and out');
+const toast = () => page.evaluate(() => [...document.querySelectorAll('.a3d-toast,[class*=toast]')].map((t) => t.textContent).join(' | '));
+await page.evaluate(() => { if (!document.getElementById('a3d-wf')) window.__a3dWorkflow('apps'); });
+await page.click('#a3d-wf [data-wfapp="review"]');
+const saidSheet = await page.waitForFunction(() => /Client review link: Markup offers it once a sheet is open/.test([...document.querySelectorAll('.a3d-toast,[class*=toast]')].map((t) => t.textContent).join(' | ')), null, { timeout: 30000 }).then(() => true, () => false);
+ck(saidSheet, 'Client review link with no sheet in Markup says it needs one (' + (await toast()).slice(0, 120) + ')');
+await page.evaluate(() => window.__a3dMarkupCraft.send());
+await page.waitForFunction(() => { const f = window.__a3dMarkupCraft.state().frame; return f && f.contentWindow.markupcraft && f.contentWindow.markupcraft.files.length; }, null, { timeout: 60000 }).catch(() => {});
 await open('review', frameOf.markupcraft, "[...d.querySelectorAll('dialog[open],[role=dialog]')].some((x)=>x.offsetParent!==null&&/review/i.test(x.textContent))", 'Client review link opens Markup\'s review link dialog');
 await page.keyboard.press('Escape');
 await open('office', frameOf.cadcraft, "/office standard/i.test(d.body.innerText)", 'Office standard runs CAD\'s OFFICESTANDARD');
 await page.keyboard.press('Escape');
-await open('clash', frameOf.bimcraft, "[...d.querySelectorAll('*')].some((x)=>x.offsetParent!==null&&x.children.length<3&&/^Clash check$/.test((x.textContent||'').trim()))", 'Clash check opens BIM\'s Clash check');
+await page.evaluate(() => { if (!document.getElementById('a3d-wf')) window.__a3dWorkflow('apps'); });
+await page.click('#a3d-wf [data-wfapp="clash"]');
+const saidModel = await page.waitForFunction(() => { const st = window.__a3dBimCraft.state(), d = st.frame && st.frame.contentDocument, x = d && d.querySelector('details[data-clash-details]');
+  return (x && x.open && !x.closest('[hidden]')) || /Clash check: BIM shows it once a building model is open/.test([...document.querySelectorAll('.a3d-toast,[class*=toast]')].map((t) => t.textContent).join(' | ')); }, null, { timeout: 90000 }).then(() => true, () => false);
+ck(saidModel, 'Clash check opens BIM\'s clash check, or says it needs a building model (' + (await toast()).slice(0, 120) + ')');
 await page.keyboard.press('Escape');
 
 ck(errs.length === 0, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

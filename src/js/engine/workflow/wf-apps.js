@@ -10,18 +10,18 @@ import { hubCraftApi } from '../hub/hub.js';
    - site instructions, in the issue history (TakeoffCraft); BCF topics, with the markups (MarkupCraft); the client review
      link (MarkupCraft).
    The app is opened (its tab) if it is not, then, once its page has the control, the control is pressed, a fold opened or
-   its command run. The controls were read from the apps' own pages (0.12.1). docs/research/research-studio-ui.md, rows
+   its command run. The controls were read from the apps' own pages (0.12.1); one greyed out or folded away says what it needs. docs/research/research-studio-ui.md, rows
    F7, F8, F10 and H8. */
 
 var BIM_WF_APPS=[
-  {k:'clash',name:'Clash check',app:'BIM',block:'bimcraft',what:'Elements running into each other, such as a duct through a beam',press:'[data-ws-command="clash"]'},
+  {k:'clash',name:'Clash check',app:'BIM',block:'bimcraft',what:'Elements running into each other, such as a duct through a beam',open:'details[data-clash-details]',need:'BIM shows it once a building model is open in it'},
   {k:'steelclash',name:'Steel clashes',app:'Detail',block:'detailcraft',what:'Steel into steel, and steel into a footing',press:'[data-tab="clashes"]'},
   {k:'interference',name:'Parts interference',app:'Parts',block:'partcraft',what:'The parts of an assembly checked for interference',press:'.pc-tools [data-cmd="asm-check"]'},
   {k:'office',name:'Office standard',app:'CAD',block:'cadcraft',what:'Text heights on paper, office layers and title block fields',run:'OFFICESTANDARD'},
   {k:'kits',name:'Quick Kits',app:'BIM',block:'bimcraft',what:'The Library\'s kits and project templates (its Kits source, when the Library is reachable)',press:'[data-lib-tool="library"]'},
   {k:'instructions',name:'Site instructions',app:'Takeoff',block:'takeoffcraft',what:'Issues and revisions: site instructions and shop drawings against the issue they belong to',open:'details[data-issues-details]'},
   {k:'bcf',name:'BCF topics',app:'Markup',block:'markupcraft',what:'The markups as issues, exchanged as BCF with other programs',press:'[data-tab="list"]'},
-  {k:'review',name:'Client review link',app:'Markup',block:'markupcraft',what:'A link for the client to review the marked-up sheets',press:'.mc-tools [data-act="client-review"]'}
+  {k:'review',name:'Client review link',app:'Markup',block:'markupcraft',what:'A link for the client to review the marked-up sheets',press:'.mc-tools [data-act="client-review"]',need:'Markup offers it once a sheet is open in it'}
 ];
 var A3D_WFAPP={wait:0};
 
@@ -65,6 +65,9 @@ function bimWfAppDo(it,a){
   }
   e=d.querySelector(it.press||it.open);
   if(!e)return false;
+  if(e.disabled||e.getAttribute('aria-disabled')==='true'||(e.closest&&e.closest('[hidden]'))){   /* there, but not now: say what it needs */
+    a3dToast(it.name+': '+(it.need||(it.app+' has it greyed out now')));return true;
+  }
   if(it.open){e.open=true;if(e.scrollIntoView)e.scrollIntoView({block:'nearest'});}
   else e.click();
   return true;
