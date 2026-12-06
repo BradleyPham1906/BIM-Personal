@@ -321,7 +321,9 @@ def update_core(rev, log, notes):
 # ---- the checks and the report ----
 
 def checks(uid, skip_e2e, log, notes):
-    steps = [[sys.executable, 'tools/check_runtime.py'], [sys.executable, 'tools/build_app.py'], ['npm', 'run', '-s', 'check'],
+    # V346: a new edition's toolbar is written into the one search's index before the build
+    steps = [[sys.executable, 'tools/check_runtime.py'], [sys.executable, 'tools/craft_tools.py'], ['node', 'tools/engine_modules.cjs'],
+             [sys.executable, 'tools/build_app.py'], ['npm', 'run', '-s', 'check'],
              ['npm', 'test']]
     if not skip_e2e:
         steps += [['node', 'tests/e2e/' + f] for f in E2E[uid]]

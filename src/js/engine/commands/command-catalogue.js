@@ -5,6 +5,7 @@ import { bimStartShowing } from '../ui/project-tabs.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { a3drIsUnimpl, a3drLabel } from '../ui/discipline-tabs.js';
 import { hubHandOff } from '../hub/hub.js';
+import { hubCraftToolItems, hubCraftToolOff, hubCraftToolRun } from '../hub/craft-search.js';
 import { a3drAllCommands, bimRunAct } from '../ui/dock-tooltips.js';
 import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './command-map.js';
 
@@ -160,7 +161,7 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
       it={id:'act:'+a,name:nm,aliases:[],desc:BIM_ACT_DESC[a]||lbl,cad:null,act:a,where:[where],keys:null,terms:(BIM_CMD_TERMS[nm]||'')+' '+lbl};
       out.push(it);byName[nm]=it;
     }
-    return out;
+    return out.concat(hubCraftToolItems());   /* __acad3dV346: every sister app's tools, after the app's own */
   }
   function bimCmdWords(s){return String(s||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return !!w;});}
   function bimKeyNorm(s){return String(s||'').toLowerCase().replace(/\s+/g,'').replace(/cmd|ctrl|control|meta|\u2318/g,'mod');}
@@ -222,12 +223,13 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
   }
   /* why an entry cannot run where the user is now, or '' */
   function bimCmdOff(it){
+    if(it.craft)return bimStartShowing()?'open a project first':hubCraftToolOff(it.craft.tab,it.craft.tid);   /* __acad3dV346 */
     if(bimStartShowing())return (it.cad&&BIM_START_CMDS[it.cad])?'':'open a project first';
     if(bimSheetOnScreen())return (it.cad?BIM_SHEET_CMDS[it.cad]:BIM_SHEET_ACTS[it.act])?'':'works on the model, not a sheet';
     return '';
   }
   function bimCmdPublic(it,extra){
-    var o={id:it.id,name:it.name,aliases:it.aliases.slice(),desc:it.desc,kind:it.cad?'cmd':'act',cad:it.cad,act:it.act||it.ribbon||null,
+    var o={id:it.id,name:it.name,aliases:it.aliases.slice(),desc:it.desc,kind:it.craft?'craft':it.cad?'cmd':'act',cad:it.cad,act:it.act||it.ribbon||null,
       where:it.where.slice(),keys:it.keys?it.keys.slice():null,off:bimCmdOff(it)};
     if(extra)for(var k in extra)if(extra.hasOwnProperty(k))o[k]=extra[k];
     return o;
@@ -266,7 +268,8 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     var cat=bimCmdCatalog(),it=null,i,ran;
     for(i=0;i<cat.length;i++)if(cat[i].id===id){it=cat[i];break;}
     if(!it){a3dToast('That command is not available');return false;}
-    if(it.cad)ran=!!(window.__a3dRunCmd&&window.__a3dRunCmd(it.cad));
+    if(it.craft)ran=!bimCmdOff(it)&&hubCraftToolRun(it.craft.tab,it.craft.tid);   /* __acad3dV346: its app's tab, then the tool */
+    else if(it.cad)ran=!!(window.__a3dRunCmd&&window.__a3dRunCmd(it.cad));
     else{
       ran=bimRunAct(it.act)!==false;
       if(ran)bimRecordCmd(function(){bimRunAct(it.act);},it.act);   /* Enter repeats it, as it repeats a typed command */

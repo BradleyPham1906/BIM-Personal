@@ -184,4 +184,7 @@ function hubEmit(ev,data){
   (A3D_HUB.on[ev]||[]).slice().forEach(function(fn){try{fn(data);}catch(e){console.warn('[BIM] Hub listener for '+ev,e);}});
   return (A3D_HUB.on[ev]||[]).length;
 }
-export { A3D_HUB, hubEmit, hubHandOff, hubHandOffCmd, hubOn, hubRibbonModel, hubRun, hubWinners };
+export {
+  A3D_HUB, hubCraftApi, hubCraftPress, hubEmit, hubHandOff, hubHandOffCmd, hubOn, hubRibbonModel, hubRun,
+  hubWinners
+};
