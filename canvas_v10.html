@@ -45233,8 +45233,9 @@ function bimCraftDocDeliver(id,files){
   return bimCraftDocHost(w,E.app).then(function(H){
     var i=0,next=function(){
       if(i>=files.length)return true;
-      var f=files[i++],bin=atob(f.b64),u=new w.Uint8Array(bin.length),j,file;
-      for(j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
+      var f=files[i++],bin,u,j,file;
+      if(f.bytes){u=new w.Uint8Array(f.bytes.length);u.set(f.bytes);}   /* __acad3dV347a: a file opened from the app */
+      else{bin=atob(f.b64);u=new w.Uint8Array(bin.length);for(j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);}
       file=new w.File([u],f.name);
       var hf={id:'wbp'+Date.now()+i,name:f.name,size:u.length,lastModified:Date.now(),type:'',path:null,handle:null,writable:false,
         file:function(){return Promise.resolve(file);},bytes:function(){return Promise.resolve(u);},text:function(){return Promise.resolve(new w.TextDecoder().decode(u));}};
@@ -45243,6 +45244,8 @@ function bimCraftDocDeliver(id,files){
     return next();
   });
 }
+/* __acad3dV347a: files opened in an app from ours ({name, bytes}), through its own Open */
+function bimCraftDocOpenFiles(id,files){return bimCraftDocDeliver(id,files);}
 /* ---- the modes' three moments ---- */
 /* the frame is ready: the project's document goes in, the links come back, then the mode's own sync */
 function bimCraftDocReady(id,then){
@@ -45307,6 +45310,122 @@ function bimCraftDocFlush(){
   return Promise.race([Promise.all(open.map(function(E){return bimCraftDocLeave(E.id,null);})),new Promise(function(r){setTimeout(r,4000);})]).then(function(){return open.length;});
 }
 try{window.addEventListener('a3ddocs',function(){bimCraftDocsLoad();CRAFT_DOCS.forEach(function(E){var D=E.st();if(D&&D.open)bimCraftDocStale(E.id);});});setTimeout(bimCraftDocsLoad,0);}catch(eW){console.warn('[BIM] The sister apps\' documents will not follow the projects',eW);}
+/* __acad3dV347a: open any file. A file dropped on the app or chosen in Import goes to the app that reads it: the
+   project file to Open, a model or site file to the app's own import, a sister app's own file to that app's tab, through
+   its own Open. When more than one app reads it (a DWG, a PDF, an IFC), the person is asked once per kind of file, the
+   last choice offered first. docs/research/research-open-any-file.md. */
+var BIM_ROUTE_KEY='a3d-route-v1';
+/* who reads what: the app's own import (io/import-entry.js), then each sister app's own Open (its page's file inputs) */
+var BIM_ROUTE_READS={
+  app:['stl','glb','gltf','skp','dxf','dwg','obj','ifc','xml','landxml','geojson','kml','kmz','cityjson','step','stp','iges','igs'],
+  civil:['civilcraft','csv','txt','pnt','xyz','xml','landxml','ifc','dwg','dxf','geojson','kml','kmz','shp','zip','gpkg','tif','tiff','asc','las','laz','pdf'],
+  cad:['dwg','dxf','ccsheets','pln','pla','tpl','bpn','las','laz','xyz','pts'],
+  parts:['partcraft','step','stp','stl','obj','3mf','3dm','kicad_pcb','dxf','fcstd','sldprt','sldasm','sc','solidcraft'],
+  takeoff:['takeoffcraft','pdf','dwg','dxf','ifc','rvt'],
+  markup:['pdf','bcf','bcfzip'],
+  model:['modelcraft','usd','usda','usdc','usdz','skp','dae','obj','glb','gltf','dwg','dxf','ply','stl','abc','fbx','step','stp','3dm'],
+  detail:['detailcraft','ifc']
+};
+/* a file only one app writes goes there without a question */
+var BIM_ROUTE_OWN={civilcraft:'civil',ccsheets:'cad',partcraft:'parts',sc:'parts',solidcraft:'parts',takeoffcraft:'takeoff',
+  bcf:'markup',bcfzip:'markup',modelcraft:'model',detailcraft:'detail'};
+var BIM_ROUTE_NAMES={project:'Open as a project',app:'Our model (import)',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
+  markup:'Markup',model:'Model',detail:'Detail'};
+/* the kind of a file, from its name and, for JSON, its first bytes: [kind, the extension that decides] */
+function bimRouteKind(name,head){
+  var n=String(name||'').toLowerCase(),h=String(head||'').slice(0,600),m;
+  if(/\.acad3d\.json(\.gz)?$/.test(n)||(/\.json$/.test(n)&&/"app"\s*:\s*"acad3d-project"/.test(h)))return 'project';
+  if(/\.gz$/.test(n))return /\.acad3d\.json\.gz$/.test(n)||/^\x1f\x8b/.test(h)?'project':'';
+  if(/\.civilcraft\.json$/.test(n))return 'civilcraft';
+  if(/\.partcraft\.json$/.test(n))return 'partcraft';
+  if(/\.city\.json$/.test(n))return 'cityjson';
+  if(/\.json$/.test(n)){
+    if(/"type"\s*:\s*"CityJSON"/.test(h))return 'cityjson';
+    if(/"type"\s*:\s*"(FeatureCollection|Feature)"/.test(h))return 'geojson';
+    return 'json';
+  }
+  m=/\.([a-z0-9_]+)$/.exec(n);
+  return m?m[1]:'';
+}
+/* the apps that read a kind, in the order they are offered: the last one chosen for it, then the app's own, then the
+   sister apps' tab order */
+function bimRouteTargets(kind,last){
+  var out=[],k;
+  if(kind==='project')return ['project'];
+  if(BIM_ROUTE_OWN[kind])return [BIM_ROUTE_OWN[kind]];
+  for(k in BIM_ROUTE_READS)if(BIM_ROUTE_READS.hasOwnProperty(k)&&BIM_ROUTE_READS[k].indexOf(kind)>=0)out.push(k);
+  if(last&&out.indexOf(last)>0){out.splice(out.indexOf(last),1);out.unshift(last);}
+  return out;
+}
+function bimRouteLast(kind){
+  try{var s=JSON.parse(localStorage.getItem(BIM_ROUTE_KEY)||'{}');return (s&&typeof s[kind]==='string')?s[kind]:null;}catch(e){return null;}
+}
+function bimRouteRemember(kind,target){
+  try{var s=JSON.parse(localStorage.getItem(BIM_ROUTE_KEY)||'{}')||{};s[kind]=target;localStorage.setItem(BIM_ROUTE_KEY,JSON.stringify(s));}
+  catch(e){console.warn('[BIM] The choice of app for this kind of file could not be kept',e);}
+}
+/* the file to one app */
+function bimRouteGo(target,file){
+  if(target==='project'){bimOpenProjectFileObj(file);return true;}
+  if(target==='app'){bimHandleImportFile(file);return true;}
+  var E=bimCraftDocEntry(target),c=hubCraftOf(target),a=c&&hubCraftApi(c.block);
+  if(!E||!a){a3dToast(file.name+': no app here opens it');return false;}
+  if(!a.url(window.location&&window.location.protocol,'x')){a3dToast(a.name+' opens only when the app is served over the web (http or https), not from a file');return false;}
+  if(!a.st.open)bimShellSetTab(a.rail);
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onload=function(){res(new Uint8Array(r.result));};
+    r.onerror=function(){rej(r.error||new Error('it could not be read'));};
+    r.readAsArrayBuffer(file);
+  }).then(function(bytes){
+    var t0=Date.now();
+    return new Promise(function(res,rej){
+      var go=function(){
+        if(a.st.ready&&!A3D_CRAFTDOC.busy[target]){res();return;}
+        if(Date.now()-t0<60000)setTimeout(go,200);else rej(new Error(a.name+' did not open in time'));
+      };
+      go();
+    }).then(function(){return bimCraftDocOpenFiles(target,[{name:file.name,bytes:bytes}]);});
+  }).then(function(){a3dToast(file.name+' opened in '+a.name);return true;},function(e){
+    console.warn('[BIM] '+file.name+' could not be opened in '+a.name,e);
+    a3dToast(file.name+' could not be opened in '+a.name+': '+(e&&e.message?e.message:e));
+    return false;
+  });
+}
+/* the file: its kind read, the one app that reads it, or the person asked */
+function bimRouteFile(file){
+  if(!file)return false;
+  var slice=file.slice?file.slice(0,600):null;
+  var withHead=function(head){
+    var kind=bimRouteKind(file.name,head),L=bimRouteTargets(kind,bimRouteLast(kind));
+    if(!L.length){a3dToast(file.name+': no app here opens .'+(kind||'this kind of file'));return false;}
+    if(L.length===1)return bimRouteGo(L[0],file);
+    bimFileAsk('Open '+file.name,'More than one app here opens .'+kind+' files. Which one should open it? The one you choose is offered first next time.',
+      L.map(function(t,i){return {k:t,label:BIM_ROUTE_NAMES[t]||t,pri:i===0};}).concat([{k:'cancel',label:'Cancel'}]),
+      function(k){if(k&&k!=='cancel'&&L.indexOf(k)>=0){bimRouteRemember(kind,k);bimRouteGo(k,file);}});
+    return true;
+  };
+  if(slice&&/\.(json|gz)$/i.test(file.name||'')&&typeof FileReader!=='undefined'){
+    var r=new FileReader();
+    r.onload=function(){withHead(String(r.result||''));};
+    r.onerror=function(){withHead('');};
+    r.readAsBinaryString(slice);
+    return true;
+  }
+  return withHead('');
+}
+/* files dropped on the app (not on a sister app's own page, which takes its own drops) */
+function bimRouteDropInit(){
+  var hasFiles=function(ev){var t=ev.dataTransfer&&ev.dataTransfer.types;return !!t&&[].indexOf.call(t,'Files')>=0;};
+  window.addEventListener('dragover',function(ev){if(hasFiles(ev)){ev.preventDefault();try{ev.dataTransfer.dropEffect='copy';}catch(e){}}});
+  window.addEventListener('drop',function(ev){
+    if(!hasFiles(ev)||ev.defaultPrevented)return;
+    ev.preventDefault();
+    var fs=ev.dataTransfer.files,i;
+    for(i=0;i<fs.length;i++)bimRouteFile(fs[i]);
+  });
+}
+try{bimRouteDropInit();}catch(eD){console.warn('[BIM] Files dropped on the app will not open',eD);}
 /* bim-mirror.js -- V319: one left panel and one right panel for both modes. The owner, 2026-11-29, on the BIM mode's
    panels: "The same thing in the normal mode this is duplicate"; "why this is separate from our main app? we also have a
    separate prop right pane too? why cant they merge with us". In the BIM mode the app's own left panel (the rail's BIM tab)
@@ -80130,7 +80249,7 @@ function hubCraftToolRun(tab,tid){
     '<div class="a3d-tb">'+
       '<button class="a3d-btn a3d-drawerbtn" data-a3d="drawer" title="Show panel">\u2630</button>'+
       '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Props</button>'+
-      '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.cityjson,.xml,.landxml" style="display:none">'+
+      '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.kmz,.cityjson,.xml,.landxml,.pdf,.las,.laz,.3dm,.usdz,.dae,.fbx,.ply,.3mf,.bcf,.bcfzip,.civilcraft,.takeoffcraft,.modelcraft,.detailcraft,.ccsheets,.sc,.solidcraft" style="display:none">'+
       '<input type="file" id="a3d-projin" accept=".json,.gz,application/json,application/gzip" style="display:none">'+   /* __acad3dV115 */
       '<span class="a3d-hud">View: <b id="a3d-view">Home</b><span id="a3d-count">0 objects</span></span>'+
       '<span class="a3d-uiwrap">'+
@@ -80289,7 +80408,7 @@ function hubCraftToolRun(tab,tid){
     if(fileInEl)fileInEl.addEventListener('change',function(ev){
       var files=ev.target.files,i;
       if(!files||!files.length)return;
-      for(i=0;i<files.length;i++)bimHandleImportFile(files[i]);
+      for(i=0;i<files.length;i++)bimRouteFile(files[i]);   /* __acad3dV347a: to the app that reads it, asked when two can */
     });
     el.rows.addEventListener('click',function(ev){
       var r=ev.target&&ev.target.closest?ev.target.closest('.a3d-row'):null;
@@ -82731,6 +82850,8 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV344='detailcraft,edition,members';
   window.__acad3dV345='crafts,record,file';
   window.__acad3dV346='search,crafts,off';
+  window.__acad3dV347a='route,drop,ask';
+  window.__a3dRoute={kind:bimRouteKind,targets:bimRouteTargets,file:bimRouteFile,go:bimRouteGo};
   window.__a3dDetailCraft={state:function(){return A3D_DTC;},send:detailCraftAppSend,info:detailCraftAppInfo,act:detailCraftAppAct};
   window.__a3dCraftDocs={state:function(){return A3D_CRAFTDOC;},record:function(){return A3D.crafts;},capture:bimCraftDocCapture,leave:bimCraftDocLeave,flush:bimCraftDocFlush,forFile:bimCraftDocsForFile};   /* __acad3dV345 */
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},

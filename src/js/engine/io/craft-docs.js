@@ -177,8 +177,9 @@ function bimCraftDocDeliver(id,files){
   return bimCraftDocHost(w,E.app).then(function(H){
     var i=0,next=function(){
       if(i>=files.length)return true;
-      var f=files[i++],bin=atob(f.b64),u=new w.Uint8Array(bin.length),j,file;
-      for(j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
+      var f=files[i++],bin,u,j,file;
+      if(f.bytes){u=new w.Uint8Array(f.bytes.length);u.set(f.bytes);}   /* __acad3dV347a: a file opened from the app */
+      else{bin=atob(f.b64);u=new w.Uint8Array(bin.length);for(j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);}
       file=new w.File([u],f.name);
       var hf={id:'wbp'+Date.now()+i,name:f.name,size:u.length,lastModified:Date.now(),type:'',path:null,handle:null,writable:false,
         file:function(){return Promise.resolve(file);},bytes:function(){return Promise.resolve(u);},text:function(){return Promise.resolve(new w.TextDecoder().decode(u));}};
@@ -187,6 +188,8 @@ function bimCraftDocDeliver(id,files){
     return next();
   });
 }
+/* __acad3dV347a: files opened in an app from ours ({name, bytes}), through its own Open */
+function bimCraftDocOpenFiles(id,files){return bimCraftDocDeliver(id,files);}
 /* ---- the modes' three moments ---- */
 /* the frame is ready: the project's document goes in, the links come back, then the mode's own sync */
 function bimCraftDocReady(id,then){
@@ -252,6 +255,7 @@ function bimCraftDocFlush(){
 }
 try{window.addEventListener('a3ddocs',function(){bimCraftDocsLoad();CRAFT_DOCS.forEach(function(E){var D=E.st();if(D&&D.open)bimCraftDocStale(E.id);});});setTimeout(bimCraftDocsLoad,0);}catch(eW){console.warn('[BIM] The sister apps\' documents will not follow the projects',eW);}
 export {
-  A3D_CRAFTDOC, CRAFT_DOCS, bimCraftDocCapture, bimCraftDocFlush, bimCraftDocLeave, bimCraftDocReady,
-  bimCraftDocStale, bimCraftDocsForFile, bimCraftDocsFromFile, bimCraftsValid
+  A3D_CRAFTDOC, CRAFT_DOCS, bimCraftDocCapture, bimCraftDocEntry, bimCraftDocFlush, bimCraftDocLeave,
+  bimCraftDocOpenFiles, bimCraftDocReady, bimCraftDocStale, bimCraftDocsForFile, bimCraftDocsFromFile,
+  bimCraftsValid
 };

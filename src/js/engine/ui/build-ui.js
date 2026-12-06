@@ -58,7 +58,7 @@ import { bimAnimPlay, bimAnimStop } from '../site-analysis/motion.js';
 import { bimDgPropChange, bimDgPropClick } from '../site-analysis/land-use.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimJointPropField, bimJointRemove } from '../assembly/joints.js';
-import { bimHandleImportFile } from '../io/import-entry.js';
+import { bimRouteFile } from '../io/file-route.js';
 import { bimSkSet } from '../render/surface-kinds.js';
 import { bimRvProp } from '../render/rendered-view.js';
 import { bimFindSearch } from '../map/find-open-data.js';
@@ -147,7 +147,7 @@ import { size } from './canvas-size.js';
     '<div class="a3d-tb">'+
       '<button class="a3d-btn a3d-drawerbtn" data-a3d="drawer" title="Show panel">\u2630</button>'+
       '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Props</button>'+
-      '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.cityjson,.xml,.landxml" style="display:none">'+
+      '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.kmz,.cityjson,.xml,.landxml,.pdf,.las,.laz,.3dm,.usdz,.dae,.fbx,.ply,.3mf,.bcf,.bcfzip,.civilcraft,.takeoffcraft,.modelcraft,.detailcraft,.ccsheets,.sc,.solidcraft" style="display:none">'+
       '<input type="file" id="a3d-projin" accept=".json,.gz,application/json,application/gzip" style="display:none">'+   /* __acad3dV115 */
       '<span class="a3d-hud">View: <b id="a3d-view">Home</b><span id="a3d-count">0 objects</span></span>'+
       '<span class="a3d-uiwrap">'+
@@ -306,7 +306,7 @@ import { size } from './canvas-size.js';
     if(fileInEl)fileInEl.addEventListener('change',function(ev){
       var files=ev.target.files,i;
       if(!files||!files.length)return;
-      for(i=0;i<files.length;i++)bimHandleImportFile(files[i]);
+      for(i=0;i<files.length;i++)bimRouteFile(files[i]);   /* __acad3dV347a: to the app that reads it, asked when two can */
     });
     el.rows.addEventListener('click',function(ev){
       var r=ev.target&&ev.target.closest?ev.target.closest('.a3d-row'):null;

@@ -86,6 +86,7 @@ import {
 import {
   A3D_CRAFTDOC, bimCraftDocCapture, bimCraftDocFlush, bimCraftDocLeave, bimCraftDocsForFile
 } from '../io/craft-docs.js';
+import { bimRouteFile, bimRouteGo, bimRouteKind, bimRouteTargets } from '../io/file-route.js';
 import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
@@ -477,6 +478,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV344='detailcraft,edition,members';
   window.__acad3dV345='crafts,record,file';
   window.__acad3dV346='search,crafts,off';
+  window.__acad3dV347a='route,drop,ask';
+  window.__a3dRoute={kind:bimRouteKind,targets:bimRouteTargets,file:bimRouteFile,go:bimRouteGo};
   window.__a3dDetailCraft={state:function(){return A3D_DTC;},send:detailCraftAppSend,info:detailCraftAppInfo,act:detailCraftAppAct};
   window.__a3dCraftDocs={state:function(){return A3D_CRAFTDOC;},record:function(){return A3D.crafts;},capture:bimCraftDocCapture,leave:bimCraftDocLeave,flush:bimCraftDocFlush,forFile:bimCraftDocsForFile};   /* __acad3dV345 */
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
