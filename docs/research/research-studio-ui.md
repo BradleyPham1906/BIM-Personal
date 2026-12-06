@@ -253,3 +253,10 @@ in its browser check.
   - The copies draw their icons with the app's own copy of Bootstrap Icons (MIT).
   - Leaving the view, or another view, gives the docks back. A phone or tablet, with no dock, keeps the app's panels in
     its page.
+- **V349e:** split view and page tabs (`ui/view-split.js`).
+  - Split (W10): beside another app's view, "Split" in the views row gives the project model the drawing area's left
+    half and the other view the right half, both live. The model view alone ends it; there is no Split with the model
+    alone. Across apps the split is the model with one other view; BimCraft keeps its own plan-and-3D split inside its
+    frame. At half width a sister app may switch to its own narrow layout.
+  - Page tabs (W12): Model, Sheets, Schedules, Takeoff and Markup, before the layout tabs. Sheets opens the first sheet,
+    or makes one; Schedules opens the first schedule; Takeoff and Markup open the Quantities and Sheets and markup views.

@@ -27,8 +27,8 @@ const boot = async () => {
   await page.waitForSelector('#a3d-ribbon .a3d-vtabs', { timeout: 20000 });
 };
 const row = () => page.evaluate(() => ({ ws: (document.querySelector('#a3d-ribbon .a3d-vt-ws') || {}).textContent,
-  views: [...document.querySelectorAll('#a3d-ribbon .a3d-vt')].map((b) => b.getAttribute('data-ribview')),
-  on: (document.querySelector('#a3d-ribbon .a3d-vt.on') || { getAttribute: () => null }).getAttribute('data-ribview'),
+  views: [...document.querySelectorAll('#a3d-ribbon .a3d-vt:not(.a3d-vt-split)')].map((b) => b.getAttribute('data-ribview')),
+  on: (document.querySelector('#a3d-ribbon .a3d-vt.on:not(.a3d-vt-split)') || { getAttribute: () => null }).getAttribute('data-ribview'),
   note: (document.querySelector('#a3d-ribbon .a3d-vt-note') || {}).textContent || '' }));
 const ribTab = () => page.evaluate(() => (document.querySelector('#a3d-ribbon .a3d-rib-tab.on') || { getAttribute: () => null }).getAttribute('data-ribtab'));
 console.log('V349b check, Chromium ' + browser.version());

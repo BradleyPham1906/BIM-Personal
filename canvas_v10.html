@@ -685,6 +685,15 @@ body.light-theme .a3d-filedlg-x{color:#4a4f55}
 /* __acad3dV175c: numbers used by more than one layout, said in the Presentation panel; a board's tab beside Model */
 .a3d-prpdup{margin:4px 10px 6px;padding:6px 8px;border-radius:6px;background:rgba(237,161,0,.14);color:var(--ink,#ddd);font-size:12px;line-height:1.35}
 .a3d-lt.brd{font-style:italic}
+/* __acad3dV349e: the page tabs, before the layout tabs (ui/view-split.js) */
+.a3d-pagetabs{display:flex;align-items:stretch;align-self:stretch;flex:0 0 auto;margin-left:-10px;border-right:2px solid #101214}
+.a3d-pagetabs + .a3d-laytabs{margin-left:0}
+.a3d-pt{flex:0 0 auto;background:transparent;border:0;border-right:1px solid #101214;color:#a9abae;padding:0 10px;font:inherit;cursor:pointer;white-space:nowrap}
+.a3d-pt:hover{background:#2a2e33;color:#e6e8ea}
+.a3d-pt.on{background:#2e3339;color:#fff;box-shadow:inset 0 2px 0 #4ea1ff}
+body.light-theme .a3d-pt{color:#4a5058;border-color:#d6d9de}
+body.light-theme .a3d-pt.on,body.light-theme .a3d-pt:hover{background:#fff;color:#10161e}
+@media (max-width:640px){.a3d-pt{padding:0 6px}}
 /* __acad3dV73: the property-group caret. 9px is unreadable and its parent header row was
        the only hit target; the caret now has its own 22px box inside that row. */
 .a3d-pgcar{color:#9aa3ad;font-size:12px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:4px;margin:-4px -4px -4px 0}
@@ -1979,6 +1988,10 @@ body.light-theme .a3d-rib-collapsed.open > .a3d-rib-tools{background:#fff;border
 body.light-theme .a3d-vtabs{background:#eceef1;border-top-color:#d0d4d9}
 body.light-theme .a3d-vt{color:#4a5059}
 body.light-theme .a3d-vt.on,body.light-theme .a3d-vt:hover{color:#10161e;background:#fff}
+/* __acad3dV349e: split view: the model keeps the drawing area's left half, the other view's frame the right half */
+.a3d-vt-split{margin-left:8px;border-left:1px solid rgba(255,255,255,.08)}
+body.a3d-split .a3d-vp{margin-right:var(--a3d-split-m,0px)}
+body.a3d-split .a3d-review{transform:translateX(100%);border-left:2px solid #2f6fd6}
 /* __acad3dV171b: the analysis workspace. Its bar over the view, the analyses on the left, the one analysis on the
    right; dark with the app, light with body.light-theme. While it is open nothing to draw with is on screen, so the
    app's messages have the bottom to themselves. */
@@ -78996,13 +79009,13 @@ function bimViewsFor(ws){
 }
 function bimViewsEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the row: the workspace's name, its views (the one on screen too, if the workspace lacks it), a note while loading */
-function bimViewsRowHtml(ids,cur,wsName,note){
+function bimViewsRowHtml(ids,cur,wsName,note,extra){
   var list=ids.slice();
   if(cur&&list.indexOf(cur)<0)list.push(cur);
   return '<div class="a3d-vtabs" role="tablist" aria-label="Views"><span class="a3d-vt-ws">'+bimViewsEsc(wsName)+'</span>'+
     list.map(function(id){var v=bimViewById(id);if(!v)return '';
       return '<button type="button" role="tab" class="a3d-vt'+(id===cur?' on':'')+'" aria-selected="'+(id===cur)+'" data-ribview="'+id+'">'+bimViewsEsc(v.name)+'</button>';
-    }).join('')+(note?'<span class="a3d-vt-note" role="status">'+bimViewsEsc(note)+'</span>':'')+'</div>';
+    }).join('')+(extra||'')+(note?'<span class="a3d-vt-note" role="status">'+bimViewsEsc(note)+'</span>':'')+'</div>';
 }
 
 /* ---- live ---- */
@@ -79014,11 +79027,13 @@ function bimViewNote(id){var f=BIM_VIEW_ST[id],D=f&&f();return D&&D.el&&!D.ready
 function bimViewsRow(){
   var w=bimWsOf(bimWsCur())||BIM_WORKSPACES[0],cur=bimViewCur();
   A3D_VIEWS.last=cur;
-  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur));
+  setTimeout(bimPageTabsDraw,0);   /* __acad3dV349e: the page tabs follow the view */
+  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur),bimSplitRow(cur));
 }
 /* open a view: BimCraft by its rail, a sister app by its tab, the model by leaving both for the workspace's own tab */
 function bimViewGo(id){
   var v=bimViewById(id),i,t=null,m;
+  if(id==='split'){bimSplitToggle();bimRibRender();return true;}   /* __acad3dV349e */
   if(!v)return false;
   if(v.rail){bimShellSetTab(v.rail);return true;}
   if(A3D_BCA&&A3D_BCA.open)bimShellSetTab(A3D_BCA.prev&&A3D_BCA.prev!=='bimcraft'?A3D_BCA.prev:'browser');
@@ -79203,6 +79218,119 @@ function bimCdockSync(){
   sh=document.getElementById('a3d-shell');
   if(fresh&&sh&&sh.classList.contains('collapsed')){sh.classList.remove('collapsed');try{bimShellDockW();}catch(eW){}}
   return id;
+}
+/* __acad3dV349e: split view and page tabs. The owner, 2026-12-06, the reference studio's frame:
+   - Split (W10): a sister app's view shares the drawing area with the project model, the model on the left half, the
+     app on the right, each working; "Split" in the views row turns it on and off, and the model view ends it.
+   - Page tabs (W12): under the drawing, beside the layout tabs, Model, Sheets, Schedules, Takeoff and Markup, each the
+     same project in another kind of view: the model, its sheets, its schedules, Quantities and Sheets and markup.
+   docs/research/research-studio-ui.md, rows W10 and W12. */
+
+var A3D_SPLIT={on:false,ro:null};
+/* the page tabs: id, name, title */
+var BIM_PAGE_TABS=[
+  {id:'model',name:'Model',title:'The project model'},
+  {id:'sheets',name:'Sheets',title:'The project\'s sheets'},
+  {id:'schedules',name:'Schedules',title:'The project\'s schedules'},
+  {id:'takeoff',name:'Takeoff',title:'Quantities: the takeoff of the project'},
+  {id:'markup',name:'Markup',title:'Sheets and markup'}
+];
+
+/* ---- pure (tests/unit/view-split.test.mjs) ---- */
+/* the page tab that is on: from the view on screen, whether a sheet is on screen, and whether a schedule is open */
+function bimPageTabOf(view,onSheet,onSched){
+  if(view==='quantities')return 'takeoff';
+  if(view==='sheets')return 'markup';
+  if(view!=='own')return '';
+  if(onSheet)return 'sheets';
+  if(onSched)return 'schedules';
+  return 'model';
+}
+function bimPageTabsHtml(cur){
+  return BIM_PAGE_TABS.map(function(t){
+    return '<button type="button" class="a3d-pt'+(t.id===cur?' on':'')+'" role="tab" aria-selected="'+(t.id===cur)+'" data-pt="'+t.id+'" title="'+t.title+'">'+t.name+'</button>';
+  }).join('');
+}
+/* the views row's Split switch: only beside another app's view; the model alone has nothing to split with */
+function bimSplitBtnHtml(view,on){
+  if(!view||view==='own')return '';
+  return '<button type="button" class="a3d-vt a3d-vt-split'+(on?' on':'')+'" aria-pressed="'+!!on+'" data-ribview="split" '+
+    'title="'+(on?'One view again':'The project model beside this view')+'">Split</button>';
+}
+/* the right margin that leaves the model half of the drawing area: half of what it has in all */
+function bimSplitMargin(width,margin){return Math.max(0,Math.round(((width||0)+(margin||0))/2));}
+
+/* ---- live: split ---- */
+function bimSplitVp(){var c=document.getElementById('a3d-canvas');return c&&c.parentElement;}
+function bimSplitFit(){
+  var vp=bimSplitVp(),m;
+  if(!vp)return false;
+  if(!A3D_SPLIT.on){document.documentElement.style.removeProperty('--a3d-split-m');return false;}
+  m=parseFloat(document.documentElement.style.getPropertyValue('--a3d-split-m'))||0;
+  document.documentElement.style.setProperty('--a3d-split-m',bimSplitMargin(vp.getBoundingClientRect().width,m)+'px');
+  return true;
+}
+function bimSplitSet(on){
+  var vp=bimSplitVp();
+  on=!!on;
+  if(on&&bimViewCur()==='own'){a3dToast('Open another view first: Split puts it beside the project model');return false;}
+  if(on===A3D_SPLIT.on)return on;
+  A3D_SPLIT.on=on;
+  if(on)bimSplitFit();else document.documentElement.style.removeProperty('--a3d-split-m');
+  document.body.classList.toggle('a3d-split',on);
+  if(on&&!A3D_SPLIT.ro&&vp&&vp.parentElement&&window.ResizeObserver){
+    A3D_SPLIT.ro=new ResizeObserver(function(){if(A3D_SPLIT.on)bimSplitFit();});A3D_SPLIT.ro.observe(vp.parentElement);
+  }
+  return on;
+}
+function bimSplitToggle(){return bimSplitSet(!A3D_SPLIT.on);}
+/* the views row is drawn: the model alone ends a split; the row gets its switch */
+function bimSplitRow(view){
+  if(A3D_SPLIT.on&&view==='own')bimSplitSet(false);
+  return bimSplitBtnHtml(view,A3D_SPLIT.on);
+}
+
+/* ---- live: page tabs ---- */
+function bimPageTabCur(){
+  return bimPageTabOf(bimViewCur(),bimSheetOnScreen(),!!(el.schedwrap&&el.schedwrap.classList.contains('open')));
+}
+function bimPageTabsDraw(){
+  var lt=document.getElementById('a3d-laytabs'),box=document.getElementById('a3d-pagetabs'),h,sc;
+  if(!lt)return false;
+  if(!box){
+    box=document.createElement('span');box.id='a3d-pagetabs';box.className='a3d-pagetabs';box.setAttribute('role','tablist');box.setAttribute('aria-label','Pages');
+    lt.parentNode.insertBefore(box,lt);
+    box.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-pt]');if(b)bimPageTabGo(b.getAttribute('data-pt'));});
+    sc=document.getElementById('a3d-schedclose');
+    if(sc)sc.addEventListener('click',function(){setTimeout(bimPageTabsDraw,0);});
+  }
+  h=bimPageTabsHtml(bimPageTabCur());
+  if(box.innerHTML!==h)box.innerHTML=h;
+  return true;
+}
+/* the model first, then (after its view is back) what the tab opens in it */
+function bimPageTabOwn(run){
+  if(bimViewCur()==='own'){run();bimPageTabsDraw();return;}
+  bimViewGo('own');
+  setTimeout(function(){run();bimPageTabsDraw();},250);
+}
+function bimPageTabGo(id){
+  if(id==='takeoff'){bimViewGo('quantities');return true;}
+  if(id==='markup'){bimViewGo('sheets');return true;}
+  if(id==='model'){bimPageTabOwn(function(){if(el.schedwrap)el.schedwrap.classList.remove('open');if(bimSheetOnScreen())bimShowModel();});return true;}
+  if(id==='sheets'){bimPageTabOwn(function(){
+    var s=(A3D.sheets||[])[0];
+    if(s)bimActivateView('sheet',s.id);else bimLayoutNew();
+  });return true;}
+  if(id==='schedules'){bimPageTabOwn(function(){
+    var k=Object.keys(SCHEDULE_DEFS)[0];
+    if(bimSheetOnScreen())bimShowModel();
+    if(el.schedcat&&k)el.schedcat.value=k;
+    if(el.schedwrap)el.schedwrap.classList.add('open');
+    if(el.schedtitle&&SCHEDULE_DEFS[k])el.schedtitle.textContent=SCHEDULE_DEFS[k].label;
+    refreshSchedule();refreshBrowser();
+  });return true;}
+  return false;
 }
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
    ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343), DetailCraft ("detailcraft", V344) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
@@ -83710,6 +83838,8 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV349b='views row,view names,workspace name,starting up,browser workspaces';
   window.__acad3dV349c='workspace tabs,mixed groups,view group names,finalize and export';
   window.__acad3dV349d='docks fed by every app';
+  window.__acad3dV349e='split view,page tabs';
+  window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
   window.__a3dHome={page:bimHomePage,act:bimHomeAct};   /* __acad3dV349a: shell.js draws the Home page with it */
   window.__a3dExportSet={rows:function(){return BIM_XSET.map(function(r){return {id:r.id,fmt:r.fmt,by:r.by,off:bimXsetOff(r)};});},make:function(ids){return bimXsetMake(ids,false).then(function(x){return {name:x.name,size:x.zip.length,done:x.done,left:x.left,zip:x.zip};});},ask:bimXsetAsk};

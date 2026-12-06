@@ -8,8 +8,9 @@ import { A3D_MDC } from '../model/modelcraft-app.js';
 import { A3D_DTC } from '../detail/detailcraft-app.js';
 import { bimShellSetTab } from './tool-palette.js';
 import { A3D_BROWSER_OPEN, bimBrowserGroup, bimBrowserLeaf } from './project-browser.js';
-import { A3D_RIB, bimRibTab, bimRibWorkspace } from './ribbon.js';
+import { A3D_RIB, bimRibRender, bimRibTab, bimRibWorkspace } from './ribbon.js';
 import { BIM_WORKSPACES, bimWsCur, bimWsModel, bimWsOf } from './workspaces.js';
+import { bimPageTabsDraw, bimSplitRow, bimSplitToggle } from './view-split.js';
 
 /* __acad3dV349b: views, not apps. The owner, 2026-12-06, decision D2: tabs and the project browser name the view, by what
    it shows (Site, 2D drawing, Building, 3D model, Sheets and markup, Quantities), as the reference studio does, not the
@@ -52,13 +53,13 @@ function bimViewsFor(ws){
 }
 function bimViewsEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the row: the workspace's name, its views (the one on screen too, if the workspace lacks it), a note while loading */
-function bimViewsRowHtml(ids,cur,wsName,note){
+function bimViewsRowHtml(ids,cur,wsName,note,extra){
   var list=ids.slice();
   if(cur&&list.indexOf(cur)<0)list.push(cur);
   return '<div class="a3d-vtabs" role="tablist" aria-label="Views"><span class="a3d-vt-ws">'+bimViewsEsc(wsName)+'</span>'+
     list.map(function(id){var v=bimViewById(id);if(!v)return '';
       return '<button type="button" role="tab" class="a3d-vt'+(id===cur?' on':'')+'" aria-selected="'+(id===cur)+'" data-ribview="'+id+'">'+bimViewsEsc(v.name)+'</button>';
-    }).join('')+(note?'<span class="a3d-vt-note" role="status">'+bimViewsEsc(note)+'</span>':'')+'</div>';
+    }).join('')+(extra||'')+(note?'<span class="a3d-vt-note" role="status">'+bimViewsEsc(note)+'</span>':'')+'</div>';
 }
 
 /* ---- live ---- */
@@ -70,11 +71,13 @@ function bimViewNote(id){var f=BIM_VIEW_ST[id],D=f&&f();return D&&D.el&&!D.ready
 function bimViewsRow(){
   var w=bimWsOf(bimWsCur())||BIM_WORKSPACES[0],cur=bimViewCur();
   A3D_VIEWS.last=cur;
-  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur));
+  setTimeout(bimPageTabsDraw,0);   /* __acad3dV349e: the page tabs follow the view */
+  return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur),bimSplitRow(cur));
 }
 /* open a view: BimCraft by its rail, a sister app by its tab, the model by leaving both for the workspace's own tab */
 function bimViewGo(id){
   var v=bimViewById(id),i,t=null,m;
+  if(id==='split'){bimSplitToggle();bimRibRender();return true;}   /* __acad3dV349e */
   if(!v)return false;
   if(v.rail){bimShellSetTab(v.rail);return true;}
   if(A3D_BCA&&A3D_BCA.open)bimShellSetTab(A3D_BCA.prev&&A3D_BCA.prev!=='bimcraft'?A3D_BCA.prev:'browser');
