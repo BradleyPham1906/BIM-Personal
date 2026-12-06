@@ -218,3 +218,15 @@ in its browser check.
 - The app: `src/js/shell/shell.js` (the Start page, V115), `src/js/engine/ui/revit-dock.js` (V322), `ribbon.js`
   (V318), `workspaces.js` (V347b), `hub/craft-search.js` (V346).
 - `docs/research/research-eight-apps.md` (V340): the limits on the reference product.
+
+## 13. The owner's answers (2026-12-06)
+
+- **D1, D2, D4:** all three. The Home page, views named by content, and workspaces as mixed ribbon tabs with
+  Finalize and export (V349a to V349c).
+- **D3:** yes. Small, plain chips on the workspace cards ("works with"), in the app's own colours.
+- **D5:** all four groups.
+  - Notes, tasks, timer and calendar.
+  - Report binder, restore points and issue a set.
+  - Opening the apps' own items.
+  - Contacts and a call log, with email through the person's own mail program and no team sync.
+- **D6:** the order as planned, V349a to V349f, then V350.
