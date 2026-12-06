@@ -12,8 +12,10 @@ test('every sister app\'s toolbar is in the index, each tool a control of its ow
   const by = {};
   for (const r of E.HUB_CRAFT_TOOLS) (by[r[0]] = by[r[0]] || []).push(r);
   assert.deepStrictEqual(Object.keys(by).sort(), Object.keys(APP).sort());
-  assert.strictEqual(by.detail.length, 45, 'Detail: 45, as its ribbon tab (V344)');
-  assert.strictEqual(by.model.length, 106, 'Model: 106, as its ribbon tab (V343)');
+  // at least the tools the editions had when the index was made (Detail 45, V344; Model 106, V343): a new edition adds
+  // tools (ModelCraft 0.13.0 has 128), and each one is still checked against its page below
+  assert.ok(by.detail.length >= 45, 'Detail: at least 45 (' + by.detail.length + ')');
+  assert.ok(by.model.length >= 106, 'Model: at least 106 (' + by.model.length + ')');
   for (const tab of Object.keys(by)) {
     const html = page(APP[tab]);
     for (const r of by[tab]) {

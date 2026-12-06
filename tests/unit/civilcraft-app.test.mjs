@@ -1,9 +1,11 @@
 // V337: CIVIL, CivilCraft's whole browser edition in a frame (civil/civilcraft-app.js): its addresses, the hub's civil domain
 import { test } from 'node:test';
 import assert from 'node:assert';
+import fs from 'node:fs';
 import { loadEngine } from './helpers/engine.mjs';
 const E = loadEngine();
 const V = /civilcraft-app\/([^/]+)\//.exec(E.civilCraftAppUrl('https:', ''))[1];   // the pinned edition (tools/upstream_update.py moves it)
+const C = fs.readdirSync(new URL('../../runtime/civilcraft-app/' + V + '/assets/apps/civilcraft/', import.meta.url))[0];   // the edition's core folder (0.12.1 named it by the version, 0.13.0 by major.minor)
 
 test('the edition opens only over http(s), under the runtime', () => {
   assert.strictEqual(E.civilCraftAppUrl('file:', 'https://x/runtime/'), null);
@@ -11,7 +13,7 @@ test('the edition opens only over http(s), under the runtime', () => {
 });
 test('CivilCraft\'s LandXML writer is found beside its page, in the core of the pinned version', () => {
   assert.strictEqual(E.civilCraftAppAgentUrl('http://h/runtime/civilcraft-app/' + V + '/index.html?x=1'),
-    'http://h/runtime/civilcraft-app/' + V + '/assets/apps/civilcraft/' + V + '/civil-agent.js');
+    'http://h/runtime/civilcraft-app/' + V + '/assets/apps/civilcraft/' + C + '/civil-agent.js');
 });
 test('what is sent is named after the project, as a file name can be', () => {
   assert.strictEqual(E.civilCraftAppName('Main St'), 'Main St.xml');

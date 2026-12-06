@@ -45,9 +45,10 @@ await page.waitForTimeout(600);
 const fr = () => page.frames().find((x) => /markupcraft-app\/[0-9.]+\//.test(x.url()));
 const info = () => page.evaluate(() => window.__a3dMarkupCraft.info());
 
-const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.textContent));
+const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
+const tabLabel = await page.evaluate(() => (document.querySelector('#a3d-ribbon [data-ribtab="markup"]') || {}).textContent);
 const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="markupcraft"]')).display);
-ck(tabs0.indexOf('Markup') > tabs0.indexOf('Takeoff') && tabs0.indexOf('Takeoff') > 0 && rail === 'none', 'Markup is a tab of the ribbon after Takeoff, not a rail button (' + tabs0.join(', ') + ')');
+ck(tabs0.indexOf('markup') > tabs0.indexOf('takeoff') && tabs0.indexOf('takeoff') > 0 && tabLabel === 'Sheets and markup' && rail === 'none', 'Sheets and markup is a tab of the ribbon (markup, V349c) after takeoff, not a rail button (' + tabs0.join(', ') + ')');
 const t0 = Date.now();
 await page.click('#a3d-ribbon [data-ribtab="markup"]');
 await page.waitForFunction(() => window.__a3dMarkupCraft.state().ready, null, { timeout: 90000 });
@@ -66,8 +67,8 @@ const rib = await page.evaluate(() => ({ on: document.querySelector('#a3d-ribbon
   own: getComputedStyle(document.querySelector('.a3d-mca iframe').contentDocument.querySelector('.mc-tools')).display,
   left: document.getElementById('a3d-shell').classList.contains('collapsed') }));
 ck(rib.on && ['File', 'Draw', 'Revise', 'Annotate', 'Measure'].every((g) => rib.panels.includes(g)) && rib.tools >= 25 && rib.icons >= 20 &&
-  rib.moves === 'send,help,settings' && rib.bar === 'none' && rib.own === 'none' && rib.left,
-  'the Markup tab is MarkupCraft\'s own toolbar with its icons; its own toolbar and the app\'s left panel give way (' + JSON.stringify(rib) + ')');
+  rib.moves === 'send,help,settings' && rib.bar === 'none' && rib.own === 'none' && !rib.left,
+  'the Markup tab is MarkupCraft\'s own toolbar with its icons; its own toolbar gives way and the app\'s left panel holds its panels (V349d) (' + JSON.stringify(rib) + ')');
 const live = await page.waitForFunction(() => { const b = document.querySelector('#a3d-ribbon [data-ribmkp="tool:cloud"]'); return b && b.getAttribute('aria-disabled') !== 'true' && !b.disabled; }, null, { timeout: 10000 }).then(() => true, () => false);
 ck(live, 'the ribbon follows MarkupCraft\'s toolbar: Cloud is on with a sheet open');
 const pressed = await page.evaluate(() => { const b = document.querySelector('#a3d-ribbon [data-ribmkp="tool:cloud"]'); if (!b) return 'no button'; b.click();

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import { loadEngine } from './helpers/engine.mjs';
 const E = loadEngine();
 const V = /takeoffcraft-app\/([^/]+)\//.exec(E.takeoffCraftAppUrl('https:', ''))[1];
+const C = fs.readdirSync(new URL('../../runtime/takeoffcraft-app/' + V + '/assets/apps/takeoffcraft/', import.meta.url))[0];   // the edition's core folder (0.12.1 named it by the version, 0.13.0 by major.minor)
 const page = fs.readFileSync(new URL('../../runtime/takeoffcraft-app/' + V + '/index.html', import.meta.url), 'utf8');
 
 // a box from (x0, y0, z0) to (x1, y1, z1) in our axes (metres, Y up), its faces turned out
@@ -47,7 +48,7 @@ test('our model\'s quantities are a TakeoffCraft quantities file, one key per ki
 });
 test('every key and unit is one TakeoffCraft\'s own reader takes', () => {
   const q = E.takeoffCraftAppQty(model, 'House');
-  const src = fs.readFileSync(new URL('../../runtime/takeoffcraft-app/' + V + '/assets/apps/takeoffcraft/' + V + '/units.js', import.meta.url), 'utf8');
+  const src = fs.readFileSync(new URL('../../runtime/takeoffcraft-app/' + V + '/assets/apps/takeoffcraft/' + C + '/units.js', import.meta.url), 'utf8');
   const fixed = JSON.parse(/fixed: (\[[^\]]+\])/.exec(src)[1].replace(/'/g, '"'));
   for (const i of q.items) {
     assert.match(i.key, /^[a-z0-9][a-z0-9:._-]{0,79}$/i, i.key);

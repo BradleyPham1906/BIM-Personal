@@ -8,7 +8,8 @@ import { loadEngine } from './helpers/engine.mjs';
 const E = loadEngine();
 const V = /detailcraft-app\/([^/]+)\//.exec(E.detailCraftAppUrl('https:', ''))[1];
 const root = new URL('../../runtime/detailcraft-app/' + V + '/', import.meta.url);
-const app = new URL('assets/apps/detailcraft/' + V + '/', root);
+const C = fs.readdirSync(new URL('../../runtime/detailcraft-app/' + V + '/assets/apps/detailcraft/', import.meta.url))[0];   // the edition's core folder (0.12.1 named it by the version, 0.13.0 by major.minor)
+const app = new URL('assets/apps/detailcraft/' + C + '/', root);
 const page = fs.readFileSync(new URL('index.html', root), 'utf8');
 const IN = 0.0254;
 const W8 = { shape: 'ibeam', d: 8 * IN, bf: 8 * IN, tf: 0.435 * IN, tw: 0.285 * IN };

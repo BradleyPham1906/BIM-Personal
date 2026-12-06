@@ -7,6 +7,7 @@ import { loadEngine } from './helpers/engine.mjs';
 const E = loadEngine();
 const V = /modelcraft-app\/([^/]+)\//.exec(E.modelCraftAppUrl('https:', ''))[1];
 const root = new URL('../../runtime/modelcraft-app/' + V + '/', import.meta.url);
+const C = fs.readdirSync(new URL('../../runtime/modelcraft-app/' + V + '/assets/apps/modelcraft/', import.meta.url))[0];   // the edition's core folder (0.12.1 named it by the version, 0.13.0 by major.minor)
 const page = fs.readFileSync(new URL('index.html', root), 'utf8');
 
 // a box from (x0, y0, z0) to (x1, y1, z1) in our axes (metres, Y up), its faces turned out
@@ -18,10 +19,10 @@ function box(x0, y0, z0, x1, y1, z1) {
 test('the edition opens only over http(s), under the runtime', () => {
   assert.strictEqual(E.modelCraftAppUrl('file:', 'https://x/runtime/'), null);
   assert.strictEqual(E.modelCraftAppUrl('https:', 'https://h/r/'), 'https://h/r/modelcraft-app/' + V + '/index.html');
-  assert.ok(fs.existsSync(new URL('assets/apps/modelcraft/' + V + '/io/stl.js', root)), 'the STL module the mode loads in its page');
+  assert.ok(fs.existsSync(new URL('assets/apps/modelcraft/' + C + '/io/stl.js', root)), 'the STL module the mode loads in its page');
 });
 test('our solids go as an STL ModelCraft\'s own reader takes, in its millimetres, Z up, and come back the same', async () => {
-  const { readStl } = await import(new URL('assets/apps/modelcraft/' + V + '/io/stl.js', root));
+  const { readStl } = await import(new URL('assets/apps/modelcraft/' + C + '/io/stl.js', root));
   const b = box(0, 0, 0, 2, 3, 1);
   const stl = new Uint8Array(E.partCraftAppStl([{ v: b.v, f: b.f, off: [1, 0, 0] }]));
   assert.strictEqual(E.modelCraftAppTris(stl), 12, 'six faces of four corners, two triangles each');

@@ -18,13 +18,23 @@ function py(body, arg) {
   return JSON.parse(r.stdout);
 }
 
-test('licences: the same set passes; a new allowed one, a GPL one and an unknown one are each named', () => {
-  const v = py('print(json.dumps([U.lic_verdict(U.lic_tokens(a["o"]), U.lic_tokens(t)) for t in a["n"]]))',
-    { o: 'MIT and Apache-2.0, ISC', n: ['ISC; MIT; Apache-2.0', 'MIT Apache-2.0 ISC Zlib', 'MIT GPL-3.0-only', 'MIT SSPL-1.0'] });
-  assert.deepEqual(v[0], []);
-  assert.equal(v[1].length, 1); assert.match(v[1][0], /Zlib$/);
-  assert.match(v[2][0], /GPL-3\.0-only \(not one the library rule allows\)/);
-  assert.match(v[3][0], /SSPL-1\.0 \(not one/);
+test('licences: a new one the rule allows is noted and does not block; a GPL one and an unknown one block', () => {
+  const v = py('out = []\nfor t in a["n"]:\n    notes = {"licences": []}\n    out.append([U.lic_verdict(U.lic_tokens(a["o"]), U.lic_tokens(t), notes), notes["licences"]])\nprint(json.dumps(out))',
+    { o: 'MIT and Apache-2.0, ISC', n: ['ISC; MIT; Apache-2.0', 'MIT Apache-2.0 ISC Zlib 0BSD PSF-2.0', 'MIT GPL-3.0-only', 'MIT SSPL-1.0'] });
+  assert.deepEqual(v[0], [[], []]);
+  assert.deepEqual(v[1][0], [], 'Zlib, 0BSD and PSF-2.0 are allowed: nothing blocks (2026-12-06, the 0.13.0 editions)');
+  assert.equal(v[1][1].length, 3); assert.match(v[1][1].join(' '), /0BSD/);
+  assert.match(v[2][0][0], /GPL-3\.0-only \(not one the library rule allows\)/);
+  assert.match(v[3][0][0], /SSPL-1\.0 \(not one/);
+});
+
+test("an edition's core folder is the one folder under assets/apps/<app>/, whatever it is named", () => {
+  const d = fs.mkdtempSync(path.join(os.tmpdir(), 'core-'));
+  fs.mkdirSync(path.join(d, 'a', 'assets', 'apps', 'modelcraft', '0.13'), { recursive: true });
+  fs.mkdirSync(path.join(d, 'b', 'assets', 'apps', 'modelcraft', '0.12.1'), { recursive: true });
+  fs.mkdirSync(path.join(d, 'b', 'assets', 'apps', 'modelcraft', '0.13'), { recursive: true });
+  const v = py('print(json.dumps([U.core_dir(pathlib.Path(a["d"]) / x, "modelcraft") for x in ("a", "b", "c")]))', { d });
+  assert.deepEqual(v, ['0.13', null, null]);
 });
 
 test("BimCraft's commands and add-ons are read from an edition folder", () => {
