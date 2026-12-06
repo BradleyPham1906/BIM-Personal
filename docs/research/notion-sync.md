@@ -293,3 +293,9 @@ Search Notion before creating anything, so nothing is made twice.
   - `research-open-any-file.md`: `42ecbfcc3a3881cea92ae61b9eef6369`
   - `research-workspaces.md`: `42ecbfcc3a388168985dfa05df55145e`
   - `research-export-set.md`: `42ecbfcc3a3881238879e6049d62836f`
+
+## Added 2026-12-06 (V349, V350)
+
+- Internal Task DB: **V349 The whole interface (reference studio layout)**, page `42ecbfcc3a3881779be8f432f5917973` (In Progress; PR #176 open).
+- Internal Task DB: **V350 Workflow layer, local**, page `42ecbfcc3a38814c81f3d766add9191b` (Inbox).
+- Documentation DB: **V349: the whole user interface**, `docs/research/research-studio-ui.md`, page `42ecbfcc3a38815a87ffcf20ada8715f`.
