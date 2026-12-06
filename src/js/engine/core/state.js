@@ -2,6 +2,7 @@ import { bimHistValid } from '../history/element-history.js';
 import { bimDimStyleValid, bimTextStyleValid } from '../annotation/dim-tools.js';
 import { bimApplyUnitState } from '../properties/palette.js';
 import { bimResValid, setA3D_RES_IMG } from '../analysis/results-layers.js';
+import { bimCraftsValid } from '../io/craft-docs.js';
 import { bimBldValid } from '../bim/bim-model.js';
 import { bimProjectRecord } from './objects-save.js';
 import { bimDocsBoot } from '../ui/project-tabs.js';
@@ -38,6 +39,7 @@ import { bimPresValid } from '../sheets/boards.js';
   var A3D={
     on:false, sel:null, sel2:null, view:'Home', frames:0, seq:1, built:false,
     bimModel:null,   /* __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */
+    crafts:null,   /* __acad3dV345: the sister apps' documents and their links (io/craft-docs.js); not an undo step */
     flat:false, navMode:'orbit', sk:null, prevCam:null, prevView:null,
     /* __acad3dV60: Phase 52a. A runtime view toggle, not a saved project field -- deliberately not
        part of bimSnapshotState/bimBuildProjectEnvelope, the same way camera orbit state (A3D.cam)
@@ -68,6 +70,7 @@ import { bimPresValid } from '../sheets/boards.js';
   function bimApplyStoredState(st){
       if(st&&st.objs&&st.objs.length){A3D.objs=st.objs;}
       A3D.bimModel=(st&&bimBldValid(st.bimModel))?st.bimModel:null;   /* __acad3dV311: the building's IFC */
+      A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}
       if(st&&st.counts){A3D.counts=st.counts;}

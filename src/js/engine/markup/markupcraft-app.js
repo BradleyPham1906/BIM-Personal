@@ -3,6 +3,7 @@ import { bimBuildSimplePdf, bimGetCanvasRGB } from '../annotation/annotation-pic
 import { bimFileStem } from '../io/project-file.js';
 import { bimWithPlotPass } from '../layers/plot-by-layers.js';
 import { bimLbBase } from '../ladybug/runtime.js';
+import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { bimRibCraft } from '../ui/ribbon.js';
@@ -66,7 +67,7 @@ function markupCraftAppLoad(){
       if(p&&typeof p.openFiles==='function'&&p.store&&doc&&doc.querySelector('.mc-tools')){
         D.ready=true;D.st='ready';markupCraftAppTheme();markupCraftAppIcons();markupCraftAppEmbed();
         markupCraftAppStatus('Markup is open: its tools are on the ribbon\'s Markup tab. Send sheet puts our plan up for review.');
-        markupCraftAppSyncIn();bimRibCraft('markup',true);
+        bimCraftDocReady('markup',markupCraftAppSyncIn);bimRibCraft('markup',true);   /* __acad3dV345: the project's work there first */
         try{var w=markupCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_MCA.open)bimRibCraft('markup',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_MCA.open)bimRibCraft('markup',true);},true);
           markupCraftAppWatch(w,doc.querySelector('.mc-tools'));}catch(eL){}
@@ -202,7 +203,7 @@ function markupCraftAppOpen(){
   if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(markupCraftAppFit,260);}
   hubEmit('mode.changed',{mode:'markup'});
   bimRibCraft('markup',true);
-  if(D.el){D.el.style.display='';markupCraftAppTheme();markupCraftAppFit();markupCraftAppSyncIn();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';markupCraftAppTheme();markupCraftAppFit();if(!bimCraftDocStale('markup'))markupCraftAppSyncIn();return Promise.resolve(true);}
   el=document.createElement('div');
   el.className='a3d-review a3d-mca';el.setAttribute('role','dialog');el.setAttribute('aria-label','Markup');
   el.innerHTML=markupCraftAppHtml(web);
@@ -222,6 +223,7 @@ function markupCraftAppOpen(){
 function markupCraftAppClose(){
   var D=A3D_MCA;
   if(!D.el)return;
+  bimCraftDocLeave('markup',null);   /* __acad3dV345: its work is kept with the project */
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-mcamode');
@@ -236,5 +238,6 @@ function markupCraftAppTab(t,was){
 function markupCraftAppCommand(){bimShellSetTab(A3D_MCA.open?(A3D_MCA.prev||'browser'):'markupcraft');}
 export {
   A3D_MCA, markupCraftAppAct, markupCraftAppCmd, markupCraftAppCommand, markupCraftAppInfo,
-  markupCraftAppModel, markupCraftAppPress, markupCraftAppSend, markupCraftAppTab, markupCraftAppUrl
+  markupCraftAppLoad, markupCraftAppModel, markupCraftAppPress, markupCraftAppSend, markupCraftAppTab,
+  markupCraftAppUrl
 };

@@ -6,6 +6,7 @@ import { addLayer } from '../layers/select-change.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { partCraftAppFromStl, partCraftAppSig, partCraftAppStl } from '../parts/partcraft-app.js';
+import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -94,7 +95,7 @@ function modelCraftAppLoad(){
         modelCraftAppIo().then(function(){
           D.ready=true;D.st='ready';modelCraftAppTheme();modelCraftAppIcons();modelCraftAppEmbed();
           modelCraftAppStatus('Model is open: its tools are on the ribbon\'s Model tab. Selected solids come in by themselves; what you model goes back in their place when you leave.');
-          modelCraftAppSyncIn();bimRibCraft('model',true);
+          bimCraftDocReady('model',modelCraftAppSyncIn);bimRibCraft('model',true);   /* __acad3dV345: the project's work there first */
           try{var w=modelCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_MDC.open)bimRibCraft('model',true);},60);},true);
             w.document.addEventListener('keyup',function(){if(A3D_MDC.open)bimRibCraft('model',true);},true);
             modelCraftAppWatch(w,doc.querySelector('.mc-tools'));}catch(eL){}
@@ -281,7 +282,7 @@ function modelCraftAppOpen(){
   if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(modelCraftAppFit,260);}
   hubEmit('mode.changed',{mode:'model'});
   bimRibCraft('model',true);
-  if(D.el){D.el.style.display='';modelCraftAppTheme();modelCraftAppFit();modelCraftAppSyncIn();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';modelCraftAppTheme();modelCraftAppFit();if(!bimCraftDocStale('model'))modelCraftAppSyncIn();return Promise.resolve(true);}
   el=document.createElement('div');
   el.className='a3d-review a3d-mdc';el.setAttribute('role','dialog');el.setAttribute('aria-label','Model');
   el.innerHTML=modelCraftAppHtml(web);
@@ -301,7 +302,7 @@ function modelCraftAppOpen(){
 function modelCraftAppClose(){
   var D=A3D_MDC;
   if(!D.el)return;
-  modelCraftAppSyncOut();
+  bimCraftDocLeave('model',modelCraftAppSyncOut());   /* __acad3dV345: then its work is kept with the project */
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-mdcmode');
@@ -315,6 +316,7 @@ function modelCraftAppTab(t,was){
 }
 function modelCraftAppCommand(){bimShellSetTab(A3D_MDC.open?(A3D_MDC.prev||'browser'):'modelcraft');}
 export {
-  A3D_MDC, modelCraftAppAct, modelCraftAppBring, modelCraftAppCmd, modelCraftAppCommand, modelCraftAppModel,
-  modelCraftAppModelStl, modelCraftAppPress, modelCraftAppSend, modelCraftAppTab, modelCraftAppUrl
+  A3D_MDC, modelCraftAppAct, modelCraftAppBring, modelCraftAppCmd, modelCraftAppCommand, modelCraftAppLoad,
+  modelCraftAppModel, modelCraftAppModelStl, modelCraftAppPress, modelCraftAppSend, modelCraftAppTab,
+  modelCraftAppUrl
 };

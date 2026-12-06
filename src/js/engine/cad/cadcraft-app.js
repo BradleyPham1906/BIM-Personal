@@ -4,6 +4,7 @@ import { bimFileStem } from '../io/project-file.js';
 import { bimBuildDXF } from '../io/export-mappings.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { bimImportDXF } from '../io/import-dxf.js';
+import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -113,7 +114,7 @@ function cadCraftAppLoad(){
       var w=cadCraftAppWin();
       if(w&&w.cadcraft&&w.cadcraft.doc&&w.cadcraft.exportSet){D.ready=true;D.st='ready';cadCraftAppTheme();cadCraftAppIcons();cadCraftAppEmbed();
         cadCraftAppStatus('CAD is open: its tools are on the ribbon\'s CAD tab. Our model comes in as a drawing by itself; what you draw goes back to our model when you leave.');
-        cadCraftAppSyncIn();bimRibCraft('cad',true);
+        bimCraftDocReady('cad',cadCraftAppSyncIn);bimRibCraft('cad',true);   /* __acad3dV345: the project's work there first */
         try{w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_KCA.open)bimRibCraft('cad',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_KCA.open)bimRibCraft('cad',true);},true);}catch(eL){}
         return;}
@@ -286,7 +287,7 @@ function cadCraftAppOpen(){
   if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(cadCraftAppFit,260);}
   hubEmit('mode.changed',{mode:'cad'});
   bimRibCraft('cad',true);
-  if(D.el){D.el.style.display='';cadCraftAppTheme();cadCraftAppFit();cadCraftAppSyncIn();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';cadCraftAppTheme();cadCraftAppFit();if(!bimCraftDocStale('cad'))cadCraftAppSyncIn();return Promise.resolve(true);}
   el=document.createElement('div');
   el.className='a3d-review a3d-kca';el.setAttribute('role','dialog');el.setAttribute('aria-label','CAD');
   el.innerHTML=cadCraftAppHtml(web);
@@ -306,7 +307,7 @@ function cadCraftAppOpen(){
 function cadCraftAppClose(){
   var D=A3D_KCA;
   if(!D.el)return;
-  cadCraftAppSyncOut();
+  bimCraftDocLeave('cad',cadCraftAppSyncOut());   /* __acad3dV345: then its work is kept with the project */
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-kcamode');
@@ -321,6 +322,7 @@ function cadCraftAppTab(t,was){
 }
 function cadCraftAppCommand(){bimShellSetTab(A3D_KCA.open?(A3D_KCA.prev||'browser'):'cadcraft');}
 export {
-  A3D_KCA, cadCraftAppAct, cadCraftAppBring, cadCraftAppCmd, cadCraftAppCommand, cadCraftAppModel,
-  cadCraftAppPress, cadCraftAppSend, cadCraftAppTab, cadCraftAppUrl
+  A3D_KCA, cadCraftAppAct, cadCraftAppBase, cadCraftAppBring, cadCraftAppCad, cadCraftAppCmd,
+  cadCraftAppCommand, cadCraftAppDxf, cadCraftAppLoad, cadCraftAppModel, cadCraftAppPress, cadCraftAppSend,
+  cadCraftAppTab, cadCraftAppUrl
 };

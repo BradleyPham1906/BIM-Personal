@@ -5,6 +5,7 @@ import { bimFileStem } from '../io/project-file.js';
 import { addLayer } from '../layers/select-change.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimLbBase } from '../ladybug/runtime.js';
+import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -124,7 +125,7 @@ function partCraftAppLoad(){
       var p=partCraftAppPc();
       if(p&&p.part&&p.exportBytes){D.ready=true;D.st='ready';partCraftAppTheme();partCraftAppIcons();partCraftAppEmbed();
         partCraftAppStatus('Parts is open: its tools are on the ribbon\'s Parts tab. Selected solids come in by themselves; the part goes back in their place when you leave.');
-        partCraftAppSyncIn();bimRibCraft('parts',true);
+        bimCraftDocReady('parts',partCraftAppSyncIn);bimRibCraft('parts',true);   /* __acad3dV345: the project's work there first */
         try{var w=partCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_PCA.open)bimRibCraft('parts',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_PCA.open)bimRibCraft('parts',true);},true);}catch(eL){}
         return;}
@@ -287,7 +288,7 @@ function partCraftAppOpen(){
   if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(partCraftAppFit,260);}
   hubEmit('mode.changed',{mode:'parts'});
   bimRibCraft('parts',true);
-  if(D.el){D.el.style.display='';partCraftAppTheme();partCraftAppFit();partCraftAppSyncIn();return Promise.resolve(true);}
+  if(D.el){D.el.style.display='';partCraftAppTheme();partCraftAppFit();if(!bimCraftDocStale('parts'))partCraftAppSyncIn();return Promise.resolve(true);}
   el=document.createElement('div');
   el.className='a3d-review a3d-pca';el.setAttribute('role','dialog');el.setAttribute('aria-label','Parts');
   el.innerHTML=partCraftAppHtml(web);
@@ -307,7 +308,7 @@ function partCraftAppOpen(){
 function partCraftAppClose(){
   var D=A3D_PCA;
   if(!D.el)return;
-  partCraftAppSyncOut();
+  bimCraftDocLeave('parts',partCraftAppSyncOut());   /* __acad3dV345: then its work is kept with the project */
   if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
   D.open=false;
   document.body.classList.remove('a3d-pcamode');
@@ -322,6 +323,6 @@ function partCraftAppTab(t,was){
 function partCraftAppCommand(){bimShellSetTab(A3D_PCA.open?(A3D_PCA.prev||'browser'):'partcraft');}
 export {
   A3D_PCA, partCraftAppAct, partCraftAppBring, partCraftAppCmd, partCraftAppCommand, partCraftAppFromStl,
-  partCraftAppModel, partCraftAppPress, partCraftAppSend, partCraftAppSig, partCraftAppStl, partCraftAppTab,
-  partCraftAppUrl
+  partCraftAppLoad, partCraftAppModel, partCraftAppPartStl, partCraftAppPress, partCraftAppSend,
+  partCraftAppSig, partCraftAppStl, partCraftAppTab, partCraftAppUrl
 };
