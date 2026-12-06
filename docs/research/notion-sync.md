@@ -268,3 +268,28 @@ Search Notion before creating anything, so nothing is made twice.
 - Documentation DB: **V338: CadCraft as a block (the cad domain), and cc-dwg from CadCraft** (`docs/research/research-cadcraft.md`), page `42ecbfcc3a3881aebae2cf37a3076170`.
 - Documentation DB: **V339: PartCraft as a block (the parts domain)** (`docs/research/research-partcraft.md`), page `42ecbfcc3a388140b480e275a4090eaa`.
 - Pull requests are mirrored on their own in the project's **BIM-Personal GitHub Pull Requests** database.
+
+## Added 2026-12-06 (V340 to V348)
+
+- Internal Task DB: **V340 All eight getcadcraft apps in one app (research and decisions)**, page `42ecbfcc3a38812f905bca733e5bfa4f` (Completed; PR #166 merged 2026-12-06).
+- Internal Task DB: **V341 TakeoffCraft as the Takeoff tab**, page `42ecbfcc3a38813d942ac7f7dc134f92` (Completed; PR #167).
+- Internal Task DB: **V342 MarkupCraft as the Markup tab**, page `42ecbfcc3a3881c797ffd5e06b23b1cc` (Completed; PR #168).
+- Internal Task DB: **V343 ModelCraft as the Model tab**, page `42ecbfcc3a38811590dac31e8d3bc01f` (Completed; PR #169).
+- Internal Task DB: **V344 DetailCraft as the Detail tab**, page `42ecbfcc3a388178b5c0e679e88aa841` (Completed; PR #170).
+- Internal Task DB: **V345 One project file**, page `42ecbfcc3a3881d2ba9bf80beb2ed1fd` (Completed; PR #171).
+- Internal Task DB: **V346 One search over every tool (Ctrl+K)**, page `42ecbfcc3a3881a08184e1f767cbf89f` (Completed; PR #172).
+- Internal Task DB: **V347a Open any file**, page `42ecbfcc3a388105a548d167cc3cbfdc` (Completed; PR #173).
+- Internal Task DB: **V347b Workspaces by stage**, page `42ecbfcc3a38812dbfebdbad8440a117` (Completed; PR #174).
+- Internal Task DB: **V347c One export set**, page `42ecbfcc3a3881ec8f64d8bbcc498200` (In Progress; PR #175 open).
+- Internal Task DB: **V348 One shared library store**, page `42ecbfcc3a3881d99f16c3951ec4ed46` (Paused: the site is 481 MB, under 0.6 GB).
+- Documentation DB, one page per research note:
+  - `research-eight-apps.md`: `42ecbfcc3a3881dca681cd4d2420ac49`
+  - `research-takeoffcraft.md`: `42ecbfcc3a38813abf4ad29f74091a97`
+  - `research-markupcraft.md`: `42ecbfcc3a3881448c2fe28090600f2f`
+  - `research-modelcraft.md`: `42ecbfcc3a38812b8f07cef7ec12ed88`
+  - `research-detailcraft.md`: `42ecbfcc3a38819da498fdf1f7e3088b`
+  - `research-one-project-file.md`: `42ecbfcc3a388134b68bc53ee7ae3d92`
+  - `research-one-search.md`: `42ecbfcc3a3881e2ad0ae40ab223ce30`
+  - `research-open-any-file.md`: `42ecbfcc3a3881cea92ae61b9eef6369`
+  - `research-workspaces.md`: `42ecbfcc3a388168985dfa05df55145e`
+  - `research-export-set.md`: `42ecbfcc3a3881238879e6049d62836f`

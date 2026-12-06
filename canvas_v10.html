@@ -606,6 +606,15 @@ body.light-theme .a3d-filedlg-x{color:#4a4f55}
 .a3d-sheetgrid td input:focus{background:#1b1f24;outline:1px solid #4ea1ff}
 .a3d-sheetgrid td input.a3d-sheeterr{color:#e08080}
 .a3d-sheetgrid td input[data-bound]{background:rgba(78,161,255,0.12)}
+/* __acad3dV347c: the export set's dialog */
+.a3d-xset-box{width:min(520px,100%)}
+.a3d-xset-list{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;max-height:55vh;overflow:auto}
+.a3d-xset-row{display:grid;grid-template-columns:auto 46px 1fr;gap:8px;align-items:baseline;padding:5px 6px;border-radius:4px;cursor:pointer}
+.a3d-xset-row:hover{background:#2d3238}
+.a3d-xset-row b{font-weight:600;color:#93c5fd}
+.a3d-xset-row small{display:block;color:#8b939e;font-size:11.5px}
+.a3d-xset-row.off{cursor:default;opacity:.62}
+.a3d-xset-row.off b{color:#8b939e}
 /* __acad3dV116: the layout tabs, the space button, and the menus they open */
 .a3d-laytabs{display:flex;align-items:stretch;align-self:stretch;flex:0 1 auto;min-width:0;overflow:hidden;margin-left:-10px;border-right:1px solid #101214}
 .a3d-lt{flex:0 1 auto;min-width:0;max-width:180px;background:transparent;border:0;border-right:1px solid #101214;color:#a9abae;padding:0 12px;font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -39793,14 +39802,15 @@ function bimGenLots(frontage, target) {
     return {version:version||BIM_DWG.saveVersion,header:{INSUNITS:res.insUnits!=null?res.insUnits:6},
       tables:{layers:layers},blocks:[{name:'*Model_Space',base:{x:0,y:0,z:0},flags:0,xrefPath:'',description:'',entities:ents}]};
   }
-  function bimExportDWG(version){
+  function bimExportDWG(version,keep){   /* __acad3dV347c: keep, the bytes returned (the export set), not saved */
     var built;
     try{built=bimBuildDXF();}catch(eB){a3dToast('DWG export failed: '+(eB&&eB.message||eB));return Promise.resolve(null);}
-    if(!built.stats.lwpolyline&&!built.stats.line&&!built.stats.text){a3dToast('Nothing with a 2D footprint to export');return Promise.resolve(null);}
+    if(!built.stats.lwpolyline&&!built.stats.line&&!built.stats.text){if(!keep)a3dToast('Nothing with a 2D footprint to export');return Promise.resolve(null);}
     return bimDwgLoad().then(function(D){
       var model=bimDwgModelFrom(dxfParse(built.text),version);
       var w=D.writeDwg(model,{version:model.version});
       var nm=bimFileStem()+'-plan.dwg';
+      if(keep)return w;
       bimTriggerDownload(w.bytes,nm,'application/acad');
       a3dToast('Exported '+nm+' (AutoCAD '+(D.VERSIONS[model.version]||model.version)+', '+model.blocks[0].entities.length+' entities)');
       return w;
@@ -40300,13 +40310,14 @@ function bimGenLots(frontage, target) {
     });
   }
   /* ---------- STEP ---------- */
-  function bimOcctExportStep(){
+  function bimOcctExportStep(keep){   /* __acad3dV347c: keep, the file returned (the export set), not saved */
     var S=bimOcctSel().filter(bimOcctIsSolid);
     if(!S.length)S=A3D.objs.filter(bimOcctIsSolid);
     if(!S.length){a3dToast('EXPORTSTEP: no solids made by the solid tools to export');return null;}
     return bimOcctRun('EXPORTSTEP',function(R){
       var blob=R.exportSTEP(S.map(function(o){return {shape:bimOcctShapeAt(R,o,null),name:o.name||o.id};}),{unit:'M',modelUnit:'M'});   /* where the model shows them */
       var nm=bimFileStem()+'.step';
+      if(keep)return blob;
       bimTriggerDownload(blob,nm,'model/step');
       a3dToast('Exported '+nm+' ('+S.length+' solid(s))');
       return blob;
@@ -45194,7 +45205,8 @@ function bimCraftDocB64(data){
   });
 }
 /* the app's own Save, collected: what it hands its host (save, save as, download) and the links it downloads */
-function bimCraftDocCapture(id){
+/* __acad3dV347c: with start, a control of the app's pressed in place of its Save (an export), and its one file caught */
+function bimCraftDocCapture(id,start){
   var E=bimCraftDocEntry(id),w=bimCraftDocWin(E);
   if(!w)return Promise.resolve(null);
   return bimCraftDocHost(w,E.app).then(function(H){
@@ -45207,16 +45219,17 @@ function bimCraftDocCapture(id){
     return new Promise(function(res){
       var t0=Date.now(),go;
       try{
-        if(E.save==='civil')got.push({data:JSON.stringify(p.project.toJSON()),name:(bimFileStem()||'site')+'.civilcraft.json'});
+        if(start)start(w,doc,p);
+        else if(E.save==='civil')got.push({data:JSON.stringify(p.project.toJSON()),name:(bimFileStem()||'site')+'.civilcraft.json'});
         else if(E.save==='markup'){if(p.files&&p.files.length)p.saveFiles('all');}
         else{
           if(E.save==='takeoff')(p.files||[]).forEach(function(f){if(f&&f.bytes&&f.name)got.push({data:f.bytes,name:f.name});});
           doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'s',code:'KeyS',ctrlKey:true,bubbles:true,cancelable:true}));
         }
       }catch(eS){console.warn('[BIM] '+id+': its own Save could not be started',eS);}
-      if(E.save==='markup'&&!(p.files&&p.files.length)){res();return;}
+      if(!start&&E.save==='markup'&&!(p.files&&p.files.length)){res();return;}
       go=function(){
-        var want=E.save==='takeoff'?(p.files||[]).length+1:E.save==='markup'?p.files.length:1;
+        var want=start?1:E.save==='takeoff'?(p.files||[]).length+1:E.save==='markup'?p.files.length:1;
         if(got.length+pend.length>=want||Date.now()-t0>12000)setTimeout(res,250);else setTimeout(go,100);
       };
       go();
@@ -45426,6 +45439,209 @@ function bimRouteDropInit(){
   });
 }
 try{bimRouteDropInit();}catch(eD){console.warn('[BIM] Files dropped on the app will not open',eD);}
+/* __acad3dV347c: one export set. The project's files for others, in one zip: PDF, DWG, DXF, IFC, BCF, XLSX and STEP, each
+   written by the app that owns it. The app writes our plan (PDF, DXF, and DWG through cc-dwg, CadCraft's own library),
+   the building's IFC (as BimCraft wrote it) and our solids' STEP (OpenCASCADE). Each sister app writes its own through its
+   own export: CAD's drawing, Markup's marked-up sheets and their issues as BCF, Takeoff's estimate as XLSX, Detail's steel
+   as IFC, Parts' part as STEP. A file that cannot be written now says why, and the zip's README.txt says who wrote each
+   file and what was left out. docs/research/research-export-set.md. */
+
+/* each file of the set: its format, what it is, who writes it, and how (the app's own writer; a sister app's Save; or a
+   control of its own pressed, sel, with the app's own question answered, answer, and what it needs checked first, none) */
+var BIM_XSET=[
+  {id:'pdf-plan',fmt:'PDF',what:'Our plan',by:'app'},
+  {id:'pdf-markup',fmt:'PDF',what:'The marked-up sheets',by:'markup',how:'save'},
+  {id:'dwg-plan',fmt:'DWG',what:'Our plan',by:'app'},
+  {id:'dwg-cad',fmt:'DWG',what:'The drawing made in CAD',by:'cad',how:'save'},
+  {id:'dxf-plan',fmt:'DXF',what:'Our plan',by:'app'},
+  {id:'ifc-building',fmt:'IFC',what:'The building',by:'bim'},
+  {id:'ifc-steel',fmt:'IFC',what:'The steel',by:'detail',sel:['detail','act:ifc'],answer:'.dc-dlg-foot button[data-key="IFC4"]'},   /* its schema: IFC4, its own default */
+  {id:'bcf-markup',fmt:'BCF',what:'The markups, as issues',by:'markup',sel:'[data-act="list-bcf"]',
+    none:function(p){var S=p&&p.store,n=S?(S.liveRecords?S.liveRecords().length:(S.records?S.records.size:0)):0;return n?'':'Markup has no issues in its review list to send';}},
+  {id:'xlsx-takeoff',fmt:'XLSX',what:'The estimate',by:'takeoff',sel:['takeoff','act:export-xlsx']},
+  {id:'step-part',fmt:'STEP',what:'The part',by:'parts',sel:['parts','cmd:export-step']},
+  {id:'step-solids',fmt:'STEP',what:'Our solids',by:'app'}
+];
+var BIM_XSET_BY={app:'the app',bim:'BIM (BimCraft)',cad:'CAD (CadCraft)',markup:'Markup (MarkupCraft)',takeoff:'Takeoff (TakeoffCraft)',
+  parts:'Parts (PartCraft)',detail:'Detail (DetailCraft)'};
+
+/* ---- pure (tests/unit/export-set.test.mjs) ---- */
+var BIM_CRC=null;
+function bimCrc32(u){
+  var c,i,k;
+  if(!BIM_CRC){BIM_CRC=[];for(i=0;i<256;i++){c=i;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;BIM_CRC.push(c>>>0);}}
+  c=0xFFFFFFFF;
+  for(i=0;i<u.length;i++)c=BIM_CRC[(c^u[i])&255]^(c>>>8);
+  return (c^0xFFFFFFFF)>>>0;
+}
+function bimUtf8(s){
+  if(typeof TextEncoder!=='undefined')return new TextEncoder().encode(s);
+  var b=unescape(encodeURIComponent(s)),u=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;
+}
+/* a zip of the files as they are (stored, the formats are compressed or small already): [{name, bytes}] -> Uint8Array */
+function bimZipStore(files,when){
+  var d=when||new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),
+    dt=((Math.max(1980,d.getFullYear())-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),
+    parts=[],cen=[],off=0,i,size=0;
+  var le=function(a,v,n){for(var j=0;j<n;j++)a.push((v>>>(8*j))&255);};
+  for(i=0;i<files.length;i++){
+    var f=files[i],nm=bimUtf8(f.name),b=f.bytes,crc=bimCrc32(b),h=[];
+    le(h,0x04034b50,4);le(h,20,2);le(h,0x0800,2);le(h,0,2);le(h,tm,2);le(h,dt,2);le(h,crc,4);le(h,b.length,4);le(h,b.length,4);le(h,nm.length,2);le(h,0,2);
+    parts.push(new Uint8Array(h),nm,b);
+    var c=[];
+    le(c,0x02014b50,4);le(c,20,2);le(c,20,2);le(c,0x0800,2);le(c,0,2);le(c,tm,2);le(c,dt,2);le(c,crc,4);le(c,b.length,4);le(c,b.length,4);
+    le(c,nm.length,2);le(c,0,2);le(c,0,2);le(c,0,2);le(c,0,2);le(c,0,4);le(c,off,4);
+    cen.push(new Uint8Array(c),nm);
+    off+=h.length+nm.length+b.length;
+  }
+  var csz=0;cen.forEach(function(x){csz+=x.length;});
+  var e=[];le(e,0x06054b50,4);le(e,0,2);le(e,0,2);le(e,files.length,2);le(e,files.length,2);le(e,csz,4);le(e,off,4);le(e,0,2);
+  parts=parts.concat(cen,[new Uint8Array(e)]);
+  parts.forEach(function(x){size+=x.length;});
+  var out=new Uint8Array(size),p=0;
+  parts.forEach(function(x){out.set(x,p);p+=x.length;});
+  return out;
+}
+/* where a file goes in the zip: a folder per format, one name used once */
+function bimXsetPlace(fmt,name,used){
+  var base=String(name||'file').replace(/[\\\/:*?"<>|\x00-\x1f]/g,'_'),n=fmt+'/'+base,k=2,dot=base.lastIndexOf('.');
+  while(used[n.toLowerCase()]){n=fmt+'/'+(dot>0?base.slice(0,dot)+' ('+k+')'+base.slice(dot):base+' ('+k+')');k++;}
+  used[n.toLowerCase()]=1;
+  return n;
+}
+/* the README: what each file is and who wrote it, then what was left out and why */
+function bimXsetReadme(stem,done,left,when){
+  var L=['Export set of '+stem,'Made '+(when||new Date()).toISOString().slice(0,16).replace('T',' ')+' by World BIM Platform.','','Files, each written by the app that owns it:'];
+  done.forEach(function(d){L.push('  '+d.path+'  -  '+d.what+', by '+(BIM_XSET_BY[d.by]||d.by));});
+  if(left.length){L.push('','Not in this set:');left.forEach(function(d){L.push('  '+d.fmt+'  '+d.what+': '+d.why);});}
+  return L.join('\r\n')+'\r\n';
+}
+
+/* ---- live ---- */
+function bimXsetRow(id){var i;for(i=0;i<BIM_XSET.length;i++)if(BIM_XSET[i].id===id)return BIM_XSET[i];return null;}
+function bimXsetKept(id){var c=A3D.crafts,a=c&&c.apps&&c.apps[id];return a&&a.files&&a.files.length?a.files:null;}
+function bimXsetFootprint(){try{var s=bimBuildDXF().stats;return !!(s.lwpolyline||s.line||s.text);}catch(e){return false;}}
+/* why a file cannot be written now, or '' */
+function bimXsetOff(r){
+  if(r.by==='app'){
+    if((r.id==='dwg-plan'||r.id==='dxf-plan')&&!bimXsetFootprint())return 'nothing in the model has a 2D footprint';
+    if(r.id==='step-solids'&&!A3D.objs.some(bimOcctIsSolid))return 'no solids made by the solid tools';
+    return '';
+  }
+  if(r.by==='bim')return bimCraftAppIfcText()==null?'no building yet: draw it in the BIM mode':'';
+  var c=hubCraftOf(r.by),a=c&&hubCraftApi(c.block),E=bimCraftDocEntry(r.by),D=E&&E.st();
+  if(!a)return 'not in this app';
+  if(!a.url(window.location&&window.location.protocol,'x'))return a.name+' opens only when the app is served over the web, not from a file';
+  if(!(D&&D.ready)&&!bimXsetKept(r.by))return a.name+' has no work in this project';
+  return '';
+}
+function bimXsetB64(b64){var s=atob(b64),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+function bimXsetBytes(d){
+  if(d==null)return Promise.resolve(null);
+  if(typeof d==='string')return Promise.resolve(bimUtf8(d));
+  if(d&&typeof d.arrayBuffer==='function')return d.arrayBuffer().then(function(b){return new Uint8Array(b);});
+  if(d&&d.byteLength!=null)return Promise.resolve(new Uint8Array(d.buffer||d,d.byteOffset||0,d.byteLength));
+  return Promise.resolve(null);
+}
+/* the sister app on screen and ready (its tab opened if it was not), not busy with its document */
+function bimXsetReady(id){
+  var c=hubCraftOf(id),a=c&&hubCraftApi(c.block),t0=Date.now();
+  if(!a)return Promise.reject(new Error('not in this app'));
+  if(!a.st.open)bimShellSetTab(a.rail);
+  return new Promise(function(res,rej){
+    var go=function(){
+      if(a.st.ready&&!A3D_CRAFTDOC.busy[id]){res(a);return;}
+      if(a.st.st==='failed'){rej(new Error(a.name+' did not start'));return;}
+      if(Date.now()-t0<90000)setTimeout(go,250);else rej(new Error(a.name+' did not open in time'));
+    };
+    go();
+  });
+}
+/* one file of the set: [{name, bytes}] */
+function bimXsetRun(r){
+  var stem=bimFileStem()||'project';
+  if(r.id==='pdf-plan')return bimXsetBytes(markupCraftAppPlanPdf()).then(function(b){return [{name:stem+'-plan.pdf',bytes:b}];});
+  if(r.id==='dxf-plan')return bimXsetBytes(bimBuildDXF().text).then(function(b){return [{name:stem+'-plan.dxf',bytes:b}];});
+  if(r.id==='dwg-plan')return bimExportDWG(undefined,true).then(function(w){if(!w)throw new Error('cc-dwg wrote nothing');return [{name:stem+'-plan.dwg',bytes:w.bytes}];});
+  if(r.id==='ifc-building')return bimXsetBytes(bimCraftAppIfcText()).then(function(b){return [{name:stem+'.ifc',bytes:b}];});
+  if(r.id==='step-solids')return Promise.resolve(bimOcctExportStep(true)).then(function(bl){if(!bl)throw new Error('the solid modeller wrote nothing');return bimXsetBytes(bl);}).then(function(b){return [{name:stem+'.step',bytes:b}];});
+  var E=bimCraftDocEntry(r.by),D=E&&E.st();
+  if(r.how==='save'&&!(D&&D.ready)){   /* the app's work as the project keeps it, without opening the app */
+    return Promise.all(bimXsetKept(r.by).map(function(f){return bimCraftDocGet(f.h).then(function(b64){return b64?{name:f.name,bytes:bimXsetB64(b64)}:null;});}))
+      .then(function(L){L=L.filter(Boolean);if(!L.length)throw new Error('its work is not in this browser\'s database');return L;});
+  }
+  return bimXsetReady(r.by).then(function(){
+    var sel=r.sel&&(typeof r.sel==='string'?r.sel:hubCraftToolSel(r.sel[0],r.sel[1])),w=bimCraftDocWin(E),why=r.none&&w&&r.none(w[E.app]);
+    if(why)throw new Error(why);
+    return bimCraftDocCapture(r.by,sel?function(w,doc){
+      var b=doc.querySelector(sel),t0=Date.now(),ans;
+      if(!b)throw new Error('its export is not in its page');
+      b.click();
+      if(r.answer)(ans=function(){var a=doc.querySelector(r.answer);if(a)a.click();else if(Date.now()-t0<5000)setTimeout(ans,100);})();
+    }:undefined);
+  }).then(function(L){
+    if(!L||!L.length)throw new Error('it wrote nothing');
+    return L.map(function(f){return {name:f.name,bytes:bimXsetB64(f.b64)};});
+  });
+}
+/* the set: the chosen files, one after another; the zip and its README; the tab that was on screen shown again */
+function bimXsetMake(ids,save){
+  var sh=document.getElementById('a3d-shell'),was=sh&&sh.getAttribute('data-tab'),done=[],left=[],used={},files=[],stem=bimFileStem()||'project',i=0;
+  BIM_XSET.forEach(function(r){if(ids.indexOf(r.id)<0)left.push({fmt:r.fmt,what:r.what,why:bimXsetOff(r)||'not chosen'});});
+  var next=function(){
+    if(i>=ids.length)return Promise.resolve();
+    var r=bimXsetRow(ids[i++]),why=r&&bimXsetOff(r);
+    if(!r)return next();
+    if(why){left.push({fmt:r.fmt,what:r.what,why:why});return next();}
+    a3dToast('Export set: '+r.fmt+', '+r.what.toLowerCase()+' ('+(BIM_XSET_BY[r.by]||r.by)+')...');
+    return bimXsetRun(r).then(function(L){
+      L.forEach(function(f){if(!f.bytes||!f.bytes.length)return;var p=bimXsetPlace(r.fmt,f.name,used);files.push({name:p,bytes:f.bytes});done.push({path:p,what:r.what,by:r.by});});
+    },function(e){console.warn('[BIM] Export set: '+r.id,e);left.push({fmt:r.fmt,what:r.what,why:(e&&e.message?e.message:String(e))});}).then(next);
+  };
+  return next().then(function(){
+    if(was&&sh&&sh.getAttribute('data-tab')!==was)bimShellSetTab(was);
+    files.unshift({name:'README.txt',bytes:bimUtf8(bimXsetReadme(stem,done,left))});
+    var zip=bimZipStore(files),name=stem+' export set.zip';
+    if(save!==false){
+      bimTriggerDownload(zip,name,'application/zip');
+      a3dToast('Saved '+name+': '+done.length+' file'+(done.length===1?'':'s')+(left.length?'; '+left.length+' left out (README.txt says why)':''));
+    }
+    return {name:name,zip:zip,done:done,left:left};
+  });
+}
+/* the dialog: every file of the set, each ticked when it can be written now, else greyed with why */
+function bimXsetAsk(){
+  var old=document.getElementById('a3d-xset');
+  if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var d=document.createElement('div'),h='';
+  d.id='a3d-xset';d.className='a3d-filedlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','a3d-xset-t');
+  BIM_XSET.forEach(function(r){
+    var why=bimXsetOff(r);
+    h+='<label class="a3d-xset-row'+(why?' off':'')+'"><input type="checkbox" data-xset="'+r.id+'"'+(why?' disabled':' checked')+'>'+
+      '<b>'+r.fmt+'</b><span>'+r.what+' <small>'+(why?why:'by '+(BIM_XSET_BY[r.by]||r.by))+'</small></span></label>';
+  });
+  d.innerHTML='<div class="a3d-filedlg-box a3d-xset-box"><div class="a3d-filedlg-t" id="a3d-xset-t">Export set</div>'+
+    '<div class="a3d-filedlg-x">The project\'s files in one zip, each written by the app that owns it. A sister app with work to export is opened in turn.</div>'+
+    '<div class="a3d-xset-list">'+h+'</div><div class="a3d-filedlg-ft"><button class="a3d-btn" data-xsetk="cancel">Cancel</button>'+
+    '<button class="a3d-btn a3d-btn-pri" data-xsetk="go">Export</button></div></div>';
+  var end=function(){document.removeEventListener('keydown',key,true);if(d.parentNode)d.parentNode.removeChild(d);};
+  var key=function(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();end();}};
+  d.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-xsetk]');
+    if(ev.target===d){end();return;}
+    if(!b)return;
+    var ids=[].slice.call(d.querySelectorAll('[data-xset]:checked')).map(function(x){return x.getAttribute('data-xset');});
+    end();
+    if(b.getAttribute('data-xsetk')==='go'){
+      if(!ids.length){a3dToast('Export set: nothing chosen');return;}
+      bimXsetMake(ids)['catch'](function(e){console.warn('[BIM] Export set failed',e);a3dToast('Export set failed: '+(e&&e.message?e.message:e));});
+    }
+  });
+  document.addEventListener('keydown',key,true);
+  document.body.appendChild(d);
+  var go=d.querySelector('[data-xsetk="go"]');if(go)go.focus();
+  return d;
+}
 /* bim-mirror.js -- V319: one left panel and one right panel for both modes. The owner, 2026-11-29, on the BIM mode's
    panels: "The same thing in the normal mode this is duplicate"; "why this is separate from our main app? we also have a
    separate prop right pane too? why cant they merge with us". In the BIM mode the app's own left panel (the rail's BIM tab)
@@ -77209,6 +77425,7 @@ function bimRptPlan(families) {
     saveproj:ric('<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v6h7V4"/><rect x="8" y="13" width="8" height="7"/>'),
     openproj:ric('<path d="M3 7h6l2 2h10v10H3z"/>'),
     exportdxf:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 12l6 6M15 12l-6 6"/>'),
+    exportset:ric('<path d="M4 7h16v13H4z"/><path d="M4 7l3-4h10l3 4"/><path d="M12 10v7"/><path d="M9 14l3 3 3-3"/>'),   /* __acad3dV347c */
     exportifc:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M9 18v-5l3-2 3 2v5z"/><path d="M12 11v7"/>'),   /* __acad3dV177 */
     exportsvg:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M8 17c1.5-5 5-4.5 6-9"/><circle cx="8" cy="17" r="1.1"/><circle cx="14" cy="8" r="1.1"/>'),
     'bim:section':ric('<path d="M4 4v16M4 4l16 4M4 20l16-4"/><path d="M15 6l4 12"/>'),
@@ -77513,7 +77730,7 @@ function bimRptPlan(families) {
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units']},
       {t:'Project',small:['m:saveproj','m:openproj','bim:projinfo','bim:purge','bim:checkmodel']},
-      {t:'Export',small:['m:exportpng','m:exportpdf','m:exportdxf','m:exportdwg','m:exportifc','m:exportsvg','m:exportgeojson']}
+      {t:'Export',small:['m:exportpng','m:exportpdf','m:exportdxf','m:exportdwg','m:exportifc','m:exportsvg','m:exportgeojson','m:exportset']}
     ]}
   ];
   // Commands Revit has that this app does not implement yet. Listed so the tool dock shows the
@@ -77588,7 +77805,7 @@ function bimRptPlan(families) {
   function a3drLabel(act){
     var xl=a3drExt(act);
     if(xl&&xl.label)return xl.label;
-    var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
+    var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
       'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
@@ -79850,7 +80067,7 @@ function hubCraftToolRun(tab,tid){
   var BIM_ACT_HIDE={'bim:levels':1};
   /* a ribbon-only tool's name, where its label alone would be ambiguous or not a command's name */
   var BIM_ACT_NAMES={'v:top':'VIEWTOP','v:front':'VIEWFRONT','v:right':'VIEWRIGHT','v:iso':'VIEW3D','v:home':'VIEWHOME',
-    'm:exportpng':'EXPORTPNG','m:exportpdf':'EXPORTPDF','m:exportdxf':'EXPORTDXF','m:exportdwg':'EXPORTDWG','m:exportsvg':'EXPORTSVG','m:exportifc':'IFCOUT',
+    'm:exportpng':'EXPORTPNG','m:exportpdf':'EXPORTPDF','m:exportdxf':'EXPORTDXF','m:exportdwg':'EXPORTDWG','m:exportsvg':'EXPORTSVG','m:exportifc':'IFCOUT','m:exportset':'EXPORTSET',
     'm:exitsection':'SECTIONEXIT','m:flipsection':'SECTIONFLIP','b:union':'UNION','b:cut':'SUBTRACT','b:isect':'INTERSECT',
     'bim:dimang':'DIMANGULAR','bim:dimrad':'DIMRADIUS','bim:dimdia':'DIMDIAMETER','bim:famimport':'FAMILYLOAD',
     'bim:famsave':'FAMILYSAVE','bim:component':'COMPONENT','bim:level':'LEVEL','bim:saveview':'SAVEVIEW','v:walk':'WALK',
@@ -79884,7 +80101,8 @@ function hubCraftToolRun(tab,tid){
     'bim:classification':'Manage the classification systems','bim:checkmodel':'Check the model for problems',
     'm:exportpng':'Export the view as a PNG image','m:exportpdf':'Export the plan as a PDF',
     'm:exportdxf':'Export the drawing as a DXF file','m:exportdwg':'Export the drawing as an AutoCAD DWG file (2013 format)','m:exportsvg':'Export the drawing as an SVG file',
-    'm:exportifc':'Export the model as an IFC file'};
+    'm:exportifc':'Export the model as an IFC file',
+    'm:exportset':'Export set: PDF, DWG, DXF, IFC, BCF, XLSX and STEP in one zip, each written by the app that owns it'};
   /* AutoCAD's synonyms: the words a person might search for a command by, beyond its name */
   var BIM_CMD_TERMS={SITETOOLS:'geoprocessing pane history arcgis analysis tools runs',BUFFER:'around within distance zone setback dissolve',   /* __acad3dV172 */
     DISTANCEFROM:'euclidean straight line nearest proximity',SLOPECLASSES:'reclassify steep gentle gradient',EXCLUSIONS:'restricted constraints mask nodata',
@@ -80317,6 +80535,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='m:exportdwg'){bimExportDWG();return;}   /* __acad3dV252 */
     if(act==='m:exportsvg'){bimExportSVG();return;}
     if(act==='m:exportifc'){bimIfcExport();return;}   /* __acad3dV177 */
+    if(act==='m:exportset'){bimXsetAsk();return;}   /* __acad3dV347c */
     if(act==='m:saveproj'){bimFileSave(false);return;}   /* __acad3dV172g */
     if(act==='m:openproj'){bimFileOpen();return;}   /* __acad3dV115: opens in a tab of its own; __acad3dV172g */   /* __acad3dV115: opens in a tab of its own */
     if(act==='m:exitsection'){bimExitSection();return;}
@@ -82989,6 +83208,8 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV346='search,crafts,off';
   window.__acad3dV347a='route,drop,ask';
   window.__acad3dV347b='workspaces,stage tabs,panels';
+  window.__acad3dV347c='export set,zip,readme';
+  window.__a3dExportSet={rows:function(){return BIM_XSET.map(function(r){return {id:r.id,fmt:r.fmt,by:r.by,off:bimXsetOff(r)};});},make:function(ids){return bimXsetMake(ids,false).then(function(x){return {name:x.name,size:x.zip.length,done:x.done,left:x.left,zip:x.zip};});},ask:bimXsetAsk};
   window.__a3dRoute={kind:bimRouteKind,targets:bimRouteTargets,file:bimRouteFile,go:bimRouteGo};
   window.__a3dDetailCraft={state:function(){return A3D_DTC;},send:detailCraftAppSend,info:detailCraftAppInfo,act:detailCraftAppAct};
   window.__a3dCraftDocs={state:function(){return A3D_CRAFTDOC;},record:function(){return A3D.crafts;},capture:bimCraftDocCapture,leave:bimCraftDocLeave,flush:bimCraftDocFlush,forFile:bimCraftDocsForFile};   /* __acad3dV345 */

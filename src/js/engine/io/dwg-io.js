@@ -236,14 +236,15 @@ import { DXF_UNIT_SCALE, bimImportParsed, dxfAciToHex, dxfParse } from './import
     return {version:version||BIM_DWG.saveVersion,header:{INSUNITS:res.insUnits!=null?res.insUnits:6},
       tables:{layers:layers},blocks:[{name:'*Model_Space',base:{x:0,y:0,z:0},flags:0,xrefPath:'',description:'',entities:ents}]};
   }
-  function bimExportDWG(version){
+  function bimExportDWG(version,keep){   /* __acad3dV347c: keep, the bytes returned (the export set), not saved */
     var built;
     try{built=bimBuildDXF();}catch(eB){a3dToast('DWG export failed: '+(eB&&eB.message||eB));return Promise.resolve(null);}
-    if(!built.stats.lwpolyline&&!built.stats.line&&!built.stats.text){a3dToast('Nothing with a 2D footprint to export');return Promise.resolve(null);}
+    if(!built.stats.lwpolyline&&!built.stats.line&&!built.stats.text){if(!keep)a3dToast('Nothing with a 2D footprint to export');return Promise.resolve(null);}
     return bimDwgLoad().then(function(D){
       var model=bimDwgModelFrom(dxfParse(built.text),version);
       var w=D.writeDwg(model,{version:model.version});
       var nm=bimFileStem()+'-plan.dwg';
+      if(keep)return w;
       bimTriggerDownload(w.bytes,nm,'application/acad');
       a3dToast('Exported '+nm+' (AutoCAD '+(D.VERSIONS[model.version]||model.version)+', '+model.blocks[0].entities.length+' entities)');
       return w;

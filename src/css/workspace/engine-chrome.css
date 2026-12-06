@@ -248,3 +248,12 @@ body.light-theme .a3d-filedlg-x{color:#4a4f55}
 .a3d-sheetgrid td input:focus{background:#1b1f24;outline:1px solid #4ea1ff}
 .a3d-sheetgrid td input.a3d-sheeterr{color:#e08080}
 .a3d-sheetgrid td input[data-bound]{background:rgba(78,161,255,0.12)}
+/* __acad3dV347c: the export set's dialog */
+.a3d-xset-box{width:min(520px,100%)}
+.a3d-xset-list{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;max-height:55vh;overflow:auto}
+.a3d-xset-row{display:grid;grid-template-columns:auto 46px 1fr;gap:8px;align-items:baseline;padding:5px 6px;border-radius:4px;cursor:pointer}
+.a3d-xset-row:hover{background:#2d3238}
+.a3d-xset-row b{font-weight:600;color:#93c5fd}
+.a3d-xset-row small{display:block;color:#8b939e;font-size:11.5px}
+.a3d-xset-row.off{cursor:default;opacity:.62}
+.a3d-xset-row.off b{color:#8b939e}

@@ -238,6 +238,6 @@ function markupCraftAppTab(t,was){
 function markupCraftAppCommand(){bimShellSetTab(A3D_MCA.open?(A3D_MCA.prev||'browser'):'markupcraft');}
 export {
   A3D_MCA, markupCraftAppAct, markupCraftAppCmd, markupCraftAppCommand, markupCraftAppInfo,
-  markupCraftAppLoad, markupCraftAppModel, markupCraftAppPress, markupCraftAppSend, markupCraftAppTab,
-  markupCraftAppUrl
+  markupCraftAppLoad, markupCraftAppModel, markupCraftAppPlanPdf, markupCraftAppPress, markupCraftAppSend,
+  markupCraftAppTab, markupCraftAppUrl
 };

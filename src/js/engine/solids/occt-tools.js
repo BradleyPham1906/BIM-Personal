@@ -230,13 +230,14 @@ import { closeDlg } from '../ui/touch-input.js';
     });
   }
   /* ---------- STEP ---------- */
-  function bimOcctExportStep(){
+  function bimOcctExportStep(keep){   /* __acad3dV347c: keep, the file returned (the export set), not saved */
     var S=bimOcctSel().filter(bimOcctIsSolid);
     if(!S.length)S=A3D.objs.filter(bimOcctIsSolid);
     if(!S.length){a3dToast('EXPORTSTEP: no solids made by the solid tools to export');return null;}
     return bimOcctRun('EXPORTSTEP',function(R){
       var blob=R.exportSTEP(S.map(function(o){return {shape:bimOcctShapeAt(R,o,null),name:o.name||o.id};}),{unit:'M',modelUnit:'M'});   /* where the model shows them */
       var nm=bimFileStem()+'.step';
+      if(keep)return blob;
       bimTriggerDownload(blob,nm,'model/step');
       a3dToast('Exported '+nm+' ('+S.length+' solid(s))');
       return blob;

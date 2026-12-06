@@ -138,7 +138,8 @@ function bimCraftDocB64(data){
   });
 }
 /* the app's own Save, collected: what it hands its host (save, save as, download) and the links it downloads */
-function bimCraftDocCapture(id){
+/* __acad3dV347c: with start, a control of the app's pressed in place of its Save (an export), and its one file caught */
+function bimCraftDocCapture(id,start){
   var E=bimCraftDocEntry(id),w=bimCraftDocWin(E);
   if(!w)return Promise.resolve(null);
   return bimCraftDocHost(w,E.app).then(function(H){
@@ -151,16 +152,17 @@ function bimCraftDocCapture(id){
     return new Promise(function(res){
       var t0=Date.now(),go;
       try{
-        if(E.save==='civil')got.push({data:JSON.stringify(p.project.toJSON()),name:(bimFileStem()||'site')+'.civilcraft.json'});
+        if(start)start(w,doc,p);
+        else if(E.save==='civil')got.push({data:JSON.stringify(p.project.toJSON()),name:(bimFileStem()||'site')+'.civilcraft.json'});
         else if(E.save==='markup'){if(p.files&&p.files.length)p.saveFiles('all');}
         else{
           if(E.save==='takeoff')(p.files||[]).forEach(function(f){if(f&&f.bytes&&f.name)got.push({data:f.bytes,name:f.name});});
           doc.dispatchEvent(new w.KeyboardEvent('keydown',{key:'s',code:'KeyS',ctrlKey:true,bubbles:true,cancelable:true}));
         }
       }catch(eS){console.warn('[BIM] '+id+': its own Save could not be started',eS);}
-      if(E.save==='markup'&&!(p.files&&p.files.length)){res();return;}
+      if(!start&&E.save==='markup'&&!(p.files&&p.files.length)){res();return;}
       go=function(){
-        var want=E.save==='takeoff'?(p.files||[]).length+1:E.save==='markup'?p.files.length:1;
+        var want=start?1:E.save==='takeoff'?(p.files||[]).length+1:E.save==='markup'?p.files.length:1;
         if(got.length+pend.length>=want||Date.now()-t0>12000)setTimeout(res,250);else setTimeout(go,100);
       };
       go();
@@ -255,7 +257,7 @@ function bimCraftDocFlush(){
 }
 try{window.addEventListener('a3ddocs',function(){bimCraftDocsLoad();CRAFT_DOCS.forEach(function(E){var D=E.st();if(D&&D.open)bimCraftDocStale(E.id);});});setTimeout(bimCraftDocsLoad,0);}catch(eW){console.warn('[BIM] The sister apps\' documents will not follow the projects',eW);}
 export {
-  A3D_CRAFTDOC, CRAFT_DOCS, bimCraftDocCapture, bimCraftDocEntry, bimCraftDocFlush, bimCraftDocLeave,
-  bimCraftDocOpenFiles, bimCraftDocReady, bimCraftDocStale, bimCraftDocsForFile, bimCraftDocsFromFile,
-  bimCraftsValid
+  A3D_CRAFTDOC, CRAFT_DOCS, bimCraftDocCapture, bimCraftDocEntry, bimCraftDocFlush, bimCraftDocGet,
+  bimCraftDocLeave, bimCraftDocOpenFiles, bimCraftDocReady, bimCraftDocStale, bimCraftDocWin,
+  bimCraftDocsForFile, bimCraftDocsFromFile, bimCraftsValid
 };

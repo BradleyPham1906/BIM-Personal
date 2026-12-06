@@ -59,4 +59,4 @@ function hubCraftToolRun(tab,tid){
   hubEmit('hub.ran',{cap:'tool:'+tid,domain:c.domain,block:c.block,ok:true});
   return hubCraftPress(c.block,sel);
 }
-export { hubCraftOf, hubCraftToolItems, hubCraftToolOff, hubCraftToolRun };
+export { hubCraftOf, hubCraftToolItems, hubCraftToolOff, hubCraftToolRun, hubCraftToolSel };
