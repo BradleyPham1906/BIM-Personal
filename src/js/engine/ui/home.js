@@ -19,7 +19,8 @@ var BIM_HOME_WS_TEXT={
   build:'Draw the plans, model the building and its structure, and detail the steel connections.',
   model:'Work in 3D: free-form solids and surfaces, and parts made for printing or machining.',
   price:'Take off quantities from the model or a PDF and put a price on the work.',
-  issue:'Put the drawings together, review and mark them up, and issue them.'
+  issue:'Put the drawings together, review and mark them up, and issue them.',
+  final:'Write out what goes to the client, the authority or the builder: every app\'s exports in one place, and the export set.'
 };
 /* the name each tab gives the work it draws on (D3: plain chips); the app's own tabs are the building */
 var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',markup:'Markup',

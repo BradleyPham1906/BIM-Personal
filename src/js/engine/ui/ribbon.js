@@ -16,8 +16,9 @@ import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab, fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
 import { bimUiMenu } from './revit-dock.js';
-import { bimWsButton, bimWsChoose, bimWsHere, bimWsMenu, bimWsModel } from './workspaces.js';
+import { bimWsButton, bimWsChoose, bimWsCur, bimWsHere, bimWsMenu, bimWsModel } from './workspaces.js';
 import { bimViewById, bimViewGo, bimViewOfTab, bimViewsRow } from './view-tabs.js';
+import { bimWsrBuild, bimWsrCraft, bimWsrOn, bimWsrOwn } from './ws-ribbon.js';
 import { HUB_CRAFTS, HUB_MANIFESTS } from '../hub/manifests.js';
 import { hubRibbonModel, hubRun } from '../hub/hub.js';
 import { bimRunAct } from './dock-tooltips.js';
@@ -93,6 +94,7 @@ function bimRibStacks(list,n){var out=[],i;n=n||3;for(i=0;i<list.length;i+=n)out
 /* ---- the ribbon ---- */
 function bimRibEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function bimRibTool(t,big,attr){
+  attr=t.attr||attr;   /* __acad3dV349c: a tool may say how it is pressed (a workspace's tab mixes apps) */
   return '<button type="button" class="a3d-rib-tool'+(big?' a3d-rib-big':'')+(t.on?' on':'')+'" '+attr+'="'+bimRibEsc(t.id)+'"'+(t.off?' aria-disabled="true"':'')+
     ' title="'+bimRibEsc(t.title||t.label)+'">'+(t.icon||'')+'<span>'+bimRibEsc(t.label)+'</span></button>';
 }
@@ -119,7 +121,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop],[data-ribview]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribmca],[data-ribmkp],[data-ribmdc],[data-ribmdl],[data-ribdtc],[data-ribdtl],[data-ribui],[data-ribws],[data-ribdrop],[data-ribview],[data-ribcraft]');
     if(!t)return;
     if(t.hasAttribute('data-ribview')){bimViewGo(t.getAttribute('data-ribview'));return;}   /* __acad3dV349b: a view */
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
@@ -128,7 +130,8 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
     if(t.getAttribute('aria-disabled')==='true')return;
     if(t.hasAttribute('data-ribact')&&t.getAttribute('data-ribact').indexOf('hub:')===0){var hc=t.getAttribute('data-ribact').slice(4).split('@');hubRun(hc[0],hc[1]);return;}   /* __acad3dV328 */
-    if(t.hasAttribute('data-ribact')){try{bimRunAct(t.getAttribute('data-ribact'));}catch(e){console.warn('[BIM] Ribbon: '+t.getAttribute('data-ribact'),e);}return;}
+    if(t.hasAttribute('data-ribcraft')){bimWsrCraft(t.getAttribute('data-ribcraft'));return;}   /* __acad3dV349c */
+    if(t.hasAttribute('data-ribact')){var ra=t.getAttribute('data-ribact'),rr=function(a){try{bimRunAct(a);}catch(e){console.warn('[BIM] Ribbon: '+a,e);}};if(bimWsrOn())bimWsrOwn(ra,rr);else rr(ra);return;}
     if(t.hasAttribute('data-ribbim')){var rb=t.getAttribute('data-ribbim');
       if(rb.indexOf('x:')===0){bimRibBimPress('.bc-toolbar[data-toolbar] '+rb.slice(2))||bimRibBimPress('.ws-titlebar '+rb.slice(2));return;}   /* __acad3dV323 */
       bimRibBimPress('[data-ws-block="ribbon"][data-ws-command="'+rb+'"]');return;}
@@ -152,6 +155,7 @@ function bimRibEnsure(){
 }
 function bimRibTab(id){
   A3D_RIB.drop=null;
+  if(String(id).indexOf('ws:')===0){bimRibWorkspace(id.slice(3));return;}   /* __acad3dV349c: a workspace's tab */
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
@@ -245,7 +249,8 @@ function bimRibRender(){
   model.forEach(function(t){if(t.craft){var vn=bimViewById(bimViewOfTab(t.id,false));if(vn&&vn.tab===t.id)t.name=vn.name;}});   /* __acad3dV349b: a sister app's tab named by its view */
   A3D_RIB.full=model;model=bimWsModel(model,A3D_RIB.tab);   /* __acad3dV347b: the workspace's tabs */
   A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);
-  el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
+  if(bimWsrOn())el.innerHTML=bimRibHtml(bimWsrBuild(A3D_RIB.full),'ws:'+bimWsCur(),'data-ribact','','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV349c */
+  else el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
   el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
   bimVcRender();

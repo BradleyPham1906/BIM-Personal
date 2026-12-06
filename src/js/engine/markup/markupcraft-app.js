@@ -67,7 +67,7 @@ function markupCraftAppLoad(){
       if(p&&typeof p.openFiles==='function'&&p.store&&doc&&doc.querySelector('.mc-tools')){
         D.ready=true;D.st='ready';markupCraftAppTheme();markupCraftAppIcons();markupCraftAppEmbed();
         markupCraftAppStatus('Markup is open: its tools are on the ribbon\'s Markup tab. Send sheet puts our plan up for review.');
-        bimCraftDocReady('markup',markupCraftAppSyncIn);bimRibCraft('markup',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('markup',markupCraftAppSyncIn);bimRibCraft('markup',!!A3D_MCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         try{var w=markupCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_MCA.open)bimRibCraft('markup',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_MCA.open)bimRibCraft('markup',true);},true);
           markupCraftAppWatch(w,doc.querySelector('.mc-tools'));}catch(eL){}

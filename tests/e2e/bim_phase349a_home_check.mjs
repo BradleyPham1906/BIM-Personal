@@ -47,7 +47,7 @@ const q = await page.evaluate(() => [...document.querySelectorAll('#acad-start .
 ck(JSON.stringify(q) === JSON.stringify(['New project', 'Open project', 'Open file']), 'three quick actions (' + q + ')');
 const w = await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-wscard')].map((c) => ({ id: c.getAttribute('data-k'),
   chips: [...c.querySelectorAll('.hm-chip')].map((x) => x.textContent), text: c.querySelector('.hm-wsd').textContent })));
-ck(JSON.stringify(w.map((x) => x.id)) === JSON.stringify(['site', 'build', 'model', 'price', 'issue']), 'a card per workspace (' + w.map((x) => x.id) + ')');
+ck(JSON.stringify(w.map((x) => x.id)) === JSON.stringify(['site', 'build', 'model', 'price', 'issue', 'final']), 'a card per workspace (' + w.map((x) => x.id) + ')');
 ck(w.every((x) => x.chips.length && x.text.length > 20), 'each card has a sentence and the work it draws on (' + w.map((x) => x.chips.join('+')) + ')');
 
 // 3. this project and recent projects

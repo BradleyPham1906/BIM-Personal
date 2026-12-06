@@ -114,7 +114,7 @@ function cadCraftAppLoad(){
       var w=cadCraftAppWin();
       if(w&&w.cadcraft&&w.cadcraft.doc&&w.cadcraft.exportSet){D.ready=true;D.st='ready';cadCraftAppTheme();cadCraftAppIcons();cadCraftAppEmbed();
         cadCraftAppStatus('CAD is open: its tools are on the ribbon\'s CAD tab. Our model comes in as a drawing by itself; what you draw goes back to our model when you leave.');
-        bimCraftDocReady('cad',cadCraftAppSyncIn);bimRibCraft('cad',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('cad',cadCraftAppSyncIn);bimRibCraft('cad',!!A3D_KCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         try{w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_KCA.open)bimRibCraft('cad',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_KCA.open)bimRibCraft('cad',true);},true);}catch(eL){}
         return;}

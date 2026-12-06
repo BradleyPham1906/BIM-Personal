@@ -125,7 +125,7 @@ function partCraftAppLoad(){
       var p=partCraftAppPc();
       if(p&&p.part&&p.exportBytes){D.ready=true;D.st='ready';partCraftAppTheme();partCraftAppIcons();partCraftAppEmbed();
         partCraftAppStatus('Parts is open: its tools are on the ribbon\'s Parts tab. Selected solids come in by themselves; the part goes back in their place when you leave.');
-        bimCraftDocReady('parts',partCraftAppSyncIn);bimRibCraft('parts',true);   /* __acad3dV345: the project's work there first */
+        bimCraftDocReady('parts',partCraftAppSyncIn);bimRibCraft('parts',!!A3D_PCA.open);   /* __acad3dV345: the project's work there first; __acad3dV349c: its tab only while its view is still open (it may have been left while it loaded) */
         try{var w=partCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_PCA.open)bimRibCraft('parts',true);},60);},true);
           w.document.addEventListener('keyup',function(){if(A3D_PCA.open)bimRibCraft('parts',true);},true);}catch(eL){}
         return;}
