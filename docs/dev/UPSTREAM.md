@@ -15,7 +15,7 @@ automatic. Every day `.github/workflows/upstream.yml`:
 
 1. **Watches.** `python3 tools/upstream_update.py --list` names each upstream that is behind (`tools/upstream_check.py`
    is the same comparison, as a report).
-2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`, `civilcraft-edition`, `cadcraft-edition`, `partcraft-edition`, `takeoffcraft-edition`, `markupcraft-edition`, `modelcraft-edition`)
+2. **Takes each update.** `python3 tools/upstream_update.py <id>` (`thatopen`, `bimcraft-edition`, `bimcraft-core`, `civilcraft-edition`, `cadcraft-edition`, `partcraft-edition`, `takeoffcraft-edition`, `markupcraft-edition`, `modelcraft-edition`, `detailcraft-edition`)
    does the steps below on the branch `upstream/<id>`: pins, rebuild, the loaders' paths and SRIs, the old folder
    removed, the licences read again, BimCraft's commands and add-ons compared.
 3. **Proves it.** The checks below, browser suites included, run in the same job.
@@ -42,6 +42,7 @@ the workflow runs the same checks itself, and more.
 | TakeoffCraft browser edition (V341) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/takeoffcraft/copy_edition.py` | the Takeoff mode |
 | MarkupCraft browser edition (V342) | `TAG`, `ZIP_SHA256`, `VERSION`, `OCR_KEEP` in `tools/markupcraft/copy_edition.py` | the Markup mode |
 | ModelCraft browser edition (V343) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/modelcraft/copy_edition.py` | the Model mode |
+| DetailCraft browser edition (V344) | `TAG`, `ZIP_SHA256`, `VERSION` in `tools/detailcraft/copy_edition.py` | the Detail mode |
 
 ## Steps (what `tools/upstream_update.py` does)
 
@@ -94,6 +95,12 @@ The same again, with `tools/modelcraft/copy_edition.py`, the folder `runtime/mod
 `MODEL_CRAFT_APP` in `src/js/engine/model/modelcraft-app.js` (its `stl` path too). Check `io/stl.js` still exports
 `readStl` and `exportStl` in millimetres, Z up (the unit test reads it) and that `window.modelcraft.model` is still there.
 
+**DetailCraft browser edition (V344, a new release)**
+
+The same again, with `tools/detailcraft/copy_edition.py`, the folder `runtime/detailcraft-app/<version>/` and
+`DETAIL_CRAFT_APP` in `src/js/engine/detail/detailcraft-app.js` (its `profiles` path too). The unit test applies our
+members through the new `model.js` and checks our profiles with the new `profiles.js` `cleanCustom`.
+
 **BimCraft source core (a new commit)**
 
 1. `git clone https://github.com/getcadcraft/bimcraft <dir> && git -C <dir> checkout <rev>`.
@@ -107,11 +114,11 @@ The same again, with `tools/modelcraft/copy_edition.py`, the folder `runtime/mod
 - The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase206_review_check.mjs`; BimCraft:
   `bim_phase309_bimcraft_check.mjs`, `bim_phase327_handoff_check.mjs`, `bim_phase329_fixes_check.mjs`,
   `bim_phase331_building_tools_check.mjs`, `bim_phase332_design_gone_check.mjs`; CivilCraft: `bim_phase337_civilcraft_check.mjs`; CadCraft:
-  `bim_phase338_cadcraft_check.mjs`; PartCraft: `bim_phase339_partcraft_check.mjs`; TakeoffCraft: `bim_phase341_takeoffcraft_check.mjs`; MarkupCraft: `bim_phase342_markupcraft_check.mjs`; ModelCraft: `bim_phase343_modelcraft_check.mjs`.
+  `bim_phase338_cadcraft_check.mjs`; PartCraft: `bim_phase339_partcraft_check.mjs`; TakeoffCraft: `bim_phase341_takeoffcraft_check.mjs`; MarkupCraft: `bim_phase342_markupcraft_check.mjs`; ModelCraft: `bim_phase343_modelcraft_check.mjs`; DetailCraft: `bim_phase344_detailcraft_check.mjs`.
 - When a BimCraft suite fails on a panel or ribbon, the likely cause is a renamed selector in its AutoRev markup
   (`.ws-ribbon`, `.ws-tool[data-ws-command]`, `aside.bc-panel`): fix `ribbon.js`, `bim-mirror.js` or `brand.css`, never
   BimCraft's files.
 - When the CivilCraft suite fails on the ribbon's Civil tab, the likely cause is a renamed selector in its toolbar
   (`.cv-tools`, `.cv-tool-group`, `.cv-tool-row`, `[data-cmd]`): fix `civil/civilcraft-app.js`, never CivilCraft's files.
-  CadCraft's is the same with `.cc-tools` (`cad/cadcraft-app.js`), PartCraft's with `.pc-tools` (`parts/partcraft-app.js`), TakeoffCraft's with `.tc-tools` and `data-act` or `data-tool` (`takeoff/takeoffcraft-app.js`), MarkupCraft's with `.mc-tools` the same way (`markup/markupcraft-app.js`), and ModelCraft's with `.mc-tools` and `data-export` too (`model/modelcraft-app.js`).
+  CadCraft's is the same with `.cc-tools` (`cad/cadcraft-app.js`), PartCraft's with `.pc-tools` (`parts/partcraft-app.js`), TakeoffCraft's with `.tc-tools` and `data-act` or `data-tool` (`takeoff/takeoffcraft-app.js`), MarkupCraft's with `.mc-tools` the same way (`markup/markupcraft-app.js`), ModelCraft's with `.mc-tools` and `data-export` too (`model/modelcraft-app.js`), and DetailCraft's with `.dc-tools` and `data-act` (`detail/detailcraft-app.js`).
 - The licence of each upstream is read again: a change of licence stops the update until the owner decides.

@@ -1,5 +1,5 @@
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343), DetailCraft ("detailcraft", V344) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -199,6 +199,23 @@ var HUB_MANIFESTS=[
   {block:'modelcraft',cap:'model.group',domain:'model',label:'Make group',press:'[data-act="group"]',ribbon:{tab:'model',panel:'Organize'}},
   {block:'modelcraft',cap:'model.union',domain:'model',label:'Solid union',press:'[data-act="solid-union"]',ribbon:{tab:'model',panel:'Organize'}},
   {block:'modelcraft',cap:'model.subtract',domain:'model',label:'Solid subtract',press:'[data-act="solid-subtract"]',ribbon:{tab:'model',panel:'Organize'}},
+  /* __acad3dV344: DetailCraft, the block for steel detailing (detail/detailcraft-app.js), in a domain of its own */
+  {block:'detailcraft',cap:'detail.new',domain:'detail',label:'New model',press:'[data-act="new"]',ribbon:{tab:'detail',panel:'File'}},
+  {block:'detailcraft',cap:'detail.open',domain:'detail',label:'Open model',press:'[data-act="open"]',ribbon:{tab:'detail',panel:'File'}},
+  {block:'detailcraft',cap:'detail.save',domain:'detail',label:'Save model',press:'[data-act="save"]',ribbon:{tab:'detail',panel:'File'}},
+  {block:'detailcraft',cap:'detail.ifc',domain:'detail',label:'Export IFC',press:'[data-act="ifc"]',ribbon:{tab:'detail',panel:'File'}},
+  {block:'detailcraft',cap:'steel.beam',domain:'detail',label:'Beam',press:'[data-act="tool:beam"]',ribbon:{tab:'detail',panel:'Place'}},
+  {block:'detailcraft',cap:'steel.column',domain:'detail',label:'Column',press:'[data-act="tool:column"]',ribbon:{tab:'detail',panel:'Place'}},
+  {block:'detailcraft',cap:'steel.brace',domain:'detail',label:'Brace',press:'[data-act="tool:brace"]',ribbon:{tab:'detail',panel:'Place'}},
+  {block:'detailcraft',cap:'steel.plate',domain:'detail',label:'Plate',press:'[data-act="tool:plate"]',ribbon:{tab:'detail',panel:'Place'}},
+  {block:'detailcraft',cap:'conn.endplates',domain:'detail',label:'End plates',press:'[data-act="endplates"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'conn.baseplate',domain:'detail',label:'Base plate',press:'[data-act="baseplate"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'conn.splice',domain:'detail',label:'Splice',press:'[data-act="splice"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'conn.gusset',domain:'detail',label:'Gusset',press:'[data-act="gusset"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'conn.sheartabs',domain:'detail',label:'Shear tabs',press:'[data-act="sheartabs"]',ribbon:{tab:'detail',panel:'Connect'}},
+  {block:'detailcraft',cap:'shop.drawings',domain:'detail',label:'Drawings',press:'[data-act="drawings"]',ribbon:{tab:'detail',panel:'Output'}},
+  {block:'detailcraft',cap:'shop.nc1',domain:'detail',label:'NC1 files',press:'[data-act="nc"]',ribbon:{tab:'detail',panel:'Output'}},
+  {block:'detailcraft',cap:'shop.bom',domain:'detail',label:'Bill of materials',press:'[data-act="bom"]',ribbon:{tab:'detail',panel:'Output'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -211,7 +228,8 @@ var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:
   {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'},   /* __acad3dV339 */
   {id:'takeoff',name:'Takeoff',block:'takeoffcraft',domain:'takeoff',rail:'takeoffcraft'},   /* __acad3dV341 */
   {id:'markup',name:'Markup',block:'markupcraft',domain:'markup',rail:'markupcraft'},   /* __acad3dV342 */
-  {id:'model',name:'Model',block:'modelcraft',domain:'model',rail:'modelcraft'}];   /* __acad3dV343 */
+  {id:'model',name:'Model',block:'modelcraft',domain:'model',rail:'modelcraft'},   /* __acad3dV343 */
+  {id:'detail',name:'Detail',block:'detailcraft',domain:'detail',rail:'detailcraft'}];   /* __acad3dV344 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the

@@ -30,7 +30,8 @@ EDITIONS = [('bimcraft-edition', 'BimCraft', BIMCRAFT_REPO, 'tools/bimcraft/copy
             ('partcraft-edition', 'PartCraft', 'getcadcraft/partcraft', 'tools/partcraft/copy_edition.py'),
             ('takeoffcraft-edition', 'TakeoffCraft', 'getcadcraft/takeoffcraft', 'tools/takeoffcraft/copy_edition.py'),
             ('markupcraft-edition', 'MarkupCraft', 'getcadcraft/markupcraft', 'tools/markupcraft/copy_edition.py'),
-            ('modelcraft-edition', 'ModelCraft', 'getcadcraft/modelcraft', 'tools/modelcraft/copy_edition.py')]
+            ('modelcraft-edition', 'ModelCraft', 'getcadcraft/modelcraft', 'tools/modelcraft/copy_edition.py'),
+            ('detailcraft-edition', 'DetailCraft', 'getcadcraft/detailcraft', 'tools/detailcraft/copy_edition.py')]
 NPM_WATCH = ['@thatopen/components', '@thatopen/components-front', '@thatopen/fragments', 'web-ifc', 'three',
              'camera-controls', 'potree-core']
 
