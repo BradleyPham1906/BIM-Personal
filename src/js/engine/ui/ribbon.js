@@ -19,6 +19,7 @@ import { bimUiMenu } from './revit-dock.js';
 import { bimWsButton, bimWsChoose, bimWsCur, bimWsHere, bimWsMenu, bimWsModel } from './workspaces.js';
 import { bimViewById, bimViewGo, bimViewOfTab, bimViewsRow } from './view-tabs.js';
 import { bimWsrBuild, bimWsrCraft, bimWsrOn, bimWsrOwn } from './ws-ribbon.js';
+import { bimCdockSync } from './craft-docks.js';
 import { HUB_CRAFTS, HUB_MANIFESTS } from '../hub/manifests.js';
 import { hubRibbonModel, hubRun } from '../hub/hub.js';
 import { bimRunAct } from './dock-tooltips.js';
@@ -370,6 +371,7 @@ function bimRibCraft(id,on){
   if(on)A3D_RIB.tab=id;
   else if(A3D_RIB.tab===id)A3D_RIB.tab='arch';
   if(A3D_RIB.mode!=='bim')bimRibRender();
+  bimCdockSync();   /* __acad3dV349d: the docks follow the view on screen */
   return A3D_RIB.tab;
 }
 /* the mode changes: the BIM mode's ribbon, or the app's */
