@@ -2,7 +2,7 @@
 """upstream_update.py -- take an upstream's new release into the app, by the steps of docs/dev/UPSTREAM.md (V329).
 
   python3 tools/upstream_update.py --list            the updates waiting, as JSON ([{id, from, to}])
-  python3 tools/upstream_update.py ID [--to VER]     take one: thatopen, bimcraft-edition, civilcraft-edition, cadcraft-edition or bimcraft-core
+  python3 tools/upstream_update.py ID [--to VER]     take one: thatopen, bimcraft-edition, civilcraft-edition, cadcraft-edition, partcraft-edition or bimcraft-core
   python3 tools/upstream_update.py ID --skip-e2e     the same, without the browser checks
 
 The owner, 2026-12-05: "is there a way this can be updated automatically when a repo integration got update and it auto
@@ -36,7 +36,8 @@ E2E = {'thatopen': ['bim_phase206_review_check.mjs'],
        'bimcraft-edition': ['bim_phase309_bimcraft_check.mjs', 'bim_phase327_handoff_check.mjs', 'bim_phase331_building_tools_check.mjs'],
        'bimcraft-core': ['bim_phase332_design_gone_check.mjs', 'bim_phase329_fixes_check.mjs'],
        'civilcraft-edition': ['bim_phase337_civilcraft_check.mjs'],
-       'cadcraft-edition': ['bim_phase338_cadcraft_check.mjs']}
+       'cadcraft-edition': ['bim_phase338_cadcraft_check.mjs'],
+       'partcraft-edition': ['bim_phase339_partcraft_check.mjs']}
 # each browser edition: its name, repository, copy script and runtime folder (V337: CivilCraft beside BimCraft)
 EDITIONS = {uid: {'name': name, 'repo': repo, 'script': script, 'dir': uid.replace('-edition', '-app')}
             for uid, name, repo, script in upstream_check.EDITIONS}

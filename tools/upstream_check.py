@@ -26,7 +26,8 @@ BIMCRAFT_REPO = 'getcadcraft/bimcraft'
 # the vendored getcadcraft browser editions: (id, name, repository, the copy script that pins its TAG)
 EDITIONS = [('bimcraft-edition', 'BimCraft', BIMCRAFT_REPO, 'tools/bimcraft/copy_edition.py'),
             ('civilcraft-edition', 'CivilCraft', 'getcadcraft/civilcraft', 'tools/civilcraft/copy_edition.py'),
-            ('cadcraft-edition', 'CadCraft', 'getcadcraft/cadcraft', 'tools/cadcraft/copy_edition.py')]
+            ('cadcraft-edition', 'CadCraft', 'getcadcraft/cadcraft', 'tools/cadcraft/copy_edition.py'),
+            ('partcraft-edition', 'PartCraft', 'getcadcraft/partcraft', 'tools/partcraft/copy_edition.py')]
 NPM_WATCH = ['@thatopen/components', '@thatopen/components-front', '@thatopen/fragments', 'web-ifc', 'three',
              'camera-controls', 'potree-core']
 

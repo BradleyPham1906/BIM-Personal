@@ -1,0 +1,109 @@
+/* brand.css -- V310: the BIM mode in the app's own look (tools/bimcraft/copy_edition.py adds it last to the edition's
+   page). The owner, 2026-11-29: "i don't like seeing BIMcraft stuff in the BIM mode, we gotta somehow make it our own".
+   BimCraft's own bar (its name, edition, links, Help, Settings, theme) is hidden: the app's BIM bar carries what it needs.
+   The app's font, a smaller type scale (BimCraft's sizes are rem: 17 px body at 16 px; 13.3 px here, the app's panels
+   are 12 to 13 px), and the app's colours on BimCraft's own tokens (assets/css/tokens.css), dark and light. */
+.app-bar { display: none !important; }
+html { font-size: 12.5px; }
+:root {
+  --font: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --action: #2f6fd6;
+  --on-action: #ffffff;
+}
+:root[data-space="model"] {
+  --sheet:   #1c2024;
+  --sheet-2: #262626;
+  --ink:     #e6e8eb;
+  --ink-2:   #a9b0bb;
+  --grid:    #2f353c;
+  --line:    #5a616c;
+  --layer-blue: #6e9be8;
+  --action:  #2f6fd6;
+  --on-action: #ffffff;
+  --poche:   #a9b0bb;
+}
+:root[data-space="paper"] {
+  --sheet:   #f6f6f4;
+  --sheet-2: #ffffff;
+  --ink:     #1c2024;
+  --ink-2:   #3b424b;
+  --action:  #2f6fd6;
+}
+
+/* ---- V316: the BIM mode's own interface in the app's: hairlines, the app's buttons, tabs, panel headers, status ----
+   The owner, 2026-11-29: "clean up the BIM mode UI (the frame, nav, properties bar on right and left) so it consistent
+   with our app rather than look like an app in an app". Measured against the app's own panels (left-shell.css,
+   panels/*.css): 1 px hairlines, 6 px corners, grey icons and labels, the blue only for what is chosen or primary.
+   The pens here are the interface's borders only (no script reads them; the plan draws with its own). */
+:root { --pen-1: 1px; --pen-2: 1px; --pen-3: 1px; --radius: 6px; --a3d-hair: rgba(255, 255, 255, .10); --a3d-btn: #2f353c; --a3d-btn-hover: #3a4149; }
+:root[data-space="paper"] { --a3d-hair: rgba(0, 0, 0, .12); --a3d-btn: #eceef1; --a3d-btn-hover: #e1e4e8; }
+:root[data-space="model"] { --line: #3a3f46; }
+body.layer-blue { --layer: #c3c9d1; --cc-icon-color: #c3c9d1; }
+:root[data-space="paper"] body.layer-blue { --layer: #4a525c; --cc-icon-color: #4a525c; }
+/* every border of the interface a hairline in the app's grey */
+main.bc *, dialog *, .bc-dialog * { border-color: var(--a3d-hair); }
+main.bc .bc-panel, main.bc .bc-sec, main.bc .bc-toolbar, main.bc .bc-tool-group { border-color: var(--a3d-hair) !important; }
+/* the panels: the app's grey, a header like the app's ("Properties") */
+.bc-panel { background: var(--sheet-2); }
+.shell-grip { min-height: 2.4rem; padding: 0 .5rem 0 .75rem; background: var(--sheet-2); border-bottom: 1px solid var(--a3d-hair) !important; }
+.shell-grip-handle { font-size: 1.05rem; font-weight: 600; color: var(--ink); }
+.shell-grip-handle .bi { display: none; }
+.shell-grip-menu, .shell-grip-btn { border: 0 !important; color: var(--ink-2); border-radius: 6px; }
+.shell-grip-menu:hover, .shell-grip-btn:hover { background: var(--a3d-btn); }
+.bc-sec { padding: .75rem 1rem; }
+.bc-h { font-size: .95rem; font-weight: 600; font-stretch: 100%; }
+/* buttons: the app's, small and grey; the primary one the app's blue */
+.btn-line, .btn-plot, .btn-sm-cc, .bc-folder-btn, .bc-linkbtn.btn-line {
+  min-height: 0 !important; padding: .35rem .8rem !important; font-size: .95rem !important; font-weight: 500; font-stretch: 100%;
+  color: var(--ink) !important; background: var(--a3d-btn) !important; border: 1px solid var(--a3d-hair) !important; border-radius: 6px !important; }
+.btn-line:hover, .btn-sm-cc:hover, .bc-folder-btn:hover { background: var(--a3d-btn-hover) !important; }
+.btn-plot, .btn-primary { color: #e6eef6 !important; background: #2f5d8a !important; border-color: #3f75a8 !important; }
+.btn-plot:hover:not(:disabled), .btn-primary:hover:not(:disabled) { background: #376ca0 !important; }
+.btn-line .bi, .bc-folder-btn .bi { color: var(--ink-2) !important; }
+.bc-drop { border: 1px dashed var(--a3d-hair) !important; border-radius: 8px; }
+.bc-drop .bi { color: var(--ink-2); }
+/* the right panel's tabs: the app's segmented switch */
+.bc-rtabs { gap: 3px; padding: 6px; margin: 6px 8px; background: var(--a3d-btn); border: 0 !important; border-radius: 8px; position: sticky; }
+.bc-rtab { padding: .4rem .5rem; font-size: .95rem; font-weight: 500; color: var(--ink-2); border: 0 !important; border-radius: 6px; flex: 1 1 30%; }
+.bc-rtab:hover { color: var(--ink); background: var(--a3d-btn-hover); }
+.bc-rtab[aria-selected="true"] { color: var(--ink); background: var(--sheet-2); box-shadow: 0 0 0 1px var(--a3d-hair); }
+/* the ribbon: grey icons and labels, the chosen tool the app's blue */
+.bc-toolbar { background: var(--sheet-2); border-bottom: 1px solid var(--a3d-hair) !important; }
+.bc-tool-label { font-size: .8rem; font-weight: 500; color: #8a929c; }
+.bc-tool { font-weight: 500; border-radius: 6px; }
+.bc-tool:hover:not(:disabled) { background: var(--a3d-btn); }
+.bc-tool[aria-pressed="true"], .bc-tool.is-on { background: rgba(47, 111, 214, .22) !important; color: var(--ink) !important; --ic-line: #8fb4ff; }
+.bc-modelbar { background: var(--sheet-2); border: 1px solid var(--a3d-hair) !important; border-radius: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.bc-modelbar .bc-tool { border: 1px solid var(--a3d-hair) !important; }
+/* fields: the app's dark inputs */
+.select-cc, .bc-input, main.bc input[type="text"], main.bc input[type="number"], main.bc select, main.bc textarea {
+  font-size: .95rem; color: var(--ink); background: var(--sheet); border: 1px solid var(--a3d-hair) !important; border-radius: 5px; }
+/* the status and the read-outs over the views: quiet, as the app's status bar */
+.bc-status { font-size: .9rem; padding: .3rem .6rem; color: var(--ink-2); background: rgba(28, 32, 36, .9); border: 1px solid var(--a3d-hair) !important; border-radius: 6px; box-shadow: none; }
+:root[data-space="paper"] .bc-status { background: rgba(255, 255, 255, .92); }
+.bc-coords, .bc-display-mode { font-size: .85rem; border: 1px solid var(--a3d-hair) !important; border-radius: 6px; background: var(--sheet-2); }
+/* the plan beside the 3D view: one hairline between them */
+.bc-stage.is-plan-split .bc-plan { border-right: 1px solid var(--a3d-hair) !important; }
+/* dialogs: the app's corners and shadow */
+dialog, .bc-dialog { border: 1px solid var(--a3d-hair) !important; border-radius: 10px; box-shadow: 0 16px 48px rgba(0, 0, 0, .45); }
+/* the splitter between plan and 3D: a hairline that shows the app's blue while dragged or pointed at */
+.bc-splitter::after { inset: 0 4.5px; background: var(--a3d-hair); }
+.bc-splitter:hover::after, .bc-splitter:active::after { background: #2f6fd6; }
+/* icons: one tone, the app's (BimCraft's coloured fills a soft grey, their lines the app's icon grey) */
+html { --ic-a: #5f6670; --ic-b: #5f6670; --ic-c: #5f6670; --ic-d: #5f6670; --ic-e: #5f6670; --ic-paper: var(--sheet-2); --ic-s1: var(--layer); --ic-s2: var(--layer); --ic-line: var(--layer); }
+:root[data-space="paper"] { --ic-a: #c9ced5; --ic-b: #c9ced5; --ic-c: #c9ced5; --ic-d: #c9ced5; --ic-e: #c9ced5; }
+/* the plan's tools: no box round each, as the app's tool palette */
+.bc-modelbar .bc-tool { border-color: transparent !important; background: transparent; }
+.bc-modelbar .bc-tool:hover:not(:disabled) { background: var(--a3d-btn); }
+.bc-sec { border-bottom-width: 1px !important; }   /* V317: a section rule a hairline in AutoRev too */
+/* V318: inside the app (html.a3d-embedded, set by bim/bimcraft-app.js) its title row, ribbon tabs and ribbon, view
+   controls and status bar give way to the app's ribbon and status bar; its options bar stays, under the app's ribbon */
+html.a3d-embedded .ws-titlebar, html.a3d-embedded .ws-ribbon-tabs, html.a3d-embedded .ws-ribbon, html.a3d-embedded .ws-ribbon-box,
+html.a3d-embedded .ws-view-controls, html.a3d-embedded .ws-bottom { display: none !important; }
+/* V319: inside the app its side panels give way to the app's, which carry copies of them (bim/bim-mirror.js) */
+html.a3d-embedded aside.bc-panel, html.a3d-embedded .ws-palettes { display: none !important; }
+html.a3d-embedded main.bc { grid-template-columns: minmax(0, 1fr) !important; }   /* the stage, alone, fills the view */
+html.a3d-embedded main.bc > .bc-stage { grid-column: 1 / -1 !important; }
+/* V322: Revit's view cube is at the view's top right, the visual style in the app's view control bar */
+html.a3d-embedded .cc-vc.at-bottom-right { top: .5rem !important; bottom: auto !important; }
+html.a3d-embedded .bc-display-mode { display: none !important; }
