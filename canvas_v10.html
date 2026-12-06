@@ -1861,6 +1861,60 @@ body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd{flex-wrap:wrap;row-ga
 body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wrap:wrap;flex:1 1 100%;justify-content:flex-start;}
 /* __acad3dV172g: a tab whose project has work not in a file (D2) */
 .acad-doctab .dt-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#e3a64a;margin-left:2px}
+/* __acad3dV349a: the Home page (ui/home.js) */
+#acad-start.hm-page{overflow:hidden;z-index:9650}
+#acad-start .hm{display:flex;height:100%;color:#d6dae0}
+#acad-start .hm-rail{flex:0 0 200px;display:flex;flex-direction:column;gap:2px;padding:14px 10px;background:#1a1d22;border-right:1px solid #2e333a;overflow-y:auto}
+#acad-start .hm-nav{background:none;border:0;border-radius:6px;color:#c9cdd2;text-align:left;padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+#acad-start .hm-nav:hover,#acad-start .hm-nav:focus-visible{background:#262a31;color:#fff}
+#acad-start .hm-nav.hm-on{background:#263246;color:#fff}
+#acad-start .hm-fill{flex:1}
+#acad-start .hm-note{margin:12px 4px 2px;padding-top:12px;border-top:1px solid #2e333a;font-size:12px;line-height:1.45;color:#8b9096}
+#acad-start .hm-main{flex:1;overflow-y:auto;padding:24px 32px 40px}
+#acad-start .hm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+#acad-start .hm-top h1{margin:0 0 2px;font-size:26px;color:#fff}
+#acad-start .hm-date{font-size:13px;color:#8b9096}
+#acad-start .hm-go{background:#2f6fed;color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+#acad-start .hm-cols{display:flex;gap:24px;align-items:flex-start}
+#acad-start .hm-left{flex:1;min-width:0}
+#acad-start .hm-sec{margin-bottom:18px}
+#acad-start .hm-h{margin:0 0 10px;font-size:14px}
+#acad-start .hm-h button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:#e6eaf0;font:inherit;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer}
+#acad-start .hm-h i{font-style:normal;color:#8b9096}
+#acad-start .hm-folded .hm-body{display:none}
+#acad-start .hm-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#acad-start .hm-qa{display:flex;flex-direction:column;align-items:center;gap:8px;background:#252931;border:1px solid #363b44;border-radius:8px;color:#fff;padding:20px 10px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#acad-start .hm-qa b{font-size:26px;line-height:1;color:#6f9cf5;font-weight:400}
+#acad-start .hm-qa:hover,#acad-start .hm-wscard:hover,#acad-start .hm-qa:focus-visible,#acad-start .hm-wscard:focus-visible{border-color:#2f6fed}
+#acad-start .hm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+#acad-start .hm-wscard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:14px;font:inherit;cursor:pointer;min-height:150px}
+#acad-start .hm-wscard.hm-cur{border-left:3px solid #2f6fed}
+#acad-start .hm-wsn{display:inline-flex;width:24px;height:24px;border:1px solid #6f9cf5;border-radius:50%;align-items:center;justify-content:center;font-size:12px;color:#6f9cf5}
+#acad-start .hm-wst{font-size:15px;font-weight:700;color:#fff}
+#acad-start .hm-wsd{font-size:12.5px;line-height:1.45;color:#aeb3ba;flex:1}
+#acad-start .hm-chips{display:flex;flex-wrap:wrap;gap:6px}
+#acad-start .hm-chip{font-size:11.5px;padding:2px 7px;border-radius:4px;background:#1d2128;border:1px solid #3a4049;color:#c9cdd2}
+#acad-start .hm-help{display:flex;flex-wrap:wrap;gap:10px}
+#acad-start .hm-help button,#acad-start .hm-help a,#acad-start .hm-proj button{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45;border-radius:6px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
+#acad-start .hm-proj{flex:0 0 260px;background:#252931;border:1px solid #363b44;border-radius:8px;padding:14px}
+#acad-start .hm-h2{margin:0 0 8px;font-size:14px;color:#fff}
+#acad-start .hm-pname{font-weight:700;color:#fff;margin-bottom:8px;word-break:break-word}
+#acad-start .hm-proj dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 12px;font-size:12.5px}
+#acad-start .hm-proj dt{color:#8b9096}
+#acad-start .hm-proj dd{margin:0;text-align:right;color:#e6eaf0}
+#acad-start .hm-none{font-size:12.5px;color:#aeb3ba;margin:0}
+body.light-theme #acad-start .hm{color:#2a2f36}
+body.light-theme #acad-start .hm-rail{background:#eef0f3;border-color:#d5d9de}
+body.light-theme #acad-start .hm-nav{color:#2a2f36}
+body.light-theme #acad-start .hm-nav.hm-on,body.light-theme #acad-start .hm-nav:hover{background:#dde6f7;color:#10161e}
+body.light-theme #acad-start .hm-top h1,body.light-theme #acad-start .hm-h button,body.light-theme #acad-start .hm-wst,body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-h2,body.light-theme #acad-start .hm-pname,body.light-theme #acad-start .hm-proj dd{color:#10161e}
+body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-proj{background:#fff;border-color:#d5d9de;color:#2a2f36}
+body.light-theme #acad-start .hm-wsd,body.light-theme #acad-start .hm-none{color:#4a5059}
+body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-help button,body.light-theme #acad-start .hm-help a,body.light-theme #acad-start .hm-proj button{background:#f3f5f8;border-color:#cfd4da;color:#2a2f36}
+@media(max-width:900px){#acad-start .hm-cols{flex-direction:column}#acad-start .hm-proj{flex:none;width:100%;box-sizing:border-box}}
+@media(max-width:640px){#acad-start .hm{flex-direction:column}#acad-start .hm-rail{flex:none;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid #2e333a}
+  #acad-start .hm-fill,#acad-start .hm-note{display:none}#acad-start .hm-nav{white-space:nowrap}
+  #acad-start .hm-main{padding:16px}#acad-start .hm-top{flex-direction:column}#acad-start .hm-quick{grid-template-columns:1fr}}
 /* ---- V318: one Revit-style ribbon (ui/ribbon.js) under the top bar's project tabs, both modes; the floating dock gives
    way on desktop. --a3d-top-h grows by the ribbon, so every surface placed against it moves down with it. ---- */
 body.a3d-ribbon{--a3d-rib-h:100px;--a3d-top-h:calc(52px + var(--a3d-rib-h))}
@@ -2594,6 +2648,18 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
         (del?'<button class="st-del" data-st="del" data-doc="'+escHtml(d.id)+'" title="Delete '+escHtml(d.name)+' from this browser">Delete</button>':'')+
         '</div>';
     }
+    /* __acad3dV349a: the Home page, drawn by the engine (ui/home.js); the Start page below until the engine is there */
+    if(window.__a3dHome){
+      var actId=api?api.active():null,actDoc=null;
+      for(i=0;i<list.length;i++)if(list[i].id===actId)actDoc=list[i];
+      try{
+        s.innerHTML=window.__a3dHome.page(cards,actDoc); s.classList.add('hm-page');
+        /* the page covers everything under the project tabs, the ribbon too, as a home screen does */
+        var dtb=document.getElementById('acad-doctabs'); if(dtb) s.style.top=Math.round(dtb.getBoundingClientRect().bottom)+'px';
+        return;
+      }
+      catch(eH){ console.warn('[BIM] The Home page could not be drawn; the Start page shows instead',eH); }
+    }
     s.innerHTML='<div class="st-wrap"><h1>Start</h1>'+
       '<div class="st-sub">CAD/BIM workspace \u2014 drafting, modelling and documentation</div>'+
       '<div class="st-cols"><div class="st-left">'+
@@ -2650,6 +2716,13 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
       if(k==='start') showStart();
       else if(k==='new') docAct('create');
       else if(docAct('activate',t.getAttribute('data-doc'))) hideStart();
+      return;
+    }
+    var hm=e.target.closest&&e.target.closest('#acad-start [data-home]');   /* __acad3dV349a */
+    if(hm&&window.__a3dHome){
+      e.preventDefault();
+      window.__a3dHome.act(hm,{active:function(){var x=docsApi();return !!(x&&x.active());},
+        create:function(){docAct('create');},hide:hideStart,rebuild:buildStart});
       return;
     }
     var st=e.target.closest&&e.target.closest('#acad-start [data-st]');
@@ -78106,6 +78179,13 @@ function bimRibTab(id){
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
+/* __acad3dV349a: a workspace chosen from the Home page, as from the ribbon's menu; false when there is none such */
+function bimRibWorkspace(id){
+  var t;
+  try{t=bimWsChoose(id,A3D_RIB.full||[]);}catch(e){console.warn('[BIM] The workspace could not be chosen',e);return false;}
+  if(t)bimRibTab(t);else bimRibRender();
+  return true;
+}
 /* __acad3dV322: Revit's View > User Interface, at the tab row's right end in both modes */
 function bimRibUi(){return '<button type="button" class="a3d-rib-tool" data-ribui="1" aria-haspopup="menu" title="User Interface: which panels, bars and palettes show"><span>User Interface \u25be</span></button>';}
 /* __acad3dV323: Revit's narrow window: from the right, a panel that does not fit becomes one button of its title, its tools
@@ -78708,6 +78788,141 @@ function bimWsMenu(anchor,model,after){
   });
   setTimeout(function(){document.addEventListener('pointerdown',function off(ev){if(m.contains(ev.target)||ev.target===anchor||anchor.contains(ev.target))return;document.removeEventListener('pointerdown',off,true);if(m.parentNode)m.parentNode.removeChild(m);A3D_WS.menu=null;},true);},0);
   return m;
+}
+/* __acad3dV349a: the Home page, in place of V115's Start page. The owner, 2026-12-06, with a reference studio's home
+   screen: "make sure u inspect every single part of their UI and i dont want u to leave out anything"; decisions D1
+   (a full home page), D3 (small plain chips naming the apps each workspace works with). The layout is the
+   reference's (a rail; a greeting; quick actions; one card per workspace; help; recent projects; this project), the
+   words and look the app's own. docs/research/research-studio-ui.md, section 4.1. The workflow items (notes, tasks,
+   timer, calendar, contacts) join in V350; until then the page shows only what works. */
+
+var BIM_HOME_FOLD_KEY='a3d-home-fold-v1';
+var BIM_HOME_REPORT='https://github.com/BradleyPham1906/BIM-Personal/issues/new';
+/* a sentence on each workspace's work, in the app's words */
+var BIM_HOME_WS_TEXT={
+  site:'Survey, ground surfaces, grading and the site around the building, with the site analysis boards.',
+  build:'Draw the plans, model the building and its structure, and detail the steel connections.',
+  model:'Work in 3D: free-form solids and surfaces, and parts made for printing or machining.',
+  price:'Take off quantities from the model or a PDF and put a price on the work.',
+  issue:'Put the drawings together, review and mark them up, and issue them.'
+};
+/* the name each tab gives the work it draws on (D3: plain chips); the app's own tabs are the building */
+var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',markup:'Markup',
+  model:'Model',detail:'Detail'};
+var BIM_HOME_SECS=['quick','ws','help','recent'];
+
+/* ---- pure (tests/unit/home.test.mjs) ---- */
+function bimHomeEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function bimHomeGreeting(h){h=+h;return h>=5&&h<12?'Good morning':(h>=12&&h<18?'Good afternoon':'Good evening');}
+/* which sections are folded: only the page's own, only true kept */
+function bimHomeFoldParse(s){
+  var o=null,out={},i;
+  try{o=typeof s==='string'?JSON.parse(s):s;}catch(e){o=null;}
+  if(o&&typeof o==='object')for(i=0;i<BIM_HOME_SECS.length;i++)if(o[BIM_HOME_SECS[i]]===true)out[BIM_HOME_SECS[i]]=true;
+  return out;
+}
+/* the workspace cards: every workspace but All tools, numbered, with its sentence and the work it draws on, each once */
+function bimHomeWsCards(list,cur){
+  var out=[];
+  (list||[]).forEach(function(w){
+    if(!w||!w.tabs)return;
+    var chips=[];
+    w.tabs.forEach(function(t){var c=BIM_HOME_CHIP[t];if(c&&chips.indexOf(c)<0)chips.push(c);});
+    out.push({id:w.id,n:out.length+1,name:w.name,text:BIM_HOME_WS_TEXT[w.id]||'',chips:chips,cur:w.id===cur});
+  });
+  return out;
+}
+/* the apps with work kept in the project (V345's record), by their tab names, in the record's order */
+function bimHomeAppsWith(rec){
+  var out=[],k;
+  if(!rec||!rec.apps||typeof rec.apps!=='object')return out;
+  for(k in rec.apps)if(rec.apps.hasOwnProperty(k)&&BIM_HOME_CHIP[k])out.push(BIM_HOME_CHIP[k]);
+  return out;
+}
+function bimHomeSec(id,title,fold,body){
+  var f=!!fold[id];
+  return '<section class="hm-sec'+(f?' hm-folded':'')+'" data-hmsec="'+id+'"><h2 class="hm-h"><button type="button" data-home="fold" data-k="'+id+'" aria-expanded="'+(!f)+'">'+
+    bimHomeEsc(title)+'<i aria-hidden="true">'+(f?'▸':'▾')+'</i></button></h2><div class="hm-body">'+body+'</div></section>';
+}
+/* the page; c: {now: Date, fold, cards: the recent projects' HTML (shell.js), active: {name, objs, file} or null,
+   apps: names with work kept, ws: the workspace cards} */
+function bimHomeHtml(c){
+  var now=c.now||new Date(),fold=c.fold||{},a=c.active,h='',when='';
+  try{when=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});}catch(e){when=now.toDateString();}
+  h+='<div class="hm"><nav class="hm-rail" aria-label="Home">'+
+    '<button type="button" class="hm-nav hm-on" data-home="top">Home</button>'+
+    '<button type="button" class="hm-nav" data-home="go" data-k="recent">Projects</button>'+
+    '<span class="hm-fill"></span>'+
+    '<button type="button" class="hm-nav" data-home="find">Find a tool</button>'+
+    '<button type="button" class="hm-nav" data-home="guide">Help</button>'+
+    '<p class="hm-note">Everything stays on this computer. Projects are kept in this browser and saved as files you own.</p></nav>';
+  h+='<main class="hm-main"><header class="hm-top"><div><h1>'+bimHomeGreeting(now.getHours())+'</h1><div class="hm-date">'+bimHomeEsc(when)+'</div></div>'+
+    '<button type="button" class="hm-go" data-home="space">'+(a?'Open the drawing space':'New project in the drawing space')+' →</button></header>';
+  h+='<div class="hm-cols"><div class="hm-left">';
+  h+=bimHomeSec('quick','Quick actions',fold,'<div class="hm-quick">'+
+    '<button type="button" class="hm-qa" data-st="new"><b>+</b>New project</button>'+
+    '<button type="button" class="hm-qa" data-st="open"><b>▤</b>Open project</button>'+
+    '<button type="button" class="hm-qa" data-home="file"><b>⤓</b>Open file</button></div>');
+  h+=bimHomeSec('ws','Start in a workspace',fold,'<div class="hm-ws">'+(c.ws||[]).map(function(w){
+    return '<button type="button" class="hm-wscard'+(w.cur?' hm-cur':'')+'" data-home="ws" data-k="'+bimHomeEsc(w.id)+'">'+
+      '<span class="hm-wsn">'+w.n+'</span><span class="hm-wst">'+bimHomeEsc(w.name)+'</span>'+
+      '<span class="hm-wsd">'+bimHomeEsc(w.text)+'</span>'+
+      '<span class="hm-chips" aria-label="Works with">'+w.chips.map(function(x){return '<span class="hm-chip">'+bimHomeEsc(x)+'</span>';}).join('')+'</span></button>';
+  }).join('')+'</div>');
+  h+=bimHomeSec('help','Help',fold,'<div class="hm-help">'+
+    '<button type="button" data-home="find">Find a tool (Ctrl+K)</button>'+
+    '<button type="button" data-home="guide">Open the user guide</button>'+
+    '<a href="'+BIM_HOME_REPORT+'" target="_blank" rel="noopener">Report a problem</a></div>');
+  h+=bimHomeSec('recent','Recent projects',fold,'<div class="st-grid">'+(c.cards||'<div class="st-empty">No projects yet. Start a new project or open a file.</div>')+'</div>');
+  h+='</div><aside class="hm-proj" aria-label="This project"><h2 class="hm-h2">This project</h2>';
+  if(a){
+    h+='<div class="hm-pname">'+bimHomeEsc(a.name)+'</div>'+
+      '<dl><dt>Objects</dt><dd>'+(a.objs|0)+'</dd>'+
+      '<dt>Saved</dt><dd>'+bimHomeEsc(a.file&&a.file.text?a.file.text:'in this browser')+'</dd>'+
+      '<dt>Work in other apps</dt><dd>'+((c.apps&&c.apps.length)?bimHomeEsc(c.apps.join(', ')):'none yet')+'</dd></dl>'+
+      '<button type="button" data-home="space">Open the drawing space</button>';
+  }else h+='<p class="hm-none">No project is open. Start a new one or open a project file.</p>';
+  h+='</aside></div></main></div>';
+  return h;
+}
+
+/* ---- live ---- */
+function bimHomeFold(){var s=null;try{s=localStorage.getItem(BIM_HOME_FOLD_KEY);}catch(e){}return bimHomeFoldParse(s);}
+function bimHomeFoldSet(k){
+  var f=bimHomeFold();
+  if(BIM_HOME_SECS.indexOf(k)<0)return f;
+  if(f[k])delete f[k];else f[k]=true;
+  try{localStorage.setItem(BIM_HOME_FOLD_KEY,JSON.stringify(f));}catch(e){console.warn('[BIM] The Home page could not keep a folded section',e);}
+  return f;
+}
+/* the page for shell.js, from what the engine knows */
+function bimHomePage(cards,active){
+  return bimHomeHtml({now:new Date(),fold:bimHomeFold(),cards:cards,active:active,apps:active?bimHomeAppsWith(A3D.crafts):[],
+    ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur())});
+}
+/* what a press does; s: shell.js's {create, open, hide, active, rebuild}. Returns true when handled. */
+function bimHomeAct(el,s){
+  var a=el.getAttribute('data-home'),k=el.getAttribute('data-k'),pg=document.getElementById('acad-start');
+  function space(){if(s.active())s.hide();else s.create();}
+  if(a==='fold'){bimHomeFoldSet(k);s.rebuild();return true;}
+  if(a==='top'){if(pg)pg.scrollTop=0;return true;}
+  if(a==='go'){var sec=pg&&pg.querySelector('[data-hmsec="'+k+'"]');if(sec&&sec.scrollIntoView)sec.scrollIntoView({block:'start'});return true;}
+  if(a==='find'){if(window.openPalette)window.openPalette();else a3dToast('The tool search is still loading; try again in a moment');return true;}
+  if(a==='guide'){bimDocsOpen('index.html');return true;}
+  if(a==='space'){space();return true;}
+  if(a==='file'){
+    space();
+    var fi=document.getElementById('a3d-filein');
+    if(fi)fi.click();else a3dToast('The workspace is still loading; try Open file again in a moment');
+    return true;
+  }
+  if(a==='ws'){
+    var open=bimRibWorkspace(k);
+    space();
+    if(open===false)a3dToast('That workspace could not be chosen');
+    return true;
+  }
+  return false;
 }
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
    ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341), MarkupCraft ("markupcraft", V342), ModelCraft ("modelcraft", V343), DetailCraft ("detailcraft", V344) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
@@ -83209,6 +83424,8 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV347a='route,drop,ask';
   window.__acad3dV347b='workspaces,stage tabs,panels';
   window.__acad3dV347c='export set,zip,readme';
+  window.__acad3dV349a='home,rail,greeting,quick actions,workspace cards,chips,help,recent,this project,fold';
+  window.__a3dHome={page:bimHomePage,act:bimHomeAct};   /* __acad3dV349a: shell.js draws the Home page with it */
   window.__a3dExportSet={rows:function(){return BIM_XSET.map(function(r){return {id:r.id,fmt:r.fmt,by:r.by,off:bimXsetOff(r)};});},make:function(ids){return bimXsetMake(ids,false).then(function(x){return {name:x.name,size:x.zip.length,done:x.done,left:x.left,zip:x.zip};});},ask:bimXsetAsk};
   window.__a3dRoute={kind:bimRouteKind,targets:bimRouteTargets,file:bimRouteFile,go:bimRouteGo};
   window.__a3dDetailCraft={state:function(){return A3D_DTC;},send:detailCraftAppSend,info:detailCraftAppInfo,act:detailCraftAppAct};

@@ -16,7 +16,7 @@ import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab, fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
 import { bimUiMenu } from './revit-dock.js';
-import { bimWsButton, bimWsHere, bimWsMenu, bimWsModel } from './workspaces.js';
+import { bimWsButton, bimWsChoose, bimWsHere, bimWsMenu, bimWsModel } from './workspaces.js';
 import { HUB_CRAFTS, HUB_MANIFESTS } from '../hub/manifests.js';
 import { hubRibbonModel, hubRun } from '../hub/hub.js';
 import { bimRunAct } from './dock-tooltips.js';
@@ -156,6 +156,13 @@ function bimRibTab(id){
   if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(({cad:A3D_KCA,parts:A3D_PCA,takeoff:A3D_TCA,markup:A3D_MCA,model:A3D_MDC,detail:A3D_DTC}[was.id]||A3D_CCA).prev));bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
+}
+/* __acad3dV349a: a workspace chosen from the Home page, as from the ribbon's menu; false when there is none such */
+function bimRibWorkspace(id){
+  var t;
+  try{t=bimWsChoose(id,A3D_RIB.full||[]);}catch(e){console.warn('[BIM] The workspace could not be chosen',e);return false;}
+  if(t)bimRibTab(t);else bimRibRender();
+  return true;
 }
 /* __acad3dV322: Revit's View > User Interface, at the tab row's right end in both modes */
 function bimRibUi(){return '<button type="button" class="a3d-rib-tool" data-ribui="1" aria-haspopup="menu" title="User Interface: which panels, bars and palettes show"><span>User Interface \u25be</span></button>';}
@@ -414,4 +421,4 @@ function bimVcAct(a){
   if(a.indexOf('bim:')===0)bimRibBimPress('.ws-view-controls button[data-ws-command="'+a.slice(4)+'"]');
   if(a.indexOf('style:')===0)bimRibBimPress('[data-display-mode] button[data-display-set="'+a.slice(6)+'"]');
 }
-export { bimRibCraft, bimRibMode, bimRibRender };
+export { bimRibCraft, bimRibMode, bimRibRender, bimRibWorkspace };

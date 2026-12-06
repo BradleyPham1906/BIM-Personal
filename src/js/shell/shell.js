@@ -453,6 +453,18 @@
         (del?'<button class="st-del" data-st="del" data-doc="'+escHtml(d.id)+'" title="Delete '+escHtml(d.name)+' from this browser">Delete</button>':'')+
         '</div>';
     }
+    /* __acad3dV349a: the Home page, drawn by the engine (ui/home.js); the Start page below until the engine is there */
+    if(window.__a3dHome){
+      var actId=api?api.active():null,actDoc=null;
+      for(i=0;i<list.length;i++)if(list[i].id===actId)actDoc=list[i];
+      try{
+        s.innerHTML=window.__a3dHome.page(cards,actDoc); s.classList.add('hm-page');
+        /* the page covers everything under the project tabs, the ribbon too, as a home screen does */
+        var dtb=document.getElementById('acad-doctabs'); if(dtb) s.style.top=Math.round(dtb.getBoundingClientRect().bottom)+'px';
+        return;
+      }
+      catch(eH){ console.warn('[BIM] The Home page could not be drawn; the Start page shows instead',eH); }
+    }
     s.innerHTML='<div class="st-wrap"><h1>Start</h1>'+
       '<div class="st-sub">CAD/BIM workspace \u2014 drafting, modelling and documentation</div>'+
       '<div class="st-cols"><div class="st-left">'+
@@ -509,6 +521,13 @@
       if(k==='start') showStart();
       else if(k==='new') docAct('create');
       else if(docAct('activate',t.getAttribute('data-doc'))) hideStart();
+      return;
+    }
+    var hm=e.target.closest&&e.target.closest('#acad-start [data-home]');   /* __acad3dV349a */
+    if(hm&&window.__a3dHome){
+      e.preventDefault();
+      window.__a3dHome.act(hm,{active:function(){var x=docsApi();return !!(x&&x.active());},
+        create:function(){docAct('create');},hide:hideStart,rebuild:buildStart});
       return;
     }
     var st=e.target.closest&&e.target.closest('#acad-start [data-st]');
