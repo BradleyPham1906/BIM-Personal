@@ -1,0 +1,67 @@
+# The browser checks the upstream updates depend on (tools/upstream_update.py, E2E), run on main whenever the app changes.
+# 2026-12-06: V349b-d renamed the ribbon's tabs and kept the left panel open, which broke the sister apps' checks on main;
+# nothing ran them until the 0.13.0 editions came, and all eight updates were held for a fault that was not theirs.
+# Run here, a change that breaks them is named the day it lands, in the issue "Upstream checks failing on main".
+name: Upstream checks on main
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'canvas_v10.html'
+      - 'tests/e2e/**'
+      - 'runtime/MANIFEST.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-checks
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Playwright and Chromium, where the browser checks import them (/opt/node-tools)
+        run: |
+          sudo mkdir -p /opt/node-tools && sudo chown "$USER" /opt/node-tools
+          npm install --prefix /opt/node-tools --no-audit --no-fund playwright@1.63.0
+          /opt/node-tools/node_modules/.bin/playwright install --with-deps chromium
+      - name: Every browser check an upstream update runs
+        id: run
+        run: |
+          files=$(python3 -c 'import sys; sys.path.insert(0, "tools"); import upstream_update as U; print(" ".join(sorted({f for v in U.E2E.values() for f in v})))')
+          : > failed.md
+          for f in $files; do
+            echo "::group::$f"
+            if ! node "tests/e2e/$f" > out.txt 2>&1; then
+              { echo "### \`tests/e2e/$f\`"; echo; echo '```'; grep -vE '^PASS' out.txt | tail -20; echo '```'; echo; } >> failed.md
+            fi
+            cat out.txt; echo "::endgroup::"
+          done
+          rm -f out.txt
+      - name: Keep the issue current (open while a check fails on main, closed when all pass)
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          num=$(gh issue list --state open --search 'in:title "Upstream checks failing on main"' --json number --jq '.[0].number // empty')
+          if [ -s failed.md ]; then
+            { echo "These browser checks fail on main at ${GITHUB_SHA::8}. Every upstream update runs them, so until they pass on main each update will fail too. Fix the check or the app, not the update."; echo; cat failed.md; } > body.md
+            if [ -n "$num" ]; then gh issue edit "$num" --body-file body.md; else gh issue create --title 'Upstream checks failing on main' --body-file body.md; fi
+            exit 1
+          elif [ -n "$num" ]; then
+            gh issue comment "$num" --body "All the upstream browser checks pass on main at ${GITHUB_SHA::8}." && gh issue close "$num"
+          fi
