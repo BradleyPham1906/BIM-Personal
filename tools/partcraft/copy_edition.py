@@ -23,7 +23,7 @@ base = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(base)
 base.APP, base.TITLE, base.SCRIPT = 'PartCraft', 'Parts', 'tools/partcraft/copy_edition.py'
 base.VERSION, base.TAG, base.ZIP_NAME, base.ZIP_SHA256, base.TOP = VERSION, TAG, ZIP_NAME, ZIP_SHA256, TOP
-base.ZIP_URL = 'https://github.com/getpartcraft/partcraft/releases/download/%s/%s' % (TAG, ZIP_NAME)
+base.ZIP_URL = 'https://github.com/getcadcraft/partcraft/releases/download/%s/%s' % (TAG, ZIP_NAME)
 base.OUT = base.ROOT / 'runtime' / 'partcraft-app' / VERSION
 
 if __name__ == '__main__':

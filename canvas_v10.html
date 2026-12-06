@@ -1537,11 +1537,24 @@ body.a3d-tier-phone .a3d-pca .a3d-pca-bar{flex-wrap:wrap}
 body.a3d-tier-phone .a3d-pca .a3d-pca-bar .a3d-pca-status{order:9;flex-basis:100%}
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="partcraft"]{display:none}
 body.a3d-ribbon .a3d-pca .a3d-pca-web{display:none}
+/* __acad3dV341: the Takeoff mode (takeoff/takeoffcraft-app.js): TakeoffCraft the same way */
+.a3d-review.a3d-tca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-tca .a3d-tca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+.a3d-tca .a3d-tca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
+.a3d-tca .a3d-tca-name{align-self:center;margin-right:4px}
+.a3d-tca .a3d-tca-bar .a3d-tca-status{flex:1 1 auto;min-width:0;border:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-tca .a3d-rvw-status a{color:inherit}
+body.a3d-tcamode #a3d-dock,body.a3d-tcamode .a3d-tpal{display:none!important}
+body.a3d-tier-phone .a3d-review.a3d-tca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+body.a3d-tier-phone .a3d-tca .a3d-tca-bar{flex-wrap:wrap}
+body.a3d-tier-phone .a3d-tca .a3d-tca-bar .a3d-tca-status{order:9;flex-basis:100%}
+body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="takeoffcraft"]{display:none}
+body.a3d-ribbon .a3d-tca .a3d-tca-web{display:none}
 /* ---- V319: BimCraft's panels in the app's (bim/bim-mirror.js): the left panel's BIM tab and the right panel in the BIM
    mode, in the app's look. Their markup is BimCraft's; these rules give it the app's type, fields, buttons and tabs. ---- */
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 /* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
-#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
+#a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead){display:none!important}
 body.a3d-bimpanels #a3d-right{display:none!important}
 .a3d-mir{font:12px/1.4 Inter,system-ui,"Segoe UI",sans-serif;color:#d5d7da}
 .a3d-mir [hidden],.a3d-mir .visually-hidden,.a3d-mir .sr-only{display:none!important}
@@ -2291,6 +2304,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['CIVIL',['CIVILMODE','CIVILCRAFT'],'civilcraft','Civil mode: alignments, profiles, corridors, grading, pipe and utility networks, survey adjustment, GIS and coordinate systems; send the site\'s ground to it as LandXML and bring its surfaces back'],   /* __acad3dV337 */
     ['CAD',['CADMODE','CADCRAFT','DRAFTING'],'cadcraft','CAD mode: DWG and DXF drafting (lines, polylines, dimensions, blocks, walls, constraints, sheets, plotting); send our model to it as a drawing and bring what is drawn back'],   /* __acad3dV338 */
     ['PARTS',['PARTMODE','PARTCRAFT','PARTDESIGN'],'partcraft','Parts mode: mechanical parts and assemblies (sketches, features with history and parameters, joints, interference, GD&T drawings, CAM, sheet metal); send the selected solids to it and bring the part back in their place'],   /* __acad3dV339 */
+    ['TAKEOFF',['TAKEOFFMODE','TAKEOFFCRAFT','ESTIMATE'],'takeoffcraft','Takeoff mode: quantity takeoff from PDF and DWG plans, counts, prices and the estimate; our model\'s quantities come in linked, updated in place when the model changes'],   /* __acad3dV341 */
     ['GLTFIN',['IMPORTGLTF','GLB','GLTF','IMPORTGLB'],'gltfin','Open a glTF or GLB model: its meshes as solids by material, on a layer named after the file, and kept in Assets as a block'],   /* __acad3dV195 */
     ['GLTFOUT',['EXPORTGLTF','EXPORTGLB'],'gltfout','Export the model shown as a .glb, an element a mesh under a node for its layer, for Blender, SketchUp, game engines and headsets'],
     ['EXPORTDWG',['DWGOUT','SAVEDWG'],'dwgout','Export the plan as an AutoCAD DWG file (2013 format) through cc-dwg'],   /* __acad3dV252 */
@@ -43895,6 +43909,290 @@ function partCraftAppTab(t,was){
   else if(D.open)partCraftAppClose();
 }
 function partCraftAppCommand(){bimShellSetTab(A3D_PCA.open?(A3D_PCA.prev||'browser'):'partcraft');}
+/* takeoffcraft-app.js -- V341: TAKEOFF, the whole of TakeoffCraft (getcadcraft/takeoffcraft, Apache-2.0) inside the app, as
+   the Civil, CAD and Parts modes hold their sister apps. The owner, 2026-12-06 (docs/research/research-eight-apps.md D1):
+   "a unified system architecture where everything talks, understand, no colliding"; TakeoffCraft first of the four, as
+   the one that links to the model. Its browser edition 0.12.1 is committed, English only and under the app's name
+   (runtime/takeoffcraft-app/0.12.1, tools/takeoffcraft/copy_edition.py).
+   - Linked, not copied: our model's quantities go to TakeoffCraft as a quantities file (its fixedqty.js format,
+     "cadcraft-quantities": app, project, and one key per quantity). Sent again, the same keys update the same rows in
+     place, so a wall changed here changes its row there; the estimator's names, rates and assemblies stay.
+   - Sent by themselves each time the tab is shown and the model changed; Send quantities sends them at once.
+   - TakeoffCraft's own toolbar is the ribbon's Takeoff tab; its PDF and DWG takeoff, counts and estimate are its own.
+   Over http(s) only: ES modules and import maps. research: docs/research/research-takeoffcraft.md. */
+var TAKEOFF_CRAFT_APP={version:'0.12.1',dir:'takeoffcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',app:'World BIM Platform',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/takeoffcraft-app/0.12.1/index.html'};
+var A3D_TCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true};
+
+/* ---- pure helpers (tests/unit/takeoffcraft-app.test.mjs) ---- */
+function takeoffCraftAppUrl(protocol,base){
+  var p=String(protocol||'');
+  if(p!=='http:'&&p!=='https:')return null;
+  return String(base)+TAKEOFF_CRAFT_APP.dir+TAKEOFF_CRAFT_APP.page;
+}
+/* a key TakeoffCraft takes ([a-z0-9][a-z0-9:._-]{0,79}) from any text */
+function takeoffCraftAppKey(s){
+  var k=String(s||'').toLowerCase().replace(/[^a-z0-9:._-]+/g,'-').replace(/^[^a-z0-9]+/,'').replace(/-+$/,'');
+  return (k||'item').slice(0,80);
+}
+function takeoffCraftAppRound(x){return Math.round(x*1000)/1000;}
+/* a mesh's plan area: its faces turned up, projected on the ground (x, z) */
+function takeoffCraftAppTopArea(m){
+  var A=0,i,k,fc,a,b,c,ny;
+  if(!m||!m.f)return 0;
+  for(i=0;i<m.f.length;i++){
+    fc=m.f[i];a=m.v[fc[0]];
+    for(k=1;k+1<fc.length;k++){
+      b=m.v[fc[k]];c=m.v[fc[k+1]];
+      ny=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
+      if(ny>0)A+=ny/2;
+    }
+  }
+  return A;
+}
+function takeoffCraftAppVolume(m){return m&&m.f&&m.f.length?Math.abs(bimMeshSignedVolume(m)):0;}
+/* our model's quantities as a TakeoffCraft quantities file: one key per kind and size, so sending again updates the same
+   rows. Walls: area (centreline length by height), length and volume; floors and roofs: plan area and volume; ceilings:
+   area; columns, beams and footings: volume and a count; doors and windows: a count by size; stairs and families: counts.
+   Volumes are the solids' own (openings cut). → {format, version, app, project, made, items} */
+function takeoffCraftAppQty(objs,project,made){
+  var acc={},order=[],items=[],i,o,b,m,t,k,mm,nm;
+  var add=function(key,name,unit,q,as){
+    key=takeoffCraftAppKey(key);
+    if(!acc[key]){acc[key]={key:key,name:name,unit:unit,qty:0};if(as)acc[key].as=as;order.push(key);}
+    acc[key].qty+=q;
+  };
+  for(i=0;i<(objs||[]).length;i++){
+    o=objs[i];b=o&&o.bim;
+    if(!b||!b.type)continue;
+    t=b.type;m=null;
+    try{m=meshOf(o);}catch(eM){m=null;}
+    if(t==='wall'){
+      mm=Math.round((+b.thickness||0)*1000);k='wall:'+mm+'mm';nm='Walls, '+mm+' mm';
+      var L=bimWallLength(b.centerline,b.closed,b.bulges);
+      add(k+':area',nm+', area',"m²",L*(+b.height||0));
+      add(k+':length',nm+', length','m',L);
+      add(k+':volume',nm+', volume',"m³",takeoffCraftAppVolume(m));
+    }else if(t==='floor'||t==='roof'){
+      mm=Math.round((+b.thickness||0)*1000);k=t+(mm?':'+mm+'mm':'');nm=(t==='floor'?'Floors':'Roofs')+(mm?', '+mm+' mm':'');
+      add(k+':area',nm+', area',"m²",takeoffCraftAppTopArea(m));
+      add(k+':volume',nm+', volume',"m³",takeoffCraftAppVolume(m));
+    }else if(t==='ceiling'){
+      add('ceiling:area','Ceilings, area',"m²",takeoffCraftAppTopArea(m));
+    }else if(t==='column'||t==='beam'||t==='footing'||t==='stripfooting'){
+      nm={column:'Columns',beam:'Beams',footing:'Footings',stripfooting:'Strip footings'}[t];
+      add(t+':volume',nm+', volume',"m³",takeoffCraftAppVolume(m));
+      add(t+':count',nm,'EA',1,'count');
+    }else if(t==='door'||t==='window'){
+      k=Math.round((+b.width||0)*1000)+'x'+Math.round((+b.height||0)*1000);
+      add(t+':'+k,(t==='door'?'Doors, ':'Windows, ')+k.replace('x',' x ')+' mm','EA',1,'count');
+    }else if(t==='stair'){
+      add('stair:count','Stairs','EA',1,'count');
+    }else if(t==='familyInstance'){
+      nm=String(b.familyName||o.name||'Family');
+      add('family:'+nm,nm,'EA',1,'count');
+    }
+  }
+  order.forEach(function(key){var it=acc[key];it.qty=it.as?Math.round(it.qty):takeoffCraftAppRound(it.qty);if(it.qty>0)items.push(it);});
+  return {format:'cadcraft-quantities',version:1,app:TAKEOFF_CRAFT_APP.app,project:String(project||'Project'),
+    made:String(made||new Date().toISOString()).replace(/\.\d+Z$/,'Z'),items:items};
+}
+/* what changes a sending: the items alone (not the time it was made) */
+function takeoffCraftAppSig(q){
+  var s=JSON.stringify([q.project,q.items]),h=0,i;
+  for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
+  return s.length+':'+h;
+}
+
+/* ---- the frame ---- */
+function takeoffCraftAppWin(){var D=A3D_TCA,w=null;try{w=D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w;}
+function takeoffCraftAppDoc(){var D=A3D_TCA,d=null;try{d=D.frame&&D.frame.contentDocument;}catch(e){d=null;}return d;}
+function takeoffCraftAppTc(){var w=takeoffCraftAppWin(),p=null;try{p=w&&w.takeoffcraft;}catch(e){p=null;}return p||null;}
+function takeoffCraftAppStatus(s){
+  var D=A3D_TCA,n=D.el&&D.el.querySelector('.a3d-tca-status'),h=document.getElementById('a3d-sthint');
+  if(n)n.textContent=s;
+  if(h&&D.open)h.textContent=String(s||'').slice(0,160);
+}
+function takeoffCraftAppTheme(){
+  var sp=document.body.classList.contains('light-theme')?'paper':'model',doc=takeoffCraftAppDoc();
+  try{window.localStorage.setItem(TAKEOFF_CRAFT_APP.space,sp);}catch(eS){}
+  if(doc&&doc.documentElement)doc.documentElement.setAttribute('data-space',sp);
+}
+function takeoffCraftAppLoad(){
+  var D=A3D_TCA,url=takeoffCraftAppUrl(window.location&&window.location.protocol,bimLbBase());
+  D.ready=false;D.st='loading';
+  try{if(!window.localStorage.getItem(TAKEOFF_CRAFT_APP.hw))window.localStorage.setItem(TAKEOFF_CRAFT_APP.hw,'off');}catch(eS){}
+  takeoffCraftAppTheme();
+  D.frame.onload=function(){
+    var t0=Date.now(),wait=function(){
+      var p=takeoffCraftAppTc(),doc=takeoffCraftAppDoc();
+      if(p&&typeof p.importQuantities==='function'&&p.quantities&&doc&&doc.querySelector('.tc-tools')){
+        D.ready=true;D.st='ready';takeoffCraftAppTheme();takeoffCraftAppIcons();takeoffCraftAppEmbed();
+        takeoffCraftAppStatus('Takeoff is open: its tools are on the ribbon\'s Takeoff tab. Our model\'s quantities come in by themselves and stay linked.');
+        takeoffCraftAppSyncIn();bimRibCraft('takeoff',true);
+        try{var w=takeoffCraftAppWin();w.document.addEventListener('click',function(){setTimeout(function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},60);},true);
+          w.document.addEventListener('keyup',function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},true);
+          takeoffCraftAppWatch(w,doc.querySelector('.tc-tools'));}catch(eL){}
+        return;}
+      if(Date.now()-t0<60000)setTimeout(wait,200);else{D.st='failed';takeoffCraftAppStatus('Takeoff did not start');}
+    };
+    wait();
+  };
+  D.frame.src=url;
+}
+/* the ribbon follows TakeoffCraft's own toolbar: a tool it turns on or off (a plan opened, a scale set) redraws the tab */
+function takeoffCraftAppWatch(w,bar){
+  var t=0;
+  if(!bar||!w.MutationObserver)return null;
+  return new w.MutationObserver(function(){
+    clearTimeout(t);t=setTimeout(function(){if(A3D_TCA.open)bimRibCraft('takeoff',true);},120);
+  }).observe(bar,{subtree:true,attributes:true,attributeFilter:['disabled','aria-disabled','aria-pressed','class','hidden']});
+}
+function takeoffCraftAppPress(sel){
+  var doc=takeoffCraftAppDoc(),b=doc&&doc.querySelector(sel);
+  if(b){b.click();return true;}
+  return false;
+}
+/* our model's quantities to TakeoffCraft: its own import of a quantities file, one Undo step there; the same keys update
+   the rows they made before. → the number of quantities sent */
+function takeoffCraftAppSend(){
+  var D=A3D_TCA,p=takeoffCraftAppTc(),q,ok;
+  if(!D.ready||!p){takeoffCraftAppStatus('Takeoff is not open yet.');return 0;}
+  q=takeoffCraftAppQty(A3D.objs,bimFileStem());
+  if(!q.items.length){takeoffCraftAppStatus('Our model has no walls, floors, roofs, columns, doors or windows to take off yet. PDF and DWG takeoff is on the Takeoff tab.');return 0;}
+  try{ok=p.importQuantities(q,q.project+'.quantities.json');}catch(eI){ok=false;}
+  if(!ok){takeoffCraftAppStatus('Takeoff did not take our quantities');return 0;}
+  D.sent=takeoffCraftAppSig(q);
+  takeoffCraftAppStatus('In Takeoff: '+q.items.length+' quantit'+(q.items.length===1?'y':'ies')+' from our model, linked: they update in place each time the model changes');
+  hubEmit('model.changed',{block:'takeoffcraft',what:'quantities sent',n:q.items.length});
+  return q.items.length;
+}
+/* the tab shown: the quantities sent again when the model changed since they were last sent */
+function takeoffCraftAppSyncIn(){
+  var D=A3D_TCA,q;
+  if(!D.auto||!D.ready)return false;
+  q=takeoffCraftAppQty(A3D.objs,bimFileStem());
+  if(!q.items.length||takeoffCraftAppSig(q)===D.sent)return false;
+  return takeoffCraftAppSend()>0;
+}
+/* the rows TakeoffCraft has now, with their quantities and totals */
+function takeoffCraftAppRows(){
+  var p=takeoffCraftAppTc();
+  try{return p&&p.quantities?p.quantities():[];}catch(e){return [];}
+}
+/* TakeoffCraft's own toolbar as the ribbon's Takeoff tab, read from its page each time. Its buttons carry data-act (an
+   action) or data-tool (a drawing tool): the ribbon's ids are "act:<name>" and "tool:<name>". */
+function takeoffCraftAppModel(){
+  var doc=takeoffCraftAppDoc(),out=[];
+  if(!A3D_TCA.ready||!doc||!doc.querySelector('.tc-tools'))return null;
+  [].slice.call(doc.querySelectorAll('.tc-tools .tc-tool-group')).forEach(function(g){
+    var p={title:g.getAttribute('aria-label')||'',big:[],small:[]},seen={};
+    if(g.hidden||g.closest('[hidden]'))return;
+    var one=function(b,big){
+      var a=b.getAttribute('data-act'),tl=b.getAttribute('data-tool'),id=a?'act:'+a:'tool:'+tl,ic=b.querySelector('i.bi'),kb=b.querySelector('kbd'),c=(b.querySelector('span')||b).cloneNode(true),lab;
+      [].slice.call(c.querySelectorAll('kbd,i')).forEach(function(k){k.parentNode.removeChild(k);});
+      lab=c.textContent.replace(/\s+/g,' ').replace(/^\s+|\s+$/g,'');
+      if((!a&&!tl)||seen[id])return;
+      seen[id]=1;
+      (big?p.big:p.small).push({id:id,label:lab||b.getAttribute('title')||id,title:(b.getAttribute('title')||lab)+(kb?' ('+kb.textContent+')':''),icon:ic?ic.outerHTML:'',
+        off:b.disabled||b.getAttribute('aria-disabled')==='true',on:b.getAttribute('aria-pressed')==='true'||b.classList.contains('is-active')});
+    };
+    [].slice.call(g.querySelectorAll('.tc-tool-row > button.tc-tool[data-act],.tc-tool-row > button.tc-tool[data-tool]')).forEach(function(b){one(b,true);});
+    [].slice.call(g.querySelectorAll('[role^="menuitem"][data-act],[role^="menuitem"][data-tool]')).forEach(function(b){one(b,false);});
+    if(p.big.length||p.small.length)out.push(p);
+  });
+  return out;
+}
+/* a ribbon id ("act:x" or "tool:x") to TakeoffCraft's own button */
+function takeoffCraftAppSel(id){
+  var s=String(id||''),i=s.indexOf(':'),kind=s.slice(0,i),v=s.slice(i+1).replace(/"/g,'');
+  if(i<1||(kind!=='act'&&kind!=='tool')||!v)return null;
+  return '.tc-tools [data-'+kind+'="'+v+'"]';
+}
+function takeoffCraftAppCmd(id){
+  var s=takeoffCraftAppSel(id);
+  return s?takeoffCraftAppPress(s):false;
+}
+function takeoffCraftAppEmbed(){
+  var doc=takeoffCraftAppDoc(),st;
+  if(!doc||!doc.documentElement)return;
+  if(!doc.getElementById('a3d-embed-css')){st=doc.createElement('style');st.id='a3d-embed-css';st.textContent='html.a3d-embedded .tc-tools{display:none!important}';doc.head.appendChild(st);}
+  doc.documentElement.classList.toggle('a3d-embedded',document.body.classList.contains('a3d-ribbon'));
+}
+function takeoffCraftAppIcons(){
+  var w=takeoffCraftAppWin(),l;
+  if(document.getElementById('a3d-bi-css')||!w||!/^https?:/.test(String(w.location&&w.location.protocol)))return;
+  l=document.createElement('link');l.id='a3d-bi-css';l.rel='stylesheet';
+  l.href=new URL('assets/vendor/bootstrap-icons/1.13.2/bootstrap-icons.min.css',w.location.href).href;
+  document.head.appendChild(l);
+}
+function takeoffCraftAppHtml(web){
+  if(!web)return '<div class="a3d-rvw-bar a3d-tca-bar" role="toolbar" aria-label="Takeoff"><strong class="a3d-tca-name">Takeoff</strong>'+
+    '<span class="a3d-rvw-status a3d-tca-status" aria-live="polite">Takeoff runs in the web version of this app (GitHub Pages, or any web server), not in a file opened from this computer: '+
+    'its code is ES modules, which a browser does not load from a file. <a href="'+TAKEOFF_CRAFT_APP.pages+'" target="_blank" rel="noopener">Open Takeoff in the web version</a>.</span>'+
+    '<button type="button" data-tca="close">Back</button></div>';
+  return '<div class="a3d-rvw-bar a3d-tca-bar a3d-tca-web" role="toolbar" aria-label="Takeoff"><strong class="a3d-tca-name">Takeoff</strong>'+
+    '<button type="button" data-tca="send" title="Send our model\'s quantities to Takeoff: the rows they made before update in place">Send quantities</button>'+
+    '<span class="a3d-rvw-status a3d-tca-status" aria-live="polite">Loading Takeoff...</span>'+
+    '<button type="button" data-tca="help">Help</button><button type="button" data-tca="settings">Settings</button>'+
+    '<button type="button" data-tca="close">Back</button></div><iframe class="a3d-tca-frame" title="Takeoff"></iframe>';
+}
+function takeoffCraftAppAct(a){
+  if(a==='close')bimShellSetTab(A3D_TCA.prev||'browser');
+  else if(a==='send')return takeoffCraftAppSend();
+  else if(a==='help')return takeoffCraftAppPress('[data-help-open]');
+  else if(a==='settings')return takeoffCraftAppPress('[data-settings-open]');
+  return null;
+}
+function takeoffCraftAppFit(){
+  var D=A3D_TCA,c=document.getElementById('a3d-canvas'),v=c&&c.parentElement,r;
+  if(!D.el||!D.open||!v)return false;
+  r=v.getBoundingClientRect();
+  if(!(r.width>0&&r.height>0))return false;
+  D.el.style.left=Math.round(r.left)+'px';D.el.style.top=Math.round(r.top)+'px';D.el.style.width=Math.round(r.width)+'px';D.el.style.height=Math.round(r.height)+'px';
+  D.el.style.right='auto';D.el.style.bottom='auto';
+  if(!D.ro&&window.ResizeObserver){D.ro=new ResizeObserver(function(){if(A3D_TCA.open)takeoffCraftAppFit();});D.ro.observe(v);}
+  return true;
+}
+function takeoffCraftAppOpen(){
+  var D=A3D_TCA,web=!!takeoffCraftAppUrl(window.location&&window.location.protocol,'x'),sh=document.getElementById('a3d-shell'),el;
+  document.body.classList.add('a3d-tcamode');
+  D.open=true;
+  if(sh&&document.body.classList.contains('a3d-ribbon')){sh.classList.add('collapsed');bimShellDockW();setTimeout(takeoffCraftAppFit,260);}
+  hubEmit('mode.changed',{mode:'takeoff'});
+  bimRibCraft('takeoff',true);
+  if(D.el){D.el.style.display='';takeoffCraftAppTheme();takeoffCraftAppFit();takeoffCraftAppSyncIn();return Promise.resolve(true);}
+  el=document.createElement('div');
+  el.className='a3d-review a3d-tca';el.setAttribute('role','dialog');el.setAttribute('aria-label','Takeoff');
+  el.innerHTML=takeoffCraftAppHtml(web);
+  document.body.appendChild(el);
+  D.el=el;
+  el.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest&&ev.target.closest('[data-tca]'),a=b&&b.getAttribute('data-tca');
+    if(a)takeoffCraftAppAct(a);
+  });
+  if(!web)return Promise.resolve(false);
+  D.frame=el.querySelector('iframe');
+  takeoffCraftAppFit();
+  window.addEventListener('resize',takeoffCraftAppFit);
+  takeoffCraftAppLoad();
+  return Promise.resolve(true);
+}
+function takeoffCraftAppClose(){
+  var D=A3D_TCA;
+  if(!D.el)return;
+  if(D.frame){D.el.style.display='none';}else{if(D.el.parentNode)D.el.parentNode.removeChild(D.el);D.el=null;}
+  D.open=false;
+  document.body.classList.remove('a3d-tcamode');
+  hubEmit('mode.changed',{mode:'design'});
+  bimRibCraft('takeoff',false);
+}
+function takeoffCraftAppTab(t,was){
+  var D=A3D_TCA;
+  if(t==='takeoffcraft'){if(was&&was!=='takeoffcraft')D.prev=was;if(!D.open)takeoffCraftAppOpen();}
+  else if(D.open)takeoffCraftAppClose();
+}
+function takeoffCraftAppCommand(){bimShellSetTab(A3D_TCA.open?(A3D_TCA.prev||'browser'):'takeoffcraft');}
 /* bim-mirror.js -- V319: one left panel and one right panel for both modes. The owner, 2026-11-29, on the BIM mode's
    panels: "The same thing in the normal mode this is duplicate"; "why this is separate from our main app? we also have a
    separate prop right pane too? why cant they merge with us". In the BIM mode the app's own left panel (the rail's BIM tab)
@@ -62177,6 +62475,7 @@ function bimPfmMetrics(noi, cost, cap) {
     {sel:'.a3d-railbtn[data-tab="civilcraft"]',why:'Civil mode: civil design (alignments, corridors, grading, pipes, survey, GIS) beside the rail; another tab leaves it, its session kept'},   /* __acad3dV337 */
     {sel:'.a3d-railbtn[data-tab="cadcraft"]',why:'CAD mode: DWG and DXF drafting beside the rail; another tab leaves it, its session kept'},   /* __acad3dV338 */
     {sel:'.a3d-railbtn[data-tab="partcraft"]',why:'Parts mode: parts and assemblies beside the rail; another tab leaves it, its session kept'},   /* __acad3dV339 */
+    {sel:'.a3d-railbtn[data-tab="takeoffcraft"]',why:'Takeoff mode: quantities and the estimate, our model\'s quantities linked; another tab leaves it, its session kept'},   /* __acad3dV341 */
     {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
@@ -62732,6 +63031,7 @@ function bimPfmMetrics(noi, cost, cap) {
     bimcraft:'<path d="M3 8 9 3l6 5"/><path d="M4.5 7v8.5h9V7"/><path d="M4.5 11.2h9"/><path d="M8 15.5v-2.6h2v2.6"/>',
     /* __acad3dV337: a road curving between its edges over contours, the Civil mode */
     partcraft:'<circle cx="9" cy="9" r="3"/><path d="M9 2v2.5M9 13.5V16M2 9h2.5M13.5 9H16M4 4l1.8 1.8M12.2 12.2L14 14M4 14l1.8-1.8M12.2 5.8L14 4"/>',   /* __acad3dV339 */
+    takeoffcraft:'<path d="M4 2.5h7l3 3v10H4z"/><path d="M6.5 8h5M6.5 10.5h5M6.5 13h3"/><path d="M11 2.5v3h3"/>',   /* __acad3dV341: a quantity sheet */
     cadcraft:'<path d="M3 15L15 3"/><path d="M3 15h12M3 15V3"/><circle cx="11" cy="7" r="2.5"/>',   /* __acad3dV338 */
     civilcraft:'<path d="M4 16c0-5 4-6 5-9s0-5 0-5"/><path d="M9.5 16c0-4 3.5-5 4.5-8.5"/><path d="M2 6.5c2-1 4-1 5.5 0M11.5 4.5c1.5-.8 3-.8 4.5 0" stroke-dasharray="1.6 1.4"/>',
     /* __acad3dV158: a pin on a site outline, the Site analysis tab */
@@ -63073,6 +63373,7 @@ function bimPfmMetrics(noi, cost, cap) {
     civilCraftAppTab(t,was);   /* __acad3dV337: CivilCraft too */
     cadCraftAppTab(t,was);   /* __acad3dV338: and CadCraft */
     partCraftAppTab(t,was);   /* __acad3dV339: and PartCraft */
+    takeoffCraftAppTab(t,was);   /* __acad3dV341: and TakeoffCraft */
     return true;
   }
   function bimBuildShell(){
@@ -63101,6 +63402,8 @@ function bimPfmMetrics(noi, cost, cap) {
       bimRailIcon('cadcraft')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="partcraft" data-short="Parts" title="Parts: mechanical parts and assemblies (feature history, parameters, joints, GD&amp;T drawings, CAM, sheet metal)" aria-label="Parts">'+   /* __acad3dV339 */
       bimRailIcon('partcraft')+'</button>'+
+      '<button type="button" class="a3d-railbtn" data-tab="takeoffcraft" data-short="Takeoff" title="Takeoff: quantities from PDF and DWG plans and from our model, counts, prices and the estimate" aria-label="Takeoff">'+   /* __acad3dV341 */
+      bimRailIcon('takeoffcraft')+'</button>'+
       '<div class="a3d-railspacer"></div>'+
       '<button type="button" class="a3d-railmore" data-railmore="1" data-short="More" title="More: zoom, appearance, snaps, units, save image, shortcuts" aria-label="More" aria-expanded="false">'+   /* __acad3dV149 */
       '<svg viewBox="0 0 18 18"><circle cx="4" cy="9" r="1.3"/><circle cx="9" cy="9" r="1.3"/><circle cx="14" cy="9" r="1.3"/></svg></button>'+
@@ -76299,7 +76602,7 @@ function bimRibEnsure(){
   document.body.classList.add('a3d-ribbon');
   A3D_RIB.on=true;
   el.addEventListener('click',function(ev){
-    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribui],[data-ribdrop]');
+    var t=ev.target&&ev.target.closest&&ev.target.closest('[data-ribtab],[data-ribact],[data-ribbim],[data-ribbca],[data-ribcca],[data-ribciv],[data-ribkca],[data-ribcad],[data-ribpca],[data-ribpart],[data-ribtca],[data-ribtko],[data-ribui],[data-ribdrop]');
     if(!t)return;
     if(t.hasAttribute('data-ribui')){bimUiMenu(t);return;}   /* __acad3dV322: View > User Interface */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
@@ -76317,6 +76620,8 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribcad')){cadCraftAppCmd(t.getAttribute('data-ribcad'));setTimeout(bimRibRender,80);}
     if(t.hasAttribute('data-ribpca'))partCraftAppAct(t.getAttribute('data-ribpca'));   /* __acad3dV339 */
     if(t.hasAttribute('data-ribpart')){partCraftAppCmd(t.getAttribute('data-ribpart'));setTimeout(bimRibRender,80);}
+    if(t.hasAttribute('data-ribtca'))takeoffCraftAppAct(t.getAttribute('data-ribtca'));   /* __acad3dV341 */
+    if(t.hasAttribute('data-ribtko')){takeoffCraftAppCmd(t.getAttribute('data-ribtko'));setTimeout(bimRibRender,80);}
   });
   return el;
 }
@@ -76325,7 +76630,7 @@ function bimRibTab(id){
   /* __acad3dV337c: a sister app's tab opens its mode, from either ribbon; another tab of the app's leaves it */
   var c=bimRibCraftOf(id),was=bimRibCraftOf(A3D_RIB.tab),sh=document.getElementById('a3d-shell'),cur=sh&&sh.getAttribute('data-tab');
   if(c){A3D_RIB.xtab=null;A3D_RIB.tab=id;if(cur!==c.rail)bimShellSetTab(c.rail);bimRibRender();return;}
-  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(was.id==='cad'?A3D_KCA.prev:was.id==='parts'?A3D_PCA.prev:A3D_CCA.prev));bimRibRender();return;}
+  if(was&&A3D_RIB.mode!=='bim'){A3D_RIB.tab=id;if(cur===was.rail)bimShellSetTab(bimRibPrev(({cad:A3D_KCA,parts:A3D_PCA,takeoff:A3D_TCA}[was.id]||A3D_CCA).prev));bimRibRender();return;}
   if(A3D_RIB.mode==='bim'){A3D_RIB.xtab=null;if(!bimRibBimPress('[role="tab"][data-ws-tab="'+id+'"]')){A3D_RIB.xtab=id;bimRibRender();}return;}   /* __acad3dV323: a tab of ours (Add-Ins) */
   A3D_RIB.tab=id;bimRibRender();
 }
@@ -76373,6 +76678,12 @@ function bimRibRender(){
     end=bimRibTool({id:'send',label:'Send part',title:'Open the selected solids in Parts'},false,'data-ribpca')+
       bimRibTool({id:'bring',label:'Bring back',title:'Bring the part into our model, in place of the solids sent'},false,'data-ribpca')+
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribpca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribpca');
+  }
+  if(A3D_RIB.tab==='takeoff'){   /* __acad3dV341: TakeoffCraft's own toolbar, the same way; the model's quantities linked */
+    var tko=takeoffCraftAppModel();
+    if(tko){model.forEach(function(t){if(t.id==='takeoff')t.panels=tko;});attr='data-ribtko';}
+    end=bimRibTool({id:'send',label:'Send quantities',title:'Send our model\'s quantities to Takeoff: the rows they made before update in place'},false,'data-ribtca')+
+      end+bimRibTool({id:'help',label:'Help'},false,'data-ribtca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribtca');
   }
   if(A3D_RIB.tab==='civil'){   /* __acad3dV337c: CivilCraft's own toolbar, every tool of it, once it is open (until then the hub's list); its two moves at the row's end */
     if(civ){model.forEach(function(t){if(t.id==='civil')t.panels=civ;});attr='data-ribciv';}
@@ -76772,7 +77083,7 @@ function bimUiMenu(anchor){
 }
 
 /* manifests.js -- V326: what each block provides, as data (hub/hub.js reads it). A block is the app's own engine
-   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
+   ("app"), BimCraft ("bimcraft"), CivilCraft ("civilcraft", V337), CadCraft ("cadcraft", V338), PartCraft ("partcraft", V339), TakeoffCraft ("takeoffcraft", V341) or That Open ("thatopen"); a later repo adds its own lines, and hubCollisions and
    hubOverlaps say at once what it duplicates. A line: the capability, its domain ("site": the app's model and map;
    "building": the project's IFC building in the BIM mode; "civil": civil design in the Civil mode, V337; "any"), its
    label, and how it runs: cmd (a command of the app's map) or press (a control in BimCraft's page). docs/research/
@@ -76927,6 +77238,21 @@ var HUB_MANIFESTS=[
   {block:'partcraft',cap:'assembly.new',domain:'parts',label:'New assembly',press:'[data-cmd="asm-new"]',ribbon:{tab:'parts',panel:'Assembly'}},
   {block:'partcraft',cap:'assembly.joint',domain:'parts',label:'Joint',press:'[data-cmd="asm-joint"]',ribbon:{tab:'parts',panel:'Assembly'}},
   {block:'partcraft',cap:'assembly.check',domain:'parts',label:'Check interference',press:'[data-cmd="asm-check"]',ribbon:{tab:'parts',panel:'Assembly'}},
+  /* __acad3dV341: TakeoffCraft, the block for quantity takeoff and estimating (takeoff/takeoffcraft-app.js), in a domain of its own */
+  {block:'takeoffcraft',cap:'takeoff.new',domain:'takeoff',label:'New takeoff',press:'[data-act="new-takeoff"]',ribbon:{tab:'takeoff',panel:'File'}},
+  {block:'takeoffcraft',cap:'plans.open',domain:'takeoff',label:'Open plans',press:'[data-act="open-pdf"]',ribbon:{tab:'takeoff',panel:'File'}},
+  {block:'takeoffcraft',cap:'takeoff.open',domain:'takeoff',label:'Open takeoff',press:'[data-act="open-project"]',ribbon:{tab:'takeoff',panel:'File'}},
+  {block:'takeoffcraft',cap:'takeoff.save',domain:'takeoff',label:'Save takeoff',press:'[data-act="save-project"]',ribbon:{tab:'takeoff',panel:'File'}},
+  {block:'takeoffcraft',cap:'scale.calibrate',domain:'takeoff',label:'Calibrate',press:'[data-tool="calibrate"]',ribbon:{tab:'takeoff',panel:'Measure'}},
+  {block:'takeoffcraft',cap:'measure.linear',domain:'takeoff',label:'Linear',press:'[data-tool="linear"]',ribbon:{tab:'takeoff',panel:'Measure'}},
+  {block:'takeoffcraft',cap:'measure.area',domain:'takeoff',label:'Area',press:'[data-tool="area"]',ribbon:{tab:'takeoff',panel:'Measure'}},
+  {block:'takeoffcraft',cap:'room.fill',domain:'takeoff',label:'Room fill',press:'[data-tool="room"]',ribbon:{tab:'takeoff',panel:'Measure'}},
+  {block:'takeoffcraft',cap:'count',domain:'takeoff',label:'Count',press:'[data-tool="count"]',ribbon:{tab:'takeoff',panel:'Count'}},
+  {block:'takeoffcraft',cap:'count.auto',domain:'takeoff',label:'Auto count',press:'[data-tool="autocount"]',ribbon:{tab:'takeoff',panel:'Count'}},
+  {block:'takeoffcraft',cap:'estimate.xlsx',domain:'takeoff',label:'Estimate as XLSX',press:'[data-act="export-xlsx"]',ribbon:{tab:'takeoff',panel:'Export'}},
+  {block:'takeoffcraft',cap:'estimate.csv',domain:'takeoff',label:'Estimate as CSV',press:'[data-act="export-csv"]',ribbon:{tab:'takeoff',panel:'Export'}},
+  {block:'takeoffcraft',cap:'materials.list',domain:'takeoff',label:'Material list',press:'[data-act="export-materials"]',ribbon:{tab:'takeoff',panel:'Export'}},
+  {block:'takeoffcraft',cap:'plans.marked',domain:'takeoff',label:'Marked PDF',press:'[data-act="export-pdf"]',ribbon:{tab:'takeoff',panel:'Export'}},
   /* That Open: the IFC reader behind the app's Import IFC (V334: its Review retired; IFC files are looked at in the BIM mode) */
   {block:'thatopen',cap:'ifc.read',domain:'any',label:'IFC reader (web-ifc)'}
 ];
@@ -76936,7 +77262,8 @@ var HUB_MANIFESTS=[
    the left rail's tab that is the mode. A later app (CadCraft, PartCraft) adds its line. */
 var HUB_CRAFTS=[{id:'civil',name:'Civil',block:'civilcraft',domain:'civil',rail:'civilcraft'},
   {id:'cad',name:'CAD',block:'cadcraft',domain:'cad',rail:'cadcraft'},   /* __acad3dV338 */
-  {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'}];   /* __acad3dV339 */
+  {id:'parts',name:'Parts',block:'partcraft',domain:'parts',rail:'partcraft'},   /* __acad3dV339 */
+  {id:'takeoff',name:'Takeoff',block:'takeoffcraft',domain:'takeoff',rail:'takeoffcraft'}];   /* __acad3dV341 */
 /* the owner's choices where two blocks do one thing in one domain (docs/research/plan-block-architecture.md, D1) */
 var HUB_WINNERS={'ifc.read':'thatopen',
   /* D2, the owner 2026-11-30 ("as long as they not colliding, each has each purpose, as they were designed for"): the
@@ -77043,6 +77370,7 @@ function hubDomain(){
   if(typeof A3D_CCA!=='undefined'&&A3D_CCA.open)return 'civil';   /* __acad3dV337 */
   if(typeof A3D_KCA!=='undefined'&&A3D_KCA.open)return 'cad';   /* __acad3dV338 */
   if(typeof A3D_PCA!=='undefined'&&A3D_PCA.open)return 'parts';   /* __acad3dV339 */
+  if(typeof A3D_TCA!=='undefined'&&A3D_TCA.open)return 'takeoff';   /* __acad3dV341 */
   return 'site';
 }
 /* a block's way to run its capability: a command of the app's map, a tool of BimCraft's page, or That Open's Review */
@@ -77070,6 +77398,7 @@ function hubCraftApi(block){
   if(block==='civilcraft')return {st:A3D_CCA,press:civilCraftAppPress,url:civilCraftAppUrl,rail:'civilcraft',name:'Civil'};
   if(block==='cadcraft')return {st:A3D_KCA,press:cadCraftAppPress,url:cadCraftAppUrl,rail:'cadcraft',name:'CAD'};
   if(block==='partcraft')return {st:A3D_PCA,press:partCraftAppPress,url:partCraftAppUrl,rail:'partcraft',name:'Parts'};
+  if(block==='takeoffcraft')return {st:A3D_TCA,press:takeoffCraftAppPress,url:takeoffCraftAppUrl,rail:'takeoffcraft',name:'Takeoff'};
   return null;
 }
 function hubCraftPress(block,sel){
@@ -79078,6 +79407,7 @@ function hubEmit(ev,data){
     civilcraft:function(){civilCraftAppCommand();},   /* __acad3dV337 */
     cadcraft:function(){cadCraftAppCommand();},   /* __acad3dV338 */
     partcraft:function(){partCraftAppCommand();},   /* __acad3dV339 */
+    takeoffcraft:function(){takeoffCraftAppCommand();},   /* __acad3dV341 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
     ifcout:function(){bimIfcExport();},
@@ -80250,6 +80580,9 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV339='partcraft,edition,stl';
   window.__a3dPartCraft={state:function(){return A3D_PCA;},send:partCraftAppSend,bring:partCraftAppBring,act:partCraftAppAct,
     select:function(ids){A3D.selSet=(ids||[]).slice();A3D.sel=A3D.selSet[0]||null;return A3D.selSet.length;}};
+  /* __acad3dV341: TakeoffCraft whole (takeoff/takeoffcraft-app.js) */
+  window.__acad3dV341='takeoffcraft,edition,quantities';
+  window.__a3dTakeoffCraft={state:function(){return A3D_TCA;},send:takeoffCraftAppSend,rows:takeoffCraftAppRows,act:takeoffCraftAppAct};
   window.__a3dToe={load:bimToeLoad,read:bimToeRead,state:function(){return {st:A3D_TOE.st,err:A3D_TOE.err};},
     compare:bimTorCompare,
     /* the levels an IFC import made ("... (IFC)"), and their removal, so e03 compares each engine's storeys */

@@ -56,7 +56,7 @@ test('set_const changes exactly one pin and refuses a missing or doubled one', (
   } finally { fs.unlinkSync(f); }
 });
 
-test('V337: every vendored edition (BimCraft, CivilCraft, CadCraft, PartCraft) has its five pins once, a runtime folder and a browser check', () => {
+test('V337: every vendored edition (BimCraft, CivilCraft, CadCraft, PartCraft, TakeoffCraft) has its five pins once, a runtime folder and a browser check', () => {
   const v = py('import re\nout = {}\n' +
     'for uid, E in U.EDITIONS.items():\n' +
     '    s = (U.ROOT / E["script"]).read_text()\n' +
@@ -64,7 +64,7 @@ test('V337: every vendored edition (BimCraft, CivilCraft, CadCraft, PartCraft) h
     '    ver = re.search(r"^VERSION = \'([^\']+)\'", s, re.M).group(1)\n' +
     '    out[uid] = [E["name"], E["dir"], pins, (U.RT / E["dir"] / ver / "FILES.json").exists(), U.E2E.get(uid, [])]\n' +
     'print(json.dumps(out))');
-  assert.deepEqual(Object.keys(v).sort(), ['bimcraft-edition', 'cadcraft-edition', 'civilcraft-edition', 'partcraft-edition']);
+  assert.deepEqual(Object.keys(v).sort(), ['bimcraft-edition', 'cadcraft-edition', 'civilcraft-edition', 'partcraft-edition', 'takeoffcraft-edition']);
   for (const [uid, [name, dir, pins, copied, e2e]] of Object.entries(v)) {
     assert.equal(dir, uid.replace('-edition', '-app'));
     assert.deepEqual(pins, { VERSION: 1, TAG: 1, ZIP_NAME: 1, ZIP_SHA256: 1, TOP: 1 }, name);

@@ -72,6 +72,7 @@ import { bimCraftAppCommand, bimIfcExport } from '../bim/bimcraft-app.js';
 import { civilCraftAppCommand } from '../civil/civilcraft-app.js';
 import { cadCraftAppCommand } from '../cad/cadcraft-app.js';
 import { partCraftAppCommand } from '../parts/partcraft-app.js';
+import { takeoffCraftAppCommand } from '../takeoff/takeoffcraft-app.js';
 import { bimRvCommand } from '../render/rendered-view.js';
 import { bimBenchmark, bimGraphicsCommand } from '../render/webgpu.js';
 import { bimCtxFetch, bimCtxRemove } from '../map/surroundings-3d.js';
@@ -263,6 +264,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     civilcraft:function(){civilCraftAppCommand();},   /* __acad3dV337 */
     cadcraft:function(){cadCraftAppCommand();},   /* __acad3dV338 */
     partcraft:function(){partCraftAppCommand();},   /* __acad3dV339 */
+    takeoffcraft:function(){takeoffCraftAppCommand();},   /* __acad3dV341 */
     gltfin:function(){bimGltfPick();},   /* __acad3dV195 */
     gltfout:function(){bimGltfExport();},
     ifcout:function(){bimIfcExport();},

@@ -44,6 +44,7 @@
     {sel:'.a3d-railbtn[data-tab="civilcraft"]',why:'Civil mode: civil design (alignments, corridors, grading, pipes, survey, GIS) beside the rail; another tab leaves it, its session kept'},   /* __acad3dV337 */
     {sel:'.a3d-railbtn[data-tab="cadcraft"]',why:'CAD mode: DWG and DXF drafting beside the rail; another tab leaves it, its session kept'},   /* __acad3dV338 */
     {sel:'.a3d-railbtn[data-tab="partcraft"]',why:'Parts mode: parts and assemblies beside the rail; another tab leaves it, its session kept'},   /* __acad3dV339 */
+    {sel:'.a3d-railbtn[data-tab="takeoffcraft"]',why:'Takeoff mode: quantities and the estimate, our model\'s quantities linked; another tab leaves it, its session kept'},   /* __acad3dV341 */
     {sel:'[data-bca]',why:'BIM mode: load our model, apply the BIM model to ours, help, settings, back to the tab before'},
     {sel:'[data-anzview]',why:'Analyze: the switch between the analyses and the site analysis'},   /* __acad3dV159 */
     {sel:'[data-satog]',why:'Site analysis: a category opens and closes'},
