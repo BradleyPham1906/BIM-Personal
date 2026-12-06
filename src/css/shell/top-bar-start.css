@@ -141,3 +141,9 @@ body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-help butt
 .acad-qbtn.acad-qtxt{width:auto;padding:0 8px;font:12px/1 Inter,system-ui,"Segoe UI",sans-serif;white-space:nowrap}
 .acad-qbtn.acad-qtxt:hover{background:#30353b;color:#fff}
 @media (max-width:640px){.acad-qbtn.acad-qtxt[data-acad-ui="export"]{display:none}}
+/* __acad3dV350a: Home's workflow tools */
+#acad-start .hm-flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+#acad-start .hm-flowcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:12px;font:inherit;cursor:pointer}
+#acad-start .hm-flowcard:hover{border-color:#2f6fd6}
+#acad-start .hm-flowgo{margin-top:4px;color:#7fb0ff;font-size:12px}
+body.light-theme #acad-start .hm-flowcard{background:#fff;border-color:#d6d9de;color:#22262b}

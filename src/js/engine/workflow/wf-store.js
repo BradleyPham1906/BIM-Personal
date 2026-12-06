@@ -1,0 +1,97 @@
+/* __acad3dV350a: the project's workflow, kept with the project (core/objects-save.js bimProjectRecord, workflow). The
+   owner, 2026-12-06, decision D5: the reference studio's workflow layer, local only: notes, tasks, a timer with its
+   time entries, and calendar events. Nothing leaves the browser; the project file carries it as the model does.
+   docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
+
+var BIM_WF_MAX=2000;   /* items of one kind a project keeps: a guard on a bad file, not a working limit */
+
+/* ---- pure (tests/unit/workflow.test.mjs) ---- */
+function bimWfNew(){return {v:1,seq:1,notes:[],tasks:[],time:[],events:[],timer:{start:0,acc:0,note:''}};}
+function bimWfStr(s,n){return typeof s==='string'?s.slice(0,n):'';}
+function bimWfNum(x){return typeof x==='number'&&isFinite(x)&&x>=0?x:0;}
+/* a stored workflow made safe: unknown fields dropped, each item checked; null when it is not one */
+function bimWfClean(w){
+  var o,i,seq=1,ids={};
+  if(!w||typeof w!=='object'||w.v!==1)return null;
+  o=bimWfNew();
+  function id(x){var n=typeof x.id==='string'&&/^w[0-9]+$/.test(x.id)?x.id:'';if(!n||ids[n])return '';ids[n]=1;seq=Math.max(seq,parseInt(n.slice(1),10)+1);return n;}
+  function each(list,fn,out){if(!Array.isArray(list))return;for(i=0;i<list.length&&out.length<BIM_WF_MAX;i++){var x=list[i],k;if(!x||typeof x!=='object')continue;k=id(x);if(!k)continue;out.push(fn(x,k));}}
+  each(w.notes,function(x,k){return {id:k,title:bimWfStr(x.title,200),text:bimWfStr(x.text,20000),at:bimWfNum(x.at)};},o.notes);
+  each(w.tasks,function(x,k){return {id:k,title:bimWfStr(x.title,300),done:!!x.done,due:/^\d{4}-\d{2}-\d{2}$/.test(x.due||'')?x.due:'',at:bimWfNum(x.at)};},o.tasks);
+  each(w.time,function(x,k){return {id:k,start:bimWfNum(x.start),ms:bimWfNum(x.ms),note:bimWfStr(x.note,300)};},o.time);
+  each(w.events,function(x,k){return {id:k,title:bimWfStr(x.title,300),day:/^\d{4}-\d{2}-\d{2}$/.test(x.day||'')?x.day:'',time:/^\d{2}:\d{2}$/.test(x.time||'')?x.time:'',where:bimWfStr(x.where,300),note:bimWfStr(x.note,2000)};},o.events);
+  o.events=o.events.filter(function(e){return !!e.day;});
+  if(w.timer&&typeof w.timer==='object')o.timer={start:bimWfNum(w.timer.start),acc:bimWfNum(w.timer.acc),note:bimWfStr(w.timer.note,300)};
+  o.seq=Math.max(seq,typeof w.seq==='number'&&isFinite(w.seq)?Math.floor(w.seq):1);
+  return o;
+}
+function bimWfId(w){var n='w'+w.seq;w.seq++;return n;}
+/* add one item of a kind (notes, tasks, events) with its fields; returns its id */
+function bimWfAdd(w,kind,f,now){
+  var id=bimWfId(w),x;
+  if(kind==='notes')x={id:id,title:bimWfStr(f.title,200)||'Untitled note',text:bimWfStr(f.text,20000),at:now};
+  else if(kind==='tasks')x={id:id,title:bimWfStr(f.title,300)||'Untitled task',done:false,due:/^\d{4}-\d{2}-\d{2}$/.test(f.due||'')?f.due:'',at:now};
+  else if(kind==='events'){if(!/^\d{4}-\d{2}-\d{2}$/.test(f.day||''))return '';x={id:id,title:bimWfStr(f.title,300)||'Untitled event',day:f.day,time:/^\d{2}:\d{2}$/.test(f.time||'')?f.time:'',where:bimWfStr(f.where,300),note:bimWfStr(f.note,2000)};}
+  else return '';
+  w[kind].unshift(x);
+  return id;
+}
+function bimWfFind(w,kind,id){var L=w[kind]||[],i;for(i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
+function bimWfRemove(w,kind,id){var n=(w[kind]||[]).length;w[kind]=(w[kind]||[]).filter(function(x){return x.id!==id;});return w[kind].length<n;}
+/* the timer: running while start is set; acc is the time before the last start */
+function bimWfTimerMs(w,now){var t=w.timer;return t.acc+(t.start?Math.max(0,now-t.start):0);}
+function bimWfTimerStart(w,now){if(w.timer.start)return false;w.timer.start=now;return true;}
+function bimWfTimerPause(w,now){if(!w.timer.start)return false;w.timer.acc+=Math.max(0,now-w.timer.start);w.timer.start=0;return true;}
+/* stop: the time so far becomes an entry (if any), the timer is cleared */
+function bimWfTimerStop(w,now){
+  var ms=bimWfTimerMs(w,now),id='',begin=w.timer.start?w.timer.start-w.timer.acc:now-ms;
+  if(ms>=1000){id=bimWfId(w);w.time.unshift({id:id,start:begin,ms:ms,note:w.timer.note||''});}
+  w.timer={start:0,acc:0,note:''};
+  return id;
+}
+/* time added by hand: minutes, with a note */
+function bimWfAddTime(w,minutes,note,now){
+  var ms=Math.round((+minutes||0)*60000),id;
+  if(!(ms>0)||ms>24*3600000)return '';
+  id=bimWfId(w);w.time.unshift({id:id,start:now-ms,ms:ms,note:bimWfStr(note,300)});
+  return id;
+}
+function bimWfDur(ms){var m=Math.floor((ms||0)/60000),h=Math.floor(m/60);return h?h+' h '+(m%60)+' min':m+' min';}
+/* the summary chips (W9): what the project's workflow holds, each "none yet" until used */
+function bimWfChips(w,now){
+  w=w||bimWfNew();
+  var open=w.tasks.filter(function(t){return !t.done;}).length,ms=w.time.reduce(function(s,t){return s+t.ms;},0)+bimWfTimerMs(w,now),
+    today=bimWfDay(now),soon=w.events.filter(function(e){return e.day>=today;}).length;
+  return [
+    {k:'tasks',name:'Tasks',val:w.tasks.length?open+' open of '+w.tasks.length:'none yet'},
+    {k:'timer',name:'Time',val:ms>=60000?bimWfDur(ms)+(w.timer.start?', running':''):(w.timer.start?'running':'none yet')},
+    {k:'events',name:'Events',val:w.events.length?soon+' coming':'none yet'},
+    {k:'notes',name:'Notes',val:w.notes.length?String(w.notes.length):'none yet'}
+  ];
+}
+function bimWfPad(n){return (n<10?'0':'')+n;}
+function bimWfDay(ms){var d=new Date(ms);return d.getFullYear()+'-'+bimWfPad(d.getMonth()+1)+'-'+bimWfPad(d.getDate());}
+/* the events as an iCalendar file (RFC 5545), for the person's own calendar program: floating local times, all-day
+   when no time; text escaped as the standard says, lines folded at 75 octets */
+function bimWfIcsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');}
+function bimWfIcsFold(line){var out='',i=0;while(line.length-i>75){out+=line.slice(i,i+(i?74:75))+'\r\n ';i+=i?74:75;}return out+line.slice(i);}
+function bimWfIcs(w,project,stamp){
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//World BIM Platform//Workflow//EN','CALSCALE:GREGORIAN'],st=new Date(stamp),
+    ds=st.getUTCFullYear()+bimWfPad(st.getUTCMonth()+1)+bimWfPad(st.getUTCDate())+'T'+bimWfPad(st.getUTCHours())+bimWfPad(st.getUTCMinutes())+bimWfPad(st.getUTCSeconds())+'Z';
+  (w.events||[]).forEach(function(e){
+    var d=e.day.replace(/-/g,''),nd;
+    L.push('BEGIN:VEVENT','UID:'+e.id+'-'+bimWfIcsEsc(project||'project').replace(/[^A-Za-z0-9-]/g,'')+'@workflow.local','DTSTAMP:'+ds);
+    if(e.time)L.push('DTSTART:'+d+'T'+e.time.replace(':','')+'00');
+    else{nd=new Date(Date.UTC(+e.day.slice(0,4),+e.day.slice(5,7)-1,+e.day.slice(8,10)+1));L.push('DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+nd.getUTCFullYear()+bimWfPad(nd.getUTCMonth()+1)+bimWfPad(nd.getUTCDate()));}
+    L.push('SUMMARY:'+bimWfIcsEsc(e.title));
+    if(e.where)L.push('LOCATION:'+bimWfIcsEsc(e.where));
+    if(e.note)L.push('DESCRIPTION:'+bimWfIcsEsc(e.note));
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(bimWfIcsFold).join('\r\n')+'\r\n';
+}
+export {
+  bimWfAdd, bimWfAddTime, bimWfChips, bimWfClean, bimWfDay, bimWfDur, bimWfFind, bimWfIcs, bimWfNew,
+  bimWfRemove, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
+};
