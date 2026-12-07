@@ -111,7 +111,7 @@ members through the new `model.js` and checks our profiles with the new `profile
 ## Checks for every update
 
 - `python3 tools/check_runtime.py`, `npm run check`, `npm test`, `python3 tools/build_app.py`.
-- The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase206_review_check.mjs`; BimCraft:
+- The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase334_ifc_check.mjs` (Import IFC; V334 removed Review's check); BimCraft:
   `bim_phase309_bimcraft_check.mjs`, `bim_phase327_handoff_check.mjs`, `bim_phase329_fixes_check.mjs`,
   `bim_phase331_building_tools_check.mjs`, `bim_phase332_design_gone_check.mjs`; CivilCraft: `bim_phase337_civilcraft_check.mjs`; CadCraft:
   `bim_phase338_cadcraft_check.mjs`; PartCraft: `bim_phase339_partcraft_check.mjs`; TakeoffCraft: `bim_phase341_takeoffcraft_check.mjs`; MarkupCraft: `bim_phase342_markupcraft_check.mjs`; ModelCraft: `bim_phase343_modelcraft_check.mjs`; DetailCraft: `bim_phase344_detailcraft_check.mjs`.

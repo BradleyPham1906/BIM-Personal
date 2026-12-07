@@ -28,6 +28,11 @@ test('licences: a new one the rule allows is noted and does not block; a GPL one
   assert.match(v[3][0][0], /SSPL-1\.0 \(not one/);
 });
 
+test('every browser check an update runs is a file in tests/e2e', () => {
+  const v = py('print(json.dumps(sorted({f for x in U.E2E.values() for f in x})))', {});
+  for (const f of v) assert.ok(fs.existsSync(path.join('tests', 'e2e', f)), f + ' (an update would fail on a check that is gone)');
+});
+
 test("an edition's core folder is the one folder under assets/apps/<app>/, whatever it is named", () => {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'core-'));
   fs.mkdirSync(path.join(d, 'a', 'assets', 'apps', 'modelcraft', '0.13'), { recursive: true });
