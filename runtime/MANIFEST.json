@@ -284,14 +284,6 @@
    "licence": "as listed in it"
   },
   {
-   "path": "detailcraft-app/0.12.1/FILES.json",
-   "bytes": 87683,
-   "sha256": "2b5f7f5afe08907eccd6d5d8a1ae4cc4df660992bcf4084f59fb5095b54d0fb3",
-   "tree": "detailcraft-app/0.12.1",
-   "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.12.1/detailcraft-browser-edition-v0.12.1.zip (SHA-256 671a73b04e34dc416952273df647326482be0ae796c3e0a49e4f75423938115d), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 712 files",
-   "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "cc-dwg/cadcraft-v0.12.1/LICENSE",
    "bytes": 10174,
    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
@@ -388,6 +380,14 @@
    "tree": "modelcraft-app/0.13.0",
    "from": "https://github.com/getcadcraft/modelcraft/releases/download/modelcraft-v0.13.0/modelcraft-browser-edition-v0.13.0.zip (SHA-256 5c4e0b113fc0b9100be187ce0ec24e598518dcdc595a179edd58ceca67dfbf7f), English only, under the app's name and look (V310), copied by tools/modelcraft/copy_edition.py; its FILES.json pins each of its 2,253 files",
    "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
+  },
+  {
+   "path": "detailcraft-app/0.13.0/FILES.json",
+   "bytes": 151551,
+   "sha256": "481074c93f72531753ad721a87e5dd54f2afca71ff282c016a3f21a29c8f46e2",
+   "tree": "detailcraft-app/0.13.0",
+   "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.13.0/detailcraft-browser-edition-v0.13.0.zip (SHA-256 30f45c1ba5e15e48a604fb4c0f4d13cc35745d828f4771b32e95548572fab52f), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 1,200 files",
+   "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",
