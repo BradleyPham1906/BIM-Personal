@@ -11,11 +11,11 @@ takes a name of its own). TakeoffCraft shares BimCraft's shell, so BimCraft's br
 tools/upstream_update.py rewrites the five pins when TakeoffCraft publishes a release."""
 import importlib.util, pathlib
 
-VERSION = '0.12.1'
-TAG = 'takeoffcraft-v0.12.1'
-ZIP_NAME = 'takeoffcraft-browser-edition-v0.12.1.zip'
-ZIP_SHA256 = '159015cd39027245268d87d1a73e70d7778074d90dddc93be43865f9b0f97a6c'
-TOP = 'takeoffcraft-browser-edition-v0.12.1/'
+VERSION = '0.13.0'
+TAG = 'takeoffcraft-v0.13.0'
+ZIP_NAME = 'takeoffcraft-browser-edition-v0.13.0.zip'
+ZIP_SHA256 = '56123aa3d565a53a26d17065d3d48bd98580da014dd765ba49e6dd5066847c02'
+TOP = 'takeoffcraft-browser-edition-v0.13.0/'
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('bimcraft_copy', HERE.parent / 'bimcraft' / 'copy_edition.py')
