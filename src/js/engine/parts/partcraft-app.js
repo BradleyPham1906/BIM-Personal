@@ -18,7 +18,7 @@ import { hubEmit } from '../hub/hub.js';
    recommended", docs/research/research-v336-gaps.md decision 8): PartCraft is the block for parts and assemblies (feature
    history and parameters, an assembly solver, GD&T drawings, CAM, sheet metal, robot export, part FEM), in a domain of its
    own, "parts"; the app's OpenCASCADE solids stay. Its browser edition 0.12.1 is committed, English only and under the
-   app's name (runtime/partcraft-app/0.12.1, tools/partcraft/copy_edition.py). It runs without cross-origin isolation (its
+   app's name (runtime/partcraft-app/0.13.0, tools/partcraft/copy_edition.py). It runs without cross-origin isolation (its
    thread pool is used only when the page is isolated: pool.js), so GitHub Pages serves it as it is.
    - Send part: the selected solids as a binary STL (millimetres, Z up: PartCraft's own STL axes, export.js zUp), opened by
      PartCraft's own Open, whose mesh dialog is answered with its defaults (mm, Z up: drawing-export-ui.js importMesh).
@@ -26,8 +26,8 @@ import { hubEmit } from '../hub/hub.js';
      solids that were sent and of what it brought before, in one step of Undo.
    - A mode of the left rail, beside BIM, Civil and CAD; on a computer, a tab of the ribbon.
    Over http(s) only: ES modules and import maps. research: docs/research/research-partcraft.md. */
-var PART_CRAFT_APP={version:'0.12.1',dir:'partcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/partcraft-app/0.12.1/index.html'};
+var PART_CRAFT_APP={version:'0.13.0',dir:'partcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/partcraft-app/0.13.0/index.html'};
 var A3D_PCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',sentIds:[],prev:'browser',ro:null,auto:true,selSig:'',partSig:''};
 
 /* ---- pure helpers (tests/unit/partcraft-app.test.mjs) ---- */
