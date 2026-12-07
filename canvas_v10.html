@@ -44676,7 +44676,7 @@ function markupCraftAppCommand(){bimShellSetTab(A3D_MCA.open?(A3D_MCA.prev||'bro
    Civil, CAD, Parts, Takeoff and Markup modes hold their sister apps. The owner, 2026-12-06 (docs/research/
    research-eight-apps.md D1, D3): the third of the four, a tab beside the app's own modeller, both kept; the hub's winners
    choose where the two do one thing. Its browser edition 0.12.1 is committed, English only and under the app's name
-   (runtime/modelcraft-app/0.12.1, tools/modelcraft/copy_edition.py).
+   (runtime/modelcraft-app/0.13.0, tools/modelcraft/copy_edition.py).
    - Send model: the selected solids as a binary STL (millimetres, Z up: the axes ModelCraft's own STL reader and writer
      use, io/stl.js), imported by ModelCraft's own Import, as a group in its model.
    - Bring back: ModelCraft's model as its own STL writer writes it (io/stl.js exportStl), in place of the solids that were
@@ -44684,9 +44684,9 @@ function markupCraftAppCommand(){bimShellSetTab(A3D_MCA.open?(A3D_MCA.prev||'bro
      there changed.
    - ModelCraft's own toolbar is the ribbon's Model tab: its push/pull, follow me, components, solid tools and exports.
    Over http(s) only: ES modules and import maps. research: docs/research/research-modelcraft.md. */
-var MODEL_CRAFT_APP={version:'0.12.1',dir:'modelcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  stl:'assets/apps/modelcraft/0.12.1/io/stl.js',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/modelcraft-app/0.12.1/index.html'};
+var MODEL_CRAFT_APP={version:'0.13.0',dir:'modelcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  stl:'assets/apps/modelcraft/0.13/io/stl.js',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/modelcraft-app/0.13.0/index.html'};
 var A3D_MDC={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',sentIds:[],prev:'browser',ro:null,auto:true,selSig:'',modelSig:'',io:null};
 
 /* ---- pure helpers (tests/unit/modelcraft-app.test.mjs) ---- */
@@ -45377,7 +45377,7 @@ function bimCraftDocsFromFile(map){
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
 /* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
    so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
-var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.13/',partcraft:'apps/partcraft/0.13/',takeoffcraft:'apps/takeoffcraft/0.13/',markupcraft:'apps/markupcraft/0.13/',modelcraft:'apps/modelcraft/0.12.1/',detailcraft:'apps/detailcraft/0.12.1/'};
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.13/',partcraft:'apps/partcraft/0.13/',takeoffcraft:'apps/takeoffcraft/0.13/',markupcraft:'apps/markupcraft/0.13/',modelcraft:'apps/modelcraft/0.13/',detailcraft:'apps/detailcraft/0.12.1/'};
 function bimCraftDocHost(w,app){
   var core=A3D_CRAFT_CORE[app],url,imp;
   if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
@@ -81282,12 +81282,13 @@ var HUB_CRAFT_TOOLS=[
   ["model", "File", "act:saveas", "Save as", "Save a copy as .modelcraft or USD (Ctrl+Shift+S)"],
   ["model", "File", "act:close", "Close", "Close the open model"],
   ["model", "File", "act:import", "Import", "Import Collada (DAE), OBJ, glTF/GLB, or a DWG/DXF site plan"],
-  ["model", "File", "act:import-sketch", "Sketch photo", "Import a photo of a hand sketch on paper as edges on the ground, a tag for each pen colour"],
+  ["model", "File", "act:import-sketch", "Sketch photo", "Import a photo of a hand sketch on paper as edges on the ground, a tag for each pen color"],
   ["model", "File", "export:glb", "glTF binary (.glb)", "glTF binary (.glb)"],
   ["model", "File", "export:dae", "Collada (.dae)", "Collada (.dae)"],
   ["model", "File", "export:obj", "OBJ (.obj)", "OBJ (.obj)"],
   ["model", "File", "export:stl", "STL for printing (.stl, millimeters)", "STL for printing (.stl, millimeters)"],
-  ["model", "File", "export:ply", "PLY with colours (.ply)", "PLY with colours (.ply)"],
+  ["model", "File", "export:ply", "PLY with colors (.ply)", "PLY with colors (.ply)"],
+  ["model", "File", "export:fbx", "FBX with colors (.fbx)", "FBX with colors (.fbx)"],
   ["model", "File", "export:usd", "USD (.usda, .usdc, .usdz)…", "USD (.usda, .usdc, .usdz)…"],
   ["model", "File", "export:print3d", "Check for 3D printing (STL or 3MF)…", "Check for 3D printing (STL or 3MF)…"],
   ["model", "File", "export:ifc", "IFC for World BIM Platform (.ifc)", "IFC for World BIM Platform (.ifc)"],
@@ -81311,6 +81312,10 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Edit", "act:redo", "Redo", "Redo (Ctrl+Y)"],
   ["model", "Edit", "act:copy", "Copy", "Copy the selection (Ctrl+C)"],
   ["model", "Edit", "act:paste", "Paste", "Paste: the copy follows the pointer, click where it goes (Ctrl+V)"],
+  ["model", "Edit", "act:repeat-last", "Repeat the last command", "Repeat the last command"],
+  ["model", "Edit", "act:restore-point-save", "Save a restore point...", "Save a restore point..."],
+  ["model", "Edit", "act:restore-points", "Restore points...", "Restore points..."],
+  ["model", "Edit", "act:revert-saved", "Revert to the saved file", "Revert to the saved file"],
   ["model", "Edit", "act:cut", "Cut", "Cut"],
   ["model", "Edit", "act:paste-in-place", "Paste in place", "Paste in place"],
   ["model", "Edit", "act:duplicate", "Duplicate and move", "Duplicate and move"],
@@ -81327,6 +81332,9 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Edit", "act:flipcopy-z", "Flipped copy along blue", "Flipped copy along blue"],
   ["model", "Edit", "act:intersect-model", "Intersect with model", "Intersect with model"],
   ["model", "Edit", "act:intersect-sel", "Intersect with selection", "Intersect with selection"],
+  ["model", "Edit", "act:contours", "Contours…", "Contours…"],
+  ["model", "Edit", "act:wrap", "Wrap…", "Wrap…"],
+  ["model", "Edit", "act:block-build", "Build from blocks…", "Remake the selected solids as stacked cubes or studded bricks, and count the bricks by size."],
   ["model", "Edit", "act:terrain-contours", "Terrain from selected contours", "Terrain from selected contours"],
   ["model", "Edit", "act:terrain-grid", "Terrain grid…", "Terrain grid…"],
   ["model", "Edit", "act:sculpt", "Sculpt terrain", "Sculpt terrain"],
@@ -81335,6 +81343,10 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Edit", "act:axes-reset", "Reset axes", "Reset axes"],
   ["model", "Edit", "act:select-all", "Select all", "Select all"],
   ["model", "Edit", "act:select-none", "Select none", "Select none"],
+  ["model", "Edit", "act:select-same-look", "Select faces with the same look", "Select faces with the same look"],
+  ["model", "Edit", "act:select-similar-solids", "Select similar solids…", "Select similar solids…"],
+  ["model", "Edit", "act:select-sharp-edges", "Select sharp edges...", "Select sharp edges..."],
+  ["model", "Edit", "act:my-objects", "My objects", "Your own private Library objects: keep a file, save one back out as an object file"],
   ["model", "Edit", "act:keys-sketchup", "Push-pull keys", "Push-pull keys"],
   ["model", "Edit", "act:keys-blender", "Modeler keys", "Modeler keys"],
   ["model", "Camera", "tool:orbit", "Orbit", "Orbit (O); middle-drag with any tool"],
@@ -81350,6 +81362,10 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Draw", "tool:arcc", "Arc center", "Arc from its center: center, start, then the angle"],
   ["model", "Draw", "tool:curve", "Curve", "Curve: a smooth curve through the points you click; Enter finishes"],
   ["model", "Draw", "act:text3d", "3D Text", "3D text: letters as faces, flat or with a depth, placed on a face"],
+  ["model", "Draw", "act:picture-solid", "Picture to print…", "Picture to print: a photo becomes a thin solid that shows the picture against light, flat or curved, with a frame"],
+  ["model", "Draw", "act:vase", "Vase and pot…", "Vase and pot: a printable vase from a body shape, a cross-section, twist and a pattern, with drain holes, a foot, a saucer and a lid"],
+  ["model", "Draw", "act:grid-bin", "Grid bin and baseplate…", "Grid bin and baseplate: storage bins and baseplates for the 42 mm grid, with compartments, magnet and screw holes, and plates split to fit the printer"],
+  ["model", "Draw", "act:inflate", "Inflate", "Inflate: a closed curve becomes a soft, closed shape (select a closed flat curve object)"],
   ["model", "Draw", "tool:arc3p", "3-Point", "Arc by 3-Point: start, a point on the arc, end"],
   ["model", "Draw", "tool:arcsce", "Start, Center, End", "Arc by Start, Center, End: start, center, end"],
   ["model", "Draw", "tool:arcsca", "Start, Center, Angle", "Arc by Start, Center, Angle: start, center, angle"],
@@ -81371,6 +81387,9 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Modify", "tool:rotate", "Rotate", "Rotate (Q)"],
   ["model", "Modify", "tool:scale", "Scale", "Scale (S)"],
   ["model", "Modify", "act:scale-by", "Scale by factors…", "Scale the selection by a factor on each axis, or by a shrinkage allowance"],
+  ["model", "Modify", "act:scatter-copies", "Scatter copies…", "Spread copies of an object over faces: random from a seed, sunflower or spiral"],
+  ["model", "Modify", "act:scale-each", "Scale each…", "Resize every selected object about its own middle: one factor, random between two, or a gradient"],
+  ["model", "Modify", "act:wrap", "Wrap…", "Wrap: make one new solid round the selected objects, the convex hull (the smallest shape without a dent) or the box round them"],
   ["model", "Modify", "tool:erase", "Eraser", "Eraser (E)"],
   ["model", "Modify", "tool:tape", "Tape", "Tape measure: guides (T)"],
   ["model", "Modify", "tool:protractor", "Protractor", "Protractor: a guide line through a point at an angle"],
@@ -81381,7 +81400,10 @@ var HUB_CRAFT_TOOLS=[
   ["model", "Organize", "act:explode", "Explode", "Explode the selected group or component"],
   ["model", "Organize", "act:solid-union", "Union", "Union"],
   ["model", "Organize", "act:solid-subtract", "Subtract", "Subtract"],
+  ["model", "Organize", "act:punch", "Punch…", "Punch…"],
   ["model", "Organize", "act:solid-intersect", "Intersect", "Intersect"],
+  ["model", "Organize", "act:woodjoint", "Wood joint…", "Wood joint…"],
+  ["model", "Organize", "act:support-rib", "Support rib…", "Support rib…"],
   ["detail", "File", "act:new", "New", "New model"],
   ["detail", "File", "act:open", "Open", "Open a World BIM Platform model or an IFC file (Ctrl+O)"],
   ["detail", "File", "act:import", "Import IFC", "Bring the beams, columns, members, plates, grids and levels of an IFC2X3 / IFC4 file into a new model"],
