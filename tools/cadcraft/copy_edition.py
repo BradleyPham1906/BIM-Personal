@@ -11,11 +11,11 @@ takes a name of its own). CadCraft shares BimCraft's shell, so BimCraft's brand.
 tools/upstream_update.py rewrites the five pins when CadCraft publishes a release."""
 import importlib.util, pathlib
 
-VERSION = '0.12.1'
-TAG = 'cadcraft-v0.12.1'
-ZIP_NAME = 'cadcraft-browser-edition-v0.12.1.zip'
-ZIP_SHA256 = 'c0767f4b4ad7db82bfa6811c2932091839081c532011762bcaa92ca4e4ae3d6b'
-TOP = 'cadcraft-browser-edition-v0.12.1/'
+VERSION = '0.13.0'
+TAG = 'cadcraft-v0.13.0'
+ZIP_NAME = 'cadcraft-browser-edition-v0.13.0.zip'
+ZIP_SHA256 = '435319e54d3de4fb598d0047e1a184cce7f789e0cb826a118a4f90c66824d255'
+TOP = 'cadcraft-browser-edition-v0.13.0/'
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('bimcraft_copy', HERE.parent / 'bimcraft' / 'copy_edition.py')
