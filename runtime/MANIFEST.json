@@ -284,14 +284,6 @@
    "licence": "as listed in it"
   },
   {
-   "path": "cadcraft-app/0.12.1/FILES.json",
-   "bytes": 374820,
-   "sha256": "d90114f6729659c3bbcad61e4df45cf2dc35f15710a4efacbe062f1b1994e638",
-   "tree": "cadcraft-app/0.12.1",
-   "from": "https://github.com/getcadcraft/cadcraft/releases/download/cadcraft-v0.12.1/cadcraft-browser-edition-v0.12.1.zip (SHA-256 c0767f4b4ad7db82bfa6811c2932091839081c532011762bcaa92ca4e4ae3d6b), English only, under the app's name and look (V310), copied by tools/cadcraft/copy_edition.py; its FILES.json pins each of its 2,832 files",
-   "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
-  },
-  {
    "path": "partcraft-app/0.12.1/FILES.json",
    "bytes": 222490,
    "sha256": "64ed241b7b82278c46367a215f745c15e4df3af165e3e2fb2e9f3d501596129f",
@@ -388,6 +380,14 @@
    "tree": "civilcraft-app/0.13.0",
    "from": "https://github.com/getcadcraft/civilcraft/releases/download/civilcraft-v0.13.0/civilcraft-browser-edition-v0.13.0.zip (SHA-256 36ea6b1381c7de941385abac27a40da0f096790ad6d092eaefd725b28a8c046f), English only, under the app's name and look (V310), copied by tools/civilcraft/copy_edition.py; its FILES.json pins each of its 2,399 files",
    "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
+  },
+  {
+   "path": "cadcraft-app/0.13.0/FILES.json",
+   "bytes": 507807,
+   "sha256": "07ee89953d3810ca5839c14e4eff50f7138b66aee8031f53c1f5a8e82319527b",
+   "tree": "cadcraft-app/0.13.0",
+   "from": "https://github.com/getcadcraft/cadcraft/releases/download/cadcraft-v0.13.0/cadcraft-browser-edition-v0.13.0.zip (SHA-256 435319e54d3de4fb598d0047e1a184cce7f789e0cb826a118a4f90c66824d255), English only, under the app's name and look (V310), copied by tools/cadcraft/copy_edition.py; its FILES.json pins each of its 3,883 files",
+   "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
   }
  ],
  "three": "0.187.0",
