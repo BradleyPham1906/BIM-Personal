@@ -37,9 +37,10 @@ await page.waitForTimeout(800);
 const fr = () => page.frames().find((x) => /partcraft-app\/[0-9.]+\//.test(x.url()));
 const pc = (f) => page.evaluate(f);
 
-const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.textContent));
+const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
+const tabLabel = await page.evaluate(() => (document.querySelector('#a3d-ribbon [data-ribtab="parts"]') || {}).textContent);
 const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="partcraft"]')).display);
-ck(tabs0.indexOf('Parts') > tabs0.indexOf('CAD') && tabs0.indexOf('CAD') > tabs0.indexOf('Civil') && rail === 'none', 'Parts is a tab of the ribbon after Civil and CAD, not a rail button (' + tabs0.join(', ') + ')');
+ck(tabs0.indexOf('parts') > tabs0.indexOf('cad') && tabs0.indexOf('cad') > tabs0.indexOf('civil') && tabs0.indexOf('civil') > 0 && tabLabel === 'Parts' && rail === 'none', 'Parts is a tab of the ribbon (parts, V349c) after civil and cad, not a rail button (' + tabs0.join(', ') + ')');
 const t0 = Date.now();
 await page.click('#a3d-ribbon [data-ribtab="parts"]');
 await page.waitForFunction(() => window.__a3dPartCraft.state().ready, null, { timeout: 90000 });
@@ -60,8 +61,8 @@ const rib = await page.evaluate(() => ({ on: document.querySelector('#a3d-ribbon
   own: getComputedStyle(document.querySelector('.a3d-pca iframe').contentDocument.querySelector('.pc-tools')).display,
   left: document.getElementById('a3d-shell').classList.contains('collapsed') }));
 ck(rib.on && ['File', 'Sketch', 'Features'].every((g) => rib.panels.includes(g)) && rib.tools >= 30 && rib.icons >= 20 &&
-  rib.moves === 'send,bring,help,settings' && rib.bar === 'none' && rib.own === 'none' && rib.left,
-  'the Parts tab is PartCraft\'s own toolbar with its icons; its own toolbar and the app\'s left panel give way (' + JSON.stringify(rib) + ')');
+  rib.moves === 'send,bring,help,settings' && rib.bar === 'none' && rib.own === 'none' && !rib.left,
+  'the Parts tab is PartCraft\'s own toolbar with its icons; its own toolbar gives way and the app\'s left panel holds its panels (V349d) (' + JSON.stringify(rib) + ')');
 const pressed = await page.evaluate(() => { document.querySelector('#a3d-ribbon [data-ribpart="sketch"]').click();
   return new Promise((r) => setTimeout(() => r(String(document.querySelector('.a3d-pca iframe').contentWindow.partcraft.tool || '')), 500)); });
 ck(/sketch/.test(pressed), 'a tool on the ribbon (Sketch) runs in PartCraft (' + pressed + ')');

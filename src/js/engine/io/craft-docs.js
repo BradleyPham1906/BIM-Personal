@@ -117,10 +117,13 @@ function bimCraftDocsFromFile(map){
 }
 /* ---- the frame ---- */
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
+/* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
+   so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.12.1/',cadcraft:'apps/cadcraft/0.12.1/',partcraft:'apps/partcraft/0.12.1/',takeoffcraft:'apps/takeoffcraft/0.12.1/',markupcraft:'apps/markupcraft/0.12.1/',modelcraft:'apps/modelcraft/0.12.1/',detailcraft:'apps/detailcraft/0.12.1/'};
 function bimCraftDocHost(w,app){
-  var m=/-app\/([^\/]+)\//.exec(String(w.location.href)),url,imp;
-  if(!m)return Promise.reject(new Error('the app\'s page is not where it was expected'));
-  url=new w.URL('assets/apps/'+app+'/'+m[1]+'/host.js',w.location.href).href;
+  var core=A3D_CRAFT_CORE[app],url,imp;
+  if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
+  url=new w.URL('assets/'+core+'host.js',w.location.href).href;
   try{imp=new w.Function('u','return import(u)');}catch(eF){return Promise.reject(eF);}
   return imp(url).then(function(mod){return mod.getHost({app:app});});
 }

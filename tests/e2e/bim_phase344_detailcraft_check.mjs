@@ -47,9 +47,10 @@ const fr = () => page.frames().find((x) => /detailcraft-app\/[0-9.]+\//.test(x.u
 const info = () => page.evaluate(() => window.__a3dDetailCraft.info());
 const members = () => fr().evaluate(() => window.detailcraft.model.state.members.map((m) => ({ id: m.id, type: m.type, profile: m.profile, start: m.start, end: m.end, name: m.name })));
 
-const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.textContent));
+const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
+const tabLabel = await page.evaluate(() => (document.querySelector('#a3d-ribbon [data-ribtab="detail"]') || {}).textContent);
 const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="detailcraft"]')).display);
-ck(tabs0.indexOf('Detail') > tabs0.indexOf('Model') && tabs0.indexOf('Model') > 0 && rail === 'none', 'Detail is a tab of the ribbon after Model, not a rail button (' + tabs0.join(', ') + ')');
+ck(tabs0.indexOf('detail') > tabs0.indexOf('model') && tabs0.indexOf('model') > 0 && tabLabel === 'Steel' && rail === 'none', 'Steel is a tab of the ribbon (detail, V349c) after model, not a rail button (' + tabs0.join(', ') + ')');
 const t0 = Date.now();
 await page.click('#a3d-ribbon [data-ribtab="detail"]');
 await page.waitForFunction(() => window.__a3dDetailCraft.state().ready, null, { timeout: 90000 });
@@ -70,8 +71,8 @@ const rib = await page.evaluate(() => ({ on: document.querySelector('#a3d-ribbon
   own: getComputedStyle(document.querySelector('.a3d-dtc iframe').contentDocument.querySelector('.dc-tools')).display,
   left: document.getElementById('a3d-shell').classList.contains('collapsed') }));
 ck(rib.on && ['File', 'Place', 'Connect', 'Output'].every((g) => rib.panels.includes(g)) && rib.tools >= 25 && rib.icons >= 20 &&
-  rib.moves === 'send,help,settings' && rib.bar === 'none' && rib.own === 'none' && rib.left,
-  'the Detail tab is DetailCraft\'s own toolbar with its icons; its own toolbar and the app\'s left panel give way (' + JSON.stringify(rib) + ')');
+  rib.moves === 'send,help,settings' && rib.bar === 'none' && rib.own === 'none' && !rib.left,
+  'the Detail tab is DetailCraft\'s own toolbar with its icons; its own toolbar gives way and the app\'s left panel holds its panels (V349d) (' + JSON.stringify(rib) + ')');
 const pressed = await page.evaluate(() => { const b = document.querySelector('#a3d-ribbon [data-ribdtl="act:tool:beam"]'); if (!b) return 'no button'; b.click();
   return new Promise((r) => setTimeout(() => r(String(document.querySelector('.a3d-dtc iframe').contentWindow.detailcraft.tool || '')), 400)); });
 ck(pressed === 'beam', 'a tool on the ribbon (Beam) runs in DetailCraft (' + pressed + ')');

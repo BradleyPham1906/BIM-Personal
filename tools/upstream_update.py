@@ -17,8 +17,9 @@ and tests, every SRI of a changed runtime file in src/js, the old folder removed
 checks: tools/check_runtime.py, npm run check, npm test, and the browser checks of what the upstream runs.
 
 The result (the last line printed, and the report's first line):
-  ready    every check passed and no licence changed: merge it;
-  blocked  a licence changed or a new one appeared: the owner decides (CLAUDE.md, Third-party libraries);
+  ready    every check passed and nothing blocks: merge it;
+  blocked  a LICENSE file changed, or a licence appeared that the library rule does not allow: the owner decides
+           (CLAUDE.md, Third-party libraries); a new one the rule allows (LIC_OK) is listed and does not block;
   failed   a step or a check failed: the report names it; the app's adapters may need a change (UPSTREAM.md).
 New BimCraft commands and add-ons are listed for the duplication audit (docs/research/duplication-audit.md, part 8);
 they do not stop the update."""
@@ -34,7 +35,7 @@ LIC_TOKEN = re.compile(r'\b(MIT|ISC|BSD-[23]-Clause|Apache-2\.0|MPL-2\.0|A?L?GPL
                        r'PSF-2\.0|Zlib|0BSD|CC0-1\.0|CC-BY[-0-9.A-Z]*|BUSL[-0-9.]*|SSPL[-0-9.]*)\b')
 LIC_OK = {'MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', 'MPL-2.0', 'OFL-1.1', 'Unlicense', 'PSF-2.0', 'Zlib',
           '0BSD', 'CC0-1.0'}
-E2E = {'thatopen': ['bim_phase206_review_check.mjs'],
+E2E = {'thatopen': ['bim_phase334_ifc_check.mjs'],   # V334 removed Review and its check; Import IFC reads through That Open
        'bimcraft-edition': ['bim_phase309_bimcraft_check.mjs', 'bim_phase327_handoff_check.mjs', 'bim_phase331_building_tools_check.mjs'],
        'bimcraft-core': ['bim_phase332_design_gone_check.mjs', 'bim_phase329_fixes_check.mjs'],
        'civilcraft-edition': ['bim_phase337_civilcraft_check.mjs'],
@@ -100,6 +101,14 @@ def replace_all(pairs, dirs=('src/js', 'tests/unit', 'tests/e2e')):
     return changed
 
 
+def core_dir(edition, app):
+    """The edition's core folder, assets/apps/<app>/<name>: the one folder there (0.12.1 named it by the full version,
+    0.13.0 by major.minor, "0.13"); None when there is not exactly one."""
+    d = edition / 'assets' / 'apps' / app
+    subs = [x.name for x in d.iterdir() if x.is_dir()] if d.is_dir() else []
+    return subs[0] if len(subs) == 1 else None
+
+
 def resri(old, new):
     """The loaders' SRIs: each old file's SRI replaced by the SRI of the file of the same name in the new copy."""
     pairs = [(old[k], new[k]) for k in old if k in new and old[k] != new[k]]
@@ -131,11 +140,17 @@ def lic_tokens(text):
     return set(LIC_TOKEN.findall(text or ''))
 
 
-def lic_verdict(old, new):
-    """[] when no licence changed; else the lines saying what did (blocked)."""
+def lic_verdict(old, new, notes=None):
+    """The lines that block: a licence not there before that the library rule (CLAUDE.md, LIC_OK) does not allow.
+    A new one the rule allows does not stop the update (2026-12-06: every 0.13.0 edition was held for naming 0BSD,
+    BSD-2-Clause and PSF-2.0, all approved); it is listed in notes['licences'] for the record."""
     out = []
     for t in sorted(new - old):
-        out.append('a licence not there before: %s%s' % (t, '' if t in LIC_OK else ' (not one the library rule allows)'))
+        if t in LIC_OK:
+            if notes is not None:
+                notes['licences'].append('a licence not there before, one the library rule allows: %s' % t)
+        else:
+            out.append('a licence not there before: %s (not one the library rule allows)' % t)
     return out
 
 
@@ -249,10 +264,12 @@ def update_edition(uid, tag, log, notes):
         notes['blocked'].append('%s\'s LICENSE file changed' % E['name'])
     old_tp = (old_dir / 'THIRD_PARTY.md').read_text(errors='replace') if (old_dir / 'THIRD_PARTY.md').exists() else ''
     new_tp = z.read(top + 'THIRD_PARTY.md').decode('utf-8', 'replace') if (top + 'THIRD_PARTY.md') in z.namelist() else ''
-    notes['blocked'] += lic_verdict(lic_tokens(old_tp), lic_tokens(new_tp))
+    notes['blocked'] += lic_verdict(lic_tokens(old_tp), lic_tokens(new_tp), notes)
     notes['licences'].append(E['name'] + ' LICENSE %s; libraries: %s' % ('unchanged' if sha_hex(old_lic) == sha_hex(new_lic) else 'CHANGED',
                                                                       ', '.join(sorted(lic_tokens(new_tp))) or '?'))
     old_cmds, old_add = commands_of(old_dir)
+    app = E['dir'][:-len('-app')]
+    old_core = core_dir(old_dir, app)
     # the pins, the copy, FILES.json in the manifest
     for k, v in (('VERSION', ver), ('TAG', tag), ('ZIP_NAME', name), ('ZIP_SHA256', sha_hex(zb)), ('TOP', top)):
         set_const(E['script'], k, v)
@@ -275,9 +292,16 @@ def update_edition(uid, tag, log, notes):
     man['files'] = [f for f in man['files'] if f.get('tree') != E['dir'] + '/' + old_ver] + [entry]
     man_p.write_text(json.dumps(man, indent=1) + '\n')
     new_cmds, new_add = commands_of(new_dir)
+    new_core = core_dir(new_dir, app)
+    if not new_core:
+        raise Failed('the edition has no single core folder under assets/apps/%s/' % app)
     if ver != old_ver:
         shutil.rmtree(old_dir, ignore_errors=True)
         replace_all([('%s/%s' % (E['dir'], old_ver), '%s/%s' % (E['dir'], ver)), ("version:'%s',dir:'%s/" % (old_ver, E['dir']), "version:'%s',dir:'%s/" % (ver, E['dir']))])
+    if old_core and old_core != new_core:
+        # the paths into the edition's core (the adapters' modules, the tests' samples, craft-docs' host.js): 2026-12-06,
+        # 0.13.0 named it "0.13", and the loaders that still asked for 0.12.1/ failed with 404s
+        replace_all([('apps/%s/%s/' % (app, old_core), 'apps/%s/%s/' % (app, new_core))])
     notes['title'] = '%s browser edition %s -> %s' % (E['name'], old_ver, ver)
     notes['links'].append(rel.get('html_url', ''))
     notes['new'] = {'commands added': sorted(new_cmds - old_cmds), 'commands removed': sorted(old_cmds - new_cmds),
@@ -303,7 +327,7 @@ def update_core(rev, log, notes):
         new_tp = (clone / 'THIRD_PARTY.md').read_text(errors='replace') if (clone / 'THIRD_PARTY.md').exists() else ''
         if sha_hex(old_lic) != sha_hex(new_lic):
             notes['blocked'].append('BimCraft\'s LICENSE file changed')
-        notes['blocked'] += lic_verdict(lic_tokens(old_tp), lic_tokens(new_tp))
+        notes['blocked'] += lic_verdict(lic_tokens(old_tp), lic_tokens(new_tp), notes)
         notes['licences'].append('BimCraft LICENSE %s' % ('unchanged' if sha_hex(old_lic) == sha_hex(new_lic) else 'CHANGED'))
         set_const('tools/bimcraft/roots.mjs', 'REV', rev, r"^(export const REV = ')[0-9a-f]+(')")
         olds = sri_map('bimcraft/' + old)

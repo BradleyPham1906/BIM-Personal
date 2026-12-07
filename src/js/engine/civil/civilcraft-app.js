@@ -36,10 +36,11 @@ function civilCraftAppUrl(protocol,base){
   if(p!=='http:'&&p!=='https:')return null;
   return String(base)+CIVIL_CRAFT_APP.dir+CIVIL_CRAFT_APP.page;
 }
-/* the address of CivilCraft's own module that writes its LandXML (the edition's core is assets/apps/civilcraft/<v>/) */
+/* the address of CivilCraft's own module that writes its LandXML (in the edition's core folder, named by the edition:
+   0.12.1 by its version, 0.13.0 by major.minor; tools/upstream_update.py keeps this path current) */
 function civilCraftAppAgentUrl(pageUrl){
   var u=String(pageUrl||'').split('?')[0].replace(/[^\/]*$/,'');
-  return u+'assets/apps/civilcraft/'+CIVIL_CRAFT_APP.version+'/civil-agent.js';
+  return u+'assets/apps/civilcraft/0.12.1/civil-agent.js';
 }
 /* a file name for what is sent: the project's name, .xml */
 function civilCraftAppName(stem){

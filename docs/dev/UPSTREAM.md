@@ -20,8 +20,8 @@ automatic. Every day `.github/workflows/upstream.yml`:
    removed, the licences read again, BimCraft's commands and add-ons compared.
 3. **Proves it.** The checks below, browser suites included, run in the same job.
 4. **Merges or stops.** The result is a pull request "Upstream: ..." whose body is the script's report. "ready" (every
-   check passed, no licence changed) is merged at once and Pages is redeployed. "blocked" (a licence appeared or
-   changed) or "failed" (a check failed) stays open: the owner decides on a licence; Claude fixes a failed adapter on
+   check passed, no licence changed) is merged at once and Pages is redeployed. "blocked" (a LICENSE changed, or a licence
+   the library rule does not allow appeared) or "failed" (a check failed) stays open: the owner decides on a licence; Claude fixes a failed adapter on
    that branch (the failing lines are in the report). New BimCraft commands are listed, not blocking: the audit's
    overlap gate (`docs/research/duplication-audit.md`) decides whether the app exposes them.
 5. **Reports.** The "Upstream updates" issue stays open while anything is behind, closed when all are current.
@@ -111,7 +111,7 @@ members through the new `model.js` and checks our profiles with the new `profile
 ## Checks for every update
 
 - `python3 tools/check_runtime.py`, `npm run check`, `npm test`, `python3 tools/build_app.py`.
-- The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase206_review_check.mjs`; BimCraft:
+- The browser suites of what the upstream runs: That Open: `tests/e2e/bim_phase334_ifc_check.mjs` (Import IFC; V334 removed Review's check); BimCraft:
   `bim_phase309_bimcraft_check.mjs`, `bim_phase327_handoff_check.mjs`, `bim_phase329_fixes_check.mjs`,
   `bim_phase331_building_tools_check.mjs`, `bim_phase332_design_gone_check.mjs`; CivilCraft: `bim_phase337_civilcraft_check.mjs`; CadCraft:
   `bim_phase338_cadcraft_check.mjs`; PartCraft: `bim_phase339_partcraft_check.mjs`; TakeoffCraft: `bim_phase341_takeoffcraft_check.mjs`; MarkupCraft: `bim_phase342_markupcraft_check.mjs`; ModelCraft: `bim_phase343_modelcraft_check.mjs`; DetailCraft: `bim_phase344_detailcraft_check.mjs`.
@@ -121,4 +121,15 @@ members through the new `model.js` and checks our profiles with the new `profile
 - When the CivilCraft suite fails on the ribbon's Civil tab, the likely cause is a renamed selector in its toolbar
   (`.cv-tools`, `.cv-tool-group`, `.cv-tool-row`, `[data-cmd]`): fix `civil/civilcraft-app.js`, never CivilCraft's files.
   CadCraft's is the same with `.cc-tools` (`cad/cadcraft-app.js`), PartCraft's with `.pc-tools` (`parts/partcraft-app.js`), TakeoffCraft's with `.tc-tools` and `data-act` or `data-tool` (`takeoff/takeoffcraft-app.js`), MarkupCraft's with `.mc-tools` the same way (`markup/markupcraft-app.js`), ModelCraft's with `.mc-tools` and `data-export` too (`model/modelcraft-app.js`), and DetailCraft's with `.dc-tools` and `data-act` (`detail/detailcraft-app.js`).
-- The licence of each upstream is read again: a change of licence stops the update until the owner decides.
+- The licence of each upstream is read again. A changed LICENSE file, or a licence the library rule does not allow
+  (`LIC_OK` in `tools/upstream_update.py`, CLAUDE.md's list), stops the update until the owner decides. A new licence
+  the rule already allows is listed in the report and does not stop it (2026-12-06: 0BSD, BSD-2-Clause and PSF-2.0
+  held all eight 0.13.0 editions).
+- An edition's core folder, `assets/apps/<app>/<name>/`, is named by the edition: 0.12.1 used the full version, 0.13.0
+  uses major.minor (`0.13`). Never build that path from the version: write it out (`apps/<app>/<name>/`, as
+  `craft-docs.js`, `modelcraft-app.js`, `detailcraft-app.js`, `civilcraft-app.js` do) and the updater rewrites it when
+  the folder is renamed; unit tests read it from the folder (`fs.readdirSync`).
+- These browser checks also run on main whenever the app changes (`.github/workflows/upstream-checks.yml`), so a
+  change that breaks them opens the issue "Upstream checks failing on main" the day it lands, not at the next release.
+  A phase that renames a ribbon tab or moves a panel updates these checks with it; they find a tab by its
+  `data-ribtab` id, not its label.

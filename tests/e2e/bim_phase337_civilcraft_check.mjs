@@ -41,9 +41,10 @@ const fr0 = () => page.evaluate(() => { const f = document.querySelector('.a3d-c
 const imp = await page.evaluate((t) => { const r = window.__a3dLandXmlImport(t, 'ground.xml'); return { surfaces: (r.surfaces || []).length, err: r.error || '' }; }, xml);
 ck(imp.surfaces === 1, 'the site has a ground surface (' + JSON.stringify(imp) + ')');
 
-const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.textContent));
+const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
+const tabLabel = await page.evaluate(() => (document.querySelector('#a3d-ribbon [data-ribtab="civil"]') || {}).textContent);
 const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="civilcraft"]')).display);
-ck(tabs0.indexOf('Civil') > tabs0.indexOf('Structure') && tabs0.indexOf('Structure') > 0 && rail === 'none', 'Civil is a tab of the ribbon after Architecture and Structure, not a rail button (' + tabs0.join(', ') + ')');
+ck(tabs0.indexOf('civil') > tabs0.indexOf('struct') && tabs0.indexOf('struct') > tabs0.indexOf('arch') && tabs0.indexOf('arch') >= 0 && tabLabel === 'Site' && rail === 'none', 'Site is a tab of the ribbon (civil, V349c) after arch and struct, not a rail button (' + tabs0.join(', ') + ')');
 await page.click('#a3d-ribbon [data-ribtab="civil"]');
 await page.waitForFunction(() => window.__a3dCivilCraft.state().ready, null, { timeout: 90000 });
 await page.waitForFunction(() => { const f = document.querySelector('.a3d-cca iframe'); const t = f && f.contentWindow.civilcraft && f.contentWindow.civilcraft.project.state.surface.tin; return t && t.pts.length === 25; }, null, { timeout: 30000 }).catch(() => {});
@@ -58,11 +59,11 @@ const rib = await page.evaluate(() => ({ on: document.querySelector('#a3d-ribbon
   bar: getComputedStyle(document.querySelector('.a3d-cca .a3d-cca-web')).display,
   own: getComputedStyle(document.querySelector('.a3d-cca iframe').contentDocument.querySelector('.cv-tools')).display,
   left: document.getElementById('a3d-shell').classList.contains('collapsed'),
-  gap: Math.round(document.querySelector('.a3d-cca').getBoundingClientRect().left - document.getElementById('a3d-rail').getBoundingClientRect().right),
+  gap: Math.round(Math.abs(document.querySelector('.a3d-cca').getBoundingClientRect().left - document.getElementById('a3d-canvas').parentElement.getBoundingClientRect().left)),   // flush with the view, beside the open left panel (V349d)
   cut: (document.querySelector('#a3d-ribbon [data-ribciv="cut"]') || {}).textContent }));
 const cmds = await fr().evaluate(() => [...new Set([...document.querySelectorAll('.cv-tools [data-cmd]')].map((b) => b.getAttribute('data-cmd')))].length);   // each at least once (its groups added at run time, Landscape and Power lines, too)
-ck(rib.on && ['File', 'Edit', 'View', 'Export', 'Surface', 'Design', 'GIS'].every((g) => rib.panels.includes(g)) && rib.tools >= cmds && rib.icons >= 25 && rib.moves === 'send,bring,help,settings' && rib.bar === 'none' && rib.own === 'none' && rib.left && rib.gap < 4 && rib.cut === 'Cut',
-  'the Civil tab is CivilCraft\'s own toolbar, every tool of it (' + cmds + '), with its icons; its own toolbar and the app\'s left panel give way (' + JSON.stringify(rib) + ')');
+ck(rib.on && ['File', 'Edit', 'View', 'Export', 'Surface', 'Design', 'GIS'].every((g) => rib.panels.includes(g)) && rib.tools >= cmds && rib.icons >= 25 && rib.moves === 'send,bring,help,settings' && rib.bar === 'none' && rib.own === 'none' && !rib.left && rib.gap < 4 && rib.cut === 'Cut',
+  'the Civil tab is CivilCraft\'s own toolbar, every tool of it (' + cmds + '), with its icons; its own toolbar gives way and the app\'s left panel holds its panels (V349d) (' + JSON.stringify(rib) + ')');
 const pressed = await page.evaluate(() => { document.querySelector('#a3d-ribbon [data-ribciv="pad"]').click(); return new Promise((r) => setTimeout(() => r({ tool: document.querySelector('.a3d-cca iframe').contentWindow.civilcraft.tool, on: document.querySelector('#a3d-ribbon [data-ribciv="pad"]').classList.contains('on') }), 300)); });
 ck(pressed.tool === 'pad' && pressed.on, 'a tool on the ribbon (Pad) is CivilCraft\'s, shown in use (' + JSON.stringify(pressed) + ')');
 await fr().evaluate(() => window.civilcraft.setTool && window.civilcraft.setTool('select'));

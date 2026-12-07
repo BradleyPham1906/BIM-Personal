@@ -37,9 +37,10 @@ ck(n0 === 2, 'our model has a drawing: 2 objects (' + n0 + ')');
 const fr = () => page.frames().find((x) => /cadcraft-app\/[0-9.]+\//.test(x.url()));
 const cadN = () => page.evaluate(() => { const f = document.querySelector('.a3d-kca iframe'), d = f && f.contentWindow.cadcraft && f.contentWindow.cadcraft.doc; return d ? d.model.size : -1; });
 
-const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.textContent));
+const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
+const tabLabel = await page.evaluate(() => (document.querySelector('#a3d-ribbon [data-ribtab="cad"]') || {}).textContent);
 const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="cadcraft"]')).display);
-ck(tabs0.indexOf('CAD') > tabs0.indexOf('Civil') && tabs0.indexOf('Civil') > 0 && rail === 'none', 'CAD is a tab of the ribbon after Civil, not a rail button (' + tabs0.join(', ') + ')');
+ck(tabs0.indexOf('cad') > tabs0.indexOf('civil') && tabs0.indexOf('civil') > 0 && tabLabel === '2D drawing' && rail === 'none', '2D drawing is a tab of the ribbon (cad, V349c) after civil, not a rail button (' + tabs0.join(', ') + ')');
 await page.click('#a3d-ribbon [data-ribtab="cad"]');
 await page.waitForFunction(() => window.__a3dCadCraft.state().ready, null, { timeout: 90000 });
 await page.waitForFunction(() => window.__a3dCadCraft.state().base, null, { timeout: 30000 }).catch(() => {});
@@ -56,8 +57,8 @@ const rib = await page.evaluate(() => ({ on: document.querySelector('#a3d-ribbon
   left: document.getElementById('a3d-shell').classList.contains('collapsed') }));
 const cmds = await fr().evaluate(() => new Set([...document.querySelectorAll('.cc-tools .cc-tool-group [data-cmd]')].map((b) => b.getAttribute('data-cmd'))).size);
 ck(rib.on && ['File', 'Edit', 'View', 'Draw', 'Modify', 'Annotate', 'Blocks', 'Sheets'].every((g) => rib.panels.includes(g)) && rib.tools >= cmds && rib.icons >= 40 &&
-  rib.moves === 'send,bring,help,settings' && rib.bar === 'none' && rib.own === 'none' && rib.left,
-  'the CAD tab is CadCraft\'s own toolbar, every tool of it (' + cmds + '), with its icons; its own toolbar and the app\'s left panel give way (' + JSON.stringify(rib) + ')');
+  rib.moves === 'send,bring,help,settings' && rib.bar === 'none' && rib.own === 'none' && !rib.left,
+  'the CAD tab is CadCraft\'s own toolbar, every tool of it (' + cmds + '), with its icons; its own toolbar gives way and the app\'s left panel holds its panels (V349d) (' + JSON.stringify(rib) + ')');
 const pressed = await page.evaluate(() => { document.querySelector('#a3d-ribbon [data-ribcad="LINE"]').click();
   return new Promise((r) => setTimeout(() => { const d = document.querySelector('.a3d-kca iframe').contentWindow; r({ running: !!d.cadcraft.engine.running, prompt: (d.document.querySelector('.cc-prompt') || {}).textContent || '' }); }, 400)); });
 ck(pressed.running && /point/i.test(pressed.prompt), 'a tool on the ribbon (Line) runs in CadCraft (' + JSON.stringify(pressed) + ')');

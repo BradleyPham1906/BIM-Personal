@@ -45,9 +45,10 @@ await page.waitForTimeout(600);
 const fr = () => page.frames().find((x) => /takeoffcraft-app\/[0-9.]+\//.test(x.url()));
 const rows = () => page.evaluate(() => Object.fromEntries(window.__a3dTakeoffCraft.rows().map((r) => [r.name, r.qty])));
 
-const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.textContent));
+const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
+const tabLabel = await page.evaluate(() => (document.querySelector('#a3d-ribbon [data-ribtab="takeoff"]') || {}).textContent);
 const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="takeoffcraft"]')).display);
-ck(tabs0.indexOf('Takeoff') > tabs0.indexOf('Parts') && tabs0.indexOf('Parts') > 0 && rail === 'none', 'Takeoff is a tab of the ribbon after Parts, not a rail button (' + tabs0.join(', ') + ')');
+ck(tabs0.indexOf('takeoff') > tabs0.indexOf('parts') && tabs0.indexOf('parts') > 0 && tabLabel === 'Quantities' && rail === 'none', 'Quantities is a tab of the ribbon (takeoff, V349c) after parts, not a rail button (' + tabs0.join(', ') + ')');
 const t0 = Date.now();
 await page.click('#a3d-ribbon [data-ribtab="takeoff"]');
 await page.waitForFunction(() => window.__a3dTakeoffCraft.state().ready, null, { timeout: 90000 });
@@ -69,8 +70,8 @@ const rib = await page.evaluate(() => ({ on: document.querySelector('#a3d-ribbon
   own: getComputedStyle(document.querySelector('.a3d-tca iframe').contentDocument.querySelector('.tc-tools')).display,
   left: document.getElementById('a3d-shell').classList.contains('collapsed') }));
 ck(rib.on && ['File', 'Edit', 'Export'].every((g) => rib.panels.includes(g)) && rib.tools >= 25 && rib.icons >= 15 &&
-  rib.moves === 'send,help,settings' && rib.bar === 'none' && rib.own === 'none' && rib.left,
-  'the Takeoff tab is TakeoffCraft\'s own toolbar with its icons; its own toolbar and the app\'s left panel give way (' + JSON.stringify(rib) + ')');
+  rib.moves === 'send,help,settings' && rib.bar === 'none' && rib.own === 'none' && !rib.left,
+  'the Takeoff tab is TakeoffCraft\'s own toolbar with its icons; its own toolbar gives way and the app\'s left panel holds its panels (V349d) (' + JSON.stringify(rib) + ')');
 // a plan to take off: TakeoffCraft's own sample sheet, opened by its own Open (a count needs a plan)
 const plan = await fr().evaluate(async () => { const r = await fetch(new URL('assets/apps/takeoffcraft/0.12.1/samples/kitchen-plan-sheet.pdf', location.href));
   const f = new File([await r.arrayBuffer()], 'kitchen-plan-sheet.pdf', { type: 'application/pdf' }); await window.takeoffcraft.openFiles([f]);
