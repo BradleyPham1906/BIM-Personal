@@ -24,12 +24,12 @@ PROVENANCE.md, THIRD_PARTY.md and TRADEMARKS.md stay as released: the credit Apa
 import argparse, hashlib, io, json, pathlib, re, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-VERSION = '0.12.1'
-TAG = 'bimcraft-v0.12.1'
-ZIP_NAME = 'bimcraft-browser-edition-v0.12.1.zip'
+VERSION = '0.13.0'
+TAG = 'bimcraft-v0.13.0'
+ZIP_NAME = 'bimcraft-browser-edition-v0.13.0.zip'
 ZIP_URL = 'https://github.com/getcadcraft/bimcraft/releases/download/%s/%s' % (TAG, ZIP_NAME)
-ZIP_SHA256 = '2ecf2998aa76cc8307d72bb4a4f73646fe48eb589b0c615a0dede1359d72aedb'
-TOP = 'bimcraft-browser-edition-v0.12.1/'
+ZIP_SHA256 = '7c1d80cc3010719fd175b3dd904b57dc5a02f4d34496b41b561a55a8191ff6d2'
+TOP = 'bimcraft-browser-edition-v0.13.0/'
 OUT = ROOT / 'runtime' / 'bimcraft-app' / VERSION
 KEEP_LANGS = {'en'}
 BRAND = 'World BIM Platform'
