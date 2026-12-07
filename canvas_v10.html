@@ -43241,7 +43241,7 @@ function bimCraftAppPanelsOff(){
    research-v336-gaps.md decision 2): CivilCraft is the block for civil design (alignments, profiles, corridors, grading,
    pipe and utility networks, survey adjustment, GIS, coordinate systems, parking, ponds, earthwork) in a domain of its
    own, "civil"; the app's own site analysis stays the app's. Its browser edition 0.12.1 is committed, English only and
-   under the app's name (runtime/civilcraft-app/0.12.1, tools/civilcraft/copy_edition.py), and opened here in a frame on
+   under the app's name (runtime/civilcraft-app/0.13.0, tools/civilcraft/copy_edition.py), and opened here in a frame on
    the app's own origin.
    - Send the site's ground: the project's terrain surfaces as LandXML (terrain/breaklines.js bimLandXmlDoc), opened in
      CivilCraft by its own openText (it accepts no handoff: its manifest takes "live" only).
@@ -43250,8 +43250,8 @@ function bimCraftAppPanelsOff(){
    - A mode of the left rail, beside BIM: its tab shows CivilCraft, any other tab hides it and keeps its session.
    Over http(s) only, as BIM: ES modules and import maps. research: docs/research/research-civilcraft.md,
    experiments/v337-civilcraft. */
-var CIVIL_CRAFT_APP={version:'0.12.1',dir:'civilcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/civilcraft-app/0.12.1/index.html'};
+var CIVIL_CRAFT_APP={version:'0.13.0',dir:'civilcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/civilcraft-app/0.13.0/index.html'};
 var A3D_CCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true,groundSig:'',egSig:'',civSig:'',busy:null};
 
 /* ---- pure helpers (tests/unit/civilcraft-app.test.mjs) ---- */
@@ -43265,7 +43265,7 @@ function civilCraftAppUrl(protocol,base){
    0.12.1 by its version, 0.13.0 by major.minor; tools/upstream_update.py keeps this path current) */
 function civilCraftAppAgentUrl(pageUrl){
   var u=String(pageUrl||'').split('?')[0].replace(/[^\/]*$/,'');
-  return u+'assets/apps/civilcraft/0.12.1/civil-agent.js';
+  return u+'assets/apps/civilcraft/0.13/civil-agent.js';
 }
 /* a file name for what is sent: the project's name, .xml */
 function civilCraftAppName(stem){
@@ -45377,7 +45377,7 @@ function bimCraftDocsFromFile(map){
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
 /* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
    so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
-var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.12.1/',cadcraft:'apps/cadcraft/0.12.1/',partcraft:'apps/partcraft/0.12.1/',takeoffcraft:'apps/takeoffcraft/0.12.1/',markupcraft:'apps/markupcraft/0.12.1/',modelcraft:'apps/modelcraft/0.12.1/',detailcraft:'apps/detailcraft/0.12.1/'};
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.12.1/',partcraft:'apps/partcraft/0.12.1/',takeoffcraft:'apps/takeoffcraft/0.12.1/',markupcraft:'apps/markupcraft/0.12.1/',modelcraft:'apps/modelcraft/0.12.1/',detailcraft:'apps/detailcraft/0.12.1/'};
 function bimCraftDocHost(w,app){
   var core=A3D_CRAFT_CORE[app],url,imp;
   if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
@@ -80475,6 +80475,7 @@ var HUB_CRAFT_TOOLS=[
   ["civil", "Edit", "cmd:delete", "Delete", "Delete"],
   ["civil", "Edit", "cmd:select-all", "Select all points", "Select all points"],
   ["civil", "Edit", "cmd:select-none", "Select none", "Select none"],
+  ["civil", "Edit", "cmd:my-objects", "My objects", "My objects"],
   ["civil", "View", "cmd:select", "Select", "Select and move (V or Esc); Shift+click or Shift+drag a box adds survey points"],
   ["civil", "View", "cmd:fit", "Fit", "Show everything (F)"],
   ["civil", "View", "cmd:view3d", "3D", "Show the site in 3D: surfaces, alignments, corridors, pipes; export GLB or OBJ (D)"],
@@ -80496,6 +80497,17 @@ var HUB_CRAFT_TOOLS=[
   ["civil", "Surface", "cmd:gis-table", "Attribute table", "Attribute table: sort, filter, select, edit and calculate the values of a GIS layer"],
   ["civil", "Surface", "cmd:scan-start", "Scan…", "Bring in a sheet from a scanner, a photo or a PDF (a plat, survey, grading plan or sketch), place it to scale or on known coordinates and convert it into a drawing"],
   ["civil", "Surface", "cmd:feature", "Feature line", "Draw a feature line: a 3D line you grade vertex by vertex, used as a breakline or graded into the design (L)"],
+  ["civil", "Surface", "cmd:fl-trim", "Trim line", "Trim a feature line at another one. Pick the line, then the line to trim against, then the part to cut off."],
+  ["civil", "Surface", "cmd:fl-extend", "Extend line", "Extend a feature line to another one. Pick the line, then the line to extend it to."],
+  ["civil", "Surface", "cmd:fl-break", "Break line", "Break a feature line in two at a place you pick, or open a closed line there."],
+  ["civil", "Surface", "cmd:fl-join", "Join lines", "Join a feature line to another one that ends where it ends. Pick the first line, then the line to join to."],
+  ["civil", "Surface", "cmd:fl-reverse", "Reverse line", "Turn a feature line round: its first vertex becomes its last."],
+  ["civil", "Surface", "cmd:fl-terrain", "Add to terrain", "Add feature lines to a terrain, or start a new terrain from them. Click each line, Enter when done."],
+  ["civil", "Surface", "cmd:fl-group", "Add to feature group", "Add feature lines to a feature group, or start a new group from them. Click each line, Enter when done."],
+  ["civil", "Surface", "cmd:fl-offset", "Stepped offset", "Make a copy of feature lines at a distance, with the elevations stepped by a rise or at a slope. Click each line, Enter when done."],
+  ["civil", "Surface", "cmd:fl-slope", "Slope to surface", "Run a slope from feature lines down or up to a surface (a daylight line or area). Click each line, Enter when done."],
+  ["civil", "Surface", "cmd:fl-long", "Longitudinal feature", "Make an offset line whose distance and elevations change along a feature line."],
+  ["civil", "Surface", "cmd:fl-team", "Team lines", "Share a feature line with your team, send changes, get the team's version, or place the team's lines."],
   ["civil", "Surface", "cmd:design-point", "Design point", "Place design points on the plan: they snap, take an elevation from the snap or the ground (or typed), and are numbered from the design range"],
   ["civil", "Surface", "cmd:point-groups", "Point groups…", "Named groups of points by description, number, source and elevation, for reports, exports and bulk edits"],
   ["civil", "Surface", "cmd:sections", "Sections", "Show or hide the cross sections along an alignment: ground, design, cut and fill, end-area volumes (X)"],
@@ -80507,6 +80519,9 @@ var HUB_CRAFT_TOOLS=[
   ["civil", "Surface", "cmd:corridor-templates", "Corridor templates", "Make and reuse corridor templates: pavement, curbs, walks, walls, ditches and end conditions"],
   ["civil", "Surface", "cmd:terrain-templates", "Terrain templates", "Drape layered materials (topsoil, pavement, base) on a terrain inside a plan shape"],
   ["civil", "Surface", "cmd:terrains", "Terrains…", "Proposed terrains built from feature lines: make them, add and remove lines and points, set boundaries"],
+  ["civil", "Surface", "cmd:feature-groups", "Feature groups…", "Feature groups: design objects made of feature lines and points that grade as one object, like a pad"],
+  ["civil", "Surface", "cmd:corridors", "Corridors…", "Corridors: each corridor under its alignment, with its own name and stations, and alignments referenced from another project file"],
+  ["civil", "Surface", "cmd:offset-alignment", "Offset alignment…", "Offset alignment: a line linked to a parent alignment by station and offset in plan, and by station and cross slope or elevation in profile"],
   ["civil", "Surface", "cmd:surface-merge", "Merge and clip", "Say which design object is on top where two overlap, and cut objects to a shape with clip boundaries"],
   ["civil", "Surface", "cmd:water", "Water mains…", "Pressure networks: junctions, reservoirs, tanks, pipes, pumps and valves. Heads, pressures and flows, fire flow, a day of demand. A calculation aid."],
   ["civil", "Surface", "cmd:issues", "Issues (BCF)…", "Pin issues to the plan, a station, a surface point or a pipe, and exchange them as BCF next to the LandXML file"],
@@ -80518,6 +80533,7 @@ var HUB_CRAFT_TOOLS=[
   ["civil", "Surface", "cmd:eg-earthwork", "Earthwork balancer…", "Find the pad level that balances cut and fill, and how the dirt moves"],
   ["civil", "Surface", "cmd:eg-route", "Best route…", "Least-cost route across the terrain within a grade and curve limit"],
   ["civil", "Surface", "cmd:section-lines", "Saved section lines…", "Open, rename or remove the free-section lines saved in this project"],
+  ["civil", "Surface", "cmd:sample-lines", "Sample lines…", "Sample lines: pick an alignment, then set its interval, widths and extra stations, and make cross sections"],
   ["civil", "Surface", "cmd:mass-options", "Massing options from World BIM Platform…", "Open the massing options World BIM Platform saved from a room program and fit one on a parcel"],
   ["civil", "Surface", "cmd:solar", "Solar arrays…", "Lay ground-mounted solar tables on the terrain, with rows spaced for the ground they stand on"],
   ["civil", "Surface", "cmd:eg-pond", "Detention ponds…", "Size a pond: runoff, storage, outlets and routing"],

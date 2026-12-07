@@ -16,7 +16,7 @@ import { hubEmit } from '../hub/hub.js';
    research-v336-gaps.md decision 2): CivilCraft is the block for civil design (alignments, profiles, corridors, grading,
    pipe and utility networks, survey adjustment, GIS, coordinate systems, parking, ponds, earthwork) in a domain of its
    own, "civil"; the app's own site analysis stays the app's. Its browser edition 0.12.1 is committed, English only and
-   under the app's name (runtime/civilcraft-app/0.12.1, tools/civilcraft/copy_edition.py), and opened here in a frame on
+   under the app's name (runtime/civilcraft-app/0.13.0, tools/civilcraft/copy_edition.py), and opened here in a frame on
    the app's own origin.
    - Send the site's ground: the project's terrain surfaces as LandXML (terrain/breaklines.js bimLandXmlDoc), opened in
      CivilCraft by its own openText (it accepts no handoff: its manifest takes "live" only).
@@ -25,8 +25,8 @@ import { hubEmit } from '../hub/hub.js';
    - A mode of the left rail, beside BIM: its tab shows CivilCraft, any other tab hides it and keeps its session.
    Over http(s) only, as BIM: ES modules and import maps. research: docs/research/research-civilcraft.md,
    experiments/v337-civilcraft. */
-var CIVIL_CRAFT_APP={version:'0.12.1',dir:'civilcraft-app/0.12.1/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/civilcraft-app/0.12.1/index.html'};
+var CIVIL_CRAFT_APP={version:'0.13.0',dir:'civilcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/civilcraft-app/0.13.0/index.html'};
 var A3D_CCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true,groundSig:'',egSig:'',civSig:'',busy:null};
 
 /* ---- pure helpers (tests/unit/civilcraft-app.test.mjs) ---- */
@@ -40,7 +40,7 @@ function civilCraftAppUrl(protocol,base){
    0.12.1 by its version, 0.13.0 by major.minor; tools/upstream_update.py keeps this path current) */
 function civilCraftAppAgentUrl(pageUrl){
   var u=String(pageUrl||'').split('?')[0].replace(/[^\/]*$/,'');
-  return u+'assets/apps/civilcraft/0.12.1/civil-agent.js';
+  return u+'assets/apps/civilcraft/0.13/civil-agent.js';
 }
 /* a file name for what is sent: the project's name, .xml */
 function civilCraftAppName(stem){
