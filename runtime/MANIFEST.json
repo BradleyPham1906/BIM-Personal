@@ -284,14 +284,6 @@
    "licence": "as listed in it"
   },
   {
-   "path": "markupcraft-app/0.12.1/FILES.json",
-   "bytes": 97928,
-   "sha256": "d8c71e67d13a7a142d263e23f5246c09431be69d3f8949adbd76972435163e08",
-   "tree": "markupcraft-app/0.12.1",
-   "from": "https://github.com/getcadcraft/markupcraft/releases/download/markupcraft-v0.12.1/markupcraft-browser-edition-v0.12.1.zip (SHA-256 c766ce9ce32111b10d2f4098760416ebbe06f95d923c75540c5d7f63ae97e00b), English only (its OCR data too: eng of tessdata_fast 4.1.0, research-eight-apps.md D2), under the app's name and look (V310), copied by tools/markupcraft/copy_edition.py; its FILES.json pins each of its 790 files",
-   "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "modelcraft-app/0.12.1/FILES.json",
    "bytes": 201739,
    "sha256": "195e997dc483c3532afe8564ba9c1cbe191c640d2d07a6460ae6f761d57d0af3",
@@ -388,6 +380,14 @@
    "tree": "takeoffcraft-app/0.13.0",
    "from": "https://github.com/getcadcraft/takeoffcraft/releases/download/takeoffcraft-v0.13.0/takeoffcraft-browser-edition-v0.13.0.zip (SHA-256 56123aa3d565a53a26d17065d3d48bd98580da014dd765ba49e6dd5066847c02), English only, under the app's name and look (V310), copied by tools/takeoffcraft/copy_edition.py; its FILES.json pins each of its 1,388 files",
    "licence": "Apache-2.0 (TakeoffCraft); its libraries under MIT, ISC, Apache-2.0 and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
+  },
+  {
+   "path": "markupcraft-app/0.13.0/FILES.json",
+   "bytes": 157899,
+   "sha256": "0fa1314a52b8ae0e4a60a4021535c34c70f62ca3f46ea83eae35848aecd82007",
+   "tree": "markupcraft-app/0.13.0",
+   "from": "https://github.com/getcadcraft/markupcraft/releases/download/markupcraft-v0.13.0/markupcraft-browser-edition-v0.13.0.zip (SHA-256 bb6300f331c1c6b31ab968d7256400e84b393e0c07d6b0317fd4c5b5de701255), English only, under the app's name and look (V310), copied by tools/markupcraft/copy_edition.py; its FILES.json pins each of its 1,247 files",
+   "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",
