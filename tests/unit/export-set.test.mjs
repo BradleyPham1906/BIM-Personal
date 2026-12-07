@@ -45,7 +45,8 @@ test('every format asked for is in the set, and each sister app\'s export is a c
   assert.deepEqual([...new Set(E.BIM_XSET.map((r) => r.fmt))].sort(), ['BCF', 'DWG', 'DXF', 'IFC', 'PDF', 'STEP', 'XLSX']);
   E.BIM_XSET.filter((r) => r.sel).forEach((r) => {
     const app = { detail: 'detailcraft', markup: 'markupcraft', takeoff: 'takeoffcraft', parts: 'partcraft' }[r.by];
-    const page = fs.readFileSync(new URL('../../runtime/' + app + '-app/0.12.1/index.html', import.meta.url), 'utf8');
+    const dir = new URL('../../runtime/' + app + '-app/', import.meta.url);   // the edition pinned now, whatever its version (each updates on its own)
+    const page = fs.readFileSync(new URL(fs.readdirSync(dir).filter((x) => /^\d/.test(x)).sort().pop() + '/index.html', dir), 'utf8');
     const [kind, val] = Array.isArray(r.sel) ? r.sel[1].split(':') : /\[data-([a-z]+)="([^"]+)"\]/.exec(r.sel).slice(1);
     assert.ok(page.includes('data-' + kind + '="' + val + '"'), r.id + ': ' + kind + '=' + val);
     if (Array.isArray(r.sel)) assert.ok(E.hubCraftToolSel(r.sel[0], r.sel[1]), r.id);
