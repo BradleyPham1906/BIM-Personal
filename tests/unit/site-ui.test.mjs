@@ -1,11 +1,9 @@
 // V202 part B, the Site and Map interface (docs/work-orders/v202/SPEC.md, part B).
-// The pure functions of WO-12 to WO-14, in src/js/engine/map/site-ui.js.
-//
-//   node --test docs/work-orders/v202/v202-ui.test.mjs
-//   node --test --test-name-pattern="WO-12" docs/work-orders/v202/v202-ui.test.mjs
+// The pure functions of WO-12 to WO-14, in src/js/engine/map/site-ui.js; moved here 2026-12-08 with
+// the audit's cases off the examples at the end.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadEngine } from '../../../tests/unit/helpers/engine.mjs';
+import { loadEngine } from './helpers/engine.mjs';
 
 const F = loadEngine();
 const KINDS = ['buildings', 'roads', 'water', 'green', 'trees', 'rail', 'airports', 'power', 'landuse', 'terrain'];
@@ -32,7 +30,7 @@ test('WO-12 the sources and the sentences', () => {
     assert.ok(x.say.length > 10 && x.say.length <= 90, x.kind + ': ' + x.say);
     assert.ok(!/[\u{1F300}-\u{1FAFF}]/u.test(x.say), 'no emojis');
     assert.equal(x.count, null);
-    assert.equal(x.source, x.kind === 'terrain' ? 'AWS Terrain Tiles (Terrarium)' : 'OpenStreetMap');
+    assert.equal(x.source, x.kind === 'terrain' ? 'USGS 3DEP (United States), AWS Terrain Tiles (Terrarium) elsewhere' : 'OpenStreetMap');
   }
 });
 test('WO-12 a kind without a label is left out; bad input gives []', () => {
@@ -113,4 +111,33 @@ test('WO-14 true north turns the needle; letters in between; angles kept in 0 to
   assert.equal(c.letter, 'N');
   assert.equal(F.bimCompass(NaN, 0), null);
   assert.equal(F.bimCompass(0, NaN), null);
+});
+
+// ---- the audit, 2026-12-08: cases off the examples ----
+test('audit: a card says the spec\'s sentence, and only the kinds asked come back', () => {
+  const c = F.bimCtxCards(['water', 'buildings'], LABELS, { kinds: { buildings: true, roads: true } }, { water: 3 });
+  assert.deepEqual(c.map((x) => x.kind), ['water', 'buildings']);
+  assert.equal(c[0].say, 'Rivers, lakes and the sea');
+  assert.equal(c[1].say, 'Footprints raised to their height, with roofs where tagged');
+  assert.equal(c[0].count, 3);
+});
+test('audit: a height is its own number, whatever its source', () => {
+  const h = (v, from) => rows(F.bimPlaceFacts({ kind: 'buildings', height: v, heightFrom: from, tags: {} }, 'B')).Height;
+  assert.equal(h(52.437, 'city'), '52.44 m (measured)');
+  assert.equal(h(12, 'levels'), '12 m (storeys x 3 m)');
+  assert.equal(h(9, 'assumed'), '9 m (assumed)');
+});
+test('audit: a road is a Road, a railway a Railway; only a bridge or a tunnel says so', () => {
+  assert.equal(F.bimPlaceFacts({ kind: 'roads', tags: { highway: 'residential' } }, 'x').kind, 'Road');
+  assert.equal(F.bimPlaceFacts({ kind: 'rail', tags: { railway: 'rail' } }, 'x').kind, 'Railway');
+  assert.equal(F.bimPlaceFacts({ kind: 'water', tags: {} }, 'x').kind, 'Water');
+  assert.equal(F.bimPlaceFacts({ kind: 'what', tags: {} }, 'x').kind, 'Context');
+  const r = rows(F.bimPlaceFacts({ kind: 'green', tags: { leisure: 'park', 'addr:street': 'Penn Square' } }, 'x'));
+  assert.equal(r.Use, 'park'); assert.equal(r.Address, 'Penn Square');
+  assert.equal(rows(F.bimPlaceFacts({ kind: 'roads', deck: 7, tags: {} }, 'x')).Deck, undefined, 'a deck only on a bridge');
+});
+test('audit: the compass refuses what is not a finite number', () => {
+  assert.equal(F.bimCompass(Infinity, 0), null);
+  assert.equal(F.bimCompass(null, 0), null);
+  assert.equal(F.bimCompass(0, '12'), null);
 });

@@ -84,3 +84,11 @@ write `unknown`; do not infer it from the final green gate.
 | 2026-12-04 | unknown | v304 WO-10 | A | unknown | unknown | 0 | no |
 | 2026-12-04 | unknown | v304 WO-11 | A | unknown | unknown | 0 | no |
 | 2026-12-04 | unknown | v304 WO-12 | A | unknown | unknown | 0 | no |
+| 2026-12-08 | unknown | v202 WO-01 | A | unknown | unknown | 0 | no |
+| 2026-12-08 | unknown | v202 WO-02 | A | unknown | unknown | 1 | no |
+| 2026-12-08 | unknown | v202 WO-03 | A | unknown | unknown | 1 | no |
+| 2026-12-08 | unknown | v202 WO-04 | A | unknown | unknown | 0 | no |
+| 2026-12-08 | unknown | v202 WO-05 | A | unknown | unknown | 0 | no |
+| 2026-12-08 | unknown | v202 WO-12 | A | unknown | unknown | 1 | no |
+| 2026-12-08 | unknown | v202 WO-13 | A | unknown | unknown | 1 | no |
+| 2026-12-08 | unknown | v202 WO-14 | A | unknown | unknown | 1 | no |

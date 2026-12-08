@@ -1,19 +1,12 @@
 // V202, site context C3: measured heights, ground and bridges (docs/work-orders/v202/SPEC.md).
-// The pure functions of WO-01 to WO-05, in src/js/engine/map/measured-context.js. Outside `npm test`
-// until WO-06 moves these into tests/unit/.
+// The pure functions of WO-01 to WO-05, in src/js/engine/map/measured-context.js, moved here by WO-06
+// (2026-12-08), with the audit's cases and the helpers of WO-07 to WO-09 at the end.
 //
-//   node --test docs/work-orders/v202/v202.test.mjs
-//   node --test --test-name-pattern="WO-01" docs/work-orders/v202/v202.test.mjs
-//
-// V202_IMPL=<path to an .mjs exporting the five functions> runs the same tests against another
-// implementation (Claude checked these tests that way against a reference, 2026-11-13).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { loadEngine } from '../../../tests/unit/helpers/engine.mjs';
+import { loadEngine } from './helpers/engine.mjs';
 
-const F = process.env.V202_IMPL ? await import(pathToFileURL(path.resolve(process.env.V202_IMPL)).href) : loadEngine();
+const F = loadEngine();
 const R = 6378137, D = Math.PI / 180;
 const mx = (lon) => R * lon * D, my = (lat) => R * Math.log(Math.tan(Math.PI / 4 + lat * D / 2));
 const lonOf = (x) => x / R / D, latOf = (y) => (2 * Math.atan(Math.exp(y / R)) - Math.PI / 2) / D;
@@ -174,4 +167,27 @@ test('WO-05 honours maxD, keeps the first on a tie, and is null when nothing is 
   assert.equal(F.bimNbiPick(LINE, [NB([40, 31])], 0), null, 'the default reach is 30 m');
   assert.equal(F.bimNbiPick(LINE, [NB([20, 3], { YEAR_BUILT_027: 1900 }), NB([80, -3], { YEAR_BUILT_027: 2000 })], 30).year, 1900);
   assert.equal(F.bimNbiPick(LINE, [], 30), null);
+});
+
+// ---- the audit, 2026-12-08 ----
+test('audit: an area at 0 degrees has an address; a fractional size has none', () => {
+  assert.ok(F.bimDep3Url({ w: 0, s: 0, e: 0.01, n: 0.01 }, 2, 2).indexOf('bbox=0.00,') > 0);
+  assert.equal(F.bimDep3Url({ w: 1, s: 1, e: 2, n: 2 }, 2.5, 2), null);
+  assert.equal(F.bimDep3Url({ w: 1, s: 1, e: 2, n: NaN }, 2, 2), null);
+});
+test('audit: the ground is interpolated in Web Mercator, as the grid rows are', () => {
+  // a 1 x 2 grid over 60 to 61 degrees north: rows are equal in Mercator y, not in latitude
+  const a = { w: 0, e: 1, s: 60, n: 61 }, g = { w: 1, h: 2, data: new Float32Array([10, 20]), a };
+  const yc = (my(61) + my(60)) / 2;   // half way in Mercator: the mean of the two pixel centres
+  assert.ok(Math.abs(F.bimDep3ElevAt(g, 0.5, latOf(yc)) - 15) < 1e-6);
+  assert.ok(Number.isNaN(F.bimDep3ElevAt(g, 0.5, 61.01)));
+});
+test('WO-07: the 3DEP grid for an area at a cell size', () => {
+  const z = F.bimDep3Size({ w: -75.17, e: -75.16, s: 39.95, n: 39.96 }, 5);
+  assert.equal(z.cols, Math.round(0.01 * 111320 * Math.cos(39.955 * D) / 5));
+  assert.equal(z.rows, Math.round(0.01 * 110574 / 5));
+  assert.equal(F.bimDep3Size({ w: 0, e: 10, s: 0, n: 10 }, 1).cols, 2000);
+});
+test('WO-09: a deck held level at the clearance, never closer than its thickness to the ground', () => {
+  assert.deepEqual(F.bimMcLevelDeck([0, 1, 9], 0.5, 5, 1), [6.5, 6.5, 10]);
 });
