@@ -1,4 +1,4 @@
-# V213 work orders: Generators: massing, parking, lots
+# V213 work orders: Generators: massing (parking and lots dropped)
 
 Spec: `SPEC.md` in this folder (part 5 has every function in full). Implementation target: local `main`.
 One task at a time, top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude.
@@ -38,33 +38,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [x] WO-03 [Cline] `bimGenStalls(needs)`
-
-- **It must:** SPEC 5 WO-03: needs [{qty, per, ratio}] (ratio stalls per 'per' of qty): ceil(sum of qty / per ratio - 1e-9), lines with per or qty not positive left out; 0 (never -0) when the sum is 0.
-- **May use:** nothing.
-- **Files:** `src/js/engine/site-tools/generators.js`, `docs/work-orders/v213/v213.test.mjs`
-- **Budget:** 16
-- **Test:** the cases named `WO-03 ...` in `docs/work-orders/v213/v213.test.mjs`. **Score:** 0.
-
----
-
-## [x] WO-04 [Cline] `bimGenParking(w, d, stall, aisle)`
-
-- **It must:** SPEC 5 WO-04: stall {w 2.6, d 5.5} and aisle 7.2 unless positive; perRow = floor(w / stall.w + 1e-9); a double module is 2 stall.d + aisle deep; doubleModules = floor(d / module + 1e-9); singleRows 1 when the rest is at least stall.d + aisle; stalls = perRow (2 doubleModules + singleRows).
-- **May use:** nothing.
-- **Files:** `src/js/engine/site-tools/generators.js`, `docs/work-orders/v213/v213.test.mjs`
-- **Budget:** 30
-- **Test:** the cases named `WO-04 ...` in `docs/work-orders/v213/v213.test.mjs`. **Score:** 0.
-
----
-
-## [x] WO-05 [Cline] `bimGenLots(frontage, target)`
-
-- **It must:** SPEC 5 WO-05: [] unless both positive; n = max(1, floor(frontage / target + 1e-9)) lots of frontage / n.
-- **May use:** nothing.
-- **Files:** `src/js/engine/site-tools/generators.js`, `docs/work-orders/v213/v213.test.mjs`
-- **Budget:** 20
-- **Test:** the cases named `WO-05 ...` in `docs/work-orders/v213/v213.test.mjs`. **Score:** 0.
+WO-03 to WO-05 (stalls, parking modules, lots) were dropped by the owner on 2026-12-08: CivilCraft's Parking lot does them. They are in git history.
 
 ---
 
