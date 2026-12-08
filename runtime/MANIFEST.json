@@ -305,27 +305,6 @@
    "licence": "Apache-2.0 (cc-dwg)"
   },
   {
-   "path": "bimcraft/ea3eec8a/LICENSE",
-   "bytes": 10174,
-   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
-   "from": "getcadcraft/bimcraft@ea3eec8a, LICENSE",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
-   "path": "bimcraft/ea3eec8a/NOTICE",
-   "bytes": 422,
-   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
-   "from": "getcadcraft/bimcraft@ea3eec8a, NOTICE",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
-   "path": "bimcraft/ea3eec8a/bim-craft.min.js",
-   "bytes": 2065400,
-   "sha256": "a4472e2ea5be35a6cda0169578ad7c8f1e978633e35da2963a40f8aa2057d36e",
-   "from": "getcadcraft/bimcraft@ea3eec8a app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
    "path": "bimcraft-app/0.13.0/FILES.json",
    "bytes": 499163,
    "sha256": "05e4391e4a7fe7826f74b7c63df1f2527fd8b0251421ffa824e3189f37b5fada",
@@ -388,6 +367,27 @@
    "tree": "detailcraft-app/0.13.0",
    "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.13.0/detailcraft-browser-edition-v0.13.0.zip (SHA-256 30f45c1ba5e15e48a604fb4c0f4d13cc35745d828f4771b32e95548572fab52f), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 1,200 files",
    "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
+  },
+  {
+   "path": "bimcraft/2dc21669/LICENSE",
+   "bytes": 10174,
+   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+   "from": "getcadcraft/bimcraft@2dc21669, LICENSE",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft/2dc21669/NOTICE",
+   "bytes": 422,
+   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
+   "from": "getcadcraft/bimcraft@2dc21669, NOTICE",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft/2dc21669/bim-craft.min.js",
+   "bytes": 2065400,
+   "sha256": "6342bc498ac8b9f26720a662166bbfce72cecee6279c9e8813143419c04af843",
+   "from": "getcadcraft/bimcraft@2dc21669 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
+   "licence": "Apache-2.0 (BimCraft)"
   }
  ],
  "three": "0.187.0",
@@ -397,5 +397,5 @@
  "occt": "1.2.1",
  "occtImport": "0.0.23",
  "thatopen": "3.6.0",
- "bimcraft": "ea3eec8a"
+ "bimcraft": "2dc21669"
 }
