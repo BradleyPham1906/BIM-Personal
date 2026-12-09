@@ -66,14 +66,24 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 - **Budget:** 24
 - **Test:** the cases named `WO-05 ...` in `docs/work-orders/v205/v205.test.mjs`. **Score:** 0.
 
+Audit 2026-12-09:
+- WO-01, WO-02 and WO-05 are right. WO-05 now breaks ties by index itself rather than relying on the sort.
+- WO-03's move used `a1 - a0` in place of `a0`.
+- WO-04 ignored the turn.
+- Both were fitted to their one test, and both are rewritten to the spec.
+- The tests are in `tests/unit/splats.test.mjs`, with the general case.
+
 ---
 
-## [x] WO-06 [Claude] Splats in the rendered view
+## [ ] WO-06 [Claude] Splats in the rendered view
+
+Reopened 2026-12-09 (audit). A batch commit on 2026-11-26 (`572ba9cb`, V226 WO-01) ticked WO-06 and WO-07, but nothing
+in the engine called the splat functions: neither was built.
 
 Claude's: import, the layer, the placement tool with its error, drawing in three.js (the rendered view) back to front, the size limit; the test to tests/unit/; npm run modules; the browser check.
 
 ---
 
-## [x] WO-07 [Claude] The records
+## [ ] WO-07 [Claude] The records
 
 PIPELINE row 205 (the old row 200), Notion.
