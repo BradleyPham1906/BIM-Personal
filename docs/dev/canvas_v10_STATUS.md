@@ -17355,3 +17355,12 @@ V323 8 of 8, `npm test` 552 of 552.
   in the key chain, `ui/touch-input.js`). Nothing is saved: it reads the model as it is.
 - Checks: `npm test` 729 of 729 (`interiors-views.test.mjs` moved from the work order, `interiors-views-model.test.mjs`
   new); `tests/e2e/bim_phase182_sightlines_check.mjs` 18 of 18.
+
+## Phase 191 (V191) - LOD-D roofs from LiDAR, the pure part; parked (2026-12-09)
+
+- Audit: WO-01 (Jacobi) and WO-03 (points in a ring) ok; WO-04's grid kept a cell while its corner, not its centre,
+  was before the maximum (one extra row and column on a ring whose size is not a whole number of cells): fixed to
+  the SPEC. WO-05 (height on a plane) was in the file but unticked. WO-02 (the least-squares plane) built by Claude.
+- WO-06 parked: its input, V190's classified clouds, was dropped for BimCraft's pointcloud addon (2026-12-05), and
+  BimCraft hands no points back. The queue's parked table says how to re-scope it.
+- Checks: `npm test` (the work-order tests moved to `tests/unit/roofs-lidar.test.mjs`).

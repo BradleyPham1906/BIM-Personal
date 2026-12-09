@@ -53557,6 +53557,26 @@ function bimRoofJacobi(A) {
   return { values: [a[0][0], a[1][1], a[2][2]], vectors: [[v[0][0],v[1][0],v[2][0]],[v[0][1],v[1][1],v[2][1]],[v[0][2],v[1][2],v[2][2]]] };
 }
 
+/* WO-02 bimRoofPlane(pts): the least-squares plane, its normal up, and the RMS of the points' distances to it */
+function bimRoofPlane(pts) {
+  if (!pts || pts.length < 3) return null;
+  var n = pts.length, c = [0, 0, 0], C = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], i, j, k, d, E, m, nv, r = 0;
+  for (i = 0; i < n; i++) for (k = 0; k < 3; k++) c[k] += pts[i][k] / n;
+  for (i = 0; i < n; i++) {
+    d = [pts[i][0] - c[0], pts[i][1] - c[1], pts[i][2] - c[2]];
+    for (j = 0; j < 3; j++) for (k = 0; k < 3; k++) C[j][k] += d[j] * d[k] / n;
+  }
+  E = bimRoofJacobi(C);
+  m = 0;
+  for (k = 1; k < 3; k++) if (E.values[k] < E.values[m]) m = k;
+  nv = E.vectors[m].slice();
+  var L = Math.sqrt(nv[0] * nv[0] + nv[1] * nv[1] + nv[2] * nv[2]) || 1;
+  for (k = 0; k < 3; k++) nv[k] /= L;
+  if (nv[2] < 0) for (k = 0; k < 3; k++) nv[k] = -nv[k];
+  for (i = 0; i < n; i++) { d = (pts[i][0] - c[0]) * nv[0] + (pts[i][1] - c[1]) * nv[1] + (pts[i][2] - c[2]) * nv[2]; r += d * d; }
+  return { c: c, n: nv, rms: Math.sqrt(r / n) };
+}
+
 /* WO-03 bimRoofInRing(pts, ring): points whose (x,y) is inside the ring (even-odd) */
 function bimRoofInRing(pts, ring) {
   var result = [];
@@ -53576,7 +53596,7 @@ function bimRoofCoverage(pts, ring, cell) {
   var cellMap = {};
   for (i = 0; i < pts.length; i++) cellMap[Math.floor((pts[i][0] - minX) / cell) + ',' + Math.floor((pts[i][1] - minY) / cell)] = true;
   var total = 0, covered = 0, gx = minX;
-  while (gx < maxX) { var gy = minY; while (gy < maxY) { var cxCenter = gx + cell / 2, cyCenter = gy + cell / 2, inside = false, j = ring.length - 1, k; for (k = 0; k < ring.length; k++) { var xi = ring[k][0], yi = ring[k][1], xj = ring[j][0], yj = ring[j][1]; if ((yi > cyCenter) !== (yj > cyCenter)) { var xint = (xj - xi) * (cyCenter - yi) / (yj - yi) + xi; if (cxCenter < xint) inside = !inside; } j = k; } if (inside) { total++; if (cellMap[Math.floor((cxCenter - minX) / cell) + ',' + Math.floor((cyCenter - minY) / cell)]) covered++; } gy += cell; } gx += cell; }
+  while (gx + cell / 2 < maxX) { var gy = minY; while (gy + cell / 2 < maxY) { var cxCenter = gx + cell / 2, cyCenter = gy + cell / 2, inside = false, j = ring.length - 1, k; for (k = 0; k < ring.length; k++) { var xi = ring[k][0], yi = ring[k][1], xj = ring[j][0], yj = ring[j][1]; if ((yi > cyCenter) !== (yj > cyCenter)) { var xint = (xj - xi) * (cyCenter - yi) / (yj - yi) + xi; if (cxCenter < xint) inside = !inside; } j = k; } if (inside) { total++; if (cellMap[Math.floor((cxCenter - minX) / cell) + ',' + Math.floor((cyCenter - minY) / cell)]) covered++; } gy += cell; } gx += cell; }
   return total === 0 ? 0 : covered / total;
 }
 
