@@ -17315,3 +17315,15 @@ V323 8 of 8, `npm test` 552 of 552.
   passed 2/2 with no console or page errors. One request at synthetic coordinates (0, 0) returned HTTP 200 with 104
   15-minute samples and 48 hourly samples. Notion was not synced: no authorized Notion connector was available.
 
+
+## Phase 205 (V205) - LOD-G, Gaussian splats as a backdrop (2026-12-09)
+
+- Audit of Cline's WO-01 to WO-05: WO-03's move and WO-04's turn fixed (they had been fitted to their tests), WO-05's
+  ties by index. WO-06 and WO-07 had been ticked by a batch commit without being built; reopened and built.
+- WO-06: `render/splat-layer.js` (the record in `A3D.splats`, saved and in undo; the bytes in IndexedDB under
+  `splat:<id>`; the layer Splat backdrop; Properties, View: Place, Upside down, Remove; the four-click placement tool),
+  `render/splat-draw.js` (antimatter15's method, MIT, for three.js: an instanced square a splat in the rendered view,
+  four textures and one index attribute, ordered by `bimSplatOrderFast` in a worker over 300,000 splats; both sides
+  drawn, since the square's axes may run either way round), `render/splats.js` (thin, spread, placed, the fast
+  order, the nearest splat to a ray, the placement's error). `.splat` in `io/import-entry.js`.
+- Checks: `npm test` 699 of 699; `tests/e2e/bim_phase205_splats_check.mjs` 29 of 29 (SwiftShader).

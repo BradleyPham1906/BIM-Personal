@@ -6312,6 +6312,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       A3D.bimModel=(st&&bimBldValid(st.bimModel))?st.bimModel:null;   /* __acad3dV311: the building's IFC */
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
+      A3D.splats=bimSplatClean(st&&st.splats);   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}
       if(st&&st.counts){A3D.counts=st.counts;}
@@ -6984,7 +6985,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -7023,6 +7024,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     if(Array.isArray(st.matCards))A3D.matCards=st.matCards;   /* __acad3dV268; a version from History has none, and keeps today's */
     if(st.sheet&&typeof st.sheet==='object')A3D.sheet=st.sheet;   /* __acad3dV269 */
     A3D.bimModel=bimBldValid(st.bimModel)?st.bimModel:null;   /* __acad3dV311: the building as it was (its solids are in objs) */
+    if(Array.isArray(st.splats))A3D.splats=bimSplatClean(st.splats);   /* __acad3dV205; a version from History has none, and keeps today's */
     bimEnsureTypes();
     bimEnsureBuildings();
     A3D.sel=null;A3D.sel2=null;A3D.meshes={};
@@ -32587,6 +32589,7 @@ function bimDr(o) {
       '<option value="1"'+(A3D.presentMode?' selected':'')+'>Presentation</option></select>');
     vrows+=bimSkPropsHtml();   /* __acad3dV197: colours by surface kind, the project's */
     vrows+=bimRvPropsHtml();   /* __acad3dV194: Shaded or Rendered, and the rendered view's settings while it is on */
+    vrows+=bimSplatPropsHtml();   /* __acad3dV205: the splat captures, each with Place, Upside down and Remove */
     vrows+=bimWalkPropsHtml();   /* __acad3dV203: who walks */
     /* Read-only and honest: the engine works in metres throughout and there is no unit
        conversion layer, so this states the fact rather than offering a switch that would not
@@ -45162,8 +45165,11 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
     }else if(ext==='iges'||ext==='igs'){   /* __acad3dV270: through occt-import-js, loaded now */
       reader.onload=function(ev){bimImportIGES(ev.target.result,name);};
       reader.readAsArrayBuffer(file);
+    }else if(ext==='splat'){   /* __acad3dV205: a splat capture, a backdrop in the rendered view */
+      reader.onload=function(ev){try{bimSplatImport(ev.target.result,name);}catch(eI){console.warn('[BIM] Splat import crashed:',eI);a3dToast('Splat import failed: '+(eI&&eI.message?eI.message:eI));}};
+      reader.readAsArrayBuffer(file);
     }else{
-      a3dToast('Unsupported file type: .'+ext+' (supported: .dxf, .dwg, .ifc, .obj, .stl, .glb and .gltf, .skp SketchUp, .json project files, .geojson and .kml site data, .city.json CityJSON, .xml LandXML, .step and .iges; point clouds open in BIM mode)');
+      a3dToast('Unsupported file type: .'+ext+' (supported: .dxf, .dwg, .ifc, .obj, .stl, .glb and .gltf, .skp SketchUp, .json project files, .geojson and .kml site data, .city.json CityJSON, .xml LandXML, .step and .iges, .splat captures; point clouds open in BIM mode)');
     }
   }
 
@@ -45908,7 +45914,9 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
                            edges (true or false)}
        pass()              one more pass added; the count
        show()              the average so far, on the canvas
-       stats(), dispose() */
+       stats(), dispose()
+     opts: {light (a small device), onSort (__acad3dV205: a splat capture's order came back from its worker: the
+     picture should start again)} */
   function bimRvCore(T,canvas,opts){
     opts=opts||{};
     var renderer=new T.WebGLRenderer({canvas:canvas,antialias:false,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
@@ -45995,7 +46003,8 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
     /* the model: a mesh for a part's opaque triangles, one for its see-through ones, a line set for its edges */
     function drop(rec){
       rec.objs.forEach(function(o){scene.remove(o);o.geometry.dispose();});
-      (rec.own||[]).forEach(function(x){x.dispose();});   /* __acad3dV198: a map's material and its picture */
+      (rec.own||[]).forEach(function(x){x.dispose();});
+      rec.gone=true;   /* __acad3dV205: an order coming back for it is let go */   /* __acad3dV198: a map's material and its picture */
     }
     /* __acad3dV198: a surface with the map on it: its atlas as a texture, lit like the ground. On the ground, drawn
        after the ground and before the model, neither testing nor writing depth, as the shaded view draws it, so
@@ -46029,6 +46038,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
       if(A&&A.gl&&A.gl.n){m=new T.Mesh(geo(A.gl,3),matG);m.castShadow=true;m.receiveShadow=true;rec.objs.push(m);}
       if(A&&A.tr&&A.tr.n){m=new T.Mesh(geo(A.tr,4),matT);m.castShadow=false;m.receiveShadow=true;m.renderOrder=1;rec.objs.push(m);}
       if(A&&A.ed&&A.ed.n){m=new T.LineSegments(geo(A.ed,0),matE);m.castShadow=false;m.receiveShadow=false;rec.objs.push(m);rec.edges.push(m);}
+      if(A&&A.sp&&A.sp.n)rec.objs.push(bimRvSplatMesh(T,A.sp,rec));   /* __acad3dV205: a splat capture, a backdrop */
       rec.objs.forEach(function(o){o.matrixAutoUpdate=false;scene.add(o);});
       return rec;
     }
@@ -46071,6 +46081,11 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
       ground.scale.setScalar(SKY_R*0.98);
       ground.position.set(c[0],(S.groundAt||0)-R*1e-4,c[2]);
       for(k in recs)if(recs.hasOwnProperty(k))recs[k].edges.forEach(function(o){o.visible=!!S.edges;});
+      /* __acad3dV205: each splat capture sized to the picture and put back to front from the eye */
+      for(k in recs)if(recs.hasOwnProperty(k)&&recs[k].sp){
+        bimRvSplatView(recs[k],S.proj,w,h);
+        bimRvSplatSort(recs[k],[S.world[12],S.world[13],S.world[14]],opts.onSort||null);
+      }
       cam.matrix.fromArray(S.world);cam.matrixWorld.fromArray(S.world);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
       P0=bimRvFarPlane(S.proj,R*200);
       done=0;
@@ -46254,6 +46269,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
       if(t&&M){dr=bimRvMapDrape(o,M,t.col);if(dr){t.drape=dr;t.sig+='|'+dr.sig;}}   /* __acad3dV198 */
       if(t){items.push(t);box=bimRvBoxAdd(box,t.box);nt++;}
     }
+    bimSplatItems(items);   /* __acad3dV205: the splat captures shown (not in the box: the shadows follow the model) */
     return {S:B,items:items,box:box,totalFaces:F.totalFaces,terrains:nt,edges:!!edges,map:M?M.drawn:0,looks:LK};
   }
   /* the arrays of one of the plan's parts, asked for only when the part is new or looks different */
@@ -46262,6 +46278,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
     if(it.map)return {map:it.map};   /* __acad3dV198 */
     if(it.terrain&&it.drape){var A=bimRvTerrainArrays(it);return {map:{flat:false,pos:A.op.pos,uv:it.drape.uv,n:A.op.n,atlas:it.drape.atlas}};}
     if(it.terrain)return bimRvTerrainArrays(it);
+    if(it.splat)return {sp:bimSplatArrays(it.splat)};   /* __acad3dV205 */
     return null;
   }
   /* the view's camera as the picture takes it: camera to world (its right, up and back, then the eye) and the
@@ -46509,6 +46526,478 @@ function bimSplatOrder(pos, eye) {
   });
   return order;
 }
+
+/* ---------- __acad3dV205 WO-06: what the rendered view and the placement need, still pure ---------- */
+/* the most splats kept from one capture (the owner, 2026-11-14: 1,000,000 until it is measured on the owner's phone) */
+var BIM_SPLAT_MAX = 1000000;
+
+/* a capture over max, thinned to every k-th splat so it fits; the capture itself when it already fits */
+function bimSplatThin(S, max) {
+  if (!S || !(S.n > max)) return S;
+  var k = Math.ceil(S.n / max), m = Math.ceil(S.n / k), i, j, o;
+  var out = { n: m, pos: new Float32Array(m * 3), scale: new Float32Array(m * 3), rgba: new Uint8Array(m * 4), rot: new Float32Array(m * 4), thinned: k };
+  for (i = 0; i < m; i++) {
+    o = i * k;
+    for (j = 0; j < 3; j++) { out.pos[i * 3 + j] = S.pos[o * 3 + j]; out.scale[i * 3 + j] = S.scale[o * 3 + j]; }
+    for (j = 0; j < 4; j++) { out.rgba[i * 4 + j] = S.rgba[o * 4 + j]; out.rot[i * 4 + j] = S.rot[o * 4 + j]; }
+  }
+  return out;
+}
+
+/* each splat's spread, R diag(s^2) R^T from its scale and its rotation (w, x, y, z, normalised here), as six numbers:
+   xx, xy, xz, yy, yz, zz (antimatter15's splat viewer builds the same matrix, MIT) */
+function bimSplatCov(S) {
+  var n = S.n, cov = new Float32Array(n * 6), i, w, x, y, z, l, sx, sy, sz, r00, r01, r02, r10, r11, r12, r20, r21, r22, m;
+  for (i = 0; i < n; i++) {
+    w = S.rot[i * 4]; x = S.rot[i * 4 + 1]; y = S.rot[i * 4 + 2]; z = S.rot[i * 4 + 3];
+    l = Math.sqrt(w * w + x * x + y * y + z * z) || 1;
+    w /= l; x /= l; y /= l; z /= l;
+    r00 = 1 - 2 * (y * y + z * z); r01 = 2 * (x * y - w * z); r02 = 2 * (x * z + w * y);
+    r10 = 2 * (x * y + w * z); r11 = 1 - 2 * (x * x + z * z); r12 = 2 * (y * z - w * x);
+    r20 = 2 * (x * z - w * y); r21 = 2 * (y * z + w * x); r22 = 1 - 2 * (x * x + y * y);
+    sx = S.scale[i * 3] * S.scale[i * 3]; sy = S.scale[i * 3 + 1] * S.scale[i * 3 + 1]; sz = S.scale[i * 3 + 2] * S.scale[i * 3 + 2];
+    m = i * 6;
+    cov[m] = r00 * r00 * sx + r01 * r01 * sy + r02 * r02 * sz;
+    cov[m + 1] = r00 * r10 * sx + r01 * r11 * sy + r02 * r12 * sz;
+    cov[m + 2] = r00 * r20 * sx + r01 * r21 * sy + r02 * r22 * sz;
+    cov[m + 3] = r10 * r10 * sx + r11 * r11 * sy + r12 * r12 * sz;
+    cov[m + 4] = r10 * r20 * sx + r11 * r21 * sy + r12 * r22 * sz;
+    cov[m + 5] = r20 * r20 * sx + r21 * r21 * sy + r22 * r22 * sz;
+  }
+  return cov;
+}
+
+/* a point of the capture as placement takes it: turned upside down first when the capture is (y down, as many are) */
+function bimSplatUp(T, p) {
+  return (T && T.flip) ? [p[0], -p[1], -p[2]] : [p[0], p[1], p[2]];
+}
+
+/* the capture placed: positions and spreads in the model, by T {s, rot, t, flip} (no T: as it is) */
+function bimSplatPlaced(S, cov, T) {
+  var n = S.n, pos = new Float32Array(n * 3), out = new Float32Array(n * 6), i, p, q, x, y, z, a, b, c, d, e, f;
+  T = T || { s: 1, rot: 0, t: [0, 0, 0] };
+  var cs = Math.cos(T.rot), sn = Math.sin(T.rot), s = T.s, s2 = s * s, fl = T.flip ? -1 : 1;
+  for (i = 0; i < n; i++) {
+    p = i * 3; q = i * 6;
+    x = S.pos[p]; y = fl * S.pos[p + 1]; z = fl * S.pos[p + 2];
+    pos[p] = s * (cs * x - sn * z) + T.t[0];
+    pos[p + 1] = s * y + T.t[1];
+    pos[p + 2] = s * (sn * x + cs * z) + T.t[2];
+    /* the flip (diag 1, -1, -1) changes the signs of xy and xz; then R about the vertical, both sides */
+    a = cov[q]; b = fl * cov[q + 1]; c = fl * cov[q + 2]; d = cov[q + 3]; e = cov[q + 4]; f = cov[q + 5];
+    out[q] = s2 * (cs * cs * a - 2 * cs * sn * c + sn * sn * f);
+    out[q + 1] = s2 * (cs * b - sn * e);
+    out[q + 2] = s2 * (cs * sn * (a - f) + (cs * cs - sn * sn) * c);
+    out[q + 3] = s2 * d;
+    out[q + 4] = s2 * (sn * b + cs * e);
+    out[q + 5] = s2 * (sn * sn * a + 2 * cs * sn * c + cs * cs * f);
+  }
+  return { pos: pos, cov: out };
+}
+
+/* the order drawn each frame: a 16-bit counting sort by squared distance from the eye, farthest first, ties (one
+   bucket) by index. bimSplatOrder is its reference; this one takes about 20 ms for a million (SPEC part 6, E2) */
+function bimSplatOrderFast(pos, eye) {
+  var n = pos ? pos.length / 3 : 0, order = new Uint32Array(n), d = new Float32Array(n), lo = Infinity, hi = -Infinity, i, ex, ey, ez, k;
+  if (!n) return order;
+  for (i = 0; i < n; i++) {
+    ex = eye[0] - pos[i * 3]; ey = eye[1] - pos[i * 3 + 1]; ez = eye[2] - pos[i * 3 + 2];
+    d[i] = ex * ex + ey * ey + ez * ez;
+    if (d[i] < lo) lo = d[i];
+    if (d[i] > hi) hi = d[i];
+  }
+  var B = 65536, sc = hi > lo ? (B - 1) / (hi - lo) : 0, key = new Uint16Array(n), cnt = new Uint32Array(B), at = new Uint32Array(B), run = 0;
+  for (i = 0; i < n; i++) { k = (B - 1) - Math.floor((d[i] - lo) * sc); key[i] = k; cnt[k]++; }
+  for (k = 0; k < B; k++) { at[k] = run; run += cnt[k]; }
+  for (i = 0; i < n; i++) order[at[key[i]]++] = i;
+  return order;
+}
+
+/* the splat a ray from o along unit d passes nearest, by the angle it makes at the eye: the index, or -1 when none is
+   in front within tol (radians) */
+function bimSplatNearRay(pos, o, d, tol) {
+  var n = pos ? pos.length / 3 : 0, best = -1, bestA = tol, i, vx, vy, vz, t, l2, px, py, pz, a;
+  for (i = 0; i < n; i++) {
+    vx = pos[i * 3] - o[0]; vy = pos[i * 3 + 1] - o[1]; vz = pos[i * 3 + 2] - o[2];
+    t = vx * d[0] + vy * d[1] + vz * d[2];
+    if (!(t > 0)) continue;
+    px = vx - t * d[0]; py = vy - t * d[1]; pz = vz - t * d[2];
+    l2 = px * px + py * py + pz * pz;
+    a = Math.sqrt(l2) / t;
+    if (a < bestA) { bestA = a; best = i; }
+  }
+  return best;
+}
+
+/* the placement's error: how far the second capture point lands from its model point, in the model's units */
+function bimSplatFitError(T, a1, b1) {
+  var p = bimSplatApply(T, a1), dx = p[0] - b1[0], dy = p[1] - b1[1], dz = p[2] - b1[2];
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+  /* ================= __acad3dV205 WO-06: splats drawn in the rendered view =================
+     docs/work-orders/v205/SPEC.md. A capture's splats as one instanced square each, stretched on the screen to the
+     splat's spread seen from the camera and faded as a Gaussian, drawn back to front over the model (depth tested,
+     not written), never casting a shadow. The method is antimatter15's splat viewer's (github.com/antimatter15/splat,
+     MIT): the spread projected through the camera's Jacobian, the square sized by its two axes; written here for
+     three.js and this app's camera, which looks down -z.
+
+     Each splat's centre, spread and colour sit in four textures; the one attribute per square is which splat it
+     draws, so a new order is 4 bytes a splat. The order is bimSplatOrderFast's (render/splats.js), in a worker when
+     the capture is large (the frame goes on with the last order until it comes back), here when it is small. */
+  var BIM_SPLAT_TW=2048,BIM_SPLAT_SYNC=300000;
+  var BIM_SPLAT_VS='uniform highp sampler2D tP; uniform highp sampler2D tA; uniform highp sampler2D tB; uniform sampler2D tC;\n'+
+    'uniform vec2 vp; uniform vec2 fo; uniform float persp;\n'+
+    'attribute float sidx; varying vec4 vCol; varying vec2 vPos;\n'+
+    'void main(){\n'+
+    '  int i=int(sidx+0.5); ivec2 uv=ivec2(i-(i/'+BIM_SPLAT_TW+')*'+BIM_SPLAT_TW+', i/'+BIM_SPLAT_TW+');\n'+
+    '  vec3 c=texelFetch(tP,uv,0).xyz; vec4 cam=modelViewMatrix*vec4(c,1.0); vec4 p=projectionMatrix*cam;\n'+
+    '  float clip=1.2*p.w;\n'+
+    '  if(p.w<=0.0||p.z<-clip||p.x<-clip||p.x>clip||p.y<-clip||p.y>clip){ gl_Position=vec4(0.0,0.0,2.0,1.0); return; }\n'+
+    '  vec4 a=texelFetch(tA,uv,0); vec4 b=texelFetch(tB,uv,0);\n'+
+    '  mat3 V=mat3(a.x,a.y,a.z, a.y,a.w,b.x, a.z,b.x,b.y); mat3 W=mat3(modelViewMatrix); mat3 S=W*V*transpose(W);\n'+
+    '  float z=cam.z; vec3 j1=persp>0.5?vec3(-fo.x/z,0.0,fo.x*cam.x/(z*z)):vec3(fo.x,0.0,0.0);\n'+
+    '  vec3 j2=persp>0.5?vec3(0.0,-fo.y/z,fo.y*cam.y/(z*z)):vec3(0.0,fo.y,0.0);\n'+
+    '  float sa=dot(j1,S*j1)+0.3, sb=dot(j1,S*j2), sd=dot(j2,S*j2)+0.3;\n'+
+    '  float mid=0.5*(sa+sd), rad=length(vec2(0.5*(sa-sd),sb)), l1=mid+rad, l2=max(mid-rad,0.1);\n'+
+    '  vec2 dg=abs(sb)<1e-12&&abs(l1-sa)<1e-12?vec2(1.0,0.0):normalize(vec2(sb,l1-sa));\n'+
+    '  vec2 ma=min(sqrt(2.0*l1),1024.0)*dg, mi=min(sqrt(2.0*l2),1024.0)*vec2(dg.y,-dg.x);\n'+
+    '  vec4 col=texelFetch(tC,uv,0); vCol=vec4(pow(col.rgb,vec3(2.2)),col.a); vPos=position.xy;\n'+
+    '  gl_Position=vec4(p.xy/p.w+(position.x*ma+position.y*mi)*2.0/vp, p.z/p.w, 1.0);\n'+
+    '}';
+  var BIM_SPLAT_FS='varying vec4 vCol; varying vec2 vPos;\n'+
+    'void main(){ float A=-dot(vPos,vPos); if(A<-4.0) discard; float B=exp(A)*vCol.a; gl_FragColor=vec4(vCol.rgb*B,B); }';
+  /* one capture's mesh, from {n, pos, cov, rgba} (positions and spreads in the model); rec.own takes what it holds */
+  function bimRvSplatMesh(T,A,rec){
+    var n=A.n,tw=BIM_SPLAT_TW,th=Math.max(1,Math.ceil(n/tw)),P=new Float32Array(tw*th*4),CA=new Float32Array(tw*th*4),
+      CB=new Float32Array(tw*th*4),C=new Uint8Array(tw*th*4),i,g,idx,mat,m,tx;
+    for(i=0;i<n;i++){
+      P[i*4]=A.pos[i*3];P[i*4+1]=A.pos[i*3+1];P[i*4+2]=A.pos[i*3+2];
+      CA[i*4]=A.cov[i*6];CA[i*4+1]=A.cov[i*6+1];CA[i*4+2]=A.cov[i*6+2];CA[i*4+3]=A.cov[i*6+3];
+      CB[i*4]=A.cov[i*6+4];CB[i*4+1]=A.cov[i*6+5];
+      C[i*4]=A.rgba[i*4];C[i*4+1]=A.rgba[i*4+1];C[i*4+2]=A.rgba[i*4+2];C[i*4+3]=A.rgba[i*4+3];
+    }
+    function tex(a,type){
+      var t=new T.DataTexture(a,tw,th,T.RGBAFormat,type);
+      t.minFilter=T.NearestFilter;t.magFilter=T.NearestFilter;t.generateMipmaps=false;t.flipY=false;t.needsUpdate=true;
+      rec.own.push(t);
+      return t;
+    }
+    tx={tP:tex(P,T.FloatType),tA:tex(CA,T.FloatType),tB:tex(CB,T.FloatType),tC:tex(C,T.UnsignedByteType)};
+    g=new T.InstancedBufferGeometry();
+    g.setAttribute('position',new T.BufferAttribute(new Float32Array([-2,-2,0, 2,-2,0, 2,2,0, -2,2,0]),3));
+    g.setIndex([0,1,2,0,2,3]);
+    idx=new Float32Array(n);
+    for(i=0;i<n;i++)idx[i]=i;
+    g.setAttribute('sidx',new T.InstancedBufferAttribute(idx,1));
+    g.instanceCount=n;
+    mat=new T.ShaderMaterial({vertexShader:BIM_SPLAT_VS,fragmentShader:BIM_SPLAT_FS,
+      uniforms:{tP:{value:tx.tP},tA:{value:tx.tA},tB:{value:tx.tB},tC:{value:tx.tC},vp:{value:new T.Vector2(1,1)},fo:{value:new T.Vector2(1,1)},persp:{value:1}},
+      transparent:true,depthTest:true,depthWrite:false,fog:false,toneMapped:false,side:T.DoubleSide,   /* the square's axes may run either way round */
+      blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
+      blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor});
+    rec.own.push(mat);
+    m=new T.Mesh(g,mat);
+    m.frustumCulled=false;m.castShadow=false;m.receiveShadow=false;m.renderOrder=2;
+    rec.sp={n:n,pos:A.pos,mesh:m,eye:null,want:null,seq:0};
+    return m;
+  }
+  /* the camera's numbers each splat mesh needs for a picture of w by h pixels: the projection's focal lengths in
+     pixels and whether it is a perspective */
+  function bimRvSplatView(rec,proj,w,h){
+    var u=rec.sp.mesh.material.uniforms,persp=Math.abs(proj[11])>0.5;
+    u.vp.value.set(w,h);
+    u.fo.value.set(proj[0]*w/2,proj[5]*h/2);
+    u.persp.value=persp?1:0;
+  }
+  /* the worker the large captures are ordered in, made once from bimSplatOrderFast's own text; null where the browser
+     will not make one (the order is then found here) */
+  var A3D_SPLAT_W={w:null,tried:false,seq:0,wait:{}};
+  function bimRvSplatWorker(){
+    var W=A3D_SPLAT_W,src,url;
+    if(W.tried)return W.w;
+    W.tried=true;
+    try{
+      src='var bimSplatOrderFast='+bimSplatOrderFast.toString()+';\n'+
+        'onmessage=function(e){var o=bimSplatOrderFast(e.data.pos,e.data.eye);postMessage({id:e.data.id,order:o},[o.buffer]);};';
+      url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+      W.w=new Worker(url);
+      URL.revokeObjectURL(url);
+      W.w.onmessage=function(ev){
+        var f=W.wait[ev.data.id];
+        delete W.wait[ev.data.id];
+        if(f)f(ev.data.order);
+      };
+      W.w.onerror=function(ev){
+        console.warn('[BIM] Splats: the ordering worker failed; ordering here instead',ev&&ev.message);
+        W.w=null;W.wait={};
+      };
+    }catch(eW){
+      console.warn('[BIM] Splats: no ordering worker in this browser; ordering here instead',eW);
+      W.w=null;
+    }
+    return W.w;
+  }
+  function bimRvSplatSet(rec,order){
+    var a=rec.sp.mesh.geometry.getAttribute('sidx'),i;
+    for(i=0;i<order.length;i++)a.array[i]=order[i];
+    a.needsUpdate=true;
+  }
+  /* the mesh put back to front for an eye; done() is called when an order that came later has been put in */
+  function bimRvSplatSort(rec,eye,done){
+    var sp=rec.sp,W,id,e;
+    if(sp.eye&&Math.abs(sp.eye[0]-eye[0])+Math.abs(sp.eye[1]-eye[1])+Math.abs(sp.eye[2]-eye[2])<1e-6)return;
+    if(sp.want&&Math.abs(sp.want[0]-eye[0])+Math.abs(sp.want[1]-eye[1])+Math.abs(sp.want[2]-eye[2])<1e-6)return;
+    W=sp.n>BIM_SPLAT_SYNC?bimRvSplatWorker():null;
+    if(!W){bimRvSplatSet(rec,bimSplatOrderFast(sp.pos,eye));sp.eye=eye.slice();sp.want=null;return;}
+    if(sp.want){sp.want=eye.slice();return;}   /* one in flight: the latest eye is asked for when it comes back */
+    sp.want=eye.slice();
+    function ask(){
+      id=++A3D_SPLAT_W.seq;e=sp.want.slice();
+      A3D_SPLAT_W.wait[id]=function(order){
+        if(rec.gone)return;
+        bimRvSplatSet(rec,order);sp.eye=e;
+        if(sp.want&&(sp.want[0]!==e[0]||sp.want[1]!==e[1]||sp.want[2]!==e[2])){ask();return;}
+        sp.want=null;
+        if(done)done();
+      };
+      W.postMessage({id:id,pos:sp.pos,eye:e});
+    }
+    ask();
+  }
+
+  /* ================= __acad3dV205 WO-06: splat captures as a backdrop, in the app =================
+     docs/work-orders/v205/SPEC.md and docs/research/research-notion-v192-splats.md (the owner, 2026-11-14: as the
+     research recommends). A .splat capture (antimatter15's format) is opened as a picture to trace against, never as
+     the model's geometry: it is not an object, so it is never selected, measured, snapped to or exported; it is drawn
+     only in the rendered view (render/splat-draw.js), and only while its layer, Splat backdrop, is on.
+
+     The project keeps each capture's record (A3D.splats: its name, its count, its placement); the capture's own bytes
+     stay in this browser's database under splat:<id>, as a photo would: a project file opened elsewhere shows the
+     record, and the same .splat opened there again is put back in it. Placed with two point pairs: a point on the
+     capture, then the same point in the model, twice; the placement is a scale, a turn about the vertical and a move
+     (bimSplatFit2), and the error said is how far the second capture point lands from its model point. */
+  var BIM_SPLAT_LAYER='Splat backdrop';
+  var A3D_SPL={data:{},placed:{},place:null,wired:false};
+  /* the records as saved, kept only when whole */
+  function bimSplatClean(a){
+    var out=[],i,r,T;
+    if(!Array.isArray(a))return [];
+    for(i=0;i<a.length;i++){
+      r=a[i];
+      if(!r||typeof r.id!=='string'||typeof r.name!=='string'||!(r.n>0))continue;
+      T=r.T;
+      if(!T||!(T.s>0)||!isFinite(T.rot)||!Array.isArray(T.t)||T.t.length!==3||!T.t.every(isFinite))T={s:1,rot:0,t:[0,0,0]};
+      out.push({id:r.id,name:r.name,n:r.n,kept:(r.kept>0?r.kept:r.n),layer:typeof r.layer==='string'?r.layer:'',
+        T:{s:T.s,rot:T.rot,t:[T.t[0],T.t[1],T.t[2]],flip:!!T.flip},err:isFinite(r.err)?r.err:null,placed:!!r.placed});
+    }
+    return out;
+  }
+  function bimSplatList(){if(!Array.isArray(A3D.splats))A3D.splats=[];return A3D.splats;}
+  function bimSplatById(id){var L=bimSplatList(),i;for(i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
+  /* the layer the captures are on, made (not made current) the first time */
+  function bimSplatLayer(){
+    return bimLayerByName(BIM_SPLAT_LAYER)||bimLayerNew({name:BIM_SPLAT_LAYER,color:'#8fa3b8',current:false});
+  }
+  function bimSplatShown(r){
+    var L=bimLayerById(r.layer)||bimLayerByName(BIM_SPLAT_LAYER);
+    return !L||(L.visible!==false&&!L.frozen);
+  }
+  /* a capture's arrays, kept: the splats (thinned to the limit) and their spreads */
+  function bimSplatKeep(id,buf){
+    var S=bimSplatParse(buf);
+    if(S.error||!S.n)return null;
+    var K=bimSplatThin(S,BIM_SPLAT_MAX);
+    A3D_SPL.data[id]={S:K,cov:bimSplatCov(K)};
+    delete A3D_SPL.placed[id];
+    return A3D_SPL.data[id];
+  }
+  /* the arrays for a record: read from the browser's database the first time (null until then, 'missing' when gone) */
+  function bimSplatData(r){
+    var D=A3D_SPL.data[r.id];
+    if(D)return (D==='loading'||D==='missing')?null:D;
+    A3D_SPL.data[r.id]='loading';
+    bimIdbGet('splat:'+r.id,function(err,v){
+      if(err||!v||!bimSplatKeep(r.id,v)){
+        A3D_SPL.data[r.id]='missing';
+        if(err)console.warn('[BIM] Splats: '+r.name+' could not be read from this browser',err);
+        refreshProps();
+        return;
+      }
+      A3D_RV.sig='';
+      if(A3D.on)paint();
+      refreshProps();
+    });
+    return null;
+  }
+  /* the capture placed, kept until its placement changes */
+  function bimSplatSig(r){return r.id+':'+r.T.s+':'+r.T.rot+':'+r.T.t.join(',')+':'+(r.T.flip?1:0);}
+  function bimSplatArrays(r){
+    var D=bimSplatData(r),sig=bimSplatSig(r),P=A3D_SPL.placed[r.id];
+    if(!D)return null;
+    if(!P||P.sig!==sig){P=bimSplatPlaced(D.S,D.cov,r.T);P.sig=sig;A3D_SPL.placed[r.id]=P;}
+    return {n:D.S.n,pos:P.pos,cov:P.cov,rgba:D.S.rgba};
+  }
+  /* the rendered view's parts: one for each capture shown and read */
+  function bimSplatItems(items){
+    var L=bimSplatList(),i,r;
+    for(i=0;i<L.length;i++){
+      r=L[i];
+      if(!bimSplatShown(r)||!bimSplatData(r))continue;
+      items.push({key:'sp'+r.id,sig:bimSplatSig(r),splat:r});
+    }
+    return items;
+  }
+  /* ---------- opening a capture ---------- */
+  function bimSplatImport(buf,name){
+    var S=bimSplatParse(buf),L,r,i,id,focus,b,K;
+    if(S.error){a3dToast(name+': '+S.error);return null;}
+    if(!S.n){a3dToast(name+' holds no splats');return null;}
+    /* the same capture a record is missing (a project opened in another browser) goes back into it */
+    for(i=0;i<bimSplatList().length;i++){
+      r=A3D.splats[i];
+      if(r.name===name&&r.n===S.n&&A3D_SPL.data[r.id]==='missing'){
+        bimSplatStore(r,buf);bimSplatKeep(r.id,buf);
+        A3D_RV.sig='';if(A3D.on)paint();refreshProps();
+        a3dToast(name+': put back in its place');
+        return r;
+      }
+    }
+    pushUndo();
+    L=bimSplatLayer();
+    id='splat-'+Date.now().toString(36)+'-'+(A3D.seq++);
+    K=bimSplatKeep(id,buf).S;
+    b=bimSplatBounds(K.pos);
+    focus=[A3D.cam.tx||0,A3D.cam.ty||0,A3D.cam.tz||0];
+    r={id:id,name:name,n:S.n,kept:K.n,layer:L?L.id:'',err:null,placed:false,
+      T:{s:1,rot:0,t:[focus[0]-b.centre[0],focus[1]-b.centre[1],focus[2]-b.centre[2]],flip:false}};   /* at the view's centre until placed */
+    bimSplatList().push(r);
+    bimSplatStore(r,buf);
+    saveSoon();refreshProps();
+    a3dToast(name+': '+S.n.toLocaleString()+' splats'+(K.thinned?' (every '+K.thinned+'th kept: the limit is '+BIM_SPLAT_MAX.toLocaleString()+')':'')+
+      ', a backdrop in the rendered view on the layer '+BIM_SPLAT_LAYER+'. Place it from Properties, View (no selection).');
+    if(!A3D_RV.on)bimRvSetOn(true);else{A3D_RV.sig='';paint();}
+    return r;
+  }
+  function bimSplatStore(r,buf){
+    bimIdbPut('splat:'+r.id,buf,function(err){
+      if(!err)return;
+      console.warn('[BIM] Splats: '+r.name+' could not be kept in this browser',err);
+      a3dToast(r.name+' could not be kept in this browser: it is shown until the page is closed');
+    });
+  }
+  function bimSplatRemove(id){
+    var L=bimSplatList(),i;
+    for(i=0;i<L.length;i++)if(L[i].id===id){
+      pushUndo();
+      L.splice(i,1);
+      delete A3D_SPL.data[id];delete A3D_SPL.placed[id];
+      bimIdbDel('splat:'+id,function(err){if(err)console.warn('[BIM] Splats: the capture could not be removed from this browser',err);});
+      A3D_RV.sig='';saveSoon();paint();refreshProps();
+      return true;
+    }
+    return false;
+  }
+  function bimSplatFlip(id){
+    var r=bimSplatById(id);
+    if(!r)return false;
+    pushUndo();
+    r.T.flip=!r.T.flip;r.placed=false;r.err=null;
+    A3D_RV.sig='';saveSoon();paint();refreshProps();
+    a3dToast(r.name+(r.T.flip?': turned upside down':': back the right way up')+'; place it again');
+    return true;
+  }
+  /* the placement from two pairs (a: points of the capture as it stands, b: the model's); the error, or null */
+  function bimSplatSetPlace(id,a0,a1,b0,b1){
+    var r=bimSplatById(id),T;
+    if(!r)return null;
+    T=bimSplatFit2(a0,a1,b0,b1);
+    if(!T){a3dToast('Place: each pair\'s two points must be apart in plan');return null;}
+    T.flip=r.T.flip;
+    pushUndo();
+    r.T=T;r.placed=true;r.err=bimSplatFitError(T,a1,b1);
+    A3D_RV.sig='';saveSoon();paint();refreshProps();
+    a3dToast(r.name+' placed: scale '+bimSplatNum(T.s,3)+', turned '+bimSplatNum(T.rot*180/Math.PI,1)+' degrees, error '+bimFmtLen(r.err)+
+      ' (the second capture point from its model point)');
+    return r.err;
+  }
+  function bimSplatNum(v,dp){return (Math.round(v*Math.pow(10,dp))/Math.pow(10,dp)).toString();}
+  /* ---------- the placement tool: four clicks ---------- */
+  var BIM_SPLAT_STEPS=['Place: click a point on the capture','Place: click the same point in the model',
+    'Place: click a second point on the capture, apart from the first','Place: click the same point in the model'];
+  function bimSplatPlaceStart(id){
+    var r=bimSplatById(id);
+    if(!r)return false;
+    if(!A3D.on){a3dToast('Open the model (3D) first');return false;}
+    if(!bimSplatData(r)){a3dToast(r.name+' is not read yet: try again in a moment');return false;}
+    if(!bimSplatShown(r)){a3dToast('Turn the layer '+BIM_SPLAT_LAYER+' on first');return false;}
+    if(!A3D_RV.on)bimRvSetOn(true);
+    A3D_SPL.place={id:id,pts:[]};
+    a3dToast(BIM_SPLAT_STEPS[0]+' (Esc to stop)');
+    return true;
+  }
+  function bimSplatPlaceStop(){if(A3D_SPL.place){A3D_SPL.place=null;a3dToast('Place stopped');}}
+  /* one click of the tool at canvas pixel x, y */
+  function bimSplatPlaceClick(x,y){
+    var P=A3D_SPL.place,r=P?bimSplatById(P.id):null,ray,D,i,pk,p;
+    if(!r){A3D_SPL.place=null;return false;}
+    ray=bimScreenRay(x,y);
+    if(P.pts.length%2===0){
+      D=A3D_SPL.placed[r.id];
+      i=D?bimSplatNearRay(D.pos,ray.o,ray.d,0.02):-1;
+      if(i<0){a3dToast('No splat there: click on the capture');return true;}
+      D=A3D_SPL.data[r.id].S;
+      p=bimSplatUp(r.T,[D.pos[i*3],D.pos[i*3+1],D.pos[i*3+2]]);
+    }else{
+      pk=bimFacePickAt(x,y);
+      p=pk?pk.P:bimRayPlane(x,y,[0,bimShadowGround(),0],[0,1,0],0.02);
+      if(!p){a3dToast('Nothing there: click on the model or the ground');return true;}
+    }
+    P.pts.push(p);
+    if(P.pts.length<4){a3dToast(BIM_SPLAT_STEPS[P.pts.length]);return true;}
+    A3D_SPL.place=null;
+    bimSplatSetPlace(r.id,P.pts[0],P.pts[2],P.pts[1],P.pts[3]);
+    return true;
+  }
+  /* ---------- Properties, View (no selection) ---------- */
+  function bimSplatPropsHtml(){
+    var L=bimSplatList(),h='',i,r,D,st;
+    for(i=0;i<L.length;i++){
+      r=L[i];D=A3D_SPL.data[r.id];
+      st=D==='missing'?'Not in this browser: open '+r.name+' again to put it back':
+        (r.placed?('Placed, error '+bimFmtLen(r.err||0)+', scale '+bimSplatNum(r.T.s,3)):'Not placed: at the view\'s centre');
+      h+=bimPropRow('Splats','<span class="a3d-pstatic">'+bimEsc(r.name)+', '+r.n.toLocaleString()+' splats'+
+        (r.kept<r.n?' ('+r.kept.toLocaleString()+' kept)':'')+'; '+bimEsc(st)+'</span>');
+      h+=bimPropRow('','<button class="a3d-pedit" data-splatact="place:'+bimEsc(r.id)+'">Place...</button> '+
+        '<button class="a3d-pedit" data-splatact="flip:'+bimEsc(r.id)+'">'+(r.T.flip?'Right way up':'Upside down')+'</button> '+
+        '<button class="a3d-pedit" data-splatact="remove:'+bimEsc(r.id)+'">Remove</button>');
+    }
+    return h;
+  }
+  /* the buttons, and the canvas's clicks while the tool is on (taken before every other tool sees them) */
+  function bimSplatStart(){
+    if(A3D_SPL.wired)return;
+    A3D_SPL.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('[data-splatact]'):null,a,k;
+      if(!b)return;
+      a=b.getAttribute('data-splatact');k=a.indexOf(':');
+      try{
+        if(a.slice(0,k)==='place')bimSplatPlaceStart(a.slice(k+1));
+        else if(a.slice(0,k)==='flip')bimSplatFlip(a.slice(k+1));
+        else if(a.slice(0,k)==='remove')bimSplatRemove(a.slice(k+1));
+      }catch(eA){console.warn('[BIM] Splats: '+a+' failed',eA);a3dToast('Splats: that failed: '+String(eA&&eA.message||eA));}
+    });
+    function take(ev){
+      if(!A3D_SPL.place||!el.cv||ev.target!==el.cv)return;
+      ev.stopPropagation();ev.preventDefault();
+      if(ev.type!=='pointerdown'||ev.button!==0)return;
+      try{var xy=cvXY(ev);bimSplatPlaceClick(xy[0],xy[1]);}
+      catch(eP){A3D_SPL.place=null;console.warn('[BIM] Splats: the placement failed',eP);a3dToast('Place failed: '+String(eP&&eP.message||eP));}
+    }
+    ['pointerdown','mousedown','mouseup','click','dblclick','touchstart'].forEach(function(t){document.addEventListener(t,take,{capture:true,passive:false});});
+    document.addEventListener('keydown',function(ev){if(A3D_SPL.place&&ev.key==='Escape'){ev.stopPropagation();bimSplatPlaceStop();}},true);
+  }
   /* ================= __acad3dV274: XR-1, the headset view, the pure part =================
      docs/research/research-devices-xr.md and docs/work-orders/v274/SPEC.md. A cardboard viewer's settings read from its
      QR link, the lenses placed on the screen, each eye's field of view, the head from the motion sensors, re-centring,
@@ -47091,7 +47580,7 @@ function bimWtrCaustic(oldA, newA) {
     if(R.core)return R.core;
     cv=bimRvCanvas();
     if(!cv)return null;
-    R.core=bimRvCore(R.T,cv,{light:bimRvLightDevice()});
+    R.core=bimRvCore(R.T,cv,{light:bimRvLightDevice(),onSort:function(){A3D_RV.sig='';if(A3D.on)paint();}});   /* __acad3dV205 */
     R.info=R.core.stats();
     return R.core;
   }
@@ -64870,7 +65359,7 @@ function bimPfmMetrics(noi, cost, cap) {
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
   function bimProjectRecord(){
-    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
+    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[]};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
   }
   /* __acad3dV115: a save that failed went into an empty catch, so a full browser store lost every
      later edit without a word. It says so now -- once per run of failures, not once per edit. */
@@ -78541,7 +79030,7 @@ function bimViewNote(id){var f=BIM_VIEW_ST[id],D=f&&f();return D&&D.el&&!D.ready
 function bimViewsRow(){
   var w=bimWsOf(bimWsCur())||BIM_WORKSPACES[0],cur=bimViewCur();
   A3D_VIEWS.last=cur;
-  setTimeout(function(){bimPageTabsDraw();bimSbarStart();bimSbarDraw();bimSbrStart();},0);   /* __acad3dV349e: the page tabs follow the view; __acad3dV349f: the status bar and the prompt line too */
+  setTimeout(function(){bimPageTabsDraw();bimSbarStart();bimSbarDraw();bimSbrStart();bimSplatStart();},0);   /* __acad3dV349e: the page tabs follow the view; __acad3dV349f: the status bar and the prompt line too */
   return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur),bimSplitRow(cur)+'<span class="a3d-vt-prompt" aria-live="polite"></span>');
 }
 /* open a view: BimCraft by its rail, a sister app by its tab, the model by leaving both for the workspace's own tab */
@@ -84045,6 +84534,31 @@ function bimSdkSnapshot(state, fields) {
       sun:R.sun?R.sun.text:null,sky:R.sky?R.sky.n:null,info:R.info,canvas:!!R.cv,text:bimRvStateText()};
   };
   window.__a3dRenderedSet=function(k,v){return bimRvSetting(k,v);};
+  /* __acad3dV205 WO-06: splat captures, a backdrop in the rendered view */
+  window.__acad3dV205='splats: import, layer, place, rendered';
+  window.__a3dSplat={
+    open:function(bytes,name){var r=bimSplatImport(new Uint8Array(bytes).buffer,name);return r?r.id:null;},
+    list:function(){return JSON.parse(JSON.stringify(A3D.splats||[]));},
+    data:function(id){var D=A3D_SPL.data[id];return typeof D==='string'?D:(D?{n:D.S.n}:null);},
+    items:function(){return bimSplatItems([]).map(function(it){return it.key;});},
+    place:function(id,a0,a1,b0,b1){return bimSplatSetPlace(id,a0,a1,b0,b1);},
+    placeStart:function(id){return bimSplatPlaceStart(id);},
+    placing:function(){return A3D_SPL.place?JSON.parse(JSON.stringify(A3D_SPL.place)):null;},
+    flip:function(id){return bimSplatFlip(id);},remove:function(id){return bimSplatRemove(id);},
+    layer:function(){var L=bimLayerByName(BIM_SPLAT_LAYER);return L?{id:L.id,visible:L.visible!==false,current:A3D.activeLayer===L.id}:null;},
+    stats:function(){return A3D_RV.core?A3D_RV.core.stats():null;},
+    worker:function(){return !!A3D_SPLAT_W.w;},
+    /* the splat meshes in the picture: their squares and the numbers their shader takes */
+    meshes:function(){
+      var S=A3D_RV.core?A3D_RV.core.three:null,out=[];
+      if(S)S.traverse(function(o){
+        var u=o.material&&o.material.uniforms;
+        if(u&&u.tP)out.push({count:o.geometry.instanceCount,visible:o.visible,vp:[u.vp.value.x,u.vp.value.y],fo:[u.fo.value.x,u.fo.value.y],persp:u.persp.value,
+          first:Array.prototype.slice.call(u.tP.value.image.data,0,4),sidx:Array.prototype.slice.call(o.geometry.getAttribute('sidx').array,0,3)});
+      });
+      return out;
+    }
+  };
   /* __acad3dV198: the map in the rendered view */
   window.__acad3dV198='rvmap,rvdrape,atlas';
   window.__a3dRvMap={layout:bimRvMapLayout,uv:bimRvMapUV,frame:bimRvMapFrame,flat:bimRvMapFlatItem,drape:bimRvMapDrape,

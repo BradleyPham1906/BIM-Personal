@@ -9,6 +9,7 @@ import { bimGlProjMatrix, bimHexToRgb } from './webgl.js';
 import { bimSkCol } from './surface-kinds.js';
 import { bimSceneSync } from './gpu-batches.js';
 import { bimRvMapDrape, bimRvMapFlatItem, bimRvMapFrame } from './rendered-map.js';
+import { bimSplatArrays, bimSplatItems } from './splat-layer.js';
 import { bimSunVector } from '../site/shadows.js';
 
 
@@ -143,6 +144,7 @@ import { bimSunVector } from '../site/shadows.js';
       if(t&&M){dr=bimRvMapDrape(o,M,t.col);if(dr){t.drape=dr;t.sig+='|'+dr.sig;}}   /* __acad3dV198 */
       if(t){items.push(t);box=bimRvBoxAdd(box,t.box);nt++;}
     }
+    bimSplatItems(items);   /* __acad3dV205: the splat captures shown (not in the box: the shadows follow the model) */
     return {S:B,items:items,box:box,totalFaces:F.totalFaces,terrains:nt,edges:!!edges,map:M?M.drawn:0,looks:LK};
   }
   /* the arrays of one of the plan's parts, asked for only when the part is new or looks different */
@@ -151,6 +153,7 @@ import { bimSunVector } from '../site/shadows.js';
     if(it.map)return {map:it.map};   /* __acad3dV198 */
     if(it.terrain&&it.drape){var A=bimRvTerrainArrays(it);return {map:{flat:false,pos:A.op.pos,uv:it.drape.uv,n:A.op.n,atlas:it.drape.atlas}};}
     if(it.terrain)return bimRvTerrainArrays(it);
+    if(it.splat)return {sp:bimSplatArrays(it.splat)};   /* __acad3dV205 */
     return null;
   }
   /* the view's camera as the picture takes it: camera to world (its right, up and back, then the eye) and the
