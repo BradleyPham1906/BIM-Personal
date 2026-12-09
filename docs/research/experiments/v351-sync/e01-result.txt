@@ -1,0 +1,40 @@
+A. Drawn in the app: two 200 mm walls (4 m + 2 m, 3 m high) and two 900 x 2100 doors
+  Takeoff after the first send:
+    Walls, 200 mm, area: 18 m²
+    Walls, 200 mm, length: 6 m
+    Walls, 200 mm, volume: 3.6 m³
+    Doors, 900 x 2100 mm: 2 EA
+  Then: the walls changed to 250 mm and both doors deleted; the tab shown again
+  sent keys: wall:250mm:area, wall:250mm:length, wall:250mm:volume
+  Takeoff now:
+    Walls, 200 mm, area: 18 m²
+    Walls, 200 mm, length: 6 m
+    Walls, 200 mm, volume: 3.6 m³
+    Doors, 900 x 2100 mm: 2 EA
+    Walls, 250 mm, area: 18 m²
+    Walls, 250 mm, length: 6 m
+    Walls, 250 mm, volume: 4.5 m³
+
+B. The same project saved under a new name, sent again
+    Walls, 200 mm, area: 12 m²
+    Walls, 200 mm, length: 4 m
+    Walls, 200 mm, volume: 2.4 m³
+    Walls, 200 mm, area: 12 m²
+    Walls, 200 mm, length: 4 m
+    Walls, 200 mm, volume: 2.4 m³
+
+C. A building from the BIM mode, as bim-model.js bimBldShow draws it into the app
+  sent keys: wall:0mm:volume, door:0x0, floor:area, floor:volume
+    Walls, 0 mm, volume: 2.4 m³
+    Doors, 0 x 0 mm: 1 EA
+    Floors, area: 20 m²
+    Floors, volume: 4 m³
+
+D. As A, but the vanished keys sent again with 0 (a possible fix on our side only)
+    Walls, 200 mm, area: 0 m²
+    Walls, 200 mm, length: 0 m
+    Walls, 200 mm, volume: 0 m³
+    Doors, 900 x 2100 mm: 0 EA
+    Walls, 250 mm, area: 18 m²
+    Walls, 250 mm, length: 6 m
+    Walls, 250 mm, volume: 4.5 m³

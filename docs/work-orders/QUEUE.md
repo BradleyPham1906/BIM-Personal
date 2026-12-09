@@ -99,6 +99,7 @@ Claude's own phases, the building handed over to BimCraft (the owner, 2026-12-05
 
 | Phase | Where |
 |---|---|
+| v351 Takeoff follows the model | Researched 2026-12-09 (`docs/research/research-model-sync.md`); spec, tasks and tests in `v351/`. Waiting for the owner's decisions D1 to D6 (research part 11). Not for Cline yet: Claude's C-00 makes the file, then WO-01 to WO-09 join the list above. |
 | v206 That Open | Done 2026-11-28: WO-01 to WO-07 shipped by Cline (WO-03, WO-04 rewritten without BigInt in the audit); Claude's WO-08 (the Review view, 18 of 18) and WO-09 (the import through That Open, e03: 12 of 13 agree, the 13th better). cc-ifc's retirement and the gap plan wait for the owner: `docs/research/research-thatopen-gap.md` part 11 |
 | v203 Walkthrough W1 | Done 2026-11-21: WO-01 to WO-08 shipped by Cline; Claude's C-02 to C-08 (WALK, its controls, the rendered view's moving mode, the browser check 25 of 25) |
 | v175c | Done 2026-11-21: WO-11 to WO-17 shipped; Claude's WO-18 (Open as layout, Work in viewport, the vector page; 13 of 13) and WO-19 |

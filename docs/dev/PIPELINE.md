@@ -19,6 +19,14 @@ WeatherState blending and Properties credit. MET Norway remains off pending the 
 V304 provides the data state; V305 draws it. Checks: 12/12 V304 acceptance cases, 563/563 unit tests,
 `npm run check`, the two-case browser check, and one live Open-Meteo request at synthetic coordinates (0, 0), HTTP 200.
 
+2026-12-09: V351 researched, Takeoff follows the model (`docs/research/research-model-sync.md`; plan in
+`docs/work-orders/v351/`). The owner asked whether the sister apps stay in step "like how autodesk work". Inside the app the
+schedule panel is live; across to the sister apps nothing is: the bus (`model.changed`, `building.changed`) has no
+listener, and Takeoff keeps vanished rows, duplicates every row on a project rename, and gets the BIM mode's building
+without sizes (measured, e01). The plan: TakeoffCraft's own model-takeoff library reads the building's IFC (e02: rows by
+type from the file's quantity sets), vanished rows go to 0, the project name is pinned, Takeoff and Detail hear the bus.
+Waiting for the owner's decisions D1 to D6; then Claude's C-00, Cline's WO-01 to WO-09, Claude's C-10 to C-16.
+
 ## Repository restructure (2026-11-07)
 
 The engine's 196 files are ES modules (imports and exports written by `tools/engine_modules.cjs`);
