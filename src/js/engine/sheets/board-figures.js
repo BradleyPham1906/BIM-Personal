@@ -10,6 +10,7 @@ import { bimBoardById, bimBoardHtmlFor, bimBoardName } from './boards.js';
 import { bimBrdWorking } from './board-edit.js';
 import { bimBobLayValid, bimBobValid } from './board-objects.js';
 import { bimPgBoardPage, bimPgValid } from './page-sizes.js';
+import { bimRptTokens } from './report-build.js';
 import { bimBdsHtml } from './board-design.js';
 
   /* ================= __acad3dV172b: a board's figures, arranged =================
@@ -155,7 +156,7 @@ import { bimBdsHtml } from './board-design.js';
   /* the card of one placed figure: numbered if it is a figure with data */
   function bimFigCardHtml(F,P,no){
     var E=bimFigEntry(F.f),o=F.o||{};
-    if(F.f==='text')return '<div class="a3d-clb-tcard"><h2 class="a3d-clb-texth">'+bimClbE(o.t||'A heading')+'</h2></div>';
+    if(F.f==='text')return '<div class="a3d-clb-tcard"><h2 class="a3d-clb-texth">'+bimClbE(bimRptTokens(o.t||'A heading',null))+'</h2></div>';   /* __acad3dV178: {{key}} as its number's words */
     if(!P)return '<figure class="a3d-clb-card a3d-clb-ecard"><figcaption><div class="a3d-clb-fno">'+bimClbE(E?E.cat:'Figure')+'</div><h2 class="a3d-clb-h2">'+
       bimClbE(o.t||(E?E.name:F.f))+'</h2></figcaption><div class="a3d-clb-empty">'+bimClbE(bimFigHint(E))+'</div></figure>';
     if(P.kpis)return '<figure class="a3d-clb-card a3d-clb-kcard"><figcaption><h2 class="a3d-clb-h2">'+bimClbE(o.t||E.name)+'</h2></figcaption>'+

@@ -17327,3 +17327,19 @@ V323 8 of 8, `npm test` 552 of 552.
   drawn, since the square's axes may run either way round), `render/splats.js` (thin, spread, placed, the fast
   order, the nearest splat to a ray, the placement's error). `.splat` in `io/import-entry.js`.
 - Checks: `npm test` 699 of 699; `tests/e2e/bim_phase205_splats_check.mjs` 29 of 29 (SwiftShader).
+
+## Phase 178 (V178) - Presentation P3, the report and its export (2026-12-09)
+
+- Audit of Cline's WO-01 to WO-12 (`sheets/report-model.js`): done 2026-11-15 (b56a871); no new fault found.
+- WO-13: `sheets/report-build.js`. Report in the presentation panel: New report (Site Analysis, or with DA) makes one
+  board per plan entry at the end of the set, in one undo: a heading, its figures two to a row, a numbers line of
+  `{{key}}` tokens that a text figure now resolves through `bimRptText` (missing is Not available, never 0). The
+  report (`A3D.pres.report`, kept by `bimPresValid` through `bimRptValid`) holds the title component; each heading is
+  an instance: Sync keeps its overrides, Detach keeps its words. `board-map.js`: the legend through `bimRptLegend`
+  ("and N more"), the frame's cache key a hash of the ok tiles' keys, not their count.
+- WO-14: Export PDF (one print window, the boards then the manifest page), PNG per board (SVG picture onto a canvas;
+  a board whose canvas cannot be read is named), manifest JSON; `bimRptStatus` says whether the last export still
+  matches the model. Measurements in the research note, part 13.
+- WO-15: `docs/work-orders/v178/TASKS-2.md`, held until each source and the PowerPoint library are researched.
+- Checks: `npm test` 719 of 719 (`report-model.test.mjs` moved from the work order, `report-build.test.mjs` new);
+  `tests/e2e/bim_phase178_report_check.mjs` 19 of 19.

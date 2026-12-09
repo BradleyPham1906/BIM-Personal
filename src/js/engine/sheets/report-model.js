@@ -172,3 +172,7 @@ function bimRptPlan(families) {
   }
   return result;
 }
+export {
+  BIM_RPT_DA, BIM_RPT_SA, bimCompDetach, bimCompResolve, bimCompSync, bimRptDatum, bimRptFromLive,
+  bimRptIssue, bimRptLegend, bimRptManifest, bimRptPlan, bimRptStale, bimRptText
+};

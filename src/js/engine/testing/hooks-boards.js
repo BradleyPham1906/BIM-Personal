@@ -10,6 +10,7 @@ import { bimResLayers } from '../analysis/results-layers.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, setA3D_REV } from '../core/objects-save.js';
 import { bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoLayoutSvg } from '../sheets/layout-open.js';
@@ -30,6 +31,11 @@ import {
 import {
   bimLiveGet, bimLiveKey, bimLiveKeys, bimLiveMarks, bimLiveShow, bimLiveStaleItems
 } from '../sheets/live-sources.js';
+import { bimRptLegend } from '../sheets/report-model.js';
+import {
+  bimRptBoardPng, bimRptDetach, bimRptFreeze, bimRptGet, bimRptNew, bimRptSetHead, bimRptStatus, bimRptSync,
+  bimRptTokens
+} from '../sheets/report-build.js';
 import {
   bimLbdChartMenu, bimLbdCols, bimLbdKpiMenu, bimLbdRows, bimLbdRun, bimLbdSchedMenu, bimLbdState
 } from '../sheets/live-board-draw.js';
@@ -138,3 +144,19 @@ import {
   };
   window.__a3dClrDoor=function(id){return bimClrDoorCheck(objById(id));};
   window.__a3dClrRoom=function(id){var C=bimClrRoomCheck(objById(id));return {rule:C.rule,d:C.fit.d};};
+  /* __acad3dV178: the report, for the suites */
+  window.__a3dReport={
+    tab:function(){bimShellSetTab('presentation');return !!document.querySelector('[data-prpact="report"]');},
+    make:function(da){var R=bimRptNew(da?{sa:true,da:true}:{sa:true});return R?R.boards.slice():null;},
+    get:function(){var R=bimRptGet();return R?JSON.parse(JSON.stringify(R)):null;},
+    head:function(id){var B=bimBoardById(id);return B&&B.figs[0]&&B.figs[0].o?B.figs[0].o.t:null;},
+    figs:function(id){var B=bimBoardById(id);return B?B.figs.map(function(F){return F.f;}):null;},
+    tokens:function(t){return bimRptTokens(t,null);},
+    override:function(id,k,v){var R=bimRptGet();if(!R||!R.insts[id])return false;R.insts[id].overrides[k]=v;bimRptSetHead(R,id);return true;},
+    sync:function(){return bimRptSync();},
+    detach:function(id){return bimRptDetach(id);},
+    freeze:function(){return bimRptFreeze();},
+    status:function(){return bimRptStatus();},
+    png:function(id,cb){bimRptBoardPng(id,function(ok,v){cb({ok:ok,len:ok?v.length:0,why:ok?'':v});});},
+    legend:function(n){var r=[],i;for(i=0;i<n;i++)r.push({col:'#123456',name:'Row '+i});var L=bimRptLegend(r,12);return {rows:L.rows.length,more:L.more};}
+  };
