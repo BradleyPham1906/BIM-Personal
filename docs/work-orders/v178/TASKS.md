@@ -140,18 +140,24 @@ after each one. Scores are from `../ROUTING.md` (files, logic, understanding, ju
 
 ---
 
-## [ ] WO-13 [Claude] The report on the boards
+## [x] WO-13 [Claude] The report on the boards
 
 Claude's (score 2+2+2+2+2+1 = 11): SPEC part 5 WO-13. Moves `v178.test.mjs` into `tests/unit/report-model.test.mjs`; runs `npm run modules`; one browser check of New report, its states and Sync, on phone, tablet and desktop, its script in `tests/e2e/`.
 
+Done 2026-12-09: `sheets/report-build.js` (New report from `bimRptPlan`, each board's figures and numbers line, `{{key}}` in a text figure through `bimRptText`, the title component with Sync and Detach, kept by `bimPresValid`); the map legend through `bimRptLegend` ("and N more"); the map frame's cache key hashes the tiles' identities; Report in the presentation panel. Tests moved to `tests/unit/report-model.test.mjs`, new `tests/unit/report-build.test.mjs`; `tests/e2e/bim_phase178_report_check.mjs` 19/19.
+
 ---
 
-## [ ] WO-14 [Claude] Export: PDF and PNG with their manifest
+## [x] WO-14 [Claude] Export: PDF and PNG with their manifest
 
 Claude's: SPEC part 5 WO-14, and the measurements for decision 6 written into the research note.
 
+Done 2026-12-09: Export PDF (one print window, the boards then the manifest page), Export PNG (each board through an SVG picture onto a canvas; a board whose canvas cannot be read is named in the message), Export manifest (JSON). Measurements in the research note, part 13.
+
 ---
 
-## [ ] WO-15 [Claude] The archiMap additions and PowerPoint: the next work orders
+## [x] WO-15 [Claude] The archiMap additions and PowerPoint: the next work orders
 
 Claude's: SPEC part 5 WO-15, as a TASKS-2 file with its own Cline orders once each source is checked.
+
+Done 2026-12-09: `TASKS-2.md`, its orders held until each source and the PowerPoint library are researched.

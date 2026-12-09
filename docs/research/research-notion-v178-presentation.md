@@ -143,3 +143,21 @@ Research is not at the repository's completion gate: no independent check, no pi
 
 ---
 Research evidence files: [`experiments/notion-v178/`](experiments/notion-v178/). Original scripts and results reflect only the experiments described above.
+
+## 13. Export measurements (WO-14, 2026-12-09)
+
+Measured in `tests/e2e/bim_phase178_report_check.mjs` (Chromium 158, SwiftShader, a new project with no site data
+loaded, the eight Site Analysis boards):
+
+| What | Measured |
+|---|---|
+| PNG, one board, A3 landscape at 96 dpi (1587 x 1123 px) | 19 to 26 ms each, 187 ms for all eight |
+| PNG size (data URL) | 93,000 to 113,000 characters a board (empty figures; a board with data is larger) |
+| A board's canvas read back | all eight readable: the boards' figures are inline SVG and HTML |
+| PDF | the browser's print of one window: the boards, then the manifest page; Save as PDF makes the file |
+
+What this settles for decision 6, and what it leaves: 96 dpi is the floor the PNG path gives without scaling; a print
+resolution (150 or 300 dpi) is a scale factor on the same canvas, untested here for memory on a phone. A picture
+from another site (a map tile served without CORS) taints the canvas: the export names that board and skips it,
+never writes a blank. Fonts are the page's own; no font is embedded in the PNG beyond what the browser draws. The
+supported readers for the PDF are the browser's own print path; no PDF library is used.

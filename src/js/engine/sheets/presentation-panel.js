@@ -62,6 +62,7 @@ import {
   bimPresBoardThumb, bimPresMoveNear, bimPresOpenBoard, bimPresSeq
 } from './boards.js';
 import { bimBoardLabel } from './board-figures.js';
+import { bimRptHas, bimRptMenu, bimRptStatus } from './report-build.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 import { bimViewsBrowserHtml } from '../ui/view-tabs.js';
 import { A3D_HUB, hubEmit } from '../hub/hub.js';
@@ -91,7 +92,8 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
       '<button type="button" class="a3d-prpbtn" data-prpact="layout" title="A new layout, the last page of the set: a drawing sheet, a board, or a board of the site analysis" aria-haspopup="menu">+ Layout</button>'+   /* __acad3dV175c (D5) */
       '<button type="button" class="a3d-prpbtn" data-prpact="print"'+(n?'':' disabled')+
         ' title="'+(n?'Print every page in one go -- Save as PDF in the print dialog makes a PDF':'No pages to print yet')+'">Print set</button>'+
-      '</div>'+bimLyDupNote()+'<div class="a3d-prplist" data-prplist="1">';
+      '<button type="button" class="a3d-prpbtn" data-prpact="report" title="The site analysis report: its boards, synced headings, PDF and PNG export with a manifest" aria-haspopup="menu">Report</button>'+   /* __acad3dV178 */
+      '</div>'+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+'<div class="a3d-prplist" data-prplist="1">';
     if(!n)h+='<div class="a3d-prpempty">No layouts yet. Every drawing sheet and board is a layout, a page of the set, with a tab beside Model; + Layout makes the first.</div>';
     for(i=0;i<n;i++){
       e=Q[i];
@@ -214,6 +216,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     if(a==='new')return bimLayoutNew();
     if(a==='layout'){var r=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimLayoutAddMenu(r.left,r.bottom+4);}   /* __acad3dV175c */
     if(a==='print')return bimPrintSet();
+    if(a==='report'){var rr=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimRptMenu(rr.left,rr.bottom+4);}   /* __acad3dV178 */
     return false;
   }
   function bimPresRename(id){

@@ -15,6 +15,7 @@ import {
 } from './sheets.js';
 import { bimBrdPx } from './board-figures.js';
 import { bimBobBox } from './board-objects.js';
+import { bimRptLegend } from './report-model.js';
 import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
 
 
@@ -59,10 +60,11 @@ import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
   }
   function bimBmapFitDen(n){return bimBmapFit(n).den;}
   /* the frame's picture, as a data URL, drawn when the model, the frame or the basemap's tiles have changed */
+  function bimBmapHash(h,s){var i;for(i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return ((h<<5)-h+124)|0;}
   function bimBmapUrl(n,bid){
     var src=bimBmapSrc(n),k=bimBmapPxMm(),key,cv,u,tiles=0,t,ck=(bid||'')+'|'+n.id;   /* ids repeat across boards: the board's id too */
     if(src.error)return {error:src.error};
-    for(t in A3D_MAP.cache)if(A3D_MAP.cache.hasOwnProperty(t)&&A3D_MAP.cache[t].state==='ok')tiles++;
+    for(t in A3D_MAP.cache)if(A3D_MAP.cache.hasOwnProperty(t)&&A3D_MAP.cache[t].state==='ok')tiles=bimBmapHash(tiles,t);   /* __acad3dV178: which tiles, not how many */
     key=A3D_REV+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
     if(A3D_BMAP.img[ck]&&A3D_BMAP.img[ck].key===key)return {url:A3D_BMAP.img[ck].url};
     if(A3D_BMAP.busy)return {error:'A frame inside a frame is not drawn'};
@@ -105,7 +107,7 @@ import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
       var ds,rows;
       if(!L.visible)return;
       if(L.by){try{ds=bimDataLensScale(L);rows=ds?bimLensRows(ds.scale,ds.none):[];}catch(e){rows=[];}}
-      if(rows&&rows.length){out.push({h:L.name});rows.slice(0,12).forEach(function(r){out.push({c:r.col,t:r.name});});}
+      if(rows&&rows.length){out.push({h:L.name});var Lg=bimRptLegend(rows,12);Lg.rows.forEach(function(r){out.push({c:r.col,t:r.name});});if(Lg.more)out.push({m:'and '+Lg.more+' more'});}   /* __acad3dV178: never cut off silently */
       else out.push({c:/^#[0-9a-fA-F]{6}$/.test(L.color||'')?L.color:'#7f9db8',t:L.name});
       if(L.credit&&credits.indexOf(L.credit)<0)credits.push(L.credit);
     });
@@ -154,7 +156,7 @@ import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
       r=bimBmapLegendRows();
       if(!r.rows.length)return ctx.edit?'<div'+attr('a3d-clb-dleg ph')+' style="'+pos+'"><span>Legend: no data or result layer is shown</span></div>':'';   /* hidden when empty (D17) */
       h='<div class="a3d-clb-dlegt" style="font-size:'+bimBdsPx(3)+'px">'+bimClbE(n.ttl||'Legend')+'</div>';
-      r.rows.forEach(function(q){h+=q.h?'<div class="a3d-clb-dlegh" style="font-size:'+bimBdsPx(2.4)+'px">'+bimClbE(q.h)+'</div>':
+      r.rows.forEach(function(q){h+=q.m?'<div class="a3d-clb-dlegr" style="font-size:'+bimBdsPx(2.2)+'px;font-style:italic">'+bimClbE(q.m)+'</div>':q.h?'<div class="a3d-clb-dlegh" style="font-size:'+bimBdsPx(2.4)+'px">'+bimClbE(q.h)+'</div>':
         '<div class="a3d-clb-dlegr" style="font-size:'+bimBdsPx(2.2)+'px"><i style="background:'+bimClbE(q.c)+'"></i>'+bimClbE(q.t)+'</div>';});
       if(r.credits.length)h+='<div class="a3d-clb-dlegc" style="font-size:'+bimBdsPx(1.7)+'px">Data: '+bimClbE(r.credits.join('; '))+'</div>';
       return '<div'+attr('a3d-clb-dleg')+' style="'+pos+'">'+h+'</div>';
