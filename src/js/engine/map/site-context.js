@@ -30,7 +30,8 @@ import { saveSoon } from '../core/objects-save.js';
     return {radius:(typeof c.radius==='number'&&c.radius>=50&&c.radius<=1000)?c.radius:150,kinds:k,
       overpass:(typeof c.overpass==='string'&&c.overpass)?c.overpass:BIM_OVERPASS_URL,
       onGround:c.onGround!==false,   /* __acad3dV137: buildings on the terrain */
-      cell:(c.cell===1||c.cell===2)?c.cell:5};   /* __acad3dV202 D1: 3DEP's ground every 5 m, or 2 m or 1 m */
+      cell:(c.cell===1||c.cell===2)?c.cell:5,
+      edges:c.edges===true};   /* __acad3dV202b B2.5: context objects draw without their edges unless asked */   /* __acad3dV202 D1: 3DEP's ground every 5 m, or 2 m or 1 m */
   }
   /* one setting, one undo step; refused with its reason */
   function bimCtxSet(field,val){
@@ -56,6 +57,9 @@ import { saveSoon } from '../core/objects-save.js';
     }else if(field==='onGround'){   /* __acad3dV137 */
       nv=!!val&&val!=='false'&&val!=='0';
       if(nv===st.onGround)return true;
+    }else if(field==='edges'){   /* __acad3dV202b */
+      nv=!!val&&val!=='false'&&val!=='0';
+      if(nv===st.edges)return true;
     }else return false;
     pushUndo();
     if(!A3D.site||typeof A3D.site!=='object')A3D.site={name:'Site'};

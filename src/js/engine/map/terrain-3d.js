@@ -40,6 +40,7 @@ import {
   BIM_MAP_STYLES, bimLatToTileY, bimLonToTileX, bimMapDraw2D, bimMapDrawGl, bimMapFooterSync, bimMapOrigin,
   bimMapPlan, bimMapSource, bimMapTex, bimModelToGeo
 } from './map-tiles.js';
+import { bimCtxSettings } from './site-context.js';
 import { drawDataLayers } from './find-open-data.js';
 import { BIM_PAINT_BUDGET, bimPaintPieces } from '../render/painter-split.js';
 import { drawCube } from '../render/viewcube.js';
@@ -289,9 +290,11 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
     // they read as outlines rather than noise -- and they roughly double draw cost, so they are
     // exactly the right thing to drop first on a heavy import.
     if(totalFaces<=GL_EDGE_FACE_LIMIT){
+      var noEdge2=!bimCtxSettings().edges;   /* __acad3dV202b */
       for(i=0;i<A3D.objs.length;i++){
         var o2=A3D.objs[i],rec2=G.bufs[o2.id];
         if(!rec2||!rec2.edge||!live[o2.id])continue;
+        if(noEdge2&&o2.context&&A3D.sel!==o2.id&&A3D.sel2!==o2.id)continue;
         gl.uniform3f(G.loc.offset,o2.pos[0],o2.pos[1],o2.pos[2]);
         gl.uniform1f(G.loc.flatCol,1);
         gl.uniform1f(G.loc.pull,BIM_EDGE_PULL);   /* __acad3dV154 */

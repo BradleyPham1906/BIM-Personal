@@ -189,17 +189,35 @@ line and `window.__a3dSiteUi`. The part B tests were checked against a reference
 
 Audit of WO-12 to WO-14, 2026-12-08: `bimCtxCards` did not use the spec's sentences and added kinds not asked for; `bimPlaceFacts` wrote every measured, storey and assumed height as "6 m" (its test's number), called every road a Bridge and every railway a Tunnel, and lost the Use and Deck rules; `bimCompass` took Infinity and null. All three rewritten to the spec, with cases off the examples, in `tests/unit/site-ui.test.mjs`.
 
-## [ ] WO-15 [Claude] The Site bar in the Site and Map workspace (SPEC B2.1, B2.6)
+## [x] WO-15 [Claude] The Site bar in the Site and Map workspace (SPEC B2.1, B2.6)
 
-## [ ] WO-16 [Claude] The Data layers dialog from `bimCtxCards`; Properties > Site Context keeps Remove, LODs and CityJSON (B2.2)
+Done 2026-12-09 (Claude): `src/js/engine/map/site-bar.js` and `src/css/site-analysis/site-bar.css`. Find a place, Data layers,
+Site analysis, Measure, Sun and time, Basemap, each with its tooltip; started from `view-tabs.js`'s boot with a 500 ms timer.
 
-## [ ] WO-17 [Claude] The place card from `bimPlaceFacts`; a bottom sheet on a phone (B2.3)
+## [x] WO-16 [Claude] The Data layers dialog from `bimCtxCards`; Properties > Site Context keeps Remove, LODs and CityJSON (B2.2)
 
-## [ ] WO-18 [Claude] The map controls: compass from `bimCompass`, 2D / 3D, zoom (B2.4)
+Done 2026-12-09: the dialog's cards, its count, More options, Cancel and Add to project (`bimCtxSet`, then `bimCtxFetch`).
+Deviation: Properties > Site Context keeps its checkbox grid too, since older browser suites drive it.
 
-## [ ] WO-19 [Claude] A quieter view: context edges off by default, the Views legend folded, view labels on hover (B2.5)
+## [x] WO-17 [Claude] The place card from `bimPlaceFacts`; a bottom sheet on a phone (B2.3)
 
-## [ ] WO-20 [Claude] The browser check of the Site and Map workspace at desktop, tablet and phone (`tests/e2e/`)
+Done 2026-12-09: the card opens for one selected context object, in the Site workspace and in All tools; Close,
+Zoom to, All properties, Open in OpenStreetMap; a bottom sheet under 600 px.
+
+## [x] WO-18 [Claude] The map controls: compass from `bimCompass`, 2D / 3D, zoom (B2.4)
+
+Done 2026-12-09: compass (`bimCompass`, click faces true north), 2D / 3D (`toggleFlat`), zoom in and out (80% and 125%).
+
+## [x] WO-19 [Claude] A quieter view: context edges off by default, the Views legend folded, view labels on hover (B2.5)
+
+Done 2026-12-09: context edges off by default (`A3D.site.context.edges`; the GL and WebGPU batches cull an edge whose row
+is 3, the object-by-object path skips it); the Views key folds to its titles in the Site workspace unless Keys in full.
+Not done: "VIEW: ..." labels on hover. No such label is drawn in the app today, so there is nothing to hide.
+
+## [x] WO-20 [Claude] The browser check of the Site and Map workspace at desktop, tablet and phone (`tests/e2e/`)
+
+Done 2026-12-09: `tests/e2e/bim_phase202_site_bar_check.mjs`, 34 checks at 1600x900, 820x1180 and 390x844, every
+request off the machine refused; 34 passed.
 
 ---
 
