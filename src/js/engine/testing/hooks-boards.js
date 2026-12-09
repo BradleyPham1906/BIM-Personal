@@ -5,6 +5,9 @@ import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import { bimIntBubbleFig, bimIntBuilding, bimIntReport } from '../bim/interiors-model.js';
 import { bimClrDoorCheck, bimClrRoomCheck, bimClrScene } from '../bim/interiors-clearance-model.js';
+import {
+  A3D_ISO, bimIsoRun, bimIsoScene, bimIsoSetEye, bimIsoStart, bimIsoStop
+} from '../bim/interiors-views-model.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { bimResLayers } from '../analysis/results-layers.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
@@ -159,4 +162,13 @@ import {
     status:function(){return bimRptStatus();},
     png:function(id,cb){bimRptBoardPng(id,function(ok,v){cb({ok:ok,len:ok?v.length:0,why:ok?'':v});});},
     legend:function(n){var r=[],i;for(i=0;i<n;i++)r.push({col:'#123456',name:'Row '+i});var L=bimRptLegend(r,12);return {rows:L.rows.length,more:L.more};}
+  };
+  /* __acad3dV182: sightlines, for the suites */
+  window.__a3dIso={
+    start:function(){return bimIsoStart();},
+    at:function(x,z){var R=bimIsoRun([x,z]);return R?{area:R.area,walls:R.walls,n:R.poly.length,windows:R.windows.map(function(w){return {name:w.name,fraction:w.fraction};})}:null;},
+    eye:function(v){return bimIsoSetEye(v);},
+    stop:function(){return bimIsoStop();},
+    on:function(){return A3D_ISO.on;},
+    scene:function(y){var S=bimIsoScene(y);return {segs:S.segs.length,windows:S.windows.length,walls:S.walls};}
   };

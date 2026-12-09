@@ -83,3 +83,4 @@ function bimIsoWindows(p, windows, segs, samples) {
 }
 
 /* __acad3dV182 */
+export { bimIsoArea, bimIsoWindows, bimIsovist };

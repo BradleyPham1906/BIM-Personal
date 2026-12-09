@@ -5,6 +5,7 @@ import { startArcTool, startSketch } from '../drawing/command-ending.js';
 import { openClassificationDlg } from '../bim/classification.js';
 import { bimPropertyFromSketch, openPropertyDlg } from '../site/property.js';
 import { bimAlignmentCommand, openTrueNorthDlg } from '../site/alignment-profile.js';
+import { bimIsoStart } from '../bim/interiors-views-model.js';
 import {
   startAngularDimTool, startDimTool, startLeaderTool, startRadialDimTool, startTextTool
 } from '../annotation/dimensions.js';
@@ -207,6 +208,7 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='bim:propshape'){bimPropertyFromSketch(objById(A3D.sel));return;}
     if(act==='bim:truenorth'){openTrueNorthDlg();return;}
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
+    if(act==='bim:sightlines'){bimIsoStart();return;}                  /* __acad3dV182 */
     if(act==='bim:usage'){bimUsageCommand();return;}                    /* __acad3dV131 */
     if(act==='bim:usages'){bimUsageLibraryCommand();return;}
     if(act==='bim:map'){bimMapCommand();return;}                         /* __acad3dV132 */
