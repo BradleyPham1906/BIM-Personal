@@ -102,6 +102,9 @@ reach for free without a key, and what does the app lack?
   - Copernicus: EGM2008.
   - Terrarium: NED (NAVD88) in the US, SRTM (EGM96) elsewhere (S: Terrarium's documentation).
 - To move a height between two of them: `H_to = H_from + N_from - N_to`.
+- Correction (2026-12-09, V202 WO-28): rasterio's `sample` gave the nearest node's EGM96 and EGM2008 values, not
+  interpolated ones. Bilinear, as the code reads them, at the same point: EGM96 -34.187, EGM2008 -33.851, GEOID18
+  -32.979, so an EGM96 height reads 1.208 m (not 1.295 m) above NAVD88 there. The original line follows.
 - At 30th Street the geoid heights are -34.274 (EGM96), -33.843 (EGM2008) and -32.979 (GEOID18). So an EGM96 height
   reads 1.295 m higher than NAVD88 for the same point, and an EGM2008 height 0.864 m higher.
 - The WGS84 and NAD83 ellipsoids differ by about a metre horizontally and a few decimetres vertically. That is under

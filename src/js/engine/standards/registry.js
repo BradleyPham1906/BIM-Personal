@@ -221,6 +221,14 @@ import { bimEntRefit } from '../assets/scale-assets.js';
         v:[{n:'sources',t:1,say:'each city\'s footprint layer: its address, its height fields and their unit, and where it applies (W, S, E, N)',
           v:{'phl-li-footprints':{name:'City of Philadelphia building footprints',url:'https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0',
             roof:'approx_hgt',top:'max_hgt',base:'base_elevation',unit:0.3048,credit:'City of Philadelphia (OpenDataPhilly)',read:'2026-11-13',bbox:[-75.29,39.86,-74.95,40.14]}}}]}]},
+    /* ---- __acad3dV202c: the vertical datums heights are put on (docs/research/research-terrain-surface.md, D3) ---- */
+    {id:'geo.datums',title:'Vertical datums and their geoid grids',pub:'NOAA NGS, NGA, via PROJ',kind:'data',area:'Site context',use:'Every fetched height, moved onto the project\'s datum; the project\'s datum by its location',anywhere:true,
+      eds:[{id:'geo.datums.1',name:'NAVD88 (GEOID18), EGM96, EGM2008 (V202)',pub:'',st:'current',where:'Each grid within its own extent',adopt:[{at:'*'}],
+        src:{t:'PROJ data CDN (cdn.proj.org), read 2026-11-21; GEOID18 checked against NGS\'s geoid API to 0.1 mm; EPSG codes from the EPSG registry',w:'research-terrain-surface.md',lv:'P'},
+        v:[{n:'datums',t:1,say:'each datum: its name, EPSG code, geoid grid, where the grid holds (W, S, E, N), where a project takes it (NAVD88: the conterminous United States, a box) and its credit',
+          v:{navd88:{name:'NAVD88 (GEOID18)',epsg:5703,grid:'https://cdn.proj.org/us_noaa_g2018u0.tif',where:[-130,24,-60,58],project:[-125,24,-66.5,49.5],credit:'NOAA NGS (GEOID18), via PROJ'},
+            egm96:{name:'EGM96',epsg:5773,grid:'https://cdn.proj.org/us_nga_egm96_15.tif',where:[-180,-90,180,90],credit:'NGA (EGM96), via PROJ'},
+            egm2008:{name:'EGM2008',epsg:3855,grid:'https://cdn.proj.org/us_nga_egm08_25.tif',where:[-180,-90,180,90],credit:'NGA (EGM2008), via PROJ'}}}]}]},
     /* ---- __acad3dV168: land use, form and green ---- */
     {id:'lbcs.activity',title:'Land-Based Classification Standards (LBCS): activity',pub:'American Planning Association',kind:'classification',area:'Land and green',use:'Land use layer, its key and its finding',anywhere:true,
       eds:[{id:'lbcs.activity.apa',name:'LBCS Activity Dimension, with APA\'s colour workbook',pub:'',st:'current',where:'A model classification for planning in the United States, adopted nowhere as a rule',adopt:[],
@@ -1001,6 +1009,7 @@ import { bimEntRefit } from '../assets/scale-assets.js';
   function bimCtxTowerH(){return bimStd('app.context','tower');}
   function bimCtxLineH(){return bimStd('app.context','line');}
   function bimRoadW(){return bimStd('app.context','road_w')||{};}
+  function bimGeoDatums(){return bimStd('geo.datums','datums')||{};}   /* __acad3dV202c */
   /* __acad3dV167: the standards each analysis drawn in the model uses, and the data it is drawn from */
   var BIM_DG_STD={traffic:['idm.car','mobil','stm.signal','mutcd.signal','mutcd.walk','fdot.k','nchrp255','sd.trips','hm.walk','sumo.rules','app.traffic','fhwa.fc','app.roads','aashto.vehicles'],   /* __acad3dV171 */
     frame:['walk.speed'],noise:['fhwa.fc','app.roads','crtn','who.noise'],slope:['land.slope'],flood:['fema.zones'],streets:['fhwa.fc','app.roads'],
@@ -1065,6 +1074,7 @@ import { bimEntRefit } from '../assets/scale-assets.js';
     {id:'flow',name:'Water flow',col:'#3b8fd9'},
     {id:'ponds',name:'Ponds',col:'#3f7fcf'},
     {id:'flood',name:'Flood zones',col:'#3d85d8'},
+    {id:'canopy',name:'Surface and canopy',col:'#8f73c4',hidden:true},   /* __acad3dV202c: GEM-15's heights above the ground */
     /* __acad3dV166: movement; cycling and walk times colour the streets the hierarchy does, so they start hidden */
     {id:'streets',name:'Street hierarchy',col:'#e99d4c'},
     {id:'cycling',name:'Cycling stress',col:'#3987e5',hidden:true},
@@ -1101,11 +1111,11 @@ export {
   bimAccKmhText, bimAccLeed, bimAccSpeed, bimAn, bimClimBase, bimClimCalm, bimClimComfort, bimClimWho24,
   bimClimWhoIt1, bimClimWhoYear, bimClimWindBins, bimCombos, bimCtxDeck, bimCtxDeckT, bimCtxDefaultH,
   bimCtxLevelH, bimCtxLineH, bimCtxPier, bimCtxTowerH, bimCtxTreeH, bimDgAn, bimDgCore, bimDgCrtnMax,
-  bimDgDiags, bimDgEdited, bimDgRoads, bimDgState, bimDgStdChanged, bimDgStdText, bimDgW, bimIsDiag,
-  bimLandSlope, bimMvGuide, bimMvPtalBands, bimMvPtalK, bimMvPtalWalk, bimMvStopLim, bimMvXtab, bimOccLoads,
-  bimRoadW, bimSaStdText, bimSha256, bimSlopeBands, bimStd, bimStdChanged, bimStdChangedText, bimStdClear,
-  bimStdCopy, bimStdDataChanged, bimStdDone, bimStdEdition, bimStdFmt, bimStdOvOf, bimStdOverride, bimStdOwn,
-  bimStdPackApply, bimStdPackDiff, bimStdPackRemove, bimStdPath, bimStdPick, bimStdPlace,
-  bimStdPlaceFromAddress, bimStdPlaceMoved, bimStdPlaceName, bimStdRecs, bimStdResolve, bimStdS, bimStdSay,
-  bimStdSetDate, bimStdSetPlace, bimStdStamp, bimStdTopicOf, bimStdUsedText, bimStdYear
+  bimDgDiags, bimDgEdited, bimDgRoads, bimDgState, bimDgStdChanged, bimDgStdText, bimDgW, bimGeoDatums,
+  bimIsDiag, bimLandSlope, bimMvGuide, bimMvPtalBands, bimMvPtalK, bimMvPtalWalk, bimMvStopLim, bimMvXtab,
+  bimOccLoads, bimRoadW, bimSaStdText, bimSha256, bimSlopeBands, bimStd, bimStdChanged, bimStdChangedText,
+  bimStdClear, bimStdCopy, bimStdDataChanged, bimStdDone, bimStdEdition, bimStdFmt, bimStdOvOf,
+  bimStdOverride, bimStdOwn, bimStdPackApply, bimStdPackDiff, bimStdPackRemove, bimStdPath, bimStdPick,
+  bimStdPlace, bimStdPlaceFromAddress, bimStdPlaceMoved, bimStdPlaceName, bimStdRecs, bimStdResolve, bimStdS,
+  bimStdSay, bimStdSetDate, bimStdSetPlace, bimStdStamp, bimStdTopicOf, bimStdUsedText, bimStdYear
 };

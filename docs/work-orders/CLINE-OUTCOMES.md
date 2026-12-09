@@ -92,3 +92,8 @@ write `unknown`; do not infer it from the final green gate.
 | 2026-12-08 | unknown | v202 WO-12 | A | unknown | unknown | 1 | no |
 | 2026-12-08 | unknown | v202 WO-13 | A | unknown | unknown | 1 | no |
 | 2026-12-08 | unknown | v202 WO-14 | A | unknown | unknown | 1 | no |
+| 2026-12-08 | unknown | v202 WO-22 | A | unknown | unknown | 1 | no |
+| 2026-12-08 | unknown | v202 WO-23 | A | unknown | unknown | 1 | no |
+| 2026-12-08 | unknown | v202 WO-24 | A | unknown | unknown | 1 | no |
+| 2026-12-08 | unknown | v202 WO-25 | A | unknown | unknown | 0 | no |
+| 2026-12-08 | unknown | v202 WO-26 | A | unknown | unknown | 1 | no |

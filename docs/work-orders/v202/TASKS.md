@@ -189,17 +189,35 @@ line and `window.__a3dSiteUi`. The part B tests were checked against a reference
 
 Audit of WO-12 to WO-14, 2026-12-08: `bimCtxCards` did not use the spec's sentences and added kinds not asked for; `bimPlaceFacts` wrote every measured, storey and assumed height as "6 m" (its test's number), called every road a Bridge and every railway a Tunnel, and lost the Use and Deck rules; `bimCompass` took Infinity and null. All three rewritten to the spec, with cases off the examples, in `tests/unit/site-ui.test.mjs`.
 
-## [ ] WO-15 [Claude] The Site bar in the Site and Map workspace (SPEC B2.1, B2.6)
+## [x] WO-15 [Claude] The Site bar in the Site and Map workspace (SPEC B2.1, B2.6)
 
-## [ ] WO-16 [Claude] The Data layers dialog from `bimCtxCards`; Properties > Site Context keeps Remove, LODs and CityJSON (B2.2)
+Done 2026-12-09 (Claude): `src/js/engine/map/site-bar.js` and `src/css/site-analysis/site-bar.css`. Find a place, Data layers,
+Site analysis, Measure, Sun and time, Basemap, each with its tooltip; started from `view-tabs.js`'s boot with a 500 ms timer.
 
-## [ ] WO-17 [Claude] The place card from `bimPlaceFacts`; a bottom sheet on a phone (B2.3)
+## [x] WO-16 [Claude] The Data layers dialog from `bimCtxCards`; Properties > Site Context keeps Remove, LODs and CityJSON (B2.2)
 
-## [ ] WO-18 [Claude] The map controls: compass from `bimCompass`, 2D / 3D, zoom (B2.4)
+Done 2026-12-09: the dialog's cards, its count, More options, Cancel and Add to project (`bimCtxSet`, then `bimCtxFetch`).
+Deviation: Properties > Site Context keeps its checkbox grid too, since older browser suites drive it.
 
-## [ ] WO-19 [Claude] A quieter view: context edges off by default, the Views legend folded, view labels on hover (B2.5)
+## [x] WO-17 [Claude] The place card from `bimPlaceFacts`; a bottom sheet on a phone (B2.3)
 
-## [ ] WO-20 [Claude] The browser check of the Site and Map workspace at desktop, tablet and phone (`tests/e2e/`)
+Done 2026-12-09: the card opens for one selected context object, in the Site workspace and in All tools; Close,
+Zoom to, All properties, Open in OpenStreetMap; a bottom sheet under 600 px.
+
+## [x] WO-18 [Claude] The map controls: compass from `bimCompass`, 2D / 3D, zoom (B2.4)
+
+Done 2026-12-09: compass (`bimCompass`, click faces true north), 2D / 3D (`toggleFlat`), zoom in and out (80% and 125%).
+
+## [x] WO-19 [Claude] A quieter view: context edges off by default, the Views legend folded, view labels on hover (B2.5)
+
+Done 2026-12-09: context edges off by default (`A3D.site.context.edges`; the GL and WebGPU batches cull an edge whose row
+is 3, the object-by-object path skips it); the Views key folds to its titles in the Site workspace unless Keys in full.
+Not done: "VIEW: ..." labels on hover. No such label is drawn in the app today, so there is nothing to hide.
+
+## [x] WO-20 [Claude] The browser check of the Site and Map workspace at desktop, tablet and phone (`tests/e2e/`)
+
+Done 2026-12-09: `tests/e2e/bim_phase202_site_bar_check.mjs`, 34 checks at 1600x900, 820x1180 and 390x844, every
+request off the machine refused; 34 passed.
 
 ---
 
@@ -289,10 +307,81 @@ against a reference implementation (all pass).
 
 ---
 
-## [ ] WO-27 [Claude] Audit WO-22 to WO-26; the registry's `geo.datums`; move the tests into `tests/unit/`
+## [x] WO-27 [Claude] Audit WO-22 to WO-26; the registry's `geo.datums`; move the tests into `tests/unit/`
 
-## [ ] WO-28 [Claude] `bimGeotiffLoad`, `bimCogRead`, `bimGeoidFetch`; each source's datum; the project's datum from its location (D3); the Project row; credits
+Done 2026-12-09. The audit found one fault in four of the five, the same one each time: `isFinite(null)` is true, so a
+null height, geoid node, coordinate, ground or p95 passed as 0. Each file now checks for a number (`bimDatumNum`,
+`bimGemNum`). WO-25 was right. `geo.datums` holds NAVD88 (GEOID18), EGM96 and EGM2008: the EPSG code, PROJ's grid,
+the grid's extent and the credit (`bimGeoDatums()`). The tests are in `tests/unit/cog-datum.test.mjs` and
+`surface-model.test.mjs`, with the audit's cases.
 
-## [ ] WO-29 [Claude] `bimGemFetch`; the levelling against 3DEP; the height order (D2); trees; Properties rows; the toast; the credit
+## [x] WO-28 [Claude] `bimGeotiffLoad`, `bimCogRead`, `bimGeoidFetch`; each source's datum; the project's datum from its location (D3); the Project row; credits
 
-## [ ] WO-30 [Claude] The *Surface and canopy* layer in Analyze; the browser check at 30th Street Station (`tests/e2e/`)
+Done 2026-12-09 in `cog-datum.js`:
+- `bimGeotiffLoad`: geotiff.js, loaded once, with SRI over http(s), as three.js is.
+- `bimCogRead`: a box of a COG, nodata as NaN, 20 s timeout. It meets grids that run from 0 to 360 east.
+- `bimGeoidFetch`: cached for the session.
+- `bimProjectDatum`: D3, using the conterminous-US box in `geo.datums`.
+- `bimSourceDatum`: 3DEP and the city's base heights are on NAVD88. Terrarium is on NAVD88 in the United States and
+  EGM96 elsewhere. GEM-15 is on EGM96.
+- `vdatum` on the terrain context and `heightBaseDatum` on the city's base heights.
+- Properties > Site > Location > Heights Above.
+
+Read here at 30th Street (39.9557, -75.1822) from PROJ's grids:
+- GEOID18: -32.9789 m (NGS: -32.979).
+- EGM2008: -33.851 m.
+- EGM96: -34.187 m.
+
+Correction to the research: its EGM96 -34.274 came from rasterio's `sample`, which takes the nearest node of the
+15' grid without interpolating. Bilinear, as SPEC C3 asks, gives -34.187. So an EGM96 height reads 1.208 m above
+NAVD88 here, not 1.295 m.
+
+## [x] WO-29 [Claude] `bimGemFetch`; the levelling against 3DEP; the height order (D2); trees; Properties rows; the toast; the credit
+
+Done 2026-12-09.
+
+What was built:
+- A new context kind *Surface (GEM-15)*.
+- In `surface-model.js`:
+  - `bimGemFetch`: each cell's DTM and five DSM bands in its UTM zone, moved from EGM96 to the project's datum by the
+    geoids at the area's middle.
+  - `bimGemLevel`: the median of 3DEP less GEM-15's terrain over open cells.
+  - `bimGemSample`, `bimGemFootprint` and `bimGemToastText`.
+- The height order (D2): the city, OSM's `height`, GEM-15, OSM's levels, the default.
+  - A building whose levels give over 15 storeys keeps them.
+  - Building parts keep their own ranges.
+- Trees without a height tag take p95 less the ground where the spread is over 1 m.
+- Properties shows *from GEM-15 (15 m), N cells, spread S m*.
+- The toast and the credits (GEM-15 and the geoid grids).
+
+Measured at 30th Street, radius 200 m:
+- The shift is -1.208 m.
+- The levelling is +2.63 m over 177 open cells, MAD 0.45 m. GEM-15's terrain lies under 3DEP, as the research found.
+- The spec's "-3.38 m" is that bias, GEM-15 less 3DEP over 73 points 480 m wide with the nearest-node EGM96. The
+  offset applied is its negation.
+- After the levelling, open ground agrees with 3DEP to a 0.27 m median.
+
+## [x] WO-30 [Claude] The *Surface and canopy* layer in Analyze; the browser check at 30th Street Station (`tests/e2e/`)
+
+Done 2026-12-09.
+
+The layer:
+- *Surface and canopy* in Analyze (hidden at first, as Slope is).
+- Five classes of height above the ground, and *Rough: trees, edges* where the spread is over 1 m.
+- Also in the Site bar's Site analysis menu.
+
+The check: `tests/e2e/bim_phase202_surface_check.mjs`, live data.
+- The datum row.
+- The shift.
+- The levelling.
+- Open ground agreeing.
+- The station's height.
+- The layer.
+- The credits.
+- No console errors.
+
+The station from GEM-15:
+- At its middle, 34.6 m above the ground (research: 34.0 m).
+- Over the hall's whole footprint the median is 23.3 m with a 6.9 m spread: a big roof that is not flat at one
+  height.
+- So a footprint median under-reads such a building. The city's 34.75 m ranks first (D2).

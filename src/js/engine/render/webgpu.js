@@ -37,6 +37,7 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
     'fn place(pos:vec3f,obj:f32,n:vec3f)->VO{\n'+
     ' var o:VO;let s=u32(obj+0.5)*2u;let a=tab[s];let b=tab[s+1u];let tr=a.w<0.999;\n'+
     ' if(a.w<0.0||(PASS<0.5&&tr)||(PASS>0.5&&!tr)){o.p=vec4f(2.0,2.0,2.0,1.0);o.n=vec3f(0.0,1.0,0.0);o.c=vec4f(0.0);o.boost=0.0;return o;}\n'+
+    ' if(EDGE>0.5&&b.w>2.5){o.p=vec4f(2.0,2.0,2.0,1.0);o.n=vec3f(0.0,1.0,0.0);o.c=vec4f(0.0);o.boost=0.0;return o;}\n'+   /* __acad3dV202b */
     ' o.n=n;o.boost=0.0;\n'+
     ' if(EDGE>0.5){var ec=vec3f(0.09,0.10,0.11);if(b.w>1.5){ec=vec3f(1.0,0.706,0.329);}else if(b.w>0.5){ec=vec3f(0.306,0.631,1.0);}o.c=vec4f(ec,a.w);}\n'+
     ' else{o.c=vec4f(b.xyz,a.w);if(b.w>0.5&&b.w<1.5){o.boost=0.25;}}\n'+

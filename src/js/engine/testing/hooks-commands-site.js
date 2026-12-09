@@ -3,6 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { A3D_TYPING, UNDO_STACK, bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimParseCoordInput, bimPromptFor, bimRecordCmd, sketchCCW } from '../drawing/drawing-input.js';
+import { bimSunSettings } from '../site/sun-position.js';
 import { bimParseSurvey } from '../terrain/terrain-tin.js';
 import { bimCurvature, bimTri, bimViewshed } from '../terrain/terrain-shape.js';
 import {
@@ -105,8 +106,11 @@ import {
   BIM_3DEP_URL, BIM_NBI_URL, bimCityHeightPick, bimCityRecs, bimDep3ElevAt, bimDep3Url, bimNbiPick, bimTiffF32
 } from '../map/measured-context.js';
 import { bimCompass, bimCtxCards, bimPlaceFacts } from '../map/site-ui.js';
-import { bimDatumShift, bimGeoidAt } from '../map/cog-datum.js';
-import { bimFootprintHeight, bimGemCell, bimSurfaceOffset } from '../map/surface-model.js';
+import { bimSbrDraw, bimSbrKeysFolded, bimSbrNorthYaw } from '../map/site-bar.js';
+import { bimCogRead, bimDatumShift, bimGeoidAt, bimGeoidFetch, bimProjectDatum } from '../map/cog-datum.js';
+import {
+  bimFootprintHeight, bimGemCell, bimGemFetch, bimGemFootprint, bimGemSample, bimSurfaceOffset
+} from '../map/surface-model.js';
 import {
   BIM_OVERPASS_MIRRORS, bimCtxAlong, bimCtxCreditHtml, bimCtxFetch, bimCtxRemove, bimCtxWidth, bimRoadUse,
   bimTagMetres
@@ -137,6 +141,7 @@ import {
 import {
   bimShellMore, bimTPalAct, bimTPalActive, bimTPalDrop, bimTPalFold, bimTPalPrefs
 } from '../ui/tool-palette.js';
+import { add3d } from '../core/objects-save.js';
 import { bimStartShowing } from '../ui/project-tabs.js';
 import {
   BIM_USAGE_DEFAULTS, bimExpr, bimMeshSliceArea, bimUsageMeasure, bimUsageSummary, bimUsages
@@ -152,6 +157,7 @@ import { BIM_ZOOM_MAX, BIM_ZOOM_MIN, bimZoomAbout, drag } from '../sheets/presen
 import {
   A3DR_TABS, A3D_DISC_CUR, A3D_DOCK_PIN_DEFAULTS, a3drTabGroups, bimDockPins, bimOpenToolsPanel, bimSetDockPin
 } from '../ui/discipline-tabs.js';
+import { bimWsCur } from '../ui/workspaces.js';
 import { hubEmit, hubOn, hubRun, hubWinners } from '../hub/hub.js';
 import {
   BIM_CMD_USE_KEY, bimCmdCatalog, bimCmdHandOff, bimCmdPublic, bimCmdRecent, bimCmdRun, bimCmdSearch,
@@ -280,7 +286,7 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
     'featuressaved,planoverlay,notonpaper,clicktoread,pickorder,parceltoproperty,failuresnamed,datacredit,datapanel,datacommand';
   /* __acad3dV133: site context */
   window.__a3dGroundData=function(){return {geoid:bimGeoidAt,datum:bimDatumShift,   /* __acad3dV202c, V248 */
-    gemCell:bimGemCell,offset:bimSurfaceOffset,footprint:bimFootprintHeight,curvature:bimCurvature,tri:bimTri,viewshed:bimViewshed};};
+    gemCell:bimGemCell,offset:bimSurfaceOffset,footprint:bimFootprintHeight,curvature:bimCurvature,tri:bimTri,viewshed:bimViewshed,geoidFetch:bimGeoidFetch,cogRead:bimCogRead,projectDatum:bimProjectDatum,gemFetch:bimGemFetch,gemSample:bimGemSample};};
   window.__a3dSiteUi=function(){return {cards:bimCtxCards,place:bimPlaceFacts,compass:bimCompass};};   /* __acad3dV202u */
   window.__a3dCtxSettings=function(){return bimCtxSettings();};
   window.__a3dCtxSet=function(f,v){return bimCtxSet(f,v);};
@@ -289,6 +295,15 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
   window.__a3dCtxFetch=function(){return bimCtxFetch();};
   window.__a3dCtxBusy=function(){return !!A3D_CTX.busy;};
   window.__a3dCtxRemove=function(){return bimCtxRemove();};
+  /* __acad3dV202b: a box standing for a context object (the Site bar's check), and the bar's state */
+  window.__a3dSbrBox=function(ctx,name){var o=add3d('box',{});if(!o)return null;o.context=ctx;if(name)o.name=name;A3D.sel=o.id;A3D.selSet=[o.id];bimSbrDraw();return o.id;};
+  window.__a3dSbrState=function(){bimSbrDraw();return {ws:bimWsCur(),folded:bimSbrKeysFolded(),edges:bimCtxSettings().edges,flat:!!A3D.flat,dist:A3D.cam.dist,yaw:A3D.cam.yaw,
+    north:bimSbrNorthYaw(bimTrueNorthDeg()),style:bimMapSettings().style,date:bimSunSettings().date,time:bimSunSettings().time,kinds:bimCtxSettings().kinds,radius:bimCtxSettings().radius};};
+  /* __acad3dV202c: GEM-15 as the last fetch left it, against 3DEP; a building's GEM-15 height whatever its order gave */
+  window.__a3dGemState=function(){var G=A3D_CTX.gem;return G?{ok:G.ok,to:G.to,shift:G.shift,level:G.level,cells:G.tiles.map(function(t){return t.cell;})}:null;};
+  window.__a3dGemProbe=function(lon,lat){var G=A3D_CTX.gem,g=A3D_CTX.dep3Grid;return {gem:G?bimGemSample(G,lon,lat):null,dep:g?bimDep3ElevAt(g,lon,lat):null};};
+  window.__a3dGemFootprintOf=function(id){var o=objById(id),c=o&&o.context,org=bimMapOrigin();if(!c||!c.footprint||!org)return null;
+    return bimGemFootprint(A3D_CTX.gem,c.footprint.map(function(p){return bimModelToGeo(p[0],p[1],org);}));};
   window.__a3dCtxOf=function(id){var o=objById(id);return o&&o.context?JSON.parse(JSON.stringify(o.context)):null;};
   window.__a3dCtxHeight=function(tags){return bimOsmHeight(tags);};
   /* __acad3dV139: LOD, solids, UTM, CityJSON */
