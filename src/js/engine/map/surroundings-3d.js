@@ -3,6 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimAddPoint } from '../drawing/point-node.js';
+import { bimSunSettings } from '../site/sun-position.js';
 import { bimCreateTerrain } from '../survey/survey-check.js';
 import { bimLayerZero } from '../layers/layer-rules.js';
 import { bimLayerByName, bimLayerNew } from '../layers/select-change.js';
@@ -22,6 +23,7 @@ import {
 import {
   bimCityApply, bimCityFetch, bimCityHeightPick, bimDep3Fetch, bimNbiFetch, bimNbiPick
 } from './measured-context.js';
+import { bimSourceDatum } from './cog-datum.js';
 import { bimCtxPairParts, bimOsmPartRange } from './lod-solids.js';
 import { bimOsmRoof, bimRoofCountText } from './lod2-roofs.js';
 import { bimCtxStand, paint } from './terrain-3d.js';
@@ -281,9 +283,9 @@ import { refreshTree } from '../sheets/presentation-panel.js';
         A3D_CTX.terrainFrom=dep3?'3dep':'terrarium';A3D_CTX.terrainCell=dep3?2*a.half/(N-1):null;
         if(o){
           o.name='Terrain';o.layer=L.terrain;o.locked=true;
-          o.context=dep3?{kind:'terrain',source:BIM_3DEP_CREDIT,credit:BIM_3DEP_CREDIT+' (1 m DEM, public domain)',from:'3dep',cell:Math.round(2*a.half/(N-1)*100)/100,datum:base,fetched:date}:
+          o.context=dep3?{kind:'terrain',source:BIM_3DEP_CREDIT,credit:BIM_3DEP_CREDIT+' (1 m DEM, public domain)',from:'3dep',cell:Math.round(2*a.half/(N-1)*100)/100,datum:base,vdatum:'navd88',fetched:date}:
             {kind:'terrain',source:'AWS Terrain Tiles',credit:BIM_CTX_TERRAIN_CREDIT+(ter.sources.length?' ('+ter.sources.join(', ')+')':''),
-            zoom:ter.range.z,sources:ter.sources,datum:base,fetched:date,from:'terrarium'};
+            zoom:ter.range.z,sources:ter.sources,datum:base,vdatum:bimSourceDatum('terrarium',bimSunSettings().lat,bimSunSettings().lon),fetched:date,from:'terrarium'};   /* __acad3dV202c: the datum its heights are on */
           n.terrain=1;ids.push(o.id);
         }
       }

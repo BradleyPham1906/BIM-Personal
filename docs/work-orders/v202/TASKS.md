@@ -315,7 +315,26 @@ null height, geoid node, coordinate, ground or p95 passed as 0. Each file now ch
 the grid's extent and the credit (`bimGeoDatums()`). The tests are in `tests/unit/cog-datum.test.mjs` and
 `surface-model.test.mjs`, with the audit's cases.
 
-## [ ] WO-28 [Claude] `bimGeotiffLoad`, `bimCogRead`, `bimGeoidFetch`; each source's datum; the project's datum from its location (D3); the Project row; credits
+## [x] WO-28 [Claude] `bimGeotiffLoad`, `bimCogRead`, `bimGeoidFetch`; each source's datum; the project's datum from its location (D3); the Project row; credits
+
+Done 2026-12-09 in `cog-datum.js`:
+- `bimGeotiffLoad`: geotiff.js, loaded once, with SRI over http(s), as three.js is.
+- `bimCogRead`: a box of a COG, nodata as NaN, 20 s timeout. It meets grids that run from 0 to 360 east.
+- `bimGeoidFetch`: cached for the session.
+- `bimProjectDatum`: D3, using the conterminous-US box in `geo.datums`.
+- `bimSourceDatum`: 3DEP and the city's base heights are on NAVD88. Terrarium is on NAVD88 in the United States and
+  EGM96 elsewhere. GEM-15 is on EGM96.
+- `vdatum` on the terrain context and `heightBaseDatum` on the city's base heights.
+- Properties > Site > Location > Heights Above.
+
+Read here at 30th Street (39.9557, -75.1822) from PROJ's grids:
+- GEOID18: -32.9789 m (NGS: -32.979).
+- EGM2008: -33.851 m.
+- EGM96: -34.187 m.
+
+Correction to the research: its EGM96 -34.274 came from rasterio's `sample`, which takes the nearest node of the
+15' grid without interpolating. Bilinear, as SPEC C3 asks, gives -34.187. So an EGM96 height reads 1.208 m above
+NAVD88 here, not 1.295 m.
 
 ## [ ] WO-29 [Claude] `bimGemFetch`; the levelling against 3DEP; the height order (D2); trees; Properties rows; the toast; the credit
 

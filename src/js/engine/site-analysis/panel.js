@@ -62,6 +62,7 @@ import { bimIfcPropsHtml } from '../io/ifc-full.js';
 import { bimSkPropsHtml } from '../render/surface-kinds.js';
 import { bimRvPropsHtml } from '../render/rendered-view.js';
 import { A3D_BENCH, bimBenchmarkText, bimGraphicsLabel } from '../render/webgpu.js';
+import { bimProjectDatumName } from '../map/cog-datum.js';
 import { bimLodOf } from '../map/lod-solids.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimWalkPropsHtml } from '../walk/walk-mode.js';
@@ -176,6 +177,8 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     loc+=bimPropRow('Sun Date','<input type="date" data-propmodel="sundate" value="'+bimEsc(sunS.date)+'">');
     loc+=bimPropRow('Sun Time','<input type="time" data-propmodel="suntime" value="'+bimEsc(sunS.time)+'">');
     loc+=bimPropText('Sun',bimSunText(bimSunNow(true)));
+    var pdt=bimProjectDatumName();   /* __acad3dV202c D3: the heights' datum, by the site's place */
+    loc+=bimPropText('Heights Above',pdt.set?pdt.name:pdt.name+' (until the latitude and longitude are set)');
     rows+=bimPropRow('Site','<input type="text" data-propmodel="site" value="'+
       bimEsc(A3D.site.name||'')+'">');
     h+=bimDataFeatureHtml();   /* __acad3dV134: the data clicked on the plan, first */

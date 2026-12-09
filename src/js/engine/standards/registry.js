@@ -225,8 +225,8 @@ import { bimEntRefit } from '../assets/scale-assets.js';
     {id:'geo.datums',title:'Vertical datums and their geoid grids',pub:'NOAA NGS, NGA, via PROJ',kind:'data',area:'Site context',use:'Every fetched height, moved onto the project\'s datum; the project\'s datum by its location',anywhere:true,
       eds:[{id:'geo.datums.1',name:'NAVD88 (GEOID18), EGM96, EGM2008 (V202)',pub:'',st:'current',where:'Each grid within its own extent',adopt:[{at:'*'}],
         src:{t:'PROJ data CDN (cdn.proj.org), read 2026-11-21; GEOID18 checked against NGS\'s geoid API to 0.1 mm; EPSG codes from the EPSG registry',w:'research-terrain-surface.md',lv:'P'},
-        v:[{n:'datums',t:1,say:'each datum: its name, EPSG code, geoid grid, where the grid holds (W, S, E, N) and its credit',
-          v:{navd88:{name:'NAVD88 (GEOID18)',epsg:5703,grid:'https://cdn.proj.org/us_noaa_g2018u0.tif',where:[-130,24,-60,58],credit:'NOAA NGS (GEOID18), via PROJ'},
+        v:[{n:'datums',t:1,say:'each datum: its name, EPSG code, geoid grid, where the grid holds (W, S, E, N), where a project takes it (NAVD88: the conterminous United States, a box) and its credit',
+          v:{navd88:{name:'NAVD88 (GEOID18)',epsg:5703,grid:'https://cdn.proj.org/us_noaa_g2018u0.tif',where:[-130,24,-60,58],project:[-125,24,-66.5,49.5],credit:'NOAA NGS (GEOID18), via PROJ'},
             egm96:{name:'EGM96',epsg:5773,grid:'https://cdn.proj.org/us_nga_egm96_15.tif',where:[-180,-90,180,90],credit:'NGA (EGM96), via PROJ'},
             egm2008:{name:'EGM2008',epsg:3855,grid:'https://cdn.proj.org/us_nga_egm08_25.tif',where:[-180,-90,180,90],credit:'NGA (EGM2008), via PROJ'}}}]}]},
     /* ---- __acad3dV168: land use, form and green ---- */
@@ -1110,11 +1110,11 @@ export {
   bimAccKmhText, bimAccLeed, bimAccSpeed, bimAn, bimClimBase, bimClimCalm, bimClimComfort, bimClimWho24,
   bimClimWhoIt1, bimClimWhoYear, bimClimWindBins, bimCombos, bimCtxDeck, bimCtxDeckT, bimCtxDefaultH,
   bimCtxLevelH, bimCtxLineH, bimCtxPier, bimCtxTowerH, bimCtxTreeH, bimDgAn, bimDgCore, bimDgCrtnMax,
-  bimDgDiags, bimDgEdited, bimDgRoads, bimDgState, bimDgStdChanged, bimDgStdText, bimDgW, bimIsDiag,
-  bimLandSlope, bimMvGuide, bimMvPtalBands, bimMvPtalK, bimMvPtalWalk, bimMvStopLim, bimMvXtab, bimOccLoads,
-  bimRoadW, bimSaStdText, bimSha256, bimSlopeBands, bimStd, bimStdChanged, bimStdChangedText, bimStdClear,
-  bimStdCopy, bimStdDataChanged, bimStdDone, bimStdEdition, bimStdFmt, bimStdOvOf, bimStdOverride, bimStdOwn,
-  bimStdPackApply, bimStdPackDiff, bimStdPackRemove, bimStdPath, bimStdPick, bimStdPlace,
-  bimStdPlaceFromAddress, bimStdPlaceMoved, bimStdPlaceName, bimStdRecs, bimStdResolve, bimStdS, bimStdSay,
-  bimStdSetDate, bimStdSetPlace, bimStdStamp, bimStdTopicOf, bimStdUsedText, bimStdYear
+  bimDgDiags, bimDgEdited, bimDgRoads, bimDgState, bimDgStdChanged, bimDgStdText, bimDgW, bimGeoDatums,
+  bimIsDiag, bimLandSlope, bimMvGuide, bimMvPtalBands, bimMvPtalK, bimMvPtalWalk, bimMvStopLim, bimMvXtab,
+  bimOccLoads, bimRoadW, bimSaStdText, bimSha256, bimSlopeBands, bimStd, bimStdChanged, bimStdChangedText,
+  bimStdClear, bimStdCopy, bimStdDataChanged, bimStdDone, bimStdEdition, bimStdFmt, bimStdOvOf,
+  bimStdOverride, bimStdOwn, bimStdPackApply, bimStdPackDiff, bimStdPackRemove, bimStdPath, bimStdPick,
+  bimStdPlace, bimStdPlaceFromAddress, bimStdPlaceMoved, bimStdPlaceName, bimStdRecs, bimStdResolve, bimStdS,
+  bimStdSay, bimStdSetDate, bimStdSetPlace, bimStdStamp, bimStdTopicOf, bimStdUsedText, bimStdYear
 };

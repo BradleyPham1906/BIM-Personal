@@ -69,3 +69,28 @@ test('the registry names each datum and its grid', () => {
   assert.equal(d.egm96.grid, 'https://cdn.proj.org/us_nga_egm96_15.tif');
   assert.match(d.navd88.credit, /NGS/);
 });
+
+test('WO-28: the project datum by place, and each source\'s datum', () => {
+  assert.equal(F.bimProjectDatum(39.9545, -75.18), 'navd88');
+  assert.equal(F.bimProjectDatum(51.5, -0.12), 'egm96');
+  assert.equal(F.bimProjectDatum(21.3, -157.8), 'egm96'); // Hawaii: GEOID12B, not GEOID18
+  assert.equal(F.bimProjectDatum(null, -75), 'egm96');
+  assert.equal(F.bimSourceDatum('3dep'), 'navd88');
+  assert.equal(F.bimSourceDatum('city'), 'navd88');
+  assert.equal(F.bimSourceDatum('gem15'), 'egm96');
+  assert.equal(F.bimSourceDatum('terrarium', 39.95, -75.18), 'navd88');
+  assert.equal(F.bimSourceDatum('terrarium', 48.85, 2.35), 'egm96');
+  assert.equal(F.bimSourceDatum('osm'), null);
+});
+
+test('WO-28: a COG window holds the box and a node all round, clamped', () => {
+  // GEOID18-like: 1 arc-minute, first node 24 N 230 E, rows from the north (y0 the north edge)
+  const g = { w: 4201, h: 2041, x0: 230, y0: 58, dx: 1 / 60, dy: -1 / 60 };
+  const win = F.bimCogWindow(g, [284.8, 39.9, 284.85, 39.96], 1);
+  const node = (i, j) => [g.x0 + i * g.dx, g.y0 + j * g.dy];
+  assert.ok(node(win[0], 0)[0] < 284.8 - g.dx / 2 && node(win[2] - 1, 0)[0] > 284.85 + g.dx / 2);
+  assert.ok(node(0, win[1])[1] > 39.96 && node(0, win[3] - 1)[1] < 39.9);
+  assert.deepEqual(F.bimCogWindow(g, [229, 57.99, 229.5, 59], 1), null);
+  assert.deepEqual(F.bimCogWindow({ w: 3, h: 3, x0: 0, y0: 2, dx: 1, dy: -1 }, [-5, -5, 5, 5], 1), [0, 0, 3, 3]);
+  assert.equal(F.bimCogWindow({ w: 3, h: 3, x0: 0, y0: 2, dx: 1, dy: 1 }, [0, 0, 1, 1], 0), null);
+});

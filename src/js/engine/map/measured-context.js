@@ -1,5 +1,6 @@
 import { bimStd, bimStdCopy } from '../standards/registry.js';
 import { bimGeoToModel } from './map-tiles.js';
+import { bimSourceDatum } from './cog-datum.js';
 
   /* ===== __acad3dV202: site context C3, measured (docs/work-orders/v202/SPEC.md) =====
      Measured public data in place of OpenStreetMap's guesses, where it exists: the USGS 3DEP 1 m
@@ -219,6 +220,7 @@ import { bimGeoToModel } from './map-tiles.js';
     c.heightSource={id:pick.id,name:rec?rec.name:pick.id,read:rec?rec.read:''};
     if(pick.top!==null)c.heightTop=pick.top;
     if(pick.base!==null)c.heightBase=pick.base;
+    if(pick.base!==null)c.heightBaseDatum=bimSourceDatum('city');   /* __acad3dV202c: the city's base heights are NAVD88 */
   }
 export {
   BIM_3DEP_URL, BIM_NBI_URL, bimCityApply, bimCityFetch, bimCityHeightPick, bimCityRecs, bimDep3ElevAt,
