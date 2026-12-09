@@ -153,7 +153,7 @@ import { cvScale } from '../ui/canvas-size.js';
     if(R.core)return R.core;
     cv=bimRvCanvas();
     if(!cv)return null;
-    R.core=bimRvCore(R.T,cv,{light:bimRvLightDevice()});
+    R.core=bimRvCore(R.T,cv,{light:bimRvLightDevice(),onSort:function(){A3D_RV.sig='';if(A3D.on)paint();}});   /* __acad3dV205 */
     R.info=R.core.stats();
     return R.core;
   }

@@ -60,6 +60,7 @@ import { bimJointPropsHtml } from '../assembly/joints.js';
 import { bimSkpPropsHtml } from '../io/sketchup-import.js';
 import { bimIfcPropsHtml } from '../io/ifc-full.js';
 import { bimSkPropsHtml } from '../render/surface-kinds.js';
+import { bimSplatPropsHtml } from '../render/splat-layer.js';
 import { bimRvPropsHtml } from '../render/rendered-view.js';
 import { A3D_BENCH, bimBenchmarkText, bimGraphicsLabel } from '../render/webgpu.js';
 import { bimProjectDatumName } from '../map/cog-datum.js';
@@ -205,6 +206,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       '<option value="1"'+(A3D.presentMode?' selected':'')+'>Presentation</option></select>');
     vrows+=bimSkPropsHtml();   /* __acad3dV197: colours by surface kind, the project's */
     vrows+=bimRvPropsHtml();   /* __acad3dV194: Shaded or Rendered, and the rendered view's settings while it is on */
+    vrows+=bimSplatPropsHtml();   /* __acad3dV205: the splat captures, each with Place, Upside down and Remove */
     vrows+=bimWalkPropsHtml();   /* __acad3dV203: who walks */
     /* Read-only and honest: the engine works in metres throughout and there is no unit
        conversion layer, so this states the fact rather than offering a switch that would not

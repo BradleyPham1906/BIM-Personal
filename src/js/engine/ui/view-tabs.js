@@ -6,6 +6,7 @@ import { A3D_TCA } from '../takeoff/takeoffcraft-app.js';
 import { A3D_MCA } from '../markup/markupcraft-app.js';
 import { A3D_MDC } from '../model/modelcraft-app.js';
 import { A3D_DTC } from '../detail/detailcraft-app.js';
+import { bimSplatStart } from '../render/splat-layer.js';
 import { bimSbrStart } from '../map/site-bar.js';
 import { bimShellSetTab } from './tool-palette.js';
 import { A3D_BROWSER_OPEN, bimBrowserGroup, bimBrowserLeaf } from './project-browser.js';
@@ -73,7 +74,7 @@ function bimViewNote(id){var f=BIM_VIEW_ST[id],D=f&&f();return D&&D.el&&!D.ready
 function bimViewsRow(){
   var w=bimWsOf(bimWsCur())||BIM_WORKSPACES[0],cur=bimViewCur();
   A3D_VIEWS.last=cur;
-  setTimeout(function(){bimPageTabsDraw();bimSbarStart();bimSbarDraw();bimSbrStart();},0);   /* __acad3dV349e: the page tabs follow the view; __acad3dV349f: the status bar and the prompt line too */
+  setTimeout(function(){bimPageTabsDraw();bimSbarStart();bimSbarDraw();bimSbrStart();bimSplatStart();},0);   /* __acad3dV349e: the page tabs follow the view; __acad3dV349f: the status bar and the prompt line too */
   return bimViewsRowHtml(bimViewsFor(w),cur,w.name,bimViewNote(cur),bimSplitRow(cur)+'<span class="a3d-vt-prompt" aria-live="polite"></span>');
 }
 /* open a view: BimCraft by its rail, a sister app by its tab, the model by leaving both for the workspace's own tab */

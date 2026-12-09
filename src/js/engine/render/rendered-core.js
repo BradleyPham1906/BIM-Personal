@@ -1,4 +1,5 @@
 import { bimRvMapCanvas } from './rendered-map.js';
+import { bimRvSplatMesh, bimRvSplatSort, bimRvSplatView } from './splat-draw.js';
 
 
   /* ================= __acad3dV194: the rendered view, its picture =================
@@ -98,7 +99,9 @@ import { bimRvMapCanvas } from './rendered-map.js';
                            edges (true or false)}
        pass()              one more pass added; the count
        show()              the average so far, on the canvas
-       stats(), dispose() */
+       stats(), dispose()
+     opts: {light (a small device), onSort (__acad3dV205: a splat capture's order came back from its worker: the
+     picture should start again)} */
   function bimRvCore(T,canvas,opts){
     opts=opts||{};
     var renderer=new T.WebGLRenderer({canvas:canvas,antialias:false,alpha:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});
@@ -185,7 +188,8 @@ import { bimRvMapCanvas } from './rendered-map.js';
     /* the model: a mesh for a part's opaque triangles, one for its see-through ones, a line set for its edges */
     function drop(rec){
       rec.objs.forEach(function(o){scene.remove(o);o.geometry.dispose();});
-      (rec.own||[]).forEach(function(x){x.dispose();});   /* __acad3dV198: a map's material and its picture */
+      (rec.own||[]).forEach(function(x){x.dispose();});
+      rec.gone=true;   /* __acad3dV205: an order coming back for it is let go */   /* __acad3dV198: a map's material and its picture */
     }
     /* __acad3dV198: a surface with the map on it: its atlas as a texture, lit like the ground. On the ground, drawn
        after the ground and before the model, neither testing nor writing depth, as the shaded view draws it, so
@@ -219,6 +223,7 @@ import { bimRvMapCanvas } from './rendered-map.js';
       if(A&&A.gl&&A.gl.n){m=new T.Mesh(geo(A.gl,3),matG);m.castShadow=true;m.receiveShadow=true;rec.objs.push(m);}
       if(A&&A.tr&&A.tr.n){m=new T.Mesh(geo(A.tr,4),matT);m.castShadow=false;m.receiveShadow=true;m.renderOrder=1;rec.objs.push(m);}
       if(A&&A.ed&&A.ed.n){m=new T.LineSegments(geo(A.ed,0),matE);m.castShadow=false;m.receiveShadow=false;rec.objs.push(m);rec.edges.push(m);}
+      if(A&&A.sp&&A.sp.n)rec.objs.push(bimRvSplatMesh(T,A.sp,rec));   /* __acad3dV205: a splat capture, a backdrop */
       rec.objs.forEach(function(o){o.matrixAutoUpdate=false;scene.add(o);});
       return rec;
     }
@@ -261,6 +266,11 @@ import { bimRvMapCanvas } from './rendered-map.js';
       ground.scale.setScalar(SKY_R*0.98);
       ground.position.set(c[0],(S.groundAt||0)-R*1e-4,c[2]);
       for(k in recs)if(recs.hasOwnProperty(k))recs[k].edges.forEach(function(o){o.visible=!!S.edges;});
+      /* __acad3dV205: each splat capture sized to the picture and put back to front from the eye */
+      for(k in recs)if(recs.hasOwnProperty(k)&&recs[k].sp){
+        bimRvSplatView(recs[k],S.proj,w,h);
+        bimRvSplatSort(recs[k],[S.world[12],S.world[13],S.world[14]],opts.onSort||null);
+      }
       cam.matrix.fromArray(S.world);cam.matrixWorld.fromArray(S.world);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
       P0=bimRvFarPlane(S.proj,R*200);
       done=0;

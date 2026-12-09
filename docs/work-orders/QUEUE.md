@@ -9,17 +9,15 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (152 tasks)
+## Ready for Cline, in order (134 tasks; v202 and v205 closed 2026-12-09)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
-| v202 | Site context C3: measured heights, ground and bridges; part B, the Site and Map interface; part C, heights on one datum and the GEM-15 surface model (the owner, 2026-11-21: next) | WO-01 to WO-05, WO-12 to WO-14, WO-22 to WO-26 (13), any order | `v202/TASKS.md` | `v202/v202.test.mjs`, `v202/v202-ui.test.mjs`, `v202/v202-datum.test.mjs`, `v202/v202-surface.test.mjs` |
 | v178 | Presentation P3, the report (Site Analysis and DA), styles, export | WO-01 to WO-12 (12) | `v178/TASKS.md` | `v178/v178.test.mjs` |
 | v182 | Interiors I4, sightlines and views | WO-01 to WO-05 (5) | `v182/TASKS.md` | `v182/v182.test.mjs` |
 | v191 | LOD-D, LOD1.3 and LOD2.2 roofs from LiDAR | WO-01 to WO-05 (5) | `v191/TASKS.md` | `v191/v191.test.mjs` |
 | v192 | LOD-E, facade images rectified onto walls | WO-01 to WO-06 (6) | `v192/TASKS.md` | `v192/v192.test.mjs` |
 | v193 | LOD-F, LOD3 openings on rectified facades | WO-01 to WO-05 (5) | `v193/TASKS.md` | `v193/v193.test.mjs` |
-| v205 | LOD-G, Gaussian splats as a backdrop | WO-01 to WO-05 (5) | `v205/TASKS.md` | `v205/v205.test.mjs` |
 | v213 | Generators: massing (parking and lots dropped, 2026-12-08) | WO-01 and WO-02 (2) | `v213/TASKS.md` | `v213/v213.test.mjs` |
 | v214 | Costs and pro forma | WO-01 to WO-04 (4) | `v214/TASKS.md` | `v214/v214.test.mjs` |
 | v215 | Flows and an app SDK | WO-01 to WO-04 (4) | `v215/TASKS.md` | `v215/v215.test.mjs` |
