@@ -175,3 +175,11 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-tl-hint{color:#9aa3ad;font-size:10.5px;max-width:150px}
 #a3d-touchlen-input{width:70px;background:#1c2024;border:1px solid #3a4048;color:#dfe4ea;border-radius:4px;padding:6px;font-size:13px}
 .a3d-tl-set{background:#2f5d8a;border:1px solid #3f75a8;color:#e6eef6;border-radius:4px;padding:6px 10px;font-size:12px;cursor:pointer}
+/* __acad3dV182: the Sightlines chip */
+.a3d-iso{position:fixed;right:12px;bottom:56px;z-index:9980;max-width:min(300px,calc(100vw - 24px));background:#22262b;color:#dfe4ea;border:1px solid #3a4048;border-radius:6px;padding:8px 10px;font:12px/1.4 "Segoe UI",Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.a3d-iso-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.a3d-iso-h button{margin-left:auto;background:#3a4048;color:#dfe4ea;border:0;border-radius:3px;padding:3px 8px;min-height:28px;cursor:pointer}
+.a3d-iso-k{color:#9aa4ae;font-size:11px}
+.a3d-iso-r{margin:2px 0}
+.a3d-iso-r input{width:56px;background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:2px 4px}
+.a3d-iso-w{color:#f0b450}

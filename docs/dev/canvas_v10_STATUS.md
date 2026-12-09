@@ -17343,3 +17343,24 @@ V323 8 of 8, `npm test` 552 of 552.
 - WO-15: `docs/work-orders/v178/TASKS-2.md`, held until each source and the PowerPoint library are researched.
 - Checks: `npm test` 719 of 719 (`report-model.test.mjs` moved from the work order, `report-build.test.mjs` new);
   `tests/e2e/bim_phase178_report_check.mjs` 19 of 19.
+
+## Phase 182 (V182) - Interiors I4, sightlines (2026-12-09)
+
+- Audit of WO-01 to WO-05 (`bim/interiors-views.js`): done 2026-11-17 (b56a871); no new fault found.
+- WO-06: `bim/interiors-views-model.js`. Sightlines (the ribbon's Room and Area panel, `bim:sightlines`): click a point on the
+  active level; the walls and columns cut at the eye height (1.2 m seated, set in the tool's chip, 0.3 to 3 m) are the
+  obstructions, an opening spanning the eye height a gap in its wall (`bimIsoCutEdge`), a window also a target. The
+  isovist (360 rays, 50 m at most) is drawn on the plan with its area; each window by its share seen (5 samples),
+  green, amber or red. The chip says "geometry, not daylight", warns when no wall is cut, and closes with Esc (first
+  in the key chain, `ui/touch-input.js`). Nothing is saved: it reads the model as it is.
+- Checks: `npm test` 729 of 729 (`interiors-views.test.mjs` moved from the work order, `interiors-views-model.test.mjs`
+  new); `tests/e2e/bim_phase182_sightlines_check.mjs` 18 of 18.
+
+## Phase 191 (V191) - LOD-D roofs from LiDAR, the pure part; parked (2026-12-09)
+
+- Audit: WO-01 (Jacobi) and WO-03 (points in a ring) ok; WO-04's grid kept a cell while its corner, not its centre,
+  was before the maximum (one extra row and column on a ring whose size is not a whole number of cells): fixed to
+  the SPEC. WO-05 (height on a plane) was in the file but unticked. WO-02 (the least-squares plane) built by Claude.
+- WO-06 parked: its input, V190's classified clouds, was dropped for BimCraft's pointcloud addon (2026-12-05), and
+  BimCraft hands no points back. The queue's parked table says how to re-scope it.
+- Checks: `npm test` (the work-order tests moved to `tests/unit/roofs-lidar.test.mjs`).

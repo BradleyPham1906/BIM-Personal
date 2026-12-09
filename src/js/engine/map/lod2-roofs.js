@@ -224,4 +224,4 @@ import { bimCjFaceSplit } from './cityjson.js';
       info:{shape:shape,height:Math.round(roofH*1000)/1000,from:rh.from,angle:rh.angle,eave:Math.round(eave*1000)/1000,
         how:how,clamped:clamped,faces:roofs.length}};
   }
-export { BIM_ROOF_ANGLE, bimOsmRoof, bimRoofCountText, bimRoofDir };
+export { BIM_ROOF_ANGLE, bimOsmRoof, bimRoofCountText, bimRoofDir, bimRoofPlane };

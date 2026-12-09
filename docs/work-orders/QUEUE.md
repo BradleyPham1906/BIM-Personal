@@ -9,12 +9,10 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (122 tasks; v202, v205 and v178 closed 2026-12-09)
+## Ready for Cline, in order (112 tasks; v202, v205, v178 and v182 closed, v191 parked 2026-12-09)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
-| v182 | Interiors I4, sightlines and views | WO-01 to WO-05 (5) | `v182/TASKS.md` | `v182/v182.test.mjs` |
-| v191 | LOD-D, LOD1.3 and LOD2.2 roofs from LiDAR | WO-01 to WO-05 (5) | `v191/TASKS.md` | `v191/v191.test.mjs` |
 | v192 | LOD-E, facade images rectified onto walls | WO-01 to WO-06 (6) | `v192/TASKS.md` | `v192/v192.test.mjs` |
 | v193 | LOD-F, LOD3 openings on rectified facades | WO-01 to WO-05 (5) | `v193/TASKS.md` | `v193/v193.test.mjs` |
 | v213 | Generators: massing (parking and lots dropped, 2026-12-08) | WO-01 and WO-02 (2) | `v213/TASKS.md` | `v213/v213.test.mjs` |
@@ -64,6 +62,7 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 | v243 | Concrete members: cracking and strength | Dropped | strength is BimCraft's (rc-aci318.js); the cracking part to re-scope |
 | v222 | 4D/5D construction planning, CP0 to CP3: quantities, cost lines, allocation | Dropped | 4D and quantities are BimCraft's; cost lines and allocation to re-scope |
 | v223 | 4D/5D construction planning, CP4 and CP5: procurement and drawing intake | Dropped | follows v222 |
+| v191 | LOD-D, LOD1.3 and LOD2.2 roofs from LiDAR | Parked | 2026-12-09: the pure part done and tested (`map/roofs-lidar.js`, `tests/unit/roofs-lidar.test.mjs`); WO-06 needs classified building points, which v190's drop left to BimCraft; re-scope as a hand-off from its pointcloud addon |
 | v190 | LOD-C point clouds, first slice (local LAS and PLY) | Dropped | BimCraft's addons/pointcloud does it (LAS, LAZ, E57, classify, clean, compare); the owner, 2026-12-05: no duplicate, so the app's own was removed and point clouds open in BIM mode |
 | v183 | Freeform F1, NURBS curves | Dropped | the owner, 2026-12-08: ModelCraft's and PartCraft's NURBS curves (Model and Parts tabs); Cline's pure part and the work orders removed |
 | v184 | Freeform F2, surfaces from curves | Dropped | the owner, 2026-12-08: ModelCraft's and PartCraft's surfaces; Cline's pure part and the work orders removed |
