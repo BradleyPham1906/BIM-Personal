@@ -135,7 +135,7 @@ test('the loader\'s pins are runtime/MANIFEST.json\'s, and every file is there',
   }
   assert.deepEqual(E.bimToeSources('file:', 'https://x/runtime/', E.BIM_TOE.files[0]).map((s) => s.sri), [false, true]);
   assert.deepEqual(E.bimToeSources('https:', 'https://x/runtime/', E.BIM_TOE.files[0]),
-    [{ u: 'https://x/runtime/thatopen/3.6.0/bim-webifc.min.js', sri: true }]);
+    [{ u: 'https://x/runtime/thatopen/3.6.1/bim-webifc.min.js', sri: true }]);
 });
 
 test('class names in the schema\'s spelling, from web-ifc\'s class lists', () => {
