@@ -6,6 +6,7 @@ import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
 import { bimCtxDefaultH, bimCtxLevelH } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimGeoToModel, bimLatToTileY, bimLonToTileX, bimMapOrigin, bimModelToGeo } from './map-tiles.js';
+import { bimDep3ElevAt } from './measured-context.js';
 import { BIM_CTX_LANDUSE, BIM_CTX_LAND_AREAS } from './surroundings-3d.js';
 import { bimCtxStand, paint } from './terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -28,7 +29,8 @@ import { saveSoon } from '../core/objects-save.js';
     for(i=0;i<BIM_CTX_KINDS.length;i++)k[BIM_CTX_KINDS[i]]=!(c.kinds&&c.kinds[BIM_CTX_KINDS[i]]===false);
     return {radius:(typeof c.radius==='number'&&c.radius>=50&&c.radius<=1000)?c.radius:150,kinds:k,
       overpass:(typeof c.overpass==='string'&&c.overpass)?c.overpass:BIM_OVERPASS_URL,
-      onGround:c.onGround!==false};   /* __acad3dV137: buildings on the terrain */
+      onGround:c.onGround!==false,   /* __acad3dV137: buildings on the terrain */
+      cell:(c.cell===1||c.cell===2)?c.cell:5};   /* __acad3dV202 D1: 3DEP's ground every 5 m, or 2 m or 1 m */
   }
   /* one setting, one undo step; refused with its reason */
   function bimCtxSet(field,val){
@@ -47,6 +49,10 @@ import { saveSoon } from '../core/objects-save.js';
       nv=String(val==null?'':val).replace(/^\s+|\s+$/g,'')||BIM_OVERPASS_URL;
       if(!/^https?:\/\/[^\s\/]+\/\S*$/i.test(nv)){a3dToast('An Overpass server is a web address, like '+BIM_OVERPASS_URL);refreshProps();return false;}
       if(nv===st.overpass)return true;
+    }else if(field==='cell'){   /* __acad3dV202 D1 */
+      nv=parseFloat(val);
+      if(nv!==1&&nv!==2&&nv!==5){a3dToast('The ground grid is 1, 2 or 5 m');refreshProps();return false;}
+      if(nv===st.cell)return true;
     }else if(field==='onGround'){   /* __acad3dV137 */
       nv=!!val&&val!=='false'&&val!=='0';
       if(nv===st.onGround)return true;
@@ -178,7 +184,7 @@ import { saveSoon } from '../core/objects-save.js';
     }
     return {features:out,truncated:i<els.length};
   }
-  /* ---- the ground: Terrarium tiles, decoded and sampled ---- */
+  /* ---- the ground: 3DEP where it answers (V202), else Terrarium tiles, decoded and sampled ---- */
   function bimCtxTerrainRange(a){
     var z,x0,x1,y0,y1;
     for(z=BIM_CTX_TZ;z>1;z--){
@@ -225,6 +231,7 @@ import { saveSoon } from '../core/objects-save.js';
   }
   /* the ground at a longitude and latitude, bilinear between pixel centres; NaN off the tiles */
   function bimCtxElevAt(ter,lon,lat){
+    if(ter.grid)return bimDep3ElevAt(ter.grid,lon,lat);   /* __acad3dV202: 3DEP's grid */
     var R=ter.range,any=ter.tiles[R.x0+'_'+R.y0],S=any?any.w:256;
     var gx=bimLonToTileX(lon,R.z)*S-0.5,gy=bimLatToTileY(lat,R.z)*S-0.5,ix=Math.floor(gx),iy=Math.floor(gy),fx=gx-ix,fy=gy-iy;
     function px(i,j){

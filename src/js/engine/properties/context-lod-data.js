@@ -41,6 +41,8 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     r+=bimPropRow('Get','<div class="a3d-ctxks">'+ck+'</div>');
     r+=bimPropRow('Buildings','<label class="a3d-ctxk"><input type="checkbox" data-propctx="onGround"'+(st.onGround?' checked':'')+
       '> On the terrain</label>');   /* __acad3dV137 */
+    r+=bimPropRow('Ground Grid','<select data-propctx="cell" title="3DEP\'s ground (United States), sampled every 5 m, or finer: slower to fetch">'+[5,2,1].map(function(v){
+      return '<option value="'+v+'"'+(st.cell===v?' selected':'')+'>'+v+' m</option>';}).join('')+'</select>');   /* __acad3dV202 D1 */
     r+=bimPropRow('Overpass','<input type="text" data-propctx="overpass" value="'+bimEsc(st.overpass)+'" spellcheck="false" title="The Overpass API server OpenStreetMap is read from">');
     r+=bimPropRow('','<button type="button" class="a3d-pedit" data-propctxact="get">Get Context</button> '+
       '<button type="button" class="a3d-pedit" data-propctxact="remove">Remove Context</button>');
@@ -50,7 +52,9 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(last)r+=bimPropText('Last Fetch',last.date+': '+bimCtxCountsText(last.counts)+(last.parts?' ('+last.parts+' building part'+(last.parts===1?'':'s')+', LOD1.3)':'')+   /* __acad3dV139 */
       (last.roofs?' ('+last.roofs+' LOD2 roof'+(last.roofs===1?'':'s')+')':'')+   /* __acad3dV140 */
       (last.errors&&last.errors.length?'; '+last.errors.join('; '):''));
-    r+=bimPropText('Sources','OpenStreetMap (ODbL) through Overpass; AWS Terrain Tiles');
+    if(last&&last.measured)r+=bimPropText('Measured',(last.measured.heights||0)+' building height'+(last.measured.heights===1?'':'s')+' from the city; ground from '+
+      (last.measured.ground==='3dep'?'3DEP':(last.measured.ground==='terrarium'?'Terrarium':'nowhere'))+'; '+(last.measured.nbi||0)+' bridge deck'+(last.measured.nbi===1?'':'s')+' from NBI');   /* __acad3dV202 */
+    r+=bimPropText('Sources','OpenStreetMap (ODbL) through Overpass; USGS 3DEP in the United States, AWS Terrain Tiles elsewhere; a city\'s measured heights where it gives them; the FHWA National Bridge Inventory');
     return r;
   }
   /* ================= __acad3dV139: the LOD group ================= */
@@ -84,8 +88,9 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     r+=bimPropText('Credit',c.credit||'');
     if(c.osm)r+=bimPropRow('On OSM','<a class="a3d-ctxlink" href="https://www.openstreetmap.org/'+bimEsc(c.osm)+'/'+bimEsc(String(c.id))+'" target="_blank" rel="noopener">openstreetmap.org/'+bimEsc(c.osm)+'/'+bimEsc(String(c.id))+'</a>');
     if(c.kind==='buildings'){
-      r+=bimPropText('Height',bimDispNum(c.height,2)+' m, '+({height:'from its height tag',levels:'its levels at '+bimCtxLevelH()+' m each',
-        assumed:'assumed: OSM gives no height or levels'})[c.heightFrom]);
+      r+=bimPropText('Height',bimDispNum(c.height,2)+' m, '+(c.heightFrom==='city'&&c.heightSource?'measured ('+c.heightSource.name+(c.heightSource.read?', read '+c.heightSource.read:'')+')':   /* __acad3dV202 */
+        ({height:'OpenStreetMap height',levels:'storeys x '+bimCtxLevelH()+' m',assumed:'assumed: OSM gives no height or levels'})[c.heightFrom]));
+      if(c.heightTop)r+=bimPropText('Highest Point',bimDispNum(c.heightTop,2)+' m, measured');
       if(c.courtyards)r+=bimPropText('Courtyards',c.courtyards+' filled in');
       if(c.ground!=null)r+=bimPropText('Ground',bimDispNum(c.ground,2)+' m from model y 0, on the terrain');
       if(c.standY)r+=bimPropText('Stands at',bimDispNum(c.standY,2)+' m: the lowest ground under '+(c.standFp?'its building':'it'));   /* __acad3dV137 */
@@ -94,13 +99,17 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(c.part==='hole')r+=bimPropText('Ring','a hole in the area before it');
     if(c.use)r+=bimPropText('Use',BIM_ROAD_USE_LABEL[c.use]||c.use);   /* __acad3dV157: the surroundings in 3D */
     if(c.width)r+=bimPropText('Width',bimDispNum(c.width,2)+' m');
-    if(c.bridge)r+=bimPropText('Bridge','its deck '+bimDispNum(c.deck,2)+' m above the ground, on piers every '+bimCtxPier()+' m');
+    if(c.bridge)r+=bimPropText('Bridge','its deck '+bimDispNum(c.deck,2)+' m above the ground, on piers every '+bimCtxPier()+' m'+
+      (c.deckFrom==='nbi'?', clearance measured (NBI)':', deck height estimated'));   /* __acad3dV202 */
+    if(c.nbi)r+=bimPropText('NBI',c.nbi.id+(c.nbi.carried?', '+c.nbi.carried:'')+(c.nbi.year?', built '+c.nbi.year:'')+(c.nbi.spans?', '+c.nbi.spans+' span'+(c.nbi.spans===1?'':'s'):'')+
+      (c.nbi.length?', '+bimDispNum(c.nbi.length,1)+' m long':'')+(c.nbi.clear!==null?', '+bimDispNum(c.nbi.clear,2)+' m clear under':''));
     if(c.tunnel)r+=bimPropText('Tunnel','below ground: its centre line only');
     if(c.kind==='trees'&&c.leaf&&(c.leaf.type||c.leaf.cyc))r+=bimPropText('Leaf',(c.leaf.type==='C'?'needle-leaved':(c.leaf.type==='B'?'broadleaved':'its leaf type not mapped'))+', '+(c.leaf.cyc==='E'?'evergreen':(c.leaf.cyc==='D'?'deciduous':'its leaf cycle not mapped')));   /* __acad3dV169 */
     if((c.kind==='trees'||c.kind==='power')&&c.height)r+=bimPropText('Height',bimDispNum(c.height,2)+' m'+(c.crown?', crown '+bimDispNum(c.crown,2)+' m across':''));
     if(c.row)r+=bimPropText('Planted','in a row, a tree every '+BIM_CTX_TREE_STEP+' m');
     if(c.kind==='terrain'){
-      r+=bimPropText('Zoom',String(c.zoom));
+      if(c.from==='3dep')r+=bimPropText('Ground','USGS 3DEP 1 m, sampled every '+bimDispNum(c.cell,2)+' m');   /* __acad3dV202 */
+      else r+=bimPropText('Zoom',String(c.zoom));
       if(c.datum!=null)r+=bimPropText('Datum','model y 0 is '+bimDispNum(c.datum,2)+' m above sea level');
     }
     for(k in c.tags)if(c.tags&&c.tags.hasOwnProperty(k)&&n<60){n++;r+=bimPropText(k,c.tags[k]);}

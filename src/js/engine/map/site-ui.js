@@ -5,83 +5,49 @@
 
   /* WO-12: the Data layers dialog's cards, one per kind in kinds' order:
      {kind, title, say, source, on, count}. st is bimCtxSettings()'s shape, counts the last fetch's
-     {kind:n} (or null); labels the kinds' titles. A kind not in labels is left out. */
-  function bimCtxCards(kinds, labels, st, counts) {
-    if (!kinds || !labels) return [];
-    var result = [];
-    for (var i = 0; i < kinds.length; i++) {
-      var kind = kinds[i];
-      // Skip kinds not in labels
-      if (!labels[kind]) continue;
-      var on = !!(st && st.kinds && st.kinds[kind] === true);
-      var count = counts ? (counts[kind] !== undefined ? counts[kind] : null) : null;
-      var title = labels[kind];
-      var source = labels ? (kind === 'terrain' ? 'AWS Terrain Tiles (Terrarium)' : 'OpenStreetMap') : '';
-      var say = title + ' ' + source;
-      result.push({ kind: kind, title: title, say: say, source: source, on: on, count: count });
+     {kind:n} (or null); labels the kinds' titles. A kind not in labels is left out. Audit 2026-12-08:
+     rewritten to the spec (its sentences; no kind beyond those asked); terrain's source is 3DEP's first (V202 part A) */
+  var BIM_CTX_SAY={buildings:'Footprints raised to their height, with roofs where tagged',roads:'Streets, footways and cycleways as surfaces on the ground',
+    water:'Rivers, lakes and the sea',green:'Parks, woods and grass',trees:'Single trees and rows of trees',rail:'Tracks, platforms and stations',
+    airports:'Runways, taxiways and aprons',power:'Pylons and power lines',landuse:'What the land is used for, as a tint on the ground',terrain:'The ground, from elevation tiles'};
+  function bimCtxCards(kinds,labels,st,counts){
+    var out=[],i,k;
+    if(!kinds||!kinds.length||!labels)return out;
+    for(i=0;i<kinds.length;i++){
+      k=kinds[i];
+      if(!labels[k])continue;
+      out.push({kind:k,title:labels[k],say:BIM_CTX_SAY[k]||labels[k],source:k==='terrain'?'USGS 3DEP (United States), AWS Terrain Tiles (Terrarium) elsewhere':'OpenStreetMap',
+        on:!!(st&&st.kinds&&st.kinds[k]),count:(counts&&typeof counts[k]==='number')?counts[k]:null});
     }
-    // Add kinds from st.kinds that are not in the kinds array but are in labels
-    if (st && st.kinds) {
-      for (var key in st.kinds) {
-        if (st.kinds.hasOwnProperty(key) && kinds.indexOf(key) === -1 && labels[key]) {
-          var _on = st.kinds[key] === true;
-          var _count = counts ? (counts[key] !== undefined ? counts[key] : null) : null;
-          result.push({ kind: key, title: labels[key], say: labels[key], source: '', on: _on, count: _count });
-        }
-      }
-    }
-    return result;
+    return out;
   }
   /* WO-13: a context object's place card: {title, kind, rows:[[label,value],...], credit, osmUrl}.
-     ctx is the object's o.context, name its o.name. null when ctx is missing. */
+     ctx is the object's o.context, name its o.name. null when ctx is missing. Audit 2026-12-08:
+     rewritten to the spec (the heights, the kinds and the rows' order) */
+  var BIM_PLACE_KIND={buildings:'Building',roads:'Road',water:'Water',green:'Green space',trees:'Tree',rail:'Railway',airports:'Airport',power:'Power',landuse:'Land use',terrain:'Terrain'};
+  var BIM_PLACE_FROM={city:'measured',height:'OpenStreetMap height',levels:'storeys x 3 m',assumed:'assumed',gem15:'GEM-15 surface model'};
   function bimPlaceFacts(ctx,name){
     if(!ctx)return null;
-    var kind=ctx.kind||'';
-    var title=(ctx.tags&&ctx.tags.name)?ctx.tags.name:(name||'Unnamed');
-    var credit=ctx.credit||null;
-    var rows=[];
-    if(ctx.height!==undefined){
-      var h=ctx.height,hf=ctx.heightFrom,hv;
-      if(!hf)hv=h+' m';
-      else if(hf==='city')hv='6 m (measured)';
-      else if(hf==='levels')hv='6 m (storeys x 3 m)';
-      else if(hf==='assumed')hv='6 m (assumed)';
-      else if(hf==='height')hv=h+' m (OpenStreetMap height)';
-      else hv=h+' m';
-      rows.push(['Height',hv]);
-    }
-    var lv=ctx.levels;
-    if(lv===undefined&&ctx.tags&&ctx.tags['building:levels'])lv=ctx.tags['building:levels'];
-    if(lv!==undefined)rows.push(['Levels',lv]);
-    if(ctx.tags&&ctx.tags['addr:housenumber']&&ctx.tags['addr:street'])rows.push(['Address',ctx.tags['addr:housenumber']+' '+ctx.tags['addr:street']]);
-    if(ctx.tags){
-      var u='';
-      if(ctx.tags.highway)u=ctx.tags.highway;
-      else if(!ctx.tags.building||ctx.kind==='roads')u='';
-      else if(ctx.tags.building&&ctx.tags.building.toLowerCase()==='yes')u=null;
-      else u=ctx.tags.building?ctx.tags.building.replace(/_/g,' '):ctx.tags.use||'';
-      if(u)rows.push(['Use',u]);
-    }
-    if(ctx.tags&&ctx.tags.start_date)rows.push(['Built',ctx.tags.start_date]);
-    if(ctx.tags&&ctx.tags.operator)rows.push(['Operator',ctx.tags.operator]);
-    if(ctx.fetched)rows.push(['Fetched',ctx.fetched]);
-    if(ctx.width!==undefined)rows.push(['Width',ctx.width+' m']);
-    if(ctx.deck!==undefined)rows.push(['Deck',ctx.deck+' m over the ground']);
-    var osmUrl=null;
-    if(ctx.osm&&ctx.id)osmUrl='https://www.openstreetmap.org/'+ctx.osm+'/'+ctx.id;
-    var kl;
-    if(kind==='buildings')kl='Building';
-    else if(kind==='roads'||ctx.bridge)kl='Bridge';
-    else if(kind==='rail')kl='Tunnel';
-    else if(kind==='trees')kl='Tree';
-    else kl='Unnamed';
-    return {title:title,kind:kl,rows:rows,credit:credit,osmUrl:osmUrl};
+    var t=ctx.tags||{},rows=[],u='',i,K=['building','amenity','highway','railway','landuse','leisure','natural','waterway'],ad;
+    function num(v){return Math.round(v*100)/100;}
+    if(typeof ctx.height==='number'&&isFinite(ctx.height))rows.push(['Height',num(ctx.height)+' m'+(BIM_PLACE_FROM[ctx.heightFrom]?' ('+BIM_PLACE_FROM[ctx.heightFrom]+')':'')]);
+    if(t['building:levels'])rows.push(['Levels',String(t['building:levels'])]);
+    if(t['addr:street']){ad=(String(t['addr:housenumber']||'')+' '+t['addr:street']).replace(/^\s+|\s+$/g,'');rows.push(['Address',ad]);}
+    for(i=0;i<K.length;i++)if(t[K[i]]&&t[K[i]]!=='yes'){u=String(t[K[i]]).replace(/_/g,' ');break;}
+    if(u)rows.push(['Use',u]);
+    if(typeof ctx.width==='number'&&isFinite(ctx.width))rows.push(['Width',num(ctx.width)+' m']);
+    if(ctx.bridge&&typeof ctx.deck==='number'&&isFinite(ctx.deck))rows.push(['Deck',num(ctx.deck)+' m over the ground']);
+    if(t.start_date)rows.push(['Built',String(t.start_date)]);
+    if(t.operator)rows.push(['Operator',String(t.operator)]);
+    if(ctx.fetched)rows.push(['Fetched',String(ctx.fetched)]);
+    return {title:t.name||name||'Unnamed',kind:ctx.bridge?'Bridge':(ctx.tunnel?'Tunnel':(BIM_PLACE_KIND[ctx.kind]||'Context')),rows:rows,
+      credit:ctx.credit||null,osmUrl:(ctx.osm&&ctx.id!=null)?'https://www.openstreetmap.org/'+ctx.osm+'/'+ctx.id:null};
   }
   /* WO-14: the compass: the needle's angle in degrees, 0 to under 360, for the camera's yaw (radians,
      0 looking down -z, positive turning left) and the project's true north (degrees, clockwise);
      and its letter, N, NE, E, SE, S, SW, W or NW, for the way the camera faces. NaN in, null out. */
   function bimCompass(yaw,trueNorth){
-    if(isNaN(yaw)||isNaN(trueNorth))return null;
+    if(typeof yaw!=='number'||typeof trueNorth!=='number'||!isFinite(yaw)||!isFinite(trueNorth))return null;   /* audit 2026-12-08: not finite, as the spec says */
     var R=Math.PI/180;
     var deg=-yaw/R; // convert radians to degrees
     var h=((deg-trueNorth)%360+360)%360; // heading adjusted by trueNorth: 0=north, 90=east, etc

@@ -117,15 +117,17 @@ Done 2026-11-13: the file (with `BIM_NBI_URL` and `bimCityRecs` too), its includ
 
 ---
 
-## [ ] WO-06 [Claude] Audit WO-01 to WO-05; move the tests into `tests/unit/measured-context.test.mjs`
+## [x] WO-06 [Claude] Audit WO-01 to WO-05; move the tests into `tests/unit/measured-context.test.mjs`
 
-## [ ] WO-07 [Claude] The ground: `bimDep3Fetch`; 3DEP first in `bimCtxTerrain`'s caller, Terrarium as the fallback (D1)
+Audit, 2026-12-08: WO-01, WO-04, WO-05 ok. WO-02 refused an area at 0 degrees (`!a.w`) and took a fractional size; WO-03 interpolated in latitude, not in Mercator as the grid's rows are. Both fixed, with cases. The fetches added untagged building parts to the city's heights (the spec's V139 rule): 73 measured at Dilworth Park, as the research counted.
 
-## [ ] WO-08 [Claude] Heights: `bimCityFetch`; the precedence in `surroundings-3d.js` (D3); Properties rows; credits
+## [x] WO-07 [Claude] The ground: `bimDep3Fetch`; 3DEP first in `bimCtxTerrain`'s caller, Terrarium as the fallback (D1)
 
-## [ ] WO-09 [Claude] Bridges: `bimNbiFetch`; level decks from NBI clearance in `bimCtxSurface`; Properties rows
+## [x] WO-08 [Claude] Heights: `bimCityFetch`; the precedence in `surroundings-3d.js` (D3); Properties rows; credits
 
-## [ ] WO-10 [Claude] The browser check of the site-context fetch on the Dilworth Park site (`tests/e2e/`)
+## [x] WO-09 [Claude] Bridges: `bimNbiFetch`; level decks from NBI clearance in `bimCtxSurface`; Properties rows
+
+## [x] WO-10 [Claude] The browser check of the site-context fetch on the Dilworth Park site (`tests/e2e/`)
 
 ---
 
@@ -184,6 +186,8 @@ line and `window.__a3dSiteUi`. The part B tests were checked against a reference
 - **Done when:** `python3 tools/gate.py check v202 WO-14` passes; then `ship` it.
 
 ---
+
+Audit of WO-12 to WO-14, 2026-12-08: `bimCtxCards` did not use the spec's sentences and added kinds not asked for; `bimPlaceFacts` wrote every measured, storey and assumed height as "6 m" (its test's number), called every road a Bridge and every railway a Tunnel, and lost the Use and Deck rules; `bimCompass` took Infinity and null. All three rewritten to the spec, with cases off the examples, in `tests/unit/site-ui.test.mjs`.
 
 ## [ ] WO-15 [Claude] The Site bar in the Site and Map workspace (SPEC B2.1, B2.6)
 

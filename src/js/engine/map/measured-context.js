@@ -1,9 +1,10 @@
 import { bimStd, bimStdCopy } from '../standards/registry.js';
+import { bimGeoToModel } from './map-tiles.js';
 
   /* ===== __acad3dV202: site context C3, measured (docs/work-orders/v202/SPEC.md) =====
      Measured public data in place of OpenStreetMap's guesses, where it exists: the USGS 3DEP 1 m
      ground, a city's LiDAR building heights (the registry's ctx.heights), and the National Bridge
-     Inventory's decks. Each function below is pure; the fetches that use them follow in WO-07 to WO-09. */
+     Inventory's decks. The pure functions first (WO-01 to WO-05), then the fetches that use them (WO-07 to WO-09). */
   var BIM_3DEP_URL='https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer';
   var BIM_NBI_URL='https://services.arcgis.com/xOi1kZaI0eWDREZv/arcgis/rest/services/NTAD_National_Bridge_Inventory/FeatureServer/0';
 
@@ -54,35 +55,30 @@ import { bimStd, bimStdCopy } from '../standards/registry.js';
   }
   /* WO-02: the 3DEP exportImage address for an area {w,s,e,n} and a grid of cols x rows (2 to 2000),
      the bbox in Web Mercator (R 6378137, toFixed(2)); null for a missing area or a bad size */
-  function bimDep3Url(a, cols, rows) {
-    if (!a || typeof cols !== 'number' || typeof rows !== 'number') return null;
-    if (cols < 2 || cols > 2000 || rows < 2 || rows > 2000) return null;
-    if (!a.w || !a.s || !a.e || !a.n) return null;
-    var R = 6378137, D = Math.PI / 180;
-    var mx = function(lon) { return R * lon * D; };
-    var my = function(lat) { return R * Math.log(Math.tan(Math.PI / 4 + lat * D / 2)); };
-    var bbox = mx(a.w).toFixed(2) + ',' + my(a.s).toFixed(2) + ',' + mx(a.e).toFixed(2) + ',' + my(a.n).toFixed(2);
-    return 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=' + bbox + '&bboxSR=3857&imageSR=3857&size=' + cols + ',' + rows + '&format=tiff&pixelType=F32&compression=None&interpolation=RSP_BilinearInterpolation&f=image';
+  function bimDep3Url(a,cols,rows){   /* audit 2026-12-08: an area at 0 degrees, and a fractional size */
+    if(!a||!isFinite(a.w)||!isFinite(a.s)||!isFinite(a.e)||!isFinite(a.n))return null;
+    if(typeof cols!=='number'||typeof rows!=='number'||cols%1||rows%1||cols<2||cols>2000||rows<2||rows>2000)return null;
+    return BIM_3DEP_URL+'/exportImage?bbox='+bimMercX(a.w).toFixed(2)+','+bimMercY(a.s).toFixed(2)+','+bimMercX(a.e).toFixed(2)+','+bimMercY(a.n).toFixed(2)+
+      '&bboxSR=3857&imageSR=3857&size='+cols+','+rows+'&format=tiff&pixelType=F32&compression=None&interpolation=RSP_BilinearInterpolation&f=image';
   }
+  /* Web Mercator, R 6378137 */
+  function bimMercX(lon){return 6378137*lon*Math.PI/180;}
+  function bimMercY(lat){return 6378137*Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));}
   /* WO-03: the ground in metres at lon, lat from a DEM grid {w,h,data,a}, bilinear between pixel
-     centres in Web Mercator; NaN off the grid or on nodata (below -1000) */
+     centres in Web Mercator; NaN off the grid or on nodata (below -1000). Audit 2026-12-08: in
+     Mercator, as the grid's rows are, not in latitude */
   function bimDep3ElevAt(g,lon,lat){
-  var A=g.a,fx=(lon-A.w)/(A.e-A.w),fy=(A.n-lat)/(A.n-A.s);
-  if(fx<0||fx>1||fy<0||fy>1)return NaN;
-  var cx=(0.5+Math.floor(fx*g.w))/g.w,cy=(0.5+Math.floor(fy*g.h))/g.h;
-  var ix=Math.floor(fx*g.w),iy=Math.floor(fy*g.h);
-  if(ix>=g.w)ix=g.w-1;if(iy>=g.h)iy=g.h-1;
-  var dx=fx-cx,dy=fy-cy;
-  var ixa=ix,ixb=ix,ya=iy,yb=iy;
-  if(dx<0){ixa=ix-1;if(ixa<0)ixa=0;}else{ixb=ix+1;if(ixb>=g.w)ixb=g.w-1;}
-  if(dy<0){ya=iy-1;if(ya<0)ya=0;}else{yb=iy+1;if(yb>=g.h)yb=g.h-1;}
-  var v00=g.data[ya*g.w+ixa],v10=g.data[ya*g.w+ixb],v01=g.data[yb*g.w+ixa],v11=g.data[yb*g.w+ixb];
-  if(Math.abs(dx)<1e-9&&Math.abs(dy)<1e-9)return v00;
-  var wx=Math.abs(dx)*g.w,wy=Math.abs(dy)*g.h;
-  if(Math.abs(dx)<1e-9){if(!isFinite(v00)||v00<-1000||!isFinite(v01)||v01<-1000)return NaN;return v00+wy*(v01-v00);}
-  if(Math.abs(dy)<1e-9){if(!isFinite(v00)||v00<-1000||!isFinite(v10)||v10<-1000)return NaN;return v00+wx*(v10-v00);}
-  if(!isFinite(v00)||v00<-1000||!isFinite(v10)||v10<-1000||!isFinite(v01)||v01<-1000||!isFinite(v11)||v11<-1000)return NaN;
-  return (1-wx)*(1-wy)*v00+wx*(1-wy)*v10+(1-wx)*wy*v01+wx*wy*v11;
+    if(!g||!g.a||!g.data)return NaN;
+    var X=bimMercX(lon),Y=bimMercY(lat),X0=bimMercX(g.a.w),X1=bimMercX(g.a.e),Y0=bimMercY(g.a.s),Y1=bimMercY(g.a.n);
+    if(!(X>=X0&&X<=X1&&Y>=Y0&&Y<=Y1))return NaN;
+    var fx=(X-X0)/(X1-X0)*g.w-0.5,fy=(Y1-Y)/(Y1-Y0)*g.h-0.5,ix=Math.floor(fx),iy=Math.floor(fy),tx=fx-ix,ty=fy-iy;
+    function at(i,j){
+      var v=g.data[Math.max(0,Math.min(g.h-1,j))*g.w+Math.max(0,Math.min(g.w-1,i))];
+      return (isFinite(v)&&v>=-1000)?v:NaN;
+    }
+    var v00=at(ix,iy),v10=at(ix+1,iy),v01=at(ix,iy+1),v11=at(ix+1,iy+1);
+    if(isNaN(v00)||isNaN(v10)||isNaN(v01)||isNaN(v11))return NaN;
+    return (v00*(1-tx)+v10*tx)*(1-ty)+(v01*(1-tx)+v11*tx)*ty;
   }
   /* WO-04: the city's measured height for an OSM footprint: the smallest city ring holding the
      footprint's vertex mean, in metres through rec.unit, as {h,top,base,from:'city',id}; else null */
@@ -148,6 +144,83 @@ import { bimStd, bimStdCopy } from '../standards/registry.js';
     }
     return out;
   }
+  /* ---- the fetches (WO-07 to WO-09): each resolves, never rejects; a failure says why ---- */
+  var BIM_MC_TIMEOUT=15000,BIM_MC_PAGE=2000,BIM_MC_PAGES=5;
+  /* fetch with a time limit: the response, or a rejection {timeout} */
+  function bimMcFetch(url){
+    var ac=typeof AbortController==='function'?new AbortController():null,t=0;
+    return new Promise(function(res,rej){
+      t=setTimeout(function(){if(ac)ac.abort();rej({timeout:true});},BIM_MC_TIMEOUT);
+      fetch(url,ac?{signal:ac.signal}:undefined).then(function(r){clearTimeout(t);if(!r.ok)rej({http:r.status});else res(r);},function(e){clearTimeout(t);rej(e);});
+    });
+  }
+  /* the grid for an area at a cell size: columns and rows, each 2 to 2000 */
+  function bimDep3Size(a,cell){
+    var lat=(a.s+a.n)/2,wm=(a.e-a.w)*111320*Math.cos(lat*Math.PI/180),hm=(a.n-a.s)*110574;
+    function k(m){return Math.max(2,Math.min(2000,Math.round(m/(cell>0?cell:5))));}
+    return {cols:k(wm),rows:k(hm)};
+  }
+  /* WO-07: 3DEP's ground for the area at cell metres (D1): {ok:true,grid,cell,from:'3dep'}, or {ok:false,err}
+     on a failure or when more than half the cells are nodata (outside the United States) */
+  function bimDep3Fetch(a,cell){
+    var z=bimDep3Size(a,cell),u=bimDep3Url(a,z.cols,z.rows);
+    if(!u||typeof fetch!=='function')return Promise.resolve({ok:false,err:{bad:true}});
+    return bimMcFetch(u).then(function(r){return r.arrayBuffer();}).then(function(buf){
+      var t=bimTiffF32(new Uint8Array(buf)),i,bad=0;
+      if(!t)return {ok:false,err:{bad:true}};
+      for(i=0;i<t.data.length;i++)if(!(t.data[i]>=-1000))bad++;
+      if(bad*2>t.data.length)return {ok:false,err:{outside:true}};
+      return {ok:true,grid:{w:t.w,h:t.h,data:t.data,a:{w:a.w,s:a.s,e:a.e,n:a.n}},cell:cell,from:'3dep'};
+    }).then(null,function(e){return {ok:false,err:e};});
+  }
+  /* an ArcGIS feature layer's features in the area, as GeoJSON, page by page (at most BIM_MC_PAGES) */
+  function bimMcQuery(url,a,fields,pad){
+    var d=pad||0,dy=d/110574,dx=d/(111320*Math.cos((a.s+a.n)/2*Math.PI/180)),out=[];
+    var q=url+'/query?where=1%3D1&geometry='+[a.w-dx,a.s-dy,a.e+dx,a.n+dy].map(function(v){return v.toFixed(6);}).join(',')+
+      '&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields='+fields.join(',')+'&outSR=4326&f=geojson&resultRecordCount='+BIM_MC_PAGE;
+    function page(i){
+      return bimMcFetch(q+'&resultOffset='+(i*BIM_MC_PAGE)).then(function(r){return r.json();}).then(function(js){
+        if(!js||!js.features)throw {bad:true};
+        out=out.concat(js.features);
+        if(js.properties&&js.properties.exceededTransferLimit&&i+1<BIM_MC_PAGES&&js.features.length)return page(i+1);
+        return out;
+      });
+    }
+    return page(0);
+  }
+  /* WO-08: the measured footprints of the cities whose records hold the area's centre, in model terms:
+     {ok, feats:[{ring,a}], recs, err}; no city there is {ok:true,feats:[],recs:[]} */
+  function bimCityFetch(a,org){
+    var recs=bimCityRecs((a.w+a.e)/2,(a.s+a.n)/2);
+    if(!recs.length)return Promise.resolve({ok:true,feats:[],recs:[]});
+    return Promise.all(recs.map(function(r){
+      return bimMcQuery(r.url,a,[r.roof,r.top,r.base],0).then(function(fs){
+        var out=[];
+        fs.forEach(function(f){
+          var g=f.geometry,polys=!g?[]:(g.type==='Polygon'?[g.coordinates]:(g.type==='MultiPolygon'?g.coordinates:[]));
+          polys.forEach(function(P){if(P&&P[0]&&P[0].length>=4)out.push({ring:P[0].map(function(c){return bimGeoToModel(c[0],c[1],org);}),a:f.properties||{},rec:r.id});});
+        });
+        return out;
+      });
+    })).then(function(L){return {ok:true,feats:[].concat.apply([],L),recs:recs};},function(e){return {ok:false,feats:[],recs:recs,err:e};});
+  }
+  /* WO-09: the NBI structures within the area and 100 m round it, in model terms: {ok, bridges:[{p,a}], err} */
+  function bimNbiFetch(a,org){
+    var F=['STRUCTURE_NUMBER_008','FACILITY_CARRIED_007','YEAR_BUILT_027','DECK_WIDTH_MT_052','STRUCTURE_LEN_MT_049','MAIN_UNIT_SPANS_045','VERT_CLR_UND_054B','VERT_CLR_UND_REF_054A'];
+    return bimMcQuery(BIM_NBI_URL,a,F,100).then(function(fs){
+      var out=[];
+      fs.forEach(function(f){var g=f.geometry;if(g&&g.type==='Point')out.push({p:bimGeoToModel(g.coordinates[0],g.coordinates[1],org),a:f.properties||{}});});
+      return {ok:true,bridges:out};
+    },function(e){return {ok:false,bridges:[],err:e};});
+  }
+  /* a city's height record into a context building's height, in place (D3: the city first) */
+  function bimCityApply(c,pick,rec){
+    c.height=pick.h;c.heightFrom='city';
+    c.heightSource={id:pick.id,name:rec?rec.name:pick.id,read:rec?rec.read:''};
+    if(pick.top!==null)c.heightTop=pick.top;
+    if(pick.base!==null)c.heightBase=pick.base;
+  }
 export {
-  BIM_3DEP_URL, BIM_NBI_URL, bimCityHeightPick, bimCityRecs, bimDep3ElevAt, bimDep3Url, bimNbiPick, bimTiffF32
+  BIM_3DEP_URL, BIM_NBI_URL, bimCityApply, bimCityFetch, bimCityHeightPick, bimCityRecs, bimDep3ElevAt,
+  bimDep3Fetch, bimDep3Url, bimNbiFetch, bimNbiPick, bimTiffF32
 };
