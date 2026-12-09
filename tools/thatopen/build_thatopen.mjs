@@ -22,7 +22,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-const PINS = { '@thatopen/components': '3.6.0', '@thatopen/components-front': '3.6.1', '@thatopen/fragments': '3.6.1',
+const PINS = { '@thatopen/components': '3.6.1', '@thatopen/components-front': '3.6.2', '@thatopen/fragments': '3.6.2',
   'web-ifc': '0.0.81', 'camera-controls': '3.1.2', three: '0.187.0', 'potree-core': '2.0.17' };
 const VER = PINS['@thatopen/components'];
 const here = path.dirname(fileURLToPath(import.meta.url));
