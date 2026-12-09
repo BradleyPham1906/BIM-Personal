@@ -4,8 +4,10 @@
      and the heights of buildings and trees from them where nothing better gives one. */
   /* WO-24: the GEM-15 cell holding lon, lat: {group, cell, dsm, dtm}, the two COGs' addresses; null outside
      61 S to 84 N or off the globe */
+  /* audit 2026-12-08: a number only (isFinite(null) is true, so null passed as 0) */
+  function bimGemNum(v){return typeof v==='number'&&isFinite(v);}
   function bimGemCell(lon,lat){
-  if(!isFinite(lon)||!isFinite(lat)||lat<-61||lat>=84||lon<-180||lon>=180)return null;
+  if(!bimGemNum(lon)||!bimGemNum(lat)||lat<-61||lat>=84||lon<-180||lon>=180)return null;
   var x=Math.floor(lon),y=Math.floor(lat),gx=Math.floor(lon/10)*10,gy=Math.floor(lat/10)*10;
   var s=function(v){return v<0?'m'+(-v):'p'+v;};
   var c=function(v){return v<0?'m'+(-v):''+v;};
@@ -16,7 +18,7 @@
      and std <= 1 m), as {offset, n, mad}; null under five open cells */
   function bimSurfaceOffset(pairs){
   if(!pairs)return null;
-  var ok=function(v){return v!=null&&isFinite(v);},kept=[],i,p;for(i=0;i<pairs.length;i++){p=pairs[i];if(!p)continue;
+  var ok=bimGemNum,kept=[],i,p;for(i=0;i<pairs.length;i++){p=pairs[i];if(!p)continue;
     if(!ok(p.ref)||!ok(p.dtm)||!ok(p.dsm)||!ok(p.std))continue;
     if(Math.abs(p.dsm-p.dtm)>1||p.std>1)continue;
     kept.push(p.ref-p.dtm);
@@ -33,8 +35,8 @@
   /* WO-26: a footprint's height from GEM-15: the median of its cells' p95 less the ground, as {h, n, spread,
      from:'gem15'}; null under three cells, under 2 m, or without ground */
   function bimFootprintHeight(cells,ground){
-  if(!cells||!isFinite(ground))return null;
-  var vals=[],i;for(i=0;i<cells.length;i++){if(cells[i]&&isFinite(cells[i].p95))vals.push(cells[i].p95);}
+  if(!cells||!bimGemNum(ground))return null;
+  var vals=[],i;for(i=0;i<cells.length;i++){if(cells[i]&&bimGemNum(cells[i].p95))vals.push(cells[i].p95);}
   if(vals.length<3)return null;
   vals.sort(function(a,b){return a-b;});
   var n=vals.length,m=Math.floor(n/2);

@@ -307,7 +307,13 @@ against a reference implementation (all pass).
 
 ---
 
-## [ ] WO-27 [Claude] Audit WO-22 to WO-26; the registry's `geo.datums`; move the tests into `tests/unit/`
+## [x] WO-27 [Claude] Audit WO-22 to WO-26; the registry's `geo.datums`; move the tests into `tests/unit/`
+
+Done 2026-12-09. The audit found one fault in four of the five, the same one each time: `isFinite(null)` is true, so a
+null height, geoid node, coordinate, ground or p95 passed as 0. Each file now checks for a number (`bimDatumNum`,
+`bimGemNum`). WO-25 was right. `geo.datums` holds NAVD88 (GEOID18), EGM96 and EGM2008: the EPSG code, PROJ's grid,
+the grid's extent and the credit (`bimGeoDatums()`). The tests are in `tests/unit/cog-datum.test.mjs` and
+`surface-model.test.mjs`, with the audit's cases.
 
 ## [ ] WO-28 [Claude] `bimGeotiffLoad`, `bimCogRead`, `bimGeoidFetch`; each source's datum; the project's datum from its location (D3); the Project row; credits
 

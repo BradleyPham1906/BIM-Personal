@@ -23883,6 +23883,14 @@ function bimDr(o) {
         v:[{n:'sources',t:1,say:'each city\'s footprint layer: its address, its height fields and their unit, and where it applies (W, S, E, N)',
           v:{'phl-li-footprints':{name:'City of Philadelphia building footprints',url:'https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0',
             roof:'approx_hgt',top:'max_hgt',base:'base_elevation',unit:0.3048,credit:'City of Philadelphia (OpenDataPhilly)',read:'2026-11-13',bbox:[-75.29,39.86,-74.95,40.14]}}}]}]},
+    /* ---- __acad3dV202c: the vertical datums heights are put on (docs/research/research-terrain-surface.md, D3) ---- */
+    {id:'geo.datums',title:'Vertical datums and their geoid grids',pub:'NOAA NGS, NGA, via PROJ',kind:'data',area:'Site context',use:'Every fetched height, moved onto the project\'s datum; the project\'s datum by its location',anywhere:true,
+      eds:[{id:'geo.datums.1',name:'NAVD88 (GEOID18), EGM96, EGM2008 (V202)',pub:'',st:'current',where:'Each grid within its own extent',adopt:[{at:'*'}],
+        src:{t:'PROJ data CDN (cdn.proj.org), read 2026-11-21; GEOID18 checked against NGS\'s geoid API to 0.1 mm; EPSG codes from the EPSG registry',w:'research-terrain-surface.md',lv:'P'},
+        v:[{n:'datums',t:1,say:'each datum: its name, EPSG code, geoid grid, where the grid holds (W, S, E, N) and its credit',
+          v:{navd88:{name:'NAVD88 (GEOID18)',epsg:5703,grid:'https://cdn.proj.org/us_noaa_g2018u0.tif',where:[-130,24,-60,58],credit:'NOAA NGS (GEOID18), via PROJ'},
+            egm96:{name:'EGM96',epsg:5773,grid:'https://cdn.proj.org/us_nga_egm96_15.tif',where:[-180,-90,180,90],credit:'NGA (EGM96), via PROJ'},
+            egm2008:{name:'EGM2008',epsg:3855,grid:'https://cdn.proj.org/us_nga_egm08_25.tif',where:[-180,-90,180,90],credit:'NGA (EGM2008), via PROJ'}}}]}]},
     /* ---- __acad3dV168: land use, form and green ---- */
     {id:'lbcs.activity',title:'Land-Based Classification Standards (LBCS): activity',pub:'American Planning Association',kind:'classification',area:'Land and green',use:'Land use layer, its key and its finding',anywhere:true,
       eds:[{id:'lbcs.activity.apa',name:'LBCS Activity Dimension, with APA\'s colour workbook',pub:'',st:'current',where:'A model classification for planning in the United States, adopted nowhere as a rule',adopt:[],
@@ -24663,6 +24671,7 @@ function bimDr(o) {
   function bimCtxTowerH(){return bimStd('app.context','tower');}
   function bimCtxLineH(){return bimStd('app.context','line');}
   function bimRoadW(){return bimStd('app.context','road_w')||{};}
+  function bimGeoDatums(){return bimStd('geo.datums','datums')||{};}   /* __acad3dV202c */
   /* __acad3dV167: the standards each analysis drawn in the model uses, and the data it is drawn from */
   var BIM_DG_STD={traffic:['idm.car','mobil','stm.signal','mutcd.signal','mutcd.walk','fdot.k','nchrp255','sd.trips','hm.walk','sumo.rules','app.traffic','fhwa.fc','app.roads','aashto.vehicles'],   /* __acad3dV171 */
     frame:['walk.speed'],noise:['fhwa.fc','app.roads','crtn','who.noise'],slope:['land.slope'],flood:['fema.zones'],streets:['fhwa.fc','app.roads'],
@@ -50219,8 +50228,10 @@ function bimWtrCaustic(oldA, newA) {
      source's heights on the project's datum: NAVD88 in CONUS, EGM96 elsewhere, by the project's location. */
   /* WO-22: a geoid grid {w,h,x0,y0,dx,dy,data} bilinear at lon, lat (x0, y0 the first node; longitudes taken round
      by 360 to the grid); NaN off the grid, at a NaN node, or for bad input */
+  /* audit 2026-12-08: a number only (isFinite(null) is true, so null passed as 0) */
+  function bimDatumNum(v){return typeof v==='number'&&isFinite(v);}
   function bimGeoidAt(g,lon,lat){
-  if(!g||!isFinite(lon)||!isFinite(lat))return NaN;
+  if(!g||!g.data||!bimDatumNum(lon)||!bimDatumNum(lat))return NaN;
   while(lon<g.x0)lon+=360;while(lon>=g.x0+360)lon-=360;
   var fx=(lon-g.x0)/g.dx,fy=(lat-g.y0)/g.dy,i=Math.floor(fx),j=Math.floor(fy);
   if(i<0||i>=g.w||j<0||j>=g.h)return NaN;
@@ -50228,15 +50239,15 @@ function bimWtrCaustic(oldA, newA) {
   var i2=i+1>=g.w&&tx===0?i:i+1;if(i+1>=g.w&&tx!==0)return NaN;
   var j2=j+1>=g.h&&ty===0?j:j+1;if(j+1>=g.h&&ty!==0)return NaN;
   var v00=g.data[j*g.w+i],v10=g.data[j*g.w+i2],v01=g.data[j2*g.w+i],v11=g.data[j2*g.w+i2];
-  if(!isFinite(v00)||!isFinite(v10)||!isFinite(v01)||!isFinite(v11))return NaN;
+  if(!bimDatumNum(v00)||!bimDatumNum(v10)||!bimDatumNum(v01)||!bimDatumNum(v11))return NaN;
   return (1-tx)*(1-ty)*v00+tx*(1-ty)*v10+(1-tx)*ty*v01+tx*ty*v11;
   }
   /* WO-23: a height moved from one datum to another, h + N[from] - N[to], N the geoid heights at the point
      ('ellipsoid' is 0); NaN for an unknown datum or a bad height */
   function bimDatumShift(h,from,to,N){
-  if(!isFinite(h)||!N)return NaN;
+  if(!bimDatumNum(h)||!N)return NaN;
   var nf=from==='ellipsoid'?0:N[from],nt=to==='ellipsoid'?0:N[to];
-  if(!isFinite(nf)||!isFinite(nt))return NaN;
+  if(!bimDatumNum(nf)||!bimDatumNum(nt))return NaN;
   return h+nf-nt;
   }
 
@@ -50245,8 +50256,10 @@ function bimWtrCaustic(oldA, newA) {
      and the heights of buildings and trees from them where nothing better gives one. */
   /* WO-24: the GEM-15 cell holding lon, lat: {group, cell, dsm, dtm}, the two COGs' addresses; null outside
      61 S to 84 N or off the globe */
+  /* audit 2026-12-08: a number only (isFinite(null) is true, so null passed as 0) */
+  function bimGemNum(v){return typeof v==='number'&&isFinite(v);}
   function bimGemCell(lon,lat){
-  if(!isFinite(lon)||!isFinite(lat)||lat<-61||lat>=84||lon<-180||lon>=180)return null;
+  if(!bimGemNum(lon)||!bimGemNum(lat)||lat<-61||lat>=84||lon<-180||lon>=180)return null;
   var x=Math.floor(lon),y=Math.floor(lat),gx=Math.floor(lon/10)*10,gy=Math.floor(lat/10)*10;
   var s=function(v){return v<0?'m'+(-v):'p'+v;};
   var c=function(v){return v<0?'m'+(-v):''+v;};
@@ -50257,7 +50270,7 @@ function bimWtrCaustic(oldA, newA) {
      and std <= 1 m), as {offset, n, mad}; null under five open cells */
   function bimSurfaceOffset(pairs){
   if(!pairs)return null;
-  var ok=function(v){return v!=null&&isFinite(v);},kept=[],i,p;for(i=0;i<pairs.length;i++){p=pairs[i];if(!p)continue;
+  var ok=bimGemNum,kept=[],i,p;for(i=0;i<pairs.length;i++){p=pairs[i];if(!p)continue;
     if(!ok(p.ref)||!ok(p.dtm)||!ok(p.dsm)||!ok(p.std))continue;
     if(Math.abs(p.dsm-p.dtm)>1||p.std>1)continue;
     kept.push(p.ref-p.dtm);
@@ -50274,8 +50287,8 @@ function bimWtrCaustic(oldA, newA) {
   /* WO-26: a footprint's height from GEM-15: the median of its cells' p95 less the ground, as {h, n, spread,
      from:'gem15'}; null under three cells, under 2 m, or without ground */
   function bimFootprintHeight(cells,ground){
-  if(!cells||!isFinite(ground))return null;
-  var vals=[],i;for(i=0;i<cells.length;i++){if(cells[i]&&isFinite(cells[i].p95))vals.push(cells[i].p95);}
+  if(!cells||!bimGemNum(ground))return null;
+  var vals=[],i;for(i=0;i<cells.length;i++){if(cells[i]&&bimGemNum(cells[i].p95))vals.push(cells[i].p95);}
   if(vals.length<3)return null;
   vals.sort(function(a,b){return a-b;});
   var n=vals.length,m=Math.floor(n/2);

@@ -8,11 +8,9 @@
 // (Claude checked these tests that way against a reference, 2026-11-21).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { loadEngine } from '../../../tests/unit/helpers/engine.mjs';
+import { loadEngine } from './helpers/engine.mjs';
 
-const F = process.env.V202C_IMPL ? await import(pathToFileURL(path.resolve(process.env.V202C_IMPL)).href) : loadEngine();
+const F = loadEngine();
 const near = (a, b, e, msg) => assert.ok(Math.abs(a - b) <= (e || 1e-9), (msg || '') + ' ' + a + ' vs ' + b);
 
 // ---- WO-22 bimGeoidAt ----
@@ -53,4 +51,21 @@ test('WO-23 NaN for an unknown datum, a missing N or a bad height', () => {
   assert.ok(Number.isNaN(F.bimDatumShift(10, 'egm96', 'navd88', { egm96: -34 })));
   assert.ok(Number.isNaN(F.bimDatumShift(NaN, 'egm96', 'navd88', N)));
   assert.ok(Number.isNaN(F.bimDatumShift(10, 'egm96', 'navd88', null)));
+});
+
+test('audit 2026-12-08: null is not a number', () => {
+  const g = { w: 2, h: 2, x0: 0, y0: 1, dx: 1, dy: -1, data: [1, 2, 3, 4] };
+  assert.ok(Number.isNaN(F.bimGeoidAt(g, null, 0.5)));
+  assert.ok(Number.isNaN(F.bimGeoidAt(g, 0.5, null)));
+  assert.ok(Number.isNaN(F.bimGeoidAt({ ...g, data: [1, null, 3, 4] }, 0.5, 0.5)));
+  assert.ok(Number.isNaN(F.bimDatumShift(null, 'egm96', 'navd88', { egm96: -34.274, navd88: -32.979 })));
+  assert.ok(Number.isNaN(F.bimDatumShift(10, 'egm96', 'navd88', { egm96: null, navd88: -32.979 })));
+  assert.equal(F.bimDatumShift(10, 'ellipsoid', 'ellipsoid', {}), 10);
+});
+
+test('the registry names each datum and its grid', () => {
+  const d = F.bimGeoDatums();
+  assert.equal(d.navd88.epsg, 5703);
+  assert.equal(d.egm96.grid, 'https://cdn.proj.org/us_nga_egm96_15.tif');
+  assert.match(d.navd88.credit, /NGS/);
 });

@@ -7,11 +7,9 @@
 // (Claude checked these tests that way against a reference, 2026-11-21).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { loadEngine } from '../../../tests/unit/helpers/engine.mjs';
+import { loadEngine } from './helpers/engine.mjs';
 
-const F = process.env.V202C_IMPL ? await import(pathToFileURL(path.resolve(process.env.V202C_IMPL)).href) : loadEngine();
+const F = loadEngine();
 const B = 'https://storage.googleapis.com/climate-and-sustainability/gem-15/';
 
 // ---- WO-24 bimGemCell ---- (names read from GEM-15's STAC catalog, 2026-11-21)
@@ -68,4 +66,14 @@ test('WO-26 null with under three cells, nothing standing (under 2 m), or no gro
 test('WO-26 missing values are skipped; an even count takes the mean of the middle two', () => {
   const r = F.bimFootprintHeight([{ p95: 10 }, { p95: NaN }, { p95: 12 }, {}, { p95: 14 }, { p95: 16 }], 2);
   assert.deepEqual(r, { h: 11, n: 4, spread: 2, from: 'gem15' });
+});
+
+test('audit 2026-12-08: null is not a number', () => {
+  assert.equal(F.bimGemCell(null, 39.9), null);
+  assert.equal(F.bimGemCell(-75.2, null), null);
+  const cells = [{ p95: 47.2 }, { p95: null }, { p95: 46.8 }, { p95: 47.6 }];
+  assert.equal(F.bimFootprintHeight(cells, null), null);
+  assert.equal(F.bimFootprintHeight(cells, 13.2).n, 3);
+  const pairs = [0, 1, 2, 3].map(() => ({ ref: 10, dtm: 12, dsm: 12.2, std: 0.3 })).concat([{ ref: null, dtm: 12, dsm: 12, std: 0 }]);
+  assert.equal(F.bimSurfaceOffset(pairs), null);
 });
