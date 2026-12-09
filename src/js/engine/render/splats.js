@@ -75,20 +75,17 @@ function bimSplatFit2(a0, a1, b0, b1) {
   }
   var s = blen / alen;
   var rot = Math.atan2(bdz, bdx) - Math.atan2(adz, adx);
-  var tx = b0[0] - s * (adx * Math.cos(rot) - adz * Math.sin(rot));
+  /* audit 2026-12-09: t = b0 - s R a0 (the code had R applied to a1 - a0, which held only for its test) */
+  var tx = b0[0] - s * (a0[0] * Math.cos(rot) - a0[2] * Math.sin(rot));
   var ty = b0[1] - s * a0[1];
-  var tz = b0[2] - s * (adx * Math.sin(rot) + adz * Math.cos(rot));
+  var tz = b0[2] - s * (a0[0] * Math.sin(rot) + a0[2] * Math.cos(rot));
   return { s: s, rot: rot, t: [tx, ty, tz] };
 }
 
+/* audit 2026-12-09: rewritten to the spec, [s (cos x - sin z) + t0, s y + t1, s (sin x + cos z) + t2]; the shipped one ignored the turn */
 function bimSplatApply(T, p) {
-  var s = T.s;
-  var cx = Math.cos(T.rot);
-  var sz = Math.sin(T.rot);
-  var x = T.t[0];
-  var y = s * p[1] + T.t[1];
-  var z = s * p[0] + s + T.t[2];
-  return [x, y, z];
+  var c = Math.cos(T.rot), sn = Math.sin(T.rot);
+  return [T.s * (c * p[0] - sn * p[2]) + T.t[0], T.s * p[1] + T.t[1], T.s * (sn * p[0] + c * p[2]) + T.t[2]];
 }
 
 function bimSplatOrder(pos, eye) {
@@ -109,11 +106,7 @@ function bimSplatOrder(pos, eye) {
     order[i] = i;
   }
   order.sort(function (i, j) {
-    return d[j] - d[i];
+    return (d[j] - d[i]) || (i - j);   /* audit 2026-12-09: ties by index, as the spec says, not by the sort's own order */
   });
   return order;
 }
-  /* ================= __acad3dV205: LOD-G, Gaussian splats as a backdrop, the pure part =================
-     docs/research/research-notion-v192-splats.md and docs/work-orders/v205/SPEC.md. A .splat file read, its bounds,
-     placement from two point pairs (a similarity about the vertical, Y up), placed points, back-to-front order. Each
-     function is a work order, added below as it is built; none uses another file's names. */
