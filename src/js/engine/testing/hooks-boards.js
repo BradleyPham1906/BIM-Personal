@@ -8,6 +8,9 @@ import { bimClrDoorCheck, bimClrRoomCheck, bimClrScene } from '../bim/interiors-
 import {
   A3D_ISO, bimIsoRun, bimIsoScene, bimIsoSetEye, bimIsoStart, bimIsoStop
 } from '../bim/interiors-views-model.js';
+import {
+  A3D_FOP, bimFopAdd, bimFopApply, bimFopCheck, bimFopClose, bimFopOpen, bimFopPath, bimFopRegularise
+} from '../bim/facade-openings-ui.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { bimResLayers } from '../analysis/results-layers.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
@@ -171,4 +174,16 @@ import {
     stop:function(){return bimIsoStop();},
     on:function(){return A3D_ISO.on;},
     scene:function(y){var S=bimIsoScene(y);return {segs:S.segs.length,windows:S.windows.length,walls:S.walls};}
+  };
+  /* __acad3dV193: openings on a facade, for the suites */
+  window.__a3dFop={
+    open:function(id){return bimFopOpen(id);},
+    add:function(x,y,w,h){return bimFopAdd(x,y,w,h);},
+    rects:function(){return JSON.parse(JSON.stringify(A3D_FOP.rects));},
+    check:function(){var o=objById(A3D_FOP.wall);return o?bimFopCheck(o,bimFopPath(o)).map(function(c){return c.ok?c.kind:c.why;}):null;},
+    reg:function(t){if(typeof t==='number')A3D_FOP.tol=t;return bimFopRegularise();},
+    apply:function(){return bimFopApply();},
+    note:function(){return A3D_FOP.note;},
+    src:function(id){var o=objById(id);return o&&o.bim&&o.bim.src?o.bim.src.from:null;},
+    close:function(){bimFopClose();return true;}
   };
