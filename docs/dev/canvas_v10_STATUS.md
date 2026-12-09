@@ -17377,3 +17377,14 @@ V323 8 of 8, `npm test` 552 of 552.
   rect) on it; the rest stay in the list. V192's rectified photo is to go behind the elevation once that phase is built.
 - Checks: `npm test` 741 of 741 (`facade-openings.test.mjs` moved from the work order, `facade-openings-ui.test.mjs`
   new); `tests/e2e/bim_phase193_facade_openings_check.mjs` 15 of 15.
+
+## Phase 213 (V213) - Generators: massing (2026-12-09)
+
+- Audit of WO-01 and WO-02 (`site-tools/generators.js`): read against the SPEC; no fault.
+- WO-06: `site-tools/massing.js`. Site analysis, Zoning, Generate massing: the zoning envelope (V160's `bimZnCalc`)
+  filled from the ground, each storey the envelope's plate at its ceiling (at most the coverage limit), until the
+  achievable area is used; the last storey shrunk about its centre to what is left. Storeys by `bimGenStoreys`; the
+  toast gives the coverage-only capacity by `bimGenAchievable`. Solids on the layer Massing, each tagged
+  `massing` {storey, area, usage, study}; a new run replaces the last, one undo.
+- Checks: `npm test` 745 of 745 (`generators.test.mjs` moved from the work order, `massing.test.mjs` new);
+  `tests/e2e/bim_phase213_massing_check.mjs` 13 of 13.

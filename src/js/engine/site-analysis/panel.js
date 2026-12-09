@@ -56,6 +56,7 @@ import {
 import { bimAccFetch } from './access-data.js';
 import { bimAccSaHtml } from './movement-data.js';
 import { A3D_AW, bimAwOwns, bimAwRender, bimAwTitleSync } from './analysis-workspace.js';
+import { bimMassGenerate } from '../site-tools/massing.js';
 import { bimJointPropsHtml } from '../assembly/joints.js';
 import { bimSkpPropsHtml } from '../io/sketchup-import.js';
 import { bimIfcPropsHtml } from '../io/ifc-full.js';
@@ -136,6 +137,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     if(c==='climboard')return bimBoardShow('climate');   /* __acad3dV162: a page of the set */
     if(c==='znedit'){A3D_ZN.edit=!A3D_ZN.edit;bimSaRefresh(true);return true;}   /* __acad3dV160 */
     if(c==='znbuild')return bimZnBuild();
+    if(c==='znmass')return bimMassGenerate();   /* __acad3dV213 */
     if(c==='znboard')return bimBoardShow('zoning');
     if(c==='accget')return bimAccFetch();   /* __acad3dV161 */
     if(c==='accboard')return bimBoardShow('access');
