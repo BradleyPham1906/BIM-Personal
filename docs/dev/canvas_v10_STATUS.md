@@ -17364,3 +17364,16 @@ V323 8 of 8, `npm test` 552 of 552.
 - WO-06 parked: its input, V190's classified clouds, was dropped for BimCraft's pointcloud addon (2026-12-05), and
   BimCraft hands no points back. The queue's parked table says how to re-scope it.
 - Checks: `npm test` (the work-order tests moved to `tests/unit/roofs-lidar.test.mjs`).
+
+## Phase 193 (V193) - LOD-F, openings drawn on a facade (2026-12-09)
+
+- Audit of WO-01 to WO-05 (`bim/facade-openings.js`): read against the SPEC; no fault.
+- WO-06: `bim/facade-openings-ui.js`. Window, Openings on a Facade (the Window button's menu, `bim:facadeopenings`):
+  the selected wall's elevation, its length along all its pieces and its height. Drag to draw; each rectangle is named
+  a window, a door (sill 5 cm or less), or why it will not be cut: outside the wall, overlapping another opening (the
+  wall's own included, shown behind), or too near a corner or end (the opening code keeps a centre within 8% to 92% of
+  its piece). Regularise (tolerance 5 cm, settable) lines up sills, heads and centres and says the most any moved.
+  Apply cuts each good one through `buildWindowOpening`/`buildDoorOpening` and keeps `bim.src` (from, image, moved,
+  rect) on it; the rest stay in the list. V192's rectified photo is to go behind the elevation once that phase is built.
+- Checks: `npm test` 741 of 741 (`facade-openings.test.mjs` moved from the work order, `facade-openings-ui.test.mjs`
+  new); `tests/e2e/bim_phase193_facade_openings_check.mjs` 15 of 15.

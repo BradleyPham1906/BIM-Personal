@@ -68,12 +68,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Claude] Drawing, Regularise and Apply on the facade
+## [x] WO-06 [Claude] Drawing, Regularise and Apply on the facade
 
 Claude's: the opening tool on V192's rectified facade, Regularise, Apply through the app's opening code (bim/columns-openings.js) with the source kept; the test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-09: `bim/facade-openings-ui.js` on the wall's elevation (V192's photo behind it later), Regularise, Apply through `bim/columns-openings.js` with `bim.src` kept; tests moved to `tests/unit/facade-openings.test.mjs`; browser check 15/15.
+
 ---
 
-## [ ] WO-07 [Claude] The records
+## [x] WO-07 [Claude] The records
 
 PIPELINE row 193, Notion.
+
+Done 2026-12-09: PIPELINE row 193, `docs/dev/canvas_v10_STATUS.md`. Notion: see the PR.
