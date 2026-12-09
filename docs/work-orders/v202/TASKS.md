@@ -336,6 +336,52 @@ Correction to the research: its EGM96 -34.274 came from rasterio's `sample`, whi
 15' grid without interpolating. Bilinear, as SPEC C3 asks, gives -34.187. So an EGM96 height reads 1.208 m above
 NAVD88 here, not 1.295 m.
 
-## [ ] WO-29 [Claude] `bimGemFetch`; the levelling against 3DEP; the height order (D2); trees; Properties rows; the toast; the credit
+## [x] WO-29 [Claude] `bimGemFetch`; the levelling against 3DEP; the height order (D2); trees; Properties rows; the toast; the credit
 
-## [ ] WO-30 [Claude] The *Surface and canopy* layer in Analyze; the browser check at 30th Street Station (`tests/e2e/`)
+Done 2026-12-09.
+
+What was built:
+- A new context kind *Surface (GEM-15)*.
+- In `surface-model.js`:
+  - `bimGemFetch`: each cell's DTM and five DSM bands in its UTM zone, moved from EGM96 to the project's datum by the
+    geoids at the area's middle.
+  - `bimGemLevel`: the median of 3DEP less GEM-15's terrain over open cells.
+  - `bimGemSample`, `bimGemFootprint` and `bimGemToastText`.
+- The height order (D2): the city, OSM's `height`, GEM-15, OSM's levels, the default.
+  - A building whose levels give over 15 storeys keeps them.
+  - Building parts keep their own ranges.
+- Trees without a height tag take p95 less the ground where the spread is over 1 m.
+- Properties shows *from GEM-15 (15 m), N cells, spread S m*.
+- The toast and the credits (GEM-15 and the geoid grids).
+
+Measured at 30th Street, radius 200 m:
+- The shift is -1.208 m.
+- The levelling is +2.63 m over 177 open cells, MAD 0.45 m. GEM-15's terrain lies under 3DEP, as the research found.
+- The spec's "-3.38 m" is that bias, GEM-15 less 3DEP over 73 points 480 m wide with the nearest-node EGM96. The
+  offset applied is its negation.
+- After the levelling, open ground agrees with 3DEP to a 0.27 m median.
+
+## [x] WO-30 [Claude] The *Surface and canopy* layer in Analyze; the browser check at 30th Street Station (`tests/e2e/`)
+
+Done 2026-12-09.
+
+The layer:
+- *Surface and canopy* in Analyze (hidden at first, as Slope is).
+- Five classes of height above the ground, and *Rough: trees, edges* where the spread is over 1 m.
+- Also in the Site bar's Site analysis menu.
+
+The check: `tests/e2e/bim_phase202_surface_check.mjs`, live data.
+- The datum row.
+- The shift.
+- The levelling.
+- Open ground agreeing.
+- The station's height.
+- The layer.
+- The credits.
+- No console errors.
+
+The station from GEM-15:
+- At its middle, 34.6 m above the ground (research: 34.0 m).
+- Over the hall's whole footprint the median is 23.3 m with a 6.9 m spread: a big roof that is not flat at one
+  height.
+- So a footprint median under-reads such a building. The city's 34.75 m ranks first (D2).

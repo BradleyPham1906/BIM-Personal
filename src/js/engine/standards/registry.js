@@ -1074,6 +1074,7 @@ import { bimEntRefit } from '../assets/scale-assets.js';
     {id:'flow',name:'Water flow',col:'#3b8fd9'},
     {id:'ponds',name:'Ponds',col:'#3f7fcf'},
     {id:'flood',name:'Flood zones',col:'#3d85d8'},
+    {id:'canopy',name:'Surface and canopy',col:'#8f73c4',hidden:true},   /* __acad3dV202c: GEM-15's heights above the ground */
     /* __acad3dV166: movement; cycling and walk times colour the streets the hierarchy does, so they start hidden */
     {id:'streets',name:'Street hierarchy',col:'#e99d4c'},
     {id:'cycling',name:'Cycling stress',col:'#3987e5',hidden:true},

@@ -9,14 +9,14 @@
      rewritten to the spec (its sentences; no kind beyond those asked); terrain's source is 3DEP's first (V202 part A) */
   var BIM_CTX_SAY={buildings:'Footprints raised to their height, with roofs where tagged',roads:'Streets, footways and cycleways as surfaces on the ground',
     water:'Rivers, lakes and the sea',green:'Parks, woods and grass',trees:'Single trees and rows of trees',rail:'Tracks, platforms and stations',
-    airports:'Runways, taxiways and aprons',power:'Pylons and power lines',landuse:'What the land is used for, as a tint on the ground',terrain:'The ground, from elevation tiles'};
+    airports:'Runways, taxiways and aprons',power:'Pylons and power lines',landuse:'What the land is used for, as a tint on the ground',terrain:'The ground, from elevation tiles',surface:'Heights of roofs and trees from Google\'s 15 m surface model'};
   function bimCtxCards(kinds,labels,st,counts){
     var out=[],i,k;
     if(!kinds||!kinds.length||!labels)return out;
     for(i=0;i<kinds.length;i++){
       k=kinds[i];
       if(!labels[k])continue;
-      out.push({kind:k,title:labels[k],say:BIM_CTX_SAY[k]||labels[k],source:k==='terrain'?'USGS 3DEP (United States), AWS Terrain Tiles (Terrarium) elsewhere':'OpenStreetMap',
+      out.push({kind:k,title:labels[k],say:BIM_CTX_SAY[k]||labels[k],source:k==='terrain'?'USGS 3DEP (United States), AWS Terrain Tiles (Terrarium) elsewhere':(k==='surface'?'Google GEM-15 (CC BY 4.0)':'OpenStreetMap'),
         on:!!(st&&st.kinds&&st.kinds[k]),count:(counts&&typeof counts[k]==='number')?counts[k]:null});
     }
     return out;

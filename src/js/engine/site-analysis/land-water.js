@@ -729,6 +729,6 @@ export {
   A3D_LAND, BIM_LAND_CELL, BIM_LAND_DIRNAME, BIM_LAND_DIRS, BIM_LAND_HALF, BIM_LAND_ZONES, BIM_LAND_ZORDER,
   bimDgAspectRun, bimDgContoursRun, bimDgFloodRun, bimDgFlowRun, bimDgPondsRun, bimDgSlopeRun, bimLandAz,
   bimLandBfe, bimLandDir8, bimLandExits, bimLandFetch, bimLandFloodZones, bimLandGround, bimLandHa,
-  bimLandHornOf, bimLandHydroOf, bimLandLinks, bimLandMs, bimLandP, bimLandPct, bimLandSiteMask, bimLandUS,
-  bimLandUpstream, bimLandWarm, bimLandZoneOf
+  bimLandHornOf, bimLandHydroOf, bimLandLinks, bimLandMs, bimLandNone, bimLandP, bimLandPct, bimLandRings,
+  bimLandSiteMask, bimLandUS, bimLandUpstream, bimLandWarm, bimLandZoneOf
 };

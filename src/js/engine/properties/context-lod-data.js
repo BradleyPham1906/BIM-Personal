@@ -89,13 +89,15 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(c.osm)r+=bimPropRow('On OSM','<a class="a3d-ctxlink" href="https://www.openstreetmap.org/'+bimEsc(c.osm)+'/'+bimEsc(String(c.id))+'" target="_blank" rel="noopener">openstreetmap.org/'+bimEsc(c.osm)+'/'+bimEsc(String(c.id))+'</a>');
     if(c.kind==='buildings'){
       r+=bimPropText('Height',bimDispNum(c.height,2)+' m, '+(c.heightFrom==='city'&&c.heightSource?'measured ('+c.heightSource.name+(c.heightSource.read?', read '+c.heightSource.read:'')+')':   /* __acad3dV202 */
-        ({height:'OpenStreetMap height',levels:'storeys x '+bimCtxLevelH()+' m',assumed:'assumed: OSM gives no height or levels'})[c.heightFrom]));
+        (c.heightFrom==='gem15'&&c.heightGem?'from GEM-15 (15 m), '+c.heightGem.n+' cells, spread '+bimDispNum(c.heightGem.spread,1)+' m':   /* __acad3dV202c */
+        ({height:'OpenStreetMap height',levels:'storeys x '+bimCtxLevelH()+' m',assumed:'assumed: OSM gives no height or levels'})[c.heightFrom])));
       if(c.heightTop)r+=bimPropText('Highest Point',bimDispNum(c.heightTop,2)+' m, measured');
       if(c.courtyards)r+=bimPropText('Courtyards',c.courtyards+' filled in');
       if(c.ground!=null)r+=bimPropText('Ground',bimDispNum(c.ground,2)+' m from model y 0, on the terrain');
       if(c.standY)r+=bimPropText('Stands at',bimDispNum(c.standY,2)+' m: the lowest ground under '+(c.standFp?'its building':'it'));   /* __acad3dV137 */
       if(c.minHeight)r+=bimPropText('Base',bimDispNum(c.minHeight,2)+' m up, '+(c.minFrom==='levels'?'its min level at '+bimCtxLevelH()+' m each':'from its min_height tag'));   /* __acad3dV139 */
     }
+    if(c.kind==='trees'&&c.heightFrom==='gem15')r+=bimPropText('Height',bimDispNum(c.height,1)+' m, from GEM-15 (its 95th percentile less the ground)');   /* __acad3dV202c */
     if(c.part==='hole')r+=bimPropText('Ring','a hole in the area before it');
     if(c.use)r+=bimPropText('Use',BIM_ROAD_USE_LABEL[c.use]||c.use);   /* __acad3dV157: the surroundings in 3D */
     if(c.width)r+=bimPropText('Width',bimDispNum(c.width,2)+' m');

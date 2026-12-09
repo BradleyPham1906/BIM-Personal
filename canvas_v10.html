@@ -22287,13 +22287,15 @@ function bimOpnToWall(rect, len, height) {
     if(c.osm)r+=bimPropRow('On OSM','<a class="a3d-ctxlink" href="https://www.openstreetmap.org/'+bimEsc(c.osm)+'/'+bimEsc(String(c.id))+'" target="_blank" rel="noopener">openstreetmap.org/'+bimEsc(c.osm)+'/'+bimEsc(String(c.id))+'</a>');
     if(c.kind==='buildings'){
       r+=bimPropText('Height',bimDispNum(c.height,2)+' m, '+(c.heightFrom==='city'&&c.heightSource?'measured ('+c.heightSource.name+(c.heightSource.read?', read '+c.heightSource.read:'')+')':   /* __acad3dV202 */
-        ({height:'OpenStreetMap height',levels:'storeys x '+bimCtxLevelH()+' m',assumed:'assumed: OSM gives no height or levels'})[c.heightFrom]));
+        (c.heightFrom==='gem15'&&c.heightGem?'from GEM-15 (15 m), '+c.heightGem.n+' cells, spread '+bimDispNum(c.heightGem.spread,1)+' m':   /* __acad3dV202c */
+        ({height:'OpenStreetMap height',levels:'storeys x '+bimCtxLevelH()+' m',assumed:'assumed: OSM gives no height or levels'})[c.heightFrom])));
       if(c.heightTop)r+=bimPropText('Highest Point',bimDispNum(c.heightTop,2)+' m, measured');
       if(c.courtyards)r+=bimPropText('Courtyards',c.courtyards+' filled in');
       if(c.ground!=null)r+=bimPropText('Ground',bimDispNum(c.ground,2)+' m from model y 0, on the terrain');
       if(c.standY)r+=bimPropText('Stands at',bimDispNum(c.standY,2)+' m: the lowest ground under '+(c.standFp?'its building':'it'));   /* __acad3dV137 */
       if(c.minHeight)r+=bimPropText('Base',bimDispNum(c.minHeight,2)+' m up, '+(c.minFrom==='levels'?'its min level at '+bimCtxLevelH()+' m each':'from its min_height tag'));   /* __acad3dV139 */
     }
+    if(c.kind==='trees'&&c.heightFrom==='gem15')r+=bimPropText('Height',bimDispNum(c.height,1)+' m, from GEM-15 (its 95th percentile less the ground)');   /* __acad3dV202c */
     if(c.part==='hole')r+=bimPropText('Ring','a hole in the area before it');
     if(c.use)r+=bimPropText('Use',BIM_ROAD_USE_LABEL[c.use]||c.use);   /* __acad3dV157: the surroundings in 3D */
     if(c.width)r+=bimPropText('Width',bimDispNum(c.width,2)+' m');
@@ -24736,6 +24738,7 @@ function bimDr(o) {
     {id:'flow',name:'Water flow',col:'#3b8fd9'},
     {id:'ponds',name:'Ponds',col:'#3f7fcf'},
     {id:'flood',name:'Flood zones',col:'#3d85d8'},
+    {id:'canopy',name:'Surface and canopy',col:'#8f73c4',hidden:true},   /* __acad3dV202c: GEM-15's heights above the ground */
     /* __acad3dV166: movement; cycling and walk times colour the streets the hierarchy does, so they start hidden */
     {id:'streets',name:'Street hierarchy',col:'#e99d4c'},
     {id:'cycling',name:'Cycling stress',col:'#3987e5',hidden:true},
@@ -28369,6 +28372,7 @@ function bimDr(o) {
   }
   var BIM_DG_RUN={frame:bimDgFrameRun,sun:bimDgSunRun,shadow:bimDgShadowRun,wind:bimDgWindRun,views:bimDgViewsRun,noise:bimDgNoiseRun,
     contours:bimDgContoursRun,slope:bimDgSlopeRun,aspect:bimDgAspectRun,flow:bimDgFlowRun,ponds:bimDgPondsRun,flood:bimDgFloodRun,   /* __acad3dV165 */
+    canopy:bimDgCanopyRun,   /* __acad3dV202c */
     streets:bimDgStreetsRun,cycling:bimDgCyclingRun,transit:bimDgTransitRun,walk:bimDgWalkRun,needs:bimDgNeedsRun,vehicles:bimDgVehiclesRun,   /* __acad3dV166 */
     landuse:bimDgLanduseRun,figure:bimDgFigureRun,green:bimDgGreenRun,zoning:bimDgZoningRun,   /* __acad3dV168 */
     traffic:bimDgTrafficRun};   /* __acad3dV171 */
@@ -49468,9 +49472,9 @@ function bimWtrCaustic(oldA, newA) {
      The buildings, roads, water, green and trees around the site from OpenStreetMap (through the
      Overpass API), and the ground from AWS Terrain Tiles, as ordinary pinned objects on Context
      layers -- saved with the project, so it opens offline. Nothing is asked until someone asks. */
-  var BIM_CTX_KINDS=['buildings','roads','water','green','trees','rail','airports','power','landuse','terrain'];   /* __acad3dV157: rail, airports, power, land use */
-  var BIM_CTX_LABEL={buildings:'Buildings',roads:'Roads',water:'Water',green:'Green',trees:'Trees',rail:'Railways',airports:'Airports',power:'Power',landuse:'Land use',terrain:'Terrain'};
-  var BIM_CTX_COL={buildings:'#c9ccd1',roads:'#8a8f98',water:'#4f8fd6',green:'#6dbb73',trees:'#3f9a52',rail:'#8d7b68',airports:'#5d6168',power:'#b9bec6',landuse:'#d9cfb4',terrain:'#b08559'};
+  var BIM_CTX_KINDS=['buildings','roads','water','green','trees','rail','airports','power','landuse','terrain','surface'];   /* __acad3dV157: rail, airports, power, land use; __acad3dV202c: GEM-15 */
+  var BIM_CTX_LABEL={buildings:'Buildings',roads:'Roads',water:'Water',green:'Green',trees:'Trees',rail:'Railways',airports:'Airports',power:'Power',landuse:'Land use',terrain:'Terrain',surface:'Surface (GEM-15)'};
+  var BIM_CTX_COL={buildings:'#c9ccd1',roads:'#8a8f98',water:'#4f8fd6',green:'#6dbb73',trees:'#3f9a52',rail:'#8d7b68',airports:'#5d6168',power:'#b9bec6',landuse:'#d9cfb4',terrain:'#b08559',surface:'#9a7fb8'};
   var BIM_OVERPASS_URL='https://overpass-api.de/api/interpreter';
   var BIM_TERRARIUM_URL='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   var BIM_CTX_OSM_CREDIT='\u00a9 OpenStreetMap contributors (ODbL)';
@@ -49936,14 +49940,14 @@ function bimWtrCaustic(oldA, newA) {
      rewritten to the spec (its sentences; no kind beyond those asked); terrain's source is 3DEP's first (V202 part A) */
   var BIM_CTX_SAY={buildings:'Footprints raised to their height, with roofs where tagged',roads:'Streets, footways and cycleways as surfaces on the ground',
     water:'Rivers, lakes and the sea',green:'Parks, woods and grass',trees:'Single trees and rows of trees',rail:'Tracks, platforms and stations',
-    airports:'Runways, taxiways and aprons',power:'Pylons and power lines',landuse:'What the land is used for, as a tint on the ground',terrain:'The ground, from elevation tiles'};
+    airports:'Runways, taxiways and aprons',power:'Pylons and power lines',landuse:'What the land is used for, as a tint on the ground',terrain:'The ground, from elevation tiles',surface:'Heights of roofs and trees from Google\'s 15 m surface model'};
   function bimCtxCards(kinds,labels,st,counts){
     var out=[],i,k;
     if(!kinds||!kinds.length||!labels)return out;
     for(i=0;i<kinds.length;i++){
       k=kinds[i];
       if(!labels[k])continue;
-      out.push({kind:k,title:labels[k],say:BIM_CTX_SAY[k]||labels[k],source:k==='terrain'?'USGS 3DEP (United States), AWS Terrain Tiles (Terrarium) elsewhere':'OpenStreetMap',
+      out.push({kind:k,title:labels[k],say:BIM_CTX_SAY[k]||labels[k],source:k==='terrain'?'USGS 3DEP (United States), AWS Terrain Tiles (Terrarium) elsewhere':(k==='surface'?'Google GEM-15 (CC BY 4.0)':'OpenStreetMap'),
         on:!!(st&&st.kinds&&st.kinds[k]),count:(counts&&typeof counts[k]==='number')?counts[k]:null});
     }
     return out;
@@ -49998,7 +50002,7 @@ function bimWtrCaustic(oldA, newA) {
      status bar is: the workspace, the selection and the camera change from many places. */
   var A3D_SBR={timer:null,bar:null,ctl:null,card:null,dlg:null,menu:null,cardFor:null,closed:null,last:'',lastCard:'',lastNeedle:null,full:false};
   var BIM_SBR_MENUS={
-    analysis:[['contours','Contours'],['slope','Slope'],['aspect','Aspect'],['cutfill','Cut and fill']],
+    analysis:[['contours','Contours'],['slope','Slope'],['aspect','Aspect'],['cutfill','Cut and fill'],['canopy','Surface and canopy']],
     basemap:null
   };
 
@@ -50398,6 +50402,169 @@ function bimWtrCaustic(oldA, newA) {
   var spread=n%2?devs[m]:(devs[m-1]+devs[m])/2;
   return{h:h,n:n,spread:Math.round(spread*10)/10,from:'gem15'};
   }
+  /* ---- WO-29 (Claude): GEM-15 fetched over the area, moved to the project's datum, levelled, sampled ---- */
+  var BIM_GEM_CREDIT='GEM-15: This dataset is produced by Google (CC BY 4.0)';
+  var BIM_GEOID_CREDIT='Geoid grids: NOAA NGS (GEOID18), NGA (EGM96, EGM2008), via PROJ';
+  var BIM_GEM_TALL=15;   /* storeys: a building OpenStreetMap gives more keeps its levels (GEM-15 misses tall ones) */
+  var BIM_GEM_TREE_STD=1;   /* a tree cell: spread over 1 m */
+  /* the GEM-15 cells an area {w, s, e, n} touches, each once */
+  function bimGemCells(area){
+    var out=[],seen={},i,c,P=[[area.w,area.s],[area.e,area.s],[area.w,area.n],[area.e,area.n]];
+    for(i=0;i<P.length;i++){c=bimGemCell(P[i][0],P[i][1]);if(c&&!seen[c.cell]){seen[c.cell]=1;c.lon0=Math.floor(P[i][0]);c.lat0=Math.floor(P[i][1]);out.push(c);}}
+    return out;
+  }
+  /* the box in a zone's eastings and northings that holds an area */
+  function bimGemUtmBox(area,zone,south){
+    var P=[[area.w,area.s],[area.e,area.s],[area.w,area.n],[area.e,area.n]],b=[Infinity,Infinity,-Infinity,-Infinity],i,q;
+    for(i=0;i<4;i++){q=bimUtmFwd(P[i][0],P[i][1],zone,south);b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1]);}
+    return b;
+  }
+  /* GEM-15 over an area: each cell's DTM and five DSM bands (mean, p5, p50, p95, std), the heights moved from EGM96
+     to the project's datum by the geoids at the area's middle. {ok, tiles, shift, to, err} */
+  function bimGemFetch(area){
+    var cells=bimGemCells(area),mid=[(area.w+area.e)/2,(area.s+area.n)/2],to=bimProjectDatum(mid[1],mid[0]);
+    if(!cells.length)return Promise.resolve({ok:false,err:'outside GEM-15 (61 S to 84 N)'});
+    var reads=cells.map(function(c){
+      var zone=bimUtmZone(c.lon0+0.5),south=c.lat0<0,box=bimGemUtmBox(area,zone,south);
+      return Promise.all([bimCogRead(c.dtm,box,[0],1),bimCogRead(c.dsm,box,[0,1,2,3,4],1)]).then(function(r){
+        if(!r[0].ok||!r[1].ok)return {ok:false,err:(r[0].err||r[1].err)};
+        return {ok:true,cell:c.cell,zone:zone,south:south,grid:r[0].grid,dtm:r[0].bands[0],mean:r[1].bands[0],p5:r[1].bands[1],p50:r[1].bands[2],p95:r[1].bands[3],std:r[1].bands[4]};
+      });
+    });
+    var ga={w:mid[0]-0.01,s:mid[1]-0.01,e:mid[0]+0.01,n:mid[1]+0.01};
+    var pN=to==='egm96'?Promise.resolve([{ok:true}]):Promise.all([bimGeoidFetch('egm96',ga),bimGeoidFetch(to,ga)]);
+    return Promise.all([Promise.all(reads),pN]).then(function(r){
+      var T=r[0].filter(function(t){return t.ok;}),shift=0,N={};
+      if(!T.length)return {ok:false,err:r[0][0].err||'no GEM-15 data'};
+      if(to!=='egm96'){
+        if(!r[1][0].ok||!r[1][1].ok)return {ok:false,err:'the geoid grids could not be read, so GEM-15 cannot be moved to '+to};
+        N.egm96=bimGeoidAt(r[1][0].grid,mid[0],mid[1]);N[to]=bimGeoidAt(r[1][1].grid,mid[0],mid[1]);
+        shift=bimDatumShift(0,'egm96',to,N);
+        if(!bimGemNum(shift))return {ok:false,err:'the geoids are not known here'};
+      }
+      return {ok:true,tiles:T,shift:Math.round(shift*1000)/1000,from:'egm96',to:to,offset:0,level:null};
+    },function(e){return {ok:false,err:String(e&&e.message||e)};});
+  }
+  /* each node of the fetched tiles: fn(lon, lat, tile, index); stride thins a big read */
+  function bimGemEach(G,fn,stride){
+    var t,i,j,k,g,ll,st=stride>1?Math.floor(stride):1;
+    for(t=0;t<G.tiles.length;t++){
+      g=G.tiles[t].grid;
+      for(j=0;j<g.h;j+=st)for(i=0;i<g.w;i+=st){
+        k=j*g.w+i;ll=bimUtmInv(g.x0+i*g.dx,g.y0+j*g.dy,G.tiles[t].zone,G.tiles[t].south);
+        fn(ll[0],ll[1],G.tiles[t],k);
+      }
+    }
+  }
+  /* a node's values on the project's datum, levelled: {dtm, dsm, p95, std} */
+  function bimGemAt(G,T,k){
+    var d=G.shift+(G.offset||0);
+    return {dtm:T.dtm[k]+d,dsm:T.mean[k]+d,p95:T.p95[k]+d,std:T.std[k]};
+  }
+  /* the nearest node to a point, or null */
+  function bimGemSample(G,lon,lat){
+    var t,T,g,q,i,j;
+    if(!G||!G.ok)return null;
+    for(t=0;t<G.tiles.length;t++){
+      T=G.tiles[t];g=T.grid;q=bimUtmFwd(lon,lat,T.zone,T.south);
+      i=Math.round((q[0]-g.x0)/g.dx);j=Math.round((q[1]-g.y0)/g.dy);
+      if(i>=0&&j>=0&&i<g.w&&j<g.h)return bimGemAt(G,T,j*g.w+i);
+    }
+    return null;
+  }
+  /* levelled to a local ground: refAt(lon, lat) gives it, on the project's datum; G.offset and G.level set */
+  function bimGemLevel(G,refAt){
+    var pairs=[],n=0;
+    if(!G||!G.ok)return null;
+    G.tiles.forEach(function(T){n+=T.grid.w*T.grid.h;});
+    bimGemEach(G,function(lon,lat,T,k){
+      var v=bimGemAt({shift:G.shift,offset:0},T,k),r=refAt(lon,lat);
+      pairs.push({ref:r,dtm:v.dtm,dsm:v.dsm,std:v.std});
+    },Math.max(1,Math.ceil(Math.sqrt(n/4000))));
+    var L=bimSurfaceOffset(pairs);
+    G.level=L;G.offset=L?L.offset:0;
+    return L;
+  }
+  function bimGemInRing(x,y,R){
+    var inside=false,i,j;
+    for(i=0,j=R.length-1;i<R.length;j=i++){
+      if(((R[i][1]>y)!==(R[j][1]>y))&&(x<(R[j][0]-R[i][0])*(y-R[i][1])/(R[j][1]-R[i][1])+R[i][0]))inside=!inside;
+    }
+    return inside;
+  }
+  /* a footprint's height from GEM-15 (ring in longitudes and latitudes): bimFootprintHeight over its nodes, the
+     ground the median of their levelled DTM */
+  function bimGemFootprint(G,ring){
+    var cells=[],gr=[],b=[Infinity,Infinity,-Infinity,-Infinity],i;
+    if(!G||!G.ok||!ring||ring.length<3)return null;
+    for(i=0;i<ring.length;i++){b[0]=Math.min(b[0],ring[i][0]);b[1]=Math.min(b[1],ring[i][1]);b[2]=Math.max(b[2],ring[i][0]);b[3]=Math.max(b[3],ring[i][1]);}
+    G.tiles.forEach(function(T){
+      var g=T.grid,q0=bimUtmFwd(b[0],b[1],T.zone,T.south),q1=bimUtmFwd(b[2],b[3],T.zone,T.south),q2=bimUtmFwd(b[0],b[3],T.zone,T.south),q3=bimUtmFwd(b[2],b[1],T.zone,T.south);
+      var e0=Math.min(q0[0],q2[0]),e1=Math.max(q1[0],q3[0]),n0=Math.min(q0[1],q3[1]),n1=Math.max(q1[1],q2[1]);
+      var i0=Math.max(0,Math.floor((e0-g.x0)/g.dx)),i1=Math.min(g.w-1,Math.ceil((e1-g.x0)/g.dx)),j0=Math.max(0,Math.floor((n1-g.y0)/g.dy)),j1=Math.min(g.h-1,Math.ceil((n0-g.y0)/g.dy)),ii,jj,k,ll,v;
+      for(jj=j0;jj<=j1;jj++)for(ii=i0;ii<=i1;ii++){
+        ll=bimUtmInv(g.x0+ii*g.dx,g.y0+jj*g.dy,T.zone,T.south);
+        if(!bimGemInRing(ll[0],ll[1],ring))continue;
+        k=jj*g.w+ii;v=bimGemAt(G,T,k);
+        if(bimGemNum(v.p95))cells.push({p95:v.p95});
+        if(bimGemNum(v.dtm))gr.push(v.dtm);
+      }
+    });
+    if(!gr.length)return null;
+    gr.sort(function(x,y){return x-y;});
+    var m=Math.floor(gr.length/2),ground=gr.length%2?gr[m]:(gr[m-1]+gr[m])/2;
+    return bimFootprintHeight(cells,ground);
+  }
+  /* the toast's words for GEM-15 */
+  function bimGemToastText(G,nb,nt){
+    if(!G)return '';
+    if(!G.ok)return 'GEM-15 not read ('+G.err+')';
+    var D=bimGeoDatums(),s=[];
+    if(G.to!=='egm96')s.push('GEM-15 moved from EGM96 to '+((D[G.to]&&D[G.to].name)||G.to)+' ('+(G.shift>=0?'+':'')+G.shift.toFixed(2)+' m here)');
+    s.push(G.level?'levelled to 3DEP by '+(G.level.offset>=0?'+':'')+G.level.offset.toFixed(2)+' m over '+G.level.n+' open cells':'GEM-15 not levelled');
+    if(nb)s.push(nb+' building height'+(nb===1?'':'s')+' from GEM-15');
+    if(nt)s.push(nt+' tree height'+(nt===1?'':'s')+' from GEM-15');
+    return s.join('; ');
+  }
+  /* ---- WO-30 (Claude): Analyze's Surface and canopy layer: the height above the ground, and the spread ---- */
+  var BIM_CANOPY=[[2,'Under 2 m','the ground, paving, water','#d8d2c4'],[10,'2 to 10 m','low buildings, small trees','#c2b0e0'],
+    [25,'10 to 25 m','mid-rise buildings, tall trees','#9a7fcf'],[60,'25 to 60 m','high-rise','#7052b0'],[1e9,'Over 60 m','towers','#4a3285']];
+  var BIM_CANOPY_ROUGH='#ff9f43';
+  function bimCanopyClass(h){var i;if(!bimGemNum(h))return -1;for(i=0;i<BIM_CANOPY.length;i++)if(h<BIM_CANOPY[i][0])return i;return BIM_CANOPY.length-1;}
+  function bimDgCanopyRun(S){
+    var G=A3D_CTX.gem,D=bimLandGround(S),org=bimMapOrigin();
+    if(!G||!G.ok)return {E:[],run:{note:'No surface model yet: Get Context with Surface (GEM-15) ticked fetches it'}};
+    if(!D||!org)return bimLandNone();
+    var N=D.nx*D.nz,cls=new Int8Array(N),rough=new Uint8Array(N),cnt=[0,0,0,0,0],nR=0,tot=0,i,j,k,ll,v,E=[],a2=D.cell*D.cell;
+    for(j=0;j<D.nz;j++)for(i=0;i<D.nx;i++){
+      k=j*D.nx+i;cls[k]=-1;
+      ll=bimModelToGeo(D.x0+i*D.cell,D.z0+j*D.cell,org);v=ll?bimGemSample(G,ll[0],ll[1]):null;
+      if(!v)continue;
+      cls[k]=bimCanopyClass(v.p95-v.dtm);if(cls[k]<0)continue;
+      cnt[cls[k]]++;tot++;
+      if(bimGemNum(v.std)&&v.std>BIM_GEM_TREE_STD){rough[k]=1;nR++;}
+    }
+    if(!tot)return {E:[],run:{note:'GEM-15 has no values over this ground'}};
+    var src=BIM_GEM_CREDIT+(G.to!=='egm96'?', moved to '+G.to.toUpperCase():'')+(G.level?', levelled to 3DEP ('+G.level.offset+' m)':', not levelled');
+    for(i=0;i<BIM_CANOPY.length;i++){
+      if(!cnt[i])continue;
+      var C=BIM_CANOPY[i],mask=new Uint8Array(N);
+      for(k=0;k<N;k++)if(cls[k]===i)mask[k]=1;
+      var rings=bimLandRings(D,mask,0.04);
+      if(!rings.length)continue;
+      E.push({k:'class:'+i,name:'Above the ground: '+C[1],g:{kind:'line',pts:[],bands:[{lv:i,col:C[3],rings:rings}]},s:{fill:C[3],fop:0.5},
+        info:{title:C[1]+' above the ground: '+C[2],rows:[['Of the area',bimLandPct(cnt[i],tot)+' ('+bimLandHa(cnt[i]*a2)+')']],
+          method:'GEM-15\'s 95th percentile surface less its terrain, at each '+D.cell+' m cell (the nearest 15 m node)',source:src}});
+    }
+    if(nR){
+      var rr=bimLandRings(D,rough,0.06);
+      if(rr.length)E.push({k:'rough',name:'Rough: trees, edges',g:{kind:'line',pts:[],bands:[{lv:9,col:BIM_CANOPY_ROUGH,rings:rr}]},s:{fill:BIM_CANOPY_ROUGH,fop:0.3},
+        info:{title:'Rough surface: trees and the edges of buildings',rows:[['Rough',bimLandPct(nR,tot)],['Smooth: roofs, paving',bimLandPct(tot-nR,tot)]],
+          method:'GEM-15\'s spread (the standard deviation of the 0.5 m heights in each 15 m cell) over '+BIM_GEM_TREE_STD+' m',source:src}});
+    }
+    return {E:E,run:{legend:BIM_CANOPY.map(function(C){return {name:C[1]+': '+C[2],short:C[1],col:C[3],kind:'fill'};}).concat([{name:'Rough: trees, edges',short:'Rough',col:BIM_CANOPY_ROUGH,kind:'fill'}]),
+      source:'GEM-15 (Google, CC BY 4.0)',note:''}};
+  }
   /* ================= __acad3dV157: the surroundings in 3D =================
      A road, a railway or a runway keeps its centre line, the element; its surface is that
      element's mesh, built here: a strip of its width along the line, on the ground point by point,
@@ -50551,7 +50718,7 @@ function bimWtrCaustic(oldA, newA) {
     if(!a){a3dToast('Set the site latitude and longitude first, or find an address: the context is placed around the site');return null;}
     if(typeof fetch!=='function'){a3dToast('This browser cannot fetch the context');return null;}
     q=bimCtxQuery(a,k);
-    if(!q&&!k.terrain){a3dToast('Tick at least one kind of context to get');return null;}
+    if(!q&&!k.terrain&&!k.surface){a3dToast('Tick at least one kind of context to get');return null;}
     for(i=0;i<BIM_CTX_KINDS.length;i++)if(k[BIM_CTX_KINDS[i]])names.push(BIM_CTX_LABEL[BIM_CTX_KINDS[i]].toLowerCase());
     A3D_CTX.busy=true;
     a3dToast('Getting the site context: '+names.join(', ')+', '+st.radius+' m around the '+(a.fromProperty?'property':'site')+' ...');
@@ -50562,9 +50729,10 @@ function bimWtrCaustic(oldA, newA) {
     }):Promise.resolve(null);
     var pCity=k.buildings?bimCityFetch(a,a.org):Promise.resolve(null);   /* __acad3dV202: measured heights, where a city gives them */
     var pNbi=(k.roads||k.rail)?bimNbiFetch(a,a.org):Promise.resolve(null);   /* __acad3dV202: the bridges' decks */
-    return Promise.all([pOsm,pTer,pCity,pNbi]).then(function(r){
+    var pGem=k.surface?bimGemFetch(a):Promise.resolve(null);   /* __acad3dV202c: GEM-15, on the project's datum */
+    return Promise.all([pOsm,pTer,pCity,pNbi,pGem]).then(function(r){
       A3D_CTX.busy=false;
-      try{return bimCtxApply(a,st,r[0],r[1],{city:r[2],nbi:r[3]});}
+      try{return bimCtxApply(a,st,r[0],r[1],{city:r[2],nbi:r[3],gem:r[4]});}
       catch(eA){console.warn('[BIM] site context',eA);a3dToast('The site context could not be placed - see the console');return {error:String(eA)};}
     },function(e){A3D_CTX.busy=false;console.warn('[BIM] site context',e);return {error:String(e)};});
   }
@@ -50606,9 +50774,14 @@ function bimWtrCaustic(oldA, newA) {
     if(nbi&&!nbi.ok)bad.push(bimCtxErr('services.arcgis.com',nbi.err)+': bridge decks estimated');
     nb3.nbi=nbi&&nbi.ok?nbi.bridges:[];nb3.nbiN=0;
     var cityRec={};if(city&&city.recs)city.recs.forEach(function(r){cityRec[r.id]=r;});
-    if(!feats&&!terOk){a3dToast('No site context: '+bad.join('; '));return {error:bad.join('; ')};}
+    var gem=meas.gem,gemOk=!!(gem&&gem.ok),nGemB=0,nGemT=0;   /* __acad3dV202c */
+    if(gem&&!gem.ok)bad.push('GEM-15: '+gem.err);
+    if(gemOk&&dep3)bimGemLevel(gem,function(lon,lat){return bimDep3ElevAt(ter.grid,lon,lat);});   /* the levelling, against 3DEP (the US) */
+    A3D_CTX.gem=gemOk?gem:null;A3D_CTX.dep3Grid=dep3?ter.grid:null;   /* the session's: Analyze's canopy layer, the browser check */
+    function gemRing(R){return R.map(function(p){return bimModelToGeo(p[0],p[1],a.org);});}
+    if(!feats&&!terOk&&!gemOk){a3dToast('No site context: '+bad.join('; '));return {error:bad.join('; ')};}
     var repl={};
-    if(feats)for(i=0;i<BIM_CTX_KINDS.length;i++)if(BIM_CTX_KINDS[i]!=='terrain'&&k[BIM_CTX_KINDS[i]])repl[BIM_CTX_KINDS[i]]=1;   /* __acad3dV157 */
+    if(feats)for(i=0;i<BIM_CTX_KINDS.length;i++)if(BIM_CTX_KINDS[i]!=='terrain'&&BIM_CTX_KINDS[i]!=='surface'&&k[BIM_CTX_KINDS[i]])repl[BIM_CTX_KINDS[i]]=1;   /* __acad3dV157 */
     if(terOk)repl.terrain=1;
     var L=null,y0=bimShadowGround(),base=null,date=new Date().toISOString().slice(0,10);
     function ground(p){
@@ -50663,6 +50836,12 @@ function bimWtrCaustic(oldA, newA) {
           /* __acad3dV202 D3: the city's measured height first; a building:part with its own height tag keeps it (V139) */
           var cpk=(city&&city.feats.length&&f.outer[0]&&!(f.part&&rg.from==='height'))?bimMcCityPick(f.outer[0],city):null;
           if(cpk&&cpk.h>rg.min+0.01){hh={h:cpk.h,from:'city'};rg.h=cpk.h;rg.from='city';}else cpk=null;
+          /* __acad3dV202c D2: GEM-15 after OSM's height, before its levels, except a tall building's levels */
+          var gfh=null;
+          if(gemOk&&!cpk&&!f.part&&rg.from!=='height'&&!(rg.from==='levels'&&rg.h/bimCtxLevelH()>BIM_GEM_TALL)&&f.outer[0]){
+            gfh=bimGemFootprint(gem,gemRing(f.outer[0]));
+            if(gfh){hh={h:gfh.h,from:'gem15'};rg.h=gfh.h;rg.from='gem15';}
+          }
           if(f.part&&rg.h-rg.min<0.01){lowParts++;continue;}
           for(j=0;j<f.outer.length;j++){
             var Pp=sketchCCW(f.outer[j]),mesh=null;
@@ -50677,6 +50856,7 @@ function bimWtrCaustic(oldA, newA) {
               name:String(f.tags.name||((f.tags['addr:housenumber']&&f.tags['addr:street'])?f.tags['addr:housenumber']+' '+f.tags['addr:street']:('Building '+(n.buildings+1)))).slice(0,60)};
             c=rec('buildings',f);c.height=Math.round(hh.h*100)/100;c.heightFrom=hh.from;c.footprint=Pp;
             if(cpk){bimCityApply(c,cpk,cityRec[cpk.id]);nCity++;}   /* __acad3dV202 */
+            if(gfh){c.heightGem={n:gfh.n,spread:gfh.spread,cell:15};if(j===0)nGemB++;}   /* __acad3dV202c */
             c.ground=ground([cx/Pp.length,cz/Pp.length]);
             c.lod=f.part?'1.3':'1.2';   /* __acad3dV139 */
             if(rf&&rf.mesh){   /* __acad3dV140: LOD2 */
@@ -50701,12 +50881,16 @@ function bimWtrCaustic(oldA, newA) {
         }else if(f.kind==='trees'&&(f.point||f.line)){   /* __acad3dV157: a tree, or a tree every 8 m along a row */
           var tp=f.point?[f.point]:bimCtxAlong(f.line.pts,BIM_CTX_TREE_STEP),th2=bimTagMetres(f.tags.height)||bimCtxTreeH(),cd2=bimTagMetres(f.tags.diameter_crown)||th2*bimEntCrownRatio(f.tags),lf2=bimEntLeafOf(f.tags);   /* __acad3dV169: the crown by leaf type */
           for(j=0;j<tp.length&&n.trees<BIM_CTX_TREES_MAX;j++){
-            var gy=y0+(hAt(tp[j][0],tp[j][1]));
+            var gy=y0+(hAt(tp[j][0],tp[j][1])),th3=th2,gt=null;
+            if(gemOk&&!bimTagMetres(f.tags.height)){   /* __acad3dV202c: p95 less the ground, where the cell is rough */
+              var tll=bimModelToGeo(tp[j][0],tp[j][1],a.org),gs=bimGemSample(gem,tll[0],tll[1]);
+              if(gs&&gs.std>BIM_GEM_TREE_STD&&gs.p95-gs.dtm>=2&&gs.p95-gs.dtm<80){gt=Math.round((gs.p95-gs.dtm)*10)/10;th3=gt;nGemT++;}
+            }
             o=bimAddPoint(tp[j][0],tp[j][1],gy,L.trees);
             o.name=String(f.tags.species||f.tags.genus||'Tree')+' '+(n.trees+1);o.context=rec('trees',f);
-            o.context.height=th2;o.context.crown=Math.round(cd2*100)/100;o.context.leaf=lf2;
+            o.context.height=th3;o.context.crown=Math.round((gt?th3*bimEntCrownRatio(f.tags):cd2)*100)/100;o.context.leaf=lf2;if(gt)o.context.heightFrom='gem15';
             if(!f.point)o.context.row=true;
-            o.mesh=bimEntTreeMesh(tp[j][0],tp[j][1],gy,th2,cd2,lf2.type==='C').mesh;o.col=BIM_CTX_COL.trees;   /* __acad3dV169: a conifer a cone */
+            o.mesh=bimEntTreeMesh(tp[j][0],tp[j][1],gy,th3,o.context.crown,lf2.type==='C').mesh;o.col=BIM_CTX_COL.trees;   /* __acad3dV169: a conifer a cone */
             place(o,'trees');
           }
         }else if(f.kind==='power'&&f.point){   /* __acad3dV157: a pylon */
@@ -50739,6 +50923,7 @@ function bimWtrCaustic(oldA, newA) {
       var nR=0,kR;for(kR in nRoofs)if(nRoofs.hasOwnProperty(kR))nR+=nRoofs[kR];
       if(nR)A3D.site.context.last.roofs=nR;   /* __acad3dV140 */
       A3D.site.context.last.measured={heights:nCity,ground:terOk?(dep3?'3dep':'terrarium'):null,nbi:nb3.nbiN};   /* __acad3dV202 */
+      if(gem)A3D.site.context.last.surface=gemOk?{from:'egm96',to:gem.to,shift:gem.shift,level:gem.level,buildings:nGemB,trees:nGemT,cells:gem.tiles.map(function(t){return t.cell;})}:{error:gem.err};   /* __acad3dV202c */
     }finally{setUndoSuspend(false);}
     /* the selection stays what it was: the surface maker selects what it makes */
     A3D.sel=objById(selWas)?selWas:null;A3D.sel2=null;
@@ -50752,9 +50937,10 @@ function bimWtrCaustic(oldA, newA) {
       (lowParts?'; '+lowParts+' part'+(lowParts===1?'':'s')+' with no height above '+(lowParts===1?'its':'their')+' base left out':'')+
       bimRoofCountText(nRoofs,nNoRoof)+   /* __acad3dV140 */
       (nb3.bridges?'; '+nb3.bridges+' bridge'+(nb3.bridges===1?'':'s')+' raised':'')+(nb3.tunnels?'; '+nb3.tunnels+' tunnel'+(nb3.tunnels===1?'':'s')+' below ground':'')+   /* __acad3dV157 */
-      (bad.length?'; '+bad.join('; '):''));
+      (gemOk?'; '+bimGemToastText(gem,nGemB,nGemT):'')+(bad.length?'; '+bad.join('; '):''));
     return {counts:n,ids:ids,errors:bad,truncated:trunc,assumed:assumed,courtyards:yards,parts:nParts,wholes:nWhole,lowParts:lowParts,roofs:nRoofs,notRoofed:nNoRoof,
-      bridges:nb3.bridges,tunnels:nb3.tunnels,surfaces:nb3.surfaces,measured:nCity,ground:terOk?(dep3?'3dep':'terrarium'):null,nbi:nb3.nbiN};   /* __acad3dV157, V202 */
+      bridges:nb3.bridges,tunnels:nb3.tunnels,surfaces:nb3.surfaces,measured:nCity,ground:terOk?(dep3?'3dep':'terrarium'):null,nbi:nb3.nbiN,
+      surface:gemOk?{shift:gem.shift,to:gem.to,level:gem.level,buildings:nGemB,trees:nGemT}:(gem?{error:gem.err}:null)};   /* __acad3dV157, V202, V202c */
   }
   /* __acad3dV157: points about every step metres along a line, evenly, both its ends among them (a
      row's length read back from latitude and longitude is never quite whole) */
@@ -50855,6 +51041,8 @@ function bimWtrCaustic(oldA, newA) {
     for(i=0;i<A3D.objs.length;i++){o=A3D.objs[i].context;if(!o)continue;if(o.heightSource)cs[o.heightSource.name]=1;if(o.nbi)nb=true;}
     var ck;for(ck in cs)if(cs.hasOwnProperty(ck))p.push(bimEsc(ck));
     if(nb)p.push('FHWA National Bridge Inventory (BTS NTAD)');
+    var sf=A3D.site&&A3D.site.context&&A3D.site.context.last&&A3D.site.context.last.surface;   /* __acad3dV202c */
+    if(sf&&!sf.error){p.push(BIM_GEM_CREDIT);if(sf.to!=='egm96')p.push(BIM_GEOID_CREDIT);}
     return p.join(' \u00b7 ');
   }
   /* ================= __acad3dV139: LOD1.3 from building parts, and valid solids =================
@@ -83142,7 +83330,7 @@ function bimSdkSnapshot(state, fields) {
     'featuressaved,planoverlay,notonpaper,clicktoread,pickorder,parceltoproperty,failuresnamed,datacredit,datapanel,datacommand';
   /* __acad3dV133: site context */
   window.__a3dGroundData=function(){return {geoid:bimGeoidAt,datum:bimDatumShift,   /* __acad3dV202c, V248 */
-    gemCell:bimGemCell,offset:bimSurfaceOffset,footprint:bimFootprintHeight,curvature:bimCurvature,tri:bimTri,viewshed:bimViewshed,geoidFetch:bimGeoidFetch,cogRead:bimCogRead,projectDatum:bimProjectDatum};};
+    gemCell:bimGemCell,offset:bimSurfaceOffset,footprint:bimFootprintHeight,curvature:bimCurvature,tri:bimTri,viewshed:bimViewshed,geoidFetch:bimGeoidFetch,cogRead:bimCogRead,projectDatum:bimProjectDatum,gemFetch:bimGemFetch,gemSample:bimGemSample};};
   window.__a3dSiteUi=function(){return {cards:bimCtxCards,place:bimPlaceFacts,compass:bimCompass};};   /* __acad3dV202u */
   window.__a3dCtxSettings=function(){return bimCtxSettings();};
   window.__a3dCtxSet=function(f,v){return bimCtxSet(f,v);};
@@ -83155,6 +83343,11 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dSbrBox=function(ctx,name){var o=add3d('box',{});if(!o)return null;o.context=ctx;if(name)o.name=name;A3D.sel=o.id;A3D.selSet=[o.id];bimSbrDraw();return o.id;};
   window.__a3dSbrState=function(){bimSbrDraw();return {ws:bimWsCur(),folded:bimSbrKeysFolded(),edges:bimCtxSettings().edges,flat:!!A3D.flat,dist:A3D.cam.dist,yaw:A3D.cam.yaw,
     north:bimSbrNorthYaw(bimTrueNorthDeg()),style:bimMapSettings().style,date:bimSunSettings().date,time:bimSunSettings().time,kinds:bimCtxSettings().kinds,radius:bimCtxSettings().radius};};
+  /* __acad3dV202c: GEM-15 as the last fetch left it, against 3DEP; a building's GEM-15 height whatever its order gave */
+  window.__a3dGemState=function(){var G=A3D_CTX.gem;return G?{ok:G.ok,to:G.to,shift:G.shift,level:G.level,cells:G.tiles.map(function(t){return t.cell;})}:null;};
+  window.__a3dGemProbe=function(lon,lat){var G=A3D_CTX.gem,g=A3D_CTX.dep3Grid;return {gem:G?bimGemSample(G,lon,lat):null,dep:g?bimDep3ElevAt(g,lon,lat):null};};
+  window.__a3dGemFootprintOf=function(id){var o=objById(id),c=o&&o.context,org=bimMapOrigin();if(!c||!c.footprint||!org)return null;
+    return bimGemFootprint(A3D_CTX.gem,c.footprint.map(function(p){return bimModelToGeo(p[0],p[1],org);}));};
   window.__a3dCtxOf=function(id){var o=objById(id);return o&&o.context?JSON.parse(JSON.stringify(o.context)):null;};
   window.__a3dCtxHeight=function(tags){return bimOsmHeight(tags);};
   /* __acad3dV139: LOD, solids, UTM, CityJSON */

@@ -24,7 +24,7 @@ import { bimWsCur } from '../ui/workspaces.js';
      status bar is: the workspace, the selection and the camera change from many places. */
   var A3D_SBR={timer:null,bar:null,ctl:null,card:null,dlg:null,menu:null,cardFor:null,closed:null,last:'',lastCard:'',lastNeedle:null,full:false};
   var BIM_SBR_MENUS={
-    analysis:[['contours','Contours'],['slope','Slope'],['aspect','Aspect'],['cutfill','Cut and fill']],
+    analysis:[['contours','Contours'],['slope','Slope'],['aspect','Aspect'],['cutfill','Cut and fill'],['canopy','Surface and canopy']],
     basemap:null
   };
 

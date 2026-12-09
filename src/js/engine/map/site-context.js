@@ -15,9 +15,9 @@ import { saveSoon } from '../core/objects-save.js';
      The buildings, roads, water, green and trees around the site from OpenStreetMap (through the
      Overpass API), and the ground from AWS Terrain Tiles, as ordinary pinned objects on Context
      layers -- saved with the project, so it opens offline. Nothing is asked until someone asks. */
-  var BIM_CTX_KINDS=['buildings','roads','water','green','trees','rail','airports','power','landuse','terrain'];   /* __acad3dV157: rail, airports, power, land use */
-  var BIM_CTX_LABEL={buildings:'Buildings',roads:'Roads',water:'Water',green:'Green',trees:'Trees',rail:'Railways',airports:'Airports',power:'Power',landuse:'Land use',terrain:'Terrain'};
-  var BIM_CTX_COL={buildings:'#c9ccd1',roads:'#8a8f98',water:'#4f8fd6',green:'#6dbb73',trees:'#3f9a52',rail:'#8d7b68',airports:'#5d6168',power:'#b9bec6',landuse:'#d9cfb4',terrain:'#b08559'};
+  var BIM_CTX_KINDS=['buildings','roads','water','green','trees','rail','airports','power','landuse','terrain','surface'];   /* __acad3dV157: rail, airports, power, land use; __acad3dV202c: GEM-15 */
+  var BIM_CTX_LABEL={buildings:'Buildings',roads:'Roads',water:'Water',green:'Green',trees:'Trees',rail:'Railways',airports:'Airports',power:'Power',landuse:'Land use',terrain:'Terrain',surface:'Surface (GEM-15)'};
+  var BIM_CTX_COL={buildings:'#c9ccd1',roads:'#8a8f98',water:'#4f8fd6',green:'#6dbb73',trees:'#3f9a52',rail:'#8d7b68',airports:'#5d6168',power:'#b9bec6',landuse:'#d9cfb4',terrain:'#b08559',surface:'#9a7fb8'};
   var BIM_OVERPASS_URL='https://overpass-api.de/api/interpreter';
   var BIM_TERRARIUM_URL='https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   var BIM_CTX_OSM_CREDIT='\u00a9 OpenStreetMap contributors (ODbL)';

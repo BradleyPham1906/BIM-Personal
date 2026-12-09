@@ -66,7 +66,7 @@ ck(!(await page.$('.a3d-sbr-menu')), 'a click elsewhere closes the menu');
 ck((await S()).folded === true, 'the Views key folds to its titles in the Site workspace');
 await page.click('#a3d-sitebar [data-sbr="menu:analysis"]');
 const an = await page.evaluate(() => [...document.querySelectorAll('.a3d-sbr-menu [data-sbr^="an:"]')].map((b) => b.textContent));
-ck(JSON.stringify(an) === JSON.stringify(['Contours', 'Slope', 'Aspect', 'Cut and fill']), 'Site analysis offers ' + an.join(', '));
+ck(JSON.stringify(an) === JSON.stringify(['Contours', 'Slope', 'Aspect', 'Cut and fill', 'Surface and canopy']), 'Site analysis offers ' + an.join(', '));
 await page.click('.a3d-sbr-menu [data-sbr="keys"]');
 ck((await S()).folded === false, 'Keys in full unfolds the key');
 await page.click('.a3d-sbr-menu [data-sbr="an:slope"]');
@@ -74,10 +74,10 @@ ck(!(await page.$('.a3d-sbr-menu')), 'an analysis chosen closes the menu (it run
 
 // 5. the Data layers dialog
 await page.click('#a3d-sitebar [data-sbr="layers"]');
-ck(await shown('#a3d-datalayers') && await page.evaluate(() => document.querySelectorAll('#a3d-datalayers .a3d-sbr-card').length) === 10, 'Data layers opens ten cards');
+ck(await shown('#a3d-datalayers') && await page.evaluate(() => document.querySelectorAll('#a3d-datalayers .a3d-sbr-card').length) === 11, 'Data layers opens eleven cards (Surface, GEM-15, among them)');
 ck(await cols() === 3, 'three cards a row on a desktop');
 await page.click('#a3d-datalayers [data-sbr-kind="power"]');
-ck(/9 layers selected/.test(await page.textContent('#a3d-datalayers [data-sbr-count]')), 'a card unticked: "9 layers selected"');
+ck(/10 layers selected/.test(await page.textContent('#a3d-datalayers [data-sbr-count]')), 'a card unticked: "10 layers selected"');
 await page.click('#a3d-datalayers .a3d-sbr-df [data-sbr="dlg:cancel"]');
 ck(!(await shown('#a3d-datalayers')) && (await S()).kinds.power === true, 'Cancel closes it and changes nothing');
 await page.click('#a3d-sitebar [data-sbr="layers"]');

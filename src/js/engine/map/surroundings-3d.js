@@ -10,8 +10,8 @@ import { bimLayerByName, bimLayerNew } from '../layers/select-change.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import {
-  BIM_STD_DATA, bimCtxDeck, bimCtxDeckT, bimCtxDefaultH, bimCtxLineH, bimCtxPier, bimCtxTowerH, bimCtxTreeH,
-  bimRoadW, bimStdStamp
+  BIM_STD_DATA, bimCtxDeck, bimCtxDeckT, bimCtxDefaultH, bimCtxLevelH, bimCtxLineH, bimCtxPier, bimCtxTowerH,
+  bimCtxTreeH, bimRoadW, bimStdStamp
 } from '../standards/registry.js';
 import { bimMakeImportedSketch, refreshProps } from '../site-analysis/panel.js';
 import { bimMapHost, bimModelToGeo } from './map-tiles.js';
@@ -21,9 +21,13 @@ import {
   bimCtxTerrain, bimOsmHeight
 } from './site-context.js';
 import {
-  bimCityApply, bimCityFetch, bimCityHeightPick, bimDep3Fetch, bimNbiFetch, bimNbiPick
+  bimCityApply, bimCityFetch, bimCityHeightPick, bimDep3ElevAt, bimDep3Fetch, bimNbiFetch, bimNbiPick
 } from './measured-context.js';
 import { bimSourceDatum } from './cog-datum.js';
+import {
+  BIM_GEM_CREDIT, BIM_GEM_TALL, BIM_GEM_TREE_STD, BIM_GEOID_CREDIT, bimGemFetch, bimGemFootprint, bimGemLevel,
+  bimGemSample, bimGemToastText
+} from './surface-model.js';
 import { bimCtxPairParts, bimOsmPartRange } from './lod-solids.js';
 import { bimOsmRoof, bimRoofCountText } from './lod2-roofs.js';
 import { bimCtxStand, paint } from './terrain-3d.js';
@@ -185,7 +189,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(!a){a3dToast('Set the site latitude and longitude first, or find an address: the context is placed around the site');return null;}
     if(typeof fetch!=='function'){a3dToast('This browser cannot fetch the context');return null;}
     q=bimCtxQuery(a,k);
-    if(!q&&!k.terrain){a3dToast('Tick at least one kind of context to get');return null;}
+    if(!q&&!k.terrain&&!k.surface){a3dToast('Tick at least one kind of context to get');return null;}
     for(i=0;i<BIM_CTX_KINDS.length;i++)if(k[BIM_CTX_KINDS[i]])names.push(BIM_CTX_LABEL[BIM_CTX_KINDS[i]].toLowerCase());
     A3D_CTX.busy=true;
     a3dToast('Getting the site context: '+names.join(', ')+', '+st.radius+' m around the '+(a.fromProperty?'property':'site')+' ...');
@@ -196,9 +200,10 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     }):Promise.resolve(null);
     var pCity=k.buildings?bimCityFetch(a,a.org):Promise.resolve(null);   /* __acad3dV202: measured heights, where a city gives them */
     var pNbi=(k.roads||k.rail)?bimNbiFetch(a,a.org):Promise.resolve(null);   /* __acad3dV202: the bridges' decks */
-    return Promise.all([pOsm,pTer,pCity,pNbi]).then(function(r){
+    var pGem=k.surface?bimGemFetch(a):Promise.resolve(null);   /* __acad3dV202c: GEM-15, on the project's datum */
+    return Promise.all([pOsm,pTer,pCity,pNbi,pGem]).then(function(r){
       A3D_CTX.busy=false;
-      try{return bimCtxApply(a,st,r[0],r[1],{city:r[2],nbi:r[3]});}
+      try{return bimCtxApply(a,st,r[0],r[1],{city:r[2],nbi:r[3],gem:r[4]});}
       catch(eA){console.warn('[BIM] site context',eA);a3dToast('The site context could not be placed - see the console');return {error:String(eA)};}
     },function(e){A3D_CTX.busy=false;console.warn('[BIM] site context',e);return {error:String(e)};});
   }
@@ -240,9 +245,14 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(nbi&&!nbi.ok)bad.push(bimCtxErr('services.arcgis.com',nbi.err)+': bridge decks estimated');
     nb3.nbi=nbi&&nbi.ok?nbi.bridges:[];nb3.nbiN=0;
     var cityRec={};if(city&&city.recs)city.recs.forEach(function(r){cityRec[r.id]=r;});
-    if(!feats&&!terOk){a3dToast('No site context: '+bad.join('; '));return {error:bad.join('; ')};}
+    var gem=meas.gem,gemOk=!!(gem&&gem.ok),nGemB=0,nGemT=0;   /* __acad3dV202c */
+    if(gem&&!gem.ok)bad.push('GEM-15: '+gem.err);
+    if(gemOk&&dep3)bimGemLevel(gem,function(lon,lat){return bimDep3ElevAt(ter.grid,lon,lat);});   /* the levelling, against 3DEP (the US) */
+    A3D_CTX.gem=gemOk?gem:null;A3D_CTX.dep3Grid=dep3?ter.grid:null;   /* the session's: Analyze's canopy layer, the browser check */
+    function gemRing(R){return R.map(function(p){return bimModelToGeo(p[0],p[1],a.org);});}
+    if(!feats&&!terOk&&!gemOk){a3dToast('No site context: '+bad.join('; '));return {error:bad.join('; ')};}
     var repl={};
-    if(feats)for(i=0;i<BIM_CTX_KINDS.length;i++)if(BIM_CTX_KINDS[i]!=='terrain'&&k[BIM_CTX_KINDS[i]])repl[BIM_CTX_KINDS[i]]=1;   /* __acad3dV157 */
+    if(feats)for(i=0;i<BIM_CTX_KINDS.length;i++)if(BIM_CTX_KINDS[i]!=='terrain'&&BIM_CTX_KINDS[i]!=='surface'&&k[BIM_CTX_KINDS[i]])repl[BIM_CTX_KINDS[i]]=1;   /* __acad3dV157 */
     if(terOk)repl.terrain=1;
     var L=null,y0=bimShadowGround(),base=null,date=new Date().toISOString().slice(0,10);
     function ground(p){
@@ -297,6 +307,12 @@ import { refreshTree } from '../sheets/presentation-panel.js';
           /* __acad3dV202 D3: the city's measured height first; a building:part with its own height tag keeps it (V139) */
           var cpk=(city&&city.feats.length&&f.outer[0]&&!(f.part&&rg.from==='height'))?bimMcCityPick(f.outer[0],city):null;
           if(cpk&&cpk.h>rg.min+0.01){hh={h:cpk.h,from:'city'};rg.h=cpk.h;rg.from='city';}else cpk=null;
+          /* __acad3dV202c D2: GEM-15 after OSM's height, before its levels, except a tall building's levels */
+          var gfh=null;
+          if(gemOk&&!cpk&&!f.part&&rg.from!=='height'&&!(rg.from==='levels'&&rg.h/bimCtxLevelH()>BIM_GEM_TALL)&&f.outer[0]){
+            gfh=bimGemFootprint(gem,gemRing(f.outer[0]));
+            if(gfh){hh={h:gfh.h,from:'gem15'};rg.h=gfh.h;rg.from='gem15';}
+          }
           if(f.part&&rg.h-rg.min<0.01){lowParts++;continue;}
           for(j=0;j<f.outer.length;j++){
             var Pp=sketchCCW(f.outer[j]),mesh=null;
@@ -311,6 +327,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
               name:String(f.tags.name||((f.tags['addr:housenumber']&&f.tags['addr:street'])?f.tags['addr:housenumber']+' '+f.tags['addr:street']:('Building '+(n.buildings+1)))).slice(0,60)};
             c=rec('buildings',f);c.height=Math.round(hh.h*100)/100;c.heightFrom=hh.from;c.footprint=Pp;
             if(cpk){bimCityApply(c,cpk,cityRec[cpk.id]);nCity++;}   /* __acad3dV202 */
+            if(gfh){c.heightGem={n:gfh.n,spread:gfh.spread,cell:15};if(j===0)nGemB++;}   /* __acad3dV202c */
             c.ground=ground([cx/Pp.length,cz/Pp.length]);
             c.lod=f.part?'1.3':'1.2';   /* __acad3dV139 */
             if(rf&&rf.mesh){   /* __acad3dV140: LOD2 */
@@ -335,12 +352,16 @@ import { refreshTree } from '../sheets/presentation-panel.js';
         }else if(f.kind==='trees'&&(f.point||f.line)){   /* __acad3dV157: a tree, or a tree every 8 m along a row */
           var tp=f.point?[f.point]:bimCtxAlong(f.line.pts,BIM_CTX_TREE_STEP),th2=bimTagMetres(f.tags.height)||bimCtxTreeH(),cd2=bimTagMetres(f.tags.diameter_crown)||th2*bimEntCrownRatio(f.tags),lf2=bimEntLeafOf(f.tags);   /* __acad3dV169: the crown by leaf type */
           for(j=0;j<tp.length&&n.trees<BIM_CTX_TREES_MAX;j++){
-            var gy=y0+(hAt(tp[j][0],tp[j][1]));
+            var gy=y0+(hAt(tp[j][0],tp[j][1])),th3=th2,gt=null;
+            if(gemOk&&!bimTagMetres(f.tags.height)){   /* __acad3dV202c: p95 less the ground, where the cell is rough */
+              var tll=bimModelToGeo(tp[j][0],tp[j][1],a.org),gs=bimGemSample(gem,tll[0],tll[1]);
+              if(gs&&gs.std>BIM_GEM_TREE_STD&&gs.p95-gs.dtm>=2&&gs.p95-gs.dtm<80){gt=Math.round((gs.p95-gs.dtm)*10)/10;th3=gt;nGemT++;}
+            }
             o=bimAddPoint(tp[j][0],tp[j][1],gy,L.trees);
             o.name=String(f.tags.species||f.tags.genus||'Tree')+' '+(n.trees+1);o.context=rec('trees',f);
-            o.context.height=th2;o.context.crown=Math.round(cd2*100)/100;o.context.leaf=lf2;
+            o.context.height=th3;o.context.crown=Math.round((gt?th3*bimEntCrownRatio(f.tags):cd2)*100)/100;o.context.leaf=lf2;if(gt)o.context.heightFrom='gem15';
             if(!f.point)o.context.row=true;
-            o.mesh=bimEntTreeMesh(tp[j][0],tp[j][1],gy,th2,cd2,lf2.type==='C').mesh;o.col=BIM_CTX_COL.trees;   /* __acad3dV169: a conifer a cone */
+            o.mesh=bimEntTreeMesh(tp[j][0],tp[j][1],gy,th3,o.context.crown,lf2.type==='C').mesh;o.col=BIM_CTX_COL.trees;   /* __acad3dV169: a conifer a cone */
             place(o,'trees');
           }
         }else if(f.kind==='power'&&f.point){   /* __acad3dV157: a pylon */
@@ -373,6 +394,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       var nR=0,kR;for(kR in nRoofs)if(nRoofs.hasOwnProperty(kR))nR+=nRoofs[kR];
       if(nR)A3D.site.context.last.roofs=nR;   /* __acad3dV140 */
       A3D.site.context.last.measured={heights:nCity,ground:terOk?(dep3?'3dep':'terrarium'):null,nbi:nb3.nbiN};   /* __acad3dV202 */
+      if(gem)A3D.site.context.last.surface=gemOk?{from:'egm96',to:gem.to,shift:gem.shift,level:gem.level,buildings:nGemB,trees:nGemT,cells:gem.tiles.map(function(t){return t.cell;})}:{error:gem.err};   /* __acad3dV202c */
     }finally{setUndoSuspend(false);}
     /* the selection stays what it was: the surface maker selects what it makes */
     A3D.sel=objById(selWas)?selWas:null;A3D.sel2=null;
@@ -386,9 +408,10 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       (lowParts?'; '+lowParts+' part'+(lowParts===1?'':'s')+' with no height above '+(lowParts===1?'its':'their')+' base left out':'')+
       bimRoofCountText(nRoofs,nNoRoof)+   /* __acad3dV140 */
       (nb3.bridges?'; '+nb3.bridges+' bridge'+(nb3.bridges===1?'':'s')+' raised':'')+(nb3.tunnels?'; '+nb3.tunnels+' tunnel'+(nb3.tunnels===1?'':'s')+' below ground':'')+   /* __acad3dV157 */
-      (bad.length?'; '+bad.join('; '):''));
+      (gemOk?'; '+bimGemToastText(gem,nGemB,nGemT):'')+(bad.length?'; '+bad.join('; '):''));
     return {counts:n,ids:ids,errors:bad,truncated:trunc,assumed:assumed,courtyards:yards,parts:nParts,wholes:nWhole,lowParts:lowParts,roofs:nRoofs,notRoofed:nNoRoof,
-      bridges:nb3.bridges,tunnels:nb3.tunnels,surfaces:nb3.surfaces,measured:nCity,ground:terOk?(dep3?'3dep':'terrarium'):null,nbi:nb3.nbiN};   /* __acad3dV157, V202 */
+      bridges:nb3.bridges,tunnels:nb3.tunnels,surfaces:nb3.surfaces,measured:nCity,ground:terOk?(dep3?'3dep':'terrarium'):null,nbi:nb3.nbiN,
+      surface:gemOk?{shift:gem.shift,to:gem.to,level:gem.level,buildings:nGemB,trees:nGemT}:(gem?{error:gem.err}:null)};   /* __acad3dV157, V202, V202c */
   }
   /* __acad3dV157: points about every step metres along a line, evenly, both its ends among them (a
      row's length read back from latitude and longitude is never quite whole) */
@@ -489,6 +512,8 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     for(i=0;i<A3D.objs.length;i++){o=A3D.objs[i].context;if(!o)continue;if(o.heightSource)cs[o.heightSource.name]=1;if(o.nbi)nb=true;}
     var ck;for(ck in cs)if(cs.hasOwnProperty(ck))p.push(bimEsc(ck));
     if(nb)p.push('FHWA National Bridge Inventory (BTS NTAD)');
+    var sf=A3D.site&&A3D.site.context&&A3D.site.context.last&&A3D.site.context.last.surface;   /* __acad3dV202c */
+    if(sf&&!sf.error){p.push(BIM_GEM_CREDIT);if(sf.to!=='egm96')p.push(BIM_GEOID_CREDIT);}
     return p.join(' \u00b7 ');
   }
 export {
