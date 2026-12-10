@@ -17551,3 +17551,12 @@ spec and tasks: `docs/work-orders/v351/`. Claude built every task, the `[Cline]`
   (`bim.hostWallId`, width by height), as the building's own rows in Takeoff already read IFC's net area before its gross
   (takeoff-model.js). The same model now sends 127.214 m².
 - Tests: `tests/unit/takeoffcraft-app.test.mjs` gains the net-area case; `npm test` 927 of 927.
+
+
+## V224 closed (2026-12-10): Field, positions without GPS and the field's steps
+
+The owner, 2026-12-10: "Try to handle cline tasks too and wrap up the whole thing." Claude built WO-01 to WO-04 (the gate not used).
+- WO-01 to WO-04 (`site/field-guide.js`): the bearing between two plan points, where two bearings meet (none when parallel or behind), a position from every pair with its spread, the next step whose prerequisites are done. One choice beyond the cases: when no step can start, `blocked` lists every step passed over (a cycle shows), not an empty list.
+- WO-05: `site/field-panel.js`, Site, Field (FIELD). The model's points are the known points; a bearing comes from the phone's compass (`webkitCompassHeading` on iOS, after its permission; an absolute `alpha` elsewhere) or is typed; it is magnetic, so the declination typed is added; plan bearings are true, through `bimTrueNorthDeg`. Each sighting runs from you to a point, so the ray back runs from the point on the reverse bearing; where you stand is the mean of every pair's meeting, with the largest distance of one from it as the spread, marked on the plan as a point named with its spread. Steps wait on others, are ticked only when those are done, keep when, and carry a photo made 640 px JPEG. Saved with the project and the undo snapshot (`A3D.field`), one undo each. Hook `__a3dFld`.
+- Tests: `tests/unit/field-guide.test.mjs` (moved from the work order, a case added) and `field-panel.test.mjs`; browser check `tests/e2e/bim_phase224_field_check.mjs` 24/24 (three bearings place you at 20, -30 within a millimetre; a bearing one degree off widens the spread to 30 m; the compass's heading fills the bearing; a step waiting on another cannot be ticked; a 1200 x 800 photo kept at 640 x 427; on a phone).
+- Not done, as SPEC 1 and 7 say: localisation from photos, which waits for a field test with the owner's phone and data.

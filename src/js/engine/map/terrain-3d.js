@@ -58,6 +58,7 @@ import { bimDrawGrips } from '../drawing/add-vertex.js';
 import { drawMarqueeRect } from '../editing/selection-tools.js';
 import { drawWipeouts } from '../drawing/hatch-more.js';
 import { drawAreaPlan, drawSunPath, drawSunShadows } from '../site/shadows.js';
+import { bimFldTick } from '../site/field-panel.js';
 import { bimDrnDraw } from '../site/drone-panel.js';
 import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
@@ -415,6 +416,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
     if(!capMode&&!A3D_RV.on){bimTilCredit([]);bimWtrNote(false);}   /* __acad3dV218: the tiles' credit goes with the rendered view */
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
+    if(!capMode){try{bimFldTick();}catch(eFl){console.warn('[Field] The panel could not be shown again',eFl);}}   /* __acad3dV224 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimFfDraw(ctx,V,W,H);}catch(eFf){console.warn('[BIM] The form-found net could not be drawn',eFf);}}  /* __acad3dV246 */
     if(!capMode){try{bimDrnDraw(ctx,V,W,H);}catch(eDr){console.warn('[BIM] The drone flight lines could not be drawn',eDr);}}  /* __acad3dV227 */

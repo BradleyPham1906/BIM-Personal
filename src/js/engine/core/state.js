@@ -13,6 +13,7 @@ import { bimProjectRecord } from './objects-save.js';
 import { bimDocsBoot } from '../ui/project-tabs.js';
 import { bimAdoptLayers } from '../bim/region-regenerate.js';
 import { bimSheetValid } from '../views/spreadsheet.js';
+import { bimFldClean } from '../site/field-panel.js';
 import { bimDrnClean } from '../site/drone-panel.js';
 import { bimMatCardsValid } from '../assets/material-cards.js';
 import { bimPresValid } from '../sheets/boards.js';
@@ -86,6 +87,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       A3D.acl=bimShrClean(st&&st.acl);A3D.accessLog=bimShrCleanLog(st&&st.accessLog);   /* __acad3dV217: sharing roles and the access log */
       A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */
       A3D.sdkApps=bimFlwCleanApps(st&&st.sdkApps);   /* __acad3dV215: the project's apps (name and address) */
+      A3D.field=bimFldClean(st&&st.field);   /* __acad3dV224: the field's bearings and steps */
       A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}

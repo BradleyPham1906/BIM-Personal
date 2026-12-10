@@ -62,6 +62,10 @@ import {
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, bimProjectRecord, setA3D_REV } from '../core/objects-save.js';
 import {
+  A3D_FLD, bimFldAddStep, bimFldClose, bimFldData, bimFldDone, bimFldHeading, bimFldKnown, bimFldMark,
+  bimFldOpen, bimFldPhoto, bimFldSet, bimFldSight, bimFldToEN, bimFldWhere
+} from '../site/field-panel.js';
+import {
   A3D_DRN, bimDrnClose, bimDrnCsv, bimDrnOpen, bimDrnRun, bimDrnSet, bimDrnSettings
 } from '../site/drone-panel.js';
 import { bimSaveCurrentView } from '../views/saved-views.js';
@@ -362,6 +366,23 @@ import {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV224: Field, for the suites */
+  window.__a3dFld={
+    open:function(){return bimFldOpen();},
+    close:function(){bimFldClose();return true;},
+    known:function(){return bimFldKnown();},
+    sight:function(id,az){return bimFldSight(id,az);},
+    where:function(){return bimFldWhere();},
+    mark:function(){return bimFldMark();},
+    decl:function(v){return bimFldSet('decl',v);},
+    step:function(t,a){return bimFldAddStep(t,a);},
+    done:function(id,on){return bimFldDone(id,on);},
+    photo:function(id,f){return bimFldPhoto(id,f);},
+    heading:function(ev){bimFldHeading(ev);return A3D_FLD.heading;},
+    data:function(){return JSON.parse(JSON.stringify(bimFldData()));},
+    saved:function(){return JSON.stringify(bimProjectRecord().field||null);},
+    toEN:function(x,z){return bimFldToEN(x,z);}
   };
   /* __acad3dV214: the pro forma, for the suites */
   window.__a3dPfm={
