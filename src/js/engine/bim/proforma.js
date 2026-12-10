@@ -65,8 +65,9 @@ function bimPfmMetrics(noi, cost, cap) {
     profit = value - cost;
   }
   var marginOnCost = null;
-  if (profit !== null) {
+  if (profit !== null && cost > 0) {
     marginOnCost = profit / cost;
   }
   return { yieldOnCost: yieldOnCost, value: value, profit: profit, marginOnCost: marginOnCost };
 }
+export { bimPfmCost, bimPfmLine, bimPfmMetrics, bimPfmTotals };

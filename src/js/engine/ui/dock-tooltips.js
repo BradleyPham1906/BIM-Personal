@@ -7,6 +7,7 @@ import { bimPropertyFromSketch, openPropertyDlg } from '../site/property.js';
 import { bimAlignmentCommand, openTrueNorthDlg } from '../site/alignment-profile.js';
 import { bimIsoStart } from '../bim/interiors-views-model.js';
 import { bimFopOpen } from '../bim/facade-openings-ui.js';
+import { bimPfmOpen } from '../bim/proforma-panel.js';
 import {
   startAngularDimTool, startDimTool, startLeaderTool, startRadialDimTool, startTextTool
 } from '../annotation/dimensions.js';
@@ -210,7 +211,8 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='bim:truenorth'){openTrueNorthDlg();return;}
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
-    if(act==='bim:facadeopenings'){bimFopOpen();return;}               /* __acad3dV193 */                  /* __acad3dV182 */
+    if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:proforma'){bimPfmOpen();return;}                      /* __acad3dV214 */               /* __acad3dV193 */                  /* __acad3dV182 */
     if(act==='bim:usage'){bimUsageCommand();return;}                    /* __acad3dV131 */
     if(act==='bim:usages'){bimUsageLibraryCommand();return;}
     if(act==='bim:map'){bimMapCommand();return;}                         /* __acad3dV132 */

@@ -11,6 +11,9 @@ import {
 import {
   A3D_FOP, bimFopAdd, bimFopApply, bimFopCheck, bimFopClose, bimFopOpen, bimFopPath, bimFopRegularise
 } from '../bim/facade-openings-ui.js';
+import {
+  bimPfmAdd, bimPfmClose, bimPfmData, bimPfmOpen, bimPfmSet, bimPfmWork
+} from '../bim/proforma-panel.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { bimResLayers } from '../analysis/results-layers.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
@@ -19,7 +22,7 @@ import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
-import { A3D_REV, setA3D_REV } from '../core/objects-save.js';
+import { A3D_REV, bimProjectRecord, setA3D_REV } from '../core/objects-save.js';
 import { bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoLayoutSvg } from '../sheets/layout-open.js';
 import { bimBoardById, bimBoardHtmlFor } from '../sheets/boards.js';
@@ -196,4 +199,14 @@ import {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV214: the pro forma, for the suites */
+  window.__a3dPfm={
+    saved:function(){return JSON.stringify(bimProjectRecord().proforma||null);},
+    open:function(){return bimPfmOpen();},
+    close:function(){bimPfmClose();return true;},
+    add:function(k){return bimPfmAdd(k);},
+    set:function(p,v){return bimPfmSet(p,v);},
+    data:function(){return JSON.parse(JSON.stringify(bimPfmData()));},
+    work:function(){return JSON.parse(JSON.stringify(bimPfmWork()));}
   };

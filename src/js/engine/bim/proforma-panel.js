@@ -1,0 +1,136 @@
+import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
+import { pushUndo } from '../drawing/plan-mode-sketch.js';
+import { bimEsc } from '../layers/layer-manager.js';
+import { bimPfmCost, bimPfmLine, bimPfmMetrics, bimPfmTotals } from './proforma.js';
+import { A3D_REV, saveSoon } from '../core/objects-save.js';
+import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
+
+  /* ================= __acad3dV214: the Pro forma panel (WO-05) =================
+     docs/work-orders/v214/SPEC.md. Program, Pro forma: income lines (each a usage's measured area, NSA or GFA, from
+     V131's usages, or a fixed quantity; a rate, periods a year, vacancy), operating costs, cost items and a cap rate;
+     it shows gross and effective income, NOI, yield on cost, value at the cap rate, profit and margin on cost, worked
+     again whenever the model's areas change. Every rate is the owner's: none is shipped as market data. USD; unlevered
+     and stabilised, no financing or tax: a calculator, not a valuation. Saved with the project (A3D.proforma), each
+     change one undo. */
+  var A3D_PFM={open:false,wired:false};
+  function bimPfmNum(v,lo,hi){var x=+v;return typeof v!=='boolean'&&v!==''&&v!==null&&isFinite(x)&&x>=lo&&x<=hi?x:null;}
+  /* the stored pro forma, as saved, kept only where its shape is right */
+  function bimPfmClean(p){
+    var out={lines:[],opex:null,cap:null,costs:[]},i,l,c;
+    if(!p||typeof p!=='object')return out;
+    if(Array.isArray(p.lines))for(i=0;i<p.lines.length&&out.lines.length<100;i++){
+      l=p.lines[i];if(!l||typeof l!=='object')continue;
+      out.lines.push({name:typeof l.name==='string'?l.name.slice(0,80):'',usage:typeof l.usage==='string'?l.usage.slice(0,60):'',
+        basis:l.basis==='GFA'?'GFA':'NSA',qty:bimPfmNum(l.qty,0,1e9),rate:bimPfmNum(l.rate,-1e9,1e9),periods:bimPfmNum(l.periods,0,366),vacancy:bimPfmNum(l.vacancy,0,0.99)});
+    }
+    if(Array.isArray(p.costs))for(i=0;i<p.costs.length&&out.costs.length<100;i++){
+      c=p.costs[i];if(!c||typeof c!=='object')continue;
+      out.costs.push({name:typeof c.name==='string'?c.name.slice(0,80):'',amount:bimPfmNum(c.amount,-1e12,1e12)});
+    }
+    out.opex=bimPfmNum(p.opex,0,1e12);out.cap=bimPfmNum(p.cap,0,1);
+    return out;
+  }
+  function bimPfmData(){if(!A3D.proforma||!Array.isArray(A3D.proforma.lines))A3D.proforma=bimPfmClean(A3D.proforma);return A3D.proforma;}
+  /* a line's quantity: its usage's measured area when it has one, else what was typed */
+  function bimPfmQty(l,S){
+    var i;
+    if(!l.usage)return l.qty;
+    for(i=0;i<S.rows.length;i++)if(S.rows[i].usage===l.usage)return l.basis==='GFA'?S.rows[i].GFA:S.rows[i].NSA;
+    return 0;
+  }
+  /* everything the panel shows, worked out now */
+  function bimPfmWork(){
+    var P=bimPfmData(),S,lines,T,cost,M;
+    try{S=bimUsageSummary(null);}catch(eU){console.warn('[BIM] Pro forma: the usages could not be measured',eU);S={rows:[]};}
+    lines=P.lines.map(function(l){return {name:l.name,qty:bimPfmQty(l,S),rate:l.rate,periods:l.periods,vacancy:l.vacancy};});
+    T=bimPfmTotals(lines,P.opex);cost=bimPfmCost(P.costs);M=bimPfmMetrics(T.noi,cost,P.cap);
+    return {lines:lines.map(bimPfmLine).map(function(r,i){r.qty=lines[i].qty;return r;}),totals:T,cost:cost,metrics:M};
+  }
+  function bimPfmMoney(v){if(v===null||!isFinite(v))return 'Not available';var s=Math.round(Math.abs(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return (v<0?'-':'')+'$'+s;}
+  function bimPfmPct(v){return v===null||!isFinite(v)?'Not available':(v*100).toFixed(2)+'%';}
+  function bimPfmIn(k,v,w,ph){return '<input data-pfm="'+k+'" value="'+(v===null||v===undefined?'':bimEsc(String(v)))+'"'+(ph?' placeholder="'+ph+'"':'')+' style="width:'+(w||70)+'px" inputmode="decimal">';}
+  function bimPfmRender(){
+    var d=document.getElementById('a3d-pfm'),P=bimPfmData(),W=bimPfmWork(),U=bimUsages(),h,i,l;
+    if(!A3D_PFM.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-pfm';d.className='a3d-fop a3d-pfm';d.setAttribute('role','dialog');d.setAttribute('aria-label','Pro forma');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>Pro forma</b><span>USD, a year, unlevered: a calculator, not a valuation</span><button type="button" data-pfmact="close">Close</button></div>'+
+      '<div class="a3d-pfm-sec">Income <button type="button" data-pfmact="addline">+ Line</button></div><div class="a3d-pfm-scroll"><table class="a3d-pfm-t"><tr><th>Name</th><th>Area of usage</th><th>Quantity</th><th>Rate</th><th>Periods</th><th>Vacancy</th><th>Effective</th><th></th></tr>';
+    for(i=0;i<P.lines.length;i++){
+      l=P.lines[i];
+      h+='<tr><td>'+bimPfmIn('lines.'+i+'.name',l.name,110,'Rent')+'</td><td><select data-pfm="lines.'+i+'.usage"><option value="">Typed quantity</option>'+
+        U.map(function(u){return '<option value="'+bimEsc(u.id)+'"'+(u.id===l.usage?' selected':'')+'>'+bimEsc(u.name)+'</option>';}).join('')+'</select>'+
+        (l.usage?' <select data-pfm="lines.'+i+'.basis"><option'+(l.basis==='NSA'?' selected':'')+'>NSA</option><option'+(l.basis==='GFA'?' selected':'')+'>GFA</option></select>':'')+'</td>'+
+        '<td>'+(l.usage?'<span data-pfmqty="'+i+'">'+(W.lines[i].qty||0).toFixed(1)+' m²</span>':bimPfmIn('lines.'+i+'.qty',l.qty,70))+'</td>'+
+        '<td>'+bimPfmIn('lines.'+i+'.rate',l.rate,70)+'</td><td>'+bimPfmIn('lines.'+i+'.periods',l.periods,44,'1')+'</td><td>'+bimPfmIn('lines.'+i+'.vacancy',l.vacancy,50,'0')+'</td>'+
+        '<td class="n">'+bimPfmMoney(W.lines[i].effective)+'</td><td><button type="button" data-pfmdel="lines.'+i+'" aria-label="Remove line '+(i+1)+'">Remove</button></td></tr>';
+    }
+    h+='</table></div><div class="a3d-pfm-sec">Operating costs a year '+bimPfmIn('opex',P.opex,100,'0')+'</div>'+
+      '<div class="a3d-pfm-sec">Costs <button type="button" data-pfmact="addcost">+ Item</button></div><table class="a3d-pfm-t">';
+    for(i=0;i<P.costs.length;i++)h+='<tr><td>'+bimPfmIn('costs.'+i+'.name',P.costs[i].name,160,'Construction')+'</td><td>'+bimPfmIn('costs.'+i+'.amount',P.costs[i].amount,110)+'</td><td><button type="button" data-pfmdel="costs.'+i+'" aria-label="Remove cost '+(i+1)+'">Remove</button></td></tr>';
+    h+='</table><div class="a3d-pfm-sec">Cap rate '+bimPfmIn('cap',P.cap,60,'0.06')+' (a fraction: 0.06 is 6%)</div>'+
+      '<dl class="a3d-pfm-r" data-pfmres="1">'+
+      '<dt>Gross income</dt><dd>'+bimPfmMoney(W.totals.gross)+'</dd><dt>Effective income</dt><dd>'+bimPfmMoney(W.totals.effective)+'</dd>'+
+      '<dt>Net operating income</dt><dd data-pfmnoi="1">'+bimPfmMoney(W.totals.noi)+'</dd><dt>Total cost</dt><dd>'+bimPfmMoney(W.cost)+'</dd>'+
+      '<dt>Yield on cost</dt><dd>'+bimPfmPct(W.metrics.yieldOnCost)+'</dd><dt>Value at the cap rate</dt><dd>'+bimPfmMoney(W.metrics.value)+'</dd>'+
+      '<dt>Profit</dt><dd>'+bimPfmMoney(W.metrics.profit)+'</dd><dt>Margin on cost</dt><dd>'+bimPfmPct(W.metrics.marginOnCost)+'</dd></dl>'+
+      '<div class="a3d-fop-note">Areas are the usages\' measured NSA or GFA (V131), worked again as the model changes. Every rate is yours.</div>';
+    d.innerHTML=h;
+  }
+  function bimPfmOpen(){A3D_PFM.open=true;bimPfmWire();bimPfmRender();return true;}
+  function bimPfmClose(){A3D_PFM.open=false;bimPfmRender();}
+  /* one field set: "lines.0.rate", "opex", ... ; one undo */
+  function bimPfmSet(path,v){
+    var P=bimPfmData(),k=String(path).split('.'),T,f,c;
+    if(k.length===3){T=P[k[0]];if(!T||!T[+k[1]])return false;f=k[2];}
+    else if(k.length===1&&(k[0]==='opex'||k[0]==='cap')){T=null;f=k[0];}
+    else return false;
+    c=JSON.parse(JSON.stringify(P));
+    if(T)c[k[0]][+k[1]][f]=v;else c[f]=v;
+    c=bimPfmClean(c);
+    pushUndo();A3D.proforma=c;saveSoon();bimPfmRender();
+    return true;
+  }
+  function bimPfmAdd(kind){
+    var P=bimPfmData();
+    pushUndo();
+    if(kind==='line')P.lines.push({name:'',usage:'',basis:'NSA',qty:null,rate:null,periods:12,vacancy:0.05});
+    else P.costs.push({name:'',amount:null});
+    saveSoon();bimPfmRender();
+    return true;
+  }
+  function bimPfmDel(path){
+    var P=bimPfmData(),k=String(path).split('.');
+    if(!P[k[0]]||!P[k[0]][+k[1]])return false;
+    pushUndo();P[k[0]].splice(+k[1],1);saveSoon();bimPfmRender();
+    return true;
+  }
+  /* the model changed: the open panel works again (paint calls this) */
+  function bimPfmTick(){
+    if(!A3D_PFM.open)return;
+    var key=A3D_REV+'|'+JSON.stringify(A3D.proforma||null);
+    if(key===A3D_PFM.key)return;
+    A3D_PFM.key=key;
+    var a=document.activeElement;
+    if(a&&a.closest&&a.closest('#a3d-pfm'))return;   /* never while a field is being typed in */
+    bimPfmRender();
+  }
+  function bimPfmWire(){
+    if(A3D_PFM.wired)return;
+    A3D_PFM.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-pfm [data-pfmact],#a3d-pfm [data-pfmdel]'):null,a;
+      if(!b)return;
+      if(b.hasAttribute('data-pfmdel')){bimPfmDel(b.getAttribute('data-pfmdel'));return;}
+      a=b.getAttribute('data-pfmact');
+      if(a==='close')bimPfmClose();else if(a==='addline')bimPfmAdd('line');else if(a==='addcost')bimPfmAdd('cost');
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,k=t&&t.getAttribute?t.getAttribute('data-pfm'):null,v;
+      if(!k||!t.closest('#a3d-pfm'))return;
+      v=t.value;
+      if(!/\.(name|usage|basis)$/.test(k)){v=v.replace(/[$,\s%]/g,'');v=v===''?null:+v;if(v!==null&&!isFinite(v)){a3dToast('Not a number: '+t.value);bimPfmRender();return;}}
+      bimPfmSet(k,v);
+    });
+  }
+export { bimPfmAdd, bimPfmClean, bimPfmClose, bimPfmData, bimPfmOpen, bimPfmSet, bimPfmTick, bimPfmWork };
