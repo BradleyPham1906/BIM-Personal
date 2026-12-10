@@ -27,6 +27,9 @@ import {
   A3D_PG, bimPgClose, bimPgDecide, bimPgDraw, bimPgImportCsv, bimPgKeep, bimPgModel, bimPgOpen, bimPgPicture,
   bimPgPin, bimPgSetCell, bimPgSetWeight, bimPgSettleNow, bimPgSuggest, bimPgSvgOut
 } from '../bim/program-panel.js';
+import {
+  A3D_GLAB, bimGlMeasure, bimGlPathAct, bimGlPaths, bimGlSetOpen, bimGlSuggest
+} from '../bim/program-lab-panel.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { A3D_SIM } from '../analysis/simulation.js';
 import { bimResLayers } from '../analysis/results-layers.js';
@@ -400,6 +403,15 @@ import {
     drawn:function(){return bimPgDraw();},
     view:function(){return A3D_PG.view;},
     saved:function(){var r=bimProjectRecord();return r.buildings.map(function(b){var g=b.progGraph||{};return {pos:Object.keys(g.pos||{}).length,pins:Object.keys(g.pins||{}).length};});},
+    lab:function(){A3D_PG.tab='lab';bimPgOpen();var R=bimGlMeasure();return JSON.parse(JSON.stringify({hubs:R.hubs,depth:R.depth,blocks:R.blocks,clusters:R.clusters,coverage:R.coverage,shape:R.shape}));},   /* __acad3dV235 */
+    colour:function(c){A3D_GLAB.colour=c;return bimPgDraw();},
+    gamma:function(g){A3D_GLAB.gamma=g;return bimGlMeasure().clusters.count;},
+    path:function(start){return bimGlSuggest(start);},
+    pathAct:function(a,i,arg){return bimGlPathAct(a,i,arg);},
+    paths:function(){return JSON.parse(JSON.stringify(bimGlPaths()));},
+    showPath:function(i){A3D_GLAB.path=i;var D=bimPgPicture();return D.path?D.path.length:0;},
+    open:function(bid,use,v){return bimGlSetOpen(bid,use,v);},
+    marks:function(){var D=bimPgPicture();return {rings:D.nodes.filter(function(n){return n.ring;}).length,red:D.links.filter(function(l){return l.hl;}).length};},
     model:function(){var M=bimPgModel();return {items:M.items.length,rels:M.rels.map(function(r){return {a:r.a,b:r.b,strength:r.strength,status:r.status};})};}
   };
   /* __acad3dV221: Wind, for the suites */

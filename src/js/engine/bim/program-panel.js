@@ -5,6 +5,7 @@ import { bimEnsureBuildings } from './building-site-hierarchy.js';
 import { bimIntProgOf } from './interiors-model.js';
 import { bimPgCollapse, bimPgNodes, bimPgParamLinks, bimPgSettle, bimPgTick } from './program-graph.js';
 import { bimPgCsv, bimPgCsvItems, bimPgSvg } from './program-io.js';
+import { bimGlHtml, bimGlOverlay } from './program-lab-panel.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { saveSoon } from '../core/objects-save.js';
 
@@ -100,7 +101,7 @@ import { saveSoon } from '../core/objects-save.js';
     return true;
   }
   /* ---------- the programme edited from the matrix and the suggestions ---------- */
-  function bimPgEdit(bid,fn){
+  function bimPgEdit(bid,fn){   /* __acad3dV235: Graph Lab edits the programme through it too */
     var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],c,err;
     if(!b)return false;
     c=JSON.parse(JSON.stringify(bimIntProgOf(b)));
@@ -174,7 +175,9 @@ import { saveSoon } from '../core/objects-save.js';
       var n=S.nodes[i],m=M.meta[n.item]||{};
       N.push({label:(m.use||n.item)+(n.id!==n.item?' '+n.id.slice(n.item.length):''),x:n.x,y:n.y,r:n.r,fill:bimPgColour(m.group),pinned:n.fx!==null});
     }
-    return {parents:P,links:L,nodes:N};
+    var D={parents:P,links:L,nodes:N};
+    if(A3D_PG.tab==='lab'&&!A3D_PG.close)bimGlOverlay(D);   /* __acad3dV235: the measures, clusters and the path picked */
+    return D;
   }
   function bimPgDraw(){
     var cv=document.querySelector('#a3d-pg canvas[data-pgcv]'),g,D,lo=[Infinity,Infinity],hi=[-Infinity,-Infinity],i,s,W,H,X,Y;
@@ -189,10 +192,11 @@ import { saveSoon } from '../core/objects-save.js';
     X=function(x){return A3D_PG.view.ox+x*s;};Y=function(y){return A3D_PG.view.oy+y*s;};
     g.font='12px sans-serif';g.textAlign='center';
     D.parents.forEach(function(p){g.setLineDash([6,4]);g.strokeStyle='#8a96a3';g.beginPath();g.arc(X(p.cx),Y(p.cy),p.R*s,0,Math.PI*2);g.stroke();g.setLineDash([]);g.fillStyle='#3a4550';g.fillText(p.name,X(p.cx),Y(p.cy-p.R)-4);});
-    D.links.forEach(function(l){g.strokeStyle='#4a6378';g.lineWidth={1:4,2:2.5,3:1.2}[l.strength]||2;g.setLineDash(l.suggested?[5,4]:[]);g.beginPath();g.moveTo(X(l.a[0]),Y(l.a[1]));g.lineTo(X(l.b[0]),Y(l.b[1]));g.stroke();
+    D.links.forEach(function(l){g.strokeStyle=l.hl?'#c0392b':'#4a6378';g.lineWidth={1:4,2:2.5,3:1.2}[l.strength]||2;g.setLineDash(l.suggested?[5,4]:[]);g.beginPath();g.moveTo(X(l.a[0]),Y(l.a[1]));g.lineTo(X(l.b[0]),Y(l.b[1]));g.stroke();
       if(l.label){g.fillStyle='#1d2a36';g.fillText(l.label,(X(l.a[0])+X(l.b[0]))/2,(Y(l.a[1])+Y(l.b[1]))/2-4);}});
     g.setLineDash([]);g.lineWidth=1;
-    for(i=0;i<D.nodes.length;i++){var n=D.nodes[i];g.fillStyle=n.fill;g.strokeStyle=n.pinned?'#1d2a36':'#5d7389';g.lineWidth=n.pinned?2:1;g.beginPath();g.arc(X(n.x),Y(n.y),Math.max(2,n.r*s),0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#1d2a36';g.fillText(n.label,X(n.x),Y(n.y)+4);}
+    if(D.path&&D.path.length>1){g.strokeStyle='rgba(230,120,20,0.9)';g.lineWidth=3;g.beginPath();D.path.forEach(function(p,k){if(k)g.lineTo(X(p[0]),Y(p[1]));else g.moveTo(X(p[0]),Y(p[1]));});g.stroke();g.lineWidth=1;}
+    for(i=0;i<D.nodes.length;i++){var n=D.nodes[i];g.fillStyle=n.fill;g.strokeStyle=n.ring?'#c0392b':n.pinned?'#1d2a36':'#5d7389';g.lineWidth=n.ring?3:n.pinned?2:1;g.beginPath();g.arc(X(n.x),Y(n.y),Math.max(2,n.r*s),0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#1d2a36';g.fillText(n.label,X(n.x),Y(n.y)+4);}
     g.lineWidth=1;
     return D.nodes.length;
   }
@@ -250,9 +254,10 @@ import { saveSoon } from '../core/objects-save.js';
     if(!d){d=document.createElement('div');d.id='a3d-pg';d.className='a3d-fop a3d-pfm a3d-pg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Programme');document.body.appendChild(d);}
     bid=bimPgBid();B=bimEnsureBuildings();
     h='<div class="a3d-fop-h"><b>Programme</b><span>bubbles, matrix, links</span><button type="button" data-pgact="close">Close</button></div>'+
-      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters']].map(function(t){
+      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters'],['lab','Graph Lab']].map(function(t){
         return '<button type="button" role="tab" aria-selected="'+(A3D_PG.tab===t[0])+'" class="'+(A3D_PG.tab===t[0]?'on':'')+'" data-pgact="tab:'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
-    if(A3D_PG.tab==='diagram')h+='<canvas data-pgcv width="560" height="400"></canvas>'+
+    if(A3D_PG.tab==='lab')h+='<canvas data-pgcv width="560" height="400"></canvas>'+bimGlHtml();   /* __acad3dV235: Graph Lab */
+    else if(A3D_PG.tab==='diagram')h+='<canvas data-pgcv width="560" height="400"></canvas>'+
       '<div class="a3d-pfm-sec"><button type="button" data-pgact="run">Arrange</button> <button type="button" data-pgact="keep">Keep layout</button> '+
       '<button type="button" data-pgact="closeall" aria-pressed="'+A3D_PG.close+'">'+(A3D_PG.close?'Open all':'Close all')+'</button> <button type="button" data-pgact="svg">SVG</button> '+
       '<label class="a3d-pg-file">Read CSV <input type="file" accept=".csv,text/csv" data-pgcsv></label></div>'+
@@ -262,7 +267,7 @@ import { saveSoon } from '../core/objects-save.js';
       h+=A3D_PG.tab==='matrix'?bimPgMatrixHtml(bid):bimPgLinksHtml(bid);
     }
     d.innerHTML=h;
-    if(A3D_PG.tab==='diagram')bimPgDraw();
+    if(A3D_PG.tab==='diagram'||A3D_PG.tab==='lab')bimPgDraw();
   }
   function bimPgOpen(){A3D_PG.open=true;bimPgWire();A3D_PG.sim=null;bimPgBuild();bimPgRender();bimPgRun(1);return true;}
   function bimPgClose(){A3D_PG.open=false;bimPgRender();}
@@ -333,6 +338,7 @@ import { saveSoon } from '../core/objects-save.js';
   }
   function bimPgCommand(){return bimPgOpen();}
 export {
-  A3D_PG, bimPgClose, bimPgCommand, bimPgDecide, bimPgDraw, bimPgImportCsv, bimPgKeep, bimPgModel, bimPgOpen,
-  bimPgPicture, bimPgPin, bimPgSetCell, bimPgSetWeight, bimPgSettleNow, bimPgSuggest, bimPgSvgOut
+  A3D_PG, bimPgBuild, bimPgClose, bimPgCommand, bimPgDecide, bimPgDraw, bimPgEdit, bimPgImportCsv, bimPgKeep,
+  bimPgModel, bimPgOpen, bimPgPicture, bimPgPin, bimPgRender, bimPgSetCell, bimPgSetWeight, bimPgSettleNow,
+  bimPgSuggest, bimPgSvgOut
 };
