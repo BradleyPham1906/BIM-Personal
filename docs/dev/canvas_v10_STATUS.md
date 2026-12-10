@@ -17420,3 +17420,10 @@ spec and tasks: `docs/work-orders/v351/`. Claude built every task, the `[Cline]`
 - Checks: `tests/e2e/bim_phase351_sync_check.mjs` 15 of 15 (Chromium 158): walls in Takeoff 659 ms after they were drawn,
   the sample building's rows by type 1080 ms after the apply, a steel W8x31 column in Detail with its tab not shown, no
   console errors. `tests/unit/takeoff-link.test.mjs` 26 cases; `npm test` 682 of 682; `npm run check` passed.
+
+
+## V215 closed (2026-12-10): Flows and Apps
+
+- Audit of WO-01 to WO-04 (`commands/flows.js`): three fixes. Node and input names are checked as own keys (an input named `toString` was taken as present and then crashed the ordering); `args: null` is refused, as SPEC 5 WO-03 says; a value node's NaN or Infinity is unknown.
+- WO-05: `commands/flows-panel.js`, Manage, Automate (Flows, Apps). Flow: the selected object's node graph (value, sum, double, mul), each node's result shown, a cycle or a missing node shown and refused; Apply writes the output to one of the object's numeric parameters (metres), one undo, the base kept; an unknown output is never applied. Apps: an http(s) page on another origin (this app's own origin is refused, since a same-origin frame could leave the sandbox), run in a sandboxed frame; each message checked by `bimSdkCheck` against the project's app origins and the commands snapshot, select and toast; snapshots are copies. The flows ride on the objects; the apps list is saved with the project (`A3D.sdkApps`). Hook `__a3dFlw`.
+- Tests: `tests/unit/flows.test.mjs` (moved from the work order) and `flows-panel.test.mjs`; browser check `tests/e2e/bim_phase215_flows_check.mjs`, 23/23, with a test app served from a second origin.

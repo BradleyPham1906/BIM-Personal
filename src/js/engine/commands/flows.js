@@ -26,11 +26,11 @@ function bimFlowOrder(nodes) {
     var seen = {};
     for (j = 0; j < ins.length; j += 1) {
       var iname = ins[j];
-      if (seen[iname]) {
+      if (Object.prototype.hasOwnProperty.call(seen, iname)) {
         return { error: 'duplicate input edge: ' + n };
       }
       seen[iname] = true;
-      if (!(iname in nodes)) {
+      if (!Object.prototype.hasOwnProperty.call(nodes, iname)) {   /* audit 2026-12-10: own nodes only, not 'toString' */
         return { error: 'missing node: ' + n };
       }
     }
@@ -115,7 +115,7 @@ function bimFlowEval(nodes) {
       values[name] = null;
     } else if (op === 'value') {
       var v = node.value;
-      values[name] = typeof v === 'number' ? v : null;
+      values[name] = typeof v === 'number' && isFinite(v) ? v : null;   /* audit 2026-12-10: NaN and Infinity are unknown */
     } else if (op === 'sum') {
       var s = 0;
       for (j = 0; j < inputVals.length; j += 1) {
@@ -153,7 +153,7 @@ function bimSdkCheck(msg, allowed, origin, origins) {
   if (!Object.prototype.hasOwnProperty.call(allowed, msg.cmd)) {
     return { ok: false, why: 'unknown command ' + msg.cmd };
   }
-  if (msg.args !== undefined && msg.args !== null) {
+  if (msg.args !== undefined) {   /* audit 2026-12-10: null args are present and refused (SPEC 5 WO-03) */
     if (typeof msg.args !== 'object' || Array.isArray(msg.args) || msg.args === null) {
       return { ok: false, why: 'args must be an object' };
     }
@@ -172,3 +172,4 @@ function bimSdkSnapshot(state, fields) {
   }
   return result;
 }
+export { bimFlowEval, bimSdkCheck, bimSdkSnapshot };
