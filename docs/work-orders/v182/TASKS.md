@@ -68,12 +68,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Claude] The view tool on the plan
+## [x] WO-06 [Claude] The view tool on the plan
 
 Claude's: wall segments cut at eye height from the model, the isovist drawn with its area, windows from the openings; the test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-09: `bim/interiors-views-model.js`, the ribbon action `bim:sightlines`, drawn in `map/terrain-3d.js`; the tests moved to `tests/unit/interiors-views.test.mjs`; browser check 18/18.
+
 ---
 
-## [ ] WO-07 [Claude] The records
+## [x] WO-07 [Claude] The records
 
 PIPELINE row 182, Notion.
+
+Done 2026-12-09: PIPELINE row 182, `docs/dev/canvas_v10_STATUS.md`. Notion: see the PR.

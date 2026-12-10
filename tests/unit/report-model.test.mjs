@@ -2,9 +2,7 @@
    src/js/engine/sheets/report-model.js: a report's data states and provenance, its board plan, its frozen manifest,
    legends without silent truncation, and components with overrides.
 
-   Outside tests/unit/ while the work orders are open, so `npm test` and CI stay green on main. Run them with:
-     node --test docs/work-orders/v178/v178.test.mjs
-     node --test --test-name-pattern="WO-03" docs/work-orders/v178/v178.test.mjs
+   Moved here from docs/work-orders/v178/ when WO-13 closed the phase; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text; its functions use no name
    from another file. */
 import { test } from 'node:test';
@@ -13,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimRptFromLive', 'bimRptDatum', 'bimRptText', 'bimRptRings', 'bimRptPlan', 'bimRptIssue', 'bimRptManifest',
   'bimRptStale', 'bimRptLegend', 'bimCompResolve', 'bimCompSync', 'bimCompDetach'];
 function load() {

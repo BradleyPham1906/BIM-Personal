@@ -56,12 +56,15 @@ import {
 import { bimAccFetch } from './access-data.js';
 import { bimAccSaHtml } from './movement-data.js';
 import { A3D_AW, bimAwOwns, bimAwRender, bimAwTitleSync } from './analysis-workspace.js';
+import { bimMassGenerate } from '../site-tools/massing.js';
 import { bimJointPropsHtml } from '../assembly/joints.js';
 import { bimSkpPropsHtml } from '../io/sketchup-import.js';
 import { bimIfcPropsHtml } from '../io/ifc-full.js';
 import { bimSkPropsHtml } from '../render/surface-kinds.js';
+import { bimSplatPropsHtml } from '../render/splat-layer.js';
 import { bimRvPropsHtml } from '../render/rendered-view.js';
 import { A3D_BENCH, bimBenchmarkText, bimGraphicsLabel } from '../render/webgpu.js';
+import { bimProjectDatumName } from '../map/cog-datum.js';
 import { bimLodOf } from '../map/lod-solids.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimWalkPropsHtml } from '../walk/walk-mode.js';
@@ -134,6 +137,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     if(c==='climboard')return bimBoardShow('climate');   /* __acad3dV162: a page of the set */
     if(c==='znedit'){A3D_ZN.edit=!A3D_ZN.edit;bimSaRefresh(true);return true;}   /* __acad3dV160 */
     if(c==='znbuild')return bimZnBuild();
+    if(c==='znmass')return bimMassGenerate();   /* __acad3dV213 */
     if(c==='znboard')return bimBoardShow('zoning');
     if(c==='accget')return bimAccFetch();   /* __acad3dV161 */
     if(c==='accboard')return bimBoardShow('access');
@@ -176,6 +180,8 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     loc+=bimPropRow('Sun Date','<input type="date" data-propmodel="sundate" value="'+bimEsc(sunS.date)+'">');
     loc+=bimPropRow('Sun Time','<input type="time" data-propmodel="suntime" value="'+bimEsc(sunS.time)+'">');
     loc+=bimPropText('Sun',bimSunText(bimSunNow(true)));
+    var pdt=bimProjectDatumName();   /* __acad3dV202c D3: the heights' datum, by the site's place */
+    loc+=bimPropText('Heights Above',pdt.set?pdt.name:pdt.name+' (until the latitude and longitude are set)');
     rows+=bimPropRow('Site','<input type="text" data-propmodel="site" value="'+
       bimEsc(A3D.site.name||'')+'">');
     h+=bimDataFeatureHtml();   /* __acad3dV134: the data clicked on the plan, first */
@@ -202,6 +208,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       '<option value="1"'+(A3D.presentMode?' selected':'')+'>Presentation</option></select>');
     vrows+=bimSkPropsHtml();   /* __acad3dV197: colours by surface kind, the project's */
     vrows+=bimRvPropsHtml();   /* __acad3dV194: Shaded or Rendered, and the rendered view's settings while it is on */
+    vrows+=bimSplatPropsHtml();   /* __acad3dV205: the splat captures, each with Place, Upside down and Remove */
     vrows+=bimWalkPropsHtml();   /* __acad3dV203: who walks */
     /* Read-only and honest: the engine works in metres throughout and there is no unit
        conversion layer, so this states the fact rather than offering a switch that would not

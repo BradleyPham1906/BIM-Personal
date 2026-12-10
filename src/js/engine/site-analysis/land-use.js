@@ -36,6 +36,7 @@ import { bimAccStreetClass } from './movement-data.js';
 import { refreshProps } from './panel.js';
 import { bimDgTrafficRun } from '../simulation/traffic-ui.js';
 import { bimCtxArea, bimCtxSettings } from '../map/site-context.js';
+import { bimDgCanopyRun } from '../map/surface-model.js';
 import { bimDataFeats, bimDataList } from '../map/data-layers.js';
 import { bimDataModel } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
@@ -567,6 +568,7 @@ import { a3drIcon } from '../ui/discipline-tabs.js';
   }
   var BIM_DG_RUN={frame:bimDgFrameRun,sun:bimDgSunRun,shadow:bimDgShadowRun,wind:bimDgWindRun,views:bimDgViewsRun,noise:bimDgNoiseRun,
     contours:bimDgContoursRun,slope:bimDgSlopeRun,aspect:bimDgAspectRun,flow:bimDgFlowRun,ponds:bimDgPondsRun,flood:bimDgFloodRun,   /* __acad3dV165 */
+    canopy:bimDgCanopyRun,   /* __acad3dV202c */
     streets:bimDgStreetsRun,cycling:bimDgCyclingRun,transit:bimDgTransitRun,walk:bimDgWalkRun,needs:bimDgNeedsRun,vehicles:bimDgVehiclesRun,   /* __acad3dV166 */
     landuse:bimDgLanduseRun,figure:bimDgFigureRun,green:bimDgGreenRun,zoning:bimDgZoningRun,   /* __acad3dV168 */
     traffic:bimDgTrafficRun};   /* __acad3dV171 */

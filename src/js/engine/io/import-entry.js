@@ -14,6 +14,7 @@ import { bimImportOBJ, bimImportSTL } from './import-obj-stl.js';
 import { bimImportSKP } from './sketchup-import.js';
 import { bimImportGLTF } from './gltf.js';
 import { bimImportIFCFull } from './ifc-full.js';
+import { bimSplatImport } from '../render/splat-layer.js';
 import { bimCityJsonFile } from '../map/cityjson.js';
 import { closeDlg } from '../ui/touch-input.js';
 
@@ -60,8 +61,11 @@ import { closeDlg } from '../ui/touch-input.js';
     }else if(ext==='iges'||ext==='igs'){   /* __acad3dV270: through occt-import-js, loaded now */
       reader.onload=function(ev){bimImportIGES(ev.target.result,name);};
       reader.readAsArrayBuffer(file);
+    }else if(ext==='splat'){   /* __acad3dV205: a splat capture, a backdrop in the rendered view */
+      reader.onload=function(ev){try{bimSplatImport(ev.target.result,name);}catch(eI){console.warn('[BIM] Splat import crashed:',eI);a3dToast('Splat import failed: '+(eI&&eI.message?eI.message:eI));}};
+      reader.readAsArrayBuffer(file);
     }else{
-      a3dToast('Unsupported file type: .'+ext+' (supported: .dxf, .dwg, .ifc, .obj, .stl, .glb and .gltf, .skp SketchUp, .json project files, .geojson and .kml site data, .city.json CityJSON, .xml LandXML, .step and .iges; point clouds open in BIM mode)');
+      a3dToast('Unsupported file type: .'+ext+' (supported: .dxf, .dwg, .ifc, .obj, .stl, .glb and .gltf, .skp SketchUp, .json project files, .geojson and .kml site data, .city.json CityJSON, .xml LandXML, .step and .iges, .splat captures; point clouds open in BIM mode)');
     }
   }
 

@@ -66,14 +66,38 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 - **Budget:** 24
 - **Test:** the cases named `WO-05 ...` in `docs/work-orders/v205/v205.test.mjs`. **Score:** 0.
 
+Audit 2026-12-09:
+- WO-01, WO-02 and WO-05 are right. WO-05 now breaks ties by index itself rather than relying on the sort.
+- WO-03's move used `a1 - a0` in place of `a0`.
+- WO-04 ignored the turn.
+- Both were fitted to their one test, and both are rewritten to the spec.
+- The tests are in `tests/unit/splats.test.mjs`, with the general case.
+
 ---
 
 ## [x] WO-06 [Claude] Splats in the rendered view
 
-Claude's: import, the layer, the placement tool with its error, drawing in three.js (the rendered view) back to front, the size limit; the test to tests/unit/; npm run modules; the browser check.
+Reopened 2026-12-09 (audit). A batch commit on 2026-11-26 (`572ba9cb`, V226 WO-01) ticked WO-06 and WO-07, but nothing
+in the engine called the splat functions: neither was built.
+
+Done 2026-12-09 (Claude). `render/splat-layer.js`: a .splat opened from Open or Insert (`io/import-entry.js`) becomes a
+record in `A3D.splats` (saved with the project and in undo; the bytes in this browser's database under `splat:<id>`, put
+back when the same file is opened again), on the layer Splat backdrop (made, not made current), never an object, so
+never selected, measured, snapped to or exported. Properties, View (no selection): each capture with Place, Upside down
+and Remove. Place: four clicks (a capture point, the model point, twice), `bimSplatFit2`, the error said
+(`bimSplatFitError`). `render/splat-draw.js`: one instanced square a splat, its spread projected through the camera,
+faded as a Gaussian, back to front (`bimSplatOrderFast`, a 16-bit counting sort, in a worker over 300,000 splats),
+depth tested over the model, no shadow; `rendered-core.js` and `rendered-scene.js` take it as a part. Over 1,000,000
+splats a capture is thinned to every k-th (`bimSplatThin`). Pure additions in `render/splats.js`, tested in
+`tests/unit/splats.test.mjs` (7 more). Browser check `tests/e2e/bim_phase205_splats_check.mjs`: 29 of 29 (drawn in plan
+and 3D, the layer off and on, the tool's clicks and Esc, placement, upside down, a 400,000-splat capture through the
+worker, reload, remove and undo, a bad file, no console errors). Not built: the tick that would put a capture in an
+export (the decision's "unless ticked"); the size limit is still 1,000,000 until it is measured on the owner's phone.
 
 ---
 
 ## [x] WO-07 [Claude] The records
 
 PIPELINE row 205 (the old row 200), Notion.
+
+Done 2026-12-09: PIPELINE row 205, `docs/dev/canvas_v10_STATUS.md`. Notion: see the PR.

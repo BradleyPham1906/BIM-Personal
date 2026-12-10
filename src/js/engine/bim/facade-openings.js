@@ -89,3 +89,4 @@ function bimOpnToWall(rect, len, height) {
     kind: rect.y <= 0.05 ? 'door' : 'window'
   };
 }
+export { bimOpnOverlap, bimOpnRegularise, bimOpnToWall };

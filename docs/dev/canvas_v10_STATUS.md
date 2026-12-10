@@ -17316,6 +17316,79 @@ V323 8 of 8, `npm test` 552 of 552.
   15-minute samples and 48 hourly samples. Notion was not synced: no authorized Notion connector was available.
 
 
+## Phase 205 (V205) - LOD-G, Gaussian splats as a backdrop (2026-12-09)
+
+- Audit of Cline's WO-01 to WO-05: WO-03's move and WO-04's turn fixed (they had been fitted to their tests), WO-05's
+  ties by index. WO-06 and WO-07 had been ticked by a batch commit without being built; reopened and built.
+- WO-06: `render/splat-layer.js` (the record in `A3D.splats`, saved and in undo; the bytes in IndexedDB under
+  `splat:<id>`; the layer Splat backdrop; Properties, View: Place, Upside down, Remove; the four-click placement tool),
+  `render/splat-draw.js` (antimatter15's method, MIT, for three.js: an instanced square a splat in the rendered view,
+  four textures and one index attribute, ordered by `bimSplatOrderFast` in a worker over 300,000 splats; both sides
+  drawn, since the square's axes may run either way round), `render/splats.js` (thin, spread, placed, the fast
+  order, the nearest splat to a ray, the placement's error). `.splat` in `io/import-entry.js`.
+- Checks: `npm test` 699 of 699; `tests/e2e/bim_phase205_splats_check.mjs` 29 of 29 (SwiftShader).
+
+## Phase 178 (V178) - Presentation P3, the report and its export (2026-12-09)
+
+- Audit of Cline's WO-01 to WO-12 (`sheets/report-model.js`): done 2026-11-15 (b56a871); no new fault found.
+- WO-13: `sheets/report-build.js`. Report in the presentation panel: New report (Site Analysis, or with DA) makes one
+  board per plan entry at the end of the set, in one undo: a heading, its figures two to a row, a numbers line of
+  `{{key}}` tokens that a text figure now resolves through `bimRptText` (missing is Not available, never 0). The
+  report (`A3D.pres.report`, kept by `bimPresValid` through `bimRptValid`) holds the title component; each heading is
+  an instance: Sync keeps its overrides, Detach keeps its words. `board-map.js`: the legend through `bimRptLegend`
+  ("and N more"), the frame's cache key a hash of the ok tiles' keys, not their count.
+- WO-14: Export PDF (one print window, the boards then the manifest page), PNG per board (SVG picture onto a canvas;
+  a board whose canvas cannot be read is named), manifest JSON; `bimRptStatus` says whether the last export still
+  matches the model. Measurements in the research note, part 13.
+- WO-15: `docs/work-orders/v178/TASKS-2.md`, held until each source and the PowerPoint library are researched.
+- Checks: `npm test` 719 of 719 (`report-model.test.mjs` moved from the work order, `report-build.test.mjs` new);
+  `tests/e2e/bim_phase178_report_check.mjs` 19 of 19.
+
+## Phase 182 (V182) - Interiors I4, sightlines (2026-12-09)
+
+- Audit of WO-01 to WO-05 (`bim/interiors-views.js`): done 2026-11-17 (b56a871); no new fault found.
+- WO-06: `bim/interiors-views-model.js`. Sightlines (the ribbon's Room and Area panel, `bim:sightlines`): click a point on the
+  active level; the walls and columns cut at the eye height (1.2 m seated, set in the tool's chip, 0.3 to 3 m) are the
+  obstructions, an opening spanning the eye height a gap in its wall (`bimIsoCutEdge`), a window also a target. The
+  isovist (360 rays, 50 m at most) is drawn on the plan with its area; each window by its share seen (5 samples),
+  green, amber or red. The chip says "geometry, not daylight", warns when no wall is cut, and closes with Esc (first
+  in the key chain, `ui/touch-input.js`). Nothing is saved: it reads the model as it is.
+- Checks: `npm test` 729 of 729 (`interiors-views.test.mjs` moved from the work order, `interiors-views-model.test.mjs`
+  new); `tests/e2e/bim_phase182_sightlines_check.mjs` 18 of 18.
+
+## Phase 191 (V191) - LOD-D roofs from LiDAR, the pure part; parked (2026-12-09)
+
+- Audit: WO-01 (Jacobi) and WO-03 (points in a ring) ok; WO-04's grid kept a cell while its corner, not its centre,
+  was before the maximum (one extra row and column on a ring whose size is not a whole number of cells): fixed to
+  the SPEC. WO-05 (height on a plane) was in the file but unticked. WO-02 (the least-squares plane) built by Claude.
+- WO-06 parked: its input, V190's classified clouds, was dropped for BimCraft's pointcloud addon (2026-12-05), and
+  BimCraft hands no points back. The queue's parked table says how to re-scope it.
+- Checks: `npm test` (the work-order tests moved to `tests/unit/roofs-lidar.test.mjs`).
+
+## Phase 193 (V193) - LOD-F, openings drawn on a facade (2026-12-09)
+
+- Audit of WO-01 to WO-05 (`bim/facade-openings.js`): read against the SPEC; no fault.
+- WO-06: `bim/facade-openings-ui.js`. Window, Openings on a Facade (the Window button's menu, `bim:facadeopenings`):
+  the selected wall's elevation, its length along all its pieces and its height. Drag to draw; each rectangle is named
+  a window, a door (sill 5 cm or less), or why it will not be cut: outside the wall, overlapping another opening (the
+  wall's own included, shown behind), or too near a corner or end (the opening code keeps a centre within 8% to 92% of
+  its piece). Regularise (tolerance 5 cm, settable) lines up sills, heads and centres and says the most any moved.
+  Apply cuts each good one through `buildWindowOpening`/`buildDoorOpening` and keeps `bim.src` (from, image, moved,
+  rect) on it; the rest stay in the list. V192's rectified photo is to go behind the elevation once that phase is built.
+- Checks: `npm test` 741 of 741 (`facade-openings.test.mjs` moved from the work order, `facade-openings-ui.test.mjs`
+  new); `tests/e2e/bim_phase193_facade_openings_check.mjs` 15 of 15.
+
+## Phase 213 (V213) - Generators: massing (2026-12-09)
+
+- Audit of WO-01 and WO-02 (`site-tools/generators.js`): read against the SPEC; no fault.
+- WO-06: `site-tools/massing.js`. Site analysis, Zoning, Generate massing: the zoning envelope (V160's `bimZnCalc`)
+  filled from the ground, each storey the envelope's plate at its ceiling (at most the coverage limit), until the
+  achievable area is used; the last storey shrunk about its centre to what is left. Storeys by `bimGenStoreys`; the
+  toast gives the coverage-only capacity by `bimGenAchievable`. Solids on the layer Massing, each tagged
+  `massing` {storey, area, usage, study}; a new run replaces the last, one undo.
+- Checks: `npm test` 745 of 745 (`generators.test.mjs` moved from the work order, `massing.test.mjs` new);
+  `tests/e2e/bim_phase213_massing_check.mjs` 13 of 13.
+
 ## Phase 351 (V351) - Takeoff follows the model, as a schedule does (2026-12-09)
 
 The owner, 2026-12-09: "if i draw something in BIM or update an item from BIM craft, the take off will update items

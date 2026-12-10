@@ -55,6 +55,7 @@ import { bimFindRoofBoundaryAt, buildRoofSolid } from '../bim/roofs.js';
 import {
   bimBuildStairGuardMesh, bimBuildStairLayout, bimBuildStairPathGeometry, buildStairSolid
 } from '../bim/stairs.js';
+import { bimLayerByName } from '../layers/select-change.js';
 import { bimImportDXF } from '../io/import-dxf.js';
 import { bimXrefList } from '../io/xref.js';
 import { A3D_OCCT, bimOcctIsSolid, bimOcctShapeOf } from '../solids/occt-adapter.js';
@@ -110,6 +111,11 @@ import {
 import {
   bimRvMapCanvas, bimRvMapDrape, bimRvMapFlatItem, bimRvMapFrame, bimRvMapLayout, bimRvMapTilesSig, bimRvMapUV
 } from '../render/rendered-map.js';
+import { A3D_SPLAT_W } from '../render/splat-draw.js';
+import {
+  A3D_SPL, BIM_SPLAT_LAYER, bimSplatFlip, bimSplatImport, bimSplatItems, bimSplatPlaceStart, bimSplatRemove,
+  bimSplatSetPlace
+} from '../render/splat-layer.js';
 import {
   A3D_RV, BIM_RV_FILE, BIM_RV_KEY, BIM_RV_SRI, BIM_RV_VER, bimRvDrop, bimRvLoad, bimRvSetOn, bimRvSetting,
   bimRvSettings, bimRvSources, bimRvStateText
@@ -433,6 +439,31 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       sun:R.sun?R.sun.text:null,sky:R.sky?R.sky.n:null,info:R.info,canvas:!!R.cv,text:bimRvStateText()};
   };
   window.__a3dRenderedSet=function(k,v){return bimRvSetting(k,v);};
+  /* __acad3dV205 WO-06: splat captures, a backdrop in the rendered view */
+  window.__acad3dV205='splats: import, layer, place, rendered';
+  window.__a3dSplat={
+    open:function(bytes,name){var r=bimSplatImport(new Uint8Array(bytes).buffer,name);return r?r.id:null;},
+    list:function(){return JSON.parse(JSON.stringify(A3D.splats||[]));},
+    data:function(id){var D=A3D_SPL.data[id];return typeof D==='string'?D:(D?{n:D.S.n}:null);},
+    items:function(){return bimSplatItems([]).map(function(it){return it.key;});},
+    place:function(id,a0,a1,b0,b1){return bimSplatSetPlace(id,a0,a1,b0,b1);},
+    placeStart:function(id){return bimSplatPlaceStart(id);},
+    placing:function(){return A3D_SPL.place?JSON.parse(JSON.stringify(A3D_SPL.place)):null;},
+    flip:function(id){return bimSplatFlip(id);},remove:function(id){return bimSplatRemove(id);},
+    layer:function(){var L=bimLayerByName(BIM_SPLAT_LAYER);return L?{id:L.id,visible:L.visible!==false,current:A3D.activeLayer===L.id}:null;},
+    stats:function(){return A3D_RV.core?A3D_RV.core.stats():null;},
+    worker:function(){return !!A3D_SPLAT_W.w;},
+    /* the splat meshes in the picture: their squares and the numbers their shader takes */
+    meshes:function(){
+      var S=A3D_RV.core?A3D_RV.core.three:null,out=[];
+      if(S)S.traverse(function(o){
+        var u=o.material&&o.material.uniforms;
+        if(u&&u.tP)out.push({count:o.geometry.instanceCount,visible:o.visible,vp:[u.vp.value.x,u.vp.value.y],fo:[u.fo.value.x,u.fo.value.y],persp:u.persp.value,
+          first:Array.prototype.slice.call(u.tP.value.image.data,0,4),sidx:Array.prototype.slice.call(o.geometry.getAttribute('sidx').array,0,3)});
+      });
+      return out;
+    }
+  };
   /* __acad3dV198: the map in the rendered view */
   window.__acad3dV198='rvmap,rvdrape,atlas';
   window.__a3dRvMap={layout:bimRvMapLayout,uv:bimRvMapUV,frame:bimRvMapFrame,flat:bimRvMapFlatItem,drape:bimRvMapDrape,

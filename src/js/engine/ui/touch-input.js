@@ -10,6 +10,7 @@ import {
 } from '../drawing/drawing-input.js';
 import { refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
+import { bimIsoStop } from '../bim/interiors-views-model.js';
 import { bimFileNotWork, bimFileOpen, bimFileSave } from '../io/file-save.js';
 import { bimClbKey } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -160,6 +161,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     if(A3D_WALK.on)return;   /* __acad3dV203: walking, the keys are the walk's (walk/walk-controls.js): Space is a jump, not the last command again */
     /* __acad3dV124: a drag from the library is the innermost thing Escape can end */
     if(ev.key==='Escape'&&bimAssetDragCancel()){a3dToast('Nothing placed');ev.preventDefault();ev.stopImmediatePropagation();return;}
+    if(ev.key==='Escape'&&bimIsoStop()){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV182: Sightlines ends first */
     if(A3D_SLIDESHOW.on){bimSlideshowKey(ev);return;}   /* __acad3dV122: nothing typed reaches the model */
     /* __acad3dV115: the Start page covers the project behind it; a key typed there is not for it */
     if(bimStartShowing())return;
@@ -452,6 +454,8 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     exportgeojson:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><circle cx="12" cy="15" r="3.6"/><path d="M8.4 15h7.2M12 11.4c1.2 1.2 1.2 6 0 7.2"/>'),
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
+    'bim:facadeopenings':ric('<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="4" height="5"/><rect x="14" y="7" width="4" height="5"/><path d="M10 20v-5h4v5"/>'),   /* __acad3dV193 */
+    'bim:sightlines':ric('<circle cx="7" cy="12" r="2"/><path d="M9 11l11-6M9 13l11 6M20 5v14"/>'),   /* __acad3dV182 */
     'bim:usage':ric('<rect x="5" y="4" width="14" height="5" rx="1"/><rect x="5" y="10" width="14" height="5" rx="1"/><rect x="5" y="16" width="14" height="4" rx="1"/><path d="M8 6.5h4M8 12.5h7"/>'),   /* __acad3dV131 */
     'bim:usages':ric('<rect x="4" y="4" width="5" height="5" rx="1"/><path d="M12 6.5h8"/><rect x="4" y="10" width="5" height="5" rx="1"/><path d="M12 12.5h8"/><rect x="4" y="16" width="5" height="4" rx="1"/><path d="M12 18h8"/>'),
     'bim:alignment':ric('<path d="M3 19c5 0 5-7 9-7s4-7 9-7" stroke-dasharray="6 2 1.5 2"/><path d="M6 17.5l1 2M11 13l1.6 1.4M16 7.2l.6 1.8"/>'),   /* __acad3dV127 */

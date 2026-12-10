@@ -28,13 +28,15 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimRoofPlane(pts)`
+## [x] WO-02 [Cline] `bimRoofPlane(pts)`
 
 - **It must:** SPEC 5 WO-02: centroid c, the covariance (divided by n), its eigenvector of the smallest eigenvalue as n, flipped so n[2] >= 0; rms the root mean square of the points' signed distances to the plane. {c, n, rms}; null for fewer than 3 points.
 - **May use:** bimRoofJacobi (WO-01).
 - **Files:** `src/js/engine/map/roofs-lidar.js`, `docs/work-orders/v191/v191.test.mjs`
 - **Budget:** 40
 - **Test:** the cases named `WO-02 ...` in `docs/work-orders/v191/v191.test.mjs`. **Score:** 0+0+0+0+1+0 = 1.
+
+Done 2026-12-09 by Claude (Cline had not shipped it): the covariance's smallest eigenvector by `bimRoofJacobi`, normal up, RMS of the distances.
 
 ---
 
@@ -58,7 +60,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimRoofZ(pl, x, y)`
+## [x] WO-05 [Cline] `bimRoofZ(pl, x, y)`
 
 - **It must:** SPEC 5 WO-05: c[2] - (n[0](x - c[0]) + n[1](y - c[1])) / n[2]; null when |n[2]| < 1e-12.
 - **May use:** nothing.
@@ -70,10 +72,12 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ## [ ] WO-06 [Claude] Region growing and the rebuilt buildings
 
-Claude's: region growing into planes on V190's points (a work order of its own once the neighbour grid is set), the partition, LOD1.3 blocks and LOD2.2 faces, per-building RMSE and coverage in Properties; the test to tests/unit/; npm run modules; the browser check.
+**Parked 2026-12-09.** Its input is gone: V190's point clouds were dropped for BimCraft's (the owner, 2026-12-05), and BimCraft hands no classified points back. Re-scope as a hand-off of class 6 points from BimCraft's pointcloud addon, or as a feature of BimCraft's own. Was: region growing into planes on V190's points (a work order of its own once the neighbour grid is set), the partition, LOD1.3 blocks and LOD2.2 faces, per-building RMSE and coverage in Properties; the test to tests/unit/; npm run modules; the browser check.
 
 ---
 
-## [ ] WO-07 [Claude] The records
+## [x] WO-07 [Claude] The records
 
 PIPELINE row 191, Notion.
+
+Done 2026-12-09: PIPELINE row 191, the engineering log, the queue (v191 parked). WO-04's grid now keeps a cell while its centre is before the maximum, as the SPEC says (it kept one more row and column).

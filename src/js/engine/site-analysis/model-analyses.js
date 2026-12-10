@@ -12,6 +12,7 @@ import {
 import { bimDgTex } from './land-use.js';
 import { bimClimInt } from './climate-data.js';
 import { bimAwLook } from './analysis-workspace.js';
+import { bimSbrKeysFolded } from '../map/site-bar.js';
 import { bimSafeViewRect, bimWorldBounds } from '../ui/chrome-framing.js';
 import { bimShadowGround } from '../site/shadows.js';
 
@@ -32,11 +33,12 @@ import { bimShadowGround } from '../site/shadows.js';
     if(A3D.sheetCapture||A3D_PLOT.on)return null;
     var D=bimDgState(),blocks=[],i,sr,seen=A3D_DG.seen||(A3D_DG.seen={}),at=A3D_DG.at||(A3D_DG.at={}),tick=null;
     if(D.legendOff)return null;
+    var fold=bimSbrKeysFolded();   /* __acad3dV202b B2.5: in the Site workspace, the titles only unless Keys in full */
     for(i=0;i<BIM_DG_AN.length;i++){
       var A=BIM_DG_AN[i],R=D.runs[A.id],on=!!R&&bimDgDiags(A.id).some(function(o){return bimLayerShown(o);});   /* a layer off or frozen, its own or one above it: none of it shown */
       if(on&&!seen[A.id]){if(tick===null)tick=A3D_DG.tick=(A3D_DG.tick||0)+1;at[A.id]=tick;}   /* shown again: the most recent */
       seen[A.id]=on;
-      if(on)blocks.push({title:A.name,rows:(R.legend||[]).slice(0,9),src:R.source||'',drawn:[],at:at[A.id]||0,i:blocks.length});
+      if(on)blocks.push({title:A.name,rows:fold?[]:(R.legend||[]).slice(0,9),src:fold?'':(R.source||''),drawn:[],at:at[A.id]||0,i:blocks.length});
     }
     if(!blocks.length)return null;
     sr=bimSafeViewRect();   /* asked only with a key to place, as the other keys do: it warns when the chrome covers the view */

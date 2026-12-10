@@ -30,3 +30,4 @@ function bimGenStoreys(h, ftf) {
   var storeys = Math.floor(h / ftf + 1e-9);
   return { storeys: storeys, top: storeys * ftf };
 }
+export { bimGenAchievable, bimGenStoreys };

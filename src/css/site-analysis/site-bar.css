@@ -1,0 +1,54 @@
+/* __acad3dV202b: the Site bar, the Data layers dialog, the place card and the map controls (docs/work-orders/v202/SPEC.md B2) */
+.a3d-sbr{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
+.a3d-sbr-g{display:flex;gap:2px;align-items:center;background:rgba(31,35,40,.94);border:1px solid #3a414a;border-radius:8px;padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:auto}
+.a3d-sbr-b,.a3d-sbr-menu button,.a3d-mapctl button,.a3d-sbr-dlg button,.a3d-sbr-pc button{font:12px/1.2 Inter,system-ui,sans-serif;color:#dfe4ea;background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 9px;cursor:pointer;white-space:nowrap}
+.a3d-sbr-b:hover,.a3d-sbr-menu button:hover,.a3d-mapctl button:hover,.a3d-sbr-dlg button:hover,.a3d-sbr-pc button:hover{background:#2c333c;border-color:#46505a}
+.a3d-sbr-find input{width:180px;font:12px Inter,system-ui,sans-serif;color:#dfe4ea;background:#15181c;border:1px solid #3a414a;border-radius:6px;padding:5px 8px}
+.a3d-sbr-menu{position:absolute;z-index:30;display:flex;flex-direction:column;gap:2px;min-width:170px;background:#1f2328;border:1px solid #3a414a;border-radius:8px;padding:5px;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.a3d-sbr-menu button{text-align:left}
+.a3d-sbr-menu button.on{background:#24364a;border-color:#4ea1ff}
+.a3d-sbr-menu label{display:flex;gap:6px;align-items:center;padding:5px 9px;color:#c8ced6}
+.a3d-sbr-menu input[type=date],.a3d-sbr-menu input[type=time]{color:#dfe4ea;background:#15181c;border:1px solid #3a414a;border-radius:6px;padding:3px 6px}
+.a3d-sbr-dlg{position:absolute;z-index:40;left:50%;top:50px;transform:translateX(-50%);width:min(720px,calc(100% - 24px));max-height:calc(100% - 70px);display:none;flex-direction:column;background:#1f2328;border:1px solid #3a414a;border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.5);color:#c8ced6}
+.a3d-sbr-dh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-weight:600;color:#e8edf2;border-bottom:1px solid #30353c}
+.a3d-sbr-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;overflow:auto}
+.a3d-sbr-card{position:relative;display:flex;flex-direction:column;gap:3px;padding:10px 10px 10px 32px;border:1px solid #3a414a;border-radius:8px;cursor:pointer;background:#191c20}
+.a3d-sbr-card.on{border-color:#4ea1ff;background:#1c2633}
+.a3d-sbr-card input{position:absolute;left:10px;top:11px}
+.a3d-sbr-card b{color:#e8edf2}
+.a3d-sbr-card span{font-size:11px}
+.a3d-sbr-card small{font-size:10px;color:#8b96a3}
+.a3d-sbr-more{padding:0 14px 8px}
+.a3d-sbr-more summary{cursor:pointer;padding:4px 0}
+.a3d-sbr-more label{display:flex;gap:6px;align-items:center;margin:4px 0}
+.a3d-sbr-more input[type=number],.a3d-sbr-more input[type=text]{color:#dfe4ea;background:#15181c;border:1px solid #3a414a;border-radius:6px;padding:3px 6px}
+.a3d-sbr-more input[type=text]{flex:1}
+.a3d-sbr-df{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid #30353c}
+.a3d-sbr-df span{flex:1}
+.a3d-sbr-dlg button.pri{background:#2b5d93;border-color:#4ea1ff}
+.a3d-sbr-x{font-size:16px!important;padding:0 7px!important}
+.a3d-sbr-pc{position:absolute;z-index:25;top:52px;right:8px;width:280px;max-height:calc(100% - 120px);overflow:auto;background:rgba(31,35,40,.97);border:1px solid #3a414a;border-radius:10px;box-shadow:0 8px 22px rgba(0,0,0,.45);color:#c8ced6;padding:10px 12px}
+.a3d-sbr-ch{display:flex;justify-content:space-between;gap:8px}
+.a3d-sbr-ch b{display:block;color:#e8edf2;font-size:14px}
+.a3d-sbr-ch span{font-size:11px;color:#8b96a3}
+.a3d-sbr-pc table{width:100%;border-collapse:collapse;margin:8px 0}
+.a3d-sbr-pc th{text-align:left;font-weight:400;color:#8b96a3;padding:3px 8px 3px 0;vertical-align:top;white-space:nowrap}
+.a3d-sbr-pc td{padding:3px 0}
+.a3d-sbr-cr{font-size:10px;color:#8b96a3;margin:0 0 8px}
+.a3d-sbr-ca{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.a3d-sbr-ca a{color:#7db8ff;margin-right:6px}
+.a3d-mapctl{position:absolute;z-index:20;right:10px;bottom:70px;display:flex;flex-direction:column;gap:4px}
+.a3d-mapctl button{width:36px;height:36px;padding:0;background:rgba(31,35,40,.94);border-color:#3a414a;box-shadow:0 2px 8px rgba(0,0,0,.35);font-size:15px;position:relative}
+.a3d-mapctl .a3d-needle{display:inline-block;color:#ff6b5e;font-size:12px;transition:transform .15s}
+.a3d-mapctl i{position:absolute;left:0;right:0;bottom:1px;font-size:8px;font-style:normal;color:#8b96a3}
+/* a tablet: two cards a row; a phone: the bar scrolls sideways, one card a row, the place card a bottom sheet */
+@media (max-width:1024px){.a3d-sbr-cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){
+  .a3d-sbr{flex-wrap:nowrap;overflow-x:auto;right:0;pointer-events:auto;scrollbar-width:none}
+  .a3d-sbr-g{flex:0 0 auto}
+  .a3d-sbr-find input{width:130px}
+  .a3d-sbr-cards{grid-template-columns:1fr}
+  .a3d-sbr-dlg{top:8px;max-height:calc(100% - 16px)}
+  .a3d-sbr-pc{top:auto;left:0;right:0;bottom:0;width:auto;max-height:55%;border-radius:12px 12px 0 0}
+  .a3d-mapctl{bottom:110px}
+}

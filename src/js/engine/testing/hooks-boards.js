@@ -5,11 +5,20 @@ import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import { bimIntBubbleFig, bimIntBuilding, bimIntReport } from '../bim/interiors-model.js';
 import { bimClrDoorCheck, bimClrRoomCheck, bimClrScene } from '../bim/interiors-clearance-model.js';
+import {
+  A3D_ISO, bimIsoRun, bimIsoScene, bimIsoSetEye, bimIsoStart, bimIsoStop
+} from '../bim/interiors-views-model.js';
+import {
+  A3D_FOP, bimFopAdd, bimFopApply, bimFopCheck, bimFopClose, bimFopOpen, bimFopPath, bimFopRegularise
+} from '../bim/facade-openings-ui.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { bimResLayers } from '../analysis/results-layers.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
-import { refreshProps } from '../site-analysis/panel.js';
+import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
+import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
+import { bimMassGenerate } from '../site-tools/massing.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, setA3D_REV } from '../core/objects-save.js';
 import { bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoLayoutSvg } from '../sheets/layout-open.js';
@@ -30,6 +39,11 @@ import {
 import {
   bimLiveGet, bimLiveKey, bimLiveKeys, bimLiveMarks, bimLiveShow, bimLiveStaleItems
 } from '../sheets/live-sources.js';
+import { bimRptLegend } from '../sheets/report-model.js';
+import {
+  bimRptBoardPng, bimRptDetach, bimRptFreeze, bimRptGet, bimRptNew, bimRptSetHead, bimRptStatus, bimRptSync,
+  bimRptTokens
+} from '../sheets/report-build.js';
 import {
   bimLbdChartMenu, bimLbdCols, bimLbdKpiMenu, bimLbdRows, bimLbdRun, bimLbdSchedMenu, bimLbdState
 } from '../sheets/live-board-draw.js';
@@ -138,3 +152,48 @@ import {
   };
   window.__a3dClrDoor=function(id){return bimClrDoorCheck(objById(id));};
   window.__a3dClrRoom=function(id){var C=bimClrRoomCheck(objById(id));return {rule:C.rule,d:C.fit.d};};
+  /* __acad3dV178: the report, for the suites */
+  window.__a3dReport={
+    tab:function(){bimShellSetTab('presentation');return !!document.querySelector('[data-prpact="report"]');},
+    make:function(da){var R=bimRptNew(da?{sa:true,da:true}:{sa:true});return R?R.boards.slice():null;},
+    get:function(){var R=bimRptGet();return R?JSON.parse(JSON.stringify(R)):null;},
+    head:function(id){var B=bimBoardById(id);return B&&B.figs[0]&&B.figs[0].o?B.figs[0].o.t:null;},
+    figs:function(id){var B=bimBoardById(id);return B?B.figs.map(function(F){return F.f;}):null;},
+    tokens:function(t){return bimRptTokens(t,null);},
+    override:function(id,k,v){var R=bimRptGet();if(!R||!R.insts[id])return false;R.insts[id].overrides[k]=v;bimRptSetHead(R,id);return true;},
+    sync:function(){return bimRptSync();},
+    detach:function(id){return bimRptDetach(id);},
+    freeze:function(){return bimRptFreeze();},
+    status:function(){return bimRptStatus();},
+    png:function(id,cb){bimRptBoardPng(id,function(ok,v){cb({ok:ok,len:ok?v.length:0,why:ok?'':v});});},
+    legend:function(n){var r=[],i;for(i=0;i<n;i++)r.push({col:'#123456',name:'Row '+i});var L=bimRptLegend(r,12);return {rows:L.rows.length,more:L.more};}
+  };
+  /* __acad3dV182: sightlines, for the suites */
+  window.__a3dIso={
+    start:function(){return bimIsoStart();},
+    at:function(x,z){var R=bimIsoRun([x,z]);return R?{area:R.area,walls:R.walls,n:R.poly.length,windows:R.windows.map(function(w){return {name:w.name,fraction:w.fraction};})}:null;},
+    eye:function(v){return bimIsoSetEye(v);},
+    stop:function(){return bimIsoStop();},
+    on:function(){return A3D_ISO.on;},
+    scene:function(y){var S=bimIsoScene(y);return {segs:S.segs.length,windows:S.windows.length,walls:S.walls};}
+  };
+  /* __acad3dV193: openings on a facade, for the suites */
+  window.__a3dFop={
+    open:function(id){return bimFopOpen(id);},
+    add:function(x,y,w,h){return bimFopAdd(x,y,w,h);},
+    rects:function(){return JSON.parse(JSON.stringify(A3D_FOP.rects));},
+    check:function(){var o=objById(A3D_FOP.wall);return o?bimFopCheck(o,bimFopPath(o)).map(function(c){return c.ok?c.kind:c.why;}):null;},
+    reg:function(t){if(typeof t==='number')A3D_FOP.tol=t;return bimFopRegularise();},
+    apply:function(){return bimFopApply();},
+    note:function(){return A3D_FOP.note;},
+    src:function(id){var o=objById(id);return o&&o.bim&&o.bim.src?o.bim.src.from:null;},
+    close:function(){bimFopClose();return true;}
+  };
+  /* __acad3dV213: massing, for the suites */
+  window.__a3dMass={
+    gen:function(){return bimMassGenerate();},
+    panel:function(){return /data-saact="znmass"/.test(bimZnSaHtml());},
+    act:function(){return bimSaAct('znmass');},
+    list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
+    calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };

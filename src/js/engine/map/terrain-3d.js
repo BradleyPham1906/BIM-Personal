@@ -12,6 +12,7 @@ import { bimTinHeightAt, drawAlignments, drawStationMark } from '../site/alignme
 import { drawGrids } from '../bim/grid-editing.js';
 import { BIM_LW_TO_PX, bimCanvasPatternFill, bimResolveGraphics } from '../bim/type-instance-params.js';
 import { bimClrDrawZones } from '../bim/interiors-clearance-model.js';
+import { bimIsoDraw } from '../bim/interiors-views-model.js';
 import { drawRoomSchemeLegend } from '../bim/room-colour-fill.js';
 import { drawRoomTags } from '../bim/room-tags.js';
 import { drawDims, drawTextLabels } from '../annotation/dimensions.js';
@@ -40,6 +41,7 @@ import {
   BIM_MAP_STYLES, bimLatToTileY, bimLonToTileX, bimMapDraw2D, bimMapDrawGl, bimMapFooterSync, bimMapOrigin,
   bimMapPlan, bimMapSource, bimMapTex, bimModelToGeo
 } from './map-tiles.js';
+import { bimCtxSettings } from './site-context.js';
 import { drawDataLayers } from './find-open-data.js';
 import { BIM_PAINT_BUDGET, bimPaintPieces } from '../render/painter-split.js';
 import { drawCube } from '../render/viewcube.js';
@@ -289,9 +291,11 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
     // they read as outlines rather than noise -- and they roughly double draw cost, so they are
     // exactly the right thing to drop first on a heavy import.
     if(totalFaces<=GL_EDGE_FACE_LIMIT){
+      var noEdge2=!bimCtxSettings().edges;   /* __acad3dV202b */
       for(i=0;i<A3D.objs.length;i++){
         var o2=A3D.objs[i],rec2=G.bufs[o2.id];
         if(!rec2||!rec2.edge||!live[o2.id])continue;
+        if(noEdge2&&o2.context&&A3D.sel!==o2.id&&A3D.sel2!==o2.id)continue;
         gl.uniform3f(G.loc.offset,o2.pos[0],o2.pos[1],o2.pos[2]);
         gl.uniform1f(G.loc.flatCol,1);
         gl.uniform1f(G.loc.pull,BIM_EDGE_PULL);   /* __acad3dV154 */
@@ -401,6 +405,7 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
+    if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
     var presentRooms=bimPresentGraphics();   /* __acad3dV122 */
