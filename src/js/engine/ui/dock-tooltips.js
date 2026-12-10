@@ -25,6 +25,7 @@ import {
 import { bimDataCommand } from '../properties/context-lod-data.js';
 import { bimGcOpen } from '../analysis/gpu-compute.js';
 import { bimFfOpen } from '../analysis/form-panel.js';
+import { bimWindOpen } from '../analysis/wind-panel.js';
 import { bimExportDWG } from '../io/dwg-io.js';
 import { bimIfcExport } from '../bim/bimcraft-app.js';
 import { bimXsetAsk } from '../io/export-set.js';
@@ -226,6 +227,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:facadegen'){bimFgOpen();return;}   /* __acad3dV229 */
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
+    if(act==='bim:wind'){bimWindOpen();return;}                     /* __acad3dV221 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
     if(act==='bim:facade'){bimFacOpen();return;}   /* __acad3dV192 */

@@ -44,6 +44,7 @@ import {
   bimRainCommand, bimResultLayerAdd, bimSimClear, bimSolarCommand, bimSunHoursCommand
 } from '../analysis/results-layers.js';
 import { bimAnalyzeCommandTab, bimAnzView, bimSaGoto } from '../analysis/analyze-tab.js';
+import { bimWindCommand } from '../analysis/wind-panel.js';
 import { bimAnimPlay } from '../site-analysis/motion.js';
 import { bimSiteAnalyze } from '../site-analysis/analyze-site.js';
 import { bimClimFetch } from '../site-analysis/climate-data.js';
@@ -185,6 +186,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
     field:function(){bimFldCommand();},   /* __acad3dV224 */
     facade:function(){bimFacCommand();},   /* __acad3dV192 */
+    wind:function(){bimWindCommand();},   /* __acad3dV221 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */

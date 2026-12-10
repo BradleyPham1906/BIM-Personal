@@ -33,6 +33,9 @@ import {
 import {
   A3D_FF, bimFfClose, bimFfKeep, bimFfOpen, bimFfRelax, bimFfRunFdm, bimFfSetKey
 } from '../analysis/form-panel.js';
+import {
+  A3D_WIND, bimWindClear, bimWindFromWeather, bimWindOpen, bimWindRun, bimWindSet, bimWindStop
+} from '../analysis/wind-panel.js';
 import { bimLsPickStart, bimLsVs, bimLsVsSet } from '../site-analysis/land-shape.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
@@ -372,6 +375,18 @@ import {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV221: Wind, for the suites */
+  window.__a3dWind={
+    open:function(){return bimWindOpen();},
+    set:function(k,v){return bimWindSet(k,v);},
+    size:function(cells,flows){A3D_WIND.cells=cells||0;A3D_WIND.flows=flows||0;return true;},
+    run:function(){return bimWindRun();},
+    stop:function(){bimWindStop();return true;},
+    clear:function(){bimWindClear();return true;},
+    weather:function(){return bimWindFromWeather();},
+    state:function(){var J=A3D_WIND.job,R=A3D_WIND.res;return {st:A3D_WIND.st,err:A3D_WIND.err,drawn:A3D_WIND.drawn,dir:A3D_WIND.dir,speed:A3D_WIND.speed,at:A3D_WIND.at,
+      dom:J?{nx:J.dom.nx,ny:J.dom.ny,nz:J.dom.nz,dx:J.dom.dx,k:J.k,steps:J.steps,blocks:J.blocks.length}:null,done:R?R.done:0,lo:R?R.lo:null,hi:R?R.hi:null};}
   };
   /* __acad3dV192: Facade, for the suites */
   window.__a3dFacTex=function(id){var o=objById(id);return o&&o.facade?o.facade.tex:null;};
