@@ -528,6 +528,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV350b='workflow: restore points, issue a set, report binder';
   window.__acad3dV350c='workflow: the apps\' own items';
   window.__acad3dV350d='workflow: contacts and a call log';
+  window.__acad3dV351='takeoff live,building by type,gone rows to 0,pinned project,detail live';
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
