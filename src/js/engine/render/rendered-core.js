@@ -301,8 +301,67 @@ import { bimRvSplatMesh, bimRvSplatSort, bimRvSplatView } from './splat-draw.js'
       renderer.setRenderTarget(null);
       renderer.render(quadScene,ortho);
     }
+    /* __acad3dV274: the headset view. Two eyes, each drawn once into a target of its own with its own off-axis
+       camera, then one full-screen pass that places them on the viewer's lenses with the lens correction,
+       t' = t (1 + K1 r^2 + K2 r^4 + K3 r^6 + K4 r^8) in tangent units, and the tone of the shown picture
+       (docs/work-orders/v274/SPEC.md, the measured docs/research/experiments/devices-xr/phone-test.html).
+       E: {eyes: [{world, proj}, {world, proj}], tan: [{left, right, bottom, top}, ...], lensL, lensR, mpp, sl, k,
+       rt: the side of an eye's target, video: an HTMLVideoElement to show behind the model, or null}. Call begin first. */
+    var eyeRT=[null,null],eyeN=0,lensMat=null,lensScene=null,vidTex=null,vidEl=null;
+    function stereo(E){
+      var n=Math.max(256,Math.min(2048,Math.round(E.rt||1024))),i,k=E.k||[],vid=E.video||null,hidden;
+      if(n!==eyeN){
+        for(i=0;i<2;i++){if(eyeRT[i])eyeRT[i].dispose();eyeRT[i]=new T.WebGLRenderTarget(n,n,{type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,depthBuffer:true});}
+        eyeN=n;
+      }
+      if(!lensMat){
+        lensMat=new T.ShaderMaterial({uniforms:{tL:{value:null},tR:{value:null},tV:{value:null},px:{value:new T.Vector2()},
+            lensL:{value:new T.Vector2()},lensR:{value:new T.Vector2()},mpp:{value:1},sl:{value:1},K:{value:new T.Vector4()},
+            fL:{value:new T.Vector4()},fR:{value:new T.Vector4()},vid:{value:0}},
+          vertexShader:'void main(){gl_Position=vec4(position.xy,0.0,1.0);}',
+          fragmentShader:['uniform sampler2D tL;uniform sampler2D tR;uniform sampler2D tV;uniform vec2 px;uniform vec2 lensL;uniform vec2 lensR;',
+            'uniform float mpp;uniform float sl;uniform vec4 K;uniform vec4 fL;uniform vec4 fR;uniform float vid;',
+            'void main(){bool left=gl_FragCoord.x<px.x*0.5;vec2 c=left?lensL:lensR;vec4 f=left?fL:fR;',
+            ' vec2 t=(gl_FragCoord.xy-c)*mpp/sl;float r2=dot(t,t);',
+            ' t*=1.0+r2*(K.x+r2*(K.y+r2*(K.z+r2*K.w)));',
+            ' vec2 uv=vec2((t.x+f.x)/(f.x+f.y),(t.y+f.z)/(f.z+f.w));',
+            ' if(uv.x<0.0||uv.y<0.0||uv.x>1.0||uv.y>1.0||(left&&gl_FragCoord.x>px.x*0.5-1.0)){gl_FragColor=vec4(0.0,0.0,0.0,1.0);return;}',
+            ' vec4 m=left?texture2D(tL,uv):texture2D(tR,uv);',
+            ' gl_FragColor=vec4(m.rgb,1.0);',
+            '#include <tonemapping_fragment>',
+            '#include <colorspace_fragment>',
+            ' if(vid>0.5){vec3 v=texture2D(tV,gl_FragCoord.xy/px).rgb;gl_FragColor.rgb=mix(v,gl_FragColor.rgb,clamp(m.a,0.0,1.0));}',
+            '}'].join('\n'),depthTest:false,depthWrite:false,toneMapped:true});
+        lensScene=new T.Scene();lensScene.add(new T.Mesh(new T.PlaneGeometry(2,2),lensMat));
+      }
+      if(vid!==vidEl){if(vidTex)vidTex.dispose();vidTex=vid?new T.VideoTexture(vid):null;vidEl=vid;}
+      hidden=!!vidTex;
+      var domeOn=dome?dome.visible:false,groundOn=ground.visible,bg=scene.background;
+      if(hidden){if(dome)dome.visible=false;ground.visible=false;scene.background=null;}
+      if(S&&S.sunOn)place(sunL,S.sun);
+      place(skyL,UP);skyL.castShadow=false;
+      for(i=0;i<2;i++){
+        cam.matrix.fromArray(E.eyes[i].world);cam.matrixWorld.fromArray(E.eyes[i].world);cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
+        cam.projectionMatrix.fromArray(E.eyes[i].proj);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+        renderer.setRenderTarget(eyeRT[i]);renderer.setClearColor(0x000000,hidden?0:1);renderer.clear();
+        renderer.render(scene,cam);
+      }
+      if(hidden){if(dome)dome.visible=domeOn;ground.visible=groundOn;scene.background=bg;}
+      var U=lensMat.uniforms,tl=E.tan[0],tr=E.tan[1];
+      U.tL.value=eyeRT[0].texture;U.tR.value=eyeRT[1].texture;U.tV.value=vidTex;U.vid.value=vidTex?1:0;
+      U.px.value.set(w,h);U.lensL.value.set(E.lensL[0],E.lensL[1]);U.lensR.value.set(E.lensR[0],E.lensR[1]);
+      U.mpp.value=E.mpp;U.sl.value=E.sl;U.K.value.set(k[0]||0,k[1]||0,k[2]||0,k[3]||0);
+      U.fL.value.set(tl.left,tl.right,tl.bottom,tl.top);U.fR.value.set(tr.left,tr.right,tr.bottom,tr.top);
+      renderer.setRenderTarget(null);renderer.setClearColor(0x000000,1);
+      renderer.render(lensScene,ortho);
+      done=0;
+      return true;
+    }
     function dispose(){
       var k;
+      for(k=0;k<2;k++)if(eyeRT[k])eyeRT[k].dispose();
+      if(lensMat)lensMat.dispose();
+      if(vidTex)vidTex.dispose();
       for(k in recs)if(recs.hasOwnProperty(k))drop(recs[k]);
       recs={};
       if(dome){dome.geometry.dispose();dome.material.dispose();}
@@ -320,7 +379,7 @@ import { bimRvSplatMesh, bimRvSplatSort, bimRvSplatView } from './splat-draw.js'
       return {done:done,w:w,h:h,meshes:n,shadowMap:SM,float32:accType===T.FloatType,
         gpu:String(dbg?g.getParameter(dbg.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)||'')};
     }
-    return {size:size,scene:setScene,begin:begin,pass:pass,show:show,stats:stats,dispose:dispose,three:scene};
+    return {size:size,scene:setScene,begin:begin,pass:pass,show:show,stereo:stereo,stats:stats,dispose:dispose,three:scene};
   }
 export {
   BIM_RV_NIGHT, BIM_RV_QUALITY, BIM_RV_QUALITY_NAMES, BIM_RV_SKIES, bimRvBasis, bimRvCore, bimRvCross,

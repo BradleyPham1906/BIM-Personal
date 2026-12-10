@@ -14,6 +14,7 @@ import {
   BIM_RV_QUALITY, BIM_RV_QUALITY_NAMES, BIM_RV_SKIES, bimRvCore, bimRvSkyFor
 } from './rendered-core.js';
 import { bimRvBuild, bimRvCamera, bimRvPlan, bimRvReach, bimRvSun } from './rendered-scene.js';
+import { bimHsFrame, bimHsOn, bimHsPropsHtml, bimHsSetting, bimHsStop } from './headset-view.js';
 import { A3D_BENCH } from './webgpu.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_WALK } from '../walk/walk-mode.js';
@@ -180,6 +181,17 @@ import { cvScale } from '../ui/canvas-size.js';
         ground=st.ground&&!plan.terrains,   /* a terrain is the ground */
         sig=bimRvSig(cam,sun,sky,st,plan,wD,hD,reach,groundAt,ground);
       R.sun=sun;R.sky=sky;
+      if(bimHsOn()){   /* __acad3dV274: the headset view, drawn whole every frame */
+        core.size(wD,hD);
+        core.scene(plan.items,function(it){return bimRvBuild(plan,it);});
+        core.begin({world:cam.world,proj:cam.proj,focus:[V.eye[0],V.eye[1],V.eye[2]],reach:BIM_RV_WALK_REACH,
+          sun:sun.up?sun.dir:null,sky:sky,ground:ground,groundAt:groundAt,edges:st.edges});
+        core.stereo(bimHsFrame(V,wD,hD));
+        R.sig='';R.done=0;R.drew=true;
+        bimSceneFrameDone(plan.S,'rendered');
+        A3D.glFaces=plan.totalFaces;
+        return true;
+      }
       if(sig!==R.sig){
         core.size(wD,hD);
         core.scene(plan.items,function(it){return bimRvBuild(plan,it);});
@@ -361,6 +373,7 @@ import { cvScale } from '../ui/canvas-size.js';
   function bimRvSetOn(on){
     var R=A3D_RV;
     if(!on){
+      if(bimHsOn())bimHsStop();   /* __acad3dV274 */
       R.on=false;R.drew=false;R.sig='';
       if(R.raf){cancelAnimationFrame(R.raf);R.raf=0;}
       bimRvWeatherStop();
@@ -400,6 +413,9 @@ import { cvScale } from '../ui/canvas-size.js';
     if(mk==='rvquality')return bimRvSetting('quality',mv);
     if(mk==='rvground')return bimRvSetting('ground',mv);
     if(mk==='rvedges')return bimRvSetting('edges',mv);
+    if(mk==='rvhsurl')return bimHsSetting('url',mv);   /* __acad3dV274 */
+    if(mk==='rvhsppi')return bimHsSetting('ppi',mv);
+    if(mk==='rvhscam')return bimHsSetting('cam',mv);
     return false;
   }
   function bimRvPropsHtml(){
@@ -423,6 +439,7 @@ import { cvScale } from '../ui/canvas-size.js';
       h+=bimPropRow('Credit','<a href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>');
     }
     h+=bimPropRow('Rendered','<span class="a3d-pstatic" data-rvstate="1">'+bimEsc(bimRvStateText())+'</span>');
+    h+=bimHsPropsHtml();   /* __acad3dV274 */
     return h;
   }
   /* Statistics' Graphics line while the picture is what is seen */
