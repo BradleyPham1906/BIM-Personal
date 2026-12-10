@@ -1531,6 +1531,7 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-fac-two{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .a3d-fac-two canvas{max-width:100%;border:1px solid #3a4048;border-radius:3px;cursor:crosshair;touch-action:none}
 .a3d-fac-not{color:#ffcc33}
+.a3d-wind input{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
 /* __acad3dV203: Walk's bar, hint and joystick on the view (walk/walk-controls.js). Shown only while walking. */
 .a3d-walkbar,.a3d-walkhint,.a3d-walkjoy{display:none}
 .a3d-walking .a3d-walkbar{display:flex;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;gap:6px;
@@ -2511,6 +2512,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['RENDER',['RENDERED','REALISTIC','VISUALSTYLE','DAYLIGHT'],'render','The model rendered in daylight: materials, the sun and the sky, soft shadows; again for the shaded view'],   /* __acad3dV194 */
     ['EXPLODEVIEW',['STOREYSAPART','EXPLODESTOREYS'],'explodeview','The storeys pulled apart upward so each floor can be seen; a slider sets how far. Display only: nothing moves'],   /* __acad3dV275 */
     ['HEADSET',['CARDBOARD','STEREO','VRVIEW'],'headset','The rendered view for a phone in a cardboard viewer: two eyes on the lenses, turned by the head; again to stop'],   /* __acad3dV274 */
+    ['WIND',['WINDFLOW','WINDLBM','CFD'],'wind','Wind around the buildings, qualitative: BimCraft\'s lattice Boltzmann solver, a speed plane at 1.5 m over the plan'],   /* __acad3dV221 */
     ['FACADE',['FACADEPHOTO','RECTIFY','PHOTOWALL'],'facade','Your photo rectified onto a wall of the selection: matching points clicked on both, its error from check points'],   /* __acad3dV192 */
     ['FIELD',['FIELDWORK','BEARINGS','RESECT','FIELDSTEPS'],'field','Field: where you stand from compass bearings to points of the model, and the field\'s steps in order, with photos'],   /* __acad3dV224 */
     ['HANDS',['HANDTRACK','HANDTRACKING','CAMERAHANDS'],'hands','Your hands from the camera as an input: pinch to click and drag, two hands to move, turn and scale the view; again to stop'],   /* __acad3dV276 */
@@ -24275,6 +24277,7 @@ function bimOpnToWall(rect, len, height) {
   BIM_ANZ_GROUP_OF.dgwalk='access';BIM_ANZ_GROUP_OF.dgvehicles='access';BIM_ANZ_GROUP_OF.dgneeds='people';
   BIM_ANZ_GROUP_OF.dgtraffic='access';   /* __acad3dV171 */
   /* __acad3dV168: land */
+  BIM_ANZ_GROUP_OF.wind='climate';   /* __acad3dV221 */
   BIM_ANZ_GROUP_OF.dglanduse='location';BIM_ANZ_GROUP_OF.dgfigure='location';BIM_ANZ_GROUP_OF.dggreen='ecology';BIM_ANZ_GROUP_OF.dgzoning='legal';
   var BIM_ANZ_MODEL=['lens','areas','lod','stats'];
   function bimAnzStateText(s){return s==='on'?'On':s==='warn'?'Check':s==='fail'?'Problems':s==='stale'?'Out of date':s==='busy'?'Running':'Off';}
@@ -24366,6 +24369,7 @@ function bimOpnToWall(rect, len, height) {
     C=bimDgCards().concat(C);   /* __acad3dV164: what Analyze site draws, first in its category */
     bimLbCards().forEach(function(c){C.push(c);});   /* __acad3dV172b: Ladybug's rows, in Climate */
     bimLbsCards().forEach(function(c){C.push(c);});   /* __acad3dV172c: and its studies on the model */
+    bimWindCards().forEach(function(c){C.push(c);});   /* __acad3dV221: the wind, qualitative */
     C.forEach(function(c){c.group=BIM_ANZ_GROUP_OF[c.id]||'model';});   /* __acad3dV148 */
     return C;
   }
@@ -24447,6 +24451,7 @@ function bimOpnToWall(rect, len, height) {
     else if(k.indexOf('layer:')===0)bimResultLayerAdd(k.slice(6));   /* __acad3dV148 */
     else if(k.indexOf('dg:')===0)bimDgAct(k.slice(3));   /* __acad3dV164 */
     else if(k.indexOf('tr:')===0)bimTrAct(k.slice(3));   /* __acad3dV171 */
+    else if(k.indexOf('wind:')===0)bimWindAct(k.slice(5));   /* __acad3dV221 */
     else if(k.indexOf('lb:')===0)return bimLbAct(k.slice(3));   /* __acad3dV172b: Ladybug's rows refresh as their work ends */
     else return false;
     bimAnalyzeRefresh();
@@ -24702,6 +24707,62 @@ function bimGcWorkgroups(n, size) {
      docs/research/research-wind-lbm.md and docs/work-orders/v221/SPEC.md (rewritten 2026-12-05). The solver is BimCraft's
      addons/roomair/lib/lbm3d.js (D3Q19), run unchanged; these are the wind frame, the domain, the buildings as cells, the speeds
      read back and the memory it needs. Each function is a work order, added below as it is built; none uses another file's names. */
+
+  /* WO-01: a plan point [x, z] in the wind frame [u, v]: u downwind, v across; dirDeg is where the wind comes FROM,
+     clockwise from north (north is -z) */
+  function bimWindFrame(p,dirDeg){
+    var d=dirDeg*Math.PI/180,t0=-Math.sin(d),t1=Math.cos(d),s0=Math.cos(d),s1=Math.sin(d);
+    return [p[0]*t0+p[1]*t1,p[0]*s0+p[1]*s1];
+  }
+
+  /* WO-02: the lattice for buildings over ext = {u0, u1, v0, v1} up to H, margins m = {up, down, side, top} in multiples of
+     H; coarser by 1.25 until it holds maxCells or fewer. → {dx, nx, ny, nz, u0, v0} or null */
+  function bimWindDomain(ext,H,m,dx,maxCells){
+    var Lu,Lv,Lz,nx,ny,nz,n=function(L){return Math.max(3,Math.ceil(L/dx));};
+    if(!(typeof H==='number'&&H>0&&isFinite(H))||!(typeof dx==='number'&&dx>0&&isFinite(dx))||!(maxCells>=27))return null;
+    Lu=(ext.u1-ext.u0)+(m.up+m.down)*H;Lv=(ext.v1-ext.v0)+2*m.side*H;Lz=H*(1+m.top);
+    for(;;){
+      nx=n(Lu);ny=n(Lv);nz=n(Lz);
+      if(nx*ny*nz<=maxCells)break;
+      dx*=1.25;
+    }
+    return {dx:dx,nx:nx,ny:ny,nz:nz,u0:ext.u0-m.up*H,v0:ext.v0-m.side*H};
+  }
+
+  /* WO-03: 1 for each cell whose centre a block fills (inside its ring by the even-odd rule, y0 <= y < y1), else 0 */
+  function bimWindSolids(dom,blocks){
+    var nx=dom.nx,ny=dom.ny,nz=dom.nz,dx=dom.dx,S=new Uint8Array(nx*ny*nz),b,R,i,j,k,u,v,y,inside,a,c,p,q,n,lo,hi,i0,i1,j0,j1;
+    for(b=0;b<(blocks||[]).length;b++){
+      R=blocks[b].ring;n=R?R.length:0;
+      if(n<3)continue;
+      lo=[Infinity,Infinity];hi=[-Infinity,-Infinity];
+      for(p=0;p<n;p++){lo[0]=Math.min(lo[0],R[p][0]);lo[1]=Math.min(lo[1],R[p][1]);hi[0]=Math.max(hi[0],R[p][0]);hi[1]=Math.max(hi[1],R[p][1]);}
+      i0=Math.max(0,Math.floor((lo[0]-dom.u0)/dx-0.5));i1=Math.min(nx-1,Math.ceil((hi[0]-dom.u0)/dx-0.5));
+      j0=Math.max(0,Math.floor((lo[1]-dom.v0)/dx-0.5));j1=Math.min(ny-1,Math.ceil((hi[1]-dom.v0)/dx-0.5));
+      for(j=j0;j<=j1;j++)for(i=i0;i<=i1;i++){
+        u=dom.u0+(i+0.5)*dx;v=dom.v0+(j+0.5)*dx;inside=false;
+        for(p=0,q=n-1;p<n;q=p++){
+          a=R[p];c=R[q];
+          if(((a[1]>v)!==(c[1]>v))&&(u<(c[0]-a[0])*(v-a[1])/(c[1]-a[1])+a[0]))inside=!inside;
+        }
+        if(!inside)continue;
+        for(k=0;k<nz;k++){y=(k+0.5)*dx;if(y>=blocks[b].y0&&y<blocks[b].y1)S[i+nx*(j+ny*k)]=1;}
+      }
+    }
+    return S;
+  }
+
+  /* WO-04: the speeds of the layer k, scaled: sqrt(ux^2 + uy^2 + uz^2) scale for each cell i + nx j */
+  function bimWindSpeeds(ux,uy,uz,nx,ny,k,scale){
+    var out=new Float32Array(nx*ny),o=nx*ny*k,i,a,b,c;
+    for(i=0;i<nx*ny;i++){a=ux[o+i];b=uy[o+i];c=uz[o+i];out[i]=Math.sqrt(a*a+b*b+c*c)*scale;}
+    return out;
+  }
+
+  /* WO-05: the bytes of n^3 cells of q populations of a size, in buffers copies (1 unless positive) */
+  function bimLbmBytes(n,q,bytes,buffers){
+    return n*n*n*q*bytes*(buffers>0?buffers:1);
+  }
 
 
   /* ================= __acad3dV246: Form-finding, the pure part =================
@@ -24964,6 +25025,245 @@ function bimDr(o) {
       if(k)bimFfSetKey(k,k==='hold'?t.value:parseFloat(t.value));
     });
   }
+  /* ================= __acad3dV221 WO-06: Wind (qualitative) =================
+     docs/work-orders/v221/SPEC.md. The wind around the site's buildings, on BimCraft's lattice Boltzmann solver
+     (addons/roomair/lib/lbm3d.js, D3Q19 with a Smagorinsky closure), run unchanged in a module worker from the edition's
+     own path. The app writes only the site's side (lbm-ref.js): the wind frame, the domain, the buildings as cells, the
+     speeds read back. The values it uses, and where each was read:
+     - margins 5 H upwind, 15 H downwind, 5 H to each side and above: the work order's figures, the ones commonly given
+       for COST Action 732's best-practice guideline (Franke et al. 2007); its text was not read here, so they are recorded
+       as the work order's, not as the guideline's.
+     - the lattice speed 0.1, the relaxation floor 0.52 (an effective lattice viscosity (0.52 - 0.5) / 3) and Cs 0.1:
+       BimCraft's own room-air defaults (addons/roomair/lib/room.js, DEFAULTS), read 2026-12-10. Air's own viscosity is
+       far below what a site-scale cell can carry (SPEC part 3), so the run is a picture of the flow's pattern, not its values.
+     - the inlet is a uniform wind (no atmospheric boundary layer), the ground and the buildings are walls, the top is held
+       at the free wind, the sides wrap round, the far end is an outlet; each building is the outline of its mesh's plan
+       (convex), from its lowest to its highest point; the ground is flat at the lowest building's base.
+     Results are never saved and never a design wind, a comfort verdict or a load: the label says so wherever they show. */
+  var BIM_WIND={margins:{up:5,down:15,side:5,top:5},maxCells:60000,uLat:0.1,tauMin:0.52,Cs:0.1,flows:2,chunk:10,
+    lib:'assets/apps/bimcraft/0.13/addons/roomair/lib/lbm3d.js',
+    label:'Qualitative: not a design wind or a comfort assessment',
+    ramp:['#2c5fa8','#3d9be0','#5cc4a0','#c8d64a','#f0a838','#d8452f']};
+  var A3D_WIND={open:false,wired:false,dir:270,speed:5,at:1.5,cells:0,flows:0,st:'idle',err:'',job:null,res:null,w:null,seq:0,drawn:0};
+  function bimWindNum(v,lo,hi,d){v=typeof v==='number'?v:parseFloat(v);return isFinite(v)&&v>=lo&&v<=hi?v:d;}
+  /* the convex outline of plan points (monotone chain), counter-clockwise, not closed */
+  function bimWindHull(P){
+    var S=P.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}),lo=[],hi=[],i,cr=function(o,a,b){return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);};
+    if(S.length<3)return S;
+    for(i=0;i<S.length;i++){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],S[i])<=0)lo.pop();lo.push(S[i]);}
+    for(i=S.length-1;i>=0;i--){while(hi.length>=2&&cr(hi[hi.length-2],hi[hi.length-1],S[i])<=0)hi.pop();hi.push(S[i]);}
+    lo.pop();hi.pop();
+    return lo.concat(hi);
+  }
+  /* what stands in the wind: shown solids and building elements with a mesh, not the ground, drawings or openings */
+  function bimWindTargets(objs){
+    return (objs||[]).filter(function(o){
+      if(!o||o.t==='terrain'||o.t==='diag'||o.t==='sketch'||o.t==='line'||o.t==='text')return false;
+      if(o.bim&&(o.bim.type==='door'||o.bim.type==='window'))return false;
+      try{if(!bimLayerShown(o))return false;}catch(eL){}
+      var m=meshOf(o);return !!(m&&m.v&&m.v.length>=4);
+    });
+  }
+  /* each target as a block of the wind frame: its plan outline, its lowest and highest point */
+  function bimWindBlocks(objs,dir){
+    var B=[],T=bimWindTargets(objs),i,j,m,q,v,P,y0,y1;
+    for(i=0;i<T.length;i++){
+      m=meshOf(T[i]);q=bimObjOffset(T[i])||[0,0,0];P=[];y0=Infinity;y1=-Infinity;
+      for(j=0;j<m.v.length;j++){v=m.v[j];P.push(bimWindFrame([v[0]+q[0],v[2]+q[2]],dir));y0=Math.min(y0,v[1]+q[1]);y1=Math.max(y1,v[1]+q[1]);}
+      P=bimWindHull(P);
+      if(P.length>=3&&y1-y0>0.05)B.push({id:T[i].id,ring:P,y0:y0,y1:y1});
+    }
+    return B;
+  }
+  /* the whole job: the lattice, its cells, the steps and the layer at the plane; {error} when it cannot be set up */
+  function bimWindSetup(objs,dir,speed,at,cells,flows){
+    var B=bimWindBlocks(objs,dir),g=Infinity,H=0,ext={u0:Infinity,u1:-Infinity,v0:Infinity,v1:-Infinity},i,j,D,S,k,nu,N,c,bytes;
+    if(!(speed>0))return {error:'Give a wind speed above 0 m/s'};
+    if(!B.length)return {error:'No buildings or solids to put in the wind'};
+    for(i=0;i<B.length;i++)g=Math.min(g,B[i].y0);
+    for(i=0;i<B.length;i++){
+      B[i].y0-=g;B[i].y1-=g;H=Math.max(H,B[i].y1);
+      for(j=0;j<B[i].ring.length;j++){ext.u0=Math.min(ext.u0,B[i].ring[j][0]);ext.u1=Math.max(ext.u1,B[i].ring[j][0]);ext.v0=Math.min(ext.v0,B[i].ring[j][1]);ext.v1=Math.max(ext.v1,B[i].ring[j][1]);}
+    }
+    D=bimWindDomain(ext,H,BIM_WIND.margins,Math.max(0.25,H/12),cells||BIM_WIND.maxCells);
+    if(!D)return {error:'The buildings have no height to put in the wind'};
+    S=bimWindSolids(D,B);
+    k=Math.max(0,Math.min(D.nz-1,Math.round(at/D.dx-0.5)));
+    nu=(BIM_WIND.tauMin-0.5)/3;N=D.nx*D.ny*D.nz;c=Math.pow(N,1/3);
+    bytes=bimLbmBytes(c,19,4,2)+bimLbmBytes(c,7,4,2)+N*4*12;   /* f and f2, g and g2, and the per-cell fields lbm3d.js keeps */
+    return {dir:dir,speed:speed,at:at,ground:g,H:H,dom:D,blocks:B,solids:S,k:k,nu:nu,Cs:BIM_WIND.Cs,uLat:BIM_WIND.uLat,
+      steps:Math.max(1,Math.ceil((flows||BIM_WIND.flows)*D.nx/BIM_WIND.uLat)),scale:speed/BIM_WIND.uLat,bytes:bytes};
+  }
+  /* the colour of a speed, as a share of the free wind: 0 to 1.5 */
+  function bimWindColour(r){
+    var R=BIM_WIND.ramp,x=Math.max(0,Math.min(1,r/1.5))*(R.length-1);
+    return R[Math.min(R.length-1,Math.round(x))];
+  }
+  /* ---------- the worker: BimCraft's lbm3d.js, unchanged, imported by its address ---------- */
+  function bimWindWorkerSrc(url){
+    return ['import { Lbm3D, FLAG } from '+JSON.stringify(url)+';',
+      'var stopped=false;',
+      'self.onmessage=function(e){var m=e.data;if(m.stop){stopped=true;return;}try{run(m);}catch(err){self.postMessage({error:String(err&&err.message||err)});}};',
+      'function run(m){',
+      '  var nx=m.nx,ny=m.ny,nz=m.nz,S=m.solids,u=m.uLat,x,y,z,i,done=0,L;',
+      '  L=new Lbm3D({nx:nx,ny:ny,nz:nz,nu:m.nu,Cs:m.Cs,periodic:[false,true,false]});',
+      '  for(z=0;z<nz;z++)for(y=0;y<ny;y++)for(x=0;x<nx;x++){',
+      '    i=x+nx*(y+ny*z);',
+      '    if(S[i])L.setFlag(x,y,z,FLAG.WALL);else if(x===0||z===nz-1)L.setFlag(x,y,z,FLAG.INLET,{u:u});else if(x===nx-1)L.setFlag(x,y,z,FLAG.OUTLET);',
+      '  }',
+      '  L.init({u:[u,0,0]});',
+      '  function tick(){',
+      '    if(stopped)return;',
+      '    var n=Math.min(m.chunk,m.steps-done),o=nx*ny*m.k,a,b,c,j,bad=false;',
+      '    L.step(n);done+=n;',
+      '    a=L.ux.slice(o,o+nx*ny);b=L.uy.slice(o,o+nx*ny);c=L.uz.slice(o,o+nx*ny);',
+      '    for(j=0;j<a.length;j++)if(!isFinite(a[j])){bad=true;break;}',
+      '    if(bad){self.postMessage({error:"The flow became unstable after "+done+" steps"});return;}',
+      '    self.postMessage({done:done,steps:m.steps,ux:a,uy:b,uz:c},[a.buffer,b.buffer,c.buffer]);',
+      '    if(done<m.steps)setTimeout(tick,0);',
+      '  }',
+      '  tick();',
+      '}'].join('\n');
+  }
+  function bimWindLibUrl(){return new URL(String(bimLbBase())+BIM_CRAFT_APP.dir+BIM_WIND.lib,document.baseURI).href;}
+  function bimWindStop(){
+    if(A3D_WIND.w){try{A3D_WIND.w.postMessage({stop:true});A3D_WIND.w.terminate();}catch(eT){}A3D_WIND.w=null;}
+    if(A3D_WIND.st==='running')A3D_WIND.st=A3D_WIND.res?'stopped':'idle';
+    bimWindShow();
+  }
+  function bimWindClear(){bimWindStop();A3D_WIND.res=null;A3D_WIND.job=null;A3D_WIND.st='idle';A3D_WIND.err='';bimWindShow();}
+  function bimWindFail(msg){
+    console.warn('[BIM] Wind: '+msg);
+    A3D_WIND.st='error';A3D_WIND.err=msg;
+    if(A3D_WIND.w){try{A3D_WIND.w.terminate();}catch(eT){}A3D_WIND.w=null;}
+    a3dToast('Wind: '+msg);bimWindShow();
+  }
+  /* run it: set up, start the worker, show each part of the run as it comes */
+  function bimWindRun(){
+    var J,src,url,blob,w,seq;
+    bimWindStop();
+    J=bimWindSetup(A3D.objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,A3D_WIND.cells,A3D_WIND.flows);
+    if(J.error){bimWindFail(J.error);return J;}
+    if(!/^https?:$/.test(String(window.location&&window.location.protocol||''))){bimWindFail('The solver is loaded as a module: open the app over http(s), not from a file');return {error:A3D_WIND.err};}
+    try{
+      url=bimWindLibUrl();src=bimWindWorkerSrc(url);
+      blob=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+      w=new Worker(blob,{type:'module'});
+    }catch(eW){bimWindFail('The solver\'s worker could not start ('+(eW&&eW.message||eW)+')');return {error:A3D_WIND.err};}
+    seq=++A3D_WIND.seq;
+    A3D_WIND.w=w;A3D_WIND.job=J;A3D_WIND.res=null;A3D_WIND.st='running';A3D_WIND.err='';
+    w.onmessage=function(e){
+      var m=e.data,sp,i,lo=Infinity,hi=0,D=J.dom;
+      if(seq!==A3D_WIND.seq)return;
+      if(m.error){bimWindFail(m.error);return;}
+      sp=bimWindSpeeds(m.ux,m.uy,m.uz,D.nx,D.ny,0,J.scale);
+      for(i=0;i<sp.length;i++)if(!J.solids[i+D.nx*D.ny*J.k]){lo=Math.min(lo,sp[i]);hi=Math.max(hi,sp[i]);}
+      A3D_WIND.res={speeds:sp,done:m.done,steps:m.steps,lo:lo,hi:hi};
+      if(m.done>=m.steps){A3D_WIND.st='done';try{w.terminate();}catch(eT){}A3D_WIND.w=null;}
+      bimWindShow();
+    };
+    w.onerror=function(e){if(seq===A3D_WIND.seq)bimWindFail('The solver could not be loaded from '+url+(e&&e.message?' ('+e.message+')':''));};
+    w.postMessage({nx:J.dom.nx,ny:J.dom.ny,nz:J.dom.nz,solids:J.solids,uLat:J.uLat,nu:J.nu,Cs:J.Cs,k:J.k,steps:J.steps,chunk:BIM_WIND.chunk});
+    bimWindShow();
+    return {cells:J.dom.nx*J.dom.ny*J.dom.nz,dx:J.dom.dx,steps:J.steps,blocks:J.blocks.length};
+  }
+  /* the live weather's wind, if the rendered view has it */
+  function bimWindFromWeather(){
+    var W=A3D_RV&&A3D_RV.weather;
+    if(!W||!isFinite(W.windSpeed)){a3dToast('Wind: no live weather yet. Turn on the rendered view with the site\'s weather first');return false;}
+    A3D_WIND.speed=Math.max(0.5,Math.round(W.windSpeed*10)/10);A3D_WIND.dir=Math.round(((W.windFrom%360)+360)%360);
+    bimWindShow();
+    return true;
+  }
+  /* ---------- the plane over the plan ---------- */
+  function bimWindDraw(ctx,V,W,H){
+    var J=A3D_WIND.job,R=A3D_WIND.res,D,i,j,u,v,d,t0,t1,s0,s1,y,P,c,k,n=0;
+    A3D_WIND.drawn=0;
+    if(!J||!R)return;
+    D=J.dom;d=J.dir*Math.PI/180;t0=-Math.sin(d);t1=Math.cos(d);s0=Math.cos(d);s1=Math.sin(d);y=J.ground+J.at;
+    function pt(a,b){return toScreen([a*t0+b*s0,y,a*t1+b*s1],V,W,H);}
+    ctx.save();ctx.globalAlpha=0.55;
+    for(j=0;j<D.ny;j++)for(i=0;i<D.nx;i++){
+      if(J.solids[i+D.nx*(j+D.ny*J.k)])continue;
+      u=D.u0+i*D.dx;v=D.v0+j*D.dx;
+      P=[pt(u,v),pt(u+D.dx,v),pt(u+D.dx,v+D.dx),pt(u,v+D.dx)];
+      if(!P[0]||!P[1]||!P[2]||!P[3])continue;
+      ctx.fillStyle=bimWindColour(R.speeds[i+D.nx*j]/J.speed);
+      ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);for(k=1;k<4;k++)ctx.lineTo(P[k][0],P[k][1]);ctx.closePath();ctx.fill();n++;
+    }
+    ctx.globalAlpha=1;
+    c=pt(D.u0,D.v0+D.ny*D.dx/2);
+    if(c){ctx.font='12px sans-serif';ctx.fillStyle='rgba(20,20,20,0.92)';ctx.fillText(BIM_WIND.label,c[0]+6,c[1]-6);}
+    ctx.restore();
+    A3D_WIND.drawn=n;
+  }
+  /* ---------- the panel, and its row in Analyze ---------- */
+  function bimWindStatus(){
+    var J=A3D_WIND.job,R=A3D_WIND.res,n=function(v,k){return bimDispNum(v,k);};
+    if(A3D_WIND.st==='error')return A3D_WIND.err;
+    if(!J)return 'Not run yet: the wind from '+A3D_WIND.dir+'° at '+n(A3D_WIND.speed,1)+' m/s, seen at '+n(A3D_WIND.at,1)+' m';
+    return (A3D_WIND.st==='running'?'Running: ':A3D_WIND.st==='stopped'?'Stopped at ':'')+(R?R.done+' of '+R.steps+' steps':'starting')+
+      '; '+J.blocks.length+' building'+(J.blocks.length===1?'':'s')+', '+J.dom.nx+' x '+J.dom.ny+' x '+J.dom.nz+' cells of '+n(J.dom.dx,2)+' m (about '+Math.round(J.bytes/1048576)+' MB)'+
+      (R&&isFinite(R.lo)?'; at '+n(J.at,1)+' m the wind runs '+n(R.lo,1)+' to '+n(R.hi,1)+' m/s against '+n(J.speed,1)+' m/s free':'');
+  }
+  function bimWindLegend(){
+    return '<div class="a3d-anzleg"><span>0</span><span class="a3d-anzramp">'+BIM_WIND.ramp.map(function(c){return '<i style="background:'+c+'"></i>';}).join('')+'</span><span>1.5 x the free wind</span></div>';
+  }
+  function bimWindCards(){
+    var st=A3D_WIND.st==='running'?'busy':A3D_WIND.st==='error'?'fail':A3D_WIND.res?'on':'off';
+    return [{id:'wind',title:'Wind (qualitative)',state:st,status:bimWindStatus(),
+      extra:(A3D_WIND.res?bimWindLegend():'')+'<div class="a3d-fop-note">'+bimEsc(BIM_WIND.label)+'</div>',
+      acts:[{act:'wind:run',label:A3D_WIND.res?'Run again':'Run',pri:true,off:A3D_WIND.st==='running'?'Running':''},{act:'wind:open',label:'Settings'},
+        {act:'wind:stop',label:'Stop',off:A3D_WIND.st==='running'?'':'Not running'},{act:'wind:clear',label:'Clear',off:A3D_WIND.job?'':'Not run'}]}];
+  }
+  function bimWindAct(a){
+    if(a==='run')bimWindRun();else if(a==='open')bimWindOpen();else if(a==='stop')bimWindStop();else if(a==='clear')bimWindClear();
+    else return false;
+    return true;
+  }
+  function bimWindRender(){
+    var d=document.getElementById('a3d-wind'),n=function(v,k){return bimDispNum(v,k);};
+    if(!A3D_WIND.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-wind';d.className='a3d-fop a3d-pfm a3d-wind';d.setAttribute('role','dialog');d.setAttribute('aria-label','Wind (qualitative)');document.body.appendChild(d);}
+    d.innerHTML='<div class="a3d-fop-h"><b>Wind</b><span>around the buildings</span><button type="button" data-windact="close">Close</button></div>'+
+      '<div class="a3d-pfm-sec">From <input data-wind="dir" value="'+A3D_WIND.dir+'" style="width:48px" inputmode="decimal">° (0 north, 90 east) at <input data-wind="speed" value="'+A3D_WIND.speed+'" style="width:48px" inputmode="decimal"> m/s, '+
+      'seen at <input data-wind="at" value="'+A3D_WIND.at+'" style="width:44px" inputmode="decimal"> m</div>'+
+      '<div class="a3d-pfm-sec"><button type="button" data-windact="run">'+(A3D_WIND.res?'Run again':'Run')+'</button> <button type="button" data-windact="weather">From the live weather</button> '+
+      '<button type="button" data-windact="stop"'+(A3D_WIND.st==='running'?'':' disabled')+'>Stop</button> <button type="button" data-windact="clear"'+(A3D_WIND.job?'':' disabled')+'>Clear</button></div>'+
+      '<div class="a3d-fop-note" data-wind="out">'+bimEsc(bimWindStatus())+'</div>'+(A3D_WIND.res?bimWindLegend():'')+
+      '<div class="a3d-fop-note" data-wind="label"><b>'+bimEsc(BIM_WIND.label)+'.</b> BimCraft\'s lattice Boltzmann solver, a uniform wind over flat ground, on cells of '+
+      (A3D_WIND.job?n(A3D_WIND.job.dom.dx,2):'a few')+' m: the pattern of the flow, not its values.</div>';
+  }
+  function bimWindShow(){
+    bimWindRender();
+    try{bimAnalyzeRefresh();}catch(eR){}
+    try{if(A3D.on)paint();}catch(eP){console.warn('[BIM] Wind: the repaint failed',eP);}
+  }
+  function bimWindOpen(){A3D_WIND.open=true;bimWindWire();bimWindShow();return true;}
+  function bimWindClose(){A3D_WIND.open=false;bimWindRender();}
+  function bimWindSet(k,v){
+    if(k==='dir')A3D_WIND.dir=((bimWindNum(v,-1e6,1e6,A3D_WIND.dir)%360)+360)%360;
+    else if(k==='speed')A3D_WIND.speed=bimWindNum(v,0.1,80,A3D_WIND.speed);
+    else if(k==='at')A3D_WIND.at=bimWindNum(v,0.1,200,A3D_WIND.at);
+    else return null;
+    bimWindShow();
+    return A3D_WIND[k];
+  }
+  function bimWindWire(){
+    if(A3D_WIND.wired)return;
+    A3D_WIND.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-wind button'):null,a;
+      if(!b)return;
+      a=b.getAttribute('data-windact');
+      if(a==='close')bimWindClose();else if(a==='weather')bimWindFromWeather();else bimWindAct(a);
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,k=t&&t.closest&&t.closest('#a3d-wind')?t.getAttribute('data-wind'):null;
+      if(k)bimWindSet(k,t.value);
+    });
+  }
+  function bimWindCommand(){return bimWindOpen();}
   /* ================= __acad3dV167: the standards registry =================
      docs/research/research-standards-registry.md. Every standard, guideline and assumption an analysis
      applies is a record here, never a number in its code: a topic, and its editions. An edition says
@@ -55985,6 +56285,7 @@ function bimInPointerNext(state, ev, threshold) {
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimFldTick();}catch(eFl){console.warn('[Field] The panel could not be shown again',eFl);}}   /* __acad3dV224 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
+    if(!capMode){try{bimWindDraw(ctx,V,W,H);}catch(eWd){console.warn('[BIM] The wind plane could not be drawn',eWd);}}  /* __acad3dV221 */
     if(!capMode){try{bimFfDraw(ctx,V,W,H);}catch(eFf){console.warn('[BIM] The form-found net could not be drawn',eFf);}}  /* __acad3dV246 */
     if(!capMode){try{bimDrnDraw(ctx,V,W,H);}catch(eDr){console.warn('[BIM] The drone flight lines could not be drawn',eDr);}}  /* __acad3dV227 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
@@ -81909,6 +82210,7 @@ function bimRptPlan(families) {
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
     'bim:gpucheck':ric('<path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'),   /* __acad3dV219 */
+    'bim:wind':ric('<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>'),   /* __acad3dV221 */
     'bim:formfind':ric('<path d="M3 6c3 9 15 9 18 0"/><path d="M3 6h18M7.5 6v5.5M12 6v7M16.5 6v5.5"/>'),   /* __acad3dV246 */
     'bim:facade':ric('<path d="M4 20V6l8-3 8 3v14z"/><path d="M8 10h3v3H8zM13 10h3v3h-3zM8 15h3v5H8z"/>'),   /* __acad3dV192 */
     'bim:field':ric('<circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><path d="M12 8l2 4-2 4-2-4z"/>'),   /* __acad3dV224 */
@@ -82254,7 +82556,7 @@ function bimRptPlan(families) {
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
       {t:'Program',small:['bim:usage','bim:usages','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
-      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:field','bim:facade','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
+      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:field','bim:facade','bim:wind','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units','bim:gpucheck']},   /* __acad3dV219: GPU Check */
@@ -82338,7 +82640,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:field':'Field','bim:facade':'Facade Photo','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:field':'Field','bim:facade':'Facade Photo','bim:wind':'Wind','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -86326,6 +86628,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:facadegen'){bimFgOpen();return;}   /* __acad3dV229 */
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
+    if(act==='bim:wind'){bimWindOpen();return;}                     /* __acad3dV221 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
     if(act==='bim:facade'){bimFacOpen();return;}   /* __acad3dV192 */
@@ -87943,6 +88246,7 @@ function hubCraftToolRun(tab,tid){
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
     field:function(){bimFldCommand();},   /* __acad3dV224 */
     facade:function(){bimFacCommand();},   /* __acad3dV192 */
+    wind:function(){bimWindCommand();},   /* __acad3dV221 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */
@@ -91563,6 +91867,18 @@ function bimSdkSnapshot(state, fields) {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV221: Wind, for the suites */
+  window.__a3dWind={
+    open:function(){return bimWindOpen();},
+    set:function(k,v){return bimWindSet(k,v);},
+    size:function(cells,flows){A3D_WIND.cells=cells||0;A3D_WIND.flows=flows||0;return true;},
+    run:function(){return bimWindRun();},
+    stop:function(){bimWindStop();return true;},
+    clear:function(){bimWindClear();return true;},
+    weather:function(){return bimWindFromWeather();},
+    state:function(){var J=A3D_WIND.job,R=A3D_WIND.res;return {st:A3D_WIND.st,err:A3D_WIND.err,drawn:A3D_WIND.drawn,dir:A3D_WIND.dir,speed:A3D_WIND.speed,at:A3D_WIND.at,
+      dom:J?{nx:J.dom.nx,ny:J.dom.ny,nz:J.dom.nz,dx:J.dom.dx,k:J.k,steps:J.steps,blocks:J.blocks.length}:null,done:R?R.done:0,lo:R?R.lo:null,hi:R?R.hi:null};}
   };
   /* __acad3dV192: Facade, for the suites */
   window.__a3dFacTex=function(id){var o=objById(id);return o&&o.facade?o.facade.tex:null;};

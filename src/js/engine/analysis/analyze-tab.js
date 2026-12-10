@@ -13,6 +13,7 @@ import {
   bimRainCommand, bimResHolds, bimResLayers, bimResultLayerAdd, bimSimClear, bimSolarCommand,
   bimSunHoursCommand
 } from './results-layers.js';
+import { bimWindAct, bimWindCards } from './wind-panel.js';
 import { bimDgAct, bimDgCards } from '../site-analysis/analyze-site.js';
 import { BIM_SA_CLS, bimSaCat, bimSaN, bimSaOf, bimSaPair, bimSaShown } from '../site-analysis/workspace.js';
 import { BIM_SA_SEE, bimRenderInto, refreshProps } from '../site-analysis/panel.js';
@@ -116,6 +117,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   BIM_ANZ_GROUP_OF.dgwalk='access';BIM_ANZ_GROUP_OF.dgvehicles='access';BIM_ANZ_GROUP_OF.dgneeds='people';
   BIM_ANZ_GROUP_OF.dgtraffic='access';   /* __acad3dV171 */
   /* __acad3dV168: land */
+  BIM_ANZ_GROUP_OF.wind='climate';   /* __acad3dV221 */
   BIM_ANZ_GROUP_OF.dglanduse='location';BIM_ANZ_GROUP_OF.dgfigure='location';BIM_ANZ_GROUP_OF.dggreen='ecology';BIM_ANZ_GROUP_OF.dgzoning='legal';
   var BIM_ANZ_MODEL=['lens','areas','lod','stats'];
   function bimAnzStateText(s){return s==='on'?'On':s==='warn'?'Check':s==='fail'?'Problems':s==='stale'?'Out of date':s==='busy'?'Running':'Off';}
@@ -207,6 +209,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     C=bimDgCards().concat(C);   /* __acad3dV164: what Analyze site draws, first in its category */
     bimLbCards().forEach(function(c){C.push(c);});   /* __acad3dV172b: Ladybug's rows, in Climate */
     bimLbsCards().forEach(function(c){C.push(c);});   /* __acad3dV172c: and its studies on the model */
+    bimWindCards().forEach(function(c){C.push(c);});   /* __acad3dV221: the wind, qualitative */
     C.forEach(function(c){c.group=BIM_ANZ_GROUP_OF[c.id]||'model';});   /* __acad3dV148 */
     return C;
   }
@@ -288,6 +291,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     else if(k.indexOf('layer:')===0)bimResultLayerAdd(k.slice(6));   /* __acad3dV148 */
     else if(k.indexOf('dg:')===0)bimDgAct(k.slice(3));   /* __acad3dV164 */
     else if(k.indexOf('tr:')===0)bimTrAct(k.slice(3));   /* __acad3dV171 */
+    else if(k.indexOf('wind:')===0)bimWindAct(k.slice(5));   /* __acad3dV221 */
     else if(k.indexOf('lb:')===0)return bimLbAct(k.slice(3));   /* __acad3dV172b: Ladybug's rows refresh as their work ends */
     else return false;
     bimAnalyzeRefresh();

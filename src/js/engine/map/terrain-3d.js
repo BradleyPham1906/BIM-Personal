@@ -22,6 +22,7 @@ import { A3D_PLOT, bimLayerAlpha, bimLayerPickable, bimLayerShown } from '../lay
 import { drawSimOverlays } from '../analysis/simulation.js';
 import { drawResultLayers } from '../analysis/results-layers.js';
 import { bimFfDraw } from '../analysis/form-panel.js';
+import { bimWindDraw } from '../analysis/wind-panel.js';
 import { drawDiagrams } from '../site-analysis/model-layers.js';
 import { bimAnimSync } from '../site-analysis/motion.js';
 import { drawDiagramLegend } from '../site-analysis/model-analyses.js';
@@ -418,6 +419,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimFldTick();}catch(eFl){console.warn('[Field] The panel could not be shown again',eFl);}}   /* __acad3dV224 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
+    if(!capMode){try{bimWindDraw(ctx,V,W,H);}catch(eWd){console.warn('[BIM] The wind plane could not be drawn',eWd);}}  /* __acad3dV221 */
     if(!capMode){try{bimFfDraw(ctx,V,W,H);}catch(eFf){console.warn('[BIM] The form-found net could not be drawn',eFf);}}  /* __acad3dV246 */
     if(!capMode){try{bimDrnDraw(ctx,V,W,H);}catch(eDr){console.warn('[BIM] The drone flight lines could not be drawn',eDr);}}  /* __acad3dV227 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
