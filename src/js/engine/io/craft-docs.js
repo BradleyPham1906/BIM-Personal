@@ -28,7 +28,7 @@ var CRAFT_DOCS=[
     rebase:function(){var D=A3D_KCA,c=cadCraftAppCad();return cadCraftAppDxf().then(function(t){D.base=cadCraftAppBase(t);D.cadVer=c?c.version:-1;},function(){D.cadVer=c?c.version:-1;});}},
   {id:'parts',app:'partcraft',st:function(){return A3D_PCA;},save:'keys',links:['sentIds','selSig','sent'],load:function(){partCraftAppLoad();},
     rebase:function(){A3D_PCA.partSig=partCraftAppSig(partCraftAppPartStl());return Promise.resolve(null);}},
-  {id:'takeoff',app:'takeoffcraft',st:function(){return A3D_TCA;},save:'takeoff',links:['sent'],load:function(){takeoffCraftAppLoad();},rebase:null},
+  {id:'takeoff',app:'takeoffcraft',st:function(){return A3D_TCA;},save:'takeoff',links:['sent','project'],load:function(){takeoffCraftAppLoad();},rebase:null},
   {id:'markup',app:'markupcraft',st:function(){return A3D_MCA;},save:'markup',links:['sent'],load:function(){markupCraftAppLoad();},rebase:null},
   {id:'model',app:'modelcraft',st:function(){return A3D_MDC;},save:'keys',links:['sentIds','selSig','modelSig','sent'],load:function(){modelCraftAppLoad();},rebase:null},
   {id:'detail',app:'detailcraft',st:function(){return A3D_DTC;},save:'keys',links:['map','sent'],load:function(){detailCraftAppLoad();},rebase:null}
@@ -230,6 +230,12 @@ function bimCraftDocStale(id){
   E.load();
   return true;
 }
+/* __acad3dV351: an app's frame that holds this project's work, ready and not being restored or kept: its sync may run
+   while its tab is not shown (hub/hub-live.js), never into another project's work */
+function bimCraftDocLive(id){
+  var E=bimCraftDocEntry(id),D=E&&E.st(),L=A3D_CRAFTDOC.loaded[id];
+  return !!(D&&D.ready&&!A3D_CRAFTDOC.busy[id]&&L&&L.doc===A3D_DOCS.active);
+}
 /* left: once the mode's own sync is done, the app's Save is kept with the project */
 function bimCraftDocLeave(id,after){
   var E=bimCraftDocEntry(id),doc=A3D_DOCS.active,L=A3D_CRAFTDOC.loaded[id];
@@ -261,6 +267,6 @@ function bimCraftDocFlush(){
 try{window.addEventListener('a3ddocs',function(){bimCraftDocsLoad();CRAFT_DOCS.forEach(function(E){var D=E.st();if(D&&D.open)bimCraftDocStale(E.id);});});setTimeout(bimCraftDocsLoad,0);}catch(eW){console.warn('[BIM] The sister apps\' documents will not follow the projects',eW);}
 export {
   A3D_CRAFTDOC, CRAFT_DOCS, bimCraftDocCapture, bimCraftDocEntry, bimCraftDocFlush, bimCraftDocGet,
-  bimCraftDocLeave, bimCraftDocOpenFiles, bimCraftDocReady, bimCraftDocStale, bimCraftDocWin,
+  bimCraftDocLeave, bimCraftDocLive, bimCraftDocOpenFiles, bimCraftDocReady, bimCraftDocStale, bimCraftDocWin,
   bimCraftDocsForFile, bimCraftDocsFromFile, bimCraftsValid
 };

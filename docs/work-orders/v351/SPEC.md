@@ -2,10 +2,11 @@
 
 Research: `docs/research/research-model-sync.md` (parts 4 to 7; its experiments in
 `docs/research/experiments/v351-sync/`; its second reader in 4.13). The owner's decisions D1 to D6 (research part 11)
-were asked on 2026-12-09 and are not answered yet: this spec follows the recommendations, and changes where an answer
-differs. Implementation target: local `main`. Written by Claude, 2026-12-09.
+were answered on 2026-12-09: all as recommended ("As recommended. Oh, just do it."), and the phase built at once by
+Claude, Cline's tasks included. Written by Claude, 2026-12-09. Built and closed the same day: `TASKS.md` says what was
+built where this was not exact.
 
-## 1. The decisions this spec follows (as recommended, until the owner answers)
+## 1. The decisions (the owner, 2026-12-09: all as recommended)
 
 - **D1** The building's rows are grouped by type: each wall, slab, door and window type is a row with its count, length,
   area and volume (TakeoffCraft's `groupRows(model, {by: 'type'})`).
@@ -159,7 +160,8 @@ IFC (C-10). Nothing else in the function changes.
   - It now returns a Promise of the number sent. Its callers: `takeoffCraftAppSyncIn`, the act `send` (`:242`) and the
     test hook `window.__a3dTakeoffCraft.send` (`testing/hooks-drawing.js:475`).
 - **C-12** `bimCraftAppPending()` in `bim/bimcraft-app.js`: `bimCraftAppBring` keeps its promise in `A3D_BCA.applying`
-  until it settles; `bimCraftAppPending()` returns it, or a resolved promise. While it waits, Takeoff's status says
+  until it settles; `bimCraftAppPending()` returns it, or `null` when nothing is in flight (as built; this said a resolved
+  promise first). While it waits, Takeoff's status says
   "Waiting for BIM's changes to reach the model".
 - **C-13** `bimLinkLive()` in `src/js/engine/hub/hub-live.js` (new), run once at start: `hubOn('model.changed')` and
   `hubOn('building.changed')`. For Takeoff (`A3D_TCA.ready && A3D_TCA.auto`, `bimLinkDue(ev, 'takeoffcraft')`) and Detail

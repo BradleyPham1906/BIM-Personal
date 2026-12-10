@@ -317,7 +317,9 @@ rules; and TakeoffCraft's library already gives the building's rows an estimator
 
 - **Navisworks "Update from model"**: a page title from a search; not read.
 - **The tab-switch timing (H7) in a browser**: not measured (Rule #1: no browser check without the owner). The phase's one
-  browser check measures it.
+  browser check measures it. Measured at the close (2026-12-09, Chromium 158, `tests/e2e/bim_phase351_sync_check.mjs`):
+  two walls drawn were in Takeoff 659 ms later, 600 ms of it the wait for the changes to stop; the sample building's rows
+  by type 1080 ms after the apply.
 - **Read time on a large building**: only the 53-element sample is in the repository.
 - **BIM-mode steel in Detail** (4.11): needs each member's profile read from the IFC, a research of its own (D5).
 
@@ -341,7 +343,9 @@ Asked together, each with the recommendation first.
 - **D6. The project's name in Takeoff.** (a) Fixed at the first send and saved with the project, so renaming the project
   keeps the same rows (recommended). (b) Follows the name, as today (each rename duplicates the rows).
 
-Answers: not yet given.
+Answers (the owner, 2026-12-09): all as recommended, D1 to D6 each (a): "As recommended. Oh, just do it." The owner
+also asked for the phase to be built at once, so Claude built every task, Cline's included.
+Built and closed the same day: `docs/work-orders/v351/TASKS.md`, every task done; the browser check 15 of 15.
 
 ## 12. References
 

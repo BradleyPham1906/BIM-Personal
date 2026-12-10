@@ -1,8 +1,13 @@
-import { A3D } from '../core/state.js';
+import { A3D, A3D_DOCS } from '../core/state.js';
 import { meshOf } from '../core/mesh-primitives.js';
 import { bimMeshSignedVolume } from '../bim/section-profiles.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimLbBase } from '../ladybug/runtime.js';
+import { bimCraftAppPending } from '../bim/bimcraft-app.js';
+import {
+  bimTakeoffChanges, bimTakeoffGone, bimTakeoffHeld, bimTakeoffMerge, bimTakeoffProject, bimTakeoffStatus
+} from './takeoff-link.js';
+import { bimTakeoffBuilding } from './takeoff-model.js';
 import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { bimWallLength } from '../views/schedules.js';
@@ -18,11 +23,14 @@ import { hubEmit } from '../hub/hub.js';
      "cadcraft-quantities": app, project, and one key per quantity). Sent again, the same keys update the same rows in
      place, so a wall changed here changes its row there; the estimator's names, rates and assemblies stay.
    - Sent by themselves each time the tab is shown and the model changed; Send quantities sends them at once.
+   - __acad3dV351: live, as a schedule is (docs/research/research-model-sync.md): sent 600 ms after the model changes while
+     the frame is loaded, its tab shown or not (hub/hub-live.js); a row the model no longer gives goes to 0; the BIM mode's
+     building comes in by type from its IFC (takeoff-model.js); the project's name is pinned at the first send.
    - TakeoffCraft's own toolbar is the ribbon's Takeoff tab; its PDF and DWG takeoff, counts and estimate are its own.
    Over http(s) only: ES modules and import maps. research: docs/research/research-takeoffcraft.md. */
 var TAKEOFF_CRAFT_APP={version:'0.13.0',dir:'takeoffcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',app:'World BIM Platform',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/takeoffcraft-app/0.13.0/index.html'};
-var A3D_TCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true};
+var A3D_TCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true,project:'',busy:null,again:0};
 
 /* ---- pure helpers (tests/unit/takeoffcraft-app.test.mjs) ---- */
 function takeoffCraftAppUrl(protocol,base){
@@ -65,6 +73,7 @@ function takeoffCraftAppQty(objs,project,made){
   for(i=0;i<(objs||[]).length;i++){
     o=objs[i];b=o&&o.bim;
     if(!b||!b.type)continue;
+    if(b.building===true)continue;   /* __acad3dV351: the BIM mode's building, drawn without sizes; its rows come from its IFC (takeoff-model.js) */
     t=b.type;m=null;
     try{m=meshOf(o);}catch(eM){m=null;}
     if(t==='wall'){
@@ -121,6 +130,7 @@ function takeoffCraftAppTheme(){
 function takeoffCraftAppLoad(){
   var D=A3D_TCA,url=takeoffCraftAppUrl(window.location&&window.location.protocol,bimLbBase());
   D.ready=false;D.st='loading';
+  D.project='';D.sent='';   /* __acad3dV351: a fresh frame; the project's own come back with its work (io/craft-docs.js) */
   try{if(!window.localStorage.getItem(TAKEOFF_CRAFT_APP.hw))window.localStorage.setItem(TAKEOFF_CRAFT_APP.hw,'off');}catch(eS){}
   takeoffCraftAppTheme();
   D.frame.onload=function(){
@@ -153,27 +163,73 @@ function takeoffCraftAppPress(sel){
   if(b){b.click();return true;}
   return false;
 }
-/* our model's quantities to TakeoffCraft: its own import of a quantities file, one Undo step there; the same keys update
-   the rows they made before. → the number of quantities sent */
-function takeoffCraftAppSend(){
-  var D=A3D_TCA,p=takeoffCraftAppTc(),q,ok;
-  if(!D.ready||!p){takeoffCraftAppStatus('Takeoff is not open yet.');return 0;}
-  q=takeoffCraftAppQty(A3D.objs,bimFileStem());
-  if(!q.items.length){takeoffCraftAppStatus('Our model has no walls, floors, roofs, columns, doors or windows to take off yet. PDF and DWG takeoff is on the Takeoff tab.');return 0;}
-  try{ok=p.importQuantities(q,q.project+'.quantities.json');}catch(eI){ok=false;}
-  if(!ok){takeoffCraftAppStatus('Takeoff did not take our quantities');return 0;}
-  D.sent=takeoffCraftAppSig(q);
-  takeoffCraftAppStatus('In Takeoff: '+q.items.length+' quantit'+(q.items.length===1?'y':'ies')+' from our model, linked: they update in place each time the model changes');
-  hubEmit('model.changed',{block:'takeoffcraft',what:'quantities sent',n:q.items.length});
-  return q.items.length;
+/* __acad3dV351: the rows TakeoffCraft holds now, read only (fixedqty.js findImported reads the same) */
+function takeoffCraftAppItems(p){
+  var s=null;
+  try{s=p&&p.model&&p.model.state;}catch(e){s=null;}
+  return s&&Array.isArray(s.items)?s.items:[];
 }
-/* the tab shown: the quantities sent again when the model changed since they were last sent */
+/* __acad3dV351: one sending, worked out once BIM's changes in flight are in the model (bimcraft-app.js) and the building is
+   read (takeoff-model.js): our quantities and the building's under the project's pinned name (D6), a 0 for each row this
+   project made that the model no longer gives (D2; the building's kept as they were when it could not be read), one file */
+function takeoffCraftAppFile(){
+  var w=bimCraftAppPending();
+  if(w)takeoffCraftAppStatus('Waiting for BIM\'s changes to reach the model...');
+  return Promise.resolve(w).then(function(){return bimTakeoffBuilding();}).then(function(bld){
+    var D=A3D_TCA,p=takeoffCraftAppTc(),project=bimTakeoffProject(D.project,bimFileStem()),q=takeoffCraftAppQty(A3D.objs,project),
+      own=q.items,real=own.concat(bld||[]),held=bimTakeoffHeld(takeoffCraftAppItems(p),TAKEOFF_CRAFT_APP.app,project),
+      zeros=bimTakeoffGone(held,real,bld===null?'mt:':''),m=bimTakeoffMerge([own,bld||[]],zeros,500);
+    q.items=m.items;
+    return {p:p,q:q,held:held,zeros:zeros,cut:m.cut,failed:bld===null,sig:takeoffCraftAppSig({project:project,items:real})};
+  });
+}
+/* our model's quantities to TakeoffCraft: its own import of a quantities file, one Undo step there; the same keys update
+   the rows they made before. Skipped when the model gives what was sent last and no row is to go to 0, so the estimator's
+   own edits there are never fought; always (Send quantities): sent even then. → a Promise of the number sent */
+function takeoffCraftAppPush(always){
+  var D=A3D_TCA,doc=A3D_DOCS.active,w0=takeoffCraftAppWin();
+  if(!D.ready||!takeoffCraftAppTc()){takeoffCraftAppStatus('Takeoff is not open yet.');return Promise.resolve(0);}
+  return takeoffCraftAppFile().then(function(f){
+    var p=f.p,q=f.q,ch,ok;
+    if(!D.ready||!p||takeoffCraftAppWin()!==w0||A3D_DOCS.active!==doc)return 0;   /* the frame or the project changed meanwhile: its own sync follows */
+    if(!always&&!f.zeros.length&&f.sig===D.sent)return 0;
+    if(!q.items.length){takeoffCraftAppStatus('Our model has no walls, floors, roofs, columns, doors or windows to take off yet. PDF and DWG takeoff is on the Takeoff tab.');return 0;}
+    ch=bimTakeoffChanges(f.held,q.items);
+    try{ok=p.importQuantities(q,q.project+'.quantities.json');}catch(eI){ok=false;}
+    if(!ok){
+      takeoffCraftAppStatus(takeoffCraftAppItems(p).length+ch.added>2000?'Takeoff is full: it holds at most 2000 rows. Remove some there, then send again.':'Takeoff did not take our quantities');
+      return 0;
+    }
+    D.sent=f.sig;D.project=q.project;
+    takeoffCraftAppStatus(bimTakeoffStatus(ch,f.cut)+(f.failed?'. The building could not be read: its rows are kept as they were':''));
+    hubEmit('model.changed',{block:'takeoffcraft',what:'quantities sent',n:q.items.length});
+    return q.items.length;
+  });
+}
+/* __acad3dV351: one sending at a time; one asked for meanwhile runs once it is done (a Send pressed meanwhile is sent even
+   when nothing changed) */
+function takeoffCraftAppQueue(always){
+  var D=A3D_TCA,run;
+  if(D.busy){D.again=Math.max(D.again,always?2:1);return D.busy;}
+  run=Promise.resolve().then(function(){return takeoffCraftAppPush(always);}).then(null,function(e){
+    console.warn('[Takeoff] our quantities could not be sent',e);
+    takeoffCraftAppStatus('Our quantities could not be sent to Takeoff: '+String(e&&e.message||e));
+    return 0;
+  }).then(function(n){
+    var a=D.again;
+    D.busy=null;D.again=0;
+    return a?takeoffCraftAppQueue(a===2):n;
+  });
+  D.busy=run;
+  return run;
+}
+/* Send quantities, and the test hook: sent now. → a Promise of the number sent */
+function takeoffCraftAppSend(){return takeoffCraftAppQueue(true);}
+/* the tab shown, the frame ready, the model changed (hub/hub-live.js): sent when the model gives something new */
 function takeoffCraftAppSyncIn(){
-  var D=A3D_TCA,q;
-  if(!D.auto||!D.ready)return false;
-  q=takeoffCraftAppQty(A3D.objs,bimFileStem());
-  if(!q.items.length||takeoffCraftAppSig(q)===D.sent)return false;
-  return takeoffCraftAppSend()>0;
+  var D=A3D_TCA;
+  if(!D.auto||!D.ready)return Promise.resolve(0);
+  return takeoffCraftAppQueue(false);
 }
 /* the rows TakeoffCraft has now, with their quantities and totals */
 function takeoffCraftAppRows(){
@@ -296,6 +352,6 @@ function takeoffCraftAppTab(t,was){
 function takeoffCraftAppCommand(){bimShellSetTab(A3D_TCA.open?(A3D_TCA.prev||'browser'):'takeoffcraft');}
 export {
   A3D_TCA, takeoffCraftAppAct, takeoffCraftAppCmd, takeoffCraftAppCommand, takeoffCraftAppLoad,
-  takeoffCraftAppModel, takeoffCraftAppPress, takeoffCraftAppRows, takeoffCraftAppSend, takeoffCraftAppTab,
-  takeoffCraftAppUrl
+  takeoffCraftAppModel, takeoffCraftAppPress, takeoffCraftAppRows, takeoffCraftAppSend, takeoffCraftAppSyncIn,
+  takeoffCraftAppTab, takeoffCraftAppUrl, takeoffCraftAppWin
 };

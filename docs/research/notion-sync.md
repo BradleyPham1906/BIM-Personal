@@ -302,5 +302,5 @@ Search Notion before creating anything, so nothing is made twice.
 
 ## Added 2026-12-09 (V351)
 
-- Internal Task DB: **V351 Takeoff follows the model**, page `431cbfcc3a3881b69fafe360367729f9` (In Progress; PR #203 open; waiting for the owner's decisions D1 to D6).
+- Internal Task DB: **V351 Takeoff follows the model**, page `431cbfcc3a3881b69fafe360367729f9` (In Progress; the owner's D1 to D6 all as recommended; built 2026-12-09, its scope as built under Built; PR #203 open, waiting for the owner's merge, then Completed).
 - Documentation DB: **V351: Takeoff follows the model, as a schedule does**, `docs/research/research-model-sync.md`, page `431cbfcc3a388139a148e1b1fa0d6384`.

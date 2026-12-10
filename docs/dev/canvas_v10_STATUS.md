@@ -17315,3 +17315,28 @@ V323 8 of 8, `npm test` 552 of 552.
   passed 2/2 with no console or page errors. One request at synthetic coordinates (0, 0) returned HTTP 200 with 104
   15-minute samples and 48 hourly samples. Notion was not synced: no authorized Notion connector was available.
 
+
+## Phase 351 (V351) - Takeoff follows the model, as a schedule does (2026-12-09)
+
+The owner, 2026-12-09: "if i draw something in BIM or update an item from BIM craft, the take off will update items
+also"; then D1 to D6 all as recommended: "As recommended. Oh, just do it." Research: `docs/research/research-model-sync.md`;
+spec and tasks: `docs/work-orders/v351/`. Claude built every task, the `[Cline]` ones included; the gate was not used.
+
+- `takeoff/takeoff-link.js` (new, pure, WO-01 to WO-08): the rows TakeoffCraft holds that our app made for this project
+  (its own `findImported` rule), a 0 for each the model no longer gives (D2: its import adds and updates, never removes,
+  so the estimator's rates stay), one file of at most 500 items with the zeros kept first, what a sending changed and its
+  status line, the project's name pinned and cleaned as TakeoffCraft keeps it (D6), its scripts' folder, and which bus
+  events mean the model changed.
+- `takeoff/takeoff-model.js` (new, C-10): the BIM mode's building, drawn without sizes, comes in from its IFC through
+  TakeoffCraft's own model-takeoff library (`readModel`, `groupRows` by type (D1), `quantityItems` in metric (D3)),
+  imported in its frame's realm; kept with the building's text, never its revision. WO-09: `takeoffCraftAppQty` skips
+  the building's display solids, so no more "Walls, 0 mm" rows.
+- `takeoff/takeoffcraft-app.js` (C-11): one queued sending at a time; skipped when nothing is new and no row goes to 0;
+  Send quantities always sends; a sending waits for BIM's apply in flight (`bimCraftAppPending`, C-12) and is dropped when
+  the frame or the project changed meanwhile.
+- `hub/hub-live.js` (new, C-13, D4 and D5): Takeoff's and Detail's syncs run 600 ms after the last `model.changed` or
+  `building.changed`, their tabs shown or not, only while their frames hold this project's work (`bimCraftDocLive`,
+  `io/craft-docs.js`, C-14, with the pinned name kept in Takeoff's links).
+- Checks: `tests/e2e/bim_phase351_sync_check.mjs` 15 of 15 (Chromium 158): walls in Takeoff 659 ms after they were drawn,
+  the sample building's rows by type 1080 ms after the apply, a steel W8x31 column in Detail with its tab not shown, no
+  console errors. `tests/unit/takeoff-link.test.mjs` 26 cases; `npm test` 682 of 682; `npm run check` passed.

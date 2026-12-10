@@ -27,6 +27,13 @@ without sizes (measured, e01). The plan: TakeoffCraft's own model-takeoff librar
 type from the file's quantity sets), vanished rows go to 0, the project name is pinned, Takeoff and Detail hear the bus.
 Waiting for the owner's decisions D1 to D6; then Claude's C-00, Cline's WO-01 to WO-09, Claude's C-10 to C-16.
 
+2026-12-09: V351 complete. The owner: D1 to D6 all as recommended, "Oh, just do it", so Claude built every task. Takeoff
+and Detail follow the model while their frames are loaded (`hub/hub-live.js`: 600 ms after the last change, their tabs
+shown or not, only into this project's work); the BIM mode's building comes into Takeoff by type from its IFC through
+TakeoffCraft's own library (`takeoff/takeoff-model.js`); rows the model no longer gives go to 0; the project's name is
+pinned and saved with the project. Checks: the browser check 15 of 15 (walls in Takeoff 659 ms after they were drawn,
+the sample building's rows 1080 ms after the apply), 682/682 unit tests, `npm run check`. PR #203.
+
 ## Repository restructure (2026-11-07)
 
 The engine's 196 files are ES modules (imports and exports written by `tools/engine_modules.cjs`);

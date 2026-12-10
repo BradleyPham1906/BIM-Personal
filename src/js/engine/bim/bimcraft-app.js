@@ -25,7 +25,7 @@ import { hubEmit } from '../hub/hub.js';
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
 var BIM_CRAFT_APP={version:'0.13.0',dir:'bimcraft-app/0.13.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.13.0/index.html'};
-var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null,applying:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
 /* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
@@ -190,7 +190,7 @@ function bimCraftAppBring(){
   bimCraftAppWatch();
   var got=new Promise(function(res,rej){D.catching={res:res,rej:rej};setTimeout(function(){if(D.catching){D.catching=null;rej(new Error('the BIM model was not saved'));}},60000);});
   btn.click();
-  return got.then(function(F){
+  var run=got.then(function(F){
     /* __acad3dV311: the BIM model becomes the project's building (bim/bim-model.js), one step of the app's Undo */
     var stem=String(F.name).replace(/\.ifc$/i,'').replace(/ \(edited\)$/,'');
     bimCraftAppStatus('Applying '+F.name+' to our model...');
@@ -198,7 +198,12 @@ function bimCraftAppBring(){
       D.rev=A3D.bimModel?A3D.bimModel.rev:null;   /* __acad3dV315: what BIM shows is the building now */
       a3dToast('The building in our model: '+n+' elements');bimCraftAppStatus('In our model: '+n+' elements from '+F.name);return n;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('It could not be applied: '+s);console.warn('[BIM] BIM mode: apply',e);return null;});
+  D.applying=run;   /* __acad3dV351: Takeoff waits for it (bimCraftAppPending) */
+  run.then(function(){if(A3D_BCA.applying===run)A3D_BCA.applying=null;});
+  return run;
 }
+/* __acad3dV351: BIM's changes on their way to the building (bimCraftAppBring), or null: Takeoff sends once they are in */
+function bimCraftAppPending(){return A3D_BCA.applying||null;}
 /* V310: one slim bar, the app's own (the owner: "make it our own ... unify"): the mode's name, its two moves between the
    models, its status, BimCraft's Help and Settings, Back */
 function bimCraftAppHtml(web){
@@ -376,6 +381,6 @@ function bimCraftAppPanelsOff(){
 
 export {
   A3D_BCA, BIM_CRAFT_APP, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppIfcText,
-  bimCraftAppLoad, bimCraftAppPalette, bimCraftAppPress, bimCraftAppPut, bimCraftAppSend, bimCraftAppTab,
-  bimIfcExport
+  bimCraftAppLoad, bimCraftAppPalette, bimCraftAppPending, bimCraftAppPress, bimCraftAppPut, bimCraftAppSend,
+  bimCraftAppTab, bimIfcExport
 };
