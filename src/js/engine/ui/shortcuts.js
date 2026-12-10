@@ -20,6 +20,7 @@ import {
 } from './discipline-tabs.js';
 import { BIM_ACT_CMD, BIM_ACT_DESC, bimCmdCatalog, bimCmdUsage } from '../commands/command-catalogue.js';
 import { A3DR_PIN_ICON, bimDockLabelsOn, bimSetDockLabels } from './dock-tooltips.js';
+import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
 
   /* ---- __acad3dV85: the shortcut registry ----
 
@@ -299,6 +300,11 @@ import { A3DR_PIN_ICON, bimDockLabelsOn, bimSetDockLabels } from './dock-tooltip
         '<div class="a3d-rusep"></div>'+
         '<button class="a3d-ruitem'+(light?'':' on')+'" data-a3druitem="appear:dark">Dark interface</button>'+
         '<button class="a3d-ruitem'+(light?' on':'')+'" data-a3druitem="appear:light">Light interface</button>'+
+        '<div class="a3d-rusep"></div>'+   /* __acad3dV225: OpenBridge's palettes */
+        '<button class="a3d-ruitem'+(A3D_OB.mode==='day'?' on':'')+'" data-a3druitem="appear:obday">OpenBridge day</button>'+
+        '<button class="a3d-ruitem'+(A3D_OB.mode==='dusk'?' on':'')+'" data-a3druitem="appear:obdusk">OpenBridge dusk</button>'+
+        '<button class="a3d-ruitem'+(A3D_OB.mode==='night'?' on':'')+'" data-a3druitem="appear:obnight">OpenBridge night</button>'+
+        (A3D_OB.mode?'<div class="a3d-ruhd" data-obsum>'+bimObSummary()+'</div>':'')+
         '<div class="a3d-rusep"></div>'+   /* __acad3dV129 */
         '<button class="a3d-ruitem'+(bimDockLabelsOn()?' on':'')+'" data-a3druitem="appear:docknames">Tool names on the dock</button>'+
         '<button class="a3d-ruitem'+(bimDockLabelsOn()?'':' on')+'" data-a3druitem="appear:dockicons">Icons only</button>';
@@ -418,8 +424,11 @@ import { A3DR_PIN_ICON, bimDockLabelsOn, bimSetDockLabels } from './dock-tooltip
         A3D.presentMode=(key==='presentation');
         bimSyncPresentPill();
         refreshProps();paint();saveSoon();
+      }else if(key==='obday'||key==='obdusk'||key==='obnight'){
+        bimObApply(key.slice(2));   /* __acad3dV225 */
       }else{
         var light=(key==='light');
+        bimObApply(null);   /* __acad3dV225: the app's own light or dark, OpenBridge's palette off */
         document.body.classList.toggle('light-theme',light);
         bimThemeStore(light);   /* __acad3dV121b: under the app's own name, and read back at every start */
         paint();
