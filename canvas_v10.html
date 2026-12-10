@@ -1531,6 +1531,22 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-fac-two{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
 .a3d-fac-two canvas{max-width:100%;border:1px solid #3a4048;border-radius:3px;cursor:crosshair;touch-action:none}
 .a3d-fac-not{color:#ffcc33}
+.a3d-pg{max-width:min(96vw,600px)}
+.a3d-pg canvas{width:100%;height:auto;border:1px solid #3a4048;border-radius:3px;touch-action:none;background:#fff}
+.a3d-pg-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.a3d-pg-tabs button.on{background:#2f5d86;color:#fff}
+.a3d-pg-mx{overflow:auto;max-height:50vh}
+.a3d-pg-mx table{border-collapse:collapse;font-size:12px}
+.a3d-pg-mx th{color:#9aa4ae;font-weight:400;padding:2px 4px}
+.a3d-pg-mx th.l{text-align:left;white-space:nowrap}
+.a3d-pg-mx td{padding:1px;border:1px solid #2a3038}
+.a3d-pg-mx td.x{background:#2a3038}
+.a3d-pg-mx td.s1{background:#2f5d86}.a3d-pg-mx td.s2{background:#3d6a5a}.a3d-pg-mx td.s3{background:#4a4f56}
+.a3d-pg-mx td.sg{outline:1px dashed #ffcc33}
+.a3d-pg-mx select{min-height:22px;padding:0 2px}
+.a3d-pg-sg{margin:4px 0;font-size:12px}
+.a3d-pg-file input{max-width:180px}
+.a3d-pg input,.a3d-pg select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
 .a3d-wind input{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
 /* __acad3dV203: Walk's bar, hint and joystick on the view (walk/walk-controls.js). Shown only while walking. */
 .a3d-walkbar,.a3d-walkhint,.a3d-walkjoy{display:none}
@@ -2512,6 +2528,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['RENDER',['RENDERED','REALISTIC','VISUALSTYLE','DAYLIGHT'],'render','The model rendered in daylight: materials, the sun and the sky, soft shadows; again for the shaded view'],   /* __acad3dV194 */
     ['EXPLODEVIEW',['STOREYSAPART','EXPLODESTOREYS'],'explodeview','The storeys pulled apart upward so each floor can be seen; a slider sets how far. Display only: nothing moves'],   /* __acad3dV275 */
     ['HEADSET',['CARDBOARD','STEREO','VRVIEW'],'headset','The rendered view for a phone in a cardboard viewer: two eyes on the lenses, turned by the head; again to stop'],   /* __acad3dV274 */
+    ['BUBBLES',['BUBBLEDIAGRAM','ADJACENCY','PROGRAMME','PROGRAM'],'bubbles','The programme as a bubble diagram, its adjacency matrix and links suggested from parameters; CSV in, SVG out'],   /* __acad3dV234 */
     ['WIND',['WINDFLOW','WINDLBM','CFD'],'wind','Wind around the buildings, qualitative: BimCraft\'s lattice Boltzmann solver, a speed plane at 1.5 m over the plan'],   /* __acad3dV221 */
     ['FACADE',['FACADEPHOTO','RECTIFY','PHOTOWALL'],'facade','Your photo rectified onto a wall of the selection: matching points clicked on both, its error from check points'],   /* __acad3dV192 */
     ['FIELD',['FIELDWORK','BEARINGS','RESECT','FIELDSTEPS'],'field','Field: where you stand from compass bearings to points of the model, and the field\'s steps in order, with photos'],   /* __acad3dV224 */
@@ -16395,6 +16412,198 @@ function bimIsoWindows(p, windows, segs, samples) {
      building-level links, containment in a building outline, and a deterministic force simulation (the d3-force model
      in our own code). Each function is a work order, added below as it is built; none uses another file's names. */
 
+  /* WO-01: one node per copy of each programme item, sorted by id; the radius from the area; saved, pinned or on the
+     phyllotaxis spiral round its building's centre */
+  function bimPgNodes(items,opts){
+    var o=opts||{},sc=o.scale>0?o.scale:1,N=[],i,c,k,it,a,A0,A1,ok2=function(p){return p&&typeof p[0]==='number'&&typeof p[1]==='number'&&isFinite(p[0])&&isFinite(p[1]);};
+    for(i=0;i<(items||[]).length;i++){
+      it=items[i];
+      if(!it||typeof it.id!=='string'||!it.id)continue;
+      A0=typeof it.areaMin==='number'&&isFinite(it.areaMin);A1=typeof it.areaMax==='number'&&isFinite(it.areaMax);
+      a=A0&&A1?(it.areaMin+it.areaMax)/2:A0?it.areaMin:A1?it.areaMax:10;
+      if(!(a>0))a=10;
+      c=Math.floor(+it.count);
+      if(c>1){for(k=1;k<=c;k++)N.push({id:it.id+'#'+k,item:it.id,building:typeof it.building==='string'?it.building:'',area:a});}
+      else N.push({id:it.id,item:it.id,building:typeof it.building==='string'?it.building:'',area:a});
+    }
+    N.sort(function(p,q){return p.id<q.id?-1:p.id>q.id?1:0;});
+    var m=0,seen={},ang=Math.PI*(3-Math.sqrt(5)),r6=function(v){return Math.round(v*1e6)/1e6;};
+    for(i=0;i<N.length;i++){N[i].r=Math.sqrt(N[i].area/Math.PI)*sc;m+=N[i].r;}
+    m=N.length?m/N.length:1;
+    for(i=0;i<N.length;i++){
+      var n=N[i],j=seen[n.building]||0,C=o.centers&&ok2(o.centers[n.building])?o.centers[n.building]:[0,0],s,p;
+      seen[n.building]=j+1;
+      s=m*Math.sqrt(0.5+j);
+      n.x=r6(C[0]+s*Math.cos(j*ang));n.y=r6(C[1]+s*Math.sin(j*ang));
+      if(o.saved&&ok2(o.saved[n.id])){n.x=o.saved[n.id][0];n.y=o.saved[n.id][1];}
+      n.vx=0;n.vy=0;n.fx=null;n.fy=null;
+      p=o.pins&&o.pins[n.id];
+      if(ok2(p)){n.fx=p[0];n.fy=p[1];n.x=p[0];n.y=p[1];}
+    }
+    return N.map(function(n){return {id:n.id,item:n.item,building:n.building,area:n.area,r:n.r,x:n.x,y:n.y,vx:n.vx,vy:n.vy,fx:n.fx,fy:n.fy};});
+  }
+
+  /* WO-02: Gower's weighted similarity of two rooms' parameters; null when no key counts */
+  function bimPgGower(a,b,weights,ranges){
+    var k,w,s=0,W=0,R,fin=function(v){return typeof v==='number'&&isFinite(v);};
+    if(!a||!b)return null;
+    for(k in weights){
+      if(!weights.hasOwnProperty(k))continue;
+      w=weights[k];
+      if(!(typeof w==='number'&&w>0)||!fin(a[k])||!fin(b[k]))continue;
+      R=ranges&&ranges[k];
+      s+=R>0?w*(1-Math.abs(a[k]-b[k])/R):w;W+=w;
+    }
+    return W>0?s/W:null;
+  }
+
+  /* WO-03: suggested links from weighted parameters: each room's top k above the floor, then a maximum spanning tree */
+  function bimPgParamLinks(items,weights,opts){
+    var o=opts||{},K=o.k>0?o.k:2,floor=typeof o.floor==='number'?o.floor:0.7,bands=o.bands||[0.9,0.8],R=[],rg={},i,j,k,P=[],keep={},par={},per={};
+    for(i=0;i<(items||[]).length;i++){
+      var it=items[i],has=false;
+      if(!it||typeof it.id!=='string'||!it.id||!it.params)continue;
+      for(k in it.params)if(it.params.hasOwnProperty(k)){has=true;break;}
+      if(has)R.push(it);
+    }
+    R.sort(function(p,q){return p.id<q.id?-1:p.id>q.id?1:0;});
+    for(k in weights){
+      if(!weights.hasOwnProperty(k))continue;
+      var lo=Infinity,hi=-Infinity;
+      for(i=0;i<R.length;i++){var v=R[i].params[k];if(typeof v==='number'&&isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
+      rg[k]=hi>lo?hi-lo:0;
+    }
+    for(i=0;i<R.length;i++)for(j=i+1;j<R.length;j++){
+      var S=bimPgGower(R[i].params,R[j].params,weights,rg);
+      if(S!==null)P.push({a:R[i].id,b:R[j].id,S:S,key:R[i].id+'|'+R[j].id});
+    }
+    P.sort(function(p,q){return q.S-p.S||(p.key<q.key?-1:p.key>q.key?1:0);});
+    for(i=0;i<P.length;i++){
+      if(P[i].S<floor)continue;
+      [P[i].a,P[i].b].forEach(function(id){per[id]=per[id]||0;if(per[id]<K){per[id]++;keep[P[i].key]=P[i];}});
+    }
+    function find(x){while(par[x]!==undefined&&par[x]!==x)x=par[x];return x;}
+    for(i=0;i<P.length;i++){
+      var ra=find(P[i].a),rb=find(P[i].b);
+      if(ra!==rb){par[ra]=rb;par[rb]=par[rb]===undefined?rb:par[rb];keep[P[i].key]=P[i];}
+    }
+    return Object.keys(keep).sort().map(function(key){
+      var p=keep[key];
+      return {a:p.a,b:p.b,kind:'desired',rel:'next',nearM:15,strength:p.S>=bands[0]?1:p.S>=bands[1]?2:3,reason:'similar parameters '+p.S.toFixed(2),status:'suggested'};
+    });
+  }
+
+  /* WO-04: building-level links: one per pair of different buildings, the strongest strength met and the count */
+  function bimPgCollapse(relations,buildingOf){
+    var M={},i,r,A,B,t,key,s;
+    for(i=0;i<(relations||[]).length;i++){
+      r=relations[i];
+      if(!r||r.status==='rejected')continue;
+      A=buildingOf&&buildingOf[r.a];B=buildingOf&&buildingOf[r.b];
+      if(typeof A!=='string'||typeof B!=='string'||!A||!B||A===B)continue;
+      if(B<A){t=A;A=B;B=t;}
+      key=A+'|'+B;s=typeof r.strength==='number'?r.strength:2;
+      if(!M[key])M[key]={a:A,b:B,strength:s,count:0};
+      M[key].strength=Math.min(M[key].strength,s);M[key].count++;
+    }
+    return Object.keys(M).sort().map(function(k){return M[k];});
+  }
+
+  /* WO-05: p kept inside poly, at least r in from its edges (either winding) */
+  function bimPgContain(p,r,poly){
+    var n=poly?poly.length:0,i,j,inside=false,a,b,dx,dy,L,t,qx,qy,d,best=Infinity,bi=-1,bq=null,area=0,nx,ny,far=true;
+    if(n<3)return [p[0],p[1]];
+    for(i=0,j=n-1;i<n;j=i++){
+      a=poly[j];b=poly[i];
+      if(((b[1]>p[1])!==(a[1]>p[1]))&&(p[0]<(a[0]-b[0])*(p[1]-b[1])/(a[1]-b[1])+b[0]))inside=!inside;
+      area+=(a[0]-b[0])*(a[1]+b[1]);
+    }
+    for(i=0,j=n-1;i<n;j=i++){
+      a=poly[j];b=poly[i];dx=b[0]-a[0];dy=b[1]-a[1];L=dx*dx+dy*dy;
+      if(Math.sqrt(L)<1e-9)continue;
+      t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L));
+      qx=a[0]+t*dx;qy=a[1]+t*dy;d=Math.hypot(p[0]-qx,p[1]-qy);
+      if(d<r)far=false;
+      if(d<best){best=d;bi=i;bq=[qx,qy,dx,dy];}
+    }
+    if(inside&&far)return [p[0],p[1]];
+    if(bi<0)return [p[0],p[1]];
+    L=Math.hypot(bq[2],bq[3]);
+    if(area>0){nx=-bq[3]/L;ny=bq[2]/L;}else{nx=bq[3]/L;ny=-bq[2]/L;}
+    return [bq[0]+nx*r,bq[1]+ny*r];
+  }
+
+  /* WO-06: one step of the force simulation (the d3-force model): links, repulsion, the pull to the building, collision,
+     then pins and containment. A new sim; nothing given is changed */
+  function bimPgTick(sim){
+    var O=sim.opts||{},num=function(v,d){return typeof v==='number'&&isFinite(v)?v:d;};
+    var charge=num(O.charge,-5),gap=num(O.gap,0.5),pull=num(O.pull,0.05),decay=num(O.decay,0.0228),keep=num(O.keep,0.6);
+    var alpha=sim.alpha*(1-decay),N=sim.nodes.map(function(n){var c={},k;for(k in n)if(n.hasOwnProperty(k))c[k]=n[k];return c;});
+    var by={},deg={},i,j,a,b,dx,dy,l,s,w,bias,L=[],P=sim.parents||{},S={1:1,2:0.5,3:0.25};
+    for(i=0;i<N.length;i++)by[N[i].id]=N[i];
+    for(i=0;i<(sim.links||[]).length;i++){
+      var lk=sim.links[i];
+      if(lk&&by[lk.a]&&by[lk.b]&&lk.a!==lk.b){L.push({lk:lk,i:i});deg[lk.a]=(deg[lk.a]||0)+1;deg[lk.b]=(deg[lk.b]||0)+1;}
+    }
+    for(j=0;j<L.length;j++){
+      a=by[L[j].lk.a];b=by[L[j].lk.b];
+      dx=(b.x+b.vx)-(a.x+a.vx);dy=(b.y+b.vy)-(a.y+a.vy);
+      if(dx===0&&dy===0){dx=1e-6*(L[j].i+1);dy=0;}
+      l=Math.sqrt(dx*dx+dy*dy);
+      s=(S.hasOwnProperty(L[j].lk.strength)?S[L[j].lk.strength]:0.5)/Math.min(deg[a.id],deg[b.id]);
+      w=(l-(a.r+b.r+gap))/l*alpha*s;
+      bias=deg[a.id]/(deg[a.id]+deg[b.id]);
+      b.vx-=dx*w*bias;b.vy-=dy*w*bias;a.vx+=dx*w*(1-bias);a.vy+=dy*w*(1-bias);
+    }
+    if(charge)for(i=0;i<N.length;i++)for(j=0;j<N.length;j++){
+      if(i===j)continue;
+      a=N[i];b=N[j];dx=b.x-a.x;dy=b.y-a.y;
+      if(dx===0&&dy===0){dx=1e-6*(j-i);dy=0;}
+      l=Math.max(1,dx*dx+dy*dy);
+      a.vx+=dx*charge*alpha/l;a.vy+=dy*charge*alpha/l;
+    }
+    function centre(q){
+      var k,cx=0,cy=0;
+      if(q.poly){for(k=0;k<q.poly.length;k++){cx+=q.poly[k][0];cy+=q.poly[k][1];}return [cx/q.poly.length,cy/q.poly.length];}
+      return [q.cx,q.cy];
+    }
+    for(i=0;i<N.length;i++){
+      a=N[i];
+      if(!P.hasOwnProperty(a.building)||!P[a.building])continue;
+      var c=centre(P[a.building]);
+      a.vx+=(c[0]-a.x)*pull*alpha;a.vy+=(c[1]-a.y)*pull*alpha;
+    }
+    for(i=0;i<N.length;i++)for(j=i+1;j<N.length;j++){
+      a=N[i];b=N[j];
+      dx=(b.x+b.vx)-(a.x+a.vx);dy=(b.y+b.vy)-(a.y+a.vy);
+      if(dx===0&&dy===0){dx=1e-6*(j-i);dy=0;}
+      l=Math.sqrt(dx*dx+dy*dy);
+      if(l>=a.r+b.r)continue;
+      var ov=(a.r+b.r-l)/l,rr=a.r*a.r+b.r*b.r,f=rr>0?b.r*b.r/rr:0.5;
+      a.vx-=dx*ov*f;a.vy-=dy*ov*f;b.vx+=dx*ov*(1-f);b.vy+=dy*ov*(1-f);
+    }
+    for(i=0;i<N.length;i++){
+      a=N[i];
+      if(a.fx!==null&&a.fx!==undefined){a.x=a.fx;a.y=a.fy;a.vx=0;a.vy=0;continue;}
+      a.vx*=keep;a.vy*=keep;a.x+=a.vx;a.y+=a.vy;
+      var q=P.hasOwnProperty(a.building)?P[a.building]:null,moved=false;
+      if(q&&q.poly){var cp=bimPgContain([a.x,a.y],a.r,q.poly);moved=cp[0]!==a.x||cp[1]!==a.y;a.x=cp[0];a.y=cp[1];}
+      else if(q&&typeof q.R==='number'){
+        var lim=Math.max(0,q.R-a.r),ex=a.x-q.cx,ey=a.y-q.cy,e=Math.sqrt(ex*ex+ey*ey);
+        if(e>lim){moved=true;if(e>0){a.x=q.cx+ex/e*lim;a.y=q.cy+ey/e*lim;}else{a.x=q.cx;a.y=q.cy;}}
+      }
+      if(moved){a.vx=0;a.vy=0;}
+    }
+    return {nodes:N,links:sim.links,parents:sim.parents,opts:sim.opts,alpha:alpha};
+  }
+
+  /* WO-07: tick until alpha is under its minimum or the limit */
+  function bimPgSettle(sim,max){
+    var M=max>0?Math.floor(max):300,min=sim.opts&&typeof sim.opts.alphaMin==='number'?sim.opts.alphaMin:0.001,t=0;
+    while(t<M&&sim.alpha>=min){sim=bimPgTick(sim);t++;}
+    return {sim:sim,ticks:t,settled:sim.alpha<min};
+  }
+
 
   /* ================= __acad3dV235: Graph analysis and user paths, the pure part =================
      docs/research/research-program-to-plan.md, its anthropocity-features.md and algorithms.md, and
@@ -16663,6 +16872,415 @@ function bimPlScore(rects, items, relations, corridorArea, floorArea) {
   return { fill: floorArea > 0 ? total / floorArea : null, corridorShare: floorArea > 0 ? corridorArea / floorArea : null, deviation: deviation,
     worst: worst, required: required, met: met, adjacency: required ? met / required : null, forbidden: forbidden };
 }
+
+  /* ================= __acad3dV234 WO-08: the programme in and out, pure =================
+     docs/work-orders/v234/SPEC.md. A programme sheet read from CSV (RFC 4180: fields in double quotes may hold commas,
+     line breaks and doubled quotes; lines end in CRLF or LF), its rows as programme items, and the bubble diagram
+     written as SVG. None uses another file's names. */
+  /* RFC 4180's grammar: rows of fields; a blank last line is not a row */
+  function bimPgCsv(text){
+    var s=String(text||''),R=[],row=[],f='',i=0,c,q=false,n=s.length;
+    if(s.charCodeAt(0)===0xfeff)i=1;
+    for(;i<n;i++){
+      c=s.charAt(i);
+      if(q){
+        if(c==='"'){if(s.charAt(i+1)==='"'){f+='"';i++;}else q=false;}
+        else f+=c;
+        continue;
+      }
+      if(c==='"'&&f==='')q=true;
+      else if(c===','){row.push(f);f='';}
+      else if(c==='\r'||c==='\n'){
+        if(c==='\r'&&s.charAt(i+1)==='\n')i++;
+        row.push(f);f='';R.push(row);row=[];
+      }
+      else f+=c;
+    }
+    if(f!==''||row.length){row.push(f);R.push(row);}
+    return R.filter(function(r){return !(r.length===1&&r[0]==='');});
+  }
+  /* a sheet's rows as programme items: a header row names the columns (use or name, count, area, area min, area max,
+     group, building, rationale); any other column whose values are numbers is a parameter. {items, skipped, params} */
+  function bimPgCsvItems(rows){
+    var H,i,j,k,v,it,col={},out=[],skipped=[],params={},num=function(x){var t=String(x).replace(/^\s+|\s+$/g,'');return t!==''&&isFinite(+t)?+t:null;};
+    if(!rows||rows.length<1)return {items:[],skipped:[],params:[]};
+    H=rows[0].map(function(h){return String(h).toLowerCase().replace(/[^a-z0-9]+/g,'');});
+    for(j=0;j<H.length;j++){
+      k=H[j];
+      if(k==='use'||k==='name'||k==='room'||k==='space')col.use=col.use===undefined?j:col.use;
+      else if(k==='count'||k==='number'||k==='qty'||k==='quantity')col.count=j;
+      else if(k==='area'||k==='aream2')col.area=j;
+      else if(k==='areamin'||k==='minarea'||k==='minimumarea')col.areaMin=j;
+      else if(k==='areamax'||k==='maxarea'||k==='maximumarea')col.areaMax=j;
+      else if(k==='group'||k==='department'||k==='zone')col.group=j;
+      else if(k==='building')col.building=j;
+      else if(k==='rationale'||k==='notes'||k==='note')col.rationale=j;
+      else if(k)params[j]=String(rows[0][j]).replace(/^\s+|\s+$/g,'');
+    }
+    if(col.use===undefined)return {items:[],skipped:[{row:1,why:'no column names the use (use, name, room or space)'}],params:[]};
+    for(i=1;i<rows.length;i++){
+      v=String(rows[i][col.use]||'').replace(/\s+/g,' ').replace(/^ | $/g,'').slice(0,60);
+      if(!v){skipped.push({row:i+1,why:'no use'});continue;}
+      it={use:v,count:col.count!==undefined&&num(rows[i][col.count])>=1?Math.floor(num(rows[i][col.count])):1,areaMin:null,areaMax:null,params:{}};
+      if(col.area!==undefined&&num(rows[i][col.area])!==null)it.areaMin=it.areaMax=num(rows[i][col.area]);
+      if(col.areaMin!==undefined&&num(rows[i][col.areaMin])!==null)it.areaMin=num(rows[i][col.areaMin]);
+      if(col.areaMax!==undefined&&num(rows[i][col.areaMax])!==null)it.areaMax=num(rows[i][col.areaMax]);
+      if(col.group!==undefined)it.group=String(rows[i][col.group]||'').replace(/^\s+|\s+$/g,'');
+      if(col.building!==undefined)it.building=String(rows[i][col.building]||'').replace(/^\s+|\s+$/g,'');
+      if(col.rationale!==undefined)it.rationale=String(rows[i][col.rationale]||'').slice(0,200);
+      for(k in params)if(params.hasOwnProperty(k)&&num(rows[i][k])!==null)it.params[params[k]]=num(rows[i][k]);
+      out.push(it);
+    }
+    return {items:out,skipped:skipped,params:Object.keys(params).map(function(x){return params[x];})};
+  }
+  function bimPgXml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  /* the diagram as SVG, in metres scaled to px: d = {parents: [{name, cx, cy, R}], links: [{a: [x, y], b: [x, y],
+     strength, suggested}], nodes: [{label, x, y, r, fill, pinned}]}; y down as the plan's z */
+  function bimPgSvg(d,px){
+    var P=d.parents||[],L=d.links||[],N=d.nodes||[],lo=[Infinity,Infinity],hi=[-Infinity,-Infinity],i,s=px>0?px:10,h,W,H,X,Y,o=[];
+    function grow(x,y,r){lo[0]=Math.min(lo[0],x-r);lo[1]=Math.min(lo[1],y-r);hi[0]=Math.max(hi[0],x+r);hi[1]=Math.max(hi[1],y+r);}
+    for(i=0;i<P.length;i++)grow(P[i].cx,P[i].cy,P[i].R);
+    for(i=0;i<N.length;i++)grow(N[i].x,N[i].y,N[i].r);
+    if(!isFinite(lo[0])){lo=[0,0];hi=[1,1];}
+    lo[0]-=2;lo[1]-=2;hi[0]+=2;hi[1]+=2;
+    W=Math.round((hi[0]-lo[0])*s);H=Math.round((hi[1]-lo[1])*s);
+    X=function(x){return ((x-lo[0])*s).toFixed(1);};Y=function(y){return ((y-lo[1])*s).toFixed(1);};
+    o.push('<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="sans-serif">');
+    o.push('<rect width="'+W+'" height="'+H+'" fill="#ffffff"/>');
+    for(i=0;i<P.length;i++)o.push('<circle cx="'+X(P[i].cx)+'" cy="'+Y(P[i].cy)+'" r="'+(P[i].R*s).toFixed(1)+'" fill="none" stroke="#8a96a3" stroke-dasharray="6 4"/>'+
+      '<text x="'+X(P[i].cx)+'" y="'+((P[i].cy-P[i].R-lo[1])*s-4).toFixed(1)+'" text-anchor="middle" font-size="13" fill="#3a4550">'+bimPgXml(P[i].name)+'</text>');
+    for(i=0;i<L.length;i++)o.push('<line x1="'+X(L[i].a[0])+'" y1="'+Y(L[i].a[1])+'" x2="'+X(L[i].b[0])+'" y2="'+Y(L[i].b[1])+'" stroke="#4a6378" stroke-width="'+({1:4,2:2.5,3:1.2}[L[i].strength]||2)+'"'+
+      (L[i].suggested?' stroke-dasharray="5 4"':'')+'/>'+(L[i].label?'<text x="'+(((L[i].a[0]+L[i].b[0])/2-lo[0])*s).toFixed(1)+'" y="'+(((L[i].a[1]+L[i].b[1])/2-lo[1])*s-3).toFixed(1)+'" font-size="11" text-anchor="middle">'+bimPgXml(L[i].label)+'</text>':''));
+    for(i=0;i<N.length;i++)o.push('<circle cx="'+X(N[i].x)+'" cy="'+Y(N[i].y)+'" r="'+(N[i].r*s).toFixed(1)+'" fill="'+bimPgXml(N[i].fill||'#cfe0ef')+'" stroke="'+(N[i].pinned?'#1d2a36':'#5d7389')+'" stroke-width="'+(N[i].pinned?2:1)+'"/>'+
+      '<text x="'+X(N[i].x)+'" y="'+(((N[i].y-lo[1])*s)+4).toFixed(1)+'" text-anchor="middle" font-size="11" fill="#1d2a36">'+bimPgXml(N[i].label)+'</text>');
+    o.push('</svg>');
+    h=o.join('\n');
+    return h;
+  }
+  /* ================= __acad3dV234 WO-08: the Programme workspace =================
+     docs/work-orders/v234/SPEC.md. Every building's programme (V179's records, kept where they were) as a bubble
+     diagram: rooms as bubbles sized by area inside their building's circle, links thicker when stronger, the force
+     simulation (program-graph.js) run on animation frames; a bubble dragged is pinned, double-clicked unpinned; the
+     layout kept with the project and undone with it (each building's progGraph: positions, pins, weights). Beside it the
+     adjacency matrix (strength 1 to 3, edits live), "Close all" for links between buildings, links suggested from
+     weighted parameters (approved or rejected one by one), a programme sheet read from CSV, and the diagram written as
+     SVG. A node is building id / use; a copy is use #n; a relation joins the first copies of its two uses. */
+  var BIM_PG_COLS=['#cfe0ef','#f3d9b1','#d4ead0','#ecd0e3','#e8e4c4','#d0e6e6','#e2d6f0','#f0d4cc'];
+  var A3D_PG={open:false,wired:false,tab:'diagram',sim:null,raf:0,ticks:0,close:false,drag:null,view:null,last:null};
+  function bimPgGraphOf(b){
+    if(!b.progGraph||typeof b.progGraph!=='object')b.progGraph={pos:{},pins:{},weights:{}};
+    ['pos','pins','weights'].forEach(function(k){if(!b.progGraph[k]||typeof b.progGraph[k]!=='object')b.progGraph[k]={};});
+    return b.progGraph;
+  }
+  function bimPgColour(g){var h=0,i;g=String(g||'');for(i=0;i<g.length;i++)h=(h*31+g.charCodeAt(i))>>>0;return g?BIM_PG_COLS[h%BIM_PG_COLS.length]:BIM_PG_COLS[0];}
+  /* every building's programme as one model: items, relations, the buildings' circles */
+  /* a use's building: the one its Building field names, a building of its own when it names one not in the model,
+     else the building whose programme it is */
+  function bimPgModel(){
+    var B=bimEnsureBuildings(),items=[],rels=[],parents={},centers={},saved={},pins={},names={},meta={},tot={},order=[],byName={},x=0,i,j,b,P,G,R,k,g;
+    for(i=0;i<B.length;i++)byName[String(B[i].name||'').toLowerCase()]=B[i].id;
+    for(i=0;i<B.length;i++){
+      b=B[i];P=bimIntProgOf(b);G=b.progGraph||{};
+      for(j=0;j<P.items.length;j++){
+        var it=P.items[j],a=it.areaMin!==null&&it.areaMax!==null?(it.areaMin+it.areaMax)/2:it.areaMin!==null?it.areaMin:it.areaMax!==null?it.areaMax:10;
+        g=it.building?(byName[it.building.toLowerCase()]||'name:'+it.building):b.id;
+        if(!tot.hasOwnProperty(g)){tot[g]=0;order.push(g);names[g]=g.indexOf('name:')===0?g.slice(5):null;}
+        tot[g]+=(a>0?a:10)*it.count;
+        items.push({id:b.id+'/'+it.use,count:it.count,areaMin:it.areaMin,areaMax:it.areaMax,building:g,params:it.params});
+        meta[b.id+'/'+it.use]={use:it.use,group:it.group,building:g,owner:b.id};
+      }
+      for(j=0;j<P.relations.length;j++)rels.push({a:b.id+'/'+P.relations[j].a,b:b.id+'/'+P.relations[j].b,strength:P.relations[j].strength,status:P.relations[j].status,bid:b.id,ix:j});
+      for(k in (G.pos||{}))if(G.pos.hasOwnProperty(k))saved[k]=G.pos[k];
+      for(k in (G.pins||{}))if(G.pins.hasOwnProperty(k))pins[k]=G.pins[k];
+    }
+    for(i=0;i<B.length;i++)if(names.hasOwnProperty(B[i].id))names[B[i].id]=B[i].name||B[i].id;
+    for(i=0;i<order.length;i++){g=order[i];R=Math.sqrt(tot[g]/Math.PI)*1.6+2;x+=R;parents[g]={cx:x,cy:0,R:R};centers[g]=[x,0];x+=R+4;}
+    return {items:items,rels:rels,parents:parents,centers:centers,saved:saved,pins:pins,names:names,meta:meta};
+  }
+  function bimPgOwner(id){var c=String(id).indexOf('/');return bimEnsureBuildings().filter(function(b){return b.id===String(id).slice(0,c);})[0]||null;}
+  /* the first copy of an item: its own id, or id #1 */
+  function bimPgFirst(N,id){var i;for(i=0;i<N.length;i++)if(N[i].id===id||N[i].id===id+'#1')return N[i].id;return null;}
+  function bimPgBuild(){
+    var M=bimPgModel(),N=bimPgNodes(M.items,{centers:M.centers,saved:M.saved,pins:M.pins}),L=[],i,a,b;
+    for(i=0;i<M.rels.length;i++){
+      if(M.rels[i].status==='rejected')continue;
+      a=bimPgFirst(N,M.rels[i].a);b=bimPgFirst(N,M.rels[i].b);
+      if(a&&b)L.push({a:a,b:b,strength:M.rels[i].strength,suggested:M.rels[i].status==='suggested'});
+    }
+    A3D_PG.model=M;
+    A3D_PG.sim={nodes:N,links:L,parents:M.parents,opts:{},alpha:1};
+    return A3D_PG.sim;
+  }
+  function bimPgStop(){if(A3D_PG.raf){cancelAnimationFrame(A3D_PG.raf);A3D_PG.raf=0;}}
+  /* run the simulation on animation frames, the same tick as bimPgSettle, until it settles */
+  function bimPgRun(alpha){
+    bimPgStop();
+    if(!A3D_PG.sim)bimPgBuild();
+    A3D_PG.sim.alpha=alpha>0?alpha:1;A3D_PG.ticks=0;
+    function frame(){
+      var k;
+      A3D_PG.raf=0;
+      for(k=0;k<4&&A3D_PG.sim.alpha>=0.001&&A3D_PG.ticks<300;k++){A3D_PG.sim=bimPgTick(A3D_PG.sim);A3D_PG.ticks++;}
+      bimPgDraw();
+      if(A3D_PG.open&&A3D_PG.sim.alpha>=0.001&&A3D_PG.ticks<300)A3D_PG.raf=requestAnimationFrame(frame);
+    }
+    A3D_PG.raf=requestAnimationFrame(frame);
+  }
+  function bimPgSettleNow(){bimPgStop();if(!A3D_PG.sim)bimPgBuild();var r=bimPgSettle(A3D_PG.sim,300);A3D_PG.sim=r.sim;A3D_PG.ticks=r.ticks;bimPgDraw();return {ticks:r.ticks,settled:r.settled};}
+  /* the layout kept: each building's positions, with undo */
+  function bimPgKeep(){
+    var B=bimEnsureBuildings(),S=A3D_PG.sim,i,n,o;
+    if(!S)return false;
+    pushUndo();
+    for(i=0;i<B.length;i++)bimPgGraphOf(B[i]).pos={};
+    for(i=0;i<S.nodes.length;i++){n=S.nodes[i];o=bimPgOwner(n.id);if(o)bimPgGraphOf(o).pos[n.id]=[Math.round(n.x*1000)/1000,Math.round(n.y*1000)/1000];}
+    saveSoon();a3dToast('Programme: the layout is kept');
+    return true;
+  }
+  function bimPgPin(id,p){
+    var S=A3D_PG.sim,n=S&&S.nodes.filter(function(x){return x.id===id;})[0],b;
+    if(!n)return false;
+    b=bimPgOwner(id);
+    if(!b)return false;
+    pushUndo();
+    if(p){bimPgGraphOf(b).pins[id]=[p[0],p[1]];n.fx=p[0];n.fy=p[1];n.x=p[0];n.y=p[1];}
+    else{delete bimPgGraphOf(b).pins[id];n.fx=null;n.fy=null;}
+    saveSoon();bimPgRun(0.3);
+    return true;
+  }
+  /* ---------- the programme edited from the matrix and the suggestions ---------- */
+  function bimPgEdit(bid,fn){
+    var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],c,err;
+    if(!b)return false;
+    c=JSON.parse(JSON.stringify(bimIntProgOf(b)));
+    err=fn(c);
+    if(err){a3dToast(err);return false;}
+    pushUndo();b.programme=bimIntProgOf({programme:c});saveSoon();
+    A3D_PG.sim=null;bimPgRender();bimPgRun(0.3);
+    return true;
+  }
+  function bimPgRelIx(c,a,b){var i;for(i=0;i<c.relations.length;i++){var r=c.relations[i];if((r.a===a&&r.b===b)||(r.a===b&&r.b===a))return i;}return -1;}
+  /* a matrix cell: strength 1 to 3, or none */
+  function bimPgSetCell(bid,a,b,s){
+    return bimPgEdit(bid,function(c){
+      var ix=bimPgRelIx(c,a,b);
+      if(a===b)return 'A use is not related to itself';
+      if(!s){if(ix>=0)c.relations.splice(ix,1);return;}
+      if(ix<0)c.relations.push({a:a,b:b,kind:'desired',rel:'next',strength:s,status:'approved'});
+      else{c.relations[ix].strength=s;if(c.relations[ix].status==='rejected')c.relations[ix].status='approved';}
+    });
+  }
+  function bimPgSetWeight(bid,k,v){
+    var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],w=parseFloat(v);
+    if(!b)return false;
+    pushUndo();bimPgGraphOf(b).weights[k]=isFinite(w)&&w>0?w:0;saveSoon();
+    return true;
+  }
+  /* links suggested from the building's weighted parameters, written as suggested; pairs already related are left */
+  function bimPgSuggest(bid){
+    var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],P,W,L,n=0;
+    if(!b)return 0;
+    P=bimIntProgOf(b);W=bimPgGraphOf(b).weights;
+    if(!Object.keys(W).some(function(k){return W[k]>0;}))P.items.forEach(function(it){var k;for(k in it.params)if(it.params.hasOwnProperty(k))W[k]=1;});
+    L=bimPgParamLinks(P.items.map(function(it){return {id:it.use,params:it.params};}),W);
+    bimPgEdit(bid,function(c){
+      L.forEach(function(l){if(bimPgRelIx(c,l.a,l.b)<0){c.relations.push(l);n++;}});
+      if(!n)return 'No new links: every pair the parameters suggest is related already';
+    });
+    return n;
+  }
+  function bimPgDecide(bid,ix,st){
+    return bimPgEdit(bid,function(c){if(!c.relations[ix])return 'That link is gone';c.relations[ix].status=st;});
+  }
+  /* a programme sheet, CSV: its rows added to the active building's programme, or the use's row updated */
+  function bimPgImportCsv(text){
+    var r=bimPgCsvItems(bimPgCsv(text)),bid=A3D.activeBuilding||bimEnsureBuildings()[0].id,n=0;
+    if(!r.items.length){a3dToast('Programme: nothing to read'+(r.skipped.length?' ('+r.skipped[0].why+')':''));return {added:0,skipped:r.skipped};}
+    bimPgEdit(bid,function(c){
+      r.items.forEach(function(it){
+        var j,ix=-1;
+        for(j=0;j<c.items.length;j++)if(c.items[j].use===it.use)ix=j;
+        if(ix<0){it.id='prg-'+Date.now().toString(36)+'-'+(A3D.seq++);c.items.push(it);}
+        else{var k;for(k in it)if(it.hasOwnProperty(k)&&k!=='params')c.items[ix][k]=it[k];for(k in it.params)if(it.params.hasOwnProperty(k))c.items[ix].params[k]=it.params[k];}
+        n++;
+      });
+    });
+    a3dToast('Programme: '+n+' use'+(n===1?'':'s')+' read'+(r.skipped.length?', '+r.skipped.length+' row'+(r.skipped.length===1?'':'s')+' left out':''));
+    return {added:n,skipped:r.skipped,params:r.params};
+  }
+  /* ---------- the diagram ---------- */
+  function bimPgPicture(){
+    var S=A3D_PG.sim,M=A3D_PG.model,by={},i,P=[],L=[],N=[],k,C;
+    if(!S)return {parents:[],links:[],nodes:[]};
+    for(i=0;i<S.nodes.length;i++)by[S.nodes[i].id]=S.nodes[i];
+    for(k in M.parents)if(M.parents.hasOwnProperty(k))P.push({name:M.names[k],cx:M.parents[k].cx,cy:M.parents[k].cy,R:M.parents[k].R});
+    if(A3D_PG.close){
+      var bo={};S.nodes.forEach(function(n){bo[n.id]=n.building;});
+      C=bimPgCollapse(S.links.map(function(l){return {a:l.a,b:l.b,strength:l.strength};}),bo);
+      for(i=0;i<C.length;i++)L.push({a:[M.parents[C[i].a].cx,M.parents[C[i].a].cy],b:[M.parents[C[i].b].cx,M.parents[C[i].b].cy],strength:C[i].strength,label:C[i].count+' link'+(C[i].count===1?'':'s')});
+    }else for(i=0;i<S.links.length;i++)L.push({a:[by[S.links[i].a].x,by[S.links[i].a].y],b:[by[S.links[i].b].x,by[S.links[i].b].y],strength:S.links[i].strength,suggested:S.links[i].suggested});
+    for(i=0;i<S.nodes.length;i++){
+      var n=S.nodes[i],m=M.meta[n.item]||{};
+      N.push({label:(m.use||n.item)+(n.id!==n.item?' '+n.id.slice(n.item.length):''),x:n.x,y:n.y,r:n.r,fill:bimPgColour(m.group),pinned:n.fx!==null});
+    }
+    return {parents:P,links:L,nodes:N};
+  }
+  function bimPgDraw(){
+    var cv=document.querySelector('#a3d-pg canvas[data-pgcv]'),g,D,lo=[Infinity,Infinity],hi=[-Infinity,-Infinity],i,s,W,H,X,Y;
+    if(!cv)return 0;
+    g=cv.getContext('2d');W=cv.width;H=cv.height;D=bimPgPicture();
+    g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
+    D.parents.forEach(function(p){lo[0]=Math.min(lo[0],p.cx-p.R);lo[1]=Math.min(lo[1],p.cy-p.R);hi[0]=Math.max(hi[0],p.cx+p.R);hi[1]=Math.max(hi[1],p.cy+p.R);});
+    D.nodes.forEach(function(n){lo[0]=Math.min(lo[0],n.x-n.r);lo[1]=Math.min(lo[1],n.y-n.r);hi[0]=Math.max(hi[0],n.x+n.r);hi[1]=Math.max(hi[1],n.y+n.r);});
+    if(!isFinite(lo[0])){g.fillStyle='#3a4550';g.font='13px sans-serif';g.fillText('No programme yet: add uses in Properties, Programme, or read a CSV sheet',12,24);A3D_PG.view=null;return 0;}
+    s=Math.min((W-24)/Math.max(1,hi[0]-lo[0]),(H-36)/Math.max(1,hi[1]-lo[1]));
+    A3D_PG.view={s:s,ox:12-lo[0]*s+((W-24)-(hi[0]-lo[0])*s)/2,oy:24-lo[1]*s+((H-36)-(hi[1]-lo[1])*s)/2};
+    X=function(x){return A3D_PG.view.ox+x*s;};Y=function(y){return A3D_PG.view.oy+y*s;};
+    g.font='12px sans-serif';g.textAlign='center';
+    D.parents.forEach(function(p){g.setLineDash([6,4]);g.strokeStyle='#8a96a3';g.beginPath();g.arc(X(p.cx),Y(p.cy),p.R*s,0,Math.PI*2);g.stroke();g.setLineDash([]);g.fillStyle='#3a4550';g.fillText(p.name,X(p.cx),Y(p.cy-p.R)-4);});
+    D.links.forEach(function(l){g.strokeStyle='#4a6378';g.lineWidth={1:4,2:2.5,3:1.2}[l.strength]||2;g.setLineDash(l.suggested?[5,4]:[]);g.beginPath();g.moveTo(X(l.a[0]),Y(l.a[1]));g.lineTo(X(l.b[0]),Y(l.b[1]));g.stroke();
+      if(l.label){g.fillStyle='#1d2a36';g.fillText(l.label,(X(l.a[0])+X(l.b[0]))/2,(Y(l.a[1])+Y(l.b[1]))/2-4);}});
+    g.setLineDash([]);g.lineWidth=1;
+    for(i=0;i<D.nodes.length;i++){var n=D.nodes[i];g.fillStyle=n.fill;g.strokeStyle=n.pinned?'#1d2a36':'#5d7389';g.lineWidth=n.pinned?2:1;g.beginPath();g.arc(X(n.x),Y(n.y),Math.max(2,n.r*s),0,Math.PI*2);g.fill();g.stroke();g.fillStyle='#1d2a36';g.fillText(n.label,X(n.x),Y(n.y)+4);}
+    g.lineWidth=1;
+    return D.nodes.length;
+  }
+  function bimPgSvgOut(){return bimPgSvg(bimPgPicture(),12);}
+  function bimPgDownload(){
+    var s=bimPgSvgOut(),a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));a.download='programme-bubbles.svg';
+    document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.parentNode.removeChild(a);},500);
+    return s.length;
+  }
+  /* the node under a canvas point */
+  function bimPgHit(x,y){
+    var V=A3D_PG.view,S=A3D_PG.sim,i,n,best=null,bd=Infinity,d;
+    if(!V||!S)return null;
+    for(i=0;i<S.nodes.length;i++){n=S.nodes[i];d=Math.hypot(V.ox+n.x*V.s-x,V.oy+n.y*V.s-y);if(d<=Math.max(8,n.r*V.s)&&d<bd){bd=d;best=n;}}
+    return best;
+  }
+  /* ---------- the panel: the diagram, the matrix, the links ---------- */
+  function bimPgBid(){var B=bimEnsureBuildings(),a=A3D.activeBuilding;return B.some(function(b){return b.id===a;})?a:B[0].id;}
+  function bimPgMatrixHtml(bid){
+    var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],P=bimIntProgOf(b),U=P.items.map(function(i){return i.use;}),h,i,j,ix,r,o;
+    if(U.length<2)return '<div class="a3d-fop-note">The matrix needs two uses in '+bimEsc(b.name||b.id)+'\'s programme.</div>';
+    h='<div class="a3d-pg-mx"><table><tr><th></th>'+U.map(function(u,k){return '<th title="'+bimEsc(u)+'">'+(k+1)+'</th>';}).join('')+'</tr>';
+    for(i=0;i<U.length;i++){
+      h+='<tr><th class="l">'+(i+1)+' '+bimEsc(U[i])+'</th>';
+      for(j=0;j<U.length;j++){
+        if(i===j){h+='<td class="x"></td>';continue;}
+        ix=-1;for(o=0;o<P.relations.length;o++){r=P.relations[o];if((r.a===U[i]&&r.b===U[j])||(r.a===U[j]&&r.b===U[i]))ix=o;}
+        r=ix>=0&&P.relations[ix].status!=='rejected'?P.relations[ix]:null;
+        h+='<td class="s'+(r?r.strength:0)+(r&&r.status==='suggested'?' sg':'')+'"><select data-pgm="'+i+'|'+j+'" aria-label="'+bimEsc(U[i]+' and '+U[j])+'">'+
+          ['','1','2','3'].map(function(v){return '<option value="'+v+'"'+((r?String(r.strength):'')===v?' selected':'')+'>'+(v||'-')+'</option>';}).join('')+'</select></td>';
+      }
+      h+='</tr>';
+    }
+    return h+'</table></div><div class="a3d-fop-note">1 primary (must be next to), 2 secondary, 3 tertiary; a dashed cell is a suggestion not yet approved.</div>';
+  }
+  function bimPgLinksHtml(bid){
+    var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],P=bimIntProgOf(b),W=bimPgGraphOf(b).weights,K={},h='',i,r,n=0;
+    P.items.forEach(function(it){var k;for(k in it.params)if(it.params.hasOwnProperty(k))K[k]=1;});
+    K=Object.keys(K).sort();
+    if(!K.length)h+='<div class="a3d-fop-note">No parameters yet: give the uses numbers (privacy, noise, daylight ...) in a CSV sheet\'s extra columns.</div>';
+    else h+='<div class="a3d-pfm-sec">Weights: '+K.map(function(k){return bimEsc(k)+' <input data-pgw="'+bimEsc(k)+'" value="'+(W.hasOwnProperty(k)?W[k]:1)+'" style="width:40px" inputmode="decimal">';}).join(' ')+
+      ' <button type="button" data-pgact="suggest">Suggest links</button></div>';
+    for(i=0;i<P.relations.length;i++){
+      r=P.relations[i];if(r.status!=='suggested')continue;n++;
+      h+='<div class="a3d-pg-sg">'+bimEsc(r.a)+' and '+bimEsc(r.b)+', strength '+r.strength+(r.reason?' ('+bimEsc(r.reason)+')':'')+
+        ' <button type="button" data-pgact="approve:'+i+'">Approve</button> <button type="button" data-pgact="reject:'+i+'">Reject</button></div>';
+    }
+    if(!n)h+='<div class="a3d-fop-note">No suggestions waiting.</div>';
+    return h;
+  }
+  function bimPgRender(){
+    var d=document.getElementById('a3d-pg'),bid,B,h;
+    if(!A3D_PG.open){if(d)d.parentNode.removeChild(d);bimPgStop();return;}
+    if(!d){d=document.createElement('div');d.id='a3d-pg';d.className='a3d-fop a3d-pfm a3d-pg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Programme');document.body.appendChild(d);}
+    bid=bimPgBid();B=bimEnsureBuildings();
+    h='<div class="a3d-fop-h"><b>Programme</b><span>bubbles, matrix, links</span><button type="button" data-pgact="close">Close</button></div>'+
+      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters']].map(function(t){
+        return '<button type="button" role="tab" aria-selected="'+(A3D_PG.tab===t[0])+'" class="'+(A3D_PG.tab===t[0]?'on':'')+'" data-pgact="tab:'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+    if(A3D_PG.tab==='diagram')h+='<canvas data-pgcv width="560" height="400"></canvas>'+
+      '<div class="a3d-pfm-sec"><button type="button" data-pgact="run">Arrange</button> <button type="button" data-pgact="keep">Keep layout</button> '+
+      '<button type="button" data-pgact="closeall" aria-pressed="'+A3D_PG.close+'">'+(A3D_PG.close?'Open all':'Close all')+'</button> <button type="button" data-pgact="svg">SVG</button> '+
+      '<label class="a3d-pg-file">Read CSV <input type="file" accept=".csv,text/csv" data-pgcsv></label></div>'+
+      '<div class="a3d-fop-note">Drag a bubble to pin it; double-click it to let it go. A pin and a kept layout are saved with the project.</div>';
+    else{
+      h+='<div class="a3d-pfm-sec">Building <select data-pgb>'+B.map(function(b){return '<option value="'+bimEsc(b.id)+'"'+(b.id===bid?' selected':'')+'>'+bimEsc(b.name||b.id)+'</option>';}).join('')+'</select></div>';
+      h+=A3D_PG.tab==='matrix'?bimPgMatrixHtml(bid):bimPgLinksHtml(bid);
+    }
+    d.innerHTML=h;
+    if(A3D_PG.tab==='diagram')bimPgDraw();
+  }
+  function bimPgOpen(){A3D_PG.open=true;bimPgWire();A3D_PG.sim=null;bimPgBuild();bimPgRender();bimPgRun(1);return true;}
+  function bimPgClose(){A3D_PG.open=false;bimPgRender();}
+  function bimPgCanvasPt(ev,cv){var r=cv.getBoundingClientRect();return [(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height];}
+  function bimPgWire(){
+    if(A3D_PG.wired)return;
+    A3D_PG.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-pg button'):null,a,bid=bimPgBid();
+      if(!b)return;
+      a=b.getAttribute('data-pgact')||'';
+      if(a==='close')bimPgClose();
+      else if(a.indexOf('tab:')===0){A3D_PG.tab=a.slice(4);bimPgRender();}
+      else if(a==='run'){A3D_PG.sim=null;bimPgBuild();bimPgRun(1);}
+      else if(a==='keep')bimPgKeep();
+      else if(a==='closeall'){A3D_PG.close=!A3D_PG.close;bimPgRender();}
+      else if(a==='svg')bimPgDownload();
+      else if(a==='suggest')bimPgSuggest(bid);
+      else if(a.indexOf('approve:')===0)bimPgDecide(bid,parseInt(a.slice(8),10),'approved');
+      else if(a.indexOf('reject:')===0)bimPgDecide(bid,parseInt(a.slice(7),10),'rejected');
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,bid=bimPgBid(),U,k;
+      if(!t||!t.closest||!t.closest('#a3d-pg'))return;
+      if(t.hasAttribute('data-pgb')){A3D.activeBuilding=t.value;bimPgRender();return;}
+      if(t.hasAttribute('data-pgm')){
+        U=bimIntProgOf(bimEnsureBuildings().filter(function(x){return x.id===bid;})[0]).items.map(function(i){return i.use;});
+        k=t.getAttribute('data-pgm').split('|');
+        bimPgSetCell(bid,U[+k[0]],U[+k[1]],t.value?parseInt(t.value,10):0);return;
+      }
+      if(t.hasAttribute('data-pgw')){bimPgSetWeight(bid,t.getAttribute('data-pgw'),t.value);return;}
+      if(t.hasAttribute('data-pgcsv')&&t.files&&t.files[0]){
+        var fr=new FileReader();fr.onload=function(){bimPgImportCsv(String(fr.result||''));};
+        fr.onerror=function(){console.warn('[BIM] Programme: the CSV could not be read',fr.error);a3dToast('Programme: the CSV could not be read');};
+        fr.readAsText(t.files[0]);
+      }
+    });
+    document.addEventListener('pointerdown',function(ev){
+      var cv=ev.target&&ev.target.closest?ev.target.closest('#a3d-pg canvas[data-pgcv]'):null,p,n;
+      if(!cv)return;
+      p=bimPgCanvasPt(ev,cv);n=bimPgHit(p[0],p[1]);
+      if(!n)return;
+      A3D_PG.drag={id:n.id,cv:cv,moved:false};
+      try{cv.setPointerCapture(ev.pointerId);}catch(eC){}
+      ev.preventDefault();
+    });
+    document.addEventListener('pointermove',function(ev){
+      var D=A3D_PG.drag,p,V=A3D_PG.view,n;
+      if(!D||!V)return;
+      p=bimPgCanvasPt(ev,D.cv);n=A3D_PG.sim.nodes.filter(function(x){return x.id===D.id;})[0];
+      if(!n)return;
+      D.moved=true;n.fx=n.x=(p[0]-V.ox)/V.s;n.fy=n.y=(p[1]-V.oy)/V.s;
+      if(!A3D_PG.raf)bimPgRun(0.3);
+    });
+    document.addEventListener('pointerup',function(){
+      var D=A3D_PG.drag,n;
+      A3D_PG.drag=null;
+      if(!D||!D.moved)return;
+      n=A3D_PG.sim.nodes.filter(function(x){return x.id===D.id;})[0];
+      if(n)bimPgPin(n.id,[n.x,n.y]);
+    });
+    document.addEventListener('dblclick',function(ev){
+      var cv=ev.target&&ev.target.closest?ev.target.closest('#a3d-pg canvas[data-pgcv]'):null,p,n;
+      if(!cv)return;
+      p=bimPgCanvasPt(ev,cv);n=bimPgHit(p[0],p[1]);
+      if(n&&n.fx!==null)bimPgPin(n.id,null);
+    });
+  }
+  function bimPgCommand(){return bimPgOpen();}
 
 /* ================= __acad3dV193: LOD-F, LOD3 openings on rectified facades, the pure part =================
      docs/research/research-notion-v191-openings.md and docs/work-orders/v193/SPEC.md. Openings on a rectified facade:
@@ -82210,6 +82828,7 @@ function bimRptPlan(families) {
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
     'bim:gpucheck':ric('<path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'),   /* __acad3dV219 */
+    'bim:bubbles':ric('<circle cx="7" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><circle cx="11" cy="17" r="4"/><path d="M10 11l1 2M14 10l-2 4"/>'),   /* __acad3dV234 */
     'bim:wind':ric('<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>'),   /* __acad3dV221 */
     'bim:formfind':ric('<path d="M3 6c3 9 15 9 18 0"/><path d="M3 6h18M7.5 6v5.5M12 6v7M16.5 6v5.5"/>'),   /* __acad3dV246 */
     'bim:facade':ric('<path d="M4 20V6l8-3 8 3v14z"/><path d="M8 10h3v3H8zM13 10h3v3h-3zM8 15h3v5H8z"/>'),   /* __acad3dV192 */
@@ -82554,7 +83173,7 @@ function bimRptPlan(families) {
     ]},
     {id:'a3dmassing',name:'Massing & Site',panels:[
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
-      {t:'Program',small:['bim:usage','bim:usages','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
+      {t:'Program',small:['bim:usage','bim:usages','bim:bubbles','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
       {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:field','bim:facade','bim:wind','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
@@ -82640,7 +83259,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:field':'Field','bim:facade':'Facade Photo','bim:wind':'Wind','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:field':'Field','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -86628,7 +87247,8 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:facadegen'){bimFgOpen();return;}   /* __acad3dV229 */
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
-    if(act==='bim:wind'){bimWindOpen();return;}                     /* __acad3dV221 */
+    if(act==='bim:wind'){bimWindOpen();return;}
+    if(act==='bim:bubbles'){bimPgOpen();return;}                    /* __acad3dV234 */                     /* __acad3dV221 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
     if(act==='bim:facade'){bimFacOpen();return;}   /* __acad3dV192 */
@@ -88246,7 +88866,8 @@ function hubCraftToolRun(tab,tid){
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
     field:function(){bimFldCommand();},   /* __acad3dV224 */
     facade:function(){bimFacCommand();},   /* __acad3dV192 */
-    wind:function(){bimWindCommand();},   /* __acad3dV221 */
+    wind:function(){bimWindCommand();},
+    bubbles:function(){bimPgCommand();},   /* __acad3dV234 */   /* __acad3dV221 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */
@@ -91867,6 +92488,28 @@ function bimSdkSnapshot(state, fields) {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV234: the Programme workspace, for the suites */
+  window.__a3dPg={
+    open:function(){return bimPgOpen();},
+    close:function(){bimPgClose();return true;},
+    tab:function(t){A3D_PG.tab=t;bimPgOpen();return true;},
+    settle:function(){return bimPgSettleNow();},
+    nodes:function(){return A3D_PG.sim?A3D_PG.sim.nodes.map(function(n){return {id:n.id,x:n.x,y:n.y,r:n.r,building:n.building,pinned:n.fx!==null};}):[];},
+    links:function(){return A3D_PG.sim?A3D_PG.sim.links.slice():[];},
+    csv:function(t){return bimPgImportCsv(t);},
+    cell:function(bid,a,b,s){return bimPgSetCell(bid,a,b,s);},
+    weight:function(bid,k,v){return bimPgSetWeight(bid,k,v);},
+    suggest:function(bid){return bimPgSuggest(bid);},
+    decide:function(bid,ix,st){return bimPgDecide(bid,ix,st);},
+    pin:function(id,p){return bimPgPin(id,p);},
+    keep:function(){return bimPgKeep();},
+    closeAll:function(on){A3D_PG.close=!!on;return bimPgPicture().links.length;},
+    svg:function(){return bimPgSvgOut();},
+    drawn:function(){return bimPgDraw();},
+    view:function(){return A3D_PG.view;},
+    saved:function(){var r=bimProjectRecord();return r.buildings.map(function(b){var g=b.progGraph||{};return {pos:Object.keys(g.pos||{}).length,pins:Object.keys(g.pins||{}).length};});},
+    model:function(){var M=bimPgModel();return {items:M.items.length,rels:M.rels.map(function(r){return {a:r.a,b:r.b,strength:r.strength,status:r.status};})};}
   };
   /* __acad3dV221: Wind, for the suites */
   window.__a3dWind={

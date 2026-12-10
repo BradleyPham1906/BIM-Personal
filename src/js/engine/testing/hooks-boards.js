@@ -23,6 +23,10 @@ import {
 import {
   bimPfmAdd, bimPfmClose, bimPfmData, bimPfmOpen, bimPfmSet, bimPfmWork
 } from '../bim/proforma-panel.js';
+import {
+  A3D_PG, bimPgClose, bimPgDecide, bimPgDraw, bimPgImportCsv, bimPgKeep, bimPgModel, bimPgOpen, bimPgPicture,
+  bimPgPin, bimPgSetCell, bimPgSetWeight, bimPgSettleNow, bimPgSuggest, bimPgSvgOut
+} from '../bim/program-panel.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { A3D_SIM } from '../analysis/simulation.js';
 import { bimResLayers } from '../analysis/results-layers.js';
@@ -375,6 +379,28 @@ import {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV234: the Programme workspace, for the suites */
+  window.__a3dPg={
+    open:function(){return bimPgOpen();},
+    close:function(){bimPgClose();return true;},
+    tab:function(t){A3D_PG.tab=t;bimPgOpen();return true;},
+    settle:function(){return bimPgSettleNow();},
+    nodes:function(){return A3D_PG.sim?A3D_PG.sim.nodes.map(function(n){return {id:n.id,x:n.x,y:n.y,r:n.r,building:n.building,pinned:n.fx!==null};}):[];},
+    links:function(){return A3D_PG.sim?A3D_PG.sim.links.slice():[];},
+    csv:function(t){return bimPgImportCsv(t);},
+    cell:function(bid,a,b,s){return bimPgSetCell(bid,a,b,s);},
+    weight:function(bid,k,v){return bimPgSetWeight(bid,k,v);},
+    suggest:function(bid){return bimPgSuggest(bid);},
+    decide:function(bid,ix,st){return bimPgDecide(bid,ix,st);},
+    pin:function(id,p){return bimPgPin(id,p);},
+    keep:function(){return bimPgKeep();},
+    closeAll:function(on){A3D_PG.close=!!on;return bimPgPicture().links.length;},
+    svg:function(){return bimPgSvgOut();},
+    drawn:function(){return bimPgDraw();},
+    view:function(){return A3D_PG.view;},
+    saved:function(){var r=bimProjectRecord();return r.buildings.map(function(b){var g=b.progGraph||{};return {pos:Object.keys(g.pos||{}).length,pins:Object.keys(g.pins||{}).length};});},
+    model:function(){var M=bimPgModel();return {items:M.items.length,rels:M.rels.map(function(r){return {a:r.a,b:r.b,strength:r.strength,status:r.status};})};}
   };
   /* __acad3dV221: Wind, for the suites */
   window.__a3dWind={

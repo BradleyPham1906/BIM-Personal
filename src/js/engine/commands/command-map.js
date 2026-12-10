@@ -19,6 +19,7 @@ import {
   bimAlignmentCommand, bimStartProfileViewTool, bimStartStationTool, openSurveyDlg, openTrueNorthDlg
 } from '../site/alignment-profile.js';
 import { bimFootingsUnderAllColumns } from '../bim/footings.js';
+import { bimPgCommand } from '../bim/program-panel.js';
 import { bimCycleRoomScheme } from '../bim/room-colour-fill.js';
 import { startDimTool, startLeaderTool, startTextTool } from '../annotation/dimensions.js';
 import { bimListCommand, startInquiryTool } from '../annotation/inquiry.js';
@@ -186,7 +187,8 @@ import { bimCmdHandOff } from './command-catalogue.js';
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
     field:function(){bimFldCommand();},   /* __acad3dV224 */
     facade:function(){bimFacCommand();},   /* __acad3dV192 */
-    wind:function(){bimWindCommand();},   /* __acad3dV221 */
+    wind:function(){bimWindCommand();},
+    bubbles:function(){bimPgCommand();},   /* __acad3dV234 */   /* __acad3dV221 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */
