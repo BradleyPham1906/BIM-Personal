@@ -454,6 +454,8 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     exportgeojson:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><circle cx="12" cy="15" r="3.6"/><path d="M8.4 15h7.2M12 11.4c1.2 1.2 1.2 6 0 7.2"/>'),
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
+    'bim:flows':ric('<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6c6 0 6 6 10 6M7 18c6 0 6-6 10-6"/>'),   /* __acad3dV215 */
+    'bim:apps':ric('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M16.5 13v7M13 16.5h7"/>'),
     'bim:proforma':ric('<path d="M4 20V4h16v16z"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'),   /* __acad3dV214 */
     'bim:facadeopenings':ric('<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="4" height="5"/><rect x="14" y="7" width="4" height="5"/><path d="M10 20v-5h4v5"/>'),   /* __acad3dV193 */
     'bim:sightlines':ric('<circle cx="7" cy="12" r="2"/><path d="M9 11l11-6M9 13l11 6M20 5v14"/>'),   /* __acad3dV182 */

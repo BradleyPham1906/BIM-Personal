@@ -59,6 +59,7 @@ import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
+import { bimFlwTick } from '../commands/flows-panel.js';
 
   /* ================= __acad3dV137: the map on 3D terrain ================= */
   var BIM_DRAPE_ZREF=22,BIM_DRAPE_MAXT=36;
@@ -406,6 +407,7 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
+    if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */

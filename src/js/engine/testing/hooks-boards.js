@@ -54,6 +54,10 @@ import { A3D_BDE } from '../sheets/board-design-edit.js';
 import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
+import {
+  A3D_FLW, bimFlwAddApp, bimFlwAddNode, bimFlwApply, bimFlwClose, bimFlwOpen, bimFlwRunApp, bimFlwSet,
+  bimSdkHandle
+} from '../commands/flows-panel.js';
 
   /* __acad3dV172b: a board's figures and Edit, for the suite */
   function bimBrdHookErr(e){return {error:String(e&&e.message||e)};}
@@ -199,6 +203,19 @@ import {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV215: flows and apps, for the suites */
+  window.__a3dFlw={
+    open:function(t){return bimFlwOpen(t);},
+    close:function(){bimFlwClose();return true;},
+    addNode:function(n,op){return bimFlwAddNode(n,op);},
+    set:function(f,v){return bimFlwSet(f,v);},
+    apply:function(){return bimFlwApply();},
+    addApp:function(n,u){return bimFlwAddApp(n,u);},
+    run:function(i){return bimFlwRunApp(i);},
+    last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
+    handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
+    saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
   };
   /* __acad3dV214: the pro forma, for the suites */
   window.__a3dPfm={

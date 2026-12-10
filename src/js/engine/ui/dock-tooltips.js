@@ -58,6 +58,7 @@ import { hubHandOff } from '../hub/hub.js';
 import { BIM_ACT_CMD, bimCmdCatalog } from '../commands/command-catalogue.js';
 import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
 import { BIM_SHEET_ACTS } from '../commands/command-map.js';
+import { bimFlwOpen } from '../commands/flows-panel.js';
 
   /* ================= __acad3dV129: the dock's tooltips and its names ================= */
   var A3DR_MORE_ICON=ric('<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>');
@@ -212,6 +213,8 @@ import { BIM_SHEET_ACTS } from '../commands/command-map.js';
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:flows'){bimFlwOpen('flow');return;}                   /* __acad3dV215 */
+    if(act==='bim:apps'){bimFlwOpen('apps');return;}
     if(act==='bim:proforma'){bimPfmOpen();return;}                      /* __acad3dV214 */               /* __acad3dV193 */                  /* __acad3dV182 */
     if(act==='bim:usage'){bimUsageCommand();return;}                    /* __acad3dV131 */
     if(act==='bim:usages'){bimUsageLibraryCommand();return;}

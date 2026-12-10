@@ -1496,6 +1496,9 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
 .a3d-pfm-r dt{color:#9aa4ae}
 .a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.a3d-flw-err{color:#ffb4a8;margin:6px 0}
+.a3d-flw-app iframe{width:100%;height:min(360px,45vh);border:1px solid #3a4048;border-radius:3px;background:#fff;margin-top:8px}
+.a3d-flw .a3d-fop-h button[aria-pressed="true"]{background:#4a6fa5}
 /* __acad3dV203: Walk's bar, hint and joystick on the view (walk/walk-controls.js). Shown only while walking. */
 .a3d-walkbar,.a3d-walkhint,.a3d-walkjoy{display:none}
 .a3d-walking .a3d-walkbar{display:flex;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;gap:6px;
@@ -6353,6 +6356,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
       A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.sdkApps=bimFlwCleanApps(st&&st.sdkApps);   /* __acad3dV215: the project's apps (name and address) */
       A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}
@@ -7026,7 +7030,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -7067,6 +7071,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     A3D.bimModel=bimBldValid(st.bimModel)?st.bimModel:null;   /* __acad3dV311: the building as it was (its solids are in objs) */
     if(Array.isArray(st.splats))A3D.splats=bimSplatClean(st.splats);   /* __acad3dV205; a version from History has none, and keeps today's */
     if(st.hasOwnProperty('proforma'))A3D.proforma=bimPfmClean(st.proforma);   /* __acad3dV214 */
+    if(st.hasOwnProperty('sdkApps'))A3D.sdkApps=bimFlwCleanApps(st.sdkApps);   /* __acad3dV215 */
     bimEnsureTypes();
     bimEnsureBuildings();
     A3D.sel=null;A3D.sel2=null;A3D.meshes={};
@@ -54059,6 +54064,7 @@ function bimWtrCaustic(oldA, newA) {
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
+    if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
@@ -66232,7 +66238,7 @@ function bimPfmMetrics(noi, cost, cap) {
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
   function bimProjectRecord(){
-    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
+    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[]};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
   }
   /* __acad3dV115: a save that failed went into an empty catch, so a full browser store lost every
      later edit without a word. It says so now -- once per run of failures, not once per edit. */
@@ -78628,6 +78634,8 @@ function bimRptPlan(families) {
     exportgeojson:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><circle cx="12" cy="15" r="3.6"/><path d="M8.4 15h7.2M12 11.4c1.2 1.2 1.2 6 0 7.2"/>'),
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
+    'bim:flows':ric('<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6c6 0 6 6 10 6M7 18c6 0 6-6 10-6"/>'),   /* __acad3dV215 */
+    'bim:apps':ric('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M16.5 13v7M13 16.5h7"/>'),
     'bim:proforma':ric('<path d="M4 20V4h16v16z"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'),   /* __acad3dV214 */
     'bim:facadeopenings':ric('<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="4" height="5"/><rect x="14" y="7" width="4" height="5"/><path d="M10 20v-5h4v5"/>'),   /* __acad3dV193 */
     'bim:sightlines':ric('<circle cx="7" cy="12" r="2"/><path d="M9 11l11-6M9 13l11 6M20 5v14"/>'),   /* __acad3dV182 */
@@ -78967,6 +78975,7 @@ function bimRptPlan(families) {
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units']},
       {t:'Project',small:['m:saveproj','m:openproj','bim:projinfo','bim:purge','bim:checkmodel']},
+      {t:'Automate',small:['bim:flows','bim:apps']},   /* __acad3dV215 */
       {t:'Export',small:['m:exportpng','m:exportpdf','m:exportdxf','m:exportdwg','m:exportifc','m:exportsvg','m:exportgeojson','m:exportset']}
     ]}
   ];
@@ -79045,7 +79054,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -83030,6 +83039,8 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:flows'){bimFlwOpen('flow');return;}                   /* __acad3dV215 */
+    if(act==='bim:apps'){bimFlwOpen('apps');return;}
     if(act==='bim:proforma'){bimPfmOpen();return;}                      /* __acad3dV214 */               /* __acad3dV193 */                  /* __acad3dV182 */
     if(act==='bim:usage'){bimUsageCommand();return;}                    /* __acad3dV131 */
     if(act==='bim:usages'){bimUsageLibraryCommand();return;}
@@ -84725,11 +84736,11 @@ function bimFlowOrder(nodes) {
     var seen = {};
     for (j = 0; j < ins.length; j += 1) {
       var iname = ins[j];
-      if (seen[iname]) {
+      if (Object.prototype.hasOwnProperty.call(seen, iname)) {
         return { error: 'duplicate input edge: ' + n };
       }
       seen[iname] = true;
-      if (!(iname in nodes)) {
+      if (!Object.prototype.hasOwnProperty.call(nodes, iname)) {   /* audit 2026-12-10: own nodes only, not 'toString' */
         return { error: 'missing node: ' + n };
       }
     }
@@ -84814,7 +84825,7 @@ function bimFlowEval(nodes) {
       values[name] = null;
     } else if (op === 'value') {
       var v = node.value;
-      values[name] = typeof v === 'number' ? v : null;
+      values[name] = typeof v === 'number' && isFinite(v) ? v : null;   /* audit 2026-12-10: NaN and Infinity are unknown */
     } else if (op === 'sum') {
       var s = 0;
       for (j = 0; j < inputVals.length; j += 1) {
@@ -84852,7 +84863,7 @@ function bimSdkCheck(msg, allowed, origin, origins) {
   if (!Object.prototype.hasOwnProperty.call(allowed, msg.cmd)) {
     return { ok: false, why: 'unknown command ' + msg.cmd };
   }
-  if (msg.args !== undefined && msg.args !== null) {
+  if (msg.args !== undefined) {   /* audit 2026-12-10: null args are present and refused (SPEC 5 WO-03) */
     if (typeof msg.args !== 'object' || Array.isArray(msg.args) || msg.args === null) {
       return { ok: false, why: 'args must be an object' };
     }
@@ -84871,6 +84882,246 @@ function bimSdkSnapshot(state, fields) {
   }
   return result;
 }
+  /* ================= __acad3dV215: Flows and Apps, the panel (WO-05) =================
+     docs/work-orders/v215/SPEC.md. Manage, Automate. Flows: the selected object carries a small node graph (o.flow:
+     {nodes, out, prop}); value, sum, double and mul nodes, checked and ordered by bimFlowOrder before anything runs,
+     and Apply writes the output node's value to one of the object's own numeric parameters, one undo. An unknown input
+     stays unknown and is never applied as 0. Apps: an app is a page on another origin, run in a sandboxed frame in the
+     panel; it talks to the model only by postMessage, each message checked by bimSdkCheck (its origin on the project's
+     list, its command on BIM_SDK_CMDS, its arguments a plain object), and reads only bimSdkSnapshot's copies. No app
+     code runs in the engine. The list is saved with the project (A3D.sdkApps), each change one undo. */
+  var A3D_FLW={open:false,wired:false,tab:'flow',run:-1,frame:null,res:null};
+  var BIM_FLW_OPS=['value','sum','double','mul'];
+  /* what an app may ask for: read-only copies, the selection, a message to the user */
+  var BIM_SDK_CMDS={snapshot:1,select:1,toast:1};
+  var BIM_SDK_FIELDS=['objects','levels','selection','units'];
+  function bimFlwCleanApps(a){
+    var out=[],i,x,o;
+    if(!Array.isArray(a))return out;
+    for(i=0;i<a.length;i++){x=a[i];o=bimFlwOrigin(x&&x.url);if(!o)continue;out.push({name:String(x.name||'App').slice(0,60),url:String(x.url)});}
+    return out;
+  }
+  /* an app's origin; null for a page that is not http(s) or is this app's own origin (a frame on our origin
+     could reach the page through allow-same-origin, so it is refused) */
+  function bimFlwOrigin(url){
+    var u;
+    try{u=new URL(String(url||''),location.href);}catch(e){return null;}
+    if(u.protocol!=='https:'&&u.protocol!=='http:')return null;
+    if(u.origin===location.origin)return null;
+    return u.origin;
+  }
+  function bimFlwApps(){if(!Array.isArray(A3D.sdkApps))A3D.sdkApps=bimFlwCleanApps(A3D.sdkApps);return A3D.sdkApps;}
+  function bimFlwObj(){var id=A3D.sel;if(!id)return null;for(var i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===id)return A3D.objs[i];return null;}
+  function bimFlwOf(o){
+    var f=o&&o.flow;
+    if(!f||typeof f!=='object')return {nodes:{},out:'',prop:''};
+    return {nodes:f.nodes&&typeof f.nodes==='object'?f.nodes:{},out:String(f.out||''),prop:String(f.prop||'')};
+  }
+  /* the numeric parameters a flow may drive */
+  function bimFlwProps(o){
+    var r=[],k;
+    if(!o||!o.prm)return r;
+    for(k in o.prm)if(o.prm.hasOwnProperty(k)&&typeof o.prm[k]==='number'&&k!=='Polygon')r.push(k);
+    return r;
+  }
+  function bimFlwRun(o){var f=bimFlwOf(o),n=0,k;for(k in f.nodes)if(f.nodes.hasOwnProperty(k))n++;return n?bimFlowEval(f.nodes):{values:{}};}
+  function bimFlwFmt(v){return v===null||v===undefined?'Unknown':(Math.round(v*1000)/1000).toString();}
+  function bimFlwFlowHtml(){
+    var o=bimFlwObj(),f,r,h,names=[],k,i,n,P;
+    if(!o)return '<div class="a3d-fop-note">Select one object: its flow drives one of its parameters.</div>';
+    f=bimFlwOf(o);r=bimFlwRun(o);P=bimFlwProps(o);
+    for(k in f.nodes)if(f.nodes.hasOwnProperty(k))names.push(k);
+    names.sort();
+    h='<div class="a3d-pfm-sec">'+bimEsc(o.name||o.id)+' <button type="button" data-flwact="addnode">+ Node</button></div>'+
+      '<div class="a3d-pfm-scroll"><table class="a3d-pfm-t"><tr><th>Node</th><th>Operation</th><th>Inputs</th><th>Value</th><th>Result</th><th></th></tr>';
+    for(i=0;i<names.length;i++){
+      k=names[i];n=f.nodes[k];
+      h+='<tr><td>'+bimEsc(k)+'</td><td><select data-flw="op:'+bimEsc(k)+'">'+BIM_FLW_OPS.map(function(op){return '<option'+(op===n.op?' selected':'')+'>'+op+'</option>';}).join('')+'</select></td>'+
+        '<td>'+(n.op==='value'?'':'<input data-flw="in:'+bimEsc(k)+'" value="'+bimEsc((n['in']||[]).join(', '))+'" placeholder="a, b" style="width:110px">')+'</td>'+
+        '<td>'+(n.op==='value'?'<input data-flw="value:'+bimEsc(k)+'" value="'+(typeof n.value==='number'?n.value:'')+'" inputmode="decimal" style="width:70px">':'')+'</td>'+
+        '<td class="n" data-flwres="'+bimEsc(k)+'">'+(r.values?bimFlwFmt(r.values[k]):'')+'</td><td><button type="button" data-flwdel="'+bimEsc(k)+'" aria-label="Remove node '+bimEsc(k)+'">Remove</button></td></tr>';
+    }
+    h+='</table></div>';
+    if(r.error)h+='<div class="a3d-flw-err" role="alert">'+bimEsc(r.error)+'</div>';
+    h+='<div class="a3d-pfm-sec">Output <select data-flw="out"><option value="">None</option>'+names.map(function(x){return '<option'+(x===f.out?' selected':'')+'>'+bimEsc(x)+'</option>';}).join('')+'</select>'+
+      ' drives <select data-flw="prop"><option value="">None</option>'+P.map(function(x){return '<option'+(x===f.prop?' selected':'')+'>'+bimEsc(x)+'</option>';}).join('')+'</select>'+
+      ' <button type="button" data-flwact="apply">Apply</button></div>'+
+      '<div class="a3d-fop-note">Lengths are in metres; an unknown input leaves the parameter as it is. Operations: value, sum, double, mul.</div>';
+    return h;
+  }
+  function bimFlwAppsHtml(){
+    var A=bimFlwApps(),h='<div class="a3d-pfm-sec">Apps <input data-flw="newname" placeholder="Name" style="width:110px"><input data-flw="newurl" placeholder="https://..." style="width:220px"><button type="button" data-flwact="addapp">Add</button></div><table class="a3d-pfm-t">',i;
+    for(i=0;i<A.length;i++)h+='<tr><td>'+bimEsc(A[i].name)+'</td><td>'+bimEsc(bimFlwOrigin(A[i].url)||'')+'</td><td><button type="button" data-flwrun="'+i+'">'+(A3D_FLW.run===i?'Stop':'Run')+'</button> <button type="button" data-flwdelapp="'+i+'" aria-label="Remove app '+bimEsc(A[i].name)+'">Remove</button></td></tr>';
+    h+='</table>';
+    if(!A.length)h+='<div class="a3d-fop-note">No app yet. An app is a page on another origin you trust.</div>';
+    h+='<div class="a3d-fop-note">An app runs in a sandboxed frame and reaches the model only by messages: snapshot (read-only copies of '+BIM_SDK_FIELDS.join(', ')+'), select and toast.</div>';
+    return h;
+  }
+  function bimFlwRender(){
+    var d=document.getElementById('a3d-flw'),body,slot;
+    if(!A3D_FLW.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){
+      d=document.createElement('div');d.id='a3d-flw';d.className='a3d-fop a3d-pfm a3d-flw';d.setAttribute('role','dialog');d.setAttribute('aria-label','Flows and apps');
+      /* the body is drawn again; the app's frame sits in its own slot, so it never reloads */
+      d.innerHTML='<div data-flwbody="1"></div><div class="a3d-flw-app" data-flwframe="1"></div>';
+      document.body.appendChild(d);
+    }
+    body=d.querySelector('[data-flwbody]');slot=d.querySelector('[data-flwframe]');
+    body.innerHTML='<div class="a3d-fop-h"><b>Automate</b><button type="button" data-flwact="tab:flow" aria-pressed="'+(A3D_FLW.tab==='flow')+'">Flow</button><button type="button" data-flwact="tab:apps" aria-pressed="'+(A3D_FLW.tab==='apps')+'">Apps</button><button type="button" data-flwact="close">Close</button></div>'+
+      (A3D_FLW.tab==='flow'?bimFlwFlowHtml():bimFlwAppsHtml());
+    if(A3D_FLW.frame&&A3D_FLW.frame.parentNode!==slot)slot.appendChild(A3D_FLW.frame);
+    slot.style.display=A3D_FLW.tab==='apps'&&A3D_FLW.frame?'':'none';
+  }
+  function bimFlwOpen(tab){A3D_FLW.open=true;if(tab==='flow'||tab==='apps')A3D_FLW.tab=tab;bimFlwWire();bimFlwRender();return true;}
+  function bimFlwClose(){bimFlwStop();A3D_FLW.open=false;bimFlwRender();}
+  /* change the selected object's flow, one undo */
+  function bimFlwEdit(fn){
+    var o=bimFlwObj(),f,c,e;
+    if(!o){a3dToast('Select one object first');return false;}
+    f=bimFlwOf(o);c=JSON.parse(JSON.stringify(f));
+    e=fn(c);
+    if(typeof e==='string'){a3dToast(e);bimFlwRender();return false;}
+    pushUndo();o.flow=c;saveSoon();bimFlwRender();
+    return true;
+  }
+  function bimFlwAddNode(name,op){
+    return bimFlwEdit(function(f){
+      var n=name,i=1;
+      if(!n){do{n='n'+(i++);}while(f.nodes.hasOwnProperty(n));}
+      n=String(n).replace(/[^A-Za-z0-9_]/g,'');
+      if(!n)return 'A node name is letters, digits and _';
+      if(f.nodes.hasOwnProperty(n))return 'There is already a node '+n;
+      f.nodes[n]=op&&op!=='value'?{op:op,'in':[]}:{op:'value',value:0,'in':[]};
+    });
+  }
+  function bimFlwSet(field,v){
+    var p=String(field).split(':'),k=p[1];
+    return bimFlwEdit(function(f){
+      if(p[0]==='out'){f.out=v||'';return;}
+      if(p[0]==='prop'){f.prop=v||'';return;}
+      if(!f.nodes.hasOwnProperty(k))return 'That node is gone';
+      if(p[0]==='op'){if(BIM_FLW_OPS.indexOf(v)<0)return 'Unsupported operation '+v;f.nodes[k].op=v;if(v!=='value')delete f.nodes[k].value;else f.nodes[k]['in']=[];return;}
+      if(p[0]==='in'){f.nodes[k]['in']=String(v||'').split(/[\s,]+/).filter(function(x){return x;});return;}
+      if(p[0]==='value'){var x=String(v).trim()===''?null:+v;if(x!==null&&!isFinite(x))return 'Not a number: '+v;f.nodes[k].value=x;return;}
+      return 'Unknown field';
+    });
+  }
+  function bimFlwDel(k){return bimFlwEdit(function(f){if(!f.nodes.hasOwnProperty(k))return 'That node is gone';delete f.nodes[k];if(f.out===k)f.out='';});}
+  /* write the output node's value to the parameter, as the Properties palette does (the base stays put) */
+  function bimFlwApply(){
+    var o=bimFlwObj(),f,r,v,np={},k,merged,err,b0,b1;
+    if(!o){a3dToast('Select one object first');return false;}
+    f=bimFlwOf(o);r=bimFlwRun(o);
+    if(r.error){a3dToast('The flow cannot run: '+r.error);return false;}
+    if(!f.out||!f.prop){a3dToast('Choose the output node and the parameter it drives');return false;}
+    v=r.values[f.out];
+    if(v===null||v===undefined){a3dToast('The output is unknown: the parameter is left as it is');return false;}
+    if(bimFlwProps(o).indexOf(f.prop)<0){a3dToast('This object has no parameter '+f.prop);return false;}
+    for(k in o.prm)if(o.prm.hasOwnProperty(k))np[k]=o.prm[k];
+    np[f.prop]=f.prop==='Angle'?v:v/SCALE;
+    merged=mergePrm(o.t,np);err=validatePrm(o.t,merged);
+    if(err){a3dToast(err);return false;}
+    b0=meshMinY(meshOf(o));
+    pushUndo();o.prm=merged;
+    b1=meshMinY(meshOf(o));
+    if(isFinite(b0)&&isFinite(b1)){if(!o.pos)o.pos=[0,0,0];o.pos[1]+=b0-b1;}
+    refreshTree();refreshProps();paint();saveSoon();bimFlwRender();
+    a3dToast(f.prop+' set to '+bimFlwFmt(v));
+    return true;
+  }
+  function bimFlwAddApp(name,url){
+    var o=bimFlwOrigin(url),A=bimFlwApps();
+    if(!o){a3dToast('An app is an http(s) page on another origin');return false;}
+    pushUndo();A.push({name:String(name||'App').slice(0,60),url:String(url)});saveSoon();bimFlwRender();
+    return true;
+  }
+  function bimFlwDelApp(i){
+    var A=bimFlwApps();if(!A[i])return false;
+    if(A3D_FLW.run===i)bimFlwStop();else if(A3D_FLW.run>i)A3D_FLW.run--;
+    pushUndo();A.splice(i,1);saveSoon();bimFlwRender();
+    return true;
+  }
+  function bimFlwStop(){if(A3D_FLW.frame&&A3D_FLW.frame.parentNode)A3D_FLW.frame.parentNode.removeChild(A3D_FLW.frame);A3D_FLW.frame=null;A3D_FLW.run=-1;}
+  function bimFlwRunApp(i){
+    var A=bimFlwApps(),f;
+    if(A3D_FLW.run===i){bimFlwStop();bimFlwRender();return true;}
+    if(!A[i]||!bimFlwOrigin(A[i].url)){a3dToast('That app cannot run here');return false;}
+    bimFlwStop();
+    f=document.createElement('iframe');
+    /* a cross-origin page keeps its own origin, so its messages can be checked; it cannot reach this page */
+    f.setAttribute('sandbox','allow-scripts allow-same-origin');
+    f.setAttribute('referrerpolicy','no-referrer');
+    f.title=A[i].name;f.src=A[i].url;
+    A3D_FLW.frame=f;A3D_FLW.run=i;A3D_FLW.tab='apps';
+    bimFlwRender();
+    return true;
+  }
+  /* the read-only state an app may copy */
+  function bimSdkState(){
+    return {
+      objects:A3D.objs.map(function(o){return {id:o.id,t:o.t,name:o.name,prm:o.prm||null,pos:o.pos||null,level:o.level||null};}),
+      levels:A3D.levels||[],selection:A3D.sel?[A3D.sel]:[],units:'m'
+    };
+  }
+  /* one checked message: what the app gets back */
+  function bimSdkHandle(msg,origin){
+    var origins=bimFlwApps().map(function(a){return bimFlwOrigin(a.url);}),c=bimSdkCheck(msg,BIM_SDK_CMDS,origin,origins),a,f,ids,i;
+    if(!c.ok)return c;
+    a=msg.args||{};
+    if(msg.cmd==='snapshot'){
+      f=Array.isArray(a.fields)?a.fields.filter(function(x){return BIM_SDK_FIELDS.indexOf(x)>=0;}):BIM_SDK_FIELDS;
+      return {ok:true,result:bimSdkSnapshot(bimSdkState(),f)};
+    }
+    if(msg.cmd==='select'){
+      ids=Array.isArray(a.ids)?a.ids:[];
+      for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===ids[0])break;
+      if(ids.length&&i===A3D.objs.length)return {ok:false,why:'no object '+ids[0]};
+      A3D.sel=ids.length?ids[0]:null;A3D.selSet=A3D.sel?[A3D.sel]:[];A3D.sel2=null;refreshTree();refreshProps();paint();
+      return {ok:true,result:{selection:A3D.sel?[A3D.sel]:[]}};
+    }
+    if(msg.cmd==='toast'){a3dToast(String(a.text||'').slice(0,200));return {ok:true,result:null};}
+    return {ok:false,why:'unknown command '+msg.cmd};
+  }
+  function bimFlwWire(){
+    if(A3D_FLW.wired)return;
+    A3D_FLW.wired=true;
+    window.addEventListener('message',function(ev){
+      var r;
+      if(!A3D_FLW.frame||ev.source!==A3D_FLW.frame.contentWindow)return;
+      r=bimSdkHandle(ev.data,ev.origin);
+      if(ev.data&&ev.data.id!==undefined)r.id=ev.data.id;
+      A3D_FLW.res=r;
+      try{ev.source.postMessage(r,ev.origin);}catch(e){console.warn('[BIM] The app could not be answered',e);}
+    });
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-flw button'):null,a;
+      if(!b)return;
+      if(b.hasAttribute('data-flwdel')){bimFlwDel(b.getAttribute('data-flwdel'));return;}
+      if(b.hasAttribute('data-flwrun')){bimFlwRunApp(+b.getAttribute('data-flwrun'));return;}
+      if(b.hasAttribute('data-flwdelapp')){bimFlwDelApp(+b.getAttribute('data-flwdelapp'));return;}
+      a=b.getAttribute('data-flwact');
+      if(a==='close')bimFlwClose();
+      else if(a==='tab:flow'||a==='tab:apps'){A3D_FLW.tab=a.slice(4);bimFlwRender();}
+      else if(a==='addnode')bimFlwAddNode();
+      else if(a==='apply')bimFlwApply();
+      else if(a==='addapp'){var d=document.getElementById('a3d-flw');bimFlwAddApp(d.querySelector('[data-flw="newname"]').value,d.querySelector('[data-flw="newurl"]').value);}
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,k=t&&t.getAttribute?t.getAttribute('data-flw'):null;
+      if(!k||!t.closest('#a3d-flw')||k==='newname'||k==='newurl')return;
+      bimFlwSet(k,t.value);
+    });
+  }
+  /* the selection changed: the open Flow tab follows it (paint calls this) */
+  function bimFlwTick(){
+    if(!A3D_FLW.open||A3D_FLW.tab!=='flow')return;
+    var key=A3D_REV+'|'+(A3D.sel||'');
+    if(key===A3D_FLW.key)return;
+    A3D_FLW.key=key;
+    var a=document.activeElement;
+    if(a&&a.closest&&a.closest('#a3d-flw'))return;
+    bimFlwRender();
+  }
   /* __acad3dV128: the command search */
   window.__a3dCommandSearch=function(q,limit){
     try{return bimCmdSearch(q,limit);}catch(eQ){console.warn('[BIM] The command search failed',eQ);return [];}
@@ -87733,6 +87984,19 @@ function bimSdkSnapshot(state, fields) {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV215: flows and apps, for the suites */
+  window.__a3dFlw={
+    open:function(t){return bimFlwOpen(t);},
+    close:function(){bimFlwClose();return true;},
+    addNode:function(n,op){return bimFlwAddNode(n,op);},
+    set:function(f,v){return bimFlwSet(f,v);},
+    apply:function(){return bimFlwApply();},
+    addApp:function(n,u){return bimFlwAddApp(n,u);},
+    run:function(i){return bimFlwRunApp(i);},
+    last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
+    handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
+    saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
   };
   /* __acad3dV214: the pro forma, for the suites */
   window.__a3dPfm={

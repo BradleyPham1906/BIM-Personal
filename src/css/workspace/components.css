@@ -215,3 +215,6 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
 .a3d-pfm-r dt{color:#9aa4ae}
 .a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.a3d-flw-err{color:#ffb4a8;margin:6px 0}
+.a3d-flw-app iframe{width:100%;height:min(360px,45vh);border:1px solid #3a4048;border-radius:3px;background:#fff;margin-top:8px}
+.a3d-flw .a3d-fop-h button[aria-pressed="true"]{background:#4a6fa5}
