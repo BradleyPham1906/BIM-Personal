@@ -92,6 +92,7 @@ Claude's own phases, the building handed over to BimCraft (the owner, 2026-12-05
 
 | Phase | Where |
 |---|---|
+| v351 Takeoff follows the model | Done 2026-12-09: the owner's D1 to D6 all as recommended ("As recommended. Oh, just do it."), so Claude built every task, Cline's WO-01 to WO-09 included, without the gate; C-10 to C-14 wire it (`takeoff/takeoff-model.js`, `hub/hub-live.js`); the browser check 15 of 15 (`tests/e2e/bim_phase351_sync_check.mjs`); `tests/unit/takeoff-link.test.mjs` 26 cases. PR #203, merged 2026-12-10. |
 | v206 That Open | Done 2026-11-28: WO-01 to WO-07 shipped by Cline (WO-03, WO-04 rewritten without BigInt in the audit); Claude's WO-08 (the Review view, 18 of 18) and WO-09 (the import through That Open, e03: 12 of 13 agree, the 13th better). cc-ifc's retirement and the gap plan wait for the owner: `docs/research/research-thatopen-gap.md` part 11 |
 | v203 Walkthrough W1 | Done 2026-11-21: WO-01 to WO-08 shipped by Cline; Claude's C-02 to C-08 (WALK, its controls, the rendered view's moving mode, the browser check 25 of 25) |
 | v175c | Done 2026-11-21: WO-11 to WO-17 shipped; Claude's WO-18 (Open as layout, Work in viewport, the vector page; 13 of 13) and WO-19 |

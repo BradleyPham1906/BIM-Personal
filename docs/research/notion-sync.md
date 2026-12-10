@@ -299,3 +299,8 @@ Search Notion before creating anything, so nothing is made twice.
 - Internal Task DB: **V349 The whole interface (reference studio layout)**, page `42ecbfcc3a3881779be8f432f5917973` (In Progress; PR #176 open).
 - Internal Task DB: **V350 Workflow layer, local**, page `42ecbfcc3a38814c81f3d766add9191b` (Inbox).
 - Documentation DB: **V349: the whole user interface**, `docs/research/research-studio-ui.md`, page `42ecbfcc3a38815a87ffcf20ada8715f`.
+
+## Added 2026-12-09 (V351)
+
+- Internal Task DB: **V351 Takeoff follows the model**, page `431cbfcc3a3881b69fafe360367729f9` (Completed 2026-12-10; the owner's D1 to D6 all as recommended; built 2026-12-09, its scope as built under Built; PR #203 merged 2026-12-10).
+- Documentation DB: **V351: Takeoff follows the model, as a schedule does**, `docs/research/research-model-sync.md`, page `431cbfcc3a388139a148e1b1fa0d6384`.

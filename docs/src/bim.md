@@ -58,6 +58,21 @@ Properties changes the type, and with it every instance.
 - **Combining:** `UNION`, `SUBTRACT`, `INTERSECT`.
 - Masses take usages, so the massing gives its areas as you shape it.
 
+## Quantities
+
+The **Quantities** tab is Takeoff, the takeoff and estimate app, inside this one (in the web version). The model's
+quantities come into it by themselves and stay linked to the model, as a schedule does:
+
+- Walls, floors, roofs, ceilings, columns, beams, footings, doors, windows, stairs and families, by kind and size: an
+  area, a length, a volume or a count.
+- The building made in the BIM mode, by type ("Exterior 2×6"), with each type's count, length, areas and volume,
+  measured from its IFC file.
+- A change to the model reaches Takeoff a moment after you stop, its tab shown or not, once it has been opened since the
+  app started. **Send quantities** sends them at once.
+- A row the model no longer gives is set to 0, never removed, so the rates and notes given to it stay.
+- The rows keep the project's name from their first sending: renaming the project makes no row twice.
+- Steel columns and beams reach the **Steel** tab the same way.
+
 ## Checking the model
 
 - `CHECKMODEL` lists problems.

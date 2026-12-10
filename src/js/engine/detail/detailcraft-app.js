@@ -309,6 +309,6 @@ function detailCraftAppTab(t,was){
 function detailCraftAppCommand(){bimShellSetTab(A3D_DTC.open?(A3D_DTC.prev||'browser'):'detailcraft');}
 export {
   A3D_DTC, detailCraftAppAct, detailCraftAppCmd, detailCraftAppCommand, detailCraftAppInfo,
-  detailCraftAppLoad, detailCraftAppModel, detailCraftAppPress, detailCraftAppSend, detailCraftAppTab,
-  detailCraftAppUrl
+  detailCraftAppLoad, detailCraftAppModel, detailCraftAppPress, detailCraftAppSend, detailCraftAppSyncIn,
+  detailCraftAppTab, detailCraftAppUrl
 };

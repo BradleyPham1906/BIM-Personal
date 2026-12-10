@@ -1,0 +1,63 @@
+file: sample-house.ifc 582194 bytes; schema IFC4 ; written by World BIM Platform
+read times (ms), 3 runs, Node v22.23.5: 193, 77, 81 ; booleans (openings cut): false
+elements: 53 ; storeys: Level 1, Level 2
+
+by class: elements, values from the file, from the shape, doors/windows with a size, with a GlobalId
+  IfcCovering                  1 1 5 0 1
+  IfcDoor                      7 7 35 7 7
+  IfcFooting                   1 3 3 0 1
+  IfcGeographicElement         1 0 6 0 1
+  IfcMember                    1 1 5 0 1
+  IfcSlab                      15 8 82 0 15
+  IfcSpace                     5 15 15 0 5
+  IfcWall                      13 65 13 0 13
+  IfcWindow                    9 9 45 9 9
+
+rows by type: 21 ; items in the quantities file: 52
+  mt:wall:exterior-2-6:766edc08be75:count      mt.group.wall: Exterior 2×6: mt.kind.count = 6 EA
+  mt:wall:exterior-2-6:766edc08be75:length     mt.group.wall: Exterior 2×6: mt.kind.length = 52 m
+  mt:wall:exterior-2-6:766edc08be75:side       mt.group.wall: Exterior 2×6: mt.kind.side = 115.07 m²
+  mt:wall:exterior-2-6:766edc08be75:volume     mt.group.wall: Exterior 2×6: mt.kind.volume = 21.158 m³
+  mt:wall:interior-2-4:6c35a9f03bc7:count      mt.group.wall: Interior 2×4: mt.kind.count = 4 EA
+  mt:wall:interior-2-4:6c35a9f03bc7:length     mt.group.wall: Interior 2×4: mt.kind.length = 26 m
+  mt:wall:interior-2-4:6c35a9f03bc7:side       mt.group.wall: Interior 2×4: mt.kind.side = 65.368 m²
+  mt:wall:interior-2-4:6c35a9f03bc7:volume     mt.group.wall: Interior 2×4: mt.kind.volume = 7.28 m³
+  mt:wall:interior-2-6:2030b51eefc2:count      mt.group.wall: Interior 2×6: mt.kind.count = 3 EA
+  mt:wall:interior-2-6:2030b51eefc2:length     mt.group.wall: Interior 2×6: mt.kind.length = 0.45 m
+  mt:wall:interior-2-6:2030b51eefc2:side       mt.group.wall: Interior 2×6: mt.kind.side = 1.26 m²
+  mt:wall:interior-2-6:2030b51eefc2:volume     mt.group.wall: Interior 2×6: mt.kind.volume = 0.165 m³
+  mt:floor:paving:1a8a576c4845:count           mt.group.floor: Paving: mt.kind.count = 3 EA
+  mt:floor:paving:1a8a576c4845:plan            mt.group.floor: Paving: mt.kind.plan = 69.64 m²
+  mt:floor:paving:1a8a576c4845:volume          mt.group.floor: Paving: mt.kind.volume = 7.098 m³
+  mt:floor:roof-plane:7fc1b203d642:count       mt.group.floor: Roof plane: mt.kind.count = 11 EA
+  mt:floor:roof-plane:7fc1b203d642:plan        mt.group.floor: Roof plane: mt.kind.plan = 170.46 m²
+  mt:floor:roof-plane:7fc1b203d642:volume      mt.group.floor: Roof plane: mt.kind.volume = 38.403 m³
+  mt:floor:slab-on-grade:be5d12015296:count    mt.group.floor: Slab on grade: mt.kind.count = 1 EA
+  mt:floor:slab-on-grade:be5d12015296:plan     mt.group.floor: Slab on grade: mt.kind.plan = 137.82 m²
+  mt:floor:slab-on-grade:be5d12015296:volume   mt.group.floor: Slab on grade: mt.kind.volume = 14.003 m³
+  mt:floor:soffit:21dbaa62bfd4:count           mt.group.floor: Soffit: mt.kind.count = 1 EA
+  mt:floor:soffit:21dbaa62bfd4:plan            mt.group.floor: Soffit: mt.kind.plan = 14.38 m²
+  mt:floor:soffit:21dbaa62bfd4:volume          mt.group.floor: Soffit: mt.kind.volume = 0.228 m³
+  mt:footing:thickened-edge:e54a0309d0f6:count mt.group.footing: Thickened edge: mt.kind.count = 1 EA
+  mt:footing:thickened-edge:e54a0309d0f6:plan  mt.group.footing: Thickened edge: mt.kind.plan = 15.703 m²
+  mt:footing:thickened-edge:e54a0309d0f6:volume mt.group.footing: Thickened edge: mt.kind.volume = 3.191 m³
+  mt:beam:fascia:675db68b6e94:count            mt.group.beam: Fascia: mt.kind.count = 1 EA
+  mt:beam:fascia:675db68b6e94:length           mt.group.beam: Fascia: mt.kind.length = 54.986 m
+  mt:beam:fascia:675db68b6e94:volume           mt.group.beam: Fascia: mt.kind.volume = 0.492 m³
+  mt:door:entry-door-with-sidelites:536983cb24b0:count mt.group.door: Entry door with sidelites: mt.kind.count = 1 EA
+  mt:door:french-doors:8a0de8f8dc67:count      mt.group.door: French doors: mt.kind.count = 1 EA
+  mt:door:garage-door:93a2302a1015:count       mt.group.door: Garage door: mt.kind.count = 1 EA
+  mt:door:single-swing-door:d3e5c6d16d81:count mt.group.door: Single swing door: mt.kind.count = 4 EA
+  mt:window:double-hung-window:496702007a0c:count mt.group.window: Double hung window: mt.kind.count = 8 EA
+  mt:window:picture-window:765de1ed7023:count  mt.group.window: Picture window: mt.kind.count = 1 EA
+  mt:room:room-1:40756710874e:count            mt.group.room: Room 1: mt.kind.count = 1 EA
+  mt:room:room-1:40756710874e:plan             mt.group.room: Room 1: mt.kind.plan = 46.762 m²
+  mt:room:room-1:40756710874e:volume           mt.group.room: Room 1: mt.kind.volume = 130.93 m³
+  mt:room:room-2:d06dfafb1746:count            mt.group.room: Room 2: mt.kind.count = 1 EA
+  ... and 12 more
+
+after taking the doors out: added 0 , updated 0 , same 48 , gone 4
+  gone: mt.group.door: Entry door with sidelites: mt.kind.count
+  gone: mt.group.door: French doors: mt.kind.count
+  gone: mt.group.door: Garage door: mt.kind.count
+  gone: mt.group.door: Single swing door: mt.kind.count

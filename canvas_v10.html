@@ -42510,7 +42510,7 @@ function bimCoreLoad(){
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
 var BIM_CRAFT_APP={version:'0.13.0',dir:'bimcraft-app/0.13.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.13.0/index.html'};
-var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null};
+var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null,applying:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
 /* the edition's address from the runtime's base; null from a page BimCraft cannot run in (file://) */
@@ -42675,7 +42675,7 @@ function bimCraftAppBring(){
   bimCraftAppWatch();
   var got=new Promise(function(res,rej){D.catching={res:res,rej:rej};setTimeout(function(){if(D.catching){D.catching=null;rej(new Error('the BIM model was not saved'));}},60000);});
   btn.click();
-  return got.then(function(F){
+  var run=got.then(function(F){
     /* __acad3dV311: the BIM model becomes the project's building (bim/bim-model.js), one step of the app's Undo */
     var stem=String(F.name).replace(/\.ifc$/i,'').replace(/ \(edited\)$/,'');
     bimCraftAppStatus('Applying '+F.name+' to our model...');
@@ -42683,7 +42683,12 @@ function bimCraftAppBring(){
       D.rev=A3D.bimModel?A3D.bimModel.rev:null;   /* __acad3dV315: what BIM shows is the building now */
       a3dToast('The building in our model: '+n+' elements');bimCraftAppStatus('In our model: '+n+' elements from '+F.name);return n;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('It could not be applied: '+s);console.warn('[BIM] BIM mode: apply',e);return null;});
+  D.applying=run;   /* __acad3dV351: Takeoff waits for it (bimCraftAppPending) */
+  run.then(function(){if(A3D_BCA.applying===run)A3D_BCA.applying=null;});
+  return run;
 }
+/* __acad3dV351: BIM's changes on their way to the building (bimCraftAppBring), or null: Takeoff sends once they are in */
+function bimCraftAppPending(){return A3D_BCA.applying||null;}
 /* V310: one slim bar, the app's own (the owner: "make it our own ... unify"): the mode's name, its two moves between the
    models, its status, BimCraft's Help and Settings, Back */
 function bimCraftAppHtml(web){
@@ -43792,11 +43797,14 @@ function partCraftAppCommand(){bimShellSetTab(A3D_PCA.open?(A3D_PCA.prev||'brows
      "cadcraft-quantities": app, project, and one key per quantity). Sent again, the same keys update the same rows in
      place, so a wall changed here changes its row there; the estimator's names, rates and assemblies stay.
    - Sent by themselves each time the tab is shown and the model changed; Send quantities sends them at once.
+   - __acad3dV351: live, as a schedule is (docs/research/research-model-sync.md): sent 600 ms after the model changes while
+     the frame is loaded, its tab shown or not (hub/hub-live.js); a row the model no longer gives goes to 0; the BIM mode's
+     building comes in by type from its IFC (takeoff-model.js); the project's name is pinned at the first send.
    - TakeoffCraft's own toolbar is the ribbon's Takeoff tab; its PDF and DWG takeoff, counts and estimate are its own.
    Over http(s) only: ES modules and import maps. research: docs/research/research-takeoffcraft.md. */
 var TAKEOFF_CRAFT_APP={version:'0.13.0',dir:'takeoffcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',app:'World BIM Platform',
   pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/takeoffcraft-app/0.13.0/index.html'};
-var A3D_TCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true};
+var A3D_TCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true,project:'',busy:null,again:0};
 
 /* ---- pure helpers (tests/unit/takeoffcraft-app.test.mjs) ---- */
 function takeoffCraftAppUrl(protocol,base){
@@ -43839,6 +43847,7 @@ function takeoffCraftAppQty(objs,project,made){
   for(i=0;i<(objs||[]).length;i++){
     o=objs[i];b=o&&o.bim;
     if(!b||!b.type)continue;
+    if(b.building===true)continue;   /* __acad3dV351: the BIM mode's building, drawn without sizes; its rows come from its IFC (takeoff-model.js) */
     t=b.type;m=null;
     try{m=meshOf(o);}catch(eM){m=null;}
     if(t==='wall'){
@@ -43895,6 +43904,7 @@ function takeoffCraftAppTheme(){
 function takeoffCraftAppLoad(){
   var D=A3D_TCA,url=takeoffCraftAppUrl(window.location&&window.location.protocol,bimLbBase());
   D.ready=false;D.st='loading';
+  D.project='';D.sent='';   /* __acad3dV351: a fresh frame; the project's own come back with its work (io/craft-docs.js) */
   try{if(!window.localStorage.getItem(TAKEOFF_CRAFT_APP.hw))window.localStorage.setItem(TAKEOFF_CRAFT_APP.hw,'off');}catch(eS){}
   takeoffCraftAppTheme();
   D.frame.onload=function(){
@@ -43927,27 +43937,73 @@ function takeoffCraftAppPress(sel){
   if(b){b.click();return true;}
   return false;
 }
-/* our model's quantities to TakeoffCraft: its own import of a quantities file, one Undo step there; the same keys update
-   the rows they made before. → the number of quantities sent */
-function takeoffCraftAppSend(){
-  var D=A3D_TCA,p=takeoffCraftAppTc(),q,ok;
-  if(!D.ready||!p){takeoffCraftAppStatus('Takeoff is not open yet.');return 0;}
-  q=takeoffCraftAppQty(A3D.objs,bimFileStem());
-  if(!q.items.length){takeoffCraftAppStatus('Our model has no walls, floors, roofs, columns, doors or windows to take off yet. PDF and DWG takeoff is on the Takeoff tab.');return 0;}
-  try{ok=p.importQuantities(q,q.project+'.quantities.json');}catch(eI){ok=false;}
-  if(!ok){takeoffCraftAppStatus('Takeoff did not take our quantities');return 0;}
-  D.sent=takeoffCraftAppSig(q);
-  takeoffCraftAppStatus('In Takeoff: '+q.items.length+' quantit'+(q.items.length===1?'y':'ies')+' from our model, linked: they update in place each time the model changes');
-  hubEmit('model.changed',{block:'takeoffcraft',what:'quantities sent',n:q.items.length});
-  return q.items.length;
+/* __acad3dV351: the rows TakeoffCraft holds now, read only (fixedqty.js findImported reads the same) */
+function takeoffCraftAppItems(p){
+  var s=null;
+  try{s=p&&p.model&&p.model.state;}catch(e){s=null;}
+  return s&&Array.isArray(s.items)?s.items:[];
 }
-/* the tab shown: the quantities sent again when the model changed since they were last sent */
+/* __acad3dV351: one sending, worked out once BIM's changes in flight are in the model (bimcraft-app.js) and the building is
+   read (takeoff-model.js): our quantities and the building's under the project's pinned name (D6), a 0 for each row this
+   project made that the model no longer gives (D2; the building's kept as they were when it could not be read), one file */
+function takeoffCraftAppFile(){
+  var w=bimCraftAppPending();
+  if(w)takeoffCraftAppStatus('Waiting for BIM\'s changes to reach the model...');
+  return Promise.resolve(w).then(function(){return bimTakeoffBuilding();}).then(function(bld){
+    var D=A3D_TCA,p=takeoffCraftAppTc(),project=bimTakeoffProject(D.project,bimFileStem()),q=takeoffCraftAppQty(A3D.objs,project),
+      own=q.items,real=own.concat(bld||[]),held=bimTakeoffHeld(takeoffCraftAppItems(p),TAKEOFF_CRAFT_APP.app,project),
+      zeros=bimTakeoffGone(held,real,bld===null?'mt:':''),m=bimTakeoffMerge([own,bld||[]],zeros,500);
+    q.items=m.items;
+    return {p:p,q:q,held:held,zeros:zeros,cut:m.cut,failed:bld===null,sig:takeoffCraftAppSig({project:project,items:real})};
+  });
+}
+/* our model's quantities to TakeoffCraft: its own import of a quantities file, one Undo step there; the same keys update
+   the rows they made before. Skipped when the model gives what was sent last and no row is to go to 0, so the estimator's
+   own edits there are never fought; always (Send quantities): sent even then. → a Promise of the number sent */
+function takeoffCraftAppPush(always){
+  var D=A3D_TCA,doc=A3D_DOCS.active,w0=takeoffCraftAppWin();
+  if(!D.ready||!takeoffCraftAppTc()){takeoffCraftAppStatus('Takeoff is not open yet.');return Promise.resolve(0);}
+  return takeoffCraftAppFile().then(function(f){
+    var p=f.p,q=f.q,ch,ok;
+    if(!D.ready||!p||takeoffCraftAppWin()!==w0||A3D_DOCS.active!==doc)return 0;   /* the frame or the project changed meanwhile: its own sync follows */
+    if(!always&&!f.zeros.length&&f.sig===D.sent)return 0;
+    if(!q.items.length){takeoffCraftAppStatus('Our model has no walls, floors, roofs, columns, doors or windows to take off yet. PDF and DWG takeoff is on the Takeoff tab.');return 0;}
+    ch=bimTakeoffChanges(f.held,q.items);
+    try{ok=p.importQuantities(q,q.project+'.quantities.json');}catch(eI){ok=false;}
+    if(!ok){
+      takeoffCraftAppStatus(takeoffCraftAppItems(p).length+ch.added>2000?'Takeoff is full: it holds at most 2000 rows. Remove some there, then send again.':'Takeoff did not take our quantities');
+      return 0;
+    }
+    D.sent=f.sig;D.project=q.project;
+    takeoffCraftAppStatus(bimTakeoffStatus(ch,f.cut)+(f.failed?'. The building could not be read: its rows are kept as they were':''));
+    hubEmit('model.changed',{block:'takeoffcraft',what:'quantities sent',n:q.items.length});
+    return q.items.length;
+  });
+}
+/* __acad3dV351: one sending at a time; one asked for meanwhile runs once it is done (a Send pressed meanwhile is sent even
+   when nothing changed) */
+function takeoffCraftAppQueue(always){
+  var D=A3D_TCA,run;
+  if(D.busy){D.again=Math.max(D.again,always?2:1);return D.busy;}
+  run=Promise.resolve().then(function(){return takeoffCraftAppPush(always);}).then(null,function(e){
+    console.warn('[Takeoff] our quantities could not be sent',e);
+    takeoffCraftAppStatus('Our quantities could not be sent to Takeoff: '+String(e&&e.message||e));
+    return 0;
+  }).then(function(n){
+    var a=D.again;
+    D.busy=null;D.again=0;
+    return a?takeoffCraftAppQueue(a===2):n;
+  });
+  D.busy=run;
+  return run;
+}
+/* Send quantities, and the test hook: sent now. → a Promise of the number sent */
+function takeoffCraftAppSend(){return takeoffCraftAppQueue(true);}
+/* the tab shown, the frame ready, the model changed (hub/hub-live.js): sent when the model gives something new */
 function takeoffCraftAppSyncIn(){
-  var D=A3D_TCA,q;
-  if(!D.auto||!D.ready)return false;
-  q=takeoffCraftAppQty(A3D.objs,bimFileStem());
-  if(!q.items.length||takeoffCraftAppSig(q)===D.sent)return false;
-  return takeoffCraftAppSend()>0;
+  var D=A3D_TCA;
+  if(!D.auto||!D.ready)return Promise.resolve(0);
+  return takeoffCraftAppQueue(false);
 }
 /* the rows TakeoffCraft has now, with their quantities and totals */
 function takeoffCraftAppRows(){
@@ -44068,6 +44124,196 @@ function takeoffCraftAppTab(t,was){
   else if(D.open)takeoffCraftAppClose();
 }
 function takeoffCraftAppCommand(){bimShellSetTab(A3D_TCA.open?(A3D_TCA.prev||'browser'):'takeoffcraft');}
+/* takeoff-link.js -- V351: Takeoff follows the model, as a schedule does (docs/research/research-model-sync.md; the owner,
+   2026-12-09: all as recommended, "Oh, just do it"). The link's pure part, nothing here touches another file's state
+   (tests/unit/takeoff-link.test.mjs):
+   - which of TakeoffCraft's rows our app made for this project (its own rule, fixedqty.js findImported);
+   - a 0 for each of them the model no longer gives: TakeoffCraft's import adds and updates but never removes, and a 0
+     updates the row in place, the estimator's rates kept (D2);
+   - one quantities file of at most 500 items (TakeoffCraft keeps the first 500), the zeros first;
+   - what a sending changed, and the status line that says so;
+   - the project's name, pinned at the first send (D6), cleaned as TakeoffCraft keeps it;
+   - the folder of TakeoffCraft's own scripts, from its page's script address (its model-takeoff library, takeoff-model.js);
+   - which events on the bus mean the model may have changed (hub/hub-live.js). */
+
+/* WO-01: the rows TakeoffCraft holds that our app made for this project, each {key, name, unit, qty, count}; a count row
+   keeps its number in given, the others in qty (fixedqty.js:81-101) */
+function bimTakeoffHeld(items,app,project){
+  var out=[],i,it,o,n,cnt;
+  if(!Array.isArray(items))return out;
+  for(i=0;i<items.length;i++){
+    it=items[i];
+    if(it===null||typeof it!=='object')continue;
+    o=it.origin;
+    if(o===null||typeof o!=='object'||o.app!==app||o.project!==project)continue;
+    if(typeof o.key!=='string'||o.key==='')continue;
+    cnt=it.type==='count';
+    if(!(it.type==='fixed'||(cnt&&it.given!==undefined)))continue;
+    n=cnt?it.given:it.qty;
+    if(typeof n!=='number'||!isFinite(n))n=0;
+    out.push({key:o.key,name:(typeof it.name==='string'&&it.name!=='')?it.name:o.key,unit:typeof it.unit==='string'?it.unit:'',qty:n,count:cnt});
+  }
+  return out;
+}
+/* WO-02: a 0 for each held row above 0 whose key (case ignored, as TakeoffCraft matches) the model no longer gives. keep:
+   a key prefix whose rows stay as they are (the building could not be read: 'mt:') */
+function bimTakeoffGone(held,items,keep){
+  var now={},done={},out=[],i,h,k,lk;
+  if(!Array.isArray(held))held=[];
+  if(!Array.isArray(items))items=[];
+  for(i=0;i<items.length;i++)if(items[i]!==null&&typeof items[i]==='object'&&typeof items[i].key==='string')now['#'+items[i].key.toLowerCase()]=true;
+  k=(typeof keep==='string'&&keep!=='')?keep.toLowerCase():'';
+  for(i=0;i<held.length;i++){
+    h=held[i];
+    if(h===null||typeof h!=='object'||typeof h.key!=='string'||h.key==='')continue;
+    if(typeof h.qty!=='number'||!isFinite(h.qty)||!(h.qty>0))continue;
+    lk=h.key.toLowerCase();
+    if(now['#'+lk]||(k&&lk.indexOf(k)===0)||done['#'+lk])continue;
+    done['#'+lk]=true;
+    out.push(h.count?{key:h.key,name:h.name,unit:'EA',qty:0,as:'count'}:{key:h.key,name:h.name,unit:h.unit,qty:0});
+  }
+  return out;
+}
+/* WO-03: one file's items, at most max (500 when not a number of 1 or more): the real items of each list in order, each
+   key once (the first wins), then the zeros; the zeros are kept first, as they correct totals. → {items, cut} */
+function bimTakeoffMerge(lists,zeros,max){
+  var m=(typeof max==='number'&&isFinite(max)&&max>=1)?Math.floor(max):500,real=[],z=[],seen={},i,j,l,it,lk,kz,room;
+  var ok=function(x){return x!==null&&typeof x==='object'&&typeof x.key==='string';};
+  if(Array.isArray(lists))for(i=0;i<lists.length;i++){
+    l=lists[i];
+    if(!Array.isArray(l))continue;
+    for(j=0;j<l.length;j++){it=l[j];if(!ok(it))continue;lk='#'+it.key.toLowerCase();if(seen[lk])continue;seen[lk]=true;real.push(it);}
+  }
+  if(Array.isArray(zeros))for(i=0;i<zeros.length;i++){it=zeros[i];if(!ok(it))continue;lk='#'+it.key.toLowerCase();if(seen[lk])continue;seen[lk]=true;z.push(it);}
+  kz=z.slice(0,m);room=m-kz.length;
+  return {items:real.slice(0,room).concat(kz),cut:Math.max(0,real.length-room)+(z.length-kz.length)};
+}
+/* WO-04: what sending items does to the held rows → {added, updated, same, gone, changes:[{name, from, to, unit}]} */
+function bimTakeoffChanges(held,items){
+  var by={},out={added:0,updated:0,same:0,gone:0,changes:[]},i,h,q,lk;
+  if(Array.isArray(held))for(i=0;i<held.length;i++){
+    h=held[i];
+    if(h===null||typeof h!=='object'||typeof h.key!=='string')continue;
+    lk='#'+h.key.toLowerCase();
+    if(!by[lk])by[lk]=h;
+  }
+  if(!Array.isArray(items))return out;
+  for(i=0;i<items.length;i++){
+    q=items[i];
+    if(q===null||typeof q!=='object'||typeof q.key!=='string'||typeof q.qty!=='number'||!isFinite(q.qty))continue;
+    h=by['#'+q.key.toLowerCase()]||null;
+    if(!h){if(q.qty>0)out.added++;continue;}
+    if(h.qty===q.qty&&h.unit===q.unit){out.same++;continue;}
+    if(q.qty===0&&h.qty>0){out.gone++;out.changes.push({name:h.name,from:h.qty,to:0,unit:q.unit});continue;}
+    out.updated++;out.changes.push({name:h.name,from:h.qty,to:q.qty,unit:q.unit});
+  }
+  return out;
+}
+/* WO-05: Takeoff's status line after a sending; cut: the quantities that did not fit in the file */
+function bimTakeoffStatus(ch,cut){
+  var num=function(v){return typeof v==='number'&&isFinite(v)?v:0;};
+  var o=ch!==null&&typeof ch==='object',a=o?num(ch.added):0,u=o?num(ch.updated):0,g=o?num(ch.gone):0,parts=[],t,n;
+  if(a>0)parts.push(a+' new');
+  if(u>0)parts.push(u+' changed');
+  if(g>0)parts.push(g+' gone (set to 0)');
+  t=parts.length?'Takeoff updated from the model: '+parts.join(', '):'Takeoff is up to date with the model';
+  n=num(cut);
+  if(n>0)t+='. '+n+(n===1?' quantity':' quantities')+' did not fit (Takeoff takes 500 at a time)';
+  return t;
+}
+/* WO-06: the project's name to send: the pinned one, else the file's, else 'Project'; cleaned as TakeoffCraft keeps a
+   project's name (fixedqty.js:28, :42: control characters to spaces, trimmed, 200 characters), trimmed again after the
+   cut, so the name sent is the name it keeps */
+function bimTakeoffProject(pinned,stem){
+  var clean=function(v){
+    if(typeof v!=='string')return '';
+    return v.replace(/[\u0000-\u001f\u007f]/g,' ').replace(/^\s+|\s+$/g,'').slice(0,200).replace(/^\s+|\s+$/g,'');
+  };
+  var p=clean(pinned);
+  if(p!=='')return p;
+  p=clean(stem);
+  return p!==''?p:'Project';
+}
+/* WO-07: the folder of a script, from its address: up to its first ? or #, then up to and including its last / */
+function bimTakeoffCore(src){
+  var q,h,i,u;
+  if(typeof src!=='string')return '';
+  q=src.indexOf('?');h=src.indexOf('#');
+  i=q<0?h:(h<0?q:Math.min(q,h));
+  u=i<0?src:src.slice(0,i);
+  if(u.slice(-3)!=='.js')return '';
+  i=u.lastIndexOf('/');
+  return i<0?'':u.slice(0,i+1);
+}
+/* WO-08: whether a bus event's data means the model may have changed, for the listener self: not its own send, and not
+   our model sent to another app ('... sent'); a bring from another app ('... brought') changes ours */
+function bimLinkDue(ev,self){
+  if(ev===null||typeof ev!=='object')return true;
+  if(typeof self==='string'&&self!==''&&ev.block===self)return false;
+  if(typeof ev.what==='string'&&ev.what.slice(-5)===' sent')return false;
+  return true;
+}
+/* takeoff-model.js -- V351 C-10: the BIM mode's building as Takeoff's rows (docs/research/research-model-sync.md 4.6, 4.7).
+   The building is drawn in the app without sizes (bim/bim-model.js), so its rows come from its IFC, read by TakeoffCraft's
+   own model-takeoff library (modeltakeoff/read.js and rows.js, in its vendored browser edition) inside TakeoffCraft's
+   frame, as its Model takeoff dialog reads a model (modeltakeoff-takeoff.js:70-73): the file's own IFC quantity sets
+   first, Net before Gross, the shape only where the file is silent. Grouped by type (D1), in metric (D3); the keys
+   (mt:<group>:<type>:<hash>:<kind>) stay the same for the same type, so a sending again updates the same rows.
+   The same building text gives the same items without a read; a read in flight is shared. Never keyed on the building's
+   revision: Undo can bring back an older text under a newer number (research part 7). */
+var A3D_TMB={win:null,mods:null,ifc:null,items:null,run:null,fail:null,warned:null};
+
+/* TakeoffCraft's own modules, imported in its frame's realm (as detailcraft-app.js imports DetailCraft's profiles), so
+   they are the instances its page runs, with its language catalog; their folder is read from its page, so a new edition
+   needs no change here */
+function bimTakeoffMods(w){
+  var D=A3D_TMB,list,s=null,core,imp,get,i;
+  if(D.win===w&&D.mods)return D.mods;
+  list=[].slice.call(w.document.querySelectorAll('script[type="module"][src]'));
+  for(i=0;i<list.length;i++)if(/\/takeoffcraft\.js(?:[?#]|$)/.test(list[i].src)){s=list[i];break;}
+  core=bimTakeoffCore(s?s.src:(list[0]?list[0].src:''));
+  if(!core)return Promise.reject(new Error('TakeoffCraft\'s scripts were not found in its page'));
+  imp=new w.Function('u','return import(u)');
+  get=function(p){return imp(new w.URL(p,core).href);};
+  D.win=w;
+  D.mods=Promise.all([get('ifc/api.js'),get('ifc/open-async.js'),get('modeltakeoff/read.js'),get('modeltakeoff/rows.js'),get('i18n.js')]).then(function(m){
+    return {WebIFC:m[0],openIfcAsync:m[1].openIfcAsync,readModel:m[2].readModel,groupRows:m[3].groupRows,quantityItems:m[3].quantityItems,t:m[4].t};
+  });
+  D.mods.then(null,function(){if(A3D_TMB.win===w)A3D_TMB.mods=null;});
+  return D.mods;
+}
+/* a promise of the building's quantities items: [] when there is no building; null when it could not be read (its rows
+   in Takeoff are then kept as they are, takeoff-link.js bimTakeoffGone) */
+function bimTakeoffBuilding(){
+  var D=A3D_TMB,B=A3D.bimModel,w=takeoffCraftAppWin(),ifc,run;
+  if(!bimBldValid(B))return Promise.resolve([]);
+  ifc=B.ifc;
+  if(D.ifc===ifc){
+    if(D.items)return Promise.resolve(D.items);
+    if(D.run)return D.run;
+    if(D.fail===w)return Promise.resolve(null);
+  }
+  if(!w)return Promise.resolve(null);
+  D.ifc=ifc;D.items=null;D.fail=null;
+  run=Promise.resolve().then(function(){return bimTakeoffMods(w);}).then(function(M){
+    var bytes=new w.TextEncoder().encode(ifc);   /* the frame's own Uint8Array: its reader checks what it is given */
+    return M.readModel(M.WebIFC,bytes,{openAsync:M.openIfcAsync,transfer:true}).then(function(read){
+      return M.quantityItems(M.groupRows(read,{by:'type'}),{t:M.t,units:'metric'});
+    });
+  }).then(function(items){
+    var own=JSON.parse(JSON.stringify(items||[]));   /* ours: plain data, whatever becomes of the frame */
+    if(A3D_TMB.ifc===ifc){A3D_TMB.items=own;A3D_TMB.run=null;}
+    return own;
+  },function(e){
+    var s=String(e&&e.message||e);
+    if(A3D_TMB.ifc===ifc){A3D_TMB.run=null;A3D_TMB.fail=w;}
+    console.warn('[Takeoff] the building could not be read',e);
+    if(A3D_TMB.warned!==ifc){A3D_TMB.warned=ifc;a3dToast('Takeoff could not read the building ('+s+'): its rows there are kept as they were');}
+    return null;
+  });
+  D.run=run;
+  return run;
+}
 /* markupcraft-app.js -- V342: MARKUP, the whole of MarkupCraft (getcadcraft/markupcraft, Apache-2.0) inside the app, as the
    Civil, CAD, Parts and Takeoff modes hold their sister apps. The owner, 2026-12-06 (docs/research/research-eight-apps.md
    D1, D2): the second of the four, its OCR in English only. Its browser edition 0.12.1 is committed under the app's name
@@ -44909,7 +45155,7 @@ var CRAFT_DOCS=[
     rebase:function(){var D=A3D_KCA,c=cadCraftAppCad();return cadCraftAppDxf().then(function(t){D.base=cadCraftAppBase(t);D.cadVer=c?c.version:-1;},function(){D.cadVer=c?c.version:-1;});}},
   {id:'parts',app:'partcraft',st:function(){return A3D_PCA;},save:'keys',links:['sentIds','selSig','sent'],load:function(){partCraftAppLoad();},
     rebase:function(){A3D_PCA.partSig=partCraftAppSig(partCraftAppPartStl());return Promise.resolve(null);}},
-  {id:'takeoff',app:'takeoffcraft',st:function(){return A3D_TCA;},save:'takeoff',links:['sent'],load:function(){takeoffCraftAppLoad();},rebase:null},
+  {id:'takeoff',app:'takeoffcraft',st:function(){return A3D_TCA;},save:'takeoff',links:['sent','project'],load:function(){takeoffCraftAppLoad();},rebase:null},
   {id:'markup',app:'markupcraft',st:function(){return A3D_MCA;},save:'markup',links:['sent'],load:function(){markupCraftAppLoad();},rebase:null},
   {id:'model',app:'modelcraft',st:function(){return A3D_MDC;},save:'keys',links:['sentIds','selSig','modelSig','sent'],load:function(){modelCraftAppLoad();},rebase:null},
   {id:'detail',app:'detailcraft',st:function(){return A3D_DTC;},save:'keys',links:['map','sent'],load:function(){detailCraftAppLoad();},rebase:null}
@@ -45110,6 +45356,12 @@ function bimCraftDocStale(id){
   if(!D||!D.ready||!L||L.doc===A3D_DOCS.active)return false;
   E.load();
   return true;
+}
+/* __acad3dV351: an app's frame that holds this project's work, ready and not being restored or kept: its sync may run
+   while its tab is not shown (hub/hub-live.js), never into another project's work */
+function bimCraftDocLive(id){
+  var E=bimCraftDocEntry(id),D=E&&E.st(),L=A3D_CRAFTDOC.loaded[id];
+  return !!(D&&D.ready&&!A3D_CRAFTDOC.busy[id]&&L&&L.doc===A3D_DOCS.active);
 }
 /* left: once the mode's own sync is done, the app's Save is kept with the project */
 function bimCraftDocLeave(id,after){
@@ -81247,6 +81499,44 @@ function hubEmit(ev,data){
   (A3D_HUB.on[ev]||[]).slice().forEach(function(fn){try{fn(data);}catch(e){console.warn('[BIM] Hub listener for '+ev,e);}});
   return (A3D_HUB.on[ev]||[]).length;
 }
+/* hub-live.js -- V351 C-13: Takeoff and Detail follow the model while their frames are loaded, as a schedule follows it
+   (the owner, 2026-12-09, D4 and D5: docs/research/research-model-sync.md). Every change to the model passes the bus
+   (core/objects-save.js saveSoon: model.changed; bim/bim-model.js bimBldCommit: building.changed); each app's own sync
+   runs 600 ms after the last such event, whether its tab is shown or not, and only while its frame holds this project's
+   work (io/craft-docs.js bimCraftDocLive). An app's own sending, and our model sent to another app, are not changes to
+   our model (takeoff/takeoff-link.js bimLinkDue). */
+var A3D_HUBLIVE={on:null,t:{},wait:600};
+var HUB_LIVE_APPS=[
+  {id:'takeoff',block:'takeoffcraft',st:function(){return A3D_TCA;},sync:function(){return takeoffCraftAppSyncIn();}},
+  {id:'detail',block:'detailcraft',st:function(){return A3D_DTC;},sync:function(){return detailCraftAppSyncIn();}}
+];
+/* an event on the bus: each app it concerns, loaded and following the model, syncs once the changes stop. → how many wait */
+function bimLinkHeard(ev){
+  var n=0;
+  HUB_LIVE_APPS.forEach(function(A){
+    var D=A.st();
+    if(!D||!D.ready||!D.auto||!bimLinkDue(ev,A.block))return;
+    clearTimeout(A3D_HUBLIVE.t[A.id]);
+    A3D_HUBLIVE.t[A.id]=setTimeout(function(){A3D_HUBLIVE.t[A.id]=0;bimLinkRun(A.id);},A3D_HUBLIVE.wait);
+    n++;
+  });
+  return n;
+}
+/* one app's sync, when it still follows the model and its frame holds this project's work */
+function bimLinkRun(id){
+  var A=null,D,i;
+  for(i=0;i<HUB_LIVE_APPS.length;i++)if(HUB_LIVE_APPS[i].id===id)A=HUB_LIVE_APPS[i];
+  D=A&&A.st();
+  if(!D||!D.auto||!bimCraftDocLive(id))return false;
+  try{return A.sync();}catch(e){console.warn('[BIM] '+id+' did not follow the model',e);return false;}
+}
+/* run once at start: the two events heard */
+function bimLinkLive(){
+  if(A3D_HUBLIVE.on)return false;
+  A3D_HUBLIVE.on=[hubOn('model.changed',bimLinkHeard),hubOn('building.changed',bimLinkHeard)];
+  return true;
+}
+try{bimLinkLive();}catch(eL){console.warn('[BIM] Takeoff and Detail will not follow the model by themselves',eL);}
 /* craft-tools.js -- V346, written by tools/craft_tools.py from each sister app's own page (never edited by
    hand): every tool of its toolbar, [tab, group, id, label, title], for the one search (Ctrl+K). */
 var HUB_CRAFT_TOOLS=[
@@ -85511,6 +85801,7 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV350b='workflow: restore points, issue a set, report binder';
   window.__acad3dV350c='workflow: the apps\' own items';
   window.__acad3dV350d='workflow: contacts and a call log';
+  window.__acad3dV351='takeoff live,building by type,gone rows to 0,pinned project,detail live';
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};
