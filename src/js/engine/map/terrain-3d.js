@@ -61,6 +61,7 @@ import { drawAreaPlan, drawSunPath, drawSunShadows } from '../site/shadows.js';
 import { bimDrnDraw } from '../site/drone-panel.js';
 import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
+import { bimXvPos, bimXvUiSync } from '../views/explode-view.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
 import { bimFlwTick } from '../commands/flows-panel.js';
@@ -302,7 +303,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
         var o2=A3D.objs[i],rec2=G.bufs[o2.id];
         if(!rec2||!rec2.edge||!live[o2.id])continue;
         if(noEdge2&&o2.context&&A3D.sel!==o2.id&&A3D.sel2!==o2.id)continue;
-        gl.uniform3f(G.loc.offset,o2.pos[0],o2.pos[1],o2.pos[2]);
+        var p2=bimXvPos(o2);gl.uniform3f(G.loc.offset,p2[0],p2[1],p2[2]);   /* __acad3dV275 */
         gl.uniform1f(G.loc.flatCol,1);
         gl.uniform1f(G.loc.pull,BIM_EDGE_PULL);   /* __acad3dV154 */
         var la2=bimLayerAlpha(o2);   /* __acad3dV121: the edges fade with their faces */
@@ -337,8 +338,8 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       var ob=A3D.objs[i],m=meshOf(ob);if(!m)continue;
       if(!bimLayerShown(ob))continue;   /* __acad3dV121 */
       if(!bimObjectVisibleOnLevel(ob))continue;
-      var wv=[];
-      for(j=0;j<m.v.length;j++)wv.push([m.v[j][0]+ob.pos[0],m.v[j][1]+ob.pos[1],m.v[j][2]+ob.pos[2]]);
+      var wv=[],obp=bimXvPos(ob);   /* __acad3dV275 */
+      for(j=0;j<m.v.length;j++)wv.push([m.v[j][0]+obp[0],m.v[j][1]+obp[1],m.v[j][2]+obp[2]]);
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],zs=0;
         for(k=0;k<fc.length;k++){var sp=toScreen(wv[fc[k]],V,W,H);pts.push(sp);zs+=sp[2];}
@@ -352,6 +353,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
   function paint(){
     var cv=el.cv;if(!cv||!el.ctx)return;
     A3D_LENS.cur=null;   /* __acad3dV136: the lens is worked out once per paint */
+    bimXvUiSync();   /* __acad3dV275: the Explode view's button and slider */
     /* __acad3dV72: scale the context by the device pixel ratio and keep every drawing call
        below in CSS pixels. Done here rather than once in size() because any ctx.setTransform
        or ctx.restore elsewhere in a frame would silently drop it, and a lost transform is a
@@ -437,7 +439,8 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       var wv=[],obLock=!bimLayerPickable(ob),obLa=bimLayerAlpha(ob);
       /* __acad3dV200: a face cast as a shadow is kept whole: a shadow a piece would darken its neighbours */
       var obCut=!(bimPresentGraphics()&&(bimResolveGraphics(ob,'presentation')||{}).shadow);
-      for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+ob.pos[0],m.v[j][1]+ob.pos[1],m.v[j][2]+ob.pos[2]]);}
+      var obq=bimXvPos(ob);   /* __acad3dV275 */
+      for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+obq[0],m.v[j][1]+obq[1],m.v[j][2]+obq[2]]);}
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],wpts=[],zs=0;
         for(k=0;k<fc.length;k++)wpts.push(wv[fc[k]]);

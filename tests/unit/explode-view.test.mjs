@@ -1,7 +1,5 @@
 /* V275's work-order tests (docs/work-orders/v275/SPEC.md, WO-01 to WO-06): the pure functions of src/js/engine/views/explode-view.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v275/v275.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v275/v275.test.mjs
+   Moved here from docs/work-orders/v275/ when WO-09 closed the phase; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimXvRanks', 'bimXvLevelOf', 'bimXvGap', 'bimXvOffset', 'bimXvOffsets', 'bimXvNext'];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/views/explode-view.js'), 'utf8');
@@ -90,4 +88,22 @@ test('WO-06 the explode state: toggle, set, collapse; never changed in place', (
   assert.deepEqual(N(s, { type: 'set', amount: 0 }), { on: false, amount: 0 }, 'set to 0 is off');
   assert.deepEqual(N(s, { type: 'collapse' }), { on: false, amount: 0 });
   assert.deepEqual(N(s, { type: 'nonsense' }), { on: true, amount: 0.8 });
+});
+
+test('audit: the gap is the largest height given, also under 3 m', () => {
+  assert.equal(X.bimXvGap([{ id: 'a', elev: 0, height: 2.8 }, { id: 'b', elev: 2.8, height: 2.6 }]), 2.8);
+  assert.equal(X.bimXvGap([{ id: 'a', elev: 0 }]), 3);
+  assert.equal(X.bimXvGap(null), 3);
+});
+
+test('audit: a stale level id falls through to the next rule', () => {
+  const L = [{ id: 'g', name: 'Ground', elev: 0, height: 3 }, { id: 'f', name: 'First', elev: 3, height: 3 }];
+  const off = X.bimXvOffsets([{ id: 'w', levelId: 'gone', storey: '', minY: 3.02 }], L, 1);
+  assert.deepEqual(off, { w: [0, 3, 0] });
+  assert.deepEqual(X.bimXvOffsets([{ id: 'w', levelId: 'f' }], L, 0), {});
+});
+
+test('audit: set without a number changes nothing', () => {
+  assert.deepEqual(X.bimXvNext({ on: true, amount: 0.4 }, { type: 'set', amount: 'x' }), { on: true, amount: 0.4 });
+  assert.deepEqual(X.bimXvNext(null, null), { on: false, amount: 0 });
 });

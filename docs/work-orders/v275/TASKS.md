@@ -110,7 +110,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-07 [Claude] The offset drawn and picked
+## [x] WO-07 [Claude] The offset drawn and picked
 
 SPEC 5 WO-07: the renderer's rows and chunk boxes, the full audit of drawing and picking paths that read `o.pos`, the
 offsets computed on change, the rendered view's rebuild cost measured. Claude's: rendering and picking across files.
@@ -118,16 +118,24 @@ Score 2+1+2+1+2+1 = 9.
 
 ---
 
-## [ ] WO-08 [Claude] The interface
+Done 2026-12-10: `bimXvPos(o)` in views/explode-view.js gives each element's drawn place; the GPU rows and chunk boxes (gpu-batches.js), the GL edges and faces (terrain-3d.js, colour-lens.js), the pick polygons and painter (terrain-3d.js) and the marquee (selection-tools.js) read it. The offsets are computed when the amount, the model or the levels change (a key on them), not per frame. The rendered view rebuilds its chunks on each amount, measured about 0.6 s a step with 240 walls in the browser check's software GL, so the slider's drag updates at most every 100 ms with the last value always applied.
+
+## [x] WO-08 [Claude] The interface
 
 SPEC 5 WO-08: EXPLODEVIEW, the button and slider on every screen size, saved views, collapse before an edit.
 
 ---
 
-## [ ] WO-09 [Claude] Tests into tests/unit, modules, the browser check
+Done 2026-12-10: EXPLODEVIEW (aliases STOREYSAPART, EXPLODESTOREYS) in the command map and catalogue; the Explode button and slider over the 3D view (`.a3d-xvbar`, hidden on sheets and in plan); a saved view keeps the setting and restores it; any edit closes it first with a toast; nothing is saved in the project.
+
+## [x] WO-09 [Claude] Tests into tests/unit, modules, the browser check
 
 ---
 
-## [ ] WO-10 [Claude] The records
+Done 2026-12-10: the cases moved to `tests/unit/explode-view.test.mjs` with three audit cases (the gap, the level found through `bimXvLevelOf`, a bad amount); `npm run modules`; the browser check `tests/e2e/bim_phase275_explode_check.mjs`, 13/13.
+
+## [x] WO-10 [Claude] The records
 
 QUEUE, PIPELINE, Notion.
+
+Done 2026-12-10: this file, QUEUE, PIPELINE, the engineering log, the gate log and Notion.

@@ -263,3 +263,10 @@ body.light-theme .a3d-filedlg-x{color:#4a4f55}
 .a3d-sbi-act.busy{color:#d9b45a}
 body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
 @media (max-width:900px){.a3d-stinfo .a3d-sbi:not(.a3d-sbi-act){display:none}}
+/* __acad3dV275: the Explode view's button and slider, bottom left of the view */
+.a3d-xvbar{position:absolute;left:10px;bottom:44px;z-index:25;display:flex;align-items:center;gap:6px;background:rgba(31,35,40,.88);border:1px solid #3a414a;border-radius:8px;padding:4px 6px}
+.a3d-xvbar button{font:12px/1.2 Inter,system-ui,sans-serif;color:#dfe4ea;background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 9px;cursor:pointer}
+.a3d-xvbar button:hover{background:#2c333c;border-color:#46505a}
+.a3d-xvbar button.on{background:#2f4a66;border-color:#4f7aa6}
+.a3d-xvbar input[type=range]{width:140px;accent-color:#6fa8dc}
+@media (max-width:600px){.a3d-xvbar{left:6px;bottom:56px}.a3d-xvbar input[type=range]{width:110px}}

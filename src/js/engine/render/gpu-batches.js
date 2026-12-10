@@ -9,6 +9,7 @@ import { A3D_GPU } from './webgpu.js';
 import { bimLensCol } from '../map/colour-lens.js';
 import { bimCtxSettings } from '../map/site-context.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
+import { bimXvPos } from '../views/explode-view.js';
 
   /* ================= __acad3dV152: the scene in GPU-friendly batches =================
      One description of the scene, read by both engines (__acad3dV153: WebGL and WebGPU):
@@ -131,10 +132,10 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
         last.ids.push(id);last.refs[id]=m;last.lb[id]=lb;last.verts+=nv;last.dirty=true;B.of[id]=last;c=last;B.n++;
       }else if(c.refs[id]!==m){c.verts+=bimGbVerts(m)-bimGbVerts(c.refs[id]);c.refs[id]=m;c.lb[id]=bimMeshBox(m);c.dirty=true;}
       /* the chunk's box: its objects where they stand now */
-      var wb=c.wb,ob=c.lb[id];
+      var wb=c.wb,ob=c.lb[id],op=bimXvPos(o);   /* __acad3dV275: lifted by the Explode view, where it is drawn */
       if(wb.f!==B.frame){wb[0]=wb[1]=wb[2]=Infinity;wb[3]=wb[4]=wb[5]=-Infinity;wb.f=B.frame;}
-      if(o.pos[0]+ob[0]<wb[0])wb[0]=o.pos[0]+ob[0];if(o.pos[1]+ob[1]<wb[1])wb[1]=o.pos[1]+ob[1];if(o.pos[2]+ob[2]<wb[2])wb[2]=o.pos[2]+ob[2];
-      if(o.pos[0]+ob[3]>wb[3])wb[3]=o.pos[0]+ob[3];if(o.pos[1]+ob[4]>wb[4])wb[4]=o.pos[1]+ob[4];if(o.pos[2]+ob[5]>wb[5])wb[5]=o.pos[2]+ob[5];
+      if(op[0]+ob[0]<wb[0])wb[0]=op[0]+ob[0];if(op[1]+ob[1]<wb[1])wb[1]=op[1]+ob[1];if(op[2]+ob[2]<wb[2])wb[2]=op[2]+ob[2];
+      if(op[0]+ob[3]>wb[3])wb[3]=op[0]+ob[3];if(op[1]+ob[4]>wb[4])wb[4]=op[1]+ob[4];if(op[2]+ob[5]>wb[5])wb[5]=op[2]+ob[5];
       var shown=bimLayerShown(o)&&bimObjectVisibleOnLevel(o),la=1,col=null;
       if(shown){
         la=bimLayerAlpha(o);A3D.lastGlAlpha[id]=la;totalFaces+=m.f.length;if(la<1)hasTrans=true;
@@ -142,7 +143,7 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
         if(!hx){hx=typeCol[o.t];if(hx===undefined)hx=typeCol[o.t]=(TYPES[o.t]&&TYPES[o.t].c)||'#7f9db8';}   /* __acad3dV156: a type's colour once a frame */
         col=rgbOf[hx]||(rgbOf[hx]=bimHexToRgb(hx));
       }
-      v[0]=o.pos[0];v[1]=o.pos[1];v[2]=o.pos[2];v[3]=shown?la:-1;
+      v[0]=op[0];v[1]=op[1];v[2]=op[2];v[3]=shown?la:-1;
       v[4]=col?col[0]:0;v[5]=col?col[1]:0;v[6]=col?col[2]:0;v[7]=sel===id?1:(sel2===id?2:((noEdge&&o.context)?3:0));   /* __acad3dV202b: 3, a context object drawn without its edges */
       bimGbPut(B,s,v);
       if(B.roof.hasOwnProperty(id)){   /* __acad3dV197: the roof row is the object's, in the roof colour when the palette chose its colour */

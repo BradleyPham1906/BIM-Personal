@@ -37,6 +37,7 @@ import { bimDrnClean } from '../site/drone-panel.js';
 import {
   A3D_VIEW, bimActivateView, bimCameraIsPlan, bimSetActiveView, refreshViews
 } from '../views/saved-views.js';
+import { bimXvBeforeEdit } from '../views/explode-view.js';
 import { bimSheetById, bimSheetViewRefresh } from '../sheets/sheets.js';
 import { A3D_PAGES, bimPageKeyWords, bimPagesStale } from '../sheets/pages-display.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
@@ -329,6 +330,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   var bimUndoHold=false;
   function pushUndo(){
     if(undoSuspend||bimUndoHold)return;
+    bimXvBeforeEdit();   /* __acad3dV275: the Explode view closes before the model changes */
     UNDO_STACK.push(bimSnapshotState());
     if(UNDO_STACK.length>UNDO_MAX)UNDO_STACK.shift();
     REDO_STACK.length=0;

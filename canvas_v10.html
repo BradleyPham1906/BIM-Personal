@@ -621,6 +621,13 @@ body.light-theme .a3d-filedlg-x{color:#4a4f55}
 .a3d-sbi-act.busy{color:#d9b45a}
 body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
 @media (max-width:900px){.a3d-stinfo .a3d-sbi:not(.a3d-sbi-act){display:none}}
+/* __acad3dV275: the Explode view's button and slider, bottom left of the view */
+.a3d-xvbar{position:absolute;left:10px;bottom:44px;z-index:25;display:flex;align-items:center;gap:6px;background:rgba(31,35,40,.88);border:1px solid #3a414a;border-radius:8px;padding:4px 6px}
+.a3d-xvbar button{font:12px/1.2 Inter,system-ui,sans-serif;color:#dfe4ea;background:transparent;border:1px solid transparent;border-radius:6px;padding:5px 9px;cursor:pointer}
+.a3d-xvbar button:hover{background:#2c333c;border-color:#46505a}
+.a3d-xvbar button.on{background:#2f4a66;border-color:#4f7aa6}
+.a3d-xvbar input[type=range]{width:140px;accent-color:#6fa8dc}
+@media (max-width:600px){.a3d-xvbar{left:6px;bottom:56px}.a3d-xvbar input[type=range]{width:110px}}
 /* __acad3dV116: the layout tabs, the space button, and the menus they open */
 .a3d-laytabs{display:flex;align-items:stretch;align-self:stretch;flex:0 1 auto;min-width:0;overflow:hidden;margin-left:-10px;border-right:1px solid #101214}
 .a3d-lt{flex:0 1 auto;min-width:0;max-width:180px;background:transparent;border:0;border-right:1px solid #101214;color:#a9abae;padding:0 12px;font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2483,6 +2490,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['WALK',['WALKTHROUGH','FIRSTPERSON','WALKMODE'],'walk','Walk through the model as a person: walls stop you, stairs a code allows you climb; V third person, F fly, Esc to leave'],   /* __acad3dV203 */
     ['SHEETLAYOUT',['OPENASLAYOUT','SHEETTOLAYOUT'],'sheetlayout','Open the sheet on screen as a layout in the board editor: its viewports become map frames, it prints as one vector page'],   /* __acad3dV175c */
     ['RENDER',['RENDERED','REALISTIC','VISUALSTYLE','DAYLIGHT'],'render','The model rendered in daylight: materials, the sun and the sky, soft shadows; again for the shaded view'],   /* __acad3dV194 */
+    ['EXPLODEVIEW',['STOREYSAPART','EXPLODESTOREYS'],'explodeview','The storeys pulled apart upward so each floor can be seen; a slider sets how far. Display only: nothing moves'],   /* __acad3dV275 */
     ['HEADSET',['CARDBOARD','STEREO','VRVIEW'],'headset','The rendered view for a phone in a cardboard viewer: two eyes on the lenses, turned by the head; again to stop'],   /* __acad3dV274 */
     ['MERGE',['MERGEBRANCH'],'merge','Merge another branch into this one, element by element, with conflicts shown side by side'],
     ['COMPAREBRANCHES',['COMPAREOPTIONS','OPTIONS'],'comparebranches','Each branch\'s numbers side by side: walls, rooms, areas, cut and fill'],
@@ -7050,6 +7058,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   var bimUndoHold=false;
   function pushUndo(){
     if(undoSuspend||bimUndoHold)return;
+    bimXvBeforeEdit();   /* __acad3dV275: the Explode view closes before the model changes */
     UNDO_STACK.push(bimSnapshotState());
     if(UNDO_STACK.length>UNDO_MAX)UNDO_STACK.shift();
     REDO_STACK.length=0;
@@ -47275,10 +47284,10 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
         last.ids.push(id);last.refs[id]=m;last.lb[id]=lb;last.verts+=nv;last.dirty=true;B.of[id]=last;c=last;B.n++;
       }else if(c.refs[id]!==m){c.verts+=bimGbVerts(m)-bimGbVerts(c.refs[id]);c.refs[id]=m;c.lb[id]=bimMeshBox(m);c.dirty=true;}
       /* the chunk's box: its objects where they stand now */
-      var wb=c.wb,ob=c.lb[id];
+      var wb=c.wb,ob=c.lb[id],op=bimXvPos(o);   /* __acad3dV275: lifted by the Explode view, where it is drawn */
       if(wb.f!==B.frame){wb[0]=wb[1]=wb[2]=Infinity;wb[3]=wb[4]=wb[5]=-Infinity;wb.f=B.frame;}
-      if(o.pos[0]+ob[0]<wb[0])wb[0]=o.pos[0]+ob[0];if(o.pos[1]+ob[1]<wb[1])wb[1]=o.pos[1]+ob[1];if(o.pos[2]+ob[2]<wb[2])wb[2]=o.pos[2]+ob[2];
-      if(o.pos[0]+ob[3]>wb[3])wb[3]=o.pos[0]+ob[3];if(o.pos[1]+ob[4]>wb[4])wb[4]=o.pos[1]+ob[4];if(o.pos[2]+ob[5]>wb[5])wb[5]=o.pos[2]+ob[5];
+      if(op[0]+ob[0]<wb[0])wb[0]=op[0]+ob[0];if(op[1]+ob[1]<wb[1])wb[1]=op[1]+ob[1];if(op[2]+ob[2]<wb[2])wb[2]=op[2]+ob[2];
+      if(op[0]+ob[3]>wb[3])wb[3]=op[0]+ob[3];if(op[1]+ob[4]>wb[4])wb[4]=op[1]+ob[4];if(op[2]+ob[5]>wb[5])wb[5]=op[2]+ob[5];
       var shown=bimLayerShown(o)&&bimObjectVisibleOnLevel(o),la=1,col=null;
       if(shown){
         la=bimLayerAlpha(o);A3D.lastGlAlpha[id]=la;totalFaces+=m.f.length;if(la<1)hasTrans=true;
@@ -47286,7 +47295,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
         if(!hx){hx=typeCol[o.t];if(hx===undefined)hx=typeCol[o.t]=(TYPES[o.t]&&TYPES[o.t].c)||'#7f9db8';}   /* __acad3dV156: a type's colour once a frame */
         col=rgbOf[hx]||(rgbOf[hx]=bimHexToRgb(hx));
       }
-      v[0]=o.pos[0];v[1]=o.pos[1];v[2]=o.pos[2];v[3]=shown?la:-1;
+      v[0]=op[0];v[1]=op[1];v[2]=op[2];v[3]=shown?la:-1;
       v[4]=col?col[0]:0;v[5]=col?col[1]:0;v[6]=col?col[2]:0;v[7]=sel===id?1:(sel2===id?2:((noEdge&&o.context)?3:0));   /* __acad3dV202b: 3, a context object drawn without its edges */
       bimGbPut(B,s,v);
       if(B.roof.hasOwnProperty(id)){   /* __acad3dV197: the roof row is the object's, in the roof colour when the palette chose its colour */
@@ -51571,7 +51580,7 @@ function bimInPointerNext(state, ev, threshold) {
      pass and the transparent one */
   function bimGlDrawFaces(G,o,rec,alpha){
     var gl=G.gl,col=bimHexToRgb(bimLensCol(o)||bimSkCol(o)||o.col||(TYPES[o.t]||{}).c||'#7f9db8');   /* __acad3dV197 */   /* __acad3dV136: the lens first */
-    gl.uniform3f(G.loc.offset,o.pos[0],o.pos[1],o.pos[2]);
+    var op=bimXvPos(o);gl.uniform3f(G.loc.offset,op[0],op[1],op[2]);   /* __acad3dV275 */
     gl.uniform3f(G.loc.color,col[0],col[1],col[2]);
     gl.uniform1f(G.loc.boost,(A3D.sel===o.id)?0.25:0);
     gl.uniform1f(G.loc.flatCol,0);
@@ -55102,7 +55111,7 @@ function bimInPointerNext(state, ev, threshold) {
         var o2=A3D.objs[i],rec2=G.bufs[o2.id];
         if(!rec2||!rec2.edge||!live[o2.id])continue;
         if(noEdge2&&o2.context&&A3D.sel!==o2.id&&A3D.sel2!==o2.id)continue;
-        gl.uniform3f(G.loc.offset,o2.pos[0],o2.pos[1],o2.pos[2]);
+        var p2=bimXvPos(o2);gl.uniform3f(G.loc.offset,p2[0],p2[1],p2[2]);   /* __acad3dV275 */
         gl.uniform1f(G.loc.flatCol,1);
         gl.uniform1f(G.loc.pull,BIM_EDGE_PULL);   /* __acad3dV154 */
         var la2=bimLayerAlpha(o2);   /* __acad3dV121: the edges fade with their faces */
@@ -55137,8 +55146,8 @@ function bimInPointerNext(state, ev, threshold) {
       var ob=A3D.objs[i],m=meshOf(ob);if(!m)continue;
       if(!bimLayerShown(ob))continue;   /* __acad3dV121 */
       if(!bimObjectVisibleOnLevel(ob))continue;
-      var wv=[];
-      for(j=0;j<m.v.length;j++)wv.push([m.v[j][0]+ob.pos[0],m.v[j][1]+ob.pos[1],m.v[j][2]+ob.pos[2]]);
+      var wv=[],obp=bimXvPos(ob);   /* __acad3dV275 */
+      for(j=0;j<m.v.length;j++)wv.push([m.v[j][0]+obp[0],m.v[j][1]+obp[1],m.v[j][2]+obp[2]]);
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],zs=0;
         for(k=0;k<fc.length;k++){var sp=toScreen(wv[fc[k]],V,W,H);pts.push(sp);zs+=sp[2];}
@@ -55152,6 +55161,7 @@ function bimInPointerNext(state, ev, threshold) {
   function paint(){
     var cv=el.cv;if(!cv||!el.ctx)return;
     A3D_LENS.cur=null;   /* __acad3dV136: the lens is worked out once per paint */
+    bimXvUiSync();   /* __acad3dV275: the Explode view's button and slider */
     /* __acad3dV72: scale the context by the device pixel ratio and keep every drawing call
        below in CSS pixels. Done here rather than once in size() because any ctx.setTransform
        or ctx.restore elsewhere in a frame would silently drop it, and a lost transform is a
@@ -55237,7 +55247,8 @@ function bimInPointerNext(state, ev, threshold) {
       var wv=[],obLock=!bimLayerPickable(ob),obLa=bimLayerAlpha(ob);
       /* __acad3dV200: a face cast as a shadow is kept whole: a shadow a piece would darken its neighbours */
       var obCut=!(bimPresentGraphics()&&(bimResolveGraphics(ob,'presentation')||{}).shadow);
-      for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+ob.pos[0],m.v[j][1]+ob.pos[1],m.v[j][2]+ob.pos[2]]);}
+      var obq=bimXvPos(ob);   /* __acad3dV275 */
+      for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+obq[0],m.v[j][1]+obq[1],m.v[j][2]+obq[2]]);}
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],wpts=[],zs=0;
         for(k=0;k<fc.length;k++)wpts.push(wv[fc[k]]);
@@ -61306,7 +61317,8 @@ function bimWalkKeys(h, j) {
       return o.pts.map(function(p){return toScreen(bimWorldPt(o,p,o.y),V,W,H);});
     var m=meshOf(o);
     if(!m)return [];
-    return m.v.map(function(v){return toScreen([v[0]+o.pos[0],v[1]+o.pos[1],v[2]+o.pos[2]],V,W,H);});
+    var op=bimXvPos(o);   /* __acad3dV275 */
+    return m.v.map(function(v){return toScreen([v[0]+op[0],v[1]+op[1],v[2]+op[2]],V,W,H);});
   }
   function bimApplyMarquee(x1,y1,x2,y2){
     var crossing=x1>x2;
@@ -72257,7 +72269,8 @@ function bimPdStOrder(codes){
       name:name,
       cam:{yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz},
       flat:A3D.flat,viewLabel:A3D.view,levelId:A3D.activeLevel,levelFilter:!!A3D.levelFilter,
-      section:A3D.section?{p:A3D.section.p,dir:A3D.section.dir,keepSign:A3D.section.keepSign}:null
+      section:A3D.section?{p:A3D.section.p,dir:A3D.section.dir,keepSign:A3D.section.keepSign}:null,
+      explode:A3D.explode&&A3D.explode.on?{on:true,amount:A3D.explode.amount}:null   /* __acad3dV275 */
     };
   }
   function bimSaveCurrentView(){
@@ -72265,7 +72278,7 @@ function bimPdStOrder(codes){
     if(name===null)return;
     name=String(name).trim();
     if(!name){a3dToast('View name cannot be empty');return;}
-    pushUndo();
+    bimXvHold(true);pushUndo();bimXvHold(false);   /* __acad3dV275: a view taken keeps the Explode view */
     var v=bimCaptureView(name);
     A3D.views.push(v);
     bimSetActiveView('saved',v.id,v);   /* __acad3dV119: the saved view is the one on screen, and named so */
@@ -72291,6 +72304,7 @@ function bimPdStOrder(codes){
     A3D.view=v.viewLabel||'Custom';
     if(v.levelId)A3D.activeLevel=v.levelId;
     A3D.levelFilter=!!v.levelFilter;
+    A3D.explode=v.explode&&v.explode.on?{on:true,amount:Math.max(0,Math.min(1,+v.explode.amount||0))}:{on:false,amount:0};bimXvUiSync();   /* __acad3dV275 */
     if(el.flip){el.flip.textContent=A3D.flat?'3D':'2D';el.flip.setAttribute('title',A3D.flat?'Go to 3D (>)':'Go to 2D (>)');}
     if(el.root)el.root.classList.toggle('flat',A3D.flat);
     if(v.section){
@@ -72562,7 +72576,7 @@ function bimXvRanks(levels) {
 }
 
 function bimXvLevelOf(item, levels) {
-  if (!levels||!levels.length) return null;
+  if (!item||!levels||!levels.length) return null;
   if (item.levelId) {
     for (var i=0;i<levels.length;i++) if (levels[i].id===item.levelId) return levels[i].id;
   }
@@ -72584,13 +72598,13 @@ function bimXvLevelOf(item, levels) {
 }
 
 function bimXvGap(levels) {
-  if (!levels||!levels.length) return 3;
-  var m=3;
-  for (var i=0;i<levels.length;i++) {
-    var h=levels[i].height;
-    if (h!==null&&h!==undefined&&isFinite(h)&&h>0&&h>m) m=h;
+  /* audit 2026-12-10: the largest height given, also under 3 m; 3 only when none is given */
+  var m=0,i,h;
+  for (i=0;levels&&i<levels.length;i++) {
+    h=levels[i].height;
+    if (typeof h==='number'&&isFinite(h)&&h>0&&h>m) m=h;
   }
-  return m;
+  return m>0?m:3;
 }
 
 function bimXvOffset(rank,amount,gap) {
@@ -72600,34 +72614,126 @@ function bimXvOffset(rank,amount,gap) {
 }
 
 function bimXvOffsets(items,levels,amount) {
-  var r=bimXvRanks(levels),g=bimXvGap(levels),result={};
-  for (var i=0;i<items.length;i++) {
-    var item=items[i],lid=null;
-    if (item.levelId) lid=item.levelId;
-    else if (item.storey&&item.storey!=='') {
-      var n=item.storey+' (IFC)';
-      for (var j=0;j<levels.length;j++) if (levels[j].name===n) {lid=levels[j].id;break}
-    } else if (item.minY!==null&&item.minY!==undefined&&isFinite(item.minY)) lid=bimXvLevelOf({minY:item.minY},levels);
-    var o=null;
-    if (lid!==null) {
-      var rank=r[lid];
-      if (rank!==undefined) o=bimXvOffset(rank,amount,g);
-    }
-    if (o&&o[1]!==0) result[item.id]=o;
+  /* audit 2026-12-10: each item's level by bimXvLevelOf's rules in order (a stale level id falls through to the next) */
+  var r=bimXvRanks(levels),g=bimXvGap(levels),result={},i,lid,rank,o;
+  if (!items||!(amount>0)) return result;
+  for (i=0;i<items.length;i++) {
+    lid=bimXvLevelOf(items[i],levels);
+    if (lid===null) continue;
+    rank=r[lid];
+    if (rank===undefined) continue;
+    o=bimXvOffset(rank,amount,g);
+    if (o[1]!==0) result[items[i].id]=o;
   }
   return result;
 }
 
 function bimXvNext(state,action) {
   var s=state||{on:false,amount:0};
+  action=action||{};
   if (action.type==='toggle') return s.on?{on:false,amount:s.amount}:{on:true,amount:s.amount>0?s.amount:0.5};
   if (action.type==='set') {
-    var a=action.amount;
+    var a=+action.amount;
+    if (!isFinite(a)) return {on:s.on,amount:s.amount};   /* audit 2026-12-10: no number, no change */
     return a<0?{on:false,amount:0}:a>1?{on:true,amount:1}:{on:a>0,amount:a};
   }
   if (action.type==='collapse') return {on:false,amount:0};
   return {on:s.on,amount:s.amount};
 }
+
+  /* ===== __acad3dV275 WO-07 and WO-08: the offsets where the view draws and picks, and the state =====
+     A3D.explode {on, amount} is the view's, kept by saved views and never by the project file. The offsets are worked
+     out again only when the amount, the levels or the model change (the model's change is seen by the undo list's
+     length and the count of objects), and read by every path that draws or picks an element by its position: the GPU
+     rows and chunk boxes (render/gpu-batches.js: the rendered view and GPU picking read those), the WebGL fallback
+     (map/terrain-3d.js, map/colour-lens.js), the painter and its picking (map/terrain-3d.js) and the marquee
+     (editing/selection-tools.js). Plan objects drawn from their points (sketches, rooms, annotations) are not moved.
+     Any change to the model collapses it first (pushUndo), with a toast. */
+  var A3D_XV={key:'',off:{},hold:false};
+  function bimXvState(){
+    if(!A3D.explode||typeof A3D.explode!=='object')A3D.explode={on:false,amount:0};
+    return A3D.explode;
+  }
+  function bimXvAmountNow(){var s=bimXvState();return s.on&&s.amount>0?Math.min(1,s.amount):0;}
+  function bimXvItems(){
+    var out=[],i,o,m,b;
+    for(i=0;i<A3D.objs.length;i++){
+      o=A3D.objs[i];m=meshOf(o);
+      if(!m||!m.v||!m.v.length||!o.pos)continue;
+      b=bimMeshBox(m);
+      out.push({id:o.id,levelId:(o.bim&&o.bim.levelId)||o.levelId||null,storey:(o.bim&&o.bim.storey)||'',minY:(o.pos[1]||0)+b[1]});
+    }
+    return out;
+  }
+  function bimXvMap(){
+    var a=bimXvAmountNow(),key;
+    if(!a){A3D_XV.key='';A3D_XV.off={};return A3D_XV.off;}
+    key=a+'|'+A3D.objs.length+'|'+UNDO_STACK.length+'|'+JSON.stringify(A3D.levels||[]);
+    if(key!==A3D_XV.key){A3D_XV.off=bimXvOffsets(bimXvItems(),A3D.levels||[],a);A3D_XV.key=key;}
+    return A3D_XV.off;
+  }
+  /* how far an element is lifted now, and its position as drawn */
+  function bimXvDy(o){
+    if(!A3D.explode||!A3D.explode.on||!o)return 0;
+    var f=bimXvMap()[o.id];
+    return f?f[1]:0;
+  }
+  function bimXvPos(o){
+    var d=bimXvDy(o);
+    return d?[o.pos[0],o.pos[1]+d,o.pos[2]]:o.pos;
+  }
+  function bimXvSet(action){
+    var was=bimXvState(),now=bimXvNext(was,action);
+    A3D.explode=now;A3D_XV.key='';
+    bimXvUiSync();
+    if(A3D.on)paint();
+    return now;
+  }
+  function bimXvCommand(){
+    var s=bimXvSet({type:'toggle'});
+    a3dToast(s.on?'Explode view: storeys apart by '+Math.round(s.amount*100)+'%. EXPLODEVIEW again closes it':'Explode view closed');
+    return s;
+  }
+  /* before any change to the model: closed, with a toast; held while a saved view is taken */
+  function bimXvHold(on){A3D_XV.hold=!!on;}
+  function bimXvBeforeEdit(){
+    if(A3D_XV.hold||!bimXvAmountNow())return false;
+    A3D.explode={on:false,amount:0};A3D_XV.key='';A3D_XV.off={};
+    bimXvUiSync();
+    a3dToast('Explode view closed for editing');
+    return true;
+  }
+  /* ---- the button and slider over the view ---- */
+  var A3D_XVUI={bar:null};
+  var A3D_XVDRAG={last:0,timer:null,want:null};
+  function bimXvDrag(a){
+    var D=A3D_XVDRAG,now=Date.now();
+    if(a===null){if(D.timer)clearTimeout(D.timer);D.timer=null;D.want=null;return;}
+    D.want=a;
+    if(now-D.last>=100&&!D.timer){D.last=now;D.want=null;bimXvSet({type:'set',amount:a});return;}
+    if(!D.timer)D.timer=setTimeout(function(){D.timer=null;D.last=Date.now();if(D.want!==null){var w=D.want;D.want=null;bimXvSet({type:'set',amount:w});}},Math.max(0,100-(now-D.last)));
+  }
+  function bimXvUiSync(){
+    var vp=typeof document!=='undefined'&&document.querySelector?document.querySelector('#acad3d .a3d-vp'):null,U=A3D_XVUI,s=bimXvState(),b,r;
+    if(!vp)return false;
+    if(!U.bar||!vp.contains(U.bar)){
+      U.bar=document.createElement('div');U.bar.className='a3d-xvbar';
+      U.bar.innerHTML='<button type="button" data-xv="toggle" title="Pull the storeys apart to see each floor (EXPLODEVIEW)">Explode</button>'+
+        '<input type="range" min="0" max="100" step="1" data-xv="amount" aria-label="How far the storeys are pulled apart">';
+      U.bar.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest?ev.target.closest('[data-xv="toggle"]'):null;if(t)bimXvCommand();});
+      /* the rendered view rebuilds its chunks on each amount (measured about 0.6 s a step with 240 walls, 2026-12-10):
+         a drag updates at most every 100 ms, the last value always applied */
+      U.bar.addEventListener('input',function(ev){var t=ev.target;if(t&&t.getAttribute('data-xv')==='amount')bimXvDrag((+t.value)/100);});
+      U.bar.addEventListener('change',function(ev){var t=ev.target;if(t&&t.getAttribute('data-xv')==='amount'){bimXvDrag(null);bimXvSet({type:'set',amount:(+t.value)/100});}});
+      vp.appendChild(U.bar);
+    }
+    b=U.bar.querySelector('[data-xv="toggle"]');r=U.bar.querySelector('[data-xv="amount"]');
+    b.classList.toggle('on',!!s.on);b.setAttribute('aria-pressed',s.on?'true':'false');
+    r.style.display=s.on?'':'none';
+    if(document.activeElement!==r)r.value=String(Math.round((s.amount||0)*100));
+    U.bar.style.display=(A3D.on&&A3D_VIEW.kind!=='sheet')?'':'none';
+    return true;
+  }
   // ---- __acad3dV44: Sheets (printable layouts). A Sheet is a titled page composing one or more
   // Viewports, each a scaled window onto an existing orthographic Plan/Elevation/Section view (or
   // a Schedule table, drawn as a table). Viewports are rendered by temporarily redirecting the
@@ -86270,6 +86376,7 @@ function hubCraftToolRun(tab,tid){
     graphics:function(){bimGraphicsCommand();},   /* __acad3dV153 */
     render:function(){bimRvCommand();},   /* __acad3dV194 */
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
+    explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */
     benchmark:function(){bimBenchmark();},   /* __acad3dV155 */
@@ -89916,6 +90023,24 @@ function bimSdkSnapshot(state, fields) {
     props:function(){refreshProps();return true;},
     state:function(){var L=A3D_HS.last;return {on:A3D_HS.on,motion:A3D_HS.motion,events:A3D_HS.events,rv:A3D_RV.on,drew:A3D_RV.drew,
       lensL:L?L.L.lensL:null,lensR:L?L.L.lensR:null,note:L?L.note:'',q:L?L.q:null,tan:L?L.tan:null};}
+  };
+  /* __acad3dV275: the Explode view */
+  window.__a3dExplode={
+    set:function(a){return bimXvSet(a);},
+    cmd:function(){return bimXvCommand();},
+    state:function(){return JSON.parse(JSON.stringify(bimXvState()));},
+    dy:function(id){return bimXvDy(objById(id));},
+    levels:function(L){A3D.levels=L;A3D_XV.key='';return A3D.levels.length;},
+    assign:function(id,lv){var o=objById(id);if(!o)return false;o.bim=o.bim||{};o.bim.levelId=lv;A3D_XV.key='';return true;},
+    /* the screen point of an element's middle, as drawn */
+    at:function(id){var o=objById(id),m=meshOf(o),b,p,V;if(!m)return null;b=bimMeshBox(m);p=bimXvPos(o);V=camVecs(A3D.cam);
+      var s=toScreen([p[0]+(b[0]+b[3])/2,p[1]+(b[1]+b[4])/2,p[2]+(b[2]+b[5])/2],V,cvW(),cvH());
+      var r=el.cv.getBoundingClientRect();return [s[0],s[1],s[0]+r.left,s[1]+r.top];},
+    /* the saved views' Explode settings, a view saved by name, an element's position and the undo list's length */
+    views:function(){return A3D.views.map(function(v){return v.explode||null;});},
+    save:function(n){var p=window.prompt;window.prompt=function(){return n;};try{bimSaveCurrentView();}finally{window.prompt=p;}return A3D.views.length;},
+    pos:function(id){var o=objById(id);return o?JSON.stringify(o):null;},
+    undo:function(){return UNDO_STACK.length;}
   };
 }catch(e){
   window.__a3dErr=String(e&&e.message||e);

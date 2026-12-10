@@ -1,6 +1,7 @@
-import { A3D } from '../core/state.js';
+import { A3D, el } from '../core/state.js';
 import { objById } from '../core/app-util.js';
-import { mkBoxP } from '../core/mesh-primitives.js';
+import { camVecs, meshOf, mkBoxP } from '../core/mesh-primitives.js';
+import { UNDO_STACK } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimHubCanonical, bimHubHash } from '../history/hub-files.js';
 import {
@@ -37,6 +38,8 @@ import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js
 import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
+import { toScreen } from '../io/import-entry.js';
+import { bimMeshBox } from '../render/gpu-batches.js';
 import { A3D_RV } from '../render/rendered-view.js';
 import { A3D_HS, bimHsSetting, bimHsStart, bimHsStop } from '../render/headset-view.js';
 import { bimMapOrigin } from '../map/map-tiles.js';
@@ -57,6 +60,8 @@ import { A3D_REV, bimProjectRecord, setA3D_REV } from '../core/objects-save.js';
 import {
   A3D_DRN, bimDrnClose, bimDrnCsv, bimDrnOpen, bimDrnRun, bimDrnSet, bimDrnSettings
 } from '../site/drone-panel.js';
+import { bimSaveCurrentView } from '../views/saved-views.js';
+import { A3D_XV, bimXvCommand, bimXvDy, bimXvPos, bimXvSet, bimXvState } from '../views/explode-view.js';
 import { bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoLayoutSvg } from '../sheets/layout-open.js';
 import { bimBoardById, bimBoardHtmlFor } from '../sheets/boards.js';
@@ -89,6 +94,7 @@ import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
 import { bimWsChoose, bimWsCur } from '../ui/workspaces.js';
+import { cvH, cvW } from '../ui/canvas-size.js';
 import {
   A3D_FLW, bimFlwAddApp, bimFlwAddNode, bimFlwApply, bimFlwClose, bimFlwOpen, bimFlwRunApp, bimFlwSet,
   bimSdkHandle
@@ -379,4 +385,22 @@ import {
     props:function(){refreshProps();return true;},
     state:function(){var L=A3D_HS.last;return {on:A3D_HS.on,motion:A3D_HS.motion,events:A3D_HS.events,rv:A3D_RV.on,drew:A3D_RV.drew,
       lensL:L?L.L.lensL:null,lensR:L?L.L.lensR:null,note:L?L.note:'',q:L?L.q:null,tan:L?L.tan:null};}
+  };
+  /* __acad3dV275: the Explode view */
+  window.__a3dExplode={
+    set:function(a){return bimXvSet(a);},
+    cmd:function(){return bimXvCommand();},
+    state:function(){return JSON.parse(JSON.stringify(bimXvState()));},
+    dy:function(id){return bimXvDy(objById(id));},
+    levels:function(L){A3D.levels=L;A3D_XV.key='';return A3D.levels.length;},
+    assign:function(id,lv){var o=objById(id);if(!o)return false;o.bim=o.bim||{};o.bim.levelId=lv;A3D_XV.key='';return true;},
+    /* the screen point of an element's middle, as drawn */
+    at:function(id){var o=objById(id),m=meshOf(o),b,p,V;if(!m)return null;b=bimMeshBox(m);p=bimXvPos(o);V=camVecs(A3D.cam);
+      var s=toScreen([p[0]+(b[0]+b[3])/2,p[1]+(b[1]+b[4])/2,p[2]+(b[2]+b[5])/2],V,cvW(),cvH());
+      var r=el.cv.getBoundingClientRect();return [s[0],s[1],s[0]+r.left,s[1]+r.top];},
+    /* the saved views' Explode settings, a view saved by name, an element's position and the undo list's length */
+    views:function(){return A3D.views.map(function(v){return v.explode||null;});},
+    save:function(n){var p=window.prompt;window.prompt=function(){return n;};try{bimSaveCurrentView();}finally{window.prompt=p;}return A3D.views.length;},
+    pos:function(id){var o=objById(id);return o?JSON.stringify(o):null;},
+    undo:function(){return UNDO_STACK.length;}
   };

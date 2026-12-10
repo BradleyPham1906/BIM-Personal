@@ -16,6 +16,7 @@ import { paint } from './terrain-3d.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimUsageById } from '../bim/usages-live-areas.js';
+import { bimXvPos } from '../views/explode-view.js';
 
   /* ================= __acad3dV136: the colour-by-property lens ================= */
   var BIM_LENS_BY=['usage','level','type','layer','material','height','prop'];
@@ -250,7 +251,7 @@ import { bimUsageById } from '../bim/usages-live-areas.js';
      pass and the transparent one */
   function bimGlDrawFaces(G,o,rec,alpha){
     var gl=G.gl,col=bimHexToRgb(bimLensCol(o)||bimSkCol(o)||o.col||(TYPES[o.t]||{}).c||'#7f9db8');   /* __acad3dV197 */   /* __acad3dV136: the lens first */
-    gl.uniform3f(G.loc.offset,o.pos[0],o.pos[1],o.pos[2]);
+    var op=bimXvPos(o);gl.uniform3f(G.loc.offset,op[0],op[1],op[2]);   /* __acad3dV275 */
     gl.uniform3f(G.loc.color,col[0],col[1],col[2]);
     gl.uniform1f(G.loc.boost,(A3D.sel===o.id)?0.25:0);
     gl.uniform1f(G.loc.flatCol,0);
