@@ -291,6 +291,6 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   }
 export {
   BIM_GLTF, bimGltfArrays, bimGltfElements, bimGltfExport, bimGltfExportBytes, bimGltfFeatureEdges,
-  bimGltfGather, bimGltfHex, bimGltfImportBuffer, bimGltfParts, bimGltfPick, bimGltfWeld, bimGltfWhy,
-  bimImportGLTF
+  bimGltfGather, bimGltfHex, bimGltfImportBuffer, bimGltfLoader, bimGltfParts, bimGltfPick, bimGltfWeld,
+  bimGltfWhy, bimImportGLTF
 };

@@ -29,6 +29,7 @@ import { bimXsetAsk } from '../io/export-set.js';
 import { openPadDlg } from '../io/import-entry.js';
 import { bimCtxFetch } from '../map/surroundings-3d.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimTilOpen } from '../map/tiles3d-layer.js';
 import { bimWalkCommand } from '../walk/walk-mode.js';
 import { A3D_MODKEY } from './shortcuts.js';
 import { bimPressPullCommand } from '../editing/faces-push-pull.js';
@@ -215,6 +216,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
     if(act==='bim:hubsync'){bimHubOpen();return;}                      /* __acad3dV216 */
     if(act==='bim:flows'){bimFlwOpen('flow');return;}                   /* __acad3dV215 */

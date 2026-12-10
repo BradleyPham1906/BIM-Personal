@@ -48,12 +48,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Claude] Tiles in the rendered view
+## [x] WO-04 [Claude] Tiles in the rendered view
 
 Claude's: fetching tileset.json and glTF content (V195's reader), the cache, the source's credit, box and region volumes. The test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-09: wired, 2026-12-10
+
 ---
 
-## [ ] WO-05 [Claude] The records
+## [x] WO-05 [Claude] The records
 
 PIPELINE row 218, Notion.
+
+Done 2026-12-09: records, 2026-12-10

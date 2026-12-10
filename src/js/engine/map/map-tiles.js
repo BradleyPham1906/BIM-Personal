@@ -380,9 +380,9 @@ import { cvScale } from '../ui/canvas-size.js';
     return true;
   }
 export {
-  A3D_MAP, BIM_D2R, BIM_MAP_ORDER, BIM_MAP_STYLES, BIM_WGS84_A, bimGeoToModel, bimLatToTileY, bimLonToTileX,
-  bimMapCredit, bimMapDpr, bimMapDraw2D, bimMapDrawGl, bimMapDrop, bimMapEvict, bimMapFooterHtml,
-  bimMapFooterSync, bimMapForgetFailures, bimMapHost, bimMapOrigin, bimMapPlan, bimMapRecord, bimMapSet,
-  bimMapSettings, bimMapSource, bimMapTemplate, bimMapTex, bimMapTileCorners, bimMapTileUrl, bimModelToGeo,
-  bimSinh
+  A3D_MAP, BIM_D2R, BIM_MAP_ORDER, BIM_MAP_STYLES, BIM_WGS84_A, BIM_WGS84_E2, bimGeoToModel, bimLatToTileY,
+  bimLonToTileX, bimMapCredit, bimMapDpr, bimMapDraw2D, bimMapDrawGl, bimMapDrop, bimMapEvict,
+  bimMapFooterHtml, bimMapFooterSync, bimMapForgetFailures, bimMapHost, bimMapOrigin, bimMapPlan,
+  bimMapRecord, bimMapSet, bimMapSettings, bimMapSource, bimMapTemplate, bimMapTex, bimMapTileCorners,
+  bimMapTileUrl, bimModelToGeo, bimSinh
 };

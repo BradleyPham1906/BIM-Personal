@@ -9,12 +9,11 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (88 tasks; v202, v205, v178, v182, v193, v213, v214, v215, v216 and v217 closed, v191 parked 2026-12-09)
+## Ready for Cline, in order (85 tasks; v202, v205, v178, v182, v193, v213 to v216 and v218 closed, v191 and v217 parked 2026-12-10)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
 | v192 | LOD-E, facade images rectified onto walls | WO-01 to WO-06 (6) | `v192/TASKS.md` | `v192/v192.test.mjs` |
-| v218 | Streaming: OGC 3D Tiles | WO-01 to WO-03 (3) | `v218/TASKS.md` | `v218/v218.test.mjs` |
 | v219 | WebGPU compute: the CPU reference first | WO-01 to WO-04 (4) | `v219/TASKS.md` | `v219/v219.test.mjs` |
 | v220 | Water and presentation rendering | WO-01 to WO-04 (4) | `v220/TASKS.md` | `v220/v220.test.mjs` |
 | v224 | Track E, field work: positions without GPS and step-by-step instructions | WO-01 to WO-04 (4) | `v224/TASKS.md` | `v224/v224.test.mjs` |
