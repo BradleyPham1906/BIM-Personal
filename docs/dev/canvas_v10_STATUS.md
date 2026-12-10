@@ -17539,3 +17539,15 @@ spec and tasks: `docs/work-orders/v351/`. Claude built every task, the `[Cline]`
 - WO-12: `xr/hand-input.js`, one pointer for mouse, touch and hands; a hand's events are the canvas's own mouse events; two hands move the view; Calibrate at 40 cm.
 - WO-13: unit tests `hand-model`, `hand-pose`, `hand-physics`; browser check `tests/e2e/bim_phase276_hands_check.mjs` 24/24 (four runs). Hook `__a3dHands`.
 - Not tried yet: a real camera and real hands (the owner's phone and laptop): the One Euro values and the pinch pair are starting values to retune there.
+
+
+## Takeoff: a wall's area net of its openings (2026-12-10)
+
+- The owner: "Fix the takeoff for bim elements also". Measured in the browser with walls, a door, a window, a slab, a
+  column, footings, a roof and a stair drawn with the app's own tools: every row Takeoff got matched the model except the
+  walls' area, sent gross (centreline length by height) while their volume is the solid's, openings cut. So 129.104 m²
+  for a wall with a 0.9 x 2.1 m door.
+- `takeoff/takeoffcraft-app.js` `takeoffCraftAppQty`: each wall's area less the doors and windows hosted on it
+  (`bim.hostWallId`, width by height), as the building's own rows in Takeoff already read IFC's net area before its gross
+  (takeoff-model.js). The same model now sends 127.214 m².
+- Tests: `tests/unit/takeoffcraft-app.test.mjs` gains the net-area case; `npm test` 927 of 927.

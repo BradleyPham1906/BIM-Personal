@@ -44732,16 +44732,21 @@ function takeoffCraftAppTopArea(m){
 }
 function takeoffCraftAppVolume(m){return m&&m.f&&m.f.length?Math.abs(bimMeshSignedVolume(m)):0;}
 /* our model's quantities as a TakeoffCraft quantities file: one key per kind and size, so sending again updates the same
-   rows. Walls: area (centreline length by height), length and volume; floors and roofs: plan area and volume; ceilings:
+   rows. Walls: area (centreline length by height, less the doors and windows cut into it, V352), length and volume; floors and roofs: plan area and volume; ceilings:
    area; columns, beams and footings: volume and a count; doors and windows: a count by size; stairs and families: counts.
    Volumes are the solids' own (openings cut). → {format, version, app, project, made, items} */
 function takeoffCraftAppQty(objs,project,made){
-  var acc={},order=[],items=[],i,o,b,m,t,k,mm,nm;
+  var acc={},order=[],items=[],cut={},i,o,b,m,t,k,mm,nm;
   var add=function(key,name,unit,q,as){
     key=takeoffCraftAppKey(key);
     if(!acc[key]){acc[key]={key:key,name:name,unit:unit,qty:0};if(as)acc[key].as=as;order.push(key);}
     acc[key].qty+=q;
   };
+  /* __acad3dV352: the doors and windows cut into each wall, so its area is net, as its volume is */
+  for(i=0;i<(objs||[]).length;i++){
+    o=objs[i];b=o&&o.bim;
+    if(b&&(b.type==='door'||b.type==='window')&&b.hostWallId)cut[b.hostWallId]=(cut[b.hostWallId]||0)+Math.max(0,+b.width||0)*Math.max(0,+b.height||0);
+  }
   for(i=0;i<(objs||[]).length;i++){
     o=objs[i];b=o&&o.bim;
     if(!b||!b.type)continue;
@@ -44751,7 +44756,7 @@ function takeoffCraftAppQty(objs,project,made){
     if(t==='wall'){
       mm=Math.round((+b.thickness||0)*1000);k='wall:'+mm+'mm';nm='Walls, '+mm+' mm';
       var L=bimWallLength(b.centerline,b.closed,b.bulges);
-      add(k+':area',nm+', area',"m²",L*(+b.height||0));
+      add(k+':area',nm+', area',"m²",Math.max(0,L*(+b.height||0)-(cut[o.id]||0)));
       add(k+':length',nm+', length','m',L);
       add(k+':volume',nm+', volume',"m³",takeoffCraftAppVolume(m));
     }else if(t==='floor'||t==='roof'){

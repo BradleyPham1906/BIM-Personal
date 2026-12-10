@@ -91,3 +91,16 @@ test('Takeoff is a tab of the app\'s ribbon after Parts, and leaving it goes bac
   assert.deepStrictEqual(t.panels.map((x) => x.title), ['File', 'Measure', 'Count', 'Export']);
   assert.strictEqual(E.bimRibPrev('takeoffcraft'), 'browser');
 });
+test('a wall\'s area is net of the doors and windows cut into it, as its volume is', () => {
+  const m = [
+    { id: 'w1', mesh: box(0, 0, 0, 10, 3, 0.2), bim: { type: 'wall', thickness: 0.2, height: 3, centerline: [[0, 0.1], [10, 0.1]], closed: false } },
+    { id: 'w2', mesh: box(0, 0, 0, 0.2, 3, 2), bim: { type: 'wall', thickness: 0.2, height: 3, centerline: [[0.1, 0], [0.1, 2]], closed: false } },
+    { id: 'd1', t: 'opening', bim: { type: 'door', hostWallId: 'w1', width: 0.9, height: 2.1 } },
+    { id: 'k1', t: 'opening', bim: { type: 'window', hostWallId: 'w1', width: 1.2, height: 1.2 } },
+    { id: 'k2', t: 'opening', bim: { type: 'window', hostWallId: 'gone', width: 1, height: 1 } },
+  ];
+  const by = Object.fromEntries(E.takeoffCraftAppQty(m, 'House', '2026-12-10T10:00:00Z').items.map((x) => [x.key, x]));
+  assert.strictEqual(by['wall:200mm:area'].qty, 36 - 1.89 - 1.44, '30 + 6 m², less a 0.9 x 2.1 door and a 1.2 x 1.2 window');
+  assert.strictEqual(by['wall:200mm:length'].qty, 12, 'the length stays the centreline\'s');
+  assert.strictEqual(by['window:1200x1200'].qty, 1, 'an opening whose wall is gone is still counted');
+});
