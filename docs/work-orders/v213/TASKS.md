@@ -42,12 +42,16 @@ WO-03 to WO-05 (stalls, parking modules, lots) were dropped by the owner on 2026
 
 ---
 
-## [ ] WO-06 [Claude] Wiring into the app
+## [x] WO-06 [Claude] Wiring into the app
 
 Claude's: the interface on phone, tablet and desktop, saving with the project and undo; the test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-09: `site-tools/massing.js` and the Zoning section's Generate massing button; tests moved to `tests/unit/generators.test.mjs`; browser check 13/13.
+
 ---
 
-## [ ] WO-07 [Claude] The records
+## [x] WO-07 [Claude] The records
 
 PIPELINE row 213, Notion.
+
+Done 2026-12-09: PIPELINE row 213, `docs/dev/canvas_v10_STATUS.md`. Notion: see the PR.

@@ -14,7 +14,9 @@ import {
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { bimResLayers } from '../analysis/results-layers.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
-import { refreshProps } from '../site-analysis/panel.js';
+import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
+import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
+import { bimMassGenerate } from '../site-tools/massing.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, setA3D_REV } from '../core/objects-save.js';
@@ -186,4 +188,12 @@ import {
     note:function(){return A3D_FOP.note;},
     src:function(id){var o=objById(id);return o&&o.bim&&o.bim.src?o.bim.src.from:null;},
     close:function(){bimFopClose();return true;}
+  };
+  /* __acad3dV213: massing, for the suites */
+  window.__a3dMass={
+    gen:function(){return bimMassGenerate();},
+    panel:function(){return /data-saact="znmass"/.test(bimZnSaHtml());},
+    act:function(){return bimSaAct('znmass');},
+    list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
+    calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
   };

@@ -1,7 +1,5 @@
 /* V213's work-order tests (docs/work-orders/v213/SPEC.md, WO-01 and WO-02): the pure functions of src/js/engine/site-tools/generators.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v213/v213.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v213/v213.test.mjs
+   Moved here from docs/work-orders/v213/ when WO-06 closed the phase; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ["bimGenAchievable", "bimGenStoreys"];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/site-tools/generators.js'), 'utf8');

@@ -227,6 +227,8 @@
   "bimLyEntries",
   "bimLyListBy",
   "bimLyListBySet",
+  "bimMassShrink",
+  "bimMassUsage",
   "bimMatCardValid",
   "bimMatCardsValid",
   "bimMatLibrary",

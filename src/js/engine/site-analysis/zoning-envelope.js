@@ -973,6 +973,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
     }else s+='<p class="a3d-clsum">The district\'s controls: FAR, height, setbacks by side with their steps and angular planes, coverage and parking. They give the envelope in 3D, the yield, and a zoning analysis table.</p>';
     s+='<div class="a3d-saacts"><button type="button" class="a3d-anzbtn'+(z?'':' pri')+'" data-saact="znedit" aria-expanded="'+A3D_ZN.edit+'">'+(A3D_ZN.edit?'Done':(z?'Edit zoning':'Enter zoning'))+'</button>'+
       (z?'<button type="button" class="a3d-anzbtn pri" data-saact="znbuild"'+(P?'':' disabled title="Make a property line first"')+'>'+(bimZnEnvelopeObj()?'Rebuild envelope':'Build envelope')+'</button>'+
+        '<button type="button" class="a3d-anzbtn" data-saact="znmass"'+(P?'':' disabled')+' title="Storeys that fill the envelope to the achievable area, on the layer Massing: a study, not a design">Generate massing</button>'+   /* __acad3dV213 */
         '<button type="button" class="a3d-anzbtn" data-saact="znboard" title="The board is a page of the set: it opens here and presents and prints with the sheets">Show in Presentation</button>':'')+'</div>';
     if(A3D_ZN.edit){
       var cand=bimZnFromLayer(false),G=P?bimZnLegs(P,bimZn().frontLeg,bimZn().legRoles):null,lay=[];

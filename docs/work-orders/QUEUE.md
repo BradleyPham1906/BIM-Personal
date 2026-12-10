@@ -9,12 +9,11 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (107 tasks; v202, v205, v178, v182 and v193 closed, v191 parked 2026-12-09)
+## Ready for Cline, in order (105 tasks; v202, v205, v178, v182, v193 and v213 closed, v191 parked 2026-12-09)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
 | v192 | LOD-E, facade images rectified onto walls | WO-01 to WO-06 (6) | `v192/TASKS.md` | `v192/v192.test.mjs` |
-| v213 | Generators: massing (parking and lots dropped, 2026-12-08) | WO-01 and WO-02 (2) | `v213/TASKS.md` | `v213/v213.test.mjs` |
 | v214 | Costs and pro forma | WO-01 to WO-04 (4) | `v214/TASKS.md` | `v214/v214.test.mjs` |
 | v215 | Flows and an app SDK | WO-01 to WO-04 (4) | `v215/TASKS.md` | `v215/v215.test.mjs` |
 | v216 | Hub H4, share and sync through GitHub | WO-01 to WO-05 (5) | `v216/TASKS.md` | `v216/v216.test.mjs` |
