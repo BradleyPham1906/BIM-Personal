@@ -221,34 +221,6 @@
    "licence": "LGPL-2.1 (occt-import-js; OpenCASCADE)"
   },
   {
-   "path": "three/0.187.0/LICENSE",
-   "bytes": 1081,
-   "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
-   "from": "npm three@0.187.0, LICENSE (the tarball sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==)",
-   "licence": "MIT (three.js)"
-  },
-  {
-   "path": "three/0.187.0/bim-three.min.js",
-   "bytes": 867302,
-   "sha256": "f86093258729667b589d9ec26e2d819ba42664ff0c0e0bd6812e2966d6ec3ca7",
-   "from": "npm three@0.187.0 (the tarball sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==), bundled unchanged by esbuild 0.28.2: tools/three/build_three.mjs",
-   "licence": "MIT (three.js)"
-  },
-  {
-   "path": "three/0.187.0/draco/draco_decoder.wasm",
-   "bytes": 192420,
-   "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
-   "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_decoder.wasm",
-   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
-  },
-  {
-   "path": "three/0.187.0/draco/draco_wasm_wrapper.js",
-   "bytes": 58456,
-   "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
-   "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
-   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
-  },
-  {
    "path": "cc-dwg/cadcraft-v0.12.1/LICENSE",
    "bytes": 10174,
    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
@@ -388,6 +360,90 @@
    "sha256": "d2fa1b1f310c1089c1bed93ec517a1d06f98d8aefaf03966a90d433867c65fbd",
    "from": "the licence file of every package bundled: tools/thatopen/build_thatopen.mjs",
    "licence": "as listed in it"
+  },
+  {
+   "path": "mediapipe/1.2.3/LICENSE",
+   "bytes": 12331,
+   "sha256": "8707eef0533987efc5b155d64761eeb6e20793f50b9bd1a68dad1cf4719d0ed8",
+   "from": "github.com/google-ai-edge/mediapipe, LICENSE",
+   "licence": "Apache-2.0 (MediaPipe)"
+  },
+  {
+   "path": "mediapipe/1.2.3/bim-mediapipe.min.js",
+   "bytes": 155523,
+   "sha256": "6a0675a21a99f637772921338fdba02ea9bc80bb7682fa64eb6d0cee438797d4",
+   "from": "npm @mediapipe/tasks-vision@1.2.3 (the tarball sha512-sxJyfhbN+EamexhaaCmUlw7v8vWWMum7VDsORe6d4c8Dk/xlI4qiIgoSw9cE9hpvYhVRRVLIA8y605FbqWkNeQ==), vision_bundle.mjs bundled unchanged by esbuild 0.28.2: tools/hands/build_hands.mjs",
+   "licence": "Apache-2.0 (MediaPipe)"
+  },
+  {
+   "path": "mediapipe/1.2.3/vision_wasm_internal.js",
+   "bytes": 336624,
+   "sha256": "2aa5fd3fdd3d8208cd7587df0bb19fb6925c4ea16a76dd025aedc1f64d6a6309",
+   "from": "npm @mediapipe/tasks-vision@1.2.3 (the tarball sha512-sxJyfhbN+EamexhaaCmUlw7v8vWWMum7VDsORe6d4c8Dk/xlI4qiIgoSw9cE9hpvYhVRRVLIA8y605FbqWkNeQ==), wasm/vision_wasm_internal.js unchanged",
+   "licence": "Apache-2.0 (MediaPipe)"
+  },
+  {
+   "path": "mediapipe/1.2.3/vision_wasm_internal.wasm",
+   "bytes": 14665716,
+   "sha256": "225bc06c0f51a9cf31fea0e9e0b0243e9e01fb5ef332cc1a7fa6656dbdfdaabf",
+   "from": "npm @mediapipe/tasks-vision@1.2.3 (the tarball sha512-sxJyfhbN+EamexhaaCmUlw7v8vWWMum7VDsORe6d4c8Dk/xlI4qiIgoSw9cE9hpvYhVRRVLIA8y605FbqWkNeQ==), wasm/vision_wasm_internal.wasm unchanged",
+   "licence": "Apache-2.0 (MediaPipe)"
+  },
+  {
+   "path": "mediapipe/1.2.3/hand_landmarker.task",
+   "bytes": 7819105,
+   "sha256": "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+   "from": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task (float16, version 1)",
+   "licence": "Apache-2.0 (MediaPipe)"
+  },
+  {
+   "path": "webxr-hands/1.0.20/LICENSE.md",
+   "bytes": 1094,
+   "sha256": "0ef0c87e8ffdd0681f332dc3b39f284dee2166d1f853fabc3853884fe81a6f30",
+   "from": "github.com/immersive-web/webxr-input-profiles, packages/assets/LICENSE.md",
+   "licence": "MIT (webxr-input-profiles assets, Copyright (c) 2019 Amazon)"
+  },
+  {
+   "path": "webxr-hands/1.0.20/left.glb",
+   "bytes": 94572,
+   "sha256": "bc67783144944ea1cda54d9247885825ea5fb9d4651469fe7d00be517a5c2b87",
+   "from": "npm @webxr-input-profiles/assets@1.0.20 (the tarball sha512-V/8NB4Ywgm//TBVMgo0TgJ9DtxsBoo0iiaF8AdfiP0F0cgbwkuQycEZAIOsplyd/iZ8L3mrFYNJBC6rzQb4tJA==), dist/profiles/generic-hand/left.glb unchanged",
+   "licence": "MIT (webxr-input-profiles assets, Copyright (c) 2019 Amazon)"
+  },
+  {
+   "path": "webxr-hands/1.0.20/right.glb",
+   "bytes": 94004,
+   "sha256": "291790c14f7f88a7f9bd35330c47392ed8e8d395ae6728f4bb7089f1bc1f2b96",
+   "from": "npm @webxr-input-profiles/assets@1.0.20 (the tarball sha512-V/8NB4Ywgm//TBVMgo0TgJ9DtxsBoo0iiaF8AdfiP0F0cgbwkuQycEZAIOsplyd/iZ8L3mrFYNJBC6rzQb4tJA==), dist/profiles/generic-hand/right.glb unchanged",
+   "licence": "MIT (webxr-input-profiles assets, Copyright (c) 2019 Amazon)"
+  },
+  {
+   "path": "three/0.187.0/LICENSE",
+   "bytes": 1081,
+   "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+   "from": "npm three@0.187.0, LICENSE (the tarball sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==)",
+   "licence": "MIT (three.js)"
+  },
+  {
+   "path": "three/0.187.0/bim-three.min.js",
+   "bytes": 868860,
+   "sha256": "b467f67eae3695b3a8aa57ab0e3f02917de2099a05fb52f23c0e36fbe616d69c",
+   "from": "npm three@0.187.0 (the tarball sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==), bundled unchanged by esbuild 0.28.2: tools/three/build_three.mjs",
+   "licence": "MIT (three.js)"
+  },
+  {
+   "path": "three/0.187.0/draco/draco_decoder.wasm",
+   "bytes": 192420,
+   "sha256": "a680d927bed9cb864ddbd63521868891af2bfbe755092761b4837487618df8ac",
+   "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_decoder.wasm",
+   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "three/0.187.0/draco/draco_wasm_wrapper.js",
+   "bytes": 58456,
+   "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
+   "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
+   "licence": "Apache-2.0 (Draco, github.com/google/draco)"
   }
  ],
  "three": "0.187.0",
@@ -397,5 +453,7 @@
  "occt": "1.2.1",
  "occtImport": "0.0.23",
  "thatopen": "3.6.1",
- "bimcraft": "2dc21669"
+ "bimcraft": "2dc21669",
+ "mediapipe": "1.2.3",
+ "webxr-hands": "1.0.20"
 }

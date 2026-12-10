@@ -157,14 +157,26 @@ Done outside the gate in one commit (5a04aaa8, 2026-12-01); the phase's tests pa
 
 ---
 
-## [ ] WO-09 [Claude] MediaPipe vendored, in a worker, filtered
+## [x] WO-09 [Claude] MediaPipe vendored, in a worker, filtered
 
-## [ ] WO-10 [Claude] The hand mesh: XRHandMeshModel in the bundle, the generic hands vendored
+Done 2026-12-10: `tools/hands/build_hands.mjs` vendors `@mediapipe/tasks-vision` 1.2.3 (Apache-2.0) as one classic script (`bim-mediapipe.min.js`, global BIMMP) with its WebAssembly and the float16 `hand_landmarker.task` (SHA-256 `fbc2a300...07cde1`, checked) under `runtime/mediapipe/1.2.3/`, the licence from the upstream repository, all pinned in `MANIFEST.json`. `xr/hand-track.js`: loaded only by HANDS; a worker made from its own text (GPU, the CPU when the GPU fails), the page itself where a worker cannot load it; each camera frame mirrored and sent as an ImageBitmap, one at a time; the 25-joint skeleton (`bimHdFrom21`) placed by depth from the hand's span (`xr/hand-pose.js`), every coordinate through the One Euro filter (minCutoff 1 Hz, beta 0.5, dCutoff 1 Hz, to retune on the phone); pinch in under 2.5 cm, out over 4 cm (one camera's pair, devices.md), gated by the palm facing an eye 0.6 m in front of the camera; a hand unseen for 0.3 s is gone. The browser check ran MediaPipe from `runtime/` in a worker on a blank frame (GPU delegate).
 
-## [ ] WO-11 [Claude] The simulated hand in Jolt
+## [x] WO-10 [Claude] The hand mesh: XRHandMeshModel in the bundle, the generic hands vendored
 
-## [ ] WO-12 [Claude] The pointer wiring, the two-hand transform, the calibration
+Done 2026-12-10: `XRHandMeshModel` added to `tools/three/build_three.mjs`'s bundle (three.js 0.187.0 rebuilt and re-pinned; the rendered view's SRI updated); the generic `left.glb` and `right.glb` of `@webxr-input-profiles/assets` 1.0.20 under `runtime/webxr-hands/1.0.20/` with their MIT licence (Copyright (c) 2019 Amazon, `packages/assets/LICENSE.md`; the repository's root licence is the W3C one, the package's is MIT), loaded from there, never the CDN. `xr/hand-view.js` draws them on a clear canvas over the view in every visual style. The bone axes were measured on the bind pose (`docs/research/experiments/xr-interaction/hand_bone_axes.mjs`): -Z along each bone, +Y out of the back of the hand on the fingers, the thumb's +X along the palm normal; `bimHdFrames` gives each joint that orientation. The left model's armature is turned and moved, so the bones are set in the armature's own frame and three's `updateMesh` (which copies a pose straight onto a bone) is not used.
 
-## [ ] WO-13 [Claude] Tests into tests/unit, modules, the browser check
+## [x] WO-11 [Claude] The simulated hand in Jolt
 
-## [ ] WO-14 [Claude] The records
+Done 2026-12-10: `xr/hand-physics.js`: a Jolt world beside the walkthrough's (its layers, its model mesh, and a ground plane at the active level's floor); 24 capsules a hand driven by velocity toward their bones (5 m/s cap at the hand's scale, linear cast, put back when 10 cm behind; 20 kg bones so a held element does not drag the hand, found by the unit test). One camera's depth is too weak to grab on contact (devices.md: grab on pinch), so a pinch pointing at a selected element with Move by hand on picks it up: a box body (1 kg, upright) hung from the thumb tip's bone by a point constraint; released, it keeps the hand's speed and falls until at rest for 0.25 s; one undo step. Unit tests: `tests/unit/hand-physics.test.mjs` (a fingertip stops on a wall, the reset, the cap, a held box carried then dropped onto the floor).
+
+## [x] WO-12 [Claude] The pointer wiring, the two-hand transform, the calibration
+
+Done 2026-12-10: `xr/hand-input.js`: the mouse and touch read into WO-08's pointer (never replaced); a hand drives the app as a mouse does: its index knuckle on the screen is the cursor (the pinch point moved as the pinch formed and turned a click into a drag), a pinch the button, the pointer's answers sent as the canvas's own mouse events, so every command takes a hand. Both hands pinching move, turn about the vertical and scale the view by WO-07's handle bar (the camera does the opposite, nothing in the model changes). The calibration (`xr/hand-view.js`, the panel's Calibrate): an open hand at 40 cm for two seconds gives the focal length from the median span, kept in this browser.
+
+## [x] WO-13 [Claude] Tests into tests/unit, modules, the browser check
+
+Done 2026-12-10: `tests/unit/hand-model.test.mjs` (moved, with four audit cases), `tests/unit/hand-pose.test.mjs`, `tests/unit/hand-physics.test.mjs`; `npm run modules`; browser check `tests/e2e/bim_phase276_hands_check.mjs` 24/24, four runs in a row (MediaPipe in a worker; the skinned hand drawn with 25 bones; the palm gate; a pinch selecting the wall it points at through mousedown, mouseup and click; the mouse through the same pointer; a pinch carrying a movable wall that then falls back, one undo step; two hands scaling the view; Calibrate; the panel on phone, tablet and desktop; Off).
+
+## [x] WO-14 [Claude] The records
+
+Done 2026-12-10: this file, QUEUE, PIPELINE, the engineering log, the gate log and Notion.

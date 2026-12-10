@@ -313,6 +313,6 @@ import { A3D_VIEW, bimObjectVisibleOnLevel } from '../views/saved-views.js';
     return h;
   }
 export {
-  A3D_WALK, bimWalkCam, bimWalkCommand, bimWalkEnter, bimWalkLeave, bimWalkLookBy, bimWalkProp,
-  bimWalkPropsHtml, bimWalkToggle
+  A3D_WALK, bimWalkCam, bimWalkCommand, bimWalkEnter, bimWalkItems, bimWalkLeave, bimWalkLoad, bimWalkLookBy,
+  bimWalkProp, bimWalkPropsHtml, bimWalkToggle, bimWalkTris
 };

@@ -40,7 +40,7 @@ import { cvScale } from '../ui/canvas-size.js';
      fails (no three.js, no WebGL 2, a lost context, a frame that throws) is said once and the shaded view is back in
      the same frame: never a broken view. */
   var BIM_RV_VER='0.187.0',BIM_RV_FILE='three/'+BIM_RV_VER+'/bim-three.min.js';
-  var BIM_RV_SRI='sha256-+GCTJYcpZntYnZ7Cbi2Bm6QmZP8MDgvWgS4pZtbsPKc=';   /* __acad3dV195: with the glTF addons */   /* the file's SHA-256, as runtime/MANIFEST.json pins it */
+  var BIM_RV_SRI='sha256-tGf2fq42lbOoqlerDj8CkX3iCZoF+1LyPA42++YW1pw=';   /* __acad3dV195: with the glTF addons; __acad3dV276: and XRHandMeshModel */   /* the file's SHA-256, as runtime/MANIFEST.json pins it */
   var BIM_RV_KEY='acad3dRenderedV1';
   var BIM_RV_STILL_MS=140;   /* passes are added once the view has been still this long */
   /* __acad3dV203 C-07, the moving mode: while walking each frame is one pass with filtered (PCF) shadows framed 25 m

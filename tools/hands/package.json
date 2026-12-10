@@ -1,0 +1,15 @@
+{
+  "name": "bim-personal-hands-runtime",
+  "private": true,
+  "description": "Builds runtime/mediapipe/<version>/ (MediaPipe's hand tracking as one classic script, its WebAssembly and the hand model) and runtime/webxr-hands/<version>/ (the generic hand models) for the hand input (V276). A build tool only: the app has no npm dependencies.",
+  "type": "module",
+  "scripts": {
+    "build": "node build_hands.mjs",
+    "check": "node build_hands.mjs --check"
+  },
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "1.2.3",
+    "@webxr-input-profiles/assets": "1.0.20",
+    "esbuild": "0.28.2"
+  }
+}
