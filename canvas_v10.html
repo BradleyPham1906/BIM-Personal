@@ -61822,381 +61822,439 @@ function bimWalkKeys(h, j) {
      __acad3dV99: a room traced from SEVERAL shapes is no longer a frozen snapshot. It is a
      region dependent (o.region), linked in the graph to every shape its trace walked, and
      re-traced from its seed through bimRegionBoundaryWorld -- see the V99 block below. */
-
-function bimGelKey(gen, path) {
-  if (typeof gen !== 'string' || gen === '' || gen.includes('|') || gen.includes('/') || gen.includes(':')) {
-    return { error: 'bad generator id' }
-  }
-  if (!Array.isArray(path) || path.length === 0) {
-    return { error: 'empty path' }
-  }
-  var parts = []
-  for (var i = 0; i < path.length; i++) {
-    var entry = path[i]
-    if (!Array.isArray(entry) || entry.length !== 2) {
-      return { error: 'bad rule name at ' + i }
+  /* ================= __acad3dV228: Generated elements, the pure part =================
+     docs/research/research-algorithmic-design.md and docs/work-orders/v228/SPEC.md. An element a generator makes is keyed
+     by how it was made (the generator and its path of rules and semantic indexes), kept in place when the generator runs
+     again, and a hand edit stored beside the generator is re-applied, kept dormant or listed. None uses another file's
+     names. Audited 2026-12-10: ES5 again (the first pass used Set, includes and Number.isInteger), keys looked up as own
+     properties only, the removals in the spec's order, and the whole item copied. */
+  function bimGelOwn(o,k){return Object.prototype.hasOwnProperty.call(o,k);}
+  function bimGelName(s){return typeof s==='string'&&s.length>0&&!/[|\/:]/.test(s);}
+  /* WO-01: the key of a generated element */
+  function bimGelKey(gen,path){
+    var parts=[],i,e,ix;
+    if(!bimGelName(gen))return {error:'bad generator id'};
+    if(!path||typeof path.length!=='number'||!path.length)return {error:'empty path'};
+    for(i=0;i<path.length;i++){
+      e=path[i]||[];
+      if(!bimGelName(e[0]))return {error:'bad rule name at '+i};
+      ix=e[1];
+      if(!((typeof ix==='number'&&ix>=0&&Math.floor(ix)===ix&&isFinite(ix))||bimGelName(ix)))return {error:'bad index at '+i};
+      parts.push(e[0]+':'+ix);
     }
-    var rule = entry[0]
-    var index = entry[1]
-    if (typeof rule !== 'string' || rule === '' || rule.includes('|') || rule.includes('/') || rule.includes(':')) {
-      return { error: 'bad rule name at ' + i }
+    return {key:gen+'|'+parts.join('/')};
+  }
+  /* WO-02: a key with its counted indexes made '*' */
+  function bimGelShape(key){
+    var s=String(key),k=s.indexOf('|');
+    if(k<0)return s;
+    return s.slice(0,k+1)+s.slice(k+1).split('/').map(function(p){
+      var c=p.indexOf(':');
+      return c<0?p:(/^[0-9]+$/.test(p.slice(c+1))?p.slice(0,c+1)+'*':p);
+    }).join('/');
+  }
+  /* WO-03: this run's items matched with the elements made before: update, create, remove */
+  function bimGelReconcile(existing,derived){
+    var seen={},have={},rep=[],used={},up=[],cr=[],rm=[],i,e,d;
+    existing=existing||[];derived=derived||[];
+    for(i=0;i<derived.length;i++){
+      d=derived[i];
+      if(bimGelOwn(seen,d.key))return {error:'duplicate key '+d.key};
+      seen[d.key]=1;
     }
-    if (typeof index === 'number') {
-      if (!Number.isInteger(index) || index < 0) {
-        return { error: 'bad index at ' + i }
-      }
-    } else if (typeof index === 'string') {
-      if (index === '' || index.includes('|') || index.includes('/') || index.includes(':')) {
-        return { error: 'bad index at ' + i }
-      }
-    } else {
-      return { error: 'bad index at ' + i }
+    for(i=0;i<existing.length;i++){
+      e=existing[i];
+      if(bimGelOwn(have,e.key))rep.push(e.id);else have[e.key]=e;
     }
-    parts.push(rule + ':' + index)
-  }
-  return { key: gen + '|' + parts.join('/') }
-}
-
-function bimGelShape(key) {
-  if (typeof key !== 'string') {
-    return key
-  }
-  var idx = key.indexOf('|')
-  if (idx === -1) {
-    return key
-  }
-  var prefix = key.substring(0, idx + 1)
-  var rest = key.substring(idx + 1)
-  var parts = rest.split('/')
-  var result = []
-  for (var i = 0; i < parts.length; i++) {
-    var part = parts[i]
-    var colonIdx = part.lastIndexOf(':')
-    if (colonIdx === -1) {
-      result.push(part)
-    } else {
-      var prop = part.substring(0, colonIdx)
-      var idxPart = part.substring(colonIdx + 1)
-      if (/^\d+$/.test(idxPart)) {
-        result.push(prop + ':*')
-      } else {
-        result.push(prop + ':' + idxPart)
-      }
+    for(i=0;i<derived.length;i++){
+      d=derived[i];
+      if(bimGelOwn(have,d.key)){up.push({id:have[d.key].id,item:d});used[d.key]=1;}
+      else cr.push(d);
     }
-  }
-  return prefix + result.join('/')
-}
-
-function bimGelReconcile(existing, derived) {
-  var keyCount = {}
-  for (var i = 0; i < derived.length; i++) {
-    var item = derived[i]
-    var k = item.key
-    if (keyCount[k] !== undefined) {
-      return { error: 'duplicate key ' + k }
+    for(i=0;i<rep.length;i++)rm.push(rep[i]);
+    for(i=0;i<existing.length;i++){
+      e=existing[i];
+      if(have[e.key]===e&&!bimGelOwn(used,e.key))rm.push(e.id);
     }
-    keyCount[k] = true
+    return {update:up,create:cr,remove:rm};
   }
-
-  var existingMap = {}
-  for (var i = 0; i < existing.length; i++) {
-    var elem = existing[i]
-    if (!(elem.key in existingMap)) {
-      existingMap[elem.key] = elem
+  /* WO-04: the hand edits sorted: apply, dormant (the place is gone for now), listed (the rule is gone) */
+  function bimGelOverrides(overrides,keys){
+    var K={},S={},ap=[],dm=[],ls=[],i,o;
+    keys=keys||[];overrides=overrides||[];
+    for(i=0;i<keys.length;i++){K[keys[i]]=1;S[bimGelShape(keys[i])]=1;}
+    for(i=0;i<overrides.length;i++){
+      o=overrides[i];
+      if(bimGelOwn(K,o.key))ap.push(o);
+      else if(bimGelOwn(S,bimGelShape(o.key)))dm.push(o);
+      else ls.push(o);
     }
+    return {apply:ap,dormant:dm,listed:ls};
   }
-
-  var update = []
-  var create = []
-  var removeIds = []
-  var matched = new Set()
-
-  for (var i = 0; i < derived.length; i++) {
-    var derivedItem = derived[i]
-    var key = derivedItem.key
-    if (key in existingMap) {
-      var existingElem = existingMap[key]
-      update.push({ id: existingElem.id, item: derivedItem })
-      matched.add(existingElem.id)
-    } else {
-      create.push(derivedItem)
+  /* WO-05: an item with its hand edits applied, and the names of the properties so set */
+  function bimGelApply(item,overrides){
+    var out={},pr={},ov=[],had={},k,i,o;
+    for(k in item)if(bimGelOwn(item,k))out[k]=item[k];
+    if(item.props&&typeof item.props==='object')for(k in item.props)if(bimGelOwn(item.props,k))pr[k]=item.props[k];
+    overrides=overrides||[];
+    for(i=0;i<overrides.length;i++){
+      o=overrides[i];
+      if(o.key!==item.key)continue;
+      pr[o.prop]=o.value;
+      if(!bimGelOwn(had,o.prop)){had[o.prop]=1;ov.push(o.prop);}
     }
+    out.props=pr;out.ov=ov;
+    return out;
   }
-
-  for (var i = 0; i < existing.length; i++) {
-    var elem = existing[i]
-    if (!matched.has(elem.id)) {
-      removeIds.push(elem.id)
-    }
-  }
-
-  return { update: update, create: create, remove: removeIds }
-}
-
-function bimGelOverrides(overrides, keys) {
-  var apply = []
-  var dormant = []
-  var listed = []
-  for (var i = 0; i < overrides.length; i++) {
-    var override = overrides[i]
-    var key = override.key
-    if (keys.indexOf(key) >= 0) {
-      apply.push(override)
-    } else {
-      var overrideShape = bimGelShape(key)
-      var hasMatchingKey = false
-      for (var j = 0; j < keys.length; j++) {
-        if (bimGelShape(keys[j]) === overrideShape) {
-          hasMatchingKey = true
-          break
-        }
-      }
-      if (hasMatchingKey) {
-        dormant.push(override)
-      } else {
-        listed.push(override)
-      }
-    }
-  }
-  return { apply: apply, dormant: dormant, listed: listed }
-}
-
-function bimGelApply(item, overrides) {
-  var newProps
-  if (item.props) {
-    newProps = {}
-    for (var prop in item.props) {
-      newProps[prop] = item.props[prop]
-    }
-  } else {
-    newProps = {}
-  }
-  var ov = []
-  for (var j = 0; j < overrides.length; j++) {
-    var override = overrides[j]
-    if (override.key === item.key) {
-      var prop = override.prop
-      var value = override.value
-      newProps[prop] = value
-      var ovHas = false
-      for (var k = 0; k < ov.length; k++) {
-        if (ov[k] === prop) {
-          ovHas = true
-          break
-        }
-      }
-      if (!ovHas) {
-        ov.push(prop)
-      }
-    }
-  }
-  var result = {
-    key: item.key,
-    props: newProps,
-    ov: ov
-  }
-  if (item.kind !== undefined) {
-    result.kind = item.kind
-  }
-  return result
-}
-
-
   /* ================= __acad3dV229: A split grammar for facades, the pure part =================
      docs/research/research-algorithmic-design.md and docs/work-orders/v229/SPEC.md. Rules kept as data: sizes resolved in a
      split (absolute, relative, floating), a repeat to the nearest count, the rules checked before anything runs, and the
-     derivation of a rectangle into named leaves with their paths. Each function is a work order, added below as it is
-     built; none uses another file's names. */
-function bimSgSizes(len, sizes) {
-  if (!sizes || sizes.length === 0) return [];
-  var totalAbsRel = 0;
-  var floats = [];
-  for (var i = 0; i < sizes.length; i++) {
-    var s = sizes[i];
-    if (typeof s === 'number') {
-      var v = s < 0 ? 0 : s;
-      totalAbsRel += v;
-    } else if (s && typeof s === 'object' && s.rel !== undefined) {
-      var r = s.rel < 0 ? 0 : s.rel;
-      totalAbsRel += r * len;
-    } else if (s && typeof s === 'object' && s.fl !== undefined) {
-      var f = s.fl < 0 ? 0 : s.fl;
-      floats.push(f);
+     derivation of a rectangle into named leaves with their paths. None uses another file's names. Audited 2026-12-10:
+     rewritten to the spec (the first pass walked breadth first, dropped an unknown size, cut no floating part, did not
+     use the sizes function in the split and changed the scope it was given). */
+  function bimSgOwn(o,k){return !!o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);}
+  /* WO-01: the sizes resolved, in order; nothing is cut here */
+  function bimSgSizes(len,sizes){
+    var out=[],abs=0,fsum=0,i,s,v,rest;
+    function pos(x){return typeof x==='number'&&x>0?x:0;}
+    sizes=sizes||[];
+    for(i=0;i<sizes.length;i++){
+      s=sizes[i];
+      if(typeof s==='number')v=pos(s);
+      else if(bimSgOwn(s,'rel'))v=pos(s.rel)*len;
+      else if(bimSgOwn(s,'fl')){v=null;fsum+=pos(s.fl);}
+      else v=0;
+      out.push(v);
+      if(v!==null)abs+=v;
     }
+    rest=Math.max(0,len-abs);
+    for(i=0;i<out.length;i++)if(out[i]===null)out[i]=fsum>0?pos(sizes[i].fl)/fsum*rest:0;
+    return out;
   }
-  var remaining = Math.max(0, len - totalAbsRel);
-  var sumF = 0;
-  for (var j = 0; j < floats.length; j++) sumF += floats[j];
-  var result = [];
-  for (var k = 0; k < sizes.length; k++) {
-    var s = sizes[k];
-    if (typeof s === 'number') {
-      var v = s < 0 ? 0 : s;
-      result.push(v);
-    } else if (s && typeof s === 'object' && s.rel !== undefined) {
-      var r = s.rel < 0 ? 0 : s.rel;
-      result.push(r * len);
-    } else if (s && typeof s === 'object' && s.fl !== undefined) {
-      var f = s.fl < 0 ? 0 : s.fl;
-      var val = sumF > 0 ? (f / sumF) * remaining : 0;
-      result.push(val);
+  /* WO-02: the parts end to end from 0, each cut to what is left */
+  function bimSgSplit(len,sizes){
+    var S=bimSgSizes(len,sizes),out=[],at=0,i,z;
+    for(i=0;i<S.length;i++){
+      z=Math.min(S[i],Math.max(0,len-at));
+      if(z<=1e-9)continue;
+      out.push({i:i,at:at,size:z});at+=z;
     }
+    return out;
   }
-  return result;
-}
-function bimSgSplit(len, sizes) {
-  var totalAbs=0,totalRel=0,floatVals=[],floatIndices=[];
-  for(var i=0;i<sizes.length;i++){var s=sizes[i];if(typeof s==='number'){totalAbs+=s<0?0:s}else if(s&&typeof s==='object'&&s.rel!==undefined){totalRel+=(s.rel<0?0:s.rel)*len}else if(s&&typeof s==='object'&&s.fl!==undefined){floatIndices.push(i);floatVals.push(s.fl<0?0:s.fl)}}var sumF=0;for(var j=0;j<floatVals.length;j++)sumF+=floatVals[j];var remaining=Math.max(0,len-totalAbs-totalRel);var floatSizes=[];for(var j=0;j<floatVals.length;j++)floatSizes.push(sumF>0?(floatVals[j]/sumF)*remaining:0);var runningTotal=0,result=[];for(var i=0;i<sizes.length;i++){var s=sizes[i],size;if(typeof s==='number'){size=s<0?0:s;if(runningTotal+size>len)size=len-runningTotal}else if(s&&typeof s==='object'&&s.rel!==undefined){size=(s.rel<0?0:s.rel)*len;if(runningTotal+size>len)size=len-runningTotal}else if(s&&typeof s==='object'&&s.fl!==undefined){var fi=floatIndices.indexOf(i);size=fi!==-1?floatSizes[fi]:0}else size=0;if(size<0)size=0;if(size>0){result.push({i:i,at:runningTotal,size:size});runningTotal+=size}if(runningTotal>=len-1e-9)break}return result}
-function bimSgRepeat(len, size) {
-  if (len <= 0 || size <= 0) return { n: 0, size: 0 };
-  var n = Math.max(1, Math.floor(len / size + 0.5 + 1e-9));
-  return { n: n, size: len / n };
-}
-function bimSgValidate(rules, start) {
-  var validOps = ['split', 'repeat', 'element'];
-  var validAxes = ['x', 'y'];
-  if (!rules[start]) { return { error: 'no start rule ' + start }; }
-  var ruleNames = [];
-  for (var n in rules) { ruleNames.push(n); }
-  ruleNames.sort();
-  for (var i = 0; i < ruleNames.length; i++) {
-    var name = ruleNames[i];
-    var rule = rules[name];
-    if (!rule.op || validOps.indexOf(rule.op) === -1) { return { error: 'unknown op in ' + name }; }
-    if (rule.op === 'split' || rule.op === 'repeat') {
-      if (!rule.axis || validAxes.indexOf(rule.axis) === -1) { return { error: 'bad axis in ' + name }; }
-    }
-    if (rule.op === 'split') {
-      if (!rule.parts || rule.parts.length === 0) { return { error: 'no parts in ' + name }; }
-      for (var j = 0; j < rule.parts.length; j++) {
-        var partRule = rule.parts[j][1];
-        if (!rules[partRule]) { return { error: 'missing rule ' + partRule + ' in ' + name }; }
-      }
-    }
-    if (rule.op === 'element') {
-      if (!rule.kind || typeof rule.kind !== 'string' || rule.kind.length === 0) { return { error: 'no kind in ' + name }; }
-    }
+  /* WO-03: the nearest count, at least one */
+  function bimSgRepeat(len,size){
+    if(!(len>0&&size>0))return {n:0,size:0};
+    var n=Math.max(1,Math.floor(len/size+0.5+1e-9));
+    return {n:n,size:len/n};
   }
-  var refs = {};
-  for (var i = 0; i < ruleNames.length; i++) {
-    var r = rules[ruleNames[i]];
-    if (r.op === 'split') { for (var j = 0; j < r.parts.length; j++) { var pn = r.parts[j][1]; if (!refs[pn]) refs[pn] = ruleNames[i]; } }
-    if (r.op === 'repeat') { var rr = r.rule; if (!refs[rr]) refs[rr] = ruleNames[i]; }
-  }
-  var visiting = {};
-  function walk(name) {
-    if (visiting[name]) return { error: 'cycle at ' + name };
-    visiting[name] = true;
-    var rule = rules[name];
-    if (rule.op === 'split') {
-      for (var j = 0; j < rule.parts.length; j++) {
-        var pr = rule.parts[j][1];
-        var res = walk(pr);
-        if (res.error) return res;
-      }
-    } else if (rule.op === 'repeat') {
-      var rr = rule.rule;
-      var res = walk(rr);
-      if (res.error) return res;
+  /* WO-04: the rules checked before anything runs */
+  function bimSgValidate(rules,start){
+    var names=[],i,j,n,r,p,state={},bad=null;
+    if(!bimSgOwn(rules,start))return {error:'no start rule '+start};
+    for(n in rules)if(bimSgOwn(rules,n))names.push(n);
+    names.sort();
+    for(i=0;i<names.length;i++){
+      n=names[i];r=rules[n];
+      if(!r||typeof r!=='object'||(r.op!=='split'&&r.op!=='repeat'&&r.op!=='element'))return {error:'unknown op in '+n};
+      if((r.op==='split'||r.op==='repeat')&&r.axis!=='x'&&r.axis!=='y')return {error:'bad axis in '+n};
+      if(r.op==='split'&&!(r.parts&&r.parts.length))return {error:'no parts in '+n};
+      if(r.op==='element'&&!(typeof r.kind==='string'&&r.kind.length))return {error:'no kind in '+n};
+      if(r.op==='split')for(j=0;j<r.parts.length;j++){p=r.parts[j]&&r.parts[j][1];if(!bimSgOwn(rules,p))return {error:'missing rule '+p+' in '+n};}
+      if(r.op==='repeat'&&!bimSgOwn(rules,r.rule))return {error:'missing rule '+r.rule+' in '+n};
     }
-    delete visiting[name];
-    return { ok: true };
-  }
-  for (var i = 0; i < ruleNames.length; i++) {
-    var res = walk(ruleNames[i]);
-    if (res.error) return res;
-  }
-  return { ok: true };
-}
-function bimSgDerive(rules, start, scope, params, limit) {
-  limit = limit > 0 ? limit : 100000;
-  scope = scope || { x: 0, y: 0, w: 0, h: 0 };
-  if (scope.x === undefined) scope.x = 0;
-  if (scope.y === undefined) scope.y = 0;
-  var rulesCopy = {};
-  for (var k in rules) { rulesCopy[k] = rules[k]; }
-  var result = bimSgValidate(rules, start);
-  if (result.error) return { error: result.error };
-  function resolveSgSize(size, dim) {
-    if (typeof size === 'number') { return size < 0 ? null : size; }
-    if (typeof size === 'string') {
-      var v = params[size];
-      return v !== undefined && typeof v === 'number' && v >= 0 ? v : null;
+    function walk(m){
+      var R=rules[m],k;
+      if(state[m]===1){bad=m;return false;}
+      if(state[m]===2)return true;
+      state[m]=1;
+      if(R.op==='split'){for(k=0;k<R.parts.length;k++)if(!walk(R.parts[k][1]))return false;}
+      else if(R.op==='repeat'&&!walk(R.rule))return false;
+      state[m]=2;
+      return true;
     }
-    if (size && typeof size === 'object') {
-      if (size.rel !== undefined) {
-        var r = size.rel;
-        if (typeof r === 'string') r = params[r];
-        if (typeof r !== 'number' || r < 0) return null;
-        return r * dim;
-      }
-      if (size.fl !== undefined) {
-        var f = size.fl;
-        if (typeof f === 'string') f = params[f];
-        if (typeof f !== 'number' || f < 0) return null;
-        return { fl: f };
-      }
-    }
-    return null;
+    for(i=0;i<names.length;i++)if(!walk(names[i]))return {error:'cycle at '+bad};
+    return {ok:true};
   }
-  var shapes = [], leaves = [], steps = 0;
-  shapes.push({ rule: start, path: [[start, 0]], x: scope.x, y: scope.y, w: scope.w, h: scope.h });
-  while (shapes.length > 0) {
-    if (steps >= limit) { return { error: 'more than ' + limit + ' shapes' }; }
-    var shape = shapes.shift(); steps++;
-    var ruleName = shape.rule;
-    var rule = rulesCopy[ruleName];
-    if (!rule) continue;
-    if (rule.op === 'element') {
-      leaves.push({ rule: ruleName, kind: rule.kind, path: shape.path, x: shape.x, y: shape.y, w: shape.w, h: shape.h });
-    } else if (rule.op === 'split') {
-      var axis = rule.axis;
-      var dim = axis === 'x' ? shape.w : shape.h;
-      var resolvedSizes = [];
-      var valid = true;
-      for (var j = 0; j < rule.parts.length; j++) {
-        var rsz = resolveSgSize(rule.parts[j][0], dim);
-        if (rsz === null) { valid = false; break; }
-        resolvedSizes.push(rsz);
-      }
-      if (!valid) { return { error: 'bad size in ' + ruleName }; }
-      var parts = bimSgSplit(dim, resolvedSizes);
-      var ruleCounts = {};
-      for (var j = 0; j < parts.length; j++) {
-        var part = parts[j];
-        var partRule = rule.parts[part.i][1];
-        var k = ruleCounts[partRule] || 0;
-        ruleCounts[partRule] = k + 1;
-        var childPath = shape.path.concat([[partRule, k]]);
-        var childX, childY, childW, childH;
-        if (axis === 'x') {
-          childX = shape.x + part.at; childY = shape.y; childW = part.size; childH = shape.h;
-        } else {
-          childX = shape.x; childY = shape.y + part.at; childW = shape.w; childH = part.size;
+  /* WO-05: a rectangle derived into named leaves, depth first */
+  function bimSgDerive(rules,start,scope,params,limit){
+    var V=bimSgValidate(rules,start),stack,leaves=[],steps=0,sh,R,i,dim,sz,P,cnt,k,nm,rp,child;
+    if(V.error)return {error:V.error};
+    limit=limit>0?limit:100000;
+    scope=scope||{};params=params||{};
+    function num(v){
+      if(typeof v==='string')v=bimSgOwn(params,v)?params[v]:null;
+      return typeof v==='number'&&isFinite(v)&&v>=0?v:null;
+    }
+    function size(s){
+      var v;
+      if(bimSgOwn(s,'rel')){v=num(s.rel);return v===null?null:{rel:v};}
+      if(bimSgOwn(s,'fl')){v=num(s.fl);return v===null?null:{fl:v};}
+      return num(s);
+    }
+    function kid(s,rule,path,a,z,ax){
+      return ax==='x'?{rule:rule,path:path,x:s.x+a,y:s.y,w:z,h:s.h}:{rule:rule,path:path,x:s.x,y:s.y+a,w:s.w,h:z};
+    }
+    stack=[{rule:start,path:[[start,0]],x:scope.x||0,y:scope.y||0,w:scope.w||0,h:scope.h||0}];
+    while(stack.length){
+      sh=stack.pop();steps++;
+      if(steps>limit)return {error:'more than '+limit+' shapes'};
+      R=rules[sh.rule];
+      if(R.op==='element'){leaves.push({rule:sh.rule,kind:R.kind,path:sh.path,x:sh.x,y:sh.y,w:sh.w,h:sh.h});continue;}
+      dim=R.axis==='x'?sh.w:sh.h;
+      child=[];
+      if(R.op==='split'){
+        sz=[];
+        for(i=0;i<R.parts.length;i++){k=size(R.parts[i][0]);if(k===null)return {error:'bad size in '+sh.rule};sz.push(k);}
+        P=bimSgSplit(dim,sz);cnt={};
+        for(i=0;i<P.length;i++){
+          nm=R.parts[P[i].i][1];
+          for(k=0,rp=0;k<P[i].i;k++)if(R.parts[k][1]===nm)rp++;
+          child.push(kid(sh,nm,sh.path.concat([[nm,rp]]),P[i].at,P[i].size,R.axis));
         }
-        shapes.push({ rule: partRule, path: childPath, x: childX, y: childY, w: childW, h: childH });
+      }else{
+        k=num(R.size);
+        if(!(k>0))return {error:'bad size in '+sh.rule};
+        P=bimSgRepeat(dim,k);
+        for(i=0;i<P.n;i++)child.push(kid(sh,R.rule,sh.path.concat([[R.rule,i]]),i*P.size,P.size,R.axis));
       }
-    } else if (rule.op === 'repeat') {
-      var rsz = resolveSgSize(rule.size, rule.axis === 'x' ? shape.w : shape.h);
-      if (rsz === null || rsz <= 0) { return { error: 'bad size in ' + ruleName }; }
-      var count = bimSgRepeat(rule.axis === 'x' ? shape.w : shape.h, rsz);
-      if (count.n > 0 && rule.rule) {
-        var childSize = count.size;
-        for (var i = 0; i < count.n; i++) {
-          var childPath = shape.path.concat([[rule.rule, i]]);
-          var cX, cY, cW, cH;
-          if (rule.axis === 'x') {
-            cX = shape.x + i * childSize; cY = shape.y; cW = childSize; cH = shape.h;
-          } else {
-            cX = shape.x; cY = shape.y + i * childSize; cW = shape.w; cH = childSize;
-          }
-          shapes.push({ rule: rule.rule, path: childPath, x: cX, y: cY, w: cW, h: cH });
-        }
-      }
+      for(i=child.length-1;i>=0;i--)stack.push(child[i]);
     }
+    return {leaves:leaves,steps:steps};
   }
-  return { leaves: leaves, steps: steps };
-}
+  /* ================= __acad3dV228 WO-06, __acad3dV229 WO-06: the facade generator =================
+     docs/work-orders/v228/SPEC.md and docs/work-orders/v229/SPEC.md. A generator on a wall: its face (x along the wall,
+     y up from its base) is the scope, the split grammar's rules divide it, and each window and door leaf becomes one of
+     the app's openings in that wall. The wall leaves are the wall itself and make nothing. The generator is a record in
+     A3D.site.generators ({id, kind, host, params, rules, overrides}); each opening it makes carries bim.gen {g, k}, k the
+     key of how it was made, so a run again updates the same openings in place (their ids kept), makes the new ones and
+     removes the ones whose place is gone: one undo step, one cut of the wall, one repaint, one save. A hand edit is an
+     override (key, property, value) kept on the generator and applied on every run; one whose place is gone for now is
+     dormant, one whose rule is gone is listed. The rules are data, shown as text beside the form and checked before
+     anything runs. */
+  var BIM_FG_PARAMS={ground:4,storey:3.2,bay:3,win:1.4,winh:1.6,sill:0.9,door:1.2,doorh:2.4};
+  var BIM_FG_PROPS={width:1,height:1,sill:1};   /* what a hand edit may set on an opening */
+  var BIM_FG_RULES={
+    Facade:{op:'split',axis:'y',parts:[['ground','Ground'],[{fl:1},'Upper']]},
+    Ground:{op:'repeat',axis:'x',size:'bay',rule:'GroundBay'},
+    GroundBay:{op:'split',axis:'x',parts:[[{fl:1},'Pier'],['door','DoorColumn'],[{fl:1},'Pier']]},
+    DoorColumn:{op:'split',axis:'y',parts:[['doorh','Door'],[{fl:1},'Wall']]},
+    Upper:{op:'repeat',axis:'y',size:'storey',rule:'Floor'},
+    Floor:{op:'repeat',axis:'x',size:'bay',rule:'Bay'},
+    Bay:{op:'split',axis:'x',parts:[[{fl:1},'Pier'],['win','WindowColumn'],[{fl:1},'Pier']]},
+    WindowColumn:{op:'split',axis:'y',parts:[['sill','Wall'],['winh','Window'],[{fl:1},'Wall']]},
+    Pier:{op:'element',kind:'wall'},
+    Wall:{op:'element',kind:'wall'},
+    Window:{op:'element',kind:'window'},
+    Door:{op:'element',kind:'door'}
+  };
+  var A3D_FG={open:false,wired:false,gen:null,note:'',last:null};
+  function bimFgCopy(x){return JSON.parse(JSON.stringify(x));}
+  /* one undo step for a change and its run; a run that fails puts everything back and leaves no step */
+  function bimFgTxn(fn){
+    var s0=bimSnapshotState(),r;
+    pushUndo();
+    try{r=fn();}catch(eT){r={error:String(eT&&eT.message?eT.message:eT)};}
+    if(r&&r.error){bimRestoreState(s0);UNDO_STACK.pop();}
+    return r;
+  }
+  /* the project's generators, cleaned: what is kept is plain data */
+  function bimFgClean(a){
+    var out=[],i,g,p,k,ov;
+    if(!Array.isArray(a))return out;
+    for(i=0;i<a.length;i++){
+      g=a[i];if(!g||typeof g!=='object'||typeof g.id!=='string'||!/^[A-Za-z0-9_-]+$/.test(g.id))continue;
+      p={};for(k in BIM_FG_PARAMS)if(BIM_FG_PARAMS.hasOwnProperty(k))p[k]=g.params&&typeof g.params[k]==='number'&&isFinite(g.params[k])&&g.params[k]>=0?g.params[k]:BIM_FG_PARAMS[k];
+      ov=Array.isArray(g.overrides)?g.overrides.filter(function(o){return o&&typeof o.key==='string'&&BIM_FG_PROPS.hasOwnProperty(o.prop)&&typeof o.value==='number'&&isFinite(o.value)&&o.value>=0;})
+        .map(function(o){return {key:o.key,prop:o.prop,value:o.value};}):[];
+      out.push({id:g.id,kind:'facade',host:typeof g.host==='string'?g.host:'',params:p,
+        rules:g.rules&&typeof g.rules==='object'&&!bimSgValidate(g.rules,'Facade').error?bimFgCopy(g.rules):bimFgCopy(BIM_FG_RULES),overrides:ov});
+    }
+    return out;
+  }
+  function bimFgList(){
+    if(!A3D.site)A3D.site={};
+    if(!Array.isArray(A3D.site.generators)||A3D.site.generators.some(function(g){return !g||!g.params||!g.rules;}))A3D.site.generators=bimFgClean(A3D.site.generators);
+    return A3D.site.generators;
+  }
+  function bimFgById(id){var L=bimFgList(),i;for(i=0;i<L.length;i++)if(L[i].id===id)return L[i];return null;}
+  function bimFgOf(wallId){var L=bimFgList(),i;for(i=0;i<L.length;i++)if(L[i].host===wallId)return L[i];return null;}
+  function bimFgMarkers(gid){return A3D.objs.filter(function(o){return o.t==='opening'&&o.bim&&o.bim.gen&&o.bim.gen.g===gid;});}
+  /* the items of a run: each window and door leaf with its key and its props (along the wall: its centre; sill; size) */
+  function bimFgItems(g,len,height){
+    var D=bimSgDerive(g.rules,'Facade',{x:0,y:0,w:len,h:height},g.params),out=[],i,lf,K;
+    if(D.error)return D;
+    for(i=0;i<D.leaves.length;i++){
+      lf=D.leaves[i];
+      if(lf.kind!=='window'&&lf.kind!=='door')continue;
+      K=bimGelKey(g.id,lf.path);
+      if(K.error)return {error:K.error};
+      out.push({key:K.key,kind:lf.kind,props:{along:lf.x+lf.w/2,width:lf.w,height:lf.h,sill:lf.y}});
+    }
+    return {items:out,steps:D.steps};
+  }
+  /* a run: derive, apply the hand edits, reconcile with the openings made before, cut the wall once */
+  function bimFgRun(gid,inTxn){
+    if(!inTxn)return bimFgTxn(function(){return bimFgRun(gid,true);});
+    var g=bimFgById(gid),o=g?objById(g.host):null,P,R,keys,O,ex,M,i,it,m,byId={},specs,res,t0,made=0,kept=0,gone=0,lost=0,xz,cl,c;
+    if(!g)return {error:'No such generator'};
+    if(!bimFopWallOk(o))return {error:'The generator\'s wall is gone'};
+    P=bimFopPath(o);
+    R=bimFgItems(g,P.len,o.bim.height||3);
+    if(R.error)return {error:R.error};
+    keys=R.items.map(function(x){return x.key;});
+    O=bimGelOverrides(g.overrides,keys);
+    R.items=R.items.map(function(x){return bimGelApply(x,O.apply);});
+    ex=bimFgMarkers(g.id);
+    M=bimGelReconcile(ex.map(function(x){return {id:x.id,key:x.bim.gen.k};}),R.items);
+    if(M.error)return {error:M.error};
+    ex.forEach(function(x){byId[x.id]=x;});
+    function put(mk,item){
+      var p=item.props,door=item.kind==='door';
+      xz=bimFopAlongToXZ(P,p.along);
+      mk.bim.type=door?'door':'window';mk.bim.hostWallId=o.id;mk.bim.center=xz;
+      mk.bim.width=p.width;mk.bim.height=p.height;mk.bim.sillHeight=door?0:p.sill;
+      mk.bim.gen={g:g.id,k:item.key,ov:item.ov.slice()};
+      mk.layer=o.layer;
+    }
+    for(i=0;i<M.remove.length;i++){A3D.objs=A3D.objs.filter(function(x){return x.id!==M.remove[i];});gone++;}
+    for(i=0;i<M.update.length;i++){put(byId[M.update[i].id],M.update[i].item);kept++;}
+    for(i=0;i<M.create.length;i++){
+      it=M.create[i];c=it.kind==='door'?'door':'window';
+      A3D.counts[c]=(A3D.counts[c]||0)+1;
+      m={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'opening',name:(c==='door'?'Door_':'Window_')+A3D.counts[c],layer:o.layer,bim:{}};
+      put(m,it);A3D.objs.push(m);made++;
+    }
+    /* one cut of the wall with every opening it carries; a generated one that would not sit where its rule puts it is
+       not moved: it stays a marker, listed as not cut */
+    specs=bimOpeningSpecsFor(o);
+    t0=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+    res=bimCutOpeningsIntoWall(o,specs);
+    A3D_FG.cutMs=((typeof performance!=='undefined'&&performance.now)?performance.now():Date.now())-t0;
+    if(res.error)return {error:'The wall could not be cut: '+res.error};
+    o.mesh=res.mesh;
+    cl=res.cut.length;
+    for(i=0;i<res.cut.length;i++)if(res.cut[i].spec.op)res.cut[i].spec.op.bim.dir=res.cut[i].dir;
+    lost=res.skipped.length;
+    A3D_FG.last={gen:g.id,made:made,kept:kept,removed:gone,cut:cl,notCut:lost,skipped:res.skipped.map(function(s){return (s.spec&&s.spec.op?s.spec.op.name:'an opening')+': '+s.reason;}),
+      dormant:O.dormant.length,listed:O.listed.length,steps:R.steps,ms:A3D_FG.cutMs};
+    refreshTree();refreshHud();paint();saveSoon();
+    return A3D_FG.last;
+  }
+  /* a generator on the selected wall (or the one already there) */
+  function bimFgNew(wallId){
+    var o=objById(wallId||A3D.sel),g,L;
+    if(!bimFopWallOk(o))return {error:'Select a wall first: its face is the generator\'s scope'};
+    g=bimFgOf(o.id);
+    if(g)return g;
+    L=bimFgList();
+    g={id:'g'+(A3D.seq+1),kind:'facade',host:o.id,params:bimFgCopy(BIM_FG_PARAMS),rules:bimFgCopy(BIM_FG_RULES),overrides:[]};
+    var r=bimFgTxn(function(){A3D.seq++;bimFgList().push(g);return bimFgRun(g.id,true);});
+    return r.error?r:bimFgById(g.id);
+  }
+  function bimFgSetParam(gid,k,v){
+    var g=bimFgById(gid);
+    v=typeof v==='number'?v:parseFloat(v);
+    if(!g||!BIM_FG_PARAMS.hasOwnProperty(k)||!(isFinite(v)&&v>=0))return {error:'Not a valid value for '+k};
+    if(g.params[k]===v)return A3D_FG.last;
+    return bimFgTxn(function(){bimFgById(gid).params[k]=v;return bimFgRun(gid,true);});
+  }
+  function bimFgSetRules(gid,text){
+    var g=bimFgById(gid),R,V;
+    if(!g)return {error:'No such generator'};
+    try{R=JSON.parse(text);}catch(eJ){return {error:'The rules are not valid JSON: '+(eJ&&eJ.message?eJ.message:eJ)};}
+    V=bimSgValidate(R,'Facade');
+    if(V.error)return {error:V.error};
+    return bimFgTxn(function(){bimFgById(gid).rules=R;return bimFgRun(gid,true);});
+  }
+  /* a hand edit on a generated opening: kept on its generator, applied on every run */
+  function bimFgOverride(openingId,prop,v){
+    var m=objById(openingId),g,i;
+    v=typeof v==='number'?v:parseFloat(v);
+    if(!m||!m.bim||!m.bim.gen)return {error:'That opening was not made by a generator'};
+    if(!BIM_FG_PROPS.hasOwnProperty(prop)||!(isFinite(v)&&v>=0))return {error:'Not a valid hand edit'};
+    g=bimFgById(m.bim.gen.g);
+    if(!g)return {error:'Its generator is gone'};
+    var key=m.bim.gen.k,gid=g.id;
+    return bimFgTxn(function(){
+      var G=bimFgById(gid);
+      for(i=G.overrides.length-1;i>=0;i--)if(G.overrides[i].key===key&&G.overrides[i].prop===prop)G.overrides.splice(i,1);
+      G.overrides.push({key:key,prop:prop,value:v});
+      return bimFgRun(gid,true);
+    });
+  }
+  function bimFgDropOverride(gid,ix){
+    var g=bimFgById(gid);
+    if(!g||!(ix>=0&&ix<g.overrides.length))return false;
+    return !bimFgTxn(function(){bimFgById(gid).overrides.splice(ix,1);return bimFgRun(gid,true);}).error;
+  }
+  /* ---------- the panel: Openings, Facade Generator ---------- */
+  function bimFgSort(g){
+    var o=objById(g.host),R;
+    if(!bimFopWallOk(o))return {apply:[],dormant:[],listed:g.overrides.slice()};
+    R=bimFgItems(g,bimFopPath(o).len,o.bim.height||3);
+    return R.error?{apply:[],dormant:[],listed:g.overrides.slice()}:bimGelOverrides(g.overrides,R.items.map(function(x){return x.key;}));
+  }
+  function bimFgRender(){
+    var d=document.getElementById('a3d-fg'),g=A3D_FG.gen?bimFgById(A3D_FG.gen):null,h,k,S,L=A3D_FG.last,sel=objById(A3D.sel),lab={ground:'Ground floor',storey:'Storey',bay:'Bay',win:'Window width',winh:'Window height',sill:'Sill',door:'Door width',doorh:'Door height'};
+    if(!A3D_FG.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-fg';d.className='a3d-fop a3d-pfm a3d-fg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Facade Generator');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>Facade Generator</b><span>windows and doors from rules</span><button type="button" data-fgact="close">Close</button></div>';
+    if(!g){
+      h+='<div class="a3d-pfm-sec"><button type="button" data-fgact="new">Generate on the selected wall</button></div><div class="a3d-fop-note" data-fg="note">'+bimEsc(A3D_FG.note||'Select a wall: its face is divided into a ground floor and storeys, bays, and a window or a door in each bay.')+'</div>';
+      d.innerHTML=h;return;
+    }
+    h+='<div class="a3d-pfm-sec">';
+    for(k in BIM_FG_PARAMS)if(BIM_FG_PARAMS.hasOwnProperty(k))h+='<label>'+lab[k]+' <input data-fgp="'+k+'" value="'+g.params[k]+'" style="width:52px" inputmode="decimal"> m</label> ';
+    h+='</div><div class="a3d-pfm-sec"><button type="button" data-fgact="run">Run again</button> ';
+    if(sel&&sel.t==='opening'&&sel.bim&&sel.bim.gen&&sel.bim.gen.g===g.id)
+      h+='Hand edit on '+bimEsc(sel.name)+': <select data-fg="prop"><option value="width">width</option><option value="height">height</option><option value="sill">sill</option></select> <input data-fg="val" style="width:52px" inputmode="decimal"> m <button type="button" data-fgact="ov">Keep</button>';
+    h+='</div>';
+    if(A3D_FG.note)h+='<div class="a3d-fop-note" data-fg="note">'+bimEsc(A3D_FG.note)+'</div>';
+    else if(L&&L.gen===g.id)h+='<div class="a3d-fop-note" data-fg="note">'+L.cut+' opening'+(L.cut===1?'':'s')+' in the wall ('+L.made+' made, '+L.kept+' kept, '+L.removed+' removed)'+
+      (L.notCut?'; '+L.notCut+' not cut: '+bimEsc(L.skipped.slice(0,3).join('; ')):'')+'. The wall cut took '+Math.round(L.ms)+' ms.</div>';
+    S=bimFgSort(g);
+    if(g.overrides.length){
+      h+='<table class="a3d-pfm-t" data-fg="ovs">';
+      g.overrides.forEach(function(o,i){
+        var st=S.apply.indexOf(o)>=0?'applied':S.dormant.indexOf(o)>=0?'dormant: its place is gone for now':'listed: its rule is gone';
+        h+='<tr><td>'+bimEsc(o.key.replace(/^[^|]*\|/,''))+'</td><td>'+bimEsc(o.prop)+' '+o.value+' m</td><td data-fgst="'+i+'">'+st+'</td><td><button type="button" data-fgdel="'+i+'">Remove</button></td></tr>';
+      });
+      h+='</table>';
+    }
+    h+='<div class="a3d-pfm-sec">The rules (checked before they run)<br><textarea data-fg="rules" rows="8" style="width:100%;font:11px/1.3 monospace">'+bimEsc(JSON.stringify(g.rules,null,1))+'</textarea><br><button type="button" data-fgact="rules">Apply the rules</button></div>';
+    d.innerHTML=h;
+  }
+  function bimFgOpen(){
+    var o=objById(A3D.sel),g=null;
+    if(o&&o.t==='opening'&&o.bim&&o.bim.gen)g=bimFgById(o.bim.gen.g);
+    else if(o)g=bimFgOf(o.id);
+    A3D_FG.open=true;A3D_FG.gen=g?g.id:null;A3D_FG.note='';
+    bimFgWire();bimFgRender();
+    return true;
+  }
+  function bimFgClose(){A3D_FG.open=false;bimFgRender();}
+  function bimFgSay(r){A3D_FG.note=r&&r.error?r.error:'';if(r&&r.error)a3dToast('Facade generator: '+r.error);bimFgRender();}
+  function bimFgWire(){
+    if(A3D_FG.wired)return;
+    A3D_FG.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-fg button'):null,a,d,r;
+      if(!b)return;
+      d=document.getElementById('a3d-fg');
+      if(b.hasAttribute('data-fgdel')){bimFgDropOverride(A3D_FG.gen,parseInt(b.getAttribute('data-fgdel'),10));bimFgRender();return;}
+      a=b.getAttribute('data-fgact');
+      if(a==='close')bimFgClose();
+      else if(a==='new'){r=bimFgNew();if(r&&r.id)A3D_FG.gen=r.id;bimFgSay(r);}
+      else if(a==='run')bimFgSay(bimFgRun(A3D_FG.gen));
+      else if(a==='rules')bimFgSay(bimFgSetRules(A3D_FG.gen,d.querySelector('[data-fg="rules"]').value));
+      else if(a==='ov')bimFgSay(bimFgOverride(A3D.sel,d.querySelector('[data-fg="prop"]').value,d.querySelector('[data-fg="val"]').value));
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target;
+      if(!t||!t.closest||!t.closest('#a3d-fg')||!t.hasAttribute('data-fgp'))return;
+      bimFgSay(bimFgSetParam(A3D_FG.gen,t.getAttribute('data-fgp'),t.value));
+    });
+  }
 
 
   /* ================= __acad3dV214: Costs and pro forma, the pure part =================
@@ -79746,6 +79804,7 @@ function bimRptPlan(families) {
     'bim:flows':ric('<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6c6 0 6 6 10 6M7 18c6 0 6-6 10-6"/>'),   /* __acad3dV215 */
     'bim:apps':ric('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M16.5 13v7M13 16.5h7"/>'),
     'bim:proforma':ric('<path d="M4 20V4h16v16z"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'),   /* __acad3dV214 */
+    'bim:facadegen':ric('<rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>'),   /* __acad3dV229 */
     'bim:facadeopenings':ric('<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="4" height="5"/><rect x="14" y="7" width="4" height="5"/><path d="M10 20v-5h4v5"/>'),   /* __acad3dV193 */
     'bim:sightlines':ric('<circle cx="7" cy="12" r="2"/><path d="M9 11l11-6M9 13l11 6M20 5v14"/>'),   /* __acad3dV182 */
     'bim:usage':ric('<rect x="5" y="4" width="14" height="5" rx="1"/><rect x="5" y="10" width="14" height="5" rx="1"/><rect x="5" y="16" width="14" height="4" rx="1"/><path d="M8 6.5h4M8 12.5h7"/>'),   /* __acad3dV131 */
@@ -80018,7 +80077,7 @@ function bimRptPlan(families) {
       {t:'Build',big:[
         {act:'bim:wall',label:'Wall',menu:[['bim:wall','Wall: Architectural'],['bim:joinwalls','Join Walls']]},
         {act:'bim:door',label:'Door'},
-        {act:'bim:window',label:'Window',menu:[['bim:window','Window'],['bim:facadeopenings','Openings on a Facade']]},   /* __acad3dV193 */
+        {act:'bim:window',label:'Window',menu:[['bim:window','Window'],['bim:facadeopenings','Openings on a Facade'],['bim:facadegen','Facade Generator']]},   /* __acad3dV193 */
         {act:'bim:component',label:'Component',menu:[['bim:component','Place a Component'],['bim:famimport','Load a Family'],['bim:famsave','Save Selection to Library']]}
       ],small:['bim:column','bim:roof','bim:ceiling','bim:floor','bim:stair']},
       {t:'Room & Area',small:['bim:room','bim:tagroom','bim:tagallrooms','bim:usage','bim:sightlines']},   /* __acad3dV131: Usage */
@@ -80163,7 +80222,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -84148,6 +84207,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:facadegen'){bimFgOpen();return;}   /* __acad3dV229 */
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
@@ -89109,6 +89169,20 @@ function bimSdkSnapshot(state, fields) {
     use:function(on){return bimGcSetUse(on);},
     run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
     gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
+  };
+  /* __acad3dV228, __acad3dV229: the facade generator, for the suites */
+  window.__a3dFacadeGen={
+    open:function(){return bimFgOpen();},
+    close:function(){bimFgClose();return true;},
+    make:function(wallId){var g=bimFgNew(wallId);return g&&g.id?g.id:g;},
+    run:function(gid){return bimFgRun(gid);},
+    param:function(gid,k,v){return bimFgSetParam(gid,k,v);},
+    rules:function(gid,t){return bimFgSetRules(gid,t);},
+    override:function(id,p,v){return bimFgOverride(id,p,v);},
+    list:function(){return JSON.parse(JSON.stringify(bimFgList()));},
+    openings:function(gid){return bimFgMarkers(gid).map(function(o){return {id:o.id,type:o.bim.type,key:o.bim.gen.k,width:o.bim.width,height:o.bim.height,sill:o.bim.sillHeight,center:o.bim.center.slice(),cut:!!o.bim.dir};});},
+    sorted:function(gid){var g=bimFgById(gid),S=bimFgSort(g);return {apply:S.apply.length,dormant:S.dormant.length,listed:S.listed.length};},
+    last:function(){return A3D_FG.last;}
   };
   /* __acad3dV227: the drone capture planner, for the suites */
   window.__a3dDrone={

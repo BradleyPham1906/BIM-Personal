@@ -42,6 +42,10 @@ import {
 import {
   A3D_WTR, bimWtrAdvance, bimWtrArrays, bimWtrClose, bimWtrOpen, bimWtrSet
 } from '../render/water-layer.js';
+import {
+  A3D_FG, bimFgById, bimFgClose, bimFgList, bimFgMarkers, bimFgNew, bimFgOpen, bimFgOverride, bimFgRun,
+  bimFgSetParam, bimFgSetRules, bimFgSort
+} from '../bim/facade-generator.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, bimProjectRecord, setA3D_REV } from '../core/objects-save.js';
 import {
@@ -237,6 +241,20 @@ import {
     use:function(on){return bimGcSetUse(on);},
     run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
     gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
+  };
+  /* __acad3dV228, __acad3dV229: the facade generator, for the suites */
+  window.__a3dFacadeGen={
+    open:function(){return bimFgOpen();},
+    close:function(){bimFgClose();return true;},
+    make:function(wallId){var g=bimFgNew(wallId);return g&&g.id?g.id:g;},
+    run:function(gid){return bimFgRun(gid);},
+    param:function(gid,k,v){return bimFgSetParam(gid,k,v);},
+    rules:function(gid,t){return bimFgSetRules(gid,t);},
+    override:function(id,p,v){return bimFgOverride(id,p,v);},
+    list:function(){return JSON.parse(JSON.stringify(bimFgList()));},
+    openings:function(gid){return bimFgMarkers(gid).map(function(o){return {id:o.id,type:o.bim.type,key:o.bim.gen.k,width:o.bim.width,height:o.bim.height,sill:o.bim.sillHeight,center:o.bim.center.slice(),cut:!!o.bim.dir};});},
+    sorted:function(gid){var g=bimFgById(gid),S=bimFgSort(g);return {apply:S.apply.length,dormant:S.dormant.length,listed:S.listed.length};},
+    last:function(){return A3D_FG.last;}
   };
   /* __acad3dV227: the drone capture planner, for the suites */
   window.__a3dDrone={

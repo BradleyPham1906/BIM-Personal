@@ -17474,3 +17474,30 @@ spec and tasks: `docs/work-orders/v351/`. Claude built every task, the `[Cline]`
 - Audit of WO-01 to WO-05 (`site/drone-plan.js`): the formulas are right; one fix. A missing or NaN number passed the `<= 0` guards and gave NaN; each function now returns null unless its numbers are valid.
 - WO-06: `site/drone-panel.js`, Massing & Site, Site, Drone Capture. The selection's footprint (its box in plan and its top), the camera (the research's 1-inch 20 MP preset, or the owner's own sensor, lens and image width), a target GSD and the overlaps (80% and 70% by default) give the height, a photo's footprint, the spacings, the lines along the footprint's longer side, flown back and forth, and the photos. The lines and photos are drawn over the model while the panel is open; Export waypoints writes a CSV (line, photo, model x and z, altitude, and latitude and longitude when the site has its place) for the owner's flight app. The settings are saved with the project, one undo a change. A note says the plan is for planning only, to be checked against the airspace rules and the clearance to the structure. Hook `__a3dDrone`.
 - Tests: `tests/unit/drone-plan.test.mjs` (moved from the work order, with a NaN case) and `drone-panel.test.mjs`; browser check `tests/e2e/bim_phase227_drone_check.mjs`, 20/20.
+
+## V228 closed (2026-12-10): generated elements, keyed and run again in place
+
+- Audit of WO-01 to WO-05 (`bim/generated-elements.js`): rewritten to the build contract and the spec. The first pass used ES2015 (`Set`, `String.prototype.includes`, `Number.isInteger`). It looked keys up with `in` (so a key named `toString` matched the prototype) and removed repeated keys out of the spec's order. `bimGelApply` kept only the key and kind of the item.
+- WO-06, with V229's facade generator (`bim/facade-generator.js`):
+  - The generator record lives in `A3D.site.generators` (`{id, kind, host, params, rules, overrides}`), so it is saved and undone with the site.
+  - Each opening it makes carries `bim.gen {g, k}`.
+  - A run reconciles by key: openings are updated in place (ids kept), made or removed. It is one undo step with one wall cut, one repaint and one save; a run that fails puts everything back and leaves no undo step.
+  - Hand edits (width, height, sill) are kept on the generator and applied every run. One whose place is gone for now is shown as dormant; one whose rule is gone is listed.
+- Tests: `tests/unit/generated-elements.test.mjs` (moved from the work order, with an audit case).
+
+## V229 closed (2026-12-10): a split grammar for facades
+
+- Audit of WO-01 to WO-05 (`bim/split-grammar.js`): rewritten to the spec. The first pass had these faults:
+  - it derived breadth first, not depth first;
+  - `bimSgSizes` dropped an unknown size instead of giving 0;
+  - the split ignored `bimSgSizes` and never cut a floating part;
+  - the validation missed a repeat's missing rule and read the prototype;
+  - the derivation changed the scope it was given and failed when there were no params.
+- WO-06: `bim/facade-generator.js`, Openings (Window menu), Facade Generator.
+  - A wall's face is the scope. The default rules make a ground floor with a door in each bay, and storeys of bays with a window between piers.
+  - The window and door leaves become the wall's openings, cut in one pass. Wall leaves make nothing: they are the wall.
+  - The parameters (ground floor, storey, bay, window and door sizes, sill) are a form. The rules are shown as JSON text and checked before they run.
+  - Openings the wall cannot take (windows edge to edge) are refused, and everything is put back.
+  - Cost: cutting 12 openings into a 12 m by 10 m wall took 11 to 14 ms here (85 shapes derived).
+  - Hook `__a3dFacadeGen`.
+- Tests: `tests/unit/split-grammar.test.mjs` (moved from the work order, with an audit case) and `facade-generator.test.mjs`; browser check `tests/e2e/bim_phase229_facade_gen_check.mjs`, 25/25.

@@ -168,6 +168,8 @@
   "bimExplodePoly",
   "bimFcmatParse",
   "bimFcmatWrite",
+  "bimFgClean",
+  "bimFgItems",
   "bimFileState",
   "bimFlowEval",
   "bimFlowOrder",

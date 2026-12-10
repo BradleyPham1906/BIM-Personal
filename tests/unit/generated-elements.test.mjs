@@ -1,7 +1,5 @@
 /* V228's work-order tests (docs/work-orders/v228/SPEC.md, WO-01 to WO-05): the pure functions of src/js/engine/bim/generated-elements.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v228/v228.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v228/v228.test.mjs
+   Moved here from docs/work-orders/v228/ when WO-06 closed the phase; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ["bimGelKey", "bimGelShape", "bimGelReconcile", "bimGelOverrides", "bimGelApply"];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/bim/generated-elements.js'), 'utf8');
@@ -72,4 +70,16 @@ test('WO-05 an item with its overrides applied: a copy, the changed properties n
   assert.deepEqual(r, { key: K(1, 1), kind: 'window', props: { w: 1.4, h: 1.6, sill: 1.0 }, ov: ['w', 'sill'] });
   assert.deepEqual(item.props, { w: 0.8, h: 1.6 });
   assert.deepEqual(ap({ key: 'g1|Mass:0' }, []), { key: 'g1|Mass:0', props: {}, ov: [] });
+});
+test('audit: keys are own properties only; the removals in the spec\'s order; the whole item copied', () => {
+  const R = fn('bimGelReconcile')([{ id: 'a', key: 'toString' }, { id: 'b', key: 'k1' }, { id: 'c', key: 'k1' }, { id: 'd', key: 'gone' }],
+    [{ key: 'k1' }, { key: 'constructor' }, { key: 'toString' }]);
+  assert.deepEqual(R.update.map((u) => u.id), ['b', 'a']);
+  assert.deepEqual(R.create.map((c) => c.key), ['constructor']);
+  assert.deepEqual(R.remove, ['c', 'd']);
+  const item = { key: 'k', kind: 'window', extra: 7, props: { a: 1 } };
+  const A = fn('bimGelApply')(item, [{ key: 'k', prop: 'a', value: 2 }, { key: 'k', prop: 'a', value: 3 }]);
+  assert.equal(A.extra, 7); assert.equal(A.props.a, 3); assert.deepEqual(A.ov, ['a']); assert.equal(item.props.a, 1);
+  assert.equal(fn('bimGelKey')('g', [['R', 1.5]]).error, 'bad index at 0');
+  assert.deepEqual(fn('bimGelOverrides')([{ key: 'toString' }], ['a']).listed.length, 1);
 });

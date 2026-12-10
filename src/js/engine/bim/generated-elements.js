@@ -1,178 +1,85 @@
-
-function bimGelKey(gen, path) {
-  if (typeof gen !== 'string' || gen === '' || gen.includes('|') || gen.includes('/') || gen.includes(':')) {
-    return { error: 'bad generator id' }
-  }
-  if (!Array.isArray(path) || path.length === 0) {
-    return { error: 'empty path' }
-  }
-  var parts = []
-  for (var i = 0; i < path.length; i++) {
-    var entry = path[i]
-    if (!Array.isArray(entry) || entry.length !== 2) {
-      return { error: 'bad rule name at ' + i }
+  /* ================= __acad3dV228: Generated elements, the pure part =================
+     docs/research/research-algorithmic-design.md and docs/work-orders/v228/SPEC.md. An element a generator makes is keyed
+     by how it was made (the generator and its path of rules and semantic indexes), kept in place when the generator runs
+     again, and a hand edit stored beside the generator is re-applied, kept dormant or listed. None uses another file's
+     names. Audited 2026-12-10: ES5 again (the first pass used Set, includes and Number.isInteger), keys looked up as own
+     properties only, the removals in the spec's order, and the whole item copied. */
+  function bimGelOwn(o,k){return Object.prototype.hasOwnProperty.call(o,k);}
+  function bimGelName(s){return typeof s==='string'&&s.length>0&&!/[|\/:]/.test(s);}
+  /* WO-01: the key of a generated element */
+  function bimGelKey(gen,path){
+    var parts=[],i,e,ix;
+    if(!bimGelName(gen))return {error:'bad generator id'};
+    if(!path||typeof path.length!=='number'||!path.length)return {error:'empty path'};
+    for(i=0;i<path.length;i++){
+      e=path[i]||[];
+      if(!bimGelName(e[0]))return {error:'bad rule name at '+i};
+      ix=e[1];
+      if(!((typeof ix==='number'&&ix>=0&&Math.floor(ix)===ix&&isFinite(ix))||bimGelName(ix)))return {error:'bad index at '+i};
+      parts.push(e[0]+':'+ix);
     }
-    var rule = entry[0]
-    var index = entry[1]
-    if (typeof rule !== 'string' || rule === '' || rule.includes('|') || rule.includes('/') || rule.includes(':')) {
-      return { error: 'bad rule name at ' + i }
+    return {key:gen+'|'+parts.join('/')};
+  }
+  /* WO-02: a key with its counted indexes made '*' */
+  function bimGelShape(key){
+    var s=String(key),k=s.indexOf('|');
+    if(k<0)return s;
+    return s.slice(0,k+1)+s.slice(k+1).split('/').map(function(p){
+      var c=p.indexOf(':');
+      return c<0?p:(/^[0-9]+$/.test(p.slice(c+1))?p.slice(0,c+1)+'*':p);
+    }).join('/');
+  }
+  /* WO-03: this run's items matched with the elements made before: update, create, remove */
+  function bimGelReconcile(existing,derived){
+    var seen={},have={},rep=[],used={},up=[],cr=[],rm=[],i,e,d;
+    existing=existing||[];derived=derived||[];
+    for(i=0;i<derived.length;i++){
+      d=derived[i];
+      if(bimGelOwn(seen,d.key))return {error:'duplicate key '+d.key};
+      seen[d.key]=1;
     }
-    if (typeof index === 'number') {
-      if (!Number.isInteger(index) || index < 0) {
-        return { error: 'bad index at ' + i }
-      }
-    } else if (typeof index === 'string') {
-      if (index === '' || index.includes('|') || index.includes('/') || index.includes(':')) {
-        return { error: 'bad index at ' + i }
-      }
-    } else {
-      return { error: 'bad index at ' + i }
+    for(i=0;i<existing.length;i++){
+      e=existing[i];
+      if(bimGelOwn(have,e.key))rep.push(e.id);else have[e.key]=e;
     }
-    parts.push(rule + ':' + index)
-  }
-  return { key: gen + '|' + parts.join('/') }
-}
-
-function bimGelShape(key) {
-  if (typeof key !== 'string') {
-    return key
-  }
-  var idx = key.indexOf('|')
-  if (idx === -1) {
-    return key
-  }
-  var prefix = key.substring(0, idx + 1)
-  var rest = key.substring(idx + 1)
-  var parts = rest.split('/')
-  var result = []
-  for (var i = 0; i < parts.length; i++) {
-    var part = parts[i]
-    var colonIdx = part.lastIndexOf(':')
-    if (colonIdx === -1) {
-      result.push(part)
-    } else {
-      var prop = part.substring(0, colonIdx)
-      var idxPart = part.substring(colonIdx + 1)
-      if (/^\d+$/.test(idxPart)) {
-        result.push(prop + ':*')
-      } else {
-        result.push(prop + ':' + idxPart)
-      }
+    for(i=0;i<derived.length;i++){
+      d=derived[i];
+      if(bimGelOwn(have,d.key)){up.push({id:have[d.key].id,item:d});used[d.key]=1;}
+      else cr.push(d);
     }
-  }
-  return prefix + result.join('/')
-}
-
-function bimGelReconcile(existing, derived) {
-  var keyCount = {}
-  for (var i = 0; i < derived.length; i++) {
-    var item = derived[i]
-    var k = item.key
-    if (keyCount[k] !== undefined) {
-      return { error: 'duplicate key ' + k }
+    for(i=0;i<rep.length;i++)rm.push(rep[i]);
+    for(i=0;i<existing.length;i++){
+      e=existing[i];
+      if(have[e.key]===e&&!bimGelOwn(used,e.key))rm.push(e.id);
     }
-    keyCount[k] = true
+    return {update:up,create:cr,remove:rm};
   }
-
-  var existingMap = {}
-  for (var i = 0; i < existing.length; i++) {
-    var elem = existing[i]
-    if (!(elem.key in existingMap)) {
-      existingMap[elem.key] = elem
+  /* WO-04: the hand edits sorted: apply, dormant (the place is gone for now), listed (the rule is gone) */
+  function bimGelOverrides(overrides,keys){
+    var K={},S={},ap=[],dm=[],ls=[],i,o;
+    keys=keys||[];overrides=overrides||[];
+    for(i=0;i<keys.length;i++){K[keys[i]]=1;S[bimGelShape(keys[i])]=1;}
+    for(i=0;i<overrides.length;i++){
+      o=overrides[i];
+      if(bimGelOwn(K,o.key))ap.push(o);
+      else if(bimGelOwn(S,bimGelShape(o.key)))dm.push(o);
+      else ls.push(o);
     }
+    return {apply:ap,dormant:dm,listed:ls};
   }
-
-  var update = []
-  var create = []
-  var removeIds = []
-  var matched = new Set()
-
-  for (var i = 0; i < derived.length; i++) {
-    var derivedItem = derived[i]
-    var key = derivedItem.key
-    if (key in existingMap) {
-      var existingElem = existingMap[key]
-      update.push({ id: existingElem.id, item: derivedItem })
-      matched.add(existingElem.id)
-    } else {
-      create.push(derivedItem)
+  /* WO-05: an item with its hand edits applied, and the names of the properties so set */
+  function bimGelApply(item,overrides){
+    var out={},pr={},ov=[],had={},k,i,o;
+    for(k in item)if(bimGelOwn(item,k))out[k]=item[k];
+    if(item.props&&typeof item.props==='object')for(k in item.props)if(bimGelOwn(item.props,k))pr[k]=item.props[k];
+    overrides=overrides||[];
+    for(i=0;i<overrides.length;i++){
+      o=overrides[i];
+      if(o.key!==item.key)continue;
+      pr[o.prop]=o.value;
+      if(!bimGelOwn(had,o.prop)){had[o.prop]=1;ov.push(o.prop);}
     }
+    out.props=pr;out.ov=ov;
+    return out;
   }
-
-  for (var i = 0; i < existing.length; i++) {
-    var elem = existing[i]
-    if (!matched.has(elem.id)) {
-      removeIds.push(elem.id)
-    }
-  }
-
-  return { update: update, create: create, remove: removeIds }
-}
-
-function bimGelOverrides(overrides, keys) {
-  var apply = []
-  var dormant = []
-  var listed = []
-  for (var i = 0; i < overrides.length; i++) {
-    var override = overrides[i]
-    var key = override.key
-    if (keys.indexOf(key) >= 0) {
-      apply.push(override)
-    } else {
-      var overrideShape = bimGelShape(key)
-      var hasMatchingKey = false
-      for (var j = 0; j < keys.length; j++) {
-        if (bimGelShape(keys[j]) === overrideShape) {
-          hasMatchingKey = true
-          break
-        }
-      }
-      if (hasMatchingKey) {
-        dormant.push(override)
-      } else {
-        listed.push(override)
-      }
-    }
-  }
-  return { apply: apply, dormant: dormant, listed: listed }
-}
-
-function bimGelApply(item, overrides) {
-  var newProps
-  if (item.props) {
-    newProps = {}
-    for (var prop in item.props) {
-      newProps[prop] = item.props[prop]
-    }
-  } else {
-    newProps = {}
-  }
-  var ov = []
-  for (var j = 0; j < overrides.length; j++) {
-    var override = overrides[j]
-    if (override.key === item.key) {
-      var prop = override.prop
-      var value = override.value
-      newProps[prop] = value
-      var ovHas = false
-      for (var k = 0; k < ov.length; k++) {
-        if (ov[k] === prop) {
-          ovHas = true
-          break
-        }
-      }
-      if (!ovHas) {
-        ov.push(prop)
-      }
-    }
-  }
-  var result = {
-    key: item.key,
-    props: newProps,
-    ov: ov
-  }
-  if (item.kind !== undefined) {
-    result.kind = item.kind
-  }
-  return result
-}
+export { bimGelApply, bimGelKey, bimGelOverrides, bimGelReconcile };
