@@ -52,12 +52,16 @@ Done outside the gate (arrived with V311, e460198f); the phase's tests pass 3 of
 
 ---
 
-## [ ] WO-04 [Claude] Field definitions and the writer
+## [parked] WO-04 [Claude] Field definitions and the writer
+
+Parked 2026-12-10: penndot.engrprograms.com resets connections from the cloud container, so the manuals cannot be read here; run `docs/research/penndot/fetch_manuals.sh` on a machine with normal internet access first.
 
 Claude's: extract PSLRFD 5.2's order and each command's fields from the manuals, then the record writer's orders, the girder model's mapping, an export compared with a manual example. The test to tests/unit/; npm run modules; the browser check.
 
 ---
 
-## [ ] WO-05 [Claude] The records
+## [x] WO-05 [Claude] The records
 
 PIPELINE row 226, Notion.
+
+Done 2026-12-10: PIPELINE, QUEUE (parked), STATUS, Notion.

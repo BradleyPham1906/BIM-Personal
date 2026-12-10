@@ -9,14 +9,13 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (77 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220 closed, v191 and v217 parked 2026-12-10)
+## Ready for Cline, in order (74 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220 closed, v191, v217 and v226 parked 2026-12-10)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
 | v192 | LOD-E, facade images rectified onto walls | WO-01 to WO-06 (6) | `v192/TASKS.md` | `v192/v192.test.mjs` |
 | v224 | Track E, field work: positions without GPS and step-by-step instructions | WO-01 to WO-04 (4) | `v224/TASKS.md` | `v224/v224.test.mjs` |
 | v225 | The OpenBridge UI foundation | WO-01 to WO-04 (4) | `v225/TASKS.md` | `v225/v225.test.mjs` |
-| v226 | Track C, the PennDOT LRFD input writer | WO-01 to WO-03 (3) | `v226/TASKS.md` | `v226/v226.test.mjs` |
 | v227 | Track D, the drone bridge project: flight planning | WO-01 to WO-05 (5) | `v227/TASKS.md` | `v227/v227.test.mjs` |
 | v228 | Generated elements: a stable key, re-run in place, hand overrides | WO-01 to WO-05 (5) | `v228/TASKS.md` | `v228/v228.test.mjs` |
 | v229 | A split grammar for facades | WO-01 to WO-05 (5) | `v229/TASKS.md` | `v229/v229.test.mjs` |
@@ -54,6 +53,7 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 | v222 | 4D/5D construction planning, CP0 to CP3: quantities, cost lines, allocation | Dropped | 4D and quantities are BimCraft's; cost lines and allocation to re-scope |
 | v223 | 4D/5D construction planning, CP4 and CP5: procurement and drawing intake | Dropped | follows v222 |
 | v191 | LOD-D, LOD1.3 and LOD2.2 roofs from LiDAR | Parked | 2026-12-09: the pure part done and tested (`map/roofs-lidar.js`, `tests/unit/roofs-lidar.test.mjs`); WO-06 needs classified building points, which v190's drop left to BimCraft; re-scope as a hand-off from its pointcloud addon |
+| v226 | Track C, the PennDOT LRFD input writer | Parked | 2026-12-10: the command tables (audited: the first pass had invented names; now the research's inventories) and the order check are done and tested (`structure/penndot-input.js`, `tests/unit/penndot-input.test.mjs`); WO-04, the writer, needs the manuals' field definitions, and penndot.engrprograms.com resets connections from the cloud container: run `docs/research/penndot/fetch_manuals.sh` on the owner's machine, then extract |
 | v217 | Hub H5, the server's access rules | Parked | 2026-12-10: the rules (audited) and the app's Sharing panel and access log are done (`history/hub-share.js`); the server and the private check wait for the owner's choice of host and account system and a security review (SPEC 7) |
 | v190 | LOD-C point clouds, first slice (local LAS and PLY) | Dropped | BimCraft's addons/pointcloud does it (LAS, LAZ, E57, classify, clean, compare); the owner, 2026-12-05: no duplicate, so the app's own was removed and point clouds open in BIM mode |
 | v183 | Freeform F1, NURBS curves | Dropped | the owner, 2026-12-08: ModelCraft's and PartCraft's NURBS curves (Model and Parts tabs); Cline's pure part and the work orders removed |
