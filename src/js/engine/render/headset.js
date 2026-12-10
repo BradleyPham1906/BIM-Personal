@@ -150,3 +150,7 @@ function bimHsSupport(env) {
   if (!env.standalone) { notes.push('Add the app to your Home Screen for a full-screen headset view.'); }
   return { ok: env.secure && env.webgl2, notes: notes };
 }
+export {
+  bimHsEyeTan, bimHsHeadQuat, bimHsLayout, bimHsProfileDecode, bimHsRecentre, bimHsSupport, bimHsUrlBytes,
+  bimHsYaw
+};

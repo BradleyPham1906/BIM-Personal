@@ -172,22 +172,28 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-10 [Claude] The Headset mode in the rendered view
+## [x] WO-10 [Claude] The Headset mode in the rendered view
 
 Claude's: it crosses files (the rendered view, walk mode, the settings), draws with three.js (two targets, an off-axis
 frustum per eye from WO-05, the correction pass on WO-04's lenses, as `docs/research/experiments/devices-xr/phone-test.html`
 measured), asks the motion permission inside the tap, holds the wake lock, saves the viewer settings, and offers the
 camera behind. Score 2+2+2+1+2+1 = 10.
 
+Done 2026-12-10: New `render/headset-view.js` and a `stereo` pass in `render/rendered-core.js`: two eyes, each drawn once into its own target with an off-axis frustum from `bimHsEyeTan`, then one full-screen pass on the lenses with the correction (up to four coefficients). HEADSET (and a Properties > View button) starts it inside the tap, asking the motion permission first; the wake lock; the viewer link, the screen ppi and the camera behind kept in this browser's settings; drag to look without sensors; a tap at either edge or Escape stops it; walk mode moves as before.
+
 ---
 
-## [ ] WO-11 [Claude] Tests into tests/unit, modules, the browser check
+## [x] WO-11 [Claude] Tests into tests/unit, modules, the browser check
 
 Move these cases to `tests/unit/headset.test.mjs`, `npm run modules`, the build, and the one browser check of the new
 mode (CLAUDE.md Rule #1).
 
+Done 2026-12-10: The tests moved to `tests/unit/headset.test.mjs`; new `tests/unit/headset-view.test.mjs`; `npm run modules`; browser check `tests/e2e/bim_phase274_headset_check.mjs` 16/16.
+
 ---
 
-## [ ] WO-12 [Claude] The records
+## [x] WO-12 [Claude] The records
 
 QUEUE, PIPELINE, the research note's decisions, Notion.
+
+Done 2026-12-10: QUEUE, PIPELINE, the research note, the engineering log and Notion.

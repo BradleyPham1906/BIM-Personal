@@ -267,6 +267,7 @@ each written as a work order after the owner's decisions and the phone's numbers
 
 Asked 2026-11-23, with the evidence above. **Answered 2026-11-23: D1 to D9 "all as recommended"; D10 approved.**
 XR-1 is written as V274 (`docs/work-orders/v274/`).
+XR-1 was built 2026-12-10: the rendered view's Headset mode (`render/headset-view.js`), checked in the browser 16/16; still to be tried on the owner's iPhone in the viewer.
 
 | # | Decision | Recommended |
 |---|---|---|

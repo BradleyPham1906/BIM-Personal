@@ -37,6 +37,8 @@ import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js
 import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
+import { A3D_RV } from '../render/rendered-view.js';
+import { A3D_HS, bimHsSetting, bimHsStart, bimHsStop } from '../render/headset-view.js';
 import { bimMapOrigin } from '../map/map-tiles.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimTilesSelect } from '../map/tiles3d.js';
@@ -367,4 +369,14 @@ import {
     set:function(k,v){return bimLsVsSet(k,v);},
     pick:function(){bimLsPickStart();return A3D.sk?A3D.sk.tool:null;},
     ws:function(id){bimWsChoose(id);return bimWsCur();}
+  };
+  /* __acad3dV274: the headset mode */
+  window.__a3dHeadset={
+    start:function(){return bimHsStart();},
+    stop:function(){return bimHsStop();},
+    set:function(k,v){return bimHsSetting(k,v);},
+    look:function(y,p){A3D_HS.look=[y,p];if(A3D.on)paint();return true;},
+    props:function(){refreshProps();return true;},
+    state:function(){var L=A3D_HS.last;return {on:A3D_HS.on,motion:A3D_HS.motion,events:A3D_HS.events,rv:A3D_RV.on,drew:A3D_RV.drew,
+      lensL:L?L.L.lensL:null,lensR:L?L.L.lensR:null,note:L?L.note:'',q:L?L.q:null,tan:L?L.tan:null};}
   };
