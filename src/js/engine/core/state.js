@@ -13,6 +13,7 @@ import { bimProjectRecord } from './objects-save.js';
 import { bimDocsBoot } from '../ui/project-tabs.js';
 import { bimAdoptLayers } from '../bim/region-regenerate.js';
 import { bimSheetValid } from '../views/spreadsheet.js';
+import { bimDrnClean } from '../site/drone-panel.js';
 import { bimMatCardsValid } from '../assets/material-cards.js';
 import { bimPresValid } from '../sheets/boards.js';
 import { bimWfClean } from '../workflow/wf-store.js';
@@ -80,6 +81,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
       A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.drone=bimDrnClean(st&&st.drone);   /* __acad3dV227: the drone capture's camera, GSD and overlaps */
       A3D.tiles=bimTilClean(st&&st.tiles);   /* __acad3dV218: the 3D Tiles sources (address, credit, height, shown), never their tiles */
       A3D.acl=bimShrClean(st&&st.acl);A3D.accessLog=bimShrCleanLog(st&&st.accessLog);   /* __acad3dV217: sharing roles and the access log */
       A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */

@@ -6362,6 +6362,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
       A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.drone=bimDrnClean(st&&st.drone);   /* __acad3dV227: the drone capture's camera, GSD and overlaps */
       A3D.tiles=bimTilClean(st&&st.tiles);   /* __acad3dV218: the 3D Tiles sources (address, credit, height, shown), never their tiles */
       A3D.acl=bimShrClean(st&&st.acl);A3D.accessLog=bimShrCleanLog(st&&st.accessLog);   /* __acad3dV217: sharing roles and the access log */
       A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */
@@ -7039,7 +7040,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[],drone:A3D.drone||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -7082,6 +7083,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     if(st.hasOwnProperty('proforma'))A3D.proforma=bimPfmClean(st.proforma);   /* __acad3dV214 */
     if(st.hasOwnProperty('sdkApps'))A3D.sdkApps=bimFlwCleanApps(st.sdkApps);   /* __acad3dV215 */
     if(st.hasOwnProperty('tiles'))A3D.tiles=bimTilClean(st.tiles);   /* __acad3dV218 */
+    if(st.hasOwnProperty('drone'))A3D.drone=bimDrnClean(st.drone);   /* __acad3dV227 */
     if(st.hasOwnProperty('acl'))A3D.acl=bimShrClean(st.acl);   /* __acad3dV217: who has which role (the access log is not undone) */
     if(st.hasOwnProperty('hub'))A3D.hub=bimHubClean(st.hub);   /* __acad3dV216: the last sync goes back with an undo, so a push after it compares first */
     bimEnsureTypes();
@@ -54600,6 +54602,7 @@ function bimInPointerNext(state, ev, threshold) {
     if(!capMode&&!A3D_RV.on){bimTilCredit([]);bimWtrNote(false);}   /* __acad3dV218: the tiles' credit goes with the rendered view */
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
+    if(!capMode){try{bimDrnDraw(ctx,V,W,H);}catch(eDr){console.warn('[BIM] The drone flight lines could not be drawn',eDr);}}  /* __acad3dV227 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
@@ -67199,7 +67202,7 @@ function bimPfmMetrics(noi, cost, cap) {
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
   function bimProjectRecord(){
-    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],accessLog:A3D.accessLog||[],tiles:A3D.tiles||[]};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
+    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],accessLog:A3D.accessLog||[],tiles:A3D.tiles||[],drone:A3D.drone||null};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
   }
   /* __acad3dV115: a save that failed went into an empty catch, so a full browser store lost every
      later edit without a word. It says so now -- once per run of failures, not once per edit. */
@@ -69037,32 +69040,194 @@ function bimPfmMetrics(noi, cost, cap) {
   /* ================= __acad3dV227: Track D, the drone bridge project: flight planning, the pure part =================
      docs/research/research-bridge-splatting.md and docs/work-orders/v227/SPEC.md. Photogrammetry flight planning: GSD, the
      height for a GSD, a photo's footprint, spacing for overlap, flight lines. Each function is a work order, added below as
-     it is built; none uses another file's names. */
+     it is built; none uses another file's names. Audited 2026-12-10: a missing or NaN number gives null, never NaN. */
 
 function bimDpGsd(sw, f, iw, h) {
-  if (sw <= 0 || f <= 0 || iw <= 0 || h <= 0) return null;
+  if (!(sw > 0 && f > 0 && iw > 0 && h > 0)) return null;
   return sw * h * 100 / (f * iw);
 }
 
 function bimDpHeight(gsd, sw, f, iw) {
-  if (gsd <= 0 || sw <= 0 || f <= 0 || iw <= 0) return null;
+  if (!(gsd > 0 && sw > 0 && f > 0 && iw > 0)) return null;
   return gsd * f * iw / (sw * 100);
 }
 
 function bimDpFootprint(sw, sh, f, h) {
-  if (f <= 0) return null;
+  if (!(f > 0) || !isFinite(sw) || !isFinite(sh) || !isFinite(h)) return null;
   return {w: sw * h / f, h: sh * h / f};
 }
 
 function bimDpSpacing(len, overlap) {
-  if (overlap < 0 || overlap >= 1) return null;
+  if (!(overlap >= 0 && overlap < 1) || !isFinite(len)) return null;
   return len * (1 - overlap);
 }
 
 function bimDpLines(width, spacing) {
-  if (spacing <= 0) return null;
+  if (!(spacing > 0) || !isFinite(width)) return null;
   return Math.ceil(width / spacing - 1e-9) + 1;
 }
+  /* ================= __acad3dV227 WO-06: the capture planner =================
+     docs/work-orders/v227/SPEC.md. Massing & Site, Site, Drone Capture: the selection's footprint (a bridge, a deck, any
+     solids), the drone's camera, a target ground sample distance and the overlaps give the flight height, the photo
+     spacing and the flight lines (drone-plan.js). The lines run along the footprint's longer side, side by side across
+     it, back and forth, at the height above the selection's top; they are drawn over the model and exported as
+     waypoints (CSV: line, photo, model x and z, altitude, and latitude and longitude when the site has its place) for the
+     owner's flight app. The settings are the project's; the plan is worked out again from them. Photogrammetry stays
+     outside the app (SPEC 1). */
+  var BIM_DRN_CAMS=[
+    {id:'1in20',name:'1-inch sensor, 20 MP (13.2 x 8.8 mm, 8.8 mm lens, 5472 px)',sw:13.2,sh:8.8,f:8.8,iw:5472}
+  ];
+  var A3D_DRN={open:false,wired:false,plan:null,drawn:0};
+  function bimDrnNum(v,lo,hi,d){v=typeof v==='number'?v:parseFloat(v);return isFinite(v)&&v>=lo&&v<=hi?v:d;}
+  /* the project's settings, cleaned: the camera, the target GSD (cm a pixel), the overlaps (0 to 0.95) */
+  function bimDrnClean(d){
+    var c=BIM_DRN_CAMS[0];
+    d=d&&typeof d==='object'?d:{};
+    return {sw:bimDrnNum(d.sw,0.1,100,c.sw),sh:bimDrnNum(d.sh,0.1,100,c.sh),f:bimDrnNum(d.f,0.5,500,c.f),iw:Math.round(bimDrnNum(d.iw,100,100000,c.iw)),
+      gsd:bimDrnNum(d.gsd,0.05,50,1),fo:bimDrnNum(d.fo,0,0.95,0.8),so:bimDrnNum(d.so,0,0.95,0.7)};
+  }
+  function bimDrnSettings(){A3D.drone=bimDrnClean(A3D.drone);return A3D.drone;}
+  /* the footprint of the selection: its box in plan and its top */
+  function bimDrnBox(ids){
+    var b=null,i,o,m,lb,x;
+    for(i=0;i<(ids||[]).length;i++){
+      o=objById(ids[i]);if(!o)continue;
+      try{m=meshOf(o);}catch(eM){m=null;}
+      if(!m||!m.v||!m.v.length)continue;
+      lb=bimMeshBox(m);x=o.pos||[0,0,0];
+      if(!b)b={minX:Infinity,maxX:-Infinity,minZ:Infinity,maxZ:-Infinity,top:-Infinity};
+      b.minX=Math.min(b.minX,x[0]+lb[0]);b.maxX=Math.max(b.maxX,x[0]+lb[3]);
+      b.minZ=Math.min(b.minZ,x[2]+lb[2]);b.maxZ=Math.max(b.maxZ,x[2]+lb[5]);
+      b.top=Math.max(b.top,x[1]+lb[4]);
+    }
+    return b;
+  }
+  /* the plan: the height for the GSD, a photo's footprint, the spacings, the lines and their photos */
+  function bimDrnPlan(box,P){
+    var h,fp,fwd,side,alongX,len,wid,n,m,c0,c1,k,j,a,wps=[],lines=[],t,s0,e0;
+    if(!box)return {error:'Select the bridge (or any solids) to plan over'};
+    h=bimDpHeight(P.gsd,P.sw,P.f,P.iw);
+    fp=h===null?null:bimDpFootprint(P.sw,P.sh,P.f,h);
+    if(!fp)return {error:'The camera\'s numbers are not valid'};
+    fwd=bimDpSpacing(fp.h,P.fo);side=bimDpSpacing(fp.w,P.so);
+    if(!(fwd>0)||!(side>0))return {error:'The overlaps leave no spacing'};
+    alongX=box.maxX-box.minX>=box.maxZ-box.minZ;
+    len=alongX?box.maxX-box.minX:box.maxZ-box.minZ;wid=alongX?box.maxZ-box.minZ:box.maxX-box.minX;
+    n=bimDpLines(wid,side);m=bimDpLines(len,fwd);
+    if(n===null||m===null)return {error:'The footprint could not be covered'};
+    if(n*m>20000)return {error:'More than 20000 photos: raise the GSD or lower the overlaps'};
+    c0=alongX?(box.minZ+box.maxZ)/2:(box.minX+box.maxX)/2;
+    c1=alongX?(box.minX+box.maxX)/2:(box.minZ+box.maxZ)/2;
+    for(k=0;k<n;k++){
+      a=c0+(k-(n-1)/2)*side;
+      s0=c1-(m-1)/2*fwd;e0=c1+(m-1)/2*fwd;
+      lines.push(alongX?[[s0,a],[e0,a]]:[[a,s0],[a,e0]]);
+      for(j=0;j<m;j++){
+        t=k%2?e0-j*fwd:s0+j*fwd;   /* back and forth */
+        wps.push({line:k+1,photo:j+1,x:alongX?t:a,z:alongX?a:t});
+      }
+    }
+    return {height:h,alt:box.top+h,gsd:bimDpGsd(P.sw,P.f,P.iw,h),fp:fp,fwd:fwd,side:side,lines:lines,count:n,photos:wps.length,
+      along:alongX?'x':'z',len:len,wid:wid,top:box.top,wps:wps};
+  }
+  function bimDrnR(v,d){var k=Math.pow(10,d);return Math.round(v*k)/k;}
+  /* the waypoints as CSV, with latitude and longitude when the site has its place */
+  function bimDrnCsv(plan,org){
+    var out=['line,photo,x_m,z_m,altitude_m,latitude,longitude'],i,w,g;
+    for(i=0;i<plan.wps.length;i++){
+      w=plan.wps[i];g=org?bimModelToGeo(w.x,w.z,org):null;
+      out.push([w.line,w.photo,bimDrnR(w.x,3),bimDrnR(w.z,3),bimDrnR(plan.alt,2),g?bimDrnR(g[1],8):'',g?bimDrnR(g[0],8):''].join(','));
+    }
+    return out.join('\n')+'\n';
+  }
+  /* the plan again from the selection and the settings */
+  function bimDrnRun(){
+    var ids=(A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]);
+    A3D_DRN.plan=bimDrnPlan(bimDrnBox(ids),bimDrnSettings());
+    bimDrnRender();
+    try{if(A3D.on)paint();}catch(eP){console.warn('[BIM] Drone capture: the repaint failed',eP);}
+    return A3D_DRN.plan;
+  }
+  function bimDrnSet(k,v){
+    var P=bimDrnSettings(),Q={},x;
+    for(x in P)if(P.hasOwnProperty(x))Q[x]=P[x];
+    Q[k]=v;Q=bimDrnClean(Q);
+    if(Q[k]===P[k])return false;
+    pushUndo();A3D.drone=Q;saveSoon();
+    if(A3D_DRN.plan&&!A3D_DRN.plan.error)bimDrnRun();else bimDrnRender();
+    return true;
+  }
+  function bimDrnExport(){
+    var p=A3D_DRN.plan;
+    if(!p||p.error){a3dToast('Drone capture: plan over the selection first');return null;}
+    var csv=bimDrnCsv(p,bimMapOrigin());
+    bimTriggerDownload(csv,'drone-waypoints.csv','text/csv');
+    a3dToast('Drone capture: '+p.photos+' waypoints exported'+(bimMapOrigin()?'':' (model x and z only: give the site its place for latitude and longitude)'));
+    return csv;
+  }
+  /* the flight lines over the model, at their altitude, and the photos as dots */
+  function bimDrnDraw(ctx,V,W,H){
+    var p=A3D_DRN.plan,i,a,b,w;
+    A3D_DRN.drawn=0;
+    if(!A3D_DRN.open||!p||p.error)return;
+    ctx.save();ctx.strokeStyle='rgba(230,120,20,0.95)';ctx.fillStyle='rgba(230,120,20,0.95)';ctx.lineWidth=1.6;
+    for(i=0;i<p.lines.length;i++){
+      a=toScreen([p.lines[i][0][0],p.alt,p.lines[i][0][1]],V,W,H);b=toScreen([p.lines[i][1][0],p.alt,p.lines[i][1][1]],V,W,H);
+      if(!a||!b)continue;
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();A3D_DRN.drawn++;
+    }
+    if(p.photos<=4000)for(i=0;i<p.wps.length;i++){
+      w=toScreen([p.wps[i].x,p.alt,p.wps[i].z],V,W,H);if(!w)continue;
+      ctx.fillRect(w[0]-1.5,w[1]-1.5,3,3);
+    }
+    ctx.restore();
+  }
+  /* ---------- the panel ---------- */
+  function bimDrnRender(){
+    var d=document.getElementById('a3d-drn'),P,p=A3D_DRN.plan,h,f=function(v,n){return bimDispNum(v,n);};
+    if(!A3D_DRN.open){if(d)d.parentNode.removeChild(d);return;}
+    P=bimDrnSettings();
+    if(!d){d=document.createElement('div');d.id='a3d-drn';d.className='a3d-fop a3d-pfm a3d-drn';d.setAttribute('role','dialog');d.setAttribute('aria-label','Drone Capture');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>Drone Capture</b><span>flight lines for photos of the selection</span><button type="button" data-drnact="close">Close</button></div>'+
+      '<div class="a3d-pfm-sec">Camera <select data-drn="cam"><option value="">Custom</option>'+BIM_DRN_CAMS.map(function(c){
+        var on=c.sw===P.sw&&c.sh===P.sh&&c.f===P.f&&c.iw===P.iw;return '<option value="'+c.id+'"'+(on?' selected':'')+'>'+bimEsc(c.name)+'</option>';}).join('')+'</select></div>'+
+      '<div class="a3d-pfm-sec">Sensor <input data-drn="sw" value="'+P.sw+'" style="width:52px" inputmode="decimal"> x <input data-drn="sh" value="'+P.sh+'" style="width:52px" inputmode="decimal"> mm, '+
+      'lens <input data-drn="f" value="'+P.f+'" style="width:52px" inputmode="decimal"> mm, image <input data-drn="iw" value="'+P.iw+'" style="width:62px" inputmode="numeric"> px wide</div>'+
+      '<div class="a3d-pfm-sec">Target GSD <input data-drn="gsd" value="'+P.gsd+'" style="width:52px" inputmode="decimal"> cm a pixel, overlap forward <input data-drn="fo" value="'+Math.round(P.fo*100)+'" style="width:44px" inputmode="numeric"> %, side <input data-drn="so" value="'+Math.round(P.so*100)+'" style="width:44px" inputmode="numeric"> %</div>'+
+      '<div class="a3d-pfm-sec"><button type="button" data-drnact="plan">Plan over the selection</button> <button type="button" data-drnact="csv">Export waypoints</button></div>';
+    if(p&&p.error)h+='<div class="a3d-fop-note" data-drn="out">'+bimEsc(p.error)+'</div>';
+    else if(p)h+='<div class="a3d-fop-note" data-drn="out">Fly '+f(p.height,1)+' m above the top ('+f(p.alt,1)+' m in the model) for '+f(p.gsd,2)+' cm a pixel. '+
+      'A photo covers '+f(p.fp.w,1)+' x '+f(p.fp.h,1)+' m; one every '+f(p.fwd,1)+' m along '+p.count+' line'+(p.count===1?'':'s')+' '+f(p.side,1)+' m apart: '+p.photos+' photos over '+f(p.len,1)+' x '+f(p.wid,1)+' m.</div>';
+    else h+='<div class="a3d-fop-note" data-drn="out">Select the bridge, then Plan over the selection.</div>';
+    h+='<div class="a3d-fop-note">For planning only: check the height against the airspace rules, the clearance to the structure and the flight app\'s own limits before flying. The photos are processed outside the app; the result comes back as a splat or a mesh.</div>';
+    d.innerHTML=h;
+  }
+  function bimDrnOpen(){A3D_DRN.open=true;bimDrnWire();bimDrnRender();return true;}
+  function bimDrnClose(){A3D_DRN.open=false;bimDrnRender();try{if(A3D.on)paint();}catch(eP){console.warn('[BIM] Drone capture: the repaint failed',eP);}}
+  function bimDrnWire(){
+    if(A3D_DRN.wired)return;
+    A3D_DRN.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-drn button'):null,a;
+      if(!b)return;
+      a=b.getAttribute('data-drnact');
+      if(a==='close')bimDrnClose();else if(a==='plan')bimDrnRun();else if(a==='csv')bimDrnExport();
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,k=t&&t.closest&&t.closest('#a3d-drn')?t.getAttribute('data-drn'):null,c,i,Q,x,P;
+      if(!k)return;
+      if(k==='cam'){
+        for(i=0;i<BIM_DRN_CAMS.length;i++)if(BIM_DRN_CAMS[i].id===t.value)c=BIM_DRN_CAMS[i];
+        if(!c)return;
+        P=bimDrnSettings();Q={};for(x in P)if(P.hasOwnProperty(x))Q[x]=P[x];
+        Q.sw=c.sw;Q.sh=c.sh;Q.f=c.f;Q.iw=c.iw;
+        pushUndo();A3D.drone=bimDrnClean(Q);saveSoon();
+        if(A3D_DRN.plan&&!A3D_DRN.plan.error)bimDrnRun();else bimDrnRender();
+        return;
+      }
+      bimDrnSet(k,(k==='fo'||k==='so')?parseFloat(t.value)/100:parseFloat(t.value));
+    });
+  }
   /* __acad3dV333: what is left of the V125 frame analysis (BimCraft's analysis replaced it): the section of a
      column or beam, which section profiles, their properties and the schedules read. */
   /* A rectangle hy deep along the member's local y and hz wide along its local z. J by the
@@ -79573,6 +79738,7 @@ function bimRptPlan(families) {
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
     'bim:gpucheck':ric('<path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'),   /* __acad3dV219 */
+    'bim:drone':ric('<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11L5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/>'),   /* __acad3dV227 */
     'bim:water':ric('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M4 21c2-1 4-1 6 0s4 1 6 0 4-1 4-1"/>'),   /* __acad3dV220 */
     'bim:tiles3d':ric('<path d="M3 20h18"/><path d="M5 20V10h4v10M10 20V5h5v15M16 20v-7h3v7"/>'),   /* __acad3dV218 */
     'bim:sharing':ric('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2"/><path d="M16 14c3 0 5 2 5 5"/>'),   /* __acad3dV217 */
@@ -79913,7 +80079,7 @@ function bimRptPlan(families) {
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
       {t:'Program',small:['bim:usage','bim:usages','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
-      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
+      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units','bim:gpucheck']},   /* __acad3dV219: GPU Check */
@@ -79997,7 +80163,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -83984,6 +84150,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
+    if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
     if(act==='bim:hubsync'){bimHubOpen();return;}                      /* __acad3dV216 */
@@ -88942,6 +89109,17 @@ function bimSdkSnapshot(state, fields) {
     use:function(on){return bimGcSetUse(on);},
     run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
     gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
+  };
+  /* __acad3dV227: the drone capture planner, for the suites */
+  window.__a3dDrone={
+    open:function(){return bimDrnOpen();},
+    close:function(){bimDrnClose();return true;},
+    run:function(){var p=bimDrnRun();return p&&!p.error?{height:p.height,alt:p.alt,gsd:p.gsd,fp:p.fp,fwd:p.fwd,side:p.side,count:p.count,photos:p.photos,along:p.along,len:p.len,wid:p.wid,top:p.top}:p;},
+    set:function(k,v){return bimDrnSet(k,v);},
+    settings:function(){return JSON.parse(JSON.stringify(bimDrnSettings()));},
+    csv:function(){var p=A3D_DRN.plan;return p&&!p.error?bimDrnCsv(p,bimMapOrigin()):null;},
+    drawn:function(){return A3D_DRN.drawn;},
+    saved:function(){return JSON.stringify(bimProjectRecord().drone||null);}
   };
   /* __acad3dV220: the ponds' water in the rendered view, for the suites */
   window.__a3dWater={

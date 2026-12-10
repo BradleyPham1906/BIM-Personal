@@ -1,7 +1,5 @@
 /* V227's work-order tests (docs/work-orders/v227/SPEC.md, WO-01 to WO-05): the pure functions of src/js/engine/site/drone-plan.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v227/v227.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v227/v227.test.mjs
+   Moved here from docs/work-orders/v227/ when WO-06 closed the phase; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ["bimDpGsd", "bimDpHeight", "bimDpFootprint", "bimDpSpacing", "bimDpLines"];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/site/drone-plan.js'), 'utf8');
@@ -43,4 +41,11 @@ test('WO-05 flight lines to cover a width', () => {
   assert.equal(fn('bimDpLines')(60, 6), 11);
   assert.equal(fn('bimDpLines')(61, 6), 12);
   assert.equal(fn('bimDpLines')(60, 0), null);
+});
+test('a missing or NaN number gives null, never NaN', () => {
+  assert.equal(fn('bimDpGsd')(13.2, 8.8, 5472), null);
+  assert.equal(fn('bimDpHeight')(NaN, 13.2, 8.8, 5472), null);
+  assert.equal(fn('bimDpFootprint')(13.2, 8.8, NaN, 20), null);
+  assert.equal(fn('bimDpSpacing')(30, NaN), null);
+  assert.equal(fn('bimDpLines')(60, undefined), null);
 });

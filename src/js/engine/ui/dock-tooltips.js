@@ -47,6 +47,7 @@ import {
 } from '../editing/modify-toolbox.js';
 import { fitScene } from './tool-palette.js';
 import { bimExitSection, bimFlipSection, startSectionTool } from '../views/section-tool.js';
+import { bimDrnOpen } from '../site/drone-panel.js';
 import { openSaveAsFamilyDlg } from '../assets/scale-assets.js';
 import { bimActivateView, bimSaveCurrentView } from '../views/saved-views.js';
 import { bimSheetById } from '../sheets/sheets.js';
@@ -220,6 +221,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
+    if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
     if(act==='bim:hubsync'){bimHubOpen();return;}                      /* __acad3dV216 */

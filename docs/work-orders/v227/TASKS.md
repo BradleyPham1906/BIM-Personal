@@ -68,12 +68,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Claude] The capture planner
+## [x] WO-06 [Claude] The capture planner
 
 Claude's: the bridge footprint from the model, the camera presets, the flight lines drawn and exported as waypoints for the owner's flight app. The test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-10: site/drone-panel.js, Site, Drone Capture; tests/unit/drone-panel.test.mjs; tests/e2e/bim_phase227_drone_check.mjs 20/20.
+
 ---
 
-## [ ] WO-07 [Claude] The records
+## [x] WO-07 [Claude] The records
 
 PIPELINE row 227, Notion.
+
+Done 2026-12-10: PIPELINE row 227, STATUS, Notion.

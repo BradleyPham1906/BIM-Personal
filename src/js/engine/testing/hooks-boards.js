@@ -33,6 +33,7 @@ import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js
 import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
+import { bimMapOrigin } from '../map/map-tiles.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimTilesSelect } from '../map/tiles3d.js';
 import {
@@ -43,6 +44,9 @@ import {
 } from '../render/water-layer.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, bimProjectRecord, setA3D_REV } from '../core/objects-save.js';
+import {
+  A3D_DRN, bimDrnClose, bimDrnCsv, bimDrnOpen, bimDrnRun, bimDrnSet, bimDrnSettings
+} from '../site/drone-panel.js';
 import { bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoLayoutSvg } from '../sheets/layout-open.js';
 import { bimBoardById, bimBoardHtmlFor } from '../sheets/boards.js';
@@ -233,6 +237,17 @@ import {
     use:function(on){return bimGcSetUse(on);},
     run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
     gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
+  };
+  /* __acad3dV227: the drone capture planner, for the suites */
+  window.__a3dDrone={
+    open:function(){return bimDrnOpen();},
+    close:function(){bimDrnClose();return true;},
+    run:function(){var p=bimDrnRun();return p&&!p.error?{height:p.height,alt:p.alt,gsd:p.gsd,fp:p.fp,fwd:p.fwd,side:p.side,count:p.count,photos:p.photos,along:p.along,len:p.len,wid:p.wid,top:p.top}:p;},
+    set:function(k,v){return bimDrnSet(k,v);},
+    settings:function(){return JSON.parse(JSON.stringify(bimDrnSettings()));},
+    csv:function(){var p=A3D_DRN.plan;return p&&!p.error?bimDrnCsv(p,bimMapOrigin()):null;},
+    drawn:function(){return A3D_DRN.drawn;},
+    saved:function(){return JSON.stringify(bimProjectRecord().drone||null);}
   };
   /* __acad3dV220: the ponds' water in the rendered view, for the suites */
   window.__a3dWater={
