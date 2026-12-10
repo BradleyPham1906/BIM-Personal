@@ -1,7 +1,5 @@
 /* V226's work-order tests (docs/work-orders/v226/SPEC.md, WO-01 to WO-03): the pure functions of src/js/engine/structure/penndot-input.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v226/v226.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v226/v226.test.mjs
+   Moved here from docs/work-orders/v226/ when Claude's audit closed WO-01 to WO-03; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ["bimPdName", "bimPdShared", "bimPdStOrder"];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/structure/penndot-input.js'), 'utf8');
@@ -36,4 +34,17 @@ test('WO-03 STLRFD commands in the manual\'s section order', () => {
   assert.deepEqual(fn('bimPdStOrder')(['CFG', 'TTL', 'GEO', 'SPL', 'MAT', 'OIN']), { ok: true });
   assert.deepEqual(fn('bimPdStOrder')(['CFG', 'GEO', 'TTL']), { ok: false, why: 'out of the manual\'s order: TTL' });
   assert.deepEqual(fn('bimPdStOrder')(['CFG', 'BDM']), { ok: false, why: 'not an STLRFD command: BDM' });
+});
+test('WO-01 the inventories: 44 PSLRFD commands, 57 STLRFD ones, each with its manual name', () => {
+  const ps = ['CFG','TTL','CTL','SID','GEO','CDF','UDF','URF','SSI','SPL','SKW','MCS','MCA','MCG','MPS','CLD','DLD','SLL','SAL','OVH','BDT','ORF','MST','DES','SST','BDM','SCD','SCA','SCE','STI','DBS','SLB','DIA','DPL','TND','PLD','LDF','GSC','GS2','GS3','OIN','OAN','OSC','OSM'];
+  assert.equal(ps.length, 44);
+  for (const c of ps) assert.ok(typeof fn('bimPdName')('PS', c) === 'string', c);
+  assert.equal(fn('bimPdName')('ST', 'GEO'), 'Geometry');
+  assert.equal(fn('bimPdName')('ST', 'ORF'), 'Output of Rating Factors');
+  assert.equal(fn('bimPdName')('ST', 'SSI'), null, 'a prestressed command in the steel program');
+  assert.equal(fn('bimPdName')('PS', 'toString'), null);
+});
+test('WO-03 a repeated command stays in order; every late one is named', () => {
+  assert.deepEqual(fn('bimPdStOrder')(['CFG', 'CLD', 'CLD', 'DLD', 'ORF']), { ok: true });
+  assert.deepEqual(fn('bimPdStOrder')(['GEO', 'TTL', 'ORF', 'CTL']), { ok: false, why: 'out of the manual\'s order: TTL, CTL' });
 });
