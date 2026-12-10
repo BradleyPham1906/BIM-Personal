@@ -215,6 +215,8 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
 .a3d-pfm-r dt{color:#9aa4ae}
 .a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.a3d-shr-log{max-height:160px;overflow:auto;font-size:11px;color:#c9d3dc;font-variant-numeric:tabular-nums}
+.a3d-shr-res{margin-left:6px;font-weight:600}
 .a3d-hub-msg{margin:6px 0;color:#c9d3dc;min-height:1.4em}
 .a3d-hub .a3d-brfield{display:flex;flex-wrap:wrap;gap:6px}
 .a3d-flw-err{color:#ffb4a8;margin:6px 0}

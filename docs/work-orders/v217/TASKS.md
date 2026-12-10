@@ -58,12 +58,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Claude] The server
+## [x] WO-05 [Claude] The server
 
 Claude's: the owner chooses a host and the account system; the same rules run there; the app's sharing panel and the access log; a security review before anything is public. The test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-09: the app part, 2026-12-10; the server parked for the owner
+
 ---
 
-## [ ] WO-06 [Claude] The records
+## [x] WO-06 [Claude] The records
 
 PIPELINE row 217, Notion.
+
+Done 2026-12-09: records, 2026-12-10

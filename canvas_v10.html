@@ -1496,6 +1496,8 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
 .a3d-pfm-r dt{color:#9aa4ae}
 .a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.a3d-shr-log{max-height:160px;overflow:auto;font-size:11px;color:#c9d3dc;font-variant-numeric:tabular-nums}
+.a3d-shr-res{margin-left:6px;font-weight:600}
 .a3d-hub-msg{margin:6px 0;color:#c9d3dc;min-height:1.4em}
 .a3d-hub .a3d-brfield{display:flex;flex-wrap:wrap;gap:6px}
 .a3d-flw-err{color:#ffb4a8;margin:6px 0}
@@ -6358,6 +6360,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
       A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.acl=bimShrClean(st&&st.acl);A3D.accessLog=bimShrCleanLog(st&&st.accessLog);   /* __acad3dV217: sharing roles and the access log */
       A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */
       A3D.sdkApps=bimFlwCleanApps(st&&st.sdkApps);   /* __acad3dV215: the project's apps (name and address) */
       A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
@@ -7033,7 +7036,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -7075,6 +7078,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     if(Array.isArray(st.splats))A3D.splats=bimSplatClean(st.splats);   /* __acad3dV205; a version from History has none, and keeps today's */
     if(st.hasOwnProperty('proforma'))A3D.proforma=bimPfmClean(st.proforma);   /* __acad3dV214 */
     if(st.hasOwnProperty('sdkApps'))A3D.sdkApps=bimFlwCleanApps(st.sdkApps);   /* __acad3dV215 */
+    if(st.hasOwnProperty('acl'))A3D.acl=bimShrClean(st.acl);   /* __acad3dV217: who has which role (the access log is not undone) */
     if(st.hasOwnProperty('hub'))A3D.hub=bimHubClean(st.hub);   /* __acad3dV216: the last sync goes back with an undo, so a push after it compares first */
     bimEnsureTypes();
     bimEnsureBuildings();
@@ -11375,33 +11379,28 @@ function bimHubOrphans(els) {
      docs/research/research-notion-hub-h5-server.md and docs/work-orders/v217/SPEC.md. Access rules: the role on an element,
      whether it allows an action, what a private check may return, the audit entry. Each function is a work order, added
      below as it is built; none uses another file's names. */
-function bimSrvRole(acl, user, elId) {
-  var u, i;
-  // First pass: look for element-specific entry
-  for (i = 0; i < acl.length; i += 1) {
-    u = acl[i];
-    if (u.user === user && u.element !== undefined && u.element !== null && u.element === elId) {
-      if (u.deny) return null;
-      return u.role;
-    }
-  }
-  // Second pass: look for project-wide entry (no element or element is null/undefined)
-  for (i = 0; i < acl.length; i += 1) {
-    u = acl[i];
-    if (u.user === user && (u.element === undefined || u.element === null)) {
-      if (u.deny) return null;
-      return u.role;
-    }
-  }
-  return null;
-}
-
 var BIM_SRV_RANK = {viewer: 1, commenter: 2, editor: 3, owner: 4};
 var BIM_SRV_NEED = {read: 1, comment: 2, edit: 3, share: 4, delete: 4};
 
+/* audit 2026-12-10, to SPEC 5 WO-01: the highest of the project role and this element's grants (the first match
+   was returned, so an element grant could lower an editor to a viewer); only an element denial removes it */
+function bimSrvRole(acl, user, elId) {
+  var i, u, best = null, br = 0, r;
+  for (i = 0; i < (acl || []).length; i += 1) {
+    u = acl[i];
+    if (!u || u.user !== user) continue;
+    var forEl = u.element !== undefined && u.element !== null;
+    if (forEl && u.element !== elId) continue;
+    if (u.deny) { if (forEl) return null; continue; }
+    r = Object.prototype.hasOwnProperty.call(BIM_SRV_RANK, u.role) ? BIM_SRV_RANK[u.role] : 0;
+    if (r > br) { br = r; best = u.role; }
+  }
+  return best;
+}
+
 function bimSrvCan(acl, user, elId, action) {
   var need, role, rank;
-  if (BIM_SRV_NEED[action] === undefined) return false;
+  if (!Object.prototype.hasOwnProperty.call(BIM_SRV_NEED, action)) return false;
   need = BIM_SRV_NEED[action];
   role = bimSrvRole(acl, user, elId);
   if (role === null) return false;
@@ -11413,13 +11412,13 @@ function bimSrvRedact(result, fields) {
   var i, out = {}, f;
   for (i = 0; i < fields.length; i += 1) {
     f = fields[i];
-    if (result[f] !== undefined) out[f] = result[f];
+    if (result && Object.prototype.hasOwnProperty.call(result, f)) out[f] = result[f];
   }
   return out;
 }
 
 function bimSrvAudit(user, action, elId, allowed, when) {
-  return { at: when, user: user, action: action, element: elId, allowed: !!allowed };
+  return { at: String(when), user: String(user), action: String(action), element: String(elId), allowed: !!allowed };
 }
   /* ================= __acad3dV216: Hub H4, Share and Sync through GitHub (WO-06) =================
      docs/research/research-notion-hub-h4-sharing.md and docs/work-orders/v216/SPEC.md. Manage, Share & Sync. GitHub is the
@@ -11726,6 +11725,105 @@ function bimSrvAudit(user, action, elId, allowed, when) {
       var t=ev.target,k=t&&t.getAttribute?t.getAttribute('data-hub'):null;
       if(!k||!t.closest('#a3d-hub'))return;
       bimHubSet(k,t.value);
+    });
+  }
+  /* ================= __acad3dV217: Sharing and the access log (WO-05, the app's part) =================
+     docs/work-orders/v217/SPEC.md. Manage, Project, Sharing: each person's role on the project and on chosen elements
+     (viewer, commenter, editor, owner; an element grant raises the project role, an element denial removes it), and a
+     check of what a person may do on an element, by the same rules a server will run (history/hub-access.js), each
+     decision kept in the access log (bimSrvAudit). The rules are written down here and travel with the project; they
+     are enforced only once a server runs them, which waits for the owner's choice of host and account system and a
+     security review (SPEC 7). A shared GitHub repository gives every reader every element: the panel says so. Saved
+     with the project (A3D.acl, A3D.accessLog), each change one undo. */
+  var A3D_SHR={open:false,wired:false,last:null};
+  var BIM_SHR_ROLES=['viewer','commenter','editor','owner'];
+  var BIM_SHR_ACTIONS=['read','comment','edit','share','delete'];
+  var BIM_SHR_LOG_MAX=500;
+  function bimShrClean(a){
+    var out=[],i,x,u;
+    if(!Array.isArray(a))return out;
+    for(i=0;i<a.length;i++){
+      x=a[i];if(!x||typeof x!=='object')continue;
+      u=String(x.user||'').trim().slice(0,80);if(!u)continue;
+      if(!x.deny&&BIM_SHR_ROLES.indexOf(x.role)<0)continue;
+      out.push(x.element?{user:u,role:x.deny?null:x.role,element:String(x.element),deny:!!x.deny}:{user:u,role:x.role});
+    }
+    return out;
+  }
+  function bimShrCleanLog(a){
+    if(!Array.isArray(a))return [];
+    return a.filter(function(e){return e&&typeof e==='object'&&typeof e.user==='string'&&typeof e.action==='string';}).slice(-BIM_SHR_LOG_MAX)
+      .map(function(e){return bimSrvAudit(e.user,e.action,e.element,e.allowed,e.at);});
+  }
+  function bimShrAcl(){if(!Array.isArray(A3D.acl))A3D.acl=bimShrClean(A3D.acl);return A3D.acl;}
+  function bimShrLog(){if(!Array.isArray(A3D.accessLog))A3D.accessLog=bimShrCleanLog(A3D.accessLog);return A3D.accessLog;}
+  function bimShrObjName(id){for(var i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===id)return A3D.objs[i].name||id;return id;}
+  function bimShrPeople(){var s={},r=[];bimShrAcl().forEach(function(e){if(!s[e.user]){s[e.user]=1;r.push(e.user);}});return r;}
+  /* one change to the list, one undo */
+  function bimShrEdit(fn){
+    var c=JSON.parse(JSON.stringify(bimShrAcl())),e=fn(c);
+    if(typeof e==='string'){a3dToast(e);bimShrRender();return false;}
+    pushUndo();A3D.acl=bimShrClean(c);saveSoon();bimShrRender();
+    return true;
+  }
+  /* a grant: on the project (no element) or on one element; deny removes the person from that element */
+  function bimShrGrant(user,role,element,deny){
+    user=String(user||'').trim();
+    if(!user)return (a3dToast('Name the person (an account name or address)'),false);
+    if(!deny&&BIM_SHR_ROLES.indexOf(role)<0)return (a3dToast('Choose a role'),false);
+    return bimShrEdit(function(L){
+      var i;
+      for(i=L.length-1;i>=0;i--)if(L[i].user===user&&(L[i].element||'')===(element||''))L.splice(i,1);
+      L.push(element?{user:user,role:deny?null:role,element:element,deny:!!deny}:{user:user,role:role});
+    });
+  }
+  function bimShrRemove(i){return bimShrEdit(function(L){if(!L[i])return 'That entry is gone';L.splice(i,1);});}
+  /* a decision by the rules, written to the access log */
+  function bimShrCheck(user,action,element){
+    var ok=bimSrvCan(bimShrAcl(),user,element||'',action),L=bimShrLog(),e=bimSrvAudit(user,action,element||'(project)',ok,new Date().toISOString());
+    L.push(e);if(L.length>BIM_SHR_LOG_MAX)L.splice(0,L.length-BIM_SHR_LOG_MAX);
+    A3D_SHR.last={user:user,action:action,element:element||'',allowed:ok,role:bimSrvRole(bimShrAcl(),user,element||'')};
+    saveSoon();bimShrRender();
+    return ok;
+  }
+  function bimShrSel(name,opts,cur){return '<select data-shr="'+name+'">'+opts.map(function(o){var v=typeof o==='string'?o:o[0],t=typeof o==='string'?o:o[1];return '<option value="'+bimEsc(v)+'"'+(v===cur?' selected':'')+'>'+bimEsc(t)+'</option>';}).join('')+'</select>';}
+  function bimShrRender(){
+    var d=document.getElementById('a3d-shr'),A=bimShrAcl(),G=bimShrLog(),h,els,P=bimShrPeople(),last=A3D_SHR.last;
+    if(!A3D_SHR.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-shr';d.className='a3d-fop a3d-pfm a3d-shr';d.setAttribute('role','dialog');d.setAttribute('aria-label','Sharing');document.body.appendChild(d);}
+    els=[['','The whole project']].concat(A3D.objs.slice(0,400).map(function(o){return [o.id,o.name||o.id];}));
+    h='<div class="a3d-fop-h"><b>Sharing</b><span>roles on the project and on chosen elements</span><button type="button" data-shract="close">Close</button></div>'+
+      '<div class="a3d-pfm-scroll"><table class="a3d-pfm-t"><tr><th>Person</th><th>Role</th><th>On</th><th></th></tr>';
+    A.forEach(function(e,i){h+='<tr data-shrrow="'+i+'"><td>'+bimEsc(e.user)+'</td><td>'+(e.deny?'No access':bimEsc(e.role))+'</td><td>'+(e.element?bimEsc(bimShrObjName(e.element)):'The whole project')+'</td><td><button type="button" data-shrdel="'+i+'" aria-label="Remove '+bimEsc(e.user)+'">Remove</button></td></tr>';});
+    if(!A.length)h+='<tr><td colspan="4" class="a3d-fop-note">No one yet: the project is yours alone.</td></tr>';
+    h+='</table></div><div class="a3d-pfm-sec">Add <input data-shr="user" placeholder="person" style="width:140px" autocomplete="off">'+
+      bimShrSel('role',BIM_SHR_ROLES.concat([['deny','No access (an element)']]),'viewer')+' on '+bimShrSel('element',els,A3D.sel||'')+
+      '<button type="button" data-shract="grant">Add</button></div>'+
+      '<div class="a3d-pfm-sec">Check '+bimShrSel('cuser',P.length?P:[['','(no one yet)']],P[0]||'')+bimShrSel('caction',BIM_SHR_ACTIONS,'edit')+' on '+bimShrSel('celement',els,A3D.sel||'')+
+      '<button type="button" data-shract="check">Check</button>'+
+      (last?'<span class="a3d-shr-res" data-shrres="1">'+bimEsc(last.user)+' '+(last.allowed?'may':'may not')+' '+bimEsc(last.action)+' ('+(last.role?bimEsc(last.role):'no role')+')</span>':'')+'</div>'+
+      '<div class="a3d-pfm-sec">Access log ('+G.length+')</div><div class="a3d-shr-log">'+
+      G.slice(-30).reverse().map(function(e){return '<div>'+bimEsc(e.at.replace('T',' ').slice(0,19))+' '+bimEsc(e.user)+' '+bimEsc(e.action)+' '+bimEsc(e.element==='(project)'?'the project':bimShrObjName(e.element))+': '+(e.allowed?'allowed':'refused')+'</div>';}).join('')+'</div>'+
+      '<div class="a3d-fop-note">These rules are kept with the project and checked here; they are enforced only by a server, which is not set up yet. Anyone who can read a shared repository (Share &amp; Sync) can read every element.</div>';
+    d.innerHTML=h;
+  }
+  function bimShrOpen(){A3D_SHR.open=true;bimShrWire();bimShrRender();return true;}
+  function bimShrClose(){A3D_SHR.open=false;bimShrRender();}
+  function bimShrWire(){
+    if(A3D_SHR.wired)return;
+    A3D_SHR.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-shr button'):null,d,a,v;
+      if(!b)return;
+      d=document.getElementById('a3d-shr');v=function(n){var e=d.querySelector('[data-shr="'+n+'"]');return e?e.value:'';};
+      if(b.hasAttribute('data-shrdel')){bimShrRemove(+b.getAttribute('data-shrdel'));return;}
+      a=b.getAttribute('data-shract');
+      if(a==='close')bimShrClose();
+      else if(a==='grant'){
+        if(v('role')==='deny'&&!v('element')){a3dToast('No access is for one element; remove the person to take the project away');return;}
+        bimShrGrant(v('user'),v('role')==='deny'?null:v('role'),v('element'),v('role')==='deny');
+      }
+      else if(a==='check'){if(!v('cuser')){a3dToast('Add a person first');return;}bimShrCheck(v('cuser'),v('caction'),v('celement'));}
     });
   }
   /* ================= __acad3dV138: verify the survey ================= */
@@ -66549,7 +66647,7 @@ function bimPfmMetrics(noi, cost, cap) {
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
   function bimProjectRecord(){
-    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
+    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],accessLog:A3D.accessLog||[]};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
   }
   /* __acad3dV115: a save that failed went into an empty catch, so a full browser store lost every
      later edit without a word. It says so now -- once per run of failures, not once per edit. */
@@ -78945,6 +79043,7 @@ function bimRptPlan(families) {
     exportgeojson:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><circle cx="12" cy="15" r="3.6"/><path d="M8.4 15h7.2M12 11.4c1.2 1.2 1.2 6 0 7.2"/>'),
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
+    'bim:sharing':ric('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2"/><path d="M16 14c3 0 5 2 5 5"/>'),   /* __acad3dV217 */
     'bim:hubsync':ric('<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-11.5 6.5"/>'),   /* __acad3dV216 */
     'bim:flows':ric('<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6c6 0 6 6 10 6M7 18c6 0 6-6 10-6"/>'),   /* __acad3dV215 */
     'bim:apps':ric('<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4z"/><path d="M16.5 13v7M13 16.5h7"/>'),
@@ -79286,7 +79385,7 @@ function bimRptPlan(families) {
     ]},
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units']},
-      {t:'Project',small:['m:saveproj','m:openproj','bim:projinfo','bim:purge','bim:checkmodel','bim:hubsync']},   /* __acad3dV216: Share & Sync */
+      {t:'Project',small:['m:saveproj','m:openproj','bim:projinfo','bim:purge','bim:checkmodel','bim:hubsync','bim:sharing']},   /* __acad3dV217: Sharing */   /* __acad3dV216: Share & Sync */
       {t:'Automate',small:['bim:flows','bim:apps']},   /* __acad3dV215 */
       {t:'Export',small:['m:exportpng','m:exportpdf','m:exportdxf','m:exportdwg','m:exportifc','m:exportsvg','m:exportgeojson','m:exportset']}
     ]}
@@ -79366,7 +79465,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -83351,6 +83450,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
     if(act==='bim:hubsync'){bimHubOpen();return;}                      /* __acad3dV216 */
     if(act==='bim:flows'){bimFlwOpen('flow');return;}                   /* __acad3dV215 */
     if(act==='bim:apps'){bimFlwOpen('apps');return;}
@@ -88297,6 +88397,17 @@ function bimSdkSnapshot(state, fields) {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV217: sharing and the access log, for the suites */
+  window.__a3dSharing={
+    open:function(){return bimShrOpen();},
+    close:function(){bimShrClose();return true;},
+    grant:function(u,r,el,deny){return bimShrGrant(u,r,el,deny);},
+    remove:function(i){return bimShrRemove(i);},
+    check:function(u,a,el){return bimShrCheck(u,a,el);},
+    acl:function(){return JSON.parse(JSON.stringify(bimShrAcl()));},
+    log:function(){return JSON.parse(JSON.stringify(bimShrLog()));},
+    saved:function(){var r=bimProjectRecord();return JSON.stringify({acl:r.acl,log:r.accessLog});}
   };
   /* __acad3dV216: share and sync, for the suites */
   window.__a3dHubSync={
