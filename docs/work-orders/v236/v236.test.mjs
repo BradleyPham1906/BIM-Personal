@@ -103,3 +103,15 @@ test('WO-08 the scorecard: fill, corridor share, area deviation, required adjace
   assert.deepEqual([s.required, s.met, s.adjacency, s.forbidden], [2, 1, 0.5, 1]);
   const z = fn('bimPlScore')([], [], [], 0, 0); assert.deepEqual([z.fill, z.corridorShare, z.adjacency, z.worst], [null, null, null, 0]);
 });
+
+test('WO-01 and WO-02 audit (2026-12-10): no step ends; the strongest link is the least strength; a full cluster is the one checked', () => {
+  const b = fn('bimPlBayWidth')([20, 30], 5);
+  assert.equal(b.bay, 3);
+  assert.equal(fn('bimPlBayWidth')([20], 5, 3, 3.6).bay >= 3, true);
+  const C = fn('bimPlSmall')([{ id: 'x', area: 2 }, { id: 'y', area: 2 }, { id: 'z', area: 2 }],
+    [{ a: 'z', b: 'x', strength: 3 }, { a: 'z', b: 'y', strength: 1 }], 4, 5, 0.6, 3);
+  assert.deepEqual(C.map((c) => c.ids), [['x'], ['y', 'z']]);
+  const D = fn('bimPlSmall')([{ id: 'p', area: 2 }, { id: 'q', area: 2 }, { id: 'r', area: 2 }, { id: 's', area: 2 }],
+    [{ a: 'p', b: 'q', strength: 1 }, { a: 'r', b: 'p', strength: 1 }, { a: 's', b: 'p', strength: 1 }, { a: 's', b: 'q', strength: 1 }], 4, 5, 0.6, 2);
+  assert.deepEqual(D.map((c) => c.ids), [['p', 'q'], ['r'], ['s']]);
+});

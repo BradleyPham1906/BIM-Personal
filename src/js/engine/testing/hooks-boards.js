@@ -29,6 +29,9 @@ import { bimGcSum } from '../analysis/gpu-compute-ref.js';
 import {
   bimGcCheck, bimGcClose, bimGcDiffuseRun, bimGcGpuDiffuse, bimGcOpen, bimGcSetUse, bimGcVerdict
 } from '../analysis/gpu-compute.js';
+import {
+  A3D_FF, bimFfClose, bimFfKeep, bimFfOpen, bimFfRelax, bimFfRunFdm, bimFfSetKey
+} from '../analysis/form-panel.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
@@ -241,6 +244,18 @@ import {
     use:function(on){return bimGcSetUse(on);},
     run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
     gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
+  };
+  /* __acad3dV246: form-finding, for the suites */
+  window.__a3dFormFind={
+    open:function(){return bimFfOpen();},
+    close:function(){bimFfClose();return true;},
+    set:function(k,v){return bimFfSetKey(k,v);},
+    fdm:function(){return bimFfRunFdm();},
+    relax:function(){return new Promise(function(res){bimFfRelax(function(r){res(r);});});},
+    run:function(){return A3D_FF.run;},
+    drawn:function(){return A3D_FF.drawn;},
+    centre:function(){var N=A3D_FF.net,R=A3D_FF.res;if(!N||!R)return null;var k=Math.floor(N.nz/2)*(N.nx+1)+Math.floor(N.nx/2);return R.xyz[k].slice();},
+    keep:function(){return bimFfKeep();}
   };
   /* __acad3dV228, __acad3dV229: the facade generator, for the suites */
   window.__a3dFacadeGen={

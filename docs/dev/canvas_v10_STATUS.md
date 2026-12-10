@@ -17501,3 +17501,10 @@ spec and tasks: `docs/work-orders/v351/`. Claude built every task, the `[Cline]`
   - Cost: cutting 12 openings into a 12 m by 10 m wall took 11 to 14 ms here (85 shapes derived).
   - Hook `__a3dFacadeGen`.
 - Tests: `tests/unit/split-grammar.test.mjs` (moved from the work order, with an audit case) and `facade-generator.test.mjs`; browser check `tests/e2e/bim_phase229_facade_gen_check.mjs`, 25/25.
+
+## V246 closed (2026-12-10): form-finding wired
+
+- Audit of Cline's WO-01 to WO-03 (`analysis/form-finding.js`): the solvers held; `bimFdm` and `bimDr` gained an edge guard (`bimFfEdgesOk`) so a bad edge index or a zero rest length returns an error instead of NaN. Audit case added to `tests/unit/form-finding.test.mjs` (moved from `docs/work-orders/v246/`).
+- C-04: new `analysis/form-panel.js`, the Form-find panel (`bim:formfind`, Structure group): a square net with its supports, force density solved at once, dynamic relaxation in chunks of 8 steps so the page stays live, the net drawn over the model, Keep adds the surface as an undoable solid. Hook `__a3dFormFind`; unit test `tests/unit/form-panel.test.mjs`.
+- Browser check `tests/e2e/bim_phase246_formfind_check.mjs`: 15/15 (FDM sag -4.658 m, vault +4.658 m, DR settled in 68 steps, 144 edges drawn, Keep and undo, the panel fits phone, tablet and desktop, no console errors).
+- Also in this change: V236's audit (`bim/program-layout.js`: `bimPlBayWidth` no longer loops forever with no step; `bimPlSmall` measures the weakest link of the right cluster, ES5). V236's wiring waits for v234 and v235.

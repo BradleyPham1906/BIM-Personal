@@ -1,7 +1,5 @@
 /* V246's work-order tests (docs/work-orders/v246/SPEC.md): the pure functions of src/js/engine/analysis/form-finding.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v246/v246.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v246/v246.test.mjs
+   Moved here from docs/work-orders/v246/ when C-04 closed the phase; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text.
    Expected numbers come from the research's worked examples (docs/research/research-physical-world/ and
    docs/research/experiments/physical-world/), not from the implementation. */
@@ -11,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimFfSolve', 'bimFdm', 'bimDr'];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/analysis/form-finding.js'), 'utf8');
@@ -68,4 +66,9 @@ test('WO-03 rest lengths change the shape, and a step limit is kept', () => {
   assert.equal(r.converged, true); assert.ok(r.xyz[12][2] < -1.2, 'rest length 0.5 sags more than -1.125');
   const s = fn('bimDr')({ ...g, k: g.edges.map(() => 1), loads, kmax: 3 });
   assert.equal(s.converged, false); assert.equal(s.iterations, 3);
+});
+test('audit: an edge to a node that does not exist, or to itself, is bad input', () => {
+  assert.equal(fn('bimFdm')({ xyz: [[0, 0, 0], [1, 0, 0]], edges: [[0, 5]], q: [1], fixed: [0] }).error, 'bad input');
+  assert.equal(fn('bimDr')({ xyz: [[0, 0, 0], [1, 0, 0]], edges: [[1, 1]], k: [1], fixed: [0] }).error, 'bad input');
+  assert.equal(fn('bimDr')(null).error, 'bad input');
 });

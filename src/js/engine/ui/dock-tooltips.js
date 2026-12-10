@@ -24,6 +24,7 @@ import {
 } from '../properties/map-address-site-data.js';
 import { bimDataCommand } from '../properties/context-lod-data.js';
 import { bimGcOpen } from '../analysis/gpu-compute.js';
+import { bimFfOpen } from '../analysis/form-panel.js';
 import { bimExportDWG } from '../io/dwg-io.js';
 import { bimIfcExport } from '../bim/bimcraft-app.js';
 import { bimXsetAsk } from '../io/export-set.js';
@@ -223,6 +224,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:facadegen'){bimFgOpen();return;}   /* __acad3dV229 */
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
+    if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
