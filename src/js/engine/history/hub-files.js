@@ -52,8 +52,9 @@ function bimHubOrphans(els) {
     if (!el) continue;
     for (j = 0; j < FIELDS.length; j++) {
       v = el.bim && el.bim[FIELDS[j]] != null ? el.bim[FIELDS[j]] : el[FIELDS[j]];
-      if (typeof v === 'string' && v !== '' && !have[v]) out.push({ id: el.id, field: FIELDS[j], missing: v });
+      if (typeof v === 'string' && v !== '' && !Object.prototype.hasOwnProperty.call(have, v)) out.push({ id: el.id, field: FIELDS[j], missing: v });
     }
   }
   return out;
 }
+export { bimHubCanonical, bimHubHash, bimHubManifest, bimHubOrphans, bimHubPath };

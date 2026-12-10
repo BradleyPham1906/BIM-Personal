@@ -68,12 +68,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Claude] Push, Pull and the three-way view
+## [x] WO-06 [Claude] Push, Pull and the three-way view
 
 Claude's: the GitHub contents API through a token kept for the session, the files and manifest written and read, non-force updates, the three-way comparison with H1's history, orphans shown as conflicts. The test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-09: wired, 2026-12-10
+
 ---
 
-## [ ] WO-07 [Claude] The records
+## [x] WO-07 [Claude] The records
 
 PIPELINE row 216, Notion.
+
+Done 2026-12-09: records, 2026-12-10

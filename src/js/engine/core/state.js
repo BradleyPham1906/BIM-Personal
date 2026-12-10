@@ -1,4 +1,5 @@
 import { bimHistValid } from '../history/element-history.js';
+import { bimHubClean } from '../history/hub-sync.js';
 import { bimPfmClean } from '../bim/proforma-panel.js';
 import { bimDimStyleValid, bimTextStyleValid } from '../annotation/dim-tools.js';
 import { bimApplyUnitState } from '../properties/palette.js';
@@ -77,6 +78,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
       A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */
       A3D.sdkApps=bimFlwCleanApps(st&&st.sdkApps);   /* __acad3dV215: the project's apps (name and address) */
       A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}

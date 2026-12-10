@@ -5,6 +5,7 @@ import { bimObjOffset, bimSnapPoint, bimSyncStatusHint, pushUndo } from '../draw
 import { skClick } from '../drawing/drawing-input.js';
 import { bimGetActiveLevel, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimClassificationInUseCount } from '../bim/classification.js';
+import { A3D_HUB } from '../history/hub-sync.js';
 import { bimGridById, bimPickGrid, bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
 import { bimFileNotWork } from '../io/file-save.js';
@@ -65,7 +66,7 @@ import { bimBoardLabel } from './board-figures.js';
 import { bimRptHas, bimRptMenu, bimRptStatus } from './report-build.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 import { bimViewsBrowserHtml } from '../ui/view-tabs.js';
-import { A3D_HUB, hubEmit } from '../hub/hub.js';
+import { hubEmit } from '../hub/hub.js';
 import { bimDevicePixelRatio } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV122: the Presentation panel =================
