@@ -58,12 +58,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Claude] The GPU kernel
+## [x] WO-05 [Claude] The GPU kernel
 
 Claude's: the WGSL kernel, readback, the comparison on the owner's devices, the switch per simulation. The test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-09: wired, 2026-12-10
+
 ---
 
-## [ ] WO-06 [Claude] The records
+## [x] WO-06 [Claude] The records
 
 PIPELINE row 219, Notion.
+
+Done 2026-12-09: records, 2026-12-10
