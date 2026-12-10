@@ -51,6 +51,9 @@ function bimGcCompare(a, b) {
   var len = a.length;
   for (var i = 0; i < len; i++) {
     var d = Math.abs(a[i] - b[i]);
+    if (d !== d) {   /* audit 2026-12-10: a NaN difference was skipped, so a broken result could match */
+      return { max: NaN, rms: NaN };
+    }
     if (d > max) {
       max = d;
     }
@@ -71,8 +74,9 @@ function bimGcSum(a) {
 
 /* WO-04 bimGcWorkgroups(n, size): ceil(n / size), size defaults to 8 */
 function bimGcWorkgroups(n, size) {
-  if (size === undefined || size <= 0) {
+  if (!(size > 0)) {   /* audit 2026-12-10: any size that is not a positive number, as the spec says */
     size = 8;
   }
   return Math.ceil(n / size);
 }
+export { bimGcCompare, bimGcDiffuse, bimGcSum, bimGcWorkgroups };

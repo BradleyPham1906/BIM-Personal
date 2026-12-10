@@ -24,6 +24,10 @@ import {
 } from '../bim/proforma-panel.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { bimResLayers } from '../analysis/results-layers.js';
+import { bimGcSum } from '../analysis/gpu-compute-ref.js';
+import {
+  bimGcCheck, bimGcClose, bimGcDiffuseRun, bimGcGpuDiffuse, bimGcOpen, bimGcSetUse, bimGcVerdict
+} from '../analysis/gpu-compute.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
@@ -215,6 +219,16 @@ import {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV219: the GPU check, for the suites */
+  window.__a3dGc={
+    open:function(){return bimGcOpen();},
+    close:function(){bimGcClose();return true;},
+    check:function(){return bimGcCheck();},
+    verdict:function(){return bimGcVerdict();},
+    use:function(on){return bimGcSetUse(on);},
+    run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
+    gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
   };
   /* __acad3dV218: 3D Tiles, for the suites */
   window.__a3dTiles={
