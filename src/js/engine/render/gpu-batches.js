@@ -325,7 +325,7 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
   function setA3D_CULL(v){A3D_CULL=v;return v;}
   function setA3D_GL_BATCH(v){A3D_GL_BATCH=v;return v;}
 export {
-  A3D_CULL, A3D_GL_BATCH, A3D_SCENE, BIM_GB_TEXW, bimGbInit, bimGbPrepare, bimGbRender, bimSceneCull,
-  bimSceneDirty, bimSceneExtra, bimSceneExtras, bimSceneFrameDone, bimSceneRelease, bimSceneSync, setA3D_CULL,
-  setA3D_GL_BATCH
+  A3D_CULL, A3D_GL_BATCH, A3D_SCENE, BIM_GB_TEXW, bimGbInit, bimGbPrepare, bimGbRender, bimMeshBox,
+  bimSceneCull, bimSceneDirty, bimSceneExtra, bimSceneExtras, bimSceneFrameDone, bimSceneRelease,
+  bimSceneSync, setA3D_CULL, setA3D_GL_BATCH
 };
