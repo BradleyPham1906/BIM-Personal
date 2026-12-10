@@ -1071,6 +1071,9 @@ import { bimEntRefit } from '../assets/scale-assets.js';
     {id:'contours',name:'Contours',col:'#b98a4e'},
     {id:'slope',name:'Slope',col:'#fd8d3c',hidden:true},
     {id:'aspect',name:'Aspect',col:'#fc8d59',hidden:true},
+    {id:'curvature',name:'Curvature',col:'#d7301f',hidden:true},   /* __acad3dV248: the shape of the ground */
+    {id:'rugged',name:'Ruggedness',col:'#31a354',hidden:true},
+    {id:'viewshed',name:'Viewshed',col:'#7bd389',hidden:true},
     {id:'flow',name:'Water flow',col:'#3b8fd9'},
     {id:'ponds',name:'Ponds',col:'#3f7fcf'},
     {id:'flood',name:'Flood zones',col:'#3d85d8'},

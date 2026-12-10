@@ -61,7 +61,7 @@
     var nx=G.nx,nz=G.nz,H=G.H,ok=G.ok,N=nx*nz,out=new Uint8Array(N),
       i,j,k,dc,dist,m,s,f,x,y,h,st,qi,qj,xk,xl,v1,v2,v3,v4,o1,o2,o3,o4,fx,fy,hidden,eye;
     for(k=0;k<N;k++)out[k]=255;
-    if(!ok[oj*nx+oi])return out;
+    if(!(oi>=0&&oj>=0&&oi<nx&&oj<nz)||oi!==Math.floor(oi)||oj!==Math.floor(oj)||!ok[oj*nx+oi])return out;   /* audit 2026-12-10: off the grid, nothing */
     eye=H[oj*nx+oi]+eyeH;
     for(j=0;j<nz;j++)for(i=0;i<nx;i++){
       k=j*nx+i;

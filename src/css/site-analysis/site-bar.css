@@ -52,3 +52,6 @@
   .a3d-sbr-pc{top:auto;left:0;right:0;bottom:0;width:auto;max-height:55%;border-radius:12px 12px 0 0}
   .a3d-mapctl{bottom:110px}
 }
+.a3d-sbr-vs{display:flex;flex-direction:column;gap:3px;border-top:1px solid #3a414a;margin-top:3px;padding-top:4px}
+.a3d-sbr-vs label{display:flex;align-items:center;gap:5px;font:12px Inter,system-ui,sans-serif;color:#c9d1d9}
+.a3d-sbr-vs input{width:64px;background:#15181c;color:#dfe4ea;border:1px solid #3a414a;border-radius:4px;padding:2px 4px}

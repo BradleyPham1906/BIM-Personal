@@ -1,7 +1,7 @@
 // V248, the shape of the ground: curvature, ruggedness and what can be seen from a point
 // (docs/work-orders/v248/SPEC.md). The pure functions of WO-01 to WO-03, in src/js/engine/terrain/terrain-shape.js.
 //
-//   node --test docs/work-orders/v248/v248.test.mjs
+//   Moved here from docs/work-orders/v248/ when WO-04 closed the phase; `npm test` runs them.
 //
 // V248_IMPL=<path to an .mjs exporting the functions> runs the same tests against another implementation
 // (Claude checked these tests that way against a reference, 2026-11-21).
@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadEngine } from '../../../tests/unit/helpers/engine.mjs';
+import { loadEngine } from './helpers/engine.mjs';
 
 const F = process.env.V248_IMPL ? await import(pathToFileURL(path.resolve(process.env.V248_IMPL)).href) : loadEngine();
 const near = (a, b, e, msg) => assert.ok(Math.abs(a - b) <= (e || 1e-9), (msg || '') + ' ' + a + ' vs ' + b);
@@ -92,4 +92,12 @@ test('WO-03 a slope up from the eye is seen; a ridge hides the far side', () => 
   const v = F.bimViewshed(G, 0, 0, 1.6, 0, 100);
   assert.deepEqual(Array.from(v).slice(0, 6), [1, 1, 1, 1, 1, 1]);
   assert.deepEqual(Array.from(v).slice(6), [0, 0, 0, 0, 0]);
+});
+
+test('audit: an observer off the grid sees nothing', () => {
+  const G = grid(5, 5, 10, () => 0);
+  for (const [i, j] of [[-1, 0], [5, 2], [2, 9], [1.5, 2]]) {
+    const R = F.bimViewshed(G, i, j, 1.6, 0, 1000);
+    assert.ok(R.every((v) => v === 255), i + ',' + j);
+  }
 });
