@@ -230,3 +230,8 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-fld-photo{display:inline-block;margin-left:6px;cursor:pointer;color:#8fb8ff}
 .a3d-fld-photo input{display:none}
 .a3d-fld-img{max-width:200px;max-height:150px;margin-top:4px;border-radius:3px}
+/* __acad3dV192: Facade */
+.a3d-fac input,.a3d-fac select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
+.a3d-fac-two{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.a3d-fac-two canvas{max-width:100%;border:1px solid #3a4048;border-radius:3px;cursor:crosshair;touch-action:none}
+.a3d-fac-not{color:#ffcc33}

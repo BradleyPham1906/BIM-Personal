@@ -31,6 +31,7 @@ import { bimXsetAsk } from '../io/export-set.js';
 import { openPadDlg } from '../io/import-entry.js';
 import { bimCtxFetch } from '../map/surroundings-3d.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimFacOpen } from '../map/facade-panel.js';
 import { bimTilOpen } from '../map/tiles3d-layer.js';
 import { bimWtrOpen } from '../render/water-layer.js';
 import { bimWalkCommand } from '../walk/walk-mode.js';
@@ -227,6 +228,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
+    if(act==='bim:facade'){bimFacOpen();return;}   /* __acad3dV192 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */

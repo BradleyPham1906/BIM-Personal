@@ -1526,6 +1526,11 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-fld-photo{display:inline-block;margin-left:6px;cursor:pointer;color:#8fb8ff}
 .a3d-fld-photo input{display:none}
 .a3d-fld-img{max-width:200px;max-height:150px;margin-top:4px;border-radius:3px}
+/* __acad3dV192: Facade */
+.a3d-fac input,.a3d-fac select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
+.a3d-fac-two{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.a3d-fac-two canvas{max-width:100%;border:1px solid #3a4048;border-radius:3px;cursor:crosshair;touch-action:none}
+.a3d-fac-not{color:#ffcc33}
 /* __acad3dV203: Walk's bar, hint and joystick on the view (walk/walk-controls.js). Shown only while walking. */
 .a3d-walkbar,.a3d-walkhint,.a3d-walkjoy{display:none}
 .a3d-walking .a3d-walkbar{display:flex;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;gap:6px;
@@ -2506,6 +2511,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['RENDER',['RENDERED','REALISTIC','VISUALSTYLE','DAYLIGHT'],'render','The model rendered in daylight: materials, the sun and the sky, soft shadows; again for the shaded view'],   /* __acad3dV194 */
     ['EXPLODEVIEW',['STOREYSAPART','EXPLODESTOREYS'],'explodeview','The storeys pulled apart upward so each floor can be seen; a slider sets how far. Display only: nothing moves'],   /* __acad3dV275 */
     ['HEADSET',['CARDBOARD','STEREO','VRVIEW'],'headset','The rendered view for a phone in a cardboard viewer: two eyes on the lenses, turned by the head; again to stop'],   /* __acad3dV274 */
+    ['FACADE',['FACADEPHOTO','RECTIFY','PHOTOWALL'],'facade','Your photo rectified onto a wall of the selection: matching points clicked on both, its error from check points'],   /* __acad3dV192 */
     ['FIELD',['FIELDWORK','BEARINGS','RESECT','FIELDSTEPS'],'field','Field: where you stand from compass bearings to points of the model, and the field\'s steps in order, with photos'],   /* __acad3dV224 */
     ['HANDS',['HANDTRACK','HANDTRACKING','CAMERAHANDS'],'hands','Your hands from the camera as an input: pinch to click and drag, two hands to move, turn and scale the view; again to stop'],   /* __acad3dV276 */
     ['MERGE',['MERGEBRANCH'],'merge','Merge another branch into this one, element by element, with conflicts shown side by side'],
@@ -48094,6 +48100,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
     bimSplatItems(items);   /* __acad3dV205: the splat captures shown (not in the box: the shadows follow the model) */
     if(view)bimTilesItems(items,view);   /* __acad3dV218: the 3D Tiles the camera needs (not in the box either) */
     if(view)bimWtrItems(items,view);   /* __acad3dV220: the ponds' water */
+    bimFacItems(items);   /* __acad3dV192: the photos rectified onto walls */
     return {S:B,items:items,box:box,totalFaces:F.totalFaces,terrains:nt,edges:!!edges,map:M?M.drawn:0,looks:LK};
   }
   /* the arrays of one of the plan's parts, asked for only when the part is new or looks different */
@@ -48105,6 +48112,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
     if(it.splat)return {sp:bimSplatArrays(it.splat)};   /* __acad3dV205 */
     if(it.tile)return bimTilBuild(it);   /* __acad3dV218 */
     if(it.water)return bimWtrBuild(it);   /* __acad3dV220 */
+    if(it.facade)return bimFacBuild(it);   /* __acad3dV192 */
     return null;
   }
   /* the view's camera as the picture takes it: camera to world (its right, up and back, then the eye) and the
@@ -56204,6 +56212,348 @@ function bimRoofZ(pl, x, y) {
      docs/research/research-notion-v190-facades.md and docs/work-orders/v192/SPEC.md. A homography from four or more point
      pairs by the normalised DLT (Hartley), its application and its check-point error. Each function is a work order,
      added below as it is built; none uses another file's names. */
+
+  /* WO-01: x with A x = b, Gaussian elimination with partial pivoting on a copy; null when a pivot is under 1e-14 */
+  function bimFacSolve(A,b){
+    var n=b.length,M=[],i,j,k,p,t,f,x=[];
+    for(i=0;i<n;i++){M.push(A[i].slice());M[i].push(b[i]);}
+    for(k=0;k<n;k++){
+      p=k;
+      for(i=k+1;i<n;i++)if(Math.abs(M[i][k])>Math.abs(M[p][k]))p=i;
+      if(!(Math.abs(M[p][k])>=1e-14))return null;
+      if(p!==k){t=M[p];M[p]=M[k];M[k]=t;}
+      for(i=k+1;i<n;i++){
+        f=M[i][k]/M[k][k];
+        if(f===0)continue;
+        for(j=k;j<=n;j++)M[i][j]-=f*M[k][j];
+      }
+    }
+    for(i=n-1;i>=0;i--){
+      t=M[i][n];
+      for(j=i+1;j<n;j++)t-=M[i][j]*x[j];
+      x[i]=t/M[i][i];
+    }
+    return x;
+  }
+
+  /* WO-02: Hartley's normalising matrix: the centroid to the origin, the mean distance from it sqrt 2 */
+  function bimFacNorm(pts){
+    var n=pts.length,cx=0,cy=0,d=0,i,s;
+    for(i=0;i<n;i++){cx+=pts[i][0];cy+=pts[i][1];}
+    if(n){cx/=n;cy/=n;}
+    for(i=0;i<n;i++)d+=Math.sqrt((pts[i][0]-cx)*(pts[i][0]-cx)+(pts[i][1]-cy)*(pts[i][1]-cy));
+    d=n?d/n:0;
+    s=d<1e-15?1:Math.SQRT2/d;
+    return [[s,0,-s*cx],[0,s,-s*cy],[0,0,1]];
+  }
+
+  /* WO-03: the 3x3 product A B */
+  function bimFacMul(A,B){
+    var C=[[0,0,0],[0,0,0],[0,0,0]],i,j,k;
+    for(i=0;i<3;i++)for(j=0;j<3;j++)for(k=0;k<3;k++)C[i][j]+=A[i][k]*B[k][j];
+    return C;
+  }
+
+  /* WO-04: a point through a homography, divided by w */
+  function bimFacApply(H,p){
+    var x=p[0],y=p[1],w=H[2][0]*x+H[2][1]*y+H[2][2];
+    return [(H[0][0]*x+H[0][1]*y+H[0][2])/w,(H[1][0]*x+H[1][1]*y+H[1][2])/w];
+  }
+
+  /* the inverse of a normalising matrix [[s, 0, a], [0, s, b], [0, 0, 1]] */
+  function bimFacNormInv(T){var s=T[0][0];return [[1/s,0,-T[0][2]/s],[0,1/s,-T[1][2]/s],[0,0,1]];}
+
+  /* WO-05: the homography taking src to dst (4 or more pairs): normalised DLT with h22 = 1, its normal equations solved,
+     denormalised and divided by H[2][2]; null when there are too few pairs or the solve fails */
+  function bimFacHomography(src,dst){
+    var n,Ts,Td,AtA=[],Atb=[],i,j,k,r,rows,x,y,u,v,ps,pd,h,Hn,H;
+    if(!src||!dst||src.length!==dst.length||src.length<4)return null;
+    n=src.length;Ts=bimFacNorm(src);Td=bimFacNorm(dst);
+    for(i=0;i<8;i++){AtA.push([0,0,0,0,0,0,0,0]);Atb.push(0);}
+    for(k=0;k<n;k++){
+      ps=bimFacApply(Ts,src[k]);pd=bimFacApply(Td,dst[k]);
+      x=ps[0];y=ps[1];u=pd[0];v=pd[1];
+      rows=[[x,y,1,0,0,0,-x*u,-y*u,u],[0,0,0,x,y,1,-x*v,-y*v,v]];
+      for(r=0;r<2;r++)for(i=0;i<8;i++){
+        Atb[i]+=rows[r][i]*rows[r][8];
+        for(j=0;j<8;j++)AtA[i][j]+=rows[r][i]*rows[r][j];
+      }
+    }
+    h=bimFacSolve(AtA,Atb);
+    if(!h)return null;
+    Hn=[[h[0],h[1],h[2]],[h[3],h[4],h[5]],[h[6],h[7],1]];
+    H=bimFacMul(bimFacMul(bimFacNormInv(Td),Hn),Ts);
+    if(!(Math.abs(H[2][2])>1e-15))return null;
+    for(i=0;i<3;i++)for(j=0;j<3;j++)H[i][j]/=H[2][2];
+    H[2][2]=1;
+    return H;
+  }
+
+  /* WO-06: {rms, max} of the distances between H(src[i]) and dst[i]; zeros for none */
+  function bimFacError(H,src,dst){
+    var n=Math.min((src||[]).length,(dst||[]).length),s=0,m=0,i,p,d;
+    if(!n)return {rms:0,max:0};
+    for(i=0;i<n;i++){
+      p=bimFacApply(H,src[i]);
+      d=Math.sqrt((p[0]-dst[i][0])*(p[0]-dst[i][0])+(p[1]-dst[i][1])*(p[1]-dst[i][1]));
+      s+=d*d;if(d>m)m=d;
+    }
+    return {rms:Math.sqrt(s/n),max:m};
+  }
+  /* ================= __acad3dV192: a facade's wall faces and its rectified picture (WO-07) =================
+     docs/work-orders/v192/SPEC.md. An object's flat upright faces as walls in metres (s along, t up, from the face's
+     lower left as seen from outside); a photo rectified onto one by the homography of its control points (WO-05), the
+     error read on the independent check points in metres (WO-06); the picture shown on that face in the rendered view.
+     Above 5 cm RMS, or with no check point, it is a picture only, not for measuring (SPEC 1). */
+  var BIM_FAC_LIMIT=0.05;
+  /* the object's upright faces of 1 m2 or more, the coplanar ones merged: [{key, n:[x,0,z], r:[x,0,z], d, s0, s1, t0,
+     t1, w, h, area, polys:[[[s,t]...]...]}] in the object's own frame (its mesh, before its position), largest first */
+  function bimFacFaces(o){
+    var m,groups=[],i,k,fc,a,b,c,nx,ny,nz,L,g,G,j,p,d,ar,u,tv,out=[];
+    try{m=meshOf(o);}catch(eM){m=null;}
+    if(!m||!m.v||!m.f)return [];
+    for(i=0;i<m.f.length;i++){
+      fc=m.f[i];if(!fc||fc.length<3)continue;
+      nx=0;ny=0;nz=0;
+      for(k=0;k<fc.length;k++){a=m.v[fc[k]];b=m.v[fc[(k+1)%fc.length]];nx+=(a[1]-b[1])*(a[2]+b[2]);ny+=(a[2]-b[2])*(a[0]+b[0]);nz+=(a[0]-b[0])*(a[1]+b[1]);}
+      L=Math.sqrt(nx*nx+ny*ny+nz*nz);
+      if(!(L>1e-9))continue;
+      ar=L/2;nx/=L;ny/=L;nz/=L;
+      if(Math.abs(ny)>0.05)continue;
+      L=Math.sqrt(nx*nx+nz*nz);nx/=L;nz/=L;
+      d=nx*m.v[fc[0]][0]+nz*m.v[fc[0]][2];
+      G=null;
+      for(j=0;j<groups.length;j++){g=groups[j];if(g.n[0]*nx+g.n[2]*nz>0.9995&&Math.abs(g.d-d)<0.01){G=g;break;}}
+      if(!G){G={n:[nx,0,nz],d:d,area:0,faces:[]};groups.push(G);}
+      G.area+=ar;G.faces.push(fc);
+    }
+    for(j=0;j<groups.length;j++){
+      g=groups[j];
+      if(g.area<1)continue;
+      /* seen from outside, looking along -n: right is (-n) x up */
+      u=[g.n[2],0,-g.n[0]];
+      g.r=u;g.s0=Infinity;g.s1=-Infinity;g.t0=Infinity;g.t1=-Infinity;
+      for(i=0;i<g.faces.length;i++)for(k=0;k<g.faces[i].length;k++){
+        p=m.v[g.faces[i][k]];tv=u[0]*p[0]+u[2]*p[2];
+        if(tv<g.s0)g.s0=tv;if(tv>g.s1)g.s1=tv;if(p[1]<g.t0)g.t0=p[1];if(p[1]>g.t1)g.t1=p[1];
+      }
+      g.polys=g.faces.map(function(f){return f.map(function(ix){var q=m.v[ix];return [u[0]*q[0]+u[2]*q[2]-g.s0,q[1]-g.t0];});});
+      out.push({key:Math.round(Math.atan2(g.n[0],g.n[2])*1800/Math.PI)+':'+Math.round(g.d*100),n:g.n,r:u,d:g.d,s0:g.s0,s1:g.s1,t0:g.t0,t1:g.t1,
+        w:g.s1-g.s0,h:g.t1-g.t0,area:g.area,polys:g.polys});
+    }
+    out.sort(function(x,y){return y.area-x.area;});
+    return out;
+  }
+  /* a wall point (s, t) of a face as a point of the object's frame */
+  function bimFacWallPt(F,s,t){var a=F.s0+s;return [F.r[0]*a+F.n[0]*F.d,F.t0+t,F.r[2]*a+F.n[2]*F.d];}
+  /* the solve and its error: control pairs give the wall-to-photo homography (to draw) and the photo-to-wall one (to
+     measure); the check pairs' error in metres. → {H, Hi, rms, max, checks, measurable, why} or {error} */
+  function bimFacSolveSet(pairs){
+    var C=(pairs||[]).filter(function(p){return !p.check;}),K=(pairs||[]).filter(function(p){return p.check;}),H,Hi,E;
+    if(C.length<4)return {error:'Four control pairs or more are needed ('+C.length+' so far)'};
+    H=bimFacHomography(C.map(function(p){return p.wall;}),C.map(function(p){return p.photo;}));
+    Hi=bimFacHomography(C.map(function(p){return p.photo;}),C.map(function(p){return p.wall;}));
+    if(!H||!Hi)return {error:'These points do not fix the picture: spread them out, not three in a line'};
+    E=K.length?bimFacError(Hi,K.map(function(p){return p.photo;}),K.map(function(p){return p.wall;})):null;
+    return {H:H,Hi:Hi,rms:E?E.rms:null,max:E?E.max:null,checks:K.length,
+      measurable:!!(E&&E.rms<=BIM_FAC_LIMIT),
+      why:!E?'no check point: a picture only, not for measuring':E.rms>BIM_FAC_LIMIT?'check points '+(E.rms*100).toFixed(1)+' cm RMS, over 5 cm: not for measuring':'check points '+(E.rms*100).toFixed(1)+' cm RMS'};
+  }
+  /* the rectified picture of a face: each texel's wall point through H into the photo (nearest pixel); grey where the
+     photo does not reach. → a canvas, at most 1024 px and 100 px a metre */
+  function bimFacTexture(F,H,img){
+    var ppm=Math.min(100,1024/Math.max(F.w,F.h,0.01)),tw=Math.max(1,Math.round(F.w*ppm)),th=Math.max(1,Math.round(F.h*ppm)),
+      src=document.createElement('canvas'),dst=document.createElement('canvas'),sx,sd,dd,iw,ih,i,j,q,x,y,o,s;
+    iw=img.naturalWidth||img.width;ih=img.naturalHeight||img.height;
+    src.width=iw;src.height=ih;sx=src.getContext('2d');sx.drawImage(img,0,0);sd=sx.getImageData(0,0,iw,ih).data;
+    dst.width=tw;dst.height=th;dd=dst.getContext('2d').createImageData(tw,th);
+    for(j=0;j<th;j++)for(i=0;i<tw;i++){
+      q=bimFacApply(H,[(i+0.5)/ppm,F.h-(j+0.5)/ppm]);x=Math.floor(q[0]);y=Math.floor(q[1]);o=(j*tw+i)*4;
+      if(x>=0&&y>=0&&x<iw&&y<ih){s=(y*iw+x)*4;dd.data[o]=sd[s];dd.data[o+1]=sd[s+1];dd.data[o+2]=sd[s+2];}
+      else{dd.data[o]=128;dd.data[o+1]=128;dd.data[o+2]=128;}
+      dd.data[o+3]=255;
+    }
+    dst.getContext('2d').putImageData(dd,0,0);
+    return dst;
+  }
+  /* ---- the rendered view: each facade a textured quad 5 mm out from its face ---- */
+  var A3D_FACIMG={};
+  function bimFacImage(o){
+    var f=o.facade,c=A3D_FACIMG[o.id],im;
+    if(!f||!f.tex)return null;
+    if(c&&c.src===f.tex)return c.ok?c.img:null;
+    im=new Image();c={src:f.tex,img:im,ok:false};A3D_FACIMG[o.id]=c;
+    im.onload=function(){c.ok=true;try{paint();}catch(eP){console.warn('[Facade] The view could not be drawn again',eP);}};
+    im.onerror=function(){console.warn('[Facade] The rectified picture of '+o.id+' could not be read');};
+    im.src=f.tex;
+    return null;
+  }
+  function bimFacItems(items){
+    var i,o,f,im,q,a,b,c,d,e,n,h,k;
+    for(i=0;i<A3D.objs.length;i++){
+      o=A3D.objs[i];f=o&&o.facade;
+      if(!f||!f.face||!bimLayerShown(o))continue;
+      im=bimFacImage(o);if(!im)continue;
+      q=bimObjOffset(o);n=f.face.n;e=0.005;
+      k=function(s,t){var p=bimFacWallPt(f.face,s,t);return [p[0]+q[0]+n[0]*e,p[1]+q[1],p[2]+q[2]+n[2]*e];};
+      a=k(0,0);b=k(f.face.w,0);c=k(f.face.w,f.face.h);d=k(0,f.face.h);
+      h=f.tex.length+':'+f.tex.slice(-24)+':'+a.concat(c).map(function(x){return Math.round(x*1000);}).join(',');
+      items.push({key:'fac'+o.id,sig:h,facade:{pos:new Float32Array([].concat(a,b,c,a,c,d)),uv:new Float32Array([0,1,1,1,1,0,0,1,1,0,0,0]),img:im}});
+    }
+  }
+  function bimFacBuild(it){
+    var im=it.facade.img,w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,s=Math.max(w,h);
+    return {map:{flat:false,pos:it.facade.pos,uv:it.facade.uv,n:6,atlas:{layout:{cell:s,cols:1,rows:1,draws:[{img:im,sx:0,sy:0,sw:w,sh:h,cx:0,cy:0}]},bg:'#808080',alpha:1,grey:0}}};
+  }
+  /* ================= __acad3dV192: Facade, a photo rectified onto a wall (WO-07) =================
+     docs/work-orders/v192/SPEC.md. Select a wall or a building (an LOD2 solid), FACADE: pick one of its upright faces,
+     open your photo, then click pairs: a point on the photo, the same point on the wall's elevation (its corners
+     snap). Four control pairs fix the picture; a pair marked a check point is kept out of the solve and gives the error
+     in metres. Rectify puts the picture on the face, shown in the rendered view. The photo stays in the project, on this
+     device. One undo for each rectify or removal. */
+  var A3D_FAC={open:false,wired:false,id:null,face:null,img:null,photo:null,pairs:[],half:null,check:false,res:null};
+  function bimFacTarget(){var o=objById(A3D_FAC.id);return o&&!o.deleted?o:null;}
+  /* the photo, at most 1600 px, as a JPEG kept with the facade */
+  function bimFacLoadPhoto(file){
+    var url=URL.createObjectURL(file);
+    return new Promise(function(res){
+      var im=new Image();
+      im.onload=function(){
+        var k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+        bimFacSetPhoto(c.toDataURL('image/jpeg',0.85)).then(res);
+      };
+      im.onerror=function(){URL.revokeObjectURL(url);a3dToast('That file is not a picture this browser can read');res(false);};
+      im.src=url;
+    });
+  }
+  function bimFacSetPhoto(dataUrl){
+    return new Promise(function(res){
+      var im=new Image();
+      im.onload=function(){A3D_FAC.photo=dataUrl;A3D_FAC.img=im;A3D_FAC.pairs=[];A3D_FAC.half=null;A3D_FAC.res=null;bimFacRender();res(true);};
+      im.onerror=function(){a3dToast('The photo could not be read');res(false);};
+      im.src=dataUrl;
+    });
+  }
+  function bimFacOpen(){
+    var o=objById(A3D.sel),F;
+    if(!o){a3dToast('Select a wall or a building first, then FACADE');return false;}
+    F=bimFacFaces(o);
+    if(!F.length){a3dToast(o.name+' has no upright face to put a photo on');return false;}
+    A3D_FAC.open=true;A3D_FAC.id=o.id;A3D_FAC.pairs=[];A3D_FAC.half=null;A3D_FAC.res=null;A3D_FAC.img=null;A3D_FAC.photo=null;A3D_FAC.face=F[0];
+    if(o.facade&&o.facade.face){
+      F.forEach(function(f){if(f.key===o.facade.face.key)A3D_FAC.face=f;});
+      A3D_FAC.pairs=JSON.parse(JSON.stringify(o.facade.pairs||[]));
+      if(o.facade.photo){bimFacWire();var keep=A3D_FAC.pairs;bimFacSetPhoto(o.facade.photo).then(function(){A3D_FAC.pairs=keep;A3D_FAC.res=bimFacSolveSet(keep);bimFacRender();});}
+    }
+    bimFacWire();bimFacRender();return true;
+  }
+  function bimFacClose(){A3D_FAC.open=false;bimFacRender();}
+  function bimFacCommand(){if(A3D_FAC.open)bimFacClose();else bimFacOpen();}
+  function bimFacPickFace(key){
+    var o=bimFacTarget(),F=o?bimFacFaces(o):[],i;
+    for(i=0;i<F.length;i++)if(F[i].key===key){A3D_FAC.face=F[i];A3D_FAC.pairs=[];A3D_FAC.half=null;A3D_FAC.res=null;bimFacRender();return true;}
+    return false;
+  }
+  /* one click: a photo point (pixels) or a wall point (metres); a pair is made when both halves are in */
+  function bimFacClick(kind,p){
+    var H=A3D_FAC.half;
+    if(!A3D_FAC.img){a3dToast('Open your photo first');return false;}
+    if(!H){A3D_FAC.half={kind:kind,p:p};bimFacRender();return true;}
+    if(H.kind===kind){A3D_FAC.half={kind:kind,p:p};bimFacRender();return true;}
+    A3D_FAC.pairs.push({photo:kind==='photo'?p:H.p,wall:kind==='wall'?p:H.p,check:!!A3D_FAC.check});
+    A3D_FAC.half=null;A3D_FAC.res=A3D_FAC.pairs.length?bimFacSolveSet(A3D_FAC.pairs):null;
+    bimFacRender();return true;
+  }
+  function bimFacUnpair(i){if(!A3D_FAC.pairs[i])return false;A3D_FAC.pairs.splice(i,1);A3D_FAC.res=bimFacSolveSet(A3D_FAC.pairs);bimFacRender();return true;}
+  /* the picture onto the face: one undo */
+  function bimFacRectify(){
+    var o=bimFacTarget(),F=A3D_FAC.face,S=bimFacSolveSet(A3D_FAC.pairs),tex;
+    if(!o||!F||!A3D_FAC.img)return {error:'Open a photo first'};
+    if(S.error){a3dToast(S.error);return S;}
+    tex=bimFacTexture(F,S.H,A3D_FAC.img).toDataURL('image/jpeg',0.85);
+    pushUndo();
+    o.facade={face:{key:F.key,n:F.n,r:F.r,d:F.d,s0:F.s0,t0:F.t0,w:F.w,h:F.h},pairs:JSON.parse(JSON.stringify(A3D_FAC.pairs)),photo:A3D_FAC.photo,
+      tex:tex,rms:S.rms,max:S.max,checks:S.checks,measurable:S.measurable,made:new Date().toISOString().replace(/\.\d+Z$/,'Z')};
+    A3D_FAC.res=S;saveSoon();paint();bimFacRender();
+    a3dToast('The photo is on '+o.name+': '+S.why+(A3D_RV.on?'':'. Rendered view (RENDER) shows it'));
+    return {rms:S.rms,max:S.max,checks:S.checks,measurable:S.measurable};
+  }
+  function bimFacRemove(){var o=bimFacTarget();if(!o||!o.facade)return false;pushUndo();delete o.facade;saveSoon();paint();bimFacRender();return true;}
+  /* ---- the panel ---- */
+  var BIM_FAC_EW=320;
+  function bimFacElevScale(F){return Math.min(BIM_FAC_EW/Math.max(F.w,0.01),200/Math.max(F.h,0.01));}
+  function bimFacRender(){
+    var d=document.getElementById('a3d-fac'),o=bimFacTarget(),F,faces,R,h,i;
+    if(!A3D_FAC.open||!o){if(d)d.parentNode.removeChild(d);if(A3D_FAC.open&&!o)A3D_FAC.open=false;return;}
+    F=A3D_FAC.face;faces=bimFacFaces(o);R=A3D_FAC.res;
+    if(!d){d=document.createElement('div');d.id='a3d-fac';d.className='a3d-fop a3d-fac';d.setAttribute('role','dialog');d.setAttribute('aria-label','Facade');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>Facade</b><span>'+bimEsc(o.name||o.id)+': your photo rectified onto a wall; it stays on this device</span><button type="button" data-facact="close">Close</button></div>'+
+      '<div class="a3d-fop-bar">Face <select data-fac="face" aria-label="Face">'+faces.map(function(f,k){return '<option value="'+bimEsc(f.key)+'"'+(f.key===F.key?' selected':'')+'>'+(k+1)+': '+f.w.toFixed(2)+' x '+f.h.toFixed(2)+' m, facing '+Math.round((Math.atan2(f.n[0],-f.n[2])*180/Math.PI+360)%360)+'°</option>';}).join('')+'</select>'+
+      '<label class="a3d-fld-photo">Open photo<input type="file" accept="image/*" data-fac="photo"></label>'+
+      '<label><input type="checkbox" data-fac="check"'+(A3D_FAC.check?' checked':'')+'> next pair is a check point</label></div>'+
+      '<div class="a3d-fop-note" data-facstep>'+(!A3D_FAC.img?'Open your photo of this face.':A3D_FAC.half?(A3D_FAC.half.kind==='photo'?'Now the same point on the wall.':'Now the same point on the photo.'):'Click a point on the photo, then the same point on the wall (its corners snap).')+'</div>'+
+      '<div class="a3d-fac-two"><canvas class="a3d-fac-photo" data-faccv="photo" width="640" height="440" aria-label="Your photo"></canvas>'+
+      '<canvas class="a3d-fac-elev" data-faccv="wall" width="'+Math.ceil(F.w*bimFacElevScale(F)+16)+'" height="'+Math.ceil(F.h*bimFacElevScale(F)+16)+'" aria-label="The wall, in metres"></canvas></div>'+
+      '<ol class="a3d-fop-list" data-facpairs>';
+    for(i=0;i<A3D_FAC.pairs.length;i++)h+='<li>'+(A3D_FAC.pairs[i].check?'Check':'Control')+': photo '+A3D_FAC.pairs[i].photo.map(Math.round).join(', ')+' px, wall '+A3D_FAC.pairs[i].wall.map(function(x){return x.toFixed(2);}).join(', ')+' m<button type="button" data-facunpair="'+i+'">Remove</button></li>';
+    h+='</ol><div class="a3d-fop-bar" data-facres>'+(R?(R.error?bimEsc(R.error):bimEsc(R.why)+(R.measurable?'':' <b class="a3d-fac-not">Not for measuring</b>')):'')+
+      ' <button type="button" class="pri" data-facact="rectify">Rectify onto the wall</button>'+(o.facade?' <button type="button" data-facact="remove">Remove the picture</button>':'')+'</div>'+
+      (o.facade?'<div class="a3d-fop-note" data-facon>On this wall: '+(o.facade.measurable?'checked, '+(o.facade.rms*100).toFixed(1)+' cm RMS':'<b class="a3d-fac-not">not for measuring</b>')+', made '+bimEsc(o.facade.made||'')+'</div>':'')+
+      '<div class="a3d-fop-note">Four control pairs or more fix the picture; check points are kept out and give the error. Over 5 cm RMS, or with no check point, it is a picture only.</div>';
+    d.innerHTML=h;
+    bimFacDraw();
+  }
+  function bimFacDraw(){
+    var d=document.getElementById('a3d-fac'),pc,wc,g,im=A3D_FAC.img,k,F=A3D_FAC.face,s,i,pt,P=A3D_FAC.pairs,mark;
+    if(!d)return;
+    pc=d.querySelector('[data-faccv="photo"]');wc=d.querySelector('[data-faccv="wall"]');
+    mark=function(c,x,y,col,n){c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.stroke();c.fillStyle=col;c.font='11px sans-serif';c.fillText(String(n),x+7,y-6);};
+    g=pc.getContext('2d');g.fillStyle='#14171a';g.fillRect(0,0,pc.width,pc.height);
+    if(im){k=Math.min(pc.width/im.width,pc.height/im.height);A3D_FAC.pk=k;g.drawImage(im,0,0,im.width*k,im.height*k);
+      for(i=0;i<P.length;i++)mark(g,P[i].photo[0]*k,P[i].photo[1]*k,P[i].check?'#ffcc33':'#33d17a',i+1);
+      if(A3D_FAC.half&&A3D_FAC.half.kind==='photo')mark(g,A3D_FAC.half.p[0]*k,A3D_FAC.half.p[1]*k,'#ff5a5a','?');}
+    s=bimFacElevScale(F);g=wc.getContext('2d');g.fillStyle='#e8e6e1';g.fillRect(0,0,wc.width,wc.height);
+    g.strokeStyle='#555';g.lineWidth=1;
+    F.polys.forEach(function(p){g.beginPath();p.forEach(function(q,j){var x=8+q[0]*s,y=wc.height-8-q[1]*s;if(j)g.lineTo(x,y);else g.moveTo(x,y);});g.closePath();g.stroke();});
+    for(i=0;i<P.length;i++){pt=P[i].wall;mark(g,8+pt[0]*s,wc.height-8-pt[1]*s,P[i].check?'#b07800':'#1a7f45',i+1);}
+    if(A3D_FAC.half&&A3D_FAC.half.kind==='wall')mark(g,8+A3D_FAC.half.p[0]*s,wc.height-8-A3D_FAC.half.p[1]*s,'#d22','?');
+  }
+  /* a click on the elevation in metres, snapped to a corner within 8 px */
+  function bimFacWallAt(cx,cy,wc){
+    var F=A3D_FAC.face,s=bimFacElevScale(F),x=(cx-8)/s,y=(wc.height-8-cy)/s,best=null,bd=8/s;
+    F.polys.forEach(function(p){p.forEach(function(q){var dd=Math.sqrt((q[0]-x)*(q[0]-x)+(q[1]-y)*(q[1]-y));if(dd<=bd){bd=dd;best=q;}});});
+    return best?[best[0],best[1]]:[Math.max(0,Math.min(F.w,x)),Math.max(0,Math.min(F.h,y))];
+  }
+  function bimFacWire(){
+    if(A3D_FAC.wired)return;
+    A3D_FAC.wired=true;
+    document.addEventListener('click',function(ev){
+      var t=ev.target,b,a,r,cv;
+      if(!t||!t.closest||!t.closest('#a3d-fac'))return;
+      cv=t.closest('[data-faccv]');
+      if(cv){
+        r=cv.getBoundingClientRect();
+        var cx=(ev.clientX-r.left)*cv.width/r.width,cy=(ev.clientY-r.top)*cv.height/r.height;
+        if(cv.getAttribute('data-faccv')==='photo'){if(A3D_FAC.img)bimFacClick('photo',[cx/A3D_FAC.pk,cy/A3D_FAC.pk]);else a3dToast('Open your photo first');}
+        else bimFacClick('wall',bimFacWallAt(cx,cy,cv));
+        return;
+      }
+      b=t.closest('[data-facact],[data-facunpair]');if(!b)return;
+      if(b.hasAttribute('data-facunpair')){bimFacUnpair(+b.getAttribute('data-facunpair'));return;}
+      a=b.getAttribute('data-facact');
+      if(a==='close')bimFacClose();else if(a==='rectify')bimFacRectify();else if(a==='remove')bimFacRemove();
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,k;
+      if(!t||!t.closest||!t.closest('#a3d-fac'))return;
+      k=t.getAttribute('data-fac');
+      if(k==='face')bimFacPickFace(t.value);
+      else if(k==='check'){A3D_FAC.check=t.checked;}
+      else if(k==='photo'&&t.files&&t.files[0])bimFacLoadPhoto(t.files[0]);
+    });
+  }
 
 
   /* ================= __acad3dV218: Streaming: OGC 3D Tiles, the pure part =================
@@ -81560,6 +81910,7 @@ function bimRptPlan(families) {
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
     'bim:gpucheck':ric('<path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'),   /* __acad3dV219 */
     'bim:formfind':ric('<path d="M3 6c3 9 15 9 18 0"/><path d="M3 6h18M7.5 6v5.5M12 6v7M16.5 6v5.5"/>'),   /* __acad3dV246 */
+    'bim:facade':ric('<path d="M4 20V6l8-3 8 3v14z"/><path d="M8 10h3v3H8zM13 10h3v3h-3zM8 15h3v5H8z"/>'),   /* __acad3dV192 */
     'bim:field':ric('<circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><path d="M12 8l2 4-2 4-2-4z"/>'),   /* __acad3dV224 */
     'bim:drone':ric('<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11L5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/>'),   /* __acad3dV227 */
     'bim:water':ric('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M4 21c2-1 4-1 6 0s4 1 6 0 4-1 4-1"/>'),   /* __acad3dV220 */
@@ -81903,7 +82254,7 @@ function bimRptPlan(families) {
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
       {t:'Program',small:['bim:usage','bim:usages','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
-      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:field','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
+      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:field','bim:facade','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units','bim:gpucheck']},   /* __acad3dV219: GPU Check */
@@ -81987,7 +82338,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:field':'Field','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:field':'Field','bim:facade':'Facade Photo','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -85977,6 +86328,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
+    if(act==='bim:facade'){bimFacOpen();return;}   /* __acad3dV192 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
@@ -87590,6 +87942,7 @@ function hubCraftToolRun(tab,tid){
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
     field:function(){bimFldCommand();},   /* __acad3dV224 */
+    facade:function(){bimFacCommand();},   /* __acad3dV192 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */
@@ -91210,6 +91563,23 @@ function bimSdkSnapshot(state, fields) {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV192: Facade, for the suites */
+  window.__a3dFacTex=function(id){var o=objById(id);return o&&o.facade?o.facade.tex:null;};
+  window.__a3dFac={
+    open:function(){return bimFacOpen();},
+    close:function(){bimFacClose();return true;},
+    faces:function(id){var o=objById(id);return o?JSON.parse(JSON.stringify(bimFacFaces(o))):null;},
+    face:function(k){return bimFacPickFace(k);},
+    photo:function(u){return bimFacSetPhoto(u);},
+    click:function(kind,p){return bimFacClick(kind,p);},
+    check:function(on){A3D_FAC.check=!!on;return true;},
+    res:function(){return A3D_FAC.res?{error:A3D_FAC.res.error||null,rms:A3D_FAC.res.rms,checks:A3D_FAC.res.checks,measurable:A3D_FAC.res.measurable,why:A3D_FAC.res.why}:null;},
+    rectify:function(){return bimFacRectify();},
+    remove:function(){return bimFacRemove();},
+    saved:function(id){var r=bimProjectRecord(),o=r.objs.filter(function(x){return x.id===id;})[0];return o&&o.facade?{rms:o.facade.rms,checks:o.facade.checks,measurable:o.facade.measurable,tex:o.facade.tex.slice(0,23),photo:!!o.facade.photo,pairs:o.facade.pairs.length}:null;},
+    items:function(){var a=[];bimFacItems(a);return a.map(function(x){return x.key;});},
+    rv:function(){var P=bimRvPlan(false,null);return {on:A3D_RV.on,st:A3D_RV.st,drew:A3D_RV.drew,fac:P.items.filter(function(x){return x.facade;}).length};}
   };
   /* __acad3dV225: OpenBridge's palettes, for the suites */
   window.__a3dOb={

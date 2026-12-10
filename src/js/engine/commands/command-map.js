@@ -84,6 +84,7 @@ import { bimCtxFetch, bimCtxRemove } from '../map/surroundings-3d.js';
 import { bimLodCheck } from '../map/lod-solids.js';
 import { bimCityJsonExport, bimCityJsonPick } from '../map/cityjson.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimFacCommand } from '../map/facade-panel.js';
 import { bimWalkCommand } from '../walk/walk-mode.js';
 import { bimSetSnap, bimSyncSnapPill } from '../ui/shortcuts.js';
 import { bimGizmoCommand } from '../gizmo/gizmo-handles.js';
@@ -183,6 +184,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
     field:function(){bimFldCommand();},   /* __acad3dV224 */
+    facade:function(){bimFacCommand();},   /* __acad3dV192 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */

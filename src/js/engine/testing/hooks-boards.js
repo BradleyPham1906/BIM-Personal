@@ -40,6 +40,7 @@ import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimMeshBox } from '../render/gpu-batches.js';
+import { bimRvPlan } from '../render/rendered-scene.js';
 import { A3D_HT, bimHtBase, bimHtFeed, bimHtFocal, bimHtSettings, bimHtTracker } from '../xr/hand-track.js';
 import { A3D_HP, bimHpMovable, bimHpWhere } from '../xr/hand-physics.js';
 import { A3D_HI, bimHiScreen } from '../xr/hand-input.js';
@@ -48,6 +49,10 @@ import { A3D_RV } from '../render/rendered-view.js';
 import { A3D_HS, bimHsSetting, bimHsStart, bimHsStop } from '../render/headset-view.js';
 import { bimMapOrigin } from '../map/map-tiles.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimFacFaces, bimFacItems } from '../map/facade-tex.js';
+import {
+  A3D_FAC, bimFacClick, bimFacClose, bimFacOpen, bimFacPickFace, bimFacRectify, bimFacRemove, bimFacSetPhoto
+} from '../map/facade-panel.js';
 import { bimTilesSelect } from '../map/tiles3d.js';
 import {
   A3D_TIL, BIM_TIL, bimTilAdd, bimTilClose, bimTilOpen, bimTilRemove, bimTilSet
@@ -367,6 +372,23 @@ import {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV192: Facade, for the suites */
+  window.__a3dFacTex=function(id){var o=objById(id);return o&&o.facade?o.facade.tex:null;};
+  window.__a3dFac={
+    open:function(){return bimFacOpen();},
+    close:function(){bimFacClose();return true;},
+    faces:function(id){var o=objById(id);return o?JSON.parse(JSON.stringify(bimFacFaces(o))):null;},
+    face:function(k){return bimFacPickFace(k);},
+    photo:function(u){return bimFacSetPhoto(u);},
+    click:function(kind,p){return bimFacClick(kind,p);},
+    check:function(on){A3D_FAC.check=!!on;return true;},
+    res:function(){return A3D_FAC.res?{error:A3D_FAC.res.error||null,rms:A3D_FAC.res.rms,checks:A3D_FAC.res.checks,measurable:A3D_FAC.res.measurable,why:A3D_FAC.res.why}:null;},
+    rectify:function(){return bimFacRectify();},
+    remove:function(){return bimFacRemove();},
+    saved:function(id){var r=bimProjectRecord(),o=r.objs.filter(function(x){return x.id===id;})[0];return o&&o.facade?{rms:o.facade.rms,checks:o.facade.checks,measurable:o.facade.measurable,tex:o.facade.tex.slice(0,23),photo:!!o.facade.photo,pairs:o.facade.pairs.length}:null;},
+    items:function(){var a=[];bimFacItems(a);return a.map(function(x){return x.key;});},
+    rv:function(){var P=bimRvPlan(false,null);return {on:A3D_RV.on,st:A3D_RV.st,drew:A3D_RV.drew,fac:P.items.filter(function(x){return x.facade;}).length};}
   };
   /* __acad3dV225: OpenBridge's palettes, for the suites */
   window.__a3dOb={
