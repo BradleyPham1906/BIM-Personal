@@ -6,6 +6,7 @@ import { bimIntProgOf } from './interiors-model.js';
 import { bimPgCollapse, bimPgNodes, bimPgParamLinks, bimPgSettle, bimPgTick } from './program-graph.js';
 import { bimPgCsv, bimPgCsvItems, bimPgSvg } from './program-io.js';
 import { bimGlHtml, bimGlOverlay } from './program-lab-panel.js';
+import { bimLyDraw, bimLyHtml, bimLyWire } from './program-layout-panel.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { saveSoon } from '../core/objects-save.js';
 
@@ -254,9 +255,10 @@ import { saveSoon } from '../core/objects-save.js';
     if(!d){d=document.createElement('div');d.id='a3d-pg';d.className='a3d-fop a3d-pfm a3d-pg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Programme');document.body.appendChild(d);}
     bid=bimPgBid();B=bimEnsureBuildings();
     h='<div class="a3d-fop-h"><b>Programme</b><span>bubbles, matrix, links</span><button type="button" data-pgact="close">Close</button></div>'+
-      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters'],['lab','Graph Lab']].map(function(t){
+      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters'],['lab','Graph Lab'],['layout','Layout']].map(function(t){
         return '<button type="button" role="tab" aria-selected="'+(A3D_PG.tab===t[0])+'" class="'+(A3D_PG.tab===t[0]?'on':'')+'" data-pgact="tab:'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
-    if(A3D_PG.tab==='lab')h+='<canvas data-pgcv width="560" height="400"></canvas>'+bimGlHtml();   /* __acad3dV235: Graph Lab */
+    if(A3D_PG.tab==='layout')h+=bimLyHtml();   /* __acad3dV236: the Layout view */
+    else if(A3D_PG.tab==='lab')h+='<canvas data-pgcv width="560" height="400"></canvas>'+bimGlHtml();   /* __acad3dV235: Graph Lab */
     else if(A3D_PG.tab==='diagram')h+='<canvas data-pgcv width="560" height="400"></canvas>'+
       '<div class="a3d-pfm-sec"><button type="button" data-pgact="run">Arrange</button> <button type="button" data-pgact="keep">Keep layout</button> '+
       '<button type="button" data-pgact="closeall" aria-pressed="'+A3D_PG.close+'">'+(A3D_PG.close?'Open all':'Close all')+'</button> <button type="button" data-pgact="svg">SVG</button> '+
@@ -268,6 +270,7 @@ import { saveSoon } from '../core/objects-save.js';
     }
     d.innerHTML=h;
     if(A3D_PG.tab==='diagram'||A3D_PG.tab==='lab')bimPgDraw();
+    if(A3D_PG.tab==='layout'){bimLyWire();bimLyDraw();}
   }
   function bimPgOpen(){A3D_PG.open=true;bimPgWire();A3D_PG.sim=null;bimPgBuild();bimPgRender();bimPgRun(1);return true;}
   function bimPgClose(){A3D_PG.open=false;bimPgRender();}

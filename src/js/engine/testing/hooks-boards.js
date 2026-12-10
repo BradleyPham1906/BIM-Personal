@@ -30,6 +30,7 @@ import {
 import {
   A3D_GLAB, bimGlMeasure, bimGlPathAct, bimGlPaths, bimGlSetOpen, bimGlSuggest
 } from '../bim/program-lab-panel.js';
+import { A3D_PLY, bimLyDraw, bimLyPlace, bimLySetKey } from '../bim/program-layout-panel.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
 import { A3D_SIM } from '../analysis/simulation.js';
 import { bimResLayers } from '../analysis/results-layers.js';
@@ -412,6 +413,10 @@ import {
     showPath:function(i){A3D_GLAB.path=i;var D=bimPgPicture();return D.path?D.path.length:0;},
     open:function(bid,use,v){return bimGlSetOpen(bid,use,v);},
     marks:function(){var D=bimPgPicture();return {rings:D.nodes.filter(function(n){return n.ring;}).length,red:D.links.filter(function(l){return l.hl;}).length};},
+    layout:function(set){var k;A3D_PG.tab='layout';bimPgOpen();if(set)for(k in set)if(set.hasOwnProperty(k))bimLySetKey(A3D_PLY.plan.bid,k,set[k]);var p=A3D_PLY.plan;
+      return p.error?{error:p.error}:{bay:p.bay.bay,rooms:p.rects.map(function(r){return r.id;}),length:p.length,spare:p.bands.spare,score:p.score,entrance:p.entrance,stair:!!p.stair,problems:p.problems,noDoor:p.noDoor,corr:p.corr?{direct:p.corr.direct.length,spurs:p.corr.spurs.length,noAccess:p.corr.noAccess,edges:Object.keys(p.corr.edges).length}:null,drawn:bimLyDraw()};},   /* __acad3dV236 */
+    place:function(){return bimLyPlace(A3D_PLY.plan.bid);},
+    rooms:function(){return A3D.objs.filter(function(o){return o.t==='room'&&o.gen&&o.gen.g.indexOf('layout-')===0;}).map(function(o){return {id:o.id,name:o.name,area:o.area,pts:o.pts};});},
     model:function(){var M=bimPgModel();return {items:M.items.length,rels:M.rels.map(function(r){return {a:r.a,b:r.b,strength:r.strength,status:r.status};})};}
   };
   /* __acad3dV221: Wind, for the suites */

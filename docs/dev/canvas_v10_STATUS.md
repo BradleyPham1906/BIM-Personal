@@ -17623,3 +17623,19 @@ Claude built WO-01 to WO-11 (the gate not used).
 - WO-01 to WO-09 (`bim/program-graph-lab.js`): edges by strength, Tarjan's articulation points and bridges with the rooms on each side, hub scores, depth from the centre of the largest part, deterministic Louvain with a resolution (communities split into connected parts), path coverage, the walk-through guess from a name, principal axes, and a path suggested breadth first. Their tests moved to `tests/unit/program-graph-lab.test.mjs`.
 - WO-10 (`bim/program-lab-panel.js`): the Graph Lab tab of the Programme panel. The measures are drawn on V234's diagram (rings, red bridges, colour by clusters, hub, depth or group, the path shown in orange). Paths are saved in the first building's `progGraph.paths`; walk-through settings are saved in the programme items' `open`; both are undoable. The state is `A3D_GLAB`, renamed from A3D_GL, which the WebGL renderer already uses.
 - Tests: `tests/unit/program-lab-panel.test.mjs`; browser check `tests/e2e/bim_phase235_graphlab_check.mjs` 18/18 on two triangles joined by one link: two clusters, 2 articulation rooms, 1 bridge (3 | 3), hub 9, mean depth 1.4. The check also covers the resolution, a six-room path, coverage 4 of 6, approval, walk-through settings and undo.
+
+## V236 closed (2026-12-10): schematic space planning, the Layout view
+
+Claude built WO-09 and WO-10 on Cline's audited WO-01 to WO-08 (`bim/program-layout.js`; the gate not used).
+- WO-09 (`bim/program-layout-panel.js`): the Layout tab of the Programme panel.
+  - Copies expanded, the bay width by the least area error, small rooms clustered, units in the diagram's order, growth bays.
+  - Two bands either side of a typed corridor; the wall graph gains edges across the corridor floor, so legs and the stair
+    reach both bands.
+  - Graph Lab's paths routed into corridors; the stair at the corridor point least far from every room with a door; the
+    entrance by name or by betweenness (Brandes); the scorecard and its problems.
+  - Place in the model: rooms keyed by V228's generated-element keys (`layout-<building>`), updated in place on a re-run,
+    one undo per Place. Settings in the building's `progGraph.layout`. Hook `__a3dPg.layout/place/rooms`.
+  - Its state is `A3D_PLY` (the layers panel already has `A3D_LY`).
+- Tests: `tests/unit/program-layout.test.mjs` (moved), `tests/unit/program-layout-panel.test.mjs`; browser check
+  `tests/e2e/bim_phase236_layout_check.mjs` 14/14; V234's 24/24 and V235's 18/18 still pass. npm test 991/991.
+- Left open: adjacency order with swaps (method B), registry corridor widths, doors as elements, spurs to rooms behind others.

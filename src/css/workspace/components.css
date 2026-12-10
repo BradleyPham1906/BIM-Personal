@@ -253,6 +253,8 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-gl-p{border-top:1px solid #2a3038;padding:4px 0;font-size:12px}
 .a3d-gl-p.on{background:rgba(230,120,20,0.12)}
 .a3d-gl-w{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}
+.a3d-ly-s{font-size:12px;line-height:1.5;margin:6px 0}
+.a3d-ly-p{font-size:12px;color:#ffcc33;margin:4px 0 4px 18px;padding:0}
 .a3d-pg-file input{max-width:180px}
 .a3d-pg input,.a3d-pg select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
 .a3d-wind input{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
