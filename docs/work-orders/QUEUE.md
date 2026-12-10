@@ -9,11 +9,10 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (3 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192 and v221 closed, v191, v217 and v226 parked 2026-12-10)
+## Ready for Cline, in order (2 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221 and v234 closed (its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
-| v234 | The programme graph engine: bubble diagram, matrix, links from parameters | WO-01 to WO-07 (7) | `v234/TASKS.md` | `v234/v234.test.mjs` |
 | v235 | Graph analysis and user paths | WO-01 to WO-09 (9) | `v235/TASKS.md` | `v235/v235.test.mjs` |
 | v236 | The layout view: bay grid, corridors from paths, scorecard | WO-01 to WO-08 (8) | `v236/TASKS.md` | `v236/v236.test.mjs` |
 | v277a | The math core, layer 1: vectors, rotations (quaternions [x, y, z, w]), Mandel tensors, Jacobi principal values, orthotropic timber (the owner, 2026-11-24: all as recommended, `research-tensors-rotations.md`) | WO-01 to WO-19 (19), in order | `v277a/TASKS.md` | `v277a/v277a.test.mjs` |

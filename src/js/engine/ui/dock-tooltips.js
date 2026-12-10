@@ -10,6 +10,7 @@ import { bimAlignmentCommand, openTrueNorthDlg } from '../site/alignment-profile
 import { bimIsoStart } from '../bim/interiors-views-model.js';
 import { bimFopOpen } from '../bim/facade-openings-ui.js';
 import { bimPfmOpen } from '../bim/proforma-panel.js';
+import { bimPgOpen } from '../bim/program-panel.js';
 import {
   startAngularDimTool, startDimTool, startLeaderTool, startRadialDimTool, startTextTool
 } from '../annotation/dimensions.js';
@@ -227,7 +228,8 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:facadegen'){bimFgOpen();return;}   /* __acad3dV229 */
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
-    if(act==='bim:wind'){bimWindOpen();return;}                     /* __acad3dV221 */
+    if(act==='bim:wind'){bimWindOpen();return;}
+    if(act==='bim:bubbles'){bimPgOpen();return;}                    /* __acad3dV234 */                     /* __acad3dV221 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
     if(act==='bim:facade'){bimFacOpen();return;}   /* __acad3dV192 */

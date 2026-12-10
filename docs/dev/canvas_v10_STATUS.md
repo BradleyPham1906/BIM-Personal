@@ -17586,3 +17586,33 @@ Claude built WO-01 to WO-07 (the gate not used; the owner, 2026-12-10: "Try to h
 - WO-06 (`analysis/wind-panel.js`): BimCraft's `addons/roomair/lib/lbm3d.js` (edition 0.13.0) run unchanged in a module worker made at run time, which imports it by its address; over http(s) only (a file:// copy says so). Uniform inlet, ground and buildings as walls, top held at the free wind, periodic sides, outlet downwind. Margins 5/15/5/5 H: the work order's, commonly given for COST 732, its text not read here. uLat 0.1, tauMin 0.52, Cs 0.1: BimCraft's room-air DEFAULTS. Buildings are convex plan outlines of their meshes on flat ground; terrain is not cells yet. Two flow-throughs, live layers every 10 steps, Stop, Clear, "From the live weather" (the rendered view's weather). The plane at 1.5 m drawn over the plan with "Qualitative: not a design wind or a comfort assessment"; a row in Analyze, Climate; ribbon Site, Wind; command WIND; hook `__a3dWind`. Results are not saved.
 - Tests: `tests/unit/wind-panel.test.mjs` (hull, targets, set-up, colour; lbm3d.js flagged as the worker flags it stays finite and slows the wake below 0.6 of the free wind). Browser check `tests/e2e/bim_phase221_wind_check.mjs` 13/13: a 12 x 6 m wall across a west wind, 6600 cells, 165 steps in the worker, 1.41 to 5.00 m/s at 1.5 m, 660 cells drawn, Analyze lists the row, Stop and Clear work, no console errors.
 - Open: the margins in COST 732's own text; terrain as cells; an atmospheric boundary-layer inlet; a published benchmark (a cube in a channel) before the label can change.
+
+## V234 closed (2026-12-10, the core): the Programme workspace on the programme graph engine
+
+Claude built WO-01 to WO-09 (the gate not used).
+- WO-01 to WO-07 (`bim/program-graph.js`): nodes from the programme (copies, area to radius, the phyllotaxis start), Gower's weighted similarity, links from parameters (top k above a floor, then a maximum spanning tree), building-level links, containment in a polygon, the force tick (d3-force's model in ES5: links, charge, the pull to the building, collision, pins, containment) and settle. Their tests moved to `tests/unit/program-graph.test.mjs`.
+- WO-08 (`bim/program-panel.js`, `bim/program-io.js`): BUBBLES, the Programme panel.
+  - Diagram:
+    - every building's programme as bubbles in their buildings' circles (a use's Building field groups it; an unknown name makes a circle of its own)
+    - the simulation on animation frames
+    - drag to pin, double-click to unpin
+    - Keep layout: positions and pins saved in each building's `progGraph`, so they are saved with the project and undone
+    - Close all draws the links between buildings with their counts
+    - bubbles coloured by group
+  - Matrix: strength 1 to 3 per pair, written live to the programme's relations.
+  - Links: weights per parameter; Suggest writes the suggested links; Approve and Reject decide them one by one.
+  - CSV: RFC 4180, named columns, extra numeric columns as parameters.
+  - Export: SVG.
+  - Ribbon: Massing & Site, Program, Bubble Diagram.
+  - Hook: `__a3dPg`.
+- Tests: `tests/unit/program-io.test.mjs` (CSV and SVG); browser check `tests/e2e/bim_phase234_programme_check.mjs` 24/24.
+  - The check reads a five-use sheet: seven bubbles, two in the Annex.
+  - The simulation settles with no bubble mostly over another.
+  - It checks matrix edits, Close all (one link between buildings), two suggestions and an approval, a drag-pin, Keep layout in the record, undo and the SVG.
+- Left open (v234/TASKS.md WO-08):
+  - radar charts and the program map
+  - Manage Elements, merge copies, levels
+  - editable building polygons with grid, snap and areas
+  - display modes and underlays
+  - PDF and DXF export
+  - the .xlsx reader and the pattern library

@@ -1,15 +1,13 @@
 /* V234's work-order tests (docs/work-orders/v234/SPEC.md, WO-01 to WO-07): the pure functions of
-   src/js/engine/bim/program-graph.js. Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v234/v234.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v234/v234.test.mjs
-   A function not built yet fails its own cases and no others. The file is read as text. */
+   src/js/engine/bim/program-graph.js. Moved here from docs/work-orders/v234/ when WO-08 closed the phase;
+   `npm test` runs them. The file is read as text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimPgNodes', 'bimPgGower', 'bimPgParamLinks', 'bimPgCollapse', 'bimPgContain', 'bimPgTick', 'bimPgSettle'];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/bim/program-graph.js'), 'utf8');
