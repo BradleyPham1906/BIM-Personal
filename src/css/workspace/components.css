@@ -204,3 +204,14 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-fop-list button{min-height:24px;padding:1px 6px;margin-left:6px}
 .a3d-fop-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .a3d-fop-bar input{width:60px;background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:2px 4px}
+/* __acad3dV214: the pro forma */
+.a3d-pfm-sec{margin:8px 0 4px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.a3d-pfm-scroll{overflow-x:auto}
+.a3d-pfm-t{border-collapse:collapse;font-size:12px}
+.a3d-pfm-t th{text-align:left;color:#9aa4ae;font-weight:400;padding:2px 4px}
+.a3d-pfm-t td{padding:2px 4px;white-space:nowrap}
+.a3d-pfm-t td.n{text-align:right}
+.a3d-pfm input,.a3d-pfm select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
+.a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
+.a3d-pfm-r dt{color:#9aa4ae}
+.a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}

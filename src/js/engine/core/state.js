@@ -1,4 +1,5 @@
 import { bimHistValid } from '../history/element-history.js';
+import { bimPfmClean } from '../bim/proforma-panel.js';
 import { bimDimStyleValid, bimTextStyleValid } from '../annotation/dim-tools.js';
 import { bimApplyUnitState } from '../properties/palette.js';
 import { bimResValid, setA3D_RES_IMG } from '../analysis/results-layers.js';
@@ -74,7 +75,8 @@ import { bimWfClean } from '../workflow/wf-store.js';
       A3D.bimModel=(st&&bimBldValid(st.bimModel))?st.bimModel:null;   /* __acad3dV311: the building's IFC */
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
-      A3D.splats=bimSplatClean(st&&st.splats);   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
+      A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}
       if(st&&st.counts){A3D.counts=st.counts;}

@@ -1485,6 +1485,17 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-fop-list button{min-height:24px;padding:1px 6px;margin-left:6px}
 .a3d-fop-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .a3d-fop-bar input{width:60px;background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:2px 4px}
+/* __acad3dV214: the pro forma */
+.a3d-pfm-sec{margin:8px 0 4px;font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.a3d-pfm-scroll{overflow-x:auto}
+.a3d-pfm-t{border-collapse:collapse;font-size:12px}
+.a3d-pfm-t th{text-align:left;color:#9aa4ae;font-weight:400;padding:2px 4px}
+.a3d-pfm-t td{padding:2px 4px;white-space:nowrap}
+.a3d-pfm-t td.n{text-align:right}
+.a3d-pfm input,.a3d-pfm select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
+.a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
+.a3d-pfm-r dt{color:#9aa4ae}
+.a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 /* __acad3dV203: Walk's bar, hint and joystick on the view (walk/walk-controls.js). Shown only while walking. */
 .a3d-walkbar,.a3d-walkhint,.a3d-walkjoy{display:none}
 .a3d-walking .a3d-walkbar{display:flex;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;gap:6px;
@@ -6341,7 +6352,8 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       A3D.bimModel=(st&&bimBldValid(st.bimModel))?st.bimModel:null;   /* __acad3dV311: the building's IFC */
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
-      A3D.splats=bimSplatClean(st&&st.splats);   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
+      A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}
       if(st&&st.counts){A3D.counts=st.counts;}
@@ -7014,7 +7026,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -7054,6 +7066,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     if(st.sheet&&typeof st.sheet==='object')A3D.sheet=st.sheet;   /* __acad3dV269 */
     A3D.bimModel=bimBldValid(st.bimModel)?st.bimModel:null;   /* __acad3dV311: the building as it was (its solids are in objs) */
     if(Array.isArray(st.splats))A3D.splats=bimSplatClean(st.splats);   /* __acad3dV205; a version from History has none, and keeps today's */
+    if(st.hasOwnProperty('proforma'))A3D.proforma=bimPfmClean(st.proforma);   /* __acad3dV214 */
     bimEnsureTypes();
     bimEnsureBuildings();
     A3D.sel=null;A3D.sel2=null;A3D.meshes={};
@@ -15785,6 +15798,133 @@ function bimIsoWindows(p, windows, segs, samples) {
         var v=+ev.target.value;
         if(isFinite(v)&&v>=0&&v<=1)A3D_FOP.tol=v;else a3dToast('Tolerance is between 0 and 1 m');
       }
+    });
+  }
+  /* ================= __acad3dV214: the Pro forma panel (WO-05) =================
+     docs/work-orders/v214/SPEC.md. Program, Pro forma: income lines (each a usage's measured area, NSA or GFA, from
+     V131's usages, or a fixed quantity; a rate, periods a year, vacancy), operating costs, cost items and a cap rate;
+     it shows gross and effective income, NOI, yield on cost, value at the cap rate, profit and margin on cost, worked
+     again whenever the model's areas change. Every rate is the owner's: none is shipped as market data. USD; unlevered
+     and stabilised, no financing or tax: a calculator, not a valuation. Saved with the project (A3D.proforma), each
+     change one undo. */
+  var A3D_PFM={open:false,wired:false};
+  function bimPfmNum(v,lo,hi){var x=+v;return typeof v!=='boolean'&&v!==''&&v!==null&&isFinite(x)&&x>=lo&&x<=hi?x:null;}
+  /* the stored pro forma, as saved, kept only where its shape is right */
+  function bimPfmClean(p){
+    var out={lines:[],opex:null,cap:null,costs:[]},i,l,c;
+    if(!p||typeof p!=='object')return out;
+    if(Array.isArray(p.lines))for(i=0;i<p.lines.length&&out.lines.length<100;i++){
+      l=p.lines[i];if(!l||typeof l!=='object')continue;
+      out.lines.push({name:typeof l.name==='string'?l.name.slice(0,80):'',usage:typeof l.usage==='string'?l.usage.slice(0,60):'',
+        basis:l.basis==='GFA'?'GFA':'NSA',qty:bimPfmNum(l.qty,0,1e9),rate:bimPfmNum(l.rate,-1e9,1e9),periods:bimPfmNum(l.periods,0,366),vacancy:bimPfmNum(l.vacancy,0,0.99)});
+    }
+    if(Array.isArray(p.costs))for(i=0;i<p.costs.length&&out.costs.length<100;i++){
+      c=p.costs[i];if(!c||typeof c!=='object')continue;
+      out.costs.push({name:typeof c.name==='string'?c.name.slice(0,80):'',amount:bimPfmNum(c.amount,-1e12,1e12)});
+    }
+    out.opex=bimPfmNum(p.opex,0,1e12);out.cap=bimPfmNum(p.cap,0,1);
+    return out;
+  }
+  function bimPfmData(){if(!A3D.proforma||!Array.isArray(A3D.proforma.lines))A3D.proforma=bimPfmClean(A3D.proforma);return A3D.proforma;}
+  /* a line's quantity: its usage's measured area when it has one, else what was typed */
+  function bimPfmQty(l,S){
+    var i;
+    if(!l.usage)return l.qty;
+    for(i=0;i<S.rows.length;i++)if(S.rows[i].usage===l.usage)return l.basis==='GFA'?S.rows[i].GFA:S.rows[i].NSA;
+    return 0;
+  }
+  /* everything the panel shows, worked out now */
+  function bimPfmWork(){
+    var P=bimPfmData(),S,lines,T,cost,M;
+    try{S=bimUsageSummary(null);}catch(eU){console.warn('[BIM] Pro forma: the usages could not be measured',eU);S={rows:[]};}
+    lines=P.lines.map(function(l){return {name:l.name,qty:bimPfmQty(l,S),rate:l.rate,periods:l.periods,vacancy:l.vacancy};});
+    T=bimPfmTotals(lines,P.opex);cost=bimPfmCost(P.costs);M=bimPfmMetrics(T.noi,cost,P.cap);
+    return {lines:lines.map(bimPfmLine).map(function(r,i){r.qty=lines[i].qty;return r;}),totals:T,cost:cost,metrics:M};
+  }
+  function bimPfmMoney(v){if(v===null||!isFinite(v))return 'Not available';var s=Math.round(Math.abs(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return (v<0?'-':'')+'$'+s;}
+  function bimPfmPct(v){return v===null||!isFinite(v)?'Not available':(v*100).toFixed(2)+'%';}
+  function bimPfmIn(k,v,w,ph){return '<input data-pfm="'+k+'" value="'+(v===null||v===undefined?'':bimEsc(String(v)))+'"'+(ph?' placeholder="'+ph+'"':'')+' style="width:'+(w||70)+'px" inputmode="decimal">';}
+  function bimPfmRender(){
+    var d=document.getElementById('a3d-pfm'),P=bimPfmData(),W=bimPfmWork(),U=bimUsages(),h,i,l;
+    if(!A3D_PFM.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-pfm';d.className='a3d-fop a3d-pfm';d.setAttribute('role','dialog');d.setAttribute('aria-label','Pro forma');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>Pro forma</b><span>USD, a year, unlevered: a calculator, not a valuation</span><button type="button" data-pfmact="close">Close</button></div>'+
+      '<div class="a3d-pfm-sec">Income <button type="button" data-pfmact="addline">+ Line</button></div><div class="a3d-pfm-scroll"><table class="a3d-pfm-t"><tr><th>Name</th><th>Area of usage</th><th>Quantity</th><th>Rate</th><th>Periods</th><th>Vacancy</th><th>Effective</th><th></th></tr>';
+    for(i=0;i<P.lines.length;i++){
+      l=P.lines[i];
+      h+='<tr><td>'+bimPfmIn('lines.'+i+'.name',l.name,110,'Rent')+'</td><td><select data-pfm="lines.'+i+'.usage"><option value="">Typed quantity</option>'+
+        U.map(function(u){return '<option value="'+bimEsc(u.id)+'"'+(u.id===l.usage?' selected':'')+'>'+bimEsc(u.name)+'</option>';}).join('')+'</select>'+
+        (l.usage?' <select data-pfm="lines.'+i+'.basis"><option'+(l.basis==='NSA'?' selected':'')+'>NSA</option><option'+(l.basis==='GFA'?' selected':'')+'>GFA</option></select>':'')+'</td>'+
+        '<td>'+(l.usage?'<span data-pfmqty="'+i+'">'+(W.lines[i].qty||0).toFixed(1)+' m²</span>':bimPfmIn('lines.'+i+'.qty',l.qty,70))+'</td>'+
+        '<td>'+bimPfmIn('lines.'+i+'.rate',l.rate,70)+'</td><td>'+bimPfmIn('lines.'+i+'.periods',l.periods,44,'1')+'</td><td>'+bimPfmIn('lines.'+i+'.vacancy',l.vacancy,50,'0')+'</td>'+
+        '<td class="n">'+bimPfmMoney(W.lines[i].effective)+'</td><td><button type="button" data-pfmdel="lines.'+i+'" aria-label="Remove line '+(i+1)+'">Remove</button></td></tr>';
+    }
+    h+='</table></div><div class="a3d-pfm-sec">Operating costs a year '+bimPfmIn('opex',P.opex,100,'0')+'</div>'+
+      '<div class="a3d-pfm-sec">Costs <button type="button" data-pfmact="addcost">+ Item</button></div><table class="a3d-pfm-t">';
+    for(i=0;i<P.costs.length;i++)h+='<tr><td>'+bimPfmIn('costs.'+i+'.name',P.costs[i].name,160,'Construction')+'</td><td>'+bimPfmIn('costs.'+i+'.amount',P.costs[i].amount,110)+'</td><td><button type="button" data-pfmdel="costs.'+i+'" aria-label="Remove cost '+(i+1)+'">Remove</button></td></tr>';
+    h+='</table><div class="a3d-pfm-sec">Cap rate '+bimPfmIn('cap',P.cap,60,'0.06')+' (a fraction: 0.06 is 6%)</div>'+
+      '<dl class="a3d-pfm-r" data-pfmres="1">'+
+      '<dt>Gross income</dt><dd>'+bimPfmMoney(W.totals.gross)+'</dd><dt>Effective income</dt><dd>'+bimPfmMoney(W.totals.effective)+'</dd>'+
+      '<dt>Net operating income</dt><dd data-pfmnoi="1">'+bimPfmMoney(W.totals.noi)+'</dd><dt>Total cost</dt><dd>'+bimPfmMoney(W.cost)+'</dd>'+
+      '<dt>Yield on cost</dt><dd>'+bimPfmPct(W.metrics.yieldOnCost)+'</dd><dt>Value at the cap rate</dt><dd>'+bimPfmMoney(W.metrics.value)+'</dd>'+
+      '<dt>Profit</dt><dd>'+bimPfmMoney(W.metrics.profit)+'</dd><dt>Margin on cost</dt><dd>'+bimPfmPct(W.metrics.marginOnCost)+'</dd></dl>'+
+      '<div class="a3d-fop-note">Areas are the usages\' measured NSA or GFA (V131), worked again as the model changes. Every rate is yours.</div>';
+    d.innerHTML=h;
+  }
+  function bimPfmOpen(){A3D_PFM.open=true;bimPfmWire();bimPfmRender();return true;}
+  function bimPfmClose(){A3D_PFM.open=false;bimPfmRender();}
+  /* one field set: "lines.0.rate", "opex", ... ; one undo */
+  function bimPfmSet(path,v){
+    var P=bimPfmData(),k=String(path).split('.'),T,f,c;
+    if(k.length===3){T=P[k[0]];if(!T||!T[+k[1]])return false;f=k[2];}
+    else if(k.length===1&&(k[0]==='opex'||k[0]==='cap')){T=null;f=k[0];}
+    else return false;
+    c=JSON.parse(JSON.stringify(P));
+    if(T)c[k[0]][+k[1]][f]=v;else c[f]=v;
+    c=bimPfmClean(c);
+    pushUndo();A3D.proforma=c;saveSoon();bimPfmRender();
+    return true;
+  }
+  function bimPfmAdd(kind){
+    var P=bimPfmData();
+    pushUndo();
+    if(kind==='line')P.lines.push({name:'',usage:'',basis:'NSA',qty:null,rate:null,periods:12,vacancy:0.05});
+    else P.costs.push({name:'',amount:null});
+    saveSoon();bimPfmRender();
+    return true;
+  }
+  function bimPfmDel(path){
+    var P=bimPfmData(),k=String(path).split('.');
+    if(!P[k[0]]||!P[k[0]][+k[1]])return false;
+    pushUndo();P[k[0]].splice(+k[1],1);saveSoon();bimPfmRender();
+    return true;
+  }
+  /* the model changed: the open panel works again (paint calls this) */
+  function bimPfmTick(){
+    if(!A3D_PFM.open)return;
+    var key=A3D_REV+'|'+JSON.stringify(A3D.proforma||null);
+    if(key===A3D_PFM.key)return;
+    A3D_PFM.key=key;
+    var a=document.activeElement;
+    if(a&&a.closest&&a.closest('#a3d-pfm'))return;   /* never while a field is being typed in */
+    bimPfmRender();
+  }
+  function bimPfmWire(){
+    if(A3D_PFM.wired)return;
+    A3D_PFM.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-pfm [data-pfmact],#a3d-pfm [data-pfmdel]'):null,a;
+      if(!b)return;
+      if(b.hasAttribute('data-pfmdel')){bimPfmDel(b.getAttribute('data-pfmdel'));return;}
+      a=b.getAttribute('data-pfmact');
+      if(a==='close')bimPfmClose();else if(a==='addline')bimPfmAdd('line');else if(a==='addcost')bimPfmAdd('cost');
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,k=t&&t.getAttribute?t.getAttribute('data-pfm'):null,v;
+      if(!k||!t.closest('#a3d-pfm'))return;
+      v=t.value;
+      if(!/\.(name|usage|basis)$/.test(k)){v=v.replace(/[$,\s%]/g,'');v=v===''?null:+v;if(v!==null&&!isFinite(v)){a3dToast('Not a number: '+t.value);bimPfmRender();return;}}
+      bimPfmSet(k,v);
     });
   }
 
@@ -53919,6 +54059,7 @@ function bimWtrCaustic(oldA, newA) {
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
+    if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
@@ -61153,7 +61294,7 @@ function bimPfmMetrics(noi, cost, cap) {
     profit = value - cost;
   }
   var marginOnCost = null;
-  if (profit !== null) {
+  if (profit !== null && cost > 0) {
     marginOnCost = profit / cost;
   }
   return { yieldOnCost: yieldOnCost, value: value, profit: profit, marginOnCost: marginOnCost };
@@ -66091,7 +66232,7 @@ function bimPfmMetrics(noi, cost, cap) {
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
   function bimProjectRecord(){
-    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[]};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
+    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
   }
   /* __acad3dV115: a save that failed went into an empty catch, so a full browser store lost every
      later edit without a word. It says so now -- once per run of failures, not once per edit. */
@@ -78487,6 +78628,7 @@ function bimRptPlan(families) {
     exportgeojson:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><circle cx="12" cy="15" r="3.6"/><path d="M8.4 15h7.2M12 11.4c1.2 1.2 1.2 6 0 7.2"/>'),
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
+    'bim:proforma':ric('<path d="M4 20V4h16v16z"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'),   /* __acad3dV214 */
     'bim:facadeopenings':ric('<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="4" height="5"/><rect x="14" y="7" width="4" height="5"/><path d="M10 20v-5h4v5"/>'),   /* __acad3dV193 */
     'bim:sightlines':ric('<circle cx="7" cy="12" r="2"/><path d="M9 11l11-6M9 13l11 6M20 5v14"/>'),   /* __acad3dV182 */
     'bim:usage':ric('<rect x="5" y="4" width="14" height="5" rx="1"/><rect x="5" y="10" width="14" height="5" rx="1"/><rect x="5" y="16" width="14" height="4" rx="1"/><path d="M8 6.5h4M8 12.5h7"/>'),   /* __acad3dV131 */
@@ -78818,7 +78960,7 @@ function bimRptPlan(families) {
     ]},
     {id:'a3dmassing',name:'Massing & Site',panels:[
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
-      {t:'Program',small:['bim:usage','bim:usages']},   /* __acad3dV131 */
+      {t:'Program',small:['bim:usage','bim:usages','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
       {t:'Site',small:['bim:map','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
@@ -78903,7 +79045,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -82887,7 +83029,8 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:truenorth'){openTrueNorthDlg();return;}
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
-    if(act==='bim:facadeopenings'){bimFopOpen();return;}               /* __acad3dV193 */                  /* __acad3dV182 */
+    if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:proforma'){bimPfmOpen();return;}                      /* __acad3dV214 */               /* __acad3dV193 */                  /* __acad3dV182 */
     if(act==='bim:usage'){bimUsageCommand();return;}                    /* __acad3dV131 */
     if(act==='bim:usages'){bimUsageLibraryCommand();return;}
     if(act==='bim:map'){bimMapCommand();return;}                         /* __acad3dV132 */
@@ -87590,6 +87733,16 @@ function bimSdkSnapshot(state, fields) {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV214: the pro forma, for the suites */
+  window.__a3dPfm={
+    saved:function(){return JSON.stringify(bimProjectRecord().proforma||null);},
+    open:function(){return bimPfmOpen();},
+    close:function(){bimPfmClose();return true;},
+    add:function(k){return bimPfmAdd(k);},
+    set:function(p,v){return bimPfmSet(p,v);},
+    data:function(){return JSON.parse(JSON.stringify(bimPfmData()));},
+    work:function(){return JSON.parse(JSON.stringify(bimPfmWork()));}
   };
 }catch(e){
   window.__a3dErr=String(e&&e.message||e);

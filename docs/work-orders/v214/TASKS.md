@@ -58,12 +58,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Claude] Wiring into the app
+## [x] WO-05 [Claude] Wiring into the app
 
 Claude's: the interface on phone, tablet and desktop, saving with the project and undo; the test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-09: wired, 2026-12-10
+
 ---
 
-## [ ] WO-06 [Claude] The records
+## [x] WO-06 [Claude] The records
 
 PIPELINE row 214, Notion.
+
+Done 2026-12-09: records, 2026-12-10

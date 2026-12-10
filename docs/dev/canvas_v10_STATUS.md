@@ -17389,6 +17389,13 @@ V323 8 of 8, `npm test` 552 of 552.
 - Checks: `npm test` 745 of 745 (`generators.test.mjs` moved from the work order, `massing.test.mjs` new);
   `tests/e2e/bim_phase213_massing_check.mjs` 13 of 13.
 
+
+## V214 closed (2026-12-10): the Pro forma panel
+
+- Audit of WO-01 to WO-04 (`bim/proforma.js`): sound; one fix, margin on cost is reported only when the cost is above zero.
+- WO-05: `bim/proforma-panel.js`, a Pro forma panel on the Program ribbon panel. Income lines seeded from the model's usage areas (or a count, or a lump sum), operating costs, a cap rate and cost lines; NOI, yield on cost, value at the cap rate and margin worked live. Kept in the project record, the snapshot and undo (`A3D.proforma`). Hook `__a3dPfm`.
+- Tests: `tests/unit/proforma.test.mjs` (moved from the work order) and `proforma-panel.test.mjs`; browser check `tests/e2e/bim_phase214_proforma_check.mjs`, 14/14.
+
 ## Phase 351 (V351) - Takeoff follows the model, as a schedule does (2026-12-09)
 
 The owner, 2026-12-09: "if i draw something in BIM or update an item from BIM craft, the take off will update items

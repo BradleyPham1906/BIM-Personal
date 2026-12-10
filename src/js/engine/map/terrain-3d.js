@@ -13,6 +13,7 @@ import { drawGrids } from '../bim/grid-editing.js';
 import { BIM_LW_TO_PX, bimCanvasPatternFill, bimResolveGraphics } from '../bim/type-instance-params.js';
 import { bimClrDrawZones } from '../bim/interiors-clearance-model.js';
 import { bimIsoDraw } from '../bim/interiors-views-model.js';
+import { bimPfmTick } from '../bim/proforma-panel.js';
 import { drawRoomSchemeLegend } from '../bim/room-colour-fill.js';
 import { drawRoomTags } from '../bim/room-tags.js';
 import { drawDims, drawTextLabels } from '../annotation/dimensions.js';
@@ -405,6 +406,7 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
+    if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
