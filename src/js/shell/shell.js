@@ -82,6 +82,7 @@
     ['WALK',['WALKTHROUGH','FIRSTPERSON','WALKMODE'],'walk','Walk through the model as a person: walls stop you, stairs a code allows you climb; V third person, F fly, Esc to leave'],   /* __acad3dV203 */
     ['SHEETLAYOUT',['OPENASLAYOUT','SHEETTOLAYOUT'],'sheetlayout','Open the sheet on screen as a layout in the board editor: its viewports become map frames, it prints as one vector page'],   /* __acad3dV175c */
     ['RENDER',['RENDERED','REALISTIC','VISUALSTYLE','DAYLIGHT'],'render','The model rendered in daylight: materials, the sun and the sky, soft shadows; again for the shaded view'],   /* __acad3dV194 */
+    ['EXPLODEVIEW',['STOREYSAPART','EXPLODESTOREYS'],'explodeview','The storeys pulled apart upward so each floor can be seen; a slider sets how far. Display only: nothing moves'],   /* __acad3dV275 */
     ['HEADSET',['CARDBOARD','STEREO','VRVIEW'],'headset','The rendered view for a phone in a cardboard viewer: two eyes on the lenses, turned by the head; again to stop'],   /* __acad3dV274 */
     ['MERGE',['MERGEBRANCH'],'merge','Merge another branch into this one, element by element, with conflicts shown side by side'],
     ['COMPAREBRANCHES',['COMPAREOPTIONS','OPTIONS'],'comparebranches','Each branch\'s numbers side by side: walls, rooms, areas, cut and fill'],

@@ -112,6 +112,7 @@ import { bimAttedit, openAttdefDlg } from '../assets/block-attribs.js';
 import { openBcloseDlg, openBeditDlg } from '../assets/block-editor.js';
 import { openMaterialsDlg } from '../assets/material-browser.js';
 import { A3D_VIEW } from '../views/saved-views.js';
+import { bimXvCommand } from '../views/explode-view.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen, bimShowModel } from '../sheets/present.js';
 import { bimPrintSheet, bimSetModelSpace, bimSetPaperSpace } from '../sheets/viewports.js';
@@ -178,6 +179,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     graphics:function(){bimGraphicsCommand();},   /* __acad3dV153 */
     render:function(){bimRvCommand();},   /* __acad3dV194 */
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
+    explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */
     benchmark:function(){bimBenchmark();},   /* __acad3dV155 */

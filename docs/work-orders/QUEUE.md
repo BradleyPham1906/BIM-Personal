@@ -9,7 +9,7 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (44 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248 and v274 closed, v191, v217 and v226 parked 2026-12-10)
+## Ready for Cline, in order (38 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274 and v275 closed, v191, v217 and v226 parked 2026-12-10)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
@@ -21,7 +21,6 @@ sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen d
 | v236 | The layout view: bay grid, corridors from paths, scorecard | WO-01 to WO-08 (8) | `v236/TASKS.md` | `v236/v236.test.mjs` |
 | v277a | The math core, layer 1: vectors, rotations (quaternions [x, y, z, w]), Mandel tensors, Jacobi principal values, orthotropic timber (the owner, 2026-11-24: all as recommended, `research-tensors-rotations.md`) | WO-01 to WO-19 (19), in order | `v277a/TASKS.md` | `v277a/v277a.test.mjs` |
 | v304 | Live weather, the pure part: WMO codes, fog from visibility, the WeatherState, blending, wetness, the Open-Meteo request, sampling, when to fetch, the fallback order (the owner, 2026-11-24: "do what best", `research-world-look.md`) | WO-01 to WO-12 (12), in order | `v304/TASKS.md` | `v304/v304.test.mjs` |
-| v275 | The Explode view: storeys pulled apart upward by one amount, display only (the owner's decisions E1, E2, 2026-11-23, `research-xr-interaction.md`) | WO-01 to WO-06 (6) | `v275/TASKS.md` | `v275/v275.test.mjs` |
 | v276 | The input layer and the simulated hand: MediaPipe's 21 points as WebXR's 25 joints, the One Euro filter, pinch, depth, palm facing, a capsule on every bone, two hands, the pointer (the owner's E4, 2026-11-23) | WO-01 to WO-08 (8) | `v276/TASKS.md` | `v276/v276.test.mjs` |
 | v221 | Wind around buildings, on BimCraft's lattice Boltzmann solver: the wind frame, the domain, the buildings as cells, the speeds read back (rescoped 2026-12-05: the solver is BimCraft's `lbm3d.js`, D3Q19; qualitative until a benchmark) | WO-01 to WO-05 (5) | `v221/TASKS.md` | `v221/v221.test.mjs` |
 

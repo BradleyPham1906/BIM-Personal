@@ -21,6 +21,7 @@ import { bimIsCline } from '../drawing/construction-lines.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from '../bim/region-regenerate.js';
 import { bimRelinkCopies, bimRelinkNote } from '../assets/blocks.js';
+import { bimXvPos } from '../views/explode-view.js';
 import { drag, refreshTree } from '../sheets/presentation-panel.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
@@ -47,7 +48,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       return o.pts.map(function(p){return toScreen(bimWorldPt(o,p,o.y),V,W,H);});
     var m=meshOf(o);
     if(!m)return [];
-    return m.v.map(function(v){return toScreen([v[0]+o.pos[0],v[1]+o.pos[1],v[2]+o.pos[2]],V,W,H);});
+    var op=bimXvPos(o);   /* __acad3dV275 */
+    return m.v.map(function(v){return toScreen([v[0]+op[0],v[1]+op[1],v[2]+op[2]],V,W,H);});
   }
   function bimApplyMarquee(x1,y1,x2,y2){
     var crossing=x1>x2;

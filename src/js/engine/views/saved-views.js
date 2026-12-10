@@ -11,6 +11,7 @@ import { VIEWS, bimAimPreset } from '../editing/modify-toolbox.js';
 import { bimEnterSection, bimExitSection, bimFlipSection } from './section-tool.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from '../bim/region-regenerate.js';
+import { bimXvHold, bimXvUiSync } from './explode-view.js';
 import { bimSheetById, bimSheetLabel } from '../sheets/sheets.js';
 import { bimCloseSheetView, bimOpenSheetView } from '../sheets/present.js';
 import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
@@ -28,7 +29,8 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
       name:name,
       cam:{yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz},
       flat:A3D.flat,viewLabel:A3D.view,levelId:A3D.activeLevel,levelFilter:!!A3D.levelFilter,
-      section:A3D.section?{p:A3D.section.p,dir:A3D.section.dir,keepSign:A3D.section.keepSign}:null
+      section:A3D.section?{p:A3D.section.p,dir:A3D.section.dir,keepSign:A3D.section.keepSign}:null,
+      explode:A3D.explode&&A3D.explode.on?{on:true,amount:A3D.explode.amount}:null   /* __acad3dV275 */
     };
   }
   function bimSaveCurrentView(){
@@ -36,7 +38,7 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
     if(name===null)return;
     name=String(name).trim();
     if(!name){a3dToast('View name cannot be empty');return;}
-    pushUndo();
+    bimXvHold(true);pushUndo();bimXvHold(false);   /* __acad3dV275: a view taken keeps the Explode view */
     var v=bimCaptureView(name);
     A3D.views.push(v);
     bimSetActiveView('saved',v.id,v);   /* __acad3dV119: the saved view is the one on screen, and named so */
@@ -62,6 +64,7 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
     A3D.view=v.viewLabel||'Custom';
     if(v.levelId)A3D.activeLevel=v.levelId;
     A3D.levelFilter=!!v.levelFilter;
+    A3D.explode=v.explode&&v.explode.on?{on:true,amount:Math.max(0,Math.min(1,+v.explode.amount||0))}:{on:false,amount:0};bimXvUiSync();   /* __acad3dV275 */
     if(el.flip){el.flip.textContent=A3D.flat?'3D':'2D';el.flip.setAttribute('title',A3D.flat?'Go to 3D (>)':'Go to 2D (>)');}
     if(el.root)el.root.classList.toggle('flat',A3D.flat);
     if(v.section){
