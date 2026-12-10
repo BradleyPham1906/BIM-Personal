@@ -1497,6 +1497,7 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-pfm-r dt{color:#9aa4ae}
 .a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .a3d-til-credit{position:fixed;right:8px;bottom:34px;z-index:9980;background:rgba(20,23,26,.72);color:#dfe4ea;font:11px/1.3 system-ui,sans-serif;padding:2px 6px;border-radius:3px;max-width:60vw;pointer-events:none}
+.a3d-til-credit.a3d-wtr-note{bottom:56px}   /* __acad3dV220: above the tiles' credit */
 .a3d-shr-log{max-height:160px;overflow:auto;font-size:11px;color:#c9d3dc;font-variant-numeric:tabular-nums}
 .a3d-shr-res{margin-left:6px;font-weight:600}
 .a3d-hub-msg{margin:6px 0;color:#c9d3dc;min-height:1.4em}
@@ -47673,6 +47674,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
     }
     bimSplatItems(items);   /* __acad3dV205: the splat captures shown (not in the box: the shadows follow the model) */
     if(view)bimTilesItems(items,view);   /* __acad3dV218: the 3D Tiles the camera needs (not in the box either) */
+    if(view)bimWtrItems(items,view);   /* __acad3dV220: the ponds' water */
     return {S:B,items:items,box:box,totalFaces:F.totalFaces,terrains:nt,edges:!!edges,map:M?M.drawn:0,looks:LK};
   }
   /* the arrays of one of the plan's parts, asked for only when the part is new or looks different */
@@ -47683,6 +47685,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
     if(it.terrain)return bimRvTerrainArrays(it);
     if(it.splat)return {sp:bimSplatArrays(it.splat)};   /* __acad3dV205 */
     if(it.tile)return bimTilBuild(it);   /* __acad3dV218 */
+    if(it.water)return bimWtrBuild(it);   /* __acad3dV220 */
     return null;
   }
   /* the view's camera as the picture takes it: camera to world (its right, up and back, then the eye) and the
@@ -48799,59 +48802,41 @@ function bimInPointerNext(state, ev, threshold) {
   // A down while not idle, and any other event, change nothing
   return {state: state, emit: []};
 }
-
-
   /* ================= __acad3dV220: Water and presentation rendering, the pure part =================
      docs/research/research-notion-later-water-presentation.md and docs/work-orders/v220/SPEC.md. A heightfield wave step,
-     a drop, Schlick's Fresnel, a caustic's brightness by area ratio. Each function is a work order, added below as it is
-     built; none uses another file's names. */
-function bimWtrStep(h, v, n, damp) {
-  var i, j, newV, mean, newH;
-  var newHArr = new Array(n * n).fill(0);
-  var newVArr = new Array(n * n).fill(0);
-  damp = damp <= 0 ? 0.995 : (damp > 1 ? 1 : damp);
-  for (i = 1; i < n - 1; i += 1) {
-    for (j = 1; j < n - 1; j += 1) {
-      mean = (h[(i - 1) * n + j] + h[(i + 1) * n + j] + h[i * n + (j - 1)] + h[i * n + (j + 1)]) / 4;
-      newV = v[i * n + j] + ((mean - h[i * n + j]) * 2) * damp;
-      newH = h[i * n + j] + newV;
-      newHArr[i * n + j] = newH;
-      newVArr[i * n + j] = newV;
+     a drop, Schlick's Fresnel, a caustic's brightness by area ratio. Each function is a work order; none uses another
+     file's names. Audited 2026-12-10: the boundary keeps its heights, damping multiplies the whole velocity, a drop
+     reaches every cell (x the column, y the row). */
+  function bimWtrStep(h,v,n,damp){
+    var N=n*n,nh=new Array(N),nv=new Array(N),i,j,k,mean;
+    if(!(damp>0&&damp<=1))damp=0.995;
+    for(k=0;k<N;k++)nv[k]=v[k];
+    for(j=1;j<n-1;j++)for(i=1;i<n-1;i++){
+      k=j*n+i;
+      mean=(h[k-1]+h[k+1]+h[k-n]+h[k+n])/4;
+      nv[k]=(v[k]+(mean-h[k])*2)*damp;
     }
+    for(k=0;k<N;k++)nh[k]=h[k]+nv[k];
+    return {h:nh,v:nv};
   }
-  // boundary unchanged
-  return { h: newHArr, v: newVArr };
-}
-
-function bimWtrDrop(h, n, x, y, r, s) {
-  var i, j, d, w, copyH, newH;
-  copyH = h && h.slice ? h.slice() : Array.from(h || []);
-  newH = new Array(n * n);
-  for (var k = 0; k < n * n; k += 1) newH[k] = 0;
-  for (i = 1; i < n - 1; i += 1) {
-    for (j = 1; j < n - 1; j += 1) {
-      d = Math.sqrt((i - x) * (i - x) + (j - y) * (j - y));
-      if (d / r < 1) {
-        w = 0.5 + Math.cos(Math.PI * (d / r)) / 2;
-        newH[i * n + j] = copyH[i * n + j] + s * w;
-      } else {
-        newH[i * n + j] = copyH[i * n + j];
-      }
+  function bimWtrDrop(h,n,x,y,r,s){
+    var out=[],i,j,k,d;
+    for(k=0;k<n*n;k++)out.push(h[k]);
+    if(!(r>0))return out;
+    for(j=0;j<n;j++)for(i=0;i<n;i++){
+      d=Math.sqrt((i-x)*(i-x)+(j-y)*(j-y))/r;
+      if(d<1)out[j*n+i]+=s*(0.5+Math.cos(Math.PI*d)/2);
     }
+    return out;
   }
-  // boundary unchanged
-  return newH;
-}
-
-function bimWtrSchlick(n1, n2, cosT) {
-  var f0 = ((n1 - n2) * (n1 - n2)) / ((n1 + n2) * (n1 + n2));
-  return f0 + (1 - f0) * Math.pow(1 - cosT, 5);
-}
-
-function bimWtrCaustic(oldA, newA) {
-  if (newA <= 0) return Infinity;
-  return oldA / newA;
-}
+  function bimWtrSchlick(n1,n2,cosT){
+    var f0=(n1-n2)/(n1+n2);f0*=f0;
+    return f0+(1-f0)*Math.pow(1-cosT,5);
+  }
+  function bimWtrCaustic(oldA,newA){
+    if(!(newA>0))return Infinity;
+    return oldA/newA;
+  }
 
   /* ================= __acad3dV194: the rendered view =================
      docs/research/research-rendered-view.md. A third way the 3D view is drawn, beside WebGPU and WebGL: the model in
@@ -54612,7 +54597,7 @@ function bimWtrCaustic(oldA, newA) {
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
-    if(!capMode&&!A3D_RV.on)bimTilCredit([]);   /* __acad3dV218: the tiles' credit goes with the rendered view */
+    if(!capMode&&!A3D_RV.on){bimTilCredit([]);bimWtrNote(false);}   /* __acad3dV218: the tiles' credit goes with the rendered view */
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
@@ -55192,6 +55177,136 @@ function bimTilesSelect(tile, eye, h, fov, maxSse, parentRefine) {
       if(!t||!t.closest||!t.closest('#a3d-til'))return;
       if(t.hasAttribute('data-tilon'))bimTilSet(t.getAttribute('data-tilon'),'on',t.checked);
       else if(t.hasAttribute('data-tiloff'))bimTilSet(t.getAttribute('data-tiloff'),'hOff',t.value);
+    });
+  }
+  /* ================= __acad3dV220 WO-05: water in the rendered view =================
+     docs/work-orders/v220/SPEC.md. The ponds Rain flow finds (A3D_SIM.rain: the cells its Priority-Flood fills) drawn as
+     see-through water at their filled level: each corner's colour the water's own toward the sky's by Schlick's Fresnel
+     for the angle the camera sees it at. A still surface first (the fallback, and what a test or a bad step falls back
+     to); a moving one as an option, a small heightfield (bimWtrStep, bimWtrDrop) tiled over the ponds and stepped while
+     the rendered view is open. A note on the picture says what the water is: a fill of the terrain's hollows, for
+     presentation, not a flood model. Caustics (bimWtrCaustic) are left for a later phase: the beds are under opaque
+     terrain. */
+  var BIM_WTR={n:24,damp:0.985,amp:0.04,lift:0.015,n1:1,n2:1.333,step:90,
+    water:[0.02,0.09,0.12],sky:[0.52,0.68,0.86]};
+  var A3D_WTR={on:false,anim:false,open:false,wired:false,field:null,tick:0,seed:1,timer:0,drawn:0};
+  /* the moving surface: a heightfield of n x n cells, a drop every few steps at a place the seed picks */
+  function bimWtrRand(){A3D_WTR.seed=(Math.imul(A3D_WTR.seed,1103515245)+12345)>>>0;return (A3D_WTR.seed>>>8)/16777216;}
+  function bimWtrFieldNew(){
+    var n=BIM_WTR.n,z=[],k;
+    for(k=0;k<n*n;k++)z.push(0);
+    A3D_WTR.seed=1;
+    return {h:bimWtrDrop(z,n,n/2,n/2,3,1),v:z.slice()};
+  }
+  function bimWtrAdvance(){
+    var F=A3D_WTR.field||(A3D_WTR.field=bimWtrFieldNew()),n=BIM_WTR.n,S,k;
+    S=bimWtrStep(F.h,F.v,n,BIM_WTR.damp);
+    for(k=0;k<S.h.length;k++)if(!isFinite(S.h[k])){A3D_WTR.field=null;return false;}   /* a bad step: back to still water */
+    A3D_WTR.tick++;
+    if(A3D_WTR.tick%6===0)S.h=bimWtrDrop(S.h,n,1+bimWtrRand()*(n-2),1+bimWtrRand()*(n-2),2+bimWtrRand()*2,0.6);
+    A3D_WTR.field={h:S.h,v:S.v};
+    return true;
+  }
+  /* a corner's wave height, in metres: the field tiled over the grid; 0 when still */
+  function bimWtrWave(i,j){
+    var F=A3D_WTR.anim?A3D_WTR.field:null,n=BIM_WTR.n;
+    if(!F)return 0;
+    return F.h[((j%n+n)%n)*n+((i%n+n)%n)]*BIM_WTR.amp;
+  }
+  /* the water's arrays: two triangles a pond cell, see-through, coloured by Fresnel for the eye */
+  function bimWtrArrays(R,eye){
+    var nx=R.nx,nz=R.nz,c=R.cell,K=[],k,i,j,q,p,m,pos,col,W=BIM_WTR,cr=[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]],x,y,z,dx,dy,dz,L,cs,f,a;
+    for(k=0;k<nx*nz;k++)if(R.pid[k]>0&&R.ok[k])K.push(k);
+    m=K.length*6;pos=new Float32Array(m*3);col=new Float32Array(m*4);p=0;
+    for(q=0;q<K.length;q++){
+      k=K[q];i=k%nx;j=(k-i)/nx;
+      for(var t=0;t<6;t++){
+        x=R.x0+(i+cr[t][0])*c;z=R.z0+(j+cr[t][1])*c;y=R.F[k]+W.lift+bimWtrWave(i+cr[t][0],j+cr[t][1]);
+        dx=eye[0]-x;dy=eye[1]-y;dz=eye[2]-z;L=Math.sqrt(dx*dx+dy*dy+dz*dz)||1;
+        cs=Math.min(1,Math.abs(dy)/L);
+        f=bimWtrSchlick(W.n1,W.n2,cs);
+        a=0.62+0.33*f;
+        pos[p*3]=x;pos[p*3+1]=y;pos[p*3+2]=z;
+        col[p*4]=W.water[0]+(W.sky[0]-W.water[0])*f;col[p*4+1]=W.water[1]+(W.sky[1]-W.water[1])*f;
+        col[p*4+2]=W.water[2]+(W.sky[2]-W.water[2])*f;col[p*4+3]=a;
+        p++;
+      }
+    }
+    return {cells:K.length,arr:{op:null,tr:{pos:pos,col:col,n:m},ed:null}};
+  }
+  /* the frame's part: one item for the ponds, its look following the run, the wave's step and the eye (to a metre) */
+  function bimWtrItems(items,view){
+    var R=A3D_SIM.rain,e;
+    A3D_WTR.drawn=0;
+    if(!A3D_WTR.on||!R||!R.ponds||!R.ponds.length||!R.pid||!view||!view.V){bimWtrNote(false);return items;}
+    e=view.V.eye;
+    items.push({key:'wtr',sig:(R.stamp||'')+':'+R.terrain+':'+(A3D_WTR.anim&&A3D_WTR.field?A3D_WTR.tick:'s')+':'+Math.round(e[0])+','+Math.round(e[1])+','+Math.round(e[2]),
+      water:{R:R,eye:[e[0],e[1],e[2]]}});
+    A3D_WTR.drawn=R.ponds.length;
+    bimWtrNote(true);
+    if(A3D_WTR.anim)bimWtrLoop();
+    return items;
+  }
+  function bimWtrBuild(it){return bimWtrArrays(it.water.R,it.water.eye).arr;}
+  /* the note on the picture while water is drawn */
+  function bimWtrNote(show){
+    var d=document.getElementById('a3d-wtr-note'),t=show&&A3D_RV.on?'Water: the ponds Rain flow finds, filled to their spill level, for presentation. It is not a flood model.':'';
+    if(!t){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-wtr-note';d.className='a3d-til-credit a3d-wtr-note';document.body.appendChild(d);}
+    if(d.textContent!==t)d.textContent=t;
+  }
+  /* the moving surface: a step and a repaint while the rendered view is open */
+  function bimWtrLoop(){
+    if(A3D_WTR.timer)return;
+    A3D_WTR.timer=setTimeout(function(){
+      A3D_WTR.timer=0;
+      if(!A3D_WTR.on||!A3D_WTR.anim||!A3D_RV.on)return;
+      bimWtrAdvance();
+      try{if(A3D.on)paint();}catch(eP){console.warn('[BIM] Water: the repaint failed',eP);}
+    },BIM_WTR.step);
+  }
+  function bimWtrSet(on,anim){
+    if(on!==undefined&&on!==null)A3D_WTR.on=!!on;
+    if(anim!==undefined&&anim!==null){A3D_WTR.anim=!!anim;if(!A3D_WTR.anim)A3D_WTR.field=null;}
+    bimWtrRender();
+    try{if(A3D.on)paint();}catch(eP){console.warn('[BIM] Water: the repaint failed',eP);}
+    return {on:A3D_WTR.on,anim:A3D_WTR.anim};
+  }
+  /* ---------- the panel: Site, Water ---------- */
+  function bimWtrStatus(){
+    var R=A3D_SIM.rain;
+    if(!R)return 'No rain flow yet: run it on the terrain first.';
+    if(!R.ponds.length)return 'Rain flow on '+R.name+' found no ponds.';
+    return R.ponds.length+' pond'+(R.ponds.length===1?'':'s')+' on '+R.name+', '+bimDispNum(R.pondVolume,1)+' m³'+(A3D_RV.on?'':' (open View, Rendered to see them)');
+  }
+  function bimWtrRender(){
+    var d=document.getElementById('a3d-wtr'),h;
+    if(!A3D_WTR.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-wtr';d.className='a3d-fop a3d-pfm a3d-wtr';d.setAttribute('role','dialog');d.setAttribute('aria-label','Water');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>Water</b><span>the ponds in the rendered view</span><button type="button" data-wtract="close">Close</button></div>'+
+      '<div class="a3d-pfm-sec"><label><input type="checkbox" data-wtr="on"'+(A3D_WTR.on?' checked':'')+'> Show the ponds</label> '+
+      '<label><input type="checkbox" data-wtr="anim"'+(A3D_WTR.anim?' checked':'')+'> Moving surface</label> '+
+      '<button type="button" data-wtract="rain">Run Rain flow</button></div>'+
+      '<div class="a3d-fop-note" data-wtr="status">'+bimEsc(bimWtrStatus())+'</div>'+
+      '<div class="a3d-fop-note">The water fills the terrain\'s hollows to the level they spill at, as Rain flow finds them. It shows where water collects; it is not a flood model and says nothing of depth over time or of rivers.</div>';
+    d.innerHTML=h;
+  }
+  function bimWtrOpen(){A3D_WTR.open=true;bimWtrWire();bimWtrRender();return true;}
+  function bimWtrClose(){A3D_WTR.open=false;bimWtrRender();}
+  function bimWtrWire(){
+    if(A3D_WTR.wired)return;
+    A3D_WTR.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-wtr button'):null,a;
+      if(!b)return;
+      a=b.getAttribute('data-wtract');
+      if(a==='close')bimWtrClose();
+      else if(a==='rain'){bimRainCommand();if(!A3D_WTR.on)bimWtrSet(true);else bimWtrRender();}
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,k=t&&t.closest&&t.closest('#a3d-wtr')?t.getAttribute('data-wtr'):null;
+      if(k==='on')bimWtrSet(t.checked,null);
+      else if(k==='anim')bimWtrSet(null,t.checked);
     });
   }
   // ---- __acad3dV37: ViewCube restyled to match Revit's. Revit's cube is a LIGHT solid cube with
@@ -79481,6 +79596,7 @@ function bimRptPlan(families) {
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
     'bim:gpucheck':ric('<path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'),   /* __acad3dV219 */
+    'bim:water':ric('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M4 21c2-1 4-1 6 0s4 1 6 0 4-1 4-1"/>'),   /* __acad3dV220 */
     'bim:tiles3d':ric('<path d="M3 20h18"/><path d="M5 20V10h4v10M10 20V5h5v15M16 20v-7h3v7"/>'),   /* __acad3dV218 */
     'bim:sharing':ric('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2"/><path d="M16 14c3 0 5 2 5 5"/>'),   /* __acad3dV217 */
     'bim:hubsync':ric('<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-11.5 6.5"/>'),   /* __acad3dV216 */
@@ -79820,7 +79936,7 @@ function bimRptPlan(families) {
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
       {t:'Program',small:['bim:usage','bim:usages','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
-      {t:'Site',small:['bim:map','bim:tiles3d','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
+      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units','bim:gpucheck']},   /* __acad3dV219: GPU Check */
@@ -79904,7 +80020,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -83891,6 +84007,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
+    if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
     if(act==='bim:hubsync'){bimHubOpen();return;}                      /* __acad3dV216 */
     if(act==='bim:flows'){bimFlwOpen('flow');return;}                   /* __acad3dV215 */
@@ -88848,6 +88965,18 @@ function bimSdkSnapshot(state, fields) {
     use:function(on){return bimGcSetUse(on);},
     run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
     gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
+  };
+  /* __acad3dV220: the ponds' water in the rendered view, for the suites */
+  window.__a3dWater={
+    open:function(){return bimWtrOpen();},
+    close:function(){bimWtrClose();return true;},
+    set:function(on,anim){return bimWtrSet(on,anim);},
+    state:function(){return {on:A3D_WTR.on,anim:A3D_WTR.anim,drawn:A3D_WTR.drawn,tick:A3D_WTR.tick,ponds:A3D_SIM.rain?A3D_SIM.rain.ponds.length:null,note:!!document.getElementById('a3d-wtr-note')};},
+    advance:function(k){var i,ok=true;for(i=0;i<(k||1);i++)ok=bimWtrAdvance()&&ok;return ok;},
+    arrays:function(eye){var R=A3D_SIM.rain;if(!R)return null;var A=bimWtrArrays(R,eye),t=A.arr.tr,lo=Infinity,hi=-Infinity,i,amin=1,amax=0;
+      for(i=1;i<t.pos.length;i+=3){lo=Math.min(lo,t.pos[i]);hi=Math.max(hi,t.pos[i]);}
+      for(i=3;i<t.col.length;i+=4){amin=Math.min(amin,t.col[i]);amax=Math.max(amax,t.col[i]);}
+      return {cells:A.cells,n:t.n,lo:lo,hi:hi,amin:amin,amax:amax};}
   };
   /* __acad3dV218: 3D Tiles, for the suites */
   window.__a3dTiles={

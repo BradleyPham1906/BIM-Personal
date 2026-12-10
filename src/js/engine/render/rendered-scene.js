@@ -11,6 +11,7 @@ import { bimSceneSync } from './gpu-batches.js';
 import { bimRvMapDrape, bimRvMapFlatItem, bimRvMapFrame } from './rendered-map.js';
 import { bimSplatArrays, bimSplatItems } from './splat-layer.js';
 import { bimTilBuild, bimTilesItems } from '../map/tiles3d-layer.js';
+import { bimWtrBuild, bimWtrItems } from './water-layer.js';
 import { bimSunVector } from '../site/shadows.js';
 
 
@@ -147,6 +148,7 @@ import { bimSunVector } from '../site/shadows.js';
     }
     bimSplatItems(items);   /* __acad3dV205: the splat captures shown (not in the box: the shadows follow the model) */
     if(view)bimTilesItems(items,view);   /* __acad3dV218: the 3D Tiles the camera needs (not in the box either) */
+    if(view)bimWtrItems(items,view);   /* __acad3dV220: the ponds' water */
     return {S:B,items:items,box:box,totalFaces:F.totalFaces,terrains:nt,edges:!!edges,map:M?M.drawn:0,looks:LK};
   }
   /* the arrays of one of the plan's parts, asked for only when the part is new or looks different */
@@ -157,6 +159,7 @@ import { bimSunVector } from '../site/shadows.js';
     if(it.terrain)return bimRvTerrainArrays(it);
     if(it.splat)return {sp:bimSplatArrays(it.splat)};   /* __acad3dV205 */
     if(it.tile)return bimTilBuild(it);   /* __acad3dV218 */
+    if(it.water)return bimWtrBuild(it);   /* __acad3dV220 */
     return null;
   }
   /* the view's camera as the picture takes it: camera to world (its right, up and back, then the eye) and the

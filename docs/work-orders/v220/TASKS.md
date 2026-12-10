@@ -58,12 +58,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Claude] Water in the rendered view
+## [x] WO-05 [Claude] Water in the rendered view
 
 Claude's: the GPU heightfield in three.js, the pond meshes, the fallback, the flood disclaimer. The test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-10: render/water-layer.js, Site, Water; tests/unit/water-layer.test.mjs; tests/e2e/bim_phase220_water_check.mjs 21/21.
+
 ---
 
-## [ ] WO-06 [Claude] The records
+## [x] WO-06 [Claude] The records
 
 PIPELINE row 220, Notion.
+
+Done 2026-12-10: PIPELINE row 220, STATUS, Notion.
