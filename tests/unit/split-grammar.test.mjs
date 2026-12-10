@@ -1,7 +1,5 @@
 /* V229's work-order tests (docs/work-orders/v229/SPEC.md, WO-01 to WO-05): the pure functions of src/js/engine/bim/split-grammar.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v229/v229.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v229/v229.test.mjs
+   Moved here from docs/work-orders/v229/ when WO-06 closed the phase; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ["bimSgSizes", "bimSgSplit", "bimSgRepeat", "bimSgValidate", "bimSgDerive"];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/bim/split-grammar.js'), 'utf8');
@@ -93,4 +91,18 @@ test('WO-05 a facade derived into leaves with their paths; sizes by parameter na
   const p = P(); delete p.bay; assert.deepEqual(de(RULES(), 'Facade', { w: 9.6, h: 39.5 }, p), { error: 'bad size in Ground' });
   const q = P(); q.sill = -1; assert.deepEqual(de(RULES(), 'Facade', { w: 9.6, h: 39.5 }, q), { error: 'bad size in Col' });
   assert.deepEqual(de(RULES(), 'Facade', { w: 9.6, h: 39.5 }, P(), 100), { error: 'more than 100 shapes' });
+});
+test('audit: depth first, an unknown size is 0, a floating part is cut too, the scope is not changed', () => {
+  assert.deepEqual(fn('bimSgSizes')(10, [2, 'x', { fl: 1 }]), [2, 0, 8]);
+  assert.deepEqual(fn('bimSgSplit')(5, [4, { fl: 1 }, 3]).map((p) => [p.i, p.size]), [[0, 4], [2, 1]]);
+  assert.deepEqual(fn('bimSgSplit')(5, [2, { fl: 1 }, 6]).map((p) => [p.i, p.size]), [[0, 2], [2, 3]]);
+  const rules = { S: { op: 'split', axis: 'x', parts: [[1, 'A'], [1, 'B']] }, A: { op: 'split', axis: 'y', parts: [[1, 'L'], [1, 'L']] }, B: { op: 'element', kind: 'b' }, L: { op: 'element', kind: 'l' } };
+  const scope = { w: 2, h: 2 };
+  const D = fn('bimSgDerive')(rules, 'S', scope, {});
+  assert.deepEqual(D.leaves.map((l) => l.kind), ['l', 'l', 'b']);
+  assert.deepEqual(D.leaves[1].path, [['S', 0], ['A', 0], ['L', 1]]);
+  assert.deepEqual(scope, { w: 2, h: 2 });
+  assert.equal(fn('bimSgValidate')({ S: { op: 'repeat', axis: 'x', size: 1, rule: 'Q' } }, 'S').error, 'missing rule Q in S');
+  assert.equal(fn('bimSgValidate')({ S: { op: 'element', kind: 'k' } }, 'toString').error, 'no start rule toString');
+  assert.equal(fn('bimSgDerive')(rules, 'S', scope, null, 3).error, 'more than 3 shapes');
 });

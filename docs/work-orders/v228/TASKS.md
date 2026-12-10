@@ -68,12 +68,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Claude] Wiring into the app
+## [x] WO-06 [Claude] Wiring into the app
 
 Claude's: the generator record in `A3D.site.generators`, `bim.gen` on elements, the batch maker (one undo step, one repaint, one save), re-run by reconciliation, the Properties form with its dormant and listed overrides and the rules as text; saving with the project and undo; the test to tests/unit/; npm run modules; the browser check, which also measures the opening cutter's cost on a facade.
 
+Done 2026-12-10: bim/facade-generator.js with V229 (A3D.site.generators, bim.gen, one undo a run); tests/unit/generated-elements.test.mjs; tests/e2e/bim_phase229_facade_gen_check.mjs 25/25.
+
 ---
 
-## [ ] WO-07 [Claude] The records
+## [x] WO-07 [Claude] The records
 
 PIPELINE row 228, Notion.
+
+Done 2026-12-10: PIPELINE row 228, STATUS, Notion.

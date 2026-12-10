@@ -194,5 +194,6 @@ import { saveSoon } from '../core/objects-save.js';
     });
   }
 export {
-  A3D_FOP, bimFopAdd, bimFopApply, bimFopCheck, bimFopClose, bimFopOpen, bimFopPath, bimFopRegularise
+  A3D_FOP, bimFopAdd, bimFopAlongToXZ, bimFopApply, bimFopCheck, bimFopClose, bimFopOpen, bimFopPath,
+  bimFopRegularise, bimFopWallOk
 };

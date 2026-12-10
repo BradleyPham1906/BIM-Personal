@@ -40,6 +40,7 @@ import { delSelection, duplicateSelection } from '../editing/selection-tools.js'
 import {
   openCheckModelDlg, startMirrorTool, startPolarArrayTool, startRotateTool
 } from '../editing/precision-editing.js';
+import { bimFgOpen } from '../bim/facade-generator.js';
 import { applySyncClones, openCloneLinkedDlg } from '../bim/region-dependents.js';
 import {
   applyFilletCorner, openAlignDlg, openArrayDlg, openOffsetDlg, setView, startBreakTool, startChamferTool,
@@ -219,6 +220,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:facadegen'){bimFgOpen();return;}   /* __acad3dV229 */
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */

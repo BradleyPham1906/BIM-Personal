@@ -68,12 +68,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Claude] Wiring into the app
+## [x] WO-06 [Claude] Wiring into the app
 
 Claude's: the facade generator on V228's records (a wall face as the scope, leaves made into walls and openings), its form and its rules as text; saving with the project and undo; the test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-10: bim/facade-generator.js, Openings, Facade Generator; tests/unit/split-grammar.test.mjs, facade-generator.test.mjs; tests/e2e/bim_phase229_facade_gen_check.mjs 25/25.
+
 ---
 
-## [ ] WO-07 [Claude] The records
+## [x] WO-07 [Claude] The records
 
 PIPELINE row 229, Notion.
+
+Done 2026-12-10: PIPELINE row 229, STATUS, Notion.
