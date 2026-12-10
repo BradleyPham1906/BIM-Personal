@@ -48,12 +48,16 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] C-04 [Claude] The wiring
+## [x] C-04 [Claude] The wiring
 
 The tool, the drawing, the hand-over. The test to tests/unit/; npm run modules; the browser check.
 
+Done 2026-12-10: analysis/form-panel.js, the Form-find panel; tests moved to tests/unit/; browser check tests/e2e/bim_phase246_formfind_check.mjs 15/15.
+
 ---
 
-## [ ] C-05 [Claude] The records
+## [x] C-05 [Claude] The records
 
 PIPELINE row 246, the engineering log, Notion.
+
+Done 2026-12-10: PIPELINE row 246, the engineering log and Notion updated.

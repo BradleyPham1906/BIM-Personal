@@ -16368,55 +16368,63 @@ function bimIsoWindows(p, windows, segs, samples) {
      docs/work-orders/v236/SPEC.md. Rooms on a bay grid in two bands, small rooms clustered, the wall graph, corridors
      routed from user paths (direct legs, a spine, spurs), the stair, and the scorecard every study carries. Each
      function is a work order, added below as it is built; none uses another file's names. */
-/* WO-01: bimPlBayWidth(areas, depth, bmin, bmax, step) - 24 lines */
+/* WO-01: the bay width with the least area error over the range (audited 2026-12-10: the defaults and the guards added;
+   with no step the first pass never ended) */
 function bimPlBayWidth(areas, depth, bmin, bmax, step) {
-  if (depth <= 0 || areas.reduce(function (s, a) { return s + a; }, 0) <= 0) return null;
-  var best = null, b = bmin, k, total, err;
-  while (b <= bmax) {
-    k = [];
-    for (var i = 0; i < areas.length; i++) k[i] = Math.max(1, Math.round(areas[i] / (b * depth)));
-    total = areas.reduce(function (s, a) { return s + a; }, 0);
-    err = 0;
-    for (var i = 0; i < k.length; i++) err += Math.abs(k[i] * b * depth - areas[i]);
-    err = err / total;
+  var sum = 0, best = null, i, n, b, k, err;
+  areas = areas || [];
+  for (i = 0; i < areas.length; i++) sum += areas[i] > 0 ? areas[i] : 0;
+  if (!(depth > 0) || !(sum > 0)) return null;
+  if (!(bmin > 0)) bmin = 3;
+  if (!(step > 0)) step = 0.3;
+  if (!(bmax >= bmin)) bmax = bmin;
+  for (n = 0; ; n++) {
+    b = Math.round((bmin + n * step) * 1e6) / 1e6;
+    if (b > bmax + 1e-9) break;
+    k = []; err = 0;
+    for (i = 0; i < areas.length; i++) { k.push(Math.max(1, Math.round(areas[i] / (b * depth)))); err += Math.abs(k[i] * b * depth - areas[i]); }
+    err /= sum;
     if (best === null || err < best.error - 1e-12) best = { bay: b, bays: k, error: err };
-    b = Number((b + step).toFixed(6));
   }
   return best;
 }
 
-/* WO-02: bimPlSmall(rooms, links, bay, depth, t, maxPer) - 36 lines */
+/* WO-02: small rooms clustered with their most strongly linked earlier small room (the least strength), up to maxPer
+   (audited 2026-12-10: the first pass took the weakest link, read the wrong cluster's size and used Array.find) */
 function bimPlSmall(rooms, links, bay, depth, t, maxPer) {
-  t = t || 0.6; maxPer = maxPer || 3;
-  var isSmall = function (a) { return a.area < t * bay * depth; };
-  var clusters = []; var ids, area, small;
-  for (var r = 0; r < rooms.length; r++) {
-    var room = rooms[r];
-    if (!isSmall(room)) clusters.push([[room.id], room.area, false]);
-    else {
-      var bestIdx = -1, bestStr = -1;
-      for (var l = 0; l < links.length; l++) {
-        var link = links[l];
-        if ((link.a === room.id || link.b === room.id) && link.status !== 'rejected') {
-          var otherId = (link.a === room.id) ? link.b : link.a;
-          if (isSmall(rooms.find(function (ri) { return ri.id === otherId; }))) {
-            var cid = -1;
-            for (var i = 0; i < clusters.length; i++)
-              if (clusters[i][0].indexOf(otherId) >= 0) { cid = i; break; }
-            if (cid >= 0 && clusters[i][0].length < maxPer) {
-              var str = link.strength !== undefined ? link.strength : 2;
-              if (str > bestStr || (str === bestStr && bestIdx >= 0 && clusters[bestIdx][0][0] > clusters[cid][0][0])) bestStr = str, bestIdx = cid;
-            }
-          }
-        }
-      }
-      if (bestIdx >= 0) { clusters[bestIdx][0].push(room.id); clusters[bestIdx][1] += room.area; }
-      else clusters.push([[room.id], room.area, true]);
+  var lim, small = {}, of = {}, cl = [], i, j, r, L, o, st, best, bs, bid, c, x;
+  if (!(t > 0)) t = 0.6;
+  if (!(maxPer > 0)) maxPer = 3;
+  lim = t * bay * depth;
+  rooms = rooms || []; links = links || [];
+  function strength(a, b) {
+    var m = null, k, l, v;
+    for (k = 0; k < links.length; k++) {
+      l = links[k];
+      if (!l || l.status === 'rejected') continue;
+      if (!((l.a === a && l.b === b) || (l.a === b && l.b === a))) continue;
+      v = typeof l.strength === 'number' ? l.strength : 2;
+      if (m === null || v < m) m = v;
     }
+    return m;
   }
-  var r = []; var c;
-  for (var i = 0; i < clusters.length; i++) { c = clusters[i]; r.push({ ids: c[0], area: c[1], small: c[2] }); }
-  return r;
+  for (i = 0; i < rooms.length; i++) {
+    r = rooms[i];
+    if (!(r.area < lim)) { of[r.id] = cl.length; cl.push({ ids: [r.id], area: r.area, small: false }); continue; }
+    best = -1; bs = null; bid = null;
+    for (j = 0; j < i; j++) {
+      o = rooms[j];
+      if (!(o.area < lim)) continue;
+      st = strength(r.id, o.id);
+      if (st === null) continue;
+      c = of[o.id];
+      if (cl[c].ids.length >= maxPer) continue;
+      if (bs === null || st < bs || (st === bs && String(o.id) < String(bid))) { bs = st; best = c; bid = o.id; }
+    }
+    if (best >= 0) { cl[best].ids.push(r.id); cl[best].area += r.area; of[r.id] = best; }
+    else { of[r.id] = cl.length; cl.push({ ids: [r.id], area: r.area, small: true }); }
+  }
+  return cl;
 }
 
 /* WO-03: bimPlBands(units, bay, depth, corridor) - 40 lines */
@@ -24687,9 +24695,19 @@ function bimFfSolve(A, B) {
   return X;
 }
 
+/* audited 2026-12-10: an edge must join two different nodes that exist */
+function bimFfEdgesOk(n, E) {
+  for (var e = 0; e < E.length; e++) {
+    var a = E[e] && E[e][0], b = E[e] && E[e][1];
+    if (!(a >= 0 && a < n && b >= 0 && b < n && Math.floor(a) === a && Math.floor(b) === b) || a === b) return false;
+  }
+  return true;
+}
+
 /* WO-02: the force density method (Schek 1974): one linear solve for the free nodes. */
 function bimFdm(o) {
   if (!o || !o.xyz || !o.xyz.length || !o.edges || !o.edges.length || !o.q || o.q.length !== o.edges.length) return { error: 'bad input' };
+  if (!bimFfEdgesOk(o.xyz.length, o.edges)) return { error: 'bad input' };
   var n = o.xyz.length, E = o.edges, loads = o.loads || [], fixed = o.fixed || [], fx = {}, idx = [], D = [], R = [];
   var xyz = [], lengths = [], forces = [], i, j, e, a, s, t, c, X, L;
   for (i = 0; i < fixed.length; i++) fx[fixed[i]] = true;
@@ -24718,6 +24736,7 @@ function bimFdm(o) {
 
 /* WO-03: dynamic relaxation of springs with kinetic damping; rest length 0 and k = q reach the FDM shape. */
 function bimDr(o) {
+  if (!o || !o.xyz || !o.xyz.length || !o.edges || !o.k || o.k.length !== o.edges.length || !bimFfEdgesOk(o.xyz.length, o.edges)) return { error: 'bad input' };
   var n = o.xyz.length, E = o.edges, rest = o.rest || [], loads = o.loads || [], fixed = o.fixed || [];
   var tol = isFinite(o.tol) ? o.tol : 1e-9, kmax = o.kmax > 0 ? o.kmax : 10000, fx = {}, free = [];
   var xyz = [], m = [], v = [], R, ke, prev = 0, fresh = true, res = 0, it, i, c, f;
@@ -24759,6 +24778,154 @@ function bimDr(o) {
   }
   return { xyz: xyz, iterations: kmax, residual: res, converged: false };
 }
+  /* ================= __acad3dV246 C-04: Form-find =================
+     docs/work-orders/v246/SPEC.md. Structure, Form-find: a net of lines over a rectangle (its spans, its divisions, its
+     height), held at its edges or its corners, a force density and a load at each node; the force density method gives
+     the hanging shape in one solve (a negative force density: a vault), dynamic relaxation shows it settle step by step;
+     the net is drawn over the model and can be kept as a surface (one solid of its quads). The solver works with z up;
+     the model has y up: a solver point (x, y, z) is the model's (x, z, y) and a load down is -z. The forms are studies:
+     member design and a gridshell's analysis are the frame solver's (BimCraft, V333). */
+  var BIM_FF={x:12,z:12,nx:8,nz:8,h:0,q:1,p:1,hold:'edges',steps:8};
+  var A3D_FF={open:false,wired:false,set:null,net:null,res:null,run:null,timer:0,drawn:0};
+  function bimFfNum(v,lo,hi,d){v=typeof v==='number'?v:parseFloat(v);return isFinite(v)&&v>=lo&&v<=hi?v:d;}
+  function bimFfClean(s){
+    s=s&&typeof s==='object'?s:{};
+    return {x:bimFfNum(s.x,0.5,500,BIM_FF.x),z:bimFfNum(s.z,0.5,500,BIM_FF.z),nx:Math.round(bimFfNum(s.nx,2,30,BIM_FF.nx)),nz:Math.round(bimFfNum(s.nz,2,30,BIM_FF.nz)),
+      h:bimFfNum(s.h,-1000,1000,BIM_FF.h),q:bimFfNum(s.q,-1000,1000,BIM_FF.q),p:bimFfNum(s.p,-1000,1000,BIM_FF.p),hold:s.hold==='corners'?'corners':'edges',
+      cx:bimFfNum(s.cx,-1e6,1e6,0),cz:bimFfNum(s.cz,-1e6,1e6,0)};
+  }
+  function bimFfSet(){if(!A3D_FF.set)A3D_FF.set=bimFfClean(null);return A3D_FF.set;}
+  /* the net: (nx + 1) x (nz + 1) nodes over the rectangle, centred on (cx, cz), in the solver's frame */
+  function bimFfNet(S){
+    var xyz=[],edges=[],fixed=[],loads=[],i,j,k,nx=S.nx,nz=S.nz;
+    for(j=0;j<=nz;j++)for(i=0;i<=nx;i++){
+      k=j*(nx+1)+i;
+      xyz.push([S.cx-S.x/2+S.x*i/nx,S.cz-S.z/2+S.z*j/nz,S.h]);
+      loads.push([0,0,-S.p]);
+      if(S.hold==='corners'?((i===0||i===nx)&&(j===0||j===nz)):(i===0||j===0||i===nx||j===nz))fixed.push(k);
+      if(i<nx)edges.push([k,k+1]);
+      if(j<nz)edges.push([k,k+nx+1]);
+    }
+    return {xyz:xyz,edges:edges,fixed:fixed,loads:loads,nx:nx,nz:nz};
+  }
+  function bimFfStats(N,xyz){
+    var lo=Infinity,hi=-Infinity,i;
+    for(i=0;i<xyz.length;i++){lo=Math.min(lo,xyz[i][2]);hi=Math.max(hi,xyz[i][2]);}
+    return {lo:lo,hi:hi};
+  }
+  /* the force density method: one solve */
+  function bimFfRunFdm(){
+    var S=bimFfSet(),N=bimFfNet(S),q=N.edges.map(function(){return S.q;}),r;
+    bimFfStop();
+    r=bimFdm({xyz:N.xyz,edges:N.edges,q:q,fixed:N.fixed,loads:N.loads});
+    A3D_FF.net=N;A3D_FF.res=r.error?null:{xyz:r.xyz,forces:r.forces,how:'fdm'};A3D_FF.run=r.error?{error:r.error}:{how:'fdm',st:bimFfStats(N,r.xyz),maxF:Math.max.apply(null,r.forces.map(Math.abs))};
+    bimFfRender();bimFfPaint();
+    return A3D_FF.run;
+  }
+  /* dynamic relaxation, a few iterations a frame, drawn as it settles; rest length 0 and k = q reach the same shape */
+  function bimFfRelax(cb){
+    var S=bimFfSet(),N=bimFfNet(S),k=N.edges.map(function(){return S.q;}),cur=N.xyz,total=0,step;
+    bimFfStop();
+    if(!(S.q>0)){A3D_FF.run={error:'Relax needs a positive force density (springs in tension); a vault is found by the force density method'};bimFfRender();return A3D_FF.run;}
+    A3D_FF.net=N;A3D_FF.res={xyz:cur,how:'dr'};A3D_FF.run={how:'dr',iterations:0,converged:false};
+    step=function(){
+      var r=bimDr({xyz:cur,edges:N.edges,k:k,fixed:N.fixed,loads:N.loads,kmax:BIM_FF.steps,tol:1e-6});
+      if(r.error){A3D_FF.run={error:r.error};bimFfRender();if(cb)cb(A3D_FF.run);return;}
+      /* each call starts afresh from where the last stopped: velocities are kept only within a call */
+      cur=r.xyz;total+=r.iterations;
+      A3D_FF.res={xyz:cur,how:'dr'};A3D_FF.run={how:'dr',iterations:total,converged:r.converged,residual:r.residual,st:bimFfStats(N,cur)};
+      bimFfRender();bimFfPaint();
+      if(r.converged||total>=20000||!A3D_FF.open){A3D_FF.timer=0;if(cb)cb(A3D_FF.run);return;}
+      A3D_FF.timer=setTimeout(step,30);
+    };
+    step();
+    return A3D_FF.run;
+  }
+  function bimFfStop(){if(A3D_FF.timer){clearTimeout(A3D_FF.timer);A3D_FF.timer=0;}}
+  function bimFfPaint(){try{if(A3D.on)paint();}catch(eP){console.warn('[BIM] Form-find: the repaint failed',eP);}}
+  /* the net over the model */
+  function bimFfDraw(ctx,V,W,H){
+    var N=A3D_FF.net,R=A3D_FF.res,i,a,b,P;
+    A3D_FF.drawn=0;
+    if(!A3D_FF.open||!N)return;
+    P=R?R.xyz:N.xyz;
+    ctx.save();ctx.lineWidth=1.3;
+    for(i=0;i<N.edges.length;i++){
+      a=toScreen([P[N.edges[i][0]][0],P[N.edges[i][0]][2],P[N.edges[i][0]][1]],V,W,H);b=toScreen([P[N.edges[i][1]][0],P[N.edges[i][1]][2],P[N.edges[i][1]][1]],V,W,H);
+      if(!a||!b)continue;
+      ctx.strokeStyle=R&&R.forces&&R.forces[i]<0?'rgba(200,60,40,0.95)':'rgba(30,110,200,0.95)';
+      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();A3D_FF.drawn++;
+    }
+    ctx.fillStyle='rgba(20,20,20,0.9)';
+    for(i=0;i<N.fixed.length;i++){a=toScreen([P[N.fixed[i]][0],P[N.fixed[i]][2],P[N.fixed[i]][1]],V,W,H);if(a)ctx.fillRect(a[0]-2.5,a[1]-2.5,5,5);}
+    ctx.restore();
+  }
+  /* the form kept as a surface: one solid of the net's quads, in the model's frame */
+  function bimFfKeep(){
+    var N=A3D_FF.net,R=A3D_FF.res,v=[],f=[],i,j,k,nx,lyr,o;
+    if(!N||!R)return {error:'Find a form first'};
+    nx=N.nx;
+    for(i=0;i<R.xyz.length;i++)v.push([R.xyz[i][0],R.xyz[i][2],R.xyz[i][1]]);
+    for(j=0;j<N.nz;j++)for(i=0;i<nx;i++){k=j*(nx+1)+i;f.push([k,k+1,k+nx+2,k+nx+1]);}
+    pushUndo();
+    A3D.counts.form=(A3D.counts.form||0)+1;
+    lyr=A3D.activeLayer||null;
+    o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:'Form_'+A3D.counts.form,col:'#b9c6d2',pos:[0,0,0],mesh:{v:v,f:f},layer:lyr,
+      form:{how:R.how,q:bimFfSet().q,p:bimFfSet().p,hold:bimFfSet().hold,nodes:v.length,edges:N.edges.length}};
+    A3D.objs.push(o);
+    A3D.sel=o.id;A3D.selSet=[o.id];
+    refreshTree();paint();saveSoon();
+    a3dToast('Form-find: kept as '+o.name+', a surface of '+f.length+' panels');
+    return {id:o.id,panels:f.length};
+  }
+  /* ---------- the panel ---------- */
+  function bimFfRender(){
+    var d=document.getElementById('a3d-ff'),S=bimFfSet(),R=A3D_FF.run,h,n=function(v,k){return bimDispNum(v,k);};
+    if(!A3D_FF.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-ff';d.className='a3d-fop a3d-pfm a3d-ff';d.setAttribute('role','dialog');d.setAttribute('aria-label','Form-find');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>Form-find</b><span>a hanging net, or a vault</span><button type="button" data-ffact="close">Close</button></div>'+
+      '<div class="a3d-pfm-sec">Spans <input data-ff="x" value="'+S.x+'" style="width:50px" inputmode="decimal"> x <input data-ff="z" value="'+S.z+'" style="width:50px" inputmode="decimal"> m, '+
+      'divisions <input data-ff="nx" value="'+S.nx+'" style="width:36px" inputmode="numeric"> x <input data-ff="nz" value="'+S.nz+'" style="width:36px" inputmode="numeric">, at <input data-ff="h" value="'+S.h+'" style="width:50px" inputmode="decimal"> m</div>'+
+      '<div class="a3d-pfm-sec">Held at its <select data-ff="hold"><option value="edges"'+(S.hold==='edges'?' selected':'')+'>edges</option><option value="corners"'+(S.hold==='corners'?' selected':'')+'>corners</option></select>, '+
+      'force density <input data-ff="q" value="'+S.q+'" style="width:50px" inputmode="decimal"> kN/m, load <input data-ff="p" value="'+S.p+'" style="width:50px" inputmode="decimal"> kN a node</div>'+
+      '<div class="a3d-pfm-sec"><button type="button" data-ffact="fdm">Find the form</button> <button type="button" data-ffact="dr">Relax step by step</button> <button type="button" data-ffact="keep">Keep as a surface</button></div>';
+    if(R&&R.error)h+='<div class="a3d-fop-note" data-ff="out">'+bimEsc(R.error)+'</div>';
+    else if(R&&R.st)h+='<div class="a3d-fop-note" data-ff="out">'+(R.how==='fdm'?'Force density method: ':'Relaxed '+R.iterations+' steps'+(R.converged?', settled':'')+': ')+
+      'the net reaches '+n(R.st.lo-S.h,3)+' m to '+n(R.st.hi-S.h,3)+' m from its supports'+(R.maxF!==undefined?', the largest edge force '+n(R.maxF,2)+' kN':'')+'.</div>';
+    else h+='<div class="a3d-fop-note" data-ff="out">A negative force density turns the hanging net into a vault in compression.</div>';
+    h+='<div class="a3d-fop-note">A study of shape: the members of a gridshell are sized by the frame solver (Structure, Analyze).</div>';
+    d.innerHTML=h;
+  }
+  function bimFfOpen(){
+    var c=A3D.cam&&A3D.cam.target;
+    if(!A3D_FF.set){A3D_FF.set=bimFfClean(null);if(c){A3D_FF.set.cx=Math.round((c[0]||0)*100)/100;A3D_FF.set.cz=Math.round((c[2]||0)*100)/100;}}
+    A3D_FF.open=true;bimFfWire();bimFfRender();bimFfPaint();
+    return true;
+  }
+  function bimFfClose(){A3D_FF.open=false;bimFfStop();bimFfRender();bimFfPaint();}
+  function bimFfSetKey(k,v){
+    var S=bimFfSet(),Q={},x;
+    for(x in S)if(S.hasOwnProperty(x))Q[x]=S[x];
+    Q[k]=v;A3D_FF.set=bimFfClean(Q);
+    A3D_FF.net=null;A3D_FF.res=null;A3D_FF.run=null;bimFfStop();
+    bimFfRender();bimFfPaint();
+    return A3D_FF.set[k];
+  }
+  function bimFfWire(){
+    if(A3D_FF.wired)return;
+    A3D_FF.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-ff button'):null,a,r;
+      if(!b)return;
+      a=b.getAttribute('data-ffact');
+      if(a==='close')bimFfClose();else if(a==='fdm')bimFfRunFdm();else if(a==='dr')bimFfRelax();
+      else if(a==='keep'){r=bimFfKeep();if(r.error){A3D_FF.run={error:r.error};bimFfRender();}}
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target,k=t&&t.closest&&t.closest('#a3d-ff')?t.getAttribute('data-ff'):null;
+      if(k)bimFfSetKey(k,k==='hold'?t.value:parseFloat(t.value));
+    });
+  }
   /* ================= __acad3dV167: the standards registry =================
      docs/research/research-standards-registry.md. Every standard, guideline and assumption an analysis
      applies is a record here, never a number in its code: a topic, and its editions. An edition says
@@ -54602,6 +54769,7 @@ function bimInPointerNext(state, ev, threshold) {
     if(!capMode&&!A3D_RV.on){bimTilCredit([]);bimWtrNote(false);}   /* __acad3dV218: the tiles' credit goes with the rendered view */
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
+    if(!capMode){try{bimFfDraw(ctx,V,W,H);}catch(eFf){console.warn('[BIM] The form-found net could not be drawn',eFf);}}  /* __acad3dV246 */
     if(!capMode){try{bimDrnDraw(ctx,V,W,H);}catch(eDr){console.warn('[BIM] The drone flight lines could not be drawn',eDr);}}  /* __acad3dV227 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
@@ -79796,6 +79964,7 @@ function bimRptPlan(families) {
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
     'bim:gpucheck':ric('<path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'),   /* __acad3dV219 */
+    'bim:formfind':ric('<path d="M3 6c3 9 15 9 18 0"/><path d="M3 6h18M7.5 6v5.5M12 6v7M16.5 6v5.5"/>'),   /* __acad3dV246 */
     'bim:drone':ric('<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11L5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/>'),   /* __acad3dV227 */
     'bim:water':ric('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M4 21c2-1 4-1 6 0s4 1 6 0 4-1 4-1"/>'),   /* __acad3dV220 */
     'bim:tiles3d':ric('<path d="M3 20h18"/><path d="M5 20V10h4v10M10 20V5h5v15M16 20v-7h3v7"/>'),   /* __acad3dV218 */
@@ -80085,7 +80254,7 @@ function bimRptPlan(families) {
       {t:'Work Plane',small:['v:top','v:front','v:right']}
     ]},
     {id:'struct',name:'Structure',disc:'struct',panels:[
-      {t:'Structure',small:['bim:column','bim:beam','bim:wall','bim:floor','bim:truss','bim:brace','bim:analyze']},   /* __acad3dV125 */
+      {t:'Structure',small:['bim:column','bim:beam','bim:wall','bim:floor','bim:truss','bim:brace','bim:analyze','bim:formfind']},   /* __acad3dV125 */
       {t:'Datum',small:['bim:grid','bim:level']},
       {t:'Foundation',small:['bim:footing','bim:foundwall','bim:foundslab']},
       {t:'Reinforcement',small:['bim:rebar']}
@@ -80222,7 +80391,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -84210,6 +84379,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:facadegen'){bimFgOpen();return;}   /* __acad3dV229 */
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
+    if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
@@ -89169,6 +89339,18 @@ function bimSdkSnapshot(state, fields) {
     use:function(on){return bimGcSetUse(on);},
     run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
     gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
+  };
+  /* __acad3dV246: form-finding, for the suites */
+  window.__a3dFormFind={
+    open:function(){return bimFfOpen();},
+    close:function(){bimFfClose();return true;},
+    set:function(k,v){return bimFfSetKey(k,v);},
+    fdm:function(){return bimFfRunFdm();},
+    relax:function(){return new Promise(function(res){bimFfRelax(function(r){res(r);});});},
+    run:function(){return A3D_FF.run;},
+    drawn:function(){return A3D_FF.drawn;},
+    centre:function(){var N=A3D_FF.net,R=A3D_FF.res;if(!N||!R)return null;var k=Math.floor(N.nz/2)*(N.nx+1)+Math.floor(N.nx/2);return R.xyz[k].slice();},
+    keep:function(){return bimFfKeep();}
   };
   /* __acad3dV228, __acad3dV229: the facade generator, for the suites */
   window.__a3dFacadeGen={

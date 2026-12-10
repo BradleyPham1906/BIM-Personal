@@ -29,9 +29,19 @@ function bimFfSolve(A, B) {
   return X;
 }
 
+/* audited 2026-12-10: an edge must join two different nodes that exist */
+function bimFfEdgesOk(n, E) {
+  for (var e = 0; e < E.length; e++) {
+    var a = E[e] && E[e][0], b = E[e] && E[e][1];
+    if (!(a >= 0 && a < n && b >= 0 && b < n && Math.floor(a) === a && Math.floor(b) === b) || a === b) return false;
+  }
+  return true;
+}
+
 /* WO-02: the force density method (Schek 1974): one linear solve for the free nodes. */
 function bimFdm(o) {
   if (!o || !o.xyz || !o.xyz.length || !o.edges || !o.edges.length || !o.q || o.q.length !== o.edges.length) return { error: 'bad input' };
+  if (!bimFfEdgesOk(o.xyz.length, o.edges)) return { error: 'bad input' };
   var n = o.xyz.length, E = o.edges, loads = o.loads || [], fixed = o.fixed || [], fx = {}, idx = [], D = [], R = [];
   var xyz = [], lengths = [], forces = [], i, j, e, a, s, t, c, X, L;
   for (i = 0; i < fixed.length; i++) fx[fixed[i]] = true;
@@ -60,6 +70,7 @@ function bimFdm(o) {
 
 /* WO-03: dynamic relaxation of springs with kinetic damping; rest length 0 and k = q reach the FDM shape. */
 function bimDr(o) {
+  if (!o || !o.xyz || !o.xyz.length || !o.edges || !o.k || o.k.length !== o.edges.length || !bimFfEdgesOk(o.xyz.length, o.edges)) return { error: 'bad input' };
   var n = o.xyz.length, E = o.edges, rest = o.rest || [], loads = o.loads || [], fixed = o.fixed || [];
   var tol = isFinite(o.tol) ? o.tol : 1e-9, kmax = o.kmax > 0 ? o.kmax : 10000, fx = {}, free = [];
   var xyz = [], m = [], v = [], R, ke, prev = 0, fresh = true, res = 0, it, i, c, f;
@@ -101,3 +112,4 @@ function bimDr(o) {
   }
   return { xyz: xyz, iterations: kmax, residual: res, converged: false };
 }
+export { bimDr, bimFdm };
