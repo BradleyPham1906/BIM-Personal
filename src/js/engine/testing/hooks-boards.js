@@ -29,6 +29,10 @@ import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimTilesSelect } from '../map/tiles3d.js';
+import {
+  A3D_TIL, BIM_TIL, bimTilAdd, bimTilClose, bimTilOpen, bimTilRemove, bimTilSet
+} from '../map/tiles3d-layer.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, bimProjectRecord, setA3D_REV } from '../core/objects-save.js';
 import { bimLtMenuClose } from '../sheets/layout-tabs.js';
@@ -211,6 +215,21 @@ import {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV218: 3D Tiles, for the suites */
+  window.__a3dTiles={
+    open:function(){return bimTilOpen();},
+    close:function(){bimTilClose();return true;},
+    add:function(u,c){return bimTilAdd(u,c);},
+    set:function(id,k,v){return bimTilSet(id,k,v);},
+    remove:function(id){return bimTilRemove(id);},
+    site:function(lat,lon){if(!A3D.site)A3D.site={};if(!A3D.site.sun)A3D.site.sun={};A3D.site.sun.lat=lat;A3D.site.sun.lon=lon;return true;},
+    sets:function(){var o={},k,S;for(k in A3D_TIL.sets)if(A3D_TIL.sets.hasOwnProperty(k)){S=A3D_TIL.sets[k];o[k]={st:S.st,err:S.err,tiles:S.tiles,drawn:S.drawn||0,ecef:!!(S.F&&S.F.ecef),version:S.version,auto:S.auto,root:S.root?S.root.boundingVolume.sphere.slice():null};}return o;},
+    shown:function(){return (A3D_TIL.shown||[]).slice();},
+    content:function(){var o={},k;for(k in A3D_TIL.content)if(A3D_TIL.content.hasOwnProperty(k))o[k.replace(/^.*\//,'')]=A3D_TIL.content[k].st+(A3D_TIL.content[k].err?': '+A3D_TIL.content[k].err:'');return o;},
+    select:function(id,eye,h){var S=A3D_TIL.sets[id];return S&&S.root?bimTilesSelect(S.root,eye,h,BIM_TIL.fov,BIM_TIL.maxSse):null;},
+    lowest:function(){var lo=Infinity,k,C;for(k in A3D_TIL.content)if(A3D_TIL.content.hasOwnProperty(k)){C=A3D_TIL.content[k];if(C.arr&&C.arr.lo<lo)lo=C.arr.lo;}return lo;},
+    saved:function(){return JSON.stringify(bimProjectRecord().tiles||[]);}
   };
   /* __acad3dV217: sharing and the access log, for the suites */
   window.__a3dSharing={

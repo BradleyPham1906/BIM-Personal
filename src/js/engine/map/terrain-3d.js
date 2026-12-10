@@ -45,6 +45,7 @@ import {
 import { bimCtxSettings } from './site-context.js';
 import { drawDataLayers } from './find-open-data.js';
 import { BIM_PAINT_BUDGET, bimPaintPieces } from '../render/painter-split.js';
+import { bimTilCredit } from './tiles3d-layer.js';
 import { drawCube } from '../render/viewcube.js';
 import { A3D_ORIGIN_AXES } from '../gizmo/transform-gizmo.js';
 import { drawNotes } from '../annotation/annotation-overlay.js';
@@ -407,6 +408,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
+    if(!capMode&&!A3D_RV.on)bimTilCredit([]);   /* __acad3dV218: the tiles' credit goes with the rendered view */
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */

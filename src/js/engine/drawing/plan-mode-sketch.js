@@ -22,6 +22,7 @@ import { bimBldValid } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimSplatClean } from '../render/splat-layer.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimTilClean } from '../map/tiles3d-layer.js';
 import { bimFaceCurrent, bimFaceHint, bimFaceObjKind } from '../editing/faces-push-pull.js';
 import {
   A3D_OSNAP, bimOsnapCandidates, bimOsnapModelPrims, bimOsnapPick, bimPolarTrack
@@ -321,7 +322,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -363,6 +364,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     if(Array.isArray(st.splats))A3D.splats=bimSplatClean(st.splats);   /* __acad3dV205; a version from History has none, and keeps today's */
     if(st.hasOwnProperty('proforma'))A3D.proforma=bimPfmClean(st.proforma);   /* __acad3dV214 */
     if(st.hasOwnProperty('sdkApps'))A3D.sdkApps=bimFlwCleanApps(st.sdkApps);   /* __acad3dV215 */
+    if(st.hasOwnProperty('tiles'))A3D.tiles=bimTilClean(st.tiles);   /* __acad3dV218 */
     if(st.hasOwnProperty('acl'))A3D.acl=bimShrClean(st.acl);   /* __acad3dV217: who has which role (the access log is not undone) */
     if(st.hasOwnProperty('hub'))A3D.hub=bimHubClean(st.hub);   /* __acad3dV216: the last sync goes back with an undo, so a push after it compares first */
     bimEnsureTypes();

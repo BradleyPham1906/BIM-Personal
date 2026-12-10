@@ -8,6 +8,7 @@ import { bimResValid, setA3D_RES_IMG } from '../analysis/results-layers.js';
 import { bimCraftsValid } from '../io/craft-docs.js';
 import { bimBldValid } from '../bim/bim-model.js';
 import { bimSplatClean } from '../render/splat-layer.js';
+import { bimTilClean } from '../map/tiles3d-layer.js';
 import { bimProjectRecord } from './objects-save.js';
 import { bimDocsBoot } from '../ui/project-tabs.js';
 import { bimAdoptLayers } from '../bim/region-regenerate.js';
@@ -79,6 +80,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
       A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.tiles=bimTilClean(st&&st.tiles);   /* __acad3dV218: the 3D Tiles sources (address, credit, height, shown), never their tiles */
       A3D.acl=bimShrClean(st&&st.acl);A3D.accessLog=bimShrCleanLog(st&&st.accessLog);   /* __acad3dV217: sharing roles and the access log */
       A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */
       A3D.sdkApps=bimFlwCleanApps(st&&st.sdkApps);   /* __acad3dV215: the project's apps (name and address) */

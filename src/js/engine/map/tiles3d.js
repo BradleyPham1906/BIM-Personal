@@ -56,3 +56,4 @@ function bimTilesSelect(tile, eye, h, fov, maxSse, parentRefine) {
 
   return result;
 }
+export { bimTilesSelect };

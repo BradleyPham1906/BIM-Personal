@@ -1496,6 +1496,7 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
 .a3d-pfm-r dt{color:#9aa4ae}
 .a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.a3d-til-credit{position:fixed;right:8px;bottom:34px;z-index:9980;background:rgba(20,23,26,.72);color:#dfe4ea;font:11px/1.3 system-ui,sans-serif;padding:2px 6px;border-radius:3px;max-width:60vw;pointer-events:none}
 .a3d-shr-log{max-height:160px;overflow:auto;font-size:11px;color:#c9d3dc;font-variant-numeric:tabular-nums}
 .a3d-shr-res{margin-left:6px;font-weight:600}
 .a3d-hub-msg{margin:6px 0;color:#c9d3dc;min-height:1.4em}
@@ -6360,6 +6361,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
       A3D.workflow=st?bimWfClean(st.workflow):null;   /* __acad3dV350a: notes, tasks, time and events */
       A3D.splats=bimSplatClean(st&&st.splats);
+      A3D.tiles=bimTilClean(st&&st.tiles);   /* __acad3dV218: the 3D Tiles sources (address, credit, height, shown), never their tiles */
       A3D.acl=bimShrClean(st&&st.acl);A3D.accessLog=bimShrCleanLog(st&&st.accessLog);   /* __acad3dV217: sharing roles and the access log */
       A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */
       A3D.sdkApps=bimFlwCleanApps(st&&st.sdkApps);   /* __acad3dV215: the project's apps (name and address) */
@@ -7036,7 +7038,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[]});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -7078,6 +7080,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     if(Array.isArray(st.splats))A3D.splats=bimSplatClean(st.splats);   /* __acad3dV205; a version from History has none, and keeps today's */
     if(st.hasOwnProperty('proforma'))A3D.proforma=bimPfmClean(st.proforma);   /* __acad3dV214 */
     if(st.hasOwnProperty('sdkApps'))A3D.sdkApps=bimFlwCleanApps(st.sdkApps);   /* __acad3dV215 */
+    if(st.hasOwnProperty('tiles'))A3D.tiles=bimTilClean(st.tiles);   /* __acad3dV218 */
     if(st.hasOwnProperty('acl'))A3D.acl=bimShrClean(st.acl);   /* __acad3dV217: who has which role (the access log is not undone) */
     if(st.hasOwnProperty('hub'))A3D.hub=bimHubClean(st.hub);   /* __acad3dV216: the last sync goes back with an undo, so a push after it compares first */
     bimEnsureTypes();
@@ -47535,6 +47538,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
       if(t){items.push(t);box=bimRvBoxAdd(box,t.box);nt++;}
     }
     bimSplatItems(items);   /* __acad3dV205: the splat captures shown (not in the box: the shadows follow the model) */
+    if(view)bimTilesItems(items,view);   /* __acad3dV218: the 3D Tiles the camera needs (not in the box either) */
     return {S:B,items:items,box:box,totalFaces:F.totalFaces,terrains:nt,edges:!!edges,map:M?M.drawn:0,looks:LK};
   }
   /* the arrays of one of the plan's parts, asked for only when the part is new or looks different */
@@ -47544,6 +47548,7 @@ function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode
     if(it.terrain&&it.drape){var A=bimRvTerrainArrays(it);return {map:{flat:false,pos:A.op.pos,uv:it.drape.uv,n:A.op.n,atlas:it.drape.atlas}};}
     if(it.terrain)return bimRvTerrainArrays(it);
     if(it.splat)return {sp:bimSplatArrays(it.splat)};   /* __acad3dV205 */
+    if(it.tile)return bimTilBuild(it);   /* __acad3dV218 */
     return null;
   }
   /* the view's camera as the picture takes it: camera to world (its right, up and back, then the eye) and the
@@ -54473,6 +54478,7 @@ function bimWtrCaustic(oldA, newA) {
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
+    if(!capMode&&!A3D_RV.on)bimTilCredit([]);   /* __acad3dV218: the tiles' credit goes with the rendered view */
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
@@ -54757,6 +54763,303 @@ function bimTilesSelect(tile, eye, h, fov, maxSse, parentRefine) {
 
   return result;
 }
+  /* ================= __acad3dV218: 3D Tiles in the rendered view (WO-04) =================
+     docs/research/research-notion-streaming-3d-tiles.md and docs/work-orders/v218/SPEC.md. Site, 3D Tiles: a tileset's
+     address (tileset.json, OGC 3D Tiles 1.0 or 1.1) and its credit; the city around the site streams into the rendered
+     view (V194), finer as the camera comes closer. The tree is read into the model's frame: sphere, box and region
+     volumes, each tile's transform, an Earth-centred (ECEF, EPSG:4978) set turned about the site's place (east, north,
+     up; the site's true north), a local one taken as metres east, north and up from the site's origin. Each frame
+     bimTilesSelect picks the tiles the camera needs (screen-space error, REPLACE and ADD); their content (glb, or b3dm's
+     glb with its RTC_CENTER) is fetched, at most BIM_TIL.flight at once, and read by V195's glTF reader; external
+     tilesets are read as they are reached. Read-only reference: nothing is added to the model, the project keeps only
+     the source (address, credit, height, shown); tiles seen are cached by the browser, nothing promised offline. Only the
+     owner's Add reaches the network. */
+  var BIM_TIL={flight:6,keep:400,maxSse:16,maxTris:200000,depth:24,fov:2*Math.atan(1/2.4)};   /* fov: webgl.js's projection, f = 1.2 H */
+  var A3D_TIL={sets:{},content:{},flight:0,tick:0,rp:0,open:false,wired:false};
+  function bimTilClean(a){
+    var out=[],i,x,u;
+    if(!Array.isArray(a))return out;
+    for(i=0;i<a.length;i++){
+      x=a[i];if(!x||typeof x!=='object')continue;
+      u=String(x.url||'');if(!/^https?:\/\//i.test(u))continue;
+      out.push({id:String(x.id||('tl'+i)),url:u,credit:String(x.credit||'').slice(0,200),on:x.on!==false,hOff:typeof x.hOff==='number'&&isFinite(x.hOff)?x.hOff:null});
+    }
+    return out;
+  }
+  function bimTilList(){if(!Array.isArray(A3D.tiles))A3D.tiles=bimTilClean(A3D.tiles);return A3D.tiles;}
+  /* ---------- the frames ---------- */
+  function bimTilMul(A,B){var C=[],r,c,k,s;for(c=0;c<4;c++)for(r=0;r<4;r++){s=0;for(k=0;k<4;k++)s+=A[k*4+r]*B[c*4+k];C[c*4+r]=s;}return C;}
+  function bimTilApply(M,p){return [M[0]*p[0]+M[4]*p[1]+M[8]*p[2]+M[12],M[1]*p[0]+M[5]*p[1]+M[9]*p[2]+M[13],M[2]*p[0]+M[6]*p[1]+M[10]*p[2]+M[14]];}
+  function bimTilScale(M){return Math.max(Math.sqrt(M[0]*M[0]+M[1]*M[1]+M[2]*M[2]),Math.sqrt(M[4]*M[4]+M[5]*M[5]+M[6]*M[6]),Math.sqrt(M[8]*M[8]+M[9]*M[9]+M[10]*M[10]));}
+  var BIM_TIL_I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  function bimTilEcef(lon,lat,h){var cl=Math.cos(lat),sl=Math.sin(lat),N=BIM_WGS84_A/Math.sqrt(1-BIM_WGS84_E2*sl*sl);return [(N+h)*cl*Math.cos(lon),(N+h)*cl*Math.sin(lon),(N*(1-BIM_WGS84_E2)+h)*sl];}
+  /* the set's frame: Earth-centred about the site's place, or local; null when an Earth-centred set has no site place */
+  function bimTilFrame(ecef,org,tnDeg){
+    var t=(tnDeg||0)*BIM_D2R;
+    if(!ecef)return {ecef:false,c:Math.cos(t),s:Math.sin(t)};
+    if(!org)return null;
+    var la=org.lat*BIM_D2R,lo=org.lon*BIM_D2R;
+    return {ecef:true,O:bimTilEcef(lo,la,0),sla:Math.sin(la),cla:Math.cos(la),slo:Math.sin(lo),clo:Math.cos(lo),c:Math.cos(t),s:Math.sin(t)};
+  }
+  /* a point of the set's frame in the model's: x, up, z (bimGeoToModel's east and north) */
+  function bimTilToModel(F,p){
+    var E,N,U,dx,dy,dz;
+    if(F.ecef){
+      dx=p[0]-F.O[0];dy=p[1]-F.O[1];dz=p[2]-F.O[2];
+      E=-F.slo*dx+F.clo*dy;N=-F.sla*F.clo*dx-F.sla*F.slo*dy+F.cla*dz;U=F.cla*F.clo*dx+F.cla*F.slo*dy+F.sla*dz;
+    }else{E=p[0];N=p[1];U=p[2];}
+    return [E*F.c+N*F.s,U,E*F.s-N*F.c];
+  }
+  /* a tile's volume as a sphere in the model's frame: [x, y, z, r] */
+  function bimTilVolume(bv,M,F){
+    var c,r,a,b,d,lo,la,h,P,i,q;
+    if(!bv)return null;
+    if(Array.isArray(bv.sphere)&&bv.sphere.length===4){
+      return bimTilToModel(F,bimTilApply(M,bv.sphere)).concat([bv.sphere[3]*bimTilScale(M)]);
+    }
+    if(Array.isArray(bv.box)&&bv.box.length===12){
+      a=bv.box.slice(3,6);b=bv.box.slice(6,9);d=bv.box.slice(9,12);
+      r=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]+b[0]*b[0]+b[1]*b[1]+b[2]*b[2]+d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);
+      return bimTilToModel(F,bimTilApply(M,bv.box.slice(0,3))).concat([r*bimTilScale(M)]);
+    }
+    if(Array.isArray(bv.region)&&bv.region.length===6&&F.ecef){
+      /* radians and ellipsoid heights, not moved by the tile's transform */
+      lo=(bv.region[0]+bv.region[2])/2;la=(bv.region[1]+bv.region[3])/2;h=(bv.region[4]+bv.region[5])/2;
+      if(bv.region[2]<bv.region[0])lo+=Math.PI;   /* across the antimeridian */
+      c=bimTilToModel(F,bimTilEcef(lo,la,h));r=0;
+      for(i=0;i<8;i++){
+        P=bimTilToModel(F,bimTilEcef(bv.region[i&1?2:0],bv.region[i&2?3:1],bv.region[i&4?5:4]));
+        q=Math.sqrt((P[0]-c[0])*(P[0]-c[0])+(P[1]-c[1])*(P[1]-c[1])+(P[2]-c[2])*(P[2]-c[2]));if(q>r)r=q;
+      }
+      return c.concat([r]);
+    }
+    return null;
+  }
+  /* an address against the file it was named in */
+  function bimTilUrl(u,base){try{return new URL(String(u),base).href;}catch(e){return null;}}
+  /* the tree as bimTilesSelect reads it: spheres in the model's frame, contents as full addresses */
+  function bimTilTree(tile,base,M,F,S,depth){
+    var T,m,n,i,uri,sp;
+    if(!tile||typeof tile!=='object'||depth>BIM_TIL.depth)return null;
+    m=Array.isArray(tile.transform)&&tile.transform.length===16?bimTilMul(M,tile.transform):M;
+    sp=bimTilVolume(tile.boundingVolume,m,F);
+    if(!sp)throw new Error('A tile has a volume this reader does not take'+(F.ecef?'':' (a region needs an Earth-centred set)'));
+    n={geometricError:+tile.geometricError||0,boundingVolume:{sphere:sp},children:[]};
+    if(tile.refine==='ADD'||tile.refine==='REPLACE'||tile.refine==='add'||tile.refine==='replace')n.refine=String(tile.refine).toUpperCase();
+    uri=tile.content&&(tile.content.uri||tile.content.url);
+    if(uri){
+      uri=bimTilUrl(uri,base);
+      if(uri){n.content={uri:uri};S.meta[uri]={M:m,set:S.id};if(/\.json(\?|#|$)/i.test(uri))S.meta[uri].ext=n;}
+    }
+    for(i=0;i<(tile.children||[]).length;i++){T=bimTilTree(tile.children[i],base,m,F,S,depth+1);if(T)n.children.push(T);}
+    return n;
+  }
+  /* ---------- reading ---------- */
+  function bimTilJson(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(url.replace(/^.*\//,'')+': the server answered '+r.status);return r.json();});}
+  function bimTilLoadSet(src){
+    var S=A3D_TIL.sets[src.id];
+    if(S&&S.url===src.url)return S;
+    S=A3D_TIL.sets[src.id]={id:src.id,url:src.url,st:'loading',err:'',root:null,meta:{},F:null,tiles:0,auto:null,version:''};
+    bimTilJson(src.url).then(function(J){
+      var rt=J&&J.root,ctr,F;
+      if(!rt)throw new Error('No root tile: this is not a 3D Tiles tileset');
+      S.version=String(J.asset&&J.asset.version||'');
+      /* Earth-centred when the root sits near the Earth's surface in metres */
+      ctr=rt.boundingVolume&&(rt.boundingVolume.sphere||rt.boundingVolume.box);
+      var M0=Array.isArray(rt.transform)&&rt.transform.length===16?rt.transform:BIM_TIL_I,p=ctr?bimTilApply(M0,ctr.slice(0,3)):[0,0,0],R=Math.sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]);
+      var ecef=!!(rt.boundingVolume&&rt.boundingVolume.region)||R>6.0e6;
+      F=bimTilFrame(ecef,bimMapOrigin(),bimTrueNorthDeg());
+      if(!F)throw new Error('This tileset is placed on the Earth: give the site its place first (Properties, Site, Location)');
+      S.F=F;S.root=bimTilTree(rt,src.url,BIM_TIL_I,F,S,0);S.st='ok';
+      bimTilRepaint();
+    }).catch(function(e){S.st='error';S.err=e&&e.message?e.message:String(e);console.warn('[BIM] 3D Tiles: '+src.url,e);bimTilRender();});
+    return S;
+  }
+  /* a tile's content as the rendered view's arrays: the glb inside, turned y-up to the set's z-up, then into the model's frame */
+  function bimTilGlb(buf){
+    var dv=new DataView(buf),magic=String.fromCharCode(dv.getUint8(0),dv.getUint8(1),dv.getUint8(2),dv.getUint8(3)),ftj,ftb,btj,btb,rtc=null,j;
+    if(magic==='glTF')return {glb:buf,rtc:null};
+    if(magic!=='b3dm')throw new Error('Not a glb or b3dm tile ('+magic.replace(/[^ -~]/g,'?')+')');
+    ftj=dv.getUint32(12,true);ftb=dv.getUint32(16,true);btj=dv.getUint32(20,true);btb=dv.getUint32(24,true);
+    if(ftj){try{j=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,28,ftj)));if(Array.isArray(j.RTC_CENTER))rtc=j.RTC_CENTER;}catch(e){}}
+    return {glb:buf.slice(28+ftj+ftb+btj+btb),rtc:rtc};
+  }
+  function bimTilArrays(parts,M,F,rtc){
+    var n=0,i,k,G,pos,col,c,L,q,P,o=0;
+    for(i=0;i<parts.length;i++)n+=parts[i].pos.length/3;
+    pos=new Float32Array(n*3);col=new Float32Array(n*3);
+    var lo=Infinity;
+    for(i=0;i<parts.length;i++){
+      G=parts[i];c=bimHexToRgb(G.col);L=[bimRvLin(c[0]),bimRvLin(c[1]),bimRvLin(c[2])];
+      for(k=0;k<G.pos.length;k+=3){
+        q=[G.pos[k],-G.pos[k+2],G.pos[k+1]];   /* glTF's y-up to the tileset's z-up (3D Tiles 1.1, 5.3) */
+        if(rtc){q[0]+=rtc[0];q[1]+=rtc[1];q[2]+=rtc[2];}
+        P=bimTilToModel(F,bimTilApply(M,q));
+        pos[o]=P[0];pos[o+1]=P[1];pos[o+2]=P[2];if(P[1]<lo)lo=P[1];
+        col[o]=L[0];col[o+1]=L[1];col[o+2]=L[2];o+=3;
+      }
+    }
+    return {op:{pos:pos,col:col,n:n},tr:null,ed:null,lo:lo};
+  }
+  function bimTilLoadContent(uri){
+    var C=A3D_TIL.content[uri],meta,S;
+    if(C)return C;
+    meta=null;
+    for(var id in A3D_TIL.sets)if(A3D_TIL.sets.hasOwnProperty(id)&&A3D_TIL.sets[id].meta[uri]){S=A3D_TIL.sets[id];meta=S.meta[uri];break;}
+    if(!meta)return null;
+    if(A3D_TIL.flight>=BIM_TIL.flight)return null;
+    C=A3D_TIL.content[uri]={st:'loading',used:A3D_TIL.tick};
+    A3D_TIL.flight++;
+    var done=function(){A3D_TIL.flight--;bimTilRepaint();};
+    if(meta.ext){
+      /* an external tileset: its root becomes this tile's child */
+      bimTilJson(uri).then(function(J){
+        var T=J&&J.root?bimTilTree(J.root,uri,meta.M,S.F,S,1):null;
+        if(T){meta.ext.children=[T];meta.ext.content=null;meta.ext.geometricError=Number.MAX_VALUE;meta.ext.refine='REPLACE';}   /* it always opens to the external set's root */
+        C.st='ok';C.arr=null;done();
+      }).catch(function(e){C.st='error';C.err=String(e&&e.message||e);done();});
+      return C;
+    }
+    fetch(uri).then(function(r){if(!r.ok)throw new Error('the server answered '+r.status);return r.arrayBuffer();}).then(function(buf){
+      var B=bimTilGlb(buf);
+      return bimRvLoad().then(function(T){
+        return new Promise(function(res,rej){
+          var LD=bimGltfLoader(T);
+          try{LD.L.parse(B.glb,uri.replace(/[^\/]*$/,''),function(g){LD.D.dispose();res(bimGltfGather(T,g.scene,BIM_TIL.maxTris));},function(e){LD.D.dispose();rej(e);});}
+          catch(eP){LD.D.dispose();rej(eP);}
+        });
+      }).then(function(G){
+        C.arr=bimTilArrays(G.parts,meta.M,S.F,B.rtc);C.st='ok';
+        S.tiles++;
+        if(S.auto===null&&isFinite(C.arr.lo))S.auto=C.arr.lo;   /* the first tile's lowest point stands on the ground */
+        bimTilEvict();done();
+      });
+    }).catch(function(e){C.st='error';C.err=String(e&&e.message||e);console.warn('[BIM] 3D Tiles: '+uri,e);done();});
+    return C;
+  }
+  /* the cache: the least recently drawn go first */
+  function bimTilEvict(){
+    var K=Object.keys(A3D_TIL.content).filter(function(k){return A3D_TIL.content[k].st==='ok'&&A3D_TIL.content[k].arr;}),i;
+    if(K.length<=BIM_TIL.keep)return;
+    K.sort(function(a,b){return A3D_TIL.content[a].used-A3D_TIL.content[b].used;});
+    for(i=0;i<K.length-BIM_TIL.keep;i++)delete A3D_TIL.content[K[i]];
+  }
+  function bimTilRepaint(){
+    bimTilRender();
+    if(A3D_TIL.rp)return;
+    A3D_TIL.rp=setTimeout(function(){A3D_TIL.rp=0;try{if(A3D.on)paint();}catch(eP){console.warn('[BIM] 3D Tiles repaint',eP);}},40);
+  }
+  /* ---------- the frame's part: the tiles the camera needs, as the plan's items ---------- */
+  function bimTilesItems(items,view){
+    var L=bimTilList(),i,src,S,U,j,C,eye,shown=[],off,cr=[];
+    if(!view||!view.V||!L.length)return items;
+    A3D_TIL.tick++;
+    eye=view.V.eye;
+    for(i=0;i<L.length;i++){
+      src=L[i];if(!src.on)continue;
+      S=bimTilLoadSet(src);
+      if(S.st!=='ok'||!S.root)continue;
+      U=bimTilesSelect(S.root,eye,view.H,BIM_TIL.fov,BIM_TIL.maxSse);
+      off=src.hOff!==null?src.hOff:(S.auto!==null?S.auto:0);
+      for(j=0;j<U.length;j++){
+        C=bimTilLoadContent(U[j]);
+        if(!C||C.st!=='ok'||!C.arr)continue;
+        C.used=A3D_TIL.tick;
+        items.push({key:'tl'+bimTilKey(U[j]),sig:'o'+Math.round(off*100),tile:C.arr,off:off});
+        shown.push(U[j]);
+      }
+      if(src.credit)cr.push(src.credit);
+      S.drawn=shown.length;
+    }
+    A3D_TIL.shown=shown;
+    bimTilCredit(cr);
+    return items;
+  }
+  function bimTilKey(s){var h=0x811c9dc5,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h.toString(36);}
+  /* the arrays the picture takes: the height offset applied to a copy */
+  function bimTilBuild(it){
+    var A=it.tile,p,i;
+    if(!it.off)return A;
+    p=new Float32Array(A.op.pos);
+    for(i=1;i<p.length;i+=3)p[i]-=it.off;
+    return {op:{pos:p,col:A.op.col,n:A.op.n},tr:null,ed:null};
+  }
+  /* the sources' credits over the rendered view, while their tiles are drawn */
+  function bimTilCredit(cr){
+    var d=document.getElementById('a3d-til-credit'),t=cr.length&&A3D_RV.on?'3D Tiles: '+cr.join('; '):'';
+    if(!t){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-til-credit';d.className='a3d-til-credit';document.body.appendChild(d);}
+    if(d.textContent!==t)d.textContent=t;
+  }
+  /* ---------- the panel: Site, 3D Tiles ---------- */
+  function bimTilAdd(url,credit){
+    var L=bimTilList(),id;
+    url=String(url||'').trim();
+    if(!/^https?:\/\/\S+$/i.test(url)){a3dToast('A tileset is an http(s) address of its tileset.json');return null;}
+    id='tl'+Date.now().toString(36)+L.length;
+    pushUndo();L.push({id:id,url:url,credit:String(credit||'').trim().slice(0,200),on:true,hOff:null});saveSoon();
+    bimTilRender();bimTilRepaint();
+    return id;
+  }
+  function bimTilSet(id,k,v){
+    var L=bimTilList(),i;
+    for(i=0;i<L.length;i++)if(L[i].id===id)break;
+    if(i===L.length)return false;
+    if(k==='on')v=!!v;
+    else if(k==='hOff'){v=String(v).trim()===''?null:+v;if(v!==null&&!isFinite(v)){a3dToast('Not a number');bimTilRender();return false;}}
+    else if(k==='credit')v=String(v||'').slice(0,200);
+    else return false;
+    pushUndo();L[i][k]=v;saveSoon();bimTilRender();bimTilRepaint();
+    return true;
+  }
+  function bimTilRemove(id){
+    var L=bimTilList(),i;
+    for(i=0;i<L.length;i++)if(L[i].id===id){pushUndo();L.splice(i,1);delete A3D_TIL.sets[id];saveSoon();bimTilRender();bimTilRepaint();return true;}
+    return false;
+  }
+  function bimTilStatus(src){
+    var S=A3D_TIL.sets[src.id];
+    if(!src.on)return 'Hidden';
+    if(!S)return A3D_RV.on?'Waiting':'Shown in the rendered view';
+    if(S.st==='loading')return 'Reading the tileset...';
+    if(S.st==='error')return 'Not read: '+S.err;
+    return 'Version '+(S.version||'?')+(S.F&&S.F.ecef?', on the Earth':', local')+'; '+(S.drawn||0)+' tile'+(S.drawn===1?'':'s')+' drawn, '+S.tiles+' read';
+  }
+  function bimTilRender(){
+    var d=document.getElementById('a3d-til'),L=bimTilList(),h;
+    if(!A3D_TIL.open){if(d)d.parentNode.removeChild(d);return;}
+    if(!d){d=document.createElement('div');d.id='a3d-til';d.className='a3d-fop a3d-pfm a3d-til';d.setAttribute('role','dialog');d.setAttribute('aria-label','3D Tiles');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>3D Tiles</b><span>a city around the site, in the rendered view</span><button type="button" data-tilact="close">Close</button></div>'+
+      '<div class="a3d-pfm-sec">Tileset <input data-til="url" placeholder="https://.../tileset.json" style="width:260px" autocomplete="off"> Credit <input data-til="credit" placeholder="source and licence" style="width:160px"><button type="button" data-tilact="add">Add</button></div><table class="a3d-pfm-t">';
+    L.forEach(function(s){
+      h+='<tr data-tilrow="'+bimEsc(s.id)+'"><td><label><input type="checkbox" data-tilon="'+bimEsc(s.id)+'"'+(s.on?' checked':'')+'> '+bimEsc(s.url.replace(/^https?:\/\//,'').slice(0,48))+'</label><div class="a3d-fop-note" data-tilst="'+bimEsc(s.id)+'">'+bimEsc(bimTilStatus(s))+'</div></td>'+
+        '<td>Height <input data-tiloff="'+bimEsc(s.id)+'" value="'+(s.hOff===null?'':s.hOff)+'" placeholder="auto" style="width:60px" inputmode="decimal"> m</td>'+
+        '<td><button type="button" data-tildel="'+bimEsc(s.id)+'">Remove</button></td></tr>';
+    });
+    h+='</table>'+(L.length?'':'<div class="a3d-fop-note">No tileset yet.</div>')+
+      '<div class="a3d-fop-note">Shown in the rendered view (View, Rendered), read only: nothing is added to the model. An address you add is fetched from your browser; its server sees your address. Height: the metres taken off the tiles\' heights, auto puts the first tile on the ground.</div>';
+    d.innerHTML=h;
+  }
+  function bimTilOpen(){A3D_TIL.open=true;bimTilWire();bimTilRender();return true;}
+  function bimTilClose(){A3D_TIL.open=false;bimTilRender();}
+  function bimTilWire(){
+    if(A3D_TIL.wired)return;
+    A3D_TIL.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-til button'):null,d,a;
+      if(!b)return;
+      if(b.hasAttribute('data-tildel')){bimTilRemove(b.getAttribute('data-tildel'));return;}
+      a=b.getAttribute('data-tilact');d=document.getElementById('a3d-til');
+      if(a==='close')bimTilClose();
+      else if(a==='add')bimTilAdd(d.querySelector('[data-til="url"]').value,d.querySelector('[data-til="credit"]').value);
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target;
+      if(!t||!t.closest||!t.closest('#a3d-til'))return;
+      if(t.hasAttribute('data-tilon'))bimTilSet(t.getAttribute('data-tilon'),'on',t.checked);
+      else if(t.hasAttribute('data-tiloff'))bimTilSet(t.getAttribute('data-tiloff'),'hOff',t.value);
+    });
+  }
   // ---- __acad3dV37: ViewCube restyled to match Revit's. Revit's cube is a LIGHT solid cube with
   // dark uppercase face labels, a compass ring beneath it carrying N/E/S/W that rotates with the
   // camera, and a small house icon for Home rather than a text button. The previous version was
@@ -66647,7 +66950,7 @@ function bimPfmMetrics(noi, cost, cap) {
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
   function bimProjectRecord(){
-    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],accessLog:A3D.accessLog||[]};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
+    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],accessLog:A3D.accessLog||[],tiles:A3D.tiles||[]};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
   }
   /* __acad3dV115: a save that failed went into an empty catch, so a full browser store lost every
      later edit without a word. It says so now -- once per run of failures, not once per edit. */
@@ -79043,6 +79346,7 @@ function bimRptPlan(families) {
     exportgeojson:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><circle cx="12" cy="15" r="3.6"/><path d="M8.4 15h7.2M12 11.4c1.2 1.2 1.2 6 0 7.2"/>'),
     'bim:datalayers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/>'),   /* __acad3dV134 */
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
+    'bim:tiles3d':ric('<path d="M3 20h18"/><path d="M5 20V10h4v10M10 20V5h5v15M16 20v-7h3v7"/>'),   /* __acad3dV218 */
     'bim:sharing':ric('<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2"/><path d="M16 14c3 0 5 2 5 5"/>'),   /* __acad3dV217 */
     'bim:hubsync':ric('<circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 8v8M18 10c0 4-6 3-11.5 6.5"/>'),   /* __acad3dV216 */
     'bim:flows':ric('<circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6c6 0 6 6 10 6M7 18c6 0 6-6 10-6"/>'),   /* __acad3dV215 */
@@ -79381,7 +79685,7 @@ function bimRptPlan(families) {
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
       {t:'Program',small:['bim:usage','bim:usages','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
-      {t:'Site',small:['bim:map','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
+      {t:'Site',small:['bim:map','bim:tiles3d','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units']},
@@ -79465,7 +79769,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -83450,6 +83754,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
     if(act==='bim:hubsync'){bimHubOpen();return;}                      /* __acad3dV216 */
     if(act==='bim:flows'){bimFlwOpen('flow');return;}                   /* __acad3dV215 */
@@ -88397,6 +88702,21 @@ function bimSdkSnapshot(state, fields) {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV218: 3D Tiles, for the suites */
+  window.__a3dTiles={
+    open:function(){return bimTilOpen();},
+    close:function(){bimTilClose();return true;},
+    add:function(u,c){return bimTilAdd(u,c);},
+    set:function(id,k,v){return bimTilSet(id,k,v);},
+    remove:function(id){return bimTilRemove(id);},
+    site:function(lat,lon){if(!A3D.site)A3D.site={};if(!A3D.site.sun)A3D.site.sun={};A3D.site.sun.lat=lat;A3D.site.sun.lon=lon;return true;},
+    sets:function(){var o={},k,S;for(k in A3D_TIL.sets)if(A3D_TIL.sets.hasOwnProperty(k)){S=A3D_TIL.sets[k];o[k]={st:S.st,err:S.err,tiles:S.tiles,drawn:S.drawn||0,ecef:!!(S.F&&S.F.ecef),version:S.version,auto:S.auto,root:S.root?S.root.boundingVolume.sphere.slice():null};}return o;},
+    shown:function(){return (A3D_TIL.shown||[]).slice();},
+    content:function(){var o={},k;for(k in A3D_TIL.content)if(A3D_TIL.content.hasOwnProperty(k))o[k.replace(/^.*\//,'')]=A3D_TIL.content[k].st+(A3D_TIL.content[k].err?': '+A3D_TIL.content[k].err:'');return o;},
+    select:function(id,eye,h){var S=A3D_TIL.sets[id];return S&&S.root?bimTilesSelect(S.root,eye,h,BIM_TIL.fov,BIM_TIL.maxSse):null;},
+    lowest:function(){var lo=Infinity,k,C;for(k in A3D_TIL.content)if(A3D_TIL.content.hasOwnProperty(k)){C=A3D_TIL.content[k];if(C.arr&&C.arr.lo<lo)lo=C.arr.lo;}return lo;},
+    saved:function(){return JSON.stringify(bimProjectRecord().tiles||[]);}
   };
   /* __acad3dV217: sharing and the access log, for the suites */
   window.__a3dSharing={
