@@ -4,6 +4,7 @@ import { TYPES } from '../core/mesh-primitives.js';
 import { startArcTool, startSketch } from '../drawing/command-ending.js';
 import { openClassificationDlg } from '../bim/classification.js';
 import { bimHubOpen } from '../history/hub-sync.js';
+import { bimShrOpen } from '../history/hub-share.js';
 import { bimPropertyFromSketch, openPropertyDlg } from '../site/property.js';
 import { bimAlignmentCommand, openTrueNorthDlg } from '../site/alignment-profile.js';
 import { bimIsoStart } from '../bim/interiors-views-model.js';
@@ -214,6 +215,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:alignment'){bimAlignmentCommand();return;}
     if(act==='bim:sightlines'){bimIsoStart();return;}
     if(act==='bim:facadeopenings'){bimFopOpen();return;}
+    if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
     if(act==='bim:hubsync'){bimHubOpen();return;}                      /* __acad3dV216 */
     if(act==='bim:flows'){bimFlwOpen('flow');return;}                   /* __acad3dV215 */
     if(act==='bim:apps'){bimFlwOpen('apps');return;}

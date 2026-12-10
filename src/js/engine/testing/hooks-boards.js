@@ -7,6 +7,9 @@ import {
   A3D_HUB, bimHubApply, bimHubChoose, bimHubClose, bimHubFix, bimHubOpen, bimHubPull, bimHubPush,
   bimHubResolved, bimHubSet, bimHubState
 } from '../history/hub-sync.js';
+import {
+  bimShrAcl, bimShrCheck, bimShrClose, bimShrGrant, bimShrLog, bimShrOpen, bimShrRemove
+} from '../history/hub-share.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import { bimIntBubbleFig, bimIntBuilding, bimIntReport } from '../bim/interiors-model.js';
 import { bimClrDoorCheck, bimClrRoomCheck, bimClrScene } from '../bim/interiors-clearance-model.js';
@@ -208,6 +211,17 @@ import {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV217: sharing and the access log, for the suites */
+  window.__a3dSharing={
+    open:function(){return bimShrOpen();},
+    close:function(){bimShrClose();return true;},
+    grant:function(u,r,el,deny){return bimShrGrant(u,r,el,deny);},
+    remove:function(i){return bimShrRemove(i);},
+    check:function(u,a,el){return bimShrCheck(u,a,el);},
+    acl:function(){return JSON.parse(JSON.stringify(bimShrAcl()));},
+    log:function(){return JSON.parse(JSON.stringify(bimShrLog()));},
+    saved:function(){var r=bimProjectRecord();return JSON.stringify({acl:r.acl,log:r.accessLog});}
   };
   /* __acad3dV216: share and sync, for the suites */
   window.__a3dHubSync={
