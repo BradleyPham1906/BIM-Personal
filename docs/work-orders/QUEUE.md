@@ -9,12 +9,11 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 248 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (18 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276 and v304 closed, v191, v217 and v226 parked 2026-12-10)
+## Ready for Cline, in order (14 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304 and v224 closed, v191, v217 and v226 parked 2026-12-10)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
 | v192 | LOD-E, facade images rectified onto walls | WO-01 to WO-06 (6) | `v192/TASKS.md` | `v192/v192.test.mjs` |
-| v224 | Track E, field work: positions without GPS and step-by-step instructions | WO-01 to WO-04 (4) | `v224/TASKS.md` | `v224/v224.test.mjs` |
 | v225 | The OpenBridge UI foundation | WO-01 to WO-04 (4) | `v225/TASKS.md` | `v225/v225.test.mjs` |
 | v234 | The programme graph engine: bubble diagram, matrix, links from parameters | WO-01 to WO-07 (7) | `v234/TASKS.md` | `v234/v234.test.mjs` |
 | v235 | Graph analysis and user paths | WO-01 to WO-09 (9) | `v235/TASKS.md` | `v235/v235.test.mjs` |

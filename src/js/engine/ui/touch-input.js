@@ -456,6 +456,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
     'bim:gpucheck':ric('<path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'),   /* __acad3dV219 */
     'bim:formfind':ric('<path d="M3 6c3 9 15 9 18 0"/><path d="M3 6h18M7.5 6v5.5M12 6v7M16.5 6v5.5"/>'),   /* __acad3dV246 */
+    'bim:field':ric('<circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><path d="M12 8l2 4-2 4-2-4z"/>'),   /* __acad3dV224 */
     'bim:drone':ric('<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11L5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/>'),   /* __acad3dV227 */
     'bim:water':ric('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M4 21c2-1 4-1 6 0s4 1 6 0 4-1 4-1"/>'),   /* __acad3dV220 */
     'bim:tiles3d':ric('<path d="M3 20h18"/><path d="M5 20V10h4v10M10 20V5h5v15M16 20v-7h3v7"/>'),   /* __acad3dV218 */

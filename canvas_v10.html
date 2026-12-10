@@ -1520,6 +1520,12 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-flw-err{color:#ffb4a8;margin:6px 0}
 .a3d-flw-app iframe{width:100%;height:min(360px,45vh);border:1px solid #3a4048;border-radius:3px;background:#fff;margin-top:8px}
 .a3d-flw .a3d-fop-h button[aria-pressed="true"]{background:#4a6fa5}
+/* __acad3dV224: Field */
+.a3d-fld input,.a3d-fld select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
+.a3d-fld-wait{color:#9aa4ae;font-size:11px}
+.a3d-fld-photo{display:inline-block;margin-left:6px;cursor:pointer;color:#8fb8ff}
+.a3d-fld-photo input{display:none}
+.a3d-fld-img{max-width:200px;max-height:150px;margin-top:4px;border-radius:3px}
 /* __acad3dV203: Walk's bar, hint and joystick on the view (walk/walk-controls.js). Shown only while walking. */
 .a3d-walkbar,.a3d-walkhint,.a3d-walkjoy{display:none}
 .a3d-walking .a3d-walkbar{display:flex;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:30;gap:6px;
@@ -2500,6 +2506,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['RENDER',['RENDERED','REALISTIC','VISUALSTYLE','DAYLIGHT'],'render','The model rendered in daylight: materials, the sun and the sky, soft shadows; again for the shaded view'],   /* __acad3dV194 */
     ['EXPLODEVIEW',['STOREYSAPART','EXPLODESTOREYS'],'explodeview','The storeys pulled apart upward so each floor can be seen; a slider sets how far. Display only: nothing moves'],   /* __acad3dV275 */
     ['HEADSET',['CARDBOARD','STEREO','VRVIEW'],'headset','The rendered view for a phone in a cardboard viewer: two eyes on the lenses, turned by the head; again to stop'],   /* __acad3dV274 */
+    ['FIELD',['FIELDWORK','BEARINGS','RESECT','FIELDSTEPS'],'field','Field: where you stand from compass bearings to points of the model, and the field\'s steps in order, with photos'],   /* __acad3dV224 */
     ['HANDS',['HANDTRACK','HANDTRACKING','CAMERAHANDS'],'hands','Your hands from the camera as an input: pinch to click and drag, two hands to move, turn and scale the view; again to stop'],   /* __acad3dV276 */
     ['MERGE',['MERGEBRANCH'],'merge','Merge another branch into this one, element by element, with conflicts shown side by side'],
     ['COMPAREBRANCHES',['COMPAREOPTIONS','OPTIONS'],'comparebranches','Each branch\'s numbers side by side: walls, rooms, areas, cut and fill'],
@@ -6388,6 +6395,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       A3D.acl=bimShrClean(st&&st.acl);A3D.accessLog=bimShrCleanLog(st&&st.accessLog);   /* __acad3dV217: sharing roles and the access log */
       A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */
       A3D.sdkApps=bimFlwCleanApps(st&&st.sdkApps);   /* __acad3dV215: the project's apps (name and address) */
+      A3D.field=bimFldClean(st&&st.field);   /* __acad3dV224: the field's bearings and steps */
       A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}
@@ -7061,7 +7069,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[],drone:A3D.drone||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,field:A3D.field||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[],drone:A3D.drone||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -7103,6 +7111,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     A3D.bimModel=bimBldValid(st.bimModel)?st.bimModel:null;   /* __acad3dV311: the building as it was (its solids are in objs) */
     if(Array.isArray(st.splats))A3D.splats=bimSplatClean(st.splats);   /* __acad3dV205; a version from History has none, and keeps today's */
     if(st.hasOwnProperty('proforma'))A3D.proforma=bimPfmClean(st.proforma);   /* __acad3dV214 */
+    if(st.hasOwnProperty('field'))A3D.field=bimFldClean(st.field);   /* __acad3dV224 */
     if(st.hasOwnProperty('sdkApps'))A3D.sdkApps=bimFlwCleanApps(st.sdkApps);   /* __acad3dV215 */
     if(st.hasOwnProperty('tiles'))A3D.tiles=bimTilClean(st.tiles);   /* __acad3dV218 */
     if(st.hasOwnProperty('drone'))A3D.drone=bimDrnClean(st.drone);   /* __acad3dV227 */
@@ -55966,6 +55975,7 @@ function bimInPointerNext(state, ev, threshold) {
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
     if(!capMode&&!A3D_RV.on){bimTilCredit([]);bimWtrNote(false);}   /* __acad3dV218: the tiles' credit goes with the rendered view */
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
+    if(!capMode){try{bimFldTick();}catch(eFl){console.warn('[Field] The panel could not be shown again',eFl);}}   /* __acad3dV224 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimFfDraw(ctx,V,W,H);}catch(eFf){console.warn('[BIM] The form-found net could not be drawn',eFf);}}  /* __acad3dV246 */
     if(!capMode){try{bimDrnDraw(ctx,V,W,H);}catch(eDr){console.warn('[BIM] The drone flight lines could not be drawn',eDr);}}  /* __acad3dV227 */
@@ -68628,7 +68638,7 @@ function bimPfmMetrics(noi, cost, cap) {
      need the same list to park a project in its own key and to know what a fresh project is,
      and two copies of one field list are two lists that will eventually disagree. */
   function bimProjectRecord(){
-    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],accessLog:A3D.accessLog||[],tiles:A3D.tiles||[],drone:A3D.drone||null};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
+    return {objs:A3D.objs,cam:A3D.cam,seq:A3D.seq,counts:A3D.counts,levels:A3D.levels,grids:A3D.grids,activeLevel:A3D.activeLevel,layers:A3D.layers,activeLayer:A3D.activeLayer,types:A3D.types,activeWallType:A3D.activeWallType,views:A3D.views,activeViewId:A3D.activeViewId,levelFilter:A3D.levelFilter,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,dataFeatures:A3D.dataFeatures||{},history:A3D.history||null,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,units:A3D.units||null,dimStyle:A3D.dimStyle||null,textStyle:A3D.textStyle||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,crafts:A3D.crafts||null,workflow:A3D.workflow||null,splats:A3D.splats||[],proforma:A3D.proforma||null,field:A3D.field||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],accessLog:A3D.accessLog||[],tiles:A3D.tiles||[],drone:A3D.drone||null};   /* __acad3dV345: the sister apps' documents; __acad3dV311: the building, BimCraft's IFC model (bim/bim-model.js) */   /* __acad3dV146, __acad3dV148; __acad3dV162; __acad3dV175a: its display units (D10) */
   }
   /* __acad3dV115: a save that failed went into an empty catch, so a full browser store lost every
      later edit without a word. It says so now -- once per run of failures, not once per edit. */
@@ -70461,6 +70471,289 @@ function bimPfmMetrics(noi, cost, cap) {
      docs/research/research-field-autonomy.md and docs/work-orders/v224/SPEC.md. Bearings, where two meet, a position from
      several sightings with its spread, the next field step. Each function is a work order, added below as it is built;
      none uses another file's names. */
+
+  /* WO-01: the azimuth from a to b in degrees clockwise from north (plan x east, y north), in [0, 360) */
+  function bimFeBearing(a,b){
+    var d=Math.atan2(b[0]-a[0],b[1]-a[1])*180/Math.PI;
+    if(d<0)d+=360;
+    if(d>=360)d-=360;
+    return d;
+  }
+
+  /* WO-02: where the ray from p1 along az1 meets the ray from p2 along az2 (directions (sin az, cos az)); null when they
+     are parallel or the point lies behind either */
+  function bimFeIntersect(p1,az1,p2,az2){
+    var r=Math.PI/180,d1=[Math.sin(az1*r),Math.cos(az1*r)],d2=[Math.sin(az2*r),Math.cos(az2*r)];
+    var cr=d1[0]*d2[1]-d1[1]*d2[0],ex,ey,t1,t2;
+    if(Math.abs(cr)<1e-9)return null;
+    ex=p2[0]-p1[0];ey=p2[1]-p1[1];
+    t1=(ex*d2[1]-ey*d2[0])/cr;
+    t2=(ex*d1[1]-ey*d1[0])/cr;
+    if(t1<0||t2<0)return null;
+    return [p1[0]+t1*d1[0],p1[1]+t1*d1[1]];
+  }
+
+  /* WO-03: a position from sightings obs [{from, az}]: each pair's meeting point; null when no pair meets; else
+     {p: their mean, spread: the largest distance of one from the mean, pairs: how many met}. target is the point
+     sighted, kept for the caller's label */
+  function bimFeResect(target,obs){
+    var pts=[],i,j,q,sx=0,sy=0,m,sp=0,d;
+    obs=obs||[];
+    for(i=0;i<obs.length;i++)for(j=i+1;j<obs.length;j++){
+      q=bimFeIntersect(obs[i].from,obs[i].az,obs[j].from,obs[j].az);
+      if(q)pts.push(q);
+    }
+    if(!pts.length)return null;
+    for(i=0;i<pts.length;i++){sx+=pts[i][0];sy+=pts[i][1];}
+    m=[sx/pts.length,sy/pts.length];
+    for(i=0;i<pts.length;i++){d=Math.sqrt((pts[i][0]-m[0])*(pts[i][0]-m[0])+(pts[i][1]-m[1])*(pts[i][1]-m[1]));if(d>sp)sp=d;}
+    return {p:m,spread:sp,pairs:pts.length};
+  }
+
+  /* WO-04: steps [{id, after: [ids]}] in order: {next: the first not done whose prerequisites are all done (null when
+     none), blocked: the not-done steps passed over before it} */
+  function bimFeNext(steps,done){
+    var has={},blocked=[],i,j,s,ok;
+    done=done||[];
+    for(i=0;i<done.length;i++)has['#'+done[i]]=true;
+    for(i=0;i<(steps||[]).length;i++){
+      s=steps[i];
+      if(has['#'+s.id])continue;
+      ok=true;
+      for(j=0;j<(s.after||[]).length;j++)if(!has['#'+s.after[j]]){ok=false;break;}
+      if(ok)return {next:s.id,blocked:blocked};
+      blocked.push(s.id);
+    }
+    return {next:null,blocked:blocked};
+  }
+  /* ================= __acad3dV224: Field (WO-05) =================
+     docs/work-orders/v224/SPEC.md. Site, Field: where you stand, from bearings to points of the model you can see (the
+     phone's compass or one typed), each pair of bearings met (bimFeResect) with their spread; and the field's steps in
+     order, each offered only when the steps it waits on are done, each with a photo. A field aid, not a survey: the
+     compass is magnetic, so the panel adds the declination you type. Nothing leaves the device. Saved with the project
+     (A3D.field), each change one undo. Plan bearings are from TRUE north, through the project's true north as the sun
+     and the north arrow use it (bimTrueNorthDeg). */
+  var A3D_FLD={open:false,wired:false,heading:null,listen:null};
+  function bimFldNum(v,lo,hi){var x=+v;return typeof v!=='boolean'&&v!==''&&v!==null&&isFinite(x)&&x>=lo&&x<=hi?x:null;}
+  /* the stored field record, as saved, kept only where its shape is right */
+  function bimFldClean(f){
+    var out={decl:0,sights:[],steps:[]},i,s,t,ids={};
+    if(!f||typeof f!=='object')return out;
+    out.decl=bimFldNum(f.decl,-90,90)||0;
+    if(Array.isArray(f.sights))for(i=0;i<f.sights.length&&out.sights.length<50;i++){
+      s=f.sights[i];if(!s||typeof s!=='object'||!Array.isArray(s.at)||bimFldNum(s.at[0],-1e7,1e7)===null||bimFldNum(s.at[1],-1e7,1e7)===null)continue;
+      if(bimFldNum(s.az,0,360)===null)continue;
+      out.sights.push({name:typeof s.name==='string'?s.name.slice(0,60):'',at:[+s.at[0],+s.at[1]],az:+s.az});
+    }
+    if(Array.isArray(f.steps))for(i=0;i<f.steps.length&&out.steps.length<200;i++){
+      t=f.steps[i];if(!t||typeof t!=='object'||typeof t.id!=='string'||!t.id||ids['#'+t.id])continue;
+      ids['#'+t.id]=true;
+      out.steps.push({id:t.id.slice(0,40),text:typeof t.text==='string'?t.text.slice(0,200):'',
+        after:Array.isArray(t.after)?t.after.filter(function(a){return typeof a==='string';}).slice(0,20):[],
+        done:t.done===true,photo:typeof t.photo==='string'&&/^data:image\/(jpeg|png);base64,/.test(t.photo)&&t.photo.length<400000?t.photo:null,
+        when:typeof t.when==='string'?t.when.slice(0,30):null});
+    }
+    out.steps.forEach(function(x){x.after=x.after.filter(function(a){return ids['#'+a]&&a!==x.id;});});
+    return out;
+  }
+  function bimFldData(){if(!A3D.field||!Array.isArray(A3D.field.steps))A3D.field=bimFldClean(A3D.field);return A3D.field;}
+
+  /* the model's plan (x, z) as true east and north, and back */
+  function bimFldToEN(x,z){var a=bimTrueNorthDeg()*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [x*c+z*s,x*s-z*c];}
+  function bimFldFromEN(e,n){var a=bimTrueNorthDeg()*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [e*c+n*s,e*s-n*c];}
+  /* the points of the model you can sight: its named points */
+  function bimFldKnown(){
+    var out=[],i,o;
+    for(i=0;i<A3D.objs.length;i++){o=A3D.objs[i];if(o&&o.t==='sketch'&&o.kind==='point'&&o.pts&&o.pts[0])out.push({id:o.id,name:o.name||o.id,at:[+o.pts[0][0],+o.pts[0][1]]});}
+    return out;
+  }
+  /* where you stand, from the sightings: each was taken FROM you TO a known point, so the ray back runs from the point
+     along the reverse bearing. → {p: [x, z] in the model, spread (m), pairs} or null */
+  function bimFldWhere(){
+    var F=bimFldData(),obs=F.sights.map(function(s){return {from:bimFldToEN(s.at[0],s.at[1]),az:(s.az+F.decl+180+720)%360};}),r=bimFeResect(null,obs);
+    if(!r)return null;
+    return {p:bimFldFromEN(r.p[0],r.p[1]),spread:r.spread,pairs:r.pairs};
+  }
+
+  /* ---- the compass ---- */
+  function bimFldHeading(ev){
+    var h=null;
+    if(typeof ev.webkitCompassHeading==='number'&&isFinite(ev.webkitCompassHeading))h=ev.webkitCompassHeading;
+    else if(ev.absolute&&typeof ev.alpha==='number'&&isFinite(ev.alpha))h=(360-ev.alpha)%360;
+    if(h===null)return;
+    A3D_FLD.heading=h;
+    var n=document.querySelector('#a3d-fld [data-fldhead]');
+    if(n)n.textContent=h.toFixed(0)+'° magnetic';
+  }
+  function bimFldCompass(){
+    var D=window.DeviceOrientationEvent,go=function(){
+      if(A3D_FLD.listen)return;
+      A3D_FLD.listen=bimFldHeading;
+      window.addEventListener('deviceorientationabsolute',bimFldHeading);
+      window.addEventListener('deviceorientation',bimFldHeading);
+      setTimeout(function(){if(A3D_FLD.heading===null)a3dToast('No compass reading on this device: type the bearing instead');},3000);
+    };
+    if(!D){a3dToast('This device has no compass: type the bearing instead');return false;}
+    if(typeof D.requestPermission==='function'){
+      D.requestPermission().then(function(r){if(r==='granted')go();else a3dToast('The compass was not allowed: type the bearing instead');},function(e){console.warn('[Field] The compass could not be asked for',e);a3dToast('The compass could not be started: type the bearing instead');});
+    }else go();
+    return true;
+  }
+  function bimFldCompassOff(){
+    if(!A3D_FLD.listen)return;
+    window.removeEventListener('deviceorientationabsolute',A3D_FLD.listen);
+    window.removeEventListener('deviceorientation',A3D_FLD.listen);
+    A3D_FLD.listen=null;A3D_FLD.heading=null;
+  }
+
+  /* ---- changes, one undo each ---- */
+  function bimFldSet(k,v){
+    var F=bimFldData();
+    if(k==='decl'){v=bimFldNum(v,-90,90);if(v===null)return false;pushUndo();F.decl=v;}
+    else return false;
+    saveSoon();bimFldRender();return true;
+  }
+  function bimFldSight(pointId,az){
+    var K=bimFldKnown(),p=null,i,F=bimFldData();
+    for(i=0;i<K.length;i++)if(K[i].id===pointId)p=K[i];
+    az=bimFldNum(az,0,360);
+    if(!p){a3dToast('Pick a point of the model first');return false;}
+    if(az===null){a3dToast('A bearing is 0 to 360 degrees');return false;}
+    pushUndo();F.sights.push({name:String(p.name).slice(0,60),at:p.at.slice(),az:az%360});saveSoon();bimFldRender();
+    return true;
+  }
+  function bimFldUnsight(i){var F=bimFldData();if(!F.sights[i])return false;pushUndo();F.sights.splice(i,1);saveSoon();bimFldRender();return true;}
+  /* the position as a point of the model, named with its spread */
+  function bimFldMark(){
+    var W=bimFldWhere(),o;
+    if(!W){a3dToast('Two bearings that meet are needed first');return null;}
+    pushUndo();
+    o=bimAddPoint(W.p[0],W.p[1]);
+    o.name='Field position ('+W.spread.toFixed(2)+' m spread)';
+    refreshTree();paint();saveSoon();
+    a3dToast('Marked: a field aid, not a survey');
+    return o.id;
+  }
+  function bimFldAddStep(text,after){
+    var F=bimFldData(),id;
+    text=String(text||'').trim().slice(0,200);
+    if(!text){a3dToast('Type what the step is');return null;}
+    id='s'+Date.now().toString(36)+(A3D.seq++);
+    pushUndo();F.steps.push({id:id,text:text,after:(after||[]).filter(function(a){return F.steps.some(function(s){return s.id===a;});}),done:false,photo:null,when:null});
+    saveSoon();bimFldRender();
+    return id;
+  }
+  /* a step done only when the steps it waits on are; undone, the steps that wait on it stay as they are */
+  function bimFldDone(id,on){
+    var F=bimFldData(),s=null,i,j,has={};
+    for(i=0;i<F.steps.length;i++){if(F.steps[i].id===id)s=F.steps[i];if(F.steps[i].done)has['#'+F.steps[i].id]=true;}
+    if(!s)return false;
+    if(on)for(j=0;j<s.after.length;j++)if(!has['#'+s.after[j]]){a3dToast('Not yet: it waits on another step');bimFldRender();return false;}
+    pushUndo();s.done=!!on;s.when=on?new Date().toISOString().replace(/\.\d+Z$/,'Z'):null;saveSoon();bimFldRender();
+    return true;
+  }
+  function bimFldDelStep(id){
+    var F=bimFldData(),i=-1,k;
+    for(k=0;k<F.steps.length;k++)if(F.steps[k].id===id){i=k;break;}
+    if(i<0)return false;
+    pushUndo();F.steps.splice(i,1);F.steps.forEach(function(s){s.after=s.after.filter(function(a){return a!==id;});});saveSoon();bimFldRender();
+    return true;
+  }
+  /* a photo for a step, made small (640 px at most, JPEG) so the project stays light */
+  function bimFldPhoto(id,file){
+    var F=bimFldData(),s=F.steps.filter(function(x){return x.id===id;})[0],url;
+    if(!s||!file)return Promise.resolve(false);
+    url=URL.createObjectURL(file);
+    return new Promise(function(res){
+      var im=new Image();
+      im.onload=function(){
+        var k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas'),d;
+        c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        URL.revokeObjectURL(url);
+        d=c.toDataURL('image/jpeg',0.7);
+        pushUndo();s.photo=d;saveSoon();bimFldRender();res(true);
+      };
+      im.onerror=function(){URL.revokeObjectURL(url);a3dToast('That file is not a picture this browser can read');res(false);};
+      im.src=url;
+    });
+  }
+
+  /* ---- the panel ---- */
+  function bimFldRender(){
+    var d=document.getElementById('a3d-fld'),F,K,W,N,h,i,s,done=[],ready;
+    if(!A3D_FLD.open){if(d)d.parentNode.removeChild(d);return;}
+    F=bimFldData();K=bimFldKnown();W=bimFldWhere();
+    F.steps.forEach(function(x){if(x.done)done.push(x.id);});
+    N=bimFeNext(F.steps,done);
+    if(!d){d=document.createElement('div');d.id='a3d-fld';d.className='a3d-fop a3d-fld';d.setAttribute('role','dialog');d.setAttribute('aria-label','Field');document.body.appendChild(d);}
+    h='<div class="a3d-fop-h"><b>Field</b><span>a field aid, not a survey; nothing leaves this device</span><button type="button" data-fldact="close">Close</button></div>'+
+      '<div class="a3d-pfm-sec">Where you stand</div>'+
+      '<div class="a3d-fop-bar"><select data-fld="pt" aria-label="Point you sight"><option value="">Point you sight</option>'+
+      K.map(function(p){return '<option value="'+bimEsc(p.id)+'">'+bimEsc(p.name)+'</option>';}).join('')+'</select>'+
+      '<input data-fld="az" inputmode="decimal" placeholder="Bearing" aria-label="Bearing in degrees" style="width:70px">'+
+      '<button type="button" data-fldact="compass">Compass</button><span data-fldhead>'+(A3D_FLD.heading===null?'':A3D_FLD.heading.toFixed(0)+'° magnetic')+'</span>'+
+      '<button type="button" class="pri" data-fldact="sight">Add bearing</button></div>'+
+      (K.length?'':'<div class="a3d-fop-note">The model has no points to sight: place points on what you can see (Point), then sight them.</div>')+
+      '<div class="a3d-fop-bar">Declination <input data-fld="decl" value="'+F.decl+'" inputmode="decimal" aria-label="Declination in degrees, east positive"> degrees east</div>'+
+      '<ol class="a3d-fop-list" data-fldsights>';
+    for(i=0;i<F.sights.length;i++)h+='<li>'+bimEsc(F.sights[i].name)+' at '+F.sights[i].az.toFixed(1)+'°<button type="button" data-fldunsight="'+i+'">Remove</button></li>';
+    h+='</ol><div class="a3d-fop-bar" data-fldwhere>'+(W?'You are at x '+W.p[0].toFixed(2)+', z '+W.p[1].toFixed(2)+' m, within '+W.spread.toFixed(2)+' m ('+W.pairs+' pair'+(W.pairs===1?'':'s')+' of bearings) <button type="button" data-fldact="mark">Mark on the plan</button>':
+      (F.sights.length<2?'Two bearings or more place you; three show the spread.':'These bearings do not meet: take one to another point.'))+'</div>'+
+      '<div class="a3d-pfm-sec">Steps</div><div class="a3d-fop-bar"><input data-fld="text" placeholder="What to do" aria-label="Step" style="width:220px">'+
+      '<select data-fld="after" multiple aria-label="Waits on" size="'+Math.min(4,Math.max(1,F.steps.length))+'">'+
+      F.steps.map(function(x){return '<option value="'+bimEsc(x.id)+'">'+bimEsc(x.text.slice(0,40))+'</option>';}).join('')+'</select>'+
+      '<button type="button" data-fldact="step">Add step</button></div>'+
+      '<div class="a3d-fop-note" data-fldnext>'+(N.next?'Next: '+bimEsc(F.steps.filter(function(x){return x.id===N.next;})[0].text):F.steps.length&&done.length===F.steps.length?'Every step is done.':F.steps.length?'No step can start: each waits on one not done.':'No steps yet.')+'</div><ol class="a3d-fop-list" data-fldsteps>';
+    for(i=0;i<F.steps.length;i++){
+      s=F.steps[i];
+      ready=s.after.every(function(a){return done.indexOf(a)>=0;});
+      h+='<li data-fldstep="'+bimEsc(s.id)+'"><label><input type="checkbox" data-flddone="'+bimEsc(s.id)+'"'+(s.done?' checked':'')+(s.done||ready?'':' disabled')+'> '+bimEsc(s.text)+'</label>'+
+        (s.after.length?' <span class="a3d-fld-wait">after '+s.after.map(function(a){var t=F.steps.filter(function(x){return x.id===a;})[0];return bimEsc(t?t.text.slice(0,24):a);}).join(', ')+'</span>':'')+
+        (s.when?' <span class="a3d-fld-wait">'+bimEsc(s.when)+'</span>':'')+
+        '<label class="a3d-fld-photo">Photo<input type="file" accept="image/*" capture="environment" data-fldphoto="'+bimEsc(s.id)+'"></label>'+
+        '<button type="button" data-flddel="'+bimEsc(s.id)+'">Remove</button>'+
+        (s.photo?'<br><img class="a3d-fld-img" alt="Photo of the step" src="'+s.photo+'">':'')+'</li>';
+    }
+    h+='</ol><div class="a3d-fop-note">The compass reads magnetic north: the declination turns it to true north. A bearing on the plan is true. Photos stay in this project, on this device.</div>';
+    d.innerHTML=h;
+  }
+  function bimFldOpen(){A3D_FLD.open=true;bimFldWire();bimFldRender();return true;}
+  function bimFldClose(){A3D_FLD.open=false;bimFldCompassOff();bimFldRender();}
+  function bimFldCommand(){if(A3D_FLD.open)bimFldClose();else bimFldOpen();}
+  function bimFldWire(){
+    if(A3D_FLD.wired)return;
+    A3D_FLD.wired=true;
+    document.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-fld [data-fldact],#a3d-fld [data-fldunsight],#a3d-fld [data-flddel]'):null,a,d,sel;
+      if(!b)return;
+      d=document.getElementById('a3d-fld');
+      if(b.hasAttribute('data-fldunsight')){bimFldUnsight(+b.getAttribute('data-fldunsight'));return;}
+      if(b.hasAttribute('data-flddel')){bimFldDelStep(b.getAttribute('data-flddel'));return;}
+      a=b.getAttribute('data-fldact');
+      if(a==='close')bimFldClose();
+      else if(a==='compass'){if(A3D_FLD.heading!==null){d.querySelector('[data-fld="az"]').value=((A3D_FLD.heading+360)%360).toFixed(1);}else bimFldCompass();}
+      else if(a==='sight')bimFldSight(d.querySelector('[data-fld="pt"]').value,d.querySelector('[data-fld="az"]').value);
+      else if(a==='mark')bimFldMark();
+      else if(a==='step'){sel=d.querySelector('[data-fld="after"]');bimFldAddStep(d.querySelector('[data-fld="text"]').value,[].slice.call(sel.selectedOptions||[]).map(function(o){return o.value;}));}
+    });
+    document.addEventListener('change',function(ev){
+      var t=ev.target;
+      if(!t||!t.closest||!t.closest('#a3d-fld'))return;
+      if(t.hasAttribute('data-flddone'))bimFldDone(t.getAttribute('data-flddone'),t.checked);
+      else if(t.hasAttribute('data-fldphoto')){if(t.files&&t.files[0])bimFldPhoto(t.getAttribute('data-fldphoto'),t.files[0]);}
+      else if(t.getAttribute('data-fld')==='decl'){if(!bimFldSet('decl',t.value)){a3dToast('Declination is -90 to 90 degrees');bimFldRender();}}
+    });
+  }
+  /* the model changed (undo, a point moved): the open panel shows it, never while a field is being typed in */
+  function bimFldTick(){
+    if(!A3D_FLD.open)return;
+    var key=A3D_REV+'|'+JSON.stringify(A3D.field||null),a=document.activeElement;
+    if(key===A3D_FLD.key)return;
+    if(a&&a.closest&&a.closest('#a3d-fld')&&a.tagName!=='BUTTON')return;
+    A3D_FLD.key=key;
+    bimFldRender();
+  }
 
 
   /* ================= __acad3dV227: Track D, the drone bridge project: flight planning, the pure part =================
@@ -81259,6 +81552,7 @@ function bimRptPlan(families) {
     'bim:context':ric('<path d="M3 21h18"/><rect x="4" y="11" width="5" height="10"/><rect x="10" y="5" width="6" height="16"/><rect x="17" y="13" width="4" height="8"/><path d="M12 9h2M12 13h2"/>'),   /* __acad3dV133 */
     'bim:gpucheck':ric('<path d="M7 7h10v10H7z"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>'),   /* __acad3dV219 */
     'bim:formfind':ric('<path d="M3 6c3 9 15 9 18 0"/><path d="M3 6h18M7.5 6v5.5M12 6v7M16.5 6v5.5"/>'),   /* __acad3dV246 */
+    'bim:field':ric('<circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><path d="M12 8l2 4-2 4-2-4z"/>'),   /* __acad3dV224 */
     'bim:drone':ric('<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11L5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/>'),   /* __acad3dV227 */
     'bim:water':ric('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M4 21c2-1 4-1 6 0s4 1 6 0 4-1 4-1"/>'),   /* __acad3dV220 */
     'bim:tiles3d':ric('<path d="M3 20h18"/><path d="M5 20V10h4v10M10 20V5h5v15M16 20v-7h3v7"/>'),   /* __acad3dV218 */
@@ -81601,7 +81895,7 @@ function bimRptPlan(families) {
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
       {t:'Program',small:['bim:usage','bim:usages','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
-      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
+      {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:field','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
     {id:'a3dmanage',name:'Manage',panels:[
       {t:'Settings',small:['bim:layers','bim:levels','bim:classification','bim:units','bim:gpucheck']},   /* __acad3dV219: GPU Check */
@@ -81685,7 +81979,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:field':'Field','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -85674,6 +85968,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:gpucheck'){bimGcOpen();return;}                     /* __acad3dV219 */
     if(act==='bim:tiles3d'){bimTilOpen();return;}                      /* __acad3dV218 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
+    if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
     if(act==='bim:sharing'){bimShrOpen();return;}                      /* __acad3dV217 */
@@ -87120,6 +87415,7 @@ function hubCraftToolRun(tab,tid){
     render:function(){bimRvCommand();},   /* __acad3dV194 */
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
+    field:function(){bimFldCommand();},   /* __acad3dV224 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */
@@ -90740,6 +91036,23 @@ function bimSdkSnapshot(state, fields) {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV224: Field, for the suites */
+  window.__a3dFld={
+    open:function(){return bimFldOpen();},
+    close:function(){bimFldClose();return true;},
+    known:function(){return bimFldKnown();},
+    sight:function(id,az){return bimFldSight(id,az);},
+    where:function(){return bimFldWhere();},
+    mark:function(){return bimFldMark();},
+    decl:function(v){return bimFldSet('decl',v);},
+    step:function(t,a){return bimFldAddStep(t,a);},
+    done:function(id,on){return bimFldDone(id,on);},
+    photo:function(id,f){return bimFldPhoto(id,f);},
+    heading:function(ev){bimFldHeading(ev);return A3D_FLD.heading;},
+    data:function(){return JSON.parse(JSON.stringify(bimFldData()));},
+    saved:function(){return JSON.stringify(bimProjectRecord().field||null);},
+    toEN:function(x,z){return bimFldToEN(x,z);}
   };
   /* __acad3dV214: the pro forma, for the suites */
   window.__a3dPfm={
