@@ -2,6 +2,11 @@ import { A3D } from '../core/state.js';
 import { objById } from '../core/app-util.js';
 import { mkBoxP } from '../core/mesh-primitives.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
+import { bimHubCanonical, bimHubHash } from '../history/hub-files.js';
+import {
+  A3D_HUB, bimHubApply, bimHubChoose, bimHubClose, bimHubFix, bimHubOpen, bimHubPull, bimHubPush,
+  bimHubResolved, bimHubSet, bimHubState
+} from '../history/hub-sync.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import { bimIntBubbleFig, bimIntBuilding, bimIntReport } from '../bim/interiors-model.js';
 import { bimClrDoorCheck, bimClrRoomCheck, bimClrScene } from '../bim/interiors-clearance-model.js';
@@ -203,6 +208,22 @@ import {
     act:function(){return bimSaAct('znmass');},
     list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
+  };
+  /* __acad3dV216: share and sync, for the suites */
+  window.__a3dHubSync={
+    open:function(){return bimHubOpen();},
+    close:function(){bimHubClose();return true;},
+    set:function(k,v){return bimHubSet(k,v);},
+    push:function(){return bimHubPush();},
+    pull:function(){return bimHubPull();},
+    choose:function(i,s){return bimHubChoose(i,s);},
+    fix:function(id,how){return bimHubFix(id,how);},
+    apply:function(){return bimHubApply();},
+    state:function(){return JSON.parse(JSON.stringify(bimHubState()));},
+    msg:function(){return A3D_HUB.msg;},
+    merge:function(){var M=A3D_HUB.merge;if(!M)return null;var Q=bimHubResolved(M);return {taken:M.taken.slice(),conflicts:M.conflicts.map(function(c){return {id:c.id,kind:c.kind,fields:c.fields.map(function(f){return f.f;}),choice:c.choice||null};}),orphans:Q.orphans};},
+    saved:function(){return JSON.stringify(bimProjectRecord().hub||null);},
+    file:function(o){var c=bimHubCanonical(o);return {text:c+'\n',hash:bimHubHash(c)};}
   };
   /* __acad3dV215: flows and apps, for the suites */
   window.__a3dFlw={
