@@ -23,6 +23,7 @@ import {
   bimPfmAdd, bimPfmClose, bimPfmData, bimPfmOpen, bimPfmSet, bimPfmWork
 } from '../bim/proforma-panel.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
+import { A3D_SIM } from '../analysis/simulation.js';
 import { bimResLayers } from '../analysis/results-layers.js';
 import { bimGcSum } from '../analysis/gpu-compute-ref.js';
 import {
@@ -37,6 +38,9 @@ import { bimTilesSelect } from '../map/tiles3d.js';
 import {
   A3D_TIL, BIM_TIL, bimTilAdd, bimTilClose, bimTilOpen, bimTilRemove, bimTilSet
 } from '../map/tiles3d-layer.js';
+import {
+  A3D_WTR, bimWtrAdvance, bimWtrArrays, bimWtrClose, bimWtrOpen, bimWtrSet
+} from '../render/water-layer.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, bimProjectRecord, setA3D_REV } from '../core/objects-save.js';
 import { bimLtMenuClose } from '../sheets/layout-tabs.js';
@@ -229,6 +233,18 @@ import {
     use:function(on){return bimGcSetUse(on);},
     run:function(a,n,al,st){return bimGcDiffuseRun(a,n,al,st).then(function(r){return {on:r.on,sum:bimGcSum(r.grid)};});},
     gpu:function(a,n,al,st){return bimGcGpuDiffuse(a,n,al,st).then(function(g){return Array.prototype.slice.call(g);});}
+  };
+  /* __acad3dV220: the ponds' water in the rendered view, for the suites */
+  window.__a3dWater={
+    open:function(){return bimWtrOpen();},
+    close:function(){bimWtrClose();return true;},
+    set:function(on,anim){return bimWtrSet(on,anim);},
+    state:function(){return {on:A3D_WTR.on,anim:A3D_WTR.anim,drawn:A3D_WTR.drawn,tick:A3D_WTR.tick,ponds:A3D_SIM.rain?A3D_SIM.rain.ponds.length:null,note:!!document.getElementById('a3d-wtr-note')};},
+    advance:function(k){var i,ok=true;for(i=0;i<(k||1);i++)ok=bimWtrAdvance()&&ok;return ok;},
+    arrays:function(eye){var R=A3D_SIM.rain;if(!R)return null;var A=bimWtrArrays(R,eye),t=A.arr.tr,lo=Infinity,hi=-Infinity,i,amin=1,amax=0;
+      for(i=1;i<t.pos.length;i+=3){lo=Math.min(lo,t.pos[i]);hi=Math.max(hi,t.pos[i]);}
+      for(i=3;i<t.col.length;i+=4){amin=Math.min(amin,t.col[i]);amax=Math.max(amax,t.col[i]);}
+      return {cells:A.cells,n:t.n,lo:lo,hi:hi,amin:amin,amax:amax};}
   };
   /* __acad3dV218: 3D Tiles, for the suites */
   window.__a3dTiles={

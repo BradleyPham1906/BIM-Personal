@@ -1,7 +1,5 @@
 /* V220's work-order tests (docs/work-orders/v220/SPEC.md, WO-01 to WO-04): the pure functions of src/js/engine/render/water-sim.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v220/v220.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v220/v220.test.mjs
+   Moved here from docs/work-orders/v220/ when WO-05 closed the phase; `npm test` runs them.
    A function not built yet fails its own cases and no others. The file is read as text. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ["bimWtrStep", "bimWtrDrop", "bimWtrSchlick", "bimWtrCaustic"];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/render/water-sim.js'), 'utf8');
@@ -42,4 +40,21 @@ test('WO-03 Schlick\'s Fresnel: the research\'s air-to-water f0, and grazing 1',
 test('WO-04 a caustic\'s brightness: old area over new (the fixture: 1, 4, 100, 1e6)', () => {
   assert.deepEqual([1, 0.25, 0.01, 0.000001].map((a) => fn('bimWtrCaustic')(1, a)).map((x) => Math.round(x)), [1, 4, 100, 1000000]);
   assert.equal(fn('bimWtrCaustic')(1, 0), Infinity);
+});
+test('WO-01 the boundary keeps its heights; damping multiplies the whole velocity; a damp outside (0, 1] is 0.995', () => {
+  const n = 5, h = new Array(25).fill(0), v = new Array(25).fill(0); h[0] = 2; v[12] = 1;
+  const t = fn('bimWtrStep')(h, v, n, 0.5);
+  assert.equal(t.h[0], 2);
+  near(t.v[12], 0.5, 1e-12);
+  const u = fn('bimWtrStep')(h, v, n, undefined);
+  near(u.v[12], 0.995, 1e-12);
+  near(fn('bimWtrStep')(h, v, n, 3).v[12], 0.995, 1e-12);
+});
+test('WO-02 a drop reaches the edge cells and takes x as the column', () => {
+  const d = fn('bimWtrDrop')(new Array(25).fill(0), 5, 0, 2, 1, 1);
+  near(d[2 * 5 + 0], 1, 1e-12);
+  assert.equal(d[0 * 5 + 2], 0);
+});
+test('WO-04 a caustic with a NaN area is Infinity', () => {
+  assert.equal(fn('bimWtrCaustic')(1, NaN), Infinity);
 });
