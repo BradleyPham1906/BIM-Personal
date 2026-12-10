@@ -76,6 +76,7 @@ import { takeoffCraftAppCommand } from '../takeoff/takeoffcraft-app.js';
 import { markupCraftAppCommand } from '../markup/markupcraft-app.js';
 import { modelCraftAppCommand } from '../model/modelcraft-app.js';
 import { detailCraftAppCommand } from '../detail/detailcraft-app.js';
+import { bimHvCommand } from '../xr/hand-view.js';
 import { bimRvCommand } from '../render/rendered-view.js';
 import { bimHsCommand } from '../render/headset-view.js';
 import { bimBenchmark, bimGraphicsCommand } from '../render/webgpu.js';
@@ -179,6 +180,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     graphics:function(){bimGraphicsCommand();},   /* __acad3dV153 */
     render:function(){bimRvCommand();},   /* __acad3dV194 */
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
+    hands:function(){bimHvCommand();},   /* __acad3dV276 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */

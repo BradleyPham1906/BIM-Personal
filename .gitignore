@@ -29,3 +29,5 @@ node_modules/
 
 # V329: the report tools/upstream_update.py writes for its pull request
 upstream-update.md
+tools/hands/node_modules/
+tools/hands/cache/

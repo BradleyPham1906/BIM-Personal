@@ -1,15 +1,13 @@
 /* V276's work-order tests (docs/work-orders/v276/SPEC.md, WO-01 to WO-08): the pure functions of src/js/engine/xr/hand-model.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v276/v276.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v276/v276.test.mjs
-   A function not built yet fails its own cases and no others. The file is read as text. */
+   Moved here from docs/work-orders/v276/ when WO-13 closed the phase; `npm test` runs them. The file is read as text.
+   The audit's cases (2026-12-10) are at the end. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimHdFrom21', 'bimHdEuro', 'bimHdPinch', 'bimHdDepth', 'bimHdPalmFacing', 'bimHdCapsules', 'bimInTwoHand', 'bimInPointerNext'];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/xr/hand-model.js'), 'utf8');
@@ -143,3 +141,40 @@ test('WO-08 a pointer: press, drag past a threshold, release, click, cancel', ()
   const st = { phase: 'down', start: [0, 0, 0] }; N(st, { type: 'move', p: [1, 0, 0] });
   assert.deepEqual(st, { phase: 'down', start: [0, 0, 0] }, 'the state is not changed');
 });
+
+/* the audit, 2026-12-10 */
+test('audit: the One Euro filter follows the spec, its derivative kept', () => {
+  const E = fn('bimHdEuro');
+  let r = E(null, 0, 0, {});
+  assert.deepEqual(r.state, { x: 0, dx: 0, t: 0 });
+  r = E(r.state, 1, 0.1, { minCutoff: 1, beta: 0, dCutoff: 1 });
+  const a = 1 / (1 + (1 / (2 * Math.PI)) / 0.1);
+  near(r.state.dx, a * 10, 1e-12, 'the filtered speed');
+  near(r.value, a, 1e-12);
+  // beta 1: the cut-off rises by the filtered speed
+  const b = E({ x: 0, dx: 0, t: 0 }, 1, 0.1, { minCutoff: 1, beta: 1, dCutoff: 1 });
+  const fc = 1 + a * 10, a2 = 1 / (1 + (1 / (2 * Math.PI * fc)) / 0.1);
+  near(b.value, a2, 1e-12);
+});
+test('audit: capsules hang from WebXR\'s metacarpals (1, 5, 10, 15, 20)', () => {
+  const J = fn('bimHdFrom21')(MP), C = fn('bimHdCapsules')(J, null);
+  [[0, 0, 1], [4, 0, 5], [9, 0, 10], [14, 0, 15], [19, 0, 20], [10, 10, 11], [8, 8, 9]].forEach(([i, f, t]) => assert.deepEqual([C[i].from, C[i].to], [f, t], 'capsule ' + i));
+  C[0].a[0] = 99; assert.notEqual(J[0][0], 99, 'the joints are not shared');
+  assert.deepEqual(fn('bimHdCapsules')(null, null), []);
+});
+test('audit: a lost hand never pinches, a missing span has no depth', () => {
+  assert.equal(fn('bimHdPinch')(true, null), false);
+  assert.equal(fn('bimHdPinch')(false, undefined), false);
+  assert.equal(fn('bimHdDepth')(undefined, 10, 500), null);
+  assert.equal(fn('bimHdDepth')(0.08, null, 500), null);
+});
+test('audit: the pointer always answers a new state', () => {
+  const P = fn('bimInPointerNext'), idle = { phase: 'idle', start: null };
+  const r = P(idle, { type: 'move', p: [0, 0] });
+  assert.notEqual(r.state, idle); assert.deepEqual(r.state, idle);
+  assert.deepEqual(P(null, { type: 'up', p: [0, 0] }).state, idle);
+  const d = P(idle, { type: 'down', p: [0, 0, 0] }).state;
+  assert.deepEqual(P(d, { type: 'move', p: [0, 0, 0.02] }).emit, ['dragstart', 'drag'], 'the distance in 3D');
+  assert.deepEqual(P(d, { type: 'cancel' }).state, idle);
+});
+

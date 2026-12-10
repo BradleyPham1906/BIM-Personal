@@ -40,6 +40,10 @@ import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimMeshBox } from '../render/gpu-batches.js';
+import { A3D_HT, bimHtBase, bimHtFeed, bimHtFocal, bimHtSettings, bimHtTracker } from '../xr/hand-track.js';
+import { A3D_HP, bimHpMovable, bimHpWhere } from '../xr/hand-physics.js';
+import { A3D_HI, bimHiScreen } from '../xr/hand-input.js';
+import { A3D_HV, bimHvCommand, bimHvTestStart } from '../xr/hand-view.js';
 import { A3D_RV } from '../render/rendered-view.js';
 import { A3D_HS, bimHsSetting, bimHsStart, bimHsStop } from '../render/headset-view.js';
 import { bimMapOrigin } from '../map/map-tiles.js';
@@ -403,4 +407,35 @@ import {
     save:function(n){var p=window.prompt;window.prompt=function(){return n;};try{bimSaveCurrentView();}finally{window.prompt=p;}return A3D.views.length;},
     pos:function(id){var o=objById(id);return o?JSON.stringify(o):null;},
     undo:function(){return UNDO_STACK.length;}
+  };
+  /* __acad3dV276: the hands, fed without a camera */
+  window.__a3dHands={
+    start:function(){return bimHvTestStart();},
+    stop:function(){bimHvCommand(false);return A3D_HT.on;},
+    feed:function(hands,t,w,h){return JSON.parse(JSON.stringify(bimHtFeed(hands,t,w||640,h||480),function(k,v){return k==='j'||k==='cam'?undefined:v;}));},
+    joints:function(side){var hd=A3D_HT.hands[side];return hd?hd.j:null;},
+    screen:function(side){var hd=A3D_HT.hands[side];return hd?bimHiScreen(hd):null;},
+    log:function(){return A3D_HI.log.slice();},
+    clear:function(){A3D_HI.log.length=0;return true;},
+    bones:function(side){var m=A3D_HV.models[side];return m&&A3D_HV.ready[side]?m.bones.filter(function(b){return !!b;}).length:0;},
+    visible:function(side){var r=A3D_HV.roots[side];return !!(r&&r.visible);},
+    physics:function(){var P=A3D_HP;return {on:P.on,world:!!P.W,left:P.hands.left?P.hands.left.length:0,right:P.hands.right?P.hands.right.length:0,
+      holding:Object.keys(P.hold).filter(function(k){return !!P.hold[k];}),falling:P.free.length};},
+    tip:function(side,i){var P=A3D_HP,b=P.hands[side];return b&&P.W?bimHpWhere(P.W,b[i].id):null;},
+    movable:function(on){return bimHpMovable(on);},
+    calib:function(){return bimHtSettings();},
+    focal:function(){return bimHtFocal();},
+    drawn:function(){var c=A3D_HV.cv;return c?{w:c.width,h:c.height}:null;},
+    sel:function(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]);},
+    camera:function(){var c=A3D.cam;return {yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz};},
+    /* MediaPipe itself, from runtime/: started as HANDS starts it, then one blank frame through it */
+    tracker:function(){return bimHtTracker(bimHtBase()).then(function(){return {mode:A3D_HT.mode,delegate:A3D_HT.delegate};});},
+    blank:function(){
+      var H=A3D_HT,c=document.createElement('canvas'),n=H.n,g;c.width=320;c.height=240;g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,320,240);
+      return createImageBitmap(c).then(function(bm){
+        if(H.worker)H.worker.postMessage({type:'frame',bitmap:bm,t:performance.now()},[bm]);
+        else if(H.main){bimHtFeed([],performance.now());}
+        return new Promise(function(res){var t0=Date.now();(function wait(){if(H.n!==n||H.fps)res({answered:true,hands:(H.hands.left?1:0)+(H.hands.right?1:0)});else if(Date.now()-t0>20000)res({answered:false});else setTimeout(wait,50);})();});
+      });
+    }
   };

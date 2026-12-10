@@ -46,67 +46,41 @@ function bimHdFrom21(lm) {
 }
 
 function bimHdEuro(state, x, t, opts) {
-  // An inner function `alpha(fc, dt)` that applies the One Euro filter.
-  // Defaults when an option is null or missing; never change `state`.
-  var fc = opts && opts.fc !== undefined ? opts.fc : 1;
-  var dCutoff = opts && opts.dCutoff !== undefined ? opts.dCutoff : 0.5;
-  var beta = opts && opts.beta !== undefined ? opts.beta : 0.3;
-  var minCutoff = opts && opts.minCutoff !== undefined ? opts.minCutoff : 0;
-  var d0 = state && state.d0 !== undefined ? state.d0 : x;
-  
-  // inner function alpha (One Euro filter)
-  function alpha(fc, dt) {
-    if (dt <= 0) return fc / (2 * Math.PI);
-    return 1 / (1 + (fc / (2 * Math.PI)) / dt);
-  }
-  
-  var dt = t - (state && state.t !== undefined ? state.t : t);
-  if (dt <= 0) return {value: state ? state.x : x, state: {t: t, d0: state ? (state.d0 !== undefined ? state.d0 : x) : x}};
-  var rc = alpha(fc, dt);
-  
-  // Beta adjusts the cut-off based on speed to follow fast movements more closely
-  var speed = Math.abs((x - d0) / Math.max(Math.abs(dt), 1e-10));
-  var ac = rc;
-  if (beta > 0 && speed > 0) {
-    var bf = Math.min(speed * beta, 1);
-    ac = rc * (1 - bf) + (minCutoff * beta);
-  }
-  
-  var d = d0 + ac * (x - d0);
-  
-  // Update state
-  var ns = {};
-  if (state) {
-    ns.t = t;
-    ns.d0 = d;
-  } else {
-    ns.t = t;
-    ns.d0 = d;
-  }
-  
-  return {value: d, state: ns};
+  /* the One Euro filter (Casiez, Roussel and Vogel, CHI 2012) on one number; audit 2026-12-10: the first pass did not
+     follow the spec's formula (no derivative, a made-up blend), so it is rewritten to SPEC 4 WO-02 */
+  var o = opts || {};
+  var minCutoff = typeof o.minCutoff === 'number' ? o.minCutoff : 1;
+  var beta = typeof o.beta === 'number' ? o.beta : 0;
+  var dCutoff = typeof o.dCutoff === 'number' ? o.dCutoff : 1;
+  function alpha(fc, dt) { return 1 / (1 + (1 / (2 * Math.PI * fc)) / dt); }
+  if (!state) return {state: {x: x, dx: 0, t: t}, value: x};
+  var dt = t - state.t;
+  if (!(dt > 0)) return {state: {x: state.x, dx: state.dx, t: state.t}, value: state.x};
+  var dx = (x - state.x) / dt;
+  var edx = state.dx + alpha(dCutoff, dt) * (dx - state.dx);
+  var fc = minCutoff + beta * Math.abs(edx);
+  var value = state.x + alpha(fc, dt) * (x - state.x);
+  return {state: {x: value, dx: edx, t: t}, value: value};
 }
 
 function bimHdPinch(prev, d, enter, exit) {
-  // Default thresholds: enter 0.015, exit 0.025
-  if (enter === undefined) enter = 0.015;
-  if (exit === undefined) exit = 0.025;
-  // false when d is not a finite number
-  if (!isFinite(d)) return false;
-  // when prev, d < exit; else d < enter
-  if (prev) return d < exit;
-  return d < enter;
+  if (typeof enter !== 'number') enter = 0.015;
+  if (typeof exit !== 'number') exit = 0.025;
+  /* audit 2026-12-10: isFinite(null) is true, so a lost hand pinched; only a finite number counts */
+  if (typeof d !== 'number' || !isFinite(d)) return false;
+  return prev ? d < exit : d < enter;
 }
 
 function bimHdDepth(spanM, spanPx, fPx) {
-  // null unless all three are above 0
-  if (spanM <= 0 || spanPx <= 0 || fPx <= 0) return null;
+  /* audit 2026-12-10: a missing value gave NaN; null unless all three are numbers above 0 */
+  if (!(spanM > 0 && spanPx > 0 && fPx > 0)) return null;
   return spanM * fPx / spanPx;
 }
 
 function bimHdPalmFacing(j, hand, eye, cosMin) {
   // default cosMin 0.5
-  if (cosMin === undefined) cosMin = 0.5;
+  if (typeof cosMin !== 'number') cosMin = 0.5;
+  if (!j || j.length < 22 || !eye) return false;
   // the normal n = (j[6] - j[0]) x (j[21] - j[0])
   var wrist = j[0];
   var indexKnuckle = j[6];
@@ -137,13 +111,13 @@ function bimHdPalmFacing(j, hand, eye, cosMin) {
 }
 
 function bimHdCapsules(j, radii) {
-  if (j.length !== 25) return [];
-  if (radii === undefined) radii = null;
-  var result = [];
-  for (var i = 1; i <= 24; i++) {
-    var parent = i === 1 ? 0 : i === 5 ? 0 : i === 9 ? 0 : i === 13 ? 0 : i === 17 ? 0 : i - 1;
-    var r = (radii && radii[i] > 0) ? radii[i] : 0.008;
-    result.push({from: parent, to: i, a: j[parent], b: j[i], r: r});
+  if (!j || j.length !== 25) return [];
+  /* audit 2026-12-10: the metacarpals are joints 1, 5, 10, 15 and 20 (WebXR's order), not 1, 5, 9, 13 and 17 */
+  var result = [], i, parent, r;
+  for (i = 1; i <= 24; i++) {
+    parent = (i === 1 || i === 5 || i === 10 || i === 15 || i === 20) ? 0 : i - 1;
+    r = (radii && typeof radii[i] === 'number' && radii[i] > 0) ? radii[i] : 0.008;
+    result.push({from: parent, to: i, a: j[parent].slice(), b: j[i].slice(), r: r});
   }
   return result;
 }
@@ -180,66 +154,30 @@ function bimInTwoHand(a0, b0, a1, b1) {
 }
 
 function bimInPointerNext(state, ev, threshold) {
-  // default threshold 0.01
-  if (threshold === undefined) threshold = 0.01;
-  // From idle: down gives phase 'down' with start a copy of ev.p and ['press']
-  // From down: move farther than threshold from start gives 'drag' and ['dragstart', 'drag']
-  //           move nearer than threshold gives nothing
-  //           up gives idle and ['release', 'click']
-  // From drag: move gives ['drag']
-  //           up gives idle and ['release', 'dragend']
-  // Cancel from down or drag gives idle and ['cancel']
-  // A down while not idle, and any other event, change nothing
-
-  var phase = state ? state.phase : 'idle';
-  var start = state ? state.start : null;
-
-  // Use 2D distance if points are 2D (no z or z=0), otherwise 3D
-  var dist = function(p1, p2) {
-    var dx = p1[0] - p2[0];
-    var dy = p1[1] - p2[1];
-    var dz = (p1.length > 2 && p2.length > 2 && p1[2] !== 0 && p2[2] !== 0) ? p1[2] - p2[2] : 0;
+  /* audit 2026-12-10: always a new state (the first pass returned the one given), the distance in 3D whenever both
+     points have a third value, an event without a point changes nothing */
+  if (typeof threshold !== 'number') threshold = 0.01;
+  var s = state || {phase: 'idle', start: null};
+  var keep = {state: {phase: s.phase, start: s.start ? s.start.slice() : null}, emit: []};
+  if (!ev || !ev.type) return keep;
+  function dist(p, q) {
+    var dx = p[0] - q[0], dy = p[1] - q[1], dz = (p.length > 2 && q.length > 2) ? p[2] - q[2] : 0;
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
-  };
-
-  if (phase === 'idle') {
-    if (ev.type === 'down') {
-      return {state: {phase: 'down', start: ev.p.slice ? ev.p.slice() : ev.p}, emit: ['press']};
-    }
-    // move or up gives nothing from idle
-    return {state: state, emit: []};
   }
-
-  if (phase === 'down') {
-    if (ev.type === 'move') {
-      var d = dist(ev.p, start);
-      if (d > threshold) {
-        return {state: {phase: 'drag', start: start}, emit: ['dragstart', 'drag']};
-      }
-      // under threshold: still a press, change nothing
-      return {state: {phase: 'down', start: start}, emit: []};
-    }
-    if (ev.type === 'up') {
-      return {state: {phase: 'idle'}, emit: ['release', 'click']};
-    }
-    if (ev.type === 'cancel') {
-      return {state: {phase: 'idle'}, emit: ['cancel']};
-    }
+  if (s.phase === 'idle') {
+    if (ev.type === 'down' && ev.p) return {state: {phase: 'down', start: ev.p.slice()}, emit: ['press']};
+    return keep;
   }
-
-  if (phase === 'drag') {
-    if (ev.type === 'move') {
-      var d = dist(ev.p, start);
-      return {state: {phase: 'drag', start: start}, emit: ['drag']};
-    }
-    if (ev.type === 'up') {
-      return {state: {phase: 'idle'}, emit: ['release', 'dragend']};
-    }
-    if (ev.type === 'cancel') {
-      return {state: {phase: 'idle'}, emit: ['cancel']};
-    }
+  if (ev.type === 'cancel') return {state: {phase: 'idle', start: null}, emit: ['cancel']};
+  if (s.phase === 'down') {
+    if (ev.type === 'move' && ev.p && s.start && dist(ev.p, s.start) > threshold) return {state: {phase: 'drag', start: s.start.slice()}, emit: ['dragstart', 'drag']};
+    if (ev.type === 'up') return {state: {phase: 'idle', start: null}, emit: ['release', 'click']};
+    return keep;
   }
-
-  // A down while not idle, and any other event, change nothing
-  return {state: state, emit: []};
+  if (s.phase === 'drag') {
+    if (ev.type === 'move') return {state: keep.state, emit: ['drag']};
+    if (ev.type === 'up') return {state: {phase: 'idle', start: null}, emit: ['release', 'dragend']};
+  }
+  return keep;
 }
+export { bimHdCapsules, bimHdEuro, bimHdFrom21, bimHdPalmFacing, bimHdPinch, bimInPointerNext, bimInTwoHand };

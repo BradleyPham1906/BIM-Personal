@@ -628,6 +628,14 @@ body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
 .a3d-xvbar button.on{background:#2f4a66;border-color:#4f7aa6}
 .a3d-xvbar input[type=range]{width:140px;accent-color:#6fa8dc}
 @media (max-width:600px){.a3d-xvbar{left:6px;bottom:56px}.a3d-xvbar input[type=range]{width:110px}}
+/* __acad3dV276: the hands drawn over the view, and their panel */
+.a3d-hvcanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+.a3d-hands{position:absolute;right:10px;bottom:44px;z-index:25;width:min(240px,calc(100% - 20px));display:flex;flex-direction:column;gap:6px;background:rgba(31,35,40,.9);border:1px solid #3a414a;border-radius:8px;padding:6px;font:12px/1.35 Inter,system-ui,sans-serif;color:#dfe4ea}
+.a3d-hands-cam{width:100%;aspect-ratio:4/3;background:#111;border-radius:6px;overflow:hidden}
+.a3d-hands-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.a3d-hands-row{display:flex;flex-wrap:wrap;gap:4px}
+.a3d-hands-row button{font:12px/1.2 Inter,system-ui,sans-serif;color:#dfe4ea;background:transparent;border:1px solid #46505a;border-radius:6px;padding:5px 8px;cursor:pointer}
+.a3d-hands-row button:hover,.a3d-hands-row button.on{background:#2c333c;border-color:#6b7785}
 /* __acad3dV116: the layout tabs, the space button, and the menus they open */
 .a3d-laytabs{display:flex;align-items:stretch;align-self:stretch;flex:0 1 auto;min-width:0;overflow:hidden;margin-left:-10px;border-right:1px solid #101214}
 .a3d-lt{flex:0 1 auto;min-width:0;max-width:180px;background:transparent;border:0;border-right:1px solid #101214;color:#a9abae;padding:0 12px;font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2492,6 +2500,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     ['RENDER',['RENDERED','REALISTIC','VISUALSTYLE','DAYLIGHT'],'render','The model rendered in daylight: materials, the sun and the sky, soft shadows; again for the shaded view'],   /* __acad3dV194 */
     ['EXPLODEVIEW',['STOREYSAPART','EXPLODESTOREYS'],'explodeview','The storeys pulled apart upward so each floor can be seen; a slider sets how far. Display only: nothing moves'],   /* __acad3dV275 */
     ['HEADSET',['CARDBOARD','STEREO','VRVIEW'],'headset','The rendered view for a phone in a cardboard viewer: two eyes on the lenses, turned by the head; again to stop'],   /* __acad3dV274 */
+    ['HANDS',['HANDTRACK','HANDTRACKING','CAMERAHANDS'],'hands','Your hands from the camera as an input: pinch to click and drag, two hands to move, turn and scale the view; again to stop'],   /* __acad3dV276 */
     ['MERGE',['MERGEBRANCH'],'merge','Merge another branch into this one, element by element, with conflicts shown side by side'],
     ['COMPAREBRANCHES',['COMPAREOPTIONS','OPTIONS'],'comparebranches','Each branch\'s numbers side by side: walls, rooms, areas, cut and fill'],
     ['GRADE',['GRADING','DAYLIGHT','GRADEPADS'],'grade','Grade the pads onto the ground: cut and fill slopes run out to the daylight line, into a proposed surface'],   /* __acad3dV145 */
@@ -49001,67 +49010,41 @@ function bimHdFrom21(lm) {
 }
 
 function bimHdEuro(state, x, t, opts) {
-  // An inner function `alpha(fc, dt)` that applies the One Euro filter.
-  // Defaults when an option is null or missing; never change `state`.
-  var fc = opts && opts.fc !== undefined ? opts.fc : 1;
-  var dCutoff = opts && opts.dCutoff !== undefined ? opts.dCutoff : 0.5;
-  var beta = opts && opts.beta !== undefined ? opts.beta : 0.3;
-  var minCutoff = opts && opts.minCutoff !== undefined ? opts.minCutoff : 0;
-  var d0 = state && state.d0 !== undefined ? state.d0 : x;
-  
-  // inner function alpha (One Euro filter)
-  function alpha(fc, dt) {
-    if (dt <= 0) return fc / (2 * Math.PI);
-    return 1 / (1 + (fc / (2 * Math.PI)) / dt);
-  }
-  
-  var dt = t - (state && state.t !== undefined ? state.t : t);
-  if (dt <= 0) return {value: state ? state.x : x, state: {t: t, d0: state ? (state.d0 !== undefined ? state.d0 : x) : x}};
-  var rc = alpha(fc, dt);
-  
-  // Beta adjusts the cut-off based on speed to follow fast movements more closely
-  var speed = Math.abs((x - d0) / Math.max(Math.abs(dt), 1e-10));
-  var ac = rc;
-  if (beta > 0 && speed > 0) {
-    var bf = Math.min(speed * beta, 1);
-    ac = rc * (1 - bf) + (minCutoff * beta);
-  }
-  
-  var d = d0 + ac * (x - d0);
-  
-  // Update state
-  var ns = {};
-  if (state) {
-    ns.t = t;
-    ns.d0 = d;
-  } else {
-    ns.t = t;
-    ns.d0 = d;
-  }
-  
-  return {value: d, state: ns};
+  /* the One Euro filter (Casiez, Roussel and Vogel, CHI 2012) on one number; audit 2026-12-10: the first pass did not
+     follow the spec's formula (no derivative, a made-up blend), so it is rewritten to SPEC 4 WO-02 */
+  var o = opts || {};
+  var minCutoff = typeof o.minCutoff === 'number' ? o.minCutoff : 1;
+  var beta = typeof o.beta === 'number' ? o.beta : 0;
+  var dCutoff = typeof o.dCutoff === 'number' ? o.dCutoff : 1;
+  function alpha(fc, dt) { return 1 / (1 + (1 / (2 * Math.PI * fc)) / dt); }
+  if (!state) return {state: {x: x, dx: 0, t: t}, value: x};
+  var dt = t - state.t;
+  if (!(dt > 0)) return {state: {x: state.x, dx: state.dx, t: state.t}, value: state.x};
+  var dx = (x - state.x) / dt;
+  var edx = state.dx + alpha(dCutoff, dt) * (dx - state.dx);
+  var fc = minCutoff + beta * Math.abs(edx);
+  var value = state.x + alpha(fc, dt) * (x - state.x);
+  return {state: {x: value, dx: edx, t: t}, value: value};
 }
 
 function bimHdPinch(prev, d, enter, exit) {
-  // Default thresholds: enter 0.015, exit 0.025
-  if (enter === undefined) enter = 0.015;
-  if (exit === undefined) exit = 0.025;
-  // false when d is not a finite number
-  if (!isFinite(d)) return false;
-  // when prev, d < exit; else d < enter
-  if (prev) return d < exit;
-  return d < enter;
+  if (typeof enter !== 'number') enter = 0.015;
+  if (typeof exit !== 'number') exit = 0.025;
+  /* audit 2026-12-10: isFinite(null) is true, so a lost hand pinched; only a finite number counts */
+  if (typeof d !== 'number' || !isFinite(d)) return false;
+  return prev ? d < exit : d < enter;
 }
 
 function bimHdDepth(spanM, spanPx, fPx) {
-  // null unless all three are above 0
-  if (spanM <= 0 || spanPx <= 0 || fPx <= 0) return null;
+  /* audit 2026-12-10: a missing value gave NaN; null unless all three are numbers above 0 */
+  if (!(spanM > 0 && spanPx > 0 && fPx > 0)) return null;
   return spanM * fPx / spanPx;
 }
 
 function bimHdPalmFacing(j, hand, eye, cosMin) {
   // default cosMin 0.5
-  if (cosMin === undefined) cosMin = 0.5;
+  if (typeof cosMin !== 'number') cosMin = 0.5;
+  if (!j || j.length < 22 || !eye) return false;
   // the normal n = (j[6] - j[0]) x (j[21] - j[0])
   var wrist = j[0];
   var indexKnuckle = j[6];
@@ -49092,13 +49075,13 @@ function bimHdPalmFacing(j, hand, eye, cosMin) {
 }
 
 function bimHdCapsules(j, radii) {
-  if (j.length !== 25) return [];
-  if (radii === undefined) radii = null;
-  var result = [];
-  for (var i = 1; i <= 24; i++) {
-    var parent = i === 1 ? 0 : i === 5 ? 0 : i === 9 ? 0 : i === 13 ? 0 : i === 17 ? 0 : i - 1;
-    var r = (radii && radii[i] > 0) ? radii[i] : 0.008;
-    result.push({from: parent, to: i, a: j[parent], b: j[i], r: r});
+  if (!j || j.length !== 25) return [];
+  /* audit 2026-12-10: the metacarpals are joints 1, 5, 10, 15 and 20 (WebXR's order), not 1, 5, 9, 13 and 17 */
+  var result = [], i, parent, r;
+  for (i = 1; i <= 24; i++) {
+    parent = (i === 1 || i === 5 || i === 10 || i === 15 || i === 20) ? 0 : i - 1;
+    r = (radii && typeof radii[i] === 'number' && radii[i] > 0) ? radii[i] : 0.008;
+    result.push({from: parent, to: i, a: j[parent].slice(), b: j[i].slice(), r: r});
   }
   return result;
 }
@@ -49135,69 +49118,824 @@ function bimInTwoHand(a0, b0, a1, b1) {
 }
 
 function bimInPointerNext(state, ev, threshold) {
-  // default threshold 0.01
-  if (threshold === undefined) threshold = 0.01;
-  // From idle: down gives phase 'down' with start a copy of ev.p and ['press']
-  // From down: move farther than threshold from start gives 'drag' and ['dragstart', 'drag']
-  //           move nearer than threshold gives nothing
-  //           up gives idle and ['release', 'click']
-  // From drag: move gives ['drag']
-  //           up gives idle and ['release', 'dragend']
-  // Cancel from down or drag gives idle and ['cancel']
-  // A down while not idle, and any other event, change nothing
-
-  var phase = state ? state.phase : 'idle';
-  var start = state ? state.start : null;
-
-  // Use 2D distance if points are 2D (no z or z=0), otherwise 3D
-  var dist = function(p1, p2) {
-    var dx = p1[0] - p2[0];
-    var dy = p1[1] - p2[1];
-    var dz = (p1.length > 2 && p2.length > 2 && p1[2] !== 0 && p2[2] !== 0) ? p1[2] - p2[2] : 0;
+  /* audit 2026-12-10: always a new state (the first pass returned the one given), the distance in 3D whenever both
+     points have a third value, an event without a point changes nothing */
+  if (typeof threshold !== 'number') threshold = 0.01;
+  var s = state || {phase: 'idle', start: null};
+  var keep = {state: {phase: s.phase, start: s.start ? s.start.slice() : null}, emit: []};
+  if (!ev || !ev.type) return keep;
+  function dist(p, q) {
+    var dx = p[0] - q[0], dy = p[1] - q[1], dz = (p.length > 2 && q.length > 2) ? p[2] - q[2] : 0;
     return Math.sqrt(dx * dx + dy * dy + dz * dz);
-  };
-
-  if (phase === 'idle') {
-    if (ev.type === 'down') {
-      return {state: {phase: 'down', start: ev.p.slice ? ev.p.slice() : ev.p}, emit: ['press']};
-    }
-    // move or up gives nothing from idle
-    return {state: state, emit: []};
   }
-
-  if (phase === 'down') {
-    if (ev.type === 'move') {
-      var d = dist(ev.p, start);
-      if (d > threshold) {
-        return {state: {phase: 'drag', start: start}, emit: ['dragstart', 'drag']};
-      }
-      // under threshold: still a press, change nothing
-      return {state: {phase: 'down', start: start}, emit: []};
-    }
-    if (ev.type === 'up') {
-      return {state: {phase: 'idle'}, emit: ['release', 'click']};
-    }
-    if (ev.type === 'cancel') {
-      return {state: {phase: 'idle'}, emit: ['cancel']};
-    }
+  if (s.phase === 'idle') {
+    if (ev.type === 'down' && ev.p) return {state: {phase: 'down', start: ev.p.slice()}, emit: ['press']};
+    return keep;
   }
-
-  if (phase === 'drag') {
-    if (ev.type === 'move') {
-      var d = dist(ev.p, start);
-      return {state: {phase: 'drag', start: start}, emit: ['drag']};
-    }
-    if (ev.type === 'up') {
-      return {state: {phase: 'idle'}, emit: ['release', 'dragend']};
-    }
-    if (ev.type === 'cancel') {
-      return {state: {phase: 'idle'}, emit: ['cancel']};
-    }
+  if (ev.type === 'cancel') return {state: {phase: 'idle', start: null}, emit: ['cancel']};
+  if (s.phase === 'down') {
+    if (ev.type === 'move' && ev.p && s.start && dist(ev.p, s.start) > threshold) return {state: {phase: 'drag', start: s.start.slice()}, emit: ['dragstart', 'drag']};
+    if (ev.type === 'up') return {state: {phase: 'idle', start: null}, emit: ['release', 'click']};
+    return keep;
   }
-
-  // A down while not idle, and any other event, change nothing
-  return {state: state, emit: []};
+  if (s.phase === 'drag') {
+    if (ev.type === 'move') return {state: keep.state, emit: ['drag']};
+    if (ev.type === 'up') return {state: {phase: 'idle', start: null}, emit: ['release', 'dragend']};
+  }
+  return keep;
 }
+  /* ================= __acad3dV276: the hand placed and posed (WO-09, WO-10, WO-12; pure) =================
+     docs/work-orders/v276/SPEC.md part 5. From MediaPipe's two answers for a hand (its 21 points in the image, 0 to 1,
+     and the same points in metres about the hand's middle) to the hand in front of the camera, then in the model, and
+     the 25 joints' orientations the skinned hand needs. Pure: none uses another file's names or changes what it is given.
+     The camera frame is [right, up, forward] in metres, the image mirrored first (a selfie view, which is what
+     MediaPipe's handedness assumes). The bone axes were measured on the generic hand's bind pose
+     (docs/research/experiments/xr-interaction/hand_bone_axes.mjs, 2026-12-10): every bone's -Z points along it toward
+     its child; a finger bone's +Y points out of the back of the hand; a thumb bone's +X points out of the palm for the
+     left hand and into it for the right. */
+  var BIM_HD_PARENT=[-1,0,1,2,3,0,5,6,7,8,0,10,11,12,13,0,15,16,17,18,0,20,21,22,23];
+  var BIM_HD_CHILD=[11,2,3,4,-1,6,7,8,9,-1,11,12,13,14,-1,16,17,18,19,-1,21,22,23,24,-1];   /* the wrist looks at the middle knuckle */
+  function bimHdSub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+  function bimHdCross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+  function bimHdDot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+  function bimHdUnit(a){var l=Math.sqrt(bimHdDot(a,a));return l>1e-12?[a[0]/l,a[1]/l,a[2]/l]:null;}
+  /* a focal length in pixels from a horizontal field of view (degrees) and the image's width: before a calibration */
+  function bimHdFocal(w,fovDeg){
+    var f=typeof fovDeg==='number'&&fovDeg>1&&fovDeg<179?fovDeg:60;
+    return w>0?(w/2)/Math.tan(f*Math.PI/360):null;
+  }
+  /* the calibration: the hand's span in metres seen spanPx wide at distM metres gives the focal length in pixels */
+  function bimHdCalib(spanM,spanPx,distM){
+    return (spanM>0&&spanPx>0&&distM>0)?spanPx*distM/spanM:null;
+  }
+  /* a hand in front of the camera: img 21 [x, y] in the mirrored image (0 to 1), wld 21 [x, y, z] metres (MediaPipe's
+     world points, y down, z away), w and h the image's pixels, f the focal length in pixels. The span is the index knuckle
+     to the pinky knuckle (5 to 17), the depth bimHdDepth's rule; the hand's middle (the mean of 0, 5, 9, 13, 17) sits on
+     its own ray at that depth. Answers {pts: 21 [right, up, forward], z, spanM, spanPx} or null. */
+  function bimHdToCamera(img,wld,w,h,f){
+    var K=[0,5,9,13,17],i,cx=0,cy=0,m=[0,0,0],spanM,spanPx,z,X,Y,pts=[];
+    if(!img||!wld||img.length!==21||wld.length!==21||!(w>0&&h>0&&f>0))return null;
+    spanM=Math.sqrt(bimHdDot(bimHdSub(wld[5],wld[17]),bimHdSub(wld[5],wld[17])));
+    spanPx=Math.sqrt(Math.pow((img[5][0]-img[17][0])*w,2)+Math.pow((img[5][1]-img[17][1])*h,2));
+    if(!(spanM>0&&spanPx>0))return null;
+    z=spanM*f/spanPx;
+    for(i=0;i<K.length;i++){cx+=img[K[i]][0];cy+=img[K[i]][1];m[0]+=wld[K[i]][0];m[1]+=wld[K[i]][1];m[2]+=wld[K[i]][2];}
+    cx/=K.length;cy/=K.length;m=[m[0]/K.length,m[1]/K.length,m[2]/K.length];
+    X=(cx-0.5)*w/f*z;Y=-(cy-0.5)*h/f*z;
+    for(i=0;i<21;i++)pts.push([X+(wld[i][0]-m[0]),Y-(wld[i][1]-m[1]),z+(wld[i][2]-m[2])]);
+    return {pts:pts,z:z,spanM:spanM,spanPx:spanPx};
+  }
+  /* camera-frame points into the model: V the view's vectors (camVecs: r, u, d back toward the eye, eye), k the scale
+     (a hand at 0.45 m reaches the view's focus: k = the view's distance / 0.45) */
+  function bimHdToWorld(pts,V,k){
+    var out=[],i,p,s=k>0?k:1;
+    if(!pts||!V)return null;
+    for(i=0;i<pts.length;i++){
+      p=pts[i];
+      out.push([V.eye[0]+s*(p[0]*V.r[0]+p[1]*V.u[0]-p[2]*V.d[0]),
+                V.eye[1]+s*(p[0]*V.r[1]+p[1]*V.u[1]-p[2]*V.d[1]),
+                V.eye[2]+s*(p[0]*V.r[2]+p[1]*V.u[2]-p[2]*V.d[2])]);
+    }
+    return out;
+  }
+  /* a rotation matrix's columns x, y, z as a quaternion [x, y, z, w] */
+  function bimHdQuat(x,y,z){
+    var t=x[0]+y[1]+z[2],s,q;
+    if(t>0){s=Math.sqrt(t+1)*2;q=[(y[2]-z[1])/s,(z[0]-x[2])/s,(x[1]-y[0])/s,0.25*s];}
+    else if(x[0]>y[1]&&x[0]>z[2]){s=Math.sqrt(1+x[0]-y[1]-z[2])*2;q=[0.25*s,(y[0]+x[1])/s,(z[0]+x[2])/s,(y[2]-z[1])/s];}
+    else if(y[1]>z[2]){s=Math.sqrt(1+y[1]-x[0]-z[2])*2;q=[(y[0]+x[1])/s,0.25*s,(z[1]+y[2])/s,(z[0]-x[2])/s];}
+    else{s=Math.sqrt(1+z[2]-x[0]-y[1])*2;q=[(z[0]+x[2])/s,(z[1]+y[2])/s,0.25*s,(x[1]-y[0])/s];}
+    return q;
+  }
+  /* the 25 joints' orientations [x, y, z, w] for the skinned hand: -Z toward the joint's child (a tip keeps its parent's
+     direction), +Y out of the back of the hand on the fingers and the wrist, +X out of the palm (left) or into it (right)
+     on the thumb. j the 25 joints in the model, hand 'left' or 'right'. Null unless 25 joints and a palm. */
+  function bimHdFrames(j,hand){
+    var n,palm,out=[],i,c,dir,z,x,y,ref;
+    if(!j||j.length!==25)return null;
+    n=bimHdUnit(bimHdCross(bimHdSub(j[6],j[0]),bimHdSub(j[21],j[0])));
+    if(!n)return null;
+    palm=hand==='left'?[-n[0],-n[1],-n[2]]:n;   /* out of the palm, as bimHdPalmFacing */
+    for(i=0;i<25;i++){
+      c=BIM_HD_CHILD[i];
+      dir=c>=0?bimHdUnit(bimHdSub(j[c],j[i])):bimHdUnit(bimHdSub(j[i],j[BIM_HD_PARENT[i]]));
+      if(!dir){out.push(out.length?out[out.length-1].slice():[0,0,0,1]);continue;}
+      z=[-dir[0],-dir[1],-dir[2]];
+      if(i>=1&&i<=4){
+        ref=hand==='left'?palm:[-palm[0],-palm[1],-palm[2]];
+        x=bimHdUnit(bimHdSub(ref,[z[0]*bimHdDot(ref,z),z[1]*bimHdDot(ref,z),z[2]*bimHdDot(ref,z)]));
+        if(!x){out.push([0,0,0,1]);continue;}
+        y=bimHdCross(z,x);
+      }else{
+        ref=[-palm[0],-palm[1],-palm[2]];
+        y=bimHdUnit(bimHdSub(ref,[z[0]*bimHdDot(ref,z),z[1]*bimHdDot(ref,z),z[2]*bimHdDot(ref,z)]));
+        if(!y){out.push([0,0,0,1]);continue;}
+        x=bimHdCross(y,z);
+      }
+      out.push(bimHdQuat(x,y,z));
+    }
+    return out;
+  }
+  /* the screen point and the ray of a hand's pointer: the index tip's place, toward it from the eye */
+  function bimHdPinchPoint(j){
+    if(!j||j.length!==25)return null;
+    return [(j[4][0]+j[9][0])/2,(j[4][1]+j[9][1])/2,(j[4][2]+j[9][2])/2];
+  }
+  /* ================= __acad3dV276: hands from the camera (WO-09) =================
+     docs/work-orders/v276/SPEC.md part 5. MediaPipe Tasks Vision 1.2.3 and its float16 hand model, vendored under
+     runtime/mediapipe/1.2.3/ (Apache-2.0, pinned in runtime/MANIFEST.json, built by tools/hands), loaded only when hands
+     are turned on. It runs in a worker made from this file's own text (GPU, the CPU when the GPU will not start); where a
+     worker cannot load it (a copy opened from the disk), on the page itself. Each camera frame is mirrored (a selfie
+     view: MediaPipe's handedness assumes it) and sent as an ImageBitmap, one at a time. Each answer becomes the 25-joint
+     skeleton (bimHdFrom21) in front of the camera (bimHdToCamera), every coordinate through the One Euro filter
+     (bimHdEuro; minCutoff 1 Hz, beta 0.5 s/m, dCutoff 1 Hz: Casiez's starting values with beta set for metres, to retune
+     on the phone), then into the model (bimHdToWorld). Pinch: in under 2.5 cm, out over 4 cm (one camera's wider pair,
+     research-xr-interaction/devices.md); never while the palm faces the user (bimHdPalmFacing toward an eye 0.6 m in
+     front of the camera). A hand not seen for 0.3 s is gone, and lets go. */
+  var BIM_HT_VER='1.2.3',BIM_HT_DIR='mediapipe/'+BIM_HT_VER;
+  var BIM_HT_SRI='sha256-agZ1ohqZ9jd3KSEzj9ugLqm8gLt2gvpk620M7kOHl9Q=';   /* bim-mediapipe.min.js's SHA-256, as runtime/MANIFEST.json pins it */
+  var BIM_HT_EURO={minCutoff:1,beta:0.5,dCutoff:1},BIM_HT_PIN={enter:0.025,exit:0.04},BIM_HT_EYE=[0,0,0.6],BIM_HT_LOST=300;
+  var A3D_HT={on:false,st:'off',err:'',mode:'',delegate:'',stream:null,video:null,cv:null,worker:null,main:null,busy:false,
+    raf:0,w:0,h:0,hands:{left:null,right:null},filt:{},seen:{},fps:0,n:0,t0:0,subs:[]};
+  /* the settings kept in this browser: f the calibrated focal length in pixels at image width fw */
+  function bimHtSettings(){
+    var s={};
+    try{s=JSON.parse(localStorage.getItem('acad3dHandsV1')||'{}')||{};}catch(eS){s={};}
+    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable};
+  }
+  function bimHtSetting(k,v){
+    var s=bimHtSettings();s[k]=v;
+    try{localStorage.setItem('acad3dHandsV1',JSON.stringify(s));}catch(eW){console.warn('[BIM] Hands: the setting could not be kept',eW);}
+    return s;
+  }
+  /* the focal length for the image now: the calibrated one scaled to this width, else a 60 degree field of view */
+  function bimHtFocal(){
+    var s=bimHtSettings(),w=A3D_HT.w||640;
+    return (s.f&&s.fw)?s.f*w/s.fw:bimHdFocal(w,60);
+  }
+  /* the runtime's folder, absolute: the page's own over http(s), else the Pages copy */
+  function bimHtBase(){return String(bimLbBase())+BIM_HT_DIR;}
+  /* the worker's whole program, made from this function's own text */
+  function bimHtWorkerMain(){
+    var HL=null,DEL='';
+    function say(m){self.postMessage(m);}
+    function make(base,del){
+      return self.BIMMP.FilesetResolver.forVisionTasks(base).then(function(fs){
+        return self.BIMMP.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:base+'/hand_landmarker.task',delegate:del},
+          runningMode:'VIDEO',numHands:2});
+      });
+    }
+    self.onmessage=function(ev){
+      var m=ev.data||{},r,out=[],i;
+      if(m.type==='init'){
+        try{self.importScripts(m.base+'/bim-mediapipe.min.js');}catch(eI){say({type:'fail',error:'MediaPipe could not be loaded: '+(eI&&eI.message||eI)});return;}
+        make(m.base,'GPU').then(function(h){DEL='GPU';return h;},function(){DEL='CPU';return make(m.base,'CPU');})
+          .then(function(h){HL=h;say({type:'ready',delegate:DEL});},function(e){say({type:'fail',error:String(e&&e.message||e)});});
+        return;
+      }
+      if(m.type==='frame'){
+        if(!HL){if(m.bitmap&&m.bitmap.close)m.bitmap.close();say({type:'hands',hands:[],t:m.t});return;}
+        try{
+          r=HL.detectForVideo(m.bitmap,m.t);
+          for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),
+            img:r.landmarks[i].map(function(p){return [p.x,p.y];}),wld:r.worldLandmarks[i].map(function(p){return [p.x,p.y,p.z];})});
+        }catch(eD){say({type:'fail',error:String(eD&&eD.message||eD)});}
+        if(m.bitmap&&m.bitmap.close)m.bitmap.close();
+        say({type:'hands',hands:out,t:m.t});
+      }
+    };
+  }
+  /* MediaPipe on the page itself (a worker would not load it): the same answers through the same door */
+  function bimHtMainThread(base){
+    var H=A3D_HT;
+    return new Promise(function(res,rej){
+      if(window.BIMMP&&window.BIMMP.HandLandmarker){res(window.BIMMP);return;}
+      var tag=document.createElement('script');
+      tag.src=base+'/bim-mediapipe.min.js';
+      if(/^https?:/.test(base)){tag.integrity=BIM_HT_SRI;tag.crossOrigin='anonymous';}
+      tag.onload=function(){if(window.BIMMP&&window.BIMMP.HandLandmarker)res(window.BIMMP);else rej(new Error('MediaPipe did not start'));};
+      tag.onerror=function(){rej(new Error('MediaPipe could not be loaded from '+base));};
+      document.head.appendChild(tag);
+    }).then(function(MP){
+      function make(del){return MP.FilesetResolver.forVisionTasks(base).then(function(fs){return MP.HandLandmarker.createFromOptions(fs,
+        {baseOptions:{modelAssetPath:base+'/hand_landmarker.task',delegate:del},runningMode:'VIDEO',numHands:2});});}
+      return make('GPU').then(function(h){H.delegate='GPU';return h;},function(){H.delegate='CPU';return make('CPU');});
+    }).then(function(hl){
+      H.main=hl;H.mode='page';
+      return true;
+    });
+  }
+  /* a frame to the tracker, one at a time */
+  function bimHtSend(){
+    var H=A3D_HT,v=H.video,c,t;
+    if(!H.on||H.busy||!v||v.readyState<2||!v.videoWidth)return;
+    if(!H.cv){H.cv=document.createElement('canvas');}
+    c=H.cv;if(c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight;}
+    H.w=c.width;H.h=c.height;
+    var g=c.getContext('2d');
+    g.setTransform(-1,0,0,1,c.width,0);g.drawImage(v,0,0,c.width,c.height);g.setTransform(1,0,0,1,0,0);   /* mirrored */
+    t=performance.now();H.busy=true;
+    if(H.worker){
+      createImageBitmap(c).then(function(bm){if(H.worker)H.worker.postMessage({type:'frame',bitmap:bm,t:t},[bm]);else{bm.close();H.busy=false;}},
+        function(e){H.busy=false;console.warn('[BIM] Hands: a camera frame could not be read',e);});
+    }else if(H.main){
+      var r=null,out=[],i;
+      try{r=H.main.detectForVideo(c,t);}catch(eD){console.warn('[BIM] Hands: tracking failed on a frame',eD);}
+      if(r)for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),
+        img:r.landmarks[i].map(function(p){return [p.x,p.y];}),wld:r.worldLandmarks[i].map(function(p){return [p.x,p.y,p.z];})});
+      H.busy=false;
+      bimHtFeed(out,t);
+    }else H.busy=false;
+  }
+  function bimHtLoop(){
+    var H=A3D_HT;
+    if(!H.on){H.raf=0;return;}
+    bimHtSend();
+    bimHtExpire(performance.now());
+    H.raf=requestAnimationFrame(bimHtLoop);
+  }
+  /* a hand not seen for a while is gone */
+  function bimHtExpire(now){
+    var H=A3D_HT,k,gone=false;
+    for(k in H.hands)if(H.hands.hasOwnProperty(k)&&H.hands[k]&&now-H.hands[k].t>BIM_HT_LOST){H.hands[k]=null;delete H.filt[k];gone=true;}
+    if(gone)bimHtTell();
+  }
+  /* one tracker answer: hands [{hand, img 21, wld 21}], t its time in ms. Also the browser check's door (w, h given). */
+  function bimHtFeed(hands,t,w,h){
+    var H=A3D_HT,i,a,side,cam,f,pts,j,jc,V,k,prev,d,palm,F,q,c;
+    if(w>0){H.w=w;H.h=h;}
+    f=bimHtFocal();V=camVecs(A3D.cam);k=Math.max(0.05,(A3D.cam.dist||5)/0.45);
+    H.n++;if(!H.t0)H.t0=t;if(t-H.t0>=1000){H.fps=Math.round(H.n*1000/(t-H.t0));H.n=0;H.t0=t;}
+    for(i=0;i<(hands||[]).length;i++){
+      a=hands[i];side=a.hand==='left'?'left':'right';
+      if(H.hands[side]&&H.hands[side].t===t)continue;   /* two of one side in a frame: the first */
+      cam=bimHdToCamera(a.img,a.wld,H.w,H.h,f);
+      if(!cam)continue;
+      F=H.filt[side]||(H.filt[side]=[]);pts=[];
+      for(j=0;j<21;j++){
+        pts.push([0,0,0]);
+        for(c=0;c<3;c++){q=bimHdEuro(F[j*3+c]||null,cam.pts[j][c],t/1000,BIM_HT_EURO);F[j*3+c]=q.state;pts[j][c]=q.value;}
+      }
+      jc=bimHdFrom21(pts);
+      if(!jc)continue;
+      prev=H.hands[side];
+      d=Math.sqrt(Math.pow(jc[4][0]-jc[9][0],2)+Math.pow(jc[4][1]-jc[9][1],2)+Math.pow(jc[4][2]-jc[9][2],2));
+      palm=bimHdPalmFacing(jc,side,BIM_HT_EYE);
+      H.hands[side]={side:side,t:t,cam:jc,j:bimHdToWorld(jc,V,k),k:k,z:cam.z,span:cam.spanM,spanPx:cam.spanPx,d:d,palm:palm,
+        pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit)};
+    }
+    for(side in H.hands)if(H.hands.hasOwnProperty(side)&&H.hands[side]&&t-H.hands[side].t>BIM_HT_LOST){H.hands[side]=null;delete H.filt[side];}   /* on the tracker's clock */
+    bimHtTell();
+    return H.hands;
+  }
+  function bimHtTell(){
+    var H=A3D_HT,i;
+    for(i=0;i<H.subs.length;i++){try{H.subs[i](H.hands);}catch(eT){console.warn('[BIM] Hands: a listener failed',eT);}}
+  }
+  /* a listener for every update: fn(hands) */
+  function bimHtListen(fn,first){if(A3D_HT.subs.indexOf(fn)<0){if(first)A3D_HT.subs.unshift(fn);else A3D_HT.subs.push(fn);}}
+  /* the camera and the tracker; a promise of true when both run */
+  function bimHtStart(){
+    var H=A3D_HT,base;
+    if(H.on)return Promise.resolve(true);
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){H.err='this browser gives no camera to the page';H.st='failed';return Promise.reject(new Error(H.err));}
+    H.on=true;H.st='starting';H.err='';base=bimHtBase();
+    return navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false}).then(function(stream){
+      if(!H.on){stream.getTracks().forEach(function(tr){tr.stop();});throw new Error('hands were turned off');}
+      H.stream=stream;
+      H.video=document.createElement('video');H.video.muted=true;H.video.playsInline=true;H.video.setAttribute('playsinline','');
+      H.video.srcObject=stream;
+      return H.video.play().then(function(){return bimHtTracker(base);});
+    }).then(function(){
+      H.st='running';
+      if(!H.raf)H.raf=requestAnimationFrame(bimHtLoop);
+      return true;
+    },function(e){
+      var s=String(e&&e.message||e);
+      bimHtStop();H.st='failed';H.err=s;
+      throw e;
+    });
+  }
+  /* the tracker: a worker, else the page */
+  function bimHtTracker(base){
+    var H=A3D_HT,txt,w;
+    return new Promise(function(res){
+      txt='('+bimHtWorkerMain.toString()+')();';
+      try{w=new Worker(URL.createObjectURL(new Blob([txt],{type:'text/javascript'})));}catch(eW){w=null;}
+      if(!w){res(false);return;}
+      w.onmessage=function(ev){
+        var m=ev.data||{};
+        if(m.type==='ready'){H.worker=w;H.mode='worker';H.delegate=m.delegate;res(true);}
+        else if(m.type==='fail'&&!H.worker){w.terminate();res(false);}
+        else if(m.type==='fail'){console.warn('[BIM] Hands: '+m.error);}
+        else if(m.type==='hands'){H.busy=false;bimHtFeed(m.hands,m.t);}
+      };
+      w.onerror=function(){if(!H.worker){w.terminate();res(false);}};
+      w.postMessage({type:'init',base:base});
+    }).then(function(ok){return ok?true:bimHtMainThread(base);});
+  }
+  function bimHtStop(){
+    var H=A3D_HT;
+    H.on=false;H.st='off';
+    if(H.raf){cancelAnimationFrame(H.raf);H.raf=0;}
+    if(H.worker){H.worker.terminate();H.worker=null;}
+    if(H.main){try{H.main.close();}catch(eC){console.warn('[BIM] Hands: the tracker could not be closed',eC);}H.main=null;}
+    if(H.stream){H.stream.getTracks().forEach(function(tr){tr.stop();});H.stream=null;}
+    if(H.video){H.video.srcObject=null;H.video=null;}
+    H.busy=false;H.hands={left:null,right:null};H.filt={};H.mode='';
+    bimHtTell();
+  }
+  /* ================= __acad3dV276: the simulated hand in Jolt (WO-11) =================
+     docs/work-orders/v276/SPEC.md part 5 (D3: Jolt reused, runtime/jolt as the walkthrough loads it). A Jolt world beside
+     the walkthrough's (bimWalkPhys's layers: 0 the model, static, one mesh of every shown element; 1 what moves). Each
+     hand is 24 capsules, one on each of WO-06's bones, at the hand's scale in the model. Every step each capsule is
+     driven by velocity toward its bone (never moved there), under a speed cap, with continuous collision (linear
+     cast), and put back on its bone when it falls more than 10 cm (at the hand's scale) behind: the research's blend of
+     a soft-contact and a hard-contact hand, ours (research-devices-xr.md). So a fingertip stops on a wall. The
+     model's elements are static; with Move by hand on, the selected elements are not in the static mesh: a pinch
+     pointing at one grabs it (a box body hung from the thumb tip by a point constraint), and letting go keeps the
+     hand's speed, the element then falling under gravity onto the model until it rests. Its place goes into the model
+     as it moves; the whole move is one undo step.
+     The adapter (bimHpWorld to bimHpFree) takes the world W and Jolt J only, so tests/unit/hand-physics.test.mjs drives
+     it with the committed runtime in Node; the glue below it reads the engine. */
+  var BIM_HP_VMAX=5,BIM_HP_BEHIND=0.10,BIM_HP_DT=1/60;   /* m/s, m at the hand's scale; s */
+  /* the masses, kg: a hand bone far heavier than what it holds, so a held element follows the hand and does not pull it
+     down (a capsule's own mass at water's density is grams; the unit test's held box fell out of the hand with it) */
+  var BIM_HP_BONE_KG=20,BIM_HP_HELD_KG=1;
+  function bimHpMass(J,bcs,kg){bcs.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia;bcs.mMassPropertiesOverride.mMass=kg;}
+  /* the rotation taking +Y (a Jolt capsule's axis) to the unit vector d, [x, y, z, w] */
+  function bimHpAxisQuat(d){
+    var c=d[1],ax=[d[2],0,-d[0]],l=Math.sqrt(ax[0]*ax[0]+ax[2]*ax[2]),h;
+    if(l<1e-9)return c>0?[0,0,0,1]:[1,0,0,0];
+    h=Math.acos(Math.max(-1,Math.min(1,c)))/2;
+    return [ax[0]/l*Math.sin(h),0,ax[2]/l*Math.sin(h),Math.cos(h)];
+  }
+  /* a capsule's centre, half length and rotation from its two ends */
+  function bimHpPose(a,b){
+    var d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]);
+    return {c:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],half:Math.max(1e-4,l/2),q:l>1e-9?bimHpAxisQuat([d[0]/l,d[1]/l,d[2]/l]):[0,0,0,1]};
+  }
+  /* a hand's 24 bodies from WO-06's capsules (in the model); answers [{id, body, r, half}] */
+  function bimHpHand(W,caps){
+    var J=W.J,out=[],i,p,sh,bcs,body,v,q;
+    for(i=0;i<caps.length;i++){
+      p=bimHpPose(caps[i].a,caps[i].b);
+      sh=new J.CapsuleShape(p.half,caps[i].r);
+      v=new J.RVec3(p.c[0],p.c[1],p.c[2]);q=new J.Quat(p.q[0],p.q[1],p.q[2],p.q[3]);
+      bcs=new J.BodyCreationSettings(sh,v,q,J.EMotionType_Dynamic,1);
+      bcs.mGravityFactor=0;bcs.mMotionQuality=J.EMotionQuality_LinearCast;bcs.mLinearDamping=0;bcs.mAngularDamping=1;bimHpMass(J,bcs,BIM_HP_BONE_KG);
+      bcs.mAllowedDOFs=J.EAllowedDOFs_TranslationX|J.EAllowedDOFs_TranslationY|J.EAllowedDOFs_TranslationZ;   /* turned by us, never by contacts */
+      body=W.bi.CreateBody(bcs);J.destroy(bcs);J.destroy(v);J.destroy(q);
+      W.bi.AddBody(body.GetID(),J.EActivation_Activate);
+      out.push({id:body.GetID(),body:body,r:caps[i].r,half:p.half});
+    }
+    return out;
+  }
+  /* one step toward the capsules caps: velocities capped at vmax, a body more than behind away put back; s the hand's
+     scale. Answers how many were put back. */
+  function bimHpDrive(W,bodies,caps,dt,s){
+    var J=W.J,i,p,at,dx,dy,dz,l,v,vx,vy,vz,back=0,vm=BIM_HP_VMAX*s,q,rv;
+    for(i=0;i<bodies.length&&i<caps.length;i++){
+      p=bimHpPose(caps[i].a,caps[i].b);
+      at=W.bi.GetPosition(bodies[i].id);
+      dx=p.c[0]-at.GetX();dy=p.c[1]-at.GetY();dz=p.c[2]-at.GetZ();l=Math.sqrt(dx*dx+dy*dy+dz*dz);
+      q=new J.Quat(p.q[0],p.q[1],p.q[2],p.q[3]);
+      if(l>BIM_HP_BEHIND*s){
+        rv=new J.RVec3(p.c[0],p.c[1],p.c[2]);v=new J.Vec3(0,0,0);
+        W.bi.SetPositionRotationAndVelocity(bodies[i].id,rv,q,v,v);J.destroy(rv);J.destroy(v);back++;
+      }else{
+        vx=dx/dt;vy=dy/dt;vz=dz/dt;l=Math.sqrt(vx*vx+vy*vy+vz*vz);
+        if(l>vm){vx*=vm/l;vy*=vm/l;vz*=vm/l;}
+        v=new J.Vec3(vx,vy,vz);
+        W.bi.SetRotation(bodies[i].id,q,J.EActivation_Activate);
+        W.bi.SetLinearVelocity(bodies[i].id,v);J.destroy(v);
+      }
+      J.destroy(q);
+    }
+    return back;
+  }
+  function bimHpStep(W,dt){W.ji.Step(dt,1);}
+  function bimHpWhere(W,id){var p=W.bi.GetPosition(id);return [p.GetX(),p.GetY(),p.GetZ()];}
+  /* a box body for an element: its world box [x0, y0, z0, x1, y1, z1], kept upright, falling under gravity */
+  function bimHpBox(W,box){
+    var J=W.J,h=new J.Vec3(Math.max(0.01,(box[3]-box[0])/2),Math.max(0.01,(box[4]-box[1])/2),Math.max(0.01,(box[5]-box[2])/2)),
+      sh=new J.BoxShape(h,0.005),c=new J.RVec3((box[0]+box[3])/2,(box[1]+box[4])/2,(box[2]+box[5])/2),bcs,body;
+    bcs=new J.BodyCreationSettings(sh,c,J.Quat.prototype.sIdentity(),J.EMotionType_Dynamic,1);
+    bcs.mMotionQuality=J.EMotionQuality_LinearCast;bimHpMass(J,bcs,BIM_HP_HELD_KG);
+    bcs.mAllowedDOFs=J.EAllowedDOFs_TranslationX|J.EAllowedDOFs_TranslationY|J.EAllowedDOFs_TranslationZ;
+    body=W.bi.CreateBody(bcs);J.destroy(bcs);J.destroy(h);J.destroy(c);
+    W.bi.AddBody(body.GetID(),J.EActivation_Activate);
+    return {id:body.GetID(),body:body};
+  }
+  /* a hand body holds an element body: a point constraint at the element's middle, so the element follows the hand
+     body's place and keeps upright (a fixed one would swing it on the lever its distance makes, against its locked turn) */
+  function bimHpHold(W,handBody,elemBody){
+    var J=W.J,s=new J.PointConstraintSettings(),p=elemBody.GetPosition(),c;
+    s.mSpace=J.EConstraintSpace_WorldSpace;
+    s.mPoint1=p;s.mPoint2=p;
+    c=s.Create(handBody,elemBody);J.destroy(s);
+    W.ps.AddConstraint(c);
+    return c;
+  }
+  function bimHpLetGo(W,c){if(c)W.ps.RemoveConstraint(c);}
+  function bimHpDropBody(W,id){W.bi.RemoveBody(id);W.bi.DestroyBody(id);}
+  function bimHpResting(W,id){var v=W.bi.GetLinearVelocity(id);return Math.abs(v.GetX())+Math.abs(v.GetY())+Math.abs(v.GetZ())<0.02;}
+
+  /* ---- the glue: the engine's hands, model and selection ---- */
+  var A3D_HP={on:false,W:null,hands:{},scale:{},hold:{},was:{},free:[],t:0,raf:0,sync:0};
+  function bimHpMovableIds(){
+    var ids={},s=(A3D.selSet&&A3D.selSet.length)?A3D.selSet:(A3D.sel?[A3D.sel]:[]),i;
+    if(!bimHtSettings().movable)return ids;
+    for(i=0;i<s.length;i++)ids[s[i]]=true;
+    return ids;
+  }
+  function bimHpMovable(on){bimHtSetting('movable',!!on);A3D_HP.sync=0;a3dToast(on?'Move by hand: a pinch on a selected element picks it up':'Move by hand off');return !!on;}
+  function bimHpHolding(side){return !!A3D_HP.hold[side];}
+  /* the static model, without what the hands may move */
+  function bimHpSyncModel(){
+    var P=A3D_HP,mv=bimHpMovableIds();
+    if(!P.W)return;
+    var items=bimWalkItems().filter(function(it){return !mv[it.key];}),g=0;
+    /* the ground where nothing is, the shadows' (the active level's floor), so a dropped element lands */
+    try{g=bimShadowGround();}catch(eG){g=0;}
+    if(!isFinite(g))g=0;
+    items.push({key:'__ground',sig:'g'+g,ground:g});
+    bimWalkPhysSync(P.W,items,function(it){
+      if(it.key==='__ground')return new Float32Array([-1000,it.ground,-1000,-1000,it.ground,1000,1000,it.ground,1000,-1000,it.ground,-1000,1000,it.ground,1000,1000,it.ground,-1000]);
+      return it.ter?bimRvTerrainArrays(it.ter).op.pos:bimWalkTris(it.o);
+    });
+  }
+  function bimHpStart(){
+    var P=A3D_HP;
+    if(P.on)return Promise.resolve(true);
+    P.on=true;
+    return bimWalkLoad().then(function(J){
+      if(!P.on)return false;
+      P.W=bimWalkPhys(J);bimHpSyncModel();
+      bimHtListen(bimHpTrack,true);   /* before the pointer, so a grab is never also a click */
+      return true;
+    },function(e){P.on=false;console.warn('[BIM] Hands: the physics could not start; the hands still point and pinch',e);a3dToast('The physics hand could not start: '+String(e&&e.message||e));return false;});
+  }
+  function bimHpStop(){
+    var P=A3D_HP,side,k;
+    P.on=false;
+    if(!P.W)return;
+    for(side in P.hold)if(P.hold.hasOwnProperty(side)&&P.hold[side])bimHpRelease(side);
+    for(k=0;k<P.free.length;k++)bimHpSettle(P.free[k],true);
+    P.free=[];
+    for(side in P.hands)if(P.hands.hasOwnProperty(side))P.hands[side].forEach(function(b){bimHpDropBody(P.W,b.id);});
+    P.hands={};P.scale={};
+    bimWalkPhysFree(P.W);P.W=null;
+  }
+  /* each tracker update: the bodies follow, a pinch grabs, the world steps */
+  function bimHpTrack(hands){
+    var P=A3D_HP,W=P.W,side,hd,caps,now=performance.now(),dt,k;
+    if(!P.on||!W)return;
+    dt=P.t?Math.min(0.1,Math.max(0.005,(now-P.t)/1000)):BIM_HP_DT;P.t=now;
+    if(now-P.sync>1000){P.sync=now;bimHpSyncModel();}
+    for(side in {left:1,right:1}){
+      hd=hands[side];
+      if(!hd){if(P.hold[side])bimHpRelease(side);if(P.hands[side]){P.hands[side].forEach(function(b){bimHpDropBody(W,b.id);});delete P.hands[side];}continue;}
+      caps=bimHdCapsules(hd.j,null).map(function(c){c.r=c.r*hd.k;return c;});
+      if(!P.hands[side]||Math.abs(P.scale[side]/hd.k-1)>0.1){
+        if(P.hold[side])bimHpRelease(side);
+        if(P.hands[side])P.hands[side].forEach(function(b){bimHpDropBody(W,b.id);});
+        P.hands[side]=bimHpHand(W,caps);P.scale[side]=hd.k;
+      }
+      bimHpDrive(W,P.hands[side],caps,dt,hd.k);
+      if(hd.pinch&&!P.was[side]&&!P.hold[side])bimHpTryGrab(side,hd);   /* only as a pinch begins */
+      else if(!hd.pinch&&P.hold[side])bimHpRelease(side);
+      P.was[side]=hd.pinch;
+    }
+    bimHpStep(W,dt);
+    for(side in P.hold)if(P.hold.hasOwnProperty(side)&&P.hold[side])bimHpFollow(P.hold[side]);
+    for(k=P.free.length-1;k>=0;k--){
+      bimHpFollow(P.free[k]);
+      /* at rest for a quarter of a second, not just still at the top of a throw */
+      P.free[k].still=bimHpResting(W,P.free[k].body.id)?(P.free[k].still||0)+dt:0;
+      if(P.free[k].still>=0.25||now-P.free[k].t>8000){bimHpSettle(P.free[k],false);P.free.splice(k,1);}
+    }
+  }
+  /* the movable element the hand points at, picked up as the pinch begins: one camera's depth is too weak to grab on
+     contact (research-xr-interaction/devices.md: "grab on pinch, not on contact"), so the hand's screen point (the
+     pointer's, bimHiScreen) picks it as a click would. The element hangs from the thumb tip's bone by a point
+     constraint at its own middle, so the hand carries it at whatever distance it is. */
+  function bimHpTryGrab(side,hd){
+    var P=A3D_HP,mv=bimHpMovableIds(),sp=bimHiScreen(hd),o,m,b,p0,box;
+    if(!sp)return false;
+    o=pick(sp[0],sp[1]);
+    if(!o||!mv[o.id])return false;
+    m=meshOf(o);if(!m)return false;
+    b=bimMeshBox(m);p0=o.pos||[0,0,0];
+    box=[b[0]+p0[0],b[1]+p0[1],b[2]+p0[2],b[3]+p0[0],b[4]+p0[1],b[5]+p0[2]];
+    pushUndo();
+    b=bimHpBox(P.W,box);
+    P.hold[side]={o:o,body:b,c:bimHpHold(P.W,P.hands[side][3].body,b.body),
+      c0:[(box[0]+box[3])/2,(box[1]+box[4])/2,(box[2]+box[5])/2],p0:p0.slice(),t:performance.now()};
+    a3dToast('Picked up '+(o.name||o.t||'the element'));
+    return true;
+  }
+  /* the element's place from its body */
+  function bimHpFollow(h){
+    var c=bimHpWhere(A3D_HP.W,h.body.id);
+    h.o.pos=[h.p0[0]+c[0]-h.c0[0],h.p0[1]+c[1]-h.c0[1],h.p0[2]+c[2]-h.c0[2]];
+    paint();
+  }
+  /* let go: the element keeps the hand's speed and falls until it rests */
+  function bimHpRelease(side){
+    var P=A3D_HP,h=P.hold[side];
+    if(!h)return;
+    bimHpLetGo(P.W,h.c);h.c=null;h.t=performance.now();
+    P.free.push(h);delete P.hold[side];
+  }
+  /* resting (or the hands off): its place is the model's */
+  function bimHpSettle(h,now){
+    var P=A3D_HP,d;
+    bimHpFollow(h);
+    if(h.c)bimHpLetGo(P.W,h.c);
+    bimHpDropBody(P.W,h.body.id);
+    d=[h.o.pos[0]-h.p0[0],h.o.pos[1]-h.p0[1],h.o.pos[2]-h.p0[2]];
+    bimPropagateFrom([h.o.id],'transform',d);
+    saveSoon();paint();
+    if(!now)a3dToast('Moved '+(h.o.name||h.o.t||'the element')+' by '+Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]).toFixed(2)+' m');
+  }
+  /* ================= __acad3dV276: one pointer for mouse, touch and hands; two hands on the view (WO-12) =================
+     docs/work-orders/v276/SPEC.md parts 1 and 5. Every press, drag, release, click and cancel, whatever made it, goes
+     through bimInPointerNext (WO-08) and out to the pointer's listeners (bimHiListen) as {src, type, p}. The mouse and
+     touch keep driving the app as they always have; they are read here, not replaced. A hand drives the app the way a
+     mouse does: its index knuckle on the screen is the cursor, a pinch is the button,
+     and the pointer's answers become the same mouse events the canvas listens to (mousedown on it, mousemove and
+     mouseup through to the window, click), so every command takes a hand. A pinch never counts while the palm faces the
+     user (bimHdPalmFacing, in hand-track.js). A hand that grabbed an element (hand-physics.js) sends nothing. Both hands
+     pinching move, turn about the vertical and scale the view of the model by WO-07's handle bar: the model follows the
+     hands (the camera does the opposite), so nothing in the model is changed. */
+  var BIM_HI_PX=6;   /* a pinch moving fewer pixels is still a click */
+  var A3D_HI={on:false,mouse:null,hand:{left:null,right:null},was:{left:false,right:false},two:null,subs:[],log:[],sending:false};
+  function bimHiListen(fn){if(A3D_HI.subs.indexOf(fn)<0)A3D_HI.subs.push(fn);}
+  function bimHiEmit(src,emit,p){
+    var I=A3D_HI,i,k,e;
+    for(i=0;i<emit.length;i++){
+      e={src:src,type:emit[i],p:p?p.slice():null};
+      I.log.push(e);if(I.log.length>40)I.log.shift();
+      for(k=0;k<I.subs.length;k++){try{I.subs[k](e);}catch(eS){console.warn('[BIM] Pointer: a listener failed',eS);}}
+    }
+  }
+  /* the mouse's and a finger's own events, read into the pointer */
+  function bimHiInstall(){
+    var I=A3D_HI,cv=el.cv;
+    if(I.on||!cv)return;
+    I.on=true;
+    function at(ev){var r=cv.getBoundingClientRect(),t=ev.touches&&ev.touches[0]||ev.changedTouches&&ev.changedTouches[0]||ev;return [t.clientX-r.left,t.clientY-r.top];}
+    function feed(src,type,ev){
+      if(I.sending)return;   /* the hand's own events are already in */
+      var r=bimInPointerNext(I.mouse,{type:type,p:at(ev)},BIM_HI_PX);
+      I.mouse=r.state;bimHiEmit(src,r.emit,at(ev));
+    }
+    cv.addEventListener('mousedown',function(ev){if(ev.button===0)feed('mouse','down',ev);},true);
+    window.addEventListener('mousemove',function(ev){if(I.mouse&&I.mouse.phase!=='idle')feed('mouse','move',ev);},true);
+    window.addEventListener('mouseup',function(ev){if(I.mouse&&I.mouse.phase!=='idle')feed('mouse','up',ev);},true);
+    cv.addEventListener('touchstart',function(ev){if(ev.touches.length===1)feed('touch','down',ev);else if(I.mouse&&I.mouse.phase!=='idle')feed('touch','cancel',ev);},{capture:true,passive:true});
+    cv.addEventListener('touchmove',function(ev){if(I.mouse&&I.mouse.phase!=='idle')feed('touch','move',ev);},{capture:true,passive:true});
+    cv.addEventListener('touchend',function(ev){if(I.mouse&&I.mouse.phase!=='idle')feed('touch','up',ev);},{capture:true,passive:true});
+    cv.addEventListener('touchcancel',function(ev){if(I.mouse&&I.mouse.phase!=='idle')feed('touch','cancel',ev);},{capture:true,passive:true});
+    bimHtListen(bimHiHands);
+  }
+  /* a mouse event at a canvas point, as the browser would send it */
+  function bimHiSend(type,p,down){
+    var I=A3D_HI,cv=el.cv,r,ev;
+    if(!cv)return;
+    r=cv.getBoundingClientRect();
+    ev=new MouseEvent(type,{bubbles:true,cancelable:true,view:window,clientX:r.left+p[0],clientY:r.top+p[1],button:0,buttons:down?1:0});
+    I.sending=true;
+    try{cv.dispatchEvent(ev);}finally{I.sending=false;}
+  }
+  /* the pointer's answers for a hand, as mouse events */
+  function bimHiHandEmit(emit,p){
+    var i;
+    for(i=0;i<emit.length;i++){
+      if(emit[i]==='press')bimHiSend('mousedown',p,true);
+      else if(emit[i]==='drag')bimHiSend('mousemove',p,true);
+      else if(emit[i]==='release')bimHiSend('mouseup',p,false);
+      else if(emit[i]==='click')bimHiSend('click',p,false);
+      else if(emit[i]==='cancel')bimHiSend('mouseup',p,false);
+    }
+  }
+  /* where a hand points on the screen: its index knuckle (the index proximal joint), which stays put while the thumb
+     closes on the index; the pinch point moves as the pinch forms, and turned a click into a drag (the browser check,
+     2026-12-10). The research's ray through the index base (research-xr-interaction/devices.md). */
+  function bimHiScreen(hd){
+    var V=camVecs(A3D.cam),s=toScreen(hd.j[6],V,cvW(),cvH());
+    return s?[s[0],s[1]]:null;
+  }
+  /* every tracker update: one hand's pinch as a pointer, two hands' pinches as the handle bar */
+  function bimHiHands(hands){
+    var I=A3D_HI,side,hd,p,ev,r,both;
+    both=hands.left&&hands.right&&hands.left.pinch&&hands.right.pinch&&!bimHpHolding('left')&&!bimHpHolding('right');
+    if(both){bimHiTwo(hands);return;}
+    if(I.two){I.two=null;bimHiEmit('hands',['dragend'],null);}
+    for(side in I.hand){
+      if(!I.hand.hasOwnProperty(side))continue;
+      hd=hands[side];
+      if(!hd){
+        if(I.hand[side]&&I.hand[side].phase!=='idle'){r=bimInPointerNext(I.hand[side],{type:'cancel'},BIM_HI_PX);I.hand[side]=r.state;bimHiEmit('hand',r.emit,null);bimHiHandEmit(r.emit,I.last||[0,0]);}
+        I.was[side]=false;continue;
+      }
+      if(bimHpHolding(side)){I.was[side]=hd.pinch;continue;}
+      p=bimHiScreen(hd);
+      if(!p)continue;
+      I.last=p;
+      ev=hd.pinch&&!I.was[side]?'down':!hd.pinch&&I.was[side]?'up':'move';
+      I.was[side]=hd.pinch;
+      if(ev==='move'&&(!I.hand[side]||I.hand[side].phase==='idle')){bimHiSend('mousemove',p,false);continue;}   /* hovering */
+      r=bimInPointerNext(I.hand[side],{type:ev,p:p},BIM_HI_PX);
+      I.hand[side]=r.state;
+      bimHiEmit('hand',r.emit,p);bimHiHandEmit(r.emit,p);
+    }
+  }
+  /* both hands pinching: the view follows them (WO-07) */
+  function bimHiTwo(hands){
+    var I=A3D_HI,a=bimHdPinchPoint(hands.left.cam),b=bimHdPinchPoint(hands.right.cam),c=A3D.cam,r,V,k,s;
+    ['left','right'].forEach(function(side){
+      if(I.hand[side]&&I.hand[side].phase!=='idle'){var q=bimInPointerNext(I.hand[side],{type:'cancel'},BIM_HI_PX);I.hand[side]=q.state;bimHiEmit('hand',q.emit,null);bimHiHandEmit(q.emit,I.last||[0,0]);}
+      I.was[side]=true;
+    });
+    if(!I.two){I.two={a0:a,b0:b,cam:{yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz}};bimHiEmit('hands',['dragstart'],null);return;}
+    r=bimInTwoHand(I.two.a0,I.two.b0,a,b);
+    if(!r)return;
+    s=Math.max(0.1,Math.min(10,r.s));
+    V=camVecs(I.two.cam);k=Math.max(0.05,I.two.cam.dist/0.45);
+    c.yaw=I.two.cam.yaw-r.rot;
+    c.dist=I.two.cam.dist/s;
+    c.tx=I.two.cam.tx-k*(r.t[0]*V.r[0]+r.t[1]*V.u[0]-r.t[2]*V.d[0]);
+    c.ty=I.two.cam.ty-k*(r.t[0]*V.r[1]+r.t[1]*V.u[1]-r.t[2]*V.d[1]);
+    c.tz=I.two.cam.tz-k*(r.t[0]*V.r[2]+r.t[1]*V.u[2]-r.t[2]*V.d[2]);
+    bimHiEmit('hands',['drag'],null);
+    paint();
+  }
+  /* ================= __acad3dV276: the hands drawn, the panel, HANDS (WO-10, WO-12) =================
+     docs/work-orders/v276/SPEC.md parts 1 and 5. The hands are drawn as real hands in every visual style: a clear
+     canvas over the view, three.js (runtime/three, loaded as the rendered view loads it) with its XRHandMeshModel and the
+     generic hand models of @webxr-input-profiles/assets 1.0.20 (runtime/webxr-hands, MIT), never its CDN default. The
+     skeleton drives the bones: each joint's place and orientation (bimHdFrames), brought into the armature's own frame
+     (the left model's armature is turned and moved, the right's is not: hand_bone_axes.mjs), so XRHandMeshModel's own
+     updateMesh, which copies a joint's pose straight onto its bone, is not used. A small panel over the view: what the
+     camera sees, the state, Calibrate, Move by hand, Off. */
+  var BIM_HV_HANDS='webxr-hands/1.0.20/',BIM_HV_CAL=0.4;   /* the calibration's distance, metres */
+  var A3D_HV={T:null,cv:null,R:null,scene:null,cam:null,models:{},roots:{},ready:{},panel:null,cal:null,raf:0};
+  /* the drawing canvas and its three.js scene, made once three.js is there */
+  function bimHvEnsure(T){
+    var V=A3D_HV,over=el.cv;
+    if(V.R&&V.cv&&V.cv.parentNode)return true;
+    if(!over||!over.parentNode)return false;
+    V.T=T;
+    V.cv=document.createElement('canvas');V.cv.className='a3d-hvcanvas';
+    over.parentNode.insertBefore(V.cv,over.nextSibling);
+    V.R=new T.WebGLRenderer({canvas:V.cv,alpha:true,antialias:true,premultipliedAlpha:true});
+    V.R.setClearColor(0x000000,0);
+    V.scene=new T.Scene();
+    V.scene.add(new T.HemisphereLight(0xffffff,0x667788,2.2));
+    var sun=new T.DirectionalLight(0xffffff,1.6);sun.position.set(0.3,1,0.5);V.scene.add(sun);
+    V.cam=new T.PerspectiveCamera();V.cam.matrixAutoUpdate=false;
+    ['left','right'].forEach(function(side){
+      var root=new T.Group(),loader=new T.GLTFLoader();
+      root.matrixAutoUpdate=true;root.visible=false;V.scene.add(root);V.roots[side]=root;
+      loader.setPath(String(bimLbBase())+BIM_HV_HANDS);
+      V.models[side]=new T.XRHandMeshModel(root,{joints:{}},String(bimLbBase())+BIM_HV_HANDS,side,loader,function(obj){
+        obj.traverse(function(o){if(o.isMesh){o.material=new T.MeshStandardMaterial({color:0xd8a888,roughness:0.6,metalness:0});}});
+        V.ready[side]=true;bimHvDraw();
+      });
+    });
+    return true;
+  }
+  /* one picture: the camera as the view's, each hand's bones from its skeleton */
+  function bimHvDraw(){
+    var V=A3D_HV,H=A3D_HT,T=V.T,w,h,dpr,Vv,C,side,hd,m,q,i,arm,inv,mat,P,Q,S,b;
+    if(!V.R||!T)return;
+    w=cvW();h=cvH();dpr=window.devicePixelRatio||1;
+    if(V.cv.width!==Math.round(w*dpr)||V.cv.height!==Math.round(h*dpr)){V.R.setPixelRatio(dpr);V.R.setSize(w,h,false);}
+    V.cv.style.width=w+'px';V.cv.style.height=h+'px';
+    Vv=camVecs(A3D.cam);C=bimRvCamera(Vv,w,h,A3D.flat,A3D.cam.dist);
+    V.cam.matrix.fromArray(C.world);V.cam.matrixWorld.fromArray(C.world);V.cam.matrixWorldInverse.copy(V.cam.matrixWorld).invert();
+    V.cam.projectionMatrix.fromArray(C.proj);V.cam.projectionMatrixInverse.copy(V.cam.projectionMatrix).invert();
+    for(side in V.roots){
+      if(!V.roots.hasOwnProperty(side))continue;
+      hd=H.hands[side];m=V.models[side];
+      V.roots[side].visible=!!(H.on&&hd&&V.ready[side]&&m&&m.bones.length);
+      if(!V.roots[side].visible)continue;
+      q=bimHdFrames(hd.j,side);
+      if(!q)continue;
+      arm=V.roots[side].children[0];
+      if(!arm)continue;
+      arm.updateMatrix();inv=arm.matrix.clone().invert();
+      mat=new T.Matrix4();P=new T.Vector3();Q=new T.Quaternion();S=new T.Vector3(hd.k,hd.k,hd.k);
+      for(i=0;i<m.bones.length;i++){
+        b=m.bones[i];if(!b)continue;
+        mat.compose(P.set(hd.j[i][0],hd.j[i][1],hd.j[i][2]),Q.set(q[i][0],q[i][1],q[i][2],q[i][3]),S);
+        mat.premultiply(inv);
+        mat.decompose(b.position,b.quaternion,b.scale);
+      }
+    }
+    V.R.render(V.scene,V.cam);
+  }
+  function bimHvLoop(){
+    var V=A3D_HV;
+    if(!A3D_HT.on){V.raf=0;return;}
+    bimHvDraw();bimHvPanel();
+    V.raf=requestAnimationFrame(bimHvLoop);
+  }
+  /* the panel over the view */
+  function bimHvPanel(){
+    var V=A3D_HV,H=A3D_HT,vp,p,s,st,v;
+    vp=document.querySelector?document.querySelector('#acad3d .a3d-vp'):null;
+    if(!H.on){if(V.panel&&V.panel.parentNode)V.panel.parentNode.removeChild(V.panel);V.panel=null;return;}
+    if(!vp)return;
+    if(!V.panel||!V.panel.parentNode){
+      p=document.createElement('div');p.className='a3d-hands';p.setAttribute('role','group');p.setAttribute('aria-label','Hands');
+      p.innerHTML='<div class="a3d-hands-cam"></div><div class="a3d-hands-st" aria-live="polite"></div>'+
+        '<div class="a3d-hands-row"><button type="button" data-hv="cal" title="Hold an open hand, palm to the camera, '+(BIM_HV_CAL*100)+' cm from it">Calibrate</button>'+
+        '<button type="button" data-hv="mov" aria-pressed="false" title="A pinch can pick up the selected elements and move them">Move by hand</button>'+
+        '<button type="button" data-hv="off">Off</button></div>';
+      p.addEventListener('click',function(ev){
+        var t=ev.target&&ev.target.closest?ev.target.closest('[data-hv]'):null,a=t&&t.getAttribute('data-hv');
+        if(a==='off')bimHvCommand(false);
+        else if(a==='cal')bimHvCalibrate();
+        else if(a==='mov')bimHpMovable(!bimHtSettings().movable);
+      });
+      vp.appendChild(p);V.panel=p;
+    }
+    p=V.panel;s=bimHtSettings();
+    v=p.querySelector('.a3d-hands-cam');
+    if(H.video&&v&&!v.firstChild){H.video.className='a3d-hands-video';v.appendChild(H.video);}
+    st=V.cal?V.cal.text:(H.st==='running'?((H.hands.left||H.hands.right)?
+        ['left','right'].filter(function(k){return H.hands[k];}).map(function(k){var hd=H.hands[k];return k+(hd.palm?' (palm to you)':hd.pinch?' pinching':'')+' at '+Math.round(hd.z*100)+' cm';}).join(', ')
+        :'Show your hands to the camera')+' ('+H.fps+' a second, '+(H.mode==='worker'?'worker':'page')+', '+(H.delegate||'')+(s.f?', calibrated':', not calibrated')+')'
+      :H.st==='starting'?'Starting the camera and the tracker...':H.err);
+    p.querySelector('.a3d-hands-st').textContent=st;
+    p.querySelector('[data-hv="mov"]').setAttribute('aria-pressed',s.movable?'true':'false');
+    p.querySelector('[data-hv="mov"]').classList.toggle('on',s.movable);
+  }
+  /* the calibration: an open hand at the marked distance for two seconds; the focal length from its mean span */
+  function bimHvCalibrate(){
+    var V=A3D_HV,H=A3D_HT,samples=[],t0=performance.now();
+    if(!H.on)return false;
+    V.cal={text:'Hold one open hand, palm to the camera, '+(BIM_HV_CAL*100)+' cm away...'};
+    function take(){
+      var hd=H.hands.right||H.hands.left,f,mean,sp;
+      if(!V.cal)return;
+      if(hd)samples.push({spanPx:hd.spanPx,spanM:hd.span});
+      if(performance.now()-t0<2500){V.cal.text='Hold still: '+samples.length+' frames';setTimeout(take,60);return;}
+      V.cal=null;
+      if(samples.length<8){a3dToast('Calibration needs your hand in view for two seconds. Try again.');return;}
+      sp=samples.map(function(s){return s.spanPx;}).sort(function(a,b){return a-b;});
+      mean=samples.reduce(function(a,s){return a+s.spanM;},0)/samples.length;
+      f=bimHdCalib(mean,sp[Math.floor(sp.length/2)],BIM_HV_CAL);
+      if(!f){a3dToast('Calibration failed: the hand was not measured.');return;}
+      bimHtSetting('f',f);bimHtSetting('fw',H.w);
+      a3dToast('Calibrated: the camera\'s focal length is '+Math.round(f)+' px at '+H.w+' px wide.');
+    }
+    setTimeout(take,60);
+    return true;
+  }
+  /* HANDS: on or off */
+  function bimHvCommand(on){
+    var want=typeof on==='boolean'?on:!A3D_HT.on;
+    if(!want){
+      bimHtStop();bimHpStop();
+      if(A3D_HV.cv&&A3D_HV.cv.parentNode)A3D_HV.cv.parentNode.removeChild(A3D_HV.cv);
+      if(A3D_HV.R){A3D_HV.R.dispose();}
+      A3D_HV.R=null;A3D_HV.cv=null;A3D_HV.roots={};A3D_HV.models={};A3D_HV.ready={};
+      bimHvPanel();
+      a3dToast('Hands off');
+      return false;
+    }
+    if(!A3D.on){a3dToast('Hands work in the 3D view');return false;}
+    bimHiInstall();
+    var p=bimHtStart().then(function(){
+      return bimRvLoad().then(function(T){bimHvEnsure(T);});
+    }).then(function(){
+      bimHpStart();
+      if(!A3D_HV.raf)A3D_HV.raf=requestAnimationFrame(bimHvLoop);
+      a3dToast('Hands on: pinch to click and drag, two hands to move, turn and scale the view');
+    },function(e){
+      console.warn('[BIM] Hands could not start',e);
+      a3dToast('Hands could not start: '+String(e&&e.message||e));
+      bimHvPanel();
+    });
+    bimHvPanel();
+    if(!A3D_HV.raf)A3D_HV.raf=requestAnimationFrame(bimHvLoop);
+    return p;
+  }
+  /* the browser check's start: no camera, the tracker's answers fed by hand (bimHtFeed); the drawing, the pointer
+     and the physics as HANDS starts them */
+  function bimHvTestStart(){
+    var H=A3D_HT;
+    H.on=true;H.st='running';H.mode='test';H.delegate='none';
+    bimHiInstall();
+    return bimRvLoad().then(function(T){bimHvEnsure(T);return bimHpStart();}).then(function(){
+      if(!A3D_HV.raf)A3D_HV.raf=requestAnimationFrame(bimHvLoop);
+      return true;
+    });
+  }
   /* ================= __acad3dV220: Water and presentation rendering, the pure part =================
      docs/research/research-notion-later-water-presentation.md and docs/work-orders/v220/SPEC.md. A heightfield wave step,
      a drop, Schlick's Fresnel, a caustic's brightness by area ratio. Each function is a work order; none uses another
@@ -49251,7 +49989,7 @@ function bimInPointerNext(state, ev, threshold) {
      fails (no three.js, no WebGL 2, a lost context, a frame that throws) is said once and the shaded view is back in
      the same frame: never a broken view. */
   var BIM_RV_VER='0.187.0',BIM_RV_FILE='three/'+BIM_RV_VER+'/bim-three.min.js';
-  var BIM_RV_SRI='sha256-+GCTJYcpZntYnZ7Cbi2Bm6QmZP8MDgvWgS4pZtbsPKc=';   /* __acad3dV195: with the glTF addons */   /* the file's SHA-256, as runtime/MANIFEST.json pins it */
+  var BIM_RV_SRI='sha256-tGf2fq42lbOoqlerDj8CkX3iCZoF+1LyPA42++YW1pw=';   /* __acad3dV195: with the glTF addons; __acad3dV276: and XRHandMeshModel */   /* the file's SHA-256, as runtime/MANIFEST.json pins it */
   var BIM_RV_KEY='acad3dRenderedV1';
   var BIM_RV_STILL_MS=140;   /* passes are added once the view has been still this long */
   /* __acad3dV203 C-07, the moving mode: while walking each frame is one pass with filtered (PCF) shadows framed 25 m
@@ -86376,6 +87114,7 @@ function hubCraftToolRun(tab,tid){
     graphics:function(){bimGraphicsCommand();},   /* __acad3dV153 */
     render:function(){bimRvCommand();},   /* __acad3dV194 */
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
+    hands:function(){bimHvCommand();},   /* __acad3dV276 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
     sheetlayout:function(){if(A3D_VIEW.kind!=='sheet'){a3dToast('Open a sheet first: SHEETLAYOUT opens the sheet on screen as a layout');return;}bimLoOpenSheet(A3D.activeSheetId);},   /* __acad3dV175c */
@@ -90041,6 +90780,37 @@ function bimSdkSnapshot(state, fields) {
     save:function(n){var p=window.prompt;window.prompt=function(){return n;};try{bimSaveCurrentView();}finally{window.prompt=p;}return A3D.views.length;},
     pos:function(id){var o=objById(id);return o?JSON.stringify(o):null;},
     undo:function(){return UNDO_STACK.length;}
+  };
+  /* __acad3dV276: the hands, fed without a camera */
+  window.__a3dHands={
+    start:function(){return bimHvTestStart();},
+    stop:function(){bimHvCommand(false);return A3D_HT.on;},
+    feed:function(hands,t,w,h){return JSON.parse(JSON.stringify(bimHtFeed(hands,t,w||640,h||480),function(k,v){return k==='j'||k==='cam'?undefined:v;}));},
+    joints:function(side){var hd=A3D_HT.hands[side];return hd?hd.j:null;},
+    screen:function(side){var hd=A3D_HT.hands[side];return hd?bimHiScreen(hd):null;},
+    log:function(){return A3D_HI.log.slice();},
+    clear:function(){A3D_HI.log.length=0;return true;},
+    bones:function(side){var m=A3D_HV.models[side];return m&&A3D_HV.ready[side]?m.bones.filter(function(b){return !!b;}).length:0;},
+    visible:function(side){var r=A3D_HV.roots[side];return !!(r&&r.visible);},
+    physics:function(){var P=A3D_HP;return {on:P.on,world:!!P.W,left:P.hands.left?P.hands.left.length:0,right:P.hands.right?P.hands.right.length:0,
+      holding:Object.keys(P.hold).filter(function(k){return !!P.hold[k];}),falling:P.free.length};},
+    tip:function(side,i){var P=A3D_HP,b=P.hands[side];return b&&P.W?bimHpWhere(P.W,b[i].id):null;},
+    movable:function(on){return bimHpMovable(on);},
+    calib:function(){return bimHtSettings();},
+    focal:function(){return bimHtFocal();},
+    drawn:function(){var c=A3D_HV.cv;return c?{w:c.width,h:c.height}:null;},
+    sel:function(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]);},
+    camera:function(){var c=A3D.cam;return {yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz};},
+    /* MediaPipe itself, from runtime/: started as HANDS starts it, then one blank frame through it */
+    tracker:function(){return bimHtTracker(bimHtBase()).then(function(){return {mode:A3D_HT.mode,delegate:A3D_HT.delegate};});},
+    blank:function(){
+      var H=A3D_HT,c=document.createElement('canvas'),n=H.n,g;c.width=320;c.height=240;g=c.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,320,240);
+      return createImageBitmap(c).then(function(bm){
+        if(H.worker)H.worker.postMessage({type:'frame',bitmap:bm,t:performance.now()},[bm]);
+        else if(H.main){bimHtFeed([],performance.now());}
+        return new Promise(function(res){var t0=Date.now();(function wait(){if(H.n!==n||H.fps)res({answered:true,hands:(H.hands.left?1:0)+(H.hands.right?1:0)});else if(Date.now()-t0>20000)res({answered:false});else setTimeout(wait,50);})();});
+      });
+    }
   };
 }catch(e){
   window.__a3dErr=String(e&&e.message||e);

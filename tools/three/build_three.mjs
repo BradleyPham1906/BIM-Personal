@@ -32,7 +32,9 @@ const r = await esbuild.build({
     "export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';\n" +
     "export { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';\n" +
     "export { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';\n" +
-    "export { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';\n", resolveDir: here, loader: 'js' },
+    "export { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';\n" +
+    // V276: the skinned hand driven by a 25-joint skeleton (the app always gives it runtime/webxr-hands, never its CDN default)
+    "export { XRHandMeshModel } from 'three/addons/webxr/XRHandMeshModel.js';\n", resolveDir: here, loader: 'js' },
   bundle: true, format: 'iife', globalName: 'BIMTHREE', target: 'es2020', platform: 'browser',
   minify: true, legalComments: 'none', charset: 'ascii', write: false, logLevel: 'warning',
   // DRACOLoader works out its default decoder addresses from import.meta.url when it loads; a classic script has
@@ -43,8 +45,8 @@ const licence = read(path.join(mod, 'three', 'LICENSE'));
 const owner = /^Copyright .*$/m.exec(licence);
 if (!owner) { console.error('no copyright line in three/LICENSE'); process.exit(1); }
 const banner =
-  '/* __acad3dV194, __acad3dV195: three.js ' + WANT + ' (github.com/mrdoob/three.js, MIT, ' + owner[0].trim() + '), with its\n' +
-  '   GLTFLoader, GLTFExporter, DRACOLoader and meshopt decoder (MIT, Copyright (c) 2016-2024 Arseny Kapoulkine), every file\n' +
+  '/* __acad3dV194, __acad3dV195, __acad3dV276: three.js ' + WANT + ' (github.com/mrdoob/three.js, MIT, ' + owner[0].trim() + '), with its\n' +
+  '   GLTFLoader, GLTFExporter, DRACOLoader, XRHandMeshModel and meshopt decoder (MIT, Copyright (c) 2016-2024 Arseny Kapoulkine), every file\n' +
   '   unchanged, as published on npm, bundled into one classic script by esbuild ' + pkg('esbuild').version +
   ' (tools/three/build_three.mjs).\n   Its only global is BIMTHREE. The licence is beside this file. */\n';
 const text = banner + r.outputFiles[0].text;
