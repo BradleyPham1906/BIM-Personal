@@ -6,6 +6,8 @@ import { bimCutFillMapCommand } from '../terrain/grading.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { startInquiryTool } from '../annotation/inquiry.js';
 import { bimMapFind } from '../properties/map-address-site-data.js';
+import { bimDgState } from '../standards/registry.js';
+import { bimLsPickStart, bimLsVs, bimLsVsSet } from '../site-analysis/land-shape.js';
 import { bimDgRunAll } from '../site-analysis/land-use.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { BIM_MAP_ORDER, BIM_MAP_STYLES, bimMapSet, bimMapSettings } from './map-tiles.js';
@@ -24,7 +26,7 @@ import { bimWsCur } from '../ui/workspaces.js';
      status bar is: the workspace, the selection and the camera change from many places. */
   var A3D_SBR={timer:null,bar:null,ctl:null,card:null,dlg:null,menu:null,cardFor:null,closed:null,last:'',lastCard:'',lastNeedle:null,full:false};
   var BIM_SBR_MENUS={
-    analysis:[['contours','Contours'],['slope','Slope'],['aspect','Aspect'],['cutfill','Cut and fill'],['canopy','Surface and canopy']],
+    analysis:[['contours','Contours'],['slope','Slope'],['aspect','Aspect'],['curvature','Curvature'],['rugged','Ruggedness'],['viewshed','Viewshed'],['cutfill','Cut and fill'],['canopy','Surface and canopy']],
     basemap:null
   };
 
@@ -68,6 +70,11 @@ import { bimWsCur } from '../ui/workspaces.js';
     var h='',i,k;
     if(kind==='analysis'){
       for(i=0;i<BIM_SBR_MENUS.analysis.length;i++)h+='<button type="button" data-sbr="an:'+BIM_SBR_MENUS.analysis[i][0]+'">'+BIM_SBR_MENUS.analysis[i][1]+'</button>';
+      var vs=bimLsVs();   /* __acad3dV248: the viewshed's eye, target and radius, and its point */
+      h+='<div class="a3d-sbr-vs"><label>Eye <input type="number" step="0.1" min="0" max="500" data-sbr-in="vs:eye" value="'+vs.eye+'"> m</label>'+
+        '<label>Target <input type="number" step="0.1" min="0" max="500" data-sbr-in="vs:tgt" value="'+vs.tgt+'"> m</label>'+
+        '<label>Radius <input type="number" step="10" min="10" max="20000" data-sbr-in="vs:r" value="'+vs.r+'"> m</label>'+
+        '<button type="button" data-sbr="vspick" title="Click a point on the plan: the viewshed is seen from there">Viewshed: pick a point</button></div>';
       h+='<label><input type="checkbox" data-sbr="keys"'+(st.full?' checked':'')+'> Keys in full</label>';
     }else if(kind==='sun'){
       h='<label>Date <input type="date" data-sbr-in="date" value="'+bimSbrEsc(st.date)+'"></label>'+
@@ -196,6 +203,7 @@ import { bimWsCur } from '../ui/workspaces.js';
     if(a==='find'){var q=A3D_SBR.bar.querySelector('[data-sbr-in="find"]');bimMapFind(q?q.value:'');return;}
     if(a==='layers'){bimSbrLayersOpen();return;}
     if(a==='measure'){bimSbrMenuClose();startInquiryTool('dist');return;}
+    if(a==='vspick'){bimSbrMenuClose();bimLsPickStart();return;}   /* __acad3dV248 */
     if(a==='dlg:cancel'){if(A3D_SBR.dlg)A3D_SBR.dlg.style.display='none';return;}
     if(a==='dlg:add'){bimSbrLayersAdd();return;}
     if(a==='north'){c.yaw=bimSbrNorthYaw(bimTrueNorthDeg());paint();bimSbrDraw();return;}
@@ -211,6 +219,7 @@ import { bimWsCur } from '../ui/workspaces.js';
     if(a==='edges'){bimCtxSet('edges',t.checked);paint();return;}
     if(a==='keys'){A3D_SBR.full=!!t.checked;paint();return;}
     if(i==='date'||i==='time'){bimSetSun(i,t.value);paint();}
+    if(i&&i.indexOf('vs:')===0){if(bimLsVsSet(i.slice(3),t.value)&&bimDgState().runs.viewshed)bimDgRunAll('viewshed');paint();}   /* __acad3dV248 */
   }
   /* the Views key folds to its titles in the Site workspace unless Keys in full is ticked */
   function bimSbrKeysFolded(){

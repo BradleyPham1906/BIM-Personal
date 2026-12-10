@@ -71,6 +71,10 @@ were checked against a reference implementation (all pass); against the scaffold
 
 ---
 
-## [ ] WO-04 [Claude] Audit WO-01 to WO-03; the Curvature and Ruggedness runs, legends and boards in `land-water.js`; Riley's classes read in the paper; move the tests into `tests/unit/terrain-shape.test.mjs`
+## [x] WO-04 [Claude] Audit WO-01 to WO-03; the Curvature and Ruggedness runs, legends and boards in `land-water.js`; Riley's classes read in the paper; move the tests into `tests/unit/terrain-shape.test.mjs`
 
-## [ ] WO-05 [Claude] The Viewshed run, its click and its eye and target heights in the Site bar; the browser check (`tests/e2e/`)
+Done 2026-12-10: Audited WO-01 to WO-03 against the spec (one guard added: an observer off the grid returns all 255). The runs, legends and boards are in a new file, `site-analysis/land-shape.js`, not `land-water.js` (already 734 lines). Riley's classes were set on a coarse national grid and do not hold at 2 to 25 m cells, so Ruggedness shows fifths of the values (quantile breaks), as the spec allows. The tests moved to `tests/unit/terrain-shape.test.mjs`; new `tests/unit/land-shape.test.mjs`.
+
+## [x] WO-05 [Claude] The Viewshed run, its click and its eye and target heights in the Site bar; the browser check (`tests/e2e/`)
+
+Done 2026-12-10: The Viewshed run with Eye, Target, Radius and Pick a point in the Site bar's Site analysis menu; the point and its run are one undo step. The viewshed counts the bare ground only (the surface model is left for later). Browser check `tests/e2e/bim_phase248_terrain_shape_check.mjs` 15/15.

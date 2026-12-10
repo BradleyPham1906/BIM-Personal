@@ -32,6 +32,7 @@ import {
 import {
   A3D_FF, bimFfClose, bimFfKeep, bimFfOpen, bimFfRelax, bimFfRunFdm, bimFfSetKey
 } from '../analysis/form-panel.js';
+import { bimLsPickStart, bimLsVs, bimLsVsSet } from '../site-analysis/land-shape.js';
 import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js';
 import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
@@ -85,6 +86,7 @@ import { A3D_BDE } from '../sheets/board-design-edit.js';
 import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
+import { bimWsChoose, bimWsCur } from '../ui/workspaces.js';
 import {
   A3D_FLW, bimFlwAddApp, bimFlwAddNode, bimFlwApply, bimFlwClose, bimFlwOpen, bimFlwRunApp, bimFlwSet,
   bimSdkHandle
@@ -358,4 +360,11 @@ import {
     set:function(p,v){return bimPfmSet(p,v);},
     data:function(){return JSON.parse(JSON.stringify(bimPfmData()));},
     work:function(){return JSON.parse(JSON.stringify(bimPfmWork()));}
+  };
+  /* __acad3dV248: the viewshed's settings, and the shape of the ground's runs */
+  window.__a3dViewshed={
+    get:function(){return JSON.parse(JSON.stringify(bimLsVs()));},
+    set:function(k,v){return bimLsVsSet(k,v);},
+    pick:function(){bimLsPickStart();return A3D.sk?A3D.sk.tool:null;},
+    ws:function(id){bimWsChoose(id);return bimWsCur();}
   };

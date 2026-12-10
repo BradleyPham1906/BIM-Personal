@@ -17508,3 +17508,10 @@ spec and tasks: `docs/work-orders/v351/`. Claude built every task, the `[Cline]`
 - C-04: new `analysis/form-panel.js`, the Form-find panel (`bim:formfind`, Structure group): a square net with its supports, force density solved at once, dynamic relaxation in chunks of 8 steps so the page stays live, the net drawn over the model, Keep adds the surface as an undoable solid. Hook `__a3dFormFind`; unit test `tests/unit/form-panel.test.mjs`.
 - Browser check `tests/e2e/bim_phase246_formfind_check.mjs`: 15/15 (FDM sag -4.658 m, vault +4.658 m, DR settled in 68 steps, 144 edges drawn, Keep and undo, the panel fits phone, tablet and desktop, no console errors).
 - Also in this change: V236's audit (`bim/program-layout.js`: `bimPlBayWidth` no longer loops forever with no step; `bimPlSmall` measures the weakest link of the right cluster, ES5). V236's wiring waits for v234 and v235.
+
+## V248 closed (2026-12-10): the shape of the ground on the boards
+
+- Audit of Cline's WO-01 to WO-03 (`terrain/terrain-shape.js`): curvature, the ruggedness index and the viewshed match the spec; `bimViewshed` now returns all 255 for an observer off the grid. Tests moved to `tests/unit/terrain-shape.test.mjs` with an audit case.
+- WO-04: new `site-analysis/land-shape.js`. Curvature: profile curvature in three classes (convex, straight, concave, 0.2 per 100 m either way straight) and converging plan curvature dashed. Ruggedness: fifths of the values, since Riley's classes were set on a coarse national grid and do not hold at 2 to 25 m cells. Each has its legend, method and source. Registered in `BIM_DG_AN` (hidden at first, as slope and aspect are) and `BIM_DG_RUN`.
+- WO-05: Viewshed over the bare ground from a picked point (or the site's centre), with Eye, Target and Radius in the Site bar's Site analysis menu, saved in `A3D.site.vshed`; the pick and its run are one undo step. Buildings and trees on the surface model are not counted yet.
+- Browser check `tests/e2e/bim_phase248_terrain_shape_check.mjs`: 15/15. Hook `__a3dViewshed`. Unit test `tests/unit/land-shape.test.mjs`.

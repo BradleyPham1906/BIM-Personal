@@ -28,6 +28,7 @@ import {
   bimLandDir8, bimLandExits, bimLandFloodZones, bimLandGround, bimLandHa, bimLandHornOf, bimLandHydroOf,
   bimLandP, bimLandPct, bimLandSiteMask, bimLandUpstream
 } from './land-water.js';
+import { bimDgCurvatureRun, bimDgRuggedRun, bimDgViewshedRun } from './land-shape.js';
 import { bimSaN, bimSaToday } from './workspace.js';
 import { bimClimInt } from './climate-data.js';
 import { BIM_ZN_ATTR, bimZnNum } from './zoning-envelope.js';
@@ -569,6 +570,7 @@ import { a3drIcon } from '../ui/discipline-tabs.js';
   var BIM_DG_RUN={frame:bimDgFrameRun,sun:bimDgSunRun,shadow:bimDgShadowRun,wind:bimDgWindRun,views:bimDgViewsRun,noise:bimDgNoiseRun,
     contours:bimDgContoursRun,slope:bimDgSlopeRun,aspect:bimDgAspectRun,flow:bimDgFlowRun,ponds:bimDgPondsRun,flood:bimDgFloodRun,   /* __acad3dV165 */
     canopy:bimDgCanopyRun,   /* __acad3dV202c */
+    curvature:bimDgCurvatureRun,rugged:bimDgRuggedRun,viewshed:bimDgViewshedRun,   /* __acad3dV248 */
     streets:bimDgStreetsRun,cycling:bimDgCyclingRun,transit:bimDgTransitRun,walk:bimDgWalkRun,needs:bimDgNeedsRun,vehicles:bimDgVehiclesRun,   /* __acad3dV166 */
     landuse:bimDgLanduseRun,figure:bimDgFigureRun,green:bimDgGreenRun,zoning:bimDgZoningRun,   /* __acad3dV168 */
     traffic:bimDgTrafficRun};   /* __acad3dV171 */

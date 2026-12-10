@@ -24,6 +24,7 @@ import { bimPresentGraphics } from '../layers/plot-by-layers.js';
 import { bimHexA, bimLayerAlpha, bimLayerLook, bimLayerShown } from '../layers/layer-rules.js';
 import { bimWideLook } from '../layers/object-look.js';
 import { bimUnitDef } from '../properties/palette.js';
+import { bimLsPickPoint } from '../site-analysis/land-shape.js';
 import { bimAwCtxCol } from '../site-analysis/analysis-workspace.js';
 import { bimOcctRevolvePoint } from '../solids/occt-tools.js';
 import { bimOcctEdgeClick, bimOcctEdgeDraw, bimOcctEdgeFinish } from '../solids/occt-features.js';
@@ -368,6 +369,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(bimIsDmTool(sk)){bimDmPoint(sk,[gx,gz]);return;}
     if(bimIsDrawExtra(sk)){bimDrawExtraPoint(sk,[gx,gz]);return;}   /* __acad3dV253 */
     if(bimIsInquiryTool(sk)){bimInquiryPoint(sk,[gx,gz]);return;}   /* __acad3dV255 */
+    if(sk.tool==='vshed'){bimLsPickPoint([gx,gz]);return;}   /* __acad3dV248 */
     if(bimIsDimChainTool(sk)){bimDimChainPoint(sk,[gx,gz]);return;}   /* __acad3dV258 */
     if(sk.tool==='attdef'){bimAttdefPlace(sk,[gx,gz]);return;}   /* __acad3dV260 */
     if(sk.tool==='revolveaxis'){bimOcctRevolvePoint(sk,[gx,gz]);return;}   /* __acad3dV264 */
