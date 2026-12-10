@@ -102,6 +102,7 @@ import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
 import { bimWsChoose, bimWsCur } from '../ui/workspaces.js';
+import { A3D_OB, bimObApply, bimObCheck, bimObSummary } from '../ui/openbridge-ui.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 import {
   A3D_FLW, bimFlwAddApp, bimFlwAddNode, bimFlwApply, bimFlwClose, bimFlwOpen, bimFlwRunApp, bimFlwSet,
@@ -366,6 +367,13 @@ import {
     last:function(){return A3D_FLW.res?JSON.parse(JSON.stringify(A3D_FLW.res)):null;},
     handle:function(m,o){return JSON.parse(JSON.stringify(bimSdkHandle(m,o)));},
     saved:function(){var r=bimProjectRecord();return JSON.stringify({apps:r.sdkApps||[],flows:r.objs.filter(function(o){return o.flow;}).map(function(o){return o.flow;})});}
+  };
+  /* __acad3dV225: OpenBridge's palettes, for the suites */
+  window.__a3dOb={
+    apply:function(m){var C=bimObApply(m===undefined?null:m);return C?{mode:C.mode,ok:C.ok}:null;},
+    mode:function(){return A3D_OB.mode;},
+    check:function(m){return JSON.parse(JSON.stringify(bimObCheck(m)));},
+    summary:function(){return bimObSummary();}
   };
   /* __acad3dV224: Field, for the suites */
   window.__a3dFld={
