@@ -451,3 +451,16 @@ All read 2026-12-10 unless said.
 | USDA Plant Hardiness Zone Map site | https://planthardiness.ars.usda.gov/ | Home page (an ArcGIS iframe) | P |
 | CivilCraft 0.13 (Apache-2.0), vendored | runtime/civilcraft-app/0.13.0/assets/apps/civilcraft/0.13/ (parking.js, parking-tables.js, parking-apply.js, detention.js, landscape/planting.js, landscape/plants.js, addons/site-ssurgo-soil) | Headers and the island code | P (code) |
 | The app | src/js/engine/site-tools/*.js, standards/registry.js (lines 109 to 123, 320 to 330, 487 to 490) | As cited in part 8 | P (code) |
+
+## After the independent check (2026-12-11)
+
+`independent-check.md` corrections:
+
+- **NYC ZR 37-921 (perimeter landscaping)** applies to open lots of 18 or more spaces or at least 6,000 sq ft that front
+  on a street (ZR 37-92); the 36 spaces / 12,000 sq ft threshold is the interior rule, 37-922, only. 37-921 was last
+  amended 2024-06-06. The strip, tree and shrub numbers stand.
+- **Stall geometry:** the formula depth = L sin(a) + W cos(a) holds, and W / sin(a) gives Burr Ridge's 12'9" and 10'5"
+  exactly, but the script never put the formula into the modules. Done by the second reader: Burr Ridge's depths come
+  out 19.80, 20.95, 18.00 ft against 20, 21, 18 (modules within 0.4 ft, not exact; 90 degrees uses an 18 ft stall, not
+  19). Salt Lake City's table lists a vehicle projection (16'10" at 45 degrees), not the stall's, so it is not a check
+  of the formula. A work order must test the formula against a table built from it, not claim "exact".

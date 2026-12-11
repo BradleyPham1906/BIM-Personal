@@ -15,11 +15,13 @@ Levels are those of the protocol: P (read in the source or measured here), S (a 
 
 ## 1. Summary
 
-- Facts checked: **58**. **CONFIRMED 51**, **NOT CONFIRMED 5**, **UNREACHABLE 2**.
+- Facts checked: **70** (21 layout, 6 layout experiments, 11 boundaries, 12 landscape, 20 scripting). **CONFIRMED 65**
+  (two of them narrower or with a caveat: X3, B10), **NOT CONFIRMED 3** (G2, G9, S8), **UNREACHABLE 2** (B8, S20).
 - Experiment scripts: **12 of 12 run**. Nothing was missing and no network was needed. The deterministic scripts
-  reproduce their recorded numbers exactly. The exceptions are wall-clock times and the HiGHS runs with short time
-  limits (part 3).
-- The NOT CONFIRMED items, each with the correct value, are in part 4. They go back to U until a note is corrected.
+  reproduce their recorded numbers exactly. The exceptions are wall-clock times and HiGHS's 5 s rows when other solves
+  share the machine (part 3).
+- The NOT CONFIRMED items go back to U until their note is corrected. Part 4 gives each correct value, and the wording
+  fixes for X3 and B10.
 
 ## 2. The facts
 
@@ -158,11 +160,12 @@ The raw outputs of these runs are in the session scratchpad. They are not part o
      is not the stall's L sin(a) + W cos(a): with 9 x 18 ft that gives 19.09 ft. "Within 2 in" is only SLC's own
      arithmetic (2 x 16.83 + 12.50 = 46.17 against its 46.33).
    - What stands: the identity itself, and W / sin(a), which reproduces Burr Ridge's 12'9" and 10'5".
-4. **`layout-algorithms.md` 6.2 (and the abstract's "8 rooms ... good incumbent", where 5 s figures are used): the 5 s rows
-   are not reproducible.** Re-run on the same machine with other solves running: house8 at 5 s gave 52.75 (gap 181 %, 5/7
-   desired), not 68.83 (110 %). clinic12 at 5 s found **no layout** in two runs, not 51.61. Say that a 5 s result depends
-   on the CPU the run gets, and that HiGHS (deterministic in nodes, as X1 shows) can end a 5 s limit with no incumbent for
-   12 rooms. The 60 s and 600 s rows, and the conclusion that H2 fails "in seconds", stand. The conclusion gets stronger.
+4. **`layout-algorithms.md` 6.2, a caveat rather than an error: the 5 s rows depend on load.** Run alone, they reproduce:
+   house8 68.83, and clinic12 51.69 (the note has 51.61), though that incumbent meets 6/12 desired with 14.6 % area error,
+   not 5/12 with 2.1 %. Run beside two other solves, house8 gave 52.75 (gap 181 %) and clinic12 found **no layout**,
+   twice. The note should say that a 5 s result depends on the CPU the run gets. On a busy device, or a slower phone,
+   12 rooms can end a 5 s limit with no layout at all. The 60 s and 600 s rows, and the conclusion that H2 fails "in
+   seconds", stand. The caveat makes that conclusion stronger.
 5. **`boundaries-reuse-stacking.md` 2 (H3) and 4.4 (Hypar), wording.** The 2.0 m tolerance covers only manual
    assignments that were neither auto-placed nor split. Merges re-match by parent centroid within 1.0 m. Split cells match
    within 0.01 m. Auto-placed overrides go to the nearest parent centroid with no limit (`SpacePlanningZones.cs` 220, 262,

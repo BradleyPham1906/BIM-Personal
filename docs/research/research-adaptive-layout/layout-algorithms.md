@@ -452,3 +452,12 @@ All read 2026-12-10 or 2026-12-11.
 18. Hypar. HyparSpace README and LICENSE.md (MIT). https://raw.githubusercontent.com/hypar-io/HyparSpace/master/README.md P.
 19. `../research-program-to-plan/layout-methods.md` (2026-11-16) for slicing, duals, GPLAN, Medjdoub, Merrell, products. S (our own earlier note).
 20. The app: `src/js/engine/bim/program-layout.js`, `src/js/engine/bim/program-graph.js`. P.
+
+## After the independent check (2026-12-11)
+
+`independent-check.md` confirmed the classic methods (Muther's A to X, ALDEP's 64 to -1024, CORELAP, CRAFT's 815, 755,
+740), nug12 = 578 from a second copy, HiGHS-js 1.16.0 (MIT, 3,985,864 B wasm, MILP), javascript-lp-solver (Unlicense),
+glpk.js (GPL-3.0) and that the fixed-topology model is a pure LP. One wording change: the 5 s solves **depend on CPU
+load**. Run alone they reproduce (the house exactly; the clinic at a different layout of the same score class); run
+beside two other solves, the house fell from 68.83 to 52.75 and the clinic found no layout, twice. This strengthens the
+finding that a MILP is not a "seconds" tool for live use.

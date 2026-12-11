@@ -382,3 +382,9 @@ becomes the second runtime, and that frame must be measured before it is trusted
 Refused or failed: api.github.com for mcneel/compute.rhino3d (session-bound refusal); docs.blender.org through WebFetch
 (403; curl with a browser user agent answered 200); sidefx.com `assets/versioning.html` (404); a moved Dynamo primer page
 (404); BCD `javascript/builtins/WebAssembly/Suspending.json` (404, no such path). No proxy refusals.
+
+## After the independent check (2026-12-11)
+
+`independent-check.md`: BimCraft's visual script has **19** node types, not 17 (4 input, 4 math, 4 geometry, 6 model,
+1 output, as F7's own list names them). Nothing else in this note changed; every file:line citation, the JSPI support
+(Chrome 137, Firefox 153, Safari 27) and the Pyodide escape (re-run offline) were confirmed.

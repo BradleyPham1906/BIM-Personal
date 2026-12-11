@@ -356,3 +356,11 @@ yet.
 | TestFit, ten years of generate then edit | https://www.testfit.io/blog/ten-years-of-generate-then-edit-real-time-feasibility-built-for-iteration | whole (fetch digest) | S |
 | Autodesk Forma blog posts | https://www.autodesk.com/blogs/design-with-forma/whats-new-in-forma-building-design-stairs-section-slicing-and-unit-level-gfa/ | search summary only | U |
 | E-B1 script and results | `../experiments/adaptive-layout/e-b1-growth-boundaries.mjs`, `e-b1-results.txt` | run here | P (measured) |
+
+## After the independent check (2026-12-11)
+
+`independent-check.md` confirmed Lopes et al., Eppstein, the rectangle-decomposition library (MIT), TAMU's 25 to 35 ft and
+NYC ZR 15-112(c). Two corrections: TAMU measures **from the core to the exterior walls**, not from a window; and Hypar's
+2 m re-attach covers only hand assignments that were neither auto-placed nor split (merged zones match by parent
+centroid within 1.0 m, split cells within 0.01 m, auto-placed ones to the nearest parent with no limit). NY Multiple
+Dwelling Law section 277 could not be re-read (nysenate.gov refused, 403): it stays S.
