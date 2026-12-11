@@ -281,9 +281,9 @@ build on what exists. Each scored 1 (low) to 3 (high).
 | Cost-distance and least-cost path, MST network | 3 | 3 | 3 | 3 | 2 | **14** | New grid tool beside Distance; slope limits from `ada.2010` |
 | Tree clearances and soil volume | 3 | 3 | 2 | 2 | 3 | **13** | Buffers exist (V172); street furniture from OSM where mapped |
 | Grading away from buildings, a check | 2 | 2 | 3 | 3 | 3 | **13** | On the TIN; IRC text S; amendments by place |
+| ABA trail segments check | 1 | 3 | 3 | 3 | 2 | **12** | On a drawn path's profile |
 | Planting diversity (10/20/30) and hardiness check | 2 | 2 | 2 | 2 | 3 | **11** | PLANTS families, PHZM zones; CivilCraft's library has zones |
 | Natural (Poisson) planting that keeps the quantity | 2 | 3 | 3 | 1 | 2 | **11** | CivilCraft fills beds already; add a pattern |
-| ABA trail segments check | 1 | 3 | 3 | 3 | 2 | **12** | On a drawn path's profile |
 | Site programme zoning | 3 | 2 | 3 | 1 | 2 | **11** | H1 to H3's method on the grid; not separate |
 | Parking stall layout | 2 | 2 | 3 | 1 | 1 | 9 | CivilCraft's (owner, 2026-12-08); only its tables need verifying |
 

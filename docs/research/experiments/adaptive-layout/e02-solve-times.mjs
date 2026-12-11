@@ -6,9 +6,10 @@ import { loadHighs, PROGRAMMES, boundaryFor, buildLP, rectsOf, evaluate } from '
 
 const highs = await loadHighs();
 const repeats = +(process.argv[2] || 1);
-const limits = [5, 60];
-console.log('programme | rooms | rows | binaries | limit s | status | time s | objective | dual bound | gap % | nodes | req met | desired met | forbidden | max area err % | worst aspect');
-for (const name of ['house8', 'clinic12', 'office20']) {
+const limits = process.argv[4] ? [+process.argv[4]] : [5, 60];
+const only = process.argv[3] || null;   // one programme per process: a fresh Wasm instance for each solve
+if (!only) console.log('programme | rooms | rows | binaries | limit s | status | time s | objective | dual bound | gap % | nodes | req met | desired met | forbidden | max area err % | worst aspect');
+for (const name of (only ? [only] : ['house8', 'clinic12', 'office20'])) {
   const p = PROGRAMMES[name], b = boundaryFor(p, 1);
   const m = buildLP(p, { Wd: b.Wd, Hd: b.Hd });
   for (const lim of limits) for (let rep = 0; rep < repeats; rep++) {
