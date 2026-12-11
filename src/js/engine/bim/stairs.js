@@ -1,3 +1,4 @@
+import { bimV3Cross, bimV3Dot, bimV3Len, bimV3Norm } from '../math/math.js';
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
@@ -204,10 +205,8 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(!(len>1e-9))return null;
     ax=[ax[0]/len,ax[1]/len,ax[2]/len];
     var refUp=Math.abs(ax[1])>0.9?[1,0,0]:[0,1,0];
-    function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-    function norm(a){var l=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
-    var side=norm(cross(ax,refUp));
-    var up2=norm(cross(side,ax));
+    var side=bimV3Norm(bimV3Cross(ax,refUp));
+    var up2=bimV3Norm(bimV3Cross(side,ax));
     var h=thick/2;
     function corner(p,s,u){return [p[0]+side[0]*s*h+up2[0]*u*h,p[1]+side[1]*s*h+up2[1]*u*h,p[2]+side[2]*s*h+up2[2]*u*h];}
     var v=[
@@ -383,20 +382,17 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       }
     }
     if(!segs.length)return {closed:true,manifold:false,corrupt:false,vol:loose.vol,groups:0};
-    function cross(u,v){return [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];}
-    function norm(u){return Math.sqrt(u[0]*u[0]+u[1]*u[1]+u[2]*u[2]);}
-    function dot(u,v){return u[0]*v[0]+u[1]*v[1]+u[2]*v[2];}
     // Perpendicular distance from point p to the line through q with unit direction d.
     function distToLine(p,q,d){
       var w=[p[0]-q[0],p[1]-q[1],p[2]-q[2]];
-      return norm(cross(w,d));
+      return bimV3Len(bimV3Cross(w,d));
     }
     var groups=[],gi,g,placed;
     for(i=0;i<segs.length;i++){
       var s=segs[i];placed=false;
       for(gi=0;gi<groups.length;gi++){
         g=groups[gi];
-        if(norm(cross(s.d,g.d))>1e-6)continue;                 // not parallel
+        if(bimV3Len(bimV3Cross(s.d,g.d))>1e-6)continue;                 // not parallel
         if(distToLine(s.A,g.q,g.d)>TOL)continue;               // parallel but offset
         if(distToLine(s.B,g.q,g.d)>TOL)continue;
         g.segs.push(s);placed=true;break;
@@ -408,7 +404,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       var ev=[],k;
       for(k=0;k<g.segs.length;k++){
         var sg=g.segs[k];
-        var tA=dot(sg.A,g.d),tB=dot(sg.B,g.d);
+        var tA=bimV3Dot(sg.A,g.d),tB=bimV3Dot(sg.B,g.d);
         var w=(tB>tA)?1:-1;
         ev.push({t:Math.min(tA,tB),w:w});
         ev.push({t:Math.max(tA,tB),w:-w});

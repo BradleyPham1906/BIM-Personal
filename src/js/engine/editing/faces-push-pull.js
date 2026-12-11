@@ -1,8 +1,7 @@
+import { bimV3Dot, bimV3Norm } from '../math/math.js';
 import { A3D, SCALE } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import {
-  TYPES, camVecs, faceNormal, mergePrm, meshMinY, meshOf, vdot, vnorm
-} from '../core/mesh-primitives.js';
+import { TYPES, camVecs, faceNormal, mergePrm, meshMinY, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, bimSyncStatusHint, bimWorldElev, objBBox } from '../drawing/plan-mode-sketch.js';
 import { bimEndSketch } from '../drawing/command-ending.js';
 import { bimIsPoint, bimSketchOutline } from '../drawing/point-node.js';
@@ -214,9 +213,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(i===skip||!m.f[i]||m.f[i].length<3)continue;
       var pts=bimFaceWorldPts(o,m,i),Nf=faceNormal(pts);
       if(!bimNormalOk(Nf))continue;
-      var dn=vdot(dir,Nf);
+      var dn=bimV3Dot(dir,Nf);
       if(Math.abs(dn)<1e-12)continue;
-      var t=(vdot(pts[0],Nf)-vdot(org,Nf))/dn;
+      var t=(bimV3Dot(pts[0],Nf)-bimV3Dot(org,Nf))/dn;
       if(!(t>1e-7))continue;
       if(bimPointInFace([org[0]+dir[0]*t,org[1]+dir[1]*t,org[2]+dir[2]*t],pts,Nf))n++;
     }
@@ -251,12 +250,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      slightly different rays; an open mesh has no inside, and its face points at the viewer. */
   function bimSolidOutward(o,m,fi,N,P){
     var V=camVecs(A3D.cam),toCam=A3D.flat?V.d:[V.eye[0]-P[0],V.eye[1]-P[1],V.eye[2]-P[2]];
-    var facing=vdot(N,toCam)>=0?N.slice():[-N[0],-N[1],-N[2]];
+    var facing=bimV3Dot(N,toCam)>=0?N.slice():[-N[0],-N[1],-N[2]];
     if(bimMeshTopo(m).open)return facing;
     var jit=[[0.0123,0.0071,-0.0097],[-0.0089,0.0113,0.0061]],votes=0,i;
     var org=[P[0]+N[0]*1e-4,P[1]+N[1]*1e-4,P[2]+N[2]*1e-4];
     for(i=0;i<2;i++){
-      var d=vnorm([N[0]+jit[i][0],N[1]+jit[i][1],N[2]+jit[i][2]]);
+      var d=bimV3Norm([N[0]+jit[i][0],N[1]+jit[i][1],N[2]+jit[i][2]]);
       votes+=(bimRayCrossings(o,m,org,d,fi)%2===0)?1:-1;
     }
     if(votes>0)return N.slice();
@@ -266,7 +265,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* The flat region a solid's face belongs to: every face on its plane that meets it edge to edge. */
   function bimMeshCoplanar(o,m,s,N){
     var em=bimMeshTopo(m).em,seen={},out=[],stack=[s],k,i;
-    var off=vdot(N,bimFaceWorldPts(o,m,s)[0]);
+    var off=bimV3Dot(N,bimFaceWorldPts(o,m,s)[0]);
     seen[s]=1;
     while(stack.length){
       var cur=stack.pop(),fc=m.f[cur];
@@ -277,7 +276,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
           var j=nb[i];
           if(seen[j])continue;
           var pts=bimFaceWorldPts(o,m,j),n=faceNormal(pts);
-          if(bimNormalOk(n)&&Math.abs(vdot(n,N))>0.99996&&Math.abs(vdot(N,pts[0])-off)<5e-4){seen[j]=1;stack.push(j);}
+          if(bimNormalOk(n)&&Math.abs(bimV3Dot(n,N))>0.99996&&Math.abs(bimV3Dot(N,pts[0])-off)<5e-4){seen[j]=1;stack.push(j);}
         }
       }
     }
@@ -295,7 +294,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         for(j=0;j<nb.length;j++){
           if(inR[nb[j]])continue;
           var n=faceNormal(bimFaceWorldPts(o,m,nb[j]));
-          if(bimNormalOk(n)&&Math.abs(vdot(n,N))>cosC)return true;
+          if(bimNormalOk(n)&&Math.abs(bimV3Dot(n,N))>cosC)return true;
         }
       }
     }
@@ -307,8 +306,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     for(i=0;i<m.f.length;i++){
       if(!m.f[i]||m.f[i].length<3)continue;
       var pts=bimFaceWorldPts(o,m,i),n=faceNormal(pts);
-      if(!bimNormalOk(n)||Math.abs(vdot(n,N))<0.99996)continue;
-      if(Math.abs(vdot(N,pts[0])-vdot(N,seed))>5e-4)continue;
+      if(!bimNormalOk(n)||Math.abs(bimV3Dot(n,N))<0.99996)continue;
+      if(Math.abs(bimV3Dot(N,pts[0])-bimV3Dot(N,seed))>5e-4)continue;
       if(bimPointInFace(seed,pts,n))return i;
       var c=bimFaceCentroid(pts),dd=(c[0]-seed[0])*(c[0]-seed[0])+(c[1]-seed[1])*(c[1]-seed[1])+(c[2]-seed[2])*(c[2]-seed[2]);
       if(dd<bd){bd=dd;best=i;}
@@ -339,7 +338,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(AX[key])f.N=AX[key].slice();
       else if(key==='curved'||key==='outer'||key==='inner'||key==='sphere'){
         var P=ctx.seed||ctx.P||[q[0]+1,q[1],q[2]];
-        var dir=ctx.dir?ctx.dir.slice():(key==='sphere'?vnorm([P[0]-q[0],P[1]-q[1],P[2]-q[2]]):vnorm([P[0]-q[0],0,P[2]-q[2]]));
+        var dir=ctx.dir?ctx.dir.slice():(key==='sphere'?bimV3Norm([P[0]-q[0],P[1]-q[1],P[2]-q[2]]):bimV3Norm([P[0]-q[0],0,P[2]-q[2]]));
         f.dir=dir;f.hy=(ctx.hy!==undefined&&ctx.hy!==null)?ctx.hy:P[1];
         f.N=key==='inner'?[-dir[0],-dir[1],-dir[2]]:dir.slice();
       }else f.N=bimNormalOk(ctx.N)?ctx.N.slice():[0,1,0];
@@ -426,7 +425,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         var p=pl[k],q=pl[(k+1)%pl.length];
         n[0]+=(p[1]-q[1])*(p[2]+q[2]);n[1]+=(p[2]-q[2])*(p[0]+q[0]);n[2]+=(p[0]-q[0])*(p[1]+q[1]);
       }
-      var a=Math.sqrt(vdot(n,n))/2||1e-12,cc=bimFaceCentroid(pl);
+      var a=Math.sqrt(bimV3Dot(n,n))/2||1e-12,cc=bimFaceCentroid(pl);
       c[0]+=cc[0]*a;c[1]+=cc[1]*a;c[2]+=cc[2]*a;wsum+=a;
     }
     return [c[0]/wsum,c[1]/wsum,c[2]/wsum];
@@ -498,7 +497,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var V=camVecs(A3D.cam),W=cvW(),H=cvH(),r=bimScreenRay(x,y),cands=[],i,j,u,v;
     if(best&&best.sketch)return null;
     if(best){
-      if(Math.abs(vdot(best.N,r.d))<0.98)return null;
+      if(Math.abs(bimV3Dot(best.N,r.d))<0.98)return null;
       cands.push(best.o);
     }
     var so=objById(A3D.sel),sk=so?bimFaceObjKind(so):null;
@@ -510,7 +509,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       for(j=0;j<m.f.length;j++){
         if(!m.f[j]||m.f[j].length<3)continue;
         var pts=bimFaceWorldPts(o,m,j),n=faceNormal(pts);
-        if(!bimNormalOk(n)||Math.abs(vdot(n,r.d))>0.02)continue;
+        if(!bimNormalOk(n)||Math.abs(bimV3Dot(n,r.d))>0.02)continue;
         var sp=pts.map(function(p){return toScreen(p,V,W,H);}),a=0,b=0,dmax=-1;
         for(u=0;u<sp.length;u++)for(v=u+1;v<sp.length;v++){
           var dd=(sp[u][0]-sp[v][0])*(sp[u][0]-sp[v][0])+(sp[u][1]-sp[v][1])*(sp[u][1]-sp[v][1]);

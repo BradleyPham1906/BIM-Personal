@@ -457,8 +457,10 @@
   "bimSrvCan",
   "bimSrvRedact",
   "bimSrvRole",
+  "bimStd",
   "bimStressModel",
   "bimStretchPts",
+  "bimSunXyz",
   "bimSurfaceOffset",
   "bimSwAnyUnsaved",
   "bimSwUnsavedOf",
@@ -488,6 +490,10 @@
   "bimTraverse",
   "bimUiParse",
   "bimUtmFwd",
+  "bimV3Cross",
+  "bimV3Dot",
+  "bimV3Norm",
+  "bimV3Sub",
   "bimVbBox",
   "bimVbLayout",
   "bimVbPolylines",
@@ -622,9 +628,5 @@
   "takeoffCraftAppSend",
   "takeoffCraftAppSig",
   "takeoffCraftAppSyncIn",
-  "takeoffCraftAppUrl",
-  "vcross",
-  "vdot",
-  "vnorm",
-  "vsub"
+  "takeoffCraftAppUrl"
 ]

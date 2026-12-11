@@ -17639,3 +17639,17 @@ Claude built WO-09 and WO-10 on Cline's audited WO-01 to WO-08 (`bim/program-lay
 - Tests: `tests/unit/program-layout.test.mjs` (moved), `tests/unit/program-layout-panel.test.mjs`; browser check
   `tests/e2e/bim_phase236_layout_check.mjs` 14/14; V234's 24/24 and V235's 18/18 still pass. npm test 991/991.
 - Left open: adjacency order with swaps (method B), registry corridor widths, doors as elements, spurs to rooms behind others.
+
+## V277a closed (2026-12-10): the math core, layer 1
+
+Claude finished V277a's 19 work orders and C-20 to C-23 (the gate not used).
+- Audit: WO-02's `bimM3Mul` had a loop that never advanced (the work-order test file hung on it) and WO-03's `bimQMul`
+  carried an unreachable second body; both rewritten. WO-05's first pass had Shepperd's off-diagonal signs reversed:
+  rewritten from the research's reference, with every other function to the spec.
+- `math/math.js`: 41 pure ES5 functions (part 5 of the spec). `tests/unit/core-math.test.mjs` (moved) 19 cases plus C-20 and C-22.
+- C-20: registry topic `wood.elastic`, edition `wood.fpl2021`: ten species, all eleven constants each, as e07 transcribed
+  and the second reader checked; minor ratios marked not used (D7). Softwoods with dashes are still to add.
+- C-21: `vsub`/`vcross`/`vdot`/`vnorm`, `ifcVCross`/`ifcVNorm` and stairs' local helpers replaced by `bimV3*`. Stair
+  geometry byte-identical to main's. The inline formulas in part 8's count are left open.
+- C-22: `bimSunXyz` (Sun panel, "On the dome") now X east, Y north, Z up.
+- npm test 1012/1012; browser check `tests/e2e/bim_phase277a_math_check.mjs` 4/4; V334's IFC check 10/10.

@@ -1,6 +1,7 @@
+import { bimV3Cross, bimV3Dot, bimV3Norm } from '../math/math.js';
 import { A3D, el } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { camVecs, vcross, vdot, vnorm } from '../core/mesh-primitives.js';
+import { camVecs } from '../core/mesh-primitives.js';
 import {
   A3D_SNAP, bimObjOffset, bimSnapCandidates, bimSyncStatusHint, pushUndo
 } from '../drawing/plan-mode-sketch.js';
@@ -523,7 +524,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       var V=camVecs(A3D.cam);
       a=V.r.slice();b=V.u.slice();la='';lb='';snapWorld=true;
     }
-    var N=vnorm(vcross(a,b));
+    var N=bimV3Norm(bimV3Cross(a,b));
     var P0=bimRayPlane(xy[0],xy[1],g.origin,N,0.12);
     if(!P0){
       console.warn('[BIM] Gizmo plane is edge-on to the camera; drag refused.');
@@ -559,7 +560,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var g=hit.giz,N,a,b;
     if(A3D.flat){a=[1,0,0];b=[0,0,-1];}
     else{var V=camVecs(A3D.cam);a=V.r.slice();b=V.u.slice();}
-    N=vnorm(vcross(a,b));
+    N=bimV3Norm(bimV3Cross(a,b));
     var P0=bimRayPlane(xy[0],xy[1],g.origin,N,0.12);
     if(!P0){
       console.warn('[BIM] The pivot drag plane is edge-on; drag refused.');
@@ -617,7 +618,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
   function bimGizArcAngle(P,O,B,C){
     var d=[P[0]-O[0],P[1]-O[1],P[2]-O[2]];
-    var x=vdot(d,B),y=vdot(d,C);
+    var x=bimV3Dot(d,B),y=bimV3Dot(d,C);
     if(Math.sqrt(x*x+y*y)<1e-9)return null;
     return Math.atan2(y,x);
   }
@@ -1111,7 +1112,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(gs)dv=[Math.round(dv[0]/gs)*gs,Math.round(dv[1]/gs)*gs,Math.round(dv[2]/gs)*gs];
       v=dv;
     }else{
-      var da=vdot(dv,drag.a),db=vdot(dv,drag.b);
+      var da=bimV3Dot(dv,drag.a),db=bimV3Dot(dv,drag.b);
       if(gs){da=Math.round(da/gs)*gs;db=Math.round(db/gs)*gs;}
       drag.da=da;drag.db=db;
       v=[drag.a[0]*da+drag.b[0]*db,drag.a[1]*da+drag.b[1]*db,drag.a[2]*da+drag.b[2]*db];
@@ -1121,7 +1122,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     drag.snapAt=sn?sn.at:null;
     if(sn){
       v=sn.v;
-      drag.da=vdot(v,drag.a);drag.db=vdot(v,drag.b);
+      drag.da=bimV3Dot(v,drag.a);drag.db=bimV3Dot(v,drag.b);
     }
     drag.gizVec=v;
     bimGizmoSetPos(v);
