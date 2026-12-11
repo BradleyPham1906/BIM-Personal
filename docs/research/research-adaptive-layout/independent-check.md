@@ -55,9 +55,10 @@ Levels are those of the protocol: P (read in the source or measured here), S (a 
 |---|---|---|---|---|---|
 | X1 | house8 is optimal at 94.67 after 241 s (600 s limit) | Optimal 94.67, bound 94.68, 107,843 nodes, 233.4 s | P | CONFIRMED | The node count is identical, so the search is deterministic. Only the time differs. |
 | X2 | 60 s results: house8 94.42 (gap 33 %), clinic12 116.80 (gap 118 %), office20 no layout | 94.42 (32.7 %), 116.80 (117.6 %), no layout (bound 287.79) | P | CONFIRMED | |
-| X3 | 5 s results: house8 68.83 (gap 110 %); clinic12 51.61 (gap 496 %, 5/12 desired); office20 no layout | house8 52.75 (gap 181 %, 5/7 desired); clinic12 **no layout** (twice); office20 no layout | P | NOT CONFIRMED | At 5 s the incumbent depends on how much CPU the run gets. Under load, clinic12 found nothing in 5 s. See part 4. |
+| X3 | 5 s results: house8 68.83 (gap 110 %); clinic12 51.61 (gap 496 %, 5/12 desired); office20 no layout | **Alone on the machine, twice:** house8 68.83 (gap 109.9 %, 6/7) both times; clinic12 51.69 (gap 494.7 %, 6/12 desired, area error 14.6 %) both times. **With two other solves running:** house8 52.75 (gap 181 %), and clinic12 **no layout** in two runs. office20: no layout | P | CONFIRMED, with a caveat | house8 reproduces exactly. clinic12 is within 0.2 %, but its incumbent is a different layout: 6/12 desired, not 5/12, and 14.6 % area error, not 2.1 %. A 5 s result depends on the CPU the run gets. See part 4, item 4. |
 | X4 | e03 run A (lambda 1, mu 0.1): fresh 78 rooms / 347 pairs / 51.8 %; warm frozen; fixed LP 13 / 6 / 2.5 %, 0.002 s; drag back infeasible at 0.90 | Fresh 78 / 346 / 51.9 % (step 8 scored 114.1, not 118.2); warm identical; fixed LP identical | P | CONFIRMED | The fresh MILP steps vary slightly. The conclusions do not change. |
-| X5 | e03 run B (lambda 0.1, mu 1) and e04 (javascript-lp-solver, YALPS) | see part 3 | P | see part 3 | |
+| X5 | e03 run B (lambda 0.1, mu 1): fresh 58 / 242 / 49.5 % over 5 compared steps; warm 24 / 93 / 9.3 % (two jumps); fixed LP 17 / 6 / 2.0 %; infeasible at 0.90 | Same totals: fresh 58 / 242 / 49.5 % over 5 steps; warm 24 / 93 / 9.3 %; fixed 17 / 6 / 2.0 %; 0.90 infeasible | P | CONFIRMED | |
+| X6 | e04, 60 s: javascript-lp-solver 75.88 (house8) and 78.23 (clinic12, 6/12); YALPS times out on both | 75.88 (2/2, 6/7); 78.23 (1/1, 6/12, area error 22.0 %); YALPS "timedout" at 15.97 s and 53.15 s | P | CONFIRMED | |
 
 ### 2.3 Boundaries, reuse, stacking (`boundaries-reuse-stacking.md`)
 
