@@ -124,9 +124,9 @@ Levels are those of the protocol: P (read in the source or measured here), S (a 
 |---|---|---|---|
 | `e01-classic.mjs` | yes | **identical** to `e01-results.txt` (diff empty): 20 checks, "all published values reproduced", 4x2 optimum 570 and exchange 580, nug12 578 and exchange best 586 / median 610 / worst 644 | |
 | `layout-milp.mjs` | library (imported by e02 to e04) | - | |
-| `e02-solve-times.mjs` | yes (`HIGHS=.../highs@1.16.0/build/highs.js`) | 60 s and 600 s rows match. 5 s rows do not (X3) | office20 at 300 s and the seeded rows were not re-run. |
-| `e03-stability.mjs` | yes, run A (defaults) and run B (`10 60 0.1 1`) | run A matches (X4). Run B: see below | |
-| `e04-js-solvers.mjs` | yes (`JSLP`, `YALPS` pointed at the scratch install) | see below | |
+| `e02-solve-times.mjs` | yes (`HIGHS=.../highs@1.16.0/build/highs.js`) | The 60 s rows match. So does the 600 s row: house8 optimal at 233 s, with the same 107,843 nodes. Run alone, the 5 s rows match (clinic12 51.69 against 51.61). Under load they do not (X3) | office20 at 300 s and the seeded rows were not re-run. |
+| `e03-stability.mjs` | yes, run A (defaults) and run B (`10 60 0.1 1`) | run A matches (X4). Run B: every total is identical (X5) | |
+| `e04-js-solvers.mjs` | yes (`JSLP`, `YALPS` pointed at the scratch install) | **identical** objectives (X6) | YALPS's stop times differ (15.97 and 53.15 s against 15.06 and 51.45 s). |
 | `e-b1-growth-boundaries.mjs` | yes | **identical** except the date and times: cap mode 7.64 ms (note 6.0 to 9.3), fill 3.53 ms (note 4.2 to 5.7), 30 runs 346 ms (note 321). Every layout number, the drag table (2.58, 6.33, 1.50, 0.58 rooms per step; 1.01, 1.19, 0.33, 0.07 m), the edges and the 45 % largest rectangle agree | |
 | `landscape_poisson_planting.py` | yes | **identical** numbers: 126.3 / 604.8 / 54.2 / 240.6, ratios 0.570 / 0.552 / 0.652 / 0.586, r = 0.755 / 0.743 / 0.807 / 0.766 s, multi-class 0.113 / 0.118, largest first 0.268 / 0.282 | |
 | `landscape_slope_path.py` | yes | **identical**: 1.276 / 1.243 / 1.220 / 1.180 x, rows 52 / 49 / 51 / 47, steepest 15.7 % | |
@@ -135,7 +135,7 @@ Levels are those of the protocol: P (read in the source or measured here), S (a 
 | `e-s2-pyodide-reach.mjs` | yes, offline | **identical** (S18) | |
 | `e-s3-bimcraft-engines-as-libraries.mjs` | yes | **identical**: `layout_bay_width(areas: list, depth: float, bmin=None, bmax=None)`; the bad call is refused ("arguments.depth must be number"); ids g1..g4, then g5..g8 | Node prints a typeless-package warning, which does not matter here. |
 
-E03B_E04_PLACEHOLDER
+The raw outputs of these runs are in the session scratchpad. They are not part of the repository.
 
 ## 4. Corrections the notes need
 
