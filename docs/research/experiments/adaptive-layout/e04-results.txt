@@ -1,0 +1,6 @@
+solver | programme | status | time s | objective (same as HiGHS objective) | req met | desired met | max area err %
+javascript-lp-solver 1.2.0 | house8 | feasible | 60.02 | 75.88 | 2/2 | 6/7 | 1.7
+yalps 0.6.4 | house8 | timedout | 15.06 | - | - | - | -
+javascript-lp-solver 1.2.0 | clinic12 | feasible | 60.03 | 78.23 | 1/1 | 6/12 | 22.0
+yalps 0.6.4 | clinic12 | timedout | 51.45 | - | - | - | -
+# javascript-lp-solver 1.2.0 (Unlicense; 356 KB browser .mjs) and yalps 0.6.4 (MIT; 9.9 KB min.js + heap 0.2.7, MIT); 60 s limit each; same LP model as e02 (parsed from buildLP's text). HiGHS 60 s for comparison: house8 94.42 (optimum 94.67, proved at 241 s), clinic12 116.80. Node v22.23.5, 2026-12-11.

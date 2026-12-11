@@ -170,3 +170,73 @@ export function evaluate(p, rects, door) {
   p.rooms.forEach(([nm, a]) => { const r = by[nm]; used += r.w * r.h; areaErr = Math.max(areaErr, Math.abs(r.w * r.h / a - 1)); aspect = Math.max(aspect, Math.max(r.w / r.h, r.h / r.w)); });
   return { score, req, reqMet, des, desMet, forb, areaErr, aspect, used, nb, side };
 }
+
+// An ordered shelf (row) layout: rows of equal height, rooms in the given order, serpentine (odd rows run right
+// to left), widths from exact areas. Close to the app's v1 ordered slicing; used as a MILP start and as a baseline.
+export function shelfSeed(p, Wd, Hd, rowsOfNames) {
+  const area = {}; p.rooms.forEach(([n, a]) => (area[n] = a));
+  const out = []; let y = 0;
+  rowsOfNames.forEach((row, k) => {
+    const A = (u) => (Array.isArray(u) ? u.reduce((t, n) => t + area[n], 0) : area[u]);
+    const h = row.reduce((t, u) => t + A(u), 0) / Wd;   // each row exactly Wd long; the rest of Hd stays void on top
+    let x = k % 2 ? Wd : 0;
+    for (const u of row) {   // a unit is a room, or an array of rooms stacked across the row in one bay
+      const w = A(u) / h, list = Array.isArray(u) ? u : [u];
+      if (k % 2) x -= w;
+      let yy = y;
+      for (const n of list) { const hh = area[n] / w; out.push({ id: n, x, y: yy, w, h: hh }); yy += hh; }
+      if (!(k % 2)) x += w;
+    }
+    y += h;
+  });
+  const order = {}; p.rooms.forEach(([n], i) => (order[n] = i));
+  return out.sort((a, b) => order[a.id] - order[b.id]);
+}
+
+// Every column value of buildLP's model for a given set of rectangles (binaries read from the geometry).
+// Returns { col, bad } where bad lists the pairs the rectangles break (overlap, A not touching, X too close).
+export function colsFromRects(p, rects, opts) {
+  const gap = opts.gap || 0.5, door = opts.door || 1.0, col = {}, bad = [], e = 1e-7, id = {}, relOf = {};
+  p.rooms.forEach((r, i) => (id[r[0]] = i));
+  for (const [a, b, r] of p.rel) relOf[Math.min(id[a], id[b]) + '_' + Math.max(id[a], id[b])] = r;
+  rects.forEach((r, i) => { col[`x${i}`] = r.x; col[`y${i}`] = r.y; col[`w${i}`] = r.w; col[`h${i}`] = r.h; });
+  const n = rects.length;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const a = rects[i], b = rects[j], r = relOf[i + '_' + j], g = r === 'X' ? gap : 0;
+    const sides = { L: a.x + a.w + g <= b.x + e, R: b.x + b.w + g <= a.x + e, B: a.y + a.h + g <= b.y + e, T: b.y + b.h + g <= a.y + e };
+    const pick = ['L', 'R', 'B', 'T'].find((k) => sides[k]);
+    if (!pick) { bad.push(p.rooms[i][0] + '-' + p.rooms[j][0] + (r === 'X' ? ' (X gap)' : ' (overlap)')); }
+    for (const k of ['L', 'R', 'B', 'T']) col[`${k}${i}_${j}`] = k === pick ? 1 : 0;
+    if (!r || r === 'X') continue;
+    const ov = (lo1, hi1, lo2, hi2) => Math.max(0, Math.min(hi1, hi2) - Math.max(lo1, lo2));
+    let c = null, s = 0;
+    if (pick === 'L' && Math.abs(a.x + a.w - b.x) < 1e-6) { c = 'L'; s = ov(a.y, a.y + a.h, b.y, b.y + b.h); }
+    if (pick === 'R' && Math.abs(b.x + b.w - a.x) < 1e-6) { c = 'R'; s = ov(a.y, a.y + a.h, b.y, b.y + b.h); }
+    if (pick === 'B' && Math.abs(a.y + a.h - b.y) < 1e-6) { c = 'B'; s = ov(a.x, a.x + a.w, b.x, b.x + b.w); }
+    if (pick === 'T' && Math.abs(b.y + b.h - a.y) < 1e-6) { c = 'T'; s = ov(a.x, a.x + a.w, b.x, b.x + b.w); }
+    for (const k of ['L', 'R', 'B', 'T']) col[`c${k}${i}_${j}`] = k === c ? 1 : 0;
+    col[`s${i}_${j}`] = s;
+    if (r === 'A' && s < door) bad.push(p.rooms[i][0] + '-' + p.rooms[j][0] + ' (A not touching)');
+  }
+  return { col, bad };
+}
+
+// Seed a persistent model with a column map; columns missing from the map get 0.
+export function seedModel(model, col) {
+  const nc = model.getDimensions().numCols, v = new Float64Array(nc);
+  for (let c = 0; c < nc; c++) { const nm = model.getColName(c); v[c] = col[nm] !== undefined ? col[nm] : 0; }
+  return model.setSolution({ colValue: v });
+}
+
+export function readCols(model) {
+  let sol; try { sol = model.getSolution(); } catch (e) { return null; }
+  const col = {}; for (let c = 0; c < sol.colValue.length; c++) col[model.getColName(c)] = sol.colValue[c];
+  return col;
+}
+
+export const SHELVES = {   // hand-ordered rows (stacks in inner arrays), checked: within bounds, A pairs touch, X pairs apart
+  house8: [[['entry', 'store'], 'living', 'dining'], ['kitchen', 'bed2', 'bath', 'bed1']],
+  clinic12: [[['wc1', 'store'], 'consult1', 'waiting', 'reception', 'consult2'], ['staff', ['office', 'wc2'], 'treatment', 'consult3', 'consult4']],
+  office20: [[['wcm', 'wcf'], 'lobby', 'reception', 'assist', 'meetS'], ['director', 'meetL', 'kitchen', ['copy', 'store']],
+    ['off1', 'off2', 'off3', 'off4', 'server'], ['quiet', 'off5', 'off6', 'archive']],
+};
