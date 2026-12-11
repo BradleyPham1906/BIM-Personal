@@ -1,10 +1,7 @@
+import { bimV3Cross, bimV3Norm } from '../math/math.js';
 import { A3D, SCALE } from './state.js';
 
-  function vsub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
-  function vcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-  function vdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
-  function vnorm(a){var l=Math.sqrt(vdot(a,a))||1;return [a[0]/l,a[1]/l,a[2]/l];}
-  var LIGHT=vnorm([0.5,0.8,0.6]);
+  var LIGHT=bimV3Norm([0.5,0.8,0.6]);
   function faceNormal(pts){
     var n=[0,0,0],i,p,q;
     for(i=0;i<pts.length;i++){
@@ -13,7 +10,7 @@ import { A3D, SCALE } from './state.js';
       n[1]+=(p[2]-q[2])*(p[0]+q[0]);
       n[2]+=(p[0]-q[0])*(p[1]+q[1]);
     }
-    return vnorm(n);
+    return bimV3Norm(n);
   }
 
   function mkMesh(v,f){return {v:v,f:f};}
@@ -202,12 +199,9 @@ import { A3D, SCALE } from './state.js';
   function camVecs(c){
     var cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
     var d=[cp*sy,sp,cp*cy];
-    var r=vnorm(vcross([0,1,0],d));
-    var u=vcross(d,r);
+    var r=bimV3Norm(bimV3Cross([0,1,0],d));
+    var u=bimV3Cross(d,r);
     return {d:d,r:r,u:u,eye:[c.tx+d[0]*c.dist,c.ty+d[1]*c.dist,c.tz+d[2]*c.dist]};
   }
 
-export {
-  LIGHT, TYPES, camVecs, faceNormal, mergePrm, meshMinY, meshOf, mkBoxP, mkCylP, validatePrm, vcross, vdot,
-  vnorm, vsub
-};
+export { LIGHT, TYPES, camVecs, faceNormal, mergePrm, meshMinY, meshOf, mkBoxP, mkCylP, validatePrm };

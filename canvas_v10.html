@@ -6320,45 +6320,217 @@ try{
      quaternions [x, y, z, w] with Hamilton's algebra; the exponential map; angles about the displayed axes; a column-major 4x4
      placement; symmetric tensors in Mandel's six components; principal values by cyclic Jacobi; isotropic and orthotropic
      elasticity. Units: base SI. Each function is a work order, added below as it is built; none uses another file's names. */
-
-
-
-function bimV3Add(a, b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
-function bimV3Sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
-function bimV3Scale(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
-function bimV3Dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
-function bimV3Cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+/* WO-01 vec3 */
+function bimV3Add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+function bimV3Sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+function bimV3Scale(a, s) { return [a[0] * s, a[1] * s, a[2] * s]; }
+function bimV3Dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function bimV3Cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
 function bimV3Len(a) { return Math.sqrt(bimV3Dot(a, a)); }
-function bimV3Norm(a) { var l=bimV3Len(a); return l===0? [0,0,0]: bimV3Scale(a, 1/l); }
-function bimM3Ident(){return[1,0,0,0,1,0,0,0,1]}function bimM3Mul(A,B){var R=[];for(var i=0;i<3;i++){for(var j=0;j<3;j++){for(var k=0,s=0;k<3;s+=A[i*3+k]*B[k*3+j]);R.push(s)}}return R}function bimM3T(A){return[A[0],A[3],A[6],A[1],A[4],A[7],A[2],A[5],A[8]]}function bimM3MulV(M,V){return[M[0]*V[0]+M[1]*V[1]+M[2]*V[2],M[3]*V[0]+M[4]*V[1]+M[5]*V[2],M[6]*V[0]+M[7]*V[1]+M[8]*V[2]]}function bimM3Det(M){var a=M[0],b=M[1],c=M[2],d=M[3],e=M[4],f=M[5],g=M[6],h=M[7],i=M[8];return a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)}
-
-
-function bimQMul(a, b) { var ax = a[0], ay = a[1], az = a[2], aw = a[3]; var bx = b[0], by = b[1], bz = b[2], bw = b[3]; return [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz];
-  var aw = a[0], ax = a[1], ay = a[2], az = a[3];
-  var bw = b[0], bx = b[1], by = b[2], bz = b[3];
-  return [aw * bw + ax * bx + ay * by + az * bz, aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw];
+function bimV3Norm(a) { var l = bimV3Len(a); return l === 0 ? [0, 0, 0] : bimV3Scale(a, 1 / l); }
+/* WO-02 mat3, row-major */
+function bimM3Ident() { return [1, 0, 0, 0, 1, 0, 0, 0, 1]; }
+function bimM3Mul(a, b) {
+  var r = [], i, j;
+  for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) r.push(a[3 * i] * b[j] + a[3 * i + 1] * b[3 + j] + a[3 * i + 2] * b[6 + j]);
+  return r;
 }
-
-function bimQConj(q) {
-  return [-q[0], -q[1], -q[2], q[3]];
+function bimM3T(a) { return [a[0], a[3], a[6], a[1], a[4], a[7], a[2], a[5], a[8]]; }
+function bimM3MulV(m, v) { return [m[0] * v[0] + m[1] * v[1] + m[2] * v[2], m[3] * v[0] + m[4] * v[1] + m[5] * v[2], m[6] * v[0] + m[7] * v[1] + m[8] * v[2]]; }
+function bimM3Det(m) { return m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]); }
+/* WO-03 quaternions [x, y, z, w], Hamilton (i j = k) */
+function bimQMul(a, b) {
+  return [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+    a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+    a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+    a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 }
-
+function bimQConj(q) { return [-q[0], -q[1], -q[2], q[3]]; }
 function bimQNormalize(q) {
   var l = Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]);
+  return l === 0 ? [0, 0, 0, 1] : [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+}
+function bimQCanon(q) { return q[3] < 0 ? [-q[0], -q[1], -q[2], -q[3]] : [q[0], q[1], q[2], q[3]]; }
+/* WO-04 rotate a vector (v' = q v q*); from an axis of any length and an angle */
+function bimQRotate(q, v) {
+  var x = q[0], y = q[1], z = q[2], w = q[3];
+  var tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]);
+  return [v[0] + w * tx + (y * tz - z * ty), v[1] + w * ty + (z * tx - x * tz), v[2] + w * tz + (x * ty - y * tx)];
+}
+function bimQFromAxisAngle(axis, angle) {
+  var l = bimV3Len(axis), s;
   if (l === 0) return [0, 0, 0, 1];
-  return [q[0] / l, q[1] / l, q[2] / l, q[3] / l];
+  s = Math.sin(angle / 2) / l;
+  return [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(angle / 2)];
 }
-
-function bimQCanon(q) {
-  if (q[3] < 0) return [-q[0], -q[1], -q[2], -q[3]];
-  return [q[0], q[1], q[2], q[3]];
+/* WO-05 to and from the rotation matrix (Shepperd's pivot) */
+function bimQToM3(q) {
+  var x = q[0], y = q[1], z = q[2], w = q[3];
+  return [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w),
+    2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w),
+    2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)];
 }
-
-function bimQFromAxisAngle(axis, angle) { var len = Math.sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]); if (len === 0) return [0, 0, 0, 1]; var s = Math.sin(angle / 2) / len; return [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(angle / 2)]; }
-
-function bimQToM3(q){var x=q[0],y=q[1],z=q[2],w=q[3];return[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]}
-function bimM3ToQ(m){var M=m.slice(),t=M[0]+M[4]+M[8],w,x,y,z;if(t>0){var s=Math.sqrt(t+1)*2;w=0.25*s;x=(M[5]-M[7])/s;y=(M[6]-M[2])/s;z=(M[1]-M[3])/s}else if(M[0]>M[4]&&M[0]>M[8]){var s=Math.sqrt(1+M[0]-M[4]-M[8])*2;w=(M[5]-M[7])/s;x=0.25*s;y=(M[1]+M[3])/s;z=(M[2]+M[6])/s}else if(M[4]>M[8]){var s=Math.sqrt(1-M[0]+M[4]-M[8])*2;w=(M[6]-M[2])/s;x=(M[1]+M[3])/s;y=0.25*s;z=(M[7]-M[5])/s}else{var s=Math.sqrt(1-M[0]-M[4]+M[8])*2;w=(M[1]-M[3])/s;x=(M[2]+M[6])/s;y=(M[7]-M[5])/s;z=0.25*s}if(w<0){w=-w;x=-x;y=-y;z=-z}return[x,y,z,w]}
-function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var vx = v[0], vy = v[1], vz = v[2]; return [(1-2*sy*sy-2*sz*sz)*vx + 2*(sx*sy-sz*sw)*vy + 2*(sx*sz+sy*sw)*vz, 2*(sx*sy+sz*sw)*vx + (1-2*sx*sx-2*sz*sz)*vy + 2*(sy*sz-sx*sw)*vz, 2*(sx*sz-sy*sw)*vx + 2*(sy*sz+sx*sw)*vy + (1-2*sx*sx-2*sy*sy)*vz]; }
+function bimM3ToQ(m) {
+  var t = m[0] + m[4] + m[8], r, s, q;
+  if (t >= m[0] && t >= m[4] && t >= m[8]) { r = Math.sqrt(1 + t); s = 0.5 / r; q = [(m[7] - m[5]) * s, (m[2] - m[6]) * s, (m[3] - m[1]) * s, 0.5 * r]; }
+  else if (m[0] >= m[4] && m[0] >= m[8]) { r = Math.sqrt(1 + m[0] - m[4] - m[8]); s = 0.5 / r; q = [0.5 * r, (m[1] + m[3]) * s, (m[2] + m[6]) * s, (m[7] - m[5]) * s]; }
+  else if (m[4] >= m[8]) { r = Math.sqrt(1 - m[0] + m[4] - m[8]); s = 0.5 / r; q = [(m[1] + m[3]) * s, 0.5 * r, (m[5] + m[7]) * s, (m[2] - m[6]) * s]; }
+  else { r = Math.sqrt(1 - m[0] - m[4] + m[8]); s = 0.5 / r; q = [(m[2] + m[6]) * s, (m[5] + m[7]) * s, 0.5 * r, (m[3] - m[1]) * s]; }
+  return bimQCanon(bimQNormalize(q));
+}
+/* WO-06 the exponential map of a rotation vector (rad), and its inverse */
+function bimQExp(phi) {
+  var t = bimV3Len(phi), s, c;
+  if (t < 1e-8) { s = 0.5 - t * t / 48; c = 1 - t * t / 8; } else { s = Math.sin(t / 2) / t; c = Math.cos(t / 2); }
+  return [phi[0] * s, phi[1] * s, phi[2] * s, c];
+}
+function bimQLog(q) {
+  var c = bimQCanon(bimQNormalize(q)), n = Math.sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]), k;
+  if (n < 1e-12) return [2 * c[0], 2 * c[1], 2 * c[2]];
+  k = 2 * Math.atan2(n, c[3]) / n;
+  return [c[0] * k, c[1] * k, c[2] * k];
+}
+/* WO-07 Shoemake's slerp, the shorter arc; the renormalised blend when the ends nearly agree */
+function bimQSlerp(a, b, t) {
+  var d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3], c = b, o, so, s0, s1;
+  if (d < 0) { d = -d; c = [-b[0], -b[1], -b[2], -b[3]]; }
+  if (d >= 0.9995) return bimQNormalize([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, a[2] + (c[2] - a[2]) * t, a[3] + (c[3] - a[3]) * t]);
+  o = Math.acos(d); so = Math.sin(o); s0 = Math.sin((1 - t) * o) / so; s1 = Math.sin(t * o) / so;
+  return [s0 * a[0] + s1 * c[0], s0 * a[1] + s1 * c[1], s0 * a[2] + s1 * c[2], s0 * a[3] + s1 * c[3]];
+}
+/* WO-08 one step with the world-frame angular velocity w (rad/s) */
+function bimQIntegrate(q, w, dt) { return bimQNormalize(bimQMul(bimQExp([w[0] * dt, w[1] * dt, w[2] * dt]), q)); }
+/* WO-09 yaw, pitch, roll about the displayed axes (X east, Y north, Z up); the app's frame is X east, Y up, Z south */
+function bimEulerToQ(yaw, pitch, roll) {
+  return bimQMul(bimQMul(bimQFromAxisAngle([0, 1, 0], yaw), bimQFromAxisAngle([0, 0, -1], pitch)), bimQFromAxisAngle([1, 0, 0], roll));
+}
+function bimQToEuler(q) {
+  var C = [1, 0, 0, 0, 0, 1, 0, -1, 0], D = bimM3Mul(bimM3Mul(bimM3T(C), bimQToM3(q)), C), s = -D[6];
+  if (s > 1) s = 1; if (s < -1) s = -1;
+  if (Math.abs(D[6]) > 1 - 1e-12) return { yaw: Math.atan2(-D[1], D[4]), pitch: Math.asin(s), roll: 0 };
+  return { yaw: Math.atan2(D[3], D[0]), pitch: Math.asin(s), roll: Math.atan2(D[7], D[8]) };
+}
+/* WO-10 a placement as a column-major 4x4 (glTF's TRS) and a point through it */
+function bimTrsToM4(t, q, s) {
+  var R = bimQToM3(q), M = [], j;
+  for (j = 0; j < 3; j++) M.push(R[j] * s[j], R[3 + j] * s[j], R[6 + j] * s[j], 0);
+  M.push(t[0], t[1], t[2], 1);
+  return M;
+}
+function bimM4MulPoint(M, p) {
+  var x = M[0] * p[0] + M[4] * p[1] + M[8] * p[2] + M[12], y = M[1] * p[0] + M[5] * p[1] + M[9] * p[2] + M[13];
+  var z = M[2] * p[0] + M[6] * p[1] + M[10] * p[2] + M[14], w = M[3] * p[0] + M[7] * p[1] + M[11] * p[2] + M[15];
+  return w !== 0 && w !== 1 ? [x / w, y / w, z / w] : [x, y, z];
+}
+/* WO-11 Mandel [11, 22, 33, sqrt2 23, sqrt2 13, sqrt2 12] and Voigt forms */
+function bimSymToMandel(m) { var r = Math.SQRT2; return [m[0], m[4], m[8], r * m[5], r * m[2], r * m[1]]; }
+function bimMandelToSym(v) { var r = Math.SQRT2, a = v[3] / r, b = v[4] / r, c = v[5] / r; return [v[0], c, b, c, v[1], a, b, a, v[2]]; }
+function bimMandelToVoigt(v, kind) { var f = kind === 'strain' ? Math.SQRT2 : 1 / Math.SQRT2; return [v[0], v[1], v[2], v[3] * f, v[4] * f, v[5] * f]; }
+function bimMandelFromVoigt(v, kind) { var f = kind === 'strain' ? 1 / Math.SQRT2 : Math.SQRT2; return [v[0], v[1], v[2], v[3] * f, v[4] * f, v[5] * f]; }
+/* WO-12 R m R^T, and the 6x6 Mandel rotation (rows) */
+function bimSymRotate(R, m) { return bimM3Mul(bimM3Mul(R, m), bimM3T(R)); }
+function bimMandelRotM(R) {
+  var Q = [], i, k, e, c;
+  for (i = 0; i < 6; i++) Q.push([0, 0, 0, 0, 0, 0]);
+  for (k = 0; k < 6; k++) {
+    e = [0, 0, 0, 0, 0, 0]; e[k] = 1;
+    c = bimSymToMandel(bimSymRotate(R, bimMandelToSym(e)));
+    for (i = 0; i < 6; i++) Q[i][k] = c[i];
+  }
+  return Q;
+}
+/* WO-13 Q C Q^T */
+function bimMandelRotate4(Q, C) {
+  var T = [], R = [], i, j, k, s;
+  for (i = 0; i < 6; i++) { T.push([]); for (j = 0; j < 6; j++) { for (s = 0, k = 0; k < 6; k++) s += Q[i][k] * C[k][j]; T[i].push(s); } }
+  for (i = 0; i < 6; i++) { R.push([]); for (j = 0; j < 6; j++) { for (s = 0, k = 0; k < 6; k++) s += T[i][k] * Q[j][k]; R[i].push(s); } }
+  return R;
+}
+/* WO-14 invariants */
+function bimSymInvariants(m) {
+  var I1 = m[0] + m[4] + m[8], tr2 = 0, ss = 0, i, j, d;
+  for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) {
+    tr2 += m[3 * i + j] * m[3 * j + i];
+    d = m[3 * i + j] - (i === j ? I1 / 3 : 0); ss += d * d;
+  }
+  return { I1: I1, I2: (I1 * I1 - tr2) / 2, I3: bimM3Det(m), J2: ss / 2, vonMises: Math.sqrt(1.5 * ss) };
+}
+/* WO-15 eigenvalues and unit eigenvectors of a symmetric 3x3 by cyclic Jacobi */
+function bimSymEig3(m) {
+  var a, v = [1, 0, 0, 0, 1, 0, 0, 0, 1], P = [[0, 1], [1, 2], [0, 2]], sw, k, p, q, r, apq, app, aqq, th, t, c, s, tau, x, y, off, dg, out = [], i;
+  if (!m || m.length !== 9) return { error: 'not a 3x3 matrix' };
+  for (i = 0; i < 9; i++) if (typeof m[i] !== 'number' || !isFinite(m[i])) return { error: 'not a 3x3 matrix' };
+  for (k = 0; k < 3; k++) { p = P[k][0]; q = P[k][1]; if (Math.abs(m[3 * p + q] - m[3 * q + p]) > 1e-9 * (Math.abs(m[3 * p + q]) + Math.abs(m[3 * q + p]))) return { error: 'not symmetric' }; }
+  a = m.slice();
+  for (sw = 0; sw < 50; sw++) {
+    off = a[1] * a[1] + a[5] * a[5] + a[2] * a[2]; dg = a[0] * a[0] + a[4] * a[4] + a[8] * a[8];
+    if (off === 0 || off <= 1e-30 * dg) break;
+    for (k = 0; k < 3; k++) {
+      p = P[k][0]; q = P[k][1]; apq = a[3 * p + q];
+      if (apq === 0) continue;
+      app = a[4 * p]; aqq = a[4 * q]; th = (aqq - app) / (2 * apq);
+      t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1));
+      c = 1 / Math.sqrt(t * t + 1); s = t * c; tau = s / (1 + c);
+      for (r = 0; r < 3; r++) {
+        if (r === p || r === q) continue;
+        x = a[3 * r + p]; y = a[3 * r + q];
+        a[3 * r + p] = a[3 * p + r] = x - s * (y + tau * x);
+        a[3 * r + q] = a[3 * q + r] = y + s * (x - tau * y);
+      }
+      a[4 * p] = app - t * apq; a[4 * q] = aqq + t * apq; a[3 * p + q] = a[3 * q + p] = 0;
+      for (r = 0; r < 3; r++) { x = v[3 * r + p]; y = v[3 * r + q]; v[3 * r + p] = x - s * (y + tau * x); v[3 * r + q] = y + s * (x - tau * y); }
+    }
+  }
+  for (i = 0; i < 3; i++) out.push({ value: a[4 * i], vector: bimV3Norm([v[i], v[3 + i], v[6 + i]]) });
+  out.sort(function (u, w) { return u.value - w.value; });
+  return { values: out.map(function (o) { return o.value; }), vectors: out.map(function (o) { return o.vector; }) };
+}
+/* WO-16 isotropic stiffness, Mandel (the shear diagonal 2 mu) */
+function bimIsoStiffness(E, nu) {
+  var lam, mu, C = [], i, j;
+  if (!(E > 0) || !(nu > -1 && nu < 0.5)) return { error: 'E must be positive and nu between -1 and 0.5' };
+  lam = E * nu / ((1 + nu) * (1 - 2 * nu)); mu = E / (2 * (1 + nu));
+  for (i = 0; i < 6; i++) { C.push([]); for (j = 0; j < 6; j++) C[i].push(i < 3 && j < 3 ? lam + (i === j ? 2 * mu : 0) : (i === j ? 2 * mu : 0)); }
+  return C;
+}
+/* WO-17 orthotropic compliance, Mandel; nu_ij: strain in j over strain in i under stress in i */
+function bimOrthoCompliance(c) {
+  var names = ['E1', 'E2', 'E3', 'G23', 'G13', 'G12'], S = [], i, j, e;
+  for (i = 0; i < names.length; i++) if (!(c && c[names[i]] > 0)) return { error: names[i] + ' must be positive' };
+  for (i = 0; i < 6; i++) { S.push([]); for (j = 0; j < 6; j++) S[i].push(0); }
+  S[0][0] = 1 / c.E1; S[1][1] = 1 / c.E2; S[2][2] = 1 / c.E3;
+  S[0][1] = S[1][0] = -c.nu12 / c.E1; S[0][2] = S[2][0] = -c.nu13 / c.E1; S[1][2] = S[2][1] = -c.nu23 / c.E2;
+  S[3][3] = 1 / (2 * c.G23); S[4][4] = 1 / (2 * c.G13); S[5][5] = 1 / (2 * c.G12);
+  e = bimSymEig3([S[0][0], S[0][1], S[0][2], S[1][0], S[1][1], S[1][2], S[2][0], S[2][1], S[2][2]]);
+  if (e.error || !(e.values[0] > 0)) return { error: 'not positive definite' };
+  return S;
+}
+/* WO-18 timber from the Wood Handbook's ratios (FPL-GTR-282, 2021, Tables 5-1 and 5-2), axes 1 L, 2 R, 3 T */
+function bimWoodOrtho(EL, r) {
+  if (!(EL > 0)) return { error: 'EL must be positive' };
+  if (!r) return { error: 'no ratios' };
+  if (!(r.GRT_EL > 0)) return { error: 'missing G_RT' };
+  return bimOrthoCompliance({ E1: EL, E2: EL * r.ER_EL, E3: EL * r.ET_EL, G23: EL * r.GRT_EL, G13: EL * r.GLT_EL, G12: EL * r.GLR_EL,
+    nu12: r.muLR, nu13: r.muLT, nu23: r.muRT });
+}
+/* WO-19 the inverse of a 6x6 by Gauss-Jordan with partial pivoting */
+function bimInv6(A) {
+  var M = [], i, j, k, p, f, t;
+  if (!A || A.length !== 6) return { error: 'not 6x6' };
+  for (i = 0; i < 6; i++) {
+    if (!A[i] || A[i].length !== 6) return { error: 'not 6x6' };
+    M.push(A[i].slice().concat([0, 0, 0, 0, 0, 0])); M[i][6 + i] = 1;
+  }
+  for (k = 0; k < 6; k++) {
+    p = k;
+    for (i = k + 1; i < 6; i++) if (Math.abs(M[i][k]) > Math.abs(M[p][k])) p = i;
+    if (!(Math.abs(M[p][k]) > 1e-300)) return { error: 'singular' };
+    t = M[k]; M[k] = M[p]; M[p] = t;
+    f = M[k][k]; for (j = 0; j < 12; j++) M[k][j] /= f;
+    for (i = 0; i < 6; i++) if (i !== k && M[i][k] !== 0) { f = M[i][k]; for (j = 0; j < 12; j++) M[i][j] -= f * M[k][j]; }
+  }
+  return M.map(function (row) { return row.slice(6); });
+}
   var LSK='acad3dV1';
   /* __acad3dV172g: D5. WebKit refuses storage to a page opened from a file: reading window.localStorage throws
      SecurityError and so does indexedDB.open (part 4.4). Known once, first, so the app says one true thing -- the project
@@ -6619,11 +6791,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
     return v;
   }
   var A3D_THEME_AT_START=bimThemeRestore();
-  function vsub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
-  function vcross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-  function vdot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
-  function vnorm(a){var l=Math.sqrt(vdot(a,a))||1;return [a[0]/l,a[1]/l,a[2]/l];}
-  var LIGHT=vnorm([0.5,0.8,0.6]);
+  var LIGHT=bimV3Norm([0.5,0.8,0.6]);
   function faceNormal(pts){
     var n=[0,0,0],i,p,q;
     for(i=0;i<pts.length;i++){
@@ -6632,7 +6800,7 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
       n[1]+=(p[2]-q[2])*(p[0]+q[0]);
       n[2]+=(p[0]-q[0])*(p[1]+q[1]);
     }
-    return vnorm(n);
+    return bimV3Norm(n);
   }
 
   function mkMesh(v,f){return {v:v,f:f};}
@@ -6821,8 +6989,8 @@ function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var 
   function camVecs(c){
     var cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
     var d=[cp*sy,sp,cp*cy];
-    var r=vnorm(vcross([0,1,0],d));
-    var u=vcross(d,r);
+    var r=bimV3Norm(bimV3Cross([0,1,0],d));
+    var u=bimV3Cross(d,r);
     return {d:d,r:r,u:u,eye:[c.tx+d[0]*c.dist,c.ty+d[1]*c.dist,c.tz+d[2]*c.dist]};
   }
 
@@ -21573,10 +21741,8 @@ function bimOpnToWall(rect, len, height) {
     if(!(len>1e-9))return null;
     ax=[ax[0]/len,ax[1]/len,ax[2]/len];
     var refUp=Math.abs(ax[1])>0.9?[1,0,0]:[0,1,0];
-    function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-    function norm(a){var l=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
-    var side=norm(cross(ax,refUp));
-    var up2=norm(cross(side,ax));
+    var side=bimV3Norm(bimV3Cross(ax,refUp));
+    var up2=bimV3Norm(bimV3Cross(side,ax));
     var h=thick/2;
     function corner(p,s,u){return [p[0]+side[0]*s*h+up2[0]*u*h,p[1]+side[1]*s*h+up2[1]*u*h,p[2]+side[2]*s*h+up2[2]*u*h];}
     var v=[
@@ -21752,20 +21918,17 @@ function bimOpnToWall(rect, len, height) {
       }
     }
     if(!segs.length)return {closed:true,manifold:false,corrupt:false,vol:loose.vol,groups:0};
-    function cross(u,v){return [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];}
-    function norm(u){return Math.sqrt(u[0]*u[0]+u[1]*u[1]+u[2]*u[2]);}
-    function dot(u,v){return u[0]*v[0]+u[1]*v[1]+u[2]*v[2];}
     // Perpendicular distance from point p to the line through q with unit direction d.
     function distToLine(p,q,d){
       var w=[p[0]-q[0],p[1]-q[1],p[2]-q[2]];
-      return norm(cross(w,d));
+      return bimV3Len(bimV3Cross(w,d));
     }
     var groups=[],gi,g,placed;
     for(i=0;i<segs.length;i++){
       var s=segs[i];placed=false;
       for(gi=0;gi<groups.length;gi++){
         g=groups[gi];
-        if(norm(cross(s.d,g.d))>1e-6)continue;                 // not parallel
+        if(bimV3Len(bimV3Cross(s.d,g.d))>1e-6)continue;                 // not parallel
         if(distToLine(s.A,g.q,g.d)>TOL)continue;               // parallel but offset
         if(distToLine(s.B,g.q,g.d)>TOL)continue;
         g.segs.push(s);placed=true;break;
@@ -21777,7 +21940,7 @@ function bimOpnToWall(rect, len, height) {
       var ev=[],k;
       for(k=0;k<g.segs.length;k++){
         var sg=g.segs[k];
-        var tA=dot(sg.A,g.d),tB=dot(sg.B,g.d);
+        var tA=bimV3Dot(sg.A,g.d),tB=bimV3Dot(sg.B,g.d);
         var w=(tB>tA)?1:-1;
         ev.push({t:Math.min(tA,tB),w:w});
         ev.push({t:Math.max(tA,tB),w:-w});
@@ -26610,6 +26773,21 @@ function bimDr(o) {
       eds:[{id:'asce7.22',name:'ASCE/SEI 7-22, section 2.3.1, combinations 1 and 2',pub:'2021-12',st:'current',where:'Adoption by place not recorded',adopt:[],
         src:{t:'ASCE/SEI 7-22, Minimum Design Loads and Associated Criteria for Buildings and Other Structures',w:'2.3.1, combinations 1 and 2, as V125 recorded them; the sold text is not read here, ASCE\'s page names 7-22 the current edition',u:'https://www.asce.org/publications-and-news/asce-7',lv:'S',read:'2026-10-18'},
         v:[{n:'c1_d',v:1.4,u:'x',say:'combination 1, dead load'},{n:'c2_d',v:1.2,u:'x',say:'combination 2, dead load'},{n:'c2_l',v:1.6,u:'x',say:'combination 2, live load'}]}]},
+    /* ---- materials (V277a) ---- */
+    {id:'wood.elastic',title:'Orthotropic elastic constants of wood',pub:'USDA Forest Service, Forest Products Laboratory',kind:'data',area:'Structure',use:'Timber compliance in the math core (bimWoodOrtho)',anywhere:true,
+      eds:[{id:'wood.fpl2021',name:'Wood Handbook, FPL-GTR-282 (2021), chapter 5, Tables 5-1 and 5-2',pub:'2021',st:'current',where:'Anywhere',adopt:[{at:'*',from:'2021'}],
+        src:{t:'Forest Products Laboratory, Wood Handbook: Wood as an Engineering Material, FPL-GTR-282 (2021), chapter 5 (Senalik and Farber)',w:'pp. 5-1 to 5-3: Eq. 5-1, Table 5-1 (elastic ratios, about 12 % moisture) and Table 5-2 (Poisson\'s ratios); the ten species with every constant tabulated, transcribed in docs/research/experiments/v277a-tensors/e07-wood.mjs and checked against the page; the minor ratios kept but derived by reciprocity in use (D7)',u:'https://research.fs.usda.gov/download/treesearch/62244.pdf',lv:'P',read:'2026-11-24'},
+        v:[
+          {n:'balsa',t:1,v:{ET_EL:0.015,ER_EL:0.046,GLR_EL:0.054,GLT_EL:0.037,GRT_EL:0.005,muLR:0.229,muLT:0.488,muRT:0.665,muTR:0.231,muRL:0.018,muTL:0.009},u:'ratio',say:'Balsa: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'birch_yellow',t:1,v:{ET_EL:0.05,ER_EL:0.078,GLR_EL:0.074,GLT_EL:0.068,GRT_EL:0.017,muLR:0.426,muLT:0.451,muRT:0.697,muTR:0.426,muRL:0.043,muTL:0.024},u:'ratio',say:'Birch, yellow: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'mahogany_african',t:1,v:{ET_EL:0.05,ER_EL:0.111,GLR_EL:0.088,GLT_EL:0.059,GRT_EL:0.021,muLR:0.297,muLT:0.641,muRT:0.604,muTR:0.264,muRL:0.033,muTL:0.032},u:'ratio',say:'Mahogany, African: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'mahogany_honduras',t:1,v:{ET_EL:0.064,ER_EL:0.107,GLR_EL:0.066,GLT_EL:0.086,GRT_EL:0.028,muLR:0.314,muLT:0.533,muRT:0.6,muTR:0.326,muRL:0.033,muTL:0.034},u:'ratio',say:'Mahogany, Honduras: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'sweetgum',t:1,v:{ET_EL:0.05,ER_EL:0.115,GLR_EL:0.089,GLT_EL:0.061,GRT_EL:0.021,muLR:0.325,muLT:0.403,muRT:0.682,muTR:0.309,muRL:0.044,muTL:0.023},u:'ratio',say:'Sweetgum: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'walnut_black',t:1,v:{ET_EL:0.056,ER_EL:0.106,GLR_EL:0.085,GLT_EL:0.062,GRT_EL:0.021,muLR:0.495,muLT:0.632,muRT:0.718,muTR:0.367,muRL:0.052,muTL:0.036},u:'ratio',say:'Walnut, black: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'yellow_poplar',t:1,v:{ET_EL:0.043,ER_EL:0.092,GLR_EL:0.075,GLT_EL:0.069,GRT_EL:0.011,muLR:0.318,muLT:0.392,muRT:0.703,muTR:0.329,muRL:0.03,muTL:0.019},u:'ratio',say:'Yellow-poplar: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'douglas_fir',t:1,v:{ET_EL:0.05,ER_EL:0.068,GLR_EL:0.064,GLT_EL:0.078,GRT_EL:0.007,muLR:0.292,muLT:0.449,muRT:0.39,muTR:0.374,muRL:0.036,muTL:0.029},u:'ratio',say:'Douglas-fir: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'spruce_sitka',t:1,v:{ET_EL:0.043,ER_EL:0.078,GLR_EL:0.064,GLT_EL:0.061,GRT_EL:0.003,muLR:0.372,muLT:0.467,muRT:0.435,muTR:0.245,muRL:0.04,muTL:0.025},u:'ratio',say:'Spruce, Sitka: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'},
+          {n:'spruce_engelmann',t:1,v:{ET_EL:0.059,ER_EL:0.128,GLR_EL:0.124,GLT_EL:0.12,GRT_EL:0.01,muLR:0.422,muLT:0.462,muRT:0.53,muTR:0.255,muRL:0.083,muTL:0.058},u:'ratio',say:'Spruce, Engelmann: E_T, E_R, G_LR, G_LT, G_RT over E_L; mu_LR, mu_LT, mu_RT used; mu_TR, mu_RL, mu_TL tabulated, not used'}]}]},
     /* ---- the app's assumptions, where data is missing ---- */
     {id:'app.context',title:'Site context where OpenStreetMap does not say',pub:'This app',kind:'assumption',area:'Site context',use:'Context buildings, trees, power, bridges and roads; applied at the next fetch',anywhere:true,
       eds:[{id:'app.context.1',name:'The app\'s context sizes (V133, V157)',pub:'',st:'current',where:'Anywhere',adopt:[{at:'*'}],
@@ -28932,9 +29110,9 @@ function bimDr(o) {
     return L;
   }
   /* the sun's point on the dome, in the app's axes and in the owner's (Y up, Z to the north) */
-  function bimSunXyz(sp,R){
+  function bimSunXyz(sp,R){   /* the dome point in the displayed axes, X east, Y north, Z up, as the gizmo shows them (V277a, D10) */
     var a=sp.azimuth*Math.PI/180,e=sp.elevation*Math.PI/180;
-    return [R*Math.cos(e)*Math.sin(a),R*Math.sin(e),R*Math.cos(e)*Math.cos(a)];
+    return [R*Math.cos(e)*Math.sin(a),R*Math.cos(e)*Math.cos(a),R*Math.sin(e)];
   }
   function bimSunNowRows(now,st,td,R){
     var X=bimSunXyz(now,R);
@@ -37405,14 +37583,14 @@ function bimDr(o) {
       for(k=0;k<m.v.length;k++){var v=m.v[k],wp=[it.x+rx*v[0]+hx*v[2],y+v[1],it.z+rz*v[0]+hz*v[2]];Wp.push(wp);P.push(toScreen(wp,V,W,H));}
       var F=[];
       m.f.forEach(function(fc){
-        var a=Wp[fc[0]],b=Wp[fc[1]],c2=Wp[fc[2]],n=vnorm(vcross(vsub(b,a),vsub(c2,a))),zz=0;   /* every face, far to near: a box needs no culling */
+        var a=Wp[fc[0]],b=Wp[fc[1]],c2=Wp[fc[2]],n=bimV3Norm(bimV3Cross(bimV3Sub(b,a),bimV3Sub(c2,a))),zz=0;   /* every face, far to near: a box needs no culling */
         fc.forEach(function(q){zz+=P[q][2];});F.push({fc:fc,z:zz/fc.length,n:n});
       });
       F.sort(function(p,q){return q.z-p.z;});
       ctx.lineWidth=0.6;ctx.strokeStyle='rgba(0,0,0,0.35)';
       F.forEach(function(o){
         ctx.beginPath();o.fc.forEach(function(q,j){if(j)ctx.lineTo(P[q][0],P[q][1]);else ctx.moveTo(P[q][0],P[q][1]);});ctx.closePath();
-        ctx.fillStyle=shade(col,0.45+0.55*Math.abs(vdot(o.n,LIGHT)));ctx.fill();ctx.stroke();dw.faces++;
+        ctx.fillStyle=shade(col,0.45+0.55*Math.abs(bimV3Dot(o.n,LIGHT)));ctx.fill();ctx.stroke();dw.faces++;
       });
       dw.cars++;
     });
@@ -40995,10 +41173,10 @@ function bimGenStoreys(h, ftf) {
           f=m.f[j];if(!f||f.length<3)continue;
           w=[];c=[0,0,0];for(q=0;q<f.length;q++){w.push(wv[f[q]]);c[0]+=wv[f[q]][0]/f.length;c[1]+=wv[f[q]][1]/f.length;c[2]+=wv[f[q]][2]/f.length;}
           n=faceNormal(w);
-          if(flat?vdot(n,V.d)>=0:vdot(n,[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]])<=0)continue;
+          if(flat?bimV3Dot(n,V.d)>=0:bimV3Dot(n,[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]])<=0)continue;
           pts=[];z=0;for(q=0;q<w.length;q++){var s=toScreen(w[q],V,W,H);pts.push(s);z+=s[2];}
           val=vals?vals[j]:null;
-          polys.push({pts:pts,z:z/w.length,col:typeof val==='number'?bimLbsCol(k,val,lo,hi):shade(BIM_LBS_CONTEXT,0.7+0.3*Math.abs(vdot(n,LIGHT))),v:typeof val==='number'});
+          polys.push({pts:pts,z:z/w.length,col:typeof val==='number'?bimLbsCol(k,val,lo,hi):shade(BIM_LBS_CONTEXT,0.7+0.3*Math.abs(bimV3Dot(n,LIGHT))),v:typeof val==='number'});
         }
       }
       polys.sort(function(a,b){return b.z-a.z;});
@@ -43461,8 +43639,6 @@ function bimGenStoreys(h, ftf) {
     return byId;
   }
   function ifcIdentity(){return {origin:[0,0,0],x:[1,0,0],y:[0,1,0],z:[0,0,1]};}
-  function ifcVCross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-  function ifcVNorm(a){var l=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
   function ifcRotateVec(T,v){return [
     v[0]*T.x[0]+v[1]*T.y[0]+v[2]*T.z[0],
     v[0]*T.x[1]+v[1]*T.y[1]+v[2]*T.z[1],
@@ -43489,7 +43665,7 @@ function bimGenStoreys(h, ftf) {
       var e=get(ref);if(!e||e.type!=='IFCDIRECTION')return null;
       var c=(e.args[0]||[0,0,1]).slice();
       while(c.length<3)c.push(0);
-      return ifcVNorm(c);
+      return bimV3Norm(c);
     }
     function resolveAxis2Placement3D(ref){
       var e=get(ref);
@@ -43500,11 +43676,11 @@ function bimGenStoreys(h, ftf) {
       var xAxis;
       if(xHint){
         var d=xHint[0]*zAxis[0]+xHint[1]*zAxis[1]+xHint[2]*zAxis[2];
-        xAxis=ifcVNorm([xHint[0]-zAxis[0]*d,xHint[1]-zAxis[1]*d,xHint[2]-zAxis[2]*d]);
+        xAxis=bimV3Norm([xHint[0]-zAxis[0]*d,xHint[1]-zAxis[1]*d,xHint[2]-zAxis[2]*d]);
       }else{
-        xAxis=Math.abs(zAxis[2])<0.999?ifcVNorm(ifcVCross([0,0,1],zAxis)):[1,0,0];
+        xAxis=Math.abs(zAxis[2])<0.999?bimV3Norm(bimV3Cross([0,0,1],zAxis)):[1,0,0];
       }
-      return {origin:origin,x:xAxis,y:ifcVCross(zAxis,xAxis),z:zAxis};
+      return {origin:origin,x:xAxis,y:bimV3Cross(zAxis,xAxis),z:zAxis};
     }
     function resolveAxis2Placement2D(ref){
       var e=get(ref);
@@ -57492,7 +57668,7 @@ function bimInPointerNext(state, ev, threshold) {
        puts "wires hatch/pattern into the BIM render" in Phase 53, not this one. */
     var presentOn=bimPresentGraphics();   /* __acad3dV122 */
     for(i=0;i<polys.length;i++){
-      var pl=polys[i],kk=0.45+0.55*Math.abs(vdot(pl.n,LIGHT));
+      var pl=polys[i],kk=0.45+0.55*Math.abs(bimV3Dot(pl.n,LIGHT));
       if(!capMode&&A3D.sel===pl.o.id)kk=Math.min(1.35,kk+0.25);
       ctx.beginPath();ctx.moveTo(pl.pts[0][0],pl.pts[0][1]);
       for(j=1;j<pl.pts.length;j++)ctx.lineTo(pl.pts[j][0],pl.pts[j][1]);
@@ -58564,7 +58740,7 @@ function bimTilesSelect(tile, eye, h, fov, maxSse, parentRefine) {
     for(i=0;i<CFACES.length;i++){
       var cf=CFACES[i],wpts=[],spts=[],zs=0;
       for(j=0;j<cf.f.length;j++){wpts.push(CORN[cf.f[j]]);spts.push(pts[cf.f[j]]);zs+=pts[cf.f[j]][2];}
-      if(vdot(faceNormal(wpts),V.d)<=0.12)continue;
+      if(bimV3Dot(faceNormal(wpts),V.d)<=0.12)continue;
       faces.push({cf:cf,spts:spts,z:zs/cf.f.length});
     }
     faces.sort(function(a,b){return b.z-a.z;});
@@ -59826,9 +60002,9 @@ function bimWalkKeys(h, j) {
       if(!m.f[i]||m.f[i].length<3)continue;
       var pts=bimFaceWorldPts(o,m,i),N=faceNormal(pts);
       if(!N||!isFinite(N[0])||!isFinite(N[1])||!isFinite(N[2]))continue;
-      var dn=vdot(r.d,N);
+      var dn=bimV3Dot(r.d,N);
       if(Math.abs(dn)<1e-9)continue;
-      var t=(vdot(pts[0],N)-vdot(r.o,N))/dn;
+      var t=(bimV3Dot(pts[0],N)-bimV3Dot(r.o,N))/dn;
       if(!isFinite(t)||t<=0||(best&&t>=best.t))continue;
       var P=[r.o[0]+r.d[0]*t,r.o[1]+r.d[1]*t,r.o[2]+r.d[2]*t];
       if(!bimPointInFace(P,pts,N))continue;
@@ -59942,7 +60118,7 @@ function bimWalkKeys(h, j) {
       var ax=A.x1-A.x0,ay=A.y1-A.y0,bx=B.x1-B.x0,bY=B.y1-B.y0;
       var la=Math.sqrt(ax*ax+ay*ay),lb=Math.sqrt(bx*bx+bY*bY);
       if(Math.abs(ax*bY-ay*bx)/Math.max(la*lb,1e-9)<A3D_GIZ.planeFlat)continue;
-      var fa=(!A3D.flat&&vdot(A.dir,tc)<0)?-1:1,fb=(!A3D.flat&&vdot(B.dir,tc)<0)?-1:1;
+      var fa=(!A3D.flat&&bimV3Dot(A.dir,tc)<0)?-1:1,fb=(!A3D.flat&&bimV3Dot(B.dir,tc)<0)?-1:1;
       var cands=[[fa,fb],[fa,-fb],[-fa,fb],[-fa,-fb]],best=null;
       for(k=0;k<cands.length;k++){
         var q=bimGizPlaneQuad(o,A,B,cands[k][0],cands[k][1],V,W,H);
@@ -60002,7 +60178,7 @@ function bimWalkKeys(h, j) {
         defs.push({axis:'vert',kind:'vertical',A:[0,1,0],B:[1,0,0],C:[0,0,1]});
       }
       /* the screen ring, unless the frame's own third axis already points at the camera */
-      if(1-Math.abs(vdot(fr.y,vd))>0.03)
+      if(1-Math.abs(bimV3Dot(fr.y,vd))>0.03)
         defs.push({axis:'view',kind:'view',A:vd.slice(),B:V.r.slice(),C:V.u.slice()});
     }else{
       defs.push({axis:'y',kind:'vertical',A:[0,1,0],B:[1,0,0],C:[0,0,1]});
@@ -61369,7 +61545,7 @@ function bimWalkKeys(h, j) {
       var V=camVecs(A3D.cam);
       a=V.r.slice();b=V.u.slice();la='';lb='';snapWorld=true;
     }
-    var N=vnorm(vcross(a,b));
+    var N=bimV3Norm(bimV3Cross(a,b));
     var P0=bimRayPlane(xy[0],xy[1],g.origin,N,0.12);
     if(!P0){
       console.warn('[BIM] Gizmo plane is edge-on to the camera; drag refused.');
@@ -61405,7 +61581,7 @@ function bimWalkKeys(h, j) {
     var g=hit.giz,N,a,b;
     if(A3D.flat){a=[1,0,0];b=[0,0,-1];}
     else{var V=camVecs(A3D.cam);a=V.r.slice();b=V.u.slice();}
-    N=vnorm(vcross(a,b));
+    N=bimV3Norm(bimV3Cross(a,b));
     var P0=bimRayPlane(xy[0],xy[1],g.origin,N,0.12);
     if(!P0){
       console.warn('[BIM] The pivot drag plane is edge-on; drag refused.');
@@ -61463,7 +61639,7 @@ function bimWalkKeys(h, j) {
   }
   function bimGizArcAngle(P,O,B,C){
     var d=[P[0]-O[0],P[1]-O[1],P[2]-O[2]];
-    var x=vdot(d,B),y=vdot(d,C);
+    var x=bimV3Dot(d,B),y=bimV3Dot(d,C);
     if(Math.sqrt(x*x+y*y)<1e-9)return null;
     return Math.atan2(y,x);
   }
@@ -61957,7 +62133,7 @@ function bimWalkKeys(h, j) {
       if(gs)dv=[Math.round(dv[0]/gs)*gs,Math.round(dv[1]/gs)*gs,Math.round(dv[2]/gs)*gs];
       v=dv;
     }else{
-      var da=vdot(dv,drag.a),db=vdot(dv,drag.b);
+      var da=bimV3Dot(dv,drag.a),db=bimV3Dot(dv,drag.b);
       if(gs){da=Math.round(da/gs)*gs;db=Math.round(db/gs)*gs;}
       drag.da=da;drag.db=db;
       v=[drag.a[0]*da+drag.b[0]*db,drag.a[1]*da+drag.b[1]*db,drag.a[2]*da+drag.b[2]*db];
@@ -61967,7 +62143,7 @@ function bimWalkKeys(h, j) {
     drag.snapAt=sn?sn.at:null;
     if(sn){
       v=sn.v;
-      drag.da=vdot(v,drag.a);drag.db=vdot(v,drag.b);
+      drag.da=bimV3Dot(v,drag.a);drag.db=bimV3Dot(v,drag.b);
     }
     drag.gizVec=v;
     bimGizmoSetPos(v);
@@ -62335,9 +62511,9 @@ function bimWalkKeys(h, j) {
       if(i===skip||!m.f[i]||m.f[i].length<3)continue;
       var pts=bimFaceWorldPts(o,m,i),Nf=faceNormal(pts);
       if(!bimNormalOk(Nf))continue;
-      var dn=vdot(dir,Nf);
+      var dn=bimV3Dot(dir,Nf);
       if(Math.abs(dn)<1e-12)continue;
-      var t=(vdot(pts[0],Nf)-vdot(org,Nf))/dn;
+      var t=(bimV3Dot(pts[0],Nf)-bimV3Dot(org,Nf))/dn;
       if(!(t>1e-7))continue;
       if(bimPointInFace([org[0]+dir[0]*t,org[1]+dir[1]*t,org[2]+dir[2]*t],pts,Nf))n++;
     }
@@ -62372,12 +62548,12 @@ function bimWalkKeys(h, j) {
      slightly different rays; an open mesh has no inside, and its face points at the viewer. */
   function bimSolidOutward(o,m,fi,N,P){
     var V=camVecs(A3D.cam),toCam=A3D.flat?V.d:[V.eye[0]-P[0],V.eye[1]-P[1],V.eye[2]-P[2]];
-    var facing=vdot(N,toCam)>=0?N.slice():[-N[0],-N[1],-N[2]];
+    var facing=bimV3Dot(N,toCam)>=0?N.slice():[-N[0],-N[1],-N[2]];
     if(bimMeshTopo(m).open)return facing;
     var jit=[[0.0123,0.0071,-0.0097],[-0.0089,0.0113,0.0061]],votes=0,i;
     var org=[P[0]+N[0]*1e-4,P[1]+N[1]*1e-4,P[2]+N[2]*1e-4];
     for(i=0;i<2;i++){
-      var d=vnorm([N[0]+jit[i][0],N[1]+jit[i][1],N[2]+jit[i][2]]);
+      var d=bimV3Norm([N[0]+jit[i][0],N[1]+jit[i][1],N[2]+jit[i][2]]);
       votes+=(bimRayCrossings(o,m,org,d,fi)%2===0)?1:-1;
     }
     if(votes>0)return N.slice();
@@ -62387,7 +62563,7 @@ function bimWalkKeys(h, j) {
   /* The flat region a solid's face belongs to: every face on its plane that meets it edge to edge. */
   function bimMeshCoplanar(o,m,s,N){
     var em=bimMeshTopo(m).em,seen={},out=[],stack=[s],k,i;
-    var off=vdot(N,bimFaceWorldPts(o,m,s)[0]);
+    var off=bimV3Dot(N,bimFaceWorldPts(o,m,s)[0]);
     seen[s]=1;
     while(stack.length){
       var cur=stack.pop(),fc=m.f[cur];
@@ -62398,7 +62574,7 @@ function bimWalkKeys(h, j) {
           var j=nb[i];
           if(seen[j])continue;
           var pts=bimFaceWorldPts(o,m,j),n=faceNormal(pts);
-          if(bimNormalOk(n)&&Math.abs(vdot(n,N))>0.99996&&Math.abs(vdot(N,pts[0])-off)<5e-4){seen[j]=1;stack.push(j);}
+          if(bimNormalOk(n)&&Math.abs(bimV3Dot(n,N))>0.99996&&Math.abs(bimV3Dot(N,pts[0])-off)<5e-4){seen[j]=1;stack.push(j);}
         }
       }
     }
@@ -62416,7 +62592,7 @@ function bimWalkKeys(h, j) {
         for(j=0;j<nb.length;j++){
           if(inR[nb[j]])continue;
           var n=faceNormal(bimFaceWorldPts(o,m,nb[j]));
-          if(bimNormalOk(n)&&Math.abs(vdot(n,N))>cosC)return true;
+          if(bimNormalOk(n)&&Math.abs(bimV3Dot(n,N))>cosC)return true;
         }
       }
     }
@@ -62428,8 +62604,8 @@ function bimWalkKeys(h, j) {
     for(i=0;i<m.f.length;i++){
       if(!m.f[i]||m.f[i].length<3)continue;
       var pts=bimFaceWorldPts(o,m,i),n=faceNormal(pts);
-      if(!bimNormalOk(n)||Math.abs(vdot(n,N))<0.99996)continue;
-      if(Math.abs(vdot(N,pts[0])-vdot(N,seed))>5e-4)continue;
+      if(!bimNormalOk(n)||Math.abs(bimV3Dot(n,N))<0.99996)continue;
+      if(Math.abs(bimV3Dot(N,pts[0])-bimV3Dot(N,seed))>5e-4)continue;
       if(bimPointInFace(seed,pts,n))return i;
       var c=bimFaceCentroid(pts),dd=(c[0]-seed[0])*(c[0]-seed[0])+(c[1]-seed[1])*(c[1]-seed[1])+(c[2]-seed[2])*(c[2]-seed[2]);
       if(dd<bd){bd=dd;best=i;}
@@ -62460,7 +62636,7 @@ function bimWalkKeys(h, j) {
       if(AX[key])f.N=AX[key].slice();
       else if(key==='curved'||key==='outer'||key==='inner'||key==='sphere'){
         var P=ctx.seed||ctx.P||[q[0]+1,q[1],q[2]];
-        var dir=ctx.dir?ctx.dir.slice():(key==='sphere'?vnorm([P[0]-q[0],P[1]-q[1],P[2]-q[2]]):vnorm([P[0]-q[0],0,P[2]-q[2]]));
+        var dir=ctx.dir?ctx.dir.slice():(key==='sphere'?bimV3Norm([P[0]-q[0],P[1]-q[1],P[2]-q[2]]):bimV3Norm([P[0]-q[0],0,P[2]-q[2]]));
         f.dir=dir;f.hy=(ctx.hy!==undefined&&ctx.hy!==null)?ctx.hy:P[1];
         f.N=key==='inner'?[-dir[0],-dir[1],-dir[2]]:dir.slice();
       }else f.N=bimNormalOk(ctx.N)?ctx.N.slice():[0,1,0];
@@ -62547,7 +62723,7 @@ function bimWalkKeys(h, j) {
         var p=pl[k],q=pl[(k+1)%pl.length];
         n[0]+=(p[1]-q[1])*(p[2]+q[2]);n[1]+=(p[2]-q[2])*(p[0]+q[0]);n[2]+=(p[0]-q[0])*(p[1]+q[1]);
       }
-      var a=Math.sqrt(vdot(n,n))/2||1e-12,cc=bimFaceCentroid(pl);
+      var a=Math.sqrt(bimV3Dot(n,n))/2||1e-12,cc=bimFaceCentroid(pl);
       c[0]+=cc[0]*a;c[1]+=cc[1]*a;c[2]+=cc[2]*a;wsum+=a;
     }
     return [c[0]/wsum,c[1]/wsum,c[2]/wsum];
@@ -62619,7 +62795,7 @@ function bimWalkKeys(h, j) {
     var V=camVecs(A3D.cam),W=cvW(),H=cvH(),r=bimScreenRay(x,y),cands=[],i,j,u,v;
     if(best&&best.sketch)return null;
     if(best){
-      if(Math.abs(vdot(best.N,r.d))<0.98)return null;
+      if(Math.abs(bimV3Dot(best.N,r.d))<0.98)return null;
       cands.push(best.o);
     }
     var so=objById(A3D.sel),sk=so?bimFaceObjKind(so):null;
@@ -62631,7 +62807,7 @@ function bimWalkKeys(h, j) {
       for(j=0;j<m.f.length;j++){
         if(!m.f[j]||m.f[j].length<3)continue;
         var pts=bimFaceWorldPts(o,m,j),n=faceNormal(pts);
-        if(!bimNormalOk(n)||Math.abs(vdot(n,r.d))>0.02)continue;
+        if(!bimNormalOk(n)||Math.abs(bimV3Dot(n,r.d))>0.02)continue;
         var sp=pts.map(function(p){return toScreen(p,V,W,H);}),a=0,b=0,dmax=-1;
         for(u=0;u<sp.length;u++)for(v=u+1;v<sp.length;v++){
           var dd=(sp[u][0]-sp[v][0])*(sp[u][0]-sp[v][0])+(sp[u][1]-sp[v][1])*(sp[u][1]-sp[v][1]);
@@ -62947,7 +63123,7 @@ function bimWalkKeys(h, j) {
     if(!sn)return null;
     for(i=0;i<sn.pts.length;i++){
       var p=sn.pts[i],dd=Math.sqrt((p.x-xy[0])*(p.x-xy[0])+(p.y-xy[1])*(p.y-xy[1]));
-      if(dd<bd){bd=dd;best={d:vdot([p.P[0]-d.C0[0],p.P[1]-d.C0[1],p.P[2]-d.C0[2]],d.N),at:p.P,level:null};}
+      if(dd<bd){bd=dd;best={d:bimV3Dot([p.P[0]-d.C0[0],p.P[1]-d.C0[1],p.P[2]-d.C0[2]],d.N),at:p.P,level:null};}
     }
     if(best)return best;
     var px=Math.sqrt(d.len2),bl=null,bld=A3D_SNAP.pxThreshold;
@@ -63130,10 +63306,10 @@ function bimWalkKeys(h, j) {
       for(k=0;k<fc2.length;k++)if(mv[fc2[k]]){touched=true;break;}
       if(!touched)continue;
       var a=bimNewell(fc2.map(function(ix){return m.v[ix];})),b=bimNewell(fc2.map(function(ix){return nv[ix];}));
-      var la=Math.sqrt(vdot(a,a)),lb=Math.sqrt(vdot(b,b));
+      var la=Math.sqrt(bimV3Dot(a,a)),lb=Math.sqrt(bimV3Dot(b,b));
       if(la<1e-12)continue;
       /* level with the face beyond flattens the face between them, which is allowed; past it, no */
-      if(vdot(a,b)<0)return {ok:false,why:'That would turn '+o.name+' inside out - this is as far as the face goes'};
+      if(bimV3Dot(a,b)<0)return {ok:false,why:'That would turn '+o.name+' inside out - this is as far as the face goes'};
     }
     o.mesh={v:nv,f:m.f.map(function(fc3){return fc3.slice();})};
     return {ok:true};
@@ -70282,9 +70458,9 @@ function bimPfmMetrics(noi, cost, cap) {
     if(loop3D.length<3)return [];
     var n=normal;
     var arbitrary=Math.abs(n[0])<0.9?[1,0,0]:[0,1,0];
-    var u=vnorm(vcross(arbitrary,n));
-    var v=vcross(n,u);
-    var pts2D=loop3D.map(function(p){return [vdot(p,u),vdot(p,v)];});
+    var u=bimV3Norm(bimV3Cross(arbitrary,n));
+    var v=bimV3Cross(n,u);
+    var pts2D=loop3D.map(function(p){return [bimV3Dot(p,u),bimV3Dot(p,v)];});
     var area=0,i;
     for(i=0;i<pts2D.length;i++){var j=(i+1)%pts2D.length;area+=pts2D[i][0]*pts2D[j][1]-pts2D[j][0]*pts2D[i][1];}
     var pts3=loop3D.slice(),pts2=pts2D.slice();
@@ -70304,7 +70480,7 @@ function bimPfmMetrics(noi, cost, cap) {
       for(t=0;t<faceTris.length;t++){
         var tri=faceTris[t];
         var A=mesh.v[tri[0]],B=mesh.v[tri[1]],C=mesh.v[tri[2]];
-        var dA=vdot(vsub(A,planeP),planeN),dB=vdot(vsub(B,planeP),planeN),dC=vdot(vsub(C,planeP),planeN);
+        var dA=bimV3Dot(bimV3Sub(A,planeP),planeN),dB=bimV3Dot(bimV3Sub(B,planeP),planeN),dC=bimV3Dot(bimV3Sub(C,planeP),planeN);
         var res=bimClipTriangle(A,B,C,dA,dB,dC);
         kept=kept.concat(res.kept);
         if(res.cutEdge)cutEdges.push(res.cutEdge);
@@ -83431,7 +83607,7 @@ function bimRptPlan(families) {
   };
   // ---- __acad3dV3: CSG solid booleans + pair selection + drag-move ----
   var CSG_EPS=1e-5;
-  function planeOf(v){var n=faceNormal(v);return {n:n,w:vdot(n,v[0])};}
+  function planeOf(v){var n=faceNormal(v);return {n:n,w:bimV3Dot(n,v[0])};}
   function cpoly(v,pl){return {v:v,p:pl||planeOf(v)};}
   function cflip(p){
     return {v:p.v.slice().reverse(),p:{n:[-p.p.n[0],-p.p.n[1],-p.p.n[2]],w:-p.p.w}};
@@ -83439,11 +83615,11 @@ function bimRptPlan(families) {
   function csplit(pl,poly,cof,cob,fr,bk){
     var CO=0,FR=1,BK=2,SP=3,t=0,ts=[],i;
     for(i=0;i<poly.v.length;i++){
-      var d=vdot(pl.n,poly.v[i])-pl.w;
+      var d=bimV3Dot(pl.n,poly.v[i])-pl.w;
       var ty=d<-CSG_EPS?BK:(d>CSG_EPS?FR:CO);
       t|=ty;ts.push(ty);
     }
-    if(t===CO){(vdot(pl.n,poly.p.n)>0?cof:cob).push(poly);}
+    if(t===CO){(bimV3Dot(pl.n,poly.p.n)>0?cof:cob).push(poly);}
     else if(t===FR){fr.push(poly);}
     else if(t===BK){bk.push(poly);}
     else{
@@ -83453,7 +83629,7 @@ function bimRptPlan(families) {
         if(ti!==BK)f.push(vi);
         if(ti!==FR)b.push(vi);
         if((ti|tj)===SP){
-          var tt=(pl.w-vdot(pl.n,vi))/vdot(pl.n,vsub(vj,vi));
+          var tt=(pl.w-bimV3Dot(pl.n,vi))/bimV3Dot(pl.n,bimV3Sub(vj,vi));
           var vv=[vi[0]+(vj[0]-vi[0])*tt,vi[1]+(vj[1]-vi[1])*tt,vi[2]+(vj[2]-vi[2])*tt];
           f.push(vv);b.push(vv);
         }
@@ -83500,7 +83676,7 @@ function bimRptPlan(families) {
     if(bk.length){if(!this.b)this.b=new CNode(null);this.b.build(bk);}
   };
   function triOk(a,b,c){
-    var n=vcross(vsub(b,a),vsub(c,a));
+    var n=bimV3Cross(bimV3Sub(b,a),bimV3Sub(c,a));
     return (n[0]*n[0]+n[1]*n[1]+n[2]*n[2])>1e-12;
   }
   function meshPolys(o){
@@ -83550,7 +83726,7 @@ function bimRptPlan(families) {
     for(i=0;i<nc;i++)vol.push(0);
     for(i=0;i<tris.length;i++){
       var t2=flip[i]?[tris[i][0],tris[i][2],tris[i][1]]:tris[i];
-      vol[comp[i]]+=vdot(wv[t2[0]],vcross(wv[t2[1]],wv[t2[2]]));
+      vol[comp[i]]+=bimV3Dot(wv[t2[0]],bimV3Cross(wv[t2[1]],wv[t2[2]]));
     }
     var out=[];
     for(i=0;i<tris.length;i++){

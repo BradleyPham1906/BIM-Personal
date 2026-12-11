@@ -1,3 +1,4 @@
+import { bimV3Cross, bimV3Norm } from '../math/math.js';
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
@@ -70,8 +71,6 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     return byId;
   }
   function ifcIdentity(){return {origin:[0,0,0],x:[1,0,0],y:[0,1,0],z:[0,0,1]};}
-  function ifcVCross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-  function ifcVNorm(a){var l=Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
   function ifcRotateVec(T,v){return [
     v[0]*T.x[0]+v[1]*T.y[0]+v[2]*T.z[0],
     v[0]*T.x[1]+v[1]*T.y[1]+v[2]*T.z[1],
@@ -98,7 +97,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       var e=get(ref);if(!e||e.type!=='IFCDIRECTION')return null;
       var c=(e.args[0]||[0,0,1]).slice();
       while(c.length<3)c.push(0);
-      return ifcVNorm(c);
+      return bimV3Norm(c);
     }
     function resolveAxis2Placement3D(ref){
       var e=get(ref);
@@ -109,11 +108,11 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       var xAxis;
       if(xHint){
         var d=xHint[0]*zAxis[0]+xHint[1]*zAxis[1]+xHint[2]*zAxis[2];
-        xAxis=ifcVNorm([xHint[0]-zAxis[0]*d,xHint[1]-zAxis[1]*d,xHint[2]-zAxis[2]*d]);
+        xAxis=bimV3Norm([xHint[0]-zAxis[0]*d,xHint[1]-zAxis[1]*d,xHint[2]-zAxis[2]*d]);
       }else{
-        xAxis=Math.abs(zAxis[2])<0.999?ifcVNorm(ifcVCross([0,0,1],zAxis)):[1,0,0];
+        xAxis=Math.abs(zAxis[2])<0.999?bimV3Norm(bimV3Cross([0,0,1],zAxis)):[1,0,0];
       }
-      return {origin:origin,x:xAxis,y:ifcVCross(zAxis,xAxis),z:zAxis};
+      return {origin:origin,x:xAxis,y:bimV3Cross(zAxis,xAxis),z:zAxis};
     }
     function resolveAxis2Placement2D(ref){
       var e=get(ref);

@@ -1,6 +1,6 @@
+import { bimV3Cross, bimV3Dot, bimV3Norm, bimV3Sub } from '../math/math.js';
 import { A3D, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { vcross, vdot, vnorm, vsub } from '../core/mesh-primitives.js';
 import { toggleFlat } from '../drawing/plan-mode-sketch.js';
 import { bimEndSketch } from '../drawing/command-ending.js';
 import { earClip } from '../drawing/drawing-input.js';
@@ -98,9 +98,9 @@ import { closeDlg } from '../ui/touch-input.js';
     if(loop3D.length<3)return [];
     var n=normal;
     var arbitrary=Math.abs(n[0])<0.9?[1,0,0]:[0,1,0];
-    var u=vnorm(vcross(arbitrary,n));
-    var v=vcross(n,u);
-    var pts2D=loop3D.map(function(p){return [vdot(p,u),vdot(p,v)];});
+    var u=bimV3Norm(bimV3Cross(arbitrary,n));
+    var v=bimV3Cross(n,u);
+    var pts2D=loop3D.map(function(p){return [bimV3Dot(p,u),bimV3Dot(p,v)];});
     var area=0,i;
     for(i=0;i<pts2D.length;i++){var j=(i+1)%pts2D.length;area+=pts2D[i][0]*pts2D[j][1]-pts2D[j][0]*pts2D[i][1];}
     var pts3=loop3D.slice(),pts2=pts2D.slice();
@@ -120,7 +120,7 @@ import { closeDlg } from '../ui/touch-input.js';
       for(t=0;t<faceTris.length;t++){
         var tri=faceTris[t];
         var A=mesh.v[tri[0]],B=mesh.v[tri[1]],C=mesh.v[tri[2]];
-        var dA=vdot(vsub(A,planeP),planeN),dB=vdot(vsub(B,planeP),planeN),dC=vdot(vsub(C,planeP),planeN);
+        var dA=bimV3Dot(bimV3Sub(A,planeP),planeN),dB=bimV3Dot(bimV3Sub(B,planeP),planeN),dC=bimV3Dot(bimV3Sub(C,planeP),planeN);
         var res=bimClipTriangle(A,B,C,dA,dB,dC);
         kept=kept.concat(res.kept);
         if(res.cutEdge)cutEdges.push(res.cutEdge);

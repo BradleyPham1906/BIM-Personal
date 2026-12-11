@@ -1,6 +1,7 @@
+import { bimV3Dot } from '../math/math.js';
 import { A3D, SCALE, el } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { camVecs, mergePrm, meshOf, validatePrm, vdot } from '../core/mesh-primitives.js';
+import { camVecs, mergePrm, meshOf, validatePrm } from '../core/mesh-primitives.js';
 import { A3D_SNAP, UNDO_STACK, bimObjOffset, bimWorldPt, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimSketchOutline } from '../drawing/point-node.js';
@@ -99,7 +100,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!sn)return null;
     for(i=0;i<sn.pts.length;i++){
       var p=sn.pts[i],dd=Math.sqrt((p.x-xy[0])*(p.x-xy[0])+(p.y-xy[1])*(p.y-xy[1]));
-      if(dd<bd){bd=dd;best={d:vdot([p.P[0]-d.C0[0],p.P[1]-d.C0[1],p.P[2]-d.C0[2]],d.N),at:p.P,level:null};}
+      if(dd<bd){bd=dd;best={d:bimV3Dot([p.P[0]-d.C0[0],p.P[1]-d.C0[1],p.P[2]-d.C0[2]],d.N),at:p.P,level:null};}
     }
     if(best)return best;
     var px=Math.sqrt(d.len2),bl=null,bld=A3D_SNAP.pxThreshold;
@@ -282,10 +283,10 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       for(k=0;k<fc2.length;k++)if(mv[fc2[k]]){touched=true;break;}
       if(!touched)continue;
       var a=bimNewell(fc2.map(function(ix){return m.v[ix];})),b=bimNewell(fc2.map(function(ix){return nv[ix];}));
-      var la=Math.sqrt(vdot(a,a)),lb=Math.sqrt(vdot(b,b));
+      var la=Math.sqrt(bimV3Dot(a,a)),lb=Math.sqrt(bimV3Dot(b,b));
       if(la<1e-12)continue;
       /* level with the face beyond flattens the face between them, which is allowed; past it, no */
-      if(vdot(a,b)<0)return {ok:false,why:'That would turn '+o.name+' inside out - this is as far as the face goes'};
+      if(bimV3Dot(a,b)<0)return {ok:false,why:'That would turn '+o.name+' inside out - this is as far as the face goes'};
     }
     o.mesh={v:nv,f:m.f.map(function(fc3){return fc3.slice();})};
     return {ok:true};

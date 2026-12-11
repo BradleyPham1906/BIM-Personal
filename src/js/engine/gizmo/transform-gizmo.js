@@ -1,6 +1,7 @@
+import { bimV3Dot } from '../math/math.js';
 import { A3D } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { TYPES, camVecs, faceNormal, meshOf, vdot } from '../core/mesh-primitives.js';
+import { TYPES, camVecs, faceNormal, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, bimWorldElev, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
 import { bimLayerSelectable } from '../layers/layer-rules.js';
@@ -361,9 +362,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(!m.f[i]||m.f[i].length<3)continue;
       var pts=bimFaceWorldPts(o,m,i),N=faceNormal(pts);
       if(!N||!isFinite(N[0])||!isFinite(N[1])||!isFinite(N[2]))continue;
-      var dn=vdot(r.d,N);
+      var dn=bimV3Dot(r.d,N);
       if(Math.abs(dn)<1e-9)continue;
-      var t=(vdot(pts[0],N)-vdot(r.o,N))/dn;
+      var t=(bimV3Dot(pts[0],N)-bimV3Dot(r.o,N))/dn;
       if(!isFinite(t)||t<=0||(best&&t>=best.t))continue;
       var P=[r.o[0]+r.d[0]*t,r.o[1]+r.d[1]*t,r.o[2]+r.d[2]*t];
       if(!bimPointInFace(P,pts,N))continue;
@@ -477,7 +478,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       var ax=A.x1-A.x0,ay=A.y1-A.y0,bx=B.x1-B.x0,bY=B.y1-B.y0;
       var la=Math.sqrt(ax*ax+ay*ay),lb=Math.sqrt(bx*bx+bY*bY);
       if(Math.abs(ax*bY-ay*bx)/Math.max(la*lb,1e-9)<A3D_GIZ.planeFlat)continue;
-      var fa=(!A3D.flat&&vdot(A.dir,tc)<0)?-1:1,fb=(!A3D.flat&&vdot(B.dir,tc)<0)?-1:1;
+      var fa=(!A3D.flat&&bimV3Dot(A.dir,tc)<0)?-1:1,fb=(!A3D.flat&&bimV3Dot(B.dir,tc)<0)?-1:1;
       var cands=[[fa,fb],[fa,-fb],[-fa,fb],[-fa,-fb]],best=null;
       for(k=0;k<cands.length;k++){
         var q=bimGizPlaneQuad(o,A,B,cands[k][0],cands[k][1],V,W,H);
@@ -537,7 +538,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         defs.push({axis:'vert',kind:'vertical',A:[0,1,0],B:[1,0,0],C:[0,0,1]});
       }
       /* the screen ring, unless the frame's own third axis already points at the camera */
-      if(1-Math.abs(vdot(fr.y,vd))>0.03)
+      if(1-Math.abs(bimV3Dot(fr.y,vd))>0.03)
         defs.push({axis:'view',kind:'view',A:vd.slice(),B:V.r.slice(),C:V.u.slice()});
     }else{
       defs.push({axis:'y',kind:'vertical',A:[0,1,0],B:[1,0,0],C:[0,0,1]});

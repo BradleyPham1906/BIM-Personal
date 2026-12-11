@@ -125,9 +125,9 @@ import { toScreen } from '../io/import-entry.js';
     return L;
   }
   /* the sun's point on the dome, in the app's axes and in the owner's (Y up, Z to the north) */
-  function bimSunXyz(sp,R){
+  function bimSunXyz(sp,R){   /* the dome point in the displayed axes, X east, Y north, Z up, as the gizmo shows them (V277a, D10) */
     var a=sp.azimuth*Math.PI/180,e=sp.elevation*Math.PI/180;
-    return [R*Math.cos(e)*Math.sin(a),R*Math.sin(e),R*Math.cos(e)*Math.cos(a)];
+    return [R*Math.cos(e)*Math.sin(a),R*Math.cos(e)*Math.cos(a),R*Math.sin(e)];
   }
   function bimSunNowRows(now,st,td,R){
     var X=bimSunXyz(now,R);
