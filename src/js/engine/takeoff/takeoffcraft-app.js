@@ -18,7 +18,7 @@ import { hubEmit } from '../hub/hub.js';
    the Civil, CAD and Parts modes hold their sister apps. The owner, 2026-12-06 (docs/research/research-eight-apps.md D1):
    "a unified system architecture where everything talks, understand, no colliding"; TakeoffCraft first of the four, as
    the one that links to the model. Its browser edition 0.12.1 is committed, English only and under the app's name
-   (runtime/takeoffcraft-app/0.13.0, tools/takeoffcraft/copy_edition.py).
+   (runtime/takeoffcraft-app/0.14.0, tools/takeoffcraft/copy_edition.py).
    - Linked, not copied: our model's quantities go to TakeoffCraft as a quantities file (its fixedqty.js format,
      "cadcraft-quantities": app, project, and one key per quantity). Sent again, the same keys update the same rows in
      place, so a wall changed here changes its row there; the estimator's names, rates and assemblies stay.
@@ -28,8 +28,8 @@ import { hubEmit } from '../hub/hub.js';
      building comes in by type from its IFC (takeoff-model.js); the project's name is pinned at the first send.
    - TakeoffCraft's own toolbar is the ribbon's Takeoff tab; its PDF and DWG takeoff, counts and estimate are its own.
    Over http(s) only: ES modules and import maps. research: docs/research/research-takeoffcraft.md. */
-var TAKEOFF_CRAFT_APP={version:'0.13.0',dir:'takeoffcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',app:'World BIM Platform',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/takeoffcraft-app/0.13.0/index.html'};
+var TAKEOFF_CRAFT_APP={version:'0.14.0',dir:'takeoffcraft-app/0.14.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',app:'World BIM Platform',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/takeoffcraft-app/0.14.0/index.html'};
 var A3D_TCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true,project:'',busy:null,again:0};
 
 /* ---- pure helpers (tests/unit/takeoffcraft-app.test.mjs) ---- */

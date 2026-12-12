@@ -272,14 +272,14 @@ test('WO-06 the project name: the pinned one first, cleaned as TakeoffCraft keep
 
 test('WO-07 the folder of TakeoffCraft\'s main script', () => {
   const core = fn('bimTakeoffCore');
-  assert.equal(core('./assets/apps/takeoffcraft/0.13/takeoffcraft.js'), './assets/apps/takeoffcraft/0.13/');
-  assert.equal(core('https://example.org/runtime/takeoffcraft-app/0.13.0/assets/apps/takeoffcraft/0.13/takeoffcraft.js?v=3#top'),
-    'https://example.org/runtime/takeoffcraft-app/0.13.0/assets/apps/takeoffcraft/0.13/');
+  assert.equal(core('./assets/apps/takeoffcraft/0.14/takeoffcraft.js'), './assets/apps/takeoffcraft/0.14/');
+  assert.equal(core('https://example.org/runtime/takeoffcraft-app/0.14.0/assets/apps/takeoffcraft/0.14/takeoffcraft.js?v=3#top'),
+    'https://example.org/runtime/takeoffcraft-app/0.14.0/assets/apps/takeoffcraft/0.14/');
   assert.equal(core('a/b.js?x=/c'), 'a/');
   assert.equal(core('a/b.js#x/y'), 'a/');
   assert.equal(core('/b.js'), '/');
   assert.equal(core('takeoffcraft.js'), '');
-  assert.equal(core('./assets/apps/takeoffcraft/0.13/'), '');
+  assert.equal(core('./assets/apps/takeoffcraft/0.14/'), '');
   assert.equal(core('a/b.css'), '');
   assert.equal(core(42), '');
   assert.equal(core(null), '');
