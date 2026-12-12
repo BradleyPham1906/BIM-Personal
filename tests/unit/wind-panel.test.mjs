@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadEngine } from './helpers/engine.mjs';
 const E = loadEngine();
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const LIB = path.join(ROOT, 'runtime/bimcraft-app/0.13.0/assets/apps/bimcraft/0.13/addons/roomair/lib/lbm3d.js');
+const LIB = path.join(ROOT, 'runtime/bimcraft-app/0.14.0/assets/apps/bimcraft/0.14/addons/roomair/lib/lbm3d.js');
 const box = (x0, y0, z0, x1, y1, z1) => ({ v: [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]],
   f: [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]] });
 // a 10 m cube standing at y = 2 (the ground is the lowest building's base)

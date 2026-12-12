@@ -26355,7 +26355,7 @@ function bimDr(o) {
        (convex), from its lowest to its highest point; the ground is flat at the lowest building's base.
      Results are never saved and never a design wind, a comfort verdict or a load: the label says so wherever they show. */
   var BIM_WIND={margins:{up:5,down:15,side:5,top:5},maxCells:60000,uLat:0.1,tauMin:0.52,Cs:0.1,flows:2,chunk:10,
-    lib:'assets/apps/bimcraft/0.13/addons/roomair/lib/lbm3d.js',
+    lib:'assets/apps/bimcraft/0.14/addons/roomair/lib/lbm3d.js',
     label:'Qualitative: not a design wind or a comfort assessment',
     ramp:['#2c5fa8','#3d9be0','#5cc4a0','#c8d64a','#f0a838','#d8452f']};
   var A3D_WIND={open:false,wired:false,dir:270,speed:5,at:1.5,cells:0,flows:0,st:'idle',err:'',job:null,res:null,w:null,seq:0,drawn:0};
@@ -45038,7 +45038,7 @@ function bimCoreLoad(){
 }
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
-   the other languages (runtime/bimcraft-app/0.13.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
+   the other languages (runtime/bimcraft-app/0.14.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
    app's own origin: every one of its tools, panels and add-ons, as BimCraft ships them.
    - Send our model: the project's building as IFC (V334: the building only) handed to BimCraft by its own protocol (handoff.js: IndexedDB
      "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
@@ -45048,8 +45048,8 @@ function bimCoreLoad(){
      BimCraft beside the rail, any other tab hides it and keeps its session; Back returns to the tab it came from.
    Over http(s) only: BimCraft is ES modules and import maps, which a file:// page cannot load (the owner, 2026-11-28,
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
-var BIM_CRAFT_APP={version:'0.13.0',dir:'bimcraft-app/0.13.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.13.0/index.html'};
+var BIM_CRAFT_APP={version:'0.14.0',dir:'bimcraft-app/0.14.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.14.0/index.html'};
 var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null,applying:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
