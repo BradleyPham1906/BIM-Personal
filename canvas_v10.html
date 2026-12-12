@@ -17243,6 +17243,31 @@ function bimPlScore(rects, items, relations, corridorArea, floorArea) {
     worst: worst, required: required, met: met, adjacency: required ? met / required : null, forbidden: forbidden };
 }
 
+
+  /* ================= __acad3dV354: The adjacency calculation, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v354/SPEC.md. REL letters and their values by method (Muther, ALDEP, CORELAP), the programme's relations as letters, TCR, touching on a cell grid, centroids, flow times distance, CORELAP's order, CRAFT's estimated savings, the QAP cost and pairwise exchange. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+
+
+  /* ================= __acad3dV355: Alternatives compared, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v355/SPEC.md. A seeded random generator and shuffle, shared walls, a layout's measures, its arrangement's signature, dominance and the Pareto set. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+
+
+  /* ================= __acad3dV356: Live re-dimensioning, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v356/SPEC.md. A small two-phase simplex, a layout's arrangement (left, right, below, above, touching), and the linear program that re-sizes the rooms in a new boundary keeping that arrangement. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+
+
+  /* ================= __acad3dV357: Layout in real boundaries: grid growth, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v357/SPEC.md. Constrained growth after Lopes et al. 2010: the cell grid with columns and cores, distances to the facade and walls, the fit check, seeds, rectangular and L-shaped growth, the measures, the largest free rectangle. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+
+
+  /* ================= __acad3dV358: Adaptive reuse and stacking, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v358/SPEC.md. Depth from the exterior walls, the screen before a layout, a unit's width against its depth, the stacking cost and the assignment of departments to floors. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+
   /* ================= __acad3dV234 WO-08: the programme in and out, pure =================
      docs/work-orders/v234/SPEC.md. A programme sheet read from CSV (RFC 4180: fields in double quotes may hold commas,
      line breaks and doubled quotes; lines end in CRLF or LF), its rows as programme items, and the bubble diagram
@@ -39432,6 +39457,21 @@ function bimGenStoreys(h, ftf) {
     refreshTree();refreshProps();paint();saveSoon();
     return n;
   }
+
+
+  /* ================= __acad3dV359: Parking-lot landscape, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v359/SPEC.md. Stall depth and width along the aisle by angle, trees required by an ordinance's rule, islands in a row, and the solver that adds islands until the trees fit. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+
+
+  /* ================= __acad3dV360: Paths within a slope limit, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v360/SPEC.md. Least-cost paths on a height grid refusing moves over a slope limit (8 or 16 neighbours), a minimum spanning tree joining places, and a path's slope profile. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+
+
+  /* ================= __acad3dV361: Water quality volume and bioretention, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v361/SPEC.md. New York State's WQv (P Rv A / 12) and the bioretention filter area by edition (2015, 2024). Each function is a work order,
+     added below as it is built; none uses another file's names. */
   /* ================= __acad3dV172: the site analysis tools in the analysis workspace =================
      The owner (2026-10-27): the tools live in the analysis workspace. A Tools group in its left list, a row for each
      tool and one for History; a tool opens on the right where an analysis opens, in the geoprocessing pane's shape:
@@ -87800,6 +87840,11 @@ function hubCraftToolRun(tab,tid){
     }
     return '';
   }
+
+
+  /* ================= __acad3dV353: Tools and definitions, the plug-in unit, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v353/SPEC.md. A tool's schema checked and its arguments filled, versions compared, a design definition checked, inputs read from a Python script's header lines, the form made from them. Each function is a work order,
+     added below as it is built; none uses another file's names. */
   /* ================= __acad3dV129: the dock's tooltips and its names ================= */
   var A3DR_MORE_ICON=ric('<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>');
   function bimDockLabelsOn(){var p=bimLoadUIPanelPrefs();return p.dockLabels!==false;}

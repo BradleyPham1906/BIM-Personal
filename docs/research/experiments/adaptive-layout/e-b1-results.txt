@@ -1,0 +1,48 @@
+E-B1 constrained growth in real boundaries, 2026-12-10, node v22.23.5
+Site: L-shaped plate, bar 30 x 11 m plus wing 18 x 9 m (492 m2), core 4 x 5 m fixed, 2 columns (1 cell each); 12 rooms, 422 m2 target; 14 weighted links (2 to the core).
+Largest free axis-aligned rectangle: 210 m2 of 470 m2 usable (45%): what layout v1 would get if it planned only in the largest rectangle.
+
+1. One solve, deterministic (median of 50 runs for time)
+mode cap                       adj 10/14 (weighted 76%)  area err max 7% mean 1.0%  no-window 1  non-rect 6/12  spare 45 m2  columns-in -  7.58 ms
+   unmet: lobby-meet1, open-meet2, wc-core, store-training   no window: meet1   deeper than 9 m: -
+mode fill                      adj 11/14 (weighted 85%)  area err max 43% mean 14.8%  no-window 1  non-rect 10/12  spare 0 m2  columns-in -  5.64 ms
+   unmet: open-meet2, wc-core, store-training   no window: meet1   deeper than 9 m: -
+
+2. Alternatives: 30 seeded runs (Lopes: run N times, rank), cap mode, ranked by score = 10 x weighted adjacency - 5 x max area error - 2 x rooms without window - 0.2 x non-rectangular rooms
+   30 runs in 321 ms; failed seeds 0; deterministic score 4.02
+   best:   seed 16 score 3.37             adj 10/14 (weighted 73%)  area err max 10% mean 3.1%  no-window 1  non-rect 7/12  spare 53 m2  columns-in -
+   median: seed 8 score 0.48              adj 11/14 (weighted 85%)  area err max 20% mean 4.0%  no-window 3  non-rect 5/12  spare 51 m2  columns-in -
+   worst:  seed 21 score -3.32            adj 10/14 (weighted 79%)  area err max 40% mean 4.3%  no-window 4  non-rect 6/12  spare 53 m2  columns-in -
+   adjacency met over the 30: min 57%, median 71%, max 86%
+
+3. Drag the outline: the bar's east edge from 30 m to 36 m and from 30 m to 24 m in 1 m steps; core and columns stay. Moved = centroid > 1 m or cell overlap (Jaccard) < 0.5 against the step before.
+   W=30: start
+   W=31: fresh 1/12 (0.27 m) adj 10/14 err 7% spare 56 | warm-centroid 9/12 (1.48 m) adj 9/14 err 11% spare 61 | warm-seed 1/12 (0.27 m) adj 10/14 err 7% spare 56 | keep 0/12 (0.02 m) adj 10/14 err 0% spare 59
+   W=32: fresh 2/12 (1.44 m) adj 11/14 err 7% spare 66 | warm-centroid 8/12 (1.18 m) adj 8/14 err 7% spare 69 | warm-seed 1/12 (0.17 m) adj 9/14 err 7% spare 67 | keep 0/12 (0.00 m) adj 10/14 err 0% spare 70
+   W=33: fresh 1/12 (0.30 m) adj 11/14 err 7% spare 77 | warm-centroid 7/12 (1.44 m) adj 8/14 err 0% spare 81 | warm-seed 1/12 (0.16 m) adj 9/14 err 7% spare 78 | keep 0/12 (0.00 m) adj 10/14 err 0% spare 81
+   W=34: fresh 4/12 (2.59 m) adj 9/14 err 11% spare 91 | warm-centroid 6/12 (1.29 m) adj 8/14 err 25% spare 105 | warm-seed 1/12 (0.14 m) adj 9/14 err 7% spare 89 | keep 0/12 (0.00 m) adj 10/14 err 0% spare 92
+   W=35: fresh 2/12 (1.80 m) adj 10/14 err 33% spare 106 | warm-centroid 5/12 (1.09 m) adj 6/14 err 40% spare 124 | warm-seed 2/12 (0.20 m) adj 9/14 err 7% spare 100 | keep 0/12 (0.00 m) adj 10/14 err 0% spare 103
+   W=36: fresh 3/12 (1.67 m) adj 10/14 err 7% spare 110 | warm-centroid 6/12 (1.10 m) adj 6/14 err 40% spare 135 | warm-seed 1/12 (0.12 m) adj 9/14 err 7% spare 111 | keep 0/12 (0.00 m) adj 10/14 err 0% spare 114
+   W=30: start
+   W=29: fresh 1/12 (0.42 m) adj 10/14 err 7% spare 34 | warm-centroid 9/12 (1.39 m) adj 9/14 err 11% spare 39 | warm-seed 1/12 (0.16 m) adj 10/14 err 7% spare 34 | keep 2/12 (0.33 m) adj 10/14 err 0% spare 37
+   W=28: fresh 4/12 (0.61 m) adj 10/14 err 7% spare 23 | warm-centroid 6/12 (1.20 m) adj 8/14 err 7% spare 28 | warm-seed 4/12 (0.78 m) adj 10/14 err 11% spare 36 | keep 1/12 (0.08 m) adj 10/14 err 7% spare 36
+   W=27: fresh 2/12 (0.41 m) adj 10/14 err 17% spare 20 | warm-centroid 5/12 (0.91 m) adj 8/14 err 17% spare 25 | warm-seed 0/12 (0.10 m) adj 10/14 err 12% spare 36 | keep 1/12 (0.09 m) adj 10/14 err 15% spare 36
+   W=26: fresh 4/12 (0.79 m) adj 10/14 err 7% spare 11 | warm-centroid 6/12 (1.14 m) adj 8/14 err 33% spare 17 | warm-seed 5/12 (1.52 m) adj 9/14 err 33% spare 19 | keep 1/12 (0.09 m) adj 10/14 err 23% spare 36
+   W=25: fresh 4/12 (1.04 m) adj 10/14 err 16% spare 19 | warm-centroid 1/12 (0.65 m) adj 8/14 err 50% spare 22 | warm-seed 1/12 (0.14 m) adj 10/14 err 33% spare 13 | keep 1/12 (0.11 m) adj 10/14 err 31% spare 36
+   W=24: fresh 3/12 (0.77 m) adj 10/14 err 21% spare 11 | warm-centroid 8/12 (1.46 m) adj 8/14 err 67% spare 14 | warm-seed 0/12 (0.24 m) adj 9/14 err 33% spare 8 | keep 1/12 (0.12 m) adj 9/14 err 39% spare 36
+   Over the 12 steps, per strategy: rooms moved per step, mean centroid shift, mean adjacency met, mean max area error
+   fresh          2.58/12 moved, 1.01 m, adjacency 72%, max err 12%
+   warm-centroid  6.33/12 moved, 1.19 m, adjacency 56%, max err 26%
+   warm-seed      1.50/12 moved, 0.33 m, adjacency 67%, max err 14%
+   keep           0.58/12 moved, 0.07 m, adjacency 71%, max err 10%
+
+4. Edges
+   W=22: usable 382 m2 for 422 m2 of targets: max err 34%, mean 9.4%, shortfall 63 m2, adj 9/14
+   W=20: usable 360 m2 for 422 m2 of targets: max err 78%, mean 19.2%, shortfall 81 m2, adj 12/14
+   W=18: usable 338 m2 for 422 m2 of targets: max err 54%, mean 16.3%, shortfall 110 m2, adj 11/14
+   column swept over every free cell (16 positions end inside a room): inside a room under 25 m2 0 times ()
+   base layout columns inside: none
+   square plate 18 x 18 m, core in the middle: 0% of the floor beyond 9 m from a facade; window rooms reaching deeper: -; no window: offA
+   square plate 24 x 24 m, core in the middle: 2% of the floor beyond 9 m from a facade; window rooms reaching deeper: open 9.5m; no window: offB, lounge
+   square plate 30 x 30 m, core in the middle: 14% of the floor beyond 9 m from a facade; window rooms reaching deeper: open 11.5m; no window: offA, offB
+   square plate 36 x 36 m, core in the middle: 24% of the floor beyond 9 m from a facade; window rooms reaching deeper: open 9.5m; no window: meet1, offA, offB

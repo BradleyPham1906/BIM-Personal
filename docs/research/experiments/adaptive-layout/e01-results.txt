@@ -1,0 +1,24 @@
+ok    Spiral: sum of symmetric flows: computed 435, published 435
+ok    Spiral: Fig. 17.6 adjacency score: computed 385, published 385
+ok    Spiral: Fig. 17.7 adjacency score: computed 405, published 405
+ok    ALDEP: selection order 3,7,6,5,2,1,4: computed 1, published 1
+      ALDEP layout (rows top to bottom): CEBH / GFAD / GFAD
+ok    ALDEP: layout score (corner adjacency counts, both triangles): computed 260, published 260
+ok    ALDEP: maximum possible (all positive pairs, both triangles): computed 270, published 270
+ok    G16: adjacency score with flows (side adjacency): computed 260, published 260
+ok    G16: rectilinear centroid distance score (side 10): computed 8150, published 8150
+ok    CORELAP: TCR 19,22,14,19,23,22,17: computed 1, published 1
+ok    CORELAP: selection order 5,6,7,2,1,4,3: computed 1, published 1
+ok    CORELAP: distance score (unit squares): computed 42, published 42
+ok    CRAFT: initial distance score: computed 815, published 815
+ok    CRAFT: iteration 1 candidate pairs (adjacent or equal area): computed 16, published 16
+ok    CRAFT: iteration 1 estimated savings equal to Table 17.30: computed 16, published 16
+ok    CRAFT: after exchange D-H (estimate 90, actual 60): computed 755, published 755
+ok    CRAFT: iteration 2 candidate pairs: computed 18, published 18
+ok    CRAFT: iteration 2 estimated savings equal to Table 17.31: computed 18, published 18
+ok    CRAFT: after exchange C-H: computed 740, published 740
+ok    CRAFT: iteration 3 two-way exchanges with positive estimate: computed 0, published 0
+      equal-area 4x2 QAP: 40320 assignments, exact optimum 570; pairwise exchange from 3 starts: 580, 580, 580
+ok    QAP nug12: cost of the reported optimal permutation (either reading of p): computed 578, published 578
+      nug12 pairwise exchange, 20 random starts: best 586, median 610, worst 644 (optimum 578); starts reaching 578: 0
+all published values reproduced
