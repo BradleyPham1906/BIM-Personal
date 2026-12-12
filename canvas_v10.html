@@ -45715,15 +45715,15 @@ function civilCraftAppCommand(){bimShellSetTab(A3D_CCA.open?(A3D_CCA.prev||'brow
    holds CivilCraft (civil/civilcraft-app.js). The owner, 2026-12-05 ("all as recommended", docs/research/
    research-v336-gaps.md decision 2): CadCraft is the drawing block (DWG and DXF drafting, dimensions, blocks, sheets), in a
    domain of its own, "cad"; the app's own drafting stays until a round trip is proven. Its browser edition 0.12.1 is
-   committed, English only and under the app's name (runtime/cadcraft-app/0.13.0, tools/cadcraft/copy_edition.py).
+   committed, English only and under the app's name (runtime/cadcraft-app/0.14.0, tools/cadcraft/copy_edition.py).
    - Send the drawing: the model as the app's own DXF (io/export-mappings.js bimBuildDXF), opened in CadCraft by its own
      Open (its file input: a drawing open already keeps its tab, as AutoCAD's).
    - Bring back: CadCraft's drawing as its own DXF writer writes it (window.cadcraft.exportSet.run('dxf')), less what we
      sent and it did not change, read by the app's DXF import (one step of Undo), in place of what it brought before.
    - A mode of the left rail, beside BIM and Civil; on a computer, a tab of the ribbon.
    Over http(s) only: ES modules and import maps. research: docs/research/research-cadcraft.md. */
-var CAD_CRAFT_APP={version:'0.13.0',dir:'cadcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/cadcraft-app/0.13.0/index.html'};
+var CAD_CRAFT_APP={version:'0.14.0',dir:'cadcraft-app/0.14.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/cadcraft-app/0.14.0/index.html'};
 var A3D_KCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true,modelSig:'',base:null,cadVer:-1};
 
 /* ---- pure helpers (tests/unit/cadcraft-app.test.mjs) ---- */
@@ -47791,7 +47791,7 @@ function bimCraftDocsFromFile(map){
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
 /* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
    so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
-var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.13/',partcraft:'apps/partcraft/0.13/',takeoffcraft:'apps/takeoffcraft/0.13/',markupcraft:'apps/markupcraft/0.13/',modelcraft:'apps/modelcraft/0.13/',detailcraft:'apps/detailcraft/0.13/'};
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.14/',partcraft:'apps/partcraft/0.13/',takeoffcraft:'apps/takeoffcraft/0.13/',markupcraft:'apps/markupcraft/0.13/',modelcraft:'apps/modelcraft/0.13/',detailcraft:'apps/detailcraft/0.13/'};
 function bimCraftDocHost(w,app){
   var core=A3D_CRAFT_CORE[app],url,imp;
   if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
@@ -86570,6 +86570,7 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "Edit", "cmd:COPYCLIP", "Copy", "Copy the selection to the clipboard (Ctrl+C)"],
   ["cad", "Edit", "cmd:PASTECLIP", "Paste", "Paste: the copy follows the cursor, click where it goes (Ctrl+V)"],
   ["cad", "Edit", "cmd:CUTCLIP", "Cut", "Cut"],
+  ["cad", "Edit", "cmd:CUTBASE", "Cut with base point", "Cut with base point"],
   ["cad", "Edit", "cmd:PASTEORIG", "Paste in place", "Paste in place"],
   ["cad", "Edit", "cmd:PASTEAREA", "Paste a copied area", "Paste a copied area"],
   ["cad", "Edit", "cmd:DUPLICATE", "Duplicate and move", "Duplicate and move"],
@@ -86577,6 +86578,7 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "Edit", "cmd:SELECTALL", "Select all", "Select all"],
   ["cad", "Edit", "cmd:DESELECT", "Select none", "Select none"],
   ["cad", "Edit", "cmd:QSELECT", "Quick select", "Quick select"],
+  ["cad", "Edit", "cmd:SELECTIONSET", "Selection sets…", "Selection sets…"],
   ["cad", "Edit", "cmd:SELECTSIMILAR", "Select similar", "Select similar"],
   ["cad", "Edit", "cmd:SELLINE", "Select all lines", "Select all lines"],
   ["cad", "Edit", "cmd:SELCRV", "Select all curves (arcs, circles, ellipses, polylines, splines)", "Select all curves (arcs, circles, ellipses, polylines, splines)"],
@@ -86643,6 +86645,9 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "View", "cmd:PREVIEWFILE", "Look at saved previews", "Look at saved previews"],
   ["cad", "View", "cmd:GISIMPORT", "Import GIS data", "Import GIS data"],
   ["cad", "View", "cmd:AUDIT", "Check and repair", "Check and repair"],
+  ["cad", "View", "cmd:CHECKSTANDARDS", "Check standards", "Check standards"],
+  ["cad", "View", "cmd:STANDARDS", "Standards files", "Standards files"],
+  ["cad", "View", "cmd:REVIEWCHANGES", "Review changes", "Review changes"],
   ["cad", "View", "cmd:RECOVER", "Recover a damaged file", "Recover a damaged file"],
   ["cad", "View", "cmd:APPLOAD", "Load application…", "Load application…"],
   ["cad", "View", "cmd:ALIASEDIT", "Edit aliases…", "Edit aliases…"],
@@ -86650,6 +86655,7 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "View", "cmd:SHORTCUTS", "Keyboard shortcuts…", "Keyboard shortcuts…"],
   ["cad", "View", "cmd:OPTIONKEYS", "Option letters…", "Option letters…"],
   ["cad", "View", "cmd:LASER", "Laser…", "Laser…"],
+  ["cad", "View", "cmd:BOXJOINT", "Box with finger joints…", "Box with finger joints…"],
   ["cad", "View", "cmd:FLOORS", "Floors…", "Floors…"],
   ["cad", "View", "cmd:CLASSES", "Classes…", "Classes…"],
   ["cad", "View", "cmd:DOCUMENTS", "Documents…", "Documents…"],
@@ -86658,6 +86664,8 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "Draw", "cmd:RECTANG", "Rectangle", "Rectangle (REC)"],
   ["cad", "Draw", "cmd:POLYGON", "Polygon", "Polygon (POL)"],
   ["cad", "Draw", "cmd:ELLIPSE", "Ellipse", "Ellipse (EL)"],
+  ["cad", "Draw", "cmd:SVGIN", "SVG drawing", "Bring in an SVG file as lines, arcs, circles, polylines and splines you can edit, loose or as one block"],
+  ["cad", "Draw", "cmd:READYOUTLINE", "Ready outlines", "Draw a star, heart, arrow, gear outline, slot, cross, ring or tag as a closed polyline from typed sizes, with rounded corners"],
   ["cad", "Draw", "cmd:TEXT", "Text", "Single-line text (DT)"],
   ["cad", "Draw", "cmd:MTEXT", "Paragraph", "Paragraph text: drag its width, then type in place (MT or T)"],
   ["cad", "Draw", "cmd:QRCODE", "QR code", "Place a QR code for a text or a link (QRCODE)"],
@@ -86766,6 +86774,7 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "Annotate", "cmd:DIMRADIUS", "Radius", "Radius dimension (DRA)"],
   ["cad", "Annotate", "cmd:DIMDIAMETER", "Diameter", "Diameter dimension (DDI)"],
   ["cad", "Annotate", "cmd:MLEADER", "Leader", "Multileader: an arrow, a leader and a note (MLD)"],
+  ["cad", "Annotate", "cmd:CHAMFERNOTE", "Chamfer note", "Place a chamfer note such as 2 x 45° with one pick; it follows the chamfer when the corner changes"],
   ["cad", "Annotate", "cmd:DIMCONTINUE", "Continue dimension", "Continue dimension"],
   ["cad", "Annotate", "cmd:DIMBASELINE", "Baseline dimension", "Baseline dimension"],
   ["cad", "Annotate", "cmd:DIMORDINATE", "Ordinate dimension", "Ordinate dimension"],
@@ -86778,6 +86787,7 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "Annotate", "cmd:DIMINSPECT", "Inspection dimension", "Inspection dimension"],
   ["cad", "Annotate", "cmd:DIMOVERRIDE", "Override dimension settings", "Override dimension settings"],
   ["cad", "Annotate", "cmd:DIMREASSOCIATE", "Tie dimension to objects", "Tie dimension to objects"],
+  ["cad", "Annotate", "cmd:DIMREBUILD", "Rebuild dimensions from loose pieces", "Rebuild dimensions from loose pieces"],
   ["cad", "Annotate", "cmd:DIMDISASSOCIATE", "Free dimension from objects", "Free dimension from objects"],
   ["cad", "Annotate", "cmd:CENTERMARK", "Center mark", "Center mark"],
   ["cad", "Annotate", "cmd:CENTERLINE", "Center line", "Center line"],
@@ -86843,9 +86853,11 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "Blocks", "cmd:CREDITS", "Credits table", "Credits table"],
   ["cad", "Blocks", "cmd:BOMEXPORT", "Export BOM as CSV", "Export BOM as CSV"],
   ["cad", "Blocks", "cmd:XATTACH", "Link a drawing (xref)", "Link a drawing (xref)"],
-  ["cad", "Blocks", "cmd:XREF", "Linked drawings", "Linked drawings"],
+  ["cad", "Blocks", "cmd:XREFPANEL", "Linked drawings", "Linked drawings"],
   ["cad", "Blocks", "cmd:DELBLOCKS", "Delete blocks", "Delete blocks"],
   ["cad", "Blocks", "cmd:BLOCKSPALETTE", "Blocks panel", "Blocks panel"],
+  ["cad", "Blocks", "cmd:CONTENT", "Content from a drawing", "Content from a drawing"],
+  ["cad", "Blocks", "cmd:TOOLPALETTES", "Tool palettes", "Tool palettes"],
   ["cad", "Blocks", "cmd:BCONVERT", "Convert repeats to blocks", "Convert repeats to blocks"],
   ["cad", "Blocks", "cmd:BSEARCH", "Find blocks", "Find blocks"],
   ["cad", "Blocks", "cmd:BREPLACE", "Replace blocks", "Replace blocks"],
@@ -86865,6 +86877,8 @@ var HUB_CRAFT_TOOLS=[
   ["cad", "Sheets", "cmd:LAYOUT", "New sheet", "A new layout with a title block and a viewport (LAYOUT)"],
   ["cad", "Sheets", "cmd:MVIEW", "Viewport", "Add a viewport onto the model, on a layout (MV)"],
   ["cad", "Sheets", "cmd:VPCLIP", "Clip viewport", "Clip viewport"],
+  ["cad", "Sheets", "cmd:VPHIDE", "Hide in viewport", "Hide in viewport"],
+  ["cad", "Sheets", "cmd:VPSHOW", "Show in viewport", "Show in viewport"],
   ["cad", "Sheets", "cmd:MAKEVIEWPORT", "Make viewport", "Make viewport"],
   ["cad", "Sheets", "cmd:PAGESETUP", "Page setup", "Page setup"],
   ["cad", "Sheets", "cmd:PLOTSTYLES", "Plot styles", "Plot styles"],

@@ -16,15 +16,15 @@ import { hubEmit } from '../hub/hub.js';
    holds CivilCraft (civil/civilcraft-app.js). The owner, 2026-12-05 ("all as recommended", docs/research/
    research-v336-gaps.md decision 2): CadCraft is the drawing block (DWG and DXF drafting, dimensions, blocks, sheets), in a
    domain of its own, "cad"; the app's own drafting stays until a round trip is proven. Its browser edition 0.12.1 is
-   committed, English only and under the app's name (runtime/cadcraft-app/0.13.0, tools/cadcraft/copy_edition.py).
+   committed, English only and under the app's name (runtime/cadcraft-app/0.14.0, tools/cadcraft/copy_edition.py).
    - Send the drawing: the model as the app's own DXF (io/export-mappings.js bimBuildDXF), opened in CadCraft by its own
      Open (its file input: a drawing open already keeps its tab, as AutoCAD's).
    - Bring back: CadCraft's drawing as its own DXF writer writes it (window.cadcraft.exportSet.run('dxf')), less what we
      sent and it did not change, read by the app's DXF import (one step of Undo), in place of what it brought before.
    - A mode of the left rail, beside BIM and Civil; on a computer, a tab of the ribbon.
    Over http(s) only: ES modules and import maps. research: docs/research/research-cadcraft.md. */
-var CAD_CRAFT_APP={version:'0.13.0',dir:'cadcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/cadcraft-app/0.13.0/index.html'};
+var CAD_CRAFT_APP={version:'0.14.0',dir:'cadcraft-app/0.14.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/cadcraft-app/0.14.0/index.html'};
 var A3D_KCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',prev:'browser',ro:null,auto:true,modelSig:'',base:null,cadVer:-1};
 
 /* ---- pure helpers (tests/unit/cadcraft-app.test.mjs) ---- */
