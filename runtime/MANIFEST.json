@@ -290,14 +290,6 @@
    "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
-   "path": "modelcraft-app/0.13.0/FILES.json",
-   "bytes": 291733,
-   "sha256": "c5e41d0595b391f9288c4a6e48770243bd4578a4be5190e606ff63b02fa3460c",
-   "tree": "modelcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/modelcraft/releases/download/modelcraft-v0.13.0/modelcraft-browser-edition-v0.13.0.zip (SHA-256 5c4e0b113fc0b9100be187ce0ec24e598518dcdc595a179edd58ceca67dfbf7f), English only, under the app's name and look (V310), copied by tools/modelcraft/copy_edition.py; its FILES.json pins each of its 2,253 files",
-   "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "detailcraft-app/0.13.0/FILES.json",
    "bytes": 151551,
    "sha256": "481074c93f72531753ad721a87e5dd54f2afca71ff282c016a3f21a29c8f46e2",
@@ -444,6 +436,14 @@
    "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
    "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "modelcraft-app/0.14.0/FILES.json",
+   "bytes": 338513,
+   "sha256": "c8e602e6e8c78ad4330d4640cb84804fbb1b00a583af595462936beeee66552c",
+   "tree": "modelcraft-app/0.14.0",
+   "from": "https://github.com/getcadcraft/modelcraft/releases/download/modelcraft-v0.14.0/modelcraft-browser-edition-v0.14.0.zip (SHA-256 ea5ceec01a4389c7d3411c121a90a3c0cadd346192b60b34257a355d9b20c286), English only, under the app's name and look (V310), copied by tools/modelcraft/copy_edition.py; its FILES.json pins each of its 2,552 files",
+   "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",

@@ -18,7 +18,7 @@ import { hubEmit } from '../hub/hub.js';
    Civil, CAD, Parts, Takeoff and Markup modes hold their sister apps. The owner, 2026-12-06 (docs/research/
    research-eight-apps.md D1, D3): the third of the four, a tab beside the app's own modeller, both kept; the hub's winners
    choose where the two do one thing. Its browser edition 0.12.1 is committed, English only and under the app's name
-   (runtime/modelcraft-app/0.13.0, tools/modelcraft/copy_edition.py).
+   (runtime/modelcraft-app/0.14.0, tools/modelcraft/copy_edition.py).
    - Send model: the selected solids as a binary STL (millimetres, Z up: the axes ModelCraft's own STL reader and writer
      use, io/stl.js), imported by ModelCraft's own Import, as a group in its model.
    - Bring back: ModelCraft's model as its own STL writer writes it (io/stl.js exportStl), in place of the solids that were
@@ -26,9 +26,9 @@ import { hubEmit } from '../hub/hub.js';
      there changed.
    - ModelCraft's own toolbar is the ribbon's Model tab: its push/pull, follow me, components, solid tools and exports.
    Over http(s) only: ES modules and import maps. research: docs/research/research-modelcraft.md. */
-var MODEL_CRAFT_APP={version:'0.13.0',dir:'modelcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  stl:'assets/apps/modelcraft/0.13/io/stl.js',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/modelcraft-app/0.13.0/index.html'};
+var MODEL_CRAFT_APP={version:'0.14.0',dir:'modelcraft-app/0.14.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  stl:'assets/apps/modelcraft/0.14/io/stl.js',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/modelcraft-app/0.14.0/index.html'};
 var A3D_MDC={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',sentIds:[],prev:'browser',ro:null,auto:true,selSig:'',modelSig:'',io:null};
 
 /* ---- pure helpers (tests/unit/modelcraft-app.test.mjs) ---- */
