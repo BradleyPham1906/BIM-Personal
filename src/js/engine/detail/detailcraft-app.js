@@ -12,7 +12,7 @@ import { hubEmit } from '../hub/hub.js';
    Civil, CAD, Parts, Takeoff, Markup and Model modes hold their sister apps. The owner, 2026-12-06 (docs/research/
    research-eight-apps.md D1): the fourth of the four, for steel detailing (connections, plates, bolts and welds, shop
    drawings, NC1 files). Its browser edition 0.12.1 is committed, English only and under the app's name
-   (runtime/detailcraft-app/0.13.0, tools/detailcraft/copy_edition.py).
+   (runtime/detailcraft-app/0.14.0, tools/detailcraft/copy_edition.py).
    - Linked, not copied: our steel columns and beams go to DetailCraft as its members, through its own edit path (one step
      of its Undo): its catalogue size when our type is one (W, HSS, Pipe), else a profile of its own made from our
      section. Each of our members keeps the member it made there, so a changed model updates the same members in place
@@ -20,9 +20,9 @@ import { hubEmit } from '../hub/hub.js';
    - Sent by themselves each time the tab is shown and the members changed; Send members sends them at once.
    - DetailCraft's own toolbar is the ribbon's Detail tab: its connections, drawings, NC1, bill of materials and IFC.
    Over http(s) only: ES modules and import maps. research: docs/research/research-detailcraft.md. */
-var DETAIL_CRAFT_APP={version:'0.13.0',dir:'detailcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  profiles:'assets/apps/detailcraft/0.13/profiles.js',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/detailcraft-app/0.13.0/index.html'};
+var DETAIL_CRAFT_APP={version:'0.14.0',dir:'detailcraft-app/0.14.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  profiles:'assets/apps/detailcraft/0.14/profiles.js',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/detailcraft-app/0.14.0/index.html'};
 var A3D_DTC={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',map:{},prev:'browser',ro:null,auto:true,prof:null};
 
 /* ---- pure helpers (tests/unit/detailcraft-app.test.mjs) ---- */
