@@ -258,14 +258,6 @@
    "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
   },
   {
-   "path": "cadcraft-app/0.13.0/FILES.json",
-   "bytes": 507807,
-   "sha256": "07ee89953d3810ca5839c14e4eff50f7138b66aee8031f53c1f5a8e82319527b",
-   "tree": "cadcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/cadcraft/releases/download/cadcraft-v0.13.0/cadcraft-browser-edition-v0.13.0.zip (SHA-256 435319e54d3de4fb598d0047e1a184cce7f789e0cb826a118a4f90c66824d255), English only, under the app's name and look (V310), copied by tools/cadcraft/copy_edition.py; its FILES.json pins each of its 3,883 files",
-   "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
-  },
-  {
    "path": "partcraft-app/0.13.0/FILES.json",
    "bytes": 345902,
    "sha256": "d53a97f913387eaa84b17e7edaad17bfcf894791f27f5688156c7f8ce90baac6",
@@ -444,6 +436,14 @@
    "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
    "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "cadcraft-app/0.14.0/FILES.json",
+   "bytes": 765355,
+   "sha256": "75782149ec8e5ac96b0abb0e93f9404af9dd63ec644671666652f340d715e06c",
+   "tree": "cadcraft-app/0.14.0",
+   "from": "https://github.com/getcadcraft/cadcraft/releases/download/cadcraft-v0.14.0/cadcraft-browser-edition-v0.14.0.zip (SHA-256 3496bff2e866c5acc81077b90bffbcd51345d44a865a2d305d0f6ba5b83c59bf), English only, under the app's name and look (V310), copied by tools/cadcraft/copy_edition.py; its FILES.json pins each of its 5,726 files",
+   "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
   }
  ],
  "three": "0.187.0",
