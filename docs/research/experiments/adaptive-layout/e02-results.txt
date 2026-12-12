@@ -1,0 +1,23 @@
+programme | rooms | rows | binaries | limit s | status | time s | objective | dual bound | gap % | nodes | req met | desired met | forbidden | max area err % | worst aspect
+house8 | 8 | 372 | 148 | 5 | 13 | 5.01 | 68.83 | 144.48 | 109.9 | 1953 | 2/2 | 6/7 | 0 | 37.5 | 3.00
+house8 | 8 | 372 | 148 | 60 | 13 | 60.01 | 94.42 | 125.41 | 32.8 | 33768 | 2/2 | 6/7 | 0 | 8.4 | 3.00
+clinic12 | 12 | 664 | 316 | 5 | 13 | 5.01 | 51.61 | 307.39 | 495.7 | 198 | 1/1 | 5/12 | 0 | 2.1 | 2.99
+clinic12 | 12 | 664 | 316 | 60 | 13 | 60.01 | 116.80 | 254.12 | 117.6 | 10602 | 1/1 | 8/12 | 0 | 1.2 | 3.00
+office20 | 20 | 1458 | 836 | 5 | 13 | 5.01 | Infinity | 297.98 | n/a | 82 | - | - | - | - | -
+office20 | 20 | 1458 | 836 | 60 | 13 | 60.01 | Infinity | 287.79 | n/a | 4288 | - | - | - | - | -
+office20 | 20 | 1458 | 836 | 300 | 13 | 300.01 | Infinity | 264.64 | n/a | 23911 | - | - | - | - | -
+# seed house8 | score 57.85 | req 2/2 | desired 5/7
+house8+seed | 8 | 372 | 148 | 5 | 13 | 5.01 | 67.20 | 138.58 | 106.2 | 1310 | 2/2 | 5/7 | 0 | 17.1 | 3.00
+# seed house8 | score 57.85 | req 2/2 | desired 5/7
+house8+seed | 8 | 372 | 148 | 60 | 13 | 60.02 | 94.42 | 125.78 | 33.2 | 32765 | 2/2 | 6/7 | 0 | 8.4 | 3.00
+# seed clinic12 | score 65.38 | req 1/1 | desired 5/12
+clinic12+seed | 12 | 664 | 316 | 5 | 13 | 5.04 | 51.69 | 307.39 | 494.7 | 249 | 1/1 | 6/12 | 0 | 14.6 | 3.00
+# seed clinic12 | score 65.38 | req 1/1 | desired 5/12
+clinic12+seed | 12 | 664 | 316 | 60 | 13 | 60.04 | 116.80 | 254.12 | 117.6 | 10100 | 1/1 | 8/12 | 0 | 1.2 | 3.00
+# seed office20 | score 122.72 | req 2/2 | desired 14/17
+office20+seed | 20 | 1458 | 836 | 5 | 13 | 5.02 | 106.96 | 297.98 | 178.6 | 302 | 2/2 | 14/17 | 0 | 0.0 | 2.82
+# seed office20 | score 122.72 | req 2/2 | desired 14/17
+office20+seed | 20 | 1458 | 836 | 60 | 13 | 60.03 | 106.96 | 287.48 | 168.8 | 4246 | 2/2 | 14/17 | 0 | 0.0 | 2.82
+# status 7 = optimal, 13 = time limit (highs.constants.modelStatus). objective = weighted shared wall (m x Muther weight) - 0.1 x sum(w + h). Infinity = no feasible layout found.
+# one fresh Node process per solve; Node v22.23.5, 4-core Intel Xeon 2.10 GHz, highs-js 1.16.0 (HiGHS in WebAssembly, single thread); 2026-12-10/11
+house8 | 8 | 372 | 148 | 600 | 7 | 240.95 | 94.67 | 94.68 | 0.0 | 107843 | 2/2 | 6/7 | 0 | 11.8 | 3.00   (600 s limit: proved optimal at 241 s)

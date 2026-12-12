@@ -1,0 +1,50 @@
+clinic12: 12 rooms, 66 pairs; reference 17.96 x 12 m; step limit 10 s, base limit 60 s, lambda 1
+
+fresh: step | width m | status | time s | score | desired met /12 | max area err % | rooms changing neighbours /12 | pairs changing side /66 | mean centre shift %
+  0 | 17.06 | base | - | 102.6 | 9 | 15.2 | - | - | -
+  1 | 17.96 | 13 | 10.014 | 87.1 | 8 | 3.0 | 10 | 53 | 59.7
+  2 | 18.86 | 13 | 10.006 | 89.7 | 5 | 1.1 | 12 | 49 | 47.2
+  3 | 19.76 | 13 | 10.010 | 90.3 | 6 | 2.0 | 11 | 33 | 39.8
+  4 | 20.66 | 13 | 10.018 | 67.5 | 6 | 1.0 | 11 | 54 | 58.5
+  5 | 21.56 | 13 | 10.002 | 94.0 | 8 | 1.0 | 11 | 49 | 50.5
+  6 | 22.45 | 13 | 10.003 | 96.8 | 7 | 31.1 | 11 | 54 | 59.5
+  7 | 23.35 | 13 | 10.00 | no layout
+  8 | 24.25 | 13 | 10.005 | 118.2 | 7 | 71.8 | - | - | -
+  9 | 25.15 | 13 | 10.002 | 79.7 | 7 | 116.8 | 12 | 55 | 47.7
+  total over 7 steps: rooms changing neighbours 78, pairs changing side 347, mean centre shift per step 51.8 %
+
+warm: step | width m | status | time s | score | desired met /12 | max area err % | rooms changing neighbours /12 | pairs changing side /66 | mean centre shift %
+  0 | 17.06 | base | - | 102.6 | 9 | 15.2 | - | - | -
+  1 | 17.96 | 13 | 10.013 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  2 | 18.86 | 13 | 10.002 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  3 | 19.76 | 13 | 10.002 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  4 | 20.66 | 13 | 10.008 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  5 | 21.56 | 13 | 10.025 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  6 | 22.45 | 13 | 10.005 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  7 | 23.35 | 13 | 10.003 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  8 | 24.25 | 13 | 10.002 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  9 | 25.15 | 13 | 10.015 | 102.6 | 9 | 15.2 | 0 | 0 | 0.0
+  total over 9 steps: rooms changing neighbours 0, pairs changing side 0, mean centre shift per step 0.0 %
+
+fixed: step | width m | status | time s | score | desired met /12 | max area err % | rooms changing neighbours /12 | pairs changing side /66 | mean centre shift %
+  0 | 17.06 | base | - | 102.6 | 9 | 15.2 | - | - | -
+  1 | 17.96 | 7 | 0.002 | 108.6 | 9 | 46.8 | 0 | 0 | 3.6
+  2 | 18.86 | 7 | 0.002 | 112.3 | 9 | 69.5 | 4 | 0 | 3.5
+  3 | 19.76 | 7 | 0.002 | 117.2 | 9 | 67.1 | 4 | 3 | 3.3
+  4 | 20.66 | 7 | 0.002 | 118.6 | 9 | 76.6 | 0 | 0 | 2.1
+  5 | 21.56 | 7 | 0.002 | 118.5 | 9 | 91.2 | 0 | 0 | 2.2
+  6 | 22.45 | 7 | 0.002 | 118.5 | 9 | 104.9 | 0 | 1 | 2.1
+  7 | 23.35 | 7 | 0.001 | 118.5 | 9 | 118.7 | 0 | 2 | 2.0
+  8 | 24.25 | 7 | 0.002 | 116.9 | 9 | 144.6 | 3 | 0 | 2.1
+  9 | 25.15 | 7 | 0.002 | 116.6 | 9 | 148.6 | 2 | 0 | 1.5
+  total over 9 steps: rooms changing neighbours 13, pairs changing side 6, mean centre shift per step 2.5 %
+
+fixed topology, drag back: scale | width | status | time s | score
+  1.40 | 25.15 | 7 | 0.002 | 116.6
+  1.20 | 21.56 | 7 | 0.002 | 118.5
+  1.00 | 17.96 | 7 | 0.002 | 108.6
+  0.95 | 17.06 | 7 | 0.002 | 102.6
+  0.90 | 16.17 | 8 | 0.001 | infeasible or none
+  0.85 | 15.27 | 8 | 0.001 | infeasible or none
+  0.80 | 14.37 | 8 | 0.001 | infeasible or none
+# status 7 optimal, 8 infeasible, 13 time limit. Node v22.23.5, highs-js 1.16.0.
