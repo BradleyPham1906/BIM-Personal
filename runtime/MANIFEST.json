@@ -282,14 +282,6 @@
    "licence": "Apache-2.0 (TakeoffCraft); its libraries under MIT, ISC, Apache-2.0 and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
-   "path": "markupcraft-app/0.13.0/FILES.json",
-   "bytes": 157899,
-   "sha256": "0fa1314a52b8ae0e4a60a4021535c34c70f62ca3f46ea83eae35848aecd82007",
-   "tree": "markupcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/markupcraft/releases/download/markupcraft-v0.13.0/markupcraft-browser-edition-v0.13.0.zip (SHA-256 bb6300f331c1c6b31ab968d7256400e84b393e0c07d6b0317fd4c5b5de701255), English only, under the app's name and look (V310), copied by tools/markupcraft/copy_edition.py; its FILES.json pins each of its 1,247 files",
-   "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "modelcraft-app/0.13.0/FILES.json",
    "bytes": 291733,
    "sha256": "c5e41d0595b391f9288c4a6e48770243bd4578a4be5190e606ff63b02fa3460c",
@@ -444,6 +436,14 @@
    "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
    "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "markupcraft-app/0.14.0/FILES.json",
+   "bytes": 103713,
+   "sha256": "6d470c81767627b240f2e0766e98aaac8dabd18fb5cbd931097f06ce06ceedb1",
+   "tree": "markupcraft-app/0.14.0",
+   "from": "https://github.com/getcadcraft/markupcraft/releases/download/markupcraft-v0.14.0/markupcraft-browser-edition-v0.14.0.zip (SHA-256 bc47b58ba78ac33769c8e5e7011d3f8b6646b0f0e9688eedddedeef9d8b601b0), English only, under the app's name and look (V310), copied by tools/markupcraft/copy_edition.py; its FILES.json pins each of its 841 files",
+   "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",

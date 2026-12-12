@@ -771,6 +771,7 @@ var HUB_CRAFT_TOOLS=[
   ["markup", "File", "act:page-move-up", "Move page earlier", "Move page earlier"],
   ["markup", "File", "act:page-move-down", "Move page later", "Move page later"],
   ["markup", "File", "act:page-insert-pdf", "Insert pages from a PDF…", "Insert pages from a PDF…"],
+  ["markup", "File", "act:page-replace", "Replace pages from a PDF…", "Replace pages from a PDF…"],
   ["markup", "File", "act:page-insert-blank", "Insert a blank page", "Insert a blank page"],
   ["markup", "File", "act:page-delete", "Delete pages…", "Delete pages…"],
   ["markup", "File", "act:page-extract", "Extract pages…", "Extract pages…"],

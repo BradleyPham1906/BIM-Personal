@@ -1,0 +1,41 @@
+{
+    "format": "cadcraft-edition",
+    "version": 1,
+    "app": "markupcraft",
+    "name": "World BIM Platform",
+    "edition": "browser",
+    "release": "0.14",
+    "semver": "0.14.0",
+    "tag": "markupcraft-v0.14.0",
+    "zip": "markupcraft-browser-edition-v0.14.0.zip",
+    "packed_at": "2026-12-11T03:22:44Z",
+    "from": {
+        "build": "0.14",
+        "released_at": "2026-12-11 00:02 UTC",
+        "git": "3b619b7f1 (dev had uncommitted changes)"
+    },
+    "license": "Apache-2.0",
+    "libs": {
+        "cpython-wasi": "3.14.7",
+        "noble-ciphers": "2.4.0",
+        "noble-curves": "2.4.0",
+        "noble-hashes": "2.4.0",
+        "pdf-lib": "1.17.1",
+        "pdfjs": "6.3.289",
+        "tessdata": "4.1.0",
+        "tesseract": "7.0.0",
+        "wasmoon": "1.16.0",
+        "bootstrap": "5.3.8",
+        "bootstrap-icons": "1.13.2",
+        "archivo": "5.2.8",
+        "noto-sans-lao": "5.3.0"
+    },
+    "changes_to_copied_files": [
+        "help text left out of the edition (asked from the site when opened): 499 files, 99.5 MB",
+        "Renamed pdf.min.mjs, pdf.mjs, pdf.worker.min.mjs, pdf.worker.mjs to .js (and every reference to them), so servers that do not know the .mjs type still serve them as JavaScript.",
+        "Library URLs written as /assets/vendor/<lib>/current/ are pinned to the versions listed in release.json."
+    ],
+    "files": 862,
+    "bytes_before_this_file": 74126072,
+    "notes": "World BIM Platform 0.14.0"
+}
