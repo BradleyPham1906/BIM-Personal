@@ -1,8 +1,6 @@
 /* V277a's work-order tests (docs/work-orders/v277a/SPEC.md): the pure functions of src/js/engine/math/math.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v277a/v277a.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v277a/v277a.test.mjs
-   A function not built yet fails its own cases and no others. The file is read as text.
+   Moved here from docs/work-orders/v277a/ when C-23 closed the phase; `npm test` runs them. The file is read as text;
+   the last cases (C-20, C-22) load the engine.
    Expected numbers come from closed forms and from the research (docs/research/research-tensors-rotations.md,
    docs/research/experiments/v277a-tensors/), not from the implementation. */
 import { test } from 'node:test';
@@ -10,8 +8,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEngine } from './helpers/engine.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimV3Add', 'bimV3Sub', 'bimV3Scale', 'bimV3Dot', 'bimV3Cross', 'bimV3Len', 'bimV3Norm',
   'bimM3Ident', 'bimM3Mul', 'bimM3T', 'bimM3MulV', 'bimM3Det',
   'bimQMul', 'bimQConj', 'bimQNormalize', 'bimQCanon', 'bimQRotate', 'bimQFromAxisAngle',
@@ -241,4 +240,25 @@ test('WO-19 the inverse of a 6x6 (stiffness from compliance), with pivoting; sin
   const Pi = inv(P); near(Pi[0][1], 1, 1e-15, 'a zero first pivot needs a row swap'); near(Pi[5][5], 0.125, 1e-15);
   assert.ok(inv([[1, 2, 0, 0, 0, 0], [2, 4, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 1, 0], [0, 0, 0, 0, 0, 1]]).error, 'singular');
   assert.ok(inv([[1]]).error, 'not 6x6');
+});
+
+test('C-20 the Wood Handbook record (wood.elastic, FPL-GTR-282 2021): all ten complete species give a positive-definite compliance', () => {
+  const E = loadEngine();
+  const names = ['balsa', 'birch_yellow', 'mahogany_african', 'mahogany_honduras', 'sweetgum', 'walnut_black', 'yellow_poplar',
+    'douglas_fir', 'spruce_sitka', 'spruce_engelmann'];
+  for (const n of names) {
+    const r = E.bimStd('wood.elastic', n);
+    assert.ok(r && r.GRT_EL > 0 && r.muLR > 0, n + ' read from the registry');
+    const S = fn('bimWoodOrtho')(10e9, r);
+    assert.ok(Array.isArray(S), n + ': ' + (S && S.error));
+  }
+  assert.deepEqual(E.bimStd('wood.elastic', 'douglas_fir'), { ET_EL: 0.05, ER_EL: 0.068, GLR_EL: 0.064, GLT_EL: 0.078, GRT_EL: 0.007,
+    muLR: 0.292, muLT: 0.449, muRT: 0.39, muTR: 0.374, muRL: 0.036, muTL: 0.029 });
+});
+
+test('C-22 the Sun panel\'s dome point in the displayed axes: X east, Y north, Z up', () => {
+  const E = loadEngine();
+  nearV(E.bimSunXyz({ azimuth: 0, elevation: 0 }, 10), [0, 10, 0], 1e-12, 'due north on the horizon is +Y');
+  nearV(E.bimSunXyz({ azimuth: 90, elevation: 0 }, 10), [10, 0, 0], 1e-12, 'due east is +X');
+  nearV(E.bimSunXyz({ azimuth: 180, elevation: 90 }, 10), [0, 0, 10], 1e-12, 'the zenith is +Z');
 });

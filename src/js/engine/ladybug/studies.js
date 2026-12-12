@@ -1,6 +1,7 @@
+import { bimV3Dot } from '../math/math.js';
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { LIGHT, faceNormal, meshOf, vdot } from '../core/mesh-primitives.js';
+import { LIGHT, faceNormal, meshOf } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSunNow, bimSunSettings } from '../site/sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
@@ -172,10 +173,10 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
           f=m.f[j];if(!f||f.length<3)continue;
           w=[];c=[0,0,0];for(q=0;q<f.length;q++){w.push(wv[f[q]]);c[0]+=wv[f[q]][0]/f.length;c[1]+=wv[f[q]][1]/f.length;c[2]+=wv[f[q]][2]/f.length;}
           n=faceNormal(w);
-          if(flat?vdot(n,V.d)>=0:vdot(n,[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]])<=0)continue;
+          if(flat?bimV3Dot(n,V.d)>=0:bimV3Dot(n,[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]])<=0)continue;
           pts=[];z=0;for(q=0;q<w.length;q++){var s=toScreen(w[q],V,W,H);pts.push(s);z+=s[2];}
           val=vals?vals[j]:null;
-          polys.push({pts:pts,z:z/w.length,col:typeof val==='number'?bimLbsCol(k,val,lo,hi):shade(BIM_LBS_CONTEXT,0.7+0.3*Math.abs(vdot(n,LIGHT))),v:typeof val==='number'});
+          polys.push({pts:pts,z:z/w.length,col:typeof val==='number'?bimLbsCol(k,val,lo,hi):shade(BIM_LBS_CONTEXT,0.7+0.3*Math.abs(bimV3Dot(n,LIGHT))),v:typeof val==='number'});
         }
       }
       polys.sort(function(a,b){return b.z-a.z;});

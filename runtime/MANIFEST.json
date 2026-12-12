@@ -306,27 +306,6 @@
    "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
-   "path": "bimcraft/2dc21669/LICENSE",
-   "bytes": 10174,
-   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
-   "from": "getcadcraft/bimcraft@2dc21669, LICENSE",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
-   "path": "bimcraft/2dc21669/NOTICE",
-   "bytes": 422,
-   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
-   "from": "getcadcraft/bimcraft@2dc21669, NOTICE",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
-   "path": "bimcraft/2dc21669/bim-craft.min.js",
-   "bytes": 2065400,
-   "sha256": "6342bc498ac8b9f26720a662166bbfce72cecee6279c9e8813143419c04af843",
-   "from": "getcadcraft/bimcraft@2dc21669 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
-   "licence": "Apache-2.0 (BimCraft)"
-  },
-  {
    "path": "thatopen/3.6.1/bim-thatopen.min.js",
    "bytes": 2660125,
    "sha256": "22dd899a5a1c5c33f5dfaf4f6b31d177efa793f97f3b03b3ebba9d1badb4db5a",
@@ -444,6 +423,27 @@
    "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
    "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "bimcraft/914e7e6e/LICENSE",
+   "bytes": 10174,
+   "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+   "from": "getcadcraft/bimcraft@914e7e6e, LICENSE",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft/914e7e6e/NOTICE",
+   "bytes": 422,
+   "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
+   "from": "getcadcraft/bimcraft@914e7e6e, NOTICE",
+   "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft/914e7e6e/bim-craft.min.js",
+   "bytes": 2338608,
+   "sha256": "5d3031f0f902b9a24be4934c16c0e212bb5bc5811f6b6b9756aa34b6e9f177f7",
+   "from": "getcadcraft/bimcraft@914e7e6e app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
+   "licence": "Apache-2.0 (BimCraft)"
   }
  ],
  "three": "0.187.0",
@@ -453,7 +453,7 @@
  "occt": "1.2.1",
  "occtImport": "0.0.23",
  "thatopen": "3.6.1",
- "bimcraft": "2dc21669",
+ "bimcraft": "914e7e6e",
  "mediapipe": "1.2.3",
  "webxr-hands": "1.0.20"
 }

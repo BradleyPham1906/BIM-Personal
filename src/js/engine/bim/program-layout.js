@@ -260,3 +260,4 @@ function bimPlScore(rects, items, relations, corridorArea, floorArea) {
   return { fill: floorArea > 0 ? total / floorArea : null, corridorShare: floorArea > 0 ? corridorArea / floorArea : null, deviation: deviation,
     worst: worst, required: required, met: met, adjacency: required ? met / required : null, forbidden: forbidden };
 }
+export { bimPlBands, bimPlBayWidth, bimPlCorridors, bimPlScore, bimPlSmall, bimPlStair, bimPlWallGraph };

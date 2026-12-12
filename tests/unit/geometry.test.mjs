@@ -9,11 +9,11 @@ const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} is no
 const nearAll = (a, b, eps) => { assert.equal(a.length, b.length); a.forEach((x, i) => near(x, b[i], eps)); };
 
 test('vector arithmetic', () => {
-  assert.deepEqual(E.vsub([3, 2, 1], [1, 1, 1]), [2, 1, 0]);
-  assert.equal(E.vdot([1, 2, 3], [4, 5, 6]), 32);
-  assert.deepEqual(E.vcross([1, 0, 0], [0, 1, 0]), [0, 0, 1]);
-  nearAll(E.vnorm([3, 0, 4]), [0.6, 0, 0.8]);
-  assert.deepEqual(E.vnorm([0, 0, 0]), [0, 0, 0], 'a zero vector stays zero, not NaN');
+  assert.deepEqual(E.bimV3Sub([3, 2, 1], [1, 1, 1]), [2, 1, 0]);
+  assert.equal(E.bimV3Dot([1, 2, 3], [4, 5, 6]), 32);
+  assert.deepEqual(E.bimV3Cross([1, 0, 0], [0, 1, 0]), [0, 0, 1]);
+  nearAll(E.bimV3Norm([3, 0, 4]), [0.6, 0, 0.8]);
+  assert.deepEqual(E.bimV3Norm([0, 0, 0]), [0, 0, 0], 'a zero vector stays zero, not NaN');
 });
 
 test('a face normal follows the winding', () => {

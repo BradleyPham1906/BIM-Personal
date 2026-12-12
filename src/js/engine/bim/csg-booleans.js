@@ -1,6 +1,7 @@
+import { bimV3Cross, bimV3Dot, bimV3Sub } from '../math/math.js';
 import { A3D } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { TYPES, camVecs, faceNormal, meshOf, vcross, vdot, vsub } from '../core/mesh-primitives.js';
+import { TYPES, camVecs, faceNormal, meshOf } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -10,7 +11,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
 
   // ---- __acad3dV3: CSG solid booleans + pair selection + drag-move ----
   var CSG_EPS=1e-5;
-  function planeOf(v){var n=faceNormal(v);return {n:n,w:vdot(n,v[0])};}
+  function planeOf(v){var n=faceNormal(v);return {n:n,w:bimV3Dot(n,v[0])};}
   function cpoly(v,pl){return {v:v,p:pl||planeOf(v)};}
   function cflip(p){
     return {v:p.v.slice().reverse(),p:{n:[-p.p.n[0],-p.p.n[1],-p.p.n[2]],w:-p.p.w}};
@@ -18,11 +19,11 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   function csplit(pl,poly,cof,cob,fr,bk){
     var CO=0,FR=1,BK=2,SP=3,t=0,ts=[],i;
     for(i=0;i<poly.v.length;i++){
-      var d=vdot(pl.n,poly.v[i])-pl.w;
+      var d=bimV3Dot(pl.n,poly.v[i])-pl.w;
       var ty=d<-CSG_EPS?BK:(d>CSG_EPS?FR:CO);
       t|=ty;ts.push(ty);
     }
-    if(t===CO){(vdot(pl.n,poly.p.n)>0?cof:cob).push(poly);}
+    if(t===CO){(bimV3Dot(pl.n,poly.p.n)>0?cof:cob).push(poly);}
     else if(t===FR){fr.push(poly);}
     else if(t===BK){bk.push(poly);}
     else{
@@ -32,7 +33,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         if(ti!==BK)f.push(vi);
         if(ti!==FR)b.push(vi);
         if((ti|tj)===SP){
-          var tt=(pl.w-vdot(pl.n,vi))/vdot(pl.n,vsub(vj,vi));
+          var tt=(pl.w-bimV3Dot(pl.n,vi))/bimV3Dot(pl.n,bimV3Sub(vj,vi));
           var vv=[vi[0]+(vj[0]-vi[0])*tt,vi[1]+(vj[1]-vi[1])*tt,vi[2]+(vj[2]-vi[2])*tt];
           f.push(vv);b.push(vv);
         }
@@ -79,7 +80,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(bk.length){if(!this.b)this.b=new CNode(null);this.b.build(bk);}
   };
   function triOk(a,b,c){
-    var n=vcross(vsub(b,a),vsub(c,a));
+    var n=bimV3Cross(bimV3Sub(b,a),bimV3Sub(c,a));
     return (n[0]*n[0]+n[1]*n[1]+n[2]*n[2])>1e-12;
   }
   function meshPolys(o){
@@ -129,7 +130,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     for(i=0;i<nc;i++)vol.push(0);
     for(i=0;i<tris.length;i++){
       var t2=flip[i]?[tris[i][0],tris[i][2],tris[i][1]]:tris[i];
-      vol[comp[i]]+=vdot(wv[t2[0]],vcross(wv[t2[1]],wv[t2[2]]));
+      vol[comp[i]]+=bimV3Dot(wv[t2[0]],bimV3Cross(wv[t2[1]],wv[t2[2]]));
     }
     var out=[];
     for(i=0;i<tris.length;i++){

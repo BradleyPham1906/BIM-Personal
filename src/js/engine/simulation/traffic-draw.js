@@ -1,4 +1,5 @@
-import { LIGHT, mkBoxP, vcross, vdot, vnorm, vsub } from '../core/mesh-primitives.js';
+import { bimV3Cross, bimV3Dot, bimV3Norm, bimV3Sub } from '../math/math.js';
+import { LIGHT, mkBoxP } from '../core/mesh-primitives.js';
 import { bimLayerById, bimLayerEff } from '../layers/layer-rules.js';
 import { bimDgState, bimStd } from '../standards/registry.js';
 import { bimAnimLive } from '../site-analysis/motion.js';
@@ -123,14 +124,14 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
       for(k=0;k<m.v.length;k++){var v=m.v[k],wp=[it.x+rx*v[0]+hx*v[2],y+v[1],it.z+rz*v[0]+hz*v[2]];Wp.push(wp);P.push(toScreen(wp,V,W,H));}
       var F=[];
       m.f.forEach(function(fc){
-        var a=Wp[fc[0]],b=Wp[fc[1]],c2=Wp[fc[2]],n=vnorm(vcross(vsub(b,a),vsub(c2,a))),zz=0;   /* every face, far to near: a box needs no culling */
+        var a=Wp[fc[0]],b=Wp[fc[1]],c2=Wp[fc[2]],n=bimV3Norm(bimV3Cross(bimV3Sub(b,a),bimV3Sub(c2,a))),zz=0;   /* every face, far to near: a box needs no culling */
         fc.forEach(function(q){zz+=P[q][2];});F.push({fc:fc,z:zz/fc.length,n:n});
       });
       F.sort(function(p,q){return q.z-p.z;});
       ctx.lineWidth=0.6;ctx.strokeStyle='rgba(0,0,0,0.35)';
       F.forEach(function(o){
         ctx.beginPath();o.fc.forEach(function(q,j){if(j)ctx.lineTo(P[q][0],P[q][1]);else ctx.moveTo(P[q][0],P[q][1]);});ctx.closePath();
-        ctx.fillStyle=shade(col,0.45+0.55*Math.abs(vdot(o.n,LIGHT)));ctx.fill();ctx.stroke();dw.faces++;
+        ctx.fillStyle=shade(col,0.45+0.55*Math.abs(bimV3Dot(o.n,LIGHT)));ctx.fill();ctx.stroke();dw.faces++;
       });
       dw.cars++;
     });

@@ -1,5 +1,6 @@
+import { bimV3Dot } from '../math/math.js';
 import { A3D, el } from '../core/state.js';
-import { LIGHT, TYPES, camVecs, faceNormal, meshOf, vdot } from '../core/mesh-primitives.js';
+import { LIGHT, TYPES, camVecs, faceNormal, meshOf } from '../core/mesh-primitives.js';
 import {
   drawClines, drawHatches, drawRooms, drawSkLivePreview, drawSketches
 } from '../drawing/drawing-input.js';
@@ -475,7 +476,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
        puts "wires hatch/pattern into the BIM render" in Phase 53, not this one. */
     var presentOn=bimPresentGraphics();   /* __acad3dV122 */
     for(i=0;i<polys.length;i++){
-      var pl=polys[i],kk=0.45+0.55*Math.abs(vdot(pl.n,LIGHT));
+      var pl=polys[i],kk=0.45+0.55*Math.abs(bimV3Dot(pl.n,LIGHT));
       if(!capMode&&A3D.sel===pl.o.id)kk=Math.min(1.35,kk+0.25);
       ctx.beginPath();ctx.moveTo(pl.pts[0][0],pl.pts[0][1]);
       for(j=1;j<pl.pts.length;j++)ctx.lineTo(pl.pts[j][0],pl.pts[j][1]);

@@ -1,5 +1,6 @@
+import { bimV3Dot } from '../math/math.js';
 import { A3D } from '../core/state.js';
-import { camVecs, faceNormal, vdot } from '../core/mesh-primitives.js';
+import { camVecs, faceNormal } from '../core/mesh-primitives.js';
 import { bimWorldPt } from '../drawing/plan-mode-sketch.js';
 import { bimIsPoint } from '../drawing/point-node.js';
 import { bimPickProperty } from '../site/property.js';
@@ -87,7 +88,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     for(i=0;i<CFACES.length;i++){
       var cf=CFACES[i],wpts=[],spts=[],zs=0;
       for(j=0;j<cf.f.length;j++){wpts.push(CORN[cf.f[j]]);spts.push(pts[cf.f[j]]);zs+=pts[cf.f[j]][2];}
-      if(vdot(faceNormal(wpts),V.d)<=0.12)continue;
+      if(bimV3Dot(faceNormal(wpts),V.d)<=0.12)continue;
       faces.push({cf:cf,spts:spts,z:zs/cf.f.length});
     }
     faces.sort(function(a,b){return b.z-a.z;});

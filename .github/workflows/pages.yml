@@ -19,11 +19,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # Build and deploy are two jobs, as in GitHub's own Pages template. In one job, deploy-pages asked
+  # for the github-pages artifact half a second after it was uploaded and sometimes found none yet
+  # ("No artifacts named github-pages were found"), which failed 5 deploys on 2026-12-09 and -10.
+  # Starting a second job gives GitHub time to list the artifact.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Check canvas_v10.html is what src/ builds
@@ -38,5 +39,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
