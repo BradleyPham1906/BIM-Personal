@@ -191,10 +191,14 @@ algorithm (MIT, not read); NY Multiple Dwelling Law 277 (refused); ULI and ITE p
 
 Asked together. Each has a recommendation; the topic notes hold the evidence.
 
+**Answered 2026-12-12: all eighteen as recommended** (the owner: "as recommended, then write the work orders."). The work
+orders are V353 to V361 (`docs/work-orders/v353/` to `v361/`). One correction made while writing them: in the app's programme
+(V234), strength 1 is the strongest, so the mapping is strength 1 = E, 2 = I, 3 = O (decision 1 below had it reversed).
+
 **The adjacency engine and layout**
 1. **Which calculation is "the one from school".** The REL chart scored by Muther's A 4 to X -1, or ALDEP's 64 to -1024,
    or flow times distance (CRAFT/QAP)? All three as selectable methods with their editions in the registry; default
-   Muther. And the programme's strength 3/2/1 = E/I/O, required = A, forbidden = X. Recommended: yes. (If the owner's
+   Muther. And the programme's strength 1/2/3 = E/I/O (1 strongest, as V234 keeps it), required = A, forbidden = X. Recommended: yes. (If the owner's
    course used a specific text, its scale becomes the default.)
 2. **Forbidden pairs:** no door between them (a short shared wall allowed), or no shared wall at all? Recommended: no
    shared wall, as measured.
