@@ -250,14 +250,6 @@
    "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
   },
   {
-   "path": "civilcraft-app/0.13.0/FILES.json",
-   "bytes": 310238,
-   "sha256": "b8614f5ba32e478174682869328bfd73ff7bafa34f10d4b1f6432a37e3e2c53d",
-   "tree": "civilcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/civilcraft/releases/download/civilcraft-v0.13.0/civilcraft-browser-edition-v0.13.0.zip (SHA-256 36ea6b1381c7de941385abac27a40da0f096790ad6d092eaefd725b28a8c046f), English only, under the app's name and look (V310), copied by tools/civilcraft/copy_edition.py; its FILES.json pins each of its 2,399 files",
-   "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
-  },
-  {
    "path": "cadcraft-app/0.13.0/FILES.json",
    "bytes": 507807,
    "sha256": "07ee89953d3810ca5839c14e4eff50f7138b66aee8031f53c1f5a8e82319527b",
@@ -444,6 +436,14 @@
    "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
    "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "civilcraft-app/0.14.0/FILES.json",
+   "bytes": 465392,
+   "sha256": "389ae93dc1de99cc5803d524459a0182e8a9656763ed04afaa0a2c4917289b49",
+   "tree": "civilcraft-app/0.14.0",
+   "from": "https://github.com/getcadcraft/civilcraft/releases/download/civilcraft-v0.14.0/civilcraft-browser-edition-v0.14.0.zip (SHA-256 43a63b37dac55a14da60e7e2e14d5b7ecab5850567765c9f81678354d8257ddb), English only, under the app's name and look (V310), copied by tools/civilcraft/copy_edition.py; its FILES.json pins each of its 3,430 files",
+   "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
   }
  ],
  "three": "0.187.0",
