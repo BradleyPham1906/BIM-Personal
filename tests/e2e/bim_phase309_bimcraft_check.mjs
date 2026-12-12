@@ -1,5 +1,5 @@
 /* bim_phase309_bimcraft_check.mjs -- V309's browser check: BIMCRAFT (bim/bimcraft-app.js), BimCraft's whole browser edition
-   (runtime/bimcraft-app/0.13.0) in a frame on the app's origin, driven through the page as a person would.
+   (runtime/bimcraft-app/0.14.0) in a frame on the app's origin, driven through the page as a person would.
      node tests/e2e/bim_phase309_bimcraft_check.mjs [http|file] [screenshot dir]
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';

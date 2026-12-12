@@ -242,14 +242,6 @@
    "licence": "Apache-2.0 (cc-dwg)"
   },
   {
-   "path": "bimcraft-app/0.13.0/FILES.json",
-   "bytes": 499163,
-   "sha256": "05e4391e4a7fe7826f74b7c63df1f2527fd8b0251421ffa824e3189f37b5fada",
-   "tree": "bimcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.13.0/bimcraft-browser-edition-v0.13.0.zip (SHA-256 7c1d80cc3010719fd175b3dd904b57dc5a02f4d34496b41b561a55a8191ff6d2), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 3,879 files",
-   "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "civilcraft-app/0.13.0/FILES.json",
    "bytes": 310238,
    "sha256": "b8614f5ba32e478174682869328bfd73ff7bafa34f10d4b1f6432a37e3e2c53d",
@@ -444,6 +436,14 @@
    "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
    "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "bimcraft-app/0.14.0/FILES.json",
+   "bytes": 954685,
+   "sha256": "4480831654a85f9b5a6e7bf6ce779b175054385abf0fac983019dc7d846d439f",
+   "tree": "bimcraft-app/0.14.0",
+   "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.14.0/bimcraft-browser-edition-v0.14.0.zip (SHA-256 73990ae9a53431777c53a421d940ad8d015d7b5761aa6311002d2a10b2998fb3), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 7,085 files",
+   "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",

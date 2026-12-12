@@ -29,7 +29,7 @@ import { paint } from '../map/terrain-3d.js';
        (convex), from its lowest to its highest point; the ground is flat at the lowest building's base.
      Results are never saved and never a design wind, a comfort verdict or a load: the label says so wherever they show. */
   var BIM_WIND={margins:{up:5,down:15,side:5,top:5},maxCells:60000,uLat:0.1,tauMin:0.52,Cs:0.1,flows:2,chunk:10,
-    lib:'assets/apps/bimcraft/0.13/addons/roomair/lib/lbm3d.js',
+    lib:'assets/apps/bimcraft/0.14/addons/roomair/lib/lbm3d.js',
     label:'Qualitative: not a design wind or a comfort assessment',
     ramp:['#2c5fa8','#3d9be0','#5cc4a0','#c8d64a','#f0a838','#d8452f']};
   var A3D_WIND={open:false,wired:false,dir:270,speed:5,at:1.5,cells:0,flows:0,st:'idle',err:'',job:null,res:null,w:null,seq:0,drawn:0};

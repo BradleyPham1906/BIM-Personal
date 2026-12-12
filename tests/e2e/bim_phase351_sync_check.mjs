@@ -93,7 +93,7 @@ ck(got6 && pin && all6.length === n3 + 3 && ours6.every((i) => i.project === pin
   'renamed, then a wall made 3.5 m high: the same rows update, none made twice, under the pinned name "' + pin + '" (' + all6.length + ' rows; ' + (n3 + 3) + ' expected)');
 
 // 7. BimCraft's sample building applied (bimBldCommit, as BIM's Apply does): rows by type, with sizes, none "Walls, 0 mm"
-const ifc = fs.readFileSync(path.join(root, 'runtime/bimcraft-app/0.13.0/assets/apps/bimcraft/0.13/samples/sample-house.ifc'), 'utf8');
+const ifc = fs.readFileSync(path.join(root, 'runtime/bimcraft-app/0.14.0/assets/apps/bimcraft/0.14/samples/sample-house.ifc'), 'utf8');
 await page.evaluate((t) => window.__a3dBuilding.commit(t, 'sample-house'), ifc);
 t0 = Date.now();
 const got7 = await until(() => window.__v351rows()['Walls: Exterior 2×6: wall area'] > 0, null, 30000);
