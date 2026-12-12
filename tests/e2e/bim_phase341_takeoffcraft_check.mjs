@@ -73,7 +73,7 @@ ck(rib.on && ['File', 'Edit', 'Export'].every((g) => rib.panels.includes(g)) && 
   rib.moves === 'send,help,settings' && rib.bar === 'none' && rib.own === 'none' && !rib.left,
   'the Takeoff tab is TakeoffCraft\'s own toolbar with its icons; its own toolbar gives way and the app\'s left panel holds its panels (V349d) (' + JSON.stringify(rib) + ')');
 // a plan to take off: TakeoffCraft's own sample sheet, opened by its own Open (a count needs a plan)
-const plan = await fr().evaluate(async () => { const r = await fetch(new URL('assets/apps/takeoffcraft/0.13/samples/kitchen-plan-sheet.pdf', location.href));
+const plan = await fr().evaluate(async () => { const r = await fetch(new URL('assets/apps/takeoffcraft/0.14/samples/kitchen-plan-sheet.pdf', location.href));
   const f = new File([await r.arrayBuffer()], 'kitchen-plan-sheet.pdf', { type: 'application/pdf' }); await window.takeoffcraft.openFiles([f]);
   for (let i = 0; i < 50 && !window.takeoffcraft.sheet(); i++) await new Promise((z) => setTimeout(z, 200)); return window.takeoffcraft.sheet(); });
 ck(!!plan, 'a plan opens in TakeoffCraft beside our model\'s quantities (' + plan + ')');
