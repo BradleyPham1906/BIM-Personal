@@ -12,15 +12,15 @@ import { hubEmit } from '../hub/hub.js';
 /* markupcraft-app.js -- V342: MARKUP, the whole of MarkupCraft (getcadcraft/markupcraft, Apache-2.0) inside the app, as the
    Civil, CAD, Parts and Takeoff modes hold their sister apps. The owner, 2026-12-06 (docs/research/research-eight-apps.md
    D1, D2): the second of the four, its OCR in English only. Its browser edition 0.12.1 is committed under the app's name
-   (runtime/markupcraft-app/0.13.0, tools/markupcraft/copy_edition.py).
+   (runtime/markupcraft-app/0.14.0, tools/markupcraft/copy_edition.py).
    - Our plan goes to review: the drawing area, plotted as the PDF export makes it, opens in MarkupCraft as a sheet. It is
      sent by itself the first time the tab is shown with nothing open there; Send sheet sends the plan as it is now, a new
      sheet beside the earlier ones, so MarkupCraft's Compare can show what changed between them.
    - MarkupCraft's own toolbar is the ribbon's Markup tab; its clouds, callouts, stamps, measures, OCR, BCF and the marked-up
      PDF are its own.
    Over http(s) only: ES modules and import maps. research: docs/research/research-markupcraft.md. */
-var MARKUP_CRAFT_APP={version:'0.13.0',dir:'markupcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/markupcraft-app/0.13.0/index.html'};
+var MARKUP_CRAFT_APP={version:'0.14.0',dir:'markupcraft-app/0.14.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/markupcraft-app/0.14.0/index.html'};
 var A3D_MCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:0,prev:'browser',ro:null,auto:true};
 
 /* ---- pure helpers (tests/unit/markupcraft-app.test.mjs) ---- */

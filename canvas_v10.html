@@ -46862,15 +46862,15 @@ function bimTakeoffBuilding(){
 /* markupcraft-app.js -- V342: MARKUP, the whole of MarkupCraft (getcadcraft/markupcraft, Apache-2.0) inside the app, as the
    Civil, CAD, Parts and Takeoff modes hold their sister apps. The owner, 2026-12-06 (docs/research/research-eight-apps.md
    D1, D2): the second of the four, its OCR in English only. Its browser edition 0.12.1 is committed under the app's name
-   (runtime/markupcraft-app/0.13.0, tools/markupcraft/copy_edition.py).
+   (runtime/markupcraft-app/0.14.0, tools/markupcraft/copy_edition.py).
    - Our plan goes to review: the drawing area, plotted as the PDF export makes it, opens in MarkupCraft as a sheet. It is
      sent by itself the first time the tab is shown with nothing open there; Send sheet sends the plan as it is now, a new
      sheet beside the earlier ones, so MarkupCraft's Compare can show what changed between them.
    - MarkupCraft's own toolbar is the ribbon's Markup tab; its clouds, callouts, stamps, measures, OCR, BCF and the marked-up
      PDF are its own.
    Over http(s) only: ES modules and import maps. research: docs/research/research-markupcraft.md. */
-var MARKUP_CRAFT_APP={version:'0.13.0',dir:'markupcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/markupcraft-app/0.13.0/index.html'};
+var MARKUP_CRAFT_APP={version:'0.14.0',dir:'markupcraft-app/0.14.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/markupcraft-app/0.14.0/index.html'};
 var A3D_MCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:0,prev:'browser',ro:null,auto:true};
 
 /* ---- pure helpers (tests/unit/markupcraft-app.test.mjs) ---- */
@@ -47791,7 +47791,7 @@ function bimCraftDocsFromFile(map){
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
 /* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
    so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
-var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.13/',partcraft:'apps/partcraft/0.13/',takeoffcraft:'apps/takeoffcraft/0.13/',markupcraft:'apps/markupcraft/0.13/',modelcraft:'apps/modelcraft/0.13/',detailcraft:'apps/detailcraft/0.13/'};
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.13/',partcraft:'apps/partcraft/0.13/',takeoffcraft:'apps/takeoffcraft/0.13/',markupcraft:'apps/markupcraft/0.14/',modelcraft:'apps/modelcraft/0.13/',detailcraft:'apps/detailcraft/0.13/'};
 function bimCraftDocHost(w,app){
   var core=A3D_CRAFT_CORE[app],url,imp;
   if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
@@ -87233,6 +87233,7 @@ var HUB_CRAFT_TOOLS=[
   ["markup", "File", "act:page-move-up", "Move page earlier", "Move page earlier"],
   ["markup", "File", "act:page-move-down", "Move page later", "Move page later"],
   ["markup", "File", "act:page-insert-pdf", "Insert pages from a PDF…", "Insert pages from a PDF…"],
+  ["markup", "File", "act:page-replace", "Replace pages from a PDF…", "Replace pages from a PDF…"],
   ["markup", "File", "act:page-insert-blank", "Insert a blank page", "Insert a blank page"],
   ["markup", "File", "act:page-delete", "Delete pages…", "Delete pages…"],
   ["markup", "File", "act:page-extract", "Extract pages…", "Extract pages…"],

@@ -69,7 +69,7 @@ ck(ask2 && ask2[0] === 'cad', 'the next DWG offers CAD first (' + JSON.stringify
 await page.click('#a3d-filedlg [data-a3dfd="cancel"]');
 
 // 4. a PDF to Markup
-await drop('sheet.pdf', b64('runtime/markupcraft-app/0.13.0/assets/apps/markupcraft/0.13/samples/markupcraft-sample.pdf'));
+await drop('sheet.pdf', b64('runtime/markupcraft-app/0.14.0/assets/apps/markupcraft/0.14/samples/markupcraft-sample.pdf'));
 await page.waitForTimeout(300);
 const ask3 = await dlg();
 await page.click('#a3d-filedlg [data-a3dfd="markup"]');
