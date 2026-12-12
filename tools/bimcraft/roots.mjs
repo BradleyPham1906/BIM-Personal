@@ -1,6 +1,6 @@
 // tools/bimcraft/roots.mjs -- the BimCraft revision the app takes and the modules it starts from (copy_upstream.mjs
 // copies them and everything they import; build_bimcraft.mjs bundles them, one namespace each).
-export const REV = '2dc21669';
+export const REV = '914e7e6e';
 // what the app takes: walls and their joins and assemblies, openings and their families, slabs, roofs, curtain walls,
 // levels, rooms, plan views and their graphics, sections of walls, families, phases, schedules, stairs; the writer; and
 // the IFC model and editor they are tested on (ifc-model.js, ifc-edit.js) with cc-ifc at the same revision (ifc/api.js:
