@@ -77,7 +77,7 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-program-to-plan.md` (and its folder) | `41acbfcc3a3881efa777e71e7d2182ea` |
 | `docs/research/research-algorithmic-design.md` (and its folder) | `419cbfcc3a388166aaf4f10da9849507` (task: `419cbfcc3a3881178f6cdad201c92900`) |
 | `docs/research/research-physical-world.md` (and its folder) | `41fcbfcc3a388199add3e1ec27affe0c` (tasks V239 to V247: `41fcbfcc3a3881cca911de2d782f45cf`, `41fcbfcc3a388151b408d22885b53ff0`, `41fcbfcc3a3881728e77f8b7fa8b05ac`, `41fcbfcc3a38815bbd28e6cbba672cfd`, `41fcbfcc3a388111929cef26d8755359`, `41fcbfcc3a3881b88a67e5deaff06b74`, `41fcbfcc3a3881f4ba70e657a79cb21d`, `41fcbfcc3a3881d98a30c2eebb8f378d`, `41fcbfcc3a3881768c09c78f830bc894`) |
-| `docs/research/research-adaptive-layout.md` (and its folder) | `433cbfcc3a38814698baf9be91a1a107` |
+| `docs/research/research-adaptive-layout.md` (and its folder) | `433cbfcc3a38814698baf9be91a1a107` (tasks V353 to V361: `434cbfcc3a388151b11ded1dea1cdd17`, `434cbfcc3a3881cd8aadc3ffac0086cf`, `434cbfcc3a388186ba88e91c2b09fda5`, `434cbfcc3a3881aa81e0ecb74e61b322`, `434cbfcc3a388172aaaaff6aed7e624b`, `434cbfcc3a388162b2b2ddff298f45c6`, `434cbfcc3a388157a810d6bab91a4792`, `434cbfcc3a38819facd8cc7465ab9972`, `434cbfcc3a3881e9a98ef782b5e79c77`) |
 | `docs/research/research-alignment.md` | `3fecbfcc3a3881e881cdd2408e75b9a5` |
 | `docs/research/research-animation.md` | `403cbfcc3a388101837ec19cf0e0a894` |
 | `docs/research/research-traffic.md` | `403cbfcc3a388128b93be79356396b92` |
