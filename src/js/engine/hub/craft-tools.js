@@ -972,6 +972,8 @@ var HUB_CRAFT_TOOLS=[
   ["detail", "Place", "act:tool:footing", "Footing", "Place a pad footing with rebar: click a grid intersection (F)"],
   ["detail", "Place", "act:tool:stair", "Stair", "Place a straight steel stair: click a grid intersection for the foot of its first riser (S)"],
   ["detail", "Place", "act:plant", "Plant steel", "Pipe racks, platforms, guard rails and fixed ladders as parametric steel. With a rack member selected, edit its rack."],
+  ["detail", "Place", "act:tool:shape", "Plate by outline", "Draw a plate of any shape by picking or typing its corners"],
+  ["detail", "Place", "act:tool:taper", "Tapered beam", "Place a welded I-beam whose web depth changes along it: a web and two flange plates"],
   ["detail", "Connect", "act:endplates", "End plates", "Bolted end plates where the selected beam meets column flanges"],
   ["detail", "Connect", "act:baseplate", "Base plate", "A base plate with anchor rods under the selected column"],
   ["detail", "Connect", "act:sheartabs", "Shear tabs", "Bolted shear tabs where the selected beam meets columns: flange or web, square, skewed or sloped"],
@@ -988,8 +990,10 @@ var HUB_CRAFT_TOOLS=[
   ["detail", "Output", "act:drawings", "Drawings", "General-arrangement plans and elevations and one assembly drawing per assembly mark (PDF)"],
   ["detail", "Output", "act:bending", "Bending", "Bending schedule as CSV"],
   ["detail", "Output", "act:rc-sheets", "Reinforcement drawings", "Shop drawings of each concrete element (elevation, section, bar marks) and bar-bending sheets over the whole structure, made again after every change"],
+  ["detail", "Output", "act:rc-mesh", "Mesh list (CSV)", "The welded mesh sheets of the whole structure, full sheets and cut pieces by size with number, area and weight, as a spreadsheet file"],
   ["detail", "Output", "act:report", "Weight report by phase", "Material and weight report by phase: cut lengths, weights, paint areas, bolts and rebar (CSV or PDF)"],
   ["detail", "Output", "act:kiss", "KISS file for fabrication software", "Bill of materials as a KISS file (.kss) for fabrication management software: assemblies, parts, phases as sequences, holes, copes and welds"],
+  ["detail", "Output", "act:cutdxf", "Cutting files (DXF)", "One DXF per plate mark at full size, with its true outline and holes"],
   ["detail", "Output", "act:ids", "Check against IDS…", "Check the IFC against a client's IDS file (Information Delivery Specification) before you deliver it"]
 ];
 export { HUB_CRAFT_TOOLS };

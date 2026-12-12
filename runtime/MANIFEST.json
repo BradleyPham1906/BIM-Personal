@@ -298,14 +298,6 @@
    "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
-   "path": "detailcraft-app/0.13.0/FILES.json",
-   "bytes": 151551,
-   "sha256": "481074c93f72531753ad721a87e5dd54f2afca71ff282c016a3f21a29c8f46e2",
-   "tree": "detailcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.13.0/detailcraft-browser-edition-v0.13.0.zip (SHA-256 30f45c1ba5e15e48a604fb4c0f4d13cc35745d828f4771b32e95548572fab52f), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 1,200 files",
-   "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "bimcraft/2dc21669/LICENSE",
    "bytes": 10174,
    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
@@ -444,6 +436,14 @@
    "sha256": "8bb2952d2ba7d67e1414f8df819410cb0434a666be53f671fff75f68843d76f6",
    "from": "npm three@0.187.0, examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js",
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
+  },
+  {
+   "path": "detailcraft-app/0.14.0/FILES.json",
+   "bytes": 118408,
+   "sha256": "73a08cedb3828bc7502c629b702310750e4ace2f3faca8d0df0145d85e654a42",
+   "tree": "detailcraft-app/0.14.0",
+   "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.14.0/detailcraft-browser-edition-v0.14.0.zip (SHA-256 4288eb0bbfd5452ca63972bcc01158fe59f1a780991dc2ac46cad556712bc386), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 948 files",
+   "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",
