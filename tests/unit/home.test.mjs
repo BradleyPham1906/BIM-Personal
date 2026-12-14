@@ -106,3 +106,25 @@ test('V349g: coming up lists overdue and near tasks and events by day, then unda
   assert.match(h, /data-home="timer" data-k="start">Start the timer/);
   assert.match(h, /4 open/);
 });
+
+test('V349h: only projects count as projects in the store, not the apps\' documents or captures', () => {
+  assert.equal(E.bimStoreIsProject('doc-mj2k1x-abc'), true);
+  for (const k of ['craft:9f2a', 'splat:s1', 'tpl:t1', 'lib:family', 'lib:file:doc-1', 'img:abc', '', null]) {
+    assert.equal(E.bimStoreIsProject(k), false, String(k));
+  }
+});
+
+test('V349h: Home offers to clear the closed projects with nothing in them, never an open one or one with work', () => {
+  const list = [
+    { id: 'a', name: 'Live', objs: 5, open: true, loaded: true, saved: 0 },
+    { id: 'b', name: 'Tab', objs: 0, open: true, loaded: false, saved: 0 },
+    { id: 'c', name: 'Recovered project', objs: 0, open: false, loaded: false, saved: 1 },
+    { id: 'd', name: 'Recovered project', objs: 0, open: false, loaded: false, saved: 1 },
+    { id: 'e', name: 'Kept', objs: 3, open: false, loaded: false, saved: 1 }
+  ];
+  assert.equal(E.bimHomeEmptyCount(list), 2);
+  const h = E.bimHomeHtml({ now: new Date(2026, 11, 14, 9), fold: {}, projects: list, active: { id: 'a', name: 'Live', objs: 5 }, apps: [], ws: [] });
+  assert.match(h, /data-home="clearempty" data-k="2"[^>]*>Clear 2 empty projects/);
+  const none = E.bimHomeHtml({ now: new Date(2026, 11, 14, 9), fold: {}, projects: list.slice(0, 2), active: { id: 'a', name: 'Live', objs: 5 }, apps: [], ws: [] });
+  assert.doesNotMatch(none, /clearempty/);
+});

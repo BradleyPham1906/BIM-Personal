@@ -132,6 +132,7 @@ body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wra
 #acad-start .hm-pbtn{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45;border-radius:6px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
 #acad-start .hm-pdel:hover{border-color:#e06c6c!important;color:#ffb4b4!important}
 #acad-start .hm-prow:hover{background:#2a2e36}
+#acad-start .hm-ptail{display:flex;justify-content:flex-end;margin-top:8px}
 #acad-start .hm-nomatch,#acad-start .hm-empty{font-size:12.5px;color:#979da4;margin:10px 2px 0}
 /* the workspaces, compact */
 #acad-start .hm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}

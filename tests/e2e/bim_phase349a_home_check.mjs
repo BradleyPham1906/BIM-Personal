@@ -106,6 +106,22 @@ await page.click('#acad-start .hm-go');
 await page.waitForTimeout(300);
 ck(!(await shown()), 'Continue leaves Home');
 
+// 7b. __acad3dV349h: an app's stored document is not listed as a project; Clear empty projects removes only empty ones
+await page.evaluate(() => window.__a3dStoredPut('craft:e2e-test', '{"x":1}'));
+await boot(); await home();
+ck(await page.evaluate(() => !window.__a3dDocs.list().some((d) => d.id.indexOf('craft:') === 0)), 'an app document in the store is not listed as a project');
+const before = await page.evaluate(() => window.__a3dDocs.list().filter((d) => !d.open && d.objs > 0).map((d) => d.id));
+await page.evaluate(() => { window.__a3dDocs.create(); });
+await page.waitForTimeout(400);
+const emptyId = await page.evaluate(() => window.__a3dDocs.active());
+await page.evaluate((id) => { window.__a3dDocs.close(id); }, emptyId);
+await page.waitForTimeout(600);
+const res = await page.evaluate(() => new Promise((r) => window.__a3dDocs.clearEmpty(r)));
+await page.waitForTimeout(300);
+const after = await page.evaluate(() => window.__a3dDocs.list().map((d) => d.id));
+ck(after.indexOf(emptyId) < 0 && before.every((id) => after.indexOf(id) >= 0) && res.removed >= 1, 'Clear empty projects removes the empty one and keeps every project with work (' + JSON.stringify(res) + ')');
+await home();
+
 // 8. a phone: the rail runs across the top, the columns stack
 await page.setViewportSize({ width: 390, height: 800 });
 await home();

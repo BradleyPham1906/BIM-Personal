@@ -61,6 +61,12 @@ import { bimTabClaim } from './tab-lock.js';
     return n;
   }
 
+  /* __acad3dV349h: which keys in the projects store are projects. A project's id has no "word:" in front; the other
+     keys are the store's other contents: templates (tpl:), the library and file handles (lib:), board images (img:),
+     the sister apps' documents (craft:, V345) and splat captures (splat:). Those two were missed, and each was listed
+     at every start as an empty "Recovered project" whose Delete would have removed that app's work. */
+  function bimStoreIsProject(k){return typeof k==='string'&&k.length>0&&!/^[a-z]+:/.test(k);}
+
   /* ---- one project's record: the database's, or its journal when newer ---- */
   function bimProjectRead(id,cb){
     var f=A3D_SPILL.failed[id];
@@ -188,9 +194,13 @@ import { bimTabClaim } from './tab-lock.js';
   /* the index is a cache of what the database holds (V115's rule for the keys): a project the index lost is listed
      again, an entry with nothing behind it dropped -- the project on screen excepted, whose record may be its first */
   function bimStoreReconcile(keys){
-    var proj=keys.filter(function(k){return typeof k==='string'&&k.indexOf('tpl:')!==0&&k.indexOf('lib:')!==0&&k.indexOf('img:')!==0;});   /* __acad3dV174a: a board's image is not a project */
+    var proj=keys.filter(bimStoreIsProject);   /* __acad3dV174a: a board's image is not a project; __acad3dV349h: nor an app's document */
     var have={},changed=false;
     A3D_DOCS.docs=A3D_DOCS.docs.filter(function(d){
+      if(!bimStoreIsProject(d.id)){   /* __acad3dV349h: listed by mistake; off the list, its data kept */
+        console.warn('[BIM] An app document was listed as a project and is taken off the list (its data is kept): '+d.id);
+        changed=true;return false;
+      }
       if(proj.indexOf(d.id)>=0||d.id===A3D_DOCS.active||bimJournalRead(d.id)){have[d.id]=1;return true;}
       console.warn('[BIM] A project in the list has nothing stored behind it and is dropped: '+(d.name||d.id));
       changed=true;return false;
@@ -379,5 +389,5 @@ import { bimTabClaim } from './tab-lock.js';
   setTimeout(bimStoreStart,0);
 export {
   bimIndexTouch, bimJournalDrop, bimJournalNewer, bimJournalWrite, bimLegacyScan, bimProjectRead,
-  bimRecordEmpty, bimRetire
+  bimRecordEmpty, bimRetire, bimStoreIsProject
 };

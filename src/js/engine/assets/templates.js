@@ -9,6 +9,7 @@ import {
   bimProjectLabel
 } from '../ui/project-tabs.js';
 import { A3D_FAMLIB, A3D_TEMPLATE_PREFIX, bimAssetKind, bimSaveFamilyLibrary } from './family-library.js';
+import { bimProjectRead, bimRecordEmpty, bimStoreIsProject } from '../core/project-store.js';
 import { bimTabIfFree } from '../core/tab-lock.js';
 import { bimRecsThumb } from './scale-assets.js';
 import { refreshFamilyPanel } from './blocks.js';
@@ -142,6 +143,13 @@ import { closeDlg } from '../ui/touch-input.js';
   function bimDocsRemove(id){
     var ent=bimDocEntry(id);
     if(!ent)return false;
+    /* __acad3dV349h: an app's document listed as a project goes off the list only; what is stored under it stays */
+    if(!bimStoreIsProject(id)){
+      A3D_DOCS.docs=A3D_DOCS.docs.filter(function(e){return e.id!==id;});
+      bimDocsSave();bimDocsNotify('remove',id);
+      a3dToast('Taken off the list: it was an app\'s stored work, not a project, and is kept');
+      return true;
+    }
     if(A3D_DOCS.open.indexOf(id)>=0){a3dToast('Close "'+bimDocName(id)+'" before deleting it');return false;}
     if(id===A3D_DOCS.active){a3dToast('Open another project before deleting "'+bimDocName(id)+'"');return false;}
     /* __acad3dV172f: kept in the database, it goes from there; not while another tab has it open (D7) */
@@ -169,4 +177,40 @@ import { closeDlg } from '../ui/touch-input.js';
     a3dToast('Deleted "'+(ent.name||'Untitled project')+'"');
     return true;
   }
-export { bimDocsClose, bimDocsOpenData, bimDocsRemove, bimTemplateSave, bimTemplateUse, openSaveTemplateDlg };
+  /* __acad3dV349h: Clear empty projects (the owner, 2026-12-14, on a list full of empty "Recovered project" cards). Only
+     closed projects listed with no objects are looked at, and each goes only when its stored record has nothing in it
+     (bimRecordEmpty: no objects, history, site, title block, boards ...). One that cannot be read, is open in another
+     tab, or has anything in it is kept. Entries that are not projects come off the list with their data kept.
+     done({removed, kept}) */
+  function bimDocsClearEmpty(done){
+    var cand=A3D_DOCS.docs.filter(function(d){return A3D_DOCS.open.indexOf(d.id)<0&&d.id!==A3D_DOCS.active&&!(d.objs|0);});
+    var gone={},kept=0,left=cand.length;
+    function fin(){
+      var n=0,k;for(k in gone)if(gone.hasOwnProperty(k))n++;
+      if(n){A3D_DOCS.docs=A3D_DOCS.docs.filter(function(e){return !gone[e.id];});for(k in gone)if(gone.hasOwnProperty(k))delete A3D_DOC_RT[k];bimDocsSave();bimDocsNotify('remove',null);}
+      a3dToast(n?('Removed '+n+' empty project'+(n===1?'':'s')+(kept?'; '+kept+' kept, as they have work in them or could not be checked':'')):(kept?'Nothing removed: those projects have work in them or could not be checked':'There are no empty projects to remove'));
+      if(done)done({removed:n,kept:kept});
+    }
+    function one(){left--;if(!left)fin();}
+    if(!cand.length){fin();return 0;}
+    if(A3D_STORE.mode!=='idb'){kept=cand.filter(function(d){return bimStoreIsProject(d.id);}).length;cand.forEach(function(d){if(!bimStoreIsProject(d.id))gone[d.id]=1;});fin();return 0;}
+    cand.forEach(function(d){
+      var id=d.id;
+      if(!bimStoreIsProject(id)){gone[id]=1;one();return;}
+      bimTabIfFree(id,function(){
+        bimProjectRead(id,function(err,st){
+          if(err||!st||!bimRecordEmpty(st)){kept++;one();return;}
+          bimIdbDel(id,function(eD){
+            if(eD){console.warn('[BIM] An empty project could not be removed: '+id,eD);kept++;one();return;}
+            try{localStorage.removeItem(A3D_JOURNAL_PREFIX+id);}catch(eJ){console.warn('[BIM] A project\'s journal could not be removed.',eJ);}
+            gone[id]=1;one();
+          });
+        });
+      },function(){kept++;one();});
+    });
+    return cand.length;
+  }
+export {
+  bimDocsClearEmpty, bimDocsClose, bimDocsOpenData, bimDocsRemove, bimTemplateSave, bimTemplateUse,
+  openSaveTemplateDlg
+};

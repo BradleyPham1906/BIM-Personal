@@ -19,7 +19,8 @@ import { bimWfOpen } from '../workflow/wf-panel.js';
    project file, open any file, find a tool), each said once; the projects first, with a search, a sort, each project's
    state and its own Open and Delete; this project beside them, with its file state and a save, the timer, what is coming
    up (tasks due and events; a task added or ticked off in place) and the workflow tools; the workspace cards made
-   compact; help in the rail. */
+   compact; help in the rail.
+   __acad3dV349h: Clear empty projects (the owner, 2026-12-14), under the list when any closed project has nothing in it. */
 
 var BIM_HOME_FOLD_KEY='a3d-home-fold-v1';
 var BIM_HOME_SORT_KEY='a3d-home-sort-v1';
@@ -125,8 +126,10 @@ function bimHomeSec(id,title,fold,body,extra){
   return '<section class="hm-sec'+(f?' hm-folded':'')+'" data-hmsec="'+id+'"><h2 class="hm-h"><button type="button" data-home="fold" data-k="'+id+'" aria-expanded="'+(!f)+'">'+
     bimHomeEsc(title)+'<i aria-hidden="true">'+(f?'▸':'▾')+'</i></button>'+(extra||'')+'</h2><div class="hm-body">'+body+'</div></section>';
 }
+/* __acad3dV349h: closed projects listed with no objects, the ones Clear empty projects looks at */
+function bimHomeEmptyCount(list){var n=0;(list||[]).forEach(function(d){if(d&&!d.open&&!d.loaded&&!(d.objs|0))n++;});return n;}
 function bimHomeProjHtml(c){
-  var all=c.projects,rows,h;
+  var all=c.projects,rows,h,n;
   if(!all)return '<div class="st-grid">'+(c.cards||'<div class="st-empty">No projects yet. Start a new project or open a file.</div>')+'</div>';
   if(!all.length)return '<p class="st-empty hm-empty">No projects yet. Start a new project, or open a project file from your computer.</p>';
   rows=bimHomeProjRows(all,c.q,c.sort,c.active?c.active.id:null);
@@ -144,6 +147,8 @@ function bimHomeProjHtml(c){
       (r.del?'<button type="button" class="hm-pbtn hm-pdel" data-st="del" data-doc="'+bimHomeEsc(r.id)+'" data-name="'+n+'" title="Delete '+n+' from this browser" aria-label="Delete '+n+'">Delete</button>':'')+
       '</span></li>';
   }).join('')+'</ul><p class="hm-nomatch"'+(rows.length?' hidden':'')+'>No project has that in its name.</p>';
+  n=bimHomeEmptyCount(all);   /* __acad3dV349h */
+  if(n)h+='<div class="hm-ptail"><button type="button" class="hm-pbtn hm-clear" data-home="clearempty" data-k="'+n+'" title="Remove closed projects that have nothing in them; any project with work in it is kept">Clear '+n+' empty project'+(n===1?'':'s')+'</button></div>';
   return h;
 }
 function bimHomeNextHtml(c){
@@ -269,6 +274,11 @@ function bimHomeAct(el,s){
   if(a==='wf'){space();setTimeout(function(){bimWfOpen(k);},60);return true;}   /* __acad3dV350a */
   /* __acad3dV349g: the sort, the save, a task ticked off and the timer, in place */
   if(a==='sort'){bimHomeSortSet(k);s.rebuild();return true;}
+  if(a==='clearempty'){   /* __acad3dV349h */
+    if(!window.__a3dDocs||!window.__a3dDocs.clearEmpty){a3dToast('The project list is still loading; try again in a moment');return true;}
+    if(window.confirm('Remove up to '+k+' empty project'+(k==='1'?'':'s')+' from this browser?\n\nOnly closed projects with nothing in them go. Any project with work in it is kept. This cannot be undone.'))window.__a3dDocs.clearEmpty();
+    return true;
+  }
   if(a==='save'){if(!window.__a3dRunCmd||!window.__a3dRunCmd('saveJson'))a3dToast('Saving is still loading; try again in a moment');return true;}
   if(a==='taskdone'){
     w=bimHomeWf();t=bimWfFind(w,'tasks',k);
