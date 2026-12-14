@@ -1,0 +1,8 @@
+node v22.23.5 x64
+{"label":"girder 3-span 30-40-30 m, 1 m elements","nodes":101,"members":100,"dofs":593,"band":11,"sets":3,"solveMs":{"first":25.5,"best":5.5,"median":7.6},"deflectedGeomMs":36.6,"momentGeomMs":16.9,"extremesAllMembersMs":23.1,"momentTris":3200,"lineSegs":1600,"autoDeflScale":25.9,"maxDeflMm":58,"warnings":0}
+{"label":"girder 3-span, 0.25 m elements","nodes":401,"members":400,"dofs":2393,"band":11,"sets":3,"solveMs":{"first":50.1,"best":8.1,"median":12.8},"deflectedGeomMs":56.5,"momentGeomMs":59.9,"extremesAllMembersMs":73.6,"momentTris":12800,"lineSegs":6400,"autoDeflScale":51.6,"maxDeflMm":29,"warnings":0}
+{"label":"5-storey 3x3 bays","nodes":96,"members":200,"dofs":480,"band":101,"sets":5,"solveMs":{"first":24.2,"best":7.5,"median":12.5},"deflectedGeomMs":30.2,"momentGeomMs":31.7,"extremesAllMembersMs":51.2,"momentTris":6400,"lineSegs":3200,"autoDeflScale":29.9,"maxDeflMm":15.5,"warnings":0}
+{"label":"10-storey 5x5 bays","nodes":396,"members":960,"dofs":2160,"band":245,"sets":5,"solveMs":{"first":119.7,"best":117.6,"median":124.8},"deflectedGeomMs":104.4,"momentGeomMs":115.4,"extremesAllMembersMs":157.3,"momentTris":30720,"lineSegs":15360,"autoDeflScale":18.9,"maxDeflMm":43.7,"warnings":0}
+{"label":"20-storey 6x6 bays","nodes":1029,"members":2660,"dofs":5880,"band":341,"sets":5,"solveMs":{"first":623.6,"best":590.6,"median":623.6},"deflectedGeomMs":203.7,"momentGeomMs":273.2,"extremesAllMembersMs":395.8,"momentTris":85120,"lineSegs":42560,"autoDeflScale":8.26,"maxDeflMm":157,"warnings":0}
+{"label":"5-storey 3x3, one case","oneSetMs":{"best":5.1,"median":5.2}}
+{"label":"10-storey 5x5, one case","oneSetMs":{"best":95.3,"median":100.2}}
