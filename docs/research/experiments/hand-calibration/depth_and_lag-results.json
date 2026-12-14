@@ -1,0 +1,154 @@
+{
+ "env": {
+  "node": "v22.23.5",
+  "date": "2026-12-12",
+  "camera": "640x480, 60 deg horizontal, f=554.3 px",
+  "depth": 0.45,
+  "trials": 300
+ },
+ "E1": [
+  {
+   "turnDeg": 0,
+   "spanRule_mm": {
+    "mean": 48.4,
+    "p95": 107.7
+   },
+   "fit21_mm": {
+    "mean": 40.8,
+    "p95": 51.5
+   },
+   "fit21Calibrated_mm": {
+    "mean": 5.6,
+    "p95": 15.6
+   }
+  },
+  {
+   "turnDeg": 15,
+   "spanRule_mm": {
+    "mean": 43.1,
+    "p95": 103.1
+   },
+   "fit21_mm": {
+    "mean": 41.2,
+    "p95": 52.5
+   },
+   "fit21Calibrated_mm": {
+    "mean": 6.3,
+    "p95": 15
+   }
+  },
+  {
+   "turnDeg": 30,
+   "spanRule_mm": {
+    "mean": 43.5,
+    "p95": 108.7
+   },
+   "fit21_mm": {
+    "mean": 41.3,
+    "p95": 52.8
+   },
+   "fit21Calibrated_mm": {
+    "mean": 6.1,
+    "p95": 14.8
+   }
+  },
+  {
+   "turnDeg": 45,
+   "spanRule_mm": {
+    "mean": 110.9,
+    "p95": 211.9
+   },
+   "fit21_mm": {
+    "mean": 42,
+    "p95": 54.3
+   },
+   "fit21Calibrated_mm": {
+    "mean": 6.9,
+    "p95": 17.7
+   }
+  },
+  {
+   "turnDeg": 60,
+   "spanRule_mm": {
+    "mean": 298.8,
+    "p95": 472
+   },
+   "fit21_mm": {
+    "mean": 41.8,
+    "p95": 54.2
+   },
+   "fit21Calibrated_mm": {
+    "mean": 6.8,
+    "p95": 17.9
+   }
+  },
+  {
+   "turnDeg": 75,
+   "spanRule_mm": {
+    "mean": 671.2,
+    "p95": 973.4
+   },
+   "fit21_mm": {
+    "mean": 41.7,
+    "p95": 55
+   },
+   "fit21Calibrated_mm": {
+    "mean": 6.9,
+    "p95": 17
+   }
+  },
+  {
+   "turnDeg": 85,
+   "spanRule_mm": {
+    "mean": 1030.8,
+    "p95": 1615.4
+   },
+   "fit21_mm": {
+    "mean": 41.6,
+    "p95": 54.2
+   },
+   "fit21Calibrated_mm": {
+    "mean": 7,
+    "p95": 16.7
+   }
+  }
+ ],
+ "E2": [
+  {
+   "degPerSec": 90,
+   "boneLengthError_pct": {
+    "mean": 0.5,
+    "p95": 2.2,
+    "max": 3.1
+   },
+   "indexTipLag_mm": {
+    "mean": 7.2,
+    "p95": 7.4
+   }
+  },
+  {
+   "degPerSec": 180,
+   "boneLengthError_pct": {
+    "mean": 1.6,
+    "p95": 8.3,
+    "max": 9.7
+   },
+   "indexTipLag_mm": {
+    "mean": 13,
+    "p95": 13.2
+   }
+  },
+  {
+   "degPerSec": 360,
+   "boneLengthError_pct": {
+    "mean": 4.6,
+    "p95": 24.8,
+    "max": 26.7
+   },
+   "indexTipLag_mm": {
+    "mean": 21,
+    "p95": 21.6
+   }
+  }
+ ]
+}

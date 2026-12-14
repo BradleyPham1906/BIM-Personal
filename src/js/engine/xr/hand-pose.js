@@ -95,4 +95,4 @@
     if(!j||j.length!==25)return null;
     return [(j[4][0]+j[9][0])/2,(j[4][1]+j[9][1])/2,(j[4][2]+j[9][2])/2];
   }
-export { bimHdCalib, bimHdFocal, bimHdFrames, bimHdPinchPoint, bimHdToCamera, bimHdToWorld };
+export { bimHdFocal, bimHdFrames, bimHdPinchPoint, bimHdToWorld };

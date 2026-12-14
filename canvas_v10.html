@@ -636,6 +636,15 @@ body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
 .a3d-hands-row{display:flex;flex-wrap:wrap;gap:4px}
 .a3d-hands-row button{font:12px/1.2 Inter,system-ui,sans-serif;color:#dfe4ea;background:transparent;border:1px solid #46505a;border-radius:6px;padding:5px 8px;cursor:pointer}
 .a3d-hands-row button:hover,.a3d-hands-row button.on{background:#2c333c;border-color:#6b7785}
+/* __acad3dV362: the look, the hand length, the project choice, the question before the first calibration */
+.a3d-hands-row label{display:flex;align-items:center;gap:4px;color:#c9d0d8}
+.a3d-hands-row select,.a3d-hands-row input[type=number]{font:12px/1.2 Inter,system-ui,sans-serif;color:#dfe4ea;background:#1b1f24;border:1px solid #46505a;border-radius:6px;padding:4px 6px}
+.a3d-hands-row input[type=number]{width:5.5em}
+.a3d-hands-row button:disabled{opacity:.45;cursor:default}
+.a3d-hands-ask{display:flex;gap:4px}
+.a3d-hands-ask[hidden]{display:none}
+.a3d-hands-ask button{font:12px/1.2 Inter,system-ui,sans-serif;color:#fff;background:#2f6fb5;border:1px solid #3f82cc;border-radius:6px;padding:5px 10px;cursor:pointer}
+.a3d-hands-ask button+button{background:transparent;border-color:#46505a;color:#dfe4ea}
 /* __acad3dV116: the layout tabs, the space button, and the menus they open */
 .a3d-laytabs{display:flex;align-items:stretch;align-self:stretch;flex:0 1 auto;min-width:0;overflow:hidden;margin-left:-10px;border-right:1px solid #101214}
 .a3d-lt{flex:0 1 auto;min-width:0;max-width:180px;background:transparent;border:0;border-right:1px solid #101214;color:#a9abae;padding:0 12px;font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -19569,6 +19578,8 @@ function bimOpnToWall(rect, len, height) {
     if(im)env.imgs=im;   /* __acad3dV174a: the boards' images, each once by its hash; an older version leaves the field */
     var cd=bimCraftDocsForFile();
     if(cd)env.crafts=cd;   /* __acad3dV345: the sister apps' documents, each once by its hash */
+    var hd=bimHcForFile();
+    if(hd)env.hand=hd;   /* __acad3dV362: the user's hand, only for a project they chose (D4) */
     return JSON.stringify(env);
   }
   function bimParseProjectEnvelope(text){
@@ -19579,7 +19590,7 @@ function bimOpnToWall(rect, len, height) {
     var warn=null;
     if(parsed.formatVersion>2)warn=   /* __acad3dV172g: version 2 is this build's */
       'this project file is from a newer version, some data may not load correctly';
-    return {data:parsed.data,warn:warn,imgs:parsed.imgs||null,crafts:parsed.crafts||null};
+    return {data:parsed.data,warn:warn,imgs:parsed.imgs||null,crafts:parsed.crafts||null,hand:parsed.hand||null};
   }
   /* __acad3dV115: with several projects open, "project.acad3d.json" and "plan.pdf" no longer say
      which project a file came from. Every download starts with the project's name, the way
@@ -19619,6 +19630,7 @@ function bimOpnToWall(rect, len, height) {
     if(res.error){a3dToast(filename+': '+res.error);return false;}
     if(res.imgs)bimBimgFromFile(res.imgs);   /* __acad3dV174a */
     if(res.crafts)bimCraftDocsFromFile(res.crafts);   /* __acad3dV345 */
+    if(res.hand)bimHcFromFile(res.hand);   /* __acad3dV362 */
     var id=bimDocsOpenData(res.data,filename);
     if(!id)return false;   /* __acad3dV172g: the new project's id, for its file */
     fitScene();
@@ -50930,6 +50942,188 @@ function bimInPointerNext(state, ev, threshold) {
     if(!j||j.length!==25)return null;
     return [(j[4][0]+j[9][0])/2,(j[4][1]+j[9][1])/2,(j[4][2]+j[9][2])/2];
   }
+  /* ================= __acad3dV362: the user's own hand, calibrated and fitted (pure) =================
+     docs/research/research-hand-calibration.md and docs/work-orders/v362/SPEC.md. MediaPipe's world points have no
+     place and a size of their own that drifts as the hand turns (E3: 0.68 to 1.18 of the true size), and the knuckle
+     span the depth came from shrinks when the hand turns side-on (E1, E3: metres off). So the hand's place comes from
+     all 21 points at once (a linear least-squares solve, independent of the turn); its shape keeps the bone lengths a
+     calibration measured (the median over a half turn, E4), with each joint's bend held within the hand's real range
+     (Lee and Jung 2015, Table 3, plus a 10 degree margin); its size is one number (Meta's MEgATrack and UmeTrack
+     calibrate one scale) from a known distance or a typed hand length. Labels stay with the hand that is tracked.
+     Pure: none uses another file's names or changes what it is given. Points are [x, y, z]: MediaPipe's world points
+     (metres, y down, about the hand's middle), its image points (0 to 1, the mirrored frame), the camera frame
+     [right, up, forward] in metres. */
+  /* MediaPipe's 20 bones, [from, to], in the order the profile keeps their lengths */
+  var BIM_HF_BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,11],[11,12],
+    [0,13],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20]];
+  /* the most a joint bends, degrees, at MediaPipe's point: the thumb's CMC 1, MCP 2, IP 3; each finger's MCP, PIP, DIP.
+     Lee and Jung 2015 Table 3's largest mean for the joint, plus 10 (research part 7) */
+  var BIM_HF_LIMIT={1:59,2:71,3:91,5:97,9:97,13:97,17:97,6:117,10:117,14:117,18:117,7:80,11:80,15:80,19:80};
+  /* hand length, metres: refused outside every ANSUR II adult, a note outside its p1 to p99 (research 4.5) */
+  var BIM_HF_LEN={min:0.14,max:0.24,lo:0.16,hi:0.22};
+  function bimHfSub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+  function bimHfDot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+  function bimHfLen(a){return Math.sqrt(bimHfDot(a,a));}
+  function bimHfUnit(a){var l=bimHfLen(a);return l>1e-12?[a[0]/l,a[1]/l,a[2]/l]:null;}
+  function bimHfOk21(p){
+    var i;
+    if(!p||p.length!==21)return false;
+    for(i=0;i<21;i++)if(!p[i]||!isFinite(p[i][0])||!isFinite(p[i][1])||!isFinite(p[i][2]===undefined?0:p[i][2]))return false;
+    return true;
+  }
+  /* the 20 bone lengths of 21 points, in BIM_HF_BONES' order; null unless 21 points */
+  function bimHfBones(p){
+    var out=[],i;
+    if(!bimHfOk21(p))return null;
+    for(i=0;i<BIM_HF_BONES.length;i++)out.push(bimHfLen(bimHfSub(p[BIM_HF_BONES[i][1]],p[BIM_HF_BONES[i][0]])));
+    return out;
+  }
+  /* the hand's length: the wrist to the middle finger's tip along its bones (0-9, 9-10, 10-11, 11-12) */
+  function bimHfHandLength(bones){
+    return bones&&bones.length===20?bones[8]+bones[9]+bones[10]+bones[11]:null;
+  }
+  /* 'refuse', 'note' or 'ok' for a hand length in metres */
+  function bimHfSizeCheck(len){
+    if(!(len>0)||len<BIM_HF_LEN.min||len>BIM_HF_LEN.max)return 'refuse';
+    if(len<BIM_HF_LEN.lo||len>BIM_HF_LEN.hi)return 'note';
+    return 'ok';
+  }
+  /* the palm's normal of 21 points: (index knuckle - wrist) x (pinky knuckle - wrist), unit, or null */
+  function bimHfPalm(p){
+    var a=bimHfSub(p[5],p[0]),b=bimHfSub(p[17],p[0]);
+    return bimHfUnit([a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]);
+  }
+  /* how far a hand turned over frames (each 21 world points): the largest angle, degrees, between the first frame's
+     palm normal and a later one's */
+  function bimHfTurn(frames){
+    var n0=null,best=0,i,n,c;
+    for(i=0;i<(frames||[]).length;i++){
+      if(!bimHfOk21(frames[i]))continue;
+      n=bimHfPalm(frames[i]);if(!n)continue;
+      if(!n0){n0=n;continue;}
+      c=Math.max(-1,Math.min(1,bimHfDot(n0,n)));
+      best=Math.max(best,Math.acos(c)*180/Math.PI);
+    }
+    return best;
+  }
+  function bimHfMedian(a){
+    var s=a.slice().sort(function(x,y){return x-y;}),m=s.length>>1;
+    return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null;
+  }
+  /* The calibration (SPEC 4 WO-04). c: {frames: world points of every frame (the hold and the turn), holdZ: the hand's
+     depth at size 1 in each frame of the hold (bimHfPlace's t[2]), dist: the hold's distance in metres, f: the focal
+     length the depths were found with, len: a typed hand length in metres or null}. Answers {ok: true, bones: the 20
+     medians at MediaPipe's size, k: the size factor, f: the focal length (changed only with a typed length), len: the
+     hand's length in metres, check: 'ok' or 'note', frames, turn} or {ok: false, why}. */
+  function bimHfCalibrate(c){
+    var fr=[],i,j,b,bones=[],med=[],turn,z,k,f,len,lenMP,chk;
+    c=c||{};
+    for(i=0;i<(c.frames||[]).length;i++){b=bimHfBones(c.frames[i]);if(b){fr.push(c.frames[i]);bones.push(b);}}
+    if(fr.length<20)return {ok:false,why:'frames',frames:fr.length};
+    turn=bimHfTurn(fr);
+    if(turn<90)return {ok:false,why:'turn',turn:turn};
+    for(j=0;j<20;j++)med.push(bimHfMedian(bones.map(function(r){return r[j];})));
+    lenMP=bimHfHandLength(med);
+    z=bimHfMedian((c.holdZ||[]).filter(function(v){return v>0&&isFinite(v);}));
+    f=c.f>0?c.f:null;
+    if(c.len>0){
+      k=c.len/lenMP;
+      if(z&&c.dist>0&&f)f=f*c.dist/(k*z);   /* the depth grows with the size and the focal length together (research 7) */
+    }else{
+      if(!(z&&c.dist>0))return {ok:false,why:'hold'};
+      k=c.dist/z;
+    }
+    len=k*lenMP;chk=bimHfSizeCheck(len);
+    if(chk==='refuse')return {ok:false,why:'size',len:len};
+    return {ok:true,bones:med,k:k,f:f,len:len,check:chk,frames:fr.length,turn:turn};
+  }
+  /* The shape (SPEC 4 WO-05): 21 world points with the calibration's bone lengths (or their own, given none) along
+     the measured bone directions, each joint's bend at most BIM_HF_LIMIT, all times k. A bone of no length keeps its
+     parent's direction. New arrays; null unless 21 points. */
+  function bimHfShape(p,bones,k){
+    var out=[],i,a,b,d,prev,lim,c,perp,ang,L,s=k>0?k:1,dir={};
+    if(!bimHfOk21(p))return null;
+    out[0]=p[0].slice();
+    for(i=0;i<BIM_HF_BONES.length;i++){
+      a=BIM_HF_BONES[i][0];b=BIM_HF_BONES[i][1];
+      d=bimHfUnit(bimHfSub(p[b],p[a]));
+      prev=a===0?null:dir[a];
+      if(!d)d=prev?prev.slice():[0,-1,0];
+      lim=BIM_HF_LIMIT[a];
+      if(prev&&lim){
+        c=Math.max(-1,Math.min(1,bimHfDot(prev,d)));ang=Math.acos(c);
+        if(ang>lim*Math.PI/180){
+          perp=bimHfUnit(bimHfSub(d,[prev[0]*c,prev[1]*c,prev[2]*c]));
+          if(perp){ang=lim*Math.PI/180;d=[prev[0]*Math.cos(ang)+perp[0]*Math.sin(ang),prev[1]*Math.cos(ang)+perp[1]*Math.sin(ang),
+            prev[2]*Math.cos(ang)+perp[2]*Math.sin(ang)];}
+        }
+      }
+      dir[b]=d;
+      L=bones&&bones[i]>0?bones[i]:bimHfLen(bimHfSub(p[b],p[a]));
+      out[b]=[out[a][0]+d[0]*L,out[a][1]+d[1]*L,out[a][2]+d[2]*L];
+    }
+    for(i=0;i<21;i++)out[i]=[out[i][0]*s,out[i][1]*s,out[i][2]*s];   /* about the world points' own origin, the hand's middle */
+    return out;
+  }
+  /* The place (SPEC 4 WO-06): the translation T that best lays the shape s (21 world points, y down) on the image
+     points img (0 to 1) of a w by h picture with focal length f in pixels, every point at once: for each point
+     f(X + Tx) - u(Z + Tz) = 0 and f(Y + Ty) - v(Z + Tz) = 0 with X, Y, Z the point in [right, up, forward] and u, v
+     its pixels from the picture's middle (right, up). A 3 by 3 normal system. Answers {t, pts: the 21 points in the
+     camera frame, z: the palm's mean depth} or null. */
+  function bimHfPlace(img,s,w,h,f){
+    var A=[[0,0,0],[0,0,0],[0,0,0]],r=[0,0,0],i,X,Y,Z,u,v,D,t=[],c,M,pts=[],z=0,K=[0,5,9,13,17];
+    function add(q,y){var a,b;for(a=0;a<3;a++){r[a]+=q[a]*y;for(b=0;b<3;b++)A[a][b]+=q[a]*q[b];}}
+    function det(m){return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);}
+    if(!img||img.length!==21||!bimHfOk21(s)||!(w>0&&h>0&&f>0))return null;
+    for(i=0;i<21;i++){
+      if(!img[i]||!isFinite(img[i][0])||!isFinite(img[i][1]))return null;
+      X=s[i][0];Y=-s[i][1];Z=s[i][2];u=(img[i][0]-0.5)*w;v=-(img[i][1]-0.5)*h;
+      add([f,0,-u],u*Z-f*X);add([0,f,-v],v*Z-f*Y);
+    }
+    D=det(A);
+    if(!(Math.abs(D)>1e-12))return null;
+    for(c=0;c<3;c++){M=A.map(function(row,a){return row.map(function(x,b){return b===c?r[a]:x;});});t.push(det(M)/D);}
+    if(!(t[2]>0))return null;
+    for(i=0;i<21;i++)pts.push([s[i][0]+t[0],-s[i][1]+t[1],s[i][2]+t[2]]);
+    for(i=0;i<K.length;i++)z+=pts[K[i]][2]/K.length;
+    return {t:t,pts:pts,z:z};
+  }
+  /* The labels (SPEC 4 WO-07): which side each found hand is. prev {left, right}: each tracked hand's image centre
+     [x, y] (0 to 1) or null; cands [{hand: MediaPipe's 'left' or 'right', score, c: [x, y]}]. A hand within near
+     (default 0.15 of the picture) of a tracked one keeps that one's side, whatever MediaPipe says this frame; two hands
+     take the pairing nearest the tracks; untracked hands take MediaPipe's label, the higher score first. Answers the
+     sides, in cands' order. */
+  function bimHfAssign(prev,cands,near){
+    var P=prev||{},n=(cands||[]).length,lim=near>0?near:0.15,d=function(a,b){return Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2));};
+    var L=P.left||null,R=P.right||null,i,best,out,other,s0,s1;
+    function own(c){return c&&c.hand==='left'?'left':'right';}
+    if(!n)return [];
+    if(n===1){
+      best=null;
+      if(L&&d(L,cands[0].c)<=lim)best='left';
+      if(R&&d(R,cands[0].c)<=lim&&(!best||d(R,cands[0].c)<d(L,cands[0].c)))best='right';
+      return [best||own(cands[0])];
+    }
+    out=[];
+    if(L&&R){
+      s0=d(L,cands[0].c)+d(R,cands[1].c);s1=d(R,cands[0].c)+d(L,cands[1].c);
+      out=s0<=s1?['left','right']:['right','left'];
+    }else if(L||R){
+      other=L?'right':'left';i=d(L||R,cands[0].c)<=d(L||R,cands[1].c)?0:1;
+      out[i]=L?'left':'right';out[1-i]=other;
+    }else{
+      out=[own(cands[0]),own(cands[1])];
+      if(out[0]===out[1]){
+        if((cands[1].score||0)>(cands[0].score||0))out[0]=out[0]==='left'?'right':'left';
+        else out[1]=out[1]==='left'?'right':'left';
+      }
+    }
+    for(i=2;i<n;i++)out.push(own(cands[i]));
+    return out;
+  }
+  /* the user's own hand for a label of the mirrored frame: MediaPipe Tasks names the subject's own hand in an
+     unmirrored image (hand_landmarker_result.d.ts; E3), and the app mirrors the frame first */
+  function bimHfUser(side){return side==='left'?'right':side==='right'?'left':null;}
   /* ================= __acad3dV276: hands from the camera (WO-09) =================
      docs/work-orders/v276/SPEC.md part 5. MediaPipe Tasks Vision 1.2.3 and its float16 hand model, vendored under
      runtime/mediapipe/1.2.3/ (Apache-2.0, pinned in runtime/MANIFEST.json, built by tools/hands), loaded only when hands
@@ -50950,12 +51144,19 @@ function bimInPointerNext(state, ev, threshold) {
   function bimHtSettings(){
     var s={};
     try{s=JSON.parse(localStorage.getItem('acad3dHandsV1')||'{}')||{};}catch(eS){s={};}
-    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable};
+    /* __acad3dV362: hand, the user's calibrated hand (bimHfCalibrate's answer, with when); look, how the hand is drawn;
+       consent, asked once before the first calibration; withProjects, the projects whose files carry the hand (D4) */
+    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable,
+      hand:(s.hand&&s.hand.bones&&s.hand.bones.length===20&&s.hand.k>0)?s.hand:null,
+      look:['clear','solid','tips','hidden'].indexOf(s.look)>=0?s.look:'clear',consent:!!s.consent,len:s.len>0?s.len:null,
+      withProjects:Object.prototype.toString.call(s.withProjects)==='[object Array]'?s.withProjects:[]};
   }
   function bimHtSetting(k,v){
-    var s=bimHtSettings();s[k]=v;
+    var s={};
+    try{s=JSON.parse(localStorage.getItem('acad3dHandsV1')||'{}')||{};}catch(eS){s={};}
+    if(v===null||v===undefined)delete s[k];else s[k]=v;   /* __acad3dV362: null forgets */
     try{localStorage.setItem('acad3dHandsV1',JSON.stringify(s));}catch(eW){console.warn('[BIM] Hands: the setting could not be kept',eW);}
-    return s;
+    return bimHtSettings();
   }
   /* the focal length for the image now: the calibrated one scaled to this width, else a 60 degree field of view */
   function bimHtFocal(){
@@ -50986,7 +51187,7 @@ function bimInPointerNext(state, ev, threshold) {
         if(!HL){if(m.bitmap&&m.bitmap.close)m.bitmap.close();say({type:'hands',hands:[],t:m.t});return;}
         try{
           r=HL.detectForVideo(m.bitmap,m.t);
-          for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),
+          for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),score:((r.handedness||r.handednesses||[])[i]||[{}])[0].score,
             img:r.landmarks[i].map(function(p){return [p.x,p.y];}),wld:r.worldLandmarks[i].map(function(p){return [p.x,p.y,p.z];})});
         }catch(eD){say({type:'fail',error:String(eD&&eD.message||eD)});}
         if(m.bitmap&&m.bitmap.close)m.bitmap.close();
@@ -51030,7 +51231,7 @@ function bimInPointerNext(state, ev, threshold) {
     }else if(H.main){
       var r=null,out=[],i;
       try{r=H.main.detectForVideo(c,t);}catch(eD){console.warn('[BIM] Hands: tracking failed on a frame',eD);}
-      if(r)for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),
+      if(r)for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),score:((r.handedness||r.handednesses||[])[i]||[{}])[0].score,
         img:r.landmarks[i].map(function(p){return [p.x,p.y];}),wld:r.worldLandmarks[i].map(function(p){return [p.x,p.y,p.z];})});
       H.busy=false;
       bimHtFeed(out,t);
@@ -51049,29 +51250,48 @@ function bimInPointerNext(state, ev, threshold) {
     for(k in H.hands)if(H.hands.hasOwnProperty(k)&&H.hands[k]&&now-H.hands[k].t>BIM_HT_LOST){H.hands[k]=null;delete H.filt[k];gone=true;}
     if(gone)bimHtTell();
   }
-  /* one tracker answer: hands [{hand, img 21, wld 21}], t its time in ms. Also the browser check's door (w, h given). */
+  /* one tracker answer: hands [{hand, img 21, wld 21, score}], t its time in ms. Also the browser check's door (w, h given).
+     __acad3dV362 (docs/work-orders/v362/SPEC.md part 5): each found hand keeps the side of the hand it is tracked as
+     (bimHfAssign); its world points are smoothed, then given the calibrated bones and the joints' ranges (bimHfShape) and
+     the calibrated size; its place comes from all 21 points (bimHfPlace), smoothed. So bones keep their length and the
+     depth does not jump when the hand turns, as the knuckle span's did (research E1 to E3). */
   function bimHtFeed(hands,t,w,h){
-    var H=A3D_HT,i,a,side,cam,f,pts,j,jc,V,k,prev,d,palm,F,q,c;
+    var H=A3D_HT,i,a,side,f,pts,j,jc,V,k,prev,d,palm,F,q,c,s,prof,kk,bones,cands=[],sides,done={},sm,shape,pl,tq,cen,sp;
     if(w>0){H.w=w;H.h=h;}
     f=bimHtFocal();V=camVecs(A3D.cam);k=Math.max(0.05,(A3D.cam.dist||5)/0.45);
+    s=bimHtSettings();prof=s.hand;kk=prof&&prof.k>0?prof.k:1;bones=prof&&prof.bones&&prof.bones.length===20?prof.bones:null;
     H.n++;if(!H.t0)H.t0=t;if(t-H.t0>=1000){H.fps=Math.round(H.n*1000/(t-H.t0));H.n=0;H.t0=t;}
     for(i=0;i<(hands||[]).length;i++){
-      a=hands[i];side=a.hand==='left'?'left':'right';
-      if(H.hands[side]&&H.hands[side].t===t)continue;   /* two of one side in a frame: the first */
-      cam=bimHdToCamera(a.img,a.wld,H.w,H.h,f);
-      if(!cam)continue;
-      F=H.filt[side]||(H.filt[side]=[]);pts=[];
+      a=hands[i];cen=[0,0];
+      for(j=0;j<(a.img||[]).length;j++){cen[0]+=a.img[j][0]/a.img.length;cen[1]+=a.img[j][1]/a.img.length;}
+      cands.push({hand:a.hand==='left'?'left':'right',score:a.score,c:cen});
+    }
+    sides=bimHfAssign({left:H.hands.left?H.hands.left.c:null,right:H.hands.right?H.hands.right.c:null},cands);
+    for(i=0;i<(hands||[]).length;i++){
+      a=hands[i];side=sides[i];
+      if(done[side])continue;   /* two of one side in a frame: the first */
+      if(!a.wld||a.wld.length!==21||!a.img||a.img.length!==21)continue;
+      F=H.filt[side]||(H.filt[side]={w:[],t:[]});sm=[];
       for(j=0;j<21;j++){
-        pts.push([0,0,0]);
-        for(c=0;c<3;c++){q=bimHdEuro(F[j*3+c]||null,cam.pts[j][c],t/1000,BIM_HT_EURO);F[j*3+c]=q.state;pts[j][c]=q.value;}
+        sm.push([0,0,0]);
+        for(c=0;c<3;c++){q=bimHdEuro(F.w[j*3+c]||null,a.wld[j][c],t/1000,BIM_HT_EURO);F.w[j*3+c]=q.state;sm[j][c]=q.value;}
       }
+      shape=bimHfShape(sm,bones,kk);
+      pl=shape?bimHfPlace(a.img,shape,H.w,H.h,f):null;
+      if(!pl)continue;
+      tq=[];
+      for(c=0;c<3;c++){q=bimHdEuro(F.t[c]||null,pl.t[c],t/1000,BIM_HT_EURO);F.t[c]=q.state;tq.push(q.value);}
+      pts=pl.pts.map(function(p){return [p[0]+tq[0]-pl.t[0],p[1]+tq[1]-pl.t[1],p[2]+tq[2]-pl.t[2]];});
       jc=bimHdFrom21(pts);
       if(!jc)continue;
+      done[side]=true;
       prev=H.hands[side];
       d=Math.sqrt(Math.pow(jc[4][0]-jc[9][0],2)+Math.pow(jc[4][1]-jc[9][1],2)+Math.pow(jc[4][2]-jc[9][2],2));
       palm=bimHdPalmFacing(jc,side,BIM_HT_EYE);
-      H.hands[side]={side:side,t:t,cam:jc,j:bimHdToWorld(jc,V,k),k:k,z:cam.z,span:cam.spanM,spanPx:cam.spanPx,d:d,palm:palm,
-        pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit)};
+      sp=Math.sqrt(Math.pow((a.img[5][0]-a.img[17][0])*H.w,2)+Math.pow((a.img[5][1]-a.img[17][1])*H.h,2));
+      H.hands[side]={side:side,user:bimHfUser(side),mp:a.hand,t:t,c:cands[i].c,img:a.img,wld:a.wld,cam:jc,j:bimHdToWorld(jc,V,k),k:k,
+        z:pl.z+tq[2]-pl.t[2],span:Math.sqrt(Math.pow(shape[5][0]-shape[17][0],2)+Math.pow(shape[5][1]-shape[17][1],2)+Math.pow(shape[5][2]-shape[17][2],2)),
+        spanPx:sp,d:d,palm:palm,fitted:!!bones,pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit)};
     }
     for(side in H.hands)if(H.hands.hasOwnProperty(side)&&H.hands[side]&&t-H.hands[side].t>BIM_HT_LOST){H.hands[side]=null;delete H.filt[side];}   /* on the tracker's clock */
     bimHtTell();
@@ -51461,6 +51681,136 @@ function bimInPointerNext(state, ev, threshold) {
     bimHiEmit('hands',['drag'],null);
     paint();
   }
+  /* ================= __acad3dV362: the calibration, the profile and its privacy =================
+     docs/work-orders/v362/SPEC.md part 6, the owner's D2 to D4 (2026-12-14, all as recommended). Asked once before the
+     first calibration (hand geometry is biometric data under Illinois' BIPA: research 4.7). The step: an open hand,
+     palm to the camera, held at BIM_HC_DIST for BIM_HC_HOLD ms, then turned slowly until the back of the hand faces the
+     camera (half a turn makes the proportions steady: E4), for at most BIM_HC_TURN ms. What is kept, in this browser
+     only (localStorage acad3dHandsV1.hand): the 20 bone lengths, one size factor, the hand's length, when. A typed
+     hand length (wrist crease to the middle fingertip) sets the size instead of the distance. A project's file carries
+     the hand only when the user asked for that project; opening such a file on a device with no hand of its own uses
+     it. "Forget my hand" removes all of it. */
+  var BIM_HC_DIST=0.4,BIM_HC_HOLD=1500,BIM_HC_TURN=6000,BIM_HC_DONE=150;
+  var A3D_HC={st:null,text:'',frames:[],holdZ:[],t0:0,last:-1,timer:0};
+  /* the hand being calibrated: whichever one is in view */
+  function bimHcHand(){var H=A3D_HT;return H.hands.right||H.hands.left||null;}
+  /* the panel's line while it runs */
+  function bimHcText(){return A3D_HC.st?A3D_HC.text:'';}
+  /* Calibrate: the question first, once */
+  function bimHcStart(){
+    if(!A3D_HT.on){a3dToast('Turn Hands on first');return false;}
+    if(A3D_HC.st)return false;
+    if(!bimHtSettings().consent){
+      A3D_HC.st='consent';
+      A3D_HC.text='Calibrating measures your hand: its bone lengths and size, kept in this browser only and never sent anywhere. Continue?';
+      return true;
+    }
+    return bimHcRun();
+  }
+  function bimHcConsent(yes){
+    if(A3D_HC.st!=='consent')return false;
+    A3D_HC.st=null;
+    if(!yes){a3dToast('Calibration cancelled: nothing was measured');return false;}
+    bimHtSetting('consent',true);
+    return bimHcRun();
+  }
+  function bimHcCancel(){
+    if(A3D_HC.timer)clearTimeout(A3D_HC.timer);
+    A3D_HC.st=null;A3D_HC.timer=0;
+    return true;
+  }
+  function bimHcRun(){
+    var C=A3D_HC;
+    C.st='hold';C.frames=[];C.holdZ=[];C.t0=performance.now();C.last=-1;
+    C.text='Hold one open hand, palm to the camera, '+(BIM_HC_DIST*100)+' cm away...';
+    C.timer=setTimeout(bimHcTake,50);
+    return true;
+  }
+  /* one sample a tracker frame */
+  function bimHcTake(){
+    var C=A3D_HC,H=A3D_HT,hd=bimHcHand(),now=performance.now(),pl,el;
+    C.timer=0;
+    if(!C.st||C.st==='consent')return;
+    if(!H.on){C.st=null;return;}
+    if(hd&&hd.t!==C.last&&hd.wld&&hd.img){
+      C.last=hd.t;C.frames.push(hd.wld);
+      if(C.st==='hold'){pl=bimHfPlace(hd.img,hd.wld,H.w,H.h,bimHtFocal());if(pl)C.holdZ.push(pl.z);}
+    }
+    el=now-C.t0;
+    if(C.st==='hold'){
+      C.text='Hold still: '+C.frames.length+' frames';
+      if(el>=BIM_HC_HOLD){C.st='turn';C.t0=now;C.text='Now turn your hand slowly until its back faces the camera';}
+    }else if(C.st==='turn'){
+      C.text='Turn slowly until the back of your hand faces the camera ('+C.frames.length+' frames)';
+      if(el>=BIM_HC_TURN||(C.frames.length>=20&&bimHfTurn(C.frames)>=BIM_HC_DONE)){bimHcFinish();return;}
+    }
+    C.timer=setTimeout(bimHcTake,50);
+  }
+  /* the answer kept, or said why not */
+  function bimHcFinish(){
+    var C=A3D_HC,H=A3D_HT,s=bimHtSettings(),f=bimHtFocal(),r;
+    C.st=null;
+    r=bimHfCalibrate({frames:C.frames,holdZ:C.holdZ,dist:BIM_HC_DIST,f:f,len:s.len||null});
+    if(!r.ok){
+      a3dToast(r.why==='frames'?'Calibration needs your hand in view the whole time. Try again.'
+        :r.why==='turn'?'Calibration needs the hand turned further: about half a turn, until its back faces the camera. Try again.'
+        :r.why==='hold'?'Calibration did not see the open hand at the start. Try again.'
+        :'Calibration measured a hand '+Math.round(r.len*1000)+' mm long, outside any adult\'s: check the hand was '+(BIM_HC_DIST*100)+' cm away, or type its length.');
+      return false;
+    }
+    bimHtSetting('hand',{bones:r.bones,k:r.k,len:r.len,check:r.check,frames:r.frames,turn:Math.round(r.turn),when:new Date().toISOString()});
+    if(s.len&&r.f){bimHtSetting('f',r.f);bimHtSetting('fw',H.w);}
+    a3dToast('Your hand is calibrated: '+Math.round(r.len*1000)+' mm long, '+r.frames+' frames'+
+      (r.check==='note'?'. That is outside most adults\' hands: if it looks wrong, type its length and calibrate again':''));
+    return true;
+  }
+  /* a typed hand length in centimetres (wrist crease to the middle fingertip); '' clears it. With a hand already
+     calibrated its size follows at once. */
+  function bimHcLength(cm){
+    var v=String(cm==null?'':cm).replace(',','.').trim(),m,s,ln;
+    if(v===''){bimHtSetting('len',null);a3dToast('Hand length cleared: the size comes from the calibration\'s distance');return true;}
+    m=parseFloat(v)/100;
+    if(!(m>0)||bimHfSizeCheck(m)==='refuse'){a3dToast('A hand length from 14 to 24 cm, please');return false;}
+    bimHtSetting('len',m);
+    s=bimHtSettings();
+    if(s.hand){ln=bimHfHandLength(s.hand.bones);if(ln>0){s.hand.k=m/ln;s.hand.len=m;s.hand.check=bimHfSizeCheck(m);bimHtSetting('hand',s.hand);}}
+    a3dToast('Hand length '+(m*100).toFixed(1)+' cm'+(bimHfSizeCheck(m)==='note'?', outside most adults\' hands':'')+(s.hand?': your hand\'s size follows':': calibrate to use it'));
+    return true;
+  }
+  /* Forget my hand: the profile, the typed length, the answer to the question and the projects that carried it */
+  function bimHcForget(){
+    bimHcCancel();
+    bimHtSetting('hand',null);bimHtSetting('len',null);bimHtSetting('consent',null);bimHtSetting('withProjects',null);
+    a3dToast('Your hand is forgotten: nothing of it is kept in this browser');
+    return true;
+  }
+  /* Save my hand with this project: on or off for the project on screen */
+  function bimHcProject(on){
+    var s=bimHtSettings(),id=A3D_DOCS.active,list=s.withProjects.slice(),i=list.indexOf(id);
+    if(!id)return false;
+    if(on&&!s.hand){a3dToast('Calibrate first: there is no hand to save');return false;}
+    if(on&&i<0)list.push(id);
+    if(!on&&i>=0)list.splice(i,1);
+    bimHtSetting('withProjects',list);
+    a3dToast(on?'Your hand will be saved in this project\'s file':'This project\'s file will not carry your hand');
+    return !!on;
+  }
+  function bimHcProjectOn(){return bimHtSettings().withProjects.indexOf(A3D_DOCS.active)>=0;}
+  /* the project file's field: the hand, only for a project the user chose */
+  function bimHcForFile(){
+    var s=bimHtSettings();
+    if(!s.hand||s.withProjects.indexOf(A3D_DOCS.active)<0)return null;
+    return {bones:s.hand.bones,k:s.hand.k,len:s.hand.len,check:s.hand.check,when:s.hand.when};
+  }
+  /* a project file's hand: used only where this browser has none of its own */
+  function bimHcFromFile(h){
+    var s=bimHtSettings();
+    if(!h||!h.bones||h.bones.length!==20||!(h.k>0))return false;
+    if(s.hand)return false;
+    bimHtSetting('hand',{bones:h.bones,k:h.k,len:h.len,check:h.check,when:h.when,fromProject:true});
+    a3dToast('Using the hand saved with this project. Forget my hand removes it.');
+    return true;
+  }
   /* ================= __acad3dV276: the hands drawn, the panel, HANDS (WO-10, WO-12) =================
      docs/work-orders/v276/SPEC.md parts 1 and 5. The hands are drawn as real hands in every visual style: a clear
      canvas over the view, three.js (runtime/three, loaded as the rendered view loads it) with its XRHandMeshModel and the
@@ -51468,9 +51818,29 @@ function bimInPointerNext(state, ev, threshold) {
      skeleton drives the bones: each joint's place and orientation (bimHdFrames), brought into the armature's own frame
      (the left model's armature is turned and moved, the right's is not: hand_bone_axes.mjs), so XRHandMeshModel's own
      updateMesh, which copies a joint's pose straight onto its bone, is not used. A small panel over the view: what the
-     camera sees, the state, Calibrate, Move by hand, Off. */
-  var BIM_HV_HANDS='webxr-hands/1.0.20/',BIM_HV_CAL=0.4;   /* the calibration's distance, metres */
-  var A3D_HV={T:null,cv:null,R:null,scene:null,cam:null,models:{},roots:{},ready:{},panel:null,cal:null,raf:0};
+     camera sees, the state, Calibrate, Move by hand, Off.
+     __acad3dV362 (docs/work-orders/v362/SPEC.md part 7, the owner's D5): how the hand looks, kept in this browser:
+     see-through with an outline that brightens on a pinch (the default, as Meta and Ultraleap ship), solid, fingertips
+     only, or hidden. A hand the tracker stops updating fades out over BIM_HV_FADE ms, never frozen (Apple's HIG). The
+     panel's second row: the look, a typed hand length, Save my hand with this project, Forget my hand. */
+  var BIM_HV_HANDS='webxr-hands/1.0.20/';
+  var BIM_HV_FADE=300,BIM_HV_STILL=120;   /* ms: the fade, and how long a hand may go without a new frame before it */
+  var A3D_HV={T:null,cv:null,R:null,scene:null,cam:null,models:{},roots:{},ready:{},panel:null,raf:0,
+    mesh:{},line:{},tips:{},seen:{},look:null};
+  /* the outline: the hand's own skinned mesh again, its back faces pushed out along the normals */
+  function bimHvOutline(T,o){
+    var m=new T.MeshBasicMaterial({color:0xffffff,side:T.BackSide,transparent:true,opacity:0.6,depthWrite:false}),c;
+    m.onBeforeCompile=function(sh){sh.vertexShader=sh.vertexShader.replace('#include <skinning_vertex>',
+      '#include <skinning_vertex>\n\ttransformed += normalize( objectNormal ) * 0.0025;');};
+    c=o.clone();c.material=m;c.frustumCulled=false;c.renderOrder=1;
+    return c;
+  }
+  /* how the hand looks: 'clear', 'solid', 'tips' or 'hidden' */
+  function bimHvLook(v){
+    if(v)bimHtSetting('look',v);
+    A3D_HV.look=bimHtSettings().look;
+    return A3D_HV.look;
+  }
   /* the drawing canvas and its three.js scene, made once three.js is there */
   function bimHvEnsure(T){
     var V=A3D_HV,over=el.cv;
@@ -51490,15 +51860,36 @@ function bimInPointerNext(state, ev, threshold) {
       root.matrixAutoUpdate=true;root.visible=false;V.scene.add(root);V.roots[side]=root;
       loader.setPath(String(bimLbBase())+BIM_HV_HANDS);
       V.models[side]=new T.XRHandMeshModel(root,{joints:{}},String(bimLbBase())+BIM_HV_HANDS,side,loader,function(obj){
-        obj.traverse(function(o){if(o.isMesh){o.material=new T.MeshStandardMaterial({color:0xd8a888,roughness:0.6,metalness:0});}});
+        var meshes=[];
+        obj.traverse(function(o){if(o.isMesh){o.material=new T.MeshStandardMaterial({color:0xd8a888,roughness:0.6,metalness:0,transparent:true});
+          o.frustumCulled=false;meshes.push(o);}});
+        if(meshes[0]){V.mesh[side]=meshes[0];V.line[side]=bimHvOutline(T,meshes[0]);meshes[0].parent.add(V.line[side]);}
         V.ready[side]=true;bimHvDraw();
       });
     });
+    ['left','right'].forEach(function(side){
+      var g=new T.Group(),i,b;
+      for(i=0;i<5;i++){b=new T.Mesh(new T.SphereGeometry(0.009,16,12),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,depthWrite:false}));g.add(b);}
+      g.visible=false;V.scene.add(g);V.tips[side]=g;
+    });
+    bimHvLook();
     return true;
+  }
+  /* the look on one hand this frame: a its opacity (the fade), hd the tracker's hand */
+  function bimHvStyle(side,a,hd){
+    var V=A3D_HV,look=V.look||'clear',m=V.mesh[side],l=V.line[side],g=V.tips[side],tips=[4,9,14,19,24],i,on=hd.pinch;
+    if(m){m.visible=look==='clear'||look==='solid';m.material.opacity=(look==='clear'?0.35:1)*a;m.material.depthWrite=look==='solid'&&a>=1;}
+    if(l){l.visible=look==='clear';l.material.opacity=(on?0.95:0.6)*a;l.material.color.setHex(on?0x8fd3ff:0xffffff);}
+    if(g){
+      g.visible=look==='tips';
+      if(g.visible)for(i=0;i<5;i++){g.children[i].position.set(hd.j[tips[i]][0],hd.j[tips[i]][1],hd.j[tips[i]][2]);
+        g.children[i].scale.setScalar(hd.k);g.children[i].material.opacity=0.85*a;g.children[i].material.color.setHex(on&&i<2?0x8fd3ff:0xffffff);}
+    }
+    if(V.roots[side])V.roots[side].visible=V.roots[side].visible&&(look==='clear'||look==='solid');
   }
   /* one picture: the camera as the view's, each hand's bones from its skeleton */
   function bimHvDraw(){
-    var V=A3D_HV,H=A3D_HT,T=V.T,w,h,dpr,Vv,C,side,hd,m,q,i,arm,inv,mat,P,Q,S,b;
+    var V=A3D_HV,H=A3D_HT,T=V.T,w,h,dpr,Vv,C,side,hd,m,q,i,arm,inv,mat,P,Q,S,b,a;
     if(!V.R||!T)return;
     w=cvW();h=cvH();dpr=window.devicePixelRatio||1;
     if(V.cv.width!==Math.round(w*dpr)||V.cv.height!==Math.round(h*dpr)){V.R.setPixelRatio(dpr);V.R.setSize(w,h,false);}
@@ -51510,7 +51901,13 @@ function bimInPointerNext(state, ev, threshold) {
       if(!V.roots.hasOwnProperty(side))continue;
       hd=H.hands[side];m=V.models[side];
       V.roots[side].visible=!!(H.on&&hd&&V.ready[side]&&m&&m.bones.length);
+      if(V.tips[side])V.tips[side].visible=false;
       if(!V.roots[side].visible)continue;
+      /* the fade: a hand without a new frame for BIM_HV_STILL ms fades out over BIM_HV_FADE */
+      if(!V.seen[side]||V.seen[side].t!==hd.t)V.seen[side]={t:hd.t,at:performance.now()};
+      a=1-Math.max(0,performance.now()-V.seen[side].at-BIM_HV_STILL)/BIM_HV_FADE;
+      if(a<=0){V.roots[side].visible=false;continue;}
+      bimHvStyle(side,Math.min(1,a),hd);
       q=bimHdFrames(hd.j,side);
       if(!q)continue;
       arm=V.roots[side].children[0];
@@ -51541,58 +51938,58 @@ function bimInPointerNext(state, ev, threshold) {
     if(!V.panel||!V.panel.parentNode){
       p=document.createElement('div');p.className='a3d-hands';p.setAttribute('role','group');p.setAttribute('aria-label','Hands');
       p.innerHTML='<div class="a3d-hands-cam"></div><div class="a3d-hands-st" aria-live="polite"></div>'+
-        '<div class="a3d-hands-row"><button type="button" data-hv="cal" title="Hold an open hand, palm to the camera, '+(BIM_HV_CAL*100)+' cm from it">Calibrate</button>'+
+        '<div class="a3d-hands-row"><button type="button" data-hv="cal" title="Learn your hand: hold it open, palm to the camera, 40 cm away, then turn it slowly until its back faces the camera">Calibrate</button>'+
         '<button type="button" data-hv="mov" aria-pressed="false" title="A pinch can pick up the selected elements and move them">Move by hand</button>'+
-        '<button type="button" data-hv="off">Off</button></div>';
+        '<button type="button" data-hv="off">Off</button></div>'+
+        '<div class="a3d-hands-ask" hidden><button type="button" data-hv="yes">Continue</button><button type="button" data-hv="no">Cancel</button></div>'+
+        '<div class="a3d-hands-row"><label>Look <select data-hv="look"><option value="clear">See-through</option><option value="solid">Solid</option>'+
+        '<option value="tips">Fingertips</option><option value="hidden">Hidden</option></select></label>'+
+        '<label title="Wrist crease to the tip of the middle finger. Sets your hand\'s true size; leave empty to take it from the calibration\'s distance">'+
+        'Length <input type="number" data-hv="len" min="14" max="24" step="0.1" inputmode="decimal" placeholder="cm" aria-label="Hand length in centimetres"></label></div>'+
+        '<div class="a3d-hands-row"><label><input type="checkbox" data-hv="prj"> Save my hand with this project</label>'+
+        '<button type="button" data-hv="forget" title="Remove your calibrated hand and everything kept about it from this browser">Forget my hand</button></div>';
       p.addEventListener('click',function(ev){
         var t=ev.target&&ev.target.closest?ev.target.closest('[data-hv]'):null,a=t&&t.getAttribute('data-hv');
         if(a==='off')bimHvCommand(false);
-        else if(a==='cal')bimHvCalibrate();
+        else if(a==='cal')bimHcStart();
         else if(a==='mov')bimHpMovable(!bimHtSettings().movable);
+        else if(a==='yes')bimHcConsent(true);
+        else if(a==='no')bimHcConsent(false);
+        else if(a==='forget')bimHcForget();
+        if(t&&t.tagName==='BUTTON')bimHvPanel();   /* __acad3dV362: a button's answer at once (a checkbox's comes with its change) */
+      });
+      p.addEventListener('change',function(ev){
+        var t=ev.target,a=t&&t.getAttribute&&t.getAttribute('data-hv');
+        if(a==='look')bimHvLook(t.value);
+        else if(a==='len')bimHcLength(t.value);
+        else if(a==='prj')t.checked=bimHcProject(t.checked);
       });
       vp.appendChild(p);V.panel=p;
     }
     p=V.panel;s=bimHtSettings();
     v=p.querySelector('.a3d-hands-cam');
     if(H.video&&v&&!v.firstChild){H.video.className='a3d-hands-video';v.appendChild(H.video);}
-    st=V.cal?V.cal.text:(H.st==='running'?((H.hands.left||H.hands.right)?
-        ['left','right'].filter(function(k){return H.hands[k];}).map(function(k){var hd=H.hands[k];return k+(hd.palm?' (palm to you)':hd.pinch?' pinching':'')+' at '+Math.round(hd.z*100)+' cm';}).join(', ')
-        :'Show your hands to the camera')+' ('+H.fps+' a second, '+(H.mode==='worker'?'worker':'page')+', '+(H.delegate||'')+(s.f?', calibrated':', not calibrated')+')'
+    st=bimHcText()||(H.st==='running'?((H.hands.left||H.hands.right)?
+        ['left','right'].filter(function(k){return H.hands[k];}).map(function(k){var hd=H.hands[k];return (hd.user||k)+' hand'+(hd.palm?' (palm to you)':hd.pinch?' pinching':'')+' at '+Math.round(hd.z*100)+' cm';}).join(', ')
+        :'Show your hands to the camera')+' ('+H.fps+' a second, '+(H.mode==='worker'?'worker':'page')+', '+(H.delegate||'')+(s.hand?', your hand':', not calibrated')+')'
       :H.st==='starting'?'Starting the camera and the tracker...':H.err);
     p.querySelector('.a3d-hands-st').textContent=st;
     p.querySelector('[data-hv="mov"]').setAttribute('aria-pressed',s.movable?'true':'false');
     p.querySelector('[data-hv="mov"]').classList.toggle('on',s.movable);
-  }
-  /* the calibration: an open hand at the marked distance for two seconds; the focal length from its mean span */
-  function bimHvCalibrate(){
-    var V=A3D_HV,H=A3D_HT,samples=[],t0=performance.now();
-    if(!H.on)return false;
-    V.cal={text:'Hold one open hand, palm to the camera, '+(BIM_HV_CAL*100)+' cm away...'};
-    function take(){
-      var hd=H.hands.right||H.hands.left,f,mean,sp;
-      if(!V.cal)return;
-      if(hd)samples.push({spanPx:hd.spanPx,spanM:hd.span});
-      if(performance.now()-t0<2500){V.cal.text='Hold still: '+samples.length+' frames';setTimeout(take,60);return;}
-      V.cal=null;
-      if(samples.length<8){a3dToast('Calibration needs your hand in view for two seconds. Try again.');return;}
-      sp=samples.map(function(s){return s.spanPx;}).sort(function(a,b){return a-b;});
-      mean=samples.reduce(function(a,s){return a+s.spanM;},0)/samples.length;
-      f=bimHdCalib(mean,sp[Math.floor(sp.length/2)],BIM_HV_CAL);
-      if(!f){a3dToast('Calibration failed: the hand was not measured.');return;}
-      bimHtSetting('f',f);bimHtSetting('fw',H.w);
-      a3dToast('Calibrated: the camera\'s focal length is '+Math.round(f)+' px at '+H.w+' px wide.');
-    }
-    setTimeout(take,60);
-    return true;
+    p.querySelector('.a3d-hands-ask').hidden=A3D_HC.st!=='consent';
+    v=p.querySelector('[data-hv="look"]');if(v&&document.activeElement!==v&&v.value!==s.look)v.value=s.look;
+    v=p.querySelector('[data-hv="len"]');if(v&&document.activeElement!==v)v.value=s.len?(s.len*100).toFixed(1):'';
+    v=p.querySelector('[data-hv="prj"]');if(v)v.checked=bimHcProjectOn();
+    p.querySelector('[data-hv="forget"]').disabled=!s.hand&&!s.consent&&!s.len;
   }
   /* HANDS: on or off */
   function bimHvCommand(on){
     var want=typeof on==='boolean'?on:!A3D_HT.on;
     if(!want){
-      bimHtStop();bimHpStop();
+      bimHcCancel();bimHtStop();bimHpStop();
       if(A3D_HV.cv&&A3D_HV.cv.parentNode)A3D_HV.cv.parentNode.removeChild(A3D_HV.cv);
       if(A3D_HV.R){A3D_HV.R.dispose();}
-      A3D_HV.R=null;A3D_HV.cv=null;A3D_HV.roots={};A3D_HV.models={};A3D_HV.ready={};
+      A3D_HV.R=null;A3D_HV.cv=null;A3D_HV.roots={};A3D_HV.models={};A3D_HV.ready={};A3D_HV.mesh={};A3D_HV.line={};A3D_HV.tips={};A3D_HV.seen={};
       bimHvPanel();
       a3dToast('Hands off');
       return false;
@@ -93392,6 +93789,11 @@ function bimSdkSnapshot(state, fields) {
     tip:function(side,i){var P=A3D_HP,b=P.hands[side];return b&&P.W?bimHpWhere(P.W,b[i].id):null;},
     movable:function(on){return bimHpMovable(on);},
     calib:function(){return bimHtSettings();},
+    /* __acad3dV362: how the hand is drawn now, and the calibration's state */
+    look:function(side){var V=A3D_HV,r=V.roots[side],m=V.mesh[side],l=V.line[side],g=V.tips[side];
+      return {look:V.look,root:!!(r&&r.visible),mesh:!!(m&&m.visible),meshOpacity:m?m.material.opacity:null,line:!!(l&&l.visible),
+        lineOpacity:l?l.material.opacity:null,tips:!!(g&&g.visible)};},
+    calibState:function(){return {st:A3D_HC.st,text:A3D_HC.text,frames:A3D_HC.frames.length,hold:A3D_HC.holdZ.length};},
     focal:function(){return bimHtFocal();},
     drawn:function(){var c=A3D_HV.cv;return c?{w:c.width,h:c.height}:null;},
     sel:function(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]);},

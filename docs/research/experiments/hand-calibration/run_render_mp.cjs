@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');
+const http=require('http'),fs=require('fs'),path=require('path');
+const ROOT='/home/user/BIM-Personal';
+const TYPES={'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.glb':'model/gltf-binary','.task':'application/octet-stream'};
+const srv=http.createServer((q,r)=>{const p=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));fs.readFile(p,(e,d)=>{if(e){r.writeHead(404);r.end();return;}r.writeHead(200,{'Content-Type':TYPES[path.extname(p)]||'application/octet-stream'});r.end(d);});}).listen(8765);
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage();
+pg.on('console',m=>{if(m.type()==='error')console.error('console:',m.text());});
+await pg.goto('http://localhost:8765/docs/research/experiments/hand-calibration/render_mp.html');
+const out=await pg.evaluate(async()=>{const o=await window.__e3;return o;});
+await pg.screenshot({path:(process.env.OUT||'.')+'/e3.png'});
+fs.writeFileSync(''+(process.env.OUT||'.')+'/e3-raw.json',JSON.stringify(out));
+console.log('still',out.still.length,'sweep',out.sweep.length,'sign',out.sign);
+await b.close();srv.close();})().catch(e=>{console.error(e);process.exit(1);});

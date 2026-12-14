@@ -2,7 +2,8 @@ import { A3D } from '../core/state.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { bimHdEuro, bimHdFrom21, bimHdPalmFacing, bimHdPinch } from './hand-model.js';
-import { bimHdFocal, bimHdToCamera, bimHdToWorld } from './hand-pose.js';
+import { bimHdFocal, bimHdToWorld } from './hand-pose.js';
+import { bimHfAssign, bimHfPlace, bimHfShape, bimHfUser } from './hand-fit.js';
 
   /* ================= __acad3dV276: hands from the camera (WO-09) =================
      docs/work-orders/v276/SPEC.md part 5. MediaPipe Tasks Vision 1.2.3 and its float16 hand model, vendored under
@@ -24,12 +25,19 @@ import { bimHdFocal, bimHdToCamera, bimHdToWorld } from './hand-pose.js';
   function bimHtSettings(){
     var s={};
     try{s=JSON.parse(localStorage.getItem('acad3dHandsV1')||'{}')||{};}catch(eS){s={};}
-    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable};
+    /* __acad3dV362: hand, the user's calibrated hand (bimHfCalibrate's answer, with when); look, how the hand is drawn;
+       consent, asked once before the first calibration; withProjects, the projects whose files carry the hand (D4) */
+    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable,
+      hand:(s.hand&&s.hand.bones&&s.hand.bones.length===20&&s.hand.k>0)?s.hand:null,
+      look:['clear','solid','tips','hidden'].indexOf(s.look)>=0?s.look:'clear',consent:!!s.consent,len:s.len>0?s.len:null,
+      withProjects:Object.prototype.toString.call(s.withProjects)==='[object Array]'?s.withProjects:[]};
   }
   function bimHtSetting(k,v){
-    var s=bimHtSettings();s[k]=v;
+    var s={};
+    try{s=JSON.parse(localStorage.getItem('acad3dHandsV1')||'{}')||{};}catch(eS){s={};}
+    if(v===null||v===undefined)delete s[k];else s[k]=v;   /* __acad3dV362: null forgets */
     try{localStorage.setItem('acad3dHandsV1',JSON.stringify(s));}catch(eW){console.warn('[BIM] Hands: the setting could not be kept',eW);}
-    return s;
+    return bimHtSettings();
   }
   /* the focal length for the image now: the calibrated one scaled to this width, else a 60 degree field of view */
   function bimHtFocal(){
@@ -60,7 +68,7 @@ import { bimHdFocal, bimHdToCamera, bimHdToWorld } from './hand-pose.js';
         if(!HL){if(m.bitmap&&m.bitmap.close)m.bitmap.close();say({type:'hands',hands:[],t:m.t});return;}
         try{
           r=HL.detectForVideo(m.bitmap,m.t);
-          for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),
+          for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),score:((r.handedness||r.handednesses||[])[i]||[{}])[0].score,
             img:r.landmarks[i].map(function(p){return [p.x,p.y];}),wld:r.worldLandmarks[i].map(function(p){return [p.x,p.y,p.z];})});
         }catch(eD){say({type:'fail',error:String(eD&&eD.message||eD)});}
         if(m.bitmap&&m.bitmap.close)m.bitmap.close();
@@ -104,7 +112,7 @@ import { bimHdFocal, bimHdToCamera, bimHdToWorld } from './hand-pose.js';
     }else if(H.main){
       var r=null,out=[],i;
       try{r=H.main.detectForVideo(c,t);}catch(eD){console.warn('[BIM] Hands: tracking failed on a frame',eD);}
-      if(r)for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),
+      if(r)for(i=0;i<(r.landmarks||[]).length;i++)out.push({hand:String(((r.handedness||r.handednesses||[])[i]||[{}])[0].categoryName||'').toLowerCase(),score:((r.handedness||r.handednesses||[])[i]||[{}])[0].score,
         img:r.landmarks[i].map(function(p){return [p.x,p.y];}),wld:r.worldLandmarks[i].map(function(p){return [p.x,p.y,p.z];})});
       H.busy=false;
       bimHtFeed(out,t);
@@ -123,29 +131,48 @@ import { bimHdFocal, bimHdToCamera, bimHdToWorld } from './hand-pose.js';
     for(k in H.hands)if(H.hands.hasOwnProperty(k)&&H.hands[k]&&now-H.hands[k].t>BIM_HT_LOST){H.hands[k]=null;delete H.filt[k];gone=true;}
     if(gone)bimHtTell();
   }
-  /* one tracker answer: hands [{hand, img 21, wld 21}], t its time in ms. Also the browser check's door (w, h given). */
+  /* one tracker answer: hands [{hand, img 21, wld 21, score}], t its time in ms. Also the browser check's door (w, h given).
+     __acad3dV362 (docs/work-orders/v362/SPEC.md part 5): each found hand keeps the side of the hand it is tracked as
+     (bimHfAssign); its world points are smoothed, then given the calibrated bones and the joints' ranges (bimHfShape) and
+     the calibrated size; its place comes from all 21 points (bimHfPlace), smoothed. So bones keep their length and the
+     depth does not jump when the hand turns, as the knuckle span's did (research E1 to E3). */
   function bimHtFeed(hands,t,w,h){
-    var H=A3D_HT,i,a,side,cam,f,pts,j,jc,V,k,prev,d,palm,F,q,c;
+    var H=A3D_HT,i,a,side,f,pts,j,jc,V,k,prev,d,palm,F,q,c,s,prof,kk,bones,cands=[],sides,done={},sm,shape,pl,tq,cen,sp;
     if(w>0){H.w=w;H.h=h;}
     f=bimHtFocal();V=camVecs(A3D.cam);k=Math.max(0.05,(A3D.cam.dist||5)/0.45);
+    s=bimHtSettings();prof=s.hand;kk=prof&&prof.k>0?prof.k:1;bones=prof&&prof.bones&&prof.bones.length===20?prof.bones:null;
     H.n++;if(!H.t0)H.t0=t;if(t-H.t0>=1000){H.fps=Math.round(H.n*1000/(t-H.t0));H.n=0;H.t0=t;}
     for(i=0;i<(hands||[]).length;i++){
-      a=hands[i];side=a.hand==='left'?'left':'right';
-      if(H.hands[side]&&H.hands[side].t===t)continue;   /* two of one side in a frame: the first */
-      cam=bimHdToCamera(a.img,a.wld,H.w,H.h,f);
-      if(!cam)continue;
-      F=H.filt[side]||(H.filt[side]=[]);pts=[];
+      a=hands[i];cen=[0,0];
+      for(j=0;j<(a.img||[]).length;j++){cen[0]+=a.img[j][0]/a.img.length;cen[1]+=a.img[j][1]/a.img.length;}
+      cands.push({hand:a.hand==='left'?'left':'right',score:a.score,c:cen});
+    }
+    sides=bimHfAssign({left:H.hands.left?H.hands.left.c:null,right:H.hands.right?H.hands.right.c:null},cands);
+    for(i=0;i<(hands||[]).length;i++){
+      a=hands[i];side=sides[i];
+      if(done[side])continue;   /* two of one side in a frame: the first */
+      if(!a.wld||a.wld.length!==21||!a.img||a.img.length!==21)continue;
+      F=H.filt[side]||(H.filt[side]={w:[],t:[]});sm=[];
       for(j=0;j<21;j++){
-        pts.push([0,0,0]);
-        for(c=0;c<3;c++){q=bimHdEuro(F[j*3+c]||null,cam.pts[j][c],t/1000,BIM_HT_EURO);F[j*3+c]=q.state;pts[j][c]=q.value;}
+        sm.push([0,0,0]);
+        for(c=0;c<3;c++){q=bimHdEuro(F.w[j*3+c]||null,a.wld[j][c],t/1000,BIM_HT_EURO);F.w[j*3+c]=q.state;sm[j][c]=q.value;}
       }
+      shape=bimHfShape(sm,bones,kk);
+      pl=shape?bimHfPlace(a.img,shape,H.w,H.h,f):null;
+      if(!pl)continue;
+      tq=[];
+      for(c=0;c<3;c++){q=bimHdEuro(F.t[c]||null,pl.t[c],t/1000,BIM_HT_EURO);F.t[c]=q.state;tq.push(q.value);}
+      pts=pl.pts.map(function(p){return [p[0]+tq[0]-pl.t[0],p[1]+tq[1]-pl.t[1],p[2]+tq[2]-pl.t[2]];});
       jc=bimHdFrom21(pts);
       if(!jc)continue;
+      done[side]=true;
       prev=H.hands[side];
       d=Math.sqrt(Math.pow(jc[4][0]-jc[9][0],2)+Math.pow(jc[4][1]-jc[9][1],2)+Math.pow(jc[4][2]-jc[9][2],2));
       palm=bimHdPalmFacing(jc,side,BIM_HT_EYE);
-      H.hands[side]={side:side,t:t,cam:jc,j:bimHdToWorld(jc,V,k),k:k,z:cam.z,span:cam.spanM,spanPx:cam.spanPx,d:d,palm:palm,
-        pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit)};
+      sp=Math.sqrt(Math.pow((a.img[5][0]-a.img[17][0])*H.w,2)+Math.pow((a.img[5][1]-a.img[17][1])*H.h,2));
+      H.hands[side]={side:side,user:bimHfUser(side),mp:a.hand,t:t,c:cands[i].c,img:a.img,wld:a.wld,cam:jc,j:bimHdToWorld(jc,V,k),k:k,
+        z:pl.z+tq[2]-pl.t[2],span:Math.sqrt(Math.pow(shape[5][0]-shape[17][0],2)+Math.pow(shape[5][1]-shape[17][1],2)+Math.pow(shape[5][2]-shape[17][2],2)),
+        spanPx:sp,d:d,palm:palm,fitted:!!bones,pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit)};
     }
     for(side in H.hands)if(H.hands.hasOwnProperty(side)&&H.hands[side]&&t-H.hands[side].t>BIM_HT_LOST){H.hands[side]=null;delete H.filt[side];}   /* on the tracker's clock */
     bimHtTell();

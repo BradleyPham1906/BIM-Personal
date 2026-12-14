@@ -1,0 +1,55 @@
+{
+ "frames": 61,
+ "cv_pct": {
+  "thumb CMC": 8.7,
+  "thumb MCP": 10.7,
+  "thumb IP": 12.7,
+  "thumb tip": 17.9,
+  "wrist-index": 4.5,
+  "index 1": 9,
+  "index 2": 13.4,
+  "index 3": 12.6,
+  "wrist-middle": 3.3,
+  "middle 1": 4.3,
+  "middle 2": 9.3,
+  "middle 3": 11.9,
+  "wrist-ring": 3.5,
+  "ring 1": 5.2,
+  "ring 2": 6.9,
+  "ring 3": 15,
+  "wrist-pinky": 4.4,
+  "pinky 1": 7.3,
+  "pinky 2": 6.7,
+  "pinky 3": 7.6
+ },
+ "calibration": [
+  {
+   "frames": 5,
+   "turnCoveredDeg": 24,
+   "meanBoneVsAll_pct": 5.9,
+   "worstBoneVsAll_pct": 16.3,
+   "worst": "middle 3"
+  },
+  {
+   "frames": 10,
+   "turnCoveredDeg": 54,
+   "meanBoneVsAll_pct": 4.9,
+   "worstBoneVsAll_pct": 15.2,
+   "worst": "middle 3"
+  },
+  {
+   "frames": 20,
+   "turnCoveredDeg": 114,
+   "meanBoneVsAll_pct": 2.5,
+   "worstBoneVsAll_pct": 8.6,
+   "worst": "middle 3"
+  },
+  {
+   "frames": 30,
+   "turnCoveredDeg": 174,
+   "meanBoneVsAll_pct": 0.8,
+   "worstBoneVsAll_pct": 4,
+   "worst": "thumb tip"
+  }
+ ]
+}
