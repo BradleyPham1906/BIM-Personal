@@ -1,0 +1,4 @@
+variant A bytes 834911 (0.80 MiB)
+variant B bytes 1021673 (0.97 MiB)
+variant C bytes 4623204 (4.41 MiB)
+one markup.bcf 1233 bytes; deflated 646 ; one viewpoint.bcfv 486

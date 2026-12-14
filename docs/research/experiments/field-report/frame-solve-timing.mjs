@@ -72,3 +72,9 @@ for (const [label, raw] of [['5-storey 3x3, one case', building(5, 3, 3)], ['10-
   const all = []; for (let r = 0; r < 7; r++) { const t0 = performance.now(); solveFrame(model, { sets: [{ id: 'D', kind: 'case' }] }); all.push(performance.now() - t0); }
   all.sort((a, b) => a - b); console.log(JSON.stringify({ label, oneSetMs: { best: +all[0].toFixed(1), median: +all[3].toFixed(1) } }));
 }
+// Second order (K + K_G(N), members split in 4), as BimCraft's panel runs it when the box is ticked (frame-panel.js:196).
+for (const [label, raw] of [['5-storey 3x3, second order', building(5, 3, 3)], ['girder 1 m, second order', girder(1)]]) {
+  const { model } = cleanFrame(raw); const all = [];
+  for (let r = 0; r < 5; r++) { const t0 = performance.now(); const s = solveFrame(model, { secondOrder: true }); all.push(performance.now() - t0); if (!s.ok) console.log(label, s.error); }
+  all.sort((a, b) => a - b); console.log(JSON.stringify({ label, secondOrderMs: { best: +all[0].toFixed(1), median: +all[2].toFixed(1) } }));
+}
