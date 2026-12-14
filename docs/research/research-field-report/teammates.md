@@ -300,7 +300,6 @@ the originals on the iPad unless asked.
 | R1 | MDN browser-compat-data, main branch | https://github.com/mdn/browser-compat-data (raw: `api/Navigator.json`, `api/Window.json`, `api/StorageManager.json`, `api/RTCDataChannel.json`, `api/FileSystemHandle.json`, `api/BarcodeDetector.json`, `html/elements/input/file.json`) | support entries for share, canShare and their files member; pickers; persist/estimate/getDirectory; RTCDataChannel; BarcodeDetector | P |
 | R2 | MDN, Navigator: share() | https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share | requirements, exceptions, shareable file types | P (for the spec's behaviour); the type list is Chromium's |
 | R3 | W3C Web Share API, editor's draft source | https://raw.githubusercontent.com/w3c/web-share/main/index.html | share() steps, NotAllowedError, transient activation | P |
-| R4 | (unused number) | | | |
 | R5 | WebKit source, main | https://github.com/WebKit/WebKit: `Source/WebCore/page/Navigator.cpp` (153-240), `ShareDataReader.cpp`, `LocalDOMWindow.cpp` (207-231, 1603-1608), `Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml` (WebShareFileAPIEnabled) | as cited | P |
 | R6 | WebKit bug 198606, Implement Web Share API Level 2 | https://bugs.webkit.org/show_bug.cgi?id=198606 | history, comments 2020-2021 | S |
 | R7 | WebKit bug 261498, iOS 17 share sheet missing apps | https://bugs.webkit.org/show_bug.cgi?id=261498 | report and comments | S |
