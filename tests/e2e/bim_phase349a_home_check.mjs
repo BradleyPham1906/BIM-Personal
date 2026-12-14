@@ -1,5 +1,7 @@
 /* bim_phase349a_home_check.mjs -- V349a's browser check: the Home page (ui/home.js) in place of the Start page: the rail,
    the greeting, quick actions, a card per workspace with its chips, help, recent projects, this project, folding kept.
+   __acad3dV349g: the page as reworked: the rail (help in it), one action bar, the project list with a find box and a
+   sort, this project with the timer and what is coming up, a task added and ticked off in place.
      node tests/e2e/bim_phase349a_home_check.mjs
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
@@ -38,29 +40,51 @@ const f = await page.evaluate(() => {
   return { rail: [...s.querySelectorAll('.hm-rail .hm-nav')].map((b) => b.textContent.trim()), h1: s.querySelector('h1').textContent,
     date: s.querySelector('.hm-date').textContent, go: s.querySelector('.hm-go').textContent, note: !!s.querySelector('.hm-note') };
 });
-ck(JSON.stringify(f.rail) === JSON.stringify(['Home', 'Projects', 'Find a tool', 'Help']) && f.note, 'the rail and its note (' + f.rail + ')');
+ck(JSON.stringify(f.rail.map((x) => x.replace(/Ctrl K$/, '').trim())) === JSON.stringify(['Home', 'Projects', 'This project', 'Workspaces', 'Find a tool', 'User guide', 'Report a problem']) && f.note, 'the rail, help in it, and its note (' + f.rail + ')');
 ck(/^Good (morning|afternoon|evening)$/.test(f.h1) && f.date.length > 8, 'the greeting and the date (' + f.h1 + ', ' + f.date + ')');
-ck(/Open the drawing space/.test(f.go), 'with a project open, the button opens the drawing space (' + f.go + ')');
+ck(/^Continue .+→$/.test(f.go.trim()), 'with a project open, the main button continues it (' + f.go + ')');
 
 // 2. quick actions and the workspace cards, with chips
 const q = await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-qa')].map((b) => b.textContent.replace(/^./, '').trim()));
-ck(JSON.stringify(q) === JSON.stringify(['New project', 'Open project', 'Open file']), 'three quick actions (' + q + ')');
+ck(JSON.stringify(q) === JSON.stringify(['New project', 'Open project file', 'Open any file', 'Find a tool']), 'the action bar (' + q + ')');
 const w = await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-wscard')].map((c) => ({ id: c.getAttribute('data-k'),
   chips: [...c.querySelectorAll('.hm-chip')].map((x) => x.textContent), text: c.querySelector('.hm-wsd').textContent })));
 ck(JSON.stringify(w.map((x) => x.id)) === JSON.stringify(['site', 'build', 'model', 'price', 'issue', 'final']), 'a card per workspace (' + w.map((x) => x.id) + ')');
 ck(w.every((x) => x.chips.length && x.text.length > 20), 'each card has a sentence and the work it draws on (' + w.map((x) => x.chips.join('+')) + ')');
 
-// 3. this project and recent projects
+// 3. this project and the projects list (V349g: one row each, the open one marked, found by name)
 const pj = await page.evaluate(() => ({ name: (document.querySelector('#acad-start .hm-pname') || {}).textContent,
-  cards: document.querySelectorAll('#acad-start [data-hmsec="recent"] .st-card').length }));
-ck(!!pj.name && pj.cards >= 1, 'This project names the open project; recent projects list it (' + pj.name + ', ' + pj.cards + ')');
+  rows: document.querySelectorAll('#acad-start [data-hmsec="recent"] .hm-prow').length,
+  active: (document.querySelector('#acad-start .hm-prow.hm-active .hm-pn') || {}).textContent || '' }));
+ck(!!pj.name && pj.rows >= 1 && pj.active.indexOf(pj.name) === 0, 'This project names the open project; the list marks it (' + pj.name + ', ' + pj.rows + ' rows)');
+await page.fill('#acad-start [data-hmfind]', 'zzz no such project');
+ck(await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-prow')].every((r) => r.hidden) && !document.querySelector('#acad-start .hm-nomatch').hidden), 'the find box hides the rows that do not match');
+await page.fill('#acad-start [data-hmfind]', '');
+ck(await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-prow')].every((r) => !r.hidden)), 'clearing it shows them again');
+await page.click('#acad-start [data-home="sort"][data-k="name"]');
+ck(await page.evaluate(() => document.querySelector('#acad-start [data-home="sort"][data-k="name"]').getAttribute('aria-pressed') === 'true'), 'the sort by name is chosen');
+await page.click('#acad-start [data-home="sort"][data-k="recent"]');
+
+// 3b. a task added in Coming up, then ticked off; the timer starts and stops
+await page.fill('#acad-start [data-hmform="task"] [name="title"]', 'Check the gutters');
+await page.fill('#acad-start [data-hmform="task"] [name="due"]', new Date().toISOString().slice(0, 10));
+await page.press('#acad-start [data-hmform="task"] [name="title"]', 'Enter');
+await page.waitForTimeout(200);
+ck(await page.evaluate(() => /Check the gutters/.test(document.querySelector('#acad-start [data-hmsec="next"]').textContent)), 'a task added on Home shows in Coming up');
+await page.click('#acad-start [data-home="taskdone"]');
+await page.waitForTimeout(200);
+ck(await page.evaluate(() => !/Check the gutters/.test(document.querySelector('#acad-start [data-hmsec="next"]').textContent)), 'ticking it off takes it out of Coming up');
+await page.click('#acad-start [data-home="timer"][data-k="start"]');
+ck(await page.evaluate(() => !!document.querySelector('#acad-start .hm-run')), 'the timer starts from Home');
+await page.click('#acad-start [data-home="timer"][data-k="stop"]');
+ck(await page.evaluate(() => !document.querySelector('#acad-start .hm-run')), 'and stops');
 
 // 4. a section folds, and stays folded after a reload
-await page.click('#acad-start [data-home="fold"][data-k="help"]');
-ck(await page.evaluate(() => document.querySelector('#acad-start [data-hmsec="help"]').classList.contains('hm-folded')), 'Help folds');
+await page.click('#acad-start [data-home="fold"][data-k="ws"]');
+ck(await page.evaluate(() => document.querySelector('#acad-start [data-hmsec="ws"]').classList.contains('hm-folded')), 'the workspaces fold');
 await boot(); await home();
-ck(await page.evaluate(() => document.querySelector('#acad-start [data-hmsec="help"]').classList.contains('hm-folded')), 'Help is still folded after a reload');
-await page.click('#acad-start [data-home="fold"][data-k="help"]');
+ck(await page.evaluate(() => document.querySelector('#acad-start [data-hmsec="ws"]').classList.contains('hm-folded')), 'they are still folded after a reload');
+await page.click('#acad-start [data-home="fold"][data-k="ws"]');
 
 // 5. Find a tool opens the search
 await page.click('#acad-start .hm-rail [data-home="find"]');
@@ -77,10 +101,10 @@ ck(!(await shown()) && /Report and price/.test(lab), 'the Report and price card 
 await home();
 ck(await page.evaluate(() => document.querySelector('#acad-start .hm-wscard[data-k="price"]').classList.contains('hm-cur')), 'its card is marked as the last used');
 
-// 7. Open the drawing space goes back
+// 7. Continue goes back to the drawing space
 await page.click('#acad-start .hm-go');
 await page.waitForTimeout(300);
-ck(!(await shown()), 'Open the drawing space leaves Home');
+ck(!(await shown()), 'Continue leaves Home');
 
 // 8. a phone: the rail runs across the top, the columns stack
 await page.setViewportSize({ width: 390, height: 800 });

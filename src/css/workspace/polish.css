@@ -17,17 +17,17 @@ body.light-theme :where(button,a[href],summary,select,input,textarea,[role="butt
    chrome's buttons now light up while pressed. */
 .acad-qbtn:active,.acad-doctab:active,.a3d-rib-tab:active,.a3d-rib-tool:active:not([aria-disabled="true"]),.a3d-vt:active,
 #a3d-rail .a3d-railbtn:active,#a3d-rail .a3d-paneltoggle:active,.a3d-stbtn:active,.a3d-lpwbtn:active,.a3d-panelcollapse:active,
-#acad-start .hm-nav:active,#acad-start .hm-qa:active,#acad-start .hm-wscard:active,#acad-start .hm-flowcard:active,#acad-start .st-card:active{background:rgba(78,161,255,.22)}
+#acad-start .hm-nav:active,#acad-start .hm-qa:active,#acad-start .hm-wscard:active,#acad-start .hm-flowcard:active,#acad-start .st-card:active,#acad-start .hm-pbtn:active,#acad-start .hm-prow:active{background:rgba(78,161,255,.22)}
 
 /* 4. The Home and Start pages: their buttons answer the pointer as the cards already do */
 #acad-start .hm-go,#acad-start .st-left button{transition:background-color .12s,border-color .12s,color .12s}
 #acad-start .hm-go:hover,#acad-start .st-left button:not(.st-sec):hover{background:#3b7bf0}
 #acad-start .hm-go:active,#acad-start .st-left button:not(.st-sec):active{background:#2559c4}
-#acad-start .hm-help button:hover,#acad-start .hm-help a:hover,#acad-start .hm-proj button:hover,#acad-start .st-left button.st-sec:hover{border-color:#4ea1ff;color:#fff}
+#acad-start .hm-pbtn:hover,#acad-start .hm-add button:hover,#acad-start .hm-sort button:hover,#acad-start .st-left button.st-sec:hover{border-color:#4ea1ff;color:#fff}
 #acad-start .hm-h button:hover{color:#fff}
-#acad-start .hm-flowcard:focus-visible,#acad-start .st-card:focus-visible{border-color:#2f6fd6}
+#acad-start .hm-flowcard:focus-visible,#acad-start .st-card:focus-visible,#acad-start .hm-pbtn:focus-visible{border-color:#2f6fd6}
 #acad-start button[disabled],#acad-start button[aria-disabled="true"]{opacity:.5;cursor:default}
-body.light-theme #acad-start .hm-help button:hover,body.light-theme #acad-start .hm-help a:hover,body.light-theme #acad-start .hm-proj button:hover,body.light-theme #acad-start .hm-h button:hover{color:#10161e}
+body.light-theme #acad-start .hm-pbtn:hover,body.light-theme #acad-start .hm-add button:hover,body.light-theme #acad-start .hm-sort button:hover,body.light-theme #acad-start .hm-h button:hover{color:#10161e}
 
 /* 5. The "read-only here" and "new version ready" notices sit under the toolbars. They were placed at a
    fixed 52px and 96px from the top, which since the ribbon (V318) is over its tabs and tools. */

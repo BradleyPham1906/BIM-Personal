@@ -481,7 +481,7 @@
       var actId=api?api.active():null,actDoc=null;
       for(i=0;i<list.length;i++)if(list[i].id===actId)actDoc=list[i];
       try{
-        s.innerHTML=window.__a3dHome.page(cards,actDoc); s.classList.add('hm-page');
+        s.innerHTML=window.__a3dHome.page(cards,actDoc,ordered); s.classList.add('hm-page');   /* __acad3dV349g: the list too, for its rows */
         /* the page covers everything under the project tabs, the ribbon too, as a home screen does */
         var dtb=document.getElementById('acad-doctabs'); if(dtb) s.style.top=Math.round(dtb.getBoundingClientRect().bottom)+'px';
         return;
@@ -497,6 +497,7 @@
       (cards||'<div class="st-empty">No projects yet</div>')+
       '</div></div></div></div>';
   }
+  window.__a3dHomeRebuild=function(){ if(startShown()) buildStart(); };   /* __acad3dV349g: Home redraws after a task is added */
   function showStart(){ buildStart(); document.getElementById('acad-start').classList.add('show'); document.body.classList.add('acad-startpage'); renderDocTabs(); }
   function hideStart(){
     var api=docsApi();
@@ -565,7 +566,7 @@
     }
     else if(a==='del'){
       var card=st.closest('.st-card'), nmEl=card?card.querySelector('.st-name'):null;
-      var nm=nmEl?nmEl.textContent:'this project';
+      var nm=st.getAttribute('data-name')||(nmEl?nmEl.textContent:'this project');   /* __acad3dV349g: Home's rows carry the name */
       if(window.confirm('Delete "'+nm+'" from this browser? This cannot be undone.')) docAct('remove',id);
     }
     else if(a==='doc'&&docAct('activate',id)) hideStart();
