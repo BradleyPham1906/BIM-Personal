@@ -64,8 +64,33 @@ On MediaPipe's own output this cuts the typical depth error from 0.2 m to 13 mm,
 
 ### 3.1 The second reader's result
 
-See `research-hand-calibration/second-reader.md`. Facts it could not confirm are U in part 10 and stay out of the
-code.
+See `research-hand-calibration/second-reader.md` (2026-12-14). Every primary source was re-read.
+
+**Confirmed:**
+- MediaPipe's world points are in metres about the hand's middle.
+- Tasks' handedness names the subject's own hand in an unmirrored image; release 0.10.5 swapped the labels.
+- Every joint-range number (Lee and Jung Table 3).
+- ANSUR II p1 to p99, recomputed from the same file.
+- MEgATrack's Table 1 and its one global scale.
+- The One Euro paper's line on rotation.
+- WebXR's consent and joint radius.
+- Apple's fade-out rule.
+
+**Corrected, and carried into this note:**
+- **MediaPipe's world-point size:** no source says it is a model prior. The model card says only that the points come
+  from synthetic data fitted with GHUM. That claim is now an inference, backed by E3's measured drift (0.68 to 1.18).
+- **The axes of the world points:** no source states they follow the camera; only the wording "z toward the camera"
+  implies it.
+- **UmeTrack:** its 0.8 to 1.2 is a comment, not a clamp. Its "first 30 frames" is the mean of the first 30 samples
+  per hand, both hands pooled, set in its evaluation script, not the tracker.
+- **Bullock's passage:** it is in section III.C.1.
+- **WebXR:** it recommends mapping each hand to a static model as "the correct way to round".
+- **Apple:** it says "use caution" with oversized hands, not a ban.
+
+**Not checked:** MediaPipe issue 4724 and its commit history, because the GitHub API refused this session for that
+repository. The 0.10.5 change was confirmed from the tagged files and the release note instead.
+
+Nothing the code will use is left U.
 
 ## 4. Findings, by topic
 
@@ -74,7 +99,7 @@ code.
 | Finding | Level | Confidence |
 |---|---|---|
 | World landmarks are metres about the hand's middle, turned with the camera's view; they carry the hand's shape, not its place | P (MediaPipe's graph code, lines cited in fitting.md) | High |
-| Their size is a model prior, not the user's (model card: fitted with GHUM; arXiv 2111.00038 section 2.1) | P | High |
+| Their size is not the user's: it drifts 0.68 to 1.18 of the true size as the hand turns (E3). That it is a model prior is an inference (the model card says only GHUM-fitted synthetic data; second reader) | measured; S for the cause | High for the drift, medium for the cause |
 | Handedness is a two-way classifier; in Tasks it names the subject's own hand, and a mirrored image swaps it; the convention changed in 0.10.5; flips near the frame's edge and when hands overlap (issue 3047) | P | High; the swap measured in E3 |
 | The model card's accuracy is in the image only (Lite 12.02, Full 10.09 percent of palm size; people annotating 6.0); the world points were never scored | P | High |
 
@@ -84,7 +109,7 @@ code.
 |---|---|---|
 | Both trackers calibrate **one scale** of a template skeleton, kept per user; no per-bone lengths | P (MEgATrack 3.6; UmeTrack 3.3, 5.3 and its code) | High |
 | One scale recovers nearly all of a hand scan's benefit: mean keypoint error 38.8 mm (generic) to 15.6 (calibrated) with one camera, 15.7 with a scan (MEgATrack Table 1) | P | High; their cameras, not ours |
-| UmeTrack averages the scale over the first 30 frames, bounded 0.8 to 1.2; one view alone is "ill-posed" | P (paper and code lines) | High |
+| UmeTrack's evaluation averages the scale over the first 30 samples per hand, both hands pooled; 0.8 to 1.2 is a comment, not a clamp; one view alone is "ill-posed" | P (paper and code lines; corrected by the second reader) | High |
 | The fit holds each frame near the last (a constant-position prior); constant velocity overshoots | P (MEgATrack) | High |
 | Identity is kept by tracking each hand in its own slot, not read anew each frame; a lost hand restarts | P | High |
 | UmeTrack is CC BY-NC 4.0: the method may be learned, the code and weights may not be used | P (licence, issue 4) | High |
@@ -100,7 +125,7 @@ code.
 
 ### 4.4 Joint ranges (fitting.md section 3)
 
-Active flexion, degrees, from Lee and Jung 2015, Table 3 (pooling seven studies) and Bullock 2012:
+Active flexion, degrees, from Lee and Jung 2015, Table 3 (pooling seven studies) and Bullock 2012 (section III.C.1):
 - **Finger MCP:** 80 to 87; extension up to 30 to 40; abduction about 30 in total.
 - **PIP:** 104 to 107.
 - **DIP:** 66 to 70.
@@ -140,7 +165,7 @@ So the plan is to smooth three things, and bones keep their length by constructi
 | Vision Pro: an explicit hand setup that can be redone; measurements on the device (and iCloud from visionOS 26) | P | High; what it measures is not published |
 | Ultraleap: no step; the hand model is scaled to the data over time; styles Ghost, Outline, Capsule, Skeleton, Low Poly | P | High |
 | WebXR Hand Input: consent required; joints have radii; hand data must not identify a user, for instance by mapping to a static hand model. So a headset may report a standard hand, not the user's real one | P (index.bs) | High |
-| Display: Meta's default is a translucent grey hand with an outline that brightens near objects and on a pinch; Apple: fade virtual hands out on tracking loss, never freeze them, never draw them larger than the user's | P | High |
+| Display: Meta's default is a translucent grey hand with an outline that brightens near objects and on a pinch; Apple: fade virtual hands out on tracking loss, never freeze them; "use caution" with hands larger than the user's | P | High |
 | Studies: in Voisard 2023 (ISMAR), opaque hands were slower; 10 users preferred transparent, 7 opaque, 7 invisible. In Canales 2019, a hand that disappears while grasping was least preferred | P (abstracts and results read) | Medium: small samples |
 | Illinois' BIPA names "hand geometry". A profile computed and kept only in the user's browser is arguably not collected or held by us; once it travels in a project file, a sync or a report, it is. Not legal advice | S (FindLaw's copy of 740 ILCS 14/10) | Medium |
 
@@ -330,7 +355,8 @@ These need the owner's iPhone or iPad. The phase's browser check records them (p
   only, with a wide margin.
 - **MediaPipe on a real hand on the owner's phone:** depth, handedness, the fit's time. These are the phase's browser
   check.
-- **Anything `second-reader.md` marks not confirmed.**
+- **Whether MediaPipe's world-point size is a model prior:** an inference (second reader). The design does not
+  depend on its cause, only on the drift measured in E3.
 
 ## 11. The owner's decisions
 
