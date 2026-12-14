@@ -2089,6 +2089,7 @@ body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wra
 #acad-start .hm-pbtn{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45;border-radius:6px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
 #acad-start .hm-pdel:hover{border-color:#e06c6c!important;color:#ffb4b4!important}
 #acad-start .hm-prow:hover{background:#2a2e36}
+#acad-start .hm-ptail{display:flex;justify-content:flex-end;margin-top:8px}
 #acad-start .hm-nomatch,#acad-start .hm-empty{font-size:12.5px;color:#979da4;margin:10px 2px 0}
 /* the workspaces, compact */
 #acad-start .hm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -71853,6 +71854,13 @@ function bimPfmMetrics(noi, cost, cap) {
   function bimDocsRemove(id){
     var ent=bimDocEntry(id);
     if(!ent)return false;
+    /* __acad3dV349h: an app's document listed as a project goes off the list only; what is stored under it stays */
+    if(!bimStoreIsProject(id)){
+      A3D_DOCS.docs=A3D_DOCS.docs.filter(function(e){return e.id!==id;});
+      bimDocsSave();bimDocsNotify('remove',id);
+      a3dToast('Taken off the list: it was an app\'s stored work, not a project, and is kept');
+      return true;
+    }
     if(A3D_DOCS.open.indexOf(id)>=0){a3dToast('Close "'+bimDocName(id)+'" before deleting it');return false;}
     if(id===A3D_DOCS.active){a3dToast('Open another project before deleting "'+bimDocName(id)+'"');return false;}
     /* __acad3dV172f: kept in the database, it goes from there; not while another tab has it open (D7) */
@@ -71879,6 +71887,39 @@ function bimPfmMetrics(noi, cost, cap) {
     bimDocsNotify('remove',id);
     a3dToast('Deleted "'+(ent.name||'Untitled project')+'"');
     return true;
+  }
+  /* __acad3dV349h: Clear empty projects (the owner, 2026-12-14, on a list full of empty "Recovered project" cards). Only
+     closed projects listed with no objects are looked at, and each goes only when its stored record has nothing in it
+     (bimRecordEmpty: no objects, history, site, title block, boards ...). One that cannot be read, is open in another
+     tab, or has anything in it is kept. Entries that are not projects come off the list with their data kept.
+     done({removed, kept}) */
+  function bimDocsClearEmpty(done){
+    var cand=A3D_DOCS.docs.filter(function(d){return A3D_DOCS.open.indexOf(d.id)<0&&d.id!==A3D_DOCS.active&&!(d.objs|0);});
+    var gone={},kept=0,left=cand.length;
+    function fin(){
+      var n=0,k;for(k in gone)if(gone.hasOwnProperty(k))n++;
+      if(n){A3D_DOCS.docs=A3D_DOCS.docs.filter(function(e){return !gone[e.id];});for(k in gone)if(gone.hasOwnProperty(k))delete A3D_DOC_RT[k];bimDocsSave();bimDocsNotify('remove',null);}
+      a3dToast(n?('Removed '+n+' empty project'+(n===1?'':'s')+(kept?'; '+kept+' kept, as they have work in them or could not be checked':'')):(kept?'Nothing removed: those projects have work in them or could not be checked':'There are no empty projects to remove'));
+      if(done)done({removed:n,kept:kept});
+    }
+    function one(){left--;if(!left)fin();}
+    if(!cand.length){fin();return 0;}
+    if(A3D_STORE.mode!=='idb'){kept=cand.filter(function(d){return bimStoreIsProject(d.id);}).length;cand.forEach(function(d){if(!bimStoreIsProject(d.id))gone[d.id]=1;});fin();return 0;}
+    cand.forEach(function(d){
+      var id=d.id;
+      if(!bimStoreIsProject(id)){gone[id]=1;one();return;}
+      bimTabIfFree(id,function(){
+        bimProjectRead(id,function(err,st){
+          if(err||!st||!bimRecordEmpty(st)){kept++;one();return;}
+          bimIdbDel(id,function(eD){
+            if(eD){console.warn('[BIM] An empty project could not be removed: '+id,eD);kept++;one();return;}
+            try{localStorage.removeItem(A3D_JOURNAL_PREFIX+id);}catch(eJ){console.warn('[BIM] A project\'s journal could not be removed.',eJ);}
+            gone[id]=1;one();
+          });
+        });
+      },function(){kept++;one();});
+    });
+    return cand.length;
   }
   /* ================= __acad3dV99: regenerate regions whose plane changed ================= */
   var A3D_REGEN_BUSY=false;
@@ -73943,6 +73984,12 @@ function bimPdStOrder(codes){
     return n;
   }
 
+  /* __acad3dV349h: which keys in the projects store are projects. A project's id has no "word:" in front; the other
+     keys are the store's other contents: templates (tpl:), the library and file handles (lib:), board images (img:),
+     the sister apps' documents (craft:, V345) and splat captures (splat:). Those two were missed, and each was listed
+     at every start as an empty "Recovered project" whose Delete would have removed that app's work. */
+  function bimStoreIsProject(k){return typeof k==='string'&&k.length>0&&!/^[a-z]+:/.test(k);}
+
   /* ---- one project's record: the database's, or its journal when newer ---- */
   function bimProjectRead(id,cb){
     var f=A3D_SPILL.failed[id];
@@ -74070,9 +74117,13 @@ function bimPdStOrder(codes){
   /* the index is a cache of what the database holds (V115's rule for the keys): a project the index lost is listed
      again, an entry with nothing behind it dropped -- the project on screen excepted, whose record may be its first */
   function bimStoreReconcile(keys){
-    var proj=keys.filter(function(k){return typeof k==='string'&&k.indexOf('tpl:')!==0&&k.indexOf('lib:')!==0&&k.indexOf('img:')!==0;});   /* __acad3dV174a: a board's image is not a project */
+    var proj=keys.filter(bimStoreIsProject);   /* __acad3dV174a: a board's image is not a project; __acad3dV349h: nor an app's document */
     var have={},changed=false;
     A3D_DOCS.docs=A3D_DOCS.docs.filter(function(d){
+      if(!bimStoreIsProject(d.id)){   /* __acad3dV349h: listed by mistake; off the list, its data kept */
+        console.warn('[BIM] An app document was listed as a project and is taken off the list (its data is kept): '+d.id);
+        changed=true;return false;
+      }
       if(proj.indexOf(d.id)>=0||d.id===A3D_DOCS.active||bimJournalRead(d.id)){have[d.id]=1;return true;}
       console.warn('[BIM] A project in the list has nothing stored behind it and is dropped: '+(d.name||d.id));
       changed=true;return false;
@@ -85470,7 +85521,8 @@ function bimWsMenu(anchor,model,after){
    project file, open any file, find a tool), each said once; the projects first, with a search, a sort, each project's
    state and its own Open and Delete; this project beside them, with its file state and a save, the timer, what is coming
    up (tasks due and events; a task added or ticked off in place) and the workflow tools; the workspace cards made
-   compact; help in the rail. */
+   compact; help in the rail.
+   __acad3dV349h: Clear empty projects (the owner, 2026-12-14), under the list when any closed project has nothing in it. */
 
 var BIM_HOME_FOLD_KEY='a3d-home-fold-v1';
 var BIM_HOME_SORT_KEY='a3d-home-sort-v1';
@@ -85576,8 +85628,10 @@ function bimHomeSec(id,title,fold,body,extra){
   return '<section class="hm-sec'+(f?' hm-folded':'')+'" data-hmsec="'+id+'"><h2 class="hm-h"><button type="button" data-home="fold" data-k="'+id+'" aria-expanded="'+(!f)+'">'+
     bimHomeEsc(title)+'<i aria-hidden="true">'+(f?'▸':'▾')+'</i></button>'+(extra||'')+'</h2><div class="hm-body">'+body+'</div></section>';
 }
+/* __acad3dV349h: closed projects listed with no objects, the ones Clear empty projects looks at */
+function bimHomeEmptyCount(list){var n=0;(list||[]).forEach(function(d){if(d&&!d.open&&!d.loaded&&!(d.objs|0))n++;});return n;}
 function bimHomeProjHtml(c){
-  var all=c.projects,rows,h;
+  var all=c.projects,rows,h,n;
   if(!all)return '<div class="st-grid">'+(c.cards||'<div class="st-empty">No projects yet. Start a new project or open a file.</div>')+'</div>';
   if(!all.length)return '<p class="st-empty hm-empty">No projects yet. Start a new project, or open a project file from your computer.</p>';
   rows=bimHomeProjRows(all,c.q,c.sort,c.active?c.active.id:null);
@@ -85595,6 +85649,8 @@ function bimHomeProjHtml(c){
       (r.del?'<button type="button" class="hm-pbtn hm-pdel" data-st="del" data-doc="'+bimHomeEsc(r.id)+'" data-name="'+n+'" title="Delete '+n+' from this browser" aria-label="Delete '+n+'">Delete</button>':'')+
       '</span></li>';
   }).join('')+'</ul><p class="hm-nomatch"'+(rows.length?' hidden':'')+'>No project has that in its name.</p>';
+  n=bimHomeEmptyCount(all);   /* __acad3dV349h */
+  if(n)h+='<div class="hm-ptail"><button type="button" class="hm-pbtn hm-clear" data-home="clearempty" data-k="'+n+'" title="Remove closed projects that have nothing in them; any project with work in it is kept">Clear '+n+' empty project'+(n===1?'':'s')+'</button></div>';
   return h;
 }
 function bimHomeNextHtml(c){
@@ -85720,6 +85776,11 @@ function bimHomeAct(el,s){
   if(a==='wf'){space();setTimeout(function(){bimWfOpen(k);},60);return true;}   /* __acad3dV350a */
   /* __acad3dV349g: the sort, the save, a task ticked off and the timer, in place */
   if(a==='sort'){bimHomeSortSet(k);s.rebuild();return true;}
+  if(a==='clearempty'){   /* __acad3dV349h */
+    if(!window.__a3dDocs||!window.__a3dDocs.clearEmpty){a3dToast('The project list is still loading; try again in a moment');return true;}
+    if(window.confirm('Remove up to '+k+' empty project'+(k==='1'?'':'s')+' from this browser?\n\nOnly closed projects with nothing in them go. Any project with work in it is kept. This cannot be undone.'))window.__a3dDocs.clearEmpty();
+    return true;
+  }
   if(a==='save'){if(!window.__a3dRunCmd||!window.__a3dRunCmd('saveJson'))a3dToast('Saving is still loading; try again in a moment');return true;}
   if(a==='taskdone'){
     w=bimHomeWf();t=bimWfFind(w,'tasks',k);
@@ -92220,6 +92281,7 @@ function bimSdkSnapshot(state, fields) {
     create:bimDocsCreate,
     close:bimDocsClose,
     remove:bimDocsRemove,
+    clearEmpty:bimDocsClearEmpty,   /* __acad3dV349h */
     undoDepth:function(){return {undo:UNDO_STACK.length,redo:REDO_STACK.length};}
   };
   /* __acad3dV172d: where the project on screen is kept */

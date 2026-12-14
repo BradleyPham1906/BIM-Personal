@@ -28,7 +28,7 @@ import {
 import { A3D_REV, saveSoon } from '../core/objects-save.js';
 import { A3D_SPILL, A3D_STORE, bimIdbGet, bimIdbKeys, bimIdbPut } from '../core/idb-store.js';
 import { bimDocEntry, bimDocName, bimDocsActivate, bimDocsCreate } from '../ui/project-tabs.js';
-import { bimDocsClose, bimDocsRemove } from '../assets/templates.js';
+import { bimDocsClearEmpty, bimDocsClose, bimDocsRemove } from '../assets/templates.js';
 import { A3D_FAMLIB_DIRTY, A3D_FAMLIB_IDB, A3D_FAMLIB_LOADING } from '../assets/family-library.js';
 import { bimJournalNewer, bimJournalWrite, bimLegacyScan, bimRecordEmpty } from '../core/project-store.js';
 import { A3D_TAB, bimTabTakeOver } from '../core/tab-lock.js';
@@ -253,6 +253,7 @@ import { a3drIcon, a3drLabel } from '../ui/discipline-tabs.js';
     create:bimDocsCreate,
     close:bimDocsClose,
     remove:bimDocsRemove,
+    clearEmpty:bimDocsClearEmpty,   /* __acad3dV349h */
     undoDepth:function(){return {undo:UNDO_STACK.length,redo:REDO_STACK.length};}
   };
   /* __acad3dV172d: where the project on screen is kept */

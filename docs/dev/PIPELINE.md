@@ -50,6 +50,14 @@ timer, Coming up (overdue, today and the week's tasks and the fortnight's events
 and the workflow tools; compact workspace cards; help (Find a tool, user guide, report a problem) in the rail. The
 browser check `bim_phase349a_home_check.mjs` was updated to the new page but not run (no browser in that container).
 
+2026-12-14: V349h, the empty "Recovered project" cards. The owner's list showed about 16 of them, 0 objects each. Cause:
+`bimStoreReconcile` (`core/project-store.js`) took every store key but tpl:, lib: and img: for a project, so each sister
+app document (craft:, V345) and splat capture (splat:) was listed as a "Recovered project", and its Delete would have
+removed that app's work. Now `bimStoreIsProject` (no "word:" in front) decides; such entries leave the list at the next
+start with their data kept, and Delete on one only takes it off the list. Home has Clear empty projects under the list
+(`bimDocsClearEmpty`, `assets/templates.js`): closed projects listed with 0 objects go only when the stored record is
+empty by `bimRecordEmpty`; one with work, unreadable, or open in another tab is kept.
+
 ## Repository restructure (2026-11-07)
 
 The engine's 196 files are ES modules (imports and exports written by `tools/engine_modules.cjs`);
