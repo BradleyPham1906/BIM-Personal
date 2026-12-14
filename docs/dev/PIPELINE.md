@@ -41,6 +41,15 @@ and a half turn and keeps them in this browser; the tracked hand keeps those len
 see-through with an outline, Solid, Fingertips or Hidden, and fades out when lost; left and right name the user's own
 hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253.
 
+2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
+make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
+project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row
+each with its state (open now, open in a tab, closed with the day, unsaved work in amber), its own Open and Delete, a
+find box and a Recent/Name sort kept in this browser; This project beside it with Save to a file when unsaved, the
+timer, Coming up (overdue, today and the week's tasks and the fortnight's events; a task added or ticked off in place)
+and the workflow tools; compact workspace cards; help (Find a tool, user guide, report a problem) in the rail. The
+browser check `bim_phase349a_home_check.mjs` was updated to the new page but not run (no browser in that container).
+
 ## Repository restructure (2026-11-07)
 
 The engine's 196 files are ES modules (imports and exports written by `tools/engine_modules.cjs`);
