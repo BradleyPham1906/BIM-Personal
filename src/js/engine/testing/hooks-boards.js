@@ -55,6 +55,7 @@ import { bimRvPlan } from '../render/rendered-scene.js';
 import { A3D_HT, bimHtBase, bimHtFeed, bimHtFocal, bimHtSettings, bimHtTracker } from '../xr/hand-track.js';
 import { A3D_HP, bimHpMovable, bimHpWhere } from '../xr/hand-physics.js';
 import { A3D_HI, bimHiScreen } from '../xr/hand-input.js';
+import { A3D_HC } from '../xr/hand-calib.js';
 import { A3D_HV, bimHvCommand, bimHvTestStart } from '../xr/hand-view.js';
 import { A3D_RV } from '../render/rendered-view.js';
 import { A3D_HS, bimHsSetting, bimHsStart, bimHsStop } from '../render/headset-view.js';
@@ -533,6 +534,11 @@ import {
     tip:function(side,i){var P=A3D_HP,b=P.hands[side];return b&&P.W?bimHpWhere(P.W,b[i].id):null;},
     movable:function(on){return bimHpMovable(on);},
     calib:function(){return bimHtSettings();},
+    /* __acad3dV362: how the hand is drawn now, and the calibration's state */
+    look:function(side){var V=A3D_HV,r=V.roots[side],m=V.mesh[side],l=V.line[side],g=V.tips[side];
+      return {look:V.look,root:!!(r&&r.visible),mesh:!!(m&&m.visible),meshOpacity:m?m.material.opacity:null,line:!!(l&&l.visible),
+        lineOpacity:l?l.material.opacity:null,tips:!!(g&&g.visible)};},
+    calibState:function(){return {st:A3D_HC.st,text:A3D_HC.text,frames:A3D_HC.frames.length,hold:A3D_HC.holdZ.length};},
     focal:function(){return bimHtFocal();},
     drawn:function(){var c=A3D_HV.cv;return c?{w:c.width,h:c.height}:null;},
     sel:function(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]);},

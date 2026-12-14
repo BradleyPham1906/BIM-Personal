@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { bimFileDownload, bimFileRead } from './file-save.js';
 import { BIM_APP_VERSION } from '../ui/guide-versions.js';
 import { bimCraftDocsForFile, bimCraftDocsFromFile } from './craft-docs.js';
+import { bimHcForFile, bimHcFromFile } from '../xr/hand-calib.js';
 import { fitScene } from '../ui/tool-palette.js';
 import { bimProjectRecord } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
@@ -23,6 +24,8 @@ import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
     if(im)env.imgs=im;   /* __acad3dV174a: the boards' images, each once by its hash; an older version leaves the field */
     var cd=bimCraftDocsForFile();
     if(cd)env.crafts=cd;   /* __acad3dV345: the sister apps' documents, each once by its hash */
+    var hd=bimHcForFile();
+    if(hd)env.hand=hd;   /* __acad3dV362: the user's hand, only for a project they chose (D4) */
     return JSON.stringify(env);
   }
   function bimParseProjectEnvelope(text){
@@ -33,7 +36,7 @@ import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
     var warn=null;
     if(parsed.formatVersion>2)warn=   /* __acad3dV172g: version 2 is this build's */
       'this project file is from a newer version, some data may not load correctly';
-    return {data:parsed.data,warn:warn,imgs:parsed.imgs||null,crafts:parsed.crafts||null};
+    return {data:parsed.data,warn:warn,imgs:parsed.imgs||null,crafts:parsed.crafts||null,hand:parsed.hand||null};
   }
   /* __acad3dV115: with several projects open, "project.acad3d.json" and "plan.pdf" no longer say
      which project a file came from. Every download starts with the project's name, the way
@@ -73,6 +76,7 @@ import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
     if(res.error){a3dToast(filename+': '+res.error);return false;}
     if(res.imgs)bimBimgFromFile(res.imgs);   /* __acad3dV174a */
     if(res.crafts)bimCraftDocsFromFile(res.crafts);   /* __acad3dV345 */
+    if(res.hand)bimHcFromFile(res.hand);   /* __acad3dV362 */
     var id=bimDocsOpenData(res.data,filename);
     if(!id)return false;   /* __acad3dV172g: the new project's id, for its file */
     fitScene();

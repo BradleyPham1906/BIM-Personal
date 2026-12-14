@@ -387,7 +387,8 @@ Asked together, 2026-12-14, each with its evidence above.
 6. **D6 Left and right:** fix the mirror swap so labels name the user's own hands, and keep each hand's label for as
    long as it is tracked. *Recommended.*
 
-Answers: (to be recorded here when given)
+Answers: the owner, 2026-12-14, "as recommended do it": D1 to D6 all as recommended, and the phase built at once by
+Claude (`docs/work-orders/v362/`).
 
 ## 12. References
 
