@@ -425,24 +425,24 @@
    "licence": "Apache-2.0 (Draco, github.com/google/draco)"
   },
   {
-   "path": "bimcraft/25b16b4a/LICENSE",
+   "path": "bimcraft/4555be1a/LICENSE",
    "bytes": 10174,
    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
-   "from": "getcadcraft/bimcraft@25b16b4a, LICENSE",
+   "from": "getcadcraft/bimcraft@4555be1a, LICENSE",
    "licence": "Apache-2.0 (BimCraft)"
   },
   {
-   "path": "bimcraft/25b16b4a/NOTICE",
+   "path": "bimcraft/4555be1a/NOTICE",
    "bytes": 422,
    "sha256": "cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c",
-   "from": "getcadcraft/bimcraft@25b16b4a, NOTICE",
+   "from": "getcadcraft/bimcraft@4555be1a, NOTICE",
    "licence": "Apache-2.0 (BimCraft)"
   },
   {
-   "path": "bimcraft/25b16b4a/bim-craft.min.js",
-   "bytes": 2438939,
-   "sha256": "46cd2874f6c6532757057363d5fac3828f26ab9790bd0259ea723c0dd40801cf",
-   "from": "getcadcraft/bimcraft@25b16b4a app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
+   "path": "bimcraft/4555be1a/bim-craft.min.js",
+   "bytes": 2672203,
+   "sha256": "bf9016a202555e71155da234f2fda321d2130d6a940bcb9262155b39e5b9ea54",
+   "from": "getcadcraft/bimcraft@4555be1a app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
    "licence": "Apache-2.0 (BimCraft)"
   }
  ],
@@ -453,7 +453,7 @@
  "occt": "1.2.1",
  "occtImport": "0.0.23",
  "thatopen": "3.6.1",
- "bimcraft": "25b16b4a",
+ "bimcraft": "4555be1a",
  "mediapipe": "1.2.3",
  "webxr-hands": "1.0.20"
 }
