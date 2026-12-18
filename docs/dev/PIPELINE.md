@@ -39,7 +39,7 @@ recommended, "as recommended do it", so Claude built every task. The hand is pla
 at 0 to 85 degrees, where the knuckle span was 0.3 to 1 m off); Calibrate (after a yes) measures the bones over a hold
 and a half turn and keeps them in this browser; the tracked hand keeps those lengths with joint limits; the hand is
 see-through with an outline, Solid, Fingertips or Hidden, and fades out when lost; left and right name the user's own
-hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253.
+hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253, merged 2026-12-14.
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
