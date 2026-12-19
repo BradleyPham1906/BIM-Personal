@@ -266,14 +266,6 @@
    "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
   },
   {
-   "path": "partcraft-app/0.13.0/FILES.json",
-   "bytes": 345902,
-   "sha256": "d53a97f913387eaa84b17e7edaad17bfcf894791f27f5688156c7f8ce90baac6",
-   "tree": "partcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/partcraft/releases/download/partcraft-v0.13.0/partcraft-browser-edition-v0.13.0.zip (SHA-256 f8500f95838147ee4154f5184174c7605a09c859afff951ca5d4b5847e951344), English only, under the app's name and look (V310), copied by tools/partcraft/copy_edition.py; its FILES.json pins each of its 2,687 files",
-   "licence": "Apache-2.0 (PartCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD and PSF-2.0 (CPython WASI), and h5wasm's NIST statement with HDF5's BSD-style licence (LicenseRef-NIST AND BSD-3-Clause), approved by the owner 2026-12-05 by name once measured (research-v336-gaps.md decision 8; research-partcraft.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "takeoffcraft-app/0.13.0/FILES.json",
    "bytes": 177232,
    "sha256": "13a070831d1c62e0c6e87f9e5c8c6edd5d8766c3b219fc2ac24b4335cce1df70",
@@ -444,6 +436,14 @@
    "sha256": "bc20da3611831d813a7927b6a10ce5aec3a7bf4bef6485ce084012217f7ba0c7",
    "from": "getcadcraft/bimcraft@fdbaab10 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
    "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "partcraft-app/0.15.1/FILES.json",
+   "bytes": 609468,
+   "sha256": "ec70899c9d33d23f57a9d3dd060b49367dfe0437bea360326cc7019a0e8e1bf4",
+   "tree": "partcraft-app/0.15.1",
+   "from": "https://github.com/getcadcraft/partcraft/releases/download/partcraft-v0.15.1/partcraft-browser-edition-v0.15.1.zip (SHA-256 c11ef3a63eebba389a1ab6662843ee42b2cb04f82e01125329905c3b3de58303), English only, under the app's name and look (V310), copied by tools/partcraft/copy_edition.py; its FILES.json pins each of its 4,497 files",
+   "licence": "Apache-2.0 (PartCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1, 0BSD and PSF-2.0 (CPython WASI), and h5wasm's NIST statement with HDF5's BSD-style licence (LicenseRef-NIST AND BSD-3-Clause), approved by the owner 2026-12-05 by name once measured (research-v336-gaps.md decision 8; research-partcraft.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",
