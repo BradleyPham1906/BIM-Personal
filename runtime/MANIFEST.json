@@ -250,14 +250,6 @@
    "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
   },
   {
-   "path": "civilcraft-app/0.13.0/FILES.json",
-   "bytes": 310238,
-   "sha256": "b8614f5ba32e478174682869328bfd73ff7bafa34f10d4b1f6432a37e3e2c53d",
-   "tree": "civilcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/civilcraft/releases/download/civilcraft-v0.13.0/civilcraft-browser-edition-v0.13.0.zip (SHA-256 36ea6b1381c7de941385abac27a40da0f096790ad6d092eaefd725b28a8c046f), English only, under the app's name and look (V310), copied by tools/civilcraft/copy_edition.py; its FILES.json pins each of its 2,399 files",
-   "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
-  },
-  {
    "path": "cadcraft-app/0.13.0/FILES.json",
    "bytes": 507807,
    "sha256": "07ee89953d3810ca5839c14e4eff50f7138b66aee8031f53c1f5a8e82319527b",
@@ -444,6 +436,14 @@
    "sha256": "bc20da3611831d813a7927b6a10ce5aec3a7bf4bef6485ce084012217f7ba0c7",
    "from": "getcadcraft/bimcraft@fdbaab10 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
    "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "civilcraft-app/0.15.1/FILES.json",
+   "bytes": 576255,
+   "sha256": "167b40b49de200bffb0d5def625de610ceaeb94a4ed002e17c203475e1eb92d0",
+   "tree": "civilcraft-app/0.15.1",
+   "from": "https://github.com/getcadcraft/civilcraft/releases/download/civilcraft-v0.15.1/civilcraft-browser-edition-v0.15.1.zip (SHA-256 6fff6f5b962f7a352cdeec1c0374f085e550020c1647ff875f5d23df7eefc21c), English only, under the app's name and look (V310), copied by tools/civilcraft/copy_edition.py; its FILES.json pins each of its 4,162 files",
+   "licence": "Apache-2.0 (CivilCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 and Unlicense (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
   }
  ],
  "three": "0.187.0",
