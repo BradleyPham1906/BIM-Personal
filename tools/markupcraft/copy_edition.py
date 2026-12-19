@@ -12,11 +12,11 @@ takes a name of its own). MarkupCraft shares BimCraft's shell, so BimCraft's bra
 tools/upstream_update.py rewrites the five pins when MarkupCraft publishes a release."""
 import importlib.util, pathlib
 
-VERSION = '0.13.0'
-TAG = 'markupcraft-v0.13.0'
-ZIP_NAME = 'markupcraft-browser-edition-v0.13.0.zip'
-ZIP_SHA256 = 'bb6300f331c1c6b31ab968d7256400e84b393e0c07d6b0317fd4c5b5de701255'
-TOP = 'markupcraft-browser-edition-v0.13.0/'
+VERSION = '0.15.1'
+TAG = 'markupcraft-v0.15.1'
+ZIP_NAME = 'markupcraft-browser-edition-v0.15.1.zip'
+ZIP_SHA256 = '9b93ffd04c8da26ff9f9fa4193cb6c72f52f3ac64a296628c697ab26c3702068'
+TOP = 'markupcraft-browser-edition-v0.15.1/'
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('bimcraft_copy', HERE.parent / 'bimcraft' / 'copy_edition.py')
