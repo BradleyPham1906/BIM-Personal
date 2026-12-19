@@ -298,14 +298,6 @@
    "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
-   "path": "detailcraft-app/0.13.0/FILES.json",
-   "bytes": 151551,
-   "sha256": "481074c93f72531753ad721a87e5dd54f2afca71ff282c016a3f21a29c8f46e2",
-   "tree": "detailcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.13.0/detailcraft-browser-edition-v0.13.0.zip (SHA-256 30f45c1ba5e15e48a604fb4c0f4d13cc35745d828f4771b32e95548572fab52f), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 1,200 files",
-   "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "thatopen/3.6.1/bim-thatopen.min.js",
    "bytes": 2660125,
    "sha256": "22dd899a5a1c5c33f5dfaf4f6b31d177efa793f97f3b03b3ebba9d1badb4db5a",
@@ -444,6 +436,14 @@
    "sha256": "bc20da3611831d813a7927b6a10ce5aec3a7bf4bef6485ce084012217f7ba0c7",
    "from": "getcadcraft/bimcraft@fdbaab10 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
    "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "detailcraft-app/0.15.1/FILES.json",
+   "bytes": 132981,
+   "sha256": "7da836dfeee62300c6c594a5c09126ac88b9564190589fb44e407e8ecbd91e67",
+   "tree": "detailcraft-app/0.15.1",
+   "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.15.1/detailcraft-browser-edition-v0.15.1.zip (SHA-256 3befda59dd5cba07779154e76750cfe036cbf18d1c8d9bfb4e7606b8cdd7f023), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 1,047 files",
+   "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",
