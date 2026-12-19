@@ -1,0 +1,8 @@
+Stardos Stencil (Regular, Bold).
+Source: https://github.com/google/fonts/tree/main/ofl/stardosstencil (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same folder).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  6b15f50b1b358512d922b5f11937af17e90704587e1d7fb009f1715d2d5dfa74  StardosStencil-Bold.ttf
+  208b13d15387c282a1c0c439a8e4c38809243d15c361b31da440b25a7e4f39ae  StardosStencil-Regular.ttf
