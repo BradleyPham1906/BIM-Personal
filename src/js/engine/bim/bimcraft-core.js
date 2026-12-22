@@ -6,8 +6,8 @@ import { BIM_CRAFT_APP } from './bimcraft-app.js';
    project's building into the app's model (bim/bim-model.js). DESIGN, the second building editor that first loaded it
    (V308), is gone: the building is edited in the BIM mode (docs/research/plan-building-handover.md). */
 
-var BIM_CRAFT={rev:'fdbaab10',dir:'bimcraft/fdbaab10/',file:'bim-craft.min.js',global:'BIMCRAFT',
-  sri:'sha256-vCDaNhGDHYE6eSe2oQzlrsOnv0vvZIXOCEASIX97oMc=',snapMm:600,
+var BIM_CRAFT={rev:'e3a300e0',dir:'bimcraft/e3a300e0/',file:'bim-craft.min.js',global:'BIMCRAFT',
+  sri:'sha256-oh4p7nnLpaDuT7qmYcCvEO3CFa2t4w8+1aI6LtnMve4=',snapMm:600,
   manifold:'assets/vendor/manifold-3d/3.5.4/manifold.js'};
 var A3D_BCC={C:null,M:null,load:null,st:''};
 
