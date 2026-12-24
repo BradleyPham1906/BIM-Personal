@@ -20,12 +20,12 @@ viewpoint's selection. The app must write that BCF itself: BimCraft's writer car
 labels or documents, and it writes three.js's vertical camera angle where BCF 2.1 wants the horizontal one. Teammates
 can exchange files with no server and no account (Web Share with files is in WebKit for iPadOS); every live option
 needs a server, a key or both people present. BimCraft's frame solve is fast enough to re-run on site for first-order
-analysis (8 to 20 ms for a three-span girder or a five-storey frame, in two runs here) but not for second order (2.6 to
-4.2 s, and on the main thread); the limit for a re-solve on site must come from a measurement on the owner's iPad.
+analysis (8 to 20 ms for a three-span girder or a five-storey frame, in two runs here) but not for second order (2.6
+to 4.2 s, and on the main thread); the limit for a re-solve on site must come from a measurement on the owner's iPad.
 No practice source shows FEM results used in field inspection; the defensible uses are which members are in tension,
-utilisation hot spots and the structural review that a condition state 4 finding calls for. The daily report's core (about ten sections) is
-stable across five sources; on DOT work the official report is a pay record in the agency's own system, which the app
-should feed, not replace. Eleven decisions for the owner are in part 11.
+utilisation hot spots and the structural review that a condition state 4 finding calls for. The daily report's core
+(about ten sections) is stable across five sources; on DOT work the official report is a pay record in the agency's
+own system, which the app should feed, not replace. Eleven decisions for the owner are in part 11.
 
 ## 2. The question and the hypotheses, written before the findings
 
@@ -121,15 +121,16 @@ same output. Corrections, all carried below:
 ### 4.1 What exists (inventory.md)
 
 - BimCraft 0.13 (vendored): BCF 2.1 read and write with camera, GlobalId selection and a PNG snapshot (but the camera
-  angle mislabelled, and no lines, assignee, due date, labels or documents); issues in memory only; frame results drawn in its own viewer (deflected shape, My, Mz, N, Vz, Vy, T, utilisation), touch
-  already handled there; the host reaches it only by same-origin calls and test hooks, no `postMessage`.
+  angle mislabelled, and no lines, assignee, due date, labels or documents); issues in memory only; frame results
+  drawn in its own viewer (deflected shape, My, Mz, N, Vz, Vy, T, utilisation), touch already handled there; the host
+  reaches it only by same-origin calls and test hooks, no `postMessage`.
 - MarkupCraft: RFIs, submittals and daily logs (weather, crew, replies), pinned on 2D sheets, attachments by name only.
 - CivilCraft: writes its pin into BCF as a viewpoint line whose start and end are the same point.
 - The app: GlobalId on every IFC element in its own view (`bim.guid`; the object's own id changes on each load); the
   annotation overlay's world-anchored markers; V224's field panel (camera input, photos scaled to 640 px, JPEG 0.7; a
-  stored photo over 400,000 characters of data URL is dropped on reload without a word); V350's workflow (local only, `mailto:` and `tel:`);
-  V216's GitHub sync (opt-in, token per session); its own zip writer and download helper. A `.bcf` opened in the app goes
-  to Markup only.
+  stored photo over 400,000 characters of data URL is dropped on reload without a word); V350's workflow (local only,
+  `mailto:` and `tel:`); V216's GitHub sync (opt-in, token per session); its own zip writer and download helper. A
+  `.bcf` opened in the app goes to Markup only.
 - A bug that matters here: workflow ids come from a per-project counter (`w1`, `w2`), so two iPads would make the same
   ids for different items; field-report records need random ids, and a kind name other than `issues`, which the
   workflow already uses for issued sets.
@@ -268,8 +269,8 @@ input; V350's workflow panel and `mailto:` summary; the project file's envelope.
 ## 11. The owner's decisions
 
 1. **D1 Teammates:** may a field report leave the iPad as a file the person sends through the share sheet (AirDrop,
-   Mail, Messages, Files, a chat app), with download as the fallback? Nothing is sent by itself and there is no server of
-   ours. This narrows V350's D5 ("local only") for field reports. *Recommended: yes.*
+   Mail, Messages, Files, a chat app), with download as the fallback? Nothing is sent by itself and there is no server
+   of ours. This narrows V350's D5 ("local only") for field reports. *Recommended: yes.*
 2. **D2 The file:** BCF 2.1 zip with our JSON sidecar (the pins, the daily report's fields, the exact camera),
    readable by other BIM tools, or the whole project file? The app writes the BCF itself, since BimCraft's writer cannot
    carry a pin or an assignee and mislabels the camera angle: the angle converted to 2.1's horizontal one, snapshots as
@@ -307,10 +308,11 @@ Answers: (to be recorded here when given)
 
 Each reader's note lists its sources in full: what each is, its URL or file:line, what was read, the date and the
 level. The ones the build relies on: buildingSMART BCF-XML 2.1 and 3.0 schemas (GitHub, P); RFC 6068 (P); WebKit's
-source for Web Share and storage, and the WebKit blog (P); MDN browser compatibility data (P); FHWA SNBI, FHWA-HIF-22-017
-(P); OpenProject's source (P); BimCraft 0.13, MarkupCraft and CivilCraft as vendored here (P, file:line in
-`inventory.md`). The second reader's own reading, with line numbers, is in `second-reader.md`: BCF-XML's 2.1 and 3.0
-READMEs ("Lines", the camera angle, snapshots) and `visinfo.xsd`; BCF-API `master` and `release_3_0`; WebKit's
-`Navigator.cpp`, `ShareDataReader.cpp`, `LocalDOMWindow.cpp`, `CanvasBase.cpp` and `UnifiedWebPreferences.yaml`; the
-WebKit tracking-prevention page and blog posts 10218 and 16993; MDN's browser-compat-data JSON; colorspacious's
-`cvd.py`; OpenProject's `rack-cors.rb` and BIM module routes (all read 2026-12-24, P).
+source for Web Share and storage, and the WebKit blog (P); MDN browser compatibility data (P); FHWA SNBI,
+FHWA-HIF-22-017 (P); OpenProject's source (P); BimCraft 0.13, MarkupCraft and CivilCraft as vendored here (P,
+file:line in `inventory.md`). The second reader's own reading, with line numbers, is in `second-reader.md`: BCF-XML's
+2.1 and 3.0 READMEs ("Lines", the camera angle, snapshots) and `visinfo.xsd`; BCF-API `master` and `release_3_0`;
+WebKit's `Navigator.cpp`, `ShareDataReader.cpp`, `LocalDOMWindow.cpp`, `CanvasBase.cpp` and
+`UnifiedWebPreferences.yaml`; the WebKit tracking-prevention page and blog posts 10218 and 16993; MDN's
+browser-compat-data JSON; colorspacious's `cvd.py`; OpenProject's `rack-cors.rb` and BIM module routes (all read
+2026-12-24, P).
