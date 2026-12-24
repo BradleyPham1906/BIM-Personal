@@ -17668,3 +17668,33 @@ Specs `docs/work-orders/v364`, `v365`; research `docs/research/research-mass-to-
 - V365's browser check is in V364's script. 5 floors 0.5 s and 40 floors 2.4 s in the page (container, software drawing).
 - Not checked in a browser: the selection in split view, adding a mass to a building already there (unit-tested on
   BimCraft's core), a file opened from disk, a real phone.
+
+## Phase 366 (V366) - Analyze the design (2026-12-24)
+
+Spec `docs/work-orders/v366`; research `docs/research/research-analyze-present.md`; D1 to D7 as recommended.
+
+- `bimDsAll` exchanges the building's parts for its blocks (`bld:0`, ...) made from `A3D.bimModel.levels[].rings`. A part more than half a
+  metre outside every block stays and casts shade; a roof is studied and hides the flat top under it. No outline: the parts, and it says so.
+- A project saved before V366 has levels with no `rings`: `bimBldWait` measures them the first time an analysis asks.
+- The podium and tower: facade 2614 m2, roof 1206 m2, 2037 MWh a year, as masses and as the building. 40 storeys: solar 0.09 s.
+- Found by the real-core test, not by the hand cases: a mass's sliced floors carry points along their edges that move from floor to floor,
+  so every floor got a roof. `bimMbRoofs` compares the plan's cleaned outlines.
+- An old fault fixed: in plan and parallel views Ladybug's drawing kept the faces turned away from the eye (`V.d` points to the eye).
+- The wind refuses a building under 2 cells across: with 200,000 cells a 24 m wide, 124 m high tower is 0.6 cells. A finer grid is not timed.
+- `wind-panel.test.mjs`'s cube runs on 14,000 cells, not 6000, where it was too small for the new rule.
+- V143's and V172c's older browser suites were not run (Rule 1). They count results by face, not by cell, so some of their numbers may differ.
+
+## Phase 367 (V367) - Present the design (2026-12-24)
+
+Spec `docs/work-orders/v367`; research `docs/research/research-analyze-present.md`; D4 to D7 as recommended.
+
+- The podium and tower, as masses and as the building: 4020 m2 GFA, 4400 m2 GBA, 30 homes, 9 storeys, FAR 1.34, 40 %. The key `gba` was
+  another name for `gfa`; it is now its own field, so a board with `{{gba}}` shows the built area.
+- `bimRenderSourceToCanvas` takes a fixed camera and `A3D.pic` (sun, colours, lot, backdrop). An ordinary sheet's PNG is
+  byte-identical to V366's build (one sheet, three viewports, compared once).
+- An old fault fixed: `bimDsAll` studied the zoning envelope as if it were a building, and it cast shade. It is now left out.
+- DA-03 stacks the shadows over the axonometric: side by side, the three shadow plans were too small to read.
+- The street view steps back until the design's box is in the picture; from the first distance the tower's top was cut off.
+- 40 storeys: analyzed, drawn and shown in 2.1 s in the container's browser; pressed again with nothing changed, 19 ms.
+- `bimPrdWarm` draws one picture a timer turn, so the page answers between them.
+- No full regression was run (Rule 1).

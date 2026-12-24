@@ -6,7 +6,8 @@ import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSunNow, bimSunSettings } from '../site/sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
-import { bimSimStamp, bimSolarFaces, bimSolarOccluders, bimSolarTargets } from '../analysis/simulation.js';
+import { bimDsCut, bimDsOwn, bimDsSolids, bimDsStudy, bimDsTargets } from '../analysis/design-solids.js';
+import { bimSimStamp, bimSolarOccluders } from '../analysis/simulation.js';
 import { bimResKeyFrom } from '../analysis/results-layers.js';
 import { BIM_ANZ_GROUP_OF } from '../analysis/analyze-tab.js';
 import {
@@ -18,6 +19,7 @@ import { A3D_LB, bimLbStudyCall } from './runtime.js';
 import { bimLbData, bimLbSrcKept, bimLbSrcWords } from './sources.js';
 import { A3D_LBRUN, BIM_LB_NAMES, bimLbEnsureSource } from './analyses.js';
 import { bimLbNote, bimLbRefresh, bimLbRows } from './panel.js';
+import { bimBldWait } from '../bim/bim-model.js';
 import { shade, toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
@@ -71,21 +73,20 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
   }
   /* the faces studied and the model's triangles: the app's frame, metres */
   function bimLbsGeometry(ids){
-    var T=bimSolarTargets(ids),occ=bimSolarOccluders(),off=bimStd('app.solar','offset'),nt=0,q=0,TA,sens=[],map=[],i,k;
+    var D=bimDsStudy(ids),occ=bimSolarOccluders(),off=bimStd('app.solar','offset'),nt=0,q=0,TA,sens=[],map=[],i,k;
     for(i=0;i<occ.length;i++)nt+=occ[i].tris.length;
     TA=new Float64Array(nt*9);
     occ.forEach(function(o){o.tris.forEach(function(t){for(k=0;k<3;k++){TA[q++]=t[k][0];TA[q++]=t[k][1];TA[q++]=t[k][2];}});});
-    T.forEach(function(o){
-      var m=meshOf(o),rec={id:o.id,n:m&&m.f?m.f.length:0,f:[]};
-      bimSolarFaces(o).forEach(function(fc){
-        if(fc.n[1]<-0.99)return;   /* the underside on the ground, as V143 leaves it */
+    D.T.forEach(function(t){   /* __acad3dV366: a point on each cell the weather reaches, not one a face */
+      var rec={id:t.o.id,n:t.mesh?t.mesh.f.length:0,f:[]};
+      t.cells.forEach(function(fc){
         rec.f.push([fc.i,fc.area]);
         sens.push(fc.c[0]+fc.n[0]*off,fc.c[1]+fc.n[1]*off,fc.c[2]+fc.n[2]*off,fc.n[0],fc.n[1],fc.n[2]);
       });
       if(rec.f.length)map.push(rec);
     });
-    /* all: every solid was studied (none selected, or the selection had no solid, and bimSolarTargets took them all) */
-    return {tris:TA,sens:new Float64Array(sens),map:map,faces:sens.length/6,solids:map.length,all:T.length===bimSolarTargets(null).length};
+    /* all: every solid was studied (none selected, or the selection had no solid, and bimDsTargets took them all) */
+    return {tris:TA,sens:new Float64Array(sens),map:map,faces:sens.length/6,solids:map.length,all:D.T.length===bimDsTargets(null).length,cut:D.cut};
   }
   /* the day studied, or the year, as Ladybug's analysis period [month, day, hour, month, day, hour] */
   function bimLbsPeriod(span,date){
@@ -109,7 +110,7 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
     var faces={},i=0,lo=Infinity,hi=-Infinity,A=0,S=0;
     G.map.forEach(function(rec){
       var a=[],j;for(j=0;j<rec.n;j++)a.push(null);
-      rec.f.forEach(function(f){var v=vals[i++];if(typeof v!=='number')return;a[f[0]]=v;
+      rec.f.forEach(function(f){var v=vals[i++];if(typeof v!=='number')return;a[f[0]]=Math.round(v*1000)/1000;
         if(v<lo)lo=v;if(v>hi)hi=v;A+=f[1];S+=v*f[1];});
       faces[rec.id]=a;
     });
@@ -121,6 +122,8 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
     if(A3D_LBS.busy)return Promise.reject(new Error(BIM_LBS_NAMES[A3D_LBS.busy]+' is still running'));
     var miss=bimSunNow(true).missing;
     if(miss)return Promise.reject(new Error('Set the site '+miss.join(', ')+' first (Properties > Site > Location)'));
+    var wt=opts.waited?null:bimBldWait();
+    if(wt)return wt.then(function(){return bimLbsRun(k,{ids:opts.ids,waited:true});});
     var ids=opts.ids||(A3D.selSet&&A3D.selSet.length?A3D.selSet:null),G=bimLbsGeometry(ids);
     if(!G.faces)return Promise.reject(new Error('There are no solids to study: draw or bring in buildings first'));
     var stamp=bimResKeyFrom(bimSimStamp(),'sunhours'),t0=Date.now(),req=bimLbsRequest(k,G),src=null,o=bimLbsOpts();
@@ -131,7 +134,7 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
       if(!ans||!Array.isArray(ans.values)||ans.values.length!==G.faces)throw new Error('The study answered '+(ans&&ans.values?ans.values.length:0)+' values for '+G.faces+' faces');
       var D=bimLbData(),r=bimLbsPack(G,ans.values),ver;
       if(ans.versions){try{ver=JSON.parse(ans.versions);if(ver&&typeof ver==='object')A3D_LB.versions=ver;}catch(eV){console.warn('[BIM] Ladybug versions',eV);}}
-      r.pre=ans.pre;r.dirs=ans.dirs;r.ms=ans.ms;r.solids=G.solids;r.all=G.all;
+      r.pre=ans.pre;r.dirs=ans.dirs;r.ms=ans.ms;r.solids=G.solids;r.all=G.all;r.cut=G.cut;
       pushUndo();
       D[k]={r:r,params:{dense:o.dense,span:o.span,date:bimSunSettings().date,ids:ids?ids.slice():null},at:bimSaToday(),
         ms:Date.now()-t0,src:src?src.key:null,stamp:stamp,std:bimStdStamp(['app.solar']),
@@ -163,17 +166,22 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
     if(!R)return;
     ctx.save();
     try{
-      var r=R.r,lo=r.min,hi=r.max,polys=[],i,j,q,o,m,wv,f,pts,w,c,n,z,vals,val,eye=V.eye,flat=!!A3D.flat,nf=0;
-      for(i=0;i<A3D.objs.length;i++){
-        o=A3D.objs[i];m=(o.t==='solid')?meshOf(o):null;
+      var r=R.r,lo=r.min,hi=r.max,polys=[],i,j,q,o,m,wv,f,pts,w,c,n,z,vals,val,eye=V.eye,flat=!!A3D.flat,nf=0,S=r.cut?bimDsSolids():A3D.objs,own=r.cut?bimDsOwn(bimDsTargets(null)):[],ct;
+      for(i=0;i<S.length;i++){
+        o=S[i];m=(o.t==='solid')?meshOf(o):null;
         if(!m||!m.f||!m.v||!bimLayerShown(o)||!bimObjectVisibleOnLevel(o))continue;
         wv=m.v.map(function(p){return [p[0]+o.pos[0],p[1]+o.pos[1],p[2]+o.pos[2]];});
         vals=r.faces[o.id]||null;
+        if(vals&&r.cut){   /* __acad3dV366: the cells it studied, cut the same way; a solid changed since is grey */
+          ct=bimDsCut(o,own.indexOf(o)<0?r.cut.other:r.cut.own);
+          if(ct&&ct.f.length===vals.length){m=ct;wv=ct.v;}else vals=null;
+        }
         for(j=0;j<m.f.length;j++){
           f=m.f[j];if(!f||f.length<3)continue;
           w=[];c=[0,0,0];for(q=0;q<f.length;q++){w.push(wv[f[q]]);c[0]+=wv[f[q]][0]/f.length;c[1]+=wv[f[q]][1]/f.length;c[2]+=wv[f[q]][2]/f.length;}
           n=faceNormal(w);
-          if(flat?bimV3Dot(n,V.d)>=0:bimV3Dot(n,[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]])<=0)continue;
+          if(flat?bimV3Dot(n,V.d)<=0:   /* V.d points to the eye; __acad3dV366: it was the wrong way round, so a plan showed undersides */
+            bimV3Dot(n,[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]])<=0)continue;
           pts=[];z=0;for(q=0;q<w.length;q++){var s=toScreen(w[q],V,W,H);pts.push(s);z+=s[2];}
           val=vals?vals[j]:null;
           polys.push({pts:pts,z:z/w.length,col:typeof val==='number'?bimLbsCol(k,val,lo,hi):shade(BIM_LBS_CONTEXT,0.7+0.3*Math.abs(bimV3Dot(n,LIGHT))),v:typeof val==='number'});
@@ -183,7 +191,7 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
       for(i=0;i<polys.length;i++){
         f=polys[i];ctx.beginPath();ctx.moveTo(f.pts[0][0],f.pts[0][1]);
         for(q=1;q<f.pts.length;q++)ctx.lineTo(f.pts[q][0],f.pts[q][1]);
-        ctx.closePath();ctx.fillStyle=f.col;ctx.fill();ctx.strokeStyle='rgba(0,0,0,0.25)';ctx.lineWidth=0.6;ctx.stroke();
+        ctx.closePath();ctx.fillStyle=f.col;ctx.fill();ctx.strokeStyle=f.v&&r.cut?f.col:'rgba(0,0,0,0.25)';ctx.lineWidth=0.6;ctx.stroke();
         if(f.v)nf++;
       }
       /* the legend: Ladybug's colours, the study's own range */
@@ -208,13 +216,13 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
   BIM_ANZ_GROUP_OF.lbrad='climate';BIM_ANZ_GROUP_OF.lbsun='climate';
   function bimLbsSummary(k,R){
     var r=R.r;
-    if(k==='rad')return bimClimFmt(r.mean,0)+' kWh/m² on average over '+bimClimInt(r.count)+' faces ('+bimClimFmt(r.min,0)+' to '+bimClimFmt(r.max,0)+'), '+bimClimInt(r.total)+' kWh in all';
-    return bimClimFmt(r.mean,1)+' h of direct sun on average over '+bimClimInt(r.count)+' faces ('+bimClimFmt(r.min,1)+' to '+bimClimFmt(r.max,1)+')';
+    if(k==='rad')return bimClimFmt(r.mean,0)+' kWh/m² on average over '+bimClimInt(r.count)+' '+(r.cut?'cells':'faces')+' ('+bimClimFmt(r.min,0)+' to '+bimClimFmt(r.max,0)+'), '+bimClimInt(r.total)+' kWh in all';
+    return bimClimFmt(r.mean,1)+' h of direct sun on average over '+bimClimInt(r.count)+' '+(r.cut?'cells':'faces')+' ('+bimClimFmt(r.min,1)+' to '+bimClimFmt(r.max,1)+')';
   }
   function bimLbsResultHtml(k,R){
     if(!R)return '';
     var r=R.r,p=r.pre||{},P=R.params||{},rows=[],why=bimLbsStale(k,R);
-    rows.push(['Faces',bimClimInt(r.count)+' on '+bimClimInt(r.solids||0)+' solid'+(r.solids===1?'':'s')+(r.all?'':' (the selection)')]);
+    rows.push([r.cut?'Cells':'Faces',bimClimInt(r.count)+' on '+bimClimInt(r.solids||0)+' solid'+(r.solids===1?'':'s')+(r.all?'':' (the selection)')]);
     if(k==='rad'){
       rows.push(['Sky',(p.density==='reinhart'?'Reinhart, 577 patches':'Tregenza, 145 patches')+', ground reflectance '+bimClimFmt(p.ground_ref,2)]);
       rows.push(['Weather',bimClimInt(p.hours||0)+' hours; '+bimClimFmt(p.horizontal,0)+' kWh/m² on open ground']);

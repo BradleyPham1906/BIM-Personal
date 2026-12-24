@@ -10,6 +10,7 @@ import { bimBoardById, bimBoardHtmlFor, bimBoardName } from './boards.js';
 import { bimBrdWorking } from './board-edit.js';
 import { bimBobLayValid, bimBobValid } from './board-objects.js';
 import { bimPgBoardPage, bimPgValid } from './page-sizes.js';
+import { bimDbFig, bimDbFigs, bimDbWhy } from './design-boards.js';
 import { bimRptTokens } from './report-build.js';
 import { bimBdsHtml } from './board-design.js';
 
@@ -50,8 +51,9 @@ import { bimBdsHtml } from './board-design.js';
       ['ppl.compare','access',P,'The tract against its county and state'],['ppl.commute','access',P,'How people get to work'],
       ['ppl.pyramid','access',P,'Age and sex'],
       ['int.bubble','',N,'Programme bubble diagram'],   /* __acad3dV179 */
+    ].concat(bimDbFigs(),[   /* __acad3dV367 */
       ['text','','Text','A heading']
-    ].map(function(r){return {f:r[0],kind:r[1],cat:r[2],name:r[3],kpis:/\.kpis$/.test(r[0])};});
+    ]).map(function(r){return {f:r[0],kind:r[1],cat:r[2],name:r[3],kpis:/\.kpis$/.test(r[0])};});
     return bimFigCat.L;
   }
   function bimFigEntry(f){var L=bimFigCat(),i;for(i=0;i<L.length;i++)if(L[i].f===f)return L[i];return null;}
@@ -59,6 +61,7 @@ import { bimBdsHtml } from './board-design.js';
   function bimFigHint(E){
     if(!E)return 'This figure is not known to this version of the app.';
     if(/^int\./.test(E.f))return 'No programme yet: with nothing selected, Properties, Project, Programme, Add use.';   /* __acad3dV179 */
+    if(/^mdl\./.test(E.f))return bimDbWhy(E.f).hint;   /* __acad3dV367 */
     if(/^lb\./.test(E.f))return 'Ladybug has not run: Analyze, Climate, open a weather file or get a year of hours, then Run.';
     if(E.kind==='climate')return 'No climate and risk data: Analyze, Climate, Get climate and risk.';
     if(E.kind==='zoning')return 'No zoning: Analyze, Legal and regulatory, Enter zoning.';
@@ -73,6 +76,7 @@ import { bimBdsHtml } from './board-design.js';
     if(typeof o.t==='string'&&o.t.replace(/\s+/g,''))r.t=o.t.replace(/\s+/g,' ').trim().slice(0,200);
     if(o.show==='table'||o.show==='both')r.show=o.show;
     if(o.cond==='sun_wind'||o.cond==='shade_wind'||o.cond==='sun_still'||o.cond==='shade_still')r.cond=o.cond;
+    ['va','vb'].forEach(function(k){if(typeof o[k]==='string'&&/^view-[\w-]{1,60}$/.test(o[k]))r[k]=o[k];});   /* __acad3dV367: the street views' own */
     return r;
   }
   function bimBrdFigsValid(L){
@@ -148,6 +152,7 @@ import { bimBdsHtml } from './board-design.js';
   function bimFigSrc(ctx,f,o){
     var E=bimFigEntry(f);
     if(f==='int.bubble')return bimIntBubbleFig();   /* __acad3dV179: drawn from the programme, not read from a board */
+    if(/^mdl\./.test(f))return bimDbFig(f,o,ctx.narrow);   /* __acad3dV367: drawn from the model */
     if(!E||!E.kind)return null;
     if(/^lb\./.test(f)&&o&&o.cond)return bimFigLb(f,o);
     if(!ctx.caps[E.kind])ctx.caps[E.kind]=bimFigCapture(E.kind,ctx.narrow);

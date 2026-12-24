@@ -246,7 +246,7 @@ import { refreshBrowser } from './presentation-panel.js';
   // corrupted -- the live canvas is never touched by this function at all).
   function bimRenderSourceToCanvas(src,pxW,pxH,pxPerMM,scaleMode,scaleDenom,pan,scale){
     pxW=Math.max(1,Math.round(pxW));pxH=Math.max(1,Math.round(pxH));
-    var cam=bimSheetSolveCamera(src,pxW,pxH,pxPerMM,scaleMode,scaleDenom,pan);   /* __acad3dV116 */
+    var cam=src.fixed?src.cam:bimSheetSolveCamera(src,pxW,pxH,pxPerMM,scaleMode,scaleDenom,pan);   /* __acad3dV367: a picture of the design has its own */   /* __acad3dV116 */
     /* __acad3dV122: drawn at the page's scale -- paint() lays out at cv.width / cvScale(cv), as it
        does on a high-density screen, so the view is the one the layout shows, at more pixels */
     var bs=(isFinite(scale)&&scale>0)?scale:1;
@@ -261,7 +261,7 @@ import { refreshBrowser } from './presentation-panel.js';
     try{
       el.cv=scratch;el.ctx=sctx;
       A3D.cam={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,tx:cam.tx,ty:cam.ty,tz:cam.tz};
-      A3D.flat=true;
+      A3D.flat=!src.persp;A3D.pic=src.pic||null;   /* __acad3dV367 */
       if(src.levelId)A3D.activeLevel=src.levelId;
       A3D.levelFilter=!!src.levelFilter;
       A3D.activeViewId=null;A3D.sel=null;A3D.sel2=null;A3D.view=src.label||'';
@@ -281,7 +281,7 @@ import { refreshBrowser } from './presentation-panel.js';
     }catch(eR){
       console.warn('[BIM] Sheet viewport render failed: ',eR);
     }finally{
-      A3D.sheetCapture=false;
+      A3D.sheetCapture=false;A3D.pic=null;
       A3D_PLOT.pxmm=0;
       el.cv=savedCv;el.ctx=savedCtx;
       A3D.cam=savedCam;A3D.flat=savedFlat;A3D.activeLevel=savedActiveLevel;A3D.levelFilter=savedLevelFilter;

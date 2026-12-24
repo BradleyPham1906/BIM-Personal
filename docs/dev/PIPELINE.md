@@ -53,6 +53,22 @@ floors take 3 s in one change; a courtyard comes out wrong, so it is refused. No
 and MAKEBUILDING makes masses a building (`site-tools/mass-building-run.js`). Browser check
 `tests/e2e/bim_phase364_connect_check.mjs` (desktop, phone, time). V363 is the field reports' number (its PR is open).
 
+2026-12-24: V366 and V367 written, the last two steps of the path, Analyze and Present (`docs/research/research-analyze-present.md`;
+plans in `docs/work-orders/v366/` and `v367/`). Measured on one design as masses and as a building: the areas agree, but a board's
+yearly solar yield goes from 1171 to 4019 MWh (about 2031 is right) and is not marked out of date, the report cannot see the building's
+areas or levels, and DA-06 is empty. The cure, closed bodies from the level outlines, gives both the same numbers in under 0.1 s. No app
+code changed. The owner, 2026-12-24: "Go as recommended" (D1 to D7), so Claude builds both, V366 first.
+
+2026-12-24: V366 complete. Every sun, solar, shadow, wind and Ladybug study reads the building as closed blocks made from its level
+outlines (`analysis/design-bodies.js`, `design-solids.js`), on cells of 3 m; ANALYZEDESIGN runs sun hours and solar in one step and keeps
+the totals in `A3D.site.design` (`design-study.js`), which the boards read and mark out of date; Make building adds flat roofs; Colour By
+usage colours the building. Browser check `tests/e2e/bim_phase366_analyze_check.mjs` (desktop, phone, time, ladybug).
+
+2026-12-24: V367 complete, the last step of the path. PRESENTDESIGN (`sheets/design-present.js`) makes the six DA sheets, or fills the
+empty ones, brings the sun results up to date, draws the pictures and starts the slide show. Seven `mdl.*` figures
+(`design-boards.js`, `design-figures.js`) with pictures captured from the model (`design-views.js`); the boards' live fields read
+masses and the building alike, with GBA its own field. Browser check `tests/e2e/bim_phase367_present_check.mjs` (desktop, building, phone, time).
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

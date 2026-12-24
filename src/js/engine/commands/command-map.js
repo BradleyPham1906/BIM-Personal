@@ -41,6 +41,7 @@ import {
   bimDataCommand, bimFindCommand, bimLensCommand, bimSurveyCheckCommand
 } from '../properties/context-lod-data.js';
 import { BIM_APP_VERSION, bimDocsOpen } from '../ui/guide-versions.js';
+import { bimAnalyzeDesign } from '../analysis/design-study.js';
 import {
   bimRainCommand, bimResultLayerAdd, bimSimClear, bimSolarCommand, bimSunHoursCommand
 } from '../analysis/results-layers.js';
@@ -125,6 +126,7 @@ import { bimPrintSheet, bimSetModelSpace, bimSetPaperSpace } from '../sheets/vie
 import { bimLayoutNew } from '../sheets/layout-tabs.js';
 import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimBoardShow } from '../sheets/boards.js';
+import { bimPresentDesign } from '../sheets/design-present.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
@@ -247,6 +249,8 @@ import { bimCmdHandOff } from './command-catalogue.js';
     docs:function(){bimDocsOpen('index.html');},                  /* __acad3dV142 */
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
     solar:function(){bimSolarCommand();},
+    analyzedesign:function(){bimAnalyzeDesign();},               /* __acad3dV366 */
+    presentdesign:function(){bimPresentDesign();},               /* __acad3dV367 */
     rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},
