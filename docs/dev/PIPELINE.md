@@ -41,6 +41,14 @@ and a half turn and keeps them in this browser; the tracked hand keeps those len
 see-through with an outline, Solid, Fingertips or Hidden, and fades out when lost; left and right name the user's own
 hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253, merged 2026-12-14.
 
+2026-12-24: V363 complete, field reports with the live model (`docs/research/research-field-report.md`). The owner:
+D1 to D11 all as recommended, "As recommended", so Claude built every task. Site, Field report: items pinned to the
+model's elements by their GlobalId, with photos (2048 px), comments and SNBI condition states; the daily report with
+a CSV for the agency; the structure worked out on site in a worker by BimCraft's own chain, a site load or support
+marked "site edit, not checked"; sent and received as a BCF 2.1 file with a sidecar (2.1 and 3.0 read), merged by ids
+with the conflicts listed; saved with the project and its file. H5 holds: GlobalIds kept through BIM and BimCraft's
+editor. Checks: the browser check 59 of 59, 1042/1042 unit tests, `npm run check`. PR #254.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

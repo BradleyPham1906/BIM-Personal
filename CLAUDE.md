@@ -164,6 +164,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks
     src/js/engine/site/                 property, alignment/profile, sun position, shadows
+    src/js/engine/field/                field reports: items pinned to the model, the daily report, the structure on site, sent and received as BCF (V363)
     src/js/engine/site-analysis/        Analyze workspace, site boards (climate, access, land use, zoning), sun path
     src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel
     src/js/engine/simulation/           traffic network, demand, signals, sim, walkers, UI

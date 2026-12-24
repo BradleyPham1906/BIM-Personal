@@ -70,9 +70,14 @@ Outcomes (each from the readers' notes; the second reader's check is in 3.1):
   storeys), 593 to 1096 ms (twenty storeys); second order on the five-storey frame 2.58 to 4.19 s, on the main thread
   (`live-model.md` 6.1; `second-reader.md` X1). An older iPad may be slower again (U), so the limit for a re-solve on
   site is set from a measurement on the owner's iPad.
-- **H5 not yet tested.** Practice stores a pin as point, element, camera and model version (Autodesk, Procore,
-  BIMcollab; `practice.md` 3.2), and the host's elements carry their IFC GlobalId; whether BimCraft keeps GlobalIds
-  through its own edits and Save as IFC was not traced (`inventory.md` 6). To be measured in the build's first task.
+- **H5 holds, measured in the build (2026-12-24), with one limit.** Practice stores a pin as point, element, camera
+  and model version (Autodesk, Procore, BIMcollab; `practice.md` 3.2), and the host's elements carry their IFC
+  GlobalId. The fixture frame (`tests/fixtures/ifc/v363_frame.ifc`, 13 members) sent to BIM and brought back with no
+  edit kept 13 of 13 GlobalIds and the host's 13 object ids (`h5-globalids.mjs`); edited in BimCraft's own IFC editor
+  (a rename, a delete, the analysis settings written again), saved and reopened, it kept 12 of 12 GlobalIds (all but
+  the deleted member) and every express id (`h5-editor.mjs`). The limit: BimCraft's Move takes only its own walls,
+  floors, columns, stairs and items ("Pick what to move first." on the fixture's I-section members), so a moved member
+  was not tried. In the browser check, a pin on Beam B1 came back on the same point of B1 in a teammate's copy.
 - **H6 holds, with counter-evidence for public works.** About ten sections, the same across AIA, Procore and three
   DOTs (date, timed weather, crews, equipment, work and where, delays, safety, visitors and inspections, photos,
   signature). A DOT inspector's report is also a pay record (pay item, quantity, location by station) kept in the
@@ -214,6 +219,12 @@ All in `docs/research/experiments/field-report/`, each with its output beside it
 - `teammates-bcf-size.cjs`: BCF 2.1 zip of 20 topics with and without a photo each; the re-run matched to a few bytes
   (random GUIDs). Its images come from Chromium's encoders, standing in for Safari's.
 - `teammates-browser.cjs`: a WebRTC offer's size, and what headless Chromium reports for `navigator.share` (not Safari).
+- Run in the build (2026-12-24): `frame-ifc.mjs` writes `tests/fixtures/ifc/v363_frame.ifc` (a 2 by 1 bay steel frame,
+  W12X35 columns, W16X31 beams, with analysis settings: dead and live cases, a strength and a service combination,
+  AISC 360-16); `frame-chain.mjs` runs BimCraft's own chain on it headless (IFC engine, frame reader, solver, member
+  checks): 13 members solved in 8.8 ms and checked in 31.6 ms, Beam B1's largest moment 54.4 kNm and utilisation
+  0.608, a site load re-solved in 3.8 ms. The build's worker runs the same chain: 0.2 to 0.3 s in the browser,
+  loading included. `h5-globalids.mjs` (the browser) and `h5-editor.mjs` (Node, BimCraft's editor): H5, part 2.
 
 ## 7. Edges
 
@@ -250,7 +261,8 @@ input; V350's workflow panel and `mailto:` summary; the project file's envelope.
 - BimCraft is vendored and not edited: the host relies on its functions and test hooks (`window.bimcraftAnalysis`
   for the structural view), which an upstream update can change; the upstream watch must cover them. BimCraft's BCF
   camera angle is a fault in BimCraft itself, to be reported upstream, not patched here.
-- Whether GlobalIds survive BimCraft's edits (H5) is untested.
+- H5 was measured on one fixture: a member moved in BimCraft was not tried (its Move does not take I-section members),
+  nor a model edited in another tool and brought in again.
 - Practice sources for field apps are vendors' help pages; several refused (Fieldwire, Dalux's 3D task fields).
 - Whether other BCF tools draw a line whose start and end are the same as a pin is unknown; the standard says it
   "may" be shown as a point, not that it must.
