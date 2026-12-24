@@ -18,7 +18,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimObLum(hex)`
+## [x] WO-01 [Cline] `bimObLum(hex)`
 
 - **It must:** SPEC 5 WO-01: '#rrggbb' or 'rrggbb' (any case; else null): each channel c/255 linearised (c/12.92 at or under 0.04045, else ((c + 0.055)/1.055)^2.4); 0.2126 R + 0.7152 G + 0.0722 B.
 - **May use:** nothing.
@@ -28,7 +28,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimObContrast(a, b)`
+## [x] WO-02 [Cline] `bimObContrast(a, b)`
 
 - **It must:** SPEC 5 WO-02: (the lighter + 0.05) / (the darker + 0.05); null when either colour is invalid.
 - **May use:** bimObLum (WO-01).
@@ -38,7 +38,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimObPasses(ratio, level)`
+## [x] WO-03 [Cline] `bimObPasses(ratio, level)`
 
 - **It must:** SPEC 5 WO-03: ratio >= 7 for 'AAA', 3 for 'large', else 4.5 (1e-9 tolerance); false for a non-number.
 - **May use:** nothing.
@@ -48,7 +48,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimObTheme(tokens, mode)`
+## [x] WO-04 [Cline] `bimObTheme(tokens, mode)`
 
 - **It must:** SPEC 5 WO-04: for each token {day, dusk, night}: its value for the mode, else its day value.
 - **May use:** nothing.
