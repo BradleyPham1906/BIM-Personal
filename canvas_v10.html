@@ -93519,7 +93519,7 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dBldUse={levels:function(){return bimBldLevels();},set:bimBldUseChange,use:function(){return A3D.bimModel&&A3D.bimModel.use;}};
   window.__a3dMakeBuilding=bimMassToBuilding;
   window.__acad3dV366='analyze the design';
-  window.__a3dDesign={run:bimAnalyzeDesign,rec:bimDesignRec,text:bimDesignText,study:function(ids){var D=bimDsStudy(ids||null);return {cut:D.cut,by:D.by,count:D.count,ids:D.T.map(function(t){return t.o.id;})};},
+  window.__a3dStudy={run:bimAnalyzeDesign,rec:bimDesignRec,text:bimDesignText,study:function(ids){var D=bimDsStudy(ids||null);return {cut:D.cut,by:D.by,count:D.count,ids:D.T.map(function(t){return t.o.id;})};},
     lens:bimLensValue,live:function(k){return bimLiveGet(k);},wind:function(){return bimWindSetup(bimDsAll().objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,0,0);},winds:A3D_WIND};
   window.__acad3dV367='present the design';
   window.__a3dPresent={run:bimPresentDesign,needs:function(){return bimPrdNeeds();},study:bimPrdStudySet,facts:bimDvFacts,live:function(k){return bimLiveGet(k);},fig:function(f,o,n){return bimDbFig(f,o||null,!!n);},

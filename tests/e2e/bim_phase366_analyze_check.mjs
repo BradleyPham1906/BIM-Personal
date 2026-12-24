@@ -27,15 +27,15 @@ await page.evaluate(() => { window.__a3dEnter(); window.__V = {
 const J = JSON.stringify;
 const until = (fn, arg, ms) => page.waitForFunction(fn, arg, { timeout: ms || 20000, polling: 100 }).then(() => true, () => false);
 await page.evaluate(() => { for (const [k, v] of [['lat', '40'], ['lon', '-75'], ['tz', '-5'], ['date', '2026-03-21'], ['time', '12:00']]) window.__a3dSetSun(k, v); });
-const rec = () => page.evaluate(() => { const s = window.__a3dDesign.rec('solar'), h = window.__a3dDesign.rec('sun'); return s && { roof: s.r.roofArea, kwh: s.r.roofKwh, facade: s.r.facadeArea, why: s.why, six: h && h.r.sixPlus, by: s.r.by }; });
-const board = () => page.evaluate(() => { const r = window.__a3dDesign.live('solar.roofkwh'); return { st: r.st, v: r.v }; });
+const rec = () => page.evaluate(() => { const s = window.__a3dStudy.rec('solar'), h = window.__a3dStudy.rec('sun'); return s && { roof: s.r.roofArea, kwh: s.r.roofKwh, facade: s.r.facadeArea, why: s.why, six: h && h.r.sixPlus, by: s.r.by }; });
+const board = () => page.evaluate(() => { const r = window.__a3dStudy.live('solar.roofkwh'); return { st: r.st, v: r.v }; });
 const masses = () => page.evaluate(() => { window.__a3dTestSetObjs([window.__V.box('Podium', 0, 0, 40, 30, 0, 4.5, 'use-ret'), window.__V.box('Tower', 5, 5, 20, 20, 4.5, 24.8, 'use-res')]); });
 
 if (part === 'time') {
   const r = await page.evaluate(async () => {
     window.__a3dTestSetObjs([window.__V.box('M40', 0, 0, 24, 24, 0, 124, 'use-res')]);
-    const run = async () => { const t = performance.now(), x = await window.__a3dDesign.run(); return { ms: Math.round(performance.now() - t), solar: x.solar && x.solar.ms, kwh: window.__a3dDesign.rec('solar').r.roofKwh, facade: window.__a3dDesign.rec('solar').r.facadeArea, error: x.error }; };
-    const a = await run(); await window.__a3dMakeBuilding(['M40']); const b = await run(), w = window.__a3dDesign.wind(); return { a, b, wind: w.error || '' }; });
+    const run = async () => { const t = performance.now(), x = await window.__a3dStudy.run(); return { ms: Math.round(performance.now() - t), solar: x.solar && x.solar.ms, kwh: window.__a3dStudy.rec('solar').r.roofKwh, facade: window.__a3dStudy.rec('solar').r.facadeArea, error: x.error }; };
+    const a = await run(); await window.__a3dMakeBuilding(['M40']); const b = await run(), w = window.__a3dStudy.wind(); return { a, b, wind: w.error || '' }; });
   ck(!r.b.error && r.b.solar < 1000, '40 storeys: solar in ' + r.b.solar + ' ms, the whole study in ' + r.b.ms + ' ms (as a mass ' + r.a.ms + ' ms)');
   ck(Math.abs(r.a.kwh / r.b.kwh - 1) < 0.001 && Math.abs(r.b.facade - 11904) < 1, 'the same sun as the mass: ' + J([r.a, r.b]));
   ck(/too slim/.test(r.wind), 'its wind is refused with the reason: ' + r.wind);
@@ -56,10 +56,10 @@ if (part === 'time') {
   await masses();
   if (part === 'desktop') {
     await page.click('.a3d-railbtn[data-tab="analyze"]'); await page.waitForTimeout(500);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('[data-anzact="design:run"]')][0]; if (b && !b.disabled && b.offsetWidth) { window.__hit = 1; b.click(); } else window.__a3dDesign.run(); });
+    await page.evaluate(() => { const b = [...document.querySelectorAll('[data-anzact="design:run"]')][0]; if (b && !b.disabled && b.offsetWidth) { window.__hit = 1; b.click(); } else window.__a3dStudy.run(); });
     ck(await page.evaluate(() => window.__hit === 1), 'Analyze has the Analyze design button');
-  } else await page.evaluate(() => window.__a3dDesign.run());
-  ck(await until(() => window.__a3dDesign.rec('solar')), 'the masses analyzed');
+  } else await page.evaluate(() => window.__a3dStudy.run());
+  ck(await until(() => window.__a3dStudy.rec('solar')), 'the masses analyzed');
   const a = await rec(), ab = await board();
   ck(Math.abs(a.facade - 2614) < 1 && Math.abs(a.roof - 1200) < 12 && ab.st === 'ok' && ab.v === a.kwh, 'the masses: ' + J(a) + ', the board ' + J(ab));
   await page.evaluate(() => window.__a3dMakeBuilding(['Podium', 'Tower']));
@@ -74,7 +74,7 @@ if (part === 'time') {
   await btn.scrollIntoViewIfNeeded().catch(() => {}); const vis = await btn.isVisible();
   if (vis) await btn.click(); else await page.evaluate(() => document.querySelector('[data-propusageact="analyzedesign"]').click());
   ck(vis, 'the Analyze design button is in reach in Properties');
-  ck(await until(() => { const r = window.__a3dDesign.rec('solar'); return r && !r.why; }), 'the building analyzed from there');
+  ck(await until(() => { const r = window.__a3dStudy.rec('solar'); return r && !r.why; }), 'the building analyzed from there');
   const b = await rec();
   ck(b.by === 'bodies' && Math.abs(b.kwh / a.kwh - 1) < 0.001 && b.facade === a.facade && b.six === a.six, 'the same sun as its masses: ' + J(b));
   await page.waitForTimeout(500);
@@ -82,8 +82,8 @@ if (part === 'time') {
   ck(w.wide >= 0 && w.wide <= 1 && /Sun on roofs.*MWh a year/.test(w.txt), 'Properties says the result, nothing cut off sideways (' + (w.txt.match(/Sun on roofs.{0,170}/) || [''])[0] + ')');
   if (shots) await page.screenshot({ path: path.join(shots, 'v366-' + part + '.png') });
   if (part === 'desktop') {
-    const c = await page.evaluate(() => { const O = window.__a3dBimSel.objs().filter((o) => o.bim && o.bim.building), W = O.filter((o) => o.bim.type === 'wall'), n = {}; W.forEach((o) => { const v = window.__a3dDesign.lens(o, { by: 'usage' }); n[v ? v.name : '-'] = (n[v ? v.name : '-'] || 0) + 1; });
-      return { n, solar: window.__a3dDesign.lens(W[0], { by: 'prop', prop: 'Solar on roof (kWh/m2 a year)' }), old: window.__a3dBimSel.objs().filter((o) => o.solar).length }; });
+    const c = await page.evaluate(() => { const O = window.__a3dBimSel.objs().filter((o) => o.bim && o.bim.building), W = O.filter((o) => o.bim.type === 'wall'), n = {}; W.forEach((o) => { const v = window.__a3dStudy.lens(o, { by: 'usage' }); n[v ? v.name : '-'] = (n[v ? v.name : '-'] || 0) + 1; });
+      return { n, solar: window.__a3dStudy.lens(W[0], { by: 'prop', prop: 'Solar on roof (kWh/m2 a year)' }), old: window.__a3dBimSel.objs().filter((o) => o.solar).length }; });
     ck(Object.keys(c.n).length === 2 && !c.n['-'] && c.solar && c.old === 0, 'the walls take their level\'s usage, and the building\'s solar (' + J(c) + ')');
     // a wall moved in BIM
     await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribview]')].filter((b) => b.textContent.trim() === 'Building')[0].click());
@@ -99,7 +99,7 @@ if (part === 'time') {
     await page.click('#a3d-pagetabs [data-pt="model"]');
     await until(() => Math.abs((window.__a3dBldUse.levels()[0] || {}).gross - 1230) < 0.5, null, 30000);
     const m = await board(); ck(m.st === 'stale', 'a wall moved 1 m in BIM: the board says out of date (' + J(m) + ')');
-    await page.evaluate(() => window.__a3dDesign.run()); const d = await rec();
+    await page.evaluate(() => window.__a3dStudy.run()); const d = await rec();
     ck(!d.why && Math.abs(d.roof - 1230) < 12 && d.by === 'bodies', 'run again: ' + J(d));
     await page.waitForTimeout(1200); await page.reload(); await page.waitForFunction(() => window.__acad3dV366, null, { timeout: 60000 });
     await page.evaluate(() => window.__a3dEnter()); await page.waitForTimeout(1500);
