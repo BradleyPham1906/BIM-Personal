@@ -1,7 +1,9 @@
 # V365 work orders: mass to building
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-mass-to-building.md`.
-The owner's decisions: all as recommended (2026-12-24). Implementation target: local `main`. One task at a
+The owner's decisions: all as recommended (2026-12-24). The owner, 2026-12-24: "You build them
+all", so Claude built every task, the `[Cline]` ones included. Closed the same day; the cases and the wiring's joined `npm test` in
+`tests/unit/mass-building.test.mjs`, and one script is the browser check of both phases: `tests/e2e/bim_phase364_connect_check.mjs`. Implementation target: local `main`. One task at a
 time, top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. Claude's C-00 comes first: it makes
 the file the `[Cline]` tasks write into.
 
@@ -28,7 +30,7 @@ Nothing calls these functions until Claude's C-10 and C-11. Scores are from `../
 
 ---
 
-## [ ] WO-01 [Cline] `bimMbRing(ring)`
+## [x] WO-01 [Cline] `bimMbRing(ring)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** turn the app's `[x, z]` metres into BimCraft's `[x, y]` whole mm (y is minus z), take out repeated and in-line points,
@@ -46,7 +48,7 @@ Nothing calls these functions until Claude's C-10 and C-11. Scores are from `../
 
 ---
 
-## [ ] WO-02 [Cline] `bimMbInset(P, d)`
+## [x] WO-02 [Cline] `bimMbInset(P, d)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** move a counter-clockwise ring in by d mm, and return null where the walls do not fit.
@@ -64,7 +66,7 @@ Nothing calls these functions until Claude's C-10 and C-11. Scores are from `../
 
 ---
 
-## [ ] WO-03 [Cline] `bimMbSeed(P)`
+## [x] WO-03 [Cline] `bimMbSeed(P)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** return a point well inside the ring, by the widest span half way between neighbouring y values.
@@ -81,7 +83,7 @@ Nothing calls these functions until Claude's C-10 and C-11. Scores are from `../
 
 ---
 
-## [ ] WO-04 [Cline] `bimMbStack(masses)`
+## [x] WO-04 [Cline] `bimMbStack(masses)`
 
 - **Implement:** SPEC 4 WO-04 in full.
 - **It must:** put the masses' floors on common levels, lowest first, or return the first refusal in SPEC's order.
@@ -99,7 +101,7 @@ Nothing calls these functions until Claude's C-10 and C-11. Scores are from `../
 
 ---
 
-## [ ] WO-05 [Cline] `bimMbFit(have, want)`
+## [x] WO-05 [Cline] `bimMbFit(have, want)`
 
 - **Implement:** SPEC 4 WO-05 in full.
 - **It must:** match the wanted levels (m) with the building's (mm) within 50 mm, name the ones to add, and refuse one under 2 m away.
@@ -116,7 +118,7 @@ Nothing calls these functions until Claude's C-10 and C-11. Scores are from `../
 
 ---
 
-## [ ] WO-06 [Cline] `bimMbSaid(r)`
+## [x] WO-06 [Cline] `bimMbSaid(r)`
 
 - **Implement:** SPEC 4 WO-06 in full.
 - **It must:** return the sentence for what was made, or a plain reason and what to do for each refusal.
@@ -133,37 +135,37 @@ Nothing calls these functions until Claude's C-10 and C-11. Scores are from `../
 
 ---
 
-## [ ] C-10 [Claude] A mass's floors
+## [x] C-10 [Claude] A mass's floors
 
 SPEC 4, C-10. Unit test: the floors' areas add up to `bimUsageMeasure`'s GBA for a box, a drum and a generated storey.
 
 ---
 
-## [ ] C-11 [Claude] The building written
+## [x] C-11 [Claude] The building written
 
 SPEC 4, C-11. First run e05 on the built functions.
 
 ---
 
-## [ ] C-12 [Claude] The mass set aside, not counted twice
+## [x] C-12 [Claude] The mass set aside, not counted twice
 
 SPEC 4, C-12. Unit test: the project's GBA is the same before, after, and after Undo.
 
 ---
 
-## [ ] C-13 [Claude] The button and the command
+## [x] C-13 [Claude] The button and the command
 
 SPEC 4, C-13.
 
 ---
 
-## [ ] C-14 [Claude] The browser check
+## [x] C-14 [Claude] The browser check
 
 `tests/e2e/bim_phase365_mass_check.mjs`, once, before the phase closes (CLAUDE.md Rule #1): SPEC 5's "Done when", on a desktop
 and a phone width, with the time 5 and 40 floors take in the page.
 
 ---
 
-## [ ] C-15 [Claude] Close
+## [x] C-15 [Claude] Close
 
 The tests to `tests/unit/`, the guide's page, QUEUE, PIPELINE, the log, Notion.

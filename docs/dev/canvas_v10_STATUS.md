@@ -17653,3 +17653,18 @@ Claude finished V277a's 19 work orders and C-20 to C-23 (the gate not used).
   geometry byte-identical to main's. The inline formulas in part 8's count are left open.
 - C-22: `bimSunXyz` (Sun panel, "On the dome") now X east, Y north, Z up.
 - npm test 1012/1012; browser check `tests/e2e/bim_phase277a_math_check.mjs` 4/4; V334's IFC check 10/10.
+
+## Phases 364 and 365 (V364, V365) - One path from mass to building (2026-12-24)
+
+Specs `docs/work-orders/v364`, `v365`; research `docs/research/research-mass-to-building.md`; D1 to D6 as recommended.
+
+- V364: after each draw `bimBldMeasure` reads BimCraft's level outlines into `A3D.bimModel.levels`; `bimUsageSummary(null)`
+  adds the building by usage; coverage takes its lowest level on or above the lot; a branch is measured with its own building.
+  `A3D.bimModel.use` holds the usage. The Properties part is its own file, `properties/building-usage.js`, not `usages.js`.
+- V364 C-15: BimCraft announces no selection change, so its selection is read after a press or key in its frame. The app's
+  selection is kept by GlobalId through a redraw. New bus event `bim.ready` when the frame has loaded.
+- V365: `bimMassToBuilding` checks everything first, writes with a separate engine, then takes one undo step. "Use the mass
+  again" does not remove the building, and says so. A made mass counts nowhere while the project has a building.
+- V365's browser check is in V364's script. 5 floors 0.5 s and 40 floors 2.4 s in the page (container, software drawing).
+- Not checked in a browser: the selection in split view, adding a mass to a building already there (unit-tested on
+  BimCraft's core), a file opened from disk, a real phone.

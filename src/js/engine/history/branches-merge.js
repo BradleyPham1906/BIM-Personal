@@ -190,9 +190,9 @@ import { size } from '../ui/canvas-size.js';
       else if(o.bim&&o.bim.type==='wall'){r.walls++;if(o.bim.centerline)try{r.wallLength+=bimWallLength(o.bim.centerline,o.bim.closed,o.bim.bulges)||0;}catch(eW){}}
       if(o.t==='terrain'&&o.grading&&o.grading.volume){r.cut+=+o.grading.volume.cut||0;r.fill+=+o.grading.volume.fill||0;}
     });
-    var keep={objs:A3D.objs,meshes:A3D.meshes};
-    try{A3D.objs=O;A3D.meshes={};r.gba=(bimUsageSummary(null).total||{}).GBA||0;}catch(eU){r.gba=0;}
-    finally{A3D.objs=keep.objs;A3D.meshes=keep.meshes;}
+    var keep={objs:A3D.objs,meshes:A3D.meshes,bld:A3D.bimModel};   /* __acad3dV364: the branch's own building */
+    try{A3D.bimModel=st.bimModel||null;A3D.objs=O;A3D.meshes={};r.gba=(bimUsageSummary(null).total||{}).GBA||0;}catch(eU){r.gba=0;}
+    finally{A3D.objs=keep.objs;A3D.meshes=keep.meshes;A3D.bimModel=keep.bld;}
     return r;
   }
   function bimHistCompare(){

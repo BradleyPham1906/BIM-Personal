@@ -1,7 +1,9 @@
 # V364 work orders: connect the data
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-mass-to-building.md`.
-The owner's decisions: all as recommended (2026-12-24). Implementation target: local `main`. One task at a
+The owner's decisions: all as recommended (2026-12-24). The owner, 2026-12-24: "You build them
+all", so Claude built every task, the `[Cline]` ones included. Closed the same day; the cases and the wiring's joined `npm test` in
+`tests/unit/building-areas.test.mjs`, and one script is the browser check of both phases: `tests/e2e/bim_phase364_connect_check.mjs`. Implementation target: local `main`. One task at a
 time, top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. Claude's C-00 comes first: it makes
 the files the `[Cline]` tasks write into.
 
@@ -29,7 +31,7 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] WO-01 [Cline] `bimBldLevelAreas(levels, loops)`
+## [x] WO-01 [Cline] `bimBldLevelAreas(levels, loops)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** turn BimCraft's levels (mm) and their loops (mm²) into areas in m², lowest level first, each level with its own loops;
@@ -48,7 +50,7 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] WO-02 [Cline] `bimBldUseOf(use, guid)`
+## [x] WO-02 [Cline] `bimBldUseOf(use, guid)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** return the level's own usage when `use.lv` has it as its own key, even `''`; else the building's; else `''`.
@@ -65,7 +67,7 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] WO-03 [Cline] `bimBldUseSet(use, guid, id)`
+## [x] WO-03 [Cline] `bimBldUseSet(use, guid, id)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** return a new record: guid `''` sets the building and clears the levels; a guid sets that level; id null gives the level
@@ -83,7 +85,7 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] WO-04 [Cline] `bimBldUseGroups(levels, use)`
+## [x] WO-04 [Cline] `bimBldUseGroups(levels, use)`
 
 - **Implement:** SPEC 4 WO-04 in full.
 - **It must:** group the measured levels by usage, one group a usage, skipping levels with no usage or no area.
@@ -100,7 +102,7 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] WO-05 [Cline] `bimSelGuids(objs, ids)`
+## [x] WO-05 [Cline] `bimSelGuids(objs, ids)`
 
 - **Implement:** SPEC 4 WO-05 in full.
 - **It must:** return the GlobalIds of the building's elements among the selected ids, once each, in the selection's order.
@@ -117,7 +119,7 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] WO-06 [Cline] `bimSelIds(objs, guids)`
+## [x] WO-06 [Cline] `bimSelIds(objs, guids)`
 
 - **Implement:** SPEC 4 WO-06 in full.
 - **It must:** return the ids of every building object whose GlobalId is asked for, in the model's order.
@@ -134,7 +136,7 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] WO-07 [Cline] `bimSelSame(a, b)`
+## [x] WO-07 [Cline] `bimSelSame(a, b)`
 
 - **Implement:** SPEC 4 WO-07 in full.
 - **It must:** say whether two lists hold the same set; order and repeats do not matter; not an array is empty.
@@ -151,26 +153,26 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] C-10 [Claude] The building measured and its usage kept
+## [x] C-10 [Claude] The building measured and its usage kept
 
 SPEC 4, C-10. `bim/bim-model.js` is over several features and holds the save path. A unit test for `bimBldNext` keeping `use`.
 
 ---
 
-## [ ] C-11 [Claude] The building in the areas by usage
+## [x] C-11 [Claude] The building in the areas by usage
 
 SPEC 4, C-11. Every reader of `bimUsageSummary(null)` gets it at once: zoning, pro forma, trips, Analyze, the schedule. Unit
 tests: a mass and a building of the same floors give the same GBA, GFA, NSA and units; a selection's summary is unchanged.
 
 ---
 
-## [ ] C-12 [Claude] The building's usage in Properties
+## [x] C-12 [Claude] The building's usage in Properties
 
 SPEC 4, C-12.
 
 ---
 
-## [ ] C-13 [Claude] Coverage and branches
+## [x] C-13 [Claude] Coverage and branches
 
 SPEC 4, C-13. `history/` is protected.
 
@@ -183,19 +185,19 @@ the same call: `ccAddons.loader.makeApi({onDeactivate, log, storage, t}, {id, ma
 
 ---
 
-## [ ] C-15 [Claude] One selection
+## [x] C-15 [Claude] One selection
 
 SPEC 4, C-15.
 
 ---
 
-## [ ] C-16 [Claude] The browser check
+## [x] C-16 [Claude] The browser check
 
 `tests/e2e/bim_phase364_connect_check.mjs`, once, before the phase closes (CLAUDE.md Rule #1): SPEC 5's "Done when", on a desktop
 and a phone width.
 
 ---
 
-## [ ] C-17 [Claude] Close
+## [x] C-17 [Claude] Close
 
 The tests to `tests/unit/`, the guide's page, QUEUE, PIPELINE, the log, Notion.

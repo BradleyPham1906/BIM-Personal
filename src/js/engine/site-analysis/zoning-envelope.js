@@ -16,6 +16,7 @@ import {
   bimClbTable, bimClbTicks, bimClbTip
 } from './climate-board.js';
 import { bimSaRefresh, refreshProps } from './panel.js';
+import { bimBldLevels } from '../bim/bim-model.js';
 import { bimDataFeats, bimDataList } from '../map/data-layers.js';
 import { bimDataModel } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
@@ -352,6 +353,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
       if(bad)out.push({id:o.id,name:o.name});
       if((ut==='mass'||ut==='floor')&&lo>-0.5)base.push({a:bimUsageMeasure(o).footprint,y:lo});   /* a basement covers no ground */
     }
+    var bl=(bimBldLevels()||[]).filter(function(l){return l.gross>0&&l.elev-y0>-0.5;})[0];if(bl)base.push({a:bl.gross,y:bl.elev-y0});   /* __acad3dV364: the building's lowest level on or above the lot */
     /* coverage: the footprints of the usages that stand on the lowest ground, at or above the lot */
     if(base.length){
       var yl=Infinity;base.forEach(function(b){if(b.y<yl)yl=b.y;});

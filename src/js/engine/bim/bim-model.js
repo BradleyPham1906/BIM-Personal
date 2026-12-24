@@ -1,15 +1,17 @@
 import { A3D } from '../core/state.js';
-import { a3dToast } from '../core/app-util.js';
+import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo, setUndoSuspend, undoSuspend } from '../drawing/plan-mode-sketch.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimSkpLayer } from '../io/sketchup-import.js';
 import { bimGltfFeatureEdges, bimGltfWeld } from '../io/gltf.js';
 import { A3D_BCC, bimCoreLoad } from './bimcraft-core.js';
+import { bimBldLevelAreas } from './building-areas.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { hubEmit } from '../hub/hub.js';
+import { bimSelGuids, bimSelIds } from '../hub/hub-select.js';
 
 /* bim-model.js -- V311, B1 of docs/research/plan-bim-mode.md: the building as BimCraft's IFC model, in the project.
    The owner, 2026-11-29: the building's source of truth in BIM is BimCraft's IFC model; plug BimCraft's features in one
@@ -38,7 +40,10 @@ function bimBldValid(b){
 }
 /* the record of a change: the text, the name, one more revision */
 function bimBldNext(prev,text,name){
-  return {ifc:String(text),name:String(name||(prev&&prev.name)||'Building').slice(0,80),rev:((prev&&+prev.rev)||0)+1};
+  var b={ifc:String(text),name:String(name||(prev&&prev.name)||'Building').slice(0,80),rev:((prev&&+prev.rev)||0)+1};
+  if(prev&&prev.use)b.use=prev.use;   /* __acad3dV364: its usage, and its levels until it is measured again (bimBldMeasure) */
+  if(prev&&prev.levels)b.levels=prev.levels;
+  return b;
 }
 /* the look of an element by class: its colour, how much shows through */
 function bimBldLook(cls){
@@ -94,12 +99,47 @@ function bimBldDraw(){
     var B=A3D_BLD,prev=B.model;
     return Promise.resolve(R.eng.load(new TextEncoder().encode(b.ifc),function(){},{worker:false})).then(function(m){
       if(prev&&R.eng.api&&R.eng.api.CloseModel){try{R.eng.api.CloseModel(prev.modelID);}catch(eC){}}
-      B.model=m;
+      B.model=m;bimBldMeasure(b,R.C,R.eng);
       var M=null;
       try{M=R.eng.api.GetCoordinationMatrix(m.modelID);}catch(eM){M=null;}
       return bimBldShow(R.C.resViews.modelTriangles(m,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),bimBldShift(M),m,R.eng);
     });
   });
+}
+/* __acad3dV364 (C-10): the levels' areas read from the model just loaded, kept with the building b, if it is still the
+   project's. A failure is said and leaves none, never old numbers */
+function bimBldMeasure(b,C,eng){
+  if(A3D.bimModel!==b)return false;
+  try{
+    var ed=new C.ifcEdit.IfcEditor(C.ifc,eng),lv=C.modelOps.snapshotModel(ed).levels;
+    b.levels=bimBldLevelAreas(lv,lv.map(function(l){return C.modelOps.loopsOf(ed,l.id);}));
+    A3D_BLD.meas='';
+    return true;
+  }catch(e){
+    delete b.levels;A3D_BLD.meas='failed';A3D_BLD.bad=b;
+    console.warn('[BIM] The building could not be measured',e);
+    a3dToast('The building\'s floor areas could not be measured, so they are not counted');
+    return false;
+  }
+}
+/* the measured levels, or null while there are none: a project saved before V364 is measured the first time they are asked for */
+function bimBldLevels(){
+  var b=A3D.bimModel,B=A3D_BLD;
+  if(!bimBldValid(b))return null;
+  if(Array.isArray(b.levels))return b.levels;
+  if(B.bad===b||B.asked===b)return null;
+  B.asked=b;
+  bimBldEngine().then(function(R){
+    if(A3D.bimModel!==b||b.levels)return;
+    return Promise.resolve(R.eng.load(new TextEncoder().encode(b.ifc),function(){},{worker:false})).then(function(m){
+      var prev=B.model;
+      if(prev&&R.eng.api&&R.eng.api.CloseModel){try{R.eng.api.CloseModel(prev.modelID);}catch(eC){}}
+      B.model=m;
+      if(bimBldMeasure(b,R.C,R.eng))saveSoon();
+      refreshProps();
+    });
+  }).then(null,function(e){if(A3D.bimModel===b){B.meas='failed';B.bad=b;}console.warn('[BIM] The building could not be measured',e);refreshProps();});
+  return null;
 }
 /* the GlobalId and name of an element of the drawn model */
 function bimBldAttrs(eng,m,key){
@@ -116,7 +156,7 @@ function bimBldClear(){
 }
 function bimBldShow(parts,t,m,eng){
   var made=[],layers={},n=0,i,P,cls,lk,mm,ly,top,raw,a,st;
-  var held=undoSuspend;
+  var held=undoSuspend,was=(A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]),sel=bimSelGuids(A3D.objs,was);   /* __acad3dV364: the selection kept by GlobalId */
   setUndoSuspend(true);
   try{
     bimBldClear();
@@ -146,6 +186,7 @@ function bimBldShow(parts,t,m,eng){
       n++;
     }
   }finally{setUndoSuspend(held);}
+  if(sel.length){A3D.selSet=was.filter(function(id){return !!objById(id);}).concat(bimSelIds(A3D.objs,sel));A3D.sel=A3D.selSet.length?A3D.selSet[A3D.selSet.length-1]:null;A3D.sel2=null;}
   refreshTree();refreshLayers();refreshProps();paint();
   return n;
 }
@@ -154,8 +195,10 @@ function bimBldCommit(text,name,opts){
   var o=opts||{};
   if(o.undo!==false)pushUndo();
   A3D.bimModel=bimBldNext(A3D.bimModel,text,name);
+  if(o.use)A3D.bimModel.use=o.use;   /* __acad3dV365: a building made from masses brings theirs */
   return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
     var s=String(e&&e.message||e);
+    if(A3D.bimModel)delete A3D.bimModel.levels;
     console.warn('[BIM] The building could not be drawn: '+s,e);
     a3dToast('The building could not be drawn: '+s);
     return 0;
@@ -163,4 +206,4 @@ function bimBldCommit(text,name,opts){
 }
 /* the building's text, as bytes for BimCraft, or null */
 function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode(A3D.bimModel.ifc):null;}
-export { bimBldBytes, bimBldCommit, bimBldDraw, bimBldValid };
+export { A3D_BLD, bimBldBytes, bimBldCommit, bimBldDraw, bimBldLevels, bimBldValid };
