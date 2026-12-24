@@ -34,6 +34,7 @@ import {
   bimDispNum, bimObjTypeLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText
 } from '../properties/palette.js';
 import { bimUsageLibraryHtml, bimUsagePropsHtml } from '../properties/usages.js';
+import { bimBldUsageHtml } from '../properties/building-usage.js';
 import { bimIntPropsHtml } from '../properties/programme.js';
 import { bimStdPropsHtml } from '../properties/site-standards.js';
 import { bimGeoPropsHtml, bimMapPropsHtml } from '../properties/map-address-site-data.js';
@@ -57,6 +58,7 @@ import { bimAccFetch } from './access-data.js';
 import { bimAccSaHtml } from './movement-data.js';
 import { A3D_AW, bimAwOwns, bimAwRender, bimAwTitleSync } from './analysis-workspace.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
+import { bimMbPropsHtml } from '../site-tools/mass-building-run.js';
 import { bimJointPropsHtml } from '../assembly/joints.js';
 import { bimSkpPropsHtml } from '../io/sketchup-import.js';
 import { bimIfcPropsHtml } from '../io/ifc-full.js';
@@ -243,6 +245,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
        analysis, the project's areas by usage in its Areas by usage. The usages are the project's own --
        the rooms, floors and masses take them, Colour by and the schedules read them -- so they are here. */
     h+=bimPTab('project',bimPropGroup('Programme',bimIntPropsHtml()));   /* __acad3dV179: the building's programme and relations */
+    h+=bimPTab('project',bimBldUsageHtml());   /* __acad3dV364 */
     h+=bimPTab('project',bimPropGroup('Usages',bimUsageLibraryHtml()));   /* __acad3dV131 */
     h+=bimPTab('project',bimPropGroup('Statistics',srows));
     h+=bimPTab('project',bimPropGroup('History',bimHistHtml()));   /* __acad3dV146 */
@@ -626,6 +629,8 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     if(o.t==='terrain'&&o.grading)h+=bimPropGroup('Grading',bimGradePropsHtml(o));            /* __acad3dV145 */
     if(bimIsAlignment(o))h+=bimAlignPropsHtml(o);       /* __acad3dV127 */
     if(bimUsageTarget(o))h+=bimUsagePropsHtml(o);       /* __acad3dV131 */
+    if(o.bim&&o.bim.building)h+=bimBldUsageHtml();      /* __acad3dV364 */
+    h+=bimMbPropsHtml(o);                               /* __acad3dV365 */
     if(o.geo)h+=bimGeoPropsHtml(o);                     /* __acad3dV132 */
     if(bimLodOf(o))h+=bimPropGroup('LOD',bimLodHtml(o));   /* __acad3dV139 */
     if(A3D.history&&A3D.history.commits&&A3D.history.commits.length)h+=bimPropGroup('History',bimHistObjHtml(o));   /* __acad3dV146 */

@@ -4,6 +4,8 @@ import { TYPES, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, objBBox } from '../drawing/plan-mode-sketch.js';
 import { bimEnsureTypes, bimMatRow, bimMergeRow } from './type-instance-params.js';
 import { bimPointInPoly, bimPolyArea } from './rooms.js';
+import { bimBldLevels } from './bim-model.js';
+import { bimBldUseGroups } from './building-areas.js';
 import { bimChainEdgesToLoops } from '../views/section-tool.js';
 import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.js';
 
@@ -40,6 +42,7 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
   function bimUsageTarget(o){
     if(!o)return '';
     if(o.context)return '';   /* __acad3dV133: a neighbour is not the project's */
+    if(o.made&&A3D.bimModel)return '';   /* __acad3dV365: made into the building, which counts instead */
     if(o.t==='room'&&o.pts)return 'room';
     if(o.t==='solid'&&o.bim&&o.bim.type==='floor'&&o.bim.profile)return 'floor';
     if(TYPES[o.t]&&o.prm)return 'mass';
@@ -231,13 +234,31 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
     }
     return r;
   }
+  /* __acad3dV364 (C-11): the BIM building's levels of one usage (bim/building-areas.js bimBldUseGroups), measured as one mass
+     is, so its units are counted once over them. GFA and NSA by the usage's ratios (D1) */
+  function bimUsageMeasureBuilding(G,u){
+    var r={id:'building',name:A3D.bimModel.name,kind:'building',usage:u.id,floors:[],GBA:G.GBA,GFA:G.GBA*u.gfa,NSA:G.GBA*u.gfa*u.nsa,
+           levels:G.levels,height:G.height,footprint:G.footprint,netMeasured:false,net:G.net,values:{},errors:{}};
+    G.floors.forEach(function(f){r.floors.push({levelId:bimLevelAtElev(f.elev),gba:f.gba,gfa:f.gba*u.gfa,nsa:f.gba*u.gfa*u.nsa});});
+    bimUsageValues(u,r);
+    return r;
+  }
+  function bimUsageBuilding(){
+    var b=A3D.bimModel,out=[];
+    if(!b||!b.use)return out;
+    bimBldUseGroups(bimBldLevels()||[],b.use).forEach(function(G){var u=bimUsageById(G.usage);if(u)out.push(bimUsageMeasureBuilding(G,u));});
+    return out;
+  }
   /* ---- the areas by usage: the selection's, or the whole project's ---- */
   function bimUsageSummary(ids){
-    var objs=ids?ids.map(objById).filter(function(o){return !!o;}):A3D.objs,L=bimUsages(),by={},i,k,o,r,g;
+    var objs=ids?ids.map(objById).filter(function(o){return !!o;}):A3D.objs,L=bimUsages(),by={},i,k,o,r,g,M=[];
     for(i=0;i<objs.length;i++){
       o=objs[i];
-      if(!bimUsageTarget(o)||!o.usage||!bimUsageById(o.usage))continue;
-      r=bimUsageMeasure(o);
+      if(bimUsageTarget(o)&&o.usage&&bimUsageById(o.usage))M.push(bimUsageMeasure(o));
+    }
+    if(!ids)M=M.concat(bimUsageBuilding());   /* __acad3dV364 */
+    for(i=0;i<M.length;i++){
+      r=M[i];
       g=by[r.usage]||(by[r.usage]={usage:r.usage,count:0,GBA:0,GFA:0,NSA:0,values:{},errors:0,levels:{}});
       g.count++;g.GBA+=r.GBA;g.GFA+=r.GFA;g.NSA+=r.NSA;
       for(k in r.values)if(r.values.hasOwnProperty(k)&&r.values[k]!==null)g.values[k]=(g.values[k]||0)+r.values[k];

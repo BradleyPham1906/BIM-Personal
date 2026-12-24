@@ -4,8 +4,10 @@ import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { BIM_SCHEME_COLS } from '../bim/room-colour-fill.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_PROP_GROUPS_OPEN, bimDispNum, bimPropGroup, bimPropRow, bimPropText } from './palette.js';
+import { bimBldUseChange, bimBldUseDrop } from './building-usage.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimMbCommand, bimMbUnmake } from '../site-tools/mass-building-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import {
@@ -69,7 +71,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   /* the areas by usage, as a Properties group */
   function bimUsageAreasHtml(ids,title){
     var s=bimUsageSummary(ids),r='';
-    if(!s.rows.length)r+=bimPropText('None yet',ids?'nothing selected has a usage':'give a room, a floor or a mass a usage');
+    if(!s.rows.length)r+=bimPropText('None yet',ids?'nothing selected has a usage':'give a room, a floor, a mass or the building a usage');
     s.rows.forEach(function(g){
       var k,v=[];
       for(k in g.values)if(g.values.hasOwnProperty(k))v.push(k+' '+bimUsageNum(g.values[k]));
@@ -160,6 +162,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     var nm=L[ix].name;
     L.splice(ix,1);
     for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].usage===id){delete A3D.objs[i].usage;n++;}
+    if(bimBldUseDrop(id))n++;   /* __acad3dV364 */
     if(A3D_USAGE_OPEN===id)A3D_USAGE_OPEN=null;
     refreshTree();refreshProps();paint();saveSoon();
     a3dToast(nm+' removed'+(n?'; '+n+' object'+(n===1?' has':'s have')+' no usage now':''));
@@ -169,6 +172,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     var f=ev.target&&ev.target.closest?ev.target.closest('[data-propusage]'):null;
     if(!f)return false;
     var k=f.getAttribute('data-propusage'),v=f.value;
+    if(k.indexOf('bld:')===0)return bimBldUseChange(k.slice(4),v);   /* __acad3dV364 */
     if(k==='set'){if(v!=='__mixed')bimUsageAssign(bimUsageSelTargets(),v||null);return true;}
     var b=k.split(':'),kind=b[0],id=b[1];
     if(kind==='u')return bimUsageEdit(id,function(u){
@@ -204,6 +208,8 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(!bt)return false;
     var a=bt.getAttribute('data-propusageact'),b=a.split(':'),id=b[1],j=parseInt(b[2],10);
     if(a==='uadd'){bimUsageAdd('Usage');a3dToast('Usage added: name it and set its ratios');return true;}
+    if(a==='makebuilding'){bimMbCommand();return true;}   /* __acad3dV365 */
+    if(b[0]==='unmake')return bimMbUnmake(id);
     if(b[0]==='open'){A3D_USAGE_OPEN=(A3D_USAGE_OPEN===id)?null:id;refreshProps();return true;}
     if(b[0]==='udel'){bimUsageRemove(id);return true;}
     if(b[0]==='padd')return bimUsageEdit(id,function(u){u.params=u.params||[];u.params.push({key:bimUsageUniqueKey(u,'rate'),value:0});});
@@ -214,7 +220,8 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   }
   /* USAGE: the selection's usage, in Properties; with nothing to give one to, the library */
   function bimUsageCommand(){
-    var tg=bimUsageSelTargets();
+    var tg=bimUsageSelTargets(),so=objById(A3D.sel);
+    if(!tg.length&&so&&so.bim&&so.bim.building){A3D_PROP_GROUPS_OPEN['Building']=true;refreshProps();a3dToast('The building\'s usage is in Properties, under Building');return true;}   /* __acad3dV364 */
     if(!tg.length){
       a3dToast('Select a room, a floor or a mass to give it a usage. The usages are below.');
       bimUsageLibraryCommand(true);

@@ -2817,6 +2817,7 @@ body:not(.light-theme) select{color-scheme:dark}
     ['STATION',['STA','STAOFF'],'stationoffset','Read the station and offset of points along the selected alignment'],
     /* __acad3dV131: usages */
     ['USAGE',['US'],'usage','Give the selected rooms, floors or masses a usage (Residential, Office...); with none selected, the usages'],
+    ['MAKEBUILDING',['MASSTOBUILDING','MB'],'makebuilding','Make the selected masses a BIM building: levels, outer walls and floors, with the same areas and usage'],   /* __acad3dV365 */
     ['USAGES',['USES','PROGRAM'],'usages','The usages: each one\'s colour, area ratios, floor-to-floor height, parameters and formulas'],
     /* __acad3dV132: the map */
     ['MAP',['BASEMAP'],'map','The basemap under the drawing: off, street map, satellite, your own tiles -- each run the next'],
@@ -11394,9 +11395,9 @@ function bimInv6(A) {
       else if(o.bim&&o.bim.type==='wall'){r.walls++;if(o.bim.centerline)try{r.wallLength+=bimWallLength(o.bim.centerline,o.bim.closed,o.bim.bulges)||0;}catch(eW){}}
       if(o.t==='terrain'&&o.grading&&o.grading.volume){r.cut+=+o.grading.volume.cut||0;r.fill+=+o.grading.volume.fill||0;}
     });
-    var keep={objs:A3D.objs,meshes:A3D.meshes};
-    try{A3D.objs=O;A3D.meshes={};r.gba=(bimUsageSummary(null).total||{}).GBA||0;}catch(eU){r.gba=0;}
-    finally{A3D.objs=keep.objs;A3D.meshes=keep.meshes;}
+    var keep={objs:A3D.objs,meshes:A3D.meshes,bld:A3D.bimModel};   /* __acad3dV364: the branch's own building */
+    try{A3D.bimModel=st.bimModel||null;A3D.objs=O;A3D.meshes={};r.gba=(bimUsageSummary(null).total||{}).GBA||0;}catch(eU){r.gba=0;}
+    finally{A3D.objs=keep.objs;A3D.meshes=keep.meshes;A3D.bimModel=keep.bld;}
     return r;
   }
   function bimHistCompare(){
@@ -23860,7 +23861,7 @@ function bimOpnToWall(rect, len, height) {
   /* the areas by usage, as a Properties group */
   function bimUsageAreasHtml(ids,title){
     var s=bimUsageSummary(ids),r='';
-    if(!s.rows.length)r+=bimPropText('None yet',ids?'nothing selected has a usage':'give a room, a floor or a mass a usage');
+    if(!s.rows.length)r+=bimPropText('None yet',ids?'nothing selected has a usage':'give a room, a floor, a mass or the building a usage');
     s.rows.forEach(function(g){
       var k,v=[];
       for(k in g.values)if(g.values.hasOwnProperty(k))v.push(k+' '+bimUsageNum(g.values[k]));
@@ -23951,6 +23952,7 @@ function bimOpnToWall(rect, len, height) {
     var nm=L[ix].name;
     L.splice(ix,1);
     for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].usage===id){delete A3D.objs[i].usage;n++;}
+    if(bimBldUseDrop(id))n++;   /* __acad3dV364 */
     if(A3D_USAGE_OPEN===id)A3D_USAGE_OPEN=null;
     refreshTree();refreshProps();paint();saveSoon();
     a3dToast(nm+' removed'+(n?'; '+n+' object'+(n===1?' has':'s have')+' no usage now':''));
@@ -23960,6 +23962,7 @@ function bimOpnToWall(rect, len, height) {
     var f=ev.target&&ev.target.closest?ev.target.closest('[data-propusage]'):null;
     if(!f)return false;
     var k=f.getAttribute('data-propusage'),v=f.value;
+    if(k.indexOf('bld:')===0)return bimBldUseChange(k.slice(4),v);   /* __acad3dV364 */
     if(k==='set'){if(v!=='__mixed')bimUsageAssign(bimUsageSelTargets(),v||null);return true;}
     var b=k.split(':'),kind=b[0],id=b[1];
     if(kind==='u')return bimUsageEdit(id,function(u){
@@ -23995,6 +23998,8 @@ function bimOpnToWall(rect, len, height) {
     if(!bt)return false;
     var a=bt.getAttribute('data-propusageact'),b=a.split(':'),id=b[1],j=parseInt(b[2],10);
     if(a==='uadd'){bimUsageAdd('Usage');a3dToast('Usage added: name it and set its ratios');return true;}
+    if(a==='makebuilding'){bimMbCommand();return true;}   /* __acad3dV365 */
+    if(b[0]==='unmake')return bimMbUnmake(id);
     if(b[0]==='open'){A3D_USAGE_OPEN=(A3D_USAGE_OPEN===id)?null:id;refreshProps();return true;}
     if(b[0]==='udel'){bimUsageRemove(id);return true;}
     if(b[0]==='padd')return bimUsageEdit(id,function(u){u.params=u.params||[];u.params.push({key:bimUsageUniqueKey(u,'rate'),value:0});});
@@ -24005,7 +24010,8 @@ function bimOpnToWall(rect, len, height) {
   }
   /* USAGE: the selection's usage, in Properties; with nothing to give one to, the library */
   function bimUsageCommand(){
-    var tg=bimUsageSelTargets();
+    var tg=bimUsageSelTargets(),so=objById(A3D.sel);
+    if(!tg.length&&so&&so.bim&&so.bim.building){A3D_PROP_GROUPS_OPEN['Building']=true;refreshProps();a3dToast('The building\'s usage is in Properties, under Building');return true;}   /* __acad3dV364 */
     if(!tg.length){
       a3dToast('Select a room, a floor or a mass to give it a usage. The usages are below.');
       bimUsageLibraryCommand(true);
@@ -24027,6 +24033,58 @@ function bimOpnToWall(rect, len, height) {
     if(!quiet)a3dToast('The usages are in Properties: Edit one to change its ratios, parameters and formulas');
     return true;
   }
+
+
+/* building-usage.js -- V364 C-12 (docs/work-orders/v364/SPEC.md): the BIM building's usage in Properties: one for the whole
+   building, and any level its own (bim/building-areas.js), with each level's area to the outside of its walls and inside
+   them. Shown with an element of the building selected and on the project's own page. Its masses, if it was made from some
+   (V365), are named here too: they are hidden, so this is where they are found again. */
+function bimBldArea(v){return bimDispNum(v,2)+' m\u00b2';}
+function bimBldUseOptions(cur,level){
+  var h=level?'<option value="as"'+(cur===null?' selected':'')+'>As the building</option>':'';
+  h+='<option value=""'+(cur===''?' selected':'')+'>None</option>';
+  if(cur==='__level')h+='<option value="__level" selected disabled>By level</option>';
+  bimUsages().forEach(function(u){h+='<option value="'+bimEsc(u.id)+'"'+(u.id===cur?' selected':'')+'>'+bimEsc(u.name)+'</option>';});
+  return h;
+}
+function bimBldUsageHtml(){
+  var b=A3D.bimModel,L,use,r='',drawn={},made;
+  if(!bimBldValid(b))return '';
+  L=bimBldLevels();use=b.use||null;
+  r+=bimPropRow('Usage','<select data-propusage="bld:" aria-label="Usage of the building">'+bimBldUseOptions(use&&use.all||(use&&use.lv&&Object.keys(use.lv).length?'__level':''),false)+'</select>');
+  if(!L)r+=bimPropText('Levels',A3D_BLD.meas==='failed'?'Could not be measured':'Measuring...');
+  else{
+    A3D.objs.forEach(function(o){if(o.bim&&o.bim.building&&o.bim.type==='wall')drawn['$'+o.bim.storey]=1;});
+    L.forEach(function(l){
+      var own=use&&use.lv&&Object.prototype.hasOwnProperty.call(use.lv,l.guid)?use.lv[l.guid]:null;
+      r+=bimPropRow(l.name||'Level','<select data-propusage="bld:'+bimEsc(l.guid)+'" aria-label="Usage of '+bimEsc(l.name||'the level')+'">'+bimBldUseOptions(own,true)+'</select>'+
+        '<span class="a3d-pstatic">'+(l.gross>0?bimBldArea(l.gross)+(l.net>0?', '+bimBldArea(l.net)+' inside the walls':''):drawn['$'+l.name]?'Could not be measured: its walls do not close':'No closed walls')+'</span>');
+    });
+    if(L.length>1)r+=bimPropText('All Levels',bimBldArea(L.reduce(function(t,l){return t+l.gross;},0)));
+    if(!bimBldUseGroups(L,use).length)r+=bimPropText('Counted','Not yet: give it a usage, and its floors count in the areas, FAR and the pro forma');
+  }
+  made=A3D.objs.filter(function(o){return !!o.made;});
+  made.forEach(function(o){r+=bimPropRow('Made from',bimEsc(o.name)+' <button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>');});
+  return bimPropGroup('Building',r);
+}
+/* the usage chosen: guid '' for the building, v 'as' to follow it. One undo step */
+function bimBldUseChange(guid,v){
+  var b=A3D.bimModel;
+  if(!bimBldValid(b)){a3dToast('There is no building yet');return false;}
+  if(v&&v!=='as'&&!bimUsageById(v)){a3dToast('There is no such usage');refreshProps();return false;}
+  pushUndo();
+  b.use=bimBldUseSet(b.use,guid,v==='as'?null:v);
+  refreshTree();refreshProps();paint();saveSoon();
+  return true;
+}
+/* a usage taken out of the library leaves the building too. -> whether the building had it */
+function bimBldUseDrop(id){
+  var b=A3D.bimModel,u=b&&b.use,k,hit=false;
+  if(!u)return false;
+  if(u.all===id){u.all='';hit=true;}
+  for(k in u.lv||{})if(Object.prototype.hasOwnProperty.call(u.lv,k)&&u.lv[k]===id){delete u.lv[k];hit=true;}
+  return hit;
+}
 
   /* ================= __acad3dV179: the Programme in Properties =================
      docs/work-orders/v179/SPEC.md part 1 and WO-10. With nothing selected, Properties' Project tab holds the active
@@ -25740,7 +25798,7 @@ function bimOpnToWall(rect, len, height) {
   /* the tab a model group is on; null for a group that is not tabbed */
   function bimPropTabOf(name){
     name=String(name||'');
-    if(name==='Identity Data'||name==='Usages'||name==='Statistics'||name==='History')return 'project';   /* __acad3dV146: History; __acad3dV166b: Usages */
+    if(name==='Identity Data'||name==='Usages'||name==='Building'||name==='Statistics'||name==='History')return 'project';   /* __acad3dV146: History; __acad3dV166b: Usages */
     if(name==='Location'||name==='Map'||name==='Site Context'||name==='Data Layers'||name==='Standards')return 'site';   /* __acad3dV167: Standards */
     if(name==='View')return 'view';
     return null;
@@ -33925,6 +33983,7 @@ function bimDr(o) {
       if(bad)out.push({id:o.id,name:o.name});
       if((ut==='mass'||ut==='floor')&&lo>-0.5)base.push({a:bimUsageMeasure(o).footprint,y:lo});   /* a basement covers no ground */
     }
+    var bl=(bimBldLevels()||[]).filter(function(l){return l.gross>0&&l.elev-y0>-0.5;})[0];if(bl)base.push({a:bl.gross,y:bl.elev-y0});   /* __acad3dV364: the building's lowest level on or above the lot */
     /* coverage: the footprints of the usages that stand on the lowest ground, at or above the lot */
     if(base.length){
       var yl=Infinity;base.forEach(function(b){if(b.y<yl)yl=b.y;});
@@ -35906,6 +35965,7 @@ function bimDr(o) {
        analysis, the project's areas by usage in its Areas by usage. The usages are the project's own --
        the rooms, floors and masses take them, Colour by and the schedules read them -- so they are here. */
     h+=bimPTab('project',bimPropGroup('Programme',bimIntPropsHtml()));   /* __acad3dV179: the building's programme and relations */
+    h+=bimPTab('project',bimBldUsageHtml());   /* __acad3dV364 */
     h+=bimPTab('project',bimPropGroup('Usages',bimUsageLibraryHtml()));   /* __acad3dV131 */
     h+=bimPTab('project',bimPropGroup('Statistics',srows));
     h+=bimPTab('project',bimPropGroup('History',bimHistHtml()));   /* __acad3dV146 */
@@ -36289,6 +36349,8 @@ function bimDr(o) {
     if(o.t==='terrain'&&o.grading)h+=bimPropGroup('Grading',bimGradePropsHtml(o));            /* __acad3dV145 */
     if(bimIsAlignment(o))h+=bimAlignPropsHtml(o);       /* __acad3dV127 */
     if(bimUsageTarget(o))h+=bimUsagePropsHtml(o);       /* __acad3dV131 */
+    if(o.bim&&o.bim.building)h+=bimBldUsageHtml();      /* __acad3dV364 */
+    h+=bimMbPropsHtml(o);                               /* __acad3dV365 */
     if(o.geo)h+=bimGeoPropsHtml(o);                     /* __acad3dV132 */
     if(bimLodOf(o))h+=bimPropGroup('LOD',bimLodHtml(o));   /* __acad3dV139 */
     if(A3D.history&&A3D.history.commits&&A3D.history.commits.length)h+=bimPropGroup('History',bimHistObjHtml(o));   /* __acad3dV146 */
@@ -39642,6 +39704,281 @@ function bimGenStoreys(h, ftf) {
     refreshTree();refreshProps();paint();saveSoon();
     return n;
   }
+
+
+  /* ================= __acad3dV365: Mass to building, the pure part =================
+     docs/research/research-mass-to-building.md and docs/work-orders/v365/SPEC.md. A mass's floors as BimCraft's plan rings, wall centre lines, levels and the words shown. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+/* an outline of the app's plan ([x, z] m, z south) as BimCraft's ([x, y] mm, y north), counter-clockwise; null when too small */
+function bimMbRing(ring){
+  var P=[],i,n,a,b,c,dx,dy,l,hit=true,A=0;
+  if(!Array.isArray(ring))return null;
+  for(i=0;i<ring.length;i++){a=ring[i];if(!a||!isFinite(a[0])||!isFinite(a[1]))return null;P.push([Math.round(a[0]*1000)+0,Math.round(-a[1]*1000)+0]);}
+  while(hit&&P.length>=3){
+    hit=false;n=P.length;
+    for(i=0;i<n;i++){
+      a=P[(i+n-1)%n];b=P[i];c=P[(i+1)%n];dx=c[0]-a[0];dy=c[1]-a[1];l=Math.sqrt(dx*dx+dy*dy);
+      if((a[0]===b[0]&&a[1]===b[1])||l===0||Math.abs(dx*(b[1]-a[1])-dy*(b[0]-a[0]))/l<1){P.splice(i,1);hit=true;break;}
+    }
+  }
+  if(P.length<3)return null;
+  for(i=0;i<P.length;i++){a=P[i];b=P[(i+1)%P.length];A+=a[0]*b[1]-b[0]*a[1];}
+  if(Math.abs(A)/2<1e6)return null;
+  return A<0?P.reverse():P;
+}
+/* the walls' centre lines: a counter-clockwise ring d mm in; null where the walls do not fit */
+function bimMbInset(P,d){
+  var out=[],i,n,a,b,p,e,g,k,q;
+  function u(s,t){var x=t[0]-s[0],y=t[1]-s[1],l=Math.sqrt(x*x+y*y);return l>0?[x/l,y/l]:null;}
+  if(!Array.isArray(P)||P.length<3||typeof d!=='number'||!(d>=0))return null;
+  n=P.length;
+  for(i=0;i<n;i++){
+    p=P[i];e=u(P[(i+n-1)%n],p);g=u(p,P[(i+1)%n]);if(!e||!g)return null;
+    k=1+e[0]*g[0]+e[1]*g[1];if(k<0.02)return null;
+    out.push([p[0]+(-e[1]-g[1])*d/k,p[1]+(e[0]+g[0])*d/k]);
+  }
+  for(i=0;i<n;i++){
+    a=out[i];b=out[(i+1)%n];q=u(P[i],P[(i+1)%n]);
+    if((b[0]-a[0])*q[0]+(b[1]-a[1])*q[1]<100)return null;
+  }
+  return out;
+}
+/* a point well inside: the middle of the widest span half way between neighbouring y values */
+function bimMbSeed(P){
+  var ys=[],i,j,k,y,h,xs,a,b,best=null,s;
+  if(!Array.isArray(P)||P.length<3)return null;
+  for(i=0;i<P.length;i++)if(ys.indexOf(P[i][1])<0)ys.push(P[i][1]);
+  ys.sort(function(m,n){return m-n;});
+  for(i=0;i+1<ys.length;i++){
+    y=(ys[i]+ys[i+1])/2;h=ys[i+1]-ys[i];xs=[];
+    for(j=0;j<P.length;j++){a=P[j];b=P[(j+1)%P.length];if((a[1]>y)!==(b[1]>y))xs.push(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]));}
+    xs.sort(function(m,n){return m-n;});
+    for(k=0;k+1<xs.length;k+=2){s=Math.min(h,xs[k+1]-xs[k]);if(!best||s>best.s)best={s:s,p:[(xs[k]+xs[k+1])/2,y]};}
+  }
+  return best?best.p:null;
+}
+/* the levels the masses' floors need, or the first reason they cannot be made */
+function bimMbStack(masses){
+  var F=[],i,j,m,f,L=[],l,tol=0.05,use;
+  if(Array.isArray(masses))for(i=0;i<masses.length;i++){
+    m=masses[i];if(!m||!Array.isArray(m.floors))continue;
+    for(j=0;j<m.floors.length;j++){f=m.floors[j];if(f.holes>0)return {error:'courtyard',id:m.id};F.push({y:f.y,h:f.h,ring:f.ring,id:m.id,usage:m.usage||'',k:F.length});}
+  }
+  if(!F.length)return {error:'none'};
+  F.sort(function(a,b){return a.y-b.y||a.k-b.k;});
+  for(i=0;i<F.length;i++){
+    l=L[L.length-1];
+    if(!l||F[i].y-l.y>tol){l={y:F[i].y,h:0,usage:F[i].usage,parts:[]};L.push(l);}
+    if(l.usage!==F[i].usage)return {error:'usages',id:F[i].id};
+    l.parts.push({id:F[i].id,ring:F[i].ring,h:F[i].h});
+  }
+  if(L.length>60)return {error:'many',n:L.length};
+  for(i=0;i<L.length;i++){
+    use=0;for(j=0;j<L[i].parts.length;j++)use=Math.max(use,L[i].parts[j].h);
+    if(i+1<L.length){
+      if(L[i+1].y-L[i].y<2||use>L[i+1].y-L[i].y+tol)return {error:'levels'};
+      L[i].h=L[i+1].y-L[i].y;
+    }else L[i].h=use;
+  }
+  return {levels:L};
+}
+/* the building's levels to use (within 50 mm) and those to add */
+function bimMbFit(have,want){
+  var out={guids:[],add:[]},names={},i,j,e,d,near,hit,n=1;
+  have=Array.isArray(have)?have:[];
+  for(i=0;i<have.length;i++)names['$'+have[i].name]=1;
+  for(i=0;i<want.length;i++){
+    e=Math.round(want[i].y*1000)+0;hit=null;near=Infinity;
+    for(j=0;j<have.length;j++){d=Math.abs(have[j].elevation-e);if(d<near){near=d;hit=have[j];}}
+    if(near<=50){out.guids.push(hit.guid);continue;}
+    if(near<2000)return {error:'levels',y:want[i].y,name:hit.name};
+    while(names['$Level '+n])n++;
+    names['$Level '+n]=1;
+    out.guids.push('');out.add.push({i:i,name:'Level '+n,elevation:e,height:Math.round(want[i].h*1000)});
+  }
+  return out;
+}
+/* what was made, or why not and what to do */
+function bimMbSaid(r){
+  var E={none:'Select a mass first: a solid or a primitive that is not a building element',
+    courtyard:'This mass has a courtyard. BIM\'s floors would fill it and count it, so it is not made: split the mass round the courtyard first',
+    usages:'Floors at the same height have different usages, and a level holds one: give them one usage, or put them at different heights',
+    levels:'The floors do not line up: levels must be at least 2 m apart and no floor may pass the next level',
+    many:'More than 60 floors: split the mass and make it in parts',
+    shape:'A floor of this mass is too narrow or too sharp for 200 mm walls'},s;
+  function n(v,w){return v+' '+w+(v===1?'':'s');}
+  r=r||{};
+  if(r.error)return Object.prototype.hasOwnProperty.call(E,r.error)?E[r.error]:'The building could not be made: '+r.error;
+  s=(r.added?'Added to the building: ':'Building made: ')+n(r.floors,'floor')+', '+n(r.walls,'wall')+', '+Math.round(r.area)+' m\u00b2';
+  if(r.over>0.05)s+='. The top '+(Math.round(r.over*100)/100)+' m of the mass is less than a floor and was left out';
+  return s;
+}
+
+
+/* mass-building-run.js -- V365 C-10 to C-13 (docs/work-orders/v365/SPEC.md): MAKEBUILDING. The selected masses become a
+   building in BIM: their floors cut as their areas are counted (bim/usages-live-areas.js), one BimCraft change writes the
+   levels, the outer walls and the floor slabs, and the building is drawn and measured. The masses are kept on a layer that is
+   off and stop counting. Everything that can be refused is refused before the project is touched; one Undo takes it back. */
+var A3D_MB={busy:false,layer:'Masses made into the building',wall:'generic-200',half:100,slab:200};
+/* a mass's floors: cut at its usage's floor to floor (3 m without one) at mid height; a generated storey is one floor */
+function bimMbFloors(o){
+  var bb=objBBox(o),u=o.usage?bimUsageById(o.usage):null,q=bimObjOffset(o),out={id:o.id,usage:u?u.id:'',floors:[],over:0},h,ftf,n,k,y,band;
+  if(!bb)return out;
+  h=bb.mx[1]-bb.mn[1];ftf=o.massing?h:(u&&u.ftf>0?u.ftf:3);n=Math.max(1,Math.floor(h/ftf+1e-6));
+  for(k=0;k<n;k++){
+    y=bb.mn[1]+k*ftf;band=Math.min(ftf,h-k*ftf);
+    var L=bimMeshSliceLoops(o,y+band/2).filter(function(l){return l.length>=3&&bimPolyArea(l)>1e-6;}),rings=[],holes=0;
+    L.forEach(function(l,i){
+      var d=0;L.forEach(function(m,j){if(j!==i&&bimPointInPoly(l[0],m))d++;});
+      if(d%2)holes++;else rings.push(l.map(function(p){return [p[0]+q[0],p[1]+q[2]];}));
+    });
+    rings.forEach(function(r){out.floors.push({y:y,h:band,ring:r,holes:holes});});
+  }
+  out.over=Math.max(0,h-n*ftf);
+  return out;
+}
+function bimMbTargets(ids){return (ids||[]).map(objById).filter(function(o){return bimUsageTarget(o)==='mass';});}
+function bimMbSel(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet:(A3D.sel?[A3D.sel]:[]);}
+/* the plan of the work, or {error}: the stack, the levels to use and add, every ring and its centre line. Nothing written */
+function bimMbPlan(masses,have,use){
+  var S=bimMbStack(masses),fit,i,j,P,Q,R=[],hv={};
+  if(S.error)return S;
+  fit=bimMbFit(have,S.levels);
+  if(fit.error)return fit;
+  for(i=0;i<S.levels.length;i++){
+    if(fit.guids[i]&&bimBldUseOf(use,fit.guids[i])!==S.levels[i].usage)return {error:'usages'};
+    hv=[];
+    for(j=0;j<S.levels[i].parts.length;j++){
+      P=bimMbRing(S.levels[i].parts[j].ring);Q=P&&bimMbInset(P,A3D_MB.half);
+      if(!Q)return {error:'shape'};
+      hv.push({ring:P,line:Q,seed:bimMbSeed(P),h:Math.round(S.levels[i].parts[j].h*1000)});
+    }
+    R.push(hv);
+  }
+  return {levels:S.levels,fit:fit,rings:R};
+}
+/* the plan written with BimCraft's core C into the building's bytes, or a new building: {text, guids by level, walls, floors} */
+function bimMbWrite(C,bytes,name,masses,use){
+  var eng,model;
+  return C.ifcModel.IfcModel.create(C.ifc).then(function(e){
+    eng=e;
+    var W=null,first=bytes;
+    if(!bytes){
+      W=bimMbPlan(masses,[],null);if(W.error)return W;
+      first=new TextEncoder().encode(C.newModel.newBuilding({name:name,siteName:'Site',levels:W.fit.add,now:new Date()}));
+    }
+    return Promise.resolve(eng.load(first,function(){},{worker:false})).then(function(m){
+      model=m;
+      var ed=new C.ifcEdit.IfcEditor(C.ifc,eng),lv=C.modelOps.snapshotModel(ed).levels,walls=0,floors=0,guids;
+      if(!W){
+        W=bimMbPlan(masses,lv,use);if(W.error)return W;
+        W.fit.add.forEach(function(a){ed.modelChange(C.modelOps.newLevel({name:a.name,elevation:a.elevation,height:a.height}));});
+        lv=C.modelOps.snapshotModel(ed).levels;
+      }
+      guids=W.levels.map(function(l){var b=null;lv.forEach(function(x){if(!b||Math.abs(x.elevation-l.y*1000)<Math.abs(b.elevation-l.y*1000))b=x;});return b.guid;});
+      ed.modelChange(C.modelOps.op(function(w){
+        var st=guids.map(function(g){return w.byGuid(g);});
+        W.rings.forEach(function(R,i){R.forEach(function(p){p.line.forEach(function(a,k){
+          C.modelWalls.addWall(w,{storey:st[i],a:a,b:p.line[(k+1)%p.line.length],typeKey:A3D_MB.wall,height:p.h,extSide:'right'});walls++;});});});
+        C.modelOps.settleFor(w,st);
+        W.rings.forEach(function(R,i){R.forEach(function(p){C.modelSlabs.addFloor(w,{storey:st[i],seed:p.seed,mode:'building',kind:'concrete',thickness:A3D_MB.slab});floors++;});});
+        C.modelOps.settleFor(w,st);
+        return {id:null,ids:[]};
+      }));
+      return {text:new TextDecoder('utf-8').decode(ed.save()),guids:guids,levels:W.levels,walls:walls,floors:floors};
+    });
+  }).then(function(r){bimMbShut(eng,model);return r;},function(e){bimMbShut(eng,model);throw e;});
+}
+function bimMbShut(eng,model){if(eng&&model&&eng.api&&eng.api.CloseModel){try{eng.api.CloseModel(model.modelID);}catch(e){}}}
+/* the building's usage record with the made levels' usages; one usage over a new building is the building's own */
+function bimMbUse(use,guids,levels,fresh){
+  var one=fresh&&levels.every(function(l){return l.usage===levels[0].usage;}),i;
+  if(one)return bimBldUseSet(null,'',levels[0].usage);
+  for(i=0;i<guids.length;i++)if(bimBldUseOf(use,guids[i])!==levels[i].usage)use=bimBldUseSet(use,guids[i],levels[i].usage);
+  return use||bimBldUseSet(null,'','');
+}
+function bimMbLayer(){
+  var held=undoSuspend,r;
+  setUndoSuspend(true);
+  try{r=bimSkpLayer(A3D_MB.layer,'#9fb7d6',null,[]).ly;}finally{setUndoSuspend(held);}
+  if(r)r.visible=false;
+  return r;
+}
+function bimMbFail(e){
+  var s=bimMbSaid({error:typeof e==='string'?e:String(e&&e.message||e)});
+  a3dToast(s);
+  return {error:typeof e==='string'?e:'failed',said:s};
+}
+/* the masses made into the building: a promise of {floors, walls, area, added, over, said} or {error, said} */
+function bimMassToBuilding(ids){
+  var M=bimMbTargets(ids),b0,snap,over=0,fl;
+  if(A3D_MB.busy){a3dToast('The building is being made');return Promise.resolve({error:'busy'});}
+  if(!M.length)return Promise.resolve(bimMbFail('none'));
+  fl=M.map(bimMbFloors);
+  var early=bimMbStack(fl);
+  if(early.error)return Promise.resolve(bimMbFail(early.error));
+  fl.forEach(function(f){over=Math.max(over,f.over);});
+  A3D_MB.busy=true;
+  a3dToast('Making the building...');
+  function done(r){A3D_MB.busy=false;return r;}
+  return Promise.resolve(bimCraftAppPending()).then(function(){return A3D_BCA.frame&&bimCraftAppDirty()?bimCraftAppBring():null;}).then(function(){
+    if(A3D_BCA.frame&&bimCraftAppDirty())throw new Error('what was drawn in BIM could not be applied first');
+    return bimCoreLoad();
+  }).then(function(D){
+    return new Promise(function(res){setTimeout(function(){res(D);},30);});   /* the words above are drawn first */
+  }).then(function(D){
+    b0=bimBldValid(A3D.bimModel)?A3D.bimModel:null;
+    return bimMbWrite(D.C,b0?new TextEncoder().encode(b0.ifc):null,A3D.titleBlock&&A3D.titleBlock.project||'Building',fl,b0&&b0.use);
+  }).then(function(W){
+    var ly,area=0;
+    if(W.error)return bimMbFail(W.error);
+    if((bimBldValid(A3D.bimModel)?A3D.bimModel:null)!==b0||M.some(function(o){return objById(o.id)!==o;}))throw new Error('the project changed meanwhile: try again');
+    snap=bimSnapshotState();
+    pushUndo();
+    ly=bimMbLayer();
+    M.forEach(function(o){o.made={layer:o.layer};if(ly)o.layer=ly.id;});
+    A3D.sel=null;A3D.sel2=null;A3D.selSet=[];
+    fl.forEach(function(f){f.floors.forEach(function(q){area+=bimPolyArea(q.ring);});});
+    return bimBldCommit(W.text,b0?b0.name:(A3D.titleBlock&&A3D.titleBlock.project||'Building'),{undo:false,use:bimMbUse(b0&&b0.use,W.guids,W.levels,!b0)}).then(function(n){
+      var r;
+      if(!n){UNDO_STACK.pop();bimRestoreState(snap);saveSoon();return {error:'draw'};}
+      r={floors:W.floors,walls:W.walls,area:area,added:!!b0,over:over};
+      r.said=bimMbSaid(r);
+      a3dToast(r.said);
+      if(A3D_BCA.open)bimCraftAppSync();else bimMbReveal();
+      return r;
+    });
+  }).then(done,function(e){console.warn('[BIM] Mass to building',e);return done(bimMbFail(e));});
+}
+/* the new building's levels, areas and usages brought into view in Properties */
+function bimMbReveal(){
+  var g;
+  bimPropReveal('Building');refreshProps();
+  g=el.propsbody&&el.propsbody.querySelector('[data-a3dpgrp="Building"]');
+  if(g)try{g.scrollIntoView({block:'start'});}catch(e){}
+}
+/* MAKEBUILDING, the button and the ribbon */
+function bimMbCommand(){return bimMassToBuilding(bimMbSel());}
+/* the mass counts again, on its own layer; the building stays */
+function bimMbUnmake(id){
+  var o=objById(id);
+  if(!o||!o.made)return false;
+  pushUndo();
+  o.layer=bimLayerById(o.made.layer)?o.made.layer:A3D.activeLayer;
+  delete o.made;
+  refreshTree();refreshLayers();refreshProps();paint();saveSoon();
+  a3dToast(o.name+' is shown and counted again. The building is still there: clear its usage if its floors should not count too');
+  return true;
+}
+/* Properties: the button for a selection of masses, or where a mass went */
+function bimMbPropsHtml(o){
+  var ids=bimMbSel();
+  if(o.made)return bimPropGroup('Make Building',bimPropText('Made','This mass is a building in BIM, so it is hidden and not counted')+
+    bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>'));
+  if(!ids.length||bimMbTargets(ids).length!==ids.length)return '';
+  return bimPropGroup('Make Building',bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="makebuilding" title="Levels, outer walls and floors in BIM, with the same areas and usage">Make building</button>')+
+    bimPropText('Makes','Levels, 200 mm outer walls and floors in BIM'));
+}
 
 
   /* ================= __acad3dV359: Parking-lot landscape, the pure part =================
@@ -45360,7 +45697,7 @@ function bimCraftAppLoad(id){
      the view control and status bars, panes that drag and dock): the BIM mode starts in it; one chosen in its Settings stays */
   try{if(!window.localStorage.getItem(BIM_CRAFT_APP.ws))window.localStorage.setItem(BIM_CRAFT_APP.ws,'autorev');}catch(eW){}
   bimCraftAppTheme();
-  D.frame.onload=function(){D.ready=true;D.st='ready';bimCraftAppWatch();bimCraftAppTheme();
+  D.frame.onload=function(){D.ready=true;D.st='ready';hubEmit('bim.ready',{});bimCraftAppWatch();bimCraftAppTheme();
     /* __acad3dV318: inside the app, BimCraft's own title row, ribbon, view controls and status bar give way to the app's
        (brand.css html.a3d-embedded); the app's ribbon and view control bar show and press its own */
     try{D.frame.contentDocument.documentElement.classList.add('a3d-embedded');}catch(eE){}
@@ -48620,7 +48957,10 @@ function bimBldValid(b){
 }
 /* the record of a change: the text, the name, one more revision */
 function bimBldNext(prev,text,name){
-  return {ifc:String(text),name:String(name||(prev&&prev.name)||'Building').slice(0,80),rev:((prev&&+prev.rev)||0)+1};
+  var b={ifc:String(text),name:String(name||(prev&&prev.name)||'Building').slice(0,80),rev:((prev&&+prev.rev)||0)+1};
+  if(prev&&prev.use)b.use=prev.use;   /* __acad3dV364: its usage, and its levels until it is measured again (bimBldMeasure) */
+  if(prev&&prev.levels)b.levels=prev.levels;
+  return b;
 }
 /* the look of an element by class: its colour, how much shows through */
 function bimBldLook(cls){
@@ -48676,12 +49016,47 @@ function bimBldDraw(){
     var B=A3D_BLD,prev=B.model;
     return Promise.resolve(R.eng.load(new TextEncoder().encode(b.ifc),function(){},{worker:false})).then(function(m){
       if(prev&&R.eng.api&&R.eng.api.CloseModel){try{R.eng.api.CloseModel(prev.modelID);}catch(eC){}}
-      B.model=m;
+      B.model=m;bimBldMeasure(b,R.C,R.eng);
       var M=null;
       try{M=R.eng.api.GetCoordinationMatrix(m.modelID);}catch(eM){M=null;}
       return bimBldShow(R.C.resViews.modelTriangles(m,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),bimBldShift(M),m,R.eng);
     });
   });
+}
+/* __acad3dV364 (C-10): the levels' areas read from the model just loaded, kept with the building b, if it is still the
+   project's. A failure is said and leaves none, never old numbers */
+function bimBldMeasure(b,C,eng){
+  if(A3D.bimModel!==b)return false;
+  try{
+    var ed=new C.ifcEdit.IfcEditor(C.ifc,eng),lv=C.modelOps.snapshotModel(ed).levels;
+    b.levels=bimBldLevelAreas(lv,lv.map(function(l){return C.modelOps.loopsOf(ed,l.id);}));
+    A3D_BLD.meas='';
+    return true;
+  }catch(e){
+    delete b.levels;A3D_BLD.meas='failed';A3D_BLD.bad=b;
+    console.warn('[BIM] The building could not be measured',e);
+    a3dToast('The building\'s floor areas could not be measured, so they are not counted');
+    return false;
+  }
+}
+/* the measured levels, or null while there are none: a project saved before V364 is measured the first time they are asked for */
+function bimBldLevels(){
+  var b=A3D.bimModel,B=A3D_BLD;
+  if(!bimBldValid(b))return null;
+  if(Array.isArray(b.levels))return b.levels;
+  if(B.bad===b||B.asked===b)return null;
+  B.asked=b;
+  bimBldEngine().then(function(R){
+    if(A3D.bimModel!==b||b.levels)return;
+    return Promise.resolve(R.eng.load(new TextEncoder().encode(b.ifc),function(){},{worker:false})).then(function(m){
+      var prev=B.model;
+      if(prev&&R.eng.api&&R.eng.api.CloseModel){try{R.eng.api.CloseModel(prev.modelID);}catch(eC){}}
+      B.model=m;
+      if(bimBldMeasure(b,R.C,R.eng))saveSoon();
+      refreshProps();
+    });
+  }).then(null,function(e){if(A3D.bimModel===b){B.meas='failed';B.bad=b;}console.warn('[BIM] The building could not be measured',e);refreshProps();});
+  return null;
 }
 /* the GlobalId and name of an element of the drawn model */
 function bimBldAttrs(eng,m,key){
@@ -48698,7 +49073,7 @@ function bimBldClear(){
 }
 function bimBldShow(parts,t,m,eng){
   var made=[],layers={},n=0,i,P,cls,lk,mm,ly,top,raw,a,st;
-  var held=undoSuspend;
+  var held=undoSuspend,was=(A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]),sel=bimSelGuids(A3D.objs,was);   /* __acad3dV364: the selection kept by GlobalId */
   setUndoSuspend(true);
   try{
     bimBldClear();
@@ -48728,6 +49103,7 @@ function bimBldShow(parts,t,m,eng){
       n++;
     }
   }finally{setUndoSuspend(held);}
+  if(sel.length){A3D.selSet=was.filter(function(id){return !!objById(id);}).concat(bimSelIds(A3D.objs,sel));A3D.sel=A3D.selSet.length?A3D.selSet[A3D.selSet.length-1]:null;A3D.sel2=null;}
   refreshTree();refreshLayers();refreshProps();paint();
   return n;
 }
@@ -48736,8 +49112,10 @@ function bimBldCommit(text,name,opts){
   var o=opts||{};
   if(o.undo!==false)pushUndo();
   A3D.bimModel=bimBldNext(A3D.bimModel,text,name);
+  if(o.use)A3D.bimModel.use=o.use;   /* __acad3dV365: a building made from masses brings theirs */
   return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
     var s=String(e&&e.message||e);
+    if(A3D.bimModel)delete A3D.bimModel.levels;
     console.warn('[BIM] The building could not be drawn: '+s,e);
     a3dToast('The building could not be drawn: '+s);
     return 0;
@@ -48745,6 +49123,54 @@ function bimBldCommit(text,name,opts){
 }
 /* the building's text, as bytes for BimCraft, or null */
 function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode(A3D.bimModel.ifc):null;}
+
+
+  /* ================= __acad3dV364: The building's floor areas by usage, the pure part =================
+     docs/research/research-mass-to-building.md and docs/work-orders/v364/SPEC.md. BimCraft's level outlines as areas, the building's usage by level, the levels grouped by usage. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+/* BimCraft's levels (mm) and their loops (mm2, the same order) as areas in m2, lowest level first */
+function bimBldLevelAreas(levels,loops){
+  var out=[],i,L,l;
+  function num(v){return typeof v==='number'&&isFinite(v)?v:0;}
+  function sum(A){var t=0,n=0,j,a;if(Array.isArray(A))for(j=0;j<A.length;j++){a=A[j]&&num(A[j].area);if(a>0){t+=a;n++;}}return {t:Math.round(t/1e6*1e4)/1e4,n:n};}
+  if(!Array.isArray(levels))return out;
+  for(i=0;i<levels.length;i++){
+    L=levels[i];if(!L||typeof L.guid!=='string'||!L.guid)continue;
+    l=(Array.isArray(loops)&&loops[i])||{};
+    var g=sum(l.outlines),r=sum(l.rooms);
+    out.push({guid:L.guid,name:typeof L.name==='string'?L.name:'',elev:num(L.elevation)/1000,h:num(L.height)/1000,gross:g.t,net:r.t,rooms:r.n,k:i});
+  }
+  out.sort(function(a,b){return a.elev-b.elev||a.k-b.k;});
+  out.forEach(function(o){delete o.k;});
+  return out;
+}
+/* a level's usage: its own, even none (''), else the building's */
+function bimBldUseOf(use,guid){
+  var lv=use&&typeof use==='object'?use.lv:null;
+  if(lv&&typeof lv==='object'&&Object.prototype.hasOwnProperty.call(lv,guid)&&typeof lv[guid]==='string')return lv[guid];
+  return use&&typeof use.all==='string'?use.all:'';
+}
+/* a new usage record: guid '' sets the building and clears its levels; id null gives a level back to the building */
+function bimBldUseSet(use,guid,id){
+  var out={all:use&&typeof use.all==='string'?use.all:'',lv:{}},k,lv=use&&use.lv;
+  if(!guid){out.all=typeof id==='string'?id:'';return out;}
+  if(lv&&typeof lv==='object')for(k in lv)if(Object.prototype.hasOwnProperty.call(lv,k)&&typeof lv[k]==='string')out.lv[k]=lv[k];
+  if(typeof id==='string')out.lv[guid]=id;else delete out.lv[guid];
+  return out;
+}
+/* the measured levels by usage, one group a usage, so units are counted once over all its floors */
+function bimBldUseGroups(levels,use){
+  var out=[],by={},i,L,u,g;
+  if(!Array.isArray(levels))return out;
+  for(i=0;i<levels.length;i++){
+    L=levels[i];if(!L||!(L.gross>0))continue;
+    u=bimBldUseOf(use,L.guid);if(!u)continue;
+    g=Object.prototype.hasOwnProperty.call(by,u)?by[u]:null;
+    if(!g){g=by[u]={usage:u,floors:[],GBA:0,net:0,levels:0,height:0,footprint:L.gross};out.push(g);}
+    g.floors.push({guid:L.guid,name:L.name,elev:L.elev,gba:L.gross});g.GBA+=L.gross;g.net+=L.net>0?L.net:0;g.levels++;g.height+=L.h>0?L.h:0;
+  }
+  return out;
+}
   // ---- Unified import entry point ----
   function bimHandleImportFile(file){
     if(!file)return;
@@ -72614,6 +73040,7 @@ function bimPfmMetrics(noi, cost, cap) {
   function bimUsageTarget(o){
     if(!o)return '';
     if(o.context)return '';   /* __acad3dV133: a neighbour is not the project's */
+    if(o.made&&A3D.bimModel)return '';   /* __acad3dV365: made into the building, which counts instead */
     if(o.t==='room'&&o.pts)return 'room';
     if(o.t==='solid'&&o.bim&&o.bim.type==='floor'&&o.bim.profile)return 'floor';
     if(TYPES[o.t]&&o.prm)return 'mass';
@@ -72805,13 +73232,31 @@ function bimPfmMetrics(noi, cost, cap) {
     }
     return r;
   }
+  /* __acad3dV364 (C-11): the BIM building's levels of one usage (bim/building-areas.js bimBldUseGroups), measured as one mass
+     is, so its units are counted once over them. GFA and NSA by the usage's ratios (D1) */
+  function bimUsageMeasureBuilding(G,u){
+    var r={id:'building',name:A3D.bimModel.name,kind:'building',usage:u.id,floors:[],GBA:G.GBA,GFA:G.GBA*u.gfa,NSA:G.GBA*u.gfa*u.nsa,
+           levels:G.levels,height:G.height,footprint:G.footprint,netMeasured:false,net:G.net,values:{},errors:{}};
+    G.floors.forEach(function(f){r.floors.push({levelId:bimLevelAtElev(f.elev),gba:f.gba,gfa:f.gba*u.gfa,nsa:f.gba*u.gfa*u.nsa});});
+    bimUsageValues(u,r);
+    return r;
+  }
+  function bimUsageBuilding(){
+    var b=A3D.bimModel,out=[];
+    if(!b||!b.use)return out;
+    bimBldUseGroups(bimBldLevels()||[],b.use).forEach(function(G){var u=bimUsageById(G.usage);if(u)out.push(bimUsageMeasureBuilding(G,u));});
+    return out;
+  }
   /* ---- the areas by usage: the selection's, or the whole project's ---- */
   function bimUsageSummary(ids){
-    var objs=ids?ids.map(objById).filter(function(o){return !!o;}):A3D.objs,L=bimUsages(),by={},i,k,o,r,g;
+    var objs=ids?ids.map(objById).filter(function(o){return !!o;}):A3D.objs,L=bimUsages(),by={},i,k,o,r,g,M=[];
     for(i=0;i<objs.length;i++){
       o=objs[i];
-      if(!bimUsageTarget(o)||!o.usage||!bimUsageById(o.usage))continue;
-      r=bimUsageMeasure(o);
+      if(bimUsageTarget(o)&&o.usage&&bimUsageById(o.usage))M.push(bimUsageMeasure(o));
+    }
+    if(!ids)M=M.concat(bimUsageBuilding());   /* __acad3dV364 */
+    for(i=0;i<M.length;i++){
+      r=M[i];
       g=by[r.usage]||(by[r.usage]={usage:r.usage,count:0,GBA:0,GFA:0,NSA:0,values:{},errors:0,levels:{}});
       g.count++;g.GBA+=r.GBA;g.GFA+=r.GFA;g.NSA+=r.NSA;
       for(k in r.values)if(r.values.hasOwnProperty(k)&&r.values[k]!==null)g.values[k]=(g.values[k]||0)+r.values[k];
@@ -85955,6 +86400,7 @@ function bimRptPlan(families) {
     'bim:facadeopenings':ric('<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="4" height="5"/><rect x="14" y="7" width="4" height="5"/><path d="M10 20v-5h4v5"/>'),   /* __acad3dV193 */
     'bim:sightlines':ric('<circle cx="7" cy="12" r="2"/><path d="M9 11l11-6M9 13l11 6M20 5v14"/>'),   /* __acad3dV182 */
     'bim:usage':ric('<rect x="5" y="4" width="14" height="5" rx="1"/><rect x="5" y="10" width="14" height="5" rx="1"/><rect x="5" y="16" width="14" height="4" rx="1"/><path d="M8 6.5h4M8 12.5h7"/>'),   /* __acad3dV131 */
+    'bim:makebuilding':ric('<path d="M3 20h18"/><rect x="5" y="5" width="14" height="15"/><path d="M5 10h14M5 15h14M10 20v-5M14 20v-5"/>'),
     'bim:usages':ric('<rect x="4" y="4" width="5" height="5" rx="1"/><path d="M12 6.5h8"/><rect x="4" y="10" width="5" height="5" rx="1"/><path d="M12 12.5h8"/><rect x="4" y="16" width="5" height="4" rx="1"/><path d="M12 18h8"/>'),
     'bim:alignment':ric('<path d="M3 19c5 0 5-7 9-7s4-7 9-7" stroke-dasharray="6 2 1.5 2"/><path d="M6 17.5l1 2M11 13l1.6 1.4M16 7.2l.6 1.8"/>'),   /* __acad3dV127 */
     'bim:truenorth':ric('<circle cx="12" cy="12" r="8"/><path d="M12 5l3 9-3-2-3 2z"/>'),
@@ -86283,7 +86729,7 @@ function bimRptPlan(families) {
     ]},
     {id:'a3dmassing',name:'Massing & Site',panels:[
       {t:'Conceptual Mass',small:['box','cyl','sphere','cone','torus']},
-      {t:'Program',small:['bim:usage','bim:usages','bim:bubbles','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
+      {t:'Program',small:['bim:makebuilding','bim:usage','bim:usages','bim:bubbles','bim:proforma']},   /* __acad3dV214: Pro forma */   /* __acad3dV131 */
       {t:'Model by Face',small:['tube','prism','wedge','ellipsoid']},
       {t:'Site',small:['bim:map','bim:tiles3d','bim:water','bim:drone','bim:field','bim:fieldreport','bim:facade','bim:wind','bim:findaddress','bim:geoimport','bim:context','bim:datalayers','bim:property','bim:propshape','bim:truenorth','bim:alignment']}   /* __acad3dV132: the map first */   /* __acad3dV103; __acad3dV127: Alignment */
     ]},
@@ -86369,7 +86815,7 @@ function bimRptPlan(families) {
     var L={'s:rect':'Rect','s:circle':'Circle','s:poly':'Polyline','p:pad':'Pad','p:pocket':'Pocket','bim:wall':'Wall','bim:floor':'Floor','bim:room':'Room','bim:roof':'Roof','bim:stair':'Stair','bim:column':'Column','bim:door':'Door','bim:window':'Window','bim:dim':'Dimension','bim:text':'Text','bim:section':'Section','bim:ceiling':'Ceiling','bim:dimang':'Angular','bim:dimrad':'Radius','bim:dimdia':'Diameter','bim:leader':'Leader','m:exportdxf':'DXF','m:exportdwg':'DWG','m:exportifc':'IFC','m:exportset':'Export set','m:exportsvg':'SVG','bim:mirror':'Mirror','bim:rotate':'Rotate','bim:polararray':'Polar Array','bim:joinwalls':'Join Walls','bim:extend':'Extend','bim:arc':'Arc','bim:fillet':'Fillet','bim:chamfer':'Chamfer','bim:break':'Break','bim:lengthen':'Lengthen','bim:scale':'Scale','b:union':'Union','b:cut':'Cut','b:isect':'Intersect','v:home':'Home','v:fit':'Fit','v:top':'Top','v:front':'Front','v:right':'Right','v:iso':'Iso','m:del':'Delete','m:desel':'Deselect','m:dup':'Duplicate','m:array':'Array','m:exportpng':'PNG','m:exportpdf':'PDF','m:exitsection':'Exit Section','m:flipsection':'Flip Section','m:saveproj':'Save Project','m:openproj':'Open\u2026',
       'bim:component':'Component','bim:famsave':'Save to Library','bim:famimport':'Load Family',
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
-      'bim:field':'Field','bim:fieldreport':'Field report','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
+      'bim:makebuilding':'Make Building','bim:field':'Field','bim:fieldreport':'Field report','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
@@ -88975,6 +89421,37 @@ function hubEmit(ev,data){
   (A3D_HUB.on[ev]||[]).slice().forEach(function(fn){try{fn(data);}catch(e){console.warn('[BIM] Hub listener for '+ev,e);}});
   return (A3D_HUB.on[ev]||[]).length;
 }
+
+
+  /* ================= __acad3dV364: One selection, the pure part =================
+     docs/research/research-mass-to-building.md and docs/work-orders/v364/SPEC.md. The building's elements between the model's object ids and IFC GlobalIds. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+/* the building's elements among the selected objects, by GlobalId */
+function bimSelGuids(objs,ids){
+  var out=[],seen={},by={},i,o,g;
+  if(!Array.isArray(objs)||!Array.isArray(ids))return out;
+  for(i=0;i<objs.length;i++)if(objs[i])by['$'+objs[i].id]=objs[i];
+  for(i=0;i<ids.length;i++){o=by['$'+ids[i]];g=o&&o.bim&&o.bim.building===true?o.bim.guid:'';if(typeof g==='string'&&g&&!seen['$'+g]){seen['$'+g]=1;out.push(g);}}
+  return out;
+}
+/* every object an element is drawn as, by GlobalId */
+function bimSelIds(objs,guids){
+  var out=[],want={},i,o;
+  if(!Array.isArray(objs)||!Array.isArray(guids))return out;
+  for(i=0;i<guids.length;i++)if(typeof guids[i]==='string'&&guids[i])want['$'+guids[i]]=1;
+  for(i=0;i<objs.length;i++){o=objs[i];if(o&&o.bim&&o.bim.building===true&&want['$'+o.bim.guid])out.push(o.id);}
+  return out;
+}
+/* the same set, whatever the order: two selections that agree do not answer each other */
+function bimSelSame(a,b){
+  var A={},B={},k,i;
+  a=Array.isArray(a)?a:[];b=Array.isArray(b)?b:[];
+  for(i=0;i<a.length;i++)A['$'+a[i]]=1;
+  for(i=0;i<b.length;i++)B['$'+b[i]]=1;
+  for(k in A)if(!B[k])return false;
+  for(k in B)if(!A[k])return false;
+  return true;
+}
 /* hub-live.js -- V351 C-13: Takeoff and Detail follow the model while their frames are loaded, as a schedule follows it
    (the owner, 2026-12-09, D4 and D5: docs/research/research-model-sync.md). Every change to the model passes the bus
    (core/objects-save.js saveSoon: model.changed; bim/bim-model.js bimBldCommit: building.changed); each app's own sync
@@ -89012,6 +89489,66 @@ function bimLinkLive(){
   A3D_HUBLIVE.on=[hubOn('model.changed',bimLinkHeard),hubOn('building.changed',bimLinkHeard)];
   return true;
 }
+/* ---- __acad3dV364 (C-15): one selection between the model and BIM, by GlobalId, while BIM is loaded. BimCraft's own add-on
+   interface, made by its page's loader (docs/research/experiments/v364-mass-building/e06): no add-on is installed. It says
+   nothing when its selection changes, so it is read after a press or a key there. Each side skips a set it already has. ---- */
+var A3D_BSEL={on:false,doc:null,api:null,busy:false,t:0,tries:0,err:''};
+function bimSelNow(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet:(A3D.sel?[A3D.sel]:[]);}
+/* BimCraft's interface with a model open in it, or null */
+function bimSelApi(){
+  var D=A3D_BCA,S=A3D_BSEL,w,doc;
+  if(!D.ready||!D.frame)return null;
+  try{w=D.frame.contentWindow;doc=D.frame.contentDocument;}catch(e){return null;}
+  if(!w||!doc)return null;
+  if(S.doc!==doc){
+    S.doc=doc;S.api=null;S.err='';
+    ['pointerup','click','keyup'].forEach(function(n){doc.addEventListener(n,bimSelLater,true);});
+  }
+  if(!S.api&&!S.err&&w.ccAddons&&w.ccAddons.loader){
+    try{
+      S.api=w.ccAddons.loader.makeApi({onDeactivate:function(){},log:function(){},storage:{get:function(){return null;},set:function(){return false;},remove:function(){}},t:function(k){return k;}},
+        {id:'app-link',manifest:{name:'App',permissions:[]}});
+    }catch(e2){S.err=String(e2&&e2.message||e2);console.warn('[BIM] The selection cannot be shared with BIM',e2);}
+  }
+  try{return S.api&&S.api.model.current()?S.api.model:null;}catch(e3){return null;}
+}
+function bimSelInBim(m){var s=[],i;m.selection().forEach(function(x){s.push(+x);});return m.read(function(q){var o=[];for(i=0;i<s.length;i++)o.push(q.guidOf(s[i]));return o;}).filter(function(g){return !!g;});}
+/* the model's building elements selected in BIM; asked again while BIM is still opening its model */
+function bimSelPush(){
+  var g=bimSelGuids(A3D.objs,bimSelNow()),m,ids;
+  clearTimeout(A3D_BSEL.t);A3D_BSEL.t=0;
+  if(!A3D_BCA.frame)return false;
+  m=bimSelApi();
+  if(!m){if(g.length&&!A3D_BSEL.err&&A3D_BSEL.tries++<120)A3D_BSEL.t=setTimeout(bimSelPush,500);return false;}
+  A3D_BSEL.tries=0;
+  try{
+    if(bimSelSame(bimSelInBim(m),g))return true;
+    ids=m.read(function(q){return g.map(function(x){return q.byGuid(x);});}).filter(function(x){return x!==null&&x!==undefined;});
+    if(g.length&&!ids.length)return false;   /* BIM holds another revision, without them */
+    m.select(ids);
+    return true;
+  }catch(e){console.warn('[BIM] The selection did not reach BIM',e);return false;}
+}
+/* BIM's selection shown in the model; an element drawn there and not applied yet has no solid here */
+function bimSelPull(){
+  var m=bimSelApi(),ids;
+  if(!m)return false;
+  try{ids=bimSelIds(A3D.objs,bimSelInBim(m));}catch(e){console.warn('[BIM] The selection in BIM could not be read',e);return false;}
+  if(bimSelSame(bimSelGuids(A3D.objs,ids),bimSelGuids(A3D.objs,bimSelNow())))return true;
+  A3D_BSEL.busy=true;
+  try{A3D.selSet=ids;A3D.sel=ids.length?ids[ids.length-1]:null;A3D.sel2=null;refreshTree();refreshProps();paint();}finally{A3D_BSEL.busy=false;}
+  return true;
+}
+function bimSelLater(){setTimeout(bimSelPull,60);setTimeout(bimSelPull,400);}
+function bimSelLive(){
+  if(A3D_BSEL.on)return false;
+  A3D_BSEL.on=true;
+  hubOn('selection.changed',function(){if(!A3D_BSEL.busy){A3D_BSEL.tries=0;bimSelPush();}});
+  hubOn('bim.ready',function(){A3D_BSEL.tries=0;bimSelApi();bimSelPush();});
+  hubOn('building.changed',function(){if(A3D_BCA.open)bimSelPull();});
+  return true;
+}
+try{bimSelLive();}catch(eS){console.warn('[BIM] The selection will not be shared with BIM',eS);}
 try{bimLinkLive();}catch(eL){console.warn('[BIM] Takeoff and Detail will not follow the model by themselves',eL);}
 /* craft-tools.js -- V346, written by tools/craft_tools.py from each sister app's own page (never edited by
    hand): every tool of its toolbar, [tab, group, id, label, title], for the one search (Ctrl+K). */
@@ -90069,7 +90606,7 @@ function hubCraftToolRun(tab,tid){
   var BIM_ACT_CMD={'bim:wall':'wall','s:poly':'poly','s:rect':'rect','s:circle':'circle','bim:arc':'arc','bim:floor':'floorTool',
     'bim:room':'room','bim:tagroom':'roomtag','bim:tagallrooms':'roomtagall','bim:footing':'footing','bim:foundwall':'wallfoundation',
     'bim:foundslab':'foundslab','bim:property':'propertyline','bim:propshape':'propertyshape','bim:truenorth':'truenorth',
-    'bim:alignment':'alignment','bim:usage':'usage','bim:usages':'usages','bim:map':'map','bim:findaddress':'findaddress',
+    'bim:alignment':'alignment','bim:usage':'usage','bim:usages':'usages','bim:makebuilding':'makebuilding','bim:map':'map','bim:findaddress':'findaddress',
     'bim:geoimport':'geoimport','bim:context':'context','bim:datalayers':'datalayers','m:exportgeojson':'geoexport','bim:roof':'roofTool','bim:stair':'stairTool','bim:dim':'bimDims','bim:text':'text',
     'bim:section':'sectionTool','bim:ceiling':'ceilingTool','bim:offset':'offset','bim:trim':'trim','bim:align':'align',
     'bim:leader':'leader','bim:beam':'beamTool','bim:analyze':'analyze','bim:grid':'gridline','bim:column':'columnTool',
@@ -90131,6 +90668,7 @@ function hubCraftToolRun(tab,tid){
     OPEN:'load file import project',NEW:'project file blank',RECTANG:'box square',CIRCLE:'round',PLINE:'polyline path lines',
     LINE:'segment',SELECTALL:'everything select',CLEAR:'deselect none',ANALYZE:'structural frame solve stiffness forces moments deflection bimcraft',
     USAGE:'program use department gross floor area gfa gba nsa net saleable lettable yield efficiency residential office retail',   /* __acad3dV131 */
+    MAKEBUILDING:'mass to building convert massing bim walls floors levels storeys snaptrude',   /* __acad3dV365 */
     USAGES:'program library gross net area ratios efficiency formulas parameters units',
     MAP:'basemap satellite imagery aerial photo street openstreetmap osm tiles background giraffe',   /* __acad3dV132 */
     FINDADDRESS:'geocode location search place latitude longitude site where nominatim',
@@ -90528,6 +91066,7 @@ function hubCraftToolRun(tab,tid){
     if(act==='bim:apps'){bimFlwOpen('apps');return;}
     if(act==='bim:proforma'){bimPfmOpen();return;}                      /* __acad3dV214 */               /* __acad3dV193 */                  /* __acad3dV182 */
     if(act==='bim:usage'){bimUsageCommand();return;}                    /* __acad3dV131 */
+    if(act==='bim:makebuilding'){bimMbCommand();return;}                /* __acad3dV365 */
     if(act==='bim:usages'){bimUsageLibraryCommand();return;}
     if(act==='bim:map'){bimMapCommand();return;}                         /* __acad3dV132 */
     if(act==='bim:findaddress'){openFindAddressDlg();return;}
@@ -92200,6 +92739,7 @@ function hubCraftToolRun(tab,tid){
     alignment:function(){if(!hubHandOffCmd('alignment'))bimAlignmentCommand();}   /* __acad3dV337b: these civil tools are CivilCraft's (hub) */,
     usage:function(){bimUsageCommand();},                        /* __acad3dV131 */
     usages:function(){bimUsageLibraryCommand();},
+    makebuilding:function(){bimMbCommand();},                    /* __acad3dV365 */
     map:function(){bimMapCommand();},                            /* __acad3dV132 */
     findaddress:function(){openFindAddressDlg();},
     standards:function(){bimStdCommand();},                      /* __acad3dV167 */
@@ -93712,6 +94252,13 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV350c='workflow: the apps\' own items';
   window.__acad3dV350d='workflow: contacts and a call log';
   window.__acad3dV351='takeoff live,building by type,gone rows to 0,pinned project,detail live';
+  window.__acad3dV364='building areas,building usage,one selection';
+  window.__acad3dV365='mass to building';
+  window.__a3dBldUse={levels:function(){return bimBldLevels();},set:bimBldUseChange,use:function(){return A3D.bimModel&&A3D.bimModel.use;}};
+  window.__a3dMakeBuilding=bimMassToBuilding;
+  window.__a3dBimSel={push:bimSelPush,pull:bimSelPull,read:function(){var m=bimSelApi();return m?bimSelInBim(m):null;},
+    objs:function(){return A3D.objs;},model:function(){return bimSelGuids(A3D.objs,A3D.selSet);},
+    select:function(ids){A3D.selSet=ids.slice();A3D.sel=ids[0]||null;A3D.sel2=null;refreshTree();refreshProps();paint();}};
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};

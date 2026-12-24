@@ -1,0 +1,14 @@
+runtime/bimcraft/e3a300e0/bim-craft.min.js 2777491 bytes
+modules: annoScaleBim annoStandard comfortsViews familyModel familySymbol i18n ifc ifcEdit ifcModel modelColumns modelCurtain modelGrids modelLevels modelOpenings modelOps modelPlan modelPlanview modelRamps modelRoof modelRooms modelSchedule modelSlabs modelWalls modelWrite newModel openingTypes phases planExport planSymbols resRailing resSheets resStair resViews spacesGeom stairFamily stairSketch wallAssemblies wallJoins wallPlanGraphics wallSectionGraphics
+   modelOps.op function
+   modelOps.settleFor function
+   modelOps.newLevel function
+   modelWalls.addWall function
+   modelSlabs.addFloor function
+   modelFloors.writeDrawnFloor undefined
+   newModel.newBuilding function
+   modelWrite.ModelWriter function
+outline refused: Cannot read properties of undefined (reading 'map')
+building: IfcWall 30 box 100.00 -80.00 130.00 -50.00; IfcSlab 5 box 100.00 -80.00 130.00 -50.00 area 2880.00 m2 over all
+  rooms 5 ; loop area 552.16 ; net should be 552.16
+  room areas by level (m2): 552.16 552.16 552.16 552.16 552.16 ; read in 15 ms; storeys the drawing names: Level 1, Level 2, Level 3, Level 4, Level 5
