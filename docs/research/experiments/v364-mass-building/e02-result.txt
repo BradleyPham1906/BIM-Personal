@@ -1,0 +1,9 @@
+5 floors, justification exterior: 228 ms, 150465 bytes; walls 30, slabs 5, rooms 5, slab total 2880 m2; walls' plan box 99.900 -80.100 130.100 -49.900; one undo leaves 0 walls
+5 floors, justification center: 175 ms, 148131 bytes; walls 30, slabs 5, rooms 5, slab total 2880 m2; walls' plan box 99.900 -80.100 130.100 -49.900; one undo leaves 0 walls
+justifications: ["center","exterior","interior","coreExterior","coreInterior","coreCenter","left","right"]
+20 floors, justification exterior: 985 ms, 588879 bytes; walls 120, slabs 20, rooms 20, slab total 11520 m2; walls' plan box 99.900 -80.100 130.100 -49.900; one undo leaves 0 walls
+20 floors, justification center: 868 ms, 579504 bytes; walls 120, slabs 20, rooms 20, slab total 11520 m2; walls' plan box 99.900 -80.100 130.100 -49.900; one undo leaves 0 walls
+justifications: ["center","exterior","interior","coreExterior","coreInterior","coreCenter","left","right"]
+40 floors, justification exterior: 2906 ms, 1192095 bytes; walls 240, slabs 40, rooms 40, slab total 23040 m2; walls' plan box 99.900 -80.100 130.100 -49.900; one undo leaves 0 walls
+40 floors, justification center: 3066 ms, 1172895 bytes; walls 240, slabs 40, rooms 40, slab total 23040 m2; walls' plan box 99.900 -80.100 130.100 -49.900; one undo leaves 0 walls
+justifications: ["center","exterior","interior","coreExterior","coreInterior","coreCenter","left","right"]

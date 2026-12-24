@@ -27,6 +27,7 @@ import { bimDataCommand } from '../properties/context-lod-data.js';
 import { bimGcOpen } from '../analysis/gpu-compute.js';
 import { bimFfOpen } from '../analysis/form-panel.js';
 import { bimWindOpen } from '../analysis/wind-panel.js';
+import { bimMbCommand } from '../site-tools/mass-building-run.js';
 import { bimExportDWG } from '../io/dwg-io.js';
 import { bimIfcExport } from '../bim/bimcraft-app.js';
 import { bimXsetAsk } from '../io/export-set.js';
@@ -241,6 +242,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:apps'){bimFlwOpen('apps');return;}
     if(act==='bim:proforma'){bimPfmOpen();return;}                      /* __acad3dV214 */               /* __acad3dV193 */                  /* __acad3dV182 */
     if(act==='bim:usage'){bimUsageCommand();return;}                    /* __acad3dV131 */
+    if(act==='bim:makebuilding'){bimMbCommand();return;}                /* __acad3dV365 */
     if(act==='bim:usages'){bimUsageLibraryCommand();return;}
     if(act==='bim:map'){bimMapCommand();return;}                         /* __acad3dV132 */
     if(act==='bim:findaddress'){openFindAddressDlg();return;}

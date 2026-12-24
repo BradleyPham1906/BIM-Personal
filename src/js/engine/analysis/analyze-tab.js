@@ -56,7 +56,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   /* the tab a model group is on; null for a group that is not tabbed */
   function bimPropTabOf(name){
     name=String(name||'');
-    if(name==='Identity Data'||name==='Usages'||name==='Statistics'||name==='History')return 'project';   /* __acad3dV146: History; __acad3dV166b: Usages */
+    if(name==='Identity Data'||name==='Usages'||name==='Building'||name==='Statistics'||name==='History')return 'project';   /* __acad3dV146: History; __acad3dV166b: Usages */
     if(name==='Location'||name==='Map'||name==='Site Context'||name==='Data Layers'||name==='Standards')return 'site';   /* __acad3dV167: Standards */
     if(name==='View')return 'view';
     return null;

@@ -110,7 +110,7 @@ function bimCraftAppLoad(id){
      the view control and status bars, panes that drag and dock): the BIM mode starts in it; one chosen in its Settings stays */
   try{if(!window.localStorage.getItem(BIM_CRAFT_APP.ws))window.localStorage.setItem(BIM_CRAFT_APP.ws,'autorev');}catch(eW){}
   bimCraftAppTheme();
-  D.frame.onload=function(){D.ready=true;D.st='ready';bimCraftAppWatch();bimCraftAppTheme();
+  D.frame.onload=function(){D.ready=true;D.st='ready';hubEmit('bim.ready',{});bimCraftAppWatch();bimCraftAppTheme();
     /* __acad3dV318: inside the app, BimCraft's own title row, ribbon, view controls and status bar give way to the app's
        (brand.css html.a3d-embedded); the app's ribbon and view control bar show and press its own */
     try{D.frame.contentDocument.documentElement.classList.add('a3d-embedded');}catch(eE){}
@@ -380,7 +380,7 @@ function bimCraftAppPanelsOff(){
 }
 
 export {
-  A3D_BCA, BIM_CRAFT_APP, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppIfcText,
-  bimCraftAppLoad, bimCraftAppPalette, bimCraftAppPending, bimCraftAppPress, bimCraftAppPut, bimCraftAppSend,
-  bimCraftAppTab, bimIfcExport
+  A3D_BCA, BIM_CRAFT_APP, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppDirty,
+  bimCraftAppIfcText, bimCraftAppLoad, bimCraftAppPalette, bimCraftAppPending, bimCraftAppPress,
+  bimCraftAppPut, bimCraftAppSend, bimCraftAppSync, bimCraftAppTab, bimIfcExport
 };

@@ -1,0 +1,4 @@
+courtyard: want 800.00 m2 a floor; levels 2, walls 16; slabs 900.00 900.00; level 1 outlines 900.00 (keys poly,area,perimeter); rooms 768.00 100.00
+drum of 24: want 447.24 m2 a floor; levels 2, walls 48; slabs 447.24 447.24; level 1 outlines 447.24 (keys poly,area,perimeter); rooms 432.33
+two towers: want 200.00 m2 a floor; levels 2, walls 16; slabs 100.00 100.00 100.00 100.00; level 1 outlines 100.00 100.00 (keys poly,area,perimeter); rooms 92.16 92.16
+a third tower, 3 floors, added to the saved two: want 300.00 m2 a floor; levels 3, walls 28; slabs 100.00 100.00 100.00 100.00 100.00 100.00 100.00; level 1 outlines 100.00 100.00 100.00 (keys poly,area,perimeter); rooms 92.16 92.16 92.16

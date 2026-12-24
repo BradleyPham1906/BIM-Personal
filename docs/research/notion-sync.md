@@ -99,6 +99,7 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-ladybug-weather-comfort.md` | `40acbfcc3a388171a683cf330197d199` |
 | `docs/research/research-ladybug-sun-radiation.md` | `40bcbfcc3a3881ec9351cd2a8a19e78c` |
 | `docs/research/research-lod-reconstruction.md` | `3fecbfcc3a38812abfbcd3f4172e02bd` |
+| `docs/research/research-mass-to-building.md` (and `experiments/v364-mass-building/`) | `440cbfcc3a3881feb19bd603f2c0ff06` (tasks V364, V365: `440cbfcc3a3881c38c9ad4303a89aec5`, `440cbfcc3a38813580c5ecded2d7c456`) |
 | `docs/research/research-map.md` | `3fecbfcc3a3881b3a039fa3dba8ea81b` |
 | `docs/research/research-local-storage.md` | `40acbfcc3a3881c6a32fcdb69d6cc78a` |
 | `docs/research/research-mep-runs.md` | `3fecbfcc3a3881708aacf7e7009c4487` |

@@ -54,6 +54,7 @@ import { bimAccFetch } from '../site-analysis/access-data.js';
 import { bimSaRefresh, refreshProps } from '../site-analysis/panel.js';
 import { bimTrCommand } from '../simulation/traffic-ui.js';
 import { bimAwEnter, bimAwTraffic } from '../site-analysis/analysis-workspace.js';
+import { bimMbCommand } from '../site-tools/mass-building-run.js';
 import { bimTlCommand } from '../site-tools/panel.js';
 import { bimExportDWG } from '../io/dwg-io.js';
 import { bimXattach, openXrefDlg } from '../io/xref.js';
@@ -252,6 +253,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     alignment:function(){if(!hubHandOffCmd('alignment'))bimAlignmentCommand();}   /* __acad3dV337b: these civil tools are CivilCraft's (hub) */,
     usage:function(){bimUsageCommand();},                        /* __acad3dV131 */
     usages:function(){bimUsageLibraryCommand();},
+    makebuilding:function(){bimMbCommand();},                    /* __acad3dV365 */
     map:function(){bimMapCommand();},                            /* __acad3dV132 */
     findaddress:function(){openFindAddressDlg();},
     standards:function(){bimStdCommand();},                      /* __acad3dV167 */
