@@ -305,3 +305,10 @@ Search Notion before creating anything, so nothing is made twice.
 
 - Internal Task DB: **V351 Takeoff follows the model**, page `431cbfcc3a3881b69fafe360367729f9` (Completed 2026-12-10; the owner's D1 to D6 all as recommended; built 2026-12-09, its scope as built under Built; PR #203 merged 2026-12-10).
 - Documentation DB: **V351: Takeoff follows the model, as a schedule does**, `docs/research/research-model-sync.md`, page `431cbfcc3a388139a148e1b1fa0d6384`.
+
+## Added 2026-12-24 (V362, V363)
+
+- Internal Task DB: **V362 The user's own hand, calibrated and fitted**, page `436cbfcc3a3881669ca1ce4990fe2cd2` (Completed; PR #253 merged 2026-12-14).
+- Documentation DB: **Research: the user's own hand, calibrated and fitted (V362)**, `docs/research/research-hand-calibration.md`, page `436cbfcc3a3881579677fddec71d2bab`.
+- Internal Task DB: **V363 Field reports with a live model**, page `436cbfcc3a388141b26ad943b0e0f0e6` (In Progress; the owner's D1 to D11 all as recommended, 2026-12-24; built the same day; PR #254 open).
+- Documentation DB: **Research: field reports with a live model (V363)**, `docs/research/research-field-report.md`, page `440cbfcc3a388128afa7ed32449a4faf`.
