@@ -180,6 +180,8 @@
     ['SUNHOURS',['SUNLIGHTHOURS','DAYLIGHTHOURS'],'sunhours','Hours of direct sun on the ground through the site\'s date, drawn over the plan'],   /* __acad3dV143 */
     ['ANALYZEDESIGN',['ANALYSEDESIGN','AD'],'analyzedesign','Sun hours on the ground and a year of sun on the design\'s roofs and facades, in one step'],   /* __acad3dV366 */
     ['PRESENTDESIGN',['PD'],'presentdesign','Make the design\'s sheets from the model, or bring them up to date, and show them full screen'],   /* __acad3dV367 */
+    ['NEWOPTION',['NOP'],'newoption','Make a design option: a copy of the design on screen, which is kept'],   /* __acad3dV369 */
+    ['OPTIONS',['DESIGNOPTIONS','COMPAREOPTIONS'],'options','Compare the design options side by side, and open one'],
     ['SOLAR',['SOLARRADIATION','INSOLATION','IRRADIATION'],'solar','A clear-sky year of sun on the roofs and facades: kWh/m2 on each building, shaded by the others'],
     ['RAINFLOW',['RAIN','DRAINAGE','PONDING','RUNOFF'],'rainflow','Where rain runs and ponds on the terrain: flow lines and ponds over the plan'],
     ['SIMCLEAR',['CLEARSIM'],'simclear','Clear the simulations from the drawing'],

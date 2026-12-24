@@ -8,16 +8,18 @@ import { bimDfKpis, bimDfRows, bimDfStack, bimDfViews } from './design-figures.j
 import {
   bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvShadow, bimDvStreet, bimDvStudy
 } from './design-views.js';
+import { bimOcFig, bimOcWhy } from './design-options.js';
 
-/* design-boards.js -- V367 C-12 (docs/work-orders/v367/SPEC.md): the seven figures of the design, as the boards draw them. Each
+/* design-boards.js -- V367 C-12 (docs/work-orders/v367/SPEC.md): the eight figures of the design, as the boards draw them. Each
    is one SVG, its pictures inside, so it sizes, prints and saves as the other figures do. */
 function bimDbFigs(){return [['mdl.kpis','','The design','Key numbers of the design'],['mdl.areas','','The design','Areas by usage'],
   ['mdl.stack','','The design','The storeys'],['mdl.axo','','The design','Axonometric, by usage'],
-  ['mdl.shadow','','The design','Shadows at three times'],['mdl.elev','','The design','Four elevations'],['mdl.street','','The design','Two street views']];}   /* a function: a project may be read before this file has run */
+  ['mdl.shadow','','The design','Shadows at three times'],['mdl.elev','','The design','Four elevations'],['mdl.street','','The design','Two street views'],['mdl.options','','The design','The options compared']];}   /* a function: a project may be read before this file has run */
 /* what a figure lacks: {hint: for its empty card, say and act: the button that gets it}, or null when it can be drawn. Draws nothing */
 function bimDbWhy(f){
   var none={hint:'Nothing is drawn yet: draw a mass, or make a building in BIM.',say:'Draw a mass or a building',act:''},m;
   if(f==='mdl.areas')return bimUsageSummary(null).total.GBA>0?null:{hint:'No usage yet: select the masses or the building, and choose a usage in Properties.',say:'Give the design a usage',act:'usage'};
+  if(f==='mdl.options')return bimOcWhy();   /* __acad3dV369 */
   if(f==='mdl.stack')return bimDvLevels().length?null:none;
   if(!bimDfViews(bimDvBox()).length)return none;
   if(f==='mdl.shadow'){
@@ -132,6 +134,7 @@ function bimDbFig(f,o,narrow){
   if(f==='mdl.axo')return bimDbAxo(!!narrow);
   if(f==='mdl.shadow')return bimDbShadow(!!narrow);
   if(f==='mdl.elev')return bimDbElev(!!narrow);
+  if(f==='mdl.options')return bimOcFig();
   return f==='mdl.street'?bimDbStreet(!!narrow,o):null;
 }
 export { bimDbFig, bimDbFigs, bimDbWhy };

@@ -1,5 +1,10 @@
 import { A3D, A3D_DOCS } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimSunNow } from '../site/sun-position.js';
+import { bimHist } from '../history/element-history.js';
+import {
+  bimOpDelete, bimOpList, bimOpName, bimOpNew, bimOpOpen, bimOpRename
+} from '../history/options-run.js';
 import { openPropertyDlg } from '../site/property.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
@@ -13,6 +18,7 @@ import { bimUsageTarget } from '../bim/usages-live-areas.js';
 import { bimBoardById } from '../sheets/boards.js';
 import { bimLvGroup } from '../sheets/live-text.js';
 import { bimDvFacts, bimDvMine } from '../sheets/design-views.js';
+import { bimOcOpen } from '../sheets/design-options.js';
 import { bimPrdGet, bimPrdNeeds, bimPresentDesign } from '../sheets/design-present.js';
 import { bimRptGet } from '../sheets/report-build.js';
 import { openDlg } from './touch-input.js';
@@ -62,8 +68,9 @@ function bimPbW(t){
 function bimPbStepW(s){return bimPbW(s.name)+31;}   /* its dot, gaps and padding (path-bar.css) */
 function bimPbChipW(c){return bimPbW(bimPbChipText(c))+13;}
 /* the bar for W free px: the steps and the numbers that fit, or one chip */
+function bimPbOptW(t){return bimPbW(t)+29;}
 function bimPbHtml(F,W,narrow){
-  var S=bimPaSteps(F.p),need=10,done=0,next=null,C,t,h='';
+  var S=bimPaSteps(F.p),on=bimPbShort(bimOpName(bimHist().branch)),need=22+bimPbOptW(on),done=0,next=null,C,t,h='';
   S.forEach(function(s){need+=bimPbStepW(s);if(s.state==='done')done++;if(s.next)next=s;});
   if(narrow||W<need){
     t=next?'Next: '+next.name:'All done';
@@ -77,7 +84,7 @@ function bimPbHtml(F,W,narrow){
   C=bimPaChips(F.d,W-need-12,bimPbChipW);
   if(C.length)h='<button type="button" class="a3d-panums" data-pa="nums" aria-haspopup="dialog" aria-label="The design\'s numbers">'+C.map(function(c){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'>'+bimEsc(bimPbChipText(c))+'</span>';}).join('')+'</button>'+h;
-  return h;
+  return '<button type="button" class="a3d-pa opt" data-pa="options" aria-haspopup="dialog" title="Design options" aria-label="'+bimEsc(on)+': design options">'+bimEsc(on)+'</button>'+h;
 }
 function bimPbNumsHtml(F){
   var C=bimPaChips(F.d,1e9,function(){return 0;});
@@ -100,9 +107,20 @@ function bimPbStepHtml(s,F){
 }
 function bimPbCardHtml(k,F){
   var S=bimPaSteps(F.p);
-  return k==='nums'?bimPbNumsHtml(F):k==='all'?S.map(function(s){return bimPbStepHtml(s,F);}).join('')+bimPbNumsHtml(F):
+  return k==='options'?bimPbOptHtml(false):k==='nums'?bimPbNumsHtml(F):k==='all'?bimPbOptHtml(true)+S.map(function(s){return bimPbStepHtml(s,F);}).join('')+bimPbNumsHtml(F):
     S.filter(function(s){return s.id===k;}).map(function(s){return bimPbStepHtml(s,F);}).join('');
 }
+/* V369: the options; short, as part of the phone's card, one line that opens the rest */
+function bimPbShort(t){return t.length>18?t.slice(0,17)+'\u2026':t;}
+function bimPbOptHtml(short){
+  var L=bimOpList(),P=A3D_PA,h='<div class="a3d-opm">';
+  function b(act,t,cur){return '<button type="button" class="a3d-opi"'+(cur===undefined?'':' aria-current="'+!!cur+'"')+' data-paact="'+bimEsc(act)+'">'+(cur===undefined?'':'<i></i>')+bimEsc(t)+'</button>';}
+  if(short&&!P.more)return h+b('op:more',L.filter(function(o){return o.current;})[0].name+': design options',true)+'</div>';
+  h+=L.map(function(o){return b('op:open:'+o.branch,o.name,o.current);}).join('')+'<hr>';
+  if(P.more==='name')return h+'<form data-pbname="1"><input type="text" maxlength="40" aria-label="The option\'s name" value="'+bimEsc(bimOpName(bimHist().branch))+'"><button type="submit" class="a3d-btn a3d-btn-pri">Rename</button></form></div>';
+  return h+b('op:copy','New option: a copy of this one')+b('op:empty','New option: an empty site')+(L.length>1?b('op:compare','Compare options'):'')+b('op:rename','Rename this option')+(L.length>1?b('op:delete','Delete this option'):'')+'</div>';
+}
+function bimPbMenu(){bimPbDraw();bimPbOpen('options')||(A3D_PA.more='menu',bimPbOpen('all'));return true;}
 /* ---- live ---- */
 function bimPbDraw(){
   var row=document.getElementById('acad-doctabs'),sh=document.getElementById('acad-shell'),b,r,last,W,h,F,P=A3D_PA;
@@ -122,7 +140,7 @@ function bimPbDraw(){
   b.style.top=row.offsetTop+'px';b.style.height=row.offsetHeight+'px';
   if(h!==P.last){
     b.innerHTML=h;P.last=h;
-    if(P.open)bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
+    if(P.open&&P.more!=='name')bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
   }
   return true;
 }
@@ -130,7 +148,7 @@ function bimPbOpen(k){
   var P=A3D_PA,c=document.getElementById('a3d-pacard'),t=k&&document.querySelector('#a3d-path [data-pa="'+k+'"]'),r,w,had,fresh=P.open!==k;
   if(!t){
     if(!c)return false;
-    had=c.contains(document.activeElement);
+    P.more='';had=c.contains(document.activeElement);
     c.parentNode.removeChild(c);
     t=document.querySelector('#a3d-path [data-pa="'+P.open+'"]');P.open='';
     if(t){t.setAttribute('aria-expanded','false');if(had)t.focus();}
@@ -139,6 +157,12 @@ function bimPbOpen(k){
   if(!c){
     c=document.createElement('div');c.id='a3d-pacard';c.setAttribute('role','dialog');
     c.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-paact]');if(x)bimPbAct(x.getAttribute('data-paact'));});
+    c.addEventListener('submit',function(ev){
+      var r;
+      ev.preventDefault();r=bimOpRename(bimHist().branch,ev.target.querySelector('input').value);
+      if(r.error){a3dToast(r.error);return;}
+      P.more='';bimPbOpen('');bimPbDraw();
+    });
     document.body.appendChild(c);
   }
   P.open=k;
@@ -154,7 +178,19 @@ function bimPbOpen(k){
 }
 /* a card's button */
 function bimPbAct(a){
+  if(a==='op:more'||a==='op:rename'){
+    A3D_PA.more=a==='op:more'?'menu':'name';bimPbOpen(A3D_PA.open);
+    a=document.querySelector('#a3d-pacard input');if(a){a.focus();a.select();}
+    return true;
+  }
   bimPbOpen('');
+  if(a.indexOf('op:')===0){
+    if(a==='op:compare')bimOcOpen();
+    else if(a==='op:delete')bimOpDelete();
+    else if(a==='op:copy'||a==='op:empty')bimOpNew(a.slice(3));
+    else bimOpOpen(a.slice(8));
+    return true;
+  }
   if(a==='building'){bimShellSetTab('bimcraft');return true;}
   if(bimViewCur()!=='own')bimViewGo('own');
   if(a==='location')bimPrdGet('location');
@@ -187,4 +223,4 @@ function bimPbStart(){
   P.timer=setInterval(bimPbTick,500);
   bimPbTick();
 }
-export { A3D_PA, bimPbAct, bimPbDraw, bimPbFacts, bimPbStart };
+export { A3D_PA, bimPbAct, bimPbDraw, bimPbFacts, bimPbMenu, bimPbStart };

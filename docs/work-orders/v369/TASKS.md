@@ -21,13 +21,13 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The file for WO-01 to WO-03
+## [x] C-00 [Claude] The file for WO-01 to WO-03
 
 - Make `src/js/engine/history/options.js` with its header comment only, its line in `src/index.html` (SPEC 2), then `npm run modules` and the build.
 
 ---
 
-## [ ] WO-01 [Cline] `bimOpCarry(own, live, isSite)`
+## [x] WO-01 [Cline] `bimOpCarry(own, live, isSite)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** give the option its own design on the site that is on screen now.
@@ -44,7 +44,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimOpNext(names)`
+## [x] WO-02 [Cline] `bimOpNext(names)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** give the next option its name.
@@ -61,7 +61,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimOpRows(list)`
+## [x] WO-03 [Cline] `bimOpRows(list)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** lay the options' numbers out in rows, one value an option.
@@ -78,36 +78,36 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-10 [Claude] One site
+## [x] C-10 [Claude] One site
 
 - SPEC C-10.
 
 ---
 
-## [ ] C-11 [Claude] New and open
+## [x] C-11 [Claude] New and open
 
 - SPEC C-11.
 
 ---
 
-## [ ] C-12 [Claude] Another option's numbers and picture
+## [x] C-12 [Claude] Another option's numbers and picture
 
 - SPEC C-12. Prove the swap first.
 
 ---
 
-## [ ] C-13 [Claude] Compare options
+## [x] C-13 [Claude] Compare options
 
 - SPEC C-13.
 
 ---
 
-## [ ] C-14 [Claude] The browser check
+## [x] C-14 [Claude] The browser check
 
 - `tests/e2e/bim_phase369_options_check.mjs`: New option, back and again; one site; Compare; the report follows; Undo; an old project; a phone; 4 options of 40 storeys timed.
 
 ---
 
-## [ ] C-15 [Claude] Close the phase
+## [x] C-15 [Claude] Close the phase
 
 - The cases into `tests/unit/`, the guide, the log, QUEUE, PIPELINE, Notion. Run the checks that run only on main before the merge.

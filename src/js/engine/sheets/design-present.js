@@ -18,6 +18,7 @@ import { A3D_DVP, bimDvBox, bimDvStudy, bimDvStudyValid, bimDvTime } from './des
 import { bimDbFig, bimDbWhy } from './design-boards.js';
 import { bimRptFill, bimRptGet, bimRptHas, bimRptNew } from './report-build.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
+import { bimPbMenu } from '../ui/path-bar.js';
 
 /* design-present.js -- V367 C-14 (docs/work-orders/v367/SPEC.md): PRESENTDESIGN. One press makes the report of the design, or
    fills the one there, brings the sun's results up to date, draws the pictures one at a time and starts the slide show at the
@@ -64,7 +65,7 @@ function bimPrdWarm(){
   return new Promise(function(done){
     var n=0;
     function turn(){
-      var nar=bimPrdNarrow(),L=bimPrdFigs().filter(function(q){return /^mdl\.(axo|shadow|elev|street)$/.test(q.F.f);});
+      var nar=bimPrdNarrow(),L=bimPrdFigs().filter(function(q){return /^mdl\.(axo|shadow|elev|street|options)$/.test(q.F.f);});
       A3D_DVP.left=1;A3D_DVP.waits=false;
       try{L.forEach(function(q){bimDbFig(q.F.f,q.F.o||null,nar);});}
       catch(e){console.warn('[BIM] The report\'s pictures could not be drawn ahead',e);A3D_DVP.waits=false;}
@@ -105,6 +106,7 @@ function bimPrdGet(act){
   else if(act==='analyses')bimAnalyzeCommandTab();
   else if(act==='location')bimAnzAct('open:Location');
   else if(act==='usage')bimUsageCommand();
+  else if(act==='options')bimPbMenu();
   Promise.resolve(r).then(function(){bimPresPanelRefresh();},function(e){console.warn('[BIM] Present design',e);});
   return true;
 }

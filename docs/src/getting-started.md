@@ -12,6 +12,7 @@ order: 1
   or not started. Press one for what it needs and the button that does it; nothing runs until you press that. Beside it are the
   design's numbers: floor area, FAR, homes, height, coverage and storeys, in orange over a zoning limit. On a phone it is one
   button that opens the five steps and the numbers.
+- **Design options.** The name before the numbers (Option A) opens the options. See [Sheets and files](sheets-files.html).
 - **The ribbon.** Tools grouped by discipline:
   - Architecture, Structure, Massing & Site, Drafting;
   - Modify, View, Insert, Manage.

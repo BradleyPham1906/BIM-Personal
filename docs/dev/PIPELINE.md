@@ -81,6 +81,12 @@ made from (`bimModel.made`, `site-tools/mass-remake.js`): it is replaced, not do
 restored version keeps today's boards. The building engine's loads take turns (`bimBldTurn`): two at once could leave Make building
 waiting for ever. Browser check `tests/e2e/bim_phase368_path_check.mjs` (desktop, remake, phone, time).
 
+2026-12-24: V369 complete, design options. An option is a branch (`history/options.js`, `history/options-run.js`), made, opened, renamed
+and deleted from the bar; what is on screen is kept first; all options stand on one site (`bimOpCarry`, in `bimHistSwitch`). An undo state
+names its option (`opt`), so Undo never puts one option's design in another. `sheets/design-options.js`: Compare options and the figure
+`mdl.options`, each option read by putting its model in place for a moment (`bimOpWith`) under a revision no edit can have, so no kept
+result sees it. Browser check `tests/e2e/bim_phase369_options_check.mjs` (desktop, swap, building, phone, time).
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

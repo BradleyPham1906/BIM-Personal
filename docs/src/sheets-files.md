@@ -49,6 +49,23 @@ sheets of a development application from the model and shows them full screen. I
   **Report**, **Fill the empty sheets** does that alone.
 - One **Undo** takes a new report away.
 
+## Design options
+
+Try more than one design on the same site. The option on screen is named at the top, beside the design's numbers; press it for
+the menu. On a phone it is in the path's button.
+
+- **New option** copies the design on screen, or starts from an empty site. The one you leave is kept.
+- **Open another option** by its name. What is on screen is kept first, as a version in the History, so nothing is asked or lost.
+- **One site for all.** The location, the property line, the neighbours, the terrain and the zoning limits are shared: change one
+  in any option and it is changed in all. So are the saved views, the sheets and the title block.
+- **Compare options** (or type `OPTIONS`) shows them side by side, at one scale: floor area, FAR, homes, storeys, height, coverage
+  and the sun on the roofs. A number over a limit says so. **Open** puts one on screen.
+- **The options compared** is also a figure for a board, under **The design**. The report's other sheets follow the option on screen.
+- **Rename** and **Delete** act on the option on screen. Undo brings a deleted one back, and its versions stay in the History.
+- **Undo** just after opening an option goes back to the one you came from.
+- An option is a branch in the project's **History**, where two can also be merged. The pro forma and the contacts are the project's,
+  one for all options.
+
 ## Arranging a board
 
 A board's **Edit**, on its bar, arranges its figures, as a sheet's viewports are arranged:

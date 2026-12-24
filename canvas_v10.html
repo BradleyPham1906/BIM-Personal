@@ -2213,6 +2213,45 @@ body.light-theme #a3d-pacard .over td{color:#a34a00}
   #a3d-pacard{width:calc(100vw - 16px);max-width:none}
   .a3d-pacb .a3d-btn{min-height:40px;flex:1 1 auto}
 }
+/* ---- V369: the options' menu in the path bar's card, and the options compared (js/engine/sheets/design-options.js) ---- */
+.a3d-pa.opt{color:#fff}
+.a3d-pa.opt::after{content:"";width:5px;height:5px;margin:-3px 2px 0 0;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.a3d-opm{display:flex;flex-direction:column;gap:2px}
+.a3d-opm button.a3d-opi{display:flex;align-items:center;gap:8px;min-height:30px;padding:4px 8px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.a3d-opm button.a3d-opi:hover,.a3d-opm button.a3d-opi:focus-visible{background:rgba(78,161,255,.18)}
+.a3d-opm button.a3d-opi i{flex:0 0 auto;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid #8b9096}
+.a3d-opm button.a3d-opi[aria-current="true"]{font-weight:600}
+.a3d-opm button.a3d-opi[aria-current="true"] i{border-color:#4ea1ff;background:#4ea1ff}
+.a3d-opm hr{width:100%;margin:6px 0;border:0;border-top:1px solid #3a4048}
+.a3d-opm form{display:flex;gap:8px;margin:4px 0}
+.a3d-opm input{flex:1 1 auto;min-width:0;min-height:28px;padding:0 8px;border:1px solid #59616b;border-radius:4px;background:transparent;color:inherit;font:inherit}
+.a3d-opm+.a3d-pacs{margin-top:10px;padding-top:10px;border-top:1px solid #3a4048}
+body.light-theme .a3d-opm hr{border-color:#c9ced4}
+.a3d-opg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;align-items:start}
+.a3d-opc{min-width:0;padding:10px;border:1px solid var(--ring);border-radius:8px;background:var(--surf)}
+.a3d-opc.cur{outline:2px solid #2a78d6;outline-offset:-1px}
+.a3d-opc svg{display:block;width:100%;height:auto;border-radius:4px}
+.a3d-opc h4{margin:10px 0 6px;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.a3d-opc h4 span{font-size:11.5px;font-weight:400;color:var(--ink2)}
+.a3d-opc table{width:100%;border-collapse:collapse;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.a3d-opc th,.a3d-opc td{padding:5px 0;border-top:1px solid var(--grid);font-weight:400;vertical-align:top}
+.a3d-opc th{text-align:left;color:var(--ink2)}
+.a3d-opc td{text-align:right}
+.a3d-opc td small{display:block;font-size:11px;color:var(--ink2)}
+.a3d-opc .over td{font-weight:650}
+.a3d-opc .over small{color:var(--ink)}
+.a3d-opc .over small::before{content:"";display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:1px;background:#ec835a}
+.a3d-opc p{margin:10px 0 0;min-height:28px;color:var(--ink2);font-size:12px}
+.a3d-opc .a3d-btn{margin-top:10px}
+#a3d-opcmp{position:fixed;inset:0;z-index:9700;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5);box-sizing:border-box}
+#a3d-opcmp .a3d-opbox{display:flex;flex-direction:column;width:min(1120px,100%);height:auto;max-height:100%;position:static;overflow:hidden;box-sizing:border-box;border-radius:10px;background:var(--page);color:var(--ink);font:13px/1.4 "Segoe UI",Inter,system-ui,sans-serif}
+.a3d-opbox header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--grid)}
+.a3d-opbox h3{margin:0;font-size:16px}
+.a3d-opin{padding:16px;overflow:auto}
+@media (max-width:759px){
+  #a3d-opcmp{padding:8px}
+  .a3d-opm button.a3d-opi,.a3d-opm input,.a3d-opc .a3d-btn,.a3d-opbox header .a3d-btn{min-height:40px}
+}
 /* ---- V318: one Revit-style ribbon (ui/ribbon.js) under the top bar's project tabs, both modes; the floating dock gives
    way on desktop. --a3d-top-h grows by the ribbon, so every surface placed against it moves down with it. ---- */
 body.a3d-ribbon{--a3d-rib-h:124px;--a3d-top-h:calc(52px + var(--a3d-rib-h))}
@@ -2829,6 +2868,8 @@ body:not(.light-theme) select{color-scheme:dark}
     ['SUNHOURS',['SUNLIGHTHOURS','DAYLIGHTHOURS'],'sunhours','Hours of direct sun on the ground through the site\'s date, drawn over the plan'],   /* __acad3dV143 */
     ['ANALYZEDESIGN',['ANALYSEDESIGN','AD'],'analyzedesign','Sun hours on the ground and a year of sun on the design\'s roofs and facades, in one step'],   /* __acad3dV366 */
     ['PRESENTDESIGN',['PD'],'presentdesign','Make the design\'s sheets from the model, or bring them up to date, and show them full screen'],   /* __acad3dV367 */
+    ['NEWOPTION',['NOP'],'newoption','Make a design option: a copy of the design on screen, which is kept'],   /* __acad3dV369 */
+    ['OPTIONS',['DESIGNOPTIONS','COMPAREOPTIONS'],'options','Compare the design options side by side, and open one'],
     ['SOLAR',['SOLARRADIATION','INSOLATION','IRRADIATION'],'solar','A clear-sky year of sun on the roofs and facades: kWh/m2 on each building, shaded by the others'],
     ['RAINFLOW',['RAIN','DRAINAGE','PONDING','RUNOFF'],'rainflow','Where rain runs and ponds on the terrain: flow lines and ponds over the plan'],
     ['SIMCLEAR',['CLEARSIM'],'simclear','Clear the simulations from the drawing'],
@@ -7471,7 +7512,7 @@ function bimInv6(A) {
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,field:A3D.field||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[],drone:A3D.drone||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({opt:bimOpMark(),objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,field:A3D.field||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[],drone:A3D.drone||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -7486,6 +7527,7 @@ function bimInv6(A) {
     var st;
     try{st=JSON.parse(json);}catch(eR){console.warn('[BIM] Corrupted undo snapshot, ignoring.',eR);return false;}
     undoSuspend=true;
+    if(st.opt)bimOpBack(st.opt);   /* __acad3dV369: the option an undo state is of; a version from History names none */
     A3D.objs=st.objs||[];
     A3D.levels=(st.levels&&st.levels.length)?st.levels:A3D.levels;
     A3D.grids=Array.isArray(st.grids)?st.grids:[];
@@ -11127,7 +11169,9 @@ function bimInv6(A) {
     if(h.branches&&typeof h.branches==='object')for(k in h.branches)if(h.branches.hasOwnProperty(k)&&/^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,39}$/.test(k)&&(h.branches[k]===null||ids[h.branches[k]]))br[k]=h.branches[k];
     var cur=typeof h.branch==='string'&&br.hasOwnProperty(h.branch)?h.branch:'main';
     if(!br.hasOwnProperty(cur))br[cur]=head;
-    return {v:1,head:head,commits:C,blobs:h.blobs,branches:br,branch:cur};
+    var names={};   /* __acad3dV369: the names given to options */
+    for(k in br)if(h.names&&typeof h.names==='object'&&typeof h.names['$'+k]==='string'&&h.names['$'+k])names['$'+k]=h.names['$'+k].slice(0,40);
+    return {v:1,head:head,commits:C,blobs:h.blobs,branches:br,branch:cur,names:names};
   }
   function bimHist(){
     if(!A3D.history||!Array.isArray(A3D.history.commits)||!A3D.history.blobs)A3D.history={v:1,head:null,commits:[],blobs:{}};
@@ -11267,14 +11311,14 @@ function bimInv6(A) {
     return {name:name,at:H.head};
   }
   /* switch: the model as the branch's latest version; refused over changes not committed */
-  function bimHistSwitch(name){
+  function bimHistSwitch(name,kept){   /* kept: what is on screen is a version already, or only the site has changed (options-run.js) */
     var H=bimHist();
     if(!H.branches.hasOwnProperty(name))return {error:'There is no branch "'+name+'"'};
     if(name===H.branch)return {name:name,same:true};
-    if(bimHistDirty())return {error:'Commit or discard the changes first: switching would lose them'};
+    if(!kept&&bimHistDirty())return {error:'Commit or discard the changes first: switching would lose them'};
     var id=H.branches[name],c=id?bimHistCommitById(id):null,st=c?bimHistStateOf(c):null;
     if(c&&!st)return {error:'"'+c.msg+'" is damaged: some of its elements are missing'};
-    if(st){pushUndo();bimRestoreState(JSON.stringify(st));A3D.selSet=[];}
+    if(st){pushUndo();bimRestoreState(JSON.stringify(bimOpCarry(st,bimOpLive(),bimOpSite)));A3D.selSet=[];}   /* __acad3dV369: on the site there is now */
     H.branch=name;H.head=id;A3D_MERGE=null;
     refreshProps();paint();saveSoon();
     return {name:name,head:id};
@@ -11460,7 +11504,7 @@ function bimInv6(A) {
   function bimHistBranchHtml(){
     var H=bimHist(),B=bimHistBranches(),others=B.filter(function(b){return !b.current;});
     var r='<div class="a3d-brrow"><label class="a3d-brlbl">Branch</label><select data-histbranch="1" aria-label="The branch you are on">'+B.map(function(b){
-      return '<option value="'+bimEsc(b.name)+'"'+(b.current?' selected':'')+'>'+bimEsc(b.name)+'</option>';}).join('')+'</select></div>';
+      return '<option value="'+bimEsc(b.name)+'"'+(b.current?' selected':'')+'>'+bimEsc(b.name)+(H.names&&H.names['$'+b.name]?' ('+bimEsc(H.names['$'+b.name])+')':'')+'</option>';}).join('')+'</select></div>';
     r+='<div class="a3d-histrow"><input type="text" data-brname="1" maxlength="40" placeholder="New branch: a design option" value="'+bimEsc(A3D_BR_NEW)+'"><button type="button" data-histact="branch"'+(H.head?'':' disabled title="Commit a version first"')+'>New Branch</button></div>';
     if(!others.some(function(b){return b.name===A3D_BR_DEL;}))A3D_BR_DEL='';
     if(others.length)r+='<div class="a3d-histrow"><select data-brmergefrom="1" aria-label="Another branch: to merge in, compare or delete">'+others.map(function(b){return '<option value="'+bimEsc(b.name)+'"'+(b.name===(A3D_BR_DEL||A3D_BR_PICK)?' selected':'')+'>'+bimEsc(b.name)+'</option>';}).join('')+
@@ -11504,10 +11548,7 @@ function bimInv6(A) {
     return null;
   }
   function bimHistSwitchUI(name){
-    var r=bimHistSwitch(name);
-    if(r.error){a3dToast(r.error);refreshProps();return r;}
-    if(!r.same)a3dToast('On "'+r.name+'"'+(r.head?'':': no versions yet'));
-    return r;
+    return bimOpOpen(name).then(function(r){if(r.error)refreshProps();return r;});   /* __acad3dV369: kept first, nothing refused */
   }
   /* the model as it was at a version: an edit, so undo takes it back; the history is not rewritten */
   function bimHistRestore(id){
@@ -11754,6 +11795,175 @@ function bimInv6(A) {
   function setA3D_BR_NEW(v){A3D_BR_NEW=v;return v;}
   function setA3D_BR_PICK(v){A3D_BR_PICK=v;return v;}
   function setA3D_HIST_MSG(v){A3D_HIST_MSG=v;return v;}
+/* options.js -- V369 (docs/work-orders/v369/SPEC.md): design options, the pure part. An option is a branch of the project's history;
+   all options stand on one site. */
+/* WO-01: an option's kept state as it opens today: its own design on the site, sheets and views on screen now */
+function bimOpCarry(own,live,isSite){
+  var r={},s={},ids={},k;
+  for(k in own)if(own.hasOwnProperty(k))r[k]=own[k];
+  ['titleBlock','views','sheets'].forEach(function(p){if(live[p]!==undefined)r[p]=live[p];});
+  r.objs=(own.objs||[]).filter(function(o){return !isSite(o);}).concat((live.objs||[]).filter(function(o){return isSite(o);}));
+  for(k in live.site||{})if(live.site.hasOwnProperty(k)&&k!=='design')s[k]=live.site[k];
+  if(own.site&&own.site.design!==undefined)s.design=own.site.design;
+  r.site=s;
+  r.layers=(live.layers||[]).slice();
+  r.layers.forEach(function(l){ids['$'+l.id]=1;});
+  (own.layers||[]).forEach(function(l){if(!ids['$'+l.id])r.layers.push(l);});
+  return r;
+}
+/* WO-02: the next option's name; Option A is main's */
+function bimOpNext(names){
+  var had={},i,n;
+  names.forEach(function(x){had['$'+String(x).toLowerCase()]=1;});
+  for(i=2;;i++){
+    n='Option '+(i<=26?String.fromCharCode(64+i):i);
+    if(!had['$'+n.toLowerCase()])return n;
+  }
+}
+/* WO-03: the options' numbers in rows, one value an option */
+function bimOpRows(list){
+  return [['gfa','Gross floor area','m\u00b2','gfaMax'],['far','Floor area ratio','','farMax'],['units','Homes','',''],['storeys','Storeys','',''],
+    ['height','Height','m','heightMax'],['cover','Site coverage','%','coverMax'],['solar','Sun on roofs','MWh a year','']].map(function(q){
+    var max=null,V=list.map(function(o){
+      var f=o.f||{},v=f[q[0]],m=q[3]?f[q[3]]:null;
+      v=typeof v==='number'&&isFinite(v)&&v>0?v:null;
+      m=typeof m==='number'&&isFinite(m)&&m>0?m:null;
+      if(max===null)max=m;
+      return {v:v,over:v!==null&&m!==null&&v>m*(1+1e-6),old:q[0]==='solar'&&!!f.solarOld};
+    });
+    return {k:q[0],label:q[1],unit:q[2],max:max,vals:V,differ:V.some(function(x){return x.v!==V[0].v;})};
+  }).filter(function(r){return r.vals.some(function(x){return x.v!==null;});});
+}
+/* options-run.js -- V369 C-10 and C-11 (docs/work-orders/v369/SPEC.md): design options on the project's history. An option is a branch;
+   what is on screen is kept as a version before another opens, and every option opens on the site there is now. An undo state says
+   which option it is of, so Undo after opening one goes back to the option it came from, never puts one option's design in another. */
+var A3D_OPT={busy:''};
+/* the site's own objects: the property line, the neighbours, the terrain, the zoning envelope */
+function bimOpSite(o){return !!(bimIsProperty(o)||o.t==='terrain'||o.context||o.envelope);}
+function bimOpLive(){return {objs:A3D.objs,site:A3D.site,layers:A3D.layers,views:A3D.views,sheets:A3D.sheets,titleBlock:A3D.titleBlock};}
+/* an option's name: the one given, else its branch's */
+function bimOpName(b){var N=bimHist().names;return N&&typeof N['$'+b]==='string'?N['$'+b]:b==='main'?'Option A':b;}
+function bimOpList(){return bimHistBranches().map(function(b){return {branch:b.name,name:bimOpName(b.name),current:b.current,head:b.head,at:b.at};});}
+/* the options' numbers and pictures are worked out with another option's model in place for a moment; everything is put back, and the
+   results kept by the project's revision never see it: its revision is one no edit can have */
+var BIM_OP_SWAP=['objs','levels','grids','layers','types','site','bimModel','activeLevel','activeLayer','activeWallType','buildings','activeBuilding','roomScheme','classifications'],
+  BIM_OP_KEEP=['meshes','sel','sel2','selSet','selGrid','levelFilter','lastShadows','lastPolys'],A3D_OPT_REV=-1;
+function bimOpWith(st,f){
+  var keep={},rev=A3D_REV,bad=A3D_BLD.bad;
+  BIM_OP_SWAP.concat(BIM_OP_KEEP).forEach(function(k){keep[k]=A3D[k];});
+  try{
+    setA3D_REV(--A3D_OPT_REV);
+    BIM_OP_SWAP.forEach(function(k){if(st[k]!==undefined&&(st[k]!==null||k==='bimModel'))A3D[k]=st[k];});
+    if(!st.bimModel)A3D.bimModel=null;
+    A3D.meshes={};A3D.sel=null;A3D.sel2=null;A3D.selSet=[];A3D.selGrid=null;A3D.levelFilter=false;
+    A3D_BLD.bad=A3D.bimModel;   /* a building not measured yet is not measured from here */
+    return f();
+  }finally{
+    for(var k in keep)if(keep.hasOwnProperty(k))A3D[k]=keep[k];
+    A3D_BLD.bad=bad;setA3D_REV(rev);
+  }
+}
+/* whether the option on screen is more than its last version on today's site */
+function bimOpChanged(){
+  var c=bimHistHead(),st,S,W,k;
+  if(!c)return true;
+  if(!bimHistDirty())return false;
+  st=bimHistStateOf(c);
+  if(!st)return true;
+  S=bimHistMap(bimHistTreeOf(bimOpCarry(st,bimOpLive(),bimOpSite)).tree);
+  W=bimHistMap(bimHistTreeOf(JSON.parse(bimSnapshotState())).tree);
+  for(k in W)if(k!=='#meta'&&W[k]!==S[k])return true;
+  for(k in S)if(k!=='#meta'&&!W.hasOwnProperty(k))return true;
+  return false;
+}
+function bimOpKeep(msg){
+  var r;
+  if(!bimOpChanged())return true;
+  r=bimHistCommit(msg);
+  return !r.error||!!bimHistHead();
+}
+/* one at a time, with what was drawn in BIM applied and the building measured first: a promise of f's, or {error} */
+function bimOpDo(what,f){
+  if(A3D_OPT.busy||A3D_MB.busy||A3D_DST.busy){a3dToast('Wait for what is running to finish first');return Promise.resolve({error:'busy'});}
+  A3D_OPT.busy=what;
+  return bimMbSettle().then(function(){return bimBldWait();}).then(f).then(function(r){A3D_OPT.busy='';return r;},function(e){
+    A3D_OPT.busy='';console.warn('[BIM] '+what,e);
+    a3dToast(what+': '+(e&&e.message?e.message:'it could not be done, see the console'));return {error:'failed'};
+  });
+}
+function bimOpShown(){A3D.selSet=[];refreshProps();paint();saveSoon();}
+/* a new option from the design on screen (kind 'copy') or with only the site on it ('empty') */
+function bimOpNew(kind,name){
+  return bimOpDo('New option',function(){
+    var H=bimHist(),names=[],from=bimOpName(H.branch),k,n,r,st;
+    for(k in H.branches)if(H.branches.hasOwnProperty(k))names.push(k,bimOpName(k));
+    n=String(name||'').replace(/\s+/g,' ').replace(/^ | $/g,'')||bimOpNext(names);
+    if(names.some(function(x){return x.toLowerCase()===n.toLowerCase();})){a3dToast('There is an option "'+n+'" already');return {error:'name'};}
+    if(!bimOpKeep('Kept on making '+n)){a3dToast('New option: the design on screen could not be kept');return {error:'keep'};}
+    pushUndo();
+    r=bimHistBranchNew(n);
+    if(r.error){a3dToast(r.error);return r;}
+    if(kind==='empty'){
+      st=JSON.parse(bimSnapshotState());
+      st.objs=st.objs.filter(bimOpSite);st.bimModel=null;st.grids=[];
+      if(st.site)delete st.site.design;
+      delete st.opt;
+      bimRestoreState(JSON.stringify(st));
+    }
+    bimOpShown();
+    a3dToast(n+': '+(kind==='empty'?'an empty site':'a copy of '+from)+'. '+from+' is kept');
+    return {branch:n,name:n};
+  });
+}
+/* another option on screen; the one there is kept first */
+function bimOpOpen(b){
+  var H=bimHist();
+  if(!H.branches.hasOwnProperty(b))return Promise.resolve({error:'There is no option "'+b+'"'});
+  if(b===H.branch)return Promise.resolve({branch:b,same:true});
+  return bimOpDo('Open an option',function(){
+    var r;
+    if(!bimOpKeep('Kept on opening '+bimOpName(b))){a3dToast('The design on screen could not be kept, so nothing was opened');return {error:'keep'};}
+    r=bimHistSwitch(b,true);
+    a3dToast(r.error||bimOpName(b)+' is on screen');
+    return r.error?r:{branch:b,name:bimOpName(b)};
+  });
+}
+function bimOpRename(b,name){
+  var H=bimHist(),n=String(name||'').replace(/\s+/g,' ').replace(/^ | $/g,'').slice(0,40);
+  if(!n||!H.branches.hasOwnProperty(b))return {error:'An option needs a name'};
+  if(bimOpList().some(function(o){return o.branch!==b&&(o.name.toLowerCase()===n.toLowerCase()||o.branch.toLowerCase()===n.toLowerCase());}))return {error:'There is an option "'+n+'" already'};
+  if(!H.names)H.names={};
+  if(n===(b==='main'?'Option A':b))delete H.names['$'+b];else H.names['$'+b]=n;
+  saveSoon();refreshProps();
+  return {branch:b,name:n};
+}
+/* the option on screen deleted, after asking: another opens in its place. Its versions stay in the history */
+function bimOpDelete(){
+  var L=bimOpList(),me=L.filter(function(o){return o.current;})[0],next=L.filter(function(o){return !o.current;})[0];
+  if(!me||!next){a3dToast('This is the only option');return Promise.resolve({error:'only'});}
+  return new Promise(function(res){
+    bimFileAsk('Delete "'+me.name+'"?',next.name+' opens in its place. Undo brings it back, and its versions stay in the project\'s history.',
+      [{k:'yes',label:'Delete it',pri:true},{k:'cancel',label:'Cancel'}],res);
+  }).then(function(k){
+    if(k!=='yes')return {cancel:true};
+    return bimOpOpen(next.branch).then(function(r){
+      if(r.error)return r;
+      r=bimHistBranchDelete(me.branch);
+      if(!r.error)a3dToast('"'+me.name+'" deleted. '+next.name+' is on screen');
+      refreshProps();
+      return r;
+    });
+  });
+}
+/* what an undo state says of its option, and that option back on screen with it (bimSnapshotState, bimRestoreState) */
+function bimOpMark(){var H=A3D.history;return H&&H.branches&&H.branch?{b:H.branch,h:H.branches[H.branch]||null}:null;}
+function bimOpBack(m){
+  var H=bimHist();
+  if(!m||typeof m.b!=='string'||m.b===H.branch)return false;
+  if(!H.branches.hasOwnProperty(m.b)){if(!m.h||!bimHistCommitById(m.h))return false;H.branches[m.b]=m.h;}   /* deleted since */
+  H.branch=m.b;H.head=H.branches[m.b];
+  return true;
+}
 
 
   /* ================= __acad3dV216: Hub H4, share and sync through GitHub, the pure part =================
@@ -82290,11 +82500,11 @@ function bimDvSun(date,time){
   return bimSunCalc(st.lat,st.lon,bimSunTzAt(st,date,time),date,time);
 }
 /* ---- the pictures of each figure: [{id, cap, url, w, h, k: pixels a metre, or 0, sub, north}] ---- */
-function bimDvAxo(w,h){
-  var b=bimDvBox(),v=bimDfViews(b)[0],a,f;
+function bimDvAxo(w,h,box,id){   /* box, id: another frame and its name (design-options.js) */
+  var b=box||bimDvBox(),v=bimDfViews(b)[0],a,f;
   if(!v)return [];
   a=bimDvAim(v.eye,v.at);f=bimDvFit(a.yaw,a.pitch,b,w,h);
-  return [{id:'axo',cap:'From the south-east',w:w,h:h,k:0,url:bimDvPicture({id:'axo|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvUsageCol,sig:'use'},w,h)}];
+  return [{id:'axo',cap:'From the south-east',w:w,h:h,k:0,url:bimDvPicture({id:(id||'axo')+'|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvUsageCol,sig:'use'},w,h)}];
 }
 var BIM_DV_SIDES=[['South',0],['East',Math.PI/2],['North',Math.PI],['West',-Math.PI/2]];
 function bimDvElev(w,h){
@@ -82359,15 +82569,124 @@ function bimDvShadow(w){
       url:up?bimDvPicture({id:'shadow-'+i+'|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvPlain,sun:q.sun,sig:'sh'+S.date+q.t+[q.sun.elevation,q.sun.azimuth].map(function(v){return v.toFixed(3);}).join()},w,h):''};
   });
 }
-/* design-boards.js -- V367 C-12 (docs/work-orders/v367/SPEC.md): the seven figures of the design, as the boards draw them. Each
+/* design-options.js -- V369 C-12 and C-13 (docs/work-orders/v369/SPEC.md): the options beside each other, as a figure for the boards and
+   as a panel. An option that is not on screen is read from its last version, on the site there is now, without opening it. Its numbers
+   and picture are kept until that version, the site or the frame the pictures share changes. No option is called the best. */
+var A3D_OPC={facts:{},pics:{},site:null,ms:0};
+/* the site's fingerprint, worked out once for each state of the project */
+function bimOcSiteKey(){
+  var S=A3D_OPC.site,s={},k;
+  if(S&&S.rev===A3D_REV&&S.objs===A3D.objs)return S.key;
+  for(k in A3D.site||{})if(k!=='design')s[k]=A3D.site[k];
+  A3D_OPC.site={rev:A3D_REV,objs:A3D.objs,key:bimHash(JSON.stringify([s,A3D.objs.filter(bimOpSite),A3D.layers]))};
+  return A3D_OPC.site.key;
+}
+function bimOcFacts(){
+  var d=bimDvFacts(),e=bimDesignRec('solar');
+  return {box:bimDvBox(),f:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,storeys:d.storeys,height:d.height,heightMax:d.heightMax,
+    cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,solar:e?e.r.roofKwh/1000:null,solarOld:!!(e&&e.why)}};
+}
+/* one frame for every picture, so the options are seen at one size: their blocks together, out to the next 5 m */
+function bimOcFrame(L){
+  var b=null;
+  L.forEach(function(o){
+    var q=o.box;
+    if(!q)return;
+    if(!b)b={x0:q.x0,x1:q.x1,y0:q.y0,y1:q.y1,z0:q.z0,z1:q.z1};
+    ['x','y','z'].forEach(function(a){b[a+'0']=Math.min(b[a+'0'],q[a+'0']);b[a+'1']=Math.max(b[a+'1'],q[a+'1']);});
+  });
+  if(b)['x','y','z'].forEach(function(a){b[a+'0']=Math.floor(b[a+'0']/5)*5;b[a+'1']=Math.ceil(b[a+'1']/5)*5;});
+  return b;
+}
+/* every option: [{branch, name, current, f, box, pic}]. w, h: the picture's size, or 0 for the numbers alone */
+function bimOcAll(w,h){
+  var site=bimOcSiteKey(),F=A3D_OPC.facts,P=A3D_OPC.pics,t=Date.now(),L,b,used={};
+  L=bimOpList().map(function(o){
+    var k=o.head+'|'+site,r=o.current?bimOcFacts():F[k],st=null;
+    function state(){var c;if(!st){c=o.head?bimHistCommitById(o.head):null;c=c?bimHistStateOf(c):null;st=c?bimOpCarry(c,bimOpLive(),bimOpSite):null;}return st;}
+    if(!r){r=state()?bimOpWith(state(),bimOcFacts):{f:null,box:null};}
+    if(!o.current)used[k]=r;
+    return {branch:o.branch,name:o.name,current:o.current,key:k,f:r.f,box:r.box,pic:'',state:state};
+  });
+  A3D_OPC.facts=used;   /* only what this comparison used */
+  b=w?bimOcFrame(L):null;
+  if(b)L.forEach(function(o){
+    var k=[o.branch,o.current?'live'+A3D_REV:o.key,w,h,JSON.stringify(b)].join('|'),K=P[o.branch+'|'+w];
+    function draw(){var p=bimDvAxo(w,h,b,'op|'+o.branch);return p.length?p[0].url:'';}
+    if(!o.box)return;
+    if(K&&K.k===k){o.pic=K.url;return;}
+    if(A3D_DVP.left===0){A3D_DVP.waits=true;return;}
+    o.pic=o.current?draw():bimOpWith(o.state(),draw);
+    if(o.pic)P[o.branch+'|'+w]={k:k,url:o.pic};
+  });
+  L.forEach(function(o){delete o.state;delete o.key;});
+  A3D_OPC.ms=Date.now()-t;
+  return L;
+}
+function bimOcVal(k,v){return bimLvGroup(bimDispNum(v,k==='far'?2:k==='height'||k==='cover'||k==='solar'?1:0));}
+/* the cards; open: with the button that opens each */
+function bimOcCards(L,w,h,open){
+  var R=bimOpRows(L);
+  return '<div class="a3d-opg">'+L.map(function(o,i){
+    return '<section class="a3d-opc'+(o.current?' cur':'')+'" aria-label="'+bimClbE(o.name)+'">'+
+      '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+bimClbE(o.name)+', from the south-east">'+(o.pic?'<image href="'+o.pic+'" width="'+w+'" height="'+h+'"/>':
+        '<rect width="'+w+'" height="'+h+'" fill="var(--page)"/><text class="dvx" x="'+w/2+'" y="'+h/2+'" text-anchor="middle">'+(o.box?'Could not be drawn':'Nothing drawn yet')+'</text>')+'</svg>'+
+      '<h4>'+bimClbE(o.name)+(o.current?' <span>on screen</span>':'')+'</h4><table><tbody>'+R.map(function(r){
+        var v=r.vals[i];
+        return '<tr'+(v.over?' class="over"':'')+'><th scope="row">'+r.label+'</th><td>'+(v.v===null?'\u2014':bimOcVal(r.k,v.v)+(r.unit?' '+r.unit:''))+
+          (v.over?'<small>over '+bimOcVal(r.k,r.max)+(r.unit?' '+r.unit:'')+'</small>':v.old&&v.v!==null?'<small>out of date</small>':'')+'</td></tr>';
+      }).join('')+'</tbody></table>'+(open?o.current?'<p>On screen now</p>':'<button type="button" class="a3d-btn" data-opopen="'+bimEsc(o.branch)+'">Open '+bimEsc(o.name)+'</button>':'')+'</section>';
+  }).join('')+'</div>';
+}
+function bimOcWhy(){return bimOpList().length>1?null:{hint:'There is one option. Make another: the option\'s name at the top, New option.',say:'Make another option',act:'options'};}
+function bimOcFig(){
+  var L=bimOcAll(440,320);
+  return {cls:['a3d-clb-dv'],title:'The options compared',dek:L.length+' options on one site; the pictures are at one scale, from the south-east',
+    body:bimOcCards(L,440,320,false),src:'the model: each option\'s last version, and the one on screen as it is'};
+}
+/* ---- the panel ---- */
+function bimOcClose(){
+  var d=document.getElementById('a3d-opcmp');
+  if(!d)return false;
+  document.removeEventListener('keydown',bimOcKey,true);
+  d.parentNode.removeChild(d);
+  if(A3D_OPC.from&&A3D_OPC.from.isConnected)A3D_OPC.from.focus();
+  return true;
+}
+function bimOcKey(ev){if(ev.key==='Escape'&&!document.getElementById('a3d-filedlg')){ev.preventDefault();ev.stopPropagation();bimOcClose();}}
+function bimOcOpen(){
+  var d,x;
+  if(bimOpList().length<2){a3dToast('There is one option: make another with New option');return false;}
+  bimOcClose();
+  A3D_OPC.from=document.activeElement;
+  d=document.createElement('div');d.id='a3d-opcmp';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Compare options');
+  d.innerHTML='<div class="a3d-opbox a3d-clb"><header><h3>Compare options</h3><button type="button" class="a3d-btn" data-opopen="">Close</button></header><div class="a3d-opin"><p>Drawing the options ...</p></div></div>';
+  d.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-opopen]');
+    if(ev.target===d||b)bimOcClose();
+    if(b&&b.getAttribute('data-opopen'))bimOpOpen(b.getAttribute('data-opopen'));
+  });
+  document.body.appendChild(d);
+  document.addEventListener('keydown',bimOcKey,true);
+  x=d.querySelector('button');x.focus();
+  setTimeout(function(){   /* the panel is seen before the pictures are drawn */
+    var q=d.querySelector('.a3d-opin');
+    if(!d.isConnected)return;
+    try{q.innerHTML=bimOcCards(bimOcAll(440,320),440,320,true);}
+    catch(e){console.warn('[BIM] The options could not be compared',e);q.innerHTML='<p>The options could not be compared: see the console.</p>';}
+  },30);
+  return true;
+}
+/* design-boards.js -- V367 C-12 (docs/work-orders/v367/SPEC.md): the eight figures of the design, as the boards draw them. Each
    is one SVG, its pictures inside, so it sizes, prints and saves as the other figures do. */
 function bimDbFigs(){return [['mdl.kpis','','The design','Key numbers of the design'],['mdl.areas','','The design','Areas by usage'],
   ['mdl.stack','','The design','The storeys'],['mdl.axo','','The design','Axonometric, by usage'],
-  ['mdl.shadow','','The design','Shadows at three times'],['mdl.elev','','The design','Four elevations'],['mdl.street','','The design','Two street views']];}   /* a function: a project may be read before this file has run */
+  ['mdl.shadow','','The design','Shadows at three times'],['mdl.elev','','The design','Four elevations'],['mdl.street','','The design','Two street views'],['mdl.options','','The design','The options compared']];}   /* a function: a project may be read before this file has run */
 /* what a figure lacks: {hint: for its empty card, say and act: the button that gets it}, or null when it can be drawn. Draws nothing */
 function bimDbWhy(f){
   var none={hint:'Nothing is drawn yet: draw a mass, or make a building in BIM.',say:'Draw a mass or a building',act:''},m;
   if(f==='mdl.areas')return bimUsageSummary(null).total.GBA>0?null:{hint:'No usage yet: select the masses or the building, and choose a usage in Properties.',say:'Give the design a usage',act:'usage'};
+  if(f==='mdl.options')return bimOcWhy();   /* __acad3dV369 */
   if(f==='mdl.stack')return bimDvLevels().length?null:none;
   if(!bimDfViews(bimDvBox()).length)return none;
   if(f==='mdl.shadow'){
@@ -82482,6 +82801,7 @@ function bimDbFig(f,o,narrow){
   if(f==='mdl.axo')return bimDbAxo(!!narrow);
   if(f==='mdl.shadow')return bimDbShadow(!!narrow);
   if(f==='mdl.elev')return bimDbElev(!!narrow);
+  if(f==='mdl.options')return bimOcFig();
   return f==='mdl.street'?bimDbStreet(!!narrow,o):null;
 }
 /* design-present.js -- V367 C-14 (docs/work-orders/v367/SPEC.md): PRESENTDESIGN. One press makes the report of the design, or
@@ -82529,7 +82849,7 @@ function bimPrdWarm(){
   return new Promise(function(done){
     var n=0;
     function turn(){
-      var nar=bimPrdNarrow(),L=bimPrdFigs().filter(function(q){return /^mdl\.(axo|shadow|elev|street)$/.test(q.F.f);});
+      var nar=bimPrdNarrow(),L=bimPrdFigs().filter(function(q){return /^mdl\.(axo|shadow|elev|street|options)$/.test(q.F.f);});
       A3D_DVP.left=1;A3D_DVP.waits=false;
       try{L.forEach(function(q){bimDbFig(q.F.f,q.F.o||null,nar);});}
       catch(e){console.warn('[BIM] The report\'s pictures could not be drawn ahead',e);A3D_DVP.waits=false;}
@@ -82570,6 +82890,7 @@ function bimPrdGet(act){
   else if(act==='analyses')bimAnalyzeCommandTab();
   else if(act==='location')bimAnzAct('open:Location');
   else if(act==='usage')bimUsageCommand();
+  else if(act==='options')bimPbMenu();
   Promise.resolve(r).then(function(){bimPresPanelRefresh();},function(e){console.warn('[BIM] Present design',e);});
   return true;
 }
@@ -87910,8 +88231,9 @@ function bimPbW(t){
 function bimPbStepW(s){return bimPbW(s.name)+31;}   /* its dot, gaps and padding (path-bar.css) */
 function bimPbChipW(c){return bimPbW(bimPbChipText(c))+13;}
 /* the bar for W free px: the steps and the numbers that fit, or one chip */
+function bimPbOptW(t){return bimPbW(t)+29;}
 function bimPbHtml(F,W,narrow){
-  var S=bimPaSteps(F.p),need=10,done=0,next=null,C,t,h='';
+  var S=bimPaSteps(F.p),on=bimPbShort(bimOpName(bimHist().branch)),need=22+bimPbOptW(on),done=0,next=null,C,t,h='';
   S.forEach(function(s){need+=bimPbStepW(s);if(s.state==='done')done++;if(s.next)next=s;});
   if(narrow||W<need){
     t=next?'Next: '+next.name:'All done';
@@ -87925,7 +88247,7 @@ function bimPbHtml(F,W,narrow){
   C=bimPaChips(F.d,W-need-12,bimPbChipW);
   if(C.length)h='<button type="button" class="a3d-panums" data-pa="nums" aria-haspopup="dialog" aria-label="The design\'s numbers">'+C.map(function(c){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'>'+bimEsc(bimPbChipText(c))+'</span>';}).join('')+'</button>'+h;
-  return h;
+  return '<button type="button" class="a3d-pa opt" data-pa="options" aria-haspopup="dialog" title="Design options" aria-label="'+bimEsc(on)+': design options">'+bimEsc(on)+'</button>'+h;
 }
 function bimPbNumsHtml(F){
   var C=bimPaChips(F.d,1e9,function(){return 0;});
@@ -87948,9 +88270,20 @@ function bimPbStepHtml(s,F){
 }
 function bimPbCardHtml(k,F){
   var S=bimPaSteps(F.p);
-  return k==='nums'?bimPbNumsHtml(F):k==='all'?S.map(function(s){return bimPbStepHtml(s,F);}).join('')+bimPbNumsHtml(F):
+  return k==='options'?bimPbOptHtml(false):k==='nums'?bimPbNumsHtml(F):k==='all'?bimPbOptHtml(true)+S.map(function(s){return bimPbStepHtml(s,F);}).join('')+bimPbNumsHtml(F):
     S.filter(function(s){return s.id===k;}).map(function(s){return bimPbStepHtml(s,F);}).join('');
 }
+/* V369: the options; short, as part of the phone's card, one line that opens the rest */
+function bimPbShort(t){return t.length>18?t.slice(0,17)+'\u2026':t;}
+function bimPbOptHtml(short){
+  var L=bimOpList(),P=A3D_PA,h='<div class="a3d-opm">';
+  function b(act,t,cur){return '<button type="button" class="a3d-opi"'+(cur===undefined?'':' aria-current="'+!!cur+'"')+' data-paact="'+bimEsc(act)+'">'+(cur===undefined?'':'<i></i>')+bimEsc(t)+'</button>';}
+  if(short&&!P.more)return h+b('op:more',L.filter(function(o){return o.current;})[0].name+': design options',true)+'</div>';
+  h+=L.map(function(o){return b('op:open:'+o.branch,o.name,o.current);}).join('')+'<hr>';
+  if(P.more==='name')return h+'<form data-pbname="1"><input type="text" maxlength="40" aria-label="The option\'s name" value="'+bimEsc(bimOpName(bimHist().branch))+'"><button type="submit" class="a3d-btn a3d-btn-pri">Rename</button></form></div>';
+  return h+b('op:copy','New option: a copy of this one')+b('op:empty','New option: an empty site')+(L.length>1?b('op:compare','Compare options'):'')+b('op:rename','Rename this option')+(L.length>1?b('op:delete','Delete this option'):'')+'</div>';
+}
+function bimPbMenu(){bimPbDraw();bimPbOpen('options')||(A3D_PA.more='menu',bimPbOpen('all'));return true;}
 /* ---- live ---- */
 function bimPbDraw(){
   var row=document.getElementById('acad-doctabs'),sh=document.getElementById('acad-shell'),b,r,last,W,h,F,P=A3D_PA;
@@ -87970,7 +88303,7 @@ function bimPbDraw(){
   b.style.top=row.offsetTop+'px';b.style.height=row.offsetHeight+'px';
   if(h!==P.last){
     b.innerHTML=h;P.last=h;
-    if(P.open)bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
+    if(P.open&&P.more!=='name')bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
   }
   return true;
 }
@@ -87978,7 +88311,7 @@ function bimPbOpen(k){
   var P=A3D_PA,c=document.getElementById('a3d-pacard'),t=k&&document.querySelector('#a3d-path [data-pa="'+k+'"]'),r,w,had,fresh=P.open!==k;
   if(!t){
     if(!c)return false;
-    had=c.contains(document.activeElement);
+    P.more='';had=c.contains(document.activeElement);
     c.parentNode.removeChild(c);
     t=document.querySelector('#a3d-path [data-pa="'+P.open+'"]');P.open='';
     if(t){t.setAttribute('aria-expanded','false');if(had)t.focus();}
@@ -87987,6 +88320,12 @@ function bimPbOpen(k){
   if(!c){
     c=document.createElement('div');c.id='a3d-pacard';c.setAttribute('role','dialog');
     c.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-paact]');if(x)bimPbAct(x.getAttribute('data-paact'));});
+    c.addEventListener('submit',function(ev){
+      var r;
+      ev.preventDefault();r=bimOpRename(bimHist().branch,ev.target.querySelector('input').value);
+      if(r.error){a3dToast(r.error);return;}
+      P.more='';bimPbOpen('');bimPbDraw();
+    });
     document.body.appendChild(c);
   }
   P.open=k;
@@ -88002,7 +88341,19 @@ function bimPbOpen(k){
 }
 /* a card's button */
 function bimPbAct(a){
+  if(a==='op:more'||a==='op:rename'){
+    A3D_PA.more=a==='op:more'?'menu':'name';bimPbOpen(A3D_PA.open);
+    a=document.querySelector('#a3d-pacard input');if(a){a.focus();a.select();}
+    return true;
+  }
   bimPbOpen('');
+  if(a.indexOf('op:')===0){
+    if(a==='op:compare')bimOcOpen();
+    else if(a==='op:delete')bimOpDelete();
+    else if(a==='op:copy'||a==='op:empty')bimOpNew(a.slice(3));
+    else bimOpOpen(a.slice(8));
+    return true;
+  }
   if(a==='building'){bimShellSetTab('bimcraft');return true;}
   if(bimViewCur()!=='own')bimViewGo('own');
   if(a==='location')bimPrdGet('location');
@@ -90330,6 +90681,8 @@ function hubCraftToolRun(tab,tid){
     SUNHOURS:'sun hours sunlight shadow study daylight right to light overshadowing simulation',   /* __acad3dV143 */
     ANALYZEDESIGN:'analyse design study sun hours solar daylight run all forma massing building',   /* __acad3dV366 */
     PRESENTDESIGN:'present design report boards sheets slides shadow study elevations perspectives da pdf show client',   /* __acad3dV367 */
+    NEWOPTION:'new design option alternative scheme variant copy branch',   /* __acad3dV369 */
+    OPTIONS:'design options compare alternatives schemes variants side by side open rename delete',
     SOLAR:'solar radiation irradiance energy photovoltaic pv roof potential kwh sun simulation',
     RAINFLOW:'rain water flow runoff drainage ponding flooding watershed terrain simulation',
     SIMCLEAR:'clear simulation remove results',
@@ -92376,6 +92729,8 @@ function hubCraftToolRun(tab,tid){
     solar:function(){bimSolarCommand();},
     analyzedesign:function(){bimAnalyzeDesign();},               /* __acad3dV366 */
     presentdesign:function(){bimPresentDesign();},               /* __acad3dV367 */
+    newoption:function(){bimOpNew('copy');},                     /* __acad3dV369 */
+    options:function(){bimOcOpen()||bimPbMenu();},
     rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},
@@ -93907,8 +94262,10 @@ function bimSdkSnapshot(state, fields) {
     fill:bimRptFill,pdf:bimRptExportPdf,rpt:function(){return bimRptGet();},board:function(id){return bimBoardById(id);},html:function(id,n){return bimBoardHtmlFor(id,!!n);},pics:function(){return {drawn:A3D_DVP.drawn,ids:Object.keys(A3D_DVP.img)};}};
   window.__acad3dV368='the path always in view';
   window.__a3dBuildingText=function(){return A3D.bimModel?A3D.bimModel.ifc:'';};
+  window.__acad3dV369='design options';
+  window.__a3dOptions={list:bimOpList,make:bimOpNew,open:bimOpOpen,rename:bimOpRename,del:bimOpDelete,all:bimOcAll,compare:bimOcOpen,changed:bimOpChanged,ms:function(){return A3D_OPC.ms;}};
   window.__a3dPath={facts:bimPbFacts,draw:bimPbDraw,act:bimPbAct,state:function(){return {ms:A3D_PA.ms,open:A3D_PA.open,now:bimMbNow(),plain:bimMbPlain(A3D.bimModel)};},update:bimMbUpdate,back:bimMbUnmake,make:bimMbMake};
-  window.__a3dBimSel={push:bimSelPush,pull:bimSelPull,read:function(){var m=bimSelApi();return m?bimSelInBim(m):null;},
+  window.__a3dBimSel={get:function(){return {sel:A3D.sel,sel2:A3D.sel2,set:A3D.selSet};},push:bimSelPush,pull:bimSelPull,read:function(){var m=bimSelApi();return m?bimSelInBim(m):null;},
     objs:function(){return A3D.objs;},model:function(){return bimSelGuids(A3D.objs,A3D.selSet);},
     select:function(ids){A3D.selSet=ids.slice();A3D.sel=ids[0]||null;A3D.sel2=null;refreshTree();refreshProps();paint();}};
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */

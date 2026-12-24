@@ -17713,3 +17713,18 @@ Spec `docs/work-orders/v368`; research `docs/research/research-path-options.md`;
 - 40 storeys: the bar's facts take 1 to 4 ms after a change, 0.1 ms with none.
 - V351's check has three failures that V367's build has too (walls by thickness, the renamed row, our own walls). Not looked into here.
 - No full regression was run (Rule 1).
+
+## Phase 369 (V369) - Design options (2026-12-24)
+
+Spec `docs/work-orders/v369`; research `docs/research/research-path-options.md`; D5 to D8 as recommended.
+
+- **C-12 proved:** with another option read and pictured, the drawing on screen is the same pixel for pixel, also when drawn again; the
+  objects (the same ones, not copies), selection, changes not committed, numbers and undo steps are the same.
+- The podium and tower against a slab: 4020 and 5460 m2 GFA, 30 and 46 homes, 29.3 and 16.9 m. A limit set in B is read in A.
+- Four options of 40 storeys compare in under the 5 s asked for; with nothing changed the comparison takes 1 ms.
+- An option left with only the site changed gets no new version (`bimOpChanged`).
+- An undo state now has `opt`, the option it is of. Without it, Undo after opening B put A's design on B, and leaving B kept it there.
+- The History panel's own branch list opens a branch the same way, so it no longer refuses over changes not committed. The hook
+  `__a3dBranchSwitch` still does (V151's check, 56 of 56).
+- V146's check has three failures that V367's build has too: it counts 10 project parts, and V329 made them 11. Not changed here.
+- No full regression was run (Rule 1).

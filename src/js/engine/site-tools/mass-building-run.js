@@ -187,4 +187,4 @@ function bimMbPropsHtml(o){
   return bimPropGroup('Make Building',bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="makebuilding" title="Levels, outer walls and floors in BIM, with the same areas and usage">Make building</button>')+
     bimPropText('Makes','Levels, 200 mm outer walls, floors and flat roofs in BIM'));
 }
-export { bimMassToBuilding, bimMbCommand, bimMbPropsHtml, bimMbSettle, bimMbTargets };
+export { A3D_MB, bimMassToBuilding, bimMbCommand, bimMbPropsHtml, bimMbSettle, bimMbTargets };
