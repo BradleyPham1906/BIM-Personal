@@ -41,6 +41,13 @@ and a half turn and keeps them in this browser; the tracked hand keeps those len
 see-through with an outline, Solid, Fingertips or Hidden, and fades out when lost; left and right name the user's own
 hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253.
 
+2026-12-24: V364 and V365 written, one connected path from mass to building (`docs/research/research-mass-to-building.md`;
+plans in `docs/work-orders/v364/` and `v365/`). The owner: the apps do not feel connected, "Write the workflow spec". Found:
+the BIM building counts in no area (GBA, FAR, pro forma), selection is not shared, and nothing makes a building from a mass.
+Measured on BimCraft's shipped core, with no page: a podium and tower become 9 levels with 4400 of 4400 m² in 0.3 s; 40
+floors take 3 s in one change; a courtyard comes out wrong, so it is refused. No app code changed. Waiting for the owner's
+decisions D1 to D6. V363 is the field reports' number (its PR is open).
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

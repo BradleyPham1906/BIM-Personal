@@ -23,6 +23,16 @@ sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen d
 | v360 | Paths within a slope limit | WO-01 to WO-03 (3) | `v360/TASKS.md` | `v360/v360.test.mjs` |
 | v361 | Water quality volume and bioretention | WO-01 to WO-02 (2) | `v361/TASKS.md` | `v361/v361.test.mjs` |
 
+## Written, waiting for the owner's decisions (not for Cline yet)
+
+One connected path from mass to building (`docs/research/research-mass-to-building.md`; its part 6 has the decisions). When
+they are answered, Claude does each phase's C-00 and moves its row to the table above. V365 follows V364.
+
+| Phase | What | Tasks | Where | Tests |
+|---|---|---|---|---|
+| v364 | Connect the data: the building in GBA, GFA, NSA, FAR and the pro forma; one selection with BIM | WO-01 to WO-07 (7) | `v364/TASKS.md` | `v364/v364.test.mjs` |
+| v365 | Mass to building: levels, walls and floors from a mass in one step, its areas and usage kept | WO-01 to WO-06 (6) | `v365/TASKS.md` | `v365/v365.test.mjs` |
+
 ## Dropped and parked against BimCraft and the sister apps (the owner, 2026-11-29; 2026-12-08)
 
 `OVERLAP-BIMCRAFT.md` has the evidence. Dropped: BimCraft does it on the building, in the BIM mode (PR 140). Parked: partly done there, or to re-scope for the app's own side; out of Cline's way until the owner puts one back.
