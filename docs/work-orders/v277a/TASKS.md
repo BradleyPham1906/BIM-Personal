@@ -59,7 +59,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimQToM3`, `bimM3ToQ`
+## [x] WO-05 [Cline] `bimQToM3`, `bimM3ToQ`
 
 - **It must:** SPEC 5 WO-05: `bimQToM3(q)`: the row-major rotation matrix of a unit q (research `ref.mjs` `qToMat`). `bimM3ToQ(m)`: Shepperd's pivot: the largest of trace, m00, m11, m22 chooses the branch (as `matToQShepperd` in `docs/research/experiments/v277a-tensors/ref.mjs`); the result normalised and canonical (w >= 0).
 - **May use:** bimQNormalize, bimQCanon (WO-03).
@@ -69,7 +69,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimQExp`, `bimQLog`
+## [x] WO-06 [Cline] `bimQExp`, `bimQLog`
 
 - **It must:** SPEC 5 WO-06: `bimQExp(phi)`: the exponential map of a rotation vector phi (rad): theta = |phi|; [phi sin(theta/2)/theta, cos(theta/2)], and below theta = 1e-8 the series [phi (1/2 - theta^2/48), 1 - theta^2/8]. `bimQLog(q)`: its inverse on the canonical normalised q: with n = |(x, y, z)|, theta = 2 atan2(n, w), the vector (x, y, z) theta / n; below n = 1e-12 return 2 (x, y, z).
 - **May use:** bimQNormalize, bimQCanon (WO-03).
@@ -79,7 +79,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-07 [Cline] `bimQSlerp`
+## [x] WO-07 [Cline] `bimQSlerp`
 
 - **It must:** SPEC 5 WO-07: `bimQSlerp(a, b, t)`: Shoemake's slerp on the shorter arc (negate b when a . b < 0); when the dot is 0.9995 or more, the linear blend renormalised with `bimQNormalize`.
 - **May use:** bimQNormalize (WO-03).
@@ -89,7 +89,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-08 [Cline] `bimQIntegrate`
+## [x] WO-08 [Cline] `bimQIntegrate`
 
 - **It must:** SPEC 5 WO-08: `bimQIntegrate(q, w, dt)`: one step of orientation with the world-frame angular velocity w (rad/s): `bimQNormalize(bimQMul(bimQExp(w dt), q))`.
 - **May use:** bimQMul, bimQNormalize (WO-03), bimQExp (WO-06).
@@ -99,7 +99,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-09 [Cline] `bimEulerToQ`, `bimQToEuler`
+## [x] WO-09 [Cline] `bimEulerToQ`, `bimQToEuler`
 
 - **It must:** SPEC 5 WO-09: `bimEulerToQ(yaw, pitch, roll)`: about the displayed axes, R = Rz(yaw) Ry(pitch) Rx(roll) in the displayed frame; in the app's frame q = qa(+y, yaw) qa(-z, pitch) qa(+x, roll), qa = `bimQFromAxisAngle`. Positive yaw turns east toward north (counterclockwise from above; not a compass bearing). `bimQToEuler(q)`: {yaw, pitch, roll} from D = C^T R C with R = `bimQToM3(q)`, C = [1, 0, 0, 0, 0, 1, 0, -1, 0]: pitch = asin(clamp(-D[6])); when |D[6]| > 1 - 1e-12 (gimbal lock) roll = 0 and yaw = atan2(-D[1], D[4]); else yaw = atan2(D[3], D[0]), roll = atan2(D[7], D[8]).
 - **May use:** bimQMul (WO-03), bimQFromAxisAngle (WO-04), bimQToM3 (WO-05), bimM3Mul, bimM3T (WO-02).
@@ -109,7 +109,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-10 [Cline] `bimTrsToM4`, `bimM4MulPoint`
+## [x] WO-10 [Cline] `bimTrsToM4`, `bimM4MulPoint`
 
 - **It must:** SPEC 5 WO-10: `bimTrsToM4(t, q, s)`: the column-major 4x4 of translation t, unit rotation q and scale s (glTF's TRS: scale, then rotate, then translate): column j is the rotation's column j times s[j], the fourth column [t, 1]. `bimM4MulPoint(M, p)`: M [p, 1]; divided by w when w is neither 0 nor 1.
 - **May use:** bimQToM3 (WO-05).
@@ -119,7 +119,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-11 [Cline] Mandel and Voigt: `bimSymToMandel`, `bimMandelToSym`, `bimMandelToVoigt`, `bimMandelFromVoigt`
+## [x] WO-11 [Cline] Mandel and Voigt: `bimSymToMandel`, `bimMandelToSym`, `bimMandelToVoigt`, `bimMandelFromVoigt`
 
 - **It must:** SPEC 5 WO-11: Mandel and Voigt: `bimSymToMandel(m)` from a row-major symmetric 3x3: [m00, m11, m22, sqrt2 m12, sqrt2 m02, sqrt2 m01]; `bimMandelToSym(v)` back; `bimMandelToVoigt(v, kind)`: the shears divided by sqrt2 for kind 'stress', multiplied by sqrt2 for 'strain' (engineering shears, twice the tensor's); `bimMandelFromVoigt(v, kind)` the inverse.
 - **May use:** nothing.
@@ -129,7 +129,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-12 [Cline] `bimSymRotate`, `bimMandelRotM`
+## [x] WO-12 [Cline] `bimSymRotate`, `bimMandelRotM`
 
 - **It must:** SPEC 5 WO-12: `bimSymRotate(R, m)`: R m R^T (row-major 3x3). `bimMandelRotM(R)`: the 6x6 Q (rows) with Q[i][k] the i-th Mandel component of `bimSymRotate(R, bimMandelToSym(e_k))`, e_k the k-th unit 6-vector; Q is orthogonal.
 - **May use:** bimM3Mul, bimM3T (WO-02), bimSymToMandel, bimMandelToSym (WO-11).
@@ -139,7 +139,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-13 [Cline] `bimMandelRotate4`
+## [x] WO-13 [Cline] `bimMandelRotate4`
 
 - **It must:** SPEC 5 WO-13: `bimMandelRotate4(Q, C)`: Q C Q^T for 6x6 arrays of rows (a stiffness or compliance turned to new axes).
 - **May use:** nothing.
@@ -149,7 +149,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-14 [Cline] `bimSymInvariants`
+## [x] WO-14 [Cline] `bimSymInvariants`
 
 - **It must:** SPEC 5 WO-14: `bimSymInvariants(m)`: {I1: trace, I2: (I1^2 - tr(m m))/2, I3: det, J2: s:s/2 with s = m - I1/3 I, vonMises: sqrt(3 J2)}.
 - **May use:** bimM3Det (WO-02).
@@ -159,7 +159,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-15 [Cline] `bimSymEig3`
+## [x] WO-15 [Cline] `bimSymEig3`
 
 - **It must:** SPEC 5 WO-15: `bimSymEig3(m)`: the eigenvalues and unit eigenvectors of a symmetric 3x3 (row-major) by cyclic Jacobi rotations: {error: 'not a 3x3 matrix'} unless nine finite numbers; {error: 'not symmetric'} when |m_pq - m_qp| exceeds 1e-9 (|m_pq| + |m_qp|) for a pair; on a copy, sweep the pairs (0,1), (1,2), (0,2) until the sum of squares above the diagonal is 0 or at most 1e-30 times that of the diagonal (at most 50 sweeps), the rotation as `eigJacobi` in `ref.mjs`. Returns {values: ascending, vectors: vectors[r] the unit eigenvector of values[r]}. (V242's `bimEigJacobi` is the general n x n solver for K and M; this one is the fixed 3x3 for tensors.)
 - **May use:** nothing.
@@ -169,7 +169,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-16 [Cline] `bimIsoStiffness`
+## [x] WO-16 [Cline] `bimIsoStiffness`
 
 - **It must:** SPEC 5 WO-16: `bimIsoStiffness(E, nu)`: the isotropic 6x6 Mandel stiffness: {error: 'E must be positive and nu between -1 and 0.5'} unless E > 0 and -1 < nu < 0.5; lambda = E nu / ((1 + nu)(1 - 2 nu)), mu = E / (2 (1 + nu)); C[i][j] = lambda + (i = j ? 2 mu : 0) for i, j < 3; C[i][i] = 2 mu for i >= 3 (Mandel: 2 mu, where Voigt has mu); zeros elsewhere.
 - **May use:** nothing.
@@ -179,7 +179,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-17 [Cline] `bimOrthoCompliance`
+## [x] WO-17 [Cline] `bimOrthoCompliance`
 
 - **It must:** SPEC 5 WO-17: `bimOrthoCompliance(c)`: the orthotropic 6x6 Mandel compliance from c = {E1, E2, E3, G23, G13, G12, nu12, nu13, nu23} (nu_ij: strain in j over strain in i under stress in i): {error: '<name> must be positive'} for the first of E1, E2, E3, G23, G13, G12 that is not > 0; the normal block [[1/E1, -nu12/E1, -nu13/E1], [-nu12/E1, 1/E2, -nu23/E2], [-nu13/E1, -nu23/E2, 1/E3]] (the minor ratios by reciprocity, so it is symmetric); S33 = 1/(2 G23), S44 = 1/(2 G13), S55 = 1/(2 G12) at indices [3][3], [4][4], [5][5]; zeros elsewhere; {error: 'not positive definite'} when the normal block's smallest eigenvalue (`bimSymEig3`) is not > 0.
 - **May use:** bimSymEig3 (WO-15).
@@ -189,7 +189,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-18 [Cline] `bimWoodOrtho`
+## [x] WO-18 [Cline] `bimWoodOrtho`
 
 - **It must:** SPEC 5 WO-18: `bimWoodOrtho(EL, r)`: timber from the Wood Handbook (FPL-GTR-282, 2021, Tables 5-1 and 5-2), axes 1 L, 2 R, 3 T: {error: 'EL must be positive'}; {error: 'no ratios'}; {error: 'missing G_RT'} when r.GRT_EL is not > 0 (a dash in Table 5-1); else `bimOrthoCompliance({E1: EL, E2: EL r.ER_EL, E3: EL r.ET_EL, G23: EL r.GRT_EL, G13: EL r.GLT_EL, G12: EL r.GLR_EL, nu12: r.muLR, nu13: r.muLT, nu23: r.muRT})`.
 - **May use:** bimOrthoCompliance (WO-17).
@@ -199,7 +199,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-19 [Cline] `bimInv6`
+## [x] WO-19 [Cline] `bimInv6`
 
 - **It must:** SPEC 5 WO-19: `bimInv6(A)`: the inverse of a 6x6 (array of rows) by Gauss-Jordan with partial pivoting: {error: 'not 6x6'}; {error: 'singular'} when a pivot's magnitude is not above 1e-300.
 - **May use:** nothing.
