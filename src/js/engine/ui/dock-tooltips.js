@@ -53,6 +53,7 @@ import {
 import { fitScene } from './tool-palette.js';
 import { bimExitSection, bimFlipSection, startSectionTool } from '../views/section-tool.js';
 import { bimFldOpen } from '../site/field-panel.js';
+import { frPanelOpen } from '../field/fr-panel.js';
 import { bimDrnOpen } from '../site/drone-panel.js';
 import { openSaveAsFamilyDlg } from '../assets/scale-assets.js';
 import { bimActivateView, bimSaveCurrentView } from '../views/saved-views.js';
@@ -232,6 +233,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:bubbles'){bimPgOpen();return;}                    /* __acad3dV234 */                     /* __acad3dV221 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
+    if(act==='bim:fieldreport'){frPanelOpen();return;}   /* __acad3dV363 */
     if(act==='bim:facade'){bimFacOpen();return;}   /* __acad3dV192 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */

@@ -302,7 +302,8 @@ input; V350's workflow panel and `mailto:` summary; the project file's envelope.
     Screen app, so it offers to send or export them first); no camera overlay (augmented reality) in V363, since iPad
     Safari has no WebXR. *Recommended.*
 
-Answers: (to be recorded here when given)
+Answers: the owner, 2026-12-24, "As recommended": D1 to D11 all as recommended, and the phase built by Claude
+(`docs/work-orders/v363/`).
 
 ## 12. References
 

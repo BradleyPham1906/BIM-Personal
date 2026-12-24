@@ -21,7 +21,8 @@ test('a file\'s kind: by its name, and for JSON by what it starts with', () => {
 test('a file one app owns goes there; a shared one lists every app that reads it, the last choice first', () => {
   assert.deepStrictEqual(E.bimRouteTargets('project'), ['project']);
   assert.deepStrictEqual(E.bimRouteTargets('detailcraft'), ['detail']);
-  assert.deepStrictEqual(E.bimRouteTargets('bcf'), ['markup']);
+  assert.deepStrictEqual(E.bimRouteTargets('bcf'), ['markup', 'field'], 'V363: Markup and the Field report both read BCF');
+  assert.deepStrictEqual(E.bimRouteTargets('bcfzip', 'field'), ['field', 'markup']);
   assert.deepStrictEqual(E.bimRouteTargets('dwg'), ['app', 'civil', 'cad', 'takeoff', 'model']);
   assert.deepStrictEqual(E.bimRouteTargets('dwg', 'cad'), ['cad', 'app', 'civil', 'takeoff', 'model']);
   assert.deepStrictEqual(E.bimRouteTargets('pdf'), ['civil', 'takeoff', 'markup']);

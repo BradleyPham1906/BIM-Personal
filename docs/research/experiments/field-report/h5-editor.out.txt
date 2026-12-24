@@ -1,0 +1,5 @@
+edits: C1 renamed, B2 removed (1), analysis settings written again; saved 8689 bytes
+before 13 members, after 12; GlobalIds kept 12 (every one but B2: true)
+C1 after: {"id":132,"name":"Column C1 (checked on site)"} (same GlobalId 1Fr3630000000000000008, express id 132 -> 132)
+express ids that changed: 0
+settings read back: live loads 5 (was 4 + 1), the new one on 1Fr3630000000000000008

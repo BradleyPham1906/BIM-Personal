@@ -87,6 +87,7 @@
     ['BUBBLES',['BUBBLEDIAGRAM','ADJACENCY','PROGRAMME','PROGRAM'],'bubbles','The programme as a bubble diagram, its adjacency matrix and links suggested from parameters; CSV in, SVG out'],   /* __acad3dV234 */
     ['WIND',['WINDFLOW','WINDLBM','CFD'],'wind','Wind around the buildings, qualitative: BimCraft\'s lattice Boltzmann solver, a speed plane at 1.5 m over the plan'],   /* __acad3dV221 */
     ['FACADE',['FACADEPHOTO','RECTIFY','PHOTOWALL'],'facade','Your photo rectified onto a wall of the selection: matching points clicked on both, its error from check points'],   /* __acad3dV192 */
+    ['FIELDREPORT',['FREPORT','DAILYREPORT','PUNCHLIST','SITEISSUES'],'fieldreport','Field report: items pinned to the model with photos and comments, the daily report, the structure on site, sent and received as a BCF file'],   /* __acad3dV363 */
     ['FIELD',['FIELDWORK','BEARINGS','RESECT','FIELDSTEPS'],'field','Field: where you stand from compass bearings to points of the model, and the field\'s steps in order, with photos'],   /* __acad3dV224 */
     ['HANDS',['HANDTRACK','HANDTRACKING','CAMERAHANDS'],'hands','Your hands from the camera as an input: pinch to click and drag, two hands to move, turn and scale the view; again to stop'],   /* __acad3dV276 */
     ['MERGE',['MERGEBRANCH'],'merge','Merge another branch into this one, element by element, with conflicts shown side by side'],

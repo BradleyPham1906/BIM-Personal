@@ -112,6 +112,7 @@ import { bimDocsClose } from '../assets/templates.js';
 import { openSheetDlg } from '../views/spreadsheet.js';
 import { bimToggleAreaPlan, bimToggleSun } from '../site/shadows.js';
 import { bimFldCommand } from '../site/field-panel.js';
+import { frCommand } from '../field/fr-panel.js';
 import { openSaveBlockDlg } from '../assets/blocks.js';
 import { bimAttedit, openAttdefDlg } from '../assets/block-attribs.js';
 import { openBcloseDlg, openBeditDlg } from '../assets/block-editor.js';
@@ -186,6 +187,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
     field:function(){bimFldCommand();},   /* __acad3dV224 */
+    fieldreport:function(){frCommand();},   /* __acad3dV363 */
     facade:function(){bimFacCommand();},   /* __acad3dV192 */
     wind:function(){bimWindCommand();},
     bubbles:function(){bimPgCommand();},   /* __acad3dV234 */   /* __acad3dV221 */

@@ -8,6 +8,7 @@ import { fitScene } from '../ui/tool-palette.js';
 import { bimProjectRecord } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimDocsOpenData } from '../assets/templates.js';
+import { frImagesForFile } from '../field/fr-panel.js';
 import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
 
   // ---- __acad3dV14: Project file save/load. Builds on bimSnapshotState/bimRestoreState (the
@@ -22,6 +23,8 @@ import { bimBimgForFile, bimBimgFromFile } from '../sheets/board-images.js';
     var env={app:'acad3d-project',formatVersion:2,savedAt:new Date().toISOString(),appVersion:BIM_APP_VERSION.v,
       data:bimProjectRecord()},im=bimBimgForFile();
     if(im)env.imgs=im;   /* __acad3dV174a: the boards' images, each once by its hash; an older version leaves the field */
+    var fi=frImagesForFile(),fh;   /* __acad3dV363: the field report's photos and snapshots, in the same field */
+    if(fi){env.imgs=env.imgs||{};for(fh in fi)if(fi.hasOwnProperty(fh))env.imgs[fh]=fi[fh];}
     var cd=bimCraftDocsForFile();
     if(cd)env.crafts=cd;   /* __acad3dV345: the sister apps' documents, each once by its hash */
     var hd=bimHcForFile();
