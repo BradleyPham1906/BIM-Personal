@@ -18,7 +18,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimFacSolve(A, b)`
+## [x] WO-01 [Cline] `bimFacSolve(A, b)`
 
 - **It must:** SPEC 5 WO-01: x with A x = b by Gaussian elimination with partial pivoting on a copy; null when a pivot is under 1e-14.
 - **May use:** nothing.
@@ -28,7 +28,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimFacNorm(pts)`
+## [x] WO-02 [Cline] `bimFacNorm(pts)`
 
 - **It must:** SPEC 5 WO-02: Hartley's normalising matrix [[s, 0, -s cx], [0, s, -s cy], [0, 0, 1]]: c the centroid, s = sqrt(2) / the mean distance from it (1 when that is under 1e-15).
 - **May use:** nothing.
@@ -38,7 +38,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimFacMul(A, B)`
+## [x] WO-03 [Cline] `bimFacMul(A, B)`
 
 - **It must:** SPEC 5 WO-03: the 3x3 product.
 - **May use:** nothing.
@@ -48,7 +48,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimFacApply(H, p)`
+## [x] WO-04 [Cline] `bimFacApply(H, p)`
 
 - **It must:** SPEC 5 WO-04: [(h00 x + h01 y + h02)/w, (h10 x + h11 y + h12)/w], w = h20 x + h21 y + h22.
 - **May use:** nothing.
@@ -58,7 +58,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimFacHomography(src, dst)`
+## [x] WO-05 [Cline] `bimFacHomography(src, dst)`
 
 - **It must:** SPEC 5 WO-05: null unless 4 or more pairs of equal count. Normalise both sets (WO-02), build the two rows per pair of the DLT with h22 = 1 ([x, y, 1, 0, 0, 0, -x u, -y u | u] and [0, 0, 0, x, y, 1, -x v, -y v | v]), solve the normal equations (A^T A) h = A^T b (WO-01), then H = Td^-1 Hn Ts and divide by H[2][2]. null when the solve fails.
 - **May use:** bimFacSolve, bimFacNorm, bimFacMul, bimFacApply (WO-01 to WO-04).
@@ -68,7 +68,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimFacError(H, src, dst)`
+## [x] WO-06 [Cline] `bimFacError(H, src, dst)`
 
 - **It must:** SPEC 5 WO-06: {rms, max} of the distances between H(src[i]) and dst[i]; {rms: 0, max: 0} for none.
 - **May use:** bimFacApply (WO-04).
