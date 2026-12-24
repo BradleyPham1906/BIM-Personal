@@ -1,7 +1,7 @@
 # V364 spec: connect the data
 
-Research: `docs/research/research-mass-to-building.md` (decisions D1 to D3 in its part 6: **waiting for the owner**; written
-here as recommended). Implementation target: local `main`. Written by Claude, 2026-12-24.
+Research: `docs/research/research-mass-to-building.md` (decisions D1 to D3 in its part 6; the owner, 2026-12-24:
+"Go as recommended"). Implementation target: local `main`. Written by Claude, 2026-12-24.
 
 ## 1. What it does for the user
 

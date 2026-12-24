@@ -1,0 +1,3 @@
+interface made with the smallest base: current properties selection select setVisible onChange read rooms write levels roomPlans walls triangles buildings
+set and read back: {"before":[],"asked":"3bb6Xoydz179JpRYcr31QX","id":110,"sel":[110],"back":["3bb6Xoydz179JpRYcr31QX"],"two":2,"cleared":0,"unknown":null,"ms":5} RIGHT
+a click at 0.5 0.5 in its 3D view reads back: {"ids":[3552],"guids":["32B5hMcbD1weGrrZydtgSZ"]}

@@ -1,7 +1,7 @@
 # V364 work orders: connect the data
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-mass-to-building.md`.
-**Not started: waiting for the owner's decisions** (the note's part 6). Implementation target: local `main`. One task at a
+The owner's decisions: all as recommended (2026-12-24). Implementation target: local `main`. One task at a
 time, top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. Claude's C-00 comes first: it makes
 the files the `[Cline]` tasks write into.
 
@@ -22,7 +22,7 @@ Nothing calls these functions until Claude's C-10 to C-15. Scores are from `../R
 
 ---
 
-## [ ] C-00 [Claude] The files for WO-01 to WO-07
+## [x] C-00 [Claude] The files for WO-01 to WO-07
 
 - Make `src/js/engine/bim/building-areas.js` and `src/js/engine/hub/hub-select.js` with their header comments only, their lines in `src/index.html` (SPEC 2), then `npm run modules`
   and the build. Claude's: `src/index.html` is a protected path.
@@ -176,9 +176,10 @@ SPEC 4, C-13. `history/` is protected.
 
 ---
 
-## [ ] C-14 [Claude] Prove BimCraft's selection can be reached
+## [x] C-14 [Claude] Prove BimCraft's selection can be reached
 
-SPEC 4, C-14. Before any of C-15 is written. If it cannot: record it here, skip C-15, tell the owner.
+Done 2026-12-24, it can: `docs/research/experiments/v364-mass-building/e06-selection.mjs` (its result beside it). C-15 uses
+the same call: `ccAddons.loader.makeApi({onDeactivate, log, storage, t}, {id, manifest})`.
 
 ---
 

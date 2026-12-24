@@ -1,7 +1,7 @@
 # V365 spec: mass to building
 
-Research: `docs/research/research-mass-to-building.md` (decisions D4 to D6 in its part 6: **waiting for the owner**; written
-here as recommended). After V364. Implementation target: local `main`. Written by Claude, 2026-12-24.
+Research: `docs/research/research-mass-to-building.md` (decisions D4 to D6 in its part 6; the owner, 2026-12-24:
+"Go as recommended"). After V364. Implementation target: local `main`. Written by Claude, 2026-12-24.
 
 ## 1. What it does for the user
 

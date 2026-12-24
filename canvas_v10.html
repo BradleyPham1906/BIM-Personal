@@ -39609,6 +39609,11 @@ function bimGenStoreys(h, ftf) {
   }
 
 
+  /* ================= __acad3dV365: Mass to building, the pure part =================
+     docs/research/research-mass-to-building.md and docs/work-orders/v365/SPEC.md. A mass's floors as BimCraft's plan rings, wall centre lines, levels and the words shown. Each function is a work order,
+     added below as it is built; none uses another file's names. */
+
+
   /* ================= __acad3dV359: Parking-lot landscape, the pure part =================
      docs/research/research-adaptive-layout.md and docs/work-orders/v359/SPEC.md. Stall depth and width along the aisle by angle, trees required by an ordinance's rule, islands in a row, and the solver that adds islands until the trees fit. Each function is a work order,
      added below as it is built; none uses another file's names. */
@@ -48708,6 +48713,11 @@ function bimBldCommit(text,name,opts){
 }
 /* the building's text, as bytes for BimCraft, or null */
 function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode(A3D.bimModel.ifc):null;}
+
+
+  /* ================= __acad3dV364: The building's floor areas by usage, the pure part =================
+     docs/research/research-mass-to-building.md and docs/work-orders/v364/SPEC.md. BimCraft's level outlines as areas, the building's usage by level, the levels grouped by usage. Each function is a work order,
+     added below as it is built; none uses another file's names. */
   // ---- Unified import entry point ----
   function bimHandleImportFile(file){
     if(!file)return;
@@ -87199,6 +87209,11 @@ function hubEmit(ev,data){
   (A3D_HUB.on[ev]||[]).slice().forEach(function(fn){try{fn(data);}catch(e){console.warn('[BIM] Hub listener for '+ev,e);}});
   return (A3D_HUB.on[ev]||[]).length;
 }
+
+
+  /* ================= __acad3dV364: One selection, the pure part =================
+     docs/research/research-mass-to-building.md and docs/work-orders/v364/SPEC.md. The building's elements between the model's object ids and IFC GlobalIds. Each function is a work order,
+     added below as it is built; none uses another file's names. */
 /* hub-live.js -- V351 C-13: Takeoff and Detail follow the model while their frames are loaded, as a schedule follows it
    (the owner, 2026-12-09, D4 and D5: docs/research/research-model-sync.md). Every change to the model passes the bus
    (core/objects-save.js saveSoon: model.changed; bim/bim-model.js bimBldCommit: building.changed); each app's own sync

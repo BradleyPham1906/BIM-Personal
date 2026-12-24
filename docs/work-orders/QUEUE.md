@@ -7,9 +7,9 @@ Cline: `/ship-task` with no arguments takes the first open `[Cline]` task below.
 
 The owner's decisions (2026-11-14): for every phase below, all as its research recommends (each SPEC lists them;
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
-sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11; 353 to 361 adaptive layout, landscape and the plug-in path, the owner's eighteen decisions as recommended, 2026-12-12, `research-adaptive-layout.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
+sequence, 175c to 365 (364 and 365 one path from mass to building, the owner's six decisions, 2026-12-24; 228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11; 353 to 361 adaptive layout, landscape and the plug-in path, the owner's eighteen decisions as recommended, 2026-12-12, `research-adaptive-layout.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (51 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
+## Ready for Cline, in order (64 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
@@ -22,14 +22,6 @@ sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen d
 | v359 | Parking-lot landscape: stalls, trees, islands | WO-01 to WO-05 (5) | `v359/TASKS.md` | `v359/v359.test.mjs` |
 | v360 | Paths within a slope limit | WO-01 to WO-03 (3) | `v360/TASKS.md` | `v360/v360.test.mjs` |
 | v361 | Water quality volume and bioretention | WO-01 to WO-02 (2) | `v361/TASKS.md` | `v361/v361.test.mjs` |
-
-## Written, waiting for the owner's decisions (not for Cline yet)
-
-One connected path from mass to building (`docs/research/research-mass-to-building.md`; its part 6 has the decisions). When
-they are answered, Claude does each phase's C-00 and moves its row to the table above. V365 follows V364.
-
-| Phase | What | Tasks | Where | Tests |
-|---|---|---|---|---|
 | v364 | Connect the data: the building in GBA, GFA, NSA, FAR and the pro forma; one selection with BIM | WO-01 to WO-07 (7) | `v364/TASKS.md` | `v364/v364.test.mjs` |
 | v365 | Mass to building: levels, walls and floors from a mass in one step, its areas and usage kept | WO-01 to WO-06 (6) | `v365/TASKS.md` | `v365/v365.test.mjs` |
 

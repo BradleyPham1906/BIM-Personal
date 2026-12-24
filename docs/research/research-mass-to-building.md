@@ -6,7 +6,7 @@ the data) and `docs/work-orders/v365/` (mass to building).
 
 This is a short engineering note, not the twelve-part study of `research-protocol.md`: the method here is reading this
 repository's code and measuring BimCraft's core. No new outside source was read; what Giraffe does is in
-`research-giraffe.md`. No second reader has checked it. Nothing was run in a browser.
+`research-giraffe.md`. No second reader has checked it. Only e06 (selection) ran in a browser.
 
 ## 1. The question and the answer
 
@@ -52,13 +52,17 @@ Times are Node's; a phone will be slower and has not been measured.
 - An IFC made by another program has no BimCraft walls, so it may give no outline. Such a level measures 0 and the panel
   says it could not be measured, rather than guess.
 
-## 4. Selection (read, not yet proven)
+## 4. Selection (proven in Chromium, 2026-12-24, e06)
 
 BimCraft's add-on interface has `model.selection()`, `model.select(ids)` and `model.read(fn)` with a writer that finds an
-element by GlobalId (`addons/bimcraft-api.js`; `addons-wire.js` gives it the viewer). The frame's page carries the add-on
-host as `window.ccAddons`, whose `loader.makeApi(base, addon)` builds that interface. It announces model changes only
-(`changed('model')`), not selection, so the app reads the selection after a click or key in the frame. Whether the interface
-can be made from outside without installing an add-on is unproven: V364's C-14 tries it first, and says what to do if not.
+element by GlobalId (`addons/bimcraft-api.js`). The frame's page carries the add-on host as `window.ccAddons`, and its
+`loader.makeApi(base, addon)` builds that interface from outside, with a base of only `onDeactivate`, `log`, `storage` and `t`.
+No add-on is installed and no file of BimCraft's is changed.
+
+On its sample house: a wall asked for by GlobalId was selected and read back as the same GlobalId in 5 ms; two at once and
+none work; an unknown GlobalId gives null; a click in its 3D view was read back. It announces model changes only
+(`changed('model')`), not selection, so the app reads the selection after a click or key in the frame. e06 ran BimCraft's
+page in a plain frame, not yet inside the app's BIM mode; V364's browser check covers that.
 
 ## 5. Alternatives
 
@@ -70,7 +74,7 @@ can be made from outside without installing an add-on is unproven: V364's C-14 t
 
 ## 6. The owner's decisions
 
-Each has a recommendation; "as recommended" answers all.
+The owner, 2026-12-24: "Go as recommended", so all six stand as recommended.
 
 - **D1 (V364)** A building's GFA and NSA use its usage's ratios, as a mass's do, so the numbers do not jump when a mass
   becomes a building. The area measured inside the walls is shown beside them. *Recommended.* Or: use the measured area as NSA.

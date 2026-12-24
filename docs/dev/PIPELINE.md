@@ -45,8 +45,8 @@ hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`
 plans in `docs/work-orders/v364/` and `v365/`). The owner: the apps do not feel connected, "Write the workflow spec". Found:
 the BIM building counts in no area (GBA, FAR, pro forma), selection is not shared, and nothing makes a building from a mass.
 Measured on BimCraft's shipped core, with no page: a podium and tower become 9 levels with 4400 of 4400 m² in 0.3 s; 40
-floors take 3 s in one change; a courtyard comes out wrong, so it is refused. No app code changed. Waiting for the owner's
-decisions D1 to D6. V363 is the field reports' number (its PR is open).
+floors take 3 s in one change; a courtyard comes out wrong, so it is refused. No app code changed. The owner, 2026-12-24:
+"Go as recommended" (D1 to D6). Both phases' files are made, so Cline can start. V363 is the field reports' number (its PR is open).
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open

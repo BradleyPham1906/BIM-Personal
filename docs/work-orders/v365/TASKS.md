@@ -1,7 +1,7 @@
 # V365 work orders: mass to building
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-mass-to-building.md`.
-**Not started: waiting for the owner's decisions** (the note's part 6). Implementation target: local `main`. One task at a
+The owner's decisions: all as recommended (2026-12-24). Implementation target: local `main`. One task at a
 time, top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. Claude's C-00 comes first: it makes
 the file the `[Cline]` tasks write into.
 
@@ -21,9 +21,9 @@ Nothing calls these functions until Claude's C-10 and C-11. Scores are from `../
 
 ---
 
-## [ ] C-00 [Claude] The file for WO-01 to WO-06
+## [x] C-00 [Claude] The file for WO-01 to WO-06
 
-- After V364 is closed. Make `src/js/engine/site-tools/mass-building.js` with its header comment only, its line in `src/index.html` (SPEC 2), then
+- Done 2026-12-24 with V364's: WO-01 to WO-06 are pure and need nothing of V364; C-10 on does. Made `src/js/engine/site-tools/mass-building.js` with its header comment only, its line in `src/index.html` (SPEC 2), then
   `npm run modules` and the build. Claude's: `src/index.html` is a protected path.
 
 ---
