@@ -5,6 +5,7 @@ import { BIM_SCHEME_COLS } from '../bim/room-colour-fill.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_PROP_GROUPS_OPEN, bimDispNum, bimPropGroup, bimPropRow, bimPropText } from './palette.js';
 import { bimBldUseChange, bimBldUseDrop } from './building-usage.js';
+import { bimAnalyzeDesign } from '../analysis/design-study.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMbCommand, bimMbUnmake } from '../site-tools/mass-building-run.js';
@@ -209,6 +210,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     var a=bt.getAttribute('data-propusageact'),b=a.split(':'),id=b[1],j=parseInt(b[2],10);
     if(a==='uadd'){bimUsageAdd('Usage');a3dToast('Usage added: name it and set its ratios');return true;}
     if(a==='makebuilding'){bimMbCommand();return true;}   /* __acad3dV365 */
+    if(a==='analyzedesign'){bimAnalyzeDesign();return true;}   /* __acad3dV366 */
     if(b[0]==='unmake')return bimMbUnmake(id);
     if(b[0]==='open'){A3D_USAGE_OPEN=(A3D_USAGE_OPEN===id)?null:id;refreshProps();return true;}
     if(b[0]==='udel'){bimUsageRemove(id);return true;}

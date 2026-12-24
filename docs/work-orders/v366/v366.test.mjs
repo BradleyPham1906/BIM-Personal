@@ -85,7 +85,7 @@ test('WO-05 bimDbRoofs: the podium and the tower\'s top floor get a roof, no flo
 });
 test('WO-06 bimDbWindFit: a 24 m tower on a 39.4 m grid is refused, not blown through', () => {
   const f = fn('bimDbWindFit'), a = f(39.4, 124, 24), b = f(9.3, 29.3, 30), c = f(5, 29.3, 30);
-  assert.equal(a.ok, false); assert.equal(a.n, 0.6); assert.match(a.say, /0\.6 cells/); assert.match(a.say, /finer/);
+  assert.equal(a.ok, false); assert.equal(a.n, 0.6); assert.match(a.say, /0\.6 cells/); assert.match(a.say, /not run/);
   assert.equal(b.ok, true); assert.equal(b.n, 3.1); assert.match(b.say, /3\.1 cells/);
   assert.deepEqual(c, { ok: true, n: 5.8, say: '' }); assert.equal(f(0, 10, 10).ok, false); assert.equal(f(1, NaN, 10).ok, false);
 });

@@ -1,6 +1,6 @@
 # V366 spec: analyze the design, mass or building
 
-Research: `docs/research/research-analyze-present.md` (decisions D1 to D3 in its part 6, open). Implementation target: local
+Research: `docs/research/research-analyze-present.md` (decisions D1 to D3 in its part 6, all as recommended). Implementation target: local
 `main`. Written by Claude, 2026-12-24.
 
 ## 1. What it does for the user
@@ -59,7 +59,9 @@ ES5. Pure: a function never changes what it is given. WO-02 and WO-05 call WO-01
   - Each part whose outline is not (WO-01, 0.005) one of the next level's: `{level, part, h}`, its indices and its own height.
 - **WO-06** `bimDbWindFit(dx, H, across)`: whether a wind grid of dx metres can see a building H high and across wide.
   - `n`: the smaller of H and across over dx, rounded **down** to 1 decimal. Returns `{ok, n, say}`.
-  - n under 2: ok false, `'The building is too slim for this grid: 0.6 cells across, 2 at least. Choose a finer grid'`.
+  - n under 2: ok false, `'The building is too slim for the wind grid: 0.6
+  cells across, 2 at least. The study would miss it, so it is not run'` (there is no finer grid to choose: one that sees a 124 m
+  tower takes about 700 MB).
   - n under 4: ok true, `'A coarse grid: 3.1 cells across the building'`. Else ok true, `''`.
   - Any number not above 0: `{ok: false, n: 0, say: 'There is nothing to put in the wind'}`.
 

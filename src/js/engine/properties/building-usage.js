@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum, bimPropGroup, bimPropRow, bimPropText } from './palette.js';
+import { bimDesignPropsHtml } from '../analysis/design-study.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { A3D_BLD, bimBldLevels, bimBldValid } from '../bim/bim-model.js';
 import { bimBldUseGroups, bimBldUseSet } from '../bim/building-areas.js';
@@ -43,7 +44,7 @@ function bimBldUsageHtml(){
   }
   made=A3D.objs.filter(function(o){return !!o.made;});
   made.forEach(function(o){r+=bimPropRow('Made from',bimEsc(o.name)+' <button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>');});
-  return bimPropGroup('Building',r);
+  return bimPropGroup('Building',r+bimDesignPropsHtml());
 }
 /* the usage chosen: guid '' for the building, v 'as' to follow it. One undo step */
 function bimBldUseChange(guid,v){

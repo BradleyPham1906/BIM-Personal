@@ -1,7 +1,7 @@
 # V366 work orders: analyze the design, mass or building
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-analyze-present.md`.
-The owner's decisions: open; nothing is built before they are made. Implementation target: local `main`. One task at a time,
+The owner's decisions, 2026-12-24: all as recommended; Claude builds every task. Implementation target: local `main`. One task at a time,
 top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. Claude's C-00 comes first: it makes the
 file the `[Cline]` tasks write into. 
 
@@ -21,13 +21,13 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The file for WO-01 to WO-06
+## [x] C-00 [Claude] The file for WO-01 to WO-06
 
 - Make `src/js/engine/analysis/design-bodies.js` with its header comment only, its line in `src/index.html` (SPEC 2), then `npm run modules` and the build.
 
 ---
 
-## [ ] WO-01 [Cline] `bimDbSame(a, b, tol)`
+## [x] WO-01 [Cline] `bimDbSame(a, b, tol)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** say whether two outlines are one, from any first corner and either way round.
@@ -44,7 +44,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimDbBodies(levels)`
+## [x] WO-02 [Cline] `bimDbBodies(levels)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** join levels with the same outline into one closed body each.
@@ -61,7 +61,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimDbCut(mesh, size, max)`
+## [x] WO-03 [Cline] `bimDbCut(mesh, size, max)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** cut a mesh into triangles with no edge over size, the area kept and each one's face known.
@@ -78,7 +78,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-04 [Cline] `bimDbOpen(cells, bodies, own)`
+## [x] WO-04 [Cline] `bimDbOpen(cells, bodies, own)`
 
 - **Implement:** SPEC 4 WO-04 in full.
 - **It must:** say which cells the weather reaches.
@@ -95,7 +95,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-05 [Cline] `bimDbRoofs(levels)`
+## [x] WO-05 [Cline] `bimDbRoofs(levels)`
 
 - **Implement:** SPEC 4 WO-05 in full.
 - **It must:** list the parts with no equal outline on the level above, with their height.
@@ -112,7 +112,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-06 [Cline] `bimDbWindFit(dx, H, across)`
+## [x] WO-06 [Cline] `bimDbWindFit(dx, H, across)`
 
 - **Implement:** SPEC 4 WO-06 in full.
 - **It must:** refuse a wind grid that cannot see the building, and warn of a coarse one.
@@ -129,54 +129,54 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-10 [Claude] The outlines kept
+## [x] C-10 [Claude] The outlines kept
 
 - SPEC C-10. A unit test on BimCraft's core: the podium and tower's rings, and a project saved without them.
 
 ---
 
-## [ ] C-11 [Claude] One list of what is studied
+## [x] C-11 [Claude] One list of what is studied
 
 - SPEC C-11. Unit test: masses and building give the same facade, roof and shadow area; hidden layers stay out.
 
 ---
 
-## [ ] C-12 [Claude] Solar on cells, the kept result, Analyze design
+## [x] C-12 [Claude] Solar on cells, the kept result, Analyze design
 
 - SPEC C-12. Unit test: 2614 m², 1200 m² within 1 %, the board's number once and out of date after a change.
 
 ---
 
-## [ ] C-13 [Claude] Ladybug on the same cells
+## [x] C-13 [Claude] Ladybug on the same cells
 
 - SPEC C-13. Time it first and write the times in the note, part 7.
 
 ---
 
-## [ ] C-14 [Claude] Wind on the bodies
+## [x] C-14 [Claude] Wind on the bodies
 
 - SPEC C-14. Unit test: an L is not filled in; the 40-storey tower is refused with its reason.
 
 ---
 
-## [ ] C-15 [Claude] The roof
+## [x] C-15 [Claude] The roof
 
 - SPEC C-15. Unit test on BimCraft's core: every level's area unchanged, the slab's top at 29.3 m.
 
 ---
 
-## [ ] C-16 [Claude] Colour by usage
+## [x] C-16 [Claude] Colour by usage
 
 - SPEC C-16. Unit test: a part on a Retail level is Retail.
 
 ---
 
-## [ ] C-17 [Claude] The browser check
+## [x] C-17 [Claude] The browser check
 
 - `tests/e2e/bim_phase366_analyze_check.mjs`: the podium and tower analyzed as masses, made a building, analyzed again; a wall moved; the board's number; colours; one Undo; a phone's width; 40 storeys timed.
 
 ---
 
-## [ ] C-18 [Claude] Close the phase
+## [x] C-18 [Claude] Close the phase
 
 - The cases into `tests/unit/`, the guide (`docs/src/site.md`, `bim.md`), the log, QUEUE, PIPELINE, Notion.

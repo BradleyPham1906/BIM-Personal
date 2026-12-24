@@ -8,6 +8,7 @@ import { bimLayerById } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropGroup, bimPropRow, bimPropText } from '../properties/palette.js';
+import { bimDbRoofs } from '../analysis/design-bodies.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMbFit, bimMbInset, bimMbRing, bimMbSaid, bimMbSeed, bimMbStack } from './mass-building.js';
@@ -67,6 +68,10 @@ function bimMbPlan(masses,have,use){
   }
   return {levels:S.levels,fit:fit,rings:R};
 }
+/* __acad3dV366: the parts that get a roof, from the plan's outlines: a mass's own have points along their edges that move from floor to floor */
+function bimMbRoofs(rings){
+  return bimDbRoofs(rings.map(function(R){return {parts:R.map(function(p){return {ring:p.ring.map(function(q){return [q[0]/1000,q[1]/1000];}),h:p.h};})};}));
+}
 /* the plan written with BimCraft's core C into the building's bytes, or a new building: {text, guids by level, walls, floors} */
 function bimMbWrite(C,bytes,name,masses,use){
   var eng,model;
@@ -79,11 +84,11 @@ function bimMbWrite(C,bytes,name,masses,use){
     }
     return Promise.resolve(eng.load(first,function(){},{worker:false})).then(function(m){
       model=m;
-      var ed=new C.ifcEdit.IfcEditor(C.ifc,eng),lv=C.modelOps.snapshotModel(ed).levels,walls=0,floors=0,guids;
+      var ed=new C.ifcEdit.IfcEditor(C.ifc,eng),lv=C.modelOps.snapshotModel(ed).levels,walls=0,floors=0,guids,roofs=W?bimMbRoofs(W.rings):[];
       if(!W){
         W=bimMbPlan(masses,lv,use);if(W.error)return W;
         W.fit.add.forEach(function(a){ed.modelChange(C.modelOps.newLevel({name:a.name,elevation:a.elevation,height:a.height}));});
-        lv=C.modelOps.snapshotModel(ed).levels;
+        lv=C.modelOps.snapshotModel(ed).levels;roofs=bimMbRoofs(W.rings);
       }
       guids=W.levels.map(function(l){var b=null;lv.forEach(function(x){if(!b||Math.abs(x.elevation-l.y*1000)<Math.abs(b.elevation-l.y*1000))b=x;});return b.guid;});
       ed.modelChange(C.modelOps.op(function(w){
@@ -92,10 +97,12 @@ function bimMbWrite(C,bytes,name,masses,use){
           C.modelWalls.addWall(w,{storey:st[i],a:a,b:p.line[(k+1)%p.line.length],typeKey:A3D_MB.wall,height:p.h,extSide:'right'});walls++;});});});
         C.modelOps.settleFor(w,st);
         W.rings.forEach(function(R,i){R.forEach(function(p){C.modelSlabs.addFloor(w,{storey:st[i],seed:p.seed,mode:'building',kind:'concrete',thickness:A3D_MB.slab});floors++;});});
+        /* __acad3dV366 (C-15): a flat roof on each part with no equal floor above: a slab at the top of its walls, which no level's area counts */
+        roofs.forEach(function(r){var p=W.rings[r.level][r.part];C.modelSlabs.addFloor(w,{storey:st[r.level],seed:p.seed,mode:'building',kind:'concrete',thickness:A3D_MB.slab,offset:p.h});});
         C.modelOps.settleFor(w,st);
         return {id:null,ids:[]};
       }));
-      return {text:new TextDecoder('utf-8').decode(ed.save()),guids:guids,levels:W.levels,walls:walls,floors:floors};
+      return {text:new TextDecoder('utf-8').decode(ed.save()),guids:guids,levels:W.levels,walls:walls,floors:floors,roofs:roofs.length};
     });
   }).then(function(r){bimMbShut(eng,model);return r;},function(e){bimMbShut(eng,model);throw e;});
 }
@@ -152,7 +159,7 @@ function bimMassToBuilding(ids){
     return bimBldCommit(W.text,b0?b0.name:(A3D.titleBlock&&A3D.titleBlock.project||'Building'),{undo:false,use:bimMbUse(b0&&b0.use,W.guids,W.levels,!b0)}).then(function(n){
       var r;
       if(!n){UNDO_STACK.pop();bimRestoreState(snap);saveSoon();return {error:'draw'};}
-      r={floors:W.floors,walls:W.walls,area:area,added:!!b0,over:over};
+      r={floors:W.floors,walls:W.walls,roofs:W.roofs,area:area,added:!!b0,over:over};
       r.said=bimMbSaid(r);
       a3dToast(r.said);
       if(A3D_BCA.open)bimCraftAppSync();else bimMbReveal();
@@ -187,6 +194,6 @@ function bimMbPropsHtml(o){
     bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>'));
   if(!ids.length||bimMbTargets(ids).length!==ids.length)return '';
   return bimPropGroup('Make Building',bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="makebuilding" title="Levels, outer walls and floors in BIM, with the same areas and usage">Make building</button>')+
-    bimPropText('Makes','Levels, 200 mm outer walls and floors in BIM'));
+    bimPropText('Makes','Levels, 200 mm outer walls, floors and flat roofs in BIM'));
 }
 export { bimMassToBuilding, bimMbCommand, bimMbPropsHtml, bimMbUnmake };

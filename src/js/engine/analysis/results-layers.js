@@ -11,12 +11,14 @@ import {
   A3D_SIM, BIM_SIM_RAMP, bimRainFlow, bimSimDrawGrid, bimSimGridImage, bimSimStamp, bimSolarRun,
   bimSolarTargets, bimSunHours
 } from './simulation.js';
+import { bimDesignKeepSun } from './design-study.js';
 import { bimAnalyzeRefresh, bimAnzTerrainShown } from './analyze-tab.js';
 import { bimAccHas } from '../site-analysis/access-data.js';
 import { bimAccDrawPlan } from '../site-analysis/movement-data.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimTlDataOk } from '../site-tools/grid.js';
 import { bimTlImage, bimTlLayerRerun, bimTlStale } from '../site-tools/tools.js';
+import { bimBldWait } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -234,9 +236,11 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
   }
   /* the commands */
   function bimSunHoursCommand(opts){
-    var r=bimSunHours(opts);
+    var w=opts&&opts.waited?null:bimBldWait(),r;   /* __acad3dV366: the building's outlines first, when it has none yet */
+    if(w){a3dToast('Sun hours: measuring the building first ...');w.then(function(){bimSunHoursCommand({waited:true,date:opts&&opts.date,step:opts&&opts.step,cell:opts&&opts.cell,res:opts&&opts.res,margin:opts&&opts.margin});});return {waiting:true};}
+    r=bimSunHours(opts);
     if(r.error){a3dToast('Sun hours: '+r.error);return r;}
-    r.show=true;A3D_SIM.sun=r;
+    r.show=true;A3D_SIM.sun=r;bimDesignKeepSun(r);
     paint();bimAnalyzeRefresh();
     a3dToast('Sun hours on '+r.date+': '+bimDispNum(r.min,1)+' to '+bimDispNum(r.max,1)+' h of '+bimDispNum(r.day,1)+' h of daylight; '+
       Math.round(r.sixPlus*100)+'% of the ground has 6 h or more'+(bimCameraIsPlan()?'':' (drawn in plan)'));
@@ -264,6 +268,7 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
   function bimSimClear(which){
     var n=0;
     ['sun','solar','rain'].forEach(function(k){if((!which||which===k)&&A3D_SIM[k]){A3D_SIM[k]=null;n++;}});
+    if(A3D.site&&A3D.site.design)['sun','solar'].forEach(function(k){if((!which||which===k)&&A3D.site.design[k]){delete A3D.site.design[k];n++;saveSoon();}});
     if(!which||which==='solar')A3D.objs.forEach(function(o){if(o.solar){delete o.solar;n++;}});
     paint();refreshProps();bimAnalyzeRefresh();
     return n;

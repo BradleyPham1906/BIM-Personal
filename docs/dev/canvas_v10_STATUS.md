@@ -17668,3 +17668,18 @@ Specs `docs/work-orders/v364`, `v365`; research `docs/research/research-mass-to-
 - V365's browser check is in V364's script. 5 floors 0.5 s and 40 floors 2.4 s in the page (container, software drawing).
 - Not checked in a browser: the selection in split view, adding a mass to a building already there (unit-tested on
   BimCraft's core), a file opened from disk, a real phone.
+
+## Phase 366 (V366) - Analyze the design (2026-12-24)
+
+Spec `docs/work-orders/v366`; research `docs/research/research-analyze-present.md`; D1 to D7 as recommended.
+
+- `bimDsAll` exchanges the building's parts for its blocks (`bld:0`, ...) made from `A3D.bimModel.levels[].rings`. A part more than half a
+  metre outside every block stays and casts shade; a roof is studied and hides the flat top under it. No outline: the parts, and it says so.
+- A project saved before V366 has levels with no `rings`: `bimBldWait` measures them the first time an analysis asks.
+- The podium and tower: facade 2614 m2, roof 1206 m2, 2037 MWh a year, as masses and as the building. 40 storeys: solar 0.09 s.
+- Found by the real-core test, not by the hand cases: a mass's sliced floors carry points along their edges that move from floor to floor,
+  so every floor got a roof. `bimMbRoofs` compares the plan's cleaned outlines.
+- An old fault fixed: in plan and parallel views Ladybug's drawing kept the faces turned away from the eye (`V.d` points to the eye).
+- The wind refuses a building under 2 cells across: with 200,000 cells a 24 m wide, 124 m high tower is 0.6 cells. A finer grid is not timed.
+- `wind-panel.test.mjs`'s cube runs on 14,000 cells, not 6000, where it was too small for the new rule.
+- V143's and V172c's older browser suites were not run (Rule 1). They count results by face, not by cell, so some of their numbers may differ.

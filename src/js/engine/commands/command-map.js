@@ -41,6 +41,7 @@ import {
   bimDataCommand, bimFindCommand, bimLensCommand, bimSurveyCheckCommand
 } from '../properties/context-lod-data.js';
 import { BIM_APP_VERSION, bimDocsOpen } from '../ui/guide-versions.js';
+import { bimAnalyzeDesign } from '../analysis/design-study.js';
 import {
   bimRainCommand, bimResultLayerAdd, bimSimClear, bimSolarCommand, bimSunHoursCommand
 } from '../analysis/results-layers.js';
@@ -247,6 +248,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     docs:function(){bimDocsOpen('index.html');},                  /* __acad3dV142 */
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
     solar:function(){bimSolarCommand();},
+    analyzedesign:function(){bimAnalyzeDesign();},               /* __acad3dV366 */
     rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},

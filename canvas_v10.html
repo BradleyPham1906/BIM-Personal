@@ -2774,6 +2774,7 @@ body:not(.light-theme) select{color-scheme:dark}
     /* __acad3dV125: the frame analysis -- a display turned on and off, as Rhino's analysis modes are */
     ['ANALYZE',['ANALYSE','AN'],'analyze','Open the structural analysis in the BIM mode'],
     ['SUNHOURS',['SUNLIGHTHOURS','DAYLIGHTHOURS'],'sunhours','Hours of direct sun on the ground through the site\'s date, drawn over the plan'],   /* __acad3dV143 */
+    ['ANALYZEDESIGN',['ANALYSEDESIGN','AD'],'analyzedesign','Sun hours on the ground and a year of sun on the design\'s roofs and facades, in one step'],   /* __acad3dV366 */
     ['SOLAR',['SOLARRADIATION','INSOLATION','IRRADIATION'],'solar','A clear-sky year of sun on the roofs and facades: kWh/m2 on each building, shaded by the others'],
     ['RAINFLOW',['RAIN','DRAINAGE','PONDING','RUNOFF'],'rainflow','Where rain runs and ponds on the terrain: flow lines and ponds over the plan'],
     ['SIMCLEAR',['CLEARSIM'],'simclear','Clear the simulations from the drawing'],
@@ -23964,6 +23965,7 @@ function bimOpnToWall(rect, len, height) {
     var a=bt.getAttribute('data-propusageact'),b=a.split(':'),id=b[1],j=parseInt(b[2],10);
     if(a==='uadd'){bimUsageAdd('Usage');a3dToast('Usage added: name it and set its ratios');return true;}
     if(a==='makebuilding'){bimMbCommand();return true;}   /* __acad3dV365 */
+    if(a==='analyzedesign'){bimAnalyzeDesign();return true;}   /* __acad3dV366 */
     if(b[0]==='unmake')return bimMbUnmake(id);
     if(b[0]==='open'){A3D_USAGE_OPEN=(A3D_USAGE_OPEN===id)?null:id;refreshProps();return true;}
     if(b[0]==='udel'){bimUsageRemove(id);return true;}
@@ -24030,7 +24032,7 @@ function bimBldUsageHtml(){
   }
   made=A3D.objs.filter(function(o){return !!o.made;});
   made.forEach(function(o){r+=bimPropRow('Made from',bimEsc(o.name)+' <button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>');});
-  return bimPropGroup('Building',r);
+  return bimPropGroup('Building',r+bimDesignPropsHtml());
 }
 /* the usage chosen: guid '' for the building, v 'as' to follow it. One undo step */
 function bimBldUseChange(guid,v){
@@ -25134,6 +25136,241 @@ function bimBldUseDrop(id){
       bimEsc(BIM_APP_VERSION.v)+', '+bimEsc(BIM_APP_VERSION.date)+'</a> \u00b7 '+
       '<a class="a3d-ctxlink" href="'+bimEsc(bimDocsUrl('index.html'))+'" target="_blank" rel="noopener" data-docslink="guide">User Guide</a>';
   }
+  /* ================= __acad3dV366: The design's bodies, the pure part =================
+     docs/research/research-analyze-present.md and docs/work-orders/v366/SPEC.md. A building's level outlines as closed blocks,
+     faces cut into cells, the cells the weather reaches, where a roof goes, whether a wind grid can see a building. */
+/* one outline, from any first corner and either way round */
+function bimDbSame(a,b,tol){
+  var n,s,d,i,j,ok;
+  if(!Array.isArray(a)||!Array.isArray(b)||a.length<3||a.length!==b.length)return false;
+  n=a.length;
+  for(d=1;d>=-1;d-=2)for(s=0;s<n;s++){
+    ok=true;
+    for(i=0;i<n&&ok;i++){j=(((s+d*i)%n)+n)%n;if(!(Math.abs(a[i][0]-b[j][0])<=tol&&Math.abs(a[i][1]-b[j][1])<=tol))ok=false;}
+    if(ok)return true;
+  }
+  return false;
+}
+/* levels [{elev, h, rings}] as closed blocks [{ring, y0, y1}]: equal outlines on following levels are one block */
+function bimDbBodies(levels){
+  var L=[],out=[],open=[],i,y1,now;
+  if(!Array.isArray(levels))return out;
+  levels.forEach(function(l){
+    if(!l||typeof l.elev!=='number'||!isFinite(l.elev)||!Array.isArray(l.rings))return;
+    var R=l.rings.filter(function(r){return Array.isArray(r)&&r.length>=3;});
+    if(R.length)L.push({y:l.elev,h:l.h>0?l.h:0,R:R});
+  });
+  L.sort(function(a,b){return a.y-b.y;});
+  function take(r){
+    var p=null;
+    open.forEach(function(b){if(!p&&now.indexOf(b)<0&&bimDbSame(b.ring,r,0.005))p=b;});
+    if(p)p.y1=y1;else{p={ring:r,y0:L[i].y,y1:y1};out.push(p);}
+    now.push(p);
+  }
+  for(i=0;i<L.length;i++){
+    y1=i+1<L.length?L[i+1].y:L[i].y+L[i].h;now=[];
+    if(!(y1>L[i].y))continue;
+    L[i].R.forEach(take);
+    open=now;
+  }
+  return out;
+}
+/* a mesh cut into triangles with no edge over size (doubled until max is enough): {v, f, from, size} */
+function bimDbCut(mesh,size,max){
+  var s=size,n,r;
+  if(!mesh||!Array.isArray(mesh.v)||!Array.isArray(mesh.f)||!(size>0)||!(max>0))return null;
+  function cut(lim){
+    var v=mesh.v.map(function(p){return p.slice();}),F=[],from=[],st,t,i,j,f,a,b,c,k,m,o;
+    function len(p,q){var x=v[p][0]-v[q][0],y=v[p][1]-v[q][1],z=v[p][2]-v[q][2];return Math.sqrt(x*x+y*y+z*z);}
+    for(i=0;i<mesh.f.length;i++){
+      f=mesh.f[i];if(!f||f.length<3)continue;
+      st=[];for(j=1;j+1<f.length;j++)st.push([f[0],f[j],f[j+1]]);
+      while(st.length){
+        t=st.pop();a=len(t[0],t[1]);b=len(t[1],t[2]);c=len(t[2],t[0]);
+        k=a>=b&&a>=c?0:(b>=c?1:2);
+        if(!(Math.max(a,b,c)>lim)){F.push(t);from.push(i);if(F.length>max)return null;continue;}
+        o=[t[k],t[(k+1)%3],t[(k+2)%3]];m=v.length;
+        v.push([(v[o[0]][0]+v[o[1]][0])/2,(v[o[0]][1]+v[o[1]][1])/2,(v[o[0]][2]+v[o[1]][2])/2]);
+        st.push([o[0],m,o[2]],[m,o[1],o[2]]);
+      }
+    }
+    return {v:v,f:F,from:from,size:lim};
+  }
+  for(n=0;n<40;n++){r=cut(s);if(r)return r;s*=2;}
+  return null;
+}
+/* which cells [{c, n}] the weather reaches: not those looking down, not those touching another block */
+function bimDbOpen(cells,bodies,own){
+  function inside(R,x,z){
+    var hit=false,j,k,a,b;
+    for(j=0,k=R.length-1;j<R.length;k=j++){a=R[j];b=R[k];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])hit=!hit;}
+    return hit;
+  }
+  return (Array.isArray(cells)?cells:[]).map(function(c){
+    var x=c.c[0]+0.05*c.n[0],y=c.c[1]+0.05*c.n[1],z=c.c[2]+0.05*c.n[2],i,B=bodies||[];
+    if(c.n[1]<-0.99)return false;
+    for(i=0;i<B.length;i++)if(i!==own&&y>B[i].y0&&y<B[i].y1&&inside(B[i].ring,x,z))return false;
+    return true;
+  });
+}
+/* the parts of bimMbStack's levels with no equal outline on the next: where a roof goes, at the part's own height */
+function bimDbRoofs(levels){
+  var out=[];
+  (Array.isArray(levels)?levels:[]).forEach(function(l,i){
+    var up=levels[i+1];
+    (l.parts||[]).forEach(function(p,j){
+      if(!(up&&(up.parts||[]).some(function(q){return bimDbSame(p.ring,q.ring,0.005);})))out.push({level:i,part:j,h:p.h});
+    });
+  });
+  return out;
+}
+/* whether a wind grid of dx metres can see a building H high and across wide */
+function bimDbWindFit(dx,H,across){
+  var n;
+  if(!(dx>0)||!(H>0)||!(across>0))return {ok:false,n:0,say:'There is nothing to put in the wind'};
+  n=Math.floor(Math.min(H,across)/dx*10)/10;
+  if(n<2)return {ok:false,n:n,say:'The building is too slim for the wind grid: '+n+' cells across, 2 at least. The study would miss it, so it is not run'};
+  if(n<4)return {ok:true,n:n,say:'A coarse grid: '+n+' cells across the building'};
+  return {ok:true,n:n,say:''};
+}
+/* design-solids.js -- V366 C-11 (docs/work-orders/v366/SPEC.md): what the sun, solar, shadow, wind and Ladybug studies read.
+   A building in BIM is many parts, whose inside faces and floors are not in the weather, so the studies take its closed
+   blocks (design-bodies.js, from its level outlines) in their place, as pseudo-solids 'bld:0', 'bld:1'. What stands outside
+   the blocks (a balcony, a pitched roof, a garden wall) stays and casts shade; a roof is studied too. A mass made into the
+   building is left out. With no outline measured, the parts are studied as before, and the result says so. */
+var A3D_DS={levels:null,bodies:[],parts:null,out:null,cut:{}};
+function bimDsSolid(o){var m=o&&o.t==='solid'?meshOf(o):null;return !!(m&&m.v&&m.f&&m.v.length&&bimLayerShown(o));}
+/* a mesh that is an upright block: {ring, y0, y1} in its own metres, or null */
+function bimDsPrism(m){
+  var lo=Infinity,hi=-Infinity,i,j,f,E={},key,next={},n=0,ring=[],start,k,bot={},top={},nb=0,nt=0,p;
+  if(!m||!m.v||!m.f)return null;
+  function at(v){return Math.round(v[0]*1000)+','+Math.round(v[2]*1000);}
+  for(i=0;i<m.v.length;i++){lo=Math.min(lo,m.v[i][1]);hi=Math.max(hi,m.v[i][1]);}
+  if(!(hi-lo>0.01))return null;
+  for(i=0;i<m.v.length;i++){
+    p=m.v[i];
+    if(p[1]-lo<0.001)bot[at(p)]=p;else if(hi-p[1]<0.001)top[at(p)]=p;else return null;
+  }
+  for(k in bot)if(bot.hasOwnProperty(k)){nb++;if(!top.hasOwnProperty(k))return null;}
+  for(k in top)if(top.hasOwnProperty(k))nt++;
+  if(nb!==nt)return null;
+  for(i=0;i<m.f.length;i++){
+    f=m.f[i];if(!f||!f.every(function(q){return m.v[q][1]-lo<0.001;}))continue;
+    for(j=0;j<f.length;j++){
+      key=[at(m.v[f[j]]),at(m.v[f[(j+1)%f.length]])];
+      if(key[0]===key[1])continue;
+      if(E.hasOwnProperty(key[1]+'>'+key[0]))delete E[key[1]+'>'+key[0]];else E[key[0]+'>'+key[1]]=key;
+    }
+  }
+  for(k in E)if(E.hasOwnProperty(k)){if(next.hasOwnProperty(E[k][0]))return null;next[E[k][0]]=E[k][1];start=E[k][0];n++;}
+  if(n<3)return null;
+  k=start;
+  do{ring.push([bot[k][0],bot[k][2]]);k=next[k];}while(k!==undefined&&k!==start&&ring.length<=n);
+  return k===start&&ring.length===n?{ring:ring,y0:lo,y1:hi}:null;
+}
+/* the building's blocks as solids; none when its outlines are not measured */
+function bimDsBodies(){
+  var L=bimBldRings();
+  if(!L){A3D_DS.levels=null;A3D_DS.bodies=[];return A3D_DS.bodies;}
+  if(A3D_DS.levels!==L){
+    A3D_DS.levels=L;
+    A3D_DS.bodies=bimDbBodies(L).map(function(b,i){
+      return {id:'bld:'+i,t:'solid',name:'Building',pos:[0,0,0],bld:true,mesh:padMesh(sketchCCW(b.ring),b.y0,b.y1-b.y0)};
+    });
+  }
+  return A3D_DS.bodies;
+}
+/* the building's parts that stand outside its blocks by more than half a metre */
+function bimDsOuter(parts,bodies){
+  var P=A3D_DS.parts,B;
+  if(P&&A3D_DS.of===bodies&&P.length===parts.length&&P.every(function(o,i){return o===parts[i];}))return A3D_DS.out;
+  B=bodies.map(function(b){return bimDsPrism(b.mesh);}).filter(Boolean);
+  function near(b,p){
+    var R=b.ring,i,j,hit=false,q,r,dx,dz,t,x,z;
+    if(p[1]<b.y0-0.5||p[1]>b.y1+0.5)return false;
+    for(i=0,j=R.length-1;i<R.length;j=i++){
+      q=R[i];r=R[j];dx=r[0]-q[0];dz=r[1]-q[1];
+      if((q[1]>p[2])!==(r[1]>p[2])&&p[0]<dx*(p[2]-q[1])/dz+q[0])hit=!hit;
+      t=Math.max(0,Math.min(1,((p[0]-q[0])*dx+(p[2]-q[1])*dz)/(dx*dx+dz*dz||1)));x=q[0]+t*dx-p[0];z=q[1]+t*dz-p[2];
+      if(x*x+z*z<=0.25)return true;
+    }
+    return hit;
+  }
+  A3D_DS.parts=parts.slice();A3D_DS.of=bodies;
+  A3D_DS.out=parts.filter(function(o){return meshOf(o).v.some(function(p){return !B.some(function(b){return near(b,p);});});});
+  return A3D_DS.out;
+}
+/* everything there is, the building's parts exchanged for its blocks: {objs, roofs, by: '' no building, 'bodies' or 'parts'} */
+function bimDsAll(){
+  var made=bimBldValid(A3D.bimModel),rest=[],parts=[],B,out,top=-Infinity,roofs;
+  A3D.objs.forEach(function(o){
+    if(!o||(o.made&&made))return;
+    if(o.bim&&o.bim.building){if(bimDsSolid(o))parts.push(o);}else rest.push(o);
+  });
+  if(!parts.length)return {objs:rest,roofs:[],by:''};
+  B=bimDsBodies();
+  if(!B.length)return {objs:rest.concat(parts),roofs:[],by:'parts'};
+  B.forEach(function(b){b.mesh.v.forEach(function(p){top=Math.max(top,p[1]);});});
+  out=bimDsOuter(parts,B);
+  roofs=out.filter(function(o){return o.bim.type==='roof'||(o.bim.type==='floor'&&meshOf(o).v.some(function(p){return p[1]>top+0.5;}));});
+  return {objs:rest.concat(B,out),roofs:roofs,by:'bodies',out:out};
+}
+/* the solids that cast shade */
+function bimDsSolids(){return bimDsAll().objs.filter(bimDsSolid);}
+/* the solids studied: of the ids given, else (none, or none of them solid) all. Any part of the building is all of it */
+function bimDsTargets(ids){
+  var A=bimDsAll(),T=A.objs.filter(function(o){return bimDsSolid(o)&&!(A.by==='bodies'&&o.bim&&o.bim.building&&A.roofs.indexOf(o)<0);}),want={},bld=false,S;
+  (ids||[]).forEach(function(id){var o=objById(id);want[id]=1;if(/^bld:/.test(id)||(o&&o.bim&&o.bim.building))bld=true;});
+  if(!ids||!ids.length)return T;
+  S=T.filter(function(o){return want.hasOwnProperty(o.id)||(bld&&A.by==='bodies'&&(o.bld||(o.bim&&o.bim.building)));});
+  return S.length?S:T;
+}
+/* the project's own among them: not the neighbours of a site context, unless there is nothing else */
+function bimDsOwn(T){var D=T.filter(function(o){return !o.context;});return D.length?D:T;}
+/* a solid in the world's metres, cut into cells of size; the last cut of each kept */
+function bimDsCut(o,size){
+  var m=meshOf(o),q=bimObjOffset(o),K=A3D_DS.cut[o.id],at=q.join();
+  if(K&&K.m===m&&K.at===at&&K.size===size)return K.r;
+  K={m:m,at:at,size:size,r:bimDbCut({v:m.v.map(function(p){return [p[0]+q[0],p[1]+q[1],p[2]+q[2]];}),f:m.f},size,20000)};
+  A3D_DS.cut[o.id]=K;
+  return K.r;
+}
+/* the size of the cells: 3 m, larger where many solids would make the rays too many */
+function bimDsSize(T,n){
+  var a=0,s=3;
+  T.forEach(function(o){bimSolarFaces(o).forEach(function(f){a+=f.area;});});
+  while(a/(0.2*s*s)*n>2e6&&s<200)s*=1.5;
+  return s;
+}
+/* the study's cells: {T: [{o, mesh, cells: [{i, c, n, area, k}]}], cut: {own, other}, count}; k 'roof' or 'facade' */
+function bimDsStudy(ids){
+  var T=bimDsTargets(ids),A=bimDsAll(),S=A.objs.filter(bimDsSolid),own=bimDsOwn(T),P=[],cut,n=0,ups;
+  cut={own:bimDsSize(own,S.length),other:0};
+  cut.other=own.length<T.length?Math.max(cut.own,bimDsSize(T.filter(function(o){return own.indexOf(o)<0;}),S.length)):cut.own;
+  S.forEach(function(o){
+    var p=bimDsPrism(meshOf(o)),q=bimObjOffset(o),x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+    if(!p)return;
+    p.ring=p.ring.map(function(r){r=[r[0]+q[0],r[1]+q[2]];x0=Math.min(x0,r[0]);x1=Math.max(x1,r[0]);z0=Math.min(z0,r[1]);z1=Math.max(z1,r[1]);return r;});
+    P.push({o:o,ring:p.ring,y0:p.y0+q[1],y1:p.y1+q[1],box:[x0,x1,z0,z1]});
+  });
+  ups=A.roofs.length?bimSolarOccluders(A.roofs):null;
+  return {cut:cut,by:A.by,T:T.map(function(o){
+    var m=bimDsCut(o,own.indexOf(o)<0?cut.other:cut.own),b=[Infinity,-Infinity,Infinity,-Infinity],F,Q,me,open,roof=A.roofs.indexOf(o)>=0,cells=[];
+    if(!m)return {o:o,mesh:null,cells:cells};
+    m.v.forEach(function(p){b[0]=Math.min(b[0],p[0]);b[1]=Math.max(b[1],p[0]);b[2]=Math.min(b[2],p[2]);b[3]=Math.max(b[3],p[2]);});
+    F=bimSolarFaces({id:'',t:'solid',mesh:m});
+    Q=P.filter(function(p){return p.box[0]<=b[1]+0.1&&p.box[1]>=b[0]-0.1&&p.box[2]<=b[3]+0.1&&p.box[3]>=b[2]-0.1;});
+    me=-1;Q.forEach(function(p,i){if(p.o===o)me=i;});
+    open=bimDbOpen(F,Q,me);
+    F.forEach(function(f,i){
+      if(!open[i]||(roof&&f.n[1]<-0.01))return;   /* a pitched roof's underside is indoors */
+      if(ups&&o.bld&&f.n[1]>0.99&&bimRayBlocked([f.c[0],f.c[1]+0.01,f.c[2]],[0,1,0],ups))return;   /* under a pitched roof */
+      f.k=f.n[1]>0.01?'roof':'facade';cells.push(f);
+    });
+    n+=cells.length;
+    return {o:o,mesh:m,cells:cells};
+  }),count:n};
+}
   /* ================= __acad3dV143: Simulation ================= */
   var A3D_SIM={sun:null,solar:null,rain:null,busy:null};
   var BIM_SIM_RAMP=['#2c3e78','#3a64a8','#3f8fc2','#5fb7b2','#9fd28e','#e7e36b','#f7b545','#f0703a'];
@@ -25244,11 +25481,10 @@ function bimBldUseDrop(id){
     return out;
   }
   /* every solid's world triangles, with its box, for the shading rays */
-  function bimSolarOccluders(){
-    var out=[],i,k,o,m,q,w,b,f,j;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];m=(o.t==='solid')?meshOf(o):null;
-      if(!m||!m.f||!m.v||!bimLayerShown(o))continue;
+  function bimSolarOccluders(list){
+    var out=[],i,k,o,m,q,w,b,f,j,S=list||bimDsSolids();   /* __acad3dV366: the building as its blocks (design-solids.js) */
+    for(i=0;i<S.length;i++){
+      o=S[i];m=meshOf(o);
       q=bimObjOffset(o);w=m.v.map(function(p){return [p[0]+q[0],p[1]+q[1],p[2]+q[2]];});
       b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
       for(k=0;k<w.length;k++)for(j=0;j<3;j++){b[j]=Math.min(b[j],w[k][j]);b[j+3]=Math.max(b[j+3],w[k][j]);}
@@ -25301,52 +25537,49 @@ function bimBldUseDrop(id){
     }
     return {beam:beam/1000,sky:sky/1000,total:(beam+sky)/1000,seen:seen};
   }
-  /* the buildings asked for: the selection's solids, else (none selected, or none of it solid) every solid */
-  function bimSolarTargets(ids){
-    function solid(o){return o&&o.t==='solid'&&meshOf(o)&&bimLayerShown(o);}
-    var T=ids&&ids.length?ids.map(objById).filter(solid):[];
-    return T.length?T:A3D.objs.filter(solid);
+  function bimSolarTargets(ids){return bimDsTargets(ids);}
+  /* one cell's year added to its solid's sums */
+  function bimSolarAdd(r,fc,yr,occ,noShade){
+    var e=bimSolarFace(fc,yr,occ,noShade);
+    r[fc.k].area+=fc.area;r[fc.k].kwh+=e.total*fc.area;
+    r.faces.push({k:fc.k,c:fc.c,n:fc.n,area:fc.area,kwhm2:e.total,beam:e.beam,sky:e.sky});
   }
-  function bimSolarObject(o,yr,occ,noShade){
-    var F=bimSolarFaces(o),r={roof:{area:0,kwh:0},facade:{area:0,kwh:0},faces:[]},i,fc,e,k;
-    for(i=0;i<F.length;i++){
-      fc=F[i];
-      if(fc.n[1]<-0.99)continue;   /* the ground floor's underside */
-      e=bimSolarFace(fc,yr,occ,noShade);
-      k=fc.n[1]>0.01?'roof':'facade';
-      r[k].area+=fc.area;r[k].kwh+=e.total*fc.area;
-      r.faces.push({k:k,c:fc.c,n:fc.n,area:fc.area,kwhm2:e.total,beam:e.beam,sky:e.sky});
-    }
-    r.roof.kwhm2=r.roof.area?r.roof.kwh/r.roof.area:null;
-    r.facade.kwhm2=r.facade.area?r.facade.kwh/r.facade.area:null;
-    return r;
-  }
-  /* SOLAR: in slices, so the page stays alive; resolves with the result */
+  /* SOLAR: in slices, so the page stays alive; resolves with the result. __acad3dV366: on cells of about 3 m, those another
+     solid covers left out, and the design's totals kept (design-study.js) */
   function bimSolarRun(opts){
     opts=opts||{};
-    var miss=bimSunNow().missing;
+    var miss=bimSunNow().missing,w;
     if(miss)return Promise.resolve({error:'Set the site '+miss.join(', ')+' first (Properties > Site > Location)'});
     if(A3D_SIM.busy)return Promise.resolve({error:'A simulation is already running'});
-    var yr=bimSolarYear(opts.year),T=bimSolarTargets(opts.ids||(A3D.selSet&&A3D.selSet.length?A3D.selSet:null));
+    w=opts.waited?null:bimBldWait();
+    if(w)return w.then(function(){return bimSolarRun({ids:opts.ids,noShade:opts.noShade,year:opts.year,waited:true});});
+    var yr=bimSolarYear(opts.year),D=bimDsStudy(opts.ids||(A3D.selSet&&A3D.selSet.length?A3D.selSet:null)),T=D.T;
     if(!T.length)return Promise.resolve({error:'There are no buildings or solids to put the sun on'});
-    var occ=bimSolarOccluders(),res={},i=0,t0=Date.now(),stamp=bimSimStamp();
+    var occ=bimSolarOccluders(),res={},i=0,c=0,t0=Date.now(),stamp=bimSimStamp();
+    T.forEach(function(t){res[t.o.id]={roof:{area:0,kwh:0},facade:{area:0,kwh:0},faces:[]};});
     A3D_SIM.busy='solar';
     return new Promise(function(done){
       function slice(){
         var until=Date.now()+40;
         try{
-          while(i<T.length&&Date.now()<until){res[T[i].id]=bimSolarObject(T[i],yr,occ,!!opts.noShade);i++;}
+          while(i<T.length&&Date.now()<until){
+            if(c<T[i].cells.length)bimSolarAdd(res[T[i].o.id],T[i].cells[c++],yr,occ,!!opts.noShade);else{i++;c=0;}
+          }
         }catch(eS){A3D_SIM.busy=null;console.warn('[BIM] solar',eS);done({error:'The solar simulation failed - see the console'});return;}
-        if(i<T.length){if(i%5===0)bimAnalyzeRefresh();setTimeout(slice,0);return;}
+        if(i<T.length){setTimeout(slice,0);return;}
         A3D_SIM.busy=null;
-        var k,o,R,best=null,sumA=0,sumK=0;
-        for(k in res)if(res.hasOwnProperty(k)){
-          o=objById(k);R=res[k];
-          if(o)o.solar={roof:R.roof.kwhm2===null?null:Math.round(R.roof.kwhm2),facade:R.facade.kwhm2===null?null:Math.round(R.facade.kwhm2),
+        var best=null,sumA=0,sumK=0;
+        A3D.objs.forEach(function(o){if(o.solar&&(o.made||(o.bim&&o.bim.building)))delete o.solar;});   /* never counted beside the building */
+        T.forEach(function(t){
+          var o=t.o,R=res[o.id];
+          ['roof','facade'].forEach(function(k){R[k].kwhm2=R[k].area?R[k].kwh/R[k].area:null;});
+          if(!o.bld&&!(o.bim&&o.bim.building))o.solar={roof:R.roof.kwhm2===null?null:Math.round(R.roof.kwhm2),facade:R.facade.kwhm2===null?null:Math.round(R.facade.kwhm2),
             roofKwh:Math.round(R.roof.kwh),computed:new Date().toISOString().slice(0,10),shaded:!opts.noShade};
-          if(R.roof.area){sumA+=R.roof.area;sumK+=R.roof.kwh;if(!best||R.roof.kwhm2>best.v)best={id:k,v:R.roof.kwhm2};}
-        }
-        A3D_SIM.solar={objects:res,count:T.length,steps:yr.length,roofMean:sumA?sumK/sumA:null,best:best,ms:Date.now()-t0,stamp:stamp,shaded:!opts.noShade};
+          if(R.roof.area){sumA+=R.roof.area;sumK+=R.roof.kwh;if(!best||R.roof.kwhm2>best.v)best={id:o.id,v:R.roof.kwhm2};}
+        });
+        A3D_SIM.solar={objects:res,count:T.length,steps:yr.length,roofMean:sumA?sumK/sumA:null,best:best,ms:Date.now()-t0,stamp:stamp,shaded:!opts.noShade,
+          cells:D.count,size:D.cut.own,by:D.by};
+        if(!opts.noShade)bimDesignKeepSolar(T,A3D_SIM.solar);
         saveSoon();refreshProps();paint();
         done(A3D_SIM.solar);
       }
@@ -25493,6 +25726,102 @@ function bimBldUseDrop(id){
       }
     }catch(eD){console.warn('[BIM] simulation overlay',eD);}
   }
+/* design-study.js -- V366 C-12 (docs/work-orders/v366/SPEC.md): ANALYZEDESIGN, sun hours and solar on the whole design in one
+   step, and their kept results (A3D.site.design {solar, sun}), read by Analyze, Properties, the colour lens and the boards.
+   Each keeps the model it was made from, so whoever shows it can say when the design has changed since. */
+var A3D_DST={busy:false};
+function bimDesignStore(){if(!A3D.site)A3D.site={};if(!A3D.site.design||typeof A3D.site.design!=='object')A3D.site.design={};return A3D.site.design;}
+function bimDesignStamp(){return bimResKeyFrom(bimSimStamp(),'sunhours');}
+/* the solar totals of the project's own solids, when the run took all of them */
+function bimDesignKeepSolar(T,r){
+  var own=bimDsOwn(bimDsTargets(null)),ids={},all,k={roofKwh:0,roofArea:0,facadeKwh:0,facadeArea:0},b={ra:0,rk:0,fa:0,fk:0};
+  T.forEach(function(t){ids[t.o.id]=1;});
+  all=own.every(function(o){return ids.hasOwnProperty(o.id);});
+  if(!all)return false;
+  own.forEach(function(o){
+    var R=r.objects[o.id];
+    k.roofKwh+=R.roof.kwh;k.roofArea+=R.roof.area;k.facadeKwh+=R.facade.kwh;k.facadeArea+=R.facade.area;
+    if(o.bld||(o.bim&&o.bim.building)){b.ra+=R.roof.area;b.rk+=R.roof.kwh;b.fa+=R.facade.area;b.fk+=R.facade.kwh;}
+  });
+  k.roofKwh=Math.round(k.roofKwh);k.facadeKwh=Math.round(k.facadeKwh);k.roofArea=Math.round(k.roofArea*10)/10;k.facadeArea=Math.round(k.facadeArea*10)/10;
+  if(b.ra||b.fa)k.bld={roof:b.ra?Math.round(b.rk/b.ra):null,facade:b.fa?Math.round(b.fk/b.fa):null};
+  k.size=r.size;k.by=r.by;k.open=bimDesignOpen();k.stamp=bimResKeyFrom(r.stamp,'sunhours');k.at=bimResNow();
+  bimDesignStore().solar=k;
+  return true;
+}
+function bimDesignKeepSun(r){
+  bimDesignStore().sun={date:r.date,min:r.min,max:r.max,day:r.day,sixPlus:r.sixPlus,stamp:bimResKeyFrom(r.stamp,'sunhours'),at:bimResNow()};
+  saveSoon();
+}
+/* the building's levels with walls that do not close: they have no block, so they are not studied */
+function bimDesignOpen(){
+  var L=bimBldRings(),w={};
+  if(!L)return 0;
+  A3D.objs.forEach(function(o){if(o.bim&&o.bim.building&&o.bim.type==='wall'&&o.bim.level)w['$'+o.bim.level]=1;});
+  return L.filter(function(l){return !l.rings.length&&w['$'+l.guid];}).length;
+}
+/* a kept result: {r, why ('' when it is up to date)} or null */
+function bimDesignRec(kind){
+  var D=A3D.site&&A3D.site.design,r=D&&D[kind];
+  if(!r||typeof r!=='object')return null;
+  if(kind==='sun'&&r.date!==bimSunSettings().date)return {r:r,why:'the day studied has changed'};
+  return {r:r,why:r.stamp===bimDesignStamp()?'':'the design, its north or the site\'s place has changed'};
+}
+function bimDesignText(){
+  var s=bimDesignRec('sun'),e=bimDesignRec('solar'),t=[],n=function(v){return bimDispNum(v,0);};
+  if(e){
+    t.push('Roofs '+n(e.r.roofKwh/1000)+' MWh a year on '+n(e.r.roofArea)+' m\u00b2, facades '+n(e.r.facadeKwh/1000)+' MWh on '+n(e.r.facadeArea)+' m\u00b2 (clear sky)');
+    if(e.r.by==='parts')t.push('the building was studied by its parts, inside faces too: its walls do not close');
+    else if(e.r.open)t.push(e.r.open+' level'+(e.r.open===1?'':'s')+' of the building left out: the walls do not close');
+  }
+  if(s)t.push(Math.round(s.r.sixPlus*100)+'% of the ground has 6 h of sun or more on '+s.r.date);
+  if((s&&s.why)||(e&&e.why))t.push('out of date: '+((e&&e.why)||s.why));
+  return t.join('; ');
+}
+function bimDesignMiss(){
+  var m=bimSunNow().missing;
+  if(m)return 'Set the site '+m.join(', ')+' first (Site: Location)';
+  return bimDsTargets(null).length?'':'Draw a mass or a building first';
+}
+/* ANALYZEDESIGN: a promise of {sun, solar} or {error} */
+function bimAnalyzeDesign(){
+  var m=bimDesignMiss();
+  if(!m&&(A3D_DST.busy||A3D_SIM.busy))m='An analysis is already running';
+  if(m){a3dToast('Analyze design: '+m);return Promise.resolve({error:m});}
+  A3D_DST.busy=true;
+  a3dToast('Analyzing the design ...');
+  function done(r){A3D_DST.busy=false;bimAnalyzeRefresh();refreshProps();a3dToast(r.error?'Analyze design: '+r.error:bimDesignText());return r;}
+  return Promise.resolve(bimBldWait()).then(function(){
+    var s=bimSunHours();
+    if(s.error)return s;
+    s.show=true;A3D_SIM.sun=s;bimDesignKeepSun(s);
+    return bimSolarRun({ids:bimDsTargets(null).map(function(o){return o.id;})}).then(function(e){return e.error?e:{sun:s,solar:e};});
+  }).then(done,function(e){console.warn('[BIM] Analyze design',e);return done({error:'it failed: see the console'});});
+}
+function bimDesignCard(){
+  var t=bimDesignText(),m=bimDesignMiss(),s=bimDesignRec('sun'),e=bimDesignRec('solar'),any=!!(s||e),old=(s&&s.why)||(e&&e.why);
+  return {id:'design',title:'Analyze design',state:A3D_DST.busy?'busy':any?(old?'stale':'on'):'off',
+    status:t||m||'Sun hours on the ground and a year of sun on roofs and facades, in one step',
+    acts:[{act:'design:run',label:any?'Run again':'Run',pri:true,off:m||(A3D_DST.busy||A3D_SIM.busy?'Running':'')}]};
+}
+/* the Analyze list, under the site: the button and the last result */
+function bimDesignBoxHtml(){
+  var c=bimDesignCard(),off=c.acts[0].off,busy=c.state==='busy';
+  return '<div class="a3d-awl-site" data-anzsec="design"><button type="button" class="a3d-anzbtn pri a3d-awl-go" data-anzact="design:run"'+(off?' disabled':'')+'>'+
+    (busy?'Analyzing ...':c.state==='off'?'Analyze design':'Analyze design again')+'</button><div class="a3d-awl-run">'+bimEsc(c.status)+'</div></div>';
+}
+/* Properties, Building: the result, a row each, and the button */
+function bimDesignPropsHtml(){
+  var s=bimDesignRec('sun'),e=bimDesignRec('solar'),h='',n=function(v){return bimDispNum(v,0);},why=(e&&e.why)||(s&&s.why);
+  if(e){
+    h+=bimPropText('Sun on roofs',n(e.r.roofKwh/1000)+' MWh a year')+bimPropText('Sun on facades',n(e.r.facadeKwh/1000)+' MWh a year');
+    if(e.r.by==='parts')h+=bimPropText('Note','Studied by its parts: its walls do not close');
+    else if(e.r.open)h+=bimPropText('Note',e.r.open+' level'+(e.r.open===1?'':'s')+' left out: the walls do not close');
+  }
+  if(s)h+=bimPropText('Ground with 6 h of sun',Math.round(s.r.sixPlus*100)+'%');
+  if(why)h+=bimPropText('Out of date',why);
+  return h+bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="analyzedesign"'+(A3D_DST.busy?' disabled':'')+'>Analyze design</button>');
+}
   /* ================= __acad3dV148: results as layers =================
      A result kept as a layer. Sun hours and rain are kept as they were when run -- their picture is
      saved with the project, so it opens offline and two runs (June and December, say) can be laid
@@ -25705,9 +26034,11 @@ function bimBldUseDrop(id){
   }
   /* the commands */
   function bimSunHoursCommand(opts){
-    var r=bimSunHours(opts);
+    var w=opts&&opts.waited?null:bimBldWait(),r;   /* __acad3dV366: the building's outlines first, when it has none yet */
+    if(w){a3dToast('Sun hours: measuring the building first ...');w.then(function(){bimSunHoursCommand({waited:true,date:opts&&opts.date,step:opts&&opts.step,cell:opts&&opts.cell,res:opts&&opts.res,margin:opts&&opts.margin});});return {waiting:true};}
+    r=bimSunHours(opts);
     if(r.error){a3dToast('Sun hours: '+r.error);return r;}
-    r.show=true;A3D_SIM.sun=r;
+    r.show=true;A3D_SIM.sun=r;bimDesignKeepSun(r);
     paint();bimAnalyzeRefresh();
     a3dToast('Sun hours on '+r.date+': '+bimDispNum(r.min,1)+' to '+bimDispNum(r.max,1)+' h of '+bimDispNum(r.day,1)+' h of daylight; '+
       Math.round(r.sixPlus*100)+'% of the ground has 6 h or more'+(bimCameraIsPlan()?'':' (drawn in plan)'));
@@ -25735,6 +26066,7 @@ function bimBldUseDrop(id){
   function bimSimClear(which){
     var n=0;
     ['sun','solar','rain'].forEach(function(k){if((!which||which===k)&&A3D_SIM[k]){A3D_SIM[k]=null;n++;}});
+    if(A3D.site&&A3D.site.design)['sun','solar'].forEach(function(k){if((!which||which===k)&&A3D.site.design[k]){delete A3D.site.design[k];n++;saveSoon();}});
     if(!which||which==='solar')A3D.objs.forEach(function(o){if(o.solar){delete o.solar;n++;}});
     paint();refreshProps();bimAnalyzeRefresh();
     return n;
@@ -25814,7 +26146,7 @@ function bimBldUseDrop(id){
   /* __acad3dV148: a row, not a card. __acad3dV171c: a row of the list, its name and its state; what it says,
      its settings and its buttons on the right when it is picked */
   /* __acad3dV162: an analysis sits in the category it answers; what reads the model itself is Model */
-  var BIM_ANZ_GROUP_OF={survey:'landform',terrain:'landform',grading:'landform',rain:'water',sun:'climate',sunhours:'climate',solar:'climate',
+  var BIM_ANZ_GROUP_OF={survey:'landform',terrain:'landform',grading:'landform',rain:'water',sun:'climate',design:'climate',sunhours:'climate',solar:'climate',
     dgframe:'location',dgsun:'climate',dgshadow:'climate',dgwind:'climate',dgviews:'people',dgnoise:'risk'};   /* __acad3dV164: the analyses in the model */
   /* __acad3dV165: land and water */
   BIM_ANZ_GROUP_OF.dgcontours='landform';BIM_ANZ_GROUP_OF.dgslope='landform';BIM_ANZ_GROUP_OF.dgaspect='landform';
@@ -25897,6 +26229,7 @@ function bimBldUseDrop(id){
     /* __acad3dV143: the simulations */
     var miss=bimSunNow().missing,ms=miss?'Set the site '+miss.join(', ')+' first (Site: Location)':'',sh=A3D_SIM.sun,so=A3D_SIM.solar,ra=A3D_SIM.rain;
     var nSol=bimSolarTargets(null).length,ter=bimRainTerrain(null);
+    C.push(bimDesignCard());   /* __acad3dV366 */
     C.push({id:'sunhours',sim:true,title:'Sun hours',state:sh?(bimSimStale(sh)?'stale':'on'):'off',
       status:ms||(sh?'Ground in direct sun on '+sh.date+': '+bimDispNum(sh.min,1)+' to '+bimDispNum(sh.max,1)+' h of '+bimDispNum(sh.day,1)+' h; '+Math.round(sh.sixPlus*100)+'% has 6 h or more'+(bimSimStale(sh)?' (the model or the date has changed since)':''):
         'Hours of direct sun on the ground through the site\'s date, every 15 minutes'),
@@ -25990,6 +26323,7 @@ function bimBldUseDrop(id){
     else if(k.indexOf('terrain:')===0)bimTerrainViewCommand(k==='terrain:off'?'':k.slice(8));
     else if(k==='lod:run')bimLodCheck();
     else if(k==='lod:cityjson')bimCityJsonExport();
+    else if(k==='design:run'){bimAnalyzeDesign();bimAnalyzeRefresh();return true;}   /* __acad3dV366 */
     else if(k==='sunhours:run')bimSunHoursCommand();   /* __acad3dV143 */
     else if(k==='solar:run'){bimSolarCommand();bimAnalyzeRefresh();return true;}
     else if(k==='solar:colour'){bimLensSet('prop','Solar on roof (kWh/m2 a year)');}
@@ -26617,14 +26951,31 @@ function bimDr(o) {
     for(i=0;i<T.length;i++){
       m=meshOf(T[i]);q=bimObjOffset(T[i])||[0,0,0];P=[];y0=Infinity;y1=-Infinity;
       for(j=0;j<m.v.length;j++){v=m.v[j];P.push(bimWindFrame([v[0]+q[0],v[2]+q[2]],dir));y0=Math.min(y0,v[1]+q[1]);y1=Math.max(y1,v[1]+q[1]);}
-      P=bimWindHull(P);
-      if(P.length>=3&&y1-y0>0.05)B.push({id:T[i].id,ring:P,y0:y0,y1:y1});
+      v=bimDsPrism(m);   /* __acad3dV366: an upright block keeps its own outline; anything else its convex one */
+      P=v?v.ring.map(function(p){return bimWindFrame([p[0]+q[0],p[1]+q[2]],dir);}):bimWindHull(P);
+      if(P.length>=3&&y1-y0>0.05)B.push({id:T[i].id,ring:P,y0:y0,y1:y1,near:!!T[i].context});
     }
     return B;
   }
+  /* the narrowest width of an outline */
+  function bimWindWidth(R){
+    var w=Infinity,i,j,a,b,x,z,l,d,lo,hi;
+    for(i=0;i<R.length;i++){
+      a=R[i];b=R[(i+1)%R.length];x=b[0]-a[0];z=b[1]-a[1];l=Math.sqrt(x*x+z*z);if(!(l>1e-6))continue;
+      lo=Infinity;hi=-Infinity;for(j=0;j<R.length;j++){d=(R[j][0]*z-R[j][1]*x)/l;lo=Math.min(lo,d);hi=Math.max(hi,d);}
+      w=Math.min(w,hi-lo);
+    }
+    return isFinite(w)?w:0;
+  }
+  /* whether the cells can see the design's largest block (the neighbours only when there is nothing else) */
+  function bimWindFit(dx,B){
+    var D=B.filter(function(b){return !b.near;}),best=null,v;
+    (D.length?D:B).forEach(function(b){var w=bimWindWidth(b.ring),h=b.y1-b.y0;v=w*w*h;if(!best||v>best.v)best={v:v,w:w,h:h};});
+    return bimDbWindFit(dx,best.h,best.w);
+  }
   /* the whole job: the lattice, its cells, the steps and the layer at the plane; {error} when it cannot be set up */
   function bimWindSetup(objs,dir,speed,at,cells,flows){
-    var B=bimWindBlocks(objs,dir),g=Infinity,H=0,ext={u0:Infinity,u1:-Infinity,v0:Infinity,v1:-Infinity},i,j,D,S,k,nu,N,c,bytes;
+    var B=bimWindBlocks(objs,dir),fit,g=Infinity,H=0,ext={u0:Infinity,u1:-Infinity,v0:Infinity,v1:-Infinity},i,j,D,S,k,nu,N,c,bytes;
     if(!(speed>0))return {error:'Give a wind speed above 0 m/s'};
     if(!B.length)return {error:'No buildings or solids to put in the wind'};
     for(i=0;i<B.length;i++)g=Math.min(g,B[i].y0);
@@ -26634,11 +26985,13 @@ function bimDr(o) {
     }
     D=bimWindDomain(ext,H,BIM_WIND.margins,Math.max(0.25,H/12),cells||BIM_WIND.maxCells);
     if(!D)return {error:'The buildings have no height to put in the wind'};
+    fit=bimWindFit(D.dx,B);   /* __acad3dV366 */
+    if(!fit.ok)return {error:fit.say};
     S=bimWindSolids(D,B);
     k=Math.max(0,Math.min(D.nz-1,Math.round(at/D.dx-0.5)));
     nu=(BIM_WIND.tauMin-0.5)/3;N=D.nx*D.ny*D.nz;c=Math.pow(N,1/3);
     bytes=bimLbmBytes(c,19,4,2)+bimLbmBytes(c,7,4,2)+N*4*12;   /* f and f2, g and g2, and the per-cell fields lbm3d.js keeps */
-    return {dir:dir,speed:speed,at:at,ground:g,H:H,dom:D,blocks:B,solids:S,k:k,nu:nu,Cs:BIM_WIND.Cs,uLat:BIM_WIND.uLat,
+    return {dir:dir,speed:speed,at:at,ground:g,H:H,dom:D,blocks:B,solids:S,say:fit.say,k:k,nu:nu,Cs:BIM_WIND.Cs,uLat:BIM_WIND.uLat,
       steps:Math.max(1,Math.ceil((flows||BIM_WIND.flows)*D.nx/BIM_WIND.uLat)),scale:speed/BIM_WIND.uLat,bytes:bytes};
   }
   /* the colour of a speed, as a share of the free wind: 0 to 1.5 */
@@ -26686,10 +27039,12 @@ function bimDr(o) {
     a3dToast('Wind: '+msg);bimWindShow();
   }
   /* run it: set up, start the worker, show each part of the run as it comes */
-  function bimWindRun(){
+  function bimWindRun(waited){
     var J,src,url,blob,w,seq;
     bimWindStop();
-    J=bimWindSetup(A3D.objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,A3D_WIND.cells,A3D_WIND.flows);
+    w=waited===true?null:bimBldWait();
+    if(w){w.then(function(){bimWindRun(true);});return {waiting:true};}
+    J=bimWindSetup(bimDsAll().objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,A3D_WIND.cells,A3D_WIND.flows);
     if(J.error){bimWindFail(J.error);return J;}
     if(!/^https?:$/.test(String(window.location&&window.location.protocol||''))){bimWindFail('The solver is loaded as a module: open the app over http(s), not from a file');return {error:A3D_WIND.err};}
     try{
@@ -26750,7 +27105,7 @@ function bimDr(o) {
     if(A3D_WIND.st==='error')return A3D_WIND.err;
     if(!J)return 'Not run yet: the wind from '+A3D_WIND.dir+'° at '+n(A3D_WIND.speed,1)+' m/s, seen at '+n(A3D_WIND.at,1)+' m';
     return (A3D_WIND.st==='running'?'Running: ':A3D_WIND.st==='stopped'?'Stopped at ':'')+(R?R.done+' of '+R.steps+' steps':'starting')+
-      '; '+J.blocks.length+' building'+(J.blocks.length===1?'':'s')+', '+J.dom.nx+' x '+J.dom.ny+' x '+J.dom.nz+' cells of '+n(J.dom.dx,2)+' m (about '+Math.round(J.bytes/1048576)+' MB)'+
+      '; '+J.blocks.length+' building'+(J.blocks.length===1?'':'s')+', '+J.dom.nx+' x '+J.dom.ny+' x '+J.dom.nz+' cells of '+n(J.dom.dx,2)+' m (about '+Math.round(J.bytes/1048576)+' MB)'+(J.say?'; '+J.say.charAt(0).toLowerCase()+J.say.slice(1):'')+
       (R&&isFinite(R.lo)?'; at '+n(J.at,1)+' m the wind runs '+n(R.lo,1)+' to '+n(R.hi,1)+' m/s against '+n(J.speed,1)+' m/s free':'');
   }
   function bimWindLegend(){
@@ -38275,7 +38630,7 @@ function bimDr(o) {
     h='<div class="a3d-anz a3d-awl" data-awlist="1">'+
       '<div class="a3d-awl-hd"><span class="a3d-awl-ttl">Analyze</span><span class="a3d-anzcount">'+bimEsc(bimAnzCountText(C))+'</span></div>'+
       '<input type="search" class="a3d-anzsearch" data-anzsearch="1" placeholder="Search analyses and findings" aria-label="Search Analyze" autocomplete="off" value="'+bimEsc(A3D_ANZ.q||'')+'">'+
-      bimAwSiteHtml()+
+      bimAwSiteHtml()+bimDesignBoxHtml()+   /* __acad3dV366 */
       '<button type="button" class="a3d-awl-row a3d-awl-ov'+(!pk&&!f?' pick':'')+'" data-anzact="aw:focus:" aria-pressed="'+(!pk&&!f)+'"><span class="a3d-awl-nm">Overview</span><span class="a3d-awl-st">The site and what was found</span></button>';
     BIM_SA_CATS.forEach(function(c,i){
       var T=C.filter(function(x){return x.group===c.id;}),k=bimAwCatCounts(c.id),p=!!(pk&&pk.k==='cat'&&pk.id===c.id);
@@ -39774,7 +40129,7 @@ function bimMbSaid(r){
   function n(v,w){return v+' '+w+(v===1?'':'s');}
   r=r||{};
   if(r.error)return Object.prototype.hasOwnProperty.call(E,r.error)?E[r.error]:'The building could not be made: '+r.error;
-  s=(r.added?'Added to the building: ':'Building made: ')+n(r.floors,'floor')+', '+n(r.walls,'wall')+', '+Math.round(r.area)+' m\u00b2';
+  s=(r.added?'Added to the building: ':'Building made: ')+n(r.floors,'floor')+', '+n(r.walls,'wall')+', '+(r.roofs?n(r.roofs,'roof')+', ':'')+Math.round(r.area)+' m\u00b2';
   if(r.over>0.05)s+='. The top '+(Math.round(r.over*100)/100)+' m of the mass is less than a floor and was left out';
   return s;
 }
@@ -39822,6 +40177,10 @@ function bimMbPlan(masses,have,use){
   }
   return {levels:S.levels,fit:fit,rings:R};
 }
+/* __acad3dV366: the parts that get a roof, from the plan's outlines: a mass's own have points along their edges that move from floor to floor */
+function bimMbRoofs(rings){
+  return bimDbRoofs(rings.map(function(R){return {parts:R.map(function(p){return {ring:p.ring.map(function(q){return [q[0]/1000,q[1]/1000];}),h:p.h};})};}));
+}
 /* the plan written with BimCraft's core C into the building's bytes, or a new building: {text, guids by level, walls, floors} */
 function bimMbWrite(C,bytes,name,masses,use){
   var eng,model;
@@ -39834,11 +40193,11 @@ function bimMbWrite(C,bytes,name,masses,use){
     }
     return Promise.resolve(eng.load(first,function(){},{worker:false})).then(function(m){
       model=m;
-      var ed=new C.ifcEdit.IfcEditor(C.ifc,eng),lv=C.modelOps.snapshotModel(ed).levels,walls=0,floors=0,guids;
+      var ed=new C.ifcEdit.IfcEditor(C.ifc,eng),lv=C.modelOps.snapshotModel(ed).levels,walls=0,floors=0,guids,roofs=W?bimMbRoofs(W.rings):[];
       if(!W){
         W=bimMbPlan(masses,lv,use);if(W.error)return W;
         W.fit.add.forEach(function(a){ed.modelChange(C.modelOps.newLevel({name:a.name,elevation:a.elevation,height:a.height}));});
-        lv=C.modelOps.snapshotModel(ed).levels;
+        lv=C.modelOps.snapshotModel(ed).levels;roofs=bimMbRoofs(W.rings);
       }
       guids=W.levels.map(function(l){var b=null;lv.forEach(function(x){if(!b||Math.abs(x.elevation-l.y*1000)<Math.abs(b.elevation-l.y*1000))b=x;});return b.guid;});
       ed.modelChange(C.modelOps.op(function(w){
@@ -39847,10 +40206,12 @@ function bimMbWrite(C,bytes,name,masses,use){
           C.modelWalls.addWall(w,{storey:st[i],a:a,b:p.line[(k+1)%p.line.length],typeKey:A3D_MB.wall,height:p.h,extSide:'right'});walls++;});});});
         C.modelOps.settleFor(w,st);
         W.rings.forEach(function(R,i){R.forEach(function(p){C.modelSlabs.addFloor(w,{storey:st[i],seed:p.seed,mode:'building',kind:'concrete',thickness:A3D_MB.slab});floors++;});});
+        /* __acad3dV366 (C-15): a flat roof on each part with no equal floor above: a slab at the top of its walls, which no level's area counts */
+        roofs.forEach(function(r){var p=W.rings[r.level][r.part];C.modelSlabs.addFloor(w,{storey:st[r.level],seed:p.seed,mode:'building',kind:'concrete',thickness:A3D_MB.slab,offset:p.h});});
         C.modelOps.settleFor(w,st);
         return {id:null,ids:[]};
       }));
-      return {text:new TextDecoder('utf-8').decode(ed.save()),guids:guids,levels:W.levels,walls:walls,floors:floors};
+      return {text:new TextDecoder('utf-8').decode(ed.save()),guids:guids,levels:W.levels,walls:walls,floors:floors,roofs:roofs.length};
     });
   }).then(function(r){bimMbShut(eng,model);return r;},function(e){bimMbShut(eng,model);throw e;});
 }
@@ -39907,7 +40268,7 @@ function bimMassToBuilding(ids){
     return bimBldCommit(W.text,b0?b0.name:(A3D.titleBlock&&A3D.titleBlock.project||'Building'),{undo:false,use:bimMbUse(b0&&b0.use,W.guids,W.levels,!b0)}).then(function(n){
       var r;
       if(!n){UNDO_STACK.pop();bimRestoreState(snap);saveSoon();return {error:'draw'};}
-      r={floors:W.floors,walls:W.walls,area:area,added:!!b0,over:over};
+      r={floors:W.floors,walls:W.walls,roofs:W.roofs,area:area,added:!!b0,over:over};
       r.said=bimMbSaid(r);
       a3dToast(r.said);
       if(A3D_BCA.open)bimCraftAppSync();else bimMbReveal();
@@ -39942,7 +40303,7 @@ function bimMbPropsHtml(o){
     bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>'));
   if(!ids.length||bimMbTargets(ids).length!==ids.length)return '';
   return bimPropGroup('Make Building',bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="makebuilding" title="Levels, outer walls and floors in BIM, with the same areas and usage">Make building</button>')+
-    bimPropText('Makes','Levels, 200 mm outer walls and floors in BIM'));
+    bimPropText('Makes','Levels, 200 mm outer walls, floors and flat roofs in BIM'));
 }
 
 
@@ -41598,21 +41959,20 @@ function bimMbPropsHtml(o){
   }
   /* the faces studied and the model's triangles: the app's frame, metres */
   function bimLbsGeometry(ids){
-    var T=bimSolarTargets(ids),occ=bimSolarOccluders(),off=bimStd('app.solar','offset'),nt=0,q=0,TA,sens=[],map=[],i,k;
+    var D=bimDsStudy(ids),occ=bimSolarOccluders(),off=bimStd('app.solar','offset'),nt=0,q=0,TA,sens=[],map=[],i,k;
     for(i=0;i<occ.length;i++)nt+=occ[i].tris.length;
     TA=new Float64Array(nt*9);
     occ.forEach(function(o){o.tris.forEach(function(t){for(k=0;k<3;k++){TA[q++]=t[k][0];TA[q++]=t[k][1];TA[q++]=t[k][2];}});});
-    T.forEach(function(o){
-      var m=meshOf(o),rec={id:o.id,n:m&&m.f?m.f.length:0,f:[]};
-      bimSolarFaces(o).forEach(function(fc){
-        if(fc.n[1]<-0.99)return;   /* the underside on the ground, as V143 leaves it */
+    D.T.forEach(function(t){   /* __acad3dV366: a point on each cell the weather reaches, not one a face */
+      var rec={id:t.o.id,n:t.mesh?t.mesh.f.length:0,f:[]};
+      t.cells.forEach(function(fc){
         rec.f.push([fc.i,fc.area]);
         sens.push(fc.c[0]+fc.n[0]*off,fc.c[1]+fc.n[1]*off,fc.c[2]+fc.n[2]*off,fc.n[0],fc.n[1],fc.n[2]);
       });
       if(rec.f.length)map.push(rec);
     });
-    /* all: every solid was studied (none selected, or the selection had no solid, and bimSolarTargets took them all) */
-    return {tris:TA,sens:new Float64Array(sens),map:map,faces:sens.length/6,solids:map.length,all:T.length===bimSolarTargets(null).length};
+    /* all: every solid was studied (none selected, or the selection had no solid, and bimDsTargets took them all) */
+    return {tris:TA,sens:new Float64Array(sens),map:map,faces:sens.length/6,solids:map.length,all:D.T.length===bimDsTargets(null).length,cut:D.cut};
   }
   /* the day studied, or the year, as Ladybug's analysis period [month, day, hour, month, day, hour] */
   function bimLbsPeriod(span,date){
@@ -41636,7 +41996,7 @@ function bimMbPropsHtml(o){
     var faces={},i=0,lo=Infinity,hi=-Infinity,A=0,S=0;
     G.map.forEach(function(rec){
       var a=[],j;for(j=0;j<rec.n;j++)a.push(null);
-      rec.f.forEach(function(f){var v=vals[i++];if(typeof v!=='number')return;a[f[0]]=v;
+      rec.f.forEach(function(f){var v=vals[i++];if(typeof v!=='number')return;a[f[0]]=Math.round(v*1000)/1000;
         if(v<lo)lo=v;if(v>hi)hi=v;A+=f[1];S+=v*f[1];});
       faces[rec.id]=a;
     });
@@ -41648,6 +42008,8 @@ function bimMbPropsHtml(o){
     if(A3D_LBS.busy)return Promise.reject(new Error(BIM_LBS_NAMES[A3D_LBS.busy]+' is still running'));
     var miss=bimSunNow(true).missing;
     if(miss)return Promise.reject(new Error('Set the site '+miss.join(', ')+' first (Properties > Site > Location)'));
+    var wt=opts.waited?null:bimBldWait();
+    if(wt)return wt.then(function(){return bimLbsRun(k,{ids:opts.ids,waited:true});});
     var ids=opts.ids||(A3D.selSet&&A3D.selSet.length?A3D.selSet:null),G=bimLbsGeometry(ids);
     if(!G.faces)return Promise.reject(new Error('There are no solids to study: draw or bring in buildings first'));
     var stamp=bimResKeyFrom(bimSimStamp(),'sunhours'),t0=Date.now(),req=bimLbsRequest(k,G),src=null,o=bimLbsOpts();
@@ -41658,7 +42020,7 @@ function bimMbPropsHtml(o){
       if(!ans||!Array.isArray(ans.values)||ans.values.length!==G.faces)throw new Error('The study answered '+(ans&&ans.values?ans.values.length:0)+' values for '+G.faces+' faces');
       var D=bimLbData(),r=bimLbsPack(G,ans.values),ver;
       if(ans.versions){try{ver=JSON.parse(ans.versions);if(ver&&typeof ver==='object')A3D_LB.versions=ver;}catch(eV){console.warn('[BIM] Ladybug versions',eV);}}
-      r.pre=ans.pre;r.dirs=ans.dirs;r.ms=ans.ms;r.solids=G.solids;r.all=G.all;
+      r.pre=ans.pre;r.dirs=ans.dirs;r.ms=ans.ms;r.solids=G.solids;r.all=G.all;r.cut=G.cut;
       pushUndo();
       D[k]={r:r,params:{dense:o.dense,span:o.span,date:bimSunSettings().date,ids:ids?ids.slice():null},at:bimSaToday(),
         ms:Date.now()-t0,src:src?src.key:null,stamp:stamp,std:bimStdStamp(['app.solar']),
@@ -41690,17 +42052,22 @@ function bimMbPropsHtml(o){
     if(!R)return;
     ctx.save();
     try{
-      var r=R.r,lo=r.min,hi=r.max,polys=[],i,j,q,o,m,wv,f,pts,w,c,n,z,vals,val,eye=V.eye,flat=!!A3D.flat,nf=0;
-      for(i=0;i<A3D.objs.length;i++){
-        o=A3D.objs[i];m=(o.t==='solid')?meshOf(o):null;
+      var r=R.r,lo=r.min,hi=r.max,polys=[],i,j,q,o,m,wv,f,pts,w,c,n,z,vals,val,eye=V.eye,flat=!!A3D.flat,nf=0,S=r.cut?bimDsSolids():A3D.objs,own=r.cut?bimDsOwn(bimDsTargets(null)):[],ct;
+      for(i=0;i<S.length;i++){
+        o=S[i];m=(o.t==='solid')?meshOf(o):null;
         if(!m||!m.f||!m.v||!bimLayerShown(o)||!bimObjectVisibleOnLevel(o))continue;
         wv=m.v.map(function(p){return [p[0]+o.pos[0],p[1]+o.pos[1],p[2]+o.pos[2]];});
         vals=r.faces[o.id]||null;
+        if(vals&&r.cut){   /* __acad3dV366: the cells it studied, cut the same way; a solid changed since is grey */
+          ct=bimDsCut(o,own.indexOf(o)<0?r.cut.other:r.cut.own);
+          if(ct&&ct.f.length===vals.length){m=ct;wv=ct.v;}else vals=null;
+        }
         for(j=0;j<m.f.length;j++){
           f=m.f[j];if(!f||f.length<3)continue;
           w=[];c=[0,0,0];for(q=0;q<f.length;q++){w.push(wv[f[q]]);c[0]+=wv[f[q]][0]/f.length;c[1]+=wv[f[q]][1]/f.length;c[2]+=wv[f[q]][2]/f.length;}
           n=faceNormal(w);
-          if(flat?bimV3Dot(n,V.d)>=0:bimV3Dot(n,[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]])<=0)continue;
+          if(flat?bimV3Dot(n,V.d)<=0:   /* V.d points to the eye; __acad3dV366: it was the wrong way round, so a plan showed undersides */
+            bimV3Dot(n,[eye[0]-c[0],eye[1]-c[1],eye[2]-c[2]])<=0)continue;
           pts=[];z=0;for(q=0;q<w.length;q++){var s=toScreen(w[q],V,W,H);pts.push(s);z+=s[2];}
           val=vals?vals[j]:null;
           polys.push({pts:pts,z:z/w.length,col:typeof val==='number'?bimLbsCol(k,val,lo,hi):shade(BIM_LBS_CONTEXT,0.7+0.3*Math.abs(bimV3Dot(n,LIGHT))),v:typeof val==='number'});
@@ -41710,7 +42077,7 @@ function bimMbPropsHtml(o){
       for(i=0;i<polys.length;i++){
         f=polys[i];ctx.beginPath();ctx.moveTo(f.pts[0][0],f.pts[0][1]);
         for(q=1;q<f.pts.length;q++)ctx.lineTo(f.pts[q][0],f.pts[q][1]);
-        ctx.closePath();ctx.fillStyle=f.col;ctx.fill();ctx.strokeStyle='rgba(0,0,0,0.25)';ctx.lineWidth=0.6;ctx.stroke();
+        ctx.closePath();ctx.fillStyle=f.col;ctx.fill();ctx.strokeStyle=f.v&&r.cut?f.col:'rgba(0,0,0,0.25)';ctx.lineWidth=0.6;ctx.stroke();
         if(f.v)nf++;
       }
       /* the legend: Ladybug's colours, the study's own range */
@@ -41735,13 +42102,13 @@ function bimMbPropsHtml(o){
   BIM_ANZ_GROUP_OF.lbrad='climate';BIM_ANZ_GROUP_OF.lbsun='climate';
   function bimLbsSummary(k,R){
     var r=R.r;
-    if(k==='rad')return bimClimFmt(r.mean,0)+' kWh/m² on average over '+bimClimInt(r.count)+' faces ('+bimClimFmt(r.min,0)+' to '+bimClimFmt(r.max,0)+'), '+bimClimInt(r.total)+' kWh in all';
-    return bimClimFmt(r.mean,1)+' h of direct sun on average over '+bimClimInt(r.count)+' faces ('+bimClimFmt(r.min,1)+' to '+bimClimFmt(r.max,1)+')';
+    if(k==='rad')return bimClimFmt(r.mean,0)+' kWh/m² on average over '+bimClimInt(r.count)+' '+(r.cut?'cells':'faces')+' ('+bimClimFmt(r.min,0)+' to '+bimClimFmt(r.max,0)+'), '+bimClimInt(r.total)+' kWh in all';
+    return bimClimFmt(r.mean,1)+' h of direct sun on average over '+bimClimInt(r.count)+' '+(r.cut?'cells':'faces')+' ('+bimClimFmt(r.min,1)+' to '+bimClimFmt(r.max,1)+')';
   }
   function bimLbsResultHtml(k,R){
     if(!R)return '';
     var r=R.r,p=r.pre||{},P=R.params||{},rows=[],why=bimLbsStale(k,R);
-    rows.push(['Faces',bimClimInt(r.count)+' on '+bimClimInt(r.solids||0)+' solid'+(r.solids===1?'':'s')+(r.all?'':' (the selection)')]);
+    rows.push([r.cut?'Cells':'Faces',bimClimInt(r.count)+' on '+bimClimInt(r.solids||0)+' solid'+(r.solids===1?'':'s')+(r.all?'':' (the selection)')]);
     if(k==='rad'){
       rows.push(['Sky',(p.density==='reinhart'?'Reinhart, 577 patches':'Tregenza, 145 patches')+', ground reflectance '+bimClimFmt(p.ground_ref,2)]);
       rows.push(['Weather',bimClimInt(p.hours||0)+' hours; '+bimClimFmt(p.horizontal,0)+' kWh/m² on open ground']);
@@ -48992,7 +49359,10 @@ function bimBldMeasure(b,C,eng){
   if(A3D.bimModel!==b)return false;
   try{
     var ed=new C.ifcEdit.IfcEditor(C.ifc,eng),lv=C.modelOps.snapshotModel(ed).levels;
-    b.levels=bimBldLevelAreas(lv,lv.map(function(l){return C.modelOps.loopsOf(ed,l.id);}));
+    var loops=lv.map(function(l){return C.modelOps.loopsOf(ed,l.id);}),rings={};
+    b.levels=bimBldLevelAreas(lv,loops);
+    lv.forEach(function(l,i){rings['$'+l.guid]=(loops[i]&&loops[i].outlines||[]).map(function(q){return (q.poly||[]).map(function(p){return [Math.round(p[0])/1000,-Math.round(p[1])/1000+0];});}).filter(function(r){return r.length>=3;});});
+    b.levels.forEach(function(l){l.rings=rings['$'+l.guid]||[];});   /* __acad3dV366 (C-10): its outlines, the app's metres, z south */
     A3D_BLD.meas='';
     return true;
   }catch(e){
@@ -49008,9 +49378,16 @@ function bimBldLevels(){
   if(!bimBldValid(b))return null;
   if(Array.isArray(b.levels))return b.levels;
   if(B.bad===b||B.asked===b)return null;
+  bimBldAsk(b);
+  return null;
+}
+/* the building read again for its levels: one promise for each building asked for */
+function bimBldAsk(b){
+  var B=A3D_BLD;
+  if(B.asked===b&&B.ask)return B.ask;
   B.asked=b;
-  bimBldEngine().then(function(R){
-    if(A3D.bimModel!==b||b.levels)return;
+  B.ask=bimBldEngine().then(function(R){
+    if(A3D.bimModel!==b||!bimBldRingless(b))return;
     return Promise.resolve(R.eng.load(new TextEncoder().encode(b.ifc),function(){},{worker:false})).then(function(m){
       var prev=B.model;
       if(prev&&R.eng.api&&R.eng.api.CloseModel){try{R.eng.api.CloseModel(prev.modelID);}catch(eC){}}
@@ -49019,7 +49396,15 @@ function bimBldLevels(){
       refreshProps();
     });
   }).then(null,function(e){if(A3D.bimModel===b){B.meas='failed';B.bad=b;}console.warn('[BIM] The building could not be measured',e);refreshProps();});
-  return null;
+  return B.ask;
+}
+/* __acad3dV366: its levels have no outlines: never measured, or saved before V366 */
+function bimBldRingless(b){return !Array.isArray(b.levels)||b.levels.some(function(l){return !Array.isArray(l.rings);});}
+function bimBldRings(){var b=A3D.bimModel;return bimBldValid(b)&&!bimBldRingless(b)?b.levels:null;}
+/* a promise that the outlines are there, or cannot be; null when there is nothing to wait for */
+function bimBldWait(){
+  var b=A3D.bimModel;
+  return bimBldValid(b)&&bimBldRingless(b)&&A3D_BLD.bad!==b?bimBldAsk(b):null;
 }
 /* the GlobalId and name of an element of the drawn model */
 function bimBldAttrs(eng,m,key){
@@ -49035,7 +49420,7 @@ function bimBldClear(){
   return gone;
 }
 function bimBldShow(parts,t,m,eng){
-  var made=[],layers={},n=0,i,P,cls,lk,mm,ly,top,raw,a,st;
+  var made=[],layers={},n=0,i,P,cls,lk,mm,ly,top,raw,a,st,lg,sg={};   /* __acad3dV366: a part's level, by GlobalId */
   var held=undoSuspend,was=(A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]),sel=bimSelGuids(A3D.objs,was);   /* __acad3dV364: the selection kept by GlobalId */
   setUndoSuspend(true);
   try{
@@ -49058,11 +49443,11 @@ function bimBldShow(parts,t,m,eng){
         layers[cls]=L1.ly||top;
       }
       a=bimBldAttrs(eng,m,P.key);
-      st='';
-      try{var sid=m.storeyOf&&m.storeyOf.get?m.storeyOf.get(P.key-(m.keyBase||0)):null;if(sid!=null&&m.storeys){for(var k=0;k<m.storeys.length;k++)if(m.storeys[k].id===sid)st=String(m.storeys[k].name||'');}}catch(eS){st='';}
+      st='';lg='';
+      try{var sid=m.storeyOf&&m.storeyOf.get?m.storeyOf.get(P.key-(m.keyBase||0)):null;if(sid!=null&&m.storeys){for(var k=0;k<m.storeys.length;k++)if(m.storeys[k].id===sid)st=String(m.storeys[k].name||'');lg=sg['$'+sid]=sg['$'+sid]||bimBldAttrs(eng,m,sid+(m.keyBase||0)).guid;}}catch(eS){st='';}
       A3D.objs.push({id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:(a.name||cls.replace(/^Ifc/,'')).slice(0,80),col:lk.col,
         pos:[0,0,0],mesh:mm,layer:layers[cls]?layers[cls].id:A3D.activeLayer,locked:true,
-        bim:{type:BIM_BLD.kind[cls]||'ifc',imported:true,building:true,ifcType:cls.toUpperCase(),guid:a.guid,storey:st,file:BIM_BLD.layer,psets:[]}});
+        bim:{type:BIM_BLD.kind[cls]||'ifc',imported:true,building:true,ifcType:cls.toUpperCase(),guid:a.guid,storey:st,level:lg,file:BIM_BLD.layer,psets:[]}});
       n++;
     }
   }finally{setUndoSuspend(held);}
@@ -54753,6 +55138,11 @@ function bimInPointerNext(state, ev, threshold) {
     if(o.context&&o.context.tags)take(o.context.tags);
     if(o.geo&&o.geo.props)take(o.geo.props);
     if(o.context)take(o.context);
+    if(o.bim&&o.bim.building){   /* __acad3dV366: the building's own averages, kept with the design's */
+      k=bimDesignRec('solar');k=k&&k.r.bld;
+      if(k&&k.roof!==null)out['Solar on roof (kWh/m2 a year)']=k.roof;
+      if(k&&k.facade!==null)out['Solar on facades (kWh/m2 a year)']=k.facade;
+    }
     if(o.solar){   /* __acad3dV143 */
       if(o.solar.roof!==null)out['Solar on roof (kWh/m2 a year)']=o.solar.roof;
       if(o.solar.facade!==null)out['Solar on facades (kWh/m2 a year)']=o.solar.facade;
@@ -54766,10 +55156,17 @@ function bimInPointerNext(state, ev, threshold) {
     for(i=0;i<m.v.length;i++){if(m.v[i][1]<a)a=m.v[i][1];if(m.v[i][1]>b)b=m.v[i][1];}
     return isFinite(b-a)?Math.round((b-a)*100)/100:null;
   }
+  /* __acad3dV366: a building part's usage is its level's; a part drawn before V366 knows its level by name */
+  function bimLensBuilt(o){
+    var b=A3D.bimModel,g=o.bim.level||'',i;
+    if(!b||!b.use)return '';
+    if(!g&&Array.isArray(b.levels))for(i=0;i<b.levels.length;i++)if(b.levels[i].name===o.bim.storey)g=b.levels[i].guid;
+    return bimBldUseOf(b.use,g);
+  }
   /* one object's value under the lens: {v, name, col?} or null */
   function bimLensValue(o,st){
     var v,u,ly,k;
-    if(st.by==='usage'){u=o.usage?bimUsageById(o.usage):null;return u?{v:'u:'+u.id,name:u.name,col:u.color}:null;}
+    if(st.by==='usage'){u=o.usage||(o.bim&&o.bim.building?bimLensBuilt(o):'');u=u?bimUsageById(u):null;return u?{v:'u:'+u.id,name:u.name,col:u.color}:null;}
     if(st.by==='level'){
       if(!o.level)return null;
       for(k=0;k<A3D.levels.length;k++)if(A3D.levels[k].id===o.level)return {v:'l:'+k,name:A3D.levels[k].name,order:k};
@@ -73319,11 +73716,10 @@ function bimPfmMetrics(noi, cost, cap) {
     return g===null?0:g;
   }
   function bimShadowCasters(g,date){   /* __acad3dV169: the date, for the trees' leaves */
-    var out=[],i,k,o,q,v,w,top;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(o.t!=='solid'||!o.mesh||!o.mesh.v||!o.mesh.f||!o.mesh.v.length)continue;
-      if(!bimLayerShown(o))continue;   /* __acad3dV121 */
+    var out=[],i,k,o,q,v,w,top,S=bimDsSolids();   /* __acad3dV121: shown ones; __acad3dV366: the building as its closed blocks */
+    for(i=0;i<S.length;i++){
+      o=S[i];
+      if(!o.mesh)continue;
       q=bimObjOffset(o);v=o.mesh.v;w=[];top=-Infinity;
       for(k=0;k<v.length;k++){w.push([v[k][0]+q[0],v[k][1]+q[1],v[k][2]+q[2]]);if(w[k][1]>top)top=w[k][1];}
       if(o.bim&&o.bim.type==='floor'&&top<=g+0.5)continue;
@@ -81345,17 +81741,18 @@ function bimLyDupNumbers(entries) {
   /* __acad3dV175b: the share of the ground with 6 hours of sun or more, from the newest Sun hours layer; kept, never
      run again by a board (D3) */
   function bimLiveSun(){
-    var L=bimResLayers(),i,R=null;
+    var L=bimResLayers(),i,R=null,D=bimDesignRec('sun');
+    if(D&&!D.why)return bimLiveOk(D.r.sixPlus*100);   /* __acad3dV366: the design's own run, kept */
     for(i=0;i<L.length&&!R;i++)if(L[i].kind==='sunhours'&&L[i].data)R=L[i];
-    if(!R)return bimLiveNone('Not computed: run Sun hours and Add as layer (Analyze)');
+    if(!R)return D?{st:'stale',v:D.r.sixPlus*100,why:'Out of date: '+D.why}:bimLiveNone('Not computed: run Analyze design');
     if(!isFinite(R.data.sixPlus))return bimLiveNone('Not computed: '+R.name+' has no share');
     return bimResStale(R)?{st:'stale',v:R.data.sixPlus*100,why:'Out of date: the model has changed since '+R.name+' ran'}:bimLiveOk(R.data.sixPlus*100);
   }
-  /* the roofs' yearly solar yield, as Solar kept it on each object */
+  /* the design's roofs' yearly solar yield. __acad3dV366: from its kept totals, once, never the objects' own */
   function bimLiveSolar(){
-    var t=0,n=0;
-    A3D.objs.forEach(function(o){if(o.solar&&typeof o.solar.roofKwh==='number'&&isFinite(o.solar.roofKwh)){t+=o.solar.roofKwh;n++;}});
-    return n?bimLiveOk(t):bimLiveNone('Not computed: run Solar (Analyze)');
+    var D=bimDesignRec('solar');
+    if(!D||!isFinite(D.r.roofKwh))return bimLiveNone('Not computed: run Analyze design');
+    return D.why?{st:'stale',v:D.r.roofKwh,why:'Out of date: '+D.why}:bimLiveOk(D.r.roofKwh);
   }
   function bimLiveCompute(key,id,nm,B){
     var tb=A3D.titleBlock||{},i;
@@ -88911,6 +89308,7 @@ function hubCraftToolRun(tab,tid){
     ANALYZESITE:'site analysis analyze run one click diagrams sun path shadows wind rose views isovist noise compass distance rings layers climate context fill findings contours slope aspect terrain ground drainage flow catchment watershed ponds flood floodplain fema street hierarchy streets roads cycling bicycle bike stress lts transit bus rail ptal walk walking times daily needs vehicle access driveway entry parking car park',   /* __acad3dV164; __acad3dV165; __acad3dV166 */
     DOCS:'help documentation manual guide tutorial learn how reference f1',   /* __acad3dV142 */
     SUNHOURS:'sun hours sunlight shadow study daylight right to light overshadowing simulation',   /* __acad3dV143 */
+    ANALYZEDESIGN:'analyse design study sun hours solar daylight run all forma massing building',   /* __acad3dV366 */
     SOLAR:'solar radiation irradiance energy photovoltaic pv roof potential kwh sun simulation',
     RAINFLOW:'rain water flow runoff drainage ponding flooding watershed terrain simulation',
     SIMCLEAR:'clear simulation remove results',
@@ -90955,6 +91353,7 @@ function hubCraftToolRun(tab,tid){
     docs:function(){bimDocsOpen('index.html');},                  /* __acad3dV142 */
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
     solar:function(){bimSolarCommand();},
+    analyzedesign:function(){bimAnalyzeDesign();},               /* __acad3dV366 */
     rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},
@@ -92478,6 +92877,9 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV365='mass to building';
   window.__a3dBldUse={levels:function(){return bimBldLevels();},set:bimBldUseChange,use:function(){return A3D.bimModel&&A3D.bimModel.use;}};
   window.__a3dMakeBuilding=bimMassToBuilding;
+  window.__acad3dV366='analyze the design';
+  window.__a3dDesign={run:bimAnalyzeDesign,rec:bimDesignRec,text:bimDesignText,study:function(ids){var D=bimDsStudy(ids||null);return {cut:D.cut,by:D.by,count:D.count,ids:D.T.map(function(t){return t.o.id;})};},
+    lens:bimLensValue,live:function(k){return bimLiveGet(k);},wind:function(){return bimWindSetup(bimDsAll().objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,0,0);},winds:A3D_WIND};
   window.__a3dBimSel={push:bimSelPush,pull:bimSelPull,read:function(){var m=bimSelApi();return m?bimSelInBim(m):null;},
     objs:function(){return A3D.objs;},model:function(){return bimSelGuids(A3D.objs,A3D.selSet);},
     select:function(ids){A3D.selSet=ids.slice();A3D.sel=ids[0]||null;A3D.sel2=null;refreshTree();refreshProps();paint();}};

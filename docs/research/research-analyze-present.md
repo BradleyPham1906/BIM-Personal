@@ -82,7 +82,7 @@ place, so BIM's own takeoff counts that 400 m² of slab twice.
 | Report pictures taken by hand | exists | each change means taking them again |
 | **Report figures drawn from the model** | always current; one press | needs shadows and perspective in captured views |
 
-## 6. The owner's decisions (open)
+## 6. The owner's decisions (2026-12-24: "Go as recommended", all seven)
 
 | | Question | Recommended |
 |---|---|---|
@@ -96,7 +96,8 @@ place, so BIM's own takeoff counts that 400 m² of slab twice.
 
 ## 7. Still open
 
-- A Ladybug study of 3000 cells has not been timed: V366's C-13 times it first.
+- Answered by V366 (C-13): Ladybug's yearly radiation takes 1.0 to 1.2 s on 1792 cells (the first run) and 0.3 s on 3152; sun hours on
+  3152 cells 0.06 s. (One run each, in the container's browser, with the engine and the weather file already loaded.) No coarser cell is needed.
 - A finer wind grid has not been timed on a real graphics card. Until then a building too slim for the grid is refused.
 - A building drawn by hand in BIM with open walls has no outline: it is studied by its parts, and the study says so.
 - Making the five stages the app's main navigation is not in either phase: it would change the ribbon the owner chose.

@@ -57,7 +57,12 @@ and MAKEBUILDING makes masses a building (`site-tools/mass-building-run.js`). Br
 plans in `docs/work-orders/v366/` and `v367/`). Measured on one design as masses and as a building: the areas agree, but a board's
 yearly solar yield goes from 1171 to 4019 MWh (about 2031 is right) and is not marked out of date, the report cannot see the building's
 areas or levels, and DA-06 is empty. The cure, closed bodies from the level outlines, gives both the same numbers in under 0.1 s. No app
-code changed. Waiting for the owner's decisions D1 to D7; they join the queue then.
+code changed. The owner, 2026-12-24: "Go as recommended" (D1 to D7), so Claude builds both, V366 first.
+
+2026-12-24: V366 complete. Every sun, solar, shadow, wind and Ladybug study reads the building as closed blocks made from its level
+outlines (`analysis/design-bodies.js`, `design-solids.js`), on cells of 3 m; ANALYZEDESIGN runs sun hours and solar in one step and keeps
+the totals in `A3D.site.design` (`design-study.js`), which the boards read and mark out of date; Make building adds flat roofs; Colour By
+usage colours the building. Browser check `tests/e2e/bim_phase366_analyze_check.mjs` (desktop, phone, time, ladybug).
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open

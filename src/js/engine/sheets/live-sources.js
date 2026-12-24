@@ -2,6 +2,7 @@ import { A3D } from '../core/state.js';
 import { bimGradeStale } from '../terrain/grading.js';
 import { bimPropertyGeometry } from '../site/property.js';
 import { A3D_UNITS, bimUnitDp } from '../properties/palette.js';
+import { bimDesignRec } from '../analysis/design-study.js';
 import { bimResLayers, bimResStale } from '../analysis/results-layers.js';
 import { bimClbE } from '../site-analysis/climate-board.js';
 import { bimZnCalc, bimZnProperty } from '../site-analysis/zoning-envelope.js';
@@ -98,17 +99,18 @@ import { bimBdsToday } from './board-design.js';
   /* __acad3dV175b: the share of the ground with 6 hours of sun or more, from the newest Sun hours layer; kept, never
      run again by a board (D3) */
   function bimLiveSun(){
-    var L=bimResLayers(),i,R=null;
+    var L=bimResLayers(),i,R=null,D=bimDesignRec('sun');
+    if(D&&!D.why)return bimLiveOk(D.r.sixPlus*100);   /* __acad3dV366: the design's own run, kept */
     for(i=0;i<L.length&&!R;i++)if(L[i].kind==='sunhours'&&L[i].data)R=L[i];
-    if(!R)return bimLiveNone('Not computed: run Sun hours and Add as layer (Analyze)');
+    if(!R)return D?{st:'stale',v:D.r.sixPlus*100,why:'Out of date: '+D.why}:bimLiveNone('Not computed: run Analyze design');
     if(!isFinite(R.data.sixPlus))return bimLiveNone('Not computed: '+R.name+' has no share');
     return bimResStale(R)?{st:'stale',v:R.data.sixPlus*100,why:'Out of date: the model has changed since '+R.name+' ran'}:bimLiveOk(R.data.sixPlus*100);
   }
-  /* the roofs' yearly solar yield, as Solar kept it on each object */
+  /* the design's roofs' yearly solar yield. __acad3dV366: from its kept totals, once, never the objects' own */
   function bimLiveSolar(){
-    var t=0,n=0;
-    A3D.objs.forEach(function(o){if(o.solar&&typeof o.solar.roofKwh==='number'&&isFinite(o.solar.roofKwh)){t+=o.solar.roofKwh;n++;}});
-    return n?bimLiveOk(t):bimLiveNone('Not computed: run Solar (Analyze)');
+    var D=bimDesignRec('solar');
+    if(!D||!isFinite(D.r.roofKwh))return bimLiveNone('Not computed: run Analyze design');
+    return D.why?{st:'stale',v:D.r.roofKwh,why:'Out of date: '+D.why}:bimLiveOk(D.r.roofKwh);
   }
   function bimLiveCompute(key,id,nm,B){
     var tb=A3D.titleBlock||{},i;

@@ -1,6 +1,6 @@
 # V367 spec: present the design in one press
 
-Research: `docs/research/research-analyze-present.md` (decisions D4 to D6 in its part 6, open) and
+Research: `docs/research/research-analyze-present.md` (decisions D4 to D6 in its part 6, all as recommended) and
 `research-da-report-reference.md` (R3 to R15). Needs V366. Implementation target: local `main`. Written by Claude, 2026-12-24.
 
 ## 1. What it does for the user

@@ -1,7 +1,7 @@
 # V367 work orders: present the design in one press
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-analyze-present.md`.
-The owner's decisions: open; nothing is built before they are made. Implementation target: local `main`. One task at a time,
+The owner's decisions, 2026-12-24: all as recommended; Claude builds every task. Implementation target: local `main`. One task at a time,
 top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. Claude's C-00 comes first: it makes the
 file the `[Cline]` tasks write into. V366 is built first.
 
