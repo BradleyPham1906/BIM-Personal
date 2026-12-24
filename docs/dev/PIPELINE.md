@@ -69,6 +69,12 @@ empty ones, brings the sun results up to date, draws the pictures and starts the
 (`design-boards.js`, `design-figures.js`) with pictures captured from the model (`design-views.js`); the boards' live fields read
 masses and the building alike, with GBA its own field. Browser check `tests/e2e/bim_phase367_present_check.mjs` (desktop, building, phone, time).
 
+2026-12-24: V368 and V369 written, the path always in view and design options (`docs/research/research-path-options.md`; plans in
+`docs/work-orders/v368/` and `v369/`). Measured: a mass used again is counted twice (8800 m2 for 4400), a building made again stands on
+the old one (80 walls for 44), branches do not share the site, and restoring a version or opening a branch drops every board and the
+report (`bimRestoreState` sets `A3D.pres` from a version, which has none; only Undo brings them back). No app code changed. Waiting for the
+owner's decisions D1 to D8; they join the queue then.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

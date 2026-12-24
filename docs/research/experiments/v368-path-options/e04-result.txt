@@ -1,0 +1,3 @@
+go, numbers, picture in ms: [{"go":93,"facts":4,"picture":374,"gfa":4020,"chars":699735},{"go":58,"facts":1,"picture":316,"gfa":4020,"chars":699735},{"go":45,"facts":1,"picture":353,"gfa":4020,"chars":699735},{"go":73,"facts":1,"picture":310,"gfa":4020,"chars":699735}]
+limits set in A, read in B: {"A":2,"B":4}
+store: {"blobs":61,"chars":288568}
