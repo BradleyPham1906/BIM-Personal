@@ -33,5 +33,5 @@ test('each entry has a heading, its figures two to a row, and its numbers line',
   assert.deepEqual(F.slice(1, 4).map((f) => [f.f, f.x, f.w]), [['clim.temp', 0, 6], ['clim.wind', 6, 6], ['clim.sun', 0, 6]]);
   assert.match(F[4].o.t, /\{\{sun\.sixplus\}\}/);
   const D6 = X.bimRptFigs({ id: 'DA-06', title: 'Perspectives' }, 'H');
-  assert.equal(D6.length, 1);
+  assert.deepEqual(D6.map((f) => [f.f, f.w]), [['text', 12], ['mdl.street', 12]]);   /* V367: the DA sheets have the design's own figures */
 });

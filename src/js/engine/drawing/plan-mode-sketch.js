@@ -7,6 +7,7 @@ import { bimIsPoint } from './point-node.js';
 import { bimGetActiveLevel, bimSyncActiveGlobal, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
 import { bimGridSnapPoints } from '../bim/structural-grids.js';
+import { bimOpBack, bimOpMark } from '../history/options-run.js';
 import { bimHubClean } from '../history/hub-sync.js';
 import { bimShrClean } from '../history/hub-share.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
@@ -326,7 +327,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   }
   var UNDO_STACK=[],REDO_STACK=[],UNDO_MAX=50,undoSuspend=false;
   function bimSnapshotState(){
-    return JSON.stringify({objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,field:A3D.field||null,freport:A3D.freport||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[],drone:A3D.drone||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
+    return JSON.stringify({opt:bimOpMark(),objs:A3D.objs,levels:A3D.levels,grids:A3D.grids,layers:A3D.layers,counts:A3D.counts,activeLevel:A3D.activeLevel,activeLayer:A3D.activeLayer,views:A3D.views,levelFilter:A3D.levelFilter,types:A3D.types,activeWallType:A3D.activeWallType,sheets:A3D.sheets,titleBlock:A3D.titleBlock,buildings:A3D.buildings,activeBuilding:A3D.activeBuilding,site:A3D.site,roomScheme:A3D.roomScheme||'',classifications:A3D.classifications,resultLayers:A3D.resultLayers||[],pres:A3D.pres||null,matCards:A3D.matCards||[],sheet:A3D.sheet||null,bimModel:A3D.bimModel||null,splats:A3D.splats||[],proforma:A3D.proforma||null,field:A3D.field||null,freport:A3D.freport||null,sdkApps:A3D.sdkApps||[],hub:A3D.hub||null,acl:A3D.acl||[],tiles:A3D.tiles||[],drone:A3D.drone||null});   /* __acad3dV311: the building's IFC; __acad3dV148; __acad3dV162; __acad3dV268, __acad3dV269 */
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
@@ -341,6 +342,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     var st;
     try{st=JSON.parse(json);}catch(eR){console.warn('[BIM] Corrupted undo snapshot, ignoring.',eR);return false;}
     undoSuspend=true;
+    if(st.opt)bimOpBack(st.opt);   /* __acad3dV369: the option an undo state is of; a version from History names none */
     A3D.objs=st.objs||[];
     A3D.levels=(st.levels&&st.levels.length)?st.levels:A3D.levels;
     A3D.grids=Array.isArray(st.grids)?st.grids:[];
@@ -362,7 +364,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     A3D.roomScheme=(st.roomScheme==='dept'||st.roomScheme==='occupancy')?st.roomScheme:'';   /* __acad3dV105 */
     A3D.classifications=Array.isArray(st.classifications)?st.classifications:[];
     if(Array.isArray(st.resultLayers))A3D.resultLayers=st.resultLayers;   /* __acad3dV148: a version from History has none, and keeps today's */
-    A3D.pres=bimPresValid(st.pres);   /* __acad3dV162: the set as it was */
+    if(st.hasOwnProperty('pres'))A3D.pres=bimPresValid(st.pres);   /* __acad3dV162: the set as it was; __acad3dV368: a version from History has none, and keeps today's boards and report */
     if(Array.isArray(st.matCards))A3D.matCards=st.matCards;   /* __acad3dV268; a version from History has none, and keeps today's */
     if(st.sheet&&typeof st.sheet==='object')A3D.sheet=st.sheet;   /* __acad3dV269 */
     A3D.bimModel=bimBldValid(st.bimModel)?st.bimModel:null;   /* __acad3dV311: the building as it was (its solids are in objs) */

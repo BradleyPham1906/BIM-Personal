@@ -1,0 +1,5 @@
+made, and a version kept: {"report":6}
+v1 restored: {"report":0}
+v2 restored, the one made with the report: {"report":0}
+two Undos: {"report":6}
+restored, saved, the page opened again: {"report":0}

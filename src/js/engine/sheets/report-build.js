@@ -10,6 +10,7 @@ import { bimBrdKeep } from './board-figures.js';
 import { bimPgBoardPage } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { bimLiveGet, bimLiveKey } from './live-sources.js';
+import { bimDvStudyValid } from './design-views.js';
 import {
   BIM_RPT_DA, BIM_RPT_SA, bimCompDetach, bimCompResolve, bimCompSync, bimRptDatum, bimRptFromLive,
   bimRptIssue, bimRptManifest, bimRptPlan, bimRptStale, bimRptText
@@ -32,15 +33,17 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     'SA-06':{f:['risk.quake','risk.air'],k:[]},
     'SA-07':{f:['zn.plan','acc.conn'],k:[]},
     'SA-08':{f:['zn.yield','zn.plates'],k:['far.gfa','gfa']},
-    'DA-01':{f:['clim.sun','clim.wind'],k:[]},
-    'DA-02':{f:['zn.yield'],k:['site.area','gfa','far.gfa']},
-    'DA-03':{f:['clim.sun'],k:['sun.sixplus']},
-    'DA-04':{f:[],k:['gfa','levels','rooms','rooms.area']},
-    'DA-05':{f:['zn.secA','zn.secB'],k:[]},
-    'DA-06':{f:[],k:[]}
+    /* __acad3dV367: the design's own figures; [figure, columns, rows] where it is not half a row */
+    'DA-01':{f:['zn.plan','clim.sun','clim.wind'],k:[]},
+    'DA-02':{f:[['mdl.kpis',12,2],['mdl.areas',12,4]],k:['site.area','gfa','gba','far','cover']},
+    'DA-03':{f:[['mdl.shadow',12,5],['mdl.axo',12,6]],k:['height','sun.sixplus']},
+    'DA-04':{f:[['mdl.stack',6,6],['mdl.areas',6,6]],k:['gfa','units','storeys','nsa','rooms','rooms.area']},
+    'DA-05':{f:[['mdl.elev',12,7],'zn.secA','zn.secB'],k:['height','storeys']},
+    'DA-06':{f:[['mdl.street',12,6]],k:[]}
   };
   var BIM_RPT_KEYNAME={'site.area':'Site area','far.gfa':'Floor area allowed','cut':'Cut','fill':'Fill','sun.sixplus':'Sun 6 h or more',
-    'gfa':'Gross floor area','levels':'Levels','rooms':'Rooms','rooms.area':'Room area'};
+    'gfa':'Gross floor area','levels':'Levels','rooms':'Rooms','rooms.area':'Room area',
+    'gba':'Gross building area','nsa':'Net sellable area','units':'Homes','storeys':'Storeys','height':'Height','far':'Floor area ratio','cover':'Site coverage'};
   /* a live field as a report datum */
   function bimRptLiveDatum(key,B){
     var q;
@@ -60,7 +63,8 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     if(!r||typeof r!=='object'||!Array.isArray(r.boards))return null;
     var out={id:typeof r.id==='string'?r.id.slice(0,40):'rpt',families:{sa:!!(r.families&&r.families.sa),da:!!(r.families&&r.families.da)},
       boards:r.boards.filter(function(b){return typeof b==='string'&&/^board-c\d{1,6}$/.test(b);}).slice(0,40),
-      entries:{},def:{id:'rpt-title',version:1,props:{project:'',kind:'Site analysis'}},insts:{},manifest:null},k;
+      entries:{},def:{id:'rpt-title',version:1,props:{project:'',kind:'Site analysis'}},insts:{},manifest:null},k,st=bimDvStudyValid(r.study);
+    if(st)out.study=st;   /* __acad3dV367: the shadow study's day and times */
     if(r.entries&&typeof r.entries==='object')for(k in r.entries)if(r.entries.hasOwnProperty(k)&&out.boards.indexOf(k)>=0&&typeof r.entries[k]==='string')out.entries[k]=r.entries[k].slice(0,8);
     if(r.def&&r.def.props&&typeof r.def.props==='object'){
       out.def.version=typeof r.def.version==='number'&&isFinite(r.def.version)?r.def.version:1;
@@ -86,30 +90,64 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
   }
   /* the figures of one entry: its heading, its figures two to a row, its numbers line */
   function bimRptFigs(e,head){
-    var C=BIM_RPT_CONTENT[e.id]||{f:[],k:[]},F=[{f:'text',x:0,y:0,w:12,h:1,o:{t:head}}],y=1,i,t;
-    for(i=0;i<C.f.length;i++){F.push({f:C.f[i],x:(i%2)*6,y:y+Math.floor(i/2)*8,w:6,h:8});}
-    y+=Math.ceil(C.f.length/2)*8;
+    var C=BIM_RPT_CONTENT[e.id]||{f:[],k:[]},F=[{f:'text',x:0,y:0,w:12,h:1,o:{t:head}}],y=1,x=0,rh=0,i,t;
+    C.f.forEach(function(c){   /* __acad3dV367: each in turn along the row, then the next row */
+      var f=Array.isArray(c)?c:[c,6,8];
+      if(x+f[1]>12){y+=rh;x=0;rh=0;}
+      F.push({f:f[0],x:x,y:y,w:f[1],h:f[2]});x+=f[1];rh=Math.max(rh,f[2]);
+    });
+    y+=rh;
     if(C.k.length){
       t=C.k.map(function(k){return (BIM_RPT_KEYNAME[k]||k)+' {{'+k+'}}';}).join(' | ');
       F.push({f:'text',x:0,y:y,w:12,h:1,o:{t:t}});
     }
     return F;
   }
+  /* the plan's boards, put last in the set and in the report */
+  function bimRptAdd(P,R,plan){
+    var n=0;
+    P.boards.forEach(function(x){var m=/^board-c(\d+)$/.exec(x.id);if(m&&+m[1]>n)n=+m[1];});
+    plan.forEach(function(e,i){
+      var id='board-c'+(n+1+i);
+      R.boards.push(id);R.entries[id]=e.id;R.insts[id]={id:id,defId:'rpt-title',version:R.def.version,overrides:{}};
+      P.boards.push(bimBrdKeep({id:id,kind:'custom'},{name:e.id+' '+e.title,figs:bimRptFigs(e,bimRptHeading(R,id))}));P.order.push(id);
+    });
+  }
+  /* __acad3dV367: the report's sheets that show no figure yet: nothing but headings, and no objects of the user's */
+  function bimRptEmpty(){
+    var R=bimRptGet();
+    return R?R.boards.filter(function(id){
+      var B=bimBoardById(id),C=BIM_RPT_CONTENT[R.entries[id]];
+      return B&&C&&C.f.length&&!(B.objs&&B.objs.length)&&(B.figs||[]).every(function(f){return f.f==='text';});
+    }):[];
+  }
+  /* the figures those sheets start with, and the DA sheets when the report has none; every other sheet is left as it is.
+     One undo step -> how many sheets changed */
+  function bimRptFill(da){
+    var R=bimRptGet(),P=bimPresData(),E=bimRptEmpty(),plan;
+    if(!R)return 0;
+    plan=da&&!R.families.da?bimRptPlan({da:true}):[];
+    if(!E.length&&!plan.length)return 0;
+    pushUndo();
+    E.forEach(function(id){
+      var B=bimBoardById(id),e=bimRptEntry(R.entries[id]),own=(B.figs||[]).slice(),y=0,F=bimRptFigs(e,bimRptHeading(R,id));
+      if(own.length>2){own.forEach(function(f){y=Math.max(y,f.y+f.h);});F=own.concat(F.slice(1).map(function(f){f.y+=y-1;return f;}));}   /* the user's own headings stay, on top */
+      else if(own.length)F[0].o.t=own[0].o&&own[0].o.t||F[0].o.t;
+      bimBrdKeep(B,{name:B.name,figs:F,num:B.num});
+    });
+    if(plan.length){P.order=bimPresSeq().map(function(q){return q.id;});bimRptAdd(P,R,plan);R.families.da=true;}
+    saveSoon();bimPresPanelRefresh();
+    return E.length+plan.length;
+  }
   /* New report: its boards, the last pages of the set, in one undo */
   function bimRptNew(fam){
-    var plan=bimRptPlan(fam||{sa:true}),P=bimPresData(),n=0,R,i,e,id,b;
+    var plan=bimRptPlan(fam||{sa:true}),P=bimPresData(),R;
     if(!plan.length){a3dToast('Choose the Site Analysis boards, the DA sheets, or both');return null;}
-    P.boards.forEach(function(x){var m=/^board-c(\d+)$/.exec(x.id);if(m&&+m[1]>n)n=+m[1];});
     pushUndo();
     P.order=bimPresSeq().map(function(q){return q.id;});
     R={id:'rpt-'+Date.now().toString(36),families:{sa:!!fam.sa,da:!!fam.da},boards:[],entries:{},
-      def:{id:'rpt-title',version:1,props:{project:bimProjectLabel(),kind:fam.da?'Site analysis and DA':'Site analysis'}},insts:{},manifest:null};
-    for(i=0;i<plan.length;i++){
-      e=plan[i];id='board-c'+(n+1+i);
-      R.boards.push(id);R.entries[id]=e.id;R.insts[id]={id:id,defId:'rpt-title',version:1,overrides:{}};
-      b=bimBrdKeep({id:id,kind:'custom'},{name:e.id+' '+e.title,figs:bimRptFigs(e,bimRptHeading(R,id))});
-      P.boards.push(b);P.order.push(id);
-    }
+      def:{id:'rpt-title',version:1,props:{project:bimProjectLabel(),kind:fam.da?(fam.sa?'Site analysis and DA':'Development application'):'Site analysis'}},insts:{},manifest:null};
+    bimRptAdd(P,R,plan);
     P.report=R;
     saveSoon();bimPresPanelRefresh();
     a3dToast('The report is '+plan.length+' board'+(plan.length===1?'':'s')+' at the end of the set: a number with no source says Not available');
@@ -262,6 +300,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
   function bimRptMenu(x,y){
     var has=bimRptHas(),items=[['New report: Site Analysis','sa'],['New report: Site Analysis and DA','sada']];
     if(has)items=items.concat(['-',['Sync the headings to the title','sync'],['Export PDF','pdf'],['Export PNG, each board','png'],['Export manifest','man']]);
+    if(bimRptEmpty().length)items.push(['Fill the empty sheets','fill']);   /* __acad3dV367 */
     bimLtMenuOpen(x,y,items,function(k){
       if(k==='sa')bimRptNew({sa:true});
       else if(k==='sada')bimRptNew({sa:true,da:true});
@@ -269,10 +308,11 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
       else if(k==='pdf')bimRptExportPdf();
       else if(k==='png')bimRptExportPng();
       else if(k==='man')bimRptExportManifest();
+      else if(k==='fill'){var n=bimRptFill(false);a3dToast(n+' sheet'+(n===1?'':'s')+' filled; the others are as you left them');}
     });
     return true;
   }
 export {
-  bimRptBoardPng, bimRptDetach, bimRptFreeze, bimRptGet, bimRptHas, bimRptMenu, bimRptNew, bimRptSetHead,
-  bimRptStatus, bimRptSync, bimRptTokens, bimRptValid
+  bimRptBoardPng, bimRptDetach, bimRptExportPdf, bimRptFill, bimRptFreeze, bimRptGet, bimRptHas, bimRptMenu,
+  bimRptNew, bimRptSetHead, bimRptStatus, bimRptSync, bimRptTokens, bimRptValid
 };

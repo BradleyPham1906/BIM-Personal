@@ -3,7 +3,9 @@ import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum, bimPropGroup, bimPropRow, bimPropText } from './palette.js';
+import { bimDesignPropsHtml } from '../analysis/design-study.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimMbUpdateBtn } from '../site-tools/mass-remake.js';
 import { A3D_BLD, bimBldLevels, bimBldValid } from '../bim/bim-model.js';
 import { bimBldUseGroups, bimBldUseSet } from '../bim/building-areas.js';
 import { paint } from '../map/terrain-3d.js';
@@ -42,8 +44,8 @@ function bimBldUsageHtml(){
     if(!bimBldUseGroups(L,use).length)r+=bimPropText('Counted','Not yet: give it a usage, and its floors count in the areas, FAR and the pro forma');
   }
   made=A3D.objs.filter(function(o){return !!o.made;});
-  made.forEach(function(o){r+=bimPropRow('Made from',bimEsc(o.name)+' <button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>');});
-  return bimPropGroup('Building',r);
+  if(made.length)r+=bimPropText('Made from',made.map(function(o){return o.name;}).join(', '))+bimPropRow('',bimMbUpdateBtn()+'<button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(made[0].id)+'">'+(made.length===1?'Use the mass again':'Use the masses again')+'</button>');   /* __acad3dV368: they come back together */
+  return bimPropGroup('Building',r+bimDesignPropsHtml());
 }
 /* the usage chosen: guid '' for the building, v 'as' to follow it. One undo step */
 function bimBldUseChange(guid,v){

@@ -103,7 +103,7 @@ function bimMbSaid(r){
   function n(v,w){return v+' '+w+(v===1?'':'s');}
   r=r||{};
   if(r.error)return Object.prototype.hasOwnProperty.call(E,r.error)?E[r.error]:'The building could not be made: '+r.error;
-  s=(r.added?'Added to the building: ':'Building made: ')+n(r.floors,'floor')+', '+n(r.walls,'wall')+', '+Math.round(r.area)+' m\u00b2';
+  s=(r.added?'Added to the building: ':r.again?'Building updated: ':'Building made: ')+n(r.floors,'floor')+', '+n(r.walls,'wall')+', '+(r.roofs?n(r.roofs,'roof')+', ':'')+Math.round(r.area)+' m\u00b2';
   if(r.over>0.05)s+='. The top '+(Math.round(r.over*100)/100)+' m of the mass is less than a floor and was left out';
   return s;
 }

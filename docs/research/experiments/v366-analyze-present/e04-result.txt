@@ -1,0 +1,10 @@
+ifc IFCROOF IFCROOFTYPE IFCROOFTYPEENUM
+modelCurtain regenCurtainRoofs/1 setCurtainRoofHooks/1
+modelOpenings ROOF_WINDOW
+modelOps placeRoof/1
+modelRoof roofPlan/1
+modelSlabs ROOF_PSET addRoof/1 syncProfileRoofs/1
+openingTypes ROOF_WINDOW
+as made today | levels [["Level 1",0,1200],["Level 2",4.5,400],["Level 3",7.6,400],["Level 4",10.7,400],["Level 5",13.8,400],["Level 6",16.9,400],["Level 7",20,400],["Level 8",23.1,400],["Level 9",26.2,400]] | slabs [bottom, top] [["-2.45","-2.25"],["2.05","2.25"],["5.15","5.35"],["8.25","8.45"],["11.35","11.55"],["14.45","14.65"],["17.55","17.75"],["20.65","20.85"],["23.75","23.95"]]
+roof, pitch 0 FAILED model.err.pitch
+a slab at the walls' top | levels [["Level 1",0,1200],["Level 2",4.5,400],["Level 3",7.6,400],["Level 4",10.7,400],["Level 5",13.8,400],["Level 6",16.9,400],["Level 7",20,400],["Level 8",23.1,400],["Level 9",26.2,400]] | slabs [bottom, top] [["-2.45","-2.25"],["2.05","2.25"],["2.05","2.25"],["5.15","5.35"],["8.25","8.45"],["11.35","11.55"],["14.45","14.65"],["17.55","17.75"],["20.65","20.85"],["23.75","23.95"],["26.85","27.05"]]

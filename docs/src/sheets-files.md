@@ -29,6 +29,43 @@ order: 8
   frame. Undo brings the sheet back. A sheet whose size is not in the page gallery, or that holds another schedule,
   says why it cannot move yet. Sheets are never moved on their own.
 
+## Present the design
+
+**Present design** (in the **Presentation** tab, under **Building** in Properties, or type `PRESENTDESIGN`) makes the
+sheets of a development application from the model and shows them full screen. It works on masses and on a building.
+
+- **Six sheets:** DA-01 the context plan, sun and wind; DA-02 the key numbers and the areas by usage; DA-03 the shadows
+  at three times and the design coloured by usage; DA-04 the storeys and their areas; DA-05 the four elevations with the
+  zoning section and plan; DA-06 two views from the street.
+- **The sheets follow the model.** Change the design and their numbers and pictures change with it. Press **Present
+  design** again to update the sun results too.
+- **Still missing**, in the Presentation tab, lists what the sheets wait for, such as climate data, and which sheets need
+  it. Each has the button that gets it, where there is one.
+- **The shadow study** is drawn at 9:00, 12:00 and 15:00 on the project's sun date. Change the day and the times in the
+  Presentation tab. The ground is drawn level.
+- **The two street views** are perspectives, not to scale. Use one of your saved views in place of either in the figure's options.
+- **Floor area:** the sheets show the floor area zoning counts, with the built area beside it. A number over the zoning limit is marked.
+- **Your own changes stay.** A sheet you arranged keeps its arrangement. Only a sheet with no figure on it is filled:
+  **Report**, **Fill the empty sheets** does that alone.
+- One **Undo** takes a new report away.
+
+## Design options
+
+Try more than one design on the same site. The option on screen is named at the top, beside the design's numbers; press it for
+the menu. On a phone it is in the path's button.
+
+- **New option** copies the design on screen, or starts from an empty site. The one you leave is kept.
+- **Open another option** by its name. What is on screen is kept first, as a version in the History, so nothing is asked or lost.
+- **One site for all.** The location, the property line, the neighbours, the terrain and the zoning limits are shared: change one
+  in any option and it is changed in all. So are the saved views, the sheets and the title block.
+- **Compare options** (or type `OPTIONS`) shows them side by side, at one scale: floor area, FAR, homes, storeys, height, coverage
+  and the sun on the roofs. A number over a limit says so. **Open** puts one on screen.
+- **The options compared** is also a figure for a board, under **The design**. The report's other sheets follow the option on screen.
+- **Rename** and **Delete** act on the option on screen. Undo brings a deleted one back, and its versions stay in the History.
+- **Undo** just after opening an option goes back to the one you came from.
+- An option is a branch in the project's **History**, where two can also be merged. The pro forma and the contacts are the project's,
+  one for all options.
+
 ## Arranging a board
 
 A board's **Edit**, on its bar, arranges its figures, as a sheet's viewports are arranged:

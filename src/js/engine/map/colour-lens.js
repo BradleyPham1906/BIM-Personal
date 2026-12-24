@@ -4,8 +4,10 @@ import { TYPES, meshOf } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { BIM_SCHEME_COLS } from '../bim/room-colour-fill.js';
 import { A3D_PLOT, bimLayerById } from '../layers/layer-rules.js';
+import { bimDesignRec } from '../analysis/design-study.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimAwCtxCol } from '../site-analysis/analysis-workspace.js';
+import { bimBldUseOf } from '../bim/building-areas.js';
 import { bimHexToRgb } from '../render/webgl.js';
 import { bimSkCol } from '../render/surface-kinds.js';
 import { bimClsAssign } from './classify.js';
@@ -36,6 +38,11 @@ import { bimXvPos } from '../views/explode-view.js';
     if(o.context&&o.context.tags)take(o.context.tags);
     if(o.geo&&o.geo.props)take(o.geo.props);
     if(o.context)take(o.context);
+    if(o.bim&&o.bim.building){   /* __acad3dV366: the building's own averages, kept with the design's */
+      k=bimDesignRec('solar');k=k&&k.r.bld;
+      if(k&&k.roof!==null)out['Solar on roof (kWh/m2 a year)']=k.roof;
+      if(k&&k.facade!==null)out['Solar on facades (kWh/m2 a year)']=k.facade;
+    }
     if(o.solar){   /* __acad3dV143 */
       if(o.solar.roof!==null)out['Solar on roof (kWh/m2 a year)']=o.solar.roof;
       if(o.solar.facade!==null)out['Solar on facades (kWh/m2 a year)']=o.solar.facade;
@@ -49,10 +56,17 @@ import { bimXvPos } from '../views/explode-view.js';
     for(i=0;i<m.v.length;i++){if(m.v[i][1]<a)a=m.v[i][1];if(m.v[i][1]>b)b=m.v[i][1];}
     return isFinite(b-a)?Math.round((b-a)*100)/100:null;
   }
+  /* __acad3dV366: a building part's usage is its level's; a part drawn before V366 knows its level by name */
+  function bimLensBuilt(o){
+    var b=A3D.bimModel,g=o.bim.level||'',i;
+    if(!b||!b.use)return '';
+    if(!g&&Array.isArray(b.levels))for(i=0;i<b.levels.length;i++)if(b.levels[i].name===o.bim.storey)g=b.levels[i].guid;
+    return bimBldUseOf(b.use,g);
+  }
   /* one object's value under the lens: {v, name, col?} or null */
   function bimLensValue(o,st){
     var v,u,ly,k;
-    if(st.by==='usage'){u=o.usage?bimUsageById(o.usage):null;return u?{v:'u:'+u.id,name:u.name,col:u.color}:null;}
+    if(st.by==='usage'){u=o.usage||(o.bim&&o.bim.building?bimLensBuilt(o):'');u=u?bimUsageById(u):null;return u?{v:'u:'+u.id,name:u.name,col:u.color}:null;}
     if(st.by==='level'){
       if(!o.level)return null;
       for(k=0;k<A3D.levels.length;k++)if(A3D.levels[k].id===o.level)return {v:'l:'+k,name:A3D.levels[k].name,order:k};

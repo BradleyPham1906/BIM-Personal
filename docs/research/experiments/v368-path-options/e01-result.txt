@@ -1,0 +1,10 @@
+branch before a version: {"error":"Commit a version first: a branch starts at one"}
+version: {"ms":6}
+store after 1 version: {"blobs":60,"chars":286563}
+branch: {"name":"Option B","at":"c-my1otlf1-1"}
+switch with work not kept: {"error":"Commit or discard the changes first: switching would lose them"}
+store after 2 versions: {"blobs":62,"chars":289345}
+compare, ms and rows: {"ms":9,"c":[{"name":"main","current":false,"m":{"objects":51,"walls":36,"wallLength":0,"openings":0,"rooms":0,"roomArea":0,"gba":4400,"levels":1,"cut":0,"fill":0}},{"name":"Option B","current":true,"m":{"objects":3,"walls":0,"wallLength":0,"openings":0,"rooms":0,"roomArea":0,"gba":8000,"levels":1,"cut":0,"fill":0}}]}
+B: {"gba":8000,"gfa":7260,"units":64,"height":18.6,"heightMax":40,"parts":0,"building":{"rev":1,"name":"Building","bytes":203292,"objs":0,"walls":0,"guids":0,"pages":[],"dups":0,"box":null,"locked":true}}
+switch to A: {"ms":58,"r":{"name":"main","head":"c-my1otlf1-1"}}
+A: {"gba":4400,"gfa":4020,"units":30,"height":29.3,"heightMax":25,"solar":{"kwh":2030702,"why":""}}

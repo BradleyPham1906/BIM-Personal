@@ -284,7 +284,8 @@ test('an old board\'s text is untouched: no binding, no field read', () => {
 
 test('the key table: every key is one, an alias finds its key, anything else is not a field', () => {
   L.keys().forEach((k) => assert.equal(L.key(k[0])[0], k[0]));
-  assert.equal(L.key('gba')[0], 'gfa');
+  assert.equal(L.key('gba')[0], 'gba');   // V367: built area, no longer another name for gfa
+  assert.equal(L.key('site')[0], 'site.area');
   assert.equal(L.key('constructor'), null);
   assert.equal(L.key('toString'), null);
   assert.equal(L.key(null), null);

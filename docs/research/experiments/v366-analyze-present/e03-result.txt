@@ -1,0 +1,10 @@
+SA-02 ["text","zn.table","zn.rules","text"] pictures 5 | not there: 0 | Gross floor area ÷ lot area 4.00 (12,000 m²) 1.34 (4,020 m²) Complies Buildi
+SA-03 ["text","zn.plan","text"] pictures 1 | not there: 0 | 
+SA-08 ["text","zn.yield","zn.plates","text"] pictures 2 | not there: 0 | Gross floor area on one scale from zero: what the FAR permits, what the enve
+DA-01 ["text","clim.sun","clim.wind"] pictures 0 | not there: 2 | 
+DA-02 ["text","zn.yield","text"] pictures 1 | not there: 0 | Gross floor area on one scale from zero: what the FAR permits, what the enve
+DA-03 ["text","clim.sun","text"] pictures 0 | not there: 1 | 
+DA-04 ["text","text"] pictures 0 | not there: 0 | 
+DA-05 ["text","zn.secA","zn.secB"] pictures 2 | not there: 0 | 
+DA-06 ["text"] pictures 0 | not there: 0 | 
+status "Report: 14 boards; not exported yet"

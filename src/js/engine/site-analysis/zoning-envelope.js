@@ -335,8 +335,10 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
     return false;
   }
   /* the design against it: GFA (usages), height, ground coverage, every element outside the envelope */
-  function bimZnProposed(C){
-    var out=[],hmax=null,i,j,o,m,q,v,s=bimUsageSummary(null),gfa=s.total.GFA>0?s.total.GFA:null,cov=null,base=[],y0=C.legs.y0;
+  function bimZnProposed(C){return bimZnDesign(C.legs.y0,function(p,y){return bimZnAllows(C,p,y);});}
+  /* __acad3dV367: the same with no zoning, for the boards: y0, the ground; allows, when there is an envelope */
+  function bimZnDesign(y0,allows){
+    var out=[],hmax=null,i,j,o,m,q,v,s=bimUsageSummary(null),gfa=s.total.GFA>0?s.total.GFA:null,cov=null,base=[];
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
       if(o.context||o.envelope)continue;
@@ -348,7 +350,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
         v=m.v[j];var p=[v[0]+q[0],v[2]+q[2]],y=v[1]+q[1]-y0;
         if(hmax===null||y>hmax)hmax=y;
         if(y<lo)lo=y;
-        if(!bad&&!bimZnAllows(C,p,y))bad=true;
+        if(!bad&&allows&&!allows(p,y))bad=true;
       }
       if(bad)out.push({id:o.id,name:o.name});
       if((ut==='mass'||ut==='floor')&&lo>-0.5)base.push({a:bimUsageMeasure(o).footprint,y:lo});   /* a basement covers no ground */
@@ -1001,6 +1003,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
 
 export {
   A3D_ZN, BIM_ZN_ATTR, bimZn, bimZnAllows, bimZnArea2, bimZnAuto, bimZnBoardHtml, bimZnBuild, bimZnCalc,
-  bimZnConvex, bimZnEnvelopeObj, bimZnFoundText, bimZnFromLayer, bimZnInset, bimZnLegs, bimZnNum, bimZnPlate,
-  bimZnProperty, bimZnRemoveEnvelope, bimZnRules, bimZnSaHtml, bimZnSet, bimZnStepAdd, bimZnStepDel
+  bimZnConvex, bimZnDesign, bimZnEnvelopeObj, bimZnFoundText, bimZnFromLayer, bimZnHas, bimZnInset, bimZnLegs,
+  bimZnNum, bimZnPlate, bimZnProperty, bimZnRemoveEnvelope, bimZnRules, bimZnSaHtml, bimZnSet, bimZnStepAdd,
+  bimZnStepDel
 };

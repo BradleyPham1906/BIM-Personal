@@ -4,6 +4,7 @@ import { bimGradeStale, bimRegrade } from '../terrain/grading.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropGroup, bimPropRow, bimPropText } from '../properties/palette.js';
 import { bimResLayers, bimResultLayerUpdate } from '../analysis/results-layers.js';
+import { bimBldLevels } from '../bim/bim-model.js';
 import { bimLevelById } from '../views/schedules.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
 import { bimBobFind } from './board-objects.js';
@@ -68,12 +69,13 @@ import { bimBdeBtn, bimBdeOpt } from './board-design-props.js';
   }
   function bimLvNumberMenu(x,y){
     var items=bimLvMenuItems(bimLiveKeys().filter(function(k){return k[2]!=='text'&&!k[4];}));
-    if(A3D.levels.length){
+    var LV=bimBldLevels()?bimBldLevels().map(function(l){return {id:l.guid,name:l.name};}):A3D.levels;   /* __acad3dV367 */
+    if(LV.length){
       items.push('-');
-      A3D.levels.forEach(function(L,i){items.push(['Gross area: '+L.name,'level.area#'+i]);});
+      LV.forEach(function(L,i){items.push(['Gross area: '+L.name,'level.area#'+i]);});
     }
     bimLtMenuOpen(x,y,items,function(a){
-      var m=/^level\.area#(\d+)$/.exec(a),L=m?A3D.levels[+m[1]]:null;
+      var m=/^level\.area#(\d+)$/.exec(a),L=m?LV[+m[1]]:null;
       if(m){if(L)bimLvAddNumber('level.area',L.id);}
       else bimLvAddNumber(a);
     });
@@ -85,7 +87,7 @@ import { bimBdeBtn, bimBdeOpt } from './board-design-props.js';
     if(!E||E[2]==='text')return null;
     b={k:'num',src:E[0]};
     if(E[4]){
-      lv=bimLevelById(id);
+      lv=bimLevelById(id)||(bimBldLevels()||[]).filter(function(l){return l.guid===id;}).map(function(l){return {id:l.guid,name:l.name};})[0];
       if(!lv){a3dToast('That level is not in the project');return null;}
       b.id=lv.id;b.nm=lv.name;
     }

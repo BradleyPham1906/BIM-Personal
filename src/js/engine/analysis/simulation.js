@@ -6,10 +6,11 @@ import { bimHHMM, bimPad2, bimSunCalc, bimSunNow, bimSunNum, bimSunSettings } fr
 import { bimTerrainTin } from '../terrain/terrain-tin.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimTinHeightAt } from '../site/alignment-profile.js';
-import { bimLayerShown } from '../layers/layer-rules.js';
+import { bimDsSolids, bimDsStudy, bimDsTargets } from './design-solids.js';
+import { bimDesignKeepSolar } from './design-study.js';
 import { bimResHolds, bimSimDrawFlow } from './results-layers.js';
-import { bimAnalyzeRefresh } from './analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimBldWait } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -126,11 +127,10 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
     return out;
   }
   /* every solid's world triangles, with its box, for the shading rays */
-  function bimSolarOccluders(){
-    var out=[],i,k,o,m,q,w,b,f,j;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];m=(o.t==='solid')?meshOf(o):null;
-      if(!m||!m.f||!m.v||!bimLayerShown(o))continue;
+  function bimSolarOccluders(list){
+    var out=[],i,k,o,m,q,w,b,f,j,S=list||bimDsSolids();   /* __acad3dV366: the building as its blocks (design-solids.js) */
+    for(i=0;i<S.length;i++){
+      o=S[i];m=meshOf(o);
       q=bimObjOffset(o);w=m.v.map(function(p){return [p[0]+q[0],p[1]+q[1],p[2]+q[2]];});
       b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
       for(k=0;k<w.length;k++)for(j=0;j<3;j++){b[j]=Math.min(b[j],w[k][j]);b[j+3]=Math.max(b[j+3],w[k][j]);}
@@ -183,52 +183,49 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
     }
     return {beam:beam/1000,sky:sky/1000,total:(beam+sky)/1000,seen:seen};
   }
-  /* the buildings asked for: the selection's solids, else (none selected, or none of it solid) every solid */
-  function bimSolarTargets(ids){
-    function solid(o){return o&&o.t==='solid'&&meshOf(o)&&bimLayerShown(o);}
-    var T=ids&&ids.length?ids.map(objById).filter(solid):[];
-    return T.length?T:A3D.objs.filter(solid);
+  function bimSolarTargets(ids){return bimDsTargets(ids);}
+  /* one cell's year added to its solid's sums */
+  function bimSolarAdd(r,fc,yr,occ,noShade){
+    var e=bimSolarFace(fc,yr,occ,noShade);
+    r[fc.k].area+=fc.area;r[fc.k].kwh+=e.total*fc.area;
+    r.faces.push({k:fc.k,c:fc.c,n:fc.n,area:fc.area,kwhm2:e.total,beam:e.beam,sky:e.sky});
   }
-  function bimSolarObject(o,yr,occ,noShade){
-    var F=bimSolarFaces(o),r={roof:{area:0,kwh:0},facade:{area:0,kwh:0},faces:[]},i,fc,e,k;
-    for(i=0;i<F.length;i++){
-      fc=F[i];
-      if(fc.n[1]<-0.99)continue;   /* the ground floor's underside */
-      e=bimSolarFace(fc,yr,occ,noShade);
-      k=fc.n[1]>0.01?'roof':'facade';
-      r[k].area+=fc.area;r[k].kwh+=e.total*fc.area;
-      r.faces.push({k:k,c:fc.c,n:fc.n,area:fc.area,kwhm2:e.total,beam:e.beam,sky:e.sky});
-    }
-    r.roof.kwhm2=r.roof.area?r.roof.kwh/r.roof.area:null;
-    r.facade.kwhm2=r.facade.area?r.facade.kwh/r.facade.area:null;
-    return r;
-  }
-  /* SOLAR: in slices, so the page stays alive; resolves with the result */
+  /* SOLAR: in slices, so the page stays alive; resolves with the result. __acad3dV366: on cells of about 3 m, those another
+     solid covers left out, and the design's totals kept (design-study.js) */
   function bimSolarRun(opts){
     opts=opts||{};
-    var miss=bimSunNow().missing;
+    var miss=bimSunNow().missing,w;
     if(miss)return Promise.resolve({error:'Set the site '+miss.join(', ')+' first (Properties > Site > Location)'});
     if(A3D_SIM.busy)return Promise.resolve({error:'A simulation is already running'});
-    var yr=bimSolarYear(opts.year),T=bimSolarTargets(opts.ids||(A3D.selSet&&A3D.selSet.length?A3D.selSet:null));
+    w=opts.waited?null:bimBldWait();
+    if(w)return w.then(function(){return bimSolarRun({ids:opts.ids,noShade:opts.noShade,year:opts.year,waited:true});});
+    var yr=bimSolarYear(opts.year),D=bimDsStudy(opts.ids||(A3D.selSet&&A3D.selSet.length?A3D.selSet:null)),T=D.T;
     if(!T.length)return Promise.resolve({error:'There are no buildings or solids to put the sun on'});
-    var occ=bimSolarOccluders(),res={},i=0,t0=Date.now(),stamp=bimSimStamp();
+    var occ=bimSolarOccluders(),res={},i=0,c=0,t0=Date.now(),stamp=bimSimStamp();
+    T.forEach(function(t){res[t.o.id]={roof:{area:0,kwh:0},facade:{area:0,kwh:0},faces:[]};});
     A3D_SIM.busy='solar';
     return new Promise(function(done){
       function slice(){
         var until=Date.now()+40;
         try{
-          while(i<T.length&&Date.now()<until){res[T[i].id]=bimSolarObject(T[i],yr,occ,!!opts.noShade);i++;}
+          while(i<T.length&&Date.now()<until){
+            if(c<T[i].cells.length)bimSolarAdd(res[T[i].o.id],T[i].cells[c++],yr,occ,!!opts.noShade);else{i++;c=0;}
+          }
         }catch(eS){A3D_SIM.busy=null;console.warn('[BIM] solar',eS);done({error:'The solar simulation failed - see the console'});return;}
-        if(i<T.length){if(i%5===0)bimAnalyzeRefresh();setTimeout(slice,0);return;}
+        if(i<T.length){setTimeout(slice,0);return;}
         A3D_SIM.busy=null;
-        var k,o,R,best=null,sumA=0,sumK=0;
-        for(k in res)if(res.hasOwnProperty(k)){
-          o=objById(k);R=res[k];
-          if(o)o.solar={roof:R.roof.kwhm2===null?null:Math.round(R.roof.kwhm2),facade:R.facade.kwhm2===null?null:Math.round(R.facade.kwhm2),
+        var best=null,sumA=0,sumK=0;
+        A3D.objs.forEach(function(o){if(o.solar&&(o.made||(o.bim&&o.bim.building)))delete o.solar;});   /* never counted beside the building */
+        T.forEach(function(t){
+          var o=t.o,R=res[o.id];
+          ['roof','facade'].forEach(function(k){R[k].kwhm2=R[k].area?R[k].kwh/R[k].area:null;});
+          if(!o.bld&&!(o.bim&&o.bim.building))o.solar={roof:R.roof.kwhm2===null?null:Math.round(R.roof.kwhm2),facade:R.facade.kwhm2===null?null:Math.round(R.facade.kwhm2),
             roofKwh:Math.round(R.roof.kwh),computed:new Date().toISOString().slice(0,10),shaded:!opts.noShade};
-          if(R.roof.area){sumA+=R.roof.area;sumK+=R.roof.kwh;if(!best||R.roof.kwhm2>best.v)best={id:k,v:R.roof.kwhm2};}
-        }
-        A3D_SIM.solar={objects:res,count:T.length,steps:yr.length,roofMean:sumA?sumK/sumA:null,best:best,ms:Date.now()-t0,stamp:stamp,shaded:!opts.noShade};
+          if(R.roof.area){sumA+=R.roof.area;sumK+=R.roof.kwh;if(!best||R.roof.kwhm2>best.v)best={id:o.id,v:R.roof.kwhm2};}
+        });
+        A3D_SIM.solar={objects:res,count:T.length,steps:yr.length,roofMean:sumA?sumK/sumA:null,best:best,ms:Date.now()-t0,stamp:stamp,shaded:!opts.noShade,
+          cells:D.count,size:D.cut.own,by:D.by};
+        if(!opts.noShade)bimDesignKeepSolar(T,A3D_SIM.solar);
         saveSoon();refreshProps();paint();
         done(A3D_SIM.solar);
       }
@@ -376,7 +373,7 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
     }catch(eD){console.warn('[BIM] simulation overlay',eD);}
   }
 export {
-  A3D_SIM, BIM_SIM_RAMP, bimRainFlow, bimRainHeap, bimRainTerrain, bimSimDrawGrid, bimSimGridImage,
-  bimSimStale, bimSimStamp, bimSolarFaces, bimSolarOccluders, bimSolarRun, bimSolarTargets, bimSolarYear,
-  bimSunHours, drawSimOverlays
+  A3D_SIM, BIM_SIM_RAMP, bimRainFlow, bimRainHeap, bimRainTerrain, bimRayBlocked, bimSimDrawGrid,
+  bimSimGridImage, bimSimStale, bimSimStamp, bimSolarFaces, bimSolarOccluders, bimSolarRun, bimSolarTargets,
+  bimSolarYear, bimSunHours, drawSimOverlays
 };

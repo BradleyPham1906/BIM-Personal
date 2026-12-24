@@ -61,6 +61,40 @@ floors take 3 s in one change; a courtyard comes out wrong, so it is refused. No
 and MAKEBUILDING makes masses a building (`site-tools/mass-building-run.js`). Browser check
 `tests/e2e/bim_phase364_connect_check.mjs` (desktop, phone, time). V363 is the field reports' number (its PR is open).
 
+2026-12-24: V366 and V367 written, the last two steps of the path, Analyze and Present (`docs/research/research-analyze-present.md`;
+plans in `docs/work-orders/v366/` and `v367/`). Measured on one design as masses and as a building: the areas agree, but a board's
+yearly solar yield goes from 1171 to 4019 MWh (about 2031 is right) and is not marked out of date, the report cannot see the building's
+areas or levels, and DA-06 is empty. The cure, closed bodies from the level outlines, gives both the same numbers in under 0.1 s. No app
+code changed. The owner, 2026-12-24: "Go as recommended" (D1 to D7), so Claude builds both, V366 first.
+
+2026-12-24: V366 complete. Every sun, solar, shadow, wind and Ladybug study reads the building as closed blocks made from its level
+outlines (`analysis/design-bodies.js`, `design-solids.js`), on cells of 3 m; ANALYZEDESIGN runs sun hours and solar in one step and keeps
+the totals in `A3D.site.design` (`design-study.js`), which the boards read and mark out of date; Make building adds flat roofs; Colour By
+usage colours the building. Browser check `tests/e2e/bim_phase366_analyze_check.mjs` (desktop, phone, time, ladybug).
+
+2026-12-24: V367 complete, the last step of the path. PRESENTDESIGN (`sheets/design-present.js`) makes the six DA sheets, or fills the
+empty ones, brings the sun results up to date, draws the pictures and starts the slide show. Seven `mdl.*` figures
+(`design-boards.js`, `design-figures.js`) with pictures captured from the model (`design-views.js`); the boards' live fields read
+masses and the building alike, with GBA its own field. Browser check `tests/e2e/bim_phase367_present_check.mjs` (desktop, building, phone, time).
+
+2026-12-24: V368 and V369 written, the path always in view and design options (`docs/research/research-path-options.md`; plans in
+`docs/work-orders/v368/` and `v369/`). Measured: a mass used again is counted twice (8800 m2 for 4400), a building made again stands on
+the old one (80 walls for 44), branches do not share the site, and restoring a version or opening a branch drops every board and the
+report (`bimRestoreState` sets `A3D.pres` from a version, which has none; only Undo brings them back). No app code changed. Waiting for the
+owner's decisions D1 to D8; they join the queue then.
+
+2026-12-24: V368 complete, the path always in view. The owner: "Go as recommended" (D1 to D8). One bar in the project tabs' row
+(`ui/path-steps.js`, `ui/path-bar.js`): the five steps and the design's numbers; a phone has one chip. A building knows the masses it was
+made from (`bimModel.made`, `site-tools/mass-remake.js`): it is replaced, not doubled, and going back to the masses counts them once. A
+restored version keeps today's boards. The building engine's loads take turns (`bimBldTurn`): two at once could leave Make building
+waiting for ever. Browser check `tests/e2e/bim_phase368_path_check.mjs` (desktop, remake, phone, time).
+
+2026-12-24: V369 complete, design options. An option is a branch (`history/options.js`, `history/options-run.js`), made, opened, renamed
+and deleted from the bar; what is on screen is kept first; all options stand on one site (`bimOpCarry`, in `bimHistSwitch`). An undo state
+names its option (`opt`), so Undo never puts one option's design in another. `sheets/design-options.js`: Compare options and the figure
+`mdl.options`, each option read by putting its model in place for a moment (`bimOpWith`) under a revision no edit can have, so no kept
+result sees it. Browser check `tests/e2e/bim_phase369_options_check.mjs` (desktop, swap, building, phone, time).
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

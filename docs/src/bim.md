@@ -61,16 +61,19 @@ Properties changes the type, and with it every instance.
 ### From a mass to a building
 
 Select one or more masses and press **Make building** in Properties (also on the Massing & Site tab, or type
-MAKEBUILDING). They become one building in BIM: a level at every floor, joined 200 mm outer walls and a 200 mm floor slab on
-each level. A podium with a tower on it works, and so do the storeys **Generate massing** makes.
+MAKEBUILDING). They become one building in BIM: a level at every floor, joined 200 mm outer walls, a 200 mm floor slab on
+each level and flat roofs. A podium with a tower on it works, and so do the storeys **Generate massing** makes.
 
 - The areas and usages stay as they were. Each level takes its mass's usage, and the mass stops counting.
-- The mass is hidden, not deleted: **Use the mass again**, under Building in Properties, brings it back. The building stays,
-  and both count, until you clear the building's usage or undo.
+- The mass is hidden, not deleted: **Use the mass again**, under Building in Properties, brings it back and takes the building out,
+  so nothing is counted twice.
+- Change a mass and the building is out of date. **Update the building**, under Building in Properties and in the path at the top,
+  makes it again in its place. A level you gave a usage of its own keeps it.
+- A building you drew on in BIM is never replaced without asking: replacing it would lose that work.
 - With a building already in the project, the masses are added to it. Floors within 50 mm of a level use that level.
 - One Undo takes all of it back.
 - A mass with a courtyard, floors of different usages at one height, and more than 60 floors are refused, with the reason.
-- There is no roof yet: draw it in BIM.
+- Each part of the top gets a flat roof, a 200 mm slab on its walls. It is no floor area. Draw a pitched roof in BIM.
 
 ### The building's areas
 

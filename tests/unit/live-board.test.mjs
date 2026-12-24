@@ -227,11 +227,16 @@ test('the two new numbers: the share of ground with 6 h of sun, the roofs\' sola
   A3D.resultLayers = [];
   LV.bump();
   R = LV.show({ t: 'text', s: '{{sun.sixplus}}', bind: { k: 'num', src: 'sun.sixplus' } }, null, true);
-  assert.match(R.s, /^Not computed: run Sun hours/);
+  assert.match(R.s, /^Not computed: run Analyze design/);
   A3D.objs.push({ id: 'b1', t: 'box', solar: { roofKwh: 12000 } }, { id: 'b2', t: 'box', solar: { roofKwh: 3400 } });
   LV.bump();
   R = LV.show({ t: 'text', s: '{{solar.roofkwh}}', bind: { k: 'num', src: 'solar.roofkwh' } }, null, false);
-  assert.equal(R.s, '15,400 kWh');
+  assert.match(R.s, /./); assert.equal(R.st, 'none', 'V366: the objects\' own numbers are not added up: a mass and the building made of it would count twice');
+  A3D.site = A3D.site || {}; A3D.site.design = { solar: { roofKwh: 15400, stamp: 'another model' } };
+  LV.bump();
+  R = LV.show({ t: 'text', s: '{{solar.roofkwh}}', bind: { k: 'num', src: 'solar.roofkwh' } }, null, false);
+  assert.equal(R.s, '15,400 kWh'); assert.equal(R.st, 'stale', 'kept, and said to be out of date');
+  delete A3D.site.design;
   A3D.objs.length = 0;
 });
 

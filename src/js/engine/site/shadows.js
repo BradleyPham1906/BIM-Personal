@@ -5,7 +5,7 @@ import {
   bimPad2, bimSunCalc, bimSunDayText, bimSunNow, bimSunNum, bimSunStudy, bimSunTzAt
 } from './sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
-import { bimLayerShown } from '../layers/layer-rules.js';
+import { bimDsSolids } from '../analysis/design-solids.js';
 import { A3D_ANIM, bimAnimLive } from '../site-analysis/motion.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_RV } from '../render/rendered-view.js';
@@ -31,11 +31,10 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
     return g===null?0:g;
   }
   function bimShadowCasters(g,date){   /* __acad3dV169: the date, for the trees' leaves */
-    var out=[],i,k,o,q,v,w,top;
-    for(i=0;i<A3D.objs.length;i++){
-      o=A3D.objs[i];
-      if(o.t!=='solid'||!o.mesh||!o.mesh.v||!o.mesh.f||!o.mesh.v.length)continue;
-      if(!bimLayerShown(o))continue;   /* __acad3dV121 */
+    var out=[],i,k,o,q,v,w,top,S=bimDsSolids();   /* __acad3dV121: shown ones; __acad3dV366: the building as its closed blocks */
+    for(i=0;i<S.length;i++){
+      o=S[i];
+      if(!o.mesh)continue;
       q=bimObjOffset(o);v=o.mesh.v;w=[];top=-Infinity;
       for(k=0;k<v.length;k++){w.push([v[k][0]+q[0],v[k][1]+q[1],v[k][2]+q[2]]);if(w[k][1]>top)top=w[k][1];}
       if(o.bim&&o.bim.type==='floor'&&top<=g+0.5)continue;
@@ -71,8 +70,9 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
   }
   function drawSunShadows(ctx,V,W,H){
     A3D.lastShadows=null;
-    if(!A3D.showSun||!bimCameraIsPlan()||A3D_RV.drew)return;   /* __acad3dV119; __acad3dV194: the rendered view casts its own */
-    var sun=bimSunNow();
+    var own=A3D.pic&&A3D.pic.sun;   /* __acad3dV367: a picture's own moment */
+    if((!A3D.showSun&&!own)||!bimCameraIsPlan()||A3D_RV.drew)return;   /* __acad3dV119; __acad3dV194: the rendered view casts its own */
+    var sun=own||bimSunNow();
     if(sun.missing){A3D.lastShadows={missing:sun.missing};return;}
     if(!(sun.elevation>0)){A3D.lastShadows={night:true,elevation:sun.elevation,azimuth:sun.azimuth};return;}
     try{

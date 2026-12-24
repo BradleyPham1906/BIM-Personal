@@ -9,6 +9,7 @@ import {
   bimResById, bimResGone, bimResLayers, bimResStale, bimResultLayerUpdate
 } from '../analysis/results-layers.js';
 import { bimClbE } from '../site-analysis/climate-board.js';
+import { bimBldLevels } from '../bim/bim-model.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimBuildRoomSchedule, bimLevelAreas } from '../views/schedules.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
@@ -47,7 +48,10 @@ import { bimBdeAdd, bimBdeWork } from './board-design-edit.js';
     var sig=A3D_REV+'|'+A3D_UNITS.key,R;
     if(sig!==A3D_LBD.sig){A3D_LBD.sig=sig;A3D_LBD.rows={};}
     if(A3D_LBD.rows.hasOwnProperty(src))return A3D_LBD.rows[src];
-    if(src==='levels')R=A3D.levels.map(function(L){
+    if(src==='levels'&&bimBldLevels())R=bimBldLevels().map(function(l){   /* __acad3dV367: the building's own */
+      return {level:l.name,gross:l.gross>0?l.gross:'',net:l.net>0?l.net:'',eff:l.gross>0&&l.net>0?Math.round(l.net/l.gross*1000)/10:''};
+    });
+    else if(src==='levels')R=A3D.levels.map(function(L){
       var a=bimLevelAreas(L.id);
       return {level:L.name,gross:a.gross===null?'':a.gross,net:a.net>0?a.net:'',eff:a.efficiency===null?'':Math.round(a.efficiency*10)/10};
     });

@@ -54,7 +54,7 @@ test('the colour runs from calm to 1.5 times the free wind', () => {
 
 test('BimCraft\'s lbm3d.js, flagged as the worker flags it, stays stable and slows the wind behind the cube', async () => {
   const { Lbm3D, FLAG } = await import(pathToFileURL(LIB).href);
-  const J = E.bimWindSetup([CUBE], 270, 5, 1.5, 6000, 2), D = J.dom, u = J.uLat;
+  const J = E.bimWindSetup([CUBE], 270, 5, 1.5, 14000, 2), D = J.dom, u = J.uLat;
   const L = new Lbm3D({ nx: D.nx, ny: D.ny, nz: D.nz, nu: J.nu, Cs: J.Cs, periodic: [false, true, false] });
   for (let z = 0; z < D.nz; z++) for (let y = 0; y < D.ny; y++) for (let x = 0; x < D.nx; x++) {
     const i = x + D.nx * (y + D.ny * z);

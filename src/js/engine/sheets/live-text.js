@@ -19,6 +19,8 @@ import { bimDispNum } from '../properties/palette.js';
     if(kind==='count')return {u:'',dp:0};
     if(kind==='pct')return {u:' %',dp:0};   /* __acad3dV175b */
     if(kind==='kwh')return {u:' kWh',dp:0};
+    if(kind==='len')return {u:' m',dp:1};   /* __acad3dV367 */
+    if(kind==='ratio')return {u:'',dp:2};
     return null;
   }
   /* the fields in a string, in order: [{i: where it starts, n: its length, key, dp: its decimals or null}] */

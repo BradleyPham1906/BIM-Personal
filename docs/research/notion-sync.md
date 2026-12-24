@@ -82,6 +82,7 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-animation.md` | `403cbfcc3a388101837ec19cf0e0a894` |
 | `docs/research/research-traffic.md` | `403cbfcc3a388128b93be79356396b92` |
 | `docs/research/research-arcgis-site-analysis.md` | `3fecbfcc3a388106bad2c9be7ba8111c` |
+| `docs/research/research-analyze-present.md` (and `experiments/v366-analyze-present/`) | `440cbfcc3a38818bbfd9ca401c05ef45` (tasks V366, V367: `440cbfcc3a388101ada7d31052c760db`, `440cbfcc3a3881a0840bc721d39719f4`) |
 | `docs/research/research-archidiagram.md` | `3fecbfcc3a388195adb9e5492391d6e2` |
 | `docs/research/research-assets.md` | `3fecbfcc3a38811a8256d14749e71ebd` |
 | `docs/research/research-bim-hub.md` | `3fecbfcc3a3881bea10cea15da11cf25` |
