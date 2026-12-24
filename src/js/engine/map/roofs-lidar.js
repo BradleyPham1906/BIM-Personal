@@ -23,6 +23,28 @@ function bimRoofJacobi(A) {
   return { values: [a[0][0], a[1][1], a[2][2]], vectors: [[v[0][0],v[1][0],v[2][0]],[v[0][1],v[1][1],v[2][1]],[v[0][2],v[1][2],v[2][2]]] };
 }
 
+/* WO-02 Fit the least-squares plane through the centroid. */
+function bimRoofPlane(pts) {
+  var n = pts.length;
+  if (n < 3) return null;
+  var cx = 0, cy = 0, cz = 0, i;
+  for (i = 0; i < n; i++) { cx += pts[i][0]; cy += pts[i][1]; cz += pts[i][2]; }
+  var c = [cx / n, cy / n, cz / n];
+  var c00 = 0, c01 = 0, c02 = 0, c11 = 0, c12 = 0, c22 = 0;
+  for (i = 0; i < n; i++) { var dx = pts[i][0] - c[0], dy = pts[i][1] - c[1], dz = pts[i][2] - c[2]; c00 += dx * dx; c01 += dx * dy; c02 += dx * dz; c11 += dy * dy; c12 += dy * dz; c22 += dz * dz; }
+  c00 /= n; c01 /= n; c02 /= n; c11 /= n; c12 /= n; c22 /= n;
+  var cov = [[c00, c01, c02], [c01, c11, c12], [c02, c12, c22]];
+  var dec = bimRoofJacobi(cov);
+  var vals = dec.values, vecs = dec.vectors, minIdx = 0;
+  for (i = 1; i < 3; i++) if (vals[i] < vals[minIdx]) minIdx = i;
+  var normal = [vecs[minIdx][0], vecs[minIdx][1], vecs[minIdx][2]];
+  if (normal[2] < 0) { normal[0] = -normal[0]; normal[1] = -normal[1]; normal[2] = -normal[2]; }
+  var rms = 0;
+  for (i = 0; i < n; i++) { var d = normal[0] * (pts[i][0] - c[0]) + normal[1] * (pts[i][1] - c[1]) + normal[2] * (pts[i][2] - c[2]); rms += d * d; }
+  rms = Math.sqrt(rms / n);
+  return { c: c, n: normal, rms: rms };
+}
+
 /* WO-03 bimRoofInRing(pts, ring): points whose (x,y) is inside the ring (even-odd) */
 function bimRoofInRing(pts, ring) {
   var result = [];
