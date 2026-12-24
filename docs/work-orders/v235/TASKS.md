@@ -18,7 +18,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimGlEdges(ids, links)`
+## [x] WO-01 [Cline] `bimGlEdges(ids, links)`
 
 - **It must:** SPEC 5 WO-01: the network's edges: for each link in order that is an object, not rejected, joins two different ids both in `ids`, one edge per unordered pair (the first met): {a, b (a < b), w: 3, 2 or 1 for strength 1, 2 or 3, else 2}.
 - **May use:** nothing.
@@ -28,7 +28,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimGlBlocks(ids, links, minSep)`
+## [x] WO-02 [Cline] `bimGlBlocks(ids, links, minSep)`
 
 - **It must:** SPEC 5 WO-02: Tarjan's depth-first search with low-links over bimGlEdges, neighbours sorted, roots taken in sorted id order: {articulation: the articulation points sorted, bridges: [{a, b (a < b), sides: [rooms on a's side, rooms on b's side] within that connected part]}] keeping those whose smaller side is at least minSep (1 unless above 0), sorted by 'a|b'}.
 - **May use:** bimGlEdges (WO-01).
@@ -38,7 +38,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimGlHubs(ids, links)`
+## [x] WO-03 [Cline] `bimGlHubs(ids, links)`
 
 - **It must:** SPEC 5 WO-03: hub score = the sum of a room's edge weights (bimGlEdges); {hub: {id: score} for every id, top: the highest (ties to the first in sorted order; null when no ids), max, avg: the mean over all ids (0 when none)}.
 - **May use:** bimGlEdges (WO-01).
@@ -48,7 +48,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimGlDepth(ids, links)`
+## [x] WO-04 [Cline] `bimGlDepth(ids, links)`
 
 - **It must:** SPEC 5 WO-04: hops by breadth-first search over bimGlEdges. The largest connected part (ties to the one holding the earliest sorted id); its centre the room of least eccentricity (ties to the earliest sorted id); depth: hops from the centre for every room of that part; avg and max over those rooms other than the centre (0 when none). {centre, depth, avg, max}; centre null when there are no ids.
 - **May use:** bimGlEdges (WO-01).
@@ -58,7 +58,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-05 [Cline] `bimGlLouvain(ids, links, gamma)`
+## [x] WO-05 [Cline] `bimGlLouvain(ids, links, gamma)`
 
 - **It must:** SPEC 5 WO-05: Louvain with resolution gamma (1 unless above 0), deterministic: ids sorted, weights from bimGlEdges, m their sum. Level loop: each node's degree k (self-loop weight counted twice); every node starts alone; passes visit nodes 0 to n-1, take the node out of its community, and move it to the community with the greatest gain w(C) - gamma tot(C) k / 2m among its own and its neighbours' (the community numbers ascending, a candidate replacing the best only when greater by over 1e-12), until a pass moves nothing. Nothing moved: stop. Else renumber communities by first appearance, collapse each to one node (internal weight to its self-loop), and repeat unless the count did not fall. Then split every community into its connected parts (breadth first in the original graph) and number the parts in order of their earliest sorted member. modularity = sum over parts of in(c) / m - gamma (K(c) / 2m)^2 (0 when m is 0). {community: {id: number}, count, modularity}.
 - **May use:** bimGlEdges (WO-01).
@@ -68,7 +68,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-06 [Cline] `bimGlCoverage(paths, ids)`
+## [x] WO-06 [Cline] `bimGlCoverage(paths, ids)`
 
 - **It must:** SPEC 5 WO-06: {covered, total: ids.length, missing: the ids on no path's rooms, in ids order}; paths without rooms skipped.
 - **May use:** nothing.
@@ -78,7 +78,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-07 [Cline] `bimGlOpenGuess(name)`
+## [x] WO-07 [Cline] `bimGlOpenGuess(name)`
 
 - **It must:** SPEC 5 WO-07: 'open' when any word of the name (lower case, split on anything not a to z) is one of lobby, foyer, waiting, reception, atrium, entrance, entry, concourse, lounge, corridor, circulation, vestibule; else 'closed'.
 - **May use:** nothing.
@@ -88,7 +88,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-08 [Cline] `bimGlAxes(points)`
+## [x] WO-08 [Cline] `bimGlAxes(points)`
 
 - **It must:** SPEC 5 WO-08: principal axes of the finite points: the angle 0.5 atan2(2 sxy, sxx - syy) of the covariance; extents of the points along that direction (major) and across it (minor); when minor is the larger they are swapped and the angle turned a quarter (minus when it was above 0, plus otherwise). {major, minor, aspect: major / minor (null when minor is not above 1e-12), angle}; {0, 0, null, 0} for fewer than two points.
 - **May use:** nothing.
@@ -98,7 +98,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-09 [Cline] `bimGlSuggestPath(ids, links, start)`
+## [x] WO-09 [Cline] `bimGlSuggestPath(ids, links, start)`
 
 - **It must:** SPEC 5 WO-09: null when start is not in ids. Else breadth first from start over the links that are not rejected and join two different ids, each room's neighbours taken strongest first (strength 1 before 2 before 3; none counts as 2), then by id: {name: 'Suggested from ' + start, rooms: the visiting order, freq: 'primary', status: 'suggested'}.
 - **May use:** nothing.
