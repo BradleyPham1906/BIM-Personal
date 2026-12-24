@@ -21,9 +21,9 @@ labels or documents, and it writes three.js's vertical camera angle where BCF 2.
 can exchange files with no server and no account (Web Share with files is in WebKit for iPadOS); every live option
 needs a server, a key or both people present. BimCraft's frame solve is fast enough to re-run on site for first-order
 analysis (8 to 20 ms for a three-span girder or a five-storey frame, in two runs here) but not for second order (2.6 to
-4.2 s, and on the main thread); the limit for a re-solve on site must come from a measurement on the owner's iPad. No practice source shows
-FEM results used in field inspection; the defensible uses are which members are in tension, utilisation hot spots and
-the structural review that a condition state 4 finding calls for. The daily report's core (about ten sections) is
+4.2 s, and on the main thread); the limit for a re-solve on site must come from a measurement on the owner's iPad.
+No practice source shows FEM results used in field inspection; the defensible uses are which members are in tension,
+utilisation hot spots and the structural review that a condition state 4 finding calls for. The daily report's core (about ten sections) is
 stable across five sources; on DOT work the official report is a pay record in the agency's own system, which the app
 should feed, not replace. Eleven decisions for the owner are in part 11.
 
