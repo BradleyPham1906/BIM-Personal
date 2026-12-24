@@ -5914,13 +5914,36 @@ function bimV3Dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
 function bimV3Cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
 function bimV3Len(a) { return Math.sqrt(bimV3Dot(a, a)); }
 function bimV3Norm(a) { var l=bimV3Len(a); return l===0? [0,0,0]: bimV3Scale(a, 1/l); }
-function bimM3Ident(){return[1,0,0,0,1,0,0,0,1]}function bimM3Mul(A,B){var R=[];for(var i=0;i<3;i++){for(var j=0;j<3;j++){for(var k=0,s=0;k<3;s+=A[i*3+k]*B[k*3+j]);R.push(s)}}return R}function bimM3T(A){return[A[0],A[3],A[6],A[1],A[4],A[7],A[2],A[5],A[8]]}function bimM3MulV(M,V){return[M[0]*V[0]+M[1]*V[1]+M[2]*V[2],M[3]*V[0]+M[4]*V[1]+M[5]*V[2],M[6]*V[0]+M[7]*V[1]+M[8]*V[2]]}function bimM3Det(M){var a=M[0],b=M[1],c=M[2],d=M[3],e=M[4],f=M[5],g=M[6],h=M[7],i=M[8];return a*(e*i-f*h)-b*(d*i-f*g)+c*(d*h-e*g)}
 
+function bimM3Ident() { return [1,0,0, 0,1,0, 0,0,1]; }
 
-function bimQMul(a, b) { var ax = a[0], ay = a[1], az = a[2], aw = a[3]; var bx = b[0], by = b[1], bz = b[2], bw = b[3]; return [aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw, aw * bw - ax * bx - ay * by - az * bz];
-  var aw = a[0], ax = a[1], ay = a[2], az = a[3];
-  var bw = b[0], bx = b[1], by = b[2], bz = b[3];
-  return [aw * bw + ax * bx + ay * by + az * bz, aw * bx + ax * bw + ay * bz - az * by, aw * by - ax * bz + ay * bw + az * bx, aw * bz + ax * by - ay * bx + az * bw];
+function bimM3Mul(a, b) {
+  var out = [], i, j, k, sum;
+  for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) {
+    sum = 0;
+    for (k = 0; k < 3; k++) sum += a[3*i+k] * b[3*k+j];
+    out.push(sum);
+  }
+  return out;
+}
+
+function bimM3T(a) { return [a[0],a[3],a[6], a[1],a[4],a[7], a[2],a[5],a[8]]; }
+
+function bimM3MulV(m, v) {
+  return [m[0]*v[0] + m[1]*v[1] + m[2]*v[2],
+          m[3]*v[0] + m[4]*v[1] + m[5]*v[2],
+          m[6]*v[0] + m[7]*v[1] + m[8]*v[2]];
+}
+
+function bimM3Det(m) {
+  return m[0]*(m[4]*m[8] - m[5]*m[7]) - m[1]*(m[3]*m[8] - m[5]*m[6]) + m[2]*(m[3]*m[7] - m[4]*m[6]);
+}
+
+function bimQMul(a, b) {
+  var ax = a[0], ay = a[1], az = a[2], aw = a[3];
+  var bx = b[0], by = b[1], bz = b[2], bw = b[3];
+  return [aw*bx + ax*bw + ay*bz - az*by, aw*by - ax*bz + ay*bw + az*bx,
+          aw*bz + ax*by - ay*bx + az*bw, aw*bw - ax*bx - ay*by - az*bz];
 }
 
 function bimQConj(q) {
@@ -5938,11 +5961,257 @@ function bimQCanon(q) {
   return [q[0], q[1], q[2], q[3]];
 }
 
-function bimQFromAxisAngle(axis, angle) { var len = Math.sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]); if (len === 0) return [0, 0, 0, 1]; var s = Math.sin(angle / 2) / len; return [axis[0] * s, axis[1] * s, axis[2] * s, Math.cos(angle / 2)]; }
+function bimQFromAxisAngle(axis, angle) {
+  var len = Math.sqrt(axis[0]*axis[0] + axis[1]*axis[1] + axis[2]*axis[2]);
+  if (!len) return [0, 0, 0, 1];
+  var s = Math.sin(angle / 2) / len;
+  return [axis[0]*s, axis[1]*s, axis[2]*s, Math.cos(angle / 2)];
+}
 
-function bimQToM3(q){var x=q[0],y=q[1],z=q[2],w=q[3];return[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]}
-function bimM3ToQ(m){var M=m.slice(),t=M[0]+M[4]+M[8],w,x,y,z;if(t>0){var s=Math.sqrt(t+1)*2;w=0.25*s;x=(M[5]-M[7])/s;y=(M[6]-M[2])/s;z=(M[1]-M[3])/s}else if(M[0]>M[4]&&M[0]>M[8]){var s=Math.sqrt(1+M[0]-M[4]-M[8])*2;w=(M[5]-M[7])/s;x=0.25*s;y=(M[1]+M[3])/s;z=(M[2]+M[6])/s}else if(M[4]>M[8]){var s=Math.sqrt(1-M[0]+M[4]-M[8])*2;w=(M[6]-M[2])/s;x=(M[1]+M[3])/s;y=0.25*s;z=(M[7]-M[5])/s}else{var s=Math.sqrt(1-M[0]-M[4]+M[8])*2;w=(M[1]-M[3])/s;x=(M[2]+M[6])/s;y=(M[7]-M[5])/s;z=0.25*s}if(w<0){w=-w;x=-x;y=-y;z=-z}return[x,y,z,w]}
-function bimQRotate(q, v) { var sx = q[0], sy = q[1], sz = q[2], sw = q[3]; var vx = v[0], vy = v[1], vz = v[2]; return [(1-2*sy*sy-2*sz*sz)*vx + 2*(sx*sy-sz*sw)*vy + 2*(sx*sz+sy*sw)*vz, 2*(sx*sy+sz*sw)*vx + (1-2*sx*sx-2*sz*sz)*vy + 2*(sy*sz-sx*sw)*vz, 2*(sx*sz-sy*sw)*vx + 2*(sy*sz+sx*sw)*vy + (1-2*sx*sx-2*sy*sy)*vz]; }
+function bimQRotate(q, v) {
+  var x = q[0], y = q[1], z = q[2], w = q[3];
+  var tx = 2*(y*v[2] - z*v[1]), ty = 2*(z*v[0] - x*v[2]), tz = 2*(x*v[1] - y*v[0]);
+  return [v[0] + w*tx + y*tz - z*ty, v[1] + w*ty + z*tx - x*tz, v[2] + w*tz + x*ty - y*tx];
+}
+
+function bimQToM3(q) {
+  var x = q[0], y = q[1], z = q[2], w = q[3];
+  return [1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w),
+          2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w),
+          2*(x*z-y*w), 2*(y*z+x*w), 1-2*(x*x+y*y)];
+}
+
+function bimM3ToQ(m) {
+  // Pick the largest quaternion component before normalising, including at half turns.
+  var t = m[0] + m[4] + m[8], q;
+  if (t >= m[0] && t >= m[4] && t >= m[8]) {
+    q = [m[7]-m[5], m[2]-m[6], m[3]-m[1], 1+t];
+  } else if (m[0] >= m[4] && m[0] >= m[8]) {
+    q = [1+m[0]-m[4]-m[8], m[1]+m[3], m[2]+m[6], m[7]-m[5]];
+  } else if (m[4] >= m[8]) {
+    q = [m[1]+m[3], 1-m[0]+m[4]-m[8], m[5]+m[7], m[2]-m[6]];
+  } else {
+    q = [m[2]+m[6], m[5]+m[7], 1-m[0]-m[4]+m[8], m[3]-m[1]];
+  }
+  return bimQCanon(bimQNormalize(q));
+}
+
+function bimQExp(phi) {
+  var t2 = phi[0]*phi[0] + phi[1]*phi[1] + phi[2]*phi[2], t = Math.sqrt(t2);
+  var s = t < 1e-8 ? 0.5 - t2/48 : Math.sin(t/2) / t;
+  return [phi[0]*s, phi[1]*s, phi[2]*s, t < 1e-8 ? 1 - t2/8 : Math.cos(t/2)];
+}
+
+function bimQLog(q) {
+  var a = bimQCanon(bimQNormalize(q)), n = Math.sqrt(a[0]*a[0] + a[1]*a[1] + a[2]*a[2]);
+  var k = n < 1e-12 ? 2 : 2 * Math.atan2(n, a[3]) / n;
+  return [a[0]*k, a[1]*k, a[2]*k];
+}
+
+function bimQSlerp(a, b, t) {
+  var dot = a[0]*b[0] + a[1]*b[1] + a[2]*b[2] + a[3]*b[3], sign = dot < 0 ? -1 : 1;
+  var u = 1 - t, v = t, angle, sin, i, out = [];
+  dot *= sign;
+  if (dot < 0.9995) {
+    angle = Math.acos(dot); sin = Math.sin(angle);
+    u = Math.sin(u * angle) / sin; v = Math.sin(v * angle) / sin;
+  }
+  for (i = 0; i < 4; i++) out[i] = u*a[i] + sign*v*b[i];
+  return dot >= 0.9995 ? bimQNormalize(out) : out;
+}
+
+function bimQIntegrate(q, w, dt) {
+  var delta = bimQExp([w[0]*dt, w[1]*dt, w[2]*dt]);
+  return bimQNormalize(bimQMul(delta, q));
+}
+
+function bimEulerToQ(yaw, pitch, roll) {
+  var y = bimQFromAxisAngle([0,1,0], yaw), p = bimQFromAxisAngle([0,0,-1], pitch);
+  return bimQMul(bimQMul(y, p), bimQFromAxisAngle([1,0,0], roll));
+}
+
+function bimQToEuler(q) {
+  var C = [1,0,0, 0,0,1, 0,-1,0], d = bimM3Mul(bimM3T(C), bimM3Mul(bimQToM3(q), C));
+  var pitch = Math.asin(Math.max(-1, Math.min(1, -d[6])));
+  if (Math.abs(d[6]) > 1 - 1e-12) return {yaw: Math.atan2(-d[1], d[4]), pitch: pitch, roll: 0};
+  return {yaw: Math.atan2(d[3], d[0]), pitch: pitch, roll: Math.atan2(d[7], d[8])};
+}
+
+function bimTrsToM4(t, q, s) {
+  var r = bimQToM3(q);
+  return [r[0]*s[0], r[3]*s[0], r[6]*s[0], 0,
+          r[1]*s[1], r[4]*s[1], r[7]*s[1], 0,
+          r[2]*s[2], r[5]*s[2], r[8]*s[2], 0,
+          t[0], t[1], t[2], 1];
+}
+
+function bimM4MulPoint(M, p) {
+  function row(i) { return M[i]*p[0] + M[i+4]*p[1] + M[i+8]*p[2] + M[i+12]; }
+  var w = row(3) || 1;
+  return [row(0)/w, row(1)/w, row(2)/w];
+}
+
+function bimSymToMandel(m) {
+  var s = Math.SQRT2;
+  return [m[0], m[4], m[8], s*m[5], s*m[2], s*m[1]];
+}
+
+function bimMandelToSym(v) {
+  var yz = v[3]/Math.SQRT2, xz = v[4]/Math.SQRT2, xy = v[5]/Math.SQRT2;
+  return [v[0], xy, xz, xy, v[1], yz, xz, yz, v[2]];
+}
+
+function bimMandelToVoigt(v, kind) {
+  var s = kind === 'stress' ? Math.SQRT1_2 : Math.SQRT2;
+  return [v[0], v[1], v[2], v[3]*s, v[4]*s, v[5]*s];
+}
+
+function bimMandelFromVoigt(v, kind) {
+  var s = kind === 'stress' ? Math.SQRT2 : Math.SQRT1_2;
+  return [v[0], v[1], v[2], v[3]*s, v[4]*s, v[5]*s];
+}
+
+function bimSymRotate(R, m) {
+  return bimM3Mul(bimM3Mul(R, m), bimM3T(R));
+}
+
+function bimMandelRotM(R) {
+  var Q = [[],[],[],[],[],[]], i, k, e, col;
+  for (k = 0; k < 6; k++) {
+    e = [0,0,0,0,0,0]; e[k] = 1;
+    col = bimSymToMandel(bimSymRotate(R, bimMandelToSym(e)));
+    for (i = 0; i < 6; i++) Q[i][k] = col[i];
+  }
+  return Q;
+}
+
+function bimMandelRotate4(Q, C) {
+  var tmp = [[],[],[],[],[],[]], out = [[],[],[],[],[],[]], i, j, k, sum;
+  for (i = 0; i < 6; i++) for (j = 0; j < 6; j++) {
+    for (k = 0, sum = 0; k < 6; k++) sum += Q[i][k] * C[k][j];
+    tmp[i][j] = sum;
+  }
+  for (i = 0; i < 6; i++) for (j = 0; j < 6; j++) {
+    for (k = 0, sum = 0; k < 6; k++) sum += tmp[i][k] * Q[j][k];
+    out[i][j] = sum;
+  }
+  return out;
+}
+
+function bimSymInvariants(m) {
+  var trace = m[0] + m[4] + m[8], norm = 0, dev = 0, i, x;
+  for (i = 0; i < 9; i++) {
+    norm += m[i]*m[i];
+    x = m[i] - (i % 4 === 0 ? trace / 3 : 0);
+    dev += x*x;
+  }
+  return {I1: trace, I2: (trace*trace - norm)/2, I3: bimM3Det(m), J2: dev/2, vonMises: Math.sqrt(1.5*dev)};
+}
+
+function bimSymEig3(m) {
+  var invalid = {error: 'not a 3x3 matrix'}, pairs = [[0,1],[1,2],[0,2]], i, scale = 0;
+  if (!m || m.length !== 9) return invalid;
+  for (i = 0; i < 9; i++) {
+    if (typeof m[i] !== 'number' || !isFinite(m[i])) return invalid;
+    scale = Math.max(scale, Math.abs(m[i]));
+  }
+  var a = [], v = [1,0,0, 0,1,0, 0,0,1], sweep, off, x, y, p, q;
+  for (i = 0; i < 3; i++) {
+    p = pairs[i][0]; q = pairs[i][1]; x = m[3*p+q]; y = m[3*q+p];
+    if (Math.abs(x-y) > 1e-9*Math.abs(x) + 1e-9*Math.abs(y)) return {error: 'not symmetric'};
+  }
+  // Scale before squaring to keep the stopping criterion independent of units.
+  for (i = 0; i < 9; i++) a[i] = m[i] / (scale || 1);
+  function rotate(pair) {
+    var p = pair[0], q = pair[1], apq = a[3*p+q], r, u, w;
+    if (!apq) return;
+    var h = (a[4*q] - a[4*p]) / (2*apq);
+    var t = (h >= 0 ? 1 : -1) / (Math.abs(h) + Math.sqrt(1+h*h));
+    var c = 1 / Math.sqrt(1+t*t), s = t*c;
+    a[4*p] -= t*apq; a[4*q] += t*apq; a[3*p+q] = a[3*q+p] = 0;
+    for (r = 0; r < 3; r++) {
+      if (r !== p && r !== q) {
+        u = a[3*r+p]; w = a[3*r+q];
+        a[3*r+p] = a[3*p+r] = c*u - s*w;
+        a[3*r+q] = a[3*q+r] = s*u + c*w;
+      }
+      u = v[3*r+p]; w = v[3*r+q];
+      v[3*r+p] = c*u - s*w; v[3*r+q] = s*u + c*w;
+    }
+  }
+  for (sweep = 0; sweep < 50; sweep++) {
+    off = a[1]*a[1] + a[2]*a[2] + a[5]*a[5];
+    if (off <= 1e-30 * (a[0]*a[0] + a[4]*a[4] + a[8]*a[8])) break;
+    pairs.forEach(rotate);
+  }
+  var order = [0,1,2].sort(function (i, j) { return a[4*i] - a[4*j]; });
+  return {values: order.map(function (k) { return a[4*k]*scale; }),
+          vectors: order.map(function (k) { return [v[k], v[k+3], v[k+6]]; })};
+}
+
+function bimIsoStiffness(E, nu) {
+  if (!(E > 0 && isFinite(E) && nu > -1 && nu < 0.5)) {
+    return {error: 'E must be positive and nu between -1 and 0.5'};
+  }
+  var twiceMu = E / (1 + nu), lambda = twiceMu * nu / (1 - 2*nu), C = [], i, j;
+  for (i = 0; i < 6; i++) {
+    C[i] = [];
+    for (j = 0; j < 6; j++) C[i][j] = (i < 3 && j < 3 ? lambda : 0) + (i === j ? twiceMu : 0);
+  }
+  return C;
+}
+
+function bimOrthoCompliance(c) {
+  var keys = ['E1','E2','E3','G23','G13','G12'], i, S = [];
+  for (i = 0; i < 6; i++) {
+    if (!c || !(c[keys[i]] > 0) || !isFinite(c[keys[i]])) return {error: keys[i] + ' must be positive'};
+    S[i] = [0,0,0,0,0,0];
+    S[i][i] = (i < 3 ? 1 : 0.5) / c[keys[i]];
+  }
+  S[0][1] = S[1][0] = -c.nu12 / c.E1;
+  S[0][2] = S[2][0] = -c.nu13 / c.E1;
+  S[1][2] = S[2][1] = -c.nu23 / c.E2;
+  var eig = bimSymEig3(S[0].slice(0,3).concat(S[1].slice(0,3), S[2].slice(0,3)));
+  if (eig.error || !(eig.values[0] > 0)) return {error: 'not positive definite'};
+  return S;
+}
+
+function bimWoodOrtho(EL, r) {
+  if (!(EL > 0) || !isFinite(EL)) return {error: 'EL must be positive'};
+  if (!r) return {error: 'no ratios'};
+  if (!(r.GRT_EL > 0)) return {error: 'missing G_RT'};
+  return bimOrthoCompliance({E1: EL, E2: EL*r.ER_EL, E3: EL*r.ET_EL,
+    G23: EL*r.GRT_EL, G13: EL*r.GLT_EL, G12: EL*r.GLR_EL,
+    nu12: r.muLR, nu13: r.muLT, nu23: r.muRT});
+}
+
+function bimInv6(A) {
+  var invalid = {error: 'not 6x6'}, rows = [], i, j, k, pivot, tmp, factor;
+  if (!Array.isArray(A) || A.length !== 6) return invalid;
+  for (i = 0; i < 6; i++) {
+    if (!Array.isArray(A[i]) || A[i].length !== 6) return invalid;
+    rows[i] = A[i].slice();
+    for (j = 0; j < 6; j++) {
+      if (typeof A[i][j] !== 'number' || !isFinite(A[i][j])) return invalid;
+      rows[i].push(i === j ? 1 : 0);
+    }
+  }
+  for (k = 0; k < 6; k++) {
+    pivot = k;
+    for (i = k + 1; i < 6; i++) {
+      if (Math.abs(rows[i][k]) > Math.abs(rows[pivot][k])) pivot = i;
+    }
+    tmp = rows[k]; rows[k] = rows[pivot]; rows[pivot] = tmp;
+    factor = rows[k][k];
+    if (!(Math.abs(factor) > 1e-300)) return {error: 'singular'};
+    for (j = k; j < 12; j++) rows[k][j] /= factor;
+    for (i = 0; i < 6; i++) if (i !== k) {
+      factor = rows[i][k];
+      for (j = k; j < 12; j++) rows[i][j] -= factor * rows[k][j];
+    }
+  }
+  return rows.map(function (row) { return row.slice(6); });
+}
   var LSK='acad3dV1';
   /* __acad3dV172g: D5. WebKit refuses storage to a page opened from a file: reading window.localStorage throws
      SecurityError and so does indexedDB.open (part 4.4). Known once, first, so the app says one true thing -- the project
@@ -16780,12 +17049,486 @@ function bimIsoWindows(p, windows, segs, samples) {
      building-level links, containment in a building outline, and a deterministic force simulation (the d3-force model
      in our own code). Each function is a work order, added below as it is built; none uses another file's names. */
 
+function bimPgNodes(items, opts) {
+  opts = opts || {};
+  var nodes = [], counts = Object.create(null), sum = 0, scale = opts.scale > 0 ? opts.scale : 1;
+  function numeric(v) { return typeof v === 'number' && isFinite(v); }
+  function point(p) { return Array.isArray(p) && p.length === 2 && numeric(p[0]) && numeric(p[1]); }
+  function round(x) { return Math.round(x * 1e6) / 1e6; }
+  items.forEach(function (item) {
+    if (!item || typeof item.id !== 'string' || !item.id) return;
+    var count = numeric(item.count) ? Math.max(1, Math.floor(item.count)) : 1;
+    var lo = item.areaMin, hi = item.areaMax, area, r, i;
+    area = numeric(lo) ? (numeric(hi) ? (lo + hi) / 2 : lo) : hi;
+    if (!numeric(area) || area <= 0) area = 10;
+    r = Math.sqrt(area / Math.PI) * scale;
+    for (i = 1; i <= count; i++) {
+      nodes.push({id: count > 1 ? item.id + '#' + i : item.id, item: item.id,
+        building: typeof item.building === 'string' ? item.building : '',
+        area: area, r: r, x: 0, y: 0, vx: 0, vy: 0, fx: null, fy: null});
+      sum += r;
+    }
+  });
+  nodes.sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+  nodes.forEach(function (n) {
+    var j = counts[n.building] || 0, angle = j * Math.PI * (3 - Math.sqrt(5));
+    var radius = sum / nodes.length * Math.sqrt(0.5 + j);
+    var centre = (opts.centers || {})[n.building], pin = (opts.pins || {})[n.id], saved = (opts.saved || {})[n.id];
+    counts[n.building] = j + 1;
+    if (!point(centre)) centre = [0, 0];
+    if (point(pin)) { n.x = n.fx = pin[0]; n.y = n.fy = pin[1]; }
+    else if (point(saved)) { n.x = saved[0]; n.y = saved[1]; }
+    else {
+      n.x = round(centre[0] + radius * Math.cos(angle));
+      n.y = round(centre[1] + radius * Math.sin(angle));
+    }
+  });
+  return nodes;
+}
+
+function bimPgGower(a, b, weights, ranges) {
+  if (!a || !b) return null;
+  var sum = 0, total = 0;
+  function numeric(v) { return typeof v === 'number' && isFinite(v); }
+  Object.keys(weights).forEach(function (key) {
+    var w = weights[key], span = ranges[key];
+    if (!numeric(w) || w <= 0 || !numeric(a[key]) || !numeric(b[key])) return;
+    sum += w * (span > 0 ? 1 - Math.abs(a[key] - b[key]) / span : 1);
+    total += w;
+  });
+  return total ? sum / total : null;
+}
+
+function bimPgParamLinks(items, weights, opts) {
+  opts = opts || {};
+  var k = opts.k == null ? 2 : opts.k, floor = opts.floor == null ? 0.7 : opts.floor;
+  var bands = opts.bands || [0.9, 0.8], ranges = Object.create(null), pairs = [], parent = [], rank = [];
+  var rooms = items.filter(function (it) {
+    return it && typeof it.id === 'string' && it.id && it.params && Object.keys(it.params).length;
+  }).sort(function (a, b) { return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });
+  function byKey(a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; }
+  function root(i) {
+    while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+    return i;
+  }
+  Object.keys(weights).forEach(function (key) {
+    var lo = Infinity, hi = -Infinity;
+    rooms.forEach(function (r) {
+      var x = r.params[key];
+      if (typeof x === 'number' && isFinite(x)) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    });
+    ranges[key] = hi > lo ? hi - lo : 0;
+  });
+  rooms.forEach(function (room, i) {
+    var j, score;
+    parent[i] = i; rank[i] = 0;
+    for (j = i + 1; j < rooms.length; j++) {
+      score = bimPgGower(room.params, rooms[j].params, weights, ranges);
+      if (score !== null) pairs.push({i: i, j: j, s: score, key: room.id + '|' + rooms[j].id});
+    }
+  });
+  // One descending scan gives both the local rankings and Kruskal's maximum spanning forest.
+  pairs.sort(function (a, b) { return b.s - a.s || byKey(a, b); });
+  return pairs.filter(function (edge) {
+    var a = root(edge.i), b = root(edge.j);
+    var near = edge.s >= floor && (rank[edge.i] < k || rank[edge.j] < k);
+    rank[edge.i]++; rank[edge.j]++;
+    if (a !== b) parent[b] = a;
+    return near || a !== b;
+  }).sort(byKey).map(function (edge) {
+    return {a: rooms[edge.i].id, b: rooms[edge.j].id, kind: 'desired', rel: 'next', nearM: 15,
+      strength: edge.s >= bands[0] ? 1 : edge.s >= bands[1] ? 2 : 3,
+      reason: 'similar parameters ' + edge.s.toFixed(2), status: 'suggested'};
+  });
+}
+
+function bimPgCollapse(relations, buildingOf) {
+  var pairs = Object.create(null), out = [];
+  relations.forEach(function (link) {
+    if (!link || link.status === 'rejected') return;
+    var a = buildingOf[link.a], b = buildingOf[link.b], t, key, pair;
+    if (!a || !b || typeof a !== 'string' || typeof b !== 'string' || a === b) return;
+    if (a > b) { t = a; a = b; b = t; }
+    key = JSON.stringify([a, b]);
+    pair = pairs[key];
+    if (!pair) {
+      pair = pairs[key] = {a: a, b: b, strength: Infinity, count: 0};
+      out.push(pair);
+    }
+    pair.count++;
+    pair.strength = Math.min(pair.strength, link.strength == null ? 2 : link.strength);
+  });
+  return out.sort(function (p, q) {
+    var a = p.a + '|' + p.b, b = q.a + '|' + q.b;
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+}
+
+function bimPgContain(p, r, poly) {
+  if (poly.length < 3) return p.slice();
+  var i, a, b, dx, dy, len2, t, x, y, d2, nx, ny, px, py, sign;
+  var inside = false, best = Infinity, winding = 0;
+  for (i = 0; i < poly.length; i++) {
+    a = poly[(i + poly.length - 1) % poly.length]; b = poly[i];
+    dx = b[0] - a[0]; dy = b[1] - a[1];
+    winding -= dx * (a[1] + b[1]);
+    len2 = dx * dx + dy * dy;
+    if (len2 < 1e-18) continue;
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < a[0] + (p[1] - a[1]) * dx / dy) inside = !inside;
+    t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / len2));
+    x = a[0] + t * dx; y = a[1] + t * dy;
+    d2 = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y);
+    if (d2 < best) {
+      best = d2; px = x; py = y;
+      nx = -dy / Math.sqrt(len2); ny = dx / Math.sqrt(len2);
+    }
+  }
+  if (best === Infinity || (inside && best >= r * r)) return p.slice();
+  sign = winding > 0 ? 1 : -1;
+  return [px + sign * nx * r, py + sign * ny * r];
+}
+
+function bimPgTick(sim) {
+  var opts = sim.opts || {}, parents = sim.parents || {}, links = sim.links || [];
+  function option(name, fallback) { return opts[name] == null ? fallback : opts[name]; }
+  var charge = option('charge', -5), gap = option('gap', 0.5), pull = option('pull', 0.05);
+  var keep = option('keep', 0.6), alpha = sim.alpha * (1 - option('decay', 0.0228));
+  var byId = Object.create(null), degree = Object.create(null), centres = Object.create(null);
+  var nodes = sim.nodes.map(function (source) {
+    var n = {};
+    Object.keys(source).forEach(function (k) { n[k] = source[k]; });
+    byId[n.id] = n; degree[n.id] = 0;
+    return n;
+  });
+  var edges = links.filter(function (e) {
+    if (!e || !byId[e.a] || !byId[e.b] || e.a === e.b) return false;
+    degree[e.a]++; degree[e.b]++;
+    return true;
+  });
+  edges.forEach(function (e, i) {
+    var a = byId[e.a], b = byId[e.b], da = degree[e.a], db = degree[e.b];
+    var dx = (b.x + b.vx) - (a.x + a.vx), dy = (b.y + b.vy) - (a.y + a.vy);
+    var s = (e.strength === 1 ? 1 : e.strength === 3 ? 0.25 : 0.5) / Math.min(da, db);
+    var d, w, bias = da / (da + db);
+    if (!dx && !dy) dx = 1e-6 * (i + 1);
+    d = Math.sqrt(dx * dx + dy * dy);
+    w = (d - (a.r + b.r + gap)) / d * alpha * s;
+    b.vx -= dx * w * bias; b.vy -= dy * w * bias;
+    a.vx += dx * w * (1 - bias); a.vy += dy * w * (1 - bias);
+  });
+  Object.keys(parents).forEach(function (key) {
+    var p = parents[key], x = 0, y = 0;
+    if (p.poly && p.poly.length) {
+      p.poly.forEach(function (q) { x += q[0]; y += q[1]; });
+      centres[key] = [x / p.poly.length, y / p.poly.length];
+    } else if (!p.poly) centres[key] = [p.cx, p.cy];
+  });
+  nodes.forEach(function (a, i) {
+    var j, b, dx, dy, w, centre = centres[a.building];
+    for (j = 0; j < nodes.length; j++) {
+      if (j === i) continue;
+      b = nodes[j]; dx = b.x - a.x; dy = b.y - a.y;
+      if (!dx && !dy) dx = 1e-6 * (j - i);
+      w = charge * alpha / Math.max(1, dx * dx + dy * dy);
+      a.vx += dx * w; a.vy += dy * w;
+    }
+    if (centre) {
+      a.vx += (centre[0] - a.x) * pull * alpha;
+      a.vy += (centre[1] - a.y) * pull * alpha;
+    }
+  });
+  // Resolve predicted overlaps once per unordered pair, weighted by bubble area.
+  nodes.forEach(function (a, i) {
+    var j, b, dx, dy, d, ov, f;
+    for (j = i + 1; j < nodes.length; j++) {
+      b = nodes[j]; dx = (b.x + b.vx) - (a.x + a.vx); dy = (b.y + b.vy) - (a.y + a.vy);
+      if (!dx && !dy) dx = 1e-6 * (j - i);
+      d = Math.sqrt(dx * dx + dy * dy);
+      if (d >= a.r + b.r) continue;
+      ov = (a.r + b.r - d) / d;
+      f = b.r * b.r / (a.r * a.r + b.r * b.r);
+      a.vx -= dx * ov * f; a.vy -= dy * ov * f;
+      b.vx += dx * ov * (1 - f); b.vy += dy * ov * (1 - f);
+    }
+  });
+  nodes.forEach(function (n) {
+    var p = parents[n.building], pos, dx, dy, d, limit;
+    if (n.fx != null) { n.x = n.fx; n.y = n.fy; n.vx = n.vy = 0; return; }
+    n.vx *= keep; n.vy *= keep; n.x += n.vx; n.y += n.vy;
+    if (!centres[n.building]) return;
+    if (p.poly) pos = bimPgContain([n.x, n.y], n.r, p.poly);
+    else {
+      dx = n.x - p.cx; dy = n.y - p.cy;
+      d = Math.sqrt(dx * dx + dy * dy); limit = Math.max(0, p.R - n.r);
+      if (d <= limit) return;
+      pos = [p.cx + dx * limit / d, p.cy + dy * limit / d];
+    }
+    if (pos[0] !== n.x || pos[1] !== n.y) { n.x = pos[0]; n.y = pos[1]; n.vx = n.vy = 0; }
+  });
+  return {nodes: nodes, links: links, parents: parents, opts: opts, alpha: alpha};
+}
+
+function bimPgSettle(sim, max) {
+  var opts = sim.opts || {}, min = opts.alphaMin == null ? 0.001 : opts.alphaMin, ticks = 0;
+  max = max > 0 && isFinite(max) ? Math.floor(max) : 300;
+  while (ticks < max && sim.alpha >= min) { sim = bimPgTick(sim); ticks++; }
+  return {sim: sim, ticks: ticks, settled: sim.alpha < min};
+}
+
 
   /* ================= __acad3dV235: Graph analysis and user paths, the pure part =================
      docs/research/research-program-to-plan.md, its anthropocity-features.md and algorithms.md, and
      docs/work-orders/v235/SPEC.md. The programme read as a network: bridges and articulation points, hubs, depth,
      clusters (Louvain with a resolution), user paths and their coverage, walk-through rooms, the shape of a building's
      rooms. Each function is a work order, added below as it is built; none uses another file's names. */
+
+function bimGlEdges(ids, links) {
+  var pairs = Object.create(null), edges = [];
+  ids.forEach(function (id) { pairs[id] = Object.create(null); });
+  links.forEach(function (link) {
+    if (!link || typeof link !== 'object' || link.status === 'rejected') return;
+    var a = link.a, b = link.b, tmp;
+    if (a === b || !pairs[a] || !pairs[b]) return;
+    if (a > b) { tmp = a; a = b; b = tmp; }
+    if (pairs[a][b]) return;
+    pairs[a][b] = true;
+    edges.push({a: a, b: b, w: link.strength === 1 ? 3 : link.strength === 3 ? 1 : 2});
+  });
+  return edges;
+}
+
+function bimGlBlocks(ids, links, minSep) {
+  var adj = Object.create(null), seen = Object.create(null), low = Object.create(null);
+  var cut = Object.create(null), time = 0, bridges = [], sorted = ids.slice().sort();
+  minSep = minSep > 0 ? minSep : 1;
+  ids.forEach(function (id) { adj[id] = []; });
+  bimGlEdges(ids, links).forEach(function (e) { adj[e.a].push(e.b); adj[e.b].push(e.a); });
+  function visit(u, parent, pending) {
+    var children = 0, size = 1;
+    low[u] = seen[u] = ++time;
+    adj[u].sort().forEach(function (v) {
+      if (v === parent) return;
+      if (seen[v]) { low[u] = Math.min(low[u], seen[v]); return; }
+      children++;
+      var sub = visit(v, u, pending);
+      size += sub;
+      low[u] = Math.min(low[u], low[v]);
+      if (parent !== null && low[v] >= seen[u]) cut[u] = true;
+      if (low[v] > seen[u]) pending.push({u: u, v: v, sub: sub});
+    });
+    if (parent === null && children > 1) cut[u] = true;
+    return size;
+  }
+  sorted.forEach(function (root) {
+    if (seen[root]) return;
+    var pending = [], total = visit(root, null, pending);
+    pending.forEach(function (p) {
+      var other = total - p.sub;
+      if (Math.min(other, p.sub) < minSep) return;
+      bridges.push(p.u < p.v ? {a: p.u, b: p.v, sides: [other, p.sub]} :
+                               {a: p.v, b: p.u, sides: [p.sub, other]});
+    });
+  });
+  bridges.sort(function (p, q) {
+    var a = p.a + '|' + p.b, b = q.a + '|' + q.b;
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  return {articulation: sorted.filter(function (id) { return cut[id]; }), bridges: bridges};
+}
+
+function bimGlHubs(ids, links) {
+  var hub = {}, top = null, max = 0, sum = 0;
+  ids.forEach(function (id) {
+    Object.defineProperty(hub, id, {value: 0, writable: true, enumerable: true, configurable: true});
+  });
+  bimGlEdges(ids, links).forEach(function (e) { hub[e.a] += e.w; hub[e.b] += e.w; });
+  ids.slice().sort().forEach(function (id) {
+    if (top === null || hub[id] > max) { max = hub[id]; top = id; }
+    sum += hub[id];
+  });
+  return {hub: hub, top: top, max: max, avg: ids.length ? sum / ids.length : 0};
+}
+
+function bimGlDepth(ids, links) {
+  var adj = Object.create(null), seen = Object.create(null), largest = [];
+  var result = {centre: null, depth: {}, avg: 0, max: 0};
+  ids.forEach(function (id) { adj[id] = []; });
+  bimGlEdges(ids, links).forEach(function (e) { adj[e.a].push(e.b); adj[e.b].push(e.a); });
+  function walk(start) {
+    var q = [start], depth = Object.create(null), sum = 0, i, d;
+    depth[start] = 0;
+    for (i = 0; i < q.length; i++) {
+      d = depth[q[i]];
+      adj[q[i]].forEach(function (v) {
+        if (depth[v] != null) return;
+        depth[v] = d + 1; sum += d + 1; q.push(v);
+      });
+    }
+    return {q: q, depth: depth, max: d, avg: sum / Math.max(1, q.length - 1)};
+  }
+  ids.slice().sort().forEach(function (id) {
+    if (seen[id]) return;
+    var part = walk(id).q;
+    part.forEach(function (v) { seen[v] = true; });
+    if (part.length > largest.length) largest = part;
+  });
+  largest.sort().forEach(function (id) {
+    var r = walk(id);
+    if (result.centre !== null && r.max >= result.max) return;
+    result = {centre: id, depth: r.depth, max: r.max, avg: r.avg};
+  });
+  var depths = {};
+  largest.forEach(function (id) {
+    Object.defineProperty(depths, id, {value: result.depth[id], enumerable: true, writable: true, configurable: true});
+  });
+  result.depth = depths;
+  return result;
+}
+
+function bimGlLouvain(ids, links, gamma) {
+  var names = ids.slice().sort(), index = Object.create(null), n = names.length, m = 0;
+  var membership = [], adj = [], community = {}, count = 0, degrees = [], inside = [], modularity = 0;
+  gamma = gamma > 0 ? gamma : 1;
+  names.forEach(function (id, i) { index[id] = i; membership[i] = i; adj[i] = []; });
+  var original = bimGlEdges(ids, links).map(function (e) {
+    var a = index[e.a], b = index[e.b];
+    adj[a].push(b); adj[b].push(a); m += e.w;
+    return {a: a, b: b, w: e.w};
+  });
+  function level(size, edges) {
+    var group = [], neighbours = [], degree = [], total, i, moved, changed = false;
+    var labels = [], next = 0, combined = [], lookup = Object.create(null);
+    for (i = 0; i < size; i++) { group[i] = i; neighbours[i] = []; degree[i] = 0; }
+    edges.forEach(function (e) {
+      degree[e.a] += e.w; degree[e.b] += e.w;
+      // A loop contributes twice to degree, but is constant for all candidate moves.
+      if (e.a === e.b) return;
+      neighbours[e.a].push({to: e.b, w: e.w});
+      neighbours[e.b].push({to: e.a, w: e.w});
+    });
+    total = degree.slice();
+    function move(u) {
+      var old = group[u], k = degree[u], weights = Object.create(null), best = old, gain = -Infinity;
+      total[old] -= k;
+      weights[old] = 0;
+      neighbours[u].forEach(function (e) {
+        var c = group[e.to];
+        weights[c] = (weights[c] || 0) + e.w;
+      });
+      Object.keys(weights).sort(function (a, b) { return a - b; }).forEach(function (c) {
+        var score = weights[c] - gamma * total[c] * k / (2 * m);
+        if (score > gain + 1e-12) { best = +c; gain = score; }
+      });
+      group[u] = best; total[best] += k;
+      if (best !== old) moved = changed = true;
+    }
+    do {
+      moved = false;
+      for (i = 0; i < size; i++) move(i);
+    } while (moved);
+    if (!changed) return null;
+    group = group.map(function (g) {
+      if (labels[g] == null) labels[g] = next++;
+      return labels[g];
+    });
+    membership = membership.map(function (g) { return group[g]; });
+    if (next === size) return null;
+    edges.forEach(function (e) {
+      var a = Math.min(group[e.a], group[e.b]), b = Math.max(group[e.a], group[e.b]), key = a + ':' + b;
+      if (!lookup[key]) { lookup[key] = {a: a, b: b, w: 0}; combined.push(lookup[key]); }
+      lookup[key].w += e.w;
+    });
+    return {size: next, edges: combined};
+  }
+  var graph = {size: n, edges: original}, part = [];
+  while (m && graph) graph = level(graph.size, graph.edges);
+  // Number connected pieces in original room order, even if a move split a community.
+  names.forEach(function (name, start) {
+    if (part[start] != null) return;
+    var q = [start], i;
+    part[start] = count; degrees[count] = inside[count] = 0;
+    for (i = 0; i < q.length; i++) {
+      adj[q[i]].forEach(function (v) {
+        if (part[v] == null && membership[v] === membership[start]) { part[v] = count; q.push(v); }
+      });
+    }
+    count++;
+  });
+  names.forEach(function (name, i) {
+    Object.defineProperty(community, name, {value: part[i], enumerable: true, writable: true, configurable: true});
+  });
+  original.forEach(function (e) {
+    var a = part[e.a], b = part[e.b];
+    degrees[a] += e.w; degrees[b] += e.w;
+    if (a === b) inside[a] += e.w;
+  });
+  if (m) degrees.forEach(function (k, c) {
+    modularity += inside[c] / m - gamma * Math.pow(k / (2 * m), 2);
+  });
+  return {community: community, count: count, modularity: modularity};
+}
+
+function bimGlCoverage(paths, ids) {
+  var seen = Object.create(null);
+  paths.forEach(function (p) {
+    if (p && Array.isArray(p.rooms)) p.rooms.forEach(function (id) { seen[id] = true; });
+  });
+  var missing = ids.filter(function (id) { return !seen[id]; });
+  return {covered: ids.length - missing.length, total: ids.length, missing: missing};
+}
+
+function bimGlOpenGuess(name) {
+  var open = /^(lobby|foyer|waiting|reception|atrium|entrance|entry|concourse|lounge|corridor|circulation|vestibule)$/;
+  var words = String(name || '').toLowerCase().split(/[^a-z]+/);
+  return words.some(function (word) { return open.test(word); }) ? 'open' : 'closed';
+}
+
+function bimGlAxes(points) {
+  var x = 0, y = 0, xx = 0, xy = 0, yy = 0, angle, c, s, major, minor, t;
+  var xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+  function numeric(v) { return typeof v === 'number' && isFinite(v); }
+  var pts = points.filter(function (p) { return p && numeric(p[0]) && numeric(p[1]); });
+  if (pts.length < 2) return {major: 0, minor: 0, aspect: null, angle: 0};
+  pts.forEach(function (p) { x += p[0]; y += p[1]; });
+  x /= pts.length; y /= pts.length;
+  pts.forEach(function (p) {
+    var dx = p[0] - x, dy = p[1] - y;
+    xx += dx * dx; xy += dx * dy; yy += dy * dy;
+  });
+  angle = 0.5 * Math.atan2(2 * xy, xx - yy);
+  c = Math.cos(angle); s = Math.sin(angle);
+  pts.forEach(function (p) {
+    var dx = p[0] - x, dy = p[1] - y, u = c * dx + s * dy, v = c * dy - s * dx;
+    xmin = Math.min(xmin, u); xmax = Math.max(xmax, u);
+    ymin = Math.min(ymin, v); ymax = Math.max(ymax, v);
+  });
+  major = xmax - xmin; minor = ymax - ymin;
+  if (minor > major) {
+    t = major; major = minor; minor = t;
+    angle += angle > 0 ? -Math.PI / 2 : Math.PI / 2;
+  }
+  return {major: major, minor: minor, aspect: minor > 1e-12 ? major / minor : null, angle: angle};
+}
+
+function bimGlSuggestPath(ids, links, start) {
+  var adj = Object.create(null), seen = Object.create(null), rooms = [start], i;
+  ids.forEach(function (id) { adj[id] = []; });
+  if (!adj[start]) return null;
+  links.forEach(function (e) {
+    if (!e || e.status === 'rejected' || e.a === e.b || !adj[e.a] || !adj[e.b]) return;
+    adj[e.a].push({id: e.b, strength: e.strength || 2});
+    adj[e.b].push({id: e.a, strength: e.strength || 2});
+  });
+  seen[start] = true;
+  for (i = 0; i < rooms.length; i++) {
+    adj[rooms[i]].sort(function (a, b) {
+      return a.strength - b.strength || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+    }).forEach(function (e) {
+      if (!seen[e.id]) { seen[e.id] = true; rooms.push(e.id); }
+    });
+  }
+  return {name: 'Suggested from ' + start, rooms: rooms, freq: 'primary', status: 'suggested'};
+}
 
 
   /* ================= __acad3dV236: The layout view, the pure part =================
@@ -25475,6 +26218,48 @@ function bimGcWorkgroups(n, size) {
      docs/research/research-wind-lbm.md and docs/work-orders/v221/SPEC.md. A D2Q9 lattice Boltzmann reference: the
      equilibrium, the moments, a collide-and-stream step on a periodic box, the memory a D3Q19 box needs. Each function is a
      work order, added below as it is built; none uses another file's names. */
+
+var BIM_LBM_E = [[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]];
+var BIM_LBM_W = [4/9,1/9,1/9,1/9,1/9,1/36,1/36,1/36,1/36];
+
+function bimLbmEq(rho, ux, uy) {
+  var f = [], base = 1 - 1.5 * (ux * ux + uy * uy), i, dot;
+  for (i = 0; i < 9; i++) {
+    dot = BIM_LBM_E[i][0] * ux + BIM_LBM_E[i][1] * uy;
+    f[i] = BIM_LBM_W[i] * rho * (base + 3 * dot + 4.5 * dot * dot);
+  }
+  return f;
+}
+
+function bimLbmMoments(f) {
+  var rho = 0, px = 0, py = 0, i;
+  for (i = 0; i < 9; i++) {
+    rho += f[i];
+    px += f[i] * BIM_LBM_E[i][0];
+    py += f[i] * BIM_LBM_E[i][1];
+  }
+  return {rho: rho, ux: rho ? px / rho : 0, uy: rho ? py / rho : 0};
+}
+
+function bimLbmStep(F, nx, ny, tau) {
+  var out = [], x, y, i, f, m, eq, tx, ty;
+  for (i = 0; i < nx * ny; i++) out[i] = new Array(9);
+  for (y = 0; y < ny; y++) for (x = 0; x < nx; x++) {
+    f = F[y * nx + x];
+    m = bimLbmMoments(f);
+    eq = bimLbmEq(m.rho, m.ux, m.uy);
+    for (i = 0; i < 9; i++) {
+      tx = (x + BIM_LBM_E[i][0] + nx) % nx;
+      ty = (y + BIM_LBM_E[i][1] + ny) % ny;
+      out[ty * nx + tx][i] = f[i] - (f[i] - eq[i]) / tau;
+    }
+  }
+  return out;
+}
+
+function bimLbmBytes(n, q, bytes, buffers) {
+  return n * n * n * q * bytes * (buffers > 0 ? buffers : 1);
+}
 
 
   /* ================= __acad3dV246: Form-finding, the pure part =================
@@ -52080,7 +52865,7 @@ function bimWtrCaustic(oldA, newA) {
     return true;
   }
   /* a plane h = a x + b z + c rising at slope k along unit d, from height m where p.d = o */
-  function bimRoofPlane(d,o,k,m){return {a:k*d[0],b:k*d[1],c:m-k*o};}
+  function bimOsmRoofPlane(d,o,k,m){return {a:k*d[0],b:k*d[1],c:m-k*o};}
   function bimRoofH(pl,p){return pl.a*p[0]+pl.b*p[1]+pl.c;}
   /* keep the part of convex polygon Q where a x + b z + c <= 0 */
   function bimRoofClip(Q,a,b,c){
@@ -52186,7 +52971,7 @@ function bimWtrCaustic(oldA, newA) {
     if(shape==='hipped'||shape==='mansard'||shape==='pyramidal'){
       if(convex){
         var unit=[];
-        for(var e=0;e<P.length;e++){var a0=P[e],d0=bimSkNorm(bimSkSub(P[(e+1)%P.length],a0)),n0=[-d0[1],d0[0]];unit.push(bimRoofPlane(n0,bimSkDot(a0,n0),1,0));}
+        for(var e=0;e<P.length;e++){var a0=P[e],d0=bimSkNorm(bimSkSub(P[(e+1)%P.length],a0)),n0=[-d0[1],d0[0]];unit.push(bimOsmRoofPlane(n0,bimSkDot(a0,n0),1,0));}
         tmax=0;
         bimRoofEnvelope(P,unit).forEach(function(r){r.poly.forEach(function(p){tmax=Math.max(tmax,bimRoofH(r.plane,p));});});
       }
@@ -52216,24 +53001,24 @@ function bimWtrCaustic(oldA, newA) {
       how='to one apex over its centre';
     }else{
       var W2=half,s1,s2,kx=BIM_ROOF_KNEE.x,ky=BIM_ROOF_KNEE.y;
-      if(shape==='skillion')planes.push(bimRoofPlane([-V[0],-V[1]],-sv.hi,roofH/(sv.hi-sv.lo),E));
+      if(shape==='skillion')planes.push(bimOsmRoofPlane([-V[0],-V[1]],-sv.hi,roofH/(sv.hi-sv.lo),E));
       else if(shape==='gabled'||shape==='half-hipped'){
         s1=roofH/W2;
-        planes.push(bimRoofPlane(V,sv.lo,s1,E),bimRoofPlane([-V[0],-V[1]],-sv.hi,s1,E));
+        planes.push(bimOsmRoofPlane(V,sv.lo,s1,E),bimOsmRoofPlane([-V[0],-V[1]],-sv.hi,s1,E));
         if(shape==='half-hipped'){
-          planes.push(bimRoofPlane(U,su.lo,s1,E+BIM_ROOF_HALFHIP*roofH),bimRoofPlane([-U[0],-U[1]],-su.hi,s1,E+BIM_ROOF_HALFHIP*roofH));
+          planes.push(bimOsmRoofPlane(U,su.lo,s1,E+BIM_ROOF_HALFHIP*roofH),bimOsmRoofPlane([-U[0],-U[1]],-su.hi,s1,E+BIM_ROOF_HALFHIP*roofH));
           how+='; hipped above '+Math.round(BIM_ROOF_HALFHIP*100)+'% of the roof height';
         }
       }else if(shape==='gambrel'){
         s1=ky*roofH/(kx*W2);s2=(1-ky)*roofH/((1-kx)*W2);
-        planes.push(bimRoofPlane(V,sv.lo,s1,E),bimRoofPlane([-V[0],-V[1]],-sv.hi,s1,E),
-          bimRoofPlane(V,sv.lo+kx*W2,s2,E+ky*roofH),bimRoofPlane([-V[0],-V[1]],-sv.hi+kx*W2,s2,E+ky*roofH));
+        planes.push(bimOsmRoofPlane(V,sv.lo,s1,E),bimOsmRoofPlane([-V[0],-V[1]],-sv.hi,s1,E),
+          bimOsmRoofPlane(V,sv.lo+kx*W2,s2,E+ky*roofH),bimOsmRoofPlane([-V[0],-V[1]],-sv.hi+kx*W2,s2,E+ky*roofH));
         how+='; the knee at '+Math.round(ky*100)+'% of the roof height';
       }else if(shape==='mansard'){
         s1=ky*roofH/(kx*W2);s2=(1-ky)*roofH/((1-kx)*W2);
         for(i=0;i<P.length;i++){
           var ea=P[i],ed=bimSkNorm(bimSkSub(P[(i+1)%P.length],ea)),en=[-ed[1],ed[0]],eo=bimSkDot(ea,en);
-          planes.push(bimRoofPlane(en,eo,s1,E),bimRoofPlane(en,eo+kx*W2,s2,E+ky*roofH));
+          planes.push(bimOsmRoofPlane(en,eo,s1,E),bimOsmRoofPlane(en,eo+kx*W2,s2,E+ky*roofH));
         }
         how='steep below a knee at '+Math.round(ky*100)+'% of the roof height, shallow above, on every side';
       }
@@ -53682,6 +54467,28 @@ function bimRoofJacobi(A) {
   return { values: [a[0][0], a[1][1], a[2][2]], vectors: [[v[0][0],v[1][0],v[2][0]],[v[0][1],v[1][1],v[2][1]],[v[0][2],v[1][2],v[2][2]]] };
 }
 
+/* WO-02 Fit the least-squares plane through the centroid. */
+function bimRoofPlane(pts) {
+  var n = pts.length;
+  if (n < 3) return null;
+  var cx = 0, cy = 0, cz = 0, i;
+  for (i = 0; i < n; i++) { cx += pts[i][0]; cy += pts[i][1]; cz += pts[i][2]; }
+  var c = [cx / n, cy / n, cz / n];
+  var c00 = 0, c01 = 0, c02 = 0, c11 = 0, c12 = 0, c22 = 0;
+  for (i = 0; i < n; i++) { var dx = pts[i][0] - c[0], dy = pts[i][1] - c[1], dz = pts[i][2] - c[2]; c00 += dx * dx; c01 += dx * dy; c02 += dx * dz; c11 += dy * dy; c12 += dy * dz; c22 += dz * dz; }
+  c00 /= n; c01 /= n; c02 /= n; c11 /= n; c12 /= n; c22 /= n;
+  var cov = [[c00, c01, c02], [c01, c11, c12], [c02, c12, c22]];
+  var dec = bimRoofJacobi(cov);
+  var vals = dec.values, vecs = dec.vectors, minIdx = 0;
+  for (i = 1; i < 3; i++) if (vals[i] < vals[minIdx]) minIdx = i;
+  var normal = [vecs[minIdx][0], vecs[minIdx][1], vecs[minIdx][2]];
+  if (normal[2] < 0) { normal[0] = -normal[0]; normal[1] = -normal[1]; normal[2] = -normal[2]; }
+  var rms = 0;
+  for (i = 0; i < n; i++) { var d = normal[0] * (pts[i][0] - c[0]) + normal[1] * (pts[i][1] - c[1]) + normal[2] * (pts[i][2] - c[2]); rms += d * d; }
+  rms = Math.sqrt(rms / n);
+  return { c: c, n: normal, rms: rms };
+}
+
 /* WO-03 bimRoofInRing(pts, ring): points whose (x,y) is inside the ring (even-odd) */
 function bimRoofInRing(pts, ring) {
   var result = [];
@@ -53716,6 +54523,97 @@ function bimRoofZ(pl, x, y) {
      docs/research/research-notion-v190-facades.md and docs/work-orders/v192/SPEC.md. A homography from four or more point
      pairs by the normalised DLT (Hartley), its application and its check-point error. Each function is a work order,
      added below as it is built; none uses another file's names. */
+
+function bimFacSolve(A, b) {
+  var n = A.length, a = [], x = [], i, j, k, pivot, tmp, factor, sum;
+  for (i = 0; i < n; i++) a.push(A[i].slice().concat(b[i]));
+  for (k = 0; k < n; k++) {
+    pivot = k;
+    for (i = k + 1; i < n; i++) {
+      if (Math.abs(a[i][k]) > Math.abs(a[pivot][k])) pivot = i;
+    }
+    if (Math.abs(a[pivot][k]) < 1e-14) return null;
+    tmp = a[k]; a[k] = a[pivot]; a[pivot] = tmp;
+    for (i = k + 1; i < n; i++) {
+      factor = a[i][k] / a[k][k];
+      for (j = k + 1; j <= n; j++) a[i][j] -= factor * a[k][j];
+    }
+  }
+  for (i = n - 1; i >= 0; i--) {
+    sum = a[i][n];
+    for (j = i + 1; j < n; j++) sum -= a[i][j] * x[j];
+    x[i] = sum / a[i][i];
+  }
+  return x;
+}
+
+function bimFacNorm(pts) {
+  var n = pts.length || 1, x = 0, y = 0, d = 0, i, dx, dy, s;
+  for (i = 0; i < pts.length; i++) { x += pts[i][0]; y += pts[i][1]; }
+  x /= n; y /= n;
+  for (i = 0; i < pts.length; i++) {
+    dx = pts[i][0] - x; dy = pts[i][1] - y;
+    d += Math.sqrt(dx * dx + dy * dy);
+  }
+  d /= n;
+  s = d < 1e-15 ? 1 : Math.SQRT2 / d;
+  return [[s, 0, -s * x], [0, s, -s * y], [0, 0, 1]];
+}
+
+function bimFacMul(A, B) {
+  var out = [], i, j;
+  for (i = 0; i < 3; i++) {
+    out[i] = [];
+    for (j = 0; j < 3; j++) {
+      out[i][j] = A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j];
+    }
+  }
+  return out;
+}
+
+function bimFacApply(H, p) {
+  var x = p[0], y = p[1], w = H[2][0] * x + H[2][1] * y + H[2][2];
+  return [(H[0][0] * x + H[0][1] * y + H[0][2]) / w,
+          (H[1][0] * x + H[1][1] * y + H[1][2]) / w];
+}
+
+function bimFacHomography(src, dst) {
+  if (src.length < 4 || src.length !== dst.length) return null;
+  var Ts = bimFacNorm(src), Td = bimFacNorm(dst), A = [], b = [], i, j, p, q, h, H;
+  var s = 1 / Td[0][0], inv = [[s, 0, -Td[0][2] * s], [0, s, -Td[1][2] * s], [0, 0, 1]];
+  // Accumulate the normal equations without storing all the observation rows.
+  function accumulate(row, value) {
+    var r, c;
+    for (r = 0; r < 8; r++) {
+      b[r] += row[r] * value;
+      for (c = 0; c < 8; c++) A[r][c] += row[r] * row[c];
+    }
+  }
+  for (i = 0; i < 8; i++) { A[i] = [0,0,0,0,0,0,0,0]; b[i] = 0; }
+  for (i = 0; i < src.length; i++) {
+    p = bimFacApply(Ts, src[i]); q = bimFacApply(Td, dst[i]);
+    accumulate([p[0], p[1], 1, 0, 0, 0, -p[0] * q[0], -p[1] * q[0]], q[0]);
+    accumulate([0, 0, 0, p[0], p[1], 1, -p[0] * q[1], -p[1] * q[1]], q[1]);
+  }
+  h = bimFacSolve(A, b);
+  if (!h) return null;
+  H = bimFacMul(inv, bimFacMul([h.slice(0, 3), h.slice(3, 6), [h[6], h[7], 1]], Ts));
+  s = H[2][2];
+  if (!s || !isFinite(s)) return null;
+  for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) H[i][j] /= s;
+  return H;
+}
+
+function bimFacError(H, src, dst) {
+  var i, p, dx, dy, d2, sum = 0, largest = 0;
+  for (i = 0; i < src.length; i++) {
+    p = bimFacApply(H, src[i]);
+    dx = p[0] - dst[i][0]; dy = p[1] - dst[i][1];
+    d2 = dx * dx + dy * dy;
+    sum += d2; largest = Math.max(largest, d2);
+  }
+  return {rms: Math.sqrt(sum / (src.length || 1)), max: Math.sqrt(largest)};
+}
 
 
   /* ================= __acad3dV218: Streaming: OGC 3D Tiles, the pure part =================
@@ -67890,6 +68788,51 @@ function bimPfmMetrics(noi, cost, cap) {
      several sightings with its spread, the next field step. Each function is a work order, added below as it is built;
      none uses another file's names. */
 
+function bimFeBearing(a, b) {
+  var az = Math.atan2(b[0] - a[0], b[1] - a[1]) * 180 / Math.PI;
+  return (az + 360) % 360;
+}
+
+function bimFeIntersect(p1, az1, p2, az2) {
+  var a = az1 * Math.PI / 180, b = az2 * Math.PI / 180;
+  var ax = Math.sin(a), ay = Math.cos(a), bx = Math.sin(b), by = Math.cos(b);
+  var det = ax * by - ay * bx, dx = p2[0] - p1[0], dy = p2[1] - p1[1], t, u;
+  if (Math.abs(det) < 1e-9) return null;
+  t = (dx * by - dy * bx) / det;
+  u = (dx * ay - dy * ax) / det;
+  if (t < -1e-12 || u < -1e-12) return null;
+  return [p1[0] + t * ax, p1[1] + t * ay];
+}
+
+function bimFeResect(target, obs) {
+  var hits = [], i, j, p, x = 0, y = 0, max2 = 0, dx, dy;
+  for (i = 0; i < obs.length; i++) for (j = i + 1; j < obs.length; j++) {
+    p = bimFeIntersect(obs[i].from, obs[i].az, obs[j].from, obs[j].az);
+    if (p) { hits.push(p); x += p[0]; y += p[1]; }
+  }
+  if (!hits.length) return null;
+  x /= hits.length; y /= hits.length;
+  for (i = 0; i < hits.length; i++) {
+    dx = hits[i][0] - x; dy = hits[i][1] - y;
+    max2 = Math.max(max2, dx * dx + dy * dy);
+  }
+  return {p: [x, y], spread: Math.sqrt(max2), pairs: hits.length};
+}
+
+function bimFeNext(steps, done) {
+  var complete = Object.create(null), blocked = [], i, step;
+  for (i = 0; i < done.length; i++) complete[done[i]] = true;
+  for (i = 0; i < steps.length; i++) {
+    step = steps[i];
+    if (complete[step.id]) continue;
+    if ((step.after || []).every(function (id) { return complete[id]; })) {
+      return {next: step.id, blocked: blocked};
+    }
+    blocked.push(step.id);
+  }
+  return {next: null, blocked: blocked};
+}
+
 
   /* ================= __acad3dV227: Track D, the drone bridge project: flight planning, the pure part =================
      docs/research/research-bridge-splatting.md and docs/work-orders/v227/SPEC.md. Photogrammetry flight planning: GSD, the
@@ -81971,6 +82914,36 @@ function hubEmit(ev,data){
   /* ================= __acad3dV225: The OpenBridge UI foundation, the pure part =================
      docs/research/research-openbridge.md and docs/work-orders/v225/SPEC.md. Relative luminance and contrast (WCAG 2), the
      levels, a theme for a mode. Each function is a work order, added below as it is built; none uses another file's names. */
+
+function bimObLum(hex) {
+  if (typeof hex !== 'string' || !/^#?[a-f0-9]{6}$/i.test(hex)) return null;
+  var rgb = parseInt(hex.slice(-6), 16);
+  function linear(channel) {
+    var c = channel / 255;
+    return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  }
+  return 0.2126 * linear(rgb >> 16) + 0.7152 * linear((rgb >> 8) & 255) + 0.0722 * linear(rgb & 255);
+}
+
+function bimObContrast(a, b) {
+  var x = bimObLum(a), y = bimObLum(b);
+  if (x === null || y === null) return null;
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+function bimObPasses(ratio, level) {
+  var min = level === 'AAA' ? 7 : level === 'large' ? 3 : 4.5;
+  return typeof ratio === 'number' && isFinite(ratio) && ratio + 1e-9 >= min;
+}
+
+function bimObTheme(tokens, mode) {
+  var out = {};
+  Object.keys(tokens).forEach(function (key) {
+    var token = tokens[key], value = mode === 'dusk' || mode === 'night' ? token[mode] : token.day;
+    out[key] = value == null ? token.day : value;
+  });
+  return out;
+}
   /* __acad3dV72: the canvas has TWO sizes and the code had been using one of them for both
      jobs. el.cv.width/height is the BACKING STORE in device pixels; cvW()/cvH() are the
      LOGICAL size in CSS pixels, which is the space cvXY() -- and therefore every mouse event --
