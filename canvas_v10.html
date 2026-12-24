@@ -1564,6 +1564,10 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-pg input,.a3d-pg select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
 .a3d-wind input{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
 /* __acad3dV363: the Field report panel (field/fr-panel.js) */
+@media (min-width:900px){.a3d-frp{left:auto;right:8px;transform:none;width:min(470px,calc(100vw - 16px))}}
+.a3d-frp.a3d-frp-min{width:auto;max-width:calc(100vw - 16px);padding:6px 10px}
+.a3d-frp-min .a3d-fop-h{margin:0}
+.a3d-frp .a3d-fop-h button+button{margin-left:0}
 .a3d-frp-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0;padding-bottom:6px;border-bottom:1px solid #3a4048}
 .a3d-frp-tabs button[aria-selected="true"]{background:#2f6fd0}
 .a3d-frp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin:6px 0}
@@ -74182,7 +74186,7 @@ function bimPfmMetrics(noi, cost, cap) {
       return {id:e.id,kind:e.kind,guid:e.guid,at:p?[p[0]*1000,p[1]*1000,p[2]*1000]:null,P:e.P,w:e.w,fix:e.fix};
     });
   }
-  function frStructShow(){try{frPanelRender();}catch(eR){console.warn('[Field] The panel could not show the structure',eR);}}
+  function frStructShow(){if(frTyping())return;try{frPanelRender();}catch(eR){console.warn('[Field] The panel could not show the structure',eR);}}   /* frTick shows it once the field is left */
   function frStructStop(){
     if(A3D_FRS.w){try{A3D_FRS.w.terminate();}catch(eT){}A3D_FRS.w=null;}
     if(A3D_FRS.st==='running'){A3D_FRS.st='idle';A3D_FRS.msg='Stopped.';}
@@ -74323,7 +74327,7 @@ function bimPfmMetrics(noi, cost, cap) {
      point is kept as well, for an element that is gone and for a model with no GlobalIds. It keeps the view it was
      placed from, a snapshot of that view (BCF's snapshot.png), the model's revision, and the station and offset on the
      project's first alignment. Pins are drawn over the model, coloured by status, numbered as the list is. */
-  var A3D_FRPIN={placing:null,wired:false,hits:[],key:'',map:null};
+  var A3D_FRPIN={placing:null,wired:false,hits:[],key:'',map:null,eat:0};
   function frObjCentre(o){
     var v=o&&o.mesh&&o.mesh.v,p=o&&o.pos||[0,0,0],mn=[1e18,1e18,1e18],mx=[-1e18,-1e18,-1e18],i,k;
     if(!v||!v.length)return null;
@@ -74385,6 +74389,7 @@ function bimPfmMetrics(noi, cost, cap) {
     A3D_FRPIN.wired=true;
     vp.addEventListener('pointerdown',function(ev){
       var xy,hit,cb,i,h;
+      A3D_FRPIN.eat=0;   /* a new gesture is never the pin's */
       if(A3D_FRPIN.placing){
         if(ev.button>0)return;
         ev.stopPropagation();if(ev.cancelable)ev.preventDefault();
@@ -74392,6 +74397,7 @@ function bimPfmMetrics(noi, cost, cap) {
         try{hit=bimFacePickAt(xy[0],xy[1]);}catch(eP){hit=null;console.warn('[Field] The model could not be picked',eP);}
         if(!hit||!hit.P){a3dToast('Tap a face of the model to place the pin');return;}
         cb=A3D_FRPIN.placing;A3D_FRPIN.placing=null;vp.classList.remove('a3d-frp-placing');
+        A3D_FRPIN.eat=Date.now()+1500;   /* the rest of this tap is the pin's, not a selection or an orbit */
         cb(frPinFrom(hit));
         return;
       }
@@ -74399,12 +74405,13 @@ function bimPfmMetrics(noi, cost, cap) {
       xy=frCanvasXY(ev);
       for(i=A3D_FRPIN.hits.length-1;i>=0;i--){
         h=A3D_FRPIN.hits[i];
-        if(Math.abs(h.x-xy[0])<=16&&Math.abs(h.y-xy[1])<=16){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();frOpenItem(h.id);return;}
+        if(Math.abs(h.x-xy[0])<=16&&Math.abs(h.y-xy[1])<=16){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();A3D_FRPIN.eat=Date.now()+1500;frOpenItem(h.id);return;}
       }
     },true);
-    ['mousedown','touchstart','click','dblclick'].forEach(function(n){
-      vp.addEventListener(n,function(ev){if(A3D_FRPIN.placing){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();}},{capture:true,passive:false});
+    ['mousedown','mouseup','pointerup','touchstart','touchend','click','dblclick'].forEach(function(n){
+      vp.addEventListener(n,function(ev){if(A3D_FRPIN.placing||Date.now()<A3D_FRPIN.eat){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();}},{capture:true,passive:false});
     });
+    document.addEventListener('keydown',function(ev){if(A3D_FRPIN.placing&&ev.key==='Escape'){ev.stopPropagation();frPinCancel();frPanelRender();}},true);
   }
   function frPinPlace(cb){
     frPinWire();
@@ -74458,8 +74465,10 @@ function bimPfmMetrics(noi, cost, cap) {
      comments, a bridge element's condition states (SNBI) and the member's stored results; the daily report
      (fr-day.js); the structure on site (fr-struct.js); sending and receiving the report as a BCF file (fr-share.js).
      A floating panel like Field's (site/field-panel.js), one undo per change, saved with the project (A3D.freport).
-     Your name is kept in this browser, not in the project: a project goes to teammates, who each sign as themselves. */
-  var A3D_FR={open:false,wired:false,view:'items',item:null,day:null,show:true,key:'',zip:null,prep:0};
+     Your name is kept in this browser, not in the project: a project goes to teammates, who each sign as themselves.
+     On a wide screen it stands at the right, so the model and its pins stay in view; it shrinks to one line while a pin
+     is placed, and on request (Hide: on a phone the panel covers the screen), and a tap on a pin opens it again. */
+  var A3D_FR={open:false,wired:false,view:'items',item:null,day:null,show:true,key:'',zip:null,prep:0,min:false,rec:null};
   var FR_ME_KEY='a3d-fr-me';
   function frData(){
     var R=A3D.freport;
@@ -74495,16 +74504,17 @@ function bimPfmMetrics(noi, cost, cap) {
     return '<figure class="a3d-frp-ph">'+(u?'<img alt="Site photo" src="'+u+'">':'<span>'+(bimBimgMissing(p.h)?'not in this browser':'loading')+'</span>')+
       '<figcaption>'+frWhen(p.at)+(p.by?' '+bimEsc(p.by):'')+'</figcaption></figure>';
   }
-  /* a photo the person took or chose: scaled to 2048 px on its long side (D10), JPEG, kept once by its hash */
+  /* a photo the person took or chose: scaled to 2048 px on its long side (D10), JPEG, kept once by its hash; cb(h, w, hgt),
+     or cb(null) when it could not be kept */
   function frPhotoFile(file,cb){
-    if(!file)return;
+    if(!file){cb(null);return;}
     var url=URL.createObjectURL(file),im=new Image();
     im.onload=function(){
       var s=frFit(im.naturalWidth||1,im.naturalHeight||1,2048),c=document.createElement('canvas'),d,h,q;
       c.width=s[0];c.height=s[1];c.getContext('2d').drawImage(im,0,0,s[0],s[1]);
       URL.revokeObjectURL(url);
       for(q=0.85;q>=0.45;q-=0.2){d=c.toDataURL('image/jpeg',q);if(bimBimgOk(d))break;}
-      if(!bimBimgOk(d)){a3dToast('That photo could not be kept: it is over 4 MB even when scaled');return;}
+      if(!bimBimgOk(d)){a3dToast('That photo could not be kept: it is over 4 MB even when scaled');cb(null);return;}
       h=bimBimgHash(d);
       bimBimgKeep(h,d);
       bimIdbPut('img:'+h,{data:d,saved:Date.now(),v:1},function(err){
@@ -74512,8 +74522,49 @@ function bimPfmMetrics(noi, cost, cap) {
       });
       cb(h,s[0],s[1]);
     };
-    im.onerror=function(){URL.revokeObjectURL(url);a3dToast((file.name||'That file')+' is not a picture this browser can read');};
+    im.onerror=function(){URL.revokeObjectURL(url);a3dToast((file.name||'That file')+' is not a picture this browser can read');cb(null);};
     im.src=url;
+  }
+  /* the photos chosen, one at a time (a phone's photos are large: each is drawn small before the next is opened), each
+     added to the item or day it was chosen for, even if the panel has moved on meanwhile */
+  function frPhotosAdd(files,kind,id){
+    var L=Array.prototype.slice.call(files||[],0,24),next=function(){
+      var f=L.shift();
+      if(!f)return;
+      frPhotoFile(f,function(h,w,hg){
+        var x=h?(kind==='day'?frDayRec(id):frItem(id)):null;
+        if(x)frChange(function(){frPhoto(x,h,w,hg,frMe());});
+        next();
+      });
+    };
+    if(files&&files.length>24)a3dToast('24 photos at a time: the first 24 are added');
+    next();
+  }
+  /* a file input's own listener: a picker stays open for seconds, and the panel may be drawn again meanwhile, leaving the
+     input out of the page, where a listener on the document never hears it */
+  function frFileChosen(ev){
+    var t=ev.currentTarget,fs=t.files;
+    if(fs&&fs.length){
+      if(t.hasAttribute('data-frrecv'))frReceiveFile(fs[0]);
+      else frPhotosAdd(fs,t.getAttribute('data-frphoto'),t.getAttribute('data-frid'));
+    }
+    try{t.value='';}catch(eV){}
+  }
+  /* what is typed but not yet added (a comment, a site load, a temperature) and where the caret was, kept across a redraw */
+  var FR_KEEP=['data-frcomment','data-frload','data-frtt','data-frtv'];
+  function frKeepGet(d){
+    var k={v:{},f:null},a=document.activeElement;
+    FR_KEEP.forEach(function(n){var x=d.querySelector('['+n+']'),key;if(!x)return;key=n+'='+x.getAttribute(n);if(x.value)k.v[key]=x.value;if(x===a)k.f={key:key,s:x.selectionStart,e:x.selectionEnd};});
+    return k;
+  }
+  function frKeepPut(d,k){
+    FR_KEEP.forEach(function(n){
+      var x=d.querySelector('['+n+']'),key;
+      if(!x)return;
+      key=n+'='+x.getAttribute(n);
+      if(k.v[key])x.value=k.v[key];
+      if(k.f&&k.f.key===key){try{x.focus();if(typeof k.f.s==='number')x.setSelectionRange(k.f.s,k.f.e);}catch(eF){}}
+    });
   }
 
   /* ---- items ---- */
@@ -74548,7 +74599,7 @@ function bimPfmMetrics(noi, cost, cap) {
     return h+'<div class="a3d-fop-note">Element numbers as the FHWA SNBI (2022) lists them; pier caps (231 to 236), joints (300 to 306), bearings (310 to 316) and railings (330 to 334) are typed under Another number. The four condition states add up to the total quantity.</div>';
   }
   function frEditBar(){
-    return '<div class="a3d-fop-bar">Site load <input data-frload inputmode="decimal" style="width:70px" aria-label="Site load, kN or kN per metre, downward">'+
+    return '<div class="a3d-fop-bar">Site load <input data-frload="'+bimEsc(A3D_FR.item||'')+'" inputmode="decimal" style="width:70px" aria-label="Site load, kN or kN per metre, downward">'+
       '<button type="button" data-fract="loadpt">Add at the pin (kN)</button><button type="button" data-fract="loadudl">Add along the member (kN/m)</button></div>'+
       '<div class="a3d-fop-bar">Site support <select data-frfix aria-label="Support"><option value="pinned">Pinned</option><option value="fixed">Fixed</option></select>'+
       '<button type="button" data-fract="support">Add at the pin</button><button type="button" data-fract="solve">Work out again</button></div>';
@@ -74574,33 +74625,37 @@ function bimPfmMetrics(noi, cost, cap) {
         (p&&p.guid?frStructHtml(p.guid)+frEditBar():'<div class="a3d-fop-note">Place the pin on the member to see its results.</div>');
     }
     h+='<div class="a3d-pfm-sec">Photos</div><div class="a3d-frp-photos">'+it.photos.map(frThumb).join('')+'</div>'+
-      '<label class="a3d-frp-file">Add a photo<input type="file" accept="image/*" capture="environment" data-frphoto="item"></label>'+
+      '<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="item" data-frid="'+it.id+'"></label>'+
       '<div class="a3d-pfm-sec">Comments</div><ol class="a3d-fop-list">'+it.comments.map(function(c){
         return '<li><b>'+bimEsc(c.by||'someone')+'</b> <span class="a3d-frp-meta">'+frWhen(c.at)+'</span><br>'+bimEsc(c.text)+'</li>';}).join('')+'</ol>'+
-      '<div class="a3d-fop-bar"><textarea data-frcomment rows="2" aria-label="A comment" style="flex:1"></textarea><button type="button" class="pri" data-fract="comment">Add the comment</button></div>';
+      '<div class="a3d-fop-bar"><textarea data-frcomment="'+it.id+'" rows="2" aria-label="A comment" style="flex:1"></textarea><button type="button" class="pri" data-fract="comment">Add the comment</button></div>';
     return h;
   }
   /* a new item, with a pin when the person taps the model (its snapshot taken with the pin drawn in) */
   function frAddItem(withPin){
     var me=frMe();
     if(!withPin){var it=frChange(function(R){var x=frItemNew(me);R.items.push(x);return x;});A3D_FR.item=it.id;frPanelRender();return it;}
-    return frPinPlace(function(pin){
+    var ok=frPinPlace(function(pin){
       var it=frChange(function(R){var x=frItemNew(me);x.pin=pin;R.items.push(x);return x;});
       A3D_FR.item=it.id;
       it.pin.snap=frSnapshot();
       if(it.pin.snap)saveSoon();
       frPanelRender();
     });
+    frPanelRender();
+    return ok;
   }
   function frRepin(id){
-    return frPinPlace(function(pin){
+    var ok=frPinPlace(function(pin){
       frChange(function(R){var it=frItem(id);if(it)frSet(it,'pin',pin,frMe());});
       var it=frItem(id);
       if(it&&it.pin){it.pin.snap=frSnapshot();if(it.pin.snap)saveSoon();}
       frPanelRender();
     });
+    frPanelRender();
+    return ok;
   }
-  function frOpenItem(id){A3D_FR.view='items';A3D_FR.item=id;frPanelOpen();try{paint();}catch(eP){}}
+  function frOpenItem(id){A3D_FR.view='items';A3D_FR.item=id;A3D_FR.min=false;frPanelOpen();try{paint();}catch(eP){}}
   function frItemField(id,k,v){
     var it=frItem(id),val=v;
     if(!it)return false;
@@ -74647,14 +74702,23 @@ function bimPfmMetrics(noi, cost, cap) {
 
   /* ---- the panel ---- */
   function frPanelRender(){
-    var d=document.getElementById('a3d-frp'),R,it,dy,h,top,n;
+    var d=document.getElementById('a3d-frp'),R,it,dy,h,top,n,keep;
     if(!A3D_FR.open){if(d)d.parentNode.removeChild(d);return;}
     R=frData();
+    A3D_FR.rec=R;   /* frTick: an undo or another project puts a new record in its place */
     if(!d){d=document.createElement('div');d.id='a3d-frp';d.className='a3d-fop a3d-frp';d.setAttribute('role','dialog');d.setAttribute('aria-label','Field report');document.body.appendChild(d);}
-    top=d.scrollTop;n=frItemsShown(R).length;
+    top=d.scrollTop;n=frItemsShown(R).length;keep=frKeepGet(d);
+    if(A3D_FR.min||A3D_FRPIN.placing){   /* one line: the model in view while a pin is placed, or on request */
+      d.className='a3d-fop a3d-frp a3d-frp-min';
+      d.innerHTML='<div class="a3d-fop-h"><b>Field report</b><span>'+(A3D_FRPIN.placing?'Tap the model where the pin goes':n+' item'+(n===1?'':'s')+(A3D_FR.show&&n?'; tap a pin to open it':''))+'</span>'+
+        (A3D_FRPIN.placing?'<button type="button" data-fract="cancelpin">Cancel</button>':'<button type="button" class="pri" data-fract="expand">Show</button>')+
+        '<button type="button" data-fract="close">Close</button></div>';
+      return;
+    }
+    d.className='a3d-fop a3d-frp';
     it=A3D_FR.item?frItem(A3D_FR.item):null;if(it&&it.del)it=null;
     dy=A3D_FR.day?frDayRec(A3D_FR.day):null;if(dy&&dy.del)dy=null;
-    h='<div class="a3d-fop-h"><b>Field report</b><span>kept in this project; it leaves only as a file you send</span><button type="button" data-fract="close">Close</button></div>'+
+    h='<div class="a3d-fop-h"><b>Field report</b><span>kept in this project; it leaves only as a file you send</span><button type="button" data-fract="mini">Hide</button><button type="button" data-fract="close">Close</button></div>'+
       '<div class="a3d-fop-bar"><label>Your name <input data-frme value="'+bimEsc(frMe())+'" maxlength="80" style="width:150px"></label>'+
       '<label><input type="checkbox" data-frshow'+(A3D_FR.show?' checked':'')+'> Pins shown</label></div>'+
       '<div class="a3d-frp-tabs" role="tablist">'+[['items','Items ('+n+')'],['day','Daily report'],['struct','Structure'],['share','Send and receive']].map(function(t){
@@ -74665,6 +74729,8 @@ function bimPfmMetrics(noi, cost, cap) {
     else h+=it?frItemHtml(it):frItemsHtml();
     d.innerHTML=h;
     d.scrollTop=top;
+    frKeepPut(d,keep);
+    Array.prototype.forEach.call(d.querySelectorAll('input[type="file"]'),function(x){x.addEventListener('change',frFileChosen);});
     if(A3D_FR.view==='share')frZipPrepare();
   }
   function frPanelOpen(){A3D_FR.open=true;frPanelWire();frPinWire();frPanelRender();frImagesLoad();return true;}
@@ -74695,6 +74761,8 @@ function bimPfmMetrics(noi, cost, cap) {
       if(b.hasAttribute('data-fropenday')){A3D_FR.day=b.getAttribute('data-fropenday');frPanelRender();return;}
       a=b.getAttribute('data-fract');
       if(a==='close')frPanelClose();
+      else if(a==='mini'||a==='expand'){A3D_FR.min=a==='mini';frPanelRender();}
+      else if(a==='cancelpin'){frPinCancel();frPanelRender();}
       else if(a.indexOf('tab:')===0){A3D_FR.view=a.slice(4);frPinCancel();frPanelRender();}
       else if(a==='additem')frAddItem(true);
       else if(a==='additemnp')frAddItem(false);
@@ -74702,29 +74770,31 @@ function bimPfmMetrics(noi, cost, cap) {
       else if(a==='view'){var it=frItem(A3D_FR.item);if(it)frPinView(it.pin);}
       else if(a==='repin')frRepin(A3D_FR.item);
       else if(a==='delitem'){var di=frItem(A3D_FR.item);if(di){frChange(function(){frSet(di,'del',true,frMe());});A3D_FR.item=null;frPanelRender();a3dToast('Item deleted (Undo brings it back)');}}
-      else if(a==='comment'){var ta=d.querySelector('[data-frcomment]'),ci=frItem(A3D_FR.item);if(ci&&ta&&ta.value.replace(/\s+/g,'')){frChange(function(){frComment(ci,ta.value,frMe());});}else a3dToast('Write the comment first');}
-      else if(a==='loadpt'||a==='loadudl'){var lv=d.querySelector('[data-frload]');frAddEdit(A3D_FR.item,a==='loadpt'?'point':'udl',lv?lv.value:'');}
+      else if(a==='comment'){var ta=d.querySelector('[data-frcomment]'),ci=frItem(A3D_FR.item),txt=ta?ta.value:'';if(ci&&txt.replace(/\s+/g,'')){ta.value='';frChange(function(){frComment(ci,txt,frMe());});}else a3dToast('Write the comment first');}
+      else if(a==='loadpt'||a==='loadudl'){var lv=d.querySelector('[data-frload]'),lt=lv?lv.value:'';if(frAddEdit(A3D_FR.item,a==='loadpt'?'point':'udl',lt)&&lv)lv.value='';}
       else if(a==='support'){var fx=d.querySelector('[data-frfix]');frAddEdit(A3D_FR.item,'support',0,fx?fx.value:'pinned');}
       else if(a==='solve')frStructRun(false);
       else if(!frDayAct(a,d)&&!frStructAct(a)&&!frShareAct(a))console.warn('[Field] Nothing does '+a);
     });
+    document.addEventListener('focusout',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('#a3d-frp'))setTimeout(frTick,0);});   /* what changed while typing */
     document.addEventListener('change',function(ev){
       var t=ev.target;
-      if(!t||!t.closest||!t.closest('#a3d-frp'))return;
+      if(!t||!t.closest||!t.closest('#a3d-frp')||t.type==='file')return;   /* files: frFileChosen */
       if(t.hasAttribute('data-frme')){frSetMe(t.value);frPanelRender();}
       else if(t.hasAttribute('data-frshow')){A3D_FR.show=!!t.checked;try{paint();}catch(eP){}}
       else if(t.hasAttribute('data-fri'))frItemField(A3D_FR.item,t.getAttribute('data-fri'),t.value);
       else if(t.hasAttribute('data-frel'))frElemField(A3D_FR.item,t.getAttribute('data-frel'),t.value);
-      else if(t.getAttribute('data-frphoto')==='item'){var f=t.files&&t.files[0],id=A3D_FR.item;if(f)frPhotoFile(f,function(h,w,hg){var x=frItem(id);if(x)frChange(function(){frPhoto(x,h,w,hg,frMe());});});}
-      else frDayChange(t)||frStructChange(t)||frShareChange(t);
+      else frDayChange(t)||frStructChange(t);
     });
   }
   /* the model or the report changed (undo, a teammate's report merged): the open panel shows it, never mid-typing */
+  /* the panel is being typed in: a redraw now would take the caret away (frTick draws it once the field is left) */
+  function frTyping(){var a=document.activeElement;return !!(a&&a.closest&&a.closest('#a3d-frp')&&a.tagName!=='BUTTON');}
   function frTick(){
     if(!A3D_FR.open)return;
-    var key=A3D_REV+'|'+A3D_FRS.st+'|'+(A3D_FRS.prog?A3D_FRS.prog.done:''),a=document.activeElement;
-    if(key===A3D_FR.key)return;
-    if(a&&a.closest&&a.closest('#a3d-frp')&&a.tagName!=='BUTTON')return;
+    var key=A3D_REV+'|'+A3D_FRS.st+'|'+(A3D_FRS.prog?A3D_FRS.prog.done:'');
+    if(key===A3D_FR.key&&A3D.freport===A3D_FR.rec)return;   /* undo restores the record before the revision moves */
+    if(frTyping())return;
     A3D_FR.key=key;
     frPanelRender();
   }
@@ -74785,13 +74855,13 @@ function bimPfmMetrics(noi, cost, cap) {
       '<datalist id="a3d-frp-sky"><option>Clear</option><option>Partly cloudy</option><option>Overcast</option><option>Fog</option><option>Rain</option><option>Snow</option></datalist>'+
       '<div class="a3d-pfm-sec">Temperatures</div><div class="a3d-fop-bar">'+d.temps.map(function(t,i){
         return '<span class="a3d-frp-chip">'+bimEsc(t.time)+' '+t.t+'&deg;'+d.tu+'<button type="button" data-fract="deltemp:'+i+'" aria-label="Remove '+bimEsc(t.time)+'">Remove</button></span>';}).join('')+
-      '<input type="time" data-frtt aria-label="Time"><input data-frtv inputmode="decimal" style="width:60px" aria-label="Temperature"><button type="button" data-fract="addtemp">Add</button></div>';
+      '<input type="time" data-frtt="'+d.id+'" aria-label="Time"><input data-frtv="'+d.id+'" inputmode="decimal" style="width:60px" aria-label="Temperature"><button type="button" data-fract="addtemp">Add</button></div>';
     ['crews','equip','work'].forEach(function(k){h+=frRowsHtml(d,k);});
     [['delays','Delays'],['safety','Safety'],['visitors','Visitors'],['inspections','Inspections']].forEach(function(f){
       h+='<label class="a3d-frp-wide">'+f[1]+'<textarea data-frd="'+f[0]+'" rows="2" maxlength="2000">'+bimEsc(d[f[0]])+'</textarea></label>';
     });
     h+='<div class="a3d-pfm-sec">Photos</div><div class="a3d-frp-photos">'+d.photos.map(frThumb).join('')+'</div>'+
-      '<label class="a3d-frp-file">Add a photo<input type="file" accept="image/*" capture="environment" data-frphoto="day"></label>'+
+      '<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="day" data-frid="'+d.id+'"></label>'+
       '<div class="a3d-pfm-sec">Signature</div>'+(d.sign?'<div class="a3d-fop-bar">Signed by <b>'+bimEsc(d.sign.name)+'</b> '+frWhen(d.sign.at)+
         '<button type="button" data-fract="unsign">Take the signature back</button></div>':
         '<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="sign"'+(me?'':' disabled')+'>Sign as '+bimEsc(me||'(type your name above)')+'</button></div>');
@@ -74812,7 +74882,8 @@ function bimPfmMetrics(noi, cost, cap) {
       tt=panel.querySelector('[data-frtt]');tv=panel.querySelector('[data-frtv]');n=tv?+tv.value:NaN;
       if(!tt||!/^\d\d:\d\d$/.test(tt.value)||!tv||tv.value===''||!(n>=-100&&n<=200)){a3dToast('Give the time and the temperature');return true;}
       if(d.temps.length>=FR_MAX.temps){a3dToast('A report keeps '+FR_MAX.temps+' temperatures');return true;}
-      frChange(function(){var L=frCopy(d.temps);L.push({time:tt.value,t:n});L.sort(function(x,y){return x.time<y.time?-1:1;});frSet(d,'temps',L,me);});
+      var tm=tt.value;tt.value='';tv.value='';
+      frChange(function(){var L=frCopy(d.temps);L.push({time:tm,t:n});L.sort(function(x,y){return x.time<y.time?-1:1;});frSet(d,'temps',L,me);});
       return true;
     }
     if(a.indexOf('deltemp:')===0){i=+a.slice(8);frChange(function(){var L=frCopy(d.temps);L.splice(i,1);frSet(d,'temps',L,me);});return true;}
@@ -74854,11 +74925,6 @@ function bimPfmMetrics(noi, cost, cap) {
         frSet(r,'where','Item #'+(frItemsShown(frData()).indexOf(it)+1)+(it.title?' '+it.title.slice(0,60):'')+(it.pin.name?', '+it.pin.name.slice(0,60):''),me);
         if(it.pin.sta!==null){frSet(r,'sta',Math.round(it.pin.sta*100)/100,me);frSet(r,'soff',it.pin.soff===null?null:Math.round(it.pin.soff*100)/100,me);}
       });
-      return true;
-    }
-    if(t.getAttribute('data-frphoto')==='day'){
-      var f=t.files&&t.files[0],id=A3D_FR.day;
-      if(f)frPhotoFile(f,function(h,w,hg){var x=frDayRec(id);if(x)frChange(function(){frPhoto(x,h,w,hg,frMe());});});
       return true;
     }
     return false;
@@ -75063,12 +75129,6 @@ function bimPfmMetrics(noi, cost, cap) {
     if(a==='csvall'){frCsvDownload('');return true;}
     if(a==='clearmerge'){frChange(function(R){R.merge=null;});return true;}
     return false;
-  }
-  function frShareChange(t){
-    if(!t.hasAttribute('data-frrecv'))return false;
-    if(t.files&&t.files[0])frReceiveFile(t.files[0]);
-    t.value='';
-    return true;
   }
 
 
@@ -95872,7 +95932,7 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV363='record,merge,bcf,zip,pins,struct,day,share,route';
   window.__a3dFieldReport={
     state:function(){return JSON.parse(JSON.stringify(frData()));},
-    ui:function(){return {open:A3D_FR.open,view:A3D_FR.view,item:A3D_FR.item,day:A3D_FR.day,placing:!!A3D_FRPIN.placing,hits:A3D_FRPIN.hits.slice()};},
+    ui:function(){return {open:A3D_FR.open,min:A3D_FR.min,show:A3D_FR.show,view:A3D_FR.view,item:A3D_FR.item,day:A3D_FR.day,placing:!!A3D_FRPIN.placing,hits:A3D_FRPIN.hits.slice()};},
     world:function(id){var it=frItem(id);return it&&it.pin?frPinWorld(it.pin):null;},
     zipNow:function(){A3D_FR.zip=frZipBuild(frZipKey());return {name:A3D_FR.zip.name,size:A3D_FR.zip.bytes.length,b64:frBytesB64(A3D_FR.zip.bytes)};},
     receive:function(b64,name){return frReceiveBytes(frDataUrlBytes('data:application/zip;base64,'+b64),name||'report.bcfzip');},

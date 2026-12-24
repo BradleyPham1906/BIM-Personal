@@ -10,7 +10,7 @@ import { frBytesB64, frDataUrlBytes, frReceiveBytes, frZipBuild, frZipKey } from
   window.__acad3dV363='record,merge,bcf,zip,pins,struct,day,share,route';
   window.__a3dFieldReport={
     state:function(){return JSON.parse(JSON.stringify(frData()));},
-    ui:function(){return {open:A3D_FR.open,view:A3D_FR.view,item:A3D_FR.item,day:A3D_FR.day,placing:!!A3D_FRPIN.placing,hits:A3D_FRPIN.hits.slice()};},
+    ui:function(){return {open:A3D_FR.open,min:A3D_FR.min,show:A3D_FR.show,view:A3D_FR.view,item:A3D_FR.item,day:A3D_FR.day,placing:!!A3D_FRPIN.placing,hits:A3D_FRPIN.hits.slice()};},
     world:function(id){var it=frItem(id);return it&&it.pin?frPinWorld(it.pin):null;},
     zipNow:function(){A3D_FR.zip=frZipBuild(frZipKey());return {name:A3D_FR.zip.name,size:A3D_FR.zip.bytes.length,b64:frBytesB64(A3D_FR.zip.bytes)};},
     receive:function(b64,name){return frReceiveBytes(frDataUrlBytes('data:application/zip;base64,'+b64),name||'report.bcfzip');},

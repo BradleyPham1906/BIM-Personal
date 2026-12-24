@@ -7,7 +7,7 @@ import { bimFacePickAt } from '../editing/faces-push-pull.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimIdbPut } from '../core/idb-store.js';
 import { FR_STATUS_COLOR, frFit, frItemsShown, frUuid } from './fr-model.js';
-import { A3D_FR, frData, frOpenItem } from './fr-panel.js';
+import { A3D_FR, frData, frOpenItem, frPanelRender } from './fr-panel.js';
 import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
 
   /* ================= __acad3dV363: pins on the model (D6) =================
@@ -17,7 +17,7 @@ import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
      point is kept as well, for an element that is gone and for a model with no GlobalIds. It keeps the view it was
      placed from, a snapshot of that view (BCF's snapshot.png), the model's revision, and the station and offset on the
      project's first alignment. Pins are drawn over the model, coloured by status, numbered as the list is. */
-  var A3D_FRPIN={placing:null,wired:false,hits:[],key:'',map:null};
+  var A3D_FRPIN={placing:null,wired:false,hits:[],key:'',map:null,eat:0};
   function frObjCentre(o){
     var v=o&&o.mesh&&o.mesh.v,p=o&&o.pos||[0,0,0],mn=[1e18,1e18,1e18],mx=[-1e18,-1e18,-1e18],i,k;
     if(!v||!v.length)return null;
@@ -79,6 +79,7 @@ import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
     A3D_FRPIN.wired=true;
     vp.addEventListener('pointerdown',function(ev){
       var xy,hit,cb,i,h;
+      A3D_FRPIN.eat=0;   /* a new gesture is never the pin's */
       if(A3D_FRPIN.placing){
         if(ev.button>0)return;
         ev.stopPropagation();if(ev.cancelable)ev.preventDefault();
@@ -86,6 +87,7 @@ import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
         try{hit=bimFacePickAt(xy[0],xy[1]);}catch(eP){hit=null;console.warn('[Field] The model could not be picked',eP);}
         if(!hit||!hit.P){a3dToast('Tap a face of the model to place the pin');return;}
         cb=A3D_FRPIN.placing;A3D_FRPIN.placing=null;vp.classList.remove('a3d-frp-placing');
+        A3D_FRPIN.eat=Date.now()+1500;   /* the rest of this tap is the pin's, not a selection or an orbit */
         cb(frPinFrom(hit));
         return;
       }
@@ -93,12 +95,13 @@ import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
       xy=frCanvasXY(ev);
       for(i=A3D_FRPIN.hits.length-1;i>=0;i--){
         h=A3D_FRPIN.hits[i];
-        if(Math.abs(h.x-xy[0])<=16&&Math.abs(h.y-xy[1])<=16){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();frOpenItem(h.id);return;}
+        if(Math.abs(h.x-xy[0])<=16&&Math.abs(h.y-xy[1])<=16){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();A3D_FRPIN.eat=Date.now()+1500;frOpenItem(h.id);return;}
       }
     },true);
-    ['mousedown','touchstart','click','dblclick'].forEach(function(n){
-      vp.addEventListener(n,function(ev){if(A3D_FRPIN.placing){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();}},{capture:true,passive:false});
+    ['mousedown','mouseup','pointerup','touchstart','touchend','click','dblclick'].forEach(function(n){
+      vp.addEventListener(n,function(ev){if(A3D_FRPIN.placing||Date.now()<A3D_FRPIN.eat){ev.stopPropagation();if(ev.cancelable)ev.preventDefault();}},{capture:true,passive:false});
     });
+    document.addEventListener('keydown',function(ev){if(A3D_FRPIN.placing&&ev.key==='Escape'){ev.stopPropagation();frPinCancel();frPanelRender();}},true);
   }
   function frPinPlace(cb){
     frPinWire();

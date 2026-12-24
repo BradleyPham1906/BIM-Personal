@@ -5,11 +5,10 @@ import { bimFileStem } from '../io/project-file.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUtf8 } from '../io/export-set.js';
 import {
-  FR_DAY_F, FR_MAX, FR_ROW_F, frByC, frCopy, frCsv, frDayNew, frItemsShown, frNow, frPhoto, frRowNew, frSame,
-  frSet
+  FR_DAY_F, FR_MAX, FR_ROW_F, frByC, frCopy, frCsv, frDayNew, frItemsShown, frNow, frRowNew, frSame, frSet
 } from './fr-model.js';
 import {
-  A3D_FR, frChange, frData, frDayRec, frItem, frMe, frPanelRender, frPhotoFile, frSelect, frThumb, frWhen
+  A3D_FR, frChange, frData, frDayRec, frItem, frMe, frPanelRender, frSelect, frThumb, frWhen
 } from './fr-panel.js';
 
   /* ================= __acad3dV363: the daily report (D9) =================
@@ -69,13 +68,13 @@ import {
       '<datalist id="a3d-frp-sky"><option>Clear</option><option>Partly cloudy</option><option>Overcast</option><option>Fog</option><option>Rain</option><option>Snow</option></datalist>'+
       '<div class="a3d-pfm-sec">Temperatures</div><div class="a3d-fop-bar">'+d.temps.map(function(t,i){
         return '<span class="a3d-frp-chip">'+bimEsc(t.time)+' '+t.t+'&deg;'+d.tu+'<button type="button" data-fract="deltemp:'+i+'" aria-label="Remove '+bimEsc(t.time)+'">Remove</button></span>';}).join('')+
-      '<input type="time" data-frtt aria-label="Time"><input data-frtv inputmode="decimal" style="width:60px" aria-label="Temperature"><button type="button" data-fract="addtemp">Add</button></div>';
+      '<input type="time" data-frtt="'+d.id+'" aria-label="Time"><input data-frtv="'+d.id+'" inputmode="decimal" style="width:60px" aria-label="Temperature"><button type="button" data-fract="addtemp">Add</button></div>';
     ['crews','equip','work'].forEach(function(k){h+=frRowsHtml(d,k);});
     [['delays','Delays'],['safety','Safety'],['visitors','Visitors'],['inspections','Inspections']].forEach(function(f){
       h+='<label class="a3d-frp-wide">'+f[1]+'<textarea data-frd="'+f[0]+'" rows="2" maxlength="2000">'+bimEsc(d[f[0]])+'</textarea></label>';
     });
     h+='<div class="a3d-pfm-sec">Photos</div><div class="a3d-frp-photos">'+d.photos.map(frThumb).join('')+'</div>'+
-      '<label class="a3d-frp-file">Add a photo<input type="file" accept="image/*" capture="environment" data-frphoto="day"></label>'+
+      '<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="day" data-frid="'+d.id+'"></label>'+
       '<div class="a3d-pfm-sec">Signature</div>'+(d.sign?'<div class="a3d-fop-bar">Signed by <b>'+bimEsc(d.sign.name)+'</b> '+frWhen(d.sign.at)+
         '<button type="button" data-fract="unsign">Take the signature back</button></div>':
         '<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="sign"'+(me?'':' disabled')+'>Sign as '+bimEsc(me||'(type your name above)')+'</button></div>');
@@ -96,7 +95,8 @@ import {
       tt=panel.querySelector('[data-frtt]');tv=panel.querySelector('[data-frtv]');n=tv?+tv.value:NaN;
       if(!tt||!/^\d\d:\d\d$/.test(tt.value)||!tv||tv.value===''||!(n>=-100&&n<=200)){a3dToast('Give the time and the temperature');return true;}
       if(d.temps.length>=FR_MAX.temps){a3dToast('A report keeps '+FR_MAX.temps+' temperatures');return true;}
-      frChange(function(){var L=frCopy(d.temps);L.push({time:tt.value,t:n});L.sort(function(x,y){return x.time<y.time?-1:1;});frSet(d,'temps',L,me);});
+      var tm=tt.value;tt.value='';tv.value='';
+      frChange(function(){var L=frCopy(d.temps);L.push({time:tm,t:n});L.sort(function(x,y){return x.time<y.time?-1:1;});frSet(d,'temps',L,me);});
       return true;
     }
     if(a.indexOf('deltemp:')===0){i=+a.slice(8);frChange(function(){var L=frCopy(d.temps);L.splice(i,1);frSet(d,'temps',L,me);});return true;}
@@ -138,11 +138,6 @@ import {
         frSet(r,'where','Item #'+(frItemsShown(frData()).indexOf(it)+1)+(it.title?' '+it.title.slice(0,60):'')+(it.pin.name?', '+it.pin.name.slice(0,60):''),me);
         if(it.pin.sta!==null){frSet(r,'sta',Math.round(it.pin.sta*100)/100,me);frSet(r,'soff',it.pin.soff===null?null:Math.round(it.pin.soff*100)/100,me);}
       });
-      return true;
-    }
-    if(t.getAttribute('data-frphoto')==='day'){
-      var f=t.files&&t.files[0],id=A3D_FR.day;
-      if(f)frPhotoFile(f,function(h,w,hg){var x=frDayRec(id);if(x)frChange(function(){frPhoto(x,h,w,hg,frMe());});});
       return true;
     }
     return false;

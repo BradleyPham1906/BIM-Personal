@@ -214,13 +214,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(a==='clearmerge'){frChange(function(R){R.merge=null;});return true;}
     return false;
   }
-  function frShareChange(t){
-    if(!t.hasAttribute('data-frrecv'))return false;
-    if(t.files&&t.files[0])frReceiveFile(t.files[0]);
-    t.value='';
-    return true;
-  }
 export {
-  frBytesB64, frDataUrlBytes, frReceiveBytes, frReceiveFile, frShareAct, frShareChange, frShareHtml,
-  frZipBuild, frZipKey, frZipPrepare
+  frBytesB64, frDataUrlBytes, frReceiveBytes, frReceiveFile, frShareAct, frShareHtml, frZipBuild, frZipKey,
+  frZipPrepare
 };

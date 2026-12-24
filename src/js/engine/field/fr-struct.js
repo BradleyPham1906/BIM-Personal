@@ -10,7 +10,7 @@ import { saveSoon } from '../core/objects-save.js';
 import { frCleanStruct, frNow, frSet } from './fr-model.js';
 import { frToIfc } from './fr-bcf.js';
 import { frByGuid } from './fr-pins.js';
-import { frChange, frData, frMe, frPanelRender, frWhen } from './fr-panel.js';
+import { frChange, frData, frMe, frPanelRender, frTyping, frWhen } from './fr-panel.js';
 import { bimBimgHash } from '../sheets/board-images.js';
 
   /* ================= __acad3dV363: the structure on site (D7, D8) =================
@@ -98,7 +98,7 @@ import { bimBimgHash } from '../sheets/board-images.js';
       return {id:e.id,kind:e.kind,guid:e.guid,at:p?[p[0]*1000,p[1]*1000,p[2]*1000]:null,P:e.P,w:e.w,fix:e.fix};
     });
   }
-  function frStructShow(){try{frPanelRender();}catch(eR){console.warn('[Field] The panel could not show the structure',eR);}}
+  function frStructShow(){if(frTyping())return;try{frPanelRender();}catch(eR){console.warn('[Field] The panel could not show the structure',eR);}}   /* frTick shows it once the field is left */
   function frStructStop(){
     if(A3D_FRS.w){try{A3D_FRS.w.terminate();}catch(eT){}A3D_FRS.w=null;}
     if(A3D_FRS.st==='running'){A3D_FRS.st='idle';A3D_FRS.msg='Stopped.';}
