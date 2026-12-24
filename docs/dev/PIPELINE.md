@@ -53,6 +53,12 @@ floors take 3 s in one change; a courtyard comes out wrong, so it is refused. No
 and MAKEBUILDING makes masses a building (`site-tools/mass-building-run.js`). Browser check
 `tests/e2e/bim_phase364_connect_check.mjs` (desktop, phone, time). V363 is the field reports' number (its PR is open).
 
+2026-12-24: V366 and V367 written, the last two steps of the path, Analyze and Present (`docs/research/research-analyze-present.md`;
+plans in `docs/work-orders/v366/` and `v367/`). Measured on one design as masses and as a building: the areas agree, but a board's
+yearly solar yield goes from 1171 to 4019 MWh (about 2031 is right) and is not marked out of date, the report cannot see the building's
+areas or levels, and DA-06 is empty. The cure, closed bodies from the level outlines, gives both the same numbers in under 0.1 s. No app
+code changed. Waiting for the owner's decisions D1 to D7; they join the queue then.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

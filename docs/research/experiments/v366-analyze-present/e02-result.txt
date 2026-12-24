@@ -1,0 +1,27 @@
+
+podium and tower: 2 bodies [["4 pts",0,4.5],["4 pts",4.5,29.3]], kept as 114 characters
+ the masses as today         cells 12, facade 2614 m2 at 876, roof 1600 m2 at 1113.3 = 1781.3 MWh, 12 ms
+ the masses, cells of 6 m   cells 832, facade 2614 m2 at 876, roof 1187.5 m2 at 1695.1 = 2012.9 MWh, 37 ms
+ the bodies, cells of 6 m   cells 832, facade 2614 m2 at 876, roof 1187.5 m2 at 1695.1 = 2012.9 MWh, 30 ms
+ the masses, cells of 3 m   cells 3152, facade 2614 m2 at 876, roof 1206.3 m2 at 1688.3 = 2036.6 MWh, 99 ms
+ the bodies, cells of 3 m   cells 3152, facade 2614 m2 at 876, roof 1206.3 m2 at 1688.3 = 2036.6 MWh, 44 ms
+ the masses, cells of 1.5 m   cells 12096, facade 2614 m2 at 876, roof 1196.9 m2 at 1692.1 = 2025.2 MWh, 167 ms
+ the bodies, cells of 1.5 m   cells 12096, facade 2614 m2 at 876, roof 1196.9 m2 at 1692.1 = 2025.2 MWh, 179 ms
+ the masses, cells of 0.75 m   cells 47296, facade 2614 m2 at 876, roof 1201.6 m2 at 1690.2 = 2030.9 MWh, 631 ms
+ the bodies, cells of 0.75 m   cells 47296, facade 2614 m2 at 876, roof 1201.6 m2 at 1690.2 = 2030.9 MWh, 586 ms
+ wind, masses: 2 blocks, 12 solid cells of 9.3 m
+ wind, bodies: 2 blocks, 12 solid cells of 9.3 m
+
+40 storeys: 1 bodies [["4 pts",0,124]], kept as 56 characters
+ the masses as today         cells 6, facade 11904 m2 at 879.3, roof 576 m2 at 2021.7 = 1164.5 MWh, 2 ms
+ the masses, cells of 3 m   cells 7936, facade 11904 m2 at 879.3, roof 576 m2 at 2021.7 = 1164.5 MWh, 42 ms
+ the bodies, cells of 3 m   cells 7936, facade 11904 m2 at 879.3, roof 576 m2 at 2021.7 = 1164.5 MWh, 32 ms
+ wind, masses: 1 blocks, 0 solid cells of 39.4 m
+ wind, bodies: 1 blocks, 0 solid cells of 39.4 m
+
+an L of 8 storeys: 1 bodies [["6 pts",0,24.8]], kept as 73 characters
+ the masses as today         cells 10, facade 2976 m2 at 841.6, roof 576 m2 at 2021.7 = 1164.5 MWh, 1 ms
+ the masses, cells of 3 m   cells 2604, facade 2976 m2 at 837.1, roof 576 m2 at 2021.7 = 1164.5 MWh, 119 ms
+ the bodies, cells of 3 m   cells 2576, facade 2976 m2 at 837.1, roof 576 m2 at 2021.7 = 1164.5 MWh, 112 ms
+ wind, masses: 1 blocks, 39 solid cells of 7.9 m
+ wind, bodies: 1 blocks, 39 solid cells of 7.9 m
