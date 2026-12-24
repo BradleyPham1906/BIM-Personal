@@ -88,7 +88,7 @@ place, so BIM's own takeoff counts that 400 m² of slab twice.
 |---|---|---|
 | D1 | What do the sun, solar and wind studies read of the building? | Its closed bodies, not its parts |
 | D2 | Cut faces into 3 m cells, for masses too? Solar numbers of today's projects will change, some a lot | Yes: today's are wrong |
-| D3 | Does Make building add flat roofs? | Yes: a 200 mm slab, not counted as floor area |
+| D3 | Does Make building add flat roofs? | Yes: a 200 mm slab, not counted as floor area. This reverses V365's D6 ("no roof"): the sun studies need a closed top |
 | D4 | Which gross floor area does a board show? | GFA as zoning counts it (4020), with GBA (4400) as its own field |
 | D5 | Shadow studies on DA-03 | 9:00, 12:00 and 15:00 on the project's sun date, both changeable |
 | D6 | Perspectives on DA-06 | Two street views made by the app, marked "not to scale"; each can be changed to a saved view |
