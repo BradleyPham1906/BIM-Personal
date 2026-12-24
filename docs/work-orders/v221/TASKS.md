@@ -18,7 +18,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-01 [Cline] `bimLbmEq(rho, ux, uy)`
+## [x] WO-01 [Cline] `bimLbmEq(rho, ux, uy)`
 
 - **It must:** SPEC 5 WO-01: with BIM_LBM_E (the nine D2Q9 directions [0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]) and BIM_LBM_W (4/9, four 1/9, four 1/36) just above it: w_i rho (1 + 3 e.u + 4.5 (e.u)^2 - 1.5 u.u) for each direction.
 - **May use:** BIM_LBM_E, BIM_LBM_W (this task).
@@ -28,7 +28,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-02 [Cline] `bimLbmMoments(f)`
+## [x] WO-02 [Cline] `bimLbmMoments(f)`
 
 - **It must:** SPEC 5 WO-02: {rho: the sum, ux, uy: the sums of f e divided by rho (0 when rho is 0)}.
 - **May use:** BIM_LBM_E (WO-01).
@@ -38,7 +38,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-03 [Cline] `bimLbmStep(F, nx, ny, tau)`
+## [x] WO-03 [Cline] `bimLbmStep(F, nx, ny, tau)`
 
 - **It must:** SPEC 5 WO-03: BGK collision f - (f - eq)/tau at each cell (from its moments), then streaming each direction to the neighbour cell, periodic in both axes, into a new grid of nx ny cells of 9 values.
 - **May use:** bimLbmEq (WO-01), bimLbmMoments (WO-02).
@@ -48,7 +48,7 @@ Nothing calls these functions until Claude's first task after them. Scores are f
 
 ---
 
-## [ ] WO-04 [Cline] `bimLbmBytes(n, q, bytes, buffers)`
+## [x] WO-04 [Cline] `bimLbmBytes(n, q, bytes, buffers)`
 
 - **It must:** SPEC 5 WO-04: n^3 q bytes buffers (buffers 1 unless positive).
 - **May use:** nothing.
