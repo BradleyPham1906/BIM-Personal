@@ -1,6 +1,6 @@
 # V368 spec: the path always in view
 
-Research: `docs/research/research-path-options.md` (decisions D1 to D4 and D8 in its part 6, **open**). Implementation target: local
+Research: `docs/research/research-path-options.md` (decisions D1 to D4 and D8 in its part 6, all as recommended, 2026-12-24). Implementation target: local
 `main`. Written by Claude, 2026-12-24.
 
 ## 1. What it does for the user

@@ -243,6 +243,6 @@ function bimDvShadow(w){
   });
 }
 export {
-  A3D_DVP, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvShadow, bimDvStreet, bimDvStudy,
-  bimDvStudyValid, bimDvTime
+  A3D_DVP, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvMine, bimDvShadow, bimDvStreet,
+  bimDvStudy, bimDvStudyValid, bimDvTime
 };

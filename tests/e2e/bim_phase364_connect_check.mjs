@@ -55,7 +55,7 @@ if (part === 'time') {
   ck(s.box && Math.abs(s.box[0][0]) < 0.005 && Math.abs(s.box[0][2]) < 0.005 && Math.abs(s.box[1][0] - 40) < 0.005 && Math.abs(s.box[1][2] - 30) < 0.005, 'the walls\' outside is on the mass\'s edge (' + J(s.box) + ')');
   await page.waitForTimeout(400);
   const txt = await page.evaluate(() => (document.querySelector('[data-propusage="bld:"]') || { closest: () => null }).closest('.a3d-pgbody')?.textContent || '');
-  ck(/inside the walls/.test(txt) && /Use the mass again/.test(txt), 'Properties lists the building\'s levels and its masses (' + txt.slice(0, 120) + ')');
+  ck(/inside the walls/.test(txt) && /Use the mass(es)? again/.test(txt), 'Properties lists the building\'s levels and its masses (' + txt.slice(0, 120) + ')');
   if (shots) await page.screenshot({ path: path.join(shots, 'v364-' + part + '.png') });
   const wide = await page.evaluate(() => { const g = document.querySelector('[data-propusage="bld:"]'), p = g && g.closest('.a3d-pgbody'); return p ? p.scrollWidth - p.clientWidth : -1; });
   ck(wide >= 0 && wide <= 1, 'nothing in it is cut off sideways (' + wide + ' px)');

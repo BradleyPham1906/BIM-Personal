@@ -65,7 +65,7 @@ option's picture and numbers, and can go in the report.
 | Options as layers or a mark on each object (Giraffe) | seen over each other | one BIM building a project: two options cannot each have one |
 | An option as a copy of the project | simple | the site is edited twice; nothing to compare with |
 
-## 6. The owner's decisions (open)
+## 6. The owner's decisions (2026-12-24: "Go as recommended", D1 to D8 all as recommended)
 
 - **D1 (V368)** The bar goes in the project tabs' row; on a phone it is one chip that opens the steps and numbers. *Recommended.*
 - **D2 (V368)** Pressing a step opens its card with one button. It never runs anything by itself. *Recommended.*

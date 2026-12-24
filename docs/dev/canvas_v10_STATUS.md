@@ -17698,3 +17698,18 @@ Spec `docs/work-orders/v367`; research `docs/research/research-analyze-present.m
 - 40 storeys: analyzed, drawn and shown in 2.1 s in the container's browser; pressed again with nothing changed, 19 ms.
 - `bimPrdWarm` draws one picture a timer turn, so the page answers between them.
 - No full regression was run (Rule 1).
+
+## Phase 368 (V368) - The path, always in view (2026-12-24)
+
+Spec `docs/work-orders/v368`; research `docs/research/research-path-options.md`; D1 to D4 and D8 as recommended.
+
+- The podium and tower from the bar's own buttons: a mass, 9 levels and 36 walls, analyzed, the slide show. 4020 m2 GFA, FAR 1.34, 30 homes,
+  29.3 m over 25. The tower two floors higher and updated: 11 levels, 44 walls, 5200 m2 GBA. Back to the masses: 4400 m2, not 8800.
+- Restoring a version or opening a branch keeps the boards (`bimRestoreState` sets `A3D.pres` only from a state that has one).
+- BIM kept the building it had open by its revision number alone; two buildings can share one. It now compares the text too.
+- **Make building could hang.** The engine holds one model, and the levels were being measured while the building was drawn: two loads
+  at once, and one never ended. About half the runs at 40 storeys on this build, none of four on V367's, whose page asked for the levels less
+  often; the overlap was already there. `bimBldTurn` runs the loads one after another: 12 of 12 finished after it.
+- 40 storeys: the bar's facts take 1 to 4 ms after a change, 0.1 ms with none.
+- V351's check has three failures that V367's build has too (walls by thickness, the renamed row, our own walls). Not looked into here.
+- No full regression was run (Rule 1).

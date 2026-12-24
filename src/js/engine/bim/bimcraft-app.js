@@ -171,13 +171,13 @@ function bimCraftAppSend(){
   /* __acad3dV311: the project's building (bim/bim-model.js), as it is, with the site's place (V329). __acad3dV334: with no
      building, the BIM mode opens empty to draw one (the app's own model is no longer written as IFC: IfcOpenShell retired) */
   var text=bimCraftAppIfcText();
-  if(text==null){bimCraftAppStatus('No building yet: draw it here, then Apply brings it into our model');bimCraftAppLoad('');return Promise.resolve(0);}
+  if(text==null){D.rev=null;D.ifc=null;bimCraftAppStatus('No building yet: draw it here, then Apply brings it into our model');bimCraftAppLoad('');return Promise.resolve(0);}
   var R={text:text,written:'the building',name:A3D.bimModel.name};
   return Promise.resolve(R).then(function(R){
     var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
-    D.rev=A3D.bimModel.rev;   /* __acad3dV315: the revision of the building now open in BIM */
+    D.rev=A3D.bimModel.rev;D.ifc=A3D.bimModel.ifc;   /* __acad3dV315: the revision of the building now open in BIM; __acad3dV368: and its text: two buildings can have one number */
     return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+(typeof R.written==='number'?' elements':'')+')...');bimCraftAppLoad(id);return R.written;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be loaded: '+s);console.warn('[BIM] BIM mode: load',e);return 0;});
 }
@@ -195,7 +195,7 @@ function bimCraftAppBring(){
     var stem=String(F.name).replace(/\.ifc$/i,'').replace(/ \(edited\)$/,'');
     bimCraftAppStatus('Applying '+F.name+' to our model...');
     return bimBldCommit(new TextDecoder('utf-8').decode(F.bytes),stem).then(function(n){
-      D.rev=A3D.bimModel?A3D.bimModel.rev:null;   /* __acad3dV315: what BIM shows is the building now */
+      D.rev=A3D.bimModel?A3D.bimModel.rev:null;D.ifc=A3D.bimModel?A3D.bimModel.ifc:null;   /* __acad3dV315: what BIM shows is the building now */
       a3dToast('The building in our model: '+n+' elements');bimCraftAppStatus('In our model: '+n+' elements from '+F.name);return n;});
   }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('It could not be applied: '+s);console.warn('[BIM] BIM mode: apply',e);return null;});
   D.applying=run;   /* __acad3dV351: Takeoff waits for it (bimCraftAppPending) */
@@ -254,7 +254,7 @@ function bimCraftAppOpen(){
    what was changed in BIM is applied to it (one step of the app's Undo). Load and Apply stay, for doing it by hand. */
 function bimCraftAppSync(){
   var D=A3D_BCA;
-  if(!D.auto||!D.frame||!bimBldBytes()||D.rev===A3D.bimModel.rev)return false;
+  if(!D.auto||!D.frame||!bimBldBytes()||(D.rev===A3D.bimModel.rev&&(!D.ifc||D.ifc===A3D.bimModel.ifc)))return false;
   if(bimCraftAppDirty()){bimCraftAppStatus('The building changed outside BIM while BIM has changes of its own: Apply or Load to choose');return false;}
   bimCraftAppSend();
   return true;

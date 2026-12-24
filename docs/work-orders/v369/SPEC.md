@@ -1,6 +1,6 @@
 # V369 spec: design options
 
-Research: `docs/research/research-path-options.md` (decisions D5 to D8 in its part 6, **open**). Needs V368 (its C-10 above all).
+Research: `docs/research/research-path-options.md` (decisions D5 to D8 in its part 6, all as recommended, 2026-12-24). Needs V368 (its C-10 above all).
 Implementation target: local `main`. Written by Claude, 2026-12-24.
 
 ## 1. What it does for the user

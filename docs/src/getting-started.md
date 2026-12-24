@@ -8,6 +8,10 @@ order: 1
 
 - **Tabs along the top.** Start, then one tab per open project. **+** starts a new project, and
   each project keeps its own undo history.
+- **The path,** at the right of the project tabs: Site, Mass, Building, Analyze, Present. Each step is done, next, out of date
+  or not started. Press one for what it needs and the button that does it; nothing runs until you press that. Beside it are the
+  design's numbers: floor area, FAR, homes, height, coverage and storeys, in orange over a zoning limit. On a phone it is one
+  button that opens the five steps and the numbers.
 - **The ribbon.** Tools grouped by discipline:
   - Architecture, Structure, Massing & Site, Drafting;
   - Modify, View, Insert, Manage.

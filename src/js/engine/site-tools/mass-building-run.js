@@ -4,14 +4,13 @@ import {
   UNDO_STACK, bimObjOffset, bimRestoreState, bimSnapshotState, objBBox, pushUndo, setUndoSuspend, undoSuspend
 } from '../drawing/plan-mode-sketch.js';
 import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
-import { bimLayerById } from '../layers/layer-rules.js';
-import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropGroup, bimPropRow, bimPropText } from '../properties/palette.js';
 import { bimDbRoofs } from '../analysis/design-bodies.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMbFit, bimMbInset, bimMbRing, bimMbSaid, bimMbSeed, bimMbStack } from './mass-building.js';
+import { bimMbMake, bimMbRecord, bimMbUpdateBtn, bimMbUseKept } from './mass-remake.js';
 import { bimSkpLayer } from '../io/sketchup-import.js';
 import { bimCoreLoad } from '../bim/bimcraft-core.js';
 import {
@@ -19,10 +18,8 @@ import {
 } from '../bim/bimcraft-app.js';
 import { bimBldCommit, bimBldValid } from '../bim/bim-model.js';
 import { bimBldUseOf, bimBldUseSet } from '../bim/building-areas.js';
-import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimMeshSliceLoops, bimUsageById, bimUsageTarget } from '../bim/usages-live-areas.js';
-import { refreshTree } from '../sheets/presentation-panel.js';
 
 
 
@@ -48,7 +45,7 @@ function bimMbFloors(o){
   out.over=Math.max(0,h-n*ftf);
   return out;
 }
-function bimMbTargets(ids){return (ids||[]).map(objById).filter(function(o){return bimUsageTarget(o)==='mass';});}
+function bimMbTargets(ids,anew){return (ids||[]).map(objById).filter(function(o){return bimUsageTarget(o)==='mass'||(anew&&!!o&&!!o.made);});}
 function bimMbSel(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet:(A3D.sel?[A3D.sel]:[]);}
 /* the plan of the work, or {error}: the stack, the levels to use and add, every ring and its centre line. Nothing written */
 function bimMbPlan(masses,have,use){
@@ -102,7 +99,7 @@ function bimMbWrite(C,bytes,name,masses,use){
         C.modelOps.settleFor(w,st);
         return {id:null,ids:[]};
       }));
-      return {text:new TextDecoder('utf-8').decode(ed.save()),guids:guids,levels:W.levels,walls:walls,floors:floors,roofs:roofs.length};
+      return {text:new TextDecoder('utf-8').decode(ed.save()),guids:guids,names:guids.map(function(g){return lv.filter(function(x){return x.guid===g;})[0].name;}),levels:W.levels,walls:walls,floors:floors,roofs:roofs.length};
     });
   }).then(function(r){bimMbShut(eng,model);return r;},function(e){bimMbShut(eng,model);throw e;});
 }
@@ -126,9 +123,16 @@ function bimMbFail(e){
   a3dToast(s);
   return {error:typeof e==='string'?e:'failed',said:s};
 }
-/* the masses made into the building: a promise of {floors, walls, area, added, over, said} or {error, said} */
-function bimMassToBuilding(ids){
-  var M=bimMbTargets(ids),b0,snap,over=0,fl;
+/* BIM's own changes are in the building before it is touched: a promise */
+function bimMbSettle(){
+  return Promise.resolve(bimCraftAppPending()).then(function(){return A3D_BCA.frame&&bimCraftAppDirty()?bimCraftAppBring():null;}).then(function(){
+    if(A3D_BCA.frame&&bimCraftAppDirty())throw new Error('what was drawn in BIM could not be applied first');
+  });
+}
+/* the masses made into the building: a promise of {floors, walls, area, added, over, said} or {error, said}. anew: the building is
+   written afresh from them, in place of the one there (mass-remake.js) */
+function bimMassToBuilding(ids,anew){
+  var M=bimMbTargets(ids,anew),b0,snap,over=0,fl;
   if(A3D_MB.busy){a3dToast('The building is being made');return Promise.resolve({error:'busy'});}
   if(!M.length)return Promise.resolve(bimMbFail('none'));
   fl=M.map(bimMbFloors);
@@ -138,28 +142,26 @@ function bimMassToBuilding(ids){
   A3D_MB.busy=true;
   a3dToast('Making the building...');
   function done(r){A3D_MB.busy=false;return r;}
-  return Promise.resolve(bimCraftAppPending()).then(function(){return A3D_BCA.frame&&bimCraftAppDirty()?bimCraftAppBring():null;}).then(function(){
-    if(A3D_BCA.frame&&bimCraftAppDirty())throw new Error('what was drawn in BIM could not be applied first');
-    return bimCoreLoad();
-  }).then(function(D){
+  return bimMbSettle().then(bimCoreLoad).then(function(D){
     return new Promise(function(res){setTimeout(function(){res(D);},30);});   /* the words above are drawn first */
   }).then(function(D){
     b0=bimBldValid(A3D.bimModel)?A3D.bimModel:null;
-    return bimMbWrite(D.C,b0?new TextEncoder().encode(b0.ifc):null,A3D.titleBlock&&A3D.titleBlock.project||'Building',fl,b0&&b0.use);
+    return bimMbWrite(D.C,b0&&!anew?new TextEncoder().encode(b0.ifc):null,A3D.titleBlock&&A3D.titleBlock.project||'Building',fl,b0&&!anew?b0.use:null);
   }).then(function(W){
-    var ly,area=0;
+    var ly,area=0,add=!!b0&&!anew,rec,lv;
     if(W.error)return bimMbFail(W.error);
     if((bimBldValid(A3D.bimModel)?A3D.bimModel:null)!==b0||M.some(function(o){return objById(o.id)!==o;}))throw new Error('the project changed meanwhile: try again');
     snap=bimSnapshotState();
     pushUndo();
     ly=bimMbLayer();
-    M.forEach(function(o){o.made={layer:o.layer};if(ly)o.layer=ly.id;});
+    M.forEach(function(o){if(o.made)return;o.made={layer:o.layer};if(ly)o.layer=ly.id;});
+    rec=bimMbRecord(M,W,b0,anew);lv=anew?bimMbUseKept(W,b0):W.levels;
     A3D.sel=null;A3D.sel2=null;A3D.selSet=[];
     fl.forEach(function(f){f.floors.forEach(function(q){area+=bimPolyArea(q.ring);});});
-    return bimBldCommit(W.text,b0?b0.name:(A3D.titleBlock&&A3D.titleBlock.project||'Building'),{undo:false,use:bimMbUse(b0&&b0.use,W.guids,W.levels,!b0)}).then(function(n){
+    return bimBldCommit(W.text,b0?b0.name:(A3D.titleBlock&&A3D.titleBlock.project||'Building'),{undo:false,made:rec,use:bimMbUse(add?b0.use:null,W.guids,lv,!add)}).then(function(n){
       var r;
       if(!n){UNDO_STACK.pop();bimRestoreState(snap);saveSoon();return {error:'draw'};}
-      r={floors:W.floors,walls:W.walls,roofs:W.roofs,area:area,added:!!b0,over:over};
+      r={floors:W.floors,walls:W.walls,roofs:W.roofs,area:area,added:add,again:!!b0&&!!anew,over:over};
       r.said=bimMbSaid(r);
       a3dToast(r.said);
       if(A3D_BCA.open)bimCraftAppSync();else bimMbReveal();
@@ -175,25 +177,14 @@ function bimMbReveal(){
   if(g)try{g.scrollIntoView({block:'start'});}catch(e){}
 }
 /* MAKEBUILDING, the button and the ribbon */
-function bimMbCommand(){return bimMassToBuilding(bimMbSel());}
-/* the mass counts again, on its own layer; the building stays */
-function bimMbUnmake(id){
-  var o=objById(id);
-  if(!o||!o.made)return false;
-  pushUndo();
-  o.layer=bimLayerById(o.made.layer)?o.made.layer:A3D.activeLayer;
-  delete o.made;
-  refreshTree();refreshLayers();refreshProps();paint();saveSoon();
-  a3dToast(o.name+' is shown and counted again. The building is still there: clear its usage if its floors should not count too');
-  return true;
-}
+function bimMbCommand(){return bimMbMake(bimMbSel());}
 /* Properties: the button for a selection of masses, or where a mass went */
 function bimMbPropsHtml(o){
   var ids=bimMbSel();
   if(o.made)return bimPropGroup('Make Building',bimPropText('Made','This mass is a building in BIM, so it is hidden and not counted')+
-    bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>'));
+    bimPropRow('',bimMbUpdateBtn()+'<button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>'));
   if(!ids.length||bimMbTargets(ids).length!==ids.length)return '';
   return bimPropGroup('Make Building',bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="makebuilding" title="Levels, outer walls and floors in BIM, with the same areas and usage">Make building</button>')+
     bimPropText('Makes','Levels, 200 mm outer walls, floors and flat roofs in BIM'));
 }
-export { bimMassToBuilding, bimMbCommand, bimMbPropsHtml, bimMbUnmake };
+export { bimMassToBuilding, bimMbCommand, bimMbPropsHtml, bimMbSettle, bimMbTargets };

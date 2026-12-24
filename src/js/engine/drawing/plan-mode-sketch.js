@@ -361,7 +361,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     A3D.roomScheme=(st.roomScheme==='dept'||st.roomScheme==='occupancy')?st.roomScheme:'';   /* __acad3dV105 */
     A3D.classifications=Array.isArray(st.classifications)?st.classifications:[];
     if(Array.isArray(st.resultLayers))A3D.resultLayers=st.resultLayers;   /* __acad3dV148: a version from History has none, and keeps today's */
-    A3D.pres=bimPresValid(st.pres);   /* __acad3dV162: the set as it was */
+    if(st.hasOwnProperty('pres'))A3D.pres=bimPresValid(st.pres);   /* __acad3dV162: the set as it was; __acad3dV368: a version from History has none, and keeps today's boards and report */
     if(Array.isArray(st.matCards))A3D.matCards=st.matCards;   /* __acad3dV268; a version from History has none, and keeps today's */
     if(st.sheet&&typeof st.sheet==='object')A3D.sheet=st.sheet;   /* __acad3dV269 */
     A3D.bimModel=bimBldValid(st.bimModel)?st.bimModel:null;   /* __acad3dV311: the building as it was (its solids are in objs) */

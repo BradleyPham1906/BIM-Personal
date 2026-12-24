@@ -21,13 +21,13 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The file for WO-01 to WO-04
+## [x] C-00 [Claude] The file for WO-01 to WO-04
 
 - Make `src/js/engine/ui/path-steps.js` with its header comment only, its line in `src/index.html` (SPEC 2), then `npm run modules` and the build.
 
 ---
 
-## [ ] WO-01 [Cline] `bimPaSteps(f)`
+## [x] WO-01 [Cline] `bimPaSteps(f)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** give the five steps, their state, words and action, and mark the next one.
@@ -44,7 +44,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimPaChips(d, W, width)`
+## [x] WO-02 [Cline] `bimPaChips(d, W, width)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** give the numbers that fit a width, one over its limit never dropped before one within.
@@ -61,7 +61,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimPaSig(masses)`
+## [x] WO-03 [Cline] `bimPaSig(masses)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** give one string for the same masses and another for any change that matters.
@@ -78,7 +78,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-04 [Cline] `bimPaRemake(o)`
+## [x] WO-04 [Cline] `bimPaRemake(o)`
 
 - **Implement:** SPEC 4 WO-04 in full.
 - **It must:** say whether a building can be made again from its masses.
@@ -95,42 +95,42 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-10 [Claude] The boards kept
+## [x] C-10 [Claude] The boards kept
 
 - SPEC C-10. The fault of `experiments/v368-path-options/e05-lost.mjs`; it can ship first, on its own.
 
 ---
 
-## [ ] C-11 [Claude] Made again
+## [x] C-11 [Claude] Made again
 
 - SPEC C-11. Unit test with BimCraft's own core: the tower two floors higher gives 44 walls, not 80.
 
 ---
 
-## [ ] C-12 [Claude] Back to the mass
+## [x] C-12 [Claude] Back to the mass
 
 - SPEC C-12. Unit test: 4400 m2, not 8800.
 
 ---
 
-## [ ] C-13 [Claude] The bar
+## [x] C-13 [Claude] The bar
 
 - SPEC C-13.
 
 ---
 
-## [ ] C-14 [Claude] Narrow
+## [x] C-14 [Claude] Narrow
 
 - SPEC C-14.
 
 ---
 
-## [ ] C-15 [Claude] The browser check
+## [x] C-15 [Claude] The browser check
 
 - `tests/e2e/bim_phase368_path_check.mjs`: from an empty project to the slide show by the bar's buttons; the numbers; a mass changed; back to the mass; a version restored; a sister app's view; a phone; 40 storeys timed.
 
 ---
 
-## [ ] C-16 [Claude] Close the phase
+## [x] C-16 [Claude] Close the phase
 
 - The cases into `tests/unit/`, the guide, the log, QUEUE, PIPELINE, Notion. Run the checks that run only on main (`.github/workflows/upstream-checks.yml`) before the merge.

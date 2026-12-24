@@ -75,6 +75,12 @@ the old one (80 walls for 44), branches do not share the site, and restoring a v
 report (`bimRestoreState` sets `A3D.pres` from a version, which has none; only Undo brings them back). No app code changed. Waiting for the
 owner's decisions D1 to D8; they join the queue then.
 
+2026-12-24: V368 complete, the path always in view. The owner: "Go as recommended" (D1 to D8). One bar in the project tabs' row
+(`ui/path-steps.js`, `ui/path-bar.js`): the five steps and the design's numbers; a phone has one chip. A building knows the masses it was
+made from (`bimModel.made`, `site-tools/mass-remake.js`): it is replaced, not doubled, and going back to the masses counts them once. A
+restored version keeps today's boards. The building engine's loads take turns (`bimBldTurn`): two at once could leave Make building
+waiting for ever. Browser check `tests/e2e/bim_phase368_path_check.mjs` (desktop, remake, phone, time).
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row
