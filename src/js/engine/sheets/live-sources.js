@@ -6,12 +6,15 @@ import { bimDesignRec } from '../analysis/design-study.js';
 import { bimResLayers, bimResStale } from '../analysis/results-layers.js';
 import { bimClbE } from '../site-analysis/climate-board.js';
 import { bimZnCalc, bimZnProperty } from '../site-analysis/zoning-envelope.js';
+import { bimBldLevels } from '../bim/bim-model.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimLevelAreas, bimLevelById } from '../views/schedules.js';
+import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimPresIndex, bimPresSeq } from './boards.js';
 import { bimBoardLabel } from './board-figures.js';
 import { bimLvFormat, bimLvOvState, bimLvSubst } from './live-text.js';
+import { bimDvFacts } from './design-views.js';
 import { bimLbdState, bimLbdTitle } from './live-board-draw.js';
 import { bimBdsToday } from './board-design.js';
 
@@ -25,18 +28,20 @@ import { bimBdsToday } from './board-design.js';
      (A3D_REV), display units and day: the memo below, kept in memory only (D8: the value is never saved).
      A resolver takes ids, never the active level or view: a sheet's capture swaps those while it draws. */
   var A3D_LIVE={sig:'',memo:{},busy:false};
-  /* the fields: [key, name, kind ('text', 'area', 'vol', 'count'), group, needs an id] */
+  /* the fields: [key, name, kind (live-text.js, bimLvKind), group, needs an id] */
   function bimLiveKeys(){
     return [['project.name','Project name','text','Project'],['project.client','Client','text','Project'],
       ['project.drawnBy','Drawn by','text','Project'],['project.checkedBy','Checked by','text','Project'],['date','Today\'s date','text','Project'],
       ['board.name','Board name','text','Board'],['board.number','Board number','count','Board'],['board.count','Boards and sheets in the set','count','Board'],
-      ['gfa','Gross floor area','area','Building'],['rooms.area','Room area','area','Building'],['rooms','Rooms','count','Building'],['levels','Levels','count','Building'],
+      ['gfa','Gross floor area','area','Building'],['gba','Gross building area','area','Building'],['nsa','Net sellable area','area','Building'],
+      ['units','Homes','count','Building'],['height','Height','len','Building'],['storeys','Storeys','count','Building'],['far','Floor area ratio','ratio','Building'],['cover','Site coverage','pct','Building'],   /* __acad3dV367 */
+      ['rooms.area','Room area','area','Building'],['rooms','Rooms','count','Building'],['levels','Levels','count','Building'],
       ['level.area','A level\'s gross area','area','Building',1],
       ['site.area','Site area','area','Site'],['far.gfa','Floor area the zoning allows','area','Site'],['cut','Cut volume','vol','Site'],['fill','Fill volume','vol','Site'],
       ['sun.sixplus','Ground with 6 h of sun or more','pct','Site'],['solar.roofkwh','The roofs\' solar yield a year','kwh','Building']];   /* __acad3dV175b */
   }
   /* older and other names of a key (D14): a board keeps working when a key is renamed */
-  function bimLiveAliases(){return {'gba':'gfa','project':'project.name','client':'project.client','site':'site.area'};}
+  function bimLiveAliases(){return {'project':'project.name','client':'project.client','site':'site.area'};}
   /* a key's row of the table, by its name or an alias; null for one that is not a field */
   function bimLiveKey(key){
     var A=bimLiveAliases(),L=bimLiveKeys(),i;
@@ -61,8 +66,26 @@ import { bimBdsToday } from './board-design.js';
     if(bad)return bimLiveNone('Not computed: '+bad);
     return any?bimLiveOk(t):bimLiveNone('Not computed: no level has a closed run of walls to measure');
   }
+  /* __acad3dV367: a number of the design's, or why there is none (D4) */
+  function bimLiveDesign(key){
+    var F=bimDvFacts(),no={gba:'nothing is drawn yet',nsa:'give the design a usage',units:'no usage of the design counts homes',height:'nothing is drawn yet',
+      storeys:'nothing is drawn yet',far:F.site?'the design has no floor area yet':'no property line yet (Site analysis, Define)',
+      cover:F.site?'nothing stands on the ground with a usage yet':'no property line yet (Site analysis, Define)'},v=F[key];
+    if(key==='far')v=F.gfa&&F.site?F.gfa/F.site:null;
+    if(key==='cover')v=F.cover&&F.site?F.cover/F.site*100:null;
+    return v>0?bimLiveOk(v):bimLiveNone('Not computed: '+no[key]);
+  }
+  /* the floor area zoning counts, from the usages; with none, the building's or the walls' gross */
+  function bimLiveGfaOf(){
+    var s=bimUsageSummary(null),L;
+    if(s.total.GFA>0)return bimLiveOk(s.total.GFA);
+    L=(bimBldLevels()||[]).reduce(function(t,l){return t+(l.gross>0?l.gross:0);},0);
+    return L>0?bimLiveOk(L):bimLiveGfa();
+  }
   function bimLiveLevelArea(id,nm){
-    var lv=bimLevelById(id),a;
+    var lv,a,B=(bimBldLevels()||[]).filter(function(l){return l.guid===id;})[0];
+    if(B)return B.gross>0?bimLiveOk(B.gross):bimLiveNone('Not computed: '+B.name+', no closed run of walls');   /* __acad3dV367 */
+    lv=bimLevelById(id);
     if(!lv)return {st:'gone',v:null,why:'Source removed: '+(nm||'a level')};
     a=bimLevelAreas(id);
     return a.gross!==null?bimLiveOk(a.gross):bimLiveNone('Not computed: '+lv.name+', '+(a.note||'no closed run of walls'));
@@ -122,10 +145,11 @@ import { bimBdsToday } from './board-design.js';
     if(key==='board.name')return B?bimLiveOk(bimBoardLabel(B)):bimLiveNone('Not on a board');
     if(key==='board.number'){i=B?bimPresIndex(B.id):-1;return i>=0?bimLiveOk(i+1):bimLiveNone('This board is not in the set');}
     if(key==='board.count')return bimLiveOk(bimPresSeq().length);
-    if(key==='gfa')return bimLiveGfa();
+    if(key==='gfa')return bimLiveGfaOf();
+    if(/^(gba|nsa|units|height|storeys|far|cover)$/.test(key))return bimLiveDesign(key);
     if(key==='rooms.area')return bimLiveRooms(true);
     if(key==='rooms')return bimLiveRooms(false);
-    if(key==='levels')return bimLiveOk(A3D.levels.length);
+    if(key==='levels')return bimLiveOk((bimBldLevels()||A3D.levels).length);
     if(key==='level.area')return bimLiveLevelArea(id,nm);
     if(key==='site.area')return bimLiveSite();
     if(key==='far.gfa')return bimLiveFar();

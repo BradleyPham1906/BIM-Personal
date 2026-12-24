@@ -17683,3 +17683,18 @@ Spec `docs/work-orders/v366`; research `docs/research/research-analyze-present.m
 - The wind refuses a building under 2 cells across: with 200,000 cells a 24 m wide, 124 m high tower is 0.6 cells. A finer grid is not timed.
 - `wind-panel.test.mjs`'s cube runs on 14,000 cells, not 6000, where it was too small for the new rule.
 - V143's and V172c's older browser suites were not run (Rule 1). They count results by face, not by cell, so some of their numbers may differ.
+
+## Phase 367 (V367) - Present the design (2026-12-24)
+
+Spec `docs/work-orders/v367`; research `docs/research/research-analyze-present.md`; D4 to D7 as recommended.
+
+- The podium and tower, as masses and as the building: 4020 m2 GFA, 4400 m2 GBA, 30 homes, 9 storeys, FAR 1.34, 40 %. The key `gba` was
+  another name for `gfa`; it is now its own field, so a board with `{{gba}}` shows the built area.
+- `bimRenderSourceToCanvas` takes a fixed camera and `A3D.pic` (sun, colours, lot, backdrop). An ordinary sheet's PNG is
+  byte-identical to V366's build (one sheet, three viewports, compared once).
+- An old fault fixed: `bimDsAll` studied the zoning envelope as if it were a building, and it cast shade. It is now left out.
+- DA-03 stacks the shadows over the axonometric: side by side, the three shadow plans were too small to read.
+- The street view steps back until the design's box is in the picture; from the first distance the tower's top was cut off.
+- 40 storeys: analyzed, drawn and shown in 2.1 s in the container's browser; pressed again with nothing changed, 19 ms.
+- `bimPrdWarm` draws one picture a timer turn, so the page answers between them.
+- No full regression was run (Rule 1).

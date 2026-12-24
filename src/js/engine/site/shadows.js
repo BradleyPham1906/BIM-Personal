@@ -70,8 +70,9 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
   }
   function drawSunShadows(ctx,V,W,H){
     A3D.lastShadows=null;
-    if(!A3D.showSun||!bimCameraIsPlan()||A3D_RV.drew)return;   /* __acad3dV119; __acad3dV194: the rendered view casts its own */
-    var sun=bimSunNow();
+    var own=A3D.pic&&A3D.pic.sun;   /* __acad3dV367: a picture's own moment */
+    if((!A3D.showSun&&!own)||!bimCameraIsPlan()||A3D_RV.drew)return;   /* __acad3dV119; __acad3dV194: the rendered view casts its own */
+    var sun=own||bimSunNow();
     if(sun.missing){A3D.lastShadows={missing:sun.missing};return;}
     if(!(sun.elevation>0)){A3D.lastShadows={night:true,elevation:sun.elevation,azimuth:sun.azimuth};return;}
     try{

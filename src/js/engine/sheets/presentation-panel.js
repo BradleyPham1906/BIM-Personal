@@ -63,6 +63,7 @@ import {
   bimPresBoardThumb, bimPresMoveNear, bimPresOpenBoard, bimPresSeq
 } from './boards.js';
 import { bimBoardLabel } from './board-figures.js';
+import { bimPrdGet, bimPrdPanelHtml, bimPrdStudySet, bimPresentDesign } from './design-present.js';
 import { bimRptHas, bimRptMenu, bimRptStatus } from './report-build.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 import { bimViewsBrowserHtml } from '../ui/view-tabs.js';
@@ -94,7 +95,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
       '<button type="button" class="a3d-prpbtn" data-prpact="print"'+(n?'':' disabled')+
         ' title="'+(n?'Print every page in one go -- Save as PDF in the print dialog makes a PDF':'No pages to print yet')+'">Print set</button>'+
       '<button type="button" class="a3d-prpbtn" data-prpact="report" title="The site analysis report: its boards, synced headings, PDF and PNG export with a manifest" aria-haspopup="menu">Report</button>'+   /* __acad3dV178 */
-      '</div>'+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+'<div class="a3d-prplist" data-prplist="1">';
+      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+'<div class="a3d-prplist" data-prplist="1">';
     if(!n)h+='<div class="a3d-prpempty">No layouts yet. Every drawing sheet and board is a layout, a page of the set, with a tab beside Model; + Layout makes the first.</div>';
     for(i=0;i<n;i++){
       e=Q[i];
@@ -213,6 +214,8 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
       Q=bimPresSeq();
       return bimSlideshowStart(A3D_CLB.open&&A3D_CLB.board?A3D_CLB.board:(bimSheetOnScreen()?A3D.activeSheetId:(Q[0]&&Q[0].id)));
     }
+    if(a==='design'){bimPresentDesign();return true;}   /* __acad3dV367 */
+    if(a.indexOf('get:')===0)return bimPrdGet(a.slice(4));
     if(a==='board')return btn?bimBoardMenu(btn):false;
     if(a==='new')return bimLayoutNew();
     if(a==='layout'){var r=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimLayoutAddMenu(r.left,r.bottom+4);}   /* __acad3dV175c */
@@ -256,6 +259,10 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
         if(t.closest('input'))return;
         if((b=t.closest('[data-prpitem]')))bimPresOpenPage(b.getAttribute('data-prpitem'));
       }catch(eP){console.warn('[BIM] A Presentation panel action failed',eP);a3dToast('That did not work -- see the console');}
+    });
+    panel.addEventListener('change',function(ev){   /* __acad3dV367 */
+      var k=inPrp(ev.target)&&ev.target.getAttribute('data-prdstudy');
+      if(k)bimPrdStudySet(k,ev.target.value);
     });
     panel.addEventListener('dblclick',function(ev){
       var t=ev.target,n,it;

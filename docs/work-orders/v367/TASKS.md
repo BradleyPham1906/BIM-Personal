@@ -21,13 +21,13 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The file for WO-01 to WO-05
+## [x] C-00 [Claude] The file for WO-01 to WO-05
 
 - Make `src/js/engine/sheets/design-figures.js` with its header comment only, its line in `src/index.html` (SPEC 2), then `npm run modules` and the build.
 
 ---
 
-## [ ] WO-01 [Cline] `bimDfKpis(d)`
+## [x] WO-01 [Cline] `bimDfKpis(d)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** return the six key numbers, null where not known, and say which are over their limit.
@@ -44,7 +44,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimDfRows(rows)`
+## [x] WO-02 [Cline] `bimDfRows(rows)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** return the areas by usage with whole shares that add up to 100, and their total.
@@ -61,7 +61,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimDfStack(levels, W, H)`
+## [x] WO-03 [Cline] `bimDfStack(levels, W, H)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** return each storey's box, to one scale of height and one of area.
@@ -78,7 +78,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-04 [Cline] `bimDfViews(b)`
+## [x] WO-04 [Cline] `bimDfViews(b)`
 
 - **Implement:** SPEC 4 WO-04 in full.
 - **It must:** return one axonometric and two street views as an eye and a point to look at.
@@ -95,7 +95,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-05 [Cline] `bimDfNeeds(sheets)`
+## [x] WO-05 [Cline] `bimDfNeeds(sheets)`
 
 - **Implement:** SPEC 4 WO-05 in full.
 - **It must:** group what is missing by what gets it.
@@ -112,42 +112,42 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-10 [Claude] The design's fields
+## [x] C-10 [Claude] The design's fields
 
 - SPEC C-10. Unit test: a board reads 4020, 4400, 30, 9, 1.34 and 40 % from the podium and tower, as masses and as a building.
 
 ---
 
-## [ ] C-11 [Claude] Shadows and perspective in a captured view
+## [x] C-11 [Claude] Shadows and perspective in a captured view
 
 - SPEC C-11. Prove first, in the browser, that a sheet made before draws the same picture as today.
 
 ---
 
-## [ ] C-12 [Claude] The seven figures
+## [x] C-12 [Claude] The seven figures
 
 - SPEC C-12.
 
 ---
 
-## [ ] C-13 [Claude] What each sheet holds
+## [x] C-13 [Claude] What each sheet holds
 
 - SPEC C-13. Unit test: no DA sheet is without a figure; a sheet the user arranged is not touched.
 
 ---
 
-## [ ] C-14 [Claude] Present design
+## [x] C-14 [Claude] Present design
 
 - SPEC C-14.
 
 ---
 
-## [ ] C-15 [Claude] The browser check
+## [x] C-15 [Claude] The browser check
 
 - `tests/e2e/bim_phase367_present_check.mjs`: one press; six DA sheets, none empty, their numbers and pictures; a wall moved; what is missing; the PDF; a phone's width; 40 storeys timed.
 
 ---
 
-## [ ] C-16 [Claude] Close the phase
+## [x] C-16 [Claude] Close the phase
 
 - The cases into `tests/unit/`, the guide, the log, QUEUE, PIPELINE, Notion.

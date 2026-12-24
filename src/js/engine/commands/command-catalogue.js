@@ -96,6 +96,7 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     DOCS:'help documentation manual guide tutorial learn how reference f1',   /* __acad3dV142 */
     SUNHOURS:'sun hours sunlight shadow study daylight right to light overshadowing simulation',   /* __acad3dV143 */
     ANALYZEDESIGN:'analyse design study sun hours solar daylight run all forma massing building',   /* __acad3dV366 */
+    PRESENTDESIGN:'present design report boards sheets slides shadow study elevations perspectives da pdf show client',   /* __acad3dV367 */
     SOLAR:'solar radiation irradiance energy photovoltaic pv roof potential kwh sun simulation',
     RAINFLOW:'rain water flow runoff drainage ponding flooding watershed terrain simulation',
     SIMCLEAR:'clear simulation remove results',

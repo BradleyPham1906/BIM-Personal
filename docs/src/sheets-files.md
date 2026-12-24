@@ -29,6 +29,26 @@ order: 8
   frame. Undo brings the sheet back. A sheet whose size is not in the page gallery, or that holds another schedule,
   says why it cannot move yet. Sheets are never moved on their own.
 
+## Present the design
+
+**Present design** (in the **Presentation** tab, under **Building** in Properties, or type `PRESENTDESIGN`) makes the
+sheets of a development application from the model and shows them full screen. It works on masses and on a building.
+
+- **Six sheets:** DA-01 the context plan, sun and wind; DA-02 the key numbers and the areas by usage; DA-03 the shadows
+  at three times and the design coloured by usage; DA-04 the storeys and their areas; DA-05 the four elevations with the
+  zoning section and plan; DA-06 two views from the street.
+- **The sheets follow the model.** Change the design and their numbers and pictures change with it. Press **Present
+  design** again to update the sun results too.
+- **Still missing**, in the Presentation tab, lists what the sheets wait for, such as climate data, and which sheets need
+  it. Each has the button that gets it, where there is one.
+- **The shadow study** is drawn at 9:00, 12:00 and 15:00 on the project's sun date. Change the day and the times in the
+  Presentation tab. The ground is drawn level.
+- **The two street views** are perspectives, not to scale. Use one of your saved views in place of either in the figure's options.
+- **Floor area:** the sheets show the floor area zoning counts, with the built area beside it. A number over the zoning limit is marked.
+- **Your own changes stay.** A sheet you arranged keeps its arrangement. Only a sheet with no figure on it is filled:
+  **Report**, **Fill the empty sheets** does that alone.
+- One **Undo** takes a new report away.
+
 ## Arranging a board
 
 A board's **Edit**, on its bar, arranges its figures, as a sheet's viewports are arranged:

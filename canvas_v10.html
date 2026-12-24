@@ -356,6 +356,12 @@ body.light-theme .a3d-prpitem.cur{background:rgba(47,111,184,.08)}
 body.light-theme .a3d-prpno{background:#e5e7eb;color:#111}
 body.light-theme .a3d-prpren{background:#fff;color:#111}
 
+/* __acad3dV367: Present design: what the report waits for, and the shadow study's day and times */
+.a3d-prpneed>div{display:flex;align-items:center;gap:7px;margin-top:5px}
+.a3d-prpneed .a3d-prpbtn{flex:0 0 auto}
+.a3d-prpstudy{display:flex;flex-wrap:wrap;gap:6px}
+.a3d-prpstudy input{font:inherit;color:inherit;background:transparent;border:1px solid #3a4048;border-radius:5px;padding:3px 4px;min-width:0;max-width:132px}
+body.light-theme .a3d-prpstudy input{border-color:#d1d5db}
 /* ---- the BIM engine (__acad3dV120: until V120 a string that buildUI() injected at run time) ---- */
 #acad3d{display:none;position:fixed;top:var(--a3d-top-h);left:var(--a3d-left-w,0px);right:0;bottom:0;z-index:9500;background:#1a1d21;color:#c8ced6;font-family:-apple-system,"Segoe UI",Arial,sans-serif;font-size:12px;flex-direction:column;color-scheme:dark}
 body.light-theme #acad3d{color-scheme:light}
@@ -1195,6 +1201,16 @@ body.a3d-clb-open #a3d-dock,body.a3d-clb-open .a3d-tpal{display:none!important}
 .a3d-clb-catn{font-size:12.5px;font-weight:600}
 .a3d-clb-cath{font-size:11.5px;color:var(--ink2)}
 .a3d-clb-notes h4{font-size:12px;color:var(--ink);margin:8px 0 4px;font-weight:620}
+/* __acad3dV367: the design's figures: the areas table and its bar */
+.a3d-clb-dvbar svg{height:26px!important}
+.a3d-clb-fig>.a3d-clb-card>.a3d-clb-dvbar{flex:0 0 auto;min-height:26px;margin:4px 0 8px}
+.a3d-clb-chart .dvx{fill:var(--ink2);font-size:11px}
+.a3d-clb-dvt{width:100%;border-collapse:collapse;font-size:12.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.a3d-clb-dvt th,.a3d-clb-dvt td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--grid);font-weight:400}
+.a3d-clb-dvt thead th{color:var(--ink2);font-size:11.5px}
+.a3d-clb-dvt .n{text-align:left}
+.a3d-clb-dvt tbody tr:last-child>*{font-weight:650;border-bottom:0}
+.a3d-clb-dvt i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:-1px}
 /* __acad3dV174a: a designed board. The canvas is the board's isolated root, a sheet of paper in every theme (the
    print tokens), so a blend mode over an empty part blends with white on screen as on paper, and dark ink shows on
    it; every element is placed in px from its millimetres */
@@ -2775,6 +2791,7 @@ body:not(.light-theme) select{color-scheme:dark}
     ['ANALYZE',['ANALYSE','AN'],'analyze','Open the structural analysis in the BIM mode'],
     ['SUNHOURS',['SUNLIGHTHOURS','DAYLIGHTHOURS'],'sunhours','Hours of direct sun on the ground through the site\'s date, drawn over the plan'],   /* __acad3dV143 */
     ['ANALYZEDESIGN',['ANALYSEDESIGN','AD'],'analyzedesign','Sun hours on the ground and a year of sun on the design\'s roofs and facades, in one step'],   /* __acad3dV366 */
+    ['PRESENTDESIGN',['PD'],'presentdesign','Make the design\'s sheets from the model, or bring them up to date, and show them full screen'],   /* __acad3dV367 */
     ['SOLAR',['SOLARRADIATION','INSOLATION','IRRADIATION'],'solar','A clear-sky year of sun on the roofs and facades: kWh/m2 on each building, shaded by the others'],
     ['RAINFLOW',['RAIN','DRAINAGE','PONDING','RUNOFF'],'rainflow','Where rain runs and ponds on the terrain: flow lines and ponds over the plan'],
     ['SIMCLEAR',['CLEARSIM'],'simclear','Clear the simulations from the drawing'],
@@ -12740,7 +12757,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
       }
       ctx.font='10px system-ui,sans-serif';ctx.fillStyle=sel?'#9ec1ff':'#e8c887';
       ctx.textAlign='center';ctx.textBaseline='bottom';
-      for(k=0;k<S.segs.length&&k<o.legs.length;k++){
+      for(k=0;!A3D.pic&&k<S.segs.length&&k<o.legs.length;k++){   /* __acad3dV367: no bearings on a small picture */
         var a=S.segs[k][0],b=S.segs[k][1],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
         if(ang>Math.PI/2)ang-=Math.PI;else if(ang<-Math.PI/2)ang+=Math.PI;
         ctx.save();
@@ -23966,6 +23983,7 @@ function bimOpnToWall(rect, len, height) {
     if(a==='uadd'){bimUsageAdd('Usage');a3dToast('Usage added: name it and set its ratios');return true;}
     if(a==='makebuilding'){bimMbCommand();return true;}   /* __acad3dV365 */
     if(a==='analyzedesign'){bimAnalyzeDesign();return true;}   /* __acad3dV366 */
+    if(a==='presentdesign'){bimPresentDesign();return true;}   /* __acad3dV367 */
     if(b[0]==='unmake')return bimMbUnmake(id);
     if(b[0]==='open'){A3D_USAGE_OPEN=(A3D_USAGE_OPEN===id)?null:id;refreshProps();return true;}
     if(b[0]==='udel'){bimUsageRemove(id);return true;}
@@ -25304,7 +25322,7 @@ function bimDsOuter(parts,bodies){
 function bimDsAll(){
   var made=bimBldValid(A3D.bimModel),rest=[],parts=[],B,out,top=-Infinity,roofs;
   A3D.objs.forEach(function(o){
-    if(!o||(o.made&&made))return;
+    if(!o||o.envelope||(o.made&&made))return;   /* __acad3dV367: the zoning envelope is not a building */
     if(o.bim&&o.bim.building){if(bimDsSolid(o))parts.push(o);}else rest.push(o);
   });
   if(!parts.length)return {objs:rest,roofs:[],by:''};
@@ -25820,7 +25838,7 @@ function bimDesignPropsHtml(){
   }
   if(s)h+=bimPropText('Ground with 6 h of sun',Math.round(s.r.sixPlus*100)+'%');
   if(why)h+=bimPropText('Out of date',why);
-  return h+bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="analyzedesign"'+(A3D_DST.busy?' disabled':'')+'>Analyze design</button>');
+  return h+bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="analyzedesign"'+(A3D_DST.busy?' disabled':'')+'>Analyze design</button> <button type="button" class="a3d-pedit" data-propusageact="presentdesign" title="The design\'s sheets, made from the model and shown full screen">Present design</button>');   /* __acad3dV367 */
 }
   /* ================= __acad3dV148: results as layers =================
      A result kept as a layer. Sun hours and rain are kept as they were when run -- their picture is
@@ -34285,8 +34303,10 @@ function bimDr(o) {
     return false;
   }
   /* the design against it: GFA (usages), height, ground coverage, every element outside the envelope */
-  function bimZnProposed(C){
-    var out=[],hmax=null,i,j,o,m,q,v,s=bimUsageSummary(null),gfa=s.total.GFA>0?s.total.GFA:null,cov=null,base=[],y0=C.legs.y0;
+  function bimZnProposed(C){return bimZnDesign(C.legs.y0,function(p,y){return bimZnAllows(C,p,y);});}
+  /* __acad3dV367: the same with no zoning, for the boards: y0, the ground; allows, when there is an envelope */
+  function bimZnDesign(y0,allows){
+    var out=[],hmax=null,i,j,o,m,q,v,s=bimUsageSummary(null),gfa=s.total.GFA>0?s.total.GFA:null,cov=null,base=[];
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
       if(o.context||o.envelope)continue;
@@ -34298,7 +34318,7 @@ function bimDr(o) {
         v=m.v[j];var p=[v[0]+q[0],v[2]+q[2]],y=v[1]+q[1]-y0;
         if(hmax===null||y>hmax)hmax=y;
         if(y<lo)lo=y;
-        if(!bad&&!bimZnAllows(C,p,y))bad=true;
+        if(!bad&&allows&&!allows(p,y))bad=true;
       }
       if(bad)out.push({id:o.id,name:o.name});
       if((ut==='mass'||ut==='floor')&&lo>-0.5)base.push({a:bimUsageMeasure(o).footprint,y:lo});   /* a basement covers no ground */
@@ -58966,7 +58986,8 @@ function bimInPointerNext(state, ev, threshold) {
        shaded triangles) made only when a person opts in, not a silent slowdown. */
     var glOn=(capMode||A3D.presentMode||bimPresentGraphics())?false:bimRender3D(V,W,H);   /* __acad3dV122; __acad3dV153: WebGPU or WebGL */
     if(!glOn)A3D_RV.drew=false;   /* __acad3dV194: a frame drawn in 2D is not the rendered view's */
-    if(capMode){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);}
+    var pic=capMode&&A3D.pic||null;   /* __acad3dV367: a picture of the design (sheets/design-views.js); null on every sheet */
+    if(capMode){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);if(pic&&pic.back)pic.back(ctx,V,W,H);}
     else if(glOn){ctx.clearRect(0,0,W,H);}
     else{ctx.fillStyle=bimAwBgHex();ctx.fillRect(0,0,W,H);}   /* __acad3dV171b */
     if(!capMode){
@@ -59002,7 +59023,7 @@ function bimInPointerNext(state, ev, threshold) {
        presentation graphics are on, which forces glOn false (see the glOn line above), so it can
        never double-draw against the GPU path. __acad3dV122: on a sheet too. */
     drawTerrain(ctx,V,W,H);                  /* __acad3dV108: the ground, under everything */
-    if(!capMode)drawSunShadows(ctx,V,W,H);   /* __acad3dV107: first, so everything else draws over it */
+    if(!capMode||(pic&&pic.sun))drawSunShadows(ctx,V,W,H);   /* __acad3dV107: first, so everything else draws over it */
     if(!capMode)drawSimOverlays(ctx,V,W,H);  /* __acad3dV143: sun hours, ponds and flow lines */
     if(!capMode)bimEntDrawTurns(ctx,V,W,H);  /* __acad3dV169: the turning spaces of placed assets */
     if(!capMode){try{bimClrDrawZones(ctx,V,W,H);}catch(eCZ){console.warn('[BIM] Clearance zones could not be drawn',eCZ);}}  /* __acad3dV180 */
@@ -59015,9 +59036,10 @@ function bimInPointerNext(state, ev, threshold) {
     if(!capMode){try{bimDrnDraw(ctx,V,W,H);}catch(eDr){console.warn('[BIM] The drone flight lines could not be drawn',eDr);}}  /* __acad3dV227 */
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
-    drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
+    if(pic&&pic.lot)drawProperties(ctx,V,W,H);   /* __acad3dV367: under the model */
+    if(!pic)drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
     var presentRooms=bimPresentGraphics();   /* __acad3dV122 */
-    if(presentRooms)drawRooms(ctx,V,W,H);
+    if(presentRooms&&!pic)drawRooms(ctx,V,W,H);
     var polys=[];
     if(glOn){
       // GPU drew the solids; lastPolys is rebuilt on demand by bimBuildPickPolys() when the
@@ -59030,7 +59052,8 @@ function bimInPointerNext(state, ev, threshold) {
       if(!m){if(ob.t==='terrain'&&ob.survey&&!bimCameraIsPlan()&&bimLayerShown(ob))bimTerrainPolys(ob,polys,V,W,H);continue;}   /* __acad3dV137 */
       if(!bimLayerShown(ob))continue;   /* __acad3dV121 */
       if(!bimObjectVisibleOnLevel(ob))continue;
-      var lcol=bimLensCol(ob),col=lcol||bimSkCol(ob)||ob.col||(TYPES[ob.t]||{}).c||'#7f9db8';   /* __acad3dV136; __acad3dV197 */
+      if(pic&&pic.show&&!pic.show(ob))continue;   /* __acad3dV367 */
+      var lcol=pic&&pic.col?pic.col(ob):bimLensCol(ob),col=lcol||bimSkCol(ob)||ob.col||(TYPES[ob.t]||{}).c||'#7f9db8';   /* __acad3dV136; __acad3dV197 */
       var wv=[],obLock=!bimLayerPickable(ob),obLa=bimLayerAlpha(ob);
       /* __acad3dV200: a face cast as a shadow is kept whole: a shadow a piece would darken its neighbours */
       var obCut=!(bimPresentGraphics()&&(bimResolveGraphics(ob,'presentation')||{}).shadow);
@@ -59067,6 +59090,7 @@ function bimInPointerNext(state, ev, threshold) {
     var presentOn=bimPresentGraphics();   /* __acad3dV122 */
     for(i=0;i<polys.length;i++){
       var pl=polys[i],kk=0.45+0.55*Math.abs(bimV3Dot(pl.n,LIGHT));
+      if(pic&&!A3D.flat&&pl.pts.some(function(p){return p[2]<=0.5;}))continue;   /* __acad3dV367: behind the eye */
       if(!capMode&&A3D.sel===pl.o.id)kk=Math.min(1.35,kk+0.25);
       ctx.beginPath();ctx.moveTo(pl.pts[0][0],pl.pts[0][1]);
       for(j=1;j<pl.pts.length;j++)ctx.lineTo(pl.pts[j][0],pl.pts[j][1]);
@@ -59113,6 +59137,7 @@ function bimInPointerNext(state, ev, threshold) {
     }
     A3D.lastPolys=polys;
     }
+    if(pic){A3D.frames++;return;}   /* __acad3dV367: the model and its lot, without the notes */
     if(!capMode)bimLbsDraw(ctx,V,W,H);       /* __acad3dV172c: a Ladybug study on the model, over the solids */
     drawGrids(ctx,V,W,H);
     drawDataLayers(ctx,V,W,H);     /* __acad3dV134: the public record, under the property lines */
@@ -73755,8 +73780,9 @@ function bimPfmMetrics(noi, cost, cap) {
   }
   function drawSunShadows(ctx,V,W,H){
     A3D.lastShadows=null;
-    if(!A3D.showSun||!bimCameraIsPlan()||A3D_RV.drew)return;   /* __acad3dV119; __acad3dV194: the rendered view casts its own */
-    var sun=bimSunNow();
+    var own=A3D.pic&&A3D.pic.sun;   /* __acad3dV367: a picture's own moment */
+    if((!A3D.showSun&&!own)||!bimCameraIsPlan()||A3D_RV.drew)return;   /* __acad3dV119; __acad3dV194: the rendered view casts its own */
+    var sun=own||bimSunNow();
     if(sun.missing){A3D.lastShadows={missing:sun.missing};return;}
     if(!(sun.elevation>0)){A3D.lastShadows={night:true,elevation:sun.elevation,azimuth:sun.azimuth};return;}
     try{
@@ -77447,7 +77473,7 @@ function bimXvNext(state,action) {
   // corrupted -- the live canvas is never touched by this function at all).
   function bimRenderSourceToCanvas(src,pxW,pxH,pxPerMM,scaleMode,scaleDenom,pan,scale){
     pxW=Math.max(1,Math.round(pxW));pxH=Math.max(1,Math.round(pxH));
-    var cam=bimSheetSolveCamera(src,pxW,pxH,pxPerMM,scaleMode,scaleDenom,pan);   /* __acad3dV116 */
+    var cam=src.fixed?src.cam:bimSheetSolveCamera(src,pxW,pxH,pxPerMM,scaleMode,scaleDenom,pan);   /* __acad3dV367: a picture of the design has its own */   /* __acad3dV116 */
     /* __acad3dV122: drawn at the page's scale -- paint() lays out at cv.width / cvScale(cv), as it
        does on a high-density screen, so the view is the one the layout shows, at more pixels */
     var bs=(isFinite(scale)&&scale>0)?scale:1;
@@ -77462,7 +77488,7 @@ function bimXvNext(state,action) {
     try{
       el.cv=scratch;el.ctx=sctx;
       A3D.cam={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,tx:cam.tx,ty:cam.ty,tz:cam.tz};
-      A3D.flat=true;
+      A3D.flat=!src.persp;A3D.pic=src.pic||null;   /* __acad3dV367 */
       if(src.levelId)A3D.activeLevel=src.levelId;
       A3D.levelFilter=!!src.levelFilter;
       A3D.activeViewId=null;A3D.sel=null;A3D.sel2=null;A3D.view=src.label||'';
@@ -77482,7 +77508,7 @@ function bimXvNext(state,action) {
     }catch(eR){
       console.warn('[BIM] Sheet viewport render failed: ',eR);
     }finally{
-      A3D.sheetCapture=false;
+      A3D.sheetCapture=false;A3D.pic=null;
       A3D_PLOT.pxmm=0;
       el.cv=savedCv;el.ctx=savedCtx;
       A3D.cam=savedCam;A3D.flat=savedFlat;A3D.activeLevel=savedActiveLevel;A3D.levelFilter=savedLevelFilter;
@@ -79957,8 +79983,9 @@ function bimLyDupNumbers(entries) {
       ['ppl.compare','access',P,'The tract against its county and state'],['ppl.commute','access',P,'How people get to work'],
       ['ppl.pyramid','access',P,'Age and sex'],
       ['int.bubble','',N,'Programme bubble diagram'],   /* __acad3dV179 */
+    ].concat(bimDbFigs(),[   /* __acad3dV367 */
       ['text','','Text','A heading']
-    ].map(function(r){return {f:r[0],kind:r[1],cat:r[2],name:r[3],kpis:/\.kpis$/.test(r[0])};});
+    ]).map(function(r){return {f:r[0],kind:r[1],cat:r[2],name:r[3],kpis:/\.kpis$/.test(r[0])};});
     return bimFigCat.L;
   }
   function bimFigEntry(f){var L=bimFigCat(),i;for(i=0;i<L.length;i++)if(L[i].f===f)return L[i];return null;}
@@ -79966,6 +79993,7 @@ function bimLyDupNumbers(entries) {
   function bimFigHint(E){
     if(!E)return 'This figure is not known to this version of the app.';
     if(/^int\./.test(E.f))return 'No programme yet: with nothing selected, Properties, Project, Programme, Add use.';   /* __acad3dV179 */
+    if(/^mdl\./.test(E.f))return bimDbWhy(E.f).hint;   /* __acad3dV367 */
     if(/^lb\./.test(E.f))return 'Ladybug has not run: Analyze, Climate, open a weather file or get a year of hours, then Run.';
     if(E.kind==='climate')return 'No climate and risk data: Analyze, Climate, Get climate and risk.';
     if(E.kind==='zoning')return 'No zoning: Analyze, Legal and regulatory, Enter zoning.';
@@ -79980,6 +80008,7 @@ function bimLyDupNumbers(entries) {
     if(typeof o.t==='string'&&o.t.replace(/\s+/g,''))r.t=o.t.replace(/\s+/g,' ').trim().slice(0,200);
     if(o.show==='table'||o.show==='both')r.show=o.show;
     if(o.cond==='sun_wind'||o.cond==='shade_wind'||o.cond==='sun_still'||o.cond==='shade_still')r.cond=o.cond;
+    ['va','vb'].forEach(function(k){if(typeof o[k]==='string'&&/^view-[\w-]{1,60}$/.test(o[k]))r[k]=o[k];});   /* __acad3dV367: the street views' own */
     return r;
   }
   function bimBrdFigsValid(L){
@@ -80055,6 +80084,7 @@ function bimLyDupNumbers(entries) {
   function bimFigSrc(ctx,f,o){
     var E=bimFigEntry(f);
     if(f==='int.bubble')return bimIntBubbleFig();   /* __acad3dV179: drawn from the programme, not read from a board */
+    if(/^mdl\./.test(f))return bimDbFig(f,o,ctx.narrow);   /* __acad3dV367: drawn from the model */
     if(!E||!E.kind)return null;
     if(/^lb\./.test(f)&&o&&o.cond)return bimFigLb(f,o);
     if(!ctx.caps[E.kind])ctx.caps[E.kind]=bimFigCapture(E.kind,ctx.narrow);
@@ -80647,6 +80677,7 @@ function bimLyDupNumbers(entries) {
     el=f.querySelector('[name="t"]');if(el)o.t=el.value;
     el=f.querySelector('[name="show"]');if(el&&el.value)o.show=el.value;
     el=f.querySelector('[name="cond"]');if(el&&el.value)o.cond=el.value;
+    ['va','vb'].forEach(function(n){el=f.querySelector('[name="'+n+'"]');if(el&&el.value)o[n]=el.value;});   /* __acad3dV367 */
     bimBrdDlgClose();
     bimBrdOptsSet(k,o);
   }
@@ -80660,6 +80691,8 @@ function bimLyDupNumbers(entries) {
       '<label>'+(F.f==='text'?'Heading':'Title, or empty for the figure\'s own')+'<input type="text" name="t" maxlength="200" value="'+bimClbE(o.t||'')+'"></label>'+
       (F.f!=='text'&&E&&!E.kpis?'<label>Show<select name="show">'+opt('','The chart; its numbers with Tables',o.show)+opt('table','Its numbers, as a table',o.show)+opt('both','The chart and its numbers',o.show)+'</select></label>':'')+
       (F.f==='lb.utci'?'<label>Condition<select name="cond">'+['sun_wind','shade_wind','sun_still','shade_still'].map(function(c){return opt(c,BIM_LB_COND[c],o.cond||'sun_wind');}).join('')+'</select></label>':'')+
+      (F.f==='mdl.street'?['va','vb'].map(function(n,i){return '<label>'+(i?'Right':'Left')+' picture<select name="'+n+'">'+opt('','From the '+(i?'south-west':'south-east')+', made by the app',o[n])+
+        A3D.views.map(function(v){return opt(v.id,v.name,o[n]);}).join('')+'</select></label>';}).join(''):'')+   /* __acad3dV367 */
       '<div class="a3d-clb-dlgb"><button type="button" class="a3d-clb-btn" data-brddlg="cancel">Cancel</button><button type="submit" class="a3d-clb-btn pri">Apply</button></div></form>';
     bimBrdDlgOpen(h,F.f==='text'?'The heading':'Options of '+(E?E.name:F.f));
     return true;
@@ -81488,6 +81521,8 @@ function bimLyDupNumbers(entries) {
     if(kind==='count')return {u:'',dp:0};
     if(kind==='pct')return {u:' %',dp:0};   /* __acad3dV175b */
     if(kind==='kwh')return {u:' kWh',dp:0};
+    if(kind==='len')return {u:' m',dp:1};   /* __acad3dV367 */
+    if(kind==='ratio')return {u:'',dp:2};
     return null;
   }
   /* the fields in a string, in order: [{i: where it starts, n: its length, key, dp: its decimals or null}] */
@@ -81657,6 +81692,74 @@ function bimLyDupNumbers(entries) {
     });
     return n?r:null;
   }
+/* design-figures.js -- V367 WO-01 to WO-05 (docs/work-orders/v367/SPEC.md, part 4): the figures of the design, the pure part.
+   Its key numbers, its areas by usage, the boxes of its storeys, where to look at it from, and what a report still waits for.
+   Nothing here reads the model or draws. */
+function bimDfNum(v){return typeof v==='number'&&isFinite(v)&&v>0?v:null;}
+/* the six key numbers, each with its limit: null where it is not known, never 0 */
+function bimDfKpis(d){
+  var gfa,site,cover,far,pct;
+  d=d||{};
+  gfa=bimDfNum(d.gfa);site=bimDfNum(d.site);cover=bimDfNum(d.cover);
+  far=gfa&&site?Math.round(gfa/site*100)/100:null;
+  pct=cover&&site?Math.round(cover/site*1000)/10:null;
+  function row(k,label,v,max){
+    max=bimDfNum(max);
+    return {k:k,label:label,v:v,max:max,over:v!==null&&max!==null&&v>max};
+  }
+  return [row('gfa','Gross floor area',gfa,d.gfaMax),row('units','Homes',bimDfNum(d.units)),row('storeys','Storeys',bimDfNum(d.storeys)),
+    row('height','Height',bimDfNum(d.height),d.heightMax),row('far','Floor area ratio',far,d.farMax),row('cover','Site coverage',pct,d.coverMax)];
+}
+/* the areas by usage, with whole shares that add up to 100 */
+function bimDfRows(rows){
+  var L=(Array.isArray(rows)?rows:[]).filter(function(r){return r&&r.GBA>0;}),T={GBA:0,GFA:0,NSA:0,units:null},left=100,out;
+  L.forEach(function(r){
+    T.GBA+=r.GBA;T.GFA+=r.GFA||0;T.NSA+=r.NSA||0;
+    if(typeof r.units==='number')T.units=(T.units||0)+r.units;
+  });
+  out=L.map(function(r,i){
+    var x=r.GBA/T.GBA*100,whole=Math.floor(x+1e-9);
+    left-=whole;
+    return {lost:x-whole,i:i,row:{name:r.name,col:r.col,GBA:r.GBA,GFA:r.GFA||0,NSA:r.NSA||0,units:typeof r.units==='number'?r.units:null,share:whole}};
+  });
+  out.slice().sort(function(a,b){return b.lost-a.lost||a.i-b.i;}).slice(0,left).forEach(function(o){o.row.share++;});
+  return {rows:out.map(function(o){return o.row;}),total:T};
+}
+/* the storeys as boxes in a drawing W by H, y down: one scale of height, one of area */
+function bimDfStack(levels,W,H){
+  var L=(Array.isArray(levels)?levels:[]).filter(function(l){return l&&l.gross>0&&l.h>0;}),lo=Infinity,hi=-Infinity,most=0;
+  if(!L.length||!(W>0)||!(H>0))return [];
+  L.forEach(function(l){lo=Math.min(lo,l.elev);hi=Math.max(hi,l.elev+l.h);most=Math.max(most,l.gross);});
+  function r2(v){return Math.round(v*100)/100;}
+  return L.slice().sort(function(a,b){return a.elev-b.elev;}).map(function(l){
+    var w=l.gross/most*W;
+    return {name:l.name,col:l.col||'',gross:l.gross,x:r2((W-w)/2),y:r2(H-(l.elev+l.h-lo)/(hi-lo)*H),w:r2(w),h:r2(l.h/(hi-lo)*H)};
+  });
+}
+/* an axonometric from the south-east and two street views at eye height, each an eye and what it looks at */
+function bimDfViews(b){
+  var c,H,p,s=Math.SQRT1_2,A,up=35*Math.PI/180,D,at;
+  if(!b||!(b.x1>b.x0)||!(b.y1>b.y0)||!(b.z1>b.z0))return [];
+  c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2];H=b.y1-b.y0;
+  p=Math.sqrt(Math.pow(b.x1-b.x0,2)+Math.pow(b.z1-b.z0,2))/2;
+  A=3*Math.sqrt(p*p+H*H/4);D=p+Math.max(10,1.2*H);at=[c[0],b.y0+0.4*H,c[2]];
+  return [{k:'axo',flat:true,eye:[c[0]+A*Math.cos(up)*s,c[1]+A*Math.sin(up),c[2]+A*Math.cos(up)*s],at:c},
+    {k:'street-se',flat:false,eye:[c[0]+D*s,b.y0+1.6,c[2]+D*s],at:at},
+    {k:'street-sw',flat:false,eye:[c[0]-D*s,b.y0+1.6,c[2]+D*s],at:at}];
+}
+/* what a report waits for: each thing once, with the sheets it is for */
+function bimDfNeeds(sheets){
+  var out=[],by={};
+  (Array.isArray(sheets)?sheets:[]).forEach(function(s){
+    (s.figs||[]).forEach(function(f){
+      var k='$'+f.say;
+      if(f.ok||!f.say)return;
+      if(!by[k]){by[k]={say:f.say,sheets:[]};out.push(by[k]);}
+      if(by[k].sheets.indexOf(s.id)<0)by[k].sheets.push(s.id);
+    });
+  });
+  return out;
+}
 
 
   /* ================= __acad3dV175a: live text on a board, its sources =================
@@ -81667,18 +81770,20 @@ function bimLyDupNumbers(entries) {
      (A3D_REV), display units and day: the memo below, kept in memory only (D8: the value is never saved).
      A resolver takes ids, never the active level or view: a sheet's capture swaps those while it draws. */
   var A3D_LIVE={sig:'',memo:{},busy:false};
-  /* the fields: [key, name, kind ('text', 'area', 'vol', 'count'), group, needs an id] */
+  /* the fields: [key, name, kind (live-text.js, bimLvKind), group, needs an id] */
   function bimLiveKeys(){
     return [['project.name','Project name','text','Project'],['project.client','Client','text','Project'],
       ['project.drawnBy','Drawn by','text','Project'],['project.checkedBy','Checked by','text','Project'],['date','Today\'s date','text','Project'],
       ['board.name','Board name','text','Board'],['board.number','Board number','count','Board'],['board.count','Boards and sheets in the set','count','Board'],
-      ['gfa','Gross floor area','area','Building'],['rooms.area','Room area','area','Building'],['rooms','Rooms','count','Building'],['levels','Levels','count','Building'],
+      ['gfa','Gross floor area','area','Building'],['gba','Gross building area','area','Building'],['nsa','Net sellable area','area','Building'],
+      ['units','Homes','count','Building'],['height','Height','len','Building'],['storeys','Storeys','count','Building'],['far','Floor area ratio','ratio','Building'],['cover','Site coverage','pct','Building'],   /* __acad3dV367 */
+      ['rooms.area','Room area','area','Building'],['rooms','Rooms','count','Building'],['levels','Levels','count','Building'],
       ['level.area','A level\'s gross area','area','Building',1],
       ['site.area','Site area','area','Site'],['far.gfa','Floor area the zoning allows','area','Site'],['cut','Cut volume','vol','Site'],['fill','Fill volume','vol','Site'],
       ['sun.sixplus','Ground with 6 h of sun or more','pct','Site'],['solar.roofkwh','The roofs\' solar yield a year','kwh','Building']];   /* __acad3dV175b */
   }
   /* older and other names of a key (D14): a board keeps working when a key is renamed */
-  function bimLiveAliases(){return {'gba':'gfa','project':'project.name','client':'project.client','site':'site.area'};}
+  function bimLiveAliases(){return {'project':'project.name','client':'project.client','site':'site.area'};}
   /* a key's row of the table, by its name or an alias; null for one that is not a field */
   function bimLiveKey(key){
     var A=bimLiveAliases(),L=bimLiveKeys(),i;
@@ -81703,8 +81808,26 @@ function bimLyDupNumbers(entries) {
     if(bad)return bimLiveNone('Not computed: '+bad);
     return any?bimLiveOk(t):bimLiveNone('Not computed: no level has a closed run of walls to measure');
   }
+  /* __acad3dV367: a number of the design's, or why there is none (D4) */
+  function bimLiveDesign(key){
+    var F=bimDvFacts(),no={gba:'nothing is drawn yet',nsa:'give the design a usage',units:'no usage of the design counts homes',height:'nothing is drawn yet',
+      storeys:'nothing is drawn yet',far:F.site?'the design has no floor area yet':'no property line yet (Site analysis, Define)',
+      cover:F.site?'nothing stands on the ground with a usage yet':'no property line yet (Site analysis, Define)'},v=F[key];
+    if(key==='far')v=F.gfa&&F.site?F.gfa/F.site:null;
+    if(key==='cover')v=F.cover&&F.site?F.cover/F.site*100:null;
+    return v>0?bimLiveOk(v):bimLiveNone('Not computed: '+no[key]);
+  }
+  /* the floor area zoning counts, from the usages; with none, the building's or the walls' gross */
+  function bimLiveGfaOf(){
+    var s=bimUsageSummary(null),L;
+    if(s.total.GFA>0)return bimLiveOk(s.total.GFA);
+    L=(bimBldLevels()||[]).reduce(function(t,l){return t+(l.gross>0?l.gross:0);},0);
+    return L>0?bimLiveOk(L):bimLiveGfa();
+  }
   function bimLiveLevelArea(id,nm){
-    var lv=bimLevelById(id),a;
+    var lv,a,B=(bimBldLevels()||[]).filter(function(l){return l.guid===id;})[0];
+    if(B)return B.gross>0?bimLiveOk(B.gross):bimLiveNone('Not computed: '+B.name+', no closed run of walls');   /* __acad3dV367 */
+    lv=bimLevelById(id);
     if(!lv)return {st:'gone',v:null,why:'Source removed: '+(nm||'a level')};
     a=bimLevelAreas(id);
     return a.gross!==null?bimLiveOk(a.gross):bimLiveNone('Not computed: '+lv.name+', '+(a.note||'no closed run of walls'));
@@ -81764,10 +81887,11 @@ function bimLyDupNumbers(entries) {
     if(key==='board.name')return B?bimLiveOk(bimBoardLabel(B)):bimLiveNone('Not on a board');
     if(key==='board.number'){i=B?bimPresIndex(B.id):-1;return i>=0?bimLiveOk(i+1):bimLiveNone('This board is not in the set');}
     if(key==='board.count')return bimLiveOk(bimPresSeq().length);
-    if(key==='gfa')return bimLiveGfa();
+    if(key==='gfa')return bimLiveGfaOf();
+    if(/^(gba|nsa|units|height|storeys|far|cover)$/.test(key))return bimLiveDesign(key);
     if(key==='rooms.area')return bimLiveRooms(true);
     if(key==='rooms')return bimLiveRooms(false);
-    if(key==='levels')return bimLiveOk(A3D.levels.length);
+    if(key==='levels')return bimLiveOk((bimBldLevels()||A3D.levels).length);
     if(key==='level.area')return bimLiveLevelArea(id,nm);
     if(key==='site.area')return bimLiveSite();
     if(key==='far.gfa')return bimLiveFar();
@@ -81850,6 +81974,472 @@ function bimLyDupNumbers(entries) {
     });
     return out;
   }
+/* design-views.js -- V367 C-11 (docs/work-orders/v367/SPEC.md): the design's facts and its pictures, for the boards.
+   A picture is the model drawn by paint() into a canvas of its own, as a sheet's viewport is, with what only these pictures
+   have in A3D.pic: which objects show, their colours, the ground behind them, and a sun for the shadows. A sheet has no
+   A3D.pic, so it draws as it always did. Each picture is kept until the model or the picture's own settings change. */
+var A3D_DVP={img:{},busy:false,drawn:0,left:null,waits:false};
+var BIM_DV_PLAIN='#f6f3ec',BIM_DV_NEAR='#c3c9cf',BIM_DV_NONE='#cfd3d8',BIM_DV_GROUND='#eceae3',BIM_DV_SKY='#f3f7fa';
+/* ---- the design ---- */
+/* the project's own building elements and masses: not a neighbour, the zoning envelope or a tree */
+function bimDvMine(o){
+  var k;
+  if(!o||o.context||o.envelope||o.asset||(o.made&&A3D.bimModel)||!bimLayerShown(o))return false;
+  k=bimUsageTarget(o);
+  return !!((k==='mass'||k==='floor'||(o.t==='solid'&&o.bim&&(o.bim.building||BIM_SETBACK_TYPES[o.bim.type])))&&meshOf(o));
+}
+function bimDvGround(box){
+  var P=bimZnProperty();
+  if(P)return (P.y||0)+bimObjOffset(P)[1];
+  return box&&box.y0>0?box.y0:0;
+}
+/* the design's block {x0, x1, y0, y1, z0, z1}, null when nothing is drawn */
+function bimDvBox(){
+  var b=null;
+  A3D.objs.forEach(function(o){
+    var q,m;
+    if(!bimDvMine(o))return;
+    m=meshOf(o);q=bimObjOffset(o);
+    m.v.forEach(function(p){
+      var x=p[0]+q[0],y=p[1]+q[1],z=p[2]+q[2];
+      if(!b)b={x0:x,x1:x,y0:y,y1:y,z0:z,z1:z};
+      b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.y0=Math.min(b.y0,y);b.y1=Math.max(b.y1,y);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z);
+    });
+  });
+  return b;
+}
+/* the floors as storeys, lowest first: [{name, elev, h, gross, col, usage}]. Floors side by side at other heights (two towers)
+   count with the storey they share the most height with, so the areas still add up */
+function bimDvLevels(){
+  var F=[],L=[],end=-Infinity,rest=[],b=A3D.bimModel;
+  (bimBldLevels()||[]).forEach(function(l){
+    var u=bimUsageById(bimBldUseOf(b&&b.use,l.guid));
+    if(l.gross>0)F.push({name:l.name||'',elev:l.elev,h:l.h>0?l.h:3,gross:l.gross,col:u?u.color:'',usage:u?u.name:''});
+  });
+  A3D.objs.forEach(function(o){
+    var bb,u,h,ftf,r;
+    if(bimUsageTarget(o)!=='mass'||!bimDvMine(o))return;
+    bb=objBBox(o);u=o.usage?bimUsageById(o.usage):null;if(!bb)return;
+    h=bb.mx[1]-bb.mn[1];ftf=u&&u.ftf>0?u.ftf:3;r=bimUsageMeasure(o);
+    r.floors.forEach(function(f,k){F.push({name:'',elev:bb.mn[1]+k*ftf,h:Math.min(ftf,h-k*ftf),gross:f.gba,col:u?u.color:'',usage:u?u.name:''});});
+  });
+  if(!F.length)A3D.levels.forEach(function(l,i){
+    var a=bimLevelAreas(l.id),n=A3D.levels[i+1];
+    if(a.gross>0)F.push({name:l.name,elev:l.elev||0,h:n&&n.elev>l.elev?n.elev-l.elev:3,gross:a.gross,col:'',usage:''});
+  });
+  F.sort(function(a,c){return (a.elev+a.h)-(c.elev+c.h)||a.elev-c.elev;});
+  F.forEach(function(f){
+    if(f.elev>=end-0.05){end=f.elev+f.h;L.push({name:f.name,elev:f.elev,h:f.h,gross:f.gross,col:f.col,usage:f.usage,most:f.gross});}
+    else rest.push(f);
+  });
+  rest.forEach(function(f){
+    var best=L[0],d=-Infinity;
+    L.forEach(function(l){var o=Math.min(l.elev+l.h,f.elev+f.h)-Math.max(l.elev,f.elev);if(o>d+1e-6){d=o;best=l;}});
+    best.gross+=f.gross;
+    if(f.gross>best.most){best.most=f.gross;best.col=f.col;best.usage=f.usage;}
+    if(!best.name)best.name=f.name;
+  });
+  return L.map(function(l,i){return {name:l.name||'Floor '+(i+1),elev:l.elev,h:l.h,gross:l.gross,col:l.col,usage:l.usage};});
+}
+/* what the boards say of the design; a number that is not known is null */
+function bimDvFacts(){
+  var s=bimUsageSummary(null),box=bimDvBox(),g=bimDvGround(box),L=bimDvLevels(),P=bimZnProperty(),z=bimZnHas()?bimZn():{},G=P?bimPropertyGeometry(P):null,D,
+    F={site:G&&isFinite(G.area)&&Math.abs(G.area)>0?Math.abs(G.area):null,gba:null,gfa:null,nsa:null,units:null,storeys:null,height:null,cover:null,ground:g,use:s.rows.length>0};
+  L.forEach(function(l){F.gba=(F.gba||0)+l.gross;});
+  if(s.total.GBA>0)F.gba=s.total.GBA;
+  F.gfa=s.total.GFA>0?s.total.GFA:F.gba;
+  if(s.total.NSA>0)F.nsa=s.total.NSA;
+  s.rows.forEach(function(r){if(typeof r.values.units==='number')F.units=(F.units||0)+r.values.units;});
+  F.storeys=L.filter(function(l){return l.elev>=g-0.5;}).length||null;
+  D=bimZnDesign(g,null);
+  F.height=D.height>0?D.height:box&&box.y1>g?Math.round((box.y1-g)*100)/100:null;
+  F.cover=D.coverArea>0?D.coverArea:null;
+  F.farMax=z.far>0?z.far:null;F.heightMax=z.maxH>0?z.maxH:null;F.coverMax=z.cover>0?z.cover:null;
+  F.gfaMax=F.farMax&&F.site?F.farMax*F.site:null;
+  return F;
+}
+/* ---- cameras ---- */
+function bimDvAim(eye,at){
+  var x=eye[0]-at[0],y=eye[1]-at[1],z=eye[2]-at[2],d=Math.sqrt(x*x+y*y+z*z);
+  return {yaw:Math.atan2(x,z),pitch:Math.asin(y/d),dist:d,tx:at[0],ty:at[1],tz:at[2]};
+}
+/* a parallel view that holds a block in W by H, or at k, its pixels a metre, when given: the camera, and k */
+function bimDvFit(yaw,pitch,b,W,H,k){
+  var c=[(b.x0+b.x1)/2,(b.y0+b.y1)/2,(b.z0+b.z1)/2],V=camVecs({yaw:yaw,pitch:pitch,dist:1,tx:0,ty:0,tz:0}),w=0,h=0,i,p;
+  for(i=0;i<8;i++){
+    p=[(i&1?b.x1:b.x0)-c[0],(i&2?b.y1:b.y0)-c[1],(i&4?b.z1:b.z0)-c[2]];
+    w=Math.max(w,Math.abs(p[0]*V.r[0]+p[1]*V.r[1]+p[2]*V.r[2]));h=Math.max(h,Math.abs(p[0]*V.u[0]+p[1]*V.u[1]+p[2]*V.u[2]));
+  }
+  k=k||Math.min(W*0.46/Math.max(w,0.5),H*0.46/Math.max(h,0.5));
+  return {k:k,cam:{yaw:yaw,pitch:pitch,dist:1.2*H/k,tx:c[0],ty:c[1],tz:c[2]}};
+}
+/* ---- drawing ---- */
+/* view: {id, cam, flat, section, back(ctx, V, W, H), show(o), col(o), sun, sig}. -> a data URL, or '' when it could not be drawn */
+function bimDvPicture(view,w,h){
+  var key=[A3D_REV,w,h,view.sig||'',view.flat?1:0,bimTrueNorthDeg()].concat([view.cam.yaw,view.cam.pitch,view.cam.dist,view.cam.tx,view.cam.ty,view.cam.tz].map(function(v){return Math.round(v*1e4);})).join('|'),
+    K=A3D_DVP.img[view.id],cv,u,keep;
+  if(K&&K.key===key)return K.url;
+  if(A3D_DVP.busy)return '';
+  if(typeof A3D_DVP.left==='number'){if(A3D_DVP.left<1){A3D_DVP.waits=true;return '';}A3D_DVP.left--;}   /* drawn ahead one at a time (design-present.js) */
+  A3D_DVP.busy=true;
+  keep={pm:A3D.presentMode,on:A3D_PLOT.on,sh:A3D.lastShadows,polys:A3D.lastPolys};
+  A3D.presentMode=false;A3D_PLOT.on=false;   /* one picture, on the screen and on paper */
+  try{
+    cv=bimRenderSourceToCanvas({label:'',cam:view.cam,fixed:true,persp:!view.flat,levelId:null,levelFilter:false,section:view.section||null,
+      pic:{lot:!!view.lot,show:view.show||null,col:view.col||null,back:view.back||null,sun:view.sun||null}},w,h,96/25.4,'ratio',100,null,2);
+    u=cv.toDataURL('image/png');A3D_DVP.drawn++;
+  }catch(eP){console.warn('[BIM] A picture of the design could not be drawn: '+view.id,eP);u='';}
+  finally{A3D.presentMode=keep.pm;A3D_PLOT.on=keep.on;A3D.lastShadows=keep.sh;A3D.lastPolys=keep.polys;A3D_DVP.busy=false;}
+  if(u)A3D_DVP.img[view.id]={key:key,url:u};
+  return u;
+}
+function bimDvShow(o){return !o.envelope;}
+function bimDvPlain(o){return o.context||!bimDvMine(o)?BIM_DV_NEAR:BIM_DV_PLAIN;}
+function bimDvUsageCol(o){
+  var u;
+  if(!bimDvMine(o))return BIM_DV_NEAR;
+  u=bimLensValue(o,{by:'usage'});
+  return u&&u.col?u.col:BIM_DV_NONE;
+}
+/* the ground at height y, seen level: a parallel view's from its line down, a perspective's from the horizon down */
+function bimDvBack(y){
+  return function(ctx,V,W,H){
+    var l=y===null?H*0.5-V.d[1]*H*1.2/Math.sqrt(Math.max(1e-6,1-V.d[1]*V.d[1])):toScreen([A3D.cam.tx,y,A3D.cam.tz],V,W,H)[1];
+    if(y===null){ctx.fillStyle=BIM_DV_SKY;ctx.fillRect(0,0,W,H);}
+    l=Math.max(0,Math.min(H,l));
+    ctx.fillStyle=BIM_DV_GROUND;ctx.fillRect(0,l,W,H-l);
+  };
+}
+/* ---- the shadow study's day and times ---- */
+function bimDvTime(t){var m=/^([01]?\d|2[0-3]):([0-5]\d)$/.exec(t);return m?('0'+m[1]).slice(-2)+':'+m[2]:'';}
+function bimDvStudyValid(s){
+  var T;
+  if(!s||typeof s!=='object')return null;
+  T=(Array.isArray(s.times)?s.times:[]).map(function(t){return typeof t==='string'?bimDvTime(t):'';}).filter(Boolean).slice(0,3);
+  if(T.length!==3)return null;
+  return {date:typeof s.date==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(s.date)?s.date:'',times:T};
+}
+function bimDvStudy(){
+  var R=bimRptGet(),s=bimDvStudyValid(R&&R.study);
+  return {date:s&&s.date||bimSunSettings().date,times:s?s.times:['09:00','12:00','15:00']};
+}
+function bimDvSun(date,time){
+  var st=bimSunSettings();
+  if(bimSunNow(true).missing)return null;
+  return bimSunCalc(st.lat,st.lon,bimSunTzAt(st,date,time),date,time);
+}
+/* ---- the pictures of each figure: [{id, cap, url, w, h, k: pixels a metre, or 0, sub, north}] ---- */
+function bimDvAxo(w,h){
+  var b=bimDvBox(),v=bimDfViews(b)[0],a,f;
+  if(!v)return [];
+  a=bimDvAim(v.eye,v.at);f=bimDvFit(a.yaw,a.pitch,b,w,h);
+  return [{id:'axo',cap:'From the south-east',w:w,h:h,k:0,url:bimDvPicture({id:'axo|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvUsageCol,sig:'use'},w,h)}];
+}
+var BIM_DV_SIDES=[['South',0],['East',Math.PI/2],['North',Math.PI],['West',-Math.PI/2]];
+function bimDvElev(w,h){
+  var b=bimDvBox(),g,k=Infinity;
+  if(!bimDfViews(b).length)return [];
+  g=bimDvGround(b);b.y0=Math.min(b.y0,g)-0.04*(b.y1-b.y0);
+  BIM_DV_SIDES.forEach(function(s){k=Math.min(k,bimDvFit(s[1],0,b,w,h).k);});
+  return BIM_DV_SIDES.map(function(s){
+    var f=bimDvFit(s[1],0,b,w,h,k);
+    return {id:'elev-'+s[0],cap:s[0]+' elevation',w:w,h:h,k:k,url:bimDvPicture({id:'elev-'+s[0]+'|'+w,cam:f.cam,flat:true,show:bimDvMine,col:bimDvPlain,back:bimDvBack(g),sig:'el'},w,h)};
+  });
+}
+/* the street view's camera, stepped back until the whole design is in the picture */
+function bimDvStand(v,b,w,h){
+  var n,i,c,V,p,q,ok,e=v.eye.slice();
+  for(n=0;n<24;n++){
+    c=bimDvAim(e,v.at);V=camVecs(c);ok=true;
+    for(i=0;i<8&&ok;i++){
+      p=[(i&1?b.x1:b.x0)-e[0],(i&2?b.y1:b.y0)-e[1],(i&4?b.z1:b.z0)-e[2]];
+      q=[V.r,V.u,V.d].map(function(a){return p[0]*a[0]+p[1]*a[1]+p[2]*a[2];});
+      ok=q[2]<-0.5&&Math.abs(q[0]/q[2])*h*1.2<w*0.48&&Math.abs(q[1]/q[2])*1.2<0.47;
+    }
+    if(ok)break;
+    e[0]=v.at[0]+(e[0]-v.at[0])*1.08;e[2]=v.at[2]+(e[2]-v.at[2])*1.08;
+  }
+  return c;
+}
+/* a saved view in place of one of ours, when it is still there */
+function bimDvSaved(id){return A3D.views.filter(function(v){return v.id===id;})[0]||null;}
+function bimDvStreet(w,h,o){
+  var b=bimDvBox(),V=bimDfViews(b),g;
+  if(!V.length)return [];
+  g=bimDvGround(b);b.y0=Math.max(b.y0,g);V=bimDfViews(b);
+  return V.slice(1).map(function(v,i){
+    var S=o&&bimDvSaved(i?o.vb:o.va);
+    if(S)return {id:v.k,cap:S.name,w:w,h:h,k:0,sub:S.flat?'Saved view':'Saved view, not to scale',
+      url:bimDvPicture({id:v.k+'|'+w,cam:S.cam,flat:!!S.flat,section:S.section,show:bimDvShow,col:bimDvUsageCol,back:S.flat?null:bimDvBack(null),sig:'sv'+S.id+JSON.stringify(S.section||'')},w,h)};
+    return {id:v.k,cap:'From the '+(i?'south-west':'south-east'),w:w,h:h,k:0,sub:'Eye 1.6 m above the ground, not to scale',
+      url:bimDvPicture({id:v.k+'|'+w,cam:bimDvStand(v,b,w,h),flat:false,show:bimDvShow,col:bimDvPlain,back:bimDvBack(null),sig:'st'},w,h)};
+  });
+}
+/* the shadows at three times, to one scale: the frame holds the design, its lot and every shadow up to three times its height */
+function bimDvShadow(w){
+  var S=bimDvStudy(),b=bimDvBox(),g,P,tall,f,T,h;
+  if(!bimDfViews(b).length||bimSunNow(true).missing)return [];
+  g=bimDvGround(b);tall=b.y1-g;P=bimZnProperty();
+  T=S.times.map(function(t){return {t:t,sun:bimDvSun(S.date,t)};});
+  T.forEach(function(q){
+    var s,l;
+    if(!q.sun||!(q.sun.elevation>0))return;
+    s=bimSunVector(q.sun);l=Math.min(tall/s[1],3*tall/Math.sqrt(s[0]*s[0]+s[2]*s[2]));
+    q.dx=-s[0]*l;q.dz=-s[2]*l;
+  });
+  f={x0:b.x0,x1:b.x1,y0:0,y1:0,z0:b.z0,z1:b.z1};
+  T.forEach(function(q){if(q.dx===undefined)return;f.x0=Math.min(f.x0,b.x0+q.dx);f.x1=Math.max(f.x1,b.x1+q.dx);f.z0=Math.min(f.z0,b.z0+q.dz);f.z1=Math.max(f.z1,b.z1+q.dz);});
+  if(P)bimPropertyGeometry(P).ring.forEach(function(p){f.x0=Math.min(f.x0,p[0]);f.x1=Math.max(f.x1,p[0]);f.z0=Math.min(f.z0,p[1]);f.z1=Math.max(f.z1,p[1]);});
+  h=Math.round(w*Math.max(0.55,Math.min(1.2,(f.z1-f.z0)/Math.max(1,f.x1-f.x0))));
+  f=bimDvFit(0,1.5707,f,w,h);
+  return T.map(function(q,i){
+    var up=q.dx!==undefined;
+    return {id:'shadow-'+i,cap:q.t,w:w,h:h,k:f.k,north:bimTrueNorthDeg(),sun:q.sun,sub:up?'Sun '+Math.round(q.sun.elevation)+'\u00b0 up':'The sun is down',
+      url:up?bimDvPicture({id:'shadow-'+i+'|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvPlain,sun:q.sun,sig:'sh'+S.date+q.t+[q.sun.elevation,q.sun.azimuth].map(function(v){return v.toFixed(3);}).join()},w,h):''};
+  });
+}
+/* design-boards.js -- V367 C-12 (docs/work-orders/v367/SPEC.md): the seven figures of the design, as the boards draw them. Each
+   is one SVG, its pictures inside, so it sizes, prints and saves as the other figures do. */
+function bimDbFigs(){return [['mdl.kpis','','The design','Key numbers of the design'],['mdl.areas','','The design','Areas by usage'],
+  ['mdl.stack','','The design','The storeys'],['mdl.axo','','The design','Axonometric, by usage'],
+  ['mdl.shadow','','The design','Shadows at three times'],['mdl.elev','','The design','Four elevations'],['mdl.street','','The design','Two street views']];}   /* a function: a project may be read before this file has run */
+/* what a figure lacks: {hint: for its empty card, say and act: the button that gets it}, or null when it can be drawn. Draws nothing */
+function bimDbWhy(f){
+  var none={hint:'Nothing is drawn yet: draw a mass, or make a building in BIM.',say:'Draw a mass or a building',act:''},m;
+  if(f==='mdl.areas')return bimUsageSummary(null).total.GBA>0?null:{hint:'No usage yet: select the masses or the building, and choose a usage in Properties.',say:'Give the design a usage',act:'usage'};
+  if(f==='mdl.stack')return bimDvLevels().length?null:none;
+  if(!bimDfViews(bimDvBox()).length)return none;
+  if(f==='mdl.shadow'){
+    m=bimSunNow(true).missing;
+    if(m)return {hint:'The site has no '+m.join(', ')+' yet: Properties, Location.',say:'Set the site\'s location',act:'location'};
+  }
+  return null;
+}
+function bimDbInt(v){return bimClimInt(v);}
+function bimDbNum(v,dp){return bimLvGroup(bimDispNum(v,dp));}
+function bimDbPicTxt(x,y,t,cls,anchor){return '<text class="'+cls+'" x="'+x+'" y="'+y+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+bimClbE(t)+'</text>';}
+/* a length that reads well on a scale bar no longer than px pixels */
+function bimDbBar(k,px){var L=[200,100,50,20,10,5,2,1],i;for(i=0;i<L.length;i++)if(L[i]*k<=px)return L[i];return 0;}
+/* the pictures in cols columns, each with its caption, and a scale bar and north where it has them */
+function bimDbPics(P,cols,label){
+  var w=P[0].w,h=P[0].h,cap=26,gap=14,W=cols*w+(cols-1)*gap,rows=Math.ceil(P.length/cols),H=rows*(h+cap)+(rows-1)*gap,s;
+  s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+bimClbE(label)+'">';
+  P.forEach(function(p,i){
+    var x=(i%cols)*(w+gap),y=Math.floor(i/cols)*(h+cap+gap),b=p.k?bimDbBar(p.k,w*0.3):0,a;
+    if(p.url)s+='<image href="'+p.url+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
+    else s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--page)"/>'+bimDbPicTxt(x+w/2,y+h/2,p.sub||'Could not be drawn','dvx','middle');
+    s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="var(--ring)"/>'+bimDbPicTxt(x,y+h+17,p.cap,'lb');
+    if(p.url&&p.sub)s+=bimDbPicTxt(x+w,y+h+17,p.sub,'dvx','end');
+    if(p.url&&b){
+      s+='<path d="M'+(x+12)+' '+(y+h-16)+'v5h'+(b*p.k).toFixed(2)+'v-5" fill="none" stroke="#333" stroke-width="1.4"/><text x="'+(x+12+b*p.k+6).toFixed(2)+'" y="'+(y+h-9)+'" font-size="11" fill="#333">'+b+' m</text>';
+    }
+    if(p.url&&typeof p.north==='number'){
+      a=x+w-22;
+      s+='<g transform="translate('+a+' '+(y+26)+') rotate('+p.north.toFixed(2)+')"><path d="M0 -14L6 8L0 4L-6 8Z" fill="#333"/><text y="-17" font-size="11" fill="#333" text-anchor="middle">N</text></g>';
+    }
+  });
+  return '<div class="a3d-clb-chart">'+s+'</svg></div>';
+}
+function bimDbKpis(){
+  var F=bimDvFacts(),K=bimDfKpis({gfa:F.gfa,units:F.units,storeys:F.storeys,height:F.height,site:F.site,cover:F.cover,gfaMax:F.gfaMax,heightMax:F.heightMax,farMax:F.farMax,coverMax:F.coverMax}),
+    U={gfa:['m\u00b2',0],units:['',0],storeys:['',0],height:['m',1],far:['',2],cover:['%',1]},
+    no={gfa:'Not computed: nothing is drawn yet',units:'No usage counts homes',storeys:'Not computed: nothing is drawn yet',height:'Not computed: nothing is drawn yet',
+      far:F.site?'Not computed':'Needs the property line',cover:F.site?'Not computed':'Needs the property line'};
+  if(!K.some(function(k){return k.v!==null;}))return null;
+  return {kpis:K.map(function(k){
+    var u=U[k.k],lim=k.max===null?'':bimDbNum(k.max,u[1])+(u[0]?' '+u[0]:'');
+    return bimClbKpi(k.label,k.v===null?'\u2014':bimDbNum(k.v,u[1]),k.v===null?'':u[0],
+      k.v===null?no[k.k]:lim?'Limit '+lim:k.k==='gfa'?(F.use?'As zoning counts it':'Gross: no usage yet'):'',k.over?'serious':'').replace('</svg>Serious','</svg>Over the limit');
+  })};
+}
+function bimDbRows(){
+  return bimDfRows(bimUsageSummary(null).rows.map(function(r){return {name:r.name,col:r.color,GBA:r.GBA,GFA:r.GFA,NSA:r.NSA,units:r.values.units};}));
+}
+function bimDbAreas(){
+  var R=bimDbRows(),T=R.total,x=0,s='';
+  if(!R.rows.length)return null;
+  R.rows.forEach(function(r){s+='<rect x="'+(x*10)+'" y="0" width="'+(r.share*10)+'" height="26" fill="'+r.col+'" stroke="var(--surf)"/>';x+=r.share;});
+  function tr(c,n,a,b,d,u,p,tag){return '<tr><'+tag+' class="n">'+(c?'<i style="background:'+c+'"></i>':'')+bimClbE(n)+'</'+tag+'>'+[a,b,d].map(function(v){return '<td>'+bimDbInt(v)+'</td>';}).join('')+'<td>'+(u===null?'\u2014':bimDbInt(u))+'</td><td>'+p+' %</td></tr>';}
+  return {cls:['a3d-clb-dv'],title:'Areas by usage',dek:bimDbInt(T.GFA)+' m\u00b2 of gross floor area as zoning counts it, of '+bimDbInt(T.GBA)+' m\u00b2 built',
+    body:'<div class="a3d-clb-chart a3d-clb-dvbar"><svg viewBox="0 0 1000 26" preserveAspectRatio="none" role="img" aria-label="Share of the built area by usage">'+s+'</svg></div>'+
+      '<table class="a3d-clb-dvt"><thead><tr><th class="n">Usage</th><th>Built, GBA m\u00b2</th><th>Zoning, GFA m\u00b2</th><th>Net, NSA m\u00b2</th><th>Homes</th><th>Share</th></tr></thead><tbody>'+
+      R.rows.map(function(r){return tr(r.col,r.name,r.GBA,r.GFA,r.NSA,r.units,r.share,'td');}).join('')+tr('','Total',T.GBA,T.GFA,T.NSA,T.units,100,'th')+'</tbody></table>',
+    src:'the model\'s floors, with each usage\'s own ratios'};
+}
+function bimDbStack(narrow){
+  var L=bimDvLevels(),H=Math.max(200,Math.min(420,L.length*26)),W=narrow?170:330,S=bimDfStack(L,W,H),s,last=Infinity,leg=[],seen={},tot=0;
+  if(!S.length)return null;
+  s='<svg viewBox="0 0 '+(W+(narrow?180:250))+' '+(H+8)+'" role="img" aria-label="The storeys, by area">';
+  S.forEach(function(b,i){
+    var y=b.y+b.h/2+8;
+    s+='<rect x="'+b.x+'" y="'+(b.y+4)+'" width="'+b.w+'" height="'+b.h+'" fill="'+(b.col||'var(--base)')+'" stroke="var(--surf)"/>';
+    if(last-y>=12||i===S.length-1&&last-y>=9){
+      s+='<path d="M'+(b.x+b.w+3)+' '+(b.y+b.h/2+4)+'H'+(W+8)+'" stroke="var(--grid)"/>'+bimDbPicTxt(W+12,y,String(b.name).slice(0,18),'lb')+bimDbPicTxt(W+(narrow?178:248),y,bimDbInt(b.gross)+' m\u00b2','dvx','end');
+      last=y;
+    }
+  });
+  L.forEach(function(l){tot+=l.gross;if(l.usage&&!seen['$'+l.usage]){seen['$'+l.usage]=1;leg.push([l.col,l.usage]);}});
+  return {cls:['a3d-clb-dv'],title:'The storeys',dek:L.length+' storey'+(L.length===1?'':'s')+', '+bimDbInt(tot)+' m\u00b2 built; each as wide as its area, as high as its height',
+    body:'<div class="a3d-clb-chart">'+s+'</svg></div>'+(leg.length?bimClbLeg(leg):'')+bimClbTable(['Storey','From, m','Height, m','Built, m\u00b2'],L.map(function(l){return [l.name,bimDispNum(l.elev,2),bimDispNum(l.h,2),bimDbInt(l.gross)];})),
+    src:'the model\'s floors'};
+}
+function bimDbAxo(narrow){
+  var P=bimDvAxo(narrow?360:900,narrow?320:480),R=bimDbRows();
+  if(!P.length)return null;
+  return {cls:['a3d-clb-dv'],title:'The design by usage',dek:'An axonometric from the south-east; the neighbours in grey',
+    body:bimDbPics(P,1,'Axonometric of the design')+(R.rows.length?bimClbLeg(R.rows.map(function(r){return [r.col,r.name];})):'')+
+      bimClbTable(['Usage','Built, m\u00b2','Share'],R.rows.map(function(r){return [r.name,bimDbInt(r.GBA),r.share+' %'];})),src:'the model'};
+}
+function bimDbShadow(narrow){
+  var P=bimDvShadow(narrow?340:440),S=bimDvStudy(),b=bimDvBox(),F;
+  if(!P.length)return null;
+  F=bimDvFacts();
+  return {cls:['a3d-clb-dv'],title:'Shadows on '+bimSunDayText(S.date),dek:'On level ground, at '+S.times.join(', ')+', local time; the neighbours\' shadows too',
+    body:bimDbPics(P,narrow?1:3,'Shadow plans')+bimClbTable(['Time','Sun\'s height','Azimuth','Shadow, m'],P.map(function(p){
+      var up=p.sun&&p.sun.elevation>0;
+      return [p.cap,up?bimDispNum(p.sun.elevation,1)+'\u00b0':'down',up?bimDispNum(p.sun.azimuth,1)+'\u00b0':'',up?bimDispNum((b.y1-F.ground)/Math.tan(p.sun.elevation*Math.PI/180),1):''];
+    })),src:'the model and the sun\'s position; the ground is drawn level'};
+}
+function bimDbElev(narrow){
+  var P=bimDvElev(narrow?360:640,narrow?230:330),F;
+  if(!P.length)return null;
+  F=bimDvFacts();
+  return {cls:['a3d-clb-dv'],title:'Elevations',dek:(F.height?bimDispNum(F.height,1)+' m above the ground':'The design')+'; the four sides to one scale, by the plan\'s north',
+    body:bimDbPics(P,narrow?1:2,'Four elevations')+bimClbTable(['Storey','From, m','To, m'],bimDvLevels().map(function(l){return [l.name,bimDispNum(l.elev,2),bimDispNum(l.elev+l.h,2)];})),src:'the model, without its neighbours'};
+}
+function bimDbStreet(narrow,o){
+  var P=bimDvStreet(narrow?360:680,narrow?260:460,o);
+  if(!P.length)return null;
+  return {cls:['a3d-clb-dv'],title:'From the street',dek:'Two perspectives of the model; a saved view can take the place of either (Options)',
+    body:bimDbPics(P,narrow?1:2,'Street views')+bimClbTable(['View','Seen from'],P.map(function(p){return [p.cap,p.sub];})),src:'the model; not to scale'};
+}
+function bimDbFig(f,o,narrow){
+  if(bimDbWhy(f)&&f!=='mdl.kpis')return null;
+  if(f==='mdl.kpis')return bimDbKpis();
+  if(f==='mdl.areas')return bimDbAreas();
+  if(f==='mdl.stack')return bimDbStack(!!narrow);
+  if(f==='mdl.axo')return bimDbAxo(!!narrow);
+  if(f==='mdl.shadow')return bimDbShadow(!!narrow);
+  if(f==='mdl.elev')return bimDbElev(!!narrow);
+  return f==='mdl.street'?bimDbStreet(!!narrow,o):null;
+}
+/* design-present.js -- V367 C-14 (docs/work-orders/v367/SPEC.md): PRESENTDESIGN. One press makes the report of the design, or
+   fills the one there, brings the sun's results up to date, draws the pictures one at a time and starts the slide show at the
+   first DA sheet. What is still missing is said in the Presentation panel, each thing with the button that gets it. */
+var A3D_PRD={busy:'',rev:-1,needs:[]};
+function bimPrdNarrow(){return window.innerWidth<760;}
+/* the report's figures: [{id: 'DA-01', board, F: the placed figure}] */
+function bimPrdFigs(){
+  var R=bimRptGet(),out=[];
+  if(R)R.boards.forEach(function(id){
+    var B=bimBoardById(id);
+    (B&&B.figs||[]).forEach(function(F){if(F.f!=='text')out.push({id:R.entries[id]||id,board:id,F:F});});
+  });
+  return out;
+}
+/* what gets a figure that has nothing to show: [words, action] */
+function bimPrdSay(f){
+  var W=bimDbWhy(f),E=bimFigEntry(f);
+  if(/^mdl\./.test(f))return W?[W.say,W.act]:['',''];
+  if(/^lb\./.test(f))return ['Run Ladybug','analyses'];
+  if(/^int\./.test(f))return ['Add a programme',''];
+  if(E&&E.kind==='climate')return ['Get climate and risk','climget'];
+  if(E&&E.kind==='zoning')return bimZnProperty()?['Enter zoning','zoning']:['Draw the property line',''];
+  return ['Get access and people','accget'];
+}
+/* what the report waits for (WO-05), worked out once for each state of the model */
+function bimPrdNeeds(){
+  var ctx,by={},L=[],act={};
+  if(!bimRptHas())return [];
+  if(A3D_PRD.rev===A3D_REV)return A3D_PRD.needs;
+  ctx={edit:false,narrow:false,caps:{},no:0};
+  bimPrdFigs().forEach(function(q){
+    var ok=/^mdl\./.test(q.F.f)?!bimDbWhy(q.F.f):!!bimFigSrc(ctx,q.F.f,q.F.o||null),s=ok?['','']:bimPrdSay(q.F.f);
+    if(!by[q.id]){by[q.id]={id:q.id,figs:[]};L.push(by[q.id]);}
+    by[q.id].figs.push({ok:ok,say:s[0]});act['$'+s[0]]=s[1];
+  });
+  A3D_PRD.needs=bimDfNeeds(L).map(function(n){return {say:n.say,act:act['$'+n.say],sheets:n.sheets};});
+  A3D_PRD.rev=A3D_REV;
+  return A3D_PRD.needs;
+}
+function bimPrdNeedsText(N){return N.map(function(n){return n.say+': '+n.sheets.join(', ');}).join('; ');}
+/* the report's pictures drawn ahead, one a turn, so the page answers between them */
+function bimPrdWarm(){
+  return new Promise(function(done){
+    var n=0;
+    function turn(){
+      var nar=bimPrdNarrow(),L=bimPrdFigs().filter(function(q){return /^mdl\.(axo|shadow|elev|street)$/.test(q.F.f);});
+      A3D_DVP.left=1;A3D_DVP.waits=false;
+      try{L.forEach(function(q){bimDbFig(q.F.f,q.F.o||null,nar);});}
+      catch(e){console.warn('[BIM] The report\'s pictures could not be drawn ahead',e);A3D_DVP.waits=false;}
+      finally{A3D_DVP.left=null;}
+      if(A3D_DVP.waits&&++n<60)setTimeout(turn,0);else done(n);
+    }
+    turn();
+  });
+}
+function bimPresentDesign(){
+  if(A3D_PRD.busy)return Promise.resolve({error:'busy'});
+  if(!bimDfViews(bimDvBox()).length){a3dToast('Present design: draw a mass or make a building first');return Promise.resolve({error:'none'});}
+  function step(t){A3D_PRD.busy=t;bimPresPanelRefresh();}
+  step('Preparing the sheets ...');
+  a3dToast('Preparing the sheets ...');
+  function done(r){A3D_PRD.busy='';A3D_PRD.rev=-1;bimPresPanelRefresh();return r;}
+  return Promise.resolve(bimBldWait()).then(function(){
+    var s=bimDesignRec('sun'),e=bimDesignRec('solar');
+    if(bimRptHas())bimRptFill(true);else bimRptNew({da:true});
+    if(bimSunNow(true).missing||(s&&e&&!s.why&&!e.why))return null;
+    step('Analyzing the design ...');
+    return bimAnalyzeDesign().then(null,function(x){console.warn('[BIM] Present design: the analysis',x);return null;});
+  }).then(function(){step('Drawing the pictures ...');return bimPrdWarm();}).then(function(){
+    var R=bimRptGet(),first,N;
+    A3D_PRD.rev=-1;N=bimPrdNeeds();
+    first=R.boards.filter(function(id){return /^DA-/.test(R.entries[id]||'')&&bimBoardById(id);})[0]||R.boards[0];
+    done();
+    if(!bimSlideshowStart(first))return {error:'show'};
+    if(N.length)a3dToast('Still missing: '+bimPrdNeedsText(N)+'. The buttons are in Presentation');
+    return {first:first,needs:N};
+  }).then(null,function(x){console.warn('[BIM] Present design',x);a3dToast('The design could not be presented: see the console');return done({error:'failed'});});
+}
+/* a need's button */
+function bimPrdGet(act){
+  var r;
+  if(act==='climget'||act==='accget')r=bimSaAct(act);
+  else if(act==='zoning'){bimAnalyzeCommandTab();bimSaGoto('legal');}
+  else if(act==='analyses')bimAnalyzeCommandTab();
+  else if(act==='location')bimAnzAct('open:Location');
+  else if(act==='usage')bimUsageCommand();
+  Promise.resolve(r).then(function(){bimPresPanelRefresh();},function(e){console.warn('[BIM] Present design',e);});
+  return true;
+}
+/* the shadow study's day (k 'date') or one of its times (k 0 to 2), one undo step */
+function bimPrdStudySet(k,v){
+  var R=bimRptGet(),s=bimDvStudy(),n;
+  if(!R)return false;
+  n={date:s.date,times:s.times.slice()};
+  if(k==='date')n.date=v;else n.times[+k]=bimDvTime(v);
+  if(!bimDvStudyValid(n)||!bimDvStudyValid(n).date){a3dToast('Type a day and a time such as 09:00');bimPresPanelRefresh();return false;}
+  pushUndo();R.study=n;saveSoon();
+  bimPresPanelRefresh();bimClbRefresh();
+  return true;
+}
+/* ---- the Presentation panel ---- */
+function bimPrdPanelHtml(){
+  var h='<div class="a3d-prpbar"><button type="button" class="a3d-prpbtn pri" data-prpact="design"'+(A3D_PRD.busy?' disabled':'')+
+      ' title="Make the design\'s sheets from the model, or bring them up to date, and show them full screen">'+(A3D_PRD.busy?bimEsc(A3D_PRD.busy):'Present design')+'</button></div>',R=bimRptGet(),S,N;
+  if(!R||A3D_PRD.busy)return h;
+  N=bimPrdNeeds();
+  if(N.length)h+='<div class="a3d-prpempty a3d-prpneed">Still missing'+N.map(function(n){
+    var b=bimEsc(n.say);
+    return '<div>'+(n.act?'<button type="button" class="a3d-prpbtn" data-prpact="get:'+n.act+'">'+b+'</button>':'<b>'+b+'</b>')+' <span>'+bimEsc(n.sheets.join(', '))+'</span></div>';
+  }).join('')+'</div>';
+  if(bimPrdFigs().some(function(q){return q.F.f==='mdl.shadow';})){
+    S=bimDvStudy();
+    h+='<div class="a3d-prpempty a3d-prpstudy"><label>Shadows on <input type="date" data-prdstudy="date" value="'+bimEsc(S.date)+'"></label><span>at '+S.times.map(function(t,i){
+      return '<input type="time" data-prdstudy="'+i+'" value="'+bimEsc(t)+'" aria-label="Shadow time '+(i+1)+'">';}).join(' ')+'</span></div>';
+  }
+  return h;
+}
 
 
   /* ================= __acad3dV178: the report, the pure part =================
@@ -82040,15 +82630,17 @@ function bimRptPlan(families) {
     'SA-06':{f:['risk.quake','risk.air'],k:[]},
     'SA-07':{f:['zn.plan','acc.conn'],k:[]},
     'SA-08':{f:['zn.yield','zn.plates'],k:['far.gfa','gfa']},
-    'DA-01':{f:['clim.sun','clim.wind'],k:[]},
-    'DA-02':{f:['zn.yield'],k:['site.area','gfa','far.gfa']},
-    'DA-03':{f:['clim.sun'],k:['sun.sixplus']},
-    'DA-04':{f:[],k:['gfa','levels','rooms','rooms.area']},
-    'DA-05':{f:['zn.secA','zn.secB'],k:[]},
-    'DA-06':{f:[],k:[]}
+    /* __acad3dV367: the design's own figures; [figure, columns, rows] where it is not half a row */
+    'DA-01':{f:['zn.plan','clim.sun','clim.wind'],k:[]},
+    'DA-02':{f:[['mdl.kpis',12,2],['mdl.areas',12,4]],k:['site.area','gfa','gba','far','cover']},
+    'DA-03':{f:[['mdl.shadow',12,5],['mdl.axo',12,6]],k:['height','sun.sixplus']},
+    'DA-04':{f:[['mdl.stack',6,6],['mdl.areas',6,6]],k:['gfa','units','storeys','nsa','rooms','rooms.area']},
+    'DA-05':{f:[['mdl.elev',12,7],'zn.secA','zn.secB'],k:['height','storeys']},
+    'DA-06':{f:[['mdl.street',12,6]],k:[]}
   };
   var BIM_RPT_KEYNAME={'site.area':'Site area','far.gfa':'Floor area allowed','cut':'Cut','fill':'Fill','sun.sixplus':'Sun 6 h or more',
-    'gfa':'Gross floor area','levels':'Levels','rooms':'Rooms','rooms.area':'Room area'};
+    'gfa':'Gross floor area','levels':'Levels','rooms':'Rooms','rooms.area':'Room area',
+    'gba':'Gross building area','nsa':'Net sellable area','units':'Homes','storeys':'Storeys','height':'Height','far':'Floor area ratio','cover':'Site coverage'};
   /* a live field as a report datum */
   function bimRptLiveDatum(key,B){
     var q;
@@ -82068,7 +82660,8 @@ function bimRptPlan(families) {
     if(!r||typeof r!=='object'||!Array.isArray(r.boards))return null;
     var out={id:typeof r.id==='string'?r.id.slice(0,40):'rpt',families:{sa:!!(r.families&&r.families.sa),da:!!(r.families&&r.families.da)},
       boards:r.boards.filter(function(b){return typeof b==='string'&&/^board-c\d{1,6}$/.test(b);}).slice(0,40),
-      entries:{},def:{id:'rpt-title',version:1,props:{project:'',kind:'Site analysis'}},insts:{},manifest:null},k;
+      entries:{},def:{id:'rpt-title',version:1,props:{project:'',kind:'Site analysis'}},insts:{},manifest:null},k,st=bimDvStudyValid(r.study);
+    if(st)out.study=st;   /* __acad3dV367: the shadow study's day and times */
     if(r.entries&&typeof r.entries==='object')for(k in r.entries)if(r.entries.hasOwnProperty(k)&&out.boards.indexOf(k)>=0&&typeof r.entries[k]==='string')out.entries[k]=r.entries[k].slice(0,8);
     if(r.def&&r.def.props&&typeof r.def.props==='object'){
       out.def.version=typeof r.def.version==='number'&&isFinite(r.def.version)?r.def.version:1;
@@ -82094,30 +82687,64 @@ function bimRptPlan(families) {
   }
   /* the figures of one entry: its heading, its figures two to a row, its numbers line */
   function bimRptFigs(e,head){
-    var C=BIM_RPT_CONTENT[e.id]||{f:[],k:[]},F=[{f:'text',x:0,y:0,w:12,h:1,o:{t:head}}],y=1,i,t;
-    for(i=0;i<C.f.length;i++){F.push({f:C.f[i],x:(i%2)*6,y:y+Math.floor(i/2)*8,w:6,h:8});}
-    y+=Math.ceil(C.f.length/2)*8;
+    var C=BIM_RPT_CONTENT[e.id]||{f:[],k:[]},F=[{f:'text',x:0,y:0,w:12,h:1,o:{t:head}}],y=1,x=0,rh=0,i,t;
+    C.f.forEach(function(c){   /* __acad3dV367: each in turn along the row, then the next row */
+      var f=Array.isArray(c)?c:[c,6,8];
+      if(x+f[1]>12){y+=rh;x=0;rh=0;}
+      F.push({f:f[0],x:x,y:y,w:f[1],h:f[2]});x+=f[1];rh=Math.max(rh,f[2]);
+    });
+    y+=rh;
     if(C.k.length){
       t=C.k.map(function(k){return (BIM_RPT_KEYNAME[k]||k)+' {{'+k+'}}';}).join(' | ');
       F.push({f:'text',x:0,y:y,w:12,h:1,o:{t:t}});
     }
     return F;
   }
+  /* the plan's boards, put last in the set and in the report */
+  function bimRptAdd(P,R,plan){
+    var n=0;
+    P.boards.forEach(function(x){var m=/^board-c(\d+)$/.exec(x.id);if(m&&+m[1]>n)n=+m[1];});
+    plan.forEach(function(e,i){
+      var id='board-c'+(n+1+i);
+      R.boards.push(id);R.entries[id]=e.id;R.insts[id]={id:id,defId:'rpt-title',version:R.def.version,overrides:{}};
+      P.boards.push(bimBrdKeep({id:id,kind:'custom'},{name:e.id+' '+e.title,figs:bimRptFigs(e,bimRptHeading(R,id))}));P.order.push(id);
+    });
+  }
+  /* __acad3dV367: the report's sheets that show no figure yet: nothing but headings, and no objects of the user's */
+  function bimRptEmpty(){
+    var R=bimRptGet();
+    return R?R.boards.filter(function(id){
+      var B=bimBoardById(id),C=BIM_RPT_CONTENT[R.entries[id]];
+      return B&&C&&C.f.length&&!(B.objs&&B.objs.length)&&(B.figs||[]).every(function(f){return f.f==='text';});
+    }):[];
+  }
+  /* the figures those sheets start with, and the DA sheets when the report has none; every other sheet is left as it is.
+     One undo step -> how many sheets changed */
+  function bimRptFill(da){
+    var R=bimRptGet(),P=bimPresData(),E=bimRptEmpty(),plan;
+    if(!R)return 0;
+    plan=da&&!R.families.da?bimRptPlan({da:true}):[];
+    if(!E.length&&!plan.length)return 0;
+    pushUndo();
+    E.forEach(function(id){
+      var B=bimBoardById(id),e=bimRptEntry(R.entries[id]),own=(B.figs||[]).slice(),y=0,F=bimRptFigs(e,bimRptHeading(R,id));
+      if(own.length>2){own.forEach(function(f){y=Math.max(y,f.y+f.h);});F=own.concat(F.slice(1).map(function(f){f.y+=y-1;return f;}));}   /* the user's own headings stay, on top */
+      else if(own.length)F[0].o.t=own[0].o&&own[0].o.t||F[0].o.t;
+      bimBrdKeep(B,{name:B.name,figs:F,num:B.num});
+    });
+    if(plan.length){P.order=bimPresSeq().map(function(q){return q.id;});bimRptAdd(P,R,plan);R.families.da=true;}
+    saveSoon();bimPresPanelRefresh();
+    return E.length+plan.length;
+  }
   /* New report: its boards, the last pages of the set, in one undo */
   function bimRptNew(fam){
-    var plan=bimRptPlan(fam||{sa:true}),P=bimPresData(),n=0,R,i,e,id,b;
+    var plan=bimRptPlan(fam||{sa:true}),P=bimPresData(),R;
     if(!plan.length){a3dToast('Choose the Site Analysis boards, the DA sheets, or both');return null;}
-    P.boards.forEach(function(x){var m=/^board-c(\d+)$/.exec(x.id);if(m&&+m[1]>n)n=+m[1];});
     pushUndo();
     P.order=bimPresSeq().map(function(q){return q.id;});
     R={id:'rpt-'+Date.now().toString(36),families:{sa:!!fam.sa,da:!!fam.da},boards:[],entries:{},
-      def:{id:'rpt-title',version:1,props:{project:bimProjectLabel(),kind:fam.da?'Site analysis and DA':'Site analysis'}},insts:{},manifest:null};
-    for(i=0;i<plan.length;i++){
-      e=plan[i];id='board-c'+(n+1+i);
-      R.boards.push(id);R.entries[id]=e.id;R.insts[id]={id:id,defId:'rpt-title',version:1,overrides:{}};
-      b=bimBrdKeep({id:id,kind:'custom'},{name:e.id+' '+e.title,figs:bimRptFigs(e,bimRptHeading(R,id))});
-      P.boards.push(b);P.order.push(id);
-    }
+      def:{id:'rpt-title',version:1,props:{project:bimProjectLabel(),kind:fam.da?(fam.sa?'Site analysis and DA':'Development application'):'Site analysis'}},insts:{},manifest:null};
+    bimRptAdd(P,R,plan);
     P.report=R;
     saveSoon();bimPresPanelRefresh();
     a3dToast('The report is '+plan.length+' board'+(plan.length===1?'':'s')+' at the end of the set: a number with no source says Not available');
@@ -82270,6 +82897,7 @@ function bimRptPlan(families) {
   function bimRptMenu(x,y){
     var has=bimRptHas(),items=[['New report: Site Analysis','sa'],['New report: Site Analysis and DA','sada']];
     if(has)items=items.concat(['-',['Sync the headings to the title','sync'],['Export PDF','pdf'],['Export PNG, each board','png'],['Export manifest','man']]);
+    if(bimRptEmpty().length)items.push(['Fill the empty sheets','fill']);   /* __acad3dV367 */
     bimLtMenuOpen(x,y,items,function(k){
       if(k==='sa')bimRptNew({sa:true});
       else if(k==='sada')bimRptNew({sa:true,da:true});
@@ -82277,6 +82905,7 @@ function bimRptPlan(families) {
       else if(k==='pdf')bimRptExportPdf();
       else if(k==='png')bimRptExportPng();
       else if(k==='man')bimRptExportManifest();
+      else if(k==='fill'){var n=bimRptFill(false);a3dToast(n+' sheet'+(n===1?'':'s')+' filled; the others are as you left them');}
     });
     return true;
   }
@@ -82462,7 +83091,10 @@ function bimRptPlan(families) {
     var sig=A3D_REV+'|'+A3D_UNITS.key,R;
     if(sig!==A3D_LBD.sig){A3D_LBD.sig=sig;A3D_LBD.rows={};}
     if(A3D_LBD.rows.hasOwnProperty(src))return A3D_LBD.rows[src];
-    if(src==='levels')R=A3D.levels.map(function(L){
+    if(src==='levels'&&bimBldLevels())R=bimBldLevels().map(function(l){   /* __acad3dV367: the building's own */
+      return {level:l.name,gross:l.gross>0?l.gross:'',net:l.net>0?l.net:'',eff:l.gross>0&&l.net>0?Math.round(l.net/l.gross*1000)/10:''};
+    });
+    else if(src==='levels')R=A3D.levels.map(function(L){
       var a=bimLevelAreas(L.id);
       return {level:L.name,gross:a.gross===null?'':a.gross,net:a.net>0?a.net:'',eff:a.efficiency===null?'':Math.round(a.efficiency*10)/10};
     });
@@ -83720,12 +84352,13 @@ function bimRptPlan(families) {
   }
   function bimLvNumberMenu(x,y){
     var items=bimLvMenuItems(bimLiveKeys().filter(function(k){return k[2]!=='text'&&!k[4];}));
-    if(A3D.levels.length){
+    var LV=bimBldLevels()?bimBldLevels().map(function(l){return {id:l.guid,name:l.name};}):A3D.levels;   /* __acad3dV367 */
+    if(LV.length){
       items.push('-');
-      A3D.levels.forEach(function(L,i){items.push(['Gross area: '+L.name,'level.area#'+i]);});
+      LV.forEach(function(L,i){items.push(['Gross area: '+L.name,'level.area#'+i]);});
     }
     bimLtMenuOpen(x,y,items,function(a){
-      var m=/^level\.area#(\d+)$/.exec(a),L=m?A3D.levels[+m[1]]:null;
+      var m=/^level\.area#(\d+)$/.exec(a),L=m?LV[+m[1]]:null;
       if(m){if(L)bimLvAddNumber('level.area',L.id);}
       else bimLvAddNumber(a);
     });
@@ -83737,7 +84370,7 @@ function bimRptPlan(families) {
     if(!E||E[2]==='text')return null;
     b={k:'num',src:E[0]};
     if(E[4]){
-      lv=bimLevelById(id);
+      lv=bimLevelById(id)||(bimBldLevels()||[]).filter(function(l){return l.guid===id;}).map(function(l){return {id:l.guid,name:l.name};})[0];
       if(!lv){a3dToast('That level is not in the project');return null;}
       b.id=lv.id;b.nm=lv.name;
     }
@@ -83848,7 +84481,7 @@ function bimRptPlan(families) {
       '<button type="button" class="a3d-prpbtn" data-prpact="print"'+(n?'':' disabled')+
         ' title="'+(n?'Print every page in one go -- Save as PDF in the print dialog makes a PDF':'No pages to print yet')+'">Print set</button>'+
       '<button type="button" class="a3d-prpbtn" data-prpact="report" title="The site analysis report: its boards, synced headings, PDF and PNG export with a manifest" aria-haspopup="menu">Report</button>'+   /* __acad3dV178 */
-      '</div>'+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+'<div class="a3d-prplist" data-prplist="1">';
+      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+'<div class="a3d-prplist" data-prplist="1">';
     if(!n)h+='<div class="a3d-prpempty">No layouts yet. Every drawing sheet and board is a layout, a page of the set, with a tab beside Model; + Layout makes the first.</div>';
     for(i=0;i<n;i++){
       e=Q[i];
@@ -83967,6 +84600,8 @@ function bimRptPlan(families) {
       Q=bimPresSeq();
       return bimSlideshowStart(A3D_CLB.open&&A3D_CLB.board?A3D_CLB.board:(bimSheetOnScreen()?A3D.activeSheetId:(Q[0]&&Q[0].id)));
     }
+    if(a==='design'){bimPresentDesign();return true;}   /* __acad3dV367 */
+    if(a.indexOf('get:')===0)return bimPrdGet(a.slice(4));
     if(a==='board')return btn?bimBoardMenu(btn):false;
     if(a==='new')return bimLayoutNew();
     if(a==='layout'){var r=btn?btn.getBoundingClientRect():{left:40,bottom:40};return bimLayoutAddMenu(r.left,r.bottom+4);}   /* __acad3dV175c */
@@ -84010,6 +84645,10 @@ function bimRptPlan(families) {
         if(t.closest('input'))return;
         if((b=t.closest('[data-prpitem]')))bimPresOpenPage(b.getAttribute('data-prpitem'));
       }catch(eP){console.warn('[BIM] A Presentation panel action failed',eP);a3dToast('That did not work -- see the console');}
+    });
+    panel.addEventListener('change',function(ev){   /* __acad3dV367 */
+      var k=inPrp(ev.target)&&ev.target.getAttribute('data-prdstudy');
+      if(k)bimPrdStudySet(k,ev.target.value);
     });
     panel.addEventListener('dblclick',function(ev){
       var t=ev.target,n,it;
@@ -89309,6 +89948,7 @@ function hubCraftToolRun(tab,tid){
     DOCS:'help documentation manual guide tutorial learn how reference f1',   /* __acad3dV142 */
     SUNHOURS:'sun hours sunlight shadow study daylight right to light overshadowing simulation',   /* __acad3dV143 */
     ANALYZEDESIGN:'analyse design study sun hours solar daylight run all forma massing building',   /* __acad3dV366 */
+    PRESENTDESIGN:'present design report boards sheets slides shadow study elevations perspectives da pdf show client',   /* __acad3dV367 */
     SOLAR:'solar radiation irradiance energy photovoltaic pv roof potential kwh sun simulation',
     RAINFLOW:'rain water flow runoff drainage ponding flooding watershed terrain simulation',
     SIMCLEAR:'clear simulation remove results',
@@ -91354,6 +91994,7 @@ function hubCraftToolRun(tab,tid){
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
     solar:function(){bimSolarCommand();},
     analyzedesign:function(){bimAnalyzeDesign();},               /* __acad3dV366 */
+    presentdesign:function(){bimPresentDesign();},               /* __acad3dV367 */
     rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},
@@ -92880,6 +93521,9 @@ function bimSdkSnapshot(state, fields) {
   window.__acad3dV366='analyze the design';
   window.__a3dDesign={run:bimAnalyzeDesign,rec:bimDesignRec,text:bimDesignText,study:function(ids){var D=bimDsStudy(ids||null);return {cut:D.cut,by:D.by,count:D.count,ids:D.T.map(function(t){return t.o.id;})};},
     lens:bimLensValue,live:function(k){return bimLiveGet(k);},wind:function(){return bimWindSetup(bimDsAll().objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,0,0);},winds:A3D_WIND};
+  window.__acad3dV367='present the design';
+  window.__a3dPresent={run:bimPresentDesign,needs:function(){return bimPrdNeeds();},study:bimPrdStudySet,facts:bimDvFacts,live:function(k){return bimLiveGet(k);},fig:function(f,o,n){return bimDbFig(f,o||null,!!n);},
+    fill:bimRptFill,pdf:bimRptExportPdf,rpt:function(){return bimRptGet();},board:function(id){return bimBoardById(id);},html:function(id,n){return bimBoardHtmlFor(id,!!n);},pics:function(){return {drawn:A3D_DVP.drawn,ids:Object.keys(A3D_DVP.img)};}};
   window.__a3dBimSel={push:bimSelPush,pull:bimSelPull,read:function(){var m=bimSelApi();return m?bimSelInBim(m):null;},
     objs:function(){return A3D.objs;},model:function(){return bimSelGuids(A3D.objs,A3D.selSet);},
     select:function(ids){A3D.selSet=ids.slice();A3D.sel=ids[0]||null;A3D.sel2=null;refreshTree();refreshProps();paint();}};

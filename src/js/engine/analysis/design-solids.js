@@ -79,7 +79,7 @@ function bimDsOuter(parts,bodies){
 function bimDsAll(){
   var made=bimBldValid(A3D.bimModel),rest=[],parts=[],B,out,top=-Infinity,roofs;
   A3D.objs.forEach(function(o){
-    if(!o||(o.made&&made))return;
+    if(!o||o.envelope||(o.made&&made))return;   /* __acad3dV367: the zoning envelope is not a building */
     if(o.bim&&o.bim.building){if(bimDsSolid(o))parts.push(o);}else rest.push(o);
   });
   if(!parts.length)return {objs:rest,roofs:[],by:''};

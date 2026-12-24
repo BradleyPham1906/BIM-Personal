@@ -1,3 +1,4 @@
+import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { A3D_SNAP, pushUndo } from '../drawing/plan-mode-sketch.js';
 import {
@@ -361,6 +362,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     el=f.querySelector('[name="t"]');if(el)o.t=el.value;
     el=f.querySelector('[name="show"]');if(el&&el.value)o.show=el.value;
     el=f.querySelector('[name="cond"]');if(el&&el.value)o.cond=el.value;
+    ['va','vb'].forEach(function(n){el=f.querySelector('[name="'+n+'"]');if(el&&el.value)o[n]=el.value;});   /* __acad3dV367 */
     bimBrdDlgClose();
     bimBrdOptsSet(k,o);
   }
@@ -374,6 +376,8 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
       '<label>'+(F.f==='text'?'Heading':'Title, or empty for the figure\'s own')+'<input type="text" name="t" maxlength="200" value="'+bimClbE(o.t||'')+'"></label>'+
       (F.f!=='text'&&E&&!E.kpis?'<label>Show<select name="show">'+opt('','The chart; its numbers with Tables',o.show)+opt('table','Its numbers, as a table',o.show)+opt('both','The chart and its numbers',o.show)+'</select></label>':'')+
       (F.f==='lb.utci'?'<label>Condition<select name="cond">'+['sun_wind','shade_wind','sun_still','shade_still'].map(function(c){return opt(c,BIM_LB_COND[c],o.cond||'sun_wind');}).join('')+'</select></label>':'')+
+      (F.f==='mdl.street'?['va','vb'].map(function(n,i){return '<label>'+(i?'Right':'Left')+' picture<select name="'+n+'">'+opt('','From the '+(i?'south-west':'south-east')+', made by the app',o[n])+
+        A3D.views.map(function(v){return opt(v.id,v.name,o[n]);}).join('')+'</select></label>';}).join(''):'')+   /* __acad3dV367 */
       '<div class="a3d-clb-dlgb"><button type="button" class="a3d-clb-btn" data-brddlg="cancel">Cancel</button><button type="submit" class="a3d-clb-btn pri">Apply</button></div></form>';
     bimBrdDlgOpen(h,F.f==='text'?'The heading':'Options of '+(E?E.name:F.f));
     return true;

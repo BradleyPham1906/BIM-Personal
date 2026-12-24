@@ -15,6 +15,7 @@ import {
   BIM_EXPR_NAMES, bimExprParse, bimUsageById, bimUsageKeyProblem, bimUsageMeasure, bimUsageSummary,
   bimUsageTarget, bimUsages
 } from '../bim/usages-live-areas.js';
+import { bimPresentDesign } from '../sheets/design-present.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 
   /* ================= __acad3dV131: usages in Properties ================= */
@@ -211,6 +212,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(a==='uadd'){bimUsageAdd('Usage');a3dToast('Usage added: name it and set its ratios');return true;}
     if(a==='makebuilding'){bimMbCommand();return true;}   /* __acad3dV365 */
     if(a==='analyzedesign'){bimAnalyzeDesign();return true;}   /* __acad3dV366 */
+    if(a==='presentdesign'){bimPresentDesign();return true;}   /* __acad3dV367 */
     if(b[0]==='unmake')return bimMbUnmake(id);
     if(b[0]==='open'){A3D_USAGE_OPEN=(A3D_USAGE_OPEN===id)?null:id;refreshProps();return true;}
     if(b[0]==='udel'){bimUsageRemove(id);return true;}

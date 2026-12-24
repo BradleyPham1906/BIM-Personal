@@ -66,7 +66,7 @@ ES5. Every function is pure: it never changes what it is given and uses no name 
 - **C-11** `bimDvPicture(view, w, h, opts)`: a captured view with shadows at a given date and time (plan), or a perspective, both only
   where asked: no sheet of today changes. Kept per model revision, as map frames are. A time with the sun down says so.
 - **C-12** The seven figures, with `bimUsageSummary`, `bimZnCalc` and V366's bodies. The key numbers name what is over its limit.
-- **C-13** The report's sheets: DA-01 adds the site plan; DA-02 `mdl.kpis` and `mdl.areas`; DA-03 `mdl.axo` and `mdl.shadow`; DA-04
+- **C-13** The report's sheets: DA-01 adds the site plan; DA-02 `mdl.kpis` and `mdl.areas`; DA-03 `mdl.shadow` and `mdl.axo`; DA-04
   `mdl.stack`, `mdl.areas` and the numbers; DA-05 `mdl.elev`; DA-06 `mdl.street`. A report made before keeps what the user arranged;
   **Fill the empty sheets** adds figures only to a sheet that has none.
 - **C-14** Present design, in Presentation, in Properties, Building and after Make building; PRESENTDESIGN in the catalogue. It makes the

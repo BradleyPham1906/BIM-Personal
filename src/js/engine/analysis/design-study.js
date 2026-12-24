@@ -105,7 +105,7 @@ function bimDesignPropsHtml(){
   }
   if(s)h+=bimPropText('Ground with 6 h of sun',Math.round(s.r.sixPlus*100)+'%');
   if(why)h+=bimPropText('Out of date',why);
-  return h+bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="analyzedesign"'+(A3D_DST.busy?' disabled':'')+'>Analyze design</button>');
+  return h+bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="analyzedesign"'+(A3D_DST.busy?' disabled':'')+'>Analyze design</button> <button type="button" class="a3d-pedit" data-propusageact="presentdesign" title="The design\'s sheets, made from the model and shown full screen">Present design</button>');   /* __acad3dV367 */
 }
 export {
   bimAnalyzeDesign, bimDesignBoxHtml, bimDesignCard, bimDesignKeepSolar, bimDesignKeepSun, bimDesignPropsHtml,

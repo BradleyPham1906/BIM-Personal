@@ -126,6 +126,7 @@ import { bimPrintSheet, bimSetModelSpace, bimSetPaperSpace } from '../sheets/vie
 import { bimLayoutNew } from '../sheets/layout-tabs.js';
 import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimBoardShow } from '../sheets/boards.js';
+import { bimPresentDesign } from '../sheets/design-present.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
@@ -249,6 +250,7 @@ import { bimCmdHandOff } from './command-catalogue.js';
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
     solar:function(){bimSolarCommand();},
     analyzedesign:function(){bimAnalyzeDesign();},               /* __acad3dV366 */
+    presentdesign:function(){bimPresentDesign();},               /* __acad3dV367 */
     rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},
