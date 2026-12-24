@@ -1,10 +1,12 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 import { layerPrimitives, colorRgb } from './wall-plan-graphics.js';
 import { FADE_GREY } from './anno-only.js';   // MW.77
+import { headItems, gridEnds, gapSegments, PATTERNS } from './anno-heads.js';   // MW.698
 import { PHASE_PLAN } from './phase-pens.js';   // 0.8 EG.59
 import { penDash, drawingPalette } from './pen-colors.js';   // 0.9 D8.12-B
 import { dimensionFootprint } from './dimension-geometry.js';
 import { annoItems } from './plan-annos-items.js';   // 0.12.2 FX.717
+import { onPaper, fillLegendLayout, legendAnchor } from './area-schemes.js';   // MW.1024
 import { turnScene, turnMatrix, northArrow } from './plan-turn.js';   // MW.246: a turned view prints as seen
 import * as PDF from './picture-pdf.js';   // 0.8 D8.8 round 3: image XObjects
 import { handStrokes, handSegStrokes, handArcStrokes, passLook, fade } from './hand-lines.js';   // MW.69
@@ -75,6 +77,16 @@ export function sheetFor(scene, { paper = 'letter', units = 'ftin', scale = null
   const list = SCALES[isMetric(units) ? 'mm' : 'ftin'];
   let sc = scale ? list.find((x) => x[0] === scale) || [scale, '1:' + scale] : list.find(([r]) => W / r <= room[0] && H / r <= room[1]);   // i18n-ignore: a scale ratio
   if (!sc) { const r = Math.ceil(Math.max(W / room[0], H / room[1])); sc = [r, '1:' + r]; }   // i18n-ignore: a scale ratio
+  if (scene.fillLegend?.rows?.length && !scene.crop) {   // MW.1024: the legend is in millimeters of paper: reserve its room at the scale chosen
+    const t = turnScene(scene);
+    for (let i = 0; i < 4; i++) {
+      const b2 = bounds(t, sc[0]), W2 = b2.x1 - b2.x0, H2 = b2.y1 - b2.y0;
+      const next = scale ? sc : list.find(([r]) => W2 / r <= room[0] && H2 / r <= room[1]) || (() => { const r = Math.ceil(Math.max(W2 / room[0], H2 / room[1])); return [r, '1:' + r]; })();   // i18n-ignore: a scale ratio
+      const same = next[0] === sc[0];
+      sc = next;
+      if (same) { return { PW, PH, margin, strip, bb: b2, W: W2, H: H2, room, sc }; }
+    }
+  }
   return { PW, PH, margin, strip, bb, W, H, room, sc };
 }
 
@@ -142,6 +154,9 @@ export function planPdf(modelScene, { title = '', lines = [], paper = 'letter', 
     ops.push('Q');
   }
   if (scene.underlay?.segs?.length) { pen(0.13, 0.72); seg(scene.underlay.segs); ops.push('S'); }   // another level, light, under everything
+  // MW.1024: color fill, mixed with the white of the paper, under the drawing
+  for (const f of scene.fills || []) { ops.push(colorRgb(onPaper(f.color)).map(coord).join(' ') + ' rg'); for (const ring of [f.poly, ...(f.holes || [])]) path(ring, true); ops.push('f*'); }
+  if (scene.fills?.length) ops.push('0 g');
   // MW.320: the sun's ground shadow, a gray fill (the pieces together by non-zero, the building's footprints cut out by even-odd)
   if (scene.sunShadow?.pieces?.length) {
     const SH = scene.sunShadow, gv = 1 - SH.tone / 100;
@@ -152,10 +167,12 @@ export function planPdf(modelScene, { title = '', lines = [], paper = 'letter', 
     ops.push('f Q');
   }
   // grid lines (0.6 DF.16): thin dash-dot, under everything; their bubbles (7 mm on paper) come with the room labels
-  if (scene.grids?.length) {
-    pen(0.13, 0.35, [5, 1, 0.6, 1]);
-    for (const x of scene.grids) path([x.a, x.b]);
+  for (const x of scene.grids || []) {   // MW.698: a grid type's own pattern, color and middle gap
+    pen(0.13, x.style?.color ? 0 : 0.35, x.style ? PATTERNS[x.style.pattern] : PATTERNS.dashdot);
+    if (x.style?.color) ops.push(colorRgb(x.style.color).map(n).join(' ') + ' RG');
+    for (const s of gapSegments(x.a, x.b, (x.style?.gap || 0) / k)) path(s);
     ops.push('S');
+    if (x.style?.color) ops.push('0 G');
   }
   let model0 = ops.length;
   // below the cut: thin grey
@@ -186,7 +203,7 @@ export function planPdf(modelScene, { title = '', lines = [], paper = 'letter', 
   }
   // walls: grey fill, heavy outline
   for (const w of scene.walls || []) {
-    if (w.faded) { pen(0.13, 0); ops.push(greyRgb + ' RG'); for (const p of w.pieces || [w.poly]) if (p?.length) path(p, true); ops.push('S'); ops.push('0 G'); continue; }   // MW.314
+    if (w.faded || w.pale) { pen(0.13, 0); ops.push(greyRgb + ' RG'); for (const p of w.pieces || [w.poly]) if (p?.length) path(p, true); ops.push('S'); ops.push('0 G'); continue; }   // MW.314
     if (w.ht || w.seeAlpha != null) {   // MW.486: flat, in this view's gray or tint, its own outline (not part of the joined one)
       const w0 = ops.length;
       for (const p of w.pieces || [w.poly]) if (p?.length) { ops.push('0.55 g'); path(p, true); ops.push('f'); pen(0.5, 0); path(p, true); ops.push('S'); }
@@ -223,6 +240,8 @@ export function planPdf(modelScene, { title = '', lines = [], paper = 'letter', 
   // doors, windows, roofs
   for (const s of scene.symbols || []) {
     const sym0 = ops.length;
+    if (s.pale) { pen(0.13, 0); ops.push(greyRgb + ' RG'); seg((s.lines || []).flat()); seg((s.thin || []).flat()); ops.push('S'); ops.push('0 G'); continue; }   // MW.548: another phase, pale
+    if (s.demo) { pen(0.25, 0, PHASE_PLAN.demolish.mmDash); ops.push(PHASE_PLAN.demolish.rgb.map(n).join(' ') + ' RG'); seg((s.lines || []).flat()); seg((s.thin || []).flat()); ops.push('S'); ops.push('0 G'); continue; }   // MW.548: comes out, dashed
     if (s.fill) for (const p of s.fill) { ops.push('1 g'); path(p, true); ops.push('f'); }
     if (HD) { byHand(handSegStrokes((s.lines || []).flat(), HD), s.lw ? penMm(s.lw) : 0.35, { rgb: s.color ? penRgb(s.color) : null }); byHand((s.arcs || []).flatMap((a) => handArcStrokes(a, HD)), 0.18); pen(0.18, 0); }
     else { pen(s.lw ? penMm(s.lw) : 0.35, 0); if (s.color) ops.push(penRgb(s.color).map(n).join(' ') + ' RG'); seg((s.lines || []).flat()); ops.push('S');
@@ -231,6 +250,7 @@ export function planPdf(modelScene, { title = '', lines = [], paper = 'letter', 
     for (const a of HD ? [] : s.arcs || []) { const steps = Math.max(8, Math.ceil(Math.abs(a.a1 - a.a0) / (Math.PI / 32))); const pts = []; for (let i = 0; i <= steps; i++) { const t = a.a0 + (a.a1 - a.a0) * i / steps; pts.push([a.c[0] + a.r * Math.cos(t), a.c[1] + a.r * Math.sin(t)]); } path(pts); }
     seg((s.thin || []).flat()); ops.push('S');
     if (s.dashed?.length) { pen(0.18, 0, [1.5, 1]); seg(s.dashed.flat()); ops.push('S'); }
+    if (s.printText) for (const tx of s.texts || []) { const q = P(tx.p); text(String(tx.text ?? ''), q[0], q[1] - tx.h * k * 0.35, tx.h * k * 72 / 25.4, { rot: (tx.rot || 0) * Math.PI / 180 }); }   // MW.564: a room or area tag's words
     if (s.ht || s.seeAlpha != null) shown(s, sym0);   // MW.486
     else if (s.faded) paleFrom(sym0);   // MW.314
     else if (!(s.mark || s.callout)) faded(sym0);   // a section, elevation or callout mark keeps its ink
@@ -281,7 +301,7 @@ export function planPdf(modelScene, { title = '', lines = [], paper = 'letter', 
   for (const a of scene.annos || []) {
     for (const it of annoItems(a.prims, P, k)) {
       if (it.t === 'line') { pen(it.w, 0); it.pts.forEach((q, i) => ops.push(coord(q[0] * PT) + ' ' + coord(q[1] * PT) + (i ? ' l' : ' m'))); ops.push('S'); }
-      else if (it.t === 'fill') { ops.push('0 g'); for (const poly of it.polys) { poly.forEach((q, i) => ops.push(coord(q[0] * PT) + ' ' + coord(q[1] * PT) + (i ? ' l' : ' m'))); ops.push('h'); } ops.push('f'); }
+      else if (it.t === 'fill') { ops.push((it.g >= 0.999 ? '1' : '0') + ' g'); for (const poly of it.polys) { poly.forEach((q, i) => ops.push(coord(q[0] * PT) + ' ' + coord(q[1] * PT) + (i ? ' l' : ' m'))); ops.push('h'); } ops.push('f', '0 g'); }
       else if (it.t === 'text') text(it.s, it.x, it.y, it.size, { align: it.align === 'left' ? 'left' : it.align === 'right' ? 'right' : 'center', rot: it.rot || 0, bold: !!it.bold });
     }
   }
@@ -292,17 +312,38 @@ export function planPdf(modelScene, { title = '', lines = [], paper = 'letter', 
     r.label.forEach((s, i) => text(s, q[0], q[1] - (i - (r.label.length - 1) / 2) * 3.4, i ? 6.5 : 7.5, { bold: !i }));
   }
   // grid bubbles: a circle beyond each end the grid shows them at, its label inside
+  // MW.698: a head's items (paper mm) onto this page
+  const drawHead = (items) => {
+    for (const it of items) {
+      const rgb = it.color ? colorRgb(it.color).map(n).join(' ') : null, plan = (pts) => pts.map((q) => [(q[0] - ox) / k, (q[1] - oy) / k]);
+      if (it.t === 'fill') { ops.push(rgb ? rgb + ' rg' : n(it.g) + ' g'); for (const poly of it.polys) path(plan(poly), true); ops.push('f'); }
+      else if (it.t === 'line') { pen(it.w, 0); if (rgb) ops.push(rgb + ' RG'); path(plan(it.pts)); ops.push('S'); if (rgb) ops.push('0 G'); }
+      else text(it.s, it.x, it.y, it.size, { rot: it.rot, bold: true });
+    }
+  };
+  for (const h of scene.heads || []) drawHead(headItems(h.head, P(h.at), h.dir, h.fields, { centered: h.centered }));
   for (const x of scene.grids || []) {
-    if (x.bubbles === 'none') continue;
     const a = P(x.a), b = P(x.b), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], R = 3.5;
-    const at = [];
-    if (x.bubbles !== 'end') at.push([a[0] - u[0] * R, a[1] - u[1] * R]);
-    if (x.bubbles !== 'start') at.push([b[0] + u[0] * R, b[1] + u[1] * R]);
+    const at = [], ends = gridEnds(x);
+    for (const [head, end, s] of [[ends.start, a, -1], [ends.end, b, 1]]) {
+      const d = [u[0] * s, u[1] * s];
+      if (head === 'builtin') at.push([end[0] + d[0] * R, end[1] + d[1] * R]);
+      else if (head) drawHead(headItems(head, end, d, { Label: x.tag }, { color: x.style?.color }));
+    }
     for (const c of at) {
       const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI * 2; pts.push([(c[0] + R * Math.cos(t) - ox) / k, (c[1] + R * Math.sin(t) - oy) / k]); }
       ops.push('1 g'); path(pts, true); ops.push('f'); pen(0.25, 0); path(pts, true); ops.push('S');
       text(x.tag, c[0], c[1] - 1.1, x.tag.length > 2 ? 5 : 6.5, { bold: true });
     }
+  }
+  // MW.1024: the legend of the color fill, on white, beside the drawing
+  if (scene.fillLegend?.rows?.length) {
+    const L = fillLegendLayout(scene.fillLegend), at = legendAnchor(scene, sc[0]), [x0, y1] = P(at);
+    const box = (x, y, w, h) => ops.push([x * PT, y * PT, w * PT, h * PT].map(coord).join(' ') + ' re');
+    ops.push('q 1 g'); box(x0, y1 - L.h, L.w, L.h); ops.push('f 0.6 G ' + n(0.2 * PT) + ' w [] 0 d'); box(x0, y1 - L.h, L.w, L.h); ops.push('S');
+    for (const it of L.items) if (it.t === 'box') { ops.push(colorRgb(it.color).map(coord).join(' ') + ' rg'); box(x0 + it.x, y1 - it.y - it.h, it.w, it.h); ops.push('f'); }
+    for (const it of L.items) if (it.t === 'text') text(it.s, x0 + it.x, y1 - it.y, it.bold ? 8 : 7, { align: it.right ? 'right' : 'left', bold: !!it.bold });
+    ops.push('Q');
   }
   if (scene.crop) ops.push('Q');
   // MW.246: a view with a turn set shows where true north is, at the drawing area's top right
@@ -329,7 +370,7 @@ export function planPdf(modelScene, { title = '', lines = [], paper = 'letter', 
   return { bytes: assemble(ops.join('\n'), PW * PT, PH * PT, title, xobj), content: ops.join('\n'), pageSize: [PW * PT, PH * PT], images: xobj.length, scale: { label: sc[1], ratio: sc[0] }, missing };
 }
 
-function bounds(scene) {
+function bounds(scene, ratio = scene.scale || 100) {
   if (scene.crop) return { x0: scene.crop[0], y0: scene.crop[1], x1: scene.crop[2], y1: scene.crop[3] };   // 0.6 DC.117
   const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const g = (x, y) => { if (x < b.x0) b.x0 = x; if (x > b.x1) b.x1 = x; if (y < b.y0) b.y0 = y; if (y > b.y1) b.y1 = y; };
@@ -341,6 +382,7 @@ function bounds(scene) {
   for (const x of scene.grids || []) { g(x.a[0], x.a[1]); g(x.b[0], x.b[1]); }
   for (const d of scene.drafting || []) for (const l of d.lines || []) for (const q of l) g(q[0], q[1]);   // 0.6 DC.117 (d)
   if (!Number.isFinite(b.x0)) return { x0: 0, y0: 0, x1: 10000, y1: 10000 };
+  if (scene.fillLegend?.rows?.length && !scene.crop) { const L = fillLegendLayout(scene.fillLegend), at = legendAnchor(scene, ratio); g(at[0] + L.w * ratio, at[1]); g(at[0], at[1] - L.h * ratio); }   // MW.1024: room for the legend
   const pad = scene.draftingView ? 5 * (scene.scale || 10) : Math.max(b.x1 - b.x0, b.y1 - b.y0) * 0.06 + 600;   // room for the dimensions outside the walls (MW.236: a detail, 5 mm of paper)
   return { x0: b.x0 - pad, y0: b.y0 - pad, x1: b.x1 + pad, y1: b.y1 + pad };
 }

@@ -41,6 +41,23 @@ and a half turn and keeps them in this browser; the tracked hand keeps those len
 see-through with an outline, Solid, Fingertips or Hidden, and fades out when lost; left and right name the user's own
 hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253, merged 2026-12-14.
 
+2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
+make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
+project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row
+each with its state (open now, open in a tab, closed with the day, unsaved work in amber), its own Open and Delete, a
+find box and a Recent/Name sort kept in this browser; This project beside it with Save to a file when unsaved, the
+timer, Coming up (overdue, today and the week's tasks and the fortnight's events; a task added or ticked off in place)
+and the workflow tools; compact workspace cards; help (Find a tool, user guide, report a problem) in the rail. The
+browser check `bim_phase349a_home_check.mjs` was updated to the new page but not run (no browser in that container).
+
+2026-12-14: V349h, the empty "Recovered project" cards. The owner's list showed about 16 of them, 0 objects each. Cause:
+`bimStoreReconcile` (`core/project-store.js`) took every store key but tpl:, lib: and img: for a project, so each sister
+app document (craft:, V345) and splat capture (splat:) was listed as a "Recovered project", and its Delete would have
+removed that app's work. Now `bimStoreIsProject` (no "word:" in front) decides; such entries leave the list at the next
+start with their data kept, and Delete on one only takes it off the list. Home has Clear empty projects under the list
+(`bimDocsClearEmpty`, `assets/templates.js`): closed projects listed with 0 objects go only when the stored record is
+empty by `bimRecordEmpty`; one with work, unreadable, or open in another tab is kept.
+
 ## Repository restructure (2026-11-07)
 
 The engine's 196 files are ES modules (imports and exports written by `tools/engine_modules.cjs`);

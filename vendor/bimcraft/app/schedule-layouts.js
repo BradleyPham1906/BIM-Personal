@@ -31,7 +31,16 @@ import { fmtLen, fmtArea, isMetric, FACTOR, fmtVolMm3 } from './model-units.js';
 import { scheduleStandard } from './defaults-hook.js';
 import { cleanLayout, withStandard, applyLayout, toSheet, elementsSheet, LIMITS } from './tables/table.js';
 import { cleanFormulas, withFormulas, describeError, MAX_FORMULAS } from './tables/formula.js';   // MW.203
+import { typeValueReader } from './type-values.js';   // MW.809: values a library type works out
+import { withClassGroup, CLS_PREFIX } from './classify-schedule.js';   // MW.1147
 export { MAX_FORMULAS };
+/** The table and layout for a layout that groups by a classification system: the code column added and rows split, subtotals on unless the layout says otherwise. */
+export function classGrouped(table, layout, t) {
+  const id = String(layout.groupBy).slice(CLS_PREFIX.length);
+  const tb = withClassGroup(table, id, { none: t ? t('sched.cls.none') : 'No code' });
+  if (!tb) { const { groupBy, ...rest } = layout; return { table, layout: rest }; }
+  return { table: tb, layout: { ...layout, ...(layout.totals ? {} : { totals: 'groups' }) } };
+}
 
 export const SETUPS_PSET = 'CadCraft_Schedules';
 export const SETUPS_FORMAT = 'cadcraft-schedules 1';
@@ -59,7 +68,7 @@ const SPEC = {
   // MW.152 floor falls: floor, level, drains, fall, thickness at the drains, thickest, area, volume
   floorfalls: [C('floor', 'text', null, 'type'), C('level', 'text', null, 'level'), C('drains'), C('fall'), C('atdrain', 'length', 0, null, false), C('thickest', 'length', 1, null, false), C('area', 'area', 2), C('volume', 'volume', 3)],
   beamlengths: [C('order', 'length', 0, null, false), C('count', 'count', 1), C('length', 'length', 2)],
-  walltakeoff: [C('type', 'text', null, 'type'), C('unit'), C('mortar'), C('count', 'count', 0), C('length', 'length', 1), C('net', 'area', 2), C('rate'), C('amount'), C('per'), C('units'), C('mortarvolume')],
+  walltakeoff: [C('type', 'text', null, 'type'), C('unit'), C('mortar'), C('count', 'count', 0), C('length', 'length', 1), C('net', 'area', 2), C('rate'), C('amount'), C('per'), C('units'), C('mortarvolume'), C('lintels', 'count', 6), C('lintellength', 'length', 7)],
 };
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'col';
 const listOf = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]);
@@ -69,7 +78,8 @@ export function describeSchedule(key, sc, snap = null) {
   if (sc.cols && sc.vals) return { key, title: sc.title || '', head: sc.head, cols: sc.cols, rows: sc.rows, vals: sc.vals, ids: (sc.ids || []).map(listOf), cellIds: sc.cellIds || null, total: sc.total || null, note: sc.note || '' };
   const spec = SPEC[key] || [], used = new Set();
   const cols = sc.head.map((h, j) => {
-    let c = spec[j] ? { ...spec[j] } : C(slug(h));
+    const own = sc.colSpecs?.[j] || spec[j];   // MW.860: a column a schedule adds names itself (colSpecs)
+    let c = own ? { ...own } : C(slug(h));
     while (used.has(c.id)) c = { ...c, id: c.id + '-' + j };
     used.add(c.id);
     if (c.role === 'level' && snap?.levels) c.order = snap.levels.map((l) => l.name);
@@ -84,7 +94,9 @@ export function describeSchedule(key, sc, snap = null) {
     const j = cols.findIndex((c) => c.id === 'deductions');
     cellIds = ids.map((list) => { const set = new Set(list); const ops = snap.openings.filter((o) => set.has(o.wall)).map((o) => o.id); const row = cols.map(() => null); if (j >= 0 && ops.length) row[j] = ops; return row; });
   }
-  return { key, title: sc.title || '', head: sc.head, cols: cols.map(({ num, ...c }) => ({ ...c, ...(c.role ? {} : { role: undefined }) })), rows: sc.rows, vals, ids, cellIds, total: sc.total || null, note: sc.note || '' };
+  const out = { key, title: sc.title || '', head: sc.head, cols: cols.map(({ num, ...c }) => ({ ...c, ...(c.role ? {} : { role: undefined }) })), rows: sc.rows, vals, ids, cellIds, total: sc.total || null, note: sc.note || '' };
+  if (sc.cls) Object.defineProperty(out, 'cls', { value: sc.cls, enumerable: true, configurable: true, writable: true });   // MW.1147: what "group by classification system" needs (classify-schedule.js)
+  return out;
 }
 
 /** The office standard for schedule layouts (BK.149): the Default Policies add-on's four policies, read in one place for every app (defaults-hook.js). */
@@ -137,7 +149,7 @@ export function saveSetupsOp(setups) {
 const norm = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
 // words people use for the same thing: the first that an element carries is read, and the answer says which
 export const ALIASES = { ironmongery: ['ironmongery', 'ironmongeryset', 'hardware', 'hardwareset', 'doorhardware'], firerating: ['firerating', 'fireresistance', 'fireresistancerating'] };
-export function propReader(w) {
+export function propReader(w, typedWords = {}) {
   let typeOf = null;
   const typeSets = (id) => {
     if (!typeOf) {
@@ -160,7 +172,10 @@ export function propReader(w) {
     }
     return cache.get(id);
   };
+  let typed = null;
   return (id, name) => {
+    // MW.809: a value the element's type works out comes first under its own name (a property of that name never hides it)
+    if (!String(name).includes('.')) { typed ||= typeValueReader(w, { words: typedWords }); const v = typed(id, name); if (v) return v; }
     // MW.623: the Load-bearing column reads the tick as the model shows it now (the element's own, its type's default, or the file's)
     if (norm(name) === 'loadbearing') {
       const r = loadBearingOf(w, id);
@@ -173,28 +188,40 @@ export function propReader(w) {
   };
 }
 /** The table with one more column per property, read from each row's elements (one value they share, `varies` when they differ). */
-export function withProps(table, props, w, { yes = 'Yes', no = 'No', varies = '…' } = {}) {
+export function withProps(table, props, w, { yes = 'Yes', no = 'No', varies = '…', units = 'mm', words = {} } = {}) {
   if (!props || !props.length || !w) return { table, empty: [], read: {} };
-  const read = propReader(w), empty = [], from = {};
-  const show = (r) => (r.type === 'IFCBOOLEAN' || typeof r.value === 'boolean' ? (r.value === true || r.value === 'T' || r.value === '.T.' ? yes : no) : typeof r.value === 'number' ? String(Number(r.value.toPrecision(12))) : String(r.value));
+  const cellWords = { ...words, yes, no }, read = propReader(w, cellWords), empty = [], from = {}, fmt = fmtOf(units);
+  const show = (r) => (r.calc && r.calc.n !== null && typeof fmt[r.calc.kind] === 'function' ? fmt[r.calc.kind](r.calc.n) : r.calc && r.calc.n !== null && r.calc.type?.k !== 'bool' ? String(Number(r.calc.n.toPrecision(12))) : r.calc ? r.calc.text : r.type === 'IFCBOOLEAN' || typeof r.value === 'boolean' ? (r.value === true || r.value === 'T' || r.value === '.T.' ? yes : no) : typeof r.value === 'number' ? String(Number(r.value.toPrecision(12))) : String(r.value));
   const used = new Set(table.cols.map((c) => c.id));
   const add = props.map((p) => {
     let id = 'prop-' + slug(p.name); while (used.has(id)) id += '-x'; used.add(id);
     const label = p.label || p.name;
-    let any = false;
+    let any = false, typed = null, mixed = false;   // MW.809: a column of type values only, all of one kind, stays a number a later formula can use
+    const nums = [];
     const cells = table.ids.map((list) => {
       const vs = new Set();
-      for (const el of list) { const r = read(el, p.name); if (r) { vs.add(show(r)); from[label] = from[label] || r.from; } else vs.add(''); }
+      let n = null;
+      for (const el of list) {
+        const r = read(el, p.name);
+        if (r) {
+          vs.add(show(r)); from[label] = from[label] || r.from;
+          const c = r.calc;
+          if (c && c.n !== null && c.type?.k === 'num' && (!typed || (typed.kind === c.kind && typed.type.p === c.type.p))) { typed ||= { kind: c.kind, type: c.type }; n = c.n; } else mixed = true;
+        } else vs.add('');
+      }
+      if (vs.size > 1) mixed = true;
+      nums.push(vs.size === 1 && !mixed ? n : null);
       const v = vs.size === 1 ? [...vs][0] : vs.size ? varies : '';
       if (v !== '') any = true;
       return v;
     });
     if (!any) empty.push(label);
-    return { col: { id, kind: 'text', prop: p.name }, label, cells };
+    const num = typed && !mixed;
+    return { col: num ? { id, kind: typed.kind, prop: p.name, formula: label, type: typed.type } : { id, kind: 'text', prop: p.name }, label, cells, nums: num ? nums : null };
   });
   return {
     table: { ...table, head: [...table.head, ...add.map((a) => a.label)], cols: [...table.cols, ...add.map((a) => a.col)], rows: table.rows.map((r, i) => [...r, ...add.map((a) => a.cells[i])]),
-      vals: (table.vals || table.rows.map(() => [])).map((v) => [...v, ...add.map(() => null)]), cellIds: table.cellIds ? table.cellIds.map((c) => (c ? [...c, ...add.map(() => null)] : c)) : null,
+      vals: (table.vals || table.rows.map(() => [])).map((v, i) => [...v, ...add.map((a) => (a.nums ? a.nums[i] : null))]), cellIds: table.cellIds ? table.cellIds.map((c) => (c ? [...c, ...add.map(() => null)] : c)) : null,
       total: table.total ? table.total.slice() : null },
     empty, read: from,
   };
@@ -228,6 +255,12 @@ export function convertOf(units) {
   return out;
 }
 export function layOut(table, layout, { units, t, project = '', standard = officeStandard(), info = {} } = {}) {
+  // MW.1147: a set-up or a panel that groups by a classification system ('cls:<system id>'): the table gets that system's code column and its split rows here
+  // (when the caller has not done it already); a system the project no longer has falls back to the layout without that grouping, as "as set"
+  if (typeof layout?.groupBy === 'string' && layout.groupBy.startsWith(CLS_PREFIX)) {
+    const g = classGrouped(table, layout, t);
+    table = g.table; layout = g.layout;
+  }
   const s = withStandard(layout || {}, standard, table);
   const laid = applyLayout(table, s.layout, { fmt: fmtOf(units), words: { total: t('model.sch.total'), subtotal: t('sched.subtotal'), none: t('sched.novalue') }, vars: { ...Object.fromEntries(Object.entries(info).map(([k, v]) => ['@' + k, v])), schedule: table.title, project } });
   return { laid, from: s.from, layout: s.layout };

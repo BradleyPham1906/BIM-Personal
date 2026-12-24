@@ -130,7 +130,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/index.html                      the page; the order every css/js file is joined in
     src/css/shell/                      top bar, command palette, left shell, page base
     src/css/panels/                     layers, presentation, properties and Analyze panels
-    src/css/workspace/                  components, engine chrome, responsive (phone/tablet)
+    src/css/workspace/                  components, engine chrome, responsive (phone/tablet), presentation polish (polish.css, loaded last)
     src/css/sheets/                     layouts, pages, present mode
     src/css/site-analysis/              Analyze workspace and its boards
     src/js/shell/shell.js               top bar, command palette, project tabs, boot

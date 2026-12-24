@@ -1,0 +1,81 @@
+/* __acad3dUX1: presentation polish across desktop, tablet and phone. Styles only: no behaviour, data or
+   calculation changes. Joined last, so it adds to the rules above instead of editing them, and each
+   numbered block can be taken out on its own. */
+
+/* 1. A visible keyboard focus ring wherever a control has none of its own. :where() keeps its weight at
+   zero, so any component's own focus style still wins; a mouse click or a tap never shows it. */
+:where(button,a[href],summary,select,input,textarea,[role="button"],[role="tab"],[role="menuitem"],[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid #4ea1ff;outline-offset:2px}
+:where(canvas,iframe):focus-visible{outline:none}
+body.light-theme :where(button,a[href],summary,select,input,textarea,[role="button"],[role="tab"],[role="menuitem"],[tabindex]:not([tabindex="-1"])):focus-visible{outline-color:#1f5fcf}
+
+/* 2. Respect the system's "reduce motion" setting: panels and drawers still open, without sliding */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* 3. A tap shows it landed. The page turns off the browser's tap flash, and a finger has no hover, so the
+   chrome's buttons now light up while pressed. */
+.acad-qbtn:active,.acad-doctab:active,.a3d-rib-tab:active,.a3d-rib-tool:active:not([aria-disabled="true"]),.a3d-vt:active,
+#a3d-rail .a3d-railbtn:active,#a3d-rail .a3d-paneltoggle:active,.a3d-stbtn:active,.a3d-lpwbtn:active,.a3d-panelcollapse:active,
+#acad-start .hm-nav:active,#acad-start .hm-qa:active,#acad-start .hm-wscard:active,#acad-start .hm-flowcard:active,#acad-start .st-card:active,#acad-start .hm-pbtn:active,#acad-start .hm-prow:active{background:rgba(78,161,255,.22)}
+
+/* 4. The Home and Start pages: their buttons answer the pointer as the cards already do */
+#acad-start .hm-go,#acad-start .st-left button{transition:background-color .12s,border-color .12s,color .12s}
+#acad-start .hm-go:hover,#acad-start .st-left button:not(.st-sec):hover{background:#3b7bf0}
+#acad-start .hm-go:active,#acad-start .st-left button:not(.st-sec):active{background:#2559c4}
+#acad-start .hm-pbtn:hover,#acad-start .hm-add button:hover,#acad-start .hm-sort button:hover,#acad-start .st-left button.st-sec:hover{border-color:#4ea1ff;color:#fff}
+#acad-start .hm-h button:hover{color:#fff}
+#acad-start .hm-flowcard:focus-visible,#acad-start .st-card:focus-visible,#acad-start .hm-pbtn:focus-visible{border-color:#2f6fd6}
+#acad-start button[disabled],#acad-start button[aria-disabled="true"]{opacity:.5;cursor:default}
+body.light-theme #acad-start .hm-pbtn:hover,body.light-theme #acad-start .hm-add button:hover,body.light-theme #acad-start .hm-sort button:hover,body.light-theme #acad-start .hm-h button:hover{color:#10161e}
+
+/* 5. The "read-only here" and "new version ready" notices sit under the toolbars. They were placed at a
+   fixed 52px and 96px from the top, which since the ribbon (V318) is over its tabs and tools. */
+#a3d-ro-bar{top:calc(var(--a3d-top-h,52px) + 8px + env(safe-area-inset-top,0px))}
+#a3d-sw-bar{top:calc(var(--a3d-top-h,52px) + 52px + env(safe-area-inset-top,0px))}
+
+/* 6. Finger-sized chrome on touch screens (tablets and phones). The top bar's buttons were 25 x 24px and its
+   project tabs 21px tall, the ribbon's small tools 18px: hard to hit with a finger. A mouse sees no change.
+   --a3d-top-h grows with them, so every surface placed under the bar moves down with it. */
+@media (pointer:coarse){
+  :root{--a3d-top-h:64px}
+  #acad-qat{height:34px}
+  .acad-qbtn{width:36px;height:32px}
+  .acad-qbtn.acad-qtxt{padding:0 10px}
+  #acad-doctabs{height:30px}
+  .acad-doctab{height:27px;font-size:12px}
+  .acad-doctab .dt-x{width:24px;height:24px;line-height:24px}
+  body.a3d-ribbon{--a3d-rib-h:156px;--a3d-top-h:calc(64px + var(--a3d-rib-h))}
+  .a3d-rib{font-size:12px}
+  .a3d-rib-tabs{height:30px}
+  .a3d-rib-tab{height:28px;padding:0 14px}
+  .a3d-rib-stack .a3d-rib-tool{height:25px}
+  .a3d-rib-info .a3d-rib-tool{height:28px}
+  .a3d-vtabs{height:28px;flex-basis:28px}
+  .a3d-vt{padding:0 14px}
+}
+/* a phone, or a short landscape window: still bigger than before, with less height given up */
+@media (pointer:coarse) and (max-width:720px),(pointer:coarse) and (max-height:500px){
+  :root{--a3d-top-h:58px}
+  #acad-qat{height:30px}
+  .acad-qbtn{height:28px}
+  #acad-doctabs{height:28px}
+  .acad-doctab{height:25px}
+  body.a3d-ribbon{--a3d-rib-h:136px;--a3d-top-h:calc(58px + var(--a3d-rib-h))}
+  .a3d-rib-tabs{height:26px}
+  .a3d-rib-tab{height:24px}
+  .a3d-rib-stack .a3d-rib-tool{height:21px}
+  .a3d-vtabs{height:24px;flex-basis:24px}
+}
+
+/* 7. Easier-to-read helper text in the dark theme: hints, empty states and secondary labels were a grey
+   that measured 3.4 to 4.1 : 1 on their panels, under the 4.5 : 1 that small text needs. Dimmed rows
+   (hidden layers, switched-off items) keep their dim grey on purpose. */
+body:not(.light-theme) :is(.a3d-propempty,.a3d-propnote,.a3d-tipwhere,.a3d-bsub,.a3d-bcar,.a3d-ty,.a3d-rknavh,.a3d-prow.ro .a3d-pstatic,.a3d-lycnt,.a3d-lyty,.a3d-lyempty,.a3d-asempty,.a3d-asmeta,.a3d-lvldel){color:#9aa3ad}
+body:not(.light-theme) .a3d-tipkeys{color:#8b949e}
+body:not(.light-theme) #acad-start .st-card .st-meta,body:not(.light-theme) #acad-start .st-empty{color:#979da4}
+body:not(.light-theme) .acad-doctab .dt-x{color:#9aa0a6}
+body.a3d-mode #a3d-leftpanel .a3d-projsub .a3d-pill{font-size:10px}
+
+/* 8. Drop-down lists open dark in the dark theme, instead of a bright white list over a dark app */
+body:not(.light-theme) select{color-scheme:dark}

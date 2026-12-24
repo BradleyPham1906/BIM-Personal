@@ -2040,60 +2040,116 @@ body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd{flex-wrap:wrap;row-ga
 body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wrap:wrap;flex:1 1 100%;justify-content:flex-start;}
 /* __acad3dV172g: a tab whose project has work not in a file (D2) */
 .acad-doctab .dt-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#e3a64a;margin-left:2px}
-/* __acad3dV349a: the Home page (ui/home.js) */
+/* __acad3dV349a: the Home page (ui/home.js); __acad3dV349g: arranged for managing the work */
 #acad-start.hm-page{overflow:hidden;z-index:9650}
 #acad-start .hm{display:flex;height:100%;color:#d6dae0}
 #acad-start .hm-rail{flex:0 0 200px;display:flex;flex-direction:column;gap:2px;padding:14px 10px;background:#1a1d22;border-right:1px solid #2e333a;overflow-y:auto}
-#acad-start .hm-nav{background:none;border:0;border-radius:6px;color:#c9cdd2;text-align:left;padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+#acad-start .hm-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;border-radius:6px;color:#c9cdd2;text-align:left;padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer;text-decoration:none}
 #acad-start .hm-nav:hover,#acad-start .hm-nav:focus-visible{background:#262a31;color:#fff}
 #acad-start .hm-nav.hm-on{background:#263246;color:#fff}
+#acad-start .hm-nav kbd{font:11px/1 inherit;color:#8b9096;border:1px solid #3a4049;border-radius:4px;padding:2px 5px}
 #acad-start .hm-fill{flex:1}
 #acad-start .hm-note{margin:12px 4px 2px;padding-top:12px;border-top:1px solid #2e333a;font-size:12px;line-height:1.45;color:#8b9096}
 #acad-start .hm-main{flex:1;overflow-y:auto;padding:24px 32px 40px}
-#acad-start .hm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+#acad-start .hm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
 #acad-start .hm-top h1{margin:0 0 2px;font-size:26px;color:#fff}
 #acad-start .hm-date{font-size:13px;color:#8b9096}
-#acad-start .hm-go{background:#2f6fed;color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+/* the action bar: the main start, then the others, all one row that wraps */
+#acad-start .hm-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+#acad-start .hm-go{background:#2f6fed;color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acad-start .hm-qa{display:inline-flex;align-items:center;gap:8px;background:#252931;border:1px solid #363b44;border-radius:7px;color:#e6eaf0;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+#acad-start .hm-qa b{font-size:16px;line-height:1;color:#6f9cf5;font-weight:400}
+#acad-start .hm-qa:hover,#acad-start .hm-wscard:hover,#acad-start .hm-qa:focus-visible,#acad-start .hm-wscard:focus-visible{border-color:#2f6fed}
 #acad-start .hm-cols{display:flex;gap:24px;align-items:flex-start}
 #acad-start .hm-left{flex:1;min-width:0}
-#acad-start .hm-sec{margin-bottom:18px}
-#acad-start .hm-h{margin:0 0 10px;font-size:14px}
-#acad-start .hm-h button{display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:#e6eaf0;font:inherit;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer}
+#acad-start .hm-sec{margin-bottom:20px}
+#acad-start .hm-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px}
+#acad-start .hm-h button{display:flex;flex:1;justify-content:space-between;align-items:center;background:none;border:0;color:#e6eaf0;font:inherit;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer;order:1}
 #acad-start .hm-h i{font-style:normal;color:#8b9096}
+#acad-start .hm-count{font-size:11.5px;font-weight:600;color:#aeb3ba;background:#1d2128;border:1px solid #3a4049;border-radius:10px;padding:1px 8px;order:2}
 #acad-start .hm-folded .hm-body{display:none}
-#acad-start .hm-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-#acad-start .hm-qa{display:flex;flex-direction:column;align-items:center;gap:8px;background:#252931;border:1px solid #363b44;border-radius:8px;color:#fff;padding:20px 10px;font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-#acad-start .hm-qa b{font-size:26px;line-height:1;color:#6f9cf5;font-weight:400}
-#acad-start .hm-qa:hover,#acad-start .hm-wscard:hover,#acad-start .hm-qa:focus-visible,#acad-start .hm-wscard:focus-visible{border-color:#2f6fed}
-#acad-start .hm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-#acad-start .hm-wscard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:14px;font:inherit;cursor:pointer;min-height:150px}
+#acad-start .hm-tag{margin-left:8px;font-size:11px;font-weight:600;color:#9cc0ff;background:#1f2b40;border-radius:4px;padding:1px 6px;vertical-align:1px}
+#acad-start .hm-warn{color:#f0b75a!important}
+/* the projects: a find box, a sort, one row each with its state and its own buttons */
+#acad-start .hm-ptools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+#acad-start .hm-find{flex:1;min-width:0;background:#1d2128;border:1px solid #3a4049;border-radius:6px;color:#e6eaf0;padding:8px 10px;font:inherit;font-size:13px}
+#acad-start .hm-find:focus{outline:none;border-color:#2f6fed}
+#acad-start .hm-sort{display:inline-flex;border:1px solid #3a4049;border-radius:6px;overflow:hidden}
+#acad-start .hm-sort button{background:none;border:0;color:#aeb3ba;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+#acad-start .hm-sort button[aria-pressed="true"]{background:#263246;color:#fff}
+#acad-start .hm-plist{list-style:none;margin:0;padding:0;border:1px solid #363b44;border-radius:8px;overflow:hidden;max-height:min(46vh,430px);overflow-y:auto}
+#acad-start .hm-prow{display:flex;align-items:center;gap:10px;padding:0 10px 0 0;background:#252931;border-top:1px solid #30353d}
+#acad-start .hm-prow:first-child{border-top:0}
+#acad-start .hm-prow[hidden],#acad-start .hm-nomatch[hidden]{display:none}
+#acad-start .hm-prow.hm-active{box-shadow:inset 3px 0 0 #2f6fed}
+#acad-start .hm-pmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;background:none;border:0;color:inherit;padding:10px 12px;font:inherit;cursor:pointer}
+#acad-start .hm-pn{font-size:13.5px;font-weight:650;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acad-start .hm-pm{font-size:12px;color:#979da4}
+#acad-start .hm-pact{display:flex;gap:6px;flex:0 0 auto}
+#acad-start .hm-pbtn{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45;border-radius:6px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+#acad-start .hm-pdel:hover{border-color:#e06c6c!important;color:#ffb4b4!important}
+#acad-start .hm-prow:hover{background:#2a2e36}
+#acad-start .hm-ptail{display:flex;justify-content:flex-end;margin-top:8px}
+#acad-start .hm-nomatch,#acad-start .hm-empty{font-size:12.5px;color:#979da4;margin:10px 2px 0}
+/* the workspaces, compact */
+#acad-start .hm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+#acad-start .hm-wscard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:11px 12px;font:inherit;cursor:pointer}
 #acad-start .hm-wscard.hm-cur{border-left:3px solid #2f6fed}
-#acad-start .hm-wsn{display:inline-flex;width:24px;height:24px;border:1px solid #6f9cf5;border-radius:50%;align-items:center;justify-content:center;font-size:12px;color:#6f9cf5}
-#acad-start .hm-wst{font-size:15px;font-weight:700;color:#fff}
-#acad-start .hm-wsd{font-size:12.5px;line-height:1.45;color:#aeb3ba;flex:1}
-#acad-start .hm-chips{display:flex;flex-wrap:wrap;gap:6px}
-#acad-start .hm-chip{font-size:11.5px;padding:2px 7px;border-radius:4px;background:#1d2128;border:1px solid #3a4049;color:#c9cdd2}
-#acad-start .hm-help{display:flex;flex-wrap:wrap;gap:10px}
-#acad-start .hm-help button,#acad-start .hm-help a,#acad-start .hm-proj button{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45;border-radius:6px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none}
-#acad-start .hm-proj{flex:0 0 260px;background:#252931;border:1px solid #363b44;border-radius:8px;padding:14px}
-#acad-start .hm-h2{margin:0 0 8px;font-size:14px;color:#fff}
-#acad-start .hm-pname{font-weight:700;color:#fff;margin-bottom:8px;word-break:break-word}
-#acad-start .hm-proj dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 12px;font-size:12.5px}
+#acad-start .hm-wshd{display:flex;align-items:center;gap:8px}
+#acad-start .hm-wsn{display:inline-flex;flex:0 0 auto;width:20px;height:20px;border:1px solid #6f9cf5;border-radius:50%;align-items:center;justify-content:center;font-size:11px;color:#6f9cf5}
+#acad-start .hm-wst{font-size:14px;font-weight:700;color:#fff}
+#acad-start .hm-wsd{font-size:12.5px;line-height:1.4;color:#aeb3ba;flex:1}
+#acad-start .hm-chips{display:flex;flex-wrap:wrap;gap:5px}
+#acad-start .hm-chip{font-size:11px;padding:1px 6px;border-radius:4px;background:#1d2128;border:1px solid #3a4049;color:#c9cdd2}
+/* this project: beside the list on a wide screen, under it on a narrow one */
+#acad-start .hm-proj{flex:0 0 320px;position:sticky;top:0;background:#252931;border:1px solid #363b44;border-radius:8px;padding:14px;box-sizing:border-box}
+#acad-start .hm-h2{margin:0 0 4px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#8b9096}
+#acad-start .hm-pname{font-size:16px;font-weight:700;color:#fff;margin-bottom:8px;word-break:break-word}
+#acad-start .hm-proj dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 10px;font-size:12.5px}
 #acad-start .hm-proj dt{color:#8b9096}
 #acad-start .hm-proj dd{margin:0;text-align:right;color:#e6eaf0}
-#acad-start .hm-none{font-size:12.5px;color:#aeb3ba;margin:0}
+#acad-start .hm-save{width:100%;margin-bottom:10px;border-color:#8a6a2f!important}
+#acad-start .hm-timer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;margin-bottom:12px;border-top:1px solid #343943;border-bottom:1px solid #343943;font-size:12.5px}
+#acad-start .hm-timer span{display:flex;gap:6px;align-items:center}
+#acad-start .hm-run{font-style:normal;color:#7fd18b}
+#acad-start .hm-proj .hm-sec{margin-bottom:12px}
+#acad-start .hm-next{list-style:none;margin:0 0 8px;padding:0}
+#acad-start .hm-nx{display:flex;align-items:flex-start;gap:8px;padding:5px 0}
+#acad-start .hm-nx input{margin:3px 0 0;accent-color:#2f6fed;cursor:pointer}
+#acad-start .hm-evdot{flex:0 0 auto;width:8px;height:8px;margin:5px 3px 0;border-radius:50%;background:#6f9cf5}
+#acad-start .hm-nxt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:0;color:#e6eaf0;font:inherit;font-size:13px;cursor:pointer}
+#acad-start .hm-nxt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acad-start .hm-nxt small{font-size:11.5px;color:#979da4}
+#acad-start .hm-late .hm-nxt small{color:#f0b75a}
+#acad-start .hm-more{background:none;border:0;padding:0 0 8px;color:#7fb0ff;font:inherit;font-size:12px;cursor:pointer}
+#acad-start .hm-add{display:flex;gap:6px}
+#acad-start .hm-add input{min-width:0;background:#1d2128;border:1px solid #3a4049;border-radius:6px;color:#e6eaf0;padding:6px 8px;font:inherit;font-size:12.5px}
+#acad-start .hm-add input[name="title"]{flex:1}
+#acad-start .hm-add input[name="due"]{flex:0 0 128px;color-scheme:dark}
+#acad-start .hm-add button{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45;border-radius:6px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+#acad-start .hm-none{font-size:12.5px;color:#aeb3ba;margin:0 0 8px}
 body.light-theme #acad-start .hm{color:#2a2f36}
 body.light-theme #acad-start .hm-rail{background:#eef0f3;border-color:#d5d9de}
 body.light-theme #acad-start .hm-nav{color:#2a2f36}
 body.light-theme #acad-start .hm-nav.hm-on,body.light-theme #acad-start .hm-nav:hover{background:#dde6f7;color:#10161e}
-body.light-theme #acad-start .hm-top h1,body.light-theme #acad-start .hm-h button,body.light-theme #acad-start .hm-wst,body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-h2,body.light-theme #acad-start .hm-pname,body.light-theme #acad-start .hm-proj dd{color:#10161e}
-body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-proj{background:#fff;border-color:#d5d9de;color:#2a2f36}
-body.light-theme #acad-start .hm-wsd,body.light-theme #acad-start .hm-none{color:#4a5059}
-body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-help button,body.light-theme #acad-start .hm-help a,body.light-theme #acad-start .hm-proj button{background:#f3f5f8;border-color:#cfd4da;color:#2a2f36}
-@media(max-width:900px){#acad-start .hm-cols{flex-direction:column}#acad-start .hm-proj{flex:none;width:100%;box-sizing:border-box}}
+body.light-theme #acad-start .hm-top h1,body.light-theme #acad-start .hm-h button,body.light-theme #acad-start .hm-wst,body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-pname,body.light-theme #acad-start .hm-proj dd,body.light-theme #acad-start .hm-pn,body.light-theme #acad-start .hm-nxt{color:#10161e}
+body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-proj,body.light-theme #acad-start .hm-prow{background:#fff;border-color:#d5d9de;color:#2a2f36}
+body.light-theme #acad-start .hm-prow:hover{background:#f5f7fa}
+body.light-theme #acad-start .hm-plist,body.light-theme #acad-start .hm-prow,body.light-theme #acad-start .hm-timer{border-color:#d5d9de}
+body.light-theme #acad-start .hm-wsd,body.light-theme #acad-start .hm-none,body.light-theme #acad-start .hm-pm,body.light-theme #acad-start .hm-nxt small,body.light-theme #acad-start .hm-nomatch,body.light-theme #acad-start .hm-empty{color:#4a5059}
+body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-pbtn,body.light-theme #acad-start .hm-add button,body.light-theme #acad-start .hm-count,body.light-theme #acad-start .hm-find,body.light-theme #acad-start .hm-add input{background:#f3f5f8;border-color:#cfd4da;color:#2a2f36}
+body.light-theme #acad-start .hm-add input[name="due"]{color-scheme:light}
+body.light-theme #acad-start .hm-sort{border-color:#cfd4da}
+body.light-theme #acad-start .hm-sort button{color:#4a5059}
+body.light-theme #acad-start .hm-sort button[aria-pressed="true"],body.light-theme #acad-start .hm-tag{background:#dde6f7;color:#10161e}
+body.light-theme #acad-start .hm-warn,body.light-theme #acad-start .hm-late .hm-nxt small{color:#9a5b00!important}
+@media(max-width:1100px){#acad-start .hm-proj{flex-basis:280px}}
+@media(max-width:900px){#acad-start .hm-cols{flex-direction:column}#acad-start .hm-proj{flex:none;width:100%;position:static}}
 @media(max-width:640px){#acad-start .hm{flex-direction:column}#acad-start .hm-rail{flex:none;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid #2e333a}
-  #acad-start .hm-fill,#acad-start .hm-note{display:none}#acad-start .hm-nav{white-space:nowrap}
-  #acad-start .hm-main{padding:16px}#acad-start .hm-top{flex-direction:column}#acad-start .hm-quick{grid-template-columns:1fr}}
+  #acad-start .hm-fill,#acad-start .hm-note,#acad-start .hm-nav kbd{display:none}#acad-start .hm-nav{white-space:nowrap}
+  #acad-start .hm-main{padding:16px}#acad-start .hm-top{flex-direction:column}
+  #acad-start .hm-go{flex:1 1 100%}#acad-start .hm-qa{flex:1 1 calc(50% - 4px);justify-content:center;padding:10px 8px}
+  #acad-start .hm-plist{max-height:none}#acad-start .hm-pact .hm-pbtn{padding:8px 11px}}
 /* __acad3dV349f: the file toolbar's words (Home, Export, Find a tool) */
 .acad-qbtn.acad-qtxt{width:auto;padding:0 8px;font:12px/1 Inter,system-ui,"Segoe UI",sans-serif;white-space:nowrap}
 .acad-qbtn.acad-qtxt:hover{background:#30353b;color:#fff}
@@ -2452,6 +2508,87 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
 .a3d-sbr-vs{display:flex;flex-direction:column;gap:3px;border-top:1px solid #3a414a;margin-top:3px;padding-top:4px}
 .a3d-sbr-vs label{display:flex;align-items:center;gap:5px;font:12px Inter,system-ui,sans-serif;color:#c9d1d9}
 .a3d-sbr-vs input{width:64px;background:#15181c;color:#dfe4ea;border:1px solid #3a414a;border-radius:4px;padding:2px 4px}
+/* __acad3dUX1: presentation polish across desktop, tablet and phone. Styles only: no behaviour, data or
+   calculation changes. Joined last, so it adds to the rules above instead of editing them, and each
+   numbered block can be taken out on its own. */
+
+/* 1. A visible keyboard focus ring wherever a control has none of its own. :where() keeps its weight at
+   zero, so any component's own focus style still wins; a mouse click or a tap never shows it. */
+:where(button,a[href],summary,select,input,textarea,[role="button"],[role="tab"],[role="menuitem"],[tabindex]:not([tabindex="-1"])):focus-visible{outline:2px solid #4ea1ff;outline-offset:2px}
+:where(canvas,iframe):focus-visible{outline:none}
+body.light-theme :where(button,a[href],summary,select,input,textarea,[role="button"],[role="tab"],[role="menuitem"],[tabindex]:not([tabindex="-1"])):focus-visible{outline-color:#1f5fcf}
+
+/* 2. Respect the system's "reduce motion" setting: panels and drawers still open, without sliding */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
+/* 3. A tap shows it landed. The page turns off the browser's tap flash, and a finger has no hover, so the
+   chrome's buttons now light up while pressed. */
+.acad-qbtn:active,.acad-doctab:active,.a3d-rib-tab:active,.a3d-rib-tool:active:not([aria-disabled="true"]),.a3d-vt:active,
+#a3d-rail .a3d-railbtn:active,#a3d-rail .a3d-paneltoggle:active,.a3d-stbtn:active,.a3d-lpwbtn:active,.a3d-panelcollapse:active,
+#acad-start .hm-nav:active,#acad-start .hm-qa:active,#acad-start .hm-wscard:active,#acad-start .hm-flowcard:active,#acad-start .st-card:active,#acad-start .hm-pbtn:active,#acad-start .hm-prow:active{background:rgba(78,161,255,.22)}
+
+/* 4. The Home and Start pages: their buttons answer the pointer as the cards already do */
+#acad-start .hm-go,#acad-start .st-left button{transition:background-color .12s,border-color .12s,color .12s}
+#acad-start .hm-go:hover,#acad-start .st-left button:not(.st-sec):hover{background:#3b7bf0}
+#acad-start .hm-go:active,#acad-start .st-left button:not(.st-sec):active{background:#2559c4}
+#acad-start .hm-pbtn:hover,#acad-start .hm-add button:hover,#acad-start .hm-sort button:hover,#acad-start .st-left button.st-sec:hover{border-color:#4ea1ff;color:#fff}
+#acad-start .hm-h button:hover{color:#fff}
+#acad-start .hm-flowcard:focus-visible,#acad-start .st-card:focus-visible,#acad-start .hm-pbtn:focus-visible{border-color:#2f6fd6}
+#acad-start button[disabled],#acad-start button[aria-disabled="true"]{opacity:.5;cursor:default}
+body.light-theme #acad-start .hm-pbtn:hover,body.light-theme #acad-start .hm-add button:hover,body.light-theme #acad-start .hm-sort button:hover,body.light-theme #acad-start .hm-h button:hover{color:#10161e}
+
+/* 5. The "read-only here" and "new version ready" notices sit under the toolbars. They were placed at a
+   fixed 52px and 96px from the top, which since the ribbon (V318) is over its tabs and tools. */
+#a3d-ro-bar{top:calc(var(--a3d-top-h,52px) + 8px + env(safe-area-inset-top,0px))}
+#a3d-sw-bar{top:calc(var(--a3d-top-h,52px) + 52px + env(safe-area-inset-top,0px))}
+
+/* 6. Finger-sized chrome on touch screens (tablets and phones). The top bar's buttons were 25 x 24px and its
+   project tabs 21px tall, the ribbon's small tools 18px: hard to hit with a finger. A mouse sees no change.
+   --a3d-top-h grows with them, so every surface placed under the bar moves down with it. */
+@media (pointer:coarse){
+  :root{--a3d-top-h:64px}
+  #acad-qat{height:34px}
+  .acad-qbtn{width:36px;height:32px}
+  .acad-qbtn.acad-qtxt{padding:0 10px}
+  #acad-doctabs{height:30px}
+  .acad-doctab{height:27px;font-size:12px}
+  .acad-doctab .dt-x{width:24px;height:24px;line-height:24px}
+  body.a3d-ribbon{--a3d-rib-h:156px;--a3d-top-h:calc(64px + var(--a3d-rib-h))}
+  .a3d-rib{font-size:12px}
+  .a3d-rib-tabs{height:30px}
+  .a3d-rib-tab{height:28px;padding:0 14px}
+  .a3d-rib-stack .a3d-rib-tool{height:25px}
+  .a3d-rib-info .a3d-rib-tool{height:28px}
+  .a3d-vtabs{height:28px;flex-basis:28px}
+  .a3d-vt{padding:0 14px}
+}
+/* a phone, or a short landscape window: still bigger than before, with less height given up */
+@media (pointer:coarse) and (max-width:720px),(pointer:coarse) and (max-height:500px){
+  :root{--a3d-top-h:58px}
+  #acad-qat{height:30px}
+  .acad-qbtn{height:28px}
+  #acad-doctabs{height:28px}
+  .acad-doctab{height:25px}
+  body.a3d-ribbon{--a3d-rib-h:136px;--a3d-top-h:calc(58px + var(--a3d-rib-h))}
+  .a3d-rib-tabs{height:26px}
+  .a3d-rib-tab{height:24px}
+  .a3d-rib-stack .a3d-rib-tool{height:21px}
+  .a3d-vtabs{height:24px;flex-basis:24px}
+}
+
+/* 7. Easier-to-read helper text in the dark theme: hints, empty states and secondary labels were a grey
+   that measured 3.4 to 4.1 : 1 on their panels, under the 4.5 : 1 that small text needs. Dimmed rows
+   (hidden layers, switched-off items) keep their dim grey on purpose. */
+body:not(.light-theme) :is(.a3d-propempty,.a3d-propnote,.a3d-tipwhere,.a3d-bsub,.a3d-bcar,.a3d-ty,.a3d-rknavh,.a3d-prow.ro .a3d-pstatic,.a3d-lycnt,.a3d-lyty,.a3d-lyempty,.a3d-asempty,.a3d-asmeta,.a3d-lvldel){color:#9aa3ad}
+body:not(.light-theme) .a3d-tipkeys{color:#8b949e}
+body:not(.light-theme) #acad-start .st-card .st-meta,body:not(.light-theme) #acad-start .st-empty{color:#979da4}
+body:not(.light-theme) .acad-doctab .dt-x{color:#9aa0a6}
+body.a3d-mode #a3d-leftpanel .a3d-projsub .a3d-pill{font-size:10px}
+
+/* 8. Drop-down lists open dark in the dark theme, instead of a bright white list over a dark app */
+body:not(.light-theme) select{color-scheme:dark}
 </style>
 </head>
 <body>
@@ -2940,7 +3077,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
       var actId=api?api.active():null,actDoc=null;
       for(i=0;i<list.length;i++)if(list[i].id===actId)actDoc=list[i];
       try{
-        s.innerHTML=window.__a3dHome.page(cards,actDoc); s.classList.add('hm-page');
+        s.innerHTML=window.__a3dHome.page(cards,actDoc,ordered); s.classList.add('hm-page');   /* __acad3dV349g: the list too, for its rows */
         /* the page covers everything under the project tabs, the ribbon too, as a home screen does */
         var dtb=document.getElementById('acad-doctabs'); if(dtb) s.style.top=Math.round(dtb.getBoundingClientRect().bottom)+'px';
         return;
@@ -2956,6 +3093,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
       (cards||'<div class="st-empty">No projects yet</div>')+
       '</div></div></div></div>';
   }
+  window.__a3dHomeRebuild=function(){ if(startShown()) buildStart(); };   /* __acad3dV349g: Home redraws after a task is added */
   function showStart(){ buildStart(); document.getElementById('acad-start').classList.add('show'); document.body.classList.add('acad-startpage'); renderDocTabs(); }
   function hideStart(){
     var api=docsApi();
@@ -3024,7 +3162,7 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
     }
     else if(a==='del'){
       var card=st.closest('.st-card'), nmEl=card?card.querySelector('.st-name'):null;
-      var nm=nmEl?nmEl.textContent:'this project';
+      var nm=st.getAttribute('data-name')||(nmEl?nmEl.textContent:'this project');   /* __acad3dV349g: Home's rows carry the name */
       if(window.confirm('Delete "'+nm+'" from this browser? This cannot be undone.')) docAct('remove',id);
     }
     else if(a==='doc'&&docAct('activate',id)) hideStart();
@@ -45040,8 +45178,8 @@ function bimToeClassLists(){
    project's building into the app's model (bim/bim-model.js). DESIGN, the second building editor that first loaded it
    (V308), is gone: the building is edited in the BIM mode (docs/research/plan-building-handover.md). */
 
-var BIM_CRAFT={rev:'25b16b4a',dir:'bimcraft/25b16b4a/',file:'bim-craft.min.js',global:'BIMCRAFT',
-  sri:'sha256-Rs0odPbGUydXBXNj1frDgo8mq5eQvQJZ6nI8DdQIAc8=',snapMm:600,
+var BIM_CRAFT={rev:'e3a300e0',dir:'bimcraft/e3a300e0/',file:'bim-craft.min.js',global:'BIMCRAFT',
+  sri:'sha256-oh4p7nnLpaDuT7qmYcCvEO3CFa2t4w8+1aI6LtnMve4=',snapMm:600,
   manifold:'assets/vendor/manifold-3d/3.5.4/manifold.js'};
 var A3D_BCC={C:null,M:null,load:null,st:''};
 
@@ -71716,6 +71854,13 @@ function bimPfmMetrics(noi, cost, cap) {
   function bimDocsRemove(id){
     var ent=bimDocEntry(id);
     if(!ent)return false;
+    /* __acad3dV349h: an app's document listed as a project goes off the list only; what is stored under it stays */
+    if(!bimStoreIsProject(id)){
+      A3D_DOCS.docs=A3D_DOCS.docs.filter(function(e){return e.id!==id;});
+      bimDocsSave();bimDocsNotify('remove',id);
+      a3dToast('Taken off the list: it was an app\'s stored work, not a project, and is kept');
+      return true;
+    }
     if(A3D_DOCS.open.indexOf(id)>=0){a3dToast('Close "'+bimDocName(id)+'" before deleting it');return false;}
     if(id===A3D_DOCS.active){a3dToast('Open another project before deleting "'+bimDocName(id)+'"');return false;}
     /* __acad3dV172f: kept in the database, it goes from there; not while another tab has it open (D7) */
@@ -71742,6 +71887,39 @@ function bimPfmMetrics(noi, cost, cap) {
     bimDocsNotify('remove',id);
     a3dToast('Deleted "'+(ent.name||'Untitled project')+'"');
     return true;
+  }
+  /* __acad3dV349h: Clear empty projects (the owner, 2026-12-14, on a list full of empty "Recovered project" cards). Only
+     closed projects listed with no objects are looked at, and each goes only when its stored record has nothing in it
+     (bimRecordEmpty: no objects, history, site, title block, boards ...). One that cannot be read, is open in another
+     tab, or has anything in it is kept. Entries that are not projects come off the list with their data kept.
+     done({removed, kept}) */
+  function bimDocsClearEmpty(done){
+    var cand=A3D_DOCS.docs.filter(function(d){return A3D_DOCS.open.indexOf(d.id)<0&&d.id!==A3D_DOCS.active&&!(d.objs|0);});
+    var gone={},kept=0,left=cand.length;
+    function fin(){
+      var n=0,k;for(k in gone)if(gone.hasOwnProperty(k))n++;
+      if(n){A3D_DOCS.docs=A3D_DOCS.docs.filter(function(e){return !gone[e.id];});for(k in gone)if(gone.hasOwnProperty(k))delete A3D_DOC_RT[k];bimDocsSave();bimDocsNotify('remove',null);}
+      a3dToast(n?('Removed '+n+' empty project'+(n===1?'':'s')+(kept?'; '+kept+' kept, as they have work in them or could not be checked':'')):(kept?'Nothing removed: those projects have work in them or could not be checked':'There are no empty projects to remove'));
+      if(done)done({removed:n,kept:kept});
+    }
+    function one(){left--;if(!left)fin();}
+    if(!cand.length){fin();return 0;}
+    if(A3D_STORE.mode!=='idb'){kept=cand.filter(function(d){return bimStoreIsProject(d.id);}).length;cand.forEach(function(d){if(!bimStoreIsProject(d.id))gone[d.id]=1;});fin();return 0;}
+    cand.forEach(function(d){
+      var id=d.id;
+      if(!bimStoreIsProject(id)){gone[id]=1;one();return;}
+      bimTabIfFree(id,function(){
+        bimProjectRead(id,function(err,st){
+          if(err||!st||!bimRecordEmpty(st)){kept++;one();return;}
+          bimIdbDel(id,function(eD){
+            if(eD){console.warn('[BIM] An empty project could not be removed: '+id,eD);kept++;one();return;}
+            try{localStorage.removeItem(A3D_JOURNAL_PREFIX+id);}catch(eJ){console.warn('[BIM] A project\'s journal could not be removed.',eJ);}
+            gone[id]=1;one();
+          });
+        });
+      },function(){kept++;one();});
+    });
+    return cand.length;
   }
   /* ================= __acad3dV99: regenerate regions whose plane changed ================= */
   var A3D_REGEN_BUSY=false;
@@ -73806,6 +73984,12 @@ function bimPdStOrder(codes){
     return n;
   }
 
+  /* __acad3dV349h: which keys in the projects store are projects. A project's id has no "word:" in front; the other
+     keys are the store's other contents: templates (tpl:), the library and file handles (lib:), board images (img:),
+     the sister apps' documents (craft:, V345) and splat captures (splat:). Those two were missed, and each was listed
+     at every start as an empty "Recovered project" whose Delete would have removed that app's work. */
+  function bimStoreIsProject(k){return typeof k==='string'&&k.length>0&&!/^[a-z]+:/.test(k);}
+
   /* ---- one project's record: the database's, or its journal when newer ---- */
   function bimProjectRead(id,cb){
     var f=A3D_SPILL.failed[id];
@@ -73933,9 +74117,13 @@ function bimPdStOrder(codes){
   /* the index is a cache of what the database holds (V115's rule for the keys): a project the index lost is listed
      again, an entry with nothing behind it dropped -- the project on screen excepted, whose record may be its first */
   function bimStoreReconcile(keys){
-    var proj=keys.filter(function(k){return typeof k==='string'&&k.indexOf('tpl:')!==0&&k.indexOf('lib:')!==0&&k.indexOf('img:')!==0;});   /* __acad3dV174a: a board's image is not a project */
+    var proj=keys.filter(bimStoreIsProject);   /* __acad3dV174a: a board's image is not a project; __acad3dV349h: nor an app's document */
     var have={},changed=false;
     A3D_DOCS.docs=A3D_DOCS.docs.filter(function(d){
+      if(!bimStoreIsProject(d.id)){   /* __acad3dV349h: listed by mistake; off the list, its data kept */
+        console.warn('[BIM] An app document was listed as a project and is taken off the list (its data is kept): '+d.id);
+        changed=true;return false;
+      }
       if(proj.indexOf(d.id)>=0||d.id===A3D_DOCS.active||bimJournalRead(d.id)){have[d.id]=1;return true;}
       console.warn('[BIM] A project in the list has nothing stored behind it and is dropped: '+(d.name||d.id));
       changed=true;return false;
@@ -85326,12 +85514,18 @@ function bimWsMenu(anchor,model,after){
 }
 /* __acad3dV349a: the Home page, in place of V115's Start page. The owner, 2026-12-06, with a reference studio's home
    screen: "make sure u inspect every single part of their UI and i dont want u to leave out anything"; decisions D1
-   (a full home page), D3 (small plain chips naming the apps each workspace works with). The layout is the
-   reference's (a rail; a greeting; quick actions; one card per workspace; help; recent projects; this project), the
-   words and look the app's own. docs/research/research-studio-ui.md, section 4.1. The workflow items (notes, tasks,
-   timer, calendar, contacts) join in V350; until then the page shows only what works. */
+   (a full home page), D3 (small plain chips naming the apps each workspace works with). docs/research/research-studio-ui.md,
+   section 4.1.
+   __acad3dV349g: the page arranged for managing the work (the owner, 2026-12-14: "make it more intuitive and easy to
+   manage stuff"). Every part of V349a stays, in a new order: one action bar under the greeting (continue, new, open a
+   project file, open any file, find a tool), each said once; the projects first, with a search, a sort, each project's
+   state and its own Open and Delete; this project beside them, with its file state and a save, the timer, what is coming
+   up (tasks due and events; a task added or ticked off in place) and the workflow tools; the workspace cards made
+   compact; help in the rail.
+   __acad3dV349h: Clear empty projects (the owner, 2026-12-14), under the list when any closed project has nothing in it. */
 
 var BIM_HOME_FOLD_KEY='a3d-home-fold-v1';
+var BIM_HOME_SORT_KEY='a3d-home-sort-v1';
 var BIM_HOME_REPORT='https://github.com/BradleyPham1906/BIM-Personal/issues/new';
 /* a sentence on each workspace's work, in the app's words */
 var BIM_HOME_WS_TEXT={
@@ -85347,7 +85541,11 @@ var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',par
   model:'Model',detail:'Detail'};
 /* what each workflow card opens */
 var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',people:'New contact',records:'Issue a set'};
-var BIM_HOME_SECS=['quick','ws','flow','help','recent'];
+/* the sections that fold; quick and help are V349a's, kept so a state stored then still reads */
+var BIM_HOME_SECS=['quick','ws','flow','help','recent','next'];
+var BIM_HOME_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var BIM_HOME_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var A3D_HOME={q:''};
 
 /* ---- pure (tests/unit/home.test.mjs) ---- */
 function bimHomeEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -85359,6 +85557,7 @@ function bimHomeFoldParse(s){
   if(o&&typeof o==='object')for(i=0;i<BIM_HOME_SECS.length;i++)if(o[BIM_HOME_SECS[i]]===true)out[BIM_HOME_SECS[i]]=true;
   return out;
 }
+function bimHomeSortParse(s){return s==='name'?'name':'recent';}
 /* the workspace cards: every workspace but All tools, numbered, with its sentence and the work it draws on, each once */
 function bimHomeWsCards(list,cur){
   var out=[];
@@ -85377,54 +85576,147 @@ function bimHomeAppsWith(rec){
   for(k in rec.apps)if(rec.apps.hasOwnProperty(k)&&BIM_HOME_CHIP[k])out.push(BIM_HOME_CHIP[k]);
   return out;
 }
-function bimHomeSec(id,title,fold,body){
+/* days: "Wed 16 Dec" the same in every browser; a day key "YYYY-MM-DD" read as a local day */
+function bimHomeDayKey(ms){var d=new Date(ms),m=d.getMonth()+1,n=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(n<10?'0':'')+n;}
+function bimHomeKeyDate(k){return new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));}
+function bimHomeShort(d){return BIM_HOME_DAYS[d.getDay()]+' '+d.getDate()+' '+BIM_HOME_MONTHS[d.getMonth()];}
+/* whole days from today to a day key (negative: past) */
+function bimHomeDaysTo(k,now){return Math.round((bimHomeKeyDate(k)-bimHomeKeyDate(bimHomeDayKey(now)))/86400000);}
+function bimHomeWhen(k,now){
+  var n=bimHomeDaysTo(k,now);
+  if(n<0)return 'Overdue, '+bimHomeShort(bimHomeKeyDate(k));
+  return n===0?'Today':(n===1?'Tomorrow':bimHomeShort(bimHomeKeyDate(k)));
+}
+/* what is coming up: open tasks due within a week (and those overdue), events within two weeks, by day, overdue first;
+   then open tasks with no date. {items:[{kind,id,title,when,late,time}], more, open} */
+function bimHomeAgenda(w,now,max){
+  var out=[],undated=[],open=0,i,t,e,n;
+  max=max||6;
+  if(!w)return {items:[],more:0,open:0};
+  for(i=0;i<(w.tasks||[]).length;i++){
+    t=w.tasks[i];if(t.done)continue;open++;
+    if(!t.due){undated.push({kind:'tasks',id:t.id,title:t.title,when:'No date',late:false,key:'~',time:''});continue;}
+    n=bimHomeDaysTo(t.due,now);
+    if(n<=7)out.push({kind:'tasks',id:t.id,title:t.title,when:bimHomeWhen(t.due,now),late:n<0,key:t.due,time:''});
+  }
+  for(i=0;i<(w.events||[]).length;i++){
+    e=w.events[i];if(!e.day)continue;n=bimHomeDaysTo(e.day,now);
+    if(n>=0&&n<=14)out.push({kind:'events',id:e.id,title:e.title+(e.where?', '+e.where:''),when:bimHomeWhen(e.day,now),late:false,key:e.day,time:e.time||''});
+  }
+  out.sort(function(a,b){return a.key===b.key?(a.time<b.time?-1:(a.time>b.time?1:0)):(a.key<b.key?-1:1);});
+  out=out.concat(undated);
+  return {items:out.slice(0,max),more:Math.max(0,out.length-max),open:open};
+}
+/* the project rows: filtered by name, in the list's own order (open first, then last used) or by name; each with its
+   state and what can be done to it. activeId: the project being worked on. */
+function bimHomeProjRows(list,q,sort,activeId){
+  var s=String(q||'').toLowerCase().trim(),rows=[];
+  (list||[]).forEach(function(d){
+    if(!d||(s&&String(d.name||'').toLowerCase().indexOf(s)<0))return;
+    var f=d.file||{},state=d.id===activeId?'active':(d.open?'open':'closed'),note;
+    if(state==='active')note=f.text||'Kept in this browser';
+    else if(state==='open')note='Open in a tab';
+    else note=d.saved?(d.loaded?'Last open ':'Closed ')+bimHomeShort(new Date(d.saved)):'Closed';
+    rows.push({id:d.id,name:String(d.name||'Untitled project'),objs:d.objs|0,state:state,note:note,
+      warn:state==='active'&&(f.kind==='unsaved'||f.kind==='changed'),del:!d.open&&!d.loaded});
+  });
+  if(sort==='name')rows.sort(function(a,b){var x=a.name.toLowerCase(),y=b.name.toLowerCase();return x<y?-1:(x>y?1:0);});
+  return rows;
+}
+function bimHomeSec(id,title,fold,body,extra){
   var f=!!fold[id];
   return '<section class="hm-sec'+(f?' hm-folded':'')+'" data-hmsec="'+id+'"><h2 class="hm-h"><button type="button" data-home="fold" data-k="'+id+'" aria-expanded="'+(!f)+'">'+
-    bimHomeEsc(title)+'<i aria-hidden="true">'+(f?'▸':'▾')+'</i></button></h2><div class="hm-body">'+body+'</div></section>';
+    bimHomeEsc(title)+'<i aria-hidden="true">'+(f?'▸':'▾')+'</i></button>'+(extra||'')+'</h2><div class="hm-body">'+body+'</div></section>';
 }
-/* the page; c: {now: Date, fold, cards: the recent projects' HTML (shell.js), active: {name, objs, file} or null,
-   apps: names with work kept, ws: the workspace cards} */
+/* __acad3dV349h: closed projects listed with no objects, the ones Clear empty projects looks at */
+function bimHomeEmptyCount(list){var n=0;(list||[]).forEach(function(d){if(d&&!d.open&&!d.loaded&&!(d.objs|0))n++;});return n;}
+function bimHomeProjHtml(c){
+  var all=c.projects,rows,h,n;
+  if(!all)return '<div class="st-grid">'+(c.cards||'<div class="st-empty">No projects yet. Start a new project or open a file.</div>')+'</div>';
+  if(!all.length)return '<p class="st-empty hm-empty">No projects yet. Start a new project, or open a project file from your computer.</p>';
+  rows=bimHomeProjRows(all,c.q,c.sort,c.active?c.active.id:null);
+  h='<div class="hm-ptools"><input type="search" class="hm-find" data-hmfind placeholder="Find a project by name" aria-label="Find a project by name" value="'+bimHomeEsc(c.q||'')+'">'+
+    '<span class="hm-sort" role="group" aria-label="Sort the projects">'+
+    '<button type="button" data-home="sort" data-k="recent" aria-pressed="'+(c.sort!=='name')+'">Recent</button>'+
+    '<button type="button" data-home="sort" data-k="name" aria-pressed="'+(c.sort==='name')+'">Name</button></span></div>';
+  h+='<ul class="hm-plist">'+rows.map(function(r){
+    var n=bimHomeEsc(r.name);
+    return '<li class="hm-prow hm-'+r.state+'" data-hmname="'+bimHomeEsc(r.name.toLowerCase())+'">'+
+      '<button type="button" class="hm-pmain" data-st="doc" data-doc="'+bimHomeEsc(r.id)+'" title="Open '+n+'">'+
+      '<span class="hm-pn">'+n+(r.state==='active'?'<span class="hm-tag">Open now</span>':'')+'</span>'+
+      '<span class="hm-pm'+(r.warn?' hm-warn':'')+'">'+r.objs+' object'+(r.objs===1?'':'s')+' · '+bimHomeEsc(r.note)+'</span></button>'+
+      '<span class="hm-pact"><button type="button" class="hm-pbtn" data-st="doc" data-doc="'+bimHomeEsc(r.id)+'">'+(r.state==='active'?'Continue':'Open')+'</button>'+
+      (r.del?'<button type="button" class="hm-pbtn hm-pdel" data-st="del" data-doc="'+bimHomeEsc(r.id)+'" data-name="'+n+'" title="Delete '+n+' from this browser" aria-label="Delete '+n+'">Delete</button>':'')+
+      '</span></li>';
+  }).join('')+'</ul><p class="hm-nomatch"'+(rows.length?' hidden':'')+'>No project has that in its name.</p>';
+  n=bimHomeEmptyCount(all);   /* __acad3dV349h */
+  if(n)h+='<div class="hm-ptail"><button type="button" class="hm-pbtn hm-clear" data-home="clearempty" data-k="'+n+'" title="Remove closed projects that have nothing in them; any project with work in it is kept">Clear '+n+' empty project'+(n===1?'':'s')+'</button></div>';
+  return h;
+}
+function bimHomeNextHtml(c){
+  var g=c.agenda||{items:[],more:0,open:0},h='';
+  h+=g.items.length?'<ul class="hm-next">'+g.items.map(function(x){
+    return '<li class="hm-nx'+(x.late?' hm-late':'')+'">'+
+      (x.kind==='tasks'?'<input type="checkbox" data-home="taskdone" data-k="'+bimHomeEsc(x.id)+'" aria-label="Mark done: '+bimHomeEsc(x.title)+'">':'<span class="hm-evdot" aria-hidden="true"></span>')+
+      '<button type="button" class="hm-nxt" data-home="wf" data-k="'+x.kind+'"><span>'+bimHomeEsc(x.title)+'</span>'+
+      '<small>'+(x.kind==='events'?'Event · ':'')+bimHomeEsc(x.when)+(x.time?' '+bimHomeEsc(x.time):'')+'</small></button></li>';
+  }).join('')+'</ul>'+(g.more?'<button type="button" class="hm-more" data-home="wf" data-k="tasks">'+g.more+' more in Workflow</button>':'')
+    :'<p class="hm-none">Nothing due in the next week. Add a task here, or an event in Workflow.</p>';
+  h+='<form class="hm-add" data-hmform="task"><input name="title" maxlength="300" placeholder="Add a task" aria-label="A new task">'+
+    '<input name="due" type="date" aria-label="Due"><button type="submit">Add</button></form>';
+  return h;
+}
+/* the page; c: {now: Date, fold, projects: the project list in shell.js's order (or cards: V349a's HTML), q, sort,
+   active: {id, name, objs, file} or null, apps: names with work kept, ws: the workspace cards, flow: the workflow chips,
+   agenda: bimHomeAgenda's, timer: {ms, run, label}} */
 function bimHomeHtml(c){
-  var now=c.now||new Date(),fold=c.fold||{},a=c.active,h='',when='';
+  var now=c.now||new Date(),fold=c.fold||{},a=c.active,h='',when='',f=a&&a.file?a.file:{},tm=c.timer||{ms:0,run:false,label:'none yet'};
+  var unsaved=f.kind==='unsaved'||f.kind==='changed';
   try{when=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});}catch(e){when=now.toDateString();}
   h+='<div class="hm"><nav class="hm-rail" aria-label="Home">'+
     '<button type="button" class="hm-nav hm-on" data-home="top">Home</button>'+
     '<button type="button" class="hm-nav" data-home="go" data-k="recent">Projects</button>'+
+    (a?'<button type="button" class="hm-nav" data-home="go" data-k="proj">This project</button>':'')+
+    '<button type="button" class="hm-nav" data-home="go" data-k="ws">Workspaces</button>'+
     '<span class="hm-fill"></span>'+
-    '<button type="button" class="hm-nav" data-home="find">Find a tool</button>'+
-    '<button type="button" class="hm-nav" data-home="guide">Help</button>'+
+    '<button type="button" class="hm-nav" data-home="find">Find a tool <kbd>Ctrl K</kbd></button>'+
+    '<button type="button" class="hm-nav" data-home="guide">User guide</button>'+
+    '<a class="hm-nav" href="'+BIM_HOME_REPORT+'" target="_blank" rel="noopener">Report a problem</a>'+
     '<p class="hm-note">Everything stays on this computer. Projects are kept in this browser and saved as files you own.</p></nav>';
-  h+='<main class="hm-main"><header class="hm-top"><div><h1>'+bimHomeGreeting(now.getHours())+'</h1><div class="hm-date">'+bimHomeEsc(when)+'</div></div>'+
-    '<button type="button" class="hm-go" data-home="space">'+(a?'Open the drawing space':'New project in the drawing space')+' →</button></header>';
+  h+='<main class="hm-main"><header class="hm-top"><div><h1>'+bimHomeGreeting(now.getHours())+'</h1><div class="hm-date">'+bimHomeEsc(when)+'</div></div></header>';
+  /* the action bar: one way to each start, the main one first */
+  h+='<div class="hm-bar" role="toolbar" aria-label="Start">'+
+    (a?'<button type="button" class="hm-go" data-home="space" title="Back to the drawing space">Continue '+bimHomeEsc(a.name)+' →</button>'+
+       '<button type="button" class="hm-qa" data-st="new"><b aria-hidden="true">+</b>New project</button>'
+      :'<button type="button" class="hm-go" data-st="new">+ New project</button>')+
+    '<button type="button" class="hm-qa" data-st="open" title="A project saved from this app (.acad3d.json)"><b aria-hidden="true">▤</b>Open project file</button>'+
+    '<button type="button" class="hm-qa" data-home="file" title="DXF, DWG, IFC, PDF, SketchUp, STEP, LandXML and more: each goes to the app that reads it"><b aria-hidden="true">⤓</b>Open any file</button>'+
+    '<button type="button" class="hm-qa" data-home="find" title="Search every tool and command (Ctrl+K)"><b aria-hidden="true">⌕</b>Find a tool</button></div>';
   h+='<div class="hm-cols"><div class="hm-left">';
-  h+=bimHomeSec('quick','Quick actions',fold,'<div class="hm-quick">'+
-    '<button type="button" class="hm-qa" data-st="new"><b>+</b>New project</button>'+
-    '<button type="button" class="hm-qa" data-st="open"><b>▤</b>Open project</button>'+
-    '<button type="button" class="hm-qa" data-home="file"><b>⤓</b>Open file</button></div>');
+  h+=bimHomeSec('recent','Projects',fold,bimHomeProjHtml(c),c.projects&&c.projects.length?'<span class="hm-count">'+c.projects.length+'</span>':'');
   h+=bimHomeSec('ws','Start in a workspace',fold,'<div class="hm-ws">'+(c.ws||[]).map(function(w){
     return '<button type="button" class="hm-wscard'+(w.cur?' hm-cur':'')+'" data-home="ws" data-k="'+bimHomeEsc(w.id)+'">'+
-      '<span class="hm-wsn">'+w.n+'</span><span class="hm-wst">'+bimHomeEsc(w.name)+'</span>'+
+      '<span class="hm-wshd"><span class="hm-wsn">'+w.n+'</span><span class="hm-wst">'+bimHomeEsc(w.name)+'</span>'+(w.cur?'<span class="hm-tag">Last used</span>':'')+'</span>'+
       '<span class="hm-wsd">'+bimHomeEsc(w.text)+'</span>'+
       '<span class="hm-chips" aria-label="Works with">'+w.chips.map(function(x){return '<span class="hm-chip">'+bimHomeEsc(x)+'</span>';}).join('')+'</span></button>';
   }).join('')+'</div>');
-  /* __acad3dV350a: the workflow tools (H7), each card with what the project holds of it (W9) */
-  if(a&&c.flow&&c.flow.length)h+=bimHomeSec('flow','Workflow tools',fold,'<div class="hm-flow">'+c.flow.map(function(f){
-    return '<button type="button" class="hm-flowcard" data-home="wf" data-k="'+bimHomeEsc(f.k)+'"><span class="hm-wst">'+bimHomeEsc(f.name)+'</span>'+
-      '<span class="hm-wsd">'+bimHomeEsc(f.val)+'</span><span class="hm-flowgo">'+bimHomeEsc(BIM_HOME_FLOW[f.k]||'Open')+'</span></button>';
-  }).join('')+'</div>');
-  h+=bimHomeSec('help','Help',fold,'<div class="hm-help">'+
-    '<button type="button" data-home="find">Find a tool (Ctrl+K)</button>'+
-    '<button type="button" data-home="guide">Open the user guide</button>'+
-    '<a href="'+BIM_HOME_REPORT+'" target="_blank" rel="noopener">Report a problem</a></div>');
-  h+=bimHomeSec('recent','Recent projects',fold,'<div class="st-grid">'+(c.cards||'<div class="st-empty">No projects yet. Start a new project or open a file.</div>')+'</div>');
-  h+='</div><aside class="hm-proj" aria-label="This project"><h2 class="hm-h2">This project</h2>';
+  h+='</div><aside class="hm-proj" aria-label="This project" data-hmsec="proj">';
   if(a){
-    h+='<div class="hm-pname">'+bimHomeEsc(a.name)+'</div>'+
+    h+='<h2 class="hm-h2">This project</h2><div class="hm-pname">'+bimHomeEsc(a.name)+'</div>'+
       '<dl><dt>Objects</dt><dd>'+(a.objs|0)+'</dd>'+
-      '<dt>Saved</dt><dd>'+bimHomeEsc(a.file&&a.file.text?a.file.text:'in this browser')+'</dd>'+
+      '<dt>Saved</dt><dd'+(unsaved?' class="hm-warn"':'')+'>'+bimHomeEsc(f.text?f.text:'in this browser')+'</dd>'+
       '<dt>Work in other apps</dt><dd>'+((c.apps&&c.apps.length)?bimHomeEsc(c.apps.join(', ')):'none yet')+'</dd></dl>'+
-      '<button type="button" data-home="space">Open the drawing space</button>';
-  }else h+='<p class="hm-none">No project is open. Start a new one or open a project file.</p>';
+      (unsaved?'<button type="button" class="hm-pbtn hm-save" data-home="save">Save to a file</button>':'');
+    h+='<div class="hm-timer"><span><b>Time</b> '+bimHomeEsc(tm.label)+(tm.run?' <em class="hm-run">running</em>':'')+'</span><span>'+
+      '<button type="button" class="hm-pbtn" data-home="timer" data-k="'+(tm.run?'pause':'start')+'">'+(tm.run?'Pause':(tm.ms?'Resume':'Start the timer'))+'</button>'+
+      (tm.ms||tm.run?'<button type="button" class="hm-pbtn" data-home="timer" data-k="stop" title="Keep the time as an entry and clear the timer">Stop</button>':'')+'</span></div>';
+    h+=bimHomeSec('next','Coming up',fold,bimHomeNextHtml(c),(c.agenda&&c.agenda.open)?'<span class="hm-count">'+c.agenda.open+' open</span>':'');
+    /* __acad3dV350a: the workflow tools (H7), each card with what the project holds of it (W9) */
+    if(c.flow&&c.flow.length)h+=bimHomeSec('flow','Workflow tools',fold,'<div class="hm-flow">'+c.flow.map(function(x){
+      return '<button type="button" class="hm-flowcard" data-home="wf" data-k="'+bimHomeEsc(x.k)+'"><span class="hm-wst">'+bimHomeEsc(x.name)+'</span>'+
+        '<span class="hm-wsd">'+bimHomeEsc(x.val)+'</span><span class="hm-flowgo">'+bimHomeEsc(BIM_HOME_FLOW[x.k]||'Open')+'</span></button>';
+    }).join('')+'</div>');
+  }else h+='<h2 class="hm-h2">This project</h2><p class="hm-none">No project is open. Start a new one, or open one from the list or from a file.</p>';
   h+='</aside></div></main></div>';
   return h;
 }
@@ -85438,30 +85730,78 @@ function bimHomeFoldSet(k){
   try{localStorage.setItem(BIM_HOME_FOLD_KEY,JSON.stringify(f));}catch(e){console.warn('[BIM] The Home page could not keep a folded section',e);}
   return f;
 }
-/* the page for shell.js, from what the engine knows */
-function bimHomePage(cards,active){
-  return bimHomeHtml({now:new Date(),fold:bimHomeFold(),cards:cards,active:active,apps:active?bimHomeAppsWith(A3D.crafts):[],
-    ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(A3D.workflow,Date.now()):null});
+function bimHomeSort(){var s=null;try{s=localStorage.getItem(BIM_HOME_SORT_KEY);}catch(e){}return bimHomeSortParse(s);}
+function bimHomeSortSet(k){try{localStorage.setItem(BIM_HOME_SORT_KEY,bimHomeSortParse(k));}catch(e){console.warn('[BIM] The Home page could not keep the sort',e);}}
+function bimHomeWf(){if(!A3D.workflow)A3D.workflow=bimWfNew();return A3D.workflow;}
+function bimHomeRedraw(){if(window.__a3dHomeRebuild)window.__a3dHomeRebuild();}
+/* typing in the find box hides the rows that do not match (no redraw, so the caret stays); a task is added with Enter */
+function bimHomeWire(pg){
+  if(!pg||pg.__hmWired)return;
+  pg.__hmWired=true;
+  pg.addEventListener('input',function(e){
+    var t=e.target,q,n=0,nm;
+    if(!t||!t.hasAttribute||!t.hasAttribute('data-hmfind'))return;
+    A3D_HOME.q=t.value||'';q=A3D_HOME.q.toLowerCase().trim();
+    [].forEach.call(pg.querySelectorAll('.hm-prow'),function(r){var ok=!q||(r.getAttribute('data-hmname')||'').indexOf(q)>=0;r.hidden=!ok;if(ok)n++;});
+    nm=pg.querySelector('.hm-nomatch');if(nm)nm.hidden=n>0;
+  });
+  pg.addEventListener('submit',function(e){
+    var f=e.target,ti,du;
+    if(!f||!f.getAttribute||f.getAttribute('data-hmform')!=='task')return;
+    e.preventDefault();
+    ti=f.querySelector('[name="title"]');du=f.querySelector('[name="due"]');
+    if(!ti||!String(ti.value).trim()){a3dToast('Type the task first');if(ti)ti.focus();return;}
+    bimWfAdd(bimHomeWf(),'tasks',{title:String(ti.value).trim(),due:du?du.value:''},Date.now());
+    saveSoon();a3dToast('Task added');bimHomeRedraw();
+  });
+}
+/* the page for shell.js, from what the engine knows; list: the projects in shell.js's order (V349g; without it, cards) */
+function bimHomePage(cards,active,list){
+  var now=Date.now(),w=active?(A3D.workflow||bimWfNew()):null,ms=w?bimWfTimerMs(w,now):0;
+  bimHomeWire(document.getElementById('acad-start'));
+  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
+    apps:active?bimHomeAppsWith(A3D.crafts):[],ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(w,now):null,
+    agenda:w?bimHomeAgenda(w,now):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
 }
 /* what a press does; s: shell.js's {create, open, hide, active, rebuild}. Returns true when handled. */
 function bimHomeAct(el,s){
-  var a=el.getAttribute('data-home'),k=el.getAttribute('data-k'),pg=document.getElementById('acad-start');
+  var a=el.getAttribute('data-home'),k=el.getAttribute('data-k'),pg=document.getElementById('acad-start'),w,t,m,sec,fi,open;
   function space(){if(s.active())s.hide();else s.create();}
   if(a==='fold'){bimHomeFoldSet(k);s.rebuild();return true;}
-  if(a==='top'){if(pg)pg.scrollTop=0;return true;}
-  if(a==='go'){var sec=pg&&pg.querySelector('[data-hmsec="'+k+'"]');if(sec&&sec.scrollIntoView)sec.scrollIntoView({block:'start'});return true;}
+  if(a==='top'){m=pg&&pg.querySelector('.hm-main');if(m)m.scrollTop=0;if(pg)pg.scrollTop=0;return true;}
+  if(a==='go'){sec=pg&&pg.querySelector('[data-hmsec="'+k+'"]');if(sec&&sec.scrollIntoView)sec.scrollIntoView({block:'start'});return true;}
   if(a==='find'){if(window.openPalette)window.openPalette();else a3dToast('The tool search is still loading; try again in a moment');return true;}
   if(a==='guide'){bimDocsOpen('index.html');return true;}
   if(a==='space'){space();return true;}
   if(a==='wf'){space();setTimeout(function(){bimWfOpen(k);},60);return true;}   /* __acad3dV350a */
+  /* __acad3dV349g: the sort, the save, a task ticked off and the timer, in place */
+  if(a==='sort'){bimHomeSortSet(k);s.rebuild();return true;}
+  if(a==='clearempty'){   /* __acad3dV349h */
+    if(!window.__a3dDocs||!window.__a3dDocs.clearEmpty){a3dToast('The project list is still loading; try again in a moment');return true;}
+    if(window.confirm('Remove up to '+k+' empty project'+(k==='1'?'':'s')+' from this browser?\n\nOnly closed projects with nothing in them go. Any project with work in it is kept. This cannot be undone.'))window.__a3dDocs.clearEmpty();
+    return true;
+  }
+  if(a==='save'){if(!window.__a3dRunCmd||!window.__a3dRunCmd('saveJson'))a3dToast('Saving is still loading; try again in a moment');return true;}
+  if(a==='taskdone'){
+    w=bimHomeWf();t=bimWfFind(w,'tasks',k);
+    if(t){t.done=true;saveSoon();a3dToast('Done: '+t.title);}
+    s.rebuild();return true;
+  }
+  if(a==='timer'){
+    w=bimHomeWf();t=Date.now();
+    if(k==='start')bimWfTimerStart(w,t);
+    else if(k==='pause')bimWfTimerPause(w,t);
+    else if(k==='stop'&&bimWfTimerStop(w,t))a3dToast('The time is kept in Workflow, under Timer');
+    saveSoon();s.rebuild();return true;
+  }
   if(a==='file'){
     space();
-    var fi=document.getElementById('a3d-filein');
-    if(fi)fi.click();else a3dToast('The workspace is still loading; try Open file again in a moment');
+    fi=document.getElementById('a3d-filein');
+    if(fi)fi.click();else a3dToast('The workspace is still loading; try Open any file again in a moment');
     return true;
   }
   if(a==='ws'){
-    var open=bimRibWorkspace(k);
+    open=bimRibWorkspace(k);
     space();
     if(open===false)a3dToast('That workspace could not be chosen');
     return true;
@@ -91941,6 +92281,7 @@ function bimSdkSnapshot(state, fields) {
     create:bimDocsCreate,
     close:bimDocsClose,
     remove:bimDocsRemove,
+    clearEmpty:bimDocsClearEmpty,   /* __acad3dV349h */
     undoDepth:function(){return {undo:UNDO_STACK.length,redo:REDO_STACK.length};}
   };
   /* __acad3dV172d: where the project on screen is kept */

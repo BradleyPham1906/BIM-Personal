@@ -31,6 +31,9 @@ const BY_KEY = new Map(CATEGORIES.map((c) => [c.key, c]));
 export const HOSTINGS = ['wall', 'face', 'level', 'vertical', 'free'];
 
 export const isCategory = (key) => BY_KEY.has(key);
+/** MW.748: categories drawn in paper millimetres (the same size on paper at every scale): line-end heads, door / window tag heads, symbols. No solids, no sizes. */
+export const PAPER_CATEGORIES = ['annotation_head', 'annotation_tag', 'annotation_symbol'];
+export const isPaperCategory = (key) => PAPER_CATEGORIES.includes(key);
 export const categoryOf = (key) => BY_KEY.get(key) || BY_KEY.get(GENERIC);
 const KIND_CATEGORY = { door: 'door', window: 'window', furniture: 'furniture', fixture: 'plumbing_fixture', generic: GENERIC };
 /** The category key of a recipe: its own when it is on the list, else the one its older `kind` stands for, else Generic. */
@@ -64,13 +67,19 @@ export function groupByCategory(list, keyOf = (x) => x.category) {
 
 export const filterByCategory = (list, keyOf, keys) => (!keys || !keys.length ? list : list.filter((x) => keys.includes(categoryOf(keyOf(x)).key)));
 
-/** A schedule of placed family elements: counted per category, family and size. `familyOf(key)` → the recipe (or null). */
-export function familyScheduleRows(elements, familyOf) {
+/** A schedule of placed family elements: counted per category, family and size. `familyOf(key)` → the recipe (or null).
+ *  MW.1004: with `figuresOf(element)` → family-cost.js's per-element figures, each row also carries qty (per unit), cents and unpriced. */
+export function familyScheduleRows(elements, familyOf, figuresOf = null) {
   const rows = new Map();
   for (const e of elements) {
     const fam = familyOf(e.family), cat = categoryKeyOf(fam), id = cat + '\u0001' + e.family + '\u0001' + (e.size || '');
-    if (!rows.has(id)) rows.set(id, { category: cat, key: e.family, family: fam?.name || e.family, size: e.size || '', count: 0 });
-    rows.get(id).count++;
+    if (!rows.has(id)) rows.set(id, { category: cat, key: e.family, family: fam?.name || e.family, size: e.size || '', count: 0, ...(figuresOf ? { qty: {}, cents: 0, unpriced: 0 } : {}) });
+    const row = rows.get(id);
+    row.count++;
+    if (!figuresOf) continue;
+    const f = figuresOf(e);
+    if (f?.priced) row.cents += f.cents; else row.unpriced++;
+    for (const [u, q] of Object.entries(f?.qty || {})) row.qty[u] = (row.qty[u] || 0) + q;
   }
   const order = (k) => CATEGORY_KEYS.indexOf(k);
   return [...rows.values()].sort((a, b) => order(a.category) - order(b.category) || a.family.localeCompare(b.family) || a.size.localeCompare(b.size));

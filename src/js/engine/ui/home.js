@@ -1,19 +1,29 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimDocsOpen } from './guide-versions.js';
+import { saveSoon } from '../core/objects-save.js';
 import { bimRibWorkspace } from './ribbon.js';
 import { BIM_WORKSPACES, bimWsCur } from './workspaces.js';
-import { bimWfChips } from '../workflow/wf-store.js';
+import {
+  bimWfAdd, bimWfChips, bimWfDur, bimWfFind, bimWfNew, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart,
+  bimWfTimerStop
+} from '../workflow/wf-store.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
 
 /* __acad3dV349a: the Home page, in place of V115's Start page. The owner, 2026-12-06, with a reference studio's home
    screen: "make sure u inspect every single part of their UI and i dont want u to leave out anything"; decisions D1
-   (a full home page), D3 (small plain chips naming the apps each workspace works with). The layout is the
-   reference's (a rail; a greeting; quick actions; one card per workspace; help; recent projects; this project), the
-   words and look the app's own. docs/research/research-studio-ui.md, section 4.1. The workflow items (notes, tasks,
-   timer, calendar, contacts) join in V350; until then the page shows only what works. */
+   (a full home page), D3 (small plain chips naming the apps each workspace works with). docs/research/research-studio-ui.md,
+   section 4.1.
+   __acad3dV349g: the page arranged for managing the work (the owner, 2026-12-14: "make it more intuitive and easy to
+   manage stuff"). Every part of V349a stays, in a new order: one action bar under the greeting (continue, new, open a
+   project file, open any file, find a tool), each said once; the projects first, with a search, a sort, each project's
+   state and its own Open and Delete; this project beside them, with its file state and a save, the timer, what is coming
+   up (tasks due and events; a task added or ticked off in place) and the workflow tools; the workspace cards made
+   compact; help in the rail.
+   __acad3dV349h: Clear empty projects (the owner, 2026-12-14), under the list when any closed project has nothing in it. */
 
 var BIM_HOME_FOLD_KEY='a3d-home-fold-v1';
+var BIM_HOME_SORT_KEY='a3d-home-sort-v1';
 var BIM_HOME_REPORT='https://github.com/BradleyPham1906/BIM-Personal/issues/new';
 /* a sentence on each workspace's work, in the app's words */
 var BIM_HOME_WS_TEXT={
@@ -29,7 +39,11 @@ var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',par
   model:'Model',detail:'Detail'};
 /* what each workflow card opens */
 var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',people:'New contact',records:'Issue a set'};
-var BIM_HOME_SECS=['quick','ws','flow','help','recent'];
+/* the sections that fold; quick and help are V349a's, kept so a state stored then still reads */
+var BIM_HOME_SECS=['quick','ws','flow','help','recent','next'];
+var BIM_HOME_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var BIM_HOME_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var A3D_HOME={q:''};
 
 /* ---- pure (tests/unit/home.test.mjs) ---- */
 function bimHomeEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -41,6 +55,7 @@ function bimHomeFoldParse(s){
   if(o&&typeof o==='object')for(i=0;i<BIM_HOME_SECS.length;i++)if(o[BIM_HOME_SECS[i]]===true)out[BIM_HOME_SECS[i]]=true;
   return out;
 }
+function bimHomeSortParse(s){return s==='name'?'name':'recent';}
 /* the workspace cards: every workspace but All tools, numbered, with its sentence and the work it draws on, each once */
 function bimHomeWsCards(list,cur){
   var out=[];
@@ -59,54 +74,147 @@ function bimHomeAppsWith(rec){
   for(k in rec.apps)if(rec.apps.hasOwnProperty(k)&&BIM_HOME_CHIP[k])out.push(BIM_HOME_CHIP[k]);
   return out;
 }
-function bimHomeSec(id,title,fold,body){
+/* days: "Wed 16 Dec" the same in every browser; a day key "YYYY-MM-DD" read as a local day */
+function bimHomeDayKey(ms){var d=new Date(ms),m=d.getMonth()+1,n=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(n<10?'0':'')+n;}
+function bimHomeKeyDate(k){return new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10));}
+function bimHomeShort(d){return BIM_HOME_DAYS[d.getDay()]+' '+d.getDate()+' '+BIM_HOME_MONTHS[d.getMonth()];}
+/* whole days from today to a day key (negative: past) */
+function bimHomeDaysTo(k,now){return Math.round((bimHomeKeyDate(k)-bimHomeKeyDate(bimHomeDayKey(now)))/86400000);}
+function bimHomeWhen(k,now){
+  var n=bimHomeDaysTo(k,now);
+  if(n<0)return 'Overdue, '+bimHomeShort(bimHomeKeyDate(k));
+  return n===0?'Today':(n===1?'Tomorrow':bimHomeShort(bimHomeKeyDate(k)));
+}
+/* what is coming up: open tasks due within a week (and those overdue), events within two weeks, by day, overdue first;
+   then open tasks with no date. {items:[{kind,id,title,when,late,time}], more, open} */
+function bimHomeAgenda(w,now,max){
+  var out=[],undated=[],open=0,i,t,e,n;
+  max=max||6;
+  if(!w)return {items:[],more:0,open:0};
+  for(i=0;i<(w.tasks||[]).length;i++){
+    t=w.tasks[i];if(t.done)continue;open++;
+    if(!t.due){undated.push({kind:'tasks',id:t.id,title:t.title,when:'No date',late:false,key:'~',time:''});continue;}
+    n=bimHomeDaysTo(t.due,now);
+    if(n<=7)out.push({kind:'tasks',id:t.id,title:t.title,when:bimHomeWhen(t.due,now),late:n<0,key:t.due,time:''});
+  }
+  for(i=0;i<(w.events||[]).length;i++){
+    e=w.events[i];if(!e.day)continue;n=bimHomeDaysTo(e.day,now);
+    if(n>=0&&n<=14)out.push({kind:'events',id:e.id,title:e.title+(e.where?', '+e.where:''),when:bimHomeWhen(e.day,now),late:false,key:e.day,time:e.time||''});
+  }
+  out.sort(function(a,b){return a.key===b.key?(a.time<b.time?-1:(a.time>b.time?1:0)):(a.key<b.key?-1:1);});
+  out=out.concat(undated);
+  return {items:out.slice(0,max),more:Math.max(0,out.length-max),open:open};
+}
+/* the project rows: filtered by name, in the list's own order (open first, then last used) or by name; each with its
+   state and what can be done to it. activeId: the project being worked on. */
+function bimHomeProjRows(list,q,sort,activeId){
+  var s=String(q||'').toLowerCase().trim(),rows=[];
+  (list||[]).forEach(function(d){
+    if(!d||(s&&String(d.name||'').toLowerCase().indexOf(s)<0))return;
+    var f=d.file||{},state=d.id===activeId?'active':(d.open?'open':'closed'),note;
+    if(state==='active')note=f.text||'Kept in this browser';
+    else if(state==='open')note='Open in a tab';
+    else note=d.saved?(d.loaded?'Last open ':'Closed ')+bimHomeShort(new Date(d.saved)):'Closed';
+    rows.push({id:d.id,name:String(d.name||'Untitled project'),objs:d.objs|0,state:state,note:note,
+      warn:state==='active'&&(f.kind==='unsaved'||f.kind==='changed'),del:!d.open&&!d.loaded});
+  });
+  if(sort==='name')rows.sort(function(a,b){var x=a.name.toLowerCase(),y=b.name.toLowerCase();return x<y?-1:(x>y?1:0);});
+  return rows;
+}
+function bimHomeSec(id,title,fold,body,extra){
   var f=!!fold[id];
   return '<section class="hm-sec'+(f?' hm-folded':'')+'" data-hmsec="'+id+'"><h2 class="hm-h"><button type="button" data-home="fold" data-k="'+id+'" aria-expanded="'+(!f)+'">'+
-    bimHomeEsc(title)+'<i aria-hidden="true">'+(f?'▸':'▾')+'</i></button></h2><div class="hm-body">'+body+'</div></section>';
+    bimHomeEsc(title)+'<i aria-hidden="true">'+(f?'▸':'▾')+'</i></button>'+(extra||'')+'</h2><div class="hm-body">'+body+'</div></section>';
 }
-/* the page; c: {now: Date, fold, cards: the recent projects' HTML (shell.js), active: {name, objs, file} or null,
-   apps: names with work kept, ws: the workspace cards} */
+/* __acad3dV349h: closed projects listed with no objects, the ones Clear empty projects looks at */
+function bimHomeEmptyCount(list){var n=0;(list||[]).forEach(function(d){if(d&&!d.open&&!d.loaded&&!(d.objs|0))n++;});return n;}
+function bimHomeProjHtml(c){
+  var all=c.projects,rows,h,n;
+  if(!all)return '<div class="st-grid">'+(c.cards||'<div class="st-empty">No projects yet. Start a new project or open a file.</div>')+'</div>';
+  if(!all.length)return '<p class="st-empty hm-empty">No projects yet. Start a new project, or open a project file from your computer.</p>';
+  rows=bimHomeProjRows(all,c.q,c.sort,c.active?c.active.id:null);
+  h='<div class="hm-ptools"><input type="search" class="hm-find" data-hmfind placeholder="Find a project by name" aria-label="Find a project by name" value="'+bimHomeEsc(c.q||'')+'">'+
+    '<span class="hm-sort" role="group" aria-label="Sort the projects">'+
+    '<button type="button" data-home="sort" data-k="recent" aria-pressed="'+(c.sort!=='name')+'">Recent</button>'+
+    '<button type="button" data-home="sort" data-k="name" aria-pressed="'+(c.sort==='name')+'">Name</button></span></div>';
+  h+='<ul class="hm-plist">'+rows.map(function(r){
+    var n=bimHomeEsc(r.name);
+    return '<li class="hm-prow hm-'+r.state+'" data-hmname="'+bimHomeEsc(r.name.toLowerCase())+'">'+
+      '<button type="button" class="hm-pmain" data-st="doc" data-doc="'+bimHomeEsc(r.id)+'" title="Open '+n+'">'+
+      '<span class="hm-pn">'+n+(r.state==='active'?'<span class="hm-tag">Open now</span>':'')+'</span>'+
+      '<span class="hm-pm'+(r.warn?' hm-warn':'')+'">'+r.objs+' object'+(r.objs===1?'':'s')+' · '+bimHomeEsc(r.note)+'</span></button>'+
+      '<span class="hm-pact"><button type="button" class="hm-pbtn" data-st="doc" data-doc="'+bimHomeEsc(r.id)+'">'+(r.state==='active'?'Continue':'Open')+'</button>'+
+      (r.del?'<button type="button" class="hm-pbtn hm-pdel" data-st="del" data-doc="'+bimHomeEsc(r.id)+'" data-name="'+n+'" title="Delete '+n+' from this browser" aria-label="Delete '+n+'">Delete</button>':'')+
+      '</span></li>';
+  }).join('')+'</ul><p class="hm-nomatch"'+(rows.length?' hidden':'')+'>No project has that in its name.</p>';
+  n=bimHomeEmptyCount(all);   /* __acad3dV349h */
+  if(n)h+='<div class="hm-ptail"><button type="button" class="hm-pbtn hm-clear" data-home="clearempty" data-k="'+n+'" title="Remove closed projects that have nothing in them; any project with work in it is kept">Clear '+n+' empty project'+(n===1?'':'s')+'</button></div>';
+  return h;
+}
+function bimHomeNextHtml(c){
+  var g=c.agenda||{items:[],more:0,open:0},h='';
+  h+=g.items.length?'<ul class="hm-next">'+g.items.map(function(x){
+    return '<li class="hm-nx'+(x.late?' hm-late':'')+'">'+
+      (x.kind==='tasks'?'<input type="checkbox" data-home="taskdone" data-k="'+bimHomeEsc(x.id)+'" aria-label="Mark done: '+bimHomeEsc(x.title)+'">':'<span class="hm-evdot" aria-hidden="true"></span>')+
+      '<button type="button" class="hm-nxt" data-home="wf" data-k="'+x.kind+'"><span>'+bimHomeEsc(x.title)+'</span>'+
+      '<small>'+(x.kind==='events'?'Event · ':'')+bimHomeEsc(x.when)+(x.time?' '+bimHomeEsc(x.time):'')+'</small></button></li>';
+  }).join('')+'</ul>'+(g.more?'<button type="button" class="hm-more" data-home="wf" data-k="tasks">'+g.more+' more in Workflow</button>':'')
+    :'<p class="hm-none">Nothing due in the next week. Add a task here, or an event in Workflow.</p>';
+  h+='<form class="hm-add" data-hmform="task"><input name="title" maxlength="300" placeholder="Add a task" aria-label="A new task">'+
+    '<input name="due" type="date" aria-label="Due"><button type="submit">Add</button></form>';
+  return h;
+}
+/* the page; c: {now: Date, fold, projects: the project list in shell.js's order (or cards: V349a's HTML), q, sort,
+   active: {id, name, objs, file} or null, apps: names with work kept, ws: the workspace cards, flow: the workflow chips,
+   agenda: bimHomeAgenda's, timer: {ms, run, label}} */
 function bimHomeHtml(c){
-  var now=c.now||new Date(),fold=c.fold||{},a=c.active,h='',when='';
+  var now=c.now||new Date(),fold=c.fold||{},a=c.active,h='',when='',f=a&&a.file?a.file:{},tm=c.timer||{ms:0,run:false,label:'none yet'};
+  var unsaved=f.kind==='unsaved'||f.kind==='changed';
   try{when=now.toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});}catch(e){when=now.toDateString();}
   h+='<div class="hm"><nav class="hm-rail" aria-label="Home">'+
     '<button type="button" class="hm-nav hm-on" data-home="top">Home</button>'+
     '<button type="button" class="hm-nav" data-home="go" data-k="recent">Projects</button>'+
+    (a?'<button type="button" class="hm-nav" data-home="go" data-k="proj">This project</button>':'')+
+    '<button type="button" class="hm-nav" data-home="go" data-k="ws">Workspaces</button>'+
     '<span class="hm-fill"></span>'+
-    '<button type="button" class="hm-nav" data-home="find">Find a tool</button>'+
-    '<button type="button" class="hm-nav" data-home="guide">Help</button>'+
+    '<button type="button" class="hm-nav" data-home="find">Find a tool <kbd>Ctrl K</kbd></button>'+
+    '<button type="button" class="hm-nav" data-home="guide">User guide</button>'+
+    '<a class="hm-nav" href="'+BIM_HOME_REPORT+'" target="_blank" rel="noopener">Report a problem</a>'+
     '<p class="hm-note">Everything stays on this computer. Projects are kept in this browser and saved as files you own.</p></nav>';
-  h+='<main class="hm-main"><header class="hm-top"><div><h1>'+bimHomeGreeting(now.getHours())+'</h1><div class="hm-date">'+bimHomeEsc(when)+'</div></div>'+
-    '<button type="button" class="hm-go" data-home="space">'+(a?'Open the drawing space':'New project in the drawing space')+' →</button></header>';
+  h+='<main class="hm-main"><header class="hm-top"><div><h1>'+bimHomeGreeting(now.getHours())+'</h1><div class="hm-date">'+bimHomeEsc(when)+'</div></div></header>';
+  /* the action bar: one way to each start, the main one first */
+  h+='<div class="hm-bar" role="toolbar" aria-label="Start">'+
+    (a?'<button type="button" class="hm-go" data-home="space" title="Back to the drawing space">Continue '+bimHomeEsc(a.name)+' →</button>'+
+       '<button type="button" class="hm-qa" data-st="new"><b aria-hidden="true">+</b>New project</button>'
+      :'<button type="button" class="hm-go" data-st="new">+ New project</button>')+
+    '<button type="button" class="hm-qa" data-st="open" title="A project saved from this app (.acad3d.json)"><b aria-hidden="true">▤</b>Open project file</button>'+
+    '<button type="button" class="hm-qa" data-home="file" title="DXF, DWG, IFC, PDF, SketchUp, STEP, LandXML and more: each goes to the app that reads it"><b aria-hidden="true">⤓</b>Open any file</button>'+
+    '<button type="button" class="hm-qa" data-home="find" title="Search every tool and command (Ctrl+K)"><b aria-hidden="true">⌕</b>Find a tool</button></div>';
   h+='<div class="hm-cols"><div class="hm-left">';
-  h+=bimHomeSec('quick','Quick actions',fold,'<div class="hm-quick">'+
-    '<button type="button" class="hm-qa" data-st="new"><b>+</b>New project</button>'+
-    '<button type="button" class="hm-qa" data-st="open"><b>▤</b>Open project</button>'+
-    '<button type="button" class="hm-qa" data-home="file"><b>⤓</b>Open file</button></div>');
+  h+=bimHomeSec('recent','Projects',fold,bimHomeProjHtml(c),c.projects&&c.projects.length?'<span class="hm-count">'+c.projects.length+'</span>':'');
   h+=bimHomeSec('ws','Start in a workspace',fold,'<div class="hm-ws">'+(c.ws||[]).map(function(w){
     return '<button type="button" class="hm-wscard'+(w.cur?' hm-cur':'')+'" data-home="ws" data-k="'+bimHomeEsc(w.id)+'">'+
-      '<span class="hm-wsn">'+w.n+'</span><span class="hm-wst">'+bimHomeEsc(w.name)+'</span>'+
+      '<span class="hm-wshd"><span class="hm-wsn">'+w.n+'</span><span class="hm-wst">'+bimHomeEsc(w.name)+'</span>'+(w.cur?'<span class="hm-tag">Last used</span>':'')+'</span>'+
       '<span class="hm-wsd">'+bimHomeEsc(w.text)+'</span>'+
       '<span class="hm-chips" aria-label="Works with">'+w.chips.map(function(x){return '<span class="hm-chip">'+bimHomeEsc(x)+'</span>';}).join('')+'</span></button>';
   }).join('')+'</div>');
-  /* __acad3dV350a: the workflow tools (H7), each card with what the project holds of it (W9) */
-  if(a&&c.flow&&c.flow.length)h+=bimHomeSec('flow','Workflow tools',fold,'<div class="hm-flow">'+c.flow.map(function(f){
-    return '<button type="button" class="hm-flowcard" data-home="wf" data-k="'+bimHomeEsc(f.k)+'"><span class="hm-wst">'+bimHomeEsc(f.name)+'</span>'+
-      '<span class="hm-wsd">'+bimHomeEsc(f.val)+'</span><span class="hm-flowgo">'+bimHomeEsc(BIM_HOME_FLOW[f.k]||'Open')+'</span></button>';
-  }).join('')+'</div>');
-  h+=bimHomeSec('help','Help',fold,'<div class="hm-help">'+
-    '<button type="button" data-home="find">Find a tool (Ctrl+K)</button>'+
-    '<button type="button" data-home="guide">Open the user guide</button>'+
-    '<a href="'+BIM_HOME_REPORT+'" target="_blank" rel="noopener">Report a problem</a></div>');
-  h+=bimHomeSec('recent','Recent projects',fold,'<div class="st-grid">'+(c.cards||'<div class="st-empty">No projects yet. Start a new project or open a file.</div>')+'</div>');
-  h+='</div><aside class="hm-proj" aria-label="This project"><h2 class="hm-h2">This project</h2>';
+  h+='</div><aside class="hm-proj" aria-label="This project" data-hmsec="proj">';
   if(a){
-    h+='<div class="hm-pname">'+bimHomeEsc(a.name)+'</div>'+
+    h+='<h2 class="hm-h2">This project</h2><div class="hm-pname">'+bimHomeEsc(a.name)+'</div>'+
       '<dl><dt>Objects</dt><dd>'+(a.objs|0)+'</dd>'+
-      '<dt>Saved</dt><dd>'+bimHomeEsc(a.file&&a.file.text?a.file.text:'in this browser')+'</dd>'+
+      '<dt>Saved</dt><dd'+(unsaved?' class="hm-warn"':'')+'>'+bimHomeEsc(f.text?f.text:'in this browser')+'</dd>'+
       '<dt>Work in other apps</dt><dd>'+((c.apps&&c.apps.length)?bimHomeEsc(c.apps.join(', ')):'none yet')+'</dd></dl>'+
-      '<button type="button" data-home="space">Open the drawing space</button>';
-  }else h+='<p class="hm-none">No project is open. Start a new one or open a project file.</p>';
+      (unsaved?'<button type="button" class="hm-pbtn hm-save" data-home="save">Save to a file</button>':'');
+    h+='<div class="hm-timer"><span><b>Time</b> '+bimHomeEsc(tm.label)+(tm.run?' <em class="hm-run">running</em>':'')+'</span><span>'+
+      '<button type="button" class="hm-pbtn" data-home="timer" data-k="'+(tm.run?'pause':'start')+'">'+(tm.run?'Pause':(tm.ms?'Resume':'Start the timer'))+'</button>'+
+      (tm.ms||tm.run?'<button type="button" class="hm-pbtn" data-home="timer" data-k="stop" title="Keep the time as an entry and clear the timer">Stop</button>':'')+'</span></div>';
+    h+=bimHomeSec('next','Coming up',fold,bimHomeNextHtml(c),(c.agenda&&c.agenda.open)?'<span class="hm-count">'+c.agenda.open+' open</span>':'');
+    /* __acad3dV350a: the workflow tools (H7), each card with what the project holds of it (W9) */
+    if(c.flow&&c.flow.length)h+=bimHomeSec('flow','Workflow tools',fold,'<div class="hm-flow">'+c.flow.map(function(x){
+      return '<button type="button" class="hm-flowcard" data-home="wf" data-k="'+bimHomeEsc(x.k)+'"><span class="hm-wst">'+bimHomeEsc(x.name)+'</span>'+
+        '<span class="hm-wsd">'+bimHomeEsc(x.val)+'</span><span class="hm-flowgo">'+bimHomeEsc(BIM_HOME_FLOW[x.k]||'Open')+'</span></button>';
+    }).join('')+'</div>');
+  }else h+='<h2 class="hm-h2">This project</h2><p class="hm-none">No project is open. Start a new one, or open one from the list or from a file.</p>';
   h+='</aside></div></main></div>';
   return h;
 }
@@ -120,30 +228,78 @@ function bimHomeFoldSet(k){
   try{localStorage.setItem(BIM_HOME_FOLD_KEY,JSON.stringify(f));}catch(e){console.warn('[BIM] The Home page could not keep a folded section',e);}
   return f;
 }
-/* the page for shell.js, from what the engine knows */
-function bimHomePage(cards,active){
-  return bimHomeHtml({now:new Date(),fold:bimHomeFold(),cards:cards,active:active,apps:active?bimHomeAppsWith(A3D.crafts):[],
-    ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(A3D.workflow,Date.now()):null});
+function bimHomeSort(){var s=null;try{s=localStorage.getItem(BIM_HOME_SORT_KEY);}catch(e){}return bimHomeSortParse(s);}
+function bimHomeSortSet(k){try{localStorage.setItem(BIM_HOME_SORT_KEY,bimHomeSortParse(k));}catch(e){console.warn('[BIM] The Home page could not keep the sort',e);}}
+function bimHomeWf(){if(!A3D.workflow)A3D.workflow=bimWfNew();return A3D.workflow;}
+function bimHomeRedraw(){if(window.__a3dHomeRebuild)window.__a3dHomeRebuild();}
+/* typing in the find box hides the rows that do not match (no redraw, so the caret stays); a task is added with Enter */
+function bimHomeWire(pg){
+  if(!pg||pg.__hmWired)return;
+  pg.__hmWired=true;
+  pg.addEventListener('input',function(e){
+    var t=e.target,q,n=0,nm;
+    if(!t||!t.hasAttribute||!t.hasAttribute('data-hmfind'))return;
+    A3D_HOME.q=t.value||'';q=A3D_HOME.q.toLowerCase().trim();
+    [].forEach.call(pg.querySelectorAll('.hm-prow'),function(r){var ok=!q||(r.getAttribute('data-hmname')||'').indexOf(q)>=0;r.hidden=!ok;if(ok)n++;});
+    nm=pg.querySelector('.hm-nomatch');if(nm)nm.hidden=n>0;
+  });
+  pg.addEventListener('submit',function(e){
+    var f=e.target,ti,du;
+    if(!f||!f.getAttribute||f.getAttribute('data-hmform')!=='task')return;
+    e.preventDefault();
+    ti=f.querySelector('[name="title"]');du=f.querySelector('[name="due"]');
+    if(!ti||!String(ti.value).trim()){a3dToast('Type the task first');if(ti)ti.focus();return;}
+    bimWfAdd(bimHomeWf(),'tasks',{title:String(ti.value).trim(),due:du?du.value:''},Date.now());
+    saveSoon();a3dToast('Task added');bimHomeRedraw();
+  });
+}
+/* the page for shell.js, from what the engine knows; list: the projects in shell.js's order (V349g; without it, cards) */
+function bimHomePage(cards,active,list){
+  var now=Date.now(),w=active?(A3D.workflow||bimWfNew()):null,ms=w?bimWfTimerMs(w,now):0;
+  bimHomeWire(document.getElementById('acad-start'));
+  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
+    apps:active?bimHomeAppsWith(A3D.crafts):[],ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(w,now):null,
+    agenda:w?bimHomeAgenda(w,now):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
 }
 /* what a press does; s: shell.js's {create, open, hide, active, rebuild}. Returns true when handled. */
 function bimHomeAct(el,s){
-  var a=el.getAttribute('data-home'),k=el.getAttribute('data-k'),pg=document.getElementById('acad-start');
+  var a=el.getAttribute('data-home'),k=el.getAttribute('data-k'),pg=document.getElementById('acad-start'),w,t,m,sec,fi,open;
   function space(){if(s.active())s.hide();else s.create();}
   if(a==='fold'){bimHomeFoldSet(k);s.rebuild();return true;}
-  if(a==='top'){if(pg)pg.scrollTop=0;return true;}
-  if(a==='go'){var sec=pg&&pg.querySelector('[data-hmsec="'+k+'"]');if(sec&&sec.scrollIntoView)sec.scrollIntoView({block:'start'});return true;}
+  if(a==='top'){m=pg&&pg.querySelector('.hm-main');if(m)m.scrollTop=0;if(pg)pg.scrollTop=0;return true;}
+  if(a==='go'){sec=pg&&pg.querySelector('[data-hmsec="'+k+'"]');if(sec&&sec.scrollIntoView)sec.scrollIntoView({block:'start'});return true;}
   if(a==='find'){if(window.openPalette)window.openPalette();else a3dToast('The tool search is still loading; try again in a moment');return true;}
   if(a==='guide'){bimDocsOpen('index.html');return true;}
   if(a==='space'){space();return true;}
   if(a==='wf'){space();setTimeout(function(){bimWfOpen(k);},60);return true;}   /* __acad3dV350a */
+  /* __acad3dV349g: the sort, the save, a task ticked off and the timer, in place */
+  if(a==='sort'){bimHomeSortSet(k);s.rebuild();return true;}
+  if(a==='clearempty'){   /* __acad3dV349h */
+    if(!window.__a3dDocs||!window.__a3dDocs.clearEmpty){a3dToast('The project list is still loading; try again in a moment');return true;}
+    if(window.confirm('Remove up to '+k+' empty project'+(k==='1'?'':'s')+' from this browser?\n\nOnly closed projects with nothing in them go. Any project with work in it is kept. This cannot be undone.'))window.__a3dDocs.clearEmpty();
+    return true;
+  }
+  if(a==='save'){if(!window.__a3dRunCmd||!window.__a3dRunCmd('saveJson'))a3dToast('Saving is still loading; try again in a moment');return true;}
+  if(a==='taskdone'){
+    w=bimHomeWf();t=bimWfFind(w,'tasks',k);
+    if(t){t.done=true;saveSoon();a3dToast('Done: '+t.title);}
+    s.rebuild();return true;
+  }
+  if(a==='timer'){
+    w=bimHomeWf();t=Date.now();
+    if(k==='start')bimWfTimerStart(w,t);
+    else if(k==='pause')bimWfTimerPause(w,t);
+    else if(k==='stop'&&bimWfTimerStop(w,t))a3dToast('The time is kept in Workflow, under Timer');
+    saveSoon();s.rebuild();return true;
+  }
   if(a==='file'){
     space();
-    var fi=document.getElementById('a3d-filein');
-    if(fi)fi.click();else a3dToast('The workspace is still loading; try Open file again in a moment');
+    fi=document.getElementById('a3d-filein');
+    if(fi)fi.click();else a3dToast('The workspace is still loading; try Open any file again in a moment');
     return true;
   }
   if(a==='ws'){
-    var open=bimRibWorkspace(k);
+    open=bimRibWorkspace(k);
     space();
     if(open===false)a3dToast('That workspace could not be chosen');
     return true;
