@@ -69,6 +69,24 @@ empty ones, brings the sun results up to date, draws the pictures and starts the
 (`design-boards.js`, `design-figures.js`) with pictures captured from the model (`design-views.js`); the boards' live fields read
 masses and the building alike, with GBA its own field. Browser check `tests/e2e/bim_phase367_present_check.mjs` (desktop, building, phone, time).
 
+2026-12-24: V368 and V369 written, the path always in view and design options (`docs/research/research-path-options.md`; plans in
+`docs/work-orders/v368/` and `v369/`). Measured: a mass used again is counted twice (8800 m2 for 4400), a building made again stands on
+the old one (80 walls for 44), branches do not share the site, and restoring a version or opening a branch drops every board and the
+report (`bimRestoreState` sets `A3D.pres` from a version, which has none; only Undo brings them back). No app code changed. Waiting for the
+owner's decisions D1 to D8; they join the queue then.
+
+2026-12-24: V368 complete, the path always in view. The owner: "Go as recommended" (D1 to D8). One bar in the project tabs' row
+(`ui/path-steps.js`, `ui/path-bar.js`): the five steps and the design's numbers; a phone has one chip. A building knows the masses it was
+made from (`bimModel.made`, `site-tools/mass-remake.js`): it is replaced, not doubled, and going back to the masses counts them once. A
+restored version keeps today's boards. The building engine's loads take turns (`bimBldTurn`): two at once could leave Make building
+waiting for ever. Browser check `tests/e2e/bim_phase368_path_check.mjs` (desktop, remake, phone, time).
+
+2026-12-24: V369 complete, design options. An option is a branch (`history/options.js`, `history/options-run.js`), made, opened, renamed
+and deleted from the bar; what is on screen is kept first; all options stand on one site (`bimOpCarry`, in `bimHistSwitch`). An undo state
+names its option (`opt`), so Undo never puts one option's design in another. `sheets/design-options.js`: Compare options and the figure
+`mdl.options`, each option read by putting its model in place for a moment (`bimOpWith`) under a revision no edit can have, so no kept
+result sees it. Browser check `tests/e2e/bim_phase369_options_check.mjs` (desktop, swap, building, phone, time).
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

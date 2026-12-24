@@ -43,6 +43,7 @@ function bimBldNext(prev,text,name){
   var b={ifc:String(text),name:String(name||(prev&&prev.name)||'Building').slice(0,80),rev:((prev&&+prev.rev)||0)+1};
   if(prev&&prev.use)b.use=prev.use;   /* __acad3dV364: its usage, and its levels until it is measured again (bimBldMeasure) */
   if(prev&&prev.levels)b.levels=prev.levels;
+  if(prev&&prev.made)b.made=prev.made;   /* __acad3dV368: the masses it was made from (site-tools/mass-remake.js) */
   return b;
 }
 /* the look of an element by class: its colour, how much shows through */
@@ -90,13 +91,22 @@ function bimBldEngine(){
   }).then(null,function(e){B.load=null;B.st='failed';B.err=String(e&&e.message||e);throw e;});
   return B.load;
 }
+/* __acad3dV368: the engine holds one model, so its loads take turns: two at once left one that never ended (the levels asked for
+   while the building was being drawn). f runs when the ones before it are over, well or not */
+function bimBldTurn(f){
+  var B=A3D_BLD,p=(B.turn||Promise.resolve()).then(f);
+  B.turn=p.then(null,function(){});
+  return p;
+}
 /* the building drawn again from its text: BimCraft reads it, its elements become the app's solids */
 function bimBldDraw(){
   var b=A3D.bimModel;
   if(!bimBldValid(b)){bimBldClear();return Promise.resolve(0);}
   window.ccIfcGeoWorker=false;
-  return bimBldEngine().then(function(R){
+  return bimBldTurn(function(){return bimBldEngine().then(function(R){
     var B=A3D_BLD,prev=B.model;
+    b=A3D.bimModel;   /* the one there is when its turn comes */
+    if(!bimBldValid(b)){bimBldClear();return 0;}
     return Promise.resolve(R.eng.load(new TextEncoder().encode(b.ifc),function(){},{worker:false})).then(function(m){
       if(prev&&R.eng.api&&R.eng.api.CloseModel){try{R.eng.api.CloseModel(prev.modelID);}catch(eC){}}
       B.model=m;bimBldMeasure(b,R.C,R.eng);
@@ -104,7 +114,7 @@ function bimBldDraw(){
       try{M=R.eng.api.GetCoordinationMatrix(m.modelID);}catch(eM){M=null;}
       return bimBldShow(R.C.resViews.modelTriangles(m,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),bimBldShift(M),m,R.eng);
     });
-  });
+  });});
 }
 /* __acad3dV364 (C-10): the levels' areas read from the model just loaded, kept with the building b, if it is still the
    project's. A failure is said and leaves none, never old numbers */
@@ -139,7 +149,7 @@ function bimBldAsk(b){
   var B=A3D_BLD;
   if(B.asked===b&&B.ask)return B.ask;
   B.asked=b;
-  B.ask=bimBldEngine().then(function(R){
+  B.ask=bimBldTurn(function(){return bimBldEngine().then(function(R){
     if(A3D.bimModel!==b||!bimBldRingless(b))return;
     return Promise.resolve(R.eng.load(new TextEncoder().encode(b.ifc),function(){},{worker:false})).then(function(m){
       var prev=B.model;
@@ -148,7 +158,7 @@ function bimBldAsk(b){
       if(bimBldMeasure(b,R.C,R.eng))saveSoon();
       refreshProps();
     });
-  }).then(null,function(e){if(A3D.bimModel===b){B.meas='failed';B.bad=b;}console.warn('[BIM] The building could not be measured',e);refreshProps();});
+  });}).then(null,function(e){if(A3D.bimModel===b){B.meas='failed';B.bad=b;}console.warn('[BIM] The building could not be measured',e);refreshProps();});
   return B.ask;
 }
 /* __acad3dV366: its levels have no outlines: never measured, or saved before V366 */
@@ -213,6 +223,7 @@ function bimBldCommit(text,name,opts){
   var o=opts||{};
   if(o.undo!==false)pushUndo();
   A3D.bimModel=bimBldNext(A3D.bimModel,text,name);
+  if(o.made)A3D.bimModel.made=o.made;
   if(o.use)A3D.bimModel.use=o.use;   /* __acad3dV365: a building made from masses brings theirs */
   return bimBldDraw().then(function(n){saveSoon();hubEmit('building.changed',{rev:A3D.bimModel&&A3D.bimModel.rev});return n;},function(e){   /* __acad3dV312: Design's plan with the new footprints */
     var s=String(e&&e.message||e);

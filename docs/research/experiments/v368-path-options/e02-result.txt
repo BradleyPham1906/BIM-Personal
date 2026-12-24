@@ -1,0 +1,8 @@
+masses: {"gba":4400,"gfa":4020,"units":30,"storeys":9,"height":29.3,"levels":0}
+building: {"gba":4400,"gfa":4020,"units":30,"storeys":9,"height":29.3,"levels":9}
+Use the mass again pressed: [true,true]
+masses used again: {"gba":8800,"gfa":8040,"units":60,"storeys":9,"height":29.3,"levels":9}
+tower two floors higher: {"gba":9600,"gfa":8760,"units":68,"storeys":11,"height":35.5,"levels":9}
+made again: {"floors":11,"walls":44,"roofs":2,"area":5200,"added":true,"over":0,"said":"Added to the building: 11 floors, 44 walls, 2 roofs, 5200 m²"}
+after: {"gba":5200,"gfa":4740,"units":38,"storeys":11,"height":35.5,"levels":11}
+walls in it: 80

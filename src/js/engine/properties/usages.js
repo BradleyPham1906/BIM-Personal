@@ -8,7 +8,8 @@ import { bimBldUseChange, bimBldUseDrop } from './building-usage.js';
 import { bimAnalyzeDesign } from '../analysis/design-study.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
-import { bimMbCommand, bimMbUnmake } from '../site-tools/mass-building-run.js';
+import { bimMbCommand } from '../site-tools/mass-building-run.js';
+import { bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import {
@@ -210,6 +211,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(!bt)return false;
     var a=bt.getAttribute('data-propusageact'),b=a.split(':'),id=b[1],j=parseInt(b[2],10);
     if(a==='uadd'){bimUsageAdd('Usage');a3dToast('Usage added: name it and set its ratios');return true;}
+    if(a==='makeagain'){bimMbUpdate();return true;}   /* __acad3dV368 */
     if(a==='makebuilding'){bimMbCommand();return true;}   /* __acad3dV365 */
     if(a==='analyzedesign'){bimAnalyzeDesign();return true;}   /* __acad3dV366 */
     if(a==='presentdesign'){bimPresentDesign();return true;}   /* __acad3dV367 */

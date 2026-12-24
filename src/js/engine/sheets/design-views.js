@@ -173,11 +173,11 @@ function bimDvSun(date,time){
   return bimSunCalc(st.lat,st.lon,bimSunTzAt(st,date,time),date,time);
 }
 /* ---- the pictures of each figure: [{id, cap, url, w, h, k: pixels a metre, or 0, sub, north}] ---- */
-function bimDvAxo(w,h){
-  var b=bimDvBox(),v=bimDfViews(b)[0],a,f;
+function bimDvAxo(w,h,box,id){   /* box, id: another frame and its name (design-options.js) */
+  var b=box||bimDvBox(),v=bimDfViews(b)[0],a,f;
   if(!v)return [];
   a=bimDvAim(v.eye,v.at);f=bimDvFit(a.yaw,a.pitch,b,w,h);
-  return [{id:'axo',cap:'From the south-east',w:w,h:h,k:0,url:bimDvPicture({id:'axo|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvUsageCol,sig:'use'},w,h)}];
+  return [{id:'axo',cap:'From the south-east',w:w,h:h,k:0,url:bimDvPicture({id:(id||'axo')+'|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvUsageCol,sig:'use'},w,h)}];
 }
 var BIM_DV_SIDES=[['South',0],['East',Math.PI/2],['North',Math.PI],['West',-Math.PI/2]];
 function bimDvElev(w,h){
@@ -243,6 +243,6 @@ function bimDvShadow(w){
   });
 }
 export {
-  A3D_DVP, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvShadow, bimDvStreet, bimDvStudy,
-  bimDvStudyValid, bimDvTime
+  A3D_DVP, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvMine, bimDvShadow, bimDvStreet,
+  bimDvStudy, bimDvStudyValid, bimDvTime
 };

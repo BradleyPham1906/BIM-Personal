@@ -61,7 +61,9 @@ import { saveSoon } from '../core/objects-save.js';
     if(h.branches&&typeof h.branches==='object')for(k in h.branches)if(h.branches.hasOwnProperty(k)&&/^[A-Za-z0-9][A-Za-z0-9 _.\-]{0,39}$/.test(k)&&(h.branches[k]===null||ids[h.branches[k]]))br[k]=h.branches[k];
     var cur=typeof h.branch==='string'&&br.hasOwnProperty(h.branch)?h.branch:'main';
     if(!br.hasOwnProperty(cur))br[cur]=head;
-    return {v:1,head:head,commits:C,blobs:h.blobs,branches:br,branch:cur};
+    var names={};   /* __acad3dV369: the names given to options */
+    for(k in br)if(h.names&&typeof h.names==='object'&&typeof h.names['$'+k]==='string'&&h.names['$'+k])names['$'+k]=h.names['$'+k].slice(0,40);
+    return {v:1,head:head,commits:C,blobs:h.blobs,branches:br,branch:cur,names:names};
   }
   function bimHist(){
     if(!A3D.history||!Array.isArray(A3D.history.commits)||!A3D.history.blobs)A3D.history={v:1,head:null,commits:[],blobs:{}};
@@ -180,5 +182,6 @@ import { saveSoon } from '../core/objects-save.js';
   }
 export {
   bimCanon, bimHash, bimHex8, bimHist, bimHistChanges, bimHistCommit, bimHistCommitById, bimHistCommitDiff,
-  bimHistHead, bimHistLabel, bimHistMap, bimHistProps, bimHistStateOf, bimHistSumm, bimHistValid
+  bimHistHead, bimHistLabel, bimHistMap, bimHistProps, bimHistStateOf, bimHistSumm, bimHistTreeOf,
+  bimHistValid
 };
