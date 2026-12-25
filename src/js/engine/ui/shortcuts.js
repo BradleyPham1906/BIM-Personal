@@ -323,7 +323,10 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
         '<button class="a3d-ruitem'+(u==='m'?' on':'')+'" data-a3druitem="units:m">Metres</button>'+
         '<button class="a3d-ruitem'+(u==='cm'?' on':'')+'" data-a3druitem="units:cm">Centimetres</button>'+
         '<button class="a3d-ruitem'+(u==='mm'?' on':'')+'" data-a3druitem="units:mm">Millimetres</button>'+
-        '<label class="a3d-rurow">Decimals<input type="number" step="1" min="0" max="4" data-a3druset="units:dp" value="'+bimUnitDp()+'"></label>';
+        '<button class="a3d-ruitem'+(u==='ft'?' on':'')+'" data-a3druitem="units:ft">Feet</button>'+
+        '<button class="a3d-ruitem'+(u==='ft-in'?' on':'')+'" data-a3druitem="units:ft-in">Feet and inches</button>'+
+        (u==='ft-in'?'':'<label class="a3d-rurow">Decimals<input type="number" step="1" min="0" max="4" data-a3druset="units:dp" value="'+bimUnitDp()+'"></label>')+
+        '<div class="a3d-propnote">The sister apps follow, for what is opened next. '+(u==='ft-in'?'A number alone is inches. ':'')+'The analysis boards are metric.</div>';
     }
     if(id==='help')return bimShortcutsHtml();
     return '<div class="a3d-ruhd">'+bimEsc(id)+'</div>';

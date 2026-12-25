@@ -386,7 +386,7 @@ test('Print lists the live objects that are not up to date', () => {
 
 test('the display units are a field of the project (D10)', () => {
   E.bimSetUnits('mm', 1);
-  assert.deepEqual(E.bimProjectRecord().units, { key: 'mm', dp: 1 });
+  assert.deepEqual(E.bimProjectRecord().units, { key: 'mm', dp: 1, own: true }, 'own: a person has set it (V374c)');
   L.applyUnits(null);
   assert.deepEqual(L.unitState(), { key: 'm', dp: null }, 'a project with none is in metres');
   L.applyUnits({ key: 'cm', dp: 2 });

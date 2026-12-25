@@ -4,6 +4,7 @@ import { bimEnterDraftingMode, pushUndo, selSketch } from './plan-mode-sketch.js
 import { bimIsLocked } from '../bim/import-compliance.js';
 import { bimPickAnnotation } from '../annotation/annotation-pick.js';
 import { bimLayerPickable } from '../layers/layer-rules.js';
+import { bimUnGet, bimUnLenOr, bimUnNice, bimUnRow } from '../properties/units-project.js';
 import { bimPickDiag } from '../site-analysis/motion.js';
 import { A3D_GL } from '../render/webgl.js';
 import { bimPickGpu, bimPickGpuWanted } from '../render/gpu-pick.js';
@@ -260,12 +261,12 @@ import { closeDlg } from '../ui/touch-input.js';
   function bimSketchConstraintDesc(o,c){
     var lbl=bimSketchConstraintLabel(c.type);
     var names=c.refs.map(function(idx){return 'P'+(idx+1);});
-    if(c.type==='distance')return lbl+' ('+names[0]+'-'+names[1]+' = '+c.value.toFixed(3)+'m)';
+    if(c.type==='distance')return lbl+' ('+names[0]+'-'+names[1]+' = '+bimUnLenOr(c.value,c.value.toFixed(3)+'m')+')';
     if(c.type==='angle')return lbl+' ('+names[0]+names[1]+'/'+names[2]+names[3]+' = '+(c.value*180/Math.PI).toFixed(2)+'°)';
     if(c.type==='pointonline')return lbl+' ('+names[0]+' on '+names[1]+'-'+names[2]+')';
     if(c.type==='midpoint')return lbl+' ('+names[0]+' = mid of '+names[1]+'-'+names[2]+')';
     if(c.type==='symmetric_pt')return lbl+' ('+names[0]+'-'+names[1]+' about '+names[2]+')';
-    if(c.type==='radius'||c.type==='diameter')return lbl+' (arc '+names[0]+'-'+names[1]+' = '+c.value.toFixed(3)+'m)';   /* __acad3dV267 */
+    if(c.type==='radius'||c.type==='diameter')return lbl+' (arc '+names[0]+'-'+names[1]+' = '+bimUnLenOr(c.value,c.value.toFixed(3)+'m')+')';   /* __acad3dV267 */
     if(c.type==='pointonarc')return lbl+' ('+names[0]+' on arc '+names[1]+'-'+names[2]+')';
     if(c.type==='tangent')return lbl+' ('+names[0]+names[1]+' to arc '+names[2]+names[3]+')';
     if(c.type==='symmetric_line')return lbl+' ('+names[0]+'-'+names[1]+' about '+names[2]+'-'+names[3]+')';
@@ -367,13 +368,13 @@ import { closeDlg } from '../ui/touch-input.js';
     d.className='a3d-dlg';
     var nm=isAngle?'Angle':kind==='radius'?'Radius':kind==='diameter'?'Diameter':'Distance';   /* __acad3dV267 */
     d.innerHTML='<div class="a3d-dlghd">'+nm+' Constraint</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>'+(isAngle?'Angle (degrees)':nm+' (m)')+'</label><input type="number" step="any" data-a3dp="v" value="'+(isAngle?'45':'1')+'"></div>'+
+      (isAngle?'<div class="a3d-dlgrow"><label>Angle (degrees)</label><input type="number" step="any" data-a3dp="v" value="45"></div>':bimUnRow(nm,'data-a3dp="v"',bimUnNice(1)))+
       '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     var vI=d.querySelector('[data-a3dp="v"]');
     function submit(){
-      var v=parseFloat(vI.value);
+      var v=isAngle?parseFloat(vI.value):bimUnGet(vI);
       var eb=document.getElementById('a3d-dlgerr');
       if(!isFinite(v)){eb.textContent='Must be a number';return;}
       if(!isAngle&&v<=0){eb.textContent=nm+' must be a positive number';return;}

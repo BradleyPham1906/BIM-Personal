@@ -5,6 +5,7 @@ import { addSketchObj } from './command-ending.js';
 import { bimPolySignedArea } from '../bim/rooms.js';
 import { bimCircleFrom3Points } from '../annotation/dimensions.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
+import { bimUnGet, bimUnNice, bimUnRow } from '../properties/units-project.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { BIM_BULGE_EPS, bimBulgeAt } from './arc-storage.js';
@@ -134,12 +135,12 @@ import { closeDlg } from '../ui/touch-input.js';
     var d=document.createElement('div');
     d.className='a3d-dlg';
     d.innerHTML='<div class="a3d-dlghd">Circle: tangent, tangent, radius</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Radius, m</label><input type="number" min="0" step="any" data-a3dttr="r" value="1"></div>'+
+      bimUnRow('Radius','data-a3dttr="r"',bimUnNice(1))+
       '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     function submit(){
-      var r=parseFloat(d.querySelector('[data-a3dttr="r"]').value),c=bimCircleTTR(A.seg,B.seg,A.p,B.p,r);
+      var r=bimUnGet(d.querySelector('[data-a3dttr="r"]')),c=bimCircleTTR(A.seg,B.seg,A.p,B.p,r);
       if(!c){d.querySelector('#a3d-dlgerr').textContent=r>0?'Those lines are parallel: no circle touches both there':'The radius must be more than zero';return;}
       closeDlg();
       var cs=bimCircleSketch(c.center,c.radius);

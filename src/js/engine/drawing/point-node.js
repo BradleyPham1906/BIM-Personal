@@ -9,6 +9,7 @@ import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { BIM_HATCH_PATTERNS, bimPatternDraws, bimPatternLabel } from '../bim/type-instance-params.js';
 import { bimBoundaryEdges } from '../bim/rooms.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnGet, bimUnRow } from '../properties/units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
@@ -344,8 +345,8 @@ import { csgSubtract, meshPolys, polysToMesh } from '../bim/csg-booleans.js';
     var d=document.createElement('div');
     d.className='a3d-dlg';
     d.innerHTML='<div class="a3d-dlghd">'+(isDiv?'Divide':'Measure')+'</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>'+(isDiv?'Number of segments':'Segment length')+'</label>'+
-      '<input type="number" step="'+(isDiv?'1':'any')+'" data-a3dp="v" value="'+(isDiv?'4':(L/4).toFixed(3))+'"></div>'+
+      (isDiv?'<div class="a3d-dlgrow"><label>Number of segments</label><input type="number" step="1" data-a3dp="v" value="4"></div>':
+        bimUnRow('Segment length','data-a3dp="v"',Math.round(L/4*1000)/1000))+
       '<div class="a3d-propnote">'+bimEsc(o.name||'Object')+' is '+bimFmtLen(L)+' long, measured along the curve.'+
       (isDiv?' Dividing into n places n-1 points; the ends are not marked.'
             :' Points are stepped off from the start; any remainder is left at the far end.')+'</div>'+
@@ -354,7 +355,7 @@ import { csgSubtract, meshPolys, polysToMesh } from '../bim/csg-booleans.js';
     el.root.appendChild(d);el.dlg=d;
     var vI=d.querySelector('[data-a3dp="v"]');
     function submit(){
-      var v=parseFloat(vI.value);
+      var v=isDiv?parseFloat(vI.value):bimUnGet(vI);
       var eb=document.getElementById('a3d-dlgerr');
       /* Validated by the same builder the command runs, so the dialog cannot accept a value
          the geometry would then refuse. */

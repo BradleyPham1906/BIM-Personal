@@ -17782,7 +17782,7 @@ Spec `docs/work-orders/v373`; research `docs/research/research-first-press.md`; 
 - From disk (`file://`) BIM cannot run and says so; the plan prints.
 - Checks run after it: V342, V366, V368, V370 and V371. No full regression was run (Rule 1).
 
-## Phase 374 (V374) - Work by role (2026-12-25, parts A and B of five)
+## Phase 374 (V374) - Work by role (2026-12-25, parts A to C of five)
 
 Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`; D1 to D8 as recommended.
 
@@ -17807,4 +17807,14 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
   buttons; the list now carries each tool's button, in place of the five kept by hand.
 - Duct from Find a tool in a new project: ready in 4.0 s on a computer, 4.5 s on an emulated phone (software drawing). Schedules, Model Checks,
   Interference Check and Floor Plan still ask for a wider screen on a phone.
+- Part C, units. `units-text.js` is pure (WO-02 to WO-04); `units-project.js` is what the app calls. A project in m, cm or mm takes the old path at
+  every place, so its numbers are the same to the digit; only feet take the new one. 3.8227 m reads 12'-6 1/2", and leaving the field moves nothing.
+- `A3D_UNITS.own` marks a project whose unit was chosen. Only such a project tells the sister apps, through `cc-units`. A project saved by the build
+  before this (`efce23cd`, opened by the check) has none: it stays in metres and leaves the key alone.
+- BimCraft reads `bimcraft.model.units` before `cc-units`, so a unit once picked in its own bar held against the project's. Telling clears it.
+- Opened after the choice, BIM, Civil, Model, Takeoff and Markup read in it, both ways. Open already: BIM follows, Markup and Model keep theirs until
+  opened again. Civil's new projects are in US survey feet. Parts and Detail do not read the key.
+- Lot lines and setbacks are in decimal feet, as surveys write them; areas in whole square feet, with acres. Volumes, usage areas, text heights,
+  ground elevations and the analysis boards stay metric and say so.
+- Playwright's Chromium says en-US, so new projects in the suites would start in feet: `run_all.py` sets `LANGUAGE=en_GB`. No full regression was run.
 - `node --check` fails on `hub/hub.js`, as it did before this: it declares `A3D_HUB`, which it also imports from `history/hub-sync.js`.

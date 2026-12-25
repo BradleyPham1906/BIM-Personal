@@ -36,6 +36,8 @@ export function installBrowser(g) {
   if (!g.navigator || !g.navigator.userAgent) {
     try { Object.defineProperty(g, 'navigator', { value: { userAgent: 'node', platform: 'node', language: 'en' }, configurable: true }); } catch (e) {}
   }
+  /* Node calls itself a US English browser, in which a new project starts in feet and inches (V374c): the tests start in metres */
+  try { Object.defineProperty(g.navigator, 'language', { value: 'en-GB', configurable: true }); } catch (e) {}
   g.location = { href: 'http://localhost/', origin: 'http://localhost', protocol: 'http:', host: 'localhost', hash: '', search: '', pathname: '/' };
   g.addEventListener = () => {};
   g.removeEventListener = () => {};

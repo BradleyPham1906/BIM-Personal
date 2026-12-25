@@ -15,6 +15,7 @@ Output is buffered per suite and printed on completion, so a parallel run reads 
 serial one rather than interleaving. Same verdict rules, same exit code.
 """
 import concurrent.futures
+import os
 import pathlib
 import re
 import subprocess
@@ -22,6 +23,8 @@ import sys
 import time
 
 HERE = pathlib.Path(__file__).resolve().parent
+# V374c: a new project starts in feet and inches in a US English browser; the suites are written in metres
+ENV = dict(os.environ, LANG='en_GB.UTF-8', LANGUAGE='en_GB')
 
 args = [a for a in sys.argv[1:] if not a.startswith('-j')]
 jobs = 4
@@ -38,7 +41,7 @@ suites = sorted(p.name for p in HERE.glob('bim_phase*.py') if FILT in p.name)
 def run_one(s):
     try:
         r = subprocess.run([sys.executable, s, HTML], cwd=str(HERE),
-                           capture_output=True, text=True, timeout=900)
+                           capture_output=True, text=True, timeout=900, env=ENV)
         out = r.stdout + r.stderr
     except subprocess.TimeoutExpired:
         return s, None, 'TIMEOUT', 'timeout'

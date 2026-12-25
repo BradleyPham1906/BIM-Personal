@@ -16,6 +16,7 @@ import { bimRectFootprint } from '../bim/columns-openings.js';
 import { bimDxfLayerName, bimDxfPair, bimWallOpeningBreaks } from './dxf-export.js';
 import { bimLayerEff } from '../layers/layer-rules.js';
 import { bimLinetypeDef } from '../layers/select-change.js';
+import { bimUnLenOr } from '../properties/units-project.js';
 import { BIM_DXF_HATCH_OUT, dxfPatternLines, dxfPatternTile } from './dxf-entities.js';
 import { BIM_BULGE_EPS, bimBulgeAt, bimHasBulge } from '../drawing/arc-storage.js';
 import { bimHatchGraphics, bimIsHatch } from '../drawing/hatch.js';
@@ -217,7 +218,7 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
         }
         poly(cPts,true,lay);
         line(o.dStart,o.dEdge,lay);
-        text([(o.dStart[0]+o.dEdge[0])/2,(o.dStart[1]+o.dEdge[1])/2],(bimDimKind(o)==='diameter'?'D':'R')+o.value.toFixed(2),0.2,lay);
+        text([(o.dStart[0]+o.dEdge[0])/2,(o.dStart[1]+o.dEdge[1])/2],(bimDimKind(o)==='diameter'?'D':'R')+bimUnLenOr(o.value,o.value.toFixed(2)),0.2,lay);
       }else if(o.t==='dim'&&bimDimKind(o)==='leader'){
         poly([o.anchor,o.elbow,o.landing],false,lay);
         text(o.landing,o.label||'',0.2,lay);

@@ -3,7 +3,10 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { BIM_SCHEME_COLS } from '../bim/room-colour-fill.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { A3D_PROP_GROUPS_OPEN, bimDispNum, bimPropGroup, bimPropRow, bimPropText } from './palette.js';
+import {
+  A3D_PROP_GROUPS_OPEN, bimDispNum, bimLenLabel, bimPropGroup, bimPropRow, bimPropText
+} from './palette.js';
+import { bimUnAreaOr, bimUnFeet, bimUnField, bimUnGet, bimUnLenOr, bimUnSq } from './units-project.js';
 import { bimBldUseChange, bimBldUseDrop } from './building-usage.js';
 import { bimAnalyzeDesign } from '../analysis/design-study.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
@@ -28,7 +31,9 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   }
   function bimUsagePct(x){return String(Math.round(x*1000)/10)+'%';}
   function bimUsageNum(v){return String(Math.round(v*100)/100);}
-  function bimUsageArea(v){return bimDispNum(v,2)+' m\u00b2';}
+  function bimUsageArea(v){return bimUnAreaOr(v,bimDispNum(v,2)+' m\u00b2');}
+  function bimUsageThree(g){return bimUnFeet()?'GBA '+bimUnSq(g.GBA)+' \u00b7 GFA '+bimUnSq(g.GFA)+' \u00b7 NSA '+bimUnSq(g.NSA)+' ft\u00b2':
+    'GBA '+bimDispNum(g.GBA,2)+' \u00b7 GFA '+bimDispNum(g.GFA,2)+' \u00b7 NSA '+bimDispNum(g.NSA,2)+' m\u00b2';}
   function bimUsageSwatch(col){return '<span class="a3d-uswatch" style="background:'+bimEsc(col)+'"></span>';}
   /* the names a formula can read at its place in the usage, and the first it reads that it cannot */
   function bimUsageFormulaProblem(u,j){
@@ -60,7 +65,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       '<select data-propusage="set">'+bimUsageOptionsHtml(same?(o.usage||''):'__mixed')+'</select>');
     if(!many&&u){
       var m=bimUsageMeasure(o);
-      if(m.kind==='mass')r+=bimPropRow('Storeys',bimMnRowHtml(o))+bimPropText('Floors',m.levels+' at '+bimUsageNum(u.ftf)+' m, '+bimDispNum(m.height,2)+' m tall');
+      if(m.kind==='mass')r+=bimPropRow('Storeys',bimMnRowHtml(o))+bimPropText('Floors',m.levels+' at '+bimUnLenOr(u.ftf,bimUsageNum(u.ftf)+' m')+', '+bimUnLenOr(m.height,bimDispNum(m.height,2)+' m')+' tall');
       if(m.kind!=='room'){
         r+=bimPropText('GBA',bimUsageArea(m.GBA));
         r+=bimPropText('GFA',bimUsageArea(m.GFA)+' ('+bimUsagePct(u.gfa)+' of GBA)');
@@ -80,10 +85,9 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       var k,v=[];
       for(k in g.values)if(g.values.hasOwnProperty(k))v.push(k+' '+bimUsageNum(g.values[k]));
       r+='<div class="a3d-prow ro a3d-uarea"><div class="a3d-plabel">'+bimUsageSwatch(g.color)+bimEsc(g.name)+'</div>'+
-        '<div class="a3d-pval"><span class="a3d-pstatic">'+g.count+' \u00b7 GBA '+bimDispNum(g.GBA,2)+' \u00b7 GFA '+bimDispNum(g.GFA,2)+
-        ' \u00b7 NSA '+bimDispNum(g.NSA,2)+' m\u00b2'+(v.length?'<br>'+bimEsc(v.join(', ')):'')+(g.errors?'<br>'+g.errors+' formula error'+(g.errors===1?'':'s'):'')+'</span></div></div>';
+        '<div class="a3d-pval"><span class="a3d-pstatic">'+g.count+' \u00b7 '+bimUsageThree(g)+(v.length?'<br>'+bimEsc(v.join(', ')):'')+(g.errors?'<br>'+g.errors+' formula error'+(g.errors===1?'':'s'):'')+'</span></div></div>';
     });
-    if(s.rows.length>1)r+=bimPropText('Total','GBA '+bimDispNum(s.total.GBA,2)+' \u00b7 GFA '+bimDispNum(s.total.GFA,2)+' \u00b7 NSA '+bimDispNum(s.total.NSA,2)+' m\u00b2');
+    if(s.rows.length>1)r+=bimPropText('Total',bimUsageThree(s.total));
     return bimPropGroup(title,r);
   }
   /* the library: one line per usage, the open one's fields under it */
@@ -92,14 +96,14 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     for(i=0;i<L.length;i++){
       u=L[i];id=bimEsc(u.id);
       r+='<div class="a3d-prow a3d-uhead"><div class="a3d-plabel">'+bimUsageSwatch(u.color)+bimEsc(u.name)+   /* __acad3dV199: the figures under the name, not wrapped beside the button */
-        '<span class="a3d-usum">GFA '+bimUsagePct(u.gfa)+' \u00b7 NSA '+bimUsagePct(u.nsa)+' \u00b7 '+bimUsageNum(u.ftf)+' m</span></div><div class="a3d-pval">'+
+        '<span class="a3d-usum">GFA '+bimUsagePct(u.gfa)+' \u00b7 NSA '+bimUsagePct(u.nsa)+' \u00b7 '+bimUnLenOr(u.ftf,bimUsageNum(u.ftf)+' m')+'</span></div><div class="a3d-pval">'+
         '<button type="button" class="a3d-pedit" data-propusageact="open:'+id+'" aria-expanded="'+(A3D_USAGE_OPEN===u.id?'true':'false')+'">'+(A3D_USAGE_OPEN===u.id?'Done':'Edit')+'</button></div></div>';
       if(A3D_USAGE_OPEN!==u.id)continue;
       r+=bimPropRow('Name','<input type="color" data-propusage="u:'+id+':color" value="'+bimEsc(u.color)+'" aria-label="Colour"> '+
         '<input type="text" data-propusage="u:'+id+':name" value="'+bimEsc(u.name)+'" style="width:62%">');
       r+=bimPropRow('GBA \u2192 GFA (%)','<input type="number" step="any" min="0" max="100" data-propusage="u:'+id+':gfa" value="'+bimUsageNum(u.gfa*100)+'">');
       r+=bimPropRow('GFA \u2192 NSA (%)','<input type="number" step="any" min="0" max="100" data-propusage="u:'+id+':nsa" value="'+bimUsageNum(u.nsa*100)+'">');
-      r+=bimPropRow('Floor to Floor (m)','<input type="number" step="any" min="1" max="20" data-propusage="u:'+id+':ftf" value="'+bimUsageNum(u.ftf)+'">');
+      r+=bimUnFeet()?bimPropRow(bimLenLabel('Floor to Floor'),bimUnField('data-propusage="u:'+id+':ftf"',u.ftf)):bimPropRow('Floor to Floor (m)','<input type="number" step="any" min="1" max="20" data-propusage="u:'+id+':ftf" value="'+bimUsageNum(u.ftf)+'">');
       for(j=0;j<(u.params||[]).length;j++)
         r+=bimPropRow('Parameter','<div class="a3d-ukv"><input type="text" data-propusage="p:'+id+':'+j+':key" value="'+bimEsc(u.params[j].key)+'" aria-label="Name">'+
           '<span>=</span><input type="number" step="any" data-propusage="p:'+id+':'+j+':value" value="'+bimEsc(u.params[j].value)+'" aria-label="Value">'+
@@ -188,10 +192,10 @@ import { refreshTree } from '../sheets/presentation-panel.js';
         u.name=x;return;
       }
       if(fld==='color'){if(!/^#[0-9a-fA-F]{6}$/.test(v))return 'That is not a colour';u.color=v.toLowerCase();return;}
-      x=parseFloat(v);
+      x=f.getAttribute('data-unlen')?bimUnGet(f):parseFloat(v);
       if(!isFinite(x))return 'That must be a number';
       if(fld==='gfa'||fld==='nsa'){if(x<0||x>100)return 'A ratio is from 0 to 100%';u[fld]=x/100;return;}
-      if(fld==='ftf'){if(x<1||x>20)return 'A floor-to-floor height is from 1 to 20 m';u.ftf=x;return;}
+      if(fld==='ftf'){if(x<1||x>20)return 'A floor-to-floor height is from '+bimUnLenOr(1,'1')+' to '+bimUnLenOr(20,'20 m');u.ftf=x;return;}
       return 'Unknown field';
     });
     var j=parseInt(b[2],10),part=b[3];

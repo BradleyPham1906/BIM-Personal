@@ -13,6 +13,7 @@ import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimIsoStop } from '../bim/interiors-views-model.js';
 import { bimFileNotWork, bimFileOpen, bimFileSave } from '../io/file-save.js';
 import { bimDispLen, bimLenInputToMetres, bimLenLabel } from '../properties/palette.js';
+import { bimUnField, bimUnMark } from '../properties/units-project.js';
 import { bimClbKey } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { A3D_BCA } from '../bim/bimcraft-app.js';
@@ -206,7 +207,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
        Option letters are read ONLY when nothing is typed, because 'c' and 'u' are not part of a
        coordinate: while a number is being entered they would be a typo, not a command. */
     if(A3D.sk&&BIM_COORD_TOOLS[A3D.sk.tool]){
-      if(!ev.ctrlKey&&!ev.metaKey&&/^[0-9.,@<#-]$/.test(ev.key)){
+      if(!ev.ctrlKey&&!ev.metaKey&&(/^[0-9.,@<#-]$/.test(ev.key)||bimUnMark(ev.key,A3D_TYPING.buf))){
         A3D_TYPING.active=true;A3D_TYPING.buf+=ev.key;
         bimSyncStatusHint();paint();ev.preventDefault();ev.stopImmediatePropagation();return;
       }
@@ -346,7 +347,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     var h='<div class="a3d-dlghd">'+tp.n+' parameters</div><div class="a3d-dlgbody">',i;
     for(i=0;i<tp.prm.length;i++){
       h+='<div class="a3d-dlgrow"><label>'+(dlgIsLen(tp.prm[i][0])?bimLenLabel(tp.prm[i][0]):tp.prm[i][0])+'</label>'+
-        '<input type="number" step="any" data-a3dp="'+tp.prm[i][0]+'" value="'+(dlgIsLen(tp.prm[i][0])?bimDispLen(tp.prm[i][1]):tp.prm[i][1])+'"></div>';
+        (dlgIsLen(tp.prm[i][0])?bimUnField('data-a3dp="'+tp.prm[i][0]+'"',tp.prm[i][1]):'<input type="number" step="any" data-a3dp="'+tp.prm[i][0]+'" value="'+tp.prm[i][1]+'">')+'</div>';
     }
     h+='<div id="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft">'+

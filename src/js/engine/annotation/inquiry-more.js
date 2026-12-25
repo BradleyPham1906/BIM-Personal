@@ -50,7 +50,7 @@ import { closeDlg } from '../ui/touch-input.js';
       if(!P)continue;
       if(n)rows.push('-');
       n++;
-      var U=bimUnitDef(),s=U.scale||1,L=U.label,f=function(v,k){return bimTrimNum((v*Math.pow(s,k)).toFixed(Math.max(bimUnitDp(),3)));};
+      var U=bimUnitDef(),s=U.scale||1,L=U.sq||U.label,f=function(v,k){return bimTrimNum((v*Math.pow(s,k)).toFixed(Math.max(bimUnitDp(),3)));};
       rows.push(['Object',o.name||o.id],['Area',f(P.area,2)+' '+L+'\u00b2'],['Perimeter',f(P.perimeter,1)+' '+L],
         ['Centroid','X '+f(P.cx,1)+'  Y '+f(P.cy,1)],
         ['Ixx (about centroid)',f(P.Ixx,4)+' '+L+'\u2074'],['Iyy (about centroid)',f(P.Iyy,4)+' '+L+'\u2074'],['Ixy',f(P.Ixy,4)+' '+L+'\u2074'],

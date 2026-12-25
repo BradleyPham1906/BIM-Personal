@@ -7,6 +7,7 @@ import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
 import { bimFileAsk } from '../io/file-save.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
+import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
 import { bimUsageAssign, bimUsageOptionsHtml } from '../properties/usages.js';
 import {
   bimZn, bimZnCalc, bimZnHas, bimZnLegs, bimZnPlate, bimZnProperty
@@ -236,7 +237,7 @@ function bimMnCardHtml(){
   return '<div class="a3d-mnc">'+(L.length>1?'<label><span>Mass</span><select data-mn="pick">'+L.map(function(x){return '<option value="'+bimEsc(x.id)+'"'+(x===o?' selected':'')+'>'+bimEsc(x.name||'Mass')+'</option>';}).join('')+'</select></label>':'')+
     '<label><span>Usage</span><select data-mn="use" data-mnid="'+bimEsc(o.id)+'">'+bimUsageOptionsHtml(u?u.id:'')+'</select></label>'+
     '<div class="a3d-mnl"><span>Storeys</span>'+bimMnRowHtml(o)+'</div>'+
-    '<p>'+bimDispNum(M.h,1)+' m high, '+bimLvGroup(bimDispNum(M.gfa,0))+' m\u00b2 of floor'+(typeof un==='number'?', '+un+' home'+(un===1?'':'s'):'')+'</p></div>';
+    '<p>'+bimUnLenOr(M.h,bimDispNum(M.h,1)+' m')+' high, '+bimUnAreaOr(M.gfa,bimLvGroup(bimDispNum(M.gfa,0))+' m\u00b2')+' of floor'+(typeof un==='number'?', '+un+' home'+(un===1?'':'s'):'')+'</p></div>';
 }
 function bimMnAct(a,id,v){
   var o=objById(id),M;

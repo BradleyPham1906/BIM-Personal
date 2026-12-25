@@ -4,6 +4,7 @@ import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimResolveGraphics } from './type-instance-params.js';
 import { bimPolyArea } from './rooms.js';
 import { BIM_ROOM_FIELDS, bimOccLoadRow, bimRoomField } from './room-data-occupancy.js';
+import { bimUnAreaOr } from '../properties/units-project.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimCloneRegion } from './region-dependents.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
@@ -176,7 +177,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     A3D.objs.push(o);
     A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
     refreshTree();refreshHud();paint();saveSoon();
-    a3dToast(o.name+' ('+o.number+') created \u2014 '+o.area.toFixed(2)+' m\u00b2');
+    a3dToast(o.name+' ('+o.number+') created \u2014 '+bimUnAreaOr(o.area,o.area.toFixed(2)+' m\u00b2'));
     return o;
   }
 export {

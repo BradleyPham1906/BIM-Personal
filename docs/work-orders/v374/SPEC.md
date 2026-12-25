@@ -1,7 +1,7 @@
 # V374 spec: work by role
 
-Research: `docs/research/research-work-by-role.md` (decisions D1 to D8 in its part 5, **waiting for the owner**). Implementation target: local `main`.
-Written by Claude, 2026-12-25. Nothing is built.
+Research: `docs/research/research-work-by-role.md` (decisions D1 to D8 in its part 5; the owner, 2026-12-25: "Go as recommended"). Implementation target: local `main`.
+Written by Claude, 2026-12-25. Built: parts A, B and C. Next: D.
 
 ## 1. What it does for the user
 

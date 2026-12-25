@@ -65,7 +65,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
     if(!W.page&&!W.B.pageOff&&W.objs.some(function(n){return n.t!=='fig';})){
       var fb0=bimBdeFigBox(W),mx=0,my=0;
       W.objs.forEach(function(n){var q=bimBobBox(n,fb0);if(q){mx=Math.max(mx,q.x+q.w);my=Math.max(my,q.y+q.h);}});
-      auto=bimPgFit(mx,my,/^(ft|in|ftin)$/.test(A3D_UNITS.key));
+      auto=bimPgFit(mx,my,/^(ft|in|ftin|ft-in)$/.test(A3D_UNITS.key));
       W.page={key:auto.key,o:auto.o};
     }
     if(W.page&&bimPgValid(W.page)){W.B.page=bimPgValid(W.page);delete W.B.pageOff;}else delete W.B.page;
@@ -150,7 +150,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
       n.fr=fr.id;
       if(kind==='legend'){n.w=60;n.h=40;n.x=fr.x+fr.w+5;n.y=fr.y;}
       else if(kind==='north'){n.w=14;n.h=18;n.x=fr.x+fr.w-18;n.y=fr.y+4;}
-      else{n.w=Math.max(40,fr.w*0.45);n.h=11;n.x=fr.x;n.y=fr.y+fr.h+3;n.un=/^(ft|in|ftin)$/.test(A3D_UNITS.key)?'ft':'m';}
+      else{n.w=Math.max(40,fr.w*0.45);n.h=11;n.x=fr.x;n.y=fr.y+fr.h+3;n.un=/^(ft|in|ftin|ft-in)$/.test(A3D_UNITS.key)?'ft':'m';}
     }
     else return null;
     if(extra)for(f in extra)if(extra.hasOwnProperty(f))n[f]=extra[f];

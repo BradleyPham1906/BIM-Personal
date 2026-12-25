@@ -23,7 +23,7 @@ import { bimDimChainPoint, bimIsDimChainTool } from '../annotation/dim-tools.js'
 import { bimPresentGraphics } from '../layers/plot-by-layers.js';
 import { bimHexA, bimLayerAlpha, bimLayerLook, bimLayerShown } from '../layers/layer-rules.js';
 import { bimWideLook } from '../layers/object-look.js';
-import { bimUnitDef } from '../properties/palette.js';
+import { bimUnAreaOr, bimUnLenOr, bimUnPart, bimUnTyped } from '../properties/units-project.js';
 import { bimLsPickPoint } from '../site-analysis/land-shape.js';
 import { bimAwCtxCol } from '../site-analysis/analysis-workspace.js';
 import { bimOcctRevolvePoint } from '../solids/occt-tools.js';
@@ -112,36 +112,35 @@ import { cvH, cvW } from '../ui/canvas-size.js';
 
      __acad3dV123: lengths are typed in the project's unit, as AutoCAD reads them in drawing
      units. They were read as metres, so in a millimetre project 3000 drew a wall three kilometres
-     long. An angle stays in degrees. */
+     long. An angle stays in degrees. __acad3dV374c: 10'-6", 6 and 3 m too (units-text.js). */
   function bimParseCoordInput(s,sk){
     if(!sk)return null;
     s=String(s||'').trim();
     if(!s)return null;
-    var rel=false,sc=bimUnitDef().scale;
+    var rel=false;
     if(s.charAt(0)==='@'){rel=true;s=s.slice(1);}
     else if(s.charAt(0)==='#'){s=s.slice(1);}
     var last=sk.pts.length?sk.pts[sk.pts.length-1]:null;
     var i,a,b;
     if(s.indexOf('<')>=0){
       i=s.indexOf('<');
-      a=parseFloat(s.slice(0,i));b=parseFloat(s.slice(i+1));
+      a=bimUnPart(s.slice(0,i));b=parseFloat(s.slice(i+1));
       if(!isFinite(a)||!isFinite(b))return null;
-      var t=b*Math.PI/180,vx=Math.cos(t)*a/sc,vz=-Math.sin(t)*a/sc;
+      var t=b*Math.PI/180,vx=Math.cos(t)*a,vz=-Math.sin(t)*a;
       if(rel){if(!last)return null;return [last[0]+vx,last[1]+vz];}
       return [vx,vz];
     }
     if(s.indexOf(',')>=0){
       i=s.indexOf(',');
-      a=parseFloat(s.slice(0,i));b=parseFloat(s.slice(i+1));
+      a=bimUnPart(s.slice(0,i));b=bimUnPart(s.slice(i+1));
       if(!isFinite(a)||!isFinite(b))return null;
-      a/=sc;b/=sc;
       if(rel){if(!last)return null;return [last[0]+a,last[1]+b];}
       return [a,b];
     }
     /* Direct distance entry: a bare number travels along the direction the rubber band is
        already pointing. This is the ortho workflow -- push the cursor the way you want to go,
        type the number, press Enter. */
-    var d=parseFloat(s)/sc;
+    var d=bimUnPart(s);
     if(!isFinite(d)||d<=0||!last)return null;
     var dir=sk.liveDir||[1,0];
     return [last[0]+dir[0]*d,last[1]+dir[1]*d];
@@ -795,7 +794,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       var inW=bimInteriorPoint(o.pts.map(function(p){return [p[0]+ox,p[1]+oz];}));
       if(inW){cx=inW[0];cz=inW[1];}
       var cp=toScreen([cx,y0,cz],V,W,H);
-      var line1=(o.number?o.number+'  ':'')+o.name,line2=o.area.toFixed(2)+' m\u00b2'+
+      var line1=(o.number?o.number+'  ':'')+o.name,line2=bimUnAreaOr(o.area,o.area.toFixed(2)+' m\u00b2')+
         ((bimIsRegionDep(o)&&o.region.open)?' (not enclosed)':'');   /* __acad3dV99 */
       ctx.font='bold 11px system-ui,sans-serif';
       var w1=ctx.measureText(line1).width;
@@ -834,7 +833,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(pe[0],pe[1]);ctx.stroke();ctx.setLineDash([]);
       }
       var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
-      var label=(A3D_TYPING.active?(A3D_TYPING.buf||'0'):(sk.liveLen||0).toFixed(2));
+      var label=(A3D_TYPING.active?(A3D_TYPING.buf?bimUnTyped(A3D_TYPING.buf):'0'):bimUnLenOr(sk.liveLen||0,(sk.liveLen||0).toFixed(2)));
       if(!A3D_TYPING.active&&typeof sk.hover.polar==='number')label+=' < '+(Math.round(sk.hover.polar*100)/100)+'°';
       ctx.font='11px system-ui,sans-serif';
       var tw=ctx.measureText(label).width;

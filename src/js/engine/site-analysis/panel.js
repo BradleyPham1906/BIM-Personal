@@ -31,8 +31,9 @@ import { bimDimKind } from '../annotation/dimensions.js';
 import { bimObjLookRows } from '../layers/object-look.js';
 import { bimEsc, bimLayerOptionsHtml } from '../layers/layer-manager.js';
 import {
-  bimDispNum, bimObjTypeLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText
+  bimDispNum, bimLenLabel, bimObjTypeLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText
 } from '../properties/palette.js';
+import { bimUnAreaRow, bimUnFeet, bimUnField, bimUnLenOr, bimUnLotOr } from '../properties/units-project.js';
 import { bimUsageLibraryHtml, bimUsagePropsHtml } from '../properties/usages.js';
 import { bimBldUsageHtml } from '../properties/building-usage.js';
 import { bimIntPropsHtml } from '../properties/programme.js';
@@ -491,35 +492,36 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     if(o.bim&&o.bim.type==='wall'){
       if(o.bim.centerline){
         // __acad3dV77: Location Line moved up to Constraints; the rest now share one format.
-        dims+=bimPropLen('Thickness',o.bim.thickness,'thickness',0.01);
-        dims+=bimPropLen('Height',o.bim.height,'height',0.01);
+        dims+=bimPropLen('Thickness',o.bim.thickness,'thickness');
+        dims+=bimPropLen('Height',o.bim.height,'height');
         dims+=bimPropLenText('Length',bimWallLength(o.bim.centerline,o.bim.closed,o.bim.bulges));
       }else{
         dims+=bimPropText('Geometry','Imported \u2014 not parametric');
       }
     }else if(o.bim&&o.bim.type==='floor'){
-      dims+=bimPropLen('Thickness',o.bim.thickness,'fthickness',0.01);
-      if(o.bim.profile)dims+=bimPropText('Area (m\u00b2)',bimDispNum(bimPolyArea(o.bim.profile),2));
+      dims+=bimPropLen('Thickness',o.bim.thickness,'fthickness');
+      if(o.bim.profile)dims+=bimUnAreaRow('Area',bimPolyArea(o.bim.profile));
     }else if(o.bim&&o.bim.type==='ceiling'){
       dims+=bimPropLenText('Height Above Level',o.bim.heightAbove);
       dims+=bimPropLenText('Thickness',o.bim.thickness);
-      if(o.bim.profile)dims+=bimPropText('Area (m\u00b2)',bimDispNum(bimPolyArea(o.bim.profile),2));
+      if(o.bim.profile)dims+=bimUnAreaRow('Area',bimPolyArea(o.bim.profile));
       dims+=bimPropText('Follows',bimFollowsText(o));   /* __acad3dV99 */
     }else if(bimIsProperty(o)){   /* __acad3dV103: the survey, its closure, its setbacks */
       var pg=bimPropertyGeometry(o),li;
-      dims+=bimPropText('Point of beginning',o.start[0].toFixed(3)+', '+o.start[1].toFixed(3));
+      dims+=bimPropText('Point of beginning',bimUnLotOr(o.start[0],o.start[0].toFixed(3))+', '+bimUnLotOr(o.start[1],o.start[1].toFixed(3)));
       for(li=0;li<o.legs.length;li++)
-        dims+=bimPropText('Leg '+(li+1),bimFormatBearing(o.legs[li].az)+'  '+o.legs[li].d.toFixed(3)+' m');
-      dims+=bimPropText('Closure',pg.misclosure<0.0005?'Closes':('Misclosure '+pg.misclosure.toFixed(3)+' m (1:'+Math.round(pg.precision)+')'));
-      dims+=bimPropText('Perimeter (m)',bimDispNum(pg.perimeter,3));
-      dims+=bimPropText('Area (m\u00b2)',bimDispNum(pg.area,2));
-      dims+=bimPropText('Area (ha)',bimDispNum(pg.area/10000,4));
+        dims+=bimPropText('Leg '+(li+1),bimFormatBearing(o.legs[li].az)+'  '+bimUnLotOr(o.legs[li].d,o.legs[li].d.toFixed(3)+' m'));
+      dims+=bimPropText('Closure',pg.misclosure<0.0005?'Closes':('Misclosure '+bimUnLotOr(pg.misclosure,pg.misclosure.toFixed(3)+' m')+' (1:'+Math.round(pg.precision)+')'));
+      dims+=bimUnFeet()?bimPropText('Perimeter',bimUnLotOr(pg.perimeter,'')):bimPropText('Perimeter (m)',bimDispNum(pg.perimeter,3));
+      dims+=bimUnAreaRow('Area',pg.area);
+      dims+=bimUnFeet()?bimPropText('Area (acres)',bimDispNum(pg.area/4046.8564224,3)):bimPropText('Area (ha)',bimDispNum(pg.area/10000,4));
       dims+=bimPropRow('Survey','<button class="a3d-pedit" data-propact="propedit">Edit legs...</button>');
-      var sbr=bimPropRow('All sides (m)','<input type="number" step="any" min="0" data-propsetback="all" value="">');
+      var sbr=bimUnFeet()?bimPropRow(bimLenLabel('All sides'),'<input type="text" data-unlen="1" autocomplete="off" spellcheck="false" data-propsetback="all" value="">'):
+        bimPropRow('All sides (m)','<input type="number" step="any" min="0" data-propsetback="all" value="">');
       for(li=0;li<o.legs.length;li++)
-        sbr+=bimPropRow('Side '+(li+1)+' (m)','<input type="number" step="any" min="0" data-propsetback="'+li+'" value="'+((o.setbacks&&o.setbacks[li])||0)+'">');
+        sbr+=bimUnFeet()?bimPropRow(bimLenLabel('Side '+(li+1)),bimUnField('data-propsetback="'+li+'"',(o.setbacks&&o.setbacks[li])||0)):bimPropRow('Side '+(li+1)+' (m)','<input type="number" step="any" min="0" data-propsetback="'+li+'" value="'+((o.setbacks&&o.setbacks[li])||0)+'">');
       if(pg.setback&&pg.setback.error)sbr+=bimPropText('Buildable area',pg.setback.error);
-      else if(pg.setback)sbr+=bimPropText('Buildable area (m\u00b2)',bimDispNum(bimPolyArea(pg.setback.ring),2));
+      else if(pg.setback)sbr+=bimUnAreaRow('Buildable area',bimPolyArea(pg.setback.ring));
       var vio=bimSetbackViolations(o);
       sbr+=bimPropText('Violations',vio.list.length?vio.list.map(function(v){return v.name;}).join(', '):'None');
       h+=bimPropGroup('Setbacks',sbr);
@@ -532,9 +534,9 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       dims+=bimPropLenText('Thickness',o.bim.thickness);
       dims+=bimPropText('Concrete (m\u00b3)',bimDispNum(bimFootingVolume(o),3));
     }else if(o.bim&&o.bim.type==='column'){
-      dims+=bimPropLen('Width',o.bim.width,'cwidth',0.01);
-      dims+=bimPropLen('Depth',o.bim.depth,'cdepth',0.01);
-      dims+=bimPropLen('Height',o.bim.height,'cheight',0.01);
+      dims+=bimPropLen('Width',o.bim.width,'cwidth');
+      dims+=bimPropLen('Depth',o.bim.depth,'cdepth');
+      dims+=bimPropLen('Height',o.bim.height,'cheight');
       /* __acad3dV81: orientation is real state now, so it is editable here as well as by the
          rotate ring -- a number is the only way to set an exact angle. */
       dims+=bimPropRow('Rotation (\u00b0)','<input type="number" step="any" data-propf="crot" '+
@@ -546,14 +548,14 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
         '<option value="hip"'+(rs==='hip'?' selected':'')+'>Hip</option>'+
         '<option value="gable"'+(rs==='gable'?' selected':'')+'>Gable</option></select>');
       dims+=bimPropRow('Slope','<input type="number" step="any" data-propf="rpitch" value="'+o.bim.pitch+'">');
-      dims+=bimPropLen('Thickness',o.bim.thickness,'rthick',0.01);
+      dims+=bimPropLen('Thickness',o.bim.thickness,'rthick');
     }else if(o.bim&&o.bim.type==='stair'){
       dims+=bimPropText('Risers',o.bim.numSteps);
       dims+=bimPropLenText('Riser Height',o.bim.riserH);
       dims+=bimPropLenText('Tread Depth',o.bim.treadD);
       dims+=bimPropLenText('Total Rise',o.bim.totalRise);
     }else if(o.t==='room'){
-      dims+=bimPropText('Area (m\u00b2)',bimDispNum(o.area,2));
+      dims+=bimUnAreaRow('Area',o.area);
       dims+=bimPropText('Perimeter Points',o.pts.length);
       dims+=bimPropText('Follows',bimFollowsText(o));   /* __acad3dV99 */
     }else if(o.t==='dim'){
@@ -578,7 +580,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       dims+=bimPropText('Boundary points',o.pts.length);
       dims+=bimPropText('Follows',bimFollowsText(o));   /* __acad3dV99 */
     }else if(bimIsCline(o)){                    /* __acad3dV94 */
-      dims+=bimPropText('Through',o.p[0].toFixed(3)+', '+o.p[1].toFixed(3));
+      dims+=bimPropText('Through',bimUnLenOr(o.p[0],o.p[0].toFixed(3))+', '+bimUnLenOr(o.p[1],o.p[1].toFixed(3)));
       dims+=bimPropText('Angle',(Math.atan2(o.dir[1],o.dir[0])*180/Math.PI).toFixed(3)+' deg');
       dims+=bimPropText('Extent',o.ray?'One direction (ray)':'Both directions (xline)');
     }else if(bimIsPoint(o)){                    /* __acad3dV93 */
@@ -604,7 +606,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
         var pn=tpP.prm[pi][0],pl=bimPrmLabel(o.t,pn);
         if(pn==='Angle')dims+=bimPropRow('Angle (\u00b0)','<input type="number" step="any" min="1" max="360" data-propf="prm:Angle" value="'+bimDispNum(ppP.Angle,2)+'">');
         else if(pn==='Polygon')dims+=bimPropRow('Sides','<input type="number" step="1" min="3" data-propf="prm:Polygon" value="'+Math.round(ppP.Polygon)+'">');
-        else dims+=bimPropLen(pl,ppP[pn]*SCALE,'prm:'+pn,0);
+        else dims+=bimPropLen(pl,ppP[pn]*SCALE,'prm:'+pn);
       }
     }else if(o.t==='sketch'){
       dims+=bimPropText('Points',o.pts.length);

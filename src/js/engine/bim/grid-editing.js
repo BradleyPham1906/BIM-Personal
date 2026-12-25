@@ -4,7 +4,8 @@ import { camVecs } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel, refreshLevels } from './levels-walls-floors.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimDispLen, bimLenLabel, bimPropGroup, bimPropLenText, bimPropRow } from '../properties/palette.js';
+import { bimLenLabel, bimPropGroup, bimPropLenText, bimPropRow } from '../properties/palette.js';
+import { bimUnField } from '../properties/units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
@@ -92,8 +93,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       '</div>';
     var ident=bimPropRow('Name','<input type="text" data-gridf="name" value="'+bimEsc(g.name)+'">');
     function lenIn(label,v,f){
-      return bimPropRow(bimLenLabel(label),'<input type="number" step="any" data-gridf="'+f+
-        '" value="'+bimDispLen(v)+'">');
+      return bimPropRow(bimLenLabel(label),bimUnField('data-gridf="'+f+'"',v));
     }
     var geo=lenIn('Start X',g.p1[0],'x1')+lenIn('Start Y',g.p1[1],'y1')+
             lenIn('End X',g.p2[0],'x2')+lenIn('End Y',g.p2[1],'y2')+

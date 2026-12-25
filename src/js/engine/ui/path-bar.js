@@ -8,6 +8,7 @@ import {
 import { openPropertyDlg } from '../site/property.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
+import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
 import { bimAnalyzeDesign, bimDesignRec } from '../analysis/design-study.js';
 import { bimZnProperty } from '../site-analysis/zoning-envelope.js';
 import { bimMnCardHtml, bimMnNew } from '../site-tools/mass-numbers-run.js';
@@ -57,7 +58,7 @@ function bimPbFacts(){
 }
 /* ---- words ---- */
 function bimPbNum(k,v){
-  return k==='gfa'?bimLvGroup(bimDispNum(v,0))+' m\u00b2':k==='far'?bimDispNum(v,2):k==='height'?bimDispNum(v,1)+' m':k==='cover'?bimDispNum(v,1)+' %':String(Math.round(v));
+  return k==='gfa'?bimUnAreaOr(v,bimLvGroup(bimDispNum(v,0))+' m\u00b2'):k==='far'?bimDispNum(v,2):k==='height'?bimUnLenOr(v,bimDispNum(v,1)+' m'):k==='cover'?bimDispNum(v,1)+' %':String(Math.round(v));
 }
 function bimPbChipText(c){return c.label+' '+bimPbNum(c.k,c.v)+(c.over?' / '+bimPbNum(c.k,c.max):'');}
 function bimPbW(t){

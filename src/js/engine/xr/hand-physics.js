@@ -2,6 +2,7 @@ import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { meshOf } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
+import { bimUnLenOr } from '../properties/units-project.js';
 import { bimMeshBox } from '../render/gpu-batches.js';
 import { bimRvTerrainArrays } from '../render/rendered-scene.js';
 import { bimHdCapsules } from './hand-model.js';
@@ -227,6 +228,6 @@ import { bimShadowGround } from '../site/shadows.js';
     d=[h.o.pos[0]-h.p0[0],h.o.pos[1]-h.p0[1],h.o.pos[2]-h.p0[2]];
     bimPropagateFrom([h.o.id],'transform',d);
     saveSoon();paint();
-    if(!now)a3dToast('Moved '+(h.o.name||h.o.t||'the element')+' by '+Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]).toFixed(2)+' m');
+    if(!now)a3dToast('Moved '+(h.o.name||h.o.t||'the element')+' by '+bimUnLenOr(Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]),Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2]).toFixed(2)+' m'));
   }
 export { A3D_HP, bimHpHolding, bimHpMovable, bimHpStart, bimHpStop, bimHpWhere };
