@@ -1,4 +1,4 @@
-# V372 spec: the first press works
+# V373 spec: the first press works
 
 Research: `docs/research/research-first-press.md` (decisions D1 to D5 in its part 5, waiting for the owner). Implementation target: local
 `main`. Written by Claude, 2026-12-25.
@@ -22,8 +22,8 @@ Research: `docs/research/research-first-press.md` (decisions D1 to D5 in its par
 | `annotation/annotation-pick.js`, `markup/markupcraft-app.js` | changed | they call `plan-print.js` | Claude (C-12) |
 | `map/site-setup.js` | new | zone, ground, neighbours after Use this lot | Claude (C-13) |
 | `map/surroundings-3d.js`, `map/site-lots-run.js`, `ui/path-bar.js` | changed | the ground placed on its own; the lot and Analyze call the set-up | Claude (C-13) |
-| `docs/work-orders/v372/v372.test.mjs` | new | the tests of WO-01 to WO-05 | Claude (done) |
-| `tests/e2e/bim_phase372_first_press_check.mjs` | new | the one browser check | Claude (C-14) |
+| `docs/work-orders/v373/v373.test.mjs` | new | the tests of WO-01 to WO-05 | Claude (done) |
+| `tests/e2e/bim_phase373_first_press_check.mjs` | new | the one browser check | Claude (C-14) |
 
 Nothing under `runtime/` is changed.
 

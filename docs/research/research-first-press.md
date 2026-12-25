@@ -1,8 +1,8 @@
-# V372: the first press works
+# V373: the first press works
 
 Date: 2026-12-25, main at 65a4ea92. The owner: "i want u to going through this app like a real user. how the architect, engineers (civil,
 geo, all aspect of engineers, contruction worker, manager,..) work", then, of the faults found, "Write the spec first". Plan:
-`docs/work-orders/v372/`.
+`docs/work-orders/v373/`.
 
 A short engineering note, not the twelve-part study of `research-protocol.md`: the method is using the shipped build as each role would,
 measuring where a press fails, and reading this repository's code and the two sister apps' own. No second reader has checked it, and
@@ -14,7 +14,7 @@ Claude played the roles: a real architect or site worker would find more.
 
 **Answer.** Not missing tools. Five places where a tool that is there refuses, hides, or hands on an empty page. Each has one cause.
 
-## 2. Measured (Chromium with software graphics; `experiments/v372-first-press/`, script and result)
+## 2. Measured (Chromium with software graphics; `experiments/v373-first-press/`, script and result)
 
 | What | Found | Cause |
 |---|---|---|
@@ -80,7 +80,7 @@ city and 1 from the 4.8 MB surface file.
 - **D4** An offset you typed yourself is never replaced. A zone the app found is, when the site moves. *Recommended.*
 - **D5** Claude builds it all, as with V370 and V371. *Recommended.*
 
-## 6. Found on the walk, and left for V373 or later
+## 6. Found on the walk, and left for V374 or later
 
 A start by role; one unit setting across the apps (metres, feet and inches, US feet today); everyday words in Find a tool (punch list, daily
 log, submittal, retaining wall and electrical find nothing); a simple phone view for the site; dated tasks missing from the Workflow calendar; prices in

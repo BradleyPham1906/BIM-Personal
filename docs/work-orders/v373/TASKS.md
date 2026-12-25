@@ -1,4 +1,4 @@
-# V372 work orders: the first press works
+# V373 work orders: the first press works
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-first-press.md`.
 Waiting for the owner's decisions D1 to D5. Implementation target: local `main`. One task at a time, top to bottom. `[ ]` open,
@@ -9,10 +9,10 @@ change nothing else: not another file, not the `import`/`export` lines, not `can
 only: `var`, `function`; no `let`, `const`, arrow functions, classes, template strings or spread. Use only the names listed.
 Implement the whole function; never a placeholder or a `WO-` throw stub.
 
-The tests are in `docs/work-orders/v372/v372.test.mjs`. They were proven against a reference implementation, not kept: all 14
+The tests are in `docs/work-orders/v373/v373.test.mjs`. They were proven against a reference implementation, not kept: all 14
 pass with it, none without. After each task (with its own file and number):
 
-    node --test --test-name-pattern="WO-01" docs/work-orders/v372/v372.test.mjs
+    node --test --test-name-pattern="WO-01" docs/work-orders/v373/v373.test.mjs
     node --check src/js/engine/hub/press-wait.js
     npm test
 
@@ -33,12 +33,12 @@ Scores are from `../ROUTING.md`.
 - **Example:** page ready, project has a building, nothing open yet: `wait`.
 - **User path:** internal only (Claude's wiring calls it).
 - **May use:** nothing.
-- **Files:** `src/js/engine/hub/press-wait.js`, `docs/work-orders/v372/v372.test.mjs`
+- **Files:** `src/js/engine/hub/press-wait.js`, `docs/work-orders/v373/v373.test.mjs`
 - **Budget:** 15
-- **Test:** the cases named `WO-01 ...` in `docs/work-orders/v372/v372.test.mjs`.
+- **Test:** the cases named `WO-01 ...` in `docs/work-orders/v373/v373.test.mjs`.
 - **Distinguishing case:** a building in the project never answers `new`; a tool off for its own reason stops at once. Asserted.
 - **Evidence:** the assertions in the `WO-01` cases.
-- **Done when:** `python3 tools/gate.py check v372 WO-01` passes; then ship it.
+- **Done when:** `python3 tools/gate.py check v373 WO-01` passes; then ship it.
 - **Score:** 0+0+0+0+1+0 = 1.
 
 ---
@@ -50,12 +50,12 @@ Scores are from `../ROUTING.md`.
 - **Example:** -18000 and America/New_York: `{tz: -5, zone: 'America/New_York'}`.
 - **User path:** internal only (Claude's wiring calls it).
 - **May use:** nothing.
-- **Files:** `src/js/engine/site/site-zone.js`, `docs/work-orders/v372/v372.test.mjs`
+- **Files:** `src/js/engine/site/site-zone.js`, `docs/work-orders/v373/v373.test.mjs`
 - **Budget:** 8
-- **Test:** the cases named `WO-02 ...` in `docs/work-orders/v372/v372.test.mjs`.
+- **Test:** the cases named `WO-02 ...` in `docs/work-orders/v373/v373.test.mjs`.
 - **Distinguishing case:** an offset of 0 is an answer, `'3600'` is not. Asserted.
 - **Evidence:** the assertions in the `WO-02` cases.
-- **Done when:** `python3 tools/gate.py check v372 WO-02` passes; then ship it.
+- **Done when:** `python3 tools/gate.py check v373 WO-02` passes; then ship it.
 - **Score:** 0+0+0+0+1+0 = 1.
 
 ---
@@ -67,12 +67,12 @@ Scores are from `../ROUTING.md`.
 - **Example:** a site moved with no answer: the last place's zone goes.
 - **User path:** internal only (Claude's wiring calls it).
 - **May use:** nothing.
-- **Files:** `src/js/engine/site/site-zone.js`, `docs/work-orders/v372/v372.test.mjs`
+- **Files:** `src/js/engine/site/site-zone.js`, `docs/work-orders/v373/v373.test.mjs`
 - **Budget:** 18
-- **Test:** the cases named `WO-03 ...` in `docs/work-orders/v372/v372.test.mjs`.
+- **Test:** the cases named `WO-03 ...` in `docs/work-orders/v373/v373.test.mjs`.
 - **Distinguishing case:** a typed 0 stays, an automatic 0 is replaced. Asserted.
 - **Evidence:** the assertions in the `WO-03` cases.
-- **Done when:** `python3 tools/gate.py check v372 WO-03` passes; then ship it.
+- **Done when:** `python3 tools/gate.py check v373 WO-03` passes; then ship it.
 - **Score:** 0+0+0+0+1+0 = 1.
 
 ---
@@ -84,12 +84,12 @@ Scores are from `../ROUTING.md`.
 - **Example:** 20 x 20 m: 1:100, on its side.
 - **User path:** internal only (Claude's wiring calls it).
 - **May use:** nothing.
-- **Files:** `src/js/engine/sheets/plan-sheet.js`, `docs/work-orders/v372/v372.test.mjs`
+- **Files:** `src/js/engine/sheets/plan-sheet.js`, `docs/work-orders/v373/v373.test.mjs`
 - **Budget:** 18
-- **Test:** the cases named `WO-04 ...` in `docs/work-orders/v372/v372.test.mjs`.
+- **Test:** the cases named `WO-04 ...` in `docs/work-orders/v373/v373.test.mjs`.
 - **Distinguishing case:** 80 x 150 m stands upright at 1:500. Asserted.
 - **Evidence:** the assertions in the `WO-04` cases.
-- **Done when:** `python3 tools/gate.py check v372 WO-04` passes; then ship it.
+- **Done when:** `python3 tools/gate.py check v373 WO-04` passes; then ship it.
 - **Score:** 0+0+0+0+1+0 = 1.
 
 ---
@@ -101,12 +101,12 @@ Scores are from `../ROUTING.md`.
 - **Example:** 1:100 in metres: a point is 0.0352777778 m.
 - **User path:** internal only (Claude's wiring calls it).
 - **May use:** nothing.
-- **Files:** `src/js/engine/sheets/plan-sheet.js`, `docs/work-orders/v372/v372.test.mjs`
+- **Files:** `src/js/engine/sheets/plan-sheet.js`, `docs/work-orders/v373/v373.test.mjs`
 - **Budget:** 15
-- **Test:** the cases named `WO-05 ...` in `docs/work-orders/v372/v372.test.mjs`.
+- **Test:** the cases named `WO-05 ...` in `docs/work-orders/v373/v373.test.mjs`.
 - **Distinguishing case:** feet use 304.8, and no scale writes nothing. Asserted.
 - **Evidence:** the assertions in the `WO-05` cases.
-- **Done when:** `python3 tools/gate.py check v372 WO-05` passes; then ship it.
+- **Done when:** `python3 tools/gate.py check v373 WO-05` passes; then ship it.
 - **Score:** 0+0+0+0+1+0 = 1.
 
 ---
@@ -137,7 +137,7 @@ Scores are from `../ROUTING.md`.
 
 ## [ ] C-14 [Claude] The browser check
 
-- `tests/e2e/bim_phase372_first_press_check.mjs`: the seven points of SPEC 5, from an empty project, with the services answered from recorded files and then failing; each part a run of its own, side by side. It sets no fact by hand: V370's check set the UTC offset first and so missed that nothing else does.
+- `tests/e2e/bim_phase373_first_press_check.mjs`: the seven points of SPEC 5, from an empty project, with the services answered from recorded files and then failing; each part a run of its own, side by side. It sets no fact by hand: V370's check set the UTC offset first and so missed that nothing else does.
 
 ---
 

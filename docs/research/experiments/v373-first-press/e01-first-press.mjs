@@ -1,4 +1,4 @@
-/* V372 e01: what happens on the first press of a tool (docs/research/research-first-press.md). The shipped build in Chromium, one part a run:
+/* V373 e01: what happens on the first press of a tool (docs/research/research-first-press.md). The shipped build in Chromium, one part a run:
      node e01-first-press.mjs load|empty|plan|site [folder for screenshots]
    load: a tool pressed while the building opens in Building, and Structural Analysis. empty: Wall in a new project, and an empty building
    opened instead. plan: the plan as PDF and as Save image. site: a Philadelphia lot, then its surroundings (live open data). */

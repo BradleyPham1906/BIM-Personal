@@ -105,11 +105,12 @@ card and in Properties (`site-tools/mass-numbers.js`, `mass-numbers-run.js`); wh
 the lot's envelope plate, 4 storeys or what fits. Generate massing gives one mass for each run of equal storeys, with its usage, and
 fills the floor area the ratio allows. Browser check `tests/e2e/bim_phase371_mass_check.mjs` (desktop, phone, building).
 
-2026-12-25: V372 written, the first press works (`docs/research/research-first-press.md`; plan in `docs/work-orders/v372/`). The owner asked
+2026-12-25: V373 written, the first press works (`docs/research/research-first-press.md`; plan in `docs/work-orders/v373/`). The owner asked
 for the app to be used as an architect, engineers, a site worker and a manager would. Measured: Wall in a new project, and any building
 tool pressed while Building opens, answer "Open an IFC first"; Structural Analysis opens a panel the app hides; the plan's PDF and
 Markup's sheet have the grid and no building; the address never sets the time zone, so Analyze refuses; the ground comes in 0.2 s and
-waits for the neighbours (15 s to over 45 s). No app code changed. Waiting for the owner's decisions D1 to D5; it joins the queue then.
+waits for the neighbours (15 s to over 45 s). No app code changed. Waiting for the owner's decisions D1 to D5; it joins the
+queue then. (V372 is the tool ring, on its own branch.)
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open

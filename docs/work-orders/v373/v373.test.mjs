@@ -1,7 +1,7 @@
-/* V372's work-order tests (docs/work-orders/v372/SPEC.md part 4): the pure functions of src/js/engine/hub/press-wait.js,
+/* V373's work-order tests (docs/work-orders/v373/SPEC.md part 4): the pure functions of src/js/engine/hub/press-wait.js,
    src/js/engine/site/site-zone.js and src/js/engine/sheets/plan-sheet.js. Outside tests/unit/ while the work orders are open:
-     node --test docs/work-orders/v372/v372.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v372/v372.test.mjs
+     node --test docs/work-orders/v373/v373.test.mjs
+     node --test --test-name-pattern="WO-01" docs/work-orders/v373/v373.test.mjs
    A function not built yet fails its own cases and no others. Expected values are worked by hand from the spec. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ const NAMES = ['bimPwNext', 'bimSzRead', 'bimSzKeep', 'bimPlSheet', 'bimPlMeasur
 function load() {
   let src = FILES.map((f) => path.join(ROOT, 'src/js/engine', f)).filter((f) => fs.existsSync(f))
     .map((f) => fs.readFileSync(f, 'utf8').replace(/^import \{[^}]*\} from '[^']+';\n/gm, '').replace(/\nexport \{[^}]*\};\n$/, '\n')).join('\n');
-  if (process.env.V372_REF) src += fs.readFileSync(process.env.V372_REF, 'utf8');
+  if (process.env.V373_REF) src += fs.readFileSync(process.env.V373_REF, 'utf8');
   return new Function(src + '\nreturn {' + NAMES.map((n) => n + ':typeof ' + n + "==='function'?" + n + ':undefined').join(',') + '};')();
 }
 const X = load();
