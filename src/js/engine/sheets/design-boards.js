@@ -6,7 +6,8 @@ import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimLvGroup } from './live-text.js';
 import { bimDfKpis, bimDfRows, bimDfStack, bimDfViews } from './design-figures.js';
 import {
-  bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvShadow, bimDvStreet, bimDvStudy
+  BIM_DV_NONE, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvRest, bimDvShadow, bimDvStreet,
+  bimDvStudy
 } from './design-views.js';
 import { bimOcFig, bimOcWhy } from './design-options.js';
 
@@ -66,7 +67,9 @@ function bimDbKpis(){
   })};
 }
 function bimDbRows(){
-  return bimDfRows(bimUsageSummary(null).rows.map(function(r){return {name:r.name,col:r.color,GBA:r.GBA,GFA:r.GFA,NSA:r.NSA,units:r.values.units};}));
+  var L=bimUsageSummary(null).rows.map(function(r){return {name:r.name,col:r.color,GBA:r.GBA,GFA:r.GFA,NSA:r.NSA,units:r.values.units};}),x=L.length?bimDvRest():0;
+  if(x>0)L.push({name:'No usage',col:BIM_DV_NONE,GBA:x,GFA:x,NSA:0});   /* __acad3dV370 */
+  return bimDfRows(L);
 }
 function bimDbAreas(){
   var R=bimDbRows(),T=R.total,x=0,s='';

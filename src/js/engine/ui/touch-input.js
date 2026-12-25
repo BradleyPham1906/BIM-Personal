@@ -1,4 +1,4 @@
-import { A3D, el } from '../core/state.js';
+import { A3D, SCALE, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { TYPES, camVecs, mergePrm, validatePrm } from '../core/mesh-primitives.js';
 import {
@@ -12,6 +12,7 @@ import { refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimIsoStop } from '../bim/interiors-views-model.js';
 import { bimFileNotWork, bimFileOpen, bimFileSave } from '../io/file-save.js';
+import { bimDispLen, bimLenInputToMetres, bimLenLabel } from '../properties/palette.js';
 import { bimClbKey } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { A3D_BCA } from '../bim/bimcraft-app.js';
@@ -329,6 +330,14 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     if(el.dlg&&el.dlg.parentNode)el.dlg.parentNode.removeChild(el.dlg);
     el.dlg=null;
   }
+  /* __acad3dV370 (C-10): lengths are asked for in the project's unit; a primitive keeps them in its own (SCALE) */
+  function dlgIsLen(n){return n!=='Angle'&&n!=='Polygon';}
+  function dlgPrm(n,def,raw){
+    var m;
+    if(!dlgIsLen(n))return raw;
+    m=String(raw)===bimDispLen(def)?def:bimLenInputToMetres(raw);   /* a default left alone is exact in feet too */
+    return m===null?'':m/SCALE;
+  }
   function openDlg(t){
     var tp=TYPES[t];if(!tp||!el.root)return;
     closeDlg();
@@ -336,8 +345,8 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     d.className='a3d-dlg';
     var h='<div class="a3d-dlghd">'+tp.n+' parameters</div><div class="a3d-dlgbody">',i;
     for(i=0;i<tp.prm.length;i++){
-      h+='<div class="a3d-dlgrow"><label>'+tp.prm[i][0]+'</label>'+
-        '<input type="number" step="any" data-a3dp="'+tp.prm[i][0]+'" value="'+tp.prm[i][1]+'"></div>';
+      h+='<div class="a3d-dlgrow"><label>'+(dlgIsLen(tp.prm[i][0])?bimLenLabel(tp.prm[i][0]):tp.prm[i][0])+'</label>'+
+        '<input type="number" step="any" data-a3dp="'+tp.prm[i][0]+'" value="'+(dlgIsLen(tp.prm[i][0])?bimDispLen(tp.prm[i][1]):tp.prm[i][1])+'"></div>';
     }
     h+='<div id="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft">'+
@@ -348,7 +357,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     el.dlg=d;
     function submit(){
       var ins=d.querySelectorAll('[data-a3dp]'),given={},j;
-      for(j=0;j<ins.length;j++)given[ins[j].getAttribute('data-a3dp')]=ins[j].value;
+      for(j=0;j<ins.length;j++)given[tp.prm[j][0]]=dlgPrm(tp.prm[j][0],tp.prm[j][1],ins[j].value);
       var p=mergePrm(t,given);
       var err=validatePrm(t,p);
       var eb=d.querySelector('#a3d-dlgerr');

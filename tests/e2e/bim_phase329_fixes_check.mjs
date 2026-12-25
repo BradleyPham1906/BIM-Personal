@@ -21,6 +21,11 @@ const errs = [];
 page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
 page.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 300)); });
 console.log('V329 check, Chromium ' + browser.version());
+// a page sent again while it still loads is replaced, and the browser calls off what it was fetching: an error in its console
+// that is no fault of the app's (V370 C-10). So the check waits until nothing has been fetched for a second.
+let busy = 0, last = Date.now(); const step = (n) => () => { busy += n; last = Date.now(); };
+page.on('request', step(1)); page.on('requestfinished', step(-1)); page.on('requestfailed', step(-1));
+const quiet = async () => { const end = Date.now() + 60000; while ((busy > 0 || Date.now() - last < 1000) && Date.now() < end) await new Promise((r) => setTimeout(r, 100)); };
 await page.goto(base + '/canvas_v10.html');
 await page.waitForFunction(() => window.__acad3dV309 && window.__a3dRunCmd, null, { timeout: 60000 });
 await page.evaluate(() => { window.__a3dEnter(); window.__a3dTestSetObjs([]); });
@@ -56,12 +61,14 @@ ck(typed === true && open && ran.some((d) => d.cap === 'wall' && d.block === 'bi
 // (BimCraft takes the handed-off file out of its store once it opens it, so the file is caught as it is put there)
 await page.evaluate(() => { const put = IDBObjectStore.prototype.put; window.__sent = null;
   IDBObjectStore.prototype.put = function (v) { if (this.name === 'files' && v && v.file) window.__sent = v.file; return put.apply(this, arguments); }; });
+await quiet();
 await page.evaluate(() => window.__a3dBimCraft.send());
 await page.waitForFunction(() => window.__sent, null, { timeout: 60000 }).catch(() => {});
 const sent = await page.evaluate(() => window.__sent ? window.__sent.text() : null);
 const site = sent && (sent.match(/^#\d+\s*=\s*IFCSITE\(.*$/m) || [''])[0];
 ck(!!site && site.includes('(51,30,0,0),(0,-7,-30,0)'), 'the building sent to BIM has the site\'s latitude and longitude (' + site + ')');
 
+await quiet();
 // bug 4: Grid on the app's ribbon goes to BimCraft's grid
 await page.click('#a3d-rail .a3d-railbtn[data-tab="browser"]'); await page.waitForTimeout(800);
 await page.evaluate(() => { window.__ran = []; });

@@ -1,4 +1,5 @@
 import { A3D } from '../core/state.js';
+import { objById } from '../core/app-util.js';
 import { camVecs, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, objBBox } from '../drawing/plan-mode-sketch.js';
 import { bimSunCalc, bimSunNow, bimSunSettings, bimSunTzAt } from '../site/sun-position.js';
@@ -52,11 +53,23 @@ function bimDvBox(){
   });
   return b;
 }
+/* __acad3dV370 (C-10): the building's masses are used again and it was kept: they count, it does not (mass-remake.js, bimMbBack) */
+function bimDvHeld(){
+  var b=A3D.bimModel;
+  return !!(b&&!b.use&&b.made&&Array.isArray(b.made.ids)&&b.made.ids.some(function(id){var o=objById(id);return !!o&&!o.made;}));
+}
+/* what the masses and the building's levels with no usage add up to: floor area all the same, counted whole */
+function bimDvRest(){
+  var t=0,b=A3D.bimModel;
+  A3D.objs.forEach(function(o){if(bimUsageTarget(o)==='mass'&&bimDvMine(o)&&!(o.usage&&bimUsageById(o.usage)))t+=bimUsageMeasure(o).GBA;});
+  if(!bimDvHeld())(bimBldLevels()||[]).forEach(function(l){if(l.gross>0&&!bimUsageById(bimBldUseOf(b&&b.use,l.guid)))t+=l.gross;});
+  return t;
+}
 /* the floors as storeys, lowest first: [{name, elev, h, gross, col, usage}]. Floors side by side at other heights (two towers)
    count with the storey they share the most height with, so the areas still add up */
 function bimDvLevels(){
   var F=[],L=[],end=-Infinity,rest=[],b=A3D.bimModel;
-  (bimBldLevels()||[]).forEach(function(l){
+  if(!bimDvHeld())(bimBldLevels()||[]).forEach(function(l){
     var u=bimUsageById(bimBldUseOf(b&&b.use,l.guid));
     if(l.gross>0)F.push({name:l.name||'',elev:l.elev,h:l.h>0?l.h:3,gross:l.gross,col:u?u.color:'',usage:u?u.name:''});
   });
@@ -87,11 +100,11 @@ function bimDvLevels(){
 }
 /* what the boards say of the design; a number that is not known is null */
 function bimDvFacts(){
-  var s=bimUsageSummary(null),box=bimDvBox(),g=bimDvGround(box),L=bimDvLevels(),P=bimZnProperty(),z=bimZnHas()?bimZn():{},G=P?bimPropertyGeometry(P):null,D,
-    F={site:G&&isFinite(G.area)&&Math.abs(G.area)>0?Math.abs(G.area):null,gba:null,gfa:null,nsa:null,units:null,storeys:null,height:null,cover:null,ground:g,use:s.rows.length>0};
+  var s=bimUsageSummary(null),box=bimDvBox(),g=bimDvGround(box),L=bimDvLevels(),P=bimZnProperty(),z=bimZnHas()?bimZn():{},G=P?bimPropertyGeometry(P):null,D,rest=s.total.GFA>0?bimDvRest():0,
+    F={site:G&&isFinite(G.area)&&Math.abs(G.area)>0?Math.abs(G.area):null,gba:null,gfa:null,nsa:null,units:null,storeys:null,height:null,cover:null,ground:g,use:s.rows.length>0,rest:rest};
   L.forEach(function(l){F.gba=(F.gba||0)+l.gross;});
-  if(s.total.GBA>0)F.gba=s.total.GBA;
-  F.gfa=s.total.GFA>0?s.total.GFA:F.gba;
+  if(s.total.GBA>0)F.gba=s.total.GBA+rest;
+  F.gfa=s.total.GFA>0?s.total.GFA+rest:F.gba;
   if(s.total.NSA>0)F.nsa=s.total.NSA;
   s.rows.forEach(function(r){if(typeof r.values.units==='number')F.units=(F.units||0)+r.values.units;});
   F.storeys=L.filter(function(l){return l.elev>=g-0.5;}).length||null;
@@ -243,6 +256,6 @@ function bimDvShadow(w){
   });
 }
 export {
-  A3D_DVP, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvMine, bimDvShadow, bimDvStreet,
-  bimDvStudy, bimDvStudyValid, bimDvTime
+  A3D_DVP, BIM_DV_NONE, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvLevels, bimDvMine, bimDvRest,
+  bimDvShadow, bimDvStreet, bimDvStudy, bimDvStudyValid, bimDvTime
 };

@@ -95,7 +95,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-10 [Claude] The faults, first and on their own
+## [x] C-10 [Claude] The faults, first and on their own
 
 - SPEC C-10: counted twice, deleted unasked, not counted, 10 drawn as 3.5 m, and V329's check. Its own commit.
 
