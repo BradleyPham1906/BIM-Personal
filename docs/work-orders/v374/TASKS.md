@@ -1,0 +1,165 @@
+# V374 work orders: work by role
+
+Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-work-by-role.md`.
+**Waiting for the owner's D1 to D8.** With D8 as recommended Claude builds it all; else Cline takes the `[Cline]` tasks. Implementation target: local `main`.
+`[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. The parts A to E are done in order, each its own pull request.
+
+Every `[Cline]` task: add its function to the file it names, below the header comment and the earlier tasks' functions, and change nothing else: not another file,
+not the `import`/`export` lines, not `canvas_v10.html` (the gate rebuilds it). ES5 only: `var`, `function`; no `let`, `const`, arrow functions, classes, template
+strings or spread. Use only the names listed. Implement the whole function; never a placeholder or a `WO-` throw stub.
+
+The tests are in `docs/work-orders/v374/v374.test.mjs`. They were proven against a reference implementation, not kept: all 19 pass with it, none without.
+After each task (with its own file and number):
+
+    node --test --test-name-pattern="WO-01" docs/work-orders/v374/v374.test.mjs
+    node --check src/js/engine/commands/words.js
+    npm test
+
+Scores are from `../ROUTING.md`.
+
+---
+
+## [ ] C-10 [Claude] Part A: the phone (SPEC 6)
+
+- **Files:** `src/css/shell/left-shell.css`, `src/css/shell/top-bar-start.css`, `src/js/engine/ui/tool-palette.js`, `tests/e2e/bim_phase374_work_by_role_check.mjs`
+- **Done when:** SPEC 6, point 1. It needs none of the files below, and can ship the day it is approved.
+
+---
+
+## [ ] C-00 [Claude] The files for WO-01 to WO-07
+
+- Make `commands/words.js`, `properties/units-text.js`, `ui/roles.js` and `workflow/wf-site.js` with their header comments only, their lines in `src/index.html` before the files that call them, then `npm run modules` and the build.
+
+---
+
+## [ ] WO-01 [Cline] `bimWdFind(q, T)`
+
+- **Implement:** SPEC 4 WO-01 in full.
+- **It must:** lead an everyday word to its tools.
+- **Example:** `Punch-List` gives the punch item, `drywall` does not give Wall.
+- **User path:** internal only (Claude's wiring calls it).
+- **May use:** nothing.
+- **Files:** `src/js/engine/commands/words.js`, `docs/work-orders/v374/v374.test.mjs`
+- **Budget:** 26
+- **Test:** the cases named `WO-01 ...` in `docs/work-orders/v374/v374.test.mjs`.
+- **Distinguishing case:** a phrase inside a longer word never counts; `ss` is not a plural. Asserted.
+- **Evidence:** the assertions in the `WO-01` cases.
+- **Done when:** `python3 tools/gate.py check v374 WO-01` passes; then ship it.
+- **Score:** 0+0+0+0+1+0 = 1.
+
+---
+
+## [ ] WO-02 [Cline] `bimUnRead(s, key)`
+
+- **Implement:** SPEC 4 WO-02 in full.
+- **It must:** read a length as a person types it.
+- **Example:** `12'-6 1/2"` is 3.8227.
+- **User path:** internal only (Claude's wiring calls it).
+- **May use:** nothing.
+- **Files:** `src/js/engine/properties/units-text.js`, `docs/work-orders/v374/v374.test.mjs`
+- **Budget:** 34
+- **Test:** the cases named `WO-02 ...` in `docs/work-orders/v374/v374.test.mjs`.
+- **Distinguishing case:** `-2'-3"` is minus the whole; `6 1/2` in metres is null. Asserted.
+- **Evidence:** the assertions in the `WO-02` cases.
+- **Done when:** `python3 tools/gate.py check v374 WO-02` passes; then ship it.
+- **Score:** 0+0+0+0+2+0 = 2.
+
+---
+
+## [ ] WO-03 [Cline] `bimUnText(m, key, dp)`
+
+- **Implement:** SPEC 4 WO-03 in full.
+- **It must:** write a length in the project's unit.
+- **Example:** 3.8227 in `ft-in` is `12'-6 1/2"`.
+- **User path:** internal only (Claude's wiring calls it).
+- **May use:** nothing.
+- **Files:** `src/js/engine/properties/units-text.js`, `docs/work-orders/v374/v374.test.mjs`
+- **Budget:** 22
+- **Test:** the cases named `WO-03 ...` in `docs/work-orders/v374/v374.test.mjs`.
+- **Distinguishing case:** 3.0479 m is `10'-0"`, never `9'-12"`. Asserted.
+- **Evidence:** the assertions in the `WO-03` cases.
+- **Done when:** `python3 tools/gate.py check v374 WO-03` passes; then ship it.
+- **Score:** 0+0+0+0+1+0 = 1.
+
+---
+
+## [ ] WO-04 [Cline] `bimUnStar(raw, key)`
+
+- **Implement:** SPEC 4 WO-04 in full.
+- **It must:** set the unit the sister apps read, and keep what else is there.
+- **Example:** a starred temperature stays.
+- **User path:** internal only (Claude's wiring calls it).
+- **May use:** nothing.
+- **Files:** `src/js/engine/properties/units-text.js`, `docs/work-orders/v374/v374.test.mjs`
+- **Budget:** 12
+- **Test:** the cases named `WO-04 ...` in `docs/work-orders/v374/v374.test.mjs`.
+- **Distinguishing case:** a broken entry starts again; an unknown unit changes nothing. Asserted.
+- **Evidence:** the assertions in the `WO-04` cases.
+- **Done when:** `python3 tools/gate.py check v374 WO-04` passes; then ship it.
+- **Score:** 0+0+0+0+1+0 = 1.
+
+---
+
+## [ ] WO-05 [Cline] `bimRoStart(R, id, has)`
+
+- **Implement:** SPEC 4 WO-05 in full.
+- **It must:** give a role's start without tools that are not there.
+- **Example:** a missing first tool leaves room for the next.
+- **User path:** internal only (Claude's wiring calls it).
+- **May use:** nothing.
+- **Files:** `src/js/engine/ui/roles.js`, `docs/work-orders/v374/v374.test.mjs`
+- **Budget:** 12
+- **Test:** the cases named `WO-05 ...` in `docs/work-orders/v374/v374.test.mjs`.
+- **Distinguishing case:** six are counted after the missing ones are gone. Asserted.
+- **Evidence:** the assertions in the `WO-05` cases.
+- **Done when:** `python3 tools/gate.py check v374 WO-05` passes; then ship it.
+- **Score:** 0+0+0+0+1+0 = 1.
+
+---
+
+## [ ] WO-06 [Cline] `bimSiClean(L)`
+
+- **Implement:** SPEC 4 WO-06 in full.
+- **It must:** make a stored list of site items safe.
+- **Example:** an SVG or a script address is not a photo.
+- **User path:** internal only (Claude's wiring calls it).
+- **May use:** nothing.
+- **Files:** `src/js/engine/workflow/wf-site.js`, `docs/work-orders/v374/v374.test.mjs`
+- **Budget:** 36
+- **Test:** the cases named `WO-06 ...` in `docs/work-orders/v374/v374.test.mjs`.
+- **Distinguishing case:** `done: 'yes'` is not done. Asserted.
+- **Evidence:** the assertions in the `WO-06` cases.
+- **Done when:** `python3 tools/gate.py check v374 WO-06` passes; then ship it.
+- **Score:** 0+0+0+0+2+0 = 2.
+
+---
+
+## [ ] WO-07 [Cline] `bimSiDay(L, day)`
+
+- **Implement:** SPEC 4 WO-07 in full.
+- **It must:** add up one day on site.
+- **Example:** an item closed on the 30th was open on the 28th.
+- **User path:** internal only (Claude's wiring calls it).
+- **May use:** nothing.
+- **Files:** `src/js/engine/workflow/wf-site.js`, `docs/work-orders/v374/v374.test.mjs`
+- **Budget:** 24
+- **Test:** the cases named `WO-07 ...` in `docs/work-orders/v374/v374.test.mjs`.
+- **Distinguishing case:** open on that day, not now. Asserted.
+- **Evidence:** the assertions in the `WO-07` cases.
+- **Done when:** `python3 tools/gate.py check v374 WO-07` passes; then ship it.
+- **Score:** 0+0+0+0+1+0 = 1.
+
+---
+
+## [ ] C-11 [Claude] Part B: words (after WO-01)
+
+## [ ] C-12 [Claude] Part C: units (after WO-02 to WO-04)
+
+## [ ] C-13 [Claude] Part D: roles (after WO-05, and after B and C)
+
+## [ ] C-14 [Claude] Part E: on site (after WO-06 and WO-07)
+
+## [ ] C-15 [Claude] Close the phase
+
+- With each part: its part of the browser check, the guide, the changelog, the engineering log, `PIPELINE.md`, the module map, Notion.
+- At the end the tests move to `tests/unit/work-by-role.test.mjs`.

@@ -117,6 +117,10 @@ are a white A3 plan to scale, which Markup measures as it opens (`sheets/plan-pr
 the neighbours by itself, with Stop and Try again (`map/site-setup.js`, `site/site-zone.js`). Browser check
 `tests/e2e/bim_phase373_first_press_check.mjs`, answered from `tests/fixtures/data/v373-philadelphia.json.gz`. V374 is work by role.
 
+2026-12-25: V374 specified, work by role, waiting for the owner's D1 to D8 (`docs/research/research-work-by-role.md`, `docs/work-orders/v374/`). Five parts, each
+merged on its own: the phone's bar and drawer (a repair), everyday words in Find a tool with BimCraft's 207 tools, one unit for every app, a start by role, a page for
+people on site. No app code changed.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row
