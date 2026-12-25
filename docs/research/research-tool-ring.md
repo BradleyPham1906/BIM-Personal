@@ -581,9 +581,9 @@ not grown, where it can be helped.
    - Fusion's default marking-menu contents (Autodesk blog refused).
 
    None is load-bearing (`practice.md` 4.3 lists every refused host).
-9. **Move by hand throws what it lets go.** Found while rerunning V276's check for D2 (V372 SPEC part 8): a wall let
-   go after a quick move travelled 167.76 m before V372 and 306.52 m after D2. Whether to drop it where it is let go
-   is the owner's choice.
+9. **Move by hand threw what it let go** (closed). Found while rerunning V276's check for D2 (V372 SPEC part 8): a
+   wall let go travelled 167.76 m before V372 and 306.52 m after D2, shoved mostly by the hand's own capsules, drawn
+   67 times life size. The owner, 2026-12-25: "Drop on release"; done in V372.
 
 ## 11. The owner's decisions
 

@@ -52922,16 +52922,26 @@ function bimInPointerNext(state, ev, threshold) {
      cast), and put back on its bone when it falls more than 10 cm (at the hand's scale) behind: the research's blend of
      a soft-contact and a hard-contact hand, ours (research-devices-xr.md). So a fingertip stops on a wall. The
      model's elements are static; with Move by hand on, the selected elements are not in the static mesh: a pinch
-     pointing at one grabs it (a box body hung from the thumb tip by a point constraint), and letting go keeps the
-     hand's speed, the element then falling under gravity onto the model until it rests. Its place goes into the model
-     as it moves; the whole move is one undo step.
-     The adapter (bimHpWorld to bimHpFree) takes the world W and Jolt J only, so tests/unit/hand-physics.test.mjs drives
-     it with the committed runtime in Node; the glue below it reads the engine. */
+     pointing at one grabs it (a box body hung from the thumb tip by a point constraint), and letting go drops it where
+     it is, falling under gravity onto the model until it rests. Its place goes into the model as it moves; the whole
+     move is one undo step. __acad3dV372, the owner, 2026-12-25: "Drop on release". It kept the hand's speed before,
+     and the hands shoved it: drawn 67 times life size in a model seen from 30 m, their capsules are a metre thick, so a
+     wall let go slid 167.76 m in V276's check (306.52 m with V372's quicker filter). Now the hands pass through what they
+     hold and let go (collision subgroups); only the model stops a fingertip.
+     The adapter (bimHpMass to bimHpResting) takes the world W and Jolt J only, so tests/unit/hand-physics.test.mjs
+     drives it with the committed runtime in Node; the glue below it reads the engine. */
   var BIM_HP_VMAX=5,BIM_HP_BEHIND=0.10,BIM_HP_DT=1/60;   /* m/s, m at the hand's scale; s */
   /* the masses, kg: a hand bone far heavier than what it holds, so a held element follows the hand and does not pull it
      down (a capsule's own mass at water's density is grams; the unit test's held box fell out of the hand with it) */
   var BIM_HP_BONE_KG=20,BIM_HP_HELD_KG=1;
   function bimHpMass(J,bcs,kg){bcs.mOverrideMassProperties=J.EOverrideMassProperties_CalculateInertia;bcs.mMassPropertiesOverride.mMass=kg;}
+  /* a body's collision subgroup: 0 a hand's capsule, 1 an element the hands move; the two never collide (__acad3dV372),
+     and both still meet the model, which has no group. The world keeps one table while it lives (bimHpStop frees it). */
+  function bimHpGroup(W,id,sub){
+    var J=W.J,g;
+    if(!W.hpg){W.hpg=new J.GroupFilterTable(2);W.hpg.DisableCollision(0,1);W.hpg.AddRef();}
+    g=new J.CollisionGroup(W.hpg,1,sub);W.bi.SetCollisionGroup(id,g);J.destroy(g);
+  }
   /* the rotation taking +Y (a Jolt capsule's axis) to the unit vector d, [x, y, z, w] */
   function bimHpAxisQuat(d){
     var c=d[1],ax=[d[2],0,-d[0]],l=Math.sqrt(ax[0]*ax[0]+ax[2]*ax[2]),h;
@@ -52955,7 +52965,7 @@ function bimInPointerNext(state, ev, threshold) {
       bcs.mGravityFactor=0;bcs.mMotionQuality=J.EMotionQuality_LinearCast;bcs.mLinearDamping=0;bcs.mAngularDamping=1;bimHpMass(J,bcs,BIM_HP_BONE_KG);
       bcs.mAllowedDOFs=J.EAllowedDOFs_TranslationX|J.EAllowedDOFs_TranslationY|J.EAllowedDOFs_TranslationZ;   /* turned by us, never by contacts */
       body=W.bi.CreateBody(bcs);J.destroy(bcs);J.destroy(v);J.destroy(q);
-      W.bi.AddBody(body.GetID(),J.EActivation_Activate);
+      W.bi.AddBody(body.GetID(),J.EActivation_Activate);bimHpGroup(W,body.GetID(),0);
       out.push({id:body.GetID(),body:body,r:caps[i].r,half:p.half});
     }
     return out;
@@ -52993,7 +53003,7 @@ function bimInPointerNext(state, ev, threshold) {
     bcs.mMotionQuality=J.EMotionQuality_LinearCast;bimHpMass(J,bcs,BIM_HP_HELD_KG);
     bcs.mAllowedDOFs=J.EAllowedDOFs_TranslationX|J.EAllowedDOFs_TranslationY|J.EAllowedDOFs_TranslationZ;
     body=W.bi.CreateBody(bcs);J.destroy(bcs);J.destroy(h);J.destroy(c);
-    W.bi.AddBody(body.GetID(),J.EActivation_Activate);
+    W.bi.AddBody(body.GetID(),J.EActivation_Activate);bimHpGroup(W,body.GetID(),1);
     return {id:body.GetID(),body:body};
   }
   /* a hand body holds an element body: a point constraint at the element's middle, so the element follows the hand
@@ -53006,7 +53016,12 @@ function bimInPointerNext(state, ev, threshold) {
     W.ps.AddConstraint(c);
     return c;
   }
-  function bimHpLetGo(W,c){if(c)W.ps.RemoveConstraint(c);}
+  /* let go: the constraint gone; given the element's body, its speed taken away too, so it drops where it is let go */
+  function bimHpLetGo(W,c,id){
+    var J=W.J,z;
+    if(c)W.ps.RemoveConstraint(c);
+    if(id!=null){z=new J.Vec3(0,0,0);W.bi.SetLinearAndAngularVelocity(id,z,z);J.destroy(z);}
+  }
   function bimHpDropBody(W,id){W.bi.RemoveBody(id);W.bi.DestroyBody(id);}
   function bimHpResting(W,id){var v=W.bi.GetLinearVelocity(id);return Math.abs(v.GetX())+Math.abs(v.GetY())+Math.abs(v.GetZ())<0.02;}
 
@@ -53054,6 +53069,7 @@ function bimInPointerNext(state, ev, threshold) {
     P.free=[];
     for(side in P.hands)if(P.hands.hasOwnProperty(side))P.hands[side].forEach(function(b){bimHpDropBody(P.W,b.id);});
     P.hands={};P.scale={};
+    if(P.W.hpg){P.W.hpg.Release();P.W.hpg=null;}
     bimWalkPhysFree(P.W);P.W=null;
   }
   /* each tracker update: the bodies follow, a pinch grabs, the world steps */
@@ -53080,7 +53096,7 @@ function bimInPointerNext(state, ev, threshold) {
     for(side in P.hold)if(P.hold.hasOwnProperty(side)&&P.hold[side])bimHpFollow(P.hold[side]);
     for(k=P.free.length-1;k>=0;k--){
       bimHpFollow(P.free[k]);
-      /* at rest for a quarter of a second, not just still at the top of a throw */
+      /* at rest for a quarter of a second, not just still as it is let go */
       P.free[k].still=bimHpResting(W,P.free[k].body.id)?(P.free[k].still||0)+dt:0;
       if(P.free[k].still>=0.25||now-P.free[k].t>8000){bimHpSettle(P.free[k],false);P.free.splice(k,1);}
     }
@@ -53110,11 +53126,11 @@ function bimInPointerNext(state, ev, threshold) {
     h.o.pos=[h.p0[0]+c[0]-h.c0[0],h.p0[1]+c[1]-h.c0[1],h.p0[2]+c[2]-h.c0[2]];
     paint();
   }
-  /* let go: the element keeps the hand's speed and falls until it rests */
+  /* let go: the element drops where it is and falls until it rests (__acad3dV372) */
   function bimHpRelease(side){
     var P=A3D_HP,h=P.hold[side];
     if(!h)return;
-    bimHpLetGo(P.W,h.c);h.c=null;h.t=performance.now();
+    bimHpLetGo(P.W,h.c,h.body.id);h.c=null;h.t=performance.now();
     P.free.push(h);delete P.hold[side];
   }
   /* resting (or the hands off): its place is the model's */

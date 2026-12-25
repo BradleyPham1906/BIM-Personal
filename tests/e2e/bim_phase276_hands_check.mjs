@@ -120,6 +120,10 @@ await page.evaluate((a) => { window.__feed([window.__mk('right', a.cx + 0.08, a.
 await page.evaluate(async () => { for (let i = 0; i < 400 && window.__a3dHands.physics().falling; i++) { window.__feed([], 1); await new Promise((r) => setTimeout(r, 16)); } });
 const pos2 = JSON.parse(await page.evaluate((id) => window.__a3dExplode.pos(id), ids.a)).pos || [0, 0, 0];
 ck(Math.abs(pos2[1]) < 0.05, 'let go, the wall fell back onto the ground (y ' + pos2[1].toFixed(3) + ')');
+// V372, the owner, 2026-12-25: "Drop on release". It kept the hand's speed and the hand's capsules shoved it: 167.76 m
+const p1 = JSON.parse(pos1).pos || [0, 0, 0], settled = await page.evaluate(() => window.__a3dHands.physics().falling === 0);
+const drift = Math.hypot(pos2[0] - p1[0], pos2[2] - p1[2]);
+ck(settled && drift < 0.3, 'and it dropped where it was let go, not thrown (' + drift.toFixed(3) + ' m from there, settled ' + settled + ')');
 await page.evaluate(() => window.__a3dRunCmd('undo'));
 const pos3 = await page.evaluate((id) => window.__a3dExplode.pos(id), ids.a);
 ck(pos3 === pos0, 'the whole move is one undo step');

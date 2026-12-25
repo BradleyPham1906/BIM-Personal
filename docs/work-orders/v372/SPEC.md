@@ -178,12 +178,15 @@ ring's own hand never grabs. Device tests on an iPad and with a real camera are 
 - **V276's check had one stale part.** Its calibration expected a focal length from an open hand held still. Since
   V362 the first calibration asks first and needs a turn, so it failed at the committed build too (23 of 24 there). It
   now checks that Calibrate asks and that Cancel keeps nothing; V362's check calibrates a turning hand. 24 of 24.
-- **Move by hand throws what it lets go (for the owner).** V276's design: "let go: the element keeps the hand's
-  speed". Its speed limit is 5 m/s at the hand's scale, which is 333 m/s in a model seen from 30 m. In V276's check a
-  wall let go after a quick move travelled 167.76 m before V372 and 306.52 m after D2, which follows the hand more
-  quickly. Part of that is the check's own hand, which jumps in one frame while the physics steps on the real clock.
-  Claude left the design as it is: whether a let-go element should drop where it is, or be thrown less far, is the
-  owner's choice.
+- **Move by hand threw what it let go; now it drops (the owner, 2026-12-25: "Drop on release").** V276's design was
+  "let go: the element keeps the hand's speed". In V276's check a wall let go travelled 167.76 m before V372 and
+  306.52 m after D2. A trace of that check showed the cause was mostly not the hand's speed: the camera looked almost
+  straight down from 30 m, so the hand was drawn 67 times life size, with capsules a metre thick around the wall, and
+  after the pinch opened they kept shoving the 1 kg wall along the ground. Now `bimHpLetGo` takes the element's speed
+  away, and the hands' capsules and the elements they move are in two collision subgroups that never meet (a fingertip
+  still stops on the model). Tests: `tests/unit/hand-physics.test.mjs` (a let-go box lands straight below; a fingertip
+  swept through a box leaves it where it is; both failed before the change), V276's check 25 of 25 (the wall lands
+  0.000 m from where it was let go).
 - **On a phone the palette's column is now full.** One more button makes it 570 px tall at 390 by 844; on a shorter
   screen it scrolls, as it already did.
 

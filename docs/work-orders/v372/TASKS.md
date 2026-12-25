@@ -50,6 +50,13 @@ used.
 - Done 2026-12-25: 38 of 38 on the first run; V362's 19 of 19; V276's 24 of 24 once its calibration check (stale since
   V362, failing at the committed build too) was brought up to date. See SPEC.md part 8.
 
+## [x] C-08 [Claude] Drop on release (the owner, 2026-12-25)
+
+- `src/js/engine/xr/hand-physics.js`: a let-go element loses its speed; the hands pass through what they hold and let
+  go (collision subgroups). `tests/e2e/bim_phase276_hands_check.mjs`: the wall lands where it was let go.
+- Test: `tests/unit/hand-physics.test.mjs`.
+- Done 2026-12-25: 5 of 5 there (the two new cases failed before the change), V276's check 25 of 25.
+
 ## [x] C-07 [Claude] The records
 
 - `docs/dev/PIPELINE.md`, `docs/work-orders/QUEUE.md`, the module map in `CLAUDE.md`, the research note (E5, E6),
