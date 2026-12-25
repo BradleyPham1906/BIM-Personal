@@ -13,6 +13,7 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
      again whenever the model's areas change. Every rate is the owner's: none is shipped as market data. USD; unlevered
      and stabilised, no financing or tax: a calculator, not a valuation. Saved with the project (A3D.proforma), each
      change one undo. */
+  var BIM_PFM_BASES={sum:'a sum',lot:'by lot area',gba:'by gross area (GBA)',gfa:'by GFA',nsa:'by net area (NSA)',home:'by home',pct:'% of the building work'};
   var A3D_PFM={open:false,wired:false};
   function bimPfmNum(v,lo,hi){var x=+v;return typeof v!=='boolean'&&v!==''&&v!==null&&isFinite(x)&&x>=lo&&x<=hi?x:null;}
   /* the stored pro forma, as saved, kept only where its shape is right */
@@ -22,12 +23,20 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
     if(Array.isArray(p.lines))for(i=0;i<p.lines.length&&out.lines.length<100;i++){
       l=p.lines[i];if(!l||typeof l!=='object')continue;
       out.lines.push({name:typeof l.name==='string'?l.name.slice(0,80):'',usage:typeof l.usage==='string'?l.usage.slice(0,60):'',
-        basis:l.basis==='GFA'?'GFA':'NSA',qty:bimPfmNum(l.qty,0,1e9),rate:bimPfmNum(l.rate,-1e9,1e9),periods:bimPfmNum(l.periods,0,366),vacancy:bimPfmNum(l.vacancy,0,0.99)});
+        basis:l.basis==='HOME'?'HOME':l.basis==='GFA'?'GFA':'NSA',qty:bimPfmNum(l.qty,0,1e9),rate:bimPfmNum(l.rate,-1e9,1e9),periods:bimPfmNum(l.periods,0,366),vacancy:bimPfmNum(l.vacancy,0,0.99)});
+      if(l.id==='rent')out.lines[out.lines.length-1].id=l.id;
     }
     if(Array.isArray(p.costs))for(i=0;i<p.costs.length&&out.costs.length<100;i++){
       c=p.costs[i];if(!c||typeof c!=='object')continue;
-      out.costs.push({name:typeof c.name==='string'?c.name.slice(0,80):'',amount:bimPfmNum(c.amount,-1e12,1e12)});
+      var row={name:typeof c.name==='string'?c.name.slice(0,80):''};
+      if(typeof c.basis==='string'&&Object.prototype.hasOwnProperty.call(BIM_PFM_BASES,c.basis)){
+        row.kind=c.kind==='land'||c.kind==='soft'?c.kind:'hard';
+        row.basis=c.basis;row.rate=bimPfmNum(c.rate,-1e12,1e12);
+        if(['land','build','soft'].indexOf(c.id)>=0)row.id=c.id;
+      }else row.amount=bimPfmNum(c.amount,-1e12,1e12);
+      out.costs.push(row);
     }
+    if(bimPfmNum(p.opexPct,0,99)!=null)out.opexPct=+p.opexPct;
     out.opex=bimPfmNum(p.opex,0,1e12);out.cap=bimPfmNum(p.cap,0,1);
     return out;
   }
@@ -36,16 +45,33 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
   function bimPfmQty(l,S){
     var i;
     if(!l.usage)return l.qty;
-    for(i=0;i<S.rows.length;i++)if(S.rows[i].usage===l.usage)return l.basis==='GFA'?S.rows[i].GFA:S.rows[i].NSA;
+    for(i=0;i<S.rows.length;i++)if(S.rows[i].usage===l.usage){
+      var r=S.rows[i];
+      return l.basis==='HOME'?(r.values&&r.values.units||0):l.basis==='GFA'?r.GFA:r.NSA;
+    }
     return 0;
   }
   /* everything the panel shows, worked out now */
   function bimPfmWork(){
-    var P=bimPfmData(),S,lines,T,cost,M;
+    var P=bimPfmData(),S,lines,T,M,F,C,missing=[],D;
     try{S=bimUsageSummary(null);}catch(eU){console.warn('[BIM] Pro forma: the usages could not be measured',eU);S={rows:[]};}
     lines=P.lines.map(function(l){return {name:l.name,qty:bimPfmQty(l,S),rate:l.rate,periods:l.periods,vacancy:l.vacancy};});
-    T=bimPfmTotals(lines,P.opex);cost=bimPfmCost(P.costs);M=bimPfmMetrics(T.noi,cost,P.cap);
-    return {lines:lines.map(bimPfmLine).map(function(r,i){r.qty=lines[i].qty;return r;}),totals:T,cost:cost,metrics:M};
+    F=bimDvFacts();
+    C=bimDlCosts(P.costs,{lot:F.site,gba:F.gba,gfa:F.gfa,nsa:F.nsa,homes:F.units});
+    P.costs.forEach(function(c,i){
+      if(c.basis&&C.rows[i].amount==null)missing.push(c.name||BIM_PFM_BASES[c.basis]);
+    });
+    if(P.costs.some(function(c){return c.basis;})&&!P.costs.some(function(c){
+      return !c.basis?c.amount!=null:c.kind==='hard'&&c.basis!=='pct';
+    }))missing.push('Building');
+    T=bimPfmTotals(lines,P.opex);
+    D=bimDlDeal({income:lines.some(function(l){return l.rate!=null&&l.qty>0;})?T.effective:null,
+      opex:T.opex,opexPct:P.opexPct,cost:C.total,cap:P.cap,missing:missing});
+    T.opex+=T.effective*(P.opexPct||0)/100;T.noi=T.effective-T.opex;
+    M=bimPfmMetrics(T.noi,C.total,P.cap);
+    if(missing.length)M.yieldOnCost=M.profit=M.marginOnCost=null;
+    return {lines:lines.map(bimPfmLine).map(function(r,i){r.qty=lines[i].qty;return r;}),totals:T,cost:C.total,
+      costs:C.rows,missing:missing,deal:D,metrics:M};
   }
   function bimPfmMoney(v){if(v===null||!isFinite(v))return 'Not available';var s=Math.round(Math.abs(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return (v<0?'-':'')+'$'+s;}
   function bimPfmPct(v){return v===null||!isFinite(v)?'Not available':(v*100).toFixed(2)+'%';}
@@ -83,10 +109,11 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
   function bimPfmSet(path,v){
     var P=bimPfmData(),k=String(path).split('.'),T,f,c;
     if(k.length===3){T=P[k[0]];if(!T||!T[+k[1]])return false;f=k[2];}
-    else if(k.length===1&&(k[0]==='opex'||k[0]==='cap')){T=null;f=k[0];}
+    else if(k.length===1&&(k[0]==='opex'||k[0]==='opexPct'||k[0]==='cap')){T=null;f=k[0];}
     else return false;
     c=JSON.parse(JSON.stringify(P));
     if(T)c[k[0]][+k[1]][f]=v;else c[f]=v;
+    if(k[0]==='costs'&&f==='amount'){delete c.costs[+k[1]].basis;delete c.costs[+k[1]].rate;}
     c=bimPfmClean(c);
     pushUndo();A3D.proforma=c;saveSoon();bimPfmRender();
     return true;
@@ -95,7 +122,7 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
     var P=bimPfmData();
     pushUndo();
     if(kind==='line')P.lines.push({name:'',usage:'',basis:'NSA',qty:null,rate:null,periods:12,vacancy:0.05});
-    else P.costs.push({name:'',amount:null});
+    else P.costs.push({name:'',kind:'hard',basis:'sum',rate:null});
     saveSoon();bimPfmRender();
     return true;
   }
