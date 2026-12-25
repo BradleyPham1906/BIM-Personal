@@ -1,0 +1,6 @@
+/* ---- V375: what a lot's district allows, on its card (js/engine/map/site-lots-rules.js) ---- */
+#a3d-lots ul{margin:4px 0 0;padding-left:18px}
+#a3d-lots li span{color:#9aa0a6}
+#a3d-lots a{color:#7db7ff}
+body.light-theme #a3d-lots a{color:#0b5cad}
+body.light-theme #a3d-lots li span{color:#5a6067}

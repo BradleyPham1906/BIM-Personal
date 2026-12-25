@@ -32,6 +32,14 @@ See [Adaptive design](../dev/ADAPTIVE_DESIGN.md) for commands, examples and test
 | v230 | The model graph on the registry: order, loops, checks, stamps, lacing, run with a cache, the expression language (after v353) | WO-01 to WO-11 (11) | `v230/TASKS.md` | `tests/unit/v230.test.mjs` |
 | v232 | The graph canvas: boxes, ports, hits, wires, zoom, pinch, BimCraft graphs brought in, auto layout, snap | WO-01 to WO-09 (9) | `v232/TASKS.md` | `tests/unit/v232.test.mjs` |
 
+## For ChatGPT (the owner, 2026-12-25)
+
+Not Cline's, and not through the gate: one branch and one pull request a part, as its `START.md` says.
+
+| Phase | What | Tasks | Where | Tests |
+|---|---|---|---|---|
+| v375 | From the lot to the money: a Philadelphia lot's limits, the first mass, costs and the yield | A-0 to A-9, B-0 to B-9, C-0 to C-9 | `v375/START.md`, then `v375/TASKS.md` | `v375/tests/` |
+
 ## Dropped and parked against BimCraft and the sister apps (the owner, 2026-11-29; 2026-12-08)
 
 `OVERLAP-BIMCRAFT.md` has the evidence. Dropped: BimCraft does it on the building, in the BIM mode (PR 140). Parked: partly done there, or to re-scope for the app's own side; out of Cline's way until the owner puts one back.

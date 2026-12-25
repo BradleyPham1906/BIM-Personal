@@ -1,0 +1,64 @@
+diff --git a/tests/e2e/bim_phase368_path_check.mjs b/tests/e2e/bim_phase368_path_check.mjs
+index 9ee80b8f..dac1b487 100644
+--- a/tests/e2e/bim_phase368_path_check.mjs
++++ b/tests/e2e/bim_phase368_path_check.mjs
+@@ -16,7 +16,7 @@ const base = 'http://127.0.0.1:' + srv.address().port;
+ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+ let pass = 0, fail = 0;
+ const ck = (ok, msg) => { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 'FAIL ') + msg); };
+-const page = await browser.newPage({ viewport: part === 'phone' ? { width: 390, height: 844 } : { width: 1600, height: 900 } });
++const page = await browser.newPage({ locale: 'en-GB', viewport: part === 'phone' ? { width: 390, height: 844 } : { width: 1600, height: 900 } });
+ const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
+ await page.goto(base + '/canvas_v10.html');
+ await page.waitForFunction(() => window.__acad3dV368 && window.__a3dPath, null, { timeout: 60000 });
+diff --git a/tests/e2e/bim_phase370_site_check.mjs b/tests/e2e/bim_phase370_site_check.mjs
+index aded0359..3268a579 100644
+--- a/tests/e2e/bim_phase370_site_check.mjs
++++ b/tests/e2e/bim_phase370_site_check.mjs
+@@ -18,7 +18,7 @@ const base = 'http://127.0.0.1:' + srv.address().port;
+ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+ let pass = 0, fail = 0;
+ const ck = (ok, msg) => { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 'FAIL ') + msg); };
+-const page = await browser.newPage(part === 'phone' ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1600, height: 900 } });
++const page = await browser.newPage(part === 'phone' ? { locale: 'en-GB', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { locale: 'en-GB', viewport: { width: 1600, height: 900 } });
+ const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
+ await page.goto(base + '/canvas_v10.html');
+ await page.waitForFunction(() => window.__acad3dV368 && window.__a3dPath, null, { timeout: 60000 });
+@@ -31,7 +31,7 @@ const shot = async (n) => { if (shots) await page.screenshot({ path: path.join(s
+ const press = async (k, label) => { await page.evaluate(() => window.__a3dPath.draw()); await page.click('#a3d-path [data-pa="' + k + '"]'); const t = await page.locator('#a3d-pacard').innerText(); await page.locator('#a3d-pacard button', { hasText: label }).first().click(); return t; };
+ // the services, answered here: lots as rectangles in metres around the place asked for, with an owner nobody has
+ const PLACE = { phl: [39.952, -75.161], nyc: [40.748, -73.985], nl: [52.37, 4.895], none: [-33.87, 151.2] };
+-let place = 'phl', mode = 'ok', asked = [];
++let place = 'phl', mode = 'ok', asked = [], zone = 'CMX-5';
+ const rect = (x, z, w, d) => { const [la, lo] = PLACE[place], kx = 111320 * Math.cos(la * Math.PI / 180), ky = 111132; return [[[x, z], [x + w, z], [x + w, z + d], [x, z + d], [x, z]].map(([a, b]) => [lo + a / kx, la - b / ky])]; };
+ const feat = (g, p) => ({ type: 'Feature', properties: p, geometry: { type: 'Polygon', coordinates: g } });
+ const OWN = { owner1: 'NOBODY AT ALL', OwnerName: 'NOBODY AT ALL', market_value: 1 };
+@@ -41,7 +41,7 @@ await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => { const u = r.request().
+   if (mode === 'offline') return r.abort('internetdisconnected');
+   if (/nominatim/.test(u)) return js(/nowhere/.test(u) ? [] : [{ lat: String(PLACE[place][0]), lon: String(PLACE[place][1]), display_name: 'A made up address, ' + place }]);
+   if (/services\d?\.arcgis|pdok/.test(u)) { asked.push(u); if (mode === '503') return r.fulfill({ status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' });
+-    return js({ type: 'FeatureCollection', features: /Zoning_Base/.test(u) ? [feat(rect(-300, -300, 600, 600), { long_code: 'CMX-5', zoninggroup: 'Commercial' })] : lotsOf[place]() }); }
++    return js({ type: 'FeatureCollection', features: /Zoning_Base/.test(u) ? [feat(rect(-300, -300, 600, 600), { long_code: zone, zoninggroup: 'Commercial' })] : lotsOf[place]() }); }
+   return r.abort(); });
+ const lot = { id: 'lot', t: 'property', name: 'Lot', layer: '0', pos: [0, 0, 0], y: 0, start: [-10, -10], legs: [{ az: 90, d: 60 }, { az: 180, d: 50 }, { az: 270, d: 60 }, { az: 0, d: 50 }], setbacks: [] };
+ await page.evaluate(([lot, FA]) => { for (const [k, v] of [['lat', '40'], ['lon', '-75'], ['tz', '-5']]) window.__a3dSetSun(k, v); window.__a3dTestSetObjs([lot]); if (FA) { window.__a3dZnSet('far', 3); window.__a3dZnSet('maxH', 25); } }, [lot, part === 'faults']);
+@@ -99,7 +99,7 @@ if (part !== 'faults') {
+   // Philadelphia
+   await step(); await shot('site'); await tap('#a3d-path [data-pa="' + (part === 'phone' ? 'all' : 'site') + '"]');
+   await find('1 made up street'); await settled(); let c = await card(), s = await st(); await page.waitForTimeout(600); await shot('phl');
+-  ck(s.st === 'lots' && s.sel === 0 && s.d === 0 && /1 MADE UP ST/.test(c) && /district CMX-5/.test(c) && /Not published here: floor area ratio and height limit/.test(c), 'Philadelphia: the lot is offered with its district, not the group (' + c + ')');
++  ck(s.st === 'lots' && s.sel === 0 && s.d === 0 && /1 MADE UP ST/.test(c) && /district CMX-5/.test(c) && /before overlays: district CMX-5, FAR 12, coverage 100 %/.test(c) && !/Not published here/.test(c), 'Philadelphia: the lot is offered with its district, not the group (' + c + ')');
+   ck(!asked.some((u) => /owner|outFields=\*/i.test(u)), 'owners are never asked for (' + (asked[0] || '').replace(/.*outFields=/, '') + ')');
+   ck((await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)) && (await page.evaluate(() => { const r = document.getElementById('a3d-lots').getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight; })), 'the card fits the screen');
+   // the lot beside it, pressed on the plan: the first of a grid of points that chooses it
+@@ -112,7 +112,9 @@ if (part !== 'faults') {
+   ck(v.lots === 1 && Math.abs(v.f.site - 1200) < 12 && v.src.props.address === '1 MADE UP ST' && Object.keys(v.src.props).length === 3, 'Use this lot draws it, 1200 m2 (' + J(v) + ')');
+   const say = async () => page.evaluate(() => { window.__a3dPath.draw(); const b = document.querySelector('#a3d-path [data-pa="site"]') || document.querySelector('#a3d-path [data-pa="all"]'); return b.title + b.getAttribute('aria-label'); });
+   if (part === 'phone') { await page.waitForTimeout(1500); const t = await page.evaluate(() => document.querySelector('#a3d-path [data-pa="all"]').innerText.replace(/\s+/g, ' ')); ck(/Mass 1\/5/.test(t), 'the step chip moves on by itself (' + t + ')'); }
+-  else ck(/No zoning limits yet/.test(await say()), 'the step is done and says the limits are missing (' + (await say()) + ')');
++  else ck(/setSite: done/.test(await say()) && !/No zoning limits yet/.test(await say()), 'the step is done, with the limits (V375) (' + (await say()) + ')');
++  // a district the city's guide does not list: its limits are typed (V375)
++  await tap('[data-slt="close"]'); await page.evaluate(() => window.__a3dRunCmd('undo')); await page.waitForTimeout(300); zone = 'ZZ-1'; await find('1 made up street'); await settled(); c = await card(); ck(/district ZZ-1/.test(c) && /Not published here: floor area ratio and height limit/.test(c), 'a district not in the guide: what is missing is named (' + c.slice(0, 160) + ')'); await tap('[data-slt="use"]'); await page.waitForTimeout(400); zone = 'CMX-5';
+   await page.fill('[data-sltf="far"]', '99'); await tap('[data-slt="save"]'); ck(/Check the floor area ratio/.test(await card()), 'a ratio out of range is refused');
+   await page.fill('[data-sltf="far"]', '5'); await page.fill('[data-sltf="maxH"]', '40'); await tap('[data-slt="save"]'); await page.waitForTimeout(400); v = await site();
+   ck(v.f.farMax === 5 && v.f.heightMax === 40 && !(await card()), 'the missing limits typed in are kept (' + J(v.f) + ')');
