@@ -17,6 +17,10 @@ function bimDcValid(k,v){
 }
 function bimDcCommit(P){
   pushUndo();A3D.proforma=bimPfmClean(P);saveSoon();bimPfmRender();
+  var v=bimDlRead(A3D.proforma);
+  delete v.use;
+  try{localStorage.setItem('a3d-deal-v1',JSON.stringify({at:bimSaToday(),v:v}));}
+  catch(e){console.warn('[BIM] Prices could not be kept',e);}
   bimDcLive();
 }
 function bimDcSet(k,text){
@@ -63,6 +67,8 @@ function bimDcHtml(){
     return '<label><span>'+t+'</span><input type="text" inputmode="decimal" autocomplete="off" data-dc="'+k+'" value="'+
       bimEsc(bimDcValue(k,E))+'">'+(extra||'')+'</label>';
   }
+  var last=bimDcLast();
+  if(!bimDcAny(E)&&last&&bimDcAny(last.v))h+='<button type="button" class="a3d-btn a3d-btn-pri" data-paact="dc:last">Use my prices of '+bimEsc(last.at)+'</button>';
   h+=input('rent','Rent, a month','<select data-dc="by" aria-label="The rent is">'+option('area','$ a '+unit,E.by)+option('home','$ a home',E.by)+'</select>');
   if(rows.length>1||use!==rows[0].usage)h+='<label><span>The rent is for</span><select data-dc="use">'+
     rows.map(function(r){return option(r.usage,r.name,use);}).join('')+'</select></label>';
@@ -82,4 +88,29 @@ function bimDcLive(){
   h=bimDcResults();
   if(el._last!==h){el.innerHTML=h;el._last=h;}
   return true;
+}
+
+function bimDcAny(E){
+  return ['rent','vacancy','opex','land','build','soft','cap'].some(function(k){return E[k]!=null&&bimDcValid(k,E[k]);});
+}
+function bimDcLast(){
+  try{
+    var raw=localStorage.getItem('a3d-deal-v1'),x;
+    if(raw==null)return null;
+    x=JSON.parse(raw);
+    if(x&&x.v&&typeof x.v==='object'&&!Array.isArray(x.v)&&typeof x.at==='string'&&
+      /^\d{4}-\d\d-\d\d$/.test(x.at)&&new Date(x.at).toISOString().slice(0,10)===x.at)return x;
+    throw new Error('Invalid saved prices');
+  }catch(e){console.warn('[BIM] Last prices could not be read',e);return null;}
+}
+function bimDcUseLast(){
+  var last=bimDcLast(),P=bimPfmData(),E=bimDlRead(P),use=E.use||(bimDcRows()[0]||{}).usage||'',changed=false;
+  if(!last||!bimDcAny(last.v))return false;
+  var v=last.v;
+  if(E.rent==null&&(v.by==='home'||v.by==='area')&&v.by!==E.by)P=bimDlWrite(P,'by',v.by,use);
+  ['rent','vacancy','opex','land','build','soft','cap'].forEach(function(k){
+    if(E[k]==null&&v[k]!=null&&bimDcValid(k,v[k])){P=bimDlWrite(P,k,v[k],use);changed=true;}
+  });
+  if(changed)bimDcCommit(P);
+  return changed;
 }

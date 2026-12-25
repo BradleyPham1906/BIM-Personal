@@ -240,7 +240,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `bimDcFill()` puts the kept values back into `#a3d-pacard input[data-dc]`. `bimDcLive()` writes the results again into `#a3d-pacard [data-dcres]` when they changed (keep the last on the element), so that a field being typed in is not touched; false when the card is not open. `bimDcSet` ends with it.
 - **Distinguishing case:** four storeys more raise income and cost both. A rent a square foot is not a rent a home: changing it empties it.
 
-## [ ] T-15 [ChatGPT] The prices of last time
+## [x] T-15 [ChatGPT] The prices of last time
 
 **File:** `bim/deal-card.js`.
 
