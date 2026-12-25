@@ -1,4 +1,4 @@
-/* v374.test.mjs -- V374: work by role. WO-01 to WO-07 of SPEC.md part 4 (commands/words.js, properties/units-text.js, ui/roles.js,
+/* v374.test.mjs -- V374: work by role. WO-06 and WO-07 of SPEC.md part 4 (commands/words.js, properties/units-text.js, ui/roles.js,
    workflow/wf-site.js), worked by hand. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -32,17 +32,6 @@ test('WO-01 bimWdFind: a beginning needs three letters, and nothing typed is not
   const f = fn('bimWdFind');
   assert.deepEqual(list(f('re', T)), []); assert.deepEqual(list(f('reb', T)), ['F', 'W']);
   assert.deepEqual(list(f('', T)), []); assert.deepEqual(list(f(null, T)), []); assert.deepEqual(list(f('and', T)), [], 'a word inside a phrase does not find it');
-});
-
-/* ---- WO-05 ---- */
-const R = [{ id: 'a', name: 'Architect', ws: 'build', tab: 'arch', does: [['Draw a wall', 'cad:WALL'], ['Print', 'cad:EXPORTPDF']] }, { id: 's', name: 'On site', ws: 'issue', tab: 'markup', does: [['Punch item', 'site:punch']] }];
-test('WO-05 bimRoStart: a role\'s start, without a tool that is not there', () => {
-  const f = fn('bimRoStart'), r = same((L, id) => f(L, id, (x) => x !== 'cad:EXPORTPDF'), R, 'a');
-  assert.equal(r.id, 'a'); assert.equal(r.ws, 'build'); assert.equal(r.tab, 'arch'); assert.equal(JSON.stringify(r.does), '[["Draw a wall","cad:WALL"]]');
-});
-test('WO-05 bimRoStart: six at most, and a role it does not know is no role', () => {
-  const f = fn('bimRoStart'), L = [{ id: 'x', name: 'X', ws: 'site', tab: 't', does: Array.from({ length: 9 }, (_, i) => ['n' + i, 'k' + i]) }];
-  assert.equal(f(L, 'x', () => true).does.length, 6); assert.equal(f(L, 'x', (k) => k !== 'k0').does[0][1], 'k1', 'the missing one leaves room for the next'); assert.equal(f(L, 'zz', () => true), null); assert.equal(f(L, null, () => true), null);
 });
 
 /* ---- WO-06 ---- */

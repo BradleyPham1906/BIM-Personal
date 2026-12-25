@@ -17782,7 +17782,7 @@ Spec `docs/work-orders/v373`; research `docs/research/research-first-press.md`; 
 - From disk (`file://`) BIM cannot run and says so; the plan prints.
 - Checks run after it: V342, V366, V368, V370 and V371. No full regression was run (Rule 1).
 
-## Phase 374 (V374) - Work by role (2026-12-25, parts A to C of five)
+## Phase 374 (V374) - Work by role (2026-12-25, parts A to D of five)
 
 Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`; D1 to D8 as recommended.
 
@@ -17818,3 +17818,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
   ground elevations and the analysis boards stay metric and say so.
 - Playwright's Chromium says en-US, so new projects in the suites would start in feet: `run_all.py` sets `LANGUAGE=en_GB`. No full regression was run.
 - `node --check` fails on `hub/hub.js`, as it did before this: it declares `A3D_HUB`, which it also imports from `history/hub-sync.js`.
+- Part D, roles. `roles.js` is pure (WO-05 and the table); `roles-run.js` asks, chooses and runs. The question is a child of `.a3d-tb`, the row above
+  the drawing, whose padding its margins take: the drawing's box is the same to the pixel with it and without it on five screens.
+- Every button of every role was pressed from an empty project, 35 on a computer and 34 on an emulated phone (Clash check asks for a wider screen there
+  and is not offered). The ten BIM tools are checked by the tool armed in BIM's page, not by the page opening.
+- Left out because an empty project refuses them: Export PDF, CUTFILL, SLOPEMAP, SURVEYCHECK, LANDXMLOUT, MEASURE, ground contours and pads.
+- Found on the way: BEAM pressed BIM's Framing, which frames a wall that is there; it presses Beam now. The phone's row above the drawing sat 14 px under
+  the tabs (`--a3d-top-h` was 44 where the tabs are 58), which is what cut its Props button in half.
+- Punch list, daily log and site photo in Find a tool lead to the Field report first.

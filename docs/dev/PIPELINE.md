@@ -152,7 +152,9 @@ phone too where BimCraft has a button for them. Part C, one unit for every app, 
 elsewhere, and an old one stays as it was. Lengths, lots, areas and dimensions follow, and the sister apps read it through `cc-units` (`properties/units-text.js`,
 `properties/units-project.js`). The browser suites are written in metres: `tests/e2e/run_all.py`, `tools/upstream_update.py`
 and the upstream checks on main run them with `LANGUAGE=en_GB`; set it when running one by hand.
-Part D, a start by role, is next.
+2026-12-25: V374 part D complete, a start by role. "What do you do?" is asked once, in the row above the drawing, and moves nothing; eight roles, each a workspace
+and up to six tools that start in an empty project, on Home until changed (`ui/roles.js` the table, `ui/roles-run.js` the rest). It hides no tool.
+Part E, on site, is next: the Field report (V363) already holds punch items with photos and the daily report, so E builds on it, once the owner agrees.
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open

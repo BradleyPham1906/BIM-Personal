@@ -99,6 +99,7 @@ import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../s
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
 import { bimViewsBrowserPick } from './view-tabs.js';
 import { bimPbStart } from './path-bar.js';
+import { bimRoBegin } from './roles-run.js';
 import { size } from './canvas-size.js';
 
   // ---- __acad3dV20: UI panel visibility dropdown, matching the "show/hide panels" convention
@@ -1093,6 +1094,7 @@ import { size } from './canvas-size.js';
     window.addEventListener('keydown',onKey,true);
     window.addEventListener('resize',function(){if(A3D.on)size();});
     bimMnWire();   /* __acad3dV371 */
+    setTimeout(bimRoBegin,0);   /* __acad3dV374d */
     setTimeout(bimPbStart,0);   /* __acad3dV370: the path keeps up on a phone too, where no ribbon starts it */
   }
   function bimSyncGlCanvasSize(){

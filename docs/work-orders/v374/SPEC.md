@@ -1,7 +1,7 @@
 # V374 spec: work by role
 
 Research: `docs/research/research-work-by-role.md` (decisions D1 to D8 in its part 5; the owner, 2026-12-25: "Go as recommended"). Implementation target: local `main`.
-Written by Claude, 2026-12-25. Built: parts A, B and C. Next: D.
+Written by Claude, 2026-12-25. Built: parts A to D. Next: E, once its scope is settled against the Field report (TASKS C-14).
 
 ## 1. What it does for the user
 

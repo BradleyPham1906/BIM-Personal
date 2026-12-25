@@ -168,10 +168,12 @@ function bimRibTab(id){
   A3D_RIB.tab=id;bimRibRender();
 }
 /* __acad3dV349a: a workspace chosen from the Home page, as from the ribbon's menu; false when there is none such */
-function bimRibWorkspace(id){
+/* stay: the tab to stand on in place of the workspace's own, and no sister app opened (V374, a role's start) */
+function bimRibWorkspace(id,stay){
   var t,w;
   try{t=bimWsChoose(id,A3D_RIB.full||[]);}catch(e){console.warn('[BIM] The workspace could not be chosen',e);return false;}
-  if(!t&&!A3D_RIB.on){w=bimWsOf(id);if(w&&bimRibCraftOf(w.start))t=w.start;}   /* __acad3dV374a: a phone has no ribbon to read the tabs from; the app still opens */
+  if(stay)t=bimRibCraftOf(stay)?null:stay;
+  else if(!t&&!A3D_RIB.on){w=bimWsOf(id);if(w&&bimRibCraftOf(w.start))t=w.start;}   /* __acad3dV374a: a phone has no ribbon to read the tabs from; the app still opens */
   if(t)bimRibTab(t);else bimRibRender();
   return true;
 }

@@ -152,3 +152,27 @@ test('V374c: a point typed in feet and inches', () => {
     assert.equal(X.bimUnTyped('10'), "10  =  0'-10\""); assert.equal(X.bimUnTyped("@1',6"), "@1',6  =  1'-0\", 0'-6\"");
   } finally { X.bimApplyUnitState(null); }
 });
+
+/* ---- WO-05 ---- */
+const ROLES = [{ id: 'a', name: 'Architect', ws: 'build', tab: 'arch', does: [['Draw a wall', 'cad:WALL'], ['Print', 'cad:EXPORTPDF']] }, { id: 's', name: 'On site', ws: 'issue', tab: 'markup', does: [['Punch item', 'site:punch']] }];
+test('WO-05 bimRoStart: a role\'s start, without a tool that is not there', () => {
+  const b = JSON.stringify(ROLES), r = X.bimRoStart(ROLES, 'a', (x) => x !== 'cad:EXPORTPDF'); assert.equal(JSON.stringify(ROLES), b, 'the input was changed');
+  assert.equal(r.id, 'a'); assert.equal(r.ws, 'build'); assert.equal(r.tab, 'arch'); assert.equal(JSON.stringify(r.does), '[["Draw a wall","cad:WALL"]]');
+});
+test('WO-05 bimRoStart: six at most, and a role it does not know is no role', () => {
+  const f = X.bimRoStart, L = [{ id: 'x', name: 'X', ws: 'site', tab: 't', does: Array.from({ length: 9 }, (_, i) => ['n' + i, 'k' + i]) }];
+  assert.equal(f(L, 'x', () => true).does.length, 6); assert.equal(f(L, 'x', (k) => k !== 'k0').does[0][1], 'k1', 'the missing one leaves room for the next'); assert.equal(f(L, 'zz', () => true), null); assert.equal(f(L, null, () => true), null);
+});
+test('V374d: eight roles, each on a workspace there is, with tools that are there', () => {
+  const have = new Set(), ws = X.BIM_WORKSPACES.map((w) => w.id), R = X.BIM_ROLES; assert.equal(R.length, 8); assert.equal(new Set(R.map((r) => r.id)).size, 8);
+  X.HUB_BIM_TOOLS.rows.forEach((r) => have.add('craft:bim:' + r[3])); X.HUB_CRAFT_TOOLS.forEach((r) => have.add('craft:' + r[0] + ':' + r[2]));
+  R.forEach((r) => { assert.ok(ws.includes(r.ws), r.id); assert.ok(r.does.length >= 5 && r.does.length <= 6, r.id); r.does.forEach((d) => { if (/^craft:/.test(d[1])) assert.ok(have.has(d[1]), d[1]); }); });
+});
+test('V374d: the choice kept is a role, passed over, or not yet asked', () => {
+  assert.equal(X.bimRoRead('mep', X.BIM_ROLES), 'mep'); assert.equal(X.bimRoRead('no', X.BIM_ROLES), 'no'); assert.equal(X.bimRoRead('pilot', X.BIM_ROLES), ''); assert.equal(X.bimRoRead(null, X.BIM_ROLES), '');
+});
+test('V374d: the heading reads as a sentence, and an id says who starts it', () => {
+  const h = (id) => X.bimRoHead(X.BIM_ROLES.find((r) => r.id === id));
+  assert.equal(h('arch'), 'Start as an architect'); assert.equal(h('civil'), 'Start as a civil engineer'); assert.equal(h('mep'), 'Start as an MEP engineer'); assert.equal(h('site'), 'Start on site');
+  assert.deepEqual(list(X.bimRoKind('path:mass')), ['path', 'mass']); assert.deepEqual(list(X.bimRoKind('craft:civil:cmd:pipe')), ['cmd', 'craft:civil:cmd:pipe']);
+});
