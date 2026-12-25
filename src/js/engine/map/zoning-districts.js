@@ -22,3 +22,25 @@ function bimZdHomes(rule,area,height){
   var n=rule.first&&sf>rule.first?rule.first/per+(sf-rule.first)/rule.then:sf/per;
   return Math.floor(n+1e-10);
 }
+
+function bimLfOpen(ring,others,reach){
+  var winding=0;
+  ring.forEach(function(a,i){var b=ring[(i+1)%ring.length];winding+=a[0]*b[1]-a[1]*b[0];});
+  return ring.map(function(a,i){
+    var b=ring[(i+1)%ring.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy);
+    if(!len)return false;
+    var nx=(winding>0?dy:-dy)/len,ny=(winding>0?-dx:dx)/len;
+    function blocked(t){
+      var x=a[0]+dx*t,y=a[1]+dy*t;
+      return others.some(function(poly){
+        return poly.some(function(c,j){
+          var d=poly[(j+1)%poly.length],u=d[0]-c[0],v=d[1]-c[1],det=nx*v-ny*u;
+          if(Math.abs(det)<1e-12)return false;
+          var distance=((c[0]-x)*v-(c[1]-y)*u)/det,f=((c[0]-x)*ny-(c[1]-y)*nx)/det;
+          return distance>=-1e-7&&distance<=reach&&f>=0&&f<=1;
+        });
+      });
+    }
+    return [0.25,0.5,0.75].filter(blocked).length<2;
+  });
+}

@@ -31,7 +31,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - **File:** `map/zoning-districts.js`. **Budget:** 12 lines.
 - **Distinguishing case:** 1,920 sq ft in RM-1 is 5: the parts are added before rounding down. An area worked back from square metres may fall a hair short of a whole number: allow 1e-6.
 
-## [ ] WO-03 [ChatGPT] `bimLfOpen(ring, others, reach)`
+## [x] WO-03 [ChatGPT] `bimLfOpen(ring, others, reach)`
 
 - **It must:** tell the sides with a street from those with a neighbour. SPEC 4 WO-03 in full. Try the way out at a tenth, a quarter, a half, three quarters and all of `reach`, so that a thin sliver of a lot is met.
 - **File:** `map/zoning-districts.js`. **Budget:** 22 lines.
