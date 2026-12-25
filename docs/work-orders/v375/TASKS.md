@@ -196,7 +196,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - **It must:** write one entry as an ordinary line. SPEC 4 WO-13 in full. **File:** `bim/deal.js`. **Budget:** 24 lines.
 - **Distinguishing case:** the user's own lines and `opex` do not change. Reading gives back what was written, for all nine.
 
-## [ ] T-12 [ChatGPT] The Pro forma: costs by a measure
+## [x] T-12 [ChatGPT] The Pro forma: costs by a measure
 
 **File:** `bim/proforma-panel.js`; `bim/proforma.js` stays as it is.
 
