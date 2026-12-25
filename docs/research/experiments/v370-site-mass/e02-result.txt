@@ -1,0 +1,13 @@
+zoning gives: {"achievable":9000,"plates":[1800,1800,1800,1800,1800,1800,1800],"governs":"FAR","top":25}
+generated: [{"name":"Massing, storey 1","storey":1,"area":1800,"usage":"Residential","y":0},{"name":"Massing, storey 2","storey":2,"area":1800,"usage":"Residential","y":3.2},{"name":"Massing, storey 3","storey":3,"area":1800,"usage":"Residential","y":6.4},{"name":"Massing, storey 4","storey":4,"area":1800,"usage":"Residential","y":9.600000000000001},{"name":"Massing, storey 5","storey":5,"area":1800,"usage":"Residential","y":12.8}]
+objects: 6
+numbers: {"gba":9000.000000000002,"gfa":9000.000000000002,"gfaMax":9000,"units":null,"height":16,"storeys":5}
+numbers once each storey has a usage: {"gba":9000.000000000002,"gfa":8100.000000000002,"gfaMax":9000,"units":85,"height":16,"storeys":5}
+after a second run: my podium is there: false
+numbers after a second run: {"gba":9000.000000000002,"gfa":9000.000000000002,"gfaMax":9000,"units":null,"height":16,"storeys":5}
+my own mass: {"gba":1200,"gfa":1080,"gfaMax":9000,"units":11,"height":12,"storeys":3}
+and generated: {"gba":1200,"gfa":1080,"gfaMax":9000,"units":11,"height":12,"storeys":5}
+made a building, ms 644: {"floors":5,"walls":20,"roofs":1,"area":9000.000000000004,"added":false,"again":false,"over":0,"said":"Building made: 5 floors, 20 walls, 1 roof, 9000 m²"}
+numbers: {"gba":9000.0775,"gfa":9000.0775,"gfaMax":9000,"units":null,"height":16,"storeys":5}
+generated again over the building: {"gba":18000.077500000003,"gfa":18000.077500000003,"gfaMax":9000,"units":null,"height":16,"storeys":5}
+objects: 32

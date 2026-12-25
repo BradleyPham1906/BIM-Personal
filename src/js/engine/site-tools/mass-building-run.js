@@ -19,7 +19,7 @@ import {
 import { bimBldCommit, bimBldValid } from '../bim/bim-model.js';
 import { bimBldUseOf, bimBldUseSet } from '../bim/building-areas.js';
 import { saveSoon } from '../core/objects-save.js';
-import { bimMeshSliceLoops, bimUsageById, bimUsageTarget } from '../bim/usages-live-areas.js';
+import { bimMassFtf, bimMeshSliceLoops, bimUsageById, bimUsageTarget } from '../bim/usages-live-areas.js';
 
 
 
@@ -28,11 +28,12 @@ import { bimMeshSliceLoops, bimUsageById, bimUsageTarget } from '../bim/usages-l
    levels, the outer walls and the floor slabs, and the building is drawn and measured. The masses are kept on a layer that is
    off and stop counting. Everything that can be refused is refused before the project is touched; one Undo takes it back. */
 var A3D_MB={busy:false,layer:'Masses made into the building',wall:'generic-200',half:100,slab:200};
-/* a mass's floors: cut at its usage's floor to floor (3 m without one) at mid height; a generated storey is one floor */
+/* a mass's floors: cut at its usage's floor to floor (3 m without one) at mid height; a storey generated before V371 is one floor */
 function bimMbFloors(o){
   var bb=objBBox(o),u=o.usage?bimUsageById(o.usage):null,q=bimObjOffset(o),out={id:o.id,usage:u?u.id:'',floors:[],over:0},h,ftf,n,k,y,band;
   if(!bb)return out;
-  h=bb.mx[1]-bb.mn[1];ftf=o.massing?h:(u&&u.ftf>0?u.ftf:3);n=Math.max(1,Math.floor(h/ftf+1e-6));
+  h=bb.mx[1]-bb.mn[1];ftf=o.massing&&!o.massing.ftf?h:bimMassFtf(o,u);   /* __acad3dV371: one from before is one storey */
+  n=Math.max(1,Math.floor(h/ftf+1e-6));
   for(k=0;k<n;k++){
     y=bb.mn[1]+k*ftf;band=Math.min(ftf,h-k*ftf);
     var L=bimMeshSliceLoops(o,y+band/2).filter(function(l){return l.length>=3&&bimPolyArea(l)>1e-6;}),rings=[],holes=0;
@@ -187,4 +188,4 @@ function bimMbPropsHtml(o){
   return bimPropGroup('Make Building',bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="makebuilding" title="Levels, outer walls and floors in BIM, with the same areas and usage">Make building</button>')+
     bimPropText('Makes','Levels, 200 mm outer walls, floors and flat roofs in BIM'));
 }
-export { A3D_MB, bimMassToBuilding, bimMbCommand, bimMbPropsHtml, bimMbSettle, bimMbTargets };
+export { A3D_MB, bimMassToBuilding, bimMbCommand, bimMbLayer, bimMbPropsHtml, bimMbSettle, bimMbTargets };

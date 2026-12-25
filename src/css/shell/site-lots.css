@@ -1,0 +1,24 @@
+/* ---- V370: the lot offered for an address (js/engine/map/site-lots-run.js): over the plan's lower edge, so the lots stay in view ---- */
+#a3d-lots{position:fixed;z-index:9600;right:24px;bottom:56px;width:min(340px,calc(100vw - 16px));max-height:46vh;overflow:auto;box-sizing:border-box;padding:12px 14px;border:1px solid #3a4048;border-radius:8px;background:#23272c;color:#d5d7da;box-shadow:0 10px 30px rgba(0,0,0,.45);font:12px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
+#a3d-lots b{display:block;color:#fff;font-size:13px}
+#a3d-lots p{margin:6px 0 0}
+#a3d-lots p:empty{display:none}
+#a3d-lots [role=alert]{color:#ffb86b}
+#a3d-lots small{display:block;margin-top:8px;color:#9aa0a6;font-size:11px}
+.a3d-slts{display:flex;align-items:center;gap:8px;margin-top:8px}
+.a3d-slts span{flex:0 0 112px}
+.a3d-slts select,.a3d-slts input,.a3d-pafind input{flex:1 1 auto;min-width:0;height:28px;box-sizing:border-box;padding:0 8px;border:1px solid #4a515a;border-radius:4px;background:#181b1f;color:#fff;font:inherit}
+.a3d-sltb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.a3d-sltb .a3d-btn{min-height:28px}
+.a3d-pafind{display:flex;gap:8px;margin-top:8px}
+body.light-theme #a3d-lots{background:#fff;border-color:#c9ced4;color:#3c4146}
+body.light-theme #a3d-lots b{color:#17191c}
+body.light-theme #a3d-lots small{color:#5a6067}
+body.light-theme #a3d-lots [role=alert]{color:#a34a00}
+body.light-theme .a3d-slts select,body.light-theme .a3d-slts input,body.light-theme .a3d-pafind input{background:#fff;color:#17191c;border-color:#b4bac1}
+@media (max-width:759px){
+  #a3d-lots{right:8px;left:8px;width:auto;bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .a3d-slts span{flex-basis:96px}
+  .a3d-slts select,.a3d-slts input,.a3d-pafind input{height:40px;font-size:16px}
+  .a3d-sltb .a3d-btn,.a3d-pafind .a3d-btn{min-height:40px;flex:1 1 auto}
+}

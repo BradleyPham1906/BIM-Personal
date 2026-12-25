@@ -1,0 +1,9 @@
+1901 Vine Street, Philadelphia | library | in: ['1901 VINE ST'] | within 60 m: 1
+2600 Benjamin Franklin Parkway, Philadelphia | museum | in: ['2500 SPRING GARDEN ST'] | within 60 m: 1
+1234 Market Street, Philadelphia | commercial | in: ['1234 MARKET ST'] | within 60 m: 6
+400 North Broad Street, Philadelphia | government | in: ['400 N BROAD ST'] | within 60 m: 5
+350 5th Avenue, New York | yes | in: ['338 5 AVENUE'] | within 60 m: 131
+476 5th Avenue, New York | library | in: ['476 5 AVENUE'] | within 60 m: 76
+1000 5th Avenue, New York | museum | in: ['1000 5 AVENUE'] | within 60 m: 37
+200 Eastern Parkway, Brooklyn | museum | in: ['186 EASTERN PARKWAY'] | within 60 m: 21
+120 Broadway, New York | yes | in: ['120 BROADWAY'] | within 60 m: 63

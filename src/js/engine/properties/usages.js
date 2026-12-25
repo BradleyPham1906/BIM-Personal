@@ -8,6 +8,7 @@ import { bimBldUseChange, bimBldUseDrop } from './building-usage.js';
 import { bimAnalyzeDesign } from '../analysis/design-study.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimMnRowHtml } from '../site-tools/mass-numbers-run.js';
 import { bimMbCommand } from '../site-tools/mass-building-run.js';
 import { bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { paint } from '../map/terrain-3d.js';
@@ -59,7 +60,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       '<select data-propusage="set">'+bimUsageOptionsHtml(same?(o.usage||''):'__mixed')+'</select>');
     if(!many&&u){
       var m=bimUsageMeasure(o);
-      if(m.kind==='mass')r+=bimPropText('Floors',m.levels+' at '+bimUsageNum(u.ftf)+' m, '+bimDispNum(m.height,2)+' m tall');
+      if(m.kind==='mass')r+=bimPropRow('Storeys',bimMnRowHtml(o))+bimPropText('Floors',m.levels+' at '+bimUsageNum(u.ftf)+' m, '+bimDispNum(m.height,2)+' m tall');
       if(m.kind!=='room'){
         r+=bimPropText('GBA',bimUsageArea(m.GBA));
         r+=bimPropText('GFA',bimUsageArea(m.GFA)+' ('+bimUsagePct(u.gfa)+' of GBA)');
@@ -251,5 +252,6 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   }
 export {
   bimUsageAdd, bimUsageAssign, bimUsageCommand, bimUsageLibraryCommand, bimUsageLibraryHtml, bimUsageNum,
-  bimUsagePropChange, bimUsagePropClick, bimUsagePropsHtml, bimUsageRemove, bimUsageSwatch
+  bimUsageOptionsHtml, bimUsagePropChange, bimUsagePropClick, bimUsagePropsHtml, bimUsageRemove,
+  bimUsageSwatch
 };

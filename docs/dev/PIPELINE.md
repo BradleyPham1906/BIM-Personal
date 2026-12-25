@@ -87,6 +87,24 @@ names its option (`opt`), so Undo never puts one option's design in another. `sh
 `mdl.options`, each option read by putting its model in place for a moment (`bimOpWith`) under a revision no edit can have, so no kept
 result sees it. Browser check `tests/e2e/bim_phase369_options_check.mjs` (desktop, swap, building, phone, time).
 
+2026-12-24: V370 and V371 written, a site from an address and a mass by its numbers (`docs/research/research-site-mass.md`; plans in
+`docs/work-orders/v370/` and `v371/`). Measured: Generate massing over a made building counts it twice (18 000 m2 for 9000), a second run
+deletes a changed storey unasked, generated storeys beside a mass with a usage are not in the GFA, the box dialog's 10 is drawn 3.5 m,
+and a parcel layer keeps the owners' names in the project file. No app code changed. The owner, 2026-12-25:
+"Go." (D1 to D8 as recommended), so Claude builds both, V370 first.
+
+2026-12-25: V370 complete, a site from an address. The Site step starts with an address: the lots around it come from Philadelphia, New
+York City or the Netherlands (`map/site-lots.js`, `map/site-lots-run.js`: BIM_SL_SERVICES), the one it is in is offered, and Use this lot
+draws the property line and fills in the zoning limits the service publishes, one undo step. Owners' names, mail addresses and values are
+dropped from every layer loaded and from a project as it opens, its history too (`bimGeoPublicState`). Generate massing again replaces
+its own storeys and building, asks before replacing changed ones, and storeys with no usage are in the GFA. Browser check
+`tests/e2e/bim_phase370_site_check.mjs` (desktop, phone, faults).
+
+2026-12-25: V371 complete, a mass by its numbers. A mass has storeys: minus, plus, a number and Fill to the limit, in the path's Mass
+card and in Properties (`site-tools/mass-numbers.js`, `mass-numbers-run.js`); what stands on it moves with it. Draw a mass puts one on
+the lot's envelope plate, 4 storeys or what fits. Generate massing gives one mass for each run of equal storeys, with its usage, and
+fills the floor area the ratio allows. Browser check `tests/e2e/bim_phase371_mass_check.mjs` (desktop, phone, building).
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

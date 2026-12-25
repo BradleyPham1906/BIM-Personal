@@ -160,12 +160,12 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/sheets/               sheets, layouts, pages, presentation, editable boards
     src/js/engine/assets/               library, families, blocks, templates, drag-in
     src/js/engine/io/                   project file (with the sister apps' work, V345); open any file, routed to the app that reads it (V347a); one export set, each file by the app that owns it (V347c); import DXF/IFC/OBJ/STL/SketchUp; DXF export
-    src/js/engine/map/                  map tiles, open-data layers, CityJSON, LOD solids and roofs
+    src/js/engine/map/                  map tiles, open-data layers, CityJSON, LOD solids and roofs; the lot an address is in (V370, site-lots.js, site-lots-run.js)
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks
     src/js/engine/site/                 property, alignment/profile, sun position, shadows
     src/js/engine/site-analysis/        Analyze workspace, site boards (climate, access, land use, zoning), sun path
-    src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel
+    src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel; a mass by its storeys (V371, mass-numbers.js, mass-numbers-run.js)
     src/js/engine/simulation/           traffic network, demand, signals, sim, walkers, UI
     src/js/engine/ladybug/              Pyodide runtime, weather sources, analyses, figures, panel, Python adapter
     src/js/engine/analysis/             Analyze tab, result layers, simulation glue

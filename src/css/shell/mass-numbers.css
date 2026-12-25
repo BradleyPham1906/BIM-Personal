@@ -1,0 +1,20 @@
+/* ---- V371: a mass's storeys, in the path's Mass card and in Properties (js/engine/site-tools/mass-numbers-run.js) ---- */
+.a3d-mn{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.a3d-mn button,.a3d-mn input,.a3d-mnc select{height:26px;box-sizing:border-box;border:1px solid #4a515a;border-radius:4px;background:#181b1f;color:#fff;font:inherit}
+.a3d-mn button{min-width:28px;padding:0 8px;cursor:pointer;background:#30363d;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.a3d-mn button:hover{background:#3b434c}
+.a3d-mn button:disabled{opacity:.45;cursor:default}
+.a3d-mn input[type=number]{width:46px;padding:0 4px;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.a3d-mn input::-webkit-outer-spin-button,.a3d-mn input::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.a3d-mnno{color:#9aa0a6}
+.a3d-mnc label,.a3d-mnl{display:flex;align-items:center;gap:8px;margin-top:8px}
+.a3d-mnc label>span,.a3d-mnl>span:first-child{flex:0 0 52px}
+.a3d-mnc select{flex:1 1 auto;min-width:0;padding:0 6px}
+#a3d-pacard .a3d-mnc p{margin-top:8px}
+body.light-theme .a3d-mn button,body.light-theme .a3d-mn input,body.light-theme .a3d-mnc select{background:#fff;color:#17191c;border-color:#b4bac1}
+body.light-theme .a3d-mnno{color:#5a6067}
+@media (max-width:759px){
+  .a3d-mn button,.a3d-mn input,.a3d-mnc select{height:40px}
+  .a3d-mn button{min-width:44px}
+  .a3d-mn input[type=number],.a3d-mnc select{font-size:16px}
+}

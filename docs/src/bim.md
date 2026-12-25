@@ -58,6 +58,21 @@ Properties changes the type, and with it every instance.
 - **Combining:** `UNION`, `SUBTRACT`, `INTERSECT`.
 - Masses take usages, so the massing gives its areas as you shape it.
 
+### A mass by its storeys
+
+Press **Mass** in the path at the top, then **Draw a mass**. It puts one on the lot, inside the setbacks, with 4 storeys or as many as fit.
+With a mass there already, the next one goes in the free part of the lot. **Another shape** opens the box by its sizes.
+
+- **Storeys:** press minus or plus, hold them, or type a number, in the Mass card or under Usage in Properties. The areas, homes and height
+  follow. A storey is as high as the usage's floor to floor, or 3 m without a usage.
+- **Fill to the limit** gives the mass every storey that fits, and says what stops it: the floor area ratio, the height or the storeys
+  limit. It does not check setbacks that start higher up; the zoning table shows those.
+- **What stands on it** moves up or down with it. With more than one mass above, it asks first.
+- **A shape that is not straight up,** such as a cone, shows its storeys but takes its height only.
+- **Generate massing** (Site analysis, Zoning) gives one mass for each run of equal storeys, with its usage, up to the floor area the ratio
+  allows.
+- One Undo takes back a press, or a run of quick presses.
+
 ### From a mass to a building
 
 Select one or more masses and press **Make building** in Properties (also on the Massing & Site tab, or type

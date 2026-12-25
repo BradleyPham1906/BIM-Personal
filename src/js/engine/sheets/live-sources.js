@@ -14,7 +14,7 @@ import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimPresIndex, bimPresSeq } from './boards.js';
 import { bimBoardLabel } from './board-figures.js';
 import { bimLvFormat, bimLvOvState, bimLvSubst } from './live-text.js';
-import { bimDvFacts } from './design-views.js';
+import { bimDvFacts, bimDvRest } from './design-views.js';
 import { bimLbdState, bimLbdTitle } from './live-board-draw.js';
 import { bimBdsToday } from './board-design.js';
 
@@ -78,7 +78,7 @@ import { bimBdsToday } from './board-design.js';
   /* the floor area zoning counts, from the usages; with none, the building's or the walls' gross */
   function bimLiveGfaOf(){
     var s=bimUsageSummary(null),L;
-    if(s.total.GFA>0)return bimLiveOk(s.total.GFA);
+    if(s.total.GFA>0)return bimLiveOk(s.total.GFA+bimDvRest());   /* __acad3dV370 */
     L=(bimBldLevels()||[]).reduce(function(t,l){return t+(l.gross>0?l.gross:0);},0);
     return L>0?bimLiveOk(L):bimLiveGfa();
   }

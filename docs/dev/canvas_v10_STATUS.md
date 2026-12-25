@@ -17728,3 +17728,37 @@ Spec `docs/work-orders/v369`; research `docs/research/research-path-options.md`;
   `__a3dBranchSwitch` still does (V151's check, 56 of 56).
 - V146's check has three failures that V367's build has too: it counts 10 project parts, and V329 made them 11. Not changed here.
 - No full regression was run (Rule 1).
+
+## Phase 370 (V370) - A site from an address (2026-12-25)
+
+Spec `docs/work-orders/v370`; research `docs/research/research-site-mass.md`; D1 to D5 and D8 as recommended.
+
+- Faults first: Generate massing twice counted the building twice (18 000 m2 for 9000), deleted a changed storey unasked, and left storeys
+  with no usage out of the GFA; the box dialog's 10 was drawn 3.5 m. All four fixed.
+- V329's check failed on main because it sent the building again half a second after BIM opened, which cancelled BIM's own downloads. The
+  check now waits for one second with no request. The app was not at fault.
+- The lots, from the services' real replies: 21 in Philadelphia, 70 in New York, 120 in Amsterdam. Lot as drawn against the service's own
+  figure: Philadelphia 0.0 % at the median; New York 5.8 %; the Netherlands 1.8 %. **SPEC's target of 1 % is met in Philadelphia only.**
+  The lines are drawn as published (measured again apart from the app, the same areas): the recorded figure is another number, so the
+  card gives both when they differ by more than 1 %, and what is allowed follows the lot as drawn.
+- The point of 1234 Market St falls 7 m outside its lot, in the street: the nearest lot within 30 m is offered, and the card says so.
+- Philadelphia's zoning reads the district (CMX-5) and no longer its group (`BIM_ZN_ATTR.district` takes `long_code`).
+- Limits filled in for a lot go when another lot takes its place, also after the first was deleted.
+- An old project loses the owners' names as it opens; a version in its history that held them is stored again under its new hash.
+- No full regression was run (Rule 1).
+- An old fault found here and fixed: on a phone the path's chip (V368) never changed by itself, because the timer that redraws it was started
+  only by the ribbon. V368's check redrew it by hand and could not see it. It now starts with the interface.
+
+## Phase 371 (V371) - A mass by its numbers (2026-12-25)
+
+Spec `docs/work-orders/v371`; research `docs/research/research-site-mass.md`; D6 to D8 as recommended.
+
+- The 3000 m2 lot, FAR 3, 25 m, 60 %: Draw a mass gives 4 storeys of 1800 m2, 69 homes. Fill stops at 5 by the ratio, at 8 by the height with
+  FAR 6. Generate massing: 2 masses, 6 storeys, 9000 m2 GFA, 95 homes, 18.6 m. It filled 9000 m2 gross before, 8100 of GFA.
+- Homes are counted a mass at a time, so the last, smaller storey's are rounded down on their own: 95, and 96 once it is one building.
+- WO-02 takes a cone cut short, whose points are only at its base and top. D7 refuses it, so `bimMnStraight` asks for a corner over
+  each corner.
+- A building's walls are drawn to the millimetre, so 9000 m2 came back as 9000.1 and showed as over its limit. Over is now by 0.01 %.
+- Storeys generated before V371 stay one floor each until they are generated again (`massing.ftf` is missing on them).
+- Fill reads the ratio, the height and the storeys limit. It does not read setbacks that start higher up: the zoning table shows those.
+- No full regression was run (Rule 1).

@@ -47,6 +47,7 @@ import {
 } from './map-tiles.js';
 import { bimCtxSettings } from './site-context.js';
 import { drawDataLayers } from './find-open-data.js';
+import { drawSiteLots } from './site-lots-run.js';
 import { BIM_PAINT_BUDGET, bimPaintPieces } from '../render/painter-split.js';
 import { bimTilCredit } from './tiles3d-layer.js';
 import { bimWtrNote } from '../render/water-layer.js';
@@ -531,6 +532,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     if(!capMode)bimLbsDraw(ctx,V,W,H);       /* __acad3dV172c: a Ladybug study on the model, over the solids */
     drawGrids(ctx,V,W,H);
     drawDataLayers(ctx,V,W,H);     /* __acad3dV134: the public record, under the property lines */
+    drawSiteLots(ctx,V,W,H);       /* __acad3dV370 */
     drawLayerCake(ctx,V,W,H);      /* __acad3dV173d: the tiers' frames and names */
     drawProperties(ctx,V,W,H);     /* __acad3dV103: under the model, like grids */
     drawAlignments(ctx,V,W,H);     /* __acad3dV127 */
