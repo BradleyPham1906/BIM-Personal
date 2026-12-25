@@ -5,6 +5,8 @@ a throwaway build: part A alone, then B on it, then C, with every test passing a
 
 ## The prompt (the owner pastes this)
 
+First merge the pull request that these orders came in: ChatGPT starts from `main`. In Codex, put `npm ci` in the environment's setup script.
+
 **ChatGPT or Codex with this repository connected.** One part at a time; put B, then C, in place of A once the part before is merged:
 
 ```text
@@ -37,7 +39,13 @@ code in and runs the test. The connected way is much safer: the wiring tasks nee
 
 ## Commands
 
-Node 22 and Python 3 are enough. `npm install` is not needed for the unit tests.
+Node 22 and Python 3 are needed.
+
+```bash
+npm ci
+```
+
+Once, in a fresh checkout: it fetches TypeScript, which `npm run modules` and `npm run check` read the code with. Without internet, set it up in the environment's setup step, where there is some. The unit tests and the build need nothing.
 
 ```bash
 npm run modules
