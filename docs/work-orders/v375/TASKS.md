@@ -135,7 +135,7 @@ Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19
 
 - Copy `docs/work-orders/v375/tests/first-mass.test.mjs` to `tests/unit/`. Create `site-tools/first-mass.js` with its opening comment; its line in `src/index.html` goes just after `site-tools/mass-numbers.js`. `npm run modules`.
 
-## [ ] WO-07 [ChatGPT] `bimFmFirst(q)`
+## [x] WO-07 [ChatGPT] `bimFmFirst(q)`
 
 - **It must:** say the storeys and the floor that use what is allowed. SPEC 4 WO-07 in full. **File:** `site-tools/first-mass.js`. **Budget:** 15 lines.
 - **Distinguishing case:** a ratio met exactly by four storeys is not five: allow 1e-6 in each rounding.
