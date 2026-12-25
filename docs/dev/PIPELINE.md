@@ -162,6 +162,10 @@ Open-Meteo for its weather when pressed. A project file saved after a reload now
 each merged on its own: a Philadelphia lot's limits from the City's February 2026 guide, a first mass that uses them, and costs that follow the design with a yield on the
 path. No app code changed.
 
+2026-12-25: V375 implemented on the three review branches. Philadelphia lot rules guide the first mass.
+The path shows yield from measured areas and user prices. The options comparison keeps costs and income off reports.
+V371 counts 96 and 112 homes at the six- and seven-storey boundaries on desktop and phone.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

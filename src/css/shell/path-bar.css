@@ -42,3 +42,19 @@ body.light-theme #a3d-pacard .over td{color:#a34a00}
 #a3d-lots a{color:#7db7ff}
 body.light-theme #a3d-lots a{color:#0b5cad}
 body.light-theme #a3d-lots li span{color:#5a6067}
+
+/* ---- V375: the Yield card (js/engine/bim/deal-card.js) ---- */
+.a3d-dc>b{display:block;color:#fff;font-size:13px}
+.a3d-dc label{display:flex;align-items:center;gap:8px;margin-top:6px}
+.a3d-dc label>span{flex:1 1 150px}
+.a3d-dc input,.a3d-dc select{flex:0 1 96px;min-width:0;height:28px;box-sizing:border-box;padding:0 6px;border:1px solid #4a515a;border-radius:4px;background:#181b1f;color:#fff;font:inherit}
+.a3d-dc input{text-align:right;font-variant-numeric:tabular-nums}
+.a3d-dc [data-dcres]{margin-top:10px;padding-top:8px;border-top:1px solid #3a4048}
+#a3d-pacard .a3d-dc [data-dcres] td{text-align:right}
+#a3d-pacard .a3d-dc p{margin-top:6px}
+.a3d-dc small{display:block;margin-top:8px;color:#9aa0a6;font-size:11px}
+body.light-theme .a3d-dc>b{color:#17191c}
+body.light-theme .a3d-dc input,body.light-theme .a3d-dc select{background:#fff;color:#17191c;border-color:#b4bac1}
+body.light-theme .a3d-dc [data-dcres]{border-color:#d6d9de}
+body.light-theme .a3d-dc small{color:#5a6067}
+@media (max-width:759px){.a3d-dc input,.a3d-dc select{height:44px;font-size:16px}.a3d-dc .a3d-btn{min-height:44px}}
