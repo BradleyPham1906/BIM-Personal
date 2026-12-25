@@ -12,6 +12,7 @@ import { bimAnalyzeDesign, bimDesignRec } from '../analysis/design-study.js';
 import { bimZnProperty } from '../site-analysis/zoning-envelope.js';
 import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimBldValid } from '../bim/bim-model.js';
+import { bimSltFrom } from '../map/site-lots-run.js';
 import { bimShellSetTab } from './tool-palette.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimUsageTarget } from '../bim/usages-live-areas.js';
@@ -47,7 +48,7 @@ function bimPbFacts(){
   if(R)bimPrdNeeds().forEach(function(n){n.sheets.forEach(function(x){N[x]=1;});});
   P.f={d:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,height:d.height,heightMax:d.heightMax,
       cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,storeys:d.storeys,rest:d.rest},
-    p:{place:!bimSunNow(true).missing,lot:!!bimZnProperty(),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
+    p:{place:!bimSunNow(true).missing,lot:!!bimZnProperty(),limits:!!(d.farMax||d.heightMax),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
       study:s&&e&&!s.why&&!e.why?'ok':s||e?'old':'none',sheets:R?R.boards.filter(function(id){return !!bimBoardById(id);}).length:0,missing:Object.keys(N).length}};
   P.rev=A3D_REV;P.objs=A3D.objs;P.ms=Date.now()-t;
   return P.f;
@@ -102,9 +103,17 @@ var BIM_PA_GO={site:['Zoning limits','zoning'],analyze:['Open Analyze','analyses
 function bimPbStepHtml(s,F){
   var g=BIM_PA_GO[s.id],b=bimPbLabel(s,F);
   if(s.id==='site'&&!F.p.lot)g=null;
+  if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i><b>'+s.name+'</b><span>'+bimEsc(s.say===b?'Not started':s.say)+'</span></div>'+
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
     (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+'</div>';
+}
+/* V370: the Site step: an address first, then the ways there were */
+function bimPbSiteHtml(s,F,b,g){
+  function btn(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="'+act+'">'+bimEsc(t)+'</button>';}
+  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i><b>'+s.name+'</b><span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
+    '<form class="a3d-pafind" data-pbaddr="1"><input type="search" maxlength="200" placeholder="Street and town" aria-label="The site\'s address" value="'+bimEsc(A3D_PA.addr||A3D.site&&A3D.site.address||'')+'"><button type="submit" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'">Find</button></form>'+
+    '<div class="a3d-pacb">'+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div></div>';
 }
 function bimPbCardHtml(k,F){
   var S=bimPaSteps(F.p);
@@ -141,7 +150,7 @@ function bimPbDraw(){
   b.style.top=row.offsetTop+'px';b.style.height=row.offsetHeight+'px';
   if(h!==P.last){
     b.innerHTML=h;P.last=h;
-    if(P.open&&P.more!=='name')bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
+    if(P.open&&P.more!=='name'&&!document.querySelector('#a3d-pacard input:focus'))bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
   }
   return true;
 }
@@ -160,7 +169,15 @@ function bimPbOpen(k){
     c.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-paact]');if(x)bimPbAct(x.getAttribute('data-paact'));});
     c.addEventListener('submit',function(ev){
       var r;
-      ev.preventDefault();r=bimOpRename(bimHist().branch,ev.target.querySelector('input').value);
+      ev.preventDefault();
+      if(ev.target.getAttribute('data-pbaddr')){
+        P.addr=ev.target.querySelector('input').value;
+        if(!/\S/.test(P.addr))return;
+        bimPbOpen('');if(bimViewCur()!=='own')bimViewGo('own');
+        bimSltFrom(P.addr).then(function(){P.addr='';});
+        return;
+      }
+      r=bimOpRename(bimHist().branch,ev.target.querySelector('input').value);
       if(r.error){a3dToast(r.error);return;}
       P.more='';bimPbOpen('');bimPbDraw();
     });
@@ -174,7 +191,7 @@ function bimPbOpen(k){
   r=t.getBoundingClientRect();w=c.offsetWidth;
   c.style.top=Math.round(r.bottom+4)+'px';
   c.style.left=Math.round(Math.max(8,Math.min(window.innerWidth-w-8,r.left)))+'px';
-  if((fresh||had)&&c.querySelector('button'))c.querySelector('button').focus();
+  if((fresh||had)&&c.querySelector('button'))(k==='site'&&c.querySelector('input')||c.querySelector('button')).focus();
   return true;
 }
 /* a card's button */
@@ -194,7 +211,8 @@ function bimPbAct(a){
   }
   if(a==='building'){bimShellSetTab('bimcraft');return true;}
   if(bimViewCur()!=='own')bimViewGo('own');
-  if(a==='location')bimPrdGet('location');
+  if(a==='lots')bimSltFrom(null);
+  else if(a==='location')bimPrdGet('location');
   else if(a==='property')openPropertyDlg(null);
   else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else openDlg('box');}
   else if(a==='makebuilding'){

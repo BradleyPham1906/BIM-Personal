@@ -2,6 +2,7 @@ import { A3D, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { objBBox, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimAddPoint, bimIsPoint } from '../drawing/point-node.js';
+import { bimCanon, bimHash } from '../history/element-history.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
 import { bimAlignExport, bimIsAlignment } from '../site/alignment-profile.js';
@@ -247,7 +248,40 @@ import { closeDlg } from '../ui/touch-input.js';
     }
     return out;
   }
+  /* __acad3dV370 (C-12): a person's name, their address and what they paid are not the project's to keep */
+  function bimGeoPrivate(k){
+    return /owner|own_?name|taxpayer|grantee|grantor|mail|^(assess|exempt|taxable)|(assess|market|sale|tax|land|bldg|building|improv|tot|total)[a-z_ ]*(val|value|price|amt|amount)/i.test(k);
+  }
+  function bimGeoPublic(p){
+    var o={},k;
+    for(k in p)if(p.hasOwnProperty(k)&&!bimGeoPrivate(k))o[k]=p[k];
+    return o;
+  }
+  /* a project from before, as it is opened: its layers, its lots and the versions in its history. Its next save is without them */
+  function bimGeoPublicState(st){
+    var k,H=st&&st.history,to={},n=0;
+    function obj(o){
+      var hit=false;
+      [o&&o.dataSource,o&&o.geo].forEach(function(s){if(s&&s.props&&Object.keys(s.props).some(bimGeoPrivate)){s.props=bimGeoPublic(s.props);hit=true;}});
+      return hit;
+    }
+    if(!st||typeof st!=='object')return st;
+    if(Array.isArray(st.objs))st.objs.forEach(obj);
+    if(st.dataFeatures&&typeof st.dataFeatures==='object')for(k in st.dataFeatures)if(Array.isArray(st.dataFeatures[k]))st.dataFeatures[k].forEach(function(f){if(f&&f.p&&typeof f.p==='object')f.p=bimGeoPublic(f.p);});
+    if(H&&H.blobs&&typeof H.blobs==='object'&&Array.isArray(H.commits)){
+      Object.keys(H.blobs).forEach(function(h){
+        var s=H.blobs[h],o,c,h2;
+        if(typeof s!=='string'||!/"(dataSource|geo)":/.test(s))return;
+        try{o=JSON.parse(s);}catch(e){return;}
+        if(!obj(o))return;
+        c=bimCanon(o);h2=bimHash(c);delete H.blobs[h];H.blobs[h2]=c;to['$'+h]=h2;n++;
+      });
+      if(n)H.commits.forEach(function(c){if(c&&Array.isArray(c.tree))c.tree.forEach(function(e){if(Array.isArray(e)&&to['$'+e[1]])e[1]=to['$'+e[1]];});});
+    }
+    return st;
+  }
   function bimGeoCleanProps(p){
+    p=bimGeoPublic(p);
     var o={},k,n=0,v;
     for(k in p)if(p.hasOwnProperty(k)&&n<40){
       v=p[k];n++;
@@ -439,6 +473,7 @@ import { closeDlg } from '../ui/touch-input.js';
   function setA3D_MAP_DRAFT(v){A3D_MAP_DRAFT=v;return v;}
 export {
   A3D_MAP_DRAFT, bimGeoCleanProps, bimGeoExport, bimGeoExportFC, bimGeoImportFile, bimGeoImportPick,
-  bimGeoImportText, bimGeoJsonFeatures, bimGeoParts, bimGeoPositions, bimGeoPropsHtml, bimMapCommand,
-  bimMapFind, bimMapPropChange, bimMapPropClick, bimMapPropsHtml, openFindAddressDlg, setA3D_MAP_DRAFT
+  bimGeoImportText, bimGeoJsonFeatures, bimGeoParts, bimGeoPositions, bimGeoPropsHtml, bimGeoPublicState,
+  bimMapCommand, bimMapFind, bimMapPropChange, bimMapPropClick, bimMapPropsHtml, openFindAddressDlg,
+  setA3D_MAP_DRAFT
 };

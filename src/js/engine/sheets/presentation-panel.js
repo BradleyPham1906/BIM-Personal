@@ -17,6 +17,7 @@ import { A3D_CLB, bimClbClose } from '../site-analysis/climate-board.js';
 import { bimRenderInto, refreshProps } from '../site-analysis/panel.js';
 import { A3D_DATA } from '../map/data-layers.js';
 import { bimDataPick } from '../map/find-open-data.js';
+import { bimSltPress } from '../map/site-lots-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimDragAnnotPoint } from '../annotation/annotation-grips.js';
 import { A3D_GIZ, bimBodyDragStart } from '../gizmo/transform-gizmo.js';
@@ -794,6 +795,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     if(inRect(xy[0],xy[1],A3D.homeRect)){setView('home');return;}
     var ch=cubeHit(xy[0],xy[1]);
     if(ch){setView(ch);return;}
+    if(bimSltPress(xy[0],xy[1]))return;   /* __acad3dV370: a lot offered for an address */
     var o=pick(xy[0],xy[1]);
     if(ev.ctrlKey||ev.metaKey){
       if(o&&o.id!==A3D.sel)A3D.sel2=(A3D.sel2===o.id)?null:o.id;

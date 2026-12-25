@@ -90,8 +90,15 @@ result sees it. Browser check `tests/e2e/bim_phase369_options_check.mjs` (deskto
 2026-12-24: V370 and V371 written, a site from an address and a mass by its numbers (`docs/research/research-site-mass.md`; plans in
 `docs/work-orders/v370/` and `v371/`). Measured: Generate massing over a made building counts it twice (18 000 m2 for 9000), a second run
 deletes a changed storey unasked, generated storeys beside a mass with a usage are not in the GFA, the box dialog's 10 is drawn 3.5 m,
-and a parcel layer keeps the owners' names in the project file. No app code changed. Waiting for the owner's decisions D1 to D8; they
-join the queue then.
+and a parcel layer keeps the owners' names in the project file. No app code changed. The owner, 2026-12-25:
+"Go." (D1 to D8 as recommended), so Claude builds both, V370 first.
+
+2026-12-25: V370 complete, a site from an address. The Site step starts with an address: the lots around it come from Philadelphia, New
+York City or the Netherlands (`map/site-lots.js`, `map/site-lots-run.js`: BIM_SL_SERVICES), the one it is in is offered, and Use this lot
+draws the property line and fills in the zoning limits the service publishes, one undo step. Owners' names, mail addresses and values are
+dropped from every layer loaded and from a project as it opens, its history too (`bimGeoPublicState`). Generate massing again replaces
+its own storeys and building, asks before replacing changed ones, and storeys with no usage are in the GFA. Browser check
+`tests/e2e/bim_phase370_site_check.mjs` (desktop, phone, faults).
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open

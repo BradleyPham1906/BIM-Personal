@@ -1,7 +1,7 @@
 # V370 work orders: a site from an address
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-site-mass.md`.
-The owner's decisions (D1 to D5 and D8) are open; no task starts before them. Implementation target: local `main`. One task at a time,
+The owner, 2026-12-25: "Go." (D1 to D5 and D8 as recommended). Claude built it all, the `[Cline]` tasks too. Implementation target: local `main`. One task at a time,
 top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. Claude's C-00 comes first: it makes the
 file the `[Cline]` tasks write into.
 
@@ -10,7 +10,7 @@ change nothing else: not another file, not the `import`/`export` lines, not `can
 only: `var`, `function`; no `let`, `const`, arrow functions, classes, template strings or spread. Use only the names listed.
 Implement the whole function; never a placeholder or a `WO-` throw stub.
 
-The tests are in `docs/work-orders/v370/v370.test.mjs`, outside `npm test` while the orders are open. They were proven
+The tests are in `docs/work-orders/v370/v370.test.mjs`, now in `tests/unit/site-lots.test.mjs`. They were proven
 against a reference implementation, not kept: all 10 pass with it, none without. After each task:
 
     node --test --test-name-pattern="WO-01" docs/work-orders/v370/v370.test.mjs
@@ -21,13 +21,13 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The file for WO-01 to WO-04
+## [x] C-00 [Claude] The file for WO-01 to WO-04
 
 - Make `src/js/engine/map/site-lots.js` with its header comment only, its line in `src/index.html` (SPEC 2), then `npm run modules` and the build.
 
 ---
 
-## [ ] WO-01 [Cline] `bimSlFor(table, lat, lon)`
+## [x] WO-01 [Cline] `bimSlFor(table, lat, lon)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** give the services that cover a place, the most local first.
@@ -44,7 +44,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimSlPick(lots, p, reach)`
+## [x] WO-02 [Cline] `bimSlPick(lots, p, reach)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** find the lot an address is in, or the nearest one from the street.
@@ -61,7 +61,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimSlKeep(props, service)`
+## [x] WO-03 [Cline] `bimSlKeep(props, service)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** keep the lot's number, address and area and nothing else.
@@ -78,7 +78,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-04 [Cline] `bimSlLimits(props, service, res)`
+## [x] WO-04 [Cline] `bimSlLimits(props, service, res)`
 
 - **Implement:** SPEC 4 WO-04 in full.
 - **It must:** read the limits a service publishes and list those it does not.
@@ -101,30 +101,30 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-11 [Claude] The lots around an address
+## [x] C-11 [Claude] The lots around an address
 
 - SPEC C-11.
 
 ---
 
-## [ ] C-12 [Claude] No owners' names
+## [x] C-12 [Claude] No owners' names
 
 - SPEC C-12.
 
 ---
 
-## [ ] C-13 [Claude] The Site card
+## [x] C-13 [Claude] The Site card
 
 - SPEC C-13.
 
 ---
 
-## [ ] C-14 [Claude] The browser check
+## [x] C-14 [Claude] The browser check
 
 - `tests/e2e/bim_phase370_site_check.mjs`, from recorded replies: Philadelphia, New York, the Netherlands, no service, a failing server, no internet, Undo, the saved file searched for owners, a phone.
 
 ---
 
-## [ ] C-15 [Claude] Close the phase
+## [x] C-15 [Claude] Close the phase
 
 - The cases into `tests/unit/`, the guide, THIRD_PARTY_NOTICES (the data credits), the log, QUEUE, PIPELINE, Notion. Run the checks that run only on main before the merge.

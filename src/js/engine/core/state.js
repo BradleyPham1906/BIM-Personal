@@ -4,6 +4,7 @@ import { bimShrClean, bimShrCleanLog } from '../history/hub-share.js';
 import { bimPfmClean } from '../bim/proforma-panel.js';
 import { bimDimStyleValid, bimTextStyleValid } from '../annotation/dim-tools.js';
 import { bimApplyUnitState } from '../properties/palette.js';
+import { bimGeoPublicState } from '../properties/map-address-site-data.js';
 import { bimResValid, setA3D_RES_IMG } from '../analysis/results-layers.js';
 import { bimCraftsValid } from '../io/craft-docs.js';
 import { bimBldValid } from '../bim/bim-model.js';
@@ -77,6 +78,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   var A3D_BOOT_DOC=null;
   var A3D_BOOT_IDB=null;   /* __acad3dV172d: the project on screen is in the browser's database (core/idb-store.js) */
   function bimApplyStoredState(st){
+      st=bimGeoPublicState(st);   /* __acad3dV370: no owners' names */
       if(st&&st.objs&&st.objs.length){A3D.objs=st.objs;}
       A3D.bimModel=(st&&bimBldValid(st.bimModel))?st.bimModel:null;   /* __acad3dV311: the building's IFC */
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */

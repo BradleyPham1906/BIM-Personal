@@ -17728,3 +17728,23 @@ Spec `docs/work-orders/v369`; research `docs/research/research-path-options.md`;
   `__a3dBranchSwitch` still does (V151's check, 56 of 56).
 - V146's check has three failures that V367's build has too: it counts 10 project parts, and V329 made them 11. Not changed here.
 - No full regression was run (Rule 1).
+
+## Phase 370 (V370) - A site from an address (2026-12-25)
+
+Spec `docs/work-orders/v370`; research `docs/research/research-site-mass.md`; D1 to D5 and D8 as recommended.
+
+- Faults first: Generate massing twice counted the building twice (18 000 m2 for 9000), deleted a changed storey unasked, and left storeys
+  with no usage out of the GFA; the box dialog's 10 was drawn 3.5 m. All four fixed.
+- V329's check failed on main because it sent the building again half a second after BIM opened, which cancelled BIM's own downloads. The
+  check now waits for one second with no request. The app was not at fault.
+- The lots, from the services' real replies: 21 in Philadelphia, 70 in New York, 120 in Amsterdam. Lot as drawn against the service's own
+  figure: Philadelphia 0.0 % at the median; New York 5.8 %; the Netherlands 1.8 %. **SPEC's target of 1 % is met in Philadelphia only.**
+  The lines are drawn as published (measured again apart from the app, the same areas): the recorded figure is another number, so the
+  card gives both when they differ by more than 1 %, and what is allowed follows the lot as drawn.
+- The point of 1234 Market St falls 7 m outside its lot, in the street: the nearest lot within 30 m is offered, and the card says so.
+- Philadelphia's zoning reads the district (CMX-5) and no longer its group (`BIM_ZN_ATTR.district` takes `long_code`).
+- Limits filled in for a lot go when another lot takes its place, also after the first was deleted.
+- An old project loses the owners' names as it opens; a version in its history that held them is stored again under its new hash.
+- No full regression was run (Rule 1).
+- An old fault found here and fixed: on a phone the path's chip (V368) never changed by itself, because the timer that redraws it was started
+  only by the ribbon. V368's check redrew it by hand and could not see it. It now starts with the interface.

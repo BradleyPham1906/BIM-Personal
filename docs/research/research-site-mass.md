@@ -100,6 +100,8 @@ usage, and asks before it replaces work.
 
 ## 7. Still open
 
+The owner, 2026-12-25: "Go." D1 to D8 as recommended.
+
 - The height limit where only a map of heights exists (New South Wales): the layer answered with nothing at the one point asked.
 - A lot made of several parcels: the first release takes one; joining them comes later.
 - The check of V329 that fails now and then on main ("wasm streaming compile failed: Failed to fetch"; the page then loads it another

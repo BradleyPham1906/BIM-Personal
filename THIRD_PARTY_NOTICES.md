@@ -1,5 +1,11 @@
 # Third-party notices
 
+## Lots from an address (V370)
+
+Asked for when the user searches, never shipped with the app; credited on the card and kept with the lot. PWD parcels and zoning base
+districts: City of Philadelphia, through OpenDataPhilly, as is, with no warranty. MapPLUTO: NYC Department of City Planning; it names no
+licence and is published for information only, with no warranty. Kadastrale Kaart: Kadaster, through PDOK, CC BY 4.0.
+
 ## GeoLibre
 
 `canvas_v10.html` (V135, find open data) contains the US open-data portal list and the ArcGIS Hub

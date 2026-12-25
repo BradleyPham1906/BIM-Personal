@@ -1,6 +1,6 @@
 # V370 spec: a site from an address
 
-Research: `docs/research/research-site-mass.md` (decisions D1 to D5 and D8 in its part 6, **open**). Implementation target: local `main`.
+Research: `docs/research/research-site-mass.md` (decisions D1 to D5 and D8 in its part 6, approved as recommended by the owner, 2026-12-25). Implementation target: local `main`.
 Written by Claude, 2026-12-24.
 
 ## 1. What it does for the user

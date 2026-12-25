@@ -60,6 +60,7 @@ import {
 } from '../bim/stairs.js';
 import { bimLayerByName } from '../layers/select-change.js';
 import { bimBldUseChange } from '../properties/building-usage.js';
+import { bimGeoPublicState } from '../properties/map-address-site-data.js';
 import { bimDsAll, bimDsStudy } from '../analysis/design-solids.js';
 import { bimAnalyzeDesign, bimDesignRec, bimDesignText } from '../analysis/design-study.js';
 import { A3D_WIND, bimWindSetup } from '../analysis/wind-panel.js';
@@ -136,6 +137,7 @@ import {
 } from '../render/webgpu.js';
 import { bimLensValue } from '../map/colour-lens.js';
 import { A3D_MAP, bimMapDrop, bimMapTileCorners, bimMapTileUrl } from '../map/map-tiles.js';
+import { A3D_SLT, bimSltAct, bimSltFrom, bimSltPress, bimSltSelect } from '../map/site-lots-run.js';
 import { bimDrapeTiles, bimTerrainMeshData, paint } from '../map/terrain-3d.js';
 import { bimWalkPhysChar } from '../walk/walk-physics.js';
 import { A3D_WALK, bimWalkCam, bimWalkEnter, bimWalkLeave } from '../walk/walk-mode.js';
@@ -565,6 +567,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV369='design options';
   window.__a3dOptions={list:bimOpList,make:bimOpNew,open:bimOpOpen,rename:bimOpRename,del:bimOpDelete,all:bimOcAll,compare:bimOcOpen,changed:bimOpChanged,ms:function(){return A3D_OPC.ms;}};
   window.__a3dPath={facts:bimPbFacts,draw:bimPbDraw,act:bimPbAct,state:function(){return {ms:A3D_PA.ms,open:A3D_PA.open,now:bimMbNow(),plain:bimMbPlain(A3D.bimModel)};},update:bimMbUpdate,back:bimMbUnmake,make:bimMbMake};
+  /* __acad3dV370: the lots around an address */
+  window.__acad3dV370='addresslot,noowners,onlypublishedlimits';
+  window.__a3dLots={from:bimSltFrom,state:function(){var S=A3D_SLT;return {st:S.st,n:S.lots.length,sel:S.sel,d:S.d,err:S.err};},lots:function(){return A3D_SLT.lots;},act:bimSltAct,press:bimSltPress,pickLot:bimSltSelect,clean:bimGeoPublicState};
   window.__a3dBimSel={get:function(){return {sel:A3D.sel,sel2:A3D.sel2,set:A3D.selSet};},push:bimSelPush,pull:bimSelPull,read:function(){var m=bimSelApi();return m?bimSelInBim(m):null;},
     objs:function(){return A3D.objs;},model:function(){return bimSelGuids(A3D.objs,A3D.selSet);},
     select:function(ids){A3D.selSet=ids.slice();A3D.sel=ids[0]||null;A3D.sel2=null;refreshTree();refreshProps();paint();}};

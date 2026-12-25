@@ -96,6 +96,7 @@ import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
 import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
 import { bimViewsBrowserPick } from './view-tabs.js';
+import { bimPbStart } from './path-bar.js';
 import { size } from './canvas-size.js';
 
   // ---- __acad3dV20: UI panel visibility dropdown, matching the "show/hide panels" convention
@@ -1087,6 +1088,7 @@ import { size } from './canvas-size.js';
     window.addEventListener('touchcancel',onTouchEnd,{passive:false});
     window.addEventListener('keydown',onKey,true);
     window.addEventListener('resize',function(){if(A3D.on)size();});
+    setTimeout(bimPbStart,0);   /* __acad3dV370: the path keeps up on a phone too, where no ribbon starts it */
   }
   function bimSyncGlCanvasSize(){
     var g=document.getElementById('a3d-glcanvas');

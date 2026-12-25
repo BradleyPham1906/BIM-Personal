@@ -1,6 +1,6 @@
 # V371 spec: a mass by its numbers
 
-Research: `docs/research/research-site-mass.md` (decisions D6 to D8 in its part 6, **open**). Needs V370's C-10. Implementation target: local
+Research: `docs/research/research-site-mass.md` (decisions D6 to D8 in its part 6, approved as recommended by the owner, 2026-12-25). Needs V370's C-10. Implementation target: local
 `main`. Written by Claude, 2026-12-24.
 
 ## 1. What it does for the user

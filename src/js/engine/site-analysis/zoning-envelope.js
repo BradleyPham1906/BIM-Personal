@@ -508,7 +508,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
      Names as published: NYC MapPLUTO (ZoneDist1, ResidFAR, CommFAR, FacilFAR), NSW's planning
      layers (an FSR, a building height), and the usual zone, FAR and height names elsewhere. */
   var BIM_ZN_ATTR={
-    district:/^(zone|zoning|zonedist1?|zone_?dist(rict)?|zone_?code|zoning_?code|zoning_?district|district|zone_?class|zoneclass|zone_?type|zone_?name)$/i,
+    district:/^(zone|zoning|zonedist1?|zone_?dist(rict)?|zone_?code|zoning_?code|zoning_?district|district|zone_?class|zoneclass|zone_?type|zone_?name|long_?code)$/i,
     far:/^(fsr|far|floor_?space_?ratio|floor_?area_?ratio|max_?far|max_?fsr|far_?max|fsr_?max|residfar|commfar|facilfar)$/i,
     height:/^(max_?b_?h|hob|height|max_?height|height_?max|max_?hgt|height_?lim(it)?|max_?bldg_?h(eigh)?t?|bldg_?ht_?max|height_?ft|max_?height_?ft|height_?m)$/i};
   function bimZnNum(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(x)&&x>0?x:null;}
@@ -1004,7 +1004,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
 
 export {
   A3D_ZN, BIM_ZN_ATTR, bimZn, bimZnAllows, bimZnArea2, bimZnAuto, bimZnBoardHtml, bimZnBuild, bimZnCalc,
-  bimZnConvex, bimZnDesign, bimZnEnvelopeObj, bimZnFoundText, bimZnFromLayer, bimZnHas, bimZnInset, bimZnLegs,
-  bimZnNum, bimZnPlate, bimZnProperty, bimZnRemoveEnvelope, bimZnRules, bimZnSaHtml, bimZnSet, bimZnStepAdd,
-  bimZnStepDel
+  bimZnConvex, bimZnDesign, bimZnEdit, bimZnEnvelopeObj, bimZnFoundText, bimZnFromLayer, bimZnHas, bimZnInset,
+  bimZnLegs, bimZnNum, bimZnPlate, bimZnProperty, bimZnRemoveEnvelope, bimZnRules, bimZnSaHtml, bimZnSet,
+  bimZnStepAdd, bimZnStepDel
 };
