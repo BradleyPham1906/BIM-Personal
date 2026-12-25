@@ -103,6 +103,24 @@ order: 1
   at that moment: the model, the drawing over it, and the analyses as they stand if they are playing
   or paused.
 
+## On site
+
+**Field report** (Find a tool: punch list, daily log or site photo; the **On site** role; or **Workflow**, On site) keeps what people
+on site write down. On a phone it is a whole page. Everything but the weather works with no network.
+
+- **Punch item** opens an item ready to type in. **Take a photo** opens the camera. **Place it on the plan** waits for a tap on the
+  model, or on the current level where there is no model yet.
+- **Photo** takes the picture first and makes an item of it.
+- **The list** has what is open, late ones first, and what is done. **Close** closes an item; Undo opens it again. Open items due within a
+  week are also under **Coming up** on Home, and those with a date are in Workflow's calendar.
+- **Daily report** opens today's, one for each person and day: crews, equipment, work done, deliveries, visitors, inspections, delays,
+  safety, photos and a signature. At its top the day is added up: opened, closed, still open and late.
+- **Fill in the weather** asks [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) for the site's day, so the site needs its address
+  first. It sends the place, to about a kilometre, and the date. These are a weather model's hours, not a gauge's: check them against what you saw.
+  What you typed stays.
+- **Print** puts a day on A4 or Letter. **Save the list (CSV)** gives every item with who, by when and where. Both are in the report binder.
+- **Send and receive** passes the report to teammates as a BCF file. The photos are in the project file too, about 1 MB each.
+
 ## Finding a command
 
 Every command and every ribbon tool is in one search:

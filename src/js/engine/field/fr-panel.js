@@ -7,14 +7,15 @@ import { paint } from '../map/terrain-3d.js';
 import { A3D_REV, saveSoon } from '../core/objects-save.js';
 import { bimIdbPut } from '../core/idb-store.js';
 import {
-  FR_CS, FR_KINDS, FR_PRIORITY, FR_SNBI, FR_STATUS, FR_STATUS_COLOR, FR_UNITS, frClean, frComment, frCopy,
-  frEditNew, frElemTotal, frFit, frItemNew, frItemsShown, frPhoto, frSame, frSet, frUuid
+  FR_CS, FR_KINDS, FR_PRIORITY, FR_SNBI, FR_STATUS, FR_UNITS, frClean, frComment, frCopy, frEditNew,
+  frElemTotal, frFit, frItemNew, frItemsShown, frPhoto, frSame, frSet, frUuid
 } from './fr-model.js';
 import { A3D_FRS, frStructAct, frStructChange, frStructHtml, frStructRun, frStructTab } from './fr-struct.js';
 import {
   A3D_FRPIN, frByGuid, frPinCancel, frPinPlace, frPinView, frPinWire, frPinWorld, frSnapshot
 } from './fr-pins.js';
 import { frDayAct, frDayChange, frDayHtml, frDaysHtml } from './fr-day.js';
+import { frCamHtml, frDone, frSiteAct, frSiteHtml } from './fr-site.js';
 import { frReceiveFile, frShareAct, frShareHtml, frZipPrepare } from './fr-share.js';
 import {
   A3D_BIMG, bimBimgHash, bimBimgKeep, bimBimgLoad, bimBimgMissing, bimBimgOk, bimBimgUrl
@@ -28,12 +29,13 @@ import {
      Your name is kept in this browser, not in the project: a project goes to teammates, who each sign as themselves.
      On a wide screen it stands at the right, so the model and its pins stay in view; it shrinks to one line while a pin
      is placed, and on request (Hide: on a phone the panel covers the screen), and a tap on a pin opens it again. */
-  var A3D_FR={open:false,wired:false,view:'items',item:null,day:null,show:true,key:'',zip:null,prep:0,min:false,rec:null};
+  var A3D_FR={open:false,wired:false,view:'items',item:null,day:null,show:true,key:'',zip:null,prep:0,min:false,rec:null,fold:{},hold:0,pend:0,from:null,pop:null};
   var FR_ME_KEY='a3d-fr-me';
   function frData(){
     var R=A3D.freport;
     if(!R||typeof R!=='object'||!Array.isArray(R.items)||!Array.isArray(R.days)||!Array.isArray(R.edits))R=A3D.freport=frClean(R);
     if(!R.pid)R.pid=frUuid();
+    R.days.forEach(function(d){if(d.deliveries===undefined)d.deliveries='';});   /* __acad3dV374e: a report kept before the field */
     return R;
   }
   function frMe(){
@@ -87,12 +89,17 @@ import {
   }
   /* the photos chosen, one at a time (a phone's photos are large: each is drawn small before the next is opened), each
      added to the item or day it was chosen for, even if the panel has moved on meanwhile */
-  function frPhotosAdd(files,kind,id){
+  function frPhotosAdd(files,kind,id){   /* __acad3dV374e: kind new, the first photo makes the item */
     var L=Array.prototype.slice.call(files||[],0,24),next=function(){
       var f=L.shift();
       if(!f)return;
       frPhotoFile(f,function(h,w,hg){
-        var x=h?(kind==='day'?frDayRec(id):frItem(id)):null;
+        var x;
+        if(h&&kind==='new'){
+          x=frChange(function(R){var n=frItemNew(frMe());n.kind='Observation';frPhoto(n,h,w,hg,frMe());R.items.push(n);return n;});
+          A3D_FR.view='items';A3D_FR.item=x.id;kind='item';id=x.id;frPanelRender();next();return;
+        }
+        x=h?(kind==='day'?frDayRec(id):frItem(id)):null;
         if(x)frChange(function(){frPhoto(x,h,w,hg,frMe());});
         next();
       });
@@ -106,7 +113,7 @@ import {
     var t=ev.currentTarget,fs=t.files;
     if(fs&&fs.length){
       if(t.hasAttribute('data-frrecv'))frReceiveFile(fs[0]);
-      else frPhotosAdd(fs,t.getAttribute('data-frphoto'),t.getAttribute('data-frid'));
+      else frPhotosAdd(fs,t.getAttribute('data-frphoto')||t.getAttribute('data-frcam'),t.getAttribute('data-frid'));
     }
     try{t.value='';}catch(eV){}
   }
@@ -115,9 +122,21 @@ import {
   function frKeepGet(d){
     var k={v:{},f:null},a=document.activeElement;
     FR_KEEP.forEach(function(n){var x=d.querySelector('['+n+']'),key;if(!x)return;key=n+'='+x.getAttribute(n);if(x.value)k.v[key]=x.value;if(x===a)k.f={key:key,s:x.selectionStart,e:x.selectionEnd};});
+    /* __acad3dV374e: the field gone to next keeps the caret, and what is typed in it already */
+    if(a&&a!==document.body&&!k.f&&d.contains(a)&&a.tagName!=='SUMMARY'&&a.type!=='file')[].some.call(a.attributes,function(t){
+      if(t.name.indexOf('data-fr')!==0||!t.value)return false;
+      k.at={q:'['+t.name+'="'+t.value.replace(/"/g,'\\"')+'"]',v:a.type==='checkbox'?null:a.value};
+      try{k.at.s=a.selectionStart;k.at.e=a.selectionEnd;}catch(eS){}
+      return true;
+    });
     return k;
   }
   function frKeepPut(d,k){
+    var y=k.at?d.querySelector(k.at.q):null;
+    if(y){
+      if(k.at.v!==null&&/^(INPUT|TEXTAREA)$/.test(y.tagName))y.value=k.at.v;
+      try{y.focus({preventScroll:true});if(typeof k.at.s==='number')y.setSelectionRange(k.at.s,k.at.e);}catch(eA){}
+    }
     FR_KEEP.forEach(function(n){
       var x=d.querySelector('['+n+']'),key;
       if(!x)return;
@@ -127,21 +146,7 @@ import {
     });
   }
 
-  /* ---- items ---- */
-  function frItemsHtml(){
-    var L=frItemsShown(frData()),h='<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="additem">Add a pin</button>'+
-      '<button type="button" data-fract="additemnp">Add without a pin</button></div>';
-    if(!L.length)return h+'<div class="a3d-fop-note">No items yet. Add a pin, then tap the model where the issue is: the pin keeps the element, the view and a snapshot.</div>';
-    h+='<ol class="a3d-fop-list a3d-frp-items">';
-    L.forEach(function(it,k){
-      var p=it.pin;
-      h+='<li><span class="a3d-frp-dot" style="background:'+(FR_STATUS_COLOR[it.status]||'#888')+'"></span><b>#'+(k+1)+'</b> '+bimEsc(it.title||'(no title)')+
-        ' <span class="a3d-frp-meta">'+bimEsc(it.kind)+', '+bimEsc(it.status)+(p&&p.name?', '+bimEsc(p.name):'')+(p&&p.sta!==null?', station '+bimFmtStation(p.sta):'')+
-        (it.photos.length?', '+it.photos.length+' photo'+(it.photos.length===1?'':'s'):'')+(it.comments.length?', '+it.comments.length+' comment'+(it.comments.length===1?'':'s'):'')+
-        (it.elem&&it.elem.cs[3]>0?', condition state 4':'')+'</span><button type="button" data-fropen="'+it.id+'">Open</button></li>';
-    });
-    return h+'</ol>';
-  }
+  /* ---- items (the list: fr-site.js) ---- */
   function frElemHtml(e){
     var known=!!e&&FR_SNBI.some(function(x){return x[0]===e.no;}),h,i;
     h='<div class="a3d-fop-bar"><select data-frel="pick" aria-label="Bridge element"><option value="">No element</option>'+
@@ -164,37 +169,39 @@ import {
       '<div class="a3d-fop-bar">Site support <select data-frfix aria-label="Support"><option value="pinned">Pinned</option><option value="fixed">Fixed</option></select>'+
       '<button type="button" data-fract="support">Add at the pin</button><button type="button" data-fract="solve">Work out again</button></div>';
   }
+  /* __acad3dV374e: what a person on site fills in first is first: words, photo, place, who and when; a bridge's element
+     and the structure are folded on a phone until one is there */
   function frItemHtml(it){
-    var p=it.pin,e=it.elem,num=frItemsShown(frData()).indexOf(it)+1,gone=!!(p&&p.guid&&!frByGuid()[p.guid]),h;
+    var p=it.pin,e=it.elem,num=frItemsShown(frData()).indexOf(it)+1,gone=!!(p&&p.guid&&!frByGuid()[p.guid]),done=frDone(it),h;
     h='<div class="a3d-fop-bar"><button type="button" data-fract="back">Back to the list</button><b>#'+num+'</b>'+
-      (p&&p.cam?'<button type="button" data-fract="view">Show its view</button>':'')+
-      '<button type="button" data-fract="repin">'+(p?'Move the pin':'Place a pin')+'</button><button type="button" data-fract="delitem">Delete</button></div>'+
-      '<div class="a3d-frp-grid"><label>Title<input data-fri="title" value="'+bimEsc(it.title)+'" maxlength="200"></label>'+
-      '<label>Kind'+frSelect('data-fri="kind"',FR_KINDS,it.kind,'Kind')+'</label><label>Status'+frSelect('data-fri="status"',FR_STATUS,it.status,'Status')+'</label>'+
-      '<label>Priority'+frSelect('data-fri="priority"',FR_PRIORITY,it.priority,'Priority')+'</label>'+
-      '<label>Assigned to<input data-fri="assignee" value="'+bimEsc(it.assignee)+'" maxlength="80"></label>'+
-      '<label>Due<input type="date" data-fri="due" value="'+bimEsc(it.due)+'"></label></div>'+
-      '<label class="a3d-frp-wide">Description<textarea data-fri="desc" rows="3" maxlength="4000">'+bimEsc(it.desc)+'</textarea></label>'+
-      '<div class="a3d-frp-meta">Raised by '+bimEsc(it.by||'someone')+' '+frWhen(it.c)+'</div>';
+      '<button type="button" data-fract="'+(done?'reopen:':'closeit:')+it.id+'">'+(done?'Open it again':'Close the item')+'</button></div>'+
+      '<label class="a3d-frp-wide">Title<input data-fri="title" value="'+bimEsc(it.title)+'" maxlength="200" placeholder="What is wrong, in a few words" enterkeyhint="done"></label>'+
+      '<div class="a3d-fop-bar">'+frCamHtml('item',it.id,'Take a photo')+'<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="item" data-frid="'+it.id+'"></label>'+
+      '<button type="button" data-fract="repin">'+(p?'Move the pin':'Place it on the plan')+'</button>'+(p&&p.cam?'<button type="button" data-fract="view">Show its view</button>':'')+'</div>'+
+      '<div class="a3d-frp-photos">'+it.photos.map(frThumb).join('')+'</div>';
     h+=p?'<div class="a3d-fop-note">On '+bimEsc(p.name||'the model')+(p.guid?' ('+p.guid+')':'')+(gone?', which is not in the model now: the pin stays where it was placed':'')+
       (p.sta!==null?' &middot; station '+bimFmtStation(p.sta)+(p.soff!==null?', offset '+Math.abs(p.soff).toFixed(2)+' m '+(p.soff>=0?'right':'left'):'')+(p.aln?' on '+bimEsc(p.aln):''):'')+'</div>'
-      :'<div class="a3d-fop-note">No pin: place one to tie this item to the model.</div>';
-    h+='<div class="a3d-pfm-sec">Bridge element (SNBI)</div>'+frElemHtml(e);
+      :'<div class="a3d-fop-note">No place yet: tap Place it on the plan, then the spot.</div>';
+    h+='<div class="a3d-frp-grid"><label>Assigned to<input data-fri="assignee" value="'+bimEsc(it.assignee)+'" maxlength="80"></label>'+
+      '<label>Due<input type="date" data-fri="due" value="'+bimEsc(it.due)+'"></label>'+
+      '<label>Kind'+frSelect('data-fri="kind"',FR_KINDS,it.kind,'Kind')+'</label><label>Status'+frSelect('data-fri="status"',FR_STATUS,it.status,'Status')+'</label>'+
+      '<label>Priority'+frSelect('data-fri="priority"',FR_PRIORITY,it.priority,'Priority')+'</label></div>'+
+      '<label class="a3d-frp-wide">Description<textarea data-fri="desc" rows="3" maxlength="4000">'+bimEsc(it.desc)+'</textarea></label>'+
+      '<details data-frfold="elem"'+((A3D_FR.fold.elem===undefined?!frPhone()||!!e:A3D_FR.fold.elem)?' open':'')+'><summary>Bridge element and structure</summary>'+frElemHtml(e);
     if((p&&p.guid)||(e&&e.cs[3]>0)){
       h+='<div class="a3d-pfm-sec">Structure</div>'+(e&&e.cs[3]>0?'<div class="a3d-fop-note">Condition state 4 often calls for a structural review: the member\'s results follow.</div>':'')+
         (p&&p.guid?frStructHtml(p.guid)+frEditBar():'<div class="a3d-fop-note">Place the pin on the member to see its results.</div>');
     }
-    h+='<div class="a3d-pfm-sec">Photos</div><div class="a3d-frp-photos">'+it.photos.map(frThumb).join('')+'</div>'+
-      '<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="item" data-frid="'+it.id+'"></label>'+
-      '<div class="a3d-pfm-sec">Comments</div><ol class="a3d-fop-list">'+it.comments.map(function(c){
+    h+='</details><div class="a3d-pfm-sec">Comments</div><ol class="a3d-fop-list">'+it.comments.map(function(c){
         return '<li><b>'+bimEsc(c.by||'someone')+'</b> <span class="a3d-frp-meta">'+frWhen(c.at)+'</span><br>'+bimEsc(c.text)+'</li>';}).join('')+'</ol>'+
-      '<div class="a3d-fop-bar"><textarea data-frcomment="'+it.id+'" rows="2" aria-label="A comment" style="flex:1"></textarea><button type="button" class="pri" data-fract="comment">Add the comment</button></div>';
+      '<div class="a3d-fop-bar"><textarea data-frcomment="'+it.id+'" rows="2" aria-label="A comment" style="flex:1"></textarea><button type="button" class="pri" data-fract="comment">Add the comment</button></div>'+
+      '<div class="a3d-fop-bar"><span class="a3d-frp-meta">Raised by '+bimEsc(it.by||'someone')+' '+frWhen(it.c)+'</span><button type="button" data-fract="delitem">Delete</button></div>';
     return h;
   }
   /* a new item, with a pin when the person taps the model (its snapshot taken with the pin drawn in) */
   function frAddItem(withPin){
     var me=frMe();
-    if(!withPin){var it=frChange(function(R){var x=frItemNew(me);R.items.push(x);return x;});A3D_FR.item=it.id;frPanelRender();return it;}
+    if(!withPin){var it=frChange(function(R){var x=frItemNew(me);R.items.push(x);return x;}),ti;A3D_FR.view='items';A3D_FR.item=it.id;frPanelRender();ti=document.querySelector('#a3d-frp [data-fri="title"]');if(ti)ti.focus();return it;}
     var ok=frPinPlace(function(pin){
       var it=frChange(function(R){var x=frItemNew(me);x.pin=pin;R.items.push(x);return x;});
       A3D_FR.item=it.id;
@@ -261,7 +268,30 @@ import {
   }
 
   /* ---- the panel ---- */
+  function frPhone(){return window.innerWidth<760;}
+  /* __acad3dV374e: leaving a typed field for a button or another field changes the record before the click, or the next
+     field's focus, has come; drawn again there, what was pressed is gone and the tap does nothing. So the panel waits for
+     it, a second at most, and while a list or a calendar just gone to is open it waits until that is left (frTick) */
+  function frHold(ms){A3D_FR.hold=ms?Date.now()+ms:0;}
+  function frLater(){
+    var a=document.activeElement;
+    A3D_FR.pend=0;
+    if(a&&a===A3D_FR.pop&&a!==A3D_FR.from&&(a.tagName==='SELECT'||/^(date|time)$/.test(a.type)))return;
+    frPanelRender();
+  }
+  function frHeld(){
+    if(Date.now()>=A3D_FR.hold)return false;
+    if(!A3D_FR.pend)A3D_FR.pend=setTimeout(frLater,Math.max(20,A3D_FR.hold-Date.now()+10));
+    return true;
+  }
+  /* your name and the pins: at the top beside a wide view, folded at the foot of a phone's until there is no name */
+  function frSetBar(){
+    var b='<div class="a3d-fop-bar"><label>Your name <input data-frme value="'+bimEsc(frMe())+'" maxlength="80" style="width:150px"></label>'+
+      '<label><input type="checkbox" data-frshow'+(A3D_FR.show?' checked':'')+'> Pins shown</label></div>',o=A3D_FR.fold.set;
+    return frPhone()?'<details data-frfold="set"'+((o===undefined?!frMe():o)?' open':'')+'><summary>Your name and pins</summary>'+b+'</details>':b;
+  }
   function frPanelRender(){
+    if(A3D_FR.open&&frHeld())return;
     var d=document.getElementById('a3d-frp'),R,it,dy,h,top,n,keep;
     if(!A3D_FR.open){if(d)d.parentNode.removeChild(d);return;}
     R=frData();
@@ -279,14 +309,14 @@ import {
     it=A3D_FR.item?frItem(A3D_FR.item):null;if(it&&it.del)it=null;
     dy=A3D_FR.day?frDayRec(A3D_FR.day):null;if(dy&&dy.del)dy=null;
     h='<div class="a3d-fop-h"><b>Field report</b><span>kept in this project; it leaves only as a file you send</span><button type="button" data-fract="mini">Hide</button><button type="button" data-fract="close">Close</button></div>'+
-      '<div class="a3d-fop-bar"><label>Your name <input data-frme value="'+bimEsc(frMe())+'" maxlength="80" style="width:150px"></label>'+
-      '<label><input type="checkbox" data-frshow'+(A3D_FR.show?' checked':'')+'> Pins shown</label></div>'+
-      '<div class="a3d-frp-tabs" role="tablist">'+[['items','Items ('+n+')'],['day','Daily report'],['struct','Structure'],['share','Send and receive']].map(function(t){
+      (frPhone()?'':frSetBar())+'<div class="a3d-frp-tabs" role="tablist">'+[['items','Items ('+n+')'],['day','Daily report'],['struct','Structure'],['share','Send and receive']].map(function(t){
         return '<button type="button" role="tab" aria-selected="'+(A3D_FR.view===t[0])+'" data-fract="tab:'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
     if(A3D_FR.view==='day')h+=dy?frDayHtml(dy):frDaysHtml();
     else if(A3D_FR.view==='struct')h+=frStructTab();
     else if(A3D_FR.view==='share')h+=frShareHtml();
-    else h+=it?frItemHtml(it):frItemsHtml();
+    else h+=it?frItemHtml(it):frSiteHtml();
+    if(frPhone()&&!it&&!(dy&&A3D_FR.view==='day'))h+=frSetBar();
+    else if(frPhone()&&!frMe())h+=frSetBar();
     d.innerHTML=h;
     d.scrollTop=top;
     frKeepPut(d,keep);
@@ -313,6 +343,9 @@ import {
   function frPanelWire(){
     if(A3D_FR.wired)return;
     A3D_FR.wired=true;
+    document.addEventListener('pointerdown',function(ev){var t=ev.target;A3D_FR.pop=t;frHold(t&&t.closest&&t.closest('#a3d-frp button,#a3d-frp label,#a3d-frp summary')?1000:0);},true);
+    document.addEventListener('click',function(){frHold(0);if(A3D_FR.pend){clearTimeout(A3D_FR.pend);A3D_FR.pend=setTimeout(frLater,0);}},true);
+    document.addEventListener('toggle',function(ev){var t=ev.target,k=t&&t.getAttribute&&t.getAttribute('data-frfold');if(k&&t.isConnected)A3D_FR.fold[k]=t.open;},true);
     document.addEventListener('click',function(ev){
       var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-frp [data-fract],#a3d-frp [data-fropen],#a3d-frp [data-fropenday]'):null,a,d;
       if(!b)return;
@@ -334,12 +367,13 @@ import {
       else if(a==='loadpt'||a==='loadudl'){var lv=d.querySelector('[data-frload]'),lt=lv?lv.value:'';if(frAddEdit(A3D_FR.item,a==='loadpt'?'point':'udl',lt)&&lv)lv.value='';}
       else if(a==='support'){var fx=d.querySelector('[data-frfix]');frAddEdit(A3D_FR.item,'support',0,fx?fx.value:'pinned');}
       else if(a==='solve')frStructRun(false);
-      else if(!frDayAct(a,d)&&!frStructAct(a)&&!frShareAct(a))console.warn('[Field] Nothing does '+a);
+      else if(!frSiteAct(a)&&!frDayAct(a,d)&&!frStructAct(a)&&!frShareAct(a))console.warn('[Field] Nothing does '+a);
     });
     document.addEventListener('focusout',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('#a3d-frp'))setTimeout(frTick,0);});   /* what changed while typing */
     document.addEventListener('change',function(ev){
       var t=ev.target;
       if(!t||!t.closest||!t.closest('#a3d-frp')||t.type==='file')return;   /* files: frFileChosen */
+      A3D_FR.from=t;if(Date.now()+30>A3D_FR.hold)frHold(30);
       if(t.hasAttribute('data-frme')){frSetMe(t.value);frPanelRender();}
       else if(t.hasAttribute('data-frshow')){A3D_FR.show=!!t.checked;try{paint();}catch(eP){}}
       else if(t.hasAttribute('data-fri'))frItemField(A3D_FR.item,t.getAttribute('data-fri'),t.value);

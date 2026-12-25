@@ -1,7 +1,8 @@
 # V374 spec: work by role
 
 Research: `docs/research/research-work-by-role.md` (decisions D1 to D8 in its part 5; the owner, 2026-12-25: "Go as recommended"). Implementation target: local `main`.
-Written by Claude, 2026-12-25. Built: parts A to D. Next: E, once its scope is settled against the Field report (TASKS C-14).
+Written by Claude, 2026-12-25. Built: all five parts, 2026-12-25. Part E is on the Field report (V363), not a list of its own:
+the owner, 2026-12-25, "Use the Field report". So the site item of part 3, WO-06 and WO-07 below are the plan as it was written; `TASKS.md` C-14 says what stands in their place.
 
 ## 1. What it does for the user
 
@@ -22,8 +23,7 @@ Written by Claude, 2026-12-25. Built: parts A to D. Next: E, once its scope is s
 | C | `properties/palette.js` and the headline numbers | feet, feet and inches; the key | Claude (C-12) |
 | D | `ui/roles.js`, new | WO-05 and the table of roles | WO-05; Claude (C-13) |
 | D | `ui/home.js`, `ui/path-bar.js` | the strip, the start on Home | Claude (C-13) |
-| E | `workflow/wf-site.js`, new | WO-06, WO-07 | WO-06, 07 |
-| E | `workflow/wf-site-panel.js`, new; `src/css/panels/site-work.css`, new | the page for people on site | Claude (C-14) |
+| E | `field/fr-site.js`, new; `src/css/panels/field-site.css`, new; `field/fr-panel.js`, `fr-day.js`, `fr-model.js`, `fr-pins.js` | the Field report on site | Claude (C-14) |
 | all | `tests/e2e/bim_phase374_work_by_role_check.mjs`, new | the browser check, a part at a time | Claude |
 
 Nothing under `runtime/` is changed.

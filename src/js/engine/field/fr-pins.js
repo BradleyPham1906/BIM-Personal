@@ -9,6 +9,8 @@ import { bimIdbPut } from '../core/idb-store.js';
 import { FR_STATUS_COLOR, frFit, frItemsShown, frUuid } from './fr-model.js';
 import { A3D_FR, frData, frOpenItem, frPanelRender } from './fr-panel.js';
 import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
+import { groundPoint } from '../bim/csg-booleans.js';
+import { bimViewCur, bimViewGo } from '../ui/view-tabs.js';
 
   /* ================= __acad3dV363: pins on the model (D6) =================
      A pin is placed by a tap on a face of the model (faces-push-pull.js bimFacePickAt). On a building element it is
@@ -50,6 +52,12 @@ import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
     }
     return null;
   }
+  /* __acad3dV374e: no model under the tap: the current level's own plane, or null (the sky, or too far off to mean a place) */
+  function frGroundHit(x,y){
+    var lv=(A3D.levels||[]).filter(function(l){return l.id===A3D.activeLevel;})[0],e=lv&&isFinite(lv.elev)?lv.elev:0,P=groundPoint(x,y,e),c=A3D.cam;
+    if(!P||Math.sqrt(Math.pow(P[0]-c.tx,2)+Math.pow(P[2]-c.tz,2))>Math.max(c.dist,1)*20)return null;
+    return {o:{name:lv&&lv.name?String(lv.name):'the ground'},P:P,N:[0,1,0]};
+  }
   /* a pin from a pick ({o, P, N}) */
   function frPinFrom(hit){
     var o=hit.o,g=o&&o.bim&&typeof o.bim.guid==='string'&&/^[0-9A-Za-z_$]{22}$/.test(o.bim.guid)?o.bim.guid:'',c=g?frObjCentre(o):null,st=frStation(hit.P),cam=A3D.cam;
@@ -85,7 +93,8 @@ import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
         ev.stopPropagation();if(ev.cancelable)ev.preventDefault();
         xy=frCanvasXY(ev);
         try{hit=bimFacePickAt(xy[0],xy[1]);}catch(eP){hit=null;console.warn('[Field] The model could not be picked',eP);}
-        if(!hit||!hit.P){a3dToast('Tap a face of the model to place the pin');return;}
+        if(!hit||!hit.P)hit=frGroundHit(xy[0],xy[1]);   /* __acad3dV374e: a site has a plan before it has a model */
+        if(!hit){a3dToast('Tap the plan or the model to place the pin');return;}
         cb=A3D_FRPIN.placing;A3D_FRPIN.placing=null;vp.classList.remove('a3d-frp-placing');
         A3D_FRPIN.eat=Date.now()+1500;   /* the rest of this tap is the pin's, not a selection or an orbit */
         cb(frPinFrom(hit));
@@ -106,9 +115,9 @@ import { bimBimgHash, bimBimgKeep, bimBimgOk } from '../sheets/board-images.js';
   function frPinPlace(cb){
     frPinWire();
     if(!el.cv||!el.cv.parentNode){a3dToast('No view to place a pin on');return false;}
+    if(bimViewCur()!=='own')bimViewGo('own');   /* an app's page covers the plan */
     A3D_FRPIN.placing=cb;
     el.cv.parentNode.classList.add('a3d-frp-placing');
-    a3dToast('Tap the model where the pin goes');
     return true;
   }
   function frPinCancel(){if(A3D_FRPIN.placing){A3D_FRPIN.placing=null;if(el.cv&&el.cv.parentNode)el.cv.parentNode.classList.remove('a3d-frp-placing');}}

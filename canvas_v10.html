@@ -2787,6 +2787,44 @@ body.light-theme #a3d-role .a3d-role-no{background:transparent;border-color:tran
 body.light-theme #acad-start .hm-role button{background:#fff;border-color:#d5d9de;color:#2a2f36}
 body.light-theme #acad-start .hm-role button[aria-pressed="true"]{background:#dde6f7;border-color:#2f6fed}
 body.light-theme #acad-start .hm-role .hm-rolex{background:none;border-color:transparent;color:#1f55c0}
+/* ---- V374 part E: the Field report on site (js/engine/field/fr-site.js): three large buttons, the list, and the panel as a whole page on a phone ---- */
+.a3d-frp-go{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.a3d-frp-go>button,.a3d-frp-go>label{min-height:56px;justify-content:center;font-size:14px;font-weight:600;padding:4px 6px;border-radius:6px;text-align:center;line-height:1.2}
+.a3d-frp-file{position:relative}
+.a3d-frp .a3d-frp-file input{position:absolute;inset:0;width:100%;max-width:none;height:100%;opacity:0;cursor:pointer}
+.a3d-frp-file:focus-within,.a3d-frp summary:focus-visible{outline:2px solid #4ea1ff;outline-offset:1px}
+.a3d-frp-list{list-style:none;margin:6px 0;padding:0}
+.a3d-frp-list li{display:flex;gap:6px;align-items:stretch;margin:0 0 6px}
+.a3d-frp-list .a3d-frp-row{flex:1 1 0;min-width:0;text-align:left;background:#2b3037;padding:6px 10px;overflow-wrap:anywhere}
+.a3d-frp-list .a3d-frp-row b{margin-left:6px}
+.a3d-frp-list .a3d-frp-meta{display:block;margin-top:2px}
+.a3d-frp-list em{font-style:normal;font-weight:600;color:#ffb39a}
+.a3d-frp-list .late .a3d-frp-row{box-shadow:inset 3px 0 0 #e0603a}
+.a3d-frp details{margin:8px 0;border-top:1px solid #3a4048}
+.a3d-frp summary{display:flex;align-items:center;min-height:34px;cursor:pointer;color:#c8d0d8;font-weight:600}
+.a3d-frp summary::before{content:"";width:6px;height:6px;margin:0 9px 0 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.a3d-frp details[open]>summary::before{transform:rotate(45deg)}
+.a3d-frp a{color:#8fbcff}
+.a3d-frp input[type=checkbox]{width:16px;min-height:16px;height:16px;padding:0;vertical-align:middle}
+.a3d-frp .a3d-fop-h{flex-wrap:nowrap}
+.a3d-frp .a3d-fop-h span{flex:1 1 0;min-width:0}
+.a3d-frp .a3d-fop-h b{flex:0 0 auto}
+@media(hover:hover) and (pointer:fine){.a3d-fop-bar .a3d-frp-cam{display:none}}
+@media(pointer:coarse){
+.a3d-frp button,.a3d-frp .a3d-frp-file,.a3d-frp summary{min-height:44px;font-size:14px}
+.a3d-frp input,.a3d-frp select,.a3d-frp textarea{min-height:44px;font-size:16px}
+.a3d-frp input[type=checkbox]{width:24px;height:24px;min-height:24px}
+.a3d-frp-go>button,.a3d-frp-go>label{min-height:64px}
+}
+@media(max-width:759px){
+.a3d-frp:not(.a3d-frp-min){left:0;right:0;top:0;bottom:0;transform:none;width:auto;max-height:none;border:0;border-radius:0;padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));font-size:14px}
+.a3d-frp:not(.a3d-frp-min) .a3d-fop-h span{display:none}
+.a3d-frp.a3d-frp-min{left:8px;right:8px;transform:none;width:auto}
+.a3d-frp .a3d-frp-tabs{flex-wrap:nowrap;overflow-x:auto}
+.a3d-frp .a3d-frp-tabs button{flex:0 0 auto;padding:4px 12px}
+.a3d-frp .a3d-frp-meta{font-size:12px}
+.a3d-frp .a3d-frp-ph,.a3d-frp .a3d-frp-ph img,.a3d-frp .a3d-frp-ph span{width:104px}
+}
 /* __acad3dUX1: presentation polish across desktop, tablet and phone. Styles only: no behaviour, data or
    calculation changes. Joined last, so it adds to the rules above instead of editing them, and each
    numbered block can be taken out on its own. */
@@ -20442,9 +20480,12 @@ function bimOpnToWall(rect, len, height) {
     return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
   function bimFileBytes(type){
-    var json=bimBuildProjectEnvelope();
-    if(type!=='gz')return Promise.resolve(new Blob([json],{type:'application/json'}));
-    return bimGzip(json).then(function(u8){return new Blob([u8],{type:'application/gzip'});});
+    /* __acad3dV374e: after a reload the photos are in the browser's database, not in memory: read first, or the file goes without them */
+    return new Promise(function(ok){bimBimgLoad(frImageHashes(frData()).concat(bimBimgUsed()),ok);}).then(function(){
+      var json=bimBuildProjectEnvelope();
+      if(type!=='gz')return new Blob([json],{type:'application/json'});
+      return bimGzip(json).then(function(u8){return new Blob([u8],{type:'application/gzip'});});
+    });
   }
   function bimFileName(type){return bimFileStem()+(type==='gz'?'.acad3d.json.gz':'.acad3d.json');}
 
@@ -76343,7 +76384,7 @@ function bimPfmMetrics(noi, cost, cap) {
   var FR_CS=['Good','Fair','Poor','Severe'];
   var FR_UNITS=['each','ft','sq ft'];
   var FR_ITEM_F=['title','kind','status','priority','assignee','due','desc','pin','elem','del'];
-  var FR_DAY_F=['date','author','sky','precip','wind','tu','temps','delays','safety','visitors','inspections','sign','del'];
+  var FR_DAY_F=['date','author','sky','precip','wind','tu','temps','delays','safety','visitors','inspections','deliveries','sign','del'];   /* __acad3dV374e: deliveries */
   var FR_ROW_F={crews:['who','trade','n','hours','del'],equip:['what','n','hours','del'],work:['what','where','sta','soff','item','del']};
   var FR_EDIT_F=['kind','guid','at','P','w','fix','note','del'];
   var FR_MAX={items:2000,days:1000,rows:200,comments:500,photos:200,edits:200,conflicts:200,temps:8};
@@ -76383,7 +76424,7 @@ function bimPfmMetrics(noi, cost, cap) {
   function frDayNew(by,date,tu,now){
     var t=now||frNow();
     return {id:frUuid(),c:t,by:frStr(by,80),date:/^\d{4}-\d\d-\d\d$/.test(date||'')?date:t.slice(0,10),author:frStr(by,80),sky:'',precip:'',wind:'',
-      tu:tu==='C'?'C':'F',temps:[],delays:'',safety:'',visitors:'',inspections:'',sign:null,del:false,f:{},crews:[],equip:[],work:[],photos:[]};
+      tu:tu==='C'?'C':'F',temps:[],delays:'',safety:'',visitors:'',inspections:'',deliveries:'',sign:null,del:false,f:{},crews:[],equip:[],work:[],photos:[]};
   }
   function frRowNew(list,by,now){
     var t=now||frNow(),r={id:frUuid(),c:t,by:frStr(by,80),del:false,f:{}};
@@ -76520,7 +76561,7 @@ function bimPfmMetrics(noi, cost, cap) {
     if(Array.isArray(r.temps))r.temps.forEach(function(x){
       if(o.temps.length<FR_MAX.temps&&x&&/^\d\d:\d\d$/.test(x.time||'')&&frNum(x.t,-100,200)!==null)o.temps.push({time:x.time,t:x.t});
     });
-    o.delays=frStr(r.delays,2000);o.safety=frStr(r.safety,2000);o.visitors=frStr(r.visitors,2000);o.inspections=frStr(r.inspections,2000);
+    o.delays=frStr(r.delays,2000);o.safety=frStr(r.safety,2000);o.visitors=frStr(r.visitors,2000);o.inspections=frStr(r.inspections,2000);o.deliveries=frStr(r.deliveries,2000);
     o.sign=r.sign&&typeof r.sign==='object'&&frStr(r.sign.name,80)&&frTime(r.sign.at)?{name:frStr(r.sign.name,80),at:frTime(r.sign.at)}:null;
     ['crews','equip','work'].forEach(function(k){o[k]=frCleanList(r[k],FR_MAX.rows,function(x){return frCleanRow(k,x);});});
     o.photos=frCleanAdds(r.photos,FR_MAX.photos,true);
@@ -76646,7 +76687,7 @@ function bimPfmMetrics(noi, cost, cap) {
       rows.push(frCsvRow(['Daily report','Field','Value']));
       [['Date',D.date],['Author',D.author],['Sky',D.sky],['Precipitation',D.precip],['Wind',D.wind]].forEach(function(r){rows.push(frCsvRow(['Daily report',r[0],r[1]]));});
       D.temps.forEach(function(t){rows.push(frCsvRow(['Daily report','Temperature at '+t.time+' ('+D.tu+')',t.t]));});
-      [['Delays',D.delays],['Safety',D.safety],['Visitors',D.visitors],['Inspections',D.inspections]].forEach(function(r){rows.push(frCsvRow(['Daily report',r[0],r[1]]));});
+      [['Delays',D.delays],['Safety',D.safety],['Visitors',D.visitors],['Inspections',D.inspections],['Deliveries',D.deliveries]].forEach(function(r){rows.push(frCsvRow(['Daily report',r[0],r[1]]));});
       rows.push(frCsvRow(['Daily report','Signed',D.sign?D.sign.name+' '+D.sign.at:'not signed']));
       rows.push('');
       rows.push(frCsvRow(['Crew','Company or trade','Workers','Hours']));
@@ -76659,11 +76700,11 @@ function bimPfmMetrics(noi, cost, cap) {
       D.work.filter(function(r){return !r.del;}).forEach(function(r){rows.push(frCsvRow(['Work',r.what,r.where,st(r.sta),r.soff===null?'':r.soff]));});
       rows.push('');
     }
-    rows.push(frCsvRow(['Item','Number','Title','Kind','Status','Element (GlobalId)','Station','Offset (m, right +)','B.E.01','B.E.02','B.E.03','B.CS.01','B.CS.02','B.CS.03','B.CS.04','Unit']));
+    rows.push(frCsvRow(['Item','Number','Title','Kind','Status','Element (GlobalId)','Station','Offset (m, right +)','B.E.01','B.E.02','B.E.03','B.CS.01','B.CS.02','B.CS.03','B.CS.04','Unit','Priority','Assigned to','Due','Raised','Raised by','Where','Photos']));   /* __acad3dV374e: from Priority on */
     items.forEach(function(it,k){
       var e=it.elem,p=it.pin;
       rows.push(frCsvRow(['Item',k+1,it.title,it.kind,it.status,p&&p.guid?p.guid:'',p?st(p.sta):'',p&&p.soff!==null&&p.soff!==undefined?p.soff:'',
-        e?e.no:'',e&&e.parent?e.parent:'',e?frElemTotal(e):'',e?e.cs[0]:'',e?e.cs[1]:'',e?e.cs[2]:'',e?e.cs[3]:'',e?e.unit:'']));
+        e?e.no:'',e&&e.parent?e.parent:'',e?frElemTotal(e):'',e?e.cs[0]:'',e?e.cs[1]:'',e?e.cs[2]:'',e?e.cs[3]:'',e?e.unit:'',it.priority,it.assignee,it.due,it.c,it.by,p?p.name:'',it.photos.length]));
     });
     return rows.join('\r\n')+'\r\n';
   }
@@ -77288,6 +77329,12 @@ function bimPfmMetrics(noi, cost, cap) {
     }
     return null;
   }
+  /* __acad3dV374e: no model under the tap: the current level's own plane, or null (the sky, or too far off to mean a place) */
+  function frGroundHit(x,y){
+    var lv=(A3D.levels||[]).filter(function(l){return l.id===A3D.activeLevel;})[0],e=lv&&isFinite(lv.elev)?lv.elev:0,P=groundPoint(x,y,e),c=A3D.cam;
+    if(!P||Math.sqrt(Math.pow(P[0]-c.tx,2)+Math.pow(P[2]-c.tz,2))>Math.max(c.dist,1)*20)return null;
+    return {o:{name:lv&&lv.name?String(lv.name):'the ground'},P:P,N:[0,1,0]};
+  }
   /* a pin from a pick ({o, P, N}) */
   function frPinFrom(hit){
     var o=hit.o,g=o&&o.bim&&typeof o.bim.guid==='string'&&/^[0-9A-Za-z_$]{22}$/.test(o.bim.guid)?o.bim.guid:'',c=g?frObjCentre(o):null,st=frStation(hit.P),cam=A3D.cam;
@@ -77323,7 +77370,8 @@ function bimPfmMetrics(noi, cost, cap) {
         ev.stopPropagation();if(ev.cancelable)ev.preventDefault();
         xy=frCanvasXY(ev);
         try{hit=bimFacePickAt(xy[0],xy[1]);}catch(eP){hit=null;console.warn('[Field] The model could not be picked',eP);}
-        if(!hit||!hit.P){a3dToast('Tap a face of the model to place the pin');return;}
+        if(!hit||!hit.P)hit=frGroundHit(xy[0],xy[1]);   /* __acad3dV374e: a site has a plan before it has a model */
+        if(!hit){a3dToast('Tap the plan or the model to place the pin');return;}
         cb=A3D_FRPIN.placing;A3D_FRPIN.placing=null;vp.classList.remove('a3d-frp-placing');
         A3D_FRPIN.eat=Date.now()+1500;   /* the rest of this tap is the pin's, not a selection or an orbit */
         cb(frPinFrom(hit));
@@ -77344,9 +77392,9 @@ function bimPfmMetrics(noi, cost, cap) {
   function frPinPlace(cb){
     frPinWire();
     if(!el.cv||!el.cv.parentNode){a3dToast('No view to place a pin on');return false;}
+    if(bimViewCur()!=='own')bimViewGo('own');   /* an app's page covers the plan */
     A3D_FRPIN.placing=cb;
     el.cv.parentNode.classList.add('a3d-frp-placing');
-    a3dToast('Tap the model where the pin goes');
     return true;
   }
   function frPinCancel(){if(A3D_FRPIN.placing){A3D_FRPIN.placing=null;if(el.cv&&el.cv.parentNode)el.cv.parentNode.classList.remove('a3d-frp-placing');}}
@@ -77396,12 +77444,13 @@ function bimPfmMetrics(noi, cost, cap) {
      Your name is kept in this browser, not in the project: a project goes to teammates, who each sign as themselves.
      On a wide screen it stands at the right, so the model and its pins stay in view; it shrinks to one line while a pin
      is placed, and on request (Hide: on a phone the panel covers the screen), and a tap on a pin opens it again. */
-  var A3D_FR={open:false,wired:false,view:'items',item:null,day:null,show:true,key:'',zip:null,prep:0,min:false,rec:null};
+  var A3D_FR={open:false,wired:false,view:'items',item:null,day:null,show:true,key:'',zip:null,prep:0,min:false,rec:null,fold:{},hold:0,pend:0,from:null,pop:null};
   var FR_ME_KEY='a3d-fr-me';
   function frData(){
     var R=A3D.freport;
     if(!R||typeof R!=='object'||!Array.isArray(R.items)||!Array.isArray(R.days)||!Array.isArray(R.edits))R=A3D.freport=frClean(R);
     if(!R.pid)R.pid=frUuid();
+    R.days.forEach(function(d){if(d.deliveries===undefined)d.deliveries='';});   /* __acad3dV374e: a report kept before the field */
     return R;
   }
   function frMe(){
@@ -77455,12 +77504,17 @@ function bimPfmMetrics(noi, cost, cap) {
   }
   /* the photos chosen, one at a time (a phone's photos are large: each is drawn small before the next is opened), each
      added to the item or day it was chosen for, even if the panel has moved on meanwhile */
-  function frPhotosAdd(files,kind,id){
+  function frPhotosAdd(files,kind,id){   /* __acad3dV374e: kind new, the first photo makes the item */
     var L=Array.prototype.slice.call(files||[],0,24),next=function(){
       var f=L.shift();
       if(!f)return;
       frPhotoFile(f,function(h,w,hg){
-        var x=h?(kind==='day'?frDayRec(id):frItem(id)):null;
+        var x;
+        if(h&&kind==='new'){
+          x=frChange(function(R){var n=frItemNew(frMe());n.kind='Observation';frPhoto(n,h,w,hg,frMe());R.items.push(n);return n;});
+          A3D_FR.view='items';A3D_FR.item=x.id;kind='item';id=x.id;frPanelRender();next();return;
+        }
+        x=h?(kind==='day'?frDayRec(id):frItem(id)):null;
         if(x)frChange(function(){frPhoto(x,h,w,hg,frMe());});
         next();
       });
@@ -77474,7 +77528,7 @@ function bimPfmMetrics(noi, cost, cap) {
     var t=ev.currentTarget,fs=t.files;
     if(fs&&fs.length){
       if(t.hasAttribute('data-frrecv'))frReceiveFile(fs[0]);
-      else frPhotosAdd(fs,t.getAttribute('data-frphoto'),t.getAttribute('data-frid'));
+      else frPhotosAdd(fs,t.getAttribute('data-frphoto')||t.getAttribute('data-frcam'),t.getAttribute('data-frid'));
     }
     try{t.value='';}catch(eV){}
   }
@@ -77483,9 +77537,21 @@ function bimPfmMetrics(noi, cost, cap) {
   function frKeepGet(d){
     var k={v:{},f:null},a=document.activeElement;
     FR_KEEP.forEach(function(n){var x=d.querySelector('['+n+']'),key;if(!x)return;key=n+'='+x.getAttribute(n);if(x.value)k.v[key]=x.value;if(x===a)k.f={key:key,s:x.selectionStart,e:x.selectionEnd};});
+    /* __acad3dV374e: the field gone to next keeps the caret, and what is typed in it already */
+    if(a&&a!==document.body&&!k.f&&d.contains(a)&&a.tagName!=='SUMMARY'&&a.type!=='file')[].some.call(a.attributes,function(t){
+      if(t.name.indexOf('data-fr')!==0||!t.value)return false;
+      k.at={q:'['+t.name+'="'+t.value.replace(/"/g,'\\"')+'"]',v:a.type==='checkbox'?null:a.value};
+      try{k.at.s=a.selectionStart;k.at.e=a.selectionEnd;}catch(eS){}
+      return true;
+    });
     return k;
   }
   function frKeepPut(d,k){
+    var y=k.at?d.querySelector(k.at.q):null;
+    if(y){
+      if(k.at.v!==null&&/^(INPUT|TEXTAREA)$/.test(y.tagName))y.value=k.at.v;
+      try{y.focus({preventScroll:true});if(typeof k.at.s==='number')y.setSelectionRange(k.at.s,k.at.e);}catch(eA){}
+    }
     FR_KEEP.forEach(function(n){
       var x=d.querySelector('['+n+']'),key;
       if(!x)return;
@@ -77495,21 +77561,7 @@ function bimPfmMetrics(noi, cost, cap) {
     });
   }
 
-  /* ---- items ---- */
-  function frItemsHtml(){
-    var L=frItemsShown(frData()),h='<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="additem">Add a pin</button>'+
-      '<button type="button" data-fract="additemnp">Add without a pin</button></div>';
-    if(!L.length)return h+'<div class="a3d-fop-note">No items yet. Add a pin, then tap the model where the issue is: the pin keeps the element, the view and a snapshot.</div>';
-    h+='<ol class="a3d-fop-list a3d-frp-items">';
-    L.forEach(function(it,k){
-      var p=it.pin;
-      h+='<li><span class="a3d-frp-dot" style="background:'+(FR_STATUS_COLOR[it.status]||'#888')+'"></span><b>#'+(k+1)+'</b> '+bimEsc(it.title||'(no title)')+
-        ' <span class="a3d-frp-meta">'+bimEsc(it.kind)+', '+bimEsc(it.status)+(p&&p.name?', '+bimEsc(p.name):'')+(p&&p.sta!==null?', station '+bimFmtStation(p.sta):'')+
-        (it.photos.length?', '+it.photos.length+' photo'+(it.photos.length===1?'':'s'):'')+(it.comments.length?', '+it.comments.length+' comment'+(it.comments.length===1?'':'s'):'')+
-        (it.elem&&it.elem.cs[3]>0?', condition state 4':'')+'</span><button type="button" data-fropen="'+it.id+'">Open</button></li>';
-    });
-    return h+'</ol>';
-  }
+  /* ---- items (the list: fr-site.js) ---- */
   function frElemHtml(e){
     var known=!!e&&FR_SNBI.some(function(x){return x[0]===e.no;}),h,i;
     h='<div class="a3d-fop-bar"><select data-frel="pick" aria-label="Bridge element"><option value="">No element</option>'+
@@ -77532,37 +77584,39 @@ function bimPfmMetrics(noi, cost, cap) {
       '<div class="a3d-fop-bar">Site support <select data-frfix aria-label="Support"><option value="pinned">Pinned</option><option value="fixed">Fixed</option></select>'+
       '<button type="button" data-fract="support">Add at the pin</button><button type="button" data-fract="solve">Work out again</button></div>';
   }
+  /* __acad3dV374e: what a person on site fills in first is first: words, photo, place, who and when; a bridge's element
+     and the structure are folded on a phone until one is there */
   function frItemHtml(it){
-    var p=it.pin,e=it.elem,num=frItemsShown(frData()).indexOf(it)+1,gone=!!(p&&p.guid&&!frByGuid()[p.guid]),h;
+    var p=it.pin,e=it.elem,num=frItemsShown(frData()).indexOf(it)+1,gone=!!(p&&p.guid&&!frByGuid()[p.guid]),done=frDone(it),h;
     h='<div class="a3d-fop-bar"><button type="button" data-fract="back">Back to the list</button><b>#'+num+'</b>'+
-      (p&&p.cam?'<button type="button" data-fract="view">Show its view</button>':'')+
-      '<button type="button" data-fract="repin">'+(p?'Move the pin':'Place a pin')+'</button><button type="button" data-fract="delitem">Delete</button></div>'+
-      '<div class="a3d-frp-grid"><label>Title<input data-fri="title" value="'+bimEsc(it.title)+'" maxlength="200"></label>'+
-      '<label>Kind'+frSelect('data-fri="kind"',FR_KINDS,it.kind,'Kind')+'</label><label>Status'+frSelect('data-fri="status"',FR_STATUS,it.status,'Status')+'</label>'+
-      '<label>Priority'+frSelect('data-fri="priority"',FR_PRIORITY,it.priority,'Priority')+'</label>'+
-      '<label>Assigned to<input data-fri="assignee" value="'+bimEsc(it.assignee)+'" maxlength="80"></label>'+
-      '<label>Due<input type="date" data-fri="due" value="'+bimEsc(it.due)+'"></label></div>'+
-      '<label class="a3d-frp-wide">Description<textarea data-fri="desc" rows="3" maxlength="4000">'+bimEsc(it.desc)+'</textarea></label>'+
-      '<div class="a3d-frp-meta">Raised by '+bimEsc(it.by||'someone')+' '+frWhen(it.c)+'</div>';
+      '<button type="button" data-fract="'+(done?'reopen:':'closeit:')+it.id+'">'+(done?'Open it again':'Close the item')+'</button></div>'+
+      '<label class="a3d-frp-wide">Title<input data-fri="title" value="'+bimEsc(it.title)+'" maxlength="200" placeholder="What is wrong, in a few words" enterkeyhint="done"></label>'+
+      '<div class="a3d-fop-bar">'+frCamHtml('item',it.id,'Take a photo')+'<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="item" data-frid="'+it.id+'"></label>'+
+      '<button type="button" data-fract="repin">'+(p?'Move the pin':'Place it on the plan')+'</button>'+(p&&p.cam?'<button type="button" data-fract="view">Show its view</button>':'')+'</div>'+
+      '<div class="a3d-frp-photos">'+it.photos.map(frThumb).join('')+'</div>';
     h+=p?'<div class="a3d-fop-note">On '+bimEsc(p.name||'the model')+(p.guid?' ('+p.guid+')':'')+(gone?', which is not in the model now: the pin stays where it was placed':'')+
       (p.sta!==null?' &middot; station '+bimFmtStation(p.sta)+(p.soff!==null?', offset '+Math.abs(p.soff).toFixed(2)+' m '+(p.soff>=0?'right':'left'):'')+(p.aln?' on '+bimEsc(p.aln):''):'')+'</div>'
-      :'<div class="a3d-fop-note">No pin: place one to tie this item to the model.</div>';
-    h+='<div class="a3d-pfm-sec">Bridge element (SNBI)</div>'+frElemHtml(e);
+      :'<div class="a3d-fop-note">No place yet: tap Place it on the plan, then the spot.</div>';
+    h+='<div class="a3d-frp-grid"><label>Assigned to<input data-fri="assignee" value="'+bimEsc(it.assignee)+'" maxlength="80"></label>'+
+      '<label>Due<input type="date" data-fri="due" value="'+bimEsc(it.due)+'"></label>'+
+      '<label>Kind'+frSelect('data-fri="kind"',FR_KINDS,it.kind,'Kind')+'</label><label>Status'+frSelect('data-fri="status"',FR_STATUS,it.status,'Status')+'</label>'+
+      '<label>Priority'+frSelect('data-fri="priority"',FR_PRIORITY,it.priority,'Priority')+'</label></div>'+
+      '<label class="a3d-frp-wide">Description<textarea data-fri="desc" rows="3" maxlength="4000">'+bimEsc(it.desc)+'</textarea></label>'+
+      '<details data-frfold="elem"'+((A3D_FR.fold.elem===undefined?!frPhone()||!!e:A3D_FR.fold.elem)?' open':'')+'><summary>Bridge element and structure</summary>'+frElemHtml(e);
     if((p&&p.guid)||(e&&e.cs[3]>0)){
       h+='<div class="a3d-pfm-sec">Structure</div>'+(e&&e.cs[3]>0?'<div class="a3d-fop-note">Condition state 4 often calls for a structural review: the member\'s results follow.</div>':'')+
         (p&&p.guid?frStructHtml(p.guid)+frEditBar():'<div class="a3d-fop-note">Place the pin on the member to see its results.</div>');
     }
-    h+='<div class="a3d-pfm-sec">Photos</div><div class="a3d-frp-photos">'+it.photos.map(frThumb).join('')+'</div>'+
-      '<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="item" data-frid="'+it.id+'"></label>'+
-      '<div class="a3d-pfm-sec">Comments</div><ol class="a3d-fop-list">'+it.comments.map(function(c){
+    h+='</details><div class="a3d-pfm-sec">Comments</div><ol class="a3d-fop-list">'+it.comments.map(function(c){
         return '<li><b>'+bimEsc(c.by||'someone')+'</b> <span class="a3d-frp-meta">'+frWhen(c.at)+'</span><br>'+bimEsc(c.text)+'</li>';}).join('')+'</ol>'+
-      '<div class="a3d-fop-bar"><textarea data-frcomment="'+it.id+'" rows="2" aria-label="A comment" style="flex:1"></textarea><button type="button" class="pri" data-fract="comment">Add the comment</button></div>';
+      '<div class="a3d-fop-bar"><textarea data-frcomment="'+it.id+'" rows="2" aria-label="A comment" style="flex:1"></textarea><button type="button" class="pri" data-fract="comment">Add the comment</button></div>'+
+      '<div class="a3d-fop-bar"><span class="a3d-frp-meta">Raised by '+bimEsc(it.by||'someone')+' '+frWhen(it.c)+'</span><button type="button" data-fract="delitem">Delete</button></div>';
     return h;
   }
   /* a new item, with a pin when the person taps the model (its snapshot taken with the pin drawn in) */
   function frAddItem(withPin){
     var me=frMe();
-    if(!withPin){var it=frChange(function(R){var x=frItemNew(me);R.items.push(x);return x;});A3D_FR.item=it.id;frPanelRender();return it;}
+    if(!withPin){var it=frChange(function(R){var x=frItemNew(me);R.items.push(x);return x;}),ti;A3D_FR.view='items';A3D_FR.item=it.id;frPanelRender();ti=document.querySelector('#a3d-frp [data-fri="title"]');if(ti)ti.focus();return it;}
     var ok=frPinPlace(function(pin){
       var it=frChange(function(R){var x=frItemNew(me);x.pin=pin;R.items.push(x);return x;});
       A3D_FR.item=it.id;
@@ -77629,7 +77683,30 @@ function bimPfmMetrics(noi, cost, cap) {
   }
 
   /* ---- the panel ---- */
+  function frPhone(){return window.innerWidth<760;}
+  /* __acad3dV374e: leaving a typed field for a button or another field changes the record before the click, or the next
+     field's focus, has come; drawn again there, what was pressed is gone and the tap does nothing. So the panel waits for
+     it, a second at most, and while a list or a calendar just gone to is open it waits until that is left (frTick) */
+  function frHold(ms){A3D_FR.hold=ms?Date.now()+ms:0;}
+  function frLater(){
+    var a=document.activeElement;
+    A3D_FR.pend=0;
+    if(a&&a===A3D_FR.pop&&a!==A3D_FR.from&&(a.tagName==='SELECT'||/^(date|time)$/.test(a.type)))return;
+    frPanelRender();
+  }
+  function frHeld(){
+    if(Date.now()>=A3D_FR.hold)return false;
+    if(!A3D_FR.pend)A3D_FR.pend=setTimeout(frLater,Math.max(20,A3D_FR.hold-Date.now()+10));
+    return true;
+  }
+  /* your name and the pins: at the top beside a wide view, folded at the foot of a phone's until there is no name */
+  function frSetBar(){
+    var b='<div class="a3d-fop-bar"><label>Your name <input data-frme value="'+bimEsc(frMe())+'" maxlength="80" style="width:150px"></label>'+
+      '<label><input type="checkbox" data-frshow'+(A3D_FR.show?' checked':'')+'> Pins shown</label></div>',o=A3D_FR.fold.set;
+    return frPhone()?'<details data-frfold="set"'+((o===undefined?!frMe():o)?' open':'')+'><summary>Your name and pins</summary>'+b+'</details>':b;
+  }
   function frPanelRender(){
+    if(A3D_FR.open&&frHeld())return;
     var d=document.getElementById('a3d-frp'),R,it,dy,h,top,n,keep;
     if(!A3D_FR.open){if(d)d.parentNode.removeChild(d);return;}
     R=frData();
@@ -77647,14 +77724,14 @@ function bimPfmMetrics(noi, cost, cap) {
     it=A3D_FR.item?frItem(A3D_FR.item):null;if(it&&it.del)it=null;
     dy=A3D_FR.day?frDayRec(A3D_FR.day):null;if(dy&&dy.del)dy=null;
     h='<div class="a3d-fop-h"><b>Field report</b><span>kept in this project; it leaves only as a file you send</span><button type="button" data-fract="mini">Hide</button><button type="button" data-fract="close">Close</button></div>'+
-      '<div class="a3d-fop-bar"><label>Your name <input data-frme value="'+bimEsc(frMe())+'" maxlength="80" style="width:150px"></label>'+
-      '<label><input type="checkbox" data-frshow'+(A3D_FR.show?' checked':'')+'> Pins shown</label></div>'+
-      '<div class="a3d-frp-tabs" role="tablist">'+[['items','Items ('+n+')'],['day','Daily report'],['struct','Structure'],['share','Send and receive']].map(function(t){
+      (frPhone()?'':frSetBar())+'<div class="a3d-frp-tabs" role="tablist">'+[['items','Items ('+n+')'],['day','Daily report'],['struct','Structure'],['share','Send and receive']].map(function(t){
         return '<button type="button" role="tab" aria-selected="'+(A3D_FR.view===t[0])+'" data-fract="tab:'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
     if(A3D_FR.view==='day')h+=dy?frDayHtml(dy):frDaysHtml();
     else if(A3D_FR.view==='struct')h+=frStructTab();
     else if(A3D_FR.view==='share')h+=frShareHtml();
-    else h+=it?frItemHtml(it):frItemsHtml();
+    else h+=it?frItemHtml(it):frSiteHtml();
+    if(frPhone()&&!it&&!(dy&&A3D_FR.view==='day'))h+=frSetBar();
+    else if(frPhone()&&!frMe())h+=frSetBar();
     d.innerHTML=h;
     d.scrollTop=top;
     frKeepPut(d,keep);
@@ -77681,6 +77758,9 @@ function bimPfmMetrics(noi, cost, cap) {
   function frPanelWire(){
     if(A3D_FR.wired)return;
     A3D_FR.wired=true;
+    document.addEventListener('pointerdown',function(ev){var t=ev.target;A3D_FR.pop=t;frHold(t&&t.closest&&t.closest('#a3d-frp button,#a3d-frp label,#a3d-frp summary')?1000:0);},true);
+    document.addEventListener('click',function(){frHold(0);if(A3D_FR.pend){clearTimeout(A3D_FR.pend);A3D_FR.pend=setTimeout(frLater,0);}},true);
+    document.addEventListener('toggle',function(ev){var t=ev.target,k=t&&t.getAttribute&&t.getAttribute('data-frfold');if(k&&t.isConnected)A3D_FR.fold[k]=t.open;},true);
     document.addEventListener('click',function(ev){
       var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-frp [data-fract],#a3d-frp [data-fropen],#a3d-frp [data-fropenday]'):null,a,d;
       if(!b)return;
@@ -77702,12 +77782,13 @@ function bimPfmMetrics(noi, cost, cap) {
       else if(a==='loadpt'||a==='loadudl'){var lv=d.querySelector('[data-frload]'),lt=lv?lv.value:'';if(frAddEdit(A3D_FR.item,a==='loadpt'?'point':'udl',lt)&&lv)lv.value='';}
       else if(a==='support'){var fx=d.querySelector('[data-frfix]');frAddEdit(A3D_FR.item,'support',0,fx?fx.value:'pinned');}
       else if(a==='solve')frStructRun(false);
-      else if(!frDayAct(a,d)&&!frStructAct(a)&&!frShareAct(a))console.warn('[Field] Nothing does '+a);
+      else if(!frSiteAct(a)&&!frDayAct(a,d)&&!frStructAct(a)&&!frShareAct(a))console.warn('[Field] Nothing does '+a);
     });
     document.addEventListener('focusout',function(ev){if(ev.target&&ev.target.closest&&ev.target.closest('#a3d-frp'))setTimeout(frTick,0);});   /* what changed while typing */
     document.addEventListener('change',function(ev){
       var t=ev.target;
       if(!t||!t.closest||!t.closest('#a3d-frp')||t.type==='file')return;   /* files: frFileChosen */
+      A3D_FR.from=t;if(Date.now()+30>A3D_FR.hold)frHold(30);
       if(t.hasAttribute('data-frme')){frSetMe(t.value);frPanelRender();}
       else if(t.hasAttribute('data-frshow')){A3D_FR.show=!!t.checked;try{paint();}catch(eP){}}
       else if(t.hasAttribute('data-fri'))frItemField(A3D_FR.item,t.getAttribute('data-fri'),t.value);
@@ -77743,13 +77824,13 @@ function bimPfmMetrics(noi, cost, cap) {
   }
   function frDaysHtml(){
     var D=frData().days.filter(function(d){return !d.del;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:frByC(a,b);}),
-      h='<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="newday">New daily report</button></div>';
-    if(!D.length)return h+'<div class="a3d-fop-note">No daily report yet. A new one starts with today\'s date and your name.</div>';
+      h='<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="newday">Today\'s daily report</button></div>';
+    if(!D.length)return h+'<div class="a3d-fop-note">No daily report yet. It starts with today\'s date and your name; for another day, change its date.</div>';
     h+='<ol class="a3d-fop-list a3d-frp-items">';
     D.forEach(function(d){
       var live=function(k){return d[k].filter(function(r){return !r.del;}).length;};
       h+='<li><b>'+bimEsc(d.date)+'</b> '+bimEsc(d.author||'')+' <span class="a3d-frp-meta">'+(d.sign?'signed '+frWhen(d.sign.at):'not signed')+
-        ', '+live('crews')+' crews, '+live('work')+' work entries, '+d.photos.length+' photos</span><button type="button" data-fropenday="'+d.id+'">Open</button></li>';
+        ', '+live('crews')+' crews, '+live('work')+' work entries; '+frDaySumText(frDaySum(frData(),d.date))+'</span><button type="button" data-fropenday="'+d.id+'">Open</button></li>';
     });
     return h+'</ol>';
   }
@@ -77773,7 +77854,7 @@ function bimPfmMetrics(noi, cost, cap) {
   }
   function frDayHtml(d){
     var me=frMe(),h='<div class="a3d-fop-bar"><button type="button" data-fract="backday">Back to the list</button><b>'+bimEsc(d.date)+'</b>'+
-      '<button type="button" data-fract="csv">Export for the agency (CSV)</button><button type="button" data-fract="delday">Delete</button></div>'+
+      '<button type="button" data-fract="csv">Export for the agency (CSV)</button><button type="button" data-fract="printday">Print</button><button type="button" data-fract="delday">Delete</button></div>'+frDayTopHtml(d)+
       '<div class="a3d-frp-grid"><label>Date<input type="date" data-frd="date" value="'+bimEsc(d.date)+'"></label>'+
       '<label>Author<input data-frd="author" value="'+bimEsc(d.author)+'" maxlength="80"></label>'+
       '<label>Sky<input data-frd="sky" value="'+bimEsc(d.sky)+'" maxlength="80" list="a3d-frp-sky"></label>'+
@@ -77785,11 +77866,11 @@ function bimPfmMetrics(noi, cost, cap) {
         return '<span class="a3d-frp-chip">'+bimEsc(t.time)+' '+t.t+'&deg;'+d.tu+'<button type="button" data-fract="deltemp:'+i+'" aria-label="Remove '+bimEsc(t.time)+'">Remove</button></span>';}).join('')+
       '<input type="time" data-frtt="'+d.id+'" aria-label="Time"><input data-frtv="'+d.id+'" inputmode="decimal" style="width:60px" aria-label="Temperature"><button type="button" data-fract="addtemp">Add</button></div>';
     ['crews','equip','work'].forEach(function(k){h+=frRowsHtml(d,k);});
-    [['delays','Delays'],['safety','Safety'],['visitors','Visitors'],['inspections','Inspections']].forEach(function(f){
-      h+='<label class="a3d-frp-wide">'+f[1]+'<textarea data-frd="'+f[0]+'" rows="2" maxlength="2000">'+bimEsc(d[f[0]])+'</textarea></label>';
+    [['deliveries','Deliveries'],['delays','Delays'],['safety','Safety'],['visitors','Visitors'],['inspections','Inspections']].forEach(function(f){
+      h+='<label class="a3d-frp-wide">'+f[1]+'<textarea data-frd="'+f[0]+'" rows="2" maxlength="2000">'+bimEsc(d[f[0]]||'')+'</textarea></label>';
     });
     h+='<div class="a3d-pfm-sec">Photos</div><div class="a3d-frp-photos">'+d.photos.map(frThumb).join('')+'</div>'+
-      '<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="day" data-frid="'+d.id+'"></label>'+
+      frCamHtml('day',d.id,'Take a photo')+'<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="day" data-frid="'+d.id+'"></label>'+
       '<div class="a3d-pfm-sec">Signature</div>'+(d.sign?'<div class="a3d-fop-bar">Signed by <b>'+bimEsc(d.sign.name)+'</b> '+frWhen(d.sign.at)+
         '<button type="button" data-fract="unsign">Take the signature back</button></div>':
         '<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="sign"'+(me?'':' disabled')+'>Sign as '+bimEsc(me||'(type your name above)')+'</button></div>');
@@ -77799,7 +77880,11 @@ function bimPfmMetrics(noi, cost, cap) {
   /* the daily report's buttons; false when the action is not one of them */
   function frDayAct(a,panel){
     var d=A3D_FR.day?frDayRec(A3D_FR.day):null,me=frMe(),p,i,tt,tv,n;
-    if(a==='newday'){var nd=frChange(function(R){var x=frDayNew(me,frToday(),frTempUnit());R.days.push(x);return x;});A3D_FR.day=nd.id;frPanelRender();return true;}
+    if(a==='newday'){   /* one a day for each person: today's opens again */
+      A3D_FR.view='day';
+      var td=frData().days.filter(function(x){return !x.del&&x.date===frToday()&&(x.author===me||x.by===me);})[0];
+      if(td){A3D_FR.day=td.id;frPanelRender();return true;}
+      var nd=frChange(function(R){var x=frDayNew(me,frToday(),frTempUnit());R.days.push(x);return x;});A3D_FR.day=nd.id;frPanelRender();return true;}
     if(a==='backday'){A3D_FR.day=null;frPanelRender();return true;}
     if(!d)return a==='csv'||a==='delday'||a==='sign'||a==='unsign'||a==='addtemp'||/^(deltemp|addrow|delrow):/.test(a);
     if(a==='delday'){frChange(function(){frSet(d,'del',true,me);});A3D_FR.day=null;frPanelRender();a3dToast('Daily report deleted (Undo brings it back)');return true;}
@@ -77830,7 +77915,7 @@ function bimPfmMetrics(noi, cost, cap) {
       if(k==='date'&&!/^\d{4}-\d\d-\d\d$/.test(v)){a3dToast('Pick a date');frPanelRender();return true;}
       if(k==='tu'&&v!=='F'&&v!=='C')return true;
       if(FR_DAY_F.indexOf(k)<0||k==='temps'||k==='sign'||k==='del')return true;
-      v=String(v).slice(0,k==='delays'||k==='safety'||k==='visitors'||k==='inspections'?2000:80);
+      v=String(v).slice(0,k==='delays'||k==='safety'||k==='visitors'||k==='inspections'||k==='deliveries'?2000:80);
       if(!frSame(d[k],v))frChange(function(){frSet(d,k,v,me);});
       return true;
     }
@@ -77863,6 +77948,200 @@ function bimPfmMetrics(noi, cost, cap) {
     bimTriggerDownload(bimUtf8('\ufeff'+s),bimFileStem()+(d?'-daily-report-'+d.date:'-field-items-'+frToday())+'.csv','text/csv');
     a3dToast('Saved the CSV');
     return s;
+  }
+  /* ================= __acad3dV374e: the Field report on site =================
+     docs/work-orders/v374/SPEC.md part E, on V363's record (the owner, 2026-12-25: the Field report, not a second list).
+     What is open with the late ones first, one day added up, the site's weather for a day (Open-Meteo, when asked), and
+     a day as a page to print. The first functions are pure: tests/unit/work-by-role.test.mjs. Days are the person's own
+     days, not UTC's. An item is done when its status is Resolved or Closed. */
+  function frDayKey(t){var d=new Date(t),p=function(n){return ('0'+n).slice(-2);};return isFinite(d.getTime())?d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()):'';}
+  function frDone(it){return it.status==='Resolved'||it.status==='Closed';}
+  /* the day its status was last set, for an item that is done; '' while it is open */
+  function frDoneDay(it){return frDone(it)?frDayKey(it.f&&it.f.status?it.f.status.t:it.c):'';}
+  function frLate(it,day){return !frDone(it)&&!!it.due&&it.due<day;}   /* due that day is not late */
+  /* open: late first, by its day; then what is due, by its day; then the rest, newest first. done: the last done first */
+  function frSiteLists(R){
+    var L=frItemsShown(R);
+    return {open:L.filter(function(it){return !frDone(it);}).sort(function(a,b){
+        return a.due!==b.due?(!a.due?1:!b.due?-1:a.due<b.due?-1:1):-frByC(a,b);}),
+      done:L.filter(frDone).sort(function(a,b){var x=frDoneDay(a),y=frDoneDay(b);return x===y?-frByC(a,b):x<y?1:-1;})};
+  }
+  /* one day added up: open and late are what they were at that day's end, not what they are now */
+  function frDaySum(R,day){
+    var s={day:day,opened:[],closed:[],open:0,late:0,photos:0,reports:0,crew:0};
+    frItemsShown(R).forEach(function(it){
+      var c=frDayKey(it.c),e=frDoneDay(it);
+      if(c===day)s.opened.push(it.id);
+      if(e===day)s.closed.push(it.id);
+      if(c<=day&&(!e||e>day)){s.open++;if(it.due&&it.due<day)s.late++;}
+      it.photos.forEach(function(p){if(frDayKey(p.at)===day)s.photos++;});
+    });
+    R.days.forEach(function(d){
+      if(d.del||d.date!==day)return;
+      s.reports++;s.photos+=d.photos.length;
+      d.crews.forEach(function(r){if(!r.del)s.crew+=r.n||0;});
+    });
+    return s;
+  }
+  function frDaySumText(s){
+    return s.opened.length+' opened, '+s.closed.length+' closed, '+s.open+' still open'+(s.late?', '+s.late+' late':'')+(s.photos?', '+s.photos+' photo'+(s.photos===1?'':'s'):'');
+  }
+  /* open items with a day, for Home and the calendar: {id, title, due} */
+  function frDueItems(R){
+    return R?frSiteLists(R).open.filter(function(it){return !!it.due;}).map(function(it){return {id:it.id,title:it.title||'(no title)',due:it.due};}):[];
+  }
+
+  /* ---- the day's weather, from Open-Meteo (CC BY 4.0; no key), asked only when pressed ----
+     https://open-meteo.com/en/docs and /en/docs/historical-weather-api, read 2026-12-25. The forecast service keeps about
+     three months; an older day is asked of the archive. The place is sent to two decimals, about a kilometre. */
+  function frWxUrl(lat,lon,date,today){
+    var ok=function(v,m){return typeof v==='number'&&isFinite(v)&&Math.abs(v)<=m;},age;
+    if(!ok(lat,90)||!ok(lon,180)||!/^\d{4}-\d\d-\d\d$/.test(date||'')||date>today)return null;
+    age=(Date.parse(today)-Date.parse(date))/864e5;
+    return (age>85?'https://archive-api.open-meteo.com/v1/archive':'https://api.open-meteo.com/v1/forecast')+'?latitude='+lat.toFixed(2)+'&longitude='+lon.toFixed(2)+
+      '&start_date='+date+'&end_date='+date+'&hourly=temperature_2m,weather_code,precipitation,snowfall,wind_speed_10m,wind_direction_10m&timezone=auto';
+  }
+  /* a WMO weather interpretation code in a word, as the service's documentation lists them */
+  function frWxWord(c){
+    return c===0?'Clear':c===1?'Mostly clear':c===2?'Partly cloudy':c===3?'Overcast':c<50?'Fog':c<60?'Drizzle':c<70?'Rain':c<80?'Snow':c<83?'Showers':c<90?'Snow showers':'Thunderstorms';
+  }
+  /* the answer as the report's fields, or null: the hours gone by only. The sky is what most of 7:00 to 17:00 had, the
+     wind the strongest hour of it; the temperatures at 7:00, 12:00 and 16:00, or the last hour there is */
+  function frWxDay(resp,nowMs,tu){
+    var H=resp&&resp.hourly,T=H&&H.time,by={},sky='',n=0,mm=0,cm=0,W=null,temps=[],last=-1,F=tu==='F',now,num=function(k,i){var v=H[k]&&H[k][i];return typeof v==='number'&&isFinite(v)?v:null;},t,put;
+    if(!Array.isArray(T))return null;
+    now=new Date(nowMs+(resp.utc_offset_seconds||0)*1000).toISOString().slice(0,16);
+    put=function(i){t=num('temperature_2m',i);if(t!==null)temps.push({time:T[i].slice(11,16),t:Math.round(F?t*9/5+32:t)});};
+    T.forEach(function(k,i){
+      var h=+String(k).slice(11,13),c=num('weather_code',i),v=num('wind_speed_10m',i),w;
+      if(String(k)>now||num('temperature_2m',i)===null)return;
+      last=i;mm+=num('precipitation',i)||0;cm+=num('snowfall',i)||0;
+      if(h===7||h===12||h===16)put(i);
+      if(h<7||h>17)return;
+      if(c!==null){w=frWxWord(c);by[w]=(by[w]||0)+1;if(by[w]>=n){n=by[w];sky=w;}}
+      if(v!==null&&(!W||v>W.v))W={v:v,d:num('wind_direction_10m',i)};
+    });
+    if(last<0)return null;
+    if(!temps.length)put(last);
+    if(!sky&&num('weather_code',last)!==null)sky=frWxWord(num('weather_code',last));
+    return {sky:sky,precip:mm<0.05?'None':(F?(mm/25.4).toFixed(2)+' in':mm.toFixed(1)+' mm')+(cm>=0.1?', '+(F?(cm/2.54).toFixed(1)+' in':cm.toFixed(1)+' cm')+' of snow':''),
+      wind:W?'to '+Math.round(F?W.v/1.609344:W.v)+(F?' mph':' km/h')+(W.d===null?'':' from the '+['N','NE','E','SE','S','SW','W','NW'][Math.round(W.d/45)%8]):'',temps:temps};
+  }
+  var FR_WX_BY=' (Open-Meteo)';   /* kept in the words themselves, so the credit goes where they go: the CSV, the print, a teammate */
+  function frWxOwn(v){return !v||v.slice(-FR_WX_BY.length)===FR_WX_BY;}
+  /* what is empty, or came from here before, is filled; what a person typed stays */
+  function frWxFill(d,w,me){
+    var n=0,own=!d.temps.length||(!!d.sky&&frWxOwn(d.sky));
+    ['sky','precip','wind'].forEach(function(k){if(w[k]&&frWxOwn(d[k])&&frSet(d,k,w[k]+FR_WX_BY,me))n++;});
+    if(own&&w.temps.length&&frSet(d,'temps',w.temps,me))n++;
+    return n;
+  }
+  function frWxGet(id){
+    var d=frDayRec(id),a=bimMapOrigin(),today=frDayKey(Date.now()),url;
+    if(!d)return false;
+    if(!a){a3dToast('Set up the site first (Site, on the path): the weather is asked for its place');return false;}
+    url=frWxUrl(a.lat,a.lon,d.date,today);
+    if(!url){a3dToast('That day has not come yet');return false;}
+    a3dToast('Asking Open-Meteo for '+d.date);
+    fetch(url).then(function(r){return r.json();}).then(function(j){
+      var x=frDayRec(id),w,n=0;
+      if(j&&j.error)throw new Error(String(j.reason||'the service refused').slice(0,160));
+      w=frWxDay(j,Date.now(),x?x.tu:'C');
+      if(!w)throw new Error('it has no hours for that day yet');
+      if(!x||x.del)return;
+      frChange(function(){n=frWxFill(x,w,frMe());});
+      a3dToast(n?'The weather is filled in':'The weather was typed by hand and stays; clear a field to fill it from Open-Meteo');
+    }).then(null,function(e){
+      console.warn('[Field] The weather could not be read',e);
+      a3dToast(navigator.onLine===false?'No network: the weather waits, everything else works':'Open-Meteo did not answer: '+(e&&e.message||'no reason given'));
+    });
+    return true;
+  }
+
+  /* ---- the first page: three buttons, today, what is open ---- */
+  function frCamHtml(kind,id,words){
+    return '<label class="a3d-frp-file a3d-frp-cam">'+words+'<input type="file" accept="image/*" capture="environment" data-frcam="'+kind+'" data-frid="'+bimEsc(id)+'"></label>';
+  }
+  function frSiteTop(){
+    return '<div class="a3d-frp-go"><button type="button" class="pri" data-fract="additemnp">Punch item</button><button type="button" data-fract="newday">Daily report</button>'+frCamHtml('new','','Photo')+'</div>';
+  }
+  function frSiteRow(it,num,today){
+    var p=it.pin,done=frDone(it),late=frLate(it,today);
+    return '<li'+(late?' class="late"':'')+'><button type="button" class="a3d-frp-row" data-fropen="'+it.id+'"><span class="a3d-frp-dot" style="background:'+(FR_STATUS_COLOR[it.status]||'#888')+'"></span><b>#'+num+' '+bimEsc(it.title||'(no title)')+'</b>'+
+      '<span class="a3d-frp-meta">'+(late?'<em>Late, due '+bimEsc(it.due)+'</em>, ':it.due&&!done?'due '+bimEsc(it.due)+', ':'')+(it.assignee?bimEsc(it.assignee)+', ':'')+bimEsc(it.kind)+', '+bimEsc(it.status)+
+      (p&&p.name?', '+bimEsc(p.name):'')+(p&&p.sta!==null?', station '+bimFmtStation(p.sta):'')+(it.photos.length?', '+it.photos.length+' photo'+(it.photos.length===1?'':'s'):'')+
+      (it.comments.length?', '+it.comments.length+' comment'+(it.comments.length===1?'':'s'):'')+(it.elem&&it.elem.cs[3]>0?', condition state 4':'')+'</span></button>'+
+      '<button type="button" data-fract="'+(done?'reopen:':'closeit:')+it.id+'" aria-label="'+(done?'Open again':'Close')+' item '+num+'">'+(done?'Reopen':'Close')+'</button></li>';
+  }
+  function frSiteHtml(){
+    var R=frData(),L=frSiteLists(R),all=frItemsShown(R),today=frDayKey(Date.now()),h=frSiteTop(),
+      row=function(it){return frSiteRow(it,all.indexOf(it)+1,today);};
+    h+='<div class="a3d-fop-note">'+(all.length?'<b>Today:</b> '+frDaySumText(frDaySum(R,today))+'.':'Nothing here yet. A punch item takes a photo, a few words and a place on the plan.')+'</div>';
+    if(L.open.length)h+='<ol class="a3d-frp-list">'+L.open.map(row).join('')+'</ol>';
+    if(L.done.length)h+='<div class="a3d-pfm-sec">Done ('+L.done.length+')</div><ol class="a3d-frp-list">'+L.done.map(row).join('')+'</ol>';
+    return h+'<div class="a3d-fop-bar"><button type="button" data-fract="additem">Add a pin first, then the item</button>'+(all.length?'<button type="button" data-fract="listcsv">Save the list (CSV)</button>':'')+'</div>';
+  }
+  /* a daily report's top: the day added up, and what was opened and closed by name */
+  function frDayTopHtml(d){
+    var R=frData(),s=frDaySum(R,d.date),all=frItemsShown(R),name=function(id){var it=frItem(id);return '#'+(all.indexOf(it)+1)+' '+bimEsc(it.title||'(no title)');};
+    return '<div class="a3d-fop-note"><b>Items that day:</b> '+frDaySumText(s)+'.'+(s.opened.length?'<br>Opened: '+s.opened.map(name).join('; '):'')+(s.closed.length?'<br>Closed: '+s.closed.map(name).join('; '):'')+'</div>'+
+      '<div class="a3d-fop-bar"><button type="button" data-fract="weather">Fill in the weather</button><span class="a3d-frp-meta">A weather model\'s hours for the site, by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0). Needs a network.</span></div>';
+  }
+  /* this page's own buttons; false when the action is not one of them */
+  function frSiteAct(a){
+    var p=a.split(':'),it;
+    if(a==='weather'){if(A3D_FR.day)frWxGet(A3D_FR.day);return true;}
+    if(a==='printday'){if(A3D_FR.day)frDayPrint(A3D_FR.day);return true;}
+    if(a==='listcsv'){frCsvDownload('');return true;}
+    if(p[0]!=='closeit'&&p[0]!=='reopen')return false;
+    it=frItem(p[1]);
+    if(it){frChange(function(){frSet(it,'status',p[0]==='closeit'?'Closed':'Open',frMe());});a3dToast(p[0]==='closeit'?'Closed: '+(it.title||'the item')+' (Undo opens it again)':'Open again: '+(it.title||'the item'));}
+    return true;
+  }
+
+  /* ---- on paper: one day, on A4 or Letter as the printer has it; imgs: the photos in memory, by hash ---- */
+  function frDayPrintHtml(R,d,project,imgs){
+    var E=bimEsc,s=frDaySum(R,d.date),all=frItemsShown(R),h='',ids=s.opened.concat(s.closed.filter(function(x){return s.opened.indexOf(x)<0;})),ph;
+    function sec(t,b){if(b)h+='<h2>'+t+'</h2>'+b;}
+    function para(v){return v?'<p>'+E(v).replace(/\n/g,'<br>')+'</p>':'';}
+    function table(head,rows){return rows.length?'<table><tr>'+head.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td>'+E(c===null||c===undefined?'':String(c))+'</td>';}).join('')+'</tr>';}).join('')+'</table>':'';}
+    function live(k){return d[k].filter(function(r){return !r.del;});}
+    sec('Weather',table(['Sky','Precipitation','Wind','Temperatures'],d.sky||d.precip||d.wind||d.temps.length?[[d.sky,d.precip,d.wind,d.temps.map(function(t){return t.time+' '+t.t+' \u00b0'+d.tu;}).join(', ')]]:[]));
+    sec('People',table(['Company','Trade','Workers','Hours'],live('crews').map(function(r){return [r.who,r.trade,r.n,r.hours];})));
+    sec('Equipment',table(['What','Number','Hours'],live('equip').map(function(r){return [r.what,r.n,r.hours];})));
+    sec('Work done',table(['What','Where','Station'],live('work').map(function(r){return [r.what,r.where,r.sta===null?'':bimFmtStation(r.sta)];})));
+    [['deliveries','Deliveries'],['visitors','Visitors'],['inspections','Inspections'],['delays','Delays'],['safety','Safety']].forEach(function(f){sec(f[1],para(d[f[0]]));});
+    h+='<h2>Items</h2><p>'+frDaySumText(s)+'.</p>'+table(['No.','Item','Status','Who','Due','Where'],all.filter(function(it){return ids.indexOf(it.id)>=0;}).map(function(it){
+      return [all.indexOf(it)+1,it.title||'(no title)',it.status,it.assignee,it.due,it.pin?it.pin.name:''];}));
+    ph=d.photos.map(function(p){return [p,''];});
+    all.forEach(function(it){it.photos.forEach(function(p){if(frDayKey(p.at)===d.date)ph.push([p,'#'+(all.indexOf(it)+1)+' '+(it.title||'')]);});});
+    sec('Photos',ph.filter(function(x){return !!imgs[x[0].h];}).map(function(x){return '<figure><img src="'+imgs[x[0].h]+'" alt=""><figcaption>'+E(x[1]||x[0].by||'')+'</figcaption></figure>';}).join(''));
+    return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+E(project+', daily report '+d.date)+'</title><style>@page{margin:14mm}body{font:12px/1.45 system-ui,"Segoe UI",sans-serif;color:#1d2126;margin:0}'+
+      'h1{font-size:19px;margin:0}h2{font-size:13px;margin:14px 0 3px;border-bottom:1.5px solid #1d2126;break-after:avoid}p{margin:3px 0}table{border-collapse:collapse;width:100%}th,td{border:1px solid #c7ccd2;padding:3px 6px;text-align:left;vertical-align:top}th{background:#eef0f3}'+
+      'figure{display:inline-block;width:47%;margin:4px 1% 4px 0;break-inside:avoid;vertical-align:top}img{width:100%;max-height:90mm;object-fit:contain}figcaption{font-size:10px;color:#565d66}</style></head><body>'+
+      '<h1>'+E(project)+'</h1><p>Daily report, '+E(d.date)+(d.author?', by '+E(d.author):'')+'. '+(d.sign?'Signed by '+E(d.sign.name)+', '+E(d.sign.at.slice(0,16).replace('T',' '))+' UTC.':'Not signed.')+'</p>'+h+'</body></html>';
+  }
+  function frDayPrint(id){
+    var d=frDayRec(id),w;
+    if(!d)return false;
+    w=window.open('','_blank');
+    if(!w){a3dToast('The print window was blocked: allow pop-ups for this page and try again');return false;}
+    bimBimgLoad(frImageHashes(frData()),function(){
+      try{
+        w.document.write(frDayPrintHtml(frData(),d,bimFileStem()||'Project',A3D_BIMG.data).replace('</body>','<script>window.onload=function(){window.focus();window.print();};<\/script></body>'));
+        w.document.close();
+      }catch(eW){console.warn('[Field] The day could not be put in the print window',eW);a3dToast('The day could not be printed: see the console');}
+    });
+    return true;
+  }
+  /* for the report binder: {items, days}, rows of text */
+  function frBinder(R){
+    if(!R)return null;
+    var all=frItemsShown(R),L=frSiteLists(R);
+    return {items:L.open.concat(L.done).map(function(it){return [String(all.indexOf(it)+1),it.title||'(no title)',it.status,it.assignee,it.due,it.pin?it.pin.name:'',String(it.photos.length)];}),
+      days:R.days.filter(function(d){return !d.del;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:frByC(a,b);}).map(function(d){
+        return [d.date,d.author,d.sky,d.crews.filter(function(r){return !r.del;}).map(function(r){return (r.who||r.trade)+(r.n?' '+r.n:'');}).join(', '),
+          d.work.filter(function(r){return !r.del;}).map(function(r){return r.what;}).join('; '),frDaySumText(frDaySum(R,d.date))];})};
   }
   /* ================= __acad3dV363: the report sent and received (D1, D2, D3, D11) =================
      D1: the report leaves as a file the person sends (the share sheet: Mail, Messages, Files, AirDrop), downloaded where
@@ -91439,7 +91718,7 @@ function bimHomeWhen(k,now){
 }
 /* what is coming up: open tasks due within a week (and those overdue), events within two weeks, by day, overdue first;
    then open tasks with no date. {items:[{kind,id,title,when,late,time}], more, open} */
-function bimHomeAgenda(w,now,max){
+function bimHomeAgenda(w,now,max,field){   /* __acad3dV374e: field, the Field report's open items with a day */
   var out=[],undated=[],open=0,i,t,e,n;
   max=max||6;
   if(!w)return {items:[],more:0,open:0};
@@ -91453,6 +91732,10 @@ function bimHomeAgenda(w,now,max){
     e=w.events[i];if(!e.day)continue;n=bimHomeDaysTo(e.day,now);
     if(n>=0&&n<=14)out.push({kind:'events',id:e.id,title:e.title+(e.where?', '+e.where:''),when:bimHomeWhen(e.day,now),late:false,key:e.day,time:e.time||''});
   }
+  (field||[]).forEach(function(x){
+    n=bimHomeDaysTo(x.due,now);
+    if(n<=7)out.push({kind:'field',id:x.id,title:x.title,when:bimHomeWhen(x.due,now),late:n<0,key:x.due,time:''});
+  });
   out.sort(function(a,b){return a.key===b.key?(a.time<b.time?-1:(a.time>b.time?1:0)):(a.key<b.key?-1:1);});
   out=out.concat(undated);
   return {items:out.slice(0,max),more:Math.max(0,out.length-max),open:open};
@@ -91508,8 +91791,8 @@ function bimHomeNextHtml(c){
   h+=g.items.length?'<ul class="hm-next">'+g.items.map(function(x){
     return '<li class="hm-nx'+(x.late?' hm-late':'')+'">'+
       (x.kind==='tasks'?'<input type="checkbox" data-home="taskdone" data-k="'+bimHomeEsc(x.id)+'" aria-label="Mark done: '+bimHomeEsc(x.title)+'">':'<span class="hm-evdot" aria-hidden="true"></span>')+
-      '<button type="button" class="hm-nxt" data-home="wf" data-k="'+x.kind+'"><span>'+bimHomeEsc(x.title)+'</span>'+
-      '<small>'+(x.kind==='events'?'Event · ':'')+bimHomeEsc(x.when)+(x.time?' '+bimHomeEsc(x.time):'')+'</small></button></li>';
+      '<button type="button" class="hm-nxt" data-home="'+(x.kind==='field'?'field':'wf')+'" data-k="'+(x.kind==='field'?bimHomeEsc(x.id):x.kind)+'"><span>'+bimHomeEsc(x.title)+'</span>'+
+      '<small>'+(x.kind==='events'?'Event · ':x.kind==='field'?'On site · ':'')+bimHomeEsc(x.when)+(x.time?' '+bimHomeEsc(x.time):'')+'</small></button></li>';
   }).join('')+'</ul>'+(g.more?'<button type="button" class="hm-more" data-home="wf" data-k="tasks">'+g.more+' more in Workflow</button>':'')
     :'<p class="hm-none">Nothing due in the next week. Add a task here, or an event in Workflow.</p>';
   h+='<form class="hm-add" data-hmform="task"><input name="title" maxlength="300" placeholder="Add a task" aria-label="A new task">'+
@@ -91621,7 +91904,7 @@ function bimHomePage(cards,active,list){
   bimHomeWire(document.getElementById('acad-start'));
   return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,role:bimRoHome(),projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
     apps:active?bimHomeAppsWith(A3D.crafts):[],ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(w,now):null,
-    agenda:w?bimHomeAgenda(w,now):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
+    agenda:w?bimHomeAgenda(w,now,0,A3D.freport?frDueItems(frData()):null):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
 }
 /* what a press does; s: shell.js's {create, open, hide, active, rebuild}. Returns true when handled. */
 function bimHomeAct(el,s){
@@ -91633,6 +91916,7 @@ function bimHomeAct(el,s){
   if(a==='find'){if(window.openPalette)window.openPalette();else a3dToast('The tool search is still loading; try again in a moment');return true;}
   if(a==='guide'){bimDocsOpen('index.html');return true;}
   if(a==='space'){space();return true;}
+  if(a==='field'){space();bimRoRun('field:items');setTimeout(function(){if(frItem(k))frOpenItem(k);},300);return true;}   /* __acad3dV374e */
   if(a==='wf'){space();setTimeout(function(){bimWfOpen(k);},60);return true;}   /* __acad3dV350a */
   /* __acad3dV349g: the sort, the save, a task ticked off and the timer, in place */
   if(a==='sort'){bimHomeSortSet(k);s.rebuild();return true;}
@@ -92766,6 +93050,10 @@ function bimWfBinderHtml(o){
   add('Time',table(['Day','Time','For'],w.time.map(function(t){return [bimWfDay(t.start),bimWfDur(t.ms),t.note];}),'No time kept yet.')+(ms?'<p>'+E(bimWfDur(ms))+' in all.</p>':''));
   add('Events',table(['Day','Time','Event','Where'],w.events.slice().sort(function(a,b){return (a.day+a.time)<(b.day+b.time)?-1:1;}).map(function(e){return [e.day,e.time,e.title,e.where];}),'No events yet.'));
   add('Notes',w.notes.length?w.notes.map(function(x){return '<h3>'+E(x.title)+'</h3><p class="note">'+E(x.text)+'</p>';}).join(''):'<p class="none">No notes yet.</p>');
+  if(o.field){   /* __acad3dV374e */
+    add('Items on site',table(['No.','Item','Status','Who','Due','Where','Photos'],o.field.items,'No items yet.'));
+    add('Daily reports',table(['Day','By','Sky','People','Work done','Items that day'],o.field.days,'No daily reports yet.'));
+  }
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+E(o.project)+': report binder</title><style>'+
     'body{font:13px/1.5 system-ui,"Segoe UI",sans-serif;color:#1d2126;max-width:900px;margin:30px auto;padding:0 20px}'+
     'h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #1d2126;padding-bottom:3px;margin-top:28px}h3{font-size:13px;margin:12px 0 2px}'+
@@ -92789,7 +93077,7 @@ function bimWfBinderData(project){
     try{rows=d.build()||[];}catch(eS){console.warn('[BIM] Report binder: schedule '+k,eS);rows=[];}
     sch.push({label:d.label,cols:d.cols.map(function(c){return c.label;}),rows:rows.map(function(r){return d.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});})});
   }
-  return {project:project,when:Date.now(),counts:counts,schedules:sch,points:bimWfrPoints(),w:A3D.workflow||bimWfNew()};
+  return {project:project,when:Date.now(),counts:counts,schedules:sch,points:bimWfrPoints(),w:A3D.workflow||bimWfNew(),field:A3D.freport?frBinder(frData()):null};
 }
 function bimWfBinderSave(){
   var stem=bimFileStem()||'project',h=bimWfBinderHtml(bimWfBinderData(stem));
@@ -92932,7 +93220,7 @@ function bimWfAppsTab(){return bimWfAppsHtml(BIM_WF_APPS,bimWfAppOffLive);}
    docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
 
 var A3D_WF={tab:'tasks',tick:0};
-var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['people','Contacts'],['records','Records'],['apps','Apps']];   /* __acad3dV350b Records, V350c Apps, V350d Contacts */
+var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['site','On site'],['timer','Timer'],['events','Calendar'],['people','Contacts'],['records','Records'],['apps','Apps']];   /* __acad3dV350b Records, V350c Apps, V350d Contacts */
 
 function bimWfEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the project's workflow, made on first use */
@@ -92980,10 +93268,24 @@ function bimWfTabHtml(w,tab,now){
       return '<li class="'+(e.day<today?'done':'')+'"><div class="a3d-wf-it"><b>'+bimWfEsc(e.day)+(e.time?' '+e.time:'')+'</b><span>'+bimWfEsc(e.title)+(e.where?', '+bimWfEsc(e.where):'')+'</span>'+
         '<button type="button" class="a3d-wf-x" data-wfdel="events|'+e.id+'" aria-label="Delete the event '+bimWfEsc(e.title)+'">×</button></div></li>';}).join('')+'</ul>'+
       '<p><button type="button" class="a3d-btn" data-wfics>Add to my calendar (.ics)</button></p>':'<p class="a3d-wf-empty">No events yet.</p>';
-  }else if(tab==='records')h=bimWfRecordsTab(w);
+    h+=bimWfDueHtml(w,A3D.freport?frDueItems(frData()):[],today);
+  }else if(tab==='site')h=bimWfSiteHtml(A3D.freport?frData():null,now);
+  else if(tab==='records')h=bimWfRecordsTab(w);
   else if(tab==='apps')h=bimWfAppsTab();
   else if(tab==='people')h=bimWfPeopleHtml(w,bimWfProjectName());
   return h;
+}
+/* __acad3dV374e: what is due by day (tasks, and the Field report's items), under the calendar's events; and the way on site */
+function bimWfDueHtml(w,field,today){
+  var L=w.tasks.filter(function(t){return t.due&&!t.done;}).map(function(t){return [t.due,t.title,'Task'];}).concat(field.map(function(x){return [x.due,x.title,'On site'];}));
+  L.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;});
+  return L.length?'<h4>Due</h4><ul class="a3d-wf-list">'+L.map(function(x){
+    return '<li><div class="a3d-wf-it"><b>'+x[0]+(x[0]<today?', late':'')+'</b><span>'+bimWfEsc(x[1])+'</span><small>'+x[2]+'</small></div></li>';}).join('')+'</ul>':'';
+}
+function bimWfSiteHtml(R,now){
+  return '<p class="a3d-wf-note">Punch items, daily reports and site photos are kept in the Field report, in this project.</p>'+
+    (R?'<p><b>Today:</b> '+bimWfEsc(frDaySumText(frDaySum(R,bimWfDay(now))))+'.</p>':'')+
+    '<p><button type="button" class="a3d-btn a3d-btn-pri" data-wfsite="items">Punch items</button> <button type="button" class="a3d-btn" data-wfsite="day">Daily reports</button></p>';
 }
 function bimWfClock(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+':'+(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60);}
 
@@ -93023,11 +93325,12 @@ function bimWfOpen(tab){
     '<div class="a3d-wf-body"></div>';
   document.body.appendChild(d);
   d.addEventListener('click',function(ev){
-    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder],[data-wfapp]'),w,p,now=Date.now();
+    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder],[data-wfapp],[data-wfsite]'),w,p,now=Date.now();
     if(!b)return;
     if(b.hasAttribute('data-wfclose')){bimWfClose();return;}
     if(b.hasAttribute('data-wftab')){A3D_WF.tab=b.getAttribute('data-wftab');bimWfDraw();return;}
     if(b.hasAttribute('data-wfgo')){A3D_WF.tab=b.getAttribute('data-wfgo');bimWfDraw();return;}
+    if(b.hasAttribute('data-wfsite')){bimWfClose();bimRoRun('field:'+b.getAttribute('data-wfsite'));return;}   /* __acad3dV374e */
     if(b.hasAttribute('data-wfapp')){bimWfAppOpen(b.getAttribute('data-wfapp'));return;}
     if(bimWfRecordsClick(b,bimWfDraw))return;
     w=bimWf();

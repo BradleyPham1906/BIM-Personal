@@ -8,6 +8,8 @@ import { CRAFT_DOCS, bimCraftDocFlush } from './craft-docs.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { A3D_STORE, bimIdbDel, bimIdbGet, bimIdbPut } from '../core/idb-store.js';
 import { bimDocEntry, bimDocName, bimDocsSave } from '../ui/project-tabs.js';
+import { frData, frImageHashes } from '../field/fr-panel.js';
+import { bimBimgLoad, bimBimgUsed } from '../sheets/board-images.js';
 
 
   /* ================= __acad3dV172g: files as the real save =================
@@ -184,9 +186,12 @@ import { bimDocEntry, bimDocName, bimDocsSave } from '../ui/project-tabs.js';
     return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
   function bimFileBytes(type){
-    var json=bimBuildProjectEnvelope();
-    if(type!=='gz')return Promise.resolve(new Blob([json],{type:'application/json'}));
-    return bimGzip(json).then(function(u8){return new Blob([u8],{type:'application/gzip'});});
+    /* __acad3dV374e: after a reload the photos are in the browser's database, not in memory: read first, or the file goes without them */
+    return new Promise(function(ok){bimBimgLoad(frImageHashes(frData()).concat(bimBimgUsed()),ok);}).then(function(){
+      var json=bimBuildProjectEnvelope();
+      if(type!=='gz')return new Blob([json],{type:'application/json'});
+      return bimGzip(json).then(function(u8){return new Blob([u8],{type:'application/gzip'});});
+    });
   }
   function bimFileName(type){return bimFileStem()+(type==='gz'?'.acad3d.json.gz':'.acad3d.json');}
 

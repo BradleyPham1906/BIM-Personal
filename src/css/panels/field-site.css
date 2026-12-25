@@ -1,0 +1,38 @@
+/* ---- V374 part E: the Field report on site (js/engine/field/fr-site.js): three large buttons, the list, and the panel as a whole page on a phone ---- */
+.a3d-frp-go{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.a3d-frp-go>button,.a3d-frp-go>label{min-height:56px;justify-content:center;font-size:14px;font-weight:600;padding:4px 6px;border-radius:6px;text-align:center;line-height:1.2}
+.a3d-frp-file{position:relative}
+.a3d-frp .a3d-frp-file input{position:absolute;inset:0;width:100%;max-width:none;height:100%;opacity:0;cursor:pointer}
+.a3d-frp-file:focus-within,.a3d-frp summary:focus-visible{outline:2px solid #4ea1ff;outline-offset:1px}
+.a3d-frp-list{list-style:none;margin:6px 0;padding:0}
+.a3d-frp-list li{display:flex;gap:6px;align-items:stretch;margin:0 0 6px}
+.a3d-frp-list .a3d-frp-row{flex:1 1 0;min-width:0;text-align:left;background:#2b3037;padding:6px 10px;overflow-wrap:anywhere}
+.a3d-frp-list .a3d-frp-row b{margin-left:6px}
+.a3d-frp-list .a3d-frp-meta{display:block;margin-top:2px}
+.a3d-frp-list em{font-style:normal;font-weight:600;color:#ffb39a}
+.a3d-frp-list .late .a3d-frp-row{box-shadow:inset 3px 0 0 #e0603a}
+.a3d-frp details{margin:8px 0;border-top:1px solid #3a4048}
+.a3d-frp summary{display:flex;align-items:center;min-height:34px;cursor:pointer;color:#c8d0d8;font-weight:600}
+.a3d-frp summary::before{content:"";width:6px;height:6px;margin:0 9px 0 3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.a3d-frp details[open]>summary::before{transform:rotate(45deg)}
+.a3d-frp a{color:#8fbcff}
+.a3d-frp input[type=checkbox]{width:16px;min-height:16px;height:16px;padding:0;vertical-align:middle}
+.a3d-frp .a3d-fop-h{flex-wrap:nowrap}
+.a3d-frp .a3d-fop-h span{flex:1 1 0;min-width:0}
+.a3d-frp .a3d-fop-h b{flex:0 0 auto}
+@media(hover:hover) and (pointer:fine){.a3d-fop-bar .a3d-frp-cam{display:none}}
+@media(pointer:coarse){
+.a3d-frp button,.a3d-frp .a3d-frp-file,.a3d-frp summary{min-height:44px;font-size:14px}
+.a3d-frp input,.a3d-frp select,.a3d-frp textarea{min-height:44px;font-size:16px}
+.a3d-frp input[type=checkbox]{width:24px;height:24px;min-height:24px}
+.a3d-frp-go>button,.a3d-frp-go>label{min-height:64px}
+}
+@media(max-width:759px){
+.a3d-frp:not(.a3d-frp-min){left:0;right:0;top:0;bottom:0;transform:none;width:auto;max-height:none;border:0;border-radius:0;padding:calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));font-size:14px}
+.a3d-frp:not(.a3d-frp-min) .a3d-fop-h span{display:none}
+.a3d-frp.a3d-frp-min{left:8px;right:8px;transform:none;width:auto}
+.a3d-frp .a3d-frp-tabs{flex-wrap:nowrap;overflow-x:auto}
+.a3d-frp .a3d-frp-tabs button{flex:0 0 auto;padding:4px 12px}
+.a3d-frp .a3d-frp-meta{font-size:12px}
+.a3d-frp .a3d-frp-ph,.a3d-frp .a3d-frp-ph img,.a3d-frp .a3d-frp-ph span{width:104px}
+}

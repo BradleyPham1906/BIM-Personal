@@ -176,3 +176,72 @@ test('V374d: the heading reads as a sentence, and an id says who starts it', () 
   assert.equal(h('arch'), 'Start as an architect'); assert.equal(h('civil'), 'Start as a civil engineer'); assert.equal(h('mep'), 'Start as an MEP engineer'); assert.equal(h('site'), 'Start on site');
   assert.deepEqual(list(X.bimRoKind('path:mass')), ['path', 'mass']); assert.deepEqual(list(X.bimRoKind('craft:civil:cmd:pipe')), ['cmd', 'craft:civil:cmd:pipe']);
 });
+
+/* ---- part E: the Field report on site (field/fr-site.js). Times are given in the runner's own zone, as the days are ---- */
+const at = (day, h = 12) => new Date(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8), h).toISOString();
+const H1 = 'h0123456789abcdef';
+const mkItem = (title, day, o = {}) => { const it = X.frItemNew('Ann', at(day)); it.title = title; if (o.due) it.due = o.due; if (o.done) X.frSet(it, 'status', o.how || 'Closed', 'Ann', at(o.done)); if (o.photo) X.frPhoto(it, H1, 10, 10, 'Ann', '', at(o.photo)); return it; };
+const report = (items, days = []) => ({ v: 1, items, days, edits: [] });
+test('V374e frDaySum: one day on site, added up', () => {
+  const d = X.frDayNew('Ann', '2026-12-28', 'F', at('2026-12-28')), r = X.frRowNew('crews', 'Ann'), gone = X.frRowNew('crews', 'Ann'); r.n = 8; gone.n = 5; gone.del = true; d.crews.push(r, gone); X.frPhoto(d, H1, 10, 10, 'Ann', '', at('2026-12-28'));
+  const cut = mkItem('Cut', '2026-12-28'); cut.del = true;
+  const R = report([mkItem('A', '2026-12-28'), mkItem('B', '2026-12-20', { done: '2026-12-28', photo: '2026-12-28' }), mkItem('C', '2026-12-29'), mkItem('D', '2026-12-01', { due: '2026-12-10' }), cut], [d]), b = JSON.stringify(R), s = X.frDaySum(R, '2026-12-28');
+  assert.equal(JSON.stringify(R), b, 'the record was changed');
+  assert.deepEqual([s.opened.length, s.closed.length, s.open, s.late, s.photos, s.reports, s.crew], [1, 1, 2, 1, 2, 1, 8]);
+  assert.equal(X.frDaySumText(s), '1 opened, 1 closed, 2 still open, 1 late, 2 photos');
+});
+test('V374e frDaySum: what was open on that day, not what is open now; due that day is not late', () => {
+  const R = report([mkItem('A', '2026-12-01', { due: '2026-12-10', done: '2026-12-30', how: 'Resolved' })]);
+  assert.deepEqual([X.frDaySum(R, '2026-12-28').open, X.frDaySum(R, '2026-12-28').late], [1, 1]);
+  assert.equal(X.frDaySum(R, '2026-12-10').late, 0); assert.equal(X.frDaySum(R, '2026-12-30').open, 0); assert.equal(X.frDaySum(R, '2026-11-30').open, 0);
+  assert.equal(X.frDaySum(R, '2026-12-30').closed.length, 1, 'Resolved is done');
+});
+test('V374e frSiteLists: late first, then what is due, then the newest', () => {
+  const R = report([mkItem('old', '2026-12-01'), mkItem('soon', '2026-12-02', { due: '2027-01-05' }), mkItem('late', '2026-12-03', { due: '2026-12-10' }), mkItem('new', '2026-12-04'), mkItem('done', '2026-12-01', { done: '2026-12-02' })]), L = X.frSiteLists(R);
+  assert.deepEqual(Array.from(L.open, (x) => x.title), ['late', 'soon', 'new', 'old']); assert.deepEqual(Array.from(L.done, (x) => x.title), ['done']);
+  assert.deepEqual(Array.from(X.frDueItems(R), (x) => x.title), ['late', 'soon']); assert.equal(X.frDueItems(null).length, 0);
+});
+test('V374e: a daily report keeps its deliveries, and one from before has none', () => {
+  const d = X.frDayNew('Ann', '2026-12-28', 'F'); d.deliveries = 'Rebar, 4 t'; const old = X.frDayNew('Ann', '2026-12-27', 'F'); delete old.deliveries;
+  const c = X.frClean(report([], [d, old])); assert.deepEqual(Array.from(c.days, (x) => x.deliveries).sort(), ['', 'Rebar, 4 t']);
+  assert.match(X.frCsv(c, d.id), /Daily report,Deliveries,"Rebar, 4 t"/);
+});
+test('V374e frCsv: the list says who, by when and where', () => {
+  const it = mkItem('Door sticks', '2026-12-20', { due: '2027-01-08' }); it.assignee = 'Joiner'; const L = X.frCsv(report([it]), '').trim().split('\r\n');
+  assert.match(L[0], /Priority,Assigned to,Due,Raised,Raised by,Where,Photos$/); assert.match(L[1], /Normal,Joiner,2027-01-08,2026-12-2\dT[^,]+,Ann,,0$/); assert.equal(L[0].replace(/"[^"]*"/g, 'q').split(',').length, L[1].split(',').length);
+});
+test('V374e frWxUrl: the site\'s day; an old one from the archive; none for tomorrow or no site', () => {
+  const u = X.frWxUrl(39.95258, -75.16522, '2026-12-24', '2026-12-25');
+  assert.match(u, /^https:\/\/api\.open-meteo\.com\/v1\/forecast\?latitude=39\.95&longitude=-75\.17&start_date=2026-12-24&end_date=2026-12-24&/);
+  assert.match(X.frWxUrl(1, 2, '2026-06-01', '2026-12-25'), /^https:\/\/archive-api\./);
+  assert.equal(X.frWxUrl(1, 2, '2026-12-26', '2026-12-25'), null); assert.equal(X.frWxUrl(null, 2, '2026-12-24', '2026-12-25'), null); assert.equal(X.frWxUrl(1, 2, 'x', '2026-12-25'), null);
+});
+const wx = (o = {}) => { const a = (f) => Array.from({ length: 24 }, (_, i) => f(i)); return { utc_offset_seconds: -18000, hourly: Object.assign({ time: a((i) => '2026-12-24T' + String(i).padStart(2, '0') + ':00'), temperature_2m: a((i) => i), weather_code: a((i) => (i < 12 ? 3 : 61)), precipitation: a((i) => (i >= 12 ? 1 : 0)), snowfall: a(() => 0), wind_speed_10m: a((i) => (i === 3 ? 90 : i === 14 ? 32 : 10)), wind_direction_10m: a(() => 315) }, o) }; };
+test('V374e frWxDay: a day gone by, in either unit', () => {
+  const end = Date.parse('2026-12-26T00:00:00Z'), c = X.frWxDay(wx(), end, 'C'), f = X.frWxDay(wx(), end, 'F');
+  assert.deepEqual([c.sky, c.precip, c.wind], ['Rain', '12.0 mm', 'to 32 km/h from the NW'], 'the night\'s gust is not the working day\'s');
+  assert.deepEqual(JSON.parse(JSON.stringify(c.temps)), [{ time: '07:00', t: 7 }, { time: '12:00', t: 12 }, { time: '16:00', t: 16 }]);
+  assert.deepEqual([f.precip, f.wind, f.temps[0].t], ['0.47 in', 'to 20 mph from the NW', 45]);
+});
+test('V374e frWxDay: today has the hours gone by, no more; nothing is nothing', () => {
+  const r = X.frWxDay(wx(), Date.parse('2026-12-24T14:30:00Z'), 'C');
+  assert.equal(r.sky, 'Overcast'); assert.equal(r.precip, 'None'); assert.equal(r.temps.length, 1);
+  assert.equal(X.frWxDay(wx(), Date.parse('2026-12-24T04:00:00Z'), 'C'), null); assert.equal(X.frWxDay({}, 0, 'C'), null); assert.equal(X.frWxDay(null, 0, 'C'), null);
+  assert.equal(X.frWxDay(wx({ snowfall: Array(24).fill(0.5) }), Date.parse('2026-12-26T00:00:00Z'), 'C').precip, '12.0 mm, 12.0 cm of snow');
+});
+test('V374e frWxFill: what a person typed stays, the credit goes with the words', () => {
+  const d = X.frDayNew('Ann', '2026-12-24', 'C'), w = { sky: 'Rain', precip: 'None', wind: 'to 9 km/h', temps: [{ time: '07:00', t: 4 }] }; d.wind = 'Gusty at the crane';
+  assert.equal(X.frWxFill(d, w, 'Ann'), 3); assert.equal(d.sky, 'Rain (Open-Meteo)'); assert.equal(d.wind, 'Gusty at the crane');
+  assert.equal(X.frWxFill(d, Object.assign({}, w, { sky: 'Snow', temps: [{ time: '07:00', t: 1 }] }), 'Ann'), 2, 'its own words are brought up to date'); d.temps = [{ time: '09:00', t: 9 }]; d.sky = 'Hail';
+  assert.equal(X.frWxFill(d, w, 'Ann'), 0); assert.equal(d.temps[0].t, 9);
+});
+test('V374e frDayPrintHtml: the day on paper, a teammate\'s text as text', () => {
+  const d = X.frDayNew('Ann', '2026-12-28', 'F', at('2026-12-28')); d.delays = '<img src=x onerror=1>'; const h = X.frDayPrintHtml(report([mkItem('Door & frame', '2026-12-28', { photo: '2026-12-28' })], [d]), d, 'Tower', { [H1]: 'data:image/jpeg;base64,AA==' });
+  assert.match(h, /&lt;img src=x/); assert.ok(!h.includes('<img src=x')); assert.match(h, /Door &amp; frame/); assert.match(h, /<img src="data:image\/jpeg/); assert.match(h, /Not signed/); assert.ok(!/@page\{size/.test(h), 'the printer\'s own paper');
+});
+test('V374e: a site item with a day is in Coming up, and the binder has the field report', () => {
+  const now = new Date(2026, 11, 14, 9).getTime(), g = X.bimHomeAgenda(X.bimWfNew(), now, 0, [{ id: 'i1', title: 'Door', due: '2026-12-10' }, { id: 'i2', title: 'Far', due: '2027-03-01' }]);
+  assert.deepEqual([g.items.length, g.items[0].kind, g.items[0].late], [1, 'field', true]);
+  const b = X.frBinder(report([mkItem('Door', '2026-12-10')], [X.frDayNew('Ann', '2026-12-10', 'F')])), h = X.bimWfBinderHtml({ project: 'T', when: now, counts: [], schedules: [], points: [], w: X.bimWfNew(), field: b });
+  assert.match(h, /Items on site/); assert.match(h, /Daily reports/); assert.match(h, /1 opened, 0 closed, 1 still open/); assert.equal(X.frBinder(null), null);
+});

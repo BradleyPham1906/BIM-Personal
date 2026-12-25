@@ -106,6 +106,7 @@ const png = await pa.evaluate(() => { const c = document.createElement('canvas')
 await pa.evaluate(() => { window.__inp = document.querySelector('#a3d-frp [data-frphoto="item"]'); });
 await pa.fill(S('[data-frcomment]'), 'Half written');
 await pa.selectOption(S('[data-fri="kind"]'), 'Inspection');
+await pa.waitForFunction(() => !window.__inp.isConnected, null, { timeout: 2000 }).catch(() => {});   // V374e: the redraw waits for the next field's focus, some 30 ms
 ck(!(await pa.evaluate(() => window.__inp.isConnected)) && await pa.inputValue(S('[data-frcomment]')) === 'Half written', 'a redraw keeps a comment not yet added (the old photo input is out of the page now)');
 await pa.fill(S('[data-frcomment]'), '');
 await pa.evaluate((b64) => { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);

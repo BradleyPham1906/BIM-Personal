@@ -154,7 +154,9 @@ elsewhere, and an old one stays as it was. Lengths, lots, areas and dimensions f
 and the upstream checks on main run them with `LANGUAGE=en_GB`; set it when running one by hand.
 2026-12-25: V374 part D complete, a start by role. "What do you do?" is asked once, in the row above the drawing, and moves nothing; eight roles, each a workspace
 and up to six tools that start in an empty project, on Home until changed (`ui/roles.js` the table, `ui/roles-run.js` the rest). It hides no tool.
-Part E, on site, is next: the Field report (V363) already holds punch items with photos and the daily report, so E builds on it, once the owner agrees.
+2026-12-25: V374 part E complete, on site, and the phase with it. The Field report (V363) opens on three large buttons, Punch item, Daily report and Photo, then what is
+open, late ones first (`field/fr-site.js`). A photo, the words and a place on an empty plan take five taps on a phone with no network. A day is added up, prints, and asks
+Open-Meteo for its weather when pressed. A project file saved after a reload now holds the report's photos (`io/file-save.js`); before, they were left out.
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open

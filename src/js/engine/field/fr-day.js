@@ -10,6 +10,7 @@ import {
 import {
   A3D_FR, frChange, frData, frDayRec, frItem, frMe, frPanelRender, frSelect, frThumb, frWhen
 } from './fr-panel.js';
+import { frCamHtml, frDaySum, frDaySumText, frDayTopHtml } from './fr-site.js';
 
   /* ================= __acad3dV363: the daily report (D9) =================
      docs/research/research-field-report/practice.md 4.2: the short core five independent sources share: the date and
@@ -28,13 +29,13 @@ import {
   }
   function frDaysHtml(){
     var D=frData().days.filter(function(d){return !d.del;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:frByC(a,b);}),
-      h='<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="newday">New daily report</button></div>';
-    if(!D.length)return h+'<div class="a3d-fop-note">No daily report yet. A new one starts with today\'s date and your name.</div>';
+      h='<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="newday">Today\'s daily report</button></div>';
+    if(!D.length)return h+'<div class="a3d-fop-note">No daily report yet. It starts with today\'s date and your name; for another day, change its date.</div>';
     h+='<ol class="a3d-fop-list a3d-frp-items">';
     D.forEach(function(d){
       var live=function(k){return d[k].filter(function(r){return !r.del;}).length;};
       h+='<li><b>'+bimEsc(d.date)+'</b> '+bimEsc(d.author||'')+' <span class="a3d-frp-meta">'+(d.sign?'signed '+frWhen(d.sign.at):'not signed')+
-        ', '+live('crews')+' crews, '+live('work')+' work entries, '+d.photos.length+' photos</span><button type="button" data-fropenday="'+d.id+'">Open</button></li>';
+        ', '+live('crews')+' crews, '+live('work')+' work entries; '+frDaySumText(frDaySum(frData(),d.date))+'</span><button type="button" data-fropenday="'+d.id+'">Open</button></li>';
     });
     return h+'</ol>';
   }
@@ -58,7 +59,7 @@ import {
   }
   function frDayHtml(d){
     var me=frMe(),h='<div class="a3d-fop-bar"><button type="button" data-fract="backday">Back to the list</button><b>'+bimEsc(d.date)+'</b>'+
-      '<button type="button" data-fract="csv">Export for the agency (CSV)</button><button type="button" data-fract="delday">Delete</button></div>'+
+      '<button type="button" data-fract="csv">Export for the agency (CSV)</button><button type="button" data-fract="printday">Print</button><button type="button" data-fract="delday">Delete</button></div>'+frDayTopHtml(d)+
       '<div class="a3d-frp-grid"><label>Date<input type="date" data-frd="date" value="'+bimEsc(d.date)+'"></label>'+
       '<label>Author<input data-frd="author" value="'+bimEsc(d.author)+'" maxlength="80"></label>'+
       '<label>Sky<input data-frd="sky" value="'+bimEsc(d.sky)+'" maxlength="80" list="a3d-frp-sky"></label>'+
@@ -70,11 +71,11 @@ import {
         return '<span class="a3d-frp-chip">'+bimEsc(t.time)+' '+t.t+'&deg;'+d.tu+'<button type="button" data-fract="deltemp:'+i+'" aria-label="Remove '+bimEsc(t.time)+'">Remove</button></span>';}).join('')+
       '<input type="time" data-frtt="'+d.id+'" aria-label="Time"><input data-frtv="'+d.id+'" inputmode="decimal" style="width:60px" aria-label="Temperature"><button type="button" data-fract="addtemp">Add</button></div>';
     ['crews','equip','work'].forEach(function(k){h+=frRowsHtml(d,k);});
-    [['delays','Delays'],['safety','Safety'],['visitors','Visitors'],['inspections','Inspections']].forEach(function(f){
-      h+='<label class="a3d-frp-wide">'+f[1]+'<textarea data-frd="'+f[0]+'" rows="2" maxlength="2000">'+bimEsc(d[f[0]])+'</textarea></label>';
+    [['deliveries','Deliveries'],['delays','Delays'],['safety','Safety'],['visitors','Visitors'],['inspections','Inspections']].forEach(function(f){
+      h+='<label class="a3d-frp-wide">'+f[1]+'<textarea data-frd="'+f[0]+'" rows="2" maxlength="2000">'+bimEsc(d[f[0]]||'')+'</textarea></label>';
     });
     h+='<div class="a3d-pfm-sec">Photos</div><div class="a3d-frp-photos">'+d.photos.map(frThumb).join('')+'</div>'+
-      '<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="day" data-frid="'+d.id+'"></label>'+
+      frCamHtml('day',d.id,'Take a photo')+'<label class="a3d-frp-file">Add photos<input type="file" accept="image/*" multiple data-frphoto="day" data-frid="'+d.id+'"></label>'+
       '<div class="a3d-pfm-sec">Signature</div>'+(d.sign?'<div class="a3d-fop-bar">Signed by <b>'+bimEsc(d.sign.name)+'</b> '+frWhen(d.sign.at)+
         '<button type="button" data-fract="unsign">Take the signature back</button></div>':
         '<div class="a3d-fop-bar"><button type="button" class="pri" data-fract="sign"'+(me?'':' disabled')+'>Sign as '+bimEsc(me||'(type your name above)')+'</button></div>');
@@ -84,7 +85,11 @@ import {
   /* the daily report's buttons; false when the action is not one of them */
   function frDayAct(a,panel){
     var d=A3D_FR.day?frDayRec(A3D_FR.day):null,me=frMe(),p,i,tt,tv,n;
-    if(a==='newday'){var nd=frChange(function(R){var x=frDayNew(me,frToday(),frTempUnit());R.days.push(x);return x;});A3D_FR.day=nd.id;frPanelRender();return true;}
+    if(a==='newday'){   /* one a day for each person: today's opens again */
+      A3D_FR.view='day';
+      var td=frData().days.filter(function(x){return !x.del&&x.date===frToday()&&(x.author===me||x.by===me);})[0];
+      if(td){A3D_FR.day=td.id;frPanelRender();return true;}
+      var nd=frChange(function(R){var x=frDayNew(me,frToday(),frTempUnit());R.days.push(x);return x;});A3D_FR.day=nd.id;frPanelRender();return true;}
     if(a==='backday'){A3D_FR.day=null;frPanelRender();return true;}
     if(!d)return a==='csv'||a==='delday'||a==='sign'||a==='unsign'||a==='addtemp'||/^(deltemp|addrow|delrow):/.test(a);
     if(a==='delday'){frChange(function(){frSet(d,'del',true,me);});A3D_FR.day=null;frPanelRender();a3dToast('Daily report deleted (Undo brings it back)');return true;}
@@ -115,7 +120,7 @@ import {
       if(k==='date'&&!/^\d{4}-\d\d-\d\d$/.test(v)){a3dToast('Pick a date');frPanelRender();return true;}
       if(k==='tu'&&v!=='F'&&v!=='C')return true;
       if(FR_DAY_F.indexOf(k)<0||k==='temps'||k==='sign'||k==='del')return true;
-      v=String(v).slice(0,k==='delays'||k==='safety'||k==='visitors'||k==='inspections'?2000:80);
+      v=String(v).slice(0,k==='delays'||k==='safety'||k==='visitors'||k==='inspections'||k==='deliveries'?2000:80);
       if(!frSame(d[k],v))frChange(function(){frSet(d,k,v,me);});
       return true;
     }

@@ -7,6 +7,8 @@ import { bimFileStem } from '../io/project-file.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
 import { BIM_XSET, bimXsetMake, bimXsetOff } from '../io/export-set.js';
 import { saveSoon } from '../core/objects-save.js';
+import { frData } from '../field/fr-panel.js';
+import { frBinder } from '../field/fr-site.js';
 import { SCHEDULE_DEFS, bimFmtScheduleValue } from '../structure/analysis-properties.js';
 import { bimWfDay, bimWfDur, bimWfIssueAdd, bimWfIssueZip, bimWfNew, bimWfPoints } from './wf-store.js';
 
@@ -66,6 +68,10 @@ function bimWfBinderHtml(o){
   add('Time',table(['Day','Time','For'],w.time.map(function(t){return [bimWfDay(t.start),bimWfDur(t.ms),t.note];}),'No time kept yet.')+(ms?'<p>'+E(bimWfDur(ms))+' in all.</p>':''));
   add('Events',table(['Day','Time','Event','Where'],w.events.slice().sort(function(a,b){return (a.day+a.time)<(b.day+b.time)?-1:1;}).map(function(e){return [e.day,e.time,e.title,e.where];}),'No events yet.'));
   add('Notes',w.notes.length?w.notes.map(function(x){return '<h3>'+E(x.title)+'</h3><p class="note">'+E(x.text)+'</p>';}).join(''):'<p class="none">No notes yet.</p>');
+  if(o.field){   /* __acad3dV374e */
+    add('Items on site',table(['No.','Item','Status','Who','Due','Where','Photos'],o.field.items,'No items yet.'));
+    add('Daily reports',table(['Day','By','Sky','People','Work done','Items that day'],o.field.days,'No daily reports yet.'));
+  }
   return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>'+E(o.project)+': report binder</title><style>'+
     'body{font:13px/1.5 system-ui,"Segoe UI",sans-serif;color:#1d2126;max-width:900px;margin:30px auto;padding:0 20px}'+
     'h1{font-size:22px;margin:0}h2{font-size:16px;border-bottom:2px solid #1d2126;padding-bottom:3px;margin-top:28px}h3{font-size:13px;margin:12px 0 2px}'+
@@ -89,7 +95,7 @@ function bimWfBinderData(project){
     try{rows=d.build()||[];}catch(eS){console.warn('[BIM] Report binder: schedule '+k,eS);rows=[];}
     sch.push({label:d.label,cols:d.cols.map(function(c){return c.label;}),rows:rows.map(function(r){return d.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});})});
   }
-  return {project:project,when:Date.now(),counts:counts,schedules:sch,points:bimWfrPoints(),w:A3D.workflow||bimWfNew()};
+  return {project:project,when:Date.now(),counts:counts,schedules:sch,points:bimWfrPoints(),w:A3D.workflow||bimWfNew(),field:A3D.freport?frBinder(frData()):null};
 }
 function bimWfBinderSave(){
   var stem=bimFileStem()||'project',h=bimWfBinderHtml(bimWfBinderData(stem));
