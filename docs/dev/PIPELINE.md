@@ -158,6 +158,10 @@ and up to six tools that start in an empty project, on Home until changed (`ui/r
 open, late ones first (`field/fr-site.js`). A photo, the words and a place on an empty plan take five taps on a phone with no network. A day is added up, prints, and asks
 Open-Meteo for its weather when pressed. A project file saved after a reload now holds the report's photos (`io/file-save.js`); before, they were left out.
 
+2026-12-25: V375 specified, from the lot to the money, waiting for the owner's D1 to D8 (`docs/research/research-lot-to-money.md`, `docs/work-orders/v375/`). Three parts,
+each merged on its own: a Philadelphia lot's limits from the City's February 2026 guide, a first mass that uses them, and costs that follow the design with a yield on the
+path. No app code changed.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

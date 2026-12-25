@@ -1,0 +1,4 @@
+lots 120
+streets a lot: [(0, 1), (1, 96), (2, 21), (3, 2)]
+the first side faces a street: 37 of 120
+four sides exactly: 91
