@@ -84,3 +84,17 @@ function bimLfDepth(ring,i){
   if(!d)return null;
   return ring.reduce(function(m,p){return Math.max(m,Math.abs(x*(p[1]-a[1])-y*(p[0]-a[0]))/d);},0);
 }
+
+function bimZdOverlays(rows){
+  var seen=Object.create(null),main=[],other=[];
+  function text(s,n){return String(s||'').replace(/\s+/g,' ').trim().slice(0,n);}
+  (rows||[]).forEach(function(r){
+    if(!r)return;
+    var name=text(r.overlay_name,160),link=text(r.code_section_link,400);
+    if(!name||seen[name])return;
+    seen[name]=true;
+    var minor=/^\/NIS|child care|\bsigns?\b|signage|marijuana|animal|parking|loading/i.test(name);
+    (minor?other:main).push({name:name,section:text(r.code_section,40),link:/^https:\/\//.test(link)?link:'',minor:minor});
+  });
+  return main.concat(other);
+}

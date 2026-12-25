@@ -49,7 +49,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - **It must:** give how deep the lot is, square to a side. SPEC 4 WO-05. **File:** `map/zoning-districts.js`. **Budget:** 7 lines.
 - **Distinguishing case:** a ring that runs the other way has the same depth.
 
-## [ ] WO-06 [ChatGPT] `bimZdOverlays(rows)`
+## [x] WO-06 [ChatGPT] `bimZdOverlays(rows)`
 
 - **It must:** list the overlays a service answered with. SPEC 4 WO-06 in full. **File:** `map/zoning-districts.js`. **Budget:** 14 lines.
 - **Distinguishing case:** a `javascript:` or `http:` address is not a link. "Design District" is not about signs.
