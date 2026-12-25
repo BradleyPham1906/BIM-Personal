@@ -267,7 +267,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `history/options.js`, `bimOpRows`: after `cover`, the rows `['cost','Total cost','$','']`, `['noi','Income after running costs','$ a year','']`, `['yield','Yield on cost','%','']`. A value of 0 or less is no value, except for `noi` and `yield`: a loss is shown.
 - `sheets/design-options.js`: `bimOcFacts` gives `cost` (only when nothing is missing), `noi` and `yield` (in per cent) from `bimPfmWork()` when there is a GFA, else null. `bimOcVal`: two decimals for `yield`. `bimOcCards`: these three rows only when `open`, the comparison on screen: the report shows no prices.
 
-## [ ] C-9 [ChatGPT] Close part C and the phase
+## [x] C-9 [ChatGPT] Close part C and the phase
 
 - `git apply docs/work-orders/v375/files/old-checks-c.patch`: a rate typed in a project in feet is now a price a square foot.
 - `npm run modules`, the build, `npm run -s check && npm test` (1307 pass); with a browser, the whole of `node tests/e2e/bim_phase375_lot_to_money_check.mjs`, `node tests/e2e/bim_phase214_proforma_check.mjs`, `node tests/e2e/bim_phase369_options_check.mjs`.

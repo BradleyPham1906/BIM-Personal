@@ -17860,6 +17860,7 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 ## Phase 375 (V375) - From the lot to the money (2026-12-25)
 
 - Philadelphia lots use district limits, a selectable street front and links to overlay rules.
-- The first mass fits the buildable plate and the applicable limits. V371 still counts one home too few at an exact area boundary.
+- The first mass fits the buildable plate and the applicable limits. The cut and the area measurement group each
+  edge's cross product before summing, so the V371 lot keeps all 96 homes at six storeys and 112 at seven.
 - The path and Pro forma share prices and live yield. Financial rows stay off the printed options comparison.
-- See the checks and open tasks in `docs/work-orders/v375/TASKS.md`.
+- See the checks in `docs/work-orders/v375/TASKS.md`.
