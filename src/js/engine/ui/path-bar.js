@@ -6,6 +6,7 @@ import {
   bimOpDelete, bimOpList, bimOpName, bimOpNew, bimOpOpen, bimOpRename
 } from '../history/options-run.js';
 import { openPropertyDlg } from '../site/property.js';
+import { bimPfmOpen, bimPfmWork } from '../bim/proforma-panel.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
@@ -16,6 +17,7 @@ import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mas
 import { bimBldValid } from '../bim/bim-model.js';
 import { bimSltFrom } from '../map/site-lots-run.js';
 import { A3D_STU, bimStuNoZone } from '../map/site-setup.js';
+import { bimDcChip, bimDcHtml, bimDcLive, bimDcSet, bimDcUseLast } from '../bim/deal-card.js';
 import { bimShellSetTab } from './tool-palette.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimUsageTarget } from '../bim/usages-live-areas.js';

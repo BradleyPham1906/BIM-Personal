@@ -1,3 +1,16 @@
+import { A3D } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
+import { pushUndo } from '../drawing/plan-mode-sketch.js';
+import {
+  bimPfmClean, bimPfmData, bimPfmMoney, bimPfmRateOut, bimPfmRender, bimPfmWork
+} from './proforma-panel.js';
+import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnFeet } from '../properties/units-project.js';
+import { bimSaToday } from '../site-analysis/workspace.js';
+import { bimDlRate, bimDlRead, bimDlWrite } from './deal.js';
+import { saveSoon } from '../core/objects-save.js';
+import { bimUsageSummary } from './usages-live-areas.js';
+
 /* __acad3dV375: yield on cost, backed by the project pro forma. */
 
 function bimDcRows(){
@@ -114,3 +127,4 @@ function bimDcUseLast(){
   if(changed)bimDcCommit(P);
   return changed;
 }
+export { bimDcChip, bimDcHtml, bimDcLive, bimDcSet, bimDcUseLast };

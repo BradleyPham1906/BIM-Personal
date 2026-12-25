@@ -17856,3 +17856,10 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - Fixed: a tap on a button straight from a typed field did nothing, for the field's change drew the panel again between the press and the click. The
   panel waits for the click, and the field gone to next keeps the caret.
 - 60 drawn photos of 2048 by 1536 make a project file of 61 MB. V363's own suite passes, 59 of 59. No real phone, no full regression (Rule 1).
+
+## Phase 375 (V375) - From the lot to the money (2026-12-25)
+
+- Philadelphia lots use district limits, a selectable street front and links to overlay rules.
+- The first mass fits the buildable plate and the applicable limits. V371 still counts one home too few at an exact area boundary.
+- The path and Pro forma share prices and live yield. Financial rows stay off the printed options comparison.
+- See the checks and open tasks in `docs/work-orders/v375/TASKS.md`.

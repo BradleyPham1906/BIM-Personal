@@ -59,7 +59,8 @@ ck(/\$[\d,]+/.test(await page.evaluate(() => document.querySelector('[data-pfmno
 // 3. typed in the panel: a field change is kept
 await page.fill('#a3d-pfm [data-pfm="lines.0.rate"]', '$40');
 await page.press('#a3d-pfm [data-pfm="lines.0.rate"]', 'Tab');
-ck((await P('data')).lines[0].rate === 40, 'a rate typed as $40 is kept as 40');
+const byFt = await page.evaluate(() => /ft\u00b2/.test(document.querySelector('#a3d-pfm').textContent));   /* V375: typed by the project's unit, kept a square metre */
+ck(Math.abs((await P('data')).lines[0].rate - (byFt ? 40 / 0.09290304 : 40)) < 1e-6, 'a rate typed as $40 is kept as $40 a ' + (byFt ? 'ft2' : 'm2'));
 
 // 4. undo, and the model's area drives it
 await page.evaluate(() => window.__a3dRunCmd('undo'));

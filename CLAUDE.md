@@ -144,6 +144,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/editing/              selection, push/pull, offset/align/trim, precision, modify toolbox
     src/js/engine/gizmo/                transform gizmo and its handles
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
+                                        costs, income and yield on cost (V375, deal.js, deal-card.js)
     src/js/engine/civil/                the Civil mode: CivilCraft's browser edition in a frame, LandXML both ways (V337)
     src/js/engine/cad/                  the CAD mode: CadCraft's browser edition in a frame, DXF both ways (V338)
     src/js/engine/parts/                the Parts mode: PartCraft's browser edition in a frame, STL both ways (V339)
@@ -161,12 +162,14 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/assets/               library, families, blocks, templates, drag-in
     src/js/engine/io/                   project file (with the sister apps' work, V345); open any file, routed to the app that reads it (V347a); one export set, each file by the app that owns it (V347c); import DXF/IFC/OBJ/STL/SketchUp; DXF export
     src/js/engine/map/                  map tiles, open-data layers, CityJSON, LOD solids and roofs; the lot an address is in (V370, site-lots.js, site-lots-run.js); the site set up by itself (V373, site-setup.js)
+                                        Philadelphia lot rules (V375, zoning-table.js, zoning-districts.js, site-lots-rules.js)
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks
     src/js/engine/site/                 property, alignment/profile, sun position, shadows
     src/js/engine/field/                field reports: items pinned to the model, the daily report, the structure on site, sent and received as BCF (V363); the page people on site start from, a day added up, its weather and its print (V374, fr-site.js)
     src/js/engine/site-analysis/        Analyze workspace, site boards (climate, access, land use, zoning), sun path
     src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel; a mass by its storeys (V371, mass-numbers.js, mass-numbers-run.js)
+                                        first footprint and storey limits (V375, first-mass.js)
     src/js/engine/simulation/           traffic network, demand, signals, sim, walkers, UI
     src/js/engine/ladybug/              Pyodide runtime, weather sources, analyses, figures, panel, Python adapter
     src/js/engine/analysis/             Analyze tab, result layers, simulation glue

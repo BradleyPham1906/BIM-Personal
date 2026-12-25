@@ -2,9 +2,12 @@ import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimPfmCost, bimPfmLine, bimPfmMetrics, bimPfmTotals } from './proforma.js';
+import { bimUnAreaOr, bimUnFeet } from '../properties/units-project.js';
+import { bimPfmLine, bimPfmMetrics, bimPfmTotals } from './proforma.js';
+import { bimDlCosts, bimDlDeal, bimDlRate } from './deal.js';
 import { A3D_REV, saveSoon } from '../core/objects-save.js';
 import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
+import { bimDvFacts } from '../sheets/design-views.js';
 
   /* ================= __acad3dV214: the Pro forma panel (WO-05) =================
      docs/work-orders/v214/SPEC.md. Program, Pro forma: income lines (each a usage's measured area, NSA or GFA, from
@@ -180,4 +183,7 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
       bimPfmSet(k,bimPfmRateIn(k,v));
     });
   }
-export { bimPfmAdd, bimPfmClean, bimPfmClose, bimPfmData, bimPfmOpen, bimPfmSet, bimPfmTick, bimPfmWork };
+export {
+  bimPfmAdd, bimPfmClean, bimPfmClose, bimPfmData, bimPfmMoney, bimPfmOpen, bimPfmRateOut, bimPfmRender,
+  bimPfmSet, bimPfmTick, bimPfmWork
+};

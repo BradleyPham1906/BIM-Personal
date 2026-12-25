@@ -70,3 +70,4 @@ function bimDlWrite(P,k,v,use){
   }
   return p;
 }
+export { bimDlCosts, bimDlDeal, bimDlRate, bimDlRead, bimDlWrite };

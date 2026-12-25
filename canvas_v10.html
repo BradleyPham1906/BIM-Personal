@@ -2358,6 +2358,22 @@ body.light-theme #a3d-pacard .over td{color:#a34a00}
 #a3d-lots a{color:#7db7ff}
 body.light-theme #a3d-lots a{color:#0b5cad}
 body.light-theme #a3d-lots li span{color:#5a6067}
+
+/* ---- V375: the Yield card (js/engine/bim/deal-card.js) ---- */
+.a3d-dc>b{display:block;color:#fff;font-size:13px}
+.a3d-dc label{display:flex;align-items:center;gap:8px;margin-top:6px}
+.a3d-dc label>span{flex:1 1 150px}
+.a3d-dc input,.a3d-dc select{flex:0 1 96px;min-width:0;height:28px;box-sizing:border-box;padding:0 6px;border:1px solid #4a515a;border-radius:4px;background:#181b1f;color:#fff;font:inherit}
+.a3d-dc input{text-align:right;font-variant-numeric:tabular-nums}
+.a3d-dc [data-dcres]{margin-top:10px;padding-top:8px;border-top:1px solid #3a4048}
+#a3d-pacard .a3d-dc [data-dcres] td{text-align:right}
+#a3d-pacard .a3d-dc p{margin-top:6px}
+.a3d-dc small{display:block;margin-top:8px;color:#9aa0a6;font-size:11px}
+body.light-theme .a3d-dc>b{color:#17191c}
+body.light-theme .a3d-dc input,body.light-theme .a3d-dc select{background:#fff;color:#17191c;border-color:#b4bac1}
+body.light-theme .a3d-dc [data-dcres]{border-color:#d6d9de}
+body.light-theme .a3d-dc small{color:#5a6067}
+@media (max-width:759px){.a3d-dc input,.a3d-dc select{height:44px;font-size:16px}.a3d-dc .a3d-btn{min-height:44px}}
 /* ---- V370: the lot offered for an address (js/engine/map/site-lots-run.js): over the plan's lower edge, so the lots stay in view ---- */
 #a3d-lots{position:fixed;z-index:9600;right:24px;bottom:56px;width:min(340px,calc(100vw - 16px));max-height:46vh;overflow:auto;box-sizing:border-box;padding:12px 14px;border:1px solid #3a4048;border-radius:8px;background:#23272c;color:#d5d7da;box-shadow:0 10px 30px rgba(0,0,0,.45);font:12px/1.45 "Segoe UI",Inter,system-ui,sans-serif}
 #a3d-lots b{display:block;color:#fff;font-size:13px}
@@ -12150,10 +12166,11 @@ function bimOpNext(names){
 /* WO-03: the options' numbers in rows, one value an option */
 function bimOpRows(list){
   return [['gfa','Gross floor area','m\u00b2','gfaMax'],['far','Floor area ratio','','farMax'],['units','Homes','','unitsMax'],['storeys','Storeys','',''],
-    ['height','Height','m','heightMax'],['cover','Site coverage','%','coverMax'],['solar','Sun on roofs','MWh a year','']].map(function(q){
+    ['height','Height','m','heightMax'],['cover','Site coverage','%','coverMax'],
+    ['cost','Total cost','$',''],['noi','Income after running costs','$ a year',''],['yield','Yield on cost','%',''],['solar','Sun on roofs','MWh a year','']].map(function(q){
     var max=null,V=list.map(function(o){
       var f=o.f||{},v=f[q[0]],m=q[3]?f[q[3]]:null;
-      v=typeof v==='number'&&isFinite(v)&&v>0?v:null;
+      v=typeof v==='number'&&isFinite(v)&&(v>0||q[0]==='noi'||q[0]==='yield')?v:null;
       m=typeof m==='number'&&isFinite(m)&&m>0?m:null;
       if(max===null)max=m;
       return {v:v,over:v!==null&&m!==null&&v>m*(1+1e-6),old:q[0]==='solar'&&!!f.solarOld};
@@ -17199,6 +17216,7 @@ function bimIsoWindows(p, windows, segs, samples) {
      again whenever the model's areas change. Every rate is the owner's: none is shipped as market data. USD; unlevered
      and stabilised, no financing or tax: a calculator, not a valuation. Saved with the project (A3D.proforma), each
      change one undo. */
+  var BIM_PFM_BASES={sum:'a sum',lot:'by lot area',gba:'by gross area (GBA)',gfa:'by GFA',nsa:'by net area (NSA)',home:'by home',pct:'% of the building work'};
   var A3D_PFM={open:false,wired:false};
   function bimPfmNum(v,lo,hi){var x=+v;return typeof v!=='boolean'&&v!==''&&v!==null&&isFinite(x)&&x>=lo&&x<=hi?x:null;}
   /* the stored pro forma, as saved, kept only where its shape is right */
@@ -17208,12 +17226,20 @@ function bimIsoWindows(p, windows, segs, samples) {
     if(Array.isArray(p.lines))for(i=0;i<p.lines.length&&out.lines.length<100;i++){
       l=p.lines[i];if(!l||typeof l!=='object')continue;
       out.lines.push({name:typeof l.name==='string'?l.name.slice(0,80):'',usage:typeof l.usage==='string'?l.usage.slice(0,60):'',
-        basis:l.basis==='GFA'?'GFA':'NSA',qty:bimPfmNum(l.qty,0,1e9),rate:bimPfmNum(l.rate,-1e9,1e9),periods:bimPfmNum(l.periods,0,366),vacancy:bimPfmNum(l.vacancy,0,0.99)});
+        basis:l.basis==='HOME'?'HOME':l.basis==='GFA'?'GFA':'NSA',qty:bimPfmNum(l.qty,0,1e9),rate:bimPfmNum(l.rate,-1e9,1e9),periods:bimPfmNum(l.periods,0,366),vacancy:bimPfmNum(l.vacancy,0,0.99)});
+      if(l.id==='rent')out.lines[out.lines.length-1].id=l.id;
     }
     if(Array.isArray(p.costs))for(i=0;i<p.costs.length&&out.costs.length<100;i++){
       c=p.costs[i];if(!c||typeof c!=='object')continue;
-      out.costs.push({name:typeof c.name==='string'?c.name.slice(0,80):'',amount:bimPfmNum(c.amount,-1e12,1e12)});
+      var row={name:typeof c.name==='string'?c.name.slice(0,80):''};
+      if(typeof c.basis==='string'&&Object.prototype.hasOwnProperty.call(BIM_PFM_BASES,c.basis)){
+        row.kind=c.kind==='land'||c.kind==='soft'?c.kind:'hard';
+        row.basis=c.basis;row.rate=bimPfmNum(c.rate,-1e12,1e12);
+        if(['land','build','soft'].indexOf(c.id)>=0)row.id=c.id;
+      }else row.amount=bimPfmNum(c.amount,-1e12,1e12);
+      out.costs.push(row);
     }
+    if(bimPfmNum(p.opexPct,0,99)!=null)out.opexPct=+p.opexPct;
     out.opex=bimPfmNum(p.opex,0,1e12);out.cap=bimPfmNum(p.cap,0,1);
     return out;
   }
@@ -17222,20 +17248,50 @@ function bimIsoWindows(p, windows, segs, samples) {
   function bimPfmQty(l,S){
     var i;
     if(!l.usage)return l.qty;
-    for(i=0;i<S.rows.length;i++)if(S.rows[i].usage===l.usage)return l.basis==='GFA'?S.rows[i].GFA:S.rows[i].NSA;
+    for(i=0;i<S.rows.length;i++)if(S.rows[i].usage===l.usage){
+      var r=S.rows[i];
+      return l.basis==='HOME'?(r.values&&r.values.units||0):l.basis==='GFA'?r.GFA:r.NSA;
+    }
     return 0;
   }
   /* everything the panel shows, worked out now */
   function bimPfmWork(){
-    var P=bimPfmData(),S,lines,T,cost,M;
+    var P=bimPfmData(),S,lines,T,M,F,C,missing=[],D;
     try{S=bimUsageSummary(null);}catch(eU){console.warn('[BIM] Pro forma: the usages could not be measured',eU);S={rows:[]};}
     lines=P.lines.map(function(l){return {name:l.name,qty:bimPfmQty(l,S),rate:l.rate,periods:l.periods,vacancy:l.vacancy};});
-    T=bimPfmTotals(lines,P.opex);cost=bimPfmCost(P.costs);M=bimPfmMetrics(T.noi,cost,P.cap);
-    return {lines:lines.map(bimPfmLine).map(function(r,i){r.qty=lines[i].qty;return r;}),totals:T,cost:cost,metrics:M};
+    F=bimDvFacts();
+    C=bimDlCosts(P.costs,{lot:F.site,gba:F.gba,gfa:F.gfa,nsa:F.nsa,homes:F.units});
+    P.costs.forEach(function(c,i){
+      if(c.basis&&C.rows[i].amount==null)missing.push(c.name||BIM_PFM_BASES[c.basis]);
+    });
+    if(P.costs.some(function(c){return c.basis;})&&!P.costs.some(function(c){
+      return !c.basis?c.amount!=null:c.kind==='hard'&&c.basis!=='pct';
+    }))missing.push('Building');
+    T=bimPfmTotals(lines,P.opex);
+    D=bimDlDeal({income:lines.some(function(l){return l.rate!=null&&l.qty>0;})?T.effective:null,
+      opex:T.opex,opexPct:P.opexPct,cost:C.total,cap:P.cap,missing:missing});
+    T.opex+=T.effective*(P.opexPct||0)/100;T.noi=T.effective-T.opex;
+    M=bimPfmMetrics(T.noi,C.total,P.cap);
+    if(missing.length)M.yieldOnCost=M.profit=M.marginOnCost=null;
+    return {lines:lines.map(bimPfmLine).map(function(r,i){r.qty=lines[i].qty;return r;}),totals:T,cost:C.total,
+      costs:C.rows,missing:missing,deal:D,metrics:M};
   }
   function bimPfmMoney(v){if(v===null||!isFinite(v))return 'Not available';var s=Math.round(Math.abs(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return (v<0?'-':'')+'$'+s;}
   function bimPfmPct(v){return v===null||!isFinite(v)?'Not available':(v*100).toFixed(2)+'%';}
   function bimPfmIn(k,v,w,ph){return '<input data-pfm="'+k+'" value="'+(v===null||v===undefined?'':bimEsc(String(v)))+'"'+(ph?' placeholder="'+ph+'"':'')+' style="width:'+(w||70)+'px" inputmode="decimal">';}
+  function bimPfmRateOut(v,basis){
+    var r=bimDlRate(v,basis,'m2',bimUnFeet()?'ft2':'m2');
+    return r==null?null:+r.toFixed(4);
+  }
+  function bimPfmRateIn(path,v){
+    var m=/^(lines|costs)\.(\d+)\.rate$/.exec(path),l=m&&bimPfmData()[m[1]][+m[2]];
+    return !l||(m[1]==='lines'&&!l.usage)?v:bimDlRate(v,l.basis,bimUnFeet()?'ft2':'m2','m2');
+  }
+  function bimPfmSelect(path,v,choices){
+    return '<select data-pfm="'+path+'">'+Object.keys(choices).map(function(k){
+      return '<option value="'+k+'"'+(v===k?' selected':'')+'>'+choices[k]+'</option>';
+    }).join('')+'</select>';
+  }
   function bimPfmRender(){
     var d=document.getElementById('a3d-pfm'),P=bimPfmData(),W=bimPfmWork(),U=bimUsages(),h,i,l;
     if(!A3D_PFM.open){if(d)d.parentNode.removeChild(d);return;}
@@ -17243,24 +17299,31 @@ function bimIsoWindows(p, windows, segs, samples) {
     h='<div class="a3d-fop-h"><b>Pro forma</b><span>USD, a year, unlevered: a calculator, not a valuation</span><button type="button" data-pfmact="close">Close</button></div>'+
       '<div class="a3d-pfm-sec">Income <button type="button" data-pfmact="addline">+ Line</button></div><div class="a3d-pfm-scroll"><table class="a3d-pfm-t"><tr><th>Name</th><th>Area of usage</th><th>Quantity</th><th>Rate</th><th>Periods</th><th>Vacancy</th><th>Effective</th><th></th></tr>';
     for(i=0;i<P.lines.length;i++){
-      l=P.lines[i];
+      l=P.lines[i];var q=W.lines[i].qty||0;
       h+='<tr><td>'+bimPfmIn('lines.'+i+'.name',l.name,110,'Rent')+'</td><td><select data-pfm="lines.'+i+'.usage"><option value="">Typed quantity</option>'+
         U.map(function(u){return '<option value="'+bimEsc(u.id)+'"'+(u.id===l.usage?' selected':'')+'>'+bimEsc(u.name)+'</option>';}).join('')+'</select>'+
-        (l.usage?' <select data-pfm="lines.'+i+'.basis"><option'+(l.basis==='NSA'?' selected':'')+'>NSA</option><option'+(l.basis==='GFA'?' selected':'')+'>GFA</option></select>':'')+'</td>'+
-        '<td>'+(l.usage?'<span data-pfmqty="'+i+'">'+(W.lines[i].qty||0).toFixed(1)+' m²</span>':bimPfmIn('lines.'+i+'.qty',l.qty,70))+'</td>'+
-        '<td>'+bimPfmIn('lines.'+i+'.rate',l.rate,70)+'</td><td>'+bimPfmIn('lines.'+i+'.periods',l.periods,44,'1')+'</td><td>'+bimPfmIn('lines.'+i+'.vacancy',l.vacancy,50,'0')+'</td>'+
+        (l.usage?' <select data-pfm="lines.'+i+'.basis"><option'+(l.basis==='NSA'?' selected':'')+'>NSA</option><option'+(l.basis==='GFA'?' selected':'')+'>GFA</option><option value="HOME"'+(l.basis==='HOME'?' selected':'')+'>Homes</option></select>':'')+'</td>'+
+        '<td>'+(l.usage?'<span data-pfmqty="'+i+'">'+(l.basis==='HOME'?q+' homes':bimUnAreaOr(q,q.toFixed(1)+' m²'))+'</span>':bimPfmIn('lines.'+i+'.qty',l.qty,70))+'</td>'+
+        '<td>'+bimPfmIn('lines.'+i+'.rate',l.usage?bimPfmRateOut(l.rate,l.basis):l.rate,70)+'</td><td>'+bimPfmIn('lines.'+i+'.periods',l.periods,44,'1')+'</td><td>'+bimPfmIn('lines.'+i+'.vacancy',l.vacancy,50,'0')+'</td>'+
         '<td class="n">'+bimPfmMoney(W.lines[i].effective)+'</td><td><button type="button" data-pfmdel="lines.'+i+'" aria-label="Remove line '+(i+1)+'">Remove</button></td></tr>';
     }
-    h+='</table></div><div class="a3d-pfm-sec">Operating costs a year '+bimPfmIn('opex',P.opex,100,'0')+'</div>'+
+    h+='</table></div><div class="a3d-pfm-sec">Operating costs a year '+bimPfmIn('opex',P.opex,100,'0')+' and '+bimPfmIn('opexPct',P.opexPct,55)+' % of the income</div>'+
       '<div class="a3d-pfm-sec">Costs <button type="button" data-pfmact="addcost">+ Item</button></div><table class="a3d-pfm-t">';
-    for(i=0;i<P.costs.length;i++)h+='<tr><td>'+bimPfmIn('costs.'+i+'.name',P.costs[i].name,160,'Construction')+'</td><td>'+bimPfmIn('costs.'+i+'.amount',P.costs[i].amount,110)+'</td><td><button type="button" data-pfmdel="costs.'+i+'" aria-label="Remove cost '+(i+1)+'">Remove</button></td></tr>';
-    h+='</table><div class="a3d-pfm-sec">Cap rate '+bimPfmIn('cap',P.cap,60,'0.06')+' (a fraction: 0.06 is 6%)</div>'+
+    for(i=0;i<P.costs.length;i++){
+      var c=P.costs[i],key='costs.'+i+'.',amt=W.costs[i].amount;
+      h+='<tr><td>'+bimPfmIn(key+'name',c.name,110,'Construction')+'</td><td>'+
+        (c.basis?bimPfmSelect(key+'kind',c.kind,{land:'Land',hard:'Building work',soft:'Soft cost'})+
+          bimPfmSelect(key+'basis',c.basis,BIM_PFM_BASES)+bimPfmIn(key+'rate',bimPfmRateOut(c.rate,c.basis),90):
+          'a sum '+bimPfmIn(key+'amount',amt,110))+'</td><td>'+(amt==null?'Price needed':bimPfmMoney(amt))+
+        '</td><td><button type="button" data-pfmdel="costs.'+i+'" aria-label="Remove cost '+(i+1)+'">Remove</button></td></tr>';
+    }
+    h+='</table><div class="a3d-pfm-sec">Cap rate '+bimPfmIn('cap',P.cap,60)+' (a fraction)</div>'+
       '<dl class="a3d-pfm-r" data-pfmres="1">'+
       '<dt>Gross income</dt><dd>'+bimPfmMoney(W.totals.gross)+'</dd><dt>Effective income</dt><dd>'+bimPfmMoney(W.totals.effective)+'</dd>'+
-      '<dt>Net operating income</dt><dd data-pfmnoi="1">'+bimPfmMoney(W.totals.noi)+'</dd><dt>Total cost</dt><dd>'+bimPfmMoney(W.cost)+'</dd>'+
+      '<dt>Net operating income</dt><dd data-pfmnoi="1">'+bimPfmMoney(W.totals.noi)+'</dd><dt>Total cost</dt><dd>'+bimPfmMoney(W.cost)+(W.missing.length?' so far':'')+'</dd>'+
       '<dt>Yield on cost</dt><dd>'+bimPfmPct(W.metrics.yieldOnCost)+'</dd><dt>Value at the cap rate</dt><dd>'+bimPfmMoney(W.metrics.value)+'</dd>'+
       '<dt>Profit</dt><dd>'+bimPfmMoney(W.metrics.profit)+'</dd><dt>Margin on cost</dt><dd>'+bimPfmPct(W.metrics.marginOnCost)+'</dd></dl>'+
-      '<div class="a3d-fop-note">Areas are the usages\' measured NSA or GFA (V131), worked again as the model changes. Every rate is yours.</div>';
+      '<div class="a3d-fop-note">Prices by area are a square '+(bimUnFeet()?'foot':'metre')+'. Every rate is yours.</div>';
     d.innerHTML=h;
   }
   function bimPfmOpen(){A3D_PFM.open=true;bimPfmWire();bimPfmRender();return true;}
@@ -17269,10 +17332,11 @@ function bimIsoWindows(p, windows, segs, samples) {
   function bimPfmSet(path,v){
     var P=bimPfmData(),k=String(path).split('.'),T,f,c;
     if(k.length===3){T=P[k[0]];if(!T||!T[+k[1]])return false;f=k[2];}
-    else if(k.length===1&&(k[0]==='opex'||k[0]==='cap')){T=null;f=k[0];}
+    else if(k.length===1&&(k[0]==='opex'||k[0]==='opexPct'||k[0]==='cap')){T=null;f=k[0];}
     else return false;
     c=JSON.parse(JSON.stringify(P));
     if(T)c[k[0]][+k[1]][f]=v;else c[f]=v;
+    if(k[0]==='costs'&&f==='amount'){delete c.costs[+k[1]].basis;delete c.costs[+k[1]].rate;}
     c=bimPfmClean(c);
     pushUndo();A3D.proforma=c;saveSoon();bimPfmRender();
     return true;
@@ -17281,7 +17345,7 @@ function bimIsoWindows(p, windows, segs, samples) {
     var P=bimPfmData();
     pushUndo();
     if(kind==='line')P.lines.push({name:'',usage:'',basis:'NSA',qty:null,rate:null,periods:12,vacancy:0.05});
-    else P.costs.push({name:'',amount:null});
+    else P.costs.push({name:'',kind:'hard',basis:'sum',rate:null});
     saveSoon();bimPfmRender();
     return true;
   }
@@ -17315,8 +17379,8 @@ function bimIsoWindows(p, windows, segs, samples) {
       var t=ev.target,k=t&&t.getAttribute?t.getAttribute('data-pfm'):null,v;
       if(!k||!t.closest('#a3d-pfm'))return;
       v=t.value;
-      if(!/\.(name|usage|basis)$/.test(k)){v=v.replace(/[$,\s%]/g,'');v=v===''?null:+v;if(v!==null&&!isFinite(v)){a3dToast('Not a number: '+t.value);bimPfmRender();return;}}
-      bimPfmSet(k,v);
+      if(!/\.(name|usage|basis|kind)$/.test(k)){v=v.replace(/[$,\s%]/g,'');v=v===''?null:+v;if(v!==null&&!isFinite(v)){a3dToast('Not a number: '+t.value);bimPfmRender();return;}}
+      bimPfmSet(k,bimPfmRateIn(k,v));
     });
   }
 
@@ -70772,6 +70836,194 @@ function bimPfmMetrics(noi, cost, cap) {
   }
   return { yieldOnCost: yieldOnCost, value: value, profit: profit, marginOnCost: marginOnCost };
 }
+/* __acad3dV375: cost and income from the measured design and the owner's rates. */
+
+function bimDlCosts(items,Q){
+  var hard=0,total=0,missing=[];
+  function num(x){return typeof x==='number'&&isFinite(x);}
+  var rows=items.map(function(c){
+    var b=c.basis,q=b==='sum'?1:Q[b==='home'?'homes':b];
+    var a=!b?c.amount:(b!=='pct'&&num(q)&&num(c.rate)?q*c.rate:null);
+    if(c.kind==='hard'&&b!=='pct')hard=hard!=null&&num(a)?hard+a:null;
+    return {name:c.name,amount:num(a)?a:null};
+  });
+  rows.forEach(function(r,i){
+    var c=items[i];
+    if(c.basis==='pct'&&hard!=null&&num(c.rate))r.amount=hard*c.rate/100;
+    if(r.amount==null)missing.push(r.name);else total+=r.amount;
+  });
+  return {rows:rows,total:total,missing:missing};
+}
+
+function bimDlDeal(W){
+  var needs=[],cost=W.cost>0&&!W.missing.length?W.cost:null;
+  var noi=W.income==null?null:W.income-(W.opex||0)-W.income*(W.opexPct||0)/100;
+  var value=noi!=null&&W.cap>0?noi/W.cap:null,profit=value!=null&&cost?value-cost:null;
+  if(noi==null)needs.push('rent');
+  if(!cost)needs.push('cost');
+  if(!(W.cap>0))needs.push('cap');
+  return {noi:noi,yield:noi!=null&&cost?noi/cost:null,value:value,profit:profit,
+    margin:profit==null?null:profit/cost,needs:needs};
+}
+
+function bimDlRate(rate,basis,from,to){
+  if(typeof rate!=='number'||!isFinite(rate))return null;
+  if(from===to||!/^(lot|gba|gfa|nsa)$/i.test(basis))return rate;
+  return from==='ft2'?rate/0.09290304:rate*0.09290304;
+}
+
+function bimDlRead(P){
+  function pct(x){return x==null?null:+(100*x).toFixed(10);}
+  var r=P.lines.filter(function(l){return l.id==='rent';})[0]||{};
+  var e={use:r.usage||'',by:r.basis==='HOME'?'home':'area',rent:r.rate==null?null:r.rate,
+    vacancy:pct(r.vacancy),opex:P.opexPct==null?null:P.opexPct,land:null,build:null,soft:null,cap:pct(P.cap)};
+  P.costs.forEach(function(c){
+    if(['land','build','soft'].indexOf(c.id)>=0&&c.rate!=null)e[c.id]=c.rate;
+  });
+  return e;
+}
+
+function bimDlWrite(P,k,v,use){
+  var p=JSON.parse(JSON.stringify(P)),r,c;
+  var def={land:['Land','land','sum'],build:['Building','hard','gba'],soft:['Soft costs','soft','pct']};
+  if(k==='opex')p.opexPct=v;
+  else if(k==='cap')p.cap=v==null?null:v/100;
+  else if(Object.prototype.hasOwnProperty.call(def,k)){
+    c=p.costs.filter(function(x){return x.id===k;})[0];
+    if(!c){
+      c={id:k,name:def[k][0],kind:def[k][1],basis:def[k][2]};
+      p.costs.push(c);
+    }
+    c.rate=v;
+  }else if(['use','by','rent','vacancy'].indexOf(k)>=0){
+    r=p.lines.filter(function(x){return x.id==='rent';})[0];
+    if(!r){
+      r={id:'rent',name:'Rent',usage:use,basis:'NSA',qty:null,rate:null,periods:12,vacancy:null};
+      p.lines.unshift(r);
+    }
+    if(k==='use')r.usage=v;
+    if(k==='by')r.basis=v==='home'?'HOME':'NSA';
+    if(k==='rent')r.rate=v;
+    if(k==='vacancy')r.vacancy=v==null?null:v/100;
+  }
+  return p;
+}
+/* __acad3dV375: yield on cost, backed by the project pro forma. */
+
+function bimDcRows(){
+  return bimUsageSummary(null).rows.slice().sort(function(a,b){return b.NSA-a.NSA;});
+}
+function bimDcBasis(k,E){return k==='build'?'gba':k==='rent'&&E.by==='area'?'nsa':'';}
+function bimDcValue(k,E){
+  var b=bimDcBasis(k,E),v=b?bimPfmRateOut(E[k],b):E[k];
+  return v==null?'':String(v);
+}
+function bimDcValid(k,v){
+  if(v==null)return true;
+  if(typeof v!=='number'||!isFinite(v)||v<0)return false;
+  if(k==='vacancy'||k==='opex')return v<=99;
+  if(k==='cap')return v>0&&v<=50;
+  return k!=='soft'||v<=500;
+}
+function bimDcCommit(P){
+  pushUndo();A3D.proforma=bimPfmClean(P);saveSoon();bimPfmRender();
+  var v=bimDlRead(A3D.proforma);
+  delete v.use;
+  try{localStorage.setItem('a3d-deal-v1',JSON.stringify({at:bimSaToday(),v:v}));}
+  catch(e){console.warn('[BIM] Prices could not be kept',e);}
+  bimDcLive();
+}
+function bimDcSet(k,text){
+  var P=bimPfmData(),E=bimDlRead(P),v=text,b=bimDcBasis(k,E),use;
+  if(!Object.prototype.hasOwnProperty.call(E,k))return false;
+  if(k!=='use'&&k!=='by'){
+    v=String(text).replace(/[$,%\s]/g,'');v=v===''?null:+v;
+    if(!bimDcValid(k,v)){a3dToast('Check that number');bimDcFill();return false;}
+    if(b&&v!=null&&String(v)===bimDcValue(k,E))return true;
+    if(b)v=bimDlRate(v,b,bimUnFeet()?'ft2':'m2','m2');
+  }
+  if(E[k]===v)return true;
+  use=E.use||(bimDcRows()[0]||{}).usage||'';
+  P=bimDlWrite(P,k,v,use);
+  if(k==='by')P=bimDlWrite(P,'rent',null,use);
+  bimDcCommit(P);
+  if(k==='by')bimDcFill();
+  return true;
+}
+function bimDcChip(D){return D.yield==null?'Add prices':'Yield '+(D.yield*100).toFixed(2)+' %';}
+function bimDcResults(){
+  var P=bimPfmData(),W=bimPfmWork(),D=W.deal,needs=[],h,n;
+  function row(name,v){return '<tr><th>'+name+'</th><td>'+(v==null?'\u2014':bimPfmMoney(v))+'</td></tr>';}
+  h='<table>'+row('Total cost',W.missing.length||!W.cost?null:W.cost)+row('Income after running costs, a year',D.noi)+
+    '<tr><th>Yield on cost</th><td><b>'+(D.yield==null?'\u2014':(D.yield*100).toFixed(2)+' %')+'</b></td></tr>';
+  if(P.cap&&W.cost)h+=row('Value at the cap rate',D.value)+row('Profit',D.profit);
+  h+='</table>';
+  if(P.costs.length&&!P.costs.some(function(c){return c.basis?c.kind==='land'&&c.rate!=null:c.amount!=null;}))
+    h+='<p>Land is not counted yet.</p>';
+  if(D.noi==null)needs.push('the rent');
+  if(W.missing.length)needs.push('the price of '+bimEsc(W.missing.join(', ')));
+  else if(!W.cost)needs.push('the costs');
+  if(needs.length)h+='<p>Still needed: '+needs.join('; ')+'.</p>';
+  n=P.lines.concat(P.costs).filter(function(l){return !l.id;}).length;
+  if(n)h+='<p>'+n+(n===1?' other line of the Pro forma is':' other lines of the Pro forma are')+' counted too.</p>';
+  return h;
+}
+function bimDcHtml(){
+  var E=bimDlRead(bimPfmData()),rows=bimDcRows(),use=E.use||(rows[0]||{}).usage,unit=bimUnFeet()?'ft\u00b2':'m\u00b2';
+  var h='<div class="a3d-dc"><b>Yield on cost</b>';
+  if(!rows.length)return h+'<p>Draw a mass first: the prices are for its areas.</p></div>';
+  function option(k,t,on){return '<option value="'+bimEsc(k)+'"'+(k===on?' selected':'')+'>'+bimEsc(t)+'</option>';}
+  function input(k,t,extra){
+    return '<label><span>'+t+'</span><input type="text" inputmode="decimal" autocomplete="off" data-dc="'+k+'" value="'+
+      bimEsc(bimDcValue(k,E))+'">'+(extra||'')+'</label>';
+  }
+  var last=bimDcLast();
+  if(!bimDcAny(E)&&last&&bimDcAny(last.v))h+='<button type="button" class="a3d-btn a3d-btn-pri" data-paact="dc:last">Use my prices of '+bimEsc(last.at)+'</button>';
+  h+=input('rent','Rent, a month','<select data-dc="by" aria-label="The rent is">'+option('area','$ a '+unit,E.by)+option('home','$ a home',E.by)+'</select>');
+  if(rows.length>1||use!==rows[0].usage)h+='<label><span>The rent is for</span><select data-dc="use">'+
+    rows.map(function(r){return option(r.usage,r.name,use);}).join('')+'</select></label>';
+  return h+input('vacancy','Vacancy, %')+input('opex','Running costs, % of income')+input('land','Land, $')+
+    input('build','Building, $ a '+unit+' of gross area')+input('soft','Soft costs, % of building')+input('cap','Cap rate, %')+
+    '<div data-dcres="1" aria-live="polite">'+bimDcResults()+'</div>'+
+    '<div class="a3d-pacb"><button type="button" class="a3d-btn" data-paact="dc:lines">All lines</button></div>'+
+    '<small>A calculator, not a valuation: no loan and no tax. The prices are yours; none comes with the app.</small></div>';
+}
+function bimDcFill(){
+  var E=bimDlRead(bimPfmData());
+  document.querySelectorAll('#a3d-pacard input[data-dc]').forEach(function(t){t.value=bimDcValue(t.getAttribute('data-dc'),E);});
+}
+function bimDcLive(){
+  var el=document.querySelector('#a3d-pacard [data-dcres]'),h;
+  if(!el)return false;
+  h=bimDcResults();
+  if(el._last!==h){el.innerHTML=h;el._last=h;}
+  return true;
+}
+
+function bimDcAny(E){
+  return ['rent','vacancy','opex','land','build','soft','cap'].some(function(k){return E[k]!=null&&bimDcValid(k,E[k]);});
+}
+function bimDcLast(){
+  try{
+    var raw=localStorage.getItem('a3d-deal-v1'),x;
+    if(raw==null)return null;
+    x=JSON.parse(raw);
+    if(x&&x.v&&typeof x.v==='object'&&!Array.isArray(x.v)&&typeof x.at==='string'&&
+      /^\d{4}-\d\d-\d\d$/.test(x.at)&&new Date(x.at).toISOString().slice(0,10)===x.at)return x;
+    throw new Error('Invalid saved prices');
+  }catch(e){console.warn('[BIM] Last prices could not be read',e);return null;}
+}
+function bimDcUseLast(){
+  var last=bimDcLast(),P=bimPfmData(),E=bimDlRead(P),use=E.use||(bimDcRows()[0]||{}).usage||'',changed=false;
+  if(!last||!bimDcAny(last.v))return false;
+  var v=last.v;
+  if(E.rent==null&&(v.by==='home'||v.by==='area')&&v.by!==E.by)P=bimDlWrite(P,'by',v.by,use);
+  ['rent','vacancy','opex','land','build','soft','cap'].forEach(function(k){
+    if(E[k]==null&&v[k]!=null&&bimDcValid(k,v[k])){P=bimDlWrite(P,k,v[k],use);changed=true;}
+  });
+  if(changed)bimDcCommit(P);
+  return changed;
+}
   /* ================= __acad3dV97: the source contract =================
 
      The ONE reader of a boundary source. Everything built on a sketch or a closed wall -- room,
@@ -88047,8 +88299,9 @@ function bimOcSiteKey(){
   return A3D_OPC.site.key;
 }
 function bimOcFacts(){
-  var d=bimDvFacts(),e=bimDesignRec('solar');
+  var d=bimDvFacts(),e=bimDesignRec('solar'),W=d.gfa?bimPfmWork():null;
   return {box:bimDvBox(),f:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,unitsMax:d.unitsMax,storeys:d.storeys,height:d.height,heightMax:d.heightMax,
+    cost:W&&!W.missing.length?W.cost:null,noi:W?W.deal.noi:null,yield:W&&W.deal.yield!=null?100*W.deal.yield:null,
     cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,solar:e?e.r.roofKwh/1000:null,solarOld:!!(e&&e.why)}};
 }
 /* one frame for every picture, so the options are seen at one size: their blocks together, out to the next 5 m */
@@ -88088,10 +88341,11 @@ function bimOcAll(w,h){
   A3D_OPC.ms=Date.now()-t;
   return L;
 }
-function bimOcVal(k,v){return bimLvGroup(bimDispNum(v,k==='far'?2:k==='height'||k==='cover'||k==='solar'?1:0));}
+function bimOcVal(k,v){return bimLvGroup(bimDispNum(v,k==='far'||k==='yield'?2:k==='height'||k==='cover'||k==='solar'?1:0));}
 /* the cards; open: with the button that opens each */
 function bimOcCards(L,w,h,open){
   var R=bimOpRows(L);
+  if(!open)R=R.filter(function(r){return ['cost','noi','yield'].indexOf(r.k)<0;});
   return '<div class="a3d-opg">'+L.map(function(o,i){
     return '<section class="a3d-opc'+(o.current?' cur':'')+'" aria-label="'+bimClbE(o.name)+'">'+
       '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+bimClbE(o.name)+', from the south-east">'+(o.pic?'<image href="'+o.pic+'" width="'+w+'" height="'+h+'"/>':
@@ -93930,7 +94184,7 @@ function bimPbFacts(){
   });
   s=bimDesignRec('sun');e=bimDesignRec('solar');R=bimRptGet();
   if(R)bimPrdNeeds().forEach(function(n){n.sheets.forEach(function(x){N[x]=1;});});
-  P.f={d:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,unitsMax:d.unitsMax,height:d.height,heightMax:d.heightMax,
+  P.f={deal:d.gfa?bimPfmWork().deal:null,d:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,unitsMax:d.unitsMax,height:d.height,heightMax:d.heightMax,
       cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,storeys:d.storeys,rest:d.rest},
     p:{place:!bimSunNow(true).missing||bimStuNoZone(),lot:!!bimZnProperty(),limits:!!(d.farMax||d.heightMax),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
       study:s&&e&&!s.why&&!e.why?'ok':s||e?'old':'none',sheets:R?R.boards.filter(function(id){return !!bimBoardById(id);}).length:0,missing:Object.keys(N).length}};
@@ -93966,16 +94220,25 @@ function bimPbHtml(F,W,narrow){
   h='<div class="a3d-pasteps" role="group" aria-label="From the site to the report">'+S.map(function(s){
     return '<button type="button" class="a3d-pa '+s.state+(s.next?' next':'')+'" data-pa="'+s.id+'" aria-haspopup="dialog" title="'+bimEsc(s.say)+'" aria-label="'+s.name+': '+BIM_PA_SAY[s.state]+(s.next?', next':'')+'"><i></i>'+s.name+'</button>';
   }).join('')+'</div>';
+  var deal='';
+  if(F.deal){
+    t=bimDcChip(F.deal);
+    if(need+bimPbOptW(t)<=W){
+      need+=bimPbOptW(t);
+      deal='<button type="button" class="a3d-pa opt" data-pa="deal" aria-haspopup="dialog" title="What it costs and earns">'+t+'</button>';
+    }
+  }
   C=bimPaChips(F.d,W-need-12,bimPbChipW);
   if(C.length)h='<button type="button" class="a3d-panums" data-pa="nums" aria-haspopup="dialog" aria-label="The design\'s numbers">'+C.map(function(c){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'>'+bimEsc(bimPbChipText(c))+'</span>';}).join('')+'</button>'+h;
-  return '<button type="button" class="a3d-pa opt" data-pa="options" aria-haspopup="dialog" title="Design options" aria-label="'+bimEsc(on)+': design options">'+bimEsc(on)+'</button>'+h;
+  return '<button type="button" class="a3d-pa opt" data-pa="options" aria-haspopup="dialog" title="Design options" aria-label="'+bimEsc(on)+': design options">'+bimEsc(on)+'</button>'+deal+h;
 }
 function bimPbNumsHtml(F){
   var C=bimPaChips(F.d,1e9,function(){return 0;});
   if(!C.length)return '<p>The numbers come with the first mass.</p>';
   return '<table>'+C.map(function(c){return '<tr'+(c.over?' class="over"':'')+'><th scope="row">'+c.label+'</th><td>'+bimPbNum(c.k,c.v)+'</td><td>'+(c.max===null?'':(c.over?'over the limit of ':'limit ')+bimPbNum(c.k,c.max))+'</td></tr>';}).join('')+'</table>'+
-    (F.d.rest>0?'<p>'+bimPbNum('gfa',F.d.rest)+' of the GFA has no usage yet: counted whole, with no homes.</p>':'');   /* __acad3dV370 */
+    (F.d.rest>0?'<p>'+bimPbNum('gfa',F.d.rest)+' of the GFA has no usage yet: counted whole, with no homes.</p>':'')+
+    (F.deal?'<button type="button" class="a3d-btn" data-paact="deal">'+bimDcChip(F.deal)+'</button>':'');
 }
 /* a step's one button: its words */
 function bimPbLabel(s,F){
@@ -94008,6 +94271,7 @@ function bimPbSiteHtml(s,F,b,g){
     '<div class="a3d-pacb">'+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div></div>';
 }
 function bimPbCardHtml(k,F){
+  if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
   var S=bimPaSteps(F.p);
   return k==='options'?bimPbOptHtml(false):k==='nums'?bimPbNumsHtml(F):k==='all'?bimPbOptHtml(true)+S.map(function(s){return bimPbStepHtml(s,F);}).join('')+bimPbNumsHtml(F):
     S.filter(function(s){return s.id===k;}).map(function(s){return bimPbStepHtml(s,F);}).join('');
@@ -94040,9 +94304,11 @@ function bimPbDraw(){
   W=Math.floor(r.right-last-14);
   h=bimPbHtml(F,W,window.innerWidth<760);
   b.style.top=row.offsetTop+'px';b.style.height=row.offsetHeight+'px';
+  var pricing=P.open==='deal'||P.more==='deal';
+  if(pricing)bimDcLive();
   if(h!==P.last){
     b.innerHTML=h;P.last=h;
-    if(P.open&&P.more!=='name'&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
+    if(!pricing&&P.open&&P.more!=='name'&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
   }
   return true;
 }
@@ -94059,6 +94325,10 @@ function bimPbOpen(k){
   if(!c){
     c=document.createElement('div');c.id='a3d-pacard';c.setAttribute('role','dialog');
     c.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-paact]');if(x)bimPbAct(x.getAttribute('data-paact'));});
+    c.addEventListener('change',function(ev){
+      var key=ev.target.getAttribute('data-dc');
+      if(key)bimDcSet(key,ev.target.value);
+    });
     c.addEventListener('submit',function(ev){
       var r;
       ev.preventDefault();
@@ -94080,10 +94350,11 @@ function bimPbOpen(k){
     });
     document.body.appendChild(c);
   }
+  if(fresh&&P.more==='deal')P.more='';
   P.open=k;
   had=c.contains(document.activeElement);
   document.querySelectorAll('#a3d-path [data-pa]').forEach(function(x){x.setAttribute('aria-expanded',String(x===t));});
-  c.setAttribute('aria-label',k==='nums'?'The design\'s numbers':k==='all'?'The path from the site to the report':t.textContent);
+  c.setAttribute('aria-label',k==='deal'||P.more==='deal'?'Yield on cost':k==='nums'?'The design\'s numbers':k==='all'?'The path from the site to the report':t.textContent);
   c.innerHTML=bimPbCardHtml(k,bimPbFacts());
   r=t.getBoundingClientRect();w=c.offsetWidth;
   c.style.top=Math.round(r.bottom+4)+'px';
@@ -94093,6 +94364,12 @@ function bimPbOpen(k){
 }
 /* a card's button */
 function bimPbAct(a){
+  if(a==='deal'){
+    if(document.querySelector('#a3d-path [data-pa="deal"]'))return bimPbOpen('deal');
+    A3D_PA.more='deal';return bimPbOpen(A3D_PA.open);
+  }
+  if(a==='dc:last'){bimDcUseLast();return bimPbOpen(A3D_PA.open);}
+  if(a==='dc:lines'){bimPbOpen('');return bimPfmOpen();}
   if(a==='op:more'||a==='op:rename'){
     A3D_PA.more=a==='op:more'?'menu':'name';bimPbOpen(A3D_PA.open);
     a=document.querySelector('#a3d-pacard input');if(a){a.focus();a.select();}

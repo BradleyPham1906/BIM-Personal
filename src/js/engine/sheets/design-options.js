@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { bimHash, bimHistCommitById, bimHistStateOf } from '../history/element-history.js';
 import { bimOpCarry, bimOpRows } from '../history/options.js';
 import { bimOpList, bimOpLive, bimOpOpen, bimOpSite, bimOpWith } from '../history/options-run.js';
+import { bimPfmWork } from '../bim/proforma-panel.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimDesignRec } from '../analysis/design-study.js';
