@@ -186,7 +186,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - **It must:** turn a price a square foot into one a square metre. SPEC 4 WO-11. A square foot is 0.09290304 m2. **File:** `bim/deal.js`. **Budget:** 5 lines.
 - **Distinguishing case:** a price a home does not change. `'NSA'` and `'nsa'` are the same.
 
-## [ ] WO-12 [ChatGPT] `bimDlRead(P)`
+## [x] WO-12 [ChatGPT] `bimDlRead(P)`
 
 - **It must:** read the card's entries from the Pro forma. SPEC 4 WO-12 in full. **File:** `bim/deal.js`. **Budget:** 12 lines.
 - **Distinguishing case:** 0.07 is 7, not 7.000000000000001. A cost line whose id is `toString` gets in nowhere.

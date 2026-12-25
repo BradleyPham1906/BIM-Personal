@@ -33,3 +33,14 @@ function bimDlRate(rate,basis,from,to){
   if(from===to||!/^(lot|gba|gfa|nsa)$/i.test(basis))return rate;
   return from==='ft2'?rate/0.09290304:rate*0.09290304;
 }
+
+function bimDlRead(P){
+  function pct(x){return x==null?null:+(100*x).toFixed(10);}
+  var r=P.lines.filter(function(l){return l.id==='rent';})[0]||{};
+  var e={use:r.usage||'',by:r.basis==='HOME'?'home':'area',rent:r.rate==null?null:r.rate,
+    vacancy:pct(r.vacancy),opex:P.opexPct==null?null:P.opexPct,land:null,build:null,soft:null,cap:pct(P.cap)};
+  P.costs.forEach(function(c){
+    if(['land','build','soft'].indexOf(c.id)>=0&&c.rate!=null)e[c.id]=c.rate;
+  });
+  return e;
+}
