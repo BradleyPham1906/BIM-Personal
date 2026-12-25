@@ -4,6 +4,7 @@ import { bimShrClean, bimShrCleanLog } from '../history/hub-share.js';
 import { bimPfmClean } from '../bim/proforma-panel.js';
 import { bimDimStyleValid, bimTextStyleValid } from '../annotation/dim-tools.js';
 import { bimApplyUnitState } from '../properties/palette.js';
+import { bimGeoPublicState } from '../properties/map-address-site-data.js';
 import { bimResValid, setA3D_RES_IMG } from '../analysis/results-layers.js';
 import { bimCraftsValid } from '../io/craft-docs.js';
 import { bimBldValid } from '../bim/bim-model.js';
@@ -14,6 +15,7 @@ import { bimDocsBoot } from '../ui/project-tabs.js';
 import { bimAdoptLayers } from '../bim/region-regenerate.js';
 import { bimSheetValid } from '../views/spreadsheet.js';
 import { bimFldClean } from '../site/field-panel.js';
+import { frClean } from '../field/fr-model.js';
 import { bimDrnClean } from '../site/drone-panel.js';
 import { bimMatCardsValid } from '../assets/material-cards.js';
 import { bimPresValid } from '../sheets/boards.js';
@@ -77,6 +79,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   var A3D_BOOT_DOC=null;
   var A3D_BOOT_IDB=null;   /* __acad3dV172d: the project on screen is in the browser's database (core/idb-store.js) */
   function bimApplyStoredState(st){
+      st=bimGeoPublicState(st);   /* __acad3dV370: no owners' names */
       if(st&&st.objs&&st.objs.length){A3D.objs=st.objs;}
       A3D.bimModel=(st&&bimBldValid(st.bimModel))?st.bimModel:null;   /* __acad3dV311: the building's IFC */
       A3D.crafts=(st&&bimCraftsValid(st.crafts))?st.crafts:null;   /* __acad3dV345 */
@@ -88,6 +91,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       A3D.hub=bimHubClean(st&&st.hub);   /* __acad3dV216: the repository, branch and last sync (never the token) */
       A3D.sdkApps=bimFlwCleanApps(st&&st.sdkApps);   /* __acad3dV215: the project's apps (name and address) */
       A3D.field=bimFldClean(st&&st.field);   /* __acad3dV224: the field's bearings and steps */
+      A3D.freport=frClean(st&&st.freport);   /* __acad3dV363: the field report */
       A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
       if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}

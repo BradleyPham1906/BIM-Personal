@@ -1,424 +1,220 @@
-import { pushUndo } from '../drawing/plan-mode-sketch.js';
-import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
-import { bimAltPareto, bimAltRng } from '../bim/layout-alternatives.js';
-import { bimPgBid, bimPgGraphOf, bimPgRender } from '../bim/program-panel.js';
-import { saveSoon } from '../core/objects-save.js';
-import { bimExpr } from '../bim/usages-live-areas.js';
-import { bimDefCheck } from './definitions.js';
-import { bimDesignCall, bimDesignRegistry } from './design-tools.js';
-import { bimFlowOrder } from './flows.js';
 
-  /* V230. Serializable definitions never own editor positions or evaluation caches.
-     A wire maps an argument name to a node id and an optional output path. */
-  function bimMgOrder(nodes){
-    var edges={},ids=Object.keys(nodes),problem;
-    if(!ids.length||ids.length>500)return {error:'Use 1 to 500 nodes.'};
-    ids.forEach(function(id){
-      var n=nodes[id],deps=[];
-      if(!/^[a-z][a-z0-9_-]*$/i.test(id)||id in Object.prototype||!n||typeof n.op!=='string'){
-        problem='Invalid node '+id;return;
-      }
-      Object.keys(n.wires||{}).forEach(function(k){
-        var w=n.wires[k];
-        if(!/^[a-z][a-z0-9_]*$/i.test(k)||k in Object.prototype||typeof w!=='string'){problem='Invalid input '+k;return;}
-        var src=w.split('.')[0];
-        if(deps.indexOf(src)<0)deps.push(src);
-      });
-      edges[id]={in:deps};
-    });
-    return problem?{error:problem}:bimFlowOrder(edges);
+
+  /* ================= __acad3dV230: The model graph, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v230/SPEC.md. A graph of nodes (each a registered tool
+     or a built-in) checked, ordered and run with longest-list lacing, a node run again only when its inputs change; the
+     expression node's own safe language. Each function is a work order, added below as it is built; none uses another
+     file's names. */
+
+  function bimMgOrder(g){
+    var deg=Object.create(null),next=Object.create(null),q=[];
+    g.nodes.forEach(function(n){deg[n.id]=0;next[n.id]=[];});
+    g.links.forEach(function(l){deg[l.to]++;next[l.from].push(l.to);});
+    g.nodes.forEach(function(n){if(!deg[n.id])q.push(n.id);});
+    for(var i=0;i<q.length;i++)next[q[i]].forEach(function(k){if(!--deg[k])q.push(k);});
+    return q.length===g.nodes.length?q:null;
   }
-  function bimMgRun(nodes,previous,params,refresh){
-    var sort=bimMgOrder(nodes),cache={},values={},ran=[],own=Object.prototype.hasOwnProperty;
-    if(sort.error)return sort;
-    try{
-      sort.order.forEach(function(id){
-        var n=nodes[id],old=previous&&previous[id],a=JSON.parse(JSON.stringify(n.args||{})),deps=[],result;
-        var val=params&&own.call(params,id)?params[id]:n.value;
-        Object.keys(n.wires||{}).forEach(function(k){
-          var path=n.wires[k].split('.'),src=path.shift(),v=values[src];
-          deps.push(cache[src].stamp);
-          path.forEach(function(field){
-            if(v==null||!own.call(v,field))throw Error(id+' needs '+n.wires[k]);
-            v=v[field];
-          });
-          a[k]=v;
-        });
-        var key=JSON.stringify([n,val,deps]),dirty=!old||key!==old.key||(refresh&&n.op==='tool');
-        if(!dirty){cache[id]=old;values[id]=old.value;return;}
-        ran.push(id);
-        if(n.op==='value')result=val;
-        else if(n.op==='expr'){
-          var vars={};
-          Object.keys(a).forEach(function(k){vars[k.toLowerCase()]=a[k];});
-          var r=bimExpr(n.formula,vars);
-          if(r.error)throw Error(id+' '+r.error);
-          result=r.value;
-        }else if(n.op==='tool'){
-          var t=bimDesignRegistry()[n.tool];
-          if(!t||t.group!=='read'||n.tool==='toast')throw Error('Use a read-only design tool.');
-          var out=bimDesignCall(n.tool,a);
-          if(!out.ok)throw Error(id+' '+out.why);
-          result=out.result;
-        }else throw Error('Unsupported operation '+n.op);
-        if(result===undefined||typeof result==='number'&&!isFinite(result))throw Error('Invalid value at '+id);
-        var stamp=old?old.stamp:0;
-        if(!old||JSON.stringify(result)!==JSON.stringify(old.value))stamp++;
-        cache[id]={stamp:stamp,key:key,value:result};
-        values[id]=result;
-      });
-    }catch(e){return {error:e.message};}
-    return {cache:cache,values:values,ran:ran};
-  }
-  function bimMgExample(){
-    return {nodes:{
-      width:{op:'value',value:12,min:6,max:20,step:1},
-      depth:{op:'value',value:9,min:5,max:16,step:1},
-      area:{op:'expr',formula:'w*d',wires:{w:'width',d:'depth'},goal:'max'},
-      perimeter:{op:'expr',formula:'2*(w+d)',wires:{w:'width',d:'depth'},goal:'min'}
-    },positions:{width:[12,20],depth:[12,140],area:[300,20],perimeter:[300,140]}};
-  }
-  /* V231. Each poll considers both neighbours on every stepped axis. Keep the
-     full nondominated set even though the first objective directs local search. */
-  function bimMgExplore(nodes,count,seed,pattern){
-    var keys=Object.keys(nodes),axes=keys.filter(function(k){return nodes[k].op==='value'&&nodes[k].step!=null;});
-    var goals=keys.filter(function(k){return ['max','min'].indexOf(nodes[k].goal)>=0;});
-    var senses=goals.map(function(k){return nodes[k].goal;}),rand=bimAltRng(seed),seen={},rows=[],cache,steps=[],best;
-    if(!axes.length||!goals.length)return {error:'Set a stepped input and a min or max objective.'};
-    if(!(count>=1&&count<=500&&count%1===0))return {error:'Choose 1 to 500 samples.'};
-    function visit(indices){
-      var key=indices.join(','),args={},row={};
-      if(seen[key]||rows.length>=count)return;
-      seen[key]=true;
-      axes.forEach(function(k,i){args[k]=row[k]=nodes[k].min+indices[i]*nodes[k].step;});
-      var r=bimMgRun(nodes,cache,args,false);
-      if(r.error)throw Error(r.error);
-      cache=r.cache;
-      goals.forEach(function(k){
-        var v=r.values[k];
-        if(typeof v!=='number'||!isFinite(v))throw Error('Choose a numeric objective at '+k);
-        row[k]=v;
-      });
-      rows.push(row);
-      var score=row[goals[0]]*(senses[0]==='max'?1:-1);
-      if(!best||score>best.score)best={score:score,indices:indices};
+  function bimMgWouldCycle(g,from,to){
+    var seen=Object.create(null),q=[to];
+    seen[to]=true;
+    for(var i=0;i<q.length;i++){
+      if(q[i]===from)return true;
+      g.links.forEach(function(l){if(l.from===q[i]&&!seen[l.to]){seen[l.to]=true;q.push(l.to);}});
     }
-    try{
-      axes.forEach(function(k){
-        var n=nodes[k];
-        if(!(typeof n.min==='number'&&typeof n.max==='number'&&n.max>=n.min&&n.step>0&&isFinite((n.max-n.min)/n.step)))throw Error('Check range for '+k);
-        steps.push(Math.floor((n.max-n.min)/n.step+1e-9));
+    return false;
+  }
+  function bimMgCheck(g,types){
+    var ids=Object.create(null),wired=Object.create(null),i,n,l,key;
+    if(!g||g.format!=='model-graph'||g.version!==1)return {error:'not a model graph'};
+    if(!Array.isArray(g.nodes)||!Array.isArray(g.links))return {error:'nodes and links are lists'};
+    function has(list,k){return list.some(function(p){return p.key===k;});}
+    for(i=0;i<g.nodes.length;i++){
+      n=g.nodes[i];
+      if(!n||typeof n.id!=='string'||!/^[a-z][a-z0-9_-]{0,31}$/i.test(n.id))return {error:'bad node id at '+i};
+      if(n.id in ids)return {error:'duplicate node id '+n.id};
+      if(!Object.prototype.hasOwnProperty.call(types,n.type))return {error:'unknown type '+n.type+' at '+n.id};
+      ids[n.id]=n.type;
+    }
+    for(i=0;i<g.links.length;i++){
+      l=g.links[i];
+      if(!l||!(l.from in ids)||!(l.to in ids))return {error:'link '+i+' joins a missing node'};
+      if(!has(types[ids[l.from]].outputs,l.out))return {error:'link '+i+': '+ids[l.from]+' has no output '+l.out};
+      if(!has(types[ids[l.to]].inputs,l.in))return {error:'link '+i+': '+ids[l.to]+' has no input '+l.in};
+      key=l.to+'.'+l.in;
+      if(wired[key])return {error:'input '+key+' has two links'};
+      wired[key]=true;
+    }
+    return bimMgOrder(g)?{ok:true}:{error:'the links loop'};
+  }
+  function bimMgDownstream(g,ids){
+    var set=Object.create(null);
+    ids.forEach(function(k){set[k]=true;});
+    return bimMgOrder(g).filter(function(k){
+      if(!set[k])return false;
+      g.links.forEach(function(l){if(l.from===k)set[l.to]=true;});return true;
+    });
+  }
+  function bimMgStamp(v){
+    if(Array.isArray(v))return '['+v.map(bimMgStamp).join(',')+']';
+    if(v&&typeof v==='object')return '{'+Object.keys(v).sort().filter(function(k){return v[k]!==undefined;}).map(function(k){
+      return JSON.stringify(k)+':'+bimMgStamp(v[k]);
+    }).join(',')+'}';
+    if(typeof v==='number')return isFinite(v)?String(v):'null';
+    return typeof v==='string'||typeof v==='boolean'?JSON.stringify(v):'null';
+  }
+  function bimMgDepth(v){
+    var d=0;
+    while(Array.isArray(v)){d++;v=v[0];}
+    return d;
+  }
+  var BIM_MG_DEPTH={number:0,text:0,bool:0,choice:0,id:0,point:1,numbers:1,ids:1,texts:1,points:2,any:Infinity};
+  function bimMgRunNode(def,vals,budget){
+    var count=0,out={},listed=def.inputs.filter(function(p){
+      var d=Object.prototype.hasOwnProperty.call(BIM_MG_DEPTH,p.kind)?BIM_MG_DEPTH[p.kind]:0;
+      if(bimMgDepth(vals[p.key])<=d)return false;
+      count=Math.max(count,vals[p.key].length);return true;
+    });
+    budget=budget||{n:0,max:10000};
+    if(!listed.length){
+      if(++budget.n>budget.max)throw Error('too many runs');
+      return def.run(vals);
+    }
+    def.outputs.forEach(function(p){out[p.key]=[];});
+    for(var i=0;i<count;i++){
+      var copy={};
+      Object.keys(vals).forEach(function(k){copy[k]=vals[k];});
+      listed.forEach(function(p){var a=vals[p.key];copy[p.key]=a[Math.min(i,a.length-1)];});
+      var item=bimMgRunNode(def,copy,budget)||{};
+      def.outputs.forEach(function(p){out[p.key].push(item[p.key]);});
+    }
+    return out;
+  }
+  function bimMgRun(g,types,cache,dirty){
+    var order=bimMgOrder(g),by=Object.create(null),r={out:{},errors:{},ran:[],skipped:[],cache:{}},own=Object.prototype.hasOwnProperty;
+    if(!order)return {error:'the links loop'};
+    g.nodes.forEach(function(n){by[n.id]=n;});
+    order.forEach(function(id){
+      var node=by[id],def=types[node.type],v=node.v||{},vals={},prev=cache&&own.call(cache,id)&&cache[id];
+      def.inputs.forEach(function(p){vals[p.key]=own.call(v,p.key)?v[p.key]:p.default;});
+      g.links.forEach(function(l){
+        if(l.to!==id)return;
+        if(own.call(r.errors,l.from))r.errors[id]='upstream';
+        else vals[l.in]=(r.out[l.from]||{})[l.out];
       });
-      var i,limit=pattern?Math.ceil(count/2):count;
-      for(i=0;i<count*8&&rows.length<limit;i++)visit(steps.map(function(m){return Math.floor(rand()*(m+1));}));
-      if(pattern){
-        var stride=steps.map(function(m){return Math.max(1,Math.floor(m/4));});
-        while(rows.length<count){
-          var base=best;
-          axes.forEach(function(_,j){
-            [-1,1].forEach(function(dir){
-              var next=base.indices.slice();
-              next[j]+=stride[j]*dir;
-              if(next[j]>=0&&next[j]<=steps[j])visit(next);
-            });
-          });
-          if(best===base){
-            if(Math.max.apply(null,stride)===1)break;
-            stride=stride.map(function(v){return Math.max(1,Math.floor(v/2));});
-          }
+      if(own.call(r.errors,id))return;
+      var stamp=bimMgStamp(vals);
+      if(prev&&prev.stamp===stamp&&(dirty||[]).indexOf(id)<0){
+        r.cache[id]=prev;r.out[id]=prev.out;r.skipped.push(id);return;
+      }
+      r.ran.push(id);
+      try{
+        r.out[id]=bimMgRunNode(def,vals);
+        r.cache[id]={stamp:stamp,out:r.out[id]};
+      }catch(e){r.errors[id]=e&&e.message||String(e);}
+    });
+    return r;
+  }
+  function bimMgExprTokens(src){
+    var s=String(src==null?'':src),t=[],i=0,m;
+    while(i<s.length){
+      if(/\s/.test(s[i])){i++;continue;}
+      m=/^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(s.slice(i));
+      if(m){
+        i+=m[0].length;
+        if(/[a-z_]/i.test(s.charAt(i)))return {error:'a unit or name right after a number at '+i};
+        t.push({t:'n',v:+m[0]});continue;
+      }
+      m=/^[a-z_][a-z0-9_]*/i.exec(s.slice(i))||/^(<=|>=|==|!=|[-+*/%^<>(),])/.exec(s.slice(i));
+      if(!m)return {error:'unexpected '+s[i]+' at '+i};
+      t.push({t:/^[a-z_]/i.test(m[0])?'id':'op',v:m[0]});i+=m[0].length;
+    }
+    return {tokens:t};
+  }
+  var BIM_MG_FUNCS={sin:[1,1],cos:[1,1],tan:[1,1],asin:[1,1],acos:[1,1],atan:[1,1],sqrt:[1,1],exp:[1,1],
+    ln:[1,1],log:[1,1],abs:[1,1],sign:[1,1],ceil:[1,1],floor:[1,1],int:[1,1],atan2:[2,2],pow:[2,2],
+    round:[1,2],min:[1,99],max:[1,99],'if':[3,3]};
+  function bimMgExprParse(src,names){
+    var tok=bimMgExprTokens(src),t=tok.tokens,i=0;
+    if(tok.error)return tok;
+    if(!t.length)return {error:'the expression is empty'};
+    function take(s){if(t[i]&&t[i].v===s){i++;return true;}return false;}
+    function close(){if(!take(')'))throw Error('a ) is missing');}
+    function primary(){
+      var a=t[i++],v,args=[],bounds,r;
+      if(!a)throw Error('the expression ends too soon');
+      v=a.v;
+      if(a.t==='n')return {num:v};
+      if(v==='('){r=cond();close();return r;}
+      if(a.t!=='id')throw Error('unexpected '+v);
+      if(take('(')){
+        if(!Object.prototype.hasOwnProperty.call(BIM_MG_FUNCS,v))throw Error('unknown function '+v);
+        bounds=BIM_MG_FUNCS[v];
+        do{args.push(cond());}while(take(','));close();
+        if(args.length<bounds[0]||args.length>bounds[1])throw Error(v+'() takes '+(bounds[0]===bounds[1]?bounds[0]:bounds.join(' to '))+' values');
+        return {fn:v,args:args};
+      }
+      if(v==='pi')return {num:Math.PI};
+      if(names&&names.indexOf(v)<0)throw Error('unknown name '+v);
+      return {name:v};
+    }
+    function unary(){
+      if(take('-'))return {op:'neg',a:unary()};
+      if(take('+'))return unary();
+      var a=primary();return take('^')?{op:'^',a:a,b:unary()}:a;
+    }
+    function chain(next,ops,once){
+      var a=next();
+      while(t[i]&&ops.indexOf(t[i].v)>=0){
+        a={op:t[i++].v,a:a,b:next()};if(once)break;
+      }
+      return a;
+    }
+    function term(){return chain(unary,['*','/','%']);}
+    function sum(){return chain(term,['+','-']);}
+    function cond(){return chain(sum,['<','<=','>','>=','==','!='],true);}
+    try{var ast=cond();return t[i]?{error:'unexpected '+t[i].v}:{ast:ast};}catch(e){return {error:e.message};}
+  }
+  function bimMgExprEval(ast,vars){
+    var E=1e-9,D=Math.PI/180;
+    function finite(x,label){if(!isFinite(x))throw Error(label+' does not give a number');return x;}
+    function calc(n){
+      var a,b,t,f=n.fn,args,s,d,y;
+      if(n.num!==undefined)return n.num;
+      if(n.name!==undefined){
+        if(!Object.prototype.hasOwnProperty.call(vars||{},n.name)||typeof vars[n.name]!=='number'||!isFinite(vars[n.name]))throw Error(n.name+' has no value');
+        return vars[n.name];
+      }
+      if(!f){
+        a=calc(n.a);if(n.op==='neg')return -a;
+        b=calc(n.b);t=E*Math.max(1,Math.abs(a),Math.abs(b));
+        if((n.op==='/'||n.op==='%')&&!b)throw Error('division by zero');
+        switch(n.op){
+          case '+':return a+b;case '-':return a-b;case '*':return a*b;case '/':return a/b;
+          case '%':return a-b*Math.floor(a/b);case '^':return finite(Math.pow(a,b),'^');
+          case '<':return +(a<b-t);case '>':return +(a>b+t);case '<=':return +(a<=b+t);case '>=':return +(a>=b-t);
+          case '==':return +(Math.abs(a-b)<=t);case '!=':return +(Math.abs(a-b)>t);
         }
       }
-    }catch(e){return {error:e.message};}
-    return {axes:axes,goals:goals,rows:rows,front:bimAltPareto(rows,goals,senses)};
-  }
-  function bimMgImport(d){
-    var model={nodes:{},positions:{}},check;
-    if(d.format==='bimcraft-visual-script'&&d.version===1){
-      d.nodes.forEach(function(n){
-        if(!/^[a-z][a-z0-9_-]*$/i.test(n.id)||n.id in model.nodes)throw Error('Invalid node id');
-        model.nodes[n.id]={op:'bim',type:n.type,args:n.v||{},wires:{}};
-        model.positions[n.id]=[+n.x||0,+n.y||0];
-      });
-      d.links.forEach(function(l){
-        if(!model.nodes[l.to]||l.in in Object.prototype)throw Error('Invalid link');
-        model.nodes[l.to].wires[l.in]=l.from+'.'+l.out;
-      });
-      model.foreign=true;
-    }else{
-      check=bimDefCheck(d);
-      if(check.error||d.body.kind!=='graph'||!d.body.model)throw Error(check.error||'Choose a model graph definition.');
-      model=d.body.model;
-    }
-    check=bimMgOrder(model.nodes);
-    if(check.error)throw Error(check.error);
-    if(!model.positions||typeof model.positions!=='object')model.positions={};
-    return model;
-  }
-  function bimMgExport(m){
-    var inputs={},outputs={},links=[],nodes=[];
-    Object.keys(m.nodes).forEach(function(k){
-      var n=m.nodes[k],pos=m.positions[k]||[0,0];
-      if(m.foreign){
-        nodes.push({id:k,type:n.type,x:pos[0],y:pos[1],v:n.args});
-        Object.keys(n.wires).forEach(function(key){
-          var p=n.wires[key].split('.');
-          links.push({from:p[0],out:p[1],to:k,in:key});
-        });
-      }else if(n.op==='value')inputs[k]={type:'number',default:n.value,minimum:n.min,maximum:n.max};
-      if(n.goal)outputs[k]={type:'number'};
-    });
-    return m.foreign?{format:'bimcraft-visual-script',version:1,nodes:nodes,links:links}:
-      {format:'design-definition',id:'local::model',version:'1.0.0',inputs:inputs,outputs:outputs,body:{kind:'graph',model:m}};
-  }
-  /* V232. Both views edit the building record. Runtime results stay in this view. */
-  function bimMgWire(root,bid){
-    var b=bimEnsureBuildings().filter(function(v){return v.id===bid;})[0];
-    var record=bimPgGraphOf(b),m=record.model||bimMgExample(),cache,selected,doc=root.ownerDocument;
-    function clone(v){return JSON.parse(JSON.stringify(v));}
-    function el(tag,parent,txt){
-      var e=doc.createElement(tag);
-      parent.appendChild(e);
-      if(txt!==undefined)e.textContent=txt;
-      return e;
-    }
-    function button(parent,label,fn){
-      var e=el('button',parent,label);
-      e.onclick=function(){try{fn();}catch(err){say(err.message);}};
-      return e;
-    }
-    function input(parent,label,value,type){
-      var e=el('input',el('label',parent,label+' '));
-      e.type=type||'number';e.value=value;e.step='any';return e;
-    }
-    function menu(parent,options,value){
-      var s=el('select',parent);
-      options.forEach(function(k){el('option',s,k).value=k;});
-      if(options.indexOf(value)>=0)s.value=value;return s;
-    }
-    function say(t){msg.textContent=t;}
-    var version=record.model;
-    function commit(next){
-      var current=bimEnsureBuildings().filter(function(v){return v.id===bid;})[0];
-      if(!current||current.progGraph!==record||record.model!==version){
-        say('The model changed in another view. Reopen the graph.');return;
+      if(f==='if')return calc(n.args[calc(n.args[0])!==0?1:2]);
+      args=n.args.map(calc);a=args[0];b=args[1];s=a<0?-1:a>0?1:0;t=E*Math.max(1,Math.abs(a));
+      switch(f){
+        case 'sin':case 'cos':y=Math[f](a*D);return Math.abs(y)<1e-12?0:y;
+        case 'tan':if(Math.abs(Math.cos(a*D))<1e-12)throw Error('tan() of 90 degrees has no value');return Math.tan(a*D);
+        case 'asin':case 'acos':if(Math.abs(a)>1+E)throw Error(f+'() takes a value from -1 to 1');return Math[f](Math.max(-1,Math.min(1,a)))/D;
+        case 'atan':case 'atan2':return Math[f](a,b)/D;
+        case 'sqrt':if(a< -E)throw Error('sqrt() of a negative number has no value');return Math.sqrt(Math.max(a,0));
+        case 'pow':return finite(Math.pow(a,b),f);
+        case 'exp':return finite(Math.exp(a),f);
+        case 'ln':case 'log':if(a<=0)throw Error(f+'() takes a number above zero');return Math.log(a)/(f==='ln'?1:Math.LN10);
+        case 'abs':return Math.abs(a);case 'sign':return s;
+        case 'ceil':return Math.ceil(a-t);case 'floor':return Math.floor(a+t);
+        case 'int':return s*Math.floor(Math.abs(a)+t);
+        case 'round':
+          if(b!==undefined&&(b<0||b>10||b%1))throw Error('round(x, digits) needs whole digits from 0 to 10');
+          d=Math.pow(10,b||0);y=Math.abs(a)*d;return (a<0?-1:1)*Math.floor(y+0.5+E*Math.max(1,y))/d;
+        case 'min':case 'max':return Math[f].apply(null,args);
       }
-      var r=bimMgOrder(next.nodes);
-      if(r.error){say(r.error);return;}
-      pushUndo();version=record.model=m=next;saveSoon();render();
     }
-    function render(){
-      root.innerHTML='';
-      var line=el('div',root),keys=Object.keys(m.nodes),options=['value','expr'];
-      line.className='ad-line';
-      selected=keys.indexOf(selected)<0?keys[0]:selected;
-      var tools=bimDesignRegistry();
-      Object.keys(tools).forEach(function(k){if(tools[k].group==='read'&&k!=='toast')options.push(k);});
-      if(!m.foreign){
-        var kind=menu(line,options,'expr');
-        button(line,'Add node',function(){
-          var next=clone(m),i=1,k=kind.value;
-          while(next.nodes['n'+i])i++;
-          selected='n'+i;
-          next.nodes[selected]=k==='value'?{op:k,value:1,min:0,max:10,step:1}:
-            k==='expr'?{op:k,formula:'x',wires:{x:keys[0]}}:{op:'tool',tool:k,args:{}};
-          commit(next);
-        });
-        button(line,'Run',function(){render();});
-      }else button(line,'Preview script',function(){bimMgPreview(bimMgExport(m),say);});
-      var file=el('input',line);file.type='file';file.accept='.json';file.style.maxWidth='140px';
-      file.onchange=function(){
-        if(!file.files.length)return;
-        var reader=new FileReader();
-        reader.onload=function(){try{var next=bimMgImport(JSON.parse(reader.result));cache=null;commit(next);}catch(e){say(e.message);}};
-        reader.readAsText(file.files[0]);
-      };
-      button(line,'Export',function(){
-        var a=doc.createElement('a');a.download='model-graph.json';
-        a.href=URL.createObjectURL(new Blob([JSON.stringify(bimMgExport(m),null,2)],{type:'application/json'}));
-        a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
-      });
-      button(line,'Programme study',function(){
-        var model=bimMgExample();
-        model.nodes={
-          depth:{op:'value',value:6,min:4,max:9,step:0.5},
-          corridor:{op:'value',value:1.8,min:1.2,max:2.4,step:0.3},
-          plan:{op:'tool',tool:'study_plan',wires:{depth:'depth',corridor:'corridor'}},
-          fill:{op:'expr',formula:'x',wires:{x:'plan.fill'},goal:'max'},
-          error:{op:'expr',formula:'x',wires:{x:'plan.score.maxAreaError'},goal:'min'}
-        };
-        model.positions={depth:[4,15],corridor:[4,145],plan:[185,80],fill:[365,15],error:[365,145]};
-        cache=null;selected='plan';commit(model);
-      });
-      button(line,'Example',function(){cache=null;commit(bimMgExample());});
-      if(doc===document)button(line,'Pop out',function(){
-        var w=window.open('','_blank','width=920,height=780');
-        if(!w){say('Allow pop-ups for this app.');return;}
-        var wd=w.document;wd.title='Model graph';
-        Array.prototype.forEach.call(document.querySelectorAll('style'),function(s){wd.head.appendChild(s.cloneNode(true));});
-        wd.body.style.cssText='overflow:auto;background:#222930;color:white;padding:16px;font:14px system-ui';
-        var panel=el('div',wd.body);panel.className='ad-box';
-        bimMgWire(panel,bid);
-        w.addEventListener('pagehide',function(){if(root.isConnected)bimPgRender();});
-      });
-      msg=el('div',root);msg.setAttribute('role','status');
-      var res=m.foreign?{}:bimMgRun(m.nodes,cache,{},true);
-      if(res.cache)cache=res.cache;
-      say(m.foreign?'BimCraft script · Preview skips model edits. Export to run in BIM.':res.error||res.ran.length+' recalculated · '+keys.length+' nodes');
-      var board=el('div',root);board.className='mg-board';
-      var svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
-      board.appendChild(svg);
-      var pos={},cards={},edges=[];
-      function paint(){
-        var W=520,H=240;
-        keys.forEach(function(k){
-          var p=pos[k],style=cards[k].style;
-          style.left=p[0]+'px';style.top=p[1]+'px';W=Math.max(W,p[0]+178);H=Math.max(H,p[1]+90);
-        });
-        svg.setAttribute('width',W);svg.setAttribute('height',H);
-        edges.forEach(function(edge){
-          var a=pos[edge.from],z=pos[edge.to],x=a[0]+158,y=a[1]+34,v=z[1]+34;
-          edge.path.setAttribute('d','M'+x+' '+y+' C'+(x+60)+' '+y+' '+(z[0]-60)+' '+v+' '+z[0]+' '+v);
-        });
-      }
-      keys.forEach(function(k,i){
-        var n=m.nodes[k],p=m.positions[k]||[10+i%3*180,10+Math.floor(i/3)*90],drag;
-        pos[k]=[Math.max(0,+p[0]||0),Math.max(0,+p[1]||0)];
-        var card=cards[k]=el('button',board);card.className='mg-card'+(k===selected?' active':'');
-        el('b',card,k+' · '+(n.tool||n.type||n.op));
-        var txt=res.values?JSON.stringify(res.values[k]):n.formula||JSON.stringify(n.args||{});
-        el('span',card,txt.slice(0,75));card.title=txt.slice(0,1000);
-        Object.keys(n.wires||{}).forEach(function(key){
-          var path=doc.createElementNS(svg.namespaceURI,'path');
-          svg.appendChild(path);edges.push({path:path,from:n.wires[key].split('.')[0],to:k});
-          el('title',path,n.wires[key]+' → '+k+'.'+key);
-        });
-        card.onpointerdown=function(e){
-          drag=[e.clientX-pos[k][0],e.clientY-pos[k][1]];card.setPointerCapture(e.pointerId);
-        };
-        card.onpointermove=function(e){
-          if(!drag)return;
-          pos[k]=[Math.max(0,e.clientX-drag[0]),Math.max(0,e.clientY-drag[1])];paint();
-        };
-        card.onpointercancel=function(){drag=null;render();};
-        card.onpointerup=function(){
-          if(!drag)return;
-          drag=null;selected=k;
-          if(p[0]!==pos[k][0]||p[1]!==pos[k][1]){
-            var next=clone(m);next.positions[k]=pos[k];commit(next);
-          }else render();
-        };
-        card.onclick=function(e){if(e.detail===0){selected=k;render();}};
-      });
-      paint();
-      var n=m.nodes[selected],box=el('div',root);box.className='ad-box';
-      el('b',box,selected+' · '+(n.tool||n.type||n.op));
-      var fields=el('div',box);fields.className='ad-line';
-      var inputs={},goal,config;
-      if(n.op==='value'){
-        ['value','min','max','step'].forEach(function(k){inputs[k]=input(fields,k,n[k]==null?'':n[k]);});
-      }else if(n.op==='expr')config=input(fields,'Formula',n.formula,'text');
-      else{
-        if(n.tool&&tools[n.tool])el('div',fields,'Inputs: '+Object.keys(tools[n.tool].inputSchema.properties).join(', '));
-        config=el('textarea',fields);config.value=JSON.stringify(n.args||{});config.title='Constant arguments as JSON';
-      }
-      if(!m.foreign)goal=menu(fields,['observe','min','max'],n.goal);
-      button(fields,'Update',function(){
-        var next=clone(m),v=next.nodes[selected];
-        Object.keys(inputs).forEach(function(k){
-          if(inputs[k].value===''){if(k==='value')throw Error('Enter a value.');delete v[k];}
-          else v[k]=+inputs[k].value;
-        });
-        if(config){
-          if(n.op==='expr')v.formula=config.value;
-          else v.args=JSON.parse(config.value);
-        }
-        if(goal)v.goal=goal.value;
-        commit(next);
-      });
-      if(n.tool==='study_plan'&&res.values)button(fields,'Place rooms',function(){
-        if(bimPgBid()!==bid||record.model!==version){say('Reopen the graph for the active building.');return;}
-        var placed=bimDesignCall('apply_plan',res.values[selected].settings);
-        say(placed.ok?'Applied to the model. Open Layout to inspect.':placed.why);
-      });
-      button(fields,'Remove',function(){
-        var next=clone(m);delete next.nodes[selected];delete next.positions[selected];
-        Object.keys(next.nodes).forEach(function(k){
-          var wires=next.nodes[k].wires||{};
-          Object.keys(wires).forEach(function(f){if(wires[f].split('.')[0]===selected)delete wires[f];});
-        });commit(next);
-      });
-      Object.keys(n.wires||{}).forEach(function(k){
-        button(box,n.wires[k]+' → '+k+' ×',function(){var next=clone(m);delete next.nodes[selected].wires[k];commit(next);});
-      });
-      var wires=el('div',box);wires.className='ad-line';
-      var from=menu(wires,keys.filter(function(k){return k!==selected;}));
-      var path=input(wires,'Output path',m.foreign?'value':'','text'),port=input(wires,'To input','x','text');
-      button(wires,'Connect',function(){
-        var next=clone(m),v=next.nodes[selected];
-        if(v.op==='value')throw Error('Connect to a formula or tool.');
-        if(!/^[a-z][a-z0-9_]*$/i.test(port.value)||port.value in Object.prototype)throw Error('Invalid input name.');
-        if(!v.wires)v.wires={};
-        v.wires[port.value]=from.value+(path.value?'.'+path.value:'');commit(next);
-      });
-      if(m.foreign)return;
-      if(res.values)el('pre',box,JSON.stringify(res.values[selected],null,2).slice(0,2000));
-      var bar=el('div',root);bar.className='ad-line';
-      var count=input(bar,'Samples',48),seed=input(bar,'Seed',1),mode=menu(bar,['Sample','Pattern search']);
-      var results=el('div',root);
-      button(bar,'Explore',function(){
-        var study=bimMgExplore(m.nodes,+count.value,+seed.value,mode.selectedIndex===1);
-        if(study.error){say(study.error);return;}
-        results.innerHTML='';
-        var cols=study.axes.concat(study.goals),rows=study.rows;
-        say(rows.length+' unique · '+study.front.length+' Pareto · pattern search follows the first objective');
-        var cv=el('canvas',results);cv.width=Math.max(510,cols.length*90);cv.height=184;
-        var g=cv.getContext('2d'),ranges=[];
-        cols.forEach(function(k,i){
-          var vs=rows.map(function(row){return row[k];}),lo=Math.min.apply(null,vs),hi=Math.max.apply(null,vs);
-          var x=46+i*(cv.width-92)/Math.max(1,cols.length-1);
-          ranges.push([x,lo,hi]);g.textAlign='center';g.fillStyle='#ebf4fa';g.fillText(k,x,13);g.fillText(hi.toFixed(2),x,29);g.fillText(lo.toFixed(2),x,178);
-          g.fillRect(x,34,1,128);
-        });
-        [false,true].forEach(function(front){
-          rows.forEach(function(row,i){
-            if((study.front.indexOf(i)>=0)!==front)return;
-            g.beginPath();g.strokeStyle=front?'#3ce3bc':'rgba(170,190,210,.22)';
-            cols.forEach(function(k,j){
-              var a=ranges[j];g.lineTo(a[0],162-128*(row[k]-a[1])/(a[2]-a[1]||1));
-            });g.stroke();
-          });
-        });
-        var table=el('table',results),head=el('tr',table);
-        cols.forEach(function(k){el('th',head,k);});
-        study.front.forEach(function(i){
-          var tr=el('tr',table);
-          cols.forEach(function(k){el('td',tr,Number(rows[i][k].toPrecision(6)));});
-          button(el('td',tr),'Use',function(){
-            var next=clone(m);study.axes.forEach(function(k){next.nodes[k].value=rows[i][k];});commit(next);
-          });
-        });
-      });
-    }
-    var msg;
-    render();
+    try{return {value:finite(calc(ast),'the expression')};}catch(e){return {error:e.message};}
   }
-  function bimMgPreview(graph,say){
-    if(!/^https?:$/.test(location.protocol)){say('Serve the app over HTTP to preview BIM scripts.');return;}
-    var script=document.createElement('script'),base='./runtime/bimcraft-app/0.13.0/assets/apps/bimcraft/0.13/addons/visual-script/';
-    script.type='module';
-    script.textContent="import {runGraph,cleanGraph} from '"+base+"graph.js';import {NODE_TYPES} from '"+base+"nodes.js';"+
-      "window.dispatchEvent(new CustomEvent('mg-ready',{detail:{runGraph,cleanGraph,NODE_TYPES}}));";
-    function ready(e){
-      var api=e.detail,types=new Map();
-      api.NODE_TYPES.forEach(function(t){types.set(t.type,t);});
-      api.runGraph(api.cleanGraph(graph,types),types,{draw:function(){throw Error('Use BIM for model access');}}).then(function(r){
-        var rows=[];r.out.forEach(function(v,k){rows.push(k+' '+JSON.stringify(v).slice(0,120));});
-        r.errors.forEach(function(v,k){rows.push(k+' '+v);});say(rows.join(' · '));
-      }).catch(function(err){say(err.message);});
-      script.remove();
-    }
-    window.addEventListener('mg-ready',ready,{once:true});
-    script.onerror=function(){window.removeEventListener('mg-ready',ready);say('BIM script runtime unavailable.');script.remove();};
-    document.head.appendChild(script);
-  }
-export { bimMgRun, bimMgWire };
+export { bimMgCheck, bimMgExprEval, bimMgExprParse, bimMgRun, bimMgStamp, bimMgWouldCycle };

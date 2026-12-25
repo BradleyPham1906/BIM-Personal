@@ -1,0 +1,32 @@
+bimcraft
+  not set ["data-model-units=ftin","data-res-trunit=ft","bc-snap-length=auto","bc-global-units:Units"]
+  m       ["data-model-units=m","data-res-trunit=ft","bc-snap-length=auto","bc-global-units:Units"]   changed to ft-in while open: ["data-model-units=ftin","data-res-trunit=ft","bc-snap-length=auto","bc-global-units:Units"]
+  ft-in   ["data-model-units=ftin","data-res-trunit=ft","bc-snap-length=auto","bc-global-units:Units"]
+civilcraft
+  not set ["cv-units=ft","cv-unit:ft"]
+  m       ["cv-units=m","cv-unit:m"]   changed to ft-in while open: ["cv-units=m","cv-unit:m"]
+  ft-in   ["cv-units=ft","cv-unit:ft"]
+cadcraft
+  not set []
+  m       []   changed to ft-in while open: []
+  ft-in   []
+partcraft
+  not set []
+  m       []   changed to ft-in while open: []
+  ft-in   []
+takeoffcraft
+  not set []
+  m       []   changed to ft-in while open: []
+  ft-in   []
+markupcraft
+  not set ["mcUnit=ft-in"]
+  m       ["mcUnit=m"]   changed to ft-in while open: ["mcUnit=m"]
+  ft-in   ["mcUnit=ft-in"]
+modelcraft
+  not set ["mc-units=ft-in"]
+  m       ["mc-units=m"]   changed to ft-in while open: ["mc-units=m"]
+  ft-in   ["mc-units=ft-in"]
+detailcraft
+  not set []
+  m       []   changed to ft-in while open: []
+  ft-in   []

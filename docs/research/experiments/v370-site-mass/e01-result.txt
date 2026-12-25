@@ -1,0 +1,14 @@
+steps at the start: ["Site: not started, next","Mass: not started","Building: not started","Analyze: not started","Present: not started"]
+the Site card with a place: Site
+Not started
+Draw the property line
+Draw the property line opens: {"text":"Property Line\nPoint of beginning X\nPoint of beginning Y\nLegs: bearing distance, one per line\na parcel needs at least 3 legs\nCancel\nOK","fields":3}
+parcel presets: ["Flood zones (FEMA NFHL, US)","Parcels (Philadelphia Water Dept.)","Zoning base districts (Philadelphia)"]
+layer Parcels (Philadelphia Water Dept.): {"ms":492,"r":{"id":"data-my27y3ng-1","result":{"count":94,"more":false,"skipped":0}},"n":94,"keys":["objectid","parcelid","tencode","address","owner1","owner2","bldg_code","bldg_desc","brt_id","num_brt","num_accounts","gross_area","pin","parcel_id","Shape__Area","Shape__Length"]}
+layer Zoning base districts (Philadelphia): {"ms":214,"r":{"id":"data-my27y41k-2","result":{"count":12,"more":false,"skipped":0}},"n":12,"keys":["code","citycor","long_code","zoninggroup","pending","pendingbill","pendingbillurl","sunset_date","sunsetbillnum","sunsetbilllink","objectid","globalid","Shape__Area","Shape__Length"]}
+layers: [["Parcels (Philadelphia Water Dept.)",{"date":"2026-12-24","count":94,"more":false}],["Zoning base districts (Philadelphia)",{"date":"2026-12-24","count":12,"more":false}]]
+the parcel made the lot: {"best":91,"n":36839,"id":"a3d-my27y488-3"}
+steps with place and lot: ["Site: not started, next","Mass: not started","Building: not started","Analyze: not started","Present: not started"]
+zoning found by itself: {"district":{"layer":"Zoning base districts (Philadelphia)","credit":"City of Philadelphia (OpenDataPhilly)","attr":"zoninggroup","value":"Commercial/Commercial Mixed-Use"}}
+zoning record: {"far":null,"maxH":null,"cover":null,"district":""}
+massing with no limits: {"error":"Give a height limit (or storeys, or an angular plane)"}

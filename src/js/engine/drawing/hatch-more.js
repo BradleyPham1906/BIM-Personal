@@ -3,6 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { bimEnterDraftingMode, bimObjOffset, pushUndo } from './plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
+import { bimUnGet, bimUnRow } from '../properties/units-project.js';
 import { bimAwBgHex } from '../site-analysis/analysis-workspace.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
@@ -86,13 +87,13 @@ import { closeDlg } from '../ui/touch-input.js';
     var d=document.createElement('div');
     d.className='a3d-dlg';
     d.innerHTML='<div class="a3d-dlghd">Donut</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Inside diameter, m (0: a filled dot)</label><input type="number" min="0" step="any" data-a3ddn="i" value="'+A3D_DONUT.inner+'"></div>'+
-      '<div class="a3d-dlgrow"><label>Outside diameter, m</label><input type="number" min="0" step="any" data-a3ddn="o" value="'+A3D_DONUT.outer+'"></div>'+
+      bimUnRow('Inside diameter, 0 for a filled dot','data-a3ddn="i"',A3D_DONUT.inner)+
+      bimUnRow('Outside diameter','data-a3ddn="o"',A3D_DONUT.outer)+
       '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     function submit(){
-      var a=parseFloat(d.querySelector('[data-a3ddn="i"]').value),b=parseFloat(d.querySelector('[data-a3ddn="o"]').value);
+      var a=bimUnGet(d.querySelector('[data-a3ddn="i"]')),b=bimUnGet(d.querySelector('[data-a3ddn="o"]'));
       if(!(b>0)||!(a>=0)||a>=b){d.querySelector('#a3d-dlgerr').textContent='The outside is more than zero and more than the inside';return;}
       A3D_DONUT.inner=a;A3D_DONUT.outer=b;
       closeDlg();bimEnterDraftingMode();

@@ -3,6 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { bimSurveyCheck, bimSurveyReportExport, bimSurveySetControl } from '../survey/survey-check.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_PROP_GROUPS_OPEN, bimDispNum, bimPropGroup, bimPropRow, bimPropText } from './palette.js';
+import { bimUnAreaOr, bimUnLenOr } from './units-project.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { bimCtxLevelH, bimCtxPier } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -100,14 +101,14 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(c.kind==='trees'&&c.heightFrom==='gem15')r+=bimPropText('Height',bimDispNum(c.height,1)+' m, from GEM-15 (its 95th percentile less the ground)');   /* __acad3dV202c */
     if(c.part==='hole')r+=bimPropText('Ring','a hole in the area before it');
     if(c.use)r+=bimPropText('Use',BIM_ROAD_USE_LABEL[c.use]||c.use);   /* __acad3dV157: the surroundings in 3D */
-    if(c.width)r+=bimPropText('Width',bimDispNum(c.width,2)+' m');
+    if(c.width)r+=bimPropText('Width',bimUnLenOr(c.width,bimDispNum(c.width,2)+' m'));
     if(c.bridge)r+=bimPropText('Bridge','its deck '+bimDispNum(c.deck,2)+' m above the ground, on piers every '+bimCtxPier()+' m'+
       (c.deckFrom==='nbi'?', clearance measured (NBI)':', deck height estimated'));   /* __acad3dV202 */
     if(c.nbi)r+=bimPropText('NBI',c.nbi.id+(c.nbi.carried?', '+c.nbi.carried:'')+(c.nbi.year?', built '+c.nbi.year:'')+(c.nbi.spans?', '+c.nbi.spans+' span'+(c.nbi.spans===1?'':'s'):'')+
       (c.nbi.length?', '+bimDispNum(c.nbi.length,1)+' m long':'')+(c.nbi.clear!==null?', '+bimDispNum(c.nbi.clear,2)+' m clear under':''));
     if(c.tunnel)r+=bimPropText('Tunnel','below ground: its centre line only');
     if(c.kind==='trees'&&c.leaf&&(c.leaf.type||c.leaf.cyc))r+=bimPropText('Leaf',(c.leaf.type==='C'?'needle-leaved':(c.leaf.type==='B'?'broadleaved':'its leaf type not mapped'))+', '+(c.leaf.cyc==='E'?'evergreen':(c.leaf.cyc==='D'?'deciduous':'its leaf cycle not mapped')));   /* __acad3dV169 */
-    if((c.kind==='trees'||c.kind==='power')&&c.height)r+=bimPropText('Height',bimDispNum(c.height,2)+' m'+(c.crown?', crown '+bimDispNum(c.crown,2)+' m across':''));
+    if((c.kind==='trees'||c.kind==='power')&&c.height)r+=bimPropText('Height',bimUnLenOr(c.height,bimDispNum(c.height,2)+' m')+(c.crown?', crown '+bimUnLenOr(c.crown,bimDispNum(c.crown,2)+' m')+' across':''));
     if(c.row)r+=bimPropText('Planted','in a row, a tree every '+BIM_CTX_TREE_STEP+' m');
     if(c.kind==='terrain'){
       if(c.from==='3dep')r+=bimPropText('Ground','USGS 3DEP 1 m, sampled every '+bimDispNum(c.cell,2)+' m');   /* __acad3dV202 */
@@ -174,7 +175,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     c=bimDataModel(L);
     var f=null,i;
     if(c)for(i=0;i<c.feats.length;i++)if(c.feats[i].fi===s.fi)f=c.feats[i];
-    if(f&&f.rings.length)r+=bimPropText('Area',bimDispNum(f.area,2)+' m\u00b2');
+    if(f&&f.rings.length)r+=bimPropText('Area',bimUnAreaOr(f.area,bimDispNum(f.area,2)+' m\u00b2'));
     r+=bimPropRow('',(f&&f.rings.length?'<button type="button" class="a3d-pedit" data-propdataact="toprop">Make Property Line</button> ':'')+
       '<button type="button" class="a3d-pedit" data-propdataact="clear">Close</button>');
     return bimPropGroup('Data Feature',r);

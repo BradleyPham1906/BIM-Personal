@@ -58,6 +58,54 @@ Properties changes the type, and with it every instance.
 - **Combining:** `UNION`, `SUBTRACT`, `INTERSECT`.
 - Masses take usages, so the massing gives its areas as you shape it.
 
+### The first wall
+
+Press **Wall**, or any building tool, in a new project. The Building workspace opens with an empty building that has the project's levels, and
+the tool is ready to draw. There is no file to open and no form to fill in. The building becomes part of the project once something is drawn.
+Press a tool while a building is still opening and it starts when the building is there; Esc calls it off. A tool with a panel of its own,
+such as **Structural Analysis**, opens it. Building runs in the web version of the app, not in the file opened from disk.
+
+### A mass by its storeys
+
+Press **Mass** in the path at the top, then **Draw a mass**. It puts one on the lot, inside the setbacks, with 4 storeys or as many as fit.
+With a mass there already, the next one goes in the free part of the lot. **Another shape** opens the box by its sizes.
+
+- **Storeys:** press minus or plus, hold them, or type a number, in the Mass card or under Usage in Properties. The areas, homes and height
+  follow. A storey is as high as the usage's floor to floor, or 3 m without a usage.
+- **Fill to the limit** gives the mass every storey that fits, and says what stops it: the floor area ratio, the height or the storeys
+  limit. It does not check setbacks that start higher up; the zoning table shows those.
+- **What stands on it** moves up or down with it. With more than one mass above, it asks first.
+- **A shape that is not straight up,** such as a cone, shows its storeys but takes its height only.
+- **Generate massing** (Site analysis, Zoning) gives one mass for each run of equal storeys, with its usage, up to the floor area the ratio
+  allows.
+- One Undo takes back a press, or a run of quick presses.
+
+### From a mass to a building
+
+Select one or more masses and press **Make building** in Properties (also on the Massing & Site tab, or type
+MAKEBUILDING). They become one building in BIM: a level at every floor, joined 200 mm outer walls, a 200 mm floor slab on
+each level and flat roofs. A podium with a tower on it works, and so do the storeys **Generate massing** makes.
+
+- The areas and usages stay as they were. Each level takes its mass's usage, and the mass stops counting.
+- The mass is hidden, not deleted: **Use the mass again**, under Building in Properties, brings it back and takes the building out,
+  so nothing is counted twice.
+- Change a mass and the building is out of date. **Update the building**, under Building in Properties and in the path at the top,
+  makes it again in its place. A level you gave a usage of its own keeps it.
+- A building you drew on in BIM is never replaced without asking: replacing it would lose that work.
+- With a building already in the project, the masses are added to it. Floors within 50 mm of a level use that level.
+- One Undo takes all of it back.
+- A mass with a courtyard, floors of different usages at one height, and more than 60 floors are refused, with the reason.
+- Each part of the top gets a flat roof, a 200 mm slab on its walls. It is no floor area. Draw a pitched roof in BIM.
+
+### The building's areas
+
+With nothing selected, or an element of the building selected, Properties has a **Building** group. Give the whole building a
+usage, or any level its own. Its floors then count in the areas by usage, FAR, coverage and the pro forma, and follow the
+building when it is changed in BIM. GFA and NSA use the usage's ratios, as for a mass; the area measured inside the walls is
+beside each level.
+
+A selection is shared: what you select in the model is selected in BIM, and what you select in BIM is selected in the model.
+
 ## Quantities
 
 The **Quantities** tab is Takeoff, the takeoff and estimate app, inside this one (in the web version). The model's

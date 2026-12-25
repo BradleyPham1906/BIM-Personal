@@ -167,7 +167,7 @@ with sync_playwright() as pw:
     page.mouse.down()
     page.mouse.move(rect['x']+40,rect['y']+30,steps=4)
     page.mouse.up()
-    assert abs(card.bounding_box()['x']-rect['x']-25)<1
+    assert abs(card.bounding_box()['x']-rect['x']-28)<1
     with page.expect_download() as save:
         click('Export')
     path=save.value.path()
@@ -183,6 +183,12 @@ with sync_playwright() as pw:
     el('[data-dt-key=width]').wait_for()
     el('[data-dt-run]').click()
     assert 'perimeter' in el('[data-dt-out]').inner_text()
+    page.set_viewport_size({'width':390,'height':844})
+    run('modelgraph')
+    click('Example')
+    assert graph.locator('.mg-card').count()==4
+    click('Explore')
+    assert 'Pareto' in graph.locator('[role=status]').inner_text()
     print('model graph OK')
     assert not errors,errors
     browser.close()

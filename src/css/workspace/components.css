@@ -291,3 +291,38 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .mg-panel [role=status]{max-height:90px;color:#93edda;overflow-wrap:anywhere;margin-top:6px}
 .mg-panel input[type=text]{width:100px}
 .mg-panel table{width:100%;text-align:center}
+/* __acad3dV363: the Field report panel (field/fr-panel.js) */
+@media (min-width:900px){.a3d-frp{left:auto;right:8px;transform:none;width:min(470px,calc(100vw - 16px))}}
+.a3d-frp.a3d-frp-min{width:auto;max-width:calc(100vw - 16px);padding:6px 10px}
+.a3d-frp-min .a3d-fop-h{margin:0}
+.a3d-frp .a3d-fop-h button+button{margin-left:0}
+.a3d-frp-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0;padding-bottom:6px;border-bottom:1px solid #3a4048}
+.a3d-frp-tabs button[aria-selected="true"]{background:#2f6fd0}
+.a3d-frp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px 10px;margin:6px 0}
+.a3d-frp-grid label,.a3d-frp-wide{display:flex;flex-direction:column;gap:2px;color:#9aa4ae;margin:4px 0}
+.a3d-frp input,.a3d-frp select,.a3d-frp textarea{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:4px 6px;min-height:30px;font:inherit;box-sizing:border-box}
+.a3d-frp-wide textarea{width:100%}
+.a3d-frp-meta{color:#9aa4ae;font-size:11px}
+.a3d-frp-dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:middle}
+.a3d-frp-items li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:3px 0}
+.a3d-frp-items li button{margin-left:auto}
+.a3d-frp-photos{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.a3d-frp-ph{margin:0;width:120px}
+.a3d-frp-ph img,.a3d-frp-ph span{display:flex;width:120px;height:90px;object-fit:cover;border-radius:3px;align-items:center;justify-content:center;background:#14171a;color:#9aa4ae}
+.a3d-frp-ph figcaption{font-size:10px;color:#9aa4ae}
+.a3d-frp-file{display:inline-flex;align-items:center;gap:6px;background:#3a4048;border-radius:3px;padding:4px 10px;min-height:30px;cursor:pointer;flex-wrap:wrap}
+.a3d-frp-file input{max-width:200px;min-height:0;border:0;background:none;padding:0}
+.a3d-frp-res{background:#14171a;border-left:3px solid #3aa860;padding:6px 8px;margin:4px 0;border-radius:3px}
+.a3d-frp-res.over{border-left-color:#e0603a}
+.a3d-frp-over{background:#e0603a;color:#fff;border-radius:3px;padding:0 5px;font-weight:600}
+.a3d-frp-site{background:#e0a030;color:#14171a;border-radius:3px;padding:0 5px;font-weight:600}
+.a3d-frp-hint{background:#2b3442;border-left:3px solid #2f6fd0;padding:6px 8px;margin:4px 0 8px;border-radius:3px}
+.a3d-frp-chip{display:inline-flex;align-items:center;gap:4px;background:#14171a;border-radius:12px;padding:2px 4px 2px 8px}
+.a3d-frp-chip button{min-height:24px;padding:2px 6px}
+.a3d-frp-placing{cursor:crosshair}
+.a3d-frp progress{width:180px}
+
+.mg-board button.mg-port{position:absolute;z-index:2;min-width:0;min-height:0;width:18px;height:18px;border:2px solid #172d36;border-radius:50%;padding:0;background:#f8c782;touch-action:none;cursor:crosshair}
+.mg-board button.mg-port.out{background:#68edcb}
+.mg-board svg{overflow:visible}
+.mg-panel .ad-line{flex-wrap:wrap}

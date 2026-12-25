@@ -4,6 +4,7 @@ import { bimLbBase } from '../ladybug/runtime.js';
 import { bimHdEuro, bimHdFrom21, bimHdPalmFacing, bimHdPinch } from './hand-model.js';
 import { bimHdFocal, bimHdToWorld } from './hand-pose.js';
 import { bimHfAssign, bimHfPlace, bimHfShape, bimHfUser } from './hand-fit.js';
+import { BIM_RG, bimRgCamDeg, bimRgStraight } from './hand-ring.js';
 
   /* ================= __acad3dV276: hands from the camera (WO-09) =================
      docs/work-orders/v276/SPEC.md part 5. MediaPipe Tasks Vision 1.2.3 and its float16 hand model, vendored under
@@ -12,13 +13,14 @@ import { bimHfAssign, bimHfPlace, bimHfShape, bimHfUser } from './hand-fit.js';
      worker cannot load it (a copy opened from the disk), on the page itself. Each camera frame is mirrored (a selfie
      view: MediaPipe's handedness assumes it) and sent as an ImageBitmap, one at a time. Each answer becomes the 25-joint
      skeleton (bimHdFrom21) in front of the camera (bimHdToCamera), every coordinate through the One Euro filter
-     (bimHdEuro; minCutoff 1 Hz, beta 0.5 s/m, dCutoff 1 Hz: Casiez's starting values with beta set for metres, to retune
-     on the phone), then into the model (bimHdToWorld). Pinch: in under 2.5 cm, out over 4 cm (one camera's wider pair,
-     research-xr-interaction/devices.md); never while the palm faces the user (bimHdPalmFacing toward an eye 0.6 m in
-     front of the camera). A hand not seen for 0.3 s is gone, and lets go. */
+     (bimHdEuro; minCutoff 1 Hz, dCutoff 1 Hz, beta 8.6 s/m: Casiez's 0.007 s/px at 554 px over 0.45 m, __acad3dV372 D2;
+     the depth keeps 0.5, its noise ten times the rest's, research-tool-ring E6), then into the model (bimHdToWorld).
+     Pinch: in under 2.5 cm, out over 4 cm (one camera's wider pair, research-xr-interaction/devices.md); never while the
+     palm faces the user (bimHdPalmFacing, with the user's own hand since V372 D1, toward an eye 0.6 m in front of the
+     camera). A hand not seen for 0.3 s is gone, and lets go. */
   var BIM_HT_VER='1.2.3',BIM_HT_DIR='mediapipe/'+BIM_HT_VER;
   var BIM_HT_SRI='sha256-agZ1ohqZ9jd3KSEzj9ugLqm8gLt2gvpk620M7kOHl9Q=';   /* bim-mediapipe.min.js's SHA-256, as runtime/MANIFEST.json pins it */
-  var BIM_HT_EURO={minCutoff:1,beta:0.5,dCutoff:1},BIM_HT_PIN={enter:0.025,exit:0.04},BIM_HT_EYE=[0,0,0.6],BIM_HT_LOST=300;
+  var BIM_HT_EURO={minCutoff:1,beta:8.6,dCutoff:1},BIM_HT_EURO_Z={minCutoff:1,beta:0.5,dCutoff:1},BIM_HT_PIN={enter:0.025,exit:0.04},BIM_HT_EYE=[0,0,0.6],BIM_HT_LOST=300;
   var A3D_HT={on:false,st:'off',err:'',mode:'',delegate:'',stream:null,video:null,cv:null,worker:null,main:null,busy:false,
     raf:0,w:0,h:0,hands:{left:null,right:null},filt:{},seen:{},fps:0,n:0,t0:0,subs:[]};
   /* the settings kept in this browser: f the calibrated focal length in pixels at image width fw */
@@ -27,7 +29,10 @@ import { bimHfAssign, bimHfPlace, bimHfShape, bimHfUser } from './hand-fit.js';
     try{s=JSON.parse(localStorage.getItem('acad3dHandsV1')||'{}')||{};}catch(eS){s={};}
     /* __acad3dV362: hand, the user's calibrated hand (bimHfCalibrate's answer, with when); look, how the hand is drawn;
        consent, asked once before the first calibration; withProjects, the projects whose files carry the hand (D4) */
-    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable,
+    /* __acad3dV372: ringGesture, the fist that opens the tool ring (on unless turned off); ringDwell, hold still to choose */
+    /* __acad3dV372 C-09: panelMin, the hands panel shrunk to one line; panelSet, its Settings open */
+    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable,ringGesture:s.ringGesture!==false,ringDwell:!!s.ringDwell,
+      panelMin:!!s.panelMin,panelSet:!!s.panelSet,
       hand:(s.hand&&s.hand.bones&&s.hand.bones.length===20&&s.hand.k>0)?s.hand:null,
       look:['clear','solid','tips','hidden'].indexOf(s.look)>=0?s.look:'clear',consent:!!s.consent,len:s.len>0?s.len:null,
       withProjects:Object.prototype.toString.call(s.withProjects)==='[object Array]'?s.withProjects:[]};
@@ -137,7 +142,7 @@ import { bimHfAssign, bimHfPlace, bimHfShape, bimHfUser } from './hand-fit.js';
      the calibrated size; its place comes from all 21 points (bimHfPlace), smoothed. So bones keep their length and the
      depth does not jump when the hand turns, as the knuckle span's did (research E1 to E3). */
   function bimHtFeed(hands,t,w,h){
-    var H=A3D_HT,i,a,side,f,pts,j,jc,V,k,prev,d,palm,F,q,c,s,prof,kk,bones,cands=[],sides,done={},sm,shape,pl,tq,cen,sp;
+    var H=A3D_HT,i,a,side,f,pts,j,jc,V,k,prev,d,palm,F,q,c,s,prof,kk,bones,cands=[],sides,done={},sm,shape,pl,tq,cen,sp,str;
     if(w>0){H.w=w;H.h=h;}
     f=bimHtFocal();V=camVecs(A3D.cam);k=Math.max(0.05,(A3D.cam.dist||5)/0.45);
     s=bimHtSettings();prof=s.hand;kk=prof&&prof.k>0?prof.k:1;bones=prof&&prof.bones&&prof.bones.length===20?prof.bones:null;
@@ -161,18 +166,20 @@ import { bimHfAssign, bimHfPlace, bimHfShape, bimHfUser } from './hand-fit.js';
       pl=shape?bimHfPlace(a.img,shape,H.w,H.h,f):null;
       if(!pl)continue;
       tq=[];
-      for(c=0;c<3;c++){q=bimHdEuro(F.t[c]||null,pl.t[c],t/1000,BIM_HT_EURO);F.t[c]=q.state;tq.push(q.value);}
+      for(c=0;c<3;c++){q=bimHdEuro(F.t[c]||null,pl.t[c],t/1000,c===2?BIM_HT_EURO_Z:BIM_HT_EURO);F.t[c]=q.state;tq.push(q.value);}
       pts=pl.pts.map(function(p){return [p[0]+tq[0]-pl.t[0],p[1]+tq[1]-pl.t[1],p[2]+tq[2]-pl.t[2]];});
       jc=bimHdFrom21(pts);
       if(!jc)continue;
       done[side]=true;
       prev=H.hands[side];
       d=Math.sqrt(Math.pow(jc[4][0]-jc[9][0],2)+Math.pow(jc[4][1]-jc[9][1],2)+Math.pow(jc[4][2]-jc[9][2],2));
-      palm=bimHdPalmFacing(jc,side,BIM_HT_EYE);
+      palm=bimHdPalmFacing(jc,bimHfUser(side),BIM_HT_EYE);   /* __acad3dV372 D1: the user's own hand, as the geometry is; MediaPipe's label is the other (research E4) */
       sp=Math.sqrt(Math.pow((a.img[5][0]-a.img[17][0])*H.w,2)+Math.pow((a.img[5][1]-a.img[17][1])*H.h,2));
+      str=bimRgStraight(a.wld);   /* __acad3dV372: from MediaPipe's own world points, as research E3 measured the gate */
       H.hands[side]={side:side,user:bimHfUser(side),mp:a.hand,t:t,c:cands[i].c,img:a.img,wld:a.wld,cam:jc,j:bimHdToWorld(jc,V,k),k:k,
         z:pl.z+tq[2]-pl.t[2],span:Math.sqrt(Math.pow(shape[5][0]-shape[17][0],2)+Math.pow(shape[5][1]-shape[17][1],2)+Math.pow(shape[5][2]-shape[17][2],2)),
-        spanPx:sp,d:d,palm:palm,fitted:!!bones,pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit)};
+        spanPx:sp,d:d,palm:palm,fitted:!!bones,pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit),
+        open:!!str&&str.mean>=BIM_RG.open&&str.min>=BIM_RG.openMin,closed:!!str&&str.mean<BIM_RG.closed,camDeg:bimRgCamDeg(jc,bimHfUser(side))};
     }
     for(side in H.hands)if(H.hands.hasOwnProperty(side)&&H.hands[side]&&t-H.hands[side].t>BIM_HT_LOST){H.hands[side]=null;delete H.filt[side];}   /* on the tracker's clock */
     bimHtTell();

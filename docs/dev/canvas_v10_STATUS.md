@@ -4,6 +4,10 @@ Reference doc for the 3D BIM engine inside canvas_v10.html. Purpose: let a futur
 re-orient in one read instead of re-grepping the whole file. Regenerate line numbers with
 `grep -n "^  function NAME"` before trusting them — they drift as the file grows.
 
+## 2026-12-25 · Integration with origin/main through 9887dc67
+
+Merged the model graph and canvas orders with the design editor. Typed nodes, longest-list evaluation, expression parsing, cache checks, SVG wires and gesture handling use the V230 and V232 functions. The Programme tab hosts the editor and edits require an explicit action. All 1,318 tests and the targeted Chromium checks passed, including a phone viewport.
+
 ## 2026-12-24 · V230 to V232 model graph and exploration
 
 `MODELGRAPH` links parameter values, formulas and read-only V353 tools. Input stamps and the V215 order avoid duplicate evaluation. The editor saves each building’s graph and separate positions, supports a pop-out window, and imports BimCraft visual scripts. Seeded sampling and stepped pattern search feed a Pareto table and parallel coordinates. Programme study applies a chosen option through the existing keyed layout command. See [Adaptive design](ADAPTIVE_DESIGN.md).
@@ -17667,3 +17671,188 @@ Claude finished V277a's 19 work orders and C-20 to C-23 (the gate not used).
   geometry byte-identical to main's. The inline formulas in part 8's count are left open.
 - C-22: `bimSunXyz` (Sun panel, "On the dome") now X east, Y north, Z up.
 - npm test 1012/1012; browser check `tests/e2e/bim_phase277a_math_check.mjs` 4/4; V334's IFC check 10/10.
+
+## Phases 364 and 365 (V364, V365) - One path from mass to building (2026-12-24)
+
+Specs `docs/work-orders/v364`, `v365`; research `docs/research/research-mass-to-building.md`; D1 to D6 as recommended.
+
+- V364: after each draw `bimBldMeasure` reads BimCraft's level outlines into `A3D.bimModel.levels`; `bimUsageSummary(null)`
+  adds the building by usage; coverage takes its lowest level on or above the lot; a branch is measured with its own building.
+  `A3D.bimModel.use` holds the usage. The Properties part is its own file, `properties/building-usage.js`, not `usages.js`.
+- V364 C-15: BimCraft announces no selection change, so its selection is read after a press or key in its frame. The app's
+  selection is kept by GlobalId through a redraw. New bus event `bim.ready` when the frame has loaded.
+- V365: `bimMassToBuilding` checks everything first, writes with a separate engine, then takes one undo step. "Use the mass
+  again" does not remove the building, and says so. A made mass counts nowhere while the project has a building.
+- V365's browser check is in V364's script. 5 floors 0.5 s and 40 floors 2.4 s in the page (container, software drawing).
+- Not checked in a browser: the selection in split view, adding a mass to a building already there (unit-tested on
+  BimCraft's core), a file opened from disk, a real phone.
+
+## Phase 366 (V366) - Analyze the design (2026-12-24)
+
+Spec `docs/work-orders/v366`; research `docs/research/research-analyze-present.md`; D1 to D7 as recommended.
+
+- `bimDsAll` exchanges the building's parts for its blocks (`bld:0`, ...) made from `A3D.bimModel.levels[].rings`. A part more than half a
+  metre outside every block stays and casts shade; a roof is studied and hides the flat top under it. No outline: the parts, and it says so.
+- A project saved before V366 has levels with no `rings`: `bimBldWait` measures them the first time an analysis asks.
+- The podium and tower: facade 2614 m2, roof 1206 m2, 2037 MWh a year, as masses and as the building. 40 storeys: solar 0.09 s.
+- Found by the real-core test, not by the hand cases: a mass's sliced floors carry points along their edges that move from floor to floor,
+  so every floor got a roof. `bimMbRoofs` compares the plan's cleaned outlines.
+- An old fault fixed: in plan and parallel views Ladybug's drawing kept the faces turned away from the eye (`V.d` points to the eye).
+- The wind refuses a building under 2 cells across: with 200,000 cells a 24 m wide, 124 m high tower is 0.6 cells. A finer grid is not timed.
+- `wind-panel.test.mjs`'s cube runs on 14,000 cells, not 6000, where it was too small for the new rule.
+- V143's and V172c's older browser suites were not run (Rule 1). They count results by face, not by cell, so some of their numbers may differ.
+
+## Phase 367 (V367) - Present the design (2026-12-24)
+
+Spec `docs/work-orders/v367`; research `docs/research/research-analyze-present.md`; D4 to D7 as recommended.
+
+- The podium and tower, as masses and as the building: 4020 m2 GFA, 4400 m2 GBA, 30 homes, 9 storeys, FAR 1.34, 40 %. The key `gba` was
+  another name for `gfa`; it is now its own field, so a board with `{{gba}}` shows the built area.
+- `bimRenderSourceToCanvas` takes a fixed camera and `A3D.pic` (sun, colours, lot, backdrop). An ordinary sheet's PNG is
+  byte-identical to V366's build (one sheet, three viewports, compared once).
+- An old fault fixed: `bimDsAll` studied the zoning envelope as if it were a building, and it cast shade. It is now left out.
+- DA-03 stacks the shadows over the axonometric: side by side, the three shadow plans were too small to read.
+- The street view steps back until the design's box is in the picture; from the first distance the tower's top was cut off.
+- 40 storeys: analyzed, drawn and shown in 2.1 s in the container's browser; pressed again with nothing changed, 19 ms.
+- `bimPrdWarm` draws one picture a timer turn, so the page answers between them.
+- No full regression was run (Rule 1).
+
+## Phase 368 (V368) - The path, always in view (2026-12-24)
+
+Spec `docs/work-orders/v368`; research `docs/research/research-path-options.md`; D1 to D4 and D8 as recommended.
+
+- The podium and tower from the bar's own buttons: a mass, 9 levels and 36 walls, analyzed, the slide show. 4020 m2 GFA, FAR 1.34, 30 homes,
+  29.3 m over 25. The tower two floors higher and updated: 11 levels, 44 walls, 5200 m2 GBA. Back to the masses: 4400 m2, not 8800.
+- Restoring a version or opening a branch keeps the boards (`bimRestoreState` sets `A3D.pres` only from a state that has one).
+- BIM kept the building it had open by its revision number alone; two buildings can share one. It now compares the text too.
+- **Make building could hang.** The engine holds one model, and the levels were being measured while the building was drawn: two loads
+  at once, and one never ended. About half the runs at 40 storeys on this build, none of four on V367's, whose page asked for the levels less
+  often; the overlap was already there. `bimBldTurn` runs the loads one after another: 12 of 12 finished after it.
+- 40 storeys: the bar's facts take 1 to 4 ms after a change, 0.1 ms with none.
+- V351's check has three failures that V367's build has too (walls by thickness, the renamed row, our own walls). Not looked into here.
+- No full regression was run (Rule 1).
+
+## Phase 369 (V369) - Design options (2026-12-24)
+
+Spec `docs/work-orders/v369`; research `docs/research/research-path-options.md`; D5 to D8 as recommended.
+
+- **C-12 proved:** with another option read and pictured, the drawing on screen is the same pixel for pixel, also when drawn again; the
+  objects (the same ones, not copies), selection, changes not committed, numbers and undo steps are the same.
+- The podium and tower against a slab: 4020 and 5460 m2 GFA, 30 and 46 homes, 29.3 and 16.9 m. A limit set in B is read in A.
+- Four options of 40 storeys compare in under the 5 s asked for; with nothing changed the comparison takes 1 ms.
+- An option left with only the site changed gets no new version (`bimOpChanged`).
+- An undo state now has `opt`, the option it is of. Without it, Undo after opening B put A's design on B, and leaving B kept it there.
+- The History panel's own branch list opens a branch the same way, so it no longer refuses over changes not committed. The hook
+  `__a3dBranchSwitch` still does (V151's check, 56 of 56).
+- V146's check has three failures that V367's build has too: it counts 10 project parts, and V329 made them 11. Not changed here.
+- No full regression was run (Rule 1).
+
+## Phase 370 (V370) - A site from an address (2026-12-25)
+
+Spec `docs/work-orders/v370`; research `docs/research/research-site-mass.md`; D1 to D5 and D8 as recommended.
+
+- Faults first: Generate massing twice counted the building twice (18 000 m2 for 9000), deleted a changed storey unasked, and left storeys
+  with no usage out of the GFA; the box dialog's 10 was drawn 3.5 m. All four fixed.
+- V329's check failed on main because it sent the building again half a second after BIM opened, which cancelled BIM's own downloads. The
+  check now waits for one second with no request. The app was not at fault.
+- The lots, from the services' real replies: 21 in Philadelphia, 70 in New York, 120 in Amsterdam. Lot as drawn against the service's own
+  figure: Philadelphia 0.0 % at the median; New York 5.8 %; the Netherlands 1.8 %. **SPEC's target of 1 % is met in Philadelphia only.**
+  The lines are drawn as published (measured again apart from the app, the same areas): the recorded figure is another number, so the
+  card gives both when they differ by more than 1 %, and what is allowed follows the lot as drawn.
+- The point of 1234 Market St falls 7 m outside its lot, in the street: the nearest lot within 30 m is offered, and the card says so.
+- Philadelphia's zoning reads the district (CMX-5) and no longer its group (`BIM_ZN_ATTR.district` takes `long_code`).
+- Limits filled in for a lot go when another lot takes its place, also after the first was deleted.
+- An old project loses the owners' names as it opens; a version in its history that held them is stored again under its new hash.
+- No full regression was run (Rule 1).
+- An old fault found here and fixed: on a phone the path's chip (V368) never changed by itself, because the timer that redraws it was started
+  only by the ribbon. V368's check redrew it by hand and could not see it. It now starts with the interface.
+
+## Phase 371 (V371) - A mass by its numbers (2026-12-25)
+
+Spec `docs/work-orders/v371`; research `docs/research/research-site-mass.md`; D6 to D8 as recommended.
+
+- The 3000 m2 lot, FAR 3, 25 m, 60 %: Draw a mass gives 4 storeys of 1800 m2, 69 homes. Fill stops at 5 by the ratio, at 8 by the height with
+  FAR 6. Generate massing: 2 masses, 6 storeys, 9000 m2 GFA, 95 homes, 18.6 m. It filled 9000 m2 gross before, 8100 of GFA.
+- Homes are counted a mass at a time, so the last, smaller storey's are rounded down on their own: 95, and 96 once it is one building.
+- WO-02 takes a cone cut short, whose points are only at its base and top. D7 refuses it, so `bimMnStraight` asks for a corner over
+  each corner.
+- A building's walls are drawn to the millimetre, so 9000 m2 came back as 9000.1 and showed as over its limit. Over is now by 0.01 %.
+- Storeys generated before V371 stay one floor each until they are generated again (`massing.ftf` is missing on them).
+- Fill reads the ratio, the height and the storeys limit. It does not read setbacks that start higher up: the zoning table shows those.
+- No full regression was run (Rule 1).
+
+## Phase 373 (V373) - The first press works (2026-12-25)
+
+Spec `docs/work-orders/v373`; research `docs/research/research-first-press.md`; D1 to D5 as recommended.
+
+- Wall in a new project: ready to draw 2.5 to 3.5 s after one press, on a desktop and at 390 px. The empty building is only open in BIM: the
+  project has none, and nothing to undo, until something is drawn.
+- BimCraft builds no ribbon on a phone, so `[data-ws-command]` is not there. Its own buttons are, and are on before any building is open: a
+  press then did nothing, and the check passed. The press now waits for `[data-close-model]` to come on, and turns Draw on first. The check
+  asks for an open plan too.
+- The plan of a 20 m mass prints at 1:100 on A3, 200.4 mm across. MarkupCraft 0.13 reads a page's scale only from a file with its own Info key,
+  not from the PDF's standard `/VP`, so the sheet has both. It opens as 1:100, not "Not calibrated".
+- Philadelphia, 1136 Arch Street: the zone and the ground 1.7 s after Use this lot, 173 buildings and the roads after them. The ground took
+  6.5 s at first: its triangles, on a 5 m grid, were worked out twice and all of them drawn. The last triangulation is now kept,
+  and a service's ground shows its contours only, with its points and triangles when it is selected.
+- Every service failing: the lot is used, each failure is named, Analyze asks for the offset, and Try again brings the rest and leaves
+  the offset that was typed.
+- From disk (`file://`) BIM cannot run and says so; the plan prints.
+- Checks run after it: V342, V366, V368, V370 and V371. No full regression was run (Rule 1).
+
+## Phase 374 (V374) - Work by role (2026-12-25)
+
+Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`; D1 to D8 as recommended.
+
+- Part A, the phone. At 390 px all eight sister apps open by a swipe and a tap, 95 % or more of each uncovered; before, four and More were
+  off the bar, and the three measured opened with 0 % seen. `bimShellSetTab` always opened the drawer; `bimShellClears` now says when not to.
+- The bar shows five and a half tabs at any width, so a tab cut in half says there are more. At 64 px each, five fitted exactly and nothing did.
+- Home's cards read the workspace's first tab from the ribbon, and a phone has none: Report and price opened nothing. `bimRibWorkspace`
+  now opens the workspace's own app then.
+- On its side a phone's rail is 148 px high for six tabs and six tools, and could not slide. It does now. An app there has a strip about
+  108 px high, for the ribbon keeps its full height: not part of this, and still open.
+- The check swipes with real touch events: `Input.synthesizeScrollGesture` moved nothing. `tests/e2e/bim_phase374_work_by_role_check.mjs`.
+- No real phone was tried. No full regression was run (Rule 1).
+- Part B, words. `commands/words.js`: the table and `bimWdFind` (WO-01). The words' tools come first, after a command typed by its own name; e01 run
+  again on the new build finds nothing for 0 of 85 words, 27 before (`experiments/v374-work-by-role/e01-after-b.txt`).
+- Letters inside a word of a sister app's tool now rank after every whole word: "duct" gave Deduct first. Our own names are run together
+  (SUNSTUDY), so inside one still counts as before; ranking them last too put SUNHOURS above SUNSTUDY for "sun study".
+- BimCraft draws its ribbon as it runs, so `tools/bim_tools.mjs` reads it from the running page with a building open: 227 buttons, 180 tools kept.
+  Left out: what it says is not built, not in this version, or cannot act (Time against the fee, Library updates). A tool one of our commands
+  already opens is that command's row.
+- A tool found first and pressed with no building: Footing stopped with "open a model or start a new building first", words the waiting press did not
+  know as "not yet" (`BIM_BPR_SHUT`). On a phone, Equipment, Valve, Footing and others asked for a wider screen though BimCraft has their own
+  buttons; the list now carries each tool's button, in place of the five kept by hand.
+- Duct from Find a tool in a new project: ready in 4.0 s on a computer, 4.5 s on an emulated phone (software drawing). Schedules, Model Checks,
+  Interference Check and Floor Plan still ask for a wider screen on a phone.
+- Part C, units. `units-text.js` is pure (WO-02 to WO-04); `units-project.js` is what the app calls. A project in m, cm or mm takes the old path at
+  every place, so its numbers are the same to the digit; only feet take the new one. 3.8227 m reads 12'-6 1/2", and leaving the field moves nothing.
+- `A3D_UNITS.own` marks a project whose unit was chosen. Only such a project tells the sister apps, through `cc-units`. A project saved by the build
+  before this (`efce23cd`, opened by the check) has none: it stays in metres and leaves the key alone.
+- BimCraft reads `bimcraft.model.units` before `cc-units`, so a unit once picked in its own bar held against the project's. Telling clears it.
+- Opened after the choice, BIM, Civil, Model, Takeoff and Markup read in it, both ways. Open already: BIM follows, Markup and Model keep theirs until
+  opened again. Civil's new projects are in US survey feet. Parts and Detail do not read the key.
+- Lot lines and setbacks are in decimal feet, as surveys write them; areas in whole square feet, with acres. Volumes, usage areas, text heights,
+  ground elevations and the analysis boards stay metric and say so.
+- Playwright's Chromium says en-US, so new projects in the suites would start in feet: `run_all.py` sets `LANGUAGE=en_GB`. No full regression was run.
+- `node --check` fails on `hub/hub.js`, as it did before this: it declares `A3D_HUB`, which it also imports from `history/hub-sync.js`.
+- Part D, roles. `roles.js` is pure (WO-05 and the table); `roles-run.js` asks, chooses and runs. The question is a child of `.a3d-tb`, the row above
+  the drawing, whose padding its margins take: the drawing's box is the same to the pixel with it and without it on five screens.
+- Every button of every role was pressed from an empty project, 35 on a computer and 34 on an emulated phone (Clash check asks for a wider screen there
+  and is not offered). The ten BIM tools are checked by the tool armed in BIM's page, not by the page opening.
+- Left out because an empty project refuses them: Export PDF, CUTFILL, SLOPEMAP, SURVEYCHECK, LANDXMLOUT, MEASURE, ground contours and pads.
+- Found on the way: BEAM pressed BIM's Framing, which frames a wall that is there; it presses Beam now, by its ribbon command (its button pressed directly was too early 5 times in 8). The phone's row above the drawing sat 14 px under
+  the tabs (`--a3d-top-h` was 44 where the tabs are 58), which is what cut its Props button in half.
+- Punch list, daily log and site photo in Find a tool lead to the Field report first.
+- Part E, on site, on the Field report (the owner: "Use the Field report", not a second list). Its first page has three large buttons, Punch
+  item, Daily report and Photo, then what is open, late ones first. On a phone in the browser: a photo, the words and a place on an empty plan in
+  five taps with no network, there after a reload, and in the file opened on another phone. `field/fr-site.js`, `css/panels/field-site.css`.
+- A place needs no model: with nothing under the tap, the pin goes on the current level.
+- A daily report starts with the day added up (opened, closed, still open, late), takes deliveries, prints, and asks Open-Meteo for its weather when
+  pressed. The credit is kept in the words themselves. The service answered once from here with a real day, then refused this shared address
+  for its daily limit, so the browser check answers in its place.
+- Fixed: a project file saved after a reload left out the report's photos unless the report had been opened, for only those in memory were
+  written. `bimFileBytes` reads them first; the boards' images had the same gap and are read too.
+- Fixed: a tap on a button straight from a typed field did nothing, for the field's change drew the panel again between the press and the click. The
+  panel waits for the click, and the field gone to next keeps the caret.
+- 60 drawn photos of 2048 by 1536 make a project file of 61 MB. V363's own suite passes, 59 of 59. No real phone, no full regression (Rule 1).

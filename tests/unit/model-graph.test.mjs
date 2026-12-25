@@ -5,12 +5,12 @@ const E=loadEngine();
 test('V230 graph rejects a cycle and cuts off a diamond at unchanged stamps',()=>{
   const nodes={a:{op:'value',value:1},b:{op:'expr',formula:'x*0',wires:{x:'a'}},
     c:{op:'expr',formula:'x-x',wires:{x:'a'}},d:{op:'expr',formula:'x+y',wires:{x:'b',y:'c'}}};
-  const first=E.bimMgRun(nodes);
+  const first=E.bimStudyRun(nodes);
   assert.deepEqual(first.ran,['a','b','c','d']);
-  const next=E.bimMgRun(nodes,first.cache,{a:2});
+  const next=E.bimStudyRun(nodes,first.cache,{a:2});
   assert.deepEqual(next.ran,['a','b','c']);
   nodes.a.wires={x:'d'};
-  assert.equal(E.bimMgOrder(nodes).error,'cycle');
+  assert.equal(E.bimStudyOrder(nodes).error,'cycle');
 });
 test('V230 model definitions run through checked forms and read-only registry calls',()=>{
   const m=E.bimMgExample(),d=E.bimMgExport(m);
@@ -18,9 +18,9 @@ test('V230 model definitions run through checked forms and read-only registry ca
   assert.equal(E.bimDesignLocal(d,{width:10}).values.area,90);
   const nodes={water:{op:'tool',tool:'bioretention',args:{rain:1.2,acres:2.5,impervious:60}},
     area:{op:'expr',formula:'x',wires:{x:'water.area'}}};
-  assert.ok(E.bimMgRun(nodes).values.area>2600);
+  assert.ok(E.bimStudyRun(nodes).values.area>2600);
   nodes.water.tool='place_layout';
-  assert.match(E.bimMgRun(nodes).error,/read-only/);
+  assert.match(E.bimStudyRun(nodes).error,/read-only/);
 });
 test('V231 seeded search respects steps, reproducibility and Pareto membership',()=>{
   const m=E.bimMgExample();

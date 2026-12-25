@@ -7,11 +7,11 @@ import { bimExportDWG } from './dwg-io.js';
 import { bimOcctIsSolid } from '../solids/occt-adapter.js';
 import { bimOcctExportStep } from '../solids/occt-tools.js';
 import { bimCraftAppIfcText } from '../bim/bimcraft-app.js';
-import { markupCraftAppPlanPdf } from '../markup/markupcraft-app.js';
 import {
   A3D_CRAFTDOC, bimCraftDocCapture, bimCraftDocEntry, bimCraftDocGet, bimCraftDocWin
 } from './craft-docs.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
+import { bimPpBytes } from '../sheets/plan-print.js';
 import { hubCraftApi } from '../hub/hub.js';
 import { hubCraftOf, hubCraftToolSel } from '../hub/craft-search.js';
 
@@ -136,7 +136,7 @@ function bimXsetReady(id){
 /* one file of the set: [{name, bytes}] */
 function bimXsetRun(r){
   var stem=bimFileStem()||'project';
-  if(r.id==='pdf-plan')return bimXsetBytes(markupCraftAppPlanPdf()).then(function(b){return [{name:stem+'-plan.pdf',bytes:b}];});
+  if(r.id==='pdf-plan')return bimXsetBytes(bimPpBytes(true)).then(function(b){return [{name:stem+'-plan.pdf',bytes:b}];});
   if(r.id==='dxf-plan')return bimXsetBytes(bimBuildDXF().text).then(function(b){return [{name:stem+'-plan.dxf',bytes:b}];});
   if(r.id==='dwg-plan')return bimExportDWG(undefined,true).then(function(w){if(!w)throw new Error('cc-dwg wrote nothing');return [{name:stem+'-plan.dwg',bytes:w.bytes}];});
   if(r.id==='ifc-building')return bimXsetBytes(bimCraftAppIfcText()).then(function(b){return [{name:stem+'.ifc',bytes:b}];});
@@ -218,4 +218,4 @@ function bimXsetAsk(){
   var go=d.querySelector('[data-xsetk="go"]');if(go)go.focus();
   return d;
 }
-export { BIM_XSET, bimXsetAsk, bimXsetMake, bimXsetOff };
+export { BIM_XSET, bimCrc32, bimUtf8, bimXsetAsk, bimXsetMake, bimXsetOff, bimZipStore };

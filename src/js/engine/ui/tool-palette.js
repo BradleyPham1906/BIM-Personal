@@ -47,6 +47,7 @@ import { bimRunAct } from './dock-tooltips.js';
     {id:'bim:dim',label:'Dimension',ic:bimTPalIc('<path d="M4 9v6M20 9v6M4 12h16"/><path d="m7 10-3 2 3 2M17 10l3 2-3 2"/>')},
     {id:'m:del',label:'Delete',ic:bimTPalIc('<path d="M5 7h14M9.5 7V5h5v2M7 7l1 12.5h8L17 7"/>')},
     {sep:1},
+    {id:'x:ring',label:'Tool ring',ic:bimTPalIc('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="5" cy="12" r="2"/>')},   /* __acad3dV372: hand-ring-ui.js registers its action */
     {id:'more',label:'All tools',ic:bimTPalIc('<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>')}
   ];
   var BIM_TPAL_SKTOOL={line:'s:line',poly:'s:line',rect:'s:rect',circle:'s:circle',wall:'bim:wall',door:'bim:door',window:'bim:window',dim:'bim:dim'};
@@ -293,16 +294,26 @@ import { bimRunAct } from './dock-tooltips.js';
       if(b){b.setAttribute('aria-label','Panel width '+w+' px: '+(nx>w?'widen to '+nx:'back to '+nx));b.title=b.getAttribute('aria-label');}
     }catch(eW){console.warn('[BIM] Dock width could not be set',eW);}
   }
+  /* __acad3dV374a: a sister app just opened under a drawer (a phone, an upright tablet) is what was asked for, so the
+     drawer stays shut; its button again (t===was) opens the drawer */
+  function bimShellClears(t,was,over){return !!over&&t!==was&&/craft$/.test(String(t));}
+  /* the phone's bar slides: the tab in use is brought into view, clear of More, which stays at the right */
+  function bimShellRailShow(){
+    var r=document.getElementById('a3d-rail'),b=r&&r.querySelector('.a3d-railbtn.active'),m=r&&r.querySelector('.a3d-railmore');
+    if(!b||!m||A3D_SHELL_TIER!=='phone')return;
+    r.scrollLeft=Math.max(0,b.offsetLeft-(r.clientWidth-m.offsetWidth-b.offsetWidth)/2);
+  }
   function bimShellSetTab(t){
     var sh=document.getElementById('a3d-shell'),was;
     if(!sh)return false;
     was=sh.getAttribute('data-tab');
-    sh.classList.remove('collapsed');
+    sh.classList.toggle('collapsed',bimShellClears(t,was,bimShellOverlay()));   /* __acad3dV374a */
     sh.setAttribute('data-tab',t);
     var btns=sh.querySelectorAll('#a3d-rail .a3d-railbtn[data-tab]'),i;
     for(i=0;i<btns.length;i++)
       btns[i].classList.toggle('active',btns[i].getAttribute('data-tab')===t);
     bimShellDockW();
+    bimShellRailShow();
     try{bimCleanShell();}
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */
@@ -497,6 +508,6 @@ import { bimRunAct } from './dock-tooltips.js';
   }
 export {
   BIM_LEFT_KEEP, BIM_LEFT_MIN, BIM_LEFT_RAIL, bimBuildShell, bimLeftSetWidth, bimLeftState, bimShellDockW,
-  bimShellMore, bimShellSetTab, bimTPalAct, bimTPalActive, bimTPalDrop, bimTPalFold, bimTPalPlace,
-  bimTPalPrefs, bimTPalSync, bimWatchShell, fitScene
+  bimShellMore, bimShellSetTab, bimTPalAct, bimTPalActive, bimTPalDrop, bimTPalFold, bimTPalIc, bimTPalPlace,
+  bimTPalPrefs, bimTPalSync, bimTPalTool, bimWatchShell, fitScene
 };

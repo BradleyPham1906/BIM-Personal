@@ -10,6 +10,7 @@ import { bimBuildWallGeometry, bimCarryBim } from '../bim/import-compliance.js';
 import { bimBuildColumnGeometry } from '../bim/columns-openings.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { bimDispLen, bimUnitLabel } from '../properties/palette.js';
+import { bimUnFeet, bimUnTyped } from '../properties/units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
@@ -367,7 +368,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* The read-out while a face is pushed: its size as it is now, how far it has gone, what it landed on. */
   function bimPushReadout(d){
     var typed=bimGizmoTyping(),f=d.f;
-    if(typed!==null)return 'DISTANCE  '+typed+'_ '+bimUnitLabel();
+    if(typed!==null)return 'DISTANCE  '+(bimUnFeet()?bimUnTyped(typed+'_'):typed+'_ '+bimUnitLabel());
     var o=objById(f.kind==='sketch'?d.padId:d.id),size='';
     if(f.kind==='sketch')size='HEIGHT '+bimFmtLen(Math.abs(d.dist))+'  ';
     else if(o&&f.kind==='prm')size=f.dimName.toUpperCase()+' '+bimFmtLen(bimPrmDim(o,f.param))+'  ';
@@ -394,7 +395,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       cx=r.left+sp[0];cy=r.top+sp[1];
     }
     bimValueBox({x:cx,y:cy,label:named?f.dimName:(f.kind==='sketch'?'Pull to a height':'Push or pull by'),
-      unit:bimUnitLabel(),value:(prefill!==undefined&&prefill!==null)?prefill:(named?bimDispLen(f.dim):''),
+      unit:bimUnitLabel(),len:true,value:(prefill!==undefined&&prefill!==null)?prefill:(named?bimDispLen(f.dim):''),
       hint:named?('The new '+f.dimName.toLowerCase()+'; Enter to apply, Esc to cancel'):
         (f.kind==='sketch'?'Up is positive, down negative; Enter to apply':'Out along the arrow; a minus pushes in. Enter to apply'),
       submit:function(text){

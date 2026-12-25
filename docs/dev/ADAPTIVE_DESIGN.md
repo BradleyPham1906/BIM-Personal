@@ -62,12 +62,12 @@ print(len(cadcraft.programme()["items"]))
 
 ## Model graph and design exploration
 
-Run `MODELGRAPH` or open Model graph in Programme. The starting example links two dimensions to floor area and perimeter. Select a card to edit it. Drag cards to arrange the view. **Pop out** opens a second view. Reopen a stale view after changing the graph elsewhere.
+Run `MODELGRAPH` or open Model graph in Programme. The starting example links two dimensions to floor area and perimeter. Select a card to edit it. Drag a card to snap it to the 20-unit grid. Drag an output port to an input to replace a connection. Pan on empty space and zoom with the wheel or a pinch. Right-click or hold a card for its menu. **Pop out** opens a second view. Reopen a stale view after changing the graph elsewhere.
 
 - Add a value, formula or read-only design tool. Select the receiving node, choose a source, enter an optional output path such as `score.maxAreaError` and name the receiving argument. **Connect** refuses cycles. Click a wire label to disconnect it. Tool constants use a JSON object. Wired inputs override constants.
 - For a study of the current building, import a programme first and choose **Programme study**. This replaces the current graph in one undo step. It varies room depth and corridor width, maximizes fill and minimizes worst area error. **Explore** compares up to 500 distinct stepped samples. The parallel coordinates chart highlights Pareto candidates in green. Pattern search polls neighbours using the first objective in node order.
-- **Use** sets the graph inputs. Select the plan node and click **Place rooms** to apply that study to the active building. Model edits never run during sampling.
-- **Export** creates a definition for the Design tools form. Opening a BimCraft visual script instead preserves its node identifiers, links and positions. On HTTP, **Preview script** runs the bundled geometry and calculation nodes. Export to the BIM visual script editor for commands requiring BIM model access.
+- **Use** sets the graph inputs. Select the plan node and click **Place rooms** to apply that study to the active building. Model edits never run during sampling. For an edit node, inspect the pending arguments and press **Run edit**.
+- **Export** creates a definition for the Design tools form. Opening a BimCraft visual script preserves its node identifiers, links and positions. On HTTP, **Preview script** runs the bundled geometry and calculation nodes. Use **Convert to nodes** for number, text, toggle, expression, series, range and watch nodes. Other types are omitted on conversion. Export the original script before conversion for commands requiring BIM model access.
 
 ## Reproduce the checks
 

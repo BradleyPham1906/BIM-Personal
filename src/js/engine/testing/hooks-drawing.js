@@ -15,6 +15,9 @@ import {
 } from '../drawing/point-node.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import {
+  bimOpChanged, bimOpDelete, bimOpList, bimOpNew, bimOpOpen, bimOpRename
+} from '../history/options-run.js';
+import {
   bimFormatBearing, bimLegsFromRing, bimParseBearing, bimParseLegs, bimSetbackRing, bimTraverse
 } from '../survey/survey-arithmetic.js';
 import {
@@ -56,6 +59,17 @@ import {
   bimBuildStairGuardMesh, bimBuildStairLayout, bimBuildStairPathGeometry, buildStairSolid
 } from '../bim/stairs.js';
 import { bimLayerByName } from '../layers/select-change.js';
+import { bimBldUseChange } from '../properties/building-usage.js';
+import { bimGeoPublicState } from '../properties/map-address-site-data.js';
+import { bimDsAll, bimDsStudy } from '../analysis/design-solids.js';
+import { bimAnalyzeDesign, bimDesignRec, bimDesignText } from '../analysis/design-study.js';
+import { A3D_WIND, bimWindSetup } from '../analysis/wind-panel.js';
+import { refreshProps } from '../site-analysis/panel.js';
+import {
+  bimMnFill, bimMnFits, bimMnList, bimMnNew, bimMnOf, bimMnSet
+} from '../site-tools/mass-numbers-run.js';
+import { bimMassToBuilding } from '../site-tools/mass-building-run.js';
+import { bimMbMake, bimMbNow, bimMbPlain, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimImportDXF } from '../io/import-dxf.js';
 import { bimXrefList } from '../io/xref.js';
 import { A3D_OCCT, bimOcctIsSolid, bimOcctShapeOf } from '../solids/occt-adapter.js';
@@ -89,7 +103,7 @@ import {
 } from '../io/craft-docs.js';
 import { bimRouteFile, bimRouteGo, bimRouteKind, bimRouteTargets } from '../io/file-route.js';
 import { BIM_XSET, bimXsetAsk, bimXsetMake, bimXsetOff } from '../io/export-set.js';
-import { bimBldCommit, bimBldDraw } from '../bim/bim-model.js';
+import { bimBldCommit, bimBldDraw, bimBldLevels } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_GL, setA3D_GL, setA3D_GL_FAILED } from '../render/webgl.js';
 import {
@@ -124,7 +138,9 @@ import {
   A3D_GPU, bimBenchmark, bimGpuCompare, bimGpuPref, bimGpuStart, bimGraphicsLabel, bimGraphicsSet,
   bimRenderBench, bimStressModel
 } from '../render/webgpu.js';
+import { bimLensValue } from '../map/colour-lens.js';
 import { A3D_MAP, bimMapDrop, bimMapTileCorners, bimMapTileUrl } from '../map/map-tiles.js';
+import { A3D_SLT, bimSltAct, bimSltFrom, bimSltPress, bimSltSelect } from '../map/site-lots-run.js';
 import { bimDrapeTiles, bimTerrainMeshData, paint } from '../map/terrain-3d.js';
 import { bimWalkPhysChar } from '../walk/walk-physics.js';
 import { A3D_WALK, bimWalkCam, bimWalkEnter, bimWalkLeave } from '../walk/walk-mode.js';
@@ -185,12 +201,22 @@ import {
 import { bimPlaceFamilyInstance } from '../assets/blocks.js';
 import { bimActivateView, bimCaptureView, bimToggleLevelFilter } from '../views/saved-views.js';
 import { bimKeyForControl } from '../sheets/viewports.js';
+import { bimBoardById, bimBoardHtmlFor } from '../sheets/boards.js';
+import { bimLiveGet } from '../sheets/live-sources.js';
+import { A3D_DVP, bimDvFacts } from '../sheets/design-views.js';
+import { A3D_OPC, bimOcAll, bimOcOpen } from '../sheets/design-options.js';
+import { bimDbFig } from '../sheets/design-boards.js';
+import { bimPrdNeeds, bimPrdStudySet, bimPresentDesign } from '../sheets/design-present.js';
+import { bimRptExportPdf, bimRptFill, bimRptGet } from '../sheets/report-build.js';
 import { drag, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimTouchDist, bimTouchFakeEvent, bimTouchMid } from '../ui/touch-input.js';
 import { bimHomeAct, bimHomePage } from '../ui/home.js';
 import { A3D_CDOCK } from '../ui/craft-docks.js';
 import { A3D_SPLIT } from '../ui/view-split.js';
+import { A3D_PA, bimPbAct, bimPbDraw, bimPbFacts } from '../ui/path-bar.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
+import { bimSelGuids } from '../hub/hub-select.js';
+import { bimSelApi, bimSelInBim, bimSelPull, bimSelPush } from '../hub/hub-live.js';
 import { bimLoadUIPanelPrefs, bimSetUIPanelVisible } from '../ui/build-ui.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
@@ -529,6 +555,30 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV350c='workflow: the apps\' own items';
   window.__acad3dV350d='workflow: contacts and a call log';
   window.__acad3dV351='takeoff live,building by type,gone rows to 0,pinned project,detail live';
+  window.__acad3dV364='building areas,building usage,one selection';
+  window.__acad3dV365='mass to building';
+  window.__a3dBldUse={levels:function(){return bimBldLevels();},set:bimBldUseChange,use:function(){return A3D.bimModel&&A3D.bimModel.use;}};
+  window.__a3dMakeBuilding=bimMassToBuilding;
+  window.__acad3dV366='analyze the design';
+  window.__a3dStudy={run:bimAnalyzeDesign,rec:bimDesignRec,text:bimDesignText,study:function(ids){var D=bimDsStudy(ids||null);return {cut:D.cut,by:D.by,count:D.count,ids:D.T.map(function(t){return t.o.id;})};},
+    lens:bimLensValue,live:function(k){return bimLiveGet(k);},wind:function(){return bimWindSetup(bimDsAll().objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,0,0);},winds:A3D_WIND};
+  window.__acad3dV367='present the design';
+  window.__a3dPresent={run:bimPresentDesign,needs:function(){return bimPrdNeeds();},study:bimPrdStudySet,facts:bimDvFacts,live:function(k){return bimLiveGet(k);},fig:function(f,o,n){return bimDbFig(f,o||null,!!n);},
+    fill:bimRptFill,pdf:bimRptExportPdf,rpt:function(){return bimRptGet();},board:function(id){return bimBoardById(id);},html:function(id,n){return bimBoardHtmlFor(id,!!n);},pics:function(){return {drawn:A3D_DVP.drawn,ids:Object.keys(A3D_DVP.img)};}};
+  window.__acad3dV368='the path always in view';
+  window.__a3dBuildingText=function(){return A3D.bimModel?A3D.bimModel.ifc:'';};
+  window.__acad3dV369='design options';
+  window.__a3dOptions={list:bimOpList,make:bimOpNew,open:bimOpOpen,rename:bimOpRename,del:bimOpDelete,all:bimOcAll,compare:bimOcOpen,changed:bimOpChanged,ms:function(){return A3D_OPC.ms;}};
+  window.__a3dPath={facts:bimPbFacts,draw:bimPbDraw,act:bimPbAct,state:function(){return {ms:A3D_PA.ms,open:A3D_PA.open,now:bimMbNow(),plain:bimMbPlain(A3D.bimModel)};},update:bimMbUpdate,back:bimMbUnmake,make:bimMbMake};
+  /* __acad3dV371: a mass by its numbers */
+  window.__acad3dV371='storeys,filltothelimit,drawamass,massesnotstoreys';
+  window.__a3dMn={list:function(){return bimMnList().map(function(o){var M=bimMnOf(o);return {id:o.id,name:o.name,n:M.n,h:M.h,y0:M.y0,gfa:M.gfa,gba:M.m.GBA,units:M.m.values.units,usage:o.usage||'',straight:M.straight};});},set:bimMnSet,fill:bimMnFill,fits:function(id){return bimMnFits(objById(id));},add:bimMnNew};
+  /* __acad3dV370: the lots around an address */
+  window.__acad3dV370='addresslot,noowners,onlypublishedlimits';
+  window.__a3dLots={from:bimSltFrom,state:function(){var S=A3D_SLT;return {st:S.st,n:S.lots.length,sel:S.sel,d:S.d,err:S.err};},lots:function(){return A3D_SLT.lots;},act:bimSltAct,press:bimSltPress,pickLot:bimSltSelect,clean:bimGeoPublicState};
+  window.__a3dBimSel={get:function(){return {sel:A3D.sel,sel2:A3D.sel2,set:A3D.selSet};},push:bimSelPush,pull:bimSelPull,read:function(){var m=bimSelApi();return m?bimSelInBim(m):null;},
+    objs:function(){return A3D.objs;},model:function(){return bimSelGuids(A3D.objs,A3D.selSet);},
+    select:function(ids){A3D.selSet=ids.slice();A3D.sel=ids[0]||null;A3D.sel2=null;refreshTree();refreshProps();paint();}};
   window.__a3dExportSetAsk=bimXsetAsk;   /* __acad3dV349f: the top bar's Export set */
   window.__a3dSplit=function(){return A3D_SPLIT.on;};
   window.__a3dCraftDock=function(){return {id:A3D_CDOCK.id,left:!!A3D_CDOCK.L,right:!!A3D_CDOCK.R};};

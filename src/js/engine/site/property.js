@@ -8,6 +8,8 @@ import {
 import { bimPointInPoly } from '../bim/rooms.js';
 import { bimLayerAlpha, bimLayerPickable, bimLayerShown } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimDispNum } from '../properties/palette.js';
+import { bimUnAreaOr, bimUnFeet, bimUnLotOr } from '../properties/units-project.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
@@ -84,12 +86,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       }
       ctx.font='10px system-ui,sans-serif';ctx.fillStyle=sel?'#9ec1ff':'#e8c887';
       ctx.textAlign='center';ctx.textBaseline='bottom';
-      for(k=0;k<S.segs.length&&k<o.legs.length;k++){
+      for(k=0;!(A3D.pic&&!A3D.pic.notes)&&k<S.segs.length&&k<o.legs.length;k++){   /* __acad3dV367: no bearings on a small picture */
         var a=S.segs[k][0],b=S.segs[k][1],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
         if(ang>Math.PI/2)ang-=Math.PI;else if(ang<-Math.PI/2)ang+=Math.PI;
         ctx.save();
         ctx.translate((a[0]+b[0])/2,(a[1]+b[1])/2);ctx.rotate(ang);
-        ctx.fillText(bimFormatBearing(o.legs[k].az)+'   '+o.legs[k].d.toFixed(2)+' m',0,-3);
+        ctx.fillText(bimFormatBearing(o.legs[k].az)+'   '+bimUnLotOr(o.legs[k].d,o.legs[k].d.toFixed(2)+' m'),0,-3);
         ctx.restore();
       }
       if(S.g.setback&&S.g.setback.ring){
@@ -160,8 +162,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       legs:legs.map(function(l){return {b:l.b,az:l.az,d:l.d};}),setbacks:s,layer:A3D.activeLayer};
   }
   function bimClosureText(g){
-    return (g.misclosure<0.0005?'closes':'misclosure '+g.misclosure.toFixed(3)+' m, 1:'+Math.round(g.precision))+
-      ', perimeter '+g.perimeter.toFixed(2)+' m, area '+g.area.toFixed(2)+' m\u00b2 ('+(g.area/10000).toFixed(4)+' ha)';
+    return (g.misclosure<0.0005?'closes':'misclosure '+bimUnLotOr(g.misclosure,g.misclosure.toFixed(3)+' m')+', 1:'+Math.round(g.precision))+
+      ', perimeter '+bimUnLotOr(g.perimeter,g.perimeter.toFixed(2)+' m')+', area '+bimUnAreaOr(g.area,g.area.toFixed(2)+' m\u00b2')+' ('+(bimUnFeet()?bimDispNum(g.area/4046.8564224,3)+' acres':(g.area/10000).toFixed(4)+' ha')+')';
   }
   /* The property dialog: new, or editing an existing parcel. Parses and shows closure as you type. */
   function openPropertyDlg(existing){

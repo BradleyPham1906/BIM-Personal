@@ -13,7 +13,7 @@ import { A3D_BCA, bimCraftAppClose, bimCraftAppOpen } from '../bim/bimcraft-app.
 import { bimSgDerive } from '../bim/split-grammar.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimDefCheck, bimDefForm, bimDefFromHeader, bimToolArgs, bimToolCheck } from './definitions.js';
-import { bimMgRun } from './model-graph.js';
+import { bimStudyRun } from './graph-editor.js';
 import { bimDsTools } from '../site-tools/design-site.js';
 import { bimFlowEval } from './flows.js';
 import { bimSdkRun } from './flows-panel.js';
@@ -21,7 +21,7 @@ import { bimSdkRun } from './flows-panel.js';
   /* __acad3dV353. The SDK checks origin and command before entering this registry.
      The same-origin BIM frame gets namespaced tools. Imported code only runs on explicit Run. */
   var BIM_DESIGN={tools:null,definition:null,runner:null,mirrored:null,tool:'programme'};
-  function bimDesignOpen(tab){A3D_PG.tab=tab;return bimPgOpen();}
+  function bimDesignPanelOpen(tab){A3D_PG.tab=tab;return bimPgOpen();}
   function bimDesignRegistry(){
     if(BIM_DESIGN.tools){
       BIM_DESIGN.tools.bioretention.inputSchema.properties.edition.default=bimStdResolve('water.nys').ed.id.slice(-4);
@@ -142,7 +142,7 @@ import { bimSdkRun } from './flows-panel.js';
     if(b.kind==='rules')return bimSgDerive(b.rules,b.start,b.scope||parsed.args,parsed.args,10000);
     if(b.kind==='graph'){
       if(b.model){
-        var result=bimMgRun(b.model.nodes,null,parsed.args,true);
+        var result=bimStudyRun(b.model.nodes,null,parsed.args,true);
         return result.error?result:{values:result.values};
       }
       var nodes=JSON.parse(JSON.stringify(b.nodes));
@@ -277,6 +277,9 @@ import { bimSdkRun } from './flows-panel.js';
   }
   if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(ev){
     var button=ev.target.closest&&ev.target.closest('[data-design-open]');
-    if(button)bimDesignOpen(button.getAttribute('data-design-open'));
+    if(button)bimDesignPanelOpen(button.getAttribute('data-design-open'));
   });
-export { bimDesignCall, bimDesignHtml, bimDesignMirror, bimDesignOpen, bimDesignRegistry, bimDesignWire };
+export {
+  bimDesignCall, bimDesignHtml, bimDesignLocal, bimDesignMirror, bimDesignPanelOpen, bimDesignRegistry,
+  bimDesignWire
+};

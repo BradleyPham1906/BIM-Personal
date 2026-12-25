@@ -1,0 +1,13 @@
+V363 H5, Chromium 158.0.8127.88
+before: 13 elements, all with a GlobalId: true
+  Column C1 1Fr3630000000000000008 box [-0.083,0,-0.159] .. [0.083,3.5,0.159]
+  Column C6 1Fr363000000000000000D box [11.917,0,-5.159] .. [12.083,3.5,-4.841]
+  Beam B1 1Fr363000000000000000E box [0,3.298,-0.07] .. [6,3.702,0.07]
+  fixture: C1 at IFC (0, 0, 0..3500 mm), C6 at (12000, 5000, 0..3500), B1 from (0, 0, 3500) to (6000, 0, 3500)
+BIM mode: [{"name":"frame.ifc","elements":13}]
+picked by name: [132]
+movable picked: [], status: "Pick what to move first."
+moveBy([500, 0]): false, Save enabled: false
+after Bring: rev 1 -> 1, 13 elements; GlobalIds kept 13 of 13, new 0; object ids kept 13 of 13
+  Column C1 by GlobalId: Column C1 box [-0.083,0,-0.159] .. [0.083,3.5,0.159], moved x 0.000 m
+page errors: none

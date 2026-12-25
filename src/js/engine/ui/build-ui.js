@@ -40,6 +40,7 @@ import {
 } from '../layers/select-change.js';
 import { bimObjLookField } from '../layers/object-look.js';
 import { bimLenInputToMetres, bimPropGroupToggle } from '../properties/palette.js';
+import { bimUnFeet, bimUnGet } from '../properties/units-project.js';
 import { bimUsagePropChange, bimUsagePropClick } from '../properties/usages.js';
 import { bimIntProgChange, bimIntProgClick } from '../properties/programme.js';
 import {
@@ -57,6 +58,7 @@ import { bimStdOverride } from '../standards/registry.js';
 import { bimAnimPlay, bimAnimStop } from '../site-analysis/motion.js';
 import { bimDgPropChange, bimDgPropClick } from '../site-analysis/land-use.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimMnWire } from '../site-tools/mass-numbers-run.js';
 import { bimJointPropField, bimJointRemove } from '../assembly/joints.js';
 import { bimRouteFile } from '../io/file-route.js';
 import { bimSkSet } from '../render/surface-kinds.js';
@@ -96,6 +98,8 @@ import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
 import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
 import { bimViewsBrowserPick } from './view-tabs.js';
+import { bimPbStart } from './path-bar.js';
+import { bimRoBegin } from './roles-run.js';
 import { size } from './canvas-size.js';
 
   // ---- __acad3dV20: UI panel visibility dropdown, matching the "show/hide panels" convention
@@ -347,7 +351,7 @@ import { size } from './canvas-size.js';
       if(bldInp){updateBuilding(bldInp.getAttribute('data-bldid'),bldInp.getAttribute('data-bldf'),bldInp.value);return;}
       var inp=ev.target&&ev.target.closest?ev.target.closest('[data-lvlf]'):null;
       if(!inp)return;
-      updateLevel(inp.getAttribute('data-lvlid'),inp.getAttribute('data-lvlf'),inp.value);
+      updateLevel(inp.getAttribute('data-lvlid'),inp.getAttribute('data-lvlf'),inp.getAttribute('data-unlen')?bimUnGet(inp):inp.value);
     });
     var treetabsEl=root.querySelector('.a3d-treetabs');
     if(treetabsEl)treetabsEl.addEventListener('click',function(ev){
@@ -581,10 +585,11 @@ import { size } from './canvas-size.js';
          alternative and would have duplicated twenty branches of validation and rebuild logic,
          which is how the two copies drift apart. */
       if(inp.getAttribute('data-proplen')){
+        if(inp.value===inp.defaultValue)return;   /* __acad3dV374c: typed back as it was: not rewritten rounded */
         var lenM=bimLenInputToMetres(inp.value);
         if(lenM===null){
           console.warn('[BIM] Unreadable length typed into '+f+': '+inp.value);
-          a3dToast('Must be a number');refreshProps();return;
+          a3dToast(bimUnFeet()?'Not a length: type 12\' 6", 6 1/2" or 3 m':'Must be a number');refreshProps();return;
         }
         inp={value:String(lenM),checked:inp.checked};
       }
@@ -715,6 +720,7 @@ import { size } from './canvas-size.js';
       try{
         var gf=gi.getAttribute('data-gridf');
         if(gf==='name'){if(!bimRenameGrid(gg.id,gi.value))refreshProps();return;}
+        if(gi.value===gi.defaultValue)return;
         var v=bimLenInputToMetres(gi.value);
         if(v===null){a3dToast('Grid ends must be numbers');refreshProps();return;}
         var np1=gg.p1.slice(),np2=gg.p2.slice();
@@ -851,7 +857,7 @@ import { size } from './canvas-size.js';
       if(!si)return;
       var po=objById(A3D.sel);
       if(!bimIsProperty(po))return;
-      var sv=parseFloat(si.value);
+      var sv=si.getAttribute('data-unlen')?bimUnGet(si):parseFloat(si.value);
       if(!isFinite(sv)||sv<0){a3dToast('A setback is a distance of 0 or more');refreshProps();return;}
       pushUndo();
       var sk_=si.getAttribute('data-propsetback'),k_;
@@ -1087,6 +1093,9 @@ import { size } from './canvas-size.js';
     window.addEventListener('touchcancel',onTouchEnd,{passive:false});
     window.addEventListener('keydown',onKey,true);
     window.addEventListener('resize',function(){if(A3D.on)size();});
+    bimMnWire();   /* __acad3dV371 */
+    setTimeout(bimRoBegin,0);   /* __acad3dV374d */
+    setTimeout(bimPbStart,0);   /* __acad3dV370: the path keeps up on a phone too, where no ribbon starts it */
   }
   function bimSyncGlCanvasSize(){
     var g=document.getElementById('a3d-glcanvas');

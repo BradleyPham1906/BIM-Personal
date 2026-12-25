@@ -177,10 +177,18 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     return o;
   }
   function bimCtxErr(host,e){
+    if(e&&e.timeout)return host+' did not answer in time';   /* __acad3dV373 */
     if(e&&(e.http===429||e.http===504))return host+' is busy (HTTP '+e.http+'): try again in a minute';
     if(e&&e.http)return host+' answered HTTP '+e.http;
     if(e&&e.bad)return host+' sent an answer that does not read';
     return host+' could not be reached (offline, or it does not allow browser access)';
+  }
+  /* __acad3dV202: 3DEP first, Terrarium where it does not answer */
+  function bimCtxGround(a,st){
+    return bimDep3Fetch(a,st.cell).then(function(r){
+      if(r.ok)return r;
+      return bimCtxTerrain(a).then(function(t){if(t)t.dep3=r.err;return t;});
+    });
   }
   /* CONTEXT: one press, one request to each source; what comes is placed in one undo step */
   function bimCtxFetch(){
@@ -194,10 +202,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     A3D_CTX.busy=true;
     a3dToast('Getting the site context: '+names.join(', ')+', '+st.radius+' m around the '+(a.fromProperty?'property':'site')+' ...');
     var pOsm=q?bimCtxOverpass(q,st.overpass):Promise.resolve(null);   /* __acad3dV134d */
-    var pTer=k.terrain?bimDep3Fetch(a,st.cell).then(function(r){   /* __acad3dV202: 3DEP first, Terrarium where it does not answer */
-      if(r.ok)return r;
-      return bimCtxTerrain(a).then(function(t){if(t)t.dep3=r.err;return t;});
-    }):Promise.resolve(null);
+    var pTer=k.terrain?bimCtxGround(a,st):Promise.resolve(null);
     var pCity=k.buildings?bimCityFetch(a,a.org):Promise.resolve(null);   /* __acad3dV202: measured heights, where a city gives them */
     var pNbi=(k.roads||k.rail)?bimNbiFetch(a,a.org):Promise.resolve(null);   /* __acad3dV202: the bridges' decks */
     var pGem=k.surface?bimGemFetch(a):Promise.resolve(null);   /* __acad3dV202c: GEM-15, on the project's datum */
@@ -210,28 +215,39 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   /* __acad3dV134d: Overpass's public instances, the one set first, each asked with a plain GET until
      one answers; every failure kept, to be named if none does */
   var BIM_OVERPASS_MIRRORS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-  function bimCtxOverpass(q,first){
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'],BIM_OVERPASS_WAIT=12000;
+  function bimCtxOverpass(q,first,stops){   /* __acad3dV373: 12 s, then the next one too, and the first good answer wins; stops: takes a function that calls it off */
     var list=[first],tried=[];
     BIM_OVERPASS_MIRRORS.forEach(function(u){if(list.indexOf(u)<0)list.push(u);});
-    function one(i){
-      if(i>=list.length)return Promise.resolve({ok:false,msgs:tried});
-      var u=list[i];
-      return fetch(u+(u.indexOf('?')<0?'?':'&')+'data='+encodeURIComponent(q)).then(function(r){
-        if(!r.ok)throw {http:r.status};
-        return r.text();
-      }).then(function(tx){
-        var js;
-        try{js=JSON.parse(tx);}catch(eJ){throw {bad:true};}
-        if(!js||!js.elements)throw {bad:true};
-        return {ok:true,js:js,server:u,msgs:tried};
-      },function(e){throw e;}).then(null,function(e){
-        tried.push(bimCtxErr(bimMapHost(u),e));
-        return one(i+1);
-      });
-    }
-    return one(0);
+    return new Promise(function(done){
+      var C=[],left=list.length,next=0,over=false,t=0;
+      function end(r){if(over)return;over=true;clearTimeout(t);C.forEach(function(x){clearTimeout(x.lim);if(x.ac)x.ac.abort();});done(r);}
+      function start(){
+        var u=list[next++],x={ac:typeof AbortController==='function'?new AbortController():null,late:false};
+        clearTimeout(t);
+        if(next<list.length)t=setTimeout(start,BIM_OVERPASS_WAIT);
+        x.lim=setTimeout(function(){x.late=true;if(x.ac)x.ac.abort();},45000);
+        C.push(x);
+        fetch(u+(u.indexOf('?')<0?'?':'&')+'data='+encodeURIComponent(q),x.ac?{signal:x.ac.signal}:undefined).then(function(r){
+          if(!r.ok)throw {http:r.status};
+          return r.text();
+        }).then(function(tx){
+          var js;
+          try{js=JSON.parse(tx);}catch(eJ){throw {bad:true};}
+          if(!js||!js.elements)throw {bad:true};
+          end({ok:true,js:js,server:u,msgs:tried});
+        }).then(null,function(e){
+          clearTimeout(x.lim);
+          if(over)return;
+          tried.push(bimCtxErr(bimMapHost(u),x.late?{timeout:true}:e));
+          if(--left<1)end({ok:false,msgs:tried});else if(next<list.length)start();
+        });
+      }
+      if(stops)stops.push(function(){end({ok:false,msgs:tried});});
+      start();
+    });
   }
+  /* __acad3dV373: meas.placed: the ground ter is in the project already, and only stood on; meas.quiet: said elsewhere (site-setup.js) */
   function bimCtxApply(a,st,osm,ter,meas){
     meas=meas||{};
     var k=st.kinds,bad=[],feats=null,trunc=false,i,j,f,o,c,n={buildings:0,roads:0,water:0,green:0,trees:0,rail:0,airports:0,power:0,landuse:0,terrain:0},ids=[],assumed=0,yards=0,nb3={bridges:0,tunnels:0,surfaces:0};
@@ -250,10 +266,10 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(gemOk&&dep3)bimGemLevel(gem,function(lon,lat){return bimDep3ElevAt(ter.grid,lon,lat);});   /* the levelling, against 3DEP (the US) */
     A3D_CTX.gem=gemOk?gem:null;A3D_CTX.dep3Grid=dep3?ter.grid:null;   /* the session's: Analyze's canopy layer, the browser check */
     function gemRing(R){return R.map(function(p){return bimModelToGeo(p[0],p[1],a.org);});}
-    if(!feats&&!terOk&&!gemOk){a3dToast('No site context: '+bad.join('; '));return {error:bad.join('; ')};}
+    if(!feats&&!terOk&&!gemOk){if(!meas.quiet)a3dToast('No site context: '+bad.join('; '));return {error:bad.join('; ')};}
     var repl={};
     if(feats)for(i=0;i<BIM_CTX_KINDS.length;i++)if(BIM_CTX_KINDS[i]!=='terrain'&&BIM_CTX_KINDS[i]!=='surface'&&k[BIM_CTX_KINDS[i]])repl[BIM_CTX_KINDS[i]]=1;   /* __acad3dV157 */
-    if(terOk)repl.terrain=1;
+    if(terOk&&!meas.placed)repl.terrain=1;
     var L=null,y0=bimShadowGround(),base=null,date=new Date().toISOString().slice(0,10);
     function ground(p){
       if(!terOk||base===null)return null;
@@ -282,14 +298,17 @@ import { refreshTree } from '../sheets/presentation-panel.js';
           var e0=bimCtxElevAt(ter,a.org.lon,a.org.lat);
           if(isFinite(e0)){base=Math.round(e0*100)/100;A3D.site.terrainBase=base;}
         }
+      }
+      if(terOk&&meas.placed)n.terrain=1;
+      else if(terOk){
         var pts=[],N=dep3?Math.max(BIM_CTX_GRID,Math.min(BIM_MC_GRID_MAX,Math.round(2*a.half/ter.cell)+1)):BIM_CTX_GRID,gx,gz,gg,ev;   /* __acad3dV202: every cell of 3DEP's grid, to a limit */
         for(i=0;i<N;i++)for(j=0;j<N;j++){
           gx=a.cx-a.half+2*a.half*i/(N-1);gz=a.cz-a.half+2*a.half*j/(N-1);
           gg=bimModelToGeo(gx,gz,a.org);ev=bimCtxElevAt(ter,gg[0],gg[1]);
           if(isFinite(ev)&&base!==null)pts.push([gx,gz,Math.round((ev-base)*1000)/1000,'',dep3?'3DEP':'Terrain Tiles']);
         }
-        o=pts.length>=3?(dep3?bimCreateTerrain(pts,{format:'3DEP',units:'m',source:BIM_3DEP_CREDIT,cell:ter.cell},true):
-          bimCreateTerrain(pts,{format:'Terrarium',units:'m',source:'AWS Terrain Tiles',zoom:ter.range.z},true)):null;
+        o=pts.length>=3?(dep3?bimCreateTerrain(pts,{format:'3DEP',units:'m',source:BIM_3DEP_CREDIT,cell:ter.cell},true,true):
+          bimCreateTerrain(pts,{format:'Terrarium',units:'m',source:'AWS Terrain Tiles',zoom:ter.range.z},true,true)):null;
         A3D_CTX.terrainFrom=dep3?'3dep':'terrarium';A3D_CTX.terrainCell=dep3?2*a.half/(N-1):null;
         if(o){
           o.name='Terrain';o.layer=L.terrain;o.locked=true;
@@ -402,7 +421,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     refreshTree();refreshLayers();refreshProps();paint();saveSoon();
     var said=[],kk;
     for(i=0;i<BIM_CTX_KINDS.length;i++){kk=BIM_CTX_KINDS[i];if(repl[kk])said.push(n[kk]+' '+(kk==='terrain'?(n[kk]?'surface':'surfaces'):BIM_CTX_LABEL[kk].toLowerCase()));}
-    a3dToast('Site context: '+said.join(', ')+bimMcToastText(nCity,city,terOk?(dep3?ter.cell:0):-1,nb3)+(assumed?'; '+assumed+' building height'+(assumed===1?'':'s')+' assumed ('+bimCtxDefaultH()+' m)':'')+
+    if(!meas.quiet)a3dToast('Site context: '+said.join(', ')+bimMcToastText(nCity,city,terOk?(dep3?ter.cell:0):-1,nb3)+(assumed?'; '+assumed+' building height'+(assumed===1?'':'s')+' assumed ('+bimCtxDefaultH()+' m)':'')+
       (yards?'; '+yards+' courtyard'+(yards===1?'':'s')+' filled':'')+(trunc?'; stopped at '+BIM_CTX_MAX_FEATURES+' features':'')+
       (nParts?'; '+nParts+' building part'+(nParts===1?'':'s')+' at their own heights (LOD1.3)':'')+   /* __acad3dV139 */
       (lowParts?'; '+lowParts+' part'+(lowParts===1?'':'s')+' with no height above '+(lowParts===1?'its':'their')+' base left out':'')+
@@ -518,6 +537,6 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   }
 export {
   BIM_CTX_LANDUSE, BIM_CTX_LAND_AREAS, BIM_CTX_TREE_STEP, BIM_OVERPASS_MIRRORS, BIM_ROAD_USE_LABEL,
-  bimCtxAlong, bimCtxCreditHtml, bimCtxErr, bimCtxFetch, bimCtxOverpass, bimCtxRemove, bimCtxWidth,
-  bimRoadUse, bimTagMetres
+  bimCtxAlong, bimCtxApply, bimCtxCreditHtml, bimCtxErr, bimCtxFetch, bimCtxGround, bimCtxOverpass,
+  bimCtxRemove, bimCtxWidth, bimRoadUse, bimTagMetres
 };

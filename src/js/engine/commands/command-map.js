@@ -14,6 +14,7 @@ import {
 import {
   bimHistBranches, bimHistCommitCommand, bimHistReveal, setA3D_BR_CMP
 } from '../history/branches-merge.js';
+import { bimOpNew } from '../history/options-run.js';
 import { bimIsProperty, bimPropertyFromSketch, openPropertyDlg } from '../site/property.js';
 import {
   bimAlignmentCommand, bimStartProfileViewTool, bimStartStationTool, openSurveyDlg, openTrueNorthDlg
@@ -25,7 +26,6 @@ import { startDimTool, startLeaderTool, startTextTool } from '../annotation/dime
 import { bimListCommand, startInquiryTool } from '../annotation/inquiry.js';
 import { bimCountCommand, bimMassprop, openCalDlg } from '../annotation/inquiry-more.js';
 import { openDimStyleDlg, openTextStyleDlg, startDimChainTool } from '../annotation/dim-tools.js';
-import { bimExportPDF } from '../annotation/annotation-pick.js';
 import { bimFileOpen, bimFileSave } from '../io/file-save.js';
 import { bimSelectByRule } from '../layers/select-change.js';
 import {
@@ -41,6 +41,7 @@ import {
   bimDataCommand, bimFindCommand, bimLensCommand, bimSurveyCheckCommand
 } from '../properties/context-lod-data.js';
 import { BIM_APP_VERSION, bimDocsOpen } from '../ui/guide-versions.js';
+import { bimAnalyzeDesign } from '../analysis/design-study.js';
 import {
   bimRainCommand, bimResultLayerAdd, bimSimClear, bimSolarCommand, bimSunHoursCommand
 } from '../analysis/results-layers.js';
@@ -54,6 +55,7 @@ import { bimAccFetch } from '../site-analysis/access-data.js';
 import { bimSaRefresh, refreshProps } from '../site-analysis/panel.js';
 import { bimTrCommand } from '../simulation/traffic-ui.js';
 import { bimAwEnter, bimAwTraffic } from '../site-analysis/analysis-workspace.js';
+import { bimMbCommand } from '../site-tools/mass-building-run.js';
 import { bimTlCommand } from '../site-tools/panel.js';
 import { bimExportDWG } from '../io/dwg-io.js';
 import { bimXattach, openXrefDlg } from '../io/xref.js';
@@ -112,6 +114,7 @@ import { bimDocsClose } from '../assets/templates.js';
 import { openSheetDlg } from '../views/spreadsheet.js';
 import { bimToggleAreaPlan, bimToggleSun } from '../site/shadows.js';
 import { bimFldCommand } from '../site/field-panel.js';
+import { frCommand } from '../field/fr-panel.js';
 import { openSaveBlockDlg } from '../assets/blocks.js';
 import { bimAttedit, openAttdefDlg } from '../assets/block-attribs.js';
 import { openBcloseDlg, openBeditDlg } from '../assets/block-editor.js';
@@ -124,12 +127,16 @@ import { bimPrintSheet, bimSetModelSpace, bimSetPaperSpace } from '../sheets/vie
 import { bimLayoutNew } from '../sheets/layout-tabs.js';
 import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimBoardShow } from '../sheets/boards.js';
+import { bimExportPDF } from '../sheets/plan-print.js';
+import { bimOcOpen } from '../sheets/design-options.js';
+import { bimPresentDesign } from '../sheets/design-present.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
+import { bimPbMenu } from '../ui/path-bar.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
 import { hubHandOffCmd } from '../hub/hub.js';
 import { bimCmdHandOff } from './command-catalogue.js';
-import { bimDesignOpen } from './design-tools.js';
+import { bimDesignPanelOpen } from './design-tools.js';
 
   /* ================= __acad3dV86: the command palette runs against the BIM engine =========
 
@@ -187,12 +194,13 @@ import { bimDesignOpen } from './design-tools.js';
     headset:function(){bimHsCommand();},   /* __acad3dV274 */
     hands:function(){bimHvCommand();},   /* __acad3dV276 */
     field:function(){bimFldCommand();},   /* __acad3dV224 */
+    fieldreport:function(){frCommand();},   /* __acad3dV363 */
     facade:function(){bimFacCommand();},   /* __acad3dV192 */
     wind:function(){bimWindCommand();},
-    modelgraph:function(){bimDesignOpen('model');},
-    designtools:function(){bimDesignOpen('tools');},
-    layouts:function(){bimDesignOpen('layout');},
-    sitedesign:function(){bimDesignOpen('site');},
+    modelgraph:function(){bimDesignPanelOpen('model');},
+    designtools:function(){bimDesignPanelOpen('tools');},
+    layouts:function(){bimDesignPanelOpen('layout');},
+    sitedesign:function(){bimDesignPanelOpen('site');},
     bubbles:function(){bimPgCommand();},   /* __acad3dV234 */   /* __acad3dV221 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */
@@ -251,12 +259,17 @@ import { bimDesignOpen } from './design-tools.js';
     docs:function(){bimDocsOpen('index.html');},                  /* __acad3dV142 */
     sunhours:function(){bimSunHoursCommand();},                   /* __acad3dV143 */
     solar:function(){bimSolarCommand();},
+    analyzedesign:function(){bimAnalyzeDesign();},               /* __acad3dV366 */
+    presentdesign:function(){bimPresentDesign();},               /* __acad3dV367 */
+    newoption:function(){bimOpNew('copy');},                     /* __acad3dV369 */
+    options:function(){bimOcOpen()||bimPbMenu();},
     rainflow:function(){if(!hubHandOffCmd('rainflow'))bimRainCommand(null);},
     simclear:function(){var n=bimSimClear();a3dToast(n?'Simulations cleared':'No simulation to clear');},
     releasenotes:function(){bimDocsOpen('changelog.html',BIM_APP_VERSION.v.toLowerCase());},
     alignment:function(){if(!hubHandOffCmd('alignment'))bimAlignmentCommand();}   /* __acad3dV337b: these civil tools are CivilCraft's (hub) */,
     usage:function(){bimUsageCommand();},                        /* __acad3dV131 */
     usages:function(){bimUsageLibraryCommand();},
+    makebuilding:function(){bimMbCommand();},                    /* __acad3dV365 */
     map:function(){bimMapCommand();},                            /* __acad3dV132 */
     findaddress:function(){openFindAddressDlg();},
     standards:function(){bimStdCommand();},                      /* __acad3dV167 */

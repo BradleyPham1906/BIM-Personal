@@ -1,6 +1,7 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
+import { bimSzKeep } from './site-zone.js';
 import { bimPropRow, bimPropText } from '../properties/palette.js';
 import { A3D_ANIM, bimAnimLive } from '../site-analysis/motion.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -81,7 +82,7 @@ import { saveSoon } from '../core/objects-save.js';
   }
   /* the site's zone, where the browser knows it, and whether daylight saving follows it */
   function bimSunZone(){
-    var s=(A3D.site&&A3D.site.sun)||{},C=A3D.site&&A3D.site.climate,z=s.zone||(C&&C.tzName)||null;
+    var s=(A3D.site&&A3D.site.sun)||{},C=A3D.site&&A3D.site.climate,z=s.zone||(C&&C.lat===s.lat&&C.lon===s.lon&&C.tzName)||null;   /* __acad3dV373: the climate's, while it is this place's */
     if(z&&bimSunZoneOff(z,new Date().getFullYear()+'-01-15','12:00')===null)z=null;
     return {zone:z,dst:s.dst==='auto'&&!!z};
   }
@@ -186,6 +187,7 @@ import { saveSoon } from '../core/objects-save.js';
     if((cur[field]==null?null:cur[field])===nv)return true;
     pushUndo();
     A3D.site.sun=A3D.site.sun||{};
+    if(field==='lat'||field==='lon')A3D.site.sun=bimSzKeep(A3D.site.sun,null);   /* __acad3dV373: the last place's time zone goes; a typed offset stays */
     if(nv===null)delete A3D.site.sun[field];else A3D.site.sun[field]=nv;
     if(field==='tz')delete A3D.site.sun.tzAuto;   /* __acad3dV171d: the owner's own offset, which the climate keeps */
     refreshProps();paint();saveSoon();

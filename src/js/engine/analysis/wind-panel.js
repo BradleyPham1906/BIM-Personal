@@ -5,10 +5,13 @@ import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
+import { bimDbWindFit } from './design-bodies.js';
+import { bimDsAll, bimDsPrism } from './design-solids.js';
 import { bimAnalyzeRefresh } from './analyze-tab.js';
 import { bimLbmBytes, bimWindDomain, bimWindFrame, bimWindSolids, bimWindSpeeds } from './lbm-ref.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { BIM_CRAFT_APP } from '../bim/bimcraft-app.js';
+import { bimBldWait } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
 import { A3D_RV } from '../render/rendered-view.js';
 import { paint } from '../map/terrain-3d.js';
@@ -58,14 +61,31 @@ import { paint } from '../map/terrain-3d.js';
     for(i=0;i<T.length;i++){
       m=meshOf(T[i]);q=bimObjOffset(T[i])||[0,0,0];P=[];y0=Infinity;y1=-Infinity;
       for(j=0;j<m.v.length;j++){v=m.v[j];P.push(bimWindFrame([v[0]+q[0],v[2]+q[2]],dir));y0=Math.min(y0,v[1]+q[1]);y1=Math.max(y1,v[1]+q[1]);}
-      P=bimWindHull(P);
-      if(P.length>=3&&y1-y0>0.05)B.push({id:T[i].id,ring:P,y0:y0,y1:y1});
+      v=bimDsPrism(m);   /* __acad3dV366: an upright block keeps its own outline; anything else its convex one */
+      P=v?v.ring.map(function(p){return bimWindFrame([p[0]+q[0],p[1]+q[2]],dir);}):bimWindHull(P);
+      if(P.length>=3&&y1-y0>0.05)B.push({id:T[i].id,ring:P,y0:y0,y1:y1,near:!!T[i].context});
     }
     return B;
   }
+  /* the narrowest width of an outline */
+  function bimWindWidth(R){
+    var w=Infinity,i,j,a,b,x,z,l,d,lo,hi;
+    for(i=0;i<R.length;i++){
+      a=R[i];b=R[(i+1)%R.length];x=b[0]-a[0];z=b[1]-a[1];l=Math.sqrt(x*x+z*z);if(!(l>1e-6))continue;
+      lo=Infinity;hi=-Infinity;for(j=0;j<R.length;j++){d=(R[j][0]*z-R[j][1]*x)/l;lo=Math.min(lo,d);hi=Math.max(hi,d);}
+      w=Math.min(w,hi-lo);
+    }
+    return isFinite(w)?w:0;
+  }
+  /* whether the cells can see the design's largest block (the neighbours only when there is nothing else) */
+  function bimWindFit(dx,B){
+    var D=B.filter(function(b){return !b.near;}),best=null,v;
+    (D.length?D:B).forEach(function(b){var w=bimWindWidth(b.ring),h=b.y1-b.y0;v=w*w*h;if(!best||v>best.v)best={v:v,w:w,h:h};});
+    return bimDbWindFit(dx,best.h,best.w);
+  }
   /* the whole job: the lattice, its cells, the steps and the layer at the plane; {error} when it cannot be set up */
   function bimWindSetup(objs,dir,speed,at,cells,flows){
-    var B=bimWindBlocks(objs,dir),g=Infinity,H=0,ext={u0:Infinity,u1:-Infinity,v0:Infinity,v1:-Infinity},i,j,D,S,k,nu,N,c,bytes;
+    var B=bimWindBlocks(objs,dir),fit,g=Infinity,H=0,ext={u0:Infinity,u1:-Infinity,v0:Infinity,v1:-Infinity},i,j,D,S,k,nu,N,c,bytes;
     if(!(speed>0))return {error:'Give a wind speed above 0 m/s'};
     if(!B.length)return {error:'No buildings or solids to put in the wind'};
     for(i=0;i<B.length;i++)g=Math.min(g,B[i].y0);
@@ -75,11 +95,13 @@ import { paint } from '../map/terrain-3d.js';
     }
     D=bimWindDomain(ext,H,BIM_WIND.margins,Math.max(0.25,H/12),cells||BIM_WIND.maxCells);
     if(!D)return {error:'The buildings have no height to put in the wind'};
+    fit=bimWindFit(D.dx,B);   /* __acad3dV366 */
+    if(!fit.ok)return {error:fit.say};
     S=bimWindSolids(D,B);
     k=Math.max(0,Math.min(D.nz-1,Math.round(at/D.dx-0.5)));
     nu=(BIM_WIND.tauMin-0.5)/3;N=D.nx*D.ny*D.nz;c=Math.pow(N,1/3);
     bytes=bimLbmBytes(c,19,4,2)+bimLbmBytes(c,7,4,2)+N*4*12;   /* f and f2, g and g2, and the per-cell fields lbm3d.js keeps */
-    return {dir:dir,speed:speed,at:at,ground:g,H:H,dom:D,blocks:B,solids:S,k:k,nu:nu,Cs:BIM_WIND.Cs,uLat:BIM_WIND.uLat,
+    return {dir:dir,speed:speed,at:at,ground:g,H:H,dom:D,blocks:B,solids:S,say:fit.say,k:k,nu:nu,Cs:BIM_WIND.Cs,uLat:BIM_WIND.uLat,
       steps:Math.max(1,Math.ceil((flows||BIM_WIND.flows)*D.nx/BIM_WIND.uLat)),scale:speed/BIM_WIND.uLat,bytes:bytes};
   }
   /* the colour of a speed, as a share of the free wind: 0 to 1.5 */
@@ -127,10 +149,12 @@ import { paint } from '../map/terrain-3d.js';
     a3dToast('Wind: '+msg);bimWindShow();
   }
   /* run it: set up, start the worker, show each part of the run as it comes */
-  function bimWindRun(){
+  function bimWindRun(waited){
     var J,src,url,blob,w,seq;
     bimWindStop();
-    J=bimWindSetup(A3D.objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,A3D_WIND.cells,A3D_WIND.flows);
+    w=waited===true?null:bimBldWait();
+    if(w){w.then(function(){bimWindRun(true);});return {waiting:true};}
+    J=bimWindSetup(bimDsAll().objs,A3D_WIND.dir,A3D_WIND.speed,A3D_WIND.at,A3D_WIND.cells,A3D_WIND.flows);
     if(J.error){bimWindFail(J.error);return J;}
     if(!/^https?:$/.test(String(window.location&&window.location.protocol||''))){bimWindFail('The solver is loaded as a module: open the app over http(s), not from a file');return {error:A3D_WIND.err};}
     try{
@@ -191,7 +215,7 @@ import { paint } from '../map/terrain-3d.js';
     if(A3D_WIND.st==='error')return A3D_WIND.err;
     if(!J)return 'Not run yet: the wind from '+A3D_WIND.dir+'° at '+n(A3D_WIND.speed,1)+' m/s, seen at '+n(A3D_WIND.at,1)+' m';
     return (A3D_WIND.st==='running'?'Running: ':A3D_WIND.st==='stopped'?'Stopped at ':'')+(R?R.done+' of '+R.steps+' steps':'starting')+
-      '; '+J.blocks.length+' building'+(J.blocks.length===1?'':'s')+', '+J.dom.nx+' x '+J.dom.ny+' x '+J.dom.nz+' cells of '+n(J.dom.dx,2)+' m (about '+Math.round(J.bytes/1048576)+' MB)'+
+      '; '+J.blocks.length+' building'+(J.blocks.length===1?'':'s')+', '+J.dom.nx+' x '+J.dom.ny+' x '+J.dom.nz+' cells of '+n(J.dom.dx,2)+' m (about '+Math.round(J.bytes/1048576)+' MB)'+(J.say?'; '+J.say.charAt(0).toLowerCase()+J.say.slice(1):'')+
       (R&&isFinite(R.lo)?'; at '+n(J.at,1)+' m the wind runs '+n(R.lo,1)+' to '+n(R.hi,1)+' m/s against '+n(J.speed,1)+' m/s free':'');
   }
   function bimWindLegend(){
@@ -254,5 +278,5 @@ import { paint } from '../map/terrain-3d.js';
   function bimWindCommand(){return bimWindOpen();}
 export {
   A3D_WIND, bimWindAct, bimWindCards, bimWindClear, bimWindCommand, bimWindDraw, bimWindFromWeather,
-  bimWindOpen, bimWindRun, bimWindSet, bimWindStop
+  bimWindOpen, bimWindRun, bimWindSet, bimWindSetup, bimWindStop
 };

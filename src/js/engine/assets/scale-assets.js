@@ -7,7 +7,7 @@ import { bimSunSettings } from '../site/sun-position.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import {
-  bimDispLen, bimLenLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText, bimUnitLabel
+  bimDispLen, bimLenLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText
 } from '../properties/palette.js';
 import { bimCtxTreeH, bimStd, bimStdFmt, bimStdUsedText } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -15,6 +15,7 @@ import { objParse, stlIsBinary, stlParseAscii, stlParseBinary } from '../io/impo
 import { bimImportSKP } from '../io/sketchup-import.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from '../bim/region-regenerate.js';
 import {
@@ -639,9 +640,9 @@ import { closeDlg } from '../ui/touch-input.js';
     var sz=d.querySelector('[data-a3dp="size"]'),im=d.querySelector('[data-a3dp="thumb"]');
     function current(){return bimImportModelMesh(mesh,uI.value,yI.value==='z');}
     function show(){
-      var m=current(),b=bimMeshBounds(m),u=bimUnitLabel();
-      sz.textContent='Comes in at '+bimDispLen(b.mx[0]-b.mn[0])+' '+u+' wide, '+bimDispLen(b.mx[2]-b.mn[2])+' '+u+
-        ' deep and '+bimDispLen(b.mx[1]-b.mn[1])+' '+u+' high';
+      var m=current(),b=bimMeshBounds(m);
+      sz.textContent='Comes in at '+bimFmtLen(b.mx[0]-b.mn[0])+' wide, '+bimFmtLen(b.mx[2]-b.mn[2])+
+        ' deep and '+bimFmtLen(b.mx[1]-b.mn[1])+' high';
       var th=bimMeshThumb(m,120,90);
       if(th)im.src=th;else im.removeAttribute('src');
     }
@@ -655,8 +656,8 @@ import { closeDlg } from '../ui/touch-input.js';
       closeDlg();
       var fam=bimFamilyLibraryAdd({name:name,category:cI.value,mesh:m,unit:uI.value,source:opt.source||''});
       refreshFamilyPanel();
-      var s=fam.mesh.size||[0,0,0],u=bimUnitLabel();
-      a3dToast('Imported "'+fam.name+'" into the library ('+bimDispLen(s[0])+' x '+bimDispLen(s[2])+' x '+bimDispLen(s[1])+' '+u+')');
+      var s=fam.mesh.size||[0,0,0];
+      a3dToast('Imported "'+fam.name+'" into the library ('+bimDispLen(s[0])+' x '+bimDispLen(s[2])+' x '+bimFmtLen(s[1])+')');
     }
     d.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;if(!b)return;if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();});
     d.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}});

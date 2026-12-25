@@ -224,5 +224,5 @@ import { bimSourceDatum } from './cog-datum.js';
   }
 export {
   BIM_3DEP_URL, BIM_NBI_URL, bimCityApply, bimCityFetch, bimCityHeightPick, bimCityRecs, bimDep3ElevAt,
-  bimDep3Fetch, bimDep3Url, bimNbiFetch, bimNbiPick, bimTiffF32
+  bimDep3Fetch, bimDep3Url, bimMcFetch, bimNbiFetch, bimNbiPick, bimTiffF32
 };

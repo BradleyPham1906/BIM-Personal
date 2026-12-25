@@ -13,9 +13,9 @@ sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen d
 
 No open Cline tasks in this queue.
 
-## V353 to V361 implemented on the design branch, 2026-12-24
+## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 
-The nine task lists contain 53 implementation orders plus 19 integration and record tasks.
+The first nine task lists contain 53 implementation orders plus 19 integration and record tasks. V230 and V232 add 20 implementation orders and four integration and record tasks.
 See [Adaptive design](../dev/ADAPTIVE_DESIGN.md) for commands, examples and test instructions.
 
 | Phase | What | Tasks | Where | Tests |
@@ -29,6 +29,8 @@ See [Adaptive design](../dev/ADAPTIVE_DESIGN.md) for commands, examples and test
 | v359 | Parking-lot landscape: stalls, trees, islands | WO-01 to WO-05 (5) | `v359/TASKS.md` | `tests/unit/v359.test.mjs` |
 | v360 | Paths within a slope limit | WO-01 to WO-03 (3) | `v360/TASKS.md` | `tests/unit/v360.test.mjs` |
 | v361 | Water quality volume and bioretention | WO-01 to WO-02 (2) | `v361/TASKS.md` | `tests/unit/v361.test.mjs` |
+| v230 | The model graph on the registry: order, loops, checks, stamps, lacing, run with a cache, the expression language (after v353) | WO-01 to WO-11 (11) | `v230/TASKS.md` | `tests/unit/v230.test.mjs` |
+| v232 | The graph canvas: boxes, ports, hits, wires, zoom, pinch, BimCraft graphs brought in, auto layout, snap | WO-01 to WO-09 (9) | `v232/TASKS.md` | `tests/unit/v232.test.mjs` |
 
 ## Dropped and parked against BimCraft and the sister apps (the owner, 2026-11-29; 2026-12-08)
 
@@ -86,7 +88,10 @@ Claude's own phases, the building handed over to BimCraft (the owner, 2026-12-05
 
 | Phase | Where |
 |---|---|
-| v362 The user's own hand, calibrated and fitted | Done 2026-12-14: the owner's D1 to D6 all as recommended ("as recommended do it"), so Claude built every task without the gate (`xr/hand-fit.js`, `xr/hand-calib.js`, `xr/hand-track.js`, `xr/hand-view.js`); the browser check 19 of 19 (`tests/e2e/bim_phase362_hand_calib_check.mjs`); `tests/unit/hand-fit.test.mjs` 11 cases. PR #253. |
+| v374 Work by role | Done 2026-12-25: the owner's D1 to D8 all as recommended ("Go as recommended"), so Claude built all five parts without the gate (`v374/SPEC.md`, `v374/TASKS.md`): the phone, everyday words, one unit for every app, a start by role, and the Field report on site. Browser check `tests/e2e/bim_phase374_work_by_role_check.mjs`. |
+| v372 The tool ring, the app's tools around the hand | Done 2026-12-25: the owner's D1 to D9 all as recommended ("As recommended"), so Claude built every task without the gate (`v372/SPEC.md`, `v372/TASKS.md`). A fist opened into a flat palm toward the screen, the key below Escape or a "Tool ring" button opens eight tools around the hand; the palm's direction lights one, a pinch runs it. E5 and E6 added the closed-hand pinch gate and kept the depth's filter. The owner, on Move by hand: "Drop on release", so a let-go element drops where it is (C-08); the hands panel, cleaner (C-09). Checks: the browser check 48 of 48, V276's 25 of 25 and V362's 19 of 19 rerun, 1143/1143 unit tests. PR #254. |
+| v363 Field reports with the live model | Done 2026-12-24: the owner's D1 to D11 all as recommended ("As recommended"), so Claude built every task without the gate (`field/fr-model.js`, `field/fr-bcf.js`, `field/fr-zip.js`, `field/fr-struct.js`, `field/fr-pins.js`, `field/fr-panel.js`, `field/fr-day.js`, `field/fr-share.js`); the browser check 59 of 59 (`tests/e2e/bim_phase363_field_report_check.mjs`); `tests/unit/field-report.test.mjs` 14 cases. PR #254. |
+| v362 The user's own hand, calibrated and fitted | Done 2026-12-14: the owner's D1 to D6 all as recommended ("as recommended do it"), so Claude built every task without the gate (`xr/hand-fit.js`, `xr/hand-calib.js`, `xr/hand-track.js`, `xr/hand-view.js`); the browser check 19 of 19 (`tests/e2e/bim_phase362_hand_calib_check.mjs`); `tests/unit/hand-fit.test.mjs` 11 cases. PR #253, merged 2026-12-14. |
 | v351 Takeoff follows the model | Done 2026-12-09: the owner's D1 to D6 all as recommended ("As recommended. Oh, just do it."), so Claude built every task, Cline's WO-01 to WO-09 included, without the gate; C-10 to C-14 wire it (`takeoff/takeoff-model.js`, `hub/hub-live.js`); the browser check 15 of 15 (`tests/e2e/bim_phase351_sync_check.mjs`); `tests/unit/takeoff-link.test.mjs` 26 cases. PR #203, merged 2026-12-10. |
 | v206 That Open | Done 2026-11-28: WO-01 to WO-07 shipped by Cline (WO-03, WO-04 rewritten without BigInt in the audit); Claude's WO-08 (the Review view, 18 of 18) and WO-09 (the import through That Open, e03: 12 of 13 agree, the 13th better). cc-ifc's retirement and the gap plan wait for the owner: `docs/research/research-thatopen-gap.md` part 11 |
 | v203 Walkthrough W1 | Done 2026-11-21: WO-01 to WO-08 shipped by Cline; Claude's C-02 to C-08 (WALK, its controls, the rendered view's moving mode, the browser check 25 of 25) |

@@ -151,29 +151,30 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/markup/               the Markup mode: MarkupCraft's browser edition in a frame, our plan sent as a sheet (V342)
     src/js/engine/model/                the Model mode: ModelCraft's browser edition in a frame, beside the app's modeller (V343)
     src/js/engine/detail/               the Detail mode: DetailCraft's browser edition in a frame, the model's steel members linked (V344)
-    src/js/engine/xr/                   the headset view's pure part; hands from the camera, drawn, simulated in Jolt, one pointer (V276)
+    src/js/engine/xr/                   the headset view's pure part; hands from the camera, drawn, simulated in Jolt, one pointer (V276); the tool ring around the hand (V372, xr/hand-ring.js, xr/hand-ring-ui.js)
     src/js/engine/structure/            member sections, schedules, the PennDOT input writer (analysis is BimCraft's, V333)
     src/js/engine/annotation/           dimensions, annotation overlay, picking, grips
     src/js/engine/layers/               layer manager, rules, panel, plot-by-layer
-    src/js/engine/properties/           properties palette, usages, site data and standards fields
+    src/js/engine/properties/           properties palette, usages, site data and standards fields; the project's unit, read and written (V374, units-text.js, units-project.js)
     src/js/engine/views/                saved views, sections, schedules
     src/js/engine/sheets/               sheets, layouts, pages, presentation, editable boards
     src/js/engine/assets/               library, families, blocks, templates, drag-in
     src/js/engine/io/                   project file (with the sister apps' work, V345); open any file, routed to the app that reads it (V347a); one export set, each file by the app that owns it (V347c); import DXF/IFC/OBJ/STL/SketchUp; DXF export
-    src/js/engine/map/                  map tiles, open-data layers, CityJSON, LOD solids and roofs
+    src/js/engine/map/                  map tiles, open-data layers, CityJSON, LOD solids and roofs; the lot an address is in (V370, site-lots.js, site-lots-run.js); the site set up by itself (V373, site-setup.js)
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks
     src/js/engine/site/                 property, alignment/profile, sun position, shadows
+    src/js/engine/field/                field reports: items pinned to the model, the daily report, the structure on site, sent and received as BCF (V363); the page people on site start from, a day added up, its weather and its print (V374, fr-site.js)
     src/js/engine/site-analysis/        Analyze workspace, site boards (climate, access, land use, zoning), sun path
-    src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel
+    src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel; a mass by its storeys (V371, mass-numbers.js, mass-numbers-run.js)
     src/js/engine/simulation/           traffic network, demand, signals, sim, walkers, UI
     src/js/engine/ladybug/              Pyodide runtime, weather sources, analyses, figures, panel, Python adapter
     src/js/engine/analysis/             Analyze tab, result layers, simulation glue
     src/js/engine/standards/registry.js industry standards as data, with editions (V167)
-    src/js/engine/history/              element history, branches and merge
-    src/js/engine/ui/                   UI build, chrome, tabs, docks/tooltips, project browser, guide; workspaces by stage (V347b, ui/workspaces.js); the Home page (V349a, ui/home.js); views named by content (V349b, ui/view-tabs.js); workspaces as ribbon tabs (V349c, ui/ws-ribbon.js); every app's panels in the docks (V349d, ui/craft-docks.js); split view and page tabs (V349e, ui/view-split.js); one status bar and the prompt line (V349f, ui/studio-bar.js)
+    src/js/engine/history/              element history, branches and merge; design options (V369, options.js, options-run.js)
+    src/js/engine/ui/                   UI build, chrome, tabs, docks/tooltips, project browser, guide; workspaces by stage (V347b, ui/workspaces.js); the Home page (V349a, ui/home.js); views named by content (V349b, ui/view-tabs.js); workspaces as ribbon tabs (V349c, ui/ws-ribbon.js); every app's panels in the docks (V349d, ui/craft-docks.js); split view and page tabs (V349e, ui/view-split.js); one status bar and the prompt line (V349f, ui/studio-bar.js); the path, always in view (V368, ui/path-bar.js); a start by role (V374, ui/roles.js, ui/roles-run.js)
     src/js/engine/workflow/             the project's workflow, local: notes, tasks, timer, calendar (V350a); restore points, issue a set, report binder (V350b, workflow/wf-records.js); the apps' own items opened from it (V350c, workflow/wf-apps.js); contacts and a call log (V350d, workflow/wf-people.js)
-    src/js/engine/commands/             command catalogue and map (every sister app's tools in it, Ctrl+K, V346: hub/craft-search.js, its index written by tools/craft_tools.py)
+    src/js/engine/commands/             command catalogue and map (every sister app's tools in it, Ctrl+K, V346: hub/craft-search.js, its index written by tools/craft_tools.py; BimCraft's in hub/bim-tools.js, read from its running page by tools/bim_tools.mjs, and the words people use at work in commands/words.js, V374)
     src/js/engine/testing/              window.__a3d* hooks the suites drive
     src/py/bim_ladybug.py               Ladybug adapter (Python), embedded by tools/embed_py.py
 

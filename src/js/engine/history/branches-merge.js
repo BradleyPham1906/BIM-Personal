@@ -5,6 +5,8 @@ import {
   bimCanon, bimHash, bimHist, bimHistChanges, bimHistCommit, bimHistCommitById, bimHistCommitDiff,
   bimHistHead, bimHistLabel, bimHistMap, bimHistProps, bimHistStateOf, bimHistSumm
 } from './element-history.js';
+import { bimOpCarry } from './options.js';
+import { bimOpLive, bimOpOpen, bimOpSite } from './options-run.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum, bimPropText } from '../properties/palette.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
@@ -40,14 +42,14 @@ import { size } from '../ui/canvas-size.js';
     return {name:name,at:H.head};
   }
   /* switch: the model as the branch's latest version; refused over changes not committed */
-  function bimHistSwitch(name){
+  function bimHistSwitch(name,kept){   /* kept: what is on screen is a version already, or only the site has changed (options-run.js) */
     var H=bimHist();
     if(!H.branches.hasOwnProperty(name))return {error:'There is no branch "'+name+'"'};
     if(name===H.branch)return {name:name,same:true};
-    if(bimHistDirty())return {error:'Commit or discard the changes first: switching would lose them'};
+    if(!kept&&bimHistDirty())return {error:'Commit or discard the changes first: switching would lose them'};
     var id=H.branches[name],c=id?bimHistCommitById(id):null,st=c?bimHistStateOf(c):null;
     if(c&&!st)return {error:'"'+c.msg+'" is damaged: some of its elements are missing'};
-    if(st){pushUndo();bimRestoreState(JSON.stringify(st));A3D.selSet=[];}
+    if(st){pushUndo();bimRestoreState(JSON.stringify(bimOpCarry(st,bimOpLive(),bimOpSite)));A3D.selSet=[];}   /* __acad3dV369: on the site there is now */
     H.branch=name;H.head=id;A3D_MERGE=null;
     refreshProps();paint();saveSoon();
     return {name:name,head:id};
@@ -190,9 +192,9 @@ import { size } from '../ui/canvas-size.js';
       else if(o.bim&&o.bim.type==='wall'){r.walls++;if(o.bim.centerline)try{r.wallLength+=bimWallLength(o.bim.centerline,o.bim.closed,o.bim.bulges)||0;}catch(eW){}}
       if(o.t==='terrain'&&o.grading&&o.grading.volume){r.cut+=+o.grading.volume.cut||0;r.fill+=+o.grading.volume.fill||0;}
     });
-    var keep={objs:A3D.objs,meshes:A3D.meshes};
-    try{A3D.objs=O;A3D.meshes={};r.gba=(bimUsageSummary(null).total||{}).GBA||0;}catch(eU){r.gba=0;}
-    finally{A3D.objs=keep.objs;A3D.meshes=keep.meshes;}
+    var keep={objs:A3D.objs,meshes:A3D.meshes,bld:A3D.bimModel};   /* __acad3dV364: the branch's own building */
+    try{A3D.bimModel=st.bimModel||null;A3D.objs=O;A3D.meshes={};r.gba=(bimUsageSummary(null).total||{}).GBA||0;}catch(eU){r.gba=0;}
+    finally{A3D.objs=keep.objs;A3D.meshes=keep.meshes;A3D.bimModel=keep.bld;}
     return r;
   }
   function bimHistCompare(){
@@ -233,7 +235,7 @@ import { size } from '../ui/canvas-size.js';
   function bimHistBranchHtml(){
     var H=bimHist(),B=bimHistBranches(),others=B.filter(function(b){return !b.current;});
     var r='<div class="a3d-brrow"><label class="a3d-brlbl">Branch</label><select data-histbranch="1" aria-label="The branch you are on">'+B.map(function(b){
-      return '<option value="'+bimEsc(b.name)+'"'+(b.current?' selected':'')+'>'+bimEsc(b.name)+'</option>';}).join('')+'</select></div>';
+      return '<option value="'+bimEsc(b.name)+'"'+(b.current?' selected':'')+'>'+bimEsc(b.name)+(H.names&&H.names['$'+b.name]?' ('+bimEsc(H.names['$'+b.name])+')':'')+'</option>';}).join('')+'</select></div>';
     r+='<div class="a3d-histrow"><input type="text" data-brname="1" maxlength="40" placeholder="New branch: a design option" value="'+bimEsc(A3D_BR_NEW)+'"><button type="button" data-histact="branch"'+(H.head?'':' disabled title="Commit a version first"')+'>New Branch</button></div>';
     if(!others.some(function(b){return b.name===A3D_BR_DEL;}))A3D_BR_DEL='';
     if(others.length)r+='<div class="a3d-histrow"><select data-brmergefrom="1" aria-label="Another branch: to merge in, compare or delete">'+others.map(function(b){return '<option value="'+bimEsc(b.name)+'"'+(b.name===(A3D_BR_DEL||A3D_BR_PICK)?' selected':'')+'>'+bimEsc(b.name)+'</option>';}).join('')+
@@ -277,10 +279,7 @@ import { size } from '../ui/canvas-size.js';
     return null;
   }
   function bimHistSwitchUI(name){
-    var r=bimHistSwitch(name);
-    if(r.error){a3dToast(r.error);refreshProps();return r;}
-    if(!r.same)a3dToast('On "'+r.name+'"'+(r.head?'':': no versions yet'));
-    return r;
+    return bimOpOpen(name).then(function(r){if(r.error)refreshProps();return r;});   /* __acad3dV369: kept first, nothing refused */
   }
   /* the model as it was at a version: an edit, so undo takes it back; the history is not rewritten */
   function bimHistRestore(id){
@@ -529,9 +528,9 @@ import { size } from '../ui/canvas-size.js';
   function setA3D_HIST_MSG(v){A3D_HIST_MSG=v;return v;}
 export {
   A3D_BR_DEL, A3D_MERGE, bimHistAct, bimHistBase, bimHistBranchAct, bimHistBranchDelete, bimHistBranchNew,
-  bimHistBranches, bimHistCommitCommand, bimHistCompare, bimHistDoCommit, bimHistHtml, bimHistMergeAbort,
-  bimHistMergeChoose, bimHistMergeFinish, bimHistMergeStart, bimHistObjHtml, bimHistOf, bimHistRestore,
-  bimHistReveal, bimHistSize, bimHistSwitch, bimHistSwitchUI, bimRightApply, bimRightDesktop,
+  bimHistBranches, bimHistCommitCommand, bimHistCompare, bimHistDirty, bimHistDoCommit, bimHistHtml,
+  bimHistMergeAbort, bimHistMergeChoose, bimHistMergeFinish, bimHistMergeStart, bimHistObjHtml, bimHistOf,
+  bimHistRestore, bimHistReveal, bimHistSize, bimHistSwitch, bimHistSwitchUI, bimRightApply, bimRightDesktop,
   bimRightSetWidth, bimRightToggleMin, bimRightWire, setA3D_BR_CMP, setA3D_BR_DEL, setA3D_BR_NEW,
   setA3D_BR_PICK, setA3D_HIST_MSG
 };

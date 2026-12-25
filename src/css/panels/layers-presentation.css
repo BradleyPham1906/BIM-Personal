@@ -166,3 +166,9 @@ body.light-theme .a3d-prpitem.cur{background:rgba(47,111,184,.08)}
 body.light-theme .a3d-prpno{background:#e5e7eb;color:#111}
 body.light-theme .a3d-prpren{background:#fff;color:#111}
 
+/* __acad3dV367: Present design: what the report waits for, and the shadow study's day and times */
+.a3d-prpneed>div{display:flex;align-items:center;gap:7px;margin-top:5px}
+.a3d-prpneed .a3d-prpbtn{flex:0 0 auto}
+.a3d-prpstudy{display:flex;flex-wrap:wrap;gap:6px}
+.a3d-prpstudy input{font:inherit;color:inherit;background:transparent;border:1px solid #3a4048;border-radius:5px;padding:3px 4px;min-width:0;max-width:132px}
+body.light-theme .a3d-prpstudy input{border-color:#d1d5db}

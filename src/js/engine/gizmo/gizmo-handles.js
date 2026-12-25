@@ -6,7 +6,8 @@ import {
   A3D_SNAP, bimObjOffset, bimSnapCandidates, bimSyncStatusHint, pushUndo
 } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimDispLen, bimUnitDef, bimUnitLabel } from '../properties/palette.js';
+import { bimDispLen, bimUnitLabel } from '../properties/palette.js';
+import { bimUnFeet, bimUnMark, bimUnPart, bimUnTail, bimUnTyped } from '../properties/units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
@@ -128,7 +129,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     function deg(r){return (Math.round(r*180/Math.PI*10)/10)+'\u00b0';}
     if(dr.rot)return 'ROTATE Z  '+deg(-dr.rotAngle);
     var typed=bimGizmoTyping();                                  /* __acad3dV112 */
-    if(typed!==null)return bimGizmoTypeLabel(dr)+'  '+typed+'_'+bimGizmoUnitSuffix(bimGizmoValueKind(dr));   /* __acad3dV123 */
+    if(typed!==null)return bimGizmoTypeLabel(dr)+'  '+(/^len/.test(bimGizmoValueKind(dr))&&bimUnFeet()?bimUnTyped(typed+'_'):typed+'_'+bimGizmoUnitSuffix(bimGizmoValueKind(dr)));   /* __acad3dV123 */
     if(dr.snapAt)return bimGizmoPlainReadout(dr)+'   SNAP';      /* __acad3dV112 */
     return bimGizmoPlainReadout(dr);
   }
@@ -366,7 +367,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   function bimFmtLen(d){
     var s=bimDispLen(d);
     if(s==='-0')s='0';
-    return s+' '+bimUnitLabel();
+    return s+bimUnTail();
   }
   /* __acad3dV110: one entry point for every handle; each kind builds its own drag record. */
   function bimGizmoBegin(hit,xy,ev){
@@ -791,17 +792,13 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var parts=String(text===undefined||text===null?'':text).split(','),nums=[],i,n=bimGizmoValueCount(kind);
     for(i=0;i<parts.length;i++){
       var p=parts[i].replace(/^\s+|\s+$/g,'');
-      if(!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(p))return {error:'Not a number: '+(p||'(nothing)')};
-      nums.push(parseFloat(p));
+      if(/^len/.test(kind)?!isFinite(bimUnPart(p)):!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(p))return {error:'Not a number: '+(p||'(nothing)')};
+      nums.push(/^len/.test(kind)?bimUnPart(p):parseFloat(p));
     }
     if(kind==='len3'&&nums.length===2)nums.push(0);
     if(nums.length!==n)
       return {error:kind==='len2'?'Type two numbers: X,Y':(kind==='len3'?'Type X,Y or X,Y,Z':'Type one number')};
     if(kind==='factor'&&!(nums[0]>0))return {error:'A scale factor has to be greater than zero'};
-    if(kind==='len'||kind==='len2'||kind==='len3'){
-      var sc=bimUnitDef().scale;
-      for(i=0;i<nums.length;i++)nums[i]=nums[i]/sc;
-    }
     return {v:nums};
   }
   /* One value, applied to the running drag rec (the global drag), however it was typed. keepSign is
@@ -846,6 +843,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      minus cannot reach a shortcut; the claim below says the same. */
   function bimGizmoTypeChar(rec,k,buf){
     if(/^[0-9]$/.test(k)||k==='.')return true;
+    if(/^len/.test(bimGizmoValueKind(rec))&&(bimUnMark(k,buf)||(k==='-'&&bimUnFeet()&&/['\d]$/.test(buf))))return true;   /* __acad3dV374c: 10'-6-1/2" */
     if(k==='-')return !buf||buf.charAt(buf.length-1)===',';
     if(k!==',')return false;
     var n=bimGizmoValueCount(bimGizmoValueKind(rec));
@@ -860,7 +858,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
        the modifiers first meant neither of them could be. */
     if(k==='Escape'){bimGizmoCancelDrag();return true;}
     if(ev.ctrlKey||ev.metaKey||ev.altKey)return false;
-    if(/^[0-9.,-]$/.test(k)){
+    if(/^[0-9.,-]$/.test(k)||bimUnMark(k,A3D_GIZ_TYPE.buf)){
       if(bimGizmoTypeChar(d,k,A3D_GIZ_TYPE.buf)){A3D_GIZ_TYPE.active=true;A3D_GIZ_TYPE.buf+=k;}
       paint();return true;
     }
@@ -880,7 +878,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var k=ev.key;
     if(k==='Escape')return true;
     if(ev.ctrlKey||ev.metaKey||ev.altKey)return false;
-    return /^[0-9.,-]$/.test(k)||k==='Backspace'||k==='Enter';
+    return /^[0-9.,-]$/.test(k)||bimUnMark(k,A3D_GIZ_TYPE.buf)||k==='Backspace'||k==='Enter';
   }
   function bimGizmoTypedCommit(){
     var d=bimTypingDrag(),text=A3D_GIZ_TYPE.buf;
@@ -960,7 +958,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       A3D_CLICKBOX_T=null;
       if(drag)return;
       bimValueBox({x:cx,y:cy,label:bimGizmoValueLabel(rec),
-        unit:bimGizmoUnitSuffix(kind).replace(/^ /,''),value:'',
+        unit:bimGizmoUnitSuffix(kind).replace(/^ /,''),len:/^len/.test(kind),value:'',
         hint:bimGizmoValueCount(kind)>1?'Numbers separated by commas; Enter to apply, Esc to cancel':'Enter to apply, Esc to cancel',
         submit:function(text){
           var now=bimGizmoIds(),was=(hit.giz&&hit.giz.ids)||[],i;
@@ -992,7 +990,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var host=el.root||document.body;
     var d=document.createElement('div');
     d.id='a3d-valbox';
-    d.innerHTML='<label>'+bimEsc(o.label)+'</label><input type="text" spellcheck="false" autocomplete="off" aria-label="'+bimEsc(o.label)+'">'+
+    d.innerHTML='<label>'+bimEsc(o.label)+'</label><input type="text" spellcheck="false" autocomplete="off"'+(o.len?' data-unlen="list"':'')+' aria-label="'+bimEsc(o.label)+'">'+
       (o.unit?'<span class="u">'+bimEsc(o.unit)+'</span>':'')+
       (o.hint?'<div class="h">'+bimEsc(o.hint)+'</div>':'')+'<div class="e"></div>';
     host.appendChild(d);

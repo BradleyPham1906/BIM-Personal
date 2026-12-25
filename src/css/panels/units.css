@@ -1,0 +1,5 @@
+/* units.css -- V374 C-12: fields that take a length as text, how one will be read while it is typed, and the boards' unit */
+.a3d-pval input[data-unlen]{text-align:right}
+.a3d-lvlrow input[data-unlen]{width:62px}
+#a3d-unhint{position:fixed;z-index:10080;pointer-events:none;max-width:260px;background:#15181c;color:#e6eaef;border:1px solid #4ea1ff;border-radius:4px;padding:2px 7px;font:12px/1.4 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+body.light-theme #a3d-unhint{background:#fff;color:#1d232b}

@@ -39,7 +39,124 @@ recommended, "as recommended do it", so Claude built every task. The hand is pla
 at 0 to 85 degrees, where the knuckle span was 0.3 to 1 m off); Calibrate (after a yes) measures the bones over a hold
 and a half turn and keeps them in this browser; the tracked hand keeps those lengths with joint limits; the hand is
 see-through with an outline, Solid, Fingertips or Hidden, and fades out when lost; left and right name the user's own
-hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253.
+hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253, merged 2026-12-14.
+
+2026-12-24: V363 complete, field reports with the live model (`docs/research/research-field-report.md`). The owner:
+D1 to D11 all as recommended, "As recommended", so Claude built every task. Site, Field report: items pinned to the
+model's elements by their GlobalId, with photos (2048 px), comments and SNBI condition states; the daily report with
+a CSV for the agency; the structure worked out on site in a worker by BimCraft's own chain, a site load or support
+marked "site edit, not checked"; sent and received as a BCF 2.1 file with a sidecar (2.1 and 3.0 read), merged by ids
+with the conflicts listed; saved with the project and its file. H5 holds: GlobalIds kept through BIM and BimCraft's
+editor. Checks: the browser check 59 of 59, 1042/1042 unit tests, `npm run check`. PR #254.
+
+2026-12-25: V372 complete, the tool ring: the app's tools around the hand (`docs/research/research-tool-ring.md`), the
+third phase from the owner's feedback of 2026-12-10. The owner: D1 to D9 all as recommended, "As recommended", so Claude
+built every task. D1: the palm check takes the user's own hand (since V276 it took MediaPipe's label, so a palm toward
+the screen could not pinch). D2: the tracker follows a moving hand within 10 mm (29.9 before), the depth's filter kept
+(E6). The ring: a fist opened into a flat palm toward the screen and held 0.8 s, the key below Escape, or a "Tool ring"
+button (the palette, the Hands panel) opens up to eight tools around the hand (Select, Line, Undo and Delete on the axes;
+a running tool's options while one runs); the palm's direction lights a tool and a pinch let go runs it; the mouse, a
+finger and the keyboard choose as on any menu. A fist's pinch no longer clicks before the ring opens (E5). Found: Move
+by hand threw what it let go (V276's design; 306.52 m in V276's check after D2, mostly the hand's own capsules shoving
+it); the owner: "Drop on release", so a let-go element now drops where it is. The hands panel, cleaner (C-09; the owner: "it block certain stuff and i cant hide it"): it shrinks to one line, by itself once a hand is tracked, with Camera and Settings closed until opened. Checks: the browser check 48 of 48, V276's
+25 of 25 and V362's 19 of 19 rerun, 1143/1143 unit tests, `npm run check`. PR #254.
+
+2026-12-24: V364 and V365 written, one connected path from mass to building (`docs/research/research-mass-to-building.md`;
+plans in `docs/work-orders/v364/` and `v365/`). The owner: the apps do not feel connected, "Write the workflow spec". Found:
+the BIM building counts in no area (GBA, FAR, pro forma), selection is not shared, and nothing makes a building from a mass.
+Measured on BimCraft's shipped core, with no page: a podium and tower become 9 levels with 4400 of 4400 m² in 0.3 s; 40
+floors take 3 s in one change; a courtyard comes out wrong, so it is refused. No app code changed. The owner, 2026-12-24:
+"Go as recommended" (D1 to D6). Then "You build them all", so Claude built both phases.
+
+2026-12-24: V364 and V365 complete. The BIM building counts in the areas by usage, FAR, coverage and the pro forma
+(`bim/building-areas.js`, `properties/building-usage.js`), one selection is shared with BIM by GlobalId (`hub/hub-live.js`),
+and MAKEBUILDING makes masses a building (`site-tools/mass-building-run.js`). Browser check
+`tests/e2e/bim_phase364_connect_check.mjs` (desktop, phone, time). V363 is the field reports' number (its PR is open).
+
+2026-12-24: V366 and V367 written, the last two steps of the path, Analyze and Present (`docs/research/research-analyze-present.md`;
+plans in `docs/work-orders/v366/` and `v367/`). Measured on one design as masses and as a building: the areas agree, but a board's
+yearly solar yield goes from 1171 to 4019 MWh (about 2031 is right) and is not marked out of date, the report cannot see the building's
+areas or levels, and DA-06 is empty. The cure, closed bodies from the level outlines, gives both the same numbers in under 0.1 s. No app
+code changed. The owner, 2026-12-24: "Go as recommended" (D1 to D7), so Claude builds both, V366 first.
+
+2026-12-24: V366 complete. Every sun, solar, shadow, wind and Ladybug study reads the building as closed blocks made from its level
+outlines (`analysis/design-bodies.js`, `design-solids.js`), on cells of 3 m; ANALYZEDESIGN runs sun hours and solar in one step and keeps
+the totals in `A3D.site.design` (`design-study.js`), which the boards read and mark out of date; Make building adds flat roofs; Colour By
+usage colours the building. Browser check `tests/e2e/bim_phase366_analyze_check.mjs` (desktop, phone, time, ladybug).
+
+2026-12-24: V367 complete, the last step of the path. PRESENTDESIGN (`sheets/design-present.js`) makes the six DA sheets, or fills the
+empty ones, brings the sun results up to date, draws the pictures and starts the slide show. Seven `mdl.*` figures
+(`design-boards.js`, `design-figures.js`) with pictures captured from the model (`design-views.js`); the boards' live fields read
+masses and the building alike, with GBA its own field. Browser check `tests/e2e/bim_phase367_present_check.mjs` (desktop, building, phone, time).
+
+2026-12-24: V368 and V369 written, the path always in view and design options (`docs/research/research-path-options.md`; plans in
+`docs/work-orders/v368/` and `v369/`). Measured: a mass used again is counted twice (8800 m2 for 4400), a building made again stands on
+the old one (80 walls for 44), branches do not share the site, and restoring a version or opening a branch drops every board and the
+report (`bimRestoreState` sets `A3D.pres` from a version, which has none; only Undo brings them back). No app code changed. Waiting for the
+owner's decisions D1 to D8; they join the queue then.
+
+2026-12-24: V368 complete, the path always in view. The owner: "Go as recommended" (D1 to D8). One bar in the project tabs' row
+(`ui/path-steps.js`, `ui/path-bar.js`): the five steps and the design's numbers; a phone has one chip. A building knows the masses it was
+made from (`bimModel.made`, `site-tools/mass-remake.js`): it is replaced, not doubled, and going back to the masses counts them once. A
+restored version keeps today's boards. The building engine's loads take turns (`bimBldTurn`): two at once could leave Make building
+waiting for ever. Browser check `tests/e2e/bim_phase368_path_check.mjs` (desktop, remake, phone, time).
+
+2026-12-24: V369 complete, design options. An option is a branch (`history/options.js`, `history/options-run.js`), made, opened, renamed
+and deleted from the bar; what is on screen is kept first; all options stand on one site (`bimOpCarry`, in `bimHistSwitch`). An undo state
+names its option (`opt`), so Undo never puts one option's design in another. `sheets/design-options.js`: Compare options and the figure
+`mdl.options`, each option read by putting its model in place for a moment (`bimOpWith`) under a revision no edit can have, so no kept
+result sees it. Browser check `tests/e2e/bim_phase369_options_check.mjs` (desktop, swap, building, phone, time).
+
+2026-12-24: V370 and V371 written, a site from an address and a mass by its numbers (`docs/research/research-site-mass.md`; plans in
+`docs/work-orders/v370/` and `v371/`). Measured: Generate massing over a made building counts it twice (18 000 m2 for 9000), a second run
+deletes a changed storey unasked, generated storeys beside a mass with a usage are not in the GFA, the box dialog's 10 is drawn 3.5 m,
+and a parcel layer keeps the owners' names in the project file. No app code changed. The owner, 2026-12-25:
+"Go." (D1 to D8 as recommended), so Claude builds both, V370 first.
+
+2026-12-25: V370 complete, a site from an address. The Site step starts with an address: the lots around it come from Philadelphia, New
+York City or the Netherlands (`map/site-lots.js`, `map/site-lots-run.js`: BIM_SL_SERVICES), the one it is in is offered, and Use this lot
+draws the property line and fills in the zoning limits the service publishes, one undo step. Owners' names, mail addresses and values are
+dropped from every layer loaded and from a project as it opens, its history too (`bimGeoPublicState`). Generate massing again replaces
+its own storeys and building, asks before replacing changed ones, and storeys with no usage are in the GFA. Browser check
+`tests/e2e/bim_phase370_site_check.mjs` (desktop, phone, faults).
+
+2026-12-25: V371 complete, a mass by its numbers. A mass has storeys: minus, plus, a number and Fill to the limit, in the path's Mass
+card and in Properties (`site-tools/mass-numbers.js`, `mass-numbers-run.js`); what stands on it moves with it. Draw a mass puts one on
+the lot's envelope plate, 4 storeys or what fits. Generate massing gives one mass for each run of equal storeys, with its usage, and
+fills the floor area the ratio allows. Browser check `tests/e2e/bim_phase371_mass_check.mjs` (desktop, phone, building).
+
+2026-12-25: V373 written, the first press works (`docs/research/research-first-press.md`; plan in `docs/work-orders/v373/`). The owner asked
+for the app to be used as an architect, engineers, a site worker and a manager would. Measured: Wall in a new project, and any building
+tool pressed while Building opens, answer "Open an IFC first"; Structural Analysis opens a panel the app hides; the plan's PDF and
+Markup's sheet have the grid and no building; the address never sets the time zone, so Analyze refuses; the ground comes in 0.2 s and
+waits for the neighbours (15 s to over 45 s). No app code changed. The owner: "Build V373", D1 to D5 as recommended. (V372 is the tool ring, on its own branch.)
+
+2026-12-25: V373 complete, the first press works. A building tool pressed anywhere waits for the building, or starts an empty one with the
+project's levels (`bim/bim-press.js`, `hub/press-wait.js`); on a phone it presses BimCraft's own button. The PDF, the PNG and Markup's sheet
+are a white A3 plan to scale, which Markup measures as it opens (`sheets/plan-print.js`). Use this lot brings the time zone, the ground and
+the neighbours by itself, with Stop and Try again (`map/site-setup.js`, `site/site-zone.js`). Browser check
+`tests/e2e/bim_phase373_first_press_check.mjs`, answered from `tests/fixtures/data/v373-philadelphia.json.gz`. V374 is work by role.
+
+2026-12-25: V374 specified, work by role, waiting for the owner's D1 to D8 (`docs/research/research-work-by-role.md`, `docs/work-orders/v374/`). Five parts, each
+merged on its own: the phone's bar and drawer (a repair), everyday words in Find a tool with BimCraft's 207 tools, one unit for every app, a start by role, a page for
+people on site. No app code changed. The owner, the same day: "Go as recommended", D1 to D8.
+
+2026-12-25: V374 part A complete, every app on a phone. The bar along the bottom slides, with More fixed at its right; a sister app opened on a phone or an upright
+tablet leaves the drawer shut; the rail slides on a phone held on its side; Home fits the screen, and its cards open their app. Part B, words, is next.
+
+2026-12-25: V374 part B complete, everyday words in Find a tool. All 85 words the roles were tried with find something (27 found nothing before); what no tool works out
+says so, then names the nearest; a word nothing answers to can be told. BimCraft's 180 working ribbon tools are in the search and start in a project with no building, on a
+phone too where BimCraft has a button for them. Part C, one unit for every app, is next.
+
+2026-12-25: V374 part C complete, one unit for every app. A project can be in feet or in feet and inches; a new one starts so in a US English browser, in metres
+elsewhere, and an old one stays as it was. Lengths, lots, areas and dimensions follow, and the sister apps read it through `cc-units` (`properties/units-text.js`,
+`properties/units-project.js`). The browser suites are written in metres: `tests/e2e/run_all.py`, `tools/upstream_update.py`
+and the upstream checks on main run them with `LANGUAGE=en_GB`; set it when running one by hand.
+2026-12-25: V374 part D complete, a start by role. "What do you do?" is asked once, in the row above the drawing, and moves nothing; eight roles, each a workspace
+and up to six tools that start in an empty project, on Home until changed (`ui/roles.js` the table, `ui/roles-run.js` the rest). It hides no tool.
+2026-12-25: V374 part E complete, on site, and the phase with it. The Field report (V363) opens on three large buttons, Punch item, Daily report and Photo, then what is
+open, late ones first (`field/fr-site.js`). A photo, the words and a place on an empty plan take five taps on a phone with no network. A day is added up, prints, and asks
+Open-Meteo for its weather when pressed. A project file saved after a reload now holds the report's photos (`io/file-save.js`); before, they were left out.
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open

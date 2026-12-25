@@ -1,0 +1,29 @@
+Node v22.23.5 ; L-shaped floor 576 m2
+
+5 floors: built in 294 ms, 148261 bytes, reopened in 30 ms
+  levels 5 ; walls 30 ; slabs 5 ; drawn {"IfcWall":30,"IfcSlab":5} ; rooms 5
+  slab areas from the file (m2): 576, 576, 576 ; total 2880
+  drawn box, app metres (x, up, z): 99.900 -0.200 -80.100 130.100 18.000 -49.900
+  room loops on level 1: 564.04 ; wall t 200 ; axis on the edge: [100000,50000]
+  a second mass added in 136 ms: walls 38 , first mass's walls kept: true
+  one undo: walls 38 of 38
+  a crossed outline: refused, model.err.fl.shape
+  a courtyard cut in the slab: accepted
+(node:1492) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/user/BIM-Personal/vendor/bimcraft/app/ifc/api.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/user/BIM-Personal/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+20 floors: built in 4218 ms, 579625 bytes, reopened in 67 ms
+  levels 20 ; walls 120 ; slabs 20 ; drawn {"IfcWall":120,"IfcSlab":20} ; rooms 20
+  slab areas from the file (m2): 576, 576, 576 ; total 11520
+  drawn box, app metres (x, up, z): 99.900 -0.200 -80.100 130.100 72.000 -49.900
+
+40 floors: built in 24444 ms, 1173902 bytes, reopened in 68 ms
+  levels 40 ; walls 240 ; slabs 40 ; drawn {"IfcWall":240,"IfcSlab":40} ; rooms 40
+  slab areas from the file (m2): 576, 576, 576 ; total 23040
+  drawn box, app metres (x, up, z): 99.900 -0.200 -80.100 130.100 144.000 -49.900
+
+real	0m29.554s
+user	0m30.881s
+sys	0m0.828s

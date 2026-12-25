@@ -1,0 +1,70 @@
+/* units-text.js -- V374 WO-02 to WO-04 (docs/work-orders/v374/SPEC.md): a length read from text, a length written as text,
+   and the one key every sister app reads its unit from. Pure. The units: m, cm, mm, ft (0.3048 m exactly), and ft-in, feet
+   and inches, in which a bare number is inches, as in the sister apps. What the project does with them is in palette.js and
+   units-project.js. No table in a variable: a project is read before this file's own code has run. */
+function bimUnMetres(u){
+  return u==='m'?1:u==='cm'?0.01:u==='mm'?0.001:u==='ft'||u==="'"?0.3048:u==='in'||u==='"'?0.0254:null;
+}
+function bimUnKnown(key){return key==='m'||key==='cm'||key==='mm'||key==='ft'||key==='ft-in';}
+/* WO-02: metres, or null; never half a reading. A phone types curly marks: they are the straight ones. */
+function bimUnRead(s,key){
+  var N='(\\d+\\.?\\d*|\\.\\d+)',F='(?:(\\d+) )?(\\d+)\\/(\\d+)',bare=key==='ft-in'?'in':key,sg=1,m,v,u;
+  if(s===null||s===undefined||!bimUnKnown(key))return null;
+  s=String(s).toLowerCase().replace(/[\u2018\u2019\u2032]/g,"'").replace(/[\u201c\u201d\u2033]/g,'"').replace(/^\s+|\s+$/g,'');
+  if(s.charAt(0)==='-'){sg=-1;s=s.slice(1);}
+  m=new RegExp('^'+N+' ?(mm|cm|m|ft|in|\'|")?$').exec(s);
+  if(m){
+    u=m[2]||bare;
+    v=u==='cm'?m[1]/100:u==='mm'?m[1]/1000:m[1]*bimUnMetres(u);   /* divided, as a metric field always was */
+    return sg*v;
+  }
+  function frac(w,a,b){return +b?(+(w||0)+a/b)*0.0254:null;}
+  m=new RegExp('^'+F+' ?("|in)?$').exec(s);
+  if(m){
+    if(!m[4]&&key!=='ft-in')return null;
+    v=frac(m[1],m[2],m[3]);
+    return v===null?null:sg*v;
+  }
+  m=new RegExp('^'+N+' ?(?:\'|ft) ?-? ?(?:'+N+'|'+F+') ?(?:"|in)?$').exec(s);
+  if(!m)return null;
+  v=m[2]!==undefined?m[2]*0.0254:frac(m[3],m[4],m[5]);
+  return v===null?null:sg*(m[1]*0.3048+v);
+}
+/* WO-03: with its unit; feet and inches to the nearest 1/16 inch, carried up */
+function bimUnText(m,key,dp){
+  var n,ft,r,a,b,s;
+  if(typeof m!=='number'||!isFinite(m))return '\u2014';
+  if(key==='ft-in'){
+    n=Math.round(Math.abs(m)/0.0254*16);ft=Math.floor(n/192);r=n-ft*192;a=r%16;b=16;
+    while(a&&a%2===0){a/=2;b/=2;}
+    return (m<0&&n?'-':'')+ft+"'-"+Math.floor(r/16)+(a?' '+a+'/'+b:'')+'"';
+  }
+  s=(m/bimUnMetres(key)).toFixed(dp===undefined||dp===null?2:dp);
+  if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');
+  return (/^-0$/.test(s)?'0':s)+' '+key;
+}
+function bimUnPlain(o){return !!o&&typeof o==='object'&&!Array.isArray(o);}
+/* WO-04: what to keep under cc-units, with the length's unit set and all else a person chose kept */
+function bimUnStar(raw,key){
+  var p=null;
+  if(!bimUnKnown(key))return raw;
+  try{p=JSON.parse(raw);}catch(e){p=null;}   /* a broken entry starts again */
+  if(!bimUnPlain(p))p={};
+  p={v:1,on:bimUnPlain(p.on)?p.on:{},star:bimUnPlain(p.star)?p.star:{}};
+  p.star.length=key;
+  return JSON.stringify(p);
+}
+/* the length's unit under cc-units, or '' */
+function bimUnStarOf(raw){
+  var p=null;
+  try{p=JSON.parse(raw);}catch(e){p=null;}
+  return bimUnPlain(p)&&bimUnPlain(p.star)&&typeof p.star.length==='string'?p.star.length:'';
+}
+/* D3: a new project's unit: the one starred, else feet and inches in a US English browser, else metres. A starred unit this
+   app does not have (yards) is left as it is: such a project has not set one (no own). */
+function bimUnNew(raw,lang){
+  var s=bimUnStarOf(raw),r={key:bimUnKnown(s)?s:/^en-us$/i.test(String(lang))?'ft-in':'m',dp:null};
+  if(!s||bimUnKnown(s))r.own=true;
+  return r;
+}
+export { bimUnKnown, bimUnNew, bimUnRead, bimUnStar, bimUnStarOf, bimUnText };

@@ -1,0 +1,11 @@
+elements 13, skipped 0, unit "millimetre"
+settings: cases D,L, combos S1,V1, design asce-aisc A992
+frame: nodes 12, members 13, supports 6, cases 2, combos 2, notes [{"key":"frame.note.ifc-elements","n":13},{"key":"frame.note.bases-fixed","n":6},{"key":"frame.note.free-rigid","n":14},{"key":"frame.note.ifc-material","n":0},{"key":"frame.note.worklines","n":13}], warnings []
+member ids 1Fr363000000000000000E 1Fr363000000000000000F 1Fr363000000000000000G 1Fr363000000000000000H 1Fr363000000000000000I 1Fr363000000000000000J 1Fr363000000000000000K 1Fr3630000000000000008 1Fr3630000000000000009 1Fr363000000000000000A 1Fr363000000000000000B 1Fr363000000000000000C 1Fr363000000000000000D
+solve ok true, sets case:D,case:L,combo:S1,combo:V1, 8.8 ms
+first member: why undefined, section shape {"kind":"I","d":403.86,"bf":140.462,"tw":6.985,"tf":11.176,"r":10.211}, keys ok,code,edition,design,members,max,counts,clauses,combos,modulus, m0 {"id":"1Fr363000000000000000E","ref":"Beam B1","section":"W16X31","status":"partial","util":0.6083603223310773,"set":"S1","check":{"id":"bending-y","clause":"AISC 360-16 §F2","ratio":0.6083603223310773,"x":0},"sets":[{"set":"S1","name":"1.2D + 1.6L","clause":"ASCE 7-16 2.3.1 (2)","util":0.6083603223
+design ok true, code asce-aisc ANSI/AISC 360-16 + ASCE 7-16, max 0.6083603223310773, 31.6 ms
+B1 under S1: My max 54.4 kNm, min -97.2 kNm, Vz 82.7 kN, deflection L/1245
+site edit: B1 piece 1Fr363000000000000000E L 6000 mm, solve 3.8 ms, B1 util 0.608 -> 2.046 (fail, governs {"id":"bending-y","clause":"AISC 360-16 §F2","ratio":2.0461983423913868,"x":0})
+coordination matrix [1,0,0,0,0,1,0,0,0,0,1,0,0,-1.75,0,1]
+model json bytes 5443

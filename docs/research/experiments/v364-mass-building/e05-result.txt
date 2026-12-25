@@ -1,0 +1,5 @@
+339 ms, 197942 bytes; levels Level 1 12500, Level 2 17000, Level 3 20100, Level 4 23200, Level 5 26300, Level 6 29400, Level 7 32500, Level 8 35600, Level 9 38700
+walls 36 ; GBA 4400 m2, the mass has 4400
+  use-ret levels 1 GBA 1200 net inside the walls 1172.16 height 4.50
+  use-res levels 8 GBA 3200 net inside the walls 3073.28 height 24.80
+box (x, up, z), m: 0.000 12.300 -30.000 40.000 41.800 0.000 ; the mass: 0 12.5 -30 40 41.8 0, the lowest slab 0.2 m under its level

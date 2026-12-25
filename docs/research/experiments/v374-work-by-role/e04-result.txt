@@ -1,0 +1,11 @@
+bimcraft: {"seen":"0 %","over":{"a3d-leftpanel":442,"a3d-shellscrim":52}}
+civilcraft: {"seen":"0 %","over":{"a3d-leftpanel":306,"a3d-shellscrim":36}}
+cadcraft: {"seen":"0 %","over":{"a3d-leftpanel":306,"a3d-shellscrim":36}}
+partcraft: its button cannot be brought on the screen {"x":380,"y":636,"bar":"a3d-rail visible","inside":false}
+takeoffcraft: its button cannot be brought on the screen {"x":424,"y":636,"bar":"a3d-rail visible","inside":false}
+markupcraft: its button cannot be brought on the screen {"x":468,"y":636,"bar":"a3d-rail visible","inside":false}
+modelcraft: its button cannot be brought on the screen {"x":512,"y":636,"bar":"a3d-rail visible","inside":false}
+detailcraft: its button cannot be brought on the screen {"x":556,"y":636,"bar":"a3d-rail visible","inside":false}
+Home: {"screen":390,"widest":416}
+The bar, how much of each button is on the screen: Layers 100%, Present 100%, Browser 100%, Assets 100%, Analyze 100%, BIM 100%, Civil 100%, CAD 100%, Parts 73%, Takeoff 0%, Markup 0%, Model 0%, Detail 0%, More 0%
+Takeoff by Home, Report and price: {"takeoff":false,"drawerShut":true}

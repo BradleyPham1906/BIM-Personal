@@ -40,12 +40,12 @@ ck(C.achievable > 0 && C.plates.length > 0, 'the zoning gives an achievable area
 // 1. Generate massing makes the storeys
 const made = await M('gen');
 let L = await M('list');
-ck(Array.isArray(made) && L.length === made.length && L.length > 0, 'Generate massing makes ' + L.length + ' storeys on the layer Massing');
-const sum = L.reduce((t, q) => t + q.area, 0);
-ck(Math.abs(sum - C.achievable) < 1, 'their areas add up to the achievable area (' + sum.toFixed(1) + ' of ' + C.achievable.toFixed(1) + ')');
-ck(L.every((q, i) => q.storey === i + 1 && q.usage), 'storeys numbered from the ground, each with its usage (' + L[0].usage + ')');
-ck(L.every((q) => q.area <= 0.7 * 1200 + 0.01), 'no storey over the 70% coverage (' + Math.max(...L.map((q) => q.area)).toFixed(1) + ' m2)');
-ck(L.length < 2 || L[1].y - L[0].y > 3, 'each storey one floor-to-floor above the last');
+ck(Array.isArray(made) && L.length === made.length && L.length > 0, 'Generate massing makes ' + L.length + ' masses on the layer Massing (V371: one for each run of equal storeys)');
+const sum = L.reduce((t, q) => t + q.gfa, 0), n = L.reduce((t, q) => t + q.storeys, 0);
+ck(Math.abs(sum - 4800) < 1 && n * L[0].ftf <= 30, 'their floor area is the FAR\'s, under the height limit (' + sum.toFixed(1) + ' m2 in ' + n + ' storeys)');
+ck(L.every((q, i) => q.storey === 1 + L.slice(0, i).reduce((t, x) => t + x.storeys, 0) && q.usage), 'storeys numbered from the ground, each with its usage (' + L[0].usage + ')');
+ck(L.every((q) => q.area / q.storeys <= 0.7 * 1200 + 0.01), 'no storey over the 70% coverage (' + Math.max(...L.map((q) => q.area / q.storeys)).toFixed(1) + ' m2)');
+ck(L.every((q, i) => !i || Math.abs(q.y - L[i - 1].y - L[i - 1].storeys * q.ftf) < 1e-6), 'each mass stands on the last');
 
 // 2. a second run replaces the first; one undo takes it back
 await M('gen');
@@ -60,7 +60,7 @@ await page.evaluate(() => window.__a3dZnSet('far', '1'));
 await M('gen');
 L = await M('list');
 const C1 = await M('calc');
-ck(Math.abs(L.reduce((t, q) => t + q.area, 0) - 1200) < 1 && C1.governs === 'FAR', 'FAR 1: 1200 m2 in ' + L.length + ' storeys, the FAR governs');
+ck(Math.abs(L.reduce((t, q) => t + q.gfa, 0) - 1200) < 1 && C1.governs === 'FAR', 'FAR 1: 1200 m2 of GFA in ' + L.length + ' masses, the FAR governs');
 
 // 4. the Site analysis panel's Zoning section has the button, and it runs
 ck(await M('panel'), 'the Zoning section offers Generate massing');

@@ -5,7 +5,8 @@ import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimDimKind } from './dimensions.js';
 import { bimLayerAlpha } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimUnitDef } from '../properties/palette.js';
+import { bimUnText } from '../properties/units-text.js';
+import { A3D_UNITS, bimUnitDef } from '../properties/palette.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -36,6 +37,8 @@ import { closeDlg } from '../ui/touch-input.js';
   /* A length as a dimension's text: the project's unit, the style's precision, the unit's name when asked. */
   function bimDimLabelText(len,st){
     st=st||bimDimStyle();
+    var U0=A3D_UNITS.key;
+    if(U0==='ft-in')return bimUnText(len,U0);   /* __acad3dV374c: to 1/16 in, with its marks */
     var U=bimUnitDef(),v=(len*(U.scale||1)).toFixed(st.precision);
     return v+(st.suffix?' '+U.label:'');
   }

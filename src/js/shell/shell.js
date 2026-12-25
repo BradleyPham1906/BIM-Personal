@@ -91,6 +91,7 @@
     ['BUBBLES',['BUBBLEDIAGRAM','ADJACENCY','PROGRAMME','PROGRAM'],'bubbles','The programme as a bubble diagram, its adjacency matrix and links suggested from parameters; CSV in, SVG out'],   /* __acad3dV234 */
     ['WIND',['WINDFLOW','WINDLBM','CFD'],'wind','Wind around the buildings, qualitative: BimCraft\'s lattice Boltzmann solver, a speed plane at 1.5 m over the plan'],   /* __acad3dV221 */
     ['FACADE',['FACADEPHOTO','RECTIFY','PHOTOWALL'],'facade','Your photo rectified onto a wall of the selection: matching points clicked on both, its error from check points'],   /* __acad3dV192 */
+    ['FIELDREPORT',['FREPORT','DAILYREPORT','PUNCHLIST','SITEISSUES'],'fieldreport','Field report: items pinned to the model with photos and comments, the daily report, the structure on site, sent and received as a BCF file'],   /* __acad3dV363 */
     ['FIELD',['FIELDWORK','BEARINGS','RESECT','FIELDSTEPS'],'field','Field: where you stand from compass bearings to points of the model, and the field\'s steps in order, with photos'],   /* __acad3dV224 */
     ['HANDS',['HANDTRACK','HANDTRACKING','CAMERAHANDS'],'hands','Your hands from the camera as an input: pinch to click and drag, two hands to move, turn and scale the view; again to stop'],   /* __acad3dV276 */
     ['MERGE',['MERGEBRANCH'],'merge','Merge another branch into this one, element by element, with conflicts shown side by side'],
@@ -182,6 +183,10 @@
     /* __acad3dV125: the frame analysis -- a display turned on and off, as Rhino's analysis modes are */
     ['ANALYZE',['ANALYSE','AN'],'analyze','Open the structural analysis in the BIM mode'],
     ['SUNHOURS',['SUNLIGHTHOURS','DAYLIGHTHOURS'],'sunhours','Hours of direct sun on the ground through the site\'s date, drawn over the plan'],   /* __acad3dV143 */
+    ['ANALYZEDESIGN',['ANALYSEDESIGN','AD'],'analyzedesign','Sun hours on the ground and a year of sun on the design\'s roofs and facades, in one step'],   /* __acad3dV366 */
+    ['PRESENTDESIGN',['PD'],'presentdesign','Make the design\'s sheets from the model, or bring them up to date, and show them full screen'],   /* __acad3dV367 */
+    ['NEWOPTION',['NOP'],'newoption','Make a design option: a copy of the design on screen, which is kept'],   /* __acad3dV369 */
+    ['OPTIONS',['DESIGNOPTIONS','COMPAREOPTIONS'],'options','Compare the design options side by side, and open one'],
     ['SOLAR',['SOLARRADIATION','INSOLATION','IRRADIATION'],'solar','A clear-sky year of sun on the roofs and facades: kWh/m2 on each building, shaded by the others'],
     ['RAINFLOW',['RAIN','DRAINAGE','PONDING','RUNOFF'],'rainflow','Where rain runs and ponds on the terrain: flow lines and ponds over the plan'],
     ['SIMCLEAR',['CLEARSIM'],'simclear','Clear the simulations from the drawing'],
@@ -194,6 +199,7 @@
     ['STATION',['STA','STAOFF'],'stationoffset','Read the station and offset of points along the selected alignment'],
     /* __acad3dV131: usages */
     ['USAGE',['US'],'usage','Give the selected rooms, floors or masses a usage (Residential, Office...); with none selected, the usages'],
+    ['MAKEBUILDING',['MASSTOBUILDING','MB'],'makebuilding','Make the selected masses a BIM building: levels, outer walls and floors, with the same areas and usage'],   /* __acad3dV365 */
     ['USAGES',['USES','PROGRAM'],'usages','The usages: each one\'s colour, area ratios, floor-to-floor height, parameters and formulas'],
     /* __acad3dV132: the map */
     ['MAP',['BASEMAP'],'map','The basemap under the drawing: off, street map, satellite, your own tiles -- each run the next'],
@@ -337,7 +343,14 @@
           h+=rowHtml(rows[i],i);
         }
         count.textContent=q?(res.length+' match'+(res.length===1?'':'es')):(res.length+' commands');
-        if(!rows.length)h='<div class="a3d-cmdrow a3d-cmdnone">No matching command \u2014 try fewer letters, or ? for the keyboard shortcuts</div>';
+        /* __acad3dV374: what the words lead to is introduced; a word nothing answers to can be told */
+        var note=q&&rows.length&&window.__a3dWordNote?window.__a3dWordNote(q):'';
+        if(note)h='<div class="a3d-cmdhd a3d-cmdnote">'+escH(note)+'</div>'+h;
+        if(!rows.length){
+          h='<div class="a3d-cmdrow a3d-cmdnone">No tool found for \u201c'+escH(q)+'\u201d \u2014 try fewer letters, or ? for the keyboard shortcuts</div>';
+          if(q&&window.__a3dWordReport)h+='<a class="a3d-cmdrow a3d-cmdtell" href="'+escH(window.__a3dWordReport(q))+'" target="_blank" rel="noopener"><span class="a3d-cmdmain"><span class="a3d-cmdname">Tell us the word</span>'+
+            '<span class="a3d-cmddesc"> \u2014 opens a report page with it filled in; nothing is sent until you press there</span></span></a>';
+        }
       }
       results.innerHTML=h;
       active=0;
@@ -366,7 +379,7 @@
       try{if(document.activeElement===input)document.body.focus();}catch(eF){}
     }
     function runIdx(i){
-      var c=rows[i]; if(!c) return;
+      var c=rows[i],tell=results.querySelector('.a3d-cmdtell'); if(!c){if(tell&&tell.classList.contains('active')){tell.click();closePal();}else if(tell)tell.classList.add('active');return;}   /* __acad3dV374: Enter chooses it, Enter again opens it: a slip of the hand opens nothing */
       closePal();
       if(c.kind==='key'){
         if(c.cmd&&window.__a3dCommandRun){if(!window.__a3dCommandRun('cmd:'+c.cmd)&&window.__a3dToast)window.__a3dToast(c.cmd+' is not available here');}

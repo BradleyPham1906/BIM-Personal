@@ -114,6 +114,6 @@ import { bimIdbGet, bimIdbPut, bimIdbPutMany } from '../core/idb-store.js';
     return n;
   }
 export {
-  A3D_BIMG, bimBimgAdd, bimBimgForFile, bimBimgFromFile, bimBimgHash, bimBimgLoad, bimBimgMissing, bimBimgOk,
-  bimBimgUrl, bimBimgUsed
+  A3D_BIMG, bimBimgAdd, bimBimgForFile, bimBimgFromFile, bimBimgHash, bimBimgKeep, bimBimgLoad,
+  bimBimgMissing, bimBimgOk, bimBimgUrl, bimBimgUsed
 };

@@ -115,6 +115,21 @@ and says when the model has changed since it ran.
 
 `SIMCLEAR` clears all three. It does not remove their layers.
 
+### Analyze design
+
+**Analyze design** (at the top of **Analyze**, under **Building** in Properties, or type `ANALYZEDESIGN`) runs sun hours and
+solar on the whole design in one step. It gives the year's sun on the roofs and on the facades, and the share of the ground
+with 6 hours of sun or more on the site's date.
+
+- **Masses and buildings are studied the same way.** A mass and the building made from it give the same numbers. A building in
+  BIM is studied by its outside: the outline of each level, from floor to floor. Inside walls and floors are not counted.
+  Balconies and other parts outside the outline cast shade. A pitched roof is studied in place of the flat top under it.
+- **The result is kept with the project**, and a board that shows it follows it. When the design, its north or the site's place
+  changes, Analyze, Properties and the board say it is out of date. Run it again to bring it up to date.
+- **Site context** casts shade and is not counted in the design's totals.
+- **A level whose walls do not close** has no outline. It is left out, and the result says how many levels were. When no level
+  closes, the building is studied by its parts and the result says so: its numbers are too high.
+
 ### Sun hours
 
 - **How it works:** for each 15-minute step of daylight on the site's date, every solid's shadow
@@ -129,7 +144,9 @@ and says when the model has changed since it ran.
   air mass.
 - **Sky light:** a tenth of that on a horizontal face, less on a tilted face by how much sky it
   sees.
-- **Shading:** a face only gets direct sun when a ray from its centre to the sun meets no solid,
+- **Cells:** each face is cut into cells of about 3 m, larger when there are many buildings. A part of a face that touches
+  another building or mass is not counted.
+- **Shading:** a cell only gets direct sun when a ray from its centre to the sun meets no solid,
   including the building itself.
 - **What it leaves out:** clouds. This is the clear-sky potential: real weather gives less.
 

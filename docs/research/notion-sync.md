@@ -82,6 +82,7 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-animation.md` | `403cbfcc3a388101837ec19cf0e0a894` |
 | `docs/research/research-traffic.md` | `403cbfcc3a388128b93be79356396b92` |
 | `docs/research/research-arcgis-site-analysis.md` | `3fecbfcc3a388106bad2c9be7ba8111c` |
+| `docs/research/research-analyze-present.md` (and `experiments/v366-analyze-present/`) | `440cbfcc3a38818bbfd9ca401c05ef45` (tasks V366, V367: `440cbfcc3a388101ada7d31052c760db`, `440cbfcc3a3881a0840bc721d39719f4`) |
 | `docs/research/research-archidiagram.md` | `3fecbfcc3a388195adb9e5492391d6e2` |
 | `docs/research/research-assets.md` | `3fecbfcc3a38811a8256d14749e71ebd` |
 | `docs/research/research-bim-hub.md` | `3fecbfcc3a3881bea10cea15da11cf25` |
@@ -99,6 +100,10 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-ladybug-weather-comfort.md` | `40acbfcc3a388171a683cf330197d199` |
 | `docs/research/research-ladybug-sun-radiation.md` | `40bcbfcc3a3881ec9351cd2a8a19e78c` |
 | `docs/research/research-lod-reconstruction.md` | `3fecbfcc3a38812abfbcd3f4172e02bd` |
+| `docs/research/research-mass-to-building.md` (and `experiments/v364-mass-building/`) | `440cbfcc3a3881feb19bd603f2c0ff06` (tasks V364, V365: `440cbfcc3a3881c38c9ad4303a89aec5`, `440cbfcc3a38813580c5ecded2d7c456`) |
+| `docs/research/research-site-mass.md` | `441cbfcc3a3881058095f0341364c9ee` (tasks V370, V371: `441cbfcc3a3881a08221ec16e388f01f`, `441cbfcc3a3881bd8197c22ba79e0bfa`) |
+| `docs/research/research-first-press.md` (and `experiments/v373-first-press/`) | `441cbfcc3a388194a971dff5e3addea9` (task V373: `441cbfcc3a3881098ae5fd713b191f00`) |
+| `docs/research/research-work-by-role.md` (and `experiments/v374-work-by-role/`) | `441cbfcc3a3881de8a61e93e7d051c88` (task V374: `441cbfcc3a3881478b86e5632a308ad7`) |
 | `docs/research/research-map.md` | `3fecbfcc3a3881b3a039fa3dba8ea81b` |
 | `docs/research/research-local-storage.md` | `40acbfcc3a3881c6a32fcdb69d6cc78a` |
 | `docs/research/research-mep-runs.md` | `3fecbfcc3a3881708aacf7e7009c4487` |
@@ -305,3 +310,15 @@ Search Notion before creating anything, so nothing is made twice.
 
 - Internal Task DB: **V351 Takeoff follows the model**, page `431cbfcc3a3881b69fafe360367729f9` (Completed 2026-12-10; the owner's D1 to D6 all as recommended; built 2026-12-09, its scope as built under Built; PR #203 merged 2026-12-10).
 - Documentation DB: **V351: Takeoff follows the model, as a schedule does**, `docs/research/research-model-sync.md`, page `431cbfcc3a388139a148e1b1fa0d6384`.
+
+## Added 2026-12-24 (V362, V363)
+
+- Internal Task DB: **V362 The user's own hand, calibrated and fitted**, page `436cbfcc3a3881669ca1ce4990fe2cd2` (Completed; PR #253 merged 2026-12-14).
+- Documentation DB: **Research: the user's own hand, calibrated and fitted (V362)**, `docs/research/research-hand-calibration.md`, page `436cbfcc3a3881579677fddec71d2bab`.
+- Internal Task DB: **V363 Field reports with a live model**, page `436cbfcc3a388141b26ad943b0e0f0e6` (In Progress; the owner's D1 to D11 all as recommended, 2026-12-24; built the same day; PR #254 open).
+- Documentation DB: **Research: field reports with a live model (V363)**, `docs/research/research-field-report.md`, page `440cbfcc3a388128afa7ed32449a4faf`.
+
+## Added 2026-12-25 (V372)
+
+- Internal Task DB: **V372 The tool ring: the app's tools around the hand**, page `440cbfcc3a38816197bcf8bcd757391a` (In Progress; created 2026-12-24 as V368, renamed V370 when main's V368 and V369 merged, then V372 when main's V370 and V371 merged; research written 2026-12-24 and 25; the owner's D1 to D9 all as recommended, 2026-12-25; built the same day; PR #254 open).
+- Documentation DB: **Research: the tool ring, the app's tools around the hand (V372)**, `docs/research/research-tool-ring.md`, page `441cbfcc3a3881c1b949d77b456e95f7`.

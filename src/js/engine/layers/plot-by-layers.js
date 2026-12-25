@@ -16,6 +16,7 @@ import { bimDxfLayerName, bimWallOpeningBreaks } from '../io/dxf-export.js';
 import { bimEscXml, bimExportOffset, bimPatternRegistry } from '../io/export-mappings.js';
 import { A3D_PLOT, bimLayerAlpha, bimLayerOf, bimLayerShown } from './layer-rules.js';
 import { bimLinetypeDef } from './select-change.js';
+import { bimUnLenOr } from '../properties/units-project.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimHatchGraphics, bimHatchOutline, bimIsHatch } from '../drawing/hatch.js';
 import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js';
@@ -173,7 +174,7 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
         poly(bimFlattenSketch(o),o.closed!==false,lay,o.id,bimLookPlotGraphics(o,rg),false,o);   /* __acad3dV88; V121 By Layer */
       }else if(o.t==='dim'&&bimDimKind(o)==='linear'){
         line(o.d1,o.d2,lay,o.id,rg);line(o.p1,o.d1,lay,o.id,rg);line(o.p2,o.d2,lay,o.id,rg);
-        text([(o.d1[0]+o.d2[0])/2,(o.d1[1]+o.d2[1])/2],o.length.toFixed(2),0.2,lay,o.id,rg);
+        text([(o.d1[0]+o.d2[0])/2,(o.d1[1]+o.d2[1])/2],bimUnLenOr(o.length,o.length.toFixed(2)),0.2,lay,o.id,rg);
       }else if(o.t==='dim'&&bimDimKind(o)==='angular'){
         line(o.vertex,o.ap1,lay,o.id,rg);line(o.vertex,o.ap2,lay,o.id,rg);
         var arcPts=[],ai;
@@ -192,7 +193,7 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
         }
         poly(cPts,true,lay,o.id,rg,false);
         line(o.dStart,o.dEdge,lay,o.id,rg);
-        text([(o.dStart[0]+o.dEdge[0])/2,(o.dStart[1]+o.dEdge[1])/2],(bimDimKind(o)==='diameter'?'D':'R')+o.value.toFixed(2),0.2,lay,o.id,rg);
+        text([(o.dStart[0]+o.dEdge[0])/2,(o.dStart[1]+o.dEdge[1])/2],(bimDimKind(o)==='diameter'?'D':'R')+bimUnLenOr(o.value,o.value.toFixed(2)),0.2,lay,o.id,rg);
       }else if(o.t==='dim'&&bimDimKind(o)==='leader'){
         poly([o.anchor,o.elbow,o.landing],false,lay,o.id,rg,false);
         text(o.landing,o.label||'',0.2,lay,o.id,rg);

@@ -1,0 +1,74 @@
+/* words.js -- V374 part B (docs/work-orders/v374/SPEC.md): the words people use at work, and the tools each leads to. Find a tool puts
+   these first, before what it finds by the tools' own names. A row: [phrases, ids, a line said above the answers (only when typed in
+   full)]. An id is a row of the search; craft:bim:<command> is BimCraft's, shown as the app's own command where that is the same tool.
+   Every id is proven to exist (tests/unit/work-by-role.test.mjs). */
+var BIM_WORDS_NONE='No tool here works this out. The nearest:';
+var BIM_WORDS=[
+  [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:FIELDREPORT','cmd:MARKUP','cmd:WFAPPS'],'Punch items are pinned to the model in the Field report; on a sheet, in Markup:'],
+  [['daily log','daily report','site diary','site report'],['cmd:FIELDREPORT','cmd:MARKUP'],'Daily reports are kept in the Field report; on a sheet, in Markup:'],
+  [['photo','progress photo','site photo'],['cmd:FIELDREPORT','cmd:FIELD','cmd:FACADE']],
+  [['checklist','safety','inspection'],['cmd:FIELD']],
+  [['rfi','submittal'],['cmd:MARKUP','cmd:WFAPPS'],'RFIs and submittals are kept in Markup, on an open sheet:'],
+  [['shop drawing'],['craft:detail:act:shop','cmd:WFAPPS']],
+  [['task','to do','deadline','meeting','calendar'],['cmd:WORKFLOW']],
+  [['transmittal','issue drawings'],['cmd:ISSUESET']],
+  [['schedule'],['craft:bim:schedule','cmd:WORKFLOW']],
+  [['door schedule','window schedule','room schedule'],['craft:bim:schedule']],
+  [['gantt','programme','construction schedule'],['cmd:WORKFLOW']],
+  [['price','cost','estimate','budget'],['craft:takeoff:act:prices','cmd:TAKEOFF']],
+  [['compare revisions','revision','slip sheet'],['craft:markup:act:slip-sheet','cmd:MARKUP','cmd:REVCLOUD']],
+  [['clash','clash detection','coordination'],['craft:bim:clash','cmd:WFAPPS']],
+  [['duct','hvac','ductwork'],['craft:bim:duct','craft:bim:mep.equipment']],
+  [['pipe','plumbing'],['craft:bim:pipe','craft:civil:cmd:pipe']],
+  [['panel schedule'],['craft:bim:schedule','craft:bim:electrical']],
+  [['electrical','outlet','light fixture','lighting'],['craft:bim:electrical','craft:bim:build.electrical']],
+  [['sprinkler'],['craft:bim:mep.equipment','craft:bim:loadfamily']],
+  [['rebar','reinforcement'],['craft:detail:act:tool:footing','craft:detail:act:rc-sheets','craft:detail:act:report']],
+  [['truss','joist','framing'],['craft:bim:framing']],
+  [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
+  [['shear tab'],['craft:detail:act:sheartabs']],
+  [['retaining wall'],['craft:bim:wall','craft:civil:cmd:pad','craft:civil:cmd:geo-soil']],
+  [['pile','foundation'],['craft:bim:foundation','craft:bim:model.footing']],
+  [['load','moment','deflection'],['craft:bim:analysis']],
+  [['storm drain','sewer','manhole','culvert','inlet'],['craft:civil:cmd:pipe','craft:civil:cmd:utilities']],
+  [['boring','borehole','soil','groundwater','settlement','slope stability'],['craft:civil:cmd:geo-soil']],
+  [['traverse','control survey'],['craft:civil:cmd:geo-survey','cmd:SURVEYCHECK']],
+  [['earthwork'],['craft:civil:cmd:eg-earthwork','cmd:CUTFILL']],
+  [['cut and fill'],['cmd:CUTFILL','craft:civil:cmd:eg-earthwork']],
+  [['contour'],['craft:civil:cmd:ground-contours','cmd:SURVEY']],
+  [['floor plan'],['craft:bim:plan','act:v:top','act:m:exportpdf']],
+  [['print plan'],['act:m:exportpdf','cmd:PLOT']],
+  [['north arrow'],['act:m:exportpdf','cmd:TRUENORTH'],'The printed plan carries the north:'],
+  [['elevation'],['craft:bim:elevation','cmd:SPOTELEV','cmd:ELEVATIONMAP']],
+  [['as-built'],['craft:civil:cmd:eg-progress','craft:bim:checks','craft:civil:cmd:gis-export']],
+  [['heat load'],['cmd:CLIMATE'],BIM_WORDS_NONE],
+  [['bearing capacity'],['craft:civil:cmd:geo-soil'],BIM_WORDS_NONE],
+  [['change order'],['craft:takeoff:act:prices','cmd:WFAPPS'],BIM_WORDS_NONE]
+];
+
+/* ---- pure (tests/unit/work-by-role.test.mjs) ---- */
+function bimWdPlain(s){
+  return String(s==null?'':s).toLowerCase().replace(/-/g,' ').replace(/\s+/g,' ').replace(/^ | $/g,'').split(' ').map(function(w){
+    return w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w;}).join(' ');
+}
+/* WO-01: the ids a phrase leads to: a row's phrase that is it, then one that begins with it, then one that stands in it */
+function bimWdFind(q,T){
+  var p=bimWdPlain(q),out=[],seen={},pass,i,j,k,r,ph,hit;
+  if(!p)return out;
+  for(pass=0;pass<3;pass++)for(i=0;i<(T||[]).length;i++){
+    r=T[i];hit=false;
+    for(j=0;j<r[0].length&&!hit;j++){
+      ph=bimWdPlain(r[0][j]);
+      hit=pass===0?ph===p:pass===1?p.length>=3&&ph.indexOf(p)===0:(' '+p+' ').indexOf(' '+ph+' ')>=0;
+    }
+    if(hit)for(k=0;k<r[1].length;k++)if(!seen['$'+r[1][k]]){seen['$'+r[1][k]]=1;out.push(r[1][k]);}
+  }
+  return out;
+}
+/* the line to say above the answers, when one of its row's phrases was typed in full; or '' */
+function bimWdNote(q,T){
+  var p=bimWdPlain(q),i,j;
+  for(i=0;p&&i<(T||[]).length;i++)if(T[i][2])for(j=0;j<T[i][0].length;j++)if(bimWdPlain(T[i][0][j])===p)return T[i][2];
+  return '';
+}
+export { BIM_WORDS, bimWdFind, bimWdNote, bimWdPlain };

@@ -7,6 +7,7 @@ import { bimDimKind } from './dimensions.js';
 import { bimLayerById } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimTrimNum, bimUnitDef, bimUnitDp } from '../properties/palette.js';
+import { bimUnFeet } from '../properties/units-project.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimBulgedArea, bimBulgedLength, bimHasBulge } from '../drawing/arc-storage.js';
@@ -88,11 +89,11 @@ import { closeDlg } from '../ui/touch-input.js';
       (o.bulges&&o.closed!==false&&o.pts.length===2?'Circle':'Polyline'));
     return o.t?o.t.charAt(0).toUpperCase()+o.t.slice(1):'Object';
   }
-  function bimListPt(p,y){return 'X '+p[0].toFixed(3)+'  Y '+p[1].toFixed(3)+'  Z '+(+y||0).toFixed(3);}
+  function bimListPt(p,y){return bimUnFeet()?'X '+bimFmtLen(p[0])+'  Y '+bimFmtLen(p[1])+'  Z '+bimFmtLen(+y||0):'X '+p[0].toFixed(3)+'  Y '+p[1].toFixed(3)+'  Z '+(+y||0).toFixed(3);}
   /* An area in square metres, in the project's unit squared (m\u00b2, mm\u00b2, ft\u00b2), at the unit's precision */
   function bimFmtArea(a){
     var U=bimUnitDef(),s=U.scale||1;
-    return bimTrimNum((Math.abs(a)*s*s).toFixed(Math.max(bimUnitDp(),2)))+' '+U.label+'\u00b2';
+    return bimTrimNum((Math.abs(a)*s*s).toFixed(Math.max(bimUnitDp(),2)))+' '+(U.sq||U.label)+'\u00b2';
   }
   /* The read-out: a small window of [label, value] rows, kept until closed. */
   function bimInquiryShow(title,rows){

@@ -1,0 +1,8885 @@
+{
+ "env": {
+  "node": "v22.23.5",
+  "chromium": "158.0.8127.88",
+  "date": "2026-12-24"
+ },
+ "cfg": {
+  "seed": 368,
+  "sigma": 4,
+  "hold": 8,
+  "curl": 0.15,
+  "hands": [
+   "right",
+   "left"
+  ],
+  "sets": [
+   {
+    "set": "yaw",
+    "from": 0,
+    "to": 180,
+    "step": 10,
+    "mode": "hold"
+   },
+   {
+    "set": "pitchP",
+    "from": -90,
+    "to": 90,
+    "step": 15,
+    "mode": "hold"
+   },
+   {
+    "set": "pitchB",
+    "from": -90,
+    "to": 90,
+    "step": 15,
+    "mode": "hold"
+   },
+   {
+    "set": "roll",
+    "from": -90,
+    "to": 90,
+    "step": 15,
+    "mode": "hold"
+   },
+   {
+    "set": "yaw",
+    "from": 0,
+    "to": 180,
+    "step": 6,
+    "mode": "sweep",
+    "back": true
+   },
+   {
+    "set": "roll",
+    "from": -90,
+    "to": 90,
+    "step": 6,
+    "mode": "sweep"
+   },
+   {
+    "set": "pitchB",
+    "from": -90,
+    "to": 90,
+    "step": 6,
+    "mode": "sweep"
+   }
+  ]
+ },
+ "camera": {
+  "w": 640,
+  "h": 480,
+  "fx": 554.3
+ },
+ "profiles": {
+  "right": {
+   "k": 0.905,
+   "len": 0.178,
+   "turn": 177.5,
+   "frames": 171
+  },
+  "left": {
+   "k": 0.88,
+   "len": 0.178,
+   "turn": 171.6,
+   "frames": 171
+  }
+ },
+ "signCheck": {
+  "right": {
+   "trueFacingCamDeg": 5.2,
+   "note": "raw cross product (index knuckle - wrist) x (pinky knuckle - wrist) in the app camera frame, times +1, points out of the palm when this is near 0"
+  },
+  "left": {
+   "trueFacingCamDeg": 5.1,
+   "note": "raw cross product (index knuckle - wrist) x (pinky knuckle - wrist) in the app camera frame, times -1, points out of the palm when this is near 0"
+  }
+ },
+ "appPalmFlag": {
+  "app_true_truth_true": 1,
+  "app_true_truth_false": 486,
+  "app_false_truth_true": 230,
+  "app_false_truth_false": 169
+ },
+ "appPalmFlagStableSide": {
+  "app_true_truth_true": 1,
+  "app_true_truth_false": 475,
+  "app_false_truth_true": 230,
+  "app_false_truth_false": 180
+ },
+ "fixedPalmFlag": {
+  "app_true_truth_true": 191,
+  "app_true_truth_false": 59,
+  "app_false_truth_true": 40,
+  "app_false_truth_false": 596
+ },
+ "curl": {
+  "fit_tips": 690,
+  "fit_thumb": 794,
+  "world_tips": 685,
+  "n": 886,
+  "tipsOffMm": 23.5,
+  "bySet": {
+   "yaw": {
+    "n": 304,
+    "world_tips": 219
+   },
+   "pitchP": {
+    "n": 185,
+    "world_tips": 103
+   },
+   "pitchB": {
+    "n": 189,
+    "world_tips": 155
+   },
+   "roll": {
+    "n": 208,
+    "world_tips": 208
+   }
+  }
+ },
+ "labels": {
+  "right|yaw|hold": {
+   "n": 171,
+   "usual": 171,
+   "flippedAt": []
+  },
+  "right|pitchP|hold": {
+   "n": 103,
+   "usual": 81,
+   "flippedAt": [
+    -75,
+    -60,
+    -45
+   ]
+  },
+  "right|pitchB|hold": {
+   "n": 108,
+   "usual": 108,
+   "flippedAt": []
+  },
+  "right|roll|hold": {
+   "n": 117,
+   "usual": 117,
+   "flippedAt": []
+  },
+  "right|yaw|sweep": {
+   "n": 61,
+   "usual": 61,
+   "flippedAt": []
+  },
+  "right|roll|sweep": {
+   "n": 31,
+   "usual": 31,
+   "flippedAt": []
+  },
+  "right|pitchB|sweep": {
+   "n": 29,
+   "usual": 28,
+   "flippedAt": [
+    -78
+   ]
+  },
+  "left|yaw|hold": {
+   "n": 171,
+   "usual": 171,
+   "flippedAt": []
+  },
+  "left|pitchP|hold": {
+   "n": 106,
+   "usual": 76,
+   "flippedAt": [
+    -75,
+    -60,
+    -45,
+    -30,
+    90
+   ]
+  },
+  "left|pitchB|hold": {
+   "n": 105,
+   "usual": 103,
+   "flippedAt": [
+    75
+   ]
+  },
+  "left|roll|hold": {
+   "n": 117,
+   "usual": 117,
+   "flippedAt": []
+  },
+  "left|yaw|sweep": {
+   "n": 61,
+   "usual": 61,
+   "flippedAt": []
+  },
+  "left|roll|sweep": {
+   "n": 31,
+   "usual": 31,
+   "flippedAt": []
+  },
+  "left|pitchB|sweep": {
+   "n": 30,
+   "usual": 27,
+   "flippedAt": [
+    -78,
+    78,
+    84
+   ]
+  }
+ },
+ "facing": {
+  "camera": [
+   {
+    "trueDeg": "0-30",
+    "frames": 328,
+    "meanErr": 7.1,
+    "medianAbs": 9.4,
+    "p90Abs": 20.6,
+    "maxAbs": 26.8
+   },
+   {
+    "trueDeg": "30-60",
+    "frames": 112,
+    "meanErr": -21.3,
+    "medianAbs": 17.9,
+    "p90Abs": 39.7,
+    "maxAbs": 42.7
+   },
+   {
+    "trueDeg": "60-90",
+    "frames": 105,
+    "meanErr": -9.1,
+    "medianAbs": 16.2,
+    "p90Abs": 41.8,
+    "maxAbs": 65
+   },
+   {
+    "trueDeg": "90-120",
+    "frames": 109,
+    "meanErr": 10.3,
+    "medianAbs": 21,
+    "p90Abs": 44,
+    "maxAbs": 57.7
+   },
+   {
+    "trueDeg": "120-150",
+    "frames": 112,
+    "meanErr": -4,
+    "medianAbs": 11.7,
+    "p90Abs": 25.3,
+    "maxAbs": 47.1
+   },
+   {
+    "trueDeg": "150-180",
+    "frames": 120,
+    "meanErr": -12.3,
+    "medianAbs": 10.9,
+    "p90Abs": 29.9,
+    "maxAbs": 44.3
+   }
+  ],
+  "eye": [
+   {
+    "trueDeg": "0-30",
+    "frames": 120,
+    "meanErr": 13.6,
+    "medianAbs": 13.2,
+    "p90Abs": 31.3,
+    "maxAbs": 42.2
+   },
+   {
+    "trueDeg": "30-60",
+    "frames": 111,
+    "meanErr": 7.8,
+    "medianAbs": 12.1,
+    "p90Abs": 32.4,
+    "maxAbs": 64
+   },
+   {
+    "trueDeg": "60-90",
+    "frames": 105,
+    "meanErr": -7.9,
+    "medianAbs": 14.7,
+    "p90Abs": 45,
+    "maxAbs": 58.9
+   },
+   {
+    "trueDeg": "90-120",
+    "frames": 110,
+    "meanErr": -13.4,
+    "medianAbs": 19.9,
+    "p90Abs": 82.3,
+    "maxAbs": 95.3
+   },
+   {
+    "trueDeg": "120-150",
+    "frames": 176,
+    "meanErr": 13.2,
+    "medianAbs": 15.3,
+    "p90Abs": 33.8,
+    "maxAbs": 79.7
+   },
+   {
+    "trueDeg": "150-180",
+    "frames": 264,
+    "meanErr": -0.6,
+    "medianAbs": 6.1,
+    "p90Abs": 14.8,
+    "maxAbs": 25.6
+   }
+  ]
+ },
+ "cones": [
+  {
+   "toward": "camera",
+   "thresholdDeg": 30,
+   "frames": 886,
+   "wrongOpen": 47,
+   "wrongOpenTrueBeyond": 45,
+   "missed": 19,
+   "missedTrueWithin": 15,
+   "outside": 502,
+   "inside": 272
+  },
+  {
+   "toward": "camera",
+   "thresholdDeg": 45,
+   "frames": 886,
+   "wrongOpen": 27,
+   "wrongOpenTrueBeyond": 60,
+   "missed": 0,
+   "missedTrueWithin": 30,
+   "outside": 446,
+   "inside": 328
+  },
+  {
+   "toward": "camera",
+   "thresholdDeg": 60,
+   "frames": 886,
+   "wrongOpen": 5,
+   "wrongOpenTrueBeyond": 75,
+   "missed": 0,
+   "missedTrueWithin": 45,
+   "outside": 397,
+   "inside": 384
+  },
+  {
+   "toward": "eye",
+   "thresholdDeg": 30,
+   "frames": 886,
+   "wrongOpen": 34,
+   "wrongOpenTrueBeyond": 45,
+   "missed": 28,
+   "missedTrueWithin": 15,
+   "outside": 710,
+   "inside": 64
+  },
+  {
+   "toward": "eye",
+   "thresholdDeg": 45,
+   "frames": 886,
+   "wrongOpen": 46,
+   "wrongOpenTrueBeyond": 60,
+   "missed": 16,
+   "missedTrueWithin": 30,
+   "outside": 655,
+   "inside": 120
+  },
+  {
+   "toward": "eye",
+   "thresholdDeg": 60,
+   "frames": 886,
+   "wrongOpen": 44,
+   "wrongOpenTrueBeyond": 75,
+   "missed": 16,
+   "missedTrueWithin": 45,
+   "outside": 599,
+   "inside": 176
+  }
+ ],
+ "handFixed": {
+  "offsets": {
+   "right": {
+    "fitFrames": 256,
+    "normalTiltDeg": 13.7,
+    "rollDeg": 2.2,
+    "img_mm": {
+     "palm": [
+      -1.3,
+      13.2,
+      -4.3
+     ],
+     "wrist": [
+      -0.6,
+      20,
+      -3.8
+     ],
+     "tips": [
+      -0.7,
+      4.2,
+      -0.5
+     ]
+    },
+    "fit_mm": {
+     "palm": [
+      3.1,
+      12.3,
+      -16.7
+     ],
+     "wrist": [
+      3.4,
+      14.7,
+      -30.2
+     ],
+     "beside": [
+      -0.6,
+      4.4,
+      -31.3
+     ],
+     "front": [
+      -10.4,
+      20,
+      -14.4
+     ]
+    }
+   },
+   "left": {
+    "fitFrames": 256,
+    "normalTiltDeg": 9.6,
+    "rollDeg": -2.3,
+    "img_mm": {
+     "palm": [
+      -0.4,
+      13.3,
+      3.9
+     ],
+     "wrist": [
+      0.4,
+      22.4,
+      4.8
+     ],
+     "tips": [
+      -2,
+      1.8,
+      2
+     ]
+    },
+    "fit_mm": {
+     "palm": [
+      -3.1,
+      12,
+      10.3
+     ],
+     "wrist": [
+      -8.2,
+      14.7,
+      15.4
+     ],
+     "beside": [
+      -4.5,
+      3.6,
+      27.1
+     ],
+     "front": [
+      -10.2,
+      13.7,
+      -0.4
+     ]
+    }
+   }
+  },
+  "held": {
+   "all": {
+    "frames": 886,
+    "img_palm_px": {
+     "median": 2,
+     "p90": 9.7,
+     "max": 24.3
+    },
+    "img_wrist_px": {
+     "median": 2.8,
+     "p90": 14.5,
+     "max": 36.2
+    },
+    "img_tips_px": {
+     "median": 2.7,
+     "p90": 7,
+     "max": 32
+    },
+    "fit_palm_px": {
+     "median": 4.9,
+     "p90": 16,
+     "max": 42.3
+    },
+    "fit_palm_mm": {
+     "median": 23.3,
+     "p90": 117.8,
+     "max": 269.7
+    },
+    "fit_wrist_px": {
+     "median": 10.4,
+     "p90": 26,
+     "max": 100
+    },
+    "fit_wrist_mm": {
+     "median": 27.9,
+     "p90": 122.9,
+     "max": 340.3
+    },
+    "fit_beside_px": {
+     "median": 17.3,
+     "p90": 57.6,
+     "max": 324.7
+    },
+    "fit_beside_mm": {
+     "median": 35.4,
+     "p90": 123.4,
+     "max": 338.7
+    },
+    "fit_front_px": {
+     "median": 12.7,
+     "p90": 50.1,
+     "max": 248
+    },
+    "fit_front_mm": {
+     "median": 25.5,
+     "p90": 122.8,
+     "max": 292
+    },
+    "fit_palm_z_mm": {
+     "median": 22.1,
+     "p90": 117.4,
+     "max": 268.1
+    },
+    "normal_deg": {
+     "median": 12.1,
+     "p90": 56.9,
+     "max": 171.6
+    },
+    "roll_deg": {
+     "median": 1.9,
+     "p90": 5.8,
+     "max": 137.8
+    }
+   },
+   "yaw": {
+    "frames": 304,
+    "img_palm_px": {
+     "median": 2.1,
+     "p90": 3.3,
+     "max": 4.9
+    },
+    "img_wrist_px": {
+     "median": 2.6,
+     "p90": 5,
+     "max": 8.4
+    },
+    "img_tips_px": {
+     "median": 2.2,
+     "p90": 6.4,
+     "max": 12.1
+    },
+    "fit_palm_px": {
+     "median": 3.6,
+     "p90": 15.2,
+     "max": 17.2
+    },
+    "fit_palm_mm": {
+     "median": 17.3,
+     "p90": 74.9,
+     "max": 86.4
+    },
+    "fit_wrist_px": {
+     "median": 14.9,
+     "p90": 23.3,
+     "max": 26.4
+    },
+    "fit_wrist_mm": {
+     "median": 24,
+     "p90": 71.1,
+     "max": 87.8
+    },
+    "fit_beside_px": {
+     "median": 22.1,
+     "p90": 57.5,
+     "max": 87.6
+    },
+    "fit_beside_mm": {
+     "median": 36.7,
+     "p90": 89.6,
+     "max": 125.7
+    },
+    "fit_front_px": {
+     "median": 12.7,
+     "p90": 31.5,
+     "max": 85.2
+    },
+    "fit_front_mm": {
+     "median": 24.3,
+     "p90": 70.7,
+     "max": 91.4
+    },
+    "fit_palm_z_mm": {
+     "median": 16.8,
+     "p90": 74.4,
+     "max": 86.4
+    },
+    "normal_deg": {
+     "median": 14.4,
+     "p90": 56.9,
+     "max": 98.6
+    },
+    "roll_deg": {
+     "median": 2.3,
+     "p90": 4.7,
+     "max": 6
+    }
+   },
+   "pitchP": {
+    "frames": 185,
+    "img_palm_px": {
+     "median": 3,
+     "p90": 15.3,
+     "max": 24.3
+    },
+    "img_wrist_px": {
+     "median": 7,
+     "p90": 20.7,
+     "max": 36.2
+    },
+    "img_tips_px": {
+     "median": 2.4,
+     "p90": 7.4,
+     "max": 12
+    },
+    "fit_palm_px": {
+     "median": 7.4,
+     "p90": 17.3,
+     "max": 42.3
+    },
+    "fit_palm_mm": {
+     "median": 32.1,
+     "p90": 157.1,
+     "max": 220.2
+    },
+    "fit_wrist_px": {
+     "median": 9.4,
+     "p90": 36.5,
+     "max": 71.1
+    },
+    "fit_wrist_mm": {
+     "median": 36.1,
+     "p90": 191,
+     "max": 221.6
+    },
+    "fit_beside_px": {
+     "median": 14.9,
+     "p90": 72.8,
+     "max": 324.7
+    },
+    "fit_beside_mm": {
+     "median": 30.9,
+     "p90": 206.4,
+     "max": 259.2
+    },
+    "fit_front_px": {
+     "median": 15,
+     "p90": 58.1,
+     "max": 248
+    },
+    "fit_front_mm": {
+     "median": 36.6,
+     "p90": 143,
+     "max": 236.8
+    },
+    "fit_palm_z_mm": {
+     "median": 31.4,
+     "p90": 154.5,
+     "max": 214.5
+    },
+    "normal_deg": {
+     "median": 14.8,
+     "p90": 62.3,
+     "max": 171.6
+    },
+    "roll_deg": {
+     "median": 1.6,
+     "p90": 8.7,
+     "max": 16.9
+    }
+   },
+   "pitchB": {
+    "frames": 189,
+    "img_palm_px": {
+     "median": 4,
+     "p90": 14.8,
+     "max": 21.3
+    },
+    "img_wrist_px": {
+     "median": 8.1,
+     "p90": 22.6,
+     "max": 34.3
+    },
+    "img_tips_px": {
+     "median": 4.5,
+     "p90": 8.4,
+     "max": 32
+    },
+    "fit_palm_px": {
+     "median": 10.5,
+     "p90": 26.6,
+     "max": 38.8
+    },
+    "fit_palm_mm": {
+     "median": 82.9,
+     "p90": 144.2,
+     "max": 269.7
+    },
+    "fit_wrist_px": {
+     "median": 20.4,
+     "p90": 46,
+     "max": 100
+    },
+    "fit_wrist_mm": {
+     "median": 83.9,
+     "p90": 158.4,
+     "max": 340.3
+    },
+    "fit_beside_px": {
+     "median": 34.1,
+     "p90": 72.6,
+     "max": 309.7
+    },
+    "fit_beside_mm": {
+     "median": 84.4,
+     "p90": 166.7,
+     "max": 338.7
+    },
+    "fit_front_px": {
+     "median": 29,
+     "p90": 58.6,
+     "max": 176.8
+    },
+    "fit_front_mm": {
+     "median": 90.9,
+     "p90": 156.9,
+     "max": 292
+    },
+    "fit_palm_z_mm": {
+     "median": 82.7,
+     "p90": 143.1,
+     "max": 268.1
+    },
+    "normal_deg": {
+     "median": 23.4,
+     "p90": 81,
+     "max": 170.2
+    },
+    "roll_deg": {
+     "median": 4.1,
+     "p90": 16.4,
+     "max": 137.8
+    }
+   },
+   "roll": {
+    "frames": 208,
+    "img_palm_px": {
+     "median": 1,
+     "p90": 1.7,
+     "max": 2.5
+    },
+    "img_wrist_px": {
+     "median": 1.5,
+     "p90": 2.7,
+     "max": 3.4
+    },
+    "img_tips_px": {
+     "median": 2.4,
+     "p90": 3.9,
+     "max": 4.7
+    },
+    "fit_palm_px": {
+     "median": 4.3,
+     "p90": 7,
+     "max": 7.6
+    },
+    "fit_palm_mm": {
+     "median": 9.8,
+     "p90": 23.3,
+     "max": 26.2
+    },
+    "fit_wrist_px": {
+     "median": 3.5,
+     "p90": 7,
+     "max": 7.8
+    },
+    "fit_wrist_mm": {
+     "median": 11.2,
+     "p90": 29.2,
+     "max": 35.6
+    },
+    "fit_beside_px": {
+     "median": 3.7,
+     "p90": 8.6,
+     "max": 11.9
+    },
+    "fit_beside_mm": {
+     "median": 13.6,
+     "p90": 34.8,
+     "max": 38.5
+    },
+    "fit_front_px": {
+     "median": 9.9,
+     "p90": 12.4,
+     "max": 18.3
+    },
+    "fit_front_mm": {
+     "median": 17.6,
+     "p90": 28.2,
+     "max": 36.1
+    },
+    "fit_palm_z_mm": {
+     "median": 9.4,
+     "p90": 22.7,
+     "max": 25.3
+    },
+    "normal_deg": {
+     "median": 6.6,
+     "p90": 10.8,
+     "max": 13.5
+    },
+    "roll_deg": {
+     "median": 0.7,
+     "p90": 1.4,
+     "max": 1.7
+    }
+   },
+   "within60": {
+    "frames": 608,
+    "img_palm_px": {
+     "median": 1.6,
+     "p90": 5.8,
+     "max": 12.9
+    },
+    "img_wrist_px": {
+     "median": 2.5,
+     "p90": 10.3,
+     "max": 18.7
+    },
+    "img_tips_px": {
+     "median": 2.3,
+     "p90": 5.3,
+     "max": 7.9
+    },
+    "fit_palm_px": {
+     "median": 4.5,
+     "p90": 13.2,
+     "max": 34.7
+    },
+    "fit_palm_mm": {
+     "median": 16.9,
+     "p90": 105.7,
+     "max": 168.5
+    },
+    "fit_wrist_px": {
+     "median": 6.3,
+     "p90": 22.7,
+     "max": 47.2
+    },
+    "fit_wrist_mm": {
+     "median": 20,
+     "p90": 111.7,
+     "max": 203.5
+    },
+    "fit_beside_px": {
+     "median": 8.9,
+     "p90": 42.9,
+     "max": 96.9
+    },
+    "fit_beside_mm": {
+     "median": 21.9,
+     "p90": 114.9,
+     "max": 210.7
+    },
+    "fit_front_px": {
+     "median": 12.2,
+     "p90": 44.8,
+     "max": 66.1
+    },
+    "fit_front_mm": {
+     "median": 22.8,
+     "p90": 118.9,
+     "max": 182.7
+    },
+    "fit_palm_z_mm": {
+     "median": 16.5,
+     "p90": 105.6,
+     "max": 168.5
+    },
+    "normal_deg": {
+     "median": 9.8,
+     "p90": 42.6,
+     "max": 72.6
+    },
+    "roll_deg": {
+     "median": 1.2,
+     "p90": 5,
+     "max": 8.6
+    }
+   }
+  },
+  "sweeps": [
+   {
+    "hand": "right",
+    "set": "yaw",
+    "frames": 61,
+    "img_palm_px": {
+     "median": 2,
+     "p90": 3.6,
+     "max": 4.4
+    },
+    "img_wrist_px": {
+     "median": 2.1,
+     "p90": 4,
+     "max": 5.3
+    },
+    "img_tips_px": {
+     "median": 2.3,
+     "p90": 7.3,
+     "max": 12.1
+    },
+    "fit_palm_px": {
+     "median": 11.1,
+     "p90": 16,
+     "max": 17.1
+    },
+    "fit_palm_mm": {
+     "median": 13.9,
+     "p90": 66.8,
+     "max": 82.2
+    },
+    "fit_wrist_px": {
+     "median": 18.4,
+     "p90": 24,
+     "max": 27.3
+    },
+    "fit_wrist_mm": {
+     "median": 21.3,
+     "p90": 81.7,
+     "max": 89.1
+    },
+    "fit_beside_px": {
+     "median": 20.7,
+     "p90": 50,
+     "max": 56.2
+    },
+    "fit_beside_mm": {
+     "median": 31.1,
+     "p90": 62.1,
+     "max": 70
+    },
+    "fit_front_px": {
+     "median": 11.2,
+     "p90": 18.8,
+     "max": 27.1
+    },
+    "fit_front_mm": {
+     "median": 23.6,
+     "p90": 66.2,
+     "max": 85.9
+    },
+    "fit_palm_z_mm": {
+     "median": 11.2,
+     "p90": 66,
+     "max": 81.8
+    },
+    "normal_deg": {
+     "median": 12.1,
+     "p90": 19.5,
+     "max": 20.7
+    },
+    "roll_deg": {
+     "median": 2,
+     "p90": 3.1,
+     "max": 3.5
+    },
+    "img_palm_step_px": {
+     "median": 0.7,
+     "p90": 2,
+     "max": 3.7
+    },
+    "img_wrist_step_px": {
+     "median": 1.1,
+     "p90": 2,
+     "max": 2.8
+    },
+    "img_tips_step_px": {
+     "median": 0.9,
+     "p90": 2.4,
+     "max": 8.2
+    },
+    "fit_palm_step_px": {
+     "median": 1.5,
+     "p90": 2.5,
+     "max": 6.3
+    },
+    "fit_beside_step_px": {
+     "median": 5.7,
+     "p90": 11.6,
+     "max": 31.9
+    },
+    "fit_front_step_px": {
+     "median": 3.3,
+     "p90": 7,
+     "max": 13.1
+    },
+    "normal_step_deg": {
+     "median": 2.1,
+     "p90": 5,
+     "max": 7.8
+    },
+    "roll_step_deg": {
+     "median": 0.3,
+     "p90": 0.9,
+     "max": 2.8
+    }
+   },
+   {
+    "hand": "right",
+    "set": "roll",
+    "frames": 31,
+    "img_palm_px": {
+     "median": 0.9,
+     "p90": 1.3,
+     "max": 3.2
+    },
+    "img_wrist_px": {
+     "median": 2,
+     "p90": 2.4,
+     "max": 4.4
+    },
+    "img_tips_px": {
+     "median": 2.8,
+     "p90": 4.9,
+     "max": 5
+    },
+    "fit_palm_px": {
+     "median": 6.4,
+     "p90": 8.4,
+     "max": 8.5
+    },
+    "fit_palm_mm": {
+     "median": 10.3,
+     "p90": 22.5,
+     "max": 34.2
+    },
+    "fit_wrist_px": {
+     "median": 6.3,
+     "p90": 7.4,
+     "max": 11.9
+    },
+    "fit_wrist_mm": {
+     "median": 14.6,
+     "p90": 31.6,
+     "max": 41.5
+    },
+    "fit_beside_px": {
+     "median": 4,
+     "p90": 7.3,
+     "max": 8.1
+    },
+    "fit_beside_mm": {
+     "median": 17.1,
+     "p90": 31.6,
+     "max": 43.4
+    },
+    "fit_front_px": {
+     "median": 10.2,
+     "p90": 12.9,
+     "max": 15
+    },
+    "fit_front_mm": {
+     "median": 10.7,
+     "p90": 21.6,
+     "max": 33.2
+    },
+    "fit_palm_z_mm": {
+     "median": 8.3,
+     "p90": 22,
+     "max": 33.2
+    },
+    "normal_deg": {
+     "median": 8.3,
+     "p90": 12.2,
+     "max": 13.7
+    },
+    "roll_deg": {
+     "median": 0.5,
+     "p90": 1.1,
+     "max": 1.1
+    },
+    "img_palm_step_px": {
+     "median": 0.3,
+     "p90": 0.5,
+     "max": 2.3
+    },
+    "img_wrist_step_px": {
+     "median": 0.4,
+     "p90": 0.9,
+     "max": 2.8
+    },
+    "img_tips_step_px": {
+     "median": 0.4,
+     "p90": 0.6,
+     "max": 1.4
+    },
+    "fit_palm_step_px": {
+     "median": 0.8,
+     "p90": 1.1,
+     "max": 1.1
+    },
+    "fit_beside_step_px": {
+     "median": 1,
+     "p90": 1.9,
+     "max": 7.6
+    },
+    "fit_front_step_px": {
+     "median": 1.7,
+     "p90": 3.1,
+     "max": 5.2
+    },
+    "normal_step_deg": {
+     "median": 0.6,
+     "p90": 1.5,
+     "max": 2.6
+    },
+    "roll_step_deg": {
+     "median": 0.2,
+     "p90": 0.4,
+     "max": 1.5
+    }
+   },
+   {
+    "hand": "right",
+    "set": "pitchB",
+    "frames": 29,
+    "img_palm_px": {
+     "median": 3.7,
+     "p90": 12.4,
+     "max": 15.8
+    },
+    "img_wrist_px": {
+     "median": 5.5,
+     "p90": 20.7,
+     "max": 28.4
+    },
+    "img_tips_px": {
+     "median": 3.2,
+     "p90": 8.6,
+     "max": 14.8
+    },
+    "fit_palm_px": {
+     "median": 12.4,
+     "p90": 34.5,
+     "max": 39.5
+    },
+    "fit_palm_mm": {
+     "median": 74.1,
+     "p90": 194.6,
+     "max": 238.2
+    },
+    "fit_wrist_px": {
+     "median": 19.2,
+     "p90": 46.3,
+     "max": 64.6
+    },
+    "fit_wrist_mm": {
+     "median": 76.8,
+     "p90": 194.4,
+     "max": 300.6
+    },
+    "fit_beside_px": {
+     "median": 37.6,
+     "p90": 106.8,
+     "max": 222
+    },
+    "fit_beside_mm": {
+     "median": 60.9,
+     "p90": 213.1,
+     "max": 265.4
+    },
+    "fit_front_px": {
+     "median": 40.7,
+     "p90": 71.7,
+     "max": 161.2
+    },
+    "fit_front_mm": {
+     "median": 79.8,
+     "p90": 208.8,
+     "max": 272.1
+    },
+    "fit_palm_z_mm": {
+     "median": 73.8,
+     "p90": 191.8,
+     "max": 236.6
+    },
+    "normal_deg": {
+     "median": 32.1,
+     "p90": 79.4,
+     "max": 142.7
+    },
+    "roll_deg": {
+     "median": 3.1,
+     "p90": 20.5,
+     "max": 123.7
+    },
+    "img_palm_step_px": {
+     "median": 1.4,
+     "p90": 6.9,
+     "max": 16.6
+    },
+    "img_wrist_step_px": {
+     "median": 2.4,
+     "p90": 18.3,
+     "max": 27.4
+    },
+    "img_tips_step_px": {
+     "median": 0.7,
+     "p90": 5.8,
+     "max": 11.8
+    },
+    "fit_palm_step_px": {
+     "median": 3.3,
+     "p90": 10,
+     "max": 27.3
+    },
+    "fit_beside_step_px": {
+     "median": 13.3,
+     "p90": 39.2,
+     "max": 230.9
+    },
+    "fit_front_step_px": {
+     "median": 8.3,
+     "p90": 66.4,
+     "max": 130.7
+    },
+    "normal_step_deg": {
+     "median": 8.6,
+     "p90": 38,
+     "max": 103.3
+    },
+    "roll_step_deg": {
+     "median": 0.7,
+     "p90": 19.3,
+     "max": 144.2
+    }
+   },
+   {
+    "hand": "left",
+    "set": "yaw",
+    "frames": 61,
+    "img_palm_px": {
+     "median": 2,
+     "p90": 3,
+     "max": 4
+    },
+    "img_wrist_px": {
+     "median": 3.3,
+     "p90": 4.4,
+     "max": 7.4
+    },
+    "img_tips_px": {
+     "median": 2.6,
+     "p90": 6,
+     "max": 9.9
+    },
+    "fit_palm_px": {
+     "median": 3.1,
+     "p90": 3.9,
+     "max": 6.2
+    },
+    "fit_palm_mm": {
+     "median": 32.3,
+     "p90": 77.1,
+     "max": 91.3
+    },
+    "fit_wrist_px": {
+     "median": 11.2,
+     "p90": 19.1,
+     "max": 23.6
+    },
+    "fit_wrist_mm": {
+     "median": 41.4,
+     "p90": 69.3,
+     "max": 75.6
+    },
+    "fit_beside_px": {
+     "median": 29.4,
+     "p90": 71.9,
+     "max": 91.8
+    },
+    "fit_beside_mm": {
+     "median": 80.4,
+     "p90": 115.1,
+     "max": 149.2
+    },
+    "fit_front_px": {
+     "median": 17.5,
+     "p90": 65.1,
+     "max": 107.9
+    },
+    "fit_front_mm": {
+     "median": 31.1,
+     "p90": 76.4,
+     "max": 86.4
+    },
+    "fit_palm_z_mm": {
+     "median": 32,
+     "p90": 76.9,
+     "max": 91.3
+    },
+    "normal_deg": {
+     "median": 29.9,
+     "p90": 82.8,
+     "max": 166.6
+    },
+    "roll_deg": {
+     "median": 3.2,
+     "p90": 4.7,
+     "max": 5.7
+    },
+    "img_palm_step_px": {
+     "median": 1,
+     "p90": 2.2,
+     "max": 4.1
+    },
+    "img_wrist_step_px": {
+     "median": 1.3,
+     "p90": 3.1,
+     "max": 5.4
+    },
+    "img_tips_step_px": {
+     "median": 1,
+     "p90": 4,
+     "max": 5.7
+    },
+    "fit_palm_step_px": {
+     "median": 1.2,
+     "p90": 2.9,
+     "max": 4.2
+    },
+    "fit_beside_step_px": {
+     "median": 7.7,
+     "p90": 21.8,
+     "max": 71.5
+    },
+    "fit_front_step_px": {
+     "median": 7.3,
+     "p90": 24.5,
+     "max": 96
+    },
+    "normal_step_deg": {
+     "median": 6.9,
+     "p90": 34.6,
+     "max": 115.2
+    },
+    "roll_step_deg": {
+     "median": 0.4,
+     "p90": 1.4,
+     "max": 1.9
+    }
+   },
+   {
+    "hand": "left",
+    "set": "roll",
+    "frames": 31,
+    "img_palm_px": {
+     "median": 0.9,
+     "p90": 1.6,
+     "max": 5
+    },
+    "img_wrist_px": {
+     "median": 0.9,
+     "p90": 1.8,
+     "max": 8.4
+    },
+    "img_tips_px": {
+     "median": 1.3,
+     "p90": 2.2,
+     "max": 2.4
+    },
+    "fit_palm_px": {
+     "median": 2.1,
+     "p90": 2.7,
+     "max": 10.3
+    },
+    "fit_palm_mm": {
+     "median": 5.6,
+     "p90": 16.7,
+     "max": 19.5
+    },
+    "fit_wrist_px": {
+     "median": 2.4,
+     "p90": 3.3,
+     "max": 26.5
+    },
+    "fit_wrist_mm": {
+     "median": 8.6,
+     "p90": 22.3,
+     "max": 33.3
+    },
+    "fit_beside_px": {
+     "median": 4.6,
+     "p90": 6.7,
+     "max": 36
+    },
+    "fit_beside_mm": {
+     "median": 8.8,
+     "p90": 15.1,
+     "max": 30.7
+    },
+    "fit_front_px": {
+     "median": 9,
+     "p90": 13.4,
+     "max": 26.7
+    },
+    "fit_front_mm": {
+     "median": 16.4,
+     "p90": 26.8,
+     "max": 29.5
+    },
+    "fit_palm_z_mm": {
+     "median": 5.6,
+     "p90": 16.2,
+     "max": 18.8
+    },
+    "normal_deg": {
+     "median": 4.4,
+     "p90": 7,
+     "max": 14.2
+    },
+    "roll_deg": {
+     "median": 1.6,
+     "p90": 2.2,
+     "max": 4.2
+    },
+    "img_palm_step_px": {
+     "median": 0.4,
+     "p90": 0.7,
+     "max": 5.3
+    },
+    "img_wrist_step_px": {
+     "median": 0.5,
+     "p90": 1.4,
+     "max": 8.7
+    },
+    "img_tips_step_px": {
+     "median": 0.3,
+     "p90": 0.5,
+     "max": 1
+    },
+    "fit_palm_step_px": {
+     "median": 0.3,
+     "p90": 0.7,
+     "max": 10.6
+    },
+    "fit_beside_step_px": {
+     "median": 0.7,
+     "p90": 1.5,
+     "max": 34.6
+    },
+    "fit_front_step_px": {
+     "median": 1.8,
+     "p90": 3.4,
+     "max": 15.5
+    },
+    "normal_step_deg": {
+     "median": 0.8,
+     "p90": 1.9,
+     "max": 7.2
+    },
+    "roll_step_deg": {
+     "median": 0.2,
+     "p90": 0.4,
+     "max": 2.7
+    }
+   },
+   {
+    "hand": "left",
+    "set": "pitchB",
+    "frames": 30,
+    "img_palm_px": {
+     "median": 3.5,
+     "p90": 18,
+     "max": 23.6
+    },
+    "img_wrist_px": {
+     "median": 9.5,
+     "p90": 20.6,
+     "max": 40.8
+    },
+    "img_tips_px": {
+     "median": 6.6,
+     "p90": 10,
+     "max": 12.1
+    },
+    "fit_palm_px": {
+     "median": 7.7,
+     "p90": 24.9,
+     "max": 25.6
+    },
+    "fit_palm_mm": {
+     "median": 95.4,
+     "p90": 165.6,
+     "max": 233.9
+    },
+    "fit_wrist_px": {
+     "median": 22,
+     "p90": 56.1,
+     "max": 82.7
+    },
+    "fit_wrist_mm": {
+     "median": 96.9,
+     "p90": 227.8,
+     "max": 240.8
+    },
+    "fit_beside_px": {
+     "median": 26.9,
+     "p90": 77.5,
+     "max": 212.6
+    },
+    "fit_beside_mm": {
+     "median": 97.1,
+     "p90": 204,
+     "max": 248.4
+    },
+    "fit_front_px": {
+     "median": 32.3,
+     "p90": 102.7,
+     "max": 227.2
+    },
+    "fit_front_mm": {
+     "median": 97.3,
+     "p90": 179.3,
+     "max": 254.2
+    },
+    "fit_palm_z_mm": {
+     "median": 95.3,
+     "p90": 165.6,
+     "max": 233.6
+    },
+    "normal_deg": {
+     "median": 27.3,
+     "p90": 120,
+     "max": 136.1
+    },
+    "roll_deg": {
+     "median": 5.6,
+     "p90": 16.4,
+     "max": 34
+    },
+    "img_palm_step_px": {
+     "median": 1.2,
+     "p90": 9.1,
+     "max": 29.1
+    },
+    "img_wrist_step_px": {
+     "median": 2.3,
+     "p90": 11.2,
+     "max": 48.1
+    },
+    "img_tips_step_px": {
+     "median": 0.6,
+     "p90": 4,
+     "max": 7.4
+    },
+    "fit_palm_step_px": {
+     "median": 2.4,
+     "p90": 21.9,
+     "max": 31.4
+    },
+    "fit_beside_step_px": {
+     "median": 16.9,
+     "p90": 211.9,
+     "max": 226.3
+    },
+    "fit_front_step_px": {
+     "median": 12.2,
+     "p90": 139,
+     "max": 289
+    },
+    "normal_step_deg": {
+     "median": 8.8,
+     "p90": 98.7,
+     "max": 123.1
+    },
+    "roll_step_deg": {
+     "median": 0.6,
+     "p90": 8.3,
+     "max": 17.6
+    }
+   }
+  ]
+ },
+ "aggregates": {
+  "all": {
+   "poses": 116,
+   "posesFound": 112,
+   "palm2dDrift": {
+    "maxFromFirstPx": 24.4,
+    "rmsAboutMeanPx": 10.8
+   },
+   "palmFitDrift": {
+    "maxFromFirstPx": 41.2,
+    "rmsAboutMeanPx": 12.5
+   },
+   "palm2dBiasPx": {
+    "median": 16.3,
+    "max": 27.2
+   },
+   "palm2dJitterPx": {
+    "median": 0.305,
+    "max": 4.432
+   },
+   "palmFitBiasPx": {
+    "median": 15.8,
+    "max": 31.8
+   },
+   "palmFitJitterPx": {
+    "median": 0.339,
+    "max": 12.21
+   },
+   "palmFitErrMm": {
+    "median": 31.6,
+    "max": 250.1
+   },
+   "zErrMm": {
+    "median": -23,
+    "maxAbs": 246.3
+   },
+   "zJitterMm": {
+    "median": 1.304,
+    "max": 73
+   },
+   "zErrRawMm": {
+    "median": 14.2,
+    "maxAbs": 228.6
+   },
+   "wrist2dErrPx": {
+    "median": 25,
+    "max": 37.7
+   },
+   "besideErrPx": {
+    "median": 14.9,
+    "max": 308.2
+   },
+   "frontErrPx": {
+    "median": 31.5,
+    "max": 209.9
+   },
+   "tips2dErrPx": {
+    "median": 5.1,
+    "max": 14.1
+   },
+   "normalErrDeg": {
+    "median": 19.1,
+    "max": 165.8
+   },
+   "normalJitterDeg": {
+    "median": 1.002,
+    "max": 33.255
+   },
+   "normalPlaneErrDeg": {
+    "median": 18.9,
+    "max": 164.9
+   },
+   "normalPlaneJitterDeg": {
+    "median": 1.001,
+    "max": 43.529
+   },
+   "normalWorldErrDeg": {
+    "median": 19.1,
+    "max": 165.8
+   },
+   "rollErrDeg": {
+    "median": 2.5,
+    "max": 23.6
+   },
+   "rollJitterDeg": {
+    "median": 0.175,
+    "max": 82.451
+   }
+  },
+  "yaw": {
+   "poses": 38,
+   "posesFound": 38,
+   "palm2dDrift": {
+    "maxFromFirstPx": 8.2,
+    "rmsAboutMeanPx": 3.5
+   },
+   "palmFitDrift": {
+    "maxFromFirstPx": 11.9,
+    "rmsAboutMeanPx": 5.1
+   },
+   "palm2dBiasPx": {
+    "median": 16.7,
+    "max": 19.6
+   },
+   "palm2dJitterPx": {
+    "median": 0.323,
+    "max": 0.777
+   },
+   "palmFitBiasPx": {
+    "median": 17.8,
+    "max": 22.9
+   },
+   "palmFitJitterPx": {
+    "median": 0.349,
+    "max": 0.798
+   },
+   "palmFitErrMm": {
+    "median": 28.1,
+    "max": 71.8
+   },
+   "zErrMm": {
+    "median": -22.1,
+    "maxAbs": 70.9
+   },
+   "zJitterMm": {
+    "median": 1.046,
+    "max": 3.312
+   },
+   "zErrRawMm": {
+    "median": 26.1,
+    "maxAbs": 191
+   },
+   "wrist2dErrPx": {
+    "median": 24.4,
+    "max": 34
+   },
+   "besideErrPx": {
+    "median": 17,
+    "max": 73.8
+   },
+   "frontErrPx": {
+    "median": 28.5,
+    "max": 84.4
+   },
+   "tips2dErrPx": {
+    "median": 5.3,
+    "max": 12.3
+   },
+   "normalErrDeg": {
+    "median": 15.7,
+    "max": 99.6
+   },
+   "normalJitterDeg": {
+    "median": 1.002,
+    "max": 14.792
+   },
+   "normalPlaneErrDeg": {
+    "median": 16,
+    "max": 104.6
+   },
+   "normalPlaneJitterDeg": {
+    "median": 1.001,
+    "max": 11.677
+   },
+   "normalWorldErrDeg": {
+    "median": 15.7,
+    "max": 99.6
+   },
+   "rollErrDeg": {
+    "median": 2.1,
+    "max": 5.3
+   },
+   "rollJitterDeg": {
+    "median": 0.161,
+    "max": 0.276
+   }
+  },
+  "pitchP": {
+   "poses": 26,
+   "posesFound": 24,
+   "palm2dDrift": {
+    "maxFromFirstPx": 32.3,
+    "rmsAboutMeanPx": 12.5
+   },
+   "palmFitDrift": {
+    "maxFromFirstPx": 33.2,
+    "rmsAboutMeanPx": 14.2
+   },
+   "palm2dBiasPx": {
+    "median": 13.2,
+    "max": 27.2
+   },
+   "palm2dJitterPx": {
+    "median": 0.36,
+    "max": 2.63
+   },
+   "palmFitBiasPx": {
+    "median": 13.1,
+    "max": 31.8
+   },
+   "palmFitJitterPx": {
+    "median": 0.346,
+    "max": 5.333
+   },
+   "palmFitErrMm": {
+    "median": 39.2,
+    "max": 195.7
+   },
+   "zErrMm": {
+    "median": 10.5,
+    "maxAbs": 192.8
+   },
+   "zJitterMm": {
+    "median": 2.704,
+    "max": 24.736
+   },
+   "zErrRawMm": {
+    "median": 19.4,
+    "maxAbs": 228.6
+   },
+   "wrist2dErrPx": {
+    "median": 19.8,
+    "max": 37.7
+   },
+   "besideErrPx": {
+    "median": 14.3,
+    "max": 308.2
+   },
+   "frontErrPx": {
+    "median": 27.6,
+    "max": 209.9
+   },
+   "tips2dErrPx": {
+    "median": 4.5,
+    "max": 6
+   },
+   "normalErrDeg": {
+    "median": 19.4,
+    "max": 165.8
+   },
+   "normalJitterDeg": {
+    "median": 1.085,
+    "max": 15.758
+   },
+   "normalPlaneErrDeg": {
+    "median": 19.6,
+    "max": 164.9
+   },
+   "normalPlaneJitterDeg": {
+    "median": 1.128,
+    "max": 19.639
+   },
+   "normalWorldErrDeg": {
+    "median": 19.4,
+    "max": 165.8
+   },
+   "rollErrDeg": {
+    "median": 3,
+    "max": 14.4
+   },
+   "rollJitterDeg": {
+    "median": 0.21,
+    "max": 8.279
+   }
+  },
+  "pitchB": {
+   "poses": 26,
+   "posesFound": 24,
+   "palm2dDrift": {
+    "maxFromFirstPx": 24.4,
+    "rmsAboutMeanPx": 8.2
+   },
+   "palmFitDrift": {
+    "maxFromFirstPx": 41.2,
+    "rmsAboutMeanPx": 11.7
+   },
+   "palm2dBiasPx": {
+    "median": 9.8,
+    "max": 20.9
+   },
+   "palm2dJitterPx": {
+    "median": 0.418,
+    "max": 4.432
+   },
+   "palmFitBiasPx": {
+    "median": 13.4,
+    "max": 26
+   },
+   "palmFitJitterPx": {
+    "median": 0.773,
+    "max": 12.21
+   },
+   "palmFitErrMm": {
+    "median": 75.7,
+    "max": 250.1
+   },
+   "zErrMm": {
+    "median": -61.6,
+    "maxAbs": 246.3
+   },
+   "zJitterMm": {
+    "median": 5.413,
+    "max": 73
+   },
+   "zErrRawMm": {
+    "median": -119.6,
+    "maxAbs": 208.5
+   },
+   "wrist2dErrPx": {
+    "median": 14.7,
+    "max": 28.2
+   },
+   "besideErrPx": {
+    "median": 42.7,
+    "max": 130
+   },
+   "frontErrPx": {
+    "median": 44.3,
+    "max": 119.8
+   },
+   "tips2dErrPx": {
+    "median": 5.3,
+    "max": 14.1
+   },
+   "normalErrDeg": {
+    "median": 33,
+    "max": 135.1
+   },
+   "normalJitterDeg": {
+    "median": 3.13,
+    "max": 33.255
+   },
+   "normalPlaneErrDeg": {
+    "median": 31.7,
+    "max": 95.2
+   },
+   "normalPlaneJitterDeg": {
+    "median": 3.196,
+    "max": 43.529
+   },
+   "normalWorldErrDeg": {
+    "median": 33,
+    "max": 135.1
+   },
+   "rollErrDeg": {
+    "median": 2.7,
+    "max": 23.6
+   },
+   "rollJitterDeg": {
+    "median": 0.256,
+    "max": 82.451
+   }
+  },
+  "roll": {
+   "poses": 26,
+   "posesFound": 26,
+   "palm2dDrift": {
+    "maxFromFirstPx": 34.7,
+    "rmsAboutMeanPx": 14.2
+   },
+   "palmFitDrift": {
+    "maxFromFirstPx": 36.9,
+    "rmsAboutMeanPx": 13.5
+   },
+   "palm2dBiasPx": {
+    "median": 16.8,
+    "max": 19
+   },
+   "palm2dJitterPx": {
+    "median": 0.232,
+    "max": 0.315
+   },
+   "palmFitBiasPx": {
+    "median": 15.9,
+    "max": 18.9
+   },
+   "palmFitJitterPx": {
+    "median": 0.228,
+    "max": 0.364
+   },
+   "palmFitErrMm": {
+    "median": 26.5,
+    "max": 41.7
+   },
+   "zErrMm": {
+    "median": -23.7,
+    "maxAbs": 40.7
+   },
+   "zJitterMm": {
+    "median": 0.826,
+    "max": 2.439
+   },
+   "zErrRawMm": {
+    "median": 32.4,
+    "maxAbs": 66.1
+   },
+   "wrist2dErrPx": {
+    "median": 26.5,
+    "max": 30.3
+   },
+   "besideErrPx": {
+    "median": 9.2,
+    "max": 18.6
+   },
+   "frontErrPx": {
+    "median": 33.7,
+    "max": 47.5
+   },
+   "tips2dErrPx": {
+    "median": 4.9,
+    "max": 6.4
+   },
+   "normalErrDeg": {
+    "median": 16,
+    "max": 25.7
+   },
+   "normalJitterDeg": {
+    "median": 0.791,
+    "max": 1.372
+   },
+   "normalPlaneErrDeg": {
+    "median": 15.8,
+    "max": 25.4
+   },
+   "normalPlaneJitterDeg": {
+    "median": 0.793,
+    "max": 1.455
+   },
+   "normalWorldErrDeg": {
+    "median": 16,
+    "max": 25.7
+   },
+   "rollErrDeg": {
+    "median": 2.9,
+    "max": 3.9
+   },
+   "rollJitterDeg": {
+    "median": 0.159,
+    "max": 0.317
+   }
+  }
+ },
+ "held": [
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": -90,
+   "frames": 8,
+   "found": 0,
+   "label": null,
+   "trueFacingCamDeg": 93.1
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": -75,
+   "frames": 8,
+   "found": 6,
+   "label": "right",
+   "trueFacingCamDeg": 106.1,
+   "palm2d": {
+    "biasPx": 3.7,
+    "biasVec": [
+     1.9,
+     3.2
+    ],
+    "jitterPx": 0.621
+   },
+   "palmFit": {
+    "biasPx": 15.2,
+    "biasVec": [
+     1.2,
+     15.2
+    ],
+    "jitterPx": 3.492,
+    "errMm": 119,
+    "zErrMm": 115.6,
+    "zJitterMm": 13.778
+   },
+   "palmFitRaw": {
+    "errMm": 69.9,
+    "zErrMm": -69.5
+   },
+   "wrist2dErrPx": 14.2,
+   "wristFitErrPx": 42.5,
+   "wristFitJitterPx": 6.592,
+   "besideErrPx": 39.6,
+   "besideErrMm": 184.1,
+   "frontErrPx": 52.1,
+   "frontErrMm": 154.3,
+   "tips2dErrPx": 1.5,
+   "normal": {
+    "errDeg": 97.5,
+    "jitterDeg": 8.439,
+    "planeErrDeg": 95.2,
+    "planeJitterDeg": 7.884,
+    "worldErrDeg": 97.5,
+    "measFacingCamDeg": 144.8
+   },
+   "roll": {
+    "errDeg": 1.6,
+    "jitterDeg": 2.487
+   },
+   "spanPx": 55.3,
+   "palmLenPx": 47.9,
+   "appPalmFacing": "0/6",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": -60,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 119.3,
+   "palm2d": {
+    "biasPx": 2.6,
+    "biasVec": [
+     2.6,
+     -0.3
+    ],
+    "jitterPx": 0.292
+   },
+   "palmFit": {
+    "biasPx": 10.1,
+    "biasVec": [
+     3.5,
+     9.5
+    ],
+    "jitterPx": 0.63,
+    "errMm": 10.8,
+    "zErrMm": 4.6,
+    "zJitterMm": 6.652
+   },
+   "palmFitRaw": {
+    "errMm": 37.8,
+    "zErrMm": -37.2
+   },
+   "wrist2dErrPx": 8.9,
+   "wristFitErrPx": 36.2,
+   "wristFitJitterPx": 1.392,
+   "besideErrPx": 45.6,
+   "besideErrMm": 60.5,
+   "frontErrPx": 27.9,
+   "frontErrMm": 33.2,
+   "tips2dErrPx": 2.6,
+   "normal": {
+    "errDeg": 44.5,
+    "jitterDeg": 1.998,
+    "planeErrDeg": 41.5,
+    "planeJitterDeg": 1.975,
+    "worldErrDeg": 44.5,
+    "measFacingCamDeg": 142.6
+   },
+   "roll": {
+    "errDeg": 3.1,
+    "jitterDeg": 0.321
+   },
+   "spanPx": 57.1,
+   "palmLenPx": 67.3,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": -45,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 132.7,
+   "palm2d": {
+    "biasPx": 4,
+    "biasVec": [
+     1.8,
+     -3.6
+    ],
+    "jitterPx": 0.34
+   },
+   "palmFit": {
+    "biasPx": 1.3,
+    "biasVec": [
+     1.2,
+     -0.6
+    ],
+    "jitterPx": 0.859,
+    "errMm": 110.5,
+    "zErrMm": -110.4,
+    "zJitterMm": 6.75
+   },
+   "palmFitRaw": {
+    "errMm": 163.8,
+    "zErrMm": -163.6
+   },
+   "wrist2dErrPx": 5.6,
+   "wristFitErrPx": 18.3,
+   "wristFitJitterPx": 2.142,
+   "besideErrPx": 74.7,
+   "besideErrMm": 109.8,
+   "frontErrPx": 44.8,
+   "frontErrMm": 122.8,
+   "tips2dErrPx": 4.3,
+   "normal": {
+    "errDeg": 43.5,
+    "jitterDeg": 6.38,
+    "planeErrDeg": 38.1,
+    "planeJitterDeg": 7.869,
+    "worldErrDeg": 43.5,
+    "measFacingCamDeg": 120.3
+   },
+   "roll": {
+    "errDeg": 1.8,
+    "jitterDeg": 0.145
+   },
+   "spanPx": 62.9,
+   "palmLenPx": 79.7,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": -30,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 146.4,
+   "palm2d": {
+    "biasPx": 7.6,
+    "biasVec": [
+     1.7,
+     -7.5
+    ],
+    "jitterPx": 0.514
+   },
+   "palmFit": {
+    "biasPx": 10.7,
+    "biasVec": [
+     1,
+     -10.7
+    ],
+    "jitterPx": 0.854,
+    "errMm": 79.8,
+    "zErrMm": -79.2,
+    "zJitterMm": 7.516
+   },
+   "palmFitRaw": {
+    "errMm": 184.3,
+    "zErrMm": -184.1
+   },
+   "wrist2dErrPx": 12.2,
+   "wristFitErrPx": 4.4,
+   "wristFitJitterPx": 1.497,
+   "besideErrPx": 40.2,
+   "besideErrMm": 64.4,
+   "frontErrPx": 35.5,
+   "frontErrMm": 88.3,
+   "tips2dErrPx": 4.2,
+   "normal": {
+    "errDeg": 32.5,
+    "jitterDeg": 5.704,
+    "planeErrDeg": 26.5,
+    "planeJitterDeg": 6.043,
+    "worldErrDeg": 32.5,
+    "measFacingCamDeg": 137.2
+   },
+   "roll": {
+    "errDeg": 1.2,
+    "jitterDeg": 0.174
+   },
+   "spanPx": 66.7,
+   "palmLenPx": 91.2,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": -15,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 160.5,
+   "palm2d": {
+    "biasPx": 12.1,
+    "biasVec": [
+     1.5,
+     -12
+    ],
+    "jitterPx": 0.389
+   },
+   "palmFit": {
+    "biasPx": 16.2,
+    "biasVec": [
+     -0.5,
+     -16.2
+    ],
+    "jitterPx": 0.643,
+    "errMm": 55.6,
+    "zErrMm": -54.2,
+    "zJitterMm": 2.358
+   },
+   "palmFitRaw": {
+    "errMm": 164,
+    "zErrMm": -163.7
+   },
+   "wrist2dErrPx": 21.5,
+   "wristFitErrPx": 7.1,
+   "wristFitJitterPx": 0.843,
+   "besideErrPx": 5.6,
+   "besideErrMm": 35.5,
+   "frontErrPx": 29.9,
+   "frontErrMm": 59,
+   "tips2dErrPx": 4.8,
+   "normal": {
+    "errDeg": 18.6,
+    "jitterDeg": 2.481,
+    "planeErrDeg": 15.4,
+    "planeJitterDeg": 2.508,
+    "worldErrDeg": 18.6,
+    "measFacingCamDeg": 165.2
+   },
+   "roll": {
+    "errDeg": 1.5,
+    "jitterDeg": 0.175
+   },
+   "spanPx": 71.8,
+   "palmLenPx": 96.8,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": 0,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 174.9,
+   "palm2d": {
+    "biasPx": 16.2,
+    "biasVec": [
+     1.5,
+     -16.2
+    ],
+    "jitterPx": 0.473
+   },
+   "palmFit": {
+    "biasPx": 15.8,
+    "biasVec": [
+     0,
+     -15.8
+    ],
+    "jitterPx": 0.362,
+    "errMm": 64.8,
+    "zErrMm": -63.9,
+    "zJitterMm": 2.023
+   },
+   "palmFitRaw": {
+    "errMm": 120.8,
+    "zErrMm": -120.4
+   },
+   "wrist2dErrPx": 27.7,
+   "wristFitErrPx": 12.6,
+   "wristFitJitterPx": 0.689,
+   "besideErrPx": 9.4,
+   "besideErrMm": 50.5,
+   "frontErrPx": 34,
+   "frontErrMm": 70.7,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 18.9,
+    "jitterDeg": 1.49,
+    "planeErrDeg": 17.4,
+    "planeJitterDeg": 1.63,
+    "worldErrDeg": 18.9,
+    "measFacingCamDeg": 167
+   },
+   "roll": {
+    "errDeg": 3.5,
+    "jitterDeg": 0.168
+   },
+   "spanPx": 76.3,
+   "palmLenPx": 99.3,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": 15,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 169.5,
+   "palm2d": {
+    "biasPx": 18.6,
+    "biasVec": [
+     1.8,
+     -18.5
+    ],
+    "jitterPx": 0.27
+   },
+   "palmFit": {
+    "biasPx": 14.6,
+    "biasVec": [
+     0.1,
+     -14.6
+    ],
+    "jitterPx": 0.331,
+    "errMm": 88.8,
+    "zErrMm": -88.3,
+    "zJitterMm": 2.036
+   },
+   "palmFitRaw": {
+    "errMm": 117.4,
+    "zErrMm": -117.1
+   },
+   "wrist2dErrPx": 28.2,
+   "wristFitErrPx": 12.7,
+   "wristFitJitterPx": 0.501,
+   "besideErrPx": 15.4,
+   "besideErrMm": 69.9,
+   "frontErrPx": 36.3,
+   "frontErrMm": 96.7,
+   "tips2dErrPx": 6.3,
+   "normal": {
+    "errDeg": 18.7,
+    "jitterDeg": 1.276,
+    "planeErrDeg": 17.9,
+    "planeJitterDeg": 1.18,
+    "worldErrDeg": 18.7,
+    "measFacingCamDeg": 152.6
+   },
+   "roll": {
+    "errDeg": 3.5,
+    "jitterDeg": 0.126
+   },
+   "spanPx": 79.8,
+   "palmLenPx": 99.1,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": 30,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 153.8,
+   "palm2d": {
+    "biasPx": 16.7,
+    "biasVec": [
+     1.9,
+     -16.6
+    ],
+    "jitterPx": 0.308
+   },
+   "palmFit": {
+    "biasPx": 8.4,
+    "biasVec": [
+     -2.1,
+     -8.1
+    ],
+    "jitterPx": 0.488,
+    "errMm": 116.7,
+    "zErrMm": -116.5,
+    "zJitterMm": 1.909
+   },
+   "palmFitRaw": {
+    "errMm": 123.4,
+    "zErrMm": -123.1
+   },
+   "wrist2dErrPx": 24.3,
+   "wristFitErrPx": 15.7,
+   "wristFitJitterPx": 0.708,
+   "besideErrPx": 17.5,
+   "besideErrMm": 93.4,
+   "frontErrPx": 43.9,
+   "frontErrMm": 129.3,
+   "tips2dErrPx": 7.3,
+   "normal": {
+    "errDeg": 23,
+    "jitterDeg": 0.929,
+    "planeErrDeg": 24.4,
+    "planeJitterDeg": 0.917,
+    "worldErrDeg": 23,
+    "measFacingCamDeg": 133.2
+   },
+   "roll": {
+    "errDeg": 3.3,
+    "jitterDeg": 0.099
+   },
+   "spanPx": 84.1,
+   "palmLenPx": 90.3,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": 45,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 137.3,
+   "palm2d": {
+    "biasPx": 9.7,
+    "biasVec": [
+     1.3,
+     -9.6
+    ],
+    "jitterPx": 0.255
+   },
+   "palmFit": {
+    "biasPx": 2.1,
+    "biasVec": [
+     1.2,
+     1.8
+    ],
+    "jitterPx": 0.815,
+    "errMm": 125.3,
+    "zErrMm": -125.2,
+    "zJitterMm": 3.158
+   },
+   "palmFitRaw": {
+    "errMm": 162.4,
+    "zErrMm": -162.2
+   },
+   "wrist2dErrPx": 14.2,
+   "wristFitErrPx": 24,
+   "wristFitJitterPx": 1.177,
+   "besideErrPx": 44.2,
+   "besideErrMm": 106.6,
+   "frontErrPx": 47.1,
+   "frontErrMm": 144,
+   "tips2dErrPx": 7.3,
+   "normal": {
+    "errDeg": 29.8,
+    "jitterDeg": 1.366,
+    "planeErrDeg": 30,
+    "planeJitterDeg": 1.393,
+    "worldErrDeg": 29.8,
+    "measFacingCamDeg": 112.6
+   },
+   "roll": {
+    "errDeg": 4.2,
+    "jitterDeg": 0.073
+   },
+   "spanPx": 87.5,
+   "palmLenPx": 74.2,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": 60,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 120.2,
+   "palm2d": {
+    "biasPx": 5.1,
+    "biasVec": [
+     -1.1,
+     -5
+    ],
+    "jitterPx": 0.41
+   },
+   "palmFit": {
+    "biasPx": 1.1,
+    "biasVec": [
+     -1.1,
+     0.1
+    ],
+    "jitterPx": 1.199,
+    "errMm": 170.8,
+    "zErrMm": -170.3,
+    "zJitterMm": 4.273
+   },
+   "palmFitRaw": {
+    "errMm": 209.3,
+    "zErrMm": -208.5
+   },
+   "wrist2dErrPx": 5.1,
+   "wristFitErrPx": 34.7,
+   "wristFitJitterPx": 2.548,
+   "besideErrPx": 63.7,
+   "besideErrMm": 148.4,
+   "frontErrPx": 74.2,
+   "frontErrMm": 192.9,
+   "tips2dErrPx": 6.7,
+   "normal": {
+    "errDeg": 33.5,
+    "jitterDeg": 3.685,
+    "planeErrDeg": 33.4,
+    "planeJitterDeg": 3.161,
+    "worldErrDeg": 33.5,
+    "measFacingCamDeg": 94.7
+   },
+   "roll": {
+    "errDeg": 3.3,
+    "jitterDeg": 0.304
+   },
+   "spanPx": 91.4,
+   "palmLenPx": 50.9,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": 75,
+   "frames": 8,
+   "found": 7,
+   "label": "right",
+   "trueFacingCamDeg": 102.7,
+   "palm2d": {
+    "biasPx": 4.5,
+    "biasVec": [
+     -1.6,
+     4.1
+    ],
+    "jitterPx": 4.432
+   },
+   "palmFit": {
+    "biasPx": 2.4,
+    "biasVec": [
+     -1.3,
+     -2
+    ],
+    "jitterPx": 9.73,
+    "errMm": 73.5,
+    "zErrMm": -72.8,
+    "zJitterMm": 34.934
+   },
+   "palmFitRaw": {
+    "errMm": 129.5,
+    "zErrMm": -128.5
+   },
+   "wrist2dErrPx": 5.4,
+   "wristFitErrPx": 22.3,
+   "wristFitJitterPx": 22.068,
+   "besideErrPx": 19.1,
+   "besideErrMm": 74.5,
+   "frontErrPx": 23,
+   "frontErrMm": 82.7,
+   "tips2dErrPx": 14.1,
+   "normal": {
+    "errDeg": 18.7,
+    "jitterDeg": 15.987,
+    "planeErrDeg": 21.2,
+    "planeJitterDeg": 33.834,
+    "worldErrDeg": 18.7,
+    "measFacingCamDeg": 87
+   },
+   "roll": {
+    "errDeg": 8.5,
+    "jitterDeg": 24.849
+   },
+   "spanPx": 92.2,
+   "palmLenPx": 17.6,
+   "appPalmFacing": "0/7",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "angle": 90,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 85.1,
+   "palm2d": {
+    "biasPx": 17.8,
+    "biasVec": [
+     -4.2,
+     -17.3
+    ],
+    "jitterPx": 2.427
+   },
+   "palmFit": {
+    "biasPx": 23.7,
+    "biasVec": [
+     -10.4,
+     -21.3
+    ],
+    "jitterPx": 3.961,
+    "errMm": 40,
+    "zErrMm": -9.5,
+    "zJitterMm": 65.916
+   },
+   "palmFitRaw": {
+    "errMm": 168.2,
+    "zErrMm": -163.9
+   },
+   "wrist2dErrPx": 24.9,
+   "wristFitErrPx": 72.2,
+   "wristFitJitterPx": 19.798,
+   "besideErrPx": 130,
+   "besideErrMm": 146.8,
+   "frontErrPx": 119.8,
+   "frontErrMm": 86.6,
+   "tips2dErrPx": 3.4,
+   "normal": {
+    "errDeg": 135.1,
+    "jitterDeg": 21.185,
+    "planeErrDeg": 85.2,
+    "planeJitterDeg": 39.42,
+    "worldErrDeg": 135.1,
+    "measFacingCamDeg": 105
+   },
+   "roll": {
+    "errDeg": 23.6,
+    "jitterDeg": 6.375
+   },
+   "spanPx": 78.7,
+   "palmLenPx": 26,
+   "appPalmFacing": "1/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": -90,
+   "frames": 8,
+   "found": 0,
+   "label": null,
+   "trueFacingCamDeg": 78
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": -75,
+   "frames": 8,
+   "found": 6,
+   "label": "left",
+   "trueFacingCamDeg": 64.9,
+   "palm2d": {
+    "biasPx": 6,
+    "biasVec": [
+     -3.8,
+     -4.6
+    ],
+    "jitterPx": 2.63
+   },
+   "palmFit": {
+    "biasPx": 7.1,
+    "biasVec": [
+     -7.1,
+     -0.1
+    ],
+    "jitterPx": 3.508,
+    "errMm": 61.4,
+    "zErrMm": 60.3,
+    "zJitterMm": 24.736
+   },
+   "palmFitRaw": {
+    "errMm": 148.1,
+    "zErrMm": 147.5
+   },
+   "wrist2dErrPx": 8.9,
+   "wristFitErrPx": 11,
+   "wristFitJitterPx": 9.952,
+   "besideErrPx": 33.7,
+   "besideErrMm": 79.3,
+   "frontErrPx": 25.3,
+   "frontErrMm": 54.5,
+   "tips2dErrPx": 2.8,
+   "normal": {
+    "errDeg": 21.6,
+    "jitterDeg": 14.181,
+    "planeErrDeg": 22.2,
+    "planeJitterDeg": 14.103,
+    "worldErrDeg": 21.6,
+    "measFacingCamDeg": 51.1
+   },
+   "roll": {
+    "errDeg": -1.6,
+    "jitterDeg": 5.203
+   },
+   "spanPx": 59.1,
+   "palmLenPx": 40,
+   "appPalmFacing": "2/6",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": -60,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 51.6,
+   "palm2d": {
+    "biasPx": 10.1,
+    "biasVec": [
+     -5,
+     -8.8
+    ],
+    "jitterPx": 0.585
+   },
+   "palmFit": {
+    "biasPx": 10.4,
+    "biasVec": [
+     -3.9,
+     -9.6
+    ],
+    "jitterPx": 0.987,
+    "errMm": 154.3,
+    "zErrMm": 154.2,
+    "zJitterMm": 3.909
+   },
+   "palmFitRaw": {
+    "errMm": 135.7,
+    "zErrMm": 135.4
+   },
+   "wrist2dErrPx": 22.1,
+   "wristFitErrPx": 15.1,
+   "wristFitJitterPx": 1.517,
+   "besideErrPx": 26.5,
+   "besideErrMm": 190.5,
+   "frontErrPx": 35.5,
+   "frontErrMm": 140.3,
+   "tips2dErrPx": 1.5,
+   "normal": {
+    "errDeg": 50.1,
+    "jitterDeg": 3.444,
+    "planeErrDeg": 52.1,
+    "planeJitterDeg": 3.709,
+    "worldErrDeg": 50.1,
+    "measFacingCamDeg": 14.8
+   },
+   "roll": {
+    "errDeg": -1.9,
+    "jitterDeg": 1.265
+   },
+   "spanPx": 60.6,
+   "palmLenPx": 47.7,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": -45,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 38.1,
+   "palm2d": {
+    "biasPx": 16.6,
+    "biasVec": [
+     -4.1,
+     -16.1
+    ],
+    "jitterPx": 0.245
+   },
+   "palmFit": {
+    "biasPx": 15.9,
+    "biasVec": [
+     -3.5,
+     -15.5
+    ],
+    "jitterPx": 0.493,
+    "errMm": 76.6,
+    "zErrMm": 75.4,
+    "zJitterMm": 4.793
+   },
+   "palmFitRaw": {
+    "errMm": 122.8,
+    "zErrMm": 122.1
+   },
+   "wrist2dErrPx": 31.6,
+   "wristFitErrPx": 23.9,
+   "wristFitJitterPx": 0.776,
+   "besideErrPx": 15.1,
+   "besideErrMm": 95.2,
+   "frontErrPx": 16.3,
+   "frontErrMm": 70.8,
+   "tips2dErrPx": 3,
+   "normal": {
+    "errDeg": 21.6,
+    "jitterDeg": 1.843,
+    "planeErrDeg": 23,
+    "planeJitterDeg": 1.888,
+    "worldErrDeg": 21.6,
+    "measFacingCamDeg": 25.9
+   },
+   "roll": {
+    "errDeg": -4.8,
+    "jitterDeg": 0.179
+   },
+   "spanPx": 64.1,
+   "palmLenPx": 65.1,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": -30,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 24.3,
+   "palm2d": {
+    "biasPx": 14.2,
+    "biasVec": [
+     -4.4,
+     -13.5
+    ],
+    "jitterPx": 0.204
+   },
+   "palmFit": {
+    "biasPx": 15.3,
+    "biasVec": [
+     -3.6,
+     -14.9
+    ],
+    "jitterPx": 0.211,
+    "errMm": 14.7,
+    "zErrMm": 5.7,
+    "zJitterMm": 1.454
+   },
+   "palmFitRaw": {
+    "errMm": 108.2,
+    "zErrMm": 107.2
+   },
+   "wrist2dErrPx": 26.4,
+   "wristFitErrPx": 23.7,
+   "wristFitJitterPx": 0.585,
+   "besideErrPx": 5.4,
+   "besideErrMm": 5.7,
+   "frontErrPx": 17.7,
+   "frontErrMm": 15.5,
+   "tips2dErrPx": 5.3,
+   "normal": {
+    "errDeg": 1.6,
+    "jitterDeg": 0.836,
+    "planeErrDeg": 1.5,
+    "planeJitterDeg": 0.856,
+    "worldErrDeg": 1.6,
+    "measFacingCamDeg": 26.5
+   },
+   "roll": {
+    "errDeg": -4.2,
+    "jitterDeg": 0.136
+   },
+   "spanPx": 67.1,
+   "palmLenPx": 83.6,
+   "appPalmFacing": "5/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": -15,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 10.1,
+   "palm2d": {
+    "biasPx": 15.1,
+    "biasVec": [
+     -4.6,
+     -14.4
+    ],
+    "jitterPx": 0.297
+   },
+   "palmFit": {
+    "biasPx": 16.6,
+    "biasVec": [
+     -3.4,
+     -16.2
+    ],
+    "jitterPx": 0.214,
+    "errMm": 20.8,
+    "zErrMm": -16,
+    "zJitterMm": 0.739
+   },
+   "palmFitRaw": {
+    "errMm": 70.6,
+    "zErrMm": 69.1
+   },
+   "wrist2dErrPx": 26.9,
+   "wristFitErrPx": 21.2,
+   "wristFitJitterPx": 0.305,
+   "besideErrPx": 8,
+   "besideErrMm": 26.3,
+   "frontErrPx": 24.1,
+   "frontErrMm": 22.7,
+   "tips2dErrPx": 5.4,
+   "normal": {
+    "errDeg": 6.4,
+    "jitterDeg": 0.597,
+    "planeErrDeg": 6.3,
+    "planeJitterDeg": 0.592,
+    "worldErrDeg": 6.4,
+    "measFacingCamDeg": 17.3
+   },
+   "roll": {
+    "errDeg": -3.9,
+    "jitterDeg": 0.133
+   },
+   "spanPx": 72.3,
+   "palmLenPx": 94.1,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": 0,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 5.1,
+   "palm2d": {
+    "biasPx": 14.8,
+    "biasVec": [
+     -4.4,
+     -14.1
+    ],
+    "jitterPx": 0.15
+   },
+   "palmFit": {
+    "biasPx": 15.9,
+    "biasVec": [
+     -2.8,
+     -15.6
+    ],
+    "jitterPx": 0.146,
+    "errMm": 24.6,
+    "zErrMm": -21.3,
+    "zJitterMm": 0.504
+   },
+   "palmFitRaw": {
+    "errMm": 46.6,
+    "zErrMm": 44.9
+   },
+   "wrist2dErrPx": 26.1,
+   "wristFitErrPx": 16.7,
+   "wristFitJitterPx": 0.28,
+   "besideErrPx": 6.7,
+   "besideErrMm": 34.5,
+   "frontErrPx": 27.1,
+   "frontErrMm": 28.1,
+   "tips2dErrPx": 5.3,
+   "normal": {
+    "errDeg": 10.2,
+    "jitterDeg": 0.675,
+    "planeErrDeg": 10.3,
+    "planeJitterDeg": 0.665,
+    "worldErrDeg": 10.2,
+    "measFacingCamDeg": 9.5
+   },
+   "roll": {
+    "errDeg": -3.5,
+    "jitterDeg": 0.095
+   },
+   "spanPx": 76.4,
+   "palmLenPx": 97.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": 15,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 20.3,
+   "palm2d": {
+    "biasPx": 13.3,
+    "biasVec": [
+     -4.5,
+     -12.5
+    ],
+    "jitterPx": 0.147
+   },
+   "palmFit": {
+    "biasPx": 14,
+    "biasVec": [
+     -3.8,
+     -13.4
+    ],
+    "jitterPx": 0.107,
+    "errMm": 26,
+    "zErrMm": -23.8,
+    "zJitterMm": 0.536
+   },
+   "palmFitRaw": {
+    "errMm": 26.5,
+    "zErrMm": 24.7
+   },
+   "wrist2dErrPx": 20.6,
+   "wristFitErrPx": 8.7,
+   "wristFitJitterPx": 0.3,
+   "besideErrPx": 8.3,
+   "besideErrMm": 34.5,
+   "frontErrPx": 24.6,
+   "frontErrMm": 30.7,
+   "tips2dErrPx": 5.2,
+   "normal": {
+    "errDeg": 10.5,
+    "jitterDeg": 0.528,
+    "planeErrDeg": 10.8,
+    "planeJitterDeg": 0.52,
+    "worldErrDeg": 10.5,
+    "measFacingCamDeg": 13.4
+   },
+   "roll": {
+    "errDeg": -3.1,
+    "jitterDeg": 0.123
+   },
+   "spanPx": 80.5,
+   "palmLenPx": 99.1,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": 30,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 36.4,
+   "palm2d": {
+    "biasPx": 6.9,
+    "biasVec": [
+     -2.6,
+     -6.4
+    ],
+    "jitterPx": 0.493
+   },
+   "palmFit": {
+    "biasPx": 5.5,
+    "biasVec": [
+     -1.7,
+     -5.2
+    ],
+    "jitterPx": 0.316,
+    "errMm": 32.5,
+    "zErrMm": -32.2,
+    "zJitterMm": 1.437
+   },
+   "palmFitRaw": {
+    "errMm": 12.6,
+    "zErrMm": 12.3
+   },
+   "wrist2dErrPx": 9.5,
+   "wristFitErrPx": 3.1,
+   "wristFitJitterPx": 0.734,
+   "besideErrPx": 13.5,
+   "besideErrMm": 40.5,
+   "frontErrPx": 11.5,
+   "frontErrMm": 35.4,
+   "tips2dErrPx": 4.4,
+   "normal": {
+    "errDeg": 8.7,
+    "jitterDeg": 0.881,
+    "planeErrDeg": 8.7,
+    "planeJitterDeg": 0.901,
+    "worldErrDeg": 8.7,
+    "measFacingCamDeg": 31.9
+   },
+   "roll": {
+    "errDeg": -2.4,
+    "jitterDeg": 0.253
+   },
+   "spanPx": 82.5,
+   "palmLenPx": 94.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": 45,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 53.1,
+   "palm2d": {
+    "biasPx": 3.4,
+    "biasVec": [
+     -2.9,
+     1.7
+    ],
+    "jitterPx": 0.327
+   },
+   "palmFit": {
+    "biasPx": 4.7,
+    "biasVec": [
+     -3.4,
+     3.3
+    ],
+    "jitterPx": 0.37,
+    "errMm": 17.1,
+    "zErrMm": 16.5,
+    "zJitterMm": 2.54
+   },
+   "palmFitRaw": {
+    "errMm": 19.2,
+    "zErrMm": -18.7
+   },
+   "wrist2dErrPx": 7.2,
+   "wristFitErrPx": 21,
+   "wristFitJitterPx": 0.597,
+   "besideErrPx": 22.3,
+   "besideErrMm": 16.9,
+   "frontErrPx": 20.9,
+   "frontErrMm": 14.8,
+   "tips2dErrPx": 3,
+   "normal": {
+    "errDeg": 23.3,
+    "jitterDeg": 1.231,
+    "planeErrDeg": 24.2,
+    "planeJitterDeg": 1.302,
+    "worldErrDeg": 23.3,
+    "measFacingCamDeg": 35.4
+   },
+   "roll": {
+    "errDeg": -3.5,
+    "jitterDeg": 0.105
+   },
+   "spanPx": 82.2,
+   "palmLenPx": 73.2,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": 60,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 70.3,
+   "palm2d": {
+    "biasPx": 8.8,
+    "biasVec": [
+     -2.4,
+     8.4
+    ],
+    "jitterPx": 0.702
+   },
+   "palmFit": {
+    "biasPx": 15.2,
+    "biasVec": [
+     -1.8,
+     15.1
+    ],
+    "jitterPx": 0.638,
+    "errMm": 75.3,
+    "zErrMm": 72.7,
+    "zJitterMm": 3.836
+   },
+   "palmFitRaw": {
+    "errMm": 43.4,
+    "zErrMm": -42.5
+   },
+   "wrist2dErrPx": 4.9,
+   "wristFitErrPx": 40.2,
+   "wristFitJitterPx": 1.29,
+   "besideErrPx": 35.3,
+   "besideErrMm": 56.1,
+   "frontErrPx": 18.5,
+   "frontErrMm": 55.4,
+   "tips2dErrPx": 2.1,
+   "normal": {
+    "errDeg": 32,
+    "jitterDeg": 2.298,
+    "planeErrDeg": 33.1,
+    "planeJitterDeg": 2.439,
+    "worldErrDeg": 32,
+    "measFacingCamDeg": 44.4
+   },
+   "roll": {
+    "errDeg": -2.8,
+    "jitterDeg": 0.628
+   },
+   "spanPx": 84,
+   "palmLenPx": 35.8,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": 75,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 87.8,
+   "palm2d": {
+    "biasPx": 25.3,
+    "biasVec": [
+     1.5,
+     25.2
+    ],
+    "jitterPx": 1.916
+   },
+   "palmFit": {
+    "biasPx": 30,
+    "biasVec": [
+     3,
+     29.8
+    ],
+    "jitterPx": 3.241,
+    "errMm": 40.2,
+    "zErrMm": -37.7,
+    "zJitterMm": 7.339
+   },
+   "palmFitRaw": {
+    "errMm": 91.6,
+    "zErrMm": -91.6
+   },
+   "wrist2dErrPx": 32.6,
+   "wristFitErrPx": 33.8,
+   "wristFitJitterPx": 7.337,
+   "besideErrPx": 13.3,
+   "besideErrMm": 30.8,
+   "frontErrPx": 41.9,
+   "frontErrMm": 47.6,
+   "tips2dErrPx": 6,
+   "normal": {
+    "errDeg": 14.1,
+    "jitterDeg": 5.388,
+    "planeErrDeg": 12.4,
+    "planeJitterDeg": 5.774,
+    "worldErrDeg": 14.1,
+    "measFacingCamDeg": 85.7
+   },
+   "roll": {
+    "errDeg": -5.2,
+    "jitterDeg": 8.279
+   },
+   "spanPx": 82,
+   "palmLenPx": 19,
+   "appPalmFacing": "7/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "pitchP",
+   "angle": 90,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 105.4,
+   "palm2d": {
+    "biasPx": 4,
+    "biasVec": [
+     2.6,
+     -3
+    ],
+    "jitterPx": 1.309
+   },
+   "palmFit": {
+    "biasPx": 12.4,
+    "biasVec": [
+     8.6,
+     8.9
+    ],
+    "jitterPx": 5.333,
+    "errMm": 195.7,
+    "zErrMm": -192.8,
+    "zJitterMm": 20.382
+   },
+   "palmFitRaw": {
+    "errMm": 232.8,
+    "zErrMm": -228.6
+   },
+   "wrist2dErrPx": 5.8,
+   "wristFitErrPx": 64.2,
+   "wristFitJitterPx": 12.159,
+   "besideErrPx": 228.6,
+   "besideErrMm": 215.1,
+   "frontErrPx": 172.9,
+   "frontErrMm": 216,
+   "tips2dErrPx": 4.9,
+   "normal": {
+    "errDeg": 121.4,
+    "jitterDeg": 15.758,
+    "planeErrDeg": 122.8,
+    "planeJitterDeg": 19.639,
+    "worldErrDeg": 121.4,
+    "measFacingCamDeg": 99.9
+   },
+   "roll": {
+    "errDeg": 11.6,
+    "jitterDeg": 3.902
+   },
+   "spanPx": 92.7,
+   "palmLenPx": 27.9,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": -90,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 8.4,
+   "palm2d": {
+    "biasPx": 17.9,
+    "biasVec": [
+     -17.2,
+     4.8
+    ],
+    "jitterPx": 0.286
+   },
+   "palmFit": {
+    "biasPx": 18.9,
+    "biasVec": [
+     -18.7,
+     3.1
+    ],
+    "jitterPx": 0.364,
+    "errMm": 15.7,
+    "zErrMm": -7.2,
+    "zJitterMm": 0.894
+   },
+   "palmFitRaw": {
+    "errMm": 71.8,
+    "zErrMm": 66.1
+   },
+   "wrist2dErrPx": 29.8,
+   "wristFitErrPx": 22.5,
+   "wristFitJitterPx": 0.741,
+   "besideErrPx": 12.1,
+   "besideErrMm": 15.6,
+   "frontErrPx": 28,
+   "frontErrMm": 20.2,
+   "tips2dErrPx": 6.4,
+   "normal": {
+    "errDeg": 6.3,
+    "jitterDeg": 0.875,
+    "planeErrDeg": 6.3,
+    "planeJitterDeg": 0.934,
+    "worldErrDeg": 6.3,
+    "measFacingCamDeg": 11.6
+   },
+   "roll": {
+    "errDeg": -2.9,
+    "jitterDeg": 0.084
+   },
+   "spanPx": 75.1,
+   "palmLenPx": 97.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": -75,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 7.4,
+   "palm2d": {
+    "biasPx": 17.9,
+    "biasVec": [
+     -17.9,
+     0.2
+    ],
+    "jitterPx": 0.226
+   },
+   "palmFit": {
+    "biasPx": 18.7,
+    "biasVec": [
+     -18.6,
+     -2.3
+    ],
+    "jitterPx": 0.211,
+    "errMm": 16.7,
+    "zErrMm": -9.3,
+    "zJitterMm": 0.49
+   },
+   "palmFitRaw": {
+    "errMm": 67.6,
+    "zErrMm": 62.8
+   },
+   "wrist2dErrPx": 30.3,
+   "wristFitErrPx": 21.8,
+   "wristFitJitterPx": 0.338,
+   "besideErrPx": 10.7,
+   "besideErrMm": 17.6,
+   "frontErrPx": 25,
+   "frontErrMm": 19.3,
+   "tips2dErrPx": 6.4,
+   "normal": {
+    "errDeg": 5.3,
+    "jitterDeg": 0.864,
+    "planeErrDeg": 5.4,
+    "planeJitterDeg": 0.912,
+    "worldErrDeg": 5.3,
+    "measFacingCamDeg": 6.4
+   },
+   "roll": {
+    "errDeg": -3.2,
+    "jitterDeg": 0.202
+   },
+   "spanPx": 75.8,
+   "palmLenPx": 97.1,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": -60,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 6.5,
+   "palm2d": {
+    "biasPx": 17.2,
+    "biasVec": [
+     -16.8,
+     -3.8
+    ],
+    "jitterPx": 0.17
+   },
+   "palmFit": {
+    "biasPx": 18,
+    "biasVec": [
+     -16.8,
+     -6.6
+    ],
+    "jitterPx": 0.195,
+    "errMm": 18.6,
+    "zErrMm": -13.1,
+    "zJitterMm": 0.93
+   },
+   "palmFitRaw": {
+    "errMm": 65.6,
+    "zErrMm": 61.8
+   },
+   "wrist2dErrPx": 29.7,
+   "wristFitErrPx": 20.3,
+   "wristFitJitterPx": 0.363,
+   "besideErrPx": 9.3,
+   "besideErrMm": 23.9,
+   "frontErrPx": 24.5,
+   "frontErrMm": 21.4,
+   "tips2dErrPx": 6.1,
+   "normal": {
+    "errDeg": 7.4,
+    "jitterDeg": 0.937,
+    "planeErrDeg": 7.5,
+    "planeJitterDeg": 0.953,
+    "worldErrDeg": 7.4,
+    "measFacingCamDeg": 3.6
+   },
+   "roll": {
+    "errDeg": -3.4,
+    "jitterDeg": 0.149
+   },
+   "spanPx": 76.1,
+   "palmLenPx": 97.2,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": -45,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 5.7,
+   "palm2d": {
+    "biasPx": 16.1,
+    "biasVec": [
+     -14.4,
+     -7.3
+    ],
+    "jitterPx": 0.228
+   },
+   "palmFit": {
+    "biasPx": 17.1,
+    "biasVec": [
+     -13.8,
+     -10
+    ],
+    "jitterPx": 0.197,
+    "errMm": 20.5,
+    "zErrMm": -16.2,
+    "zJitterMm": 1.045
+   },
+   "palmFitRaw": {
+    "errMm": 59.6,
+    "zErrMm": 56.7
+   },
+   "wrist2dErrPx": 28.2,
+   "wristFitErrPx": 19,
+   "wristFitJitterPx": 0.45,
+   "besideErrPx": 7.4,
+   "besideErrMm": 27.6,
+   "frontErrPx": 24.9,
+   "frontErrMm": 23.4,
+   "tips2dErrPx": 6,
+   "normal": {
+    "errDeg": 8.3,
+    "jitterDeg": 0.92,
+    "planeErrDeg": 8.5,
+    "planeJitterDeg": 0.938,
+    "worldErrDeg": 8.3,
+    "measFacingCamDeg": 3.6
+   },
+   "roll": {
+    "errDeg": -3.3,
+    "jitterDeg": 0.164
+   },
+   "spanPx": 76.7,
+   "palmLenPx": 97.4,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": -30,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 5.1,
+   "palm2d": {
+    "biasPx": 15.7,
+    "biasVec": [
+     -11.7,
+     -10.5
+    ],
+    "jitterPx": 0.258
+   },
+   "palmFit": {
+    "biasPx": 16.7,
+    "biasVec": [
+     -10.7,
+     -12.8
+    ],
+    "jitterPx": 0.248,
+    "errMm": 21.5,
+    "zErrMm": -17.4,
+    "zJitterMm": 0.75
+   },
+   "palmFitRaw": {
+    "errMm": 55.9,
+    "zErrMm": 53.6
+   },
+   "wrist2dErrPx": 27.5,
+   "wristFitErrPx": 18.4,
+   "wristFitJitterPx": 0.39,
+   "besideErrPx": 6.6,
+   "besideErrMm": 28.7,
+   "frontErrPx": 25.1,
+   "frontErrMm": 24.5,
+   "tips2dErrPx": 5.8,
+   "normal": {
+    "errDeg": 8.4,
+    "jitterDeg": 0.532,
+    "planeErrDeg": 8.5,
+    "planeJitterDeg": 0.545,
+    "worldErrDeg": 8.4,
+    "measFacingCamDeg": 4.4
+   },
+   "roll": {
+    "errDeg": -3.5,
+    "jitterDeg": 0.077
+   },
+   "spanPx": 77.1,
+   "palmLenPx": 97.3,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": -15,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 4.8,
+   "palm2d": {
+    "biasPx": 15.2,
+    "biasVec": [
+     -8.1,
+     -12.8
+    ],
+    "jitterPx": 0.144
+   },
+   "palmFit": {
+    "biasPx": 16.3,
+    "biasVec": [
+     -6.9,
+     -14.7
+    ],
+    "jitterPx": 0.312,
+    "errMm": 22.5,
+    "zErrMm": -18.7,
+    "zJitterMm": 0.324
+   },
+   "palmFitRaw": {
+    "errMm": 53.5,
+    "zErrMm": 51.7
+   },
+   "wrist2dErrPx": 26.5,
+   "wristFitErrPx": 17.6,
+   "wristFitJitterPx": 0.507,
+   "besideErrPx": 6.6,
+   "besideErrMm": 30.2,
+   "frontErrPx": 26.3,
+   "frontErrMm": 26,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 9.1,
+    "jitterDeg": 0.72,
+    "planeErrDeg": 9.2,
+    "planeJitterDeg": 0.704,
+    "worldErrDeg": 9.1,
+    "measFacingCamDeg": 6.4
+   },
+   "roll": {
+    "errDeg": -3.7,
+    "jitterDeg": 0.285
+   },
+   "spanPx": 76.3,
+   "palmLenPx": 97.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": 0,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 5.1,
+   "palm2d": {
+    "biasPx": 14.7,
+    "biasVec": [
+     -4.3,
+     -14
+    ],
+    "jitterPx": 0.239
+   },
+   "palmFit": {
+    "biasPx": 15.9,
+    "biasVec": [
+     -2.8,
+     -15.6
+    ],
+    "jitterPx": 0.31,
+    "errMm": 24.4,
+    "zErrMm": -21.1,
+    "zJitterMm": 0.849
+   },
+   "palmFitRaw": {
+    "errMm": 47,
+    "zErrMm": 45.3
+   },
+   "wrist2dErrPx": 26.2,
+   "wristFitErrPx": 16.7,
+   "wristFitJitterPx": 0.537,
+   "besideErrPx": 6.5,
+   "besideErrMm": 34.1,
+   "frontErrPx": 27.1,
+   "frontErrMm": 27.7,
+   "tips2dErrPx": 5.3,
+   "normal": {
+    "errDeg": 10.2,
+    "jitterDeg": 0.601,
+    "planeErrDeg": 10.4,
+    "planeJitterDeg": 0.575,
+    "worldErrDeg": 10.2,
+    "measFacingCamDeg": 9.6
+   },
+   "roll": {
+    "errDeg": -3.5,
+    "jitterDeg": 0.232
+   },
+   "spanPx": 76.2,
+   "palmLenPx": 97.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": 15,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 5.8,
+   "palm2d": {
+    "biasPx": 14.8,
+    "biasVec": [
+     -0.4,
+     -14.8
+    ],
+    "jitterPx": 0.142
+   },
+   "palmFit": {
+    "biasPx": 15.9,
+    "biasVec": [
+     1.3,
+     -15.9
+    ],
+    "jitterPx": 0.276,
+    "errMm": 27.3,
+    "zErrMm": -24.5,
+    "zJitterMm": 0.547
+   },
+   "palmFitRaw": {
+    "errMm": 41.5,
+    "zErrMm": 39.6
+   },
+   "wrist2dErrPx": 26.2,
+   "wristFitErrPx": 16.2,
+   "wristFitJitterPx": 0.467,
+   "besideErrPx": 6.4,
+   "besideErrMm": 38.4,
+   "frontErrPx": 28.8,
+   "frontErrMm": 30.7,
+   "tips2dErrPx": 5.3,
+   "normal": {
+    "errDeg": 11.3,
+    "jitterDeg": 0.793,
+    "planeErrDeg": 11.5,
+    "planeJitterDeg": 0.836,
+    "worldErrDeg": 11.3,
+    "measFacingCamDeg": 12.4
+   },
+   "roll": {
+    "errDeg": -3.5,
+    "jitterDeg": 0.242
+   },
+   "spanPx": 76.4,
+   "palmLenPx": 97.5,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": 30,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 6.6,
+   "palm2d": {
+    "biasPx": 15.5,
+    "biasVec": [
+     3.6,
+     -15.1
+    ],
+    "jitterPx": 0.271
+   },
+   "palmFit": {
+    "biasPx": 16.6,
+    "biasVec": [
+     5.2,
+     -15.8
+    ],
+    "jitterPx": 0.234,
+    "errMm": 27.7,
+    "zErrMm": -24.7,
+    "zJitterMm": 1.174
+   },
+   "palmFitRaw": {
+    "errMm": 39.9,
+    "zErrMm": 37.5
+   },
+   "wrist2dErrPx": 27.2,
+   "wristFitErrPx": 16.9,
+   "wristFitJitterPx": 0.46,
+   "besideErrPx": 7.5,
+   "besideErrMm": 38.3,
+   "frontErrPx": 29.7,
+   "frontErrMm": 31.1,
+   "tips2dErrPx": 5.1,
+   "normal": {
+    "errDeg": 11.2,
+    "jitterDeg": 1.372,
+    "planeErrDeg": 11.3,
+    "planeJitterDeg": 1.455,
+    "worldErrDeg": 11.2,
+    "measFacingCamDeg": 14.5
+   },
+   "roll": {
+    "errDeg": -3.8,
+    "jitterDeg": 0.286
+   },
+   "spanPx": 76.1,
+   "palmLenPx": 97.1,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": 45,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 7.6,
+   "palm2d": {
+    "biasPx": 16.1,
+    "biasVec": [
+     7.7,
+     -14.2
+    ],
+    "jitterPx": 0.315
+   },
+   "palmFit": {
+    "biasPx": 17.2,
+    "biasVec": [
+     9.1,
+     -14.5
+    ],
+    "jitterPx": 0.244,
+    "errMm": 28.7,
+    "zErrMm": -25.8,
+    "zJitterMm": 1.411
+   },
+   "palmFitRaw": {
+    "errMm": 38.6,
+    "zErrMm": 35.7
+   },
+   "wrist2dErrPx": 28,
+   "wristFitErrPx": 17.8,
+   "wristFitJitterPx": 0.473,
+   "besideErrPx": 8.3,
+   "besideErrMm": 39.3,
+   "frontErrPx": 31.6,
+   "frontErrMm": 32,
+   "tips2dErrPx": 4.8,
+   "normal": {
+    "errDeg": 11.8,
+    "jitterDeg": 1.166,
+    "planeErrDeg": 12,
+    "planeJitterDeg": 1.186,
+    "worldErrDeg": 11.8,
+    "measFacingCamDeg": 16.9
+   },
+   "roll": {
+    "errDeg": -3.9,
+    "jitterDeg": 0.309
+   },
+   "spanPx": 76.1,
+   "palmLenPx": 96.8,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": 60,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 8.6,
+   "palm2d": {
+    "biasPx": 16.4,
+    "biasVec": [
+     11.6,
+     -11.7
+    ],
+    "jitterPx": 0.272
+   },
+   "palmFit": {
+    "biasPx": 17.4,
+    "biasVec": [
+     12.8,
+     -11.8
+    ],
+    "jitterPx": 0.221,
+    "errMm": 29.9,
+    "zErrMm": -27.2,
+    "zJitterMm": 1.96
+   },
+   "palmFitRaw": {
+    "errMm": 35.3,
+    "zErrMm": 31.6
+   },
+   "wrist2dErrPx": 27.3,
+   "wristFitErrPx": 18.5,
+   "wristFitJitterPx": 0.53,
+   "besideErrPx": 9.1,
+   "besideErrMm": 39.9,
+   "frontErrPx": 32.6,
+   "frontErrMm": 33,
+   "tips2dErrPx": 4.6,
+   "normal": {
+    "errDeg": 11.8,
+    "jitterDeg": 1.138,
+    "planeErrDeg": 11.9,
+    "planeJitterDeg": 1.176,
+    "worldErrDeg": 11.8,
+    "measFacingCamDeg": 18.7
+   },
+   "roll": {
+    "errDeg": -3.6,
+    "jitterDeg": 0.204
+   },
+   "spanPx": 76.3,
+   "palmLenPx": 97.9,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": 75,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 9.5,
+   "palm2d": {
+    "biasPx": 16.7,
+    "biasVec": [
+     14.7,
+     -8
+    ],
+    "jitterPx": 0.262
+   },
+   "palmFit": {
+    "biasPx": 17.6,
+    "biasVec": [
+     15.7,
+     -8
+    ],
+    "jitterPx": 0.279,
+    "errMm": 30.2,
+    "zErrMm": -27.9,
+    "zJitterMm": 2.439
+   },
+   "palmFitRaw": {
+    "errMm": 34.1,
+    "zErrMm": 29.7
+   },
+   "wrist2dErrPx": 27.2,
+   "wristFitErrPx": 19.3,
+   "wristFitJitterPx": 0.618,
+   "besideErrPx": 9.5,
+   "besideErrMm": 40,
+   "frontErrPx": 34.2,
+   "frontErrMm": 33.6,
+   "tips2dErrPx": 4.3,
+   "normal": {
+    "errDeg": 12.1,
+    "jitterDeg": 1.261,
+    "planeErrDeg": 12.1,
+    "planeJitterDeg": 1.299,
+    "worldErrDeg": 12.1,
+    "measFacingCamDeg": 20.6
+   },
+   "roll": {
+    "errDeg": -3.1,
+    "jitterDeg": 0.317
+   },
+   "spanPx": 76.1,
+   "palmLenPx": 98.7,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "angle": 90,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 10.3,
+   "palm2d": {
+    "biasPx": 16.9,
+    "biasVec": [
+     16.5,
+     -3.6
+    ],
+    "jitterPx": 0.249
+   },
+   "palmFit": {
+    "biasPx": 17.9,
+    "biasVec": [
+     17.5,
+     -3.8
+    ],
+    "jitterPx": 0.319,
+    "errMm": 31.6,
+    "zErrMm": -29.7,
+    "zJitterMm": 1.445
+   },
+   "palmFitRaw": {
+    "errMm": 36.7,
+    "zErrMm": 31.7
+   },
+   "wrist2dErrPx": 26.8,
+   "wristFitErrPx": 20.5,
+   "wristFitJitterPx": 0.483,
+   "besideErrPx": 11.3,
+   "besideErrMm": 40.9,
+   "frontErrPx": 37.2,
+   "frontErrMm": 35.5,
+   "tips2dErrPx": 4,
+   "normal": {
+    "errDeg": 13.4,
+    "jitterDeg": 0.852,
+    "planeErrDeg": 13.2,
+    "planeJitterDeg": 0.879,
+    "worldErrDeg": 13.4,
+    "measFacingCamDeg": 23
+   },
+   "roll": {
+    "errDeg": -2.9,
+    "jitterDeg": 0.245
+   },
+   "spanPx": 75.7,
+   "palmLenPx": 99.4,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 0,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 5.1,
+   "palm2d": {
+    "biasPx": 14.7,
+    "biasVec": [
+     -4.4,
+     -14
+    ],
+    "jitterPx": 0.183
+   },
+   "palmFit": {
+    "biasPx": 15.8,
+    "biasVec": [
+     -2.8,
+     -15.6
+    ],
+    "jitterPx": 0.197,
+    "errMm": 24.5,
+    "zErrMm": -21.2,
+    "zJitterMm": 0.487
+   },
+   "palmFitRaw": {
+    "errMm": 47.6,
+    "zErrMm": 45.9
+   },
+   "wrist2dErrPx": 25.8,
+   "wristFitErrPx": 16.5,
+   "wristFitJitterPx": 0.446,
+   "besideErrPx": 6.6,
+   "besideErrMm": 34,
+   "frontErrPx": 26.4,
+   "frontErrMm": 27.9,
+   "tips2dErrPx": 5.2,
+   "normal": {
+    "errDeg": 9.9,
+    "jitterDeg": 1.225,
+    "planeErrDeg": 10.1,
+    "planeJitterDeg": 1.249,
+    "worldErrDeg": 9.9,
+    "measFacingCamDeg": 9.4
+   },
+   "roll": {
+    "errDeg": -3.4,
+    "jitterDeg": 0.15
+   },
+   "spanPx": 76.2,
+   "palmLenPx": 97.7,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 10,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 9.7,
+   "palm2d": {
+    "biasPx": 15.9,
+    "biasVec": [
+     -6.4,
+     -14.6
+    ],
+    "jitterPx": 0.265
+   },
+   "palmFit": {
+    "biasPx": 17.1,
+    "biasVec": [
+     -5.2,
+     -16.2
+    ],
+    "jitterPx": 0.163,
+    "errMm": 17.7,
+    "zErrMm": -11.5,
+    "zJitterMm": 0.597
+   },
+   "palmFitRaw": {
+    "errMm": 63.2,
+    "zErrMm": 61.5
+   },
+   "wrist2dErrPx": 27.8,
+   "wristFitErrPx": 19,
+   "wristFitJitterPx": 0.36,
+   "besideErrPx": 10,
+   "besideErrMm": 32.7,
+   "frontErrPx": 27.2,
+   "frontErrMm": 22.5,
+   "tips2dErrPx": 5.3,
+   "normal": {
+    "errDeg": 15.4,
+    "jitterDeg": 0.586,
+    "planeErrDeg": 15.5,
+    "planeJitterDeg": 0.584,
+    "worldErrDeg": 15.4,
+    "measFacingCamDeg": 5.9
+   },
+   "roll": {
+    "errDeg": -2.3,
+    "jitterDeg": 0.114
+   },
+   "spanPx": 74.6,
+   "palmLenPx": 96.8,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 20,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 19,
+   "palm2d": {
+    "biasPx": 19.1,
+    "biasVec": [
+     -7.9,
+     -17.3
+    ],
+    "jitterPx": 0.223
+   },
+   "palmFit": {
+    "biasPx": 19.7,
+    "biasVec": [
+     -7.6,
+     -18.2
+    ],
+    "jitterPx": 0.192,
+    "errMm": 17.2,
+    "zErrMm": 6.1,
+    "zJitterMm": 0.822
+   },
+   "palmFitRaw": {
+    "errMm": 81.8,
+    "zErrMm": 79.5
+   },
+   "wrist2dErrPx": 31.8,
+   "wristFitErrPx": 24.6,
+   "wristFitJitterPx": 0.288,
+   "besideErrPx": 16.8,
+   "besideErrMm": 29.4,
+   "frontErrPx": 31.6,
+   "frontErrMm": 23.2,
+   "tips2dErrPx": 5.4,
+   "normal": {
+    "errDeg": 25.1,
+    "jitterDeg": 0.459,
+    "planeErrDeg": 25.3,
+    "planeJitterDeg": 0.427,
+    "worldErrDeg": 25.1,
+    "measFacingCamDeg": 5.9
+   },
+   "roll": {
+    "errDeg": -2.6,
+    "jitterDeg": 0.205
+   },
+   "spanPx": 72.6,
+   "palmLenPx": 96.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 30,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 28.8,
+   "palm2d": {
+    "biasPx": 18.8,
+    "biasVec": [
+     -8.3,
+     -16.9
+    ],
+    "jitterPx": 0.188
+   },
+   "palmFit": {
+    "biasPx": 20.7,
+    "biasVec": [
+     -9.7,
+     -18.3
+    ],
+    "jitterPx": 0.161,
+    "errMm": 27.8,
+    "zErrMm": 21.5,
+    "zJitterMm": 0.566
+   },
+   "palmFitRaw": {
+    "errMm": 100.9,
+    "zErrMm": 98.9
+   },
+   "wrist2dErrPx": 32.9,
+   "wristFitErrPx": 28.6,
+   "wristFitJitterPx": 0.349,
+   "besideErrPx": 26.4,
+   "besideErrMm": 28.1,
+   "frontErrPx": 33.4,
+   "frontErrMm": 29.2,
+   "tips2dErrPx": 4.2,
+   "normal": {
+    "errDeg": 31.7,
+    "jitterDeg": 0.882,
+    "planeErrDeg": 32.2,
+    "planeJitterDeg": 0.872,
+    "worldErrDeg": 31.7,
+    "measFacingCamDeg": 3.1
+   },
+   "roll": {
+    "errDeg": -2.3,
+    "jitterDeg": 0.168
+   },
+   "spanPx": 69.3,
+   "palmLenPx": 94.7,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 40,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 38.7,
+   "palm2d": {
+    "biasPx": 18.2,
+    "biasVec": [
+     -9.1,
+     -15.8
+    ],
+    "jitterPx": 0.325
+   },
+   "palmFit": {
+    "biasPx": 21.4,
+    "biasVec": [
+     -12,
+     -17.8
+    ],
+    "jitterPx": 0.284,
+    "errMm": 31.8,
+    "zErrMm": 25.8,
+    "zJitterMm": 0.879
+   },
+   "palmFitRaw": {
+    "errMm": 125.7,
+    "zErrMm": 123.7
+   },
+   "wrist2dErrPx": 31.1,
+   "wristFitErrPx": 32.6,
+   "wristFitJitterPx": 0.487,
+   "besideErrPx": 35.7,
+   "besideErrMm": 40.3,
+   "frontErrPx": 41.5,
+   "frontErrMm": 34.5,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 48.7,
+    "jitterDeg": 1.031,
+    "planeErrDeg": 49.3,
+    "planeJitterDeg": 1.024,
+    "worldErrDeg": 48.7,
+    "measFacingCamDeg": 13.7
+   },
+   "roll": {
+    "errDeg": -0.5,
+    "jitterDeg": 0.173
+   },
+   "spanPx": 62.4,
+   "palmLenPx": 95.3,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 50,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 48.6,
+   "palm2d": {
+    "biasPx": 19,
+    "biasVec": [
+     -8.7,
+     -16.9
+    ],
+    "jitterPx": 0.296
+   },
+   "palmFit": {
+    "biasPx": 21.6,
+    "biasVec": [
+     -13.8,
+     -16.7
+    ],
+    "jitterPx": 0.319,
+    "errMm": 30.7,
+    "zErrMm": 24.4,
+    "zJitterMm": 1.101
+   },
+   "palmFitRaw": {
+    "errMm": 182.1,
+    "zErrMm": 180.4
+   },
+   "wrist2dErrPx": 30.6,
+   "wristFitErrPx": 31.6,
+   "wristFitJitterPx": 0.726,
+   "besideErrPx": 48.2,
+   "besideErrMm": 49.6,
+   "frontErrPx": 37.1,
+   "frontErrMm": 28.6,
+   "tips2dErrPx": 3.8,
+   "normal": {
+    "errDeg": 48.3,
+    "jitterDeg": 1.726,
+    "planeErrDeg": 49.4,
+    "planeJitterDeg": 1.648,
+    "worldErrDeg": 48.3,
+    "measFacingCamDeg": 7.6
+   },
+   "roll": {
+    "errDeg": 0,
+    "jitterDeg": 0.144
+   },
+   "spanPx": 52.6,
+   "palmLenPx": 96.4,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 60,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 58.5,
+   "palm2d": {
+    "biasPx": 17.5,
+    "biasVec": [
+     -7,
+     -16
+    ],
+    "jitterPx": 0.436
+   },
+   "palmFit": {
+    "biasPx": 20.1,
+    "biasVec": [
+     -14.3,
+     -14.1
+    ],
+    "jitterPx": 0.376,
+    "errMm": 17,
+    "zErrMm": -5.1,
+    "zJitterMm": 1.063
+   },
+   "palmFitRaw": {
+    "errMm": 192.6,
+    "zErrMm": 191
+   },
+   "wrist2dErrPx": 31.5,
+   "wristFitErrPx": 26,
+   "wristFitJitterPx": 0.418,
+   "besideErrPx": 66,
+   "besideErrMm": 106.7,
+   "frontErrPx": 68.3,
+   "frontErrMm": 57.6,
+   "tips2dErrPx": 4.2,
+   "normal": {
+    "errDeg": 78.5,
+    "jitterDeg": 1.582,
+    "planeErrDeg": 80.7,
+    "planeJitterDeg": 1.57,
+    "worldErrDeg": 78.5,
+    "measFacingCamDeg": 19
+   },
+   "roll": {
+    "errDeg": -0.2,
+    "jitterDeg": 0.276
+   },
+   "spanPx": 35.3,
+   "palmLenPx": 93.2,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 70,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 68.5,
+   "palm2d": {
+    "biasPx": 19,
+    "biasVec": [
+     -6.4,
+     -17.8
+    ],
+    "jitterPx": 0.44
+   },
+   "palmFit": {
+    "biasPx": 20.9,
+    "biasVec": [
+     -14.7,
+     -14.9
+    ],
+    "jitterPx": 0.369,
+    "errMm": 23.9,
+    "zErrMm": -17.7,
+    "zJitterMm": 1.734
+   },
+   "palmFitRaw": {
+    "errMm": 156.5,
+    "zErrMm": 154.5
+   },
+   "wrist2dErrPx": 34,
+   "wristFitErrPx": 26.1,
+   "wristFitJitterPx": 0.59,
+   "besideErrPx": 73.8,
+   "besideErrMm": 137.4,
+   "frontErrPx": 84.4,
+   "frontErrMm": 76.4,
+   "tips2dErrPx": 5.9,
+   "normal": {
+    "errDeg": 99.6,
+    "jitterDeg": 3.224,
+    "planeErrDeg": 103,
+    "planeJitterDeg": 3.171,
+    "worldErrDeg": 99.6,
+    "measFacingCamDeg": 30.2
+   },
+   "roll": {
+    "errDeg": 0.8,
+    "jitterDeg": 0.156
+   },
+   "spanPx": 25,
+   "palmLenPx": 90.7,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 80,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 78.5,
+   "palm2d": {
+    "biasPx": 18,
+    "biasVec": [
+     -3.4,
+     -17.7
+    ],
+    "jitterPx": 0.287
+   },
+   "palmFit": {
+    "biasPx": 18,
+    "biasVec": [
+     -10.4,
+     -14.7
+    ],
+    "jitterPx": 0.287,
+    "errMm": 22.8,
+    "zErrMm": -18.1,
+    "zJitterMm": 1.358
+   },
+   "palmFitRaw": {
+    "errMm": 113.4,
+    "zErrMm": 111.4
+   },
+   "wrist2dErrPx": 31.7,
+   "wristFitErrPx": 28.4,
+   "wristFitJitterPx": 0.629,
+   "besideErrPx": 60.5,
+   "besideErrMm": 97.3,
+   "frontErrPx": 29.1,
+   "frontErrMm": 38.2,
+   "tips2dErrPx": 4.2,
+   "normal": {
+    "errDeg": 19.8,
+    "jitterDeg": 14.792,
+    "planeErrDeg": 27.2,
+    "planeJitterDeg": 1.609,
+    "worldErrDeg": 19.8,
+    "measFacingCamDeg": 63.2
+   },
+   "roll": {
+    "errDeg": -0.5,
+    "jitterDeg": 0.184
+   },
+   "spanPx": 16.5,
+   "palmLenPx": 92.7,
+   "appPalmFacing": "4/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 90,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 88.4,
+   "palm2d": {
+    "biasPx": 15.5,
+    "biasVec": [
+     -2.5,
+     -15.3
+    ],
+    "jitterPx": 0.717
+   },
+   "palmFit": {
+    "biasPx": 17.8,
+    "biasVec": [
+     -9.8,
+     -14.8
+    ],
+    "jitterPx": 0.557,
+    "errMm": 32,
+    "zErrMm": -29.1,
+    "zJitterMm": 2.815
+   },
+   "palmFitRaw": {
+    "errMm": 57.5,
+    "zErrMm": 55
+   },
+   "wrist2dErrPx": 27.8,
+   "wristFitErrPx": 27.9,
+   "wristFitJitterPx": 0.843,
+   "besideErrPx": 61.3,
+   "besideErrMm": 103.5,
+   "frontErrPx": 24.5,
+   "frontErrMm": 24,
+   "tips2dErrPx": 3.8,
+   "normal": {
+    "errDeg": 59.3,
+    "jitterDeg": 5.931,
+    "planeErrDeg": 104.6,
+    "planeJitterDeg": 9.246,
+    "worldErrDeg": 59.3,
+    "measFacingCamDeg": 148.2
+   },
+   "roll": {
+    "errDeg": 0.3,
+    "jitterDeg": 0.232
+   },
+   "spanPx": 14.9,
+   "palmLenPx": 95,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 100,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 98.4,
+   "palm2d": {
+    "biasPx": 13.8,
+    "biasVec": [
+     -2.9,
+     -13.5
+    ],
+    "jitterPx": 0.564
+   },
+   "palmFit": {
+    "biasPx": 16.7,
+    "biasVec": [
+     -11,
+     -12.6
+    ],
+    "jitterPx": 0.463,
+    "errMm": 29.7,
+    "zErrMm": -26.9,
+    "zJitterMm": 3.126
+   },
+   "palmFitRaw": {
+    "errMm": 19.8,
+    "zErrMm": 14.2
+   },
+   "wrist2dErrPx": 21.9,
+   "wristFitErrPx": 24,
+   "wristFitJitterPx": 1.127,
+   "besideErrPx": 33.7,
+   "besideErrMm": 62.2,
+   "frontErrPx": 15.5,
+   "frontErrMm": 13.2,
+   "tips2dErrPx": 5.4,
+   "normal": {
+    "errDeg": 28.8,
+    "jitterDeg": 5.828,
+    "planeErrDeg": 35.6,
+    "planeJitterDeg": 11.677,
+    "worldErrDeg": 28.8,
+    "measFacingCamDeg": 128.2
+   },
+   "roll": {
+    "errDeg": 2.4,
+    "jitterDeg": 0.186
+   },
+   "spanPx": 21.7,
+   "palmLenPx": 100.3,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 110,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 108.3,
+   "palm2d": {
+    "biasPx": 13.8,
+    "biasVec": [
+     -2.1,
+     -13.6
+    ],
+    "jitterPx": 0.373
+   },
+   "palmFit": {
+    "biasPx": 16.6,
+    "biasVec": [
+     -9.8,
+     -13.4
+    ],
+    "jitterPx": 0.463,
+    "errMm": 37.9,
+    "zErrMm": -35.8,
+    "zJitterMm": 1.48
+   },
+   "palmFitRaw": {
+    "errMm": 15.6,
+    "zErrMm": 9.3
+   },
+   "wrist2dErrPx": 21,
+   "wristFitErrPx": 20.5,
+   "wristFitJitterPx": 0.56,
+   "besideErrPx": 49.3,
+   "besideErrMm": 100.1,
+   "frontErrPx": 25.8,
+   "frontErrMm": 22.7,
+   "tips2dErrPx": 4,
+   "normal": {
+    "errDeg": 49.5,
+    "jitterDeg": 2.047,
+    "planeErrDeg": 62.7,
+    "planeJitterDeg": 1.748,
+    "worldErrDeg": 49.5,
+    "measFacingCamDeg": 155.4
+   },
+   "roll": {
+    "errDeg": 2.7,
+    "jitterDeg": 0.084
+   },
+   "spanPx": 29.4,
+   "palmLenPx": 102.6,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 120,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 118.3,
+   "palm2d": {
+    "biasPx": 16.3,
+    "biasVec": [
+     -1.4,
+     -16.2
+    ],
+    "jitterPx": 0.444
+   },
+   "palmFit": {
+    "biasPx": 16.4,
+    "biasVec": [
+     -8.8,
+     -13.8
+    ],
+    "jitterPx": 0.426,
+    "errMm": 28.4,
+    "zErrMm": -25.4,
+    "zJitterMm": 1.028
+   },
+   "palmFitRaw": {
+    "errMm": 27,
+    "zErrMm": -24.4
+   },
+   "wrist2dErrPx": 25.2,
+   "wristFitErrPx": 19.5,
+   "wristFitJitterPx": 0.556,
+   "besideErrPx": 25.7,
+   "besideErrMm": 60.3,
+   "frontErrPx": 11.9,
+   "frontErrMm": 14.7,
+   "tips2dErrPx": 3.1,
+   "normal": {
+    "errDeg": 24.2,
+    "jitterDeg": 1.674,
+    "planeErrDeg": 33.4,
+    "planeJitterDeg": 1.795,
+    "worldErrDeg": 24.2,
+    "measFacingCamDeg": 142.2
+   },
+   "roll": {
+    "errDeg": 1.8,
+    "jitterDeg": 0.215
+   },
+   "spanPx": 39.1,
+   "palmLenPx": 101.1,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 130,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 128.3,
+   "palm2d": {
+    "biasPx": 15.9,
+    "biasVec": [
+     -0.4,
+     -15.9
+    ],
+    "jitterPx": 0.244
+   },
+   "palmFit": {
+    "biasPx": 15,
+    "biasVec": [
+     -6,
+     -13.7
+    ],
+    "jitterPx": 0.31,
+    "errMm": 35.2,
+    "zErrMm": -33.4,
+    "zJitterMm": 0.959
+   },
+   "palmFitRaw": {
+    "errMm": 15.4,
+    "zErrMm": -11.6
+   },
+   "wrist2dErrPx": 25.1,
+   "wristFitErrPx": 15.9,
+   "wristFitJitterPx": 0.481,
+   "besideErrPx": 21.4,
+   "besideErrMm": 62.6,
+   "frontErrPx": 15.2,
+   "frontErrMm": 25,
+   "tips2dErrPx": 3.2,
+   "normal": {
+    "errDeg": 22.9,
+    "jitterDeg": 1.077,
+    "planeErrDeg": 27.4,
+    "planeJitterDeg": 1.057,
+    "worldErrDeg": 22.9,
+    "measFacingCamDeg": 151.1
+   },
+   "roll": {
+    "errDeg": 2,
+    "jitterDeg": 0.11
+   },
+   "spanPx": 50.4,
+   "palmLenPx": 101.1,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 140,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 138.2,
+   "palm2d": {
+    "biasPx": 15.9,
+    "biasVec": [
+     0.4,
+     -15.9
+    ],
+    "jitterPx": 0.437
+   },
+   "palmFit": {
+    "biasPx": 13.9,
+    "biasVec": [
+     -4.4,
+     -13.1
+    ],
+    "jitterPx": 0.346,
+    "errMm": 46.6,
+    "zErrMm": -45.4,
+    "zJitterMm": 0.911
+   },
+   "palmFitRaw": {
+    "errMm": 51.8,
+    "zErrMm": -51.1
+   },
+   "wrist2dErrPx": 24.4,
+   "wristFitErrPx": 9.6,
+   "wristFitJitterPx": 0.513,
+   "besideErrPx": 12.8,
+   "besideErrMm": 59.8,
+   "frontErrPx": 16.7,
+   "frontErrMm": 42,
+   "tips2dErrPx": 4.3,
+   "normal": {
+    "errDeg": 13.8,
+    "jitterDeg": 1.284,
+    "planeErrDeg": 16.6,
+    "planeJitterDeg": 1.192,
+    "worldErrDeg": 13.8,
+    "measFacingCamDeg": 151.9
+   },
+   "roll": {
+    "errDeg": 2.2,
+    "jitterDeg": 0.176
+   },
+   "spanPx": 58.9,
+   "palmLenPx": 102.5,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 150,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 148.1,
+   "palm2d": {
+    "biasPx": 17.2,
+    "biasVec": [
+     1.3,
+     -17.2
+    ],
+    "jitterPx": 0.47
+   },
+   "palmFit": {
+    "biasPx": 14.4,
+    "biasVec": [
+     -2.3,
+     -14.3
+    ],
+    "jitterPx": 0.371,
+    "errMm": 63.1,
+    "zErrMm": -62.3,
+    "zJitterMm": 1.138
+   },
+   "palmFitRaw": {
+    "errMm": 101.6,
+    "zErrMm": -101.2
+   },
+   "wrist2dErrPx": 24.1,
+   "wristFitErrPx": 6.3,
+   "wristFitJitterPx": 0.623,
+   "besideErrPx": 3.5,
+   "besideErrMm": 57.2,
+   "frontErrPx": 23.8,
+   "frontErrMm": 65.6,
+   "tips2dErrPx": 5.2,
+   "normal": {
+    "errDeg": 9.2,
+    "jitterDeg": 1.933,
+    "planeErrDeg": 8.4,
+    "planeJitterDeg": 2.089,
+    "worldErrDeg": 9.2,
+    "measFacingCamDeg": 146
+   },
+   "roll": {
+    "errDeg": 1.9,
+    "jitterDeg": 0.159
+   },
+   "spanPx": 64.6,
+   "palmLenPx": 105.2,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 160,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 157.9,
+   "palm2d": {
+    "biasPx": 16.4,
+    "biasVec": [
+     1,
+     -16.4
+    ],
+    "jitterPx": 0.298
+   },
+   "palmFit": {
+    "biasPx": 16.9,
+    "biasVec": [
+     -1,
+     -16.8
+    ],
+    "jitterPx": 0.271,
+    "errMm": 70.5,
+    "zErrMm": -69.6,
+    "zJitterMm": 1.248
+   },
+   "palmFitRaw": {
+    "errMm": 140.4,
+    "zErrMm": -140.1
+   },
+   "wrist2dErrPx": 25.6,
+   "wristFitErrPx": 7.1,
+   "wristFitJitterPx": 0.515,
+   "besideErrPx": 6.5,
+   "besideErrMm": 56.4,
+   "frontErrPx": 28.7,
+   "frontErrMm": 76.2,
+   "tips2dErrPx": 5.6,
+   "normal": {
+    "errDeg": 13.4,
+    "jitterDeg": 1.36,
+    "planeErrDeg": 12,
+    "planeJitterDeg": 1.527,
+    "worldErrDeg": 13.4,
+    "measFacingCamDeg": 148.8
+   },
+   "roll": {
+    "errDeg": 2.4,
+    "jitterDeg": 0.136
+   },
+   "spanPx": 69.4,
+   "palmLenPx": 102.5,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 170,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 167.5,
+   "palm2d": {
+    "biasPx": 16.8,
+    "biasVec": [
+     1.7,
+     -16.7
+    ],
+    "jitterPx": 0.215
+   },
+   "palmFit": {
+    "biasPx": 16.6,
+    "biasVec": [
+     0.8,
+     -16.6
+    ],
+    "jitterPx": 0.404,
+    "errMm": 71.8,
+    "zErrMm": -70.9,
+    "zJitterMm": 1.88
+   },
+   "palmFitRaw": {
+    "errMm": 157.8,
+    "zErrMm": -157.6
+   },
+   "wrist2dErrPx": 26.3,
+   "wristFitErrPx": 11.4,
+   "wristFitJitterPx": 0.663,
+   "besideErrPx": 10.3,
+   "besideErrMm": 53.5,
+   "frontErrPx": 32.6,
+   "frontErrMm": 78.4,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 17.7,
+    "jitterDeg": 0.915,
+    "planeErrDeg": 16.4,
+    "planeJitterDeg": 0.946,
+    "worldErrDeg": 17.7,
+    "measFacingCamDeg": 156.7
+   },
+   "roll": {
+    "errDeg": 2.6,
+    "jitterDeg": 0.141
+   },
+   "spanPx": 74.2,
+   "palmLenPx": 102.1,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "angle": 180,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 174.9,
+   "palm2d": {
+    "biasPx": 16.6,
+    "biasVec": [
+     1.6,
+     -16.5
+    ],
+    "jitterPx": 0.323
+   },
+   "palmFit": {
+    "biasPx": 16.3,
+    "biasVec": [
+     0.4,
+     -16.3
+    ],
+    "jitterPx": 0.567,
+    "errMm": 65.4,
+    "zErrMm": -64.4,
+    "zJitterMm": 1.872
+   },
+   "palmFitRaw": {
+    "errMm": 121.7,
+    "zErrMm": -121.4
+   },
+   "wrist2dErrPx": 27.8,
+   "wristFitErrPx": 13,
+   "wristFitJitterPx": 1.033,
+   "besideErrPx": 10,
+   "besideErrMm": 48.9,
+   "frontErrPx": 34.2,
+   "frontErrMm": 71.5,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 19,
+    "jitterDeg": 1.359,
+    "planeErrDeg": 17.4,
+    "planeJitterDeg": 1.498,
+    "worldErrDeg": 19,
+    "measFacingCamDeg": 166.5
+   },
+   "roll": {
+    "errDeg": 3.5,
+    "jitterDeg": 0.187
+   },
+   "spanPx": 76.2,
+   "palmLenPx": 99.4,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": -90,
+   "frames": 8,
+   "found": 0,
+   "label": null,
+   "trueFacingCamDeg": 92.8
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": -75,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 105.9,
+   "palm2d": {
+    "biasPx": 7.3,
+    "biasVec": [
+     -6.7,
+     2.8
+    ],
+    "jitterPx": 0.932
+   },
+   "palmFit": {
+    "biasPx": 15.3,
+    "biasVec": [
+     -11.1,
+     10.5
+    ],
+    "jitterPx": 1.356,
+    "errMm": 250.1,
+    "zErrMm": 246.3,
+    "zJitterMm": 15.5
+   },
+   "palmFitRaw": {
+    "errMm": 46.7,
+    "zErrMm": 40.2
+   },
+   "wrist2dErrPx": 20.2,
+   "wristFitErrPx": 30.1,
+   "wristFitJitterPx": 3.959,
+   "besideErrPx": 43.8,
+   "besideErrMm": 317.9,
+   "frontErrPx": 51.8,
+   "frontErrMm": 279.3,
+   "tips2dErrPx": 3.4,
+   "normal": {
+    "errDeg": 92,
+    "jitterDeg": 4.419,
+    "planeErrDeg": 90.5,
+    "planeJitterDeg": 4.425,
+    "worldErrDeg": 92,
+    "measFacingCamDeg": 142.8
+   },
+   "roll": {
+    "errDeg": -5.7,
+    "jitterDeg": 1.685
+   },
+   "spanPx": 60.6,
+   "palmLenPx": 53.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": -60,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 119.1,
+   "palm2d": {
+    "biasPx": 4.6,
+    "biasVec": [
+     -4,
+     -2.4
+    ],
+    "jitterPx": 0.243
+   },
+   "palmFit": {
+    "biasPx": 8.6,
+    "biasVec": [
+     -8.6,
+     1
+    ],
+    "jitterPx": 0.54,
+    "errMm": 118.5,
+    "zErrMm": 117.7,
+    "zJitterMm": 3.926
+   },
+   "palmFitRaw": {
+    "errMm": 36.5,
+    "zErrMm": 33.8
+   },
+   "wrist2dErrPx": 9.5,
+   "wristFitErrPx": 17,
+   "wristFitJitterPx": 1.062,
+   "besideErrPx": 46.5,
+   "besideErrMm": 192.2,
+   "frontErrPx": 50.6,
+   "frontErrMm": 135.8,
+   "tips2dErrPx": 2.2,
+   "normal": {
+    "errDeg": 70.6,
+    "jitterDeg": 3.212,
+    "planeErrDeg": 71.4,
+    "planeJitterDeg": 3.461,
+    "worldErrDeg": 70.6,
+    "measFacingCamDeg": 130.8
+   },
+   "roll": {
+    "errDeg": -3.1,
+    "jitterDeg": 0.953
+   },
+   "spanPx": 63.9,
+   "palmLenPx": 68.3,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": -45,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 132.5,
+   "palm2d": {
+    "biasPx": 7.9,
+    "biasVec": [
+     -2.8,
+     -7.4
+    ],
+    "jitterPx": 0.426
+   },
+   "palmFit": {
+    "biasPx": 10.6,
+    "biasVec": [
+     -6.3,
+     -8.5
+    ],
+    "jitterPx": 0.73,
+    "errMm": 17.4,
+    "zErrMm": 14.4,
+    "zJitterMm": 11.008
+   },
+   "palmFitRaw": {
+    "errMm": 67.8,
+    "zErrMm": -67.5
+   },
+   "wrist2dErrPx": 9.6,
+   "wristFitErrPx": 3.5,
+   "wristFitJitterPx": 1.52,
+   "besideErrPx": 63.5,
+   "besideErrMm": 81.6,
+   "frontErrPx": 48.6,
+   "frontErrMm": 50.4,
+   "tips2dErrPx": 3.4,
+   "normal": {
+    "errDeg": 55.1,
+    "jitterDeg": 4.873,
+    "planeErrDeg": 56.1,
+    "planeJitterDeg": 5.119,
+    "worldErrDeg": 55.1,
+    "measFacingCamDeg": 124
+   },
+   "roll": {
+    "errDeg": -0.9,
+    "jitterDeg": 0.397
+   },
+   "spanPx": 65.1,
+   "palmLenPx": 77.8,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": -30,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 146.2,
+   "palm2d": {
+    "biasPx": 9.8,
+    "biasVec": [
+     -2.2,
+     -9.6
+    ],
+    "jitterPx": 0.565
+   },
+   "palmFit": {
+    "biasPx": 15.4,
+    "biasVec": [
+     -2.8,
+     -15.2
+    ],
+    "jitterPx": 1.602,
+    "errMm": 64.7,
+    "zErrMm": -63.5,
+    "zJitterMm": 12.937
+   },
+   "palmFitRaw": {
+    "errMm": 170.1,
+    "zErrMm": -169.8
+   },
+   "wrist2dErrPx": 14,
+   "wristFitErrPx": 5.5,
+   "wristFitJitterPx": 2.425,
+   "besideErrPx": 67.2,
+   "besideErrMm": 65.1,
+   "frontErrPx": 56,
+   "frontErrMm": 90.1,
+   "tips2dErrPx": 4.4,
+   "normal": {
+    "errDeg": 56.1,
+    "jitterDeg": 9.373,
+    "planeErrDeg": 57.7,
+    "planeJitterDeg": 8.927,
+    "worldErrDeg": 56.1,
+    "measFacingCamDeg": 119.4
+   },
+   "roll": {
+    "errDeg": -1.2,
+    "jitterDeg": 0.109
+   },
+   "spanPx": 68.1,
+   "palmLenPx": 90.7,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": -15,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 160.3,
+   "palm2d": {
+    "biasPx": 15,
+    "biasVec": [
+     -2,
+     -14.9
+    ],
+    "jitterPx": 0.39
+   },
+   "palmFit": {
+    "biasPx": 17.8,
+    "biasVec": [
+     0.8,
+     -17.8
+    ],
+    "jitterPx": 1.039,
+    "errMm": 80.9,
+    "zErrMm": -79.8,
+    "zJitterMm": 6.552
+   },
+   "palmFitRaw": {
+    "errMm": 162.4,
+    "zErrMm": -162.1
+   },
+   "wrist2dErrPx": 21.5,
+   "wristFitErrPx": 2.5,
+   "wristFitJitterPx": 1.018,
+   "besideErrPx": 68.9,
+   "besideErrMm": 67.6,
+   "frontErrPx": 64.3,
+   "frontErrMm": 113.8,
+   "tips2dErrPx": 4.5,
+   "normal": {
+    "errDeg": 58.9,
+    "jitterDeg": 3.047,
+    "planeErrDeg": 61.6,
+    "planeJitterDeg": 3.231,
+    "worldErrDeg": 58.9,
+    "measFacingCamDeg": 118.9
+   },
+   "roll": {
+    "errDeg": -0.5,
+    "jitterDeg": 0.063
+   },
+   "spanPx": 71.9,
+   "palmLenPx": 98.3,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": 0,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 174.8,
+   "palm2d": {
+    "biasPx": 19.4,
+    "biasVec": [
+     -2.7,
+     -19.2
+    ],
+    "jitterPx": 0.45
+   },
+   "palmFit": {
+    "biasPx": 17.3,
+    "biasVec": [
+     0.4,
+     -17.3
+    ],
+    "jitterPx": 0.405,
+    "errMm": 65.5,
+    "zErrMm": -64.4,
+    "zJitterMm": 1.054
+   },
+   "palmFitRaw": {
+    "errMm": 98.9,
+    "zErrMm": -98.2
+   },
+   "wrist2dErrPx": 27,
+   "wristFitErrPx": 6.7,
+   "wristFitJitterPx": 0.575,
+   "besideErrPx": 24,
+   "besideErrMm": 30.8,
+   "frontErrPx": 44.7,
+   "frontErrMm": 80.5,
+   "tips2dErrPx": 5.1,
+   "normal": {
+    "errDeg": 34.5,
+    "jitterDeg": 2.087,
+    "planeErrDeg": 34.3,
+    "planeJitterDeg": 2.277,
+    "worldErrDeg": 34.5,
+    "measFacingCamDeg": 146.1
+   },
+   "roll": {
+    "errDeg": -0.7,
+    "jitterDeg": 0.107
+   },
+   "spanPx": 76.1,
+   "palmLenPx": 102.1,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": 15,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 169.8,
+   "palm2d": {
+    "biasPx": 20.9,
+    "biasVec": [
+     -2.8,
+     -20.7
+    ],
+    "jitterPx": 0.326
+   },
+   "palmFit": {
+    "biasPx": 17.2,
+    "biasVec": [
+     -0.5,
+     -17.2
+    ],
+    "jitterPx": 0.389,
+    "errMm": 61,
+    "zErrMm": -59.8,
+    "zJitterMm": 0.744
+   },
+   "palmFitRaw": {
+    "errMm": 44.2,
+    "zErrMm": -42.2
+   },
+   "wrist2dErrPx": 26.8,
+   "wristFitErrPx": 9.5,
+   "wristFitJitterPx": 0.639,
+   "besideErrPx": 9.6,
+   "besideErrMm": 30.8,
+   "frontErrPx": 34.5,
+   "frontErrMm": 70.2,
+   "tips2dErrPx": 6.6,
+   "normal": {
+    "errDeg": 21.9,
+    "jitterDeg": 0.774,
+    "planeErrDeg": 20.7,
+    "planeJitterDeg": 0.796,
+    "worldErrDeg": 21.9,
+    "measFacingCamDeg": 152.4
+   },
+   "roll": {
+    "errDeg": -0.5,
+    "jitterDeg": 0.183
+   },
+   "spanPx": 80.4,
+   "palmLenPx": 102.1,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": 30,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 154,
+   "palm2d": {
+    "biasPx": 18.5,
+    "biasVec": [
+     -3.1,
+     -18.3
+    ],
+    "jitterPx": 0.34
+   },
+   "palmFit": {
+    "biasPx": 15.2,
+    "biasVec": [
+     2.5,
+     -15
+    ],
+    "jitterPx": 0.554,
+    "errMm": 53.1,
+    "zErrMm": -52,
+    "zJitterMm": 1.416
+   },
+   "palmFitRaw": {
+    "errMm": 50,
+    "zErrMm": -48.6
+   },
+   "wrist2dErrPx": 23.6,
+   "wristFitErrPx": 17.7,
+   "wristFitJitterPx": 0.585,
+   "besideErrPx": 10.7,
+   "besideErrMm": 29,
+   "frontErrPx": 33.2,
+   "frontErrMm": 63.1,
+   "tips2dErrPx": 7.1,
+   "normal": {
+    "errDeg": 16.2,
+    "jitterDeg": 0.801,
+    "planeErrDeg": 15,
+    "planeJitterDeg": 0.808,
+    "worldErrDeg": 16.2,
+    "measFacingCamDeg": 140.8
+   },
+   "roll": {
+    "errDeg": -1.7,
+    "jitterDeg": 0.354
+   },
+   "spanPx": 83.4,
+   "palmLenPx": 92.2,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": 45,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 137.5,
+   "palm2d": {
+    "biasPx": 10.1,
+    "biasVec": [
+     -1.8,
+     -10
+    ],
+    "jitterPx": 0.444
+   },
+   "palmFit": {
+    "biasPx": 10.4,
+    "biasVec": [
+     8.2,
+     -6.3
+    ],
+    "jitterPx": 0.641,
+    "errMm": 49.7,
+    "zErrMm": -49.1,
+    "zJitterMm": 3.14
+   },
+   "palmFitRaw": {
+    "errMm": 60.9,
+    "zErrMm": -60.2
+   },
+   "wrist2dErrPx": 13.2,
+   "wristFitErrPx": 16,
+   "wristFitJitterPx": 1.052,
+   "besideErrPx": 25,
+   "besideErrMm": 32.1,
+   "frontErrPx": 22.4,
+   "frontErrMm": 56.7,
+   "tips2dErrPx": 7.5,
+   "normal": {
+    "errDeg": 9.6,
+    "jitterDeg": 1.061,
+    "planeErrDeg": 8.7,
+    "planeJitterDeg": 1.035,
+    "worldErrDeg": 9.6,
+    "measFacingCamDeg": 128.7
+   },
+   "roll": {
+    "errDeg": -0.9,
+    "jitterDeg": 0.297
+   },
+   "spanPx": 85.8,
+   "palmLenPx": 73.4,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": 60,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 120.5,
+   "palm2d": {
+    "biasPx": 9.1,
+    "biasVec": [
+     -0.4,
+     -9
+    ],
+    "jitterPx": 0.199
+   },
+   "palmFit": {
+    "biasPx": 12.1,
+    "biasVec": [
+     12.1,
+     -1
+    ],
+    "jitterPx": 0.401,
+    "errMm": 24.9,
+    "zErrMm": -23.4,
+    "zJitterMm": 1.816
+   },
+   "palmFitRaw": {
+    "errMm": 61.3,
+    "zErrMm": -60.5
+   },
+   "wrist2dErrPx": 11.3,
+   "wristFitErrPx": 17.4,
+   "wristFitJitterPx": 0.787,
+   "besideErrPx": 41.5,
+   "besideErrMm": 30.6,
+   "frontErrPx": 7.3,
+   "frontErrMm": 26,
+   "tips2dErrPx": 7.1,
+   "normal": {
+    "errDeg": 6.7,
+    "jitterDeg": 0.851,
+    "planeErrDeg": 5.4,
+    "planeJitterDeg": 0.829,
+    "worldErrDeg": 6.7,
+    "measFacingCamDeg": 117.4
+   },
+   "roll": {
+    "errDeg": 2.3,
+    "jitterDeg": 0.215
+   },
+   "spanPx": 87.7,
+   "palmLenPx": 48.2,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": 75,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 103,
+   "palm2d": {
+    "biasPx": 0.4,
+    "biasVec": [
+     -0.4,
+     0.1
+    ],
+    "jitterPx": 3.568
+   },
+   "palmFit": {
+    "biasPx": 10.8,
+    "biasVec": [
+     6.5,
+     -8.6
+    ],
+    "jitterPx": 12.21,
+    "errMm": 77.8,
+    "zErrMm": -76.1,
+    "zJitterMm": 73
+   },
+   "palmFitRaw": {
+    "errMm": 158,
+    "zErrMm": -155.8
+   },
+   "wrist2dErrPx": 15.2,
+   "wristFitErrPx": 89.9,
+   "wristFitJitterPx": 48.56,
+   "besideErrPx": 99.6,
+   "besideErrMm": 89.2,
+   "frontErrPx": 69.3,
+   "frontErrMm": 104,
+   "tips2dErrPx": 14.1,
+   "normal": {
+    "errDeg": 76.4,
+    "jitterDeg": 33.255,
+    "planeErrDeg": 81.3,
+    "planeJitterDeg": 43.529,
+    "worldErrDeg": 76.4,
+    "measFacingCamDeg": 76.4
+   },
+   "roll": {
+    "errDeg": -23.3,
+    "jitterDeg": 82.451
+   },
+   "spanPx": 79.1,
+   "palmLenPx": 16.4,
+   "appPalmFacing": "1/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "angle": 90,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 85.4,
+   "palm2d": {
+    "biasPx": 20.1,
+    "biasVec": [
+     -1.8,
+     -20
+    ],
+    "jitterPx": 2.506
+   },
+   "palmFit": {
+    "biasPx": 26,
+    "biasVec": [
+     -4.6,
+     -25.6
+    ],
+    "jitterPx": 4.784,
+    "errMm": 120.5,
+    "zErrMm": 120.4,
+    "zJitterMm": 17.192
+   },
+   "palmFitRaw": {
+    "errMm": 123.7,
+    "zErrMm": -118.8
+   },
+   "wrist2dErrPx": 26.2,
+   "wristFitErrPx": 48.8,
+   "wristFitJitterPx": 8.769,
+   "besideErrPx": 63.2,
+   "besideErrMm": 121.5,
+   "frontErrPx": 12.1,
+   "frontErrMm": 97.4,
+   "tips2dErrPx": 5.7,
+   "normal": {
+    "errDeg": 30.6,
+    "jitterDeg": 12.896,
+    "planeErrDeg": 28.6,
+    "planeJitterDeg": 13.554,
+    "worldErrDeg": 30.6,
+    "measFacingCamDeg": 63
+   },
+   "roll": {
+    "errDeg": -6.3,
+    "jitterDeg": 4.084
+   },
+   "spanPx": 84.1,
+   "palmLenPx": 25.8,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": -90,
+   "frames": 8,
+   "found": 0,
+   "label": null,
+   "trueFacingCamDeg": 77.9
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": -75,
+   "frames": 8,
+   "found": 3,
+   "label": "right",
+   "trueFacingCamDeg": 64.8,
+   "palm2d": {
+    "biasPx": 7.6,
+    "biasVec": [
+     2.8,
+     -7
+    ],
+    "jitterPx": 1.085
+   },
+   "palmFit": {
+    "biasPx": 4.2,
+    "biasVec": [
+     -0.9,
+     -4.1
+    ],
+    "jitterPx": 1.326,
+    "errMm": 182.6,
+    "zErrMm": 182.3,
+    "zJitterMm": 14.352
+   },
+   "palmFitRaw": {
+    "errMm": 83.1,
+    "zErrMm": 82.9
+   },
+   "wrist2dErrPx": 3.1,
+   "wristFitErrPx": 15.9,
+   "wristFitJitterPx": 4.041,
+   "besideErrPx": 51.5,
+   "besideErrMm": 205.8,
+   "frontErrPx": 34.5,
+   "frontErrMm": 163.5,
+   "tips2dErrPx": 2.8,
+   "normal": {
+    "errDeg": 45.1,
+    "jitterDeg": 5.47,
+    "planeErrDeg": 45.7,
+    "planeJitterDeg": 5.785,
+    "worldErrDeg": 45.1,
+    "measFacingCamDeg": 32.8
+   },
+   "roll": {
+    "errDeg": -6.1,
+    "jitterDeg": 0.688
+   },
+   "spanPx": 52.7,
+   "palmLenPx": 47.6,
+   "appPalmFacing": "3/3",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": -60,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 51.5,
+   "palm2d": {
+    "biasPx": 13.1,
+    "biasVec": [
+     1.5,
+     -13
+    ],
+    "jitterPx": 0.393
+   },
+   "palmFit": {
+    "biasPx": 9.8,
+    "biasVec": [
+     -0.8,
+     -9.8
+    ],
+    "jitterPx": 0.705,
+    "errMm": 146,
+    "zErrMm": 145.9,
+    "zJitterMm": 2.92
+   },
+   "palmFitRaw": {
+    "errMm": 91.7,
+    "zErrMm": 91.6
+   },
+   "wrist2dErrPx": 17.3,
+   "wristFitErrPx": 11.7,
+   "wristFitJitterPx": 0.847,
+   "besideErrPx": 30.1,
+   "besideErrMm": 163.1,
+   "frontErrPx": 24.8,
+   "frontErrMm": 129.2,
+   "tips2dErrPx": 2.1,
+   "normal": {
+    "errDeg": 39,
+    "jitterDeg": 1.389,
+    "planeErrDeg": 40,
+    "planeJitterDeg": 1.487,
+    "worldErrDeg": 39,
+    "measFacingCamDeg": 15.3
+   },
+   "roll": {
+    "errDeg": -1.7,
+    "jitterDeg": 0.403
+   },
+   "spanPx": 59.4,
+   "palmLenPx": 59.2,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": -45,
+   "frames": 8,
+   "found": 8,
+   "label": "right",
+   "trueFacingCamDeg": 38,
+   "palm2d": {
+    "biasPx": 16.9,
+    "biasVec": [
+     2.5,
+     -16.7
+    ],
+    "jitterPx": 0.184
+   },
+   "palmFit": {
+    "biasPx": 13.8,
+    "biasVec": [
+     -0.8,
+     -13.8
+    ],
+    "jitterPx": 0.283,
+    "errMm": 99.3,
+    "zErrMm": 98.7,
+    "zJitterMm": 2.868
+   },
+   "palmFitRaw": {
+    "errMm": 104.2,
+    "zErrMm": 103.6
+   },
+   "wrist2dErrPx": 28.7,
+   "wristFitErrPx": 22,
+   "wristFitJitterPx": 0.426,
+   "besideErrPx": 20.6,
+   "besideErrMm": 100.2,
+   "frontErrPx": 1.9,
+   "frontErrMm": 92.2,
+   "tips2dErrPx": 3.2,
+   "normal": {
+    "errDeg": 13.7,
+    "jitterDeg": 0.939,
+    "planeErrDeg": 15.2,
+    "planeJitterDeg": 0.953,
+    "worldErrDeg": 13.7,
+    "measFacingCamDeg": 25.9
+   },
+   "roll": {
+    "errDeg": 0.5,
+    "jitterDeg": 0.179
+   },
+   "spanPx": 61.4,
+   "palmLenPx": 68.1,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": -30,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 24.1,
+   "palm2d": {
+    "biasPx": 16.9,
+    "biasVec": [
+     2.5,
+     -16.7
+    ],
+    "jitterPx": 0.177
+   },
+   "palmFit": {
+    "biasPx": 14,
+    "biasVec": [
+     -1,
+     -14
+    ],
+    "jitterPx": 0.2,
+    "errMm": 19.5,
+    "zErrMm": 15.2,
+    "zJitterMm": 1.234
+   },
+   "palmFitRaw": {
+    "errMm": 82.5,
+    "zErrMm": 81.3
+   },
+   "wrist2dErrPx": 26.4,
+   "wristFitErrPx": 18.7,
+   "wristFitJitterPx": 0.322,
+   "besideErrPx": 9.3,
+   "besideErrMm": 8.1,
+   "frontErrPx": 16.8,
+   "frontErrMm": 20.9,
+   "tips2dErrPx": 4.4,
+   "normal": {
+    "errDeg": 8.1,
+    "jitterDeg": 0.693,
+    "planeErrDeg": 8.7,
+    "planeJitterDeg": 0.68,
+    "worldErrDeg": 8.1,
+    "measFacingCamDeg": 26.7
+   },
+   "roll": {
+    "errDeg": 2.2,
+    "jitterDeg": 0.102
+   },
+   "spanPx": 66.6,
+   "palmLenPx": 85.2,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": -15,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 9.9,
+   "palm2d": {
+    "biasPx": 17.9,
+    "biasVec": [
+     3.1,
+     -17.6
+    ],
+    "jitterPx": 0.165
+   },
+   "palmFit": {
+    "biasPx": 15.4,
+    "biasVec": [
+     0.7,
+     -15.4
+    ],
+    "jitterPx": 0.191,
+    "errMm": 18,
+    "zErrMm": -12.6,
+    "zJitterMm": 1.034
+   },
+   "palmFitRaw": {
+    "errMm": 42,
+    "zErrMm": 39.5
+   },
+   "wrist2dErrPx": 28.3,
+   "wristFitErrPx": 17.3,
+   "wristFitJitterPx": 0.276,
+   "besideErrPx": 8.5,
+   "besideErrMm": 34.8,
+   "frontErrPx": 29.7,
+   "frontErrMm": 23.7,
+   "tips2dErrPx": 5,
+   "normal": {
+    "errDeg": 14.7,
+    "jitterDeg": 0.789,
+    "planeErrDeg": 14.5,
+    "planeJitterDeg": 0.752,
+    "worldErrDeg": 14.7,
+    "measFacingCamDeg": 23.7
+   },
+   "roll": {
+    "errDeg": 2.5,
+    "jitterDeg": 0.141
+   },
+   "spanPx": 71.9,
+   "palmLenPx": 93.5,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": 0,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 5.2,
+   "palm2d": {
+    "biasPx": 17.3,
+    "biasVec": [
+     3.3,
+     -17
+    ],
+    "jitterPx": 0.282
+   },
+   "palmFit": {
+    "biasPx": 14.9,
+    "biasVec": [
+     2.8,
+     -14.6
+    ],
+    "jitterPx": 0.219,
+    "errMm": 27.5,
+    "zErrMm": -25,
+    "zJitterMm": 0.424
+   },
+   "palmFitRaw": {
+    "errMm": 18.6,
+    "zErrMm": 14.1
+   },
+   "wrist2dErrPx": 26.2,
+   "wristFitErrPx": 11.6,
+   "wristFitJitterPx": 0.657,
+   "besideErrPx": 7.1,
+   "besideErrMm": 50.4,
+   "frontErrPx": 33,
+   "frontErrMm": 32,
+   "tips2dErrPx": 5.4,
+   "normal": {
+    "errDeg": 19,
+    "jitterDeg": 0.581,
+    "planeErrDeg": 18.8,
+    "planeJitterDeg": 0.557,
+    "worldErrDeg": 19,
+    "measFacingCamDeg": 18.6
+   },
+   "roll": {
+    "errDeg": 2.8,
+    "jitterDeg": 0.209
+   },
+   "spanPx": 76,
+   "palmLenPx": 98.5,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": 15,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 20.5,
+   "palm2d": {
+    "biasPx": 14.4,
+    "biasVec": [
+     2.8,
+     -14.1
+    ],
+    "jitterPx": 0.178
+   },
+   "palmFit": {
+    "biasPx": 12.2,
+    "biasVec": [
+     4.8,
+     -11.2
+    ],
+    "jitterPx": 0.163,
+    "errMm": 25.7,
+    "zErrMm": -24,
+    "zJitterMm": 0.774
+   },
+   "palmFitRaw": {
+    "errMm": 11.4,
+    "zErrMm": 6.6
+   },
+   "wrist2dErrPx": 19,
+   "wristFitErrPx": 8.7,
+   "wristFitJitterPx": 0.325,
+   "besideErrPx": 11,
+   "besideErrMm": 45.1,
+   "frontErrPx": 31.9,
+   "frontErrMm": 33.7,
+   "tips2dErrPx": 5.6,
+   "normal": {
+    "errDeg": 19,
+    "jitterDeg": 0.35,
+    "planeErrDeg": 18.7,
+    "planeJitterDeg": 0.342,
+    "worldErrDeg": 19,
+    "measFacingCamDeg": 14.4
+   },
+   "roll": {
+    "errDeg": 2.3,
+    "jitterDeg": 0.088
+   },
+   "spanPx": 79.7,
+   "palmLenPx": 99.8,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": 30,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 36.5,
+   "palm2d": {
+    "biasPx": 8.5,
+    "biasVec": [
+     1.8,
+     -8.3
+    ],
+    "jitterPx": 0.301
+   },
+   "palmFit": {
+    "biasPx": 8.5,
+    "biasVec": [
+     5.3,
+     -6.6
+    ],
+    "jitterPx": 0.25,
+    "errMm": 7,
+    "zErrMm": -3,
+    "zJitterMm": 1.061
+   },
+   "palmFitRaw": {
+    "errMm": 7.4,
+    "zErrMm": 5.8
+   },
+   "wrist2dErrPx": 8.7,
+   "wristFitErrPx": 10.9,
+   "wristFitJitterPx": 0.495,
+   "besideErrPx": 9.4,
+   "besideErrMm": 16.8,
+   "frontErrPx": 28.8,
+   "frontErrMm": 22.1,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 19.8,
+    "jitterDeg": 0.492,
+    "planeErrDeg": 20.4,
+    "planeJitterDeg": 0.463,
+    "worldErrDeg": 19.8,
+    "measFacingCamDeg": 18.3
+   },
+   "roll": {
+    "errDeg": 0.6,
+    "jitterDeg": 0.162
+   },
+   "spanPx": 82.5,
+   "palmLenPx": 93.3,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": 45,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 53.2,
+   "palm2d": {
+    "biasPx": 0.3,
+    "biasVec": [
+     0.3,
+     0.2
+    ],
+    "jitterPx": 0.392
+   },
+   "palmFit": {
+    "biasPx": 4.7,
+    "biasVec": [
+     4.4,
+     1.4
+    ],
+    "jitterPx": 0.321,
+    "errMm": 43.2,
+    "zErrMm": 42.9,
+    "zJitterMm": 0.849
+   },
+   "palmFitRaw": {
+    "errMm": 27.1,
+    "zErrMm": -26.9
+   },
+   "wrist2dErrPx": 1.6,
+   "wristFitErrPx": 26.1,
+   "wristFitJitterPx": 0.506,
+   "besideErrPx": 11.1,
+   "besideErrMm": 25.6,
+   "frontErrPx": 38.4,
+   "frontErrMm": 35.6,
+   "tips2dErrPx": 4.5,
+   "normal": {
+    "errDeg": 36.9,
+    "jitterDeg": 0.778,
+    "planeErrDeg": 38.9,
+    "planeJitterDeg": 0.816,
+    "worldErrDeg": 36.9,
+    "measFacingCamDeg": 18.5
+   },
+   "roll": {
+    "errDeg": -0.9,
+    "jitterDeg": 0.211
+   },
+   "spanPx": 84.5,
+   "palmLenPx": 70.4,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": 60,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 70.4,
+   "palm2d": {
+    "biasPx": 8.1,
+    "biasVec": [
+     -0.2,
+     8.1
+    ],
+    "jitterPx": 0.558
+   },
+   "palmFit": {
+    "biasPx": 10.3,
+    "biasVec": [
+     3.1,
+     9.8
+    ],
+    "jitterPx": 0.419,
+    "errMm": 136,
+    "zErrMm": 134.2,
+    "zJitterMm": 3.629
+   },
+   "palmFitRaw": {
+    "errMm": 132.5,
+    "zErrMm": -132.4
+   },
+   "wrist2dErrPx": 2.5,
+   "wristFitErrPx": 33.9,
+   "wristFitJitterPx": 2.179,
+   "besideErrPx": 32.6,
+   "besideErrMm": 95.2,
+   "frontErrPx": 42.9,
+   "frontErrMm": 113.7,
+   "tips2dErrPx": 3.4,
+   "normal": {
+    "errDeg": 50.8,
+    "jitterDeg": 5.543,
+    "planeErrDeg": 64,
+    "planeJitterDeg": 6.356,
+    "worldErrDeg": 50.8,
+    "measFacingCamDeg": 33.1
+   },
+   "roll": {
+    "errDeg": -6,
+    "jitterDeg": 0.598
+   },
+   "spanPx": 80.7,
+   "palmLenPx": 35.3,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": 75,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 87.9,
+   "palm2d": {
+    "biasPx": 27.2,
+    "biasVec": [
+     2.5,
+     27.1
+    ],
+    "jitterPx": 1.043
+   },
+   "palmFit": {
+    "biasPx": 31.8,
+    "biasVec": [
+     2.6,
+     31.7
+    ],
+    "jitterPx": 1.291,
+    "errMm": 38.1,
+    "zErrMm": 26.1,
+    "zJitterMm": 9.285
+   },
+   "palmFitRaw": {
+    "errMm": 117.5,
+    "zErrMm": -117.4
+   },
+   "wrist2dErrPx": 37.7,
+   "wristFitErrPx": 39.2,
+   "wristFitJitterPx": 3.565,
+   "besideErrPx": 44.8,
+   "besideErrMm": 44,
+   "frontErrPx": 28,
+   "frontErrMm": 34.1,
+   "tips2dErrPx": 5,
+   "normal": {
+    "errDeg": 9,
+    "jitterDeg": 2.148,
+    "planeErrDeg": 7.4,
+    "planeJitterDeg": 2.376,
+    "worldErrDeg": 9,
+    "measFacingCamDeg": 85.5
+   },
+   "roll": {
+    "errDeg": 3.4,
+    "jitterDeg": 0.886
+   },
+   "spanPx": 83.5,
+   "palmLenPx": 22.7,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "pitchP",
+   "angle": 90,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 105.5,
+   "palm2d": {
+    "biasPx": 4.5,
+    "biasVec": [
+     -2.6,
+     -3.8
+    ],
+    "jitterPx": 1.422
+   },
+   "palmFit": {
+    "biasPx": 11.4,
+    "biasVec": [
+     -10.8,
+     -3.7
+    ],
+    "jitterPx": 3.43,
+    "errMm": 191.4,
+    "zErrMm": -187.9,
+    "zJitterMm": 11.714
+   },
+   "palmFitRaw": {
+    "errMm": 218.3,
+    "zErrMm": -214.8
+   },
+   "wrist2dErrPx": 10,
+   "wristFitErrPx": 20.9,
+   "wristFitJitterPx": 16.366,
+   "besideErrPx": 308.2,
+   "besideErrMm": 245,
+   "frontErrPx": 209.9,
+   "frontErrMm": 228,
+   "tips2dErrPx": 2.6,
+   "normal": {
+    "errDeg": 165.8,
+    "jitterDeg": 7.347,
+    "planeErrDeg": 164.9,
+    "planeJitterDeg": 6.874,
+    "worldErrDeg": 165.8,
+    "measFacingCamDeg": 88
+   },
+   "roll": {
+    "errDeg": 14.4,
+    "jitterDeg": 2.077
+   },
+   "spanPx": 82.4,
+   "palmLenPx": 30.4,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": -90,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 9.9,
+   "palm2d": {
+    "biasPx": 19,
+    "biasVec": [
+     -18.7,
+     -3.4
+    ],
+    "jitterPx": 0.253
+   },
+   "palmFit": {
+    "biasPx": 15.6,
+    "biasVec": [
+     -15.4,
+     -2.5
+    ],
+    "jitterPx": 0.269,
+    "errMm": 40.8,
+    "zErrMm": -39.9,
+    "zJitterMm": 1.803
+   },
+   "palmFitRaw": {
+    "errMm": 18.9,
+    "zErrMm": 11.3
+   },
+   "wrist2dErrPx": 27.7,
+   "wristFitErrPx": 14.7,
+   "wristFitJitterPx": 0.546,
+   "besideErrPx": 15.7,
+   "besideErrMm": 67.8,
+   "frontErrPx": 47.5,
+   "frontErrMm": 43.2,
+   "tips2dErrPx": 4.5,
+   "normal": {
+    "errDeg": 25.7,
+    "jitterDeg": 0.788,
+    "planeErrDeg": 25.4,
+    "planeJitterDeg": 0.75,
+    "worldErrDeg": 25.7,
+    "measFacingCamDeg": 35.6
+   },
+   "roll": {
+    "errDeg": 2.4,
+    "jitterDeg": 0.102
+   },
+   "spanPx": 74.6,
+   "palmLenPx": 99.4,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": -75,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 9.2,
+   "palm2d": {
+    "biasPx": 18.1,
+    "biasVec": [
+     -16.4,
+     -7.6
+    ],
+    "jitterPx": 0.291
+   },
+   "palmFit": {
+    "biasPx": 14.8,
+    "biasVec": [
+     -13.5,
+     -6
+    ],
+    "jitterPx": 0.216,
+    "errMm": 41.7,
+    "zErrMm": -40.7,
+    "zJitterMm": 0.716
+   },
+   "palmFitRaw": {
+    "errMm": 16.4,
+    "zErrMm": 9.5
+   },
+   "wrist2dErrPx": 26.5,
+   "wristFitErrPx": 12,
+   "wristFitJitterPx": 0.375,
+   "besideErrPx": 12.9,
+   "besideErrMm": 68,
+   "frontErrPx": 45.3,
+   "frontErrMm": 44,
+   "tips2dErrPx": 4.6,
+   "normal": {
+    "errDeg": 24.5,
+    "jitterDeg": 0.548,
+    "planeErrDeg": 24.2,
+    "planeJitterDeg": 0.52,
+    "worldErrDeg": 24.5,
+    "measFacingCamDeg": 32.9
+   },
+   "roll": {
+    "errDeg": 2.2,
+    "jitterDeg": 0.165
+   },
+   "spanPx": 74.9,
+   "palmLenPx": 99.5,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": -60,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 8.3,
+   "palm2d": {
+    "biasPx": 17.1,
+    "biasVec": [
+     -13.5,
+     -10.5
+    ],
+    "jitterPx": 0.192
+   },
+   "palmFit": {
+    "biasPx": 14.3,
+    "biasVec": [
+     -11.3,
+     -8.7
+    ],
+    "jitterPx": 0.168,
+    "errMm": 40.7,
+    "zErrMm": -39.6,
+    "zJitterMm": 0.665
+   },
+   "palmFitRaw": {
+    "errMm": 16.7,
+    "zErrMm": 10.8
+   },
+   "wrist2dErrPx": 25.4,
+   "wristFitErrPx": 10,
+   "wristFitJitterPx": 0.317,
+   "besideErrPx": 9.8,
+   "besideErrMm": 66.1,
+   "frontErrPx": 42.7,
+   "frontErrMm": 43.4,
+   "tips2dErrPx": 4.9,
+   "normal": {
+    "errDeg": 23,
+    "jitterDeg": 0.66,
+    "planeErrDeg": 22.8,
+    "planeJitterDeg": 0.661,
+    "worldErrDeg": 23,
+    "measFacingCamDeg": 29.8
+   },
+   "roll": {
+    "errDeg": 2.1,
+    "jitterDeg": 0.135
+   },
+   "spanPx": 74.9,
+   "palmLenPx": 99.9,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": -45,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 7.4,
+   "palm2d": {
+    "biasPx": 16.7,
+    "biasVec": [
+     -10.3,
+     -13.2
+    ],
+    "jitterPx": 0.132
+   },
+   "palmFit": {
+    "biasPx": 13.7,
+    "biasVec": [
+     -8.4,
+     -10.9
+    ],
+    "jitterPx": 0.142,
+    "errMm": 39.3,
+    "zErrMm": -38.2,
+    "zJitterMm": 0.558
+   },
+   "palmFitRaw": {
+    "errMm": 16.1,
+    "zErrMm": 10.7
+   },
+   "wrist2dErrPx": 24.3,
+   "wristFitErrPx": 8.1,
+   "wristFitJitterPx": 0.411,
+   "besideErrPx": 7.6,
+   "besideErrMm": 65.5,
+   "frontErrPx": 40.5,
+   "frontErrMm": 42.3,
+   "tips2dErrPx": 4.9,
+   "normal": {
+    "errDeg": 22.4,
+    "jitterDeg": 0.681,
+    "planeErrDeg": 22.2,
+    "planeJitterDeg": 0.716,
+    "worldErrDeg": 22.4,
+    "measFacingCamDeg": 27.5
+   },
+   "roll": {
+    "errDeg": 2.1,
+    "jitterDeg": 0.096
+   },
+   "spanPx": 74.7,
+   "palmLenPx": 100.8,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": -30,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 6.5,
+   "palm2d": {
+    "biasPx": 16.6,
+    "biasVec": [
+     -6.3,
+     -15.4
+    ],
+    "jitterPx": 0.215
+   },
+   "palmFit": {
+    "biasPx": 13.9,
+    "biasVec": [
+     -5.1,
+     -12.9
+    ],
+    "jitterPx": 0.208,
+    "errMm": 35.4,
+    "zErrMm": -33.9,
+    "zJitterMm": 0.803
+   },
+   "palmFitRaw": {
+    "errMm": 15.8,
+    "zErrMm": 10.6
+   },
+   "wrist2dErrPx": 24.1,
+   "wristFitErrPx": 8.4,
+   "wristFitJitterPx": 0.414,
+   "besideErrPx": 5.7,
+   "besideErrMm": 61.7,
+   "frontErrPx": 37.3,
+   "frontErrMm": 38.6,
+   "tips2dErrPx": 5.2,
+   "normal": {
+    "errDeg": 21.5,
+    "jitterDeg": 0.584,
+    "planeErrDeg": 21.3,
+    "planeJitterDeg": 0.591,
+    "worldErrDeg": 21.5,
+    "measFacingCamDeg": 25.1
+   },
+   "roll": {
+    "errDeg": 2.1,
+    "jitterDeg": 0.228
+   },
+   "spanPx": 74.8,
+   "palmLenPx": 100.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": -15,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 5.7,
+   "palm2d": {
+    "biasPx": 16.8,
+    "biasVec": [
+     -1.5,
+     -16.7
+    ],
+    "jitterPx": 0.236
+   },
+   "palmFit": {
+    "biasPx": 14.3,
+    "biasVec": [
+     -1.2,
+     -14.3
+    ],
+    "jitterPx": 0.211,
+    "errMm": 30.9,
+    "zErrMm": -28.9,
+    "zJitterMm": 0.928
+   },
+   "palmFitRaw": {
+    "errMm": 16.6,
+    "zErrMm": 11.8
+   },
+   "wrist2dErrPx": 25.3,
+   "wristFitErrPx": 10,
+   "wristFitJitterPx": 0.453,
+   "besideErrPx": 6.2,
+   "besideErrMm": 56.4,
+   "frontErrPx": 35.1,
+   "frontErrMm": 34.8,
+   "tips2dErrPx": 5.4,
+   "normal": {
+    "errDeg": 20.7,
+    "jitterDeg": 0.662,
+    "planeErrDeg": 20.5,
+    "planeJitterDeg": 0.625,
+    "worldErrDeg": 20.7,
+    "measFacingCamDeg": 22.4
+   },
+   "roll": {
+    "errDeg": 2.4,
+    "jitterDeg": 0.125
+   },
+   "spanPx": 75.4,
+   "palmLenPx": 99.2,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": 0,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 5.2,
+   "palm2d": {
+    "biasPx": 17.2,
+    "biasVec": [
+     3.3,
+     -16.9
+    ],
+    "jitterPx": 0.188
+   },
+   "palmFit": {
+    "biasPx": 14.7,
+    "biasVec": [
+     2.8,
+     -14.5
+    ],
+    "jitterPx": 0.232,
+    "errMm": 27.4,
+    "zErrMm": -24.9,
+    "zJitterMm": 0.591
+   },
+   "palmFitRaw": {
+    "errMm": 19,
+    "zErrMm": 14.7
+   },
+   "wrist2dErrPx": 26,
+   "wristFitErrPx": 11.5,
+   "wristFitJitterPx": 0.297,
+   "besideErrPx": 7,
+   "besideErrMm": 49.7,
+   "frontErrPx": 32.4,
+   "frontErrMm": 31.6,
+   "tips2dErrPx": 5.4,
+   "normal": {
+    "errDeg": 18.5,
+    "jitterDeg": 0.641,
+    "planeErrDeg": 18.3,
+    "planeJitterDeg": 0.667,
+    "worldErrDeg": 18.5,
+    "measFacingCamDeg": 18.3
+   },
+   "roll": {
+    "errDeg": 2.8,
+    "jitterDeg": 0.153
+   },
+   "spanPx": 76.3,
+   "palmLenPx": 98.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": 15,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 5.1,
+   "palm2d": {
+    "biasPx": 17,
+    "biasVec": [
+     7.8,
+     -15.1
+    ],
+    "jitterPx": 0.151
+   },
+   "palmFit": {
+    "biasPx": 14.9,
+    "biasVec": [
+     6.5,
+     -13.5
+    ],
+    "jitterPx": 0.21,
+    "errMm": 25.6,
+    "zErrMm": -23,
+    "zJitterMm": 0.998
+   },
+   "palmFitRaw": {
+    "errMm": 20.4,
+    "zErrMm": 16.1
+   },
+   "wrist2dErrPx": 26,
+   "wristFitErrPx": 12.4,
+   "wristFitJitterPx": 0.395,
+   "besideErrPx": 8.6,
+   "besideErrMm": 48,
+   "frontErrPx": 33.3,
+   "frontErrMm": 30.6,
+   "tips2dErrPx": 4.9,
+   "normal": {
+    "errDeg": 19.1,
+    "jitterDeg": 0.931,
+    "planeErrDeg": 18.9,
+    "planeJitterDeg": 0.929,
+    "worldErrDeg": 19.1,
+    "measFacingCamDeg": 16.5
+   },
+   "roll": {
+    "errDeg": 3.1,
+    "jitterDeg": 0.145
+   },
+   "spanPx": 75.8,
+   "palmLenPx": 98.7,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": 30,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 5.3,
+   "palm2d": {
+    "biasPx": 17,
+    "biasVec": [
+     11.8,
+     -12.1
+    ],
+    "jitterPx": 0.228
+   },
+   "palmFit": {
+    "biasPx": 15.4,
+    "biasVec": [
+     10.5,
+     -11.3
+    ],
+    "jitterPx": 0.223,
+    "errMm": 23.6,
+    "zErrMm": -20.6,
+    "zJitterMm": 0.8
+   },
+   "palmFitRaw": {
+    "errMm": 23.1,
+    "zErrMm": 18.6
+   },
+   "wrist2dErrPx": 25.8,
+   "wristFitErrPx": 14.2,
+   "wristFitJitterPx": 0.53,
+   "besideErrPx": 11.2,
+   "besideErrMm": 46.4,
+   "frontErrPx": 34,
+   "frontErrMm": 30.6,
+   "tips2dErrPx": 4.7,
+   "normal": {
+    "errDeg": 19.2,
+    "jitterDeg": 1.1,
+    "planeErrDeg": 19.2,
+    "planeJitterDeg": 1.087,
+    "worldErrDeg": 19.2,
+    "measFacingCamDeg": 14.8
+   },
+   "roll": {
+    "errDeg": 2.9,
+    "jitterDeg": 0.153
+   },
+   "spanPx": 75.6,
+   "palmLenPx": 99.1,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": 45,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 5.9,
+   "palm2d": {
+    "biasPx": 16.7,
+    "biasVec": [
+     14.4,
+     -8.4
+    ],
+    "jitterPx": 0.25
+   },
+   "palmFit": {
+    "biasPx": 15.4,
+    "biasVec": [
+     13.2,
+     -8
+    ],
+    "jitterPx": 0.206,
+    "errMm": 20.2,
+    "zErrMm": -16.7,
+    "zJitterMm": 0.755
+   },
+   "palmFitRaw": {
+    "errMm": 31.6,
+    "zErrMm": 27.7
+   },
+   "wrist2dErrPx": 25.4,
+   "wristFitErrPx": 15.5,
+   "wristFitJitterPx": 0.309,
+   "besideErrPx": 12.7,
+   "besideErrMm": 41.9,
+   "frontErrPx": 34.9,
+   "frontErrMm": 28.7,
+   "tips2dErrPx": 4.2,
+   "normal": {
+    "errDeg": 19.3,
+    "jitterDeg": 0.823,
+    "planeErrDeg": 19.1,
+    "planeJitterDeg": 0.84,
+    "worldErrDeg": 19.3,
+    "measFacingCamDeg": 14.2
+   },
+   "roll": {
+    "errDeg": 2.5,
+    "jitterDeg": 0.098
+   },
+   "spanPx": 75.2,
+   "palmLenPx": 99.1,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": 60,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 6.7,
+   "palm2d": {
+    "biasPx": 16.6,
+    "biasVec": [
+     16.1,
+     -4.2
+    ],
+    "jitterPx": 0.18
+   },
+   "palmFit": {
+    "biasPx": 15.5,
+    "biasVec": [
+     14.9,
+     -4.3
+    ],
+    "jitterPx": 0.191,
+    "errMm": 18.9,
+    "zErrMm": -15.4,
+    "zJitterMm": 0.697
+   },
+   "palmFitRaw": {
+    "errMm": 37.3,
+    "zErrMm": 33.1
+   },
+   "wrist2dErrPx": 25,
+   "wristFitErrPx": 16.8,
+   "wristFitJitterPx": 0.329,
+   "besideErrPx": 13.9,
+   "besideErrMm": 38.8,
+   "frontErrPx": 37.7,
+   "frontErrMm": 29.5,
+   "tips2dErrPx": 3.5,
+   "normal": {
+    "errDeg": 20,
+    "jitterDeg": 0.54,
+    "planeErrDeg": 19.6,
+    "planeJitterDeg": 0.533,
+    "worldErrDeg": 20,
+    "measFacingCamDeg": 16.6
+   },
+   "roll": {
+    "errDeg": 2.2,
+    "jitterDeg": 0.181
+   },
+   "spanPx": 75,
+   "palmLenPx": 99.9,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": 75,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 7.6,
+   "palm2d": {
+    "biasPx": 16.9,
+    "biasVec": [
+     16.9,
+     0.2
+    ],
+    "jitterPx": 0.3
+   },
+   "palmFit": {
+    "biasPx": 15.9,
+    "biasVec": [
+     15.9,
+     -0.2
+    ],
+    "jitterPx": 0.293,
+    "errMm": 19.6,
+    "zErrMm": -16.6,
+    "zJitterMm": 0.792
+   },
+   "palmFitRaw": {
+    "errMm": 43.2,
+    "zErrMm": 38.3
+   },
+   "wrist2dErrPx": 25.2,
+   "wristFitErrPx": 19.1,
+   "wristFitJitterPx": 0.309,
+   "besideErrPx": 16.3,
+   "besideErrMm": 40.3,
+   "frontErrPx": 42.9,
+   "frontErrMm": 32.5,
+   "tips2dErrPx": 3,
+   "normal": {
+    "errDeg": 23.1,
+    "jitterDeg": 0.743,
+    "planeErrDeg": 22.4,
+    "planeJitterDeg": 0.741,
+    "worldErrDeg": 23.1,
+    "measFacingCamDeg": 22.4
+   },
+   "roll": {
+    "errDeg": 1.9,
+    "jitterDeg": 0.045
+   },
+   "spanPx": 75.1,
+   "palmLenPx": 100.1,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "angle": 90,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 8.5,
+   "palm2d": {
+    "biasPx": 17.7,
+    "biasVec": [
+     17,
+     4.8
+    ],
+    "jitterPx": 0.216
+   },
+   "palmFit": {
+    "biasPx": 16.4,
+    "biasVec": [
+     15.8,
+     4.2
+    ],
+    "jitterPx": 0.252,
+    "errMm": 22.3,
+    "zErrMm": -20.1,
+    "zJitterMm": 1.512
+   },
+   "palmFitRaw": {
+    "errMm": 48.2,
+    "zErrMm": 42.3
+   },
+   "wrist2dErrPx": 26.5,
+   "wristFitErrPx": 21.6,
+   "wristFitJitterPx": 0.314,
+   "besideErrPx": 18.6,
+   "besideErrMm": 43,
+   "frontErrPx": 46.8,
+   "frontErrMm": 35.1,
+   "tips2dErrPx": 2.8,
+   "normal": {
+    "errDeg": 25.2,
+    "jitterDeg": 0.554,
+    "planeErrDeg": 24.3,
+    "planeJitterDeg": 0.558,
+    "worldErrDeg": 25.2,
+    "measFacingCamDeg": 27.5
+   },
+   "roll": {
+    "errDeg": 1.6,
+    "jitterDeg": 0.066
+   },
+   "spanPx": 75.3,
+   "palmLenPx": 99.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 0,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 5.2,
+   "palm2d": {
+    "biasPx": 17.2,
+    "biasVec": [
+     3.3,
+     -16.9
+    ],
+    "jitterPx": 0.18
+   },
+   "palmFit": {
+    "biasPx": 14.8,
+    "biasVec": [
+     2.9,
+     -14.5
+    ],
+    "jitterPx": 0.18,
+    "errMm": 27.3,
+    "zErrMm": -24.8,
+    "zJitterMm": 0.648
+   },
+   "palmFitRaw": {
+    "errMm": 18.5,
+    "zErrMm": 14
+   },
+   "wrist2dErrPx": 26.1,
+   "wristFitErrPx": 11.6,
+   "wristFitJitterPx": 0.342,
+   "besideErrPx": 7.3,
+   "besideErrMm": 50.3,
+   "frontErrPx": 32.9,
+   "frontErrMm": 31.7,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 18.9,
+    "jitterDeg": 0.63,
+    "planeErrDeg": 18.7,
+    "planeJitterDeg": 0.621,
+    "worldErrDeg": 18.9,
+    "measFacingCamDeg": 18.5
+   },
+   "roll": {
+    "errDeg": 2.7,
+    "jitterDeg": 0.116
+   },
+   "spanPx": 76.1,
+   "palmLenPx": 98.5,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 10,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 12.4,
+   "palm2d": {
+    "biasPx": 15.8,
+    "biasVec": [
+     1.4,
+     -15.8
+    ],
+    "jitterPx": 0.16
+   },
+   "palmFit": {
+    "biasPx": 13.5,
+    "biasVec": [
+     0.7,
+     -13.4
+    ],
+    "jitterPx": 0.129,
+    "errMm": 35.1,
+    "zErrMm": -33.6,
+    "zJitterMm": 0.545
+   },
+   "palmFitRaw": {
+    "errMm": 13.5,
+    "zErrMm": 7.7
+   },
+   "wrist2dErrPx": 22.7,
+   "wristFitErrPx": 7.3,
+   "wristFitJitterPx": 0.236,
+   "besideErrPx": 5.5,
+   "besideErrMm": 50.4,
+   "frontErrPx": 32,
+   "frontErrMm": 37.9,
+   "tips2dErrPx": 5.4,
+   "normal": {
+    "errDeg": 14.9,
+    "jitterDeg": 0.465,
+    "planeErrDeg": 14.6,
+    "planeJitterDeg": 0.449,
+    "worldErrDeg": 14.9,
+    "measFacingCamDeg": 22.2
+   },
+   "roll": {
+    "errDeg": 2.5,
+    "jitterDeg": 0.062
+   },
+   "spanPx": 74.9,
+   "palmLenPx": 100.5,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 20,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 21.9,
+   "palm2d": {
+    "biasPx": 15.8,
+    "biasVec": [
+     -0.3,
+     -15.8
+    ],
+    "jitterPx": 0.173
+   },
+   "palmFit": {
+    "biasPx": 13.6,
+    "biasVec": [
+     -1.2,
+     -13.6
+    ],
+    "jitterPx": 0.13,
+    "errMm": 35,
+    "zErrMm": -33.5,
+    "zJitterMm": 0.602
+   },
+   "palmFitRaw": {
+    "errMm": 15.7,
+    "zErrMm": 10.8
+   },
+   "wrist2dErrPx": 21.6,
+   "wristFitErrPx": 7.3,
+   "wristFitJitterPx": 0.354,
+   "besideErrPx": 6.2,
+   "besideErrMm": 40.5,
+   "frontErrPx": 30.7,
+   "frontErrMm": 38.4,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 12,
+    "jitterDeg": 0.64,
+    "planeErrDeg": 11.6,
+    "planeJitterDeg": 0.617,
+    "worldErrDeg": 12,
+    "measFacingCamDeg": 24.9
+   },
+   "roll": {
+    "errDeg": 2.3,
+    "jitterDeg": 0.18
+   },
+   "spanPx": 72.2,
+   "palmLenPx": 101.3,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 30,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 31.7,
+   "palm2d": {
+    "biasPx": 16.3,
+    "biasVec": [
+     -1.4,
+     -16.3
+    ],
+    "jitterPx": 0.163
+   },
+   "palmFit": {
+    "biasPx": 14.5,
+    "biasVec": [
+     -2.4,
+     -14.3
+    ],
+    "jitterPx": 0.155,
+    "errMm": 31.5,
+    "zErrMm": -29.5,
+    "zJitterMm": 0.518
+   },
+   "palmFitRaw": {
+    "errMm": 24.7,
+    "zErrMm": 21.3
+   },
+   "wrist2dErrPx": 22,
+   "wristFitErrPx": 8.8,
+   "wristFitJitterPx": 0.39,
+   "besideErrPx": 10.9,
+   "besideErrMm": 29.5,
+   "frontErrPx": 30.2,
+   "frontErrMm": 37.6,
+   "tips2dErrPx": 5.6,
+   "normal": {
+    "errDeg": 12.3,
+    "jitterDeg": 0.431,
+    "planeErrDeg": 11.9,
+    "planeJitterDeg": 0.425,
+    "worldErrDeg": 12.3,
+    "measFacingCamDeg": 28.4
+   },
+   "roll": {
+    "errDeg": 2.7,
+    "jitterDeg": 0.162
+   },
+   "spanPx": 67.8,
+   "palmLenPx": 101,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 40,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 41.6,
+   "palm2d": {
+    "biasPx": 17.2,
+    "biasVec": [
+     -2.7,
+     -17
+    ],
+    "jitterPx": 0.227
+   },
+   "palmFit": {
+    "biasPx": 15.8,
+    "biasVec": [
+     -4,
+     -15.3
+    ],
+    "jitterPx": 0.17,
+    "errMm": 26,
+    "zErrMm": -23,
+    "zJitterMm": 0.872
+   },
+   "palmFitRaw": {
+    "errMm": 34.8,
+    "zErrMm": 31.9
+   },
+   "wrist2dErrPx": 23.4,
+   "wristFitErrPx": 11.3,
+   "wristFitJitterPx": 0.47,
+   "besideErrPx": 14.6,
+   "besideErrMm": 19.8,
+   "frontErrPx": 28.2,
+   "frontErrMm": 33.9,
+   "tips2dErrPx": 5.3,
+   "normal": {
+    "errDeg": 12.2,
+    "jitterDeg": 0.775,
+    "planeErrDeg": 11.7,
+    "planeJitterDeg": 0.769,
+    "worldErrDeg": 12.2,
+    "measFacingCamDeg": 34.1
+   },
+   "roll": {
+    "errDeg": 3.7,
+    "jitterDeg": 0.197
+   },
+   "spanPx": 63.2,
+   "palmLenPx": 99.6,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 50,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 51.5,
+   "palm2d": {
+    "biasPx": 17.4,
+    "biasVec": [
+     -4.8,
+     -16.7
+    ],
+    "jitterPx": 0.491
+   },
+   "palmFit": {
+    "biasPx": 17.1,
+    "biasVec": [
+     -6.8,
+     -15.7
+    ],
+    "jitterPx": 0.299,
+    "errMm": 20.4,
+    "zErrMm": -15.2,
+    "zJitterMm": 0.867
+   },
+   "palmFitRaw": {
+    "errMm": 54.8,
+    "zErrMm": 52.4
+   },
+   "wrist2dErrPx": 23.8,
+   "wristFitErrPx": 14.8,
+   "wristFitJitterPx": 0.221,
+   "besideErrPx": 15.5,
+   "besideErrMm": 12.7,
+   "frontErrPx": 25.9,
+   "frontErrMm": 28.9,
+   "tips2dErrPx": 4.8,
+   "normal": {
+    "errDeg": 13,
+    "jitterDeg": 0.508,
+    "planeErrDeg": 12.6,
+    "planeJitterDeg": 0.512,
+    "worldErrDeg": 13,
+    "measFacingCamDeg": 41.5
+   },
+   "roll": {
+    "errDeg": 4.3,
+    "jitterDeg": 0.133
+   },
+   "spanPx": 54.8,
+   "palmLenPx": 99.2,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 60,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 61.5,
+   "palm2d": {
+    "biasPx": 17.9,
+    "biasVec": [
+     -6.1,
+     -16.8
+    ],
+    "jitterPx": 0.277
+   },
+   "palmFit": {
+    "biasPx": 18.7,
+    "biasVec": [
+     -8.1,
+     -16.9
+    ],
+    "jitterPx": 0.186,
+    "errMm": 15.7,
+    "zErrMm": -4.2,
+    "zJitterMm": 1.072
+   },
+   "palmFitRaw": {
+    "errMm": 66.8,
+    "zErrMm": 64.2
+   },
+   "wrist2dErrPx": 24.3,
+   "wristFitErrPx": 18.6,
+   "wristFitJitterPx": 0.397,
+   "besideErrPx": 14.4,
+   "besideErrMm": 10.7,
+   "frontErrPx": 21.9,
+   "frontErrMm": 20.1,
+   "tips2dErrPx": 4.4,
+   "normal": {
+    "errDeg": 10.6,
+    "jitterDeg": 0.714,
+    "planeErrDeg": 10.9,
+    "planeJitterDeg": 0.698,
+    "worldErrDeg": 10.6,
+    "measFacingCamDeg": 51.8
+   },
+   "roll": {
+    "errDeg": 4.6,
+    "jitterDeg": 0.17
+   },
+   "spanPx": 45.2,
+   "palmLenPx": 98.7,
+   "appPalmFacing": "8/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 70,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 71.4,
+   "palm2d": {
+    "biasPx": 19.3,
+    "biasVec": [
+     -7,
+     -18
+    ],
+    "jitterPx": 0.308
+   },
+   "palmFit": {
+    "biasPx": 20.7,
+    "biasVec": [
+     -8.8,
+     -18.7
+    ],
+    "jitterPx": 0.287,
+    "errMm": 22.1,
+    "zErrMm": -14.9,
+    "zJitterMm": 0.936
+   },
+   "palmFitRaw": {
+    "errMm": 67.6,
+    "zErrMm": 64.7
+   },
+   "wrist2dErrPx": 23.1,
+   "wristFitErrPx": 18.8,
+   "wristFitJitterPx": 0.381,
+   "besideErrPx": 24.1,
+   "besideErrMm": 20.6,
+   "frontErrPx": 25.3,
+   "frontErrMm": 28.1,
+   "tips2dErrPx": 5.1,
+   "normal": {
+    "errDeg": 8.2,
+    "jitterDeg": 0.516,
+    "planeErrDeg": 7.9,
+    "planeJitterDeg": 0.49,
+    "worldErrDeg": 8.2,
+    "measFacingCamDeg": 64.7
+   },
+   "roll": {
+    "errDeg": 5.3,
+    "jitterDeg": 0.152
+   },
+   "spanPx": 36.2,
+   "palmLenPx": 100.9,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 80,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 81.4,
+   "palm2d": {
+    "biasPx": 17,
+    "biasVec": [
+     -6.5,
+     -15.7
+    ],
+    "jitterPx": 0.322
+   },
+   "palmFit": {
+    "biasPx": 19.3,
+    "biasVec": [
+     -8.2,
+     -17.4
+    ],
+    "jitterPx": 0.356,
+    "errMm": 21.4,
+    "zErrMm": -14.9,
+    "zJitterMm": 1.434
+   },
+   "palmFitRaw": {
+    "errMm": 64.2,
+    "zErrMm": 61.5
+   },
+   "wrist2dErrPx": 22.2,
+   "wristFitErrPx": 19.5,
+   "wristFitJitterPx": 0.286,
+   "besideErrPx": 21.8,
+   "besideErrMm": 19.1,
+   "frontErrPx": 24.9,
+   "frontErrMm": 30.2,
+   "tips2dErrPx": 5.3,
+   "normal": {
+    "errDeg": 11.7,
+    "jitterDeg": 0.435,
+    "planeErrDeg": 11.3,
+    "planeJitterDeg": 0.445,
+    "worldErrDeg": 11.7,
+    "measFacingCamDeg": 71.5
+   },
+   "roll": {
+    "errDeg": 4.2,
+    "jitterDeg": 0.095
+   },
+   "spanPx": 28.5,
+   "palmLenPx": 100,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 90,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 91.3,
+   "palm2d": {
+    "biasPx": 15.2,
+    "biasVec": [
+     -2.2,
+     -15
+    ],
+    "jitterPx": 0.349
+   },
+   "palmFit": {
+    "biasPx": 21.3,
+    "biasVec": [
+     -6.1,
+     -20.4
+    ],
+    "jitterPx": 0.275,
+    "errMm": 18.3,
+    "zErrMm": -6.8,
+    "zJitterMm": 2.085
+   },
+   "palmFitRaw": {
+    "errMm": 34.5,
+    "zErrMm": 29.8
+   },
+   "wrist2dErrPx": 23.1,
+   "wristFitErrPx": 26.5,
+   "wristFitJitterPx": 0.664,
+   "besideErrPx": 33,
+   "besideErrMm": 23.4,
+   "frontErrPx": 30.6,
+   "frontErrMm": 26.3,
+   "tips2dErrPx": 4.8,
+   "normal": {
+    "errDeg": 9.8,
+    "jitterDeg": 0.41,
+    "planeErrDeg": 9,
+    "planeJitterDeg": 0.431,
+    "worldErrDeg": 9.8,
+    "measFacingCamDeg": 86.9
+   },
+   "roll": {
+    "errDeg": 0.2,
+    "jitterDeg": 0.199
+   },
+   "spanPx": 12.4,
+   "palmLenPx": 96.4,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 100,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 101.3,
+   "palm2d": {
+    "biasPx": 14.4,
+    "biasVec": [
+     -3.6,
+     -14
+    ],
+    "jitterPx": 0.492
+   },
+   "palmFit": {
+    "biasPx": 22.9,
+    "biasVec": [
+     -8.6,
+     -21.2
+    ],
+    "jitterPx": 0.352,
+    "errMm": 19.6,
+    "zErrMm": -6.4,
+    "zJitterMm": 1.909
+   },
+   "palmFitRaw": {
+    "errMm": 42.6,
+    "zErrMm": 38.5
+   },
+   "wrist2dErrPx": 21.7,
+   "wristFitErrPx": 27.5,
+   "wristFitJitterPx": 0.744,
+   "besideErrPx": 37.5,
+   "besideErrMm": 26.4,
+   "frontErrPx": 28.8,
+   "frontErrMm": 25,
+   "tips2dErrPx": 5.5,
+   "normal": {
+    "errDeg": 6.4,
+    "jitterDeg": 0.416,
+    "planeErrDeg": 5.5,
+    "planeJitterDeg": 0.405,
+    "worldErrDeg": 6.4,
+    "measFacingCamDeg": 99.1
+   },
+   "roll": {
+    "errDeg": 0.6,
+    "jitterDeg": 0.183
+   },
+   "spanPx": 18.9,
+   "palmLenPx": 98,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 110,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 111.3,
+   "palm2d": {
+    "biasPx": 14.3,
+    "biasVec": [
+     -3.4,
+     -13.9
+    ],
+    "jitterPx": 0.777
+   },
+   "palmFit": {
+    "biasPx": 20.6,
+    "biasVec": [
+     -7,
+     -19.3
+    ],
+    "jitterPx": 0.798,
+    "errMm": 16.8,
+    "zErrMm": -1,
+    "zJitterMm": 3.312
+   },
+   "palmFitRaw": {
+    "errMm": 38.7,
+    "zErrMm": 33.8
+   },
+   "wrist2dErrPx": 20.1,
+   "wristFitErrPx": 23.5,
+   "wristFitJitterPx": 1.452,
+   "besideErrPx": 20.7,
+   "besideErrMm": 15.7,
+   "frontErrPx": 24.9,
+   "frontErrMm": 21.6,
+   "tips2dErrPx": 7.2,
+   "normal": {
+    "errDeg": 9,
+    "jitterDeg": 1.086,
+    "planeErrDeg": 6.8,
+    "planeJitterDeg": 1.128,
+    "worldErrDeg": 9,
+    "measFacingCamDeg": 118.4
+   },
+   "roll": {
+    "errDeg": 0.4,
+    "jitterDeg": 0.186
+   },
+   "spanPx": 33.9,
+   "palmLenPx": 99.8,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": false
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 120,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 121.2,
+   "palm2d": {
+    "biasPx": 12.7,
+    "biasVec": [
+     -4.2,
+     -12
+    ],
+    "jitterPx": 0.465
+   },
+   "palmFit": {
+    "biasPx": 17.8,
+    "biasVec": [
+     -6.3,
+     -16.7
+    ],
+    "jitterPx": 0.575,
+    "errMm": 15.2,
+    "zErrMm": -5.2,
+    "zJitterMm": 1.25
+   },
+   "palmFitRaw": {
+    "errMm": 45.1,
+    "zErrMm": 41.5
+   },
+   "wrist2dErrPx": 18.4,
+   "wristFitErrPx": 19.8,
+   "wristFitJitterPx": 0.918,
+   "besideErrPx": 17.4,
+   "besideErrMm": 15.6,
+   "frontErrPx": 22.1,
+   "frontErrMm": 19.2,
+   "tips2dErrPx": 7.6,
+   "normal": {
+    "errDeg": 11,
+    "jitterDeg": 1.09,
+    "planeErrDeg": 8.8,
+    "planeJitterDeg": 1.07,
+    "worldErrDeg": 11,
+    "measFacingCamDeg": 130.8
+   },
+   "roll": {
+    "errDeg": 1,
+    "jitterDeg": 0.257
+   },
+   "spanPx": 43.1,
+   "palmLenPx": 100.5,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 130,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 131.1,
+   "palm2d": {
+    "biasPx": 14.3,
+    "biasVec": [
+     -4.2,
+     -13.6
+    ],
+    "jitterPx": 0.391
+   },
+   "palmFit": {
+    "biasPx": 18.9,
+    "biasVec": [
+     -6.4,
+     -17.8
+    ],
+    "jitterPx": 0.414,
+    "errMm": 16,
+    "zErrMm": -5,
+    "zJitterMm": 1.767
+   },
+   "palmFitRaw": {
+    "errMm": 28.4,
+    "zErrMm": 22.3
+   },
+   "wrist2dErrPx": 21.4,
+   "wristFitErrPx": 23,
+   "wristFitJitterPx": 0.728,
+   "besideErrPx": 17.1,
+   "besideErrMm": 20.9,
+   "frontErrPx": 27.5,
+   "frontErrMm": 24.3,
+   "tips2dErrPx": 9.3,
+   "normal": {
+    "errDeg": 15.9,
+    "jitterDeg": 0.973,
+    "planeErrDeg": 13.7,
+    "planeJitterDeg": 0.978,
+    "worldErrDeg": 15.9,
+    "measFacingCamDeg": 143.3
+   },
+   "roll": {
+    "errDeg": -0.3,
+    "jitterDeg": 0.132
+   },
+   "spanPx": 53.6,
+   "palmLenPx": 99.4,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 140,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 141.1,
+   "palm2d": {
+    "biasPx": 15.7,
+    "biasVec": [
+     -4.2,
+     -15.1
+    ],
+    "jitterPx": 0.459
+   },
+   "palmFit": {
+    "biasPx": 19,
+    "biasVec": [
+     -5.1,
+     -18.3
+    ],
+    "jitterPx": 0.456,
+    "errMm": 23.6,
+    "zErrMm": -18.2,
+    "zJitterMm": 2.107
+   },
+   "palmFitRaw": {
+    "errMm": 17,
+    "zErrMm": 0.8
+   },
+   "wrist2dErrPx": 24.1,
+   "wristFitErrPx": 23.1,
+   "wristFitJitterPx": 0.786,
+   "besideErrPx": 13.4,
+   "besideErrMm": 12.3,
+   "frontErrPx": 33.4,
+   "frontErrMm": 31.9,
+   "tips2dErrPx": 12.3,
+   "normal": {
+    "errDeg": 19.7,
+    "jitterDeg": 0.653,
+    "planeErrDeg": 17.6,
+    "planeJitterDeg": 0.627,
+    "worldErrDeg": 19.7,
+    "measFacingCamDeg": 151.3
+   },
+   "roll": {
+    "errDeg": -0.1,
+    "jitterDeg": 0.126
+   },
+   "spanPx": 62.7,
+   "palmLenPx": 98.2,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 150,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 150.9,
+   "palm2d": {
+    "biasPx": 17.5,
+    "biasVec": [
+     -4.1,
+     -17
+    ],
+    "jitterPx": 0.32
+   },
+   "palmFit": {
+    "biasPx": 22.2,
+    "biasVec": [
+     -2.5,
+     -22
+    ],
+    "jitterPx": 0.49,
+    "errMm": 35,
+    "zErrMm": -30.7,
+    "zJitterMm": 0.789
+   },
+   "palmFitRaw": {
+    "errMm": 20,
+    "zErrMm": 9.9
+   },
+   "wrist2dErrPx": 24.1,
+   "wristFitErrPx": 17.5,
+   "wristFitJitterPx": 0.55,
+   "besideErrPx": 10.5,
+   "besideErrMm": 18.8,
+   "frontErrPx": 21.4,
+   "frontErrMm": 33.1,
+   "tips2dErrPx": 6.2,
+   "normal": {
+    "errDeg": 10.2,
+    "jitterDeg": 0.957,
+    "planeErrDeg": 8.4,
+    "planeJitterDeg": 0.891,
+    "worldErrDeg": 10.2,
+    "measFacingCamDeg": 160.5
+   },
+   "roll": {
+    "errDeg": -1,
+    "jitterDeg": 0.149
+   },
+   "spanPx": 66.4,
+   "palmLenPx": 102,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 160,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 160.7,
+   "palm2d": {
+    "biasPx": 18,
+    "biasVec": [
+     -4.5,
+     -17.4
+    ],
+    "jitterPx": 0.464
+   },
+   "palmFit": {
+    "biasPx": 21.3,
+    "biasVec": [
+     -2.5,
+     -21.1
+    ],
+    "jitterPx": 0.473,
+    "errMm": 57.1,
+    "zErrMm": -55.1,
+    "zJitterMm": 0.744
+   },
+   "palmFitRaw": {
+    "errMm": 27.2,
+    "zErrMm": -22.9
+   },
+   "wrist2dErrPx": 24.4,
+   "wristFitErrPx": 10.9,
+   "wristFitJitterPx": 0.563,
+   "besideErrPx": 10.2,
+   "besideErrMm": 41.9,
+   "frontErrPx": 18,
+   "frontErrMm": 55.3,
+   "tips2dErrPx": 5.9,
+   "normal": {
+    "errDeg": 11.8,
+    "jitterDeg": 0.677,
+    "planeErrDeg": 9.6,
+    "planeJitterDeg": 0.7,
+    "worldErrDeg": 11.8,
+    "measFacingCamDeg": 168.6
+   },
+   "roll": {
+    "errDeg": -0.7,
+    "jitterDeg": 0.139
+   },
+   "spanPx": 71.2,
+   "palmLenPx": 102.7,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 170,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 170,
+   "palm2d": {
+    "biasPx": 17.7,
+    "biasVec": [
+     -3.9,
+     -17.2
+    ],
+    "jitterPx": 0.484
+   },
+   "palmFit": {
+    "biasPx": 18.8,
+    "biasVec": [
+     -0.7,
+     -18.8
+    ],
+    "jitterPx": 0.594,
+    "errMm": 59.9,
+    "zErrMm": -58.4,
+    "zJitterMm": 0.82
+   },
+   "palmFitRaw": {
+    "errMm": 67,
+    "zErrMm": -65.8
+   },
+   "wrist2dErrPx": 25,
+   "wristFitErrPx": 7.5,
+   "wristFitJitterPx": 0.739,
+   "besideErrPx": 10.5,
+   "besideErrMm": 29.5,
+   "frontErrPx": 31.4,
+   "frontErrMm": 64.8,
+   "tips2dErrPx": 4.9,
+   "normal": {
+    "errDeg": 23,
+    "jitterDeg": 1.709,
+    "planeErrDeg": 20.9,
+    "planeJitterDeg": 1.807,
+    "worldErrDeg": 23,
+    "measFacingCamDeg": 166.2
+   },
+   "roll": {
+    "errDeg": -0.3,
+    "jitterDeg": 0.18
+   },
+   "spanPx": 74.1,
+   "palmLenPx": 102,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  },
+  {
+   "hand": "right",
+   "set": "yaw",
+   "angle": 180,
+   "frames": 8,
+   "found": 8,
+   "label": "left",
+   "trueFacingCamDeg": 174.8,
+   "palm2d": {
+    "biasPx": 19.6,
+    "biasVec": [
+     -2.6,
+     -19.4
+    ],
+    "jitterPx": 0.313
+   },
+   "palmFit": {
+    "biasPx": 17.8,
+    "biasVec": [
+     0.3,
+     -17.8
+    ],
+    "jitterPx": 0.382,
+    "errMm": 64.8,
+    "zErrMm": -63.6,
+    "zJitterMm": 0.959
+   },
+   "palmFitRaw": {
+    "errMm": 97.8,
+    "zErrMm": -97.1
+   },
+   "wrist2dErrPx": 26.9,
+   "wristFitErrPx": 6.8,
+   "wristFitJitterPx": 0.396,
+   "besideErrPx": 24.6,
+   "besideErrMm": 30.9,
+   "frontErrPx": 44.7,
+   "frontErrMm": 80.2,
+   "tips2dErrPx": 5.2,
+   "normal": {
+    "errDeg": 34.3,
+    "jitterDeg": 2.196,
+    "planeErrDeg": 34.3,
+    "planeJitterDeg": 2.438,
+    "worldErrDeg": 34.3,
+    "measFacingCamDeg": 145.9
+   },
+   "roll": {
+    "errDeg": -0.7,
+    "jitterDeg": 0.092
+   },
+   "spanPx": 76.1,
+   "palmLenPx": 102.4,
+   "appPalmFacing": "0/8",
+   "truePalmFacingUser": true
+  }
+ ],
+ "sweeps": [
+  {
+   "hand": "right",
+   "set": "yaw",
+   "frames": 61,
+   "found": 61,
+   "degPerFrame": 6,
+   "degPerSecAt30fps": 180,
+   "palm2dSpeedPxPerS": {
+    "median": 29.7,
+    "max": 101.1
+   },
+   "palm2dFiltered": {
+    "appEquiv": {
+     "lagMedianPx": 1.8,
+     "lagMaxPx": 3.3
+    },
+    "casiez": {
+     "lagMedianPx": 1.7,
+     "lagMaxPx": 3.3
+    },
+    "calm": {
+     "lagMedianPx": 2.1,
+     "lagMaxPx": 3.6
+    }
+   },
+   "palm2dErrPx": {
+    "median": 16.5,
+    "p90": 18.1,
+    "max": 19.5
+   },
+   "palmFitErrPx": {
+    "median": 19.1,
+    "p90": 21.6,
+    "max": 23.4
+   },
+   "palm2dFrameJitterPx": {
+    "median": 1,
+    "p90": 2.2
+   },
+   "palmFitFrameJitterPx": {
+    "median": 1.2,
+    "p90": 2.7
+   },
+   "zErrMm": {
+    "median": -17.4,
+    "p90abs": 52
+   },
+   "normalErrDeg": {
+    "median": 12.2,
+    "p90": 20.8,
+    "max": 29.6
+   },
+   "normalFrameJitterDeg": {
+    "median": 2.8,
+    "p90": 6.7
+   },
+   "rollErrDeg": {
+    "median": 1.3,
+    "p90": 4.4
+   },
+   "palmFitFiltered": {
+    "app": {
+     "medianPx": 19.3,
+     "p90Px": 20.2,
+     "maxPx": 20.5
+    },
+    "calm": {
+     "medianPx": 18.1,
+     "p90Px": 19.3,
+     "maxPx": 19.4
+    }
+   },
+   "palm2dWanderPx": {
+    "rmsAboutMean": 2.9,
+    "maxFromFirst": 10.6
+   },
+   "palmFitWanderPx": {
+    "rmsAboutMean": 4.1,
+    "maxFromFirst": 11.9
+   },
+   "labels": [
+    "left"
+   ]
+  },
+  {
+   "hand": "right",
+   "set": "roll",
+   "frames": 31,
+   "found": 31,
+   "degPerFrame": 6,
+   "degPerSecAt30fps": 180,
+   "palm2dSpeedPxPerS": {
+    "median": 319.3,
+    "max": 330.5
+   },
+   "palm2dFiltered": {
+    "appEquiv": {
+     "lagMedianPx": 34.9,
+     "lagMaxPx": 36.7
+    },
+    "casiez": {
+     "lagMedianPx": 12.4,
+     "lagMaxPx": 15.4
+    },
+    "calm": {
+     "lagMedianPx": 13.4,
+     "lagMaxPx": 17.7
+    }
+   },
+   "palm2dErrPx": {
+    "median": 17.6,
+    "p90": 17.9,
+    "max": 19.6
+   },
+   "palmFitErrPx": {
+    "median": 15.5,
+    "p90": 16.5,
+    "max": 16.9
+   },
+   "palm2dFrameJitterPx": {
+    "median": 1.9,
+    "p90": 2.2
+   },
+   "palmFitFrameJitterPx": {
+    "median": 1.7,
+    "p90": 2.1
+   },
+   "zErrMm": {
+    "median": -25,
+    "p90abs": 38.7
+   },
+   "normalErrDeg": {
+    "median": 21.4,
+    "p90": 24.8,
+    "max": 26.2
+   },
+   "normalFrameJitterDeg": {
+    "median": 2.2,
+    "p90": 3.3
+   },
+   "rollErrDeg": {
+    "median": 1.8,
+    "p90": 2.6
+   },
+   "palmFitFiltered": {
+    "app": {
+     "medianPx": 32.2,
+     "p90Px": 33.6,
+     "maxPx": 33.9
+    },
+    "calm": {
+     "medianPx": 47.9,
+     "p90Px": 54,
+     "maxPx": 54.9
+    }
+   },
+   "palm2dWanderPx": {
+    "rmsAboutMean": 14.2,
+    "maxFromFirst": 37.7
+   },
+   "palmFitWanderPx": {
+    "rmsAboutMean": 12.6,
+    "maxFromFirst": 32.4
+   },
+   "labels": [
+    "left"
+   ]
+  },
+  {
+   "hand": "right",
+   "set": "pitchB",
+   "frames": 31,
+   "found": 29,
+   "degPerFrame": 6,
+   "degPerSecAt30fps": 180,
+   "palm2dSpeedPxPerS": {
+    "median": 215.9,
+    "max": 545.5
+   },
+   "palm2dFiltered": {
+    "appEquiv": {
+     "lagMedianPx": 18.1,
+     "lagMaxPx": 39.5
+    },
+    "casiez": {
+     "lagMedianPx": 11.3,
+     "lagMaxPx": 16.5
+    },
+    "calm": {
+     "lagMedianPx": 12.1,
+     "lagMaxPx": 18.2
+    }
+   },
+   "palm2dErrPx": {
+    "median": 11,
+    "p90": 20.2,
+    "max": 20.7
+   },
+   "palmFitErrPx": {
+    "median": 15.7,
+    "p90": 19.5,
+    "max": 23.4
+   },
+   "palm2dFrameJitterPx": {
+    "median": 1.9,
+    "p90": 8.7
+   },
+   "palmFitFrameJitterPx": {
+    "median": 3.4,
+    "p90": 9.6
+   },
+   "zErrMm": {
+    "median": -49.1,
+    "p90abs": 202
+   },
+   "normalErrDeg": {
+    "median": 42.9,
+    "p90": 88.9,
+    "max": 134.7
+   },
+   "normalFrameJitterDeg": {
+    "median": 3.4,
+    "p90": 94.9
+   },
+   "rollErrDeg": {
+    "median": 1.3,
+    "p90": 22.7
+   },
+   "palmFitFiltered": {
+    "app": {
+     "medianPx": 23.2,
+     "p90Px": 37.8,
+     "maxPx": 39.3
+    },
+    "calm": {
+     "medianPx": 29.9,
+     "p90Px": 53.2,
+     "maxPx": 56.5
+    }
+   },
+   "palm2dWanderPx": {
+    "rmsAboutMean": 8.2,
+    "maxFromFirst": 20.8
+   },
+   "palmFitWanderPx": {
+    "rmsAboutMean": 12.5,
+    "maxFromFirst": 36.7
+   },
+   "labels": [
+    "right",
+    "left"
+   ]
+  },
+  {
+   "hand": "left",
+   "set": "yaw",
+   "frames": 61,
+   "found": 61,
+   "degPerFrame": 6,
+   "degPerSecAt30fps": 180,
+   "palm2dSpeedPxPerS": {
+    "median": 31.8,
+    "max": 131.5
+   },
+   "palm2dFiltered": {
+    "appEquiv": {
+     "lagMedianPx": 1.7,
+     "lagMaxPx": 4.2
+    },
+    "casiez": {
+     "lagMedianPx": 1.4,
+     "lagMaxPx": 3.8
+    },
+    "calm": {
+     "lagMedianPx": 1.6,
+     "lagMaxPx": 4.7
+    }
+   },
+   "palm2dErrPx": {
+    "median": 16.8,
+    "p90": 18.9,
+    "max": 20.1
+   },
+   "palmFitErrPx": {
+    "median": 17.4,
+    "p90": 21.5,
+    "max": 22.8
+   },
+   "palm2dFrameJitterPx": {
+    "median": 1.1,
+    "p90": 2.3
+   },
+   "palmFitFrameJitterPx": {
+    "median": 1.7,
+    "p90": 2.8
+   },
+   "zErrMm": {
+    "median": -25.5,
+    "p90abs": 67.3
+   },
+   "normalErrDeg": {
+    "median": 28.7,
+    "p90": 91.3,
+    "max": 157
+   },
+   "normalFrameJitterDeg": {
+    "median": 4,
+    "p90": 23.7
+   },
+   "rollErrDeg": {
+    "median": 1.8,
+    "p90": 2.7
+   },
+   "palmFitFiltered": {
+    "app": {
+     "medianPx": 17.9,
+     "p90Px": 19.9,
+     "maxPx": 20.2
+    },
+    "calm": {
+     "medianPx": 17.7,
+     "p90Px": 18.6,
+     "maxPx": 18.9
+    }
+   },
+   "palm2dWanderPx": {
+    "rmsAboutMean": 3.9,
+    "maxFromFirst": 7.3
+   },
+   "palmFitWanderPx": {
+    "rmsAboutMean": 4.9,
+    "maxFromFirst": 8.6
+   },
+   "labels": [
+    "right"
+   ]
+  },
+  {
+   "hand": "left",
+   "set": "roll",
+   "frames": 31,
+   "found": 31,
+   "degPerFrame": 6,
+   "degPerSecAt30fps": 180,
+   "palm2dSpeedPxPerS": {
+    "median": 316.4,
+    "max": 432.6
+   },
+   "palm2dFiltered": {
+    "appEquiv": {
+     "lagMedianPx": 34.7,
+     "lagMaxPx": 36.7
+    },
+    "casiez": {
+     "lagMedianPx": 12.4,
+     "lagMaxPx": 15.5
+    },
+    "calm": {
+     "lagMedianPx": 13.4,
+     "lagMaxPx": 17.7
+    }
+   },
+   "palm2dErrPx": {
+    "median": 16.1,
+    "p90": 17.6,
+    "max": 22.4
+   },
+   "palmFitErrPx": {
+    "median": 17.2,
+    "p90": 18.9,
+    "max": 26.3
+   },
+   "palm2dFrameJitterPx": {
+    "median": 1.8,
+    "p90": 2.2
+   },
+   "palmFitFrameJitterPx": {
+    "median": 1.9,
+    "p90": 2.4
+   },
+   "zErrMm": {
+    "median": -15.9,
+    "p90abs": 26.4
+   },
+   "normalErrDeg": {
+    "median": 12.5,
+    "p90": 13.9,
+    "max": 23.3
+   },
+   "normalFrameJitterDeg": {
+    "median": 1.3,
+    "p90": 2.7
+   },
+   "rollErrDeg": {
+    "median": 3.8,
+    "p90": 4.4
+   },
+   "palmFitFiltered": {
+    "app": {
+     "medianPx": 34.2,
+     "p90Px": 35.5,
+     "maxPx": 35.7
+    },
+    "calm": {
+     "medianPx": 49.8,
+     "p90Px": 55.7,
+     "maxPx": 56.2
+    }
+   },
+   "palm2dWanderPx": {
+    "rmsAboutMean": 13.3,
+    "maxFromFirst": 39.4
+   },
+   "palmFitWanderPx": {
+    "rmsAboutMean": 14.5,
+    "maxFromFirst": 43.7
+   },
+   "labels": [
+    "right"
+   ]
+  },
+  {
+   "hand": "left",
+   "set": "pitchB",
+   "frames": 31,
+   "found": 30,
+   "degPerFrame": 6,
+   "degPerSecAt30fps": 180,
+   "palm2dSpeedPxPerS": {
+    "median": 213.5,
+    "max": 618.1
+   },
+   "palm2dFiltered": {
+    "appEquiv": {
+     "lagMedianPx": 15.9,
+     "lagMaxPx": 40.4
+    },
+    "casiez": {
+     "lagMedianPx": 9.6,
+     "lagMaxPx": 17.4
+    },
+    "calm": {
+     "lagMedianPx": 10.4,
+     "lagMaxPx": 18.9
+    }
+   },
+   "palm2dErrPx": {
+    "median": 8.6,
+    "p90": 18.9,
+    "max": 27.6
+   },
+   "palmFitErrPx": {
+    "median": 12,
+    "p90": 25.9,
+    "max": 36.3
+   },
+   "palm2dFrameJitterPx": {
+    "median": 1.8,
+    "p90": 8.9
+   },
+   "palmFitFrameJitterPx": {
+    "median": 2.2,
+    "p90": 21.9
+   },
+   "zErrMm": {
+    "median": -79.7,
+    "p90abs": 171.2
+   },
+   "normalErrDeg": {
+    "median": 35.4,
+    "p90": 128.2,
+    "max": 135.6
+   },
+   "normalFrameJitterDeg": {
+    "median": 8.5,
+    "p90": 109.6
+   },
+   "rollErrDeg": {
+    "median": 3.3,
+    "p90": 14.1
+   },
+   "palmFitFiltered": {
+    "app": {
+     "medianPx": 25.2,
+     "p90Px": 37.7,
+     "maxPx": 48.1
+    },
+    "calm": {
+     "medianPx": 32.4,
+     "p90Px": 49.5,
+     "maxPx": 62.9
+    }
+   },
+   "palm2dWanderPx": {
+    "rmsAboutMean": 8.3,
+    "maxFromFirst": 29.2
+   },
+   "palmFitWanderPx": {
+    "rmsAboutMean": 13.3,
+    "maxFromFirst": 56.8
+   },
+   "labels": [
+    "right",
+    "left"
+   ]
+  }
+ ]
+}

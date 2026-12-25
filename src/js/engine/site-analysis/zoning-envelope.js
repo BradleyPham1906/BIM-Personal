@@ -16,6 +16,7 @@ import {
   bimClbTable, bimClbTicks, bimClbTip
 } from './climate-board.js';
 import { bimSaRefresh, refreshProps } from './panel.js';
+import { bimBldLevels } from '../bim/bim-model.js';
 import { bimDataFeats, bimDataList } from '../map/data-layers.js';
 import { bimDataModel } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
@@ -24,6 +25,7 @@ import { saveSoon } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimUsageMeasure, bimUsageSummary, bimUsageTarget } from '../bim/usages-live-areas.js';
 import { bimBrdRec, bimFigCapKpis } from '../sheets/board-figures.js';
+import { bimDvMine, bimDvRest } from '../sheets/design-views.js';
 import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js';
 
   /* ================= __acad3dV160: Site analysis SA3, regulation: zoning, the envelope, the yield =================
@@ -334,12 +336,14 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
     return false;
   }
   /* the design against it: GFA (usages), height, ground coverage, every element outside the envelope */
-  function bimZnProposed(C){
-    var out=[],hmax=null,i,j,o,m,q,v,s=bimUsageSummary(null),gfa=s.total.GFA>0?s.total.GFA:null,cov=null,base=[],y0=C.legs.y0;
+  function bimZnProposed(C){return bimZnDesign(C.legs.y0,function(p,y){return bimZnAllows(C,p,y);});}
+  /* __acad3dV367: the same with no zoning, for the boards: y0, the ground; allows, when there is an envelope */
+  function bimZnDesign(y0,allows){
+    var out=[],hmax=null,i,j,o,m,q,v,s=bimUsageSummary(null),gfa=s.total.GFA>0?s.total.GFA+bimDvRest():null,cov=null,base=[];   /* __acad3dV370: a mass with no usage counts beside those with one */
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
       if(o.context||o.envelope)continue;
-      var ut=o.usage?bimUsageTarget(o):'';
+      var ut=o.usage||(gfa!==null&&bimDvMine(o)&&bimUsageTarget(o)==='mass')?bimUsageTarget(o):'';
       if(!((o.t==='solid'&&o.bim&&BIM_SETBACK_TYPES[o.bim.type])||ut==='mass'||ut==='floor'))continue;
       m=meshOf(o);if(!m||!m.v||!m.v.length)continue;
       q=bimObjOffset(o);var bad=false,lo=Infinity;
@@ -347,11 +351,12 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
         v=m.v[j];var p=[v[0]+q[0],v[2]+q[2]],y=v[1]+q[1]-y0;
         if(hmax===null||y>hmax)hmax=y;
         if(y<lo)lo=y;
-        if(!bad&&!bimZnAllows(C,p,y))bad=true;
+        if(!bad&&allows&&!allows(p,y))bad=true;
       }
       if(bad)out.push({id:o.id,name:o.name});
       if((ut==='mass'||ut==='floor')&&lo>-0.5)base.push({a:bimUsageMeasure(o).footprint,y:lo});   /* a basement covers no ground */
     }
+    var bl=(bimBldLevels()||[]).filter(function(l){return l.gross>0&&l.elev-y0>-0.5;})[0];if(bl)base.push({a:bl.gross,y:bl.elev-y0});   /* __acad3dV364: the building's lowest level on or above the lot */
     /* coverage: the footprints of the usages that stand on the lowest ground, at or above the lot */
     if(base.length){
       var yl=Infinity;base.forEach(function(b){if(b.y<yl)yl=b.y;});
@@ -503,7 +508,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
      Names as published: NYC MapPLUTO (ZoneDist1, ResidFAR, CommFAR, FacilFAR), NSW's planning
      layers (an FSR, a building height), and the usual zone, FAR and height names elsewhere. */
   var BIM_ZN_ATTR={
-    district:/^(zone|zoning|zonedist1?|zone_?dist(rict)?|zone_?code|zoning_?code|zoning_?district|district|zone_?class|zoneclass|zone_?type|zone_?name)$/i,
+    district:/^(zone|zoning|zonedist1?|zone_?dist(rict)?|zone_?code|zoning_?code|zoning_?district|district|zone_?class|zoneclass|zone_?type|zone_?name|long_?code)$/i,
     far:/^(fsr|far|floor_?space_?ratio|floor_?area_?ratio|max_?far|max_?fsr|far_?max|fsr_?max|residfar|commfar|facilfar)$/i,
     height:/^(max_?b_?h|hob|height|max_?height|height_?max|max_?hgt|height_?lim(it)?|max_?bldg_?h(eigh)?t?|bldg_?ht_?max|height_?ft|max_?height_?ft|height_?m)$/i};
   function bimZnNum(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(x)&&x>0?x:null;}
@@ -999,6 +1004,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
 
 export {
   A3D_ZN, BIM_ZN_ATTR, bimZn, bimZnAllows, bimZnArea2, bimZnAuto, bimZnBoardHtml, bimZnBuild, bimZnCalc,
-  bimZnConvex, bimZnEnvelopeObj, bimZnFoundText, bimZnFromLayer, bimZnInset, bimZnLegs, bimZnNum, bimZnPlate,
-  bimZnProperty, bimZnRemoveEnvelope, bimZnRules, bimZnSaHtml, bimZnSet, bimZnStepAdd, bimZnStepDel
+  bimZnConvex, bimZnDesign, bimZnEdit, bimZnEnvelopeObj, bimZnFoundText, bimZnFromLayer, bimZnHas, bimZnInset,
+  bimZnLegs, bimZnNum, bimZnPlate, bimZnProperty, bimZnRemoveEnvelope, bimZnRules, bimZnSaHtml, bimZnSet,
+  bimZnStepAdd, bimZnStepDel
 };

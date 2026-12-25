@@ -8,6 +8,16 @@ order: 1
 
 - **Tabs along the top.** Start, then one tab per open project. **+** starts a new project, and
   each project keeps its own undo history.
+- **The path,** at the right of the project tabs: Site, Mass, Building, Analyze, Present. Each step is done, next, out of date
+  or not started. Press one for what it needs and the button that does it; nothing runs until you press that. Beside it are the
+  design's numbers: floor area, FAR, homes, height, coverage and storeys, in orange over a zoning limit. On a phone it is one
+  button that opens the five steps and the numbers. Site starts with an address: see [Site](site.html), A lot from an address.
+- **What do you do?** On your first visit the row above the drawing asks: architect, structural, civil, geotechnical or MEP
+  engineer, surveyor, on site, or manager. An answer opens that workspace and gives **Home** a row of buttons to start with, such
+  as Column, Beam and Footing; each works in an empty project. **Not now**, or the first thing you draw, sends the question
+  away for good. **Change**, on Home, picks another. Nothing is hidden: every tab is still under **All tools**. The choice is
+  kept in this browser, not in the project.
+- **Design options.** The name before the numbers (Option A) opens the options. See [Sheets and files](sheets-files.html).
 - **The ribbon.** Tools grouped by discipline:
   - Architecture, Structure, Massing & Site, Drafting;
   - Modify, View, Insert, Manage.
@@ -51,13 +61,25 @@ order: 1
 
   The width is remembered. On a phone, or a tablet held upright, the panel is a drawer of its own
   width.
+- **The project's unit.** The ruler at the foot of the rail (under **More** on a phone) sets it: metres, centimetres,
+  millimetres, feet, or feet and inches. A new project starts in feet and inches when your browser is set to US English, in
+  metres otherwise; a project made before this stays as it was.
+  - Type a length as you write it: `12'-6 1/2"`, `12' 6`, `12.5 ft`, `3.2 m`, `850 mm`. A unit you type wins over the
+    project's. In feet and inches a bare number is inches; the length it will be is shown under the field as you type.
+  - Lot lines are in decimal feet, areas in square feet and acres.
+  - BIM, Civil, Model, Takeoff and Markup open in the same unit, and BIM changes with it while open. Close and open the
+    others again. Parts and Detail keep their own.
+  - Volumes, ground elevations, text heights and the analysis boards stay metric, and say so.
 - **On a phone or a tablet.** The drawing gets the screen:
-  - **A phone held upright:** the rail is a bar of tabs along the bottom (Layers, Present,
-    Browser, Assets, Analyze). A tab opens its panel as a drawer over the drawing; tap the same
+  - **A phone held upright:** the rail is a bar of tabs along the bottom: Layers, Present,
+    Browser, Assets, Analyze, then BIM, Civil, CAD, Parts, Takeoff, Markup, Model and Detail.
+    Slide the bar sideways for the ones past the edge. BIM to Detail open their app over the
+    whole drawing; tap the same tab again for its panel. Any other tab opens its panel as a drawer over the drawing; tap the same
     tab, tap beside the drawer or press **Esc** to close it. **More** holds the rail's tools: zoom,
     appearance, snaps, units, save image, shortcuts.
   - **A tablet held upright, or a phone on its side:** the rail stays down the left, and the panel
-    opens as the same drawer, from a rail tab or the panel button.
+    opens as the same drawer, from a rail tab or the panel button. On a short screen the rail
+    slides up and down.
   - **A tablet on its side, or a computer:** the panel sits beside the drawing, as before.
   - The panel starts closed on a phone or an upright tablet, and the layout follows the screen as
     it turns.
@@ -81,12 +103,35 @@ order: 1
   at that moment: the model, the drawing over it, and the analyses as they stand if they are playing
   or paused.
 
+## On site
+
+**Field report** (Find a tool: punch list, daily log or site photo; the **On site** role; or **Workflow**, On site) keeps what people
+on site write down. On a phone it is a whole page. Everything but the weather works with no network.
+
+- **Punch item** opens an item ready to type in. **Take a photo** opens the camera. **Place it on the plan** waits for a tap on the
+  model, or on the current level where there is no model yet.
+- **Photo** takes the picture first and makes an item of it.
+- **The list** has what is open, late ones first, and what is done. **Close** closes an item; Undo opens it again. Open items due within a
+  week are also under **Coming up** on Home, and those with a date are in Workflow's calendar.
+- **Daily report** opens today's, one for each person and day: crews, equipment, work done, deliveries, visitors, inspections, delays,
+  safety, photos and a signature. At its top the day is added up: opened, closed, still open and late.
+- **Fill in the weather** asks [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) for the site's day, so the site needs its address
+  first. It sends the place, to about a kilometre, and the date. These are a weather model's hours, not a gauge's: check them against what you saw.
+  What you typed stays.
+- **Print** puts a day on A4 or Letter. **Save the list (CSV)** gives every item with who, by when and where. Both are in the report binder.
+- **Send and receive** passes the report to teammates as a BCF file. The photos are in the project file too, about 1 MB each.
+
 ## Finding a command
 
 Every command and every ribbon tool is in one search:
 - Press **Ctrl K**, or just start typing on the drawing, as on AutoCAD's command line.
 - Type a name (`WALL`), an alias (`WA`), or what you want ("door", "flood zone").
 - **Enter** runs the highlighted command. **F1** opens its help page.
+- Use the word you use at work: *duct*, *storm drain*, *rebar*, *punch list*, *gantt*. The tools it leads to
+  come first. When no tool works a thing out, such as a heat load, it says so and names the nearest.
+- A tool of the BIM mode starts from here too, in a project with no building yet: an empty one is started for it.
+- When nothing is found, **Tell us the word** opens a report page with the word filled in. Nothing is sent
+  until you press there.
 - Type **?** to search the keyboard shortcuts instead.
 
 `SHORTCUTS` opens the tools and shortcuts panel: every tool by group, every key, and a pin on each

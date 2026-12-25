@@ -11,7 +11,7 @@ import { A3D_PLY, bimLyBuild, bimLyDraw, bimLyHtml, bimLyWire } from './program-
 import { bimEsc } from '../layers/layer-manager.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimDesignHtml, bimDesignWire } from '../commands/design-tools.js';
-import { bimMgWire } from '../commands/model-graph.js';
+import { bimMgWire } from '../commands/graph-editor.js';
 import { bimAdMethod } from './adaptive-plan.js';
 import { bimAdMethods, bimAdScore, bimAdWire } from './adaptive-panel.js';
 import { bimDsHtml, bimDsWire } from '../site-tools/design-site.js';

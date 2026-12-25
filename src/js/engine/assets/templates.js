@@ -2,6 +2,7 @@ import { A3D, A3D_DOCS, A3D_DOC_PREFIX, A3D_DOC_RT, A3D_JOURNAL_PREFIX, el } fro
 import { a3dToast } from '../core/app-util.js';
 import { bimEndSketch } from '../drawing/command-ending.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnFresh } from '../properties/units-project.js';
 import { bimProjectRecord, save3d, saveT, setSaveT } from '../core/objects-save.js';
 import { A3D_STORE, bimIdbDel, bimIdbGet, bimIdbPut } from '../core/idb-store.js';
 import {
@@ -78,6 +79,7 @@ import { closeDlg } from '../ui/touch-input.js';
   function bimTemplateStart(entry,rec){
     if(!rec.titleBlock||typeof rec.titleBlock!=='object')rec.titleBlock={project:'',client:'',drawnBy:'',checkedBy:''};
     rec.titleBlock.project=bimNextProjectName();
+    if(!rec.units)rec.units=bimUnFresh();   /* __acad3dV374c: a template that names no unit */
     var id=bimDocsAdd(rec,'create');
     if(id)a3dToast('New project '+rec.titleBlock.project+' from the template "'+entry.name+'"');
     return id;

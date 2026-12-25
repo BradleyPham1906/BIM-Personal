@@ -9,6 +9,7 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_PROP_GROUPS_OPEN, bimDispNum } from '../properties/palette.js';
 import { bimSurveyCheckCommand } from '../properties/context-lod-data.js';
 import { A3D_SIM, BIM_SIM_RAMP, bimRainTerrain, bimSimStale, bimSolarTargets } from './simulation.js';
+import { bimAnalyzeDesign, bimDesignCard } from './design-study.js';
 import {
   bimRainCommand, bimResHolds, bimResLayers, bimResultLayerAdd, bimSimClear, bimSolarCommand,
   bimSunHoursCommand
@@ -33,7 +34,7 @@ import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimToggleSun } from '../site/shadows.js';
 import { bimAnzAreasHtml } from '../structure/analysis-properties.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { bimDesignOpen } from '../commands/design-tools.js';
+import { bimDesignPanelOpen } from '../commands/design-tools.js';
 
   /* ================= __acad3dV141: Properties' tabs, with nothing selected =================
      The model's groups, sorted into tabs. Every tab's groups are in the page and the others
@@ -57,7 +58,7 @@ import { bimDesignOpen } from '../commands/design-tools.js';
   /* the tab a model group is on; null for a group that is not tabbed */
   function bimPropTabOf(name){
     name=String(name||'');
-    if(name==='Identity Data'||name==='Usages'||name==='Statistics'||name==='History')return 'project';   /* __acad3dV146: History; __acad3dV166b: Usages */
+    if(name==='Identity Data'||name==='Usages'||name==='Building'||name==='Statistics'||name==='History')return 'project';   /* __acad3dV146: History; __acad3dV166b: Usages */
     if(name==='Location'||name==='Map'||name==='Site Context'||name==='Data Layers'||name==='Standards')return 'site';   /* __acad3dV167: Standards */
     if(name==='View')return 'view';
     return null;
@@ -108,7 +109,7 @@ import { bimDesignOpen } from '../commands/design-tools.js';
   /* __acad3dV148: a row, not a card. __acad3dV171c: a row of the list, its name and its state; what it says,
      its settings and its buttons on the right when it is picked */
   /* __acad3dV162: an analysis sits in the category it answers; what reads the model itself is Model */
-  var BIM_ANZ_GROUP_OF={survey:'landform',terrain:'landform',grading:'landform',rain:'water',sun:'climate',sunhours:'climate',solar:'climate',
+  var BIM_ANZ_GROUP_OF={survey:'landform',terrain:'landform',grading:'landform',rain:'water',sun:'climate',design:'climate',sunhours:'climate',solar:'climate',
     dgframe:'location',dgsun:'climate',dgshadow:'climate',dgwind:'climate',dgviews:'people',dgnoise:'risk'};   /* __acad3dV164: the analyses in the model */
   /* __acad3dV165: land and water */
   BIM_ANZ_GROUP_OF.dgcontours='landform';BIM_ANZ_GROUP_OF.dgslope='landform';BIM_ANZ_GROUP_OF.dgaspect='landform';
@@ -191,6 +192,7 @@ import { bimDesignOpen } from '../commands/design-tools.js';
     /* __acad3dV143: the simulations */
     var miss=bimSunNow().missing,ms=miss?'Set the site '+miss.join(', ')+' first (Site: Location)':'',sh=A3D_SIM.sun,so=A3D_SIM.solar,ra=A3D_SIM.rain;
     var nSol=bimSolarTargets(null).length,ter=bimRainTerrain(null);
+    C.push(bimDesignCard());   /* __acad3dV366 */
     C.push({id:'sunhours',sim:true,title:'Sun hours',state:sh?(bimSimStale(sh)?'stale':'on'):'off',
       status:ms||(sh?'Ground in direct sun on '+sh.date+': '+bimDispNum(sh.min,1)+' to '+bimDispNum(sh.max,1)+' h of '+bimDispNum(sh.day,1)+' h; '+Math.round(sh.sixPlus*100)+'% has 6 h or more'+(bimSimStale(sh)?' (the model or the date has changed since)':''):
         'Hours of direct sun on the ground through the site\'s date, every 15 minutes'),
@@ -284,10 +286,11 @@ import { bimDesignOpen } from '../commands/design-tools.js';
     else if(k.indexOf('terrain:')===0)bimTerrainViewCommand(k==='terrain:off'?'':k.slice(8));
     else if(k==='lod:run')bimLodCheck();
     else if(k==='lod:cityjson')bimCityJsonExport();
+    else if(k==='design:run'){bimAnalyzeDesign();bimAnalyzeRefresh();return true;}   /* __acad3dV366 */
     else if(k==='sunhours:run')bimSunHoursCommand();   /* __acad3dV143 */
     else if(k==='solar:run'){bimSolarCommand();bimAnalyzeRefresh();return true;}
     else if(k==='solar:colour'){bimLensSet('prop','Solar on roof (kWh/m2 a year)');}
-    else if(k==='rain:design')bimDesignOpen('site');
+    else if(k==='rain:design')bimDesignPanelOpen('site');
     else if(k==='rain:run')bimRainCommand(null);
     else if(k.indexOf('sim:clear:')===0)bimSimClear(k.slice(10));
     else if(k.indexOf('layer:')===0)bimResultLayerAdd(k.slice(6));   /* __acad3dV148 */

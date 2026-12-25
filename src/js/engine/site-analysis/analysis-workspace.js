@@ -9,6 +9,8 @@ import { A3D_PLOT, bimLayerById, bimLayerEff } from '../layers/layer-rules.js';
 import { bimLayerChanged } from '../layers/select-change.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
+import { bimUnFeet } from '../properties/units-project.js';
+import { bimDesignBoxHtml } from '../analysis/design-study.js';
 import {
   A3D_ANZ, BIM_ANZ_GROUP_OF, BIM_ANZ_MODEL, bimAnalyzeRefresh, bimAnzAct, bimAnzBtn, bimAnzCards,
   bimAnzCountText, bimAnzLayerAct, bimAnzStateText
@@ -361,7 +363,7 @@ import { saveSoon } from '../core/objects-save.js';
     h='<div class="a3d-anz a3d-awl" data-awlist="1">'+
       '<div class="a3d-awl-hd"><span class="a3d-awl-ttl">Analyze</span><span class="a3d-anzcount">'+bimEsc(bimAnzCountText(C))+'</span></div>'+
       '<input type="search" class="a3d-anzsearch" data-anzsearch="1" placeholder="Search analyses and findings" aria-label="Search Analyze" autocomplete="off" value="'+bimEsc(A3D_ANZ.q||'')+'">'+
-      bimAwSiteHtml()+
+      bimAwSiteHtml()+bimDesignBoxHtml()+   /* __acad3dV366 */
       '<button type="button" class="a3d-awl-row a3d-awl-ov'+(!pk&&!f?' pick':'')+'" data-anzact="aw:focus:" aria-pressed="'+(!pk&&!f)+'"><span class="a3d-awl-nm">Overview</span><span class="a3d-awl-st">The site and what was found</span></button>';
     BIM_SA_CATS.forEach(function(c,i){
       var T=C.filter(function(x){return x.group===c.id;}),k=bimAwCatCounts(c.id),p=!!(pk&&pk.k==='cat'&&pk.id===c.id);
@@ -389,7 +391,7 @@ import { saveSoon } from '../core/objects-save.js';
   function bimAwBtn(act,label,pri,off){return '<button type="button" class="a3d-anzbtn'+(pri?' pri':'')+'" data-awact="'+bimEsc(act)+'"'+(off?' disabled title="'+bimEsc(off)+'"':'')+'>'+bimEsc(label)+'</button>';}
   function bimAwHd(sw,no,ttl,sub){
     return '<div class="a3d-awp-hd">'+(no?'<span class="a3d-awp-no" aria-hidden="true">'+no+'</span>':(sw?'<i class="a3d-awp-sw" style="background:'+bimEsc(sw)+'" aria-hidden="true"></i>':''))+
-      '<div><div class="a3d-awp-ttl">'+bimEsc(ttl)+'</div><div class="a3d-awp-sub">'+bimEsc(sub)+'</div></div></div>';
+      '<div><div class="a3d-awp-ttl">'+bimEsc(ttl)+'</div><div class="a3d-awp-sub">'+bimEsc(sub)+(bimUnFeet()?' \u00b7 metric':'')+'</div></div></div>';   /* __acad3dV374c: D5, the boards stay metric and say so */
   }
   /* the category an analysis answers, a link to it */
   function bimAwInHtml(cardId){

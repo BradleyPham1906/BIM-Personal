@@ -14,7 +14,6 @@ import { bimPgOpen } from '../bim/program-panel.js';
 import {
   startAngularDimTool, startDimTool, startLeaderTool, startRadialDimTool, startTextTool
 } from '../annotation/dimensions.js';
-import { bimExportPDF, bimExportPNG } from '../annotation/annotation-pick.js';
 import { bimFileOpen, bimFileSave } from '../io/file-save.js';
 import { bimExportDXF } from '../io/export-mappings.js';
 import { bimExportSVG } from '../layers/plot-by-layers.js';
@@ -27,6 +26,7 @@ import { bimDataCommand } from '../properties/context-lod-data.js';
 import { bimGcOpen } from '../analysis/gpu-compute.js';
 import { bimFfOpen } from '../analysis/form-panel.js';
 import { bimWindOpen } from '../analysis/wind-panel.js';
+import { bimMbCommand } from '../site-tools/mass-building-run.js';
 import { bimExportDWG } from '../io/dwg-io.js';
 import { bimIfcExport } from '../bim/bimcraft-app.js';
 import { bimXsetAsk } from '../io/export-set.js';
@@ -53,12 +53,14 @@ import {
 import { fitScene } from './tool-palette.js';
 import { bimExitSection, bimFlipSection, startSectionTool } from '../views/section-tool.js';
 import { bimFldOpen } from '../site/field-panel.js';
+import { frPanelOpen } from '../field/fr-panel.js';
 import { bimDrnOpen } from '../site/drone-panel.js';
 import { openSaveAsFamilyDlg } from '../assets/scale-assets.js';
 import { bimActivateView, bimSaveCurrentView } from '../views/saved-views.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { bimOpenNewSheetDlg, bimOpenTitleBlockDlg } from '../sheets/viewports.js';
+import { bimExportPDF, bimExportPNG } from '../sheets/plan-print.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { openDlg, ric } from './touch-input.js';
 import { doBool } from '../bim/csg-booleans.js';
@@ -232,6 +234,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:bubbles'){bimPgOpen();return;}                    /* __acad3dV234 */                     /* __acad3dV221 */
     if(act==='bim:formfind'){bimFfOpen();return;}                     /* __acad3dV246 */
     if(act==='bim:field'){bimFldOpen();return;}   /* __acad3dV224 */
+    if(act==='bim:fieldreport'){frPanelOpen();return;}   /* __acad3dV363 */
     if(act==='bim:facade'){bimFacOpen();return;}   /* __acad3dV192 */
     if(act==='bim:drone'){bimDrnOpen();return;}                        /* __acad3dV227 */
     if(act==='bim:water'){bimWtrOpen();return;}                        /* __acad3dV220 */
@@ -241,6 +244,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:apps'){bimFlwOpen('apps');return;}
     if(act==='bim:proforma'){bimPfmOpen();return;}                      /* __acad3dV214 */               /* __acad3dV193 */                  /* __acad3dV182 */
     if(act==='bim:usage'){bimUsageCommand();return;}                    /* __acad3dV131 */
+    if(act==='bim:makebuilding'){bimMbCommand();return;}                /* __acad3dV365 */
     if(act==='bim:usages'){bimUsageLibraryCommand();return;}
     if(act==='bim:map'){bimMapCommand();return;}                         /* __acad3dV132 */
     if(act==='bim:findaddress'){openFindAddressDlg();return;}

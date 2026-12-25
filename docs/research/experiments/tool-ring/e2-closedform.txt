@@ -1,0 +1,38 @@
+N  track  human  sigma_theta  closed%  E2cross%  diff
+ 6 E1     low     6.20    0.00    0.00  -0.00
+ 6 E1     mid     9.14    0.10    0.10   0.00
+ 6 E1     high   12.10    1.32    1.26  -0.06
+ 6 webcam low     6.90    0.00    0.00  -0.00
+ 6 webcam mid     9.63    0.18    0.18  -0.00
+ 6 webcam high   12.48    1.62    1.50  -0.11
+ 6 poor   low     8.23    0.03    0.03   0.00
+ 6 poor   mid    10.62    0.47    0.45  -0.02
+ 6 poor   high   13.26    2.37    2.51   0.15
+ 8 E1     low     6.20    0.03    0.01  -0.01
+ 8 E1     mid     9.14    1.38    1.33  -0.04
+ 8 E1     high   12.10    6.30    6.42   0.11
+ 8 webcam low     6.90    0.11    0.10  -0.01
+ 8 webcam mid     9.63    1.94    2.15   0.20
+ 8 webcam high   12.48    7.13    7.11  -0.03
+ 8 poor   low     8.23    0.63    0.52  -0.11
+ 8 poor   mid    10.62    3.41    3.41  -0.00
+ 8 poor   high   13.26    8.97    8.79  -0.18
+10 E1     low     6.20    0.37    0.31  -0.06
+10 E1     mid     9.14    4.88    4.83  -0.05
+10 E1     high   12.10   13.69   13.96   0.27
+10 webcam low     6.90    0.91    0.92   0.01
+10 webcam mid     9.63    6.15    5.97  -0.17
+10 webcam high   12.48   14.91   15.10   0.19
+10 poor   low     8.23    2.88    2.72  -0.16
+10 poor   mid    10.62    9.01    8.70  -0.31
+10 poor   high   13.26   17.46   16.94  -0.52
+12 E1     low     6.20    1.56    1.65   0.09
+12 E1     mid     9.14   10.06    9.88  -0.19
+12 E1     high   12.10   21.52   21.52  -0.00
+12 webcam low     6.90    2.98    2.67  -0.31
+12 webcam mid     9.63   11.91   11.68  -0.23
+12 webcam high   12.48   22.92   22.67  -0.25
+12 poor   low     8.23    6.85    6.65  -0.19
+12 poor   mid    10.62   15.78   15.07  -0.71
+12 poor   high   13.26   25.79   25.41  -0.39
+largest difference, points: -0.71 | calm filter residual factor 0.223

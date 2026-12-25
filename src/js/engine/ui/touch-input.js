@@ -1,4 +1,4 @@
-import { A3D, el } from '../core/state.js';
+import { A3D, SCALE, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { TYPES, camVecs, mergePrm, validatePrm } from '../core/mesh-primitives.js';
 import {
@@ -12,6 +12,8 @@ import { refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimIsoStop } from '../bim/interiors-views-model.js';
 import { bimFileNotWork, bimFileOpen, bimFileSave } from '../io/file-save.js';
+import { bimDispLen, bimLenInputToMetres, bimLenLabel } from '../properties/palette.js';
+import { bimUnField, bimUnMark } from '../properties/units-project.js';
 import { bimClbKey } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { A3D_BCA } from '../bim/bimcraft-app.js';
@@ -205,7 +207,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
        Option letters are read ONLY when nothing is typed, because 'c' and 'u' are not part of a
        coordinate: while a number is being entered they would be a typo, not a command. */
     if(A3D.sk&&BIM_COORD_TOOLS[A3D.sk.tool]){
-      if(!ev.ctrlKey&&!ev.metaKey&&/^[0-9.,@<#-]$/.test(ev.key)){
+      if(!ev.ctrlKey&&!ev.metaKey&&(/^[0-9.,@<#-]$/.test(ev.key)||bimUnMark(ev.key,A3D_TYPING.buf))){
         A3D_TYPING.active=true;A3D_TYPING.buf+=ev.key;
         bimSyncStatusHint();paint();ev.preventDefault();ev.stopImmediatePropagation();return;
       }
@@ -329,6 +331,14 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     if(el.dlg&&el.dlg.parentNode)el.dlg.parentNode.removeChild(el.dlg);
     el.dlg=null;
   }
+  /* __acad3dV370 (C-10): lengths are asked for in the project's unit; a primitive keeps them in its own (SCALE) */
+  function dlgIsLen(n){return n!=='Angle'&&n!=='Polygon';}
+  function dlgPrm(n,def,raw){
+    var m;
+    if(!dlgIsLen(n))return raw;
+    m=String(raw)===bimDispLen(def)?def:bimLenInputToMetres(raw);   /* a default left alone is exact in feet too */
+    return m===null?'':m/SCALE;
+  }
   function openDlg(t){
     var tp=TYPES[t];if(!tp||!el.root)return;
     closeDlg();
@@ -336,8 +346,8 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     d.className='a3d-dlg';
     var h='<div class="a3d-dlghd">'+tp.n+' parameters</div><div class="a3d-dlgbody">',i;
     for(i=0;i<tp.prm.length;i++){
-      h+='<div class="a3d-dlgrow"><label>'+tp.prm[i][0]+'</label>'+
-        '<input type="number" step="any" data-a3dp="'+tp.prm[i][0]+'" value="'+tp.prm[i][1]+'"></div>';
+      h+='<div class="a3d-dlgrow"><label>'+(dlgIsLen(tp.prm[i][0])?bimLenLabel(tp.prm[i][0]):tp.prm[i][0])+'</label>'+
+        (dlgIsLen(tp.prm[i][0])?bimUnField('data-a3dp="'+tp.prm[i][0]+'"',tp.prm[i][1]):'<input type="number" step="any" data-a3dp="'+tp.prm[i][0]+'" value="'+tp.prm[i][1]+'">')+'</div>';
     }
     h+='<div id="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft">'+
@@ -348,7 +358,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     el.dlg=d;
     function submit(){
       var ins=d.querySelectorAll('[data-a3dp]'),given={},j;
-      for(j=0;j<ins.length;j++)given[ins[j].getAttribute('data-a3dp')]=ins[j].value;
+      for(j=0;j<ins.length;j++)given[tp.prm[j][0]]=dlgPrm(tp.prm[j][0],tp.prm[j][1],ins[j].value);
       var p=mergePrm(t,given);
       var err=validatePrm(t,p);
       var eb=d.querySelector('#a3d-dlgerr');
@@ -460,6 +470,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     'bim:formfind':ric('<path d="M3 6c3 9 15 9 18 0"/><path d="M3 6h18M7.5 6v5.5M12 6v7M16.5 6v5.5"/>'),   /* __acad3dV246 */
     'bim:facade':ric('<path d="M4 20V6l8-3 8 3v14z"/><path d="M8 10h3v3H8zM13 10h3v3h-3zM8 15h3v5H8z"/>'),   /* __acad3dV192 */
     'bim:field':ric('<circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/><path d="M12 8l2 4-2 4-2-4z"/>'),   /* __acad3dV224 */
+    'bim:fieldreport':ric('<path d="M7 4h10a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M9 3h6v3H9z"/><path d="M12 10.5a2 2 0 1 1 0 .01M12 12.5v4"/>'),   /* __acad3dV363 */
     'bim:drone':ric('<rect x="9" y="10" width="6" height="4" rx="1"/><path d="M9 11L5 7M15 11l4-4M9 13l-4 4M15 13l4 4"/><circle cx="5" cy="7" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="17" r="2"/>'),   /* __acad3dV227 */
     'bim:water':ric('<path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/><path d="M4 21c2-1 4-1 6 0s4 1 6 0 4-1 4-1"/>'),   /* __acad3dV220 */
     'bim:tiles3d':ric('<path d="M3 20h18"/><path d="M5 20V10h4v10M10 20V5h5v15M16 20v-7h3v7"/>'),   /* __acad3dV218 */
@@ -472,6 +483,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     'bim:facadeopenings':ric('<rect x="3" y="4" width="18" height="16"/><rect x="6" y="7" width="4" height="5"/><rect x="14" y="7" width="4" height="5"/><path d="M10 20v-5h4v5"/>'),   /* __acad3dV193 */
     'bim:sightlines':ric('<circle cx="7" cy="12" r="2"/><path d="M9 11l11-6M9 13l11 6M20 5v14"/>'),   /* __acad3dV182 */
     'bim:usage':ric('<rect x="5" y="4" width="14" height="5" rx="1"/><rect x="5" y="10" width="14" height="5" rx="1"/><rect x="5" y="16" width="14" height="4" rx="1"/><path d="M8 6.5h4M8 12.5h7"/>'),   /* __acad3dV131 */
+    'bim:makebuilding':ric('<path d="M3 20h18"/><rect x="5" y="5" width="14" height="15"/><path d="M5 10h14M5 15h14M10 20v-5M14 20v-5"/>'),
     'bim:usages':ric('<rect x="4" y="4" width="5" height="5" rx="1"/><path d="M12 6.5h8"/><rect x="4" y="10" width="5" height="5" rx="1"/><path d="M12 12.5h8"/><rect x="4" y="16" width="5" height="4" rx="1"/><path d="M12 18h8"/>'),
     'bim:alignment':ric('<path d="M3 19c5 0 5-7 9-7s4-7 9-7" stroke-dasharray="6 2 1.5 2"/><path d="M6 17.5l1 2M11 13l1.6 1.4M16 7.2l.6 1.8"/>'),   /* __acad3dV127 */
     'bim:truenorth':ric('<circle cx="12" cy="12" r="8"/><path d="M12 5l3 9-3-2-3 2z"/>'),
