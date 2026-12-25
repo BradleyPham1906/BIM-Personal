@@ -76,7 +76,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - `ui/path-bar.js` (`bimPbFacts`) and `sheets/design-options.js` (`bimOcFacts`): pass `unitsMax:d.unitsMax` on after `units:d.units`.
 - **Distinguishing case:** 5 homes where 4 are allowed is over; 4 is not. A project without the field opens as it was.
 
-## [ ] T-04 [ChatGPT] Using a lot fills in its limits
+## [x] T-04 [ChatGPT] Using a lot fills in its limits
 
 New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. They read and write the lots' state `A3D_SLT`, which gets two new fields, `own` and `over`, null at first, on a new search (`bimSltGet`) and on closing (`bimSltClose`).
 

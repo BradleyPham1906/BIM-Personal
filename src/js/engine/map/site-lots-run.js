@@ -31,11 +31,14 @@ import { groundPoint } from '../bim/csg-booleans.js';
    asked for once from the most local free service, only the fields that are kept; they are drawn over the map and the one the place is
    in is offered, never taken: an address can land in a lot listed under another one (measured, research-site-mass.md). Use this lot
    makes the property line and fills in the limits the service publishes, one undo step; what it does not publish is asked for. */
-var A3D_SLT={st:'',key:'',doc:'',svc:null,lots:[],zones:null,sel:-1,d:0,err:'',said:'',seq:0,id:'',lim:null};
+var A3D_SLT={st:'',key:'',doc:'',svc:null,lots:[],zones:null,sel:-1,d:0,err:'',said:'',seq:0,id:'',lim:null,own:null,over:null};
 var BIM_SL_SERVICES=[
   {id:'phl',name:'Philadelphia parcels',credit:'City of Philadelphia (OpenDataPhilly)',terms:'As is, with no warranty',box:[-75.29,39.86,-74.95,40.14],kind:'arcgis',
     url:'https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/PWD_PARCELS/FeatureServer/0',
     keep:{id:'parcelid',address:'address',area:'gross_area'},m2:0.09290304,limits:{district:'long_code'},
+    /* __acad3dV375: base district and advisory overlays */
+    table:'zone.phl',guide:'Zoning Quick Guide, February 2026',
+    over:'https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Zoning_Overlays/FeatureServer/0',
     zone:'https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Zoning_BaseDistricts/FeatureServer/0'},
   {id:'nyc',name:'New York City MapPLUTO',credit:'NYC Department of City Planning, MapPLUTO',terms:'For information only, with no warranty',box:[-74.26,40.49,-73.69,40.92],kind:'arcgis',
     url:'https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/MAPPLUTO/FeatureServer/0',
@@ -94,7 +97,7 @@ function bimSltSet(st,err){A3D_SLT.st=st;A3D_SLT.err=err||'';bimSltDraw();paint(
 /* the lots around the site's place: a promise of the state it ends in */
 function bimSltGet(){
   var S=A3D_SLT,org=bimMapOrigin(),s,a,n=++S.seq;
-  S.lots=[];S.zones=null;S.sel=-1;S.said='';S.id='';S.lim=null;S.key=bimSltKey();S.doc=A3D_DOCS.active;
+  S.lots=[];S.zones=null;S.sel=-1;S.said='';S.id='';S.lim=null;S.own=null;S.over=null;S.key=bimSltKey();S.doc=A3D_DOCS.active;
   s=S.svc=org?bimSlFor(BIM_SL_SERVICES,org.lat,org.lon)[0]||null:null;
   if(!s){bimSltSet('none');return Promise.resolve('none');}
   a=bimSltArea(org);
@@ -127,14 +130,15 @@ function bimSltLot(i){var L=A3D_SLT.lots.filter(function(l){return l.i===i;});re
 function bimSltOuter(l){var b=null;l.rings.forEach(function(r){if(!r.hole&&(!b||bimPolyArea(r.pts)>bimPolyArea(b)))b=r.pts;});return b;}
 function bimSltSize(l){return l.rings.reduce(function(t,r){return t+(r.hole?-1:1)*bimPolyArea(r.pts);},0);}
 /* its limits: the service's own fields, or the zoning district that a point inside the lot is in */
-function bimSltLimits(l){
+function bimSltLimits(l,front,near){
   var S=A3D_SLT,z=A3D.site&&A3D.site.zoning,p={},k,P,h;
   for(k in l.p)p[k]=l.p[k];
   if(S.zones){
     P=bimSltOuter(l);P=P&&bimMbSeed(P);h=P&&bimSlPick(S.zones,P,0);
     if(h)S.zones.forEach(function(q){if(q.i===h.i)for(var f in q.p)p[f]=q.p[f];});
   }
-  return bimSlLimits(p,S.svc,z&&typeof z.res==='number'?z.res:100);
+  if(S.own&&S.own.lot===l&&S.lim)p[S.svc.limits.district]=S.lim.district;
+  return bimSltRules(bimSlLimits(p,S.svc,z&&typeof z.res==='number'?z.res:100),bimSltOuter(l),bimSltSize(l),near||bimSltNear(l),front);
 }
 function bimSltSelect(i,d){var S=A3D_SLT;S.sel=i;S.d=d||0;bimSltDraw();paint();}
 function bimSltOn(){return A3D_SLT.st==='lots'&&A3D_SLT.key===bimSltKey()&&A3D_SLT.doc===A3D_DOCS.active;}
@@ -175,16 +179,17 @@ function drawSiteLots(ctx,V,W,H){
 function bimSltSource(L){
   var S=A3D_SLT,F=[],l=S.svc.limits,z=A3D.site.zoning;
   if(L.district)F.push(l.district);
-  if(L.far!==null)F.push(z.res>=50&&l.farRes?l.farRes:l.far);
-  if(L.maxH!==null)F.push(l.maxH);
-  return F.length?(S.svc.name+' ('+S.svc.credit+'), '+F.join(', ')+', '+bimSaToday()).slice(0,200):'';
+  if(L.far!==null&&(l.far||l.farRes))F.push(z.res>=50&&l.farRes?l.farRes:l.far);
+  if(L.maxH!==null&&l.maxH)F.push(l.maxH);
+  return F.length?(S.svc.name+' ('+S.svc.credit+'), '+F.join(', ')+', '+bimSaToday()+(L.base?'; '+S.svc.guide:'')).slice(0,200):'';
 }
 function bimSltUse(){
   var S=A3D_SLT,l=bimSltOn()?bimSltLot(S.sel):null,P=l&&bimSltOuter(l),old=bimZnProperty(),legs,pr,L,z;
   if(!P){a3dToast('Choose a lot first');return null;}
   legs=bimLegsFromRing(P);
   if(legs.length<3){a3dToast('That lot has fewer than 3 sides');return null;}
-  L=bimSltLimits(l);
+  var near=bimSltNear(l);
+  L=bimSltLimits(l,null,near);
   pushUndo();
   if(old)A3D.objs=A3D.objs.filter(function(o){return o!==old;});
   pr=bimNewProperty(P[0],legs);
@@ -193,14 +198,20 @@ function bimSltUse(){
   z=bimZn();
   setUndoSuspend(true);   /* bimZnEdit ends it */
   bimZnEdit(function(){
-    if(old||BIM_SL_SERVICES.some(function(v){return String(z.source).indexOf(v.name)===0;})){z.district='';z.far=null;z.maxH=null;z.source='';z.legRoles=[];z.frontLeg=0;}   /* they were another lot's */
+    if(old||BIM_SL_SERVICES.some(function(v){return String(z.source).indexOf(v.name)===0;})){z.district='';z.far=null;z.maxH=null;z.maxStoreys=z.cover=z.homes=null;z.front=z.side=z.rear=0;z.source='';z.legRoles=[];z.frontLeg=0;}   /* they were another lot's */
     var src=bimSltSource(L),any=false;
     if(L.district&&!z.district){z.district=L.district.slice(0,40);any=true;}
     if(L.far!==null&&z.far===null){z.far=Math.min(50,L.far);any=true;}
     if(L.maxH!==null&&z.maxH===null){z.maxH=Math.min(1000,L.maxH);any=true;}
+    if(L.base){
+      ['maxStoreys','cover','homes','front','side','rear'].forEach(function(k){
+        if((z[k]==null||z[k]===0)&&L[k]!=null){z[k]=L[k];any=true;}
+      });
+    }
+    if(typeof L.frontLeg==='number'&&!z.legRoles.length)bimSltFace(z,L);
     if(any)z.source=src;
   });
-  S.id=pr.id;S.lim=L;S.st='used';S.lots=[];S.zones=null;
+  S.id=pr.id;S.lim=L;S.st='used';S.own={lot:l,near:near};S.lots=[];S.zones=null;
   bimSiteSetup();   /* __acad3dV373: the zone, the ground and the neighbours by themselves */
   bimSltDraw();paint();
   return pr;
@@ -287,7 +298,7 @@ function bimSltDraw(){
   c.innerHTML=h;
   if(had){f=c.querySelector('select')||c.querySelector('input')||c.querySelector('button');if(f)f.focus();}
 }
-function bimSltClose(){var S=A3D_SLT;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';bimSltDraw();}
+function bimSltClose(){var S=A3D_SLT;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';S.own=null;S.over=null;S.lim=null;bimSltDraw();}
 function bimSltAct(a){
   if(a==='use')return !!bimSltUse();
   if(a==='save')return bimSltSave();
