@@ -27,3 +27,9 @@ function bimDlDeal(W){
   return {noi:noi,yield:noi!=null&&cost?noi/cost:null,value:value,profit:profit,
     margin:profit==null?null:profit/cost,needs:needs};
 }
+
+function bimDlRate(rate,basis,from,to){
+  if(typeof rate!=='number'||!isFinite(rate))return null;
+  if(from===to||!/^(lot|gba|gfa|nsa)$/i.test(basis))return rate;
+  return from==='ft2'?rate/0.09290304:rate*0.09290304;
+}

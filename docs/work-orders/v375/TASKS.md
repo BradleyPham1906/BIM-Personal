@@ -181,7 +181,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - **It must:** work out the yield, or say what it needs. SPEC 4 WO-10 in full. **File:** `bim/deal.js`. **Budget:** 12 lines.
 - **Distinguishing case:** no yield while a cost is missing, though the income is known.
 
-## [ ] WO-11 [ChatGPT] `bimDlRate(rate, basis, from, to)`
+## [x] WO-11 [ChatGPT] `bimDlRate(rate, basis, from, to)`
 
 - **It must:** turn a price a square foot into one a square metre. SPEC 4 WO-11. A square foot is 0.09290304 m2. **File:** `bim/deal.js`. **Budget:** 5 lines.
 - **Distinguishing case:** a price a home does not change. `'NSA'` and `'nsa'` are the same.
