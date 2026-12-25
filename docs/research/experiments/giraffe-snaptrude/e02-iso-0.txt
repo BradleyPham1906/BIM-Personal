@@ -1,0 +1,3 @@
+prompts {"":67,"building":67,"handle: SCREEN ROTATE RING":2,"handle: Z MOVE HANDLE":1,"handle: XY MOVE SQUARE":1,"handle: X ROTATE RING":2,"handle: Y ROTATE RING":1}
+iso zoomed out 0 | points 74 | not on the building or a handle 69 | {"moved flat":66,"TIPPED OVER":5,"lifted off its level":1,"nothing":2}
+780 539 handle: SCREEN ROTATE RING > TIPPED OVER; 868 356 handle: Z MOVE HANDLE > lifted off its level; 868 417 handle: XY MOVE SQUARE > moved flat; 956 356 handle: X ROTATE RING > TIPPED OVER; 956 417 handle: Y ROTATE RING > TIPPED OVER; 956 478 handle: X ROTATE RING > TIPPED OVER; 956 539 handle: SCREEN ROTATE RING > TIPPED OVER; 1220 234 building > nothing; 1308 234 building > nothing

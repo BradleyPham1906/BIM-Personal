@@ -1,0 +1,1 @@
+390x664 {"controls":38,"under24":7,"drawing":"61 %","aboveDrawing":"105 px","repeated":[],"textSizes":["11px","12px","13px","14px"],"ribbonTabs":0}

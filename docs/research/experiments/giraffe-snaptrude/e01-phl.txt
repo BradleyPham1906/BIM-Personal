@@ -1,0 +1,32 @@
+address | presses 2, keys 31, 3.3 s | waited 322 ms | {"st":"lots","n":20,"sel":4,"d":0,"err":""}
+   facts {"gfa":null,"gfaMax":null,"far":null,"farMax":null,"units":null,"height":null,"heightMax":null,"cover":null,"coverMax":null,"storeys":null,"rest":0} {"place":true,"lot":false,"limits":false,"masses":0,"building":false,"changed":false,"study":"none","sheets":0,"missing":0}
+   card  
+   buttons about a lot: ["Use this lot"]
+lot | presses 3, keys 31, 3.5 s | waited 3 ms | 
+   facts {"gfa":null,"gfaMax":null,"far":null,"farMax":null,"units":null,"height":null,"heightMax":null,"cover":null,"coverMax":null,"storeys":null,"rest":0} {"place":true,"lot":true,"limits":false,"masses":0,"building":false,"changed":false,"study":"none","sheets":0,"missing":0}
+   card  
+surroundings | presses 3, keys 31, 15.8 s | waited 12000 ms | {"far":null,"maxH":null,"cover":null,"district":"CMX-4"}
+   facts {"gfa":null,"gfaMax":null,"far":null,"farMax":null,"units":null,"height":null,"heightMax":null,"cover":null,"coverMax":null,"storeys":null,"rest":0} {"place":true,"lot":true,"limits":false,"masses":0,"building":false,"changed":false,"study":"none","sheets":0,"missing":0}
+   card  
+mass | presses 5, keys 31, 17.1 s | waited 5 ms | 
+   facts {"gfa":1440,"gfaMax":null,"far":0.08130892470519314,"farMax":null,"units":15,"height":12.4,"heightMax":null,"cover":2.2585812418109206,"coverMax":null,"storeys":4,"rest":0} {"place":true,"lot":true,"limits":false,"masses":1,"building":false,"changed":false,"study":"none","sheets":0,"missing":0}
+   card  Mass Drawn Usage None Residential Office Retail Hotel Parking Storeys − + Fill to the limit 40'-8 3/16" high, 15,500 ft² of floor, 15 homes Draw another mass Another shape
+one more storey | presses 6, keys 31, 17.3 s | waited 1 ms | 
+   facts {"gfa":1800,"gfaMax":null,"far":0.10163615588149143,"farMax":null,"units":19,"height":15.5,"heightMax":null,"cover":2.2585812418109206,"coverMax":null,"storeys":5,"rest":0} {"place":true,"lot":true,"limits":false,"masses":1,"building":false,"changed":false,"study":"none","sheets":0,"missing":0}
+   card  Mass Drawn Usage None Residential Office Retail Hotel Parking Storeys − + Fill to the limit 50'-10 1/4" high, 19,375 ft² of floor, 19 homes Draw another mass Another shape
+building | presses 8, keys 31, 20.3 s | waited 1163 ms | 
+   facts {"gfa":1800,"gfaMax":null,"far":0.10163615588149143,"farMax":null,"units":19,"height":15.5,"heightMax":null,"cover":2.2585812418109206,"coverMax":null,"storeys":5,"rest":0} {"place":true,"lot":true,"limits":false,"masses":0,"building":true,"changed":false,"study":"none","sheets":0,"missing":0}
+   card  
+analyze refused | presses 10, keys 31, 32.8 s | waited 12000 ms | 
+   facts {"gfa":1800,"gfaMax":null,"far":0.10163615588149143,"farMax":null,"units":19,"height":15.5,"heightMax":null,"cover":2.2585812418109206,"coverMax":null,"storeys":5,"rest":0} {"place":true,"lot":true,"limits":false,"masses":0,"building":true,"changed":false,"study":"none","sheets":0,"missing":0}
+   card  Analyze Not started The time zone did not come: api.open-meteo.com is busy (HTTP 429): try again in a minute. Type the hours from UTC, such as -5 for New York in winter. Analyze Analyze design Open Analyze
+analyze | presses 11, keys 34, 41.6 s | waited 6105 ms | 
+   facts {"gfa":1800,"gfaMax":null,"far":0.10163615588149143,"farMax":null,"units":19,"height":15.5,"heightMax":null,"cover":2.2585812418109206,"coverMax":null,"storeys":5,"rest":0} {"place":true,"lot":true,"limits":false,"masses":0,"building":true,"changed":false,"study":"ok","sheets":0,"missing":0}
+   card  
+   options menu 
+present | presses 13, keys 34, 45.1 s | waited 324 ms | 
+   facts {"gfa":1800,"gfaMax":null,"far":0.10163615588149143,"farMax":null,"units":19,"height":15.5,"heightMax":null,"cover":2.2585812418109206,"coverMax":null,"storeys":5,"rest":0} {"place":true,"lot":true,"limits":false,"masses":0,"building":true,"changed":false,"study":"ok","sheets":6,"missing":2}
+   card  
+steps Site: done | Mass: done | Building: done | Analyze: done | Present: something missing, next
+messages ["Your projects are now kept in the browser's database (1 project), each copy checked. Use Save to keep copies as files.","Finding 1901 Vine Street, Philadelphia ...","Found Parkway Central Library, 1901, Vine Street, North Philadelphia, Philadelphia, Philadelphia County, Pennsylvania, 19103, United States. Model 0,0 is there now. Search: Nominatim, © OpenStreetMap contributors","Found Parkway Central Library, 1901, Vine Street, North Philadelphia, Philadelphia, Philadelphia County, Pennsylvania, 19103, United States. Model 0,0 is there now. Search: Nominatim, © OpenStreetMap contributors\nThis browser may clear its copy of your projects. Use Save (Ctrl+S) to keep \"Untitled project\" as a file.","Making the building...","Building made: 5 floors, 20 walls, 1 roof, 2000 m²","Getting the site's time zone ...","Analyze design needs the time zone, and api.open-meteo.com is busy (HTTP 429): try again in a minute. Type the hours from UTC instead","Sun: altitude 73.5, azimuth 177.9 deg; rises 04:32, sets 19:33\nAnalyzing the design ...","Roofs 68 MWh a year on 100 m², facades 96 MWh on 465 m² (clear sky); 98% of the ground has 6 h of sun or more on 2026-06-21","Preparing the sheets ...","Preparing the sheets ...\nThe report is 6 boards at the end of the set: a number with no source says Not available","Still missing: Enter zoning: DA-01, DA-05; Get climate and risk: DA-01. The buttons are in Presentation"]
+page errors []
