@@ -167,36 +167,36 @@ Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19
 
 Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 
-## [ ] C-0 [ChatGPT] Put the given files in place
+## [x] C-0 [ChatGPT] Put the given files in place
 
 - Copy `docs/work-orders/v375/tests/deal.test.mjs` to `tests/unit/`; append `docs/work-orders/v375/files/part-c.css` to `src/css/shell/path-bar.css`. Create `bim/deal.js` and `bim/deal-card.js` with their opening comments; their lines in `src/index.html` go just after `bim/proforma.js`, `deal.js` first. `npm run modules`.
 
-## [ ] WO-09 [ChatGPT] `bimDlCosts(items, Q)`
+## [x] WO-09 [ChatGPT] `bimDlCosts(items, Q)`
 
 - **It must:** price the design by its own measures. SPEC 4 WO-09 in full. **File:** `bim/deal.js`. **Budget:** 18 lines.
 - **Distinguishing case:** a missing price is never 0; a share does not count itself, and is missing when what it is a share of is.
 
-## [ ] WO-10 [ChatGPT] `bimDlDeal(W)`
+## [x] WO-10 [ChatGPT] `bimDlDeal(W)`
 
 - **It must:** work out the yield, or say what it needs. SPEC 4 WO-10 in full. **File:** `bim/deal.js`. **Budget:** 12 lines.
 - **Distinguishing case:** no yield while a cost is missing, though the income is known.
 
-## [ ] WO-11 [ChatGPT] `bimDlRate(rate, basis, from, to)`
+## [x] WO-11 [ChatGPT] `bimDlRate(rate, basis, from, to)`
 
 - **It must:** turn a price a square foot into one a square metre. SPEC 4 WO-11. A square foot is 0.09290304 m2. **File:** `bim/deal.js`. **Budget:** 5 lines.
 - **Distinguishing case:** a price a home does not change. `'NSA'` and `'nsa'` are the same.
 
-## [ ] WO-12 [ChatGPT] `bimDlRead(P)`
+## [x] WO-12 [ChatGPT] `bimDlRead(P)`
 
 - **It must:** read the card's entries from the Pro forma. SPEC 4 WO-12 in full. **File:** `bim/deal.js`. **Budget:** 12 lines.
 - **Distinguishing case:** 0.07 is 7, not 7.000000000000001. A cost line whose id is `toString` gets in nowhere.
 
-## [ ] WO-13 [ChatGPT] `bimDlWrite(P, k, v, use)`
+## [x] WO-13 [ChatGPT] `bimDlWrite(P, k, v, use)`
 
 - **It must:** write one entry as an ordinary line. SPEC 4 WO-13 in full. **File:** `bim/deal.js`. **Budget:** 24 lines.
 - **Distinguishing case:** the user's own lines and `opex` do not change. Reading gives back what was written, for all nine.
 
-## [ ] T-12 [ChatGPT] The Pro forma: costs by a measure
+## [x] T-12 [ChatGPT] The Pro forma: costs by a measure
 
 **File:** `bim/proforma-panel.js`; `bim/proforma.js` stays as it is.
 
@@ -213,7 +213,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `bimPfmAdd('cost')` adds `{name:'', kind:'hard', basis:'sum', rate:null}`.
 - **Distinguishing case:** the older project in the tests gives the same income, cost, yield, value and profit to the cent.
 
-## [ ] T-13 [ChatGPT] The Pro forma's panel: by the project's unit
+## [x] T-13 [ChatGPT] The Pro forma's panel: by the project's unit
 
 **File:** `bim/proforma-panel.js`.
 
@@ -223,7 +223,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
   The total cost ends with ` so far` while something is missing. The note says `Prices by area are a square foot` or `a square metre`. The words "a calculator, not a valuation" stay.
 - **Distinguishing case:** 250 typed in a project in feet is kept as 2,690.98 and shown as 250. A sum never changes.
 
-## [ ] T-14 [ChatGPT] The Yield card
+## [x] T-14 [ChatGPT] The Yield card
 
 **File:** `bim/deal-card.js`. `E` is `bimDlRead(bimPfmData())`.
 
@@ -240,7 +240,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `bimDcFill()` puts the kept values back into `#a3d-pacard input[data-dc]`. `bimDcLive()` writes the results again into `#a3d-pacard [data-dcres]` when they changed (keep the last on the element), so that a field being typed in is not touched; false when the card is not open. `bimDcSet` ends with it.
 - **Distinguishing case:** four storeys more raise income and cost both. A rent a square foot is not a rent a home: changing it empties it.
 
-## [ ] T-15 [ChatGPT] The prices of last time
+## [x] T-15 [ChatGPT] The prices of last time
 
 **File:** `bim/deal-card.js`.
 
@@ -250,7 +250,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `bimDcUseLast()`: fills every entry that is empty, `by` first and only when there is no rent, in one step of Undo. False without any.
 - **Do not** put a price in the app, or a project's name or usage in what is kept.
 
-## [ ] T-16 [ChatGPT] The yield on the path
+## [x] T-16 [ChatGPT] The yield on the path
 
 **File:** `ui/path-bar.js`.
 
@@ -262,12 +262,12 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `bimPbDraw` must not draw this card anew when the model changes (a field may be half typed); it calls `bimDcLive()`.
 - **Distinguishing case:** with the card open, storeys added on the plan change the yield on the button and the results in the card, and the cursor stays where it was.
 
-## [ ] T-17 [ChatGPT] Options compared by their yield
+## [x] T-17 [ChatGPT] Options compared by their yield
 
 - `history/options.js`, `bimOpRows`: after `cover`, the rows `['cost','Total cost','$','']`, `['noi','Income after running costs','$ a year','']`, `['yield','Yield on cost','%','']`. A value of 0 or less is no value, except for `noi` and `yield`: a loss is shown.
 - `sheets/design-options.js`: `bimOcFacts` gives `cost` (only when nothing is missing), `noi` and `yield` (in per cent) from `bimPfmWork()` when there is a GFA, else null. `bimOcVal`: two decimals for `yield`. `bimOcCards`: these three rows only when `open`, the comparison on screen: the report shows no prices.
 
-## [ ] C-9 [ChatGPT] Close part C and the phase
+## [x] C-9 [ChatGPT] Close part C and the phase
 
 - `git apply docs/work-orders/v375/files/old-checks-c.patch`: a rate typed in a project in feet is now a price a square foot.
 - `npm run modules`, the build, `npm run -s check && npm test` (1307 pass); with a browser, the whole of `node tests/e2e/bim_phase375_lot_to_money_check.mjs`, `node tests/e2e/bim_phase214_proforma_check.mjs`, `node tests/e2e/bim_phase369_options_check.mjs`.

@@ -38,7 +38,6 @@ Not Cline's, and not through the gate: one branch and one pull request a part, a
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
-| v375 | From the lot to the money: a Philadelphia lot's limits, the first mass, costs and the yield | A-0 to A-9, B-0 to B-9, C-0 to C-9 | `v375/START.md`, then `v375/TASKS.md` | `v375/tests/` |
 
 ## Dropped and parked against BimCraft and the sister apps (the owner, 2026-11-29; 2026-12-08)
 

@@ -26,10 +26,11 @@ function bimOpNext(names){
 /* WO-03: the options' numbers in rows, one value an option */
 function bimOpRows(list){
   return [['gfa','Gross floor area','m\u00b2','gfaMax'],['far','Floor area ratio','','farMax'],['units','Homes','','unitsMax'],['storeys','Storeys','',''],
-    ['height','Height','m','heightMax'],['cover','Site coverage','%','coverMax'],['solar','Sun on roofs','MWh a year','']].map(function(q){
+    ['height','Height','m','heightMax'],['cover','Site coverage','%','coverMax'],
+    ['cost','Total cost','$',''],['noi','Income after running costs','$ a year',''],['yield','Yield on cost','%',''],['solar','Sun on roofs','MWh a year','']].map(function(q){
     var max=null,V=list.map(function(o){
       var f=o.f||{},v=f[q[0]],m=q[3]?f[q[3]]:null;
-      v=typeof v==='number'&&isFinite(v)&&v>0?v:null;
+      v=typeof v==='number'&&isFinite(v)&&(v>0||q[0]==='noi'||q[0]==='yield')?v:null;
       m=typeof m==='number'&&isFinite(m)&&m>0?m:null;
       if(max===null)max=m;
       return {v:v,over:v!==null&&m!==null&&v>m*(1+1e-6),old:q[0]==='solar'&&!!f.solarOld};

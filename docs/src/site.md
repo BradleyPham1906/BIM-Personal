@@ -38,6 +38,10 @@ Press **Site** in the path at the top, type an address and press **Find**. The s
 one the address is in marked. Check it: an address can point at the lot next door. Press another on the map or choose it in the list, then
 press **Use this lot**. The property line is drawn and the zoning limits the city publishes are filled in. One Undo takes both back.
 
+In Philadelphia, **Use this lot** fills in the limits available for the district, including yards, height, coverage and homes where known.
+Check the highlighted street front and press another side to correct it. Follow the overlay links to check additional rules.
+**Draw a mass** uses the yards and available limits to size the first footprint and choose the storeys.
+
 | Place | Lots from | Limits it publishes |
 |---|---|---|
 | Philadelphia | City of Philadelphia (OpenDataPhilly) | The zoning district |
