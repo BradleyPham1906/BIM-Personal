@@ -87,6 +87,12 @@ names its option (`opt`), so Undo never puts one option's design in another. `sh
 `mdl.options`, each option read by putting its model in place for a moment (`bimOpWith`) under a revision no edit can have, so no kept
 result sees it. Browser check `tests/e2e/bim_phase369_options_check.mjs` (desktop, swap, building, phone, time).
 
+2026-12-24: V370 and V371 written, a site from an address and a mass by its numbers (`docs/research/research-site-mass.md`; plans in
+`docs/work-orders/v370/` and `v371/`). Measured: Generate massing over a made building counts it twice (18 000 m2 for 9000), a second run
+deletes a changed storey unasked, generated storeys beside a mass with a usage are not in the GFA, the box dialog's 10 is drawn 3.5 m,
+and a parcel layer keeps the owners' names in the project file. No app code changed. Waiting for the owner's decisions D1 to D8; they
+join the queue then.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row
