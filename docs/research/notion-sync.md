@@ -317,5 +317,5 @@ Search Notion before creating anything, so nothing is made twice.
 
 ## Added 2026-12-25 (V372)
 
-- Internal Task DB: **V372 The tool ring: the app's tools around the hand**, page `440cbfcc3a38816197bcf8bcd757391a` (In Progress; created 2026-12-24 as V368, renamed V370 when main's V368 and V369 merged, then V372 when main's V370 and V371 merged; research written 2026-12-24 and 25, the owner's D1 to D9 asked 2026-12-25; carried on PR #254).
+- Internal Task DB: **V372 The tool ring: the app's tools around the hand**, page `440cbfcc3a38816197bcf8bcd757391a` (In Progress; created 2026-12-24 as V368, renamed V370 when main's V368 and V369 merged, then V372 when main's V370 and V371 merged; research written 2026-12-24 and 25; the owner's D1 to D9 all as recommended, 2026-12-25; built the same day; PR #254 open).
 - Documentation DB: **Research: the tool ring, the app's tools around the hand (V372)**, `docs/research/research-tool-ring.md`, page `441cbfcc3a3881c1b949d77b456e95f7`.
