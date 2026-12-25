@@ -49,12 +49,16 @@ marked "site edit, not checked"; sent and received as a BCF 2.1 file with a side
 with the conflicts listed; saved with the project and its file. H5 holds: GlobalIds kept through BIM and BimCraft's
 editor. Checks: the browser check 59 of 59, 1042/1042 unit tests, `npm run check`. PR #254.
 
-2026-12-25: V372 researched, the tool ring: the app's tools around the hand (`docs/research/research-tool-ring.md`), the
-third phase from the owner's feedback of 2026-12-10. A fist opening into the palm, a key or a button opens a ring of up
-to eight of the app's tools around the tracked hand; a tool is chosen by the hand's movement and run by a pinch. Found:
-since V276 the palm check is inverted (`hand-track.js:171` passes MediaPipe's label, not the user's own hand), so a pinch
-is refused with the palm toward the screen. No app code changed. The owner's decisions D1 to D9 asked. V372 is the tool
-ring's number (its PR, #254, is open); it was V368, then V370, while the two lines of work overlapped.
+2026-12-25: V372 complete, the tool ring: the app's tools around the hand (`docs/research/research-tool-ring.md`), the
+third phase from the owner's feedback of 2026-12-10. The owner: D1 to D9 all as recommended, "As recommended", so Claude
+built every task. D1: the palm check takes the user's own hand (since V276 it took MediaPipe's label, so a palm toward
+the screen could not pinch). D2: the tracker follows a moving hand within 10 mm (29.9 before), the depth's filter kept
+(E6). The ring: a fist opened into a flat palm toward the screen and held 0.8 s, the key below Escape, or a "Tool ring"
+button (the palette, the Hands panel) opens up to eight tools around the hand (Select, Line, Undo and Delete on the axes;
+a running tool's options while one runs); the palm's direction lights a tool and a pinch let go runs it; the mouse, a
+finger and the keyboard choose as on any menu. A fist's pinch no longer clicks before the ring opens (E5). Found: Move
+by hand throws what it lets go (V276's design), 306.52 m in V276's check after D2: the owner's question. Checks: the
+browser check 38 of 38, V276's 24 of 24 and V362's 19 of 19 rerun, 1139/1139 unit tests, `npm run check`. PR #254.
 
 2026-12-24: V364 and V365 written, one connected path from mass to building (`docs/research/research-mass-to-building.md`;
 plans in `docs/work-orders/v364/` and `v365/`). The owner: the apps do not feel connected, "Write the workflow spec". Found:

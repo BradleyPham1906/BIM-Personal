@@ -36,7 +36,9 @@ the ring's own pose, and allowed it in the one pose V276 meant to block. That wa
 agreement with the truth as called, 89 % fixed), confirmed from first principles (E4, and the second reader's check
 through the whole feed path), and follows from the vendored MediaPipe's own documentation. Two browser checks pass
 only on the inverted flag, so their synthetic hands are corrected with it. The recommendation is to fix that fault
-first and quicken the tracker's filter, then build the ring as decisions D1 to D9 set out.
+first and quicken the tracker's filter, then build the ring as decisions D1 to D9 set out. The owner chose all nine
+as recommended on 2026-12-25, and Claude built V372 the same day. Two checks made while building it (E5 and E6, part 6)
+added a gate for a fist's pinch and kept the depth's filter as it was.
 
 ## 2. The question and the hypotheses
 
@@ -404,9 +406,10 @@ Recommended: HTML now; the headset's ring later (D8, D9).
 
 ## 6. The experiments
 
-All four reproduce; scripts and raw data are in `docs/research/experiments/tool-ring/`, each with its rerun command in
-its header, and the full tables are in `math.md` section 3. The second reader reran them on 2026-12-25: E1's, E2's and
-E3's analyses came out byte for byte the same, E3's Chromium render frame for frame, and E4 identical.
+All six reproduce; scripts and raw data are in `docs/research/experiments/tool-ring/`, each with its rerun command in
+its header, and the full tables of E1 to E4 are in `math.md` section 3. The second reader reran E1 to E4 on
+2026-12-25: E1's, E2's and E3's analyses came out byte for byte the same, E3's Chromium render frame for frame, and E4
+identical. E5 and E6 were run while V372 was being specified, after the second reading, and have had no second reader.
 
 - **E1, stability through turns (measured, rendered hands).**
   - Method: the generic hands (`runtime/webxr-hands/1.0.20`), rendered with three.js at 0.45 m. Each frame was
@@ -439,6 +442,23 @@ E3's analyses came out byte for byte the same, E3's Chromium render frame for fr
   - This is independent of E1's renderer. The label convention it rests on is in the vendored MediaPipe's own
     documentation (4.1). E4 starts in the app's camera frame; the second reader's check through the whole feed path
     covers the rest (4.1).
+- **E5, a fist reads as a pinch (measured frames, through the app's fit).** Added while specifying V372.
+  - Method: E3's rendered frames, both hands, through `bimHfShape`, `bimHfPlace` and `bimHdFrom21`, uncalibrated and
+    with a profile calibrated from the flat frames. A frame pinches when the thumb tip is within 2.5 cm of the index tip.
+  - Result: with the palm within 60 degrees of the camera, 25.0 % of fist frames pinch uncalibrated and 11.1 %
+    calibrated. The median thumb-to-index distance is 3.1 cm, inside the pinch's 2.5 to 4 cm hysteresis band. So the
+    gesture's fist would click before the ring opens.
+  - A hypothesis refuted: the index finger's straightness does not separate a fist from a pinch (fist 0.30 / 0.68 /
+    0.85 at the 5th, 50th and 95th percentiles), so a rule on it removed no fist pinch. The mean of all four fingers
+    does: closed in 100 % of fist frames, 0 % of grip frames.
+  - Consequence: while the gesture is on, a pinch that begins in a closed hand waits (SPEC 4.2). Output: `e5-results.txt`.
+- **E6, the tracker's noise at rest, and D2's cost (measured, then simulated).** Added while specifying V372.
+  - Method: the noise of each coordinate over E1's 111 held poses, then the app's `bimHdEuro` run on the same Gaussian
+    noise with beta 0.5 and 8.6 (10 runs of 60 s each).
+  - Result: median noise 0.41 mm for the world points, 0.18 and 0.29 mm across and up, 2.44 mm in depth. Beta 8.6 adds
+    1 to 2 % to the first three (3 to 6 % at the 90th percentile) and 11 % to the depth (38 % at the 90th percentile).
+  - Consequence: D2 uses beta 8.6 for the world points and the place across the image; the depth keeps 0.5. Output:
+    `e6-results.txt`.
 
 ## 7. Edges
 
@@ -551,7 +571,7 @@ not grown, where it can be helped.
 4. **False openings in real use.** Record ordinary hand use once (Kohlsdorf and Starner's method) and replay it against
    each gate, for a rate per minute and per hour.
 5. **A closed pinch.** No pinch with the thumb on the index was rendered, so the open test's rejection of pinches and
-   a pinch-confirm gate are unmeasured.
+   a pinch-confirm gate are unmeasured. (E5 measured the reverse: a fist that reads as a pinch.)
 6. **MediaPipe's own smoothing in VIDEO mode**, and so any lag before the app's filter. Not verified.
 7. **Where a resting hand is still seen** by a laptop or tablet camera at arm's length.
 8. **Unread sources that could refine a number:**
@@ -561,10 +581,14 @@ not grown, where it can be helped.
    - Fusion's default marking-menu contents (Autodesk blog refused).
 
    None is load-bearing (`practice.md` 4.3 lists every refused host).
+9. **Move by hand throws what it lets go.** Found while rerunning V276's check for D2 (V372 SPEC part 8): a wall let
+   go after a quick move travelled 167.76 m before V372 and 306.52 m after D2. Whether to drop it where it is let go
+   is the owner's choice.
 
 ## 11. The owner's decisions
 
-Asked together on 2026-12-25, each with a recommendation; not yet answered.
+Asked together on 2026-12-25, each with a recommendation. The owner, 2026-12-25: "As recommended". All nine as
+recommended, so Claude builds V372 (`docs/work-orders/v372/`).
 
 **D1. Fix the inverted palm check first?** Pass the user's own hand (`bimHfUser(side)`) to `bimHdPalmFacing` at
 `hand-track.js:171`. Add a unit test with MediaPipe's real pairing, and correct the two browser checks whose hands
