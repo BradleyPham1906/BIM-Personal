@@ -213,7 +213,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `bimPfmAdd('cost')` adds `{name:'', kind:'hard', basis:'sum', rate:null}`.
 - **Distinguishing case:** the older project in the tests gives the same income, cost, yield, value and profit to the cent.
 
-## [ ] T-13 [ChatGPT] The Pro forma's panel: by the project's unit
+## [x] T-13 [ChatGPT] The Pro forma's panel: by the project's unit
 
 **File:** `bim/proforma-panel.js`.
 

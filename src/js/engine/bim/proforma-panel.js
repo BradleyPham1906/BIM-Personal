@@ -76,6 +76,19 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
   function bimPfmMoney(v){if(v===null||!isFinite(v))return 'Not available';var s=Math.round(Math.abs(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');return (v<0?'-':'')+'$'+s;}
   function bimPfmPct(v){return v===null||!isFinite(v)?'Not available':(v*100).toFixed(2)+'%';}
   function bimPfmIn(k,v,w,ph){return '<input data-pfm="'+k+'" value="'+(v===null||v===undefined?'':bimEsc(String(v)))+'"'+(ph?' placeholder="'+ph+'"':'')+' style="width:'+(w||70)+'px" inputmode="decimal">';}
+  function bimPfmRateOut(v,basis){
+    var r=bimDlRate(v,basis,'m2',bimUnFeet()?'ft2':'m2');
+    return r==null?null:+r.toFixed(4);
+  }
+  function bimPfmRateIn(path,v){
+    var m=/^(lines|costs)\.(\d+)\.rate$/.exec(path),l=m&&bimPfmData()[m[1]][+m[2]];
+    return !l||(m[1]==='lines'&&!l.usage)?v:bimDlRate(v,l.basis,bimUnFeet()?'ft2':'m2','m2');
+  }
+  function bimPfmSelect(path,v,choices){
+    return '<select data-pfm="'+path+'">'+Object.keys(choices).map(function(k){
+      return '<option value="'+k+'"'+(v===k?' selected':'')+'>'+choices[k]+'</option>';
+    }).join('')+'</select>';
+  }
   function bimPfmRender(){
     var d=document.getElementById('a3d-pfm'),P=bimPfmData(),W=bimPfmWork(),U=bimUsages(),h,i,l;
     if(!A3D_PFM.open){if(d)d.parentNode.removeChild(d);return;}
@@ -83,24 +96,31 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
     h='<div class="a3d-fop-h"><b>Pro forma</b><span>USD, a year, unlevered: a calculator, not a valuation</span><button type="button" data-pfmact="close">Close</button></div>'+
       '<div class="a3d-pfm-sec">Income <button type="button" data-pfmact="addline">+ Line</button></div><div class="a3d-pfm-scroll"><table class="a3d-pfm-t"><tr><th>Name</th><th>Area of usage</th><th>Quantity</th><th>Rate</th><th>Periods</th><th>Vacancy</th><th>Effective</th><th></th></tr>';
     for(i=0;i<P.lines.length;i++){
-      l=P.lines[i];
+      l=P.lines[i];var q=W.lines[i].qty||0;
       h+='<tr><td>'+bimPfmIn('lines.'+i+'.name',l.name,110,'Rent')+'</td><td><select data-pfm="lines.'+i+'.usage"><option value="">Typed quantity</option>'+
         U.map(function(u){return '<option value="'+bimEsc(u.id)+'"'+(u.id===l.usage?' selected':'')+'>'+bimEsc(u.name)+'</option>';}).join('')+'</select>'+
-        (l.usage?' <select data-pfm="lines.'+i+'.basis"><option'+(l.basis==='NSA'?' selected':'')+'>NSA</option><option'+(l.basis==='GFA'?' selected':'')+'>GFA</option></select>':'')+'</td>'+
-        '<td>'+(l.usage?'<span data-pfmqty="'+i+'">'+(W.lines[i].qty||0).toFixed(1)+' m²</span>':bimPfmIn('lines.'+i+'.qty',l.qty,70))+'</td>'+
-        '<td>'+bimPfmIn('lines.'+i+'.rate',l.rate,70)+'</td><td>'+bimPfmIn('lines.'+i+'.periods',l.periods,44,'1')+'</td><td>'+bimPfmIn('lines.'+i+'.vacancy',l.vacancy,50,'0')+'</td>'+
+        (l.usage?' <select data-pfm="lines.'+i+'.basis"><option'+(l.basis==='NSA'?' selected':'')+'>NSA</option><option'+(l.basis==='GFA'?' selected':'')+'>GFA</option><option value="HOME"'+(l.basis==='HOME'?' selected':'')+'>Homes</option></select>':'')+'</td>'+
+        '<td>'+(l.usage?'<span data-pfmqty="'+i+'">'+(l.basis==='HOME'?q+' homes':bimUnAreaOr(q,q.toFixed(1)+' m²'))+'</span>':bimPfmIn('lines.'+i+'.qty',l.qty,70))+'</td>'+
+        '<td>'+bimPfmIn('lines.'+i+'.rate',l.usage?bimPfmRateOut(l.rate,l.basis):l.rate,70)+'</td><td>'+bimPfmIn('lines.'+i+'.periods',l.periods,44,'1')+'</td><td>'+bimPfmIn('lines.'+i+'.vacancy',l.vacancy,50,'0')+'</td>'+
         '<td class="n">'+bimPfmMoney(W.lines[i].effective)+'</td><td><button type="button" data-pfmdel="lines.'+i+'" aria-label="Remove line '+(i+1)+'">Remove</button></td></tr>';
     }
-    h+='</table></div><div class="a3d-pfm-sec">Operating costs a year '+bimPfmIn('opex',P.opex,100,'0')+'</div>'+
+    h+='</table></div><div class="a3d-pfm-sec">Operating costs a year '+bimPfmIn('opex',P.opex,100,'0')+' and '+bimPfmIn('opexPct',P.opexPct,55)+' % of the income</div>'+
       '<div class="a3d-pfm-sec">Costs <button type="button" data-pfmact="addcost">+ Item</button></div><table class="a3d-pfm-t">';
-    for(i=0;i<P.costs.length;i++)h+='<tr><td>'+bimPfmIn('costs.'+i+'.name',P.costs[i].name,160,'Construction')+'</td><td>'+bimPfmIn('costs.'+i+'.amount',P.costs[i].amount,110)+'</td><td><button type="button" data-pfmdel="costs.'+i+'" aria-label="Remove cost '+(i+1)+'">Remove</button></td></tr>';
-    h+='</table><div class="a3d-pfm-sec">Cap rate '+bimPfmIn('cap',P.cap,60,'0.06')+' (a fraction: 0.06 is 6%)</div>'+
+    for(i=0;i<P.costs.length;i++){
+      var c=P.costs[i],key='costs.'+i+'.',amt=W.costs[i].amount;
+      h+='<tr><td>'+bimPfmIn(key+'name',c.name,110,'Construction')+'</td><td>'+
+        (c.basis?bimPfmSelect(key+'kind',c.kind,{land:'Land',hard:'Building work',soft:'Soft cost'})+
+          bimPfmSelect(key+'basis',c.basis,BIM_PFM_BASES)+bimPfmIn(key+'rate',bimPfmRateOut(c.rate,c.basis),90):
+          'a sum '+bimPfmIn(key+'amount',amt,110))+'</td><td>'+(amt==null?'Price needed':bimPfmMoney(amt))+
+        '</td><td><button type="button" data-pfmdel="costs.'+i+'" aria-label="Remove cost '+(i+1)+'">Remove</button></td></tr>';
+    }
+    h+='</table><div class="a3d-pfm-sec">Cap rate '+bimPfmIn('cap',P.cap,60)+' (a fraction)</div>'+
       '<dl class="a3d-pfm-r" data-pfmres="1">'+
       '<dt>Gross income</dt><dd>'+bimPfmMoney(W.totals.gross)+'</dd><dt>Effective income</dt><dd>'+bimPfmMoney(W.totals.effective)+'</dd>'+
-      '<dt>Net operating income</dt><dd data-pfmnoi="1">'+bimPfmMoney(W.totals.noi)+'</dd><dt>Total cost</dt><dd>'+bimPfmMoney(W.cost)+'</dd>'+
+      '<dt>Net operating income</dt><dd data-pfmnoi="1">'+bimPfmMoney(W.totals.noi)+'</dd><dt>Total cost</dt><dd>'+bimPfmMoney(W.cost)+(W.missing.length?' so far':'')+'</dd>'+
       '<dt>Yield on cost</dt><dd>'+bimPfmPct(W.metrics.yieldOnCost)+'</dd><dt>Value at the cap rate</dt><dd>'+bimPfmMoney(W.metrics.value)+'</dd>'+
       '<dt>Profit</dt><dd>'+bimPfmMoney(W.metrics.profit)+'</dd><dt>Margin on cost</dt><dd>'+bimPfmPct(W.metrics.marginOnCost)+'</dd></dl>'+
-      '<div class="a3d-fop-note">Areas are the usages\' measured NSA or GFA (V131), worked again as the model changes. Every rate is yours.</div>';
+      '<div class="a3d-fop-note">Prices by area are a square '+(bimUnFeet()?'foot':'metre')+'. Every rate is yours.</div>';
     d.innerHTML=h;
   }
   function bimPfmOpen(){A3D_PFM.open=true;bimPfmWire();bimPfmRender();return true;}
@@ -156,8 +176,8 @@ import { bimUsageSummary, bimUsages } from './usages-live-areas.js';
       var t=ev.target,k=t&&t.getAttribute?t.getAttribute('data-pfm'):null,v;
       if(!k||!t.closest('#a3d-pfm'))return;
       v=t.value;
-      if(!/\.(name|usage|basis)$/.test(k)){v=v.replace(/[$,\s%]/g,'');v=v===''?null:+v;if(v!==null&&!isFinite(v)){a3dToast('Not a number: '+t.value);bimPfmRender();return;}}
-      bimPfmSet(k,v);
+      if(!/\.(name|usage|basis|kind)$/.test(k)){v=v.replace(/[$,\s%]/g,'');v=v===''?null:+v;if(v!==null&&!isFinite(v)){a3dToast('Not a number: '+t.value);bimPfmRender();return;}}
+      bimPfmSet(k,bimPfmRateIn(k,v));
     });
   }
 export { bimPfmAdd, bimPfmClean, bimPfmClose, bimPfmData, bimPfmOpen, bimPfmSet, bimPfmTick, bimPfmWork };
