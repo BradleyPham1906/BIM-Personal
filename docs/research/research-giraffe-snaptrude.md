@@ -232,7 +232,7 @@ What their recordings show the hand doing (P), and the same tried in ours (M, e0
 | Push a face | The distance rides on the pointer in a blue tag | The value sits in a box at the pointer, ready to type | Double-click the face first, then drag |
 | Floors of a building | A line for every floor, always | The split into stories shows | **None**; the ground grid shows through |
 | One more storey | A and Q keys; handles on the building [G31, G6b] | Split into stories, by number | A card's plus and minus |
-| Copy | Alt and drag [G31] | Ctrl while moving, or Copy [S2] | Ctrl and drag on a **handle**; not on the building |
+| Copy | Alt and drag [G31] | Ctrl while moving, or Copy [S2] | Ctrl and drag on a **handle**; not on the building (Alt and drag lifts) |
 | Right click | A menu: use, colour, layer, isolate, group [G32] | A menu [help page "Right-click menus"] | **No menu** |
 | Tools in view while drawing | One bar of about 19, movable to any edge [G33] | One row of 14 | Ribbon of 16 tabs, a second strip of 9, a side rail |
 | Start | One small window: address, units, pin or boundary, name | Name and units, then a site import window | An empty dark grid, with the steps at the top right |
@@ -310,16 +310,16 @@ the most the limits allow), `map/colour-lens.js:69` (colour by use), `assets/tem
 - The YouTube videos; a full picture of Giraffe's working screen. A Gemini key, or the video files, would let them be watched.
 - A dropped .rvt may be offered to the Takeoff mode (`io/file-route.js:23`), whose own help says it does not read them (not tried).
 
-## 11. The owner's decisions (asked 2026-12-25)
+## 11. The owner's decisions
 
-| | Question | Recommended | Answer |
+| | Question | Recommended | Answer, 2026-12-25 |
 |---|---|---|---|
-| D1 | What should people see first? | The simple screen, with the full ribbon under All tools. This changes V349c | open |
-| D2 | Which first? | Safe dragging and the answers at the pointer (ranks 1 and 2); then V375 if its own D1 to D8 are approved (rank 4); then the clearer drawing and the simple screen | open |
-| D3 | Sharing and live editing, which need a server and break "no account, nothing sent"? | Not now | open |
-| D4 | An AI assistant, with a cost for each use? | Not now; decide after the simple screen | open |
+| D1 | What should people see first? | The simple screen, with the full ribbon under All tools. This changes V349c | "do what's best to, but do not remove any functions that we have. The goal is to make it clean." Design: `docs/work-orders/v377/SPEC.md` |
+| D2 | Which first? | Safe dragging and the answers at the pointer (ranks 1 and 2); then the others | "I agree on the step 1 and 2." Design: `docs/work-orders/v376/SPEC.md` |
+| D3 | Sharing and live editing, which need a server and break "no account, nothing sent"? | Not now | Wait; plan it, "most likely this will be a live app". `plan-live-and-ai.md` |
+| D4 | An AI assistant, with a cost for each use? | Not now; decide after the simple screen | Wait; start from CadCraft's connector. `plan-live-and-ai.md` |
 
-Nothing is built until these are answered and a design is approved.
+Nothing is built until the two designs are approved. The owner still wants the YouTube videos covered.
 
 ## 12. References
 
