@@ -1,4 +1,4 @@
-/* e3_analyse.mjs -- V370 (V368 while written) research experiment E3, the analysis (data, not a suite): how often an opening gesture would
+/* e3_analyse.mjs -- V372 (V368 while written) research experiment E3, the analysis (data, not a suite): how often an opening gesture would
    fire by accident in ordinary hand use, and how reliably it fires when meant.
      node docs/research/experiments/tool-ring/e3_analyse.mjs [e3-raw.json] [e3-results.json]
    Part A, measured: every frame of e3-raw.json (six hand shapes, each turned through yaw and both pitch sets, both hands,

@@ -49,6 +49,13 @@ marked "site edit, not checked"; sent and received as a BCF 2.1 file with a side
 with the conflicts listed; saved with the project and its file. H5 holds: GlobalIds kept through BIM and BimCraft's
 editor. Checks: the browser check 59 of 59, 1042/1042 unit tests, `npm run check`. PR #254.
 
+2026-12-25: V372 researched, the tool ring: the app's tools around the hand (`docs/research/research-tool-ring.md`), the
+third phase from the owner's feedback of 2026-12-10. A fist opening into the palm, a key or a button opens a ring of up
+to eight of the app's tools around the tracked hand; a tool is chosen by the hand's movement and run by a pinch. Found:
+since V276 the palm check is inverted (`hand-track.js:171` passes MediaPipe's label, not the user's own hand), so a pinch
+is refused with the palm toward the screen. No app code changed. The owner's decisions D1 to D9 asked. V372 is the tool
+ring's number (its PR, #254, is open); it was V368, then V370, while the two lines of work overlapped.
+
 2026-12-24: V364 and V365 written, one connected path from mass to building (`docs/research/research-mass-to-building.md`;
 plans in `docs/work-orders/v364/` and `v365/`). The owner: the apps do not feel connected, "Write the workflow spec". Found:
 the BIM building counts in no area (GBA, FAR, pro forma), selection is not shared, and nothing makes a building from a mass.

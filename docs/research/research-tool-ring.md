@@ -1,10 +1,10 @@
-# Research: the tool ring, the app's tools around the hand (V370)
+# Research: the tool ring, the app's tools around the hand (V372)
 
 Started and written 2026-12-24 by Claude, at the owner's request ("Research the tool ring"), following
 `docs/research/research-protocol.md`. Third of the three phases planned from the owner's feedback of 2026-12-10, after
-V362 (the user's own hand) and V363 (field reports). Numbered V370 because V364 to V369 were taken by another line of
-work (PRs #262, #263, #265 and #266, all merged by 2026-12-24). The readers' notes and the second reader's record call
-it V368, its number while they worked.
+V362 (the user's own hand) and V363 (field reports). Numbered V372 because V364 to V371 were taken by another line of
+work (PRs #262, #263, #265, #266 and #268, all merged by 2026-12-25). It was V368 while the readers and the second
+reader worked, as their notes call it, then briefly V370.
 
 Three readers worked in parallel, and their notes sit beside this one, in `docs/research/research-tool-ring/`:
 
@@ -463,7 +463,7 @@ E3's analyses came out byte for byte the same, E3's Chromium render frame for fr
   of 136 frames. The bloom's catch rate already includes those misses. The hand's continuity of side (`bimHfAssign`)
   rides over label flips.
 - **The headset mode** stops the hand's events and draws in stereo (`headset-view.js:110-112`, `171-172`). No ring
-  there in V370 (D9).
+  there in V372 (D9).
 - **Screens.** On phones the palette replaces the ribbon (`ribbon.js:116-120`); on the overlay tier, phones and
   tablets, the palette shows and the dock is hidden (`left-shell.css:86-87`). The ring is drawn in screen pixels, so it
   fits any of them within the clamp.
@@ -495,7 +495,7 @@ From `inventory.md` (parts 1 to 4), with the key lines re-read here (part 3) and
 A build would add one file (`src/js/engine/xr/hand-ring.js`, its pure parts unit-tested like `hand-model.js`) and
 touch `hand-track.js`, `hand-input.js`, `hand-view.js` (the Hands panel), `hooks-boards.js`, `src/index.html` and the
 CSS; `inventory.md` part 4 lists each and why, and its browser check would be
-`tests/e2e/bim_phase370_tool_ring_check.mjs`. The palette's icon table, `BIM_TPAL_TOOLS`, is private to its file and
+`tests/e2e/bim_phase372_tool_ring_check.mjs`. The palette's icon table, `BIM_TPAL_TOOLS`, is private to its file and
 would be exported; Undo's icon is in `shell.js`, outside the engine's modules, and would be copied. Files already over
 400 lines (`tool-palette.js` 502, `touch-input.js` 531, `hooks-boards.js` 556, `drawing-input.js` 922) are read from,
 not grown, where it can be helped.
@@ -526,7 +526,7 @@ not grown, where it can be helped.
   uses; the size formula and its table; eight of the ten external sources as quoted. Corrected, and applied here:
   1. The palm fix breaks two browser checks, V276's and V362's, not one (4.1, D1).
   2. E2 does not decide H4: the fingertip's scatter has no source (H4, 4.5, parts 5 and 6, D5).
-  3. The phase number was taken while the note was written (now V370).
+  3. The phase number was taken while the note was written (now V372, after main took V370 as well).
   4. A pinch can close a polyline at its first point; what needs a keyboard is leaving it open, undoing a point, arc
      and line, and cancelling (H1, 4.7, D7).
   5. Unity XRI's documented 15 degree closing margin works out at 2 to 4 degrees (4.4).
@@ -630,10 +630,10 @@ browser checks rerun.
 - (b) In the hands' three.js scene, which needs every icon and name turned into a texture.
 
 **D9. Headsets?**
-- (a) Later, not in V370. The app's headset mode stops the hand's events and the ring is drawn on the screen. A headset
+- (a) Later, not in V372. The app's headset mode stops the hand's events and the ring is drawn on the screen. A headset
   ring needs its own opening, since Quest's system takes the palm pinch and Meta recommends the non-dominant hand's
   palm-up index pinch, and it needs a 3D drawing. **Recommended** (`practice.md` C8).
-- (b) In V370 as well.
+- (b) In V372 as well.
 
 ## 12. References
 

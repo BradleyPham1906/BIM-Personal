@@ -1,4 +1,4 @@
-/* e2_closed_form.mjs -- V370 (V368 while written) research, E2's check (data, not a suite): the closed form of section 2.3 against the
+/* e2_closed_form.mjs -- V372 (V368 while written) research, E2's check (data, not a suite): the closed form of section 2.3 against the
    Monte Carlo's 'dir' crossing errors in e2-results.json.
      node docs/research/experiments/tool-ring/e2_closed_form.mjs [e2-results.json] > e2-closedform.txt
    P_wrong(N) = 2 [1 - Phi((180 / N) / sigma_theta)], sigma_theta^2 = sigma_human^2 + (off / R)^2 + (jit / r0)^2

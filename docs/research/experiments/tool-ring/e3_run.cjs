@@ -1,4 +1,4 @@
-/* e3_run.cjs -- V370 (V368 while written) research experiment E3, its measured part (data, not a suite): runs e1_render.html in headless
+/* e3_run.cjs -- V372 (V368 while written) research experiment E3, its measured part (data, not a suite): runs e1_render.html in headless
    Chromium over six hand shapes, each turned through yaw and both pitch sets, and writes MediaPipe's raw answers.
    node docs/research/experiments/tool-ring/e3_run.cjs [out.json]      (default docs/research/experiments/tool-ring/e3-raw.json)
    The shapes are bends of the generic hand's joints (e1_render.html's setPose2, forward kinematics: radians per joint,

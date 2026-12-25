@@ -1,4 +1,4 @@
-# V370 research (V368 while it was written): the tool ring, what the app already has (inventory)
+# V372 research (V368 while it was written): the tool ring, what the app already has (inventory)
 
 > Second reader, 2026-12-25: this note's lines are at `2be8b4ff`; six files moved when main was merged (`039203d4`).
 > The corrections are in `second-reader.md`; the main note, `../research-tool-ring.md`, carries them.
@@ -755,7 +755,7 @@ Where each gap would be closed, by what the files hold today; no code here, and 
 | `src/js/engine/testing/hooks-boards.js` | New `window.__a3dHands` members: the ring's state, its items and their screen points, so a check can aim at one (`hooks-boards.js:521-556`) |
 | `src/css/workspace/engine-chrome.css` | The Hands panel's new control, beside `.a3d-hands` (`engine-chrome.css:275-279`) |
 | `tests/unit/hand-ring.test.mjs` (new) | The pure parts, through `tests/unit/helpers/engine.mjs`, as `tests/unit/hand-model.test.mjs` does |
-| `tests/e2e/bim_phase370_tool_ring_check.mjs` (new) | A Node Playwright check fed by `__a3dHands.feed`, built on V276's synthetic hand and aiming (`bim_phase276_hands_check.mjs:23-39`, `74-86`); run with `node`, since `run_all.py` collects only `*.py` |
+| `tests/e2e/bim_phase372_tool_ring_check.mjs` (new) | A Node Playwright check fed by `__a3dHands.feed`, built on V276's synthetic hand and aiming (`bim_phase276_hands_check.mjs:23-39`, `74-86`); run with `node`, since `run_all.py` collects only `*.py` |
 | `canvas_v10.html` | Rebuilt by `python3 tools/build_app.py`, never edited |
 
 Sizes against the 400-line guideline (counted today): `hand-input.js` 124, `hand-model.js` 183, `hand-view.js` 228,

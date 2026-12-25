@@ -1,4 +1,4 @@
-/* e2_filter.mjs -- V370 (V368 while written) research, part of E2 (data, not a suite): the One Euro filter's two costs, checked against the
+/* e2_filter.mjs -- V372 (V368 while written) research, part of E2 (data, not a suite): the One Euro filter's two costs, checked against the
    closed forms of section 2.2 of docs/research/research-tool-ring/math.md, with the app's own bimHdEuro.
      node docs/research/experiments/tool-ring/e2_filter.mjs [e2-filter.json]
    1. jitter left on a still point (white noise of a realistic size, 30 frames a second): simulated against

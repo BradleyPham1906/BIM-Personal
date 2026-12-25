@@ -1,9 +1,9 @@
-# V370 tool ring (V368 while it was written): the math, the sources and the measurements (a reader's note)
+# V372 tool ring (V368 while it was written): the math, the sources and the measurements (a reader's note)
 
 > Second reader, 2026-12-25: its corrections to this note (among them the fingertip scatter, which has no source, and
 > the filter's 12.4 px) are in `second-reader.md`; the main note, `../research-tool-ring.md`, carries them.
 
-Written by Claude (a research reader for V368, now V370), 2026-12-24, for `docs/research/research-tool-ring.md`. It answers the
+Written by Claude (a research reader for V368, now V372), 2026-12-24, for `docs/research/research-tool-ring.md`. It answers the
 five questions of the math brief (placement, stability, selection geometry, activation, depth and size) with
 derivations, primary sources and experiments run here. Scripts and raw results: `docs/research/experiments/tool-ring/`.
 Evidence levels: P (read in the source itself, or measured here), S (a dependable secondary source, the gap said),

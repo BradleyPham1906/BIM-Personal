@@ -1,4 +1,4 @@
-/* e1_run.cjs -- V370 (V368 while written) research experiment E1 (data, not a suite): runs e1_render.html in headless Chromium.
+/* e1_run.cjs -- V372 (V368 while written) research experiment E1 (data, not a suite): runs e1_render.html in headless Chromium.
    node docs/research/experiments/tool-ring/e1_run.cjs [out.json] [quick|repro]
    Serves the repository over http on a free port, renders the generic hands through the turns of CFG below, gives each
    mirrored, noisy frame to the vendored MediaPipe 1.2.3, and writes the raw answers (default

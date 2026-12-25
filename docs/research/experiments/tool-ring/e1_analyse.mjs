@@ -1,4 +1,4 @@
-/* e1_analyse.mjs -- V370 (V368 while written) research experiment E1's numbers from e1_run.cjs's raw answers (data, not a suite).
+/* e1_analyse.mjs -- V372 (V368 while written) research experiment E1's numbers from e1_run.cjs's raw answers (data, not a suite).
    node docs/research/experiments/tool-ring/e1_analyse.mjs [e1-raw.json] [e1-results.json]
    For every frame: the candidate ring anchors (the palm centre from the image points; the palm centre, the wrist, a point
    8 cm beyond the little-finger side and a point 5 cm out of the palm, from the app's own fit: bimHfShape with a

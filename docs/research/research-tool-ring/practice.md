@@ -1,4 +1,4 @@
-# Reader note: radial and hand-attached menus in practice (V370, the tool ring; V368 while it was written)
+# Reader note: radial and hand-attached menus in practice (V372, the tool ring; V368 while it was written)
 
 > Second reader, 2026-12-25: its corrections to this note (among them Unity XRI's closing margin, the Bailly quote and
 > Jang et al.'s ratio) are in `second-reader.md`; the main note, `../research-tool-ring.md`, carries them.

@@ -1,4 +1,4 @@
-// V370 (V368 while written) E4: the palm flag's sign, from first principles (2026-12-24).
+// V372 (V368 while written) E4: the palm flag's sign, from first principles (2026-12-24).
 // Rerun: node docs/research/experiments/tool-ring/e4_palm_sign.mjs > docs/research/experiments/tool-ring/e4-results.txt
 // The user's right hand is built from anatomy, not rendered, in the app's camera frame [the user's right, up, depth
 // from the camera], which is right-handed (right x up points from the camera toward the user), and passed through the

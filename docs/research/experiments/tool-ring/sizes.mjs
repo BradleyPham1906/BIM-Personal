@@ -1,4 +1,4 @@
-/* sizes.mjs -- V370 (V368 while written) research, section 2.5's table (data, not a suite): the ring's radius on screen and the spacing of its
+/* sizes.mjs -- V372 (V368 while written) research, section 2.5's table (data, not a suite): the ring's radius on screen and the spacing of its
    items along it, from the app's projection: bimHdToWorld scales the camera-frame hand by k about the view's eye and
    toScreen projects with a focal of 1.2 H, so k cancels and a length R at the webcam depth Z is R * 1.2 H / Z pixels
    (perspective); the webcam's own picture has R * 554.26 / Z (bimHdFocal(640, 60)).

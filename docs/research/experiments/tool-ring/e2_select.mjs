@@ -1,4 +1,4 @@
-/* e2_select.mjs -- V370 (V368 while written) research experiment E2 (data, not a suite): how often a ring of N items picks the wrong item
+/* e2_select.mjs -- V372 (V368 while written) research experiment E2 (data, not a suite): how often a ring of N items picks the wrong item
    under the tracker noise E1 measured, for three ways of choosing, with and without hysteresis. A seeded Monte Carlo
    simulation (mulberry32, seed 368); it uses the app's own One Euro filter (bimHdEuro, loaded as the unit tests load
    the engine) where a filter is named.
