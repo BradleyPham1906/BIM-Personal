@@ -10,7 +10,7 @@ To run a task's tests, put its number in: `node --test --test-name-pattern="WO-0
 
 Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 
-## [ ] A-0 [ChatGPT] Put the given files in place
+## [x] A-0 [ChatGPT] Put the given files in place
 
 - Copy `docs/work-orders/v375/files/zoning-table.js` to `src/js/engine/map/zoning-table.js`, and `docs/work-orders/v375/tests/lot-rules.test.mjs` to `tests/unit/lot-rules.test.mjs`. Do not change either.
 - Append `docs/work-orders/v375/files/part-a.css` to the end of `src/css/shell/path-bar.css`.
