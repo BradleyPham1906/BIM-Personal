@@ -21,14 +21,16 @@ const W8 = (ms) => page.waitForTimeout(ms);
 await page.goto(base + '/canvas_v10.html');
 await page.waitForFunction(() => window.__a3dEnter && window.__a3dHands && window.__a3dCurvedWall, null, { timeout: 60000 });
 await page.evaluate(() => {
-  // a right hand: MediaPipe's world points (metres, x right, y down, z away), the fingers up, the palm to the camera
+  // the user's right hand, which MediaPipe calls 'left' in the app's mirrored picture (V362 H7, V372 E4): MediaPipe's
+  // world points (metres, x right, y down, z away), the fingers up, the thumb toward -x, the palm to the camera
   const P = [[0,0,0],[-0.03,-0.02,0],[-0.045,-0.04,0],[-0.055,-0.06,0],[-0.06,-0.08,0],[-0.025,-0.09,0],[-0.026,-0.13,0],[-0.027,-0.155,0],[-0.028,-0.175,0],
     [0,-0.092,0],[0,-0.135,0],[0,-0.162,0],[0,-0.184,0],[0.022,-0.088,0],[0.023,-0.128,0],[0.024,-0.152,0],[0.025,-0.172,0],[0.042,-0.08,0],[0.044,-0.11,0],[0.045,-0.128,0],[0.046,-0.145,0]];
   // a hand with its middle at image (cx, cy), depth z metres, focal f px; pinch: the thumb tip on the index tip; flip: palm to the user
   window.__mk = (side, cx, cy, z, pinch, flip) => {
-    // seen from behind (the palm to the user) a hand is its mirror image across x
-    let w = P.map((p) => [(side === 'left') !== !!flip ? -p[0] : p[0], p[1], 0]);
-    w = w.map((p, i) => [p[0], p[1], (i % 4 === 0 && i ? -0.012 : 0)]);   // the fingertips a little toward the camera
+    // V372 D1: the label matches the geometry, as MediaPipe's does: 'right' is P mirrored across x (the user's left hand).
+    // Turned 180 degrees about up (the palm to the user), x changes sign and the fingertips curl away from the camera.
+    let w = P.map((p) => [(side === 'right') !== !!flip ? -p[0] : p[0], p[1], 0]);
+    w = w.map((p, i) => [p[0], p[1], (i % 4 === 0 && i ? (flip ? 0.012 : -0.012) : 0)]);   // the fingertips a little toward the palm's side
     if (pinch) w[4] = [w[8][0] + 0.004, w[8][1], w[8][2]];
     const f = window.__a3dHands.focal(), m = [0, 5, 9, 13, 17].reduce((a, i) => [a[0] + w[i][0] / 5, a[1] + w[i][1] / 5], [0, 0]);
     const img = w.map((p) => [cx + (p[0] - m[0]) * f / z / 640, cy + (p[1] - m[1]) * f / z / 480]);
@@ -132,15 +134,16 @@ const two = await page.evaluate(() => {
   return { before, after: window.__a3dHands.camera(), log: window.__a3dHands.log().filter((e) => e.src === 'hands').map((e) => e.type).slice(0, 2) };
 });
 ck(two.before && two.after && two.after.dist < two.before.dist * 0.75, 'two hands pinching and moving apart bring the model closer (' + JSON.stringify(two) + ')');
-// the calibration: an open hand held at 40 cm for two seconds sets the focal length (here seen as at 45 cm before it)
+// the calibration is V362's (its own check calibrates a turning hand); since V362 the first one asks first, and Cancel keeps nothing
 const cal = await page.evaluate(async () => {
-  const f0 = window.__a3dHands.focal();
   document.querySelector('.a3d-hands [data-hv="cal"]').click();
-  const t0 = performance.now();
-  while (performance.now() - t0 < 3000) { window.__feed([window.__mk('right', 0.5, 0.5, 0.45, false, false)], 1); await new Promise((r) => setTimeout(r, 40)); }
-  return { f0, f: window.__a3dHands.calib().f, toast: (document.getElementById('a3d-toast') || {}).textContent || '' };
+  await new Promise((r) => setTimeout(r, 100));
+  const ask = !document.querySelector('.a3d-hands .a3d-hands-ask').hidden;
+  document.querySelector('.a3d-hands [data-hv="no"]').click();
+  await new Promise((r) => setTimeout(r, 100));
+  return { ask, hand: window.__a3dHands.calib().hand, st: window.__a3dHands.calibState().st };
 });
-ck(cal.f && Math.abs(cal.f - cal.f0 * 0.4 / 0.45) < 1, 'Calibrate: the focal length from an open hand at 40 cm (' + JSON.stringify(cal) + ')');
+ck(cal.ask && !cal.hand && cal.st !== 'consent', 'Calibrate asks before the first calibration, and Cancel keeps nothing (' + JSON.stringify(cal) + ')');
 // the panel fits and Off stops everything
 for (const [w, h] of [[390, 844], [820, 1180], [1600, 900]]) {
   await page.setViewportSize({ width: w, height: h }); await W8(300);

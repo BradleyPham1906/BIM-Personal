@@ -651,6 +651,24 @@ body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
 .a3d-hands-ask[hidden]{display:none}
 .a3d-hands-ask button{font:12px/1.2 Inter,system-ui,sans-serif;color:#fff;background:#2f6fb5;border:1px solid #3f82cc;border-radius:6px;padding:5px 10px;cursor:pointer}
 .a3d-hands-ask button+button{background:transparent;border-color:#46505a;color:#dfe4ea}
+/* __acad3dV372: the tool ring (docs/work-orders/v372/SPEC.md 4.3): over the whole window while open, so a click outside
+   closes it; 48 px round items with their names under them; the outline that grows while the gesture is held */
+.a3d-ring{position:fixed;inset:0;z-index:10040;background:transparent;touch-action:none}
+.a3d-ring[hidden],.a3d-ringform[hidden]{display:none}
+.a3d-ring-bg{position:fixed;pointer-events:none;overflow:visible}
+.a3d-ring-bg circle{fill:rgba(20,23,27,.28);stroke:rgba(223,228,234,.55);stroke-width:1.5}
+.a3d-ring-bg .a3d-ring-dead{fill:rgba(223,228,234,.08);stroke:rgba(223,228,234,.35);stroke-dasharray:3 4}
+.a3d-ringb{position:fixed;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid #5a6470;background:rgba(28,31,36,.94);color:#f2f4f7;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45);transition:background .12s,transform .12s}
+.a3d-ringb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.a3d-ringb span{position:absolute;top:52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px/1.2 Inter,system-ui,sans-serif;
+  color:#f2f4f7;background:rgba(20,23,27,.86);border-radius:4px;padding:2px 6px;pointer-events:none}
+.a3d-ringb:hover,.a3d-ringb:focus-visible{background:#2c333c;outline:2px solid #6aa9ff;outline-offset:2px}
+.a3d-ringb.lit{background:#0a84ff;border-color:#5aaeff;transform:scale(1.12)}
+.a3d-ringform{position:fixed;z-index:10040;pointer-events:none}
+.a3d-ringform svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.a3d-ringform circle{fill:none;stroke:#0a84ff;stroke-width:3;stroke-linecap:round;opacity:.9}
+@media (prefers-reduced-motion:reduce){.a3d-ringb{transition:none}.a3d-ringb.lit{transform:none}}
 /* __acad3dV116: the layout tabs, the space button, and the menus they open */
 .a3d-laytabs{display:flex;align-items:stretch;align-self:stretch;flex:0 1 auto;min-width:0;overflow:hidden;margin-left:-10px;border-right:1px solid #101214}
 .a3d-lt{flex:0 1 auto;min-width:0;max-width:180px;background:transparent;border:0;border-right:1px solid #101214;color:#a9abae;padding:0 12px;font:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -52501,6 +52519,167 @@ function bimInPointerNext(state, ev, threshold) {
   /* the user's own hand for a label of the mirrored frame: MediaPipe Tasks names the subject's own hand in an
      unmirrored image (hand_landmarker_result.d.ts; E3), and the app mirrors the frame first */
   function bimHfUser(side){return side==='left'?'right':side==='right'?'left':null;}
+  /* ================= __acad3dV372: the tool ring's pure core =================
+     docs/work-orders/v372/SPEC.md part 4; the numbers are the research's (docs/research/research-tool-ring.md, E2, E3,
+     E5). How open, closed and turned toward the screen a hand is; the opening gesture (a fist opening into a flat palm
+     toward the screen, held 0.8 s); a two-axis One Euro filter for the ring's anchor; where the ring and its eight places
+     sit; which item the palm's direction lights, with hysteresis; dwell; and the gate that keeps a fist's pinch from
+     clicking before the ring opens. Pure: none uses another file's names or changes what it is given; each answers a
+     new state. Times in milliseconds unless said; screen points in pixels, y down. */
+  var BIM_RG={open:0.9,openMin:0.85,closed:0.75,toward:45,away:60,hold:800,win:600,lit:0.5,clear:0.25,hyst:5,dwell:400,
+    drag:32,after:250,euro:{minCutoff:0.5,beta:0.007,dCutoff:1},rFrac:0.7,len:0.178,rMin:120,rMax:0.4,rPtr:140,edge:34,n:8};
+  var BIM_RG_FINGERS=[[5,6,7,8],[9,10,11,12],[13,14,15,16],[17,18,19,20]];
+  /* the eight with no tool running, clockwise from the top (D7): the four most used on the axes */
+  var BIM_RG_DEFAULT=['select','s:rect','s:line','s:circle','m:del','bim:dim','undo','pan'];
+  function bimRgSub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+  function bimRgLen(a){return Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2]);}
+  /* each finger's straightness, knuckle to tip over the sum of its three segments (1 straight), from MediaPipe's 21 world
+     points: {mean, min} of the four fingers, or null */
+  function bimRgStraight(w){
+    var i,f,s,L,sum=0,min=Infinity;
+    if(!w||w.length!==21)return null;
+    for(i=0;i<4;i++){
+      f=BIM_RG_FINGERS[i];
+      L=bimRgLen(bimRgSub(w[f[1]],w[f[0]]))+bimRgLen(bimRgSub(w[f[2]],w[f[1]]))+bimRgLen(bimRgSub(w[f[3]],w[f[2]]));
+      if(!(L>0))return null;
+      s=bimRgLen(bimRgSub(w[f[3]],w[f[0]]))/L;
+      sum+=s;if(s<min)min=s;
+    }
+    return {mean:sum/4,min:min};
+  }
+  /* the palm's angle to the camera, degrees (0 facing it squarely): its outward normal (j6 - j0) x (j21 - j0) from the 25
+     joints in the camera frame [right, up, forward], reversed for the user's left hand, against the direction from the
+     palm's centre (joints 0, 6, 11, 16, 21) to the camera at the origin */
+  function bimRgCamDeg(j,user){
+    var a,b,n,c=[0,0,0],k,K=[0,6,11,16,21],ln,lc,cs;
+    if(!j||j.length!==25)return null;
+    a=bimRgSub(j[6],j[0]);b=bimRgSub(j[21],j[0]);
+    n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    if(user==='left')n=[-n[0],-n[1],-n[2]];
+    for(k=0;k<5;k++){c[0]-=j[K[k]][0]/5;c[1]-=j[K[k]][1]/5;c[2]-=j[K[k]][2]/5;}
+    ln=bimRgLen(n);lc=bimRgLen(c);
+    if(!(ln>1e-12&&lc>1e-12))return null;
+    cs=(n[0]*c[0]+n[1]*c[1]+n[2]*c[2])/ln/lc;
+    return Math.acos(Math.max(-1,Math.min(1,cs)))*180/Math.PI;
+  }
+  /* the opening gesture, one frame f {t, open, closed, toward}: a run of open frames turned toward the screen opens the
+     ring at BIM_RG.hold if it began within BIM_RG.win of a closed frame; any other frame ends the run. Answers {st, fire,
+     prog} with prog 0 to 1 while an armed run is held. */
+  function bimRgBloom(st,f){
+    var s={tc:st&&typeof st.tc==='number'?st.tc:null,r0:st&&typeof st.r0==='number'?st.r0:null,armed:!!(st&&st.armed)},el;
+    if(!f||typeof f.t!=='number')return {st:s,fire:false,prog:0};
+    if(f.closed){s.tc=f.t;s.r0=null;s.armed=false;return {st:s,fire:false,prog:0};}
+    if(f.open&&f.toward){
+      if(s.r0===null){s.r0=f.t;s.armed=s.tc!==null&&f.t-s.tc<=BIM_RG.win;}
+      if(!s.armed)return {st:s,fire:false,prog:0};
+      el=f.t-s.r0;
+      if(el>=BIM_RG.hold)return {st:{tc:null,r0:null,armed:false},fire:true,prog:1};
+      return {st:s,fire:false,prog:el/BIM_RG.hold};
+    }
+    s.r0=null;s.armed=false;
+    return {st:s,fire:false,prog:0};
+  }
+  /* the One Euro filter (Casiez, Roussel and Vogel 2012) on a point [x, y], one cutoff for both axes from the speed of the
+     smoothed derivative; t in seconds; o {minCutoff, beta, dCutoff}. Answers {state, value}. */
+  function bimRgEuro2(state,p,t,o){
+    var oo=o||BIM_RG.euro,dt,ad,dx,dy,ex,ey,fc,a,x,y;
+    function alpha(fc,dt){return 1/(1+(1/(2*Math.PI*fc))/dt);}
+    if(!state)return {state:{x:[p[0],p[1]],dx:[0,0],t:t},value:[p[0],p[1]]};
+    dt=t-state.t;
+    if(!(dt>0))return {state:{x:state.x.slice(),dx:state.dx.slice(),t:state.t},value:state.x.slice()};
+    ad=alpha(oo.dCutoff,dt);
+    dx=(p[0]-state.x[0])/dt;dy=(p[1]-state.x[1])/dt;
+    ex=state.dx[0]+ad*(dx-state.dx[0]);ey=state.dx[1]+ad*(dy-state.dx[1]);
+    fc=oo.minCutoff+oo.beta*Math.sqrt(ex*ex+ey*ey);
+    a=alpha(fc,dt);
+    x=state.x[0]+a*(p[0]-state.x[0]);y=state.x[1]+a*(p[1]-state.x[1]);
+    return {state:{x:[x,y],dx:[ex,ey],t:t},value:[x,y]};
+  }
+  /* the ring's screen radius: at least BIM_RG.rMin, at most BIM_RG.rMax of the view's smaller side, the view winning */
+  function bimRgRadius(r,w,h){
+    var top=BIM_RG.rMax*Math.min(w,h);
+    return Math.min(top,Math.max(BIM_RG.rMin,r>0?r:0));
+  }
+  /* the centre moved inward so the ring and its icons stay in a w by h view */
+  function bimRgCentre(c,R,w,h){
+    var m=R+BIM_RG.edge;
+    function one(v,size){return size<2*m?size/2:Math.max(m,Math.min(size-m,v));}
+    return [one(c[0],w),one(c[1],h)];
+  }
+  /* item i's angle, degrees on the screen (y down, so clockwise), 0 at the right: the top is -90 */
+  function bimRgAngle(i,n){return -90+i*360/(n||BIM_RG.n);}
+  function bimRgPlaces(c,R,n){
+    var out=[],i,a,k=n||BIM_RG.n;
+    for(i=0;i<k;i++){a=bimRgAngle(i,k)*Math.PI/180;out.push([c[0]+R*Math.cos(a),c[1]+R*Math.sin(a)]);}
+    return out;
+  }
+  function bimRgAngDist(a,b){var d=((a-b)%360+540)%360-180;return Math.abs(d);}
+  /* which place the palm's direction lights: lit the place lit now (-1 none), d the anchor's offset from the centre, R the
+     radius, slots the places (a falsy entry is empty). Cleared inside BIM_RG.clear R; lit from BIM_RG.lit R by the nearest
+     place in angle; in between, a lit place stays and still follows. A lit place keeps the light while its angle from d is
+     within its nearest rival's plus twice BIM_RG.hyst: for equal sectors, BIM_RG.hyst past their edge. */
+  function bimRgPick(lit,d,R,slots){
+    var n=slots?slots.length:0,r,phi,best=-1,bd=Infinity,i,ad;
+    if(!(R>0)||!n||!d)return -1;
+    r=Math.sqrt(d[0]*d[0]+d[1]*d[1]);
+    if(r<BIM_RG.clear*R)return -1;
+    if(!(lit>=0&&lit<n&&slots[lit])&&r<BIM_RG.lit*R)return -1;
+    phi=Math.atan2(d[1],d[0])*180/Math.PI;
+    for(i=0;i<n;i++){if(!slots[i])continue;ad=bimRgAngDist(phi,bimRgAngle(i,n));if(ad<bd){bd=ad;best=i;}}
+    if(lit>=0&&lit<n&&slots[lit]&&bimRgAngDist(phi,bimRgAngle(lit,n))<=bd+2*BIM_RG.hyst)return lit;
+    return best;
+  }
+  /* hold still to choose: the same place lit for BIM_RG.dwell runs it. Answers {st, run}. */
+  function bimRgDwell(st,lit,t){
+    if(!(lit>=0))return {st:{lit:-1,t0:null},run:false};
+    if(!st||st.lit!==lit||typeof st.t0!=='number')return {st:{lit:lit,t0:t},run:false};
+    if(t-st.t0>=BIM_RG.dwell)return {st:{lit:-1,t0:null},run:true};
+    return {st:{lit:st.lit,t0:st.t0},run:false};
+  }
+  /* the gate a hand's pinch passes through while the gesture is on (SPEC 4.2, E5): f {pinch, closed, t, p}. A pinch that
+     begins in an open or relaxed hand presses at once. One that begins in a closed hand waits: moved BIM_RG.drag px it was
+     a drag, pressed where it began; ended, the gate waits BIM_RG.after for the hand to stay closed (a click, where it began)
+     or not (the hand opened, as the gesture does, or relaxed: nothing). Answers {g, out}: the pointer's events, each
+     {type: 'down', 'move' or 'up', p}. */
+  function bimRgGate(g,f){
+    var s=g&&g.ph?{ph:g.ph,t0:g.t0,p0:g.p0,tUp:g.tUp}:{ph:'idle',t0:null,p0:null,tUp:null},out=[],dx,dy,r;
+    if(!f||!f.p)return {g:s,out:out};
+    if(s.ph==='after'){
+      if(!f.closed)return bimRgGate(null,f);   /* the hand opened or relaxed: nothing was pressed, and this frame starts afresh */
+      if(f.pinch||f.t-s.tUp>=BIM_RG.after){   /* still closed: it was a click, where the pinch began */
+        r=bimRgGate(null,f);
+        return {g:r.g,out:[{type:'down',p:s.p0},{type:'up',p:s.p0}].concat(r.out)};
+      }
+      return {g:s,out:out};
+    }
+    if(s.ph==='wait'){
+      if(f.pinch){
+        dx=f.p[0]-s.p0[0];dy=f.p[1]-s.p0[1];
+        if(Math.sqrt(dx*dx+dy*dy)>=BIM_RG.drag){out.push({type:'down',p:s.p0},{type:'move',p:f.p});s={ph:'pass',t0:null,p0:null,tUp:null};}
+        return {g:s,out:out};
+      }
+      if(!f.closed)return bimRgGate(null,f);
+      return {g:{ph:'after',t0:s.t0,p0:s.p0,tUp:f.t},out:out};
+    }
+    if(s.ph==='pass'){
+      if(f.pinch){out.push({type:'move',p:f.p});return {g:s,out:out};}
+      out.push({type:'up',p:f.p});
+      return {g:{ph:'idle',t0:null,p0:null,tUp:null},out:out};
+    }
+    if(f.pinch){
+      if(f.closed)return {g:{ph:'wait',t0:f.t,p0:f.p.slice(),tUp:null},out:out};
+      out.push({type:'down',p:f.p});
+      return {g:{ph:'pass',t0:null,p0:null,tUp:null},out:out};
+    }
+    out.push({type:'move',p:f.p});
+    return {g:s,out:out};
+  }
+  /* the ring's eight places: run null for the default set, else a running tool's options {close, arc, line, undo}: Finish
+     (top), Close (top right), Arc or Line (right), Cancel (bottom), Undo point (left) */
+  function bimRgSlots(run){
+    if(!run)return BIM_RG_DEFAULT.slice();
+    return ['finish',run.close?'close':null,run.arc?'arc':run.line?'line':null,null,'cancel',null,run.undo?'undopt':null,null];
+  }
   /* ================= __acad3dV276: hands from the camera (WO-09) =================
      docs/work-orders/v276/SPEC.md part 5. MediaPipe Tasks Vision 1.2.3 and its float16 hand model, vendored under
      runtime/mediapipe/1.2.3/ (Apache-2.0, pinned in runtime/MANIFEST.json, built by tools/hands), loaded only when hands
@@ -52508,13 +52687,14 @@ function bimInPointerNext(state, ev, threshold) {
      worker cannot load it (a copy opened from the disk), on the page itself. Each camera frame is mirrored (a selfie
      view: MediaPipe's handedness assumes it) and sent as an ImageBitmap, one at a time. Each answer becomes the 25-joint
      skeleton (bimHdFrom21) in front of the camera (bimHdToCamera), every coordinate through the One Euro filter
-     (bimHdEuro; minCutoff 1 Hz, beta 0.5 s/m, dCutoff 1 Hz: Casiez's starting values with beta set for metres, to retune
-     on the phone), then into the model (bimHdToWorld). Pinch: in under 2.5 cm, out over 4 cm (one camera's wider pair,
-     research-xr-interaction/devices.md); never while the palm faces the user (bimHdPalmFacing toward an eye 0.6 m in
-     front of the camera). A hand not seen for 0.3 s is gone, and lets go. */
+     (bimHdEuro; minCutoff 1 Hz, dCutoff 1 Hz, beta 8.6 s/m: Casiez's 0.007 s/px at 554 px over 0.45 m, __acad3dV372 D2;
+     the depth keeps 0.5, its noise ten times the rest's, research-tool-ring E6), then into the model (bimHdToWorld).
+     Pinch: in under 2.5 cm, out over 4 cm (one camera's wider pair, research-xr-interaction/devices.md); never while the
+     palm faces the user (bimHdPalmFacing, with the user's own hand since V372 D1, toward an eye 0.6 m in front of the
+     camera). A hand not seen for 0.3 s is gone, and lets go. */
   var BIM_HT_VER='1.2.3',BIM_HT_DIR='mediapipe/'+BIM_HT_VER;
   var BIM_HT_SRI='sha256-agZ1ohqZ9jd3KSEzj9ugLqm8gLt2gvpk620M7kOHl9Q=';   /* bim-mediapipe.min.js's SHA-256, as runtime/MANIFEST.json pins it */
-  var BIM_HT_EURO={minCutoff:1,beta:0.5,dCutoff:1},BIM_HT_PIN={enter:0.025,exit:0.04},BIM_HT_EYE=[0,0,0.6],BIM_HT_LOST=300;
+  var BIM_HT_EURO={minCutoff:1,beta:8.6,dCutoff:1},BIM_HT_EURO_Z={minCutoff:1,beta:0.5,dCutoff:1},BIM_HT_PIN={enter:0.025,exit:0.04},BIM_HT_EYE=[0,0,0.6],BIM_HT_LOST=300;
   var A3D_HT={on:false,st:'off',err:'',mode:'',delegate:'',stream:null,video:null,cv:null,worker:null,main:null,busy:false,
     raf:0,w:0,h:0,hands:{left:null,right:null},filt:{},seen:{},fps:0,n:0,t0:0,subs:[]};
   /* the settings kept in this browser: f the calibrated focal length in pixels at image width fw */
@@ -52523,7 +52703,8 @@ function bimInPointerNext(state, ev, threshold) {
     try{s=JSON.parse(localStorage.getItem('acad3dHandsV1')||'{}')||{};}catch(eS){s={};}
     /* __acad3dV362: hand, the user's calibrated hand (bimHfCalibrate's answer, with when); look, how the hand is drawn;
        consent, asked once before the first calibration; withProjects, the projects whose files carry the hand (D4) */
-    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable,
+    /* __acad3dV372: ringGesture, the fist that opens the tool ring (on unless turned off); ringDwell, hold still to choose */
+    return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable,ringGesture:s.ringGesture!==false,ringDwell:!!s.ringDwell,
       hand:(s.hand&&s.hand.bones&&s.hand.bones.length===20&&s.hand.k>0)?s.hand:null,
       look:['clear','solid','tips','hidden'].indexOf(s.look)>=0?s.look:'clear',consent:!!s.consent,len:s.len>0?s.len:null,
       withProjects:Object.prototype.toString.call(s.withProjects)==='[object Array]'?s.withProjects:[]};
@@ -52633,7 +52814,7 @@ function bimInPointerNext(state, ev, threshold) {
      the calibrated size; its place comes from all 21 points (bimHfPlace), smoothed. So bones keep their length and the
      depth does not jump when the hand turns, as the knuckle span's did (research E1 to E3). */
   function bimHtFeed(hands,t,w,h){
-    var H=A3D_HT,i,a,side,f,pts,j,jc,V,k,prev,d,palm,F,q,c,s,prof,kk,bones,cands=[],sides,done={},sm,shape,pl,tq,cen,sp;
+    var H=A3D_HT,i,a,side,f,pts,j,jc,V,k,prev,d,palm,F,q,c,s,prof,kk,bones,cands=[],sides,done={},sm,shape,pl,tq,cen,sp,str;
     if(w>0){H.w=w;H.h=h;}
     f=bimHtFocal();V=camVecs(A3D.cam);k=Math.max(0.05,(A3D.cam.dist||5)/0.45);
     s=bimHtSettings();prof=s.hand;kk=prof&&prof.k>0?prof.k:1;bones=prof&&prof.bones&&prof.bones.length===20?prof.bones:null;
@@ -52657,18 +52838,20 @@ function bimInPointerNext(state, ev, threshold) {
       pl=shape?bimHfPlace(a.img,shape,H.w,H.h,f):null;
       if(!pl)continue;
       tq=[];
-      for(c=0;c<3;c++){q=bimHdEuro(F.t[c]||null,pl.t[c],t/1000,BIM_HT_EURO);F.t[c]=q.state;tq.push(q.value);}
+      for(c=0;c<3;c++){q=bimHdEuro(F.t[c]||null,pl.t[c],t/1000,c===2?BIM_HT_EURO_Z:BIM_HT_EURO);F.t[c]=q.state;tq.push(q.value);}
       pts=pl.pts.map(function(p){return [p[0]+tq[0]-pl.t[0],p[1]+tq[1]-pl.t[1],p[2]+tq[2]-pl.t[2]];});
       jc=bimHdFrom21(pts);
       if(!jc)continue;
       done[side]=true;
       prev=H.hands[side];
       d=Math.sqrt(Math.pow(jc[4][0]-jc[9][0],2)+Math.pow(jc[4][1]-jc[9][1],2)+Math.pow(jc[4][2]-jc[9][2],2));
-      palm=bimHdPalmFacing(jc,side,BIM_HT_EYE);
+      palm=bimHdPalmFacing(jc,bimHfUser(side),BIM_HT_EYE);   /* __acad3dV372 D1: the user's own hand, as the geometry is; MediaPipe's label is the other (research E4) */
       sp=Math.sqrt(Math.pow((a.img[5][0]-a.img[17][0])*H.w,2)+Math.pow((a.img[5][1]-a.img[17][1])*H.h,2));
+      str=bimRgStraight(a.wld);   /* __acad3dV372: from MediaPipe's own world points, as research E3 measured the gate */
       H.hands[side]={side:side,user:bimHfUser(side),mp:a.hand,t:t,c:cands[i].c,img:a.img,wld:a.wld,cam:jc,j:bimHdToWorld(jc,V,k),k:k,
         z:pl.z+tq[2]-pl.t[2],span:Math.sqrt(Math.pow(shape[5][0]-shape[17][0],2)+Math.pow(shape[5][1]-shape[17][1],2)+Math.pow(shape[5][2]-shape[17][2],2)),
-        spanPx:sp,d:d,palm:palm,fitted:!!bones,pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit)};
+        spanPx:sp,d:d,palm:palm,fitted:!!bones,pinch:!palm&&bimHdPinch(prev?prev.pinch:false,d,BIM_HT_PIN.enter,BIM_HT_PIN.exit),
+        open:!!str&&str.mean>=BIM_RG.open&&str.min>=BIM_RG.openMin,closed:!!str&&str.mean<BIM_RG.closed,camDeg:bimRgCamDeg(jc,bimHfUser(side))};
     }
     for(side in H.hands)if(H.hands.hasOwnProperty(side)&&H.hands[side]&&t-H.hands[side].t>BIM_HT_LOST){H.hands[side]=null;delete H.filt[side];}   /* on the tracker's clock */
     bimHtTell();
@@ -52889,7 +53072,7 @@ function bimInPointerNext(state, ev, threshold) {
         P.hands[side]=bimHpHand(W,caps);P.scale[side]=hd.k;
       }
       bimHpDrive(W,P.hands[side],caps,dt,hd.k);
-      if(hd.pinch&&!P.was[side]&&!P.hold[side])bimHpTryGrab(side,hd);   /* only as a pinch begins */
+      if(hd.pinch&&!P.was[side]&&!P.hold[side]&&!bimRgOwns(side))bimHpTryGrab(side,hd);   /* only as a pinch begins; never the tool ring's hand (__acad3dV372) */
       else if(!hd.pinch&&P.hold[side])bimHpRelease(side);
       P.was[side]=hd.pinch;
     }
@@ -52954,9 +53137,14 @@ function bimInPointerNext(state, ev, threshold) {
      mouseup through to the window, click), so every command takes a hand. A pinch never counts while the palm faces the
      user (bimHdPalmFacing, in hand-track.js). A hand that grabbed an element (hand-physics.js) sends nothing. Both hands
      pinching move, turn about the vertical and scale the view of the model by WO-07's handle bar: the model follows the
-     hands (the camera does the opposite), so nothing in the model is changed. */
+     hands (the camera does the opposite), so nothing in the model is changed.
+     __acad3dV372 (docs/work-orders/v372/SPEC.md 4.2, 4.5): while the tool ring's gesture is on, a hand's pinch passes the
+     gate (bimRgGate), so a fist's pinch does not click before the ring opens; the ring's own hand sends nothing, as a
+     held element's does, and a hand that is still pinching when it comes back (from the ring or the two-hand bar) only
+     hovers until it lets go. */
   var BIM_HI_PX=6;   /* a pinch moving fewer pixels is still a click */
-  var A3D_HI={on:false,mouse:null,hand:{left:null,right:null},was:{left:false,right:false},two:null,subs:[],log:[],sending:false};
+  var A3D_HI={on:false,mouse:null,hand:{left:null,right:null},was:{left:false,right:false},two:null,subs:[],log:[],sending:false,
+    gate:{left:null,right:null},held:{left:false,right:false}};
   function bimHiListen(fn){if(A3D_HI.subs.indexOf(fn)<0)A3D_HI.subs.push(fn);}
   function bimHiEmit(src,emit,p){
     var I=A3D_HI,i,k,e;
@@ -53015,8 +53203,9 @@ function bimInPointerNext(state, ev, threshold) {
   }
   /* every tracker update: one hand's pinch as a pointer, two hands' pinches as the handle bar */
   function bimHiHands(hands){
-    var I=A3D_HI,side,hd,p,ev,r,both;
-    both=hands.left&&hands.right&&hands.left.pinch&&hands.right.pinch&&!bimHpHolding('left')&&!bimHpHolding('right');
+    var I=A3D_HI,side,hd,p,ev,r,both,pz,evs,g,k;
+    both=hands.left&&hands.right&&hands.left.pinch&&hands.right.pinch&&!bimHpHolding('left')&&!bimHpHolding('right')&&
+      !bimRgOwns('left')&&!bimRgOwns('right');
     if(both){bimHiTwo(hands);return;}
     if(I.two){I.two=null;bimHiEmit('hands',['dragend'],null);}
     for(side in I.hand){
@@ -53024,18 +53213,27 @@ function bimInPointerNext(state, ev, threshold) {
       hd=hands[side];
       if(!hd){
         if(I.hand[side]&&I.hand[side].phase!=='idle'){r=bimInPointerNext(I.hand[side],{type:'cancel'},BIM_HI_PX);I.hand[side]=r.state;bimHiEmit('hand',r.emit,null);bimHiHandEmit(r.emit,I.last||[0,0]);}
-        I.was[side]=false;continue;
+        I.was[side]=false;I.gate[side]=null;I.held[side]=false;continue;
       }
-      if(bimHpHolding(side)){I.was[side]=hd.pinch;continue;}
+      if(!hd.pinch)I.held[side]=false;
+      if(bimHpHolding(side)){I.was[side]=hd.pinch;I.gate[side]=null;continue;}
+      if(bimRgOwns(side)){   /* __acad3dV372: the ring has this hand (SPEC 4.5) */
+        if(I.hand[side]&&I.hand[side].phase!=='idle'){r=bimInPointerNext(I.hand[side],{type:'cancel'},BIM_HI_PX);I.hand[side]=r.state;bimHiEmit('hand',r.emit,null);bimHiHandEmit(r.emit,I.last||[0,0]);}
+        I.was[side]=false;I.gate[side]=null;I.held[side]=!!hd.pinch;continue;
+      }
       p=bimHiScreen(hd);
       if(!p)continue;
       I.last=p;
-      ev=hd.pinch&&!I.was[side]?'down':!hd.pinch&&I.was[side]?'up':'move';
-      I.was[side]=hd.pinch;
-      if(ev==='move'&&(!I.hand[side]||I.hand[side].phase==='idle')){bimHiSend('mousemove',p,false);continue;}   /* hovering */
-      r=bimInPointerNext(I.hand[side],{type:ev,p:p},BIM_HI_PX);
-      I.hand[side]=r.state;
-      bimHiEmit('hand',r.emit,p);bimHiHandEmit(r.emit,p);
+      pz=!!hd.pinch&&!I.held[side];
+      if(bimRgGestureOn()){g=bimRgGate(I.gate[side],{pinch:pz,closed:!!hd.closed,t:hd.t,p:p});I.gate[side]=g.g;evs=g.out;}
+      else{I.gate[side]=null;ev=pz&&!I.was[side]?'down':!pz&&I.was[side]?'up':'move';evs=[{type:ev,p:p}];}
+      I.was[side]=pz;
+      for(k=0;k<evs.length;k++){
+        if(evs[k].type==='move'&&(!I.hand[side]||I.hand[side].phase==='idle')){bimHiSend('mousemove',evs[k].p,false);continue;}   /* hovering */
+        r=bimInPointerNext(I.hand[side],{type:evs[k].type,p:evs[k].p},BIM_HI_PX);
+        I.hand[side]=r.state;
+        bimHiEmit('hand',r.emit,evs[k].p);bimHiHandEmit(r.emit,evs[k].p);
+      }
     }
   }
   /* both hands pinching: the view follows them (WO-07) */
@@ -53043,7 +53241,7 @@ function bimInPointerNext(state, ev, threshold) {
     var I=A3D_HI,a=bimHdPinchPoint(hands.left.cam),b=bimHdPinchPoint(hands.right.cam),c=A3D.cam,r,V,k,s;
     ['left','right'].forEach(function(side){
       if(I.hand[side]&&I.hand[side].phase!=='idle'){var q=bimInPointerNext(I.hand[side],{type:'cancel'},BIM_HI_PX);I.hand[side]=q.state;bimHiEmit('hand',q.emit,null);bimHiHandEmit(q.emit,I.last||[0,0]);}
-      I.was[side]=true;
+      I.was[side]=false;I.gate[side]=null;I.held[side]=true;   /* __acad3dV372: both still pinching after the bar only hover */
     });
     if(!I.two){I.two={a0:a,b0:b,cam:{yaw:c.yaw,pitch:c.pitch,dist:c.dist,tx:c.tx,ty:c.ty,tz:c.tz}};bimHiEmit('hands',['dragstart'],null);return;}
     r=bimInTwoHand(I.two.a0,I.two.b0,a,b);
@@ -53323,6 +53521,8 @@ function bimInPointerNext(state, ev, threshold) {
         '<option value="tips">Fingertips</option><option value="hidden">Hidden</option></select></label>'+
         '<label title="Wrist crease to the tip of the middle finger. Sets your hand\'s true size; leave empty to take it from the calibration\'s distance">'+
         'Length <input type="number" data-hv="len" min="14" max="24" step="0.1" inputmode="decimal" placeholder="cm" aria-label="Hand length in centimetres"></label></div>'+
+        '<div class="a3d-hands-row"><button type="button" data-hv="ring" title="The tools in a ring around your hand (the key below Escape also opens it)">Tool ring</button>'+   /* __acad3dV372 */
+        '<label><input type="checkbox" data-hv="rgg"> Fist opens the tool ring</label><label><input type="checkbox" data-hv="rgd"> Hold still to choose</label></div>'+
         '<div class="a3d-hands-row"><label><input type="checkbox" data-hv="prj"> Save my hand with this project</label>'+
         '<button type="button" data-hv="forget" title="Remove your calibrated hand and everything kept about it from this browser">Forget my hand</button></div>';
       p.addEventListener('click',function(ev){
@@ -53333,6 +53533,7 @@ function bimInPointerNext(state, ev, threshold) {
         else if(a==='yes')bimHcConsent(true);
         else if(a==='no')bimHcConsent(false);
         else if(a==='forget')bimHcForget();
+        else if(a==='ring')bimRgOpen({by:'button'});
         if(t&&t.tagName==='BUTTON')bimHvPanel();   /* __acad3dV362: a button's answer at once (a checkbox's comes with its change) */
       });
       p.addEventListener('change',function(ev){
@@ -53340,6 +53541,7 @@ function bimInPointerNext(state, ev, threshold) {
         if(a==='look')bimHvLook(t.value);
         else if(a==='len')bimHcLength(t.value);
         else if(a==='prj')t.checked=bimHcProject(t.checked);
+        else if(a==='rgg'||a==='rgd')bimHtSetting(a==='rgg'?'ringGesture':'ringDwell',!!t.checked);
       });
       vp.appendChild(p);V.panel=p;
     }
@@ -53357,13 +53559,15 @@ function bimInPointerNext(state, ev, threshold) {
     v=p.querySelector('[data-hv="look"]');if(v&&document.activeElement!==v&&v.value!==s.look)v.value=s.look;
     v=p.querySelector('[data-hv="len"]');if(v&&document.activeElement!==v)v.value=s.len?(s.len*100).toFixed(1):'';
     v=p.querySelector('[data-hv="prj"]');if(v)v.checked=bimHcProjectOn();
+    v=p.querySelector('[data-hv="rgg"]');if(v)v.checked=s.ringGesture;
+    v=p.querySelector('[data-hv="rgd"]');if(v)v.checked=s.ringDwell;
     p.querySelector('[data-hv="forget"]').disabled=!s.hand&&!s.consent&&!s.len;
   }
   /* HANDS: on or off */
   function bimHvCommand(on){
     var want=typeof on==='boolean'?on:!A3D_HT.on;
     if(!want){
-      bimHcCancel();bimHtStop();bimHpStop();
+      bimHcCancel();bimHtStop();bimHpStop();bimRgClose('hands off');
       if(A3D_HV.cv&&A3D_HV.cv.parentNode)A3D_HV.cv.parentNode.removeChild(A3D_HV.cv);
       if(A3D_HV.R){A3D_HV.R.dispose();}
       A3D_HV.R=null;A3D_HV.cv=null;A3D_HV.roots={};A3D_HV.models={};A3D_HV.ready={};A3D_HV.mesh={};A3D_HV.line={};A3D_HV.tips={};A3D_HV.seen={};
@@ -62375,6 +62579,7 @@ function bimWalkKeys(h, j) {
        built its suite to catch, arriving from the other direction: the keys changed, not the
        sheet. */
     {grp:'Drawing',rows:[
+      {keys:['`'],k:'`',label:'Open or close the tool ring: the app\'s tools around the pointer, or around your hand in view'},   /* __acad3dV372 */
       {keys:['Enter'],k:null,label:'Finish the current line, polyline, wall or stair'},
       {keys:['C'],k:null,label:'Close the path (from three points on)'},
       {keys:['U'],k:null,label:'Undo the last point'},
@@ -71762,6 +71967,7 @@ function bimPfmMetrics(noi, cost, cap) {
     {id:'bim:dim',label:'Dimension',ic:bimTPalIc('<path d="M4 9v6M20 9v6M4 12h16"/><path d="m7 10-3 2 3 2M17 10l3 2-3 2"/>')},
     {id:'m:del',label:'Delete',ic:bimTPalIc('<path d="M5 7h14M9.5 7V5h5v2M7 7l1 12.5h8L17 7"/>')},
     {sep:1},
+    {id:'x:ring',label:'Tool ring',ic:bimTPalIc('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="5" cy="12" r="2"/>')},   /* __acad3dV372: hand-ring-ui.js registers its action */
     {id:'more',label:'All tools',ic:bimTPalIc('<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>')}
   ];
   var BIM_TPAL_SKTOOL={line:'s:line',poly:'s:line',rect:'s:rect',circle:'s:circle',wall:'bim:wall',door:'bim:door',window:'bim:window',dim:'bim:dim'};
@@ -88495,6 +88701,229 @@ function bimRptPlan(families) {
   }
   /* setters: other files assign these through them (an ES module cannot assign to an import) */
   function setA3D_DISC_CUR(v){A3D_DISC_CUR=v;return v;}
+  /* ================= __acad3dV372: the tool ring =================
+     docs/work-orders/v372/SPEC.md parts 3 and 4 (the owner's D3 to D8, 2026-12-25). The app's own tools in a ring around
+     the hand. A fist opened into a flat palm toward the screen and held 0.8 s opens it around the palm; the key below
+     Escape and the palette's and the Hands panel's "Tool ring" buttons open it at once, around a hand in view, else at the
+     mouse pointer or the view's centre. The palm's direction from where it opened lights a tool and a pinch let go runs
+     it; the mouse, a finger and the keyboard choose as on any menu. The math is hand-ring.js's; this file is the layer,
+     the tracker's listener, the key and the running of a tool. It is joined after the command registry, which it adds
+     the palette's action to. */
+  var A3D_RG={open:false,side:null,by:'',c:null,R:0,a0:null,slots:null,lit:-1,dw:null,pz:false,hold:false,focus:null,
+    bloom:{left:null,right:null},anc:{left:null,right:null},prog:{left:0,right:0},seen:{left:0,right:0},mouse:null,box:null,form:null,log:[]};
+  /* the options' own icons (24 by 24, drawn as the palette's are); the palette's tools bring theirs (BIM_TPAL_TOOLS) */
+  var BIM_RG_OWN={
+    undo:{label:'Undo',ic:'<path d="M9 7H5V3"/><path d="M5 7a9 9 0 1 1 1 10"/>'},   /* the top bar's Undo */
+    finish:{label:'Finish',ic:'<path d="m5 12.5 4.5 4.5L19 7"/>'},
+    close:{label:'Close',ic:'<path d="M5 18 8 6l11 3-3 9z"/>'},
+    arc:{label:'Arc',ic:'<path d="M4 17a8 8 0 0 1 16 0"/>'},
+    line:{label:'Line',ic:'<path d="M5 19 19 5"/>'},
+    undopt:{label:'Undo point',ic:'<path d="M9 7H5V3"/><path d="M5 7a9 9 0 1 1 1 10"/><circle cx="12" cy="12" r="1.6"/>'},
+    cancel:{label:'Cancel',ic:'<path d="m6 6 12 12M18 6 6 18"/>'}
+  };
+  function bimRgItem(id){
+    var o=BIM_RG_OWN[id],t;
+    if(o)return {label:o.label,ic:bimTPalIc(o.ic)};
+    t=bimTPalTool(id);
+    return t?{label:t.label,ic:t.ic}:null;
+  }
+  /* the ring has this hand: the pointer, the two-hand bar and the physics leave it alone (SPEC 4.5) */
+  function bimRgOwns(side){return A3D_RG.open&&!!side&&A3D_RG.side===side;}
+  function bimRgGestureOn(){return bimHtSettings().ringGesture;}
+  function bimRgLog(type,what){A3D_RG.log.push({type:type,what:what||'',t:Date.now()});if(A3D_RG.log.length>40)A3D_RG.log.shift();}
+  function bimRgHandLen(){var s=bimHtSettings();return s.len>0?s.len:(s.hand&&s.hand.len>0?s.hand.len:BIM_RG.len);}
+  /* a hand's anchor: MediaPipe's picture point of the palm centre (points 0, 5, 9, 13, 17) in camera pixels, through the
+     two-axis filter, as the ray at the palm's depth (0.45 m in the flat view, where the depth would move it) into the
+     model and onto the screen; with r, the screen length of BIM_RG.rFrac of the hand's length there (SPEC 4.3).
+     Answers {p, r} in canvas pixels, or null. */
+  function bimRgAnchor(side,hd){
+    var G=A3D_RG,H=A3D_HT,K=[0,5,9,13,17],i,cx=0,cy=0,w=H.w||640,h=H.h||480,f,z,q,P,V,W,s,s2;
+    if(!hd||!hd.img||hd.img.length!==21)return null;
+    for(i=0;i<5;i++){cx+=hd.img[K[i]][0]*w/5;cy+=hd.img[K[i]][1]*h/5;}
+    q=bimRgEuro2(G.anc[side],[cx,cy],hd.t/1000,BIM_RG.euro);G.anc[side]=q.state;
+    f=bimHtFocal();z=(A3D.flat||!(hd.z>0))?0.45:hd.z;
+    P=[(q.value[0]-w/2)*z/f,-(q.value[1]-h/2)*z/f,z];
+    V=camVecs(A3D.cam);
+    W=bimHdToWorld([P,[P[0]+BIM_RG.rFrac*bimRgHandLen(),P[1],P[2]]],V,hd.k);
+    s=W&&toScreen(W[0],V,cvW(),cvH());s2=W&&toScreen(W[1],V,cvW(),cvH());
+    if(!s||!s2)return null;
+    return {p:[s[0],s[1]],r:Math.sqrt(Math.pow(s2[0]-s[0],2)+Math.pow(s2[1]-s[1],2))};
+  }
+  /* the hand the key or a button opens the ring for: the one whose palm faces the screen more, else the user's right */
+  function bimRgHandInView(){
+    var hs=A3D_HT.hands||{},a=hs.left,b=hs.right,da,db;
+    if(a&&b){
+      da=typeof a.camDeg==='number'?a.camDeg:180;db=typeof b.camDeg==='number'?b.camDeg:180;
+      if(Math.abs(da-db)>1)return da<db?'left':'right';
+      return bimHfUser('left')==='right'?'left':'right';
+    }
+    return a?'left':b?'right':null;
+  }
+  function bimRgFromClient(m){var r=el.cv.getBoundingClientRect();return [m[0]-r.left,m[1]-r.top];}
+  /* the running tool's options, or null for the eight (D7) */
+  function bimRgRunning(){
+    var sk=A3D.sk;
+    return sk?{close:bimCanClose(sk),arc:!sk.arcMode&&bimCanArc(sk),line:!!sk.arcMode,undo:!!(sk.pts&&sk.pts.length)}:null;
+  }
+  /* o {by: 'gesture', 'key' or 'button', side, anchor, at}: a hand's ring around its palm, else one for the mouse or a
+     finger at the pointer (the key) or the view's centre (a button) */
+  function bimRgOpen(o){
+    var G=A3D_RG,hs=A3D_HT.hands||{},W=cvW(),H=cvH(),side,hd,a,R,b;
+    o=o||{};
+    if(G.open||!el.cv||!(W>0&&H>0))return false;
+    side=o.side||(o.by==='gesture'?null:bimRgHandInView());
+    hd=side?hs[side]:null;
+    a=hd?(o.anchor||bimRgAnchor(side,hd)):null;
+    if(hd&&a){R=bimRgRadius(a.r,W,H);G.a0=a.p.slice();G.side=side;}
+    else{R=bimRgRadius(BIM_RG.rPtr,W,H);G.a0=null;G.side=null;a={p:o.at||(o.by==='key'&&G.mouse?bimRgFromClient(G.mouse):[W/2,H/2])};}
+    G.c=bimRgCentre(a.p,R,W,H);G.R=R;G.slots=bimRgSlots(bimRgRunning());
+    G.open=true;G.by=o.by||'button';G.lit=-1;G.dw=null;G.pz=false;G.hold=!!(hd&&hd.pinch);G.focus=document.activeElement;
+    G.bloom={left:null,right:null};G.prog={left:0,right:0};
+    bimRgForm(null);bimRgShow();bimRgPaint();
+    if(!G.side){b=G.box.querySelector('.a3d-ringb');if(b&&b.focus)b.focus();}   /* Tab and Enter from here */
+    bimRgLog('open',G.by+(G.side?' '+G.side:''));
+    return true;
+  }
+  /* closing never runs anything */
+  function bimRgClose(why){
+    var G=A3D_RG,f=G.focus,inside;
+    if(!G.open)return false;
+    inside=!!(G.box&&document.activeElement&&G.box.contains(document.activeElement));
+    G.open=false;G.side=null;G.lit=-1;G.dw=null;G.pz=false;G.hold=false;G.focus=null;
+    bimRgPaint();
+    if(inside){
+      if(f&&f.focus&&document.body.contains(f)){try{f.focus();}catch(eF){}}
+      else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+    }
+    bimRgLog('close',why);
+    return true;
+  }
+  function bimRgChoose(i,how){
+    var G=A3D_RG,id=G.open&&G.slots?G.slots[i]:null;
+    if(!id)return false;
+    bimRgClose('chosen');
+    bimRgLog('run',id+' by '+how);
+    return bimRgRun(id);
+  }
+  /* an item, by the palette's own path or the running tool's; each checked again now, as the tool may have changed
+     while the ring was open (SPEC 4.6) */
+  function bimRgRun(id){
+    var sk=A3D.sk;
+    try{
+      if(id==='undo'){doUndo();return true;}
+      if(id==='finish'||id==='cancel'){
+        if(!sk){a3dToast('No command is running');return false;}
+        if(id==='finish')bimFinishCurrent();else bimEndSketch();   /* Cancel is Escape's own path */
+        return true;
+      }
+      if(id==='close'){if(!bimCanClose(sk)){a3dToast('Close needs more points first');return false;}bimCloseCurrent();return true;}
+      if(id==='arc'){if(!sk||sk.arcMode||!bimCanArc(sk)){a3dToast('Arc is for a polyline, from its second point');return false;}bimSetArcMode(sk,true);return true;}
+      if(id==='line'){if(!sk||!sk.arcMode){a3dToast('The polyline is drawing lines already');return false;}bimSetArcMode(sk,false);return true;}
+      if(id==='undopt'){if(!bimUndoLastPoint()){a3dToast('There is no point to undo');return false;}return true;}
+      if(!bimTPalTool(id)){a3dToast('The tool ring has no tool called '+id);return false;}
+      bimTPalAct(id);
+      return true;
+    }catch(eR){
+      console.warn('[BIM] Tool ring: '+id+' failed',eR);
+      a3dToast('That tool could not run - see the console');
+      return false;
+    }
+  }
+  /* the layer: over the whole window while open, so a click or tap outside the ring closes it and does nothing else */
+  function bimRgLayer(){
+    var G=A3D_RG,box;
+    if(G.box&&G.box.parentNode)return G.box;
+    box=document.createElement('div');box.className='a3d-ring';box.hidden=true;
+    box.setAttribute('role','menu');box.setAttribute('aria-label','Tool ring');
+    box.addEventListener('pointerdown',function(ev){if(!(ev.target&&ev.target.closest&&ev.target.closest('.a3d-ringb')))ev.preventDefault();});
+    box.addEventListener('click',function(ev){
+      var b=ev.target&&ev.target.closest?ev.target.closest('.a3d-ringb'):null;
+      ev.preventDefault();ev.stopPropagation();
+      if(b)bimRgChoose(+b.getAttribute('data-rg'),'click');else bimRgClose('outside');
+    });
+    box.addEventListener('keydown',function(ev){   /* the arrows go round the ring, as Tab does */
+      var bs=[].slice.call(box.querySelectorAll('.a3d-ringb')),i=bs.indexOf(document.activeElement),k=ev.key;
+      if(i<0||!(k==='ArrowRight'||k==='ArrowDown'||k==='ArrowLeft'||k==='ArrowUp'))return;
+      ev.preventDefault();bs[(i+(k==='ArrowRight'||k==='ArrowDown'?1:bs.length-1))%bs.length].focus();
+    });
+    document.body.appendChild(box);G.box=box;
+    return box;
+  }
+  function bimRgShow(){
+    var G=A3D_RG,box=bimRgLayer(),r=el.cv.getBoundingClientRect(),pl=bimRgPlaces(G.c,G.R,G.slots.length),i,it,h,R=G.R;
+    h='<svg class="a3d-ring-bg" aria-hidden="true" style="left:'+(r.left+G.c[0]-R)+'px;top:'+(r.top+G.c[1]-R)+'px;width:'+(2*R)+'px;height:'+(2*R)+'px" viewBox="0 0 '+(2*R)+' '+(2*R)+'">'+
+      '<circle cx="'+R+'" cy="'+R+'" r="'+(R-1)+'"/>'+(G.side?'<circle class="a3d-ring-dead" cx="'+R+'" cy="'+R+'" r="'+(R*BIM_RG.clear)+'"/>':'')+'</svg>';
+    for(i=0;i<G.slots.length;i++){
+      it=G.slots[i]?bimRgItem(G.slots[i]):null;
+      if(!it)continue;   /* an empty place draws nothing */
+      h+='<button type="button" class="a3d-ringb" role="menuitem" data-rg="'+i+'" data-id="'+G.slots[i]+'" style="left:'+(r.left+pl[i][0]-24)+'px;top:'+(r.top+pl[i][1]-24)+'px">'+
+        it.ic+'<span>'+it.label+'</span></button>';
+    }
+    box.innerHTML=h;box.hidden=false;
+  }
+  function bimRgPaint(){
+    var G=A3D_RG,bs,i;
+    if(!G.box)return;
+    if(!G.open){G.box.hidden=true;G.box.innerHTML='';return;}
+    bs=G.box.querySelectorAll('.a3d-ringb');
+    for(i=0;i<bs.length;i++)bs[i].classList.toggle('lit',+bs[i].getAttribute('data-rg')===G.lit);
+  }
+  /* the outline that grows around the palm while the gesture is held: f {a, prog}, or null to hide it */
+  function bimRgForm(f){
+    var G=A3D_RG,fm=G.form,r,R,k;
+    if(!f){if(fm)fm.hidden=true;return;}
+    if(!fm||!fm.parentNode){fm=document.createElement('div');fm.className='a3d-ringform';fm.setAttribute('aria-hidden','true');document.body.appendChild(fm);G.form=fm;}
+    r=el.cv.getBoundingClientRect();R=bimRgRadius(f.a.r,cvW(),cvH());k=2*Math.PI*(R-2);
+    fm.style.left=(r.left+f.a.p[0]-R)+'px';fm.style.top=(r.top+f.a.p[1]-R)+'px';fm.style.width=fm.style.height=(2*R)+'px';
+    fm.innerHTML='<svg viewBox="0 0 '+(2*R)+' '+(2*R)+'"><circle cx="'+R+'" cy="'+R+'" r="'+(R-2)+'" stroke-dasharray="'+(k*f.prog).toFixed(1)+' '+k.toFixed(1)+'"/></svg>';
+    fm.hidden=false;
+  }
+  /* while the ring is open for a hand: light by direction from where the palm was when it opened (so a ring moved in
+     from an edge lights nothing until the palm moves), run on a pinch let go or on dwell; a gesture's ring closes when the
+     palm turns more than 60 degrees from the screen */
+  function bimRgFollow(hd,p){
+    var G=A3D_RG,lit,r;
+    if(G.by==='gesture'&&typeof hd.camDeg==='number'&&hd.camDeg>BIM_RG.away){bimRgClose('turned');return;}
+    lit=bimRgPick(G.lit,[p[0]-G.a0[0],p[1]-G.a0[1]],G.R,G.slots);
+    if(lit!==G.lit){G.lit=lit;bimRgPaint();}
+    if(G.hold){if(!hd.pinch)G.hold=false;}   /* a pinch held from before the ring opened counts once it is let go */
+    else if(hd.palm)G.pz=false;   /* the palm turned to the user ends a pinch without running anything */
+    else{if(G.pz&&!hd.pinch&&G.lit>=0){bimRgChoose(G.lit,'pinch');return;}G.pz=!!hd.pinch;}
+    if(bimHtSettings().ringDwell){r=bimRgDwell(G.dw,G.lit,hd.t);G.dw=r.st;if(r.run)bimRgChoose(G.lit,'dwell');}
+  }
+  /* every tracker update, before the pointer's (bimHtListen first) */
+  function bimRgHands(hands){
+    var G=A3D_RG,on=bimRgGestureOn(),K=['left','right'],i,side,hd,a,r,best=null;
+    for(i=0;i<2;i++){
+      side=K[i];hd=hands&&hands[side];
+      if(!hd){G.anc[side]=null;G.bloom[side]=null;G.prog[side]=0;G.seen[side]=0;if(bimRgOwns(side))bimRgClose('lost');continue;}
+      if(hd.t===G.seen[side])continue;   /* not in this frame: the tracker keeps a hand's last record for 0.3 s */
+      G.seen[side]=hd.t;
+      a=bimRgAnchor(side,hd);
+      if(bimRgOwns(side)){if(a)bimRgFollow(hd,a.p);continue;}
+      if(G.open||!on||!a){G.bloom[side]=null;G.prog[side]=0;continue;}
+      r=bimRgBloom(G.bloom[side],{t:hd.t,open:hd.open,closed:hd.closed,toward:typeof hd.camDeg==='number'&&hd.camDeg<=BIM_RG.toward});
+      G.bloom[side]=r.st;G.prog[side]=r.prog;
+      if(r.fire){bimRgOpen({by:'gesture',side:side,anchor:a});continue;}
+      if(r.prog>0&&(!best||r.prog>best.prog))best={a:a,prog:r.prog};
+    }
+    bimRgForm(G.open?null:best);
+  }
+  /* the key below Escape, by its place (any layout); Escape closes an open ring before the engine's chain sees it */
+  function bimRgKey(ev){
+    var G=A3D_RG,t=ev.target,tag=t&&t.tagName?String(t.tagName).toLowerCase():'';
+    if(G.open&&ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();bimRgClose('escape');return;}
+    if(!(ev.code==='Backquote'||ev.key==='`')||ev.ctrlKey||ev.metaKey||ev.altKey||ev.repeat)return;
+    if(tag==='input'||tag==='textarea'||tag==='select'||(t&&t.isContentEditable))return;   /* typed into a field */
+    if(!A3D.on||(el.dlg&&!G.open))return;
+    ev.preventDefault();ev.stopImmediatePropagation();
+    if(G.open)bimRgClose('key');else bimRgOpen({by:'key'});
+  }
+  window.addEventListener('keydown',bimRgKey,true);   /* joined before the engine's chain is installed, so it runs first */
+  window.addEventListener('mousemove',function(ev){if(!A3D_HI.sending)A3D_RG.mouse=[ev.clientX,ev.clientY];},{capture:true,passive:true});
+  window.addEventListener('resize',function(){bimRgClose('resize');});
+  bimHtListen(bimRgHands,true);
+  a3drRegisterCommand({id:'x:ring',label:'Tool ring',run:function(){bimRgOpen({by:'button'});}});   /* the palette's button */
 /* ribbon.js -- V318: one Revit-style ribbon and one view control bar for the whole app, both modes. The owner, 2026-11-29:
    "this nav bar should just be our main nav not just BIM mode"; "we missing this feature on our main app" (the view
    control bar); the BIM mode "still feel like an app in an app". Revit's layout (the owner's figures): the quick access
@@ -98274,6 +98703,18 @@ function bimSdkSnapshot(state, fields) {
     structOf:function(g){return frStructOf(g);},
     csv:function(dayId){return frCsv(frData(),dayId||'',bimFmtStation);},
     route:function(name){return bimRouteTargets(bimRouteKind(name,''),null);}
+  };
+  /* ================= __acad3dV372: the tool ring's hooks, for its browser check ================= */
+  window.__acad3dV372='V372 the tool ring: the app\'s tools around the hand (docs/work-orders/v372/SPEC.md)';
+  window.__a3dRing={
+    open:function(o){return bimRgOpen(o||{by:'button'});},
+    close:function(){return bimRgClose('hook');},
+    run:function(id){return bimRgRun(id);},
+    state:function(){
+      var G=A3D_RG;
+      return {open:G.open,side:G.side,by:G.by,c:G.c?G.c.slice():null,R:G.R,a0:G.a0?G.a0.slice():null,slots:G.slots?G.slots.slice():null,
+        lit:G.lit,prog:{left:G.prog.left,right:G.prog.right},log:G.log.slice(),gesture:bimRgGestureOn()};
+    }
   };
 }catch(e){
   window.__a3dErr=String(e&&e.message||e);

@@ -34,7 +34,7 @@ await page.evaluate(() => {
   window.__mk = (deg, z, pinch, side) => {
     const t = deg * Math.PI / 180, f = window.__a3dHands.focal(), s = window.__hand.map((q) => q.slice());
     if (pinch) s[4] = [s[8][0] + 0.004, s[8][1], s[8][2]];
-    const P = s.map((q) => { const x = -q[0], y = q[1] - 0.045, zz = -q[2];   /* mirrored across x: a right hand, its palm to the camera */
+    const P = s.map((q) => { const x = q[0], y = q[1] - 0.045, zz = q[2];   /* the user's left hand, its palm to the camera: MediaPipe's 'right' (V372 D1; it was turned 180 degrees, palm to the user) */
       return [Math.cos(t) * x + Math.sin(t) * zz, y, -Math.sin(t) * x + Math.cos(t) * zz + z]; });
     const m = [0, 0, 0]; for (const k of [0, 5, 9, 13, 17]) for (let i = 0; i < 3; i++) m[i] += P[k][i] / 5;
     return { hand: side || 'right', score: 0.95, img: P.map((q) => [0.5 + f * q[0] / q[2] / 640, 0.5 - f * q[1] / q[2] / 480]),

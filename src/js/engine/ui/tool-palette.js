@@ -47,6 +47,7 @@ import { bimRunAct } from './dock-tooltips.js';
     {id:'bim:dim',label:'Dimension',ic:bimTPalIc('<path d="M4 9v6M20 9v6M4 12h16"/><path d="m7 10-3 2 3 2M17 10l3 2-3 2"/>')},
     {id:'m:del',label:'Delete',ic:bimTPalIc('<path d="M5 7h14M9.5 7V5h5v2M7 7l1 12.5h8L17 7"/>')},
     {sep:1},
+    {id:'x:ring',label:'Tool ring',ic:bimTPalIc('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="5" cy="12" r="2"/>')},   /* __acad3dV372: hand-ring-ui.js registers its action */
     {id:'more',label:'All tools',ic:bimTPalIc('<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>')}
   ];
   var BIM_TPAL_SKTOOL={line:'s:line',poly:'s:line',rect:'s:rect',circle:'s:circle',wall:'bim:wall',door:'bim:door',window:'bim:window',dim:'bim:dim'};
@@ -497,6 +498,6 @@ import { bimRunAct } from './dock-tooltips.js';
   }
 export {
   BIM_LEFT_KEEP, BIM_LEFT_MIN, BIM_LEFT_RAIL, bimBuildShell, bimLeftSetWidth, bimLeftState, bimShellDockW,
-  bimShellMore, bimShellSetTab, bimTPalAct, bimTPalActive, bimTPalDrop, bimTPalFold, bimTPalPlace,
-  bimTPalPrefs, bimTPalSync, bimWatchShell, fitScene
+  bimShellMore, bimShellSetTab, bimTPalAct, bimTPalActive, bimTPalDrop, bimTPalFold, bimTPalIc, bimTPalPlace,
+  bimTPalPrefs, bimTPalSync, bimTPalTool, bimWatchShell, fitScene
 };

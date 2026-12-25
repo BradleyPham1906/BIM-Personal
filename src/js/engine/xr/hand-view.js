@@ -12,6 +12,7 @@ import {
   bimHcText
 } from './hand-calib.js';
 import { bimRvLoad } from '../render/rendered-view.js';
+import { bimRgClose, bimRgOpen } from './hand-ring-ui.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV276: the hands drawn, the panel, HANDS (WO-10, WO-12) =================
@@ -149,6 +150,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         '<option value="tips">Fingertips</option><option value="hidden">Hidden</option></select></label>'+
         '<label title="Wrist crease to the tip of the middle finger. Sets your hand\'s true size; leave empty to take it from the calibration\'s distance">'+
         'Length <input type="number" data-hv="len" min="14" max="24" step="0.1" inputmode="decimal" placeholder="cm" aria-label="Hand length in centimetres"></label></div>'+
+        '<div class="a3d-hands-row"><button type="button" data-hv="ring" title="The tools in a ring around your hand (the key below Escape also opens it)">Tool ring</button>'+   /* __acad3dV372 */
+        '<label><input type="checkbox" data-hv="rgg"> Fist opens the tool ring</label><label><input type="checkbox" data-hv="rgd"> Hold still to choose</label></div>'+
         '<div class="a3d-hands-row"><label><input type="checkbox" data-hv="prj"> Save my hand with this project</label>'+
         '<button type="button" data-hv="forget" title="Remove your calibrated hand and everything kept about it from this browser">Forget my hand</button></div>';
       p.addEventListener('click',function(ev){
@@ -159,6 +162,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         else if(a==='yes')bimHcConsent(true);
         else if(a==='no')bimHcConsent(false);
         else if(a==='forget')bimHcForget();
+        else if(a==='ring')bimRgOpen({by:'button'});
         if(t&&t.tagName==='BUTTON')bimHvPanel();   /* __acad3dV362: a button's answer at once (a checkbox's comes with its change) */
       });
       p.addEventListener('change',function(ev){
@@ -166,6 +170,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         if(a==='look')bimHvLook(t.value);
         else if(a==='len')bimHcLength(t.value);
         else if(a==='prj')t.checked=bimHcProject(t.checked);
+        else if(a==='rgg'||a==='rgd')bimHtSetting(a==='rgg'?'ringGesture':'ringDwell',!!t.checked);
       });
       vp.appendChild(p);V.panel=p;
     }
@@ -183,13 +188,15 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     v=p.querySelector('[data-hv="look"]');if(v&&document.activeElement!==v&&v.value!==s.look)v.value=s.look;
     v=p.querySelector('[data-hv="len"]');if(v&&document.activeElement!==v)v.value=s.len?(s.len*100).toFixed(1):'';
     v=p.querySelector('[data-hv="prj"]');if(v)v.checked=bimHcProjectOn();
+    v=p.querySelector('[data-hv="rgg"]');if(v)v.checked=s.ringGesture;
+    v=p.querySelector('[data-hv="rgd"]');if(v)v.checked=s.ringDwell;
     p.querySelector('[data-hv="forget"]').disabled=!s.hand&&!s.consent&&!s.len;
   }
   /* HANDS: on or off */
   function bimHvCommand(on){
     var want=typeof on==='boolean'?on:!A3D_HT.on;
     if(!want){
-      bimHcCancel();bimHtStop();bimHpStop();
+      bimHcCancel();bimHtStop();bimHpStop();bimRgClose('hands off');
       if(A3D_HV.cv&&A3D_HV.cv.parentNode)A3D_HV.cv.parentNode.removeChild(A3D_HV.cv);
       if(A3D_HV.R){A3D_HV.R.dispose();}
       A3D_HV.R=null;A3D_HV.cv=null;A3D_HV.roots={};A3D_HV.models={};A3D_HV.ready={};A3D_HV.mesh={};A3D_HV.line={};A3D_HV.tips={};A3D_HV.seen={};

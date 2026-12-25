@@ -916,7 +916,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return {v:v,f:f};
   }
 export {
-  BIM_COORD_TOOLS, BIM_SKETCH_KEYS, bimCommitTypedPoint, bimFinishCurrent, bimParseCoordInput, bimPromptFor,
-  bimRecordCmd, bimRepeatLastCommand, bimSetArcMode, bimSketchKeyFor, drawClines, drawHatches, drawRooms,
-  drawSkLivePreview, drawSketches, earClip, onHover, padMesh, skClick, skPlacePoint, sketchCCW
+  BIM_COORD_TOOLS, BIM_SKETCH_KEYS, bimCanArc, bimCanClose, bimCloseCurrent, bimCommitTypedPoint,
+  bimFinishCurrent, bimParseCoordInput, bimPromptFor, bimRecordCmd, bimRepeatLastCommand, bimSetArcMode,
+  bimSketchKeyFor, bimUndoLastPoint, drawClines, drawHatches, drawRooms, drawSkLivePreview, drawSketches,
+  earClip, onHover, padMesh, skClick, skPlacePoint, sketchCCW
 };

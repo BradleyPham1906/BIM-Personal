@@ -14,6 +14,7 @@ import { pick } from '../drawing/sketch-constraints.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimShadowGround } from '../site/shadows.js';
+import { bimRgOwns } from './hand-ring-ui.js';
 
   /* ================= __acad3dV276: the simulated hand in Jolt (WO-11) =================
      docs/work-orders/v276/SPEC.md part 5 (D3: Jolt reused, runtime/jolt as the walkthrough loads it). A Jolt world beside
@@ -173,7 +174,7 @@ import { bimShadowGround } from '../site/shadows.js';
         P.hands[side]=bimHpHand(W,caps);P.scale[side]=hd.k;
       }
       bimHpDrive(W,P.hands[side],caps,dt,hd.k);
-      if(hd.pinch&&!P.was[side]&&!P.hold[side])bimHpTryGrab(side,hd);   /* only as a pinch begins */
+      if(hd.pinch&&!P.was[side]&&!P.hold[side]&&!bimRgOwns(side))bimHpTryGrab(side,hd);   /* only as a pinch begins; never the tool ring's hand (__acad3dV372) */
       else if(!hd.pinch&&P.hold[side])bimHpRelease(side);
       P.was[side]=hd.pinch;
     }
