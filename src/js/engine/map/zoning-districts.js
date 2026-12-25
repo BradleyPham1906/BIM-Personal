@@ -1,2 +1,15 @@
 /* __acad3dV375: district limits and the geometry of a lot.
    Distances are metres except in the source table. */
+
+function bimZdLimits(T,code,lot){
+  var k=String(code||'').trim().toUpperCase(),d=lot&&lot.depth,r,s,sh,rear;
+  if(!T||!Object.prototype.hasOwnProperty.call(T,k))return null;
+  r=T[k];s=r.shallow;
+  function metres(v){return v==null?null:Math.round(v*3048)/10000;}
+  sh=s&&d!=null&&((s.upto!=null&&d<=s.upto*0.3048)||(s.under!=null&&d<s.under*0.3048));
+  rear=metres(sh&&s.rear!=null?s.rear:r.rear);
+  if(r.rearPct&&d!=null)rear=Math.max(rear||0,Math.round(d*r.rearPct*100)/10000);
+  return {district:k,far:r.far||null,maxH:metres(r.h),maxStoreys:r.st||null,
+    cover:sh||!r.occ?null:r.occ[lot&&lot.corner&&r.occ.length>1?1:0],
+    front:metres(r.front),side:metres(r.side),rear:rear,say:(r.say||[]).concat(sh&&s.say?s.say:[])};
+}

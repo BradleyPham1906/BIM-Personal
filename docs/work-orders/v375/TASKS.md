@@ -18,7 +18,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - In `src/index.html` add three lines: `map/zoning-table.js` just before `standards/registry.js` (the registry reads it as it loads); `map/zoning-districts.js` just after `map/site-lots.js`; `map/site-lots-rules.js` just after `map/site-lots-run.js`.
 - `npm run modules`. **Done when** `python3 tools/build_app.py` builds and `npm test` fails only in `lot-rules.test.mjs`: 35 of its 38, the other three being true already. A function not written yet reads as undefined there; that is meant.
 
-## [ ] WO-01 [ChatGPT] `bimZdLimits(T, code, lot)`
+## [x] WO-01 [ChatGPT] `bimZdLimits(T, code, lot)`
 
 - **It must:** give a district's limits for this lot. SPEC 4 WO-01 in full.
 - **File:** `map/zoning-districts.js`. **Budget:** 15 lines.
