@@ -44,7 +44,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - **Distinguishing case:** a street edge recorded as pieces of 2, 1 and 2 m, across the ring's start, is one front of 5 m. A real lot (RM-1 in the recording) has no street side of 3 m in one piece. Two streets that face each other are not a corner.
 - **Do not** drop short sides before joining them.
 
-## [ ] WO-05 [ChatGPT] `bimLfDepth(ring, i)`
+## [x] WO-05 [ChatGPT] `bimLfDepth(ring, i)`
 
 - **It must:** give how deep the lot is, square to a side. SPEC 4 WO-05. **File:** `map/zoning-districts.js`. **Budget:** 7 lines.
 - **Distinguishing case:** a ring that runs the other way has the same depth.

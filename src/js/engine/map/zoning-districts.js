@@ -78,3 +78,9 @@ function bimLfFront(ring,open,chosen){
   var r=pick||best.reduce(function(a,b){return !a||b.len<a.len?b:a;},null)||{front:0,run:[0]};
   return {front:r.front,run:r.run,corner:corner,sure:!!pick||(street.length>0&&sure)};
 }
+
+function bimLfDepth(ring,i){
+  var a=ring[i],b=ring[(i+1)%ring.length],x=b[0]-a[0],y=b[1]-a[1],d=Math.sqrt(x*x+y*y);
+  if(!d)return null;
+  return ring.reduce(function(m,p){return Math.max(m,Math.abs(x*(p[1]-a[1])-y*(p[0]-a[0]))/d);},0);
+}
