@@ -189,6 +189,7 @@ import { bimDesignOpen } from './design-tools.js';
     field:function(){bimFldCommand();},   /* __acad3dV224 */
     facade:function(){bimFacCommand();},   /* __acad3dV192 */
     wind:function(){bimWindCommand();},
+    modelgraph:function(){bimDesignOpen('model');},
     designtools:function(){bimDesignOpen('tools');},
     layouts:function(){bimDesignOpen('layout');},
     sitedesign:function(){bimDesignOpen('site');},

@@ -41,7 +41,7 @@ import { saveSoon } from '../core/objects-save.js';
     bimIntWarnOnce(rep.warnings);
     h+=bimPropText('Building',(rep.building.name||'Building')+': '+rep.rooms.length+' room'+(rep.rooms.length===1?'':'s')+' read');
     for(i=0;i<rep.warnings.length;i++)h+='<div class="a3d-prow ro"><div class="a3d-pval a3d-int-warn" role="note">'+bimEsc(rep.warnings[i])+'</div></div>';
-    h+='<button type="button" data-design-open="layout">Layouts</button> <button type="button" data-design-open="tools">Design tools</button>';
+    h+='<button type="button" data-design-open="layout">Layouts</button> <button type="button" data-design-open="tools">Design tools</button> <button type="button" data-design-open="model">Model graph</button>';
     h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Programme"><thead><tr><th>Use</th><th>Count</th><th>Min m²</th><th>Max m²</th><th>Why</th><th>In the model</th><th></th></tr></thead><tbody>';
     for(i=0;i<rep.items.length;i++){
       it=rep.items[i];m=rep.matches[i];

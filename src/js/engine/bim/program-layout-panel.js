@@ -8,14 +8,14 @@ import { bimGlAxes } from './program-graph-lab.js';
 import {
   bimPlBands, bimPlBayWidth, bimPlCorridors, bimPlScore, bimPlSmall, bimPlStair, bimPlWallGraph
 } from './program-layout.js';
-import { A3D_PG, bimPgRender } from './program-panel.js';
+import { A3D_PG, bimPgGraphOf, bimPgRender } from './program-panel.js';
 import { bimGlPaths } from './program-lab-panel.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimGelKey, bimGelReconcile } from './generated-elements.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { bimAdBuild, bimAdKeep, bimAdOrder } from './adaptive-plan.js';
+import { bimAdBands, bimAdBuild, bimAdContext, bimAdKeep, bimAdOrder } from './adaptive-plan.js';
 import { bimAdDraw, bimAdHandle, bimAdPanel, bimAdScore, bimAdSummary } from './adaptive-panel.js';
 
   /* ================= __acad3dV236 WO-09: the Layout view =================
@@ -114,7 +114,7 @@ import { bimAdDraw, bimAdHandle, bimAdPanel, bimAdScore, bimAdSummary } from './
     return {bay:bay,units:units,bands:bands,rects:rects,graph:g,corr:corr,net:net,stair:stair,entrance:ent,score:score,problems:problems,noDoor:noDoor,length:bands.length,floor:floor};
   }
   /* the building's plan: its programme, Graph Lab's paths within it, the diagram's order along its long axis */
-  function bimLyBuild(bid){
+  function bimLyBuild(bid,study){
     var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],P,set,ord=null,S=A3D_PG.sim,pts=[],ax,paths;
     if(!b)return {error:'No such building'};
     P=bimIntProgOf(b);set=bimLySet(b);
@@ -124,6 +124,10 @@ import { bimAdDraw, bimAdHandle, bimAdPanel, bimAdScore, bimAdSummary } from './
       S.nodes.forEach(function(n){if(n.id.indexOf(bid+'/')!==0)return;var use=n.item.slice(bid.length+1),id=n.id.indexOf('#')>0?use+' #'+n.id.slice(n.id.lastIndexOf('#')+1):use;ord[id]=n.x*Math.cos(ax.angle)+n.y*Math.sin(ax.angle);});
     }
     paths=bimGlPaths().map(function(p){return {freq:p.freq,rooms:p.rooms.filter(function(x){return x.indexOf(bid+'/')===0;}).map(function(x){var u=x.slice(bid.length+1);return u.indexOf('#')>0?u.replace(/#(\d+)$/,' #$1'):u;})};});
+    if(study){
+      set.depth=study.depth;set.corridor=study.corridor;set.order=study.order;
+      return bimAdBands(bimAdContext(b,P,paths,set,null));
+    }
     A3D_PLY.plan=bimAdBuild(b,P,paths,set,ord);
     A3D_PLY.plan.set=set;A3D_PLY.plan.bid=bid;
     return A3D_PLY.plan;
@@ -158,7 +162,10 @@ import { bimAdDraw, bimAdHandle, bimAdPanel, bimAdScore, bimAdSummary } from './
     M=bimGelReconcile(ex.map(function(x){return {id:x.id,key:x.gen.k};}),der);
     if(M.error){a3dToast('Layout: '+M.error);return {error:M.error};}
     pushUndo();
-    if(choice)bimAdKeep(choice);
+    if(choice){
+      if(choice.study)bimPgGraphOf(bimEnsureBuildings().filter(function(b){return b.id===bid;})[0]).layout=choice.set;
+      bimAdKeep(choice);
+    }
     for(i=0;i<A3D.objs.length;i++)by[A3D.objs[i].id]=A3D.objs[i];
     M.update.forEach(function(u){o=by[u.id];o.pts=u.item.pts;o.area=bimPolyArea(u.item.pts);o.name=u.item.name;o.y=u.item.y;o.levelId=u.item.level;o.pos=[0,0,0];kept++;});
     M.create.forEach(function(d){

@@ -4,6 +4,10 @@ Reference doc for the 3D BIM engine inside canvas_v10.html. Purpose: let a futur
 re-orient in one read instead of re-grepping the whole file. Regenerate line numbers with
 `grep -n "^  function NAME"` before trusting them — they drift as the file grows.
 
+## 2026-12-24 · V230 to V232 model graph and exploration
+
+`MODELGRAPH` links parameter values, formulas and read-only V353 tools. Input stamps and the V215 order avoid duplicate evaluation. The editor saves each building’s graph and separate positions, supports a pop-out window, and imports BimCraft visual scripts. Seeded sampling and stepped pattern search feed a Pareto table and parallel coordinates. Programme study applies a chosen option through the existing keyed layout command. See [Adaptive design](ADAPTIVE_DESIGN.md).
+
 ## 2026-12-24 · V353 to V361 adaptive design
 
 Implemented on `codex/algorithmic-design-v353-v361` through `922490d6`. See [Adaptive design](ADAPTIVE_DESIGN.md) for launch instructions, examples and limits.

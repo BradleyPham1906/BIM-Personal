@@ -60,6 +60,15 @@ print(cadcraft.inputs["n"] * 6)
 print(len(cadcraft.programme()["items"]))
 ```
 
+## Model graph and design exploration
+
+Run `MODELGRAPH` or open Model graph in Programme. The starting example links two dimensions to floor area and perimeter. Select a card to edit it. Drag cards to arrange the view. **Pop out** opens a second view. Reopen a stale view after changing the graph elsewhere.
+
+- Add a value, formula or read-only design tool. Select the receiving node, choose a source, enter an optional output path such as `score.maxAreaError` and name the receiving argument. **Connect** refuses cycles. Click a wire label to disconnect it. Tool constants use a JSON object. Wired inputs override constants.
+- For a study of the current building, import a programme first and choose **Programme study**. This replaces the current graph in one undo step. It varies room depth and corridor width, maximizes fill and minimizes worst area error. **Explore** compares up to 500 distinct stepped samples. The parallel coordinates chart highlights Pareto candidates in green. Pattern search polls neighbours using the first objective in node order.
+- **Use** sets the graph inputs. Select the plan node and click **Place rooms** to apply that study to the active building. Model edits never run during sampling.
+- **Export** creates a definition for the Design tools form. Opening a BimCraft visual script instead preserves its node identifiers, links and positions. On HTTP, **Preview script** runs the bundled geometry and calculation nodes. Export to the BIM visual script editor for commands requiring BIM model access.
+
 ## Reproduce the checks
 
 Run `npm test` and `npm run check`. With Python Playwright and Chromium installed, run `python tests/e2e/bim_phase353_361_design_check.py`. The separate `python docs/research/experiments/adaptive-layout/verify-python-host.py` compares top-level module loading from file and HTTP. Chromium rejected the local file import and returned 42 over HTTP.

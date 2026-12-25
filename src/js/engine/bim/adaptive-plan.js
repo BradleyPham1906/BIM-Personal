@@ -318,6 +318,6 @@ import { bimStd } from '../standards/registry.js';
       ['score','met','forbidden','maxAreaError'],['max','max','min','min'])};
   }
 export {
-  bimAdAlternatives, bimAdBands, bimAdBounds, bimAdBuild, bimAdEvaluate, bimAdGrid, bimAdKeep, bimAdMethod,
-  bimAdOrder, bimAdOutline, bimAdPlates, bimAdScreen
+  bimAdAlternatives, bimAdBands, bimAdBounds, bimAdBuild, bimAdContext, bimAdEvaluate, bimAdGrid, bimAdKeep,
+  bimAdMethod, bimAdOrder, bimAdOutline, bimAdPlates, bimAdScreen
 };

@@ -11,6 +11,7 @@ import { A3D_PLY, bimLyBuild, bimLyDraw, bimLyHtml, bimLyWire } from './program-
 import { bimEsc } from '../layers/layer-manager.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimDesignHtml, bimDesignWire } from '../commands/design-tools.js';
+import { bimMgWire } from '../commands/model-graph.js';
 import { bimAdMethod } from './adaptive-plan.js';
 import { bimAdMethods, bimAdScore, bimAdWire } from './adaptive-panel.js';
 import { bimDsHtml, bimDsWire } from '../site-tools/design-site.js';
@@ -264,9 +265,10 @@ import { bimDsHtml, bimDsWire } from '../site-tools/design-site.js';
     if(!d){d=document.createElement('div');d.id='a3d-pg';d.className='a3d-fop a3d-pfm a3d-pg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Programme');document.body.appendChild(d);}
     bid=bimPgBid();B=bimEnsureBuildings();
     h='<div class="a3d-fop-h"><b>Programme</b><span>bubbles, matrix, links</span><button type="button" data-pgact="close">Close</button></div>'+
-      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters'],['lab','Graph Lab'],['layout','Layout'],['tools','Design tools'],['site','Site']].map(function(t){
+      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters'],['lab','Graph Lab'],['layout','Layout'],['tools','Design tools'],['model','Model graph'],['site','Site']].map(function(t){
         return '<button type="button" role="tab" aria-selected="'+(A3D_PG.tab===t[0])+'" class="'+(A3D_PG.tab===t[0]?'on':'')+'" data-pgact="tab:'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
-    if(A3D_PG.tab==='tools')h+=bimDesignHtml();
+    if(A3D_PG.tab==='model')h+='<section class="ad-box mg-panel"></section>';
+    else if(A3D_PG.tab==='tools')h+=bimDesignHtml();
     else if(A3D_PG.tab==='site')h+=bimDsHtml();
     else if(A3D_PG.tab==='layout')h+=bimLyHtml();   /* __acad3dV236: the Layout view */
     else if(A3D_PG.tab==='lab')h+='<canvas data-pgcv width="560" height="400"></canvas>'+bimGlHtml();   /* __acad3dV235: Graph Lab */
@@ -281,6 +283,7 @@ import { bimDsHtml, bimDsWire } from '../site-tools/design-site.js';
     }
     d.innerHTML=h;
     bimDesignWire(d,bid);
+    if(A3D_PG.tab==='model')bimMgWire(d.querySelector('.mg-panel'),bid);
     if(A3D_PG.tab==='site')bimDsWire(d);
     if(A3D_PG.tab==='diagram'||A3D_PG.tab==='lab')bimPgDraw();
     if(A3D_PG.tab==='layout'){bimLyWire();bimLyDraw();bimAdWire(d,A3D_PLY.plan);}

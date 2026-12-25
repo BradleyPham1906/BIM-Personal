@@ -84,6 +84,7 @@
     ['RENDER',['RENDERED','REALISTIC','VISUALSTYLE','DAYLIGHT'],'render','The model rendered in daylight: materials, the sun and the sky, soft shadows; again for the shaded view'],   /* __acad3dV194 */
     ['EXPLODEVIEW',['STOREYSAPART','EXPLODESTOREYS'],'explodeview','The storeys pulled apart upward so each floor can be seen; a slider sets how far. Display only: nothing moves'],   /* __acad3dV275 */
     ['HEADSET',['CARDBOARD','STEREO','VRVIEW'],'headset','The rendered view for a phone in a cardboard viewer: two eyes on the lenses, turned by the head; again to stop'],   /* __acad3dV274 */
+    ['MODELGRAPH',['NODES','EXPLORE'],'modelgraph','Model graph and design space'],
     ['DESIGNTOOLS',['DEFINITIONS','DESIGNPYTHON'],'designtools','Design tools and Python or JSON definitions'],
     ['LAYOUTS',['ADAPTIVEPLAN'],'layouts','Generate, compare and resize programme layouts'],
     ['SITEDESIGN',['BIORETENTION','SLOPEPATH','PARKINGTREES'],'sitedesign','Parking, slope paths and water quality'],

@@ -172,4 +172,4 @@ function bimSdkSnapshot(state, fields) {
   }
   return result;
 }
-export { bimFlowEval, bimSdkCheck, bimSdkSnapshot };
+export { bimFlowEval, bimFlowOrder, bimSdkCheck, bimSdkSnapshot };

@@ -131,6 +131,16 @@ with sync_playwright() as pw:
     print('python',el('[data-dt-out]').inner_text())
     assert el('[data-dt-out]').inner_text().split()==['42','5'] and not errors,errors
     assert ev("()=>typeof document.querySelector('.a3d-bca-frame').contentWindow.bimcraftControl.tool==='function'")
+    run('modelgraph')
+    def study_button(label):el('.mg-panel').get_by_role('button',name=label,exact=True).click()
+    study_button('Programme study')
+    study_button('Explore')
+    assert 'Pareto' in el('.mg-panel [role=status]').inner_text(),el('.mg-panel').inner_text()
+    el('.mg-panel table button').first.click()
+    before=ev('()=>__a3dUndoDepth()')
+    study_button('Place rooms')
+    assert ev('()=>__a3dUndoDepth()')==before+1,el('.mg-panel').inner_text()
+    run('undo')
     # The Programme selector can differ from the active modelling level.
     ev('()=>__a3dAddBuilding()')
     run('layouts')
@@ -139,6 +149,41 @@ with sync_playwright() as pw:
     el('[data-use]').first.click()
     assigned=ev('()=>__a3dTestObjs().filter(o=>o.gen).map(o=>o.levelId)')
     assert len(assigned)==6 and set(assigned)=={'lvl-0'},assigned
+    assert not errors,errors
+    run('modelgraph')
+    graph=el('.mg-panel')
+    def click(label):graph.get_by_role('button',name=label,exact=True).click()
+    click('Example')
+    assert graph.locator('.mg-card').count()==4
+    assert '108' in graph.locator('.mg-card').nth(2).inner_text()
+    click('Explore')
+    assert 'Pareto' in graph.locator('[role=status]').inner_text()
+    graph.locator('table button').first.click()
+    assert ev("()=>JSON.parse(__a3dProjectEnvelope()).data.buildings.some(b=>b.progGraph?.model)")
+    card=graph.locator('.mg-card').first
+    card.scroll_into_view_if_needed()
+    rect=card.bounding_box()
+    page.mouse.move(rect['x']+15,rect['y']+15)
+    page.mouse.down()
+    page.mouse.move(rect['x']+40,rect['y']+30,steps=4)
+    page.mouse.up()
+    assert abs(card.bounding_box()['x']-rect['x']-25)<1
+    with page.expect_download() as save:
+        click('Export')
+    path=save.value.path()
+    with page.expect_popup() as pop:
+        click('Pop out')
+    pop.value.locator('.mg-card').first.wait_for()
+    pop.value.close()
+    graph.locator('input[type=file]').set_input_files({'name':'test.json','mimeType':'application/json','buffer':b'{"format":"bimcraft-visual-script","version":1,"nodes":[{"id":"a","type":"number","v":{"value":123},"x":4,"y":4}],"links":[]}'})
+    click('Preview script')
+    page.wait_for_function("()=>document.querySelector('.mg-panel [role=status]').textContent.includes('123')")
+    run('designtools')
+    el('[data-dt-file]').set_input_files(path)
+    el('[data-dt-key=width]').wait_for()
+    el('[data-dt-run]').click()
+    assert 'perimeter' in el('[data-dt-out]').inner_text()
+    print('model graph OK')
     assert not errors,errors
     browser.close()
 srv.shutdown()

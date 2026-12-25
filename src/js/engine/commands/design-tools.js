@@ -13,6 +13,7 @@ import { A3D_BCA, bimCraftAppClose, bimCraftAppOpen } from '../bim/bimcraft-app.
 import { bimSgDerive } from '../bim/split-grammar.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimDefCheck, bimDefForm, bimDefFromHeader, bimToolArgs, bimToolCheck } from './definitions.js';
+import { bimMgRun } from './model-graph.js';
 import { bimDsTools } from '../site-tools/design-site.js';
 import { bimFlowEval } from './flows.js';
 import { bimSdkRun } from './flows-panel.js';
@@ -46,6 +47,19 @@ import { bimSdkRun } from './flows-panel.js';
     add('programme','Read the active programme','read',{},[],read(function(){return bimIntProgOf(building());}));
     add('layout','Preview the current layout','read',{},[],read(function(){
       var p=bimLyBuild(bimPgBid());return p.error?p:{rects:p.rects,score:p.metrics};
+    }));
+    var studyFields={depth:{type:'number',minimum:2,maximum:30,default:6},
+      corridor:{type:'number',minimum:0.8,maximum:10,default:1.8},
+      order:{type:'string',enum:['programme','corelap','aldep'],default:'corelap'}};
+    add('study_plan','Generate a programme option','read',studyFields,[],read(function(a){
+      var p=bimLyBuild(bimPgBid(),a);
+      return p.error?p:{settings:a,rects:p.rects,score:p.metrics,length:p.length,fill:p.score.fill};
+    }));
+    add('apply_plan','Apply a programme option','edit',studyFields,[],read(function(a){
+      var id=bimPgBid(),p=bimLyBuild(id,a);
+      if(p.error)return p;
+      p.study=true;
+      return bimLyPlace(id,p);
     }));
     add('place_layout','Place the current layout','edit',{},[],read(function(){return bimLyPlace(bimPgBid());}));
     add('split_grammar','Derive facade leaves','read',{rules:{type:'object'},start:{type:'string'},scope:{type:'object'},params:{type:'object'}},
@@ -118,7 +132,7 @@ import { bimSdkRun } from './flows-panel.js';
     check=bimDefCheck(d);
     if(check.error)return check;
     if(d.body.kind==='python'&&typeof d.body.source!=='string')return {error:'Missing Python source.'};
-    if(d.body.kind==='graph'&&!d.body.nodes)return {error:'Missing graph nodes.'};
+    if(d.body.kind==='graph'&&!d.body.nodes&&!d.body.model)return {error:'Missing graph nodes.'};
     if(d.body.kind==='rules'&&(!d.body.rules||!d.body.start))return {error:'Provide rules and a start rule.'};
     return d;
   }
@@ -127,6 +141,10 @@ import { bimSdkRun } from './flows-panel.js';
     if(parsed.errors)return {error:parsed.errors.join(', ')};
     if(b.kind==='rules')return bimSgDerive(b.rules,b.start,b.scope||parsed.args,parsed.args,10000);
     if(b.kind==='graph'){
+      if(b.model){
+        var result=bimMgRun(b.model.nodes,null,parsed.args,true);
+        return result.error?result:{values:result.values};
+      }
       var nodes=JSON.parse(JSON.stringify(b.nodes));
       Object.keys(parsed.args).forEach(function(k){
         if(Object.prototype.hasOwnProperty.call(nodes,k)&&nodes[k].op==='value')nodes[k].value=parsed.args[k];
@@ -261,4 +279,4 @@ import { bimSdkRun } from './flows-panel.js';
     var button=ev.target.closest&&ev.target.closest('[data-design-open]');
     if(button)bimDesignOpen(button.getAttribute('data-design-open'));
   });
-export { bimDesignCall, bimDesignHtml, bimDesignMirror, bimDesignOpen, bimDesignWire };
+export { bimDesignCall, bimDesignHtml, bimDesignMirror, bimDesignOpen, bimDesignRegistry, bimDesignWire };
