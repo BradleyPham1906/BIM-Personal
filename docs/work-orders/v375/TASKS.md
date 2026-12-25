@@ -250,7 +250,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `bimDcUseLast()`: fills every entry that is empty, `by` first and only when there is no rent, in one step of Undo. False without any.
 - **Do not** put a price in the app, or a project's name or usage in what is kept.
 
-## [ ] T-16 [ChatGPT] The yield on the path
+## [x] T-16 [ChatGPT] The yield on the path
 
 **File:** `ui/path-bar.js`.
 
