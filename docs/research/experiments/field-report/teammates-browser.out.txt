@@ -1,0 +1,7 @@
+chromium 158.0.8127.88
+snapshot model_png 40206 bytes
+snapshot model_jpg 49544 bytes
+snapshot photo_png 1625909 bytes
+snapshot photo_jpg 188736 bytes
+webrtc offer (no STUN): {"sdpBytes":587,"deflated":429,"base64url":572,"candidates":1}
+QR capacity, version 40, level L, byte mode: 2953 bytes; level M: 2331 (ISO/IEC 18004 table, as reprinted by the qrcode libraries)

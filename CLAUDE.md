@@ -151,7 +151,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/markup/               the Markup mode: MarkupCraft's browser edition in a frame, our plan sent as a sheet (V342)
     src/js/engine/model/                the Model mode: ModelCraft's browser edition in a frame, beside the app's modeller (V343)
     src/js/engine/detail/               the Detail mode: DetailCraft's browser edition in a frame, the model's steel members linked (V344)
-    src/js/engine/xr/                   the headset view's pure part; hands from the camera, drawn, simulated in Jolt, one pointer (V276)
+    src/js/engine/xr/                   the headset view's pure part; hands from the camera, drawn, simulated in Jolt, one pointer (V276); the tool ring around the hand (V372, xr/hand-ring.js, xr/hand-ring-ui.js)
     src/js/engine/structure/            member sections, schedules, the PennDOT input writer (analysis is BimCraft's, V333)
     src/js/engine/annotation/           dimensions, annotation overlay, picking, grips
     src/js/engine/layers/               layer manager, rules, panel, plot-by-layer
@@ -164,6 +164,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks
     src/js/engine/site/                 property, alignment/profile, sun position, shadows
+    src/js/engine/field/                field reports: items pinned to the model, the daily report, the structure on site, sent and received as BCF (V363)
     src/js/engine/site-analysis/        Analyze workspace, site boards (climate, access, land use, zoning), sun path
     src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel; a mass by its storeys (V371, mass-numbers.js, mass-numbers-run.js)
     src/js/engine/simulation/           traffic network, demand, signals, sim, walkers, UI

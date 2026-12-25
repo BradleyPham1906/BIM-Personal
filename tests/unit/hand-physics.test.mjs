@@ -66,7 +66,7 @@ test('a body more than 10 cm behind is put back on its bone; one close is moved 
   P.bimHpDropBody(W, B[0].id); P.bimWalkPhysFree(W);
 });
 
-test('a held box follows the hand; let go, it keeps the speed and falls onto the floor', () => {
+test('a held box follows the hand; let go, it drops where it is onto the floor (V372: it kept the speed before)', () => {
   const W = P.bimWalkPhys(J), t = [];
   box(t, -5, -0.1, -5, 5, 0, 5); P.bimWalkPhysMesh(W, 'floor', 's', new Float32Array(t)); P.bimWalkPhysBuild(W);
   const B = P.bimHpHand(W, [cap([0, 1, 0], [0, 1, 0.02])]);
@@ -76,11 +76,30 @@ test('a held box follows the hand; let go, it keeps the speed and falls onto the
   const held = P.bimHpWhere(W, E.id);
   assert.ok(held[0] > 0.2, 'carried with the hand: ' + held);
   assert.ok(held[1] > 1, 'held up against gravity: ' + held);
-  P.bimHpLetGo(W, c);
+  P.bimHpLetGo(W, c, E.id);
   for (let i = 0; i < 240; i++) P.bimHpStep(W, 1 / 60);
   const rest = P.bimHpWhere(W, E.id);
-  assert.ok(rest[0] > held[0] + 0.05, 'it kept going after the release: ' + rest);
+  // the owner, 2026-12-25: "Drop on release". Its speed is taken away, so it falls straight down
+  assert.ok(Math.abs(rest[0] - held[0]) < 1e-3 && Math.abs(rest[2] - held[2]) < 1e-3, 'it dropped where it was let go: ' + held + ' to ' + rest);
   assert.ok(Math.abs(rest[1] - 0.1) < 0.02, 'it rests on the floor: ' + rest);
   assert.ok(P.bimHpResting(W, E.id));
+  P.bimHpDropBody(W, E.id); P.bimHpDropBody(W, B[0].id); P.bimWalkPhysFree(W);
+});
+
+test('the hand passes through what it holds and lets go; only the model stops it (V372)', () => {
+  // a hand drawn 67 times life size (a model seen from 30 m) has capsules a metre thick: before V372 they shoved what
+  // they had just let go hundreds of metres along the ground (V276's check: 167.76 m, 306.52 m with D2's filter)
+  const W = P.bimWalkPhys(J), t = [];
+  box(t, -5, -0.1, -5, 5, 0, 5); P.bimWalkPhysMesh(W, 'floor', 's', new Float32Array(t)); P.bimWalkPhysBuild(W);
+  const E = P.bimHpBox(W, [-0.1, 0, -0.1, 0.1, 0.2, 0.1]);
+  for (let i = 0; i < 30; i++) P.bimHpStep(W, 1 / 60);
+  const at0 = P.bimHpWhere(W, E.id);
+  const tip = (x) => [cap([x, 0.1, -0.01], [x, 0.1, 0.01], 0.03)];
+  const B = P.bimHpHand(W, tip(-0.4));
+  for (let i = 0; i <= 40; i++) { P.bimHpDrive(W, B, tip(-0.4 + i * 0.02), 1 / 60, 1); P.bimHpStep(W, 1 / 60); }
+  const at1 = P.bimHpWhere(W, E.id);
+  assert.ok(P.bimHpWhere(W, B[0].id)[0] > 0.35, 'the fingertip went through the box: ' + P.bimHpWhere(W, B[0].id));
+  assert.ok(Math.abs(at1[0] - at0[0]) < 1e-3 && Math.abs(at1[2] - at0[2]) < 1e-3, 'the box was not pushed: ' + at0 + ' to ' + at1);
+  assert.ok(Math.abs(at1[1] - 0.1) < 0.02 && P.bimHpResting(W, E.id), 'it still rests on the floor: ' + at1);
   P.bimHpDropBody(W, E.id); P.bimHpDropBody(W, B[0].id); P.bimWalkPhysFree(W);
 });

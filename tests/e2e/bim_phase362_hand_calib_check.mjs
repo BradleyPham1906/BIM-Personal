@@ -34,7 +34,7 @@ await page.evaluate(() => {
   window.__mk = (deg, z, pinch, side) => {
     const t = deg * Math.PI / 180, f = window.__a3dHands.focal(), s = window.__hand.map((q) => q.slice());
     if (pinch) s[4] = [s[8][0] + 0.004, s[8][1], s[8][2]];
-    const P = s.map((q) => { const x = -q[0], y = q[1] - 0.045, zz = -q[2];   /* mirrored across x: a right hand, its palm to the camera */
+    const P = s.map((q) => { const x = q[0], y = q[1] - 0.045, zz = q[2];   /* the user's left hand, its palm to the camera: MediaPipe's 'right' (V372 D1; it was turned 180 degrees, palm to the user) */
       return [Math.cos(t) * x + Math.sin(t) * zz, y, -Math.sin(t) * x + Math.cos(t) * zz + z]; });
     const m = [0, 0, 0]; for (const k of [0, 5, 9, 13, 17]) for (let i = 0; i < 3; i++) m[i] += P[k][i] / 5;
     return { hand: side || 'right', score: 0.95, img: P.map((q) => [0.5 + f * q[0] / q[2] / 640, 0.5 - f * q[1] / q[2] / 480]),
@@ -68,6 +68,13 @@ await page.evaluate(() => window.__feed([window.__mk(20, 0.45)], 5)); await W8(8
 let lk = await page.evaluate(() => window.__a3dHands.look('right'));
 ck(lk.look === 'clear' && lk.mesh && Math.abs(lk.meshOpacity - 0.35) < 1e-6 && lk.line && !lk.tips, 'the default look: a see-through hand with an outline (' + JSON.stringify(lk) + ')');
 await page.screenshot({ path: path.join(process.env.OUT || '.', 'v362_clear.png') });
+// V372 C-09: the panel shrinks itself once a hand has been tracked for 2 s, and Look and the rest are under Settings,
+// so open both as a user would
+const openSettings = async () => {
+  if (await page.evaluate(() => document.querySelector('.a3d-hands').classList.contains('min'))) await page.click('.a3d-hands [data-hv="min"]');
+  if (await page.getAttribute('.a3d-hands [data-hv="set"]', 'aria-expanded') !== 'true') await page.click('.a3d-hands [data-hv="set"]');
+};
+await openSettings();
 const pick = async (v) => { await page.selectOption('.a3d-hands [data-hv="look"]', v); await page.evaluate(() => window.__feed([window.__mk(20, 0.45)], 2)); await W8(80);
   return page.evaluate(() => window.__a3dHands.look('right')); };
 lk = await pick('solid'); ck(lk.mesh && lk.meshOpacity === 1 && !lk.line && !lk.tips, 'Solid: an opaque hand, no outline');
@@ -88,6 +95,7 @@ const fadeB = await page.evaluate(() => window.__a3dHands.look('right').root);
 ck(fadeA && !fadeB, 'a hand with no new frame fades out within half a second (' + fadeA + ' then ' + fadeB + ')');
 
 // 7. Calibrate: asked first, then the hold and the half turn, the profile kept
+await openSettings();
 await page.click('.a3d-hands [data-hv="cal"]');
 const ask = await page.evaluate(() => ({ st: window.__a3dHands.calibState().st, shown: !document.querySelector('.a3d-hands-ask').hidden }));
 ck(ask.st === 'consent' && ask.shown, 'the first Calibrate asks before measuring (' + JSON.stringify(ask) + ')');
@@ -106,6 +114,7 @@ ck(prof.hand && prof.consent && Math.abs(prof.hand.len - lenTrue) / lenTrue < 0.
 const fitted = await page.evaluate(() => window.__feed([window.__mk(30, 0.4)], 40).right);   /* a second and more: the smoothing settles after the turn */
 ck(fitted.fitted === true && Math.abs(fitted.z - 0.4) < 0.03, 'the tracked hand now uses the calibrated bones, its depth ' + fitted.z.toFixed(3) + ' m at 0.4');
 // 8. a typed hand length sets the size at once
+await openSettings();
 await page.fill('.a3d-hands [data-hv="len"]', '20');
 await page.dispatchEvent('.a3d-hands [data-hv="len"]', 'change');
 const typed = await page.evaluate(() => window.__a3dHands.calib());

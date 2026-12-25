@@ -51,6 +51,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
        built its suite to catch, arriving from the other direction: the keys changed, not the
        sheet. */
     {grp:'Drawing',rows:[
+      {keys:['`'],k:'`',label:'Open or close the tool ring: the app\'s tools around the pointer, or around your hand in view'},   /* __acad3dV372 */
       {keys:['Enter'],k:null,label:'Finish the current line, polyline, wall or stair'},
       {keys:['C'],k:null,label:'Close the path (from three points on)'},
       {keys:['U'],k:null,label:'Undo the last point'},

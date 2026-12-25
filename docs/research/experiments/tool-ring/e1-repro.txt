@@ -1,0 +1,5 @@
+E1 reproduction, 2026-12-24 (node docs/research/experiments/tool-ring/e1_run.cjs <out> repro):
+repro: frames compared 171 of 171 same detection 171 max |img diff| 0 max |world diff| m 0
+frames 171 found 171 signs {"right":{"curl":-1,"n":1}} page ms 33650 total s 34
+Analysis rerun: e1_analyse.mjs on e1-raw.json writes the same e1-results.json (sha256 equal).
+2026-12-24, after setPose2 (E3's forward-kinematics bending) was added to e1_render.html: node docs/research/experiments/tool-ring/e1_run.cjs <out> repro again gave 171 of 171 frames identical (max img and world differences 0); E1 does not use setPose2.
