@@ -70,4 +70,4 @@ function bimPfmMetrics(noi, cost, cap) {
   }
   return { yieldOnCost: yieldOnCost, value: value, profit: profit, marginOnCost: marginOnCost };
 }
-export { bimPfmCost, bimPfmLine, bimPfmMetrics, bimPfmTotals };
+export { bimPfmLine, bimPfmMetrics, bimPfmTotals };
