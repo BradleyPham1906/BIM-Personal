@@ -4,6 +4,8 @@ import { bimFileAsk } from './file-save.js';
 import { A3D_CRAFTDOC, bimCraftDocEntry, bimCraftDocOpenFiles } from './craft-docs.js';
 import { bimHandleImportFile } from './import-entry.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
+import { frPanelOpen } from '../field/fr-panel.js';
+import { frReceiveFile } from '../field/fr-share.js';
 import { hubCraftApi } from '../hub/hub.js';
 import { hubCraftOf } from '../hub/craft-search.js';
 
@@ -21,13 +23,14 @@ var BIM_ROUTE_READS={
   takeoff:['takeoffcraft','pdf','dwg','dxf','ifc','rvt'],
   markup:['pdf','bcf','bcfzip'],
   model:['modelcraft','usd','usda','usdc','usdz','skp','dae','obj','glb','gltf','dwg','dxf','ply','stl','abc','fbx','step','stp','3dm'],
-  detail:['detailcraft','ifc']
+  detail:['detailcraft','ifc'],
+  field:['bcf','bcfzip']   /* __acad3dV363: the Field report reads any BCF file and merges it */
 };
 /* a file only one app writes goes there without a question */
 var BIM_ROUTE_OWN={civilcraft:'civil',ccsheets:'cad',partcraft:'parts',sc:'parts',solidcraft:'parts',takeoffcraft:'takeoff',
-  bcf:'markup',bcfzip:'markup',modelcraft:'model',detailcraft:'detail'};
+  modelcraft:'model',detailcraft:'detail'};
 var BIM_ROUTE_NAMES={project:'Open as a project',app:'Our model (import)',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
-  markup:'Markup',model:'Model',detail:'Detail'};
+  markup:'Markup',model:'Model',detail:'Detail',field:'Field report'};
 /* the kind of a file, from its name and, for JSON, its first bytes: [kind, the extension that decides] */
 function bimRouteKind(name,head){
   var n=String(name||'').toLowerCase(),h=String(head||'').slice(0,600),m;
@@ -65,6 +68,7 @@ function bimRouteRemember(kind,target){
 function bimRouteGo(target,file){
   if(target==='project'){bimOpenProjectFileObj(file);return true;}
   if(target==='app'){bimHandleImportFile(file);return true;}
+  if(target==='field'){frPanelOpen();return frReceiveFile(file);}   /* __acad3dV363 */
   var E=bimCraftDocEntry(target),c=hubCraftOf(target),a=c&&hubCraftApi(c.block);
   if(!E||!a){a3dToast(file.name+': no app here opens it');return false;}
   if(!a.url(window.location&&window.location.protocol,'x')){a3dToast(a.name+' opens only when the app is served over the web (http or https), not from a file');return false;}

@@ -1,0 +1,2 @@
+palm to the user                           as called ('left', MediaPipe's label): false   with the user's hand ('right'): true
+palm to the camera (turned 180 about up)   as called ('left', MediaPipe's label): true   with the user's hand ('right'): false

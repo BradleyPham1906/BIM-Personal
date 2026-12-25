@@ -1,0 +1,24 @@
+Yjs 13.6.33 delta A->B 265 B ; delta B->A 212 B ; whole state 568 B
+Yjs converged: true ; items 10 ; i1 comments 2 ; i2 {"title":"Item 2, renamed","status":"closed",} ; i3 status (conflict) in progress
+Yjs third copy equal: true
+Automerge 3.5.0 delta A->B 504 B ; delta B->A 447 B ; whole state 893 B
+Automerge converged: true ; items 10 ; i1 comments 2 ; i3 status (conflict) closed ; conflicts kept {"137@bb":"in progress","146@aa":"closed"}
+No library: file A 836 B (whole report, no history)
+No library converged: true ; items 10 ; i1 comments 2 ; i3 status in progress ; conflicts flagged ["i3.status"]
+--
+Yjs 13.6.33 delta A->B 265 B ; delta B->A 212 B ; whole state 568 B
+Yjs converged: true ; items 10 ; i1 comments 2 ; i2 {"title":"Item 2, renamed","status":"closed",} ; i3 status (conflict) in progress
+Yjs third copy equal: true
+Automerge 3.5.0 delta A->B 504 B ; delta B->A 447 B ; whole state 893 B
+Automerge converged: true ; items 10 ; i1 comments 2 ; i3 status (conflict) closed ; conflicts kept {"137@bb":"in progress","146@aa":"closed"}
+No library: file A 836 B (whole report, no history)
+No library converged: true ; items 10 ; i1 comments 2 ; i3 status in progress ; conflicts flagged ["i3.status"]
+--
+Yjs 13.6.33 delta A->B 265 B ; delta B->A 212 B ; whole state 568 B
+Yjs converged: true ; items 10 ; i1 comments 2 ; i2 {"title":"Item 2, renamed","status":"closed",} ; i3 status (conflict) in progress
+Yjs third copy equal: true
+Automerge 3.5.0 delta A->B 504 B ; delta B->A 447 B ; whole state 893 B
+Automerge converged: true ; items 10 ; i1 comments 2 ; i3 status (conflict) closed ; conflicts kept {"137@bb":"in progress","146@aa":"closed"}
+No library: file A 836 B (whole report, no history)
+No library converged: true ; items 10 ; i1 comments 2 ; i3 status in progress ; conflicts flagged ["i3.status"]
+--

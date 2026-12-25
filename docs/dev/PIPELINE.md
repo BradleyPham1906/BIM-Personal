@@ -39,7 +39,27 @@ recommended, "as recommended do it", so Claude built every task. The hand is pla
 at 0 to 85 degrees, where the knuckle span was 0.3 to 1 m off); Calibrate (after a yes) measures the bones over a hold
 and a half turn and keeps them in this browser; the tracked hand keeps those lengths with joint limits; the hand is
 see-through with an outline, Solid, Fingertips or Hidden, and fades out when lost; left and right name the user's own
-hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253.
+hands. Checks: the browser check 19 of 19, 1023/1023 unit tests, `npm run check`. PR #253, merged 2026-12-14.
+
+2026-12-24: V363 complete, field reports with the live model (`docs/research/research-field-report.md`). The owner:
+D1 to D11 all as recommended, "As recommended", so Claude built every task. Site, Field report: items pinned to the
+model's elements by their GlobalId, with photos (2048 px), comments and SNBI condition states; the daily report with
+a CSV for the agency; the structure worked out on site in a worker by BimCraft's own chain, a site load or support
+marked "site edit, not checked"; sent and received as a BCF 2.1 file with a sidecar (2.1 and 3.0 read), merged by ids
+with the conflicts listed; saved with the project and its file. H5 holds: GlobalIds kept through BIM and BimCraft's
+editor. Checks: the browser check 59 of 59, 1042/1042 unit tests, `npm run check`. PR #254.
+
+2026-12-25: V372 complete, the tool ring: the app's tools around the hand (`docs/research/research-tool-ring.md`), the
+third phase from the owner's feedback of 2026-12-10. The owner: D1 to D9 all as recommended, "As recommended", so Claude
+built every task. D1: the palm check takes the user's own hand (since V276 it took MediaPipe's label, so a palm toward
+the screen could not pinch). D2: the tracker follows a moving hand within 10 mm (29.9 before), the depth's filter kept
+(E6). The ring: a fist opened into a flat palm toward the screen and held 0.8 s, the key below Escape, or a "Tool ring"
+button (the palette, the Hands panel) opens up to eight tools around the hand (Select, Line, Undo and Delete on the axes;
+a running tool's options while one runs); the palm's direction lights a tool and a pinch let go runs it; the mouse, a
+finger and the keyboard choose as on any menu. A fist's pinch no longer clicks before the ring opens (E5). Found: Move
+by hand threw what it let go (V276's design; 306.52 m in V276's check after D2, mostly the hand's own capsules shoving
+it); the owner: "Drop on release", so a let-go element now drops where it is. The hands panel, cleaner (C-09; the owner: "it block certain stuff and i cant hide it"): it shrinks to one line, by itself once a hand is tracked, with Camera and Settings closed until opened. Checks: the browser check 48 of 48, V276's
+25 of 25 and V362's 19 of 19 rerun, 1143/1143 unit tests, `npm run check`. PR #254.
 
 2026-12-24: V364 and V365 written, one connected path from mass to building (`docs/research/research-mass-to-building.md`;
 plans in `docs/work-orders/v364/` and `v365/`). The owner: the apps do not feel connected, "Write the workflow spec". Found:

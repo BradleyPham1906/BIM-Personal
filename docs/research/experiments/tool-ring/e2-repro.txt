@@ -1,0 +1,2 @@
+E2 reproduction, 2026-12-24: node docs/research/experiments/tool-ring/e2_select.mjs <out> run twice; the two JSON files are identical apart from the "ms" (elapsed time) field (120122 and 116508 ms).
+e2_filter.mjs run twice: e2-filter.json byte-identical (sha256 ffcde0893d5e87846c612d0d21ac4adbd58166bca816f725fbce3028aae05886).

@@ -272,9 +272,42 @@ body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
 @media (max-width:600px){.a3d-xvbar{left:6px;bottom:56px}.a3d-xvbar input[type=range]{width:110px}}
 /* __acad3dV276: the hands drawn over the view, and their panel */
 .a3d-hvcanvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
-.a3d-hands{position:absolute;right:10px;bottom:44px;z-index:25;width:min(240px,calc(100% - 20px));display:flex;flex-direction:column;gap:6px;background:rgba(31,35,40,.9);border:1px solid #3a414a;border-radius:8px;padding:6px;font:12px/1.35 Inter,system-ui,sans-serif;color:#dfe4ea}
-.a3d-hands-cam{width:100%;aspect-ratio:4/3;background:#111;border-radius:6px;overflow:hidden}
+.a3d-hands{position:absolute;right:10px;bottom:44px;z-index:25;width:min(260px,calc(100% - 20px));max-height:calc(100% - 60px);overflow:auto;display:flex;flex-direction:column;gap:6px;background:rgba(31,35,40,.94);border:1px solid #3a414a;border-radius:10px;padding:4px 6px 8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.35);font:12px/1.35 Inter,system-ui,sans-serif;color:#dfe4ea}
+/* __acad3dV372 C-09: a header, the state, two actions, Camera and Settings closed until opened; .min, one line. The
+   camera is never display:none (Safari may pause a muted video it cannot see): closed, it stays drawn 2 px wide and
+   nearly transparent in the panel's corner, and the tracker still reads every frame of it. */
+.a3d-hands.min{width:auto;max-width:min(320px,calc(100% - 20px));overflow:hidden;padding:2px 4px 2px 10px;border-radius:18px}
+.a3d-hands.min>:not(.a3d-hands-h):not(.a3d-hands-cam){display:none}
+.a3d-hands-h{display:flex;align-items:center;gap:6px;min-height:32px}
+.a3d-hands-dot{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#8b949e}
+.a3d-hands-dot.on{background:#3fb950}
+.a3d-hands-dot.busy{background:#d29922}
+.a3d-hands-dot.err{background:#f85149}
+.a3d-hands-t{flex:1 1 auto;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a3d-hands.min .a3d-hands-t{font-weight:400;color:#c9d0d8}
+.a3d-hands-ic{flex:0 0 auto;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;padding:0;color:#c9d0d8;background:transparent;border:0;border-radius:6px;cursor:pointer}
+.a3d-hands-ic:hover{background:#2c333c;color:#fff}
+.a3d-hands-ic:disabled{opacity:.4;cursor:default;background:transparent}
+.a3d-hands-ic svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.a3d-hands.min [data-hv="min"] svg{transform:rotate(180deg)}
+.a3d-hands.min [data-hv="off"],.a3d-hands:not(.min) .a3d-hands-pill{display:none}
+.a3d-hands-pill{flex:0 0 auto;font:12px/1.2 Inter,system-ui,sans-serif;color:#dfe4ea;background:#2c333c;border:1px solid #46505a;border-radius:14px;padding:6px 12px;cursor:pointer}
+.a3d-hands-pill:hover{border-color:#6b7785}
+.a3d-hands-st{color:#c9d0d8}
+.a3d-hands>.a3d-hands-row button{flex:1 1 0;padding:7px 8px}
+.a3d-hands-sec{display:flex;align-items:center;gap:9px;width:100%;padding:8px 2px 2px;font:12px/1.2 Inter,system-ui,sans-serif;color:#c9d0d8;background:transparent;border:0;border-top:1px solid #333a42;text-align:left;cursor:pointer}
+.a3d-hands-sec::before{content:'';width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);transition:transform .15s}
+.a3d-hands-sec[aria-expanded="true"]::before{transform:rotate(45deg)}
+.a3d-hands-sec:hover{color:#fff}
+.a3d-hands-cam{position:absolute;right:2px;bottom:2px;width:2px;height:2px;opacity:.01;overflow:hidden;pointer-events:none;background:#111}
+.a3d-hands-cam.open{position:static;flex:0 0 auto;width:100%;height:auto;aspect-ratio:4/3;opacity:1;pointer-events:auto;border-radius:6px}
 .a3d-hands-video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.a3d-hands-set{display:flex;flex-direction:column;gap:6px}
+.a3d-hands-set[hidden]{display:none}
+.a3d-hands-ck{display:flex;align-items:center;gap:6px;color:#c9d0d8}
+.a3d-hands-info{color:#8b949e;font-size:11px}
+@media (max-width:720px),(max-height:500px){.a3d-hands:not(.min){left:8px;right:8px;width:auto}}
+@media (prefers-reduced-motion:reduce){.a3d-hands-ic svg,.a3d-hands-sec::before{transition:none}}
 .a3d-hands-row{display:flex;flex-wrap:wrap;gap:4px}
 .a3d-hands-row button{font:12px/1.2 Inter,system-ui,sans-serif;color:#dfe4ea;background:transparent;border:1px solid #46505a;border-radius:6px;padding:5px 8px;cursor:pointer}
 .a3d-hands-row button:hover,.a3d-hands-row button.on{background:#2c333c;border-color:#6b7785}
@@ -287,3 +320,21 @@ body.light-theme .a3d-sbi{color:#4a5058;border-color:#d6d9de}
 .a3d-hands-ask[hidden]{display:none}
 .a3d-hands-ask button{font:12px/1.2 Inter,system-ui,sans-serif;color:#fff;background:#2f6fb5;border:1px solid #3f82cc;border-radius:6px;padding:5px 10px;cursor:pointer}
 .a3d-hands-ask button+button{background:transparent;border-color:#46505a;color:#dfe4ea}
+/* __acad3dV372: the tool ring (docs/work-orders/v372/SPEC.md 4.3): over the whole window while open, so a click outside
+   closes it; 48 px round items with their names under them; the outline that grows while the gesture is held */
+.a3d-ring{position:fixed;inset:0;z-index:10040;background:transparent;touch-action:none}
+.a3d-ring[hidden],.a3d-ringform[hidden]{display:none}
+.a3d-ring-bg{position:fixed;pointer-events:none;overflow:visible}
+.a3d-ring-bg circle{fill:rgba(20,23,27,.28);stroke:rgba(223,228,234,.55);stroke-width:1.5}
+.a3d-ring-bg .a3d-ring-dead{fill:rgba(223,228,234,.08);stroke:rgba(223,228,234,.35);stroke-dasharray:3 4}
+.a3d-ringb{position:fixed;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid #5a6470;background:rgba(28,31,36,.94);color:#f2f4f7;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.45);transition:background .12s,transform .12s}
+.a3d-ringb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.a3d-ringb span{position:absolute;top:52px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 11px/1.2 Inter,system-ui,sans-serif;
+  color:#f2f4f7;background:rgba(20,23,27,.86);border-radius:4px;padding:2px 6px;pointer-events:none}
+.a3d-ringb:hover,.a3d-ringb:focus-visible{background:#2c333c;outline:2px solid #6aa9ff;outline-offset:2px}
+.a3d-ringb.lit{background:#0a84ff;border-color:#5aaeff;transform:scale(1.12)}
+.a3d-ringform{position:fixed;z-index:10040;pointer-events:none}
+.a3d-ringform svg{width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.a3d-ringform circle{fill:none;stroke:#0a84ff;stroke-width:3;stroke-linecap:round;opacity:.9}
+@media (prefers-reduced-motion:reduce){.a3d-ringb{transition:none}.a3d-ringb.lit{transform:none}}

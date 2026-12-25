@@ -62,6 +62,8 @@ import { drawMarqueeRect } from '../editing/selection-tools.js';
 import { drawWipeouts } from '../drawing/hatch-more.js';
 import { drawAreaPlan, drawSunPath, drawSunShadows } from '../site/shadows.js';
 import { bimFldTick } from '../site/field-panel.js';
+import { frDraw } from '../field/fr-pins.js';
+import { frTick } from '../field/fr-panel.js';
 import { bimDrnDraw } from '../site/drone-panel.js';
 import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
@@ -421,6 +423,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     if(!capMode&&!A3D_RV.on){bimTilCredit([]);bimWtrNote(false);}   /* __acad3dV218: the tiles' credit goes with the rendered view */
     if(!capMode){try{bimFlwTick();}catch(eFl){console.warn('[BIM] The flow panel could not follow the selection',eFl);}}   /* __acad3dV215 */
     if(!capMode){try{bimFldTick();}catch(eFl){console.warn('[Field] The panel could not be shown again',eFl);}}   /* __acad3dV224 */
+    if(!capMode){try{frTick();}catch(eFr){console.warn('[Field] The field report panel could not be shown again',eFr);}}   /* __acad3dV363 */
     if(!capMode){try{bimPfmTick();}catch(ePf){console.warn('[BIM] The pro forma could not be worked again',ePf);}}   /* __acad3dV214 */
     if(!capMode){try{bimWindDraw(ctx,V,W,H);}catch(eWd){console.warn('[BIM] The wind plane could not be drawn',eWd);}}  /* __acad3dV221 */
     if(!capMode){try{bimFfDraw(ctx,V,W,H);}catch(eFf){console.warn('[BIM] The form-found net could not be drawn',eFf);}}  /* __acad3dV246 */
@@ -554,6 +557,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     drawLensLegend(ctx,V,W,H);         /* __acad3dV136: the lens's and the data layers' legend, below it */
     drawDiagramLegend(ctx,V,W,H);      /* __acad3dV164: the site analysis's, at the top right */
     drawNotes(ctx,V,W,H);          // __acad3dV82: the annotation overlay, above the model
+    if(!capMode){try{frDraw(ctx,V,W,H);}catch(eFp){console.warn('[Field] The report\'s pins could not be drawn',eFp);}}   /* __acad3dV363 */
     if(!capMode)drawSkLivePreview(ctx,V,W,H);   /* __acad3dV122: a tool's rubber band is not on the paper */
     if(!capMode){
       var faceNow=bimFaceCurrent();   /* __acad3dV123: read first, so a face that has lapsed lets the gizmo back */

@@ -1,0 +1,5698 @@
+{
+ "env": {
+  "node": "v22.23.5",
+  "chromium": "158.0.8127.88",
+  "date": "2026-12-24"
+ },
+ "signs": {
+  "right": {
+   "curl": -1,
+   "n": 1,
+   "pose2": {
+    "middleTipTowardCameraM": 0.04012,
+    "thumbTipTowardCameraM": 0.03919
+   }
+  },
+  "left": {
+   "curl": -1,
+   "n": -1,
+   "pose2": {
+    "middleTipTowardCameraM": 0.03976,
+    "thumbTipTowardCameraM": 0.03912
+   }
+  }
+ },
+ "cfg": {
+  "seedRender": 3683,
+  "seedModel": 3684,
+  "open": {
+   "mean": 0.9,
+   "min": 0.85
+  },
+  "openLoose": {
+   "mean": 0.9,
+   "min": 0.8
+  },
+  "fps": 30,
+  "minutesPerCell": 600,
+  "deliberateTrials": 4000
+ },
+ "frames": {
+  "all": 1020,
+  "used": 816,
+  "found": 754,
+  "fit": 753,
+  "usualLabel": 704
+ },
+ "profiles": {
+  "right": {
+   "k": 0.911,
+   "len": 0.178,
+   "turn": 162.9
+  },
+  "left": {
+   "k": 0.883,
+   "len": 0.178,
+   "turn": 156.9
+  }
+ },
+ "ops": [
+  {
+   "name": "pinch and drag (the grip shape)",
+   "share": 0.35,
+   "timeShare": 0.355,
+   "dur": [
+    1,
+    4
+   ],
+   "dwell": [
+    0.4,
+    1.2
+   ],
+   "poses": 34
+  },
+  {
+   "name": "point with the index",
+   "share": 0.15,
+   "timeShare": 0.122,
+   "dur": [
+    1,
+    3
+   ],
+   "dwell": [
+    0.4,
+    1.2
+   ],
+   "poses": 34
+  },
+  {
+   "name": "rest in view, relaxed",
+   "share": 0.2,
+   "timeShare": 0.325,
+   "dur": [
+    2,
+    6
+   ],
+   "dwell": [
+    1,
+    3
+   ],
+   "poses": 34
+  },
+  {
+   "name": "release toward the camera",
+   "share": 0.1,
+   "timeShare": 0.016,
+   "dur": [
+    0.2,
+    0.6
+   ],
+   "dwell": [
+    0.2,
+    0.6
+   ],
+   "poses": 20
+  },
+  {
+   "name": "gesture while talking",
+   "share": 0.05,
+   "timeShare": 0.041,
+   "dur": [
+    1,
+    3
+   ],
+   "dwell": [
+    0.3,
+    0.8
+   ],
+   "poses": 68
+  },
+  {
+   "name": "closed hand",
+   "share": 0.1,
+   "timeShare": 0.101,
+   "dur": [
+    1,
+    4
+   ],
+   "dwell": [
+    0.5,
+    2
+   ],
+   "poses": 68
+  },
+  {
+   "name": "out of view",
+   "share": 0.05,
+   "timeShare": 0.041,
+   "dur": [
+    1,
+    3
+   ],
+   "dwell": [
+    1,
+    3
+   ],
+   "poses": 0
+  }
+ ],
+ "boutsPerMin": 24.341,
+ "meantPoses": {
+  "palmToCamera": 10,
+  "backToCamera": 10
+ },
+ "byShape": {
+  "flat": {
+   "frames": 136,
+   "found": 136,
+   "fit": 136,
+   "trueStraight": 0.999,
+   "straight": 0.955,
+   "straightMin": 0.922,
+   "flatDeg": 27,
+   "open": 0.882,
+   "openLoose": 0.882,
+   "flat": 0.853,
+   "gates": {
+    "cam45": 0.412,
+    "cam45_open": 0.353,
+    "cam45_openLoose": 0.353,
+    "cam45_flat": 0.412,
+    "cam30_open": 0.324,
+    "cam60_open": 0.412,
+    "eye60": 0.441,
+    "eye60_open": 0.382
+   }
+  },
+  "relaxed": {
+   "frames": 136,
+   "found": 136,
+   "fit": 136,
+   "trueStraight": 0.982,
+   "straight": 0.947,
+   "straightMin": 0.915,
+   "flatDeg": 24.4,
+   "open": 0.838,
+   "openLoose": 0.86,
+   "flat": 0.846,
+   "gates": {
+    "cam45": 0.382,
+    "cam45_open": 0.382,
+    "cam45_openLoose": 0.382,
+    "cam45_flat": 0.382,
+    "cam30_open": 0.353,
+    "cam60_open": 0.412,
+    "eye60": 0.397,
+    "eye60_open": 0.368
+   }
+  },
+  "half": {
+   "frames": 136,
+   "found": 128,
+   "fit": 128,
+   "trueStraight": 0.895,
+   "straight": 0.853,
+   "straightMin": 0.795,
+   "flatDeg": 51.6,
+   "open": 0.102,
+   "openLoose": 0.148,
+   "flat": 0.297,
+   "gates": {
+    "cam45": 0.353,
+    "cam45_open": 0.074,
+    "cam45_openLoose": 0.074,
+    "cam45_flat": 0.125,
+    "cam30_open": 0.059,
+    "cam60_open": 0.074,
+    "eye60": 0.301,
+    "eye60_open": 0.029
+   }
+  },
+  "fist": {
+   "frames": 136,
+   "found": 106,
+   "fit": 105,
+   "trueStraight": 0.604,
+   "straight": 0.632,
+   "straightMin": 0.514,
+   "flatDeg": 93.2,
+   "open": 0,
+   "openLoose": 0,
+   "flat": 0.067,
+   "gates": {
+    "cam45": 0.206,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.154,
+    "eye60_open": 0
+   }
+  },
+  "point": {
+   "frames": 136,
+   "found": 124,
+   "fit": 124,
+   "trueStraight": 0.697,
+   "straight": 0.713,
+   "straightMin": 0.543,
+   "flatDeg": 82.2,
+   "open": 0,
+   "openLoose": 0,
+   "flat": 0.097,
+   "gates": {
+    "cam45": 0.25,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0.037,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.235,
+    "eye60_open": 0
+   }
+  },
+  "grip": {
+   "frames": 136,
+   "found": 124,
+   "fit": 124,
+   "trueStraight": 0.956,
+   "straight": 0.912,
+   "straightMin": 0.815,
+   "flatDeg": 48.8,
+   "open": 0.258,
+   "openLoose": 0.524,
+   "flat": 0.403,
+   "gates": {
+    "cam45": 0.324,
+    "cam45_open": 0.103,
+    "cam45_openLoose": 0.243,
+    "cam45_flat": 0.235,
+    "cam30_open": 0.044,
+    "cam60_open": 0.132,
+    "eye60": 0.324,
+    "eye60_open": 0.051
+   }
+  }
+ },
+ "truthCheck": {
+  "cam30_open": {
+   "frames": 754,
+   "wrongOpen": 30,
+   "shouldOpen": 32,
+   "missed": 0
+  },
+  "cam45_open": {
+   "frames": 754,
+   "wrongOpen": 0,
+   "shouldOpen": 56,
+   "missed": 0
+  },
+  "cam60_open": {
+   "frames": 754,
+   "wrongOpen": 0,
+   "shouldOpen": 80,
+   "missed": 0
+  }
+ },
+ "partB": [
+  {
+   "gate": "cam45",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 21.798,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 8.1,
+    "point with the index": 1.972,
+    "rest in view, relaxed": 6.943,
+    "release toward the camera": 1.685,
+    "gesture while talking": 1.253,
+    "closed hand": 1.845,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 19.828,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 7.283,
+    "point with the index": 1.837,
+    "rest in view, relaxed": 6.683,
+    "release toward the camera": 1.393,
+    "gesture while talking": 1.09,
+    "closed hand": 1.542,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 16.112,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 6.058,
+    "point with the index": 1.568,
+    "rest in view, relaxed": 5.552,
+    "release toward the camera": 0.725,
+    "gesture while talking": 0.825,
+    "closed hand": 1.383,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 11.158,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 3.893,
+    "point with the index": 1.048,
+    "rest in view, relaxed": 4.407,
+    "release toward the camera": 0.348,
+    "gesture while talking": 0.402,
+    "closed hand": 1.06,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 22.09,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 7.77,
+    "point with the index": 2.18,
+    "rest in view, relaxed": 7.37,
+    "release toward the camera": 1.642,
+    "gesture while talking": 1.37,
+    "closed hand": 1.758,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 20.068,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 7.212,
+    "point with the index": 2.088,
+    "rest in view, relaxed": 6.593,
+    "release toward the camera": 1.417,
+    "gesture while talking": 1.09,
+    "closed hand": 1.668,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 16.065,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 6.157,
+    "point with the index": 1.61,
+    "rest in view, relaxed": 5.367,
+    "release toward the camera": 0.778,
+    "gesture while talking": 0.785,
+    "closed hand": 1.368,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 11.155,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 4.05,
+    "point with the index": 1.025,
+    "rest in view, relaxed": 4.213,
+    "release toward the camera": 0.337,
+    "gesture while talking": 0.433,
+    "closed hand": 1.097,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam30_open",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 10.63,
+   "caught": 0.903,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.8,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.855,
+    "release toward the camera": 1.728,
+    "gesture while talking": 1.1,
+    "closed hand": 0.147,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam30_open",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 9.543,
+   "caught": 0.901,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.795,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.175,
+    "release toward the camera": 1.438,
+    "gesture while talking": 1.037,
+    "closed hand": 0.098,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam30_open",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 7.353,
+   "caught": 0.907,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.658,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.173,
+    "release toward the camera": 0.735,
+    "gesture while talking": 0.693,
+    "closed hand": 0.093,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam30_open",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 4.642,
+   "caught": 0.899,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.355,
+    "point with the index": 0,
+    "rest in view, relaxed": 3.838,
+    "release toward the camera": 0.113,
+    "gesture while talking": 0.287,
+    "closed hand": 0.048,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam30_open",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 11.188,
+   "caught": 0.899,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.127,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.862,
+    "release toward the camera": 1.835,
+    "gesture while talking": 1.132,
+    "closed hand": 0.233,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam30_open",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 9.84,
+   "caught": 0.899,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.152,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.082,
+    "release toward the camera": 1.402,
+    "gesture while talking": 1.037,
+    "closed hand": 0.168,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam30_open",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 7.662,
+   "caught": 0.901,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.96,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.185,
+    "release toward the camera": 0.645,
+    "gesture while talking": 0.732,
+    "closed hand": 0.14,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam30_open",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 5.118,
+   "caught": 0.893,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.57,
+    "point with the index": 0,
+    "rest in view, relaxed": 3.958,
+    "release toward the camera": 0.162,
+    "gesture while talking": 0.298,
+    "closed hand": 0.13,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 13.223,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.448,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.43,
+    "release toward the camera": 1.933,
+    "gesture while talking": 1.188,
+    "closed hand": 0.223,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 11.663,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.31,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.47,
+    "release toward the camera": 1.583,
+    "gesture while talking": 1.112,
+    "closed hand": 0.188,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 9.21,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.823,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.635,
+    "release toward the camera": 0.797,
+    "gesture while talking": 0.798,
+    "closed hand": 0.157,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 6.168,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.055,
+    "point with the index": 0,
+    "rest in view, relaxed": 4.403,
+    "release toward the camera": 0.2,
+    "gesture while talking": 0.393,
+    "closed hand": 0.117,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 13.492,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.737,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.342,
+    "release toward the camera": 1.995,
+    "gesture while talking": 1.158,
+    "closed hand": 0.26,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 11.883,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.605,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.362,
+    "release toward the camera": 1.575,
+    "gesture while talking": 1.117,
+    "closed hand": 0.225,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 9.55,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.215,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.5,
+    "release toward the camera": 0.787,
+    "gesture while talking": 0.84,
+    "closed hand": 0.208,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 6.422,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.232,
+    "point with the index": 0,
+    "rest in view, relaxed": 4.465,
+    "release toward the camera": 0.205,
+    "gesture while talking": 0.38,
+    "closed hand": 0.14,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_openLoose",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 16.433,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 6.133,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.84,
+    "release toward the camera": 1.912,
+    "gesture while talking": 1.297,
+    "closed hand": 0.252,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_openLoose",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 14.81,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 5.618,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.377,
+    "release toward the camera": 1.523,
+    "gesture while talking": 1.102,
+    "closed hand": 0.19,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_openLoose",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 11.997,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 4.722,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.487,
+    "release toward the camera": 0.792,
+    "gesture while talking": 0.813,
+    "closed hand": 0.183,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_openLoose",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 8.2,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.887,
+    "point with the index": 0,
+    "rest in view, relaxed": 4.54,
+    "release toward the camera": 0.248,
+    "gesture while talking": 0.388,
+    "closed hand": 0.137,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_openLoose",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 16.593,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 6.288,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.06,
+    "release toward the camera": 1.815,
+    "gesture while talking": 1.198,
+    "closed hand": 0.232,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_openLoose",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 15.185,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 5.868,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.595,
+    "release toward the camera": 1.472,
+    "gesture while talking": 1.057,
+    "closed hand": 0.193,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_openLoose",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 12.212,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 4.7,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.815,
+    "release toward the camera": 0.752,
+    "gesture while talking": 0.788,
+    "closed hand": 0.157,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_openLoose",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 8.25,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 3.015,
+    "point with the index": 0,
+    "rest in view, relaxed": 4.47,
+    "release toward the camera": 0.243,
+    "gesture while talking": 0.407,
+    "closed hand": 0.115,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam60_open",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 13.833,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.667,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.6,
+    "release toward the camera": 1.988,
+    "gesture while talking": 1.338,
+    "closed hand": 0.24,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam60_open",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 12.415,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.243,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.218,
+    "release toward the camera": 1.587,
+    "gesture while talking": 1.175,
+    "closed hand": 0.192,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam60_open",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 10.015,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.973,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.262,
+    "release toward the camera": 0.767,
+    "gesture while talking": 0.858,
+    "closed hand": 0.155,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam60_open",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 6.743,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.103,
+    "point with the index": 0,
+    "rest in view, relaxed": 4.868,
+    "release toward the camera": 0.208,
+    "gesture while talking": 0.442,
+    "closed hand": 0.122,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam60_open",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 14.913,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 3.422,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.928,
+    "release toward the camera": 1.943,
+    "gesture while talking": 1.397,
+    "closed hand": 0.223,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam60_open",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 13.71,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 3.538,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.178,
+    "release toward the camera": 1.558,
+    "gesture while talking": 1.257,
+    "closed hand": 0.178,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam60_open",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 10.42,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.802,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.835,
+    "release toward the camera": 0.745,
+    "gesture while talking": 0.867,
+    "closed hand": 0.172,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam60_open",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 7.093,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.705,
+    "point with the index": 0,
+    "rest in view, relaxed": 4.602,
+    "release toward the camera": 0.22,
+    "gesture while talking": 0.425,
+    "closed hand": 0.142,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_flat",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 16.67,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 5.602,
+    "point with the index": 0.285,
+    "rest in view, relaxed": 7.362,
+    "release toward the camera": 1.813,
+    "gesture while talking": 1.203,
+    "closed hand": 0.405,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_flat",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 15.145,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 5.235,
+    "point with the index": 0.29,
+    "rest in view, relaxed": 6.598,
+    "release toward the camera": 1.462,
+    "gesture while talking": 1.192,
+    "closed hand": 0.368,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_flat",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 11.673,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 4.053,
+    "point with the index": 0.215,
+    "rest in view, relaxed": 5.462,
+    "release toward the camera": 0.778,
+    "gesture while talking": 0.855,
+    "closed hand": 0.31,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_flat",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 8.075,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.61,
+    "point with the index": 0.148,
+    "rest in view, relaxed": 4.495,
+    "release toward the camera": 0.243,
+    "gesture while talking": 0.365,
+    "closed hand": 0.213,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_flat",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 16.913,
+   "caught": 1,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 6.122,
+    "point with the index": 0.352,
+    "rest in view, relaxed": 7.098,
+    "release toward the camera": 1.78,
+    "gesture while talking": 1.177,
+    "closed hand": 0.385,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_flat",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 15.632,
+   "caught": 1,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 5.602,
+    "point with the index": 0.345,
+    "rest in view, relaxed": 6.545,
+    "release toward the camera": 1.59,
+    "gesture while talking": 1.158,
+    "closed hand": 0.392,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_flat",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 12.297,
+   "caught": 1,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 4.69,
+    "point with the index": 0.277,
+    "rest in view, relaxed": 5.488,
+    "release toward the camera": 0.728,
+    "gesture while talking": 0.812,
+    "closed hand": 0.302,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_flat",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 8.48,
+   "caught": 1,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 2.952,
+    "point with the index": 0.15,
+    "rest in view, relaxed": 4.402,
+    "release toward the camera": 0.29,
+    "gesture while talking": 0.445,
+    "closed hand": 0.242,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "eye60_open",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 9.763,
+   "caught": 0.904,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.417,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.153,
+    "release toward the camera": 0,
+    "gesture while talking": 1.12,
+    "closed hand": 0.073,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "eye60_open",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 8.352,
+   "caught": 0.899,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.067,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.133,
+    "release toward the camera": 0,
+    "gesture while talking": 1.12,
+    "closed hand": 0.032,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "eye60_open",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 6.733,
+   "caught": 0.903,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.672,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.237,
+    "release toward the camera": 0,
+    "gesture while talking": 0.818,
+    "closed hand": 0.007,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "eye60_open",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 4.72,
+   "caught": 0.898,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.343,
+    "point with the index": 0,
+    "rest in view, relaxed": 4.04,
+    "release toward the camera": 0,
+    "gesture while talking": 0.337,
+    "closed hand": 0,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "eye60_open",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "none",
+   "opensPerMin": 9.912,
+   "caught": 0.928,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.443,
+    "point with the index": 0,
+    "rest in view, relaxed": 7.06,
+    "release toward the camera": 0,
+    "gesture while talking": 1.318,
+    "closed hand": 0.09,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "eye60_open",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "none",
+   "opensPerMin": 9.012,
+   "caught": 0.925,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.373,
+    "point with the index": 0,
+    "rest in view, relaxed": 6.372,
+    "release toward the camera": 0,
+    "gesture while talking": 1.188,
+    "closed hand": 0.078,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "eye60_open",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "none",
+   "opensPerMin": 7.385,
+   "caught": 0.929,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.122,
+    "point with the index": 0,
+    "rest in view, relaxed": 5.322,
+    "release toward the camera": 0,
+    "gesture while talking": 0.862,
+    "closed hand": 0.08,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "eye60_open",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "none",
+   "opensPerMin": 5.235,
+   "caught": 0.923,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.64,
+    "point with the index": 0,
+    "rest in view, relaxed": 4.162,
+    "release toward the camera": 0,
+    "gesture while talking": 0.372,
+    "closed hand": 0.062,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "bloom",
+   "opensPerMin": 1.707,
+   "caught": 0.994,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.235,
+    "point with the index": 0,
+    "rest in view, relaxed": 0.572,
+    "release toward the camera": 0.575,
+    "gesture while talking": 0.247,
+    "closed hand": 0.078,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "bloom",
+   "opensPerMin": 1.368,
+   "caught": 0.996,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.202,
+    "point with the index": 0,
+    "rest in view, relaxed": 0.5,
+    "release toward the camera": 0.408,
+    "gesture while talking": 0.197,
+    "closed hand": 0.062,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "bloom",
+   "opensPerMin": 1.198,
+   "caught": 0.994,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.22,
+    "point with the index": 0,
+    "rest in view, relaxed": 0.57,
+    "release toward the camera": 0.217,
+    "gesture while talking": 0.147,
+    "closed hand": 0.045,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "bloom",
+   "opensPerMin": 0.8,
+   "caught": 0.993,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.103,
+    "point with the index": 0,
+    "rest in view, relaxed": 0.562,
+    "release toward the camera": 0.035,
+    "gesture while talking": 0.065,
+    "closed hand": 0.035,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "bloom",
+   "opensPerMin": 1.423,
+   "caught": 0.901,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.227,
+    "point with the index": 0,
+    "rest in view, relaxed": 0.432,
+    "release toward the camera": 0.503,
+    "gesture while talking": 0.193,
+    "closed hand": 0.068,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "bloom",
+   "opensPerMin": 1.35,
+   "caught": 0.899,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.205,
+    "point with the index": 0,
+    "rest in view, relaxed": 0.503,
+    "release toward the camera": 0.41,
+    "gesture while talking": 0.157,
+    "closed hand": 0.075,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "bloom",
+   "opensPerMin": 1.045,
+   "caught": 0.905,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.213,
+    "point with the index": 0,
+    "rest in view, relaxed": 0.493,
+    "release toward the camera": 0.165,
+    "gesture while talking": 0.118,
+    "closed hand": 0.055,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "bloom",
+   "opensPerMin": 0.733,
+   "caught": 0.895,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.135,
+    "point with the index": 0,
+    "rest in view, relaxed": 0.468,
+    "release toward the camera": 0.025,
+    "gesture while talking": 0.073,
+    "closed hand": 0.032,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.2,
+   "variant": "flip",
+   "opensPerMin": 4.708,
+   "caught": 0.995,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.088,
+    "point with the index": 0,
+    "rest in view, relaxed": 1.855,
+    "release toward the camera": 0.987,
+    "gesture while talking": 0.702,
+    "closed hand": 0.077,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.3,
+   "variant": "flip",
+   "opensPerMin": 4.228,
+   "caught": 0.996,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.955,
+    "point with the index": 0,
+    "rest in view, relaxed": 1.835,
+    "release toward the camera": 0.693,
+    "gesture while talking": 0.672,
+    "closed hand": 0.073,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.5,
+   "variant": "flip",
+   "opensPerMin": 3.655,
+   "caught": 0.993,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.863,
+    "point with the index": 0,
+    "rest in view, relaxed": 1.89,
+    "release toward the camera": 0.363,
+    "gesture while talking": 0.483,
+    "closed hand": 0.055,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "iid",
+   "holdS": 0.8,
+   "variant": "flip",
+   "opensPerMin": 2.585,
+   "caught": 0.994,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.525,
+    "point with the index": 0,
+    "rest in view, relaxed": 1.72,
+    "release toward the camera": 0.088,
+    "gesture while talking": 0.208,
+    "closed hand": 0.043,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.2,
+   "variant": "flip",
+   "opensPerMin": 4.58,
+   "caught": 0.925,
+   "latencyMedianS": 0.2,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.172,
+    "point with the index": 0,
+    "rest in view, relaxed": 1.763,
+    "release toward the camera": 0.828,
+    "gesture while talking": 0.743,
+    "closed hand": 0.073,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.3,
+   "variant": "flip",
+   "opensPerMin": 4.225,
+   "caught": 0.927,
+   "latencyMedianS": 0.3,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.067,
+    "point with the index": 0,
+    "rest in view, relaxed": 1.68,
+    "release toward the camera": 0.718,
+    "gesture while talking": 0.698,
+    "closed hand": 0.062,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.5,
+   "variant": "flip",
+   "opensPerMin": 3.545,
+   "caught": 0.925,
+   "latencyMedianS": 0.5,
+   "byOp": {
+    "pinch and drag (the grip shape)": 1.045,
+    "point with the index": 0,
+    "rest in view, relaxed": 1.573,
+    "release toward the camera": 0.357,
+    "gesture while talking": 0.502,
+    "closed hand": 0.068,
+    "out of view": 0
+   }
+  },
+  {
+   "gate": "cam45_open",
+   "noise": "held",
+   "holdS": 0.8,
+   "variant": "flip",
+   "opensPerMin": 2.547,
+   "caught": 0.924,
+   "latencyMedianS": 0.8,
+   "byOp": {
+    "pinch and drag (the grip shape)": 0.552,
+    "point with the index": 0,
+    "rest in view, relaxed": 1.622,
+    "release toward the camera": 0.09,
+    "gesture while talking": 0.223,
+    "closed hand": 0.06,
+    "out of view": 0
+   }
+  }
+ ],
+ "byPose": [
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 18,
+   "straight": 0.939,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 31.7,
+   "camDeg": 28.5,
+   "straight": 0.96,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 61.5,
+   "camDeg": 53.7,
+   "straight": 0.98,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 91.3,
+   "camDeg": 86.4,
+   "straight": 0.985,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 121.2,
+   "camDeg": 134,
+   "straight": 0.981,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 150.9,
+   "camDeg": 163.2,
+   "straight": 0.968,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 145.9,
+   "straight": 0.971,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 51.5,
+   "camDeg": 16.1,
+   "straight": 0.881,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 24.1,
+   "camDeg": 26.5,
+   "straight": 0.958,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 18.2,
+   "straight": 0.936,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 36.5,
+   "camDeg": 20.1,
+   "straight": 0.945,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 70.4,
+   "camDeg": 26.7,
+   "straight": 0.873,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 119.1,
+   "camDeg": 130.3,
+   "straight": 0.938,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 146.2,
+   "camDeg": 115.5,
+   "straight": 0.973,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.25,
+    "eye60_open": 0.25
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 145.8,
+   "straight": 0.972,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 154,
+   "camDeg": 138.4,
+   "straight": 0.939,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 120.5,
+   "camDeg": 117.4,
+   "straight": 0.897,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 16.9,
+   "straight": 0.952,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 31.7,
+   "camDeg": 28,
+   "straight": 0.945,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 61.5,
+   "camDeg": 54.8,
+   "straight": 0.952,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 91.3,
+   "camDeg": 95,
+   "straight": 0.967,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 121.2,
+   "camDeg": 132.7,
+   "straight": 0.967,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 150.9,
+   "camDeg": 159.6,
+   "straight": 0.937,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 148.6,
+   "straight": 0.965,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 51.5,
+   "camDeg": 20.5,
+   "straight": 0.969,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 24.1,
+   "camDeg": 27.2,
+   "straight": 0.964,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 17.1,
+   "straight": 0.953,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 36.5,
+   "camDeg": 20.8,
+   "straight": 0.923,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 70.4,
+   "camDeg": 88.8,
+   "straight": 0.944,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 119.1,
+   "camDeg": 128.5,
+   "straight": 0.812,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 146.2,
+   "camDeg": 119.8,
+   "straight": 0.956,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.5,
+    "eye60_open": 0.5
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 148.9,
+   "straight": 0.967,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 154,
+   "camDeg": 143.2,
+   "straight": 0.935,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 120.5,
+   "camDeg": 121.8,
+   "straight": 0.897,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 17.5,
+   "straight": 0.729,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 31.7,
+   "camDeg": 34.9,
+   "straight": 0.814,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 61.5,
+   "camDeg": 62.5,
+   "straight": 0.863,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 91.3,
+   "camDeg": 94.9,
+   "straight": 0.884,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 121.2,
+   "camDeg": 126.8,
+   "straight": 0.876,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.75,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 150.9,
+   "camDeg": 144.8,
+   "straight": 0.877,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 128,
+   "straight": 0.914,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0.75
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 51.5,
+   "camDeg": 29.8,
+   "straight": 0.95,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 0.5,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 24.1,
+   "camDeg": 29.7,
+   "straight": 0.865,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0.25,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 17,
+   "straight": 0.732,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 36.5,
+   "camDeg": 32.5,
+   "straight": 0.811,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 70.4,
+   "camDeg": 94.7,
+   "straight": 0.758,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 119.1,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 146.2,
+   "camDeg": 77.3,
+   "straight": 0.764,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 121.9,
+   "straight": 0.9,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.75,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 154,
+   "camDeg": 146.3,
+   "straight": 0.849,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 120.5,
+   "camDeg": 117.9,
+   "straight": 0.795,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 28.7,
+   "straight": 0.648,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 31.7,
+   "camDeg": 40.5,
+   "straight": 0.741,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 61.5,
+   "camDeg": 65.7,
+   "straight": 0.536,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 91.3,
+   "camDeg": 93.1,
+   "straight": 0.631,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 121.2,
+   "camDeg": 111.7,
+   "straight": 0.73,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 150.9,
+   "camDeg": 115.6,
+   "straight": 0.393,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 106.4,
+   "straight": 0.315,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 51.5,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 24.1,
+   "camDeg": 35.2,
+   "straight": 0.679,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 26.8,
+   "straight": 0.649,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 36.5,
+   "camDeg": 86.3,
+   "straight": 0.511,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 70.4,
+   "camDeg": 107,
+   "straight": 0.684,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 119.1,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 146.2,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 154,
+   "camDeg": 152,
+   "straight": 0.789,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 120.5,
+   "camDeg": 123.4,
+   "straight": 0.655,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 40.2,
+   "straight": 0.613,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 31.7,
+   "camDeg": 49.8,
+   "straight": 0.678,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 61.5,
+   "camDeg": 73.6,
+   "straight": 0.667,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 91.3,
+   "camDeg": 100.2,
+   "straight": 0.724,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 121.2,
+   "camDeg": 121.8,
+   "straight": 0.736,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 150.9,
+   "camDeg": 146.2,
+   "straight": 0.766,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 139.8,
+   "straight": 0.822,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 51.5,
+   "camDeg": 50.6,
+   "straight": 0.74,
+   "gates": {
+    "cam45": 0.25,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 24.1,
+   "camDeg": 24.7,
+   "straight": 0.718,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 41.3,
+   "straight": 0.609,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 36.5,
+   "camDeg": 53.2,
+   "straight": 0.604,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 70.4,
+   "camDeg": 84.6,
+   "straight": 0.717,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 119.1,
+   "camDeg": 71.1,
+   "straight": 0.505,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 146.2,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 136.3,
+   "straight": 0.782,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 154,
+   "camDeg": 152.7,
+   "straight": 0.848,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 120.5,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 27.4,
+   "straight": 0.911,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0.25,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 31.7,
+   "camDeg": 28.3,
+   "straight": 0.923,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 1,
+    "cam45_flat": 0.25,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 61.5,
+   "camDeg": 54.2,
+   "straight": 0.924,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 91.3,
+   "camDeg": 90.6,
+   "straight": 0.938,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 121.2,
+   "camDeg": 123.6,
+   "straight": 0.95,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 150.9,
+   "camDeg": 156.2,
+   "straight": 0.908,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 146.5,
+   "straight": 0.919,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 51.5,
+   "camDeg": 36.8,
+   "straight": 0.951,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 0.75,
+    "cam30_open": 0,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 24.1,
+   "camDeg": 18.4,
+   "straight": 0.935,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0.25,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 0.25,
+    "cam60_open": 0.25,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 5.2,
+   "camDeg": 27.4,
+   "straight": 0.909,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 36.5,
+   "camDeg": 51.4,
+   "straight": 0.913,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0.5,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 70.4,
+   "camDeg": 91.3,
+   "straight": 0.751,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 119.1,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 146.2,
+   "camDeg": 129.1,
+   "straight": 0.875,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 174.8,
+   "camDeg": 146,
+   "straight": 0.912,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 154,
+   "camDeg": 141.5,
+   "straight": 0.902,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "right",
+   "frames": 4,
+   "trueCamDeg": 120.5,
+   "camDeg": 111.8,
+   "straight": 0.886,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 8.9,
+   "straight": 0.941,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 28.8,
+   "camDeg": 1.8,
+   "straight": 0.958,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 58.5,
+   "camDeg": 17.8,
+   "straight": 0.987,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 88.4,
+   "camDeg": 143.3,
+   "straight": 0.973,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 118.3,
+   "camDeg": 135.6,
+   "straight": 0.962,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 148.1,
+   "camDeg": 144.4,
+   "straight": 0.96,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 164.7,
+   "straight": 0.963,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 51.6,
+   "camDeg": 16.8,
+   "straight": 0.914,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0.75,
+    "eye60_open": 0.75
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 24.3,
+   "camDeg": 25.8,
+   "straight": 0.933,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 9.3,
+   "straight": 0.942,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 36.4,
+   "camDeg": 31.9,
+   "straight": 0.955,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 70.3,
+   "camDeg": 48.6,
+   "straight": 0.936,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 119.3,
+   "camDeg": 137.4,
+   "straight": 0.912,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 146.4,
+   "camDeg": 137.9,
+   "straight": 0.965,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 164.2,
+   "straight": 0.965,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 153.8,
+   "camDeg": 132,
+   "straight": 0.947,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "flat",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 120.2,
+   "camDeg": 93.7,
+   "straight": 0.741,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 7.3,
+   "straight": 0.948,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 28.8,
+   "camDeg": 12.4,
+   "straight": 0.957,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 58.5,
+   "camDeg": 16.3,
+   "straight": 0.967,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 88.4,
+   "camDeg": 93.3,
+   "straight": 0.942,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 118.3,
+   "camDeg": 138.2,
+   "straight": 0.941,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 148.1,
+   "camDeg": 149.3,
+   "straight": 0.947,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 160.8,
+   "straight": 0.955,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 51.6,
+   "camDeg": 8.2,
+   "straight": 0.961,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 24.3,
+   "camDeg": 24.4,
+   "straight": 0.942,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 7.9,
+   "straight": 0.948,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 36.4,
+   "camDeg": 38.5,
+   "straight": 0.922,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 70.3,
+   "camDeg": 79.5,
+   "straight": 0.893,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 119.3,
+   "camDeg": 123.3,
+   "straight": 0.535,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 146.4,
+   "camDeg": 106.5,
+   "straight": 0.918,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 157.4,
+   "straight": 0.955,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 153.8,
+   "camDeg": 136.9,
+   "straight": 0.939,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 1
+   }
+  },
+  {
+   "shape": "relaxed",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 120.2,
+   "camDeg": 99,
+   "straight": 0.845,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 22.7,
+   "straight": 0.75,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 28.8,
+   "camDeg": 9.2,
+   "straight": 0.735,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 58.5,
+   "camDeg": 21.3,
+   "straight": 0.717,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 88.4,
+   "camDeg": 87.8,
+   "straight": 0.873,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 118.3,
+   "camDeg": 131.5,
+   "straight": 0.841,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 148.1,
+   "camDeg": 163,
+   "straight": 0.866,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 135.1,
+   "straight": 0.897,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 51.6,
+   "camDeg": 16.2,
+   "straight": 0.961,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0.25,
+    "eye60_open": 0.25
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 24.3,
+   "camDeg": 30,
+   "straight": 0.898,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0.5,
+    "cam45_openLoose": 0.5,
+    "cam45_flat": 0,
+    "cam30_open": 0.5,
+    "cam60_open": 0.5,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 23,
+   "straight": 0.752,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 36.4,
+   "camDeg": 53,
+   "straight": 0.706,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 70.3,
+   "camDeg": 93.6,
+   "straight": 0.759,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 119.3,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 146.4,
+   "camDeg": 106,
+   "straight": 0.876,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 124.7,
+   "straight": 0.903,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.5,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 153.8,
+   "camDeg": 147.7,
+   "straight": 0.899,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "half",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 120.2,
+   "camDeg": 105.1,
+   "straight": 0.823,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 32.1,
+   "straight": 0.634,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 28.8,
+   "camDeg": 23.2,
+   "straight": 0.445,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 58.5,
+   "camDeg": 52.5,
+   "straight": 0.382,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 88.4,
+   "camDeg": 126.5,
+   "straight": 0.445,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.75,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 118.3,
+   "camDeg": 124.7,
+   "straight": 0.552,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.25,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 148.1,
+   "camDeg": 133.6,
+   "straight": 0.557,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 94.5,
+   "straight": 0.537,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.25,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 51.6,
+   "camDeg": 66.5,
+   "straight": 0.787,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 24.3,
+   "camDeg": 50,
+   "straight": 0.641,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 30.6,
+   "straight": 0.618,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 36.4,
+   "camDeg": 89.1,
+   "straight": 0.465,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 70.3,
+   "camDeg": 93.6,
+   "straight": 0.568,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 119.3,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 146.4,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 91.5,
+   "straight": 0.527,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 153.8,
+   "camDeg": 146.8,
+   "straight": 0.824,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "fist",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 120.2,
+   "camDeg": 105.5,
+   "straight": 0.717,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 34.6,
+   "straight": 0.619,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 28.8,
+   "camDeg": 24.6,
+   "straight": 0.626,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 58.5,
+   "camDeg": 32.6,
+   "straight": 0.691,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 88.4,
+   "camDeg": 52.6,
+   "straight": 0.712,
+   "gates": {
+    "cam45": 0.25,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0.25,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 118.3,
+   "camDeg": 100,
+   "straight": 0.764,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 148.1,
+   "camDeg": 124.8,
+   "straight": 0.792,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.75,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 143.4,
+   "straight": 0.834,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 51.6,
+   "camDeg": 65.2,
+   "straight": 0.78,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 24.3,
+   "camDeg": 37.1,
+   "straight": 0.655,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 35.6,
+   "straight": 0.606,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 36.4,
+   "camDeg": 58.3,
+   "straight": 0.623,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 70.3,
+   "camDeg": 85.1,
+   "straight": 0.739,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 119.3,
+   "camDeg": 102.8,
+   "straight": 0.703,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 146.4,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 142.7,
+   "straight": 0.837,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 153.8,
+   "camDeg": 152.5,
+   "straight": 0.879,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "point",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 120.2,
+   "camDeg": 103.5,
+   "straight": 0.657,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.25,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 22.2,
+   "straight": 0.919,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 28.8,
+   "camDeg": 31.3,
+   "straight": 0.935,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 1,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 58.5,
+   "camDeg": 60,
+   "straight": 0.94,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0.5,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 90,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 88.4,
+   "camDeg": 103.4,
+   "straight": 0.913,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 120,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 118.3,
+   "camDeg": 153.3,
+   "straight": 0.888,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 150,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 148.1,
+   "camDeg": 152.6,
+   "straight": 0.872,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "yaw",
+   "angle": 180,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 159.9,
+   "straight": 0.865,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 51.6,
+   "camDeg": 18,
+   "straight": 0.962,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 1,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 1,
+    "cam60_open": 1,
+    "eye60": 0.75,
+    "eye60_open": 0.75
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 24.3,
+   "camDeg": 12.4,
+   "straight": 0.93,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0.25,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 0.25,
+    "cam60_open": 0.25,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 5.1,
+   "camDeg": 21.2,
+   "straight": 0.916,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 1,
+    "cam45_flat": 1,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 36.4,
+   "camDeg": 21.7,
+   "straight": 0.882,
+   "gates": {
+    "cam45": 1,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchP",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 70.3,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": -60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 119.3,
+   "camDeg": null,
+   "straight": null,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": -30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 146.4,
+   "camDeg": 121.8,
+   "straight": 0.829,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0.25,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": 0,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 174.9,
+   "camDeg": 159.6,
+   "straight": 0.865,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": 30,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 153.8,
+   "camDeg": 143.6,
+   "straight": 0.893,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 1,
+    "eye60_open": 0
+   }
+  },
+  {
+   "shape": "grip",
+   "set": "pitchB",
+   "angle": 60,
+   "hand": "left",
+   "frames": 4,
+   "trueCamDeg": 120.2,
+   "camDeg": 95.3,
+   "straight": 0.821,
+   "gates": {
+    "cam45": 0,
+    "cam45_open": 0,
+    "cam45_openLoose": 0,
+    "cam45_flat": 0,
+    "cam30_open": 0,
+    "cam60_open": 0,
+    "eye60": 0,
+    "eye60_open": 0
+   }
+  }
+ ]
+}

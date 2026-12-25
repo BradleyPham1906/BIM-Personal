@@ -218,4 +218,4 @@ function bimXsetAsk(){
   var go=d.querySelector('[data-xsetk="go"]');if(go)go.focus();
   return d;
 }
-export { BIM_XSET, bimXsetAsk, bimXsetMake, bimXsetOff };
+export { BIM_XSET, bimCrc32, bimUtf8, bimXsetAsk, bimXsetMake, bimXsetOff, bimZipStore };
