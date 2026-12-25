@@ -97,6 +97,8 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
     }
     return (best||low||{id:null}).id;
   }
+  /* __acad3dV371: a mass's floor to floor: its usage's; a generated mass with none keeps its own; else 3 m */
+  function bimMassFtf(o,u){return u&&u.ftf>0?u.ftf:(o.massing&&o.massing.ftf>0?o.massing.ftf:3);}
   /* ---- one object, measured ---- */
   function bimUsageMeasure(o){
     var kind=bimUsageTarget(o),u=(kind&&o.usage)?bimUsageById(o.usage):null,k;
@@ -113,7 +115,7 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
     }else{
       var bb=objBBox(o);
       if(!bb)return r;
-      var h=bb.mx[1]-bb.mn[1],ftf=(u&&u.ftf>0)?u.ftf:3,n=Math.max(1,Math.floor(h/ftf+1e-6));
+      var h=bb.mx[1]-bb.mn[1],ftf=bimMassFtf(o,u),n=Math.max(1,Math.floor(h/ftf+1e-6));
       r.height=h;r.levels=n;
       for(k=0;k<n;k++){
         var y0=bb.mn[1]+k*ftf,band=Math.min(ftf,h-k*ftf),a=bimMeshSliceArea(o,y0+band/2);
@@ -332,6 +334,6 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
   /* __acad3dV102 */
 export {
   BIM_EXPR_NAMES, BIM_USAGE_DEFAULTS, bimBuildAreaSchedule, bimBuildBeamSchedule, bimBuildDoorSchedule,
-  bimBuildWallSchedule, bimExpr, bimExprParse, bimMeshSliceArea, bimMeshSliceLoops, bimUsageById,
+  bimBuildWallSchedule, bimExpr, bimExprParse, bimMassFtf, bimMeshSliceArea, bimMeshSliceLoops, bimUsageById,
   bimUsageKeyProblem, bimUsageMeasure, bimUsageScheduleRows, bimUsageSummary, bimUsageTarget, bimUsages
 };

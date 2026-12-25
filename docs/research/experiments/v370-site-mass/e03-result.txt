@@ -1,0 +1,6 @@
+steps, settled: ["Site: done","Mass: not started, next","Building: not started","Analyze: not started","Present: not started"]
+the Mass card: Mass | Not started | Draw a mass
+its dialog: {"text":"Box parameters | Length | Width | Height | Cancel | OK","fields":[["Length","10"],["Width","10"],["Height","10"]]}
+drawn: [{"t":"box","prm":{"Length":10,"Width":10,"Height":10},"pos":[0,1.75,-6]}]
+numbers: {"gba":12.25,"gfa":12.25,"gfaMax":9000,"units":null,"height":3.5,"storeys":1}
+Properties: [{"at":"a3d-dockprops","text":"Properties | Box 1 | Generic Models : Box | Constraints | ▴ | Level | - | Base Offset (m) | Graphics | ▴ | Layer | Model | Graphics — Technical | ▾ | Graphics — Presentation | ▾ | Dimensions | ▴ | Length (m) | Width (m) | Height (m) | Usage | ▴ | Usage | None | Residential | Office | Retail | Hotel | Parking | Make Building | ▴ | Make building | Makes | Levels, 200 mm outer walls, floors and flat roofs in BIM | Identity Data | ▴ | Name | Pinned | Classification | (none) |  Manage… | Dependencies | ▴ | This element is not linked to any other element. | Apply","fields":["propf,posy=proplen,1:0","propf,layer:layer-0","propf,prm:Length=proplen,1:3.5","propf,prm:Width=proplen,1:3.5","propf,prm:Height=proplen,1:3.5","propusage,set:","propf,name:Box 1","propf,locked:on","propf,classid:"]}]

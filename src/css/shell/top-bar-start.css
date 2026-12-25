@@ -187,12 +187,15 @@ body.light-theme #acad-start .hm-sort button{color:#4a5059}
 body.light-theme #acad-start .hm-sort button[aria-pressed="true"],body.light-theme #acad-start .hm-tag{background:#dde6f7;color:#10161e}
 body.light-theme #acad-start .hm-warn,body.light-theme #acad-start .hm-late .hm-nxt small{color:#9a5b00!important}
 @media(max-width:1100px){#acad-start .hm-proj{flex-basis:280px}}
-@media(max-width:900px){#acad-start .hm-cols{flex-direction:column}#acad-start .hm-proj{flex:none;width:100%;position:static}}
+@media(max-width:900px){#acad-start .hm-cols{flex-direction:column;align-items:stretch}#acad-start .hm-proj{flex:none;width:100%;position:static}}
 @media(max-width:640px){#acad-start .hm{flex-direction:column}#acad-start .hm-rail{flex:none;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid #2e333a}
-  #acad-start .hm-fill,#acad-start .hm-note,#acad-start .hm-nav kbd{display:none}#acad-start .hm-nav{white-space:nowrap}
+  #acad-start .hm-fill,#acad-start .hm-note,#acad-start .hm-nav kbd{display:none}#acad-start .hm-nav{white-space:nowrap;flex:none}
   #acad-start .hm-main{padding:16px}#acad-start .hm-top{flex-direction:column}
   #acad-start .hm-go{flex:1 1 100%}#acad-start .hm-qa{flex:1 1 calc(50% - 4px);justify-content:center;padding:10px 8px}
   #acad-start .hm-plist{max-height:none}#acad-start .hm-pact .hm-pbtn{padding:8px 11px}}
+/* __acad3dV374a: Home for a finger */
+@media(pointer:coarse){#acad-start .hm button,#acad-start .hm .hm-nav,#acad-start .hm input:not([type=checkbox]){min-height:44px;min-width:44px}
+  #acad-start .hm-nx{align-items:center}#acad-start .hm-nxt{justify-content:center}#acad-start .hm-nx input[type=checkbox]{width:24px;height:24px;margin:0}}
 /* __acad3dV349f: the file toolbar's words (Home, Export, Find a tool) */
 .acad-qbtn.acad-qtxt{width:auto;padding:0 8px;font:12px/1 Inter,system-ui,"Segoe UI",sans-serif;white-space:nowrap}
 .acad-qbtn.acad-qtxt:hover{background:#30353b;color:#fff}

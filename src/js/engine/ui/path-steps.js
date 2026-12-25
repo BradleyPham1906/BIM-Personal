@@ -7,7 +7,7 @@ function bimPaSteps(f){
   function put(id,name,v){S.push({id:id,name:name,state:v[0],say:v[1],act:v[2],next:false});}
   function after(v){return design?v:['todo','Draw a mass first',''];}
   put('site','Site',!f.place?['todo','Set the location','location']:!f.lot?['todo','Draw the property line','property']:
-    ['done','The location and the property line are set','']);
+    ['done',f.limits===false?'No zoning limits yet':'The location and the property line are set','']);
   put('mass','Mass',design?['done','Drawn','mass']:['todo','Draw a mass','mass']);
   put('building','Building',after(!f.building?['todo','Make building','makebuilding']:
     f.changed?['old','A mass has changed: update the building','makebuilding']:['done','Made','building']));
@@ -26,7 +26,7 @@ function bimPaChips(d,W,width){
   d=d||{};
   BIM_PA_NUMS.forEach(function(n){
     var v=d[n[0]],m=n[2]&&d[n[2]]>0?d[n[2]]:null;
-    if(typeof v==='number'&&isFinite(v)&&v>0)C.push({k:n[0],label:n[1],v:v,max:m,over:m!==null&&v>m*(1+1e-6)});
+    if(typeof v==='number'&&isFinite(v)&&v>0)C.push({k:n[0],label:n[1],v:v,max:m,over:m!==null&&v>m*(1+1e-4)});
   });
   C.filter(function(c){return c.over;}).concat(C.filter(function(c){return !c.over;})).forEach(function(c){
     var w=width(c);

@@ -80,6 +80,7 @@ body.a3d-bimpanels #a3d-dockprops:has(#a3d-bimprops) > #a3d-right{display:none!i
 /* the palette */
 #a3d-bimright{position:fixed;z-index:9620;width:320px;display:flex;flex-direction:column;background:#202428;border:1px solid #30353c;border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:hidden}
 #a3d-bimright[hidden]{display:none!important}
+body.a3d-tier-phone #a3d-bimright{left:8px!important;width:auto;right:8px}
 .a3d-bimpal-hd{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;font:600 12.5px Inter,system-ui,sans-serif;color:#e6e8eb;border-bottom:1px solid #30353c}
 .a3d-bimpal-hd button{background:none;border:0;color:#a9b0bb;font-size:16px;line-height:1;width:24px;height:24px;border-radius:4px;cursor:pointer}
 .a3d-bimpal-hd button:hover{background:#3a4149;color:#fff}

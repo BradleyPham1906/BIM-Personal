@@ -9,7 +9,9 @@ import { bimResKeyFrom, bimResNow } from './results-layers.js';
 import { bimAnalyzeRefresh } from './analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimBldRings, bimBldWait } from '../bim/bim-model.js';
+import { bimStuNoZone, bimStuZone } from '../map/site-setup.js';
 import { saveSoon } from '../core/objects-save.js';
+import { bimPbOpen } from '../ui/path-bar.js';
 
 /* design-study.js -- V366 C-12 (docs/work-orders/v366/SPEC.md): ANALYZEDESIGN, sun hours and solar on the whole design in one
    step, and their kept results (A3D.site.design {solar, sun}), read by Analyze, Properties, the colour lens and the boards.
@@ -65,14 +67,25 @@ function bimDesignText(){
 }
 function bimDesignMiss(){
   var m=bimSunNow().missing;
-  if(m)return 'Set the site '+m.join(', ')+' first (Site: Location)';
+  if(m&&!bimStuNoZone())   /* __acad3dV373: a time zone alone is fetched when it runs */
+    return 'Set the site '+m.join(', ')+' first (Site: Location)';
   return bimDsTargets(null).length?'':'Draw a mass or a building first';
 }
-/* ANALYZEDESIGN: a promise of {sun, solar} or {error} */
-function bimAnalyzeDesign(){
+/* ANALYZEDESIGN: a promise of {sun, solar} or {error}. quiet: another step runs it, so nothing is opened (V373) */
+function bimAnalyzeDesign(quiet){
   var m=bimDesignMiss();
   if(!m&&(A3D_DST.busy||A3D_SIM.busy))m='An analysis is already running';
   if(m){a3dToast('Analyze design: '+m);return Promise.resolve({error:m});}
+  if(bimStuNoZone()){
+    A3D_DST.busy=true;a3dToast('Getting the site\'s time zone ...');
+    return bimStuZone().then(function(why){
+      A3D_DST.busy=false;
+      if(!why&&!bimStuNoZone())return bimAnalyzeDesign(quiet);
+      a3dToast('Analyze design needs the time zone, and '+(why||'it did not come')+'. Type the hours from UTC instead');
+      if(!quiet)bimPbOpen('analyze')||bimPbOpen('all');
+      return {error:why||'no time zone'};
+    });
+  }
   A3D_DST.busy=true;
   a3dToast('Analyzing the design ...');
   function done(r){A3D_DST.busy=false;bimAnalyzeRefresh();refreshProps();a3dToast(r.error?'Analyze design: '+r.error:bimDesignText());return r;}

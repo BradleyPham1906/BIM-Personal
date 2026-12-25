@@ -1,11 +1,9 @@
 import { A3D } from '../core/state.js';
-import { bimBuildSimplePdf, bimGetCanvasRGB } from '../annotation/annotation-pick.js';
 import { bimFileStem } from '../io/project-file.js';
-import { bimWithPlotPass } from '../layers/plot-by-layers.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { bimCraftDocLeave, bimCraftDocReady, bimCraftDocStale } from '../io/craft-docs.js';
-import { paint } from '../map/terrain-3d.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
+import { bimPpBytes } from '../sheets/plan-print.js';
 import { bimRibCraft } from '../ui/ribbon.js';
 import { hubEmit } from '../hub/hub.js';
 
@@ -91,18 +89,12 @@ function markupCraftAppPress(sel){
   if(b){b.click();return true;}
   return false;
 }
-/* our plan, plotted as the PDF export plots it, as PDF bytes; the drawing area is painted back as it was */
-function markupCraftAppPlanPdf(){
-  var cv;
-  try{cv=bimWithPlotPass(A3D.presentMode,function(){paint();return bimGetCanvasRGB();});}
-  finally{paint();}
-  return bimBuildSimplePdf(cv.w,cv.h,cv.rgb);
-}
 /* our plan to MarkupCraft as a sheet, through its own open (one more file in its set). → a promise of the sheets open */
 function markupCraftAppSend(){
   var D=A3D_MCA,p=markupCraftAppMc(),w=markupCraftAppWin(),bytes,name,f;
   if(!D.ready||!p||!w){markupCraftAppStatus('Markup is not open yet.');return Promise.resolve(0);}
-  try{bytes=markupCraftAppPlanPdf();}catch(eP){markupCraftAppStatus('Our plan could not be made into a sheet: '+(eP&&eP.message?eP.message:eP));return Promise.resolve(0);}
+  try{bytes=bimPpBytes();}   /* __acad3dV373: the same sheet as Export PDF */
+  catch(eP){markupCraftAppStatus('Our plan could not be made into a sheet: '+(eP&&eP.message?eP.message:eP));return Promise.resolve(0);}
   name=markupCraftAppSheetName(bimFileStem(),new Date());
   f=new w.File([bytes],name,{type:'application/pdf'});
   markupCraftAppStatus('Sending our plan to Markup...');
@@ -238,6 +230,6 @@ function markupCraftAppTab(t,was){
 function markupCraftAppCommand(){bimShellSetTab(A3D_MCA.open?(A3D_MCA.prev||'browser'):'markupcraft');}
 export {
   A3D_MCA, markupCraftAppAct, markupCraftAppCmd, markupCraftAppCommand, markupCraftAppInfo,
-  markupCraftAppLoad, markupCraftAppModel, markupCraftAppPlanPdf, markupCraftAppPress, markupCraftAppSend,
-  markupCraftAppTab, markupCraftAppUrl
+  markupCraftAppLoad, markupCraftAppModel, markupCraftAppPress, markupCraftAppSend, markupCraftAppTab,
+  markupCraftAppUrl
 };

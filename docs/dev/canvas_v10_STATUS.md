@@ -17728,3 +17728,83 @@ Spec `docs/work-orders/v369`; research `docs/research/research-path-options.md`;
   `__a3dBranchSwitch` still does (V151's check, 56 of 56).
 - V146's check has three failures that V367's build has too: it counts 10 project parts, and V329 made them 11. Not changed here.
 - No full regression was run (Rule 1).
+
+## Phase 370 (V370) - A site from an address (2026-12-25)
+
+Spec `docs/work-orders/v370`; research `docs/research/research-site-mass.md`; D1 to D5 and D8 as recommended.
+
+- Faults first: Generate massing twice counted the building twice (18 000 m2 for 9000), deleted a changed storey unasked, and left storeys
+  with no usage out of the GFA; the box dialog's 10 was drawn 3.5 m. All four fixed.
+- V329's check failed on main because it sent the building again half a second after BIM opened, which cancelled BIM's own downloads. The
+  check now waits for one second with no request. The app was not at fault.
+- The lots, from the services' real replies: 21 in Philadelphia, 70 in New York, 120 in Amsterdam. Lot as drawn against the service's own
+  figure: Philadelphia 0.0 % at the median; New York 5.8 %; the Netherlands 1.8 %. **SPEC's target of 1 % is met in Philadelphia only.**
+  The lines are drawn as published (measured again apart from the app, the same areas): the recorded figure is another number, so the
+  card gives both when they differ by more than 1 %, and what is allowed follows the lot as drawn.
+- The point of 1234 Market St falls 7 m outside its lot, in the street: the nearest lot within 30 m is offered, and the card says so.
+- Philadelphia's zoning reads the district (CMX-5) and no longer its group (`BIM_ZN_ATTR.district` takes `long_code`).
+- Limits filled in for a lot go when another lot takes its place, also after the first was deleted.
+- An old project loses the owners' names as it opens; a version in its history that held them is stored again under its new hash.
+- No full regression was run (Rule 1).
+- An old fault found here and fixed: on a phone the path's chip (V368) never changed by itself, because the timer that redraws it was started
+  only by the ribbon. V368's check redrew it by hand and could not see it. It now starts with the interface.
+
+## Phase 371 (V371) - A mass by its numbers (2026-12-25)
+
+Spec `docs/work-orders/v371`; research `docs/research/research-site-mass.md`; D6 to D8 as recommended.
+
+- The 3000 m2 lot, FAR 3, 25 m, 60 %: Draw a mass gives 4 storeys of 1800 m2, 69 homes. Fill stops at 5 by the ratio, at 8 by the height with
+  FAR 6. Generate massing: 2 masses, 6 storeys, 9000 m2 GFA, 95 homes, 18.6 m. It filled 9000 m2 gross before, 8100 of GFA.
+- Homes are counted a mass at a time, so the last, smaller storey's are rounded down on their own: 95, and 96 once it is one building.
+- WO-02 takes a cone cut short, whose points are only at its base and top. D7 refuses it, so `bimMnStraight` asks for a corner over
+  each corner.
+- A building's walls are drawn to the millimetre, so 9000 m2 came back as 9000.1 and showed as over its limit. Over is now by 0.01 %.
+- Storeys generated before V371 stay one floor each until they are generated again (`massing.ftf` is missing on them).
+- Fill reads the ratio, the height and the storeys limit. It does not read setbacks that start higher up: the zoning table shows those.
+- No full regression was run (Rule 1).
+
+## Phase 373 (V373) - The first press works (2026-12-25)
+
+Spec `docs/work-orders/v373`; research `docs/research/research-first-press.md`; D1 to D5 as recommended.
+
+- Wall in a new project: ready to draw 2.5 to 3.5 s after one press, on a desktop and at 390 px. The empty building is only open in BIM: the
+  project has none, and nothing to undo, until something is drawn.
+- BimCraft builds no ribbon on a phone, so `[data-ws-command]` is not there. Its own buttons are, and are on before any building is open: a
+  press then did nothing, and the check passed. The press now waits for `[data-close-model]` to come on, and turns Draw on first. The check
+  asks for an open plan too.
+- The plan of a 20 m mass prints at 1:100 on A3, 200.4 mm across. MarkupCraft 0.13 reads a page's scale only from a file with its own Info key,
+  not from the PDF's standard `/VP`, so the sheet has both. It opens as 1:100, not "Not calibrated".
+- Philadelphia, 1136 Arch Street: the zone and the ground 1.7 s after Use this lot, 173 buildings and the roads after them. The ground took
+  6.5 s at first: its triangles, on a 5 m grid, were worked out twice and all of them drawn. The last triangulation is now kept,
+  and a service's ground shows its contours only, with its points and triangles when it is selected.
+- Every service failing: the lot is used, each failure is named, Analyze asks for the offset, and Try again brings the rest and leaves
+  the offset that was typed.
+- From disk (`file://`) BIM cannot run and says so; the plan prints.
+- Checks run after it: V342, V366, V368, V370 and V371. No full regression was run (Rule 1).
+
+## Phase 374 (V374) - Work by role (2026-12-25, parts A and B of five)
+
+Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`; D1 to D8 as recommended.
+
+- Part A, the phone. At 390 px all eight sister apps open by a swipe and a tap, 95 % or more of each uncovered; before, four and More were
+  off the bar, and the three measured opened with 0 % seen. `bimShellSetTab` always opened the drawer; `bimShellClears` now says when not to.
+- The bar shows five and a half tabs at any width, so a tab cut in half says there are more. At 64 px each, five fitted exactly and nothing did.
+- Home's cards read the workspace's first tab from the ribbon, and a phone has none: Report and price opened nothing. `bimRibWorkspace`
+  now opens the workspace's own app then.
+- On its side a phone's rail is 148 px high for six tabs and six tools, and could not slide. It does now. An app there has a strip about
+  108 px high, for the ribbon keeps its full height: not part of this, and still open.
+- The check swipes with real touch events: `Input.synthesizeScrollGesture` moved nothing. `tests/e2e/bim_phase374_work_by_role_check.mjs`.
+- No real phone was tried. No full regression was run (Rule 1).
+- Part B, words. `commands/words.js`: the table and `bimWdFind` (WO-01). The words' tools come first, after a command typed by its own name; e01 run
+  again on the new build finds nothing for 0 of 85 words, 27 before (`experiments/v374-work-by-role/e01-after-b.txt`).
+- Letters inside a word of a sister app's tool now rank after every whole word: "duct" gave Deduct first. Our own names are run together
+  (SUNSTUDY), so inside one still counts as before; ranking them last too put SUNHOURS above SUNSTUDY for "sun study".
+- BimCraft draws its ribbon as it runs, so `tools/bim_tools.mjs` reads it from the running page with a building open: 227 buttons, 180 tools kept.
+  Left out: what it says is not built, not in this version, or cannot act (Time against the fee, Library updates). A tool one of our commands
+  already opens is that command's row.
+- A tool found first and pressed with no building: Footing stopped with "open a model or start a new building first", words the waiting press did not
+  know as "not yet" (`BIM_BPR_SHUT`). On a phone, Equipment, Valve, Footing and others asked for a wider screen though BimCraft has their own
+  buttons; the list now carries each tool's button, in place of the five kept by hand.
+- Duct from Find a tool in a new project: ready in 4.0 s on a computer, 4.5 s on an emulated phone (software drawing). Schedules, Model Checks,
+  Interference Check and Floor Plan still ask for a wider screen on a phone.
+- `node --check` fails on `hub/hub.js`, as it did before this: it declares `A3D_HUB`, which it also imports from `history/hub-sync.js`.

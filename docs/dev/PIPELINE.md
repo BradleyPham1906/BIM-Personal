@@ -107,6 +107,47 @@ names its option (`opt`), so Undo never puts one option's design in another. `sh
 `mdl.options`, each option read by putting its model in place for a moment (`bimOpWith`) under a revision no edit can have, so no kept
 result sees it. Browser check `tests/e2e/bim_phase369_options_check.mjs` (desktop, swap, building, phone, time).
 
+2026-12-24: V370 and V371 written, a site from an address and a mass by its numbers (`docs/research/research-site-mass.md`; plans in
+`docs/work-orders/v370/` and `v371/`). Measured: Generate massing over a made building counts it twice (18 000 m2 for 9000), a second run
+deletes a changed storey unasked, generated storeys beside a mass with a usage are not in the GFA, the box dialog's 10 is drawn 3.5 m,
+and a parcel layer keeps the owners' names in the project file. No app code changed. The owner, 2026-12-25:
+"Go." (D1 to D8 as recommended), so Claude builds both, V370 first.
+
+2026-12-25: V370 complete, a site from an address. The Site step starts with an address: the lots around it come from Philadelphia, New
+York City or the Netherlands (`map/site-lots.js`, `map/site-lots-run.js`: BIM_SL_SERVICES), the one it is in is offered, and Use this lot
+draws the property line and fills in the zoning limits the service publishes, one undo step. Owners' names, mail addresses and values are
+dropped from every layer loaded and from a project as it opens, its history too (`bimGeoPublicState`). Generate massing again replaces
+its own storeys and building, asks before replacing changed ones, and storeys with no usage are in the GFA. Browser check
+`tests/e2e/bim_phase370_site_check.mjs` (desktop, phone, faults).
+
+2026-12-25: V371 complete, a mass by its numbers. A mass has storeys: minus, plus, a number and Fill to the limit, in the path's Mass
+card and in Properties (`site-tools/mass-numbers.js`, `mass-numbers-run.js`); what stands on it moves with it. Draw a mass puts one on
+the lot's envelope plate, 4 storeys or what fits. Generate massing gives one mass for each run of equal storeys, with its usage, and
+fills the floor area the ratio allows. Browser check `tests/e2e/bim_phase371_mass_check.mjs` (desktop, phone, building).
+
+2026-12-25: V373 written, the first press works (`docs/research/research-first-press.md`; plan in `docs/work-orders/v373/`). The owner asked
+for the app to be used as an architect, engineers, a site worker and a manager would. Measured: Wall in a new project, and any building
+tool pressed while Building opens, answer "Open an IFC first"; Structural Analysis opens a panel the app hides; the plan's PDF and
+Markup's sheet have the grid and no building; the address never sets the time zone, so Analyze refuses; the ground comes in 0.2 s and
+waits for the neighbours (15 s to over 45 s). No app code changed. The owner: "Build V373", D1 to D5 as recommended. (V372 is the tool ring, on its own branch.)
+
+2026-12-25: V373 complete, the first press works. A building tool pressed anywhere waits for the building, or starts an empty one with the
+project's levels (`bim/bim-press.js`, `hub/press-wait.js`); on a phone it presses BimCraft's own button. The PDF, the PNG and Markup's sheet
+are a white A3 plan to scale, which Markup measures as it opens (`sheets/plan-print.js`). Use this lot brings the time zone, the ground and
+the neighbours by itself, with Stop and Try again (`map/site-setup.js`, `site/site-zone.js`). Browser check
+`tests/e2e/bim_phase373_first_press_check.mjs`, answered from `tests/fixtures/data/v373-philadelphia.json.gz`. V374 is work by role.
+
+2026-12-25: V374 specified, work by role, waiting for the owner's D1 to D8 (`docs/research/research-work-by-role.md`, `docs/work-orders/v374/`). Five parts, each
+merged on its own: the phone's bar and drawer (a repair), everyday words in Find a tool with BimCraft's 207 tools, one unit for every app, a start by role, a page for
+people on site. No app code changed. The owner, the same day: "Go as recommended", D1 to D8.
+
+2026-12-25: V374 part A complete, every app on a phone. The bar along the bottom slides, with More fixed at its right; a sister app opened on a phone or an upright
+tablet leaves the drawer shut; the rail slides on a phone held on its side; Home fits the screen, and its cards open their app. Part B, words, is next.
+
+2026-12-25: V374 part B complete, everyday words in Find a tool. All 85 words the roles were tried with find something (27 found nothing before); what no tool works out
+says so, then names the nearest; a word nothing answers to can be told. BimCraft's 180 working ribbon tools are in the search and start in a project with no building, on a
+phone too where BimCraft has a button for them. Part C, one unit for every app, is next.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

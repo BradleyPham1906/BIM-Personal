@@ -1,0 +1,104 @@
+In the search: {"app":335,"civil":95,"cad":307,"parts":303,"takeoff":47,"markup":61,"model":127,"detail":46}
+
+architect
+  wall                  49  WALL [app] | Wall [cad] | WALLFOUNDATION [app]
+  door                   9  DOOR [app] | Door [cad] | Pick door or window [cad]
+  stairs                 6  STAIR [app] | WALK [app] | BIMMODE [app]
+  elevation             21  ELEVATIONMAP [app] | Spot elevations [takeoff] | SPOTELEV [app]
+  floor plan             3  ZONING [app] | ZONINGBOARD [app] | DESIGN [app]
+  section               31  SECTION [app] | Section [model] | SECTIONEXIT [app]
+  room area              6  ROOM [app] | ROOMTAG [app] | COMPAREBRANCHES [app]
+  render                 6  RENDER [app] | Render a picture… [model] | Render video… [model]
+  print                 22  PLOT [app] | Print… [markup] | Print the view… [model]
+  title block            3  TITLEBLOCK [app] | New sheet [cad] | IFC 4 (with every property) [parts]
+  north arrow            0  
+  zoning                 5  ZONING [app] | DATALAYERS [app] | ZONINGBOARD [app]
+  setback                5  ZONING [app] | ENVELOPE [app] | BUFFER [app]
+  sun study              3  SUNSTUDY [app] | SUNHOURS [app] | ANALYZEDESIGN [app]
+
+structural
+  beam                  10  BEAM [app] | Beam [detail] | DETAIL [app]
+  column                14  COLUMN [app] | Column [detail] | BOM columns [cad]
+  steel connection       1  DETAIL [app]
+  rebar                  2  Footing [detail] | Weight report by phase [detail]
+  footing                5  FOOTING [app] | Footing [detail] | FOOTINGSALL [app]
+  load                   8  Load application… [cad] | FAMILYLOAD [app] | OPEN [app]
+  moment                 2  MASSPROP [app] | ANALYZE [app]
+  retaining wall         0  
+  pile                  12  PROFILEVIEW [app] | Paste in place [civil] | Profile [civil]
+  truss                  0  
+  deflection             1  ANALYZE [app]
+  base plate             4  Base plate [detail] | Base flange [parts] | Grid bin and baseplate… [model]
+
+civil
+  grading                4  GRADE [app] | CIVIL [app] | Scan… [civil]
+  contour                8  Contour flange [parts] | Contours… [model] | Terrain from contours [civil]
+  cut and fill           7  CUTFILL [app] | COMPAREBRANCHES [app] | GRADE [app]
+  earthwork              4  Earthwork balancer… [civil] | GRADE [app] | CUTFILL [app]
+  road                   8  ALIGNMENT [app] | CONTEXT [app] | ANALYZESITE [app]
+  alignment             14  ALIGNMENT [app] | Alignment [civil] | Alignment line [parts]
+  storm drain            0  
+  manhole                0  
+  pipe                  15  Pipes [civil] | CIVIL [app] | CYLINDER [app]
+  parking                4  Parking lot… [civil] | ZONING [app] | ZONINGBOARD [app]
+  culvert                0  
+  curb                   4  BREAKLINE [app] | Corridor templates [civil] | Junctions and striping… [civil]
+  detention pond         1  Detention ponds… [civil]
+
+geotechnical
+  boring                 1  Soils and slopes… [civil]
+  borehole               0  
+  soil                   9  Soils and slopes… [civil] | Address to site… [civil] | Select all curves (arcs, circles, ellipses, polylines, splines) [cad]
+  bearing capacity       0  
+  slope stability        1  Soils and slopes… [civil]
+  settlement             1  Soils and slopes… [civil]
+  groundwater            0  
+
+survey
+  survey points          6  SURVEY [app] | SURVEYCHECK [app] | LANDXMLOUT [app]
+  traverse               0  
+  benchmark              2  BENCHMARK [app] | SURVEYCHECK [app]
+  property line          3  PROPERTYLINE [app] | PROPERTYFROMSHAPE [app] | PROPERTYEDIT [app]
+  point cloud            3  Point cloud options [cad] | Attach a point cloud… [cad] | Free cloud [markup]
+  coordinates            7  Coordinates [civil] | LANDXMLOUT [app] | ID [app]
+
+mep
+  duct                  11  Deduct [takeoff] | DUPLICATE [app] | Duplicate [civil]
+  electrical             0  
+  outlet                 1  Detention ponds… [civil]
+  light fixture          0  
+  plumbing               0  
+  hvac                   0  
+  sprinkler              0  
+  panel schedule         1  Fences… [civil]
+  heat load              0  
+
+site
+  punch list             0  
+  daily log              0  
+  daily report           0  
+  photo                  9  FACADE [app] | FACADEPHOTO [app] | Sketch from a photo… [parts]
+  rfi                    3  Recover a damaged file [cad] | Revert to the saved file [model] | Reinforcement drawings [detail]
+  measure               21  MEASURE [app] | Measure [civil] | Measure [parts]
+  as-built               0  
+  checklist              0  
+  safety                 0  
+  snag                   2  Start, Center, Angle [model] | Start, End, Angle [model]
+
+manager
+  cost                  12  Best route… [civil] | CONSTRAINTSMAP [app] | Compare settings… [cad]
+  estimate               5  TAKEOFF [app] | XLSX [takeoff] | CSV [takeoff]
+  quantity takeoff       1  TAKEOFF [app]
+  price                  5  Prices [takeoff] | TAKEOFF [app] | Carbon [takeoff]
+  schedule               6  DESIGN [app] | BIMMODE [app] | Fences… [civil]
+  gantt                  0  
+  submittal              0  
+  change order           0  
+  meeting                0  
+  task                   1  WORKFLOW [app]
+  issue                  4  ISSUESET [app] | Issues (BCF)… [civil] | Issue revision [parts]
+  transmittal            0  
+  clash                  4  Clash [parts] | WFAPPS [app] | BIMMODE [app]
+  compare revisions      1  MARKUP [app]
+
+27 of 85 find nothing

@@ -9,6 +9,7 @@ import { bimClbRefresh } from '../site-analysis/climate-board.js';
 import { bimZnProperty } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct } from '../site-analysis/panel.js';
 import { bimBldWait } from '../bim/bim-model.js';
+import { bimStuNoZone } from '../map/site-setup.js';
 import { A3D_REV, saveSoon } from '../core/objects-save.js';
 import { bimSlideshowStart } from './present.js';
 import { bimBoardById } from './boards.js';
@@ -85,9 +86,9 @@ function bimPresentDesign(){
   return Promise.resolve(bimBldWait()).then(function(){
     var s=bimDesignRec('sun'),e=bimDesignRec('solar');
     if(bimRptHas())bimRptFill(true);else bimRptNew({da:true});
-    if(bimSunNow(true).missing||(s&&e&&!s.why&&!e.why))return null;
+    if((bimSunNow(true).missing&&!bimStuNoZone())||(s&&e&&!s.why&&!e.why))return null;
     step('Analyzing the design ...');
-    return bimAnalyzeDesign().then(null,function(x){console.warn('[BIM] Present design: the analysis',x);return null;});
+    return bimAnalyzeDesign(true).then(null,function(x){console.warn('[BIM] Present design: the analysis',x);return null;});
   }).then(function(){step('Drawing the pictures ...');return bimPrdWarm();}).then(function(){
     var R=bimRptGet(),first,N;
     A3D_PRD.rev=-1;N=bimPrdNeeds();

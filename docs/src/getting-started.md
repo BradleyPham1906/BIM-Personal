@@ -11,7 +11,7 @@ order: 1
 - **The path,** at the right of the project tabs: Site, Mass, Building, Analyze, Present. Each step is done, next, out of date
   or not started. Press one for what it needs and the button that does it; nothing runs until you press that. Beside it are the
   design's numbers: floor area, FAR, homes, height, coverage and storeys, in orange over a zoning limit. On a phone it is one
-  button that opens the five steps and the numbers.
+  button that opens the five steps and the numbers. Site starts with an address: see [Site](site.html), A lot from an address.
 - **Design options.** The name before the numbers (Option A) opens the options. See [Sheets and files](sheets-files.html).
 - **The ribbon.** Tools grouped by discipline:
   - Architecture, Structure, Massing & Site, Drafting;
@@ -57,12 +57,15 @@ order: 1
   The width is remembered. On a phone, or a tablet held upright, the panel is a drawer of its own
   width.
 - **On a phone or a tablet.** The drawing gets the screen:
-  - **A phone held upright:** the rail is a bar of tabs along the bottom (Layers, Present,
-    Browser, Assets, Analyze). A tab opens its panel as a drawer over the drawing; tap the same
+  - **A phone held upright:** the rail is a bar of tabs along the bottom: Layers, Present,
+    Browser, Assets, Analyze, then BIM, Civil, CAD, Parts, Takeoff, Markup, Model and Detail.
+    Slide the bar sideways for the ones past the edge. BIM to Detail open their app over the
+    whole drawing; tap the same tab again for its panel. Any other tab opens its panel as a drawer over the drawing; tap the same
     tab, tap beside the drawer or press **Esc** to close it. **More** holds the rail's tools: zoom,
     appearance, snaps, units, save image, shortcuts.
   - **A tablet held upright, or a phone on its side:** the rail stays down the left, and the panel
-    opens as the same drawer, from a rail tab or the panel button.
+    opens as the same drawer, from a rail tab or the panel button. On a short screen the rail
+    slides up and down.
   - **A tablet on its side, or a computer:** the panel sits beside the drawing, as before.
   - The panel starts closed on a phone or an upright tablet, and the layout follows the screen as
     it turns.
@@ -92,6 +95,11 @@ Every command and every ribbon tool is in one search:
 - Press **Ctrl K**, or just start typing on the drawing, as on AutoCAD's command line.
 - Type a name (`WALL`), an alias (`WA`), or what you want ("door", "flood zone").
 - **Enter** runs the highlighted command. **F1** opens its help page.
+- Use the word you use at work: *duct*, *storm drain*, *rebar*, *punch list*, *gantt*. The tools it leads to
+  come first. When no tool works a thing out, such as a heat load, it says so and names the nearest.
+- A tool of the BIM mode starts from here too, in a project with no building yet: an empty one is started for it.
+- When nothing is found, **Tell us the word** opens a report page with the word filled in. Nothing is sent
+  until you press there.
 - Type **?** to search the keyboard shortcuts instead.
 
 `SHORTCUTS` opens the tools and shortcuts panel: every tool by group, every key, and a pin on each

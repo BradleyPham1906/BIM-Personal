@@ -294,16 +294,26 @@ import { bimRunAct } from './dock-tooltips.js';
       if(b){b.setAttribute('aria-label','Panel width '+w+' px: '+(nx>w?'widen to '+nx:'back to '+nx));b.title=b.getAttribute('aria-label');}
     }catch(eW){console.warn('[BIM] Dock width could not be set',eW);}
   }
+  /* __acad3dV374a: a sister app just opened under a drawer (a phone, an upright tablet) is what was asked for, so the
+     drawer stays shut; its button again (t===was) opens the drawer */
+  function bimShellClears(t,was,over){return !!over&&t!==was&&/craft$/.test(String(t));}
+  /* the phone's bar slides: the tab in use is brought into view, clear of More, which stays at the right */
+  function bimShellRailShow(){
+    var r=document.getElementById('a3d-rail'),b=r&&r.querySelector('.a3d-railbtn.active'),m=r&&r.querySelector('.a3d-railmore');
+    if(!b||!m||A3D_SHELL_TIER!=='phone')return;
+    r.scrollLeft=Math.max(0,b.offsetLeft-(r.clientWidth-m.offsetWidth-b.offsetWidth)/2);
+  }
   function bimShellSetTab(t){
     var sh=document.getElementById('a3d-shell'),was;
     if(!sh)return false;
     was=sh.getAttribute('data-tab');
-    sh.classList.remove('collapsed');
+    sh.classList.toggle('collapsed',bimShellClears(t,was,bimShellOverlay()));   /* __acad3dV374a */
     sh.setAttribute('data-tab',t);
     var btns=sh.querySelectorAll('#a3d-rail .a3d-railbtn[data-tab]'),i;
     for(i=0;i<btns.length;i++)
       btns[i].classList.toggle('active',btns[i].getAttribute('data-tab')===t);
     bimShellDockW();
+    bimShellRailShow();
     try{bimCleanShell();}
     catch(eT){console.warn('[BIM] Shell tab render failed',eT);a3dToast('That panel could not be drawn');}
     bimAwTab(t,was);   /* __acad3dV171c: Analyze is the workspace, opened and left with its tab */

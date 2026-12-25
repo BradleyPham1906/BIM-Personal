@@ -1,0 +1,11 @@
+load | Wall, ms after Building is pressed | 1509 off: Wall: Open an IFC first.
+load | Wall, ms after Building is pressed | 2245 on
+load | Structural Analysis: the tab BimCraft opened | analysis
+load | and is it on screen | false
+empty | Wall in a new project | 2266 ms: Wall Open an IFC first. Close
+empty | an empty building of one level opened: Wall is on after | 613 ms, 2058 bytes
+plan | PDF: light pixels (the building is light grey) | 468 of 874984; pure black 96 %; a scale in it: false
+plan | Save image: light pixels | 275954
+site | after Use this lot | {"lat":39.953679,"lon":-75.159237}
+site | the surroundings placed | not within 45 s
+site | each service: last answer in ms, bytes | {"elevation.nationalmap.gov":{"last":165,"bytes":66682,"status":200},"storage.googleapis.com":{"last":724,"bytes":4807923,"status":206},"overpass-api.de":{"last":344,"failed":true},"services.arcgis.com":{"last":502,"bytes":25103,"status":200},"cdn.proj.org":{"last":1500,"bytes":296973,"status":206}}

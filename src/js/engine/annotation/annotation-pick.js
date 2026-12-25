@@ -1,13 +1,10 @@
 import { A3D, el } from '../core/state.js';
-import { a3dToast, objById } from '../core/app-util.js';
+import { objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { bimRoomTagLayout } from '../bim/room-tags.js';
 import { bimDimKind } from './dimensions.js';
-import { bimFileStem } from '../io/project-file.js';
-import { bimWithPlotPass } from '../layers/plot-by-layers.js';
 import { bimLayerPickable, bimLayerShown } from '../layers/layer-rules.js';
 import { toScreen } from '../io/import-entry.js';
-import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
 import { bimAnnotationVisible, bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
@@ -183,15 +180,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     for(j=0;j<chunks.length;j++){out.set(chunks[j],off);off+=chunks[j].length;}
     return out;
   }
-  function bimGetCanvasRGB(){
-    var ctx2=el.cv.getContext('2d');
-    var W=el.cv.width,H=el.cv.height;
-    var imgData=ctx2.getImageData(0,0,W,H);
-    var rgba=imgData.data;
-    var rgb=new Uint8Array(W*H*3),i,j=0;
-    for(i=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2];}
-    return {w:W,h:H,rgb:rgb};
-  }
   function bimTriggerDownload(bytes,filename,mime){
     var blob=new Blob([bytes],{type:mime});
     var url=URL.createObjectURL(blob);
@@ -202,30 +190,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url);},1000);
   }
-  function bimExportPNG(){
-    try{
-      var dataURL;
-      try{dataURL=bimWithPlotPass(A3D.presentMode,function(){paint();return el.cv.toDataURL('image/png');});}   /* __acad3dV121: a plot */
-      finally{paint();}
-      var a=document.createElement('a');
-      a.href=dataURL;a.download=bimFileStem()+'-plan.png';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      a3dToast('Exported '+bimFileStem()+'-plan.png');
-    }catch(eP){console.warn('[BIM] PNG export failed: ',eP);a3dToast('PNG export failed: '+(eP&&eP.message?eP.message:eP));}
-  }
-  function bimExportPDF(){
-    try{
-      var cv;
-      try{cv=bimWithPlotPass(A3D.presentMode,function(){paint();return bimGetCanvasRGB();});}   /* __acad3dV121: a plot */
-      finally{paint();}
-      var pdfBytes=bimBuildSimplePdf(cv.w,cv.h,cv.rgb);
-      bimTriggerDownload(pdfBytes,bimFileStem()+'-plan.pdf','application/pdf');
-      a3dToast('Exported '+bimFileStem()+'-plan.pdf ('+(pdfBytes.length/1024/1024).toFixed(1)+' MB, uncompressed)');
-    }catch(eD){console.warn('[BIM] PDF export failed: ',eD);a3dToast('PDF export failed: '+(eD&&eD.message?eD.message:eD));}
-  }
+  /* Export PNG, Export PDF: sheets/plan-print.js (V373) */
 export {
-  bimAnnotDrawable, bimBuildSimplePdf, bimExportPDF, bimExportPNG, bimGetCanvasRGB, bimMeasureLabel,
-  bimPickAnnotation, bimTriggerDownload
+  bimAnnotDrawable, bimBuildSimplePdf, bimMeasureLabel, bimPadNum, bimPickAnnotation, bimStrToBytes,
+  bimTriggerDownload
 };
