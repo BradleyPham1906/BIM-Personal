@@ -185,6 +185,10 @@ Text on a board can follow the project, so a board says what the model says.
 | IFC4 (for Revit, ArchiCAD and other BIM programs) | `IFCOUT` |
 | the project file (.json) | `SAVE` |
 
+The PDF and the PNG are what the view shows, on a white A3 page. In plan they are a drawing to scale (1:100, 1:200, 1:500 and so on, the
+largest that fits), with the project's name, the scale, the date and north; the PDF carries the scale, so Markup and PDF readers that
+measure read true lengths. In 3D they are the view as you see it, with no scale. **Save image** still saves the screen as it is.
+
 ### IFC files
 
 `IFCOUT` (All tools, Export, IFC) writes the model as an IFC4 file through IfcOpenShell, which loads the first time

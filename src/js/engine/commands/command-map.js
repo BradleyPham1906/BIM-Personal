@@ -26,7 +26,6 @@ import { startDimTool, startLeaderTool, startTextTool } from '../annotation/dime
 import { bimListCommand, startInquiryTool } from '../annotation/inquiry.js';
 import { bimCountCommand, bimMassprop, openCalDlg } from '../annotation/inquiry-more.js';
 import { openDimStyleDlg, openTextStyleDlg, startDimChainTool } from '../annotation/dim-tools.js';
-import { bimExportPDF } from '../annotation/annotation-pick.js';
 import { bimFileOpen, bimFileSave } from '../io/file-save.js';
 import { bimSelectByRule } from '../layers/select-change.js';
 import {
@@ -127,6 +126,7 @@ import { bimPrintSheet, bimSetModelSpace, bimSetPaperSpace } from '../sheets/vie
 import { bimLayoutNew } from '../sheets/layout-tabs.js';
 import { bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimBoardShow } from '../sheets/boards.js';
+import { bimExportPDF } from '../sheets/plan-print.js';
 import { bimOcOpen } from '../sheets/design-options.js';
 import { bimPresentDesign } from '../sheets/design-present.js';
 import { refreshTree } from '../sheets/presentation-panel.js';

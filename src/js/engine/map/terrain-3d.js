@@ -377,7 +377,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
        shaded triangles) made only when a person opts in, not a silent slowdown. */
     var glOn=(capMode||A3D.presentMode||bimPresentGraphics())?false:bimRender3D(V,W,H);   /* __acad3dV122; __acad3dV153: WebGPU or WebGL */
     if(!glOn)A3D_RV.drew=false;   /* __acad3dV194: a frame drawn in 2D is not the rendered view's */
-    var pic=capMode&&A3D.pic||null;   /* __acad3dV367: a picture of the design (sheets/design-views.js); null on every sheet */
+    var pic=capMode&&A3D.pic||null,bare=!!pic&&!pic.notes;   /* __acad3dV367: a picture of the design (sheets/design-views.js); null on every sheet. __acad3dV373: bare, without the notes; one with them is a printed plan (sheets/plan-print.js) */
     if(capMode){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);if(pic&&pic.back)pic.back(ctx,V,W,H);}
     else if(glOn){ctx.clearRect(0,0,W,H);}
     else{ctx.fillStyle=bimAwBgHex();ctx.fillRect(0,0,W,H);}   /* __acad3dV171b */
@@ -428,9 +428,9 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     if(pic&&pic.lot)drawProperties(ctx,V,W,H);   /* __acad3dV367: under the model */
-    if(!pic)drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
+    if(!bare)drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
     var presentRooms=bimPresentGraphics();   /* __acad3dV122 */
-    if(presentRooms&&!pic)drawRooms(ctx,V,W,H);
+    if(presentRooms&&!bare)drawRooms(ctx,V,W,H);
     var polys=[];
     if(glOn){
       // GPU drew the solids; lastPolys is rebuilt on demand by bimBuildPickPolys() when the
@@ -450,10 +450,11 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       var obCut=!(bimPresentGraphics()&&(bimResolveGraphics(ob,'presentation')||{}).shadow);
       var obq=bimXvPos(ob);   /* __acad3dV275 */
       for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+obq[0],m.v[j][1]+obq[1],m.v[j][2]+obq[2]]);}
+      var obSoft=pic&&pic.lines?pic.lines(m):null;   /* __acad3dV373: on a print, no line across a flat face */
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],wpts=[],zs=0;
         for(k=0;k<fc.length;k++)wpts.push(wv[fc[k]]);
-        var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView):null,q;   /* __acad3dV200 */
+        var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView,obSoft&&obSoft[j]):null,q;   /* __acad3dV200 */
         if(pcs){
           for(q=0;q<pcs.length;q++){
             var ps=pcs[q].s;
@@ -528,7 +529,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     }
     A3D.lastPolys=polys;
     }
-    if(pic){A3D.frames++;return;}   /* __acad3dV367: the model and its lot, without the notes */
+    if(bare){A3D.frames++;return;}   /* __acad3dV367: the model and its lot, without the notes */
     if(!capMode)bimLbsDraw(ctx,V,W,H);       /* __acad3dV172c: a Ladybug study on the model, over the solids */
     drawGrids(ctx,V,W,H);
     drawDataLayers(ctx,V,W,H);     /* __acad3dV134: the public record, under the property lines */

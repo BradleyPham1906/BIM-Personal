@@ -58,6 +58,13 @@ Properties changes the type, and with it every instance.
 - **Combining:** `UNION`, `SUBTRACT`, `INTERSECT`.
 - Masses take usages, so the massing gives its areas as you shape it.
 
+### The first wall
+
+Press **Wall**, or any building tool, in a new project. The Building workspace opens with an empty building that has the project's levels, and
+the tool is ready to draw. There is no file to open and no form to fill in. The building becomes part of the project once something is drawn.
+Press a tool while a building is still opening and it starts when the building is there; Esc calls it off. A tool with a panel of its own,
+such as **Structural Analysis**, opens it. Building runs in the web version of the app, not in the file opened from disk.
+
 ### A mass by its storeys
 
 Press **Mass** in the path at the top, then **Draw a mass**. It puts one on the lot, inside the setbacks, with 4 storeys or as many as fit.

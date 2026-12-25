@@ -1,6 +1,7 @@
 import { a3dToast } from '../core/app-util.js';
 import { A3D_HUB } from '../history/hub-sync.js';
-import { A3D_BCA, bimCraftAppPress } from '../bim/bimcraft-app.js';
+import { A3D_BCA } from '../bim/bimcraft-app.js';
+import { bimBprGo } from '../bim/bim-press.js';
 import { A3D_CCA, civilCraftAppPress, civilCraftAppUrl } from '../civil/civilcraft-app.js';
 import { A3D_KCA, cadCraftAppPress, cadCraftAppUrl } from '../cad/cadcraft-app.js';
 import { A3D_PCA, partCraftAppPress, partCraftAppUrl } from '../parts/partcraft-app.js';
@@ -124,7 +125,7 @@ function hubRun(cap,domain){
   try{
     if(m.cmd)ok=!!window.__a3dRunCmd&&window.__a3dRunCmd(m.cmd)!==false;
     else if(m.press&&hubCraftApi(b))ok=hubCraftPress(b,m.press);   /* __acad3dV337c: the sister app's mode opened first, its tool when it is ready */
-    else if(m.press)ok=bimCraftAppPress(m.press);
+    else if(m.press)ok=bimBprGo({label:m.label||cap,sel:m.press,tab:m.tab});   /* __acad3dV373 */
   }catch(e){console.warn('[BIM] Hub: '+cap+' by '+b,e);a3dToast(cap+' could not run');}
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
   return ok;
@@ -169,12 +170,8 @@ function hubHandOff(act,cmd){
     if(!hubCraftApi(b).url(window.location&&window.location.protocol,''))return false;   /* a page it cannot run in (file://, offline): the app's own tool */
     hubCraftPress(b,p.press);hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return true;}
   if(!p||!p.press||b!=='bimcraft')return false;
-  if(!A3D_BCA.open)bimShellSetTab('bimcraft');
-  var t0=Date.now(),go=function(){
-    if(A3D_BCA.ready&&(!p.tab||bimCraftAppPress('[role="tab"][data-ws-tab="'+p.tab+'"]'))&&bimCraftAppPress(p.press)){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return;}
-    if(Date.now()-t0<30000)setTimeout(go,250);else a3dToast(m.label+': the BIM mode did not open in time');
-  };
-  go();
+  /* __acad3dV373: the press waits for the building, and starts an empty one when there is none (bim/bim-press.js) */
+  bimBprGo({label:m.label,sel:p.press,tab:p.tab,done:function(ok){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:ok});}});
   return true;
 }
 /* __acad3dV337b: a typed command of the app's whose capability is another block's: handed off as its ribbon action is */

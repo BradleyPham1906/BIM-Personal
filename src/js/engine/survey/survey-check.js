@@ -220,7 +220,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   }
   /* __acad3dV108: a terrain surface -- its survey points in model coordinates, [x, z, y, point,
      description], and where they came from. Duplicate plan positions keep the first point. */
-  function bimCreateTerrain(model,src,skipUndo){
+  function bimCreateTerrain(model,src,skipUndo,quiet){   /* quiet: the caller selects, draws and says (__acad3dV373) */
     var seen={},keep=[],dup=0,i,k,tris,o,dupNames=[];
     for(i=0;i<model.length;i++){
       k=Math.round(model[i][0]*1e6)+'_'+Math.round(model[i][1]*1e6);
@@ -237,6 +237,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'terrain',name:'Surface_'+A3D.counts.terrain,col:'#b08559',
       pos:[0,0,0],layer:A3D.activeLayer,survey:keep,source:src||null,rev:1};
     A3D.objs.push(o);
+    if(quiet)return o;
     A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
     refreshTree();refreshProps();paint();saveSoon();
     a3dToast(o.name+': '+keep.length+' points, '+tris.length+' triangles'+(dup?(', '+dup+' duplicate'+(dup===1?'':'s')+' skipped'):''));
@@ -278,8 +279,9 @@ import { refreshTree } from '../sheets/presentation-panel.js';
           if(!legendFor||sel)legendFor={name:o.name,view:o.tview,bands:tb.bands};
         }
         ctx.setLineDash([]);ctx.lineWidth=0.6;ctx.strokeStyle=sel?'rgba(78,161,255,0.35)':'rgba(176,133,89,0.2)';
+        var grid=!sel&&!!o.context;   /* __acad3dV373: a height map from a service is no survey: its thousands of grid points and their triangles are drawn when it is selected */
         ctx.beginPath();
-        for(j=0;j<tin.tris.length;j++){
+        for(j=0;!grid&&j<tin.tris.length;j++){
           a=sp[tin.tris[j][0]];b=sp[tin.tris[j][1]];c=sp[tin.tris[j][2]];
           if(!a||!b||!c)continue;
           ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();
@@ -322,7 +324,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
           ctx.stroke();ctx.setLineDash([]);
         }
         ctx.fillStyle=sel?'#4ea1ff':'#d9b38c';ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;
-        for(j=0;j<sp.length;j++)if(sp[j]){if(tin.outside&&tin.outside[j])ctx.strokeRect(sp[j][0]-1.5,sp[j][1]-1.5,3,3);else ctx.fillRect(sp[j][0]-1.5,sp[j][1]-1.5,3,3);}
+        for(j=0;!grid&&j<sp.length;j++)if(sp[j]){if(tin.outside&&tin.outside[j])ctx.strokeRect(sp[j][0]-1.5,sp[j][1]-1.5,3,3);else ctx.fillRect(sp[j][0]-1.5,sp[j][1]-1.5,3,3);}
         var arrows=o.arrows?bimDrawSlopeArrows(ctx,tin,V,W,H,sel):null;   /* __acad3dV145 */
         drawn.push({id:o.id,step:step,levels:cs.map(function(x){return x.level;}),segments:nseg,triangles:tin.tris.length,arrows:arrows,grading:!!o.grading,dashed:sup,
           view:o.tview||'',bands:tb?tb.bands.map(function(x){return {label:x.label,col:x.col,area:x.area};}):null,constraints:tin.constraints.length,boundary:!!(o.boundary&&o.boundary.length>=3)});

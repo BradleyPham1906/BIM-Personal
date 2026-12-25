@@ -1,4 +1,5 @@
 import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
+import { bimBprGo } from '../bim/bim-press.js';
 import { A3D_CCA, civilCraftAppAct, civilCraftAppCmd, civilCraftAppModel } from '../civil/civilcraft-app.js';
 import { A3D_KCA, cadCraftAppAct, cadCraftAppCmd, cadCraftAppModel } from '../cad/cadcraft-app.js';
 import { A3D_PCA, partCraftAppAct, partCraftAppCmd, partCraftAppModel } from '../parts/partcraft-app.js';
@@ -129,13 +130,13 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribws')){bimWsMenu(t,A3D_RIB.full,function(o){if(o&&o.tab)bimRibTab(o.tab);else bimRibRender();});return;}   /* __acad3dV347b: the workspace */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
-    if(t.getAttribute('aria-disabled')==='true')return;
+    if(t.getAttribute('aria-disabled')==='true'&&!/^(?!x:)./.test(t.getAttribute('data-ribbim')||''))return;   /* __acad3dV373: a building tool waits for the building, or says why it is off */
     if(t.hasAttribute('data-ribact')&&t.getAttribute('data-ribact').indexOf('hub:')===0){var hc=t.getAttribute('data-ribact').slice(4).split('@');hubRun(hc[0],hc[1]);return;}   /* __acad3dV328 */
     if(t.hasAttribute('data-ribcraft')){bimWsrCraft(t.getAttribute('data-ribcraft'));return;}   /* __acad3dV349c */
     if(t.hasAttribute('data-ribact')){var ra=t.getAttribute('data-ribact'),rr=function(a){try{bimRunAct(a);}catch(e){console.warn('[BIM] Ribbon: '+a,e);}};if(bimWsrOn())bimWsrOwn(ra,rr);else rr(ra);return;}
     if(t.hasAttribute('data-ribbim')){var rb=t.getAttribute('data-ribbim');
       if(rb.indexOf('x:')===0){bimRibBimPress('.bc-toolbar[data-toolbar] '+rb.slice(2))||bimRibBimPress('.ws-titlebar '+rb.slice(2));return;}   /* __acad3dV323 */
-      bimRibBimPress('[data-ws-block="ribbon"][data-ws-command="'+rb+'"]');return;}
+      bimBprGo({label:(t.textContent||rb).replace(/\s+/g,' ').replace(/^ | $/g,''),sel:'[data-ws-block="ribbon"][data-ws-command="'+rb+'"]'});return;}
     if(t.hasAttribute('data-ribbca'))bimCraftAppAct(t.getAttribute('data-ribbca'));
     if(t.hasAttribute('data-ribcca'))civilCraftAppAct(t.getAttribute('data-ribcca'));   /* __acad3dV337c */
     if(t.hasAttribute('data-ribciv')){civilCraftAppCmd(t.getAttribute('data-ribciv'));setTimeout(bimRibRender,80);}
@@ -433,4 +434,4 @@ function bimVcAct(a){
   if(a.indexOf('bim:')===0)bimRibBimPress('.ws-view-controls button[data-ws-command="'+a.slice(4)+'"]');
   if(a.indexOf('style:')===0)bimRibBimPress('[data-display-mode] button[data-display-set="'+a.slice(6)+'"]');
 }
-export { A3D_RIB, bimRibCraft, bimRibMode, bimRibRender, bimRibTab, bimRibWorkspace };
+export { A3D_RIB, bimRibCraft, bimRibMode, bimRibRender, bimRibSoon, bimRibTab, bimRibWorkspace };

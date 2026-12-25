@@ -95,10 +95,11 @@
      {left:n}, shared by the frame's faces; past it a face is only fanned. proj(p) gives a point's screen
      position (x, y, depth), as toScreen does; without it the sides are measured in the model only. view, the
      screen's [width, height], when given, leaves the pieces off it uncut. */
-  function bimPaintPieces(w,budget,step,proj,view){
+  function bimPaintPieces(w,budget,step,proj,view,line){   /* line: for a triangle, which of its sides are drawn (__acad3dV373); every side when left out */
     var tris=bimPaintFan(w),out=[],i,s=step||BIM_PAINT_STEP,
       C={step2:s*s,px2:BIM_PAINT_PX*BIM_PAINT_PX,proj:proj||null,view:(proj&&view)||null,budget:budget||{left:Infinity}};
     if(!tris)return null;
+    if(line&&tris.length===1)tris[0].e=line;
     for(i=0;i<tris.length;i++){
       if(C.proj)tris[i].s=[C.proj(tris[i].w[0]),C.proj(tris[i].w[1]),C.proj(tris[i].w[2])];
       bimPaintCut(tris[i],C,BIM_PAINT_DEPTH,out);
