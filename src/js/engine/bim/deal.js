@@ -16,3 +16,14 @@ function bimDlCosts(items,Q){
   });
   return {rows:rows,total:total,missing:missing};
 }
+
+function bimDlDeal(W){
+  var needs=[],cost=W.cost>0&&!W.missing.length?W.cost:null;
+  var noi=W.income==null?null:W.income-(W.opex||0)-W.income*(W.opexPct||0)/100;
+  var value=noi!=null&&W.cap>0?noi/W.cap:null,profit=value!=null&&cost?value-cost:null;
+  if(noi==null)needs.push('rent');
+  if(!cost)needs.push('cost');
+  if(!(W.cap>0))needs.push('cap');
+  return {noi:noi,yield:noi!=null&&cost?noi/cost:null,value:value,profit:profit,
+    margin:profit==null?null:profit/cost,needs:needs};
+}

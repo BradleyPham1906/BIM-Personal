@@ -176,7 +176,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - **It must:** price the design by its own measures. SPEC 4 WO-09 in full. **File:** `bim/deal.js`. **Budget:** 18 lines.
 - **Distinguishing case:** a missing price is never 0; a share does not count itself, and is missing when what it is a share of is.
 
-## [ ] WO-10 [ChatGPT] `bimDlDeal(W)`
+## [x] WO-10 [ChatGPT] `bimDlDeal(W)`
 
 - **It must:** work out the yield, or say what it needs. SPEC 4 WO-10 in full. **File:** `bim/deal.js`. **Budget:** 12 lines.
 - **Distinguishing case:** no yield while a cost is missing, though the income is known.
