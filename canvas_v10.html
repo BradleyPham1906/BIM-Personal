@@ -92455,6 +92455,12 @@ function bimRoBegin(){
   if(A3D_RO.timer||bimRoGet())return;
   A3D_RO.timer=setInterval(bimRoTick,500);
 }
+
+
+  /* ================= __acad3dV232: The graph canvas, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v232/SPEC.md. Where a node and its ports sit, what a
+     pointer is over, a wire's curve, zoom about the pointer and by two fingers, a BimCraft visual script brought in, a
+     first layout, snapping. Each function is a work order, added below as it is built; none uses another file's names. */
 /* __acad3dV349f: one status bar and the prompt line. The owner, 2026-12-06, the reference studio's frame:
    - the status bar (W13) says, whatever app draws the view, which view is on screen (and what it is split with), what
      is selected in the model, and what is going on (an app starting up, or ready);
@@ -93136,7 +93142,7 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'ceiling',domain:'building',label:'ceiling',press:'[data-ws-command="ceiling"]',tab:'architecture'},
   {block:'bimcraft',cap:'stair',domain:'building',label:'stair',press:'[data-ws-command="stair"]',tab:'architecture'},
   {block:'bimcraft',cap:'level',domain:'building',label:'level',press:'[data-ws-command="level"]',tab:'architecture'},
-  {block:'bimcraft',cap:'beam',domain:'building',label:'beam',press:'[data-mtool="beam"]'},   /* __acad3dV374d: it pressed Framing, which frames a wall that is there */
+  {block:'bimcraft',cap:'beam',domain:'building',label:'beam',press:'[data-ws-command="model.beam"]',tab:'structure'},   /* __acad3dV374d: it pressed Framing, which frames a wall that is there */
   {block:'bimcraft',cap:'foundation',domain:'building',label:'foundation',press:'[data-ws-command="foundation"]',tab:'structure'},
   {block:'bimcraft',cap:'grid',domain:'building',label:'Grid',press:'[data-ws-command="grid"]'},
   {block:'bimcraft',cap:'wall.join',domain:'building',label:'Join walls',press:'[data-mtool="wrejoin"]'},   /* __acad3dV329: input-bimcraft.js wall.connect */
@@ -95281,6 +95287,13 @@ function bimWdNote(q,T){
   /* ================= __acad3dV353: Tools and definitions, the plug-in unit, the pure part =================
      docs/research/research-adaptive-layout.md and docs/work-orders/v353/SPEC.md. A tool's schema checked and its arguments filled, versions compared, a design definition checked, inputs read from a Python script's header lines, the form made from them. Each function is a work order,
      added below as it is built; none uses another file's names. */
+
+
+  /* ================= __acad3dV230: The model graph, the pure part =================
+     docs/research/research-adaptive-layout.md and docs/work-orders/v230/SPEC.md. A graph of nodes (each a registered tool
+     or a built-in) checked, ordered and run with longest-list lacing, a node run again only when its inputs change; the
+     expression node's own safe language. Each function is a work order, added below as it is built; none uses another
+     file's names. */
   /* ================= __acad3dV129: the dock's tooltips and its names ================= */
   var A3DR_MORE_ICON=ric('<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>');
   function bimDockLabelsOn(){var p=bimLoadUIPanelPrefs();return p.dockLabels!==false;}

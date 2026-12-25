@@ -17823,6 +17823,6 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - Every button of every role was pressed from an empty project, 35 on a computer and 34 on an emulated phone (Clash check asks for a wider screen there
   and is not offered). The ten BIM tools are checked by the tool armed in BIM's page, not by the page opening.
 - Left out because an empty project refuses them: Export PDF, CUTFILL, SLOPEMAP, SURVEYCHECK, LANDXMLOUT, MEASURE, ground contours and pads.
-- Found on the way: BEAM pressed BIM's Framing, which frames a wall that is there; it presses Beam now. The phone's row above the drawing sat 14 px under
+- Found on the way: BEAM pressed BIM's Framing, which frames a wall that is there; it presses Beam now, by its ribbon command (its button pressed directly was too early 5 times in 8). The phone's row above the drawing sat 14 px under
   the tabs (`--a3d-top-h` was 44 where the tabs are 58), which is what cut its Props button in half.
 - Punch list, daily log and site photo in Find a tool lead to the Field report first.
