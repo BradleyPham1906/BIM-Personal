@@ -131,21 +131,21 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
 
 Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19.
 
-## [ ] B-0 [ChatGPT] Put the given file in place
+## [x] B-0 [ChatGPT] Put the given file in place
 
 - Copy `docs/work-orders/v375/tests/first-mass.test.mjs` to `tests/unit/`. Create `site-tools/first-mass.js` with its opening comment; its line in `src/index.html` goes just after `site-tools/mass-numbers.js`. `npm run modules`.
 
-## [ ] WO-07 [ChatGPT] `bimFmFirst(q)`
+## [x] WO-07 [ChatGPT] `bimFmFirst(q)`
 
 - **It must:** say the storeys and the floor that use what is allowed. SPEC 4 WO-07 in full. **File:** `site-tools/first-mass.js`. **Budget:** 15 lines.
 - **Distinguishing case:** a ratio met exactly by four storeys is not five: allow 1e-6 in each rounding.
 
-## [ ] WO-08 [ChatGPT] `bimFmCut(ring, p, n, area)`
+## [x] WO-08 [ChatGPT] `bimFmCut(ring, p, n, area)`
 
 - **It must:** give the part of a convex ring nearest its front, with an area. SPEC 4 WO-08 in full. Halving the depth 60 times is exact enough. **File:** `site-tools/first-mass.js`. **Budget:** 24 lines.
 - **Distinguishing case:** a slanted lot; the area of the whole lot or more gives the whole lot, not null.
 
-## [ ] T-10 [ChatGPT] Draw a mass
+## [x] T-10 [ChatGPT] Draw a mass
 
 - **File:** `site-tools/mass-numbers-run.js`. In `bimMnNewPlan` the branch for an empty lot (`if(C&&C.ok&&!bimMnList().length&&!F.gfa)`) becomes: with a property line, no mass and no GFA, `bimMnFirst(P, z, C, ftf, g)`; when it gives something, return it with `u`, `ftf` and `y` as the other returns have, and `by`. Everything after that branch stays.
 - `bimMnFirst(P, z, C, ftf, g)` -> `{ring, n, by}`, or null:
@@ -156,7 +156,7 @@ Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19
 - `bimMnNew`: once the mass is drawn, when `p.by` is set, a toast: `<n> storeys: <BIM_MN_BY[by]> stops it there` (`1 storey`), with the words Fill uses.
 - **Distinguishing case:** 7 storeys at a ratio of 3.5 on RM-4's lot fill the ratio exactly; one storey more, or a floor of the full plate, breaks it. A second mass is what it was before this phase.
 
-## [ ] B-9 [ChatGPT] Close part B
+## [x] B-9 [ChatGPT] Close part B
 
 - `git apply docs/work-orders/v375/files/old-checks-b.patch`: V371's check drew 4 storeys and filled to 5; the first mass is now 6, all that its ratio of 3 and coverage of 60 % allow.
 - `npm run modules`, the build, `npm run -s check && npm test` (1285 pass); with a browser, `node tests/e2e/bim_phase375_lot_to_money_check.mjs lot mass`, `node tests/e2e/bim_phase371_mass_check.mjs desktop` and `phone`. Tick; the pull request.

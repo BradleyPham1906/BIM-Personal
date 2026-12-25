@@ -10,10 +10,11 @@ import { bimDispNum } from '../properties/palette.js';
 import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
 import { bimUsageAssign, bimUsageOptionsHtml } from '../properties/usages.js';
 import {
-  bimZn, bimZnCalc, bimZnHas, bimZnLegs, bimZnPlate, bimZnProperty
+  bimZn, bimZnCalc, bimZnConvex, bimZnHas, bimZnLegs, bimZnPlate, bimZnProperty, bimZnRules
 } from '../site-analysis/zoning-envelope.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMnRoom, bimMnStretch } from './mass-numbers.js';
+import { bimFmCut, bimFmFirst } from './first-mass.js';
 import { bimMassShrink } from './massing.js';
 import { bimMbSeed } from './mass-building.js';
 import { toScreen } from '../io/import-entry.js';
@@ -178,17 +179,30 @@ function bimMnSpot(ring,s){
   return best?sq(best.p[0],best.p[1]):null;
 }
 /* {ring, n, u, ftf, y} for Draw a mass: the lot's envelope plate when it is empty and has limits, else a square of up to 20 m */
+/* __acad3dV375: size the first mass against the plate at its own height. */
+function bimMnFirst(P,z,C,ftf,g){
+  var G=bimZnLegs(P,z.frontLeg,z.legRoles),front=G.legs[G.front],top=C&&C.ok?C.hTop:null;
+  var L=top!=null?C:{legs:G,zoning:z,rules:bimZnRules(z),convex:bimZnConvex(G.ring),split:null};
+  var n=1,k,plate,a,r,ring,free=top==null&&!z.far&&!z.maxStoreys;
+  if(!front||(free&&G.area>1000))return null;
+  for(k=0;k<4;k++){
+    plate=(bimZnPlate(L,top==null?n*ftf:Math.min(n*ftf,top),-1)||[]).map(function(c){return c.p;});
+    if(plate.length<3)return null;
+    a=bimPolyArea(plate);
+    r=free?{n:4,foot:Math.min(a,G.area*Math.min(60,z.cover||60)/100),by:''}:
+      bimFmFirst({plate:a,lot:G.area,far:z.far,cover:z.cover,maxH:top,storeys:z.maxStoreys,ftf:ftf,ratio:g,most:BIM_MN_MAX});
+    if(!r||r.foot<1)return null;
+    if(n===r.n)break;
+    n=r.n;
+  }
+  ring=L.convex?bimFmCut(plate,front.a,front.n,r.foot):bimMassShrink(plate,a,r.foot);
+  return ring&&ring.length>=3?{ring:ring,n:n,by:r.by}:null;
+}
 function bimMnNewPlan(){
   var P=bimZnProperty(),z=bimZn(),u=bimMnUsage(z),ftf=u&&u.ftf>0?u.ftf:3,g=u&&u.gfa>0?u.gfa:1,C=P?bimZnCalc():null,F=bimDvFacts(),n=4,ring=null,a,most,i,G;
-  if(C&&C.ok&&!bimMnList().length&&!F.gfa){
-    n=Math.max(1,Math.min(4,Math.floor(C.hTop/ftf+1e-6),z.maxStoreys||4));
-    ring=(bimZnPlate(C,Math.min(n*ftf,C.hTop),-1)||[]).map(function(c){return c.p;});
-    a=ring.length>=3?bimPolyArea(ring):0;
-    if(a>1){
-      most=z.cover!==null?Math.min(a,z.cover/100*C.lot):a;
-      if(C.farGFA!==null){n=Math.max(1,Math.min(n,Math.floor(C.farGFA/g/most+1e-6)));most=Math.min(most,C.farGFA/g/n);}
-      ring=bimMassShrink(ring,a,most);
-    }else ring=null;
+  if(P&&!bimMnList().length&&!F.gfa){
+    var first=bimMnFirst(P,z,C,ftf,g);
+    if(first)return {ring:first.ring,n:first.n,u:u,ftf:ftf,y:(P.y||0)+bimObjOffset(P)[1],by:first.by};
   }
   if(!ring){
     G=P?bimZnLegs(P,z.frontLeg,z.legRoles).ring:null;
@@ -217,6 +231,7 @@ function bimMnNew(){
   bimMnSee(o);
   refreshTree();refreshProps();paint();saveSoon();bimPbDraw();
   bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');
+  if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');
   return o.id;
 }
 /* ---- the row ---- */

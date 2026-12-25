@@ -41739,6 +41739,55 @@ function bimMnRoom(o){
   if(a===null&&b===null)return {n:null,by:'none'};
   return b===null||(a!==null&&a<=b)?{n:a,by:'far'}:{n:b,by:'height'};
 }
+/* __acad3dV375: the initial mass and its footprint.
+   The near side stays on the front of a convex plate. */
+
+function bimFmFirst(q){
+  var foot=q.plate,n=q.most,by='most',h,area,k;
+  if(!(foot>0)||!(q.ftf>0)||!(q.maxH>0||q.storeys>0||q.far>0))return null;
+  if(q.cover>0)foot=Math.min(foot,q.lot*q.cover/100);
+  if(q.maxH!=null){
+    h=Math.floor(q.maxH/q.ftf+1e-6);
+    if(h<=n){n=h;by='height';}
+  }
+  if(q.storeys!=null&&q.storeys<n){n=q.storeys;by='storeys';}
+  if(n<1||!(foot>0))return null;
+  if(q.far>0&&q.ratio>0){
+    area=q.far*q.lot/q.ratio;k=Math.max(1,Math.ceil(area/foot-1e-6));
+    if(k<=n)return {n:k,foot:Math.min(foot,area/k),by:'far'};
+  }
+  return {n:n,foot:foot,by:by};
+}
+
+function bimFmCut(ring,p,n,area){
+  if(!(area>0)||ring.length<3)return null;
+  var d=ring.map(function(q){return (q[0]-p[0])*n[0]+(q[1]-p[1])*n[1];});
+  var lo=Math.min.apply(null,d),hi=Math.max.apply(null,d),i,mid,result;
+  function size(poly){
+    return Math.abs(poly.reduce(function(s,a,j){
+      var b=poly[(j+1)%poly.length];return s+(a[0]*b[1]-b[0]*a[1]);
+    },0))/2;
+  }
+  function clip(t){
+    var out=[];
+    ring.forEach(function(a,j){
+      var k=(j+1)%ring.length,b=ring[k],u;
+      if(d[j]<=t)out.push(a.slice());
+      if((d[j]<t&&d[k]>t)||(d[j]>t&&d[k]<t)){
+        u=(t-d[j])/(d[k]-d[j]);
+        out.push([a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])]);
+      }
+    });
+    return out;
+  }
+  if(area>=size(ring))return ring.map(function(a){return a.slice();});
+  for(i=0;i<60;i++){
+    mid=(lo+hi)/2;result=clip(mid);
+    if(size(result)<area)lo=mid;else hi=mid;
+  }
+  /* Match bimPolyArea's order of operations when bracketing the target. */
+  return clip(hi);
+}
   /* ================= __acad3dV213: Generate massing (WO-06) =================
      docs/work-orders/v213/SPEC.md. Site analysis, Zoning, Generate massing: the zoning envelope (V160) filled storey by
      storey from the ground, each storey the envelope's plate at its ceiling (at most the coverage limit), until the
@@ -42011,17 +42060,30 @@ function bimMnSpot(ring,s){
   return best?sq(best.p[0],best.p[1]):null;
 }
 /* {ring, n, u, ftf, y} for Draw a mass: the lot's envelope plate when it is empty and has limits, else a square of up to 20 m */
+/* __acad3dV375: size the first mass against the plate at its own height. */
+function bimMnFirst(P,z,C,ftf,g){
+  var G=bimZnLegs(P,z.frontLeg,z.legRoles),front=G.legs[G.front],top=C&&C.ok?C.hTop:null;
+  var L=top!=null?C:{legs:G,zoning:z,rules:bimZnRules(z),convex:bimZnConvex(G.ring),split:null};
+  var n=1,k,plate,a,r,ring,free=top==null&&!z.far&&!z.maxStoreys;
+  if(!front||(free&&G.area>1000))return null;
+  for(k=0;k<4;k++){
+    plate=(bimZnPlate(L,top==null?n*ftf:Math.min(n*ftf,top),-1)||[]).map(function(c){return c.p;});
+    if(plate.length<3)return null;
+    a=bimPolyArea(plate);
+    r=free?{n:4,foot:Math.min(a,G.area*Math.min(60,z.cover||60)/100),by:''}:
+      bimFmFirst({plate:a,lot:G.area,far:z.far,cover:z.cover,maxH:top,storeys:z.maxStoreys,ftf:ftf,ratio:g,most:BIM_MN_MAX});
+    if(!r||r.foot<1)return null;
+    if(n===r.n)break;
+    n=r.n;
+  }
+  ring=L.convex?bimFmCut(plate,front.a,front.n,r.foot):bimMassShrink(plate,a,r.foot);
+  return ring&&ring.length>=3?{ring:ring,n:n,by:r.by}:null;
+}
 function bimMnNewPlan(){
   var P=bimZnProperty(),z=bimZn(),u=bimMnUsage(z),ftf=u&&u.ftf>0?u.ftf:3,g=u&&u.gfa>0?u.gfa:1,C=P?bimZnCalc():null,F=bimDvFacts(),n=4,ring=null,a,most,i,G;
-  if(C&&C.ok&&!bimMnList().length&&!F.gfa){
-    n=Math.max(1,Math.min(4,Math.floor(C.hTop/ftf+1e-6),z.maxStoreys||4));
-    ring=(bimZnPlate(C,Math.min(n*ftf,C.hTop),-1)||[]).map(function(c){return c.p;});
-    a=ring.length>=3?bimPolyArea(ring):0;
-    if(a>1){
-      most=z.cover!==null?Math.min(a,z.cover/100*C.lot):a;
-      if(C.farGFA!==null){n=Math.max(1,Math.min(n,Math.floor(C.farGFA/g/most+1e-6)));most=Math.min(most,C.farGFA/g/n);}
-      ring=bimMassShrink(ring,a,most);
-    }else ring=null;
+  if(P&&!bimMnList().length&&!F.gfa){
+    var first=bimMnFirst(P,z,C,ftf,g);
+    if(first)return {ring:first.ring,n:first.n,u:u,ftf:ftf,y:(P.y||0)+bimObjOffset(P)[1],by:first.by};
   }
   if(!ring){
     G=P?bimZnLegs(P,z.frontLeg,z.legRoles).ring:null;
@@ -42050,6 +42112,7 @@ function bimMnNew(){
   bimMnSee(o);
   refreshTree();refreshProps();paint();saveSoon();bimPbDraw();
   bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');
+  if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');
   return o.id;
 }
 /* ---- the row ---- */
