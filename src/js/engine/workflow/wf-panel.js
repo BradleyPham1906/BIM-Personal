@@ -2,6 +2,9 @@ import { A3D, A3D_DOCS } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { saveSoon } from '../core/objects-save.js';
+import { frData } from '../field/fr-panel.js';
+import { frDaySum, frDaySumText, frDueItems } from '../field/fr-site.js';
+import { bimRoRun } from '../ui/roles-run.js';
 import {
   bimWfAdd, bimWfAddTime, bimWfChips, bimWfDay, bimWfDur, bimWfFind, bimWfIcs, bimWfNew, bimWfRemove,
   bimWfTimerMs, bimWfTimerPause, bimWfTimerStart, bimWfTimerStop
@@ -16,7 +19,7 @@ import { bimWfAppOpen, bimWfAppsTab } from './wf-apps.js';
    docs/research/research-studio-ui.md, rows F2 to F4 and W9. */
 
 var A3D_WF={tab:'tasks',tick:0};
-var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['timer','Timer'],['events','Calendar'],['people','Contacts'],['records','Records'],['apps','Apps']];   /* __acad3dV350b Records, V350c Apps, V350d Contacts */
+var BIM_WF_TABS=[['notes','Notes'],['tasks','Tasks'],['site','On site'],['timer','Timer'],['events','Calendar'],['people','Contacts'],['records','Records'],['apps','Apps']];   /* __acad3dV350b Records, V350c Apps, V350d Contacts */
 
 function bimWfEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 /* the project's workflow, made on first use */
@@ -64,10 +67,24 @@ function bimWfTabHtml(w,tab,now){
       return '<li class="'+(e.day<today?'done':'')+'"><div class="a3d-wf-it"><b>'+bimWfEsc(e.day)+(e.time?' '+e.time:'')+'</b><span>'+bimWfEsc(e.title)+(e.where?', '+bimWfEsc(e.where):'')+'</span>'+
         '<button type="button" class="a3d-wf-x" data-wfdel="events|'+e.id+'" aria-label="Delete the event '+bimWfEsc(e.title)+'">×</button></div></li>';}).join('')+'</ul>'+
       '<p><button type="button" class="a3d-btn" data-wfics>Add to my calendar (.ics)</button></p>':'<p class="a3d-wf-empty">No events yet.</p>';
-  }else if(tab==='records')h=bimWfRecordsTab(w);
+    h+=bimWfDueHtml(w,A3D.freport?frDueItems(frData()):[],today);
+  }else if(tab==='site')h=bimWfSiteHtml(A3D.freport?frData():null,now);
+  else if(tab==='records')h=bimWfRecordsTab(w);
   else if(tab==='apps')h=bimWfAppsTab();
   else if(tab==='people')h=bimWfPeopleHtml(w,bimWfProjectName());
   return h;
+}
+/* __acad3dV374e: what is due by day (tasks, and the Field report's items), under the calendar's events; and the way on site */
+function bimWfDueHtml(w,field,today){
+  var L=w.tasks.filter(function(t){return t.due&&!t.done;}).map(function(t){return [t.due,t.title,'Task'];}).concat(field.map(function(x){return [x.due,x.title,'On site'];}));
+  L.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0;});
+  return L.length?'<h4>Due</h4><ul class="a3d-wf-list">'+L.map(function(x){
+    return '<li><div class="a3d-wf-it"><b>'+x[0]+(x[0]<today?', late':'')+'</b><span>'+bimWfEsc(x[1])+'</span><small>'+x[2]+'</small></div></li>';}).join('')+'</ul>':'';
+}
+function bimWfSiteHtml(R,now){
+  return '<p class="a3d-wf-note">Punch items, daily reports and site photos are kept in the Field report, in this project.</p>'+
+    (R?'<p><b>Today:</b> '+bimWfEsc(frDaySumText(frDaySum(R,bimWfDay(now))))+'.</p>':'')+
+    '<p><button type="button" class="a3d-btn a3d-btn-pri" data-wfsite="items">Punch items</button> <button type="button" class="a3d-btn" data-wfsite="day">Daily reports</button></p>';
 }
 function bimWfClock(ms){var s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h+':'+(m<10?'0':'')+m+':'+(s%60<10?'0':'')+(s%60);}
 
@@ -107,11 +124,12 @@ function bimWfOpen(tab){
     '<div class="a3d-wf-body"></div>';
   document.body.appendChild(d);
   d.addEventListener('click',function(ev){
-    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder],[data-wfapp]'),w,p,now=Date.now();
+    var t=ev.target,b=t.closest&&t.closest('[data-wftab],[data-wfgo],[data-wfdel],[data-wft],[data-wfics],[data-wfclose],[data-wfrestore],[data-wfhist],[data-wfbinder],[data-wfapp],[data-wfsite]'),w,p,now=Date.now();
     if(!b)return;
     if(b.hasAttribute('data-wfclose')){bimWfClose();return;}
     if(b.hasAttribute('data-wftab')){A3D_WF.tab=b.getAttribute('data-wftab');bimWfDraw();return;}
     if(b.hasAttribute('data-wfgo')){A3D_WF.tab=b.getAttribute('data-wfgo');bimWfDraw();return;}
+    if(b.hasAttribute('data-wfsite')){bimWfClose();bimRoRun('field:'+b.getAttribute('data-wfsite'));return;}   /* __acad3dV374e */
     if(b.hasAttribute('data-wfapp')){bimWfAppOpen(b.getAttribute('data-wfapp'));return;}
     if(bimWfRecordsClick(b,bimWfDraw))return;
     w=bimWf();

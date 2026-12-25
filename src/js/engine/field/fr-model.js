@@ -19,7 +19,7 @@
   var FR_CS=['Good','Fair','Poor','Severe'];
   var FR_UNITS=['each','ft','sq ft'];
   var FR_ITEM_F=['title','kind','status','priority','assignee','due','desc','pin','elem','del'];
-  var FR_DAY_F=['date','author','sky','precip','wind','tu','temps','delays','safety','visitors','inspections','sign','del'];
+  var FR_DAY_F=['date','author','sky','precip','wind','tu','temps','delays','safety','visitors','inspections','deliveries','sign','del'];   /* __acad3dV374e: deliveries */
   var FR_ROW_F={crews:['who','trade','n','hours','del'],equip:['what','n','hours','del'],work:['what','where','sta','soff','item','del']};
   var FR_EDIT_F=['kind','guid','at','P','w','fix','note','del'];
   var FR_MAX={items:2000,days:1000,rows:200,comments:500,photos:200,edits:200,conflicts:200,temps:8};
@@ -59,7 +59,7 @@
   function frDayNew(by,date,tu,now){
     var t=now||frNow();
     return {id:frUuid(),c:t,by:frStr(by,80),date:/^\d{4}-\d\d-\d\d$/.test(date||'')?date:t.slice(0,10),author:frStr(by,80),sky:'',precip:'',wind:'',
-      tu:tu==='C'?'C':'F',temps:[],delays:'',safety:'',visitors:'',inspections:'',sign:null,del:false,f:{},crews:[],equip:[],work:[],photos:[]};
+      tu:tu==='C'?'C':'F',temps:[],delays:'',safety:'',visitors:'',inspections:'',deliveries:'',sign:null,del:false,f:{},crews:[],equip:[],work:[],photos:[]};
   }
   function frRowNew(list,by,now){
     var t=now||frNow(),r={id:frUuid(),c:t,by:frStr(by,80),del:false,f:{}};
@@ -196,7 +196,7 @@
     if(Array.isArray(r.temps))r.temps.forEach(function(x){
       if(o.temps.length<FR_MAX.temps&&x&&/^\d\d:\d\d$/.test(x.time||'')&&frNum(x.t,-100,200)!==null)o.temps.push({time:x.time,t:x.t});
     });
-    o.delays=frStr(r.delays,2000);o.safety=frStr(r.safety,2000);o.visitors=frStr(r.visitors,2000);o.inspections=frStr(r.inspections,2000);
+    o.delays=frStr(r.delays,2000);o.safety=frStr(r.safety,2000);o.visitors=frStr(r.visitors,2000);o.inspections=frStr(r.inspections,2000);o.deliveries=frStr(r.deliveries,2000);
     o.sign=r.sign&&typeof r.sign==='object'&&frStr(r.sign.name,80)&&frTime(r.sign.at)?{name:frStr(r.sign.name,80),at:frTime(r.sign.at)}:null;
     ['crews','equip','work'].forEach(function(k){o[k]=frCleanList(r[k],FR_MAX.rows,function(x){return frCleanRow(k,x);});});
     o.photos=frCleanAdds(r.photos,FR_MAX.photos,true);
@@ -322,7 +322,7 @@
       rows.push(frCsvRow(['Daily report','Field','Value']));
       [['Date',D.date],['Author',D.author],['Sky',D.sky],['Precipitation',D.precip],['Wind',D.wind]].forEach(function(r){rows.push(frCsvRow(['Daily report',r[0],r[1]]));});
       D.temps.forEach(function(t){rows.push(frCsvRow(['Daily report','Temperature at '+t.time+' ('+D.tu+')',t.t]));});
-      [['Delays',D.delays],['Safety',D.safety],['Visitors',D.visitors],['Inspections',D.inspections]].forEach(function(r){rows.push(frCsvRow(['Daily report',r[0],r[1]]));});
+      [['Delays',D.delays],['Safety',D.safety],['Visitors',D.visitors],['Inspections',D.inspections],['Deliveries',D.deliveries]].forEach(function(r){rows.push(frCsvRow(['Daily report',r[0],r[1]]));});
       rows.push(frCsvRow(['Daily report','Signed',D.sign?D.sign.name+' '+D.sign.at:'not signed']));
       rows.push('');
       rows.push(frCsvRow(['Crew','Company or trade','Workers','Hours']));
@@ -335,11 +335,11 @@
       D.work.filter(function(r){return !r.del;}).forEach(function(r){rows.push(frCsvRow(['Work',r.what,r.where,st(r.sta),r.soff===null?'':r.soff]));});
       rows.push('');
     }
-    rows.push(frCsvRow(['Item','Number','Title','Kind','Status','Element (GlobalId)','Station','Offset (m, right +)','B.E.01','B.E.02','B.E.03','B.CS.01','B.CS.02','B.CS.03','B.CS.04','Unit']));
+    rows.push(frCsvRow(['Item','Number','Title','Kind','Status','Element (GlobalId)','Station','Offset (m, right +)','B.E.01','B.E.02','B.E.03','B.CS.01','B.CS.02','B.CS.03','B.CS.04','Unit','Priority','Assigned to','Due','Raised','Raised by','Where','Photos']));   /* __acad3dV374e: from Priority on */
     items.forEach(function(it,k){
       var e=it.elem,p=it.pin;
       rows.push(frCsvRow(['Item',k+1,it.title,it.kind,it.status,p&&p.guid?p.guid:'',p?st(p.sta):'',p&&p.soff!==null&&p.soff!==undefined?p.soff:'',
-        e?e.no:'',e&&e.parent?e.parent:'',e?frElemTotal(e):'',e?e.cs[0]:'',e?e.cs[1]:'',e?e.cs[2]:'',e?e.cs[3]:'',e?e.unit:'']));
+        e?e.no:'',e&&e.parent?e.parent:'',e?frElemTotal(e):'',e?e.cs[0]:'',e?e.cs[1]:'',e?e.cs[2]:'',e?e.cs[3]:'',e?e.unit:'',it.priority,it.assignee,it.due,it.c,it.by,p?p.name:'',it.photos.length]));
     });
     return rows.join('\r\n')+'\r\n';
   }

@@ -8,12 +8,7 @@ Every `[Cline]` task: add its function to the file it names, below the header co
 not the `import`/`export` lines, not `canvas_v10.html` (the gate rebuilds it). ES5 only: `var`, `function`; no `let`, `const`, arrow functions, classes, template
 strings or spread. Use only the names listed. Implement the whole function; never a placeholder or a `WO-` throw stub.
 
-The tests are in `docs/work-orders/v374/v374.test.mjs`. They were proven against a reference implementation, not kept: all 19 pass with it, none without.
-After each task (with its own file and number):
-
-    node --test --test-name-pattern="WO-01" docs/work-orders/v374/v374.test.mjs
-    node --check src/js/engine/commands/words.js
-    npm test
+The phase is closed: its tests are in `tests/unit/work-by-role.test.mjs`, and `docs/work-orders/v374/v374.test.mjs`, named below, is gone.
 
 Scores are from `../ROUTING.md`.
 
@@ -26,9 +21,9 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The files for WO-01 to WO-07
+## [x] C-00 [Claude] The files for WO-01 to WO-07
 
-- Each file is made with its part: `commands/words.js` (part B) and `properties/units-text.js` (part C) and `ui/roles.js` (part D) are there, `workflow/wf-site.js` is not yet.
+- Each file is made with its part: `commands/words.js` (part B) and `properties/units-text.js` (part C) and `ui/roles.js` (part D); part E's is `field/fr-site.js`, in place of `workflow/wf-site.js`.
 - Make `commands/words.js`, `properties/units-text.js`, `ui/roles.js` and `workflow/wf-site.js` with their header comments only, their lines in `src/index.html` before the files that call them, then `npm run modules` and the build.
 
 ---
@@ -118,7 +113,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-06 [Cline] `bimSiClean(L)`
+## [skipped] WO-06 [Claude, dropped] `bimSiClean(L)`
 
 - **Implement:** SPEC 4 WO-06 in full.
 - **It must:** make a stored list of site items safe.
@@ -135,7 +130,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-07 [Cline] `bimSiDay(L, day)`
+## [skipped] WO-07 [Claude, refitted as `frDaySum`] `bimSiDay(L, day)`
 
 - **Implement:** SPEC 4 WO-07 in full.
 - **It must:** add up one day on site.
@@ -171,12 +166,16 @@ Scores are from `../ROUTING.md`.
   their places to the next. A role lands on a ribbon tab of ours, so choosing one opens no sister app by itself.
 - The strip is in the row above the drawing, not over it: buttons where eight fit, else a list.
 
-## [ ] C-14 [Claude] Part E: on site (after WO-06 and WO-07)
+## [x] C-14 [Claude] Part E: on site
 
-- Before it is built, ask the owner: the Field report (V363, merged after this spec's survey) has items with photos, kinds and status, and a daily report.
-  A second list would split them. Proposed: E finishes the Field report for a phone, and WO-06 and WO-07 are dropped or fitted to its record.
+- Done 2026-12-25, on the Field report (V363). The owner: "Use the Field report, start part E". A second list would have split the items.
+- WO-06 is dropped (`frClean` does it). WO-07 is `frDaySum(R, day)` in `field/fr-site.js`: what was opened and closed that day, and what was open and late at its end.
+- Resolved counts as done, as Closed does. The day an item was done is when its status was last set, so one set Resolved on Monday and Closed on Wednesday counts as closed on Wednesday.
+- A place on the plan needs no model: with none under the tap the pin goes on the current level.
+- Beyond the spec: a photo was left out of a project file saved after a reload, unless the report had been opened first; the save now reads them. A tap on a button straight from a typed field did
+  nothing, for the panel was drawn again in between; it waits for the click.
+- Not as the spec: the calendar's tab lists the dated tasks and items, but the .ics file still holds events alone. 60 drawn photos of 2048 by 1536 make a project file of 61 MB.
 
-## [ ] C-15 [Claude] Close the phase
+## [x] C-15 [Claude] Close the phase
 
-- With each part: its part of the browser check, the guide, the changelog, the engineering log, `PIPELINE.md`, the module map, Notion.
-- At the end the tests move to `tests/unit/work-by-role.test.mjs`.
+- The guide, the changelog, the engineering log, `PIPELINE.md`, the module map, `QUEUE.md`, Notion. The tests are in `tests/unit/work-by-role.test.mjs`.

@@ -2,6 +2,8 @@ import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimDocsOpen } from './guide-versions.js';
 import { saveSoon } from '../core/objects-save.js';
+import { frData, frItem, frOpenItem } from '../field/fr-panel.js';
+import { frDueItems } from '../field/fr-site.js';
 import { bimRibWorkspace } from './ribbon.js';
 import { BIM_WORKSPACES, bimWsCur } from './workspaces.js';
 import { bimRoHead } from './roles.js';
@@ -89,7 +91,7 @@ function bimHomeWhen(k,now){
 }
 /* what is coming up: open tasks due within a week (and those overdue), events within two weeks, by day, overdue first;
    then open tasks with no date. {items:[{kind,id,title,when,late,time}], more, open} */
-function bimHomeAgenda(w,now,max){
+function bimHomeAgenda(w,now,max,field){   /* __acad3dV374e: field, the Field report's open items with a day */
   var out=[],undated=[],open=0,i,t,e,n;
   max=max||6;
   if(!w)return {items:[],more:0,open:0};
@@ -103,6 +105,10 @@ function bimHomeAgenda(w,now,max){
     e=w.events[i];if(!e.day)continue;n=bimHomeDaysTo(e.day,now);
     if(n>=0&&n<=14)out.push({kind:'events',id:e.id,title:e.title+(e.where?', '+e.where:''),when:bimHomeWhen(e.day,now),late:false,key:e.day,time:e.time||''});
   }
+  (field||[]).forEach(function(x){
+    n=bimHomeDaysTo(x.due,now);
+    if(n<=7)out.push({kind:'field',id:x.id,title:x.title,when:bimHomeWhen(x.due,now),late:n<0,key:x.due,time:''});
+  });
   out.sort(function(a,b){return a.key===b.key?(a.time<b.time?-1:(a.time>b.time?1:0)):(a.key<b.key?-1:1);});
   out=out.concat(undated);
   return {items:out.slice(0,max),more:Math.max(0,out.length-max),open:open};
@@ -158,8 +164,8 @@ function bimHomeNextHtml(c){
   h+=g.items.length?'<ul class="hm-next">'+g.items.map(function(x){
     return '<li class="hm-nx'+(x.late?' hm-late':'')+'">'+
       (x.kind==='tasks'?'<input type="checkbox" data-home="taskdone" data-k="'+bimHomeEsc(x.id)+'" aria-label="Mark done: '+bimHomeEsc(x.title)+'">':'<span class="hm-evdot" aria-hidden="true"></span>')+
-      '<button type="button" class="hm-nxt" data-home="wf" data-k="'+x.kind+'"><span>'+bimHomeEsc(x.title)+'</span>'+
-      '<small>'+(x.kind==='events'?'Event · ':'')+bimHomeEsc(x.when)+(x.time?' '+bimHomeEsc(x.time):'')+'</small></button></li>';
+      '<button type="button" class="hm-nxt" data-home="'+(x.kind==='field'?'field':'wf')+'" data-k="'+(x.kind==='field'?bimHomeEsc(x.id):x.kind)+'"><span>'+bimHomeEsc(x.title)+'</span>'+
+      '<small>'+(x.kind==='events'?'Event · ':x.kind==='field'?'On site · ':'')+bimHomeEsc(x.when)+(x.time?' '+bimHomeEsc(x.time):'')+'</small></button></li>';
   }).join('')+'</ul>'+(g.more?'<button type="button" class="hm-more" data-home="wf" data-k="tasks">'+g.more+' more in Workflow</button>':'')
     :'<p class="hm-none">Nothing due in the next week. Add a task here, or an event in Workflow.</p>';
   h+='<form class="hm-add" data-hmform="task"><input name="title" maxlength="300" placeholder="Add a task" aria-label="A new task">'+
@@ -271,7 +277,7 @@ function bimHomePage(cards,active,list){
   bimHomeWire(document.getElementById('acad-start'));
   return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,role:bimRoHome(),projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
     apps:active?bimHomeAppsWith(A3D.crafts):[],ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(w,now):null,
-    agenda:w?bimHomeAgenda(w,now):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
+    agenda:w?bimHomeAgenda(w,now,0,A3D.freport?frDueItems(frData()):null):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
 }
 /* what a press does; s: shell.js's {create, open, hide, active, rebuild}. Returns true when handled. */
 function bimHomeAct(el,s){
@@ -283,6 +289,7 @@ function bimHomeAct(el,s){
   if(a==='find'){if(window.openPalette)window.openPalette();else a3dToast('The tool search is still loading; try again in a moment');return true;}
   if(a==='guide'){bimDocsOpen('index.html');return true;}
   if(a==='space'){space();return true;}
+  if(a==='field'){space();bimRoRun('field:items');setTimeout(function(){if(frItem(k))frOpenItem(k);},300);return true;}   /* __acad3dV374e */
   if(a==='wf'){space();setTimeout(function(){bimWfOpen(k);},60);return true;}   /* __acad3dV350a */
   /* __acad3dV349g: the sort, the save, a task ticked off and the timer, in place */
   if(a==='sort'){bimHomeSortSet(k);s.rebuild();return true;}

@@ -17782,7 +17782,7 @@ Spec `docs/work-orders/v373`; research `docs/research/research-first-press.md`; 
 - From disk (`file://`) BIM cannot run and says so; the plan prints.
 - Checks run after it: V342, V366, V368, V370 and V371. No full regression was run (Rule 1).
 
-## Phase 374 (V374) - Work by role (2026-12-25, parts A to D of five)
+## Phase 374 (V374) - Work by role (2026-12-25)
 
 Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`; D1 to D8 as recommended.
 
@@ -17826,3 +17826,15 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - Found on the way: BEAM pressed BIM's Framing, which frames a wall that is there; it presses Beam now, by its ribbon command (its button pressed directly was too early 5 times in 8). The phone's row above the drawing sat 14 px under
   the tabs (`--a3d-top-h` was 44 where the tabs are 58), which is what cut its Props button in half.
 - Punch list, daily log and site photo in Find a tool lead to the Field report first.
+- Part E, on site, on the Field report (the owner: "Use the Field report", not a second list). Its first page has three large buttons, Punch
+  item, Daily report and Photo, then what is open, late ones first. On a phone in the browser: a photo, the words and a place on an empty plan in
+  five taps with no network, there after a reload, and in the file opened on another phone. `field/fr-site.js`, `css/panels/field-site.css`.
+- A place needs no model: with nothing under the tap, the pin goes on the current level.
+- A daily report starts with the day added up (opened, closed, still open, late), takes deliveries, prints, and asks Open-Meteo for its weather when
+  pressed. The credit is kept in the words themselves. The service answered once from here with a real day, then refused this shared address
+  for its daily limit, so the browser check answers in its place.
+- Fixed: a project file saved after a reload left out the report's photos unless the report had been opened, for only those in memory were
+  written. `bimFileBytes` reads them first; the boards' images had the same gap and are read too.
+- Fixed: a tap on a button straight from a typed field did nothing, for the field's change drew the panel again between the press and the click. The
+  panel waits for the click, and the field gone to next keeps the caret.
+- 60 drawn photos of 2048 by 1536 make a project file of 61 MB. V363's own suite passes, 59 of 59. No real phone, no full regression (Rule 1).
