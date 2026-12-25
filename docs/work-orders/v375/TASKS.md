@@ -171,7 +171,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 
 - Copy `docs/work-orders/v375/tests/deal.test.mjs` to `tests/unit/`; append `docs/work-orders/v375/files/part-c.css` to `src/css/shell/path-bar.css`. Create `bim/deal.js` and `bim/deal-card.js` with their opening comments; their lines in `src/index.html` go just after `bim/proforma.js`, `deal.js` first. `npm run modules`.
 
-## [ ] WO-09 [ChatGPT] `bimDlCosts(items, Q)`
+## [x] WO-09 [ChatGPT] `bimDlCosts(items, Q)`
 
 - **It must:** price the design by its own measures. SPEC 4 WO-09 in full. **File:** `bim/deal.js`. **Budget:** 18 lines.
 - **Distinguishing case:** a missing price is never 0; a share does not count itself, and is missing when what it is a share of is.
