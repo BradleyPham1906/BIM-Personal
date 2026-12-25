@@ -131,7 +131,7 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
 
 Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19.
 
-## [ ] B-0 [ChatGPT] Put the given file in place
+## [x] B-0 [ChatGPT] Put the given file in place
 
 - Copy `docs/work-orders/v375/tests/first-mass.test.mjs` to `tests/unit/`. Create `site-tools/first-mass.js` with its opening comment; its line in `src/index.html` goes just after `site-tools/mass-numbers.js`. `npm run modules`.
 
