@@ -25,7 +25,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - **Distinguishing case:** a depth of exactly 45 ft is shallow in one district (`upto`) and not in the other (`under`). A district named `toString` is not a district.
 - **Do not** return the table's own `say` list: a copy.
 
-## [ ] WO-02 [ChatGPT] `bimZdHomes(rule, area, height)`
+## [x] WO-02 [ChatGPT] `bimZdHomes(rule, area, height)`
 
 - **It must:** say how many homes the lot may have. SPEC 4 WO-02 in full.
 - **File:** `map/zoning-districts.js`. **Budget:** 12 lines.

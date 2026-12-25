@@ -13,3 +13,12 @@ function bimZdLimits(T,code,lot){
     cover:sh||!r.occ?null:r.occ[lot&&lot.corner&&r.occ.length>1?1:0],
     front:metres(r.front),side:metres(r.side),rear:rear,say:(r.say||[]).concat(sh&&s.say?s.say:[])};
 }
+
+function bimZdHomes(rule,area,height){
+  if(!rule||!(area>0))return null;
+  if(rule.one!=null)return rule.one;
+  var sf=area/0.09290304,per=rule.over&&height>rule.over[0]*0.3048?rule.over[1]:rule.per;
+  if(!per)return null;
+  var n=rule.first&&sf>rule.first?rule.first/per+(sf-rule.first)/rule.then:sf/per;
+  return Math.floor(n+1e-10);
+}
