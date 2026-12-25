@@ -118,6 +118,10 @@ def build():
 def main():
     text, n = build()
     if '--check' in sys.argv:
+        # V374: BimCraft's ribbon is drawn as it runs, so tools/bim_tools.mjs reads it; here, that the edition read is the one vendored
+        read = re.search(r"from:'([^']+)'", (ROOT / 'src/js/engine/hub/bim-tools.js').read_text(encoding='utf-8')).group(1)
+        now = page('bimcraft').parent.name
+        if read != now: raise SystemExit('craft_tools: BimCraft ' + now + ' is vendored, its tools were read from ' + read + ': run node tools/bim_tools.mjs')
         have = OUT.read_text(encoding='utf-8') if OUT.exists() else ''
         have = re.sub(r'\nexport \{[^}]*\};\n?$', '\n', have)
         if have != text: raise SystemExit('craft_tools: ' + str(OUT.relative_to(ROOT)) + ' is not what the vendored pages give: run python3 tools/craft_tools.py')

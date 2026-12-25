@@ -338,7 +338,14 @@
           h+=rowHtml(rows[i],i);
         }
         count.textContent=q?(res.length+' match'+(res.length===1?'':'es')):(res.length+' commands');
-        if(!rows.length)h='<div class="a3d-cmdrow a3d-cmdnone">No matching command \u2014 try fewer letters, or ? for the keyboard shortcuts</div>';
+        /* __acad3dV374: what the words lead to is introduced; a word nothing answers to can be told */
+        var note=q&&rows.length&&window.__a3dWordNote?window.__a3dWordNote(q):'';
+        if(note)h='<div class="a3d-cmdhd a3d-cmdnote">'+escH(note)+'</div>'+h;
+        if(!rows.length){
+          h='<div class="a3d-cmdrow a3d-cmdnone">No tool found for \u201c'+escH(q)+'\u201d \u2014 try fewer letters, or ? for the keyboard shortcuts</div>';
+          if(q&&window.__a3dWordReport)h+='<a class="a3d-cmdrow a3d-cmdtell" href="'+escH(window.__a3dWordReport(q))+'" target="_blank" rel="noopener"><span class="a3d-cmdmain"><span class="a3d-cmdname">Tell us the word</span>'+
+            '<span class="a3d-cmddesc"> \u2014 opens a report page with it filled in; nothing is sent until you press there</span></span></a>';
+        }
       }
       results.innerHTML=h;
       active=0;
@@ -367,7 +374,7 @@
       try{if(document.activeElement===input)document.body.focus();}catch(eF){}
     }
     function runIdx(i){
-      var c=rows[i]; if(!c) return;
+      var c=rows[i],tell=results.querySelector('.a3d-cmdtell'); if(!c){if(tell&&tell.classList.contains('active')){tell.click();closePal();}else if(tell)tell.classList.add('active');return;}   /* __acad3dV374: Enter chooses it, Enter again opens it: a slip of the hand opens nothing */
       closePal();
       if(c.kind==='key'){
         if(c.cmd&&window.__a3dCommandRun){if(!window.__a3dCommandRun('cmd:'+c.cmd)&&window.__a3dToast)window.__a3dToast(c.cmd+' is not available here');}

@@ -174,6 +174,17 @@ function hubHandOff(act,cmd){
   bimBprGo({label:m.label,sel:p.press,tab:p.tab,done:function(ok){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:ok});}});
   return true;
 }
+/* __acad3dV374: which of BimCraft's ribbon tools an app action already opens (hubHandOff): {its command: the action} */
+function hubBimActs(){
+  var out={};
+  hubList().forEach(function(m){
+    var p,q;
+    if(m.block!=='app'||!m.act||hubPick(hubList(),hubWinners(),m.cap,m.domain)!=='bimcraft')return;
+    p=hubProvider('bimcraft',m.cap);q=p&&/^\[data-ws-command="([^"]+)"\]$/.exec(p.press||'');
+    if(q&&!out[q[1]])out[q[1]]=m.act;
+  });
+  return out;
+}
 /* __acad3dV337b: a typed command of the app's whose capability is another block's: handed off as its ribbon action is */
 function hubHandOffCmd(name){return hubHandOff(null,String(name||''));}
 /* ---- the event bus ---- */
@@ -183,5 +194,6 @@ function hubEmit(ev,data){
   return (A3D_HUB.on[ev]||[]).length;
 }
 export {
-  hubCraftApi, hubCraftPress, hubEmit, hubHandOff, hubHandOffCmd, hubOn, hubRibbonModel, hubRun, hubWinners
+  hubBimActs, hubCraftApi, hubCraftPress, hubEmit, hubHandOff, hubHandOffCmd, hubOn, hubRibbonModel, hubRun,
+  hubWinners
 };

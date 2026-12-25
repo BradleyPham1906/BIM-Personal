@@ -95,6 +95,11 @@ Every command and every ribbon tool is in one search:
 - Press **Ctrl K**, or just start typing on the drawing, as on AutoCAD's command line.
 - Type a name (`WALL`), an alias (`WA`), or what you want ("door", "flood zone").
 - **Enter** runs the highlighted command. **F1** opens its help page.
+- Use the word you use at work: *duct*, *storm drain*, *rebar*, *punch list*, *gantt*. The tools it leads to
+  come first. When no tool works a thing out, such as a heat load, it says so and names the nearest.
+- A tool of the BIM mode starts from here too, in a project with no building yet: an empty one is started for it.
+- When nothing is found, **Tell us the word** opens a report page with the word filled in. Nothing is sent
+  until you press there.
 - Type **?** to search the keyboard shortcuts instead.
 
 `SHORTCUTS` opens the tools and shortcuts panel: every tool by group, every key, and a pin on each

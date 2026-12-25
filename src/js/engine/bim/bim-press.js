@@ -9,6 +9,7 @@ import { bimBldBytes } from './bim-model.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { bimRibSoon } from '../ui/ribbon.js';
 import { bimPwNext } from '../hub/press-wait.js';
+import { HUB_BIM_TOOLS } from '../hub/bim-tools.js';
 
 
 
@@ -18,15 +19,14 @@ import { bimPwNext } from '../hub/press-wait.js';
    a tab of BimCraft's right panel, which the app keeps shut (bimcraft-app.js, bimCraftAppPalette), has that tab shown. One press
    waits at a time: a later one takes its place, Escape or leaving BIM drops it. */
 var A3D_BPR={job:null,t:0,making:null,esc:false,max:30000,step:100,settle:500};
-var BIM_BPR_SHUT=/Open an IFC first|Wait for the current operation/;   /* BimCraft's words (lang/en.json ws.why.open, ws.why.busy) while nothing is open yet */
-/* on a phone BimCraft builds no ribbon: the tool's own button instead, by BimCraft's map from one to the other (its
-   workspace/engine.js, ENGINE); any not here is the tool of the same name. 1: its Draw mode is turned on first, as BimCraft does */
-var BIM_BPR_BARE={component:['[data-mtool="family"]',1],level:['[data-lv-addmany]',1],sheet:['[data-res-sheetsopen]',1],
-  loadfamily:['[data-fam-list]',0],analysis:['[data-rtab="analysis"]',0]};
+var BIM_BPR_SHUT=/Open an IFC first|Wait for the current operation|open a model or start a new building first/i;   /* BimCraft's words (lang/en.json ws.why.open, ws.why.busy) while nothing is open yet */
+/* on a phone BimCraft builds no ribbon: the tool's own button instead, by BimCraft's own map from one to the other (hub/bim-tools.js, V374);
+   any without one is the tool of the same name. 1: its Draw mode is turned on first, as BimCraft does */
 function bimBprBare(d,sel){
-  var m=/data-ws-command="([a-z]+)"/.exec(sel);
+  var R=HUB_BIM_TOOLS.rows,i,m=/data-ws-command="([a-z0-9.-]+)"/.exec(sel);
   if(!m||!d.documentElement.classList.contains('cc-phone')||d.querySelector('[data-ws-tab]'))return null;
-  return BIM_BPR_BARE[m[1]]||['[data-mtool="'+m[1]+'"]',1];
+  for(i=0;i<R.length;i++)if(R[i][3]===m[1]&&R[i][5])return [R[i][5],R[i][6]];
+  return ['[data-mtool="'+m[1]+'"]',1];
 }
 function bimBprDoc(){var d=null;try{d=A3D_BCA.frame&&A3D_BCA.frame.contentDocument;}catch(e){d=null;}return d;}
 /* the tool's own words for why it is off, without its name; '' when it is on */

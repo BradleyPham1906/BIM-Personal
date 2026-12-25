@@ -28,11 +28,12 @@ Scores are from `../ROUTING.md`.
 
 ## [ ] C-00 [Claude] The files for WO-01 to WO-07
 
+- Each file is made with its part: `commands/words.js` is there (part B), the other three are not yet.
 - Make `commands/words.js`, `properties/units-text.js`, `ui/roles.js` and `workflow/wf-site.js` with their header comments only, their lines in `src/index.html` before the files that call them, then `npm run modules` and the build.
 
 ---
 
-## [ ] WO-01 [Cline] `bimWdFind(q, T)`
+## [x] WO-01 [Claude, by D8] `bimWdFind(q, T)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** lead an everyday word to its tools.
@@ -151,7 +152,11 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-11 [Claude] Part B: words (after WO-01)
+## [x] C-11 [Claude] Part B: words (after WO-01)
+
+- Done 2026-12-25. BimCraft's list is written by `tools/bim_tools.mjs` into `hub/bim-tools.js`; `npm run check` fails when another edition is vendored and it was not read again.
+- Left for part E: the words of site records (punch list, daily log, RFI) lead to Markup, where they are kept today, with a line that says so; E gives them their own page.
+- Not as the spec's table: "Time against the fee" cannot act in this edition even with a building open, so gantt leads to Workflow alone.
 
 ## [ ] C-12 [Claude] Part C: units (after WO-02 to WO-04)
 
