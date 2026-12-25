@@ -54,7 +54,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - **It must:** list the overlays a service answered with. SPEC 4 WO-06 in full. **File:** `map/zoning-districts.js`. **Budget:** 14 lines.
 - **Distinguishing case:** a `javascript:` or `http:` address is not a link. "Design District" is not about signs.
 
-## [ ] T-02 [ChatGPT] The table in the standards registry
+## [x] T-02 [ChatGPT] The table in the standards registry
 
 - **File:** `standards/registry.js`. Add this topic just before the comment that begins `/* ---- __acad3dV202c: the vertical datums`:
 
