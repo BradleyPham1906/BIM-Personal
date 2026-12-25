@@ -58,8 +58,8 @@ button (the palette, the Hands panel) opens up to eight tools around the hand (S
 a running tool's options while one runs); the palm's direction lights a tool and a pinch let go runs it; the mouse, a
 finger and the keyboard choose as on any menu. A fist's pinch no longer clicks before the ring opens (E5). Found: Move
 by hand threw what it let go (V276's design; 306.52 m in V276's check after D2, mostly the hand's own capsules shoving
-it); the owner: "Drop on release", so a let-go element now drops where it is. Checks: the browser check 38 of 38, V276's
-25 of 25 and V362's 19 of 19 rerun, 1140/1140 unit tests, `npm run check`. PR #254.
+it); the owner: "Drop on release", so a let-go element now drops where it is. The hands panel, cleaner (C-09; the owner: "it block certain stuff and i cant hide it"): it shrinks to one line, by itself once a hand is tracked, with Camera and Settings closed until opened. Checks: the browser check 48 of 48, V276's
+25 of 25 and V362's 19 of 19 rerun, 1143/1143 unit tests, `npm run check`. PR #254.
 
 2026-12-24: V364 and V365 written, one connected path from mass to building (`docs/research/research-mass-to-building.md`;
 plans in `docs/work-orders/v364/` and `v365/`). The owner: the apps do not feel connected, "Write the workflow spec". Found:

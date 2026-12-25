@@ -50,6 +50,20 @@ used.
 - Done 2026-12-25: 38 of 38 on the first run; V362's 19 of 19; V276's 24 of 24 once its calibration check (stale since
   V362, failing at the committed build too) was brought up to date. See SPEC.md part 8.
 
+## [x] C-09 [Claude] The hands panel, cleaner (the owner, 2026-12-25)
+
+- The owner: "it block certain stuff and i cant hide it ... how can we design it so it is more intuitive?", then
+  "Build the panel". `src/js/engine/xr/hand-view.js` and `src/css/workspace/engine-chrome.css`: a header (a dot for
+  the state, Hands, shrink, X turns the hands off), the state in plain words, Move by hand and Tool ring, then Camera
+  and Settings, closed until opened. Shrunk, one line (the dot, "Left hand, 45 cm", Ring). It shrinks itself after a
+  hand is tracked for 2 s unless it has been used; calibrating keeps it open with the camera; shrunk or open and
+  Settings are kept in this browser (`hand-track.js`: panelMin, panelSet). The closed camera stays drawn 2 px wide,
+  never display:none. On a phone it opens across the bottom. It keeps clear of the tool palette, which floats over
+  everything and covered the one line in the check.
+- Tests: `tests/unit/hand-panel.test.mjs`; `tests/e2e/bim_phase372_tool_ring_check.mjs` part 10.
+- Done 2026-12-25: 3 of 3 unit tests, 1143/1143 in all; the ring's check 48 of 48 (10 new), V362's 19 of 19 (it now
+  opens Settings as a user would), V276's 25 of 25.
+
 ## [x] C-08 [Claude] Drop on release (the owner, 2026-12-25)
 
 - `src/js/engine/xr/hand-physics.js`: a let-go element loses its speed; the hands pass through what they hold and let

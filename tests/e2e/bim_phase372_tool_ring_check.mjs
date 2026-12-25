@@ -178,6 +178,63 @@ const tw = await page.evaluate(() => window.__a3dRing.state().open);
 await page.keyboard.press('Backquote');
 const tw2 = await page.evaluate(() => window.__a3dRing.state().open);
 ck(tw && !tw2, 'the key again closes it');
+// 10. the hands panel, cleaner (C-09, the owner, 2026-12-25: "it block certain stuff and i cant hide it")
+const panel = () => page.evaluate(() => { const p = document.querySelector('.a3d-hands'); if (!p) return null;
+  const r = p.getBoundingClientRect(), cam = p.querySelector('.a3d-hands-cam'), cr = cam.getBoundingClientRect(), set = p.querySelector('.a3d-hands-set');
+  return { min: p.classList.contains('min'), h: Math.round(r.height), l: Math.round(r.left), r: Math.round(r.right), vw: innerWidth,
+    t: p.querySelector('.a3d-hands-t').textContent, st: p.querySelector('.a3d-hands-st').textContent, dot: p.querySelector('.a3d-hands-dot').className,
+    cam: cam.classList.contains('open'), camW: Math.round(cr.width), camShown: getComputedStyle(cam).display !== 'none', video: !!cam.querySelector('video') || null,
+    set: !set.hidden, ring: getComputedStyle(p.querySelector('[data-hv="ringbar"]')).display !== 'none',
+    kept: JSON.parse(localStorage.getItem('acad3dHandsV1') || '{}') }; });
+const restart = async () => { await page.evaluate(() => window.__a3dHands.stop()); await page.evaluate(() => window.__a3dHands.start());
+  await page.waitForFunction(() => window.__a3dHands.physics().world && document.querySelector('.a3d-hands'), null, { timeout: 60000 }); await W8(150); };
+const track = (ms) => page.evaluate(async (ms) => { const t0 = performance.now();
+  while (performance.now() - t0 < ms) { window.__feed([window.__mk({})], 1); await new Promise((r) => setTimeout(r, 30)); } }, ms);
+await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('acad3dHandsV1') || '{}'); delete s.panelMin; delete s.panelSet; localStorage.setItem('acad3dHandsV1', JSON.stringify(s)); });
+await restart();
+const pa = await panel();
+ck(pa && !pa.min && pa.cam && pa.camW > 100 && !pa.set && pa.t === 'Hands' && pa.st === 'Show your hand to the camera' && /idle/.test(pa.dot),
+  'turned on, the panel opens with the camera and says what to do; Settings stay closed (' + JSON.stringify(pa) + ')');
+await page.screenshot({ path: path.join(OUT, 'v372_panel_open.png') });
+await track(2400);
+const pm = await panel();
+ck(pm.min && pm.h <= 48 && /^Left hand, \d+ cm/.test(pm.t) && /\bon\b/.test(pm.dot) && pm.ring && pm.kept.panelMin === true && pm.camShown && pm.camW >= 1,
+  'a hand tracked for 2 s: it shrinks itself to one line, the hand and its distance, the camera still drawn for the tracker (' + JSON.stringify(pm) + ')');
+await page.screenshot({ path: path.join(OUT, 'v372_panel_min.png') });
+await page.click('.a3d-hands [data-hv="ringbar"]');
+const pr = await page.evaluate(() => window.__a3dRing.state());
+await page.keyboard.press('Escape');
+const pr2 = await page.evaluate(() => window.__a3dRing.state().open);
+ck(pr.open && !pr2, 'the one line\'s Ring opens the tool ring; Escape closes it');
+await page.click('.a3d-hands [data-hv="min"]');
+await track(2400);
+const pe = await panel();
+ck(!pe.min && !pe.cam && !pe.set && pe.h < pa.h && pe.st.indexOf('Left hand') === 0 && pe.kept.panelMin === false,
+  'opened again it stays open while the hand is tracked, the camera and Settings closed (' + pe.h + ' px against ' + pa.h + ')');
+await page.click('.a3d-hands [data-hv="cam"]');
+const pc = await panel();
+await page.click('.a3d-hands [data-hv="cam"]');
+const pc2 = await panel();
+ck(pc.cam && pc.camW > 100 && !pc2.cam, 'Camera opens the picture and closes it');
+await page.click('.a3d-hands [data-hv="set"]');
+const ps = await panel(), lookShown = await page.isVisible('.a3d-hands [data-hv="look"]'), info = await page.textContent('.a3d-hands .a3d-hands-info');
+ck(ps.set && lookShown && /^Tracker: /.test(info) && ps.kept.panelSet === true, 'Settings holds the look and the rest, and the tracker\'s numbers (' + info + ')');
+await restart();
+const pk = await panel();
+ck(!pk.min && pk.set, 'turned off and on, it opens as it was left');
+await page.click('.a3d-hands [data-hv="min"]');
+await restart();
+const pk2 = await panel();
+ck(pk2.min && pk2.h <= 48, 'and shrunk, it starts shrunk');
+await page.setViewportSize({ width: 390, height: 844 }); await W8(300);
+await page.click('.a3d-hands [data-hv="min"]'); await W8(150);
+const pp = await panel(), edge = await page.evaluate(() => { const t = document.getElementById('a3d-tpal');
+  return t && t.getClientRects().length && t.getAttribute('data-side') === 'r' ? Math.round(t.getBoundingClientRect().left) - 8 : innerWidth - 8; });
+ck(!pp.min && pp.l >= 6 && pp.l <= 10 && Math.abs(pp.r - edge) <= 2, 'on a phone it opens across the bottom, up to the tool palette when it is docked there (' + pp.l + ' to ' + pp.r + ', edge ' + edge + ' of ' + pp.vw + ')');
+await page.screenshot({ path: path.join(OUT, 'v372_panel_phone.png') });
+await page.click('.a3d-hands [data-hv="off"]');
+const po = await page.evaluate(() => ({ panel: !!document.querySelector('.a3d-hands'), world: window.__a3dHands.physics().world }));
+ck(!po.panel && !po.world, 'its X turns the hands and the camera off');
 // 8. a tablet: the palette's Tool ring button, by touch
 const tctx = await browser.newContext({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
 const tp = await tctx.newPage();

@@ -30,7 +30,9 @@ import { BIM_RG, bimRgCamDeg, bimRgStraight } from './hand-ring.js';
     /* __acad3dV362: hand, the user's calibrated hand (bimHfCalibrate's answer, with when); look, how the hand is drawn;
        consent, asked once before the first calibration; withProjects, the projects whose files carry the hand (D4) */
     /* __acad3dV372: ringGesture, the fist that opens the tool ring (on unless turned off); ringDwell, hold still to choose */
+    /* __acad3dV372 C-09: panelMin, the hands panel shrunk to one line; panelSet, its Settings open */
     return {f:s.f>0?s.f:null,fw:s.fw>0?s.fw:null,movable:!!s.movable,ringGesture:s.ringGesture!==false,ringDwell:!!s.ringDwell,
+      panelMin:!!s.panelMin,panelSet:!!s.panelSet,
       hand:(s.hand&&s.hand.bones&&s.hand.bones.length===20&&s.hand.k>0)?s.hand:null,
       look:['clear','solid','tips','hidden'].indexOf(s.look)>=0?s.look:'clear',consent:!!s.consent,len:s.len>0?s.len:null,
       withProjects:Object.prototype.toString.call(s.withProjects)==='[object Array]'?s.withProjects:[]};

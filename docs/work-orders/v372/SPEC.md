@@ -187,6 +187,12 @@ ring's own hand never grabs. Device tests on an iPad and with a real camera are 
   still stops on the model). Tests: `tests/unit/hand-physics.test.mjs` (a let-go box lands straight below; a fingertip
   swept through a box leaves it where it is; both failed before the change), V276's check 25 of 25 (the wall lands
   0.000 m from where it was let go).
+- **The hands panel, cleaner (C-09; the owner, 2026-12-25: "it block certain stuff and i cant hide it").** It now
+  shrinks to one line (the dot, the hand and its distance, Ring), shrinks itself once a hand has been tracked for
+  2 s unless it has been used, keeps Camera and Settings closed until opened, and is kept as it was left. Calibrating
+  keeps it open with the camera. The closed camera stays drawn 2 px wide: Safari may pause a video it cannot see, which
+  the iPad test should confirm. The check found the tool palette docked on the right covering the one line, so the
+  panel now moves beside the palette, or above it when the palette lies flat under it.
 - **On a phone the palette's column is now full.** One more button makes it 570 px tall at 390 by 844; on a shorter
   screen it scrolls, as it already did.
 
