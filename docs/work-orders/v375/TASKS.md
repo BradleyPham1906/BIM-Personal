@@ -156,7 +156,7 @@ Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19
 - `bimMnNew`: once the mass is drawn, when `p.by` is set, a toast: `<n> storeys: <BIM_MN_BY[by]> stops it there` (`1 storey`), with the words Fill uses.
 - **Distinguishing case:** 7 storeys at a ratio of 3.5 on RM-4's lot fill the ratio exactly; one storey more, or a floor of the full plate, breaks it. A second mass is what it was before this phase.
 
-## [ ] B-9 [ChatGPT] Close part B
+## [x] B-9 [ChatGPT] Close part B
 
 - `git apply docs/work-orders/v375/files/old-checks-b.patch`: V371's check drew 4 storeys and filled to 5; the first mass is now 6, all that its ratio of 3 and coverage of 60 % allow.
 - `npm run modules`, the build, `npm run -s check && npm test` (1285 pass); with a browser, `node tests/e2e/bim_phase375_lot_to_money_check.mjs lot mass`, `node tests/e2e/bim_phase371_mass_check.mjs desktop` and `phone`. Tick; the pull request.

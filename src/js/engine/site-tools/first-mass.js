@@ -24,7 +24,7 @@ function bimFmCut(ring,p,n,area){
   var lo=Math.min.apply(null,d),hi=Math.max.apply(null,d),i,mid,result;
   function size(poly){
     return Math.abs(poly.reduce(function(s,a,j){
-      var b=poly[(j+1)%poly.length];return s+a[0]*b[1]-b[0]*a[1];
+      var b=poly[(j+1)%poly.length];return s+(a[0]*b[1]-b[0]*a[1]);
     },0))/2;
   }
   function clip(t){
@@ -44,7 +44,7 @@ function bimFmCut(ring,p,n,area){
     mid=(lo+hi)/2;result=clip(mid);
     if(size(result)<area)lo=mid;else hi=mid;
   }
-  /* Keep the upper bound so roundoff cannot lose a whole home. */
+  /* Match bimPolyArea's order of operations when bracketing the target. */
   return clip(hi);
 }
 export { bimFmCut, bimFmFirst };
