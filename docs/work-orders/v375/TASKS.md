@@ -167,7 +167,7 @@ Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19
 
 Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 
-## [ ] C-0 [ChatGPT] Put the given files in place
+## [x] C-0 [ChatGPT] Put the given files in place
 
 - Copy `docs/work-orders/v375/tests/deal.test.mjs` to `tests/unit/`; append `docs/work-orders/v375/files/part-c.css` to `src/css/shell/path-bar.css`. Create `bim/deal.js` and `bim/deal-card.js` with their opening comments; their lines in `src/index.html` go just after `bim/proforma.js`, `deal.js` first. `npm run modules`.
 
