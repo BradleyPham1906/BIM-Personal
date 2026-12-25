@@ -145,7 +145,7 @@ Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19
 - **It must:** give the part of a convex ring nearest its front, with an area. SPEC 4 WO-08 in full. Halving the depth 60 times is exact enough. **File:** `site-tools/first-mass.js`. **Budget:** 24 lines.
 - **Distinguishing case:** a slanted lot; the area of the whole lot or more gives the whole lot, not null.
 
-## [ ] T-10 [ChatGPT] Draw a mass
+## [x] T-10 [ChatGPT] Draw a mass
 
 - **File:** `site-tools/mass-numbers-run.js`. In `bimMnNewPlan` the branch for an empty lot (`if(C&&C.ok&&!bimMnList().length&&!F.gfa)`) becomes: with a property line, no mass and no GFA, `bimMnFirst(P, z, C, ftf, g)`; when it gives something, return it with `u`, `ftf` and `y` as the other returns have, and `by`. Everything after that branch stays.
 - `bimMnFirst(P, z, C, ftf, g)` -> `{ring, n, by}`, or null:
