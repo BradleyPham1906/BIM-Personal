@@ -223,7 +223,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
   The total cost ends with ` so far` while something is missing. The note says `Prices by area are a square foot` or `a square metre`. The words "a calculator, not a valuation" stay.
 - **Distinguishing case:** 250 typed in a project in feet is kept as 2,690.98 and shown as 250. A sum never changes.
 
-## [ ] T-14 [ChatGPT] The Yield card
+## [x] T-14 [ChatGPT] The Yield card
 
 **File:** `bim/deal-card.js`. `E` is `bimDlRead(bimPfmData())`.
 
