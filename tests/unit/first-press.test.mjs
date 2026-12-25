@@ -1,25 +1,12 @@
-/* V373's work-order tests (docs/work-orders/v373/SPEC.md part 4): the pure functions of src/js/engine/hub/press-wait.js,
-   src/js/engine/site/site-zone.js and src/js/engine/sheets/plan-sheet.js. Outside tests/unit/ while the work orders are open:
-     node --test docs/work-orders/v373/v373.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v373/v373.test.mjs
-   A function not built yet fails its own cases and no others. Expected values are worked by hand from the spec. */
+/* first-press.test.mjs -- V373: the first press works (src/js/engine/hub/press-wait.js, site/site-zone.js, sheets/plan-sheet.js; and the
+   parts of bim/bim-press.js, sheets/plan-print.js, map/site-setup.js and terrain/terrain-tin.js that need no page). The cases of
+   docs/work-orders/v373/SPEC.md part 4, worked by hand. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadEngine } from './helpers/engine.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const FILES = ['hub/press-wait.js', 'site/site-zone.js', 'sheets/plan-sheet.js'];
-const NAMES = ['bimPwNext', 'bimSzRead', 'bimSzKeep', 'bimPlSheet', 'bimPlMeasure'];
-function load() {
-  let src = FILES.map((f) => path.join(ROOT, 'src/js/engine', f)).filter((f) => fs.existsSync(f))
-    .map((f) => fs.readFileSync(f, 'utf8').replace(/^import \{[^}]*\} from '[^']+';\n/gm, '').replace(/\nexport \{[^}]*\};\n$/, '\n')).join('\n');
-  if (process.env.V373_REF) src += fs.readFileSync(process.env.V373_REF, 'utf8');
-  return new Function(src + '\nreturn {' + NAMES.map((n) => n + ':typeof ' + n + "==='function'?" + n + ':undefined').join(',') + '};')();
-}
-const X = load();
-const fn = (n) => { assert.equal(typeof X[n], 'function', n + ' is not built yet'); return X[n]; };
+const X = loadEngine();
+const fn = (n) => X[n];
 const same = (f, ...a) => { const b = JSON.stringify(a), r = f(...a); assert.equal(JSON.stringify(a), b, 'the input was changed'); return r; };
 
 /* ---- WO-01 ---- */
@@ -113,4 +100,31 @@ test('WO-05 bimPlMeasure: feet, and nothing without a scale', () => {
   const x = num(f({ den: 200, W: 100, H: 100, unit: 'ft' }), 'X'); assert.equal(x[0], 'ft'); assert.ok(Math.abs(x[1] - 0.2314814815) < 1e-9);
   assert.deepEqual(num(f({ den: 200, W: 100, H: 100, unit: 'ft' }), 'A'), ['sq ft', 1]);
   for (const d of [0, null, NaN, -100]) assert.equal(f({ den: d, W: 100, H: 100, unit: 'm' }), '');
+});
+
+/* ---- C-10 to C-13 ---- */
+test('C-10 bimBprLevels: the project\'s levels in mm, the lowest first, each name once; never fewer than two', () => {
+  const f = X.bimBprLevels;
+  assert.deepEqual(same(f, [{ name: 'L2', elev: 3.5, height: 3 }, { name: 'L2', elev: 0, height: 3.5 }]), [{ name: 'L2', elevation: 0, height: 3500 }, { name: 'L2 (2)', elevation: 3500, height: 3000 }]);
+  assert.deepEqual(f([]).map((l) => l.elevation), [0, 3000]);
+  assert.deepEqual(f([{ name: 'Ground', elev: 1 }]).map((l) => [l.name, l.elevation]), [['Ground', 1000], ['Level 1', 4000]]);
+});
+test('C-10 bimBprBare: with no ribbon, on a phone, the tool\'s own button', () => {
+  const f = X.bimBprBare, d = (phone, tabs) => ({ documentElement: { classList: { contains: () => phone } }, querySelector: () => (tabs ? {} : null) });
+  assert.deepEqual(f(d(true, false), '[data-ws-command="wall"]'), ['[data-mtool="wall"]', 1]);
+  assert.deepEqual(f(d(true, false), '[data-ws-command="analysis"]'), ['[data-rtab="analysis"]', 0]);
+  assert.equal(f(d(false, false), '[data-ws-command="wall"]'), null, 'not a phone');
+  assert.equal(f(d(true, true), '[data-ws-command="wall"]'), null, 'it has its ribbon');
+  assert.equal(f(d(true, false), '[data-render-open]'), null, 'no ribbon tool');
+});
+test('C-13 bimStuSay: servers that failed alike are named together', () => {
+  const f = X.bimStuSay;
+  assert.equal(f(['a.org timed out', 'b.org timed out', 'c.org timed out']), 'OpenStreetMap: a.org, b.org and c.org timed out');
+  assert.equal(f(['a.org timed out', 'b.org answered HTTP 504']), 'OpenStreetMap: a.org timed out; b.org answered HTTP 504');
+  assert.equal(f([]), 'OpenStreetMap: no answer');
+});
+test('C-13 bimDelaunay: a kept triangulation is the same, and is not handed out to be changed', () => {
+  const f = X.bimDelaunay, P = []; for (let i = 0; i < 24; i++) for (let j = 0; j < 24; j++) P.push([i * 5 + (j % 3) * 0.1, j * 5 + (i % 4) * 0.1]);
+  const a = f(P), b = f(P); assert.deepEqual(a, b); b[0][0] = -1; assert.notEqual(f(P)[0][0], -1);
+  P[30][0] += 2; const c = f(P); assert.deepEqual(c, X.bimDelaunayRun(P), 'moved points are triangulated again');
 });

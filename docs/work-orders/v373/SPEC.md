@@ -1,6 +1,6 @@
 # V373 spec: the first press works
 
-Research: `docs/research/research-first-press.md` (decisions D1 to D5 in its part 5, waiting for the owner). Implementation target: local
+Research: `docs/research/research-first-press.md` (decisions D1 to D5 in its part 5, approved as recommended by the owner, 2026-12-25). Implementation target: local
 `main`. Written by Claude, 2026-12-25.
 
 ## 1. What it does for the user

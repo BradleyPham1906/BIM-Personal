@@ -44,6 +44,9 @@ press **Use this lot**. The property line is drawn and the zoning limits the cit
 | New York City | NYC Department of City Planning, MapPLUTO | The district and the floor area ratio, for homes or for other uses |
 | The Netherlands | Kadaster, through PDOK (CC BY 4.0) | None |
 
+- **The rest of the site comes by itself:** its time zone (Open-Meteo), the ground (USGS 3DEP in the United States, AWS Terrain Tiles elsewhere)
+  and the buildings, roads, rail and water around it (OpenStreetMap). The card and the status bar say what is in, what is coming and what
+  failed, with **Stop** and **Try again**. An offset from UTC you typed yourself is never replaced.
 - **What is not published** is asked for on the same card. It can wait: the step is done with a lot, and says when it has no limits.
   Check the limits with the city before you rely on them.
 - **Two areas.** A city's record of a lot's area can differ from the lot as drawn (by about 6 % in New York). The card gives both; the

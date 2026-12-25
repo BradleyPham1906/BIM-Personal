@@ -71,6 +71,8 @@ city and 1 from the 4.8 MB surface file.
 
 ## 5. Decisions for the owner
 
+The owner, 2026-12-25: "Build V373". D1 to D5 as recommended.
+
 - **D1** Wall, or any building tool, in a project with no building starts an empty one with the project's levels, without a form. It becomes
   part of the project only once something is drawn. *Recommended.*
 - **D2** In plan, the PDF and the sheet for Markup are a true-scale plan on a white A3. In 3D they are the view as you see it, on white, with

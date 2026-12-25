@@ -17762,3 +17762,22 @@ Spec `docs/work-orders/v371`; research `docs/research/research-site-mass.md`; D6
 - Storeys generated before V371 stay one floor each until they are generated again (`massing.ftf` is missing on them).
 - Fill reads the ratio, the height and the storeys limit. It does not read setbacks that start higher up: the zoning table shows those.
 - No full regression was run (Rule 1).
+
+## Phase 373 (V373) - The first press works (2026-12-25)
+
+Spec `docs/work-orders/v373`; research `docs/research/research-first-press.md`; D1 to D5 as recommended.
+
+- Wall in a new project: ready to draw 2.5 to 3.5 s after one press, on a desktop and at 390 px. The empty building is only open in BIM: the
+  project has none, and nothing to undo, until something is drawn.
+- BimCraft builds no ribbon on a phone, so `[data-ws-command]` is not there. Its own buttons are, and are on before any building is open: a
+  press then did nothing, and the check passed. The press now waits for `[data-close-model]` to come on, and turns Draw on first. The check
+  asks for an open plan too.
+- The plan of a 20 m mass prints at 1:100 on A3, 200.4 mm across. MarkupCraft 0.13 reads a page's scale only from a file with its own Info key,
+  not from the PDF's standard `/VP`, so the sheet has both. It opens as 1:100, not "Not calibrated".
+- Philadelphia, 1136 Arch Street: the zone and the ground 1.7 s after Use this lot, 173 buildings and the roads after them. The ground took
+  6.5 s at first: its triangles, on a 5 m grid, were worked out twice and all of them drawn. The last triangulation is now kept,
+  and a service's ground shows its contours only, with its points and triangles when it is selected.
+- Every service failing: the lot is used, each failure is named, Analyze asks for the offset, and Try again brings the rest and leaves
+  the offset that was typed.
+- From disk (`file://`) BIM cannot run and says so; the plan prints.
+- Checks run after it: V342, V366, V368, V370 and V371. No full regression was run (Rule 1).

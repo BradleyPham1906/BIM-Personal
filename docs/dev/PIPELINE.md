@@ -109,8 +109,13 @@ fills the floor area the ratio allows. Browser check `tests/e2e/bim_phase371_mas
 for the app to be used as an architect, engineers, a site worker and a manager would. Measured: Wall in a new project, and any building
 tool pressed while Building opens, answer "Open an IFC first"; Structural Analysis opens a panel the app hides; the plan's PDF and
 Markup's sheet have the grid and no building; the address never sets the time zone, so Analyze refuses; the ground comes in 0.2 s and
-waits for the neighbours (15 s to over 45 s). No app code changed. Waiting for the owner's decisions D1 to D5; it joins the
-queue then. (V372 is the tool ring, on its own branch.)
+waits for the neighbours (15 s to over 45 s). No app code changed. The owner: "Build V373", D1 to D5 as recommended. (V372 is the tool ring, on its own branch.)
+
+2026-12-25: V373 complete, the first press works. A building tool pressed anywhere waits for the building, or starts an empty one with the
+project's levels (`bim/bim-press.js`, `hub/press-wait.js`); on a phone it presses BimCraft's own button. The PDF, the PNG and Markup's sheet
+are a white A3 plan to scale, which Markup measures as it opens (`sheets/plan-print.js`). Use this lot brings the time zone, the ground and
+the neighbours by itself, with Stop and Try again (`map/site-setup.js`, `site/site-zone.js`). Browser check
+`tests/e2e/bim_phase373_first_press_check.mjs`, answered from `tests/fixtures/data/v373-philadelphia.json.gz`. V374 is work by role.
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
