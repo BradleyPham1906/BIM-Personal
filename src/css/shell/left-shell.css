@@ -59,16 +59,28 @@ body.a3d-tier-overlay #a3d-rail{position:relative;z-index:2}
 body.a3d-tier-overlay #a3d-leftpanel{position:fixed;z-index:3;top:var(--a3d-top-h);bottom:0;left:54px;width:min(340px,calc(100vw - 54px - 24px));height:auto;box-shadow:14px 0 40px rgba(0,0,0,.45);transition:transform .18s ease,opacity .16s ease}
 body.a3d-tier-overlay #a3d-shell.collapsed #a3d-leftpanel{width:min(340px,calc(100vw - 54px - 24px));transform:translateX(-104%);opacity:0;visibility:hidden;pointer-events:none}
 body.a3d-tier-overlay #a3d-shell:not(.collapsed) #a3d-shellscrim{display:block;position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.38);pointer-events:auto}
+/* __acad3dV374a: a phone on its side: the rail is shorter than its tabs, so it slides up and down */
+body.a3d-tier-overlay:not(.a3d-tier-phone) #a3d-rail{overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:none}
+body.a3d-tier-overlay:not(.a3d-tier-phone) #a3d-rail::-webkit-scrollbar{display:none}
+body.a3d-tier-overlay:not(.a3d-tier-phone) #a3d-rail>*{flex-shrink:0}
 body.a3d-tier-phone{--a3d-top-h:calc(44px + env(safe-area-inset-top,0px))}
 body.a3d-tier-phone #acad-shell{padding-top:env(safe-area-inset-top,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 body.a3d-tier-phone #acad3d{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
-body.a3d-tier-phone #a3d-rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:calc(58px + env(safe-area-inset-bottom,0px));flex-direction:row;align-items:flex-start;justify-content:space-around;gap:0;padding:4px max(6px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px));border-right:0;border-top:1px solid rgba(255,255,255,.1);box-sizing:border-box}
+body.a3d-tier-phone #a3d-rail{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;height:calc(58px + env(safe-area-inset-bottom,0px));flex-direction:row;align-items:flex-start;justify-content:flex-start;gap:0;padding:4px 0 env(safe-area-inset-bottom,0px) max(6px,env(safe-area-inset-left,0px));border-right:0;border-top:1px solid rgba(255,255,255,.1);box-sizing:border-box;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none}
+body.a3d-tier-phone #a3d-rail::-webkit-scrollbar{display:none}   /* __acad3dV374a: fourteen tabs do not fit a phone: the bar slides */
 body.a3d-tier-phone #a3d-rail .a3d-paneltoggle,body.a3d-tier-phone #a3d-rail .a3d-railspacer{display:none}
-body.a3d-tier-phone #a3d-rail .a3d-railbtn,body.a3d-tier-phone #a3d-rail .a3d-railmore{flex:1 1 0;max-width:76px;width:auto;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:10px;background:transparent;color:#9aa3ad;cursor:pointer;padding:0}
+body.a3d-tier-phone #a3d-rail .a3d-railbtn,body.a3d-tier-phone #a3d-rail .a3d-railmore{flex:0 0 calc((100vw - 66px)/5.5);width:auto;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:10px;background:transparent;color:#9aa3ad;cursor:pointer;padding:0}
 body.a3d-tier-phone #a3d-rail .a3d-railbtn::after,body.a3d-tier-phone #a3d-rail .a3d-railmore::after{content:attr(data-short);font:500 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:0}
 body.a3d-tier-phone #a3d-rail .a3d-railbtn svg,body.a3d-tier-phone #a3d-rail .a3d-railmore svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}
 body.a3d-tier-phone #a3d-rail .a3d-railbtn.active,body.a3d-tier-phone #a3d-rail .a3d-railmore.on{color:#fff;background:rgba(255,255,255,.08)}
-body.a3d-tier-phone #a3d-shell.collapsed #a3d-rail .a3d-railbtn.active{color:#9aa3ad;background:transparent}   /* shut: no tab is the one showing */
+/* __acad3dV374a: More stays at the right over the sliding tabs, and the fade beside it says there are more */
+body.a3d-tier-phone #a3d-rail .a3d-railmore{flex:0 0 60px;width:60px;margin-left:16px;position:sticky;right:0;z-index:1;border-radius:0;background:#262626;padding-right:env(safe-area-inset-right,0px)}
+body.a3d-tier-phone #a3d-rail .a3d-railmore.on{background:#3a3a3a}
+body.a3d-tier-phone #a3d-rail .a3d-railmore::before{content:'';position:absolute;right:100%;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(38,38,38,0),#262626);pointer-events:none}
+body.light-theme.a3d-tier-phone #a3d-rail .a3d-railmore{background:#f6f6f4}
+body.light-theme.a3d-tier-phone #a3d-rail .a3d-railmore.on{background:#e6e6e3}
+body.light-theme.a3d-tier-phone #a3d-rail .a3d-railmore::before{background:linear-gradient(90deg,rgba(246,246,244,0),#f6f6f4)}
+body.a3d-tier-phone #a3d-shell.collapsed:not([data-tab$="craft"]) #a3d-rail .a3d-railbtn.active{color:#9aa3ad;background:transparent}   /* shut: no tab is the one showing */
 body.a3d-tier-phone #a3d-railutil{display:none}
 body.a3d-tier-phone.a3d-railutil-open #a3d-railutil{display:flex;flex-direction:column;gap:4px;position:fixed;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:6px;background:#262626;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 body.a3d-tier-phone.a3d-railutil-open #a3d-railutil .a3d-ru{width:44px;height:44px}

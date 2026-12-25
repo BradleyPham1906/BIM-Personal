@@ -57,12 +57,15 @@ order: 1
   The width is remembered. On a phone, or a tablet held upright, the panel is a drawer of its own
   width.
 - **On a phone or a tablet.** The drawing gets the screen:
-  - **A phone held upright:** the rail is a bar of tabs along the bottom (Layers, Present,
-    Browser, Assets, Analyze). A tab opens its panel as a drawer over the drawing; tap the same
+  - **A phone held upright:** the rail is a bar of tabs along the bottom: Layers, Present,
+    Browser, Assets, Analyze, then BIM, Civil, CAD, Parts, Takeoff, Markup, Model and Detail.
+    Slide the bar sideways for the ones past the edge. BIM to Detail open their app over the
+    whole drawing; tap the same tab again for its panel. Any other tab opens its panel as a drawer over the drawing; tap the same
     tab, tap beside the drawer or press **Esc** to close it. **More** holds the rail's tools: zoom,
     appearance, snaps, units, save image, shortcuts.
   - **A tablet held upright, or a phone on its side:** the rail stays down the left, and the panel
-    opens as the same drawer, from a rail tab or the panel button.
+    opens as the same drawer, from a rail tab or the panel button. On a short screen the rail
+    slides up and down.
   - **A tablet on its side, or a computer:** the panel sits beside the drawing, as before.
   - The panel starts closed on a phone or an upright tablet, and the layout follows the screen as
     it turns.
