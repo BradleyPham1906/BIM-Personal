@@ -28,7 +28,7 @@ Scores are from `../ROUTING.md`.
 
 ## [ ] C-00 [Claude] The files for WO-01 to WO-07
 
-- Each file is made with its part: `commands/words.js` (part B) and `properties/units-text.js` (part C) are there, the other two are not yet.
+- Each file is made with its part: `commands/words.js` (part B) and `properties/units-text.js` (part C) and `ui/roles.js` (part D) are there, `workflow/wf-site.js` is not yet.
 - Make `commands/words.js`, `properties/units-text.js`, `ui/roles.js` and `workflow/wf-site.js` with their header comments only, their lines in `src/index.html` before the files that call them, then `npm run modules` and the build.
 
 ---
@@ -101,7 +101,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-05 [Cline] `bimRoStart(R, id, has)`
+## [x] WO-05 [Claude, by D8] `bimRoStart(R, id, has)`
 
 - **Implement:** SPEC 4 WO-05 in full.
 - **It must:** give a role's start without tools that are not there.
@@ -164,9 +164,17 @@ Scores are from `../ROUTING.md`.
 - Beyond the spec: a unit once picked in BimCraft's own bar was read before the shared one, so telling the apps also clears it.
 - Still metric, and labelled so: volumes, a building usage's least areas, the dimension style and text heights, ground elevations, facade openings, the analysis boards (D5).
 
-## [ ] C-13 [Claude] Part D: roles (after WO-05, and after B and C)
+## [x] C-13 [Claude] Part D: roles (after WO-05, and after B and C)
+
+- Done 2026-12-25. What the page does is `ui/roles-run.js`; the tests of WO-05 are in `tests/unit/work-by-role.test.mjs`.
+- Not as the spec's table: a tool that refuses an empty project is not a start, so printing the plan, cut and fill, slopes, survey checks and LandXML out gave
+  their places to the next. A role lands on a ribbon tab of ours, so choosing one opens no sister app by itself.
+- The strip is in the row above the drawing, not over it: buttons where eight fit, else a list.
 
 ## [ ] C-14 [Claude] Part E: on site (after WO-06 and WO-07)
+
+- Before it is built, ask the owner: the Field report (V363, merged after this spec's survey) has items with photos, kinds and status, and a daily report.
+  A second list would split them. Proposed: E finishes the Field report for a phone, and WO-06 and WO-07 are dropped or fitted to its record.
 
 ## [ ] C-15 [Claude] Close the phase
 

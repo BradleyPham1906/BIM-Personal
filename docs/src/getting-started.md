@@ -12,6 +12,11 @@ order: 1
   or not started. Press one for what it needs and the button that does it; nothing runs until you press that. Beside it are the
   design's numbers: floor area, FAR, homes, height, coverage and storeys, in orange over a zoning limit. On a phone it is one
   button that opens the five steps and the numbers. Site starts with an address: see [Site](site.html), A lot from an address.
+- **What do you do?** On your first visit the row above the drawing asks: architect, structural, civil, geotechnical or MEP
+  engineer, surveyor, on site, or manager. An answer opens that workspace and gives **Home** a row of buttons to start with, such
+  as Column, Beam and Footing; each works in an empty project. **Not now**, or the first thing you draw, sends the question
+  away for good. **Change**, on Home, picks another. Nothing is hidden: every tab is still under **All tools**. The choice is
+  kept in this browser, not in the project.
 - **Design options.** The name before the numbers (Option A) opens the options. See [Sheets and files](sheets-files.html).
 - **The ribbon.** Tools grouped by discipline:
   - Architecture, Structure, Massing & Site, Drafting;

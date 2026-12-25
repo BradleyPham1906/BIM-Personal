@@ -57,6 +57,7 @@ body.light-theme #acad-start .hm-pbtn:hover,body.light-theme #acad-start .hm-add
 /* a phone, or a short landscape window: still bigger than before, with less height given up */
 @media (pointer:coarse) and (max-width:720px),(pointer:coarse) and (max-height:500px){
   :root{--a3d-top-h:58px}
+  body.a3d-tier-phone{--a3d-top-h:calc(58px + env(safe-area-inset-top,0px))}   /* V374d: the row above the drawing, with Props, was 14 px under the tabs */
   #acad-qat{height:30px}
   .acad-qbtn{height:28px}
   #acad-doctabs{height:28px}

@@ -1,12 +1,12 @@
 /* words.js -- V374 part B (docs/work-orders/v374/SPEC.md): the words people use at work, and the tools each leads to. Find a tool puts
    these first, before what it finds by the tools' own names. A row: [phrases, ids, a line said above the answers (only when typed in
    full)]. An id is a row of the search; craft:bim:<command> is BimCraft's, shown as the app's own command where that is the same tool.
-   Every id is proven to exist (tests/unit/words.test.mjs). */
+   Every id is proven to exist (tests/unit/work-by-role.test.mjs). */
 var BIM_WORDS_NONE='No tool here works this out. The nearest:';
 var BIM_WORDS=[
-  [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:MARKUP','cmd:WFAPPS'],'Punch items are kept in Markup, on an open sheet:'],
-  [['daily log','daily report','site diary','site report'],['cmd:MARKUP','cmd:WORKFLOW'],'Daily logs are kept in Markup, on an open sheet:'],
-  [['photo','progress photo','site photo'],['cmd:FIELD','cmd:FACADE']],
+  [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:FIELDREPORT','cmd:MARKUP','cmd:WFAPPS'],'Punch items are pinned to the model in the Field report; on a sheet, in Markup:'],
+  [['daily log','daily report','site diary','site report'],['cmd:FIELDREPORT','cmd:MARKUP'],'Daily reports are kept in the Field report; on a sheet, in Markup:'],
+  [['photo','progress photo','site photo'],['cmd:FIELDREPORT','cmd:FIELD','cmd:FACADE']],
   [['checklist','safety','inspection'],['cmd:FIELD']],
   [['rfi','submittal'],['cmd:MARKUP','cmd:WFAPPS'],'RFIs and submittals are kept in Markup, on an open sheet:'],
   [['shop drawing'],['craft:detail:act:shop','cmd:WFAPPS']],
@@ -46,7 +46,7 @@ var BIM_WORDS=[
   [['change order'],['craft:takeoff:act:prices','cmd:WFAPPS'],BIM_WORDS_NONE]
 ];
 
-/* ---- pure (tests/unit/words.test.mjs) ---- */
+/* ---- pure (tests/unit/work-by-role.test.mjs) ---- */
 function bimWdPlain(s){
   return String(s==null?'':s).toLowerCase().replace(/-/g,' ').replace(/\s+/g,' ').replace(/^ | $/g,'').split(' ').map(function(w){
     return w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w;}).join(' ');

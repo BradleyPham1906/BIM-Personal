@@ -4,6 +4,8 @@ import { bimDocsOpen } from './guide-versions.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimRibWorkspace } from './ribbon.js';
 import { BIM_WORKSPACES, bimWsCur } from './workspaces.js';
+import { bimRoHead } from './roles.js';
+import { bimRoChange, bimRoChoose, bimRoHome, bimRoRun } from './roles-run.js';
 import {
   bimWfAdd, bimWfChips, bimWfDur, bimWfFind, bimWfNew, bimWfTimerMs, bimWfTimerPause, bimWfTimerStart,
   bimWfTimerStop
@@ -40,7 +42,7 @@ var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',par
 /* what each workflow card opens */
 var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',people:'New contact',records:'Issue a set'};
 /* the sections that fold; quick and help are V349a's, kept so a state stored then still reads */
-var BIM_HOME_SECS=['quick','ws','flow','help','recent','next'];
+var BIM_HOME_SECS=['quick','role','ws','flow','help','recent','next'];
 var BIM_HOME_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var BIM_HOME_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var A3D_HOME={q:''};
@@ -164,6 +166,14 @@ function bimHomeNextHtml(c){
     '<input name="due" type="date" aria-label="Due"><button type="submit">Add</button></form>';
   return h;
 }
+/* __acad3dV374d: a role's start, or the question; o: roles-run.js's {role, list} */
+function bimHomeRoleHtml(o){
+  var r=o.role,h='';
+  function b(a,k,t,x){return '<button type="button" data-home="'+a+'" data-k="'+bimHomeEsc(k)+'"'+(x||'')+'>'+bimHomeEsc(t)+'</button>';}
+  if(o.list)h=o.list.map(function(x){return b('role',x.id,x.name,r?' aria-pressed="'+(r.id===x.id)+'"':'');}).join('')+(r?b('rolepick','','Keep it as it is',' class="hm-rolex"'):'');
+  else if(r)h=r.does.map(function(d){return b('rolerun',d[1],d[0]);}).join('')+b('rolepick','1','Change',' class="hm-rolex"');
+  return '<div class="hm-role">'+h+'</div>';
+}
 /* the page; c: {now: Date, fold, projects: the project list in shell.js's order (or cards: V349a's HTML), q, sort,
    active: {id, name, objs, file} or null, apps: names with work kept, ws: the workspace cards, flow: the workflow chips,
    agenda: bimHomeAgenda's, timer: {ms, run, label}} */
@@ -190,8 +200,10 @@ function bimHomeHtml(c){
     '<button type="button" class="hm-qa" data-st="open" title="A project saved from this app (.acad3d.json)"><b aria-hidden="true">▤</b>Open project file</button>'+
     '<button type="button" class="hm-qa" data-home="file" title="DXF, DWG, IFC, PDF, SketchUp, STEP, LandXML and more: each goes to the app that reads it"><b aria-hidden="true">⤓</b>Open any file</button>'+
     '<button type="button" class="hm-qa" data-home="find" title="Search every tool and command (Ctrl+K)"><b aria-hidden="true">⌕</b>Find a tool</button></div>';
+  if(c.role&&c.role.role)h+=bimHomeSec('role',c.role.list?'What do you do?':bimRoHead(c.role.role),fold,bimHomeRoleHtml(c.role));   /* __acad3dV374d */
   h+='<div class="hm-cols"><div class="hm-left">';
   h+=bimHomeSec('recent','Projects',fold,bimHomeProjHtml(c),c.projects&&c.projects.length?'<span class="hm-count">'+c.projects.length+'</span>':'');
+  if(c.role&&!c.role.role)h+=bimHomeSec('role','What do you do?',fold,bimHomeRoleHtml(c.role));
   h+=bimHomeSec('ws','Start in a workspace',fold,'<div class="hm-ws">'+(c.ws||[]).map(function(w){
     return '<button type="button" class="hm-wscard'+(w.cur?' hm-cur':'')+'" data-home="ws" data-k="'+bimHomeEsc(w.id)+'">'+
       '<span class="hm-wshd"><span class="hm-wsn">'+w.n+'</span><span class="hm-wst">'+bimHomeEsc(w.name)+'</span>'+(w.cur?'<span class="hm-tag">Last used</span>':'')+'</span>'+
@@ -257,7 +269,7 @@ function bimHomeWire(pg){
 function bimHomePage(cards,active,list){
   var now=Date.now(),w=active?(A3D.workflow||bimWfNew()):null,ms=w?bimWfTimerMs(w,now):0;
   bimHomeWire(document.getElementById('acad-start'));
-  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
+  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,role:bimRoHome(),projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
     apps:active?bimHomeAppsWith(A3D.crafts):[],ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(w,now):null,
     agenda:w?bimHomeAgenda(w,now):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
 }
@@ -292,6 +304,10 @@ function bimHomeAct(el,s){
     else if(k==='stop'&&bimWfTimerStop(w,t))a3dToast('The time is kept in Workflow, under Timer');
     saveSoon();s.rebuild();return true;
   }
+  /* __acad3dV374d: what a person does, changed and started from here */
+  if(a==='role'){bimRoChoose(k);return true;}
+  if(a==='rolepick'){bimRoChange(k);s.rebuild();return true;}
+  if(a==='rolerun'){space();setTimeout(function(){bimRoRun(k);},60);return true;}
   if(a==='file'){
     space();
     fi=document.getElementById('a3d-filein');

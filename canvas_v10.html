@@ -2761,6 +2761,32 @@ body.light-theme .a3d-tl-msgs,body.light-theme .a3d-tl-hn span,body.light-theme 
 .a3d-lvlrow input[data-unlen]{width:62px}
 #a3d-unhint{position:fixed;z-index:10080;pointer-events:none;max-width:260px;background:#15181c;color:#e6eaef;border:1px solid #4ea1ff;border-radius:4px;padding:2px 7px;font:12px/1.4 Inter,system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 body.light-theme #a3d-unhint{background:#fff;color:#1d232b}
+/* ---- V374 part D: "What do you do?", in the row above the drawing (its margins take the row's own padding, so the row is no taller), and Home's start (js/engine/ui/roles-run.js, home.js) ---- */
+#a3d-role{display:flex;align-items:center;gap:6px;flex:1 1 0;min-width:0;margin:-4px 0;font:12px/1 Inter,"Segoe UI",system-ui,sans-serif;color:#c9cdd2}
+#a3d-role .a3d-role-q{flex:0 0 auto;font-weight:600;color:#fff}
+#a3d-role .a3d-role-all{display:flex;gap:4px;flex:0 1 auto;min-width:0;overflow:hidden}
+#a3d-role button{flex:0 0 auto;box-sizing:border-box;height:20px;padding:0 8px;border:1px solid #3a4049;border-radius:5px;background:#2b2f36;color:#e6eaf0;font:inherit;white-space:nowrap;cursor:pointer}
+#a3d-role button:hover{border-color:#4ea1ff}
+#a3d-role button:focus-visible,#a3d-role select:focus-visible{outline:2px solid #4ea1ff;outline-offset:-2px}
+#a3d-role .a3d-role-no{border-color:transparent;background:transparent;color:#aeb3ba;text-decoration:underline}
+#a3d-role select{display:none;min-width:0;flex:0 1 220px;height:20px;box-sizing:border-box;border:1px solid #4a525d;border-radius:5px;background:#2b2f36;color:#fff;font:inherit}
+#a3d-role.a3d-role-short .a3d-role-q{display:none}
+#a3d-role.a3d-role-short .a3d-role-all{position:absolute;visibility:hidden;pointer-events:none}
+#a3d-role.a3d-role-short select{display:block}
+@media(pointer:coarse){#a3d-role button{height:34px;padding:0 12px;font-size:14px}#a3d-role select{height:34px;font-size:16px}}
+@media(pointer:coarse) and (max-width:720px),(pointer:coarse) and (max-height:500px){#a3d-role button,#a3d-role select{height:44px}}
+body.light-theme #a3d-role{color:#3c4146}
+body.light-theme #a3d-role .a3d-role-q{color:#17191c}
+body.light-theme #a3d-role button,body.light-theme #a3d-role select{background:#fff;border-color:#c9ced4;color:#17191c}
+body.light-theme #a3d-role .a3d-role-no{background:transparent;border-color:transparent;color:#4a5059}
+#acad-start .hm-role{display:flex;flex-wrap:wrap;gap:8px}
+#acad-start .hm-role button{background:#252931;border:1px solid #363b44;border-radius:7px;color:#e6eaf0;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+#acad-start .hm-role button:hover,#acad-start .hm-role button:focus-visible{border-color:#2f6fed}
+#acad-start .hm-role button[aria-pressed="true"]{border-color:#2f6fed;background:#263246}
+#acad-start .hm-role .hm-rolex{background:none;border-color:transparent;color:#7fb0ff;font-weight:400;padding:9px 8px}
+body.light-theme #acad-start .hm-role button{background:#fff;border-color:#d5d9de;color:#2a2f36}
+body.light-theme #acad-start .hm-role button[aria-pressed="true"]{background:#dde6f7;border-color:#2f6fed}
+body.light-theme #acad-start .hm-role .hm-rolex{background:none;border-color:transparent;color:#1f55c0}
 /* __acad3dUX1: presentation polish across desktop, tablet and phone. Styles only: no behaviour, data or
    calculation changes. Joined last, so it adds to the rules above instead of editing them, and each
    numbered block can be taken out on its own. */
@@ -2820,6 +2846,7 @@ body.light-theme #acad-start .hm-pbtn:hover,body.light-theme #acad-start .hm-add
 /* a phone, or a short landscape window: still bigger than before, with less height given up */
 @media (pointer:coarse) and (max-width:720px),(pointer:coarse) and (max-height:500px){
   :root{--a3d-top-h:58px}
+  body.a3d-tier-phone{--a3d-top-h:calc(58px + env(safe-area-inset-top,0px))}   /* V374d: the row above the drawing, with Props, was 14 px under the tabs */
   #acad-qat{height:30px}
   .acad-qbtn{height:28px}
   #acad-doctabs{height:28px}
@@ -90716,10 +90743,12 @@ function bimRibTab(id){
   A3D_RIB.tab=id;bimRibRender();
 }
 /* __acad3dV349a: a workspace chosen from the Home page, as from the ribbon's menu; false when there is none such */
-function bimRibWorkspace(id){
+/* stay: the tab to stand on in place of the workspace's own, and no sister app opened (V374, a role's start) */
+function bimRibWorkspace(id,stay){
   var t,w;
   try{t=bimWsChoose(id,A3D_RIB.full||[]);}catch(e){console.warn('[BIM] The workspace could not be chosen',e);return false;}
-  if(!t&&!A3D_RIB.on){w=bimWsOf(id);if(w&&bimRibCraftOf(w.start))t=w.start;}   /* __acad3dV374a: a phone has no ribbon to read the tabs from; the app still opens */
+  if(stay)t=bimRibCraftOf(stay)?null:stay;
+  else if(!t&&!A3D_RIB.on){w=bimWsOf(id);if(w&&bimRibCraftOf(w.start))t=w.start;}   /* __acad3dV374a: a phone has no ribbon to read the tabs from; the app still opens */
   if(t)bimRibTab(t);else bimRibRender();
   return true;
 }
@@ -91363,7 +91392,7 @@ var BIM_HOME_CHIP={arch:'Building',struct:'Building',civil:'Civil',cad:'CAD',par
 /* what each workflow card opens */
 var BIM_HOME_FLOW={tasks:'New task',timer:'Start the timer',events:'New event',notes:'New note',people:'New contact',records:'Issue a set'};
 /* the sections that fold; quick and help are V349a's, kept so a state stored then still reads */
-var BIM_HOME_SECS=['quick','ws','flow','help','recent','next'];
+var BIM_HOME_SECS=['quick','role','ws','flow','help','recent','next'];
 var BIM_HOME_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 var BIM_HOME_MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var A3D_HOME={q:''};
@@ -91487,6 +91516,14 @@ function bimHomeNextHtml(c){
     '<input name="due" type="date" aria-label="Due"><button type="submit">Add</button></form>';
   return h;
 }
+/* __acad3dV374d: a role's start, or the question; o: roles-run.js's {role, list} */
+function bimHomeRoleHtml(o){
+  var r=o.role,h='';
+  function b(a,k,t,x){return '<button type="button" data-home="'+a+'" data-k="'+bimHomeEsc(k)+'"'+(x||'')+'>'+bimHomeEsc(t)+'</button>';}
+  if(o.list)h=o.list.map(function(x){return b('role',x.id,x.name,r?' aria-pressed="'+(r.id===x.id)+'"':'');}).join('')+(r?b('rolepick','','Keep it as it is',' class="hm-rolex"'):'');
+  else if(r)h=r.does.map(function(d){return b('rolerun',d[1],d[0]);}).join('')+b('rolepick','1','Change',' class="hm-rolex"');
+  return '<div class="hm-role">'+h+'</div>';
+}
 /* the page; c: {now: Date, fold, projects: the project list in shell.js's order (or cards: V349a's HTML), q, sort,
    active: {id, name, objs, file} or null, apps: names with work kept, ws: the workspace cards, flow: the workflow chips,
    agenda: bimHomeAgenda's, timer: {ms, run, label}} */
@@ -91513,8 +91550,10 @@ function bimHomeHtml(c){
     '<button type="button" class="hm-qa" data-st="open" title="A project saved from this app (.acad3d.json)"><b aria-hidden="true">▤</b>Open project file</button>'+
     '<button type="button" class="hm-qa" data-home="file" title="DXF, DWG, IFC, PDF, SketchUp, STEP, LandXML and more: each goes to the app that reads it"><b aria-hidden="true">⤓</b>Open any file</button>'+
     '<button type="button" class="hm-qa" data-home="find" title="Search every tool and command (Ctrl+K)"><b aria-hidden="true">⌕</b>Find a tool</button></div>';
+  if(c.role&&c.role.role)h+=bimHomeSec('role',c.role.list?'What do you do?':bimRoHead(c.role.role),fold,bimHomeRoleHtml(c.role));   /* __acad3dV374d */
   h+='<div class="hm-cols"><div class="hm-left">';
   h+=bimHomeSec('recent','Projects',fold,bimHomeProjHtml(c),c.projects&&c.projects.length?'<span class="hm-count">'+c.projects.length+'</span>':'');
+  if(c.role&&!c.role.role)h+=bimHomeSec('role','What do you do?',fold,bimHomeRoleHtml(c.role));
   h+=bimHomeSec('ws','Start in a workspace',fold,'<div class="hm-ws">'+(c.ws||[]).map(function(w){
     return '<button type="button" class="hm-wscard'+(w.cur?' hm-cur':'')+'" data-home="ws" data-k="'+bimHomeEsc(w.id)+'">'+
       '<span class="hm-wshd"><span class="hm-wsn">'+w.n+'</span><span class="hm-wst">'+bimHomeEsc(w.name)+'</span>'+(w.cur?'<span class="hm-tag">Last used</span>':'')+'</span>'+
@@ -91580,7 +91619,7 @@ function bimHomeWire(pg){
 function bimHomePage(cards,active,list){
   var now=Date.now(),w=active?(A3D.workflow||bimWfNew()):null,ms=w?bimWfTimerMs(w,now):0;
   bimHomeWire(document.getElementById('acad-start'));
-  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
+  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,role:bimRoHome(),projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
     apps:active?bimHomeAppsWith(A3D.crafts):[],ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(w,now):null,
     agenda:w?bimHomeAgenda(w,now):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
 }
@@ -91615,6 +91654,10 @@ function bimHomeAct(el,s){
     else if(k==='stop'&&bimWfTimerStop(w,t))a3dToast('The time is kept in Workflow, under Timer');
     saveSoon();s.rebuild();return true;
   }
+  /* __acad3dV374d: what a person does, changed and started from here */
+  if(a==='role'){bimRoChoose(k);return true;}
+  if(a==='rolepick'){bimRoChange(k);s.rebuild();return true;}
+  if(a==='rolerun'){space();setTimeout(function(){bimRoRun(k);},60);return true;}
   if(a==='file'){
     space();
     fi=document.getElementById('a3d-filein');
@@ -92274,6 +92317,143 @@ function bimPbStart(){
   window.addEventListener('resize',function(){bimPbOpen('');bimPbTick();});
   P.timer=setInterval(bimPbTick,500);
   bimPbTick();
+}
+/* roles.js -- V374 part D (docs/work-orders/v374/SPEC.md): what a person does, and what they start with. Pure. A role is a workspace of
+   V347b, the ribbon tab to stand on under All tools, and a few tools; it hides nothing. A tool's id is a row of Find a tool
+   (cmd:, act:, craft:), or path: a button of the path's cards, field: a page of the Field report, wf: a page of Workflow, tab: a panel
+   of the left rail. Each starts in a project with nothing in it: what needs a drawing or a surface first (print the plan, cut and
+   fill between surfaces, export LandXML, check a surface) is not here. */
+var BIM_ROLES=[
+  {id:'arch',name:'Architect',ws:'build',tab:'arch',does:[['Address of the site','cmd:FINDADDRESS'],['Draw a mass','path:mass'],['Wall','cmd:WALL'],
+    ['Room','cmd:ROOM'],['Section','craft:bim:section'],['Sheets and boards','tab:presentation']]},
+  {id:'struct',name:'Structural engineer',ws:'build',tab:'struct',does:[['Open the building','path:building'],['Column','cmd:COLUMN'],['Beam','cmd:BEAM'],
+    ['Footing','craft:bim:model.footing'],['Structural analysis','cmd:ANALYZE'],['Steel connections','cmd:DETAIL']]},
+  {id:'civil',name:'Civil engineer',ws:'site',tab:'a3dmassing',does:[['Address and ground','cmd:FINDADDRESS'],['Open LandXML','cmd:LANDXMLIN'],['Alignment','cmd:ALIGNMENT'],
+    ['Pipes','craft:civil:cmd:pipe'],['Parking lot','craft:civil:cmd:parking'],['Earthwork','craft:civil:cmd:eg-earthwork']]},
+  {id:'geo',name:'Geotechnical engineer',ws:'site',tab:'a3dmassing',does:[['Address and ground','cmd:FINDADDRESS'],['Soils and slopes','craft:civil:cmd:geo-soil'],['Survey points','cmd:SURVEY'],
+    ['Retaining wall','cmd:WALL'],['Site notes and photos','field:items']]},
+  {id:'survey',name:'Surveyor',ws:'site',tab:'a3dmassing',does:[['Survey points','cmd:SURVEY'],['Survey adjustment','craft:civil:cmd:geo-survey'],['Property line','cmd:PROPERTYLINE'],
+    ['Open LandXML','cmd:LANDXMLIN'],['Address and ground','cmd:FINDADDRESS']]},
+  {id:'mep',name:'MEP engineer',ws:'build',tab:'arch',does:[['Open the building','path:building'],['Duct','craft:bim:duct'],['Pipe','craft:bim:pipe'],
+    ['Electrical','craft:bim:electrical'],['Equipment','craft:bim:mep.equipment'],['Clash check','craft:bim:clash']]},
+  {id:'site',name:'On site',ws:'issue',tab:'a3dannotate',does:[['Punch item','field:items'],['Daily report','field:day'],['Drawings','cmd:MARKUP'],
+    ['Checklist','cmd:FIELD'],['Tasks','wf:tasks']]},
+  {id:'manager',name:'Manager',ws:'price',tab:'a3dmanage',does:[['Quantities','cmd:TAKEOFF'],['Prices','craft:takeoff:act:prices'],['Tasks and dates','wf:tasks'],
+    ['Punch list','field:items'],['Issue a set','cmd:ISSUESET'],['Work in every app','cmd:WFAPPS']]}
+];
+/* what asks for a wider screen than a phone's, so a phone does not offer it */
+var BIM_ROLE_WIDE=['craft:bim:clash'];
+
+/* WO-05: a role's start: the tools that are there, six at most */
+function bimRoStart(R,id,has){
+  var i,r;
+  for(i=0;R&&i<R.length;i++)if(R[i].id===id){
+    r=R[i];
+    return {id:r.id,name:r.name,ws:r.ws,tab:r.tab,does:r.does.filter(function(d){return has(d[1]);}).slice(0,6)};
+  }
+  return null;
+}
+/* the choice as this browser keeps it: a role's id, 'no' when the question was passed over, '' when it was never answered */
+function bimRoRead(s,R){return s==='no'||bimRoStart(R,s,function(){return false;})?s:'';}
+/* "an architect", "a surveyor": the words of Home's heading */
+function bimRoHead(r){
+  if(r.id==='site')return 'Start on site';
+  return 'Start as '+(/^(MEP|[AEIO])/.test(r.name)?'an ':'a ')+(r.id==='mep'?r.name:r.name.charAt(0).toLowerCase()+r.name.slice(1));
+}
+/* what a tool's id is: [kind, the rest] */
+function bimRoKind(id){var i=id.indexOf(':'),k=id.slice(0,i);return /^(path|field|wf|tab)$/.test(k)?[k,id.slice(i+1)]:['cmd',id];}
+/* roles-run.js -- V374 part D: the question "What do you do?", asked once, and the start it gives. The question stands in the empty
+   row above the drawing (a list where the row is narrow), so it covers nothing and moves nothing. It goes for good at an answer, at
+   Not now, or at the first thing drawn. Home shows the start and changes it. Kept in this browser, not in the project. */
+var BIM_ROLE_KEY='a3d-role-v1';
+var A3D_RO={timer:0,pick:false};
+
+function bimRoGet(){var s=null;try{s=localStorage.getItem(BIM_ROLE_KEY);}catch(e){}return bimRoRead(s,BIM_ROLES);}
+function bimRoPut(v){try{localStorage.setItem(BIM_ROLE_KEY,v);}catch(e){console.warn('[BIM] What you do could not be kept in this browser',e);}}
+function bimRoHas(){
+  var by={};
+  bimCmdCatalog().forEach(function(c){by[c.id]=1;});
+  return function(id){
+    if(bimRoKind(id)[0]!=='cmd')return true;
+    return !!by[id]&&!(window.innerWidth<760&&BIM_ROLE_WIDE.indexOf(id)>=0);
+  };
+}
+/* for Home: {role: the start or null, list: the roles to choose from or null} */
+function bimRoHome(){
+  var k=bimRoGet(),r=k&&k!=='no'?bimRoStart(BIM_ROLES,k,bimRoHas()):null;
+  return {role:r,list:!r||A3D_RO.pick?BIM_ROLES:null};
+}
+function bimRoChange(on){A3D_RO.pick=!!on;}
+/* a role chosen: its workspace, no sister app opened for it; then Home, where its start is */
+function bimRoChoose(id){
+  var r=bimRoStart(BIM_ROLES,id,function(){return true;}),t;
+  if(!r)return false;
+  bimRoPut(id);A3D_RO.pick=false;bimRoOff();
+  bimRibWorkspace(r.ws,r.tab);
+  t=document.querySelector('#acad-doctabs [data-dt="start"]');
+  if(t)t.click();
+  t=document.querySelector('#acad-start [data-hmsec="role"]');
+  if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest'});
+  return true;
+}
+/* a button of the start */
+function bimRoRun(id){
+  var k=bimRoKind(id);
+  function go(){
+    if(k[0]==='cmd')return bimCmdRun(id);
+    if(k[0]==='path')return bimPbAct(k[1]);
+    if(k[0]==='wf')return !!bimWfOpen(k[1]);
+    if(k[0]==='tab'){bimShellSetTab(k[1]);return true;}
+    A3D_FR.view=k[1];A3D_FR.item=null;A3D_FR.day=null;A3D_FR.min=false;
+    return frPanelOpen();
+  }
+  if(id.indexOf('craft:')===0||bimViewCur()==='own')return go();
+  bimViewGo('own');   /* the app's own tools work on its own view */
+  setTimeout(go,250);
+  return true;
+}
+/* ---- the question ---- */
+function bimRoOff(){
+  var e=document.getElementById('a3d-role');
+  if(e&&e.parentNode)e.parentNode.removeChild(e);
+  if(A3D_RO.timer){clearInterval(A3D_RO.timer);A3D_RO.timer=0;}
+}
+function bimRoAsk(){
+  var bar=document.querySelector('#acad3d .a3d-tb'),e=document.createElement('div');
+  if(!bar)return false;
+  e.id='a3d-role';e.setAttribute('role','group');e.setAttribute('aria-label','What do you do?');
+  e.innerHTML='<span class="a3d-role-q">What do you do?</span><span class="a3d-role-all">'+BIM_ROLES.map(function(r){
+    return '<button type="button" data-role="'+r.id+'">'+bimEsc(r.name)+'</button>';}).join('')+'</span>'+
+    '<select aria-label="What do you do?"><option value="">What do you do?</option>'+BIM_ROLES.map(function(r){return '<option value="'+r.id+'">'+bimEsc(r.name)+'</option>';}).join('')+'</select>'+
+    '<button type="button" class="a3d-role-no" data-role="no">Not now</button>';
+  e.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-role]'),k=b&&b.getAttribute('data-role');
+    if(k==='no'){bimRoPut('no');bimRoOff();}
+    else if(k)bimRoChoose(k);
+  });
+  e.querySelector('select').addEventListener('change',function(ev){if(ev.target.value)bimRoChoose(ev.target.value);});
+  bar.insertBefore(e,bar.querySelector('.a3d-hud'));
+  return true;
+}
+/* the buttons where they fit in one line, else the list */
+function bimRoFit(e){
+  var all=e.querySelector('.a3d-role-all'),w=e.parentNode.clientWidth;
+  if(e.__w===w)return;   /* measured once for each width: the list stays open while it is being read */
+  e.__w=w;
+  e.classList.remove('a3d-role-short');
+  if(all.scrollWidth>all.clientWidth+1)e.classList.add('a3d-role-short');
+}
+function bimRoTick(){
+  var e=document.getElementById('a3d-role');
+  if(document.hidden||A3D_SPILL.loading||!A3D_DOCS.active)return;   /* the project is still being read, or Home is all there is */
+  if(bimRoGet()){bimRoOff();return;}
+  if(A3D.objs.length||bimBldValid(A3D.bimModel)){bimRoPut('no');bimRoOff();return;}
+  if(!e){if(!bimRoAsk())return;e=document.getElementById('a3d-role');}
+  bimRoFit(e);
+}
+function bimRoBegin(){
+  if(A3D_RO.timer||bimRoGet())return;
+  A3D_RO.timer=setInterval(bimRoTick,500);
 }
 
 
@@ -92962,7 +93142,7 @@ var HUB_MANIFESTS=[
   {block:'bimcraft',cap:'ceiling',domain:'building',label:'ceiling',press:'[data-ws-command="ceiling"]',tab:'architecture'},
   {block:'bimcraft',cap:'stair',domain:'building',label:'stair',press:'[data-ws-command="stair"]',tab:'architecture'},
   {block:'bimcraft',cap:'level',domain:'building',label:'level',press:'[data-ws-command="level"]',tab:'architecture'},
-  {block:'bimcraft',cap:'beam',domain:'building',label:'beam',press:'[data-ws-command="framing"]',tab:'structure'},
+  {block:'bimcraft',cap:'beam',domain:'building',label:'beam',press:'[data-ws-command="model.beam"]',tab:'structure'},   /* __acad3dV374d: it pressed Framing, which frames a wall that is there */
   {block:'bimcraft',cap:'foundation',domain:'building',label:'foundation',press:'[data-ws-command="foundation"]',tab:'structure'},
   {block:'bimcraft',cap:'grid',domain:'building',label:'Grid',press:'[data-ws-command="grid"]'},
   {block:'bimcraft',cap:'wall.join',domain:'building',label:'Join walls',press:'[data-mtool="wrejoin"]'},   /* __acad3dV329: input-bimcraft.js wall.connect */
@@ -94712,12 +94892,12 @@ function hubCraftToolRun(tab,tid){
 /* words.js -- V374 part B (docs/work-orders/v374/SPEC.md): the words people use at work, and the tools each leads to. Find a tool puts
    these first, before what it finds by the tools' own names. A row: [phrases, ids, a line said above the answers (only when typed in
    full)]. An id is a row of the search; craft:bim:<command> is BimCraft's, shown as the app's own command where that is the same tool.
-   Every id is proven to exist (tests/unit/words.test.mjs). */
+   Every id is proven to exist (tests/unit/work-by-role.test.mjs). */
 var BIM_WORDS_NONE='No tool here works this out. The nearest:';
 var BIM_WORDS=[
-  [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:MARKUP','cmd:WFAPPS'],'Punch items are kept in Markup, on an open sheet:'],
-  [['daily log','daily report','site diary','site report'],['cmd:MARKUP','cmd:WORKFLOW'],'Daily logs are kept in Markup, on an open sheet:'],
-  [['photo','progress photo','site photo'],['cmd:FIELD','cmd:FACADE']],
+  [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:FIELDREPORT','cmd:MARKUP','cmd:WFAPPS'],'Punch items are pinned to the model in the Field report; on a sheet, in Markup:'],
+  [['daily log','daily report','site diary','site report'],['cmd:FIELDREPORT','cmd:MARKUP'],'Daily reports are kept in the Field report; on a sheet, in Markup:'],
+  [['photo','progress photo','site photo'],['cmd:FIELDREPORT','cmd:FIELD','cmd:FACADE']],
   [['checklist','safety','inspection'],['cmd:FIELD']],
   [['rfi','submittal'],['cmd:MARKUP','cmd:WFAPPS'],'RFIs and submittals are kept in Markup, on an open sheet:'],
   [['shop drawing'],['craft:detail:act:shop','cmd:WFAPPS']],
@@ -94757,7 +94937,7 @@ var BIM_WORDS=[
   [['change order'],['craft:takeoff:act:prices','cmd:WFAPPS'],BIM_WORDS_NONE]
 ];
 
-/* ---- pure (tests/unit/words.test.mjs) ---- */
+/* ---- pure (tests/unit/work-by-role.test.mjs) ---- */
 function bimWdPlain(s){
   return String(s==null?'':s).toLowerCase().replace(/-/g,' ').replace(/\s+/g,' ').replace(/^ | $/g,'').split(' ').map(function(w){
     return w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w;}).join(' ');
@@ -96341,6 +96521,7 @@ function bimWdNote(q,T){
     window.addEventListener('keydown',onKey,true);
     window.addEventListener('resize',function(){if(A3D.on)size();});
     bimMnWire();   /* __acad3dV371 */
+    setTimeout(bimRoBegin,0);   /* __acad3dV374d */
     setTimeout(bimPbStart,0);   /* __acad3dV370: the path keeps up on a phone too, where no ribbon starts it */
   }
   function bimSyncGlCanvasSize(){
