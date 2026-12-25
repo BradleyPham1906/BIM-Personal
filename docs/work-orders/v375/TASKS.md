@@ -68,7 +68,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 
 - The app reads it with `bimStd('zone.phl','districts')`.
 
-## [ ] T-03 [ChatGPT] Homes are a limit
+## [x] T-03 [ChatGPT] Homes are a limit
 
 - `site-analysis/zoning-envelope.js`: `homes:null` in `BIM_ZN_DEF` after `cover:null`; `homes:['int',1,100000]` in `BIM_ZN_FIELDS` after `cover:['num',1,100]`; `bimZnInput('homes','Homes limit')` after `bimZnInput('cover','Coverage limit (%)')`. Nothing else in that file.
 - `sheets/design-views.js`, `bimDvFacts`: `F.unitsMax=z.homes>0?z.homes:null;` beside `F.coverMax`.
