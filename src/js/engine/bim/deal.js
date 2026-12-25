@@ -44,3 +44,29 @@ function bimDlRead(P){
   });
   return e;
 }
+
+function bimDlWrite(P,k,v,use){
+  var p=JSON.parse(JSON.stringify(P)),r,c;
+  var def={land:['Land','land','sum'],build:['Building','hard','gba'],soft:['Soft costs','soft','pct']};
+  if(k==='opex')p.opexPct=v;
+  else if(k==='cap')p.cap=v==null?null:v/100;
+  else if(Object.prototype.hasOwnProperty.call(def,k)){
+    c=p.costs.filter(function(x){return x.id===k;})[0];
+    if(!c){
+      c={id:k,name:def[k][0],kind:def[k][1],basis:def[k][2]};
+      p.costs.push(c);
+    }
+    c.rate=v;
+  }else if(['use','by','rent','vacancy'].indexOf(k)>=0){
+    r=p.lines.filter(function(x){return x.id==='rent';})[0];
+    if(!r){
+      r={id:'rent',name:'Rent',usage:use,basis:'NSA',qty:null,rate:null,periods:12,vacancy:null};
+      p.lines.unshift(r);
+    }
+    if(k==='use')r.usage=v;
+    if(k==='by')r.basis=v==='home'?'HOME':'NSA';
+    if(k==='rent')r.rate=v;
+    if(k==='vacancy')r.vacancy=v==null?null:v/100;
+  }
+  return p;
+}

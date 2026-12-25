@@ -191,7 +191,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - **It must:** read the card's entries from the Pro forma. SPEC 4 WO-12 in full. **File:** `bim/deal.js`. **Budget:** 12 lines.
 - **Distinguishing case:** 0.07 is 7, not 7.000000000000001. A cost line whose id is `toString` gets in nowhere.
 
-## [ ] WO-13 [ChatGPT] `bimDlWrite(P, k, v, use)`
+## [x] WO-13 [ChatGPT] `bimDlWrite(P, k, v, use)`
 
 - **It must:** write one entry as an ordinary line. SPEC 4 WO-13 in full. **File:** `bim/deal.js`. **Budget:** 24 lines.
 - **Distinguishing case:** the user's own lines and `opex` do not change. Reading gives back what was written, for all nine.
