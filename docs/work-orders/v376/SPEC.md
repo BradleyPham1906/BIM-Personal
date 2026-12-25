@@ -1,7 +1,7 @@
 # V376 design: safe dragging, and answers at the pointer
 
 Research: `docs/research/research-giraffe-snaptrude.md` (4.2, 4.8, 4.9, ranks 1 and 2). The owner, 2026-12-25: "Yeah, I agree on the step 1 and
-2." **State: a design, waiting for the owner's approval.** Nothing is built and no task is written until then.
+2." **State: approved 2026-12-25 ("yes, open the part C pull request, then build V376 and V377"), D1 and D2 as recommended, and built (`TASKS.md`).**
 
 ## 1. What it does for the user
 

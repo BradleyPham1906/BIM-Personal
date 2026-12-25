@@ -37,6 +37,7 @@ import { bimFacOpen } from '../map/facade-panel.js';
 import { bimTilOpen } from '../map/tiles3d-layer.js';
 import { bimWtrOpen } from '../render/water-layer.js';
 import { bimWalkCommand } from '../walk/walk-mode.js';
+import { bimPtLengthsToggle } from '../gizmo/pointer-answers.js';
 import { A3D_MODKEY } from './shortcuts.js';
 import { bimPressPullCommand } from '../editing/faces-push-pull.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
@@ -276,6 +277,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:dimrad'){startRadialDimTool(false);return;}
     if(act==='bim:dimdia'){startRadialDimTool(true);return;}
     if(act==='bim:leader'){startLeaderTool();return;}
+    if(act==='v:lengths'){bimPtLengthsToggle();return;}   /* __acad3dV376 */
     if(act==='v:fit'){fitScene();return;}
     if(act==='v:iso'){setView('iso');return;}
     if(act.indexOf('v:')===0){setView(act.slice(2));return;}

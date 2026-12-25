@@ -12,6 +12,8 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
+import { bimShAlong, bimShAngle, bimShHit } from './simple-handles.js';
+import { bimPtDrawKnob, bimPtKnob, bimPtSetHandles, bimPtSimple } from './pointer-answers.js';
 import {
   A3D_GIZ, bimGizArcPt, bimGizAxis, bimGizInQuad, bimGizmoAngleAt, bimGizmoFrame, bimGizmoGeom, bimGizmoIds,
   bimGizmoKind, bimRayPlane
@@ -23,6 +25,7 @@ import {
   bimRotateObjectInPlace, setA3D_MATERIALIZED
 } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
+import { BIM_OSNAP_NAMES } from '../drawing/object-snaps.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimRelinkCopies, bimRelinkNote } from '../assets/blocks.js';
 import { drag, refreshTree, setDrag } from '../sheets/presentation-panel.js';
@@ -45,6 +48,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(now.length!==was.length)return null;
     var gi;
     for(gi=0;gi<now.length;gi++)if(was.indexOf(now[gi])<0)return null;
+    if(bimPtSimple())return bimShHit(g.knob,x,y)?{kind:'ring',rot:true,knob:true,giz:g}:null;   /* __acad3dV376: the simple set's one handle */
     /* __acad3dV110/V111: the order of precedence where handles meet. The centre square sits on the
        origin every arrow starts from; the arrows are what the user reaches for most; the plane
        squares sit between them and the scale boxes sit on the rings. Then the NEAR half of every
@@ -111,6 +115,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* A handle's name as the user reads it -- Revit's axis letters, never the model's keys. */
   function bimGizmoHandleName(h){
     if(!h)return '';
+    if(h.knob)return 'the turn knob';   /* __acad3dV376 */
     if(h.rot)return 'the rotate ring';
     if(h.kind==='centre')return 'the free-move square';
     if(h.kind==='plane')return 'the '+h.plane.lab+' move square';
@@ -130,7 +135,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(dr.rot)return 'ROTATE Z  '+deg(-dr.rotAngle);
     var typed=bimGizmoTyping();                                  /* __acad3dV112 */
     if(typed!==null)return bimGizmoTypeLabel(dr)+'  '+(/^len/.test(bimGizmoValueKind(dr))&&bimUnFeet()?bimUnTyped(typed+'_'):typed+'_'+bimGizmoUnitSuffix(bimGizmoValueKind(dr)));   /* __acad3dV123 */
-    if(dr.snapAt)return bimGizmoPlainReadout(dr)+'   SNAP';      /* __acad3dV112 */
+    if(dr.snapAt)return bimGizmoPlainReadout(dr)+'   '+(BIM_OSNAP_NAMES[dr.snapKind]||'Snap');      /* __acad3dV112; __acad3dV376: what was caught */
     return bimGizmoPlainReadout(dr);
   }
   /* __acad3dV123: the words of the value being typed, from the one function that names what a handle
@@ -142,6 +147,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     function deg(r){return (Math.round(r*180/Math.PI*10)/10)+'\u00b0';}
     if(dr.rot)return 'ROTATE Z  '+deg(-dr.rotAngle);
     if(dr.gk==='axis')return bimGizAxis(dr.axis).lab+'  '+bimFmtLen(dr.gizDist);
+    if(dr.body&&dr.gk==='plane')   /* __acad3dV376: how far, which one typed number replaces, then along X and Y */
+      return bimFmtLen(Math.sqrt(dr.da*dr.da+dr.db*dr.db))+'   ('+dr.labA+' '+bimFmtLen(dr.da)+'   '+dr.labB+' '+bimFmtLen(dr.db)+')';
     if(dr.gk==='plane'||(dr.gk==='centre'&&!dr.snapWorld))
       return dr.labA+' '+bimFmtLen(dr.da)+'   '+dr.labB+' '+bimFmtLen(dr.db);
     if(dr.gk==='centre'){
@@ -158,6 +165,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var g=bimGizmoGeom(V,W,H);
     if(!g)return;
     A3D.gizmo=g;
+    var few=bimPtSimple();
+    g.knob=few?bimPtKnob(g,V,W,H):null;   /* __acad3dV376 */
     var dk=(drag&&drag.giz)?drag.gk:null;
     var rotting=!!(drag&&drag.rot);
     var hov=(!drag)?A3D.gizHover:null;      /* __acad3dV111: highlight what the cursor is over */
@@ -166,10 +175,11 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.lineCap='round';ctx.lineJoin='round';
     /* __acad3dV111: the far half of every ring first and faded, so the rings read as circles in
        space; the near halves go on last, over the handles they pass behind. */
-    for(i=0;i<g.rings.length;i++)bimGizDrawRing(ctx,g.rings[i],false,hov,dk,rotting,gold,warm);
+    if(!few)for(i=0;i<g.rings.length;i++)bimGizDrawRing(ctx,g.rings[i],false,hov,dk,rotting,gold,warm);
     /* the swept angle, as the reference tools show it: a filled sector from where the drag started
        to where it is now, in the ring's own plane, with a witness line at each end */
     if(drag&&(drag.rot||dk==='tilt'))bimGizDrawSweep(ctx,g,V,W,H,gold);
+    if(!few){
     ctx.setLineDash([3,3]);
     ctx.lineWidth=1.2;
     for(i=0;i<g.scales.length;i++){
@@ -246,6 +256,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       ctx.strokeStyle='#0d1117';ctx.lineWidth=1;
       ctx.strokeRect(sq.x-bs,sq.y-bs,bs*2,bs*2);
     }
+    }
     /* __acad3dV112: where a snap has caught, marked on the point it caught */
     if(drag&&drag.snapAt){
       var sm=toScreen(drag.snapAt,V,W,H);
@@ -258,6 +269,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         ctx.stroke();
       }
     }
+    if(few)bimPtDrawKnob(ctx,g,hov==='rotate');
+    else{
     var ch=g.centre.h,onc=(dk==='centre')||dk==='pivot'||hov==='centre';
     ctx.fillStyle=onc?gold:'rgba(230,237,243,0.92)';
     ctx.fillRect(g.ox-ch,g.oy-ch,ch*2,ch*2);
@@ -269,12 +282,13 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       ctx.lineWidth=1.4;
       ctx.beginPath();ctx.arc(g.ox,g.oy,ch+5,0,Math.PI*2);ctx.stroke();
     }
+    }
     /* Live read-out while dragging. Revit shows the distance as you move; without it a
        constrained drag is still drag-by-eye, which is most of what the constraint was for.
        __acad3dV111: with nothing being dragged the same box names the handle under the cursor,
        which is how a handle nobody has met before gets introduced. */
     var txt=(drag&&(drag.giz||drag.rot))?bimGizmoReadout(drag):(hov?A3D.gizHoverName:null);
-    if(txt)bimGizDrawHud(ctx,g,txt,!drag);
+    if(txt)bimGizDrawHud(ctx,g,txt,!drag,few?(drag?[drag.x,drag.y]:g.knob&&[g.knob.x,g.knob.y]):null);
     ctx.restore();
   }
   /* One ring, one half. The far half is faded and thinner: it is behind the object, and drawing it
@@ -337,7 +351,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
   /* The read-out box, placed clear of the rings rather than beside the origin: at the origin it
      sat squarely on the witness lines during a rotation, covering the reading it accompanies. */
-  function bimGizDrawHud(ctx,g,txt,quiet){
+  function bimGizDrawHud(ctx,g,txt,quiet,at){   /* __acad3dV376: at, beside the pointer or the knob */
     ctx.save();
     ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';
     var tw=ctx.measureText(txt).width;
@@ -351,6 +365,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(g.rings[i].pts[j][0]>maxX)maxX=g.rings[i].pts[j][0];
     }
     var bx=isFinite(maxX)?(maxX-tw-16):(g.ox+14),by=isFinite(minY)?(minY-28):(g.oy-30);
+    if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-tw-20));by=Math.max(4,Math.min(at[1]-34,cvH()-24));}
     ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(bx,by,tw+16,20,4);
     else ctx.rect(bx,by,tw+16,20);
@@ -421,7 +436,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     for(i=0;i<elevs.length;i++){
       var c=bimSnapCandidates(elevs[i],ids);
-      for(j=0;j<c.length&&tg.length<A3D_GIZ.snapTgt;j++)tg.push([c[j][0],elevs[i],c[j][1]]);
+      for(j=0;j<c.length&&tg.length<A3D_GIZ.snapTgt;j++)tg.push([c[j][0],elevs[i],c[j][1],c[j][2]]);
     }
     return tg.length?{src:src,tgt:tg}:null;
   }
@@ -452,7 +467,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       var sn2=toScreen(now,V,W,H);
       var pull=Math.sqrt((sl[0]-sn2[0])*(sl[0]-sn2[0])+(sl[1]-sn2[1])*(sl[1]-sn2[1]));
       if(pull>px)continue;                                // the cursor is not near it yet
-      if(pull+res<bestD){bestD=pull+res;best={v:cand,at:land,tgt:t};}
+      if(pull+res<bestD){bestD=pull+res;best={v:cand,at:land,tgt:t,kind:t[3]||'end'};}
     }
     return best;
   }
@@ -579,7 +594,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var gs=(A3D_SNAP.grid&&A3D_SNAP.gridSize>0)?A3D_SNAP.gridSize:0;
     if(gs)v=[Math.round(v[0]/gs)*gs,Math.round(v[1]/gs)*gs,Math.round(v[2]/gs)*gs];
     var sn=bimGizmoSnapVec(v,[drag.a,drag.b]);
-    drag.snapAt=sn?sn.at:null;
+    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
     if(sn)v=sn.v;
     A3D.gizPivot=[drag.O[0]+v[0],drag.O[1]+v[1],drag.O[2]+v[2]];
   }
@@ -686,7 +701,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return {rot:true,ids:split.ok.slice(),origin:g.origin.slice(),
             center:[g.origin[0],g.origin[2]],
             snap:bimGizmoSnapObjs(split.ok),
-            fine:!!(hit.shift),                            /* __acad3dV112 */
+            fine:!!(hit.shift)&&!hit.knob,                 /* __acad3dV112 */
+            knob:!!hit.knob,free:!!hit.shift,              /* __acad3dV376: by 5 degrees, or freely with Shift */
             a0:a0,rotAngle:0,x0:xy[0],y0:xy[1],moved:false};
   }
   function bimGizmoApplyRotate(xy){
@@ -704,7 +720,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(A3D_SNAP.ortho){
       var step=Math.PI/12;
       d=Math.round(d/step)*step;
-    }
+    }else if(drag.knob)d=bimShAngle(d,drag.free);   /* __acad3dV376 */
     bimGizmoRotateTo(d);
   }
   /* __acad3dV112: the rotation itself, by a TOTAL angle, whether that angle came from the cursor
@@ -773,11 +789,11 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(r.rot||k==='tilt')return 'deg';
     if(k==='scale'||k==='uniform')return 'factor';
     if(k==='axis')return 'len';
-    if(k==='plane')return 'len2';
+    if(k==='plane')return r.body?'lenb':'len2';   /* __acad3dV376: a building dragged by its body takes one number, or two */
     if(k==='centre')return (r.gk?r.snapWorld:!A3D.flat)?'len3':'len2';
     return null;
   }
-  function bimGizmoValueCount(kind){return kind==='len2'?2:(kind==='len3'?3:1);}
+  function bimGizmoValueCount(kind){return kind==='len2'||kind==='lenb'?2:(kind==='len3'?3:1);}
   function bimGizmoUnitSuffix(kind){
     if(kind==='deg')return '\u00b0';
     if(kind==='factor'||!kind)return '';
@@ -796,8 +812,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       nums.push(/^len/.test(kind)?bimUnPart(p):parseFloat(p));
     }
     if(kind==='len3'&&nums.length===2)nums.push(0);
-    if(nums.length!==n)
-      return {error:kind==='len2'?'Type two numbers: X,Y':(kind==='len3'?'Type X,Y or X,Y,Z':'Type one number')};
+    if(nums.length!==n&&!(kind==='lenb'&&nums.length===1))
+      return {error:kind==='len2'?'Type two numbers: X,Y':kind==='lenb'?'Type how far, or X,Y':(kind==='len3'?'Type X,Y or X,Y,Z':'Type one number')};
     if(kind==='factor'&&!(nums[0]>0))return {error:'A scale factor has to be greater than zero'};
     return {v:nums};
   }
@@ -828,6 +844,10 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(kind==='len'){
       bimGizmoAxisTo(keepSign?((rec.gizDist<0)?-1:1)*Math.abs(nums[0]):nums[0]);
       return {gk:'axis',ids:rec.ids,vec:rec.gizVec};
+    }
+    if(kind==='lenb'&&nums.length===1){   /* __acad3dV376: that far, the way the drag is going */
+      nums=bimShAlong(rec.da,rec.db,nums[0]);
+      if(!nums){a3dToast('Drag a little first, to say which way');return null;}
     }
     /* two or three lengths: along the square's own two axes, or the gizmo's X, Y and Z */
     var dirs=(kind==='len3'&&rec.fr)?[rec.fr.x,rec.fr.z,rec.fr.y]:[rec.a,rec.b],v=[0,0,0],i,k;
@@ -902,8 +922,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(k==='scale')return r.uniform?'Scale evenly':('Scale '+bimGizAxis(r.axis).lab);
     if(k==='uniform')return 'Scale evenly';
     if(k==='axis')return 'Move '+bimGizAxis(r.axis).lab;
-    if(k==='plane'&&r.labA)return 'Move '+r.labA+', '+r.labB;
+    if(k==='plane'&&r.labA&&!r.body)return 'Move '+r.labA+', '+r.labB;
     if(k==='plane'&&r.plane&&r.plane.a)return 'Move '+bimGizAxis(r.plane.a).lab+', '+bimGizAxis(r.plane.b).lab;
+    if(kind==='lenb')return 'Move';   /* __acad3dV376 */
     if(kind==='len3')return 'Move X, Y, Z';
     if(kind==='len2')return 'Move X, Y';
     return 'Move';
@@ -915,7 +936,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!h)return '';
     var k=h.kind,kind=bimGizmoValueKind(h),what,mods;
     var ask=kind==='deg'?'an angle':(kind==='factor'?'a factor':(bimGizmoValueCount(kind)>1?'the distances':'a distance'));
-    if(h.rot||k==='tilt'){what='drag to turn';mods='F8 turns in 15-degree steps, Shift is fine';}
+    if(h.knob){what='drag to turn by 5 degrees';mods='Shift turns freely';}   /* __acad3dV376 */
+    else if(h.rot||k==='tilt'){what='drag to turn';mods='F8 turns in 15-degree steps, Shift is fine';}
     else if(k==='scale'){what='drag to stretch';mods='Shift scales evenly';}
     else if(k==='uniform'){what='drag to scale evenly';mods='';}
     else if(k==='centre'){what=A3D.flat?'drag to move in the plan':'drag to move across the screen';
@@ -1090,7 +1112,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var v=[drag.dir[0]*dist,drag.dir[1]*dist,drag.dir[2]*dist];
     /* __acad3dV112: a real point beats the grid -- the grid is where nothing else is */
     var sn=bimGizmoSnapVec(v,[drag.dir]);
-    drag.snapAt=sn?sn.at:null;
+    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
     if(sn){
       v=sn.v;
       dist=v[0]*drag.dir[0]+v[1]*drag.dir[1]+v[2]*drag.dir[2];
@@ -1100,6 +1122,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     bimGizmoSetPos(v);
   }
   function bimGizmoApplyPlane(xy){
+    if(drag.off)xy=[xy[0]+drag.off[0],xy[1]+drag.off[1]];   /* __acad3dV376 */
     var P=bimRayPlane(xy[0],xy[1],drag.O,drag.n,0.05);
     if(!P)return;                        // grazing for this frame: hold the last good position
     var dv=[P[0]-drag.P0[0],P[1]-drag.P0[1],P[2]-drag.P0[2]],v;
@@ -1117,7 +1140,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     /* __acad3dV112: within the plane, a source point may land on a target point */
     var sn=bimGizmoSnapVec(v,[drag.a,drag.b]);
-    drag.snapAt=sn?sn.at:null;
+    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
     if(sn){
       v=sn.v;
       drag.da=bimV3Dot(v,drag.a);drag.db=bimV3Dot(v,drag.b);
@@ -1241,8 +1264,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   function bimOpenGizmoMenu(cx,cy){
     bimCloseGizmoMenu();
     var host=el.root||document.body;
-    var asked=A3D.gizAlign||'world',i,h='<div class="a3d-gizmenu-hd">Gizmo</div>';
-    for(i=0;i<A3D_GIZ_ALIGN.length;i++)
+    var asked=A3D.gizAlign||'world',i,few=bimPtSimple(),h='<div class="a3d-gizmenu-hd">Handles</div>'+   /* __acad3dV376: the two sets; what follows is the full one's */
+      '<button type="button" data-a3dgiz="simple"'+(few?' class="on"':'')+'>Simple handles</button><button type="button" data-a3dgiz="full"'+(few?'':' class="on"')+'>All handles</button>'+(few?'':'<div class="a3d-gizmenu-sep"></div>');
+    for(i=0;!few&&i<A3D_GIZ_ALIGN.length;i++)
       h+='<button type="button" data-a3dgiz="'+A3D_GIZ_ALIGN[i][0]+'"'+
          (A3D_GIZ_ALIGN[i][0]===asked?' class="on"':'')+'>'+A3D_GIZ_ALIGN[i][1]+'</button>';
     if(A3D.gizPivot)h+='<button type="button" data-a3dgiz="pivot">Reset Pivot</button>';   /* __acad3dV112 */
@@ -1271,6 +1295,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
   function bimGizmoMenuAct(act){
     bimCloseGizmoMenu();
+    if(act==='simple'||act==='full'){bimPtSetHandles(act);return;}   /* __acad3dV376 */
     if(act==='world'||act==='local'||act==='view'){
       A3D.gizAlign=act;
       A3D.gizHidden=false;

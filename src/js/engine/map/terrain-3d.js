@@ -52,6 +52,7 @@ import { BIM_PAINT_BUDGET, bimPaintPieces } from '../render/painter-split.js';
 import { bimTilCredit } from './tiles3d-layer.js';
 import { bimWtrNote } from '../render/water-layer.js';
 import { drawCube } from '../render/viewcube.js';
+import { bimPtDraw } from '../gizmo/pointer-answers.js';
 import { A3D_ORIGIN_AXES } from '../gizmo/transform-gizmo.js';
 import { drawNotes } from '../annotation/annotation-overlay.js';
 import { drawZoomWindow } from '../ui/zoom-window-save-image.js';
@@ -564,6 +565,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       bimDrawGrips(ctx,V,W,H);
       bimDrawGizmo(ctx,V,W,H);   // __acad3dV76: after grips, so an arm never hides a grip
       bimDrawFaceMode(ctx,V,W,H,faceNow);
+      bimPtDraw(ctx,V,W,H);   /* __acad3dV376: the light under the pointer, the side lengths */
       drawNorthArrow(ctx,V,W,H);   /* __acad3dV103 */
       drawMarqueeRect(ctx);
       drawZoomWindow(ctx);          // __acad3dV83

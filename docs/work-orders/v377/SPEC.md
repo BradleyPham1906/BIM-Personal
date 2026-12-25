@@ -1,7 +1,7 @@
 # V377 design: the clean screen
 
 Research: `docs/research/research-giraffe-snaptrude.md` (4.3, 4.8, rank 5). The owner, 2026-12-25: "do what's best to, but do not remove any
-functions that we have. The goal is to make it clean." **State: a design, waiting for the owner's approval.** A clickable sketch of it is linked from the
+functions that we have. The goal is to make it clean." **State: approved 2026-12-25, all as recommended.** A clickable sketch of it is linked from the
 Notion page. It changes V349c (the ribbon as the main screen): the ribbon stays, and is no longer what opens first.
 
 ## 1. What a person sees
@@ -52,7 +52,7 @@ passes, and the path from an address to a report takes no more presses than e01 
 | | Question | Recommended |
 |---|---|---|
 | D1 | The clean screen first, for everyone? | Yes, with All tools pinned for those who want today's |
-| D2 | Before or after V375? | After V376, before V375: the screen is met first |
+| D2 | When? | After V376. V375 was finished first |
 
 ## 6. Not in this phase
 

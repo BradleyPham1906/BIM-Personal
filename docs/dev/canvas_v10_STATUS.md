@@ -17864,3 +17864,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
   edge's cross product before summing, so the V371 lot keeps all 96 homes at six storeys and 112 at seven.
 - The path and Pro forma share prices and live yield. Financial rows stay off the printed options comparison.
 - See the checks in `docs/work-orders/v375/TASKS.md`.
+
+## Phase 376 (V376) - Safe dragging, and answers at the pointer (2026-12-25)
+
+- From the comparison with Giraffe and Snaptrude (`docs/research/research-giraffe-snaptrude.md`). A selection has one handle, a knob under its lowest corner that turns it by
+  5 degrees; the arrows, rings and boxes are `A3D.gizSet='full'`, kept in the browser (`acad3dGizSet`), from the menu or `GIZMO`.
+- `gizmo/pointer-answers.js` paints after the handles: the outline of the object under the pointer, the lengths of the sides facing the viewer, the floor area.
+- `bimObjectVisibleOnLevel` is now "on the screen"; `bimOnLevel` is the level alone, for a study and a printed plan's extent. `A3D_HID` is what the menu hid, for the visit.
+- A touch box-select arrives as a Ctrl press: `bimTouchFakeEvent` marks it `touch`, so it never copies.
+- The menu is a child of the body, over the phone's bars.
+- Numbers and what was not run: `docs/work-orders/v376/TASKS.md`.

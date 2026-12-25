@@ -40,13 +40,20 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
 
 ## Modify
 
-- **Moving and copying:** drag a selection, or use the gizmo, to move it; `COPY`, `ROTATE`, `SCALE`,
-  `MIRROR`, `ALIGN`.
+- **Moving:** drag a selected object to slide it. Type a distance and press Enter while you drag to move it that far, or type `X,Y`.
+  Hold **Alt** to lift it, **Ctrl** (Cmd on a Mac) to drag a copy.
+- **Turning:** drag the round knob beside it. It turns by 5 degrees; hold **Shift** to turn freely, or type the angle.
+- **What can be done to it:** right-click it, or hold a finger on it once it is selected: copy, turn, a storey more or less, its use, push a face,
+  hide, lock, properties, delete. Shift+F10 opens the same menu. Right-click the ground for **Draw a mass**, **Show all** and **Zoom to fit**.
+- **Hide** takes an object off the screen for this visit. It is still counted, printed and exported. **Show all** brings it back.
+- **Side lengths:** a selected mass shows the length of its sides and its floor area. **View > Side Lengths** turns them off.
+- **Commands:** `COPY`, `ROTATE`, `SCALE`, `MIRROR`, `ALIGN`.
 - **Arrays:** `ARRAYRECT`, `ARRAYPOLAR`.
 - **Editing lines:** `OFFSET`, `TRIM`, `EXTEND`, `BREAK`. For walls, `LENGTHEN` changes a length at one end and `BREAKATPOINT` splits a wall at a point.
 - **Corners:** `FILLET`, `CHAMFER`.
 - **Deleting:** `ERASE`.
-- **The gizmo** (`GIZMO`): moves, rotates and scales a selection in place.
+- **All handles** (right-click an object, or `GIZMO`): arrows, rings and boxes that move, rotate, tilt and scale a selection in place. The app
+  remembers which set you use.
 - **Faces:** `PRESSPULL`, or drag a face, to push or pull it.
 
 `SELECTALL` selects everything. A window drag selects what is inside it, and a crossing drag (right

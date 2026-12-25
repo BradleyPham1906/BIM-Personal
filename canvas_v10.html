@@ -1545,6 +1545,18 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 #a3d-gizmenu button:hover{background:#2b3138}
 #a3d-gizmenu button.on{border-left-color:#4ea1ff;color:#fff;font-weight:600}
 #a3d-gizmenu .a3d-gizmenu-sep{height:1px;background:#3a4048;margin:4px 2px}
+/* __acad3dV376: the menu a right click opens */
+#a3d-objmenu{position:fixed;z-index:99990;min-width:212px;max-width:min(320px,calc(100vw - 8px));max-height:calc(100vh - 8px);overflow:auto;background:#22262b;border:1px solid #3a4048;border-radius:8px;padding:5px;box-shadow:0 10px 28px rgba(0,0,0,.45);font:13px "Segoe UI",Inter,system-ui,sans-serif;color:#dfe4ea}
+#a3d-objmenu .a3d-om-hd{padding:4px 10px 6px;font-size:12px;font-weight:600;color:#a9b2bd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#a3d-objmenu button{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;text-align:left;background:none;border:0;color:#eef1f4;padding:5px 10px;border-radius:5px;cursor:pointer;font:inherit}
+#a3d-objmenu button span{flex:1 1 auto}
+#a3d-objmenu button i{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+#a3d-objmenu button small{color:#a9b2bd;font-size:11px}
+#a3d-objmenu button:hover,#a3d-objmenu button:focus{background:#2f363e;outline:none}
+#a3d-objmenu button:focus-visible{outline:2px solid #4ea1ff;outline-offset:-2px}
+#a3d-objmenu button[aria-disabled="true"]{color:#8b949e;cursor:default;background:none}
+#a3d-objmenu .a3d-om-sep{height:1px;background:#3a4048;margin:4px 2px}
+@media (pointer:coarse){#a3d-objmenu button{min-height:44px}}
 #a3d-valbox{position:fixed;z-index:10070;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:300px;background:#22262b;border:1px solid #4ea1ff;border-radius:6px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.45);font:12px "Segoe UI",Inter,system-ui,sans-serif;color:#dfe4ea}
 #a3d-valbox label{font-weight:600;white-space:nowrap}
 #a3d-valbox input{width:104px;background:#15181c;border:1px solid #3a4048;border-radius:4px;color:#fff;padding:3px 6px;font:inherit}
@@ -7570,6 +7582,7 @@ function bimInv6(A) {
     /* __acad3dV123: the handle under the cursor, and what it does -- set by onHover, cleared the
        moment the cursor leaves it */
     if(A3D.gizHover&&A3D.gizHoverHint&&!drag&&A3D.gizmo)return A3D.gizHoverHint;
+    var litSay=bimPtSay();if(litSay)return litSay;   /* __acad3dV376: what a press here would take */
     n=(A3D.selSet&&A3D.selSet.length)||0;
     if(n>1)return n+' objects selected';
     if(A3D.sel){
@@ -7578,11 +7591,11 @@ function bimInv6(A) {
          header already uses ("Walls : Generic - 300mm"). o.t is the internal primitive kind
          ('solid'), which is true but tells the user nothing about what they selected. */
       if(o)return o.name+'  \u00b7  '+bimObjTypeLabel(o)+
-        (bimFaceObjKind(o)?'  \u00b7  drag to move it, double-click a face to push or pull':'');   /* __acad3dV123 */
+        (bimFaceObjKind(o)?'  \u00b7  drag to slide it, right-click for what it can do, double-click a face to push or pull':'');   /* __acad3dV123 */
     }
     var sgH=bimSelectedGrid();   /* __acad3dV98 */
     if(sgH)return 'Grid '+sgH.name+'  \u00b7  Grids : Grid';
-    return 'Ready';
+    return 'Ready'+(A3D_HID.n?'  \u00b7  '+A3D_HID.n+' hidden: right-click the ground, Show all':'');   /* __acad3dV376 */
   }
   function bimSyncStatusHint(){
     if(!el.sthint)return;
@@ -7676,7 +7689,7 @@ function bimInv6(A) {
     /* Grid datums span every level, so their nodes are snap targets at any elevation. */
     try{
       var gp=bimGridSnapPoints();
-      for(i=0;i<gp.length;i++)pts.push(gp[i]);
+      for(i=0;i<gp.length;i++)pts.push([gp[i][0],gp[i][1],'int']);   /* __acad3dV376: the third is what it is, for a drag's read-out */
     }catch(eG){console.warn('[BIM] Grid snap candidates unavailable',eG);}
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
@@ -7688,14 +7701,14 @@ function bimInv6(A) {
          wrong place, which is worse than no snap at all. */
       var q=bimObjOffset(o);
       if(o.t==='sketch'&&Math.abs((o.y||0)+q[1]-y0)<0.05){
-        for(j=0;j<o.pts.length;j++)pts.push([o.pts[j][0]+q[0],o.pts[j][1]+q[2]]);
+        for(j=0;j<o.pts.length;j++)pts.push([o.pts[j][0]+q[0],o.pts[j][1]+q[2],o.pts.length===1?'node':'end']);
       }else if(o.t==='solid'&&o.bim&&o.bim.centerline&&Math.abs((o.bim.baseY||0)+q[1]-y0)<0.05){
         for(j=0;j<o.bim.centerline.length;j++)
-          pts.push([o.bim.centerline[j][0]+q[0],o.bim.centerline[j][1]+q[2]]);
+          pts.push([o.bim.centerline[j][0]+q[0],o.bim.centerline[j][1]+q[2],'end']);
       }else if(bimIsCline(o)&&Math.abs((o.y||0)+q[1]-y0)<0.05){
         /* __acad3dV94: the root. It is the one point on an infinite line that means anything,
            and it is the one a drafter comes back to. */
-        pts.push([o.p[0]+q[0],o.p[1]+q[2]]);
+        pts.push([o.p[0]+q[0],o.p[1]+q[2],'node']);
       }
     }
     /* __acad3dV94: and where the construction lines CROSS things, which is the whole reason to
@@ -7717,7 +7730,7 @@ function bimInv6(A) {
           if(!src)continue;
           var moved=src.pts.map(function(p){return [p[0]+tq[0],p[1]+tq[2]];});
           hits=bimClineCrossings(C.p,C.dir,C.ray,moved,src.bulges,src.closed);
-          for(hk=0;hk<hits.length;hk++)pts.push(hits[hk]);
+          for(hk=0;hk<hits.length;hk++)pts.push([hits[hk][0],hits[hk][1],'int']);
         }
         /* Two construction lines crossing is the classic setup-out point. */
         for(cj=ci+1;cj<cl.length;cj++){
@@ -7725,7 +7738,7 @@ function bimInv6(A) {
           var seg=bimClipInfinite(D.p,D.dir,false,bimDrawingExtent2D());
           if(!seg)continue;
           var x2=bimClineSegIntersect(C.p,C.dir,C.ray,seg[0],seg[1]);
-          if(x2&&(!D.ray||bimClinePointAhead(D,x2)))pts.push(x2);
+          if(x2&&(!D.ray||bimClinePointAhead(D,x2)))pts.push([x2[0],x2[1],'int']);
         }
       }
     }catch(eX){console.warn('[BIM] Construction-line snap candidates unavailable',eX);}
@@ -8685,6 +8698,7 @@ function bimInv6(A) {
         bimSyncStatusHint();
         paint();
       }
+      bimPtHover(hxy);   /* __acad3dV376 */
     }
     if(!drag&&A3D.face){   /* __acad3dV123: the held face, lit under the cursor */
       var fxy=cvXY(ev),fh=!!bimFaceHitAt(fxy[0],fxy[1]);
@@ -23804,7 +23818,11 @@ function bimOpnToWall(rect, len, height) {
     if(t.pinned===false&&o.locked)return false;
     return true;
   }
-  function bimSelOk(o){return bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
+  /* __acad3dV376: what the menu's Hide took off the screen: for this visit, on screen alone. Its floor area still counts, and a sheet,
+     a print and an export have it: it is a way of looking, not a layer switched off. */
+  var A3D_HID={ids:{},n:0};
+  function bimHidden(o){return A3D_HID.n>0&&!A3D.sheetCapture&&!A3D_PLOT.on&&!!(o&&A3D_HID.ids[o.id]);}
+  function bimSelOk(o){return !bimHidden(o)&&bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
   function bimLayerPickable(o){
     var s=bimObjLayerState(o);
     return s.on&&!s.frozen&&!s.locked&&bimSelOk(o);
@@ -44584,7 +44602,7 @@ function bimMbUpdateBtn(){
       var r=R.r,lo=r.min,hi=r.max,polys=[],i,j,q,o,m,wv,f,pts,w,c,n,z,vals,val,eye=V.eye,flat=!!A3D.flat,nf=0,S=r.cut?bimDsSolids():A3D.objs,own=r.cut?bimDsOwn(bimDsTargets(null)):[],ct;
       for(i=0;i<S.length;i++){
         o=S[i];m=(o.t==='solid')?meshOf(o):null;
-        if(!m||!m.f||!m.v||!bimLayerShown(o)||!bimObjectVisibleOnLevel(o))continue;
+        if(!m||!m.f||!m.v||!bimLayerShown(o)||!bimOnLevel(o))continue;
         wv=m.v.map(function(p){return [p[0]+o.pos[0],p[1]+o.pos[1],p[2]+o.pos[2]];});
         vals=r.faces[o.id]||null;
         if(vals&&r.cut){   /* __acad3dV366: the cells it studied, cut the same way; a solid changed since is grey */
@@ -62888,6 +62906,7 @@ function bimStuTick(){
       bimDrawGrips(ctx,V,W,H);
       bimDrawGizmo(ctx,V,W,H);   // __acad3dV76: after grips, so an arm never hides a grip
       bimDrawFaceMode(ctx,V,W,H,faceNow);
+      bimPtDraw(ctx,V,W,H);   /* __acad3dV376: the light under the pointer, the side lengths */
       drawNorthArrow(ctx,V,W,H);   /* __acad3dV103 */
       drawMarqueeRect(ctx);
       drawZoomWindow(ctx);          // __acad3dV83
@@ -64798,6 +64817,296 @@ function bimWalkKeys(h, j) {
     }
     return false;
   }
+/* simple-handles.js -- V376 A (docs/work-orders/v376/SPEC.md): the simple set of handles. One knob, clear of the building, turns it;
+   everything else about the building is the building's, so a drag on it only slides it. Pure. The full set is V110's, unchanged. */
+var BIM_SH={gap:34,r:9,pick:15,least:24,step:5};
+/* what this browser keeps: 'full' or, for anything else, 'simple' */
+function bimShRead(s){return s==='full'?'full':'simple';}
+/* where the knob goes: P the selection's corners on screen, B {x0,y0,x1,y1} where a handle can be pressed. Under the lowest corner;
+   where that is off the drawing, over the highest, then to the right, then to the left. {x,y,ax,ay}, the last two the corner it
+   hangs from, or null: a selection under BIM_SH.least across, or one that fills the drawing. */
+function bimShKnob(P,B){
+  var x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,Q,T,i;
+  Q=(P||[]).filter(function(p){return isFinite(p[0])&&isFinite(p[1]);});
+  if(!Q.length)return null;
+  Q.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  if(Math.max(x1-x0,y1-y0)<BIM_SH.least)return null;
+  /* the middle of the corners that share an extreme: under a level side, not under its end */
+  function mid(k,v){
+    var a=Infinity,b=-Infinity;
+    Q.forEach(function(p){if(Math.abs(p[k]-v)<1){a=Math.min(a,p[1-k]);b=Math.max(b,p[1-k]);}});
+    return (a+b)/2;
+  }
+  T=[[mid(1,y1),y1,0,1],[mid(1,y0),y0,0,-1],[x1,mid(0,x1),1,0],[x0,mid(0,x0),-1,0]];
+  for(i=0;i<T.length;i++){
+    var x=T[i][0]+T[i][2]*BIM_SH.gap,y=T[i][1]+T[i][3]*BIM_SH.gap,r=BIM_SH.r+2;
+    if(x-r>=B.x0&&x+r<=B.x1&&y-r>=B.y0&&y+r<=B.y1)return {x:x,y:y,ax:T[i][0],ay:T[i][1]};
+  }
+  return null;
+}
+function bimShHit(k,x,y){return !!k&&Math.sqrt((x-k.x)*(x-k.x)+(y-k.y)*(y-k.y))<=BIM_SH.pick;}
+/* the angle the knob turns by: to the step, or as it is with Shift */
+function bimShAngle(rad,free){
+  var s=BIM_SH.step*Math.PI/180;
+  return free?rad:Math.round(rad/s)*s;
+}
+/* one number typed while a building is dragged: that far, the way the drag is going. [x,y], or null before there is a way */
+function bimShAlong(da,db,n){
+  var L=Math.sqrt(da*da+db*db);
+  return L>1e-6?[da/L*Math.abs(n),db/L*Math.abs(n)]:null;
+}
+/* side-labels.js -- V376 B2 (docs/work-orders/v376/SPEC.md): which sides of a building have their length written, and where. Pure. */
+var BIM_SD={least:48,most:12,off:14,arc:25};
+/* a ring's sides, the points along a straight one joined: [{a,b,len,arc}]. A piece of a curve (its neighbour as long as it is, a
+   small turn between them) is marked: a curve has no one length. */
+function bimSdSides(ring){
+  var P=[],n=ring.length,i,S;
+  function turn(a,b,c){
+    var ux=b[0]-a[0],uy=b[1]-a[1],vx=c[0]-b[0],vy=c[1]-b[1];
+    return Math.abs(Math.atan2(ux*vy-uy*vx,ux*vx+uy*vy))*180/Math.PI;
+  }
+  ring=ring.filter(function(p,k){var q=ring[(k+n-1)%n];return Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1])>1e-6;});
+  n=ring.length;
+  for(i=0;i<n;i++)if(turn(ring[(i+n-1)%n],ring[i],ring[(i+1)%n])>0.5)P.push(ring[i]);
+  n=P.length;
+  if(n<3)return [];
+  S=P.map(function(p,k){var q=P[(k+1)%n];return {a:p,b:q,len:Math.sqrt((q[0]-p[0])*(q[0]-p[0])+(q[1]-p[1])*(q[1]-p[1])),arc:false};});
+  for(i=0;i<n;i++){
+    var s=S[i],t=S[(i+1)%n];
+    if(turn(s.a,s.b,t.b)<=BIM_SD.arc&&Math.abs(s.len-t.len)<=0.05*Math.max(s.len,t.len))s.arc=t.arc=true;
+  }
+  return S;
+}
+/* the way out of a side: the ring may run either way */
+function bimSdOut(ring){
+  var A=0,i,n=ring.length;
+  for(i=0;i<n;i++){var p=ring[i],q=ring[(i+1)%n];A+=p[0]*q[1]-q[0]*p[1];}
+  return A>=0?1:-1;
+}
+/* the labels: to(p) a plan point on screen, eye(p) the way from it to the viewer [x,y,z]; the longest first, at most BIM_SD.most:
+   [{len,x,y}], x and y the label's middle, clear of the side */
+function bimSdLabels(ring,to,eye){
+  var o=bimSdOut(ring),out=[];
+  bimSdSides(ring).forEach(function(s){
+    var m=[(s.a[0]+s.b[0])/2,(s.a[1]+s.b[1])/2],n=[(s.b[1]-s.a[1])/s.len*o,-(s.b[0]-s.a[0])/s.len*o],e,h,a,b,c,d,ux,uy,L;
+    if(s.arc)return;
+    e=eye(m);h=Math.sqrt(e[0]*e[0]+e[2]*e[2]);
+    /* looking straight down every side is seen; else those turned to the viewer */
+    if(h>0.12*Math.abs(e[1])&&(e[0]*n[0]+e[2]*n[1])/h<0.02)return;
+    a=to(s.a);b=to(s.b);
+    ux=b[0]-a[0];uy=b[1]-a[1];L=Math.sqrt(ux*ux+uy*uy);
+    if(!(L>=BIM_SD.least)||!isFinite(L))return;
+    c=to(m);d=to([m[0]+n[0]*s.len*0.02,m[1]+n[1]*s.len*0.02]);
+    ux/=L;uy/=L;
+    if((d[0]-c[0])*uy-(d[1]-c[1])*ux<0){ux=-ux;uy=-uy;}
+    out.push({len:s.len,px:L,x:(a[0]+b[0])/2+uy*BIM_SD.off,y:(a[1]+b[1])/2-ux*BIM_SD.off});
+  });
+  return out.sort(function(p,q){return q.px-p.px;}).slice(0,BIM_SD.most);
+}
+/* do two boxes [x,y,w,h] meet */
+function bimSdMeet(p,q){return p[0]<q[0]+q[2]&&q[0]<p[0]+p[2]&&p[1]<q[1]+q[3]&&q[1]<p[1]+p[3];}
+/* pointer-answers.js -- V376 (docs/work-orders/v376/SPEC.md): what the drawing answers at the pointer. The simple set's knob, drawn;
+   the light on what a press would take; the side lengths and the floor area of the selected building. The menu is
+   editing/object-menu-run.js. */
+var A3D_PT={lit:null,wait:false,xy:null,busy:0,sil:{},meas:null,said:{}};
+var BIM_PT_SET_KEY='acad3dGizSet',BIM_PT_LEN_KEY='acad3dSideLengths';
+function bimPtKept(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function bimPtKeep(k,v){try{localStorage.setItem(k,v);}catch(e){console.warn('[BIM] The choice could not be kept in this browser',e);}}
+/* ---- A: the simple set ---- */
+function bimPtSimple(){
+  if(!A3D.gizSet)A3D.gizSet=bimShRead(bimPtKept(BIM_PT_SET_KEY));
+  return A3D.gizSet!=='full';
+}
+function bimPtSetHandles(v){
+  A3D.gizSet=bimShRead(v);
+  bimPtKeep(BIM_PT_SET_KEY,A3D.gizSet);
+  A3D.gizHidden=false;A3D.gizHover=null;A3D.gizHoverName=null;A3D.gizHoverHint=null;
+  if(A3D.gizSet!=='full'){A3D.gizPivot=null;A3D.gizAlign='world';}   /* a pivot or a frame nobody can see would turn it about the wrong point */
+  bimSyncStatusHint();paint();
+  a3dToast(A3D.gizSet==='full'?'All handles: arrows move, rings turn and tilt, boxes stretch':'Simple handles: drag to slide it, the knob turns it, Alt and drag lifts it');
+}
+/* the knob for the gizmo g of this paint: g.knob, null when it cannot turn in this view */
+function bimPtKnob(g,V,W,H){
+  var P=[],q=bimSafeViewRect(),B={x0:0,y0:0,x1:W,y1:H};
+  if(q&&q.w>120&&q.h>120)B={x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h};
+  g.ids.forEach(function(id){var o=objById(id);if(o)P=P.concat(bimObjScreenPoints(o,V,W,H));});
+  return g.ring?bimShKnob(P,B):null;
+}
+function bimPtDrawKnob(ctx,g,hot){
+  var k=g.knob,turning=!!(drag&&drag.rot),x,y,ax,ay,r=BIM_SH.r;
+  if(turning){x=drag.x;y=drag.y;ax=g.ox;ay=g.oy;}
+  else if(!k||(drag&&drag.moved&&(drag.giz||drag.pp)))return;
+  else{x=k.x;y=k.y;ax=k.ax;ay=k.ay;}
+  ctx.setLineDash(turning?[5,4]:[]);
+  ctx.strokeStyle='rgba(13,17,23,0.7)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();
+  ctx.strokeStyle=hot||turning?'#ffd479':'#4ea1ff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(x,y);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=hot||turning?'#ffd479':'#ffffff';ctx.strokeStyle='#0d1117';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  /* the turn, as an arrow round */
+  ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x,y,4.4,-2.4,1.5);ctx.stroke();
+  ctx.fillStyle='#0d1117';ctx.beginPath();ctx.moveTo(x-3.4,y+4.6);ctx.lineTo(x+1,y+1.8);ctx.lineTo(x+1.2,y+7);ctx.closePath();ctx.fill();
+}
+/* ---- B1: the light ---- */
+function bimPtLit(){return A3D_PT.lit&&!drag&&!A3D.sk&&!A3D.face?objById(A3D_PT.lit):null;}
+function bimPtSetLit(id){
+  if(id===A3D_PT.lit)return;
+  A3D_PT.lit=id;
+  bimSyncStatusHint();paint();
+}
+/* the pointer moved, with no button down: looked at once a frame, and less often where one look is slow */
+function bimPtHover(xy){
+  var P=A3D_PT;
+  P.xy=xy;
+  if(P.wait)return;
+  P.wait=true;
+  requestAnimationFrame(function(){
+    var t=performance.now(),o=null;
+    P.wait=false;
+    if(!P.xy)return;
+    if(drag||A3D.sk||A3D.face||A3D.facePick||A3D.conPick||A3D.gizHover||bimSheetOnScreen()){bimPtSetLit(null);return;}
+    if(t<P.busy){bimPtHover(P.xy);return;}
+    try{o=pick(P.xy[0],P.xy[1]);}catch(e){console.warn('[BIM] What is under the pointer could not be read',e);}
+    P.busy=performance.now();
+    P.busy+=(P.busy-t)*4;
+    bimPtSetLit(o?o.id:null);
+  });
+}
+function bimPtLeave(){A3D_PT.xy=null;bimPtSetLit(null);}
+/* its edges, each with the faces on it: read once for a mesh. Corners are matched by place: an import may repeat them */
+function bimPtEdges(o,m){
+  var c=A3D_PT.sil[o.id],E={},at={},ix,k;
+  if(c&&c.m===m&&c.n===m.v.length)return c.E;
+  ix=m.v.map(function(p,i){var q=Math.round(p[0]*1000)+','+Math.round(p[1]*1000)+','+Math.round(p[2]*1000);if(at[q]===undefined)at[q]=i;return at[q];});
+  m.f.forEach(function(f,i){f.forEach(function(v,j){
+    var a=ix[v],b=ix[f[(j+1)%f.length]],q=a<b?a+'_'+b:b+'_'+a;
+    if(a!==b)(E[q]=E[q]||{a:a,b:b,f:[]}).f.push(i);
+  });});
+  c=[];for(k in E)c.push(E[k]);
+  A3D_PT.sil={};A3D_PT.sil[o.id]={m:m,n:m.v.length,E:c};   /* one kept: the one lit */
+  return c;
+}
+/* the outline: where a face turned to the viewer meets one turned away, or no other */
+function bimPtOutline(ctx,o,V,W,H){
+  var m=meshOf(o),P=bimObjScreenPoints(o,V,W,H),front,n=0;
+  ctx.beginPath();
+  if(!m||!m.f){
+    if(P.length<2)return false;
+    P.forEach(function(p,i){if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);});
+    if(o.closed!==false)ctx.closePath();
+    return true;
+  }
+  if(m.f.length>6000){   /* too many to read at a pointer's pace: its box */
+    var x=P.map(function(p){return p[0];}),y=P.map(function(p){return p[1];}),a=Infinity,b=-Infinity,c=Infinity,d=-Infinity;
+    x.forEach(function(q,i){a=Math.min(a,q);b=Math.max(b,q);c=Math.min(c,y[i]);d=Math.max(d,y[i]);});
+    ctx.rect(a,c,b-a,d-c);
+    return isFinite(a+b+c+d);
+  }
+  front=m.f.map(function(f){
+    var A=0,i,p,q;
+    for(i=0;i<f.length;i++){p=P[f[i]];q=P[f[(i+1)%f.length]];A+=p[0]*q[1]-q[0]*p[1];}
+    return A>0;
+  });
+  bimPtEdges(o,m).forEach(function(e){
+    var i,a,b;
+    if(e.f.length>1){for(i=1;i<e.f.length&&front[e.f[i]]===front[e.f[0]];i++);if(i===e.f.length)return;}
+    a=P[e.a];b=P[e.b];
+    if(!isFinite(a[0]+a[1]+b[0]+b[1]))return;
+    ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);n++;
+  });
+  return n>0;
+}
+function bimPtDrawLit(ctx,V,W,H){
+  var o=bimPtLit();
+  if(!o||A3D.sel===o.id||(A3D.selSet||[]).indexOf(o.id)>=0)return;
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  if(bimPtOutline(ctx,o,V,W,H)){
+    ctx.strokeStyle='rgba(13,17,23,0.55)';ctx.lineWidth=5;ctx.stroke();
+    ctx.strokeStyle='#ffd479';ctx.lineWidth=2.4;ctx.stroke();
+  }
+  ctx.restore();
+}
+/* the status bar's words for it, or '' */
+function bimPtSay(){
+  var o=bimPtLit(),M;
+  if(!o)return '';
+  M=bimPtMeasure(o);
+  return o.name+(M?'  \u00b7  '+M.n+(M.n===1?' storey':' storeys'):'  \u00b7  '+bimObjTypeLabel(o))+
+    (A3D.sel===o.id||(A3D.selSet||[]).indexOf(o.id)>=0?'  \u00b7  drag to slide it, right-click for what it can do':'  \u00b7  click to select');
+}
+/* ---- B2: lengths and area ---- */
+function bimPtLengths(){
+  if(A3D.sideLengths===undefined)A3D.sideLengths=bimPtKept(BIM_PT_LEN_KEY)!=='off';
+  return A3D.sideLengths;
+}
+function bimPtLengthsToggle(){
+  A3D.sideLengths=!bimPtLengths();
+  bimPtKeep(BIM_PT_LEN_KEY,A3D.sideLengths?'on':'off');
+  paint();
+  a3dToast(A3D.sideLengths?'Side lengths shown on the selected building':'Side lengths hidden');
+  return true;
+}
+/* a mass measured, once for a shape; null for anything else */
+function bimPtMeasure(o){
+  var m,k,s=0,c=A3D_PT.said[o.id];
+  if(!bimMnIs(o))return null;
+  m=meshOf(o);
+  (m&&m.v||[]).forEach(function(p,i){s+=(p[0]*7+p[1]*13+p[2]*29)*(i%97+1);});
+  k=[m&&m.v.length,s,o.usage,o.made,A3D.types&&JSON.stringify(A3D.types.usage||'')].join('|');
+  if(c&&c.k===k)return c.v;
+  if(Object.keys(A3D_PT.said).length>200)A3D_PT.said={};
+  try{c={k:k,v:bimMnOf(o)};}
+  catch(e){console.warn('[BIM] '+o.name+' could not be measured',e);c={k:k,v:null};}
+  A3D_PT.said[o.id]=c;
+  return c.v;
+}
+/* the labels as they are drawn: [{t, x, y, w, h, area}]; also what a check reads */
+function bimPtLabels(ctx,V,W,H){
+  var ids=(A3D.selSet&&A3D.selSet.length)?A3D.selSet:(A3D.sel?[A3D.sel]:[]),o=ids.length===1?objById(ids[0]):null,M,out=[],L=[],y,top,A;
+  if(!o||A3D.sk||!bimPtLengths()||(drag&&(drag.giz||drag.rot)&&drag.moved)||!bimObjectVisibleOnLevel(o)||!bimLayerShown(o))return out;
+  M=bimPtMeasure(o);
+  if(!M)return out;
+  function put(t,cx,cy,area){
+    var w=ctx.measureText(t).width+12,h=18,b=[cx-w/2,cy-h/2,w,h];
+    if(!isFinite(cx+cy)||b[0]<2||b[1]<2||b[0]+w>W-2||b[1]+h>H-2||out.some(function(q){return bimSdMeet(b,[q.x,q.y,q.w,q.h]);}))return;
+    out.push({t:t,x:b[0],y:b[1],w:w,h:h,area:!!area});
+  }
+  y=M.y0+Math.min(0.01,M.h/4);top=M.y1-Math.min(0.01,M.h/4);
+  function at(e){return function(p){return toScreen([p[0],e,p[1]],V,W,H);};}
+  A=bimMnLoops(o,top).sort(function(p,q){return bimPolyArea(q)-bimPolyArea(p);})[0];
+  if(A&&(A=bimMbSeed(A))){
+    A=at(M.y1)(A);
+    put(bimUnAreaOr(M.gfa,bimLvGroup(bimDispNum(M.gfa,0))+' m\u00b2')+' of floor',A[0],A[1],true);
+  }
+  bimMnLoops(o,y).forEach(function(R){
+    L=L.concat(bimSdLabels(R,at(M.y0),function(p){return A3D.flat?V.d:[V.eye[0]-p[0],V.eye[1]-M.y0,V.eye[2]-p[1]];}));
+  });
+  L.sort(function(a,b){return b.px-a.px;}).slice(0,BIM_SD.most).forEach(function(s){put(bimFmtLen(s.len),s.x,s.y);});
+  return out;
+}
+function bimPtDrawLabels(ctx,V,W,H){
+  ctx.save();
+  ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  A3D_PT.labels=bimPtLabels(ctx,V,W,H);
+  A3D_PT.labels.forEach(function(q){
+    ctx.fillStyle=q.area?'rgba(31,122,224,0.94)':'rgba(255,255,255,0.94)';ctx.strokeStyle='rgba(13,17,23,0.45)';ctx.lineWidth=1;
+    ctx.beginPath();if(ctx.roundRect)ctx.roundRect(q.x,q.y,q.w,q.h,4);else ctx.rect(q.x,q.y,q.w,q.h);ctx.fill();ctx.stroke();
+    ctx.fillStyle=q.area?'#ffffff':'#10151b';ctx.fillText(q.t,q.x+q.w/2,q.y+q.h/2+0.5);
+  });
+  ctx.restore();
+}
+/* after the handles, on the drawing's own canvas; never on a sheet or a print */
+function bimPtDraw(ctx,V,W,H){
+  try{bimPtDrawLit(ctx,V,W,H);bimPtDrawLabels(ctx,V,W,H);}
+  catch(e){if(!A3D_PT.told){A3D_PT.told=true;console.warn('[BIM] The light or the lengths could not be drawn',e);}}
+}
+window.__acad3dV376='simplehandles,knob,light,sidelengths,onenumber,ctrldragcopies,objectmenu,hideandshow';
+window.__a3dPointer=function(){
+  paint();
+  return {set:bimPtSimple()?'simple':'full',knob:A3D.gizmo&&A3D.gizmo.knob?[A3D.gizmo.knob.x,A3D.gizmo.knob.y]:null,lit:A3D_PT.lit,labels:(A3D_PT.labels||[]).map(function(q){return {t:q.t,x:q.x,y:q.y,w:q.w,h:q.h,area:q.area};}),
+    lengths:bimPtLengths(),hidden:A3D_HID.n};
+};
+window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'simple':'full';};
   /* ================= __acad3dV76: the translate gizmo =================
      Attached to the selection, recomputed from live geometry every frame. */
   /* edgeOn: an axis projecting to less than this FRACTION of the best-projecting axis's
@@ -65199,8 +65508,12 @@ function bimWalkKeys(h, j) {
            ids:ids,start:bimGizmoStarts(ids),x0:bd.x,y0:bd.y,snaps:bimGizmoSnapSetup(ids),
            fine:false,gizDist:0,gizVec:[0,0,0],moved:true,body:true};
     }else{
-      var N=[0,1,0];
-      if(!bimRayPlane(bd.x,bd.y,P,N,0.05)){
+      var N=[0,1,0],off=[0,0];
+      if(!bimRayPlane(bd.x,bd.y,P,N,0.2)){   /* __acad3dV376: grabbed near the height of the eye, where a pixel is many metres or none, it slides by the point of its base below the grab */
+        var wb=bimWorldBounds([o.id]),Q=[P[0],wb?wb.mn[1]:P[1],P[2]],qs=toScreen(Q,camVecs(A3D.cam),cvW(),cvH());
+        if(isFinite(qs[0]+qs[1])&&bimRayPlane(qs[0],qs[1],Q,N,0.05)){P=Q;off=[qs[0]-bd.x,qs[1]-bd.y];}
+      }
+      if(!bimRayPlane(bd.x+off[0],bd.y+off[1],P,N,0.05)){
         console.warn('[BIM] Body drag: the view looks along the ground plane.');
         a3dToast('Tilt the view to drag in the plan - you are looking along the ground; Alt+drag lifts');
         return null;
@@ -65208,10 +65521,11 @@ function bimWalkKeys(h, j) {
       rec={giz:true,gk:'plane',plane:'body',a:[1,0,0],b:[0,0,-1],n:N,
            labA:bimGizAxis('x').lab,labB:bimGizAxis('z').lab,snapWorld:false,O:P.slice(),P0:P.slice(),
            snaps:bimGizmoSnapSetup(ids),fine:false,
-           ids:ids,start:bimGizmoStarts(ids),x0:bd.x,y0:bd.y,da:0,db:0,gizVec:[0,0,0],moved:true,body:true};
+           ids:ids,start:bimGizmoStarts(ids),x0:bd.x,y0:bd.y,da:0,db:0,gizVec:[0,0,0],moved:true,body:true,off:off};
     }
     setA3D_MATERIALIZED([]);
     pushUndo();
+    if(bd.copy){rec.copyPending=true;bimGizmoStartMoving(rec);}   /* __acad3dV376: Ctrl on the body copies, as it does on a handle */
     return rec;
   }
   /* A plane square: a parallelogram part-way along two axes. Dropped when either arrow is missing
@@ -66213,6 +66527,7 @@ function bimWalkKeys(h, j) {
     if(now.length!==was.length)return null;
     var gi;
     for(gi=0;gi<now.length;gi++)if(was.indexOf(now[gi])<0)return null;
+    if(bimPtSimple())return bimShHit(g.knob,x,y)?{kind:'ring',rot:true,knob:true,giz:g}:null;   /* __acad3dV376: the simple set's one handle */
     /* __acad3dV110/V111: the order of precedence where handles meet. The centre square sits on the
        origin every arrow starts from; the arrows are what the user reaches for most; the plane
        squares sit between them and the scale boxes sit on the rings. Then the NEAR half of every
@@ -66279,6 +66594,7 @@ function bimWalkKeys(h, j) {
   /* A handle's name as the user reads it -- Revit's axis letters, never the model's keys. */
   function bimGizmoHandleName(h){
     if(!h)return '';
+    if(h.knob)return 'the turn knob';   /* __acad3dV376 */
     if(h.rot)return 'the rotate ring';
     if(h.kind==='centre')return 'the free-move square';
     if(h.kind==='plane')return 'the '+h.plane.lab+' move square';
@@ -66298,7 +66614,7 @@ function bimWalkKeys(h, j) {
     if(dr.rot)return 'ROTATE Z  '+deg(-dr.rotAngle);
     var typed=bimGizmoTyping();                                  /* __acad3dV112 */
     if(typed!==null)return bimGizmoTypeLabel(dr)+'  '+(/^len/.test(bimGizmoValueKind(dr))&&bimUnFeet()?bimUnTyped(typed+'_'):typed+'_'+bimGizmoUnitSuffix(bimGizmoValueKind(dr)));   /* __acad3dV123 */
-    if(dr.snapAt)return bimGizmoPlainReadout(dr)+'   SNAP';      /* __acad3dV112 */
+    if(dr.snapAt)return bimGizmoPlainReadout(dr)+'   '+(BIM_OSNAP_NAMES[dr.snapKind]||'Snap');      /* __acad3dV112; __acad3dV376: what was caught */
     return bimGizmoPlainReadout(dr);
   }
   /* __acad3dV123: the words of the value being typed, from the one function that names what a handle
@@ -66310,6 +66626,8 @@ function bimWalkKeys(h, j) {
     function deg(r){return (Math.round(r*180/Math.PI*10)/10)+'\u00b0';}
     if(dr.rot)return 'ROTATE Z  '+deg(-dr.rotAngle);
     if(dr.gk==='axis')return bimGizAxis(dr.axis).lab+'  '+bimFmtLen(dr.gizDist);
+    if(dr.body&&dr.gk==='plane')   /* __acad3dV376: how far, which one typed number replaces, then along X and Y */
+      return bimFmtLen(Math.sqrt(dr.da*dr.da+dr.db*dr.db))+'   ('+dr.labA+' '+bimFmtLen(dr.da)+'   '+dr.labB+' '+bimFmtLen(dr.db)+')';
     if(dr.gk==='plane'||(dr.gk==='centre'&&!dr.snapWorld))
       return dr.labA+' '+bimFmtLen(dr.da)+'   '+dr.labB+' '+bimFmtLen(dr.db);
     if(dr.gk==='centre'){
@@ -66326,6 +66644,8 @@ function bimWalkKeys(h, j) {
     var g=bimGizmoGeom(V,W,H);
     if(!g)return;
     A3D.gizmo=g;
+    var few=bimPtSimple();
+    g.knob=few?bimPtKnob(g,V,W,H):null;   /* __acad3dV376 */
     var dk=(drag&&drag.giz)?drag.gk:null;
     var rotting=!!(drag&&drag.rot);
     var hov=(!drag)?A3D.gizHover:null;      /* __acad3dV111: highlight what the cursor is over */
@@ -66334,10 +66654,11 @@ function bimWalkKeys(h, j) {
     ctx.lineCap='round';ctx.lineJoin='round';
     /* __acad3dV111: the far half of every ring first and faded, so the rings read as circles in
        space; the near halves go on last, over the handles they pass behind. */
-    for(i=0;i<g.rings.length;i++)bimGizDrawRing(ctx,g.rings[i],false,hov,dk,rotting,gold,warm);
+    if(!few)for(i=0;i<g.rings.length;i++)bimGizDrawRing(ctx,g.rings[i],false,hov,dk,rotting,gold,warm);
     /* the swept angle, as the reference tools show it: a filled sector from where the drag started
        to where it is now, in the ring's own plane, with a witness line at each end */
     if(drag&&(drag.rot||dk==='tilt'))bimGizDrawSweep(ctx,g,V,W,H,gold);
+    if(!few){
     ctx.setLineDash([3,3]);
     ctx.lineWidth=1.2;
     for(i=0;i<g.scales.length;i++){
@@ -66414,6 +66735,7 @@ function bimWalkKeys(h, j) {
       ctx.strokeStyle='#0d1117';ctx.lineWidth=1;
       ctx.strokeRect(sq.x-bs,sq.y-bs,bs*2,bs*2);
     }
+    }
     /* __acad3dV112: where a snap has caught, marked on the point it caught */
     if(drag&&drag.snapAt){
       var sm=toScreen(drag.snapAt,V,W,H);
@@ -66426,6 +66748,8 @@ function bimWalkKeys(h, j) {
         ctx.stroke();
       }
     }
+    if(few)bimPtDrawKnob(ctx,g,hov==='rotate');
+    else{
     var ch=g.centre.h,onc=(dk==='centre')||dk==='pivot'||hov==='centre';
     ctx.fillStyle=onc?gold:'rgba(230,237,243,0.92)';
     ctx.fillRect(g.ox-ch,g.oy-ch,ch*2,ch*2);
@@ -66437,12 +66761,13 @@ function bimWalkKeys(h, j) {
       ctx.lineWidth=1.4;
       ctx.beginPath();ctx.arc(g.ox,g.oy,ch+5,0,Math.PI*2);ctx.stroke();
     }
+    }
     /* Live read-out while dragging. Revit shows the distance as you move; without it a
        constrained drag is still drag-by-eye, which is most of what the constraint was for.
        __acad3dV111: with nothing being dragged the same box names the handle under the cursor,
        which is how a handle nobody has met before gets introduced. */
     var txt=(drag&&(drag.giz||drag.rot))?bimGizmoReadout(drag):(hov?A3D.gizHoverName:null);
-    if(txt)bimGizDrawHud(ctx,g,txt,!drag);
+    if(txt)bimGizDrawHud(ctx,g,txt,!drag,few?(drag?[drag.x,drag.y]:g.knob&&[g.knob.x,g.knob.y]):null);
     ctx.restore();
   }
   /* One ring, one half. The far half is faded and thinner: it is behind the object, and drawing it
@@ -66505,7 +66830,7 @@ function bimWalkKeys(h, j) {
   }
   /* The read-out box, placed clear of the rings rather than beside the origin: at the origin it
      sat squarely on the witness lines during a rotation, covering the reading it accompanies. */
-  function bimGizDrawHud(ctx,g,txt,quiet){
+  function bimGizDrawHud(ctx,g,txt,quiet,at){   /* __acad3dV376: at, beside the pointer or the knob */
     ctx.save();
     ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';
     var tw=ctx.measureText(txt).width;
@@ -66519,6 +66844,7 @@ function bimWalkKeys(h, j) {
       if(g.rings[i].pts[j][0]>maxX)maxX=g.rings[i].pts[j][0];
     }
     var bx=isFinite(maxX)?(maxX-tw-16):(g.ox+14),by=isFinite(minY)?(minY-28):(g.oy-30);
+    if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-tw-20));by=Math.max(4,Math.min(at[1]-34,cvH()-24));}
     ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(bx,by,tw+16,20,4);
     else ctx.rect(bx,by,tw+16,20);
@@ -66589,7 +66915,7 @@ function bimWalkKeys(h, j) {
     }
     for(i=0;i<elevs.length;i++){
       var c=bimSnapCandidates(elevs[i],ids);
-      for(j=0;j<c.length&&tg.length<A3D_GIZ.snapTgt;j++)tg.push([c[j][0],elevs[i],c[j][1]]);
+      for(j=0;j<c.length&&tg.length<A3D_GIZ.snapTgt;j++)tg.push([c[j][0],elevs[i],c[j][1],c[j][2]]);
     }
     return tg.length?{src:src,tgt:tg}:null;
   }
@@ -66620,7 +66946,7 @@ function bimWalkKeys(h, j) {
       var sn2=toScreen(now,V,W,H);
       var pull=Math.sqrt((sl[0]-sn2[0])*(sl[0]-sn2[0])+(sl[1]-sn2[1])*(sl[1]-sn2[1]));
       if(pull>px)continue;                                // the cursor is not near it yet
-      if(pull+res<bestD){bestD=pull+res;best={v:cand,at:land,tgt:t};}
+      if(pull+res<bestD){bestD=pull+res;best={v:cand,at:land,tgt:t,kind:t[3]||'end'};}
     }
     return best;
   }
@@ -66747,7 +67073,7 @@ function bimWalkKeys(h, j) {
     var gs=(A3D_SNAP.grid&&A3D_SNAP.gridSize>0)?A3D_SNAP.gridSize:0;
     if(gs)v=[Math.round(v[0]/gs)*gs,Math.round(v[1]/gs)*gs,Math.round(v[2]/gs)*gs];
     var sn=bimGizmoSnapVec(v,[drag.a,drag.b]);
-    drag.snapAt=sn?sn.at:null;
+    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
     if(sn)v=sn.v;
     A3D.gizPivot=[drag.O[0]+v[0],drag.O[1]+v[1],drag.O[2]+v[2]];
   }
@@ -66854,7 +67180,8 @@ function bimWalkKeys(h, j) {
     return {rot:true,ids:split.ok.slice(),origin:g.origin.slice(),
             center:[g.origin[0],g.origin[2]],
             snap:bimGizmoSnapObjs(split.ok),
-            fine:!!(hit.shift),                            /* __acad3dV112 */
+            fine:!!(hit.shift)&&!hit.knob,                 /* __acad3dV112 */
+            knob:!!hit.knob,free:!!hit.shift,              /* __acad3dV376: by 5 degrees, or freely with Shift */
             a0:a0,rotAngle:0,x0:xy[0],y0:xy[1],moved:false};
   }
   function bimGizmoApplyRotate(xy){
@@ -66872,7 +67199,7 @@ function bimWalkKeys(h, j) {
     if(A3D_SNAP.ortho){
       var step=Math.PI/12;
       d=Math.round(d/step)*step;
-    }
+    }else if(drag.knob)d=bimShAngle(d,drag.free);   /* __acad3dV376 */
     bimGizmoRotateTo(d);
   }
   /* __acad3dV112: the rotation itself, by a TOTAL angle, whether that angle came from the cursor
@@ -66941,11 +67268,11 @@ function bimWalkKeys(h, j) {
     if(r.rot||k==='tilt')return 'deg';
     if(k==='scale'||k==='uniform')return 'factor';
     if(k==='axis')return 'len';
-    if(k==='plane')return 'len2';
+    if(k==='plane')return r.body?'lenb':'len2';   /* __acad3dV376: a building dragged by its body takes one number, or two */
     if(k==='centre')return (r.gk?r.snapWorld:!A3D.flat)?'len3':'len2';
     return null;
   }
-  function bimGizmoValueCount(kind){return kind==='len2'?2:(kind==='len3'?3:1);}
+  function bimGizmoValueCount(kind){return kind==='len2'||kind==='lenb'?2:(kind==='len3'?3:1);}
   function bimGizmoUnitSuffix(kind){
     if(kind==='deg')return '\u00b0';
     if(kind==='factor'||!kind)return '';
@@ -66964,8 +67291,8 @@ function bimWalkKeys(h, j) {
       nums.push(/^len/.test(kind)?bimUnPart(p):parseFloat(p));
     }
     if(kind==='len3'&&nums.length===2)nums.push(0);
-    if(nums.length!==n)
-      return {error:kind==='len2'?'Type two numbers: X,Y':(kind==='len3'?'Type X,Y or X,Y,Z':'Type one number')};
+    if(nums.length!==n&&!(kind==='lenb'&&nums.length===1))
+      return {error:kind==='len2'?'Type two numbers: X,Y':kind==='lenb'?'Type how far, or X,Y':(kind==='len3'?'Type X,Y or X,Y,Z':'Type one number')};
     if(kind==='factor'&&!(nums[0]>0))return {error:'A scale factor has to be greater than zero'};
     return {v:nums};
   }
@@ -66996,6 +67323,10 @@ function bimWalkKeys(h, j) {
     if(kind==='len'){
       bimGizmoAxisTo(keepSign?((rec.gizDist<0)?-1:1)*Math.abs(nums[0]):nums[0]);
       return {gk:'axis',ids:rec.ids,vec:rec.gizVec};
+    }
+    if(kind==='lenb'&&nums.length===1){   /* __acad3dV376: that far, the way the drag is going */
+      nums=bimShAlong(rec.da,rec.db,nums[0]);
+      if(!nums){a3dToast('Drag a little first, to say which way');return null;}
     }
     /* two or three lengths: along the square's own two axes, or the gizmo's X, Y and Z */
     var dirs=(kind==='len3'&&rec.fr)?[rec.fr.x,rec.fr.z,rec.fr.y]:[rec.a,rec.b],v=[0,0,0],i,k;
@@ -67070,8 +67401,9 @@ function bimWalkKeys(h, j) {
     if(k==='scale')return r.uniform?'Scale evenly':('Scale '+bimGizAxis(r.axis).lab);
     if(k==='uniform')return 'Scale evenly';
     if(k==='axis')return 'Move '+bimGizAxis(r.axis).lab;
-    if(k==='plane'&&r.labA)return 'Move '+r.labA+', '+r.labB;
+    if(k==='plane'&&r.labA&&!r.body)return 'Move '+r.labA+', '+r.labB;
     if(k==='plane'&&r.plane&&r.plane.a)return 'Move '+bimGizAxis(r.plane.a).lab+', '+bimGizAxis(r.plane.b).lab;
+    if(kind==='lenb')return 'Move';   /* __acad3dV376 */
     if(kind==='len3')return 'Move X, Y, Z';
     if(kind==='len2')return 'Move X, Y';
     return 'Move';
@@ -67083,7 +67415,8 @@ function bimWalkKeys(h, j) {
     if(!h)return '';
     var k=h.kind,kind=bimGizmoValueKind(h),what,mods;
     var ask=kind==='deg'?'an angle':(kind==='factor'?'a factor':(bimGizmoValueCount(kind)>1?'the distances':'a distance'));
-    if(h.rot||k==='tilt'){what='drag to turn';mods='F8 turns in 15-degree steps, Shift is fine';}
+    if(h.knob){what='drag to turn by 5 degrees';mods='Shift turns freely';}   /* __acad3dV376 */
+    else if(h.rot||k==='tilt'){what='drag to turn';mods='F8 turns in 15-degree steps, Shift is fine';}
     else if(k==='scale'){what='drag to stretch';mods='Shift scales evenly';}
     else if(k==='uniform'){what='drag to scale evenly';mods='';}
     else if(k==='centre'){what=A3D.flat?'drag to move in the plan':'drag to move across the screen';
@@ -67258,7 +67591,7 @@ function bimWalkKeys(h, j) {
     var v=[drag.dir[0]*dist,drag.dir[1]*dist,drag.dir[2]*dist];
     /* __acad3dV112: a real point beats the grid -- the grid is where nothing else is */
     var sn=bimGizmoSnapVec(v,[drag.dir]);
-    drag.snapAt=sn?sn.at:null;
+    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
     if(sn){
       v=sn.v;
       dist=v[0]*drag.dir[0]+v[1]*drag.dir[1]+v[2]*drag.dir[2];
@@ -67268,6 +67601,7 @@ function bimWalkKeys(h, j) {
     bimGizmoSetPos(v);
   }
   function bimGizmoApplyPlane(xy){
+    if(drag.off)xy=[xy[0]+drag.off[0],xy[1]+drag.off[1]];   /* __acad3dV376 */
     var P=bimRayPlane(xy[0],xy[1],drag.O,drag.n,0.05);
     if(!P)return;                        // grazing for this frame: hold the last good position
     var dv=[P[0]-drag.P0[0],P[1]-drag.P0[1],P[2]-drag.P0[2]],v;
@@ -67285,7 +67619,7 @@ function bimWalkKeys(h, j) {
     }
     /* __acad3dV112: within the plane, a source point may land on a target point */
     var sn=bimGizmoSnapVec(v,[drag.a,drag.b]);
-    drag.snapAt=sn?sn.at:null;
+    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
     if(sn){
       v=sn.v;
       drag.da=bimV3Dot(v,drag.a);drag.db=bimV3Dot(v,drag.b);
@@ -67409,8 +67743,9 @@ function bimWalkKeys(h, j) {
   function bimOpenGizmoMenu(cx,cy){
     bimCloseGizmoMenu();
     var host=el.root||document.body;
-    var asked=A3D.gizAlign||'world',i,h='<div class="a3d-gizmenu-hd">Gizmo</div>';
-    for(i=0;i<A3D_GIZ_ALIGN.length;i++)
+    var asked=A3D.gizAlign||'world',i,few=bimPtSimple(),h='<div class="a3d-gizmenu-hd">Handles</div>'+   /* __acad3dV376: the two sets; what follows is the full one's */
+      '<button type="button" data-a3dgiz="simple"'+(few?' class="on"':'')+'>Simple handles</button><button type="button" data-a3dgiz="full"'+(few?'':' class="on"')+'>All handles</button>'+(few?'':'<div class="a3d-gizmenu-sep"></div>');
+    for(i=0;!few&&i<A3D_GIZ_ALIGN.length;i++)
       h+='<button type="button" data-a3dgiz="'+A3D_GIZ_ALIGN[i][0]+'"'+
          (A3D_GIZ_ALIGN[i][0]===asked?' class="on"':'')+'>'+A3D_GIZ_ALIGN[i][1]+'</button>';
     if(A3D.gizPivot)h+='<button type="button" data-a3dgiz="pivot">Reset Pivot</button>';   /* __acad3dV112 */
@@ -67439,6 +67774,7 @@ function bimWalkKeys(h, j) {
   }
   function bimGizmoMenuAct(act){
     bimCloseGizmoMenu();
+    if(act==='simple'||act==='full'){bimPtSetHandles(act);return;}   /* __acad3dV376 */
     if(act==='world'||act==='local'||act==='view'){
       A3D.gizAlign=act;
       A3D.gizHidden=false;
@@ -68619,6 +68955,190 @@ function bimWalkKeys(h, j) {
     }
     return best;
   }
+/* object-menu.js -- V376 B5 (docs/work-orders/v376/SPEC.md): the rows of the menu a right click opens, and why one is off. Pure.
+   F: {n selected, locked how many of them are, mass, straight, storeys, most, face, full, kind} for a selection;
+   {lot, hidden, undo, any} for the ground. A row: {k, t, off (the reason, or ''), sep (a line above it)}. */
+function bimOmRows(F){
+  var R=[],all=F.locked>=F.n,one=F.n===1,pin=all?'It is locked':'';
+  function add(k,t,off,sep){R.push({k:k,t:t,off:off||'',sep:!!sep});}
+  if(!F.n){
+    if(F.lot)add('lot','Use this lot','');
+    add('mass','Draw a mass','',!!F.lot);
+    add('showall','Show all'+(F.hidden?' ('+F.hidden+' hidden)':''),F.hidden?'':'Nothing is hidden');
+    add('fit','Zoom to fit',F.any?'':'Nothing is drawn yet');
+    add('undo','Undo',F.undo?'':'Nothing to undo');
+    return R;
+  }
+  add('copy','Copy','');
+  add('turn','Turn 90 degrees',pin);
+  if(one&&F.mass){
+    var so=pin||(F.straight?'':'Not straight up');
+    add('more','One storey more',so||(F.storeys>=F.most?'As many as a mass can have':''),true);
+    add('less','One storey less',so||(F.storeys<=1?'It has one storey':''));
+    add('use','Use...',pin);
+  }
+  add('push','Push a face',pin||(one?(F.face?'':'It has no face to push'):'Choose one object'),!(one&&F.mass));
+  add('zoom','Zoom to it','',true);
+  add('hide','Hide','');
+  add('lock',all?'Unlock':'Lock','');
+  add('props','Properties','');
+  add('handles',F.full?'Simple handles':'All handles','');
+  add('delete','Delete',pin,true);
+  return R;
+}
+/* the row the arrow keys go to from i: the next one that can run, round the ends */
+function bimOmStep(R,i,d){
+  var n=R.length,k=i,c;
+  for(c=0;c<n;c++){
+    k=i<0&&c===0?(d>0?0:n-1):(k+d+n)%n;
+    if(!R[k].off)return k;
+  }
+  return -1;
+}
+/* object-menu-run.js -- V376 B5 (docs/work-orders/v376/SPEC.md): the menu a right click opens, on the page. Its rows are
+   editing/object-menu.js's; each runs what the app's own button for it runs. Opened by a right press let go where it went down, by a
+   finger held on a selected object, and by Shift+F10. */
+var A3D_OM={at:null,rows:[],lot:-1,face:null,back:null};
+function bimOmIds(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]);}
+function bimOmClose(focus){
+  var m=document.getElementById('a3d-objmenu'),b=A3D_OM.back;
+  if(!m)return false;
+  m.parentNode.removeChild(m);
+  A3D_OM.back=null;
+  if(focus&&b&&b.focus&&document.contains(b))b.focus({preventScroll:true});
+  return true;
+}
+/* what the rows are made from: the selection now, or the ground */
+function bimOmFacts(ground){
+  var ids=ground?[]:bimOmIds().filter(objById),o=ids.length===1?objById(ids[0]):null,M=o?bimPtMeasure(o):null,F={n:ids.length};
+  if(!ids.length){
+    F.lot=A3D_OM.lot>=0;F.hidden=A3D_HID.n;F.undo=UNDO_STACK.length>0;F.any=A3D.objs.length>0;
+    return F;
+  }
+  F.locked=ids.filter(function(id){return bimIsLocked(objById(id));}).length;
+  F.mass=!!M;F.straight=!!(M&&M.straight);F.storeys=M?M.n:0;F.most=BIM_MN_MAX;
+  F.face=!!(o&&bimFaceObjKind(o));F.full=!bimPtSimple();
+  return F;
+}
+function bimOmTitle(F){
+  var ids=bimOmIds(),o=objById(ids[0]);
+  return !F.n?'The site':F.n===1&&o?o.name:F.n+' objects';
+}
+/* rows on the page at cx, cy (the page's own pixels) */
+function bimOmShow(title,rows,cx,cy,run){
+  var had=document.getElementById('a3d-objmenu'),m=document.createElement('div'),W=window.innerWidth||1200,H=window.innerHeight||800,b=had?A3D_OM.back:document.activeElement;
+  bimOmClose();
+  A3D_OM.back=b;A3D_OM.rows=rows;A3D_OM.at=[cx,cy];
+  m.id='a3d-objmenu';m.setAttribute('role','menu');m.setAttribute('aria-label',title);
+  m.innerHTML='<div class="a3d-om-hd">'+bimEsc(title)+'</div>'+rows.map(function(r,i){
+    return (r.sep?'<div class="a3d-om-sep" role="separator"></div>':'')+'<button type="button" role="menuitem" tabindex="-1" data-om="'+i+'"'+(r.off?' aria-disabled="true"':'')+'>'+
+      (r.col?'<i style="background:'+bimEsc(r.col)+'"></i>':'')+'<span>'+bimEsc(r.t)+'</span>'+(r.off?'<small>'+bimEsc(r.off)+'</small>':r.on?'<small>Now</small>':'')+'</button>';
+  }).join('');
+  document.body.appendChild(m);   /* over the phone's bars too, which are over the app's own box */
+  m.style.left=Math.max(4,Math.min(cx,W-m.offsetWidth-4))+'px';
+  m.style.top=Math.max(4,Math.min(cy,H-m.offsetHeight-4))+'px';
+  m.addEventListener('contextmenu',function(ev){ev.preventDefault();});
+  m.addEventListener('click',function(ev){
+    var t=ev.target.closest&&ev.target.closest('[data-om]'),r=t&&rows[+t.getAttribute('data-om')];
+    if(!r||r.off)return;
+    ev.stopPropagation();
+    bimOmClose(true);
+    run(r.k);
+  });
+  bimOmFocus(bimOmStep(rows,-1,1));
+  return m;
+}
+function bimOmFocus(i){var b=document.querySelector('#a3d-objmenu [data-om="'+i+'"]');if(b)b.focus({preventScroll:false});}
+/* the keys while it is open: true when one was the menu's */
+function bimOmKey(ev){
+  var m=document.getElementById('a3d-objmenu'),a,i,d;
+  if(!m)return false;
+  if(ev.key==='Escape'||ev.key==='Tab'){bimOmClose(true);return true;}
+  a=document.activeElement;i=a&&m.contains(a)&&a.hasAttribute('data-om')?+a.getAttribute('data-om'):-1;
+  d={ArrowDown:1,ArrowUp:-1}[ev.key];
+  if(d){bimOmFocus(bimOmStep(A3D_OM.rows,i,d));return true;}
+  if(ev.key==='Home'||ev.key==='End'){bimOmFocus(bimOmStep(A3D_OM.rows,-1,ev.key==='Home'?1:-1));return true;}
+  if(ev.key==='Enter'||ev.key===' '){if(i>=0)a.click();return true;}
+  return !/^F\d+$/.test(ev.key);   /* nothing typed over an open menu reaches the model */
+}
+/* at a point of the drawing (x, y) and of the page (cx, cy): what is there, selected first if it was not */
+function bimOmAt(x,y,cx,cy){
+  var o=pick(x,y),ids=bimOmIds(),g;
+  bimCloseGizmoMenu();bimCloseValueBox();
+  if(A3D.face)bimFaceExit();
+  if(o&&ids.indexOf(o.id)<0){A3D.sel=o.id;A3D.selSet=[o.id];A3D.sel2=null;refreshTree();}
+  A3D_OM.face=o?bimFacePickAt(x,y):null;
+  g=!o&&bimSltOn()?groundPoint(x,y,bimShadowGround()):null;
+  if(g&&bimSltPress(x,y))A3D_OM.lot=A3D_SLT.sel;else A3D_OM.lot=-1;
+  paint();
+  bimOmOpen(!o,cx,cy);
+}
+function bimOmOpen(ground,cx,cy){
+  var F=bimOmFacts(ground);
+  return bimOmShow(bimOmTitle(F),bimOmRows(F),cx,cy,bimOmRun);
+}
+/* Shift+F10 and the Menu key: by the selection, else in the middle of the drawing */
+function bimOmByKey(){
+  var r,g,ids=bimOmIds();
+  if(!A3D.on||A3D.sk||A3D.conPick||bimSheetOnScreen()||!el.cv)return false;
+  paint();r=el.cv.getBoundingClientRect();g=A3D.gizmo;
+  A3D_OM.face=null;A3D_OM.lot=bimSltOn()?A3D_SLT.sel:-1;
+  bimOmOpen(!ids.length,r.left+(ids.length&&g?Math.max(0,Math.min(r.width,g.ox)):r.width/2),r.top+(ids.length&&g?Math.max(0,Math.min(r.height,g.oy)):r.height/3));
+  return true;
+}
+function bimOmUses(id){
+  var o=objById(id),A=A3D_OM.at||[200,200];
+  if(!o)return;
+  bimOmShow('Use of '+o.name,bimUsages().map(function(u){return {k:u.id,t:u.name,off:'',col:u.color,on:o.usage===u.id};}).concat([{k:'',t:'No use',off:'',sep:true,on:!o.usage}]),A[0],A[1],
+    function(u){bimMnUse(id,u||null);});
+}
+function bimOmProps(){
+  var rp=document.getElementById('a3d-right');
+  if(!rp)return;
+  bimPropReveal('Properties');
+  if(bimShellOverlay())rp.classList.add('open');
+  bimRightToggleMin(false);refreshProps();
+}
+function bimOmHide(ids){
+  ids.forEach(function(id){if(!A3D_HID.ids[id]){A3D_HID.ids[id]=1;A3D_HID.n++;}});
+  A3D.sel=null;A3D.sel2=null;A3D.selSet=[];
+  refreshTree();paint();
+  a3dToast('Hidden on screen, '+A3D_HID.n+' in all. Right-click the ground, Show all, to bring '+(A3D_HID.n===1?'it':'them')+' back');
+}
+function bimOmShowAll(){
+  var n=A3D_HID.n;
+  A3D_HID.ids={};A3D_HID.n=0;
+  refreshTree();paint();
+  a3dToast(n+(n===1?' object':' objects')+' shown again');
+}
+function bimOmLock(ids){
+  var on=!ids.every(function(id){return bimIsLocked(objById(id));}),L=ids.map(objById).filter(function(o){return bimIsLocked(o)!==on;});
+  if(L.length===1){bimSetLocked(L[0],on);return;}
+  pushUndo();
+  L.forEach(function(o){o.locked=on;});
+  refreshTree();paint();saveSoon();
+  a3dToast(L.length+(on?' objects locked (Pin)':' objects unlocked'));
+}
+function bimOmRun(k){
+  var ids=bimOmIds().filter(objById),id=ids[0],M,c;
+  if(k==='lot'){bimSltUse();return;}
+  if(k==='mass'){bimMnNew();return;}
+  if(k==='showall'){bimOmShowAll();return;}
+  if(k==='fit'){fitScene();return;}
+  if(k==='undo'){doUndo();return;}
+  if(!ids.length)return;
+  if(k==='copy')duplicateSelection();
+  else if(k==='turn'){c=bimGizmoOrigin(ids);if(c)bimRotateSelection(ids,[c[0],c[2]],Math.PI/2);}
+  else if(k==='more'||k==='less'){M=bimPtMeasure(objById(id));if(M)bimMnSet(id,M.n+(k==='more'?1:-1));}
+  else if(k==='use')bimOmUses(id);
+  else if(k==='push'){if(A3D_OM.face&&A3D_OM.face.o.id===id)bimFaceEnter(A3D_OM.face);else bimPressPullCommand();}
+  else if(k==='zoom')bimZoomToSelection();
+  else if(k==='hide')bimOmHide(ids);
+  else if(k==='lock')bimOmLock(ids);
+  else if(k==='props')bimOmProps();
+  else if(k==='handles')bimPtSetHandles(bimPtSimple()?'full':'simple');
+  else if(k==='delete')delSelection();
+}
   /* ================= __acad3dV97: add a vertex to a sketch ================= */
   function bimSketchSegCount(o){
     if(!o||!o.pts||o.pts.length<2)return 0;
@@ -82936,7 +83456,9 @@ function bimPdStOrder(codes){
     if(o.levelId)return o.levelId;
     return null;
   }
-  function bimObjectVisibleOnLevel(o){
+  /* __acad3dV376: on the screen: on the level shown, and not hidden from the menu. A study and a printed plan's extent ask bimOnLevel, for a building hidden from view still stands */
+  function bimObjectVisibleOnLevel(o){return !bimHidden(o)&&bimOnLevel(o);}
+  function bimOnLevel(o){
     if(!A3D.levelFilter)return true;
     var lv=bimObjectLevelId(o);
     if(!lv)return true;
@@ -88155,7 +88677,7 @@ function bimPpBounds(keep){
 function bimPpBlock(){
   var b=null,P=bimZnProperty(),q;
   function put(x,z){if(!isFinite(x)||!isFinite(z))return;if(!b)b={x0:x,x1:x,z0:z,z1:z};b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z);}
-  q=bimPpBounds(function(o){return !o.context&&!o.envelope&&o.t!=='terrain'&&o.t!=='property'&&bimObjectVisibleOnLevel(o);});
+  q=bimPpBounds(function(o){return !o.context&&!o.envelope&&o.t!=='terrain'&&o.t!=='property'&&bimOnLevel(o);});
   if(q){put(q.mn[0],q.mn[2]);put(q.mx[0],q.mx[2]);}
   A3D.objs.forEach(function(o){if(o.t==='property'&&bimLayerShown(o))bimPropertyGeometry(o).ring.forEach(function(p){put(p[0],p[1]);});});
   if(!b)return null;
@@ -91177,6 +91699,11 @@ function bimRptPlan(families) {
     /* __acad3dV110: a right-press on a gizmo handle still pans if it drags; released where it
        went down, it opens the gizmo menu instead (onUp). */
     if(ev.button===2&&!A3D.sk&&bimPickGizmo(xy[0],xy[1]))drag.gizMenu={x:ev.clientX,y:ev.clientY};
+    else if(ev.button===2&&!A3D.sk&&!A3D.conPick)drag.menu={x:ev.clientX,y:ev.clientY};   /* __acad3dV376: let go where it went down, what can be done here */
+    if((ev.ctrlKey||ev.metaKey)&&!ev.touch&&!drag.pan&&!A3D.sk){   /* __acad3dV376: Ctrl and drag on what is selected copies it; a click still picks a second one */
+      var cph=pick(xy[0],xy[1]);
+      if(cph&&!bimIsLocked(cph)&&(cph.id===A3D.sel||(A3D.selSet||[]).indexOf(cph.id)>=0))drag.body={id:cph.id,x:xy[0],y:xy[1],vert:!!ev.altKey,copy:true};
+    }
     if(!drag.pan&&!ev.ctrlKey&&!ev.metaKey){
       var hit=pick(xy[0],xy[1]);
       if(hit&&hit.id===A3D.sel&&bimIsLocked(hit)&&!(A3D.selSet&&A3D.selSet.length>1)){
@@ -91230,6 +91757,7 @@ function bimRptPlan(families) {
         drag.moved=true;
         bimGizmoStartMoving(drag);
       }
+      if(drag.knob)drag.free=!!ev.shiftKey;   /* __acad3dV376 */
       if(drag.rot)bimGizmoApplyRotate(xy);else bimGizmoApply(xy);
       return;
     }
@@ -91289,6 +91817,7 @@ function bimRptPlan(families) {
     }
     if(!drag.moved&&(Math.abs(xy[0]-drag.x0)>3||Math.abs(xy[1]-drag.y0)>3))drag.moved=true;
     if(!drag.moved)return;
+    if(A3D_PT.lit)bimPtSetLit(null);   /* __acad3dV376 */
     if(drag.gridMv){   /* __acad3dV98 */
       var gm=drag.gridMv,gmG=bimGridById(gm.id),gN=groundPoint(xy[0],xy[1],gm.y);
       if(gmG&&gN){
@@ -91333,7 +91862,7 @@ function bimRptPlan(families) {
     var wasGiz=drag.giz,gizIds=drag.ids,gizKind=drag.gk,gizVec=drag.gizVec;   /* __acad3dV110 */
     var gizRec=(drag.giz||drag.rot)?drag:null;                                  /* __acad3dV123 */
     var ppRec=drag.pp?drag:null;
-    var gizFactor=drag.factor,gizTilt=drag.tiltAngle,gizFailed=drag.gizFailed,gizMenu=drag.gizMenu;
+    var gizFactor=drag.factor,gizTilt=drag.tiltAngle,gizFailed=drag.gizFailed,gizMenu=drag.gizMenu,objMenu=drag.menu;
     var wasRot=drag.rot,rotAngle=drag.rotAngle,rotFailed=drag.rotFailed;
     var wasZwin=drag.zwin,zw=[drag.x0,drag.y0,drag.x,drag.y],zwMoved=drag.moved;
     drag=null;
@@ -91378,6 +91907,7 @@ function bimRptPlan(families) {
     /* __acad3dV55 deferred a body drag's propagation to one walk with the gesture's total delta.
        __acad3dV123: a body drag is the gizmo's move, and the gizmo's end path (above) is that walk. */
     if(gizMenu&&!moved){bimOpenGizmoMenu(gizMenu.x,gizMenu.y);return;}   /* __acad3dV110 */
+    if(objMenu&&!moved){var omXy=cvXY(ev);bimOmAt(omXy[0],omXy[1],objMenu.x,objMenu.y);return;}   /* __acad3dV376 */
     if(wasSk||moved||pan)return;
     var xy=cvXY(ev);
     if(inRect(xy[0],xy[1],A3D.homeRect)){setView('home');return;}
@@ -91434,7 +91964,7 @@ function bimRptPlan(families) {
   function bimTouchFakeEvent(t,opts){
     opts=opts||{};
     var y=t.clientY-(opts.aim?A3D_TOUCH_AIM_OFFSET:0);
-    return {clientX:t.clientX,clientY:y,button:0,ctrlKey:!!opts.ctrlKey,metaKey:false,shiftKey:!!opts.shiftKey,altKey:false,preventDefault:function(){}};
+    return {clientX:t.clientX,clientY:y,button:0,ctrlKey:!!opts.ctrlKey,touch:true,metaKey:false,shiftKey:!!opts.shiftKey,altKey:false,preventDefault:function(){}};
   }
   function bimTouchDist(a,b){var tdx=b.clientX-a.clientX,tdy=b.clientY-a.clientY;return Math.sqrt(tdx*tdx+tdy*tdy);}
   function bimTouchMid(a,b){return [(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];}
@@ -91451,6 +91981,13 @@ function bimRptPlan(families) {
       A3D_TOUCH={mode:'pending',t0:t,x0:t.clientX,y0:t.clientY};
       A3D_TOUCH.timer=setTimeout(function(){
         if(A3D_TOUCH&&A3D_TOUCH.mode==='pending'){
+          var hx=cvXY(A3D_TOUCH.t0),ho=pick(hx[0],hx[1]);   /* __acad3dV376: held on what is selected, its menu; anywhere else the box-select, as ever */
+          if(ho&&(ho.id===A3D.sel||(A3D.selSet||[]).indexOf(ho.id)>=0)){
+            A3D_TOUCH.mode='menu';
+            if(navigator.vibrate)navigator.vibrate(12);
+            bimOmAt(hx[0],hx[1],A3D_TOUCH.t0.clientX,A3D_TOUCH.t0.clientY);
+            return;
+          }
           A3D_TOUCH.mode='marquee';
           onDown(bimTouchFakeEvent(A3D_TOUCH.t0,{ctrlKey:true}));
           if(navigator.vibrate)navigator.vibrate(12);
@@ -91571,6 +92108,7 @@ function bimRptPlan(families) {
     /* __acad3dV110: Escape with the gizmo menu open closes the menu and does nothing else. It is
        caught here, in the app's own window-capture handler, because a listener anywhere later in
        the event's path runs after this one has already cleared the selection. */
+    if(bimOmKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV376 */
     if(ev.key==='Escape'&&document.getElementById('a3d-gizmenu')){
       bimCloseGizmoMenu();
       ev.preventDefault();ev.stopImmediatePropagation();
@@ -91583,6 +92121,7 @@ function bimRptPlan(families) {
        ArrowDown moved the selected object behind it a metre, and Ctrl+Z undid the object a dialog
        was about to act on. One gate, so a branch added later cannot forget it. */
     if(el.dlg&&ev.key!=='Escape'&&!/^F\d+$/.test(ev.key))return;
+    if(((ev.shiftKey&&ev.key==='F10')||ev.key==='ContextMenu')&&!el.dlg&&bimOmByKey()){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV376 */
     /* __acad3dV123: a held face's keys, from A3D_FACE_KEYS (Escape is in the chain below) */
     if(A3D.face&&!drag&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&ev.key!=='Escape'){
       var fkey=bimFaceKeyFor(ev);
@@ -92185,7 +92724,7 @@ function bimRptPlan(families) {
       {t:'Create',big:[
         {act:'v:iso',label:'3D View',menu:[['v:iso','Default 3D View'],['v:home','Home'],['v:fit','Fit to Model']]},
         {act:'bim:section',label:'Section'}
-      ],small:['v:top','v:front','v:right','bim:saveview','v:walk']},
+      ],small:['v:top','v:front','v:right','bim:saveview','v:walk','v:lengths']},   /* __acad3dV376: the side lengths */
       {t:'Section',small:['m:exitsection','m:flipsection']},
       {t:'Sheet Composition',small:['bim:sheet','bim:titleblock']},
       {t:'Windows',small:['bim:uipanels']}
@@ -92290,7 +92829,7 @@ function bimRptPlan(families) {
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
       'bim:makebuilding':'Make Building','bim:field':'Field','bim:fieldreport':'Field report','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
-      'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','bim:sheet':'Sheet','bim:titleblock':'Title Block',
+      'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','v:lengths':'Side Lengths','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
       'bim:layers':'Layers','bim:levels':'Levels','bim:classification':'Classifications','bim:units':'Project Units','bim:projinfo':'Project Info',
       'bim:purge':'Purge Unused','bim:mergewalls':'Merge Walls','bim:checkmodel':'Check Model',
@@ -97190,7 +97729,7 @@ function bimWdNote(q,T){
     'con:angle':'Fix the angle between two sketch lines','con:pointonline':'Keep a sketch point on a line',
     'con:midpoint':'Keep a sketch point at the middle of a line','con:symmetric_pt':'Make two sketch points symmetric about a point',
     'con:symmetric_line':'Make two sketch points symmetric about a line','bim:dimang':'Angular dimension',
-    'bim:dimrad':'Radius dimension','bim:dimdia':'Diameter dimension','bim:saveview':'Save the current view to the Project Browser','v:walk':'Walk through the model as a person (Esc to leave)',
+    'bim:dimrad':'Radius dimension','bim:dimdia':'Diameter dimension','bim:saveview':'Save the current view to the Project Browser','v:lengths':'Show or hide the side lengths and the floor area on the selected building','v:walk':'Walk through the model as a person (Esc to leave)',
     'bim:linkifc':'Link an IFC file','bim:importcad':'Import a CAD file','m:exitsection':'Leave the section view',
     'm:flipsection':'Look at the section from the other side','bim:titleblock':'Edit the title block the sheets share',
     'bim:uipanels':'Show or hide the interface panels','bim:clonelinked':'Make a linked clone of the selection',
@@ -99679,6 +100218,7 @@ function bimWdNote(q,T){
     if(act==='bim:dimrad'){startRadialDimTool(false);return;}
     if(act==='bim:dimdia'){startRadialDimTool(true);return;}
     if(act==='bim:leader'){startLeaderTool();return;}
+    if(act==='v:lengths'){bimPtLengthsToggle();return;}   /* __acad3dV376 */
     if(act==='v:fit'){fitScene();return;}
     if(act==='v:iso'){setView('iso');return;}
     if(act.indexOf('v:')===0){setView(act.slice(2));return;}
@@ -100691,6 +101231,8 @@ function bimWdNote(q,T){
     window.addEventListener('mouseup',onUp);
     el.cv.addEventListener('wheel',onWheel,{passive:false});
     el.cv.addEventListener('contextmenu',function(ev){ev.preventDefault();});
+    el.cv.addEventListener('mouseleave',bimPtLeave);   /* __acad3dV376 */
+    ['mousedown','touchstart','wheel'].forEach(function(k){document.addEventListener(k,function(ev){if(!(ev.target.closest&&ev.target.closest('#a3d-objmenu')))bimOmClose();},{capture:true,passive:true});});
     /* __acad3dV110: the gizmo menu closes on any press outside it (Escape: see onKey) */
     document.addEventListener('mousedown',function(ev){
       if(!document.getElementById('a3d-gizmenu'))return;

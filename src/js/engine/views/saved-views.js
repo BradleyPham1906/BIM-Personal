@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSyncActiveGlobal, refreshLevels, setActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimFileNotWork } from '../io/file-save.js';
+import { bimHidden } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_CLB, bimClbClose } from '../site-analysis/climate-board.js';
 import { bimRenderInto, refreshProps } from '../site-analysis/panel.js';
@@ -277,7 +278,9 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
     if(o.levelId)return o.levelId;
     return null;
   }
-  function bimObjectVisibleOnLevel(o){
+  /* __acad3dV376: on the screen: on the level shown, and not hidden from the menu. A study and a printed plan's extent ask bimOnLevel, for a building hidden from view still stands */
+  function bimObjectVisibleOnLevel(o){return !bimHidden(o)&&bimOnLevel(o);}
+  function bimOnLevel(o){
     if(!A3D.levelFilter)return true;
     var lv=bimObjectLevelId(o);
     if(!lv)return true;
@@ -315,6 +318,6 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
   function setA3D_LAST_MODEL_VIEW(v){A3D_LAST_MODEL_VIEW=v;return v;}
 export {
   A3D_LAST_MODEL_VIEW, A3D_VIEW, bimActivateView, bimAnnotationVisible, bimCameraIsPlan, bimCaptureView,
-  bimDeleteView, bimObjectLevelId, bimObjectVisibleOnLevel, bimSaveCurrentView, bimSetActiveView,
+  bimDeleteView, bimObjectLevelId, bimObjectVisibleOnLevel, bimOnLevel, bimSaveCurrentView, bimSetActiveView,
   bimToggleLevelFilter, bimViewOfCamera, bimViewSync, refreshViews, setA3D_LAST_MODEL_VIEW
 };

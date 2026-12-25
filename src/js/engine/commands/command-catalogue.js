@@ -51,7 +51,7 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     'con:angle':'Fix the angle between two sketch lines','con:pointonline':'Keep a sketch point on a line',
     'con:midpoint':'Keep a sketch point at the middle of a line','con:symmetric_pt':'Make two sketch points symmetric about a point',
     'con:symmetric_line':'Make two sketch points symmetric about a line','bim:dimang':'Angular dimension',
-    'bim:dimrad':'Radius dimension','bim:dimdia':'Diameter dimension','bim:saveview':'Save the current view to the Project Browser','v:walk':'Walk through the model as a person (Esc to leave)',
+    'bim:dimrad':'Radius dimension','bim:dimdia':'Diameter dimension','bim:saveview':'Save the current view to the Project Browser','v:lengths':'Show or hide the side lengths and the floor area on the selected building','v:walk':'Walk through the model as a person (Esc to leave)',
     'bim:linkifc':'Link an IFC file','bim:importcad':'Import a CAD file','m:exitsection':'Leave the section view',
     'm:flipsection':'Look at the section from the other side','bim:titleblock':'Edit the title block the sheets share',
     'bim:uipanels':'Show or hide the interface panels','bim:clonelinked':'Make a linked clone of the selection',

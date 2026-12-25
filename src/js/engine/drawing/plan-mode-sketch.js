@@ -14,7 +14,7 @@ import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimEnsureTypes } from '../bim/type-instance-params.js';
 import { bimPfmClean } from '../bim/proforma-panel.js';
 import { A3D_PG, bimPgBuild, bimPgRender } from '../bim/program-panel.js';
-import { bimLayerShown } from '../layers/layer-rules.js';
+import { A3D_HID, bimLayerShown } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
@@ -27,6 +27,7 @@ import { toScreen } from '../io/import-entry.js';
 import { bimSplatClean } from '../render/splat-layer.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimTilClean } from '../map/tiles3d-layer.js';
+import { bimPtSay } from '../gizmo/pointer-answers.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceHint, bimFaceObjKind } from '../editing/faces-push-pull.js';
 import {
@@ -88,6 +89,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     /* __acad3dV123: the handle under the cursor, and what it does -- set by onHover, cleared the
        moment the cursor leaves it */
     if(A3D.gizHover&&A3D.gizHoverHint&&!drag&&A3D.gizmo)return A3D.gizHoverHint;
+    var litSay=bimPtSay();if(litSay)return litSay;   /* __acad3dV376: what a press here would take */
     n=(A3D.selSet&&A3D.selSet.length)||0;
     if(n>1)return n+' objects selected';
     if(A3D.sel){
@@ -96,11 +98,11 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
          header already uses ("Walls : Generic - 300mm"). o.t is the internal primitive kind
          ('solid'), which is true but tells the user nothing about what they selected. */
       if(o)return o.name+'  \u00b7  '+bimObjTypeLabel(o)+
-        (bimFaceObjKind(o)?'  \u00b7  drag to move it, double-click a face to push or pull':'');   /* __acad3dV123 */
+        (bimFaceObjKind(o)?'  \u00b7  drag to slide it, right-click for what it can do, double-click a face to push or pull':'');   /* __acad3dV123 */
     }
     var sgH=bimSelectedGrid();   /* __acad3dV98 */
     if(sgH)return 'Grid '+sgH.name+'  \u00b7  Grids : Grid';
-    return 'Ready';
+    return 'Ready'+(A3D_HID.n?'  \u00b7  '+A3D_HID.n+' hidden: right-click the ground, Show all':'');   /* __acad3dV376 */
   }
   function bimSyncStatusHint(){
     if(!el.sthint)return;
@@ -194,7 +196,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     /* Grid datums span every level, so their nodes are snap targets at any elevation. */
     try{
       var gp=bimGridSnapPoints();
-      for(i=0;i<gp.length;i++)pts.push(gp[i]);
+      for(i=0;i<gp.length;i++)pts.push([gp[i][0],gp[i][1],'int']);   /* __acad3dV376: the third is what it is, for a drag's read-out */
     }catch(eG){console.warn('[BIM] Grid snap candidates unavailable',eG);}
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
@@ -206,14 +208,14 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
          wrong place, which is worse than no snap at all. */
       var q=bimObjOffset(o);
       if(o.t==='sketch'&&Math.abs((o.y||0)+q[1]-y0)<0.05){
-        for(j=0;j<o.pts.length;j++)pts.push([o.pts[j][0]+q[0],o.pts[j][1]+q[2]]);
+        for(j=0;j<o.pts.length;j++)pts.push([o.pts[j][0]+q[0],o.pts[j][1]+q[2],o.pts.length===1?'node':'end']);
       }else if(o.t==='solid'&&o.bim&&o.bim.centerline&&Math.abs((o.bim.baseY||0)+q[1]-y0)<0.05){
         for(j=0;j<o.bim.centerline.length;j++)
-          pts.push([o.bim.centerline[j][0]+q[0],o.bim.centerline[j][1]+q[2]]);
+          pts.push([o.bim.centerline[j][0]+q[0],o.bim.centerline[j][1]+q[2],'end']);
       }else if(bimIsCline(o)&&Math.abs((o.y||0)+q[1]-y0)<0.05){
         /* __acad3dV94: the root. It is the one point on an infinite line that means anything,
            and it is the one a drafter comes back to. */
-        pts.push([o.p[0]+q[0],o.p[1]+q[2]]);
+        pts.push([o.p[0]+q[0],o.p[1]+q[2],'node']);
       }
     }
     /* __acad3dV94: and where the construction lines CROSS things, which is the whole reason to
@@ -235,7 +237,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
           if(!src)continue;
           var moved=src.pts.map(function(p){return [p[0]+tq[0],p[1]+tq[2]];});
           hits=bimClineCrossings(C.p,C.dir,C.ray,moved,src.bulges,src.closed);
-          for(hk=0;hk<hits.length;hk++)pts.push(hits[hk]);
+          for(hk=0;hk<hits.length;hk++)pts.push([hits[hk][0],hits[hk][1],'int']);
         }
         /* Two construction lines crossing is the classic setup-out point. */
         for(cj=ci+1;cj<cl.length;cj++){
@@ -243,7 +245,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
           var seg=bimClipInfinite(D.p,D.dir,false,bimDrawingExtent2D());
           if(!seg)continue;
           var x2=bimClineSegIntersect(C.p,C.dir,C.ray,seg[0],seg[1]);
-          if(x2&&(!D.ray||bimClinePointAhead(D,x2)))pts.push(x2);
+          if(x2&&(!D.ray||bimClinePointAhead(D,x2)))pts.push([x2[0],x2[1],'int']);
         }
       }
     }catch(eX){console.warn('[BIM] Construction-line snap candidates unavailable',eX);}

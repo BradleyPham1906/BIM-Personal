@@ -66,8 +66,10 @@ import { bimRvProp } from '../render/rendered-view.js';
 import { bimFindSearch } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimWalkProp } from '../walk/walk-mode.js';
+import { bimPtLeave } from '../gizmo/pointer-answers.js';
 import { bimCloseGizmoMenu } from '../gizmo/gizmo-handles.js';
 import { bimFaceDblClick, bimPrimBase } from '../editing/faces-push-pull.js';
+import { bimOmClose } from '../editing/object-menu-run.js';
 import { bimDeleteSketchConstraint } from '../drawing/sketch-constraints.js';
 import { syncLinkedClones } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
@@ -1081,6 +1083,8 @@ import { size } from './canvas-size.js';
     window.addEventListener('mouseup',onUp);
     el.cv.addEventListener('wheel',onWheel,{passive:false});
     el.cv.addEventListener('contextmenu',function(ev){ev.preventDefault();});
+    el.cv.addEventListener('mouseleave',bimPtLeave);   /* __acad3dV376 */
+    ['mousedown','touchstart','wheel'].forEach(function(k){document.addEventListener(k,function(ev){if(!(ev.target.closest&&ev.target.closest('#a3d-objmenu')))bimOmClose();},{capture:true,passive:true});});
     /* __acad3dV110: the gizmo menu closes on any press outside it (Escape: see onKey) */
     document.addEventListener('mousedown',function(ev){
       if(!document.getElementById('a3d-gizmenu'))return;

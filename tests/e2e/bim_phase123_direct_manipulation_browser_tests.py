@@ -150,6 +150,8 @@ async def run():
         guard(page.mouse, ('move', 'down', 'up', 'click', 'dblclick'))
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)))
+        # V376: the simple handles are the default; this suite is of the full set
+        await page.add_init_script("try{localStorage.setItem('acad3dGizSet','full')}catch(e){}")
         await page.goto('file://' + str(HTML))
         await page.wait_for_timeout(2300)
 
