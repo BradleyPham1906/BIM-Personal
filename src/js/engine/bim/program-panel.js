@@ -4,11 +4,17 @@ import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEnsureBuildings } from './building-site-hierarchy.js';
 import { bimIntProgOf } from './interiors-model.js';
 import { bimPgCollapse, bimPgNodes, bimPgParamLinks, bimPgSettle, bimPgTick } from './program-graph.js';
+import { bimRelMatrix, bimRelTcr, bimRelValue } from './adjacency-score.js';
 import { bimPgCsv, bimPgCsvItems, bimPgSvg } from './program-io.js';
 import { bimGlHtml, bimGlOverlay } from './program-lab-panel.js';
-import { bimLyDraw, bimLyHtml, bimLyWire } from './program-layout-panel.js';
+import { A3D_PLY, bimLyBuild, bimLyDraw, bimLyHtml, bimLyWire } from './program-layout-panel.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { saveSoon } from '../core/objects-save.js';
+import { bimDesignHtml, bimDesignWire } from '../commands/design-tools.js';
+import { bimMgWire } from '../commands/graph-editor.js';
+import { bimAdMethod } from './adaptive-plan.js';
+import { bimAdMethods, bimAdScore, bimAdWire } from './adaptive-panel.js';
+import { bimDsHtml, bimDsWire } from '../site-tools/design-site.js';
 
   /* ================= __acad3dV234 WO-08: the Programme workspace =================
      docs/work-orders/v234/SPEC.md. Every building's programme (V179's records, kept where they were) as a bubble
@@ -119,8 +125,10 @@ import { saveSoon } from '../core/objects-save.js';
       var ix=bimPgRelIx(c,a,b);
       if(a===b)return 'A use is not related to itself';
       if(!s){if(ix>=0)c.relations.splice(ix,1);return;}
-      if(ix<0)c.relations.push({a:a,b:b,kind:'desired',rel:'next',strength:s,status:'approved'});
-      else{c.relations[ix].strength=s;if(c.relations[ix].status==='rejected')c.relations[ix].status='approved';}
+      if(ix<0){ix=c.relations.length;c.relations.push({a:a,b:b,rel:'next'});}
+      c.relations[ix].kind=s==='A'?'required':s==='X'?'forbidden':'desired';
+      c.relations[ix].strength=typeof s==='number'?s:1;
+      c.relations[ix].status='approved';
     });
   }
   function bimPgSetWeight(bid,k,v){
@@ -220,19 +228,21 @@ import { saveSoon } from '../core/objects-save.js';
   function bimPgMatrixHtml(bid){
     var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],P=bimIntProgOf(b),U=P.items.map(function(i){return i.use;}),h,i,j,ix,r,o;
     if(U.length<2)return '<div class="a3d-fop-note">The matrix needs two uses in '+bimEsc(b.name||b.id)+'\'s programme.</div>';
-    h='<div class="a3d-pg-mx"><table><tr><th></th>'+U.map(function(u,k){return '<th title="'+bimEsc(u)+'">'+(k+1)+'</th>';}).join('')+'</tr>';
+    var method=bimAdMethod(b),M=bimRelMatrix(U,P.relations),totals=bimRelTcr(M,method);
+    var current=bimLyBuild(bid);
+    h=bimAdMethods(method)+(current.error?'':'<div class="a3d-ly-s">'+bimAdScore(current)+'</div>')+'<div class="a3d-pg-mx"><table><tr><th>Use</th><th title="Total closeness rating">TCR</th>'+U.map(function(u,k){return '<th title="'+bimEsc(u)+'">'+(k+1)+'</th>';}).join('')+'</tr>';
     for(i=0;i<U.length;i++){
-      h+='<tr><th class="l">'+(i+1)+' '+bimEsc(U[i])+'</th>';
+      h+='<tr><th class="l">'+(i+1)+' '+bimEsc(U[i])+'</th><td>'+totals[i]+'</td>';
       for(j=0;j<U.length;j++){
         if(i===j){h+='<td class="x"></td>';continue;}
         ix=-1;for(o=0;o<P.relations.length;o++){r=P.relations[o];if((r.a===U[i]&&r.b===U[j])||(r.a===U[j]&&r.b===U[i]))ix=o;}
         r=ix>=0&&P.relations[ix].status!=='rejected'?P.relations[ix]:null;
         h+='<td class="s'+(r?r.strength:0)+(r&&r.status==='suggested'?' sg':'')+'"><select data-pgm="'+i+'|'+j+'" aria-label="'+bimEsc(U[i]+' and '+U[j])+'">'+
-          ['','1','2','3'].map(function(v){return '<option value="'+v+'"'+((r?String(r.strength):'')===v?' selected':'')+'>'+(v||'-')+'</option>';}).join('')+'</select></td>';
+          ['U','A','E','I','O','X'].map(function(v){return '<option value="'+({U:'',E:'1',I:'2',O:'3'}[v]|| (v==='U'?'':v))+'"'+(M[i][j]===v?' selected':'')+'>'+v+' '+bimRelValue(v,method)+'</option>';}).join('')+'</select></td>';
       }
       h+='</tr>';
     }
-    return h+'</table></div><div class="a3d-fop-note">1 primary (must be next to), 2 secondary, 3 tertiary; a dashed cell is a suggestion not yet approved.</div>';
+    return h+'</table></div><div class="a3d-fop-note">A required, E / I / O desired from strongest to weakest, U unrelated, X forbidden. Dashed cells are suggestions.</div>';
   }
   function bimPgLinksHtml(bid){
     var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],P=bimIntProgOf(b),W=bimPgGraphOf(b).weights,K={},h='',i,r,n=0;
@@ -255,9 +265,12 @@ import { saveSoon } from '../core/objects-save.js';
     if(!d){d=document.createElement('div');d.id='a3d-pg';d.className='a3d-fop a3d-pfm a3d-pg';d.setAttribute('role','dialog');d.setAttribute('aria-label','Programme');document.body.appendChild(d);}
     bid=bimPgBid();B=bimEnsureBuildings();
     h='<div class="a3d-fop-h"><b>Programme</b><span>bubbles, matrix, links</span><button type="button" data-pgact="close">Close</button></div>'+
-      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters'],['lab','Graph Lab'],['layout','Layout']].map(function(t){
+      '<div class="a3d-pg-tabs" role="tablist">'+[['diagram','Bubble diagram'],['matrix','Adjacency matrix'],['links','Links from parameters'],['lab','Graph Lab'],['layout','Layout'],['tools','Design tools'],['model','Model graph'],['site','Site']].map(function(t){
         return '<button type="button" role="tab" aria-selected="'+(A3D_PG.tab===t[0])+'" class="'+(A3D_PG.tab===t[0]?'on':'')+'" data-pgact="tab:'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
-    if(A3D_PG.tab==='layout')h+=bimLyHtml();   /* __acad3dV236: the Layout view */
+    if(A3D_PG.tab==='model')h+='<section class="ad-box mg-panel"></section>';
+    else if(A3D_PG.tab==='tools')h+=bimDesignHtml();
+    else if(A3D_PG.tab==='site')h+=bimDsHtml();
+    else if(A3D_PG.tab==='layout')h+=bimLyHtml();   /* __acad3dV236: the Layout view */
     else if(A3D_PG.tab==='lab')h+='<canvas data-pgcv width="560" height="400"></canvas>'+bimGlHtml();   /* __acad3dV235: Graph Lab */
     else if(A3D_PG.tab==='diagram')h+='<canvas data-pgcv width="560" height="400"></canvas>'+
       '<div class="a3d-pfm-sec"><button type="button" data-pgact="run">Arrange</button> <button type="button" data-pgact="keep">Keep layout</button> '+
@@ -269,8 +282,11 @@ import { saveSoon } from '../core/objects-save.js';
       h+=A3D_PG.tab==='matrix'?bimPgMatrixHtml(bid):bimPgLinksHtml(bid);
     }
     d.innerHTML=h;
+    bimDesignWire(d,bid);
+    if(A3D_PG.tab==='model')bimMgWire(d.querySelector('.mg-panel'),bid);
+    if(A3D_PG.tab==='site')bimDsWire(d);
     if(A3D_PG.tab==='diagram'||A3D_PG.tab==='lab')bimPgDraw();
-    if(A3D_PG.tab==='layout'){bimLyWire();bimLyDraw();}
+    if(A3D_PG.tab==='layout'){bimLyWire();bimLyDraw();bimAdWire(d,A3D_PLY.plan);}
   }
   function bimPgOpen(){A3D_PG.open=true;bimPgWire();A3D_PG.sim=null;bimPgBuild();bimPgRender();bimPgRun(1);return true;}
   function bimPgClose(){A3D_PG.open=false;bimPgRender();}
@@ -299,7 +315,7 @@ import { saveSoon } from '../core/objects-save.js';
       if(t.hasAttribute('data-pgm')){
         U=bimIntProgOf(bimEnsureBuildings().filter(function(x){return x.id===bid;})[0]).items.map(function(i){return i.use;});
         k=t.getAttribute('data-pgm').split('|');
-        bimPgSetCell(bid,U[+k[0]],U[+k[1]],t.value?parseInt(t.value,10):0);return;
+        bimPgSetCell(bid,U[+k[0]],U[+k[1]],t.value==='A'||t.value==='X'?t.value:+t.value);return;
       }
       if(t.hasAttribute('data-pgw')){bimPgSetWeight(bid,t.getAttribute('data-pgw'),t.value);return;}
       if(t.hasAttribute('data-pgcsv')&&t.files&&t.files[0]){
@@ -341,7 +357,7 @@ import { saveSoon } from '../core/objects-save.js';
   }
   function bimPgCommand(){return bimPgOpen();}
 export {
-  A3D_PG, bimPgBuild, bimPgClose, bimPgCommand, bimPgDecide, bimPgDraw, bimPgEdit, bimPgImportCsv, bimPgKeep,
-  bimPgModel, bimPgOpen, bimPgPicture, bimPgPin, bimPgRender, bimPgSetCell, bimPgSetWeight, bimPgSettleNow,
-  bimPgSuggest, bimPgSvgOut
+  A3D_PG, bimPgBid, bimPgBuild, bimPgClose, bimPgCommand, bimPgDecide, bimPgDraw, bimPgEdit, bimPgGraphOf,
+  bimPgImportCsv, bimPgKeep, bimPgModel, bimPgOpen, bimPgPicture, bimPgPin, bimPgRender, bimPgSetCell,
+  bimPgSetWeight, bimPgSettleNow, bimPgSuggest, bimPgSvgOut
 };

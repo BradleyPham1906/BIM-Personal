@@ -17,7 +17,7 @@ Layout view, existing building: the screen's findings before laying out; several
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/bim/layout-reuse.js` | new, after `js/engine/bim/layout-grow.js` in `src/index.html` (header done) | 5 pure functions (part 5) | Cline, WO-01 to WO-05 |
-| `docs/work-orders/v358/v358.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v358.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | wiring, the interface, saving and undo | Claude, C-06, C-07 |
 
 ## 4. Units

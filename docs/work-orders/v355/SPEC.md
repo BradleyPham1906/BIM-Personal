@@ -17,7 +17,7 @@ Layout view: "Alternatives" makes N seeded layouts of the same programme and bou
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/bim/layout-alternatives.js` | new, after `js/engine/bim/adjacency-score.js` in `src/index.html` (header done) | 7 pure functions (part 5) | Cline, WO-01 to WO-07 |
-| `docs/work-orders/v355/v355.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v355.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | wiring, the interface, saving and undo | Claude, C-08, C-09 |
 
 ## 4. Units

@@ -237,6 +237,27 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-fac-not{color:#ffcc33}
 .a3d-pg{max-width:min(96vw,600px)}
 .a3d-pg canvas{width:100%;height:auto;border:1px solid #3a4048;border-radius:3px;touch-action:none;background:#fff}
+/* __acad3dV353-V361: layout controls, tool forms and site previews */
+.a3d-pg .ad-box{margin:10px 0;padding:12px;border:1px solid #45515c;border-radius:7px;background:#1b2127;color:#e4ebef}
+.a3d-pg .ad-box h3{margin:0 0 8px;font-size:14px;line-height:1.4}
+.a3d-pg .ad-line{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin:6px 0}
+.a3d-pg .ad-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0}
+.a3d-pg .ad-fields label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.a3d-pg .ad-fields input,.a3d-pg .ad-fields select,.a3d-pg .ad-fields textarea{max-width:100%;min-width:0;box-sizing:border-box}
+.a3d-pg .ad-box input[type=checkbox]{min-height:0;align-self:start;vertical-align:middle}
+.a3d-pg .ad-line select{max-width:210px}
+.a3d-pg [data-ad-count]{width:56px}
+.a3d-pg .ad-note{color:#b6c6d1;line-height:1.5;margin:6px 0}
+.a3d-pg .ad-box output,.a3d-pg .ad-box pre,.a3d-pg [data-ad-status]{display:block;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto;color:#a1e6d6;margin:6px 0}
+.a3d-pg [data-ad-results]{max-height:270px;overflow:auto}
+.a3d-pg [data-ad-results] table{width:100%;text-align:center;border-collapse:collapse}
+.a3d-pg [data-ad-results] th{position:sticky;top:0;background:#28343c;padding:5px}
+.a3d-pg [data-ad-results] td{border-bottom:1px solid #465059;padding:4px}
+.a3d-pg [data-ad-results] canvas{display:block;width:104px}
+.a3d-pg .ad-box canvas[hidden]{display:none}
+.a3d-pg [data-ds=map]{cursor:crosshair}
+.a3d-pg [data-dt-form]{margin-top:14px}
+.a3d-pg .ad-box button[data-ad=compare],.a3d-pg .ad-box button[data-dt-run],.a3d-pg [data-use]{background:#17685e;color:white;border-color:#318478}
 .a3d-pg-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
 .a3d-pg-tabs button.on{background:#2f5d86;color:#fff}
 .a3d-pg-mx{overflow:auto;max-height:50vh}
@@ -258,6 +279,18 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-pg-file input{max-width:180px}
 .a3d-pg input,.a3d-pg select{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
 .a3d-wind input{background:#14171a;color:#dfe4ea;border:1px solid #3a4048;border-radius:3px;padding:3px 4px;min-height:26px}
+
+.mg-board{position:relative;height:260px;overflow:auto;background:radial-gradient(#3d515b 1px,transparent 1px) 0 0/16px 16px #131e26;border:1px solid #425461;margin:8px 0;border-radius:6px}
+.mg-board svg{position:absolute;top:0;left:0;pointer-events:none}
+.mg-board path{stroke:#61c9bb;stroke-width:2;fill:none}
+.mg-board button.mg-card{display:grid;position:absolute;width:158px;height:68px;padding:9px;border:1px solid #4d6473;border-radius:7px;background:#243641;color:#f6fbff;text-align:left;cursor:grab;touch-action:none}
+.mg-board button.active{border-color:#7af7d5;background:#154843}
+.mg-card span,.mg-card b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-card span{color:#86ead7}
+.mg-panel,.mg-panel pre,.mg-panel>div{overflow:auto}
+.mg-panel [role=status]{max-height:90px;color:#93edda;overflow-wrap:anywhere;margin-top:6px}
+.mg-panel input[type=text]{width:100px}
+.mg-panel table{width:100%;text-align:center}
 /* __acad3dV363: the Field report panel (field/fr-panel.js) */
 @media (min-width:900px){.a3d-frp{left:auto;right:8px;transform:none;width:min(470px,calc(100vw - 16px))}}
 .a3d-frp.a3d-frp-min{width:auto;max-width:calc(100vw - 16px);padding:6px 10px}
@@ -288,3 +321,8 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-frp-chip button{min-height:24px;padding:2px 6px}
 .a3d-frp-placing{cursor:crosshair}
 .a3d-frp progress{width:180px}
+
+.mg-board button.mg-port{position:absolute;z-index:2;min-width:0;min-height:0;width:18px;height:18px;border:2px solid #172d36;border-radius:50%;padding:0;background:#f8c782;touch-action:none;cursor:crosshair}
+.mg-board button.mg-port.out{background:#68edcb}
+.mg-board svg{overflow:visible}
+.mg-panel .ad-line{flex-wrap:wrap}

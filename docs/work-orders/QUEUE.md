@@ -9,21 +9,36 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11; 353 to 361 adaptive layout, landscape and the plug-in path, the owner's eighteen decisions as recommended, 2026-12-12, `research-adaptive-layout.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (71 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
+## Ready for Cline, in order (0 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
+
+No open Cline tasks in this queue.
+
+## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
+
+The first nine task lists contain 53 implementation orders plus 19 integration and record tasks. V230 and V232 add 20 implementation orders and four integration and record tasks.
+See [Adaptive design](../dev/ADAPTIVE_DESIGN.md) for commands, examples and test instructions.
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
-| v353 | Tools and definitions: schema check, tool args, versions, definitions, Python header inputs, forms | WO-01 to WO-07 (7) | `v353/TASKS.md` | `v353/v353.test.mjs` |
-| v230 | The model graph on the registry: order, loops, checks, stamps, lacing, run with a cache, the expression language (after v353) | WO-01 to WO-11 (11) | `v230/TASKS.md` | `v230/v230.test.mjs` |
-| v232 | The graph canvas: boxes, ports, hits, wires, zoom, pinch, BimCraft graphs brought in, auto layout, snap | WO-01 to WO-09 (9) | `v232/TASKS.md` | `v232/v232.test.mjs` |
-| v354 | The adjacency calculation: REL values, letters, TCR, CORELAP, CRAFT, QAP | WO-01 to WO-12 (12) | `v354/TASKS.md` | `v354/v354.test.mjs` |
-| v355 | Alternatives compared: seeded variants, measures, signatures, Pareto | WO-01 to WO-07 (7) | `v355/TASKS.md` | `v355/v355.test.mjs` |
-| v356 | Live re-dimensioning: simplex, arrangement, LP re-size | WO-01 to WO-03 (3) | `v356/TASKS.md` | `v356/v356.test.mjs` |
-| v357 | Grid growth in real boundaries (Lopes et al. 2010) | WO-01 to WO-09 (9) | `v357/TASKS.md` | `v357/v357.test.mjs` |
-| v358 | Adaptive reuse screen and stacking | WO-01 to WO-05 (5) | `v358/TASKS.md` | `v358/v358.test.mjs` |
-| v359 | Parking-lot landscape: stalls, trees, islands | WO-01 to WO-05 (5) | `v359/TASKS.md` | `v359/v359.test.mjs` |
-| v360 | Paths within a slope limit | WO-01 to WO-03 (3) | `v360/TASKS.md` | `v360/v360.test.mjs` |
-| v361 | Water quality volume and bioretention | WO-01 to WO-02 (2) | `v361/TASKS.md` | `v361/v361.test.mjs` |
+| v353 | Tools and definitions: schema check, tool args, versions, definitions, Python header inputs, forms | WO-01 to WO-07 (7) | `v353/TASKS.md` | `tests/unit/v353.test.mjs` |
+| v354 | The adjacency calculation: REL values, letters, TCR, CORELAP, CRAFT, QAP | WO-01 to WO-12 (12) | `v354/TASKS.md` | `tests/unit/v354.test.mjs` |
+| v355 | Alternatives compared: seeded variants, measures, signatures, Pareto | WO-01 to WO-07 (7) | `v355/TASKS.md` | `tests/unit/v355.test.mjs` |
+| v356 | Live re-dimensioning: simplex, arrangement, LP re-size | WO-01 to WO-03 (3) | `v356/TASKS.md` | `tests/unit/v356.test.mjs` |
+| v357 | Grid growth in real boundaries (Lopes et al. 2010) | WO-01 to WO-09 (9) | `v357/TASKS.md` | `tests/unit/v357.test.mjs` |
+| v358 | Adaptive reuse screen and stacking | WO-01 to WO-05 (5) | `v358/TASKS.md` | `tests/unit/v358.test.mjs` |
+| v359 | Parking-lot landscape: stalls, trees, islands | WO-01 to WO-05 (5) | `v359/TASKS.md` | `tests/unit/v359.test.mjs` |
+| v360 | Paths within a slope limit | WO-01 to WO-03 (3) | `v360/TASKS.md` | `tests/unit/v360.test.mjs` |
+| v361 | Water quality volume and bioretention | WO-01 to WO-02 (2) | `v361/TASKS.md` | `tests/unit/v361.test.mjs` |
+| v230 | The model graph on the registry: order, loops, checks, stamps, lacing, run with a cache, the expression language (after v353) | WO-01 to WO-11 (11) | `v230/TASKS.md` | `tests/unit/v230.test.mjs` |
+| v232 | The graph canvas: boxes, ports, hits, wires, zoom, pinch, BimCraft graphs brought in, auto layout, snap | WO-01 to WO-09 (9) | `v232/TASKS.md` | `tests/unit/v232.test.mjs` |
+
+## For ChatGPT (the owner, 2026-12-25)
+
+Not Cline's, and not through the gate: one branch and one pull request a part, as its `START.md` says.
+
+| Phase | What | Tasks | Where | Tests |
+|---|---|---|---|---|
+| v375 | From the lot to the money: a Philadelphia lot's limits, the first mass, costs and the yield | A-0 to A-9, B-0 to B-9, C-0 to C-9 | `v375/START.md`, then `v375/TASKS.md` | `v375/tests/` |
 
 ## Dropped and parked against BimCraft and the sister apps (the owner, 2026-11-29; 2026-12-08)
 

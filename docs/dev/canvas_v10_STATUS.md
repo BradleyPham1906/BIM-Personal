@@ -4,6 +4,24 @@ Reference doc for the 3D BIM engine inside canvas_v10.html. Purpose: let a futur
 re-orient in one read instead of re-grepping the whole file. Regenerate line numbers with
 `grep -n "^  function NAME"` before trusting them — they drift as the file grows.
 
+## 2026-12-25 · Integration with origin/main through 9887dc67
+
+Merged the model graph and canvas orders with the design editor. Typed nodes, longest-list evaluation, expression parsing, cache checks, SVG wires and gesture handling use the V230 and V232 functions. The Programme tab hosts the editor and edits require an explicit action. All 1,318 tests and the targeted Chromium checks passed, including a phone viewport.
+
+## 2026-12-24 · V230 to V232 model graph and exploration
+
+`MODELGRAPH` links parameter values, formulas and read-only V353 tools. Input stamps and the V215 order avoid duplicate evaluation. The editor saves each building’s graph and separate positions, supports a pop-out window, and imports BimCraft visual scripts. Seeded sampling and stepped pattern search feed a Pareto table and parallel coordinates. Programme study applies a chosen option through the existing keyed layout command. See [Adaptive design](ADAPTIVE_DESIGN.md).
+
+## 2026-12-24 · V353 to V361 adaptive design
+
+Implemented on `codex/algorithmic-design-v353-v361` through `922490d6`. See [Adaptive design](ADAPTIVE_DESIGN.md) for launch instructions, examples and limits.
+
+- V353 adds the tool registry, BIM mirror, checked definition forms and sealed Python execution. The C-09 probe in `docs/research/experiments/adaptive-layout/verify-python-host.py` returned 42 over loopback HTTP. Chromium blocked the file import, so Python uses the existing BIM runtime in its frame.
+- V354 to V356 connect REL, TCR, ordering and scoring to Programme, compare seeded options and preserve arrangements on feasible drags. Placement reconciles keyed rooms in one undo step.
+- V357 and V358 add grid growth and repair, reuse screening, floor assignment and saved layouts. A changed plate or obstruction requires a new preview.
+- V359 to V361 add parking studies from Civil or row counts, slope-limited terrain paths and stormwater sizing alongside Rain flow. Civil proposals remain previews. V247 was retired.
+- All nine phase suites moved to `tests/unit/`. Added `adaptive-design.test.mjs` and `tests/e2e/bim_phase353_361_design_check.py`. The Chromium run covers the three commands, undo, two storeys, building selection, Civil and Python.
+
 ## Code-reuse policy (corrected 2026-09-06 — read this before citing "never copy" anywhere below)
 
 Earlier entries in this doc (the V45 note and the "FreeCAD-branding/attribution audit" section)

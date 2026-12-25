@@ -136,6 +136,7 @@ import { bimPbMenu } from '../ui/path-bar.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
 import { hubHandOffCmd } from '../hub/hub.js';
 import { bimCmdHandOff } from './command-catalogue.js';
+import { bimDesignPanelOpen } from './design-tools.js';
 
   /* ================= __acad3dV86: the command palette runs against the BIM engine =========
 
@@ -196,6 +197,10 @@ import { bimCmdHandOff } from './command-catalogue.js';
     fieldreport:function(){frCommand();},   /* __acad3dV363 */
     facade:function(){bimFacCommand();},   /* __acad3dV192 */
     wind:function(){bimWindCommand();},
+    modelgraph:function(){bimDesignPanelOpen('model');},
+    designtools:function(){bimDesignPanelOpen('tools');},
+    layouts:function(){bimDesignPanelOpen('layout');},
+    sitedesign:function(){bimDesignPanelOpen('site');},
     bubbles:function(){bimPgCommand();},   /* __acad3dV234 */   /* __acad3dV221 */
     explodeview:function(){bimXvCommand();},   /* __acad3dV275 */
     walk:function(){bimWalkCommand();},   /* __acad3dV203 */

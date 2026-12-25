@@ -113,7 +113,7 @@ function bimDvFacts(){
   D=bimZnDesign(g,null);
   F.height=D.height>0?D.height:box&&box.y1>g?Math.round((box.y1-g)*100)/100:null;
   F.cover=D.coverArea>0?D.coverArea:null;
-  F.farMax=z.far>0?z.far:null;F.heightMax=z.maxH>0?z.maxH:null;F.coverMax=z.cover>0?z.cover:null;
+  F.farMax=z.far>0?z.far:null;F.heightMax=z.maxH>0?z.maxH:null;F.unitsMax=z.homes>0?z.homes:null;F.coverMax=z.cover>0?z.cover:null;
   F.gfaMax=F.farMax&&F.site?F.farMax*F.site:null;
   return F;
 }

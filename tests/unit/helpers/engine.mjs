@@ -50,7 +50,8 @@ export function loadEngine() {
   const { code, names, testNames } = engineSource();
   // Sloppy mode, as in the browser; the engine's own try/catch is left out so a failure is seen here.
   const allNames = [...new Set([...names, ...testNames])].sort();
-  const run = new Function(code + '\nreturn {' + allNames.map((n) => n + ':' + n).join(',') + '};');
+  // A name a test asks for before its code is written reads as undefined, so that test fails and the others run (V375).
+  const run = new Function(code + '\nreturn {' + allNames.map((n) => n + ':typeof ' + n + "==='undefined'?undefined:" + n).join(',') + '};');
   cached = run.call(globalThis);
   return cached;
 }

@@ -34,6 +34,7 @@ import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimToggleSun } from '../site/shadows.js';
 import { bimAnzAreasHtml } from '../structure/analysis-properties.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
+import { bimDesignPanelOpen } from '../commands/design-tools.js';
 
   /* ================= __acad3dV141: Properties' tabs, with nothing selected =================
      The model's groups, sorted into tabs. Every tab's groups are in the page and the others
@@ -207,7 +208,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       status:ra?ra.name+': '+ra.ponds.length+' pond'+(ra.ponds.length===1?'':'s')+(ra.ponds.length?', '+bimDispNum(ra.pondVolume,1)+' m\u00b3 held, the deepest '+bimDispNum(ra.ponds[0].depth,2)+' m':'')+
         '; flow lines where '+bimDispNum(ra.threshold*ra.cell*ra.cell,0)+' m\u00b2 or more drains'+(bimSimStale(ra)?' (the surface has changed since)':''):
         (ter?'Where rain runs and ponds on '+ter.name:'No terrain yet: make one with SURVEY, or get the site context'),
-      acts:[{act:'rain:run',label:ra?'Run again':'Run',pri:true,off:ter?'':'No terrain yet'},{act:'sim:clear:rain',label:'Clear',off:ra?'':'Not run'}]});
+      acts:[{act:'rain:design',label:'Paths and bioretention'},{act:'rain:run',label:ra?'Run again':'Run',pri:true,off:ter?'':'No terrain yet'},{act:'sim:clear:rain',label:'Clear',off:ra?'':'Not run'}]});
     C=bimDgCards().concat(C);   /* __acad3dV164: what Analyze site draws, first in its category */
     bimLbCards().forEach(function(c){C.push(c);});   /* __acad3dV172b: Ladybug's rows, in Climate */
     bimLbsCards().forEach(function(c){C.push(c);});   /* __acad3dV172c: and its studies on the model */
@@ -289,6 +290,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     else if(k==='sunhours:run')bimSunHoursCommand();   /* __acad3dV143 */
     else if(k==='solar:run'){bimSolarCommand();bimAnalyzeRefresh();return true;}
     else if(k==='solar:colour'){bimLensSet('prop','Solar on roof (kWh/m2 a year)');}
+    else if(k==='rain:design')bimDesignPanelOpen('site');
     else if(k==='rain:run')bimRainCommand(null);
     else if(k.indexOf('sim:clear:')===0)bimSimClear(k.slice(10));
     else if(k.indexOf('layer:')===0)bimResultLayerAdd(k.slice(6));   /* __acad3dV148 */

@@ -18,7 +18,7 @@ Layout view: drag the boundary's edge and the rooms resize live, keeping who is 
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/bim/layout-redim.js` | new, after `js/engine/bim/layout-alternatives.js` in `src/index.html` (header done) | 3 pure functions (part 5) | Cline, WO-01 to WO-03 |
-| `docs/work-orders/v356/v356.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v356.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | wiring, the interface, saving and undo | Claude, C-04, C-05 |
 
 ## 4. Units

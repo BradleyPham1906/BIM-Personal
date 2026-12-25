@@ -13,12 +13,14 @@ import { bimShrClean } from '../history/hub-share.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimEnsureTypes } from '../bim/type-instance-params.js';
 import { bimPfmClean } from '../bim/proforma-panel.js';
+import { A3D_PG, bimPgBuild, bimPgRender } from '../bim/program-panel.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
 import { bimUnFeet, bimUnTyped } from '../properties/units-project.js';
 import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
+import { refreshProps } from '../site-analysis/panel.js';
 import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
 import { bimBldValid } from '../bim/bim-model.js';
 import { toScreen } from '../io/import-entry.js';
@@ -334,10 +336,13 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   }
   /* __acad3dV164: held while a run of many steps is under way, after the one snapshot it takes */
   var bimUndoHold=false;
-  function pushUndo(){
+  function bimDesignSelection(){
+    return {designSelection:true,sel:A3D.sel,sel2:A3D.sel2,selSet:(A3D.selSet||[]).slice()};
+  }
+  function pushUndo(selectionOnly){
     if(undoSuspend||bimUndoHold)return;
     bimXvBeforeEdit();   /* __acad3dV275: the Explode view closes before the model changes */
-    UNDO_STACK.push(bimSnapshotState());
+    UNDO_STACK.push(selectionOnly===true?bimDesignSelection():bimSnapshotState());
     if(UNDO_STACK.length>UNDO_MAX)UNDO_STACK.shift();
     REDO_STACK.length=0;
   }
@@ -387,23 +392,30 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     bimSyncActiveGlobal();
     refreshTree();refreshHud();refreshLevels();refreshLayers();refreshViews();bimSheetViewRefresh();paint();
     bimPresPanelRefresh();   /* __acad3dV162 */
+    if(A3D_PG.open){A3D_PG.sim=null;bimPgBuild();bimPgRender();}
     bimBrdRestored();   /* __acad3dV172b: the open board, as the record now is */
     undoSuspend=false;
     return true;
   }
+  function bimUndoStep(source,destination){
+    var state=source.pop();
+    if(state&&state.designSelection){
+      destination.push(bimDesignSelection());
+      A3D.sel=state.sel;A3D.sel2=state.sel2;A3D.selSet=state.selSet;
+      refreshTree();refreshProps();paint();return true;
+    }
+    destination.push(bimSnapshotState());
+    return bimRestoreState(state);
+  }
   function doUndo(){
     if(A3D_BCA.open&&bimCraftAppAct('undo'))return;   /* __acad3dV323: in the BIM mode the BIM model's undo */
     if(!UNDO_STACK.length){a3dToast('Nothing to undo');return;}
-    REDO_STACK.push(bimSnapshotState());
-    var st=UNDO_STACK.pop();
-    if(bimRestoreState(st)){saveSoon();a3dToast('Undo');}
+    if(bimUndoStep(UNDO_STACK,REDO_STACK)){saveSoon();a3dToast('Undo');}
   }
   function doRedo(){
     if(A3D_BCA.open&&bimCraftAppAct('redo'))return;
     if(!REDO_STACK.length){a3dToast('Nothing to redo');return;}
-    UNDO_STACK.push(bimSnapshotState());
-    var st=REDO_STACK.pop();
-    if(bimRestoreState(st)){saveSoon();a3dToast('Redo');}
+    if(bimUndoStep(REDO_STACK,UNDO_STACK)){saveSoon();a3dToast('Redo');}
   }
   var PILL_PAN='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 11.5V7a1.4 1.4 0 0 1 2.8 0v3.2M9.8 10V5.4a1.4 1.4 0 0 1 2.8 0V10M12.6 10.2V6.4a1.4 1.4 0 0 1 2.8 0v5c0 3.6-2.1 5.8-5.2 5.8-2.3 0-3.7-1-4.8-3l-1.8-3.2c-.5-.9.6-1.8 1.4-1.1l2 1.8"/></svg>';
   var PILL_ORBIT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.4"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-25 12 12)"/></svg>';

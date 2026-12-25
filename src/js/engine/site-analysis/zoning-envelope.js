@@ -32,11 +32,11 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
      docs/research/research-zoning-envelope-yield.md. A3D.site.zoning is the record; everything else is
      worked out from it and the property, when asked. */
   var BIM_ZN_ROLES=['front','side','rear'];
-  var BIM_ZN_DEF={district:'',uses:'',source:'',far:null,maxH:null,maxStoreys:null,cover:null,
+  var BIM_ZN_DEF={district:'',uses:'',source:'',far:null,maxH:null,maxStoreys:null,cover:null,homes:null, /* __acad3dV375: homes limit */
     front:0,side:0,rear:0,baseH:null,step:0,skyH:null,skyR:null,sideH:null,sideR:null,rearH:null,rearR:null,
     frontSteps:[],sideSteps:[],rearSteps:[],frontLeg:0,legRoles:[],
     f2f:3.2,eff:82,unit:75,res:100,park:1,parkNon:0};
-  var BIM_ZN_FIELDS={district:['text',40],uses:['text',200],source:['text',200],far:['num',0,50],maxH:['num',0,1000],maxStoreys:['int',0,300],cover:['num',1,100],
+  var BIM_ZN_FIELDS={district:['text',40],uses:['text',200],source:['text',200],far:['num',0,50],maxH:['num',0,1000],maxStoreys:['int',0,300],cover:['num',1,100],homes:['int',1,100000],
     front:['num',0,500],side:['num',0,500],rear:['num',0,500],baseH:['num',0,1000],step:['num',0,200],
     skyH:['num',0,1000],skyR:['num',0.05,50],sideH:['num',0,1000],sideR:['num',0.05,50],rearH:['num',0,1000],rearR:['num',0.05,50],
     frontLeg:['int',0,999],f2f:['num',2,10],eff:['num',30,100],unit:['num',10,1000],res:['num',0,100],park:['num',0,10],parkNon:['num',0,50]};
@@ -985,7 +985,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
       if(cand)['district','far','height'].forEach(function(k){if(cand[k])lay.push(cand[k].layer+': '+cand[k].attr);});
       s+='<div class="a3d-znf">'+bimZnInput('district','District')+
         (cand?'<label>From the layers<button type="button" class="a3d-anzbtn" data-saact="znlayer" title="'+bimEsc(lay.join('; '))+'">Use '+bimEsc(bimZnFoundText(cand))+'</button></label>':'<label>From the layers<span class="a3d-znhint" style="margin:4px 0 0">No zoning layer under the lot</span></label>')+
-        bimZnInput('uses','Permitted uses','w')+bimZnInput('far','Floor area ratio')+bimZnInput('maxH','Height limit (m)')+bimZnInput('maxStoreys','Storeys limit')+bimZnInput('cover','Coverage limit (%)')+
+        bimZnInput('uses','Permitted uses','w')+bimZnInput('far','Floor area ratio')+bimZnInput('maxH','Height limit (m)')+bimZnInput('maxStoreys','Storeys limit')+bimZnInput('cover','Coverage limit (%)')+bimZnInput('homes','Homes limit')+
         '<div class="a3d-znhd">Front<small>the street side</small></div>'+bimZnInput('front','Setback (m)');
       s+=G?'<label>Front of the lot<select data-znf="frontLeg">'+G.legs.map(function(l,i){return '<option value="'+i+'"'+(i===G.front?' selected':'')+'>Side '+(i+1)+' · '+bimClimFmt(l.len,0)+' m</option>';}).join('')+'</select></label>':'<span></span>';
       s+=bimZnInput('baseH','Street wall height (m)')+bimZnInput('step','Stepback above it (m)')+bimZnInput('skyH','Sky plane starts at (m)')+bimZnInput('skyR','Sky plane ratio (V:H)')+bimZnStepsHtml('front')+

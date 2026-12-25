@@ -1,7 +1,7 @@
 /* V232's work-order tests (docs/work-orders/v232/SPEC.md): the pure functions of src/js/engine/ui/node-canvas.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v232/v232.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v232/v232.test.mjs
+   Part of the unit suite. Run them with:
+     node --test tests/unit/v232.test.mjs
+     node --test --test-name-pattern="WO-01" tests/unit/v232.test.mjs
    A function not built yet fails its own cases and no others. The file is read as text.
    Expected values are worked by hand from the spec's sizes (BIM_NC); the import case is a graph in BimCraft's own
    visual-script format (runtime/bimcraft-app/0.13.0/.../addons/visual-script/graph.js, its header). */
@@ -11,11 +11,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimNcBox', 'bimNcPort', 'bimNcHit', 'bimNcWire', 'bimNcZoomAt', 'bimNcPinch', 'bimNcFromBimcraft', 'bimNcAutoLayout', 'bimNcSnap'];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/ui/node-canvas.js'), 'utf8');
-  if (process.env.V232_REF) src += fs.readFileSync(process.env.V232_REF, 'utf8');
   src = src.replace(/^import \{[^}]*\} from '[^']+';\n/gm, '').replace(/\nexport \{[^}]*\};\n?$/, '\n');
   return new Function(src + '\nreturn {' + NAMES.map((n) => n + ':typeof ' + n + "==='function'?" + n + ':undefined').join(',') + '};')();
 }

@@ -7,6 +7,7 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_REV, saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
+import { bimDesignCall } from './design-tools.js';
 import { bimFlowEval, bimSdkCheck, bimSdkSnapshot } from './flows.js';
 
   /* ================= __acad3dV215: Flows and Apps, the panel (WO-05) =================
@@ -192,22 +193,26 @@ import { bimFlowEval, bimSdkCheck, bimSdkSnapshot } from './flows.js';
   }
   /* one checked message: what the app gets back */
   function bimSdkHandle(msg,origin){
-    var origins=bimFlwApps().map(function(a){return bimFlwOrigin(a.url);}),c=bimSdkCheck(msg,BIM_SDK_CMDS,origin,origins),a,f,ids,i;
+    var origins=bimFlwApps().map(function(a){return bimFlwOrigin(a.url);}),c=bimSdkCheck(msg,BIM_SDK_CMDS,origin,origins);
     if(!c.ok)return c;
-    a=msg.args||{};
-    if(msg.cmd==='snapshot'){
+    return bimDesignCall(msg.cmd,msg.args||{});
+  }
+  function bimSdkRun(cmd,a){
+    var f,ids,i;
+    if(cmd==='snapshot'){
       f=Array.isArray(a.fields)?a.fields.filter(function(x){return BIM_SDK_FIELDS.indexOf(x)>=0;}):BIM_SDK_FIELDS;
       return {ok:true,result:bimSdkSnapshot(bimSdkState(),f)};
     }
-    if(msg.cmd==='select'){
+    if(cmd==='select'){
       ids=Array.isArray(a.ids)?a.ids:[];
       for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===ids[0])break;
       if(ids.length&&i===A3D.objs.length)return {ok:false,why:'no object '+ids[0]};
+      pushUndo(true);
       A3D.sel=ids.length?ids[0]:null;A3D.selSet=A3D.sel?[A3D.sel]:[];A3D.sel2=null;refreshTree();refreshProps();paint();
       return {ok:true,result:{selection:A3D.sel?[A3D.sel]:[]}};
     }
-    if(msg.cmd==='toast'){a3dToast(String(a.text||'').slice(0,200));return {ok:true,result:null};}
-    return {ok:false,why:'unknown command '+msg.cmd};
+    if(cmd==='toast'){a3dToast(String(a.text||'').slice(0,200));return {ok:true,result:null};}
+    return {ok:false,why:'unknown command '+cmd};
   }
   function bimFlwWire(){
     if(A3D_FLW.wired)return;
@@ -251,5 +256,5 @@ import { bimFlowEval, bimSdkCheck, bimSdkSnapshot } from './flows.js';
   }
 export {
   A3D_FLW, bimFlwAddApp, bimFlwAddNode, bimFlwApply, bimFlwCleanApps, bimFlwClose, bimFlwOpen, bimFlwRunApp,
-  bimFlwSet, bimFlwTick, bimSdkHandle
+  bimFlwSet, bimFlwTick, bimSdkHandle, bimSdkRun
 };

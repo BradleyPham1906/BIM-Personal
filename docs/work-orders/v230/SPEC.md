@@ -21,7 +21,7 @@ A design is a graph: a slider for the bay count feeds the layout tool, whose roo
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/commands/model-graph.js` | new, after `js/engine/commands/definitions.js` in `src/index.html` (header done) | 11 pure functions (part 5) and two tables | Cline, WO-01 to WO-11 |
-| `docs/work-orders/v230/v230.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v230.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | node types from the registry, the graph in the project, running on change, undo | Claude, C-12, C-13 |
 
 ## 4. Units

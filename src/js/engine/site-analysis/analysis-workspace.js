@@ -334,6 +334,7 @@ import { saveSoon } from '../core/objects-save.js';
     if(!placed)h+='<input type="text" id="a3d-saaddr" class="a3d-awl-addr" data-saaddr="1" maxlength="200" enterkeyhint="search" autocomplete="off" placeholder="A street address or a place" aria-label="The site\'s address">';
     h+='<div class="a3d-awl-bd">'+(P.length?bimEsc(P[0].name+', '+bimDispNum(bimPropertyGeometry(P[0]).area,1)+' m\u00b2'):
       'No boundary yet: <button type="button" class="a3d-awl-lk" data-saact="cmd:propertyshape">from a shape</button> or <button type="button" class="a3d-awl-lk" data-saact="cmd:propertyline">from bearings</button>')+'</div>';
+    h+='<button type="button" class="a3d-anzbtn" data-design-open="site">Parking, paths and bioretention</button>';
     dn=R.steps.filter(function(s){return s.state!=='wait'&&s.state!=='busy';}).length;
     now=R.steps.filter(function(s){return s.state==='busy';}).map(function(s){return s.name;});
     h+='<button type="button" class="a3d-anzbtn pri a3d-awl-go" data-saact="analyze"'+(R.busy?' disabled':'')+'>'+(R.busy?'Analyzing ...':(D.last?'Analyze site again':'Analyze site'))+'</button>'+

@@ -18,7 +18,7 @@ Properties and the command palette: every design function the app exposes as a t
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/commands/definitions.js` | new, after `js/engine/commands/command-catalogue.js` in `src/index.html` (header done) | 7 pure functions (part 5) | Cline, WO-01 to WO-07 |
-| `docs/work-orders/v353/v353.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v353.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | wiring, the interface, saving and undo | Claude, C-08, C-09, C-10 |
 
 ## 4. Units

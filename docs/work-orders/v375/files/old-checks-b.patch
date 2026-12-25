@@ -1,0 +1,21 @@
+diff --git a/tests/e2e/bim_phase371_mass_check.mjs b/tests/e2e/bim_phase371_mass_check.mjs
+index 9904bca8..67399613 100644
+--- a/tests/e2e/bim_phase371_mass_check.mjs
++++ b/tests/e2e/bim_phase371_mass_check.mjs
+@@ -45,12 +45,12 @@ const toast = () => page.evaluate(() => (document.getElementById('a3d-toast') ||
+ const undo = async () => { await page.evaluate(() => window.__a3dRunCmd('undo')); await page.waitForTimeout(250); };
+ if (part !== 'building') {
+   await open(); await tap(C + '[data-paact="mass"]'); await until(() => window.__a3dMn.list().length === 1); let m = (await list())[0], f = await facts(); await page.waitForTimeout(300); await shot('new');
+-  ck(m.n === 4 && near(m.h, 12.4) && near(m.gba, 7200, 1) && m.usage === 'use-res' && m.y0 === 0 && f.gfa === 6480 && f.units === 69, 'Draw a mass: 4 storeys of 1800 m2 on the lot, homes counted (' + J([m, f]) + ')');
++  ck(m.n === 6 && near(m.h, 18.6) && near(m.gba, 10000, 1) && m.usage === 'use-res' && m.y0 === 0 && f.gfa === 9000 && f.units === 96, 'Draw a mass: all the limits allow (V375), 6 storeys, 9000 m2, homes counted (' + J([m, f]) + ')');
+   ck(await page.evaluate(() => !!document.querySelector('#a3d-pacard [data-mn="n"]') && document.documentElement.scrollWidth <= window.innerWidth && [...document.querySelectorAll('#a3d-pacard [data-mn]')].every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= window.innerWidth; })), 'its card opens with the storeys, and fits');
+   await hit('plus'); const t1 = (await list())[0].n, foc = await page.evaluate(() => document.activeElement.getAttribute('data-mn')); await hit('plus'); await hit('minus'); m = (await list())[0]; f = await facts();
+-  ck(t1 === 5 && m.n === 5 && near(m.h, 15.5) && f.gfa === 8100 && f.units === 86 && foc === 'plus', 'plus, plus, minus: 5 storeys, 8100 m2, 86 homes; the button keeps the focus (' + J([m.n, m.h, f, foc]) + ')');
+-  await undo(); ck((await list())[0].n === 4, 'one Undo takes the run of presses back');
+-  await open(); await hit('fill'); m = (await list())[0]; const w1 = await toast(); await shot('fill'); ck(m.n === 5 && /5 storeys: the floor area ratio/.test(w1), 'Fill: 5 storeys, the ratio stops it (' + w1.slice(-90) + ')');
++  ck(t1 === 7 && m.n === 7 && near(m.h, 21.7) && f.gfa === 10500 && f.units === 112 && foc === 'plus', 'plus, plus, minus: 7 storeys, 10500 m2, 112 homes; the button keeps the focus (' + J([m.n, m.h, f, foc]) + ')');
++  await undo(); ck((await list())[0].n === 6, 'one Undo takes the run of presses back');
++  await page.evaluate(() => window.__a3dMn.set(window.__a3dMn.list()[0].id, 3)); await page.waitForTimeout(200); await open(); await hit('fill'); m = (await list())[0]; const w1 = await toast(); await shot('fill'); ck(m.n === 6 && /6 storeys: the floor area ratio/.test(w1), 'Fill: 6 storeys, the ratio stops it (' + w1.slice(-90) + ')');
+   await page.evaluate(() => window.__a3dZnSet('far', 6)); await open(); await hit('fill'); m = (await list())[0]; const w2 = await toast(); f = await facts(); ck(m.n === 8 && /height limit/.test(w2) && f.height <= 25, 'at FAR 6: 8 storeys, the height stops it (' + f.height + ' m)');
+   await page.evaluate(() => window.__a3dZnSet('maxStoreys', 6)); ck(J(await page.evaluate(() => window.__a3dMn.fits(window.__a3dMn.list()[0].id))) === '{"n":6,"by":"storeys"}', 'a storeys limit of 6: 6'); await page.evaluate(() => window.__a3dZnSet('maxStoreys', ''));
+   await open(); await page.fill(C + '[data-mn="n"]', '3'); await page.keyboard.press('Enter'); await page.waitForTimeout(200); ck((await list())[0].n === 3, 'a number typed: 3 storeys');

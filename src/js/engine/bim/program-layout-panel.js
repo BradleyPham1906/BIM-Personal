@@ -8,13 +8,15 @@ import { bimGlAxes } from './program-graph-lab.js';
 import {
   bimPlBands, bimPlBayWidth, bimPlCorridors, bimPlScore, bimPlSmall, bimPlStair, bimPlWallGraph
 } from './program-layout.js';
-import { A3D_PG, bimPgRender } from './program-panel.js';
+import { A3D_PG, bimPgGraphOf, bimPgRender } from './program-panel.js';
 import { bimGlPaths } from './program-lab-panel.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimGelKey, bimGelReconcile } from './generated-elements.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
+import { bimAdBands, bimAdBuild, bimAdContext, bimAdKeep, bimAdOrder } from './adaptive-plan.js';
+import { bimAdDraw, bimAdHandle, bimAdPanel, bimAdScore, bimAdSummary } from './adaptive-panel.js';
 
   /* ================= __acad3dV236 WO-09: the Layout view =================
      docs/work-orders/v236/SPEC.md. A building's programme laid out as a schematic plan (program-layout.js): the bay width
@@ -34,7 +36,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     var g=b.progGraph&&b.progGraph.layout||{},o={},k;
     for(k in BIM_LY_DEF)if(BIM_LY_DEF.hasOwnProperty(k))o[k]=g.hasOwnProperty(k)?g[k]:BIM_LY_DEF[k];
     o.depth=bimLyNum(o.depth,2,30,6);o.corridor=bimLyNum(o.corridor,0.8,10,1.8);o.growth=Math.floor(bimLyNum(o.growth,0,50,0));
-    o.x=bimLyNum(o.x,-1e7,1e7,0);o.z=bimLyNum(o.z,-1e7,1e7,0);o.order=o.order==='programme'?'programme':'diagram';
+    o.x=bimLyNum(o.x,-1e7,1e7,0);o.z=bimLyNum(o.z,-1e7,1e7,0);o.order=['programme','corelap','aldep'].indexOf(o.order)>=0?o.order:'diagram';
     return o;
   }
   /* betweenness (Brandes, unweighted) over the rooms' links: {id: score}, each pair counted once */
@@ -72,8 +74,9 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     if(!bay)return {error:'The rooms have no area'};
     cl=bimPlSmall(R,L,bay.bay,set.depth,0.6,3);
     units=cl.map(function(c,n){return {ids:c.ids,k:Math.max(1,Math.round(c.area/(bay.bay*set.depth))),areas:c.ids.map(function(x){return areas[x];}),n:n};});
-    if(set.order==='diagram'&&orderOf){
-      units.forEach(function(u){var s=0,m=0;u.ids.forEach(function(x){if(orderOf.hasOwnProperty(x)){s+=orderOf[x];m++;}});u.o=m?s/m:Infinity;});
+    if(set.order==='corelap'||set.order==='aldep')orderOf=bimAdOrder(R,L,set.order);
+    if(orderOf){
+      units.forEach(function(u){var s=0,m=0;u.ids.forEach(function(x){if(Object.prototype.hasOwnProperty.call(orderOf,x)){s+=orderOf[x];m++;}});u.o=m?s/m:Infinity;});
       units.sort(function(p,q){return p.o-q.o||p.n-q.n;});
     }
     if(set.growth>0)units.push({ids:['Growth'],k:set.growth,areas:[1]});
@@ -111,7 +114,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     return {bay:bay,units:units,bands:bands,rects:rects,graph:g,corr:corr,net:net,stair:stair,entrance:ent,score:score,problems:problems,noDoor:noDoor,length:bands.length,floor:floor};
   }
   /* the building's plan: its programme, Graph Lab's paths within it, the diagram's order along its long axis */
-  function bimLyBuild(bid){
+  function bimLyBuild(bid,study){
     var b=bimEnsureBuildings().filter(function(x){return x.id===bid;})[0],P,set,ord=null,S=A3D_PG.sim,pts=[],ax,paths;
     if(!b)return {error:'No such building'};
     P=bimIntProgOf(b);set=bimLySet(b);
@@ -121,7 +124,11 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       S.nodes.forEach(function(n){if(n.id.indexOf(bid+'/')!==0)return;var use=n.item.slice(bid.length+1),id=n.id.indexOf('#')>0?use+' #'+n.id.slice(n.id.lastIndexOf('#')+1):use;ord[id]=n.x*Math.cos(ax.angle)+n.y*Math.sin(ax.angle);});
     }
     paths=bimGlPaths().map(function(p){return {freq:p.freq,rooms:p.rooms.filter(function(x){return x.indexOf(bid+'/')===0;}).map(function(x){var u=x.slice(bid.length+1);return u.indexOf('#')>0?u.replace(/#(\d+)$/,' #$1'):u;})};});
-    A3D_PLY.plan=bimLyPlan(P.items,P.relations,paths,set,ord);
+    if(study){
+      set.depth=study.depth;set.corridor=study.corridor;set.order=study.order;
+      return bimAdBands(bimAdContext(b,P,paths,set,null));
+    }
+    A3D_PLY.plan=bimAdBuild(b,P,paths,set,ord);
     A3D_PLY.plan.set=set;A3D_PLY.plan.bid=bid;
     return A3D_PLY.plan;
   }
@@ -131,31 +138,40 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     pushUndo();
     if(!b.progGraph||typeof b.progGraph!=='object')b.progGraph={pos:{},pins:{},weights:{}};
     if(!b.progGraph.layout||typeof b.progGraph.layout!=='object')b.progGraph.layout={};
+    delete b.progGraph.adaptive;
     b.progGraph.layout[k]=k==='order'?String(v):parseFloat(v);
     saveSoon();bimPgRender();
     return bimLySet(b)[k];
   }
   /* the rooms made in the model on the active level, keyed so a run again updates them in place */
-  function bimLyPlace(bid){
-    var pl=bimLyBuild(bid),gid,lv,y,ex,der=[],M,i,o,made=0,kept=0,gone=0,by={};
+  function bimLyPlace(bid,choice){
+    var pl=choice||bimLyBuild(bid),gid,lv,y,ex,der=[],M,i,o,made=0,kept=0,gone=0,by={};
     if(pl.error){a3dToast('Layout: '+pl.error);return {error:pl.error};}
     gid='layout-'+String(bid).replace(/[|\/:]/g,'-');
-    lv=A3D.levels.filter(function(l){return l.id===A3D.activeLevel;})[0];y=lv&&isFinite(lv.elev)?lv.elev:0;
+    var levels=A3D.levels.filter(function(l){return l.buildingId===bid;});
+    lv=levels.filter(function(l){return l.id===A3D.activeLevel;})[0]||levels[0];
+    if(!lv){a3dToast('Add a level to this building first.');return {error:'No building level.'};}
+    y=isFinite(lv.elev)?lv.elev:0;
     for(i=0;i<pl.rects.length;i++){
-      var r=pl.rects[i],K=bimGelKey(gid,[['room',String(r.id).replace(/[|\/:]/g,'-')]]),x0=pl.set.x+r.x,z0=pl.set.z+r.y;
-      if(K.error)continue;
-      der.push({key:K.key,name:r.id,pts:[[x0,z0],[x0+r.w,z0],[x0+r.w,z0+r.h],[x0,z0+r.h]]});
+      var r=pl.rects[i],K=bimGelKey(gid,[['room',String(r.id).replace(/[|\/:]/g,'-')]]),x0=(pl.offset?pl.offset[0]:pl.set.x)+r.x,z0=(pl.offset?pl.offset[1]:pl.set.z)+r.y;
+      if(r.part)K=bimGelKey(gid,[['room',String(r.id).replace(/[|\/:]/g,'-')],['part',r.part]]);
+      if(K.error)return {error:K.error};
+      der.push({key:K.key,name:r.id,level:r.level||lv.id,y:r.elev===undefined?y:r.elev,pts:[[x0,z0],[x0+r.w,z0],[x0+r.w,z0+r.h],[x0,z0+r.h]]});
     }
     ex=A3D.objs.filter(function(x){return x.t==='room'&&x.gen&&x.gen.g===gid;});
     M=bimGelReconcile(ex.map(function(x){return {id:x.id,key:x.gen.k};}),der);
     if(M.error){a3dToast('Layout: '+M.error);return {error:M.error};}
     pushUndo();
+    if(choice){
+      if(choice.study)bimPgGraphOf(bimEnsureBuildings().filter(function(b){return b.id===bid;})[0]).layout=choice.set;
+      bimAdKeep(choice);
+    }
     for(i=0;i<A3D.objs.length;i++)by[A3D.objs[i].id]=A3D.objs[i];
-    M.update.forEach(function(u){o=by[u.id];o.pts=u.item.pts;o.area=bimPolyArea(u.item.pts);o.name=u.item.name;o.y=y;o.levelId=A3D.activeLevel;kept++;});
+    M.update.forEach(function(u){o=by[u.id];o.pts=u.item.pts;o.area=bimPolyArea(u.item.pts);o.name=u.item.name;o.y=u.item.y;o.levelId=u.item.level;o.pos=[0,0,0];kept++;});
     M.create.forEach(function(d){
       A3D.counts.room=(A3D.counts.room||0)+1;
-      A3D.objs.push({id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'room',name:d.name,col:'#7fd4c4',pos:[0,0,0],pts:d.pts,y:y,area:bimPolyArea(d.pts),
-        levelId:A3D.activeLevel,layer:A3D.activeLayer,gen:{g:gid,k:d.key}});
+      A3D.objs.push({id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'room',name:d.name,col:'#7fd4c4',pos:[0,0,0],pts:d.pts,y:d.y,area:bimPolyArea(d.pts),
+        levelId:d.level,layer:A3D.activeLayer,gen:{g:gid,k:d.key}});
       made++;
     });
     if(M.remove.length){var rm={};M.remove.forEach(function(id){rm[id]=1;});gone=M.remove.length;A3D.objs=A3D.objs.filter(function(x){return !rm[x.id];});}
@@ -167,6 +183,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   function bimLyDraw(){
     var cv=document.querySelector('#a3d-pg canvas[data-lycv]'),pl=A3D_PLY.plan,g,W,H,s,X,Y,ox,oy,Lz,k;
     if(!cv||!pl||pl.error)return 0;
+    if(pl.adaptive)return bimAdDraw(cv,pl);
     g=cv.getContext('2d');W=cv.width;H=cv.height;Lz=2*pl.set.depth+pl.set.corridor;
     g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
     s=Math.min((W-24)/Math.max(1,pl.length),(H-24)/Math.max(1,Lz));ox=12+((W-24)-pl.length*s)/2;oy=12+((H-24)-Lz*s)/2;
@@ -184,6 +201,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       g.strokeStyle='rgba(230,120,20,0.9)';g.lineWidth=pl.corr.edges[k].spine?5:3;g.beginPath();g.moveTo(X(a[0]),Y(a[1]));g.lineTo(X(b[0]),Y(b[1]));g.stroke();
     }
     if(pl.stair){var p=pl.graph.v[pl.stair.vertex];g.fillStyle='#1d2a36';g.fillRect(X(p[0])-5,Y(p[1])-5,10,10);}
+    bimAdHandle(cv,pl,ox,oy,s);
     return pl.bands.rooms.length;
   }
   function bimLyHtml(){
@@ -192,11 +210,13 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     pl=bimLyBuild(bid);S=pl.set||bimLySet(B.filter(function(b){return b.id===bid;})[0]);
     h='<div class="a3d-pfm-sec">Building <select data-pgb>'+B.map(function(b){return '<option value="'+bimEsc(b.id)+'"'+(b.id===bid?' selected':'')+'>'+bimEsc(b.name||b.id)+'</option>';}).join('')+'</select>'+
       ' depth <input data-ly="depth" value="'+S.depth+'" style="width:40px" inputmode="decimal"> m, corridor <input data-ly="corridor" value="'+S.corridor+'" style="width:40px" inputmode="decimal"> m, '+
-      'growth <input data-ly="growth" value="'+S.growth+'" style="width:34px" inputmode="numeric"> bays, order <select data-ly="order"><option value="diagram"'+(S.order==='diagram'?' selected':'')+'>the bubble diagram</option><option value="programme"'+(S.order==='programme'?' selected':'')+'>the programme</option></select></div>'+
+      'growth <input data-ly="growth" value="'+S.growth+'" style="width:34px" inputmode="numeric"> bays, order <select data-ly="order"><option value="diagram"'+(S.order==='diagram'?' selected':'')+'>the bubble diagram</option><option value="programme"'+(S.order==='programme'?' selected':'')+'>the programme</option><option value="corelap"'+(S.order==='corelap'?' selected':'')+'>CORELAP</option><option value="aldep"'+(S.order==='aldep'?' selected':'')+'>ALDEP</option></select></div>'+
       '<div class="a3d-pfm-sec">At x <input data-ly="x" value="'+S.x+'" style="width:50px" inputmode="decimal"> z <input data-ly="z" value="'+S.z+'" style="width:50px" inputmode="decimal"> <button type="button" data-lyact="place">Place in the model</button></div>';
+    h+=bimAdPanel(pl);
+    if(pl.adaptive&&!pl.error)return h+'<canvas data-lycv width="560" height="300"></canvas>'+bimAdSummary(pl);
     if(pl.error)return h+'<div class="a3d-fop-note">'+bimEsc(pl.error)+'</div>';
     h+='<canvas data-lycv width="560" height="300"></canvas><div class="a3d-ly-s" data-ly="score">'+
-      'Bay '+n(pl.bay.bay,2)+' m (area error '+n(pl.bay.error*100,1)+'%), '+pl.rects.length+' rooms on '+n(pl.length,1)+' m x '+n(2*S.depth+S.corridor,1)+' m; spare bays '+pl.bands.spare.join(' and ')+'.<br>'+
+      bimAdScore(pl)+'<br>Bay '+n(pl.bay.bay,2)+' m (area error '+n(pl.bay.error*100,1)+'%), '+pl.rects.length+' rooms on '+n(pl.length,1)+' m x '+n(2*S.depth+S.corridor,1)+' m; spare bays '+pl.bands.spare.join(' and ')+'.<br>'+
       'Fill '+n(pl.score.fill*100,0)+'%, corridor '+n(pl.score.corridorShare*100,0)+'%, worst area '+(pl.score.worst>=0?'+':'')+n(pl.score.worst*100,0)+'%, '+
       'adjacency met '+(pl.score.adjacency===null?'none required':pl.score.met+' of '+pl.score.required)+(pl.score.forbidden?', forbidden broken '+pl.score.forbidden:'')+'.<br>'+
       'Entrance: '+bimEsc(pl.entrance.id)+' ('+bimEsc(pl.entrance.why)+'); stair '+(pl.stair?'on the corridor, '+n(pl.stair.sum,1)+' m to all rooms, the farthest '+n(pl.stair.worst,1)+' m':'not placed')+
@@ -211,4 +231,4 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('#a3d-pg [data-lyact="place"]'):null;if(b&&A3D_PLY.plan)bimLyPlace(A3D_PLY.plan.bid);});
     document.addEventListener('change',function(ev){var t=ev.target,k=t&&t.closest&&t.closest('#a3d-pg')?t.getAttribute('data-ly'):null;if(k&&A3D_PLY.plan)bimLySetKey(A3D_PLY.plan.bid,k,t.value);});
   }
-export { A3D_PLY, bimLyDraw, bimLyHtml, bimLyPlace, bimLySetKey, bimLyWire };
+export { A3D_PLY, bimLyBuild, bimLyDraw, bimLyHtml, bimLyPlace, bimLyPlan, bimLySetKey, bimLyWire };

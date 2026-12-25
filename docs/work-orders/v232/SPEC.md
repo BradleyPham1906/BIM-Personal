@@ -18,7 +18,7 @@ A Graph tab in the docks (or popped out): nodes as boxes with input ports on the
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/ui/node-canvas.js` | new, after `js/engine/ui/path-bar.js` in `src/index.html` (header done) | 9 pure functions (part 5) and one table | Cline, WO-01 to WO-09 |
-| `docs/work-orders/v232/v232.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v232.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | the SVG canvas, its pointer handling, the dock tab, the palette, import | Claude, C-10, C-11 |
 
 ## 4. Units

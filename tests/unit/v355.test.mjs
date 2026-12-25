@@ -1,8 +1,8 @@
 /* V355's work-order tests (docs/work-orders/v355/SPEC.md): the pure functions of src/js/engine/bim/layout-alternatives.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v355/v355.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v355/v355.test.mjs
-   A function not built yet fails its own cases and no others. The file is read as text.
+   Run them with:
+     node --test tests/unit/v355.test.mjs
+     node --test --test-name-pattern="WO-01" tests/unit/v355.test.mjs
+   The file is read as text.
    Expected numbers come from the research's worked examples (docs/research/research-physical-world/ and
    docs/research/experiments/physical-world/), not from the implementation. */
 import { test } from 'node:test';
@@ -11,11 +11,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimAltRng', 'bimAltShuffle', 'bimRectShared', 'bimAltMetrics', 'bimAltSignature', 'bimAltDominates', 'bimAltPareto'];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/bim/layout-alternatives.js'), 'utf8');
-  if (process.env.V355_REF) src += fs.readFileSync(process.env.V355_REF, 'utf8');
   src = src.replace(/^import \{[^}]*\} from '[^']+';\n/gm, '').replace(/\nexport \{[^}]*\};\n?$/, '\n');
   return new Function(src + '\nreturn {' + NAMES.map((n) => n + ':typeof ' + n + "==='function'?" + n + ':undefined').join(',') + '};')();
 }

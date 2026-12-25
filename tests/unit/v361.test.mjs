@@ -1,8 +1,8 @@
 /* V361's work-order tests (docs/work-orders/v361/SPEC.md): the pure functions of src/js/engine/site-tools/bioretention.js.
-   Outside tests/unit/ while the work orders are open. Run them with:
-     node --test docs/work-orders/v361/v361.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v361/v361.test.mjs
-   A function not built yet fails its own cases and no others. The file is read as text.
+   Run them with:
+     node --test tests/unit/v361.test.mjs
+     node --test --test-name-pattern="WO-01" tests/unit/v361.test.mjs
+   The file is read as text.
    Expected numbers come from the research's worked examples (docs/research/research-physical-world/ and
    docs/research/experiments/physical-world/), not from the implementation. */
 import { test } from 'node:test';
@@ -11,11 +11,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const NAMES = ['bimWqv', 'bimBioArea'];
 function load() {
   let src = fs.readFileSync(path.join(ROOT, 'src/js/engine/site-tools/bioretention.js'), 'utf8');
-  if (process.env.V361_REF) src += fs.readFileSync(process.env.V361_REF, 'utf8');
   src = src.replace(/^import \{[^}]*\} from '[^']+';\n/gm, '').replace(/\nexport \{[^}]*\};\n?$/, '\n');
   return new Function(src + '\nreturn {' + NAMES.map((n) => n + ':typeof ' + n + "==='function'?" + n + ':undefined').join(',') + '};')();
 }

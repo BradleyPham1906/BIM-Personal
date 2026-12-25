@@ -17,7 +17,7 @@ Site, Parking: for a lot (CivilCraft's or drawn), the trees the chosen ordinance
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/site-tools/parking-landscape.js` | new, after `js/engine/site-tools/massing.js` in `src/index.html` (header done) | 5 pure functions (part 5) | Cline, WO-01 to WO-05 |
-| `docs/work-orders/v359/v359.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v359.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | wiring, the interface, saving and undo | Claude, C-06, C-07 |
 
 ## 4. Units
