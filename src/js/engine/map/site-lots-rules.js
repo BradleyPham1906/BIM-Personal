@@ -66,3 +66,16 @@ function bimSltOverHtml(){
   return '<p>Overlays here may change these limits:</p>'+(main.length?'<ul>'+main.join('')+'</ul>':'')+
     (minor.length?'<p>About uses or signs: '+minor.join('; ')+'</p>':'');
 }
+
+function bimSltFrontHtml(){
+  var L=A3D_SLT.lim,P=bimZnProperty();
+  if(!P||!L||!L.run)return '';
+  var legs=bimZnLegs(P,bimZn().frontLeg,[]).legs;
+  var len=L.run.reduce(function(sum,i){return sum+(legs[i]?legs[i].len:0);},0);
+  return '<p>Front: the thick side, '+bimFmtLen(len)+(L.corner?', a corner lot':'')+
+    (L.sure?'':' (not sure)')+'. Press another side on the plan to change it.</p>';
+}
+function bimSltSayHtml(L){
+  if(!L||!L.say||!L.say.length)return '';
+  return '<ul>'+L.say.map(function(k){return '<li>'+bimEsc(BIM_ZD_SAY[k])+'</li>';}).join('')+'</ul>';
+}

@@ -103,7 +103,7 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
   - else `Overlays here may change these limits:` and a list, each a link `<a href="..." target="_blank" rel="noopener noreferrer">name</a>` (attributes in that order; no link: the name alone) and `<span>` with the section; then the minor ones in one line, `About uses or signs: ` and their names, joined by `; `.
 - **Distinguishing case:** with the overlay service off, the limits are all there. Everything from the service is escaped.
 
-## [ ] T-06 [ChatGPT] The words on the lot's card
+## [x] T-06 [ChatGPT] The words on the lot's card
 
 - `bimSltFound(L)`, in `map/site-lots-run.js`, goes on after the height: `<n> storeys`, `coverage <n> %`, `1 home` or `<n> homes`, `front yard <length>`, `side yard <length>`, `rear yard <length>` (`bimFmtLen`), each only when there is one. It may be called with an `L` that has none of the new fields.
 - `bimSltHtml`, before a lot is used: `Zoning: ` becomes `Zoning, before overlays: ` when `L.base`. In use: `Filled in from <service> and the City's <guide>, for the base district, before overlays: <found>.` when `L.base`, and then the fields for a missing district, ratio and height are not shown: what the district does not have is not missing.

@@ -215,6 +215,7 @@ function bimSltUse(){
   bimSltOver(l);
   bimSiteSetup();   /* __acad3dV373: the zone, the ground and the neighbours by themselves */
   bimSltDraw();paint();
+  var card=document.getElementById('a3d-lots');if(card)card.scrollTop=0;
   return pr;
 }
 /* the limits typed in, one undo step */
@@ -245,6 +246,10 @@ function bimSltFound(L){
   if(L.district)F.push('district '+L.district);
   if(L.far!==null)F.push('FAR '+bimDispNum(L.far,2));
   if(L.maxH!==null)F.push('height '+bimFmtLen(L.maxH));
+  if(L.maxStoreys)F.push(L.maxStoreys+' storeys');
+  if(L.cover)F.push('coverage '+L.cover+' %');
+  if(L.homes!=null)F.push(L.homes+(L.homes===1?' home':' homes'));
+  ['front','side','rear'].forEach(function(k){if(L[k]!=null)F.push(k+' yard '+bimFmtLen(L[k]));});
   return F.join(', ');
 }
 function bimSltList(A){return A.length>1?A.slice(0,-1).join(', ')+' and '+A[A.length-1]:A[0]||'';}
@@ -267,15 +272,15 @@ function bimSltHtml(){
     if(l){
       L=bimSltLimits(l);k=bimSlKeep(l.p,s);
       h+='<p>'+(k.address&&k.id?'Lot '+bimEsc(k.id)+', ':'')+bimSltM2(bimSltSize(l))+' as drawn'+bimSltRecord(l)+(S.d>0?'. The address is '+bimUnLotOr(S.d,bimDispNum(S.d,0)+' m')+' outside it':'')+'.</p>'+
-        '<p>'+(bimSltFound(L)?'Zoning: '+bimEsc(bimSltFound(L))+'. ':'')+(L.missing.length?'Not published here: '+bimSltList(L.missing.map(function(m){return BIM_SL_SAY[m].replace('the ','');}))+'.':'')+'</p>';
+        '<p>'+(bimSltFound(L)?(L.base?'Zoning, before overlays: ':'Zoning: ')+bimEsc(bimSltFound(L))+'. ':'')+(L.missing.length?'Not published here: '+bimSltList(L.missing.map(function(m){return BIM_SL_SAY[m].replace('the ','');}))+'.':'')+'</p>';
     }
     return h+(S.said?'<p>'+bimEsc(S.said)+'</p>':'')+'<p class="a3d-sltn">An address can point at the lot next door: check it, or press another on the map.</p>'+
       row((l?b('use','Use this lot',true):'')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
   }
   if(S.st==='used'){
-    z=bimZn();F=['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
-    h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
-      (F.length?' Add what you know; it can wait.':'')+'</p>'+bimSltOverHtml()+F.map(function(q){
+    z=bimZn();F=S.lim.base?[]:['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
+    h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+(S.lim.base?" and the City's "+bimEsc(s.guide)+', for the base district, before overlays':'')+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
+      (F.length?' Add what you know; it can wait.':'')+'</p>'+bimSltFrontHtml()+bimSltSayHtml(S.lim)+bimSltOverHtml()+F.map(function(q){
         return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':q==='maxH'?' type="text" data-unlen="1" autocomplete="off"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
       '<p role="alert"></p>'+bimStuCardHtml()+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
     return h;
@@ -297,7 +302,7 @@ function bimSltDraw(){
     document.body.appendChild(c);
   }
   c.innerHTML=h;
-  if(had){f=c.querySelector('select')||c.querySelector('input')||c.querySelector('button');if(f)f.focus();}
+  if(had){f=c.querySelector('select')||c.querySelector('input')||c.querySelector('button');if(f)f.focus({preventScroll:true});}
 }
 function bimSltClose(){var S=A3D_SLT;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';S.own=null;S.over=null;S.lim=null;bimSltDraw();}
 function bimSltAct(a){
