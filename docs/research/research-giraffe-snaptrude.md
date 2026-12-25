@@ -45,9 +45,8 @@ ready-made templates. Live sharing and AI are separate decisions: each needs a s
   collected on 2026-12-25; about 40 were read in full or in the part that matters, and the rest searched by word. The titles of all of them were read as a list of features.
 - **Their recordings:** about 180 of the short screen recordings in their help pages and Giraffe's changelog were downloaded; 48 were looked at as
   stills, for viewing only, none committed. Some of Giraffe's show versions before 6.
-- **YouTube:** both channels' lists of videos were read, and the captions of one lesson (Giraffe Academy 04, the drawing toolbar).
-  YouTube then refused, asking for a sign-in to prove a person was watching. That was not worked round, so **the YouTube videos
-  themselves were not watched.**
+- **YouTube:** both channels' lists of videos were read. YouTube refused downloads here, asking for a sign-in, and that was not worked round.
+  With the owner's own key, Google's Gemini then watched 30 of the videos (4.9). Five would not open for it. The long webinars were left out.
 - **Others' opinions:** seven searches (level U), then the pages themselves where they opened. G2 and Software Advice refused (403),
   Canadian Architect refused (403), and Capterra's page for Giraffe opened with no reviews found on it.
 - **Second reader:** see part 13.
@@ -241,6 +240,29 @@ What their recordings show the hand doing (P), and the same tried in ours (M, e0
 **What this says.** The smoothness is not one large thing. It is about eight small answers given at the pointer: what am I on, how long is it,
 how far have I moved it, what else can I do here. Ours has the machinery for most of them, on the handles, not on the building.
 
+### 4.9 The YouTube videos (S: watched by a machine, medium confidence)
+
+30 videos, 112 minutes, 15 from each maker, watched whole by Google's Gemini models with the same seven questions (`e06-videos.py`), on
+2026-12-25. One was checked here against its captions: same tools, same order, same times. Press counts and tool counts are the model's
+estimates. What two or more videos show, or a video and the help pages of 4.8, is marked *.
+
+| What the hand meets | Giraffe | Snaptrude | For us |
+|---|---|---|---|
+| Numbers while drawing | Length and area ride on the shape and change as it is dragged * | Length, angle and area at the pointer, in boxes that take a typed value * | V376 B2 hid the lengths in every drag. **Changed:** they stay and update while a face is pushed |
+| The project's figures | Floor area, ratio, open space and homes change during the drag * | A ring shows the area reached against the target; it changed during a drag in two videos, and only after the action in one | Our numbers bar exists; a target beside it is a later step |
+| Snapping | Hold S to snap; Shift keeps the angle * | On by itself; the pointer says what it caught (Midpoint, On Face); hold Alt to stop it | Ours says only SNAP. **Added to V376** |
+| Floors | Q and A add or take one *; pasting a copy stacks it on top * | Type a height or a count; dashed lines show every floor before Apply *; Ctrl and Up copies a floor above | Rank 9 should show the floors before they are made |
+| Which keys work now | A line at the bottom names them while a tool is in use * | A card appears on hovering over a tool | **Added to V377** |
+| Selecting | The left panel changes from Layers to Properties * | The right panel fills; with nothing selected it may stay open and say so | V377's panel on selection only agrees with Giraffe's |
+| Right click | On a lot: set as the boundary, merge with the next, create a shape from it * | On a room: hide, isolate, duplicate above, flip, group * | A lot's row **added to V376's menu** |
+| Finding a tool | Space opens one search over every action * | A search box always at the bottom * | V377 keeps Find a tool on the bar |
+| Tools in view | Estimates of 15 to 40 | Estimates of 15 to 45 | V377's limit of 45 is not extreme; its aim of nine tools in the bar matters more |
+| The assistant | A chat at the side; reads a site's PDF and fills in the limits *; builds without asking first in one video, and only explains in another | A chat at the side; asks questions first, then shows a list of steps to approve * | Snaptrude's way is the safer one: `plan-live-and-ai.md` |
+
+**Not smooth everywhere.** Snaptrude's agent took about seven and a half minutes on one job, cut in the video. Its "Autosave in progress" notice shows in
+four videos. Giraffe shows a spinner after a save, a pause when stacking changes, a drawing refused because its layer was
+hidden, and an eyedropper that had to be used twice. Most demonstrations are cut or speeded up, so **they do not prove speed**.
+
 ## 5. The ways forward, compared
 
 | | A. Copy one of them | B. A simple screen over what we have | C. Tidy the ribbon |
@@ -300,6 +322,7 @@ the most the limits allow), `map/colour-lens.js:69` (colour by use), `assets/tem
 - Snaptrude's 57 and 63 were counted by eye, from one help recording and one marketing picture.
 - e01's rows of time hold fixed waits, and a person would be slower.
 - Part of the first look came before the hypotheses were written.
+- The videos of 4.9 were watched by a machine, once each, and one was checked. Two models were used. Makers choose what a video shows.
 
 ## 10. Still open
 
@@ -307,7 +330,7 @@ the most the limits allow), `map/colour-lens.js:69` (colour by use), `assets/tem
 - User reviews of both; the pages at G2 and Canadian Architect that refused.
 - Speed with a real map, terrain and neighbours, on the owner's computer.
 - Whether the time zone service is busy for the owner too.
-- The YouTube videos; a full picture of Giraffe's working screen. A Gemini key, or the video files, would let them be watched.
+- Five videos Google's model could not open, among them Snaptrude's on its Program and Present modes; the webinars of 40 to 60 minutes.
 - A dropped .rvt may be offered to the Takeoff mode (`io/file-route.js:23`), whose own help says it does not read them (not tried).
 
 ## 11. The owner's decisions
@@ -319,7 +342,7 @@ the most the limits allow), `map/colour-lens.js:69` (colour by use), `assets/tem
 | D3 | Sharing and live editing, which need a server and break "no account, nothing sent"? | Not now | Wait; plan it, "most likely this will be a live app". `plan-live-and-ai.md` |
 | D4 | An AI assistant, with a cost for each use? | Not now; decide after the simple screen | Wait; start from CadCraft's connector. `plan-live-and-ai.md` |
 
-Nothing is built until the two designs are approved. The owner still wants the YouTube videos covered.
+Nothing is built until the two designs are approved. The YouTube videos were covered the same day (4.9), and changed four details of the designs.
 
 ## 12. References
 
@@ -397,8 +420,10 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 
 **Recordings** (in these help pages, looked at as stills): Giraffe 17219759, 17219557, 17012259, 17116490, 16974638, 12117935, 12551900,
 12551979, 17219558, 17219758, 11870660 and the changelog; Snaptrude 11059926, 11060065, 11059545, 9091017, 11009841, 10319139, 10855362, 10855000,
-11114145, 9739306, 11087173, 12780498, 9799303, 11046569, 11176702, 12149531, 11646324. **Video:** Giraffe Academy 04, captions only,
-https://www.youtube.com/watch?v=FSu5GMnHVxE.
+11114145, 9739306, 11087173, 12780498, 9799303, 11046569, 11176702, 12149531, 11646324.
+
+**YouTube videos** (youtube.com/watch?v= and the id), level S. Giraffe: Getting Started in Giraffe With our AI Chat (0cqjZ-H9_H4); One-Minute Skills: Select your Boundary (2RMSoeIp0xU); Drawing: Advanced Skills (73zhKkb3zB8); One-Minute Skills: Basic Navigation (9r5JiPyIdf4); 04 - Navigating the Drawing Toolbar (FSu5GMnHVxE); Introducing Giraffe Design - AI-Native Strategic Design (Jx527MoNYkA); One-Minute Skills: Draw Precisely with Grid (QPlCYqixLXc); Site selection to site plan and pro forma (iMHbl9pFi-U); 05 - Design options, Annotating & Creating Views (nXFiW9G9KJc); Drawing: Learn the basics (pF2FrQYR4Qc); 06 - How to Draw (rLQrGZ6I0Wg); Sculpting with Giraffe #Shorts (tql2a3tqAjM); One-Minute Skills: Site Search (uBBo7FVdc1M); Introducing Giraffe Developer - One System from Site to Feasibility (uNXSe-52aUo); Giraffe Developer Walkthrough  - Turn Weeks of Feasibility Analysis into Hours (v0EJ9iaspjw).
+Snaptrude: Split Any Mass into Floors in Seconds (2tEioFg_KrU); About BIM Mode (40NJeIwDnFw); Meet Snaptrude Agent: From Massing to LOD 400 BIM, MEP and Construction Sets (6d1Gyad98zI); Introducing App Builder: Turn Your Workflows Into Software (7Av8UNBM8io); Boolean Tools (EJ7mYJAdv3Q); Magnetic Snaps (G0_-l8J8DQM); Split Volumes (KKxi8zu08Hk); Parametric Copy (LbDMgYL66tQ); About Design Mode (Rghup1zY3MM); Massing with Area Targets (W5UYT1-ijt4); Align Objects (aCyszGiHni8); Create a Massing with the Snaptrude Agent and by Hand (Tutorial) (fwOmmLEXA4o); Set Up Your Site in Snaptrude: Import Terrain, Parcels and Context (Tutorial) (r3BVVb5Gex8); Site Setup to Space Planning with Snaptrude (wQCqYwAA3HI); Revit to Snaptrude Round Trip: Edit Anywhere, Lose Nothing (xiIbrGTJLSM).
 
 ## 13. The second reader
 
@@ -406,4 +431,4 @@ A separate reader, given the note, the raw results and the saved pages and asked
 2026-12-25. All were taken in except where e05 replaced the question. The main ones: five Snaptrude features marked "not found" were in pages
 already saved; our own parking layout was missed; the first building is a fallback square only when no limits are known; the drag counts mixed
 the building with handles beside it, which e05 now separates; the frame times rest on the 95 % figure. It confirmed the raw numbers and
-the arithmetic. It did not check A1 to A3, A5 and A6, or section 4.8, which was written after it.
+the arithmetic. It did not check A1 to A3, A5 and A6, or sections 4.8 and 4.9, which were written after it.

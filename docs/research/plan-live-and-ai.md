@@ -32,7 +32,9 @@ The rules for who may do what are already written and tested (V217, `history/hub
 ## 3. Rules for all of it
 
 The app still opens, edits and saves with no account and no connection. Nothing is sent without the person saying so. A key is never kept in the project
-file, and a person is told before a drawing goes to an AI provider. Everything the assistant changes is one undo.
+file, and a person is told before a drawing goes to an AI provider. Everything the assistant changes is one undo. **It asks before it builds:** a short list of the steps, to approve or change, as
+Snaptrude's does (its videos, 2026-12-25). It says how long a job may take: theirs took about seven and a half minutes in one. Reading a site's PDF to fill in
+the limits, which Giraffe shows in three videos, is a good first job for it.
 
 ## 4. To research before step 1 and step 3
 

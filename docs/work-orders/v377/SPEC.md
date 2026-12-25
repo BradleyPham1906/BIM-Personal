@@ -11,7 +11,7 @@ Notion page. It changes V349c (the ribbon as the main screen): the ribbon stays,
 - **The drawing, to the edges.** The design's numbers sit in its corner.
 - **One floating bar of tools,** at most nine, for the step in use, and All tools at its end.
 - **A panel on the right only when something is selected.**
-- **A thin line at the bottom:** level, snap, unit, the prompt.
+- **A thin line at the bottom:** level, snap, unit, the prompt. While a tool is in use, the prompt names the keys that work in it, as Giraffe's does.
 
 ## 2. Nothing is removed
 
