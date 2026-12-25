@@ -112,7 +112,7 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
 - `bimSltSayHtml(L)`: a `<ul>` with `BIM_ZD_SAY[k]` for each remark; none: `''`.
 - Drawing the card anew must not scroll it: in `bimSltDraw` the focus is given with `focus({preventScroll:true})`; at the end of `bimSltUse` the card (`#a3d-lots`) is scrolled to its top.
 
-## [ ] T-07 [ChatGPT] The front on the plan
+## [x] T-07 [ChatGPT] The front on the plan
 
 - `bimSltDrawFront(ctx, V, W, H, y)`: a line of 6 px, `#1f7ae0`, round ends, along every side of `A3D_SLT.lim.run`, from `toScreen([l.a[0], y, l.a[1]], V, W, H)` to `l.b`. Only for the property line that was just drawn (`bimZnProperty().id===A3D_SLT.id`). `drawSiteLots` calls it when `st` is `'used'`, after its test for a sheet or a plot and before its test `bimSltOn()`.
 - `bimSltPressSide(sx, sy)`: the side nearest the press, within 14 px (`bimPointSegDist(px,py,ax,ay,bx,by)`, `cvW()`, `cvH()`, `camVecs(A3D.cam)`, ground `bimShadowGround()`); when it is not in the front run already, `bimSltFront(i)`. True only when it changed the front. `bimSltPress` returns it when `st` is `'used'`, before its other tests: a press elsewhere is not eaten.

@@ -144,6 +144,7 @@ function bimSltSelect(i,d){var S=A3D_SLT;S.sel=i;S.d=d||0;bimSltDraw();paint();}
 function bimSltOn(){return A3D_SLT.st==='lots'&&A3D_SLT.key===bimSltKey()&&A3D_SLT.doc===A3D_DOCS.active;}
 /* a press on the plan while the lots are offered: true when it chose one */
 function bimSltPress(sx,sy){
+  if(A3D_SLT.st==='used')return bimSltPressSide(sx,sy);
   var g=bimSltOn()?groundPoint(sx,sy,bimShadowGround()):null,k=g?bimSlPick(A3D_SLT.lots,[g[0],g[2]],0):null;
   if(!k)return false;
   bimSltSelect(k.i,0);
@@ -164,7 +165,9 @@ function bimSltAim(){
 function drawSiteLots(ctx,V,W,H){
   var S=A3D_SLT,y=bimShadowGround();
   if(S.st==='used'&&!objById(S.id)){bimSltClose();return;}   /* undone, or the lot taken away */
-  if(!bimSltOn()||A3D.sheetCapture||A3D_PLOT.on)return;
+  if(A3D.sheetCapture||A3D_PLOT.on)return;
+  if(S.st==='used'){bimSltDrawFront(ctx,V,W,H,y);return;}
+  if(!bimSltOn())return;
   ctx.save();
   S.lots.concat(S.lots.filter(function(l){return l.i===S.sel;})).forEach(function(l,k){
     var on=k>=S.lots.length;   /* the chosen one again, over its neighbours */

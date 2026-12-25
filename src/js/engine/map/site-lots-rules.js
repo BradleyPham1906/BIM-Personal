@@ -79,3 +79,43 @@ function bimSltSayHtml(L){
   if(!L||!L.say||!L.say.length)return '';
   return '<ul>'+L.say.map(function(k){return '<li>'+bimEsc(BIM_ZD_SAY[k])+'</li>';}).join('')+'</ul>';
 }
+
+function bimSltFront(i){
+  var S=A3D_SLT,P=bimZnProperty(),z,old=S.lim,L;
+  if(S.st!=='used'||!P||P.id!==S.id||!S.own||!old||!old.run)return false;
+  if(i<0||i>=bimSltOuter(S.own.lot).length||i!==Math.floor(i))return false;
+  z=bimZn();L=bimSltLimits(S.own.lot,i);
+  bimZnEdit(function(){
+    bimSltFace(z,L);
+    if(!L.base)return;
+    ['far','maxH','maxStoreys','cover','homes','front','side','rear'].forEach(function(k){
+      var empty=(k==='front'||k==='side'||k==='rear')?0:null;
+      if(z[k]===(old[k]==null?empty:old[k]))z[k]=L[k]==null?empty:L[k];
+    });
+  });
+  S.lim=L;bimSltDraw();paint();return true;
+}
+function bimSltScreenLegs(V,W,H,y,visit){
+  var S=A3D_SLT,P=bimZnProperty();
+  if(!P||P.id!==S.id||!S.lim||!S.lim.run)return;
+  bimZnLegs(P,bimZn().frontLeg,[]).legs.forEach(function(l,i){
+    var a=toScreen([l.a[0],y,l.a[1]],V,W,H),b=toScreen([l.b[0],y,l.b[1]],V,W,H);
+    if(a&&b)visit(i,a,b);
+  });
+}
+function bimSltDrawFront(ctx,V,W,H,y){
+  ctx.save();ctx.strokeStyle='#1f7ae0';ctx.lineWidth=6;ctx.lineCap='round';
+  bimSltScreenLegs(V,W,H,y,function(i,a,b){
+    if(A3D_SLT.lim.run.indexOf(i)<0)return;
+    ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  });
+  ctx.restore();
+}
+function bimSltPressSide(sx,sy){
+  var hit=-1,best=14;
+  bimSltScreenLegs(camVecs(A3D.cam),cvW(),cvH(),bimShadowGround(),function(i,a,b){
+    var d=bimPointSegDist(sx,sy,a[0],a[1],b[0],b[1]);
+    if(d<=best){best=d;hit=i;}
+  });
+  return hit>=0&&A3D_SLT.lim.run.indexOf(hit)<0&&bimSltFront(hit);
+}
