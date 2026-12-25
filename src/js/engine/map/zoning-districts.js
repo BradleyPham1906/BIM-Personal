@@ -44,3 +44,37 @@ function bimLfOpen(ring,others,reach){
     return [0.25,0.5,0.75].filter(blocked).length<2;
   });
 }
+
+function bimLfFront(ring,open,chosen){
+  var n=ring.length,runs=[],starts=[],pick,corner=false,sure=true;
+  var sides=ring.map(function(a,i){
+    var b=ring[(i+1)%n],x=b[0]-a[0],y=b[1]-a[1],len=Math.sqrt(x*x+y*y);
+    return {len:len,x:x/(len||1),y:y/(len||1)};
+  });
+  function dot(i,j){return sides[i].x*sides[j].x+sides[i].y*sides[j].y;}
+  sides.forEach(function(s,i){
+    var prev=(i+n-1)%n;
+    if(open[i]!==open[prev]||dot(i,prev)<Math.cos(Math.PI/9)-1e-12)starts.push(i);
+  });
+  if(!starts.length)starts.push(0);
+  starts.forEach(function(i,k){
+    var stop=starts[(k+1)%starts.length],r={front:i,len:0,open:open[i],run:[]};
+    do{
+      r.run.push(i);r.len+=sides[i].len;
+      if(sides[i].len>sides[r.front].len)r.front=i;
+      i=(i+1)%n;
+    }while(i!==stop);
+    if(r.run.indexOf(chosen)>=0)pick=r;
+    if(r.len>=3)runs.push(r);
+  });
+  var street=runs.filter(function(r){return r.open;}),best=street.length?street:runs;
+  street.forEach(function(a,i){
+    for(var j=0;j<i;j++){
+      var c=dot(a.front,street[j].front);
+      if(c<Math.SQRT1_2-1e-12)sure=false;
+      if(Math.abs(c)<Math.SQRT1_2-1e-12)corner=true;
+    }
+  });
+  var r=pick||best.reduce(function(a,b){return !a||b.len<a.len?b:a;},null)||{front:0,run:[0]};
+  return {front:r.front,run:r.run,corner:corner,sure:!!pick||(street.length>0&&sure)};
+}

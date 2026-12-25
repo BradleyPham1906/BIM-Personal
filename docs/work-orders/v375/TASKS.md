@@ -37,7 +37,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - **File:** `map/zoning-districts.js`. **Budget:** 22 lines.
 - **Distinguishing case:** a lot across a 1.2 m alley closes a side; the ring may run either way.
 
-## [ ] WO-04 [ChatGPT] `bimLfFront(ring, open, chosen)`
+## [x] WO-04 [ChatGPT] `bimLfFront(ring, open, chosen)`
 
 - **It must:** choose the front, all its pieces, and know a corner lot. SPEC 4 WO-04 in full.
 - **File:** `map/zoning-districts.js`. **Budget:** 22 lines.
