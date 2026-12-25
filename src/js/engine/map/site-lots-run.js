@@ -212,6 +212,7 @@ function bimSltUse(){
     if(any)z.source=src;
   });
   S.id=pr.id;S.lim=L;S.st='used';S.own={lot:l,near:near};S.lots=[];S.zones=null;
+  bimSltOver(l);
   bimSiteSetup();   /* __acad3dV373: the zone, the ground and the neighbours by themselves */
   bimSltDraw();paint();
   return pr;
@@ -274,7 +275,7 @@ function bimSltHtml(){
   if(S.st==='used'){
     z=bimZn();F=['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
     h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
-      (F.length?' Add what you know; it can wait.':'')+'</p>'+F.map(function(q){
+      (F.length?' Add what you know; it can wait.':'')+'</p>'+bimSltOverHtml()+F.map(function(q){
         return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':q==='maxH'?' type="text" data-unlen="1" autocomplete="off"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
       '<p role="alert"></p>'+bimStuCardHtml()+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
     return h;

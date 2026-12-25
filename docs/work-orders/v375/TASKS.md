@@ -92,7 +92,7 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
 - **Distinguishing case:** a ratio left from the last lot must not stay on a lot whose district has none; a coverage the user typed must stay. One step of Undo takes back the lot and all its limits.
 - **Do not** apply anything in New York or the Netherlands: they have no table.
 
-## [ ] T-05 [ChatGPT] The overlays
+## [x] T-05 [ChatGPT] The overlays
 
 - `bimSltOver(l)` in `map/site-lots-rules.js`, called at the end of `bimSltUse`, after `st` is `'used'` and before the card is drawn. One request, through `bimSltAsk`, at a point inside the lot (`bimMbSeed`, then `bimModelToGeo(x, z, bimMapOrigin())` gives `[lon, lat]`):
   `<over>/query?where=1%3D1&geometry=<lon,lat to 7 decimals, encoded>&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=<overlay_name,code_section,code_section_link, encoded>&returnGeometry=false&f=json`

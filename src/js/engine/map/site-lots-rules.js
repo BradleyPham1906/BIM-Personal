@@ -32,3 +32,37 @@ function bimSltFace(z,L){
     z.legRoles[i]='front';
   });
 }
+
+function bimSltOver(l){
+  var S=A3D_SLT,url=S.svc.over,seq=S.seq;
+  if(!url)return;
+  var p=bimMbSeed(bimSltOuter(l)),geo=bimModelToGeo(p[0],p[1],bimMapOrigin());
+  S.over={st:'busy',list:[],why:''};
+  function current(){return seq===S.seq&&S.st==='used'&&S.own&&S.own.lot===l;}
+  return bimSltAsk(url+'/query?where=1%3D1&geometry='+encodeURIComponent(geo[0].toFixed(7)+','+geo[1].toFixed(7))+
+    '&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields='+
+    encodeURIComponent('overlay_name,code_section,code_section_link')+'&returnGeometry=false&f=json').then(function(js){
+    if(!current())return;
+    if(!js||!Array.isArray(js.features))throw {bad:true};
+    S.over={st:'ok',list:bimZdOverlays(js.features.map(function(f){return f&&f.attributes;})),why:''};
+  }).catch(function(e){
+    if(!current())return;
+    console.warn('[BIM] Zoning overlays',e);
+    S.over={st:'err',list:[],why:bimCtxErr(bimMapHost(url),e)};
+  }).then(function(){if(current())bimSltDraw();});
+}
+function bimSltOverHtml(){
+  var O=A3D_SLT.over,main=[],minor=[];
+  if(!O)return '';
+  if(O.st==='busy')return '<p>Looking for overlays ...</p>';
+  if(O.st==='err')return '<p>The overlays could not be read: '+bimEsc(O.why)+'. They may change these limits.</p>';
+  if(!O.list.length)return '<p>No overlay was found here.</p>';
+  O.list.forEach(function(r){
+    var name=bimEsc(r.name);
+    if(r.minor){minor.push(name);return;}
+    if(r.link)name='<a href="'+bimEsc(r.link)+'" target="_blank" rel="noopener noreferrer">'+name+'</a>';
+    main.push('<li>'+name+' <span>'+bimEsc(r.section)+'</span></li>');
+  });
+  return '<p>Overlays here may change these limits:</p>'+(main.length?'<ul>'+main.join('')+'</ul>':'')+
+    (minor.length?'<p>About uses or signs: '+minor.join('; ')+'</p>':'');
+}
