@@ -119,7 +119,10 @@ the neighbours by itself, with Stop and Try again (`map/site-setup.js`, `site/si
 
 2026-12-25: V374 specified, work by role, waiting for the owner's D1 to D8 (`docs/research/research-work-by-role.md`, `docs/work-orders/v374/`). Five parts, each
 merged on its own: the phone's bar and drawer (a repair), everyday words in Find a tool with BimCraft's 207 tools, one unit for every app, a start by role, a page for
-people on site. No app code changed.
+people on site. No app code changed. The owner, the same day: "Go as recommended", D1 to D8.
+
+2026-12-25: V374 part A complete, every app on a phone. The bar along the bottom slides, with More fixed at its right; a sister app opened on a phone or an upright
+tablet leaves the drawer shut; the rail slides on a phone held on its side; Home fits the screen, and its cards open their app. Part B, words, is next.
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open

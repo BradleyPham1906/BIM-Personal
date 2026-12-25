@@ -1,7 +1,7 @@
 # V374 work orders: work by role
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-work-by-role.md`.
-**Waiting for the owner's D1 to D8.** With D8 as recommended Claude builds it all; else Cline takes the `[Cline]` tasks. Implementation target: local `main`.
+The owner, 2026-12-25: "Go as recommended", D1 to D8, so Claude builds it all.
 `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. The parts A to E are done in order, each its own pull request.
 
 Every `[Cline]` task: add its function to the file it names, below the header comment and the earlier tasks' functions, and change nothing else: not another file,
@@ -19,7 +19,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-10 [Claude] Part A: the phone (SPEC 6)
+## [x] C-10 [Claude] Part A: the phone (SPEC 6)
 
 - **Files:** `src/css/shell/left-shell.css`, `src/css/shell/top-bar-start.css`, `src/js/engine/ui/tool-palette.js`, `tests/e2e/bim_phase374_work_by_role_check.mjs`
 - **Done when:** SPEC 6, point 1. It needs none of the files below, and can ship the day it is approved.

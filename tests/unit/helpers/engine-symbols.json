@@ -500,6 +500,7 @@
   "bimSheetEvaluate",
   "bimSheetTargets",
   "bimSheetValid",
+  "bimShellClears",
   "bimShrClean",
   "bimShrCleanLog",
   "bimSolarRun",

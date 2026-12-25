@@ -17781,3 +17781,17 @@ Spec `docs/work-orders/v373`; research `docs/research/research-first-press.md`; 
   the offset that was typed.
 - From disk (`file://`) BIM cannot run and says so; the plan prints.
 - Checks run after it: V342, V366, V368, V370 and V371. No full regression was run (Rule 1).
+
+## Phase 374 (V374) - Work by role (2026-12-25, part A of five)
+
+Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`; D1 to D8 as recommended.
+
+- Part A, the phone. At 390 px all eight sister apps open by a swipe and a tap, 95 % or more of each uncovered; before, four and More were
+  off the bar, and the three measured opened with 0 % seen. `bimShellSetTab` always opened the drawer; `bimShellClears` now says when not to.
+- The bar shows five and a half tabs at any width, so a tab cut in half says there are more. At 64 px each, five fitted exactly and nothing did.
+- Home's cards read the workspace's first tab from the ribbon, and a phone has none: Report and price opened nothing. `bimRibWorkspace`
+  now opens the workspace's own app then.
+- On its side a phone's rail is 148 px high for six tabs and six tools, and could not slide. It does now. An app there has a strip about
+  108 px high, for the ribbon keeps its full height: not part of this, and still open.
+- The check swipes with real touch events: `Input.synthesizeScrollGesture` moved nothing. `tests/e2e/bim_phase374_work_by_role_check.mjs`.
+- No real phone was tried. No full regression was run (Rule 1).

@@ -17,7 +17,9 @@ import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab, fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
 import { bimUiMenu } from './revit-dock.js';
-import { bimWsButton, bimWsChoose, bimWsCur, bimWsHere, bimWsMenu, bimWsModel } from './workspaces.js';
+import {
+  bimWsButton, bimWsChoose, bimWsCur, bimWsHere, bimWsMenu, bimWsModel, bimWsOf
+} from './workspaces.js';
 import { bimViewById, bimViewGo, bimViewOfTab, bimViewsRow } from './view-tabs.js';
 import { bimWsrBuild, bimWsrCraft, bimWsrOn, bimWsrOwn } from './ws-ribbon.js';
 import { bimCdockSync } from './craft-docks.js';
@@ -167,8 +169,9 @@ function bimRibTab(id){
 }
 /* __acad3dV349a: a workspace chosen from the Home page, as from the ribbon's menu; false when there is none such */
 function bimRibWorkspace(id){
-  var t;
+  var t,w;
   try{t=bimWsChoose(id,A3D_RIB.full||[]);}catch(e){console.warn('[BIM] The workspace could not be chosen',e);return false;}
+  if(!t&&!A3D_RIB.on){w=bimWsOf(id);if(w&&bimRibCraftOf(w.start))t=w.start;}   /* __acad3dV374a: a phone has no ribbon to read the tabs from; the app still opens */
   if(t)bimRibTab(t);else bimRibRender();
   return true;
 }

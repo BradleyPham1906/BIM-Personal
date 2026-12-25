@@ -84,6 +84,8 @@ The survey foot differs from the foot by 2 parts in a million: 0.6 mm in 300 m, 
 
 ## 5. The owner's decisions
 
+The owner, 2026-12-25: "Go as recommended", all eight.
+
 - **D1 In five parts, each merged on its own:** A the phone, B words, C units, D roles, E on site. A is a repair and comes first. *Recommended.*
 - **D2 The role** is asked once, in a strip that can be passed over; eight roles; changed on Home. It sets where you start and hides nothing. *Recommended.*
 - **D3 The unit belongs to the project** and every app follows it. A new project takes feet and inches in a US English browser, else metres. Projects you have now stay as
