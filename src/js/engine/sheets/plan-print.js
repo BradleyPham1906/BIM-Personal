@@ -117,20 +117,24 @@ function bimPpSheet(all){
   A3D_PPR.last={den:S.den,W:S.W,H:S.H,plan:plan};
   return {cv:out,S:S,plan:plan};
 }
+/* MarkupCraft reads a page's scale only from its own keys (its pdf-write.js: PRIVATE_KEY, PRIVATE_CAL_KEY), so a scaled sheet carries them too */
+var BIM_PP_KEY='World BIM Platform';
 /* one page of W by H mm, the JPEG over all of it, and the scale to measure by (den 0: none) */
 function bimPpPdf(jpg,pw,ph,S){
-  var B=[],pos=0,off=[],w=(S.W*72/25.4).toFixed(3),h=(S.H*72/25.4).toFixed(3),m=bimPlMeasure({den:S.den,W:w,H:h,unit:'m'}),c='q '+w+' 0 0 '+h+' 0 0 cm /Im0 Do Q',x,i,out,n=0;
+  var B=[],pos=0,off=[],w=(S.W*72/25.4).toFixed(3),h=(S.H*72/25.4).toFixed(3),m=bimPlMeasure({den:S.den,W:w,H:h,unit:'m'}),key=BIM_PP_KEY.replace(/ /g,'#20'),c='q '+w+' 0 0 '+h+' 0 0 cm /Im0 Do Q',x,i,out,n=0;
   function put(t){var b=typeof t==='string'?bimStrToBytes(t):t;B.push(b);pos+=b.length;}
   function obj(t,bytes){off.push(pos);put(off.length+' 0 obj\n'+t);if(bytes){put('\nstream\n');put(bytes);put('\nendstream');}put('\nendobj\n');}
   put('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n');
+  if(m)m+=' /'+key+'Cal ({"mmPerPt":'+(25.4/72*S.den).toFixed(6)+',"unit":"m","label":"1:'+S.den+'"})';
   obj('<< /Type /Catalog /Pages 2 0 R >>');
   obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
   obj('<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 5 0 R >> >> /MediaBox [0 0 '+w+' '+h+'] /Contents 4 0 R '+m+' >>');
   obj('<< /Length '+c.length+' >>',bimStrToBytes(c));
   obj('<< /Type /XObject /Subtype /Image /Width '+pw+' /Height '+ph+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>',jpg);
-  x=pos;c='xref\n0 6\n0000000000 65535 f \n';
-  for(i=0;i<5;i++)c+=bimPadNum(off[i],10)+' 00000 n \n';
-  put(c+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF');
+  obj('<< /'+key+' (plan) >>');
+  x=pos;c='xref\n0 7\n0000000000 65535 f \n';
+  for(i=0;i<6;i++)c+=bimPadNum(off[i],10)+' 00000 n \n';
+  put(c+'trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n'+x+'\n%%EOF');
   out=new Uint8Array(pos);
   B.forEach(function(b){out.set(b,n);n+=b.length;});
   return out;

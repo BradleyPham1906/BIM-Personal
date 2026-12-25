@@ -1,6 +1,6 @@
 import { A3D, A3D_DOCS } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { bimSunNow } from '../site/sun-position.js';
+import { bimSetSun, bimSunNow } from '../site/sun-position.js';
 import { bimHist } from '../history/element-history.js';
 import {
   bimOpDelete, bimOpList, bimOpName, bimOpNew, bimOpOpen, bimOpRename
@@ -14,6 +14,7 @@ import { bimMnCardHtml, bimMnNew } from '../site-tools/mass-numbers-run.js';
 import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimBldValid } from '../bim/bim-model.js';
 import { bimSltFrom } from '../map/site-lots-run.js';
+import { A3D_STU, bimStuNoZone } from '../map/site-setup.js';
 import { bimShellSetTab } from './tool-palette.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimUsageTarget } from '../bim/usages-live-areas.js';
@@ -49,7 +50,7 @@ function bimPbFacts(){
   if(R)bimPrdNeeds().forEach(function(n){n.sheets.forEach(function(x){N[x]=1;});});
   P.f={d:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,height:d.height,heightMax:d.heightMax,
       cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,storeys:d.storeys,rest:d.rest},
-    p:{place:!bimSunNow(true).missing,lot:!!bimZnProperty(),limits:!!(d.farMax||d.heightMax),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
+    p:{place:!bimSunNow(true).missing||bimStuNoZone(),lot:!!bimZnProperty(),limits:!!(d.farMax||d.heightMax),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
       study:s&&e&&!s.why&&!e.why?'ok':s||e?'old':'none',sheets:R?R.boards.filter(function(id){return !!bimBoardById(id);}).length:0,missing:Object.keys(N).length}};
   P.rev=A3D_REV;P.objs=A3D.objs;P.ms=Date.now()-t;
   return P.f;
@@ -106,10 +107,16 @@ function bimPbStepHtml(s,F){
   if(s.id==='site'&&!F.p.lot)g=null;
   if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i><b>'+s.name+'</b><span>'+bimEsc(s.say===b?'Not started':s.say)+'</span></div>'+
-    (s.id==='mass'?bimMnCardHtml():'')+   /* __acad3dV371 */
+    (s.id==='mass'?bimMnCardHtml():'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
     (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
     (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+'</div>';
+}
+/* V373: Analyze has no time zone and it did not come: the offset can be typed */
+function bimPbZoneHtml(){
+  if(!A3D_STU.why||!bimStuNoZone())return '';
+  return '<p>The time zone did not come: '+bimEsc(A3D_STU.why)+'. Type the hours from UTC, such as -5 for New York in winter.</p>'+
+    '<form class="a3d-pafind" data-pbtz="1"><input type="number" step="any" min="-12" max="14" required placeholder="Hours from UTC" aria-label="Hours from UTC"><button type="submit" class="a3d-btn a3d-btn-pri">Analyze</button></form>';
 }
 /* V370: the Site step: an address first, then the ways there were */
 function bimPbSiteHtml(s,F,b,g){
@@ -178,6 +185,11 @@ function bimPbOpen(k){
         if(!/\S/.test(P.addr))return;
         bimPbOpen('');if(bimViewCur()!=='own')bimViewGo('own');
         bimSltFrom(P.addr).then(function(){P.addr='';});
+        return;
+      }
+      if(ev.target.getAttribute('data-pbtz')){
+        r=parseFloat(ev.target.querySelector('input').value);
+        if(bimSetSun('tz',r)!==false&&!bimStuNoZone()){bimPbOpen('');bimAnalyzeDesign();}
         return;
       }
       r=bimOpRename(bimHist().branch,ev.target.querySelector('input').value);

@@ -22,3 +22,15 @@ body.light-theme .a3d-slts select,body.light-theme .a3d-slts input,body.light-th
   .a3d-slts select,.a3d-slts input,.a3d-pafind input{height:40px;font-size:16px}
   .a3d-sltb .a3d-btn,.a3d-pafind .a3d-btn{min-height:40px;flex:1 1 auto}
 }
+/* V373: the site's set-up, one line in the lot's card and in the status bar */
+.a3d-stu{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.a3d-stu[hidden]{display:none}
+#a3d-lots .a3d-stu{margin-top:10px;padding-top:8px;border-top:1px solid #3a4048}
+#a3d-stuline{flex:0 0 auto;flex-wrap:nowrap;padding:0 9px;border-left:1px solid #101214;color:#d9b45a;white-space:nowrap}
+#a3d-statusbar.a3d-stu-on .a3d-sbi-act:not(.busy){display:none}
+.a3d-stub{padding:0;border:0;background:none;color:#7db7ff;font:inherit;text-decoration:underline;cursor:pointer}
+.a3d-stub:focus-visible{outline:2px solid #7db7ff;outline-offset:2px}
+body.light-theme #a3d-lots .a3d-stu{border-color:#d6d9de}
+body.light-theme #a3d-stuline{color:#7a5200;border-color:#d6d9de}
+body.light-theme .a3d-stub{color:#0b5cad}
+@media (max-width:760px){.a3d-stub{min-height:40px;padding:0 6px}#a3d-stuline .a3d-stub{min-height:24px}}

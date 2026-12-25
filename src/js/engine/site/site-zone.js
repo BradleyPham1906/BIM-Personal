@@ -19,3 +19,4 @@ function bimSzKeep(sun,got,std){
   if(got.zone)o.zone=got.zone;
   return o;
 }
+export { bimSzKeep, bimSzRead };

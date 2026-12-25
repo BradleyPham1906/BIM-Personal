@@ -21,6 +21,7 @@ import { bimGeoToModel, bimMapHost, bimMapOrigin, bimModelToGeo } from './map-ti
 import { bimCtxErr } from './surroundings-3d.js';
 import { bimDataParse } from './data-layers.js';
 import { bimSlFor, bimSlKeep, bimSlLimits, bimSlPick } from './site-lots.js';
+import { bimSiteSetup, bimStuCardHtml } from './site-setup.js';
 import { paint } from './terrain-3d.js';
 import { bimShadowGround } from '../site/shadows.js';
 import { bimLvGroup } from '../sheets/live-text.js';
@@ -200,6 +201,7 @@ function bimSltUse(){
     if(any)z.source=src;
   });
   S.id=pr.id;S.lim=L;S.st='used';S.lots=[];S.zones=null;
+  bimSiteSetup();   /* __acad3dV373: the zone, the ground and the neighbours by themselves */
   bimSltDraw();paint();
   return pr;
 }
@@ -263,7 +265,7 @@ function bimSltHtml(){
     h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
       (F.length?' Add what you know; it can wait.':'')+'</p>'+F.map(function(q){
         return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
-      '<p role="alert"></p>'+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
+      '<p role="alert"></p>'+bimStuCardHtml()+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
     return h;
   }
   return '';

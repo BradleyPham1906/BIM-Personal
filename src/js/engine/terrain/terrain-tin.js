@@ -12,7 +12,15 @@ import { bimClipHalfPlane } from '../structure/tributary-loads.js';
      any piece of it is the piece's area times the height at the piece's centroid; each triangle is
      cut to the pad outline, then split where the surface crosses the pad elevation. That is exact
      for the triangulated surface -- the surface itself is only as good as the survey. */
+  /* __acad3dV373: the last points' triangles are kept: a surface is triangulated when it is made and again when it is first drawn */
+  var BIM_DEL_LAST={P:null,T:null};
   function bimDelaunay(P){
+    var L=BIM_DEL_LAST,i,ok=!!L.P&&L.P.length===P.length&&P.length>500,T;
+    for(i=0;ok&&i<P.length;i++)if(L.P[i][0]!==P[i][0]||L.P[i][1]!==P[i][1])ok=false;
+    if(!ok){T=bimDelaunayRun(P);if(P.length<=500)return T;L.P=P.map(function(p){return [p[0],p[1]];});L.T=T;}
+    return L.T.map(function(t){return t.slice();});
+  }
+  function bimDelaunayRun(P){
     var n=P.length,i,k,t,a,b,c,minX=Infinity,minZ=Infinity,maxX=-Infinity,maxZ=-Infinity;
     if(n<3)return [];
     for(i=0;i<n;i++){

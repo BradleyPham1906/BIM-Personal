@@ -1818,6 +1818,7 @@ body.a3d-bimpanels #a3d-dockprops:has(#a3d-bimprops) > #a3d-right{display:none!i
 /* the palette */
 #a3d-bimright{position:fixed;z-index:9620;width:320px;display:flex;flex-direction:column;background:#202428;border:1px solid #30353c;border-radius:8px;box-shadow:0 14px 34px rgba(0,0,0,.45);overflow:hidden}
 #a3d-bimright[hidden]{display:none!important}
+body.a3d-tier-phone #a3d-bimright{left:8px!important;width:auto;right:8px}
 .a3d-bimpal-hd{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;font:600 12.5px Inter,system-ui,sans-serif;color:#e6e8eb;border-bottom:1px solid #30353c}
 .a3d-bimpal-hd button{background:none;border:0;color:#a9b0bb;font-size:16px;line-height:1;width:24px;height:24px;border-radius:4px;cursor:pointer}
 .a3d-bimpal-hd button:hover{background:#3a4149;color:#fff}
@@ -2237,6 +2238,18 @@ body.light-theme .a3d-slts select,body.light-theme .a3d-slts input,body.light-th
   .a3d-slts select,.a3d-slts input,.a3d-pafind input{height:40px;font-size:16px}
   .a3d-sltb .a3d-btn,.a3d-pafind .a3d-btn{min-height:40px;flex:1 1 auto}
 }
+/* V373: the site's set-up, one line in the lot's card and in the status bar */
+.a3d-stu{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.a3d-stu[hidden]{display:none}
+#a3d-lots .a3d-stu{margin-top:10px;padding-top:8px;border-top:1px solid #3a4048}
+#a3d-stuline{flex:0 0 auto;flex-wrap:nowrap;padding:0 9px;border-left:1px solid #101214;color:#d9b45a;white-space:nowrap}
+#a3d-statusbar.a3d-stu-on .a3d-sbi-act:not(.busy){display:none}
+.a3d-stub{padding:0;border:0;background:none;color:#7db7ff;font:inherit;text-decoration:underline;cursor:pointer}
+.a3d-stub:focus-visible{outline:2px solid #7db7ff;outline-offset:2px}
+body.light-theme #a3d-lots .a3d-stu{border-color:#d6d9de}
+body.light-theme #a3d-stuline{color:#7a5200;border-color:#d6d9de}
+body.light-theme .a3d-stub{color:#0b5cad}
+@media (max-width:760px){.a3d-stub{min-height:40px;padding:0 6px}#a3d-stuline .a3d-stub{min-height:24px}}
 /* ---- V371: a mass's storeys, in the path's Mass card and in Properties (js/engine/site-tools/mass-numbers-run.js) ---- */
 .a3d-mn{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .a3d-mn button,.a3d-mn input,.a3d-mnc select{height:26px;box-sizing:border-box;border:1px solid #4a515a;border-radius:4px;background:#181b1f;color:#fff;font:inherit}
@@ -9741,7 +9754,7 @@ function bimSzKeep(sun,got,std){
   }
   /* the site's zone, where the browser knows it, and whether daylight saving follows it */
   function bimSunZone(){
-    var s=(A3D.site&&A3D.site.sun)||{},C=A3D.site&&A3D.site.climate,z=s.zone||(C&&C.tzName)||null;
+    var s=(A3D.site&&A3D.site.sun)||{},C=A3D.site&&A3D.site.climate,z=s.zone||(C&&C.lat===s.lat&&C.lon===s.lon&&C.tzName)||null;   /* __acad3dV373: the climate's, while it is this place's */
     if(z&&bimSunZoneOff(z,new Date().getFullYear()+'-01-15','12:00')===null)z=null;
     return {zone:z,dst:s.dst==='auto'&&!!z};
   }
@@ -9846,6 +9859,7 @@ function bimSzKeep(sun,got,std){
     if((cur[field]==null?null:cur[field])===nv)return true;
     pushUndo();
     A3D.site.sun=A3D.site.sun||{};
+    if(field==='lat'||field==='lon')A3D.site.sun=bimSzKeep(A3D.site.sun,null);   /* __acad3dV373: the last place's time zone goes; a typed offset stays */
     if(nv===null)delete A3D.site.sun[field];else A3D.site.sun[field]=nv;
     if(field==='tz')delete A3D.site.sun.tzAuto;   /* __acad3dV171d: the owner's own offset, which the climate keeps */
     refreshProps();paint();saveSoon();
@@ -10053,7 +10067,15 @@ function bimSzKeep(sun,got,std){
      any piece of it is the piece's area times the height at the piece's centroid; each triangle is
      cut to the pad outline, then split where the surface crosses the pad elevation. That is exact
      for the triangulated surface -- the surface itself is only as good as the survey. */
+  /* __acad3dV373: the last points' triangles are kept: a surface is triangulated when it is made and again when it is first drawn */
+  var BIM_DEL_LAST={P:null,T:null};
   function bimDelaunay(P){
+    var L=BIM_DEL_LAST,i,ok=!!L.P&&L.P.length===P.length&&P.length>500,T;
+    for(i=0;ok&&i<P.length;i++)if(L.P[i][0]!==P[i][0]||L.P[i][1]!==P[i][1])ok=false;
+    if(!ok){T=bimDelaunayRun(P);if(P.length<=500)return T;L.P=P.map(function(p){return [p[0],p[1]];});L.T=T;}
+    return L.T.map(function(t){return t.slice();});
+  }
+  function bimDelaunayRun(P){
     var n=P.length,i,k,t,a,b,c,minX=Infinity,minZ=Infinity,maxX=-Infinity,maxZ=-Infinity;
     if(n<3)return [];
     for(i=0;i<n;i++){
@@ -12738,7 +12760,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
   }
   /* __acad3dV108: a terrain surface -- its survey points in model coordinates, [x, z, y, point,
      description], and where they came from. Duplicate plan positions keep the first point. */
-  function bimCreateTerrain(model,src,skipUndo){
+  function bimCreateTerrain(model,src,skipUndo,quiet){   /* quiet: the caller selects, draws and says (__acad3dV373) */
     var seen={},keep=[],dup=0,i,k,tris,o,dupNames=[];
     for(i=0;i<model.length;i++){
       k=Math.round(model[i][0]*1e6)+'_'+Math.round(model[i][1]*1e6);
@@ -12755,6 +12777,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
     o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'terrain',name:'Surface_'+A3D.counts.terrain,col:'#b08559',
       pos:[0,0,0],layer:A3D.activeLayer,survey:keep,source:src||null,rev:1};
     A3D.objs.push(o);
+    if(quiet)return o;
     A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
     refreshTree();refreshProps();paint();saveSoon();
     a3dToast(o.name+': '+keep.length+' points, '+tris.length+' triangles'+(dup?(', '+dup+' duplicate'+(dup===1?'':'s')+' skipped'):''));
@@ -12796,8 +12819,9 @@ function bimSrvAudit(user, action, elId, allowed, when) {
           if(!legendFor||sel)legendFor={name:o.name,view:o.tview,bands:tb.bands};
         }
         ctx.setLineDash([]);ctx.lineWidth=0.6;ctx.strokeStyle=sel?'rgba(78,161,255,0.35)':'rgba(176,133,89,0.2)';
+        var grid=!sel&&!!o.context;   /* __acad3dV373: a height map from a service is no survey: its thousands of grid points and their triangles are drawn when it is selected */
         ctx.beginPath();
-        for(j=0;j<tin.tris.length;j++){
+        for(j=0;!grid&&j<tin.tris.length;j++){
           a=sp[tin.tris[j][0]];b=sp[tin.tris[j][1]];c=sp[tin.tris[j][2]];
           if(!a||!b||!c)continue;
           ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();
@@ -12840,7 +12864,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
           ctx.stroke();ctx.setLineDash([]);
         }
         ctx.fillStyle=sel?'#4ea1ff':'#d9b38c';ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;
-        for(j=0;j<sp.length;j++)if(sp[j]){if(tin.outside&&tin.outside[j])ctx.strokeRect(sp[j][0]-1.5,sp[j][1]-1.5,3,3);else ctx.fillRect(sp[j][0]-1.5,sp[j][1]-1.5,3,3);}
+        for(j=0;!grid&&j<sp.length;j++)if(sp[j]){if(tin.outside&&tin.outside[j])ctx.strokeRect(sp[j][0]-1.5,sp[j][1]-1.5,3,3);else ctx.fillRect(sp[j][0]-1.5,sp[j][1]-1.5,3,3);}
         var arrows=o.arrows?bimDrawSlopeArrows(ctx,tin,V,W,H,sel):null;   /* __acad3dV145 */
         drawn.push({id:o.id,step:step,levels:cs.map(function(x){return x.level;}),segments:nseg,triangles:tin.tris.length,arrows:arrows,grading:!!o.grading,dashed:sup,
           view:o.tview||'',bands:tb?tb.bands.map(function(x){return {label:x.label,col:x.col,area:x.area};}):null,constraints:tin.constraints.length,boundary:!!(o.boundary&&o.boundary.length>=3)});
@@ -24766,8 +24790,10 @@ function bimBldUseDrop(id){
     pushUndo();
     if(!A3D.site||typeof A3D.site!=='object')A3D.site={name:'Site'};
     A3D.site.sun=A3D.site.sun||{};
-    A3D.site.sun.lat=Math.round(lat*1e7)/1e7;
-    A3D.site.sun.lon=Math.round(lon*1e7)/1e7;
+    lat=Math.round(lat*1e7)/1e7;lon=Math.round(lon*1e7)/1e7;
+    if(A3D.site.sun.lat!==lat||A3D.site.sun.lon!==lon)A3D.site.sun=bimSzKeep(A3D.site.sun,null);   /* __acad3dV373: the last place's time zone goes; a typed offset stays */
+    A3D.site.sun.lat=lat;
+    A3D.site.sun.lon=lon;
     if(name)A3D.site.address=name;
     /* __acad3dV167: the place found is the site's place, for the standards in force there (one undo step with the move) */
     if(addr&&typeof addr==='object'&&addr.country_code){try{bimStdPlaceFromAddress(addr);}catch(eSt){console.warn('[BIM] The site\'s place could not be kept',eSt);}}
@@ -24777,6 +24803,7 @@ function bimBldUseDrop(id){
     A3D.cam.tx=0;A3D.cam.tz=0;
     refreshProps();paint();saveSoon();
     a3dToast('Found '+(name||(lat.toFixed(5)+', '+lon.toFixed(5)))+'. Model 0,0 is there now. Search: Nominatim, \u00a9 OpenStreetMap contributors');
+    bimStuZone();   /* __acad3dV373 */
   }
   function openFindAddressDlg(){
     closeDlg();
@@ -26114,14 +26141,25 @@ function bimDesignText(){
 }
 function bimDesignMiss(){
   var m=bimSunNow().missing;
-  if(m)return 'Set the site '+m.join(', ')+' first (Site: Location)';
+  if(m&&!bimStuNoZone())   /* __acad3dV373: a time zone alone is fetched when it runs */
+    return 'Set the site '+m.join(', ')+' first (Site: Location)';
   return bimDsTargets(null).length?'':'Draw a mass or a building first';
 }
-/* ANALYZEDESIGN: a promise of {sun, solar} or {error} */
-function bimAnalyzeDesign(){
+/* ANALYZEDESIGN: a promise of {sun, solar} or {error}. quiet: another step runs it, so nothing is opened (V373) */
+function bimAnalyzeDesign(quiet){
   var m=bimDesignMiss();
   if(!m&&(A3D_DST.busy||A3D_SIM.busy))m='An analysis is already running';
   if(m){a3dToast('Analyze design: '+m);return Promise.resolve({error:m});}
+  if(bimStuNoZone()){
+    A3D_DST.busy=true;a3dToast('Getting the site\'s time zone ...');
+    return bimStuZone().then(function(why){
+      A3D_DST.busy=false;
+      if(!why&&!bimStuNoZone())return bimAnalyzeDesign(quiet);
+      a3dToast('Analyze design needs the time zone, and '+(why||'it did not come')+'. Type the hours from UTC instead');
+      if(!quiet)bimPbOpen('analyze')||bimPbOpen('all');
+      return {error:why||'no time zone'};
+    });
+  }
   A3D_DST.busy=true;
   a3dToast('Analyzing the design ...');
   function done(r){A3D_DST.busy=false;bimAnalyzeRefresh();refreshProps();a3dToast(r.error?'Analyze design: '+r.error:bimDesignText());return r;}
@@ -47107,6 +47145,15 @@ function bimCraftAppPanelsOff(){
    waits at a time: a later one takes its place, Escape or leaving BIM drops it. */
 var A3D_BPR={job:null,t:0,making:null,esc:false,max:30000,step:100,settle:500};
 var BIM_BPR_SHUT=/Open an IFC first|Wait for the current operation/;   /* BimCraft's words (lang/en.json ws.why.open, ws.why.busy) while nothing is open yet */
+/* on a phone BimCraft builds no ribbon: the tool's own button instead, by BimCraft's map from one to the other (its
+   workspace/engine.js, ENGINE); any not here is the tool of the same name. 1: its Draw mode is turned on first, as BimCraft does */
+var BIM_BPR_BARE={component:['[data-mtool="family"]',1],level:['[data-lv-addmany]',1],sheet:['[data-res-sheetsopen]',1],
+  loadfamily:['[data-fam-list]',0],analysis:['[data-rtab="analysis"]',0]};
+function bimBprBare(d,sel){
+  var m=/data-ws-command="([a-z]+)"/.exec(sel);
+  if(!m||!d.documentElement.classList.contains('cc-phone')||d.querySelector('[data-ws-tab]'))return null;
+  return BIM_BPR_BARE[m[1]]||['[data-mtool="'+m[1]+'"]',1];
+}
 function bimBprDoc(){var d=null;try{d=A3D_BCA.frame&&A3D_BCA.frame.contentDocument;}catch(e){d=null;}return d;}
 /* the tool's own words for why it is off, without its name; '' when it is on */
 function bimBprOff(b,label){
@@ -47117,14 +47164,17 @@ function bimBprOff(b,label){
 }
 /* what press-wait.js decides by; J.at: since when a building has been open, so that a page still filling in is not taken as settled */
 function bimBprState(J){
-  var D=A3D_BCA,d=bimBprDoc(),b=null,c,off='',now=Date.now(),ready=!!(D.ready&&d);
+  var D=A3D_BCA,d=bimBprDoc(),b=null,c,off='',now=Date.now(),ready=!!(D.ready&&d),bare=ready?bimBprBare(d,J.sel):null;
   if(ready&&J.doc!==d){J.doc=d;J.at=0;J.tabbed=false;}
-  if(ready&&J.tab&&!J.tabbed)J.tabbed=bimCraftAppPress('[role="tab"][data-ws-tab="'+J.tab+'"]');
-  if(ready&&(!J.tab||J.tabbed))b=d.querySelector(J.sel);
-  if(b)off=bimBprOff(b,J.label);
+  J.draw=!!(bare&&bare[1]);
+  if(bare)b=d.querySelector(bare[0]);
+  if(ready&&!bare&&J.tab&&!J.tabbed)J.tabbed=bimCraftAppPress('[role="tab"][data-ws-tab="'+J.tab+'"]');
+  if(ready&&!bare&&(!J.tab||J.tabbed))b=d.querySelector(J.sel);
+  if(b)off=bimBprOff(b,J.label);else if(bare)off='it needs a wider screen than this one';
   c=ready?d.querySelector('[data-close-model]'):null;
   if(!c||c.disabled||BIM_BPR_SHUT.test(off))J.at=0;else if(!J.at)J.at=now;
-  return {ready:ready,there:!!b,off:off,open:(!!J.at&&now-J.at>=A3D_BPR.settle)||(!!off&&!J.at&&!BIM_BPR_SHUT.test(off)),
+  c=!!J.at&&now-J.at>=A3D_BPR.settle;   /* its own buttons are on before a building is open, so with no ribbon they wait for it */
+  return {ready:ready,there:bare?c:!!b,off:off,open:c||(!!off&&!J.at&&!BIM_BPR_SHUT.test(off)),
     building:!!bimBldBytes(),started:!!(A3D_BPR.making||D.blank),ms:now-J.t0,max:A3D_BPR.max,b:b};
 }
 /* o: {label, sel: the tool in BimCraft's page, tab: the ribbon tab it is on, done(ok)}. True when it was pressed or is on its way */
@@ -47134,6 +47184,7 @@ function bimBprGo(o){
   bimBprDrop();
   D.hold=!D.frame&&!bimBldBytes();   /* its first opening in a project with none: straight to an empty building, not the empty page before it */
   if(!D.open)bimShellSetTab('bimcraft');
+  bimBprClear();
   J={label:o.label,sel:o.sel,tab:o.tab||'',done:o.done||null,t0:Date.now(),at:0,doc:null,tabbed:false,again:false};
   P.job=J;
   if(!P.esc){P.esc=true;window.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&A3D_BPR.job)bimBprDrop();},true);}
@@ -47150,7 +47201,7 @@ function bimBprTick(){
   if(n==='press'){
     P.job=null;
     if(J.said)bimCraftAppStatus('');
-    bimBprPress(J.doc,s.b);
+    if(J.draw)bimBprDraw(J,s.b,0);else bimBprPress(J.doc,s.b);
     if(J.done)J.done(true);
     return;
   }
@@ -47188,6 +47239,18 @@ function bimBprBlank(J){
     if(A3D_BCA.frame&&!A3D_BCA.frame.getAttribute('src'))bimCraftAppLoad('');
     if(P.job){bimBprDrop();a3dToast(J.label+': an empty building could not be started ('+String(e&&e.message||e)+')');}
   });
+}
+/* on a phone or a tablet the side panel lies over the drawing: shut, so what was pressed can be seen */
+function bimBprClear(){
+  var sh=document.getElementById('a3d-shell');
+  if(sh&&document.body.classList.contains('a3d-tier-overlay')&&!sh.classList.contains('collapsed')){sh.classList.add('collapsed');bimShellDockW();}
+}
+function bimBprDraw(J,b,n){
+  var t=J.doc.querySelector('[data-model-toggle]'),on=!t||t.getAttribute('aria-pressed')==='true';
+  if(!A3D_BCA.open||bimBprDoc()!==J.doc||A3D_BPR.job)return;
+  if(on||n>40){bimBprPress(J.doc,b);return;}
+  if(!n)t.click();
+  setTimeout(function(){bimBprDraw(J,b,n+1);},50);
 }
 /* the press itself, and the tab of the right panel it opened, shown */
 function bimBprTab(d){var t=d.querySelector('aside.bc-right .bc-rtab[aria-selected="true"]');return t?t.getAttribute('data-rtab'):'';}
@@ -57897,10 +57960,18 @@ function bimInPointerNext(state, ev, threshold) {
     return o;
   }
   function bimCtxErr(host,e){
+    if(e&&e.timeout)return host+' did not answer in time';   /* __acad3dV373 */
     if(e&&(e.http===429||e.http===504))return host+' is busy (HTTP '+e.http+'): try again in a minute';
     if(e&&e.http)return host+' answered HTTP '+e.http;
     if(e&&e.bad)return host+' sent an answer that does not read';
     return host+' could not be reached (offline, or it does not allow browser access)';
+  }
+  /* __acad3dV202: 3DEP first, Terrarium where it does not answer */
+  function bimCtxGround(a,st){
+    return bimDep3Fetch(a,st.cell).then(function(r){
+      if(r.ok)return r;
+      return bimCtxTerrain(a).then(function(t){if(t)t.dep3=r.err;return t;});
+    });
   }
   /* CONTEXT: one press, one request to each source; what comes is placed in one undo step */
   function bimCtxFetch(){
@@ -57914,10 +57985,7 @@ function bimInPointerNext(state, ev, threshold) {
     A3D_CTX.busy=true;
     a3dToast('Getting the site context: '+names.join(', ')+', '+st.radius+' m around the '+(a.fromProperty?'property':'site')+' ...');
     var pOsm=q?bimCtxOverpass(q,st.overpass):Promise.resolve(null);   /* __acad3dV134d */
-    var pTer=k.terrain?bimDep3Fetch(a,st.cell).then(function(r){   /* __acad3dV202: 3DEP first, Terrarium where it does not answer */
-      if(r.ok)return r;
-      return bimCtxTerrain(a).then(function(t){if(t)t.dep3=r.err;return t;});
-    }):Promise.resolve(null);
+    var pTer=k.terrain?bimCtxGround(a,st):Promise.resolve(null);
     var pCity=k.buildings?bimCityFetch(a,a.org):Promise.resolve(null);   /* __acad3dV202: measured heights, where a city gives them */
     var pNbi=(k.roads||k.rail)?bimNbiFetch(a,a.org):Promise.resolve(null);   /* __acad3dV202: the bridges' decks */
     var pGem=k.surface?bimGemFetch(a):Promise.resolve(null);   /* __acad3dV202c: GEM-15, on the project's datum */
@@ -57930,28 +57998,39 @@ function bimInPointerNext(state, ev, threshold) {
   /* __acad3dV134d: Overpass's public instances, the one set first, each asked with a plain GET until
      one answers; every failure kept, to be named if none does */
   var BIM_OVERPASS_MIRRORS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter',
-    'https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
-  function bimCtxOverpass(q,first){
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'],BIM_OVERPASS_WAIT=12000;
+  function bimCtxOverpass(q,first,stops){   /* __acad3dV373: 12 s, then the next one too, and the first good answer wins; stops: takes a function that calls it off */
     var list=[first],tried=[];
     BIM_OVERPASS_MIRRORS.forEach(function(u){if(list.indexOf(u)<0)list.push(u);});
-    function one(i){
-      if(i>=list.length)return Promise.resolve({ok:false,msgs:tried});
-      var u=list[i];
-      return fetch(u+(u.indexOf('?')<0?'?':'&')+'data='+encodeURIComponent(q)).then(function(r){
-        if(!r.ok)throw {http:r.status};
-        return r.text();
-      }).then(function(tx){
-        var js;
-        try{js=JSON.parse(tx);}catch(eJ){throw {bad:true};}
-        if(!js||!js.elements)throw {bad:true};
-        return {ok:true,js:js,server:u,msgs:tried};
-      },function(e){throw e;}).then(null,function(e){
-        tried.push(bimCtxErr(bimMapHost(u),e));
-        return one(i+1);
-      });
-    }
-    return one(0);
+    return new Promise(function(done){
+      var C=[],left=list.length,next=0,over=false,t=0;
+      function end(r){if(over)return;over=true;clearTimeout(t);C.forEach(function(x){clearTimeout(x.lim);if(x.ac)x.ac.abort();});done(r);}
+      function start(){
+        var u=list[next++],x={ac:typeof AbortController==='function'?new AbortController():null,late:false};
+        clearTimeout(t);
+        if(next<list.length)t=setTimeout(start,BIM_OVERPASS_WAIT);
+        x.lim=setTimeout(function(){x.late=true;if(x.ac)x.ac.abort();},45000);
+        C.push(x);
+        fetch(u+(u.indexOf('?')<0?'?':'&')+'data='+encodeURIComponent(q),x.ac?{signal:x.ac.signal}:undefined).then(function(r){
+          if(!r.ok)throw {http:r.status};
+          return r.text();
+        }).then(function(tx){
+          var js;
+          try{js=JSON.parse(tx);}catch(eJ){throw {bad:true};}
+          if(!js||!js.elements)throw {bad:true};
+          end({ok:true,js:js,server:u,msgs:tried});
+        }).then(null,function(e){
+          clearTimeout(x.lim);
+          if(over)return;
+          tried.push(bimCtxErr(bimMapHost(u),x.late?{timeout:true}:e));
+          if(--left<1)end({ok:false,msgs:tried});else if(next<list.length)start();
+        });
+      }
+      if(stops)stops.push(function(){end({ok:false,msgs:tried});});
+      start();
+    });
   }
+  /* __acad3dV373: meas.placed: the ground ter is in the project already, and only stood on; meas.quiet: said elsewhere (site-setup.js) */
   function bimCtxApply(a,st,osm,ter,meas){
     meas=meas||{};
     var k=st.kinds,bad=[],feats=null,trunc=false,i,j,f,o,c,n={buildings:0,roads:0,water:0,green:0,trees:0,rail:0,airports:0,power:0,landuse:0,terrain:0},ids=[],assumed=0,yards=0,nb3={bridges:0,tunnels:0,surfaces:0};
@@ -57970,10 +58049,10 @@ function bimInPointerNext(state, ev, threshold) {
     if(gemOk&&dep3)bimGemLevel(gem,function(lon,lat){return bimDep3ElevAt(ter.grid,lon,lat);});   /* the levelling, against 3DEP (the US) */
     A3D_CTX.gem=gemOk?gem:null;A3D_CTX.dep3Grid=dep3?ter.grid:null;   /* the session's: Analyze's canopy layer, the browser check */
     function gemRing(R){return R.map(function(p){return bimModelToGeo(p[0],p[1],a.org);});}
-    if(!feats&&!terOk&&!gemOk){a3dToast('No site context: '+bad.join('; '));return {error:bad.join('; ')};}
+    if(!feats&&!terOk&&!gemOk){if(!meas.quiet)a3dToast('No site context: '+bad.join('; '));return {error:bad.join('; ')};}
     var repl={};
     if(feats)for(i=0;i<BIM_CTX_KINDS.length;i++)if(BIM_CTX_KINDS[i]!=='terrain'&&BIM_CTX_KINDS[i]!=='surface'&&k[BIM_CTX_KINDS[i]])repl[BIM_CTX_KINDS[i]]=1;   /* __acad3dV157 */
-    if(terOk)repl.terrain=1;
+    if(terOk&&!meas.placed)repl.terrain=1;
     var L=null,y0=bimShadowGround(),base=null,date=new Date().toISOString().slice(0,10);
     function ground(p){
       if(!terOk||base===null)return null;
@@ -58002,14 +58081,17 @@ function bimInPointerNext(state, ev, threshold) {
           var e0=bimCtxElevAt(ter,a.org.lon,a.org.lat);
           if(isFinite(e0)){base=Math.round(e0*100)/100;A3D.site.terrainBase=base;}
         }
+      }
+      if(terOk&&meas.placed)n.terrain=1;
+      else if(terOk){
         var pts=[],N=dep3?Math.max(BIM_CTX_GRID,Math.min(BIM_MC_GRID_MAX,Math.round(2*a.half/ter.cell)+1)):BIM_CTX_GRID,gx,gz,gg,ev;   /* __acad3dV202: every cell of 3DEP's grid, to a limit */
         for(i=0;i<N;i++)for(j=0;j<N;j++){
           gx=a.cx-a.half+2*a.half*i/(N-1);gz=a.cz-a.half+2*a.half*j/(N-1);
           gg=bimModelToGeo(gx,gz,a.org);ev=bimCtxElevAt(ter,gg[0],gg[1]);
           if(isFinite(ev)&&base!==null)pts.push([gx,gz,Math.round((ev-base)*1000)/1000,'',dep3?'3DEP':'Terrain Tiles']);
         }
-        o=pts.length>=3?(dep3?bimCreateTerrain(pts,{format:'3DEP',units:'m',source:BIM_3DEP_CREDIT,cell:ter.cell},true):
-          bimCreateTerrain(pts,{format:'Terrarium',units:'m',source:'AWS Terrain Tiles',zoom:ter.range.z},true)):null;
+        o=pts.length>=3?(dep3?bimCreateTerrain(pts,{format:'3DEP',units:'m',source:BIM_3DEP_CREDIT,cell:ter.cell},true,true):
+          bimCreateTerrain(pts,{format:'Terrarium',units:'m',source:'AWS Terrain Tiles',zoom:ter.range.z},true,true)):null;
         A3D_CTX.terrainFrom=dep3?'3dep':'terrarium';A3D_CTX.terrainCell=dep3?2*a.half/(N-1):null;
         if(o){
           o.name='Terrain';o.layer=L.terrain;o.locked=true;
@@ -58122,7 +58204,7 @@ function bimInPointerNext(state, ev, threshold) {
     refreshTree();refreshLayers();refreshProps();paint();saveSoon();
     var said=[],kk;
     for(i=0;i<BIM_CTX_KINDS.length;i++){kk=BIM_CTX_KINDS[i];if(repl[kk])said.push(n[kk]+' '+(kk==='terrain'?(n[kk]?'surface':'surfaces'):BIM_CTX_LABEL[kk].toLowerCase()));}
-    a3dToast('Site context: '+said.join(', ')+bimMcToastText(nCity,city,terOk?(dep3?ter.cell:0):-1,nb3)+(assumed?'; '+assumed+' building height'+(assumed===1?'':'s')+' assumed ('+bimCtxDefaultH()+' m)':'')+
+    if(!meas.quiet)a3dToast('Site context: '+said.join(', ')+bimMcToastText(nCity,city,terOk?(dep3?ter.cell:0):-1,nb3)+(assumed?'; '+assumed+' building height'+(assumed===1?'':'s')+' assumed ('+bimCtxDefaultH()+' m)':'')+
       (yards?'; '+yards+' courtyard'+(yards===1?'':'s')+' filled':'')+(trunc?'; stopped at '+BIM_CTX_MAX_FEATURES+' features':'')+
       (nParts?'; '+nParts+' building part'+(nParts===1?'':'s')+' at their own heights (LOD1.3)':'')+   /* __acad3dV139 */
       (lowParts?'; '+lowParts+' part'+(lowParts===1?'':'s')+' with no height above '+(lowParts===1?'its':'their')+' base left out':'')+
@@ -59699,6 +59781,7 @@ function bimSltUse(){
     if(any)z.source=src;
   });
   S.id=pr.id;S.lim=L;S.st='used';S.lots=[];S.zones=null;
+  bimSiteSetup();   /* __acad3dV373: the zone, the ground and the neighbours by themselves */
   bimSltDraw();paint();
   return pr;
 }
@@ -59762,7 +59845,7 @@ function bimSltHtml(){
     h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
       (F.length?' Add what you know; it can wait.':'')+'</p>'+F.map(function(q){
         return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
-      '<p role="alert"></p>'+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
+      '<p role="alert"></p>'+bimStuCardHtml()+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
     return h;
   }
   return '';
@@ -59816,6 +59899,176 @@ function bimSltFrom(q){
     bimFileAsk('The site has a lot already','Using another lot replaces it and its zoning limits. What is drawn stays where it is on the plan. Undo brings the lot back.',
       [{k:'yes',label:'Find another lot',pri:true},{k:'cancel',label:'Cancel'}],function(k){res(go(k==='yes'));});
   });
+}
+
+
+/* site-setup.js -- V373 C-13 (docs/work-orders/v373/SPEC.md): the site, set up by itself once its lot is used. The time zone, then the
+   ground, placed as soon as it comes, then the buildings, roads, rail and water around it: about 0.2 MB, free services and no key
+   (the fine canopy surface, 5 MB, is left to Site Context). One line says what came, what is coming and what failed, in the lot's card and in
+   the status bar, with Stop and Try again. Each part is one undo step. A part that comes after the site has moved or another project
+   was opened is dropped. The zone is asked for on its own too: when an address is found, and by Analyze when the site has none. */
+var A3D_STU={seq:0,key:'',run:false,P:{},got:null,stops:[],timer:0,html:{},zone:null,why:'',hide:0,on:false};
+var BIM_STU_PARTS=[['zone','time zone'],['ground','ground'],['around','buildings, roads, rail and water']];
+/* the site a request is for: its place, its north and its project */
+function bimStuKey(){var o=bimMapOrigin();return o?[A3D_DOCS.active,o.lat,o.lon,bimTrueNorthDeg()].join('|'):'';}
+/* everything is known of the place but its hours from UTC */
+function bimStuNoZone(){var m=bimSunNow(true).missing;return !!m&&m.length===1&&m[0]==='UTC offset';}
+/* resolves once nothing is being drawn or dragged, so a part never lands under the pointer */
+function bimStuIdle(){
+  return new Promise(function(res){(function look(){if(A3D.sk||A3D_PA.down)setTimeout(look,200);else res();})();});
+}
+/* ---- the zone: a promise of '', or why it did not come ---- */
+function bimStuZone(){
+  var S=A3D_STU,key=bimStuKey(),sun=A3D.site&&A3D.site.sun||{},o=bimMapOrigin(),url;
+  if(!o)return Promise.resolve('the site has no location yet');
+  if(bimSunNum(sun.tz)&&sun.zone)return Promise.resolve('');
+  if(typeof fetch!=='function')return Promise.resolve('this browser cannot fetch it');
+  if(S.zone&&S.zone.key===key)return S.zone.p;
+  url='https://api.open-meteo.com/v1/forecast?latitude='+o.lat.toFixed(4)+'&longitude='+o.lon.toFixed(4)+'&timezone=auto';
+  function ask(again){
+    return bimMcFetch(url).then(function(r){return r.json().then(null,function(){throw {bad:true};});}).then(function(js){var g=bimSzRead(js);if(!g)throw {bad:true};return g;},
+      function(e){if(again&&!(e&&(e.http||e.timeout||e.bad)))return ask(false);throw e;});   /* a dropped line is asked once more */
+  }
+  S.zone={key:key};
+  S.zone.p=ask(true).then(function(g){
+    return bimStuIdle().then(function(){
+      var std;
+      S.zone=null;
+      if(bimStuKey()!==key)return 'the site has moved';
+      std=g.zone?bimSunZoneStd(g.zone,new Date().getFullYear()):null;
+      pushUndo();
+      A3D.site.sun=bimSzKeep(A3D.site.sun||{},g,std===null?undefined:std);
+      S.why='';refreshProps();paint();saveSoon();
+      return '';
+    });
+  }).then(null,function(e){S.zone=null;S.why=bimCtxErr('api.open-meteo.com',e);return S.why;});
+  return S.zone.p;
+}
+/* OpenStreetMap's servers, each asked: together when they failed alike */
+function bimStuSay(M){
+  var H=M.map(function(m){return m.split(' ')[0];}),W=M.map(function(m){return m.slice(m.indexOf(' ')+1);});
+  return 'OpenStreetMap: '+(M.length>1&&W.every(function(w){return w===W[0];})?H.slice(0,-1).join(', ')+' and '+H[H.length-1]+' '+W[0]:M.join('; ')||'no answer');
+}
+/* ---- the set-up ---- */
+function bimStuPut(k,st,say){A3D_STU.P[k]={st:st,say:say||''};bimStuDraw();}
+function bimStuBusy(){return BIM_STU_PARTS.some(function(p){var q=A3D_STU.P[p[0]];return !!q&&q.st==='busy';});}
+function bimStuEnd(n){
+  var S=A3D_STU;
+  if(n!==S.seq||bimStuBusy())return;
+  S.run=false;S.stops=[];A3D_CTX.busy=false;S.hide=Date.now()+9000;
+  bimStuDraw();
+}
+/* what is still on its way is no longer wanted */
+function bimStuStop(){
+  var S=A3D_STU;
+  if(!S.run)return false;
+  S.seq++;S.stops.forEach(function(f){f();});S.stops=[];
+  BIM_STU_PARTS.forEach(function(p){var q=S.P[p[0]];if(q&&q.st==='busy')S.P[p[0]]={st:'stop',say:'stopped'};});
+  S.run=false;A3D_CTX.busy=false;S.hide=0;
+  bimStuDraw();
+  return true;
+}
+/* bimSiteSetup(): all of it; bimSiteSetup(true): what did not come last time */
+function bimSiteSetup(again){
+  var S=A3D_STU,key=bimStuKey(),a=bimCtxArea(),st=bimCtxSettings(),n,want,own,ground,kG={terrain:true},kA={},q,pick;
+  if(!key||!a||typeof fetch!=='function')return Promise.resolve(false);
+  if(S.run)bimStuStop();
+  if(A3D_CTX.busy){bimStuZone();return Promise.resolve(false);}   /* Site Context is bringing the rest */
+  if(!again||S.key!==key){S.P={};S.got=null;}
+  n=++S.seq;S.key=key;S.run=true;S.hide=0;A3D_CTX.busy=true;
+  want=function(k){var p=S.P[k];return !p||p.st==='fail'||p.st==='stop';};
+  function live(){return n===S.seq&&bimStuKey()===key;}
+  function some(s,k){var o={},x;for(x in s)o[x]=s[x];o.kinds=k;return o;}
+  /* the zone */
+  if(want('zone')){bimStuPut('zone','busy');bimStuZone().then(function(why){if(n===S.seq){bimStuPut('zone',why?'fail':'ok',why);bimStuEnd(n);}});}
+  /* the ground, unless the project has a survey of its own */
+  own=A3D.objs.some(function(o){return o.t==='terrain'&&!o.context;});
+  if(!st.kinds.terrain||own)S.P.ground={st:'off',say:''};
+  if(want('ground')){
+    bimStuPut('ground','busy');
+    pick=!!(S.got&&S.P.around&&S.P.around.st==='ok');   /* the buildings came before it: stood on it now */
+    ground=bimCtxGround(a,st).then(function(t){
+      return bimStuIdle().then(function(){
+        var r;
+        if(!live())return null;
+        if(!t||!t.ok){bimStuPut('ground','fail',bimCtxErr('s3.amazonaws.com',t&&t.err));return null;}
+        r=bimCtxApply(a,some(st,kG),null,t,{quiet:true});
+        if(r.error){bimStuPut('ground','fail',r.error);return null;}
+        S.ter=t;bimStuPut('ground','ok');
+        return t;
+      });
+    }).then(null,function(e){console.warn('[BIM] The ground',e);if(n===S.seq)bimStuPut('ground','fail','it could not be placed');return null;});
+    ground.then(function(){bimStuEnd(n);});
+  }else ground=Promise.resolve(S.P.ground.st==='ok'?S.ter:null);
+  /* what stands around it */
+  ['buildings','roads','rail','water'].forEach(function(k){if(st.kinds[k])kA[k]=true;});
+  q=bimCtxQuery(a,kA);
+  if(!q)S.P.around={st:'off',say:''};
+  if(want('around')||pick){
+    bimStuPut('around','busy');
+    Promise.all(pick?S.got.concat([ground]):[bimCtxOverpass(q,st.overpass,S.stops),kA.buildings?bimCityFetch(a,a.org):null,kA.roads||kA.rail?bimNbiFetch(a,a.org):null,ground]).then(function(R){
+      return bimStuIdle().then(function(){
+        var r;
+        if(!live())return;
+        if(!R[0]||!R[0].ok){bimStuPut('around','fail',bimStuSay(R[0]&&R[0].msgs||[]));return;}
+        S.got=R.slice(0,3);
+        r=bimCtxApply(a,some(st,kA),R[0],R[3],{city:R[1],nbi:R[2],placed:true,quiet:true});
+        bimStuPut('around',r.error?'fail':'ok',r.error||'');
+      });
+    }).then(null,function(e){console.warn('[BIM] The surroundings',e);if(n===S.seq)bimStuPut('around','fail','they could not be placed');}).then(function(){bimStuEnd(n);});
+  }
+  if(!S.timer)S.timer=setInterval(bimStuTick,500);
+  bimStuEnd(n);
+  return Promise.resolve(true);
+}
+/* ---- the line ---- */
+function bimStuCap(t){return t.charAt(0).toUpperCase()+t.slice(1);}
+/* short: the status bar's, which has little room */
+function bimStuHtml(short){
+  var S=A3D_STU,on={ok:[],busy:[],stop:[]},bad=[],h=[],n;
+  if(S.key!==bimStuKey())return '';
+  BIM_STU_PARTS.forEach(function(p){
+    var q=S.P[p[0]],name=p[1];
+    if(!q||q.st==='off')return;
+    if(q.st==='fail')bad.push([name,q.say]);else on[q.st].push(name);
+  });
+  if(on.ok.length)h.push(bimStuCap(on.ok.join(', '))+' in');
+  if(on.busy.length)h.push(bimStuCap(on.busy.join(', '))+' coming');
+  if(on.stop.length)h.push(bimStuCap(on.stop.join(', '))+' stopped');
+  bad.forEach(function(b){h.push(bimStuCap(b[0])+' failed: '+b[1]);});
+  if(!h.length)return '';
+  function btn(k,t){return '<button type="button" class="a3d-stub" data-stu="'+k+'">'+t+'</button>';}
+  n=bad.length+on.stop.length;h=h.join('. ')+'.';
+  return '<span'+(short?' title="'+bimEsc(h)+'"':'')+'>'+bimEsc(!short?h:S.run?'Site: '+on.busy.map(function(t){return t.split(',')[0];}).join(', ')+' coming':n?'Site: '+n+' of '+(n+on.ok.length)+' did not come':'Site ready')+'</span>'+(S.run?btn('stop','Stop'):bad.length||on.stop.length?btn('again','Try again')+(short?btn('close','Close'):''):'');
+}
+function bimStuCardHtml(){var h=bimStuHtml(false);return '<div class="a3d-stu" data-stuline="card"'+(h?'':' hidden')+'>'+h+'</div>';}
+function bimStuDraw(){
+  var S=A3D_STU,sb=document.getElementById('a3d-statusbar'),b,c,h;
+  if(!S.on){
+    S.on=true;
+    document.addEventListener('click',function(ev){
+      var t=ev.target.closest&&ev.target.closest('[data-stu]'),k=t&&t.getAttribute('data-stu');
+      if(k==='stop')bimStuStop();else if(k==='again')bimSiteSetup(true);else if(k==='close'){A3D_STU.hide=1;bimStuDraw();}
+    });
+  }
+  c=document.querySelector('#a3d-lots [data-stuline]');
+  if(c){h=bimStuHtml(false);if(h!==c.innerHTML){c.innerHTML=h;c.hidden=!h;}}
+  if(!sb)return;
+  b=document.getElementById('a3d-stuline');
+  h=S.hide&&Date.now()>S.hide&&(S.hide===1||!/data-stu=/.test(bimStuHtml(true)))?'':bimStuHtml(true);
+  if(!b){
+    if(!h)return;
+    b=document.createElement('span');b.id='a3d-stuline';b.className='a3d-stu';b.setAttribute('role','status');b.setAttribute('aria-label','The site\'s set-up');
+    c=document.getElementById('a3d-stinfo')||sb.querySelector('.a3d-stspring');sb.insertBefore(b,c?c.nextSibling:sb.firstChild);
+  }
+  if(S.html.bar!==h){b.innerHTML=h;S.html.bar=h;}
+  b.hidden=!h;sb.classList.toggle('a3d-stu-on',!!h);
+}
+function bimStuTick(){
+  var S=A3D_STU;
+  if(S.run&&S.key!==bimStuKey())bimStuStop();   /* another project, or another place */
+  bimStuDraw();
+  if(!S.run&&!S.html.bar){clearInterval(S.timer);S.timer=0;}
 }
   /* ================= __acad3dV200: the 2D view's faces cut small before they are sorted =================
      Without WebGL or WebGPU, and in presentation graphics, the model is painted face by face, the farthest
@@ -83580,20 +83833,24 @@ function bimPpSheet(all){
   A3D_PPR.last={den:S.den,W:S.W,H:S.H,plan:plan};
   return {cv:out,S:S,plan:plan};
 }
+/* MarkupCraft reads a page's scale only from its own keys (its pdf-write.js: PRIVATE_KEY, PRIVATE_CAL_KEY), so a scaled sheet carries them too */
+var BIM_PP_KEY='World BIM Platform';
 /* one page of W by H mm, the JPEG over all of it, and the scale to measure by (den 0: none) */
 function bimPpPdf(jpg,pw,ph,S){
-  var B=[],pos=0,off=[],w=(S.W*72/25.4).toFixed(3),h=(S.H*72/25.4).toFixed(3),m=bimPlMeasure({den:S.den,W:w,H:h,unit:'m'}),c='q '+w+' 0 0 '+h+' 0 0 cm /Im0 Do Q',x,i,out,n=0;
+  var B=[],pos=0,off=[],w=(S.W*72/25.4).toFixed(3),h=(S.H*72/25.4).toFixed(3),m=bimPlMeasure({den:S.den,W:w,H:h,unit:'m'}),key=BIM_PP_KEY.replace(/ /g,'#20'),c='q '+w+' 0 0 '+h+' 0 0 cm /Im0 Do Q',x,i,out,n=0;
   function put(t){var b=typeof t==='string'?bimStrToBytes(t):t;B.push(b);pos+=b.length;}
   function obj(t,bytes){off.push(pos);put(off.length+' 0 obj\n'+t);if(bytes){put('\nstream\n');put(bytes);put('\nendstream');}put('\nendobj\n');}
   put('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n');
+  if(m)m+=' /'+key+'Cal ({"mmPerPt":'+(25.4/72*S.den).toFixed(6)+',"unit":"m","label":"1:'+S.den+'"})';
   obj('<< /Type /Catalog /Pages 2 0 R >>');
   obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
   obj('<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 5 0 R >> >> /MediaBox [0 0 '+w+' '+h+'] /Contents 4 0 R '+m+' >>');
   obj('<< /Length '+c.length+' >>',bimStrToBytes(c));
   obj('<< /Type /XObject /Subtype /Image /Width '+pw+' /Height '+ph+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>',jpg);
-  x=pos;c='xref\n0 6\n0000000000 65535 f \n';
-  for(i=0;i<5;i++)c+=bimPadNum(off[i],10)+' 00000 n \n';
-  put(c+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF');
+  obj('<< /'+key+' (plan) >>');
+  x=pos;c='xref\n0 7\n0000000000 65535 f \n';
+  for(i=0;i<6;i++)c+=bimPadNum(off[i],10)+' 00000 n \n';
+  put(c+'trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n'+x+'\n%%EOF');
   out=new Uint8Array(pos);
   B.forEach(function(b){out.set(b,n);n+=b.length;});
   return out;
@@ -83929,9 +84186,9 @@ function bimPresentDesign(){
   return Promise.resolve(bimBldWait()).then(function(){
     var s=bimDesignRec('sun'),e=bimDesignRec('solar');
     if(bimRptHas())bimRptFill(true);else bimRptNew({da:true});
-    if(bimSunNow(true).missing||(s&&e&&!s.why&&!e.why))return null;
+    if((bimSunNow(true).missing&&!bimStuNoZone())||(s&&e&&!s.why&&!e.why))return null;
     step('Analyzing the design ...');
-    return bimAnalyzeDesign().then(null,function(x){console.warn('[BIM] Present design: the analysis',x);return null;});
+    return bimAnalyzeDesign(true).then(null,function(x){console.warn('[BIM] Present design: the analysis',x);return null;});
   }).then(function(){step('Drawing the pictures ...');return bimPrdWarm();}).then(function(){
     var R=bimRptGet(),first,N;
     A3D_PRD.rev=-1;N=bimPrdNeeds();
@@ -89279,7 +89536,7 @@ function bimPbFacts(){
   if(R)bimPrdNeeds().forEach(function(n){n.sheets.forEach(function(x){N[x]=1;});});
   P.f={d:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,height:d.height,heightMax:d.heightMax,
       cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,storeys:d.storeys,rest:d.rest},
-    p:{place:!bimSunNow(true).missing,lot:!!bimZnProperty(),limits:!!(d.farMax||d.heightMax),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
+    p:{place:!bimSunNow(true).missing||bimStuNoZone(),lot:!!bimZnProperty(),limits:!!(d.farMax||d.heightMax),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
       study:s&&e&&!s.why&&!e.why?'ok':s||e?'old':'none',sheets:R?R.boards.filter(function(id){return !!bimBoardById(id);}).length:0,missing:Object.keys(N).length}};
   P.rev=A3D_REV;P.objs=A3D.objs;P.ms=Date.now()-t;
   return P.f;
@@ -89336,10 +89593,16 @@ function bimPbStepHtml(s,F){
   if(s.id==='site'&&!F.p.lot)g=null;
   if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i><b>'+s.name+'</b><span>'+bimEsc(s.say===b?'Not started':s.say)+'</span></div>'+
-    (s.id==='mass'?bimMnCardHtml():'')+   /* __acad3dV371 */
+    (s.id==='mass'?bimMnCardHtml():'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
     (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
     (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+'</div>';
+}
+/* V373: Analyze has no time zone and it did not come: the offset can be typed */
+function bimPbZoneHtml(){
+  if(!A3D_STU.why||!bimStuNoZone())return '';
+  return '<p>The time zone did not come: '+bimEsc(A3D_STU.why)+'. Type the hours from UTC, such as -5 for New York in winter.</p>'+
+    '<form class="a3d-pafind" data-pbtz="1"><input type="number" step="any" min="-12" max="14" required placeholder="Hours from UTC" aria-label="Hours from UTC"><button type="submit" class="a3d-btn a3d-btn-pri">Analyze</button></form>';
 }
 /* V370: the Site step: an address first, then the ways there were */
 function bimPbSiteHtml(s,F,b,g){
@@ -89408,6 +89671,11 @@ function bimPbOpen(k){
         if(!/\S/.test(P.addr))return;
         bimPbOpen('');if(bimViewCur()!=='own')bimViewGo('own');
         bimSltFrom(P.addr).then(function(){P.addr='';});
+        return;
+      }
+      if(ev.target.getAttribute('data-pbtz')){
+        r=parseFloat(ev.target.querySelector('input').value);
+        if(bimSetSun('tz',r)!==false&&!bimStuNoZone()){bimPbOpen('');bimAnalyzeDesign();}
         return;
       }
       r=bimOpRename(bimHist().branch,ev.target.querySelector('input').value);

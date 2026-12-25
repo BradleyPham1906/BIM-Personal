@@ -2,6 +2,7 @@ import { A3D, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { objBBox, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimAddPoint, bimIsPoint } from '../drawing/point-node.js';
+import { bimSzKeep } from '../site/site-zone.js';
 import { bimCanon, bimHash } from '../history/element-history.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
@@ -23,6 +24,7 @@ import {
   A3D_MAP, BIM_MAP_ORDER, BIM_MAP_STYLES, bimGeoToModel, bimMapCredit, bimMapForgetFailures, bimMapOrigin,
   bimMapSet, bimMapSettings, bimMapTemplate, bimModelToGeo
 } from '../map/map-tiles.js';
+import { bimStuZone } from '../map/site-setup.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimIsHatch } from '../drawing/hatch.js';
@@ -133,8 +135,10 @@ import { closeDlg } from '../ui/touch-input.js';
     pushUndo();
     if(!A3D.site||typeof A3D.site!=='object')A3D.site={name:'Site'};
     A3D.site.sun=A3D.site.sun||{};
-    A3D.site.sun.lat=Math.round(lat*1e7)/1e7;
-    A3D.site.sun.lon=Math.round(lon*1e7)/1e7;
+    lat=Math.round(lat*1e7)/1e7;lon=Math.round(lon*1e7)/1e7;
+    if(A3D.site.sun.lat!==lat||A3D.site.sun.lon!==lon)A3D.site.sun=bimSzKeep(A3D.site.sun,null);   /* __acad3dV373: the last place's time zone goes; a typed offset stays */
+    A3D.site.sun.lat=lat;
+    A3D.site.sun.lon=lon;
     if(name)A3D.site.address=name;
     /* __acad3dV167: the place found is the site's place, for the standards in force there (one undo step with the move) */
     if(addr&&typeof addr==='object'&&addr.country_code){try{bimStdPlaceFromAddress(addr);}catch(eSt){console.warn('[BIM] The site\'s place could not be kept',eSt);}}
@@ -144,6 +148,7 @@ import { closeDlg } from '../ui/touch-input.js';
     A3D.cam.tx=0;A3D.cam.tz=0;
     refreshProps();paint();saveSoon();
     a3dToast('Found '+(name||(lat.toFixed(5)+', '+lon.toFixed(5)))+'. Model 0,0 is there now. Search: Nominatim, \u00a9 OpenStreetMap contributors');
+    bimStuZone();   /* __acad3dV373 */
   }
   function openFindAddressDlg(){
     closeDlg();
