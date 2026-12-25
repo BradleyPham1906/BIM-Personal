@@ -9,11 +9,13 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11; 353 to 361 adaptive layout, landscape and the plug-in path, the owner's eighteen decisions as recommended, 2026-12-12, `research-adaptive-layout.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (51 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
+## Ready for Cline, in order (71 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
 
 | Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
 | v353 | Tools and definitions: schema check, tool args, versions, definitions, Python header inputs, forms | WO-01 to WO-07 (7) | `v353/TASKS.md` | `v353/v353.test.mjs` |
+| v230 | The model graph on the registry: order, loops, checks, stamps, lacing, run with a cache, the expression language (after v353) | WO-01 to WO-11 (11) | `v230/TASKS.md` | `v230/v230.test.mjs` |
+| v232 | The graph canvas: boxes, ports, hits, wires, zoom, pinch, BimCraft graphs brought in, auto layout, snap | WO-01 to WO-09 (9) | `v232/TASKS.md` | `v232/v232.test.mjs` |
 | v354 | The adjacency calculation: REL values, letters, TCR, CORELAP, CRAFT, QAP | WO-01 to WO-12 (12) | `v354/TASKS.md` | `v354/v354.test.mjs` |
 | v355 | Alternatives compared: seeded variants, measures, signatures, Pareto | WO-01 to WO-07 (7) | `v355/TASKS.md` | `v355/v355.test.mjs` |
 | v356 | Live re-dimensioning: simplex, arrangement, LP re-size | WO-01 to WO-03 (3) | `v356/TASKS.md` | `v356/v356.test.mjs` |
