@@ -21,6 +21,7 @@ import {
 import { bimLookPlotAttrs, bimLookPlotGraphics, bimWithPlotPass } from '../layers/plot-by-layers.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnLenOr } from '../properties/units-project.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimHatchGraphics, bimHatchOutline, bimIsHatch } from '../drawing/hatch.js';
 import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js';
@@ -675,7 +676,7 @@ import { closeDlg } from '../ui/touch-input.js';
         poly(bimFlattenSketch(o),o.closed!==false,o.id,o.y,bimLookPlotGraphics(o,rg),false,o);   /* __acad3dV88; V121 By Layer */
       }else if(o.t==='dim'&&bimDimKind(o)==='linear'){
         ln(o.d1,o.d2,o.id,null,rg);ln(o.p1,o.d1,o.id,null,rg);ln(o.p2,o.d2,o.id,null,rg);
-        txt([(o.d1[0]+o.d2[0])/2,(o.d1[1]+o.d2[1])/2],o.length.toFixed(2),2.4,o.id,null,rg);
+        txt([(o.d1[0]+o.d2[0])/2,(o.d1[1]+o.d2[1])/2],bimUnLenOr(o.length,o.length.toFixed(2)),2.4,o.id,null,rg);
       }else if(o.t==='dim'&&bimDimKind(o)==='angular'){
         ln(o.vertex,o.ap1,o.id,null,rg);ln(o.vertex,o.ap2,o.id,null,rg);
         var arcPts=[],ai;
@@ -694,7 +695,7 @@ import { closeDlg } from '../ui/touch-input.js';
         }
         poly(cPts,true,o.id,null,rg,false);
         ln(o.dStart,o.dEdge,o.id,null,rg);
-        txt([(o.dStart[0]+o.dEdge[0])/2,(o.dStart[1]+o.dEdge[1])/2],(bimDimKind(o)==='diameter'?'D':'R')+o.value.toFixed(2),2.4,o.id,null,rg);
+        txt([(o.dStart[0]+o.dEdge[0])/2,(o.dStart[1]+o.dEdge[1])/2],(bimDimKind(o)==='diameter'?'D':'R')+bimUnLenOr(o.value,o.value.toFixed(2)),2.4,o.id,null,rg);
       }else if(o.t==='dim'&&bimDimKind(o)==='leader'){
         poly([o.anchor,o.elbow,o.landing],false,o.id,null,rg,false);
         txt(o.landing,o.label||'',2.4,o.id,null,rg);

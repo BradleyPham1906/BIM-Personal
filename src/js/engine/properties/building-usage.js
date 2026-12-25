@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum, bimPropGroup, bimPropRow, bimPropText } from './palette.js';
+import { bimUnAreaOr } from './units-project.js';
 import { bimDesignPropsHtml } from '../analysis/design-study.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMbUpdateBtn } from '../site-tools/mass-remake.js';
@@ -19,7 +20,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
    building, and any level its own (bim/building-areas.js), with each level's area to the outside of its walls and inside
    them. Shown with an element of the building selected and on the project's own page. Its masses, if it was made from some
    (V365), are named here too: they are hidden, so this is where they are found again. */
-function bimBldArea(v){return bimDispNum(v,2)+' m\u00b2';}
+function bimBldArea(v){return bimUnAreaOr(v,bimDispNum(v,2)+' m\u00b2');}
 function bimBldUseOptions(cur,level){
   var h=level?'<option value="as"'+(cur===null?' selected':'')+'>As the building</option>':'';
   h+='<option value=""'+(cur===''?' selected':'')+'>None</option>';

@@ -148,6 +148,12 @@ tablet leaves the drawer shut; the rail slides on a phone held on its side; Home
 says so, then names the nearest; a word nothing answers to can be told. BimCraft's 180 working ribbon tools are in the search and start in a project with no building, on a
 phone too where BimCraft has a button for them. Part C, one unit for every app, is next.
 
+2026-12-25: V374 part C complete, one unit for every app. A project can be in feet or in feet and inches; a new one starts so in a US English browser, in metres
+elsewhere, and an old one stays as it was. Lengths, lots, areas and dimensions follow, and the sister apps read it through `cc-units` (`properties/units-text.js`,
+`properties/units-project.js`). The browser suites are written in metres: `tests/e2e/run_all.py`, `tools/upstream_update.py`
+and the upstream checks on main run them with `LANGUAGE=en_GB`; set it when running one by hand.
+Part D, a start by role, is next.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

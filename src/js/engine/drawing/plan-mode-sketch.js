@@ -17,6 +17,7 @@ import { bimLayerShown } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
+import { bimUnFeet, bimUnTyped } from '../properties/units-project.js';
 import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
 import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
 import { bimBldValid } from '../bim/bim-model.js';
@@ -24,6 +25,7 @@ import { toScreen } from '../io/import-entry.js';
 import { bimSplatClean } from '../render/splat-layer.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimTilClean } from '../map/tiles3d-layer.js';
+import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceHint, bimFaceObjKind } from '../editing/faces-push-pull.js';
 import {
   A3D_OSNAP, bimOsnapCandidates, bimOsnapModelPrims, bimOsnapPick, bimPolarTrack
@@ -74,7 +76,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       /* __acad3dV86: the AutoCAD prompt, plus whatever is being typed -- the command line is
          where a drafter looks to find out what the tool will accept next. */
       var pr=bimPromptFor(sk);
-      if(A3D_TYPING.active)pr+='  '+A3D_TYPING.buf;
+      if(A3D_TYPING.active)pr+='  '+bimUnTyped(A3D_TYPING.buf);
       return pr;
     }
     /* __acad3dV123: PRESSPULL waiting for its click; a held face and what it takes */
@@ -118,6 +120,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     /* World axes here are X / Z on the ground plane with Y up; the bar reports them as the
        plan X / Y a drafter expects, and the third figure is the ACTIVE LEVEL's elevation,
        which is the plane the point was actually solved on -- not the cursor's own height. */
+    if(bimUnFeet())return 'X '+bimFmtLen(g[0])+'   Y '+bimFmtLen(g[2])+'   Z '+bimFmtLen(bimGetActiveLevel().elev);
     return 'X '+g[0].toFixed(3)+'   Y '+g[2].toFixed(3)+'   Z '+(bimGetActiveLevel().elev).toFixed(3);
   }
   function bimStatusHover(ev){

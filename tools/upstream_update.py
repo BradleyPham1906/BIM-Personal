@@ -56,7 +56,8 @@ class Failed(Exception):
 
 def run(cmd, cwd=ROOT, log=None):
     """Runs a command; raises Failed with its last lines when it fails."""
-    p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
+    # V374c: the browser checks are written in metres; a US English browser starts a new project in feet
+    p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, env=dict(os.environ, LANGUAGE='en_GB'))
     out = (p.stdout or '') + (p.stderr or '')
     if log is not None:
         log.append('$ ' + ' '.join(cmd) + '\n' + '\n'.join(out.strip().splitlines()[-12:]))

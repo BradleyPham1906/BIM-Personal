@@ -5,6 +5,7 @@ import {
   bimPad2, bimSunCalc, bimSunDayText, bimSunNow, bimSunNum, bimSunStudy, bimSunTzAt
 } from './sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
+import { bimUnAreaOr } from '../properties/units-project.js';
 import { bimDsSolids } from '../analysis/design-solids.js';
 import { A3D_ANIM, bimAnimLive } from '../site-analysis/motion.js';
 import { toScreen } from '../io/import-entry.js';
@@ -177,8 +178,8 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
     if(!A3D.showArea){a3dToast('Area plan hidden');return false;}
     var a=bimLevelAreas(A3D.activeLevel);
     if(a.gross===null)a3dToast('Area plan on '+a.level+': nothing to measure'+(a.note?' -- '+a.note:''));
-    else a3dToast('Area plan on '+a.level+': gross '+a.gross.toFixed(2)+' m\u00b2, net '+a.net.toFixed(2)+
-                  ' m\u00b2'+(a.efficiency===null?'':' ('+a.efficiency.toFixed(0)+'% efficient)')+
+    else a3dToast('Area plan on '+a.level+': gross '+bimUnAreaOr(a.gross,a.gross.toFixed(2)+' m\u00b2')+', net '+bimUnAreaOr(a.net,a.net.toFixed(2)+
+                  ' m\u00b2')+(a.efficiency===null?'':' ('+a.efficiency.toFixed(0)+'% efficient)')+
                   (a.occupants===null?'':', '+a.occupants+' occupant'+(a.occupants===1?'':'s')));
     return true;
   }
@@ -210,7 +211,7 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
         ctx.setLineDash([9,5]);ctx.lineWidth=1.6;ctx.strokeStyle='#5ad1a0';ctx.stroke();
         cp=toScreen([cx,y,cz],V,W,H);
         if(cp&&isFinite(cp[0])&&isFinite(cp[1])){
-          txt=a.rings[i].area.toFixed(2)+' m\u00b2 gross';
+          txt=bimUnAreaOr(a.rings[i].area,a.rings[i].area.toFixed(2)+' m\u00b2')+' gross';
           ctx.setLineDash([]);ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,0.75)';ctx.strokeText(txt,cp[0],cp[1]);
           ctx.fillStyle='#d7fff0';ctx.fillText(txt,cp[0],cp[1]);
         }

@@ -2,6 +2,7 @@ import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { earClip } from '../drawing/drawing-input.js';
+import { bimUnLenOr } from '../properties/units-project.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from './region-regenerate.js';
@@ -155,7 +156,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     A3D.objs.push(o);
     A3D.sel=o.id;A3D.sel2=null;
     refreshTree();refreshHud();paint();saveSoon();
-    a3dToast(o.name+' created \u2014 '+res.length.toFixed(2)+' m');
+    a3dToast(o.name+' created \u2014 '+bimUnLenOr(res.length,res.length.toFixed(2)+' m'));
     return o;
   }
   function bimSegNormal(a,b){

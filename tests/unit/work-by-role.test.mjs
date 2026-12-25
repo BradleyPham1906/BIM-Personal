@@ -66,3 +66,89 @@ test('V374b: a BimCraft tool that one of our commands opens is that command', ()
   const a = X.hubBimActs();
   assert.equal(a.wall, 'bim:wall'); assert.equal(a.duct, undefined);
 });
+
+/* ---- part C: feet, and feet and inches (properties/units-text.js, units-project.js) ---- */
+const near = (a, b, m) => assert.ok(typeof a === 'number' && Math.abs(a - b) < 1e-9, (m || '') + ' ' + a + ' is not ' + b);
+/* ---- WO-02 ---- */
+test('WO-02 bimUnRead: a bare number is in the unit set, inches for feet and inches', () => {
+  const f = X.bimUnRead;
+  near(f('3.5', 'm'), 3.5); near(f('350', 'cm'), 3.5); near(f('3500', 'mm'), 3.5); near(f('10', 'ft'), 3.048); near(f('10', 'ft-in'), 0.254); near(f('-2', 'm'), -2); near(f(' .5 ', 'm'), 0.5);
+});
+test('WO-02 bimUnRead: a unit that is written wins over the one that is set', () => {
+  const f = X.bimUnRead;
+  near(f('3 m', 'ft-in'), 3); near(f('3000mm', 'ft'), 3); near(f('30 CM', 'm'), 0.3); near(f('10 ft', 'm'), 3.048); near(f("10'", 'mm'), 3.048); near(f('6"', 'm'), 0.1524); near(f('6 in', 'm'), 0.1524);
+});
+test('WO-02 bimUnRead: feet, inches and fractions, as a drawing writes them', () => {
+  const f = X.bimUnRead;
+  near(f("12'-6 1/2\"", 'ft-in'), 3.8227); near(f("12' 6", 'ft-in'), 3.81); near(f("12'6", 'm'), 3.81); near(f("12.5'", 'ft-in'), 3.81); near(f('6 1/2"', 'ft-in'), 0.1651); near(f('1/2"', 'ft-in'), 0.0127); near(f('6 1/2', 'ft-in'), 0.1651);
+  near(f("-2'-3\"", 'ft-in'), -0.6858, 'the minus is of the whole length'); near(f("12' 1/2\"", 'ft'), 3.6703);
+});
+test('WO-02 bimUnRead: what is not a length is null, never half read', () => {
+  const f = X.bimUnRead;
+  for (const s of ['', '  ', 'abc', '12abc', "12'6'", '1/0"', '3 4', '3 km', '--2', '1e3', null, undefined]) assert.equal(f(s, 'm'), null, JSON.stringify(s));
+  assert.equal(f('6 1/2', 'm'), null, 'a fraction with no unit is only of inches');
+});
+
+/* ---- WO-03 ---- */
+test('WO-03 bimUnText: feet and inches to a sixteenth, as the sister apps write them', () => {
+  const f = X.bimUnText;
+  assert.equal(f(3.8227, 'ft-in'), "12'-6 1/2\""); assert.equal(f(3.048, 'ft-in'), "10'-0\""); assert.equal(f(0.1524, 'ft-in'), "0'-6\""); assert.equal(f(0.0127, 'ft-in'), "0'-0 1/2\""); assert.equal(f(-1, 'ft-in'), "-3'-3 3/8\"");
+  assert.equal(f(3.0479, 'ft-in'), "10'-0\"", '11 15.99/16 in is carried to the next foot'); assert.equal(f(-0.0001, 'ft-in'), "0'-0\"", 'no minus on nothing');
+});
+test('WO-03 bimUnText: the other units with their decimals, no needless zeros', () => {
+  const f = X.bimUnText;
+  assert.equal(f(3.048, 'ft', 2), '10 ft'); assert.equal(f(3.5, 'ft', 2), '11.48 ft'); assert.equal(f(3.5, 'm', 3), '3.5 m'); assert.equal(f(0.3, 'mm', 0), '300 mm'); assert.equal(f(100, 'm', 0), '100 m', 'the zeros of 100 stay'); assert.equal(f(-0.0001, 'm', 2), '0 m');
+  assert.equal(f(NaN, 'm', 2), '\u2014'); assert.equal(f(null, 'ft-in'), '\u2014');
+});
+test('WO-03 and WO-02: what is written is read back, within a thirty-second of an inch', () => {
+  const t = X.bimUnText, r = X.bimUnRead;
+  for (let i = -40; i < 400; i++) { const m = i * 0.0371; assert.ok(Math.abs(r(t(m, 'ft-in'), 'ft-in') - m) <= 0.0254 / 32 + 1e-9, String(m)); }
+});
+
+/* ---- WO-04 ---- */
+test('WO-04 bimUnStar: the length unit is set and everything else a person chose is kept', () => {
+  const f = X.bimUnStar;
+  assert.deepEqual(JSON.parse(f(null, 'm')), { v: 1, on: {}, star: { length: 'm' } });
+  assert.deepEqual(JSON.parse(f('{"v":1,"on":{"area":["m2"]},"star":{"length":"mm","temperature":"degc"}}', 'ft-in')), { v: 1, on: { area: ['m2'] }, star: { length: 'ft-in', temperature: 'degc' } });
+});
+test('WO-04 bimUnStar: a broken entry starts again; a unit we do not know changes nothing', () => {
+  const f = X.bimUnStar;
+  for (const s of ['{', '[]', '7', '"m"', '{"on":3,"star":[]}']) assert.deepEqual(JSON.parse(f(s, 'ft')), { v: 1, on: {}, star: { length: 'ft' } }, s);
+  assert.equal(f('{"v":1}', 'cubit'), '{"v":1}'); assert.equal(f(null, 'cubit'), null);
+});
+
+/* ---- C-12 ---- */
+test('V374c: a phone\'s curly marks are feet and inches too', () => {
+  near(X.bimUnRead('12\u2019 6\u201d', 'ft-in'), 3.81); near(X.bimUnRead('12\u2032-6\u2033', 'm'), 3.81);
+});
+test('V374c: a new project takes the starred unit, else feet and inches in a US English browser, else metres', () => {
+  const f = X.bimUnNew;
+  const is = (raw, lang, want) => assert.equal(JSON.stringify(f(raw, lang)), JSON.stringify(want), raw + ' ' + lang);
+  is(null, 'en-US', { key: 'ft-in', dp: null, own: true }); is(null, 'en-GB', { key: 'm', dp: null, own: true }); is(null, undefined, { key: 'm', dp: null, own: true });
+  is('{"star":{"length":"mm"}}', 'en-US', { key: 'mm', dp: null, own: true });
+  is('{"star":{"length":"yd"}}', 'en-US', { key: 'ft-in', dp: null });
+});
+test('V374c: a project without the mark is not one that has set its unit', () => {
+  X.bimApplyUnitState({ key: 'mm', dp: 1 }); assert.equal(JSON.stringify(X.A3D.units), '{"key":"mm","dp":1}');
+  X.bimApplyUnitState(null); assert.equal(JSON.stringify(X.A3D.units), '{"key":"m","dp":null}');
+  X.bimApplyUnitState({ key: 'cubit', own: true }); assert.equal(JSON.stringify(X.A3D.units), '{"key":"m","dp":null}', 'a unit it does not know is not a choice');
+});
+test('V374c: feet and inches in the fields, the read-outs and the areas; metres as they were', () => {
+  const at = (k, g) => { X.bimApplyUnitState({ key: k, dp: null }); try { g(); } finally { X.bimApplyUnitState(null); } };
+  at('ft-in', () => {
+    assert.equal(X.bimDispLen(3.8227), "12'-6 1/2\""); assert.equal(X.bimFmtLen(3.8227), "12'-6 1/2\""); near(X.bimLenInputToMetres('10'), 0.254); near(X.bimLenInputToMetres("12'6-1/2\""), 3.8227, 'as AutoCAD writes it');
+    assert.equal(X.bimUnAreaOr(100, '100 m2'), '1,076 ft\u00b2'); assert.equal(X.bimUnLotOr(30.48, 'x'), '100 ft'); assert.equal(X.bimDimLabelText(3.8227), "12'-6 1/2\"");
+    assert.match(X.bimPropLen('Height', 3.8227, 'height'), /value="12'-6 1\/2&quot;"/, 'the inch mark does not end the field');
+    assert.equal(JSON.stringify(X.bimGizmoParseValue('len2', "10',-6").v.map((n) => Math.round(n * 1e6) / 1e6)), '[3.048,-0.1524]');
+  });
+  at('ft', () => { assert.equal(X.bimDispLen(3.5), '11.48'); assert.equal(X.bimFmtLen(3.5), '11.48 ft'); near(X.bimLenInputToMetres('10'), 3.048); });
+  at('m', () => { assert.equal(X.bimFmtLen(3.5), '3.5 m'); assert.equal(X.bimUnAreaOr(100, '100 m2'), '100 m2'); near(X.bimLenInputToMetres('2,5'), 2.5, 'a comma for a point'); assert.equal(X.bimLenInputToMetres('1,000'), null, 'a thousand or one: not guessed'); });
+});
+test('V374c: a point typed in feet and inches', () => {
+  X.bimApplyUnitState({ key: 'ft-in', dp: null });
+  try {
+    const sk = { pts: [[1, 1]], liveDir: [1, 0] }, p = (s) => list(X.bimParseCoordInput(s, sk));
+    near(p("10'")[0], 4.048); near(p('@6,1\'-6"')[0], 1.1524); near(p('@6,1\'-6"')[1], 1.4572); near(p("@10'<0")[0], 4.048); assert.equal(X.bimParseCoordInput("10'x", sk), null);
+    assert.equal(X.bimUnTyped('10'), "10  =  0'-10\""); assert.equal(X.bimUnTyped("@1',6"), "@1',6  =  1'-0\", 0'-6\"");
+  } finally { X.bimApplyUnitState(null); }
+});

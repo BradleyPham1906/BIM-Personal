@@ -5,6 +5,8 @@ import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimBuildWallGeometry, bimCarryBim, bimIsLocked } from '../bim/import-compliance.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import { bimFileNotWork } from '../io/file-save.js';
+import { bimLenLabel } from '../properties/palette.js';
+import { bimUnGet, bimUnLenOr, bimUnNice, bimUnRow } from '../properties/units-project.js';
 import { paint } from '../map/terrain-3d.js';
 import { inPoly } from '../render/viewcube.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
@@ -97,7 +99,7 @@ import { closeDlg } from '../ui/touch-input.js';
       var vx=neigh[0]-corner[0],vz=neigh[1]-corner[1];
       var L=Math.sqrt(vx*vx+vz*vz);
       if(L<1e-9)return {error:'The wall '+label+' has zero length at the corner'};
-      if(dist>=L)return {error:'Chamfer distance '+label+' is longer than the wall it cuts back ('+L.toFixed(3)+' m available)'};
+      if(dist>=L)return {error:'Chamfer distance '+label+' is longer than the wall it cuts back ('+bimUnLenOr(L,L.toFixed(3)+' m')+' available)'};
       return {pt:[corner[0]+vx/L*dist,corner[1]+vz/L*dist]};
     }
     var ra=backFrom(ip,clA[aNb],d1,'on the first wall');
@@ -327,19 +329,25 @@ import { closeDlg } from '../ui/touch-input.js';
       '<option value="delta">Delta (add to length)</option>'+
       '<option value="total">Total (set length)</option>'+
       '<option value="percent">Percent of current</option></select></div>'+
-      '<div class="a3d-dlgrow"><label>Value</label><input type="number" step="any" data-a3dp="v" value="1"></div>'+
+      bimUnRow('Value','data-a3dp="v"',bimUnNice(1))+
       '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     var vI=d.querySelector('[data-a3dp="v"]');
     function submit(){
       var mode=d.querySelector('[data-a3dp="mode"]').value;
-      var v=parseFloat(vI.value);
+      var v=mode==='percent'?parseFloat(vI.value):bimUnGet(vI);
       var eb=document.getElementById('a3d-dlgerr');
       if(!isFinite(v)){eb.textContent='Value must be a number';return;}
       closeDlg();
       bimApplyLengthen(wallId,mode,v,clickPt);
     }
+    d.querySelector('[data-a3dp="mode"]').addEventListener('change',function(){   /* __acad3dV374c: a percent is not a length */
+      var pc=this.value==='percent';
+      vI.parentNode.querySelector('label').textContent=pc?'Value (%)':bimLenLabel('Value');
+      if(pc)vI.removeAttribute('data-unlen');else vI.setAttribute('data-unlen','1');
+      vI.value=pc?'100':vI.defaultValue;
+    });
     d.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;if(!b)return;if(b.getAttribute('data-a3dlg')==='ok')submit();else closeDlg();});
     d.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();ev.stopPropagation();submit();}else if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();closeDlg();}});
     vI.focus();vI.select();
@@ -379,15 +387,15 @@ import { closeDlg } from '../ui/touch-input.js';
     var d=document.createElement('div');
     d.className='a3d-dlg';
     d.innerHTML='<div class="a3d-dlghd">Chamfer</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Distance 1</label><input type="number" step="any" min="0" data-a3dp="d1" value="1"></div>'+
-      '<div class="a3d-dlgrow"><label>Distance 2</label><input type="number" step="any" min="0" data-a3dp="d2" value="1"></div>'+
+      bimUnRow('Distance 1','data-a3dp="d1"',bimUnNice(1))+
+      bimUnRow('Distance 2','data-a3dp="d2"',bimUnNice(1))+
       '<div class="a3d-propnote">Measured back from the corner along each wall. The bevel is built as a third wall, taking its type and thickness from the first.</div>'+
       '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     var d1I=d.querySelector('[data-a3dp="d1"]'),d2I=d.querySelector('[data-a3dp="d2"]');
     function submit(){
-      var v1=parseFloat(d1I.value),v2=parseFloat(d2I.value);
+      var v1=bimUnGet(d1I),v2=bimUnGet(d2I);
       var eb=document.getElementById('a3d-dlgerr');
       if(!isFinite(v1)||!isFinite(v2)||v1<=0||v2<=0){eb.textContent='Both distances must be greater than zero';return;}
       closeDlg();
@@ -566,14 +574,14 @@ import { closeDlg } from '../ui/touch-input.js';
     var d=document.createElement('div');
     d.className='a3d-dlg';
     d.innerHTML='<div class="a3d-dlghd">Fillet</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Radius</label><input type="number" step="any" min="0" data-a3dp="r" value="'+bimFilletRadius()+'"></div>'+
+      bimUnRow('Radius','data-a3dp="r"',bimFilletRadius())+
       '<div class="a3d-propnote">Radius 0 gives a square corner. Above 0, both walls are cut back to their tangent points and the arc between them is built as a curved wall.</div>'+
       '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     var rI=d.querySelector('[data-a3dp="r"]');
     function submit(){
-      var r=parseFloat(rI.value);
+      var r=bimUnGet(rI);
       var eb=document.getElementById('a3d-dlgerr');
       if(!isFinite(r)||r<0){eb.textContent='Radius must be zero or greater';return;}
       A3D.filletRadius=r;
@@ -625,14 +633,14 @@ import { closeDlg } from '../ui/touch-input.js';
     var d=document.createElement('div');
     d.className='a3d-dlg';
     d.innerHTML='<div class="a3d-dlghd">Offset</div><div class="a3d-dlgbody">'+
-      '<div class="a3d-dlgrow"><label>Distance</label><input type="number" step="any" data-a3dp="d" value="0.5"></div>'+
+      bimUnRow('Distance','data-a3dp="d"',bimUnNice(0.5))+
       '<div class="a3d-propnote">On a closed loop, a positive distance offsets inward and a negative one outward.</div>'+
       '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     var dI=d.querySelector('[data-a3dp="d"]');
     function submit(){
-      var dist=parseFloat(dI.value);
+      var dist=bimUnGet(dI);
       var eb=document.getElementById('a3d-dlgerr');
       if(!isFinite(dist)||Math.abs(dist)<1e-9){eb.textContent='Distance must be a non-zero number';return;}
       closeDlg();
@@ -737,15 +745,15 @@ import { closeDlg } from '../ui/touch-input.js';
     d.innerHTML='<div class="a3d-dlghd">Linear Array</div>'+
       '<div class="a3d-dlgbody">'+
       '<div class="a3d-dlgrow"><label>Count</label><input type="number" step="1" min="2" data-a3dp="n" value="3"></div>'+
-      '<div class="a3d-dlgrow"><label>Spacing X</label><input type="number" step="any" data-a3dp="dx" value="2"></div>'+
-      '<div class="a3d-dlgrow"><label>Spacing Z</label><input type="number" step="any" data-a3dp="dz" value="0"></div>'+
+      bimUnRow('Spacing X','data-a3dp="dx"',bimUnNice(2))+
+      bimUnRow('Spacing Z','data-a3dp="dz"',0)+
       '<div id="a3d-dlgerr" class="a3d-dlgerr"></div></div>'+
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);
     el.dlg=d;
     var nI=d.querySelector('[data-a3dp="n"]'),dxI=d.querySelector('[data-a3dp="dx"]'),dzI=d.querySelector('[data-a3dp="dz"]');
     function submit(){
-      var n=parseInt(nI.value,10),ax=parseFloat(dxI.value),az=parseFloat(dzI.value);
+      var n=parseInt(nI.value,10),ax=bimUnGet(dxI),az=bimUnGet(dzI);
       var eb=document.getElementById('a3d-dlgerr');
       if(!isFinite(n)||n<2){eb.textContent='Count must be 2 or more';return;}
       if(!isFinite(ax)||!isFinite(az)){eb.textContent='Spacing must be numeric';return;}

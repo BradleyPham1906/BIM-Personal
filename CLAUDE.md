@@ -155,7 +155,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/structure/            member sections, schedules, the PennDOT input writer (analysis is BimCraft's, V333)
     src/js/engine/annotation/           dimensions, annotation overlay, picking, grips
     src/js/engine/layers/               layer manager, rules, panel, plot-by-layer
-    src/js/engine/properties/           properties palette, usages, site data and standards fields
+    src/js/engine/properties/           properties palette, usages, site data and standards fields; the project's unit, read and written (V374, units-text.js, units-project.js)
     src/js/engine/views/                saved views, sections, schedules
     src/js/engine/sheets/               sheets, layouts, pages, presentation, editable boards
     src/js/engine/assets/               library, families, blocks, templates, drag-in

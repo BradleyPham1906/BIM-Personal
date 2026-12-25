@@ -1,4 +1,4 @@
-import { A3D } from '../core/state.js';
+import { A3D, A3D_BOOT_IDB } from '../core/state.js';
 import { TYPES } from '../core/mesh-primitives.js';
 import { bimIsPoint } from '../drawing/point-node.js';
 import { bimIsProperty } from '../site/property.js';
@@ -7,6 +7,8 @@ import { bimIsFooting } from '../bim/footings.js';
 import { bimTypeNameOf } from '../bim/type-instance-params.js';
 import { bimDimKind } from '../annotation/dimensions.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnKnown, bimUnRead, bimUnText } from './units-text.js';
+import { bimUnField, bimUnFresh, bimUnKeyed, bimUnTell } from './units-project.js';
 import { bimDgAn, bimIsDiag } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
@@ -45,7 +47,9 @@ import { saveSoon } from '../core/objects-save.js';
   var BIM_UNITS={
     m:  {label:'m',  scale:1,    dp:3},
     cm: {label:'cm', scale:100,  dp:1},
-    mm: {label:'mm', scale:1000, dp:0}
+    mm: {label:'mm', scale:1000, dp:0},
+    ft: {label:'ft', scale:1/0.3048, dp:2},   /* __acad3dV374c: with units-text.js and units-project.js */
+    'ft-in': {label:'ft-in', sq:'ft', scale:1/0.3048, dp:2}
   };
   /* Project display units. Kept with the project since V175a (bimUnitState, bimApplyUnitState), and
      deliberately a PROJECT setting rather than a constant: this app is meant for bridge and
@@ -54,13 +58,16 @@ import { saveSoon } from '../core/objects-save.js';
   var A3D_UNITS={key:'m',dp:null};
   /* __acad3dV175a (D10): the units are a field of the project (A3D.units), read with it and reset by the next one.
      A project is read before this file has run, so what it gave waits in A3D.units and is taken here. */
-  function bimUnitState(){return {key:A3D_UNITS.key,dp:A3D_UNITS.dp===undefined?null:A3D_UNITS.dp};}
+  function bimUnitState(){var s={key:A3D_UNITS.key,dp:A3D_UNITS.dp===undefined?null:A3D_UNITS.dp};if(A3D_UNITS.own)s.own=true;return s;}
   function bimApplyUnitState(u){
-    var U=BIM_UNITS||{m:1,cm:1,mm:1},key=u&&typeof u==='object'&&typeof u.key==='string'&&U.hasOwnProperty(u.key)?u.key:'m',dp=u&&typeof u==='object'&&typeof u.dp==='number'&&isFinite(u.dp)?Math.max(0,Math.min(4,Math.round(u.dp))):null;
+    var ok=!!u&&typeof u==='object'&&bimUnKnown(u.key),key=ok?u.key:'m',own=ok&&u.own===true,dp=u&&typeof u==='object'&&typeof u.dp==='number'&&isFinite(u.dp)?Math.max(0,Math.min(4,Math.round(u.dp))):null;
     A3D.units={key:key,dp:dp};
-    if(A3D_UNITS){A3D_UNITS.key=key;A3D_UNITS.dp=dp;}
+    if(own)A3D.units.own=true;
+    if(A3D_UNITS){A3D_UNITS.key=key;A3D_UNITS.dp=dp;A3D_UNITS.own=own;}
+    if(own)bimUnTell(key);   /* __acad3dV374c: a project that has set its unit sets the sister apps' too */
   }
   if(A3D.units)bimApplyUnitState(A3D.units);
+  else if(!A3D_BOOT_IDB)bimApplyUnitState(bimUnFresh());   /* __acad3dV374c: a first visit is a new project */
   function bimUnitDef(){return BIM_UNITS[A3D_UNITS.key]||BIM_UNITS.m;}
   function bimUnitLabel(){return bimUnitDef().label;}
   function bimUnitDp(){
@@ -70,6 +77,7 @@ import { saveSoon } from '../core/objects-save.js';
      zeros trimmed so a whole number reads as "3" rather than "3.000". */
   function bimDispLen(vMetres){
     if(vMetres===null||vMetres===undefined||!isFinite(vMetres))return '\u2014';
+    if(A3D_UNITS.key==='ft-in')return bimUnText(vMetres,'ft-in');
     return bimTrimNum((vMetres*bimUnitDef().scale).toFixed(bimUnitDp()));
   }
   /* A plain number at a stated precision -- for quantities that are NOT lengths (areas, volumes,
@@ -87,14 +95,10 @@ import { saveSoon } from '../core/objects-save.js';
      "300 mm" in the value column. */
   function bimLenLabel(label){return label+' ('+bimUnitLabel()+')';}
   /* An editable LENGTH row. The input carries the DISPLAYED value in project units; the change
-     handler converts back to metres, so what the user types is what the model gets. step is
-     derived from the display precision so the spinner moves by one visible increment rather than
-     by an invisible fraction. */
-  function bimPropLen(label,valueMetres,field,min){
-    var d=bimUnitDp(),step=d>0?('0.'+new Array(d).join('0')+'1'):'1';
-    return bimPropRow(bimLenLabel(label),
-      '<input type="number" step="'+step+'"'+(min!==undefined?' min="'+(min*bimUnitDef().scale)+'"':'')+
-      ' data-propf="'+field+'" data-proplen="1" value="'+bimDispLen(valueMetres)+'">');
+     handler converts back to metres, so what the user types is what the model gets. Since V374c it
+     takes text, 12' 6" or 3 m in any project, and a field left alone changes nothing. */
+  function bimPropLen(label,valueMetres,field){
+    return bimPropRow(bimLenLabel(label),bimUnField('data-propf="'+field+'" data-proplen="1"',valueMetres));
   }
   function bimPropLenText(label,valueMetres){
     return bimPropText(bimLenLabel(label),bimDispLen(valueMetres));
@@ -102,12 +106,12 @@ import { saveSoon } from '../core/objects-save.js';
   /* The metres value a bimPropLen input now holds. One place converts back, so a new length field
      cannot be added with the conversion forgotten. */
   function bimLenInputToMetres(raw){
-    var v=parseFloat(raw);
-    if(!isFinite(v))return null;
-    return v/bimUnitDef().scale;
+    var s=bimUnKeyed(raw).replace(/^\s+|\s+$/g,'');
+    if(/^-?\d+,(\d{1,2}|\d{4,})$/.test(s))s=s.replace(',','.');   /* a decimal comma; 1,000 is not guessed at */
+    return bimUnRead(s,A3D_UNITS.key);
   }
   function bimSetUnits(key,dp){
-    if(key&&BIM_UNITS[key])A3D_UNITS.key=key;
+    if(bimUnKnown(key)){A3D_UNITS.key=key;A3D_UNITS.own=true;bimUnTell(key);}
     if(dp!==undefined&&dp!==null){
       dp=parseInt(dp,10);
       if(isFinite(dp))A3D_UNITS.dp=Math.max(0,Math.min(4,dp));

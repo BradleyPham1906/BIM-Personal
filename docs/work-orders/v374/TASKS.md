@@ -28,7 +28,7 @@ Scores are from `../ROUTING.md`.
 
 ## [ ] C-00 [Claude] The files for WO-01 to WO-07
 
-- Each file is made with its part: `commands/words.js` is there (part B), the other three are not yet.
+- Each file is made with its part: `commands/words.js` (part B) and `properties/units-text.js` (part C) are there, the other two are not yet.
 - Make `commands/words.js`, `properties/units-text.js`, `ui/roles.js` and `workflow/wf-site.js` with their header comments only, their lines in `src/index.html` before the files that call them, then `npm run modules` and the build.
 
 ---
@@ -50,7 +50,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimUnRead(s, key)`
+## [x] WO-02 [Claude, by D8] `bimUnRead(s, key)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** read a length as a person types it.
@@ -67,7 +67,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimUnText(m, key, dp)`
+## [x] WO-03 [Claude, by D8] `bimUnText(m, key, dp)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** write a length in the project's unit.
@@ -84,7 +84,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-04 [Cline] `bimUnStar(raw, key)`
+## [x] WO-04 [Claude, by D8] `bimUnStar(raw, key)`
 
 - **Implement:** SPEC 4 WO-04 in full.
 - **It must:** set the unit the sister apps read, and keep what else is there.
@@ -158,7 +158,11 @@ Scores are from `../ROUTING.md`.
 - Left for part E: the words of site records (punch list, daily log, RFI) lead to Markup, where they are kept today, with a line that says so; E gives them their own page.
 - Not as the spec's table: "Time against the fee" cannot act in this edition even with a building open, so gantt leads to Workflow alone.
 
-## [ ] C-12 [Claude] Part C: units (after WO-02 to WO-04)
+## [x] C-12 [Claude] Part C: units (after WO-02 to WO-04)
+
+- Done 2026-12-25. The app's side of it is `properties/units-project.js`. The tests of WO-02 to WO-04 are in `tests/unit/work-by-role.test.mjs`.
+- Beyond the spec: a unit once picked in BimCraft's own bar was read before the shared one, so telling the apps also clears it.
+- Still metric, and labelled so: volumes, a building usage's least areas, the dimension style and text heights, ground elevations, facade openings, the analysis boards (D5).
 
 ## [ ] C-13 [Claude] Part D: roles (after WO-05, and after B and C)
 

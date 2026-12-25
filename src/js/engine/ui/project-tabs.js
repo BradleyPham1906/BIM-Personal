@@ -11,6 +11,7 @@ import { bimSyncActiveGlobal, refreshLevels } from '../bim/levels-walls-floors.j
 import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
 import { bimEnsureTypes } from '../bim/type-instance-params.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
+import { bimUnFresh } from '../properties/units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimExitSection } from '../views/section-tool.js';
@@ -363,6 +364,7 @@ import { closeDlg } from './touch-input.js';
   function bimDocsCreate(){
     var rec=JSON.parse(A3D_PROJECT_DEFAULTS);
     rec.titleBlock.project=bimNextProjectName();
+    rec.units=bimUnFresh();   /* __acad3dV374c */
     var id=bimDocsAdd(rec,'create');
     if(id)a3dToast('New project: '+rec.titleBlock.project);
     return id;

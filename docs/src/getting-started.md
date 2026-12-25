@@ -56,6 +56,15 @@ order: 1
 
   The width is remembered. On a phone, or a tablet held upright, the panel is a drawer of its own
   width.
+- **The project's unit.** The ruler at the foot of the rail (under **More** on a phone) sets it: metres, centimetres,
+  millimetres, feet, or feet and inches. A new project starts in feet and inches when your browser is set to US English, in
+  metres otherwise; a project made before this stays as it was.
+  - Type a length as you write it: `12'-6 1/2"`, `12' 6`, `12.5 ft`, `3.2 m`, `850 mm`. A unit you type wins over the
+    project's. In feet and inches a bare number is inches; the length it will be is shown under the field as you type.
+  - Lot lines are in decimal feet, areas in square feet and acres.
+  - BIM, Civil, Model, Takeoff and Markup open in the same unit, and BIM changes with it while open. Close and open the
+    others again. Parts and Detail keep their own.
+  - Volumes, ground elevations, text heights and the analysis boards stay metric, and say so.
 - **On a phone or a tablet.** The drawing gets the screen:
   - **A phone held upright:** the rail is a bar of tabs along the bottom: Layers, Present,
     Browser, Assets, Analyze, then BIM, Civil, CAD, Parts, Takeoff, Markup, Model and Detail.

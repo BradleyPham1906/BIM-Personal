@@ -7,9 +7,8 @@ import { bimPolyArea } from '../bim/rooms.js';
 import { bimFileAsk } from '../io/file-save.js';
 import { A3D_PLOT } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import {
-  bimDispLen, bimDispNum, bimLenInputToMetres, bimLenLabel, bimUnitLabel
-} from '../properties/palette.js';
+import { bimDispNum, bimLenInputToMetres, bimLenLabel } from '../properties/palette.js';
+import { bimUnAreaOr, bimUnLotOr } from '../properties/units-project.js';
 import {
   bimGeoImportPick, bimGeoParts, bimGeoPositions, bimMapFind
 } from '../properties/map-address-site-data.js';
@@ -23,6 +22,7 @@ import { bimDataParse } from './data-layers.js';
 import { bimSlFor, bimSlKeep, bimSlLimits, bimSlPick } from './site-lots.js';
 import { bimSiteSetup, bimStuCardHtml } from './site-setup.js';
 import { paint } from './terrain-3d.js';
+import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimShadowGround } from '../site/shadows.js';
 import { bimLvGroup } from '../sheets/live-text.js';
 import { groundPoint } from '../bim/csg-booleans.js';
@@ -222,7 +222,7 @@ function bimSltSave(){
 }
 /* ---- the card ---- */
 function bimSltName(l){var k=bimSlKeep(l.p,A3D_SLT.svc);return k.address||(k.id?'Lot '+k.id:'A lot with no number');}
-function bimSltM2(v){return bimLvGroup(bimDispNum(v,0))+' m\u00b2';}
+function bimSltM2(v){return bimUnAreaOr(v,bimLvGroup(bimDispNum(v,0))+' m\u00b2');}
 /* the service's own record of the lot's area, when it is more than 1 % from the lot as drawn: New York's are 6 % apart at the median */
 function bimSltRecord(l){
   var v=parseFloat(bimSlKeep(l.p,A3D_SLT.svc).area)*A3D_SLT.svc.m2,a=bimSltSize(l);
@@ -232,7 +232,7 @@ function bimSltFound(L){
   var F=[];
   if(L.district)F.push('district '+L.district);
   if(L.far!==null)F.push('FAR '+bimDispNum(L.far,2));
-  if(L.maxH!==null)F.push('height '+bimDispLen(L.maxH)+' '+bimUnitLabel());
+  if(L.maxH!==null)F.push('height '+bimFmtLen(L.maxH));
   return F.join(', ');
 }
 function bimSltList(A){return A.length>1?A.slice(0,-1).join(', ')+' and '+A[A.length-1]:A[0]||'';}
@@ -254,7 +254,7 @@ function bimSltHtml(){
       near.map(function(x){return '<option value="'+x.q.i+'"'+(x.q===l?' selected':'')+'>'+bimEsc(bimSltName(x.q))+'</option>';}).join('')+'</select></label>';
     if(l){
       L=bimSltLimits(l);k=bimSlKeep(l.p,s);
-      h+='<p>'+(k.address&&k.id?'Lot '+bimEsc(k.id)+', ':'')+bimSltM2(bimSltSize(l))+' as drawn'+bimSltRecord(l)+(S.d>0?'. The address is '+bimDispNum(S.d,0)+' m outside it':'')+'.</p>'+
+      h+='<p>'+(k.address&&k.id?'Lot '+bimEsc(k.id)+', ':'')+bimSltM2(bimSltSize(l))+' as drawn'+bimSltRecord(l)+(S.d>0?'. The address is '+bimUnLotOr(S.d,bimDispNum(S.d,0)+' m')+' outside it':'')+'.</p>'+
         '<p>'+(bimSltFound(L)?'Zoning: '+bimEsc(bimSltFound(L))+'. ':'')+(L.missing.length?'Not published here: '+bimSltList(L.missing.map(function(m){return BIM_SL_SAY[m].replace('the ','');}))+'.':'')+'</p>';
     }
     return h+(S.said?'<p>'+bimEsc(S.said)+'</p>':'')+'<p class="a3d-sltn">An address can point at the lot next door: check it, or press another on the map.</p>'+
@@ -264,7 +264,7 @@ function bimSltHtml(){
     z=bimZn();F=['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
     h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
       (F.length?' Add what you know; it can wait.':'')+'</p>'+F.map(function(q){
-        return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
+        return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':q==='maxH'?' type="text" data-unlen="1" autocomplete="off"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
       '<p role="alert"></p>'+bimStuCardHtml()+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
     return h;
   }

@@ -150,8 +150,8 @@ Text on a board can follow the project, so a board says what the model says.
   analysis by itself), a red square where the source was removed or a key is not a field. A deleted level says
   which level it was; nothing is bound to another by guess. On paper such a value is a dash, and Print says which
   live objects are not up to date.
-- A key that is not a field stays as typed. The project's display units (m, cm, mm and their decimals) are now
-  kept with the project.
+- A key that is not a field stays as typed. The project's unit (m, cm, mm, feet, feet and inches) and its
+  decimals are kept with the project.
 - **Layouts:** every drawing sheet and board is a layout, a page of the set, with a tab beside Model, numbered in
   one series (A101, A102 ...). **+ Layout**, at the end of the tabs and in the Presentation panel, makes a drawing
   sheet, a blank board, or a site analysis board. Double-click a sheet's tab to rename it, a board's tab to

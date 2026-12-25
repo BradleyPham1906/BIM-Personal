@@ -5,6 +5,7 @@ import { bimEnsureBuildings } from './building-site-hierarchy.js';
 import { A3D_HUB } from '../history/hub-sync.js';
 import { bimFileNotWork } from '../io/file-save.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnFeet, bimUnField } from '../properties/units-project.js';
 import { bimRenderInto } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -84,8 +85,9 @@ import { hubEmit } from '../hub/hub.js';
         if(lv.buildingId!==bd.id)continue;
         h+='<div class="a3d-lvlrow a3d-lvlsub'+(A3D.activeLevel===lv.id?' active':'')+'" data-a3dlvl="'+lv.id+'">'+
           '<span class="a3d-lvlnm" title="'+bimEsc(lv.name)+'">'+bimEsc(lv.name)+'</span>'+
+          (bimUnFeet()?bimUnField('data-lvlf="elev" data-lvlid="'+lv.id+'" title="Elevation"',lv.elev)+bimUnField('data-lvlf="height" data-lvlid="'+lv.id+'" title="Level height"',lv.height):
           '<input type="number" step="any" data-lvlf="elev" data-lvlid="'+lv.id+'" value="'+lv.elev+'" title="Elevation">'+
-          '<input type="number" step="any" min="0.1" data-lvlf="height" data-lvlid="'+lv.id+'" value="'+lv.height+'" title="Level height">'+
+          '<input type="number" step="any" min="0.1" data-lvlf="height" data-lvlid="'+lv.id+'" value="'+lv.height+'" title="Level height">')+
           '<button class="a3d-lvldel" data-lvldel="'+lv.id+'" title="Delete level">\u00d7</button></div>';
       }
     }

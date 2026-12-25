@@ -1,6 +1,6 @@
 /* bim_phase374_work_by_role_check.mjs -- V374, work by role, a part of the phase at a time. Part A: the phone, by real swipes and taps.
      node tests/e2e/bim_phase374_work_by_role_check.mjs [part ...]      SHOTS=dir keeps the pictures */
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { createRequire } from 'node:module';
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process';
 const { chromium, devices } = createRequire(import.meta.url)(fs.existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/playwright' : 'playwright');
 const root = path.resolve(import.meta.dirname, '../..'), w = (n) => new Promise((r) => setTimeout(r, n)), shots = process.env.SHOTS;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml' };
@@ -63,6 +63,65 @@ const tool = async (p, id, what) => {
 for (const [k, o] of [['duct', desk], ['duct-phone', phone]]) part(k, o, async (p, ok, shot) => { let r = await tool(p, 'craft:bim:duct', ['duct', 'where the duct starts']); await shot(k); ok(r.on && r.ms < 6000 && !r.said.length, 'Duct is ready to draw within 6 s', r); console.log('  ' + k + ' ' + r.ms + ' ms'); r = await tool(p, 'craft:bim:mep.equipment', ['equip', 'no such words']); ok(r.on && !r.said.length, 'then Equipment', r); });
 for (const [k, o] of [['footing', desk], ['footing-phone', phone]]) part(k, o, async (p, ok, shot) => { const r = await tool(p, 'craft:bim:model.footing', ['footing', 'no such words']); await shot(k); ok(r.on && !r.said.length, 'Footing waits for the building, then starts', r); });
 const TABLE = (() => { const s = fs.readFileSync(path.join(root, 'src/js/engine/commands/words.js'), 'utf8'), a = s.indexOf('var BIM_WORDS_NONE'); return new Function(s.slice(a, s.indexOf('/* ---- pure')) + 'return BIM_WORDS')().flatMap((r) => r[1].map((id) => [r[0][0], id])); })();
+/* ---- part C: feet and inches, set once ---- */
+const units = (p) => p.evaluate(() => ({ key: window.__a3dUnits().key, cc: localStorage.getItem('cc-units') }));
+const star = (r) => { try { return JSON.parse(r.cc).star.length; } catch { return null; } };
+const setUnit = async (p, k, touch) => { const go = (q) => (touch ? p.tap(q) : p.click(q)); const U = '#a3d-railutil [data-a3drumenu="units"]'; if (!(await p.isVisible(U))) { await go('#a3d-rail .a3d-railmore'); await w(350); } await go(U); await w(350); await go('[data-a3druitem="units:' + k + '"]'); await w(500); };
+const field = (f) => '#a3d-propsbody [data-propf="' + f + '"]';
+const wallH = (p) => p.evaluate(() => window.__a3dObjects().find((o) => o.bim && o.bim.type === 'wall').bim.height);
+const addWall = (p, h) => p.evaluate((x) => { const o = window.__a3dWall([[0, 0], [8, 0]], 0.2, x, 'center', false); window.__a3dSelectFor([o.id || o]); window.__a3dRefreshProps(); }, h);
+part('units', desk, async (p, ok, shot) => {
+  let u = await units(p); ok(u.key === 'ft-in' && star(u) === 'ft-in', 'a new project in a US English browser is in feet and inches, and says so to the apps', u);
+  await addWall(p, 3.8227); await w(300); const H = field('height'); ok(await p.inputValue(H) === "12'-6 1/2\"", 'a 3.8227 m wall reads 12\'-6 1/2"', await p.inputValue(H));
+  await p.click(H); await p.keyboard.press('End'); await p.keyboard.type('x'); await p.keyboard.press('Backspace'); await p.keyboard.press('Tab'); await w(300); ok(await wallH(p) === 3.8227, 'left as it was, the model has not moved', await wallH(p));
+  await p.fill(H, ''); await p.type(H, '10'); const hint = await p.evaluate(() => (document.getElementById('a3d-unhint') || {}).textContent); ok(hint === "= 0'-10\"", 'as 10 is typed it says 0\'-10"', hint); await shot('units-hint');
+  await p.fill(H, ''); await p.type(H, "9' 6"); await p.keyboard.press('Enter'); await w(400); ok(Math.abs(await wallH(p) - 2.8956) < 1e-9, '9\' 6 is 2.8956 m', await wallH(p)); ok(!(await p.$('#a3d-unhint')), 'and the hint goes');
+  await p.fill(H, '3 m'); await p.keyboard.press('Enter'); await w(300); ok(await wallH(p) === 3, '3 m is 3 m', await wallH(p)); await p.fill(H, 'high'); await p.keyboard.press('Enter'); await w(300); ok(await wallH(p) === 3, 'a word changes nothing');
+  await setUnit(p, 'ft'); u = await units(p); ok(u.key === 'ft' && star(u) === 'ft' && await p.inputValue(H) === '9.84', 'Feet: 9.84', [u, await p.inputValue(H)]);
+  await setUnit(p, 'm'); u = await units(p); ok(u.key === 'm' && star(u) === 'm' && await p.inputValue(H) === '3', 'Metres again: 3', [u, await p.inputValue(H)]); await p.reload(); await w(2300); ok((await units(p)).key === 'm', 'and after a reload');
+  await p.evaluate(() => localStorage.setItem('cc-units', '{"v":1,"on":{"area":["m2"]},"star":{"length":"m","temperature":"degc"}}')); await setUnit(p, 'ft-in'); ok((await units(p)).cc === '{"v":1,"on":{"area":["m2"]},"star":{"length":"ft-in","temperature":"degc"}}', 'the other units a person starred are kept', (await units(p)).cc);
+});
+/* what the page writes on its drawings, caught as it is drawn */
+const catchText = (p) => p.evaluate(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.__drawn = []; CanvasRenderingContext2D.prototype.fillText = function (t) { window.__drawn.push(String(t)); return f.apply(this, arguments); }; });
+part('units-site', desk, async (p, ok, shot) => {
+  await catchText(p);
+  await p.evaluate(() => { const o = window.__a3dBimSel.objs(); o.push({ id: 'lot', t: 'property', name: 'Lot', layer: '0', pos: [0, 0, 0], y: 0, start: [-10, -10], legs: [{ az: 90, d: 60 }, { az: 180, d: 50 }, { az: 270, d: 60 }, { az: 0, d: 50 }], setbacks: [] }); window.__a3dSelectFor(['lot']); window.__a3dRefreshProps(); });
+  await w(400); let t = await p.innerText('#a3d-propsbody'); ok(/196\.85 ft/.test(t) && /32,292/.test(t) && /0\.741/.test(t) && !/\d m\b|m²/.test(t), 'the lot reads in feet, square feet and acres', t.replace(/\s+/g, ' ').slice(0, 500)); await shot('units-lot');
+  const S = '#a3d-propsbody [data-propsetback="0"]'; await p.fill(S, "10'"); await p.keyboard.press('Enter'); await w(300); const sb = await p.evaluate(() => window.__a3dBimSel.objs().find((o) => o.id === 'lot').setbacks); ok(Math.abs(sb[0] - 3.048) < 1e-9, 'a 10\' setback is 3.048 m', sb);
+  await p.evaluate(() => { window.__a3dMn.add(); }); await w(700); const bar = await p.evaluate(() => (document.getElementById('a3d-path') || document.querySelector('[class*="a3d-pb"]') || { innerText: '' }).innerText.replace(/\s+/g, ' ')); ok(/ft²/.test(bar) && !/m²/.test(bar), 'the path counts in square feet', bar);
+  await p.evaluate(() => { window.__drawn.length = 0; const d = window.__a3dCreateDim([0, 0], [3.8227, 0], [1, 2]); window.__a3dSelectFor([]); window.__a3dRefreshProps(); return !!d; }); await w(500); const D = await p.evaluate(() => [...new Set(window.__drawn)]); ok(D.includes("12'-6 1/2\""), 'a dimension is drawn 12\'-6 1/2"', D.slice(0, 20)); ok(D.some((x) => /196\.85 ft/.test(x)), 'and the lot\'s lines in feet', D.slice(0, 20)); await shot('units-drawn');
+});
+part('units-type', desk, async (p, ok, shot) => {
+  await p.evaluate(() => window.__a3dRunCmd('line')); await w(500); const c = await p.evaluate(() => { for (let y = innerHeight * 0.55; y < innerHeight; y += 20) for (let x = innerWidth * 0.45; x < innerWidth * 0.7; x += 20) if (document.elementFromPoint(x, y).tagName === 'CANVAS') return { x, y }; });
+  await p.mouse.move(c.x, c.y); await p.mouse.click(c.x, c.y); await w(250); await p.mouse.move(c.x + 160, c.y, { steps: 6 }); await w(200);
+  await p.keyboard.type("12'6-1/2\""); await w(250); const h = await p.evaluate(() => window.__a3dTyping()); ok(h.buf === "12'6-1/2\"", 'the feet and inch marks are taken while drawing', h); await shot('units-type');
+  await p.keyboard.press('Enter'); await w(250); const L = await p.evaluate(() => { const q = window.__a3dSkPts(); return q && q.length === 2 ? Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) : q; }); ok(Math.abs(L - 3.8227) < 1e-6, 'the line is 3.8227 m long', L);
+});
+const E02 = fs.readFileSync(path.join(root, 'docs/research/experiments/v374-work-by-role/e02-units.mjs'), 'utf8').split('\n'), shown = E02.slice(E02.findIndex((x) => x.startsWith('const seen')), E02.findIndex((x) => x.startsWith('async function run'))).join('\n').replace('const seen =', '').replace(/;\s*$/, '');
+/* our unit first, then the app: it opens in it */
+const says = { bimcraft: [/model-units=ftin/, /model-units=m"/], civilcraft: [/units=ft/, /units=m"/], modelcraft: [/ft-in|ftin/i, /=m"|:m"/], takeoffcraft: [/^"ft-in"$/, /^"m"$/], markupcraft: [/ft/i, /=m"|:m"/i] };
+for (const a of Object.keys(says)) for (const k of [0, 1]) part('units-' + a + (k ? '-m' : '-ft'), desk, async (p, ok) => {
+  if (a === 'bimcraft') await p.evaluate(() => localStorage.setItem('bimcraft.model.units', 'mm'));   /* a unit once chosen in BIM's own bar */
+  await setUnit(p, 'm'); if (!k) await setUnit(p, 'ft-in'); await p.evaluate((q) => document.querySelector(q).click(), tab(a)); await opened(p, a); const f = p.frames().find((x) => x.url().includes(a + '-app')); let t = 'no page';
+  /* Takeoff names no unit on its page: its lengths follow this value (settings-ui.js, lenMode) */
+  const now = async () => JSON.stringify(await f.evaluate(a === 'takeoffcraft' ? "import(document.querySelector('script[type=module][src]').src.replace(/[^\/]*$/, '') + 'unit-prefs.js').then((m) => m.starOf('length'))" : '(' + shown + ')()'));
+  for (let i = 0; f && i < 24; i++) { t = await now().catch(String); if (says[a][k].test(t)) break; await w(250); } ok(says[a][k].test(t), a + ' opens in ' + (k ? 'metres' : 'feet'), t);
+  if (k || a !== 'bimcraft') return; await setUnit(p, 'm'); await w(800); const n = await now(); ok(says[a][1].test(n), 'and follows while it is open', n);
+});
+part('units-gb', { ...desk, locale: 'en-GB' }, async (p, ok) => { const u = await units(p); ok(u.key === 'm' && star(u) === 'm', 'a new project in a British browser is in metres', u); });
+/* a project made and saved by the build before this part, then opened by this one */
+part('units-old', desk, async (p, ok) => {
+  const old = execFileSync('git', ['show', 'efce23cd:canvas_v10.html'], { cwd: root, maxBuffer: 3e7 }), at = url.replace('canvas_v10', 'before'), c2 = await b.newContext(desk); await c2.route('**/before.html', (r) => r.fulfill({ contentType: 'text/html', body: old })); p = await c2.newPage();
+  await p.goto(at); await w(2300); await addWall(p, 3.8227); await p.evaluate(() => { const d = window.__a3dDocs; window.__a3dTestObjSet(window.__a3dObjects()[0].id, 'name', 'Old wall'); window.__a3dRunCmd('save'); return d.list(); }); await w(1500);
+  await p.goto(url); await w(2500); await p.evaluate(() => { const o = window.__a3dObjects().find((x) => x.name === 'Old wall'); window.__a3dSelectFor([o.id]); window.__a3dRefreshProps(); });
+  const u = await units(p); ok(u.key === 'm' && u.cc === null, 'a project of today\'s build stays in metres and leaves the apps\' unit alone', u); ok(await p.inputValue(field('height')) === '3.823' && await wallH(p) === 3.8227, 'its wall reads 3.823 as before', await p.inputValue(field('height')));
+  await p.evaluate(() => { const d = window.__a3dDocs; d.activate(d.create()); }); await w(900); const n = await units(p); ok(n.key === 'ft-in' && star(n) === 'ft-in', 'a new one beside it is in feet and inches', n); await c2.close();
+});
+part('units-phone', phone, async (p, ok, shot) => {
+  await addWall(p, 3); await w(300); await p.tap('.a3d-rdrawerbtn'); await w(700); const H = field('height'); await p.locator(H).scrollIntoViewIfNeeded(); await p.tap(H); await p.fill(H, ''); await p.type(H, '10\u2019 6\u201d'); await w(200); await shot('units-phone');
+  const r = await p.evaluate(() => { const e = document.getElementById('a3d-unhint'), b = e && e.getBoundingClientRect(); return e && { t: e.textContent, in: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight }; }); ok(!!r && r.in && r.t === "= 10'-6\"", 'a phone\'s curly marks are read, and it says so on the screen', r);
+  await p.keyboard.press('Enter'); await w(300); ok(Math.abs(await wallH(p) - 3.2004) < 1e-9, 'the wall is 10\' 6" high', await wallH(p)); ok(await p.evaluate((q) => { const e = document.querySelector(q); return e.scrollWidth <= e.clientWidth + 1; }, H), 'the field shows all of it');
+});
 /* ---- run ---- */
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), url = 'http://127.0.0.1:' + srv.address().port + '/canvas_v10.html';
 const todo = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PARTS); let bad = 0;

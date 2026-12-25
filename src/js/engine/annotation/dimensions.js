@@ -5,6 +5,7 @@ import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimDrawLinearDim, bimDrawOrdinateDim, bimTextStyle } from './dim-tools.js';
 import { bimLayerAlpha, bimLayerShown } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnLenOr } from '../properties/units-project.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -79,7 +80,7 @@ import { closeDlg } from '../ui/touch-input.js';
     A3D.objs.push(o);
     A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
     refreshTree();refreshHud();paint();saveSoon();
-    a3dToast(o.name+' \u2014 '+r.value.toFixed(2)+' m');
+    a3dToast(o.name+' \u2014 '+bimUnLenOr(r.value,r.value.toFixed(2)+' m'));
     return o;
   }
   function bimCreateLeader(anchorPt,elbowPt,textPt,label){
@@ -175,7 +176,7 @@ import { closeDlg } from '../ui/touch-input.js';
       ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
       ctx.beginPath();ctx.moveTo(st[0],st[1]);ctx.lineTo(ed[0],ed[1]);ctx.stroke();
       lp=[(st[0]+ed[0])/2,(st[1]+ed[1])/2-10];
-      label=(kind==='diameter'?'\u00d8':'R')+o.value.toFixed(2);
+      label=(kind==='diameter'?'\u00d8':'R')+bimUnLenOr(o.value,o.value.toFixed(2));
     }else if(kind==='ordinate'){   /* __acad3dV258 */
       var od=bimDrawOrdinateDim(ctx,o,sel,S);label=od.label;lp=od.at;
     }else if(kind==='leader'){
@@ -234,7 +235,7 @@ import { closeDlg } from '../ui/touch-input.js';
     A3D.objs.push(o);
     A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
     refreshTree();refreshHud();paint();saveSoon();
-    a3dToast(o.name+' created \u2014 '+r.length.toFixed(2)+' m');
+    a3dToast(o.name+' created \u2014 '+bimUnLenOr(r.length,r.length.toFixed(2)+' m'));
     return o;
   }
   function startTextTool(){

@@ -4,6 +4,7 @@ import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimPointInPoly } from './rooms.js';
 import { bimAnnotDrawable, bimMeasureLabel } from '../annotation/annotation-pick.js';
 import { bimLayerAlpha, bimLayerShown } from '../layers/layer-rules.js';
+import { bimUnAreaOr } from '../properties/units-project.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimInteriorPoint } from './region-dependents.js';
@@ -44,7 +45,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     var sp=toScreen([o.pt[0]+ox,(o.y||0)+oy,o.pt[1]+oz],V,W,H);
     var lines=[{t:r.number||'-',font:'bold 13px system-ui,sans-serif',col:'#ffffff'},
                {t:r.name||'',font:'11px system-ui,sans-serif',col:'#dfe4ea'}];
-    if(o.showArea!==false)lines.push({t:(r.area||0).toFixed(2)+' m\u00b2',font:'10px system-ui,sans-serif',col:'#9ec1ff'});
+    if(o.showArea!==false)lines.push({t:bimUnAreaOr(r.area||0,(r.area||0).toFixed(2)+' m\u00b2'),font:'10px system-ui,sans-serif',col:'#9ec1ff'});
     var w=0,i;
     for(i=0;i<lines.length;i++)w=Math.max(w,bimMeasureLabel(lines[i].t,lines[i].font));
     w+=14;
