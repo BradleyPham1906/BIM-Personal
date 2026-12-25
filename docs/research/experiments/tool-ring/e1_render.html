@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>V370 E1: anchors and the palm normal through turns (MediaPipe on the rendered generic hands)</title></head>
+<body style="margin:0;background:#222">
+<canvas id="c" width="640" height="480"></canvas>
+<script src="../../../../runtime/three/0.187.0/bim-three.min.js"></script>
+<script src="../../../../runtime/mediapipe/1.2.3/bim-mediapipe.min.js"></script>
+<script>
+/* V370 (V368 while written) research experiment E1 (data, not a suite). Adapted from docs/research/experiments/hand-calibration/render_mp.html
+   (V362's E3; that file is not changed). The generic hands (runtime/webxr-hands/1.0.20/right.glb and left.glb) are
+   rendered skin-coloured by three.js at 0.45 m, open, and turned: 'yaw' about the vertical axis through the palm centre
+   (the forearm turning the palm side-on and on to the back), 'pitchP' and 'pitchB' about the horizontal axis through the
+   wrist from the palm-to-camera and the back-to-camera poses (fingers toward the camera at +90), 'roll' about the
+   camera's axis through the wrist (in the picture's plane). Each frame is mirrored as the app sends it, given seeded
+   Gaussian sensor noise (sigma in 8-bit levels per channel), and given to the app's vendored MediaPipe Hand Landmarker
+   1.2.3 (float16 model, CPU, VIDEO mode, as the app runs it). Held poses: 1 frame to settle and n noisy frames per angle.
+   Sweeps: a continuous turn, one frame per step. window.__run(cfg) answers, per frame: hand, set, angle, k, the truth
+   (the 21 joints MediaPipe names, camera frame [right, up, forward] metres, unmirrored) and MediaPipe's answers. */
+var T=BIMTHREE,W=640,H=480,FX=(W/2)/Math.tan(30*Math.PI/180),VFOV=2*Math.atan((H/2)/FX)*180/Math.PI;
+var R=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,preserveDrawingBuffer:true});
+R.setSize(W,H,false);R.setClearColor(0x6d7480);
+var S=new T.Scene(),C=new T.PerspectiveCamera(VFOV,W/H,0.01,10);
+S.add(new T.HemisphereLight(0xffffff,0x554433,1.6));var L=new T.DirectionalLight(0xffffff,1.6);L.position.set(0.3,0.6,1);S.add(L);
+var MAP=[0,1,2,3,4, 6,7,8,9, 11,12,13,14, 16,17,18,19, 21,22,23,24];   /* MediaPipe 0..20 -> WebXR joints (no metacarpals) */
+var NAMES=['wrist','thumb-metacarpal','thumb-phalanx-proximal','thumb-phalanx-distal','thumb-tip'];
+['index','middle','ring','pinky'].forEach(function(f){['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'].forEach(function(b){NAMES.push(f+'-finger-'+b);});});
+var HANDS={};   /* side -> {root, bones, rest, sign, nSign} */
+function load(side){return new Promise(function(res,rej){new T.GLTFLoader().load('../../../../runtime/webxr-hands/1.0.20/'+side+'.glb',res,null,rej);});}
+function wp(h,i){var v=new T.Vector3();h.bones[NAMES[i]].getWorldPosition(v);return v;}
+function joints3(h){S.updateMatrixWorld(true);var o=[];for(var i=0;i<25;i++)o.push(wp(h,i));return o;}   /* three.js frame */
+function jointsCam(h){return joints3(h).map(function(v){return [v.x,v.y,-v.z];});}   /* [right, up, forward], unmirrored */
+/* curls: {thumb, index, middle, ring, pinky} (radians-ish), toward the palm by sign */
+function setPose(h,c){for(var i=0;i<25;i++){var n=NAMES[i],b=h.bones[n];b.quaternion.copy(h.rest[n]);
+  var f=n.split('-')[0],a=(c&&typeof c[f]==='number')?c[f]:0;
+  if(/phalanx/.test(n)&&f!=='thumb'){b.rotateX(h.sign*a*(/proximal/.test(n)?1:/intermediate/.test(n)?1.1:0.7));}
+  if(/thumb-phalanx/.test(n)){b.rotateX(h.sign*a*0.5);}}}
+/* setPose turns each joint node about its own local X axis. The models' 25 joint nodes are all children of the
+   Armature (no chain: each joint's pose is set directly, as WebXR drives them), so turning one moves no other joint;
+   E3 found the truth unchanged to 5 decimals, and E1's hands were in the models' rest pose. setPose2 (E3's shapes)
+   bends by forward kinematics: at each finger joint, from the knuckle out, the joints beyond it turn about it, about the
+   hand's knuckle line, toward the palm; the thumb about the axis across its own length in the palm's plane. Positions
+   and turns are written back in each node's parent frame. Angles in radians per joint, as setPose's. */
+function setPose2(h,c){
+  var i,n,b;
+  if(!h.restP){h.restP={};for(i=0;i<25;i++){n=NAMES[i];h.restP[n]=h.bones[n].position.clone();}}
+  for(i=0;i<25;i++){n=NAMES[i];b=h.bones[n];b.quaternion.copy(h.rest[n]);b.position.copy(h.restP[n]);}
+  S.updateMatrixWorld(true);
+  if(!c)return;
+  var j=joints3(h),side=j[6].clone().sub(j[21]),up=j[11].clone().sub(j[0]);
+  var nrm=new T.Vector3().crossVectors(side,up).normalize().multiplyScalar(h.nSign);   /* out of the palm */
+  var axF=side.clone().normalize().multiplyScalar(h.nSign*(h.bendSign||1));          /* cross(axF, up) along nrm */
+  var tdir=j[4].clone().sub(j[2]).normalize(),axT=new T.Vector3().crossVectors(tdir,nrm).normalize().multiplyScalar(h.bendSign||1);
+  var P=j.map(function(v){return v.clone();}),Q=[];
+  for(i=0;i<25;i++){var q=new T.Quaternion();h.bones[NAMES[i]].getWorldQuaternion(q);Q.push(q);}
+  function bend(chain,from,ax,ang){if(!ang)return;var piv=P[chain[from]].clone(),R=new T.Quaternion().setFromAxisAngle(ax,ang);
+    for(var m=from;m<chain.length;m++){var k=chain[m];P[k].sub(piv).applyQuaternion(R).add(piv);Q[k].premultiply(R);}}
+  var FG={index:[5,6,7,8,9],middle:[10,11,12,13,14],ring:[15,16,17,18,19],pinky:[20,21,22,23,24]};
+  for(var f in FG){var a=(typeof c[f]==='number')?c[f]:0;bend(FG[f],1,axF,a);bend(FG[f],2,axF,a*1.1);bend(FG[f],3,axF,a*0.7);}
+  var at=(typeof c.thumb==='number')?c.thumb:0,TH=[1,2,3,4];
+  bend(TH,0,axT,at*0.5);bend(TH,1,axT,at*0.8);bend(TH,2,axT,at*0.6);
+  for(i=0;i<25;i++){b=h.bones[NAMES[i]];var par=b.parent;par.updateMatrixWorld(true);
+    var pq=new T.Quaternion();par.getWorldQuaternion(pq);
+    b.position.copy(par.worldToLocal(P[i].clone()));b.quaternion.copy(pq.invert().multiply(Q[i]));}
+  S.updateMatrixWorld(true);}
+function palmC(j){var m=new T.Vector3();[0,6,11,16,21].forEach(function(i){m.add(j[i]);});return m.multiplyScalar(0.2);}
+/* the base: fingers up (+y), the palm toward the camera (+z in three.js), the palm centre at (0, 0, -0.45) */
+function baseQuat(h){
+  h.root.quaternion.identity();h.root.position.set(0,0,0);
+  var j=joints3(h),up=j[11].clone().sub(j[0]).normalize(),side=j[6].clone().sub(j[21]);
+  var n=new T.Vector3().crossVectors(side,up).normalize().multiplyScalar(h.nSign);
+  side=new T.Vector3().crossVectors(up,n).normalize();
+  return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(side,up,n)).invert();
+}
+var AX={yaw:new T.Vector3(0,1,0),pitchP:new T.Vector3(1,0,0),pitchB:new T.Vector3(1,0,0),roll:new T.Vector3(0,0,1)};
+function orient(h,set,deg){
+  var q0=baseQuat(h),qb=q0.clone();
+  if(set==='pitchB')qb=new T.Quaternion().setFromAxisAngle(AX.yaw,Math.PI).multiply(q0);
+  /* the base place: palm centre at (0,0,-0.45) for the angle-0 pose of this base */
+  h.root.quaternion.copy(qb);h.root.position.set(0,0,0);var j=joints3(h),pc=palmC(j);
+  h.root.position.set(-pc.x,-pc.y,-0.45-pc.z);var jb=joints3(h),wrist0=jb[0].clone(),palm0=palmC(jb);
+  var qa=new T.Quaternion().setFromAxisAngle(AX[set],deg*Math.PI/180);
+  h.root.quaternion.copy(qa.multiply(qb));h.root.position.set(0,0,0);j=joints3(h);
+  var piv=(set==='yaw')?palmC(j):j[0].clone(),tgt=(set==='yaw')?palm0:wrist0;
+  h.root.position.set(tgt.x-piv.x,tgt.y-piv.y,tgt.z-piv.z);S.updateMatrixWorld(true);
+}
+var mir=document.createElement('canvas');mir.width=W;mir.height=H;var gm=mir.getContext('2d',{willReadFrequently:true});
+var seed=1;function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;}   /* mulberry32 */
+function gauss(){var u=0;while(u===0)u=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rnd());}
+function shot(sigma){R.render(S,C);gm.setTransform(-1,0,0,1,W,0);gm.drawImage(R.domElement,0,0);gm.setTransform(1,0,0,1,0,0);
+  if(sigma>0){var d=gm.getImageData(0,0,W,H),p=d.data;for(var i=0;i<p.length;i+=4){for(var c=0;c<3;c++){var v=p[i+c]+sigma*gauss();p[i+c]=v<0?0:v>255?255:v;}}gm.putImageData(d,0,0);}
+  return mir;}
+function r5(x){return Math.round(x*1e5)/1e5;}
+function pack(r){var o=[];for(var i=0;i<(r.landmarks||[]).length;i++){var hd=((r.handedness||r.handednesses||[])[i]||[{}])[0];
+  o.push({hand:String(hd.categoryName||'').toLowerCase(),score:r5(hd.score),img:r.landmarks[i].map(function(p){return [r5(p.x),r5(p.y)];}),
+    wld:r.worldLandmarks[i].map(function(p){return [r5(p.x),r5(p.y),r5(p.z)];})});}return o;}
+var fs=null;
+async function make(){return BIMMP.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'../../../../runtime/mediapipe/1.2.3/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2});}
+async function setup(){
+  fs=await BIMMP.FilesetResolver.forVisionTasks('../../../../runtime/mediapipe/1.2.3');
+  for(var side of ['right','left']){
+    var g=await load(side),h={root:g.scene,bones:{},rest:{},sign:1,nSign:side==='right'?1:-1};
+    h.root.traverse(function(o){if(o.isBone||NAMES.indexOf(o.name)>=0){h.bones[o.name]=o;h.rest[o.name]=o.quaternion.clone();}
+      if(o.isMesh){o.material=new T.MeshStandardMaterial({color:0xd29a7c,roughness:0.6});o.frustumCulled=false;}});
+    S.add(h.root);h.root.visible=false;HANDS[side]=h;
+    /* the palm side: at the base, curling must bring the middle fingertip toward the camera (+z in three.js) */
+    h.root.visible=true;setPose(h,null);orient(h,'yaw',0);var a=joints3(h)[14].z;
+    setPose(h,{index:0.6,middle:0.6,ring:0.6,pinky:0.6});S.updateMatrixWorld(true);var b=joints3(h)[14].z;h.sign=(b>a)?1:-1;
+    setPose(h,null);h.root.visible=false;
+  }
+}
+/* cfg: {seed, sigma, hold (noisy frames per angle), sets: [{set, from, to, step, mode: 'hold'|'sweep'}], hands, curl} */
+window.__run=async function(cfg){
+  if(!fs)await setup();
+  seed=cfg.seed||1;var out={fx:FX,w:W,h:H,cfg:cfg,signs:{},frames:[]},t0=performance.now();
+  for(var side of (cfg.hands||['right','left'])){
+    var h=HANDS[side];out.signs[side]={curl:h.sign,n:h.nSign};if(cfg.sets.some(function(q){return q.pose;})){h.root.visible=true;setPose2(h,null);orient(h,'yaw',0);var z0=joints3(h)[14].z,t0z=joints3(h)[4].z;setPose2(h,{thumb:0.9,index:1.4,middle:1.4,ring:1.4,pinky:1.4});orient(h,'yaw',0);var z1=joints3(h)[14].z,t1z=joints3(h)[4].z;out.signs[side].pose2={middleTipTowardCameraM:r5(z1-z0),thumbTipTowardCameraM:r5(t1z-t0z)};setPose2(h,null);}
+    Object.keys(HANDS).forEach(function(k){HANDS[k].root.visible=(k===side);});
+    for(var s of cfg.sets){
+      var lm=await make(),t=0,angs=[],a;
+      for(a=s.from;s.step>0?a<=s.to+1e-9:a>=s.to-1e-9;a+=s.step)angs.push(Math.round(a*1000)/1000);
+      if(s.back)for(var q=angs.length-2;q>=0;q--)angs.push(angs[q]);
+      var curl=typeof cfg.curl==='number'?cfg.curl:0.15;
+      if(s.pose)setPose2(h,s.pose);else setPose(h,{thumb:curl*0.5,index:curl,middle:curl,ring:curl,pinky:curl});   /* s.pose: E3's hand shapes */
+      for(var ai=0;ai<angs.length;ai++){
+        orient(h,s.set,angs[ai]);var truth=jointsCam(h),tr=MAP.map(function(i){return truth[i].map(r5);});
+        var n=s.mode==='sweep'?1:(1+(cfg.hold||8));
+        for(var k=0;k<n;k++){t+=33.3;var mp=pack(lm.detectForVideo(shot(cfg.sigma||0),t));
+          out.frames.push({hand:side,set:s.set,mode:s.mode,angle:angs[ai],i:ai,k:s.mode==='sweep'?0:k,truth:tr,mp:mp,shape:s.name||null});}
+      }
+      lm.close();
+    }
+  }
+  out.ms=Math.round(performance.now()-t0);
+  return out;
+};
+window.__ready=true;
+</script></body></html>

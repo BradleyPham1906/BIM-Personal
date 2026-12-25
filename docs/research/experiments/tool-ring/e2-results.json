@@ -1,0 +1,3347 @@
+{
+ "seed": 368,
+ "trials": 20000,
+ "R_px": 98.5351111111111,
+ "px_per_cm": 12.316888888888888,
+ "track": {
+  "E1": {
+   "jit": 0.5,
+   "off": 2.5,
+   "rollJit": 0.3,
+   "rollOff": 1.5
+  },
+  "webcam": {
+   "jit": 1.5,
+   "off": 5,
+   "rollJit": 0.9,
+   "rollOff": 3
+  },
+  "poor": {
+   "jit": 3,
+   "off": 7.5,
+   "rollJit": 1.8,
+   "rollOff": 4.5
+  }
+ },
+ "human": {
+  "low": {
+   "dir": 6,
+   "point": 4.926755555555555,
+   "roll": 3
+  },
+  "mid": {
+   "dir": 9,
+   "point": 9.85351111111111,
+   "roll": 5
+  },
+  "high": {
+   "dir": 12,
+   "point": 14.780266666666666,
+   "roll": 8
+  }
+ },
+ "dir": [
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0,
+   "missCross": 0,
+   "errConfirm": 0,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.016456992109260764
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0,
+   "missCross": 0,
+   "errConfirm": 0,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.01484413301813077
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.00105,
+   "missCross": 0,
+   "errConfirm": 0.001,
+   "flickerPerTrial": 0.0013,
+   "meanAngleBiasDeg": 0.0025172121906279488
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.00075,
+   "missCross": 0,
+   "errConfirm": 0.00085,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.009135621668646933
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.0126,
+   "missCross": 0,
+   "errConfirm": 0.01275,
+   "flickerPerTrial": 0.01305,
+   "meanAngleBiasDeg": 0.007698062973796309
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.01405,
+   "missCross": 0,
+   "errConfirm": 0.01365,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.0022388474978007485
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0,
+   "missCross": 0,
+   "errConfirm": 0,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.022550923300996267
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.00005,
+   "missCross": 0,
+   "errConfirm": 0,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.0479013849023941
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.0018,
+   "missCross": 0,
+   "errConfirm": 0.0017,
+   "flickerPerTrial": 0.00785,
+   "meanAngleBiasDeg": 0.035434829144912076
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.00215,
+   "missCross": 0,
+   "errConfirm": 0.00195,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.00407149710543407
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.01505,
+   "missCross": 0,
+   "errConfirm": 0.0144,
+   "flickerPerTrial": 0.0351,
+   "meanAngleBiasDeg": 0.010586787964116579
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.0161,
+   "missCross": 0,
+   "errConfirm": 0.01595,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.0017512710738065572
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.0003,
+   "missCross": 0,
+   "errConfirm": 0.00015,
+   "flickerPerTrial": 0.0007,
+   "meanAngleBiasDeg": -0.005186293229235778
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0,
+   "missCross": 0,
+   "errConfirm": 0.00005,
+   "flickerPerTrial": 0.00005,
+   "meanAngleBiasDeg": 0.05153168604622942
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.0045,
+   "missCross": 0,
+   "errConfirm": 0.00325,
+   "flickerPerTrial": 0.02675,
+   "meanAngleBiasDeg": -0.036101529056960104
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.0037,
+   "missCross": 0,
+   "errConfirm": 0.0029,
+   "flickerPerTrial": 0.00015,
+   "meanAngleBiasDeg": -0.05653286370099521
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.02515,
+   "missCross": 0,
+   "errConfirm": 0.02275,
+   "flickerPerTrial": 0.1008,
+   "meanAngleBiasDeg": 0.01639243698021561
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.02415,
+   "missCross": 0,
+   "errConfirm": 0.0209,
+   "flickerPerTrial": 0.0011,
+   "meanAngleBiasDeg": -0.019732260895721162
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.00015,
+   "missCross": 0,
+   "errConfirm": 0.0002,
+   "flickerPerTrial": 0.0002,
+   "meanAngleBiasDeg": -0.005663550310260557
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.0004,
+   "missCross": 0,
+   "errConfirm": 0.0003,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.0032415007778805382
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.01335,
+   "missCross": 0,
+   "errConfirm": 0.01345,
+   "flickerPerTrial": 0.01585,
+   "meanAngleBiasDeg": -0.0019461483278472472
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.01445,
+   "missCross": 0,
+   "errConfirm": 0.0139,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.0015768583026437438
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.06415,
+   "missCross": 0,
+   "errConfirm": 0.0648,
+   "flickerPerTrial": 0.0447,
+   "meanAngleBiasDeg": 0.0003556482545626052
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.06095,
+   "missCross": 0,
+   "errConfirm": 0.06075,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.0034848830376053913
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.001,
+   "missCross": 0,
+   "errConfirm": 0.0008,
+   "flickerPerTrial": 0.00465,
+   "meanAngleBiasDeg": -0.019898202817346486
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.001,
+   "missCross": 0,
+   "errConfirm": 0.0007,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.02356401622058189
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.02145,
+   "missCross": 0,
+   "errConfirm": 0.01975,
+   "flickerPerTrial": 0.07165,
+   "meanAngleBiasDeg": 0.013686108023654078
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.02005,
+   "missCross": 0,
+   "errConfirm": 0.0185,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.010706425266627602
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.07105,
+   "missCross": 0,
+   "errConfirm": 0.0707,
+   "flickerPerTrial": 0.14355,
+   "meanAngleBiasDeg": -0.005366189278743821
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.07225,
+   "missCross": 0,
+   "errConfirm": 0.0706,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.0325482578843906
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.00515,
+   "missCross": 0,
+   "errConfirm": 0.0036,
+   "flickerPerTrial": 0.034,
+   "meanAngleBiasDeg": 0.05377310281464727
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.00565,
+   "missCross": 0,
+   "errConfirm": 0.00285,
+   "flickerPerTrial": 0.0006,
+   "meanAngleBiasDeg": 0.042402094571121554
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.0341,
+   "missCross": 0,
+   "errConfirm": 0.02915,
+   "flickerPerTrial": 0.1611,
+   "meanAngleBiasDeg": -0.0020026070580742776
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.03255,
+   "missCross": 0,
+   "errConfirm": 0.0255,
+   "flickerPerTrial": 0.0023,
+   "meanAngleBiasDeg": -0.04490087843348498
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.0879,
+   "missCross": 0,
+   "errConfirm": 0.0818,
+   "flickerPerTrial": 0.3438,
+   "meanAngleBiasDeg": 0.02740771767536246
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.08855,
+   "missCross": 0,
+   "errConfirm": 0.07845,
+   "flickerPerTrial": 0.00435,
+   "meanAngleBiasDeg": 0.055690911849862176
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.0031,
+   "missCross": 0,
+   "errConfirm": 0.00355,
+   "flickerPerTrial": 0.00455,
+   "meanAngleBiasDeg": -0.006790066458364764
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.00335,
+   "missCross": 0,
+   "errConfirm": 0.0034,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.02119692343166789
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.0483,
+   "missCross": 0,
+   "errConfirm": 0.0478,
+   "flickerPerTrial": 0.04675,
+   "meanAngleBiasDeg": -0.002715061980507867
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.04605,
+   "missCross": 0,
+   "errConfirm": 0.047,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.003482574705758511
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.1396,
+   "missCross": 0,
+   "errConfirm": 0.1398,
+   "flickerPerTrial": 0.08875,
+   "meanAngleBiasDeg": 0.005347289748724564
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.1353,
+   "missCross": 0,
+   "errConfirm": 0.1344,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.002803112065812237
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.0092,
+   "missCross": 0,
+   "errConfirm": 0.00725,
+   "flickerPerTrial": 0.04405,
+   "meanAngleBiasDeg": 0.037735318659840186
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.009,
+   "missCross": 0,
+   "errConfirm": 0.00725,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.00938790121930066
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.05975,
+   "missCross": 0,
+   "errConfirm": 0.0564,
+   "flickerPerTrial": 0.16165,
+   "meanAngleBiasDeg": 0.021048972377960627
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.061,
+   "missCross": 0,
+   "errConfirm": 0.0585,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.004914823699630794
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.15095,
+   "missCross": 0,
+   "errConfirm": 0.1494,
+   "flickerPerTrial": 0.26105,
+   "meanAngleBiasDeg": -0.02236627137931778
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.1507,
+   "missCross": 0,
+   "errConfirm": 0.14865,
+   "flickerPerTrial": 0.00005,
+   "meanAngleBiasDeg": -0.04528922859954258
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.0272,
+   "missCross": 0,
+   "errConfirm": 0.0189,
+   "flickerPerTrial": 0.15685,
+   "meanAngleBiasDeg": 0.02318664463983042
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.02575,
+   "missCross": 0,
+   "errConfirm": 0.0177,
+   "flickerPerTrial": 0.00235,
+   "meanAngleBiasDeg": -0.006686410139988443
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.087,
+   "missCross": 0,
+   "errConfirm": 0.0753,
+   "flickerPerTrial": 0.3861,
+   "meanAngleBiasDeg": 0.027851644609700736
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.08635,
+   "missCross": 0,
+   "errConfirm": 0.07615,
+   "flickerPerTrial": 0.00515,
+   "meanAngleBiasDeg": 0.02007229018719006
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.1694,
+   "missCross": 0,
+   "errConfirm": 0.16435,
+   "flickerPerTrial": 0.53985,
+   "meanAngleBiasDeg": -0.002704469013729597
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.1694,
+   "missCross": 0,
+   "errConfirm": 0.16,
+   "flickerPerTrial": 0.00705,
+   "meanAngleBiasDeg": 0.014539274460628738
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.01645,
+   "missCross": 0,
+   "errConfirm": 0.01565,
+   "flickerPerTrial": 0.03005,
+   "meanAngleBiasDeg": 0.006507517736487294
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.0151,
+   "missCross": 0,
+   "errConfirm": 0.01515,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.015273172359873268
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.09875,
+   "missCross": 0,
+   "errConfirm": 0.09855,
+   "flickerPerTrial": 0.08345,
+   "meanAngleBiasDeg": -0.005196386320457917
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.09925,
+   "missCross": 0,
+   "errConfirm": 0.09945,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.013014057557023975
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.21515,
+   "missCross": 0,
+   "errConfirm": 0.21535,
+   "flickerPerTrial": 0.11695,
+   "meanAngleBiasDeg": 0.0033637316289617403
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.21335,
+   "missCross": 0,
+   "errConfirm": 0.21335,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.0035600512345584094
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.02665,
+   "missCross": 0,
+   "errConfirm": 0.0246,
+   "flickerPerTrial": 0.1107,
+   "meanAngleBiasDeg": 0.0023625731459675963
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.0273,
+   "missCross": 0,
+   "errConfirm": 0.0236,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.006025364919440762
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.1168,
+   "missCross": 0,
+   "errConfirm": 0.1151,
+   "flickerPerTrial": 0.2756,
+   "meanAngleBiasDeg": 0.0010530934650748696
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.1156,
+   "missCross": 0,
+   "errConfirm": 0.111,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.03222182771915851
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.2267,
+   "missCross": 0,
+   "errConfirm": 0.2247,
+   "flickerPerTrial": 0.36135,
+   "meanAngleBiasDeg": -0.03936854629191689
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.2255,
+   "missCross": 0,
+   "errConfirm": 0.22335,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.01268215592525663
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "errCross": 0.06655,
+   "missCross": 0,
+   "errConfirm": 0.05035,
+   "flickerPerTrial": 0.3526,
+   "meanAngleBiasDeg": -0.046012797138397704
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "errCross": 0.0653,
+   "missCross": 0,
+   "errConfirm": 0.0498,
+   "flickerPerTrial": 0.00485,
+   "meanAngleBiasDeg": -0.022913397713114587
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "errCross": 0.15075,
+   "missCross": 0,
+   "errConfirm": 0.1419,
+   "flickerPerTrial": 0.62235,
+   "meanAngleBiasDeg": 0.04490398850240033
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "errCross": 0.1539,
+   "missCross": 0,
+   "errConfirm": 0.1402,
+   "flickerPerTrial": 0.009,
+   "meanAngleBiasDeg": 0.003528740460441604
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "errCross": 0.25405,
+   "missCross": 0,
+   "errConfirm": 0.24335,
+   "flickerPerTrial": 0.72415,
+   "meanAngleBiasDeg": -0.05472100271088509
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "errCross": 0.25375,
+   "missCross": 0,
+   "errConfirm": 0.2435,
+   "flickerPerTrial": 0.01135,
+   "meanAngleBiasDeg": -0.001850165339787526
+  }
+ ],
+ "dirFilters": [
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.0008,
+   "missCross": 0,
+   "errConfirm": 0.0009,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.018800211058151838
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.00105,
+   "missCross": 0,
+   "errConfirm": 0.00105,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.0016028763996678392
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.0014,
+   "missCross": 0,
+   "errConfirm": 0.00145,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.032187298635804974
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.00105,
+   "missCross": 0,
+   "errConfirm": 0.00105,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.010278712757291796
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.00205,
+   "missCross": 0,
+   "errConfirm": 0.00195,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.0011951059756834114
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.00175,
+   "missCross": 0,
+   "errConfirm": 0.0016,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.03793867727313704
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.0022,
+   "missCross": 0,
+   "errConfirm": 0.002,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.03207022686334395
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.0017,
+   "missCross": 0,
+   "errConfirm": 0.00175,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.02665122559010294
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.00395,
+   "missCross": 0,
+   "errConfirm": 0.0031,
+   "flickerPerTrial": 0.00035,
+   "meanAngleBiasDeg": -0.00553664923550686
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.00305,
+   "missCross": 0,
+   "errConfirm": 0.003,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.018825592855588106
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.0036,
+   "missCross": 0,
+   "errConfirm": 0.0025,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.016340407622150745
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.0035,
+   "missCross": 0,
+   "errConfirm": 0.00325,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.007237155123599754
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.0127,
+   "missCross": 0,
+   "errConfirm": 0.0128,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.003993156253610404
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.0164,
+   "missCross": 0,
+   "errConfirm": 0.0158,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.01607591501514491
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.019,
+   "missCross": 0,
+   "errConfirm": 0.01385,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.016096821919639008
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.01355,
+   "missCross": 0,
+   "errConfirm": 0.0136,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.005849366058825423
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.02015,
+   "missCross": 0,
+   "errConfirm": 0.01855,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.01765049076053079
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.0176,
+   "missCross": 0,
+   "errConfirm": 0.01705,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.028454137734291438
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.0235,
+   "missCross": 0,
+   "errConfirm": 0.0183,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.006558746353387727
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.01715,
+   "missCross": 0,
+   "errConfirm": 0.0174,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.011711878890223616
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.033,
+   "missCross": 0,
+   "errConfirm": 0.02595,
+   "flickerPerTrial": 0.00205,
+   "meanAngleBiasDeg": 0.06424853926330748
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.026,
+   "missCross": 0,
+   "errConfirm": 0.02495,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.027292586702111068
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.03175,
+   "missCross": 0,
+   "errConfirm": 0.02525,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.02485124253825955
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.026,
+   "missCross": 0,
+   "errConfirm": 0.0258,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.03415716342035735
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.04955,
+   "missCross": 0,
+   "errConfirm": 0.0491,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.0068140339628092435
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.0488,
+   "missCross": 0,
+   "errConfirm": 0.04815,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.01940809804401357
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.05565,
+   "missCross": 0,
+   "errConfirm": 0.0491,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.010190345092845953
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.04985,
+   "missCross": 0,
+   "errConfirm": 0.0496,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.0169817415621997
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.05975,
+   "missCross": 0,
+   "errConfirm": 0.0581,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.005788173833511287
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.0578,
+   "missCross": 0,
+   "errConfirm": 0.05775,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.007232152123038684
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.06775,
+   "missCross": 0,
+   "errConfirm": 0.0602,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.008401845112936995
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.0577,
+   "missCross": 0,
+   "errConfirm": 0.05715,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.01128139819149861
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.09005,
+   "missCross": 0,
+   "errConfirm": 0.0782,
+   "flickerPerTrial": 0.00485,
+   "meanAngleBiasDeg": -0.01706221007418536
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.07695,
+   "missCross": 0,
+   "errConfirm": 0.0752,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.029733934865315854
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.082,
+   "missCross": 0,
+   "errConfirm": 0.0699,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.0748695309443047
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.0768,
+   "missCross": 0,
+   "errConfirm": 0.0746,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.012887136396469068
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.09925,
+   "missCross": 0,
+   "errConfirm": 0.09905,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.003915117724665294
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.10315,
+   "missCross": 0,
+   "errConfirm": 0.10215,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.008029182624436252
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.1134,
+   "missCross": 0,
+   "errConfirm": 0.0985,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.0051539832362553824
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.0997,
+   "missCross": 0,
+   "errConfirm": 0.0991,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.004272432065203433
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.11805,
+   "missCross": 0,
+   "errConfirm": 0.11145,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.013569378262030607
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.12085,
+   "missCross": 0,
+   "errConfirm": 0.11835,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.042771268199851234
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.12835,
+   "missCross": 0,
+   "errConfirm": 0.1144,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.04357593759105941
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.1114,
+   "missCross": 0,
+   "errConfirm": 0.1114,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.0032331880717231675
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "none",
+   "errCross": 0.1562,
+   "missCross": 0,
+   "errConfirm": 0.14105,
+   "flickerPerTrial": 0.0086,
+   "meanAngleBiasDeg": 0.06975772604372482
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "appAxis",
+   "errCross": 0.14365,
+   "missCross": 0,
+   "errConfirm": 0.1413,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.03198301383336853
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezAxis",
+   "errCross": 0.15705,
+   "missCross": 0,
+   "errConfirm": 0.1388,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": 0.010309744398169996
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "filter": "casiezVector",
+   "errCross": 0.13995,
+   "missCross": 0,
+   "errConfirm": 0.13625,
+   "flickerPerTrial": 0,
+   "meanAngleBiasDeg": -0.04237410580974405
+  }
+ ],
+ "point": [
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.00105,
+   "miss": 0.0017,
+   "meanDwellSec": 0.5002487562189055,
+   "resetsPerTrial": 0.0259
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.001,
+   "miss": 0.001,
+   "meanDwellSec": 0.5002352352352353,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5000083333333333,
+   "resetsPerTrial": 0.0001
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.0021,
+   "miss": 0.0037,
+   "meanDwellSec": 0.5017180233530731,
+   "resetsPerTrial": 0.08615
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.0018,
+   "miss": 0.0009,
+   "meanDwellSec": 0.5005638407900443,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.00005,
+   "miss": 0.0007,
+   "meanDwellSec": 0.5004086193668901,
+   "resetsPerTrial": 0.02665
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.0002,
+   "miss": 0,
+   "meanDwellSec": 0.5001216666666666,
+   "resetsPerTrial": 0.00015
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.00215,
+   "miss": 0.00865,
+   "meanDwellSec": 0.506252416738118,
+   "resetsPerTrial": 0.24495
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.004,
+   "miss": 0.00115,
+   "meanDwellSec": 0.5009093791193207,
+   "resetsPerTrial": 0.00245
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.0002,
+   "miss": 0.00015,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0.0055
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.01065,
+   "miss": 0.00375,
+   "meanDwellSec": 0.5013617733166039,
+   "resetsPerTrial": 0.10385
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.0138,
+   "miss": 0.0004,
+   "meanDwellSec": 0.5001734026944111,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.00085,
+   "miss": 0.00065,
+   "meanDwellSec": 0.50084388185654,
+   "resetsPerTrial": 0.0308
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.0008,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.012,
+   "miss": 0.00865,
+   "meanDwellSec": 0.5074796993998086,
+   "resetsPerTrial": 0.34225
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.01715,
+   "miss": 0.00105,
+   "meanDwellSec": 0.500218562824299,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.00005,
+   "miss": 0.0002,
+   "meanDwellSec": 0.5005101020204041,
+   "resetsPerTrial": 0.0128
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.0003,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.00195,
+   "miss": 0.0055,
+   "meanDwellSec": 0.5056644880174295,
+   "resetsPerTrial": 0.25285
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.005,
+   "miss": 0.00005,
+   "meanDwellSec": 0.5002916812507293,
+   "resetsPerTrial": 0.00135
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.01815,
+   "miss": 0.0269,
+   "meanDwellSec": 0.5220069879765699,
+   "resetsPerTrial": 1.0799
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.02495,
+   "miss": 0.00115,
+   "meanDwellSec": 0.5020590345564065,
+   "resetsPerTrial": 0.00655
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.0028,
+   "miss": 0.0009,
+   "meanDwellSec": 0.5005988723184199,
+   "resetsPerTrial": 0.0428
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.0029,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.03995,
+   "miss": 0.0074,
+   "meanDwellSec": 0.5055342870575591,
+   "resetsPerTrial": 0.30225
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.0436,
+   "miss": 0.0008,
+   "meanDwellSec": 0.5000633840405658,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.00005,
+   "miss": 0.00015,
+   "meanDwellSec": 0.5002250337550632,
+   "resetsPerTrial": 0.00935
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.0001,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.0054,
+   "miss": 0.00455,
+   "meanDwellSec": 0.5049257454752457,
+   "resetsPerTrial": 0.22125
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.00895,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.0439,
+   "miss": 0.02175,
+   "meanDwellSec": 0.5171445608654917,
+   "resetsPerTrial": 0.9116
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.05875,
+   "miss": 0.0008,
+   "meanDwellSec": 0.500528756338404,
+   "resetsPerTrial": 0.0001
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.00055,
+   "miss": 0.0037,
+   "meanDwellSec": 0.5050436615477267,
+   "resetsPerTrial": 0.1835
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.0022,
+   "miss": 0,
+   "meanDwellSec": 0.50015,
+   "resetsPerTrial": 0.00075
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.01125,
+   "miss": 0.0199,
+   "meanDwellSec": 0.5220164609053499,
+   "resetsPerTrial": 0.9529
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.02075,
+   "miss": 0,
+   "meanDwellSec": 0.5010316666666668,
+   "resetsPerTrial": 0.0049
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.05435,
+   "miss": 0.05355,
+   "meanDwellSec": 0.5484653177663903,
+   "resetsPerTrial": 2.29155
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.07415,
+   "miss": 0.0014,
+   "meanDwellSec": 0.5030943320648917,
+   "resetsPerTrial": 0.01195
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.01335,
+   "miss": 0.0032,
+   "meanDwellSec": 0.5031400481540931,
+   "resetsPerTrial": 0.15245
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.0134,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.0883,
+   "miss": 0.0114,
+   "meanDwellSec": 0.5093937554791289,
+   "resetsPerTrial": 0.5011
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.0853,
+   "miss": 0.0009,
+   "meanDwellSec": 0.500056717712608,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.00055,
+   "miss": 0.00075,
+   "meanDwellSec": 0.5015161371028269,
+   "resetsPerTrial": 0.04245
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.0011,
+   "miss": 0,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.0197,
+   "miss": 0.01535,
+   "meanDwellSec": 0.5134954890908778,
+   "resetsPerTrial": 0.71945
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.0258,
+   "miss": 0.00005,
+   "meanDwellSec": 0.5,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.08705,
+   "miss": 0.0357,
+   "meanDwellSec": 0.5307027550209138,
+   "resetsPerTrial": 1.5746
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.1098,
+   "miss": 0.00095,
+   "meanDwellSec": 0.5005171579667351,
+   "resetsPerTrial": 0
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.00445,
+   "miss": 0.01415,
+   "meanDwellSec": 0.5180182921675036,
+   "resetsPerTrial": 0.70785
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.0113,
+   "miss": 0,
+   "meanDwellSec": 0.5005833333333333,
+   "resetsPerTrial": 0.0031
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.02885,
+   "miss": 0.04645,
+   "meanDwellSec": 0.5458741894324712,
+   "resetsPerTrial": 2.17845
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.0532,
+   "miss": 0.00005,
+   "meanDwellSec": 0.501966765004917,
+   "resetsPerTrial": 0.0096
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.09995,
+   "miss": 0.08435,
+   "meanDwellSec": 0.5785052512786915,
+   "resetsPerTrial": 3.7152
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.13155,
+   "miss": 0.0009,
+   "meanDwellSec": 0.5037900777366304,
+   "resetsPerTrial": 0.01625
+  }
+ ],
+ "roll": [
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.00265,
+   "flickerPerTrial": 0.00755,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.00315,
+   "flickerPerTrial": 0,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.0468,
+   "flickerPerTrial": 0.07565,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.04495,
+   "flickerPerTrial": 0,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.18,
+   "flickerPerTrial": 0.15135,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.18295,
+   "flickerPerTrial": 0,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.0196,
+   "flickerPerTrial": 0.13585,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.0203,
+   "flickerPerTrial": 0,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.07985,
+   "flickerPerTrial": 0.31185,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.078,
+   "flickerPerTrial": 0,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.2034,
+   "flickerPerTrial": 0.437,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.2053,
+   "flickerPerTrial": 0,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.07945,
+   "flickerPerTrial": 0.61135,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.07215,
+   "flickerPerTrial": 0.0102,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.13935,
+   "flickerPerTrial": 0.76465,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.13605,
+   "flickerPerTrial": 0.0124,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.2423,
+   "flickerPerTrial": 0.90505,
+   "degPerItem": 20
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.24145,
+   "flickerPerTrial": 0.0146,
+   "degPerItem": 20
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.0228,
+   "flickerPerTrial": 0.06295,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.02445,
+   "flickerPerTrial": 0,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.136,
+   "flickerPerTrial": 0.18925,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.1351,
+   "flickerPerTrial": 0,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.31645,
+   "flickerPerTrial": 0.22115,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.3094,
+   "flickerPerTrial": 0,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.0825,
+   "flickerPerTrial": 0.4087,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.07765,
+   "flickerPerTrial": 0,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.1811,
+   "flickerPerTrial": 0.5989,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.17875,
+   "flickerPerTrial": 0.00005,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.3387,
+   "flickerPerTrial": 0.6579,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.33585,
+   "flickerPerTrial": 0,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.1822,
+   "flickerPerTrial": 1.1667,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.17315,
+   "flickerPerTrial": 0.01735,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.26185,
+   "flickerPerTrial": 1.2823,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.25085,
+   "flickerPerTrial": 0.0204,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.3711,
+   "flickerPerTrial": 1.28055,
+   "degPerItem": 15
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.37115,
+   "flickerPerTrial": 0.0194,
+   "degPerItem": 15
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.0663,
+   "flickerPerTrial": 0.1712,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.06475,
+   "flickerPerTrial": 0,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.22725,
+   "flickerPerTrial": 0.2618,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.22595,
+   "flickerPerTrial": 0,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.4105,
+   "flickerPerTrial": 0.2774,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.40925,
+   "flickerPerTrial": 0,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.15895,
+   "flickerPerTrial": 0.7198,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.1548,
+   "flickerPerTrial": 0.00005,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.2817,
+   "flickerPerTrial": 0.82735,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.29205,
+   "flickerPerTrial": 0,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.43525,
+   "flickerPerTrial": 0.82055,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.4379,
+   "flickerPerTrial": 0,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.2893,
+   "flickerPerTrial": 1.6853,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.2737,
+   "flickerPerTrial": 0.0249,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.36785,
+   "flickerPerTrial": 1.6638,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.3617,
+   "flickerPerTrial": 0.02515,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.4747,
+   "flickerPerTrial": 1.6241,
+   "degPerItem": 12
+  },
+  {
+   "N": 10,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.4741,
+   "flickerPerTrial": 0.02555,
+   "degPerItem": 12
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.1269,
+   "flickerPerTrial": 0.27365,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.1259,
+   "flickerPerTrial": 0,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.318,
+   "flickerPerTrial": 0.3407,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.3108,
+   "flickerPerTrial": 0,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.4972,
+   "flickerPerTrial": 0.33695,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.49935,
+   "flickerPerTrial": 0,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.23755,
+   "flickerPerTrial": 0.9747,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.2381,
+   "flickerPerTrial": 0.0001,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.368,
+   "flickerPerTrial": 1.00695,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.37255,
+   "flickerPerTrial": 0,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.5133,
+   "flickerPerTrial": 1.00115,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.51475,
+   "flickerPerTrial": 0,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "err": 0.37855,
+   "flickerPerTrial": 2.033,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 5,
+   "err": 0.36415,
+   "flickerPerTrial": 0.0289,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "err": 0.4496,
+   "flickerPerTrial": 1.9991,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 5,
+   "err": 0.4369,
+   "flickerPerTrial": 0.0287,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "err": 0.5454,
+   "flickerPerTrial": 1.9882,
+   "degPerItem": 10
+  },
+  {
+   "N": 12,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 5,
+   "err": 0.5412,
+   "flickerPerTrial": 0.02875,
+   "degPerItem": 10
+  }
+ ],
+ "rollDeviation": [
+  {
+   "N": 4,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.0752,
+   "flickerPerTrial": 0.17405,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.07035,
+   "flickerPerTrial": 0,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.20575,
+   "flickerPerTrial": 0.22455,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.2111,
+   "flickerPerTrial": 0,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.3659,
+   "flickerPerTrial": 0.22765,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.36705,
+   "flickerPerTrial": 0,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.1491,
+   "flickerPerTrial": 0.67195,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.14985,
+   "flickerPerTrial": 0.02325,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.25675,
+   "flickerPerTrial": 0.73035,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.25695,
+   "flickerPerTrial": 0.02645,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.38635,
+   "flickerPerTrial": 0.69545,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.38855,
+   "flickerPerTrial": 0.02345,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.26005,
+   "flickerPerTrial": 1.44865,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.24485,
+   "flickerPerTrial": 0.3009,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.3249,
+   "flickerPerTrial": 1.4374,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.31545,
+   "flickerPerTrial": 0.29585,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.41415,
+   "flickerPerTrial": 1.37595,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 4,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.4121,
+   "flickerPerTrial": 0.2783,
+   "degPerItem": 11.25
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.22485,
+   "flickerPerTrial": 0.4315,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.22575,
+   "flickerPerTrial": 0,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.4008,
+   "flickerPerTrial": 0.4223,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.39225,
+   "flickerPerTrial": 0,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.532,
+   "flickerPerTrial": 0.3624,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.5361,
+   "flickerPerTrial": 0,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.3292,
+   "flickerPerTrial": 1.2124,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.32785,
+   "flickerPerTrial": 0.0428,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.44125,
+   "flickerPerTrial": 1.2104,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.4334,
+   "flickerPerTrial": 0.043,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.54825,
+   "flickerPerTrial": 1.13,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.55215,
+   "flickerPerTrial": 0.0388,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.4427,
+   "flickerPerTrial": 2.3841,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.4225,
+   "flickerPerTrial": 0.4862,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.4988,
+   "flickerPerTrial": 2.3135,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.49375,
+   "flickerPerTrial": 0.473,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.58125,
+   "flickerPerTrial": 2.225,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 6,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.57265,
+   "flickerPerTrial": 0.4424,
+   "degPerItem": 7.5
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.3575,
+   "flickerPerTrial": 0.56785,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.3504,
+   "flickerPerTrial": 0,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.51295,
+   "flickerPerTrial": 0.5622,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.51255,
+   "flickerPerTrial": 0,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.6341,
+   "flickerPerTrial": 0.51505,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "E1",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.6351,
+   "flickerPerTrial": 0,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.473,
+   "flickerPerTrial": 1.69415,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.4586,
+   "flickerPerTrial": 0.0576,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.55645,
+   "flickerPerTrial": 1.6416,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.55325,
+   "flickerPerTrial": 0.06155,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.6534,
+   "flickerPerTrial": 1.5762,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "webcam",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.64795,
+   "flickerPerTrial": 0.0554,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.5619,
+   "flickerPerTrial": 3.25225,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "low",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.55175,
+   "flickerPerTrial": 0.6671,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.6097,
+   "flickerPerTrial": 3.1413,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "mid",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.60465,
+   "flickerPerTrial": 0.6498,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 0,
+   "phiDeg": 22.5,
+   "err": 0.67805,
+   "flickerPerTrial": 3.00905,
+   "degPerItem": 5.625
+  },
+  {
+   "N": 8,
+   "track": "poor",
+   "human": "high",
+   "hystDeg": 2,
+   "phiDeg": 22.5,
+   "err": 0.6703,
+   "flickerPerTrial": 0.62595,
+   "degPerItem": 5.625
+  }
+ ],
+ "axisBias": [
+  {
+   "filter": "appAxis",
+   "worstBiasDeg": 1.26,
+   "atDeg": 67.5
+  },
+  {
+   "filter": "casiezAxis",
+   "worstBiasDeg": 3.19,
+   "atDeg": 75
+  },
+  {
+   "filter": "casiezVector",
+   "worstBiasDeg": 0,
+   "atDeg": 30
+  }
+ ],
+ "ms": 120122
+}

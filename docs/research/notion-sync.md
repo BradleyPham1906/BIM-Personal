@@ -314,3 +314,8 @@ Search Notion before creating anything, so nothing is made twice.
 - Documentation DB: **Research: the user's own hand, calibrated and fitted (V362)**, `docs/research/research-hand-calibration.md`, page `436cbfcc3a3881579677fddec71d2bab`.
 - Internal Task DB: **V363 Field reports with a live model**, page `436cbfcc3a388141b26ad943b0e0f0e6` (In Progress; the owner's D1 to D11 all as recommended, 2026-12-24; built the same day; PR #254 open).
 - Documentation DB: **Research: field reports with a live model (V363)**, `docs/research/research-field-report.md`, page `440cbfcc3a388128afa7ed32449a4faf`.
+
+## Added 2026-12-25 (V370)
+
+- Internal Task DB: **V370 The tool ring: the app's tools around the hand**, page `440cbfcc3a38816197bcf8bcd757391a` (In Progress; created 2026-12-24 as V368, renamed V370 when main's V368 and V369 merged; research written 2026-12-24 and 25, the owner's D1 to D9 asked 2026-12-25; carried on PR #254).
+- Documentation DB: **Research: the tool ring, the app's tools around the hand (V370)**, `docs/research/research-tool-ring.md`, page `441cbfcc3a3881c1b949d77b456e95f7`.
