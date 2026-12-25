@@ -98,3 +98,4 @@ function bimZdOverlays(rows){
   });
   return main.concat(other);
 }
+export { bimLfDepth, bimLfFront, bimLfOpen, bimZdHomes, bimZdLimits, bimZdOverlays };

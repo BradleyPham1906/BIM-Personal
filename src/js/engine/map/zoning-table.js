@@ -64,3 +64,4 @@ var BIM_ZD_SAY={
   beside60:'Beside homes or a park: 60 ft high at most, and yards on that side.',
   park:'A park or open space: its own rules.'
 };
+export { BIM_ZD_PHL, BIM_ZD_SAY };

@@ -16,7 +16,7 @@ const base = 'http://127.0.0.1:' + srv.address().port;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 let pass = 0, fail = 0;
 const ck = (ok, msg) => { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 'FAIL ') + msg); };
-const page = await browser.newPage({ viewport: part === 'phone' ? { width: 390, height: 844 } : { width: 1600, height: 900 } });
+const page = await browser.newPage({ locale: 'en-GB', viewport: part === 'phone' ? { width: 390, height: 844 } : { width: 1600, height: 900 } });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
 await page.goto(base + '/canvas_v10.html');
 await page.waitForFunction(() => window.__acad3dV368 && window.__a3dPath, null, { timeout: 60000 });

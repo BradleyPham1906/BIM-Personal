@@ -1,3 +1,24 @@
+import { A3D } from '../core/state.js';
+import { camVecs } from '../core/mesh-primitives.js';
+import { bimPointInPoly } from '../bim/rooms.js';
+import { bimEsc } from '../layers/layer-manager.js';
+import { BIM_ZD_SAY } from './zoning-table.js';
+import { bimStd } from '../standards/registry.js';
+import { bimZn, bimZnEdit, bimZnLegs, bimZnProperty } from '../site-analysis/zoning-envelope.js';
+import { bimMbSeed } from '../site-tools/mass-building.js';
+import { toScreen } from '../io/import-entry.js';
+import { bimMapHost, bimMapOrigin, bimModelToGeo } from './map-tiles.js';
+import { bimCtxErr } from './surroundings-3d.js';
+import {
+  bimLfDepth, bimLfFront, bimLfOpen, bimZdHomes, bimZdLimits, bimZdOverlays
+} from './zoning-districts.js';
+import { A3D_SLT, BIM_SL_HALF, bimSltAsk, bimSltDraw, bimSltLimits, bimSltOuter } from './site-lots-run.js';
+import { paint } from './terrain-3d.js';
+import { bimPointSegDist } from '../render/viewcube.js';
+import { bimFmtLen } from '../gizmo/gizmo-handles.js';
+import { bimShadowGround } from '../site/shadows.js';
+import { cvH, cvW } from '../ui/canvas-size.js';
+
 /* __acad3dV375: apply recorded limits to a selected parcel.
    Overlays are advisory and never alter the base figures. */
 
@@ -119,3 +140,7 @@ function bimSltPressSide(sx,sy){
   });
   return hit>=0&&A3D_SLT.lim.run.indexOf(hit)<0&&bimSltFront(hit);
 }
+export {
+  bimSltDrawFront, bimSltFace, bimSltFrontHtml, bimSltNear, bimSltOver, bimSltOverHtml, bimSltPressSide,
+  bimSltRules, bimSltSayHtml
+};

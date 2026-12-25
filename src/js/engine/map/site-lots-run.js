@@ -20,6 +20,10 @@ import { bimGeoToModel, bimMapHost, bimMapOrigin, bimModelToGeo } from './map-ti
 import { bimCtxErr } from './surroundings-3d.js';
 import { bimDataParse } from './data-layers.js';
 import { bimSlFor, bimSlKeep, bimSlLimits, bimSlPick } from './site-lots.js';
+import {
+  bimSltDrawFront, bimSltFace, bimSltFrontHtml, bimSltNear, bimSltOver, bimSltOverHtml, bimSltPressSide,
+  bimSltRules, bimSltSayHtml
+} from './site-lots-rules.js';
 import { bimSiteSetup, bimStuCardHtml } from './site-setup.js';
 import { paint } from './terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
@@ -340,4 +344,7 @@ function bimSltFrom(q){
       [{k:'yes',label:'Find another lot',pri:true},{k:'cancel',label:'Cancel'}],function(k){res(go(k==='yes'));});
   });
 }
-export { A3D_SLT, bimSltAct, bimSltFrom, bimSltPress, bimSltSelect, drawSiteLots };
+export {
+  A3D_SLT, BIM_SL_HALF, bimSltAct, bimSltAsk, bimSltDraw, bimSltFrom, bimSltLimits, bimSltOuter, bimSltPress,
+  bimSltSelect, drawSiteLots
+};

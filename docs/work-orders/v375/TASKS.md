@@ -119,7 +119,7 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
 - `bimSltFront(i)`: the limits for that front (`bimSltLimits(own.lot, i)`), and in one `bimZnEdit`: `bimSltFace`, and each of `far`, `maxH`, `maxStoreys`, `cover`, `homes`, `front`, `side`, `rear` that still is what the last limits filled in (a yard of null was filled in as 0) takes the new value. Then `A3D_SLT.lim`, the card and the plan again. True; without a lot in use, false.
 - **Distinguishing case:** coverage typed by hand after the lot was used stays when the front changes; the rear yard follows.
 
-## [ ] A-9 [ChatGPT] Close part A
+## [x] A-9 [ChatGPT] Close part A
 
 - `git apply docs/work-orders/v375/files/old-checks-a.patch`: the older browser checks of the lot and the path say "limits missing" where they are now known, and are set to metres. Copy `docs/work-orders/v375/tests/bim_phase375_lot_to_money_check.mjs` to `tests/e2e/`.
 - `npm run modules`, the build, `npm run -s check && npm test` (1266 pass), and, where a browser is there, `node tests/e2e/bim_phase375_lot_to_money_check.mjs lot`, `node tests/e2e/bim_phase370_site_check.mjs desktop` and `phone`, `node tests/e2e/bim_phase368_path_check.mjs desktop`.

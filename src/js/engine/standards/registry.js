@@ -4,6 +4,7 @@ import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimCanon, bimHash, bimHex8 } from '../history/element-history.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimAnalyzeRefresh } from '../analysis/analyze-tab.js';
+import { BIM_ZD_PHL } from '../map/zoning-table.js';
 import { BIM_SA_CLS, bimSaAuto, bimSaPair, bimSaToday } from '../site-analysis/workspace.js';
 import { bimSaRefresh, refreshProps } from '../site-analysis/panel.js';
 import { bimCakeLiftObj } from '../map/layer-cake.js';
