@@ -75,6 +75,8 @@ Reading the guide as text put RM-3's side yard under RM-4. The page itself says 
 
 ## 5. Decisions for the owner
 
+Answered 2026-12-25: "Build the work orders so chat gpt can build it all", so **D8: ChatGPT builds it**, from `docs/work-orders/v375/`. D1 to D7 were not answered one by one; the orders take them as recommended.
+
 - **D1 In three parts, each merged on its own:** A the lot's rules, B the first mass, C the money. *Recommended.*
 - **D2 Philadelphia's limits come from the City's February 2026 guide,** filled in when a lot is used, with that date shown. Overlays are named and linked, not applied. *Recommended.*
 - **D3 Philadelphia only, for now.** New York keeps the ratios its service gives. Another city is a table to add, not code. *Recommended.*
@@ -83,6 +85,14 @@ Reading the guide as text put RM-3's side yard under RM-4. The page itself says 
 - **D6 No prices come with the app.** You type yours; this browser offers them again in the next project, with their date. *Recommended.*
 - **D7 The yield stands on the path** with the other numbers, opens a card of eight entries, and is compared between options. The full Pro forma stays. *Recommended.*
 - **D8 Claude builds it all,** as V370 to V374. *Recommended.*
+
+## 5b. Found while proving the orders (2026-12-25)
+
+The orders were proven against a throwaway build, not kept, with the eight lots of e02 recorded from the City's services (`tests/fixtures/data/v375-philadelphia.json.gz`).
+
+- **The front of a lot is often several short sides.** RM-1's lot has its street edge recorded as 1.2, 2.6 and 2.1 m on one side and 2.2 and 1.9 m on the other, so the rule of e04, which left out sides under 3 m, took a wall of 8.6 m for the front, and with it the wrong depth, yard and coverage. Sides that run on are now joined before they are measured (SPEC, WO-04). e04's 37 and 96 of 120 were counted side by side and were not counted again.
+- **The rest of the guide's tables, pages 6 to 44, looked at by eye.** CMX-4, CMX-5 and RMX-3: 90 % with homes and five storeys *or fewer*. RMX-3's drawing shows front and rear yards of 25 ft that its table does not list. RSA-5 on a lot to 45 ft deep: 7 ft at the rear in the table's note, 5 ft low down and 9 above in the drawing. The app takes the table and says so on the card.
+- **With the rules in, the first mass on the eight lots:** 3, 3, 3, 5, 8, 7, 6 and 5 storeys (RSA-5, RM-1, CMX-2, CMX-2.5, CMX-3, RM-4, CMX-4, ICMX), each at least 95 % of what is allowed after whole storeys, none over a limit.
 
 ## 6. Limits of this
 
