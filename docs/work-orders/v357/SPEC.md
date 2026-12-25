@@ -20,7 +20,7 @@ Layout view: an L-shaped, courtyard or existing-building outline (with its colum
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/bim/layout-grow.js` | new, after `js/engine/bim/layout-redim.js` in `src/index.html` (header done) | 9 pure functions and the constants BIM_GROW_FREE, BIM_GROW_CORE, BIM_GROW_COL and BIM_GROW_OUT (part 5) | Cline, WO-01 to WO-09 |
-| `docs/work-orders/v357/v357.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v357.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | wiring, the interface, saving and undo | Claude, C-10, C-11 |
 
 ## 4. Units

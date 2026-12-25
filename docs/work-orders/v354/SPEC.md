@@ -18,7 +18,7 @@ The Programme panel: the adjacency matrix shown as REL letters with the method's
 | File | New or changed | What it holds | Built by |
 |---|---|---|---|
 | `src/js/engine/bim/adjacency-score.js` | new, after `js/engine/bim/program-layout.js` in `src/index.html` (header done) | 12 pure functions and the table BIM_REL_SCALES (part 5) | Cline, WO-01 to WO-12 |
-| `docs/work-orders/v354/v354.test.mjs` | new | their tests | Claude (done) |
+| `tests/unit/v354.test.mjs` | new | their tests | Claude (done) |
 | the app's own files | changed | wiring, the interface, saving and undo | Claude, C-13, C-14 |
 
 ## 4. Units
