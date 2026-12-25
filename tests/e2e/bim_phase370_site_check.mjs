@@ -53,7 +53,7 @@ const answer = (k) => page.click('#a3d-filedlg [data-a3dfd="' + k + '"]');
 const state = () => page.evaluate(() => { const o = window.__a3dBimSel.objs(); return { massing: o.filter((x) => x.massing).length, made: o.filter((x) => x.made).length, bld: window.__a3dBuilding.state().bytes > 0 }; });
 if (part === 'faults') {
   // a primitive's lengths
-  await press('mass', 'Draw a mass'); await until(() => document.querySelector('.a3d-dlg'));
+  await press('mass', 'Another shape'); await until(() => document.querySelector('.a3d-dlg'));
   const dlg = await page.evaluate(() => [document.querySelector('.a3d-dlg').innerText.replace(/\s+/g, ' '), [...document.querySelectorAll('.a3d-dlg input')].map((i) => i.value)]); await shot('box');
   await page.fill('.a3d-dlg [data-a3dp="Length"]', '20'); await page.click('.a3d-dlg [data-a3dlg="ok"]'); await page.waitForTimeout(500);
   const box = await page.evaluate(() => { const o = window.__a3dBimSel.objs().find((x) => x.t === 'box'); return o && window.__a3dUsageMeasure(o.id); });
@@ -68,24 +68,24 @@ if (part === 'faults') {
   await page.evaluate((lot) => window.__a3dTestSetObjs([lot]), lot); await page.keyboard.press('Escape');
   // generated, made, generated again
   await gen(); const n = await genDone(), f0 = await facts();
-  ck(n > 0 && f0.gba === 9000, 'Generate massing fills 9000 m2 (' + J([n, f0]) + ')');
-  await gen(); await genDone(); ck((await facts()).gba === 9000 && !(await page.$('#a3d-filedlg')), 'again with nothing changed: no question, 9000 m2');
+  ck(n > 0 && f0.gfa === 9000, 'Generate massing fills 9000 m2 of GFA (V371) (' + J([n, f0]) + ')');
+  await gen(); await genDone(); ck((await facts()).gfa === 9000 && !(await page.$('#a3d-filedlg')), 'again with nothing changed: no question, 9000 m2');
   await press('building', 'Make building'); await until(() => window.__a3dBuilding.state().bytes > 0 && window.__a3dBimSel.objs().some((o) => o.made), null, 60000);
-  const f1 = await facts(), s1 = await state(); ck(f1.gba === 9000 && s1.made === n, 'made into a building: 9000 m2 (' + J([f1, s1]) + ')');
+  const f1 = await facts(), s1 = await state(); ck(f1.gfa === 9000 && s1.made === n, 'made into a building: 9000 m2 (' + J([f1, s1]) + ')');
   await page.evaluate(() => window.__a3dZnSet('far', 2)); await gen(); const n2 = await genDone(), f2 = await facts(), s2 = await state(); await shot('again');
-  ck(f2.gba === 6000 && s2.massing === n2 && s2.made === n2, 'generated again at FAR 2: one building of 6000 m2, not two (' + J([n2, f2, s2]) + ')');
+  ck(f2.gfa === 6000 && s2.massing === n2 && s2.made === n2, 'generated again at FAR 2: one building of 6000 m2, not two (' + J([n2, f2, s2]) + ')');
   await page.evaluate(() => window.__a3dRunCmd('undo')); await page.waitForTimeout(800); const f3 = await facts(), s3 = await state();
-  ck(f3.gba === 9000 && s3.made === n && s3.massing === n, 'one Undo brings the last building and storeys back (' + J([f3, s3]) + ')');
+  ck(f3.gfa === 9000 && s3.made === n && s3.massing === n, 'one Undo brings the last building and storeys back (' + J([f3, s3]) + ')');
   // a building drawn on: a stand-in for a change made in BIM
   await page.evaluate(async () => { const t = window.__a3dBuildingText(); await window.__a3dBuilding.commit(t.replace('END-ISO-10303-21;', '/* changed */\nEND-ISO-10303-21;'), 'Building'); });
   await gen(); const d = await ask(); await answer('cancel'); await genDone(); const s4 = await state();
-  ck(/The building has work of its own/.test(d) && s4.made === n && (await facts()).gba === 9000, 'a building drawn on is asked about, and Cancel leaves all as it was (' + J(s4) + ')');
+  ck(/The building has work of its own/.test(d) && s4.made === n && (await facts()).gfa === 9000, 'a building drawn on is asked about, and Cancel leaves all as it was (' + J(s4) + ')');
   // a storey changed
   await page.evaluate((lot) => { window.__a3dTestSetObjs([lot]); window.__a3dZnSet('far', 3); }, lot);
   await gen(); let a = await ask(); ck(/There is a building already/.test(a), 'beside a building not made from generated storeys: asked first (' + a.replace(/\s+/g, ' ') + ')'); await answer('yes'); await genDone();
   await page.evaluate(() => { const o = window.__a3dBimSel.objs().filter((x) => x.massing)[0]; o.usage = 'use-ret'; o.name = 'Shops'; });
   const f4 = await facts(); await gen(); a = await ask(); await shot('ask'); await answer('cancel'); await genDone();
-  ck(/One of the generated storeys has been changed/.test(a) && (await page.evaluate(() => window.__a3dBimSel.objs().some((o) => o.name === 'Shops'))), 'a changed storey is asked about, and Cancel keeps it (' + a.replace(/\s+/g, ' ') + ')');
+  ck(/One of the generated masses has been changed/.test(a) && (await page.evaluate(() => window.__a3dBimSel.objs().some((o) => o.name === 'Shops'))), 'a changed storey is asked about, and Cancel keeps it (' + a.replace(/\s+/g, ' ') + ')');
   await gen(); await ask(); await answer('yes'); await genDone();
   ck(!(await page.evaluate(() => window.__a3dBimSel.objs().some((o) => o.name === 'Shops'))), 'Replace it replaces it');
 }

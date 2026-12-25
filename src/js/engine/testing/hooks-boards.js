@@ -78,6 +78,7 @@ import {
 } from '../bim/facade-generator.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { A3D_REV, bimProjectRecord, setA3D_REV } from '../core/objects-save.js';
+import { bimUsageById } from '../bim/usages-live-areas.js';
 import {
   A3D_FLD, bimFldAddStep, bimFldClose, bimFldData, bimFldDone, bimFldHeading, bimFldKnown, bimFldMark,
   bimFldOpen, bimFldPhoto, bimFldSet, bimFldSight, bimFldToEN, bimFldWhere
@@ -268,7 +269,7 @@ import {
     gen:function(){return bimMassGenerate();},
     panel:function(){return /data-saact="znmass"/.test(bimZnSaHtml());},
     act:function(){return bimSaAct('znmass');},
-    list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
+    list:function(){return A3D.objs.filter(function(o){return o.massing;}).map(function(o){return {name:o.name,storey:o.massing.storey,storeys:o.massing.storeys,ftf:o.massing.ftf,gfa:o.massing.area*(o.usage?bimUsageById(o.usage).gfa:1),area:o.massing.area,usage:o.massing.usage,y:o.mesh.v[0][1]};});},
     calc:function(){var C=bimZnCalc();return C.ok?{achievable:C.achievable,plates:C.plates.slice(),governs:C.governs,top:C.hTop}:{error:C.error};}
   };
   /* __acad3dV219: the GPU check, for the suites */

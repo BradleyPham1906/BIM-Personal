@@ -57,6 +57,7 @@ import { bimStdOverride } from '../standards/registry.js';
 import { bimAnimPlay, bimAnimStop } from '../site-analysis/motion.js';
 import { bimDgPropChange, bimDgPropClick } from '../site-analysis/land-use.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import { bimMnWire } from '../site-tools/mass-numbers-run.js';
 import { bimJointPropField, bimJointRemove } from '../assembly/joints.js';
 import { bimRouteFile } from '../io/file-route.js';
 import { bimSkSet } from '../render/surface-kinds.js';
@@ -1088,6 +1089,7 @@ import { size } from './canvas-size.js';
     window.addEventListener('touchcancel',onTouchEnd,{passive:false});
     window.addEventListener('keydown',onKey,true);
     window.addEventListener('resize',function(){if(A3D.on)size();});
+    bimMnWire();   /* __acad3dV371 */
     setTimeout(bimPbStart,0);   /* __acad3dV370: the path keeps up on a phone too, where no ribbon starts it */
   }
   function bimSyncGlCanvasSize(){

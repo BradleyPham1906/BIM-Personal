@@ -10,6 +10,7 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimAnalyzeDesign, bimDesignRec } from '../analysis/design-study.js';
 import { bimZnProperty } from '../site-analysis/zoning-envelope.js';
+import { bimMnCardHtml, bimMnNew } from '../site-tools/mass-numbers-run.js';
 import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimBldValid } from '../bim/bim-model.js';
 import { bimSltFrom } from '../map/site-lots-run.js';
@@ -105,7 +106,9 @@ function bimPbStepHtml(s,F){
   if(s.id==='site'&&!F.p.lot)g=null;
   if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i><b>'+s.name+'</b><span>'+bimEsc(s.say===b?'Not started':s.say)+'</span></div>'+
+    (s.id==='mass'?bimMnCardHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
+    (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
     (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+'</div>';
 }
 /* V370: the Site step: an address first, then the ways there were */
@@ -150,7 +153,7 @@ function bimPbDraw(){
   b.style.top=row.offsetTop+'px';b.style.height=row.offsetHeight+'px';
   if(h!==P.last){
     b.innerHTML=h;P.last=h;
-    if(P.open&&P.more!=='name'&&!document.querySelector('#a3d-pacard input:focus'))bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
+    if(P.open&&P.more!=='name'&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
   }
   return true;
 }
@@ -214,7 +217,8 @@ function bimPbAct(a){
   if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
   else if(a==='property')openPropertyDlg(null);
-  else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else openDlg('box');}
+  else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimMnNew();}
+  else if(a==='shape')openDlg('box');
   else if(a==='makebuilding'){
     if(/^(replace|ask)$/.test(bimMbNow()))bimMbUpdate();
     else bimMbMake(A3D.objs.filter(function(o){return bimUsageTarget(o)==='mass'&&bimDvMine(o);}).map(function(o){return o.id;}));
@@ -242,4 +246,4 @@ function bimPbStart(){
   P.timer=setInterval(bimPbTick,500);
   bimPbTick();
 }
-export { A3D_PA, bimPbAct, bimPbDraw, bimPbFacts, bimPbMenu, bimPbStart };
+export { A3D_PA, bimPbAct, bimPbDraw, bimPbFacts, bimPbMenu, bimPbOpen, bimPbStart };

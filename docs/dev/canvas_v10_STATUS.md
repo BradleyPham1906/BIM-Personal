@@ -17748,3 +17748,17 @@ Spec `docs/work-orders/v370`; research `docs/research/research-site-mass.md`; D1
 - No full regression was run (Rule 1).
 - An old fault found here and fixed: on a phone the path's chip (V368) never changed by itself, because the timer that redraws it was started
   only by the ribbon. V368's check redrew it by hand and could not see it. It now starts with the interface.
+
+## Phase 371 (V371) - A mass by its numbers (2026-12-25)
+
+Spec `docs/work-orders/v371`; research `docs/research/research-site-mass.md`; D6 to D8 as recommended.
+
+- The 3000 m2 lot, FAR 3, 25 m, 60 %: Draw a mass gives 4 storeys of 1800 m2, 69 homes. Fill stops at 5 by the ratio, at 8 by the height with
+  FAR 6. Generate massing: 2 masses, 6 storeys, 9000 m2 GFA, 95 homes, 18.6 m. It filled 9000 m2 gross before, 8100 of GFA.
+- Homes are counted a mass at a time, so the last, smaller storey's are rounded down on their own: 95, and 96 once it is one building.
+- WO-02 takes a cone cut short, whose points are only at its base and top. D7 refuses it, so `bimMnStraight` asks for a corner over
+  each corner.
+- A building's walls are drawn to the millimetre, so 9000 m2 came back as 9000.1 and showed as over its limit. Over is now by 0.01 %.
+- Storeys generated before V371 stay one floor each until they are generated again (`massing.ftf` is missing on them).
+- Fill reads the ratio, the height and the storeys limit. It does not read setbacks that start higher up: the zoning table shows those.
+- No full regression was run (Rule 1).

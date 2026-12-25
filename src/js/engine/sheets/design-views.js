@@ -13,7 +13,9 @@ import { toScreen } from '../io/import-entry.js';
 import { bimLensValue } from '../map/colour-lens.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimLevelAreas } from '../views/schedules.js';
-import { bimUsageById, bimUsageMeasure, bimUsageSummary, bimUsageTarget } from '../bim/usages-live-areas.js';
+import {
+  bimMassFtf, bimUsageById, bimUsageMeasure, bimUsageSummary, bimUsageTarget
+} from '../bim/usages-live-areas.js';
 import { bimSunVector } from '../site/shadows.js';
 import { bimRenderSourceToCanvas } from './sheets.js';
 import { bimDfViews } from './design-figures.js';
@@ -77,7 +79,7 @@ function bimDvLevels(){
     var bb,u,h,ftf,r;
     if(bimUsageTarget(o)!=='mass'||!bimDvMine(o))return;
     bb=objBBox(o);u=o.usage?bimUsageById(o.usage):null;if(!bb)return;
-    h=bb.mx[1]-bb.mn[1];ftf=u&&u.ftf>0?u.ftf:3;r=bimUsageMeasure(o);
+    h=bb.mx[1]-bb.mn[1];ftf=bimMassFtf(o,u);r=bimUsageMeasure(o);
     r.floors.forEach(function(f,k){F.push({name:'',elev:bb.mn[1]+k*ftf,h:Math.min(ftf,h-k*ftf),gross:f.gba,col:u?u.color:'',usage:u?u.name:''});});
   });
   if(!F.length)A3D.levels.forEach(function(l,i){

@@ -1,7 +1,7 @@
 # V371 work orders: a mass by its numbers
 
 Spec: `SPEC.md` in this folder (part 4 has every function in full). Research: `docs/research/research-site-mass.md`.
-The owner's decisions (D6 to D8) are open; no task starts before them. Implementation target: local `main`. One task at a time,
+The owner, 2026-12-25: "Go." (D6 to D8 as recommended). Claude built it all, the `[Cline]` tasks too. Implementation target: local `main`. One task at a time,
 top to bottom. `[ ]` open, `[x]` done (its tests pass), `[skipped]` left for Claude. Claude's C-00 comes first: it makes the
 file the `[Cline]` tasks write into.
 
@@ -10,7 +10,7 @@ change nothing else: not another file, not the `import`/`export` lines, not `can
 only: `var`, `function`; no `let`, `const`, arrow functions, classes, template strings or spread. Use only the names listed.
 Implement the whole function; never a placeholder or a `WO-` throw stub.
 
-The tests are in `docs/work-orders/v371/v371.test.mjs`, outside `npm test` while the orders are open. They were proven
+The tests are in `docs/work-orders/v371/v371.test.mjs`, now in `tests/unit/mass-numbers.test.mjs`. They were proven
 against a reference implementation, not kept: all 8 pass with it, none without. After each task:
 
     node --test --test-name-pattern="WO-01" docs/work-orders/v371/v371.test.mjs
@@ -21,13 +21,13 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The file for WO-01 to WO-03
+## [x] C-00 [Claude] The file for WO-01 to WO-03
 
 - Make `src/js/engine/site-tools/mass-numbers.js` with its header comment only, its line in `src/index.html` (SPEC 2), then `npm run modules` and the build.
 
 ---
 
-## [ ] WO-01 [Cline] `bimMnStacks(storeys)`
+## [x] WO-01 [Cline] `bimMnStacks(storeys)`
 
 - **Implement:** SPEC 4 WO-01 in full.
 - **It must:** make one mass of each run of equal storeys.
@@ -44,7 +44,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimMnStretch(mesh, h)`
+## [x] WO-02 [Cline] `bimMnStretch(mesh, h)`
 
 - **Implement:** SPEC 4 WO-02 in full.
 - **It must:** make a straight mass taller or lower without moving its plan or base.
@@ -61,7 +61,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimMnRoom(o)`
+## [x] WO-03 [Cline] `bimMnRoom(o)`
 
 - **Implement:** SPEC 4 WO-03 in full.
 - **It must:** say how many storeys fit and which limit stops it.
@@ -78,30 +78,30 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-10 [Claude] Storeys of a mass
+## [x] C-10 [Claude] Storeys of a mass
 
 - SPEC C-10.
 
 ---
 
-## [ ] C-11 [Claude] The row and the new mass
+## [x] C-11 [Claude] The row and the new mass
 
 - SPEC C-11.
 
 ---
 
-## [ ] C-12 [Claude] Generate massing
+## [x] C-12 [Claude] Generate massing
 
 - SPEC C-12.
 
 ---
 
-## [ ] C-13 [Claude] The browser check
+## [x] C-13 [Claude] The browser check
 
 - `tests/e2e/bim_phase371_mass_check.mjs`: draw, plus and minus, fill by each limit, generate, a building updated, a tapering mass refused, Undo, a phone, 40 storeys timed.
 
 ---
 
-## [ ] C-14 [Claude] Close the phase
+## [x] C-14 [Claude] Close the phase
 
 - The cases into `tests/unit/`, the guide, the log, QUEUE, PIPELINE, Notion. Run the checks that run only on main before the merge.

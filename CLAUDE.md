@@ -165,7 +165,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/survey/               survey arithmetic and checks
     src/js/engine/site/                 property, alignment/profile, sun position, shadows
     src/js/engine/site-analysis/        Analyze workspace, site boards (climate, access, land use, zoning), sun path
-    src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel
+    src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel; a mass by its storeys (V371, mass-numbers.js, mass-numbers-run.js)
     src/js/engine/simulation/           traffic network, demand, signals, sim, walkers, UI
     src/js/engine/ladybug/              Pyodide runtime, weather sources, analyses, figures, panel, Python adapter
     src/js/engine/analysis/             Analyze tab, result layers, simulation glue

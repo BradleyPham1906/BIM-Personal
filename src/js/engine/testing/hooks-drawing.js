@@ -65,6 +65,9 @@ import { bimDsAll, bimDsStudy } from '../analysis/design-solids.js';
 import { bimAnalyzeDesign, bimDesignRec, bimDesignText } from '../analysis/design-study.js';
 import { A3D_WIND, bimWindSetup } from '../analysis/wind-panel.js';
 import { refreshProps } from '../site-analysis/panel.js';
+import {
+  bimMnFill, bimMnFits, bimMnList, bimMnNew, bimMnOf, bimMnSet
+} from '../site-tools/mass-numbers-run.js';
 import { bimMassToBuilding } from '../site-tools/mass-building-run.js';
 import { bimMbMake, bimMbNow, bimMbPlain, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimImportDXF } from '../io/import-dxf.js';
@@ -567,6 +570,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   window.__acad3dV369='design options';
   window.__a3dOptions={list:bimOpList,make:bimOpNew,open:bimOpOpen,rename:bimOpRename,del:bimOpDelete,all:bimOcAll,compare:bimOcOpen,changed:bimOpChanged,ms:function(){return A3D_OPC.ms;}};
   window.__a3dPath={facts:bimPbFacts,draw:bimPbDraw,act:bimPbAct,state:function(){return {ms:A3D_PA.ms,open:A3D_PA.open,now:bimMbNow(),plain:bimMbPlain(A3D.bimModel)};},update:bimMbUpdate,back:bimMbUnmake,make:bimMbMake};
+  /* __acad3dV371: a mass by its numbers */
+  window.__acad3dV371='storeys,filltothelimit,drawamass,massesnotstoreys';
+  window.__a3dMn={list:function(){return bimMnList().map(function(o){var M=bimMnOf(o);return {id:o.id,name:o.name,n:M.n,h:M.h,y0:M.y0,gfa:M.gfa,gba:M.m.GBA,units:M.m.values.units,usage:o.usage||'',straight:M.straight};});},set:bimMnSet,fill:bimMnFill,fits:function(id){return bimMnFits(objById(id));},add:bimMnNew};
   /* __acad3dV370: the lots around an address */
   window.__acad3dV370='addresslot,noowners,onlypublishedlimits';
   window.__a3dLots={from:bimSltFrom,state:function(){var S=A3D_SLT;return {st:S.st,n:S.lots.length,sel:S.sel,d:S.d,err:S.err};},lots:function(){return A3D_SLT.lots;},act:bimSltAct,press:bimSltPress,pickLot:bimSltSelect,clean:bimGeoPublicState};
