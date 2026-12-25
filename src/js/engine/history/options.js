@@ -25,7 +25,7 @@ function bimOpNext(names){
 }
 /* WO-03: the options' numbers in rows, one value an option */
 function bimOpRows(list){
-  return [['gfa','Gross floor area','m\u00b2','gfaMax'],['far','Floor area ratio','','farMax'],['units','Homes','',''],['storeys','Storeys','',''],
+  return [['gfa','Gross floor area','m\u00b2','gfaMax'],['far','Floor area ratio','','farMax'],['units','Homes','','unitsMax'],['storeys','Storeys','',''],
     ['height','Height','m','heightMax'],['cover','Site coverage','%','coverMax'],['solar','Sun on roofs','MWh a year','']].map(function(q){
     var max=null,V=list.map(function(o){
       var f=o.f||{},v=f[q[0]],m=q[3]?f[q[3]]:null;

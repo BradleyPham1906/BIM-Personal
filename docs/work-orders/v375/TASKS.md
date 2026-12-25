@@ -10,7 +10,7 @@ To run a task's tests, put its number in: `node --test --test-name-pattern="WO-0
 
 Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 
-## [ ] A-0 [ChatGPT] Put the given files in place
+## [x] A-0 [ChatGPT] Put the given files in place
 
 - Copy `docs/work-orders/v375/files/zoning-table.js` to `src/js/engine/map/zoning-table.js`, and `docs/work-orders/v375/tests/lot-rules.test.mjs` to `tests/unit/lot-rules.test.mjs`. Do not change either.
 - Append `docs/work-orders/v375/files/part-a.css` to the end of `src/css/shell/path-bar.css`.
@@ -18,43 +18,43 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - In `src/index.html` add three lines: `map/zoning-table.js` just before `standards/registry.js` (the registry reads it as it loads); `map/zoning-districts.js` just after `map/site-lots.js`; `map/site-lots-rules.js` just after `map/site-lots-run.js`.
 - `npm run modules`. **Done when** `python3 tools/build_app.py` builds and `npm test` fails only in `lot-rules.test.mjs`: 35 of its 38, the other three being true already. A function not written yet reads as undefined there; that is meant.
 
-## [ ] WO-01 [ChatGPT] `bimZdLimits(T, code, lot)`
+## [x] WO-01 [ChatGPT] `bimZdLimits(T, code, lot)`
 
 - **It must:** give a district's limits for this lot. SPEC 4 WO-01 in full.
 - **File:** `map/zoning-districts.js`. **Budget:** 15 lines.
 - **Distinguishing case:** a depth of exactly 45 ft is shallow in one district (`upto`) and not in the other (`under`). A district named `toString` is not a district.
 - **Do not** return the table's own `say` list: a copy.
 
-## [ ] WO-02 [ChatGPT] `bimZdHomes(rule, area, height)`
+## [x] WO-02 [ChatGPT] `bimZdHomes(rule, area, height)`
 
 - **It must:** say how many homes the lot may have. SPEC 4 WO-02 in full.
 - **File:** `map/zoning-districts.js`. **Budget:** 12 lines.
 - **Distinguishing case:** 1,920 sq ft in RM-1 is 5: the parts are added before rounding down. An area worked back from square metres may fall a hair short of a whole number: allow 1e-6.
 
-## [ ] WO-03 [ChatGPT] `bimLfOpen(ring, others, reach)`
+## [x] WO-03 [ChatGPT] `bimLfOpen(ring, others, reach)`
 
 - **It must:** tell the sides with a street from those with a neighbour. SPEC 4 WO-03 in full. Try the way out at a tenth, a quarter, a half, three quarters and all of `reach`, so that a thin sliver of a lot is met.
 - **File:** `map/zoning-districts.js`. **Budget:** 22 lines.
 - **Distinguishing case:** a lot across a 1.2 m alley closes a side; the ring may run either way.
 
-## [ ] WO-04 [ChatGPT] `bimLfFront(ring, open, chosen)`
+## [x] WO-04 [ChatGPT] `bimLfFront(ring, open, chosen)`
 
 - **It must:** choose the front, all its pieces, and know a corner lot. SPEC 4 WO-04 in full.
 - **File:** `map/zoning-districts.js`. **Budget:** 22 lines.
 - **Distinguishing case:** a street edge recorded as pieces of 2, 1 and 2 m, across the ring's start, is one front of 5 m. A real lot (RM-1 in the recording) has no street side of 3 m in one piece. Two streets that face each other are not a corner.
 - **Do not** drop short sides before joining them.
 
-## [ ] WO-05 [ChatGPT] `bimLfDepth(ring, i)`
+## [x] WO-05 [ChatGPT] `bimLfDepth(ring, i)`
 
 - **It must:** give how deep the lot is, square to a side. SPEC 4 WO-05. **File:** `map/zoning-districts.js`. **Budget:** 7 lines.
 - **Distinguishing case:** a ring that runs the other way has the same depth.
 
-## [ ] WO-06 [ChatGPT] `bimZdOverlays(rows)`
+## [x] WO-06 [ChatGPT] `bimZdOverlays(rows)`
 
 - **It must:** list the overlays a service answered with. SPEC 4 WO-06 in full. **File:** `map/zoning-districts.js`. **Budget:** 14 lines.
 - **Distinguishing case:** a `javascript:` or `http:` address is not a link. "Design District" is not about signs.
 
-## [ ] T-02 [ChatGPT] The table in the standards registry
+## [x] T-02 [ChatGPT] The table in the standards registry
 
 - **File:** `standards/registry.js`. Add this topic just before the comment that begins `/* ---- __acad3dV202c: the vertical datums`:
 
@@ -68,7 +68,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 
 - The app reads it with `bimStd('zone.phl','districts')`.
 
-## [ ] T-03 [ChatGPT] Homes are a limit
+## [x] T-03 [ChatGPT] Homes are a limit
 
 - `site-analysis/zoning-envelope.js`: `homes:null` in `BIM_ZN_DEF` after `cover:null`; `homes:['int',1,100000]` in `BIM_ZN_FIELDS` after `cover:['num',1,100]`; `bimZnInput('homes','Homes limit')` after `bimZnInput('cover','Coverage limit (%)')`. Nothing else in that file.
 - `sheets/design-views.js`, `bimDvFacts`: `F.unitsMax=z.homes>0?z.homes:null;` beside `F.coverMax`.
@@ -76,7 +76,7 @@ Branch `v375-a`. Tests: `lot-rules.test.mjs`, 38.
 - `ui/path-bar.js` (`bimPbFacts`) and `sheets/design-options.js` (`bimOcFacts`): pass `unitsMax:d.unitsMax` on after `units:d.units`.
 - **Distinguishing case:** 5 homes where 4 are allowed is over; 4 is not. A project without the field opens as it was.
 
-## [ ] T-04 [ChatGPT] Using a lot fills in its limits
+## [x] T-04 [ChatGPT] Using a lot fills in its limits
 
 New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. They read and write the lots' state `A3D_SLT`, which gets two new fields, `own` and `over`, null at first, on a new search (`bimSltGet`) and on closing (`bimSltClose`).
 
@@ -92,7 +92,7 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
 - **Distinguishing case:** a ratio left from the last lot must not stay on a lot whose district has none; a coverage the user typed must stay. One step of Undo takes back the lot and all its limits.
 - **Do not** apply anything in New York or the Netherlands: they have no table.
 
-## [ ] T-05 [ChatGPT] The overlays
+## [x] T-05 [ChatGPT] The overlays
 
 - `bimSltOver(l)` in `map/site-lots-rules.js`, called at the end of `bimSltUse`, after `st` is `'used'` and before the card is drawn. One request, through `bimSltAsk`, at a point inside the lot (`bimMbSeed`, then `bimModelToGeo(x, z, bimMapOrigin())` gives `[lon, lat]`):
   `<over>/query?where=1%3D1&geometry=<lon,lat to 7 decimals, encoded>&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=<overlay_name,code_section,code_section_link, encoded>&returnGeometry=false&f=json`
@@ -103,7 +103,7 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
   - else `Overlays here may change these limits:` and a list, each a link `<a href="..." target="_blank" rel="noopener noreferrer">name</a>` (attributes in that order; no link: the name alone) and `<span>` with the section; then the minor ones in one line, `About uses or signs: ` and their names, joined by `; `.
 - **Distinguishing case:** with the overlay service off, the limits are all there. Everything from the service is escaped.
 
-## [ ] T-06 [ChatGPT] The words on the lot's card
+## [x] T-06 [ChatGPT] The words on the lot's card
 
 - `bimSltFound(L)`, in `map/site-lots-run.js`, goes on after the height: `<n> storeys`, `coverage <n> %`, `1 home` or `<n> homes`, `front yard <length>`, `side yard <length>`, `rear yard <length>` (`bimFmtLen`), each only when there is one. It may be called with an `L` that has none of the new fields.
 - `bimSltHtml`, before a lot is used: `Zoning: ` becomes `Zoning, before overlays: ` when `L.base`. In use: `Filled in from <service> and the City's <guide>, for the base district, before overlays: <found>.` when `L.base`, and then the fields for a missing district, ratio and height are not shown: what the district does not have is not missing.
@@ -112,14 +112,14 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
 - `bimSltSayHtml(L)`: a `<ul>` with `BIM_ZD_SAY[k]` for each remark; none: `''`.
 - Drawing the card anew must not scroll it: in `bimSltDraw` the focus is given with `focus({preventScroll:true})`; at the end of `bimSltUse` the card (`#a3d-lots`) is scrolled to its top.
 
-## [ ] T-07 [ChatGPT] The front on the plan
+## [x] T-07 [ChatGPT] The front on the plan
 
 - `bimSltDrawFront(ctx, V, W, H, y)`: a line of 6 px, `#1f7ae0`, round ends, along every side of `A3D_SLT.lim.run`, from `toScreen([l.a[0], y, l.a[1]], V, W, H)` to `l.b`. Only for the property line that was just drawn (`bimZnProperty().id===A3D_SLT.id`). `drawSiteLots` calls it when `st` is `'used'`, after its test for a sheet or a plot and before its test `bimSltOn()`.
 - `bimSltPressSide(sx, sy)`: the side nearest the press, within 14 px (`bimPointSegDist(px,py,ax,ay,bx,by)`, `cvW()`, `cvH()`, `camVecs(A3D.cam)`, ground `bimShadowGround()`); when it is not in the front run already, `bimSltFront(i)`. True only when it changed the front. `bimSltPress` returns it when `st` is `'used'`, before its other tests: a press elsewhere is not eaten.
 - `bimSltFront(i)`: the limits for that front (`bimSltLimits(own.lot, i)`), and in one `bimZnEdit`: `bimSltFace`, and each of `far`, `maxH`, `maxStoreys`, `cover`, `homes`, `front`, `side`, `rear` that still is what the last limits filled in (a yard of null was filled in as 0) takes the new value. Then `A3D_SLT.lim`, the card and the plan again. True; without a lot in use, false.
 - **Distinguishing case:** coverage typed by hand after the lot was used stays when the front changes; the rear yard follows.
 
-## [ ] A-9 [ChatGPT] Close part A
+## [x] A-9 [ChatGPT] Close part A
 
 - `git apply docs/work-orders/v375/files/old-checks-a.patch`: the older browser checks of the lot and the path say "limits missing" where they are now known, and are set to metres. Copy `docs/work-orders/v375/tests/bim_phase375_lot_to_money_check.mjs` to `tests/e2e/`.
 - `npm run modules`, the build, `npm run -s check && npm test` (1266 pass), and, where a browser is there, `node tests/e2e/bim_phase375_lot_to_money_check.mjs lot`, `node tests/e2e/bim_phase370_site_check.mjs desktop` and `phone`, `node tests/e2e/bim_phase368_path_check.mjs desktop`.
@@ -131,21 +131,21 @@ New functions in `map/site-lots-rules.js`, called by `map/site-lots-run.js`. The
 
 Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19.
 
-## [ ] B-0 [ChatGPT] Put the given file in place
+## [x] B-0 [ChatGPT] Put the given file in place
 
 - Copy `docs/work-orders/v375/tests/first-mass.test.mjs` to `tests/unit/`. Create `site-tools/first-mass.js` with its opening comment; its line in `src/index.html` goes just after `site-tools/mass-numbers.js`. `npm run modules`.
 
-## [ ] WO-07 [ChatGPT] `bimFmFirst(q)`
+## [x] WO-07 [ChatGPT] `bimFmFirst(q)`
 
 - **It must:** say the storeys and the floor that use what is allowed. SPEC 4 WO-07 in full. **File:** `site-tools/first-mass.js`. **Budget:** 15 lines.
 - **Distinguishing case:** a ratio met exactly by four storeys is not five: allow 1e-6 in each rounding.
 
-## [ ] WO-08 [ChatGPT] `bimFmCut(ring, p, n, area)`
+## [x] WO-08 [ChatGPT] `bimFmCut(ring, p, n, area)`
 
 - **It must:** give the part of a convex ring nearest its front, with an area. SPEC 4 WO-08 in full. Halving the depth 60 times is exact enough. **File:** `site-tools/first-mass.js`. **Budget:** 24 lines.
 - **Distinguishing case:** a slanted lot; the area of the whole lot or more gives the whole lot, not null.
 
-## [ ] T-10 [ChatGPT] Draw a mass
+## [x] T-10 [ChatGPT] Draw a mass
 
 - **File:** `site-tools/mass-numbers-run.js`. In `bimMnNewPlan` the branch for an empty lot (`if(C&&C.ok&&!bimMnList().length&&!F.gfa)`) becomes: with a property line, no mass and no GFA, `bimMnFirst(P, z, C, ftf, g)`; when it gives something, return it with `u`, `ftf` and `y` as the other returns have, and `by`. Everything after that branch stays.
 - `bimMnFirst(P, z, C, ftf, g)` -> `{ring, n, by}`, or null:
@@ -156,7 +156,7 @@ Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19
 - `bimMnNew`: once the mass is drawn, when `p.by` is set, a toast: `<n> storeys: <BIM_MN_BY[by]> stops it there` (`1 storey`), with the words Fill uses.
 - **Distinguishing case:** 7 storeys at a ratio of 3.5 on RM-4's lot fill the ratio exactly; one storey more, or a floor of the full plate, breaks it. A second mass is what it was before this phase.
 
-## [ ] B-9 [ChatGPT] Close part B
+## [x] B-9 [ChatGPT] Close part B
 
 - `git apply docs/work-orders/v375/files/old-checks-b.patch`: V371's check drew 4 storeys and filled to 5; the first mass is now 6, all that its ratio of 3 and coverage of 60 % allow.
 - `npm run modules`, the build, `npm run -s check && npm test` (1285 pass); with a browser, `node tests/e2e/bim_phase375_lot_to_money_check.mjs lot mass`, `node tests/e2e/bim_phase371_mass_check.mjs desktop` and `phone`. Tick; the pull request.

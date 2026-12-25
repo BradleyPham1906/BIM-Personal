@@ -25,7 +25,7 @@ function bimOcSiteKey(){
 }
 function bimOcFacts(){
   var d=bimDvFacts(),e=bimDesignRec('solar');
-  return {box:bimDvBox(),f:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,storeys:d.storeys,height:d.height,heightMax:d.heightMax,
+  return {box:bimDvBox(),f:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,unitsMax:d.unitsMax,storeys:d.storeys,height:d.height,heightMax:d.heightMax,
     cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,solar:e?e.r.roofKwh/1000:null,solarOld:!!(e&&e.why)}};
 }
 /* one frame for every picture, so the options are seen at one size: their blocks together, out to the next 5 m */

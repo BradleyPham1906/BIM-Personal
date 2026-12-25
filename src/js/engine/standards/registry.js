@@ -4,6 +4,7 @@ import { bimObjOffset, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimCanon, bimHash, bimHex8 } from '../history/element-history.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimAnalyzeRefresh } from '../analysis/analyze-tab.js';
+import { BIM_ZD_PHL } from '../map/zoning-table.js';
 import { BIM_SA_CLS, bimSaAuto, bimSaPair, bimSaToday } from '../site-analysis/workspace.js';
 import { bimSaRefresh, refreshProps } from '../site-analysis/panel.js';
 import { bimCakeLiftObj } from '../map/layer-cake.js';
@@ -236,6 +237,11 @@ import { bimEntRefit } from '../assets/scale-assets.js';
         v:[{n:'sources',t:1,say:'each city\'s footprint layer: its address, its height fields and their unit, and where it applies (W, S, E, N)',
           v:{'phl-li-footprints':{name:'City of Philadelphia building footprints',url:'https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/LI_BUILDING_FOOTPRINTS/FeatureServer/0',
             roof:'approx_hgt',top:'max_hgt',base:'base_elevation',unit:0.3048,credit:'City of Philadelphia (OpenDataPhilly)',read:'2026-11-13',bbox:[-75.29,39.86,-74.95,40.14]}}}]}]},
+    /* ---- __acad3dV375: a city's base zoning districts (map/zoning-table.js) ---- */
+    {id:'zone.phl',title:'Philadelphia: base zoning districts',pub:'Philadelphia City Planning Commission',kind:'data',area:'Site context',use:'Use this lot: the height, ratio, coverage, yards and homes of the lot\'s district, before overlays and bonuses',anywhere:true,
+      eds:[{id:'zone.phl.2026-02',name:'Zoning Code Base Districts Quick Guide, February 2026',pub:'2026-02',st:'current',where:'Philadelphia; the guide is a summary, the code decides',adopt:[{at:'*'}],
+        src:{t:'City of Philadelphia, Zoning Code Base Districts Quick Guide, February 2026',w:'tables 14-701-1 to 14-701-4, pages 6 to 44, each looked at by eye (research-lot-to-money.md)',u:'https://www.phila.gov/media/20260213170558/ZONING-QUICK-GUIDE_feb-2026.pdf',lv:'P',read:'2026-12-25'},
+        v:[{n:'districts',t:1,say:'each district\'s height, ratio, coverage, yards and homes, in feet and per cent',v:BIM_ZD_PHL}]}]},
     /* ---- __acad3dV202c: the vertical datums heights are put on (docs/research/research-terrain-surface.md, D3) ---- */
     {id:'geo.datums',title:'Vertical datums and their geoid grids',pub:'NOAA NGS, NGA, via PROJ',kind:'data',area:'Site context',use:'Every fetched height, moved onto the project\'s datum; the project\'s datum by its location',anywhere:true,
       eds:[{id:'geo.datums.1',name:'NAVD88 (GEOID18), EGM96, EGM2008 (V202)',pub:'',st:'current',where:'Each grid within its own extent',adopt:[{at:'*'}],

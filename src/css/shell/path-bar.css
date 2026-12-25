@@ -35,3 +35,10 @@ body.light-theme #a3d-pacard .over td{color:#a34a00}
   #a3d-pacard{width:calc(100vw - 16px);max-width:none}
   .a3d-pacb .a3d-btn{min-height:40px;flex:1 1 auto}
 }
+
+/* ---- V375: what a lot's district allows, on its card (js/engine/map/site-lots-rules.js) ---- */
+#a3d-lots ul{margin:4px 0 0;padding-left:18px}
+#a3d-lots li span{color:#9aa0a6}
+#a3d-lots a{color:#7db7ff}
+body.light-theme #a3d-lots a{color:#0b5cad}
+body.light-theme #a3d-lots li span{color:#5a6067}

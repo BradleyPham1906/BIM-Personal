@@ -20,7 +20,7 @@ function bimPaSteps(f){
   return S;
 }
 /* WO-02: the design's numbers {k, label, v, max, over} that fit W px; one over its limit is the last to go */
-var BIM_PA_NUMS=[['gfa','GFA','gfaMax'],['far','FAR','farMax'],['units','Homes',''],['height','Height','heightMax'],['cover','Coverage','coverMax'],['storeys','Storeys','']];
+var BIM_PA_NUMS=[['gfa','GFA','gfaMax'],['far','FAR','farMax'],['units','Homes','unitsMax'],['height','Height','heightMax'],['cover','Coverage','coverMax'],['storeys','Storeys','']];
 function bimPaChips(d,W,width){
   var C=[],keep={},left=W,full=false;
   d=d||{};
