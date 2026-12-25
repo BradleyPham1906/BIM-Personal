@@ -44,5 +44,7 @@ function bimFmCut(ring,p,n,area){
     mid=(lo+hi)/2;result=clip(mid);
     if(size(result)<area)lo=mid;else hi=mid;
   }
-  return result;
+  /* Keep the upper bound so roundoff cannot lose a whole home. */
+  return clip(hi);
 }
+export { bimFmCut, bimFmFirst };

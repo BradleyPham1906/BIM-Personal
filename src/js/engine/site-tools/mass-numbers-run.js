@@ -10,10 +10,11 @@ import { bimDispNum } from '../properties/palette.js';
 import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
 import { bimUsageAssign, bimUsageOptionsHtml } from '../properties/usages.js';
 import {
-  bimZn, bimZnCalc, bimZnHas, bimZnLegs, bimZnPlate, bimZnProperty
+  bimZn, bimZnCalc, bimZnConvex, bimZnHas, bimZnLegs, bimZnPlate, bimZnProperty, bimZnRules
 } from '../site-analysis/zoning-envelope.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMnRoom, bimMnStretch } from './mass-numbers.js';
+import { bimFmCut, bimFmFirst } from './first-mass.js';
 import { bimMassShrink } from './massing.js';
 import { bimMbSeed } from './mass-building.js';
 import { toScreen } from '../io/import-entry.js';
