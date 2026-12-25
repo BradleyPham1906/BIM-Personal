@@ -140,7 +140,7 @@ Branch `v375-b`, from `main` with part A in it. Tests: `first-mass.test.mjs`, 19
 - **It must:** say the storeys and the floor that use what is allowed. SPEC 4 WO-07 in full. **File:** `site-tools/first-mass.js`. **Budget:** 15 lines.
 - **Distinguishing case:** a ratio met exactly by four storeys is not five: allow 1e-6 in each rounding.
 
-## [ ] WO-08 [ChatGPT] `bimFmCut(ring, p, n, area)`
+## [x] WO-08 [ChatGPT] `bimFmCut(ring, p, n, area)`
 
 - **It must:** give the part of a convex ring nearest its front, with an area. SPEC 4 WO-08 in full. Halving the depth 60 times is exact enough. **File:** `site-tools/first-mass.js`. **Budget:** 24 lines.
 - **Distinguishing case:** a slanted lot; the area of the whole lot or more gives the whole lot, not null.

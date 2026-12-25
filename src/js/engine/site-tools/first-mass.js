@@ -17,3 +17,32 @@ function bimFmFirst(q){
   }
   return {n:n,foot:foot,by:by};
 }
+
+function bimFmCut(ring,p,n,area){
+  if(!(area>0)||ring.length<3)return null;
+  var d=ring.map(function(q){return (q[0]-p[0])*n[0]+(q[1]-p[1])*n[1];});
+  var lo=Math.min.apply(null,d),hi=Math.max.apply(null,d),i,mid,result;
+  function size(poly){
+    return Math.abs(poly.reduce(function(s,a,j){
+      var b=poly[(j+1)%poly.length];return s+a[0]*b[1]-b[0]*a[1];
+    },0))/2;
+  }
+  function clip(t){
+    var out=[];
+    ring.forEach(function(a,j){
+      var k=(j+1)%ring.length,b=ring[k],u;
+      if(d[j]<=t)out.push(a.slice());
+      if((d[j]<t&&d[k]>t)||(d[j]>t&&d[k]<t)){
+        u=(t-d[j])/(d[k]-d[j]);
+        out.push([a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])]);
+      }
+    });
+    return out;
+  }
+  if(area>=size(ring))return ring.map(function(a){return a.slice();});
+  for(i=0;i<60;i++){
+    mid=(lo+hi)/2;result=clip(mid);
+    if(size(result)<area)lo=mid;else hi=mid;
+  }
+  return result;
+}
