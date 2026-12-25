@@ -440,5 +440,6 @@ import { closeDlg } from '../ui/touch-input.js';
 export {
   A3D_MAP_DRAFT, bimGeoCleanProps, bimGeoExport, bimGeoExportFC, bimGeoImportFile, bimGeoImportPick,
   bimGeoImportText, bimGeoJsonFeatures, bimGeoParts, bimGeoPositions, bimGeoPropsHtml, bimMapCommand,
-  bimMapFind, bimMapPropChange, bimMapPropClick, bimMapPropsHtml, openFindAddressDlg, setA3D_MAP_DRAFT
+  bimMapFind, bimMapPropChange, bimMapPropClick, bimMapPropsHtml, bimMassFootprint, openFindAddressDlg,
+  setA3D_MAP_DRAFT
 };

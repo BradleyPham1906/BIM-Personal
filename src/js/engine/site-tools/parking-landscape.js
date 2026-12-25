@@ -40,7 +40,7 @@
     return {stalls: positions - islands.length, islands: islands};
   }
 
-  function bimIslandSolve(rows, rule, treesPerIsland) {
+  function bimIslandSolve(rows, rule, treesPerIsland, trace) {
     var stalls = 0, islands = 0, added = 0, need, longest, chosen, index, position;
     var layouts = rows.map(function (row) {
       stalls += row.positions - row.islands.length;
@@ -66,9 +66,11 @@
         }
       });
       if (!longest) return {error: 'no stall left to make an island'};
+      if (trace) trace(layouts.indexOf(chosen), position);
       chosen.splice(index, 0, position);
       added++;
       islands++;
       stalls--;
     }
   }
+export { bimIslandSolve, bimTreesRequired };

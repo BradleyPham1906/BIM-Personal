@@ -237,6 +237,27 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 .a3d-fac-not{color:#ffcc33}
 .a3d-pg{max-width:min(96vw,600px)}
 .a3d-pg canvas{width:100%;height:auto;border:1px solid #3a4048;border-radius:3px;touch-action:none;background:#fff}
+/* __acad3dV353-V361: layout controls, tool forms and site previews */
+.a3d-pg .ad-box{margin:10px 0;padding:12px;border:1px solid #45515c;border-radius:7px;background:#1b2127;color:#e4ebef}
+.a3d-pg .ad-box h3{margin:0 0 8px;font-size:14px;line-height:1.4}
+.a3d-pg .ad-line{display:flex;align-items:center;flex-wrap:wrap;gap:7px 12px;margin:6px 0}
+.a3d-pg .ad-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0}
+.a3d-pg .ad-fields label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.a3d-pg .ad-fields input,.a3d-pg .ad-fields select,.a3d-pg .ad-fields textarea{max-width:100%;min-width:0;box-sizing:border-box}
+.a3d-pg .ad-box input[type=checkbox]{min-height:0;align-self:start;vertical-align:middle}
+.a3d-pg .ad-line select{max-width:210px}
+.a3d-pg [data-ad-count]{width:56px}
+.a3d-pg .ad-note{color:#b6c6d1;line-height:1.5;margin:6px 0}
+.a3d-pg .ad-box output,.a3d-pg .ad-box pre,.a3d-pg [data-ad-status]{display:block;white-space:pre-wrap;overflow-wrap:anywhere;max-height:230px;overflow:auto;color:#a1e6d6;margin:6px 0}
+.a3d-pg [data-ad-results]{max-height:270px;overflow:auto}
+.a3d-pg [data-ad-results] table{width:100%;text-align:center;border-collapse:collapse}
+.a3d-pg [data-ad-results] th{position:sticky;top:0;background:#28343c;padding:5px}
+.a3d-pg [data-ad-results] td{border-bottom:1px solid #465059;padding:4px}
+.a3d-pg [data-ad-results] canvas{display:block;width:104px}
+.a3d-pg .ad-box canvas[hidden]{display:none}
+.a3d-pg [data-ds=map]{cursor:crosshair}
+.a3d-pg [data-dt-form]{margin-top:14px}
+.a3d-pg .ad-box button[data-ad=compare],.a3d-pg .ad-box button[data-dt-run],.a3d-pg [data-use]{background:#17685e;color:white;border-color:#318478}
 .a3d-pg-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
 .a3d-pg-tabs button.on{background:#2f5d86;color:#fff}
 .a3d-pg-mx{overflow:auto;max-height:50vh}

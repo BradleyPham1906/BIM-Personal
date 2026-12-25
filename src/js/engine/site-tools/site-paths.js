@@ -53,6 +53,7 @@
         step = moves[k][2];
         next = entry.d + step;
         if (dist[v] !== undefined && next >= dist[v]) continue;
+        if (z[v] === null || !isFinite(z[v])) continue;
         if (Math.abs(z[v] - z[u]) / step > limit + 1e-12) continue;
         dist[v] = next;
         prev[v] = u;
@@ -101,3 +102,4 @@
     }
     return {length: length, steepest: steepest, over: over, longestRunOver: longest};
   }
+export { bimPathMst, bimPathProfile, bimPathSlope };

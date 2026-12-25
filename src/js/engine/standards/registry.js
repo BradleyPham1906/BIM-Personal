@@ -563,6 +563,40 @@ import { bimEntRefit } from '../assets/scale-assets.js';
       eds:[{id:'drawing.iso7200.2004',name:'ISO 7200:2004',pub:'2004',st:'current',where:'International',adopt:[{at:'*',from:'2004'}],
         src:{t:'ISO 7200:2004, Data fields in title blocks and document headers, as IS 11665:2009 (identical) gives it',w:'the block\'s width, and its eight mandatory fields',u:'https://www.iso.org/standard/35446.html',lv:'P',read:'2026-11-08'},
         v:[{n:'width',v:180,u:'mm',say:'the title block\'s width'}]}]}];
+  /* __acad3dV358-361. Sources and editions from research-adaptive-layout/independent-check.md.
+     Keep the rule values in the same resolver as the other project standards. */
+  function bimDesignStandard(id,title,place,date,section,url,values,kind){
+    var rec=BIM_STD.filter(function(r){return r.id===id;})[0];
+    if(!rec){
+      rec={id:id,title:title,pub:title,kind:kind||'standard',area:'Adaptive design',use:section,anywhere:true,eds:[]};
+      BIM_STD.push(rec);
+    }
+    rec.eds.push({id:id+'.'+date.slice(0,4),name:title+' '+date.slice(0,4),pub:date,st:'current',where:place,
+      adopt:bimStdAt([place],date),src:{t:title,w:section,u:url,lv:'P',read:'2026-12-10'},
+      v:values.map(function(a){return {n:a[0],v:a[1],u:a[2],say:a[3]};})});
+  }
+  bimDesignStandard('reuse.tamu','TAMU 2374, A Towering Task','us-tx','2023-02-20','Residential conversion guidance',
+    'https://trerc.tamu.edu/wp-content/uploads/2023/06/2374.pdf',
+    [['height',2.8956,'m','Indicative storey height'],['low',7.62,'m','Preferred relief span, low'],['depth',10.668,'m','Preferred relief span, high']],'method');
+  bimDesignStandard('reuse.nyc','NYC conversion width','us-ny:new-york','2011-02-02','ZR 15-112(c)',
+    'https://zr.planning.nyc.gov/article-i/chapter-5/15-112',[['width',0.25,'ratio','Average unit width divided by depth on multi-unit storeys']]);
+  bimDesignStandard('lot.nyc','NYC interior parking','us-ny:new-york','2023-12-06','ZR 37-92 and 37-922',
+    'https://zr.planning.nyc.gov/article-iii/chapter-7/37-922',
+    [['spaces',36,'','Space threshold'],['area',12000,'sq ft','Area threshold'],['per',8,'','Spaces per tree, half up'],['run',15,'','Maximum run'],['ends',5,'','End island threshold']]);
+  bimDesignStandard('lot.edge','NYC street frontage','us-ny:new-york','2024-06-06','ZR 37-92 and 37-921',
+    'https://zr.planning.nyc.gov/article-iii/chapter-7/37-921',[['spaces',18,'','Space threshold'],['area',6000,'sq ft','Area threshold']]);
+  bimDesignStandard('lot.nc','Henderson County parking','us-nc:henderson','2026-12-10','LDC 42-171 to 174, as read',
+    'https://www.hendersoncountync.gov/code-document/subpart-b-parking-lot-landscaping-standards',
+    [['spaces',10,'','Space threshold'],['per',5,'','Spaces per tree']]);
+  bimDesignStandard('route.ada','ADA accessible routes','us','2010-09-15','403.3 and 405.2',
+    'https://www.access-board.gov/ada/',[['walk',1/20,'ratio','Walking surface'],['ramp',1/12,'ratio','Ramp run']]);
+  bimDesignStandard('route.aba','ABA trails','us','2013-09-26','1017.7',
+    'https://www.access-board.gov/aba/',[['trail',1/8,'ratio','Maximum segment slope'],['steep',1/12,'ratio','Steep segment threshold'],['share',0.3,'ratio','Maximum steep share']]);
+  bimDesignStandard('water.nys','NYS stormwater manual','us-ny','2015-01-01','4.2 and 6.4',
+    'https://extapps.dec.ny.gov/docs/water_pdf/swdm2015chptr06.pdf',[['rain',0,'in','Rainfall floor'],['k',0.5,'ft/day','Permeability'],['tf',2,'days','Drain time']]);
+  bimDesignStandard('water.nys','NYS stormwater manual','us-ny','2024-07-31','Figure 4.1 and 6.4.4.2',
+    'https://extapps.dec.ny.gov/fs/projects/24-25DraftCGPDesignManual/Manual.SW.CGP.2024-07-31.Design_Manual_Issued_2024-07-31.pdf',
+    [['rain',1,'in','Rainfall floor'],['k',1,'ft/day','Permeability'],['tf',2,'days','Drain time'],['head',0.5,'ft','Maximum mean head']]);
   var BIM_STD_LV={P:'read at its source',S:'from a dependable secondary source, the gap said',U:'not yet verified',A:'the app\'s own assumption'};
   var BIM_STD_HOW={adopted:'in force here',international:'international',chosen:'chosen for this project',outside:'applied outside its place',assumption:'the app\'s assumption',none:'none in force'};
   var BIM_STD_UNIT={min:[' minute',' minutes'],m:[' m',' m'],'m/min':[' m a minute',' m a minute'],'km/h':[' km/h',' km/h'],'%':['%','%'],'ug/m3':[' \u00b5g/m\u00b3',' \u00b5g/m\u00b3'],
@@ -1134,6 +1168,7 @@ export {
   bimOccLoads, bimRoadW, bimSaStdText, bimSha256, bimSlopeBands, bimStd, bimStdChanged, bimStdChangedText,
   bimStdClear, bimStdCopy, bimStdDataChanged, bimStdDone, bimStdEdition, bimStdFmt, bimStdOvOf,
   bimStdOverride, bimStdOwn, bimStdPackApply, bimStdPackDiff, bimStdPackRemove, bimStdPath, bimStdPick,
-  bimStdPlace, bimStdPlaceFromAddress, bimStdPlaceMoved, bimStdPlaceName, bimStdRecs, bimStdResolve, bimStdS,
-  bimStdSay, bimStdSetDate, bimStdSetPlace, bimStdStamp, bimStdTopicOf, bimStdUsedText, bimStdYear
+  bimStdPlace, bimStdPlaceFromAddress, bimStdPlaceMoved, bimStdPlaceName, bimStdRec, bimStdRecs,
+  bimStdResolve, bimStdS, bimStdSay, bimStdSetDate, bimStdSetPlace, bimStdStamp, bimStdTopicOf,
+  bimStdUsedText, bimStdYear
 };

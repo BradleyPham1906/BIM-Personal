@@ -10,6 +10,7 @@ import { bimShellSetTab } from '../ui/tool-palette.js';
 import { bimRibMode } from '../ui/ribbon.js';
 import { bimNavPlace } from '../ui/revit-dock.js';
 import { hubEmit } from '../hub/hub.js';
+import { bimDesignMirror } from '../commands/design-tools.js';
 
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
@@ -110,7 +111,7 @@ function bimCraftAppLoad(id){
      the view control and status bars, panes that drag and dock): the BIM mode starts in it; one chosen in its Settings stays */
   try{if(!window.localStorage.getItem(BIM_CRAFT_APP.ws))window.localStorage.setItem(BIM_CRAFT_APP.ws,'autorev');}catch(eW){}
   bimCraftAppTheme();
-  D.frame.onload=function(){D.ready=true;D.st='ready';bimCraftAppWatch();bimCraftAppTheme();
+  D.frame.onload=function(){D.ready=true;D.st='ready';bimDesignMirror(D.frame,0);bimCraftAppWatch();bimCraftAppTheme();
     /* __acad3dV318: inside the app, BimCraft's own title row, ribbon, view controls and status bar give way to the app's
        (brand.css html.a3d-embedded); the app's ribbon and view control bar show and press its own */
     try{D.frame.contentDocument.documentElement.classList.add('a3d-embedded');}catch(eE){}
@@ -380,7 +381,7 @@ function bimCraftAppPanelsOff(){
 }
 
 export {
-  A3D_BCA, BIM_CRAFT_APP, bimCraftAppAct, bimCraftAppBring, bimCraftAppCommand, bimCraftAppIfcText,
-  bimCraftAppLoad, bimCraftAppPalette, bimCraftAppPending, bimCraftAppPress, bimCraftAppPut, bimCraftAppSend,
-  bimCraftAppTab, bimIfcExport
+  A3D_BCA, BIM_CRAFT_APP, bimCraftAppAct, bimCraftAppBring, bimCraftAppClose, bimCraftAppCommand,
+  bimCraftAppIfcText, bimCraftAppLoad, bimCraftAppOpen, bimCraftAppPalette, bimCraftAppPending,
+  bimCraftAppPress, bimCraftAppPut, bimCraftAppSend, bimCraftAppTab, bimIfcExport
 };

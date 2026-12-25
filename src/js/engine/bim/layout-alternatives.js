@@ -91,3 +91,4 @@
     });
     return front;
   }
+export { bimAltMetrics, bimAltPareto, bimAltRng, bimAltShuffle, bimAltSignature };

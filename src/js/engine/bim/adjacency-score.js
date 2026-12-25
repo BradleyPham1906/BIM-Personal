@@ -184,3 +184,7 @@
       p = winner;
     }
   }
+export {
+  BIM_REL_SCALES, bimCorelapOrder, bimCraftSavings, bimFlowDistance, bimGridCentroids, bimQapPairwise,
+  bimRelMatrix, bimRelTcr, bimRelValue
+};

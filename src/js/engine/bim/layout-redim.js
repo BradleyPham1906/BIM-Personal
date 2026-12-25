@@ -154,3 +154,4 @@
       return {id: r.id, x: x[j], y: x[j + 1], w: x[j + 2], h: x[j + 3]};
     })};
   }
+export { bimRectTopology, bimRedim };

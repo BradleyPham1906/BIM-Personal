@@ -313,3 +313,7 @@
     }
     return {area: area, usable: usable};
   }
+export {
+  BIM_GROW_COL, BIM_GROW_CORE, BIM_GROW_FREE, BIM_GROW_OUT, bimGrowDist, bimGrowFit, bimGrowGrid, bimGrowL,
+  bimGrowMeasure, bimGrowRect, bimGrowSeeds
+};

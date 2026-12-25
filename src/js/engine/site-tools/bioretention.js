@@ -27,3 +27,4 @@
     }
     return {area: wqvCf * df / (rule.k * (hf + df) * rule.tf), k: rule.k, tf: rule.tf};
   }
+export { BIM_NYS_BIO, bimBioArea, bimWqv };

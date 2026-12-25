@@ -119,3 +119,4 @@
       cost = best;
     }
   }
+export { bimReuseDepth, bimReuseScreen, bimStackAssign, bimUnitWidthOk };
