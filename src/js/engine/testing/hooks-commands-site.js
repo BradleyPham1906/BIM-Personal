@@ -158,7 +158,9 @@ import {
   A3DR_TABS, A3D_DISC_CUR, A3D_DOCK_PIN_DEFAULTS, a3drTabGroups, bimDockPins, bimOpenToolsPanel, bimSetDockPin
 } from '../ui/discipline-tabs.js';
 import { bimWsCur } from '../ui/workspaces.js';
+import { BIM_HOME_REPORT } from '../ui/home.js';
 import { hubEmit, hubOn, hubRun, hubWinners } from '../hub/hub.js';
+import { BIM_WORDS, bimWdNote } from '../commands/words.js';
 import {
   BIM_CMD_USE_KEY, bimCmdCatalog, bimCmdHandOff, bimCmdPublic, bimCmdRecent, bimCmdRun, bimCmdSearch,
   bimCmdUsage
@@ -171,6 +173,9 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
   window.__a3dCommandSearch=function(q,limit){
     try{return bimCmdSearch(q,limit);}catch(eQ){console.warn('[BIM] The command search failed',eQ);return [];}
   };
+  /* __acad3dV374: the line above the answers, and where a word nothing answers to can be told (a page with it filled in: nothing is sent by itself) */
+  window.__a3dWordNote=function(q){return bimWdNote(q,BIM_WORDS);};
+  window.__a3dWordReport=function(q){return BIM_HOME_REPORT+'?title='+encodeURIComponent('Find a tool: no answer for "'+String(q||'').slice(0,80)+'"');};
   window.__a3dCommandRecent=function(k){
     try{return bimCmdRecent(k);}catch(eR){console.warn('[BIM] The recent commands could not be read',eR);return [];}
   };

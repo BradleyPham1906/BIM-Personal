@@ -17782,7 +17782,7 @@ Spec `docs/work-orders/v373`; research `docs/research/research-first-press.md`; 
 - From disk (`file://`) BIM cannot run and says so; the plan prints.
 - Checks run after it: V342, V366, V368, V370 and V371. No full regression was run (Rule 1).
 
-## Phase 374 (V374) - Work by role (2026-12-25, part A of five)
+## Phase 374 (V374) - Work by role (2026-12-25, parts A and B of five)
 
 Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`; D1 to D8 as recommended.
 
@@ -17795,3 +17795,16 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
   108 px high, for the ribbon keeps its full height: not part of this, and still open.
 - The check swipes with real touch events: `Input.synthesizeScrollGesture` moved nothing. `tests/e2e/bim_phase374_work_by_role_check.mjs`.
 - No real phone was tried. No full regression was run (Rule 1).
+- Part B, words. `commands/words.js`: the table and `bimWdFind` (WO-01). The words' tools come first, after a command typed by its own name; e01 run
+  again on the new build finds nothing for 0 of 85 words, 27 before (`experiments/v374-work-by-role/e01-after-b.txt`).
+- Letters inside a word of a sister app's tool now rank after every whole word: "duct" gave Deduct first. Our own names are run together
+  (SUNSTUDY), so inside one still counts as before; ranking them last too put SUNHOURS above SUNSTUDY for "sun study".
+- BimCraft draws its ribbon as it runs, so `tools/bim_tools.mjs` reads it from the running page with a building open: 227 buttons, 180 tools kept.
+  Left out: what it says is not built, not in this version, or cannot act (Time against the fee, Library updates). A tool one of our commands
+  already opens is that command's row.
+- A tool found first and pressed with no building: Footing stopped with "open a model or start a new building first", words the waiting press did not
+  know as "not yet" (`BIM_BPR_SHUT`). On a phone, Equipment, Valve, Footing and others asked for a wider screen though BimCraft has their own
+  buttons; the list now carries each tool's button, in place of the five kept by hand.
+- Duct from Find a tool in a new project: ready in 4.0 s on a computer, 4.5 s on an emulated phone (software drawing). Schedules, Model Checks,
+  Interference Check and Floor Plan still ask for a wider screen on a phone.
+- `node --check` fails on `hub/hub.js`, as it did before this: it declares `A3D_HUB`, which it also imports from `history/hub-sync.js`.

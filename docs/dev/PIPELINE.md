@@ -124,6 +124,10 @@ people on site. No app code changed. The owner, the same day: "Go as recommended
 2026-12-25: V374 part A complete, every app on a phone. The bar along the bottom slides, with More fixed at its right; a sister app opened on a phone or an upright
 tablet leaves the drawer shut; the rail slides on a phone held on its side; Home fits the screen, and its cards open their app. Part B, words, is next.
 
+2026-12-25: V374 part B complete, everyday words in Find a tool. All 85 words the roles were tried with find something (27 found nothing before); what no tool works out
+says so, then names the nearest; a word nothing answers to can be told. BimCraft's 180 working ribbon tools are in the search and start in a project with no building, on a
+phone too where BimCraft has a button for them. Part C, one unit for every app, is next.
+
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
 project, New project, Open project file, Open any file, Find a tool), each start offered once; Projects first, one row

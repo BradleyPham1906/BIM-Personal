@@ -173,7 +173,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/history/              element history, branches and merge; design options (V369, options.js, options-run.js)
     src/js/engine/ui/                   UI build, chrome, tabs, docks/tooltips, project browser, guide; workspaces by stage (V347b, ui/workspaces.js); the Home page (V349a, ui/home.js); views named by content (V349b, ui/view-tabs.js); workspaces as ribbon tabs (V349c, ui/ws-ribbon.js); every app's panels in the docks (V349d, ui/craft-docks.js); split view and page tabs (V349e, ui/view-split.js); one status bar and the prompt line (V349f, ui/studio-bar.js); the path, always in view (V368, ui/path-bar.js)
     src/js/engine/workflow/             the project's workflow, local: notes, tasks, timer, calendar (V350a); restore points, issue a set, report binder (V350b, workflow/wf-records.js); the apps' own items opened from it (V350c, workflow/wf-apps.js); contacts and a call log (V350d, workflow/wf-people.js)
-    src/js/engine/commands/             command catalogue and map (every sister app's tools in it, Ctrl+K, V346: hub/craft-search.js, its index written by tools/craft_tools.py)
+    src/js/engine/commands/             command catalogue and map (every sister app's tools in it, Ctrl+K, V346: hub/craft-search.js, its index written by tools/craft_tools.py; BimCraft's in hub/bim-tools.js, read from its running page by tools/bim_tools.mjs, and the words people use at work in commands/words.js, V374)
     src/js/engine/testing/              window.__a3d* hooks the suites drive
     src/py/bim_ladybug.py               Ladybug adapter (Python), embedded by tools/embed_py.py
 

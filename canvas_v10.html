@@ -44,6 +44,9 @@ body.light-theme #a3d-cmdpal .a3d-cmdrow{color:#30343b}
 #a3d-cmdpal .a3d-cmdkbd i{font-style:normal;opacity:.5;margin:0 2px;font-size:10px}
 #a3d-cmdpal .a3d-cmdhd{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:rgba(196,211,237,.45);padding:8px 10px 3px;font-weight:800}
 #a3d-cmdpal .a3d-cmdnone{cursor:default;font-weight:600}
+#a3d-cmdpal .a3d-cmdnote{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:inherit;opacity:.8}
+#a3d-cmdpal a.a3d-cmdtell{color:inherit;text-decoration:none;min-height:32px}
+#a3d-cmdpal a.a3d-cmdtell .a3d-cmdname{text-decoration:underline}
 #a3d-cmdpal .a3d-cmdfoot{display:flex;gap:14px;flex-wrap:wrap;align-items:center;padding:8px 6px 2px;border-top:1px solid rgba(196,211,237,.1);margin-top:6px;font-size:10.5px;color:rgba(196,211,237,.5)}
 #a3d-cmdpal .a3d-cmdfoot kbd{margin-right:2px}
 #a3d-cmdpal .a3d-cmdcount{margin-left:auto}
@@ -3098,7 +3101,14 @@ body:not(.light-theme) select{color-scheme:dark}
           h+=rowHtml(rows[i],i);
         }
         count.textContent=q?(res.length+' match'+(res.length===1?'':'es')):(res.length+' commands');
-        if(!rows.length)h='<div class="a3d-cmdrow a3d-cmdnone">No matching command \u2014 try fewer letters, or ? for the keyboard shortcuts</div>';
+        /* __acad3dV374: what the words lead to is introduced; a word nothing answers to can be told */
+        var note=q&&rows.length&&window.__a3dWordNote?window.__a3dWordNote(q):'';
+        if(note)h='<div class="a3d-cmdhd a3d-cmdnote">'+escH(note)+'</div>'+h;
+        if(!rows.length){
+          h='<div class="a3d-cmdrow a3d-cmdnone">No tool found for \u201c'+escH(q)+'\u201d \u2014 try fewer letters, or ? for the keyboard shortcuts</div>';
+          if(q&&window.__a3dWordReport)h+='<a class="a3d-cmdrow a3d-cmdtell" href="'+escH(window.__a3dWordReport(q))+'" target="_blank" rel="noopener"><span class="a3d-cmdmain"><span class="a3d-cmdname">Tell us the word</span>'+
+            '<span class="a3d-cmddesc"> \u2014 opens a report page with it filled in; nothing is sent until you press there</span></span></a>';
+        }
       }
       results.innerHTML=h;
       active=0;
@@ -3127,7 +3137,7 @@ body:not(.light-theme) select{color-scheme:dark}
       try{if(document.activeElement===input)document.body.focus();}catch(eF){}
     }
     function runIdx(i){
-      var c=rows[i]; if(!c) return;
+      var c=rows[i],tell=results.querySelector('.a3d-cmdtell'); if(!c){if(tell&&tell.classList.contains('active')){tell.click();closePal();}else if(tell)tell.classList.add('active');return;}   /* __acad3dV374: Enter chooses it, Enter again opens it: a slip of the hand opens nothing */
       closePal();
       if(c.kind==='key'){
         if(c.cmd&&window.__a3dCommandRun){if(!window.__a3dCommandRun('cmd:'+c.cmd)&&window.__a3dToast)window.__a3dToast(c.cmd+' is not available here');}
@@ -47159,15 +47169,14 @@ function bimCraftAppPanelsOff(){
    a tab of BimCraft's right panel, which the app keeps shut (bimcraft-app.js, bimCraftAppPalette), has that tab shown. One press
    waits at a time: a later one takes its place, Escape or leaving BIM drops it. */
 var A3D_BPR={job:null,t:0,making:null,esc:false,max:30000,step:100,settle:500};
-var BIM_BPR_SHUT=/Open an IFC first|Wait for the current operation/;   /* BimCraft's words (lang/en.json ws.why.open, ws.why.busy) while nothing is open yet */
-/* on a phone BimCraft builds no ribbon: the tool's own button instead, by BimCraft's map from one to the other (its
-   workspace/engine.js, ENGINE); any not here is the tool of the same name. 1: its Draw mode is turned on first, as BimCraft does */
-var BIM_BPR_BARE={component:['[data-mtool="family"]',1],level:['[data-lv-addmany]',1],sheet:['[data-res-sheetsopen]',1],
-  loadfamily:['[data-fam-list]',0],analysis:['[data-rtab="analysis"]',0]};
+var BIM_BPR_SHUT=/Open an IFC first|Wait for the current operation|open a model or start a new building first/i;   /* BimCraft's words (lang/en.json ws.why.open, ws.why.busy) while nothing is open yet */
+/* on a phone BimCraft builds no ribbon: the tool's own button instead, by BimCraft's own map from one to the other (hub/bim-tools.js, V374);
+   any without one is the tool of the same name. 1: its Draw mode is turned on first, as BimCraft does */
 function bimBprBare(d,sel){
-  var m=/data-ws-command="([a-z]+)"/.exec(sel);
+  var R=HUB_BIM_TOOLS.rows,i,m=/data-ws-command="([a-z0-9.-]+)"/.exec(sel);
   if(!m||!d.documentElement.classList.contains('cc-phone')||d.querySelector('[data-ws-tab]'))return null;
-  return BIM_BPR_BARE[m[1]]||['[data-mtool="'+m[1]+'"]',1];
+  for(i=0;i<R.length;i++)if(R[i][3]===m[1]&&R[i][5])return [R[i][5],R[i][6]];
+  return ['[data-mtool="'+m[1]+'"]',1];
 }
 function bimBprDoc(){var d=null;try{d=A3D_BCA.frame&&A3D_BCA.frame.contentDocument;}catch(e){d=null;}return d;}
 /* the tool's own words for why it is off, without its name; '' when it is on */
@@ -90796,6 +90805,17 @@ function hubHandOff(act,cmd){
   bimBprGo({label:m.label,sel:p.press,tab:p.tab,done:function(ok){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:ok});}});
   return true;
 }
+/* __acad3dV374: which of BimCraft's ribbon tools an app action already opens (hubHandOff): {its command: the action} */
+function hubBimActs(){
+  var out={};
+  hubList().forEach(function(m){
+    var p,q;
+    if(m.block!=='app'||!m.act||hubPick(hubList(),hubWinners(),m.cap,m.domain)!=='bimcraft')return;
+    p=hubProvider('bimcraft',m.cap);q=p&&/^\[data-ws-command="([^"]+)"\]$/.exec(p.press||'');
+    if(q&&!out[q[1]])out[q[1]]=m.act;
+  });
+  return out;
+}
 /* __acad3dV337b: a typed command of the app's whose capability is another block's: handed off as its ribbon action is */
 function hubHandOffCmd(name){return hubHandOff(null,String(name||''));}
 /* ---- the event bus ---- */
@@ -91927,13 +91947,198 @@ var HUB_CRAFT_TOOLS=[
   ["detail", "Output", "act:kiss", "KISS file for fabrication software", "Bill of materials as a KISS file (.kss) for fabrication management software: assemblies, parts, phases as sequences, holes, copes and welds"],
   ["detail", "Output", "act:ids", "Check against IDS…", "Check the IFC against a client's IDS file (Information Delivery Specification) before you deliver it"]
 ];
+/* bim-tools.js -- V374, written by tools/bim_tools.mjs from BimCraft's running page (never edited by hand): every tool of its
+   ribbon that is built, [tab, the tab's name, group, command, label, its own button for a phone, 1 when Draw is on first], for the
+   one search (Ctrl+K). from: the edition read. */
+var HUB_BIM_TOOLS={from:'0.13.0',rows:[
+  ["architecture","Architecture","Select","select","Modify"],
+  ["architecture","Architecture","Select","model.select","Select","[data-mtool=\"select\"]",1],
+  ["architecture","Architecture","Select","model.draw","Draw","[data-model-toggle]",0],
+  ["architecture","Architecture","Build","wall","Wall"],
+  ["architecture","Architecture","Build","door","Door","[data-mtool=\"door\"]",1],
+  ["architecture","Architecture","Build","window","Window","[data-mtool=\"window\"]",1],
+  ["architecture","Architecture","Build","component","Component","[data-mtool=\"family\"]",1],
+  ["architecture","Architecture","Build","column","Column","[data-mtool=\"column\"]",1],
+  ["architecture","Architecture","Build","roof","Roof","[data-mtool=\"roof\"]",1],
+  ["architecture","Architecture","Build","ceiling","Ceiling","[data-mtool=\"ceiling\"]",1],
+  ["architecture","Architecture","Build","floor","Floor","[data-mtool=\"floor\"]",1],
+  ["architecture","Architecture","Build","curtain","Curtain System","[data-mtool=\"curtain\"]",1],
+  ["architecture","Architecture","Build","curtaingrid","Curtain Grid","[data-mtool=\"curtaingrid\"]",1],
+  ["architecture","Architecture","Build","mullion","Mullion","[data-mtool=\"mullion\"]",1],
+  ["architecture","Architecture","Build","wall.rect","Wall rectangle","[data-mtool=\"wrect\"]",1],
+  ["architecture","Architecture","Build","wall.rectrot","Wall rotated rectangle","[data-mtool=\"wrectrot\"]",1],
+  ["architecture","Architecture","Build","wall.polygon","Wall polygon","[data-mtool=\"wpoly\"]",1],
+  ["architecture","Architecture","Build","wall.arccentre","Wall arc by center","[data-mtool=\"warcc\"]",1],
+  ["architecture","Architecture","Build","wall.arctangent","Wall tangent arc","[data-mtool=\"wtan\"]",1],
+  ["architecture","Architecture","Build","wall.pick","Walls on picked lines","[data-mtool=\"wpick\"]",1],
+  ["architecture","Architecture","Build","wall.trace","Walls round an outline","[data-mtool=\"wtrace\"]",1],
+  ["architecture","Architecture","Build","model.niche","Niche","[data-mtool=\"niche\"]",1],
+  ["architecture","Architecture","Build","model.family","Place family","[data-mtool=\"family\"]",1],
+  ["architecture","Architecture","Build","model.floorbyoutline","Floor by outline","[data-mtool=\"drawfloor\"]",1],
+  ["architecture","Architecture","Build","model.ceilingbyoutline","Ceiling by outline","[data-mtool=\"drawceiling\"]",1],
+  ["architecture","Architecture","Build","build.roofplane","Roof plane","[data-mtool=\"roofplane\"]",1],
+  ["architecture","Architecture","Build","build.countertop","Countertop","[data-mtool=\"countertop\"]",1],
+  ["architecture","Architecture","Circulation","railing","Railing","[data-mtool=\"railing\"]",1],
+  ["architecture","Architecture","Circulation","ramp","Ramp","[data-mtool=\"ramp\"]",1],
+  ["architecture","Architecture","Circulation","stair","Stair","[data-mtool=\"stair\"]",1],
+  ["architecture","Architecture","Circulation","build.stairsketch","Sketch stair","[data-mtool=\"stairsketch\"]",1],
+  ["architecture","Architecture","Model","modeltext","Model Text","[data-mtool=\"modeltext\"]",1],
+  ["architecture","Architecture","Model","modelline","Model Line","[data-mtool=\"modelline\"]",1],
+  ["architecture","Architecture","Model","modelgroup","Model Group","[data-mtool=\"mgroup\"]",1],
+  ["architecture","Architecture","Room & Area","room","Room","[data-mtool=\"room\"]",1],
+  ["architecture","Architecture","Room & Area","roomseparator","Room Separator","[data-mtool=\"roomsep\"]",1],
+  ["architecture","Architecture","Room & Area","tagroom","Tag Room","[data-mtool=\"tagroom\"]",1],
+  ["architecture","Architecture","Room & Area","area","Area","[data-mtool=\"area\"]",1],
+  ["architecture","Architecture","Room & Area","areaboundary","Area Boundary","[data-mtool=\"areabound\"]",1],
+  ["architecture","Architecture","Room & Area","tagarea","Tag Area","[data-mtool=\"tagarea\"]",1],
+  ["architecture","Architecture","Opening","byface","By Face","[data-mtool=\"byface\"]",0],
+  ["architecture","Architecture","Opening","shaft","Shaft","[data-mtool=\"shaft\"]",1],
+  ["architecture","Architecture","Opening","wallopening","Wall Opening","[data-mtool=\"wsopen\"]",1],
+  ["architecture","Architecture","Opening","vertical","Vertical Opening","[data-mtool=\"vopening\"]",1],
+  ["architecture","Architecture","Opening","dormer","Dormer","[data-mtool=\"dormer\"]",1],
+  ["architecture","Architecture","Datum","level","Level","[data-lv-addmany]",1],
+  ["architecture","Architecture","Datum","grid","Grid","[data-mtool=\"grid\"]",1],
+  ["architecture","Architecture","Work Plane","workplane","Set Work Plane","[data-mtool=\"workplane\"]",0],
+  ["architecture","Architecture","Work Plane","showplane","Show Work Plane","[data-wp-show]",1],
+  ["architecture","Architecture","Work Plane","referenceplane","Reference Plane","[data-mtool=\"refplane\"]",1],
+  ["architecture","Architecture","Work Plane","viewer","Work Plane Viewer","[data-wp-viewer]",1],
+  ["structure","Structure","Structure","framing","Framing","[data-mtool=\"framing\"]",1],
+  ["structure","Structure","Structure","foundation","Foundation","[data-mtool=\"foundation\"]",1],
+  ["structure","Structure","Structure","model.beam","Beam","[data-mtool=\"beam\"]",1],
+  ["structure","Structure","Structure","model.footing","Footing","[data-mtool=\"footing\"]",1],
+  ["systems","Systems","HVAC","duct","Duct","[data-mtool=\"duct\"]",1],
+  ["systems","Systems","HVAC","mep.equipment","Equipment","[data-mtool=\"equip\"]",1],
+  ["systems","Systems","Plumbing & Piping","pipe","Pipe","[data-mtool=\"pipe\"]",1],
+  ["systems","Systems","Plumbing & Piping","mep.valve","Valve","[data-mtool=\"valve\"]",1],
+  ["systems","Systems","Plumbing & Piping","mep.weld","Field weld","[data-mtool=\"weld\"]",1],
+  ["systems","Systems","Electrical","electrical","Electrical Devices","[data-mtool=\"electrical\"]",1],
+  ["systems","Systems","Electrical","build.electrical","Electrical","[data-mtool=\"electrical\"]",1],
+  ["insert","Insert","Link","link","Link IFC","[data-model-add]",0],
+  ["insert","Insert","Import","cad","Import CAD","[data-trace-open]",1],
+  ["insert","Insert","Import","image","Image","[data-mtool=\"picture\"]",1],
+  ["insert","Insert","Import","model.picture","Picture background","[data-mtool=\"picture\"]",1],
+  ["insert","Insert","Import","model.traceref","Trace reference","[data-mtool=\"traceref\"]",1],
+  ["insert","Insert","Load from Library","loadfamily","Load Family","[data-fam-list]",0],
+  ["insert","Insert","Load from Library","build.symbols","Symbol palette","[data-sym-open], [data-sym-toolbar]",1],
+  ["insert","Insert","Load from Library","build.symbollink","Symbol link","[data-symlink-open]",1],
+  ["insert","Insert","Load from Library","library.equipment","Equipment","[data-lib-tool=\"equipment\"]",0],
+  ["insert","Insert","Load from Library","library.credits","Library credits","[data-lib-tool=\"credits\"]",0],
+  ["insert","Insert","Project Libraries","build.panels","Panel drawings","[data-panels-open]",1],
+  ["annotate","Annotate","Dimension","dimension","Dimension","[data-mtool=\"dimPts\"]",1],
+  ["annotate","Annotate","Dimension","chain","Chained Dimension","[data-mtool=\"dimChain\"]",1],
+  ["annotate","Annotate","Dimension","dimwall","Dimension This Wall","[data-mtool=\"dimWall\"]",1],
+  ["annotate","Annotate","Dimension","angular","Angular Dimension","[data-mtool=\"dimAngle\"]",1],
+  ["annotate","Annotate","Dimension","wall.refdimension","Reference dimension","[data-mtool=\"wallDimension\"]",1],
+  ["annotate","Annotate","Detail","detailline","Detail Line","[data-mtool=\"dline\"]",1],
+  ["annotate","Annotate","Detail","filledregion","Filled Region","[data-mtool=\"dhatch\"]",1],
+  ["annotate","Annotate","Detail","draft.line","Line","[data-mtool=\"dline\"]",1],
+  ["annotate","Annotate","Detail","draft.polyline","Polyline","[data-mtool=\"dpoly\"]",1],
+  ["annotate","Annotate","Detail","draft.rectangle","Rectangle","[data-mtool=\"drect\"]",1],
+  ["annotate","Annotate","Detail","draft.hatch","Hatch region","[data-mtool=\"dhatch\"]",1],
+  ["annotate","Annotate","Detail","model.hatch","Hatch","[data-mtool=\"hatch\"]",1],
+  ["annotate","Annotate","Text","text","Text","[data-mtool=\"noteText\"]",1],
+  ["annotate","Annotate","Text","leader","Leader","[data-mtool=\"noteLeader\"]",1],
+  ["annotate","Annotate","Text","spot","Spot Level","[data-mtool=\"spot\"]",1],
+  ["analyze","Analyze","Structural","analysis","Structural Analysis","[data-rtab=\"analysis\"]",0],
+  ["analyze","Analyze","Energy","daylight","Daylight Analysis","[data-rtab=\"daylight\"]",0],
+  ["analyze","Analyze","Coordination","clash","Interference Check"],
+  ["analyze","Analyze","Coordination","checks","Model Checks"],
+  ["massing-and-site","Massing and site","Site","terrain","Terrain","[data-mtool=\"terrain\"]",1],
+  ["massing-and-site","Massing and site","Site","build.pad","Building pad","[data-mtool=\"pad\"]",1],
+  ["massing-and-site","Massing and site","Site","build.paving","Paving","[data-mtool=\"paving\"]",1],
+  ["massing-and-site","Massing and site","Site","site.outline","Site","[data-mtool=\"site\"]",1],
+  ["massing-and-site","Massing and site","Site","site.buildingline","Building line","[data-mtool=\"bline\"]",1],
+  ["massing-and-site","Massing and site","Site","site.servitude","Servitude","[data-mtool=\"servitude\"]",1],
+  ["view","View","Graphics","detail","Detail Level"],
+  ["view","View","Graphics","vis.hide","Hide","[data-vis=\"hide\"]",0],
+  ["view","View","Graphics","vis.isolate","Isolate","[data-vis=\"isolate\"]",0],
+  ["view","View","Graphics","vis.ghost","See through","[data-vis=\"ghost\"]",0],
+  ["view","View","Graphics","vis.all","Show all","[data-vis=\"all\"]",0],
+  ["view","View","Graphics","view.edges","Edges","[data-toolbar] [data-toggle=\"edges\"]",0],
+  ["view","View","Graphics","view.spaces","Spaces","[data-toolbar] [data-toggle=\"spaces\"]",0],
+  ["view","View","Graphics","view.secbox","Section box round the pick","[data-vis=\"secbox\"]",0],
+  ["view","View","Graphics","view.dims","Dimensions","[data-model-dims]",1],
+  ["view","View","Graphics","view.cloud","Point clouds","[data-cloud-open]",0],
+  ["view","View","Graphics","view.maps","Map layers","[data-map-open]",0],
+  ["view","View","Graphics","tools.paint","Paint materials","[data-paint-open]",0],
+  ["view","View","Graphics","model.pens","Pen overrides","[data-mtool=\"pens\"]",1],
+  ["view","View","Create","three","3D View"],
+  ["view","View","Create","section","Section","[data-mtool=\"section\"]",1],
+  ["view","View","Create","callout","Callout","[data-mtool=\"callout\"]",1],
+  ["view","View","Create","elevation","Elevation","[data-mtool=\"elevation\"]",1],
+  ["view","View","Create","plan","Floor Plan"],
+  ["view","View","Create","rcp","Reflected Ceiling Plan"],
+  ["view","View","Create","schedule","Schedules"],
+  ["view","View","Create","view.plan","Plan","[data-model-layout=\"plan\"]",0],
+  ["view","View","Create","view.split","Plan and 3D","[data-model-layout=\"split\"]",0],
+  ["view","View","Create","view.3d","3D","[data-model-layout=\"3d\"]",0],
+  ["view","View","Create","view.top","Top","[data-toolbar] [data-view=\"top\"]",0],
+  ["view","View","Create","view.front","Front","[data-toolbar] [data-view=\"front\"]",0],
+  ["view","View","Create","view.side","Side","[data-toolbar] [data-view=\"side\"]",0],
+  ["view","View","Create","view.planfit","Fit the plan","[data-model-fit]",1],
+  ["view","View","Create","view.walk","Walk","[data-toolbar] [data-toggle=\"walk\"]",0],
+  ["view","View","Create","view.views","Views and walkthroughs","[data-saved-views]",0],
+  ["view","View","Create","view.render","Render a picture","[data-render-open]",0],
+  ["view","View","Create","build.section","Section line","[data-mtool=\"section\"]",1],
+  ["view","View","Sheet Composition","sheet","Sheet","[data-res-sheetsopen]",1],
+  ["view","View","Sheet Composition","placeview","Place View","[data-res-sheetsopen]",1],
+  ["view","View","Sheet Composition","legend","Material Legend","[data-res-sheetsopen]",1],
+  ["view","View","Sheet Composition","assemblyschedule","Assembly Schedule","[data-res-sheetsopen]",1],
+  ["view","View","Windows","tile","Tile Views","[data-model-layout=\"split\"]",1],
+  ["view","View","Windows","view.live","Live view","[data-live-open]",0],
+  ["view","View","Windows","view.livewindow","Live view in a new window","[data-live-window]",0],
+  ["view","View","Windows","view.vr","Review in VR","[data-xr-enter]",0],
+  ["manage","Manage","Settings","materials","Materials","[data-materials-menu]",0],
+  ["manage","Manage","Settings","units","Project Units"],
+  ["manage","Manage","Project Resources","assembly","Edit Type"],
+  ["manage","Manage","Project Resources","model.classification","Classification","[data-cls-open]",1],
+  ["manage","Manage","Project Resources","model.typepacks","Type packs","[data-typepack-open]",1],
+  ["manage","Manage","Project Settings","phases","Phases"],
+  ["manage","Manage","Inquiry","tools.measure","Measure","[data-toolbar] [data-toggle=\"measure\"]",0],
+  ["quantification","Quantification","Quantities","takeoff","Takeoff","[data-res-takeoff]",1],
+  ["modify","Modify","Select","edit.select-all","Select all","[data-edit-menu] [data-act=\"select-all\"]",0],
+  ["modify","Modify","Select","edit.select-none","Select none","[data-edit-menu] [data-act=\"select-none\"]",0],
+  ["modify","Modify","Clipboard","copy","Copy","[data-edit-menu] [data-act=\"copy\"]",0],
+  ["modify","Modify","Clipboard","edit.cut","Cut","[data-edit-menu] [data-act=\"cut\"]",0],
+  ["modify","Modify","Clipboard","edit.paste","Paste","[data-edit-menu] [data-act=\"paste\"]",0],
+  ["modify","Modify","Clipboard","edit.paste-in-place","Paste in place","[data-edit-menu] [data-act=\"paste-in-place\"]",0],
+  ["modify","Modify","Clipboard","edit.duplicate","Duplicate","[data-edit-menu] [data-act=\"duplicate\"]",0],
+  ["modify","Modify","Clipboard","edit.create-similar","Create similar","[data-model-similar]",1],
+  ["modify","Modify","Modify","move","Move","[data-mtool=\"move\"]",1],
+  ["modify","Modify","Modify","rotate","Rotate","[data-mtool=\"rotate\"]",1],
+  ["modify","Modify","Modify","trim","Trim/Extend","[data-mtool=\"trim\"]",1],
+  ["modify","Modify","Modify","mirror","Mirror","[data-mtool=\"mirror\"]",1],
+  ["modify","Modify","Modify","align","Align","[data-mtool=\"align\"]",1],
+  ["modify","Modify","Modify","offset","Offset","[data-mtool=\"woffset\"]",1],
+  ["modify","Modify","Modify","split","Split Element","[data-mtool=\"wsplit\"]",1],
+  ["modify","Modify","Modify","delete","Delete","[data-edit-menu] [data-act=\"delete\"]",0],
+  ["modify","Modify","Modify","pin","Pin","[data-mod-pin=\"pin\"]",0],
+  ["modify","Modify","Modify","array","Array","[data-mtool=\"array\"]",1],
+  ["modify","Modify","Modify","unpin","Unpin","[data-mod-pin=\"unpin\"]",0],
+  ["modify","Modify","Modify","modify.trim","Trim / extend","[data-mtool=\"trim\"]",1],
+  ["modify","Modify","Modify","modify.corner","Corner","[data-mtool=\"corner\"]",1],
+  ["modify","Modify","Modify","modify.distribute","Distribute","[data-mtool=\"distribute\"]",1],
+  ["modify","Modify","Modify","modify.unpinall","Unpin all","[data-modify-menu] [data-mod-run=\"unpinall\"]",0],
+  ["modify","Modify","Geometry","wall.split","Split wall","[data-mtool=\"wsplit\"]",1],
+  ["modify","Modify","Geometry","wall.delsegment","Delete wall segment","[data-mtool=\"wdelseg\"]",1],
+  ["modify","Modify","Geometry","wall.connect","Rejoin wall parts","[data-mtool=\"wrejoin\"]",1],
+  ["modify","Modify","Geometry","wall.boxstretch","Box stretch walls","[data-mtool=\"wbox\"]",1],
+  ["modify","Modify","Geometry","wall.alignlock","Align and lock wall","[data-mtool=\"walign\"]",1],
+  ["modify","Modify","Geometry","wall.joinstyle","Wall join style","[data-mtool=\"wjoinstyle\"]",1],
+  ["modify","Modify","Geometry","wall.disallow","Disallow wall join","[data-mtool=\"wdisjoin\"]",1],
+  ["modify","Modify","Geometry","wall.layerpriority","Wall layer priority","[data-wall-layerprio]",1],
+  ["modify","Modify","Geometry","wall.swaptype","Swap wall type","[data-wall-swaptype]",1],
+  ["modify","Modify","Geometry","wall.attach","Attach wall top or base","[data-mtool=\"wsattach\"]",1],
+  ["modify","Modify","Geometry","wall.profile","Edit wall profile","[data-mtool=\"wsprofile\"]",1],
+  ["modify","Modify","Geometry","wall.slant","Slant wall","[data-mtool=\"wsslant\"]",1]
+]};
 /* __acad3dV346: one search over every tool. Each sister app's toolbar (HUB_CRAFT_TOOLS, written from its own page by
    tools/craft_tools.py) joins the app's own commands in the command catalogue, so Ctrl+K finds a Detail base plate or a
    CAD fillet as it finds WALL. A tool runs as its ribbon button does: its app's tab is opened if it is not, and the tool
    is pressed in its page once that is ready. When it cannot run now, the search says why. docs/research/
    research-one-search.md. */
 var HUB_CRAFT_BAR={civil:'cv',cad:'cc',parts:'pc',takeoff:'tc',markup:'mc',model:'mc',detail:'dc'};
-var A3D_CRAFTSEARCH={items:null};
+var A3D_CRAFTSEARCH={items:null,bim:null};
 function hubCraftOf(tab){
   var i;for(i=0;i<HUB_CRAFTS.length;i++)if(HUB_CRAFTS[i].id===tab)return HUB_CRAFTS[i];
   return null;
@@ -91957,6 +92162,24 @@ function hubCraftToolItems(){
   });
   A3D_CRAFTSEARCH.items=out;
   return out;
+}
+/* __acad3dV374: BimCraft's ribbon tools (HUB_BIM_TOOLS, read from its running page by tools/bim_tools.mjs), as the others */
+function hubBimToolItems(){
+  if(A3D_CRAFTSEARCH.bim)return A3D_CRAFTSEARCH.bim;
+  A3D_CRAFTSEARCH.bim=HUB_BIM_TOOLS.rows.map(function(r){
+    return {id:'craft:bim:'+r[3],name:r[4],aliases:[],desc:r[4]+(r[2]&&r[2]!==r[4]?', under '+r[2]:'')+' in BIM',cad:null,act:null,where:['BIM \u203a '+r[1]+' \u203a '+r[2]],keys:null,
+      terms:'BIM BimCraft building',craft:{tab:'bim',tid:r[3],ws:r[0],block:'bimcraft',name:'BIM'}};
+  });
+  return A3D_CRAFTSEARCH.bim;
+}
+function hubBimToolOff(){
+  return bimCraftAppUrl(window.location&&window.location.protocol,'x')?'':'BIM opens only when the app is served over the web (http or https), not from a file';
+}
+/* pressed as its ribbon button is: the press waits for the building, and starts an empty one when there is none (bim/bim-press.js) */
+function hubBimToolRun(it){
+  if(hubBimToolOff())return false;
+  return bimBprGo({label:it.name,sel:'[data-ws-block="ribbon"][data-ws-command="'+it.craft.tid+'"]',tab:it.craft.ws,
+    done:function(ok){hubEmit('hub.ran',{cap:'tool:'+it.craft.tid,domain:'building',block:'bimcraft',ok:ok});}});
 }
 /* why a tool cannot run now, or '' (it runs: its tab opens first when it is not open) */
 function hubCraftToolOff(tab,tid){
@@ -91983,6 +92206,79 @@ function hubCraftToolRun(tab,tid){
   if(!c||!sel||hubCraftToolOff(tab,tid))return false;
   hubEmit('hub.ran',{cap:'tool:'+tid,domain:c.domain,block:c.block,ok:true});
   return hubCraftPress(c.block,sel);
+}
+/* words.js -- V374 part B (docs/work-orders/v374/SPEC.md): the words people use at work, and the tools each leads to. Find a tool puts
+   these first, before what it finds by the tools' own names. A row: [phrases, ids, a line said above the answers (only when typed in
+   full)]. An id is a row of the search; craft:bim:<command> is BimCraft's, shown as the app's own command where that is the same tool.
+   Every id is proven to exist (tests/unit/words.test.mjs). */
+var BIM_WORDS_NONE='No tool here works this out. The nearest:';
+var BIM_WORDS=[
+  [['punch list','punch item','snag','snag list','defect','deficiency'],['cmd:MARKUP','cmd:WFAPPS'],'Punch items are kept in Markup, on an open sheet:'],
+  [['daily log','daily report','site diary','site report'],['cmd:MARKUP','cmd:WORKFLOW'],'Daily logs are kept in Markup, on an open sheet:'],
+  [['photo','progress photo','site photo'],['cmd:FIELD','cmd:FACADE']],
+  [['checklist','safety','inspection'],['cmd:FIELD']],
+  [['rfi','submittal'],['cmd:MARKUP','cmd:WFAPPS'],'RFIs and submittals are kept in Markup, on an open sheet:'],
+  [['shop drawing'],['craft:detail:act:shop','cmd:WFAPPS']],
+  [['task','to do','deadline','meeting','calendar'],['cmd:WORKFLOW']],
+  [['transmittal','issue drawings'],['cmd:ISSUESET']],
+  [['schedule'],['craft:bim:schedule','cmd:WORKFLOW']],
+  [['door schedule','window schedule','room schedule'],['craft:bim:schedule']],
+  [['gantt','programme','construction schedule'],['cmd:WORKFLOW']],
+  [['price','cost','estimate','budget'],['craft:takeoff:act:prices','cmd:TAKEOFF']],
+  [['compare revisions','revision','slip sheet'],['craft:markup:act:slip-sheet','cmd:MARKUP','cmd:REVCLOUD']],
+  [['clash','clash detection','coordination'],['craft:bim:clash','cmd:WFAPPS']],
+  [['duct','hvac','ductwork'],['craft:bim:duct','craft:bim:mep.equipment']],
+  [['pipe','plumbing'],['craft:bim:pipe','craft:civil:cmd:pipe']],
+  [['panel schedule'],['craft:bim:schedule','craft:bim:electrical']],
+  [['electrical','outlet','light fixture','lighting'],['craft:bim:electrical','craft:bim:build.electrical']],
+  [['sprinkler'],['craft:bim:mep.equipment','craft:bim:loadfamily']],
+  [['rebar','reinforcement'],['craft:detail:act:tool:footing','craft:detail:act:rc-sheets','craft:detail:act:report']],
+  [['truss','joist','framing'],['craft:bim:framing']],
+  [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
+  [['shear tab'],['craft:detail:act:sheartabs']],
+  [['retaining wall'],['craft:bim:wall','craft:civil:cmd:pad','craft:civil:cmd:geo-soil']],
+  [['pile','foundation'],['craft:bim:foundation','craft:bim:model.footing']],
+  [['load','moment','deflection'],['craft:bim:analysis']],
+  [['storm drain','sewer','manhole','culvert','inlet'],['craft:civil:cmd:pipe','craft:civil:cmd:utilities']],
+  [['boring','borehole','soil','groundwater','settlement','slope stability'],['craft:civil:cmd:geo-soil']],
+  [['traverse','control survey'],['craft:civil:cmd:geo-survey','cmd:SURVEYCHECK']],
+  [['earthwork'],['craft:civil:cmd:eg-earthwork','cmd:CUTFILL']],
+  [['cut and fill'],['cmd:CUTFILL','craft:civil:cmd:eg-earthwork']],
+  [['contour'],['craft:civil:cmd:ground-contours','cmd:SURVEY']],
+  [['floor plan'],['craft:bim:plan','act:v:top','act:m:exportpdf']],
+  [['print plan'],['act:m:exportpdf','cmd:PLOT']],
+  [['north arrow'],['act:m:exportpdf','cmd:TRUENORTH'],'The printed plan carries the north:'],
+  [['elevation'],['craft:bim:elevation','cmd:SPOTELEV','cmd:ELEVATIONMAP']],
+  [['as-built'],['craft:civil:cmd:eg-progress','craft:bim:checks','craft:civil:cmd:gis-export']],
+  [['heat load'],['cmd:CLIMATE'],BIM_WORDS_NONE],
+  [['bearing capacity'],['craft:civil:cmd:geo-soil'],BIM_WORDS_NONE],
+  [['change order'],['craft:takeoff:act:prices','cmd:WFAPPS'],BIM_WORDS_NONE]
+];
+
+/* ---- pure (tests/unit/words.test.mjs) ---- */
+function bimWdPlain(s){
+  return String(s==null?'':s).toLowerCase().replace(/-/g,' ').replace(/\s+/g,' ').replace(/^ | $/g,'').split(' ').map(function(w){
+    return w.length>3&&/[^s]s$/.test(w)?w.slice(0,-1):w;}).join(' ');
+}
+/* WO-01: the ids a phrase leads to: a row's phrase that is it, then one that begins with it, then one that stands in it */
+function bimWdFind(q,T){
+  var p=bimWdPlain(q),out=[],seen={},pass,i,j,k,r,ph,hit;
+  if(!p)return out;
+  for(pass=0;pass<3;pass++)for(i=0;i<(T||[]).length;i++){
+    r=T[i];hit=false;
+    for(j=0;j<r[0].length&&!hit;j++){
+      ph=bimWdPlain(r[0][j]);
+      hit=pass===0?ph===p:pass===1?p.length>=3&&ph.indexOf(p)===0:(' '+p+' ').indexOf(' '+ph+' ')>=0;
+    }
+    if(hit)for(k=0;k<r[1].length;k++)if(!seen['$'+r[1][k]]){seen['$'+r[1][k]]=1;out.push(r[1][k]);}
+  }
+  return out;
+}
+/* the line to say above the answers, when one of its row's phrases was typed in full; or '' */
+function bimWdNote(q,T){
+  var p=bimWdPlain(q),i,j;
+  for(i=0;p&&i<(T||[]).length;i++)if(T[i][2])for(j=0;j<T[i][0].length;j++)if(bimWdPlain(T[i][0][j])===p)return T[i][2];
+  return '';
 }
   /* ================= __acad3dV128: one catalogue of every command ================= */
   /* A ribbon action that IS a typed command: one entry, the command's, with the ribbon place added */
@@ -92142,7 +92438,14 @@ function hubCraftToolRun(tab,tid){
       it={id:'act:'+a,name:nm,aliases:[],desc:BIM_ACT_DESC[a]||lbl,cad:null,act:a,where:[where],keys:null,terms:(BIM_CMD_TERMS[nm]||'')+' '+lbl};
       out.push(it);byName[nm]=it;
     }
-    return out.concat(hubCraftToolItems());   /* __acad3dV346: every sister app's tools, after the app's own */
+    /* __acad3dV374: BimCraft's tools; one that an action above already opens is that action's row, with its place in BIM */
+    var acts=hubBimActs(),bim=[];
+    hubBimToolItems().forEach(function(t){
+      var a=acts[t.craft.tid],cad=a&&BIM_ACT_CMD[a],own=a?((cad&&byCad[cad])||out.filter(function(x){return x.act===a||x.ribbon===a;})):[];
+      if(!own.length){bim.push(t);return;}
+      own.forEach(function(x){if(x.where.indexOf(t.where[0])<0)x.where.push(t.where[0]);x.bim=t.id;});
+    });
+    return out.concat(bim,hubCraftToolItems());   /* __acad3dV346: every sister app's tools, after the app's own */
   }
   function bimCmdWords(s){return String(s||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return !!w;});}
   function bimKeyNorm(s){return String(s||'').toLowerCase().replace(/\s+/g,'').replace(/cmd|ctrl|control|meta|\u2318/g,'mod');}
@@ -92176,14 +92479,17 @@ function hubCraftToolRun(tab,tid){
       if(kn===tn)return {tier:1.5};
     }
     if(nm.indexOf(t)===0)return {tier:2,hl:bimRange(0,t.length)};
+    k=nm.search(new RegExp('[^a-z0-9]'+t.replace(/[^a-z0-9]/g,'\\$&')));   /* where a word of the name begins with it */
     for(i=0;i<it.aliases.length;i++)if(it.aliases[i].toLowerCase().indexOf(t)===0)return {tier:3};
-    k=nm.indexOf(t);
-    if(k>0)return {tier:4,hl:bimRange(k,t.length)};
+    if(k>=0)return {tier:4,hl:bimRange(k+1,t.length)};
+    k=nm.indexOf(t);   /* __acad3dV374: our own names are run together (SUNSTUDY), so inside one is a word of it; inside a word of an app's tool ("duct" in Deduct) comes after every whole word */
+    if(k>0&&!it.craft)return {tier:4,hl:bimRange(k,t.length)};
     var words=bimCmdWords(it.desc+' '+it.terms+' '+(it.keys?it.keys.join(' '):''));
     for(i=0;i<words.length;i++)if(words[i].indexOf(t)===0)return {tier:5};
-    if(t.length>=2&&nm.charAt(0)===t.charAt(0)){var sq=bimSubseq(nm,t);if(sq)return {tier:6,hl:sq};}   /* an abbreviation: from the first letter */
+    if(k<0&&t.length>=2&&nm.charAt(0)===t.charAt(0)){var sq=bimSubseq(nm,t);if(sq)return {tier:6,hl:sq};}   /* an abbreviation: from the first letter */
     var ww=bimCmdWords(it.where.join(' '));
     for(i=0;i<ww.length;i++)if(ww[i].indexOf(t)===0)return {tier:7};
+    if(k>0)return {tier:7.5,hl:bimRange(k,t.length)};
     if(t.length>=4){
       if(bimEditWithin1(t,nm))return {tier:8,typo:true};
       for(i=0;i<it.aliases.length;i++)if(bimEditWithin1(t,it.aliases[i].toLowerCase()))return {tier:8,typo:true};
@@ -92204,7 +92510,7 @@ function hubCraftToolRun(tab,tid){
   }
   /* why an entry cannot run where the user is now, or '' */
   function bimCmdOff(it){
-    if(it.craft)return bimStartShowing()?'open a project first':hubCraftToolOff(it.craft.tab,it.craft.tid);   /* __acad3dV346 */
+    if(it.craft)return bimStartShowing()?'open a project first':it.craft.tab==='bim'?hubBimToolOff():hubCraftToolOff(it.craft.tab,it.craft.tid);   /* __acad3dV346 */
     if(bimStartShowing())return (it.cad&&BIM_START_CMDS[it.cad])?'':'open a project first';
     if(bimSheetOnScreen())return (it.cad?BIM_SHEET_CMDS[it.cad]:BIM_SHEET_ACTS[it.act])?'':'works on the model, not a sheet';
     return '';
@@ -92214,6 +92520,20 @@ function hubCraftToolRun(tab,tid){
       where:it.where.slice(),keys:it.keys?it.keys.slice():null,off:bimCmdOff(it)};
     if(extra)for(var k in extra)if(extra.hasOwnProperty(k))o[k]=extra[k];
     return o;
+  }
+  /* __acad3dV374: the words people use at work (words.js) lead: first a command typed by its own name, or a tool by its whole
+     name of two words or more; then what the words lead to; then what the search found */
+  function bimCmdWorded(s,cat,res){
+    var ids=bimWdFind(s,BIM_WORDS),by={},front=[],seen={},i,p=bimWdPlain(s);
+    if(!ids.length)return res;
+    for(i=0;i<cat.length;i++){by[cat[i].id]=cat[i];if(cat[i].bim)by[cat[i].bim]=cat[i];}
+    function put(r){if(!seen[r.it.id]){seen[r.it.id]=1;front.push(r);}}
+    res.forEach(function(r){
+      var a=r.it.aliases.map(function(x){return x.toLowerCase();});
+      if(!r.it.craft&&(r.it.name.toLowerCase()===s||a.indexOf(s)>=0)||p.indexOf(' ')>0&&bimWdPlain(r.it.name)===p)put(r);
+    });
+    ids.forEach(function(id){if(by[id])put({it:by[id],hl:null,typo:false});});
+    return front.concat(res.filter(function(r){return !seen[r.it.id]&&!r.typo;}));
   }
   /* The search. Every word typed must match; entries are ordered by how well, then by use. */
   function bimCmdSearch(q,limit){
@@ -92234,6 +92554,7 @@ function hubCraftToolRun(tab,tid){
     var direct=res.filter(function(r){return !r.typo;});
     if(direct.length)res=direct;
     res.sort(function(a,b){return (a.s-b.s)||(b.n-a.n)||(a.i-b.i);});
+    if(s)res=bimCmdWorded(s,cat,res);
     if(limit>0)res=res.slice(0,limit);
     return res.map(function(r){return bimCmdPublic(r.it,{hl:r.hl,typo:r.typo});});
   }
@@ -92249,7 +92570,8 @@ function hubCraftToolRun(tab,tid){
     var cat=bimCmdCatalog(),it=null,i,ran;
     for(i=0;i<cat.length;i++)if(cat[i].id===id){it=cat[i];break;}
     if(!it){a3dToast('That command is not available');return false;}
-    if(it.craft)ran=!bimCmdOff(it)&&hubCraftToolRun(it.craft.tab,it.craft.tid);   /* __acad3dV346: its app's tab, then the tool */
+    if(it.craft&&it.craft.tab==='bim')ran=!bimCmdOff(it)&&hubBimToolRun(it);   /* __acad3dV374 */
+    else if(it.craft)ran=!bimCmdOff(it)&&hubCraftToolRun(it.craft.tab,it.craft.tid);   /* __acad3dV346: its app's tab, then the tool */
     else if(it.cad)ran=!!(window.__a3dRunCmd&&window.__a3dRunCmd(it.cad));
     else{
       ran=bimRunAct(it.act)!==false;
@@ -94716,6 +95038,9 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dCommandSearch=function(q,limit){
     try{return bimCmdSearch(q,limit);}catch(eQ){console.warn('[BIM] The command search failed',eQ);return [];}
   };
+  /* __acad3dV374: the line above the answers, and where a word nothing answers to can be told (a page with it filled in: nothing is sent by itself) */
+  window.__a3dWordNote=function(q){return bimWdNote(q,BIM_WORDS);};
+  window.__a3dWordReport=function(q){return BIM_HOME_REPORT+'?title='+encodeURIComponent('Find a tool: no answer for "'+String(q||'').slice(0,80)+'"');};
   window.__a3dCommandRecent=function(k){
     try{return bimCmdRecent(k);}catch(eR){console.warn('[BIM] The recent commands could not be read',eR);return [];}
   };

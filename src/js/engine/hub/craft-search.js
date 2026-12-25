@@ -1,6 +1,9 @@
+import { bimCraftAppUrl } from '../bim/bimcraft-app.js';
+import { bimBprGo } from '../bim/bim-press.js';
 import { HUB_CRAFTS } from './manifests.js';
 import { hubCraftApi, hubCraftPress, hubEmit } from './hub.js';
 import { HUB_CRAFT_TOOLS } from './craft-tools.js';
+import { HUB_BIM_TOOLS } from './bim-tools.js';
 
 /* __acad3dV346: one search over every tool. Each sister app's toolbar (HUB_CRAFT_TOOLS, written from its own page by
    tools/craft_tools.py) joins the app's own commands in the command catalogue, so Ctrl+K finds a Detail base plate or a
@@ -8,7 +11,7 @@ import { HUB_CRAFT_TOOLS } from './craft-tools.js';
    is pressed in its page once that is ready. When it cannot run now, the search says why. docs/research/
    research-one-search.md. */
 var HUB_CRAFT_BAR={civil:'cv',cad:'cc',parts:'pc',takeoff:'tc',markup:'mc',model:'mc',detail:'dc'};
-var A3D_CRAFTSEARCH={items:null};
+var A3D_CRAFTSEARCH={items:null,bim:null};
 function hubCraftOf(tab){
   var i;for(i=0;i<HUB_CRAFTS.length;i++)if(HUB_CRAFTS[i].id===tab)return HUB_CRAFTS[i];
   return null;
@@ -32,6 +35,24 @@ function hubCraftToolItems(){
   });
   A3D_CRAFTSEARCH.items=out;
   return out;
+}
+/* __acad3dV374: BimCraft's ribbon tools (HUB_BIM_TOOLS, read from its running page by tools/bim_tools.mjs), as the others */
+function hubBimToolItems(){
+  if(A3D_CRAFTSEARCH.bim)return A3D_CRAFTSEARCH.bim;
+  A3D_CRAFTSEARCH.bim=HUB_BIM_TOOLS.rows.map(function(r){
+    return {id:'craft:bim:'+r[3],name:r[4],aliases:[],desc:r[4]+(r[2]&&r[2]!==r[4]?', under '+r[2]:'')+' in BIM',cad:null,act:null,where:['BIM \u203a '+r[1]+' \u203a '+r[2]],keys:null,
+      terms:'BIM BimCraft building',craft:{tab:'bim',tid:r[3],ws:r[0],block:'bimcraft',name:'BIM'}};
+  });
+  return A3D_CRAFTSEARCH.bim;
+}
+function hubBimToolOff(){
+  return bimCraftAppUrl(window.location&&window.location.protocol,'x')?'':'BIM opens only when the app is served over the web (http or https), not from a file';
+}
+/* pressed as its ribbon button is: the press waits for the building, and starts an empty one when there is none (bim/bim-press.js) */
+function hubBimToolRun(it){
+  if(hubBimToolOff())return false;
+  return bimBprGo({label:it.name,sel:'[data-ws-block="ribbon"][data-ws-command="'+it.craft.tid+'"]',tab:it.craft.ws,
+    done:function(ok){hubEmit('hub.ran',{cap:'tool:'+it.craft.tid,domain:'building',block:'bimcraft',ok:ok});}});
 }
 /* why a tool cannot run now, or '' (it runs: its tab opens first when it is not open) */
 function hubCraftToolOff(tab,tid){
@@ -59,4 +80,7 @@ function hubCraftToolRun(tab,tid){
   hubEmit('hub.ran',{cap:'tool:'+tid,domain:c.domain,block:c.block,ok:true});
   return hubCraftPress(c.block,sel);
 }
-export { hubCraftOf, hubCraftToolItems, hubCraftToolOff, hubCraftToolRun, hubCraftToolSel };
+export {
+  hubBimToolItems, hubBimToolOff, hubBimToolRun, hubCraftOf, hubCraftToolItems, hubCraftToolOff,
+  hubCraftToolRun, hubCraftToolSel
+};

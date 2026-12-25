@@ -306,4 +306,4 @@ function bimHomeAct(el,s){
   }
   return false;
 }
-export { bimHomeAct, bimHomePage };
+export { BIM_HOME_REPORT, bimHomeAct, bimHomePage };
