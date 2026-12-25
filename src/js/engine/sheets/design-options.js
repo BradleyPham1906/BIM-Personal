@@ -24,8 +24,9 @@ function bimOcSiteKey(){
   return A3D_OPC.site.key;
 }
 function bimOcFacts(){
-  var d=bimDvFacts(),e=bimDesignRec('solar');
+  var d=bimDvFacts(),e=bimDesignRec('solar'),W=d.gfa?bimPfmWork():null;
   return {box:bimDvBox(),f:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,unitsMax:d.unitsMax,storeys:d.storeys,height:d.height,heightMax:d.heightMax,
+    cost:W&&!W.missing.length?W.cost:null,noi:W?W.deal.noi:null,yield:W&&W.deal.yield!=null?100*W.deal.yield:null,
     cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,solar:e?e.r.roofKwh/1000:null,solarOld:!!(e&&e.why)}};
 }
 /* one frame for every picture, so the options are seen at one size: their blocks together, out to the next 5 m */
@@ -65,10 +66,11 @@ function bimOcAll(w,h){
   A3D_OPC.ms=Date.now()-t;
   return L;
 }
-function bimOcVal(k,v){return bimLvGroup(bimDispNum(v,k==='far'?2:k==='height'||k==='cover'||k==='solar'?1:0));}
+function bimOcVal(k,v){return bimLvGroup(bimDispNum(v,k==='far'||k==='yield'?2:k==='height'||k==='cover'||k==='solar'?1:0));}
 /* the cards; open: with the button that opens each */
 function bimOcCards(L,w,h,open){
   var R=bimOpRows(L);
+  if(!open)R=R.filter(function(r){return ['cost','noi','yield'].indexOf(r.k)<0;});
   return '<div class="a3d-opg">'+L.map(function(o,i){
     return '<section class="a3d-opc'+(o.current?' cur':'')+'" aria-label="'+bimClbE(o.name)+'">'+
       '<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+bimClbE(o.name)+', from the south-east">'+(o.pic?'<image href="'+o.pic+'" width="'+w+'" height="'+h+'"/>':

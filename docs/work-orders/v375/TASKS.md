@@ -262,7 +262,7 @@ Branch `v375-c`, from `main` with part B in it. Tests: `deal.test.mjs`, 22.
 - `bimPbDraw` must not draw this card anew when the model changes (a field may be half typed); it calls `bimDcLive()`.
 - **Distinguishing case:** with the card open, storeys added on the plan change the yield on the button and the results in the card, and the cursor stays where it was.
 
-## [ ] T-17 [ChatGPT] Options compared by their yield
+## [x] T-17 [ChatGPT] Options compared by their yield
 
 - `history/options.js`, `bimOpRows`: after `cover`, the rows `['cost','Total cost','$','']`, `['noi','Income after running costs','$ a year','']`, `['yield','Yield on cost','%','']`. A value of 0 or less is no value, except for `noi` and `yield`: a loss is shown.
 - `sheets/design-options.js`: `bimOcFacts` gives `cost` (only when nothing is missing), `noi` and `yield` (in per cent) from `bimPfmWork()` when there is a GFA, else null. `bimOcVal`: two decimals for `yield`. `bimOcCards`: these three rows only when `open`, the comparison on screen: the report shows no prices.
