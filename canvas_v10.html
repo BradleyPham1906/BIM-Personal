@@ -9646,6 +9646,27 @@ function bimInv6(A) {
     a3dToast('Grid '+g.name+' placed');
     return g;
   }
+/* site-zone.js -- V373 (docs/work-orders/v373/SPEC.md): the site's time zone, the pure part: read from Open-Meteo's answer, and
+   kept with the site's sun record. What the owner typed is never replaced; what the app found goes when the site moves. */
+
+/* WO-02: the service's answer -> {tz, zone}: hours from UTC and the zone's IANA name; null when it holds no offset */
+function bimSzRead(js){
+  var o=js&&js.utc_offset_seconds;
+  if(typeof o!=='number'||!isFinite(o)||o< -43200||o>50400)return null;
+  return {tz:Math.round(o/36)/100,zone:String(js.timezone||'').replace(/^\s+|\s+$/g,'').slice(0,60)};
+}
+/* WO-03: the sun record with the zone got put in, or with the app's own zone taken out (got null); std: the zone's standard offset */
+function bimSzKeep(sun,got,std){
+  var o={},k,typed;
+  for(k in sun)o[k]=sun[k];
+  typed=typeof o.tz==='number'&&isFinite(o.tz)&&!o.tzAuto;
+  delete o.zone;
+  if(!typed){delete o.tz;delete o.tzAuto;}
+  if(!got)return o;
+  if(!typed){o.tz=typeof std==='number'?std:got.tz;o.tzAuto=true;}
+  if(got.zone)o.zone=got.zone;
+  return o;
+}
   /* ================= __acad3dV107: sun position =================
      The NOAA Solar Calculator equations (after Meeus, Astronomical Algorithms) as NOAA's
      spreadsheet gives them, its refraction approximation included. Checked against NREL's SPA
@@ -13049,7 +13070,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
       }
       ctx.font='10px system-ui,sans-serif';ctx.fillStyle=sel?'#9ec1ff':'#e8c887';
       ctx.textAlign='center';ctx.textBaseline='bottom';
-      for(k=0;!A3D.pic&&k<S.segs.length&&k<o.legs.length;k++){   /* __acad3dV367: no bearings on a small picture */
+      for(k=0;!(A3D.pic&&!A3D.pic.notes)&&k<S.segs.length&&k<o.legs.length;k++){   /* __acad3dV367: no bearings on a small picture */
         var a=S.segs[k][0],b=S.segs[k][1],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
         if(ang>Math.PI/2)ang-=Math.PI;else if(ang<-Math.PI/2)ang+=Math.PI;
         ctx.save();
@@ -19971,15 +19992,6 @@ function bimOpnToWall(rect, len, height) {
     for(j=0;j<chunks.length;j++){out.set(chunks[j],off);off+=chunks[j].length;}
     return out;
   }
-  function bimGetCanvasRGB(){
-    var ctx2=el.cv.getContext('2d');
-    var W=el.cv.width,H=el.cv.height;
-    var imgData=ctx2.getImageData(0,0,W,H);
-    var rgba=imgData.data;
-    var rgb=new Uint8Array(W*H*3),i,j=0;
-    for(i=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2];}
-    return {w:W,h:H,rgb:rgb};
-  }
   function bimTriggerDownload(bytes,filename,mime){
     var blob=new Blob([bytes],{type:mime});
     var url=URL.createObjectURL(blob);
@@ -19990,29 +20002,7 @@ function bimOpnToWall(rect, len, height) {
     document.body.removeChild(a);
     setTimeout(function(){URL.revokeObjectURL(url);},1000);
   }
-  function bimExportPNG(){
-    try{
-      var dataURL;
-      try{dataURL=bimWithPlotPass(A3D.presentMode,function(){paint();return el.cv.toDataURL('image/png');});}   /* __acad3dV121: a plot */
-      finally{paint();}
-      var a=document.createElement('a');
-      a.href=dataURL;a.download=bimFileStem()+'-plan.png';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      a3dToast('Exported '+bimFileStem()+'-plan.png');
-    }catch(eP){console.warn('[BIM] PNG export failed: ',eP);a3dToast('PNG export failed: '+(eP&&eP.message?eP.message:eP));}
-  }
-  function bimExportPDF(){
-    try{
-      var cv;
-      try{cv=bimWithPlotPass(A3D.presentMode,function(){paint();return bimGetCanvasRGB();});}   /* __acad3dV121: a plot */
-      finally{paint();}
-      var pdfBytes=bimBuildSimplePdf(cv.w,cv.h,cv.rgb);
-      bimTriggerDownload(pdfBytes,bimFileStem()+'-plan.pdf','application/pdf');
-      a3dToast('Exported '+bimFileStem()+'-plan.pdf ('+(pdfBytes.length/1024/1024).toFixed(1)+' MB, uncompressed)');
-    }catch(eD){console.warn('[BIM] PDF export failed: ',eD);a3dToast('PDF export failed: '+(eD&&eD.message?eD.message:eD));}
-  }
+  /* Export PNG, Export PDF: sheets/plan-print.js (V373) */
   // ---- __acad3dV14: Project file save/load. Builds on bimSnapshotState/bimRestoreState (the
   // existing, already-tested undo/redo machinery) rather than a parallel serialization system --
   // a project file is just that same snapshot wrapped in a versioned envelope so a random or
@@ -46824,9 +46814,9 @@ function bimCraftAppStatus(s){
   if(n)n.textContent=s;
   if(h&&D.open)h.textContent=String(s||'').slice(0,160);   /* __acad3dV318: in the app's status bar, the one there is */
 }
-function bimCraftAppLoad(id){
-  var D=A3D_BCA,url=bimCraftAppUrl(window.location&&window.location.protocol,bimLbBase(),id);
-  D.ready=false;D.st='loading';
+function bimCraftAppLoad(id,blank){
+  var D=A3D_BCA,url=bimCraftAppUrl(window.location&&window.location.protocol,bimLbBase(),id),loads=0;
+  D.ready=false;D.st='loading';D.blank=!!blank;D.shut=!id;D.doc=A3D_DOCS.active;   /* __acad3dV373: an empty building open there, no project's; and whether its file was closed there */
   /* BimCraft's anonymous hardware report (compute/report.js: the GPU, cores, memory and screen, posted to getcadcraft.com
      once a month) is on by default in a browser; the app sends nothing to other sites unasked, so it starts off here, by
      BimCraft's own setting (Settings, Global, Hardware specs), which the person can still turn on */
@@ -46836,12 +46826,12 @@ function bimCraftAppLoad(id){
      the view control and status bars, panes that drag and dock): the BIM mode starts in it; one chosen in its Settings stays */
   try{if(!window.localStorage.getItem(BIM_CRAFT_APP.ws))window.localStorage.setItem(BIM_CRAFT_APP.ws,'autorev');}catch(eW){}
   bimCraftAppTheme();
-  D.frame.onload=function(){D.ready=true;D.st='ready';hubEmit('bim.ready',{});bimCraftAppWatch();bimCraftAppTheme();
+  D.frame.onload=function(){if(++loads>1){D.blank=false;D.shut=true;}D.ready=true;D.st='ready';hubEmit('bim.ready',{});bimCraftAppWatch();bimCraftAppTheme();
     /* __acad3dV318: inside the app, BimCraft's own title row, ribbon, view controls and status bar give way to the app's
        (brand.css html.a3d-embedded); the app's ribbon and view control bar show and press its own */
     try{D.frame.contentDocument.documentElement.classList.add('a3d-embedded');}catch(eE){}
     setTimeout(function(){if(D.open){bimRibMode('bim');bimCraftAppPanels();}},400);
-    bimCraftAppStatus(id?D.sent+' is open in BIM. Edit it here, then Apply to our model.':'Load our model, or start a new building here.');};
+    bimCraftAppStatus(blank?'An empty building: draw it here. It joins our model when you leave or press Apply.':id?D.sent+' is open in BIM. Edit it here, then Apply to our model.':'Load our model, or start a new building here.');};
   D.frame.src=url;
 }
 /* V310: the mode follows the app's theme (storage-theme.js: body.light-theme), by BimCraft's own setting (cc-space) and
@@ -46863,11 +46853,10 @@ function bimCraftAppPress(sel){
 /* __acad3dV334: IFCOUT -- the project's building as BimCraft wrote it, with the site's place as BimCraft is sent it
    (V329). IfcOpenShell, which wrote the app's own model as IFC, is retired (plan-building-handover.md). */
 function bimCraftAppIfcText(){
-  var b=A3D.bimModel,org;
-  if(!bimBldValid(b))return null;
-  org=bimMapOrigin();
-  return org?bimCraftAppSiteGeo(b.ifc,org.lat,org.lon):b.ifc;
+  var b=A3D.bimModel;
+  return bimBldValid(b)?bimCraftAppGeo(b.ifc):null;
 }
+function bimCraftAppGeo(ifc){var org=bimMapOrigin();return org?bimCraftAppSiteGeo(ifc,org.lat,org.lon):ifc;}
 function bimIfcExport(){
   var text=bimCraftAppIfcText(),name;
   if(text==null){a3dToast('No building to save yet: draw it in the BIM mode, then IFCOUT saves it as IFC');bimShellSetTab('bimcraft');return {error:'no building'};}
@@ -46892,20 +46881,22 @@ function bimCraftAppWatch(){
     D.frame.contentWindow.fetch(a.href).then(function(r){return r.arrayBuffer();}).then(function(buf){done.res({bytes:new Uint8Array(buf),name:name});},done.rej);
   },true);
 }
-function bimCraftAppSend(){
-  var D=A3D_BCA;
+/* blank: {text, name}, an empty building for a project that has none (bim-press.js) */
+function bimCraftAppSend(blank){
+  var D=A3D_BCA,was=D.ready;
   /* __acad3dV311: the project's building (bim/bim-model.js), as it is, with the site's place (V329). __acad3dV334: with no
      building, the BIM mode opens empty to draw one (the app's own model is no longer written as IFC: IfcOpenShell retired) */
-  var text=bimCraftAppIfcText();
+  var text=blank?bimCraftAppGeo(blank.text):bimCraftAppIfcText();
   if(text==null){D.rev=null;D.ifc=null;bimCraftAppStatus('No building yet: draw it here, then Apply brings it into our model');bimCraftAppLoad('');return Promise.resolve(0);}
-  var R={text:text,written:'the building',name:A3D.bimModel.name};
+  D.ready=false;   /* __acad3dV373: what is open there now is on its way out */
+  var R={text:text,written:blank?'an empty building':'the building',name:blank?blank.name:A3D.bimModel.name};
   return Promise.resolve(R).then(function(R){
     var name=(R.name||bimFileStem()||'model')+'.ifc',file=new File([text],name,{type:'application/x-step'}),b=new Uint8Array(16),id;
     window.crypto.getRandomValues(b);id=bimCraftAppId(b);
     D.sent=name;
-    D.rev=A3D.bimModel.rev;D.ifc=A3D.bimModel.ifc;   /* __acad3dV315: the revision of the building now open in BIM; __acad3dV368: and its text: two buildings can have one number */
-    return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+(typeof R.written==='number'?' elements':'')+')...');bimCraftAppLoad(id);return R.written;});
-  }).then(null,function(e){var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be loaded: '+s);console.warn('[BIM] BIM mode: load',e);return 0;});
+    D.rev=blank?null:A3D.bimModel.rev;D.ifc=blank?null:A3D.bimModel.ifc;   /* __acad3dV315: the revision of the building now open in BIM; __acad3dV368: and its text: two buildings can have one number */
+    return bimCraftAppPut(id,file).then(function(){bimCraftAppStatus('Opening our model in BIM ('+R.written+(typeof R.written==='number'?' elements':'')+')...');bimCraftAppLoad(id,!!blank);return R.written;});
+  }).then(null,function(e){D.ready=was;var s=String(e&&e.message||e);bimCraftAppStatus('Our model could not be loaded: '+s);console.warn('[BIM] BIM mode: load',e);return 0;});
 }
 function bimCraftAppBring(){
   var D=A3D_BCA,doc,btn;
@@ -46971,7 +46962,7 @@ function bimCraftAppOpen(){
   bimRibMode('bim');   /* __acad3dV318 */
   bimCraftAppFit();
   window.addEventListener('resize',bimCraftAppFit);
-  if(D.auto&&bimBldBytes())bimCraftAppSend();else bimCraftAppLoad('');   /* __acad3dV315: the project's building at once */
+  if(D.auto&&bimBldBytes())bimCraftAppSend();else if(!D.hold)bimCraftAppLoad('');   /* __acad3dV315: the project's building at once; __acad3dV373: held, an empty building is on its way */
   return Promise.resolve(true);
 }
 /* __acad3dV315 (B10 to B12 of docs/research/plan-bim-mode.md): the BIM mode keeps to the project's building by itself, so
@@ -46980,6 +46971,7 @@ function bimCraftAppOpen(){
    what was changed in BIM is applied to it (one step of the app's Undo). Load and Apply stay, for doing it by hand. */
 function bimCraftAppSync(){
   var D=A3D_BCA;
+  if(D.auto&&D.frame&&!bimBldBytes()&&(D.rev!==null||D.doc!==A3D_DOCS.active)&&!bimCraftAppDirty()){bimCraftAppSend();return true;}   /* __acad3dV373: the building it has open was undone or taken out, or is another project's */
   if(!D.auto||!D.frame||!bimBldBytes()||(D.rev===A3D.bimModel.rev&&(!D.ifc||D.ifc===A3D.bimModel.ifc)))return false;
   if(bimCraftAppDirty()){bimCraftAppStatus('The building changed outside BIM while BIM has changes of its own: Apply or Load to choose');return false;}
   bimCraftAppSend();
@@ -47060,9 +47052,10 @@ function bimCraftAppPanels(){
   return true;
 }
 /* a palette of BimCraft's right panel, by its tab (null shuts it), over the drawing area's right */
-function bimCraftAppPalette(id){
+function bimCraftAppPalette(id,keep){   /* keep: a tool opened it, so it stays when it is shown already (V373) */
   var D=A3D_BCA,right=document.getElementById('a3d-bimright'),d=null,t;
   if(!right)return false;
+  if(keep&&id&&D.pal===id&&!right.hidden)return true;
   if(!id||(D.pal===id&&!right.hidden)){right.hidden=true;D.pal=null;return false;}
   try{d=D.frame.contentDocument;}catch(e){d=null;}
   t=d&&d.querySelector('aside.bc-right .bc-rtab[data-rtab="'+id+'"]');
@@ -47105,6 +47098,113 @@ function bimCraftAppPanelsOff(){
   document.body.classList.remove('a3d-bimpanels');
 }
 
+
+
+/* bim-press.js -- V373 C-10 and C-11 (docs/work-orders/v373/SPEC.md): a tool of BimCraft's, pressed from anywhere in the app. The
+   press waits while the building opens; with none in the project it starts an empty one with the project's levels and goes on. The
+   empty one is only open in BIM: it becomes the project's when something drawn there is applied, as any change is. A tool that opens
+   a tab of BimCraft's right panel, which the app keeps shut (bimcraft-app.js, bimCraftAppPalette), has that tab shown. One press
+   waits at a time: a later one takes its place, Escape or leaving BIM drops it. */
+var A3D_BPR={job:null,t:0,making:null,esc:false,max:30000,step:100,settle:500};
+var BIM_BPR_SHUT=/Open an IFC first|Wait for the current operation/;   /* BimCraft's words (lang/en.json ws.why.open, ws.why.busy) while nothing is open yet */
+function bimBprDoc(){var d=null;try{d=A3D_BCA.frame&&A3D_BCA.frame.contentDocument;}catch(e){d=null;}return d;}
+/* the tool's own words for why it is off, without its name; '' when it is on */
+function bimBprOff(b,label){
+  var s;
+  if(!b.disabled&&b.getAttribute('aria-disabled')!=='true')return '';
+  s=String(b.getAttribute('title')||'').replace(/\s+/g,' ').replace(/^\s|\s$/g,'');
+  return (s.toLowerCase().indexOf(label.toLowerCase()+': ')===0?s.slice(label.length+2):s.replace(/^[^:.]{1,40}: /,''))||'it is off now';
+}
+/* what press-wait.js decides by; J.at: since when a building has been open, so that a page still filling in is not taken as settled */
+function bimBprState(J){
+  var D=A3D_BCA,d=bimBprDoc(),b=null,c,off='',now=Date.now(),ready=!!(D.ready&&d);
+  if(ready&&J.doc!==d){J.doc=d;J.at=0;J.tabbed=false;}
+  if(ready&&J.tab&&!J.tabbed)J.tabbed=bimCraftAppPress('[role="tab"][data-ws-tab="'+J.tab+'"]');
+  if(ready&&(!J.tab||J.tabbed))b=d.querySelector(J.sel);
+  if(b)off=bimBprOff(b,J.label);
+  c=ready?d.querySelector('[data-close-model]'):null;
+  if(!c||c.disabled||BIM_BPR_SHUT.test(off))J.at=0;else if(!J.at)J.at=now;
+  return {ready:ready,there:!!b,off:off,open:(!!J.at&&now-J.at>=A3D_BPR.settle)||(!!off&&!J.at&&!BIM_BPR_SHUT.test(off)),
+    building:!!bimBldBytes(),started:!!(A3D_BPR.making||D.blank),ms:now-J.t0,max:A3D_BPR.max,b:b};
+}
+/* o: {label, sel: the tool in BimCraft's page, tab: the ribbon tab it is on, done(ok)}. True when it was pressed or is on its way */
+function bimBprGo(o){
+  var P=A3D_BPR,D=A3D_BCA,J;
+  if(!bimCraftAppUrl(window.location&&window.location.protocol,'x')){bimShellSetTab('bimcraft');a3dToast(o.label+': BIM runs in the web version of this app, not in a file opened from this computer');return false;}
+  bimBprDrop();
+  D.hold=!D.frame&&!bimBldBytes();   /* its first opening in a project with none: straight to an empty building, not the empty page before it */
+  if(!D.open)bimShellSetTab('bimcraft');
+  J={label:o.label,sel:o.sel,tab:o.tab||'',done:o.done||null,t0:Date.now(),at:0,doc:null,tabbed:false,again:false};
+  P.job=J;
+  if(!P.esc){P.esc=true;window.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&A3D_BPR.job)bimBprDrop();},true);}
+  if(D.hold){D.hold=false;bimBprBlank(J);}
+  bimBprTick();
+  return true;
+}
+function bimBprDrop(){var P=A3D_BPR;clearTimeout(P.t);if(P.job){P.job=null;bimCraftAppStatus('');}}
+function bimBprTick(){
+  var P=A3D_BPR,J=P.job,s,n;
+  if(!J)return;
+  if(!A3D_BCA.open){bimBprDrop();return;}   /* left meanwhile */
+  s=bimBprState(J);n=bimPwNext(s);
+  if(n==='press'){
+    P.job=null;
+    if(J.said)bimCraftAppStatus('');
+    bimBprPress(J.doc,s.b);
+    if(J.done)J.done(true);
+    return;
+  }
+  if(n==='stop'){
+    bimBprDrop();
+    a3dToast(J.label+': '+(s.off&&s.open?s.off:s.building||s.started?'the building did not open in time. Try again, or choose Load in the BIM ribbon':'BIM did not open in time'));
+    if(J.done)J.done(false);
+    return;
+  }
+  if(n==='new')bimBprBlank(J);
+  else if(s.ready&&!s.open&&s.building&&!s.started&&!J.again&&!J.at&&A3D_BCA.shut){J.again=true;bimCraftAppSend();}   /* its file was closed there */
+  J.said=J.label+': '+(A3D_BCA.blank||P.making?'starting an empty building...':'opening the building...');
+  bimCraftAppStatus(J.said);
+  P.t=setTimeout(bimBprTick,P.step);
+}
+/* the project's levels as BimCraft's, in mm, the lowest first; two of 3 m when it has one or none */
+function bimBprLevels(L){
+  var seen={},out=(L||[]).filter(function(l){return l&&isFinite(l.elev);}).slice().sort(function(a,b){return a.elev-b.elev;}).map(function(l,i){
+    var n=String(l.name||'Level '+i).slice(0,60),k=n,q=2;
+    while(seen[k])k=n+' ('+(q++)+')';
+    seen[k]=1;
+    return {name:k,elevation:Math.round(l.elev*1000),height:l.height>=0.1?Math.round(l.height*1000):3000};
+  });
+  return out.length>1?out:[{name:out.length?out[0].name:'Level 0',elevation:out.length?out[0].elevation:0,height:3000},{name:'Level 1',elevation:(out.length?out[0].elevation:0)+3000,height:3000}];
+}
+function bimBprBlank(J){
+  var P=A3D_BPR,name=String(A3D.titleBlock&&A3D.titleBlock.project||'Building').slice(0,80),doc=A3D_DOCS.active;
+  P.making=bimCoreLoad().then(function(D){
+    var t;
+    if(P.job===null||!A3D_BCA.open||A3D_DOCS.active!==doc||bimBldBytes()){if(!A3D_BCA.frame.getAttribute('src'))bimCraftAppLoad('');return null;}   /* called off, or no longer wanted */
+    t=D.C.newModel.newBuilding({name:name,siteName:'Site',levels:bimBprLevels(A3D.levels),now:new Date()});
+    return bimCraftAppSend({text:t,name:name});
+  }).then(function(){P.making=null;},function(e){
+    P.making=null;console.warn('[BIM] An empty building',e);
+    if(A3D_BCA.frame&&!A3D_BCA.frame.getAttribute('src'))bimCraftAppLoad('');
+    if(P.job){bimBprDrop();a3dToast(J.label+': an empty building could not be started ('+String(e&&e.message||e)+')');}
+  });
+}
+/* the press itself, and the tab of the right panel it opened, shown */
+function bimBprTab(d){var t=d.querySelector('aside.bc-right .bc-rtab[aria-selected="true"]');return t?t.getAttribute('data-rtab'):'';}
+function bimBprPress(d,b){
+  var was=bimBprTab(d),hit='',n=0;
+  function on(ev){var t=ev.target&&ev.target.closest&&ev.target.closest('aside.bc-right .bc-rtab[data-rtab]');if(t)hit=t.getAttribute('data-rtab');}
+  function look(){
+    var now=hit||bimBprTab(d);
+    if((hit||now!==was)&&now&&now!=='props'){   /* its Properties are in the app's own panel already */
+      d.removeEventListener('click',on,true);
+      if(A3D_BCA.open&&bimBprDoc()===d){bimCraftAppPanels();bimCraftAppPalette(now,true);}
+    }else if(++n<12)setTimeout(look,70);else d.removeEventListener('click',on,true);
+  }
+  d.addEventListener('click',on,true);
+  b.click();bimRibSoon();
+  setTimeout(look,30);
+}
 /* civilcraft-app.js -- V337: CIVIL, the whole of CivilCraft (getcadcraft/civilcraft, Apache-2.0) inside the app, the way
    the BIM mode holds BimCraft (bim/bimcraft-app.js). The owner, 2026-12-05 ("all as recommended", docs/research/
    research-v336-gaps.md decision 2): CivilCraft is the block for civil design (alignments, profiles, corridors, grading,
@@ -48642,18 +48742,12 @@ function markupCraftAppPress(sel){
   if(b){b.click();return true;}
   return false;
 }
-/* our plan, plotted as the PDF export plots it, as PDF bytes; the drawing area is painted back as it was */
-function markupCraftAppPlanPdf(){
-  var cv;
-  try{cv=bimWithPlotPass(A3D.presentMode,function(){paint();return bimGetCanvasRGB();});}
-  finally{paint();}
-  return bimBuildSimplePdf(cv.w,cv.h,cv.rgb);
-}
 /* our plan to MarkupCraft as a sheet, through its own open (one more file in its set). → a promise of the sheets open */
 function markupCraftAppSend(){
   var D=A3D_MCA,p=markupCraftAppMc(),w=markupCraftAppWin(),bytes,name,f;
   if(!D.ready||!p||!w){markupCraftAppStatus('Markup is not open yet.');return Promise.resolve(0);}
-  try{bytes=markupCraftAppPlanPdf();}catch(eP){markupCraftAppStatus('Our plan could not be made into a sheet: '+(eP&&eP.message?eP.message:eP));return Promise.resolve(0);}
+  try{bytes=bimPpBytes();}   /* __acad3dV373: the same sheet as Export PDF */
+  catch(eP){markupCraftAppStatus('Our plan could not be made into a sheet: '+(eP&&eP.message?eP.message:eP));return Promise.resolve(0);}
   name=markupCraftAppSheetName(bimFileStem(),new Date());
   f=new w.File([bytes],name,{type:'application/pdf'});
   markupCraftAppStatus('Sending our plan to Markup...');
@@ -49875,7 +49969,7 @@ function bimXsetReady(id){
 /* one file of the set: [{name, bytes}] */
 function bimXsetRun(r){
   var stem=bimFileStem()||'project';
-  if(r.id==='pdf-plan')return bimXsetBytes(markupCraftAppPlanPdf()).then(function(b){return [{name:stem+'-plan.pdf',bytes:b}];});
+  if(r.id==='pdf-plan')return bimXsetBytes(bimPpBytes(true)).then(function(b){return [{name:stem+'-plan.pdf',bytes:b}];});
   if(r.id==='dxf-plan')return bimXsetBytes(bimBuildDXF().text).then(function(b){return [{name:stem+'-plan.dxf',bytes:b}];});
   if(r.id==='dwg-plan')return bimExportDWG(undefined,true).then(function(w){if(!w)throw new Error('cc-dwg wrote nothing');return [{name:stem+'-plan.dwg',bytes:w.bytes}];});
   if(r.id==='ifc-building')return bimXsetBytes(bimCraftAppIfcText()).then(function(b){return [{name:stem+'.ifc',bytes:b}];});
@@ -59820,10 +59914,11 @@ function bimSltFrom(q){
      {left:n}, shared by the frame's faces; past it a face is only fanned. proj(p) gives a point's screen
      position (x, y, depth), as toScreen does; without it the sides are measured in the model only. view, the
      screen's [width, height], when given, leaves the pieces off it uncut. */
-  function bimPaintPieces(w,budget,step,proj,view){
+  function bimPaintPieces(w,budget,step,proj,view,line){   /* line: for a triangle, which of its sides are drawn (__acad3dV373); every side when left out */
     var tris=bimPaintFan(w),out=[],i,s=step||BIM_PAINT_STEP,
       C={step2:s*s,px2:BIM_PAINT_PX*BIM_PAINT_PX,proj:proj||null,view:(proj&&view)||null,budget:budget||{left:Infinity}};
     if(!tris)return null;
+    if(line&&tris.length===1)tris[0].e=line;
     for(i=0;i<tris.length;i++){
       if(C.proj)tris[i].s=[C.proj(tris[i].w[0]),C.proj(tris[i].w[1]),C.proj(tris[i].w[2])];
       bimPaintCut(tris[i],C,BIM_PAINT_DEPTH,out);
@@ -60137,7 +60232,7 @@ function bimSltFrom(q){
        shaded triangles) made only when a person opts in, not a silent slowdown. */
     var glOn=(capMode||A3D.presentMode||bimPresentGraphics())?false:bimRender3D(V,W,H);   /* __acad3dV122; __acad3dV153: WebGPU or WebGL */
     if(!glOn)A3D_RV.drew=false;   /* __acad3dV194: a frame drawn in 2D is not the rendered view's */
-    var pic=capMode&&A3D.pic||null;   /* __acad3dV367: a picture of the design (sheets/design-views.js); null on every sheet */
+    var pic=capMode&&A3D.pic||null,bare=!!pic&&!pic.notes;   /* __acad3dV367: a picture of the design (sheets/design-views.js); null on every sheet. __acad3dV373: bare, without the notes; one with them is a printed plan (sheets/plan-print.js) */
     if(capMode){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);if(pic&&pic.back)pic.back(ctx,V,W,H);}
     else if(glOn){ctx.clearRect(0,0,W,H);}
     else{ctx.fillStyle=bimAwBgHex();ctx.fillRect(0,0,W,H);}   /* __acad3dV171b */
@@ -60188,9 +60283,9 @@ function bimSltFrom(q){
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     if(pic&&pic.lot)drawProperties(ctx,V,W,H);   /* __acad3dV367: under the model */
-    if(!pic)drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
+    if(!bare)drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
     var presentRooms=bimPresentGraphics();   /* __acad3dV122 */
-    if(presentRooms&&!pic)drawRooms(ctx,V,W,H);
+    if(presentRooms&&!bare)drawRooms(ctx,V,W,H);
     var polys=[];
     if(glOn){
       // GPU drew the solids; lastPolys is rebuilt on demand by bimBuildPickPolys() when the
@@ -60210,10 +60305,11 @@ function bimSltFrom(q){
       var obCut=!(bimPresentGraphics()&&(bimResolveGraphics(ob,'presentation')||{}).shadow);
       var obq=bimXvPos(ob);   /* __acad3dV275 */
       for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+obq[0],m.v[j][1]+obq[1],m.v[j][2]+obq[2]]);}
+      var obSoft=pic&&pic.lines?pic.lines(m):null;   /* __acad3dV373: on a print, no line across a flat face */
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],wpts=[],zs=0;
         for(k=0;k<fc.length;k++)wpts.push(wv[fc[k]]);
-        var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView):null,q;   /* __acad3dV200 */
+        var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView,obSoft&&obSoft[j]):null,q;   /* __acad3dV200 */
         if(pcs){
           for(q=0;q<pcs.length;q++){
             var ps=pcs[q].s;
@@ -60288,7 +60384,7 @@ function bimSltFrom(q){
     }
     A3D.lastPolys=polys;
     }
-    if(pic){A3D.frames++;return;}   /* __acad3dV367: the model and its lot, without the notes */
+    if(bare){A3D.frames++;return;}   /* __acad3dV367: the model and its lot, without the notes */
     if(!capMode)bimLbsDraw(ctx,V,W,H);       /* __acad3dV172c: a Ladybug study on the model, over the solids */
     drawGrids(ctx,V,W,H);
     drawDataLayers(ctx,V,W,H);     /* __acad3dV134: the public record, under the property lines */
@@ -83128,6 +83224,29 @@ function bimDfNeeds(sheets){
     });
     return out;
   }
+/* plan-sheet.js -- V373 (docs/work-orders/v373/SPEC.md): the sheet a plan is printed on, the pure part: its scale and which way
+   up the A3 is, and the scale written into the PDF for a reader to measure by. */
+
+/* WO-04: w by d metres on an A3 with a 10 mm margin -> {den, W, H}: the scale 1:den, the paper in mm; null when it does not fit */
+function bimPlSheet(w,d){
+  var S=[50,100,200,250,500,1000,2000,2500,5000],i,a,b;
+  function ok(v){return typeof v==='number'&&isFinite(v)&&v>0;}
+  if(!ok(w)||!ok(d))return null;
+  for(i=0;i<S.length;i++){
+    a=w*1000/S[i]-1e-6;b=d*1000/S[i]-1e-6;
+    if(a<=400&&b<=277)return {den:S[i],W:420,H:297};
+    if(a<=277&&b<=400)return {den:S[i],W:297,H:420};
+  }
+  return null;
+}
+/* WO-05: {den, W, H in points, unit} -> the page's viewport with its measure, as MarkupCraft writes and reads one */
+function bimPlMeasure(o){
+  var u=o.unit==='ft'?'ft':'m',c;
+  if(!(o.den>0))return '';
+  c=25.4/72*o.den/(u==='ft'?304.8:1000);
+  function n(U,C,D){return '[<< /Type /NumberFormat /U ('+U+') /C '+C+' /D '+D+' >>]';}
+  return '/VP [<< /Type /Viewport /BBox [0 0 '+o.W+' '+o.H+'] /Name (Plan) /Measure << /Type /Measure /Subtype /RL /R (1:'+o.den+') /X '+n(u,c.toFixed(10),1000)+' /D '+n(u,1,1000)+' /A '+n('sq '+u,1,100)+' >> >>]';
+}
 /* design-views.js -- V367 C-11 (docs/work-orders/v367/SPEC.md): the design's facts and its pictures, for the boards.
    A picture is the model drawn by paint() into a canvas of its own, as a sheet's viewport is, with what only these pictures
    have in A3D.pic: which objects show, their colours, the ground behind them, and a sun for the shadows. A sheet has no
@@ -83363,6 +83482,150 @@ function bimDvShadow(w){
     return {id:'shadow-'+i,cap:q.t,w:w,h:h,k:f.k,north:bimTrueNorthDeg(),sun:q.sun,sub:up?'Sun '+Math.round(q.sun.elevation)+'\u00b0 up':'The sun is down',
       url:up?bimDvPicture({id:'shadow-'+i+'|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvPlain,sun:q.sun,sig:'sh'+S.date+q.t+[q.sun.elevation,q.sun.azimuth].map(function(v){return v.toFixed(3);}).join()},w,h):''};
   });
+}
+
+
+/* plan-print.js -- V373 C-12 (docs/work-orders/v373/SPEC.md): what is on the screen, printed: Export PDF, Export PNG, Plot, and the
+   sheet Markup is sent are all this one picture. In plan: the design, its lot, what is drawn and the context in grey, in parallel on a
+   white A3 at a true scale (plan-sheet.js), with a line under it; the PDF says its scale, so a reader measures by it. In 3D: the view
+   as it is, on white, to no scale. Drawn by paint() into a canvas of its own, as a sheet's viewport is, so the selection, the grips
+   and the drawing grid are never in it. */
+var A3D_PPR={last:null};
+var BIM_PP_MM=96/25.4,BIM_PP_DPI=200,BIM_PP_NEAR='#d4d8dc';
+function bimPpBounds(keep){
+  var ids=A3D.objs.filter(function(o){return bimLayerShown(o)&&keep(o);}).map(function(o){return o.id;});
+  return ids.length?bimWorldBounds(ids):null;
+}
+/* what the plan has to hold, {x0, x1, z0, z1}: the lot and what is drawn; the neighbours, the ground and the zoning envelope do not count */
+function bimPpBlock(){
+  var b=null,P=bimZnProperty(),q;
+  function put(x,z){if(!isFinite(x)||!isFinite(z))return;if(!b)b={x0:x,x1:x,z0:z,z1:z};b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z);}
+  q=bimPpBounds(function(o){return !o.context&&!o.envelope&&o.t!=='terrain'&&o.t!=='property'&&bimObjectVisibleOnLevel(o);});
+  if(q){put(q.mn[0],q.mn[2]);put(q.mx[0],q.mx[2]);}
+  A3D.objs.forEach(function(o){if(o.t==='property'&&bimLayerShown(o))bimPropertyGeometry(o).ring.forEach(function(p){put(p[0],p[1]);});});
+  if(!b)return null;
+  if(!P){q=Math.max(0.05*(b.x1-b.x0),0.5);b.x0-=q;b.x1+=q;q=Math.max(0.05*(b.z1-b.z0),0.5);b.z0-=q;b.z1+=q;}
+  return b;
+}
+function bimPpCol(o){return o.context?BIM_PP_NEAR:bimLensCol(o);}
+function bimPpShow(o){return !o.envelope&&o.t!=='terrain';}
+/* for each face of a mesh of triangles, which of its three sides are drawn: not one shared with a face in the same plane */
+function bimPpLines(m){
+  var S={},N=[],K=[],i,j;
+  function at(p){return Math.round(p[0]*1000)+','+Math.round(p[1]*1000)+','+Math.round(p[2]*1000);}
+  for(i=0;i<m.f.length;i++){
+    if(m.f[i].length!==3)continue;
+    N[i]=faceNormal(m.f[i].map(function(v){return m.v[v];}));K[i]=[];
+    for(j=0;j<3;j++){
+      var a=at(m.v[m.f[i][j]]),b=at(m.v[m.f[i][(j+1)%3]]),k=a<b?a+'|'+b:b+'|'+a;
+      K[i].push(k);(S[k]=S[k]||[]).push(i);
+    }
+  }
+  return m.f.map(function(f,q){
+    return !K[q]?null:K[q].map(function(k){return !S[k].some(function(o){return o!==q&&Math.abs(bimV3Dot(N[o],N[q]))>0.9999;});});
+  });
+}
+/* the model in a canvas, W by H px of the screen, at bs of its own px each */
+function bimPpDraw(cam,flat,W,H,bs){
+  var keep={sh:A3D.lastShadows,polys:A3D.lastPolys};
+  try{
+    return bimWithPlotPass(A3D.presentMode,function(){
+      return bimRenderSourceToCanvas({label:'',cam:cam,fixed:true,persp:!flat,levelId:A3D.activeLevel,levelFilter:A3D.levelFilter,section:A3D.section,
+        pic:{notes:true,lines:bimPpLines,show:flat?bimPpShow:null,col:bimPpCol}},W,H,BIM_PP_MM,'ratio',100,null,bs);
+    });
+  }finally{A3D.lastShadows=keep.sh;A3D.lastPolys=keep.polys;}
+}
+/* the line under it, in the margin: the project, what it is, its scale, the date, and north */
+function bimPpLine(c,u,S,plan){
+  var x=10*u,y=(S.H-4.2)*u,L=[],n=bimTrueNorthDeg()*Math.PI/180,r=3*u,cx=(S.W-14)*u,cy=(S.H-5.2)*u,dx=Math.sin(n),dy=-Math.cos(n),name=bimProjectLabel()||'Project',t;
+  L.push(plan?(A3D.levelFilter?'Plan, '+bimLevelName(A3D.activeLevel):'Plan'):String(A3D.view||'View'));
+  L.push(plan?'1:'+S.den+' on A3':'Not to scale');L.push(bimSaToday());
+  c.save();
+  c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#1d2126';
+  c.font='600 '+(3.4*u)+'px system-ui,sans-serif';
+  while(name.length>4&&c.measureText(name).width>(S.W*0.45)*u)name=name.slice(0,-2)+'\u2026';
+  c.fillText(name,x,y);x+=c.measureText(name).width+6*u;
+  c.font=(3.1*u)+'px system-ui,sans-serif';c.fillStyle='#4a525b';
+  t=L.filter(Boolean).join('   ');c.fillText(t,x,y);
+  if(plan){
+    c.strokeStyle='#1d2126';c.fillStyle='#1d2126';c.lineWidth=0.25*u;
+    c.beginPath();c.moveTo(cx-dx*r,cy-dy*r);c.lineTo(cx+dx*r,cy+dy*r);c.stroke();
+    c.beginPath();c.moveTo(cx+dx*r,cy+dy*r);c.lineTo(cx+dx*r*0.2-dy*r*0.4,cy+dy*r*0.2+dx*r*0.4);c.lineTo(cx+dx*r*0.2+dy*r*0.4,cy+dy*r*0.2-dx*r*0.4);c.closePath();c.fill();
+    c.font='600 '+(3.1*u)+'px system-ui,sans-serif';c.textAlign='left';c.fillText('N',cx+4.6*u,y);
+  }
+  c.restore();
+}
+/* {cv, S: {den, W, H}, plan}, the whole sheet; or {error}. all: the plan even when the screen shows a 3D view */
+function bimPpSheet(all){
+  var plan=all||bimCameraIsPlan(),u=BIM_PP_DPI/25.4,b,S,out,c,cv,w,h,f,W,H;
+  if(plan){
+    b=bimPpBlock();
+    if(!b)return {error:'There is nothing drawn to print yet'};
+    S=bimPlSheet(b.x1-b.x0,b.z1-b.z0);
+    if(!S)return {error:'The plan is too large to print: it does not fit an A3 at 1:5000. Print a part of it on a sheet, in Layouts'};
+    w=S.W-20;h=S.H-20;W=w*BIM_PP_MM;H=h*BIM_PP_MM;
+    f=bimDvFit(0,Math.PI/2-1e-4,{x0:b.x0,x1:b.x1,y0:0,y1:0,z0:b.z0,z1:b.z1},W,H,1000/S.den*BIM_PP_MM);
+    cv=bimPpDraw(f.cam,true,W,H,BIM_PP_DPI/96);
+  }else{
+    if(!A3D.objs.some(bimLayerShown))return {error:'There is nothing drawn to print yet'};
+    W=cvW();H=cvH();
+    S=W>=H?{den:0,W:420,H:297}:{den:0,W:297,H:420};
+    f=Math.min((S.W-20)/W,(S.H-20)/H);w=W*f;h=H*f;
+    cv=bimPpDraw(A3D.cam,A3D.flat,W,H,f*u);
+  }
+  out=document.createElement('canvas');out.width=Math.round(S.W*u);out.height=Math.round(S.H*u);
+  c=out.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,out.width,out.height);
+  c.drawImage(cv,0,0,cv.width,cv.height,(S.W-w)/2*u,(S.H-h)/2*u,w*u,h*u);
+  bimPpLine(c,u,S,plan);
+  A3D_PPR.last={den:S.den,W:S.W,H:S.H,plan:plan};
+  return {cv:out,S:S,plan:plan};
+}
+/* one page of W by H mm, the JPEG over all of it, and the scale to measure by (den 0: none) */
+function bimPpPdf(jpg,pw,ph,S){
+  var B=[],pos=0,off=[],w=(S.W*72/25.4).toFixed(3),h=(S.H*72/25.4).toFixed(3),m=bimPlMeasure({den:S.den,W:w,H:h,unit:'m'}),c='q '+w+' 0 0 '+h+' 0 0 cm /Im0 Do Q',x,i,out,n=0;
+  function put(t){var b=typeof t==='string'?bimStrToBytes(t):t;B.push(b);pos+=b.length;}
+  function obj(t,bytes){off.push(pos);put(off.length+' 0 obj\n'+t);if(bytes){put('\nstream\n');put(bytes);put('\nendstream');}put('\nendobj\n');}
+  put('%PDF-1.7\n%\xE2\xE3\xCF\xD3\n');
+  obj('<< /Type /Catalog /Pages 2 0 R >>');
+  obj('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj('<< /Type /Page /Parent 2 0 R /Resources << /XObject << /Im0 5 0 R >> >> /MediaBox [0 0 '+w+' '+h+'] /Contents 4 0 R '+m+' >>');
+  obj('<< /Length '+c.length+' >>',bimStrToBytes(c));
+  obj('<< /Type /XObject /Subtype /Image /Width '+pw+' /Height '+ph+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>',jpg);
+  x=pos;c='xref\n0 6\n0000000000 65535 f \n';
+  for(i=0;i<5;i++)c+=bimPadNum(off[i],10)+' 00000 n \n';
+  put(c+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+x+'\n%%EOF');
+  out=new Uint8Array(pos);
+  B.forEach(function(b){out.set(b,n);n+=b.length;});
+  return out;
+}
+/* the PDF's bytes; throws with the reason when there is nothing to print */
+function bimPpBytes(all){
+  var s=bimPpSheet(all),q=0.9,t,i,a,b;
+  if(s.error)throw new Error(s.error);
+  do{t=window.atob(s.cv.toDataURL('image/jpeg',q).split(',')[1]);q-=0.12;}while(t.length>2900000&&q>0.4);   /* under 3 MB */
+  b=new Uint8Array(t.length);
+  for(i=0;i<t.length;i++)b[i]=t.charCodeAt(i);
+  a=bimPpPdf(b,s.cv.width,s.cv.height,s.S);
+  s.cv.width=1;
+  return a;
+}
+function bimPpSaid(name){var L=A3D_PPR.last;return 'Exported '+name+(L.plan?', 1:'+L.den+' on A3':', the view as it is, not to scale');}
+function bimPpName(ext){return bimFileStem()+(bimCameraIsPlan()?'-plan.':'-view.')+ext;}
+function bimExportPDF(){
+  try{
+    var name=bimPpName('pdf');
+    bimTriggerDownload(bimPpBytes(),name,'application/pdf');
+    a3dToast(bimPpSaid(name));
+  }catch(e){console.warn('[BIM] PDF export',e);a3dToast('No PDF: '+(e&&e.message?e.message:e));}
+}
+function bimExportPNG(){
+  try{
+    var s=bimPpSheet(),name=bimPpName('png'),a;
+    if(s.error)throw new Error(s.error);
+    a=document.createElement('a');a.href=s.cv.toDataURL('image/png');a.download=name;
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    a3dToast(bimPpSaid(name));
+  }catch(e){console.warn('[BIM] PNG export',e);a3dToast('No PNG: '+(e&&e.message?e.message:e));}
 }
 /* design-options.js -- V369 C-12 and C-13 (docs/work-orders/v369/SPEC.md): the options beside each other, as a figure for the boards and
    as a panel. An option that is not on screen is read from its last version, on the site there is now, without opening it. Its numbers
@@ -87630,13 +87893,13 @@ function bimRibEnsure(){
     if(t.hasAttribute('data-ribws')){bimWsMenu(t,A3D_RIB.full,function(o){if(o&&o.tab)bimRibTab(o.tab);else bimRibRender();});return;}   /* __acad3dV347b: the workspace */
     if(t.hasAttribute('data-ribdrop')){bimRibDrop(t);return;}   /* __acad3dV323: a collapsed panel */
     if(t.hasAttribute('data-ribtab')){bimRibTab(t.getAttribute('data-ribtab'));return;}
-    if(t.getAttribute('aria-disabled')==='true')return;
+    if(t.getAttribute('aria-disabled')==='true'&&!/^(?!x:)./.test(t.getAttribute('data-ribbim')||''))return;   /* __acad3dV373: a building tool waits for the building, or says why it is off */
     if(t.hasAttribute('data-ribact')&&t.getAttribute('data-ribact').indexOf('hub:')===0){var hc=t.getAttribute('data-ribact').slice(4).split('@');hubRun(hc[0],hc[1]);return;}   /* __acad3dV328 */
     if(t.hasAttribute('data-ribcraft')){bimWsrCraft(t.getAttribute('data-ribcraft'));return;}   /* __acad3dV349c */
     if(t.hasAttribute('data-ribact')){var ra=t.getAttribute('data-ribact'),rr=function(a){try{bimRunAct(a);}catch(e){console.warn('[BIM] Ribbon: '+a,e);}};if(bimWsrOn())bimWsrOwn(ra,rr);else rr(ra);return;}
     if(t.hasAttribute('data-ribbim')){var rb=t.getAttribute('data-ribbim');
       if(rb.indexOf('x:')===0){bimRibBimPress('.bc-toolbar[data-toolbar] '+rb.slice(2))||bimRibBimPress('.ws-titlebar '+rb.slice(2));return;}   /* __acad3dV323 */
-      bimRibBimPress('[data-ws-block="ribbon"][data-ws-command="'+rb+'"]');return;}
+      bimBprGo({label:(t.textContent||rb).replace(/\s+/g,' ').replace(/^ | $/g,''),sel:'[data-ws-block="ribbon"][data-ws-command="'+rb+'"]'});return;}
     if(t.hasAttribute('data-ribbca'))bimCraftAppAct(t.getAttribute('data-ribbca'));
     if(t.hasAttribute('data-ribcca'))civilCraftAppAct(t.getAttribute('data-ribcca'));   /* __acad3dV337c */
     if(t.hasAttribute('data-ribciv')){civilCraftAppCmd(t.getAttribute('data-ribciv'));setTimeout(bimRibRender,80);}
@@ -90066,6 +90329,17 @@ var HUB_WINNERS={'ifc.read':'thatopen',
   /* __acad3dV337b: decision 3, the civil overlaps are CivilCraft's */
   'alignment@civil':'civilcraft','profile@civil':'civilcraft','station.offset@civil':'civilcraft','grading.pad@civil':'civilcraft','breakline@civil':'civilcraft',
   'surface.boundary@civil':'civilcraft','runoff@civil':'civilcraft','gis.import@civil':'civilcraft','gis.export@civil':'civilcraft'};
+/* press-wait.js -- V373 (docs/work-orders/v373/SPEC.md): a tool pressed before its building is open, the pure part: what the
+   waiting press does next. bim/bim-press.js asks it and does it. */
+
+/* WO-01: {ready, open, building, started, there, off, ms, max} -> 'press', 'wait', 'new' (start an empty building) or 'stop' */
+function bimPwNext(s){
+  if(s.ready&&s.there&&!s.off)return 'press';
+  if(s.ms>=s.max)return 'stop';
+  if(!s.ready)return 'wait';
+  if(s.open)return s.there?'stop':'wait';
+  return s.building||s.started?'wait':'new';
+}
 /* hub.js -- V326: the hub between the platform and its blocks. The owner, 2026-11-30: "our platform is like a playground,
    and these repo app (BIMcraft and that open) are like lego blocks. the playground must be able to accommodate the lego
    blocks and must not have anything duplicate ... a router? a pipeline? ... parts that works together and not collide.
@@ -90179,7 +90453,7 @@ function hubRun(cap,domain){
   try{
     if(m.cmd)ok=!!window.__a3dRunCmd&&window.__a3dRunCmd(m.cmd)!==false;
     else if(m.press&&hubCraftApi(b))ok=hubCraftPress(b,m.press);   /* __acad3dV337c: the sister app's mode opened first, its tool when it is ready */
-    else if(m.press)ok=bimCraftAppPress(m.press);
+    else if(m.press)ok=bimBprGo({label:m.label||cap,sel:m.press,tab:m.tab});   /* __acad3dV373 */
   }catch(e){console.warn('[BIM] Hub: '+cap+' by '+b,e);a3dToast(cap+' could not run');}
   hubEmit('hub.ran',{cap:cap,domain:domain,block:b,ok:ok});
   return ok;
@@ -90224,12 +90498,8 @@ function hubHandOff(act,cmd){
     if(!hubCraftApi(b).url(window.location&&window.location.protocol,''))return false;   /* a page it cannot run in (file://, offline): the app's own tool */
     hubCraftPress(b,p.press);hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return true;}
   if(!p||!p.press||b!=='bimcraft')return false;
-  if(!A3D_BCA.open)bimShellSetTab('bimcraft');
-  var t0=Date.now(),go=function(){
-    if(A3D_BCA.ready&&(!p.tab||bimCraftAppPress('[role="tab"][data-ws-tab="'+p.tab+'"]'))&&bimCraftAppPress(p.press)){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:true});return;}
-    if(Date.now()-t0<30000)setTimeout(go,250);else a3dToast(m.label+': the BIM mode did not open in time');
-  };
-  go();
+  /* __acad3dV373: the press waits for the building, and starts an empty one when there is none (bim/bim-press.js) */
+  bimBprGo({label:m.label,sel:p.press,tab:p.tab,done:function(ok){hubEmit('hub.ran',{cap:m.cap,domain:m.domain,block:b,ok:ok});}});
   return true;
 }
 /* __acad3dV337b: a typed command of the app's whose capability is another block's: handed off as its ribbon action is */

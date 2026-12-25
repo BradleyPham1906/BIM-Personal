@@ -14,7 +14,6 @@ import { bimPgOpen } from '../bim/program-panel.js';
 import {
   startAngularDimTool, startDimTool, startLeaderTool, startRadialDimTool, startTextTool
 } from '../annotation/dimensions.js';
-import { bimExportPDF, bimExportPNG } from '../annotation/annotation-pick.js';
 import { bimFileOpen, bimFileSave } from '../io/file-save.js';
 import { bimExportDXF } from '../io/export-mappings.js';
 import { bimExportSVG } from '../layers/plot-by-layers.js';
@@ -60,6 +59,7 @@ import { bimActivateView, bimSaveCurrentView } from '../views/saved-views.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { bimOpenNewSheetDlg, bimOpenTitleBlockDlg } from '../sheets/viewports.js';
+import { bimExportPDF, bimExportPNG } from '../sheets/plan-print.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { openDlg, ric } from './touch-input.js';
 import { doBool } from '../bim/csg-booleans.js';
