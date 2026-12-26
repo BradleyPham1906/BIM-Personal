@@ -23,6 +23,7 @@ import { bimDragAnnotPoint } from '../annotation/annotation-grips.js';
 import { A3D_PT, bimPtSetLit } from '../gizmo/pointer-answers.js';
 import { A3D_GIZ, bimBodyDragStart } from '../gizmo/transform-gizmo.js';
 import { bimApplyZoomWindow, bimCancelZoomWindow } from '../ui/zoom-window-save-image.js';
+import { bimRhClick, bimRhPress } from '../gizmo/roof-handle.js';
 import {
   bimCloseGizmoMenu, bimGizmoApply, bimGizmoApplyRotate, bimGizmoBegin, bimGizmoClickValue, bimGizmoEndDrag,
   bimGizmoStartMoving, bimOpenGizmoMenu, bimPickGizmo
@@ -559,7 +560,11 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
          they always did: pan, and add to the selection. */
       var gctrl=(ev.ctrlKey||ev.metaKey);
       var gcopy=gz&&(gz.kind==='axis'||gz.kind==='plane'||gz.kind==='centre')&&!ev.altKey;
-      if(gz&&(!gctrl||gcopy)){
+      if(gz&&gz.kind==='height'&&!gctrl){   /* __acad3dV381 */
+        bimCloseGizmoMenu();
+        drag=bimRhPress(gz.roof,xy,ev);paint();ev.preventDefault();return;
+      }
+      if(gz&&gz.kind!=='height'&&(!gctrl||gcopy)){
         bimCloseGizmoMenu();
         setA3D_MATERIALIZED([]);
         var gd=bimGizmoBegin(gz,xy,ev);
@@ -637,7 +642,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
       if(!drag.moved){
         if(Math.abs(xy[0]-drag.x0)<=A3D_GIZ.click&&Math.abs(xy[1]-drag.y0)<=A3D_GIZ.click)return;
         drag.moved=true;
-        if(!bimPushBegin(drag,true)){drag=null;paint();return;}
+        if(!bimPushBegin(drag,true)){if(drag.roof)A3D.face=null;drag=null;paint();return;}
       }
       if(!ev.shiftKey)drag.let=true;   /* __acad3dV380: Shift held lets go, once the Shift that took the face (Ctrl+Shift) has been let up */
       drag.free=!!ev.shiftKey&&!drag.fine&&(!!drag.let||!drag.entry);
@@ -770,6 +775,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     }
     if(ppRec){   /* __acad3dV123: a push ends; a click on a held face asks for its value */
       if(moved&&ppRec.f)bimPushEnd(ppRec);
+      else if(!moved&&ppRec.roof){paint();bimRhClick(ppRec);}   /* __acad3dV381 */
       else if(!moved&&!ppRec.entry)bimFaceClickValue(ppRec);
       else paint();
       return;

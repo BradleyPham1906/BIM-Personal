@@ -173,6 +173,9 @@ right click or a held finger opens what can be done.
 2026-12-26: V377 complete, the clean screen (`docs/work-orders/v377/`). One bar on top, at most nine tools for the step in use, Properties on selection, one thin line below. The
 ribbon opens from All tools, and Pin brings back the screen of before. Nothing was removed: a unit test holds the 1,490 commands of the build before.
 
+2026-12-26: V381 complete, a height handle on the roof (`docs/work-orders/v381/`). A selected building's roof is dragged at once, with no double-click; a click on the
+handle types the height, and what stands on the building goes with its roof.
+
 2026-12-26: V380 complete, lining up heights and even spacing (`docs/work-orders/v380/`). A pushed roof or a lifted building is pulled level with its neighbours, the height limit, the
 levels and whole storeys. Ctrl or Shift and click chooses several, and Space evenly makes the gaps between them the same.
 

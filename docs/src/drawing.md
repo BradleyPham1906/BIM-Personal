@@ -46,6 +46,8 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
   a corner, a triangle a midpoint. With no corner near, its side comes in line with a neighbour's side, or its middle with the neighbour's middle: a
   dashed line shows it, and it still slides along that line. It works on a roof too, and with a lot's corners, sides and setback line.
 - **Equal gaps:** in a row, a building stops where the gap is the same as the next one, or halfway between two. A bar on each gap shows its length.
+- **Height:** select one building and drag the round handle over its roof, up or down. Click the handle to type the height. What stands on the building
+  goes with its roof. To push one face alone, double-click it.
 - **Lining heights up:** push a roof up, or lift a building, and it is pulled level with a neighbour's roof, which is outlined. A roof also stops at the
   height limit, at a level and at whole storeys. A lifted building stops on the ground, or on the roof below it.
 - **To move it freely,** hold **Shift**. **Snap** (F3), at the foot, turns all of this off, and `OSNAP` turns off one kind at a time.

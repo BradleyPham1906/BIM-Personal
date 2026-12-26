@@ -17922,3 +17922,12 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `refreshTree` never ends in Node with the unit tests' stand-in browser: test `bimSeApply`, not the whole command.
 - `__a3dWorldToScreen` answers in the drawing's own pixels, not the page's. `tests/e2e/helpers/masses.mjs` has `ws` for the page.
 - Numbers and checks: `docs/work-orders/v380/TASKS.md`.
+
+## Phase 381 (V381) - A height handle on the roof (2026-12-26)
+
+- `gizmo/roof-handle.js`: `bimRhTop` finds the roof (kept until the shape changes), `bimRhPlace` where the handle stands (`bimShTop`, pure, in `simple-handles.js`), `A3D.gizmo.roof` is
+  what was drawn. `bimPickGizmo` answers `{kind:'height'}`.
+- A drag is a push (`drag.pp`) with `drag.roof`. `bimPushBegin` takes the face itself (`bimRhTake`), and the end or Escape lets it go. `drag.upIds` are the masses on top.
+- `bimFaceTake` is `bimFaceEnter` with nothing drawn again; `bimPushBack` is `bimPushCancel` the same way, so both run in the unit tests, where `refreshTree` never ends.
+- V376's browser check pressed two points that Properties covers once a building is selected. It now leaves those out. The app was right.
+- Numbers and checks: `docs/work-orders/v381/TASKS.md`.

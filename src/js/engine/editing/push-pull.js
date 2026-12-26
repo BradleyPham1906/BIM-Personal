@@ -19,6 +19,7 @@ import { paint } from '../map/terrain-3d.js';
 import { A3D_GIZ } from '../gizmo/transform-gizmo.js';
 import { BIM_HT, bimHtPick, bimHtReach } from '../gizmo/heights.js';
 import { bimHtCaught, bimHtPush } from '../gizmo/heights-run.js';
+import { bimRhStoreys, bimRhTake } from '../gizmo/roof-handle.js';
 import {
   A3D_CLICKBOX_T, bimFmtLen, bimGizmoParseValue, bimGizmoRestoreObjs, bimGizmoTyping, bimValueBox,
   setA3D_CLICKBOX_T
@@ -48,6 +49,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* Begins a push of the held face. needArrow: a drag reads the cursor along the arrow, so a face
      whose arrow points at the camera cannot be dragged -- a typed value needs no arrow. */
   function bimPushBegin(d,needArrow){
+    if(d.roof&&!bimRhTake(d))return false;   /* __acad3dV381: the height handle takes the roof by itself */
     var cur=bimFaceCurrent();
     if(!cur)return false;
     var f=cur.f,o=cur.o;
@@ -62,7 +64,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     d.snap0=JSON.parse(JSON.stringify(o));
     d.seed0=A3D.face&&A3D.face.seed?A3D.face.seed.slice():d.C0.slice();
     d.dist=0;d.lastOk=0;d.limit=null;d.snapAt=null;d.snapLevel=null;d.ht=null;
-    d.snaps=needArrow?bimPushSnapSetup(cur,V,W,H):null;
+    d.snaps=needArrow?bimPushSnapSetup(cur,V,W,H,d.upIds):null;
     d.range=bimPushRange(d,o);
     /* __acad3dV380: how high the face stands over the solid's base (a base, how far under its top), for the read-out */
     d.high=f.kind==='solid'&&Math.abs(f.N[1])>0.999?Math.abs(d.C0[1]-objBBox(o)[f.N[1]>0?'mn':'mx'][1]):null;
@@ -78,7 +80,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
   /* What a push can land on: the points of everything else, as they are on screen when the drag
      begins (the view does not move during a drag), and for a level face the heights near it (V380). */
-  function bimPushSnapSetup(cur,V,W,H){
+  function bimPushSnapSetup(cur,V,W,H,more){   /* __acad3dV381: more, what moves with it */
     var out={pts:[],ht:null},o=cur.o,i,j,MAX=4000;
     if(!A3D_SNAP.point)return out;
     function put(P,map){
@@ -87,12 +89,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     for(i=0;i<A3D.objs.length&&out.pts.length<MAX;i++){
       var ob=A3D.objs[i];
-      if(ob.id===o.id||!bimLayerShown(ob)||!bimObjectVisibleOnLevel(ob))continue;
+      if(ob.id===o.id||(more&&more.indexOf(ob.id)>=0)||!bimLayerShown(ob)||!bimObjectVisibleOnLevel(ob))continue;
       var m=meshOf(ob),q=bimObjOffset(ob);
       if(m&&m.v)for(j=0;j<m.v.length&&out.pts.length<MAX;j++)put([m.v[j][0]+q[0],m.v[j][1]+q[1],m.v[j][2]+q[2]],!!ob.context);
       else if(ob.t==='sketch'&&ob.pts)for(j=0;j<ob.pts.length&&out.pts.length<MAX;j++)put(bimWorldPt(ob,ob.pts[j],ob.y),!!ob.context);
     }
-    try{out.ht=bimHtPush(cur);}catch(e){console.warn('[BIM] The heights near '+o.name+' could not be read',e);}
+    try{out.ht=bimHtPush(cur,more);}catch(e){console.warn('[BIM] The heights near '+o.name+' could not be read',e);}
     return out;
   }
   /* A point the pointer REACHES for, off to the side of the arrow, puts the face's plane through it -- SketchUp's
@@ -209,6 +211,14 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       A3D.face.seed=[d.seed0[0]+d.N[0]*d.dist,d.seed0[1]+d.N[1]*d.dist,d.seed0[2]+d.N[2]*d.dist];
   }
   function bimPushApplyDist(d,dist){
+    var r;
+    if(!d.upIds)return bimPushFaceDist(d,dist);
+    bimGizmoRestoreObjs(d.upIds,d.upSnaps);   /* __acad3dV381: what stands on the building goes with its roof */
+    r=bimPushFaceDist(d,dist);
+    if(r.ok)d.upIds.forEach(function(id){var x=objById(id);if(x)x.pos=[x.pos[0],x.pos[1]+dist,x.pos[2]];});
+    return r;
+  }
+  function bimPushFaceDist(d,dist){
     var f=d.f;
     if(f.kind==='sketch')return bimPushSketchTo(d,dist);
     bimGizmoRestoreObjs([d.id],[d.snap0]);
@@ -343,6 +353,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(o&&f.kind!=='wallTop'&&f.kind!=='wallEnd'&&f.kind!=='colTop')bimPropagateFrom([o.id],'rebuild');
     }
     if(d.limit)a3dToast(d.limit);
+    if(d.roof)A3D.face=null;   /* __acad3dV381: the building is chosen again, whole */
     A3D.meshes={};   /* the drag's parameter frames are not worth keeping */
     bimFlushMaterialized();
     refreshTree();refreshProps();paint();saveSoon();
@@ -351,6 +362,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      took is given back. */
   function bimPushCancel(d,quiet){
     if(!d||!d.f)return false;
+    bimPushBack(d);
+    if(!quiet)a3dToast('Cancelled');
+    refreshTree();refreshProps();paint();saveSoon();
+    return true;
+  }
+  function bimPushBack(d){
     if(d.f.kind==='sketch'){
       var i,pi=-1,si=-1;
       for(i=0;i<A3D.objs.length;i++){if(A3D.objs[i].id===d.padId)pi=i;if(A3D.objs[i].id===d.sketchId)si=i;}
@@ -365,10 +382,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       bimGizmoRestoreObjs([d.id],[d.snap0]);
       if(A3D.face&&d.f.kind==='solid')A3D.face.seed=d.seed0.slice();
     }
+    if(d.upIds)bimGizmoRestoreObjs(d.upIds,d.upSnaps);
+    if(d.roof)A3D.face=null;
     if(d.undoAt&&UNDO_STACK.length===d.undoAt)UNDO_STACK.pop();
-    if(!quiet)a3dToast('Cancelled');
-    refreshTree();refreshProps();paint();saveSoon();
-    return true;
   }
   /* The read-out while a face is pushed: its size as it is now, how far it has gone, what it landed on. */
   function bimPushReadout(d){
@@ -382,6 +398,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     else if(d.high>=0&&d.high!==null)size='HEIGHT '+bimFmtLen(d.high+d.dist)+'  ';   /* __acad3dV380 */
     var s=size+(d.dist>=0?'+':'')+bimFmtLen(d.dist),held=bimPushHeld(d);
     if(held)s+='   '+held.say;
+    if(d.roof&&o&&!(held&&/storey/.test(held.say)))s+=bimRhStoreys(o);
     if(d.limit)s+='   LIMIT';
     return s;
   }
@@ -417,11 +434,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       }});
     return true;
   }
-  function bimPushValue(dist){
+  function bimPushValue(dist,roof){   /* __acad3dV381: roof, the height handle's */
     var rec=bimPushPress([0,0],null);
     rec.moved=true;
+    if(roof)rec.roof=roof;
     setDrag(rec);
-    if(!bimPushBegin(rec,false)){setDrag(null);return 'This face cannot move now';}
+    if(!bimPushBegin(rec,false)){setDrag(null);if(roof)A3D.face=null;return 'This face cannot move now';}
     if(!bimPushTo(dist,true)){
       var why=rec.limit;
       bimPushCancel(rec,true);setDrag(null);

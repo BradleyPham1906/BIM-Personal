@@ -19,6 +19,7 @@ import {
 } from '../gizmo/transform-gizmo.js';
 import { A3D_MODKEY } from '../ui/shortcuts.js';
 import { bimHtDraw, bimHtNearest } from '../gizmo/heights-run.js';
+import { bimRhDraw, bimRhMoved } from '../gizmo/roof-handle.js';
 import {
   A3D_CLICKBOX_T, bimCloseGizmoMenu, bimCloseValueBox, bimFmtLen, setA3D_CLICKBOX_T
 } from '../gizmo/gizmo-handles.js';
@@ -31,6 +32,7 @@ import { bimWallLength } from '../views/schedules.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
+import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV123: FACES -- PUSH AND PULL =================
@@ -473,8 +475,14 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* TAKING A FACE. The object is selected, the face remembered by its key, its outward normal and a
      point on it; the gizmo steps aside (bimGizmoVisible) and the grips with it. */
   function bimFaceEnter(pk){
-    var o=pk.o,f=bimFaceDescribe(o,pk.key,pk);
+    var f=bimFaceTake(pk);
     if(!f){a3dToast('That face could not be read');return null;}
+    refreshTree();paint();
+    return f;
+  }
+  function bimFaceTake(pk){   /* __acad3dV381: with nothing drawn again, for the height handle: the building is chosen already */
+    var o=pk.o,f=bimFaceDescribe(o,pk.key,pk);
+    if(!f)return null;
     A3D.sel=o.id;A3D.selSet=[o.id];A3D.sel2=null;A3D.selGrid=null;
     A3D.face={id:o.id,key:pk.key,N:f.N.slice(),outward:true,
               seed:(f.seed||pk.P||null),dir:f.dir||null,hy:(f.hy!==undefined?f.hy:null),fi:pk.fi};
@@ -482,7 +490,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     A3D.facePick=false;
     bimCloseGizmoMenu();
     A3D.gizHover=null;A3D.gizHoverName=null;A3D.gizHoverHint=null;
-    refreshTree();paint();
     return f;
   }
   function bimFaceExit(){
@@ -683,8 +690,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.stroke();
     var held=drag&&drag.pp?bimPushHeld(drag):null;   /* __acad3dV380: what it is level with */
     if(held)bimHtDraw(ctx,V,W,H,held.S,drag.snapAt,drag.snapAt&&bimHtNearest(rg.edges,[0,0,0],drag.snapAt));
-    var ar=ok?bimFaceArrow(f,rg,V,W,H):null,c=toScreen(rg.C,V,W,H);
-    if(ar){
+    var ar=ok?bimFaceArrow(f,rg,V,W,H):null,c=toScreen(rg.C,V,W,H),rh=ar&&drag&&drag.pp&&drag.roof?bimRhMoved(drag.roof,c):null;
+    if(rh){bimRhDraw(ctx,rh,true);ar={x0:ar.x0,y0:ar.y0,x1:rh.x,y1:rh.y,sx:ar.sx,sy:ar.sy,len2:ar.len2};}   /* __acad3dV381: the handle stays under the pointer */
+    else if(ar){
       var ux=ar.x1-ar.x0,uy=ar.y1-ar.y0,L=Math.sqrt(ux*ux+uy*uy)||1,hd=A3D_GIZ.head,w=5.6;
       ux/=L;uy/=L;
       ctx.strokeStyle='rgba(13,17,23,0.85)';ctx.lineWidth=5.2;
@@ -705,6 +713,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';
     var tw=ctx.measureText(txt).width,bx=(ar?ar.x1:c[0])+14,by=(ar?ar.y1:c[1])-26;
     bx=Math.max(4,Math.min(bx,W-tw-24));by=Math.max(4,Math.min(by,H-28));
+    if(rh&&(W<600||ar.x1+tw+34>W-bimCsInset())){bx=Math.max(4,Math.min(c[0]-tw/2-8,W-tw-20));by=c[1]+16;}   /* __acad3dV381: no room beside it, on a phone: under the middle of the roof */
     ctx.fillStyle='rgba(13,17,23,0.88)';ctx.strokeStyle=ok?gold:grey;ctx.lineWidth=1;
     ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(bx,by,tw+16,20,4);else ctx.rect(bx,by,tw+16,20);
@@ -758,8 +767,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return true;
   }
 export {
-  A3D_FACE_GESTURES, A3D_FACE_KEYS, A3D_PUSH, bimDrawFaceMode, bimFaceArrow, bimFaceCurrent, bimFaceDblClick,
-  bimFaceEnter, bimFaceExit, bimFaceHint, bimFaceHitAt, bimFaceKeyFor, bimFaceKeyRun, bimFaceList,
-  bimFaceObjKind, bimFacePickAt, bimPosKey, bimPressPullCommand, bimPrimBase, bimPrmDim, bimPrmLabel,
-  bimWallEndInfo
+  A3D_FACE_GESTURES, A3D_FACE_KEYS, A3D_PUSH, bimDrawFaceMode, bimFaceArrow, bimFaceCentroid, bimFaceCurrent,
+  bimFaceDblClick, bimFaceDescribe, bimFaceEnter, bimFaceExit, bimFaceHint, bimFaceHitAt, bimFaceKeyFor,
+  bimFaceKeyOf, bimFaceKeyRun, bimFaceList, bimFaceObjKind, bimFacePickAt, bimFaceRegion, bimFaceTake,
+  bimNormalOk, bimPosKey, bimPressPullCommand, bimPrimBase, bimPrmDim, bimPrmLabel, bimWallEndInfo
 };
