@@ -12,6 +12,7 @@ import { bimSltFold, bimSltShown } from '../map/site-lots-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_MODKEY, bimOpenRailMenu } from './shortcuts.js';
 import { bimSaveViewportPng } from './zoom-window-save-image.js';
+import { bimSyHas } from '../gizmo/storey-handle-run.js';
 import { bimDcChip } from '../bim/deal-card.js';
 import { A3D_SHELL_TIER, bimShellOverlay } from '../assets/library-drag.js';
 import { bimShellDockW, bimShellSetTab, bimTPalAct, bimTPalPlace } from './tool-palette.js';
@@ -190,7 +191,7 @@ function bimCsSync(force){
   if(sig===P.sig&&!force)return;
   if(P.shut&&P.shut!==sel)P.shut='';
   P.sig=sig;
-  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,slide:slide},A3D_MODKEY);
+  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,storeys:!!sel&&bimSyHas(),slide:slide},A3D_MODKEY);
   bimCsPut('a3d-ckeys',K.map(function(k){return '<span><kbd>'+bimEsc(k[0])+'</kbd> '+k[1]+'</span>';}).join(''));
   [].forEach.call(document.querySelectorAll('#a3d-ctools [data-csk],#a3d-ctools [data-csm="cs:select"],#a3d-ctools [data-csm="cs:pan"],#a3d-ctools [data-csm="cmd:PRESSPULL"]'),function(b){
     var id=b.getAttribute('data-csm');

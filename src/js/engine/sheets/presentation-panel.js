@@ -24,6 +24,7 @@ import { A3D_PT, bimPtSetLit } from '../gizmo/pointer-answers.js';
 import { A3D_GIZ, bimBodyDragStart } from '../gizmo/transform-gizmo.js';
 import { bimApplyZoomWindow, bimCancelZoomWindow } from '../ui/zoom-window-save-image.js';
 import { bimRhClick, bimRhPress } from '../gizmo/roof-handle.js';
+import { bimSyMove, bimSyPress, bimSyUp } from '../gizmo/storey-handle-run.js';
 import {
   bimCloseGizmoMenu, bimGizmoApply, bimGizmoApplyRotate, bimGizmoBegin, bimGizmoClickValue, bimGizmoEndDrag,
   bimGizmoStartMoving, bimOpenGizmoMenu, bimPickGizmo
@@ -560,6 +561,10 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
          they always did: pan, and add to the selection. */
       var gctrl=(ev.ctrlKey||ev.metaKey);
       var gcopy=gz&&(gz.kind==='axis'||gz.kind==='plane'||gz.kind==='centre')&&!ev.altKey;
+      if(gz&&gz.kind==='storeys'){   /* __acad3dV388 */
+        bimCloseGizmoMenu();
+        drag=bimSyPress(gz.bar,gz.part,xy,ev);paint();ev.preventDefault();return;
+      }
       if(gz&&gz.kind==='height'&&!gctrl){   /* __acad3dV381 */
         bimCloseGizmoMenu();
         drag=bimRhPress(gz.roof,xy,ev);paint();ev.preventDefault();return;
@@ -638,6 +643,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
       paint();
       return;
     }
+    if(drag.st){bimSyMove(drag,xy);return;}   /* __acad3dV388 */
     if(drag.pp){   /* __acad3dV123 */
       if(!drag.moved){
         if(Math.abs(xy[0]-drag.x0)<=A3D_GIZ.click&&Math.abs(xy[1]-drag.y0)<=A3D_GIZ.click)return;
@@ -755,6 +761,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   }
   function onUp(ev){
     if(!drag)return;
+    if(drag.st){var stRec=drag;drag=null;bimSyUp(stRec);return;}   /* __acad3dV388 */
     var wasSk=drag.sk,moved=drag.moved,add=drag.add,pan=drag.pan&&!add,wasGrip=drag.grip,wasMarquee=drag.marquee,lotGrip=drag.kind==='lot'&&drag.objId;
     var wasGridMv=drag.gridMv;   /* __acad3dV98 */
     var mx0=drag.x0,my0=drag.y0,mx1=drag.x,my1=drag.y;

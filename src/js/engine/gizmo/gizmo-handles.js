@@ -20,6 +20,8 @@ import { bimDgCaught, bimGizmoSnapSetup, bimGizmoSnapVec } from './drag-snaps.js
 import { bimLuDraw } from './line-up-run.js';
 import { bimHtDraw } from './heights-run.js';
 import { bimRhDraw, bimRhPlace } from './roof-handle.js';
+import { bimSyPart } from './storey-handle.js';
+import { bimSyAt, bimSyDraw, bimSyHint } from './storey-handle-run.js';
 import { bimPushCancel, bimPushEnd, bimPushTo } from '../editing/push-pull.js';
 import { bimDuplicateObject } from '../editing/selection-tools.js';
 import {
@@ -51,6 +53,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(now.length!==was.length)return null;
     var gi;
     for(gi=0;gi<now.length;gi++)if(was.indexOf(now[gi])<0)return null;
+    var sy=bimPtSimple()?bimSyPart(g.storeys,x,y):null;   /* __acad3dV388: the storeys bar */
+    if(sy)return {kind:'storeys',part:sy,bar:g.storeys,giz:g};
     if(bimPtSimple())return bimShHit(g.knob,x,y)?{kind:'ring',rot:true,knob:true,giz:g}:   /* __acad3dV376: the simple set's knob */
       bimShHit(g.roof,x,y)?{kind:'height',roof:g.roof,giz:g}:null;   /* __acad3dV381: and its height handle */
     /* __acad3dV110/V111: the order of precedence where handles meet. The centre square sits on the
@@ -114,12 +118,14 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(h.rot)return 'rotate';
     if(h.kind==='axis'||h.kind==='scale'||h.kind==='tilt')return h.kind+':'+h.axis;
     if(h.kind==='plane')return 'plane:'+h.plane.k;
+    if(h.kind==='storeys')return 'storeys:'+h.part;   /* __acad3dV388 */
     return h.kind;
   }
   /* A handle's name as the user reads it -- Revit's axis letters, never the model's keys. */
   function bimGizmoHandleName(h){
     if(!h)return '';
     if(h.knob)return 'the turn knob';   /* __acad3dV376 */
+    if(h.kind==='storeys')return '';   /* __acad3dV388: it says what it is itself */
     if(h.kind==='height')return 'the height handle';   /* __acad3dV381 */
     if(h.rot)return 'the rotate ring';
     if(h.kind==='centre')return 'the free-move square';
@@ -174,6 +180,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var room=few?bimPtRoom(g,V,W,H):null;
     g.knob=few?bimPtKnob(g,room):null;   /* __acad3dV376 */
     g.roof=few?bimRhPlace(g,room,V,W,H):null;   /* __acad3dV381 */
+    g.storeys=few?bimSyAt(ctx,g,room):null;   /* __acad3dV388 */
     var dk=(drag&&drag.giz)?drag.gk:null;
     var rotting=!!(drag&&drag.rot);
     var hov=(!drag)?A3D.gizHover:null;      /* __acad3dV111: highlight what the cursor is over */
@@ -290,6 +297,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var txt=(drag&&(drag.giz||drag.rot))?bimGizmoReadout(drag):(hov?A3D.gizHoverName:null);
     var hk=hov==='height'?g.roof:g.knob,at=few?(drag?[drag.x,drag.y]:hk&&[hk.x,hk.y]):null;
     if(g.roof&&!(drag&&drag.moved))bimRhDraw(ctx,g.roof,hov==='height'||!!(drag&&drag.roof));   /* __acad3dV381 */
+    if(g.storeys&&!(drag&&drag.moved))bimSyDraw(ctx,g.storeys,drag&&drag.st?(drag.off?null:drag.part):/^storeys:/.test(hov||'')?hov.slice(8):null);   /* __acad3dV388 */
     if(drag&&drag.lines)bimLuDraw(ctx,V,W,H,txt?bimGizHudBox(ctx,g,txt,at):null,drag.lines);   /* __acad3dV379: the lines and the equal gaps it is held by */
     if(drag&&drag.ht)bimHtDraw(ctx,V,W,H,drag.ht);   /* __acad3dV380: and what it is level with */
     if(txt)bimGizDrawHud(ctx,g,txt,!drag,at);
@@ -872,6 +880,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      Shift and Alt in bimGizmoBegin, ORTHO's steps on a ring. The V123 suite drives each claim. */
   function bimGizmoHandleHint(h){
     if(!h)return '';
+    if(h.kind==='storeys')return bimSyHint(h.part);   /* __acad3dV388 */
     if(h.kind==='height')return 'The height handle: drag to make it taller or lower, click to type its height; Shift moves freely';   /* __acad3dV381 */
     var k=h.kind,kind=bimGizmoValueKind(h),what,mods;
     var ask=kind==='deg'?'an angle':(kind==='factor'?'a factor':(bimGizmoValueCount(kind)>1?'the distances':'a distance'));

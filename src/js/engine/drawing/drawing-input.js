@@ -34,6 +34,7 @@ import { bimCdStreet } from '../map/clear-drawing.js';
 import { bimDlDone, bimDlPoint, bimDlPreview, bimDlPrompt } from '../map/site-draw-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPtHover } from '../gizmo/pointer-answers.js';
+import { bimSyLet } from '../gizmo/storey-handle-run.js';
 import {
   bimGizmoHandleHint, bimGizmoHandleName, bimGizmoHoverKey, bimPickGizmo
 } from '../gizmo/gizmo-handles.js';
@@ -584,6 +585,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         bimSyncStatusHint();
         paint();
       }
+      bimSyLet(hxy);   /* __acad3dV388 */
       bimPtHover(hxy);   /* __acad3dV376 */
     }
     if(!drag&&A3D.face){   /* __acad3dV123: the held face, lit under the cursor */

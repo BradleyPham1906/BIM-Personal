@@ -48,6 +48,7 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
 - **Equal gaps:** in a row, a building stops where the gap is the same as the next one, or halfway between two. A bar on each gap shows its length.
 - **Height:** select one building and drag the round handle over its roof, up or down. Click the handle to type the height. What stands on the building
   goes with its roof. To push one face alone, double-click it.
+- **Storeys:** the bar beside that handle adds or takes away a storey; so do `]` and `[`. In a plan the bar stands over the building.
 - **Lining heights up:** push a roof up, or lift a building, and it is pulled level with a neighbour's roof, which is outlined. A roof also stops at the
   height limit, at a level and at whole storeys. A lifted building stops on the ground, or on the roof below it.
 - **Lining a wall up:** push a side of a building and it is pulled into line with a neighbour's side, with the lot line or the setback line, or to an equal gap.

@@ -80,4 +80,4 @@ function bimShAlong(da,db,n){
   var L=Math.sqrt(da*da+db*db);
   return L>1e-6?[da/L*Math.abs(n),db/L*Math.abs(n)]:null;
 }
-export { BIM_SH, bimShAlong, bimShAngle, bimShHit, bimShKnob, bimShRead, bimShTop };
+export { BIM_SH, bimShAlong, bimShAngle, bimShHit, bimShHull, bimShKnob, bimShOff, bimShRead, bimShTop };

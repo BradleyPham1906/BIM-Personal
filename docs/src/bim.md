@@ -85,6 +85,8 @@ With a mass there already, the next one goes in the free part of the lot. **Anot
 
 - **Storeys:** press minus or plus, hold them, or type a number, in the Mass card or under Usage in Properties. The areas, homes and height
   follow. A storey is as high as the usage's floor to floor, or 3 m without a usage.
+- **On the building:** select one mass, and a small bar stands beside it: minus, its storeys, plus. Press or hold a button, or click the number and
+  type. The keys `[` and `]` take one storey away or add one, on every selected mass.
 - **On the drawing:** a mass takes its usage's colour and shows a line at every storey. A colour you gave it stays. Grey means no usage yet.
   With two usages or more, a key names them. **Uses on the building**, under View in Properties, turns off the paler colours of a finished building.
 - **Fill to the limit** gives the mass every storey that fits, and says what stops it: the floor area ratio, the height or the storeys

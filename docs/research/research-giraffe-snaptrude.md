@@ -293,7 +293,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 6 | Three ready templates: homes, mixed use, industrial | high | medium | 4.6. **Built: V385** |
 | 7 | Start with one small window: address, units, lot | medium | small | 4.8. **Built: V387** |
 | 8 | Lots in more places, or draw a lot by clicking on the map | high | medium | 4.4: Austin. **Built: V386** |
-| 9 | Storeys changed on the building, by handle or key | medium | small | 4.8 |
+| 9 | Storeys changed on the building, by handle or key | medium | small | 4.8. **Built: V388** |
 | 10 | A time zone that does not depend on one busy service | medium | small | e01 |
 | 11 | The Civil mode's parking layout reached from the step path | medium | medium | line 13 |
 | 12 | A link others can open to look | high for a team | large, needs a server | line 30 |
@@ -392,6 +392,7 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 | G35 | 18939558, 17104158, 12117935 | on heights, 2026-12-26: a handle on top, by whole levels; Shift, half a metre | P |
 | G37 | 16974638 | again, on starting a project, 2026-12-26: template, address, units (guessed from where the person is), then a place, which is required: a parcel, a boundary or a pin; the name is filled in from the address; no word on closing the window | P |
 | G36 | 16974638, 16975878 | on drawing a boundary, 2026-12-26: click to place each point; the first point again, or Space or Enter from 4 points; Esc stops; its points are dragged afterwards, straight edges only | P |
+| G38 | 17602220; changelog.giraffe.build 6.4 | again, on storeys, 2026-12-26: `]` adds a level to what is selected and `[` takes one (two-letter mode), A and Q (single-key mode); handles set the height or the levels, and the base; a number typed while dragging | P |
 | S1 | 17761357-system-requirements-and-supported-browsers | recommended setup | P |
 | S2 | 17764792-move-and-align-objects | whole | P |
 | S3 | 17764952-rotate-and-flip-mirror-objects | opening | P |

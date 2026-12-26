@@ -13,6 +13,7 @@ import { paint } from '../map/terrain-3d.js';
 import { BIM_SH, bimShKnob, bimShRead } from './simple-handles.js';
 import { BIM_SD, bimSdLabels, bimSdMeet } from './side-labels.js';
 import { A3D_MODKEY } from '../ui/shortcuts.js';
+import { bimSyLet } from './storey-handle-run.js';
 import { bimFmtLen } from './gizmo-handles.js';
 import { bimPsAll, bimPsSay } from '../editing/pick-several.js';
 import { pick } from '../drawing/sketch-constraints.js';
@@ -92,7 +93,7 @@ function bimPtHover(xy){
     bimPtSetLit(o?o.id:null);
   });
 }
-function bimPtLeave(){A3D_PT.xy=null;bimPtSetLit(null);}
+function bimPtLeave(){A3D_PT.xy=null;bimPtSetLit(null);bimSyLet();}   /* __acad3dV388 */
 /* its edges, each with the faces on it: read once for a mesh. Corners are matched by place: an import may repeat them */
 function bimPtEdges(o,m){
   var c=A3D_PT.sil[o.id],E={},at={},ix,k;
@@ -189,7 +190,8 @@ function bimPtLabels(ctx,V,W,H){
   M=bimPtMeasure(o);
   if(!M)return out;
   function put(t,cx,cy,area){
-    var w=ctx.measureText(t).width+12,h=18,b=[cx-w/2,cy-h/2,w,h];
+    var w=ctx.measureText(t).width+12,h=18,b=[cx-w/2,cy-h/2,w,h],s=A3D.gizmo&&A3D.gizmo.storeys;
+    if(s&&bimSdMeet(b,[s.x,s.y,s.w,s.h]))return;   /* __acad3dV388 */
     if(!isFinite(cx+cy)||b[0]<2||b[1]<2||b[0]+w>W-2||b[1]+h>H-2||out.some(function(q){return bimSdMeet(b,[q.x,q.y,q.w,q.h]);}))return;
     out.push({t:t,x:b[0],y:b[1],w:w,h:h,area:!!area});
   }

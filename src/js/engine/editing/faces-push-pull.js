@@ -22,7 +22,7 @@ import { bimLuDraw } from '../gizmo/line-up-run.js';
 import { bimHtDraw, bimHtNearest } from '../gizmo/heights-run.js';
 import { bimRhDraw, bimRhMoved } from '../gizmo/roof-handle.js';
 import {
-  A3D_CLICKBOX_T, bimCloseGizmoMenu, bimCloseValueBox, bimFmtLen, setA3D_CLICKBOX_T
+  A3D_CLICKBOX_T, bimCloseGizmoMenu, bimCloseValueBox, bimFmtLen, bimPickGizmo, setA3D_CLICKBOX_T
 } from '../gizmo/gizmo-handles.js';
 import { bimFaceValueBox, bimPushHeld, bimPushReadout } from './push-pull.js';
 import { bimGraphRoomSourceId } from '../bim/dependency-graph.js';
@@ -748,6 +748,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   function bimFaceDblClick(ev){
     try{
       if(!A3D.on||A3D.sk||A3D.conPick||A3D.zoomWindow||bimSheetOnScreen()||ev.button!==0)return;
+      var gz=bimPickGizmo.apply(null,cvXY(ev));
+      if(gz&&gz.kind==='storeys')return;   /* __acad3dV388: two quick presses on the bar are two storeys */
       if(A3D_CLICKBOX_T){clearTimeout(A3D_CLICKBOX_T);setA3D_CLICKBOX_T(null);}
       bimCloseValueBox();
       var xy=cvXY(ev),pk=bimFacePickAt(xy[0],xy[1]);

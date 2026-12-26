@@ -21,7 +21,8 @@ import { paint } from '../map/terrain-3d.js';
 import { A3D_WALK } from '../walk/walk-mode.js';
 import { bimCloseRailPop } from './shortcuts.js';
 import { bimCancelZoomWindow } from './zoom-window-save-image.js';
-import { bimCloseGizmoMenu, bimGizmoTypeKey, bimTypingDrag } from '../gizmo/gizmo-handles.js';
+import { bimSyKey } from '../gizmo/storey-handle-run.js';
+import { bimCloseGizmoMenu, bimGizmoTypeKey, bimPickGizmo, bimTypingDrag } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceExit, bimFaceKeyFor, bimFaceKeyRun } from '../editing/faces-push-pull.js';
 import { bimPsPick } from '../editing/pick-several.js';
 import { bimOmAt, bimOmByKey, bimOmKey } from '../editing/object-menu-run.js';
@@ -64,7 +65,12 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
       A3D_TOUCH={mode:'pending',t0:t,x0:t.clientX,y0:t.clientY};
       A3D_TOUCH.timer=setTimeout(function(){
         if(A3D_TOUCH&&A3D_TOUCH.mode==='pending'){
-          var hx=cvXY(A3D_TOUCH.t0),ho=pick(hx[0],hx[1]);   /* __acad3dV376: held on what is selected, its menu; anywhere else the box-select, as ever */
+          var hx=cvXY(A3D_TOUCH.t0),hg=bimPickGizmo(hx[0],hx[1]),hf;
+          if(hg&&hg.kind==='storeys'){   /* __acad3dV388: held on the storeys bar: one after another */
+            A3D_TOUCH.mode='single';hf=bimTouchFakeEvent(A3D_TOUCH.t0,{});hf.held=true;onDown(hf);
+            return;
+          }
+          var ho=pick(hx[0],hx[1]);   /* __acad3dV376: held on what is selected, its menu; anywhere else the box-select, as ever */
           if(ho&&(ho.id===A3D.sel||(A3D.selSet||[]).indexOf(ho.id)>=0)){
             A3D_TOUCH.mode='menu';
             if(navigator.vibrate)navigator.vibrate(12);
@@ -339,6 +345,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
       }catch(eDel){console.warn('[BIM] Delete failed.',eDel);a3dToast('Could not delete the selection');}
       ev.preventDefault();ev.stopImmediatePropagation();return;
     }
+    if(bimSyKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV388 */
     var o=null,i;
     if(A3D.sel)for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===A3D.sel)o=A3D.objs[i];
     if(!o)return;

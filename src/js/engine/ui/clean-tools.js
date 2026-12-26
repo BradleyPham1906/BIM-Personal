@@ -81,7 +81,7 @@ function bimCsKeys(s,mod){
     return out.concat([['Esc','stop']]);
   }
   if(s.face)return [['0-9','type a distance'],['Enter','apply'],['Esc','stop']];
-  if(s.sel)return [['Arrows','move'],['Delete','remove'],[mod+' D','copy'],['Esc','let go']];
+  if(s.sel)return [['Arrows','move']].concat(s.storeys?[['[ ]','storeys']]:[],[['Delete','remove'],[mod+' D','copy'],['Esc','let go']]);
   return out;
 }
 /* everything a person can press on the clean screen, All tools and Find a tool aside: for the test that nothing was lost */
