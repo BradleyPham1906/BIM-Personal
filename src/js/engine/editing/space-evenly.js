@@ -78,6 +78,39 @@ function bimSeWork(T){
   was.even=true;
   return was;
 }
+/* __acad3dV383 (docs/work-orders/v383/SPEC.md): a gap that is typed. T set apart by G [along, across], or [one] for both; null only reads them. The unit with
+   the thing `keep` stays, or the one that is locked. u the way of the row when it is known already. What is a grid, two or more in every line of it both
+   ways, goes both ways; else the row does. {u, grid, mid, stay a thing that stays, L: [{u, g, mid, U, now the gaps as they are, D}]}, or {why: 'row' they
+   stand on one another, 'near' columns less than {least} apart would touch, 'lock' with name: two or more are locked} */
+function bimSeGap(T,G,keep,u){
+  var W,mid=T.every(function(t){return t.mid;}),A,L,R,why=null;
+  function has(k,f){return k.T.filter(f)[0]||null;}
+  u=u||bimSeAxis(T);W=[u,[-u[1],u[0]]];
+  A=W.map(function(w){return bimSeUnits(T,w);});
+  R={u:u,mid:mid,grid:A.every(function(U){return U.length>1&&U.every(function(k){return k.T.length>1;});}),stay:null};
+  L=A.map(function(U,i){return {u:W[i],U:U,mid:mid};}).filter(function(s){return s.U.length>1;});
+  if(!L.length)return {why:'row'};
+  R.L=R.grid?L:L.slice(0,1);
+  R.L.forEach(function(s,i){
+    var U=s.U,pin=[],j=0,k,least;
+    function step(p,q,g){return mid?g-(q.a+q.b-p.a-p.b)/2:g-(q.a-p.b);}   /* how much further apart two that are next to each other go */
+    s.now=U.slice(1).map(function(q,n){return -step(U[n],q,0);});
+    U.forEach(function(q,n){if(has(q,function(t){return t.lock;}))pin.push(n);if(has(q,function(t){return t.id===keep;}))j=n;});
+    if(pin.length===1)j=pin[0];
+    if(!R.stay||pin.length===1)R.stay=has(U[j],function(t){return pin.length===1?t.lock:t.id===keep;})||U[j].T[0];
+    if(!G)return;
+    s.g=G.length>1?G[i]:G[0];
+    least=mid?Math.max.apply(null,U.slice(1).map(function(q,n){return (U[n].b-U[n].a+q.b-q.a)/2;})):0;
+    if(s.g<least-1e-9){why=why||{why:'near',least:least};return;}
+    s.D=U.map(function(){return 0;});
+    for(k=j+1;k<U.length;k++)s.D[k]=s.D[k-1]+step(U[k-1],U[k],s.g);
+    for(k=j-1;k>=0;k--)s.D[k]=s.D[k+1]-step(U[k],U[k+1],s.g);
+    pin.forEach(function(n){if(Math.abs(s.D[n])>=BIM_SE.least)why=why||{why:'lock',name:has(U[n],function(t){return t.lock;}).name};});
+  });
+  return why||R;
+}
+/* the one gap of s when they are all the same, else null */
+function bimSeSame(s){return s.now.every(function(d){return Math.abs(d-s.now[0])<BIM_SE.least;})?s.now[0]:null;}
 /* the gaps once S is done, as V379 draws them: [{a, b, d, u, w}] */
 function bimSeBars(S){
   var n=[-S.u[1],S.u[0]];
@@ -88,4 +121,4 @@ function bimSeBars(S){
     return {a:[S.u[0]*x+n[0]*c,S.u[1]*x+n[1]*c],b:[S.u[0]*y+n[0]*c,S.u[1]*y+n[1]*c],d:y-x,u:n,w:Math.max(0,(hi-lo)/2)};
   }).filter(function(b){return b.d>0.01;});
 }
-export { BIM_SE, bimSeBars, bimSeWork };
+export { BIM_SE, bimSeBars, bimSeGap, bimSeSame, bimSeWork };

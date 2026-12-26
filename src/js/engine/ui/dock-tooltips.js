@@ -40,7 +40,7 @@ import { bimWalkCommand } from '../walk/walk-mode.js';
 import { bimPtLengthsToggle } from '../gizmo/pointer-answers.js';
 import { A3D_MODKEY } from './shortcuts.js';
 import { bimPressPullCommand } from '../editing/faces-push-pull.js';
-import { bimSpaceEvenly } from '../editing/space-evenly-run.js';
+import { bimSeAsk, bimSpaceEvenly } from '../editing/space-evenly-run.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
 import {
@@ -261,6 +261,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:trim'){startTrimTool();return;}
     if(act==='bim:align'){openAlignDlg();return;}
     if(act==='bim:distribute'){bimSpaceEvenly();return;}   /* __acad3dV380 */
+    if(act==='bim:setgap'){bimSeAsk();return;}   /* __acad3dV383 */
     if(act==='bim:checkmodel'){openCheckModelDlg();return;}
     if(act==='bim:clonelinked'){openCloneLinkedDlg();return;}
     if(act==='bim:syncclones'){applySyncClones();return;}

@@ -96,7 +96,7 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-direct-manipulation.md` | `3fecbfcc3a3881eb8b12d278112ac615` |
 | `docs/research/research-field-autonomy.md` | `3fecbfcc3a38819990fed43c7289488e` |
 | `docs/research/research-giraffe.md` | `3fecbfcc3a3881e5a131fafce16dcc73` |
-| `docs/research/research-giraffe-snaptrude.md` (and `experiments/giraffe-snaptrude/`) | `441cbfcc3a3881f2b268f87850dac4db` (tasks V376 to V382: `441cbfcc3a388151b99dffa51c4206fe`, `441cbfcc3a3881cb8e80d06be2386399`, `442cbfcc3a38816ca9add92a073aac19`, `442cbfcc3a388153a2efd05909561036`, `442cbfcc3a388176add1ee18c063469c`, `442cbfcc3a38814b8da9d516f903b370`, `442cbfcc3a3881c9882ff7184009fe7c`) |
+| `docs/research/research-giraffe-snaptrude.md` (and `experiments/giraffe-snaptrude/`) | `441cbfcc3a3881f2b268f87850dac4db` (tasks V376 to V383: `441cbfcc3a388151b99dffa51c4206fe`, `441cbfcc3a3881cb8e80d06be2386399`, `442cbfcc3a38816ca9add92a073aac19`, `442cbfcc3a388153a2efd05909561036`, `442cbfcc3a388176add1ee18c063469c`, `442cbfcc3a38814b8da9d516f903b370`, `442cbfcc3a3881c9882ff7184009fe7c`, `442cbfcc3a388193b072c50d09a9091d`) |
 | `docs/research/research-ladybug-tools.md` | `405cbfcc3a38819dbbdce4dc211a6b8f` |
 | `docs/research/research-ladybug-weather-comfort.md` | `40acbfcc3a388171a683cf330197d199` |
 | `docs/research/research-ladybug-sun-radiation.md` | `40bcbfcc3a3881ec9351cd2a8a19e78c` |

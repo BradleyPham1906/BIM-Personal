@@ -31,4 +31,4 @@ Sources: `docs/research/research-giraffe-snaptrude.md`, G15, S11 and S26.
 
 ## Not in it
 
-A typed gap. Pushing the sides of several buildings at once.
+A typed gap (built in V383). Pushing the sides of several buildings at once.

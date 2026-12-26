@@ -37,6 +37,6 @@ function bimPsPick(id){
 }
 /* the bottom line, with n chosen; on: the pointer is on one of them */
 function bimPsSay(n,on){
-  return n+' objects selected  \u00b7  '+(on?'drag one to slide them all':A3D_MODKEY+'+click adds one or takes it out')+', right-click '+(n>2?'to space them evenly':'for what they can do');
+  return n+' objects selected  \u00b7  '+(on?'drag one to slide them all':A3D_MODKEY+'+click adds one or takes it out')+', right-click '+(n>2?'to space them evenly':'to set the gap between them');
 }
 export { bimPsAll, bimPsInk, bimPsLit, bimPsPick, bimPsSay };

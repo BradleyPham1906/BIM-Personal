@@ -17939,3 +17939,10 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimPlSwept` is the ground a side covers as it goes out: what stops it going into another building.
 - Neighbours are read at the first move, not at the press, and kept for the drag: the view does not move in one.
 - Numbers and checks: `docs/work-orders/v382/TASKS.md`.
+
+## Phase 383 (V383) - The typed gap (2026-12-26)
+
+- `bimSeGap` (`editing/space-evenly.js`) sets the units of a row apart by a given gap, out from the one that stays. It reads the gaps as they are when none is given.
+- `bimSeType` does it on the model, `bimSeSet` shows it. They are apart because the object tree cannot be redrawn in the unit tests' stand-in page: `refreshTree` never ends there.
+- A grid goes both ways in one undo step.
+- Checks: `docs/work-orders/v383/TASKS.md`.

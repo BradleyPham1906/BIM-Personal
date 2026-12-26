@@ -3281,6 +3281,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
     ['LENGTHEN',['LEN'],'lengthen','Change a wall length at one end'],
     ['JOIN',['J'],'join','Join lines end to end into polylines, or two walls into one'],
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
+    ['SETGAP',['GAP'],'setGap','Type the gap between two or more: the first one chosen stays, the others move'],
     ['DISTRIBUTE',['SPACEEVENLY'],'distribute','Space three or more evenly: the two at the ends stay, every gap is made the same'],
     ['ARRAYRECT',['AR','ARRAY','ARRAYCLASSIC'],'arrayRect','Rectangular array'],
     ['ARRAYPOLAR',['ARP'],'arrayPolar','Polar array'],
@@ -70274,7 +70275,7 @@ function bimPsPick(id){
 }
 /* the bottom line, with n chosen; on: the pointer is on one of them */
 function bimPsSay(n,on){
-  return n+' objects selected  \u00b7  '+(on?'drag one to slide them all':A3D_MODKEY+'+click adds one or takes it out')+', right-click '+(n>2?'to space them evenly':'for what they can do');
+  return n+' objects selected  \u00b7  '+(on?'drag one to slide them all':A3D_MODKEY+'+click adds one or takes it out')+', right-click '+(n>2?'to space them evenly':'to set the gap between them');
 }
 /* space-evenly.js -- V380 (docs/work-orders/v380/SPEC.md): three things or more, spaced evenly along their row. Pure: outlines in plan in, the moves out. The
    model is read and moved in space-evenly-run.js.
@@ -70354,6 +70355,39 @@ function bimSeWork(T){
   was.even=true;
   return was;
 }
+/* __acad3dV383 (docs/work-orders/v383/SPEC.md): a gap that is typed. T set apart by G [along, across], or [one] for both; null only reads them. The unit with
+   the thing `keep` stays, or the one that is locked. u the way of the row when it is known already. What is a grid, two or more in every line of it both
+   ways, goes both ways; else the row does. {u, grid, mid, stay a thing that stays, L: [{u, g, mid, U, now the gaps as they are, D}]}, or {why: 'row' they
+   stand on one another, 'near' columns less than {least} apart would touch, 'lock' with name: two or more are locked} */
+function bimSeGap(T,G,keep,u){
+  var W,mid=T.every(function(t){return t.mid;}),A,L,R,why=null;
+  function has(k,f){return k.T.filter(f)[0]||null;}
+  u=u||bimSeAxis(T);W=[u,[-u[1],u[0]]];
+  A=W.map(function(w){return bimSeUnits(T,w);});
+  R={u:u,mid:mid,grid:A.every(function(U){return U.length>1&&U.every(function(k){return k.T.length>1;});}),stay:null};
+  L=A.map(function(U,i){return {u:W[i],U:U,mid:mid};}).filter(function(s){return s.U.length>1;});
+  if(!L.length)return {why:'row'};
+  R.L=R.grid?L:L.slice(0,1);
+  R.L.forEach(function(s,i){
+    var U=s.U,pin=[],j=0,k,least;
+    function step(p,q,g){return mid?g-(q.a+q.b-p.a-p.b)/2:g-(q.a-p.b);}   /* how much further apart two that are next to each other go */
+    s.now=U.slice(1).map(function(q,n){return -step(U[n],q,0);});
+    U.forEach(function(q,n){if(has(q,function(t){return t.lock;}))pin.push(n);if(has(q,function(t){return t.id===keep;}))j=n;});
+    if(pin.length===1)j=pin[0];
+    if(!R.stay||pin.length===1)R.stay=has(U[j],function(t){return pin.length===1?t.lock:t.id===keep;})||U[j].T[0];
+    if(!G)return;
+    s.g=G.length>1?G[i]:G[0];
+    least=mid?Math.max.apply(null,U.slice(1).map(function(q,n){return (U[n].b-U[n].a+q.b-q.a)/2;})):0;
+    if(s.g<least-1e-9){why=why||{why:'near',least:least};return;}
+    s.D=U.map(function(){return 0;});
+    for(k=j+1;k<U.length;k++)s.D[k]=s.D[k-1]+step(U[k-1],U[k],s.g);
+    for(k=j-1;k>=0;k--)s.D[k]=s.D[k+1]-step(U[k],U[k+1],s.g);
+    pin.forEach(function(n){if(Math.abs(s.D[n])>=BIM_SE.least)why=why||{why:'lock',name:has(U[n],function(t){return t.lock;}).name};});
+  });
+  return why||R;
+}
+/* the one gap of s when they are all the same, else null */
+function bimSeSame(s){return s.now.every(function(d){return Math.abs(d-s.now[0])<BIM_SE.least;})?s.now[0]:null;}
 /* the gaps once S is done, as V379 draws them: [{a, b, d, u, w}] */
 function bimSeBars(S){
   var n=[-S.u[1],S.u[0]];
@@ -70380,9 +70414,9 @@ function bimSeChosen(){
   return {T:T,left:L.length-T.length};
 }
 /* S done on the model, as one undo step. What stands on a mass goes with it */
-function bimSeApply(S,T){
+function bimSeApply(S,T){pushUndo();bimSeMove(S,T);}
+function bimSeMove(S,T){
   var went={};
-  pushUndo();
   S.U.forEach(function(k,j){
     var d=[S.u[0]*S.D[j],0,S.u[1]*S.D[j]],ids=[];
     if(Math.abs(S.D[j])<BIM_SE.least/2)return;
@@ -70405,17 +70439,61 @@ function bimSpaceEvenly(){
   if(S.why==='room')return no('No room: these are '+bimFmtLen(S.short)+' longer than the space between the two at the ends. Move an end one out first');
   if(S.why==='lock')return no(S.name+' is locked, so the row cannot be spaced. Right-click it, Unlock');
   if(S.ok)bimSeApply(S,C.T);
-  bimSeShow(S);
+  bimSeShow([S]);
   if(S.even){paint();return no('These are evenly spaced already, '+say(S.g)+(S.two!==undefined?', and '+say(S.two)+' the other way':''));}
   refreshTree();refreshProps();paint();saveSoon();
   a3dToast('Evenly spaced, '+say(S.g)+left);
   return true;
 }
+/* ---- a typed gap (V383) ---- */
+/* asks for it at cx, cy on the page, or by the selection. Two or more; the first chosen stays */
+function bimSeAsk(cx,cy){
+  var C=bimSeChosen(),R,was,r,g,d,u;
+  function no(t){a3dToast('Set the gap: '+t);return false;}
+  if(C.T.length<2)return no('select two or more first. Click one, then '+A3D_MODKEY+'+click the others, or hold a finger on each');
+  R=bimSeGap(C.T,null,C.T[0].id);
+  if(R.why)return no('these stand on one another, not side by side');
+  if(!isFinite(cx)&&el.cv){r=el.cv.getBoundingClientRect();g=A3D.gizmo;cx=r.left+(g?Math.max(0,Math.min(r.width,g.ox)):r.width/2);cy=r.top+(g?Math.max(0,Math.min(r.height,g.oy)):r.height/3);}
+  was=R.L.map(bimSeSame).map(function(x){return x===null||x<0?null:x;});
+  u=was.every(function(x){return x!==null;})?was.map(bimDispLen).join(', '):'';
+  d=bimValueBox({x:cx,y:cy,label:R.mid?'Middle to middle':'Gap',unit:bimUnitLabel(),len:true,value:u,
+    hint:R.stay.name+(R.stay.lock?' is locked and stays':' stays')+'. '+(R.grid?'One number for both ways, or two: along, across':'Enter to apply, Esc to cancel'),
+    submit:function(text){return bimSeSet(text);}});
+  d.querySelector('input').select();
+  return true;
+}
+/* the text typed, done on the model as one undo step: {no: why not}, or {R what was done, T, n whether anything moved} */
+function bimSeType(text){
+  var p=bimGizmoParseValue('lenb',text),C=bimSeChosen(),R,n;
+  function no(t){return {no:t};}
+  if(p.error)return no(p.error==='Type how far, or X,Y'?'Type one number':p.error);
+  if(p.v.some(function(v){return v<0;}))return no('A gap cannot be less than nought');
+  if(C.T.length<2)return no('The selection has changed');
+  R=bimSeGap(C.T,p.v,C.T[0].id);
+  if(R.why==='near')return no('They would stand in each other: '+bimFmtLen(R.least)+' at least');
+  if(R.why==='lock')return no(R.name+' is locked. Right-click it, Unlock');
+  if(R.why)return no('These do not stand side by side');
+  if(p.v.length>1&&!R.grid)return no('They stand in one row: type one number');
+  n=R.L.some(function(s){return s.D.some(function(x){return Math.abs(x)>=BIM_SE.least;});});
+  if(n){pushUndo();R.L.forEach(function(s){bimSeMove(s,C.T);});}
+  return {R:R,T:C.T,v:p.v,n:n};
+}
+/* the same, shown and said: null, or why not */
+function bimSeSet(text){
+  var X=bimSeType(text),R=X.R,N;
+  if(X.no)return X.no;
+  N=bimSeGap(bimSeChosen().T,X.v,X.T[0].id,R.u);   /* read again where they stand now, for the bars */
+  if(!N.why)bimSeShow(N.L);
+  if(X.n){refreshTree();refreshProps();saveSoon();}
+  paint();
+  a3dToast((X.n?'Set ':'These are already ')+R.L.map(function(s){return bimFmtLen(s.g);}).filter(function(t,i,A){return !i||t!==A[0];}).join(' along, ')+(R.mid?' from middle to middle':' apart')+(X.n?'. '+R.stay.name+' stayed where it was':''));
+  return null;
+}
 /* the gaps, drawn until something else happens or the time is up */
-function bimSeShow(S){
+function bimSeShow(L){
   var y=Infinity;
-  S.U.forEach(function(k){k.T.forEach(function(t){var o=objById(t.id),b=o.t==='sketch'?null:objBBox(o);y=Math.min(y,b?b.mn[1]:(o.y||0)+bimObjOffset(o)[1]);});});
-  A3D_SE.D={G:[],B:bimSeBars(S),y:y,c:[0,0]};A3D_SE.t=Date.now()+BIM_SE_SHOW;A3D_SE.mark=UNDO_STACK[UNDO_STACK.length-1]||null;
+  L[0].U.forEach(function(k){k.T.forEach(function(t){var o=objById(t.id),b=o.t==='sketch'?null:objBBox(o);y=Math.min(y,b?b.mn[1]:(o.y||0)+bimObjOffset(o)[1]);});});
+  A3D_SE.D={G:[],B:L.reduce(function(B,S){return B.concat(bimSeBars(S));},[]),y:y,c:[0,0]};A3D_SE.t=Date.now()+BIM_SE_SHOW;A3D_SE.mark=UNDO_STACK[UNDO_STACK.length-1]||null;
   setTimeout(function(){if(A3D_SE.D&&Date.now()>=A3D_SE.t){A3D_SE.D=null;paint();}},BIM_SE_SHOW+50);
 }
 function bimSeDraw(ctx,V,W,H){
@@ -70424,6 +70502,8 @@ function bimSeDraw(ctx,V,W,H){
   bimLuDraw(ctx,V,W,H,null,A3D_SE.D);
 }
 window.__a3dSpaceEvenly=function(){var ok=bimSpaceEvenly();return {ok:ok,bars:A3D_SE.D?A3D_SE.D.B.map(function(b){return b.d;}):[]};};
+window.__acad3dV383='setgap';
+window.__a3dSetGap=function(t){return bimSeSet(t);};
 /* object-menu.js -- V376 B5 (docs/work-orders/v376/SPEC.md): the rows of the menu a right click opens, and why one is off. Pure.
    F: {n selected, locked how many of them are, mass, straight, storeys, most, face, full, kind} for a selection;
    {lot, hidden, undo, any} for the ground. A row: {k, t, off (the reason, or ''), sep (a line above it)}. */
@@ -70441,6 +70521,7 @@ function bimOmRows(F){
   add('copy','Copy','');
   add('turn','Turn 90 degrees',pin);
   if(!one)add('even','Space evenly',F.n<3?'Select three or more':'');   /* V380 */
+  if(!one)add('gap','Set the gap...','');   /* V383 */
   if(one&&F.mass){
     var so=pin||(F.straight?'':'Not straight up');
     add('more','One storey more',so||(F.storeys>=F.most?'As many as a mass can have':''),true);
@@ -70600,6 +70681,7 @@ function bimOmRun(k){
   if(k==='copy')duplicateSelection();
   else if(k==='turn'){c=bimGizmoOrigin(ids);if(c)bimRotateSelection(ids,[c[0],c[2]],Math.PI/2);}
   else if(k==='even')bimSpaceEvenly();
+  else if(k==='gap')bimSeAsk(A3D_OM.at&&A3D_OM.at[0],A3D_OM.at&&A3D_OM.at[1]);
   else if(k==='more'||k==='less'){M=bimPtMeasure(objById(id));if(M)bimMnSet(id,M.n+(k==='more'?1:-1));}
   else if(k==='use')bimOmUses(id);
   else if(k==='push'){if(A3D_OM.face&&A3D_OM.face.o.id===id)bimFaceEnter(A3D_OM.face);else bimPressPullCommand();}
@@ -93916,6 +93998,7 @@ function bimRptPlan(families) {
     'bim:trim':ric('<circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><path d="M8 7.5L20 17M8 16.5L20 7"/>'),
     'bim:offset':ric('<rect x="3" y="6" width="12" height="12"/><path d="M8 3h13v13" stroke-dasharray="3 2"/>'),
     'bim:align':ric('<path d="M3 3v18"/><rect x="7" y="5" width="9" height="4"/><rect x="7" y="14" width="13" height="4"/>'),
+    'bim:setgap':ric('<path d="M3 5v14h5V5zM16 5v14h5V5z"/><path d="M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2"/>'),   /* __acad3dV383 */
     'bim:distribute':ric('<path d="M3 4v16M21 4v16"/><rect x="6.5" y="8" width="3" height="8"/><rect x="14.5" y="8" width="3" height="8"/>'),   /* __acad3dV380 */
     'bim:layers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
     'bim:units':ric('<path d="M3 9h18M3 15h18"/><path d="M7 9V6M12 9V5M17 9V6"/>'),
@@ -94188,7 +94271,7 @@ function bimRptPlan(families) {
         {act:'s:rect',label:'Rectangle'},
         {act:'s:circle',label:'Circle'}
       ],small:['bim:arc','bim:wall','bim:room','bim:floor','bim:column']},
-      {t:'Modify',small:['bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:mirror','bim:rotate','bim:presspull','m:array','bim:polararray','m:dup','m:del']},
+      {t:'Modify',small:['bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:setgap','bim:mirror','bim:rotate','bim:presspull','m:array','bim:polararray','m:dup','m:del']},
       {t:'Constraints',small:['con:coincident','con:horizontal','con:vertical','con:parallel','con:perpendicular','con:equal','con:distance','con:angle','con:pointonline','con:midpoint','con:symmetric_pt','con:symmetric_line','con:tangent','con:pointonarc','con:radius','con:diameter']},
       {t:'Dimension',big:[
         {act:'bim:dim',label:'Dimension',menu:[['bim:dim','Aligned / Linear'],['bim:dimang','Angular'],['bim:dimrad','Radial'],['bim:dimdia','Diameter']]}
@@ -94221,7 +94304,7 @@ function bimRptPlan(families) {
         {act:'m:dup',label:'Copy'},
         {act:'bim:mirror',label:'Mirror'},
         {act:'bim:rotate',label:'Rotate'}
-      ],small:['m:array','bim:polararray','bim:joinwalls','bim:mergewalls','m:del','m:desel','bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:clonelinked','bim:syncclones']},
+      ],small:['m:array','bim:polararray','bim:joinwalls','bim:mergewalls','m:del','m:desel','bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:setgap','bim:clonelinked','bim:syncclones']},
       {t:'Geometry',small:['b:union','b:cut','b:isect']},
       {t:'Sketch',small:['s:rect','s:circle','s:poly','p:pad','p:pocket','bim:presspull']},
       {t:'Constraints',small:['con:coincident','con:horizontal','con:vertical','con:parallel','con:perpendicular','con:equal','con:distance','con:angle','con:pointonline','con:midpoint','con:symmetric_pt','con:symmetric_line','con:tangent','con:pointonarc','con:radius','con:diameter']}
@@ -94317,7 +94400,7 @@ function bimRptPlan(families) {
       'bim:makebuilding':'Make Building','bim:field':'Field','bim:fieldreport':'Field report','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','v:lengths':'Side Lengths','bim:sheet':'Sheet','bim:titleblock':'Title Block',
-      'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align','bim:distribute':'Space evenly',
+      'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align','bim:distribute':'Space evenly','bim:setgap':'Set the gap',
       'bim:layers':'Layers','bim:levels':'Levels','bim:classification':'Classifications','bim:units':'Project Units','bim:projinfo':'Project Info',
       'bim:purge':'Purge Unused','bim:mergewalls':'Merge Walls','bim:checkmodel':'Check Model',
       'bim:clonelinked':'Linked Clone','bim:syncclones':'Sync Clones','bim:presspull':'Push/Pull',   /* __acad3dV123 */
@@ -99598,6 +99681,7 @@ var BIM_WORDS=[
   [['truss','joist','framing'],['craft:bim:framing']],
   [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
   [['shear tab'],['craft:detail:act:sheartabs']],
+  [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
   [['space evenly','spread out','equal spacing','equal gaps'],['cmd:DISTRIBUTE','cmd:ALIGN','cmd:ARRAYRECT']],
   [['retaining wall'],['craft:bim:wall','craft:civil:cmd:pad','craft:civil:cmd:geo-soil']],
   [['pile','foundation'],['craft:bim:foundation','craft:bim:model.footing']],
@@ -99650,7 +99734,7 @@ function bimWdNote(q,T){
     'bim:foundslab':'foundslab','bim:property':'propertyline','bim:propshape':'propertyshape','bim:truenorth':'truenorth',
     'bim:alignment':'alignment','bim:usage':'usage','bim:usages':'usages','bim:makebuilding':'makebuilding','bim:map':'map','bim:findaddress':'findaddress',
     'bim:geoimport':'geoimport','bim:context':'context','bim:datalayers':'datalayers','m:exportgeojson':'geoexport','bim:roof':'roofTool','bim:stair':'stairTool','bim:dim':'bimDims','bim:text':'text',
-    'bim:section':'sectionTool','bim:ceiling':'ceilingTool','bim:offset':'offset','bim:trim':'trim','bim:align':'align','bim:distribute':'distribute',
+    'bim:section':'sectionTool','bim:ceiling':'ceilingTool','bim:offset':'offset','bim:trim':'trim','bim:align':'align','bim:distribute':'distribute','bim:setgap':'setGap',
     'bim:leader':'leader','bim:beam':'beamTool','bim:analyze':'analyze','bim:grid':'gridline','bim:column':'columnTool',
     'bim:door':'doorTool','bim:window':'windowTool','v:fit':'zoomFit','m:del':'del','m:dup':'duplicate','m:array':'arrayRect',
     'm:saveproj':'saveJson','m:openproj':'openJson','bim:mirror':'mirror','bim:rotate':'rotate','bim:polararray':'arrayPolar',
@@ -99767,7 +99851,7 @@ function bimWdNote(q,T){
     FOUNDATIONSLAB:'mat raft slab',COLUMN:'post pillar',BEAM:'girder joist',FLOOR:'slab deck',JOIN:'merge walls',OSNAP:'snap object',
     ORTHO:'orthogonal perpendicular',GRID:'snap grid',SHORTCUTS:'keyboard keys help hotkeys',LAYOUT:'sheet paper',PSPACE:'paper sheet',
     MSPACE:'model viewport',GIZMO:'transform move handles',BOUNDARY:'region outline',DIVIDE:'split equal points',MEASURE:'spacing points',
-    ALIGN:'line up',DISTRIBUTE:'space evenly even spacing equal gaps spread apart row arrange',BREAKATPOINT:'split',EXPORTPDF:'print save pdf',EXPORTPNG:'image picture screenshot',EXPORTDXF:'cad autocad',EXPORTDWG:'cad autocad save',
+    ALIGN:'line up',SETGAP:'set the gap between buildings distance apart spacing type',DISTRIBUTE:'space evenly even spacing equal gaps spread apart row arrange',BREAKATPOINT:'split',EXPORTPDF:'print save pdf',EXPORTPNG:'image picture screenshot',EXPORTDXF:'cad autocad',EXPORTDWG:'cad autocad save',
     EXPORTSVG:'vector image',UNION:'boolean add merge combine',SUBTRACT:'boolean difference cut minus',INTERSECT:'boolean common',
     VIEW3D:'isometric iso 3d',VIEWTOP:'plan top',BOX:'cube block',CYLINDER:'tube pipe round',COMPONENT:'family furniture place',
     LEVEL:'storey story floor elevation',SAVEVIEW:'camera bookmark',ROOMTAG:'label tag room',ROOMCOLOR:'color fill scheme department',COLOURBY:'color colour lens legend scheme theme thematic height usage heatmap',
@@ -102154,6 +102238,7 @@ function bimWdNote(q,T){
     if(act==='bim:trim'){startTrimTool();return;}
     if(act==='bim:align'){openAlignDlg();return;}
     if(act==='bim:distribute'){bimSpaceEvenly();return;}   /* __acad3dV380 */
+    if(act==='bim:setgap'){bimSeAsk();return;}   /* __acad3dV383 */
     if(act==='bim:checkmodel'){openCheckModelDlg();return;}
     if(act==='bim:clonelinked'){openCloneLinkedDlg();return;}
     if(act==='bim:syncclones'){applySyncClones();return;}
@@ -103885,6 +103970,7 @@ function bimWdNote(q,T){
     arrayPolar:function(){startPolarArrayTool();},
     align:function(){openAlignDlg();},
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
+    setGap:function(){bimSeAsk();},   /* __acad3dV383 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},
     dimbase:function(){startDimChainTool('base');},   /* __acad3dV258 */
