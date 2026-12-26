@@ -1,0 +1,18 @@
+e09-side-feel.mjs, 2026-12-26. held: how much of the push something holds the side away from the pointer.
+
+the map's row houses, 60 m, low  before  held 0 %   jumps over 9 px in 100 px 0.0   taken 0.0 m from the pointer     against it 0 %   first 1.7 ms, a move 0.04 ms
+the map's row houses, 60 m, low  V382    held 5 %   jumps over 9 px in 100 px 0.0   taken 0.5 m from the pointer     against it 6 %   first 2.6 ms, a move 0.07 ms
+the map's row houses, 60 m, high before  held 0 %   jumps over 9 px in 100 px 0.0   taken 0.0 m from the pointer     against it 0 %   first 0.6 ms, a move 0.02 ms
+the map's row houses, 60 m, high V382    held 4 %   jumps over 9 px in 100 px 0.0   taken 0.3 m from the pointer     against it 5 %   first 1.5 ms, a move 0.05 ms
+the map's row houses, 110 m, low before  held 0 %   jumps over 9 px in 100 px 0.0   taken 0.3 m from the pointer     against it 1 %   first 0.7 ms, a move 0.02 ms
+the map's row houses, 110 m, low V382    held 6 %   jumps over 9 px in 100 px 0.0   taken 0.9 m from the pointer     against it 8 %   first 1.2 ms, a move 0.03 ms
+the map's row houses, 110 m, high before  held 0 %   jumps over 9 px in 100 px 0.0   taken 0.3 m from the pointer     against it 1 %   first 0.6 ms, a move 0.01 ms
+the map's row houses, 110 m, high V382    held 6 %   jumps over 9 px in 100 px 0.0   taken 0.5 m from the pointer     against it 7 %   first 0.9 ms, a move 0.02 ms
+the map's row houses, 200 m, low before  held 2 %   jumps over 9 px in 100 px 0.0   taken 0.6 m from the pointer     against it 3 %   first 0.5 ms, a move 0.01 ms
+the map's row houses, 200 m, low V382    held 8 %   jumps over 9 px in 100 px 0.0   taken 0.7 m from the pointer     against it 10 %  first 0.9 ms, a move 0.02 ms
+the map's row houses, 200 m, high before  held 3 %   jumps over 9 px in 100 px 0.0   taken 0.8 m from the pointer     against it 4 %   first 0.6 ms, a move 0.01 ms
+the map's row houses, 200 m, high V382    held 8 %   jumps over 9 px in 100 px 0.0   taken 0.9 m from the pointer     against it 11 %  first 0.9 ms, a move 0.02 ms
+a campus of eight, 150 m, low    before  held 0 %   jumps over 9 px in 100 px 0.0   taken 0.9 m from the pointer     against it 1 %   first 0.5 ms, a move 0.01 ms
+a campus of eight, 150 m, low    V382    held 11 %  jumps over 9 px in 100 px 0.0   taken 1.8 m from the pointer     against it 16 %  first 0.5 ms, a move 0.03 ms
+a campus of eight, 150 m, high   before  held 0 %   jumps over 9 px in 100 px 0.0   taken 0.8 m from the pointer     against it 1 %   first 0.4 ms, a move 0.01 ms
+a campus of eight, 150 m, high   V382    held 11 %  jumps over 9 px in 100 px 0.0   taken 1.2 m from the pointer     against it 16 %  first 0.5 ms, a move 0.03 ms

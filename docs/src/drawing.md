@@ -50,6 +50,7 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
   goes with its roof. To push one face alone, double-click it.
 - **Lining heights up:** push a roof up, or lift a building, and it is pulled level with a neighbour's roof, which is outlined. A roof also stops at the
   height limit, at a level and at whole storeys. A lifted building stops on the ground, or on the roof below it.
+- **Lining a wall up:** push a side of a building and it is pulled into line with a neighbour's side, with the lot line or the setback line, or to an equal gap.
 - **To move it freely,** hold **Shift**. **Snap** (F3), at the foot, turns all of this off, and `OSNAP` turns off one kind at a time.
 - **Turning:** drag the round knob beside it. It turns by 5 degrees; hold **Shift** to turn freely, or type the angle.
 - **What can be done to it:** right-click it, or hold a finger on it once it is selected: copy, turn, a storey more or less, its use, push a face,

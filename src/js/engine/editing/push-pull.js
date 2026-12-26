@@ -20,6 +20,7 @@ import { A3D_GIZ } from '../gizmo/transform-gizmo.js';
 import { BIM_HT, bimHtPick, bimHtReach } from '../gizmo/heights.js';
 import { bimHtCaught, bimHtPush } from '../gizmo/heights-run.js';
 import { bimRhStoreys, bimRhTake } from '../gizmo/roof-handle.js';
+import { bimPlCaught, bimPlSetup, bimPlSnap } from '../gizmo/push-lines.js';
 import {
   A3D_CLICKBOX_T, bimFmtLen, bimGizmoParseValue, bimGizmoRestoreObjs, bimGizmoTyping, bimValueBox,
   setA3D_CLICKBOX_T
@@ -81,7 +82,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* What a push can land on: the points of everything else, as they are on screen when the drag
      begins (the view does not move during a drag), and for a level face the heights near it (V380). */
   function bimPushSnapSetup(cur,V,W,H,more){   /* __acad3dV381: more, what moves with it */
-    var out={pts:[],ht:null},o=cur.o,i,j,MAX=4000;
+    var out={pts:[],ht:null,pl:null},o=cur.o,i,j,MAX=4000;
     if(!A3D_SNAP.point)return out;
     function put(P,map){
       var s=toScreen(P,V,W,H),e=A3D_SNAP.pxThreshold;
@@ -95,6 +96,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       else if(ob.t==='sketch'&&ob.pts)for(j=0;j<ob.pts.length&&out.pts.length<MAX;j++)put(bimWorldPt(ob,ob.pts[j],ob.y),!!ob.context);
     }
     try{out.ht=bimHtPush(cur,more);}catch(e){console.warn('[BIM] The heights near '+o.name+' could not be read',e);}
+    try{out.pl=bimPlSetup(cur,more);}catch(eP){console.warn('[BIM] The sides near '+o.name+' could not be read',eP);}   /* __acad3dV382 */
     return out;
   }
   /* A point the pointer REACHES for, off to the side of the arrow, puts the face's plane through it -- SketchUp's
@@ -113,7 +115,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       bd=dd;best={d:dl,at:p.P,s:off};
     }
     if(sn.ht&&A3D_OSNAP.hgt!==false&&!(best&&side))h=bimHtPick(sn.ht.F,sn.ht.T,dist*n,px,n>0?rg.lo:-rg.hi,n>0?rg.hi:-rg.lo);
-    return h&&(!best||h.s<best.s)?{d:h.v*n,at:null}:best;
+    if(sn.pl&&!(best&&side)){h=bimPlSnap(sn.pl,dist,px,rg.lo,rg.hi);if(h)h.v=h.d*n;}   /* __acad3dV382: an upright side, into line */
+    return h&&(!best||h.s<best.s||(sn.pl&&Math.abs(h.d-best.d)<1e-4))?{d:h.v*n,at:null}:best;
   }
   function bimPushApply(xy){
     var d=drag,dx=xy[0]-d.x0,dy=xy[1]-d.y0,S;
@@ -122,8 +125,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(sn)dist=sn.d;
     else if(A3D_SNAP.grid&&A3D_SNAP.gridSize>0)dist=Math.round(dist/A3D_SNAP.gridSize)*A3D_SNAP.gridSize;
     S=sn&&d.snaps.ht&&A3D_OSNAP.hgt!==false?bimHtCaught(d.snaps.ht,dist*d.N[1]):null;
+    var D=sn&&d.snaps.pl?bimPlCaught(d.snaps.pl,dist):null;
     d.snapAt=sn&&sn.at?sn.at:null;d.snapLevel=S&&S.level?S.level:null;
-    d.ht=sn?{d:dist,S:S,say:S&&S.say||(Math.abs(d.N[1])>0.999?'Level with the corner':'In line with the corner')}:null;
+    d.ht=sn?{d:dist,S:S,D:D&&D.say?D:null,say:S&&S.say||D&&D.say||(Math.abs(d.N[1])>0.999?'Level with the corner':'In line with the corner')}:null;
     bimPushTo(dist);
   }
   /* __acad3dV380: what holds the face where it is, or null when it stopped short of it */

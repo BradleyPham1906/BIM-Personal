@@ -534,6 +534,7 @@
   "bimPgValid",
   "bimPickDiag",
   "bimPickGizmo",
+  "bimPlSide",
   "bimPlaceFacts",
   "bimPointInPoly",
   "bimPointInRing",

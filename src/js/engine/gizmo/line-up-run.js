@@ -223,4 +223,4 @@ function bimLuDraw(ctx,V,W,H,box,D){
   ctx.restore();
 }
 window.__acad3dV379='lineup,equalgaps,lotsnap,shiftfree';
-export { bimLuDraw, bimLuInk, bimLuRec, bimLuSeg, bimLuSetup, bimLuSnap };
+export { bimLuDraw, bimLuInk, bimLuNear, bimLuRead, bimLuRec, bimLuSeg, bimLuSetup, bimLuSnap };
