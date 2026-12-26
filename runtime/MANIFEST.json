@@ -290,14 +290,6 @@
    "licence": "Apache-2.0 (MarkupCraft); its libraries under MIT, Apache-2.0 (Tesseract, tesseract.js, tessdata_fast), BSD-2-Clause, BSD-3-Clause, zlib and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   },
   {
-   "path": "modelcraft-app/0.13.0/FILES.json",
-   "bytes": 291733,
-   "sha256": "c5e41d0595b391f9288c4a6e48770243bd4578a4be5190e606ff63b02fa3460c",
-   "tree": "modelcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/modelcraft/releases/download/modelcraft-v0.13.0/modelcraft-browser-edition-v0.13.0.zip (SHA-256 5c4e0b113fc0b9100be187ce0ec24e598518dcdc595a179edd58ceca67dfbf7f), English only, under the app's name and look (V310), copied by tools/modelcraft/copy_edition.py; its FILES.json pins each of its 2,253 files",
-   "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "detailcraft-app/0.13.0/FILES.json",
    "bytes": 151551,
    "sha256": "481074c93f72531753ad721a87e5dd54f2afca71ff282c016a3f21a29c8f46e2",
@@ -444,6 +436,14 @@
    "sha256": "a21e29ee79cba5a0ee4fbaa661c0af10edc215adade30f3ed5a23a2ed9ccbdee",
    "from": "getcadcraft/bimcraft@e3a300e0 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
    "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "modelcraft-app/0.16.0/FILES.json",
+   "bytes": 593811,
+   "sha256": "fff9284b3a79168a0757150f529858dbb5bc1367191dd6f4f42728e69355dc4e",
+   "tree": "modelcraft-app/0.16.0",
+   "from": "https://github.com/getcadcraft/modelcraft/releases/download/modelcraft-v0.16.0/modelcraft-browser-edition-v0.16.0.zip (SHA-256 4eb23c0c3071808d9fb770bbfb40afb82f20c611bbec359a5f8eb6217f4aba3b), English only, under the app's name and look (V310), copied by tools/modelcraft/copy_edition.py; its FILES.json pins each of its 4,361 files",
+   "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",
