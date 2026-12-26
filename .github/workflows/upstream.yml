@@ -61,43 +61,96 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -eo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          merged=0
+          results="$RUNNER_TEMP/upstream.tsv"
+          record() { printf '%s\t%s\n' "$id" "$1" >> "$results"; }
           for id in ${{ steps.list.outputs.ids }}; do
             echo "::group::$id"
-            git checkout -q main && git reset -q --hard origin/main && git clean -qfd -e node_modules && git pull -q --ff-only origin main
+            record 'interrupted before a verdict, see the run log'
+            git checkout -q -f main
+            git reset -q --hard origin/main
+            git clean -qfd -e node_modules
+            git pull -q --ff-only origin main
             br="upstream/$id"
+            num=$(gh pr list --base main --head "$br" --state open --json number,isCrossRepository --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')
+            previous=$(git rev-parse --verify -q "refs/remotes/origin/$br" || true)
+            if [ -n "$previous" ] && [ "$(git log -1 --format=%ae "$previous")" != '41898282+github-actions[bot]@users.noreply.github.com' ]; then
+              record 'manual changes on the update branch, review before retrying'
+              echo "::warning::$br has manual changes. Preserving the branch."
+              echo "::endgroup::"
+              continue
+            fi
             git checkout -q -B "$br"
-            python3 tools/upstream_update.py "$id" | tee out.txt
-            verdict=$(tail -1 out.txt); title=$(tail -2 out.txt | head -1); rm -f out.txt
+            rm -f upstream-update.md "$RUNNER_TEMP/upstream-reason"
+            if ! timeout 15m python3 tools/upstream_update.py "$id" | tee "$RUNNER_TEMP/update-output"; then
+              record 'updater crashed or exceeded 15 minutes, check the run log'
+              echo "::endgroup::"
+              continue
+            fi
+            verdict=$(tail -1 "$RUNNER_TEMP/update-output")
+            title=$(tail -2 "$RUNNER_TEMP/update-output" | head -1)
+            if [ ! -s upstream-update.md ]; then
+              record 'no report produced, check release availability'
+              echo "::endgroup::"
+              continue
+            fi
             git add -A
-            if git diff --cached --quiet; then echo "$id: nothing changed"; echo "::endgroup::"; continue; fi
+            if git diff --cached --quiet; then
+              if [ -n "$num" ]; then gh pr edit "$num" --body-file upstream-update.md; fi
+              record "$verdict before a diff was produced, see run log"
+              if [ -s "$RUNNER_TEMP/upstream-reason" ]; then record "$(head -1 "$RUNNER_TEMP/upstream-reason")"; fi
+              echo "::endgroup::"
+              continue
+            fi
             git commit -q -m "Upstream: $title ($verdict)" -m "Taken by tools/upstream_update.py (.github/workflows/upstream.yml)."
-            git push -q -f origin "$br"
-            num=$(gh pr list --head "$br" --state open --json number --jq '.[0].number // empty')
+            if ! git push -q --force-with-lease="refs/heads/$br:$previous" origin "$br"; then
+              record 'push refused, check for concurrent edits'
+              echo "::endgroup::"
+              continue
+            fi
             if [ -n "$num" ]; then gh pr edit "$num" --title "Upstream: $title" --body-file upstream-update.md
             else num=$(gh pr create --base main --head "$br" --title "Upstream: $title" --body-file upstream-update.md | grep -oE '[0-9]+$'); fi
-            if [ "$verdict" = "ready" ]; then
-              if gh pr merge "$num" --squash --delete-branch; then merged=1; git fetch -q origin main
-              else gh pr comment "$num" --body "The checks passed, but the merge was refused (a branch rule?). Merge it by hand."; fi
-            fi
+            case "$verdict" in
+              ready)
+                if gh pr merge "$num" --squash --delete-branch --match-head-commit "$(git rev-parse HEAD)"; then
+                  touch "$RUNNER_TEMP/upstream-merged"
+                  git fetch -q origin main
+                  record 'merged'
+                else
+                  record 'merge refused, check branch rules or new commits'
+                fi ;;
+              blocked) record 'licence review required' ;;
+              failed) record "$(head -1 "$RUNNER_TEMP/upstream-reason")" ;;
+              *) record 'unknown verdict, see run log' ;;
+            esac
             echo "::endgroup::"
           done
-          if [ "$merged" = 1 ]; then gh workflow run pages.yml --ref main; fi
-      - name: Keep the issue current (open while something is behind, closed when all are current)
+      - name: Publish successful merges even if a later update failed
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -f "$RUNNER_TEMP/upstream-merged" ]; then gh workflow run pages.yml --ref main; fi
+      - name: Report outstanding updates and fail the run if any remain
         if: always()
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git checkout -q main && git reset -q --hard origin/main && git pull -q --ff-only origin main || true
-          python3 tools/upstream_check.py --out report.md
-          num=$(gh issue list --state open --search 'in:title "Upstream updates"' --json number --jq '.[0].number // empty')
-          if grep -q '| behind |' report.md; then
-            echo "" >> report.md
-            echo "Updates are taken automatically (tools/upstream_update.py); a pull request named \"Upstream: ...\" that is still open was blocked by a licence or failed a check." >> report.md
+          git checkout -q -f main
+          git reset -q --hard origin/main
+          git pull -q --ff-only origin main
+          touch "$RUNNER_TEMP/upstream.tsv"
+          gh pr list --base main --state open --limit 500 --json headRefName,number,createdAt,isCrossRepository > "$RUNNER_TEMP/pulls.json"
+          state=$(python3 tools/upstream_status.py "$RUNNER_TEMP/upstream.tsv" "$RUNNER_TEMP/pulls.json" report.md "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          num=$(gh issue list --state open --search 'in:title "Upstream updates"' --json number,title --jq '[.[] | select(.title == "Upstream updates")][0].number // empty')
+          if [ "$state" != current ]; then
             if [ -n "$num" ]; then gh issue edit "$num" --body-file report.md; else gh issue create --title 'Upstream updates' --body-file report.md; fi
+            echo "::error::Upstream updates need attention. See the job summary for PR ages and failure reasons."
+            exit 1
           elif [ -n "$num" ]; then
             gh issue comment "$num" --body-file report.md && gh issue close "$num"
           fi
