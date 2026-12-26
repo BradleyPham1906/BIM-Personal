@@ -101,7 +101,7 @@ part('phone', async (p, ok, shot) => {
 part('tablet', async (p, ok, shot) => {
   await shot('tablet'); await drawMass2(p); await shot('tablet-mass'); ok(!(await over(p, '#a3d-ctools', '#a3d-navbar')), 'the tools clear the zoom buttons'); await item(p, 'tab:layers'); await shot('tablet-panel'); ok(await seen(p, '#a3d-leftpanel'), 'a panel opens over the drawing'); await tap(p); await tool(p, 'All tools'); await shot('tablet-all'); ok(await seen(p, '#a3d-ribbon'), 'All tools is the ribbon');
 }, devices['iPad (gen 7)']);
-part('tablet-side', async (p, ok, shot) => { await shot('tablet-side'); const c = await count(p); ok(c.top < 0.08, 'less than 8 % above the drawing', c.top); await p.locator('#a3d-path [data-pa]').first().click(); await w(200); ok(await seen(p, '#a3d-pacard'), 'the path opens'); }, devices['iPad (gen 7) landscape']);
+part('tablet-side', async (p, ok, shot) => { await shot('tablet-side'); const c = await count(p); ok(c.top < 0.08, 'less than 8 % above the drawing', c.top); await p.locator('#a3d-path [data-pa="site"]').click(); await w(200); ok(await seen(p, '#a3d-pacard'), 'the path opens'); }, devices['iPad (gen 7) landscape']);
 const tap = async (p) => { await p.evaluate(() => { const s = document.getElementById('a3d-shellscrim'); if (s && s.getClientRects().length) s.click(); }); await w(300); };
 const drawMass2 = async (p) => { await p.locator('#a3d-path [data-pa="all"]').click(); await w(200); await p.locator('#a3d-pacard .a3d-castep', { hasText: 'Mass' }).click(); await w(300); await tool(p, 'Draw a mass'); await w(900); await p.keyboard.press('Escape'); await w(600); };
 

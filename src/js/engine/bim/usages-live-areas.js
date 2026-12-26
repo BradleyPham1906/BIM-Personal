@@ -256,6 +256,7 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
     var objs=ids?ids.map(objById).filter(function(o){return !!o;}):A3D.objs,L=bimUsages(),by={},i,k,o,r,g,M=[];
     for(i=0;i<objs.length;i++){
       o=objs[i];
+      if(o.areaType==='out')continue;   /* __acad3dV392: a room left out of the areas */
       if(bimUsageTarget(o)&&o.usage&&bimUsageById(o.usage))M.push(bimUsageMeasure(o));
     }
     if(!ids)M=M.concat(bimUsageBuilding());   /* __acad3dV364 */

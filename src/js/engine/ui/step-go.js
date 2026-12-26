@@ -67,4 +67,4 @@ function bimSgShow3d(ids){
   bimCdSee(ids);paint();
   return true;
 }
-export { bimSgBusy, bimSgGo, bimSgModel, bimSgShow3d };
+export { bimSgBusy, bimSgGo, bimSgModel, bimSgPaper, bimSgShow3d };

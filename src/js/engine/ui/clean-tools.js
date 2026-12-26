@@ -33,7 +33,7 @@ var BIM_CS_ROLES={
 var BIM_CS_MENU=[
   ['Project',[['Home','cs:home'],['New project','cmd:NEW'],['Open a file','cmd:OPEN'],['Save','cmd:SAVE'],['Save as','cmd:SAVEAS'],['Redo','cmd:REDO'],['Versions','cmd:HISTORY'],['Close this project','cmd:CLOSE']]],
   ['Share',[['Export','act:m:exportset'],['Print','cmd:PLOT'],['Workflow','cmd:WORKFLOW'],['Share and sync','act:bim:hubsync'],['Sharing','act:bim:sharing']]],
-  ['Panels',[['Properties','cs:props'],['Project Browser','tab:browser'],['Layers','tab:layers'],['Presentation','tab:presentation'],['Assets','tab:assets'],['Analyze','tab:analyze']]],
+  ['Panels',[['Properties','cs:props'],['Areas','cs:areas'],['Program, the room table','cs:program'],['Project Browser','tab:browser'],['Layers','tab:layers'],['Presentation','tab:presentation'],['Assets','tab:assets'],['Analyze','tab:analyze']]],
   ['Views',[['Project model','view:own'],['Building','view:building'],['Site','view:site'],['2D drawing','view:drawing'],['3D model','view:model3d'],['Parts','view:parts'],['Steel','view:steel'],
     ['Quantities','view:quantities'],['Sheets and markup','view:sheets'],['Schedules','page:schedules'],['Storeys apart','cmd:EXPLODEVIEW']]],
   ['Settings',[['Zoom','rail:zoom'],['Light or dark','rail:appear'],['Snaps','rail:snaps'],['Units','rail:units'],['Save image','rail:capture'],['Keyboard shortcuts','rail:help'],['User guide','cmd:DOCS']]],

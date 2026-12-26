@@ -72,6 +72,7 @@ import { frTick } from '../field/fr-panel.js';
 import { bimDrnDraw } from '../site/drone-panel.js';
 import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
+import { bimSpDraw } from '../bim/storey-plan.js';
 import { bimXvPos, bimXvUiSync } from '../views/explode-view.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
 import { bimCsSync } from '../ui/clean-screen.js';
@@ -445,6 +446,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     if(pic&&pic.lot)drawProperties(ctx,V,W,H);   /* __acad3dV367: under the model */
+    if(!capMode)bimSpDraw(ctx,V,W,H);   /* __acad3dV391: the storeys under a storey's plan */
     if(!bare)drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
     var presentRooms=bimPresentGraphics();   /* __acad3dV122 */
     if(presentRooms&&!bare)drawRooms(ctx,V,W,H);

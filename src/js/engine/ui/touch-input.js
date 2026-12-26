@@ -2,7 +2,8 @@ import { A3D, SCALE, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { TYPES, camVecs, mergePrm, validatePrm } from '../core/mesh-primitives.js';
 import {
-  A3D_SNAP, A3D_TYPING, bimCommitTypedLength, bimSyncStatusHint, doRedo, doUndo, syncSnapPill, toggleFlat
+  A3D_SNAP, A3D_TYPING, UNDO_STACK, bimCommitTypedLength, bimSyncStatusHint, doRedo, doUndo, pushUndo,
+  syncSnapPill, toggleFlat
 } from '../drawing/plan-mode-sketch.js';
 import { bimEndSketch } from '../drawing/command-ending.js';
 import {
@@ -28,6 +29,7 @@ import { bimPsPick } from '../editing/pick-several.js';
 import { bimOmAt, bimOmByKey, bimOmKey } from '../editing/object-menu-run.js';
 import { cancelConstraintPick, pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
+import { bimFcKey } from '../editing/floor-copy.js';
 import { bimTogglePolar } from '../drawing/object-snaps.js';
 import { bimNudgeObject } from '../editing/modify-toolbox.js';
 import { bimAssetDragCancel } from '../assets/library-drag.js';
@@ -179,6 +181,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     if(!isFinite(v)||v<=0){a3dToast('Enter a positive length');return;}
     bimCommitTypedLength(v);
   }
+  var A3D_NUDGE={id:null,t:0,mark:null};
   function onKey(ev){
     if(!A3D.on)return;
     if(A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app (V334: Review retired) */
@@ -345,10 +348,13 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
       }catch(eDel){console.warn('[BIM] Delete failed.',eDel);a3dToast('Could not delete the selection');}
       ev.preventDefault();ev.stopImmediatePropagation();return;
     }
+    if(bimFcKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV391 */
     if(bimSyKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV388 */
     var o=null,i;
     if(A3D.sel)for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===A3D.sel)o=A3D.objs[i];
     if(!o)return;
+    if(o.pos&&/^(Arrow(Left|Right|Up|Down)|Page(Up|Down))$/.test(ev.key)&&(A3D_NUDGE.id!==o.id||Date.now()-A3D_NUDGE.t>1000||A3D_NUDGE.mark!==UNDO_STACK[UNDO_STACK.length-1])){pushUndo();A3D_NUDGE.id=o.id;A3D_NUDGE.mark=UNDO_STACK[UNDO_STACK.length-1];}   /* __acad3dV391: a run of presses is one undo step; it was none */
+    A3D_NUDGE.t=Date.now();
     var nudged=bimNudgeObject(o,ev.key);
     if(nudged){ev.preventDefault();paint();saveSoon();}
   }
@@ -528,6 +534,11 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     'bim:offset':ric('<rect x="3" y="6" width="12" height="12"/><path d="M8 3h13v13" stroke-dasharray="3 2"/>'),
     'bim:align':ric('<path d="M3 3v18"/><rect x="7" y="5" width="9" height="4"/><rect x="7" y="14" width="13" height="4"/>'),
     'bim:setgap':ric('<path d="M3 5v14h5V5zM16 5v14h5V5z"/><path d="M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2"/>'),   /* __acad3dV383 */
+    'bim:copyup':ric('<rect x="4" y="14" width="16" height="6"/><path d="M12 11V3M8.5 6.5 12 3l3.5 3.5"/>'),   /* __acad3dV391 */
+    'bim:copydown':ric('<rect x="4" y="4" width="16" height="6"/><path d="M12 13v8M8.5 17.5 12 21l3.5-3.5"/>'),
+    'bim:program':ric('<rect x="3.5" y="5" width="17" height="14"/><path d="M3.5 9.5h17M3.5 14h17M9.5 5v14"/>'),   /* __acad3dV392 */
+    'bim:areas':ric('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5V8M19.4 16.2 15.5 14"/>'),
+    'bim:unique':ric('<path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M12 5v3M12 16v3"/>'),
     'bim:distribute':ric('<path d="M3 4v16M21 4v16"/><rect x="6.5" y="8" width="3" height="8"/><rect x="14.5" y="8" width="3" height="8"/>'),   /* __acad3dV380 */
     'bim:layers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
     'bim:units':ric('<path d="M3 9h18M3 15h18"/><path d="M7 9V6M12 9V5M17 9V6"/>'),

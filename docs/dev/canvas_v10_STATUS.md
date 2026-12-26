@@ -18017,3 +18017,24 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A plan in a frame is seen from straight above (`Math.PI/2-1e-6`): the old tilt showed a strip of the front wall.
 - `bimLdrObjAt` leaves out the sheet's own frame, so a press on it is a press on the paper.
 - Test hooks: `__a3dLdr`, `__a3dLdrCatch`, `__a3dLayoutNew`.
+
+## Phase 391 (V391) - The storeys list (2026-12-26)
+
+- `bim/storeys.js` is pure (prefix `bimSt`); `bim/storeys-run.js` is the panel `#a3d-storeys`, state `A3D_ST`, redrawn by `bimStSoon` from `refreshBrowser` and `refreshProps`.
+- A mass has no levels until one of its storeys is pressed: `bimStGo` makes them in one undo step, reusing any level at the same height.
+- `bim/storey-plan.js`: `A3D_SP.on` is true only for a plan the list opened (`bimActivateView('plan',id,{storey:true})`), so Undo keeps it and every other plan is as it was. `bimSpNow` is null
+  while a sheet is captured, so sheets and prints are unchanged; `bimSpOpen` is the same while the camera turns.
+- `bimObjectVisibleOnLevel` asks `bimSpShows`: a hidden thing is neither drawn nor picked.
+- `editing/floor-copy.js`: `o.twin={g,id,s}`, symmetrical, `s` a hash of the shape without the storey, the storey-filling height, the room number, the lock and links. `bimTwSync` runs at the
+  start of `saveSoon`: the one that differs from its hash is the one that changed. `id` is the object's own id, so an ordinary copy, which has another, is not in the group.
+- Arrow-key moves had no undo step; `A3D_NUDGE` gives a run of presses one.
+
+## Phase 392 (V392) - Program, the room table, and the Areas panel (2026-12-26)
+
+- `bim/room-table.js` (prefix `bimRt`) and `bim/area-panel.js` (`bimAr`) are pure. The table is `#a3d-roomtable` in `.a3d-vp`, state `A3D_RT`; the panel is `#a3d-areas` in `#a3d-propssec`, state `A3D_AR`,
+  shown by the class `a3d-ar-on`. Both redraw from `refreshProps` and `refreshBrowser` (`bimRtSoon`, `bimArSoon`).
+- The brief is V179's `building.programme`; an item has a new field `area`. `areaMin` and `areaMax` are set round it, and `bimIntProgramItem` drops it when a range typed since leaves it out.
+- `bimRtDo(fn)` is the one way a change is made: one undo step, taken off again when `fn` answers why not.
+- A room has `areaType` ('gross', 'out'; none is net); the building has `areas.dev`. `bimIntLiveRooms` takes a room's name over its usage when the brief has that name.
+- Beside the model, `body.a3d-rt-half` gives `.a3d-vp` a margin of 44vh, and the canvas follows on `resize`. `bimPbDraw` closes the table when a page, a board or another app's view takes the drawing's place.
+- A command needs its name in `shell.js`'s list; the catalogue alone lets it be found but not typed.

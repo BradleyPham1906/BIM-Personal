@@ -98,6 +98,7 @@ import { bimPressPullCommand } from '../editing/faces-push-pull.js';
 import { bimSeAsk, bimSpaceEvenly } from '../editing/space-evenly-run.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
+import { bimFcCopy, bimFcIds, bimTwFree } from '../editing/floor-copy.js';
 import { startMirrorTool, startPolarArrayTool, startRotateTool } from '../editing/precision-editing.js';
 import { bimTogglePolar, openOsnapDlg } from '../drawing/object-snaps.js';
 import {
@@ -122,6 +123,8 @@ import { bimAttedit, openAttdefDlg } from '../assets/block-attribs.js';
 import { openBcloseDlg, openBeditDlg } from '../assets/block-editor.js';
 import { openMaterialsDlg } from '../assets/material-browser.js';
 import { A3D_VIEW } from '../views/saved-views.js';
+import { bimRtOpen } from '../bim/room-table-run.js';
+import { bimArOpen } from '../bim/area-panel-run.js';
 import { bimXvCommand } from '../views/explode-view.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen, bimShowModel } from '../sheets/present.js';
@@ -328,6 +331,11 @@ import { bimDesignPanelOpen } from './design-tools.js';
     align:function(){openAlignDlg();},
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
+    copyUp:function(){bimFcCopy(bimFcIds(),1,true);},   /* __acad3dV391 */
+    copyDown:function(){bimFcCopy(bimFcIds(),-1,true);},
+    makeUnique:function(){bimTwFree(bimFcIds());},
+    program:function(){bimRtOpen(true);},   /* __acad3dV392 */
+    areas:function(){bimArOpen();},
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */

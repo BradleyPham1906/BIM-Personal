@@ -88,7 +88,7 @@
     ['DESIGNTOOLS',['DEFINITIONS','DESIGNPYTHON'],'designtools','Design tools and Python or JSON definitions'],
     ['LAYOUTS',['ADAPTIVEPLAN'],'layouts','Generate, compare and resize programme layouts'],
     ['SITEDESIGN',['BIORETENTION','SLOPEPATH','PARKINGTREES'],'sitedesign','Parking, slope paths and water quality'],
-    ['BUBBLES',['BUBBLEDIAGRAM','ADJACENCY','PROGRAMME','PROGRAM'],'bubbles','The programme as a bubble diagram, its adjacency matrix and links suggested from parameters; CSV in, SVG out'],   /* __acad3dV234 */
+    ['BUBBLES',['BUBBLEDIAGRAM','ADJACENCY','PROGRAMME'],'bubbles','The programme as a bubble diagram, its adjacency matrix and links suggested from parameters; CSV in, SVG out'],   /* __acad3dV234 */
     ['WIND',['WINDFLOW','WINDLBM','CFD'],'wind','Wind around the buildings, qualitative: BimCraft\'s lattice Boltzmann solver, a speed plane at 1.5 m over the plan'],   /* __acad3dV221 */
     ['FACADE',['FACADEPHOTO','RECTIFY','PHOTOWALL'],'facade','Your photo rectified onto a wall of the selection: matching points clicked on both, its error from check points'],   /* __acad3dV192 */
     ['FIELDREPORT',['FREPORT','DAILYREPORT','PUNCHLIST','SITEISSUES'],'fieldreport','Field report: items pinned to the model with photos and comments, the daily report, the structure on site, sent and received as a BCF file'],   /* __acad3dV363 */
@@ -148,6 +148,11 @@
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
     ['DRAWLOT',['LOTDRAW'],'drawLot','Draw the lot on the map, corner by corner'],
     ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],
+    ['PROGRAM',['ROOMTABLE'],'program','The rooms in a table: what is asked for beside what is in the model, both ways'],
+    ['AREAS',['AREAPANEL'],'areas','The areas by department, name, storey or use, against what is asked for'],
+    ['COPYUP',[],'copyUp','Copy what is chosen to the storey above, linked'],
+    ['COPYDOWN',[],'copyDown','Copy what is chosen to the storey below, linked'],
+    ['MAKEUNIQUE',[],'makeUnique','A linked copy on its own from now on'],
     ['SETGAP',['GAP'],'setGap','Type the gap between two or more: the first one chosen stays, the others move'],
     ['DISTRIBUTE',['SPACEEVENLY'],'distribute','Space three or more evenly: the two at the ends stay, every gap is made the same'],
     ['ARRAYRECT',['AR','ARRAY','ARRAYCLASSIC'],'arrayRect','Rectangular array'],
@@ -204,7 +209,7 @@
     /* __acad3dV131: usages */
     ['USAGE',['US'],'usage','Give the selected rooms, floors or masses a usage (Residential, Office...); with none selected, the usages'],
     ['MAKEBUILDING',['MASSTOBUILDING','MB'],'makebuilding','Make the selected masses a BIM building: levels, outer walls and floors, with the same areas and usage'],   /* __acad3dV365 */
-    ['USAGES',['USES','PROGRAM'],'usages','The usages: each one\'s colour, area ratios, floor-to-floor height, parameters and formulas'],
+    ['USAGES',['USES'],'usages','The usages: each one\'s colour, area ratios, floor-to-floor height, parameters and formulas'],
     /* __acad3dV132: the map */
     ['MAP',['BASEMAP'],'map','The basemap under the drawing: off, street map, satellite, your own tiles -- each run the next'],
     ['FINDADDRESS',['ADDRESS','GEOCODE'],'findaddress','Find an address on OpenStreetMap and put the site there: model 0,0'],

@@ -173,7 +173,9 @@ right click or a held finger opens what can be done.
 2026-12-26: V377 complete, the clean screen (`docs/work-orders/v377/`). One bar on top, at most nine tools for the step in use, Properties on selection, one thin line below. The
 ribbon opens from All tools, and Pin brings back the screen of before. Nothing was removed: a unit test holds the 1,490 commands of the build before.
 
-2026-12-26: V390 complete, draw on a sheet (`docs/work-orders/v390/`): lines, text, dimensions and viewports on the paper, as in AutoCAD's paper space. Next on the list: a list of storeys on the left, with copy a floor up or down.
+2026-12-26: V392 complete, Program and Areas (`docs/work-orders/v392/`): the rooms in a table, asked for beside in the model, each changing the other; and a panel of areas against what is asked for. Next on the list: V393, side handles, a length then an angle, the quick picks of a right click, lots merged, paste on top.
+2026-12-26: V391 complete, the storeys list (`docs/work-orders/v391/`): each storey opens its own plan with the one below faint, a floor is copied up or down, linked.
+2026-12-26: V390 complete, draw on a sheet (`docs/work-orders/v390/`): lines, text, dimensions and viewports on the paper, as in AutoCAD's paper space.
 2026-12-26: V389 complete, the first look (`docs/work-orders/v389/`): the left panel open, the sheet tabs out of the foot, a step goes where it says, a new building opens in 3D.
 2026-12-26: V388 complete, storeys changed on the building (`docs/work-orders/v388/`): a bar with minus, the number and plus beside the height handle, and the keys `[` and `]`. Next on the list: a time zone that does not depend on one busy service.
 

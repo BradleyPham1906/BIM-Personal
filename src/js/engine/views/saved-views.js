@@ -12,6 +12,7 @@ import { VIEWS, bimAimPreset } from '../editing/modify-toolbox.js';
 import { bimEnterSection, bimExitSection, bimFlipSection } from './section-tool.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from '../bim/region-regenerate.js';
+import { A3D_SP, bimSpShows } from '../bim/storey-plan.js';
 import { bimXvHold, bimXvUiSync } from './explode-view.js';
 import { bimSheetById, bimSheetLabel } from '../sheets/sheets.js';
 import { bimCloseSheetView, bimOpenSheetView } from '../sheets/present.js';
@@ -141,6 +142,7 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
         /* bimAimPreset would name this 'Top (Plan)'. The camera's word has been 'Plan' since V18
            and other code reads that string, so keep it. */
         A3D.view='Plan';
+        A3D_SP.on=!!opts.storey;   /* __acad3dV391: a storey's plan, that storey alone */
       }else if(kind==='3d'){
         if(A3D.section)bimExitSection();
         bimAimPreset(opts.home?'home':'iso',anim);   /* __acad3dV119: Home is the 3D view, framed afresh */
@@ -279,7 +281,7 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
     return null;
   }
   /* __acad3dV376: on the screen: on the level shown, and not hidden from the menu. A study and a printed plan's extent ask bimOnLevel, for a building hidden from view still stands */
-  function bimObjectVisibleOnLevel(o){return !bimHidden(o)&&bimOnLevel(o);}
+  function bimObjectVisibleOnLevel(o){return !bimHidden(o)&&bimOnLevel(o)&&bimSpShows(o);}
   function bimOnLevel(o){
     if(!A3D.levelFilter)return true;
     var lv=bimObjectLevelId(o);
