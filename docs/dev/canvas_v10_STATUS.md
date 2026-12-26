@@ -17980,6 +17980,16 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimDlMap` shows the satellite picture while a lot is drawn or its card is open, through `bimMapSettings`: the project's own setting is not changed. Finding an address sets that to the street map.
 - `o.drawn` on a property marks a lot drawn by hand. Only those have corners to drag (grip kind `lot`); a lot from a deed or a city's record keeps its numbers.
 
+## Phase 388 (V388) - Storeys on the building (2026-12-26)
+
+- `gizmo/storey-handle.js` is pure: where the bar stands and which part is pressed. `gizmo/storey-handle-run.js` is the drawing, the press, the hold, the typed number and the keys. Prefix `bimSy`, state `A3D_SY`.
+- The bar is `A3D.gizmo.storeys`, made in each paint after the height handle (`bimSyAt`), hit before the knob and the handle (`bimPickGizmo`, kind `storeys`, part `less`, `n` or `more`).
+- A press is a drag record with `st`. It acts on release; held, every 140 ms after 450 (a finger: at the long press, `onTouchStart`). A double-click on the bar takes no face.
+- `A3D_SY.pin` keeps the bar where it was pressed: the building grows and would carry it from under the pointer. It goes when the pointer leaves, the view changes, or 1.5 s after a finger.
+- `bimSyOpen` asks the page what lies over the drawing there. On a phone the compass, the cards and the toolbar left only the ground under the building.
+- The keys: `bimSyKey`, after every other key in `onKey`. Letters are the command search's (V128), so Giraffe's A and Q are not taken. AltGr brackets count.
+- `bimMnSet(id,n,run)`: `run` makes several masses changed together one undo step.
+
 ## Phase 387 (V387) - One small start window (2026-12-26)
 
 - `ui/start-window.js` is pure: the form, the name an address gives, what the fields change. `ui/start-window-run.js` is the page. Prefix `bimStw`, state `A3D_STW` (`A3D_SW` is the offline worker's).

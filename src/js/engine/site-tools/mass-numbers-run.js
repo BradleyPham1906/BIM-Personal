@@ -97,8 +97,8 @@ function bimMnDone(){
   refreshProps();paint();saveSoon();bimPbDraw();
   if(/^(mass|all)$/.test(A3D_PA.open))bimPbOpen(A3D_PA.open);
 }
-/* n storeys: a promise of true, or false with the reason said */
-function bimMnSet(id,n){
+/* n storeys: a promise of true, or false with the reason said. run: what a run of changes that is one undo step goes by, when not by the mass */
+function bimMnSet(id,n,run){
   var o=objById(id),M,up,key;
   if(!bimMnIs(o))return Promise.resolve(false);
   M=bimMnOf(o);n=Math.round(Number(n));
@@ -107,7 +107,7 @@ function bimMnSet(id,n){
   if(Math.abs(n*M.ftf-M.h)<1e-6)return Promise.resolve(true);
   up=bimMnStack(o,false);key=id+':'+up.map(function(x){return x.id;}).join();
   function go(){
-    bimMnPush(id);
+    bimMnPush(run||id);
     bimMnHeight(o,n*M.ftf);
     up.forEach(function(x){x.pos=[x.pos[0],x.pos[1]+n*M.ftf-M.h,x.pos[2]];});
     bimMnDone();

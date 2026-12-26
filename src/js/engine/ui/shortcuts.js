@@ -73,7 +73,8 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
       {keys:[A3D_MODKEY,'Z'],k:'z',mod:true,label:'Undo',cmd:'UNDO'},
       {keys:[A3D_MODKEY,'Y'],k:'y',mod:true,label:'Redo',cmd:'REDO'},
       {keys:[A3D_MODKEY,'D'],k:'d',mod:true,label:'Duplicate the selection',cmd:'COPY'},
-      {keys:['Delete'],k:null,label:'Delete the selection',cmd:'ERASE'}
+      {keys:['Delete'],k:null,label:'Delete the selection',cmd:'ERASE'},
+      {keys:['[',']'],k:null,alt:true,label:'One storey less or more on the selected masses'}   /* __acad3dV388 */
     ]},
     {grp:'Project',rows:[
       {keys:[A3D_MODKEY,'S'],k:null,label:'Save the project to its file',cmd:'SAVE'},   /* __acad3dV172g */
