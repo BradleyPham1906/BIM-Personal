@@ -7,10 +7,11 @@ import { bimIsLocked } from '../bim/import-compliance.js';
 import { bimLayerSelectable } from '../layers/layer-rules.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimPointSegDist } from '../render/viewcube.js';
-import { bimGizmoSnapSetup, bimGizmoStarts } from './gizmo-handles.js';
+import { bimGizmoSnapSetup, bimGizmoStartMoving, bimGizmoStarts } from './gizmo-handles.js';
 import { setA3D_MATERIALIZED } from '../editing/precision-editing.js';
 import { bimHasBulge } from '../drawing/arc-storage.js';
 import { bimIsHatch } from '../drawing/hatch.js';
+import { bimWorldBounds } from '../ui/chrome-framing.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
@@ -415,8 +416,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
            ids:ids,start:bimGizmoStarts(ids),x0:bd.x,y0:bd.y,snaps:bimGizmoSnapSetup(ids),
            fine:false,gizDist:0,gizVec:[0,0,0],moved:true,body:true};
     }else{
-      var N=[0,1,0];
-      if(!bimRayPlane(bd.x,bd.y,P,N,0.05)){
+      var N=[0,1,0],off=[0,0];
+      if(!bimRayPlane(bd.x,bd.y,P,N,0.2)){   /* __acad3dV376: grabbed near the height of the eye, where a pixel is many metres or none, it slides by the point of its base below the grab */
+        var wb=bimWorldBounds([o.id]),Q=[P[0],wb?wb.mn[1]:P[1],P[2]],qs=toScreen(Q,camVecs(A3D.cam),cvW(),cvH());
+        if(isFinite(qs[0]+qs[1])&&bimRayPlane(qs[0],qs[1],Q,N,0.05)){P=Q;off=[qs[0]-bd.x,qs[1]-bd.y];}
+      }
+      if(!bimRayPlane(bd.x+off[0],bd.y+off[1],P,N,0.05)){
         console.warn('[BIM] Body drag: the view looks along the ground plane.');
         a3dToast('Tilt the view to drag in the plan - you are looking along the ground; Alt+drag lifts');
         return null;
@@ -424,10 +429,11 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       rec={giz:true,gk:'plane',plane:'body',a:[1,0,0],b:[0,0,-1],n:N,
            labA:bimGizAxis('x').lab,labB:bimGizAxis('z').lab,snapWorld:false,O:P.slice(),P0:P.slice(),
            snaps:bimGizmoSnapSetup(ids),fine:false,
-           ids:ids,start:bimGizmoStarts(ids),x0:bd.x,y0:bd.y,da:0,db:0,gizVec:[0,0,0],moved:true,body:true};
+           ids:ids,start:bimGizmoStarts(ids),x0:bd.x,y0:bd.y,da:0,db:0,gizVec:[0,0,0],moved:true,body:true,off:off};
     }
     setA3D_MATERIALIZED([]);
     pushUndo();
+    if(bd.copy){rec.copyPending=true;bimGizmoStartMoving(rec);}   /* __acad3dV376: Ctrl on the body copies, as it does on a handle */
     return rec;
   }
   /* A plane square: a parallelogram part-way along two axes. Dropped when either arrow is missing
@@ -613,6 +619,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
 export {
   A3D_GIZ, A3D_ORIGIN_AXES, bimBodyDragStart, bimFaceWorldPts, bimGizArcPt, bimGizAxis, bimGizInQuad,
-  bimGizmoAngleAt, bimGizmoFrame, bimGizmoGeom, bimGizmoIds, bimGizmoKind, bimPointInFace, bimRayHitObject,
-  bimRayPlane, bimScreenRay
+  bimGizmoAngleAt, bimGizmoFrame, bimGizmoGeom, bimGizmoIds, bimGizmoKind, bimGizmoOrigin, bimPointInFace,
+  bimRayHitObject, bimRayPlane, bimScreenRay
 };

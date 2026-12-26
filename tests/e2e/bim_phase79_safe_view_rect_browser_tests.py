@@ -92,6 +92,8 @@ async def run():
         errs, warns = [], []
         page.on('pageerror', lambda e: errs.append(str(e)))
         page.on('console', lambda m: warns.append(m.text) if m.type == 'warning' else None)
+        # V376: the simple handles are the default; this suite is of the full set
+        await page.add_init_script("try{localStorage.setItem('acad3dGizSet','full')}catch(e){}")
         await page.goto('file://' + str(HTML))
         await page.wait_for_timeout(1800)
 

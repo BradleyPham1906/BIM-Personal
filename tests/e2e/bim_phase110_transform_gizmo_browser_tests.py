@@ -136,6 +136,8 @@ async def run():
         page = await ctx.new_page()
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)))
+        # V376: the simple handles are the default; this suite is of the full set
+        await page.add_init_script("try{localStorage.setItem('acad3dGizSet','full')}catch(e){}")
         await page.goto('file://' + str(HTML))
         await page.wait_for_timeout(2300)
 
@@ -558,7 +560,7 @@ async def run():
         await page.wait_for_timeout(250)
         stt = await safe("()=>window.__a3dGizmoState()")
         acts = [(b['act'], b['on']) for b in ((stt or {}).get('menu') or [])]
-        ck(acts == [('world', True), ('local', False), ('view', False), ('hide', False)],
+        ck(acts == [('simple', False), ('full', True), ('world', True), ('local', False), ('view', False), ('hide', False)],
            "a right-click on a handle opens the gizmo menu, World ticked (%s)" % acts)
         await page.keyboard.press('Escape')
         await page.wait_for_timeout(200)
@@ -670,7 +672,7 @@ async def run():
         await blur()
         await palette_run(page, 'GIZMO')
         stt = await safe("()=>window.__a3dGizmoState()")
-        ck(stt and stt['menu'] and [b['act'] for b in stt['menu']] == ['world', 'local', 'view', 'hide'],
+        ck(stt and stt['menu'] and [b['act'] for b in stt['menu']] == ['simple', 'full', 'world', 'local', 'view', 'hide'],
            "and run again it opens the gizmo menu (%s)" % (stt and stt['menu'] and [b['act'] for b in stt['menu']]))
         await page.keyboard.press('Escape')
         await page.wait_for_timeout(150)

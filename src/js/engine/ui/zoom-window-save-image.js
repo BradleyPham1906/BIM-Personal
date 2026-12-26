@@ -125,6 +125,6 @@ import { groundPoint } from '../bim/csg-booleans.js';
     return true;
   }
 export {
-  bimApplyZoomWindow, bimCancelZoomWindow, bimStartZoomWindow, bimViewportCanvas, bimWireRailStack,
-  drawZoomWindow
+  bimApplyZoomWindow, bimCancelZoomWindow, bimSaveViewportPng, bimStartZoomWindow, bimViewportCanvas,
+  bimWireRailStack, drawZoomWindow
 };

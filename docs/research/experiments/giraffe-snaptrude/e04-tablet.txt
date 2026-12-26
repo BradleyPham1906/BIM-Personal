@@ -1,0 +1,1 @@
+820x1180 {"controls":103,"under24":5,"drawing":"66 %","aboveDrawing":"256 px","repeated":[["Site",2],["2D drawing",2],["Model",2]],"textSizes":["10.5px","11px","12px","13px","14px"],"ribbonTabs":20}

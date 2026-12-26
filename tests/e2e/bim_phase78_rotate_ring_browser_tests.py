@@ -109,6 +109,8 @@ async def run():
         page = await ctx.new_page()
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)))
+        # V376: the simple handles are the default; this suite is of the full set
+        await page.add_init_script("try{localStorage.setItem('acad3dGizSet','full')}catch(e){}")
         await page.goto('file://' + str(HTML))
         await page.wait_for_timeout(1700)
 

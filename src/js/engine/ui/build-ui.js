@@ -66,8 +66,10 @@ import { bimRvProp } from '../render/rendered-view.js';
 import { bimFindSearch } from '../map/find-open-data.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimWalkProp } from '../walk/walk-mode.js';
+import { bimPtLeave } from '../gizmo/pointer-answers.js';
 import { bimCloseGizmoMenu } from '../gizmo/gizmo-handles.js';
 import { bimFaceDblClick, bimPrimBase } from '../editing/faces-push-pull.js';
+import { bimOmClose } from '../editing/object-menu-run.js';
 import { bimDeleteSketchConstraint } from '../drawing/sketch-constraints.js';
 import { syncLinkedClones } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
@@ -100,6 +102,7 @@ import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from 
 import { bimViewsBrowserPick } from './view-tabs.js';
 import { bimPbStart } from './path-bar.js';
 import { bimRoBegin } from './roles-run.js';
+import { bimCsStart } from './clean-screen.js';
 import { size } from './canvas-size.js';
 
   // ---- __acad3dV20: UI panel visibility dropdown, matching the "show/hide panels" convention
@@ -1081,6 +1084,8 @@ import { size } from './canvas-size.js';
     window.addEventListener('mouseup',onUp);
     el.cv.addEventListener('wheel',onWheel,{passive:false});
     el.cv.addEventListener('contextmenu',function(ev){ev.preventDefault();});
+    el.cv.addEventListener('mouseleave',bimPtLeave);   /* __acad3dV376 */
+    ['mousedown','touchstart','wheel'].forEach(function(k){document.addEventListener(k,function(ev){if(!(ev.target.closest&&ev.target.closest('#a3d-objmenu')))bimOmClose();},{capture:true,passive:true});});
     /* __acad3dV110: the gizmo menu closes on any press outside it (Escape: see onKey) */
     document.addEventListener('mousedown',function(ev){
       if(!document.getElementById('a3d-gizmenu'))return;
@@ -1095,6 +1100,7 @@ import { size } from './canvas-size.js';
     window.addEventListener('resize',function(){if(A3D.on)size();});
     bimMnWire();   /* __acad3dV371 */
     setTimeout(bimRoBegin,0);   /* __acad3dV374d */
+    setTimeout(bimCsStart,0);   /* __acad3dV377: the clean screen, or the full one */
     setTimeout(bimPbStart,0);   /* __acad3dV370: the path keeps up on a phone too, where no ribbon starts it */
   }
   function bimSyncGlCanvasSize(){

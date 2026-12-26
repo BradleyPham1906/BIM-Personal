@@ -1,0 +1,4 @@
+points on the building 148 | of them a handle answers instead 65 | handle beside the building 9
+drags started on the building where a handle answered 65 | tilted more than 1 degree 43 | degrees 1.4 2.3 2.9 3 3.3 3.5 4.9 5 5.1 5.5 7.4 7.5 7.9 8 8.1 8.1 9 9.1 11.2 11.3 11.5 11.8 12.6 12.9 13.3 13.9 14.1 14.2 14.2 14.4 14.6 14.7 14.8 17.3 17.6 18.2 19.6 22.6 22.8 23.7 33.6 34.8 37.6
+SCREEN ROTATE RING, Y ROTATE RING, X ROTATE RING
+errors 0 

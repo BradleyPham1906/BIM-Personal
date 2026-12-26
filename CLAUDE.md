@@ -141,8 +141,8 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/weather/              live weather: the WeatherState, blending, the Open-Meteo request (V304)
     src/js/engine/render/               WebGL/WebGPU, GPU batches and picking, view cube, the rendered view (three.js); splat captures as a backdrop (V205)
     src/js/engine/drawing/              drawing tools: lines, arcs, curves, construction lines, endings
-    src/js/engine/editing/              selection, push/pull, offset/align/trim, precision, modify toolbox
-    src/js/engine/gizmo/                transform gizmo and its handles
+    src/js/engine/editing/              selection, push/pull, offset/align/trim, precision, modify toolbox; the menu a right click opens (V376, object-menu.js, object-menu-run.js)
+    src/js/engine/gizmo/                transform gizmo and its handles; the simple set, the light under the pointer, side lengths (V376, simple-handles.js, pointer-answers.js, side-labels.js)
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
                                         costs, income and yield on cost (V375, deal.js, deal-card.js)
     src/js/engine/civil/                the Civil mode: CivilCraft's browser edition in a frame, LandXML both ways (V337)
@@ -175,7 +175,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/analysis/             Analyze tab, result layers, simulation glue
     src/js/engine/standards/registry.js industry standards as data, with editions (V167)
     src/js/engine/history/              element history, branches and merge; design options (V369, options.js, options-run.js)
-    src/js/engine/ui/                   UI build, chrome, tabs, docks/tooltips, project browser, guide; workspaces by stage (V347b, ui/workspaces.js); the Home page (V349a, ui/home.js); views named by content (V349b, ui/view-tabs.js); workspaces as ribbon tabs (V349c, ui/ws-ribbon.js); every app's panels in the docks (V349d, ui/craft-docks.js); split view and page tabs (V349e, ui/view-split.js); one status bar and the prompt line (V349f, ui/studio-bar.js); the path, always in view (V368, ui/path-bar.js); a start by role (V374, ui/roles.js, ui/roles-run.js)
+    src/js/engine/ui/                   UI build, chrome, tabs, docks/tooltips, project browser, guide; workspaces by stage (V347b, ui/workspaces.js); the Home page (V349a, ui/home.js); views named by content (V349b, ui/view-tabs.js); workspaces as ribbon tabs (V349c, ui/ws-ribbon.js); every app's panels in the docks (V349d, ui/craft-docks.js); split view and page tabs (V349e, ui/view-split.js); one status bar and the prompt line (V349f, ui/studio-bar.js); the path, always in view (V368, ui/path-bar.js); a start by role (V374, ui/roles.js, ui/roles-run.js); the clean screen, what opens first (V377, ui/clean-tools.js, ui/clean-screen.js, css/shell/clean-screen.css; checks of the full screen run with tests/e2e/full_screen/)
     src/js/engine/workflow/             the project's workflow, local: notes, tasks, timer, calendar (V350a); restore points, issue a set, report binder (V350b, workflow/wf-records.js); the apps' own items opened from it (V350c, workflow/wf-apps.js); contacts and a call log (V350d, workflow/wf-people.js)
     src/js/engine/commands/             command catalogue and map (every sister app's tools in it, Ctrl+K, V346: hub/craft-search.js, its index written by tools/craft_tools.py; BimCraft's in hub/bim-tools.js, read from its running page by tools/bim_tools.mjs, and the words people use at work in commands/words.js, V374)
     src/js/engine/testing/              window.__a3d* hooks the suites drive

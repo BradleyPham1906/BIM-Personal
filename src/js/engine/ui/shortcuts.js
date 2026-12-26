@@ -18,6 +18,7 @@ import {
   A3DR_TABS, A3D_DISCIPLINES, A3D_DISC_CUR, a3drIcon, a3drIsUnimpl, a3drLabel, a3drTabGroups, bimDockPins,
   bimToggleDockPin
 } from './discipline-tabs.js';
+import { bimCsClean, bimCsMode } from './clean-screen.js';
 import { BIM_ACT_CMD, BIM_ACT_DESC, bimCmdCatalog, bimCmdUsage } from '../commands/command-catalogue.js';
 import { A3DR_PIN_ICON, bimDockLabelsOn, bimSetDockLabels } from './dock-tooltips.js';
 import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
@@ -308,7 +309,10 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
         (A3D_OB.mode?'<div class="a3d-ruhd" data-obsum>'+bimObSummary()+'</div>':'')+
         '<div class="a3d-rusep"></div>'+   /* __acad3dV129 */
         '<button class="a3d-ruitem'+(bimDockLabelsOn()?' on':'')+'" data-a3druitem="appear:docknames">Tool names on the dock</button>'+
-        '<button class="a3d-ruitem'+(bimDockLabelsOn()?'':' on')+'" data-a3druitem="appear:dockicons">Icons only</button>';
+        '<button class="a3d-ruitem'+(bimDockLabelsOn()?'':' on')+'" data-a3druitem="appear:dockicons">Icons only</button>'+
+        '<div class="a3d-rusep"></div>'+   /* __acad3dV377 */
+        '<button class="a3d-ruitem'+(bimCsClean()?' on':'')+'" data-a3druitem="appear:clean">Clean screen</button>'+
+        '<button class="a3d-ruitem'+(bimCsClean()?'':' on')+'" data-a3druitem="appear:full">Every tool in view</button>';
     }
     if(id==='snaps'){
       s=A3D_SNAP;
@@ -368,10 +372,12 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
     p.innerHTML=bimRailMenuHtml(id);
     p.classList.add('open');
     btn.classList.add('on');
-    var r=btn.getBoundingClientRect();
+    var r=btn.getBoundingClientRect(),hb;
+    if(!r.width){hb=document.querySelector('#a3d-cbar [data-cs="menu"]');if(hb)r=hb.getBoundingClientRect();}   /* __acad3dV377: the rail is put away */
     // measure AFTER the content is in, then clamp -- the height is not knowable before
     var pw=p.offsetWidth,ph=p.offsetHeight;
     var left=r.right+8,top=r.top+r.height/2-ph/2;
+    if(hb||btn.closest('#a3d-cbar')){left=r.left;top=r.bottom+4;}   /* __acad3dV377: under the Menu */
     if(left+pw>window.innerWidth-8)left=Math.max(8,r.left-pw-8);
     if(top+ph>window.innerHeight-8)top=window.innerHeight-8-ph;
     if(top<8)top=8;
@@ -423,6 +429,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
       if(key==='window'){bimCloseRailPop();return bimStartZoomWindow();}
     }
     if(grp==='appear'){
+      if(key==='clean'||key==='full'){bimCloseRailPop();bimCsMode(key);return true;}   /* __acad3dV377 */
       if(key==='docknames'||key==='dockicons'){bimSetDockLabels(key==='docknames');}   /* __acad3dV129 */
       else if(key==='technical'||key==='presentation'){
         A3D.presentMode=(key==='presentation');

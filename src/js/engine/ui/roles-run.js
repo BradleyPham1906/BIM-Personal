@@ -8,6 +8,7 @@ import { bimRibWorkspace } from './ribbon.js';
 import { bimViewCur, bimViewGo } from './view-tabs.js';
 import { bimPbAct } from './path-bar.js';
 import { BIM_ROLES, BIM_ROLE_WIDE, bimRoKind, bimRoRead, bimRoStart } from './roles.js';
+import { bimCsClean } from './clean-screen.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
 import { bimCmdCatalog, bimCmdRun } from '../commands/command-catalogue.js';
 
@@ -19,6 +20,14 @@ var A3D_RO={timer:0,pick:false};
 
 function bimRoGet(){var s=null;try{s=localStorage.getItem(BIM_ROLE_KEY);}catch(e){}return bimRoRead(s,BIM_ROLES);}
 function bimRoPut(v){try{localStorage.setItem(BIM_ROLE_KEY,v);}catch(e){console.warn('[BIM] What you do could not be kept in this browser',e);}}
+/* V377: what you do, as it is and as it is set from the clean screen's Menu: its tools come first in each step */
+function bimRoNow(){var k=bimRoGet();return k&&k!=='no'?k:'no';}
+function bimRoSet(id){
+  var r=id==='no'?null:bimRoStart(BIM_ROLES,id,function(){return true;});
+  bimRoPut(r?id:'no');A3D_RO.pick=false;bimRoOff();
+  if(r)bimRibWorkspace(r.ws,r.tab);
+  return bimRoNow();
+}
 function bimRoHas(){
   var by={};
   bimCmdCatalog().forEach(function(c){by[c.id]=1;});
@@ -90,7 +99,7 @@ function bimRoFit(e){
   if(e.__w===w)return;   /* measured once for each width: the list stays open while it is being read */
   e.__w=w;
   e.classList.remove('a3d-role-short');
-  if(all.scrollWidth>all.clientWidth+1)e.classList.add('a3d-role-short');
+  if(bimCsClean()||all.scrollWidth>all.clientWidth+1)e.classList.add('a3d-role-short');
 }
 function bimRoTick(){
   var e=document.getElementById('a3d-role');
@@ -104,4 +113,4 @@ function bimRoBegin(){
   if(A3D_RO.timer||bimRoGet())return;
   A3D_RO.timer=setInterval(bimRoTick,500);
 }
-export { bimRoBegin, bimRoChange, bimRoChoose, bimRoHome, bimRoRun };
+export { bimRoBegin, bimRoChange, bimRoChoose, bimRoHome, bimRoNow, bimRoRun, bimRoSet };

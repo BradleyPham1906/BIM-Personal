@@ -303,6 +303,6 @@ function bimMnWire(){
   window.addEventListener('blur',stop);   /* the window's own: a button drawn again also blurs */
 }
 export {
-  bimMnCardHtml, bimMnFill, bimMnFits, bimMnList, bimMnNew, bimMnOf, bimMnRowHtml, bimMnSet, bimMnUsage,
-  bimMnWire
+  BIM_MN_MAX, bimMnCardHtml, bimMnFill, bimMnFits, bimMnIs, bimMnList, bimMnLoops, bimMnNew, bimMnOf,
+  bimMnRowHtml, bimMnSet, bimMnUsage, bimMnUse, bimMnWire
 };

@@ -14,7 +14,7 @@ import { bimLensCol } from '../map/colour-lens.js';
 import { bimWorldBounds } from '../ui/chrome-framing.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimLevelName } from '../views/schedules.js';
-import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
+import { bimCameraIsPlan, bimOnLevel } from '../views/saved-views.js';
 import { bimRenderSourceToCanvas } from './sheets.js';
 import { bimPlMeasure, bimPlSheet } from './plan-sheet.js';
 import { bimDvFit } from './design-views.js';
@@ -37,7 +37,7 @@ function bimPpBounds(keep){
 function bimPpBlock(){
   var b=null,P=bimZnProperty(),q;
   function put(x,z){if(!isFinite(x)||!isFinite(z))return;if(!b)b={x0:x,x1:x,z0:z,z1:z};b.x0=Math.min(b.x0,x);b.x1=Math.max(b.x1,x);b.z0=Math.min(b.z0,z);b.z1=Math.max(b.z1,z);}
-  q=bimPpBounds(function(o){return !o.context&&!o.envelope&&o.t!=='terrain'&&o.t!=='property'&&bimObjectVisibleOnLevel(o);});
+  q=bimPpBounds(function(o){return !o.context&&!o.envelope&&o.t!=='terrain'&&o.t!=='property'&&bimOnLevel(o);});
   if(q){put(q.mn[0],q.mn[2]);put(q.mx[0],q.mx[2]);}
   A3D.objs.forEach(function(o){if(o.t==='property'&&bimLayerShown(o))bimPropertyGeometry(o).ring.forEach(function(p){put(p[0],p[1]);});});
   if(!b)return null;

@@ -24,7 +24,10 @@ import time
 
 HERE = pathlib.Path(__file__).resolve().parent
 # V374c: a new project starts in feet and inches in a US English browser; the suites are written in metres
-ENV = dict(os.environ, LANG='en_GB.UTF-8', LANGUAGE='en_GB')
+# V377: these suites were written for the full screen (the ribbon, the rail and every bar in view), which is now the pinned one.
+# full_screen/sitecustomize.py starts each of their browsers with it; bim_phase377_clean_check.mjs checks the clean screen.
+ENV = dict(os.environ, LANG='en_GB.UTF-8', LANGUAGE='en_GB',
+           PYTHONPATH=os.pathsep.join([str(HERE / 'full_screen')] + [x for x in [os.environ.get('PYTHONPATH')] if x]))
 
 args = [a for a in sys.argv[1:] if not a.startswith('-j')]
 jobs = 4

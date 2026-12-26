@@ -17864,3 +17864,23 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
   edge's cross product before summing, so the V371 lot keeps all 96 homes at six storeys and 112 at seven.
 - The path and Pro forma share prices and live yield. Financial rows stay off the printed options comparison.
 - See the checks in `docs/work-orders/v375/TASKS.md`.
+
+## Phase 376 (V376) - Safe dragging, and answers at the pointer (2026-12-25)
+
+- From the comparison with Giraffe and Snaptrude (`docs/research/research-giraffe-snaptrude.md`). A selection has one handle, a knob under its lowest corner that turns it by
+  5 degrees; the arrows, rings and boxes are `A3D.gizSet='full'`, kept in the browser (`acad3dGizSet`), from the menu or `GIZMO`.
+- `gizmo/pointer-answers.js` paints after the handles: the outline of the object under the pointer, the lengths of the sides facing the viewer, the floor area.
+- `bimObjectVisibleOnLevel` is now "on the screen"; `bimOnLevel` is the level alone, for a study and a printed plan's extent. `A3D_HID` is what the menu hid, for the visit.
+- A touch box-select arrives as a Ctrl press: `bimTouchFakeEvent` marks it `touch`, so it never copies.
+- The menu is a child of the body, over the phone's bars.
+- Numbers and what was not run: `docs/work-orders/v376/TASKS.md`.
+
+## Phase 377 (V377) - The clean screen (2026-12-26)
+
+- `ui/clean-tools.js` is the data: the tools of each step, the Menu, each role's order. `ui/clean-screen.js` is the page part, `css/shell/clean-screen.css` hides what stood round the
+  drawing. The state is `A3D_CS`, kept in the browser (`a3dScreen`: `{"mode":"clean"|"full",...}`); `body.a3d-cs` is on only when it is clean, so the full screen has none of these rules.
+- The ribbon, rail, project tabs and bars are the same elements, hidden or shown; the path bar moves into the new bar and back (`bimCsSeat`).
+- `bimCsSync` runs from `paint()` and returns at once when neither the tool nor the selection changed. Properties waits for the pointer to be let go, so it never opens under a drag.
+- A suite written for the full screen needs it set: `tests/e2e/full_screen/` does it for the Python suites (`run_all.py`) and, with `node --import`, for the `.mjs` checks.
+- The list of every tool (`#a3d-rupop`) overlapped itself on a phone before this phase; All tools opens it there, so it now has one column.
+- Numbers and what was not run: `docs/work-orders/v377/TASKS.md`.

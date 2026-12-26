@@ -1,0 +1,3 @@
+prompts {"":78,"building":57,"handle: ROTATE RING":3,"handle: X SCALE BOX":1,"handle: Y MOVE HANDLE":1,"handle: FREE-MOVE SQUARE":1}
+plan zoomed out 0 | points 63 | not on the building or a handle 80 | {"moved flat":59,"turned upright":3,"resized":1}
+780 478 handle: ROTATE RING > turned upright; 780 539 handle: X SCALE BOX > resized; 868 478 handle: Y MOVE HANDLE > moved flat; 868 539 handle: FREE-MOVE SQUARE > moved flat; 956 478 handle: ROTATE RING > turned upright; 956 539 handle: ROTATE RING > turned upright

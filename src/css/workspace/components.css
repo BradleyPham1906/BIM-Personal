@@ -158,6 +158,18 @@ body.light-theme .a3d-rktitle{color:#202124}body.light-theme .a3d-rkcat{color:#3
 #a3d-gizmenu button:hover{background:#2b3138}
 #a3d-gizmenu button.on{border-left-color:#4ea1ff;color:#fff;font-weight:600}
 #a3d-gizmenu .a3d-gizmenu-sep{height:1px;background:#3a4048;margin:4px 2px}
+/* __acad3dV376: the menu a right click opens */
+#a3d-objmenu{position:fixed;z-index:99990;min-width:212px;max-width:min(320px,calc(100vw - 8px));max-height:calc(100vh - 8px);overflow:auto;background:#22262b;border:1px solid #3a4048;border-radius:8px;padding:5px;box-shadow:0 10px 28px rgba(0,0,0,.45);font:13px "Segoe UI",Inter,system-ui,sans-serif;color:#dfe4ea}
+#a3d-objmenu .a3d-om-hd{padding:4px 10px 6px;font-size:12px;font-weight:600;color:#a9b2bd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#a3d-objmenu button{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;text-align:left;background:none;border:0;color:#eef1f4;padding:5px 10px;border-radius:5px;cursor:pointer;font:inherit}
+#a3d-objmenu button span{flex:1 1 auto}
+#a3d-objmenu button i{width:11px;height:11px;border-radius:3px;flex:0 0 auto}
+#a3d-objmenu button small{color:#a9b2bd;font-size:11px}
+#a3d-objmenu button:hover,#a3d-objmenu button:focus{background:#2f363e;outline:none}
+#a3d-objmenu button:focus-visible{outline:2px solid #4ea1ff;outline-offset:-2px}
+#a3d-objmenu button[aria-disabled="true"]{color:#8b949e;cursor:default;background:none}
+#a3d-objmenu .a3d-om-sep{height:1px;background:#3a4048;margin:4px 2px}
+@media (pointer:coarse){#a3d-objmenu button{min-height:44px}}
 #a3d-valbox{position:fixed;z-index:10070;display:flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:300px;background:#22262b;border:1px solid #4ea1ff;border-radius:6px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.45);font:12px "Segoe UI",Inter,system-ui,sans-serif;color:#dfe4ea}
 #a3d-valbox label{font-weight:600;white-space:nowrap}
 #a3d-valbox input{width:104px;background:#15181c;border:1px solid #3a4048;border-radius:4px;color:#fff;padding:3px 6px;font:inherit}

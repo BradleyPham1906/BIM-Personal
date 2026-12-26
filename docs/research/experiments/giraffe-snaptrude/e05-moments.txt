@@ -1,0 +1,11 @@
+points on the building 396
+hover over an unselected mass changes the picture: false
+one click selects: "a3d-my367tkh-1"
+a point of the building with no handle: [861,355]
+drag, then 10 and Enter: moved, in metres [2.869,0,2.416] | after the button is let go [2.869,0,2.416]
+drag, then 10' and Enter: moved, in metres [2.869,0,2.416] | after the button is let go [2.869,0,2.416]
+drag, then 10',0 and Enter: moved, in metres [3.048,0,0] | after the button is let go [3.048,0,0]
+Control + drag on the building: copies 0 | the mass itself moved false
+Alt + drag on the building: copies 0 | the mass itself moved true
+right click on the mass: Model Browser | Snap Toggles | Navigation Pill | View HUD | elements 676 676
+errors 0 

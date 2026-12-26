@@ -20,6 +20,7 @@ import { bimDataPick } from '../map/find-open-data.js';
 import { bimSltPress } from '../map/site-lots-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimDragAnnotPoint } from '../annotation/annotation-grips.js';
+import { A3D_PT, bimPtSetLit } from '../gizmo/pointer-answers.js';
 import { A3D_GIZ, bimBodyDragStart } from '../gizmo/transform-gizmo.js';
 import { bimApplyZoomWindow, bimCancelZoomWindow } from '../ui/zoom-window-save-image.js';
 import {
@@ -32,6 +33,7 @@ import {
 import {
   bimFaceClickValue, bimPickGrip, bimPushApply, bimPushBegin, bimPushEnd, bimPushPress
 } from '../editing/push-pull.js';
+import { bimOmAt } from '../editing/object-menu-run.js';
 import {
   bimDragSketchPoint, bimDragWallPoint, bimInsertSketchVertex, bimSketchSegMid
 } from '../drawing/add-vertex.js';
@@ -589,6 +591,11 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     /* __acad3dV110: a right-press on a gizmo handle still pans if it drags; released where it
        went down, it opens the gizmo menu instead (onUp). */
     if(ev.button===2&&!A3D.sk&&bimPickGizmo(xy[0],xy[1]))drag.gizMenu={x:ev.clientX,y:ev.clientY};
+    else if(ev.button===2&&!A3D.sk&&!A3D.conPick)drag.menu={x:ev.clientX,y:ev.clientY};   /* __acad3dV376: let go where it went down, what can be done here */
+    if((ev.ctrlKey||ev.metaKey)&&!ev.touch&&!drag.pan&&!A3D.sk){   /* __acad3dV376: Ctrl and drag on what is selected copies it; a click still picks a second one */
+      var cph=pick(xy[0],xy[1]);
+      if(cph&&!bimIsLocked(cph)&&(cph.id===A3D.sel||(A3D.selSet||[]).indexOf(cph.id)>=0))drag.body={id:cph.id,x:xy[0],y:xy[1],vert:!!ev.altKey,copy:true};
+    }
     if(!drag.pan&&!ev.ctrlKey&&!ev.metaKey){
       var hit=pick(xy[0],xy[1]);
       if(hit&&hit.id===A3D.sel&&bimIsLocked(hit)&&!(A3D.selSet&&A3D.selSet.length>1)){
@@ -642,6 +649,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
         drag.moved=true;
         bimGizmoStartMoving(drag);
       }
+      if(drag.knob)drag.free=!!ev.shiftKey;   /* __acad3dV376 */
       if(drag.rot)bimGizmoApplyRotate(xy);else bimGizmoApply(xy);
       return;
     }
@@ -701,6 +709,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     }
     if(!drag.moved&&(Math.abs(xy[0]-drag.x0)>3||Math.abs(xy[1]-drag.y0)>3))drag.moved=true;
     if(!drag.moved)return;
+    if(A3D_PT.lit)bimPtSetLit(null);   /* __acad3dV376 */
     if(drag.gridMv){   /* __acad3dV98 */
       var gm=drag.gridMv,gmG=bimGridById(gm.id),gN=groundPoint(xy[0],xy[1],gm.y);
       if(gmG&&gN){
@@ -745,7 +754,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     var wasGiz=drag.giz,gizIds=drag.ids,gizKind=drag.gk,gizVec=drag.gizVec;   /* __acad3dV110 */
     var gizRec=(drag.giz||drag.rot)?drag:null;                                  /* __acad3dV123 */
     var ppRec=drag.pp?drag:null;
-    var gizFactor=drag.factor,gizTilt=drag.tiltAngle,gizFailed=drag.gizFailed,gizMenu=drag.gizMenu;
+    var gizFactor=drag.factor,gizTilt=drag.tiltAngle,gizFailed=drag.gizFailed,gizMenu=drag.gizMenu,objMenu=drag.menu;
     var wasRot=drag.rot,rotAngle=drag.rotAngle,rotFailed=drag.rotFailed;
     var wasZwin=drag.zwin,zw=[drag.x0,drag.y0,drag.x,drag.y],zwMoved=drag.moved;
     drag=null;
@@ -790,6 +799,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     /* __acad3dV55 deferred a body drag's propagation to one walk with the gesture's total delta.
        __acad3dV123: a body drag is the gizmo's move, and the gizmo's end path (above) is that walk. */
     if(gizMenu&&!moved){bimOpenGizmoMenu(gizMenu.x,gizMenu.y);return;}   /* __acad3dV110 */
+    if(objMenu&&!moved){var omXy=cvXY(ev);bimOmAt(omXy[0],omXy[1],objMenu.x,objMenu.y);return;}   /* __acad3dV376 */
     if(wasSk||moved||pan)return;
     var xy=cvXY(ev);
     if(inRect(xy[0],xy[1],A3D.homeRect)){setView('home');return;}

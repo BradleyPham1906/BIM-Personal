@@ -23,7 +23,8 @@ import { bimCloseRailPop } from './shortcuts.js';
 import { bimCancelZoomWindow } from './zoom-window-save-image.js';
 import { bimCloseGizmoMenu, bimGizmoTypeKey, bimTypingDrag } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceExit, bimFaceKeyFor, bimFaceKeyRun } from '../editing/faces-push-pull.js';
-import { cancelConstraintPick } from '../drawing/sketch-constraints.js';
+import { bimOmAt, bimOmByKey, bimOmKey } from '../editing/object-menu-run.js';
+import { cancelConstraintPick, pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
 import { bimTogglePolar } from '../drawing/object-snaps.js';
 import { bimNudgeObject } from '../editing/modify-toolbox.js';
@@ -33,7 +34,7 @@ import { add3d, saveSoon } from '../core/objects-save.js';
 import { bimStartShowing } from './project-tabs.js';
 import { A3D_SLIDESHOW, bimSheetOnScreen, bimSlideshowKey } from '../sheets/present.js';
 import { bimKeyForControl, bimSheetKey } from '../sheets/viewports.js';
-import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets/presentation-panel.js';
+import { bimZoomClamp, cvXY, drag, onDown, onMove, onUp, refreshTree } from '../sheets/presentation-panel.js';
 
   // ---- __acad3dV8: Touch input (single-finger nav/select/move, long-press marquee, two-finger pinch/pan, touch-aim sketch placement) ----
   var BIM_IS_TOUCH=(('ontouchstart' in window)||(navigator.maxTouchPoints>0));
@@ -44,7 +45,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
   function bimTouchFakeEvent(t,opts){
     opts=opts||{};
     var y=t.clientY-(opts.aim?A3D_TOUCH_AIM_OFFSET:0);
-    return {clientX:t.clientX,clientY:y,button:0,ctrlKey:!!opts.ctrlKey,metaKey:false,shiftKey:!!opts.shiftKey,altKey:false,preventDefault:function(){}};
+    return {clientX:t.clientX,clientY:y,button:0,ctrlKey:!!opts.ctrlKey,touch:true,metaKey:false,shiftKey:!!opts.shiftKey,altKey:false,preventDefault:function(){}};
   }
   function bimTouchDist(a,b){var tdx=b.clientX-a.clientX,tdy=b.clientY-a.clientY;return Math.sqrt(tdx*tdx+tdy*tdy);}
   function bimTouchMid(a,b){return [(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];}
@@ -61,6 +62,13 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
       A3D_TOUCH={mode:'pending',t0:t,x0:t.clientX,y0:t.clientY};
       A3D_TOUCH.timer=setTimeout(function(){
         if(A3D_TOUCH&&A3D_TOUCH.mode==='pending'){
+          var hx=cvXY(A3D_TOUCH.t0),ho=pick(hx[0],hx[1]);   /* __acad3dV376: held on what is selected, its menu; anywhere else the box-select, as ever */
+          if(ho&&(ho.id===A3D.sel||(A3D.selSet||[]).indexOf(ho.id)>=0)){
+            A3D_TOUCH.mode='menu';
+            if(navigator.vibrate)navigator.vibrate(12);
+            bimOmAt(hx[0],hx[1],A3D_TOUCH.t0.clientX,A3D_TOUCH.t0.clientY);
+            return;
+          }
           A3D_TOUCH.mode='marquee';
           onDown(bimTouchFakeEvent(A3D_TOUCH.t0,{ctrlKey:true}));
           if(navigator.vibrate)navigator.vibrate(12);
@@ -181,6 +189,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
     /* __acad3dV110: Escape with the gizmo menu open closes the menu and does nothing else. It is
        caught here, in the app's own window-capture handler, because a listener anywhere later in
        the event's path runs after this one has already cleared the selection. */
+    if(bimOmKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV376 */
     if(ev.key==='Escape'&&document.getElementById('a3d-gizmenu')){
       bimCloseGizmoMenu();
       ev.preventDefault();ev.stopImmediatePropagation();
@@ -193,6 +202,7 @@ import { bimZoomClamp, drag, onDown, onMove, onUp, refreshTree } from '../sheets
        ArrowDown moved the selected object behind it a metre, and Ctrl+Z undid the object a dialog
        was about to act on. One gate, so a branch added later cannot forget it. */
     if(el.dlg&&ev.key!=='Escape'&&!/^F\d+$/.test(ev.key))return;
+    if(((ev.shiftKey&&ev.key==='F10')||ev.key==='ContextMenu')&&!el.dlg&&bimOmByKey()){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV376 */
     /* __acad3dV123: a held face's keys, from A3D_FACE_KEYS (Escape is in the chain below) */
     if(A3D.face&&!drag&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey&&ev.key!=='Escape'){
       var fkey=bimFaceKeyFor(ev);

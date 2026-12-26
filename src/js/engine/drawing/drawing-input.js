@@ -31,6 +31,7 @@ import { bimOcctEdgeClick, bimOcctEdgeDraw, bimOcctEdgeFinish } from '../solids/
 import { bimJointAxisPoint } from '../assembly/joints.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimPtHover } from '../gizmo/pointer-answers.js';
 import {
   bimGizmoHandleHint, bimGizmoHandleName, bimGizmoHoverKey, bimPickGizmo
 } from '../gizmo/gizmo-handles.js';
@@ -576,6 +577,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         bimSyncStatusHint();
         paint();
       }
+      bimPtHover(hxy);   /* __acad3dV376 */
     }
     if(!drag&&A3D.face){   /* __acad3dV123: the held face, lit under the cursor */
       var fxy=cvXY(ev),fh=!!bimFaceHitAt(fxy[0],fxy[1]);

@@ -20,7 +20,7 @@ import { cvH, cvW } from './canvas-size.js';
      and at every window size without a per-layout branch. The left navigator and the right
      inspector are NOT here -- they are laid out beside the canvas, not over it, so the canvas
      rectangle already excludes them. */
-  var A3D_CHROME_SEL=['#a3d-dock .a3d-dockbody','#a3d-navgrp','#a3d-snapgrp','.a3d-touchlen'];   /* __acad3dV109 */
+  var A3D_CHROME_SEL=['#a3d-dock .a3d-dockbody','#a3d-navgrp','#a3d-snapgrp','#a3d-ctools','.a3d-touchlen'];   /* __acad3dV109 */
   function bimChromeRects(){
     var out=[],i,e,r;
     for(i=0;i<A3D_CHROME_SEL.length;i++){

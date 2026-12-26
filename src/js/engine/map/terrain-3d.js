@@ -52,6 +52,7 @@ import { BIM_PAINT_BUDGET, bimPaintPieces } from '../render/painter-split.js';
 import { bimTilCredit } from './tiles3d-layer.js';
 import { bimWtrNote } from '../render/water-layer.js';
 import { drawCube } from '../render/viewcube.js';
+import { bimPtDraw } from '../gizmo/pointer-answers.js';
 import { A3D_ORIGIN_AXES } from '../gizmo/transform-gizmo.js';
 import { drawNotes } from '../annotation/annotation-overlay.js';
 import { drawZoomWindow } from '../ui/zoom-window-save-image.js';
@@ -69,6 +70,7 @@ import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimXvPos, bimXvUiSync } from '../views/explode-view.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
+import { bimCsSync } from '../ui/clean-screen.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
 import { bimFlwTick } from '../commands/flows-panel.js';
 
@@ -359,6 +361,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
   function paint(){
     var cv=el.cv;if(!cv||!el.ctx)return;
     A3D_LENS.cur=null;   /* __acad3dV136: the lens is worked out once per paint */
+    bimCsSync();   /* __acad3dV377: the clean screen follows the tool and the selection */
     bimXvUiSync();   /* __acad3dV275: the Explode view's button and slider */
     /* __acad3dV72: scale the context by the device pixel ratio and keep every drawing call
        below in CSS pixels. Done here rather than once in size() because any ctx.setTransform
@@ -564,6 +567,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       bimDrawGrips(ctx,V,W,H);
       bimDrawGizmo(ctx,V,W,H);   // __acad3dV76: after grips, so an arm never hides a grip
       bimDrawFaceMode(ctx,V,W,H,faceNow);
+      bimPtDraw(ctx,V,W,H);   /* __acad3dV376: the light under the pointer, the side lengths */
       drawNorthArrow(ctx,V,W,H);   /* __acad3dV103 */
       drawMarqueeRect(ctx);
       drawZoomWindow(ctx);          // __acad3dV83

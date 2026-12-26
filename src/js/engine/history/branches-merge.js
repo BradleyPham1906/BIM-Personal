@@ -17,6 +17,7 @@ import { BIM_LEFT_KEEP, BIM_LEFT_MIN, BIM_LEFT_RAIL, bimShellDockW } from '../ui
 import { saveSoon } from '../core/objects-save.js';
 import { bimWallLength } from '../views/schedules.js';
 import { bimUsageSummary } from '../bim/usages-live-areas.js';
+import { bimCsFloats, bimCsPropsSet } from '../ui/clean-screen.js';
 import { size } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV151: branches and merge (the Hub's H2) =================
@@ -426,9 +427,9 @@ import { size } from '../ui/canvas-size.js';
   function bimRightApply(){
     var rp=document.getElementById('a3d-right'),p=bimRightPrefs();
     if(!rp)return null;
-    document.body.classList.toggle('a3d-rmin',!!p.min&&bimRightDesktop());   /* minimised is a computer's; a phone or tablet closes the panel */
+    document.body.classList.toggle('a3d-rmin',!!p.min&&bimRightDesktop()&&!bimCsFloats());   /* minimised is a computer's; a phone or tablet closes the panel */
     var w=isFinite(p.w)?Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),p.w)):null;   /* __acad3dV166d: within what the screen allows now; the one kept stays */
-    rp.style.width=(w&&bimRightDesktop()&&!p.min)?w+'px':'';
+    rp.style.width=(w&&bimRightDesktop()&&(!p.min||bimCsFloats()))?w+'px':'';
     var b=document.getElementById('a3d-rminbtn');
     if(b){b.setAttribute('aria-pressed',p.min?'true':'false');b.title=p.min?'Show the Properties panel':'Minimise the Properties panel';}
     bimShellDockW();   /* __acad3dV166b: the left panel keeps the drawing its room */
@@ -448,6 +449,7 @@ import { size } from '../ui/canvas-size.js';
     return r;
   }
   function bimRightToggleMin(on){
+    if(bimCsPropsSet(on===undefined?undefined:!on))return bimRightApply();   /* __acad3dV377: it floats, and hides */
     var p=bimRightPrefs();p.min=on===undefined?!p.min:!!on;bimRightSave(p);
     var r=bimRightApply();try{size();paint();}catch(eS){}
     return r;

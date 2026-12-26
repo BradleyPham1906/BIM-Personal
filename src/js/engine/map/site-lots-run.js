@@ -345,6 +345,6 @@ function bimSltFrom(q){
   });
 }
 export {
-  A3D_SLT, BIM_SL_HALF, bimSltAct, bimSltAsk, bimSltDraw, bimSltFrom, bimSltLimits, bimSltOuter, bimSltPress,
-  bimSltSelect, drawSiteLots
+  A3D_SLT, BIM_SL_HALF, bimSltAct, bimSltAsk, bimSltDraw, bimSltFrom, bimSltLimits, bimSltOn, bimSltOuter,
+  bimSltPress, bimSltSelect, bimSltUse, drawSiteLots
 };

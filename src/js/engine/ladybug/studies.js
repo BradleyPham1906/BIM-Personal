@@ -24,7 +24,7 @@ import { shade, toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
 import { saveSoon } from '../core/objects-save.js';
-import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
+import { bimOnLevel } from '../views/saved-views.js';
 
   /* ================= __acad3dV172c: sun-hours and radiation on the model, by Ladybug =================
      docs/research/research-ladybug-sun-radiation.md (5b). Two studies, beside V143's Solar and V148's Sun hours (kept,
@@ -169,7 +169,7 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
       var r=R.r,lo=r.min,hi=r.max,polys=[],i,j,q,o,m,wv,f,pts,w,c,n,z,vals,val,eye=V.eye,flat=!!A3D.flat,nf=0,S=r.cut?bimDsSolids():A3D.objs,own=r.cut?bimDsOwn(bimDsTargets(null)):[],ct;
       for(i=0;i<S.length;i++){
         o=S[i];m=(o.t==='solid')?meshOf(o):null;
-        if(!m||!m.f||!m.v||!bimLayerShown(o)||!bimObjectVisibleOnLevel(o))continue;
+        if(!m||!m.f||!m.v||!bimLayerShown(o)||!bimOnLevel(o))continue;
         wv=m.v.map(function(p){return [p[0]+o.pos[0],p[1]+o.pos[1],p[2]+o.pos[2]];});
         vals=r.faces[o.id]||null;
         if(vals&&r.cut){   /* __acad3dV366: the cells it studied, cut the same way; a solid changed since is grey */

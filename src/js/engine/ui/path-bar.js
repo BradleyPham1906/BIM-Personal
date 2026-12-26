@@ -30,6 +30,9 @@ import { bimRptGet } from '../sheets/report-build.js';
 import { openDlg } from './touch-input.js';
 import { bimViewCur, bimViewGo } from './view-tabs.js';
 import { bimPaChips, bimPaSteps } from './path-steps.js';
+import {
+  bimCsClean, bimCsDraw, bimCsName, bimCsPathHtml, bimCsPick, bimCsSeat, bimCsViewsHtml
+} from './clean-screen.js';
 
 /* path-bar.js -- V368 C-13 and C-14 (docs/work-orders/v368/SPEC.md): the path always in view. At the right of the project tabs' row:
    the five steps from the site to the report, each with its state, and the design's numbers against their limits. A step pressed
@@ -114,15 +117,17 @@ function bimPbLabel(s,F){
     analyzedesign:s.state==='todo'?'Analyze design':'Analyze again',presentdesign:'Present design'}[s.act]||'';
 }
 var BIM_PA_GO={site:['Zoning limits','zoning'],analyze:['Open Analyze','analyses'],present:['Open Presentation','presentation']};
+/* V377: on the clean screen a step's name in the list of all of them makes it the step in use */
+function bimPbStepName(s){return bimCsClean()&&A3D_PA.open==='all'?'<button type="button" class="a3d-castep" data-paact="step:'+s.id+'">'+s.name+'</button>':'<b>'+s.name+'</b>';}
 function bimPbStepHtml(s,F){
   var g=BIM_PA_GO[s.id],b=bimPbLabel(s,F);
   if(s.id==='site'&&!F.p.lot)g=null;
   if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
-  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i><b>'+s.name+'</b><span>'+bimEsc(s.say===b?'Not started':s.say)+'</span></div>'+
+  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b?'Not started':s.say)+'</span></div>'+
     (s.id==='mass'?bimMnCardHtml():'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
     (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
-    (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+'</div>';
+    (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+bimCsViewsHtml(s.id)+'</div>';
 }
 /* V373: Analyze has no time zone and it did not come: the offset can be typed */
 function bimPbZoneHtml(){
@@ -133,9 +138,9 @@ function bimPbZoneHtml(){
 /* V370: the Site step: an address first, then the ways there were */
 function bimPbSiteHtml(s,F,b,g){
   function btn(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="'+act+'">'+bimEsc(t)+'</button>';}
-  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i><b>'+s.name+'</b><span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
+  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
     '<form class="a3d-pafind" data-pbaddr="1"><input type="search" maxlength="200" placeholder="Street and town" aria-label="The site\'s address" value="'+bimEsc(A3D_PA.addr||A3D.site&&A3D.site.address||'')+'"><button type="submit" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'">Find</button></form>'+
-    '<div class="a3d-pacb">'+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div></div>';
+    '<div class="a3d-pacb">'+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
 }
 function bimPbCardHtml(k,F){
   if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
@@ -161,31 +166,34 @@ function bimPbDraw(){
   b=document.getElementById('a3d-path');
   if(!b){
     b=document.createElement('div');b.id='a3d-path';b.setAttribute('role','navigation');b.setAttribute('aria-label','Site to report');
-    b.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-pa]');if(t)bimPbOpen(P.open===t.getAttribute('data-pa')?'':t.getAttribute('data-pa'));});
-    sh.appendChild(b);
+    b.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(!t)return;bimCsPick(k);bimPbOpen(P.open===k?'':k);});   /* __acad3dV377: a step pressed is the step in use */
+    sh.appendChild(b);bimCsSeat(b);
   }
+  bimCsName();
   if(document.body.classList.contains('acad-startpage')||!A3D_DOCS.active){b.style.display='none';bimPbOpen('');return false;}
   b.style.display='';
   F=bimPbFacts();
   r=row.getBoundingClientRect();last=row.lastElementChild?row.lastElementChild.getBoundingClientRect().right:r.left;
   W=Math.floor(r.right-last-14);
-  h=bimPbHtml(F,W,window.innerWidth<760);
+  h=bimCsClean()?bimCsPathHtml(bimPaSteps(F.p),window.innerWidth,'<button type="button" class="a3d-pa opt" data-pa="options" aria-haspopup="dialog" title="Design options">'+bimEsc(bimPbShort(bimOpName(bimHist().branch)))+'</button>'):bimPbHtml(F,W,window.innerWidth<760);
   b.style.top=row.offsetTop+'px';b.style.height=row.offsetHeight+'px';
   var pricing=P.open==='deal'||P.more==='deal';
   if(pricing)bimDcLive();
   if(h!==P.last){
     b.innerHTML=h;P.last=h;
-    if(!pricing&&P.open&&P.more!=='name'&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(b.querySelector('[data-pa="'+P.open+'"]')?P.open:'');   /* the card follows what it says */
+    if(!pricing&&P.open&&P.more!=='name'&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(bimPbAt(P.open)?P.open:'');   /* the card follows what it says */
   }
+  if(bimCsClean())bimCsDraw(F);   /* __acad3dV377: the step's tools and the numbers in the drawing's corner */
   return true;
 }
+function bimPbAt(k){return document.querySelector('#a3d-path [data-pa="'+k+'"]')||bimCsClean()&&document.querySelector('#a3d-cnums [data-pa="'+k+'"]')||null;}
 function bimPbOpen(k){
-  var P=A3D_PA,c=document.getElementById('a3d-pacard'),t=k&&document.querySelector('#a3d-path [data-pa="'+k+'"]'),r,w,had,fresh=P.open!==k;
+  var P=A3D_PA,c=document.getElementById('a3d-pacard'),t=k&&bimPbAt(k),r,w,had,fresh=P.open!==k;
   if(!t){
     if(!c)return false;
     P.more='';had=c.contains(document.activeElement);
     c.parentNode.removeChild(c);
-    t=document.querySelector('#a3d-path [data-pa="'+P.open+'"]');P.open='';
+    t=bimPbAt(P.open);P.open='';
     if(t){t.setAttribute('aria-expanded','false');if(had)t.focus();}
     return false;
   }
@@ -220,7 +228,7 @@ function bimPbOpen(k){
   if(fresh&&P.more==='deal')P.more='';
   P.open=k;
   had=c.contains(document.activeElement);
-  document.querySelectorAll('#a3d-path [data-pa]').forEach(function(x){x.setAttribute('aria-expanded',String(x===t));});
+  document.querySelectorAll('#a3d-path [data-pa],#a3d-cnums [data-pa]').forEach(function(x){x.setAttribute('aria-expanded',String(x===t));});
   c.setAttribute('aria-label',k==='deal'||P.more==='deal'?'Yield on cost':k==='nums'?'The design\'s numbers':k==='all'?'The path from the site to the report':t.textContent);
   c.innerHTML=bimPbCardHtml(k,bimPbFacts());
   r=t.getBoundingClientRect();w=c.offsetWidth;
@@ -232,8 +240,8 @@ function bimPbOpen(k){
 /* a card's button */
 function bimPbAct(a){
   if(a==='deal'){
-    if(document.querySelector('#a3d-path [data-pa="deal"]'))return bimPbOpen('deal');
-    A3D_PA.more='deal';return bimPbOpen(A3D_PA.open);
+    if(bimPbAt('deal'))return bimPbOpen('deal');
+    A3D_PA.more='deal';return bimPbOpen(A3D_PA.open||(bimPbAt('all')?'all':'mass'));
   }
   if(a==='dc:last'){bimDcUseLast();return bimPbOpen(A3D_PA.open);}
   if(a==='dc:lines'){bimPbOpen('');return bimPfmOpen();}
@@ -243,6 +251,8 @@ function bimPbAct(a){
     return true;
   }
   bimPbOpen('');
+  if(a.indexOf('step:')===0)return bimCsPick(a.slice(5));   /* __acad3dV377 */
+  if(a.indexOf('view:')===0){bimViewGo(a.slice(5));return true;}
   if(a.indexOf('op:')===0){
     if(a==='op:compare')bimOcOpen();
     else if(a==='op:delete')bimOpDelete();
@@ -276,7 +286,7 @@ function bimPbStart(){
   if(P.timer)return;
   window.addEventListener('pointerdown',function(ev){
     P.down=true;
-    if(P.open&&ev.target.closest&&!ev.target.closest('#a3d-pacard')&&!ev.target.closest('#a3d-path'))bimPbOpen('');
+    if(P.open&&ev.target.closest&&!ev.target.closest('#a3d-pacard')&&!ev.target.closest('#a3d-path,#a3d-cnums'))bimPbOpen('');
   },true);
   ['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){P.down=false;},true);});
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&P.open){ev.preventDefault();ev.stopPropagation();bimPbOpen('');}},true);
@@ -284,4 +294,4 @@ function bimPbStart(){
   P.timer=setInterval(bimPbTick,500);
   bimPbTick();
 }
-export { A3D_PA, bimPbAct, bimPbDraw, bimPbFacts, bimPbMenu, bimPbOpen, bimPbStart };
+export { A3D_PA, BIM_PA_SAY, bimPbAct, bimPbDraw, bimPbFacts, bimPbMenu, bimPbNum, bimPbOpen, bimPbStart };

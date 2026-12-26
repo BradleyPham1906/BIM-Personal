@@ -1,0 +1,1 @@
+1440x900 {"controls":110,"under24":53,"drawing":"58 %","aboveDrawing":"203 px","repeated":[["Site",7],["Project model",5],["Steel",3],["Untitled project",2],["View",2],["2D drawing",2],["Parts",2],["Quantities",2]],"textSizes":["10.5px","10px","11.5px","11px","12px","13px","15px","9px"],"ribbonTabs":25}

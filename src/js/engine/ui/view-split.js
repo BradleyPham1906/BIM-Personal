@@ -120,4 +120,4 @@ function bimPageTabGo(id){
   });return true;}
   return false;
 }
-export { A3D_SPLIT, bimPageTabsDraw, bimSplitRow, bimSplitToggle };
+export { A3D_SPLIT, bimPageTabGo, bimPageTabsDraw, bimSplitRow, bimSplitToggle };

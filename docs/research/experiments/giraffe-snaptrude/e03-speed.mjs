@@ -1,0 +1,16 @@
+/* e03: frame times with n masses, dragging one and orbiting. node e03-speed.mjs <n>. No graphics card here: an upper bound. */
+import { open, w } from './common.mjs';
+const n = +(process.argv[2] || 1); const { page, shot, close, errs } = await open();
+await page.evaluate((n) => { const f = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]], s = Math.ceil(Math.sqrt(n)), L = [], us = ['residential', 'office', 'retail']; for (let i = 0; i < n; i++) { const x = (i % s) * 26 - s * 13, z = Math.floor(i / s) * 26 - s * 13, h = 6 + (i * 7) % 30, W = 18; L.push({ id: 'sp' + i, t: 'solid', name: 'M' + i, pos: [0, 0, 0], col: '#9fb7d6', mesh: { v: [[x, 0, z], [x + W, 0, z], [x + W, 0, z + W], [x, 0, z + W], [x, h, z], [x + W, h, z], [x + W, h, z + W], [x, h, z + W]], f } }); } window.__L = L; }, n);
+await page.evaluate(() => { const S = window.__a3dState(); window.__L.forEach((o) => (window.__a3dPushTestObj ? window.__a3dPushTestObj(o) : S.objs.push(o))); window.__a3dSelectFor(['sp0']); }); await page.evaluate(() => window.__a3dCommandRun('act:v:iso')); await w(1200);
+const have = await page.evaluate(() => window.__a3dState().objs.length);
+await page.evaluate(() => { window.__lt = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__lt.push(Math.round(e.duration)))).observe({ type: 'longtask' }); });
+await page.locator('button[aria-label="Zoom to Fit"]').first().click().catch(() => 0); await w(900); await shot('e03-' + n);
+const run = async (name, x, y, button, mods) => { await page.evaluate(() => { window.__f = []; window.__go = true; window.__lt.length = 0; let l = performance.now(); const k = (t) => { window.__f.push(t - l); l = t; if (window.__go) requestAnimationFrame(k); }; requestAnimationFrame(k); });
+  if (mods) await page.keyboard.down(mods); await page.mouse.move(x, y); await page.mouse.down({ button }); for (let i = 0; i < 60; i++) { await page.mouse.move(x + i * 3, y + i); await w(10); } await page.mouse.up({ button }); if (mods) await page.keyboard.up(mods);
+  const mv = await page.evaluate(() => JSON.stringify(window.__a3dObjSnapshot('sp0'))); const moved = mv !== globalThis.__was; globalThis.__was = mv;
+  const r = await page.evaluate(() => { window.__go = false; const f = window.__f.slice(2).sort((a, b) => a - b); return { frames: f.length, median: Math.round(f[f.length >> 1]), p95: Math.round(f[Math.floor(f.length * .95)]), worst: Math.round(f[f.length - 1]), longTasks: window.__lt.length, longest: Math.max(0, ...window.__lt) }; }); console.log(n + ' masses (' + have + ' in the model) | ' + name + ' | the mass changed: ' + moved + ' | ' + JSON.stringify(r)); };
+globalThis.__was = await page.evaluate(() => JSON.stringify(window.__a3dObjSnapshot('sp0')));
+const at = await page.evaluate(() => { const q = document.getElementById('a3d-canvas').getBoundingClientRect(), P = window.__a3dObjScreenPoints('sp' + 0) || [], m = P.map((p) => Array.isArray(p) ? p : [p.x, p.y]); return [q.x + m.reduce((a, p) => a + p[0], 0) / m.length, q.y + m.reduce((a, p) => a + p[1], 0) / m.length]; });
+await run('drag one mass', at[0], at[1], 'left'); await run('orbit', 520, 800, 'middle'); await run('hover', 600, 400, 'left');
+if (errs.length) console.log(errs); await close();

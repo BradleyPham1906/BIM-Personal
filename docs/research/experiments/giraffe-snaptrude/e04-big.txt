@@ -1,0 +1,1 @@
+1920x1080 {"controls":124,"under24":67,"drawing":"66 %","aboveDrawing":"203 px","repeated":[["Site",7],["Project model",6],["Parts",3],["3D model",3],["Steel",3],["Building",3],["Untitled project",2],["View",2]],"textSizes":["10.5px","10px","11.5px","11px","12px","13px","15px","9px"],"ribbonTabs":25}

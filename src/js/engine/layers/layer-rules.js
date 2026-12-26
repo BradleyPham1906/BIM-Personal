@@ -88,7 +88,11 @@ import { cvScale } from '../ui/canvas-size.js';
     if(t.pinned===false&&o.locked)return false;
     return true;
   }
-  function bimSelOk(o){return bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
+  /* __acad3dV376: what the menu's Hide took off the screen: for this visit, on screen alone. Its floor area still counts, and a sheet,
+     a print and an export have it: it is a way of looking, not a layer switched off. */
+  var A3D_HID={ids:{},n:0};
+  function bimHidden(o){return A3D_HID.n>0&&!A3D.sheetCapture&&!A3D_PLOT.on&&!!(o&&A3D_HID.ids[o.id]);}
+  function bimSelOk(o){return !bimHidden(o)&&bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
   function bimLayerPickable(o){
     var s=bimObjLayerState(o);
     return s.on&&!s.frozen&&!s.locked&&bimSelOk(o);
@@ -148,7 +152,7 @@ import { cvScale } from '../ui/canvas-size.js';
     return !s.frozen&&!s.locked&&bimSelOk(o);
   }
 export {
-  A3D_PLOT, A3D_SELT, bimHexA, bimLayerAlpha, bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff,
-  bimLayerLook, bimLayerOf, bimLayerPickable, bimLayerSelectable, bimLayerShown, bimLayerZero,
+  A3D_HID, A3D_PLOT, A3D_SELT, bimHexA, bimHidden, bimLayerAlpha, bimLayerBlend, bimLayerById, bimLayerChain,
+  bimLayerEff, bimLayerLook, bimLayerOf, bimLayerPickable, bimLayerSelectable, bimLayerShown, bimLayerZero,
   bimObjLayerState, bimSelOk
 };
