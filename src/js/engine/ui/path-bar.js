@@ -15,7 +15,7 @@ import { bimZnProperty } from '../site-analysis/zoning-envelope.js';
 import { bimMnCardHtml, bimMnNew } from '../site-tools/mass-numbers-run.js';
 import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimBldValid } from '../bim/bim-model.js';
-import { bimSltFrom } from '../map/site-lots-run.js';
+import { bimSltFold, bimSltFolded, bimSltFrom } from '../map/site-lots-run.js';
 import { A3D_STU, bimStuNoZone } from '../map/site-setup.js';
 import { bimDcChip, bimDcHtml, bimDcLive, bimDcSet, bimDcUseLast } from '../bim/deal-card.js';
 import { bimShellSetTab } from './tool-palette.js';
@@ -31,7 +31,7 @@ import { openDlg } from './touch-input.js';
 import { bimViewCur, bimViewGo } from './view-tabs.js';
 import { bimPaChips, bimPaSteps } from './path-steps.js';
 import {
-  bimCsClean, bimCsDraw, bimCsName, bimCsPathHtml, bimCsPick, bimCsSeat, bimCsViewsHtml
+  bimCsClean, bimCsDraw, bimCsName, bimCsPathHtml, bimCsPick, bimCsSeat, bimCsSync, bimCsViewsHtml
 } from './clean-screen.js';
 
 /* path-bar.js -- V368 C-13 and C-14 (docs/work-orders/v368/SPEC.md): the path always in view. At the right of the project tabs' row:
@@ -140,7 +140,7 @@ function bimPbSiteHtml(s,F,b,g){
   function btn(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="'+act+'">'+bimEsc(t)+'</button>';}
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
     '<form class="a3d-pafind" data-pbaddr="1"><input type="search" maxlength="200" placeholder="Street and town" aria-label="The site\'s address" value="'+bimEsc(A3D_PA.addr||A3D.site&&A3D.site.address||'')+'"><button type="submit" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'">Find</button></form>'+
-    '<div class="a3d-pacb">'+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
+    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
 }
 function bimPbCardHtml(k,F){
   if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
@@ -194,6 +194,7 @@ function bimPbOpen(k){
     P.more='';had=c.contains(document.activeElement);
     c.parentNode.removeChild(c);
     t=bimPbAt(P.open);P.open='';
+    bimCsSync(true);
     if(t){t.setAttribute('aria-expanded','false');if(had)t.focus();}
     return false;
   }
@@ -225,6 +226,7 @@ function bimPbOpen(k){
     });
     document.body.appendChild(c);
   }
+  if(fresh&&k!=='site')bimSltFold(true);   /* __acad3dV384: one card at a time */
   if(fresh&&P.more==='deal')P.more='';
   P.open=k;
   had=c.contains(document.activeElement);
@@ -262,7 +264,8 @@ function bimPbAct(a){
   }
   if(a==='building'){bimShellSetTab('bimcraft');return true;}
   if(bimViewCur()!=='own')bimViewGo('own');
-  if(a==='lots')bimSltFrom(null);
+  if(a==='lotcard')bimSltFold(false);   /* __acad3dV384 */
+  else if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
   else if(a==='property')openPropertyDlg(null);
   else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimMnNew();}

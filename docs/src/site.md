@@ -42,6 +42,8 @@ In Philadelphia, **Use this lot** fills in the limits available for the district
 Check the highlighted street front and press another side to correct it. Follow the overlay links to check additional rules.
 **Draw a mass** uses the yards and available limits to size the first footprint and choose the storeys.
 
+The lot's card folds away when you go on. **About this lot**, in the Site step, brings it back. Over a map, the streets around the site are see-through, so the map's own names can be read; press one to see it whole.
+
 | Place | Lots from | Limits it publishes |
 |---|---|---|
 | Philadelphia | City of Philadelphia (OpenDataPhilly) | The zoning district |

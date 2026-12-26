@@ -36,6 +36,7 @@ import { bimStartShowing } from './project-tabs.js';
 import { A3D_SLIDESHOW, bimSheetOnScreen, bimSlideshowKey } from '../sheets/present.js';
 import { bimKeyForControl, bimSheetKey } from '../sheets/viewports.js';
 import { bimZoomClamp, cvXY, drag, onDown, onMove, onUp, refreshTree } from '../sheets/presentation-panel.js';
+import { A3D_PA, bimPbOpen } from './path-bar.js';
 
   // ---- __acad3dV8: Touch input (single-finger nav/select/move, long-press marquee, two-finger pinch/pan, touch-aim sketch placement) ----
   var BIM_IS_TOUCH=(('ontouchstart' in window)||(navigator.maxTouchPoints>0));
@@ -309,6 +310,7 @@ import { bimZoomClamp, cvXY, drag, onDown, onMove, onUp, refreshTree } from '../
       if(A3D.sel||A3D.sel2||(A3D.selSet&&A3D.selSet.length)||bimSelectedGrid()){
         A3D.sel=null;A3D.sel2=null;A3D.selSet=[];A3D.selGrid=null;   /* __acad3dV98 */
         refreshLevels();refreshTree();refreshProps();paint();
+        if(A3D_PA.open)bimPbOpen('');   /* __acad3dV384: the step's card goes with it: it stayed open over the drawing */
         ev.preventDefault();ev.stopImmediatePropagation();return;
       }
       return;

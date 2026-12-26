@@ -17946,3 +17946,16 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimSeType` does it on the model, `bimSeSet` shows it. They are apart because the object tree cannot be redrawn in the unit tests' stand-in page: `refreshTree` never ends there.
 - A grid goes both ways in one undo step.
 - Checks: `docs/work-orders/v383/TASKS.md`.
+
+## Phase 384 (V384) - A clearer drawing (2026-12-26)
+
+- `site-tools/floor-lines.js` is pure. `bimFlFtf` answers -1 for what is not a mass and 0 for one with no use. The lines are kept with the mesh in a non-enumerable `_fl`, so they are
+  neither saved nor copied.
+- Every drawing path has them: the scene table (`render/gpu-batches.js`, edge flag 4: drawn in the row's own colour), WebGPU's shader, WebGL object by object (`render/webgl.js`, `rec.floor`)
+  and the painter (cut with each face, `map/terrain-3d.js`). Change one and suite 152 or 154 will say so.
+- The 20,000 face limit on edges counts only what draws edges (`edgeFaces`): with a city around it, a building had none.
+- `map/clear-drawing.js`: `bimCdUseColour` keeps a colour a person chose. A building part's paler tone is drawn (`bimCdPart`), never stored.
+- The lot's card folds (`bimSltFold`), it is not cleared. Only a new selection folds it (`P.was` in `bimCsSync`): the same one still selected must not fold a card just opened.
+- A key on the drawing asks `bimCdUnder` where the clean screen's numbers end.
+- `__a3dSelectFor` does not redraw: press the object when a check reads pixels.
+- Numbers and checks: `docs/work-orders/v384/TASKS.md`.

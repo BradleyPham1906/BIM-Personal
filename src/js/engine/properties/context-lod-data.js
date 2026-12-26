@@ -12,6 +12,7 @@ import { bimDataFltAdd, bimDataFltHtml } from '../map/data-filter-ui.js';
 import {
   BIM_LENS_BY, BIM_LENS_LABEL, bimDataAttrKeys, bimLensPropKeys, bimLensSet, bimLensSettings
 } from '../map/colour-lens.js';
+import { bimCdUsesHtml, bimCdUsesSet } from '../map/clear-drawing.js';
 import { BIM_CTX_KINDS, BIM_CTX_LABEL, bimCtxSet, bimCtxSettings } from '../map/site-context.js';
 import { BIM_CTX_TREE_STEP, BIM_ROAD_USE_LABEL, bimCtxFetch, bimCtxRemove } from '../map/surroundings-3d.js';
 import { bimLodCheck, bimLodOf, bimLodText, bimObjSolidCheck, bimSolidCheckText } from '../map/lod-solids.js';
@@ -277,7 +278,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
   function bimLensHtml(){
     var st=bimLensSettings(),o='<option value=""'+(st.by?'':' selected')+'>Off</option>',i,r='',keys,k;
     for(i=0;i<BIM_LENS_BY.length;i++)o+='<option value="'+BIM_LENS_BY[i]+'"'+(st.by===BIM_LENS_BY[i]?' selected':'')+'>'+BIM_LENS_LABEL[BIM_LENS_BY[i]]+'</option>';
-    r+=bimPropRow('Colour by','<select data-proplens="by" aria-label="Colour the model by">'+o+'</select>');
+    r+=bimPropRow('Colour by','<select data-proplens="by" aria-label="Colour the model by">'+o+'</select>')+bimCdUsesHtml();
     if(st.by==='prop'){
       keys=bimLensPropKeys();
       if(st.prop&&keys.indexOf(st.prop)<0)keys.unshift(st.prop);
@@ -301,6 +302,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     var f=ev.target&&ev.target.closest?ev.target.closest('[data-proplens]'):null;
     if(!f)return false;
     var k=f.getAttribute('data-proplens'),st=bimLensSettings();
+    if(k==='uses'){bimCdUsesSet(f.value==='on');return true;}   /* __acad3dV384 */
     if(k==='by'){bimLensSet(f.value,f.value==='prop'?st.prop:'');return true;}
     if(k==='prop'){bimLensSet('prop',f.value);return true;}
     return false;

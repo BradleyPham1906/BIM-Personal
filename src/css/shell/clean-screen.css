@@ -63,6 +63,8 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;b
 body.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{left:calc((100% - var(--cs-props,0px))/2);max-width:calc(100% - var(--cs-props,0px) - 40px)}
 body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
 body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px)}
+/* V384: a message comes above the tools, not over the step's card */
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 72px)}
 body.a3d-cs-props:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 12px)}
 body.a3d-cs .a3d-tpal{display:none!important}
 body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{top:auto!important;bottom:calc(var(--cs-foot,30px) + 14px);left:auto!important;right:12px}
