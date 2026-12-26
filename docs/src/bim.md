@@ -78,6 +78,25 @@ a new project and asks for its address, name and unit. Or, in any project with n
 One Undo takes it back, and everything in it can be changed. A template does not check that the zoning allows the use, and brings no prices.
 It never replaces a design: to try another, make a new option with an empty site. Templates you saved from your own projects are on Home too.
 
+### The storeys list
+
+At the top of the left panel, highest first, with each storey's floor area and height. With several buildings or masses, choose one there or in the drawing.
+
+- **Press a storey** to open its plan with that storey alone. A mass shows as its outline, to draw rooms in. **Only this storey** shows or hides the rest;
+  **Back to 3D** goes back.
+- **The eye** shows another storey faintly under the plan, and points snap to it. The storey below is on from the start; the one above is dashed.
+- **Plus** adds storeys on top, or basements: how many, how high. **Minus** takes the top one away and asks what to do with what is on it.
+- **Type a height,** and the storeys over it move. Walls and columns that filled the storey still do.
+- **The three dots,** or a right click: rename it, copy all of it up or down, take it away.
+
+### Copy a floor up or down
+
+Choose what to copy and press Ctrl (Cmd on a Mac) and the up or down arrow, or right-click it. Over the top storey a new one is made. A mass goes on top.
+
+- The copies are **linked:** change one, and the others change with it, doors and windows included. Each keeps its own storey and room number.
+- With Alt as well, the copy is not linked. **Make unique,** in the right-click menu or Properties, ends a link.
+- **Level** in Properties moves what is chosen to another storey.
+
 ### A mass by its storeys
 
 Press **Mass** in the path at the top, then **Draw a mass**. It puts one on the lot, inside the setbacks, with 4 storeys or as many as fit.

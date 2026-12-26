@@ -258,6 +258,6 @@ function bimDvShadow(w){
   });
 }
 export {
-  A3D_DVP, BIM_DV_NONE, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvFit, bimDvLevels, bimDvMine,
-  bimDvRest, bimDvShadow, bimDvStreet, bimDvStudy, bimDvStudyValid, bimDvTime
+  A3D_DVP, BIM_DV_NONE, bimDvAxo, bimDvBox, bimDvElev, bimDvFacts, bimDvFit, bimDvHeld, bimDvLevels,
+  bimDvMine, bimDvRest, bimDvShadow, bimDvStreet, bimDvStudy, bimDvStudyValid, bimDvTime
 };

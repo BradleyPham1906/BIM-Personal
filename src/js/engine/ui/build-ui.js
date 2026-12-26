@@ -71,6 +71,7 @@ import { bimCloseGizmoMenu } from '../gizmo/gizmo-handles.js';
 import { bimFaceDblClick, bimPrimBase } from '../editing/faces-push-pull.js';
 import { bimOmClose } from '../editing/object-menu-run.js';
 import { bimDeleteSketchConstraint } from '../drawing/sketch-constraints.js';
+import { bimFcIds, bimFcMove, bimTwFree } from '../editing/floor-copy.js';
 import { syncLinkedClones } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
 import { bimCleanShell, bimShellDrawer, bimShellOverlay } from '../assets/library-drag.js';
@@ -85,6 +86,7 @@ import { refreshFamilyPanel, startFamilyPlaceTool } from '../assets/blocks.js';
 import {
   bimActivateView, bimDeleteView, bimSaveCurrentView, bimToggleLevelFilter, refreshViews
 } from '../views/saved-views.js';
+import { bimStWire } from '../bim/storeys-run.js';
 import { bimConfirmDeleteSheet, bimSheetById } from '../sheets/sheets.js';
 import { bimWirePages } from '../sheets/pages-display.js';
 import { bimShowModel, bimSlideshowStart } from '../sheets/present.js';
@@ -177,6 +179,7 @@ import { size } from './canvas-size.js';
           '<div class="a3d-palhd"><span id="a3d-rpttl">Properties</span></div>'+   /* __acad3dV166d: the name its edge takes */
           '<div id="a3d-propsbody" class="a3d-propsbody"></div>'+
         '</div>'+
+        '<div id="a3d-storeys"></div>'+   /* __acad3dV391 */
         '<div class="a3d-palhd a3d-palhd2">Project Browser'+
           '<span class="a3d-palbtns">'+
             '<button class="a3d-palbtn" id="a3d-viewsave" title="Save current camera as a named view">+ View</button>'+
@@ -373,6 +376,7 @@ import { size } from './canvas-size.js';
     var schedCsvBtn=root.querySelector('#a3d-schedcsv');
     if(schedCsvBtn)schedCsvBtn.addEventListener('click',function(ev){ev.stopPropagation();bimExportScheduleCSV();});
     el.browser=root.querySelector('#a3d-browser');
+    setTimeout(bimStWire,0);   /* __acad3dV391 */
     el.schedwrap=root.querySelector('#a3d-schedwrap');
     el.schedtitle=root.querySelector('#a3d-schedtitle');
     if(el.browser)el.browser.addEventListener('click',function(ev){
@@ -529,6 +533,7 @@ import { size } from './canvas-size.js';
       if(f==='terrlandxml'){var tlo=objById(A3D.sel);if(tlo)bimLandXmlExport([tlo.id]);return;}
       if(f==='regrade'){bimRegrade(objById(A3D.sel));return;}   /* __acad3dV145 */
       if(f==='gradespots'){bimGradeSpots(objById(A3D.sel));return;}
+      if(f==='unique'){bimTwFree(bimFcIds());return;}   /* __acad3dV391 */
       if(f==='syncclones'){
         var so=objById(A3D.sel);
         if(so)syncLinkedClones(so.id);
@@ -601,6 +606,8 @@ import { size } from './canvas-size.js';
         pushUndo();
         o.name=String(inp.value||'').slice(0,60)||o.name;
         refreshTree();paint();saveSoon();   /* __acad3dV101: labels and tags read the name */
+      }else if(f==='storey'){
+        if(!bimFcMove(bimFcIds(),inp.value))refreshProps();   /* __acad3dV391 */
       }else if(f==='layer'){
         bimObjSetLayer(o.id,inp.value);   /* __acad3dV121 */
       }else if(f==='posy'){

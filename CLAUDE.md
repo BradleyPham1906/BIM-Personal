@@ -145,6 +145,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/gizmo/                transform gizmo and its handles; the simple set, the light under the pointer, side lengths (V376, simple-handles.js, pointer-answers.js, side-labels.js); what a drag catches, corners and midpoints (V378, drag-snaps.js), sides in line and equal gaps (V379, line-up.js, line-up-run.js), roofs and bases level (V380, heights.js, heights-run.js), the height handle over a roof (V381, roof-handle.js), the storeys bar beside it and the keys [ and ] (V388, storey-handle.js, storey-handle-run.js), a pushed side in line (V382, push-lines.js)
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
                                         costs, income and yield on cost (V375, deal.js, deal-card.js)
+                                        the storeys list and a storey's own plan (V391, storeys.js, storeys-run.js, storey-plan.js); a floor copied up or down, linked copies (editing/floor-copy.js)
     src/js/engine/civil/                the Civil mode: CivilCraft's browser edition in a frame, LandXML both ways (V337)
     src/js/engine/cad/                  the CAD mode: CadCraft's browser edition in a frame, DXF both ways (V338)
     src/js/engine/parts/                the Parts mode: PartCraft's browser edition in a frame, STL both ways (V339)

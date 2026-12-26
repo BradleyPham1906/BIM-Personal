@@ -74,6 +74,7 @@ import { bimWalkPropsHtml } from '../walk/walk-mode.js';
 import { bimNoteDef } from '../annotation/annotation-overlay.js';
 import { bimPrimBase, bimPrmLabel } from '../editing/faces-push-pull.js';
 import { bimEstimateSketchDOF, bimSketchConstraintDesc } from '../drawing/sketch-constraints.js';
+import { bimTwPropsHtml } from '../editing/floor-copy.js';
 import { bimLinkedClonesOf } from '../editing/precision-editing.js';
 import { bimGraphRelationsOf } from '../bim/dependency-graph.js';
 import { bimFollowsText } from '../bim/source-contract.js';
@@ -81,11 +82,13 @@ import { bimHasBulge } from '../drawing/arc-storage.js';
 import { bimHatchArea, bimIsHatch } from '../drawing/hatch.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
 import { saveSoon } from '../core/objects-save.js';
-import { bimLevelName, bimWallLength } from '../views/schedules.js';
+import { bimLevelById, bimLevelName, bimWallLength } from '../views/schedules.js';
 import { bimUsageTarget } from '../bim/usages-live-areas.js';
 import { bimEntPropsHtml } from '../assets/scale-assets.js';
 import { bimMatQty } from '../assets/material-cards.js';
-import { A3D_VIEW } from '../views/saved-views.js';
+import { A3D_VIEW, bimObjectLevelId } from '../views/saved-views.js';
+import { bimSpLevel } from '../bim/storey-plan.js';
+import { bimStSoon } from '../bim/storeys-run.js';
 import { bimBoardShow } from '../sheets/boards.js';
 import { bimBdeOwnsProps } from '../sheets/board-design-edit.js';
 import { bimBdePropsHtml, bimBdePropsWire } from '../sheets/board-design-props.js';
@@ -364,6 +367,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     bimSyncStatusHint();
     bimAnalyzeRefresh();   /* __acad3dV141; __acad3dV162: the site analysis with it */
     bimAwTitleSync();   /* __acad3dV171b */
+    bimStSoon();   /* __acad3dV391 */
     if(!el.propsbody)return;
     if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
     if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimBdePropsHtml());bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
@@ -388,11 +392,11 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
        '</div>';   /* __acad3dV335: Edit Type is BimCraft's, in the BIM mode */
 
     // ---- Constraints ----
-    var lvlName=bimLevelName((o.bim&&o.bim.levelId)||o.levelId)||'-';
+    var lvlName=bimLevelName((o.bim&&o.bim.levelId)||o.levelId||bimSpLevel(o))||'-';   /* __acad3dV391: a sketch's, by its height */
     var cons='';
     /* __acad3dV335: the building's types are BimCraft's (the BIM mode); an older project's element shows its type's name */
     if(o.bim&&TYPE_CATS[o.bim.type]&&bimTypeNameOf(o))cons+=bimPropText('Type',bimTypeNameOf(o));
-    cons+=bimPropText('Level',lvlName);
+    cons+=bimObjectLevelId(o)&&bimLevelById(bimObjectLevelId(o))?bimPropRow('Level','<select data-propf="storey">'+A3D.levels.slice().sort(function(a,b){return b.elev-a.elev;}).map(function(l){return '<option value="'+bimEsc(l.id)+'"'+(l.id===bimObjectLevelId(o)?' selected':'')+'>'+bimEsc(l.name)+'</option>';}).join('')+'</select>'):bimPropText('Level',lvlName);   /* __acad3dV391 */
     /* __acad3dV77: Revit's own name for this field, and Revit's own home for Location Line --
        it constrains where the wall sits relative to its centreline, which is a constraint, not
        a dimension. Dimensions is left holding dimensions. */
@@ -688,6 +692,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       var srcObj=objById(o.linkSourceId);
       idd+=bimPropText('Linked From',srcObj?srcObj.name:'(source deleted)');
     }
+    idd+=bimTwPropsHtml(o);   /* __acad3dV391 */
     var myClones=bimLinkedClonesOf(o.id);
     if(myClones.length){
       idd+=bimPropRow('Linked Clones','<span class="a3d-pstatic">'+myClones.length+'</span> <button data-propf="syncclones">Sync Clones</button>');

@@ -273,17 +273,17 @@ Added 2026-12-26, after the owner asked for the interface as well as the feature
 | Part of the screen | Snaptrude | Ours |
 |---|---|---|
 | The top | Four tabs: Program, Design, BIM, Present. A menu of proposals beside them | Five steps and the option menu |
-| The left | A tree that stays: building, storeys, site plans, 3D, sections, elevations | Hidden on our clean screen until V389; it now stays. **No list of storeys yet** |
+| The left | A tree that stays: building, storeys, site plans, 3D, sections, elevations | Hidden on our clean screen until V389; it now stays. The list of storeys: **Built: V391** |
 | The right | Tabs: comments, properties, areas, sustainability, adjacency, take-off | Properties on selection. **No areas panel that stays** |
 | The foot | One search box for tools and actions | Find a tool, in the bar. The row of sheet tabs went out in V389 |
-| Storeys | A copy to the floor above or below with Ctrl and an arrow; the floor below shows faintly under a plan, the one above as a dashed line | Storeys are added on the mass (V388). **No copy of a floor from a key, no faint floor below** |
+| Storeys | A copy to the floor above or below with Ctrl and an arrow; the floor below shows faintly under a plan, the one above as a dashed line | Storeys are added on the mass (V388). The copies, linked, and the faint floors: **Built: V391** |
 | Rooms | The program sheet and the model change each other; each room type has a target and what is achieved | Rooms and a schedule. **No targets, not both ways** |
 | Areas | A ring chart, orange when under and red when over the target, with a tolerance of 5%, and the floor area ratio | The numbers bar |
 | Right click | Select the same type, label or tag; the last three commands; isolate, hide, lock | V376's menu. **No select the same, no last commands** |
 | Present | Views dragged from a list onto a sheet; scale, crop, arrows, text, notes, shapes; one button to update every view | V390 draws on the sheet and follows the model by itself. **No dragging from a list** |
 | Comments | Pinned to the model, answered in place | Field reports; live comments wait for a server |
 
-What is left of this, in the order proposed to the owner: the storeys list with copy a floor and the faint floor below; the room table and areas panel;
+What is left of this, in the order proposed to the owner: the room table and areas panel;
 side handles, a typed length then angle, and the extra right-click choices; views dragged onto sheets.
 
 ## 5. The ways forward, compared

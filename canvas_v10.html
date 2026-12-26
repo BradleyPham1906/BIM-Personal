@@ -3224,6 +3224,49 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
   #a3d-rupop.a3d-rksheet .a3d-rukeys{padding:0 10px 12px}
   #a3d-rupop.a3d-rksheet .a3d-rkrow.a3d-rktool{grid-template-columns:minmax(0,1fr) auto auto}
 }
+/* ---- V391: the storeys list (js/engine/bim/storeys-run.js), at the top of the left panel ---- */
+#a3d-storeys{flex:0 0 auto;border-bottom:1px solid rgba(128,140,155,.25);font-size:12.5px}
+#a3d-storeys:empty{display:none}
+body #a3d-leftpanel #a3d-storeys .a3d-st-hd{gap:8px;padding:7px 8px 7px 12px;flex-wrap:nowrap}
+body #a3d-leftpanel #a3d-storeys .a3d-st-hd .a3d-palbtns{flex:0 0 auto;margin-left:auto;flex-wrap:nowrap}
+.a3d-st-hd select{flex:1 1 0;min-width:0;height:26px;border:1px solid #3a4048;border-radius:5px;background:#1f2327;color:#dfe4ea;font:inherit;font-weight:400}
+.a3d-st-hd .a3d-palbtn{width:30px;height:26px;padding:0;font-size:16px;line-height:1}
+.a3d-st-hd .a3d-palbtn:disabled{opacity:.4;cursor:default}
+.a3d-st-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(128,140,155,.25)}
+.a3d-st-form label{display:flex;flex-direction:column;gap:3px;color:#a4abb3}
+.a3d-st-form input,.a3d-st-form select{width:100%;box-sizing:border-box;height:28px;border:1px solid #3a4048;border-radius:5px;background:#1f2327;color:#e6e8eb;padding:0 6px;font:inherit}
+.a3d-st-form span{align-self:end;text-align:right}
+.a3d-st-form .pri{background:#2563c9;border-color:#2563c9;color:#fff}
+.a3d-st-rows{max-height:264px;overflow-y:auto;padding:4px 0;scrollbar-width:thin}
+.a3d-st-row{display:flex;align-items:center;gap:2px;min-height:32px;padding:0 6px 0 4px}
+.a3d-st-row:hover{background:rgba(128,150,175,.14)}
+.a3d-st-row.on{background:rgba(37,99,201,.28)}
+.a3d-st-go{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:6px;height:32px;padding:0 4px 0 6px;overflow:hidden;border:0;border-radius:5px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;line-height:32px}
+.a3d-st-go b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:#e6e8eb}
+.a3d-st-go small{flex:0 9 auto;min-width:0;overflow:hidden;white-space:nowrap;font-size:11px;color:#a4abb3}
+input.a3d-st-h,.a3d-st-name{box-sizing:border-box;height:24px;border:1px solid transparent;border-radius:4px;background:transparent;color:#dfe4ea;font:inherit}
+input.a3d-st-h{flex:0 0 68px;width:68px;text-align:right;padding:0 3px;font-size:11.5px}
+span.a3d-st-h{flex:0 0 auto;color:#a4abb3;font-size:11.5px;white-space:nowrap}
+.a3d-st-name{flex:1 1 0;min-width:0;padding:0 6px;border-color:#4ea1ff;background:#1f2327}
+.a3d-st-row:hover input.a3d-st-h,input.a3d-st-h:focus{border-color:#4a525c;background:#1f2327}
+.a3d-st-i{flex:0 0 22px;width:22px;height:26px;padding:0;border:0;border-radius:5px;background:none;color:#7d8590;font-size:15px;line-height:1;cursor:pointer}
+.a3d-st-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:middle}
+.a3d-st-i:hover{background:rgba(128,150,175,.25);color:#e6e8eb}
+.a3d-st-i.lit{color:#6fb2ff}
+.a3d-st-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;color:#c3cad2}
+.a3d-st-ft label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#a3d-storeys :focus-visible{outline:2px solid #4ea1ff;outline-offset:-1px}
+body.light-theme .a3d-st-go b,body.light-theme input.a3d-st-h,body.light-theme .a3d-st-name,body.light-theme .a3d-st-ft{color:#1b1f24}
+body.light-theme .a3d-st-go small,body.light-theme span.a3d-st-h,body.light-theme .a3d-st-form label,body.light-theme .a3d-st-i{color:#565d66}
+body.light-theme .a3d-st-hd select,body.light-theme .a3d-st-form input,body.light-theme .a3d-st-form select,body.light-theme .a3d-st-name,body.light-theme .a3d-st-row:hover input.a3d-st-h,body.light-theme input.a3d-st-h:focus{background:#fff;border-color:#c6ccd3;color:#1b1f24}
+body.light-theme .a3d-st-i.lit{color:#1f5fc4}
+@media (pointer:coarse){
+  .a3d-st-row,.a3d-st-go{min-height:44px;height:44px;line-height:44px}
+  .a3d-st-i{flex-basis:38px;width:38px;height:40px}
+  .a3d-st-hd .a3d-palbtn{width:40px;height:36px}
+  input.a3d-st-h,.a3d-st-name{height:36px;font-size:16px}
+  input.a3d-st-h{flex-basis:88px;width:88px;border-color:#4a525c}
+}
 </style>
 </head>
 <body>
@@ -8038,6 +8081,7 @@ function bimInv6(A) {
         if(ppm>1e-6){
           var tolW=A3D_SNAP.pxThreshold/ppm,cur=[gRaw[0],gRaw[2]];
           var mp=bimOsnapModelPrims(sk.y,sk.skip||null,sk);
+          bimSpSnaps(sk.y).forEach(function(l){mp.prims=mp.prims.concat(bimOsnapPolyPrims(l.pts,null,l.shut,[0,0]));});   /* __acad3dV391 */
           var oc=bimOsnapCandidates(mp.prims,cur,tolW,sk.pts.length?sk.pts[sk.pts.length-1]:null,A3D_OSNAP,mp.nodes);
           if(best)oc.push({p:best,kind:'end',d:bestD/ppm});
           var win=bimOsnapPick(oc);
@@ -38497,6 +38541,7 @@ var BIM_ZD_SAY={
     bimSyncStatusHint();
     bimAnalyzeRefresh();   /* __acad3dV141; __acad3dV162: the site analysis with it */
     bimAwTitleSync();   /* __acad3dV171b */
+    bimStSoon();   /* __acad3dV391 */
     if(!el.propsbody)return;
     if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
     if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimBdePropsHtml());bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
@@ -38521,11 +38566,11 @@ var BIM_ZD_SAY={
        '</div>';   /* __acad3dV335: Edit Type is BimCraft's, in the BIM mode */
 
     // ---- Constraints ----
-    var lvlName=bimLevelName((o.bim&&o.bim.levelId)||o.levelId)||'-';
+    var lvlName=bimLevelName((o.bim&&o.bim.levelId)||o.levelId||bimSpLevel(o))||'-';   /* __acad3dV391: a sketch's, by its height */
     var cons='';
     /* __acad3dV335: the building's types are BimCraft's (the BIM mode); an older project's element shows its type's name */
     if(o.bim&&TYPE_CATS[o.bim.type]&&bimTypeNameOf(o))cons+=bimPropText('Type',bimTypeNameOf(o));
-    cons+=bimPropText('Level',lvlName);
+    cons+=bimObjectLevelId(o)&&bimLevelById(bimObjectLevelId(o))?bimPropRow('Level','<select data-propf="storey">'+A3D.levels.slice().sort(function(a,b){return b.elev-a.elev;}).map(function(l){return '<option value="'+bimEsc(l.id)+'"'+(l.id===bimObjectLevelId(o)?' selected':'')+'>'+bimEsc(l.name)+'</option>';}).join('')+'</select>'):bimPropText('Level',lvlName);   /* __acad3dV391 */
     /* __acad3dV77: Revit's own name for this field, and Revit's own home for Location Line --
        it constrains where the wall sits relative to its centreline, which is a constraint, not
        a dimension. Dimensions is left holding dimensions. */
@@ -38821,6 +38866,7 @@ var BIM_ZD_SAY={
       var srcObj=objById(o.linkSourceId);
       idd+=bimPropText('Linked From',srcObj?srcObj.name:'(source deleted)');
     }
+    idd+=bimTwPropsHtml(o);   /* __acad3dV391 */
     var myClones=bimLinkedClonesOf(o.id);
     if(myClones.length){
       idd+=bimPropRow('Linked Clones','<span class="a3d-pstatic">'+myClones.length+'</span> <button data-propf="syncclones">Sync Clones</button>');
@@ -63687,6 +63733,7 @@ function bimStuTick(){
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     if(pic&&pic.lot)drawProperties(ctx,V,W,H);   /* __acad3dV367: under the model */
+    if(!capMode)bimSpDraw(ctx,V,W,H);   /* __acad3dV391: the storeys under a storey's plan */
     if(!bare)drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
     var presentRooms=bimPresentGraphics();   /* __acad3dV122 */
     if(presentRooms&&!bare)drawRooms(ctx,V,W,H);
@@ -66995,6 +67042,7 @@ window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'si
       {keys:[A3D_MODKEY,'Z'],k:'z',mod:true,label:'Undo',cmd:'UNDO'},
       {keys:[A3D_MODKEY,'Y'],k:'y',mod:true,label:'Redo',cmd:'REDO'},
       {keys:[A3D_MODKEY,'D'],k:'d',mod:true,label:'Duplicate the selection',cmd:'COPY'},
+      {keys:[A3D_MODKEY,'Up'],k:null,label:'Copy the selection to the storey above, linked; Down, below; with Alt, not linked'},   /* __acad3dV391 */
       {keys:['Delete'],k:null,label:'Delete the selection',cmd:'ERASE'},
       {keys:['[',']'],k:null,alt:true,label:'One storey less or more on the selected masses'}   /* __acad3dV388 */
     ]},
@@ -71490,7 +71538,7 @@ window.__a3dSpaceEvenly=function(){var ok=bimSpaceEvenly();return {ok:ok,bars:A3
 window.__acad3dV383='setgap';
 window.__a3dSetGap=function(t){return bimSeSet(t);};
 /* object-menu.js -- V376 B5 (docs/work-orders/v376/SPEC.md): the rows of the menu a right click opens, and why one is off. Pure.
-   F: {n selected, locked how many of them are, mass, straight, storeys, most, face, full, kind} for a selection;
+   F: {n selected, locked how many of them are, mass, straight, storeys, most, face, full, kind} for a selection (V391: up, can it go to another storey; twins, is it a linked copy);
    {lot, hidden, undo, any} for the ground. A row: {k, t, off (the reason, or ''), sep (a line above it)}. */
 function bimOmRows(F){
   var R=[],all=F.locked>=F.n,one=F.n===1,pin=all?'It is locked':'';
@@ -71504,6 +71552,9 @@ function bimOmRows(F){
     return R;
   }
   add('copy','Copy','');
+  if(F.up)add('up','Copy to the storey above','');   /* V391 */
+  if(F.up)add('down','Copy to the storey below','');
+  if(F.twins)add('unique','Make unique','');
   add('turn','Turn 90 degrees',pin);
   if(!one)add('even','Space evenly',F.n<3?'Select three or more':'');   /* V380 */
   if(!one)add('gap','Set the gap...','');   /* V383 */
@@ -71553,6 +71604,7 @@ function bimOmFacts(ground){
   }
   F.locked=ids.filter(function(id){return bimIsLocked(objById(id));}).length;
   F.mass=!!M;F.straight=!!(M&&M.straight);F.storeys=M?M.n:0;F.most=BIM_MN_MAX;
+  F.up=ids.some(function(id){return bimFcCan(objById(id));});F.twins=ids.some(function(id){return bimTwOthers(objById(id)).length>0;});   /* V391 */
   F.face=!!(o&&bimFaceObjKind(o));F.full=!bimPtSimple();
   return F;
 }
@@ -71664,6 +71716,8 @@ function bimOmRun(k){
   if(k==='undo'){doUndo();return;}
   if(!ids.length)return;
   if(k==='copy')duplicateSelection();
+  else if(k==='up'||k==='down')bimFcCopy(ids,k==='up'?1:-1,true);
+  else if(k==='unique')bimTwFree(ids);
   else if(k==='turn'){c=bimGizmoOrigin(ids);if(c)bimRotateSelection(ids,[c[0],c[2]],Math.PI/2);}
   else if(k==='even')bimSpaceEvenly();
   else if(k==='gap')bimSeAsk(A3D_OM.at&&A3D_OM.at[0],A3D_OM.at&&A3D_OM.at[1]);
@@ -72463,6 +72517,240 @@ function bimOmRun(k){
     refreshTree();refreshHud();paint();saveSoon();
     a3dToast('Duplicated '+newIds.length+' object(s)'+bimRelinkNote(cut));
   }
+/* floor-copy.js -- V391: what is chosen copied to the storey above or below, and linked copies kept the same. A linked copy carries
+   twin {g: its group, id: its own id, s: what it was when last made the same}. When one of a group changes, the others take the change: the shape, the
+   place in plan, the openings, the use. The storey, the height a storey gives its walls, a room's number and the lock stay each one's own. */
+var A3D_TW={busy:false,said:0};
+var BIM_TW_OWN={id:1,name:1,twin:1,levelId:1,number:1,locked:1,made:1,region:1,sourceId:1,sourceType:1,roomId:1,on:1,linkSourceId:1,linkOffset:1};
+var BIM_TW_BIM={levelId:1,hostWallId:1,hostId:1,sourceId:1,sourceType:1};
+function bimTwCopy(x){return x===undefined?undefined:JSON.parse(JSON.stringify(x));}
+function bimTwId(){return 'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++);}
+/* a wall or a column that is worked out from its line and its size */
+function bimTwKind(o){var b=o.bim;return b&&b.type==='wall'&&b.centerline&&b.centerline.length?'wall':b&&b.type==='column'&&b.center&&b.width>0?'column':'';}
+/* the height it is read from: its storey's floor, or its own base */
+function bimTwBase(o){var l=bimLevelById(bimSpLevel(o)),b;if(l)return l.elev;b=objBBox(o);return b?b.mn[1]:o.y||0;}
+/* its openings */
+function bimTwHoles(o){return o.bim&&o.bim.type==='wall'?A3D.objs.filter(function(x){return x.t==='opening'&&x.bim&&x.bim.hostWallId===o.id;}):[];}
+function bimTwRound(k,v){return typeof v==='number'?Math.round(v*1000)/1000+0:v;}
+/* what must be the same in every copy, as text */
+function bimTwShape(o){
+  var c={},k,b,l=bimLevelById(bimSpLevel(o)),y=bimTwBase(o),q=o.pos||[0,0,0],kind=bimTwKind(o);
+  for(k in o)if(!BIM_TW_OWN[k]&&k!=='mesh'&&k!=='bim'&&k!=='pos'&&k!=='y'&&k.charAt(0)!=='_')c[k]=o[k];
+  if(o.t==='room'&&!/_\d+$/.test(o.name||''))c.called=o.name;
+  c.at=[q[0],q[2]];
+  if(typeof o.y==='number')c.up=o.y+q[1]-y;
+  if(o.bim){
+    b={};for(k in o.bim)if(!BIM_TW_BIM[k])b[k]=o.bim[k];
+    if(typeof b.baseY==='number')b.baseY+=q[1]-y;
+    if(kind){
+      if(l&&Math.abs(b.height-l.height)<0.01)b.height='storey';
+      delete b.innerLoop;delete b.outerLoop;
+      c.holes=bimTwHoles(o).map(function(x){return JSON.stringify([x.bim.type,x.bim.center,x.bim.width,x.bim.height,x.bim.sillHeight],bimTwRound);}).sort();
+    }
+    c.bim=b;
+  }
+  if(o.mesh&&!kind)c.mesh={v:o.mesh.v.map(function(p){return [p[0],p[1]+q[1]-y,p[2]];}),f:o.mesh.f};
+  return JSON.stringify(c,function(k,v){return k.charAt(0)==='_'?undefined:bimTwRound(k,v);});
+}
+function bimTwHash(t){var h=5381,g=52711,i;for(i=0;i<t.length;i++){h=((h*33)^t.charCodeAt(i))>>>0;g=((g*31)^t.charCodeAt(i))>>>0;}return h.toString(36)+g.toString(36);}
+function bimTwSeal(o){o.twin.s=bimTwHash(bimTwShape(o));}
+/* the groups with more than one in them: {g: [objects]}. An ordinary copy of a linked one is no part of its group */
+function bimTwGroups(){
+  var G={},k;
+  A3D.objs.forEach(function(o){
+    if(!o.twin)return;
+    if(o.twin.id!==o.id){delete o.twin;return;}
+    if(o.t!=='opening')(G[o.twin.g]=G[o.twin.g]||[]).push(o);
+  });
+  for(k in G)if(G[k].length<2)delete G[k];
+  return G;
+}
+function bimTwOthers(o){return o&&o.twin&&o.twin.id===o.id?(bimTwGroups()[o.twin.g]||[]).filter(function(x){return x!==o;}):[];}
+/* a wall or a column worked out again for the height it is at; its openings are cut after */
+function bimTwBuild(o){
+  var b=o.bim,r=bimTwKind(o)==='wall'?bimBuildWallGeometry(b.centerline,b.baseY,b.height,b.thickness,b.align,b.closed,b.bulges):
+    bimBuildColumnGeometry(b.center,b.baseY,b.width,b.depth,b.height,b.rotation||0,b.section||null);
+  if(r.error)return false;
+  o.mesh=r.mesh;
+  if(r.bim)o.bim=bimCarryBim(b,r.bim);
+  return true;
+}
+/* the wall m gets the openings of the wall l */
+function bimTwCut(l,m){
+  var L=bimTwHoles(l),M=bimTwHoles(m),keep={};
+  L.forEach(function(x){
+    var y,c;
+    if(!x.twin||x.twin.id!==x.id)x.twin={g:bimTwId(),id:x.id,s:''};
+    y=M.filter(function(z){return z.twin&&z.twin.g===x.twin.g;})[0];
+    if(!y){y={id:bimTwId(),t:'opening',name:bimFcName(x),layer:m.layer};y.twin={g:x.twin.g,id:y.id,s:''};A3D.objs.push(y);}
+    c=bimTwCopy(x.bim);c.hostWallId=m.id;y.bim=c;keep[y.id]=1;
+  });
+  A3D.objs=A3D.objs.filter(function(x){return M.indexOf(x)<0||keep[x.id];});
+}
+/* m becomes what l is, on its own storey */
+function bimTwTake(l,m){
+  var was={},k,lb=bimTwBase(l),mb=bimTwBase(m),ll=bimLevelById(bimSpLevel(l)),ml=bimLevelById(bimSpLevel(m)),kind=bimTwKind(l),up=ll?[]:bimMnStack(m,false),h0,b;
+  h0=objBBox(m);h0=h0?h0.mx[1]-h0.mn[1]:0;
+  for(k in m)if(BIM_TW_OWN[k])was[k]=m[k];
+  b=m.bim||{};
+  for(k in m)delete m[k];
+  for(k in l)if(!BIM_TW_OWN[k]&&k.charAt(0)!=='_')m[k]=bimTwCopy(l[k]);
+  for(k in was)m[k]=was[k];
+  if(l.t==='room'&&!/_\d+$/.test(l.name||''))m.name=l.name;
+  if(m.bim)for(k in BIM_TW_BIM){if(b[k]!==undefined)m.bim[k]=b[k];else delete m.bim[k];}
+  if(m.mesh||typeof m.y==='number')bimShiftObjectY(m,mb-lb);
+  else if(m.pos)m.pos[1]+=mb-lb;
+  if(kind){
+    if(ll&&ml&&Math.abs(l.bim.height-ll.height)<0.01)m.bim.height=ml.height;
+    bimTwBuild(m);bimTwCut(l,m);
+  }
+  delete A3D.meshes[m.id];
+  if(up.length){b=objBBox(m);h0=b.mx[1]-b.mn[1]-h0;if(Math.abs(h0)>1e-6)up.forEach(function(x){x.pos=[x.pos[0],x.pos[1]+h0,x.pos[2]];});}
+  if(kind==='wall')bimPropagateFrom([m.id],'rebuild');
+}
+/* after any change (saveSoon): the group of each one that changed is made the same. How many were changed */
+function bimTwSync(){
+  var T=A3D_TW,G,k,n=0,mine,held;
+  if(T.busy||!A3D.objs.some(function(o){return !!o.twin;}))return 0;
+  T.busy=true;held=undoSuspend;setUndoSuspend(true);
+  mine=A3D.selSet&&A3D.selSet.length?A3D.selSet:[A3D.sel];
+  try{
+    G=bimTwGroups();
+    for(k in G){
+      var ch=G[k].filter(function(o){return o.twin.s!==bimTwHash(bimTwShape(o));}),l=ch.filter(function(o){return mine.indexOf(o.id)>=0;})[0]||ch[0],s;
+      if(!l)continue;
+      s=bimTwShape(l);
+      G[k].slice().sort(function(a,b){return bimTwBase(a)-bimTwBase(b);}).forEach(function(o){
+        if(o===l||bimIsLocked(o)||bimTwShape(o)===s)return;
+        try{bimTwTake(l,o);n++;}catch(e){console.warn('[BIM] The linked copy '+o.name+' could not be changed with '+l.name,e);}
+      });
+      G[k].forEach(bimTwSeal);
+    }
+  }finally{setUndoSuspend(held);T.busy=false;}
+  if(n){
+    refreshTree();paint();
+    if(Date.now()-T.said>8000)a3dToast(n+(n===1?' linked copy':' linked copies')+' changed too. Make unique, in the right-click menu, to change one alone');
+    T.said=Date.now();
+  }
+  return n;
+}
+/* ---- copying ---- */
+/* a name of its own: the same word, the next number */
+function bimFcName(o){
+  var m=/^(.*?)([_ ])(\d+)$/.exec(o.name||''),n=0;
+  if(!m)return o.name;
+  A3D.objs.forEach(function(x){var q=/^(.*?)([_ ])(\d+)$/.exec(x.name||'');if(q&&q[1]===m[1]&&q[2]===m[2])n=Math.max(n,+q[3]);});
+  return m[1]+m[2]+(n+1);
+}
+function bimFcCan(o){return !!o&&!o.context&&!o.envelope&&o.t!=='opening'&&!(o.bim&&(o.bim.building||o.bim.imported))&&!!(bimSpLevel(o)||(o.t!=='room'&&meshOf(o)));}
+/* the objects ids copied dir (1 up, -1 down) a storey; a mass goes onto what stands over it. The ids of the copies, or null with the reason said */
+function bimFcCopy(ids,dir,linked){
+  var S=ids.map(objById).filter(bimFcCan),G=[],F=[],out=[],twice=0,made='',bad='',held,mark,open=bimSpOpen(),to=null,pick={};
+  if(!S.length){a3dToast(ids.length?'Nothing here can be copied to another storey':'Select something first');return null;}
+  S.forEach(function(o){pick[o.id]=1;});
+  A3D.objs.forEach(function(o){if(o.t==='roomtag'&&pick[o.roomId]&&!pick[o.id])S.push(o);});
+  pushUndo();mark=UNDO_STACK[UNDO_STACK.length-1];
+  held=undoSuspend;setUndoSuspend(true);
+  try{
+    S.forEach(function(o){
+      var id=bimSpLevel(o),l=bimLevelById(id),t,g;
+      if(!l){F.push(o);return;}
+      g=G.filter(function(x){return x.from===l;})[0];
+      if(!g){
+        t=bimStNext(A3D.levels,l.id,dir);
+        if(!t&&dir>0){t=bimStMake(bimStMore(A3D.levels,l.buildingId,1,l.height,false),l.buildingId)[0];made=t.name;}
+        if(!t){bad=l.name;return;}
+        g={from:l,to:t,L:[]};G.push(g);
+      }
+      if(o.twin&&bimTwOthers(o).some(function(x){return bimSpLevel(x)===g.to.id;})){twice++;return;}
+      g.L.push(o);
+    });
+    if(F.length){
+      var lo=Infinity,hi=-Infinity;
+      F.forEach(function(o){[o].concat(bimMnIs(o)?bimMnStack(o,dir<0):[]).forEach(function(x,i){var b=objBBox(x);if(dir>0){if(!i)lo=Math.min(lo,b.mn[1]);hi=Math.max(hi,b.mx[1]);}else{lo=Math.min(lo,b.mn[1]);if(!i)hi=Math.max(hi,b.mx[1]);}});});
+      G.push({from:null,to:null,dY:dir>0?hi-lo:lo-hi,L:F});
+    }
+    G.forEach(function(g){
+      var dY=g.to?g.to.elev-g.from.elev:g.dY,P=[];
+      g.L.forEach(function(o){
+        var c=bimTwCopy(o),k;
+        for(k in c)if(k.charAt(0)==='_')delete c[k];
+        c.id=bimTwId();c.name=o.t==='room'&&!/_\d+$/.test(o.name)?o.name:bimFcName(o);
+        delete c.made;delete c.twin;delete c.locked;delete c.linkOffset;
+        if(c.mesh||typeof c.y==='number')bimShiftObjectY(c,dY);else c.pos=[c.pos[0],c.pos[1]+dY,c.pos[2]];
+        if(g.to){if(c.bim&&c.bim.levelId!==undefined)c.bim.levelId=g.to.id;if(c.levelId!==undefined)c.levelId=g.to.id;}
+        if(c.t==='room')c.number=bimNextRoomNumber(c.levelId);
+        A3D.objs.push(c);P.push([o,c]);out.push(c.id);
+      });
+      bimRelinkCopies(P,0,0,dY);
+      P.forEach(function(p){
+        var o=p[0],c=p[1],kind=bimTwKind(o),l=g.from,tall=kind&&l&&Math.abs(o.bim.height-l.height)<0.01&&Math.abs(l.height-g.to.height)>1e-6;
+        if(tall){c.bim.height=g.to.height;bimTwBuild(c);}
+        if(o.bim&&o.bim.type==='wall')bimTwCut(o,c);
+        if(tall&&kind==='wall')bimPropagateFrom([c.id],'rebuild');
+        if(linked&&o.t!=='roomtag'){
+          if(!o.twin||o.twin.id!==o.id)o.twin={g:bimTwId(),id:o.id,s:''};
+          c.twin={g:o.twin.g,id:c.id,s:''};
+        }
+      });
+      P.forEach(function(p){if(p[1].twin){bimTwSeal(p[0]);bimTwSeal(p[1]);}});
+      if(P.length&&g.to)to=g.to;
+    });
+  }finally{setUndoSuspend(held);}
+  if(!out.length){
+    if(UNDO_STACK[UNDO_STACK.length-1]===mark)UNDO_STACK.pop();
+    a3dToast(bad?'There is no storey under '+bad+'. Add a basement in the storeys list first':'The storey '+(dir>0?'above':'below')+' has the linked '+(twice===1?'copy':'copies')+' already');
+    return null;
+  }
+  A3D.meshes={};
+  A3D.selSet=out.filter(function(id){var o=objById(id);return o&&o.t!=='roomtag';});A3D.sel=A3D.selSet[0]||null;A3D.sel2=null;
+  if(open&&to&&A3D_SP.only)bimStPlan(to.id);
+  refreshTree();refreshHud();paint();saveSoon();
+  a3dToast((A3D.selSet.length===1?'Copied':A3D.selSet.length+' copied')+(to?' to '+to.name+(made===to.name?', a new storey':''):dir>0?' on top':' underneath')+(linked?'. Linked: a change to one changes the other':''));
+  return out;
+}
+function bimFcIds(){return (A3D.selSet&&A3D.selSet.length?A3D.selSet.slice():A3D.sel?[A3D.sel]:[]).filter(objById);}
+/* Ctrl and an arrow up or down; with Alt, copies that are not linked */
+function bimFcKey(ev){
+  var d={ArrowUp:1,ArrowDown:-1}[ev.key];
+  if(!d||!(ev.ctrlKey||ev.metaKey)||ev.shiftKey||A3D.sk||A3D.face||!bimFcIds().length)return false;
+  bimFcCopy(bimFcIds(),d,!ev.altKey);
+  return true;
+}
+/* linked no more: these keep their shape and go their own way */
+function bimTwFree(ids){
+  var L=ids.map(objById).filter(function(o){return o&&bimTwOthers(o).length;});
+  if(!L.length){a3dToast('Not a linked copy');return 0;}
+  pushUndo();
+  L.forEach(function(o){delete o.twin;bimTwHoles(o).forEach(function(x){delete x.twin;});});
+  refreshProps();saveSoon();
+  a3dToast((L.length===1?L[0].name+' is':L.length+' objects are')+' unique now');
+  return L.length;
+}
+/* moved to another storey, where they stood on this one */
+function bimFcMove(ids,id){
+  var t=bimLevelById(id),L=ids.map(objById).filter(function(o){return o&&!bimIsLocked(o)&&bimObjectLevelId(o)&&bimObjectLevelId(o)!==id;}),D={};
+  if(!t||!L.length)return 0;
+  pushUndo();
+  L.forEach(function(o){
+    var d=t.elev-bimLevelById(bimObjectLevelId(o)).elev;
+    if(d)bimShiftObjectY(o,d);
+    if(o.bim&&o.bim.levelId)o.bim.levelId=id;
+    if(o.levelId)o.levelId=id;
+    if(d)(D['d'+d]=D['d'+d]||{d:d,ids:[]}).ids.push(o.id);
+  });
+  A3D.meshes={};
+  Object.keys(D).forEach(function(k){bimPropagateFrom(D[k].ids,'transform',[0,D[k].d,0]);});
+  L.forEach(function(o){if(o.twin)bimTwSeal(o);});
+  refreshTree();refreshProps();paint();saveSoon();
+  a3dToast((L.length===1?L[0].name:L.length+' objects')+' moved to '+t.name);
+  return L.length;
+}
+/* the rows in Properties */
+function bimTwPropsHtml(o){
+  var n=bimTwOthers(o).length;
+  return n?bimPropRow('Linked copies','<span class="a3d-pstatic">'+n+'</span> <button data-propf="unique">Make unique</button>'):'';
+}
   // ---- __acad3dV17: Precision editing for BIM objects (Mirror, Rotate, Polar Array, Wall Join).
   // Operates on A3D.objs directly. ----
   function bimMirrorPoint(pt,P1,P2){
@@ -79069,6 +79357,7 @@ function bimDcUseLast(){
   /* V330: from bim/region-regenerate.js (plan-building-handover.md) */
   var A3D_SAVE_DUE=0;   /* __acad3dV172h: when the waiting save is due (core/offline.js) */
   function saveSoon(){
+    try{bimTwSync();}catch(eTw){console.warn('[BIM] The linked copies could not be made the same',eTw);}   /* __acad3dV391 */
     hubEmit('model.changed',{});   /* __acad3dV328 */
     bimAdoptLayers();   /* __acad3dV121 */
     if(bimLayerDropUnselectable()){refreshTree();refreshProps();paint();}   /* __acad3dV121 */
@@ -85859,6 +86148,7 @@ function bimPdStOrder(codes){
         /* bimAimPreset would name this 'Top (Plan)'. The camera's word has been 'Plan' since V18
            and other code reads that string, so keep it. */
         A3D.view='Plan';
+        A3D_SP.on=!!opts.storey;   /* __acad3dV391: a storey's plan, that storey alone */
       }else if(kind==='3d'){
         if(A3D.section)bimExitSection();
         bimAimPreset(opts.home?'home':'iso',anim);   /* __acad3dV119: Home is the 3D view, framed afresh */
@@ -85997,7 +86287,7 @@ function bimPdStOrder(codes){
     return null;
   }
   /* __acad3dV376: on the screen: on the level shown, and not hidden from the menu. A study and a printed plan's extent ask bimOnLevel, for a building hidden from view still stands */
-  function bimObjectVisibleOnLevel(o){return !bimHidden(o)&&bimOnLevel(o);}
+  function bimObjectVisibleOnLevel(o){return !bimHidden(o)&&bimOnLevel(o)&&bimSpShows(o);}
   function bimOnLevel(o){
     if(!A3D.levelFilter)return true;
     var lv=bimObjectLevelId(o);
@@ -86034,6 +86324,410 @@ function bimPdStOrder(codes){
 
   /* setters: other files assign these through them (an ES module cannot assign to an import) */
   function setA3D_LAST_MODEL_VIEW(v){A3D_LAST_MODEL_VIEW=v;return v;}
+/* storeys.js -- V391 (docs/work-orders/v391/SPEC.md): the storeys of a building worked out, nothing drawn. L: levels {id, name, elev, height, buildingId};
+   b: the building's id. */
+var BIM_ST={most:200,low:0.5,high:100};
+/* a building's own storeys, lowest first */
+function bimStOf(L,b){return L.filter(function(l){return l.buildingId===b;}).sort(function(p,q){return p.elev-q.elev;});}
+function bimStHas(L,name){return L.some(function(l){return l.name===name;});}
+/* n more storeys of height h: over the top, or under the ground when down. New ones only, lowest first: [{name, elev, height}] */
+function bimStMore(L,b,n,h,down){
+  var S=bimStOf(L,b),out=[],y,k,i,nm=null;
+  y=!S.length?0:down?S[0].elev:S[S.length-1].elev+S[S.length-1].height;
+  if(down){
+    k=S.filter(function(l){return /^Basement \d+$/.test(l.name);}).length;
+    for(i=1;i<=n;i++)out.unshift({name:'Basement '+(k+i),elev:y-i*h,height:h});
+    return out;
+  }
+  S.forEach(function(l){var m=/^Level (\d+)$/.exec(l.name);if(m)nm=Math.max(nm===null?-1:nm,+m[1]);});
+  k=nm===null?S.filter(function(l){return l.elev>=0;}).length:nm+1;
+  for(i=0;i<n;i++){
+    while(bimStHas(S,'Level '+k))k++;
+    out.push({name:'Level '+k,elev:y+i*h,height:h});k++;
+  }
+  return out;
+}
+/* a storey set to height h: how far each storey of its building moves, {id: metres}. Those over it move; one wholly under the ground keeps its
+   ceiling, and it and those under it move */
+function bimStMoves(L,id,h){
+  var l=L.filter(function(x){return x.id===id;})[0],d,out={},under;
+  if(!l)return out;
+  d=h-l.height;
+  if(Math.abs(d)<1e-9)return out;
+  under=l.elev<-1e-6&&l.elev+l.height<=1e-6;
+  bimStOf(L,l.buildingId).forEach(function(x){
+    if(under?x.elev<=l.elev+1e-6:x.id!==id&&x.elev>l.elev+1e-6)out[x.id]=under?-d:d;
+  });
+  return out;
+}
+/* the storey over (1) or under (-1) this one; null at the end */
+function bimStNext(L,id,dir){
+  var l=L.filter(function(x){return x.id===id;})[0],S,i;
+  if(!l)return null;
+  S=bimStOf(L,l.buildingId);i=S.indexOf(l)+dir;
+  return S[i]||null;
+}
+/* the storey a height belongs to: the one it stands on, or null when none is within t */
+function bimStAt(L,b,y,t){
+  var best=null,d=t===undefined?0.05:t;
+  bimStOf(L,b).forEach(function(l){var e=Math.abs(l.elev-y);if(e<=d){d=e;best=l;}});
+  return best;
+}
+/* which storeys show faintly under the plan of id: {id: 'below' | 'above' | 'other'}. eyes {id: true or false} is what a person set; the one below shows
+   unless it was put out */
+function bimStFaint(L,id,eyes){
+  var dn=bimStNext(L,id,-1),up=bimStNext(L,id,1),out={},l=L.filter(function(x){return x.id===id;})[0];
+  if(!l)return out;
+  bimStOf(L,l.buildingId).forEach(function(x){
+    var on=eyes.hasOwnProperty(x.id)?eyes[x.id]:x===dn;
+    if(x.id!==id&&on)out[x.id]=x===dn?'below':x===up?'above':x.elev>l.elev?'over':'under';
+  });
+  return out;
+}
+/* storey-plan.js -- V391: a storey's plan opened from the storeys list. It shows that storey alone: a mass and a building made in BIM are drawn as they
+   are cut there, and the storeys whose eye is open lie under it as thin lines that a point can catch and that cannot be chosen. */
+var A3D_SP={on:false,only:true,eyes:{},kept:null};
+var BIM_SP={cut:1.2,most:400};
+/* the plan on the screen, when it is the one the list opened: {id, l, y0, y1, y (where solids are cut)}; null */
+function bimSpNow(){return A3D.sheetCapture||!bimCameraIsPlan()?null:bimSpOpen();}
+/* the same while the camera is still turning to it */
+function bimSpOpen(){
+  var l;
+  if(!A3D_SP.on||A3D.section||A3D_VIEW.kind!=='plan')return null;
+  l=bimLevelById(A3D_VIEW.id);
+  return l?{id:l.id,l:l,y0:l.elev,y1:l.elev+l.height,y:l.elev+Math.min(BIM_SP.cut,l.height/2)}:null;
+}
+/* the storey an object is on: what it says, else the storey its drawing lies on */
+function bimSpLevel(o){
+  var id=bimObjectLevelId(o),l,b;
+  if(id)return id;
+  if(o.context||(o.t!=='sketch'&&o.t!=='hatch'))return null;
+  b=bimLevelById(A3D.activeLevel);
+  l=bimStAt(A3D.levels,b?b.buildingId:A3D.activeBuilding,(o.y||0)+bimObjOffset(o)[1]);
+  return l?l.id:null;
+}
+/* is it one of the storey's own things */
+function bimSpShows(o){
+  var P=A3D_SP.on&&A3D_SP.only?bimSpNow():null,lv,L,i;
+  if(!P)return true;
+  lv=bimSpLevel(o);
+  if(lv)return lv===P.id;
+  if(o.bim&&o.bim.building){
+    L=bimBldLevels()||[];
+    for(i=0;i<L.length;i++)if(L[i].guid===o.bim.level)return L[i].elev>P.y0-0.3&&L[i].elev<P.y1-0.3;
+    return !L.length;
+  }
+  return !bimMnIs(o);
+}
+/* an object as thin lines: [{pts: [[x, z]], shut}] */
+function bimSpLines(o,y){
+  var q=bimObjOffset(o),b=o.bim;
+  function at(p){return [p[0]+q[0],p[1]+q[2]];}
+  if(o.t==='room')return [{pts:o.pts.map(at),shut:true}];
+  if(o.t==='sketch'&&o.pts&&o.pts.length>1)return [{pts:o.pts.map(at),shut:o.closed!==false}];
+  if(o.asset||o.t==='opening'||!meshOf(o))return [];
+  if(b&&b.type==='floor'&&b.profile)return [{pts:b.profile.map(at),shut:true}];
+  return bimMnLoops(o,y).map(function(l){return {pts:l,shut:true};});
+}
+/* what lies under the plan, kept until something changes: [{how: 'here' | 'below' | 'above' | 'over' | 'under', pts, shut}] */
+function bimSpFaint(){
+  var P=bimSpNow(),K=A3D_SP.kept,out,E,key,LB;
+  if(!P)return [];
+  key=[A3D_REV,A3D.objs.length,P.id,P.y,A3D_SP.only,JSON.stringify(A3D_SP.eyes)].join('|');
+  if(K&&K.key===key&&K.objs===A3D.objs)return K.L;
+  out=[];E=bimStFaint(A3D.levels,P.id,A3D_SP.eyes);LB=bimBldLevels()||[];
+  A3D.objs.forEach(function(o){
+    var lv,h,how='',y,bb,made;
+    if(o.context||out.length>BIM_SP.most*10||!bimLayerShown(o)||bimHidden(o))return;
+    try{
+      lv=bimSpLevel(o);
+      if(lv){how=E[lv];h=bimLevelById(lv);y=how&&h?h.elev+Math.min(BIM_SP.cut,h.height/2):0;}
+      else if(o.bim&&o.bim.building){
+        made=LB.filter(function(l){return l.guid===o.bim.level;})[0];if(!made)return;
+        h=bimStAt(A3D.levels,P.l.buildingId,made.elev,0.3);how=h?E[h.id]:'';y=made.elev+Math.min(BIM_SP.cut,made.h/2);
+        if(o.bim.type!=='wall'&&o.bim.type!=='column')return;
+      }else if(A3D_SP.only&&bimMnIs(o)){
+        bb=objBBox(o);if(P.y<bb.mn[1]||P.y>bb.mx[1])return;
+        how='here';y=P.y;
+      }
+      if(how)bimSpLines(o,y).forEach(function(l){if(l.pts.length>1)out.push({how:how,pts:l.pts,shut:l.shut});});
+    }catch(e){console.warn('[BIM] '+o.name+' could not be shown under the plan',e);}
+  });
+  A3D_SP.kept={key:key,objs:A3D.objs,L:out};
+  return out;
+}
+function bimSpLight(){var h=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(bimAwBgHex()||'');return !!h&&parseInt(h[1],16)+parseInt(h[2],16)+parseInt(h[3],16)>380;}
+var BIM_SP_INK={here:['#8fb3d9','#33608f'],below:['#a3abb4','#7b838c'],above:['#dfe4ea','#1b1f24'],over:['#7d8690','#8b939c'],under:['#8a7f6d','#a08d6b']};
+function bimSpDraw(ctx,V,W,H){
+  var L=bimSpFaint(),P=L.length?bimSpNow():null,k=bimSpLight()?1:0;
+  if(!P)return;
+  ctx.save();ctx.lineJoin='round';
+  L.forEach(function(l){
+    ctx.strokeStyle=BIM_SP_INK[l.how][k];ctx.lineWidth=l.how==='here'?1.8:1.2;ctx.globalAlpha=l.how==='here'?0.95:0.75;
+    ctx.setLineDash(l.how==='above'||l.how==='over'?[7,5]:[]);
+    ctx.beginPath();
+    l.pts.forEach(function(p,i){var s=toScreen([p[0],P.y0,p[1]],V,W,H);if(i)ctx.lineTo(s[0],s[1]);else ctx.moveTo(s[0],s[1]);});
+    if(l.shut)ctx.closePath();
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+/* the same lines for the object snaps, for a point at the storey's height; [] in any other view */
+function bimSpSnaps(y){
+  var L=bimSpFaint(),P=L.length?bimSpNow():null;
+  return P&&Math.abs(P.y0-y)<0.05?L:[];
+}
+/* storeys-run.js -- V391: the storeys list at the top of the left panel. The storeys of the project's building, of a mass, or of the building made in
+   BIM, highest first: a press opens a storey's plan, + and - add and take away, a height typed moves the storeys over it, the eye shows a storey under
+   the plan. Its arithmetic is bim/storeys.js; what a plan shows is bim/storey-plan.js; copying is editing/floor-copy.js. */
+var A3D_ST={pick:'',sel:null,form:null,t:0,n:3,name:''};
+var BIM_ST_EYE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S4.8 4.6 10 4.6 18.2 10 18.2 10 15.2 15.4 10 15.4 1.8 10 1.8 10Z"/><circle cx="10" cy="10" r="2.6"/></svg>';
+function bimStHeld(id){return A3D.objs.some(function(o){return bimSpLevel(o)===id;});}
+/* what has storeys here: [{k, t, kind: 'levels' | 'mass' | 'made', id}] */
+function bimStWhich(){
+  var out=[],made=bimDvHeld()?null:bimBldLevels();
+  if(made&&made.length)out.push({k:'made',t:'Building in BIM',kind:'made'});
+  bimMnList().slice(0,60).forEach(function(o){if(!(o.made&&made&&made.length))out.push({k:'m:'+o.id,t:o.name,kind:'mass',id:o.id});});
+  A3D.buildings.forEach(function(b){
+    var S=bimStOf(A3D.levels,b.id),w={k:'b:'+b.id,t:b.name,kind:'levels',id:b.id};
+    if(!S.length)return;
+    if(S.some(function(l){return bimStHeld(l.id);}))out.unshift(w);else out.push(w);   /* one with nothing on it comes last */
+  });
+  return out;
+}
+function bimStNow(L){
+  var T=A3D_ST,m;
+  if(A3D.sel!==T.sel){T.sel=A3D.sel;m='m:'+A3D.sel;if(L.some(function(w){return w.k===m;}))T.pick=m;}
+  m=L.filter(function(w){return w.k===T.pick;})[0];
+  return m||L[0]||null;
+}
+/* its storeys, highest first: {name, elev, h, area, lv: the level at that height, set: can its height be typed} */
+function bimStRows(w){
+  var out=[],o,M,i,at;
+  function lv(y,h){var l=bimStAt(A3D.levels,A3D.activeBuilding,y,Math.min(0.3,h/3));return l?l.id:null;}
+  if(!w)return out;
+  if(w.kind==='levels')bimStOf(A3D.levels,w.id).forEach(function(l){
+    var a=bimLevelAreas(l.id);
+    out.push({name:l.name,elev:l.elev,h:l.height,area:a.gross>0?a.gross:a.net>0?a.net:0,lv:l.id,set:true});
+  });
+  else if(w.kind==='made')bimBldLevels().forEach(function(l){out.push({name:l.name||'',elev:l.elev,h:l.h>0?l.h:3,area:l.gross||0,lv:lv(l.elev,l.h>0?l.h:3)});});
+  else{
+    o=objById(w.id);M=bimMnOf(o);
+    for(i=0;i<M.n;i++){at=M.y0+i*M.ftf;out.push({name:(bimStAt(A3D.levels,A3D.activeBuilding,at,Math.min(0.3,M.ftf/3))||{name:'Level '+i}).name,elev:at,h:Math.round(Math.min(M.ftf,M.y1-at)*1e6)/1e6,area:M.m.floors[i]?M.m.floors[i].gba||0:0,lv:lv(at,M.ftf)});}
+  }
+  return out.sort(function(a,b){return b.elev-a.elev;});
+}
+function bimStAreaText(a){return a>0?bimUnAreaOr(a,bimLvGroup(bimDispNum(a,0))+' m\u00b2'):'';}
+function bimStHtml(){
+  var L=bimStWhich(),w=bimStNow(L),R=bimStRows(w),P=bimSpOpen(),F=P?bimStFaint(A3D.levels,P.id,A3D_SP.eyes):{},T=A3D_ST,h,mass=w&&w.kind==='mass',fix=w&&w.kind==='made';
+  h='<div class="a3d-palhd a3d-st-hd"><span>Storeys</span>'+
+    (L.length>1?'<select id="a3d-st-which" aria-label="Which building">'+L.map(function(x){return '<option value="'+bimEsc(x.k)+'"'+(x===w?' selected':'')+'>'+bimEsc(x.t)+'</option>';}).join('')+'</select>':'')+
+    '<span class="a3d-palbtns"><button type="button" class="a3d-palbtn" data-st="less" title="'+(fix?'Changed in BIM':'Take away the top storey')+'" aria-label="Take away the top storey"'+(fix?' disabled':'')+'>\u2212</button>'+
+    '<button type="button" class="a3d-palbtn" data-st="more" title="'+(fix?'Changed in BIM':mass?'One storey more':'Add storeys')+'" aria-label="Add storeys"'+(fix?' disabled':'')+(T.form?' aria-expanded="true"':'')+'>+</button></span></div>';
+  if(T.form&&!mass&&!fix)h+='<div class="a3d-st-form"><label>How many <input type="number" id="a3d-st-n" min="1" max="60" step="1" value="1"></label><label>Height '+bimUnField('id="a3d-st-h"',T.n)+'</label>'+
+    '<label>Where <select id="a3d-st-w"><option value="up">On top</option><option value="down">Basement</option></select></label>'+
+    '<span><button type="button" class="a3d-palbtn" data-st="shut">Cancel</button> <button type="button" class="a3d-palbtn pri" data-st="add">Add</button></span></div>';
+  h+='<div class="a3d-st-rows">'+R.map(function(r,i){
+    var on=!!P&&r.lv===P.id,eye=r.lv&&F[r.lv];
+    return '<div class="a3d-st-row'+(on?' on':'')+'" data-sti="'+i+'">'+
+      (T.name&&T.name===r.lv?'<input type="text" class="a3d-st-name" id="a3d-st-nm" maxlength="40" value="'+bimEsc(r.name)+'" aria-label="Name of the storey">':
+        '<button type="button" class="a3d-st-go" data-st="go"'+(on?' aria-current="true"':'')+' title="Open its plan"><b>'+bimEsc(r.name||'Storey')+'</b><small>'+bimStAreaText(r.area)+'</small></button>')+
+      (r.set?bimUnField('class="a3d-st-h" data-sth="'+bimEsc(r.lv)+'" aria-label="Height of '+bimEsc(r.name)+'" title="Height, floor to floor"',r.h):
+        '<span class="a3d-st-h" title="'+(mass?'Every storey of a mass has the height its use gives':'Its height is changed in BIM')+'">'+bimUnLenOr(r.h,bimDispNum(r.h,2)+' m')+'</span>')+
+      (P&&r.lv&&!on?'<button type="button" class="a3d-st-i'+(eye?' lit':'')+'" data-st="eye" aria-pressed="'+!!eye+'" title="Show it under this plan" aria-label="Show '+bimEsc(r.name)+' under this plan">'+BIM_ST_EYE+'</button>':'')+
+      '<button type="button" class="a3d-st-i" data-st="menu" title="More" aria-label="More for '+bimEsc(r.name)+'">\u22ef</button></div>';
+  }).join('')+'</div>';
+  if(P)h+='<div class="a3d-st-ft"><label><input type="checkbox" id="a3d-st-only"'+(A3D_SP.only?' checked':'')+'> Only this storey</label><button type="button" class="a3d-palbtn" data-st="three">Back to 3D</button></div>';
+  return h;
+}
+function bimStDraw(){
+  var b=document.getElementById('a3d-storeys'),h,a,s;
+  if(!b||!A3D.on)return;
+  try{h=bimStHtml();}catch(e){console.warn('[BIM] The storeys could not be listed',e);return;}
+  if(b._h===h)return;
+  a=document.activeElement;
+  if(a&&b.contains(a)&&/^(INPUT|SELECT)$/.test(a.tagName)&&a.id!=='a3d-st-which'&&a.id!=='a3d-st-only'&&a.value!==a.defaultValue&&A3D_ST.form)return;   /* being typed in */
+  s=b.querySelector('.a3d-st-rows');s=s?s.scrollTop:0;
+  b._h=h;b.innerHTML=h;
+  if(b.querySelector('.a3d-st-rows'))b.querySelector('.a3d-st-rows').scrollTop=s;
+}
+/* asked for by every refresh of Properties and the browser: once for a run of them */
+function bimStSoon(){if(A3D_ST.t||typeof setTimeout!=='function')return;A3D_ST.t=setTimeout(function(){A3D_ST.t=0;bimStDraw();},40);}
+/* ---- changes ---- */
+/* levels put in a building: M from bimStMore. They are returned */
+function bimStMake(M,b){
+  return M.map(function(m){
+    var l={id:'lvl-'+Date.now().toString(36)+'-'+(A3D.seq++),name:m.name,elev:Math.round(m.elev*1e6)/1e6,height:m.height,buildingId:b};
+    A3D.levels.push(l);
+    return l;
+  });
+}
+function bimStAll(){A3D.meshes={};bimSyncActiveGlobal();refreshTree();refreshLevels();refreshHud();refreshProps();paint();saveSoon();bimStSoon();}
+function bimStAdd(b,n,h,down){
+  var M,S;
+  n=Math.round(Number(n));
+  if(!(n>=1&&n<=60)){a3dToast('From 1 to 60 storeys at a time');return false;}
+  if(!(h>=BIM_ST.low&&h<=BIM_ST.high)){a3dToast('A storey is from '+bimUnLenOr(BIM_ST.low,BIM_ST.low+' m')+' to '+bimUnLenOr(BIM_ST.high,BIM_ST.high+' m')+' high');return false;}
+  pushUndo();
+  M=bimStMake(bimStMore(A3D.levels,b,n,h,down),b);S=M.length;
+  A3D_ST.n=h;A3D_ST.form=null;
+  bimStAll();
+  a3dToast(S===1?M[0].name+' added':S+' storeys added, '+M[0].name+' to '+M[S-1].name);
+  return true;
+}
+/* a storey's height: its walls and columns that filled it fill it still, and the storeys over it move */
+function bimStHeight(id,h){
+  var l=bimLevelById(id),D,was,held,k;
+  if(!l||!(h>=BIM_ST.low&&h<=BIM_ST.high)){a3dToast('A storey is from '+bimUnLenOr(BIM_ST.low,BIM_ST.low+' m')+' to '+bimUnLenOr(BIM_ST.high,BIM_ST.high+' m')+' high');bimStForce();return false;}
+  if(Math.abs(l.height-h)<1e-6)return true;
+  D=bimStMoves(A3D.levels,id,h);was=l.height;
+  pushUndo();held=undoSuspend;setUndoSuspend(true);
+  try{
+    l.height=h;
+    bimObjectsOnLevel(id).forEach(function(o){
+      var b=o.bim;
+      if(!b||bimIsLocked(o)||!bimTwKind(o)||Math.abs(b.height-was)>0.01)return;
+      b.height=h;bimTwBuild(o);bimPropagateFrom([o.id],'rebuild');
+    });
+    for(k in D){bimLevelById(k).elev=Math.round((bimLevelById(k).elev+D[k])*1e6)/1e6;bimShiftLevelContents(k,D[k]);bimStSketches(k,D[k]);}
+    A3D.objs.forEach(function(o){if(o.twin&&o.twin.id===o.id&&o.t!=='opening')bimTwSeal(o);});
+  }finally{setUndoSuspend(held);}
+  bimStAll();
+  k=Object.keys(D).length;
+  a3dToast(l.name+' is '+bimUnLenOr(h,bimDispNum(h,2)+' m')+' high'+(k?'. '+k+(k===1?' storey':' storeys')+' moved with it':''));
+  return true;
+}
+/* what is drawn on a storey says no storey, only its height: it moves with it */
+function bimStSketches(id,d){
+  var l=bimLevelById(id),y=l.elev-d;
+  A3D.objs.forEach(function(o){
+    if(o.context||bimObjectLevelId(o)||(o.t!=='sketch'&&o.t!=='hatch')||Math.abs((o.y||0)+bimObjOffset(o)[1]-y)>0.05)return;
+    o.y=(o.y||0)+d;
+  });
+}
+function bimStDrop(id,all){
+  var l=bimLevelById(id),held,sel;
+  pushUndo();held=undoSuspend;setUndoSuspend(true);
+  try{
+    if(all){
+      sel=A3D.objs.filter(function(o){return bimSpLevel(o)===id;}).map(function(o){return o.id;});
+      A3D.objs.forEach(function(o){if(sel.indexOf(o.id)>=0)o.locked=false;});
+      A3D.selSet=sel;A3D.sel=sel[0]||null;
+      if(sel.length)delSelection();
+    }
+    removeLevel(id);
+  }finally{setUndoSuspend(held);}
+  A3D.sel=null;A3D.sel2=null;A3D.selSet=[];
+  bimStAll();
+  a3dToast(l.name+' taken away'+(all?' with what was on it':''));
+}
+function bimStLess(b,id){
+  var S=bimStOf(A3D.levels,b),l=id?bimLevelById(id):S[S.length-1],n;
+  if(S.length<2){a3dToast('One storey must stay');return Promise.resolve(false);}
+  n=A3D.objs.filter(function(o){return bimSpLevel(o)===l.id;}).length;
+  if(!n){bimStDrop(l.id,false);return Promise.resolve(true);}
+  return new Promise(function(res){
+    bimFileAsk('Take '+l.name+' away?','It has '+n+(n===1?' thing':' things')+' on it.',[{k:'all',label:'Delete them too',pri:true},{k:'keep',label:'Keep them on the nearest storey'},{k:'cancel',label:'Cancel'}],function(k){
+      if(k==='all'||k==='keep')bimStDrop(l.id,k==='all');
+      res(k==='all'||k==='keep');
+    });
+  });
+}
+/* ---- the plan ---- */
+/* the plan of a level, that storey alone */
+function bimStPlan(id){
+  if(!bimActivateView('plan',id,{storey:true}))return false;
+  bimStSoon();
+  return true;
+}
+/* a row pressed. A mass or a building made in BIM has no level to draw on until its plan is asked for: then its storeys are made levels */
+function bimStGo(w,R,r){
+  var U=R.slice().reverse(),S,held,b=A3D.activeBuilding,n=0;
+  if(!r.lv){
+    S=bimStOf(A3D.levels,b);
+    pushUndo();held=undoSuspend;setUndoSuspend(true);
+    try{
+      if(S.length===1&&!bimStHeld(S[0].id)&&Math.abs(S[0].elev-U[0].elev)<0.05)S[0].height=U[0].h;   /* the empty ground floor takes its height */
+      U.forEach(function(q){
+        if(bimStAt(A3D.levels,b,q.elev,Math.min(0.3,q.h/3)))return;
+        var nm=q.elev<-0.01?'Basement':'Level',k=nm==='Level'?0:1,has=function(l){return l.buildingId===b&&l.name===nm+' '+k;};
+        while(A3D.levels.some(has))k++;
+        bimStMake([{name:nm+' '+k,elev:q.elev,height:q.h}],b);n++;
+      });
+    }finally{setUndoSuspend(held);}
+    S=bimStAt(A3D.levels,b,r.elev,Math.min(0.3,r.h/3));
+    r.lv=S?S.id:null;
+    if(!r.lv)return false;
+  }
+  A3D.sel=null;A3D.sel2=null;A3D.selSet=[];A3D_ST.sel=null;
+  bimStPlan(r.lv);bimStAll();
+  if(n)a3dToast('What you draw now goes on this storey');
+  return true;
+}
+function bimStForce(){var b=document.getElementById('a3d-storeys');if(b)b._h='';bimStDraw();}
+function bimStMenu(w,R,r,x,y){
+  var M=[{k:'go',t:'Open its plan',off:''}],lv=r.lv,held=lv&&bimStHeld(lv);
+  if(w.kind==='levels')M.push({k:'name',t:'Rename',off:''},
+    {k:'up',t:'Copy it to the storey above, linked',off:held?'':'Nothing is on it',sep:true},{k:'down',t:'Copy it to the storey below, linked',off:!held?'Nothing is on it':bimStNext(A3D.levels,lv,-1)?'':'No storey below'},
+    {k:'one',t:'Copy it above, not linked',off:held?'':'Nothing is on it'},{k:'del',t:'Take it away',off:R.length<2?'One must stay':'',sep:true});
+  bimOmShow(r.name||'Storey',M.map(function(m){m.off=m.off||'';return m;}),x,y,function(k){
+    var ids;
+    if(k==='go')bimStGo(w,R,r);
+    else if(k==='name'){A3D_ST.name=lv;bimStForce();ids=document.getElementById('a3d-st-nm');if(ids){ids.focus();ids.select();}}
+    else if(k==='del')bimStLess(w.id,lv);
+    else{
+      ids=A3D.objs.filter(function(o){return bimSpLevel(o)===lv&&o.t!=='opening';}).map(function(o){return o.id;});
+      bimFcCopy(ids,k==='down'?-1:1,k!=='one');
+    }
+  });
+}
+function bimStPress(ev){
+  var t=ev.target.closest&&ev.target.closest('[data-st]'),k=t&&t.getAttribute('data-st'),w,R,r,q;
+  if(!t||t.disabled)return;
+  w=bimStNow(bimStWhich());R=bimStRows(w);q=t.closest('[data-sti]');r=q?R[+q.getAttribute('data-sti')]:null;
+  if(k==='go'&&r)bimStGo(w,R,r);
+  else if(k==='menu'&&r){q=t.getBoundingClientRect();bimStMenu(w,R,r,q.left,q.bottom+2);}
+  else if(k==='eye'&&r){q=bimSpOpen();A3D_SP.eyes[r.lv]=!(q&&bimStFaint(A3D.levels,q.id,A3D_SP.eyes)[r.lv]);paint();bimStDraw();}
+  else if(k==='three')bimActivateView('3d');
+  else if(k==='shut'){A3D_ST.form=null;bimStForce();}
+  else if(k==='add')bimStAdd(w.id,document.getElementById('a3d-st-n').value,bimUnGet(document.getElementById('a3d-st-h')),document.getElementById('a3d-st-w').value==='down');
+  else if(w&&w.kind==='mass'&&(k==='more'||k==='less')){
+    q=bimMnOf(objById(w.id)).n+(k==='more'?1:-1);
+    if(bimIsLocked(objById(w.id)))a3dToast(w.t+' is locked');
+    else if(q<1)a3dToast('It has one storey');else bimMnSet(w.id,q).then(bimStSoon);
+  }else if(w&&k==='more'){A3D_ST.form=A3D_ST.form?null:{};bimStForce();q=document.getElementById('a3d-st-n');if(q){q.focus();q.select();}}
+  else if(w&&k==='less')bimStLess(w.id);
+}
+function bimStChange(ev){
+  var t=ev.target,v,l;
+  if(t.id==='a3d-st-which'){A3D_ST.pick=t.value;A3D_ST.form=null;l=t.value.split(':');if(l[0]==='b'&&l[1]!==A3D.activeBuilding&&A3D.buildings.some(function(b){return b.id===t.value.slice(2);}))setActiveBuilding(t.value.slice(2));bimStForce();}
+  else if(t.id==='a3d-st-only'){A3D_SP.only=t.checked;paint();bimStDraw();}
+  else if(t.id==='a3d-st-nm'){
+    v=String(t.value).trim();l=bimLevelById(A3D_ST.name);A3D_ST.name='';
+    if(l&&v&&v!==l.name){pushUndo();l.name=v;bimStAll();}
+    bimStForce();
+  }else if(t.hasAttribute('data-sth')){v=bimUnGet(t);bimStHeight(t.getAttribute('data-sth'),v);bimStForce();}
+}
+function bimStKey(ev){
+  var t=ev.target;
+  if(ev.key==='Enter'&&/^a3d-st-[nhw]$/.test(t.id)){ev.preventDefault();ev.stopPropagation();var b=document.querySelector('#a3d-storeys [data-st="add"]');if(b)b.click();}
+  else if(ev.key==='Enter'&&t.tagName==='INPUT'&&t.type!=='checkbox'){ev.stopPropagation();t.blur();}
+  else if(ev.key==='Escape'&&t.tagName==='INPUT'){ev.stopPropagation();A3D_ST.form=null;A3D_ST.name='';t.value=t.defaultValue;t.blur();bimStForce();}
+}
+function bimStWire(){
+  var b=document.getElementById('a3d-storeys');
+  if(!b||b._w)return;
+  b._w=true;
+  b.addEventListener('click',bimStPress);b.addEventListener('change',bimStChange);b.addEventListener('keydown',bimStKey);
+  b.addEventListener('focusout',function(ev){if(ev.target.id==='a3d-st-nm'&&A3D_ST.name){A3D_ST.name='';bimStSoon();}});
+  b.addEventListener('contextmenu',function(ev){
+    var q=ev.target.closest&&ev.target.closest('[data-sti]'),w,R;
+    if(!q||/^INPUT$/.test(ev.target.tagName))return;
+    ev.preventDefault();w=bimStNow(bimStWhich());R=bimStRows(w);
+    bimStMenu(w,R,R[+q.getAttribute('data-sti')],ev.clientX,ev.clientY);
+  });
+  bimStDraw();
+}
 /* ================= __acad3dV275: the Explode view, the pure part =================
      docs/research/research-xr-interaction.md (E1, E2) and docs/work-orders/v275/SPEC.md. Storeys pulled apart upward for
      viewing, by one amount from 0 to 1: the storeys ranked by elevation in each building, each element's storey, the gap,
@@ -94981,6 +95675,7 @@ function bimLdrMark(s,u){
   }
   function refreshBrowser(){
     bimRenderLayoutTabs();   /* __acad3dV116 */
+    bimStSoon();   /* __acad3dV391 */
     if(!el.browser)return;
     var h='',i,O=A3D_BROWSER_OPEN;
     h+=bimViewsBrowserHtml();   /* __acad3dV349b: the workspaces and their views, first */
@@ -95660,6 +96355,7 @@ function bimLdrMark(s,u){
     if(!isFinite(v)||v<=0){a3dToast('Enter a positive length');return;}
     bimCommitTypedLength(v);
   }
+  var A3D_NUDGE={id:null,t:0,mark:null};
   function onKey(ev){
     if(!A3D.on)return;
     if(A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app (V334: Review retired) */
@@ -95826,10 +96522,13 @@ function bimLdrMark(s,u){
       }catch(eDel){console.warn('[BIM] Delete failed.',eDel);a3dToast('Could not delete the selection');}
       ev.preventDefault();ev.stopImmediatePropagation();return;
     }
+    if(bimFcKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV391 */
     if(bimSyKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV388 */
     var o=null,i;
     if(A3D.sel)for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===A3D.sel)o=A3D.objs[i];
     if(!o)return;
+    if(o.pos&&/^(Arrow(Left|Right|Up|Down)|Page(Up|Down))$/.test(ev.key)&&(A3D_NUDGE.id!==o.id||Date.now()-A3D_NUDGE.t>1000||A3D_NUDGE.mark!==UNDO_STACK[UNDO_STACK.length-1])){pushUndo();A3D_NUDGE.id=o.id;A3D_NUDGE.mark=UNDO_STACK[UNDO_STACK.length-1];}   /* __acad3dV391: a run of presses is one undo step; it was none */
+    A3D_NUDGE.t=Date.now();
     var nudged=bimNudgeObject(o,ev.key);
     if(nudged){ev.preventDefault();paint();saveSoon();}
   }
@@ -96009,6 +96708,9 @@ function bimLdrMark(s,u){
     'bim:offset':ric('<rect x="3" y="6" width="12" height="12"/><path d="M8 3h13v13" stroke-dasharray="3 2"/>'),
     'bim:align':ric('<path d="M3 3v18"/><rect x="7" y="5" width="9" height="4"/><rect x="7" y="14" width="13" height="4"/>'),
     'bim:setgap':ric('<path d="M3 5v14h5V5zM16 5v14h5V5z"/><path d="M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2"/>'),   /* __acad3dV383 */
+    'bim:copyup':ric('<rect x="4" y="14" width="16" height="6"/><path d="M12 11V3M8.5 6.5 12 3l3.5 3.5"/>'),   /* __acad3dV391 */
+    'bim:copydown':ric('<rect x="4" y="4" width="16" height="6"/><path d="M12 13v8M8.5 17.5 12 21l3.5-3.5"/>'),
+    'bim:unique':ric('<path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M12 5v3M12 16v3"/>'),
     'bim:distribute':ric('<path d="M3 4v16M21 4v16"/><rect x="6.5" y="8" width="3" height="8"/><rect x="14.5" y="8" width="3" height="8"/>'),   /* __acad3dV380 */
     'bim:layers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
     'bim:units':ric('<path d="M3 9h18M3 15h18"/><path d="M7 9V6M12 9V5M17 9V6"/>'),
@@ -96281,7 +96983,7 @@ function bimLdrMark(s,u){
         {act:'s:rect',label:'Rectangle'},
         {act:'s:circle',label:'Circle'}
       ],small:['bim:arc','bim:wall','bim:room','bim:floor','bim:column']},
-      {t:'Modify',small:['bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:setgap','bim:mirror','bim:rotate','bim:presspull','m:array','bim:polararray','m:dup','m:del']},
+      {t:'Modify',small:['bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:setgap','bim:copyup','bim:copydown','bim:unique','bim:mirror','bim:rotate','bim:presspull','m:array','bim:polararray','m:dup','m:del']},
       {t:'Constraints',small:['con:coincident','con:horizontal','con:vertical','con:parallel','con:perpendicular','con:equal','con:distance','con:angle','con:pointonline','con:midpoint','con:symmetric_pt','con:symmetric_line','con:tangent','con:pointonarc','con:radius','con:diameter']},
       {t:'Dimension',big:[
         {act:'bim:dim',label:'Dimension',menu:[['bim:dim','Aligned / Linear'],['bim:dimang','Angular'],['bim:dimrad','Radial'],['bim:dimdia','Diameter']]}
@@ -96314,7 +97016,7 @@ function bimLdrMark(s,u){
         {act:'m:dup',label:'Copy'},
         {act:'bim:mirror',label:'Mirror'},
         {act:'bim:rotate',label:'Rotate'}
-      ],small:['m:array','bim:polararray','bim:joinwalls','bim:mergewalls','m:del','m:desel','bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:setgap','bim:clonelinked','bim:syncclones']},
+      ],small:['m:array','bim:polararray','bim:joinwalls','bim:mergewalls','m:del','m:desel','bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:setgap','bim:copyup','bim:copydown','bim:unique','bim:clonelinked','bim:syncclones']},
       {t:'Geometry',small:['b:union','b:cut','b:isect']},
       {t:'Sketch',small:['s:rect','s:circle','s:poly','p:pad','p:pocket','bim:presspull']},
       {t:'Constraints',small:['con:coincident','con:horizontal','con:vertical','con:parallel','con:perpendicular','con:equal','con:distance','con:angle','con:pointonline','con:midpoint','con:symmetric_pt','con:symmetric_line','con:tangent','con:pointonarc','con:radius','con:diameter']}
@@ -96410,7 +97112,7 @@ function bimLdrMark(s,u){
       'bim:makebuilding':'Make Building','bim:field':'Field','bim:fieldreport':'Field report','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','v:lengths':'Side Lengths','bim:sheet':'Sheet','bim:titleblock':'Title Block',
-      'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align','bim:distribute':'Space evenly','bim:setgap':'Set the gap',
+      'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align','bim:distribute':'Space evenly','bim:setgap':'Set the gap','bim:copyup':'Copy to storey above','bim:copydown':'Copy to storey below','bim:unique':'Make unique',
       'bim:layers':'Layers','bim:levels':'Levels','bim:classification':'Classifications','bim:units':'Project Units','bim:projinfo':'Project Info',
       'bim:purge':'Purge Unused','bim:mergewalls':'Merge Walls','bim:checkmodel':'Check Model',
       'bim:clonelinked':'Linked Clone','bim:syncclones':'Sync Clones','bim:presspull':'Push/Pull',   /* __acad3dV123 */
@@ -101915,6 +102617,7 @@ var BIM_WORDS=[
   [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','cmd:PROPERTYLINE']],
   [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE']],
   [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
+  [['copy a floor','typical floor','duplicate storey','copy up'],['cmd:COPYUP','cmd:COPYDOWN','cmd:MAKEUNIQUE']],
   [['space evenly','spread out','equal spacing','equal gaps'],['cmd:DISTRIBUTE','cmd:ALIGN','cmd:ARRAYRECT']],
   [['retaining wall'],['craft:bim:wall','craft:civil:cmd:pad','craft:civil:cmd:geo-soil']],
   [['pile','foundation'],['craft:bim:foundation','craft:bim:model.footing']],
@@ -101967,7 +102670,7 @@ function bimWdNote(q,T){
     'bim:foundslab':'foundslab','bim:property':'propertyline','bim:propshape':'propertyshape','bim:truenorth':'truenorth',
     'bim:alignment':'alignment','bim:usage':'usage','bim:usages':'usages','bim:makebuilding':'makebuilding','bim:map':'map','bim:findaddress':'findaddress',
     'bim:geoimport':'geoimport','bim:context':'context','bim:datalayers':'datalayers','m:exportgeojson':'geoexport','bim:roof':'roofTool','bim:stair':'stairTool','bim:dim':'bimDims','bim:text':'text',
-    'bim:section':'sectionTool','bim:ceiling':'ceilingTool','bim:offset':'offset','bim:trim':'trim','bim:align':'align','bim:distribute':'distribute','bim:setgap':'setGap',
+    'bim:section':'sectionTool','bim:ceiling':'ceilingTool','bim:offset':'offset','bim:trim':'trim','bim:align':'align','bim:distribute':'distribute','bim:setgap':'setGap','bim:copyup':'copyUp','bim:copydown':'copyDown','bim:unique':'makeUnique',
     'bim:leader':'leader','bim:beam':'beamTool','bim:analyze':'analyze','bim:grid':'gridline','bim:column':'columnTool',
     'bim:door':'doorTool','bim:window':'windowTool','v:fit':'zoomFit','m:del':'del','m:dup':'duplicate','m:array':'arrayRect',
     'm:saveproj':'saveJson','m:openproj':'openJson','bim:mirror':'mirror','bim:rotate':'rotate','bim:polararray':'arrayPolar',
@@ -102084,7 +102787,7 @@ function bimWdNote(q,T){
     FOUNDATIONSLAB:'mat raft slab',COLUMN:'post pillar',BEAM:'girder joist',FLOOR:'slab deck',JOIN:'merge walls',OSNAP:'snap object',
     ORTHO:'orthogonal perpendicular',GRID:'snap grid',SHORTCUTS:'keyboard keys help hotkeys',LAYOUT:'sheet paper',PSPACE:'paper sheet',
     MSPACE:'model viewport',GIZMO:'transform move handles',BOUNDARY:'region outline',DIVIDE:'split equal points',MEASURE:'spacing points',
-    ALIGN:'line up',SETGAP:'set the gap between buildings distance apart spacing type',DISTRIBUTE:'space evenly even spacing equal gaps spread apart row arrange',BREAKATPOINT:'split',EXPORTPDF:'print save pdf',EXPORTPNG:'image picture screenshot',EXPORTDXF:'cad autocad',EXPORTDWG:'cad autocad save',
+    COPYUP:'copy to the storey above duplicate floor level story up linked instance',COPYDOWN:'copy to the storey below duplicate floor level story down linked instance',MAKEUNIQUE:'unlink linked copy instance independent',ALIGN:'line up',SETGAP:'set the gap between buildings distance apart spacing type',DISTRIBUTE:'space evenly even spacing equal gaps spread apart row arrange',BREAKATPOINT:'split',EXPORTPDF:'print save pdf',EXPORTPNG:'image picture screenshot',EXPORTDXF:'cad autocad',EXPORTDWG:'cad autocad save',
     EXPORTSVG:'vector image',UNION:'boolean add merge combine',SUBTRACT:'boolean difference cut minus',INTERSECT:'boolean common',
     VIEW3D:'isometric iso 3d',VIEWTOP:'plan top',BOX:'cube block',CYLINDER:'tube pipe round',COMPONENT:'family furniture place',
     LEVEL:'storey story floor elevation',SAVEVIEW:'camera bookmark',ROOMTAG:'label tag room',ROOMCOLOR:'color fill scheme department',COLOURBY:'color colour lens legend scheme theme thematic height usage heatmap',
@@ -104470,6 +105173,8 @@ function bimWdNote(q,T){
     if(act==='bim:offset'){openOffsetDlg();return;}
     if(act==='bim:trim'){startTrimTool();return;}
     if(act==='bim:align'){openAlignDlg();return;}
+    if(act==='bim:copyup'||act==='bim:copydown'){bimFcCopy(bimFcIds(),act==='bim:copyup'?1:-1,true);return;}   /* __acad3dV391 */
+    if(act==='bim:unique'){bimTwFree(bimFcIds());return;}
     if(act==='bim:distribute'){bimSpaceEvenly();return;}   /* __acad3dV380 */
     if(act==='bim:setgap'){bimSeAsk();return;}   /* __acad3dV383 */
     if(act==='bim:checkmodel'){openCheckModelDlg();return;}
@@ -104596,6 +105301,7 @@ function bimWdNote(q,T){
           '<div class="a3d-palhd"><span id="a3d-rpttl">Properties</span></div>'+   /* __acad3dV166d: the name its edge takes */
           '<div id="a3d-propsbody" class="a3d-propsbody"></div>'+
         '</div>'+
+        '<div id="a3d-storeys"></div>'+   /* __acad3dV391 */
         '<div class="a3d-palhd a3d-palhd2">Project Browser'+
           '<span class="a3d-palbtns">'+
             '<button class="a3d-palbtn" id="a3d-viewsave" title="Save current camera as a named view">+ View</button>'+
@@ -104792,6 +105498,7 @@ function bimWdNote(q,T){
     var schedCsvBtn=root.querySelector('#a3d-schedcsv');
     if(schedCsvBtn)schedCsvBtn.addEventListener('click',function(ev){ev.stopPropagation();bimExportScheduleCSV();});
     el.browser=root.querySelector('#a3d-browser');
+    setTimeout(bimStWire,0);   /* __acad3dV391 */
     el.schedwrap=root.querySelector('#a3d-schedwrap');
     el.schedtitle=root.querySelector('#a3d-schedtitle');
     if(el.browser)el.browser.addEventListener('click',function(ev){
@@ -104948,6 +105655,7 @@ function bimWdNote(q,T){
       if(f==='terrlandxml'){var tlo=objById(A3D.sel);if(tlo)bimLandXmlExport([tlo.id]);return;}
       if(f==='regrade'){bimRegrade(objById(A3D.sel));return;}   /* __acad3dV145 */
       if(f==='gradespots'){bimGradeSpots(objById(A3D.sel));return;}
+      if(f==='unique'){bimTwFree(bimFcIds());return;}   /* __acad3dV391 */
       if(f==='syncclones'){
         var so=objById(A3D.sel);
         if(so)syncLinkedClones(so.id);
@@ -105020,6 +105728,8 @@ function bimWdNote(q,T){
         pushUndo();
         o.name=String(inp.value||'').slice(0,60)||o.name;
         refreshTree();paint();saveSoon();   /* __acad3dV101: labels and tags read the name */
+      }else if(f==='storey'){
+        if(!bimFcMove(bimFcIds(),inp.value))refreshProps();   /* __acad3dV391 */
       }else if(f==='layer'){
         bimObjSetLayer(o.id,inp.value);   /* __acad3dV121 */
       }else if(f==='posy'){
@@ -106204,6 +106914,9 @@ function bimWdNote(q,T){
     align:function(){openAlignDlg();},
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
+    copyUp:function(){bimFcCopy(bimFcIds(),1,true);},   /* __acad3dV391 */
+    copyDown:function(){bimFcCopy(bimFcIds(),-1,true);},
+    makeUnique:function(){bimTwFree(bimFcIds());},
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */

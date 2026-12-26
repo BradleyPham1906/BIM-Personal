@@ -43,6 +43,7 @@ import { bimPressPullCommand } from '../editing/faces-push-pull.js';
 import { bimSeAsk, bimSpaceEvenly } from '../editing/space-evenly-run.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
+import { bimFcCopy, bimFcIds, bimTwFree } from '../editing/floor-copy.js';
 import {
   openCheckModelDlg, startMirrorTool, startPolarArrayTool, startRotateTool
 } from '../editing/precision-editing.js';
@@ -261,6 +262,8 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:offset'){openOffsetDlg();return;}
     if(act==='bim:trim'){startTrimTool();return;}
     if(act==='bim:align'){openAlignDlg();return;}
+    if(act==='bim:copyup'||act==='bim:copydown'){bimFcCopy(bimFcIds(),act==='bim:copyup'?1:-1,true);return;}   /* __acad3dV391 */
+    if(act==='bim:unique'){bimTwFree(bimFcIds());return;}
     if(act==='bim:distribute'){bimSpaceEvenly();return;}   /* __acad3dV380 */
     if(act==='bim:setgap'){bimSeAsk();return;}   /* __acad3dV383 */
     if(act==='bim:checkmodel'){openCheckModelDlg();return;}

@@ -21,6 +21,7 @@ import { bimSeAsk, bimSpaceEvenly } from './space-evenly-run.js';
 import { bimOmRows, bimOmStep } from './object-menu.js';
 import { pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from './selection-tools.js';
+import { bimFcCan, bimFcCopy, bimTwFree, bimTwOthers } from './floor-copy.js';
 import { bimRotateSelection } from './precision-editing.js';
 import { bimZoomToSelection } from '../ui/chrome-framing.js';
 import { bimShellOverlay } from '../assets/library-drag.js';
@@ -54,6 +55,7 @@ function bimOmFacts(ground){
   }
   F.locked=ids.filter(function(id){return bimIsLocked(objById(id));}).length;
   F.mass=!!M;F.straight=!!(M&&M.straight);F.storeys=M?M.n:0;F.most=BIM_MN_MAX;
+  F.up=ids.some(function(id){return bimFcCan(objById(id));});F.twins=ids.some(function(id){return bimTwOthers(objById(id)).length>0;});   /* V391 */
   F.face=!!(o&&bimFaceObjKind(o));F.full=!bimPtSimple();
   return F;
 }
@@ -165,6 +167,8 @@ function bimOmRun(k){
   if(k==='undo'){doUndo();return;}
   if(!ids.length)return;
   if(k==='copy')duplicateSelection();
+  else if(k==='up'||k==='down')bimFcCopy(ids,k==='up'?1:-1,true);
+  else if(k==='unique')bimTwFree(ids);
   else if(k==='turn'){c=bimGizmoOrigin(ids);if(c)bimRotateSelection(ids,[c[0],c[2]],Math.PI/2);}
   else if(k==='even')bimSpaceEvenly();
   else if(k==='gap')bimSeAsk(A3D_OM.at&&A3D_OM.at[0],A3D_OM.at&&A3D_OM.at[1]);
@@ -178,4 +182,4 @@ function bimOmRun(k){
   else if(k==='handles')bimPtSetHandles(bimPtSimple()?'full':'simple');
   else if(k==='delete')delSelection();
 }
-export { bimOmAt, bimOmByKey, bimOmClose, bimOmKey };
+export { bimOmAt, bimOmByKey, bimOmClose, bimOmKey, bimOmShow };

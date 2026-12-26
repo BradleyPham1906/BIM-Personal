@@ -53,6 +53,7 @@ import { refreshHud } from '../bim/region-regenerate.js';
 import { SCHEDULE_DEFS, bimScheduleKeys, refreshSchedule } from '../structure/analysis-properties.js';
 import { bimLibEntries } from '../assets/family-library.js';
 import { A3D_VIEW, bimActivateView } from '../views/saved-views.js';
+import { bimStSoon } from '../bim/storeys-run.js';
 import { SHEET_PREVIEW_PXMM, bimRenderSheet, bimSheetById, bimSheetLabel } from './sheets.js';
 import {
   A3D_PAGES, bimPageSig, bimPagesScrollTo, bimPagesSetCurrent, bimPagesSetDisplay
@@ -335,6 +336,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   }
   function refreshBrowser(){
     bimRenderLayoutTabs();   /* __acad3dV116 */
+    bimStSoon();   /* __acad3dV391 */
     if(!el.browser)return;
     var h='',i,O=A3D_BROWSER_OPEN;
     h+=bimViewsBrowserHtml();   /* __acad3dV349b: the workspaces and their views, first */

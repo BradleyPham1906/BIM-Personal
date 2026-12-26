@@ -1,0 +1,43 @@
+/* ---- V391: the storeys list (js/engine/bim/storeys-run.js), at the top of the left panel ---- */
+#a3d-storeys{flex:0 0 auto;border-bottom:1px solid rgba(128,140,155,.25);font-size:12.5px}
+#a3d-storeys:empty{display:none}
+body #a3d-leftpanel #a3d-storeys .a3d-st-hd{gap:8px;padding:7px 8px 7px 12px;flex-wrap:nowrap}
+body #a3d-leftpanel #a3d-storeys .a3d-st-hd .a3d-palbtns{flex:0 0 auto;margin-left:auto;flex-wrap:nowrap}
+.a3d-st-hd select{flex:1 1 0;min-width:0;height:26px;border:1px solid #3a4048;border-radius:5px;background:#1f2327;color:#dfe4ea;font:inherit;font-weight:400}
+.a3d-st-hd .a3d-palbtn{width:30px;height:26px;padding:0;font-size:16px;line-height:1}
+.a3d-st-hd .a3d-palbtn:disabled{opacity:.4;cursor:default}
+.a3d-st-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(128,140,155,.25)}
+.a3d-st-form label{display:flex;flex-direction:column;gap:3px;color:#a4abb3}
+.a3d-st-form input,.a3d-st-form select{width:100%;box-sizing:border-box;height:28px;border:1px solid #3a4048;border-radius:5px;background:#1f2327;color:#e6e8eb;padding:0 6px;font:inherit}
+.a3d-st-form span{align-self:end;text-align:right}
+.a3d-st-form .pri{background:#2563c9;border-color:#2563c9;color:#fff}
+.a3d-st-rows{max-height:264px;overflow-y:auto;padding:4px 0;scrollbar-width:thin}
+.a3d-st-row{display:flex;align-items:center;gap:2px;min-height:32px;padding:0 6px 0 4px}
+.a3d-st-row:hover{background:rgba(128,150,175,.14)}
+.a3d-st-row.on{background:rgba(37,99,201,.28)}
+.a3d-st-go{flex:1 1 0;min-width:0;display:flex;align-items:baseline;gap:6px;height:32px;padding:0 4px 0 6px;overflow:hidden;border:0;border-radius:5px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;line-height:32px}
+.a3d-st-go b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:#e6e8eb}
+.a3d-st-go small{flex:0 9 auto;min-width:0;overflow:hidden;white-space:nowrap;font-size:11px;color:#a4abb3}
+input.a3d-st-h,.a3d-st-name{box-sizing:border-box;height:24px;border:1px solid transparent;border-radius:4px;background:transparent;color:#dfe4ea;font:inherit}
+input.a3d-st-h{flex:0 0 68px;width:68px;text-align:right;padding:0 3px;font-size:11.5px}
+span.a3d-st-h{flex:0 0 auto;color:#a4abb3;font-size:11.5px;white-space:nowrap}
+.a3d-st-name{flex:1 1 0;min-width:0;padding:0 6px;border-color:#4ea1ff;background:#1f2327}
+.a3d-st-row:hover input.a3d-st-h,input.a3d-st-h:focus{border-color:#4a525c;background:#1f2327}
+.a3d-st-i{flex:0 0 22px;width:22px;height:26px;padding:0;border:0;border-radius:5px;background:none;color:#7d8590;font-size:15px;line-height:1;cursor:pointer}
+.a3d-st-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:middle}
+.a3d-st-i:hover{background:rgba(128,150,175,.25);color:#e6e8eb}
+.a3d-st-i.lit{color:#6fb2ff}
+.a3d-st-ft{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;color:#c3cad2}
+.a3d-st-ft label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#a3d-storeys :focus-visible{outline:2px solid #4ea1ff;outline-offset:-1px}
+body.light-theme .a3d-st-go b,body.light-theme input.a3d-st-h,body.light-theme .a3d-st-name,body.light-theme .a3d-st-ft{color:#1b1f24}
+body.light-theme .a3d-st-go small,body.light-theme span.a3d-st-h,body.light-theme .a3d-st-form label,body.light-theme .a3d-st-i{color:#565d66}
+body.light-theme .a3d-st-hd select,body.light-theme .a3d-st-form input,body.light-theme .a3d-st-form select,body.light-theme .a3d-st-name,body.light-theme .a3d-st-row:hover input.a3d-st-h,body.light-theme input.a3d-st-h:focus{background:#fff;border-color:#c6ccd3;color:#1b1f24}
+body.light-theme .a3d-st-i.lit{color:#1f5fc4}
+@media (pointer:coarse){
+  .a3d-st-row,.a3d-st-go{min-height:44px;height:44px;line-height:44px}
+  .a3d-st-i{flex-basis:38px;width:38px;height:40px}
+  .a3d-st-hd .a3d-palbtn{width:40px;height:36px}
+  input.a3d-st-h,.a3d-st-name{height:36px;font-size:16px}
+  input.a3d-st-h{flex-basis:88px;width:88px;border-color:#4a525c}
+}

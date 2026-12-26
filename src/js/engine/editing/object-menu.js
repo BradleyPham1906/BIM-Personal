@@ -1,5 +1,5 @@
 /* object-menu.js -- V376 B5 (docs/work-orders/v376/SPEC.md): the rows of the menu a right click opens, and why one is off. Pure.
-   F: {n selected, locked how many of them are, mass, straight, storeys, most, face, full, kind} for a selection;
+   F: {n selected, locked how many of them are, mass, straight, storeys, most, face, full, kind} for a selection (V391: up, can it go to another storey; twins, is it a linked copy);
    {lot, hidden, undo, any} for the ground. A row: {k, t, off (the reason, or ''), sep (a line above it)}. */
 function bimOmRows(F){
   var R=[],all=F.locked>=F.n,one=F.n===1,pin=all?'It is locked':'';
@@ -13,6 +13,9 @@ function bimOmRows(F){
     return R;
   }
   add('copy','Copy','');
+  if(F.up)add('up','Copy to the storey above','');   /* V391 */
+  if(F.up)add('down','Copy to the storey below','');
+  if(F.twins)add('unique','Make unique','');
   add('turn','Turn 90 degrees',pin);
   if(!one)add('even','Space evenly',F.n<3?'Select three or more':'');   /* V380 */
   if(!one)add('gap','Set the gap...','');   /* V383 */

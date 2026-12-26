@@ -18017,3 +18017,14 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A plan in a frame is seen from straight above (`Math.PI/2-1e-6`): the old tilt showed a strip of the front wall.
 - `bimLdrObjAt` leaves out the sheet's own frame, so a press on it is a press on the paper.
 - Test hooks: `__a3dLdr`, `__a3dLdrCatch`, `__a3dLayoutNew`.
+
+## Phase 391 (V391) - The storeys list (2026-12-26)
+
+- `bim/storeys.js` is pure (prefix `bimSt`); `bim/storeys-run.js` is the panel `#a3d-storeys`, state `A3D_ST`, redrawn by `bimStSoon` from `refreshBrowser` and `refreshProps`.
+- A mass has no levels until one of its storeys is pressed: `bimStGo` makes them in one undo step, reusing any level at the same height.
+- `bim/storey-plan.js`: `A3D_SP.on` is true only for a plan the list opened (`bimActivateView('plan',id,{storey:true})`), so Undo keeps it and every other plan is as it was. `bimSpNow` is null
+  while a sheet is captured, so sheets and prints are unchanged; `bimSpOpen` is the same while the camera turns.
+- `bimObjectVisibleOnLevel` asks `bimSpShows`: a hidden thing is neither drawn nor picked.
+- `editing/floor-copy.js`: `o.twin={g,id,s}`, symmetrical, `s` a hash of the shape without the storey, the storey-filling height, the room number, the lock and links. `bimTwSync` runs at the
+  start of `saveSoon`: the one that differs from its hash is the one that changed. `id` is the object's own id, so an ordinary copy, which has another, is not in the group.
+- Arrow-key moves had no undo step; `A3D_NUDGE` gives a run of presses one.

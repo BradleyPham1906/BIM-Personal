@@ -32,7 +32,7 @@ import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceHint, bimFaceObjKind } from '../editing/faces-push-pull.js';
 import { bimPsSay } from '../editing/pick-several.js';
 import {
-  A3D_OSNAP, bimOsnapCandidates, bimOsnapModelPrims, bimOsnapPick, bimPolarTrack
+  A3D_OSNAP, bimOsnapCandidates, bimOsnapModelPrims, bimOsnapPick, bimOsnapPolyPrims, bimPolarTrack
 } from './object-snaps.js';
 import {
   bimClineCrossings, bimClineSegIntersect, bimClipInfinite, bimDrawingExtent2D, bimIsCline
@@ -46,6 +46,7 @@ import { bimDrnClean } from '../site/drone-panel.js';
 import {
   A3D_VIEW, bimActivateView, bimCameraIsPlan, bimSetActiveView, refreshViews
 } from '../views/saved-views.js';
+import { bimSpSnaps } from '../bim/storey-plan.js';
 import { bimXvBeforeEdit } from '../views/explode-view.js';
 import { bimSheetById, bimSheetViewRefresh } from '../sheets/sheets.js';
 import { A3D_PAGES, bimPageKeyWords, bimPagesStale } from '../sheets/pages-display.js';
@@ -301,6 +302,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
         if(ppm>1e-6){
           var tolW=A3D_SNAP.pxThreshold/ppm,cur=[gRaw[0],gRaw[2]];
           var mp=bimOsnapModelPrims(sk.y,sk.skip||null,sk);
+          bimSpSnaps(sk.y).forEach(function(l){mp.prims=mp.prims.concat(bimOsnapPolyPrims(l.pts,null,l.shut,[0,0]));});   /* __acad3dV391 */
           var oc=bimOsnapCandidates(mp.prims,cur,tolW,sk.pts.length?sk.pts[sk.pts.length-1]:null,A3D_OSNAP,mp.nodes);
           if(best)oc.push({p:best,kind:'end',d:bestD/ppm});
           var win=bimOsnapPick(oc);
