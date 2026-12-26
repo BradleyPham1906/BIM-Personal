@@ -97,8 +97,9 @@ def check():
 
 def markdown(rows):
     behind = [r for r in rows if r['state'] == 'behind']
+    unknown = [r for r in rows if r['state'].startswith('unreachable')]
     out = ['# Upstream updates', '',
-           ('%d pinned upstream(s) have a newer release.' % len(behind)) if behind else 'Every pinned upstream is current.',
+           ('%d pinned upstream(s) have a newer release.' % len(behind)) if behind else ('Some releases could not be checked.' if unknown else 'Every pinned upstream is current.'),
            '', '| Upstream | Pinned in | Ours | Latest | State |', '|---|---|---|---|---|']
     for r in rows:
         latest = r['latest'] or '-'

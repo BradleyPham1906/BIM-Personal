@@ -23,7 +23,7 @@ The result (the last line printed, and the report's first line):
   failed   a step or a check failed: the report names it; the app's adapters may need a change (UPSTREAM.md).
 New BimCraft commands and add-ons are listed for the duplication audit (docs/research/duplication-audit.md, part 8);
 they do not stop the update."""
-import argparse, base64, hashlib, io, json, os, pathlib, re, shutil, subprocess, sys, tempfile, urllib.request, zipfile
+import argparse, base64, hashlib, io, json, os, pathlib, re, shutil, subprocess, sys, tempfile, time, urllib.request, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RT = ROOT / 'runtime'
@@ -187,6 +187,20 @@ def waiting():
 
 # ---- That Open, web-ifc, three.js and the rest of the npm group ----
 
+def check_three_imports(modules, version):
+    # Check the actual installed pair. A later Three or components-front release
+    # that restores compatibility can proceed without changing a version denylist.
+    front = modules / '@thatopen/components-front/dist/index.js'
+    if not front.exists():
+        return  # other package layouts still have to pass the real build
+    imports = set(re.findall(r'''from\s*["']three/(examples/jsm/[^"']+\.js)["']''', front.read_text(encoding='utf-8')))
+    missing = sorted(path for path in imports if not (modules / 'three' / path).is_file())
+    if missing:
+        raise Failed('Incompatible Three.js %s and @thatopen/components-front. Missing: %s. '
+                     'Keep the working versions until a compatible pair passes the bundle and IFC checks.'
+                     % (version, ', '.join(missing)))
+
+
 def update_thatopen(to, log, notes):
     pkg_p = ROOT / 'tools' / 'thatopen' / 'package.json'
     pkg = json.loads(pkg_p.read_text())
@@ -215,6 +229,7 @@ def update_thatopen(to, log, notes):
     olds = sri_map('thatopen/' + old_comp)
     olds_three = sri_map('three/' + old_three) if old_three else {}
     run(['npm', 'install', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=ROOT / 'tools' / 'thatopen', log=log)
+    check_three_imports(ROOT / 'tools/thatopen/node_modules', new_three)
     run(['node', 'build_thatopen.mjs'], cwd=ROOT / 'tools' / 'thatopen', log=log)
     if new_comp != old_comp:
         shutil.rmtree(RT / 'thatopen' / old_comp, ignore_errors=True)
@@ -347,9 +362,13 @@ def update_core(rev, log, notes):
 
 def checks(uid, skip_e2e, log, notes):
     # V346: a new edition's toolbar is written into the one search's index before the build
-    steps = [[sys.executable, 'tools/check_runtime.py'], [sys.executable, 'tools/craft_tools.py'], ['node', 'tools/engine_modules.cjs'],
-             [sys.executable, 'tools/build_app.py'], ['npm', 'run', '-s', 'check'],
-             ['npm', 'test']]
+    build = [['node', 'tools/engine_modules.cjs'], [sys.executable, 'tools/build_app.py']]
+    steps = [[sys.executable, 'tools/check_runtime.py'], [sys.executable, 'tools/craft_tools.py']]
+    if uid == 'bimcraft-edition' and not skip_e2e:
+        # The live ribbon must be read from a build pointing at the new edition.
+        # Its generated module must then go into the final build, before validation.
+        steps += build + [['node', 'tools/bim_tools.mjs']]
+    steps += build + [['npm', 'run', '-s', 'check'], ['npm', 'test']]
     if not skip_e2e:
         steps += [['node', 'tests/e2e/' + f] for f in E2E[uid]]
     for c in steps:
@@ -361,13 +380,27 @@ def checks(uid, skip_e2e, log, notes):
             notes['failed'].append(str(e))
 
 
+def failure_reason(errors):
+    # Only publish fixed labels and local command names in the tracking issue.
+    if any('Incompatible Three.js' in err for err in errors):
+        return 'Three.js is missing modules required by That Open. Waiting for a compatible pair.'
+    commands = [m.group(1) for err in errors if (m := re.match(r"`([a-zA-Z0-9_./ -]+)` failed:", err))]
+    return 'failed: ' + ', '.join('`' + name + '`' for name in commands) if commands else 'failed, see the PR or run log'
+
+
 def report(uid, notes, verdict, log):
     out = [verdict, '', '## %s' % (notes.get('title') or uid), '',
            'Taken automatically by `tools/upstream_update.py` (`.github/workflows/upstream.yml`), by the steps of '
            '`docs/dev/UPSTREAM.md`.', '']
+    if os.environ.get('RUNNER_TEMP') and verdict == 'failed':
+        reason = pathlib.Path(os.environ['RUNNER_TEMP']) / 'upstream-reason'
+        reason.write_text(failure_reason(notes['failed']) + '\n', encoding='utf-8')
+    if os.environ.get('GITHUB_RUN_ID'):
+        url = '{GITHUB_SERVER_URL}/{GITHUB_REPOSITORY}/actions/runs/{GITHUB_RUN_ID}'.format(**os.environ)
+        out += ['**Last attempt:** [%s UTC](%s)' % (time.strftime('%Y-%m-%d %H:%M', time.gmtime()), url), '']
     if notes['links']:
         out += ['**Upstream:** ' + ' '.join(l for l in notes['links'] if l), '']
-    out += ['**Result:** %s' % {'ready': 'every check passed and no licence changed; merged automatically.',
+    out += ['**Result:** %s' % {'ready': 'all required checks passed and licences are clear. Eligible for automatic merge.',
                                 'blocked': 'a licence changed: not merged. The owner decides (CLAUDE.md, Third-party libraries).',
                                 'failed': 'a step or a check failed: not merged. See below; the adapters may need a change '
                                           '(docs/dev/UPSTREAM.md, Checks).'}[verdict], '']
@@ -394,12 +427,12 @@ def main():
     if a.list or not a.id:
         print(json.dumps(waiting(), indent=1))
         return 0
-    w = {x['id']: x for x in waiting()}
+    w = {} if a.to else {x['id']: x for x in waiting()}
     to = a.to or (w.get(a.id) or {}).get('to')
     if a.id == 'thatopen' and a.to:
         to = json.loads(a.to)
     if not to:
-        print('%s is current' % a.id)
+        print('%s is current or could not be checked' % a.id)
         return 0
     log, notes = [], {'title': '', 'links': [], 'licences': [], 'blocked': [], 'checks': [], 'failed': [], 'new': None}
     try:
