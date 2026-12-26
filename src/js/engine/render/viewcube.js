@@ -8,6 +8,7 @@ import { bimPickAlignment } from '../site/alignment-profile.js';
 import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
 import { bimLayerPickable } from '../layers/layer-rules.js';
 import { toScreen } from '../io/import-entry.js';
+import { bimDlCorners } from '../map/site-draw-run.js';
 import { CFACES, CORN } from '../map/terrain-3d.js';
 import { bimAnnotGripPoints } from '../annotation/annotation-grips.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
@@ -223,6 +224,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!o)return null;
     if(o.t==='sketch')return {pts:o.pts,y:o.y,kind:'sketch'};
     if(o.t==='solid'&&o.bim&&o.bim.type==='wall'&&o.bim.centerline)return {pts:o.bim.centerline,y:o.bim.baseY,kind:'wall'};
+    var lot=bimDlCorners(o);if(lot)return {pts:lot,y:o.y||0,kind:'lot'};   /* __acad3dV386 */
     var ap=bimAnnotGripPoints(o);   /* __acad3dV98 */
     if(ap)return {pts:ap,y:o.y||0,kind:'annot'};
     return null;

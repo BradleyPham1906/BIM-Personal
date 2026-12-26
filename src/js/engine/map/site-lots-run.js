@@ -1,6 +1,7 @@
 import { A3D, A3D_DOCS } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
+import { cancelSketch, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
+import { bimUndoLastPoint } from '../drawing/drawing-input.js';
 import { bimLegsFromRing, bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimNewProperty, openPropertyDlg } from '../site/property.js';
 import { bimPolyArea } from '../bim/rooms.js';
@@ -24,6 +25,7 @@ import {
   bimSltDrawFront, bimSltFace, bimSltFrontHtml, bimSltNear, bimSltOver, bimSltOverHtml, bimSltPressSide,
   bimSltRules, bimSltSayHtml
 } from './site-lots-rules.js';
+import { bimDlCardHtml, bimDlDone, bimDlFollow, bimDlMapTurn, bimDlStart } from './site-draw-run.js';
 import { bimSiteSetup, bimStuCardHtml } from './site-setup.js';
 import { paint } from './terrain-3d.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
@@ -51,6 +53,8 @@ var BIM_SL_SERVICES=[
     url:'https://api.pdok.nl/kadaster/brk-kadastrale-kaart/ogc/v1/collections/perceel',
     keep:{id:'identificatie_lokaal_id',area:'kadastrale_grootte_waarde'},m2:1,limits:{}}
 ];
+/* __acad3dV386: a lot drawn by hand where no city's zoning is known */
+var BIM_SL_OWN={id:'own',name:'Drawn on the map',credit:'',terms:'',keep:{},m2:1,limits:{}};
 var BIM_SL_HALF=120,BIM_SL_REACH=30,BIM_SL_SAY={district:'the district',far:'the floor area ratio',maxH:'the height limit'};
 /* ---- the request ---- */
 function bimSltFields(s,zone){
@@ -98,6 +102,21 @@ function bimSltAsk(url){
 }
 function bimSltKey(){var o=bimMapOrigin();return o?o.lat+','+o.lon+','+bimTrueNorthDeg():'';}
 function bimSltSet(st,err){A3D_SLT.st=st;A3D_SLT.err=err||'';bimSltDraw();paint();}
+/* a service's lots and, where it has them, its zoning districts: a promise of {lots, zones, more, said}; it throws the reason */
+function bimSltFetch(s,a,org){
+  return Promise.all([bimSltAsk(bimSltUrl(s,a)),s.zone?bimSltAsk(bimSltUrl(s,a,true)).then(null,function(e){return {failed:bimCtxErr(bimMapHost(s.zone),e)};}):null]).then(function(J){
+    var r=bimSltRead(J[0],a,org,bimSltFields(s)),z,o;
+    if(r.error)throw {said:r.error};
+    o={lots:r.lots,zones:null,more:r.more,said:''};
+    if(J[1]){
+      z=J[1].failed?{error:J[1].failed}:bimSltRead(J[1],a,org,bimSltFields(s,true));
+      if(z.error)o.said='The zoning could not be read: '+z.error;else o.zones=z.lots;
+    }
+    return o;
+  });
+}
+/* the service whose zoning is read district by district here, or null */
+function bimSltCity(org){return bimSlFor(BIM_SL_SERVICES,org.lat,org.lon).filter(function(s){return s.zone&&s.table;})[0]||null;}
 /* the lots around the site's place: a promise of the state it ends in */
 function bimSltGet(){
   var S=A3D_SLT,org=bimMapOrigin(),s,a,n=++S.seq;
@@ -106,17 +125,11 @@ function bimSltGet(){
   if(!s){bimSltSet('none');return Promise.resolve('none');}
   a=bimSltArea(org);
   bimSltSet('busy');
-  return Promise.all([bimSltAsk(bimSltUrl(s,a)),s.zone?bimSltAsk(bimSltUrl(s,a,true)).then(null,function(e){return {failed:bimCtxErr(bimMapHost(s.zone),e)};}):null]).then(function(J){
-    var r,z,k;
+  return bimSltFetch(s,a,org).then(function(r){
+    var k;
     if(n!==S.seq)return S.st;
     if(S.key!==bimSltKey()||S.doc!==A3D_DOCS.active){bimSltClose();return '';}
-    r=bimSltRead(J[0],a,org,bimSltFields(s));
-    if(r.error)throw {said:r.error};
-    S.lots=r.lots;
-    if(J[1]){
-      z=J[1].failed?{error:J[1].failed}:bimSltRead(J[1],a,org,bimSltFields(s,true));
-      if(z.error)S.said='The zoning could not be read: '+z.error;else S.zones=z.lots;
-    }
+    S.lots=r.lots;S.zones=r.zones;S.said=r.said;
     if(r.more)S.said='Only the first '+r.lots.length+' lots came. '+S.said;
     if(!r.lots.length){bimSltSet('empty');return S.st;}
     k=bimSlPick(r.lots,[0,0],BIM_SL_REACH);
@@ -168,6 +181,7 @@ function bimSltAim(){
 }
 function drawSiteLots(ctx,V,W,H){
   var S=A3D_SLT,y=bimShadowGround();
+  bimDlFollow();   /* __acad3dV386 */
   if(S.st==='used'&&!objById(S.id)){bimSltClose();return;}   /* undone, or the lot taken away */
   if(A3D.sheetCapture||A3D_PLOT.on)return;
   if(S.st==='used'){if(!S.fold)bimSltDrawFront(ctx,V,W,H,y);return;}
@@ -200,7 +214,8 @@ function bimSltUse(){
   pushUndo();
   if(old)A3D.objs=A3D.objs.filter(function(o){return o!==old;});
   pr=bimNewProperty(P[0],legs);
-  pr.dataSource={layer:S.svc.name,credit:S.svc.credit,date:bimSaToday(),props:bimSlKeep(l.p,S.svc)};
+  if(l.drawn)pr.drawn=true;   /* __acad3dV386 */
+  pr.dataSource={layer:l.drawn?BIM_SL_OWN.name:S.svc.name,credit:l.drawn?'':S.svc.credit,date:bimSaToday(),props:bimSlKeep(l.p,S.svc)};
   A3D.objs.push(pr);A3D.sel=null;A3D.sel2=null;A3D.selSet=[];
   z=bimZn();
   setUndoSuspend(true);   /* bimZnEdit ends it */
@@ -264,12 +279,13 @@ function bimSltHtml(){
   var S=A3D_SLT,s=S.svc,h='',l,L,k,F,near,z;
   function b(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-slt="'+act+'">'+t+'</button>';}
   function row(x){return '<div class="a3d-sltb">'+x+'</div>';}
-  var other=b('property','Draw the property line')+b('import','Open a site file')+b('close','Close');
+  if(S.st==='draw'||S.st==='zoning')return bimDlCardHtml(b,row);   /* __acad3dV386 */
+  var type=b('property','Type its bearings'),other=type+b('import','Open a site file')+b('close','Close');
   if(S.st==='busy')return '<b>Finding the lots</b><p>Asking '+bimEsc(s.name)+' ...</p>'+row(b('close','Cancel'));
-  if(S.st==='none')return '<b>No lots here yet</b><p>No free lot service is set up for this place. Draw the property line, or open a GeoJSON or KML file of it.</p>'+row(other);
-  if(S.st==='empty')return '<b>No lots here</b><p>'+bimEsc(s.name)+' has no lot around this place.</p>'+row(other);
+  if(S.st==='none')return '<b>No lots here yet</b><p>No free lot service is set up for this place. Draw it on the map: press its corners. Or type its bearings, or open a GeoJSON or KML file of it.</p>'+row(b('draw','Draw the lot',true)+other);
+  if(S.st==='empty')return '<b>No lots here</b><p>'+bimEsc(s.name)+' has no lot around this place.</p>'+row(b('draw','Draw the lot',true)+other);
   if(S.st==='nofind')return '<b>'+(S.off?'The address search failed':'The address was not found')+'</b><p>'+bimEsc(S.err)+'</p>'+row(other);
-  if(S.st==='err')return '<b>The lots could not be read</b><p>'+bimEsc(S.err)+'.</p>'+row(b('again','Try again',true)+other);
+  if(S.st==='err')return '<b>The lots could not be read</b><p>'+bimEsc(S.err)+'.</p>'+row(b('again','Try again',true)+b('draw','Draw the lot')+other);
   if(S.st==='lots'){
     l=bimSltLot(S.sel);
     near=S.lots.map(function(q){return {q:q,d:(bimSlPick([q],[0,0],1e9)||{d:1e9}).d};}).sort(function(x,y){return x.d-y.d;}).slice(0,40);
@@ -282,12 +298,12 @@ function bimSltHtml(){
         '<p>'+(bimSltFound(L)?(L.base?'Zoning, before overlays: ':'Zoning: ')+bimEsc(bimSltFound(L))+'. ':'')+(L.missing.length?'Not published here: '+bimSltList(L.missing.map(function(m){return BIM_SL_SAY[m].replace('the ','');}))+'.':'')+'</p>';
     }
     return h+(S.said?'<p>'+bimEsc(S.said)+'</p>':'')+'<p class="a3d-sltn">An address can point at the lot next door: check it, or press another on the map.</p>'+
-      row((l?b('use','Use this lot',true):'')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
+      row((l?b('use','Use this lot',true):'')+b('draw','Draw it myself')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
   }
   if(S.st==='used'){
     if(S.fold)return '';   /* __acad3dV384: folded away */
     z=bimZn();F=S.lim.base?[]:['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
-    h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+(S.lim.base?" and the City's "+bimEsc(s.guide)+', for the base district, before overlays':'')+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
+    h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+(S.lim.base?" and the City's "+bimEsc(s.guide)+', for the base district, before overlays':'')+': '+bimEsc(bimSltFound(S.lim))+'.':s===BIM_SL_OWN?'':bimEsc(s.name)+' publishes no limits.')+(S.own&&S.own.lot.drawn?' Traced by hand: a survey decides the real line. Drag a corner to move it.':'')+
       (F.length?' Add what you know; it can wait.':'')+'</p>'+bimSltFrontHtml()+bimSltSayHtml(S.lim)+bimSltOverHtml()+F.map(function(q){
         return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':q==='maxH'?' type="text" data-unlen="1" autocomplete="off"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
       '<p role="alert"></p>'+bimStuCardHtml()+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
@@ -328,8 +344,14 @@ function bimSltAct(a){
   if(a==='save')return bimSltSave();
   if(a==='again'){bimSltGet();return true;}
   if(a==='close'&&A3D_SLT.st==='used'){bimSltFold(true);paint();return true;}   /* __acad3dV384 */
+  if((a==='done'||a==='back'||a==='map')&&document.activeElement)document.activeElement.blur();   /* __acad3dV386: the keys go back to the drawing */
+  if(a==='done')return bimDlDone();
+  if(a==='map')return bimDlMapTurn();
+  if(a==='back')return bimUndoLastPoint();
+  if(A3D.sk&&A3D.sk.tool==='lot')cancelSketch();
   bimSltClose();paint();
-  if(a==='property')openPropertyDlg(null);
+  if(a==='draw')bimDlStart();
+  else if(a==='property')openPropertyDlg(null);
   else if(a==='import')bimGeoImportPick();
   return true;
 }
@@ -350,13 +372,18 @@ function bimSltFrom(q){
     }):'';
   }
   if(!here&&!/\S/.test(q)){a3dToast('Type an address or a place to find');return Promise.resolve('');}
-  if(!bimZnProperty())return Promise.resolve(go(true));
+  return bimSltReplace('Using another lot','Find another lot').then(go);
+}
+/* a lot there already is replaced only when asked: a promise of yes or no */
+function bimSltReplace(what,label){
+  if(!bimZnProperty())return Promise.resolve(true);
   return new Promise(function(res){
-    bimFileAsk('The site has a lot already','Using another lot replaces it and its zoning limits. What is drawn stays where it is on the plan. Undo brings the lot back.',
-      [{k:'yes',label:'Find another lot',pri:true},{k:'cancel',label:'Cancel'}],function(k){res(go(k==='yes'));});
+    bimFileAsk('The site has a lot already',what+' replaces it and its zoning limits. What is drawn stays where it is on the plan. Undo brings the lot back.',
+      [{k:'yes',label:label,pri:true},{k:'cancel',label:'Cancel'}],function(k){res(k==='yes');});
   });
 }
 export {
-  A3D_SLT, BIM_SL_HALF, bimSltAct, bimSltAsk, bimSltDraw, bimSltFold, bimSltFolded, bimSltFrom, bimSltLimits,
-  bimSltOn, bimSltOuter, bimSltPress, bimSltSelect, bimSltShown, bimSltUse, drawSiteLots
+  A3D_SLT, BIM_SL_HALF, BIM_SL_OWN, bimSltAct, bimSltArea, bimSltAsk, bimSltCity, bimSltClose, bimSltDraw,
+  bimSltFetch, bimSltFold, bimSltFolded, bimSltFrom, bimSltKey, bimSltLimits, bimSltM2, bimSltOn, bimSltOuter,
+  bimSltPress, bimSltReplace, bimSltSelect, bimSltSet, bimSltShown, bimSltUse, drawSiteLots
 };

@@ -6,6 +6,7 @@ import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimBuildWallGeometry, bimCarryBim, bimIsLocked } from '../bim/import-compliance.js';
 import { toScreen } from '../io/import-entry.js';
+import { bimDlOpenLot } from '../map/site-draw-run.js';
 import { bimGetEditablePoints } from '../render/viewcube.js';
 import { BIM_BULGE_EPS, bimBulgeArc, bimBulgeAt, bimHasBulge } from './arc-storage.js';
 import { bimArcPointAt } from './curve-break.js';
@@ -94,7 +95,7 @@ import { drag } from '../sheets/presentation-panel.js';
       }
       return;
     }
-    var o=objById(A3D.sel);
+    var o=objById(A3D.sel||bimDlOpenLot());   /* __acad3dV386 */
     if(bimIsLocked(o))return;
     var ep=bimGetEditablePoints(o);
     if(!ep)return;

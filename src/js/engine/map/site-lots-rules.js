@@ -1,5 +1,6 @@
 import { A3D } from '../core/state.js';
 import { camVecs } from '../core/mesh-primitives.js';
+import { bimPropertyGeometry } from '../site/property.js';
 import { bimPointInPoly } from '../bim/rooms.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { BIM_ZD_SAY } from './zoning-table.js';
@@ -12,7 +13,9 @@ import { bimCtxErr } from './surroundings-3d.js';
 import {
   bimLfDepth, bimLfFront, bimLfOpen, bimZdHomes, bimZdLimits, bimZdOverlays
 } from './zoning-districts.js';
-import { A3D_SLT, BIM_SL_HALF, bimSltAsk, bimSltDraw, bimSltLimits, bimSltOuter } from './site-lots-run.js';
+import {
+  A3D_SLT, BIM_SL_HALF, BIM_SL_OWN, bimSltAsk, bimSltDraw, bimSltLimits, bimSltOuter
+} from './site-lots-run.js';
 import { paint } from './terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
@@ -27,11 +30,13 @@ function bimSltNear(l){
   if(S.own&&S.own.lot===l)return S.own.near;
   var p=bimMbSeed(bimSltOuter(l));
   return S.lots.filter(function(o){return o!==l;}).map(bimSltOuter).filter(function(r){
-    return r&&(!p||!bimPointInPoly(p,r));
+    var q=r&&l.drawn&&bimMbSeed(r);   /* __acad3dV386: the lots a drawn one is made of are not its neighbours */
+    return r&&(!p||!bimPointInPoly(p,r))&&!(q&&bimPointInPoly(q,bimSltOuter(l)));
   });
 }
 function bimSltRules(L,ring,area,near,front){
   var svc=A3D_SLT.svc;
+  if(svc===BIM_SL_OWN&&ring){front=front==null?0:front;L.run=bimLfFront(ring,ring.map(function(){return true;}),front).run;L.frontLeg=front;L.sure=true;return L;}   /* __acad3dV386: the first side drawn is the street's */
   if(!ring||!ring.length||!svc.table)return L;
   var T=bimStd(svc.table,'districts'),f=bimLfFront(ring,bimLfOpen(ring,near,2.5),front);
   L.frontLeg=f.front;L.run=f.run;L.corner=f.corner;
@@ -105,6 +110,7 @@ function bimSltFront(i){
   var S=A3D_SLT,P=bimZnProperty(),z,old=S.lim,L;
   if(S.st!=='used'||!P||P.id!==S.id||!S.own||!old||!old.run)return false;
   if(i<0||i>=bimSltOuter(S.own.lot).length||i!==Math.floor(i))return false;
+  if(P.drawn)S.own.lot.rings=[{pts:bimPropertyGeometry(P).ring,hole:false}];   /* __acad3dV386: its corners may have moved */
   z=bimZn();L=bimSltLimits(S.own.lot,i);
   bimZnEdit(function(){
     bimSltFace(z,L);
@@ -141,6 +147,6 @@ function bimSltPressSide(sx,sy){
   return hit>=0&&A3D_SLT.lim.run.indexOf(hit)<0&&bimSltFront(hit);
 }
 export {
-  bimSltDrawFront, bimSltFace, bimSltFrontHtml, bimSltNear, bimSltOver, bimSltOverHtml, bimSltPressSide,
-  bimSltRules, bimSltSayHtml
+  bimSltDrawFront, bimSltFace, bimSltFront, bimSltFrontHtml, bimSltNear, bimSltOver, bimSltOverHtml,
+  bimSltPressSide, bimSltRules, bimSltSayHtml
 };

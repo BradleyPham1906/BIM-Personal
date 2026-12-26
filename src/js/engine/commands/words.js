@@ -27,6 +27,7 @@ var BIM_WORDS=[
   [['truss','joist','framing'],['craft:bim:framing']],
   [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
   [['shear tab'],['craft:detail:act:sheartabs']],
+  [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','path:lots','cmd:PROPERTYLINE']],
   [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE','path:mass']],
   [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
   [['space evenly','spread out','equal spacing','equal gaps'],['cmd:DISTRIBUTE','cmd:ALIGN','cmd:ARRAYRECT']],

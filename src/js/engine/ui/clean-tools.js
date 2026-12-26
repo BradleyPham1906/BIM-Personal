@@ -5,7 +5,7 @@
 var BIM_CS_MOST=9;
 /* the step in use: [name, id, the drawing tools it lights for] */
 var BIM_CS_STEPS={
-  site:[['Address','cs:address'],['Lots','path:lots'],['Property line','cmd:PROPERTYLINE'],['Zoning','cmd:ZONING'],['Map','cmd:MAP'],['Around it','cmd:CONTEXT'],
+  site:[['Address','cs:address'],['Lots','path:lots'],['Draw the lot','cmd:DRAWLOT','lot'],['Zoning','cmd:ZONING'],['Map','cmd:MAP'],['Around it','cmd:CONTEXT'],
     ['Survey','cmd:SURVEY'],['Civil','view:site'],['Measure','cmd:DIST','inqdist']],
   mass:[['Select','cs:select'],['Draw a mass','path:mass'],['Box','act:box'],['Push a face','cmd:PRESSPULL'],['Use','cmd:USAGE'],['Copy','cmd:COPY'],
     ['Costs','path:deal'],['3D model','view:model3d'],['Measure','cmd:DIST','inqdist']],

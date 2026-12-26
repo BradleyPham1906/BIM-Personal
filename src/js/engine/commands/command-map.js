@@ -88,6 +88,7 @@ import { bimBenchmark, bimGraphicsCommand } from '../render/webgpu.js';
 import { bimCtxFetch, bimCtxRemove } from '../map/surroundings-3d.js';
 import { bimLodCheck } from '../map/lod-solids.js';
 import { bimCityJsonExport, bimCityJsonPick } from '../map/cityjson.js';
+import { bimDlStart } from '../map/site-draw-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimFacCommand } from '../map/facade-panel.js';
 import { bimWalkCommand } from '../walk/walk-mode.js';
@@ -327,6 +328,7 @@ import { bimDesignPanelOpen } from './design-tools.js';
     align:function(){openAlignDlg();},
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
+    drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},

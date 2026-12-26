@@ -27,6 +27,7 @@ Each map's credit is shown on the drawing. Tiles are cached in the browser.
 
 ## Property lines
 
+- `DRAWLOT` draws the lot on the map, corner by corner (below).
 - `PROPERTYLINE` draws a property by its bearings and distances.
 - `PROPERTYFROMSHAPE` makes one from a drawn shape.
 
@@ -37,6 +38,18 @@ Setbacks follow the property.
 Press **Site** in the path at the top, type an address and press **Find**. The site moves there and the lots around it are drawn, with the
 one the address is in marked. Check it: an address can point at the lot next door. Press another on the map or choose it in the list, then
 press **Use this lot**. The property line is drawn and the zoning limits the city publishes are filled in. One Undo takes both back.
+
+### A lot you draw
+
+Where no lots are published, or to draw your own, press **Draw the lot** in the Site step. The plan opens over the satellite picture;
+**Street map** on the card changes it.
+
+1. Press each corner. Start along the street: the first side is taken as the front.
+2. For an exact side, point the way it goes, type its length and press Enter.
+3. Press the first corner again, or **Finish**. **Corner back** takes the last corner away, and Esc stops with nothing drawn.
+
+Sides that cross turn red and are not taken. Afterwards drag a corner to move it, and press another side to make it the front. In
+Philadelphia the district and its limits are filled in. A lot drawn this way is traced by hand: a survey decides the real line.
 
 In Philadelphia, **Use this lot** fills in the limits available for the district, including yards, height, coverage and homes where known.
 Check the highlighted street front and press another side to correct it. Follow the overlay links to check additional rules.

@@ -173,6 +173,7 @@ right click or a held finger opens what can be done.
 2026-12-26: V377 complete, the clean screen (`docs/work-orders/v377/`). One bar on top, at most nine tools for the step in use, Properties on selection, one thin line below. The
 ribbon opens from All tools, and Pin brings back the screen of before. Nothing was removed: a unit test holds the 1,490 commands of the build before.
 
+2026-12-26: V386 complete, a lot drawn on the map (`docs/work-orders/v386/`): corners pressed over the satellite picture anywhere, then dragged. Next on the list: one small start window (address, units, lot).
 2026-12-26: V385 complete, three ready templates (`docs/work-orders/v385/`): homes, mixed use, industrial, from Home and from the Mass step. Next on the list: lots in more places, or a lot drawn by clicking on the map.
 2026-12-26: V384 complete, a clearer drawing (`docs/work-orders/v384/`): floor lines, colour by use, quiet streets over a map, a new building brought into view, one card at a time. Next on the list: three ready templates (V385).
 2026-12-26: V383 complete, the typed gap (`docs/work-orders/v383/`). Two or more chosen, right-click, Set the gap: the first stays, the others move.

@@ -292,7 +292,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 5 | A simple first screen: the five steps, one row of tools for the step in use, one number bar | high | medium | 4.3. **Built: V377** |
 | 6 | Three ready templates: homes, mixed use, industrial | high | medium | 4.6. **Built: V385** |
 | 7 | Start with one small window: address, units, lot | medium | small | 4.8 |
-| 8 | Lots in more places, or draw a lot by clicking on the map | high | medium | 4.4: Austin |
+| 8 | Lots in more places, or draw a lot by clicking on the map | high | medium | 4.4: Austin. **Built: V386** |
 | 9 | Storeys changed on the building, by handle or key | medium | small | 4.8 |
 | 10 | A time zone that does not depend on one busy service | medium | small | e01 |
 | 11 | The Civil mode's parking layout reached from the step path | medium | medium | line 13 |
@@ -390,6 +390,7 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 | G33 | 16994668-command-line | opening | P |
 | G34 | 18939562 (Align and Distribute), 17680380 (the Distribute node), 18939834 | whole, 2026-12-26: three or more, the outside two stay; equal gaps or middles; lining up is in plan only | P |
 | G35 | 18939558, 17104158, 12117935 | on heights, 2026-12-26: a handle on top, by whole levels; Shift, half a metre | P |
+| G36 | 16974638, 16975878 | on drawing a boundary, 2026-12-26: click to place each point; the first point again, or Space or Enter from 4 points; Esc stops; its points are dragged afterwards, straight edges only | P |
 | S1 | 17761357-system-requirements-and-supported-browsers | recommended setup | P |
 | S2 | 17764792-move-and-align-objects | whole | P |
 | S3 | 17764952-rotate-and-flip-mirror-objects | opening | P |
@@ -417,6 +418,7 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 | S24 | 17764988-columns-and-beams | most | P |
 | S25 | 17764913-auto-diagrams-program-adjacency-and-site-diagrams | first half | P |
 | S26 | 17764790, 8556304, 17764835, 17764799 | on selecting, snapping and push/pull, 2026-12-26: Ctrl and click adds; a pushed face lines up with the same object's faces. No command that spaces evenly was found | P |
+| S27 | 17761330 | again, on drawing a site by hand, 2026-12-26: click each corner; Enter, a double click or the first corner ends it; exact lengths cannot be typed; corners and edges are dragged afterwards; a notice when the boundary crosses itself | P |
 | A1 | https://aecmag.com/technology/giraffe-for-urban-planning/ | AEC Magazine on Giraffe | S |
 | A2 | https://architosh.com/2025/09/tooltalk-giraffe-reimagines-urban-design-and-development/ | Architosh on Giraffe, 2025-09, prices | S |
 | A3 | https://aecmag.com/bim/snaptrude-reimagined/ | AEC Magazine on Snaptrude, 2025 | S |

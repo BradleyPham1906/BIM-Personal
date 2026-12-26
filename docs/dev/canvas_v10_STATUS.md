@@ -17970,3 +17970,12 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
   mixed use and the industrial design.
 - **Draw a mass**, wherever it is pressed, goes through `bimTpMass`: a project's own template first, while nothing is drawn.
 - Home's cards have a class of their own (`hm-kcard`): V349a's check counts `hm-wscard`.
+
+## Phase 386 (V386) - Draw a lot on the map (2026-12-26)
+
+- `map/site-draw.js` is pure: the corners as a ring, crossing sides, the area. `map/site-draw-run.js` is the tool, the card and the preview.
+- The drawing is an ordinary tool, `A3D.sk.tool==='lot'`, at y 0: snaps, typed lengths, U, C, Enter and Esc come from `drawing-input.js`. `bimDlDone` closes it, or says why not and goes on.
+- It ends in `bimSltUse`, as a lot found by its address does, so the limits, the front, `bimSiteSetup` and the one undo step are shared. `BIM_SL_OWN` is the service of a lot with no city's zoning; its first side is the front.
+- `bimSltFetch` is the asking that was inside `bimSltGet`. In Philadelphia it runs while the corners are pressed; 8 s after closing, the lot is made without it.
+- `bimDlMap` shows the satellite picture while a lot is drawn or its card is open, through `bimMapSettings`: the project's own setting is not changed. Finding an address sets that to the street map.
+- `o.drawn` on a property marks a lot drawn by hand. Only those have corners to drag (grip kind `lot`); a lot from a deed or a city's record keeps its numbers.

@@ -12,6 +12,7 @@ import { bimGlCompile, bimGlProjMatrix, bimGlViewMatrix } from '../render/webgl.
 import { A3D_GPU } from '../render/webgpu.js';
 import { bimCtxCreditHtml } from './surroundings-3d.js';
 import { bimDataCreditHtml } from './find-open-data.js';
+import { bimDlMap } from './site-draw-run.js';
 import { paint } from './terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimShadowGround } from '../site/shadows.js';
@@ -40,7 +41,7 @@ import { cvScale } from '../ui/canvas-size.js';
   var BIM_WGS84_A=6378137,BIM_WGS84_E2=0.00669437999014,BIM_D2R=Math.PI/180;
   function bimMapSettings(){
     var m=(A3D.site&&A3D.site.map)||{};
-    return {style:BIM_MAP_STYLES[m.style]?m.style:'off',
+    return {style:bimDlMap(BIM_MAP_STYLES[m.style]?m.style:'off'),   /* __acad3dV386: a picture to draw a lot over */
       opacity:(typeof m.opacity==='number'&&m.opacity>=0.1&&m.opacity<=1)?m.opacity:1,
       url:typeof m.url==='string'?m.url:'',credit:typeof m.credit==='string'?m.credit:''};
   }
