@@ -18,6 +18,7 @@ import {
 } from '../bim/bimcraft-app.js';
 import { bimBldCommit, bimBldValid } from '../bim/bim-model.js';
 import { bimBldUseOf, bimBldUseSet } from '../bim/building-areas.js';
+import { bimCdSee } from '../map/clear-drawing.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimMassFtf, bimMeshSliceLoops, bimUsageById, bimUsageTarget } from '../bim/usages-live-areas.js';
 
@@ -165,7 +166,8 @@ function bimMassToBuilding(ids,anew){
       r={floors:W.floors,walls:W.walls,roofs:W.roofs,area:area,added:add,again:!!b0&&!!anew,over:over};
       r.said=bimMbSaid(r);
       a3dToast(r.said);
-      if(A3D_BCA.open)bimCraftAppSync();else bimMbReveal();
+      if(A3D_BCA.open)bimCraftAppSync();
+      else{bimMbReveal();bimCdSee(A3D.objs.filter(function(o){return o.bim&&o.bim.building;}).map(function(o){return o.id;}));}   /* __acad3dV384 */
       return r;
     });
   }).then(done,function(e){console.warn('[BIM] Mass to building',e);return done(bimMbFail(e));});

@@ -14,6 +14,7 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { bimMnRowHtml } from '../site-tools/mass-numbers-run.js';
 import { bimMbCommand } from '../site-tools/mass-building-run.js';
 import { bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
+import { bimCdUse, bimCdUseColour } from '../map/clear-drawing.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import {
@@ -145,7 +146,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     var objs=ids.map(objById).filter(function(o){return !!bimUsageTarget(o);});
     if(!objs.length){a3dToast('Select a room, a floor or a mass to give it a usage');return 0;}
     pushUndo();
-    objs.forEach(function(o){if(u)o.usage=u.id;else delete o.usage;n++;});
+    objs.forEach(function(o){if(u)o.usage=u.id;else delete o.usage;bimCdUse(o);n++;});   /* __acad3dV384: in its use's colour */
     refreshTree();refreshProps();paint();saveSoon();
     a3dToast(u?(u.name+' given to '+n+' object'+(n===1?'':'s')):('Usage cleared on '+n+' object'+(n===1?'':'s')));
     return n;
@@ -191,7 +192,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
         if(bimUsages().some(function(o){return o.id!==u.id&&o.name.toLowerCase()===x.toLowerCase();}))return 'There is already a usage called '+x;
         u.name=x;return;
       }
-      if(fld==='color'){if(!/^#[0-9a-fA-F]{6}$/.test(v))return 'That is not a colour';u.color=v.toLowerCase();return;}
+      if(fld==='color'){if(!/^#[0-9a-fA-F]{6}$/.test(v))return 'That is not a colour';x=u.color;u.color=v.toLowerCase();bimCdUseColour(u,x);return;}
       x=f.getAttribute('data-unlen')?bimUnGet(f):parseFloat(v);
       if(!isFinite(x))return 'That must be a number';
       if(fld==='gfa'||fld==='nsa'){if(x<0||x>100)return 'A ratio is from 0 to 100%';u[fld]=x/100;return;}

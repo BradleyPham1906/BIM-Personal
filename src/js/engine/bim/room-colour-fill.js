@@ -5,6 +5,7 @@ import { bimResolveGraphics } from './type-instance-params.js';
 import { bimPolyArea } from './rooms.js';
 import { BIM_ROOM_FIELDS, bimOccLoadRow, bimRoomField } from './room-data-occupancy.js';
 import { bimUnAreaOr } from '../properties/units-project.js';
+import { bimCdUnder } from '../map/clear-drawing.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimCloneRegion } from './region-dependents.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
@@ -82,7 +83,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       w=ctx.measureText(title).width;
       for(i=0;i<rows.length;i++){tw=sw+6+ctx.measureText(rows[i].name).width+(rows[i].note?10+ctx.measureText(rows[i].note).width:0);if(tw>w)w=tw;}
       w=Math.ceil(w+pad*2);h=pad*2+rowH*(rows.length+1);
-      x=sr.x+12;y=sr.y+12;
+      x=sr.x+12;y=bimCdUnder(sr.y+12);   /* __acad3dV384 */
       ctx.globalAlpha=1;
       ctx.fillStyle='rgba(22,26,32,0.9)';ctx.fillRect(x,y,w,h);
       ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1;ctx.strokeRect(x+0.5,y+0.5,w-1,h-1);

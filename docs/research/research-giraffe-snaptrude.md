@@ -285,11 +285,11 @@ Value and size are judgements, from the evidence above. Small: about one work or
 
 | Rank | Gap | Value | Size | Evidence |
 |---|---|---|---|---|
-| 1 | A plain drag on a building only slides it. The rings show when Rotate is chosen, never over the building | high | small | 4.2 |
-| 2 | Answers at the pointer: light under it, side lengths and area on the selected building, one typed number, Ctrl-drag copies, a right-click menu | high | medium | 4.8 |
-| 3 | A clearer drawing: floor lines, colour by use, quiet streets, zoom to the new building, one card at a time | high | medium | 4.4, 4.8 |
-| 4 | The limits filled in from the district, and a first building that uses them | high | medium | 4.4. **Already specified for Philadelphia: V375 parts A and B** (pull request 276) |
-| 5 | A simple first screen: the five steps, one row of tools for the step in use, one number bar | high | medium | 4.3 |
+| 1 | A plain drag on a building only slides it. The rings show when Rotate is chosen, never over the building | high | small | 4.2. **Built: V376** |
+| 2 | Answers at the pointer: light under it, side lengths and area on the selected building, one typed number, Ctrl-drag copies, a right-click menu | high | medium | 4.8. **Built: V376** |
+| 3 | A clearer drawing: floor lines, colour by use, quiet streets, zoom to the new building, one card at a time | high | medium | 4.4, 4.8. **Built: V384** |
+| 4 | The limits filled in from the district, and a first building that uses them | high | medium | 4.4. **Already specified for Philadelphia: V375 parts A and B** (pull request 276). **Built: V375** |
+| 5 | A simple first screen: the five steps, one row of tools for the step in use, one number bar | high | medium | 4.3. **Built: V377** |
 | 6 | Three ready templates: homes, mixed use, industrial | high | medium | 4.6 |
 | 7 | Start with one small window: address, units, lot | medium | small | 4.8 |
 | 8 | Lots in more places, or draw a lot by clicking on the map | high | medium | 4.4: Austin |

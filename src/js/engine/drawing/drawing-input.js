@@ -30,6 +30,7 @@ import { bimOcctRevolvePoint } from '../solids/occt-tools.js';
 import { bimOcctEdgeClick, bimOcctEdgeDraw, bimOcctEdgeFinish } from '../solids/occt-features.js';
 import { bimJointAxisPoint } from '../assembly/joints.js';
 import { toScreen } from '../io/import-entry.js';
+import { bimCdStreet } from '../map/clear-drawing.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPtHover } from '../gizmo/pointer-answers.js';
 import {
@@ -636,7 +637,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle=col;
-    for(i=0;i<gp.length;i++)ctx.fillRect(gp[i][0]-2.5,gp[i][1]-2.5,5,5);
+    if(!(look&&look.quiet))for(i=0;i<gp.length;i++)ctx.fillRect(gp[i][0]-2.5,gp[i][1]-2.5,5,5);   /* __acad3dV384: no square at every corner of a neighbour's line */
     ctx.restore();
   }
   /* __acad3dV96: hatch, drawn under the linework. This is the one pattern sink that is NOT
@@ -718,7 +719,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(!bimLayerShown(o))continue;
       var lk=bimLayerLook(o);
       if(o.plWidth>0)lk=bimWideLook(lk,o,V,W,H);   /* __acad3dV265: a polyline's global width, at drawing scale */
-      (A3D.lastLook||(A3D.lastLook={}))[o.id]=lk;   /* what was decided, for the suite to read */
+      (A3D.lastLook||(A3D.lastLook={}))[o.id]=lk;
+      if(o.context&&!lit[o.id])lk={color:lk.color,dash:lk.dash,width:o.context.kind==='roads'?0.7:lk.width,alpha:lk.alpha*bimCdStreet(o,false),quiet:true};   /* __acad3dV384 */   /* what was decided, for the suite to read */
       if(bimIsPoint(o)){                        /* __acad3dV93 */
         var pmSeg=bimPointMarkerSegs(o.pts[0]),pmQ=bimObjOffset(o),pmK;
         for(pmK=0;pmK<pmSeg.length;pmK++)

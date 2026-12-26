@@ -1,4 +1,5 @@
 import { faceNormal } from '../core/mesh-primitives.js';
+import { bimFlEdges, bimFlLines } from '../site-tools/floor-lines.js';
 import { A3D_WALK } from '../walk/walk-mode.js';
 
   // ---- __acad3dV27: WebGL renderer. The canvas-2D path transformed every vertex, sorted every
@@ -96,8 +97,8 @@ import { A3D_WALK } from '../walk/walk-mode.js';
     if(!isFinite(n))n=0x7f9db8;
     return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];
   }
-  function bimGlBuildObjBuffer(G,m){
-    var gl=G.gl,tri=[],nrm=[],edge=[],i,j;
+  function bimGlBuildObjBuffer(G,m,fk){   /* __acad3dV384: fk, a mass's floor to floor: its edges once each, and its floors apart */
+    var gl=G.gl,tri=[],nrm=[],edge=[],i,j,own=fk>=0&&!m.fe?bimFlEdges(m):null,fl=fk>0?bimFlLines(m,fk):[];
     for(i=0;i<m.f.length;i++){
       var fc=m.f[i];
       if(fc.length<3)continue;
@@ -109,11 +110,12 @@ import { A3D_WALK } from '../walk/walk-mode.js';
         tri.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
         nrm.push(n[0],n[1],n[2], n[0],n[1],n[2], n[0],n[1],n[2]);
       }
-      if(!m.fe)for(j=0;j<fc.length;j++){
+      if(!m.fe&&!own)for(j=0;j<fc.length;j++){
         var p1=m.v[fc[j]],p2=m.v[fc[(j+1)%fc.length]];
         edge.push(p1[0],p1[1],p1[2], p2[0],p2[1],p2[2]);
       }
     }
+    if(own)edge=own.e;
     if(m.fe)for(i=0;i<m.fe.length;i++){var e1=m.v[m.fe[i][0]],e2=m.v[m.fe[i][1]];if(e1&&e2)edge.push(e1[0],e1[1],e1[2],e2[0],e2[1],e2[2]);}   /* __acad3dV195 */
     function mk(arr){
       var b=gl.createBuffer();
@@ -121,7 +123,7 @@ import { A3D_WALK } from '../walk/walk-mode.js';
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);
       return b;
     }
-    return {meshRef:m,pos:mk(tri),norm:mk(nrm),count:tri.length/3,
+    return {meshRef:m,fk:fk,floor:fl.length?mk(fl):null,floorCount:fl.length/3,pos:mk(tri),norm:mk(nrm),count:tri.length/3,
       edge:edge.length?mk(edge):null,edgeCount:edge.length/3,faces:m.f.length};
   }
   function bimGlDisposeBuffer(G,rec){
@@ -129,6 +131,7 @@ import { A3D_WALK } from '../walk/walk-mode.js';
     if(rec.pos)gl.deleteBuffer(rec.pos);
     if(rec.norm)gl.deleteBuffer(rec.norm);
     if(rec.edge)gl.deleteBuffer(rec.edge);
+    if(rec.floor)gl.deleteBuffer(rec.floor);
   }
   /* setters: other files assign these through them (an ES module cannot assign to an import) */
   function setA3D_GL(v){A3D_GL=v;return v;}

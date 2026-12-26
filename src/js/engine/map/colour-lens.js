@@ -13,6 +13,7 @@ import { bimSkCol } from '../render/surface-kinds.js';
 import { bimClsAssign } from './classify.js';
 import { bimDataClsScale, bimDataLegendTitle } from './data-symbology.js';
 import { bimDataPasses } from './data-filter-ui.js';
+import { bimCdKey, bimCdUnder } from './clear-drawing.js';
 import { bimDataFeats, bimDataList } from './data-layers.js';
 import { paint } from './terrain-3d.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
@@ -217,6 +218,7 @@ import { bimXvPos } from '../views/explode-view.js';
     if(A3D.sheetCapture||A3D_PLOT.on)return;
     var blocks=[],c=bimLensCurrent(),st=bimLensSettings(),L=bimDataList(),i,ds,rows;
     if(c.by&&c.scale){rows=bimLensRows(c.scale,c.none);if(rows.length)blocks.push({title:bimLensTitle(st),rows:rows});}
+    else if(!c.by){rows=bimCdKey();if(rows.length)blocks.push({title:'Uses',rows:rows});}   /* __acad3dV384 */
     for(i=0;i<L.length;i++){
       if(!L[i].visible||!L[i].by)continue;
       ds=bimDataLensScale(L[i]);
@@ -236,7 +238,7 @@ import { bimXvPos } from '../views/explode-view.js';
         h+=rowH*(1+b.show.length+(more?1:0))+(i?6:0);
       }
       w=Math.ceil(w+pad*2+10);h+=pad;
-      x=sr.x+12;y=sr.y+12;
+      x=sr.x+12;y=bimCdUnder(sr.y+12);
       if(A3D.lastRoomLegend&&A3D.lastRoomLegend.box)y=A3D.lastRoomLegend.box[1]+A3D.lastRoomLegend.box[3]+8;
       ctx.globalAlpha=1;
       ctx.fillStyle='rgba(22,26,32,0.9)';ctx.fillRect(x,y,w,h);
@@ -281,6 +283,6 @@ import { bimXvPos } from '../views/explode-view.js';
   }
 export {
   A3D_LENS, BIM_LENS_BY, BIM_LENS_LABEL, BIM_LENS_MAX_ROWS, BIM_LENS_NONE, BIM_LENS_RAMP, bimDataAttrKeys,
-  bimDataFeatCol, bimDataLensScale, bimGlDrawFaces, bimLensCol, bimLensPropKeys, bimLensRows, bimLensSet,
-  bimLensSettings, bimLensValue, drawLensLegend
+  bimDataFeatCol, bimDataLensScale, bimGlDrawFaces, bimLensBuilt, bimLensCol, bimLensPropKeys, bimLensRows,
+  bimLensSet, bimLensSettings, bimLensValue, drawLensLegend
 };

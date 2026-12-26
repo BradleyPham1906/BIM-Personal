@@ -1,12 +1,14 @@
-import { A3D } from '../core/state.js';
-import { LIGHT, TYPES, faceNormal, meshOf } from '../core/mesh-primitives.js';
+import { A3D, el } from '../core/state.js';
+import { LIGHT, TYPES, camVecs, faceNormal, meshOf } from '../core/mesh-primitives.js';
 import { bimLayerAlpha, bimLayerShown } from '../layers/layer-rules.js';
+import { bimFlEdges, bimFlFtf, bimFlLines, bimFlShown } from '../site-tools/floor-lines.js';
 import {
   A3D_GL, BIM_EDGE_PULL, GL_EDGE_FACE_LIMIT, bimGlCompile, bimGlProjMatrix, bimGlViewMatrix, bimHexToRgb
 } from './webgl.js';
 import { BIM_SK_ROOF_NY, bimSkCol, bimSkRoofCol, bimSkRoofy } from './surface-kinds.js';
 import { A3D_GPU } from './webgpu.js';
 import { bimLensCol } from '../map/colour-lens.js';
+import { bimCdPart, bimCdStreet } from '../map/clear-drawing.js';
 import { bimCtxSettings } from '../map/site-context.js';
 import { bimPsLit } from '../editing/pick-several.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
@@ -28,7 +30,7 @@ import { bimXvPos } from '../views/explode-view.js';
   }
   var A3D_SCENE=null;
   function bimScene(){
-    return A3D_SCENE||(A3D_SCENE={cap:0,data:null,slots:{},roof:{},free:[],next:0,chunks:[],of:{},dirty:{},cells:{},mark:{},n:0,
+    return A3D_SCENE||(A3D_SCENE={cap:0,data:null,slots:{},roof:{},floor:{},free:[],next:0,chunks:[],of:{},dirty:{},cells:{},mark:{},n:0,
       st:null,tot:{frames:0,rebuilt:0,rebuiltVerts:0,uploads:0,uploadBytes:0,recorded:0}});
   }
   /* an engine's record of the table: rows lo..hi still to send, or all of it when it has none */
@@ -45,6 +47,11 @@ import { bimXvPos } from '../views/explode-view.js';
     var s=bimGbAlloc(B);
     B.roof[id]=s;
     return s;
+  }
+  /* __acad3dV384: a mass's floor lines, on a row of their own: their colour, and whether they are far enough apart to show */
+  function bimGbFloorSlot(B,id){
+    if(!B.floor.hasOwnProperty(id))B.floor[id]=bimGbAlloc(B);
+    return B.floor[id];
   }
   function bimGbAlloc(B){
     var s=B.free.length?B.free.pop():B.next++;
@@ -65,8 +72,10 @@ import { bimXvPos } from '../views/explode-view.js';
   function bimGbVerts(m){var n=0,i;for(i=0;i<m.f.length;i++)if(m.f[i].length>=3)n+=(m.f[i].length-2)*3;return n;}
   /* a chunk's arrays, from its objects' meshes; a mesh shared by many objects is triangulated once */
   function bimGbBuild(B,c){
-    var n=0,e=0,i,j,k,id,m,cache=[],fv,ev,tri,ed;
-    for(i=0;i<c.ids.length;i++){m=c.refs[c.ids[i]];n+=bimGbVerts(m);if(m.fe)e+=m.fe.length*2;else for(j=0;j<m.f.length;j++)if(m.f[j].length>=3)e+=m.f[j].length*2;}   /* __acad3dV195 */
+    var n=0,e=0,i,j,k,id,m,cache=[],fv,ev,tri,ed,fe={},fl={};
+    for(i=0;i<c.ids.length;i++){m=c.refs[c.ids[i]];n+=bimGbVerts(m);id=c.ids[i];k=c.fk[id];
+      if(k>=0&&!m.fe)fe[id]=bimFlEdges(m);if(k>0){fl[id]=bimFlLines(m,k);e+=fl[id].length/3;}   /* __acad3dV384: a mass's edges once each, none across a flat face, and its floors */
+      if(fe[id])e+=fe[id].e.length/3;else if(m.fe)e+=m.fe.length*2;else for(j=0;j<m.f.length;j++)if(m.f[j].length>=3)e+=m.f[j].length*2;}   /* __acad3dV195 */
     tri=new Float32Array(n*7);ed=new Float32Array(e*4);fv=0;ev=0;
     for(i=0;i<c.ids.length;i++){
       id=c.ids[i];m=c.refs[id];var s=B.slots[id],T=null;
@@ -87,7 +96,9 @@ import { bimXvPos } from '../views/explode-view.js';
       }
       var rs=B.roof.hasOwnProperty(id)?B.roof[id]:s;   /* __acad3dV197: a building's roof triangles on its roof row */
       for(j=0;j<T.t.length;j+=6){tri[fv++]=T.t[j];tri[fv++]=T.t[j+1];tri[fv++]=T.t[j+2];tri[fv++]=T.t[j+3];tri[fv++]=T.t[j+4];tri[fv++]=T.t[j+5];tri[fv++]=T.u[(j/18)|0]?rs:s;}
-      for(j=0;j<T.e.length;j+=3){ed[ev++]=T.e[j];ed[ev++]=T.e[j+1];ed[ev++]=T.e[j+2];ed[ev++]=s;}
+      var el2=fe[id]?fe[id].e:T.e,fs=fl[id];
+      for(j=0;j<el2.length;j+=3){ed[ev++]=el2[j];ed[ev++]=el2[j+1];ed[ev++]=el2[j+2];ed[ev++]=s;}
+      if(fs)for(j=0;j<fs.length;j+=3){ed[ev++]=fs[j];ed[ev++]=fs[j+1];ed[ev++]=fs[j+2];ed[ev++]=B.floor[id];}
     }
     c.tri=tri;c.ed=ed;c.count=n;c.ecount=e;c.verts=n;c.dirty=false;c.ver=(c.ver||0)+1;
     B.st.rebuilt++;B.st.rebuiltVerts+=n;
@@ -114,7 +125,7 @@ import { bimXvPos } from '../views/explode-view.js';
   function bimSceneExtra(list){A3D_SCENE_EXTRA=list||[];return A3D_SCENE_EXTRA.length;}
   function bimSceneExtras(){return A3D_SCENE_EXTRA;}
   function bimSceneSync(){
-    var B=bimScene(),i,o,m,id,c,seenN=0,mark=B.mark,totalFaces=0,hasTrans=false,lit=bimPsLit(A3D),noEdge=!bimCtxSettings().edges,v=[0,0,0,0,0,0,0,0],t0=performance.now(),rgbOf={},typeCol={};   /* __acad3dV156 */
+    var B=bimScene(),i,o,m,id,c,seenN=0,mark=B.mark,totalFaces=0,edgeFaces=0,fk,keep={},VW=camVecs(A3D.cam),cw=el.cv?el.cv.clientWidth:0,ch=el.cv?el.cv.clientHeight:0,hasTrans=false,lit=bimPsLit(A3D),noEdge=!bimCtxSettings().edges,v=[0,0,0,0,0,0,0,0],t0=performance.now(),rgbOf={},typeCol={};   /* __acad3dV156 */
     B.st={draws:0,chunks:0,rebuilt:0,rebuiltVerts:0,uploads:0,uploadBytes:0,objects:0,culled:0,recorded:0};
     A3D.lastGlAlpha={};
     B.frame=(B.frame||0)+1;
@@ -129,9 +140,11 @@ import { bimXvPos } from '../views/explode-view.js';
       c=B.of[id];
       if(!c){   /* __acad3dV155: into the open chunk of its cell */
         var nv=bimGbVerts(m),lb=bimMeshBox(m),cell=Math.floor((o.pos[0]+(lb[0]+lb[3])/2)/BIM_GB_CELL)+','+Math.floor((o.pos[2]+(lb[2]+lb[5])/2)/BIM_GB_CELL),last=B.cells[cell];
-        if(!last||last.verts+nv>BIM_GB_CHUNK){last={ids:[],refs:{},lb:{},verts:0,count:0,ecount:0,tri:null,ed:null,ver:0,gl:null,gpu:null,dirty:true,cell:cell,wb:[0,0,0,0,0,0],cull:false};B.chunks.push(last);B.cells[cell]=last;}
+        if(!last||last.verts+nv>BIM_GB_CHUNK){last={ids:[],refs:{},lb:{},fk:{},verts:0,count:0,ecount:0,tri:null,ed:null,ver:0,gl:null,gpu:null,dirty:true,cell:cell,wb:[0,0,0,0,0,0],cull:false};B.chunks.push(last);B.cells[cell]=last;}
         last.ids.push(id);last.refs[id]=m;last.lb[id]=lb;last.verts+=nv;last.dirty=true;B.of[id]=last;c=last;B.n++;
       }else if(c.refs[id]!==m){c.verts+=bimGbVerts(m)-bimGbVerts(c.refs[id]);c.refs[id]=m;c.lb[id]=bimMeshBox(m);c.dirty=true;}
+      fk=bimFlFtf(o);if(c.fk[id]!==fk){c.fk[id]=fk;c.dirty=true;}   /* __acad3dV384 */
+      if(fk>0)bimGbFloorSlot(B,id);
       /* the chunk's box: its objects where they stand now */
       var wb=c.wb,ob=c.lb[id],op=bimXvPos(o);   /* __acad3dV275: lifted by the Explode view, where it is drawn */
       if(wb.f!==B.frame){wb[0]=wb[1]=wb[2]=Infinity;wb[3]=wb[4]=wb[5]=-Infinity;wb.f=B.frame;}
@@ -139,14 +152,22 @@ import { bimXvPos } from '../views/explode-view.js';
       if(op[0]+ob[3]>wb[3])wb[3]=op[0]+ob[3];if(op[1]+ob[4]>wb[4])wb[4]=op[1]+ob[4];if(op[2]+ob[5]>wb[5])wb[5]=op[2]+ob[5];
       var shown=bimLayerShown(o)&&bimObjectVisibleOnLevel(o),la=1,col=null;
       if(shown){
-        la=bimLayerAlpha(o);A3D.lastGlAlpha[id]=la;totalFaces+=m.f.length;if(la<1)hasTrans=true;
-        var lx=bimLensCol(o),kx=lx?null:bimSkCol(o),hx=lx||kx||o.col;   /* __acad3dV197: the lens, then the palette, then its own */
+        la=bimLayerAlpha(o);A3D.lastGlAlpha[id]=la;totalFaces+=m.f.length;if(!(noEdge&&o.context))edgeFaces+=m.f.length;
+        la*=bimCdStreet(o,lit[id]);if(la<1)hasTrans=true;   /* __acad3dV384: the streets quiet over a map */
+        var lx=bimLensCol(o),kx=lx?null:bimSkCol(o),hx=lx||kx||bimCdPart(o,keep)||o.col;   /* __acad3dV197: the lens, then the palette, then its own */
         if(!hx){hx=typeCol[o.t];if(hx===undefined)hx=typeCol[o.t]=(TYPES[o.t]&&TYPES[o.t].c)||'#7f9db8';}   /* __acad3dV156: a type's colour once a frame */
         col=rgbOf[hx]||(rgbOf[hx]=bimHexToRgb(hx));
       }
       v[0]=op[0];v[1]=op[1];v[2]=op[2];v[3]=shown?la:-1;
       v[4]=col?col[0]:0;v[5]=col?col[1]:0;v[6]=col?col[2]:0;v[7]=lit[id]||((noEdge&&o.context)?3:0);   /* __acad3dV380: all that is chosen; __acad3dV202b: 3, a context object drawn without its edges */
       bimGbPut(B,s,v);
+      if(B.floor.hasOwnProperty(id)){   /* __acad3dV384: its floor lines: darker than it, or as chosen */
+        fk=[v[3],v[4],v[5],v[6],v[7]];
+        if(!shown||!bimFlShown(o,c.fk[id],VW,cw,ch))v[3]=-1;
+        if(lit[id]===2){v[4]=1;v[5]=0.706;v[6]=0.329;}else if(lit[id]){v[4]=0.306;v[5]=0.631;v[6]=1;}else{v[4]*=0.45;v[5]*=0.45;v[6]*=0.45;}
+        v[7]=4;bimGbPut(B,B.floor[id],v);
+        v[3]=fk[0];v[4]=fk[1];v[5]=fk[2];v[6]=fk[3];v[7]=fk[4];
+      }
       if(B.roof.hasOwnProperty(id)){   /* __acad3dV197: the roof row is the object's, in the roof colour when the palette chose its colour */
         var rc=kx?bimSkRoofCol():null,rgb=rc?(rgbOf[rc]||(rgbOf[rc]=bimHexToRgb(rc))):null;
         if(rgb){v[4]=rgb[0];v[5]=rgb[1];v[6]=rgb[2];}
@@ -156,9 +177,10 @@ import { bimXvPos } from '../views/explode-view.js';
     /* the objects gone: out of their chunk, their slot free; looked for only when the count says some are */
     if(seenN!==B.n)B.st.scanned=1;
     if(seenN!==B.n)for(id in B.of)if(B.of.hasOwnProperty(id)&&mark[id]!==B.frame){
-      c=B.of[id];c.ids.splice(c.ids.indexOf(id),1);c.verts-=bimGbVerts(c.refs[id]);delete c.refs[id];delete c.lb[id];c.dirty=true;
+      c=B.of[id];c.ids.splice(c.ids.indexOf(id),1);c.verts-=bimGbVerts(c.refs[id]);delete c.refs[id];delete c.lb[id];delete c.fk[id];c.dirty=true;
       delete B.of[id];delete mark[id];B.n--;B.free.push(B.slots[id]);bimGbPut(B,B.slots[id],[0,0,0,-1,0,0,0,0]);delete B.slots[id];
       if(B.roof.hasOwnProperty(id)){B.free.push(B.roof[id]);bimGbPut(B,B.roof[id],[0,0,0,-1,0,0,0,0]);delete B.roof[id];}   /* __acad3dV197 */
+      if(B.floor.hasOwnProperty(id)){B.free.push(B.floor[id]);bimGbPut(B,B.floor[id],[0,0,0,-1,0,0,0,0]);delete B.floor[id];}   /* __acad3dV384 */
     }
     for(i=B.chunks.length-1;i>=0;i--){
       c=B.chunks[i];
@@ -166,7 +188,7 @@ import { bimXvPos } from '../views/explode-view.js';
       if(c.dirty)bimGbBuild(B,c);
     }
     B.st.prepMs=performance.now()-t0;   /* the table and the rebuilds: the main thread's share */
-    return {S:B,totalFaces:totalFaces,hasTrans:hasTrans,edges:totalFaces<=GL_EDGE_FACE_LIMIT};
+    return {S:B,totalFaces:totalFaces,hasTrans:hasTrans,edges:edgeFaces<=GL_EDGE_FACE_LIMIT};   /* __acad3dV384: the neighbours and streets, drawn without edges, do not count */
   }
   /* __acad3dV155: a chunk wholly outside the view is not drawn: its box's eight corners all beyond
      one side of the view (or behind the eye, or past the far plane) */
@@ -211,9 +233,9 @@ import { bimXvPos } from '../views/explode-view.js';
       ' vec4 b=texture2D(uTab,vec2((col+1.5)/uTabSize.x,(row+0.5)/uTabSize.y));'+
       ' bool tr=a.w<0.999;'+
       ' if(a.w<0.0||(uPass<0.5&&tr)||(uPass>0.5&&!tr)){gl_Position=vec4(2.0,2.0,2.0,1.0);vNorm=vec3(0.0,1.0,0.0);vCol=vec4(0.0);vBoost=0.0;return;}'+
-      ' if(uEdge>0.5&&b.w>2.5){gl_Position=vec4(2.0,2.0,2.0,1.0);vNorm=vec3(0.0,1.0,0.0);vCol=vec4(0.0);vBoost=0.0;return;}'+   /* __acad3dV202b */
+      ' if(uEdge>0.5&&b.w>2.5&&b.w<3.5){gl_Position=vec4(2.0,2.0,2.0,1.0);vNorm=vec3(0.0,1.0,0.0);vCol=vec4(0.0);vBoost=0.0;return;}'+   /* __acad3dV202b */
       ' vNorm=aNorm;vBoost=0.0;'+
-      ' if(uEdge>0.5){vCol=vec4(b.w>1.5?vec3(1.0,0.706,0.329):(b.w>0.5?vec3(0.306,0.631,1.0):vec3(0.09,0.10,0.11)),a.w);}'+
+      ' if(uEdge>0.5){vCol=vec4(b.w>3.5?b.xyz:b.w>1.5?vec3(1.0,0.706,0.329):(b.w>0.5?vec3(0.306,0.631,1.0):vec3(0.09,0.10,0.11)),a.w);}'+
       ' else{vCol=vec4(b.xyz,a.w);if(b.w>0.5&&b.w<1.5)vBoost=0.25;}'+
       ' vec3 w=aPos+a.xyz;if(uEdge>0.5)w+=(uEye-w)*'+BIM_EDGE_PULL.toFixed(6)+';'+   /* __acad3dV154 */
       ' gl_Position=uProj*uView*vec4(w,1.0);}';

@@ -3045,6 +3045,8 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;b
 body.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{left:calc((100% - var(--cs-props,0px))/2);max-width:calc(100% - var(--cs-props,0px) - 40px)}
 body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
 body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px)}
+/* V384: a message comes above the tools, not over the step's card */
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 72px)}
 body.a3d-cs-props:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 12px)}
 body.a3d-cs .a3d-tpal{display:none!important}
 body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{top:auto!important;bottom:calc(var(--cs-foot,30px) + 14px);left:auto!important;right:12px}
@@ -8909,7 +8911,7 @@ function bimInv6(A) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle=col;
-    for(i=0;i<gp.length;i++)ctx.fillRect(gp[i][0]-2.5,gp[i][1]-2.5,5,5);
+    if(!(look&&look.quiet))for(i=0;i<gp.length;i++)ctx.fillRect(gp[i][0]-2.5,gp[i][1]-2.5,5,5);   /* __acad3dV384: no square at every corner of a neighbour's line */
     ctx.restore();
   }
   /* __acad3dV96: hatch, drawn under the linework. This is the one pattern sink that is NOT
@@ -8991,7 +8993,8 @@ function bimInv6(A) {
       if(!bimLayerShown(o))continue;
       var lk=bimLayerLook(o);
       if(o.plWidth>0)lk=bimWideLook(lk,o,V,W,H);   /* __acad3dV265: a polyline's global width, at drawing scale */
-      (A3D.lastLook||(A3D.lastLook={}))[o.id]=lk;   /* what was decided, for the suite to read */
+      (A3D.lastLook||(A3D.lastLook={}))[o.id]=lk;
+      if(o.context&&!lit[o.id])lk={color:lk.color,dash:lk.dash,width:o.context.kind==='roads'?0.7:lk.width,alpha:lk.alpha*bimCdStreet(o,false),quiet:true};   /* __acad3dV384 */   /* what was decided, for the suite to read */
       if(bimIsPoint(o)){                        /* __acad3dV93 */
         var pmSeg=bimPointMarkerSegs(o.pts[0]),pmQ=bimObjOffset(o),pmK;
         for(pmK=0;pmK<pmSeg.length;pmK++)
@@ -20093,7 +20096,7 @@ function bimOpnToWall(rect, len, height) {
       w=ctx.measureText(title).width;
       for(i=0;i<rows.length;i++){tw=sw+6+ctx.measureText(rows[i].name).width+(rows[i].note?10+ctx.measureText(rows[i].note).width:0);if(tw>w)w=tw;}
       w=Math.ceil(w+pad*2);h=pad*2+rowH*(rows.length+1);
-      x=sr.x+12;y=sr.y+12;
+      x=sr.x+12;y=bimCdUnder(sr.y+12);   /* __acad3dV384 */
       ctx.globalAlpha=1;
       ctx.fillStyle='rgba(22,26,32,0.9)';ctx.fillRect(x,y,w,h);
       ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=1;ctx.strokeRect(x+0.5,y+0.5,w-1,h-1);
@@ -25717,7 +25720,7 @@ function bimUnFresh(){return bimUnNew(bimUnRaw(),typeof navigator==='undefined'?
     var objs=ids.map(objById).filter(function(o){return !!bimUsageTarget(o);});
     if(!objs.length){a3dToast('Select a room, a floor or a mass to give it a usage');return 0;}
     pushUndo();
-    objs.forEach(function(o){if(u)o.usage=u.id;else delete o.usage;n++;});
+    objs.forEach(function(o){if(u)o.usage=u.id;else delete o.usage;bimCdUse(o);n++;});   /* __acad3dV384: in its use's colour */
     refreshTree();refreshProps();paint();saveSoon();
     a3dToast(u?(u.name+' given to '+n+' object'+(n===1?'':'s')):('Usage cleared on '+n+' object'+(n===1?'':'s')));
     return n;
@@ -25763,7 +25766,7 @@ function bimUnFresh(){return bimUnNew(bimUnRaw(),typeof navigator==='undefined'?
         if(bimUsages().some(function(o){return o.id!==u.id&&o.name.toLowerCase()===x.toLowerCase();}))return 'There is already a usage called '+x;
         u.name=x;return;
       }
-      if(fld==='color'){if(!/^#[0-9a-fA-F]{6}$/.test(v))return 'That is not a colour';u.color=v.toLowerCase();return;}
+      if(fld==='color'){if(!/^#[0-9a-fA-F]{6}$/.test(v))return 'That is not a colour';x=u.color;u.color=v.toLowerCase();bimCdUseColour(u,x);return;}
       x=f.getAttribute('data-unlen')?bimUnGet(f):parseFloat(v);
       if(!isFinite(x))return 'That must be a number';
       if(fld==='gfa'||fld==='nsa'){if(x<0||x>100)return 'A ratio is from 0 to 100%';u[fld]=x/100;return;}
@@ -26884,7 +26887,7 @@ function bimBldUseDrop(id){
   function bimLensHtml(){
     var st=bimLensSettings(),o='<option value=""'+(st.by?'':' selected')+'>Off</option>',i,r='',keys,k;
     for(i=0;i<BIM_LENS_BY.length;i++)o+='<option value="'+BIM_LENS_BY[i]+'"'+(st.by===BIM_LENS_BY[i]?' selected':'')+'>'+BIM_LENS_LABEL[BIM_LENS_BY[i]]+'</option>';
-    r+=bimPropRow('Colour by','<select data-proplens="by" aria-label="Colour the model by">'+o+'</select>');
+    r+=bimPropRow('Colour by','<select data-proplens="by" aria-label="Colour the model by">'+o+'</select>')+bimCdUsesHtml();
     if(st.by==='prop'){
       keys=bimLensPropKeys();
       if(st.prop&&keys.indexOf(st.prop)<0)keys.unshift(st.prop);
@@ -26908,6 +26911,7 @@ function bimBldUseDrop(id){
     var f=ev.target&&ev.target.closest?ev.target.closest('[data-proplens]'):null;
     if(!f)return false;
     var k=f.getAttribute('data-proplens'),st=bimLensSettings();
+    if(k==='uses'){bimCdUsesSet(f.value==='on');return true;}   /* __acad3dV384 */
     if(k==='by'){bimLensSet(f.value,f.value==='prop'?st.prop:'');return true;}
     if(k==='prop'){bimLensSet('prop',f.value);return true;}
     return false;
@@ -42271,7 +42275,7 @@ function bimMnUse(id,use){
   var o=objById(id);
   if(!bimMnIs(o)||(use&&!bimUsageById(use)))return false;
   if(!o.made)bimUsageAssign([id],use||null);
-  else{pushUndo();if(use)o.usage=use;else delete o.usage;}
+  else{pushUndo();if(use)o.usage=use;else delete o.usage;bimCdUse(o);}
   bimMnDone();
   return true;
 }
@@ -42333,11 +42337,6 @@ function bimMnNewPlan(){
   }
   return {ring:ring,n:n,u:u,ftf:ftf,y:P?(P.y||0)+bimObjOffset(P)[1]:0};
 }
-/* any of it off the drawing: the whole model in view */
-function bimMnSee(o){
-  var W=el.cv?el.cv.clientWidth:0,H=el.cv?el.cv.clientHeight:0,V=camVecs(A3D.cam),q=bimObjOffset(o);
-  if(W&&o.mesh.v.some(function(p){var s=toScreen([p[0]+q[0],p[1]+q[1],p[2]+q[2]],V,W,H);return !s||!(s[0]>=0&&s[0]<=W&&s[1]>=0&&s[1]<=H);}))fitScene();
-}
 function bimMnNew(){
   var p=bimMnNewPlan(),o,k=1;
   if(!p){a3dToast('There is no room left on the lot for another mass: draw one with Another shape');return null;}
@@ -42346,7 +42345,7 @@ function bimMnNew(){
   o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:'Mass '+k,pos:[0,0,0],mesh:padMesh(sketchCCW(p.ring),p.y,p.n*p.ftf),col:p.u?p.u.color:'#9fb7d6',layer:A3D.activeLayer};
   if(p.u)o.usage=p.u.id;
   A3D.objs.push(o);A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];A3D_MN.pick=o.id;
-  bimMnSee(o);
+  bimCdSee([o.id]);   /* __acad3dV384 */
   refreshTree();refreshProps();paint();saveSoon();bimPbDraw();
   bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');
   if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');
@@ -42419,6 +42418,85 @@ function bimMnWire(){
   },true);
   ['pointerup','pointercancel'].forEach(function(n){window.addEventListener(n,stop,true);});
   window.addEventListener('blur',stop);   /* the window's own: a button drawn again also blurs */
+}
+
+/* floor-lines.js -- V384 (docs/work-orders/v384/SPEC.md): the lines of a mass. A line round it at every storey, and its edges without
+   the lines that only cut a flat face into triangles. Worked out once for a shape and kept beside it, never saved. The graphics card
+   draws them with the edges (render/gpu-batches.js), the 2D drawing with each face (map/terrain-3d.js). */
+var BIM_FL={faces:4000,most:200,px:4};
+/* its floor to floor when it shows storeys; 0: a mass without them; -1: no mass */
+function bimFlFtf(o){
+  if(!o||o.context||o.envelope||o.asset||(o.t==='solid'?!o.mesh||(o.bim&&o.bim.type):!o.prm))return -1;
+  if(!o.usage&&!(o.massing&&o.massing.ftf>0))return 0;
+  return bimMassFtf(o,o.usage?bimUsageById(o.usage):null);
+}
+/* kept with the shape, out of what is saved and copied */
+function bimFlKept(m){
+  if(!m._fl||m._fl.v!==m.v||m._fl.f!==m.f)Object.defineProperty(m,'_fl',{value:{v:m.v,f:m.f,lines:{}},enumerable:false,configurable:true,writable:true});
+  return m._fl;
+}
+/* {soft: for each face which of its sides are drawn, e: those sides once each, six numbers a line}; null when it has too many faces */
+function bimFlEdges(m){
+  var K=bimFlKept(m),S={},N=[],e=[],soft;
+  if(K.edges!==undefined)return K.edges;
+  if(m.f.length>BIM_FL.faces)return (K.edges=null);
+  function at(p){return Math.round(p[0]*1000)+','+Math.round(p[1]*1000)+','+Math.round(p[2]*1000);}
+  function key(f,j){var a=at(m.v[f[j]]),b=at(m.v[f[(j+1)%f.length]]);return a<b?a+'|'+b:b+'|'+a;}
+  m.f.forEach(function(f,i){
+    N[i]=faceNormal(f.map(function(v){return m.v[v];}));
+    f.forEach(function(v,j){var k=key(f,j);(S[k]=S[k]||[]).push(i);});
+  });
+  soft=m.f.map(function(f,i){
+    return f.map(function(v,j){
+      var L=S[key(f,j)],q=m.v[f[j]],r=m.v[f[(j+1)%f.length]],flat=L.some(function(o){return o!==i&&Math.abs(bimV3Dot(N[o],N[i]))>0.9999;});
+      if(!flat&&L[0]===i)e.push(q[0],q[1],q[2],r[0],r[1],r[2]);
+      return !flat;
+    });
+  });
+  return (K.edges={soft:soft,e:e});
+}
+/* the heights of the floors above the ground floor, of a shape from lo to hi */
+function bimFlLevels(lo,hi,ftf){
+  var out=[],n=ftf>0?Math.min(BIM_FL.most,Math.floor((hi-lo)/ftf+1e-6)):0,k;
+  for(k=1;k<n||(k===n&&hi-lo-n*ftf>0.05);k++)out.push(lo+k*ftf);
+  return out;
+}
+/* where a flat face meets a height: [[a, b], ...]; none for one that lies level */
+function bimFlCut(P,y){
+  var X=[],i,a,b,t,k,out=[];
+  for(i=0;i<P.length;i++){
+    a=P[i];b=P[(i+1)%P.length];
+    if((a[1]<y)===(b[1]<y))continue;
+    t=(y-a[1])/(b[1]-a[1]);
+    X.push([a[0]+(b[0]-a[0])*t,y,a[2]+(b[2]-a[2])*t]);
+  }
+  if(X.length>2){
+    k=Math.abs(X[0][0]-X[1][0])>=Math.abs(X[0][2]-X[1][2])?0:2;
+    X.sort(function(p,q){return p[k]-q[k];});
+  }
+  for(i=0;i+1<X.length;i+=2)out.push([X[i],X[i+1]]);
+  return out;
+}
+/* a shape's floor lines, six numbers a line, where the shape is drawn from */
+function bimFlLines(m,ftf){
+  var K=bimFlKept(m),out=[],lo=Infinity,hi=-Infinity,L;
+  if(!(ftf>0)||m.f.length>BIM_FL.faces)return out;
+  if(K.lines[ftf])return K.lines[ftf];
+  m.v.forEach(function(p){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1]);});
+  L=bimFlLevels(lo,hi,ftf);
+  if(L.length)m.f.forEach(function(f){
+    var P=f.map(function(v){return m.v[v];});
+    L.forEach(function(y){bimFlCut(P,y).forEach(function(s){out.push(s[0][0],s[0][1],s[0][2],s[1][0],s[1][1],s[1][2]);});});
+  });
+  K.lines={};K.lines[ftf]=out;
+  return out;
+}
+/* far enough apart on the drawing to be told from one another */
+function bimFlShown(o,ftf,V,W,H){
+  var q=bimXvPos(o),m=meshOf(o),p=m.v[0],a,b;
+  if(!(ftf>0)||!W)return false;
+  a=toScreen([p[0]+q[0],p[1]+q[1],p[2]+q[2]],V,W,H);b=toScreen([p[0]+q[0],p[1]+q[1]+ftf,p[2]+q[2]],V,W,H);
+  return !!a&&!!b&&isFinite(a[1]+b[1])&&Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]))>=BIM_FL.px;
 }
 
 
@@ -42673,7 +42751,8 @@ function bimMassToBuilding(ids,anew){
       r={floors:W.floors,walls:W.walls,roofs:W.roofs,area:area,added:add,again:!!b0&&!!anew,over:over};
       r.said=bimMbSaid(r);
       a3dToast(r.said);
-      if(A3D_BCA.open)bimCraftAppSync();else bimMbReveal();
+      if(A3D_BCA.open)bimCraftAppSync();
+      else{bimMbReveal();bimCdSee(A3D.objs.filter(function(o){return o.bim&&o.bim.building;}).map(function(o){return o.id;}));}   /* __acad3dV384 */
       return r;
     });
   }).then(done,function(e){console.warn('[BIM] Mass to building',e);return done(bimMbFail(e));});
@@ -52559,8 +52638,8 @@ function bimBldUseGroups(levels,use){
     if(!isFinite(n))n=0x7f9db8;
     return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];
   }
-  function bimGlBuildObjBuffer(G,m){
-    var gl=G.gl,tri=[],nrm=[],edge=[],i,j;
+  function bimGlBuildObjBuffer(G,m,fk){   /* __acad3dV384: fk, a mass's floor to floor: its edges once each, and its floors apart */
+    var gl=G.gl,tri=[],nrm=[],edge=[],i,j,own=fk>=0&&!m.fe?bimFlEdges(m):null,fl=fk>0?bimFlLines(m,fk):[];
     for(i=0;i<m.f.length;i++){
       var fc=m.f[i];
       if(fc.length<3)continue;
@@ -52572,11 +52651,12 @@ function bimBldUseGroups(levels,use){
         tri.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
         nrm.push(n[0],n[1],n[2], n[0],n[1],n[2], n[0],n[1],n[2]);
       }
-      if(!m.fe)for(j=0;j<fc.length;j++){
+      if(!m.fe&&!own)for(j=0;j<fc.length;j++){
         var p1=m.v[fc[j]],p2=m.v[fc[(j+1)%fc.length]];
         edge.push(p1[0],p1[1],p1[2], p2[0],p2[1],p2[2]);
       }
     }
+    if(own)edge=own.e;
     if(m.fe)for(i=0;i<m.fe.length;i++){var e1=m.v[m.fe[i][0]],e2=m.v[m.fe[i][1]];if(e1&&e2)edge.push(e1[0],e1[1],e1[2],e2[0],e2[1],e2[2]);}   /* __acad3dV195 */
     function mk(arr){
       var b=gl.createBuffer();
@@ -52584,7 +52664,7 @@ function bimBldUseGroups(levels,use){
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);
       return b;
     }
-    return {meshRef:m,pos:mk(tri),norm:mk(nrm),count:tri.length/3,
+    return {meshRef:m,fk:fk,floor:fl.length?mk(fl):null,floorCount:fl.length/3,pos:mk(tri),norm:mk(nrm),count:tri.length/3,
       edge:edge.length?mk(edge):null,edgeCount:edge.length/3,faces:m.f.length};
   }
   function bimGlDisposeBuffer(G,rec){
@@ -52592,6 +52672,7 @@ function bimBldUseGroups(levels,use){
     if(rec.pos)gl.deleteBuffer(rec.pos);
     if(rec.norm)gl.deleteBuffer(rec.norm);
     if(rec.edge)gl.deleteBuffer(rec.edge);
+    if(rec.floor)gl.deleteBuffer(rec.floor);
   }
   /* setters: other files assign these through them (an ES module cannot assign to an import) */
   function setA3D_GL(v){A3D_GL=v;return v;}
@@ -52679,7 +52760,7 @@ function bimBldUseGroups(levels,use){
   }
   var A3D_SCENE=null;
   function bimScene(){
-    return A3D_SCENE||(A3D_SCENE={cap:0,data:null,slots:{},roof:{},free:[],next:0,chunks:[],of:{},dirty:{},cells:{},mark:{},n:0,
+    return A3D_SCENE||(A3D_SCENE={cap:0,data:null,slots:{},roof:{},floor:{},free:[],next:0,chunks:[],of:{},dirty:{},cells:{},mark:{},n:0,
       st:null,tot:{frames:0,rebuilt:0,rebuiltVerts:0,uploads:0,uploadBytes:0,recorded:0}});
   }
   /* an engine's record of the table: rows lo..hi still to send, or all of it when it has none */
@@ -52696,6 +52777,11 @@ function bimBldUseGroups(levels,use){
     var s=bimGbAlloc(B);
     B.roof[id]=s;
     return s;
+  }
+  /* __acad3dV384: a mass's floor lines, on a row of their own: their colour, and whether they are far enough apart to show */
+  function bimGbFloorSlot(B,id){
+    if(!B.floor.hasOwnProperty(id))B.floor[id]=bimGbAlloc(B);
+    return B.floor[id];
   }
   function bimGbAlloc(B){
     var s=B.free.length?B.free.pop():B.next++;
@@ -52716,8 +52802,10 @@ function bimBldUseGroups(levels,use){
   function bimGbVerts(m){var n=0,i;for(i=0;i<m.f.length;i++)if(m.f[i].length>=3)n+=(m.f[i].length-2)*3;return n;}
   /* a chunk's arrays, from its objects' meshes; a mesh shared by many objects is triangulated once */
   function bimGbBuild(B,c){
-    var n=0,e=0,i,j,k,id,m,cache=[],fv,ev,tri,ed;
-    for(i=0;i<c.ids.length;i++){m=c.refs[c.ids[i]];n+=bimGbVerts(m);if(m.fe)e+=m.fe.length*2;else for(j=0;j<m.f.length;j++)if(m.f[j].length>=3)e+=m.f[j].length*2;}   /* __acad3dV195 */
+    var n=0,e=0,i,j,k,id,m,cache=[],fv,ev,tri,ed,fe={},fl={};
+    for(i=0;i<c.ids.length;i++){m=c.refs[c.ids[i]];n+=bimGbVerts(m);id=c.ids[i];k=c.fk[id];
+      if(k>=0&&!m.fe)fe[id]=bimFlEdges(m);if(k>0){fl[id]=bimFlLines(m,k);e+=fl[id].length/3;}   /* __acad3dV384: a mass's edges once each, none across a flat face, and its floors */
+      if(fe[id])e+=fe[id].e.length/3;else if(m.fe)e+=m.fe.length*2;else for(j=0;j<m.f.length;j++)if(m.f[j].length>=3)e+=m.f[j].length*2;}   /* __acad3dV195 */
     tri=new Float32Array(n*7);ed=new Float32Array(e*4);fv=0;ev=0;
     for(i=0;i<c.ids.length;i++){
       id=c.ids[i];m=c.refs[id];var s=B.slots[id],T=null;
@@ -52738,7 +52826,9 @@ function bimBldUseGroups(levels,use){
       }
       var rs=B.roof.hasOwnProperty(id)?B.roof[id]:s;   /* __acad3dV197: a building's roof triangles on its roof row */
       for(j=0;j<T.t.length;j+=6){tri[fv++]=T.t[j];tri[fv++]=T.t[j+1];tri[fv++]=T.t[j+2];tri[fv++]=T.t[j+3];tri[fv++]=T.t[j+4];tri[fv++]=T.t[j+5];tri[fv++]=T.u[(j/18)|0]?rs:s;}
-      for(j=0;j<T.e.length;j+=3){ed[ev++]=T.e[j];ed[ev++]=T.e[j+1];ed[ev++]=T.e[j+2];ed[ev++]=s;}
+      var el2=fe[id]?fe[id].e:T.e,fs=fl[id];
+      for(j=0;j<el2.length;j+=3){ed[ev++]=el2[j];ed[ev++]=el2[j+1];ed[ev++]=el2[j+2];ed[ev++]=s;}
+      if(fs)for(j=0;j<fs.length;j+=3){ed[ev++]=fs[j];ed[ev++]=fs[j+1];ed[ev++]=fs[j+2];ed[ev++]=B.floor[id];}
     }
     c.tri=tri;c.ed=ed;c.count=n;c.ecount=e;c.verts=n;c.dirty=false;c.ver=(c.ver||0)+1;
     B.st.rebuilt++;B.st.rebuiltVerts+=n;
@@ -52765,7 +52855,7 @@ function bimBldUseGroups(levels,use){
   function bimSceneExtra(list){A3D_SCENE_EXTRA=list||[];return A3D_SCENE_EXTRA.length;}
   function bimSceneExtras(){return A3D_SCENE_EXTRA;}
   function bimSceneSync(){
-    var B=bimScene(),i,o,m,id,c,seenN=0,mark=B.mark,totalFaces=0,hasTrans=false,lit=bimPsLit(A3D),noEdge=!bimCtxSettings().edges,v=[0,0,0,0,0,0,0,0],t0=performance.now(),rgbOf={},typeCol={};   /* __acad3dV156 */
+    var B=bimScene(),i,o,m,id,c,seenN=0,mark=B.mark,totalFaces=0,edgeFaces=0,fk,keep={},VW=camVecs(A3D.cam),cw=el.cv?el.cv.clientWidth:0,ch=el.cv?el.cv.clientHeight:0,hasTrans=false,lit=bimPsLit(A3D),noEdge=!bimCtxSettings().edges,v=[0,0,0,0,0,0,0,0],t0=performance.now(),rgbOf={},typeCol={};   /* __acad3dV156 */
     B.st={draws:0,chunks:0,rebuilt:0,rebuiltVerts:0,uploads:0,uploadBytes:0,objects:0,culled:0,recorded:0};
     A3D.lastGlAlpha={};
     B.frame=(B.frame||0)+1;
@@ -52780,9 +52870,11 @@ function bimBldUseGroups(levels,use){
       c=B.of[id];
       if(!c){   /* __acad3dV155: into the open chunk of its cell */
         var nv=bimGbVerts(m),lb=bimMeshBox(m),cell=Math.floor((o.pos[0]+(lb[0]+lb[3])/2)/BIM_GB_CELL)+','+Math.floor((o.pos[2]+(lb[2]+lb[5])/2)/BIM_GB_CELL),last=B.cells[cell];
-        if(!last||last.verts+nv>BIM_GB_CHUNK){last={ids:[],refs:{},lb:{},verts:0,count:0,ecount:0,tri:null,ed:null,ver:0,gl:null,gpu:null,dirty:true,cell:cell,wb:[0,0,0,0,0,0],cull:false};B.chunks.push(last);B.cells[cell]=last;}
+        if(!last||last.verts+nv>BIM_GB_CHUNK){last={ids:[],refs:{},lb:{},fk:{},verts:0,count:0,ecount:0,tri:null,ed:null,ver:0,gl:null,gpu:null,dirty:true,cell:cell,wb:[0,0,0,0,0,0],cull:false};B.chunks.push(last);B.cells[cell]=last;}
         last.ids.push(id);last.refs[id]=m;last.lb[id]=lb;last.verts+=nv;last.dirty=true;B.of[id]=last;c=last;B.n++;
       }else if(c.refs[id]!==m){c.verts+=bimGbVerts(m)-bimGbVerts(c.refs[id]);c.refs[id]=m;c.lb[id]=bimMeshBox(m);c.dirty=true;}
+      fk=bimFlFtf(o);if(c.fk[id]!==fk){c.fk[id]=fk;c.dirty=true;}   /* __acad3dV384 */
+      if(fk>0)bimGbFloorSlot(B,id);
       /* the chunk's box: its objects where they stand now */
       var wb=c.wb,ob=c.lb[id],op=bimXvPos(o);   /* __acad3dV275: lifted by the Explode view, where it is drawn */
       if(wb.f!==B.frame){wb[0]=wb[1]=wb[2]=Infinity;wb[3]=wb[4]=wb[5]=-Infinity;wb.f=B.frame;}
@@ -52790,14 +52882,22 @@ function bimBldUseGroups(levels,use){
       if(op[0]+ob[3]>wb[3])wb[3]=op[0]+ob[3];if(op[1]+ob[4]>wb[4])wb[4]=op[1]+ob[4];if(op[2]+ob[5]>wb[5])wb[5]=op[2]+ob[5];
       var shown=bimLayerShown(o)&&bimObjectVisibleOnLevel(o),la=1,col=null;
       if(shown){
-        la=bimLayerAlpha(o);A3D.lastGlAlpha[id]=la;totalFaces+=m.f.length;if(la<1)hasTrans=true;
-        var lx=bimLensCol(o),kx=lx?null:bimSkCol(o),hx=lx||kx||o.col;   /* __acad3dV197: the lens, then the palette, then its own */
+        la=bimLayerAlpha(o);A3D.lastGlAlpha[id]=la;totalFaces+=m.f.length;if(!(noEdge&&o.context))edgeFaces+=m.f.length;
+        la*=bimCdStreet(o,lit[id]);if(la<1)hasTrans=true;   /* __acad3dV384: the streets quiet over a map */
+        var lx=bimLensCol(o),kx=lx?null:bimSkCol(o),hx=lx||kx||bimCdPart(o,keep)||o.col;   /* __acad3dV197: the lens, then the palette, then its own */
         if(!hx){hx=typeCol[o.t];if(hx===undefined)hx=typeCol[o.t]=(TYPES[o.t]&&TYPES[o.t].c)||'#7f9db8';}   /* __acad3dV156: a type's colour once a frame */
         col=rgbOf[hx]||(rgbOf[hx]=bimHexToRgb(hx));
       }
       v[0]=op[0];v[1]=op[1];v[2]=op[2];v[3]=shown?la:-1;
       v[4]=col?col[0]:0;v[5]=col?col[1]:0;v[6]=col?col[2]:0;v[7]=lit[id]||((noEdge&&o.context)?3:0);   /* __acad3dV380: all that is chosen; __acad3dV202b: 3, a context object drawn without its edges */
       bimGbPut(B,s,v);
+      if(B.floor.hasOwnProperty(id)){   /* __acad3dV384: its floor lines: darker than it, or as chosen */
+        fk=[v[3],v[4],v[5],v[6],v[7]];
+        if(!shown||!bimFlShown(o,c.fk[id],VW,cw,ch))v[3]=-1;
+        if(lit[id]===2){v[4]=1;v[5]=0.706;v[6]=0.329;}else if(lit[id]){v[4]=0.306;v[5]=0.631;v[6]=1;}else{v[4]*=0.45;v[5]*=0.45;v[6]*=0.45;}
+        v[7]=4;bimGbPut(B,B.floor[id],v);
+        v[3]=fk[0];v[4]=fk[1];v[5]=fk[2];v[6]=fk[3];v[7]=fk[4];
+      }
       if(B.roof.hasOwnProperty(id)){   /* __acad3dV197: the roof row is the object's, in the roof colour when the palette chose its colour */
         var rc=kx?bimSkRoofCol():null,rgb=rc?(rgbOf[rc]||(rgbOf[rc]=bimHexToRgb(rc))):null;
         if(rgb){v[4]=rgb[0];v[5]=rgb[1];v[6]=rgb[2];}
@@ -52807,9 +52907,10 @@ function bimBldUseGroups(levels,use){
     /* the objects gone: out of their chunk, their slot free; looked for only when the count says some are */
     if(seenN!==B.n)B.st.scanned=1;
     if(seenN!==B.n)for(id in B.of)if(B.of.hasOwnProperty(id)&&mark[id]!==B.frame){
-      c=B.of[id];c.ids.splice(c.ids.indexOf(id),1);c.verts-=bimGbVerts(c.refs[id]);delete c.refs[id];delete c.lb[id];c.dirty=true;
+      c=B.of[id];c.ids.splice(c.ids.indexOf(id),1);c.verts-=bimGbVerts(c.refs[id]);delete c.refs[id];delete c.lb[id];delete c.fk[id];c.dirty=true;
       delete B.of[id];delete mark[id];B.n--;B.free.push(B.slots[id]);bimGbPut(B,B.slots[id],[0,0,0,-1,0,0,0,0]);delete B.slots[id];
       if(B.roof.hasOwnProperty(id)){B.free.push(B.roof[id]);bimGbPut(B,B.roof[id],[0,0,0,-1,0,0,0,0]);delete B.roof[id];}   /* __acad3dV197 */
+      if(B.floor.hasOwnProperty(id)){B.free.push(B.floor[id]);bimGbPut(B,B.floor[id],[0,0,0,-1,0,0,0,0]);delete B.floor[id];}   /* __acad3dV384 */
     }
     for(i=B.chunks.length-1;i>=0;i--){
       c=B.chunks[i];
@@ -52817,7 +52918,7 @@ function bimBldUseGroups(levels,use){
       if(c.dirty)bimGbBuild(B,c);
     }
     B.st.prepMs=performance.now()-t0;   /* the table and the rebuilds: the main thread's share */
-    return {S:B,totalFaces:totalFaces,hasTrans:hasTrans,edges:totalFaces<=GL_EDGE_FACE_LIMIT};
+    return {S:B,totalFaces:totalFaces,hasTrans:hasTrans,edges:edgeFaces<=GL_EDGE_FACE_LIMIT};   /* __acad3dV384: the neighbours and streets, drawn without edges, do not count */
   }
   /* __acad3dV155: a chunk wholly outside the view is not drawn: its box's eight corners all beyond
      one side of the view (or behind the eye, or past the far plane) */
@@ -52862,9 +52963,9 @@ function bimBldUseGroups(levels,use){
       ' vec4 b=texture2D(uTab,vec2((col+1.5)/uTabSize.x,(row+0.5)/uTabSize.y));'+
       ' bool tr=a.w<0.999;'+
       ' if(a.w<0.0||(uPass<0.5&&tr)||(uPass>0.5&&!tr)){gl_Position=vec4(2.0,2.0,2.0,1.0);vNorm=vec3(0.0,1.0,0.0);vCol=vec4(0.0);vBoost=0.0;return;}'+
-      ' if(uEdge>0.5&&b.w>2.5){gl_Position=vec4(2.0,2.0,2.0,1.0);vNorm=vec3(0.0,1.0,0.0);vCol=vec4(0.0);vBoost=0.0;return;}'+   /* __acad3dV202b */
+      ' if(uEdge>0.5&&b.w>2.5&&b.w<3.5){gl_Position=vec4(2.0,2.0,2.0,1.0);vNorm=vec3(0.0,1.0,0.0);vCol=vec4(0.0);vBoost=0.0;return;}'+   /* __acad3dV202b */
       ' vNorm=aNorm;vBoost=0.0;'+
-      ' if(uEdge>0.5){vCol=vec4(b.w>1.5?vec3(1.0,0.706,0.329):(b.w>0.5?vec3(0.306,0.631,1.0):vec3(0.09,0.10,0.11)),a.w);}'+
+      ' if(uEdge>0.5){vCol=vec4(b.w>3.5?b.xyz:b.w>1.5?vec3(1.0,0.706,0.329):(b.w>0.5?vec3(0.306,0.631,1.0):vec3(0.09,0.10,0.11)),a.w);}'+
       ' else{vCol=vec4(b.xyz,a.w);if(b.w>0.5&&b.w<1.5)vBoost=0.25;}'+
       ' vec3 w=aPos+a.xyz;if(uEdge>0.5)w+=(uEye-w)*'+BIM_EDGE_PULL.toFixed(6)+';'+   /* __acad3dV154 */
       ' gl_Position=uProj*uView*vec4(w,1.0);}';
@@ -56779,9 +56880,9 @@ function bimInPointerNext(state, ev, threshold) {
     'fn place(pos:vec3f,obj:f32,n:vec3f)->VO{\n'+
     ' var o:VO;let s=u32(obj+0.5)*2u;let a=tab[s];let b=tab[s+1u];let tr=a.w<0.999;\n'+
     ' if(a.w<0.0||(PASS<0.5&&tr)||(PASS>0.5&&!tr)){o.p=vec4f(2.0,2.0,2.0,1.0);o.n=vec3f(0.0,1.0,0.0);o.c=vec4f(0.0);o.boost=0.0;return o;}\n'+
-    ' if(EDGE>0.5&&b.w>2.5){o.p=vec4f(2.0,2.0,2.0,1.0);o.n=vec3f(0.0,1.0,0.0);o.c=vec4f(0.0);o.boost=0.0;return o;}\n'+   /* __acad3dV202b */
+    ' if(EDGE>0.5&&b.w>2.5&&b.w<3.5){o.p=vec4f(2.0,2.0,2.0,1.0);o.n=vec3f(0.0,1.0,0.0);o.c=vec4f(0.0);o.boost=0.0;return o;}\n'+   /* __acad3dV202b */
     ' o.n=n;o.boost=0.0;\n'+
-    ' if(EDGE>0.5){var ec=vec3f(0.09,0.10,0.11);if(b.w>1.5){ec=vec3f(1.0,0.706,0.329);}else if(b.w>0.5){ec=vec3f(0.306,0.631,1.0);}o.c=vec4f(ec,a.w);}\n'+
+    ' if(EDGE>0.5){var ec=vec3f(0.09,0.10,0.11);if(b.w>3.5){ec=b.xyz;}else if(b.w>1.5){ec=vec3f(1.0,0.706,0.329);}else if(b.w>0.5){ec=vec3f(0.306,0.631,1.0);}o.c=vec4f(ec,a.w);}\n'+
     ' else{o.c=vec4f(b.xyz,a.w);if(b.w>0.5&&b.w<1.5){o.boost=0.25;}}\n'+
     ' var w=pos+a.xyz;if(EDGE>0.5){w=w+(u.eye.xyz-w)*'+BIM_EDGE_PULL.toFixed(6)+';}\n'+   /* __acad3dV154 */
     ' var p=u.proj*u.view*vec4f(w,1.0);p.z=(p.z+p.w)*0.5;o.p=p;return o;}\n'+   /* WebGL's depth is -1..1, WebGPU's 0..1 */
@@ -58442,6 +58543,7 @@ function bimInPointerNext(state, ev, threshold) {
     if(A3D.sheetCapture||A3D_PLOT.on)return;
     var blocks=[],c=bimLensCurrent(),st=bimLensSettings(),L=bimDataList(),i,ds,rows;
     if(c.by&&c.scale){rows=bimLensRows(c.scale,c.none);if(rows.length)blocks.push({title:bimLensTitle(st),rows:rows});}
+    else if(!c.by){rows=bimCdKey();if(rows.length)blocks.push({title:'Uses',rows:rows});}   /* __acad3dV384 */
     for(i=0;i<L.length;i++){
       if(!L[i].visible||!L[i].by)continue;
       ds=bimDataLensScale(L[i]);
@@ -58461,7 +58563,7 @@ function bimInPointerNext(state, ev, threshold) {
         h+=rowH*(1+b.show.length+(more?1:0))+(i?6:0);
       }
       w=Math.ceil(w+pad*2+10);h+=pad;
-      x=sr.x+12;y=sr.y+12;
+      x=sr.x+12;y=bimCdUnder(sr.y+12);
       if(A3D.lastRoomLegend&&A3D.lastRoomLegend.box)y=A3D.lastRoomLegend.box[1]+A3D.lastRoomLegend.box[3]+8;
       ctx.globalAlpha=1;
       ctx.fillStyle='rgba(22,26,32,0.9)';ctx.fillRect(x,y,w,h);
@@ -58504,6 +58606,121 @@ function bimInPointerNext(state, ev, threshold) {
     gl.vertexAttribPointer(G.loc.norm,3,gl.FLOAT,false,0,0);
     gl.drawArrays(gl.TRIANGLES,0,rec.count);
   }
+
+/* clear-drawing.js -- V384 (docs/work-orders/v384/SPEC.md): what makes the design read among its neighbours. Its uses' colours, the
+   streets quiet over a map, and what was just made brought into view. */
+var BIM_CD={mass:'#9fb7d6',street:0.38,small:0.3};
+/* ---- colour by use ---- */
+/* its colour is the app's, not one a person chose */
+function bimCdAuto(o){
+  var c=String(o.col||'').toLowerCase(),T=TYPES[o.t];
+  return !c||c===BIM_CD.mass||c==='#9db4c8'||(T&&String(T.c).toLowerCase()===c)||bimUsages().some(function(u){return String(u.color).toLowerCase()===c;});
+}
+/* a mass that was given a use, or lost it, in that use's colour; true when it changed */
+function bimCdUse(o){
+  var u=o.usage?bimUsageById(o.usage):null,c;
+  if(!o||o.context||o.bim&&o.bim.type||o.t==='room'||!bimCdAuto(o))return false;
+  c=u?u.color:BIM_CD.mass;
+  if(!c||o.col===c)return false;
+  o.col=c;
+  return true;
+}
+/* a use's colour changed from was: its masses follow */
+function bimCdUseColour(u,was){
+  A3D.objs.forEach(function(o){if(o.usage===u.id&&o.t!=='room'&&String(o.col||'').toLowerCase()===String(was).toLowerCase())o.col=u.color;});
+}
+function bimCdPale(hex,k){
+  var c=bimHexToRgb(hex);
+  return '#'+c.map(function(x){return ('0'+Math.round((x+(1-x)*k)*255).toString(16)).slice(-2);}).join('');
+}
+/* a key at the drawing's top left stands below the clean screen's numbers, not under them */
+function bimCdUnder(y){
+  var e=document.getElementById('a3d-cnums'),r=e&&e.getBoundingClientRect(),c;
+  if(!r||!r.height||!el.cv)return y;
+  c=el.cv.getBoundingClientRect();
+  return r.top-c.top<c.height/2?Math.max(y,r.bottom-c.top+8):y;
+}
+/* the numbers came, went or took a second line: the key moves with them */
+function bimCdKeySync(){
+  var L=A3D.lastRoomLegend&&A3D.lastRoomLegend.box?A3D.lastRoomLegend:A3D.lastLensLegend,sr;
+  if(!L||!L.box)return;
+  sr=bimSafeViewRect();
+  if(Math.abs(L.box[1]-bimCdUnder(sr.y+12))>1)paint();
+}
+function bimCdUsesOn(){return !(A3D.site&&A3D.site.useColours===false);}
+/* a building part's tone for its level's use, or null; keep: this paint's answers, by level */
+function bimCdPart(o,keep){
+  var k,u,i=o.bim;
+  if(!i||!i.building||!/^IFC(WALL|SLAB|ROOF|COVERING)/.test(i.ifcType||'')||!bimCdUsesOn())return null;
+  k=(i.level||i.storey||'')+(/^IFCWALL/.test(i.ifcType)?'|w':'|s');
+  if(!keep.hasOwnProperty(k)){u=bimLensBuilt(o);u=u?bimUsageById(u):null;keep[k]=u?bimCdPale(u.color,/w$/.test(k)?0.3:0.55):null;}
+  return keep[k];
+}
+/* the key: the uses the design has, when there are two or more: [{col, name, n}] */
+function bimCdKey(){
+  var by={},L=[];
+  if(!bimCdUsesOn())return L;
+  A3D.objs.forEach(function(o){
+    var u;
+    if(o.context||o.made&&A3D.bimModel||!o.usage||bimUsageTarget(o)!=='mass'||!bimLayerShown(o))return;
+    u=bimUsageById(o.usage);if(u)by[u.id]=(by[u.id]||0)+1;
+  });
+  if(A3D.bimModel&&A3D.bimModel.use)(bimBldLevels()||[]).forEach(function(l){var u=bimBldUseOf(A3D.bimModel.use,l.guid);if(u&&bimUsageById(u))by[u]=(by[u]||0)+1;});
+  bimUsages().forEach(function(u){if(by[u.id])L.push({col:u.color,name:u.name,n:by[u.id]});});
+  return L.length>1?L:[];
+}
+function bimCdUsesHtml(){
+  if(!A3D.bimModel)return '';
+  return bimPropRow('Uses on the building','<select data-proplens="uses" aria-label="The building coloured by its uses"><option value="on"'+(bimCdUsesOn()?' selected':'')+'>Shown</option><option value="off"'+(bimCdUsesOn()?'':' selected')+'>Its own colours</option></select>');
+}
+function bimCdUsesSet(on){
+  if(on===bimCdUsesOn())return;
+  pushUndo();
+  if(!A3D.site||typeof A3D.site!=='object')A3D.site={name:'Site'};
+  if(on)delete A3D.site.useColours;else A3D.site.useColours=false;
+  refreshProps();paint();saveSoon();
+}
+/* ---- the streets, over a map ---- */
+function bimCdMapOn(){return bimMapSettings().style!=='off'&&!!bimMapOrigin();}
+/* the small grid at the origin: a person with nothing drawn has it to go by. It is painted over what is there, so not over a map, nor, on the clean screen, once there is a mass */
+function bimCdGrid(){
+  var i;
+  if(bimCdMapOn())return false;
+  if(bimCsClean())for(i=0;i<A3D.objs.length;i++)if(bimFlFtf(A3D.objs[i])>=0)return false;
+  return true;
+}
+/* how much of a street around the site shows: 1 whole, less over a map. lit: it is selected or under the pointer */
+function bimCdStreet(o,lit){
+  if(!o.context||o.context.kind!=='roads'||lit||bimAwLook()||A3D.presentMode||bimLensSettings().by||!bimCdMapOn())return 1;
+  return BIM_CD.street;
+}
+/* ---- brought into view ---- */
+/* the ids framed when any of it is off the drawing or the whole is small on it; true when the view moved */
+function bimCdSee(ids){
+  var bb=bimWorldBounds(ids),S=bimSafeViewRect(),W=el.cv?el.cv.clientWidth:0,H=el.cv?el.cv.clientHeight:0,V=camVecs(A3D.cam),x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,off=false,k,s,lot,P,b2,n;
+  if(!bb||!W)return false;
+  for(k=0;k<8;k++){
+    s=toScreen([k&1?bb.mx[0]:bb.mn[0],k&2?bb.mx[1]:bb.mn[1],k&4?bb.mx[2]:bb.mn[2]],V,W,H);
+    if(!s||!isFinite(s[0]+s[1])||s[0]<0||s[0]>W||s[1]<0||s[1]>H){off=true;continue;}
+    x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);y0=Math.min(y0,s[1]);y1=Math.max(y1,s[1]);
+  }
+  if(!off&&Math.max(x1-x0,y1-y0)>=BIM_CD.small*Math.min(S.w,S.h))return false;
+  lot=bimZnProperty();P=lot&&bimWorldBounds([lot.id]);
+  function size(b){return Math.max(b.mx[0]-b.mn[0],b.mx[2]-b.mn[2]);}
+  if(P&&size(P)<=2.5*Math.max(size(bb),bb.mx[1]-bb.mn[1])){   /* with its lot, when that is not much larger */
+    b2={mn:[],mx:[]};
+    for(n=0;n<3;n++){b2.mn[n]=Math.min(bb.mn[n],P.mn[n]);b2.mx[n]=Math.max(bb.mx[n],P.mx[n]);}
+    bb=b2;
+  }
+  bimFrameBounds(bb);
+  return true;
+}
+window.__acad3dV384='floorlines,colourbyuse,quietstreets,zoomtonew,onecard';
+window.__a3dClear=function(id){
+  var o=id?objById(id):null,m=o&&meshOf(o),f=o?bimFlFtf(o):-1,V=camVecs(A3D.cam);
+  return {key:bimCdKey(),map:bimCdMapOn(),ftf:f,lines:m&&f>0?bimFlLines(m,f).length/6:0,shown:f>0&&bimFlShown(o,f,V,el.cv.clientWidth,el.cv.clientHeight),
+    edges:m&&f>=0&&bimFlEdges(m)?bimFlEdges(m).e.length/6:0,street:o?bimCdStreet(o,false):1,part:o?bimCdPart(o,{}):null,card:A3D_SLT.st==='used'?(A3D_SLT.fold?'folded':'open'):A3D_SLT.st};
+};
   /* ================= __acad3dV132: the map =================
      A basemap under the plan and the 3D ground: OpenStreetMap's street map, Esri's imagery, or the
      owner's own tiles. It is off until someone turns it on, so the app asks the network for nothing
@@ -61974,7 +62191,7 @@ function bimSltSelect(i,d){var S=A3D_SLT;S.sel=i;S.d=d||0;bimSltDraw();paint();}
 function bimSltOn(){return A3D_SLT.st==='lots'&&A3D_SLT.key===bimSltKey()&&A3D_SLT.doc===A3D_DOCS.active;}
 /* a press on the plan while the lots are offered: true when it chose one */
 function bimSltPress(sx,sy){
-  if(A3D_SLT.st==='used')return bimSltPressSide(sx,sy);
+  if(A3D_SLT.st==='used')return !A3D_SLT.fold&&bimSltPressSide(sx,sy);
   var g=bimSltOn()?groundPoint(sx,sy,bimShadowGround()):null,k=g?bimSlPick(A3D_SLT.lots,[g[0],g[2]],0):null;
   if(!k)return false;
   bimSltSelect(k.i,0);
@@ -61996,7 +62213,7 @@ function drawSiteLots(ctx,V,W,H){
   var S=A3D_SLT,y=bimShadowGround();
   if(S.st==='used'&&!objById(S.id)){bimSltClose();return;}   /* undone, or the lot taken away */
   if(A3D.sheetCapture||A3D_PLOT.on)return;
-  if(S.st==='used'){bimSltDrawFront(ctx,V,W,H,y);return;}
+  if(S.st==='used'){if(!S.fold)bimSltDrawFront(ctx,V,W,H,y);return;}
   if(!bimSltOn())return;
   ctx.save();
   S.lots.concat(S.lots.filter(function(l){return l.i===S.sel;})).forEach(function(l,k){
@@ -62044,7 +62261,7 @@ function bimSltUse(){
     if(typeof L.frontLeg==='number'&&!z.legRoles.length)bimSltFace(z,L);
     if(any)z.source=src;
   });
-  S.id=pr.id;S.lim=L;S.st='used';S.own={lot:l,near:near};S.lots=[];S.zones=null;
+  S.id=pr.id;S.lim=L;S.fold=false;S.st='used';S.own={lot:l,near:near};S.lots=[];S.zones=null;
   bimSltOver(l);
   bimSiteSetup();   /* __acad3dV373: the zone, the ground and the neighbours by themselves */
   bimSltDraw();paint();
@@ -62111,6 +62328,7 @@ function bimSltHtml(){
       row((l?b('use','Use this lot',true):'')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
   }
   if(S.st==='used'){
+    if(S.fold)return '';   /* __acad3dV384: folded away */
     z=bimZn();F=S.lim.base?[]:['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
     h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+(S.lim.base?" and the City's "+bimEsc(s.guide)+', for the base district, before overlays':'')+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
       (F.length?' Add what you know; it can wait.':'')+'</p>'+bimSltFrontHtml()+bimSltSayHtml(S.lim)+bimSltOverHtml()+F.map(function(q){
@@ -62137,11 +62355,22 @@ function bimSltDraw(){
   c.innerHTML=h;
   if(had){f=c.querySelector('select')||c.querySelector('input')||c.querySelector('button');if(f)f.focus({preventScroll:true});}
 }
-function bimSltClose(){var S=A3D_SLT;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';S.own=null;S.over=null;S.lim=null;bimSltDraw();}
+/* __acad3dV384: the card of a lot in use folds away for another card, and comes back from the Site step */
+function bimSltFold(on){
+  var S=A3D_SLT;
+  if(S.st!=='used'||!!S.fold===on)return false;
+  S.fold=on;bimSltDraw();
+  if(!on)paint();
+  return true;
+}
+function bimSltShown(){return A3D_SLT.st==='used'&&!A3D_SLT.fold;}
+function bimSltFolded(){return A3D_SLT.st==='used'&&!!A3D_SLT.fold;}
+function bimSltClose(){var S=A3D_SLT;S.fold=false;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';S.own=null;S.over=null;S.lim=null;bimSltDraw();}
 function bimSltAct(a){
   if(a==='use')return !!bimSltUse();
   if(a==='save')return bimSltSave();
   if(a==='again'){bimSltGet();return true;}
+  if(a==='close'&&A3D_SLT.st==='used'){bimSltFold(true);paint();return true;}   /* __acad3dV384 */
   bimSltClose();paint();
   if(a==='property')openPropertyDlg(null);
   else if(a==='import')bimGeoImportPick();
@@ -62770,7 +62999,7 @@ function bimStuTick(){
     gl.uniformMatrix4fv(G.loc.proj,false,bimGlProjMatrix(W,H,A3D.flat,A3D.cam.dist));
     gl.uniform3f(G.loc.light,LIGHT[0],LIGHT[1],LIGHT[2]);
     gl.uniform3f(G.loc.eye,V.eye[0],V.eye[1],V.eye[2]);   /* __acad3dV154 */
-    var live={},totalFaces=0,i,trans=[],lit=bimPsLit(A3D);   /* __acad3dV121 */
+    var live={},totalFaces=0,edgeFaces=0,i,trans=[],lit=bimPsLit(A3D);   /* __acad3dV121 */
     A3D.lastGlAlpha={};
     for(i=0;i<A3D.objs.length;i++){
       var o=A3D.objs[i],m=meshOf(o);
@@ -62779,11 +63008,12 @@ function bimStuTick(){
       if(!bimObjectVisibleOnLevel(o))continue;
       live[o.id]=1;
       var rec=G.bufs[o.id];
-      if(!rec||rec.meshRef!==m){
+      var ofk=bimFlFtf(o);   /* __acad3dV384 */
+      if(!rec||rec.meshRef!==m||rec.fk!==ofk){
         if(rec)bimGlDisposeBuffer(G,rec);
-        rec=G.bufs[o.id]=bimGlBuildObjBuffer(G,m);
+        rec=G.bufs[o.id]=bimGlBuildObjBuffer(G,m,ofk);
       }
-      totalFaces+=rec.faces;
+      totalFaces+=rec.faces;if(!(o.context&&!bimCtxSettings().edges))edgeFaces+=rec.faces;
       if(!rec.count)continue;
       /* __acad3dV121: a transparent layer's solids are drawn after every opaque one, blended and
          without writing depth, so what stands behind them shows through */
@@ -62800,7 +63030,7 @@ function bimStuTick(){
     // Edge outlines preserve the existing look, but only while the model is small enough that
     // they read as outlines rather than noise -- and they roughly double draw cost, so they are
     // exactly the right thing to drop first on a heavy import.
-    if(totalFaces<=GL_EDGE_FACE_LIMIT){
+    if(edgeFaces<=GL_EDGE_FACE_LIMIT){
       var noEdge2=!bimCtxSettings().edges;   /* __acad3dV202b */
       for(i=0;i<A3D.objs.length;i++){
         var o2=A3D.objs[i],rec2=G.bufs[o2.id];
@@ -62821,6 +63051,12 @@ function bimStuTick(){
         gl.disableVertexAttribArray(G.loc.norm);
         gl.vertexAttrib3f(G.loc.norm,0,1,0);
         gl.drawArrays(gl.LINES,0,rec2.edgeCount);draws++;
+        if(rec2.floor&&bimFlShown(o2,rec2.fk,V,W,H)){   /* __acad3dV384 */
+          var fc2=bimHexToRgb(bimLensCol(o2)||bimSkCol(o2)||o2.col||(TYPES[o2.t]||{}).c||'#7f9db8');
+          if(!lit[o2.id])gl.uniform3f(G.loc.color,fc2[0]*0.45,fc2[1]*0.45,fc2[2]*0.45);
+          gl.bindBuffer(gl.ARRAY_BUFFER,rec2.floor);gl.vertexAttribPointer(G.loc.pos,3,gl.FLOAT,false,0,0);
+          gl.drawArrays(gl.LINES,0,rec2.floorCount);draws++;
+        }
       }
       gl.disable(gl.BLEND);
       gl.uniform1f(G.loc.pull,0);
@@ -62886,7 +63122,7 @@ function bimStuTick(){
       bimMapFooterSync();
       if(!A3D_RV.drew){   /* __acad3dV194: a rendered picture has neither the grid nor the origin's axes over it */
       ctx.strokeStyle=bimAwLook()?bimAwLook().grid:'#282c31';ctx.lineWidth=1;ctx.beginPath();   /* __acad3dV171b */
-      for(i=-12;i<=12;i+=2){
+      for(i=bimCdGrid()?-12:14;i<=12;i+=2){   /* __acad3dV384: it showed through the building */
         var g1=toScreen([i,0,-12],V,W,H),g2=toScreen([i,0,12],V,W,H);
         ctx.moveTo(g1[0],g1[1]);ctx.lineTo(g2[0],g2[1]);
         g1=toScreen([-12,0,i],V,W,H);g2=toScreen([12,0,i],V,W,H);
@@ -62938,6 +63174,7 @@ function bimStuTick(){
       // user actually clicks, which is what made the per-frame cost disappear.
       A3D.lastPolys=A3D.lastPolys||[];
     }else{
+    var litNow=bimPsLit(A3D),partKeep={};   /* __acad3dV384 */
     var paintBudget={left:BIM_PAINT_BUDGET},paintProj=function(p){return toScreen(p,V,W,H);},paintView=[W,H];   /* __acad3dV200: the frame's pieces, at most */
     for(i=0;i<A3D.objs.length;i++){
       var ob=A3D.objs[i],m=meshOf(ob);
@@ -62945,21 +63182,24 @@ function bimStuTick(){
       if(!bimLayerShown(ob))continue;   /* __acad3dV121 */
       if(!bimObjectVisibleOnLevel(ob))continue;
       if(pic&&pic.show&&!pic.show(ob))continue;   /* __acad3dV367 */
-      var lcol=pic&&pic.col?pic.col(ob):bimLensCol(ob),col=lcol||bimSkCol(ob)||ob.col||(TYPES[ob.t]||{}).c||'#7f9db8';   /* __acad3dV136; __acad3dV197 */
-      var wv=[],obLock=!bimLayerPickable(ob),obLa=bimLayerAlpha(ob);
+      var lcol=pic&&pic.col?pic.col(ob):bimLensCol(ob),col=lcol||bimSkCol(ob)||bimCdPart(ob,partKeep)||ob.col||(TYPES[ob.t]||{}).c||'#7f9db8';   /* __acad3dV136; __acad3dV197 */
+      var wv=[],obLock=!bimLayerPickable(ob),obLa=bimLayerAlpha(ob)*(capMode?1:bimCdStreet(ob,litNow[ob.id]));
       /* __acad3dV200: a face cast as a shadow is kept whole: a shadow a piece would darken its neighbours */
       var obCut=!(bimPresentGraphics()&&(bimResolveGraphics(ob,'presentation')||{}).shadow);
       var obq=bimXvPos(ob);   /* __acad3dV275 */
       for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+obq[0],m.v[j][1]+obq[1],m.v[j][2]+obq[2]]);}
-      var obSoft=pic&&pic.lines?pic.lines(m):null;   /* __acad3dV373: on a print, no line across a flat face */
+      var obFk=capMode&&!pic?-1:bimFlFtf(ob),obYs=null,obLo=Infinity,obHi=-Infinity;   /* __acad3dV384: a mass's floors, and no line across its flat faces; a plotted sheet as it was */
+      if(obFk>0&&m.f.length<=4000&&bimFlShown(ob,obFk,V,W,H)){wv.forEach(function(p){obLo=Math.min(obLo,p[1]);obHi=Math.max(obHi,p[1]);});obYs=bimFlLevels(obLo,obHi,obFk);}
+      var obCuts=function(P){var out=[];obYs.forEach(function(y){bimFlCut(P,y).forEach(function(s){out.push([toScreen(s[0],V,W,H),toScreen(s[1],V,W,H)]);});});return out;};
+      var obSoft=pic&&pic.lines?pic.lines(m):obFk>=0&&!m.fe?(bimFlEdges(m)||{}).soft:null;   /* __acad3dV373: on a print, no line across a flat face */
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],wpts=[],zs=0;
         for(k=0;k<fc.length;k++)wpts.push(wv[fc[k]]);
-        var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView,obSoft&&obSoft[j]):null,q;   /* __acad3dV200 */
+        var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView,obSoft&&fc.length===3?obSoft[j]:null):null,q;   /* __acad3dV200 */
         if(pcs){
           for(q=0;q<pcs.length;q++){
             var ps=pcs[q].s;
-            polys.push({o:ob,pts:ps,z:(ps[0][2]+ps[1][2]+ps[2][2])/3,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,edges:pcs[q].e});
+            polys.push({o:ob,pts:ps,z:(ps[0][2]+ps[1][2]+ps[2][2])/3,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,edges:pcs[q].e,cuts:obYs&&obCuts(pcs[q].w)});
           }
           continue;
         }
@@ -62967,7 +63207,7 @@ function bimStuTick(){
           var sp2=toScreen(wv[fc[k]],V,W,H);
           pts.push(sp2);zs+=sp2[2];
         }
-        polys.push({o:ob,pts:pts,z:zs/fc.length,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa});   /* __acad3dV121, __acad3dV136 */
+        polys.push({o:ob,pts:pts,z:zs/fc.length,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,cuts:obYs&&obCuts(wpts)});   /* __acad3dV121, __acad3dV136 */
       }
     }
     polys.sort(function(a,b){return b.z-a.z;});
@@ -63016,6 +63256,11 @@ function bimStuTick(){
         for(j=0;j<3;j++)if(pl.edges[j]){ctx.moveTo(pl.pts[j][0],pl.pts[j][1]);ctx.lineTo(pl.pts[(j+1)%3][0],pl.pts[(j+1)%3][1]);}
       }
       ctx.stroke();
+      if(pl.cuts&&pl.cuts.length){   /* __acad3dV384: its floors */
+        ctx.beginPath();
+        for(j=0;j<pl.cuts.length;j++){ctx.moveTo(pl.cuts[j][0][0],pl.cuts[j][0][1]);ctx.lineTo(pl.cuts[j][1][0],pl.cuts[j][1][1]);}
+        ctx.stroke();
+      }
       ctx.globalAlpha=1;
       /* __acad3dV60: test-observable record of what was actually drawn for this face, read back
          via window.__a3dLastDrawStyle -- avoids fragile pixel/canvas sampling in the regression
@@ -93789,6 +94034,7 @@ function bimRptPlan(families) {
       if(A3D.sel||A3D.sel2||(A3D.selSet&&A3D.selSet.length)||bimSelectedGrid()){
         A3D.sel=null;A3D.sel2=null;A3D.selSet=[];A3D.selGrid=null;   /* __acad3dV98 */
         refreshLevels();refreshTree();refreshProps();paint();
+        if(A3D_PA.open)bimPbOpen('');   /* __acad3dV384: the step's card goes with it: it stayed open over the drawing */
         ev.preventDefault();ev.stopImmediatePropagation();return;
       }
       return;
@@ -96380,7 +96626,7 @@ function bimPbSiteHtml(s,F,b,g){
   function btn(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="'+act+'">'+bimEsc(t)+'</button>';}
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
     '<form class="a3d-pafind" data-pbaddr="1"><input type="search" maxlength="200" placeholder="Street and town" aria-label="The site\'s address" value="'+bimEsc(A3D_PA.addr||A3D.site&&A3D.site.address||'')+'"><button type="submit" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'">Find</button></form>'+
-    '<div class="a3d-pacb">'+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
+    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
 }
 function bimPbCardHtml(k,F){
   if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
@@ -96434,6 +96680,7 @@ function bimPbOpen(k){
     P.more='';had=c.contains(document.activeElement);
     c.parentNode.removeChild(c);
     t=bimPbAt(P.open);P.open='';
+    bimCsSync(true);
     if(t){t.setAttribute('aria-expanded','false');if(had)t.focus();}
     return false;
   }
@@ -96465,6 +96712,7 @@ function bimPbOpen(k){
     });
     document.body.appendChild(c);
   }
+  if(fresh&&k!=='site')bimSltFold(true);   /* __acad3dV384: one card at a time */
   if(fresh&&P.more==='deal')P.more='';
   P.open=k;
   had=c.contains(document.activeElement);
@@ -96502,7 +96750,8 @@ function bimPbAct(a){
   }
   if(a==='building'){bimShellSetTab('bimcraft');return true;}
   if(bimViewCur()!=='own')bimViewGo('own');
-  if(a==='lots')bimSltFrom(null);
+  if(a==='lotcard')bimSltFold(false);   /* __acad3dV384 */
+  else if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
   else if(a==='property')openPropertyDlg(null);
   else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimMnNew();}
@@ -96902,7 +97151,7 @@ function bimCsDraw(F){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'><small>'+c.label+'</small><b>'+bimEsc(bimPbNum(c.k,c.v))+'</b></span>';}).join('')+'</button>':'')+
     (deal?'<button type="button" class="a3d-cnum a3d-cdeal" data-pa="deal" aria-haspopup="dialog" title="What it costs and earns">'+bimEsc(deal)+'</button>':''));
   d=document.getElementById('a3d-cunit');if(d&&d.textContent!==A3D_UNITS.key)d.textContent=A3D_UNITS.key;
-  bimCsNote();bimCsSync(true);bimSyncStatusHint();
+  bimCsNote();bimCsSync(true);bimSyncStatusHint();bimCdKeySync();
 }
 /* the project's name in the bar, and what of it is not in a file yet */
 function bimCsName(){
@@ -96926,7 +97175,7 @@ function bimCsSync(force){
   var P=A3D_CS,sk=A3D.sk,sel,f,sig,K,on,slide=drag&&drag.moved?drag.pp||(drag.body&&drag.gk!=='plane')?'move':drag.body?'slide':'':'';
   if(!P.ready||!bimCsClean())return;
   sel=bimCsSel();f=!!A3D.face||!!A3D.facePick;
-  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide].join('|');
+  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide,A3D_PA.open,bimSltShown()].join('|');
   if(sig===P.sig&&!force)return;
   if(P.shut&&P.shut!==sel)P.shut='';
   P.sig=sig;
@@ -96937,12 +97186,14 @@ function bimCsSync(force){
     on=id==='cs:select'?!sk&&!f&&A3D.navMode!=='pan':id==='cs:pan'?A3D.navMode==='pan':id==='cmd:PRESSPULL'?f&&!sk:!!sk&&b.getAttribute('data-csk')===sk.tool;
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
   });
+  if(sel&&sel!==P.was)bimSltFold(true);   /* __acad3dV384: something else is selected: the lot's card makes room */
+  P.was=sel;
   P.late=A3D_PA.down;   /* Properties waits for the pointer: it does not open under a drag */
   if(!P.late)bimCsRight(sel);
 }
 /* Properties over the drawing, or not; the compass makes room for it */
 function bimCsRight(sel){
-  var P=A3D_CS,on=bimCsFloats()&&bimCsProps({keep:bimCsGet().props,asked:P.asked||A3D_AW.on,sel:sel,shut:P.shut}),b=document.body,was=b.classList.contains('a3d-cs-props');
+  var P=A3D_CS,on=bimCsFloats()&&bimCsProps({keep:bimCsGet().props,asked:P.asked||A3D_AW.on,sel:sel,shut:P.shut})&&!BIM_CS_STEPS[A3D_PA.open]&&!bimSltShown(),b=document.body,was=b.classList.contains('a3d-cs-props');
   if(on===was)return;
   b.classList.toggle('a3d-cs-props',on);
   P.inset=on?Math.round(document.getElementById('a3d-right').getBoundingClientRect().width)+12:0;

@@ -268,7 +268,8 @@ async def run():
             await page.wait_for_timeout(150)
             img2 = Image.open(io.BytesIO(await page.screenshot())).convert('RGB')
             pxC2 = img2.getpixel((int(sC[0]), int(sC[1])))
-            ck(not shaded_like(pxC2, RAMP[5]) and shaded_like(pxC2, '#7f9db8'), "and back in its own colour with the lens off (%s)" % (pxC2,))
+            own = await safe("(i)=>window.__a3dObjSnapshot(i).col", A) or '#7f9db8'   # V384: a mass given a use has that use's colour as its own
+            ck(not shaded_like(pxC2, RAMP[5]) and shaded_like(pxC2, own), "and back in its own colour with the lens off (%s)" % (pxC2,))
             await lens('height')
             await safe("()=>window.__a3dSetPresentMode(true)")
             await safe("()=>window.__a3dTestPaint()")

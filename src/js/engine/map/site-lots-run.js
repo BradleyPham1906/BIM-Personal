@@ -148,7 +148,7 @@ function bimSltSelect(i,d){var S=A3D_SLT;S.sel=i;S.d=d||0;bimSltDraw();paint();}
 function bimSltOn(){return A3D_SLT.st==='lots'&&A3D_SLT.key===bimSltKey()&&A3D_SLT.doc===A3D_DOCS.active;}
 /* a press on the plan while the lots are offered: true when it chose one */
 function bimSltPress(sx,sy){
-  if(A3D_SLT.st==='used')return bimSltPressSide(sx,sy);
+  if(A3D_SLT.st==='used')return !A3D_SLT.fold&&bimSltPressSide(sx,sy);
   var g=bimSltOn()?groundPoint(sx,sy,bimShadowGround()):null,k=g?bimSlPick(A3D_SLT.lots,[g[0],g[2]],0):null;
   if(!k)return false;
   bimSltSelect(k.i,0);
@@ -170,7 +170,7 @@ function drawSiteLots(ctx,V,W,H){
   var S=A3D_SLT,y=bimShadowGround();
   if(S.st==='used'&&!objById(S.id)){bimSltClose();return;}   /* undone, or the lot taken away */
   if(A3D.sheetCapture||A3D_PLOT.on)return;
-  if(S.st==='used'){bimSltDrawFront(ctx,V,W,H,y);return;}
+  if(S.st==='used'){if(!S.fold)bimSltDrawFront(ctx,V,W,H,y);return;}
   if(!bimSltOn())return;
   ctx.save();
   S.lots.concat(S.lots.filter(function(l){return l.i===S.sel;})).forEach(function(l,k){
@@ -218,7 +218,7 @@ function bimSltUse(){
     if(typeof L.frontLeg==='number'&&!z.legRoles.length)bimSltFace(z,L);
     if(any)z.source=src;
   });
-  S.id=pr.id;S.lim=L;S.st='used';S.own={lot:l,near:near};S.lots=[];S.zones=null;
+  S.id=pr.id;S.lim=L;S.fold=false;S.st='used';S.own={lot:l,near:near};S.lots=[];S.zones=null;
   bimSltOver(l);
   bimSiteSetup();   /* __acad3dV373: the zone, the ground and the neighbours by themselves */
   bimSltDraw();paint();
@@ -285,6 +285,7 @@ function bimSltHtml(){
       row((l?b('use','Use this lot',true):'')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
   }
   if(S.st==='used'){
+    if(S.fold)return '';   /* __acad3dV384: folded away */
     z=bimZn();F=S.lim.base?[]:['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
     h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+(S.lim.base?" and the City's "+bimEsc(s.guide)+', for the base district, before overlays':'')+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
       (F.length?' Add what you know; it can wait.':'')+'</p>'+bimSltFrontHtml()+bimSltSayHtml(S.lim)+bimSltOverHtml()+F.map(function(q){
@@ -311,11 +312,22 @@ function bimSltDraw(){
   c.innerHTML=h;
   if(had){f=c.querySelector('select')||c.querySelector('input')||c.querySelector('button');if(f)f.focus({preventScroll:true});}
 }
-function bimSltClose(){var S=A3D_SLT;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';S.own=null;S.over=null;S.lim=null;bimSltDraw();}
+/* __acad3dV384: the card of a lot in use folds away for another card, and comes back from the Site step */
+function bimSltFold(on){
+  var S=A3D_SLT;
+  if(S.st!=='used'||!!S.fold===on)return false;
+  S.fold=on;bimSltDraw();
+  if(!on)paint();
+  return true;
+}
+function bimSltShown(){return A3D_SLT.st==='used'&&!A3D_SLT.fold;}
+function bimSltFolded(){return A3D_SLT.st==='used'&&!!A3D_SLT.fold;}
+function bimSltClose(){var S=A3D_SLT;S.fold=false;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';S.own=null;S.over=null;S.lim=null;bimSltDraw();}
 function bimSltAct(a){
   if(a==='use')return !!bimSltUse();
   if(a==='save')return bimSltSave();
   if(a==='again'){bimSltGet();return true;}
+  if(a==='close'&&A3D_SLT.st==='used'){bimSltFold(true);paint();return true;}   /* __acad3dV384 */
   bimSltClose();paint();
   if(a==='property')openPropertyDlg(null);
   else if(a==='import')bimGeoImportPick();
@@ -345,6 +357,6 @@ function bimSltFrom(q){
   });
 }
 export {
-  A3D_SLT, BIM_SL_HALF, bimSltAct, bimSltAsk, bimSltDraw, bimSltFrom, bimSltLimits, bimSltOn, bimSltOuter,
-  bimSltPress, bimSltSelect, bimSltUse, drawSiteLots
+  A3D_SLT, BIM_SL_HALF, bimSltAct, bimSltAsk, bimSltDraw, bimSltFold, bimSltFolded, bimSltFrom, bimSltLimits,
+  bimSltOn, bimSltOuter, bimSltPress, bimSltSelect, bimSltShown, bimSltUse, drawSiteLots
 };

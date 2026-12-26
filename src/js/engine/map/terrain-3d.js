@@ -29,6 +29,7 @@ import { bimAnimSync } from '../site-analysis/motion.js';
 import { drawDiagramLegend } from '../site-analysis/model-analyses.js';
 import { bimTrDraw } from '../simulation/traffic-draw.js';
 import { bimAwBg, bimAwBgHex, bimAwCtxCol, bimAwLook } from '../site-analysis/analysis-workspace.js';
+import { bimFlCut, bimFlEdges, bimFlFtf, bimFlLevels, bimFlShown } from '../site-tools/floor-lines.js';
 import { bimLbsDraw } from '../ladybug/studies.js';
 import { shade, toScreen } from '../io/import-entry.js';
 import {
@@ -41,6 +42,7 @@ import { A3D_RV } from '../render/rendered-view.js';
 import { bimRender3D } from '../render/webgpu.js';
 import { drawLayerCake } from './layer-cake.js';
 import { A3D_LENS, bimGlDrawFaces, bimLensCol, drawLensLegend } from './colour-lens.js';
+import { bimCdGrid, bimCdPart, bimCdStreet } from './clear-drawing.js';
 import {
   BIM_MAP_STYLES, bimLatToTileY, bimLonToTileX, bimMapDraw2D, bimMapDrawGl, bimMapFooterSync, bimMapOrigin,
   bimMapPlan, bimMapSource, bimMapTex, bimModelToGeo
@@ -277,7 +279,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     gl.uniformMatrix4fv(G.loc.proj,false,bimGlProjMatrix(W,H,A3D.flat,A3D.cam.dist));
     gl.uniform3f(G.loc.light,LIGHT[0],LIGHT[1],LIGHT[2]);
     gl.uniform3f(G.loc.eye,V.eye[0],V.eye[1],V.eye[2]);   /* __acad3dV154 */
-    var live={},totalFaces=0,i,trans=[],lit=bimPsLit(A3D);   /* __acad3dV121 */
+    var live={},totalFaces=0,edgeFaces=0,i,trans=[],lit=bimPsLit(A3D);   /* __acad3dV121 */
     A3D.lastGlAlpha={};
     for(i=0;i<A3D.objs.length;i++){
       var o=A3D.objs[i],m=meshOf(o);
@@ -286,11 +288,12 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       if(!bimObjectVisibleOnLevel(o))continue;
       live[o.id]=1;
       var rec=G.bufs[o.id];
-      if(!rec||rec.meshRef!==m){
+      var ofk=bimFlFtf(o);   /* __acad3dV384 */
+      if(!rec||rec.meshRef!==m||rec.fk!==ofk){
         if(rec)bimGlDisposeBuffer(G,rec);
-        rec=G.bufs[o.id]=bimGlBuildObjBuffer(G,m);
+        rec=G.bufs[o.id]=bimGlBuildObjBuffer(G,m,ofk);
       }
-      totalFaces+=rec.faces;
+      totalFaces+=rec.faces;if(!(o.context&&!bimCtxSettings().edges))edgeFaces+=rec.faces;
       if(!rec.count)continue;
       /* __acad3dV121: a transparent layer's solids are drawn after every opaque one, blended and
          without writing depth, so what stands behind them shows through */
@@ -307,7 +310,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     // Edge outlines preserve the existing look, but only while the model is small enough that
     // they read as outlines rather than noise -- and they roughly double draw cost, so they are
     // exactly the right thing to drop first on a heavy import.
-    if(totalFaces<=GL_EDGE_FACE_LIMIT){
+    if(edgeFaces<=GL_EDGE_FACE_LIMIT){
       var noEdge2=!bimCtxSettings().edges;   /* __acad3dV202b */
       for(i=0;i<A3D.objs.length;i++){
         var o2=A3D.objs[i],rec2=G.bufs[o2.id];
@@ -328,6 +331,12 @@ import { bimFlwTick } from '../commands/flows-panel.js';
         gl.disableVertexAttribArray(G.loc.norm);
         gl.vertexAttrib3f(G.loc.norm,0,1,0);
         gl.drawArrays(gl.LINES,0,rec2.edgeCount);draws++;
+        if(rec2.floor&&bimFlShown(o2,rec2.fk,V,W,H)){   /* __acad3dV384 */
+          var fc2=bimHexToRgb(bimLensCol(o2)||bimSkCol(o2)||o2.col||(TYPES[o2.t]||{}).c||'#7f9db8');
+          if(!lit[o2.id])gl.uniform3f(G.loc.color,fc2[0]*0.45,fc2[1]*0.45,fc2[2]*0.45);
+          gl.bindBuffer(gl.ARRAY_BUFFER,rec2.floor);gl.vertexAttribPointer(G.loc.pos,3,gl.FLOAT,false,0,0);
+          gl.drawArrays(gl.LINES,0,rec2.floorCount);draws++;
+        }
       }
       gl.disable(gl.BLEND);
       gl.uniform1f(G.loc.pull,0);
@@ -393,7 +402,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       bimMapFooterSync();
       if(!A3D_RV.drew){   /* __acad3dV194: a rendered picture has neither the grid nor the origin's axes over it */
       ctx.strokeStyle=bimAwLook()?bimAwLook().grid:'#282c31';ctx.lineWidth=1;ctx.beginPath();   /* __acad3dV171b */
-      for(i=-12;i<=12;i+=2){
+      for(i=bimCdGrid()?-12:14;i<=12;i+=2){   /* __acad3dV384: it showed through the building */
         var g1=toScreen([i,0,-12],V,W,H),g2=toScreen([i,0,12],V,W,H);
         ctx.moveTo(g1[0],g1[1]);ctx.lineTo(g2[0],g2[1]);
         g1=toScreen([-12,0,i],V,W,H);g2=toScreen([12,0,i],V,W,H);
@@ -445,6 +454,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       // user actually clicks, which is what made the per-frame cost disappear.
       A3D.lastPolys=A3D.lastPolys||[];
     }else{
+    var litNow=bimPsLit(A3D),partKeep={};   /* __acad3dV384 */
     var paintBudget={left:BIM_PAINT_BUDGET},paintProj=function(p){return toScreen(p,V,W,H);},paintView=[W,H];   /* __acad3dV200: the frame's pieces, at most */
     for(i=0;i<A3D.objs.length;i++){
       var ob=A3D.objs[i],m=meshOf(ob);
@@ -452,21 +462,24 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       if(!bimLayerShown(ob))continue;   /* __acad3dV121 */
       if(!bimObjectVisibleOnLevel(ob))continue;
       if(pic&&pic.show&&!pic.show(ob))continue;   /* __acad3dV367 */
-      var lcol=pic&&pic.col?pic.col(ob):bimLensCol(ob),col=lcol||bimSkCol(ob)||ob.col||(TYPES[ob.t]||{}).c||'#7f9db8';   /* __acad3dV136; __acad3dV197 */
-      var wv=[],obLock=!bimLayerPickable(ob),obLa=bimLayerAlpha(ob);
+      var lcol=pic&&pic.col?pic.col(ob):bimLensCol(ob),col=lcol||bimSkCol(ob)||bimCdPart(ob,partKeep)||ob.col||(TYPES[ob.t]||{}).c||'#7f9db8';   /* __acad3dV136; __acad3dV197 */
+      var wv=[],obLock=!bimLayerPickable(ob),obLa=bimLayerAlpha(ob)*(capMode?1:bimCdStreet(ob,litNow[ob.id]));
       /* __acad3dV200: a face cast as a shadow is kept whole: a shadow a piece would darken its neighbours */
       var obCut=!(bimPresentGraphics()&&(bimResolveGraphics(ob,'presentation')||{}).shadow);
       var obq=bimXvPos(ob);   /* __acad3dV275 */
       for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+obq[0],m.v[j][1]+obq[1],m.v[j][2]+obq[2]]);}
-      var obSoft=pic&&pic.lines?pic.lines(m):null;   /* __acad3dV373: on a print, no line across a flat face */
+      var obFk=capMode&&!pic?-1:bimFlFtf(ob),obYs=null,obLo=Infinity,obHi=-Infinity;   /* __acad3dV384: a mass's floors, and no line across its flat faces; a plotted sheet as it was */
+      if(obFk>0&&m.f.length<=4000&&bimFlShown(ob,obFk,V,W,H)){wv.forEach(function(p){obLo=Math.min(obLo,p[1]);obHi=Math.max(obHi,p[1]);});obYs=bimFlLevels(obLo,obHi,obFk);}
+      var obCuts=function(P){var out=[];obYs.forEach(function(y){bimFlCut(P,y).forEach(function(s){out.push([toScreen(s[0],V,W,H),toScreen(s[1],V,W,H)]);});});return out;};
+      var obSoft=pic&&pic.lines?pic.lines(m):obFk>=0&&!m.fe?(bimFlEdges(m)||{}).soft:null;   /* __acad3dV373: on a print, no line across a flat face */
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],wpts=[],zs=0;
         for(k=0;k<fc.length;k++)wpts.push(wv[fc[k]]);
-        var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView,obSoft&&obSoft[j]):null,q;   /* __acad3dV200 */
+        var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView,obSoft&&fc.length===3?obSoft[j]:null):null,q;   /* __acad3dV200 */
         if(pcs){
           for(q=0;q<pcs.length;q++){
             var ps=pcs[q].s;
-            polys.push({o:ob,pts:ps,z:(ps[0][2]+ps[1][2]+ps[2][2])/3,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,edges:pcs[q].e});
+            polys.push({o:ob,pts:ps,z:(ps[0][2]+ps[1][2]+ps[2][2])/3,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,edges:pcs[q].e,cuts:obYs&&obCuts(pcs[q].w)});
           }
           continue;
         }
@@ -474,7 +487,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
           var sp2=toScreen(wv[fc[k]],V,W,H);
           pts.push(sp2);zs+=sp2[2];
         }
-        polys.push({o:ob,pts:pts,z:zs/fc.length,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa});   /* __acad3dV121, __acad3dV136 */
+        polys.push({o:ob,pts:pts,z:zs/fc.length,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,cuts:obYs&&obCuts(wpts)});   /* __acad3dV121, __acad3dV136 */
       }
     }
     polys.sort(function(a,b){return b.z-a.z;});
@@ -523,6 +536,11 @@ import { bimFlwTick } from '../commands/flows-panel.js';
         for(j=0;j<3;j++)if(pl.edges[j]){ctx.moveTo(pl.pts[j][0],pl.pts[j][1]);ctx.lineTo(pl.pts[(j+1)%3][0],pl.pts[(j+1)%3][1]);}
       }
       ctx.stroke();
+      if(pl.cuts&&pl.cuts.length){   /* __acad3dV384: its floors */
+        ctx.beginPath();
+        for(j=0;j<pl.cuts.length;j++){ctx.moveTo(pl.cuts[j][0][0],pl.cuts[j][0][1]);ctx.lineTo(pl.cuts[j][1][0],pl.cuts[j][1][1]);}
+        ctx.stroke();
+      }
       ctx.globalAlpha=1;
       /* __acad3dV60: test-observable record of what was actually drawn for this face, read back
          via window.__a3dLastDrawStyle -- avoids fragile pixel/canvas sampling in the regression

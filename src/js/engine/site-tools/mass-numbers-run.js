@@ -1,6 +1,6 @@
-import { A3D, SCALE, el } from '../core/state.js';
+import { A3D, SCALE } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { camVecs, meshOf } from '../core/mesh-primitives.js';
+import { meshOf } from '../core/mesh-primitives.js';
 import { UNDO_STACK, bimObjOffset, objBBox, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
@@ -17,9 +17,8 @@ import { bimMnRoom, bimMnStretch } from './mass-numbers.js';
 import { bimFmCut, bimFmFirst } from './first-mass.js';
 import { bimMassShrink } from './massing.js';
 import { bimMbSeed } from './mass-building.js';
-import { toScreen } from '../io/import-entry.js';
+import { bimCdSee, bimCdUse } from '../map/clear-drawing.js';
 import { paint } from '../map/terrain-3d.js';
-import { fitScene } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
 import {
   bimMassFtf, bimMeshSliceLoops, bimUsageById, bimUsageMeasure, bimUsageTarget, bimUsages
@@ -153,7 +152,7 @@ function bimMnUse(id,use){
   var o=objById(id);
   if(!bimMnIs(o)||(use&&!bimUsageById(use)))return false;
   if(!o.made)bimUsageAssign([id],use||null);
-  else{pushUndo();if(use)o.usage=use;else delete o.usage;}
+  else{pushUndo();if(use)o.usage=use;else delete o.usage;bimCdUse(o);}
   bimMnDone();
   return true;
 }
@@ -215,11 +214,6 @@ function bimMnNewPlan(){
   }
   return {ring:ring,n:n,u:u,ftf:ftf,y:P?(P.y||0)+bimObjOffset(P)[1]:0};
 }
-/* any of it off the drawing: the whole model in view */
-function bimMnSee(o){
-  var W=el.cv?el.cv.clientWidth:0,H=el.cv?el.cv.clientHeight:0,V=camVecs(A3D.cam),q=bimObjOffset(o);
-  if(W&&o.mesh.v.some(function(p){var s=toScreen([p[0]+q[0],p[1]+q[1],p[2]+q[2]],V,W,H);return !s||!(s[0]>=0&&s[0]<=W&&s[1]>=0&&s[1]<=H);}))fitScene();
-}
 function bimMnNew(){
   var p=bimMnNewPlan(),o,k=1;
   if(!p){a3dToast('There is no room left on the lot for another mass: draw one with Another shape');return null;}
@@ -228,7 +222,7 @@ function bimMnNew(){
   o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:'Mass '+k,pos:[0,0,0],mesh:padMesh(sketchCCW(p.ring),p.y,p.n*p.ftf),col:p.u?p.u.color:'#9fb7d6',layer:A3D.activeLayer};
   if(p.u)o.usage=p.u.id;
   A3D.objs.push(o);A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];A3D_MN.pick=o.id;
-  bimMnSee(o);
+  bimCdSee([o.id]);   /* __acad3dV384 */
   refreshTree();refreshProps();paint();saveSoon();bimPbDraw();
   bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');
   if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');
