@@ -8,7 +8,7 @@ and V377. **State: built 2026-12-26 (`TASKS.md`).** The choices below are Claude
 - Drag a selected building near another. Within 12 px, its corner or the middle of its side lands exactly on the other's corner or middle.
 - A square marks a corner, a triangle a midpoint: the drawing tools' own marks. The read-out says Corner or Midpoint, and keeps clear of Properties.
 - It works at the base and at the roof, so a tower's base lands on its podium's roof corner; in plan and in 3D; with Ctrl, for the copy; by finger.
-- A lot's corners and the middles of its sides are caught too, and a wall's middle.
+- A lot's corners and the middles of its sides are caught too, and a wall's middle. (As built, only a lot drawn as a line. One found by its address or typed as bearings: V379.)
 
 ## The rules
 
@@ -22,4 +22,4 @@ and V377. **State: built 2026-12-26 (`TASKS.md`).** The choices below are Claude
 
 ## Not in it
 
-Lining up with a side without touching a corner or a midpoint, and equal gaps between buildings.
+Lining up with a side without touching a corner or a midpoint, and equal gaps between buildings. (Built in V379.)

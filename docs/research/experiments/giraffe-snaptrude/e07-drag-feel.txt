@@ -1,0 +1,9 @@
+6 px a metre
+  V378  held  93 %   jumps over 9 px in 100 px of drag 5.4   movement against the pointer 169 %   0.14 ms a move
+  V379  held  90 %   jumps over 9 px in 100 px of drag 3.6   movement against the pointer 156 %   0.19 ms a move
+10 px a metre
+  V378  held  58 %   jumps over 9 px in 100 px of drag 5.1   movement against the pointer 116 %   0.09 ms a move
+  V379  held  70 %   jumps over 9 px in 100 px of drag 1.4   movement against the pointer 104 %   0.17 ms a move
+18 px a metre
+  V378  held  24 %   jumps over 9 px in 100 px of drag 2.4   movement against the pointer  49 %   0.09 ms a move
+  V379  held  47 %   jumps over 9 px in 100 px of drag 0.3   movement against the pointer  61 %   0.17 ms a move

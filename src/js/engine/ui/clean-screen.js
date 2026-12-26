@@ -13,6 +13,7 @@ import { bimSaveViewportPng } from './zoom-window-save-image.js';
 import { bimDcChip } from '../bim/deal-card.js';
 import { A3D_SHELL_TIER, bimShellOverlay } from '../assets/library-drag.js';
 import { bimShellDockW, bimShellSetTab, bimTPalAct, bimTPalPlace } from './tool-palette.js';
+import { drag } from '../sheets/presentation-panel.js';
 import { bimRibRender, bimRibWorkspace } from './ribbon.js';
 import { bimDockApply, bimUiMenu } from './revit-dock.js';
 import { BIM_WORKSPACES, bimWsCur } from './workspaces.js';
@@ -179,14 +180,14 @@ function bimCsNote(){
 /* ---- what follows the tool in use and the selection: called on every paint, so it leaves at once when nothing changed ---- */
 function bimCsSel(){return A3D.sel||A3D.selSet&&A3D.selSet[0]||(bimSelectedGrid()?'grid':'');}
 function bimCsSync(force){
-  var P=A3D_CS,sk=A3D.sk,sel,f,sig,K,on;
+  var P=A3D_CS,sk=A3D.sk,sel,f,sig,K,on,slide=!!(drag&&drag.body&&drag.moved&&drag.gk==='plane');
   if(!P.ready||!bimCsClean())return;
   sel=bimCsSel();f=!!A3D.face||!!A3D.facePick;
-  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode].join('|');
+  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide].join('|');
   if(sig===P.sig&&!force)return;
   if(P.shut&&P.shut!==sel)P.shut='';
   P.sig=sig;
-  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel},A3D_MODKEY);
+  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,slide:slide},A3D_MODKEY);
   bimCsPut('a3d-ckeys',K.map(function(k){return '<span><kbd>'+bimEsc(k[0])+'</kbd> '+k[1]+'</span>';}).join(''));
   [].forEach.call(document.querySelectorAll('#a3d-ctools [data-csk],#a3d-ctools [data-csm="cs:select"],#a3d-ctools [data-csm="cs:pan"],#a3d-ctools [data-csm="cmd:PRESSPULL"]'),function(b){
     var id=b.getAttribute('data-csm');
@@ -347,6 +348,7 @@ function bimCsRun(id){
   k=k[1];
   if(k==='select'){bimTPalAct('select');if(A3D.face||A3D.facePick)document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));}
   else if(k==='pan')bimTPalAct('pan');
+  if(k==='select'||k==='pan')bimCsSync();   /* __acad3dV379: lit now, not at the next redraw, which could be half a second later */
   else if(k==='address'){bimPbOpen(document.querySelector('#a3d-path [data-pa="site"]')?'site':'all');}
   else if(k==='home'){b=document.querySelector('#acad-doctabs [data-dt="start"]');if(b)b.click();}
   else if(k==='props'){
