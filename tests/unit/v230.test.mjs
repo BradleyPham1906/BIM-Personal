@@ -3,7 +3,7 @@
      node --test tests/unit/v230.test.mjs
      node --test --test-name-pattern="WO-01" tests/unit/v230.test.mjs
    A function not built yet fails its own cases and no others. The file is read as text.
-   Expected values: the graph cases were run through BimCraft's own visual-script runner (runtime/bimcraft-app/0.13.0/
+   Expected values: the graph cases were run through BimCraft's own visual-script runner (runtime/bimcraft-app/0.16.0/
    .../addons/visual-script/graph.js, runGraph) and the expression cases through BimCraft's expr.js (compute), which
    gave the same results (2026-12-25); the cache cases follow from the spec. */
 import { test } from 'node:test';

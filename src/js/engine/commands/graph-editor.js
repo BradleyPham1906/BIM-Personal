@@ -588,7 +588,7 @@ import { bimFlowOrder } from './flows.js';
   }
   function bimMgPreview(graph,say){
     if(!/^https?:$/.test(location.protocol)){say('Serve the app over HTTP to preview BIM scripts.');return;}
-    var script=document.createElement('script'),base='./runtime/bimcraft-app/0.13.0/assets/apps/bimcraft/0.13/addons/visual-script/';
+    var script=document.createElement('script'),base='./runtime/bimcraft-app/0.16.0/assets/apps/bimcraft/0.16/addons/visual-script/';
     script.type='module';
     script.textContent="import {runGraph,cleanGraph} from '"+base+"graph.js';import {NODE_TYPES} from '"+base+"nodes.js';"+
       "window.dispatchEvent(new CustomEvent('mg-ready',{detail:{runGraph,cleanGraph,NODE_TYPES}}));";
