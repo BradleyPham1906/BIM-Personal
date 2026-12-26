@@ -28905,7 +28905,7 @@ function bimDr(o) {
        (convex), from its lowest to its highest point; the ground is flat at the lowest building's base.
      Results are never saved and never a design wind, a comfort verdict or a load: the label says so wherever they show. */
   var BIM_WIND={margins:{up:5,down:15,side:5,top:5},maxCells:60000,uLat:0.1,tauMin:0.52,Cs:0.1,flows:2,chunk:10,
-    lib:'assets/apps/bimcraft/0.13/addons/roomair/lib/lbm3d.js',
+    lib:'assets/apps/bimcraft/0.16/addons/roomair/lib/lbm3d.js',
     label:'Qualitative: not a design wind or a comfort assessment',
     ramp:['#2c5fa8','#3d9be0','#5cc4a0','#c8d64a','#f0a838','#d8452f']};
   var A3D_WIND={open:false,wired:false,dir:270,speed:5,at:1.5,cells:0,flows:0,st:'idle',err:'',job:null,res:null,w:null,seq:0,drawn:0};
@@ -49021,7 +49021,7 @@ function bimCoreLoad(){
 }
 /* bimcraft-app.js -- V309: BIMCRAFT, the whole of BimCraft (getcadcraft/bimcraft, Apache-2.0) inside the app. The owner,
    2026-11-28: "i want everything ... i want all those files". Its browser edition 0.11.0 is committed unchanged but for
-   the other languages (runtime/bimcraft-app/0.13.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
+   the other languages (runtime/bimcraft-app/0.16.0, tools/bimcraft/copy_edition.py) and opened here in a frame on the
    app's own origin: every one of its tools, panels and add-ons, as BimCraft ships them.
    - Send our model: the project's building as IFC (V334: the building only) handed to BimCraft by its own protocol (handoff.js: IndexedDB
      "cadcraft-handoff", store "files", {file, name, from, at, meta} under a UUID; the page opened at ?handoff=<id>).
@@ -49031,8 +49031,8 @@ function bimCoreLoad(){
      BimCraft beside the rail, any other tab hides it and keeps its session; Back returns to the tab it came from.
    Over http(s) only: BimCraft is ES modules and import maps, which a file:// page cannot load (the owner, 2026-11-28,
    "Yes, web only"). research: docs/research/research-bimcraft-gap.md, experiments/bimcraft/e06. */
-var BIM_CRAFT_APP={version:'0.13.0',dir:'bimcraft-app/0.13.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.13.0/index.html'};
+var BIM_CRAFT_APP={version:'0.16.0',dir:'bimcraft-app/0.16.0/',page:'index.html',db:'cadcraft-handoff',store:'files',from:'Design',hw:'cc-hw-share',space:'cc-space',ws:'cc-workspace',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/bimcraft-app/0.16.0/index.html'};
 var A3D_BCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:'',catching:null,prev:'browser',rev:null,auto:true,mirL:null,mirR:null,mirP:null,pal:null,ro:null,applying:null};
 
 /* ---- pure helpers (tests/unit/bimcraft-app.test.mjs) ---- */
@@ -81932,7 +81932,7 @@ function bimDcUseLast(){
      largest moments, shear and axial force, and the deflection, with the model's revision and a hash of its IFC so a
      result never shows as current for another version of the model. D8: numbers, and a mark above 1.0. */
   var A3D_FRS={w:null,st:'idle',msg:'',prog:null,job:0,t0:0};
-  var FR_BCA_SRC='assets/apps/bimcraft/0.13/';
+  var FR_BCA_SRC='assets/apps/bimcraft/0.16/';
   function frStructBase(){return new URL(String(bimLbBase())+BIM_CRAFT_APP.dir+FR_BCA_SRC,document.baseURI).href;}
   /* the worker: ES5 but for its imports, which a module worker needs */
   function frStructSrc(base){
@@ -101626,8 +101626,11 @@ var HUB_CRAFT_TOOLS=[
 /* bim-tools.js -- V374, written by tools/bim_tools.mjs from BimCraft's running page (never edited by hand): every tool of its
    ribbon that is built, [tab, the tab's name, group, command, label, its own button for a phone, 1 when Draw is on first], for the
    one search (Ctrl+K). from: the edition read. */
-var HUB_BIM_TOOLS={from:'0.13.0',rows:[
+var HUB_BIM_TOOLS={from:'0.16.0',rows:[
   ["architecture","Architecture","Select","select","Modify"],
+  ["architecture","Architecture","Select","modify.move","Move","[data-mtool=\"move\"]",1],
+  ["architecture","Architecture","Select","modify.rotate","Rotate","[data-mtool=\"rotate\"]",1],
+  ["architecture","Architecture","Select","modify.mirror","Mirror","[data-mtool=\"mirror\"]",1],
   ["architecture","Architecture","Select","model.select","Select","[data-mtool=\"select\"]",1],
   ["architecture","Architecture","Select","model.draw","Draw","[data-model-toggle]",0],
   ["architecture","Architecture","Build","wall","Wall"],
@@ -101648,7 +101651,11 @@ var HUB_BIM_TOOLS={from:'0.13.0',rows:[
   ["architecture","Architecture","Build","wall.arctangent","Wall tangent arc","[data-mtool=\"wtan\"]",1],
   ["architecture","Architecture","Build","wall.pick","Walls on picked lines","[data-mtool=\"wpick\"]",1],
   ["architecture","Architecture","Build","wall.trace","Walls round an outline","[data-mtool=\"wtrace\"]",1],
+  ["architecture","Architecture","Build","wall.circle","Wall circle","[data-mtool=\"wcircle\"]",1],
+  ["architecture","Architecture","Build","wall.ellipse","Wall ellipse","[data-mtool=\"wellipse\"]",1],
+  ["architecture","Architecture","Build","wall.curve","Wall curve through points","[data-mtool=\"wcurve\"]",1],
   ["architecture","Architecture","Build","model.niche","Niche","[data-mtool=\"niche\"]",1],
+  ["architecture","Architecture","Build","model.cutter","Cutting solid","[data-mtool=\"cutter\"]",1],
   ["architecture","Architecture","Build","model.family","Place family","[data-mtool=\"family\"]",1],
   ["architecture","Architecture","Build","model.floorbyoutline","Floor by outline","[data-mtool=\"drawfloor\"]",1],
   ["architecture","Architecture","Build","model.ceilingbyoutline","Ceiling by outline","[data-mtool=\"drawceiling\"]",1],
@@ -101708,14 +101715,22 @@ var HUB_BIM_TOOLS={from:'0.13.0',rows:[
   ["annotate","Annotate","Detail","detailline","Detail Line","[data-mtool=\"dline\"]",1],
   ["annotate","Annotate","Detail","filledregion","Filled Region","[data-mtool=\"dhatch\"]",1],
   ["annotate","Annotate","Detail","draft.line","Line","[data-mtool=\"dline\"]",1],
+  ["annotate","Annotate","Detail","draft.arc","Arc","[data-mtool=\"darc\"]",1],
+  ["annotate","Annotate","Detail","draft.circle","Circle","[data-mtool=\"dcircle\"]",1],
   ["annotate","Annotate","Detail","draft.polyline","Polyline","[data-mtool=\"dpoly\"]",1],
+  ["annotate","Annotate","Detail","draft.guide","Guide line","[data-mtool=\"guide\"]",1],
   ["annotate","Annotate","Detail","draft.rectangle","Rectangle","[data-mtool=\"drect\"]",1],
   ["annotate","Annotate","Detail","draft.hatch","Hatch region","[data-mtool=\"dhatch\"]",1],
+  ["annotate","Annotate","Detail","draft.mask","Masking region","[data-mtool=\"dmask\"]",1],
+  ["annotate","Annotate","Detail","draft.copytoview","Copy to a drafting view","[data-dv-copy]",1],
+  ["annotate","Annotate","Detail","draft.newview","New drafting view","[data-dv-new]",1],
+  ["annotate","Annotate","Detail","draft.insertviews","Insert views from a file…","[data-dv-insert]",1],
   ["annotate","Annotate","Detail","model.hatch","Hatch","[data-mtool=\"hatch\"]",1],
   ["annotate","Annotate","Text","text","Text","[data-mtool=\"noteText\"]",1],
   ["annotate","Annotate","Text","leader","Leader","[data-mtool=\"noteLeader\"]",1],
   ["annotate","Annotate","Text","spot","Spot Level","[data-mtool=\"spot\"]",1],
   ["analyze","Analyze","Structural","analysis","Structural Analysis","[data-rtab=\"analysis\"]",0],
+  ["analyze","Analyze","Structural","tools.appraisal","Development appraisal…","[data-appr-open]",0],
   ["analyze","Analyze","Energy","daylight","Daylight Analysis","[data-rtab=\"daylight\"]",0],
   ["analyze","Analyze","Coordination","clash","Interference Check"],
   ["analyze","Analyze","Coordination","checks","Model Checks"],
@@ -101726,6 +101741,7 @@ var HUB_BIM_TOOLS={from:'0.13.0',rows:[
   ["massing-and-site","Massing and site","Site","site.buildingline","Building line","[data-mtool=\"bline\"]",1],
   ["massing-and-site","Massing and site","Site","site.servitude","Servitude","[data-mtool=\"servitude\"]",1],
   ["view","View","Graphics","detail","Detail Level"],
+  ["view","View","Graphics","view.dims","Dimensions","[data-model-dims]",1],
   ["view","View","Graphics","vis.hide","Hide","[data-vis=\"hide\"]",0],
   ["view","View","Graphics","vis.isolate","Isolate","[data-vis=\"isolate\"]",0],
   ["view","View","Graphics","vis.ghost","See through","[data-vis=\"ghost\"]",0],
@@ -101733,7 +101749,6 @@ var HUB_BIM_TOOLS={from:'0.13.0',rows:[
   ["view","View","Graphics","view.edges","Edges","[data-toolbar] [data-toggle=\"edges\"]",0],
   ["view","View","Graphics","view.spaces","Spaces","[data-toolbar] [data-toggle=\"spaces\"]",0],
   ["view","View","Graphics","view.secbox","Section box round the pick","[data-vis=\"secbox\"]",0],
-  ["view","View","Graphics","view.dims","Dimensions","[data-model-dims]",1],
   ["view","View","Graphics","view.cloud","Point clouds","[data-cloud-open]",0],
   ["view","View","Graphics","view.maps","Map layers","[data-map-open]",0],
   ["view","View","Graphics","tools.paint","Paint materials","[data-paint-open]",0],
@@ -101745,14 +101760,11 @@ var HUB_BIM_TOOLS={from:'0.13.0',rows:[
   ["view","View","Create","plan","Floor Plan"],
   ["view","View","Create","rcp","Reflected Ceiling Plan"],
   ["view","View","Create","schedule","Schedules"],
-  ["view","View","Create","view.plan","Plan","[data-model-layout=\"plan\"]",0],
-  ["view","View","Create","view.split","Plan and 3D","[data-model-layout=\"split\"]",0],
-  ["view","View","Create","view.3d","3D","[data-model-layout=\"3d\"]",0],
+  ["view","View","Create","view.walk","Walk","[data-toolbar] [data-toggle=\"walk\"]",0],
   ["view","View","Create","view.top","Top","[data-toolbar] [data-view=\"top\"]",0],
   ["view","View","Create","view.front","Front","[data-toolbar] [data-view=\"front\"]",0],
   ["view","View","Create","view.side","Side","[data-toolbar] [data-view=\"side\"]",0],
   ["view","View","Create","view.planfit","Fit the plan","[data-model-fit]",1],
-  ["view","View","Create","view.walk","Walk","[data-toolbar] [data-toggle=\"walk\"]",0],
   ["view","View","Create","view.views","Views and walkthroughs","[data-saved-views]",0],
   ["view","View","Create","view.render","Render a picture","[data-render-open]",0],
   ["view","View","Create","build.section","Section line","[data-mtool=\"section\"]",1],
@@ -101780,6 +101792,10 @@ var HUB_BIM_TOOLS={from:'0.13.0',rows:[
   ["modify","Modify","Clipboard","edit.paste-in-place","Paste in place","[data-edit-menu] [data-act=\"paste-in-place\"]",0],
   ["modify","Modify","Clipboard","edit.duplicate","Duplicate","[data-edit-menu] [data-act=\"duplicate\"]",0],
   ["modify","Modify","Clipboard","edit.create-similar","Create similar","[data-model-similar]",1],
+  ["modify","Modify","Clipboard","edit.match-props","Match properties","[data-model-match]",1],
+  ["modify","Modify","Clipboard","edit.copy-levels","Copy to levels","[data-edit-menu] [data-act=\"copy-levels\"]",0],
+  ["modify","Modify","Clipboard","edit.paste-levels","Paste to levels","[data-edit-menu] [data-act=\"paste-levels\"]",0],
+  ["modify","Modify","Clipboard","edit.insert-model","Insert from a model file…","[data-edit-menu] [data-act=\"insert-model\"]",0],
   ["modify","Modify","Modify","move","Move","[data-mtool=\"move\"]",1],
   ["modify","Modify","Modify","rotate","Rotate","[data-mtool=\"rotate\"]",1],
   ["modify","Modify","Modify","trim","Trim/Extend","[data-mtool=\"trim\"]",1],
@@ -101789,6 +101805,7 @@ var HUB_BIM_TOOLS={from:'0.13.0',rows:[
   ["modify","Modify","Modify","split","Split Element","[data-mtool=\"wsplit\"]",1],
   ["modify","Modify","Modify","delete","Delete","[data-edit-menu] [data-act=\"delete\"]",0],
   ["modify","Modify","Modify","pin","Pin","[data-mod-pin=\"pin\"]",0],
+  ["modify","Modify","Modify","divide","Divide Element","[data-mtool=\"wdivide\"]",1],
   ["modify","Modify","Modify","array","Array","[data-mtool=\"array\"]",1],
   ["modify","Modify","Modify","unpin","Unpin","[data-mod-pin=\"unpin\"]",0],
   ["modify","Modify","Modify","modify.trim","Trim / extend","[data-mtool=\"trim\"]",1],
@@ -102597,8 +102614,8 @@ function bimWdNote(q,T){
       if(!frame||!A3D_BCA.ready||!frame.contentWindow.bimcraftControl){setTimeout(start,200);return;}
       var doc=frame.contentDocument,script=doc.createElement('script');
       script.type='module';
-      script.textContent="import {createPyHost} from './assets/apps/bimcraft/0.13/addons/python/lib/client.js';"+
-        "import {makeToolHost} from './assets/apps/bimcraft/0.13/addons/python/lib/bridge.js';"+
+      script.textContent="import {createPyHost} from './assets/apps/bimcraft/0.16/addons/python/lib/client.js';"+
+        "import {makeToolHost} from './assets/apps/bimcraft/0.16/addons/python/lib/bridge.js';"+
         "window.dispatchEvent(new CustomEvent('design-python-ready',{detail:{createPyHost,makeToolHost}}));";
       var runtime=new URL('assets/vendor/cpython-wasi/3.14.7/',doc.baseURI).href;
       var timer=setTimeout(function(){finish('Could not load the BIM Python modules.');},15000);
@@ -102610,7 +102627,7 @@ function bimWdNote(q,T){
             if(BIM_DESIGN.runner!==job)throw new Error('Script stopped');
             var r=bimDesignCall(k,args);if(!r.ok)throw new Error(r.why);return r.result;
           }});
-          job.host=ev.detail.createPyHost({workerUrl:new URL('assets/apps/bimcraft/0.13/addons/python/lib/worker.js',doc.baseURI).href,
+          job.host=ev.detail.createPyHost({workerUrl:new URL('assets/apps/bimcraft/0.16/addons/python/lib/worker.js',doc.baseURI).href,
             runtime:{wasm:runtime+'python.wasm',stdlib:runtime+'python-stdlib.zip'},
             onOutput:function(stream,s){output=(output+s).slice(-32000);write(output);},
             handler:bridge.handler});
@@ -103495,7 +103512,7 @@ function bimWdNote(q,T){
   }
   function bimMgPreview(graph,say){
     if(!/^https?:$/.test(location.protocol)){say('Serve the app over HTTP to preview BIM scripts.');return;}
-    var script=document.createElement('script'),base='./runtime/bimcraft-app/0.13.0/assets/apps/bimcraft/0.13/addons/visual-script/';
+    var script=document.createElement('script'),base='./runtime/bimcraft-app/0.16.0/assets/apps/bimcraft/0.16/addons/visual-script/';
     script.type='module';
     script.textContent="import {runGraph,cleanGraph} from '"+base+"graph.js';import {NODE_TYPES} from '"+base+"nodes.js';"+
       "window.dispatchEvent(new CustomEvent('mg-ready',{detail:{runGraph,cleanGraph,NODE_TYPES}}));";

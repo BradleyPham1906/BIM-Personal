@@ -242,14 +242,6 @@
    "licence": "Apache-2.0 (cc-dwg)"
   },
   {
-   "path": "bimcraft-app/0.13.0/FILES.json",
-   "bytes": 499163,
-   "sha256": "05e4391e4a7fe7826f74b7c63df1f2527fd8b0251421ffa824e3189f37b5fada",
-   "tree": "bimcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.13.0/bimcraft-browser-edition-v0.13.0.zip (SHA-256 7c1d80cc3010719fd175b3dd904b57dc5a02f4d34496b41b561a55a8191ff6d2), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 3,879 files",
-   "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "civilcraft-app/0.13.0/FILES.json",
    "bytes": 310238,
    "sha256": "b8614f5ba32e478174682869328bfd73ff7bafa34f10d4b1f6432a37e3e2c53d",
@@ -444,6 +436,14 @@
    "sha256": "a21e29ee79cba5a0ee4fbaa661c0af10edc215adade30f3ed5a23a2ed9ccbdee",
    "from": "getcadcraft/bimcraft@e3a300e0 app/ (vendor/bimcraft, 40 roots and what they import), bundled unchanged by esbuild 0.28.2: tools/bimcraft/build_bimcraft.mjs",
    "licence": "Apache-2.0 (BimCraft)"
+  },
+  {
+   "path": "bimcraft-app/0.16.0/FILES.json",
+   "bytes": 1032809,
+   "sha256": "74f84f62bd68318c94d99ea699707b880f3e1e44830ffe1048b0b6c7c39420ea",
+   "tree": "bimcraft-app/0.16.0",
+   "from": "https://github.com/getcadcraft/bimcraft/releases/download/bimcraft-v0.16.0/bimcraft-browser-edition-v0.16.0.zip (SHA-256 36c98a97f535980e54e06328efbc593682a22848f41a96a4195ae103e4cb0786), English only, under the app's name and look (V310), copied by tools/bimcraft/copy_edition.py; its FILES.json pins each of its 7,678 files",
+   "licence": "Apache-2.0 (BimCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0, OFL-1.1 (Liberation Sans, Archivo), Unlicense (robust-predicates) and PSF-2.0 (CPython), approved by the owner 2026-11-28: THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",

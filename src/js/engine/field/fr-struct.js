@@ -25,7 +25,7 @@ import { bimBimgHash } from '../sheets/board-images.js';
      largest moments, shear and axial force, and the deflection, with the model's revision and a hash of its IFC so a
      result never shows as current for another version of the model. D8: numbers, and a mark above 1.0. */
   var A3D_FRS={w:null,st:'idle',msg:'',prog:null,job:0,t0:0};
-  var FR_BCA_SRC='assets/apps/bimcraft/0.13/';
+  var FR_BCA_SRC='assets/apps/bimcraft/0.16/';
   function frStructBase(){return new URL(String(bimLbBase())+BIM_CRAFT_APP.dir+FR_BCA_SRC,document.baseURI).href;}
   /* the worker: ES5 but for its imports, which a module worker needs */
   function frStructSrc(base){

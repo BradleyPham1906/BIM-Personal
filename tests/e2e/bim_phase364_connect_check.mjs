@@ -80,7 +80,7 @@ if (part === 'time') {
       got = await page.evaluate(() => ({ bim: window.__a3dBimSel.read(), model: window.__a3dBimSel.model() })); if (got.bim.length && got.bim[0] !== g) break; }
     ck(got.bim.length > 0 && got.bim[0] !== g && J(got.bim) === J(got.model), 'a click in BIM selects it in the model (' + J(got) + ')');
     const mv = await page.evaluate(async () => {
-      const w = document.querySelector('.a3d-bca-frame').contentWindow, W = await w.eval("import('./assets/apps/bimcraft/0.13/model-walls.js')");
+      const w = document.querySelector('.a3d-bca-frame').contentWindow, W = await w.eval("import('./assets/apps/bimcraft/0.16/model-walls.js')");
       const api = w.ccAddons.loader.makeApi({ onDeactivate() {}, log() {}, storage: { get() { return null; }, set() {}, remove() {} }, t: (k) => k }, { id: 'check', manifest: { name: 'Check', permissions: [] } });
       const lv = window.__a3dBldUse.levels()[0].guid; let n = 0;
       await api.model.write('move', (q) => { const st = q.byGuid(lv), L = W.readWalls(q, st); const e = L.filter((k) => Math.abs(k.a[0] - k.b[0]) < 1 && k.a[0] > 39000)[0]; n = L.length; W.updateWall(q, e.guid, { a: [e.a[0] + 1000, e.a[1]], b: [e.b[0] + 1000, e.b[1]] }); return null; });
