@@ -29,6 +29,7 @@ import { fitScene } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
+import { bimLkInk } from '../ui/light-look.js';
 
   /* ================= __acad3dV144: breaklines, boundaries, own faces =================
      The triangles of a surface: its own (o.faces, from LandXML) as they are; else Delaunay of its
@@ -496,7 +497,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       var e=bimSpotElev(o),s=toScreen([e.x,0,e.z],V,W,H);
       if(!s)continue;
       var txt=e.h===null?'no surface':e.h.toFixed(2),w=ctx.measureText(txt).width,lx=s[0]+12,ly=s[1]-12;
-      ctx.strokeStyle='#ffd479';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(lx,ly);ctx.lineTo(lx+w+6,ly);ctx.stroke();
+      ctx.strokeStyle=bimLkInk('#ffd479');ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(s[0],s[1]);ctx.lineTo(lx,ly);ctx.lineTo(lx+w+6,ly);ctx.stroke();
       ctx.fillStyle='rgba(22,25,29,0.85)';ctx.fillRect(lx,ly-13,w+6,12);
       ctx.fillStyle='#ffe7a8';ctx.fillText(txt,lx+3,ly-7);
       out.push({id:o.id,h:e.h,surface:e.surface,text:txt});

@@ -235,7 +235,7 @@ What their recordings show the hand doing (P), and the same tried in ours (M, e0
 | Right click | A menu: use, colour, layer, isolate, group [G32] | A menu [help page "Right-click menus"] | **No menu** |
 | Tools in view while drawing | One bar of about 19, movable to any edge [G33] | One row of 14 | Ribbon of 16 tabs, a second strip of 9, a side rail |
 | Start | One small window: address, units, pin or boundary, name | Name and units, then a site import window | An empty dark grid, with the steps at the top right |
-| Colour | Light ground, buildings by use | Light ground, spaces by department | Dark ground, one orange (a light theme exists) |
+| Colour | Light ground, buildings by use | Light ground, spaces by department | Dark ground, one orange (a light theme exists). By use, V384; a light ground by one press, **Built: V394** |
 
 **What this says.** The smoothness is not one large thing. It is about eight small answers given at the pointer: what am I on, how long is it,
 how far have I moved it, what else can I do here. Ours has the machinery for most of them, on the handles, not on the building.
@@ -280,10 +280,10 @@ Added 2026-12-26, after the owner asked for the interface as well as the feature
 | Rooms | The program sheet and the model change each other; each room type has a target and what is achieved | Rooms and a schedule. The table, both ways, with targets: **Built: V392** |
 | Areas | A ring chart, orange when under and red when over the target, with a tolerance of 5%, and the floor area ratio | The numbers bar. The ring, the list and the targets: **Built: V392** |
 | Right click | Select the same type, label or tag; the last three commands; isolate, hide, lock | V376's menu. Select the same, show only this, the last commands: **Built: V393** |
-| Present | Views dragged from a list onto a sheet; scale, crop, arrows, text, notes, shapes; one button to update every view | V390 draws on the sheet and follows the model by itself. **No dragging from a list** |
+| Present | Views dragged from a list onto a sheet; scale, crop, arrows, text, notes, shapes; one button to update every view | V390 draws on the sheet and follows the model by itself. Views dragged from a list, and updated in one press: **Built: V394** |
 | Comments | Pinned to the model, answered in place | Field reports; live comments wait for a server |
 
-What is left of this, in the order proposed to the owner: views dragged onto sheets and updated together, a light theme in reach, a bar that can be moved, panel layouts that are kept (V394).
+Everything on this list but the comments is built, the last of it in V394: views dragged onto sheets and updated together, a light look in reach with a light ground, a toolbar that can be moved, panel layouts that are kept.
 The side handles, a typed length then its angle, lots merged and the right-click choices were built in V393.
 
 ## 5. The ways forward, compared

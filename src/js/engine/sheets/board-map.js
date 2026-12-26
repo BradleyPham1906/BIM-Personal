@@ -18,6 +18,7 @@ import { bimBobBox } from './board-objects.js';
 import { bimRptLegend } from './report-model.js';
 import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
 import { bimLprVpTitle } from './layout-print.js';
+import { bimVd3d } from './views-panel.js';
 
 
   /* ================= __acad3dV174d: map frames on a board, and their surround =================
@@ -54,7 +55,7 @@ import { bimLprVpTitle } from './layout-print.js';
   /* the scale that shows the whole source in a frame of w x h mm, and the pan that centres it: {den, px, py} */
   function bimBmapFit(n){
     var src=bimBmapSrc(n),k=bimBmapPxMm(),W=n.w*k,H=n.h*k,cam,b,V,d;
-    if(src.error)return {den:100,px:0,py:0};
+    if(src.error||src.fixed)return {den:100,px:0,py:0};   /* __acad3dV394: a 3D view is a picture, with its own camera */
     cam=bimSheetSolveCamera(src,W,H,k,'fit',100,null);b=src.cam;
     V=camVecs({yaw:b.yaw,pitch:b.pitch,dist:1,tx:b.tx,ty:b.ty,tz:b.tz});
     d=[cam.tx-b.tx,cam.ty-b.ty,cam.tz-b.tz];
@@ -177,6 +178,7 @@ import { bimLprVpTitle } from './layout-print.js';
     }
     if(n.t==='sbar'){
       if(!F)return ctx.edit?'<div'+attr('a3d-clb-dleg ph')+' style="'+pos+'"><span>Scale bar: no map frame</span></div>':'';
+      if(bimVd3d(F.src,A3D.views))return ctx.edit?'<div'+attr('a3d-clb-dleg ph')+' style="'+pos+'"><span>The frame shows a 3D view: it has no one scale</span></div>':'';   /* __acad3dV394 */
       bar=bimBmapBar(F.w,F.den,n.un==='ft'?'ft':'m');
       W=bimBdsPx(bar.barMm);s=W/bar.segs;x=bimBdsPx(2);
       h='<svg'+attr('a3d-clb-dshp')+' xmlns="http://www.w3.org/2000/svg" style="'+pos+'" viewBox="0 0 '+bimBdsPx(b.w)+' '+bimBdsPx(b.h)+'" aria-label="Scale bar, 1:'+F.den+'">';

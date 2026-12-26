@@ -533,6 +533,6 @@ export {
   bimHistBranches, bimHistCommitCommand, bimHistCompare, bimHistDirty, bimHistDoCommit, bimHistHtml,
   bimHistMergeAbort, bimHistMergeChoose, bimHistMergeFinish, bimHistMergeStart, bimHistObjHtml, bimHistOf,
   bimHistRestore, bimHistReveal, bimHistSize, bimHistSwitch, bimHistSwitchUI, bimRightApply, bimRightDesktop,
-  bimRightSetWidth, bimRightToggleMin, bimRightWire, setA3D_BR_CMP, setA3D_BR_DEL, setA3D_BR_NEW,
-  setA3D_BR_PICK, setA3D_HIST_MSG
+  bimRightPrefs, bimRightSave, bimRightSetWidth, bimRightToggleMin, bimRightWire, setA3D_BR_CMP,
+  setA3D_BR_DEL, setA3D_BR_NEW, setA3D_BR_PICK, setA3D_HIST_MSG
 };

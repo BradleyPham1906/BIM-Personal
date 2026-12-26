@@ -131,8 +131,7 @@ import { refreshBrowser } from './presentation-panel.js';
     ['front','back','left','right'].forEach(function(k){out.push({kind:'elevation',refId:k,label:VIEWS[k].label});});
     for(i=0;i<A3D.views.length;i++){
       var v=A3D.views[i];
-      if(!v.flat)continue; // perspective 3D views have no fixed print scale -- see header note
-      out.push({kind:'view',refId:v.id,label:(v.section?'Section: ':'View: ')+v.name});
+      out.push({kind:'view',refId:v.id,label:(!v.flat?'3D view: ':v.section?'Section: ':'View: ')+v.name});   /* __acad3dV394: a 3D view is placed as a picture, with no scale */
     }
     /* __acad3dV74: derived too -- a registered schedule has to be placeable on a sheet, or the
        takeoff it produces cannot reach a drawing set. */
@@ -157,7 +156,8 @@ import { refreshBrowser } from './presentation-panel.js';
     if(vp.kind==='view'){
       var sv=null,j;for(j=0;j<A3D.views.length;j++)if(A3D.views[j].id===vp.refId){sv=A3D.views[j];break;}
       if(!sv)return {error:'Saved view no longer exists'};
-      if(!sv.flat)return {error:'Perspective views cannot be placed on a sheet'};
+      if(!sv.flat)return {label:'3D view: '+sv.name,cam:{yaw:sv.cam.yaw,pitch:sv.cam.pitch,dist:sv.cam.dist,tx:sv.cam.tx,ty:sv.cam.ty,tz:sv.cam.tz},   /* __acad3dV394: its own camera, distance and all */
+        flat:false,persp:true,fixed:true,explode:sv.explode,levelId:sv.levelId,levelFilter:!!sv.levelFilter,section:sv.section};
       return {label:(sv.section?'Section: ':'View: ')+sv.name,
         cam:{yaw:sv.cam.yaw,pitch:sv.cam.pitch,tx:sv.cam.tx,ty:sv.cam.ty,tz:sv.cam.tz},
         flat:true,levelId:sv.levelId,levelFilter:!!sv.levelFilter,section:sv.section};
@@ -257,10 +257,11 @@ import { refreshBrowser } from './presentation-panel.js';
     var savedCam={yaw:A3D.cam.yaw,pitch:A3D.cam.pitch,dist:A3D.cam.dist,tx:A3D.cam.tx,ty:A3D.cam.ty,tz:A3D.cam.tz};
     var savedFlat=A3D.flat,savedActiveLevel=A3D.activeLevel,savedLevelFilter=A3D.levelFilter,
         savedActiveViewId=A3D.activeViewId,savedSection=A3D.section,savedSel=A3D.sel,savedSel2=A3D.sel2,
-        savedView=A3D.view,savedSelSet=A3D.selSet,savedSelGrid=A3D.selGrid;   /* __acad3dV122 */
+        savedView=A3D.view,savedSelSet=A3D.selSet,savedSelGrid=A3D.selGrid,savedXv=A3D.explode;   /* __acad3dV122 */
     try{
       el.cv=scratch;el.ctx=sctx;
       A3D.cam={yaw:cam.yaw,pitch:cam.pitch,dist:cam.dist,tx:cam.tx,ty:cam.ty,tz:cam.tz};
+      if(src.fixed&&!src.pic)A3D.explode=src.explode?{on:true,amount:src.explode.amount}:{on:false,amount:0};   /* __acad3dV394: a 3D view as it was saved */
       A3D.flat=!src.persp;A3D.pic=src.pic||null;   /* __acad3dV367 */
       if(src.levelId)A3D.activeLevel=src.levelId;
       A3D.levelFilter=!!src.levelFilter;
@@ -286,6 +287,7 @@ import { refreshBrowser } from './presentation-panel.js';
       el.cv=savedCv;el.ctx=savedCtx;
       A3D.cam=savedCam;A3D.flat=savedFlat;A3D.activeLevel=savedActiveLevel;A3D.levelFilter=savedLevelFilter;
       A3D.activeViewId=savedActiveViewId;A3D.section=savedSection;A3D.sel=savedSel;A3D.sel2=savedSel2;A3D.view=savedView;
+      A3D.explode=savedXv;
       A3D.selSet=savedSelSet;A3D.selGrid=savedSelGrid;   /* __acad3dV122 */
       /* the scratch is shared: the next user draws on it unscaled (bimBuildScheduleImageEmbed) */
       scratch.__a3dScale=1;sctx.setTransform(1,0,0,1,0,0);
@@ -355,7 +357,7 @@ import { refreshBrowser } from './presentation-panel.js';
       console.warn('[BIM] Sheet viewport '+vp.id+' could not be resolved: '+errMsg);
     }
     ctx.strokeStyle='#888';ctx.lineWidth=0.75;ctx.strokeRect(destX+0.5,destY+0.5,destW-1,destH-1);
-    var scaleTxt=vp.kind==='schedule'?'':(vp.scaleMode==='ratio'?(' — 1 : '+vp.scaleDenom):' — Fit');
+    var scaleTxt=vp.kind==='schedule'||(src&&src.fixed)?'':(vp.scaleMode==='ratio'?(' — 1 : '+vp.scaleDenom):' — Fit');
     var lbl=(vp.label||'')+scaleTxt;
     ctx.fillStyle='#222';ctx.font='bold '+Math.max(9,3.2*pxPerMM)+'px system-ui,sans-serif';
     ctx.textAlign='left';ctx.textBaseline='bottom';

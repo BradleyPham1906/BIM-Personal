@@ -45,6 +45,7 @@ import {
 } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { bimLprMissing, bimLprPicture } from './layout-print.js';
+import { bimVd3d } from './views-panel.js';
 import { refreshBrowser } from './presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
 
@@ -85,7 +86,7 @@ import { closeDlg } from '../ui/touch-input.js';
       return true;
     }
     var src=bimResolveViewportSource(vp);
-    if(src.error||!src.cam)return false;
+    if(src.error||!src.cam||src.fixed)return false;
     var cam=bimSheetSolveCamera(src,vp.w,vp.h,1,'fit',vp.scaleDenom);
     var mmPerM=1.2*vp.h/Math.max(cam.dist,1e-9),want=1000/Math.max(mmPerM,1e-9),d=SHEET_SCALES[SHEET_SCALES.length-1].denom,i;
     for(i=0;i<SHEET_SCALES.length;i++)if(SHEET_SCALES[i].denom>=want-1e-6){d=SHEET_SCALES[i].denom;break;}
@@ -103,6 +104,7 @@ import { closeDlg } from '../ui/touch-input.js';
     if(vp.kind==='schedule'){a3dToast('A schedule has no model to work in');return false;}
     var src=bimResolveViewportSource(vp);
     if(src.error){a3dToast('That viewport cannot be worked in: '+src.error);return false;}
+    if(src.fixed){a3dToast('A 3D view is a picture: go to the view, turn it, and save it again');return false;}   /* __acad3dV394 */
     A3D.sheetActiveVp=vp.id;A3D.sheetSelVp=null;A3D.sheetDrag=null;
     bimSheetViewRefresh();bimSyncStatusHint();
     return true;
@@ -825,7 +827,7 @@ import { closeDlg } from '../ui/touch-input.js';
       }
       body.push('<g clip-path="url(#'+clipId+')">'+inner+'</g>');
       body.push('<rect x="'+(xMM+0.15).toFixed(3)+'" y="'+(yMM+0.15).toFixed(3)+'" width="'+Math.max(0,wMM-0.3).toFixed(3)+'" height="'+Math.max(0,hMM-0.3).toFixed(3)+'" fill="none" stroke="'+(sheet.own?'#0b0b0b':'#888888')+'" stroke-width="0.3"/>');
-      var scaleTxt=vp.kind==='schedule'?'':(vp.scaleMode==='ratio'?(' — 1 : '+vp.scaleDenom):' — Fit');
+      var scaleTxt=vp.kind==='schedule'||bimVd3d(vp.kind+':'+vp.refId,A3D.views)?'':(vp.scaleMode==='ratio'?(' — 1 : '+vp.scaleDenom):' — Fit');
       var lbl=(vp.label||'')+scaleTxt;
       if(!vp.bare)body.push('<text x="'+(xMM+0.8).toFixed(3)+'" y="'+(yMM+hMM+2.6).toFixed(3)+'" font-size="3.0" font-weight="bold" fill="#222222">'+bimEscXml(lbl)+'</text>');
     }

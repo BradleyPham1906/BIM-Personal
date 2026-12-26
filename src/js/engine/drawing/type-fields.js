@@ -6,6 +6,7 @@ import { bimUnPart, bimUnTyped } from '../properties/units-project.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
+import { bimLkInk } from '../ui/light-look.js';
 
 /* type-fields.js -- V393 (docs/work-orders/v393/SPEC.md): while a side is drawn, a length, Tab, its angle; for a rectangle, one side, Tab, the other.
    What is typed now is A3D_TYPING.buf; at says which of the two it is ('' before the first Tab), and other is the one left. */
@@ -74,7 +75,7 @@ function bimTyDraw(ctx,V,W,H,sk){
   v=sk.pts[sk.pts.length-1];
   P=(sk.tool==='rect'?[v,[p[0],v[1]],p,[v[0],p[1]],v]:[v,p]).map(function(q){return toScreen([q[0],sk.y,q[1]],V,W,H);});
   if(P.some(function(q){return !isFinite(q[0]+q[1]);}))return null;
-  ctx.save();ctx.strokeStyle='#ffd479';ctx.fillStyle='#ffd479';ctx.lineWidth=2;ctx.setLineDash([]);
+  ctx.save();ctx.strokeStyle=ctx.fillStyle=bimLkInk('#ffd479');ctx.lineWidth=2;ctx.setLineDash([]);
   ctx.beginPath();P.forEach(function(q,i){if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.stroke();
   v=P[sk.tool==='rect'?2:1];
   ctx.beginPath();ctx.arc(v[0],v[1],3.5,0,Math.PI*2);ctx.fill();ctx.restore();

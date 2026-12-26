@@ -134,6 +134,7 @@ import { bimLdrPtsValid } from './layout-draw.js';
       r.src=typeof n.src==='string'&&/^(plan|elevation|view):.{1,100}$/.test(n.src)?n.src:'';
       r.den=bimBobNum(n.den,1,1e8,500);r.px=bimBobNum(n.px,-1e7,1e7,0);r.py=bimBobNum(n.py,-1e7,1e7,0);
       if(n.nt===true)r.nt=true;   /* __acad3dV390: no title under it */
+      if(typeof n.af==='string'&&/^[\d.eE+|-]{1,60}$/.test(n.af))r.af=n.af;   /* __acad3dV394: the fit it was placed with */
       if(n.lk===true)r.lk=true;   /* __acad3dV390: its view locked */
     }
     if(n.t==='legend'||n.t==='north'||n.t==='sbar'){if(typeof n.fr==='string'&&/^e\d{1,6}$/.test(n.fr))r.fr=n.fr;}

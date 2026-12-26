@@ -67,6 +67,7 @@ import { bimAttdefPlace } from '../assets/block-attribs.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
 import { groundPoint } from '../bim/csg-booleans.js';
+import { bimLkInk } from '../ui/light-look.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV86: AutoCAD-shaped drawing input =================
@@ -641,7 +642,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     if(prog)ctx.setLineDash([5,4]);
     else if(look&&look.dash.length)ctx.setLineDash(look.dash);
-    ctx.strokeStyle=col;
+    ctx.strokeStyle=bimLkInk(col);   /* __acad3dV394 */
     ctx.lineWidth=look?look.width:1.6;
     ctx.stroke();
     ctx.setLineDash([]);

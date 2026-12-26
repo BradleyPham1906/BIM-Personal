@@ -40,6 +40,7 @@ import { add3d, saveSoon } from '../core/objects-save.js';
 import { bimStartShowing } from './project-tabs.js';
 import { A3D_SLIDESHOW, bimSheetOnScreen, bimSlideshowKey } from '../sheets/present.js';
 import { bimKeyForControl, bimSheetKey } from '../sheets/viewports.js';
+import { bimVdStop } from '../sheets/views-panel-run.js';
 import { bimZoomClamp, cvXY, drag, onDown, onMove, onUp, refreshTree } from '../sheets/presentation-panel.js';
 import { A3D_PA, bimPbOpen } from './path-bar.js';
 
@@ -189,6 +190,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     if(A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app (V334: Review retired) */
     if(A3D_WALK.on)return;   /* __acad3dV203: walking, the keys are the walk's (walk/walk-controls.js): Space is a jump, not the last command again */
     /* __acad3dV124: a drag from the library is the innermost thing Escape can end */
+    if(ev.key==='Escape'&&bimVdStop()){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV394 */
     if(ev.key==='Escape'&&bimAssetDragCancel()){a3dToast('Nothing placed');ev.preventDefault();ev.stopImmediatePropagation();return;}
     if(ev.key==='Escape'&&bimIsoStop()){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV182: Sightlines ends first */
     if(A3D_SLIDESHOW.on){bimSlideshowKey(ev);return;}   /* __acad3dV122: nothing typed reaches the model */

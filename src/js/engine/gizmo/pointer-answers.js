@@ -23,6 +23,7 @@ import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { bimLvGroup } from '../sheets/live-text.js';
 import { drag } from '../sheets/presentation-panel.js';
+import { bimLkInk } from '../ui/light-look.js';
 
 /* pointer-answers.js -- V376 (docs/work-orders/v376/SPEC.md): what the drawing answers at the pointer. The simple set's knob, drawn;
    the light on what a press would take; the side lengths and the floor area of the selected building. The menu is
@@ -143,7 +144,7 @@ function bimPtDrawLit(ctx,V,W,H){
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
   if(bimPtOutline(ctx,o,V,W,H)){
     ctx.strokeStyle='rgba(13,17,23,0.55)';ctx.lineWidth=5;ctx.stroke();
-    ctx.strokeStyle='#ffd479';ctx.lineWidth=2.4;ctx.stroke();
+    ctx.strokeStyle=bimLkInk('#ffd479');ctx.lineWidth=2.4;ctx.stroke();
   }
   ctx.restore();
 }

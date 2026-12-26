@@ -15,6 +15,7 @@ import { bimSafeViewRect } from '../ui/chrome-framing.js';
 import { bimLevelAreas, bimLevelById } from '../views/schedules.js';
 import { bimEntBare } from '../assets/scale-assets.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
+import { bimLkInk } from '../ui/light-look.js';
 
   /* ================= __acad3dV107: shadows on the ground =================
      Each solid's mesh is projected along the sun's rays onto the ground plane (the lowest level's
@@ -208,7 +209,7 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
         for(j=1;j<sp.length;j++)ctx.lineTo(sp[j][0],sp[j][1]);
         ctx.closePath();
         ctx.fillStyle='rgba(90,209,160,0.10)';ctx.fill();
-        ctx.setLineDash([9,5]);ctx.lineWidth=1.6;ctx.strokeStyle='#5ad1a0';ctx.stroke();
+        ctx.setLineDash([9,5]);ctx.lineWidth=1.6;ctx.strokeStyle=bimLkInk('#5ad1a0');ctx.stroke();
         cp=toScreen([cx,y,cz],V,W,H);
         if(cp&&isFinite(cp[0])&&isFinite(cp[1])){
           txt=bimUnAreaOr(a.rings[i].area,a.rings[i].area.toFixed(2)+' m\u00b2')+' gross';

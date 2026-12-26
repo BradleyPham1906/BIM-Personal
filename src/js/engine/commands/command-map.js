@@ -138,10 +138,13 @@ import { bimBoardShow } from '../sheets/boards.js';
 import { bimExportPDF } from '../sheets/plan-print.js';
 import { bimOcOpen } from '../sheets/design-options.js';
 import { bimPresentDesign } from '../sheets/design-present.js';
+import { bimVdUpdate } from '../sheets/views-panel-run.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
 import { bimPbMenu } from '../ui/path-bar.js';
 import { bimStwNew } from '../ui/start-window-run.js';
+import { bimLkLight, bimLkSet } from '../ui/light-look.js';
+import { bimCsClean, bimCsMenu } from '../ui/clean-screen.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
 import { hubHandOffCmd } from '../hub/hub.js';
 import { bimCmdHandOff } from './command-catalogue.js';
@@ -335,6 +338,9 @@ import { bimDesignPanelOpen } from './design-tools.js';
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
     copyUp:function(){bimFcCopy(bimFcIds(),1,true);},   /* __acad3dV391 */
+    lightLook:function(){bimLkSet(!bimLkLight());},   /* __acad3dV394 */
+    panelLayouts:function(){if(bimCsClean())setTimeout(function(){bimCsMenu('layouts');},0);else a3dToast('Panel layouts are in the Menu of the clean screen');},
+    updateViews:function(){bimVdUpdate();},
     clipCopy:function(){bimCbCopy();},   /* __acad3dV393 */
     clipPaste:function(){bimCbHere();},
     selSame:function(){bimSmSameKeys();},

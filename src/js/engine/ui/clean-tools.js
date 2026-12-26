@@ -37,7 +37,7 @@ var BIM_CS_MENU=[
   ['Views',[['Project model','view:own'],['Building','view:building'],['Site','view:site'],['2D drawing','view:drawing'],['3D model','view:model3d'],['Parts','view:parts'],['Steel','view:steel'],
     ['Quantities','view:quantities'],['Sheets and markup','view:sheets'],['Schedules','page:schedules'],['Storeys apart','cmd:EXPLODEVIEW']]],
   ['Settings',[['Zoom','rail:zoom'],['Light or dark','rail:appear'],['Snaps','rail:snaps'],['Units','rail:units'],['Save image','rail:capture'],['Keyboard shortcuts','rail:help'],['User guide','cmd:DOCS']]],
-  ['Screen',[['Pin all tools','cs:full'],['Whole bottom line','cs:line'],['User interface','cs:ui']]]
+  ['Screen',[['Light look','cs:light'],['Pin all tools','cs:full'],['Panel layouts\u2026','cs:layouts'],['Whole bottom line','cs:line'],['User interface','cs:ui']]]
 ];
 function bimCsKind(id){var i=String(id).indexOf(':');return [id.slice(0,i),id.slice(i+1)];}
 /* a step's tools for a role: Select stays first, the role's come next, then the step's own; none twice, nine at most, only those there */
@@ -58,6 +58,7 @@ function bimCsRead(s,before){
   ['props','line'].forEach(function(k){out[k]=o[k]===true;});
   if(o.v===2)out.panel=o.panel!==false;   /* V389: open until it is shut; what was kept before was shut by the app, not by the person */
   out.told=o.told!==false;
+  if(/^(top|left|right)$/.test(o.bar||''))out.bar=o.bar;   /* __acad3dV394: the toolbar's edge; none, the foot */
   return out;
 }
 /* Properties: open while something is selected, unless this selection's was shut; open when asked for or kept open */

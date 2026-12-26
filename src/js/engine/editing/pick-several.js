@@ -2,6 +2,7 @@ import { A3D } from '../core/state.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_MODKEY } from '../ui/shortcuts.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
+import { bimLkInk } from '../ui/light-look.js';
 
 /* pick-several.js -- V380 (docs/work-orders/v380/SPEC.md): choosing several things one by one: Ctrl or Shift and click, or a finger held on each.
    Before, Ctrl and click kept a second thing beside the first, and a third took its place.
@@ -27,7 +28,7 @@ function bimPsLit(S){
   return R;
 }
 /* a line's colour: its own, or what being chosen gives it */
-function bimPsInk(lit,id,col){return lit[id]===2?'#ffb454':lit[id]?'#4ea1ff':col;}
+function bimPsInk(lit,id,col){return lit[id]===2?'#ffb454':lit[id]?'#4ea1ff':bimLkInk(col);}   /* __acad3dV394: a pale line is darkened on the light ground */
 /* id was clicked with Ctrl or Shift held, or a finger was held on it: how many are chosen now */
 function bimPsPick(id){
   var R=bimPsToggle(A3D,id);

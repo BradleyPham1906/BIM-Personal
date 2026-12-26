@@ -18050,3 +18050,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - The menu's `copy` row is Duplicate; `clip` is Copy. A row `run:<id>` runs a command again.
 - Properties floats over the drawing on the clean screen (V377), but `A3D_CHROME_SEL` left it out, so Zoom to fit put part of the design behind it. It is in the list now; an overlay taller than 60% of the
   drawing takes from the side it hugs, never from the foot. The warning for chrome over 40% is said once.
+
+## Phase 394 (V394) - Views dragged onto a sheet and updated together, the light look, a toolbar that moves, panel layouts (2026-12-26)
+
+- `docs/work-orders/v394/`. New: `sheets/views-panel.js` and `sheets/views-panel-run.js` (bimVd), `ui/light-look.js` (bimLk), `ui/tool-place.js` (bimTb), `ui/kept-layouts.js` (bimKl), `css/workspace/light-look.css`.
+- A placed view has `af`, the scale and pan it was fitted with (`bimVdSig`). Update fits it again only while they are still that; a change by hand makes it the person's own.
+- A saved 3D view is a viewport source now, resolved with `fixed`, its own camera and its Explode: a picture with no scale, no pan and no dimension of the model.
+- `bimLkInk(col)` is what a pale canvas line passes through; it answers the same colour in the dark look, on a sheet and in a plot.
+- The toolbar's edge is `a3dScreen.bar`, left out at the foot. Classes on the body: `a3d-tb-top`, `a3d-tb-left`, `a3d-tb-right`.
+- Panel layouts are in `a3dPanelLayouts`; `bimKlRead` takes anything and keeps what it knows, twenty at most.
+- Escape goes through `ui/touch-input.js`, which is on the window first and stops the event: a listener added later never hears it. A drag that Escape must stop is asked there (`bimVdStop`).
