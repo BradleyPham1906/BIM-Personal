@@ -72,3 +72,27 @@ test('Ctrl and click adds a thing or takes it out; the first stays the first; th
 test('the menu has Space evenly for several, and says why it is off for two', () => {
   const R = (n) => E.bimOmRows({ n, locked: 0, mass: false }).find((r) => r.k === 'even'); assert.equal(R(1), undefined); assert.equal(R(2).off, 'Select three or more'); assert.equal(R(3).off, '');
 });
+
+/* V383 (docs/work-orders/v383/SPEC.md): a gap that is typed */
+const gone = (R) => Object.assign({}, ...R.L.map((s) => moves(s))), nows = (R) => R.L.map((s) => s.now.map(up));
+test('a typed gap: the one that is kept stays, those on both sides of it move', () => {
+  const T = row([0, 14, 50]); assert.deepEqual(gone(E.bimSeGap(T, [6], 'b0')), { b1: [2, 0], b2: [-18, 0] }); assert.deepEqual(gone(E.bimSeGap(T, [6], 'b1')), { b0: [-2, 0], b2: [-20, 0] }); assert.deepEqual(gone(E.bimSeGap(T, [6], 'b2')), { b0: [18, 0], b1: [20, 0] });
+  const two = E.bimSeGap(row([0, 14]), null, 'b0'); assert.deepEqual([nows(two), two.stay.name, two.grid], [[[4]], 'b0', false], 'two are enough, and their gap is read'); assert.deepEqual(gone(E.bimSeGap(row([0, 14]), [0], 'b0')), { b1: [-4, 0] }, 'nought: they touch');
+  assert.deepEqual(gone(E.bimSeGap(row([0, 9]), [3], 'b0')), { b1: [4, 0] }, 'two that stood a little in each other come apart');
+  assert.equal(E.bimSeSame(E.bimSeGap(T, null, 'b0').L[0]), null); assert.equal(up(E.bimSeSame(E.bimSeGap(row([0, 14, 28]), null, 'b0').L[0])), 4);
+});
+test('a grid takes one gap for both ways, or one for each', () => {
+  const G = []; [0, 14].forEach((x, i) => [0, 20].forEach((z, j) => G.push(th('g' + i + j, rect(x, z, 10, 12))))); const N = E.bimSeGap(G, null, 'g00'); assert.ok(N.grid); assert.deepEqual(nows(N).flat().sort(), [4, 8]);
+  assert.deepEqual(gone(E.bimSeGap(G, [6], 'g00')).g01 && E.bimSeGap(G, [6], 'g00').L.map((s) => up(s.g)), [6, 6]); const A = E.bimSeGap(G, [5, 9], 'g00'), w = Math.abs(A.L[0].u[0]) > 0.5; assert.deepEqual(A.L.map((s) => up(s.g)), [5, 9]); assert.deepEqual(A.L[0].D.map((d) => up(Math.abs(d))), [0, w ? 1 : 3]);
+  assert.equal(E.bimSeGap(row([0, 14, 50]), [5], 'b0').L.length, 1, 'a row goes one way');
+});
+test('a locked one stays in place of the first; two locked, or columns that would touch, are refused', () => {
+  const L = row([0, 14, 50]); L[1].lock = true; const R = E.bimSeGap(L, [6], 'b0'); assert.equal(R.stay.name, 'b1'); assert.deepEqual(gone(R), { b0: [-2, 0], b2: [-20, 0] }); L[0].lock = true; assert.equal(E.bimSeGap(L, [6], 'b0').why, 'lock'); assert.ok(E.bimSeGap(L, [4], 'b0').L, 'unless they stand right already');
+  const C = [0, 3].map((x, i) => th('c' + i, rect(x, 0, 0.4, 0.4), { mid: true })), M = E.bimSeGap(C, [5], 'c0'); assert.ok(M.mid); assert.deepEqual(gone(M), { c1: [2, 0] }); const N = E.bimSeGap(C, [0.2], 'c0'); assert.deepEqual([N.why, up(N.least)], ['near', 0.4]);
+  assert.equal(E.bimSeGap([th('a', rect(0, 0, 10, 12)), th('on', rect(1, 1, 8, 9))], [3], 'a').why, 'row');
+});
+test('typed on the model: one undo step, what stands on a mass goes with it, and what is wrong is said', () => {
+  street(); const n = E.UNDO_STACK.length; pick(['a', 'b', 'c']); assert.equal(E.bimSeType('6').no, undefined); assert.equal(E.UNDO_STACK.length, n + 1); assert.deepEqual([at('a'), at('b'), at('top'), at('c')], [[0, 0, 0], [2, 0, 0], [2, 0, 0], [-18, 0, 0]]);
+  assert.equal(E.bimSeType('6').no, undefined); assert.equal(E.UNDO_STACK.length, n + 1, 'again: nothing to undo'); assert.match(E.bimSeType('-2').no, /less than nought/); assert.match(E.bimSeType('4,5').no, /one row/); assert.match(E.bimSeType('x').no, /Not a number/); assert.match(E.bimSeType('').no, /Not a number/); assert.equal(E.UNDO_STACK.length, n + 1);
+  assert.equal(E.bimOmRows({ n: 2, locked: 0, mass: false }).find((r) => r.k === 'gap').off, ''); assert.equal(E.bimOmRows({ n: 1, locked: 0, mass: false }).find((r) => r.k === 'gap'), undefined);
+});

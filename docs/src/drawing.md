@@ -58,6 +58,7 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
 - **Hide** takes an object off the screen for this visit. It is still counted, printed and exported. **Show all** brings it back.
 - **Side lengths:** a selected mass shows the length of its sides and its floor area. **View > Side Lengths** turns them off.
 - **Space evenly** (`DISTRIBUTE`): select three or more, right-click, **Space evenly**. The two at the ends stay, and every gap is made the same.
+- **Set the gap** (`SETGAP`): select two or more, right-click, **Set the gap**, and type it. The first one you selected stays and the others move.
 - **Commands:** `COPY`, `ROTATE`, `SCALE`, `MIRROR`, `ALIGN`.
 - **Arrays:** `ARRAYRECT`, `ARRAYPOLAR`.
 - **Editing lines:** `OFFSET`, `TRIM`, `EXTEND`, `BREAK`. For walls, `LENGTHEN` changes a length at one end and `BREAKATPOINT` splits a wall at a point.

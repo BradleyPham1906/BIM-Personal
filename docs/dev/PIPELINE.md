@@ -173,6 +173,8 @@ right click or a held finger opens what can be done.
 2026-12-26: V377 complete, the clean screen (`docs/work-orders/v377/`). One bar on top, at most nine tools for the step in use, Properties on selection, one thin line below. The
 ribbon opens from All tools, and Pin brings back the screen of before. Nothing was removed: a unit test holds the 1,490 commands of the build before.
 
+2026-12-26: V383 complete, the typed gap (`docs/work-orders/v383/`). Two or more chosen, right-click, Set the gap: the first stays, the others move.
+
 2026-12-26: V382 complete, pushed walls that line up (`docs/work-orders/v382/`). A pushed side is pulled into line with neighbours, its own building's other sides and the lot's
 lines, and to an equal gap.
 
