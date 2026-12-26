@@ -361,12 +361,12 @@ import { closeDlg } from './touch-input.js';
     bimDocsNotify(kind,id);
     return id;
   }
-  function bimDocsCreate(){
+  function bimDocsCreate(quiet){
     var rec=JSON.parse(A3D_PROJECT_DEFAULTS);
     rec.titleBlock.project=bimNextProjectName();
     rec.units=bimUnFresh();   /* __acad3dV374c */
     var id=bimDocsAdd(rec,'create');
-    if(id)a3dToast('New project: '+rec.titleBlock.project);
+    if(id&&quiet!==true)a3dToast('New project: '+rec.titleBlock.project);   /* __acad3dV387: its start window says it */
     return id;
   }
 export {

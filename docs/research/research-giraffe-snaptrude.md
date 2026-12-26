@@ -291,7 +291,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 4 | The limits filled in from the district, and a first building that uses them | high | medium | 4.4. **Already specified for Philadelphia: V375 parts A and B** (pull request 276). **Built: V375** |
 | 5 | A simple first screen: the five steps, one row of tools for the step in use, one number bar | high | medium | 4.3. **Built: V377** |
 | 6 | Three ready templates: homes, mixed use, industrial | high | medium | 4.6. **Built: V385** |
-| 7 | Start with one small window: address, units, lot | medium | small | 4.8 |
+| 7 | Start with one small window: address, units, lot | medium | small | 4.8. **Built: V387** |
 | 8 | Lots in more places, or draw a lot by clicking on the map | high | medium | 4.4: Austin. **Built: V386** |
 | 9 | Storeys changed on the building, by handle or key | medium | small | 4.8 |
 | 10 | A time zone that does not depend on one busy service | medium | small | e01 |
@@ -390,6 +390,7 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 | G33 | 16994668-command-line | opening | P |
 | G34 | 18939562 (Align and Distribute), 17680380 (the Distribute node), 18939834 | whole, 2026-12-26: three or more, the outside two stay; equal gaps or middles; lining up is in plan only | P |
 | G35 | 18939558, 17104158, 12117935 | on heights, 2026-12-26: a handle on top, by whole levels; Shift, half a metre | P |
+| G37 | 16974638 | again, on starting a project, 2026-12-26: template, address, units (guessed from where the person is), then a place, which is required: a parcel, a boundary or a pin; the name is filled in from the address; no word on closing the window | P |
 | G36 | 16974638, 16975878 | on drawing a boundary, 2026-12-26: click to place each point; the first point again, or Space or Enter from 4 points; Esc stops; its points are dragged afterwards, straight edges only | P |
 | S1 | 17761357-system-requirements-and-supported-browsers | recommended setup | P |
 | S2 | 17764792-move-and-align-objects | whole | P |

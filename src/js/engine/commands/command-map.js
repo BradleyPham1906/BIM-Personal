@@ -112,7 +112,6 @@ import {
 import { bimOpenLibraryAt } from '../assets/library.js';
 import { bimShellSetTab, fitScene } from '../ui/tool-palette.js';
 import { startSectionTool } from '../views/section-tool.js';
-import { bimDocsCreate } from '../ui/project-tabs.js';
 import { bimDocsClose } from '../assets/templates.js';
 import { openSheetDlg } from '../views/spreadsheet.js';
 import { bimToggleAreaPlan, bimToggleSun } from '../site/shadows.js';
@@ -136,6 +135,7 @@ import { bimPresentDesign } from '../sheets/design-present.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
 import { bimPbMenu } from '../ui/path-bar.js';
+import { bimStwNew } from '../ui/start-window-run.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
 import { hubHandOffCmd } from '../hub/hub.js';
 import { bimCmdHandOff } from './command-catalogue.js';
@@ -426,7 +426,7 @@ import { bimDesignPanelOpen } from './design-tools.js';
     mspace:function(){bimSetModelSpace(null);},    /* __acad3dV116: MSPACE */
     pspace:function(){if(!bimSetPaperSpace()&&!bimSheetOnScreen())a3dToast('PSPACE works on a sheet: open one from the layout tabs');},   /* __acad3dV116 */
     openJson:function(){bimFileOpen();},   /* __acad3dV172g */
-    newProject:function(){bimDocsCreate();},
+    newProject:function(){bimStwNew();},
     closeProject:function(){bimDocsClose(A3D_DOCS.active);},
     undo:function(){doUndo();},
     redo:function(){doRedo();},

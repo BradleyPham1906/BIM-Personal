@@ -65,6 +65,7 @@ import { A3D_BDE, bimBdeAdd, bimBdeDo, bimBdeSelect, bimBdeSet } from '../sheets
 import { bimBdeArrange, bimBdeLaySet, bimBdePageSet } from '../sheets/board-design-tools.js';
 import { A3D_PRP, bimPresHost, bimPresOpenPage } from '../sheets/presentation-panel.js';
 import { a3drIcon, a3drLabel } from '../ui/discipline-tabs.js';
+import { bimStwNew } from '../ui/start-window-run.js';
 
   /* __acad3dV121b: what this start removed, and the names it removes */
   window.__a3dCanvasCleared=function(){return {removed:A3D_CANVAS_CLEARED.slice(),names:A3D_CANVAS_KEYS.slice()};};
@@ -251,6 +252,7 @@ import { a3drIcon, a3drLabel } from '../ui/discipline-tabs.js';
     active:function(){return A3D_DOCS.open.indexOf(A3D_DOCS.active)>=0?A3D_DOCS.active:null;},
     activate:bimDocsActivate,
     create:bimDocsCreate,
+    start:bimStwNew,   /* __acad3dV387: a new project a person asked for, with its start window */
     close:bimDocsClose,
     remove:bimDocsRemove,
     clearEmpty:bimDocsClearEmpty,   /* __acad3dV349h */

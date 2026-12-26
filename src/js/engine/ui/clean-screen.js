@@ -24,6 +24,7 @@ import { bimCdockSync } from './craft-docks.js';
 import { bimPageTabGo } from './view-split.js';
 import { bimPaChips, bimPaSteps } from './path-steps.js';
 import { A3D_PA, BIM_PA_SAY, bimPbDraw, bimPbNum, bimPbOpen } from './path-bar.js';
+import { bimStwFirst } from './start-window-run.js';
 import { BIM_ROLES } from './roles.js';
 import { bimRoNow, bimRoRun, bimRoSet } from './roles-run.js';
 import {
@@ -385,7 +386,7 @@ function bimCsStart(){
   try{
     if(!bimCsBuild()){console.warn('[BIM] The clean screen found no page to stand on; the full screen stays');return;}
     A3D_CS.ready=true;bimCsApply();
-    if(localStorage.getItem(BIM_CS_KEY)===null)bimCsKeep();
+    if(localStorage.getItem(BIM_CS_KEY)===null){bimCsKeep();if(bimCsClean()&&bimCsGet().told)bimStwFirst();}   /* __acad3dV387: a first visit */
   }catch(e){document.body.classList.remove('a3d-cs');bimCsGet().mode='full';console.warn('[BIM] The clean screen could not start; the full screen stays',e);a3dToast('The clean screen could not start; every tool is on the full one');}
 }
 window.__a3dScreen=function(mode){if(mode)bimCsMode(mode);return {mode:bimCsGet().mode,step:A3D_PA.f?bimCsNow(bimPaSteps(A3D_PA.f.p)):'',app:A3D_CS.app,all:A3D_CS.all,kept:JSON.parse(JSON.stringify(bimCsGet())),reach:bimCsReach()};};

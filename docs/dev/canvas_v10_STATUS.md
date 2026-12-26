@@ -17979,3 +17979,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimSltFetch` is the asking that was inside `bimSltGet`. In Philadelphia it runs while the corners are pressed; 8 s after closing, the lot is made without it.
 - `bimDlMap` shows the satellite picture while a lot is drawn or its card is open, through `bimMapSettings`: the project's own setting is not changed. Finding an address sets that to the street map.
 - `o.drawn` on a property marks a lot drawn by hand. Only those have corners to drag (grip kind `lot`); a lot from a deed or a city's record keeps its numbers.
+
+## Phase 387 (V387) - One small start window (2026-12-26)
+
+- `ui/start-window.js` is pure: the form, the name an address gives, what the fields change. `ui/start-window-run.js` is the page. Prefix `bimStw`, state `A3D_STW` (`A3D_SW` is the offline worker's).
+- `bimStwNew` is New project for a person: Home, the tab's plus (`__a3dDocs.start` from `shell.js`) and `NEW`. `__a3dDocs.create` still makes one without the window, for Home's cards that need a project to work in.
+- `bimTpProject` (V385) opens the window in place of the Site card.
+- The project exists before the window does, so every way out keeps it. Name and unit are applied on the way out; an address not searched for goes to `A3D_PA.addr`, the Site card's box.
+- A search uses `bimMapFind`, then `bimSltFrom(null)` or `bimDlStart()`. Not found or offline stays in the window. `A3D_STW.seq` drops an answer that comes after Skip.
+- A first visit is `a3dScreen` missing and none of `BIM_CS_USED` there, on the clean screen. "What do you do?" waits for the window.
+- Browser checks that open with `common.mjs` press Skip unless their part has `start: true`.

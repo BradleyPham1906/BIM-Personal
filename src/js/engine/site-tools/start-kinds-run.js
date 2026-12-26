@@ -14,6 +14,7 @@ import { BIM_USAGE_DEFAULTS, bimUsages } from '../bim/usages-live-areas.js';
 import { A3D_FAMLIB, bimAssetKind } from '../assets/family-library.js';
 import { bimDvFacts } from '../sheets/design-views.js';
 import { bimPbDraw, bimPbOpen } from '../ui/path-bar.js';
+import { bimStwOpen } from '../ui/start-window-run.js';
 import { bimCsPick } from '../ui/clean-screen.js';
 
 /* start-kinds-run.js -- V385 (docs/work-orders/v385/SPEC.md): the three ready templates in the app: a new project from Home, and the
@@ -100,12 +101,9 @@ function bimTpProject(id){
   if(S.add.length){rec.types=rec.types||{};rec.types.usage=JSON.parse(JSON.stringify(BIM_USAGE_DEFAULTS.concat(S.add)));}
   doc=bimDocsAdd(rec,'create');
   if(!doc)return null;
-  if(window.innerWidth>=760)a3dToast('New project '+rec.titleBlock.project+' from the template "'+k.name+'"');   /* on a phone it would cover the address */
-  bimTpSite();
+  bimStwOpen();   /* __acad3dV387: its address, name and unit */
   return doc;
 }
-/* the address comes next */
-function bimTpSite(){setTimeout(function(){bimPbDraw();bimPbOpen(document.querySelector('#a3d-path [data-pa="site"]')?'site':'all');},80);}
 /* Home's cards: the three, and the person's own */
 function bimTpHome(){
   return {kinds:BIM_TP_KINDS,own:A3D_FAMLIB.filter(function(e){return bimAssetKind(e)==='template';}).map(function(e){return {id:e.id,name:e.name,objs:e.count|0};})};
