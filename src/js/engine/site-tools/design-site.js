@@ -129,7 +129,7 @@ import { bimAdBounds, bimAdOutline } from '../bim/adaptive-plan.js';
     if(!doc){done({error:'Open Civil mode first.'});return;}
     var script=doc.createElement('script');
     script.type='module';
-    script.textContent="import {computeLot} from './assets/apps/civilcraft/0.13/parking-apply.js';"+
+    script.textContent="import {computeLot} from './assets/apps/civilcraft/0.16/parking-apply.js';"+
       "document.dispatchEvent(new CustomEvent('design-lot',{detail:computeLot}));";
     doc.addEventListener('design-lot',function(e){
       try{
