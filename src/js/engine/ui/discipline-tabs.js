@@ -41,7 +41,7 @@ import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
         {act:'s:rect',label:'Rectangle'},
         {act:'s:circle',label:'Circle'}
       ],small:['bim:arc','bim:wall','bim:room','bim:floor','bim:column']},
-      {t:'Modify',small:['bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:mirror','bim:rotate','bim:presspull','m:array','bim:polararray','m:dup','m:del']},
+      {t:'Modify',small:['bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:mirror','bim:rotate','bim:presspull','m:array','bim:polararray','m:dup','m:del']},
       {t:'Constraints',small:['con:coincident','con:horizontal','con:vertical','con:parallel','con:perpendicular','con:equal','con:distance','con:angle','con:pointonline','con:midpoint','con:symmetric_pt','con:symmetric_line','con:tangent','con:pointonarc','con:radius','con:diameter']},
       {t:'Dimension',big:[
         {act:'bim:dim',label:'Dimension',menu:[['bim:dim','Aligned / Linear'],['bim:dimang','Angular'],['bim:dimrad','Radial'],['bim:dimdia','Diameter']]}
@@ -74,7 +74,7 @@ import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
         {act:'m:dup',label:'Copy'},
         {act:'bim:mirror',label:'Mirror'},
         {act:'bim:rotate',label:'Rotate'}
-      ],small:['m:array','bim:polararray','bim:joinwalls','bim:mergewalls','m:del','m:desel','bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:clonelinked','bim:syncclones']},
+      ],small:['m:array','bim:polararray','bim:joinwalls','bim:mergewalls','m:del','m:desel','bim:trim','bim:extend','bim:fillet','bim:chamfer','bim:break','bim:lengthen','bim:scale','bim:offset','bim:align','bim:distribute','bim:clonelinked','bim:syncclones']},
       {t:'Geometry',small:['b:union','b:cut','b:isect']},
       {t:'Sketch',small:['s:rect','s:circle','s:poly','p:pad','p:pocket','bim:presspull']},
       {t:'Constraints',small:['con:coincident','con:horizontal','con:vertical','con:parallel','con:perpendicular','con:equal','con:distance','con:angle','con:pointonline','con:midpoint','con:symmetric_pt','con:symmetric_line','con:tangent','con:pointonarc','con:radius','con:diameter']}
@@ -170,7 +170,7 @@ import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
       'bim:makebuilding':'Make Building','bim:field':'Field','bim:fieldreport':'Field report','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','v:lengths':'Side Lengths','bim:sheet':'Sheet','bim:titleblock':'Title Block',
-      'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align',
+      'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align','bim:distribute':'Space evenly',
       'bim:layers':'Layers','bim:levels':'Levels','bim:classification':'Classifications','bim:units':'Project Units','bim:projinfo':'Project Info',
       'bim:purge':'Purge Unused','bim:mergewalls':'Merge Walls','bim:checkmodel':'Check Model',
       'bim:clonelinked':'Linked Clone','bim:syncclones':'Sync Clones','bim:presspull':'Push/Pull',   /* __acad3dV123 */

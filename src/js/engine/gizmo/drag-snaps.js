@@ -10,6 +10,7 @@ import { bimSdSides } from './side-labels.js';
 import { A3D_GIZ } from './transform-gizmo.js';
 import { BIM_LU } from './line-up.js';
 import { bimLuSetup, bimLuSnap } from './line-up-run.js';
+import { bimHtCaught, bimHtLift, bimHtSnap } from './heights-run.js';
 import { A3D_OSNAP } from '../drawing/object-snaps.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { drag } from '../sheets/presentation-panel.js';
@@ -124,11 +125,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     S.forEach(function(k){if(k.w<=near*1.005&&k.d<least){least=k.d;pick=k.c;}});   /* seen from above, a roof's corners are all as near */
     return pick||best;
   }
-  function bimGizmoSnapSetup(ids){
-    var src=bimGizmoOwnPoints(ids),lu=null;
+  /* dir: the one way it may go, for an arrow and a lift: straight up it takes heights (V380), any other way sides and gaps (V379) */
+  function bimGizmoSnapSetup(ids,dir){
+    var src=bimGizmoOwnPoints(ids),lu=null,ht=null;
     var O=A3D.objs.filter(function(o){return ids.indexOf(o.id)<0&&bimLayerShown(o)&&bimObjectVisibleOnLevel(o);});
-    try{lu=bimLuSetup(ids,O);}catch(e){console.warn('[BIM] Nothing could be read to line up with',e);}   /* __acad3dV379 */
-    if(!src.length)return lu?{src:src,tgt:[],lu:lu}:null;
+    try{if(bimDgUp(dir))ht=bimHtLift(ids);else lu=bimLuSetup(ids,O);}catch(e){console.warn('[BIM] Nothing could be read to line up with',e);}   /* __acad3dV379 */
+    if(!src.length)return lu||ht?{src:src,tgt:[],lu:lu,ht:ht}:null;
     var elevs=[],i,j,tg=[],mid=[0,0],map={};
     for(i=0;i<src.length;i++){
       mid[0]+=src[i][0]/src.length;mid[1]+=src[i][2]/src.length;
@@ -156,7 +158,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       return tg.length>=A3D_GIZ.snapTgt;
     });
     tg=tg.filter(function(p){return A3D_OSNAP[p[3]||'end']!==false;});   /* OSNAP says which are looked for */
-    return tg.length||lu?{src:src,tgt:tg,lu:lu}:null;
+    return tg.length||lu||ht?{src:src,tgt:tg,lu:lu,ht:ht}:null;
   }
   /* __acad3dV379: a point of the map's (the sixth is true) pulls half as far: a street of row houses has one every few metres, and a building
      dragged about a lot there was caught on one more than half the time.
@@ -167,9 +169,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      when the point it lands on is within the snap threshold of the target ON SCREEN -- pixels,
      because that is what the user is aiming with -- and when the landing is near where the cursor
      already is, so a snap pulls rather than teleports. */
+  function bimDgUp(d){return !!d&&Math.abs(d[1])>0.999999;}
   function bimGizmoSnapVec(v,dirs){
-    var sn=drag.snaps;
+    var sn=drag.snaps,up=dirs.length===1&&bimDgUp(dirs[0]),ht;
     if(!A3D_SNAP.point||!sn||drag.free)return null;   /* __acad3dV379: free, Shift held */
+    ht=up&&sn.ht?bimHtSnap(sn.ht,v[1],Math.sqrt(drag.len2)):null;   /* __acad3dV380: straight up, what it comes level with is before a corner beside it */
+    if(ht)return ht;
     var V=camVecs(A3D.cam),W=cvW(),H=cvH(),i,j,k;
     var best=null,bestD=1e9,px=A3D_SNAP.pxThreshold,all=[];
     var T=sn.tgt.map(function(t){return toScreen(t,V,W,H);});   /* __acad3dV378: each once, not once for each source */
@@ -195,10 +200,20 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         if(pull+res<bestD){bestD=pull+res;best=all[all.length-1];}
       }
     }
-    if(!best)return bimLuSnap(v,dirs);   /* __acad3dV379: no corner near: a side, a middle or an equal gap */
-    return bimDgSay(best,all,drag.P0?toScreen([drag.P0[0]+v[0],drag.P0[1]+v[1],drag.P0[2]+v[2]],V,W,H):null,function(p){return toScreen(p,V,W,H);});
+    if(!best)return up?null:bimLuSnap(v,dirs);   /* __acad3dV379: no corner near: a side, a middle or an equal gap */
+    best=bimDgSay(best,all,drag.P0?toScreen([drag.P0[0]+v[0],drag.P0[1]+v[1],drag.P0[2]+v[2]],V,W,H):null,function(p){return toScreen(p,V,W,H);});
+    return up?bimDgLevel(best,sn.ht):best;
+  }
+  /* __acad3dV380: lifted level with a corner that stands beside it on the screen, not onto it: said so, and the mark is on that corner */
+  function bimDgLevel(c,K){
+    var S=K&&A3D_OSNAP.hgt!==false?bimHtCaught(K,c.v[1]):null,t=c.tgt;
+    if(S&&S.say)return {v:c.v,ht:S};
+    return Math.abs(c.at[0]-t[0])+Math.abs(c.at[2]-t[2])<0.05?c:{v:c.v,at:[t[0],t[1],t[2]],kind:c.kind,say:'Level with the '+(c.kind==='mid'?'midpoint':'corner')};
   }
   /* what the read-out and the mark show */
-  function bimDgCaught(d,sn){d.lines=sn&&sn.lines||null;d.snapAt=sn&&sn.at||null;d.snapKind=sn&&sn.kind||null;d.snapSay=d.lines?d.lines.say:sn&&sn.say||'';}
+  function bimDgCaught(d,sn){
+    d.lines=sn&&sn.lines||null;d.ht=sn&&sn.ht||null;d.snapAt=sn&&sn.at||null;d.snapKind=sn&&sn.kind||null;
+    d.snapSay=d.lines?d.lines.say:d.ht?d.ht.say:sn&&sn.say||'';
+  }
 window.__acad3dV378='cornersnap,midpointsnap';
 export { BIM_DG, bimDgCaught, bimDgOwn, bimDgSolid, bimGizmoSnapSetup, bimGizmoSnapVec };

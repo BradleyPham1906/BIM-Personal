@@ -1,0 +1,25 @@
+e08-push-feel.mjs, 2026-12-26. held: how much of the push something holds the roof away from the pointer.
+
+Before V380 (main at 1d7c834f)
+the map's row houses, 60 m, low      held 17 %   jumps over 9 px in 100 px 1.7    taken 12.6 m from the pointer      against it 196 %   start 1.0 ms, a move 0.03 ms
+the map's row houses, 60 m, high     held 5 %    jumps over 9 px in 100 px 0.5    taken 23.8 m from the pointer      against it 114 %   start 0.5 ms, a move 0.01 ms
+the map's row houses, 110 m, low     held 27 %   jumps over 9 px in 100 px 2.4    taken 15.2 m from the pointer      against it 201 %   start 0.4 ms, a move 0.01 ms
+the map's row houses, 110 m, high    held 19 %   jumps over 9 px in 100 px 2.1    taken 36.9 m from the pointer      against it 300 %   start 0.4 ms, a move 0.01 ms
+the map's row houses, 200 m, low     held 33 %   jumps over 9 px in 100 px 2.4    taken 17.1 m from the pointer      against it 132 %   start 0.3 ms, a move 0.01 ms
+the map's row houses, 200 m, high    held 42 %   jumps over 9 px in 100 px 3.4    taken 46.5 m from the pointer      against it 313 %   start 0.3 ms, a move 0.01 ms
+a campus of eight, 150 m, low        held 16 %   jumps over 9 px in 100 px 1.7    taken 15.9 m from the pointer      against it 129 %   start 0.1 ms, a move 0.01 ms
+a campus of eight, 150 m, high       held 10 %   jumps over 9 px in 100 px 1.1    taken 41.3 m from the pointer      against it 157 %   start 0.2 ms, a move 0.01 ms
+beside a frame, 80 m, low            held 23 %   jumps over 9 px in 100 px 1.5    taken 11.6 m from the pointer      against it 112 %   start 1.2 ms, a move 0.02 ms
+beside a frame, 80 m, high           held 16 %   jumps over 9 px in 100 px 1.0    taken 28.7 m from the pointer      against it 110 %   start 0.6 ms, a move 0.01 ms
+
+V380
+the map's row houses, 60 m, low      held 15 %   jumps over 9 px in 100 px 0.0    taken 0.2 m from the pointer       against it 18 %    start 2.5 ms, a move 0.07 ms
+the map's row houses, 60 m, high     held 18 %   jumps over 9 px in 100 px 0.0    taken 0.2 m from the pointer       against it 21 %    start 0.7 ms, a move 0.02 ms
+the map's row houses, 110 m, low     held 23 %   jumps over 9 px in 100 px 0.0    taken 0.3 m from the pointer       against it 25 %    start 0.8 ms, a move 0.02 ms
+the map's row houses, 110 m, high    held 27 %   jumps over 9 px in 100 px 0.0    taken 0.5 m from the pointer       against it 29 %    start 0.5 ms, a move 0.02 ms
+the map's row houses, 200 m, low     held 30 %   jumps over 9 px in 100 px 0.0    taken 0.7 m from the pointer       against it 26 %    start 0.7 ms, a move 0.01 ms
+the map's row houses, 200 m, high    held 31 %   jumps over 9 px in 100 px 0.0    taken 0.7 m from the pointer       against it 23 %    start 0.5 ms, a move 0.01 ms
+a campus of eight, 150 m, low        held 34 %   jumps over 9 px in 100 px 0.0    taken 1.0 m from the pointer       against it 47 %    start 0.3 ms, a move 0.03 ms
+a campus of eight, 150 m, high       held 39 %   jumps over 9 px in 100 px 0.0    taken 1.3 m from the pointer       against it 51 %    start 0.5 ms, a move 0.01 ms
+beside a frame, 80 m, low            held 18 %   jumps over 9 px in 100 px 0.0    taken 0.4 m from the pointer       against it 20 %    start 2.4 ms, a move 0.02 ms
+beside a frame, 80 m, high           held 21 %   jumps over 9 px in 100 px 0.0    taken 0.7 m from the pointer       against it 24 %    start 1.4 ms, a move 0.01 ms

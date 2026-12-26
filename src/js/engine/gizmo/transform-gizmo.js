@@ -414,7 +414,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         return null;
       }
       rec={giz:true,gk:'axis',axis:'y',dir:[0,1,0],sx:sx,sy:sy,len2:len2,
-           ids:ids,start:bimGizmoStarts(ids),x0:bd.x,y0:bd.y,snaps:bimGizmoSnapSetup(ids),
+           ids:ids,start:bimGizmoStarts(ids),x0:bd.x,y0:bd.y,snaps:bimGizmoSnapSetup(ids,[0,1,0]),
            fine:false,gizDist:0,gizVec:[0,0,0],moved:true,body:true};
     }else{
       var N=[0,1,0],off=[0,0];

@@ -46,12 +46,15 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
   a corner, a triangle a midpoint. With no corner near, its side comes in line with a neighbour's side, or its middle with the neighbour's middle: a
   dashed line shows it, and it still slides along that line. It works on a roof too, and with a lot's corners, sides and setback line.
 - **Equal gaps:** in a row, a building stops where the gap is the same as the next one, or halfway between two. A bar on each gap shows its length.
-- **To slide it freely,** hold **Shift**. **Snap** (F3), at the foot, turns all of this off, and `OSNAP` turns off one kind at a time.
+- **Lining heights up:** push a roof up, or lift a building, and it is pulled level with a neighbour's roof, which is outlined. A roof also stops at the
+  height limit, at a level and at whole storeys. A lifted building stops on the ground, or on the roof below it.
+- **To move it freely,** hold **Shift**. **Snap** (F3), at the foot, turns all of this off, and `OSNAP` turns off one kind at a time.
 - **Turning:** drag the round knob beside it. It turns by 5 degrees; hold **Shift** to turn freely, or type the angle.
 - **What can be done to it:** right-click it, or hold a finger on it once it is selected: copy, turn, a storey more or less, its use, push a face,
   hide, lock, properties, delete. Shift+F10 opens the same menu. Right-click the ground for **Draw a mass**, **Show all** and **Zoom to fit**.
 - **Hide** takes an object off the screen for this visit. It is still counted, printed and exported. **Show all** brings it back.
 - **Side lengths:** a selected mass shows the length of its sides and its floor area. **View > Side Lengths** turns them off.
+- **Space evenly** (`DISTRIBUTE`): select three or more, right-click, **Space evenly**. The two at the ends stay, and every gap is made the same.
 - **Commands:** `COPY`, `ROTATE`, `SCALE`, `MIRROR`, `ALIGN`.
 - **Arrays:** `ARRAYRECT`, `ARRAYPOLAR`.
 - **Editing lines:** `OFFSET`, `TRIM`, `EXTEND`, `BREAK`. For walls, `LENGTHEN` changes a length at one end and `BREAKATPOINT` splits a wall at a point.
@@ -61,7 +64,8 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
   remembers which set you use.
 - **Faces:** `PRESSPULL`, or drag a face, to push or pull it.
 
-`SELECTALL` selects everything. A window drag selects what is inside it, and a crossing drag (right
+To select several, click the first, then hold **Ctrl** (Cmd on a Mac) or **Shift** and click the others; click one again to take it out. On a phone,
+hold a finger on each. `SELECTALL` selects everything. A window drag selects what is inside it, and a crossing drag (right
 to left) what it touches.
 
 ## Dimensions and text

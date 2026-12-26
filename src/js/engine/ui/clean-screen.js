@@ -180,7 +180,7 @@ function bimCsNote(){
 /* ---- what follows the tool in use and the selection: called on every paint, so it leaves at once when nothing changed ---- */
 function bimCsSel(){return A3D.sel||A3D.selSet&&A3D.selSet[0]||(bimSelectedGrid()?'grid':'');}
 function bimCsSync(force){
-  var P=A3D_CS,sk=A3D.sk,sel,f,sig,K,on,slide=!!(drag&&drag.body&&drag.moved&&drag.gk==='plane');
+  var P=A3D_CS,sk=A3D.sk,sel,f,sig,K,on,slide=drag&&drag.moved?drag.pp||(drag.body&&drag.gk!=='plane')?'move':drag.body?'slide':'':'';
   if(!P.ready||!bimCsClean())return;
   sel=bimCsSel();f=!!A3D.face||!!A3D.facePick;
   sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide].join('|');

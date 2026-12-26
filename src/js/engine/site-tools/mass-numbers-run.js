@@ -304,5 +304,5 @@ function bimMnWire(){
 }
 export {
   BIM_MN_MAX, bimMnCardHtml, bimMnFill, bimMnFits, bimMnIs, bimMnList, bimMnLoops, bimMnNew, bimMnOf,
-  bimMnRowHtml, bimMnSet, bimMnUsage, bimMnUse, bimMnWire
+  bimMnRowHtml, bimMnSet, bimMnStack, bimMnUsage, bimMnUse, bimMnWire
 };

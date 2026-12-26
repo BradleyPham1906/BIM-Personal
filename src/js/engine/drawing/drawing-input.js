@@ -36,6 +36,7 @@ import {
   bimGizmoHandleHint, bimGizmoHandleName, bimGizmoHoverKey, bimPickGizmo
 } from '../gizmo/gizmo-handles.js';
 import { bimFaceHitAt } from '../editing/faces-push-pull.js';
+import { bimPsInk, bimPsLit } from '../editing/pick-several.js';
 import { bimMirrorSelection, openPolarArrayDlg, openRotateDlg } from '../editing/precision-editing.js';
 import { bimInteriorPoint, bimIsRegionDep } from '../bim/region-dependents.js';
 import { bimBulgeAt, bimFlattenPoly, bimHasBulge } from './arc-storage.js';
@@ -671,7 +672,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       /* The boundary is drawn only while selected. AutoCAD's hatch has no visible edge of its
          own -- the edge belongs to whatever bounded it -- and drawing one would put a line in
          the drawing that is not in the model. */
-      if(o.id===A3D.sel){
+      if(o.id===A3D.sel||(A3D.selSet||[]).indexOf(o.id)>=0){
         ctx.strokeStyle='#4ea1ff';ctx.lineWidth=1.4;
         ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);
       }
@@ -681,7 +682,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV94: construction geometry, drawn under the model the way grids are, dashed so
      it never reads as a wall. */
   function drawClines(ctx,V,W,H){
-    var box=null,i,o,seg,a,b,q;
+    var box=null,i,o,seg,a,b,q,lit=bimPsLit(A3D);
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
       if(!bimIsCline(o))continue;
@@ -696,20 +697,20 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       ctx.save();
       ctx.globalAlpha*=bimLayerAlpha(o);   /* __acad3dV121: the layer's transparency */
       ctx.setLineDash([9,5]);
-      ctx.strokeStyle=(o.id===A3D.sel)?'#4ea1ff':(o.col||'#8a7fd0');
+      ctx.strokeStyle=bimPsInk(lit,o.id,o.col||'#8a7fd0');
       ctx.lineWidth=1.1;
       ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
       ctx.setLineDash([]);
       /* The ROOT is marked, because on an xline it is the only point that means anything and
          it is the one a drafter snaps back to. */
       var rp=toScreen([o.p[0]+q[0],(o.y||0)+q[1],o.p[1]+q[2]],V,W,H);
-      ctx.fillStyle=(o.id===A3D.sel)?'#4ea1ff':(o.col||'#8a7fd0');
+      ctx.fillStyle=bimPsInk(lit,o.id,o.col||'#8a7fd0');
       ctx.fillRect(rp[0]-2.5,rp[1]-2.5,5,5);
       ctx.restore();
     }
   }
   function drawSketches(ctx,V,W,H){
-    var i,o;
+    var i,o,lit=bimPsLit(A3D);   /* __acad3dV380: all that is chosen is drawn as chosen */
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
       if(o.t!=='sketch')continue;
@@ -721,10 +722,10 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(bimIsPoint(o)){                        /* __acad3dV93 */
         var pmSeg=bimPointMarkerSegs(o.pts[0]),pmQ=bimObjOffset(o),pmK;
         for(pmK=0;pmK<pmSeg.length;pmK++)
-          drawSketchPath(ctx,V,W,H,pmSeg[pmK],o.y,(o.id===A3D.sel)?'#4ea1ff':lk.color,false,false,pmQ,null,lk);
+          drawSketchPath(ctx,V,W,H,pmSeg[pmK],o.y,bimPsInk(lit,o.id,lk.color),false,false,pmQ,null,lk);
         continue;
       }
-      drawSketchPath(ctx,V,W,H,o.pts,o.y,(o.id===A3D.sel)?'#4ea1ff':(bimAwCtxCol(o)||lk.color),(o.closed!==false),false,bimObjOffset(o),o.bulges,lk);   /* __acad3dV171b */
+      drawSketchPath(ctx,V,W,H,o.pts,o.y,bimPsInk(lit,o.id,bimAwCtxCol(o)||lk.color),(o.closed!==false),false,bimObjOffset(o),o.bulges,lk);   /* __acad3dV171b */
     }
     /* __acad3dV90: preview the CURVE, not the chords. A rubber band that draws straight and
        commits curved is the interface disagreeing with the model. */

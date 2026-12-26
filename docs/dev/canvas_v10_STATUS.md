@@ -17909,3 +17909,16 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - In Node the drawing has no size: a unit test of a drag sets `el.cv` first (`tests/unit/line-up.test.mjs`).
 - The clean screen's Pan and Select were lit only at the next redraw; `bimCsRun` now calls `bimCsSync`.
 - Numbers and checks: `docs/work-orders/v379/TASKS.md`.
+
+## Phase 380 (V380) - Lining up heights, and even spacing (2026-12-26)
+
+- `bimPushSnap` used to take a pushed face to the height of any corner the pointer passed, however far. Now a corner counts when it is reached for to the side (`bimHtReach`), or when
+  the face is within a few pixels of its height. `e08-push-feel.txt` has the numbers before and after.
+- `gizmo/heights.js` is pure: `bimHtPick` chooses the pull, `bimHtShow` what is said. `gizmo/heights-run.js` reads the neighbours once, when a push (`bimHtPush`) or a lift
+  (`bimHtLift`) begins. `drag.ht` holds what was caught, for both. OSNAP has one more kind, `hgt`.
+- `editing/pick-several.js`: Ctrl or Shift and click, or a held finger, changes `A3D.selSet` through `bimPsToggle`. `A3D.sel2` is set only when exactly two are chosen, so the tools
+  that take a pair work as before. Every path that draws objects asks `bimPsLit`, so all that is chosen is shown as chosen.
+- `editing/space-evenly.js` is pure; `space-evenly-run.js` moves the model as one undo step and draws the gaps for 4.5 s. The command is `DISTRIBUTE`.
+- `refreshTree` never ends in Node with the unit tests' stand-in browser: test `bimSeApply`, not the whole command.
+- `__a3dWorldToScreen` answers in the drawing's own pixels, not the page's. `tests/e2e/helpers/masses.mjs` has `ws` for the page.
+- Numbers and checks: `docs/work-orders/v380/TASKS.md`.

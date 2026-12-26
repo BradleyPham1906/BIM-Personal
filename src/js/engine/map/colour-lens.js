@@ -263,11 +263,11 @@ import { bimXvPos } from '../views/explode-view.js';
   }
   /* __acad3dV121: one solid's faces, at an alpha -- the body of the face pass, shared by the opaque
      pass and the transparent one */
-  function bimGlDrawFaces(G,o,rec,alpha){
+  function bimGlDrawFaces(G,o,rec,alpha,lit){
     var gl=G.gl,col=bimHexToRgb(bimLensCol(o)||bimSkCol(o)||o.col||(TYPES[o.t]||{}).c||'#7f9db8');   /* __acad3dV197 */   /* __acad3dV136: the lens first */
     var op=bimXvPos(o);gl.uniform3f(G.loc.offset,op[0],op[1],op[2]);   /* __acad3dV275 */
     gl.uniform3f(G.loc.color,col[0],col[1],col[2]);
-    gl.uniform1f(G.loc.boost,(A3D.sel===o.id)?0.25:0);
+    gl.uniform1f(G.loc.boost,lit[o.id]===1?0.25:0);
     gl.uniform1f(G.loc.flatCol,0);
     gl.uniform1f(G.loc.pull,0);   /* __acad3dV154 */
     gl.uniform1f(G.loc.alpha,alpha);

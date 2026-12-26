@@ -175,15 +175,16 @@ function bimLuSeg(a,b,y,V,W,H){
   if(p<e)a=cut(a,b,(e-p)/(q-p));else if(q<e)b=cut(b,a,(e-q)/(p-q));
   return [toScreen([a[0],y,a[1]],V,W,H),toScreen([b[0],y,b[1]],V,W,H)];
 }
-/* box: where the read-out will be, which a length keeps clear of */
-function bimLuDraw(ctx,V,W,H,box){
-  var D=drag&&drag.lines,used=box?[box]:[],low=!A3D.flat&&V.d[1]<0.9,B;
+/* the path just made, in the colour of what holds */
+function bimLuInk(ctx,dash,wide,faint){
+  if(!faint){ctx.setLineDash([]);ctx.strokeStyle='rgba(13,17,23,0.5)';ctx.lineWidth=wide+2.4;ctx.stroke();}
+  ctx.globalAlpha=faint?0.4:1;ctx.setLineDash(dash);ctx.strokeStyle='#4ea1ff';ctx.lineWidth=wide;ctx.stroke();ctx.globalAlpha=1;
+}
+/* D the lines and the gaps; box: where the read-out will be, which a length keeps clear of */
+function bimLuDraw(ctx,V,W,H,box,D){
+  var used=box?[box]:[],low=!A3D.flat&&V.d[1]<0.9,B;
   if(!D)return;
-  function line(s,dash,wide,faint){
-    ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);ctx.lineTo(s[1][0],s[1][1]);
-    if(!faint){ctx.setLineDash([]);ctx.strokeStyle='rgba(13,17,23,0.5)';ctx.lineWidth=wide+2.4;ctx.stroke();}
-    ctx.globalAlpha=faint?0.4:1;ctx.setLineDash(dash);ctx.strokeStyle='#4ea1ff';ctx.lineWidth=wide;ctx.stroke();ctx.globalAlpha=1;
-  }
+  function line(s,dash,wide,faint){ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);ctx.lineTo(s[1][0],s[1][1]);bimLuInk(ctx,dash,wide,faint);}
   /* seen from low down, a line on the far side of the building that moves is behind it: faint */
   function behind(g){
     var n=[-g.u[1],g.u[0]],e=(V.eye[0]-g.a[0])*n[0]+(V.eye[2]-g.a[1])*n[1],c=(D.c[0]-g.a[0])*n[0]+(D.c[1]-g.a[1])*n[1];
@@ -222,4 +223,4 @@ function bimLuDraw(ctx,V,W,H,box){
   ctx.restore();
 }
 window.__acad3dV379='lineup,equalgaps,lotsnap,shiftfree';
-export { bimLuDraw, bimLuSetup, bimLuSnap };
+export { bimLuDraw, bimLuInk, bimLuRec, bimLuSeg, bimLuSetup, bimLuSnap };

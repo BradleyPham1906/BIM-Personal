@@ -68,10 +68,10 @@ function bimCsStep(picked,S){
   for(i=0;i<S.length;i++)if(S[i].next)return S[i].id;
   return 'present';
 }
-/* the keys that work now: [key, what it does]. s: {tool, n points, types (it takes typed points), runs (a run of points Enter ends), closes, face, sel, slide (something is being slid)} */
+/* the keys that work now: [key, what it does]. s: {tool, n points, types (it takes typed points), runs (a run of points Enter ends), closes, face, sel, slide ('slide' while something is slid, 'move' while it is lifted or a face is pushed)} */
 function bimCsKeys(s,mod){
   var out=[];
-  if(s.slide)return [['Shift','slide freely'],['0-9','type a distance'],['Esc','put it back']];   /* __acad3dV379 */
+  if(s.slide)return [['Shift',s.slide==='move'?'move freely':'slide freely'],['0-9','type a distance'],['Esc','put it back']];   /* __acad3dV379 */
   if(s.tool){
     if(s.types)out.push(s.n?['0-9','type a length']:['x,y','type a point']);
     if(s.runs&&s.n)out.push(['Enter','finish']);

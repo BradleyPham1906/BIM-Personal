@@ -93,6 +93,7 @@ import { bimWalkCommand } from '../walk/walk-mode.js';
 import { bimSetSnap, bimSyncSnapPill } from '../ui/shortcuts.js';
 import { bimGizmoCommand } from '../gizmo/gizmo-handles.js';
 import { bimPressPullCommand } from '../editing/faces-push-pull.js';
+import { bimSpaceEvenly } from '../editing/space-evenly-run.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
 import { startMirrorTool, startPolarArrayTool, startRotateTool } from '../editing/precision-editing.js';
@@ -323,6 +324,7 @@ import { bimDesignPanelOpen } from './design-tools.js';
     arrayRect:function(){openArrayDlg();},
     arrayPolar:function(){startPolarArrayTool();},
     align:function(){openAlignDlg();},
+    distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},
     dimbase:function(){startDimChainTool('base');},   /* __acad3dV258 */

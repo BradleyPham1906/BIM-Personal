@@ -33,6 +33,7 @@ import {
 import {
   bimFaceClickValue, bimPickGrip, bimPushApply, bimPushBegin, bimPushEnd, bimPushPress
 } from '../editing/push-pull.js';
+import { bimPsLit, bimPsPick } from '../editing/pick-several.js';
 import { bimOmAt } from '../editing/object-menu-run.js';
 import {
   bimDragSketchPoint, bimDragWallPoint, bimInsertSketchVertex, bimSketchSegMid
@@ -457,10 +458,10 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     try{bimCleanShell();}catch(eS){console.warn('[BIM] The left panel could not be redrawn',eS);}   /* __acad3dV121: said nothing */
     bimLayersPanelRefresh();   /* __acad3dV121: the objects on each layer, and which are selected */
     if(!el.rows)return;
-    var h='',i;
+    var h='',i,lit=bimPsLit(A3D);
     for(i=0;i<A3D.objs.length;i++){
       var o=A3D.objs[i],c=o.col||(TYPES[o.t]||{}).c||'#7f9db8';
-      h+='<div class="a3d-row'+((A3D.sel===o.id||(A3D.selSet&&A3D.selSet.indexOf(o.id)>=0))?' sel':(A3D.sel2===o.id?' sel2':''))+'" data-a3did="'+o.id+'">'+
+      h+='<div class="a3d-row'+(lit[o.id]?(lit[o.id]===2?' sel2':' sel'):'')+'" data-a3did="'+o.id+'">'+
         '<span class="a3d-dot" style="background:'+c+'"></span>'+
         '<span class="a3d-nm">'+o.name+'</span>'+
         (bimIsLocked(o)?'<span class="a3d-lockicon" title="Locked (Pin)">'+BIM_LOCK_ON+'</span>':'')   /* __acad3dV121: not an emoji */+
@@ -587,7 +588,8 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
       }
     }
     var forcePan=(A3D.flat&&A3D.navMode==='pan')||A3D.flat&&false;
-    drag={x0:xy[0],y0:xy[1],x:xy[0],y:xy[1],moved:false,pan:(ev.button===1||ev.button===2||ev.shiftKey||forcePan||(A3D.navMode==='pan'&&ev.button===0))};
+    drag={x0:xy[0],y0:xy[1],x:xy[0],y:xy[1],moved:false,pan:(ev.button===1||ev.button===2||ev.shiftKey||forcePan||(A3D.navMode==='pan'&&ev.button===0)),
+      add:ev.button===0&&!A3D.sk&&!A3D.conPick&&A3D.navMode!=='pan'&&(ev.ctrlKey||ev.metaKey||ev.shiftKey)};   /* __acad3dV380: let go where it went down, it adds to what is chosen, or takes out */
     /* __acad3dV110: a right-press on a gizmo handle still pans if it drags; released where it
        went down, it opens the gizmo menu instead (onUp). */
     if(ev.button===2&&!A3D.sk&&bimPickGizmo(xy[0],xy[1]))drag.gizMenu={x:ev.clientX,y:ev.clientY};
@@ -637,6 +639,8 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
         drag.moved=true;
         if(!bimPushBegin(drag,true)){drag=null;paint();return;}
       }
+      if(!ev.shiftKey)drag.let=true;   /* __acad3dV380: Shift held lets go, once the Shift that took the face (Ctrl+Shift) has been let up */
+      drag.free=!!ev.shiftKey&&!drag.fine&&(!!drag.let||!drag.entry);
       bimPushApply(xy);
       return;
     }
@@ -649,7 +653,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
         drag.moved=true;
         bimGizmoStartMoving(drag);
       }
-      if(drag.knob||(drag.body&&drag.gk==='plane'))drag.free=!!ev.shiftKey;   /* __acad3dV376; __acad3dV379: a slide too */
+      if(drag.knob||drag.body)drag.free=!!ev.shiftKey;   /* __acad3dV376; __acad3dV379: a slide too; __acad3dV380: and a lift */
       if(drag.rot)bimGizmoApplyRotate(xy);else bimGizmoApply(xy);
       return;
     }
@@ -745,7 +749,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   }
   function onUp(ev){
     if(!drag)return;
-    var wasSk=drag.sk,moved=drag.moved,pan=drag.pan,wasGrip=drag.grip,wasMarquee=drag.marquee;
+    var wasSk=drag.sk,moved=drag.moved,add=drag.add,pan=drag.pan&&!add,wasGrip=drag.grip,wasMarquee=drag.marquee;
     var wasGridMv=drag.gridMv;   /* __acad3dV98 */
     var mx0=drag.x0,my0=drag.y0,mx1=drag.x,my1=drag.y;
     /* __acad3dV76: the gizmo follows the same deferred-propagation rule the body drag uses --
@@ -790,9 +794,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
         A3D.sel=matched.length?matched[0]:null;
         A3D.sel2=null;
         a3dToast(matched.length+' object(s) selected');
-      }else{
-        A3D.selSet=[];A3D.sel=null;A3D.sel2=null;
-      }
+      }   /* __acad3dV380: a Ctrl click that met nothing keeps what is chosen; it used to let it all go */
       refreshTree();paint();
       return;
     }
@@ -807,8 +809,9 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     if(ch){setView(ch);return;}
     if(bimSltPress(xy[0],xy[1]))return;   /* __acad3dV370: a lot offered for an address */
     var o=pick(xy[0],xy[1]);
-    if(ev.ctrlKey||ev.metaKey){
-      if(o&&o.id!==A3D.sel)A3D.sel2=(A3D.sel2===o.id)?null:o.id;
+    if(add){
+      if(o)bimPsPick(o.id);   /* __acad3dV380 */
+      return;
     }else{
       A3D.sel=o?o.id:null;
       A3D.selSet=o?[o.id]:[];

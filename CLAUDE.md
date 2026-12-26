@@ -141,8 +141,8 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/weather/              live weather: the WeatherState, blending, the Open-Meteo request (V304)
     src/js/engine/render/               WebGL/WebGPU, GPU batches and picking, view cube, the rendered view (three.js); splat captures as a backdrop (V205)
     src/js/engine/drawing/              drawing tools: lines, arcs, curves, construction lines, endings
-    src/js/engine/editing/              selection, push/pull, offset/align/trim, precision, modify toolbox; the menu a right click opens (V376, object-menu.js, object-menu-run.js)
-    src/js/engine/gizmo/                transform gizmo and its handles; the simple set, the light under the pointer, side lengths (V376, simple-handles.js, pointer-answers.js, side-labels.js); what a drag catches, corners and midpoints (V378, drag-snaps.js), sides in line and equal gaps (V379, line-up.js, line-up-run.js)
+    src/js/engine/editing/              selection, push/pull, offset/align/trim, precision, modify toolbox; the menu a right click opens (V376, object-menu.js, object-menu-run.js); choosing several and Space evenly (V380, pick-several.js, space-evenly.js, space-evenly-run.js)
+    src/js/engine/gizmo/                transform gizmo and its handles; the simple set, the light under the pointer, side lengths (V376, simple-handles.js, pointer-answers.js, side-labels.js); what a drag catches, corners and midpoints (V378, drag-snaps.js), sides in line and equal gaps (V379, line-up.js, line-up-run.js), roofs and bases level (V380, heights.js, heights-run.js)
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
                                         costs, income and yield on cost (V375, deal.js, deal-card.js)
     src/js/engine/civil/                the Civil mode: CivilCraft's browser edition in a frame, LandXML both ways (V337)

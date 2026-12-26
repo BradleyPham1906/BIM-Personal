@@ -18,6 +18,7 @@ import {
 } from './transform-gizmo.js';
 import { bimDgCaught, bimGizmoSnapSetup, bimGizmoSnapVec } from './drag-snaps.js';
 import { bimLuDraw } from './line-up-run.js';
+import { bimHtDraw } from './heights-run.js';
 import { bimPushCancel, bimPushEnd, bimPushTo } from '../editing/push-pull.js';
 import { bimDuplicateObject } from '../editing/selection-tools.js';
 import {
@@ -136,7 +137,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(dr.rot)return 'ROTATE Z  '+deg(-dr.rotAngle);
     var typed=bimGizmoTyping();                                  /* __acad3dV112 */
     if(typed!==null)return bimGizmoTypeLabel(dr)+'  '+(/^len/.test(bimGizmoValueKind(dr))&&bimUnFeet()?bimUnTyped(typed+'_'):typed+'_'+bimGizmoUnitSuffix(bimGizmoValueKind(dr)));   /* __acad3dV123 */
-    if(dr.snapAt||dr.lines)return bimGizmoPlainReadout(dr)+'   '+(dr.snapSay||BIM_OSNAP_NAMES[dr.snapKind]||'Snap');      /* __acad3dV112; __acad3dV376: what was caught */
+    if(dr.snapAt||dr.lines||dr.ht)return bimGizmoPlainReadout(dr)+'   '+(dr.snapSay||BIM_OSNAP_NAMES[dr.snapKind]||'Snap');      /* __acad3dV112; __acad3dV376: what was caught */
     return bimGizmoPlainReadout(dr);
   }
   /* __acad3dV123: the words of the value being typed, from the one function that names what a handle
@@ -283,7 +284,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
        which is how a handle nobody has met before gets introduced. */
     var txt=(drag&&(drag.giz||drag.rot))?bimGizmoReadout(drag):(hov?A3D.gizHoverName:null);
     var at=few?(drag?[drag.x,drag.y]:g.knob&&[g.knob.x,g.knob.y]):null;
-    if(drag&&drag.lines)bimLuDraw(ctx,V,W,H,txt?bimGizHudBox(ctx,g,txt,at):null);   /* __acad3dV379: the lines and the equal gaps it is held by */
+    if(drag&&drag.lines)bimLuDraw(ctx,V,W,H,txt?bimGizHudBox(ctx,g,txt,at):null,drag.lines);   /* __acad3dV379: the lines and the equal gaps it is held by */
+    if(drag&&drag.ht)bimHtDraw(ctx,V,W,H,drag.ht);   /* __acad3dV380: and what it is level with */
     if(txt)bimGizDrawHud(ctx,g,txt,!drag,at);
     ctx.restore();
   }
@@ -450,7 +452,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     return {giz:true,gk:'axis',axis:a.axis,dir:a.dir,sx:a.sx,sy:a.sy,len2:len2,
             ids:hit.giz.ids,start:bimGizmoStarts(hit.giz.ids),x0:xy[0],y0:xy[1],
-            snaps:bimGizmoSnapSetup(hit.giz.ids),          /* __acad3dV112 */
+            snaps:bimGizmoSnapSetup(hit.giz.ids,a.dir),    /* __acad3dV112 */
             fine:!!(ev&&ev.shiftKey),                      /* __acad3dV112: Shift is precision */
             gizDist:0,gizVec:[0,0,0],moved:false};
   }
@@ -888,7 +890,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         d.copies=made;
         d.ids=made.ids.slice();
         d.start=bimGizmoStarts(d.ids);
-        d.snaps=bimGizmoSnapSetup(d.ids);
+        d.snaps=bimGizmoSnapSetup(d.ids,d.dir);
       }
     }
   }

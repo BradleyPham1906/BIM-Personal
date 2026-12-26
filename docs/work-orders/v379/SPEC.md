@@ -55,4 +55,4 @@ Sources: their help pages, read 2026-12-25 (`docs/research/research-giraffe-snap
 
 ## Not in it
 
-Lining up heights. A command that spaces a selection evenly.
+Lining up heights, and a command that spaces a selection evenly: both built in V380.

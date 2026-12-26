@@ -27,6 +27,7 @@ var BIM_WORDS=[
   [['truss','joist','framing'],['craft:bim:framing']],
   [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
   [['shear tab'],['craft:detail:act:sheartabs']],
+  [['space evenly','spread out','equal spacing','equal gaps'],['cmd:DISTRIBUTE','cmd:ALIGN','cmd:ARRAYRECT']],
   [['retaining wall'],['craft:bim:wall','craft:civil:cmd:pad','craft:civil:cmd:geo-soil']],
   [['pile','foundation'],['craft:bim:foundation','craft:bim:model.footing']],
   [['load','moment','deflection'],['craft:bim:analysis']],

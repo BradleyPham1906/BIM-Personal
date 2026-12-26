@@ -250,10 +250,11 @@ estimates. What two or more videos show, or a video and the help pages of 4.8, i
 |---|---|---|---|
 | Numbers while drawing | Length and area ride on the shape and change as it is dragged * | Length, angle and area at the pointer, in boxes that take a typed value * | V376 B2 hid the lengths in every drag. **Changed:** they stay and update while a face is pushed |
 | The project's figures | Floor area, ratio, open space and homes change during the drag * | A ring shows the area reached against the target; it changed during a drag in two videos, and only after the action in one | Our numbers bar exists; a target beside it is a later step |
-| Snapping | Hold S to snap; Shift keeps the angle * | On by itself; the pointer says what it caught (Midpoint, On Face); hold Alt to stop it | Ours said only SNAP. **Corners and midpoints, named, are V378; sides in line and equal gaps V379** |
+| Snapping | Hold S to snap; Shift keeps the angle * | On by itself; the pointer says what it caught (Midpoint, On Face); hold Alt to stop it | Ours said only SNAP. **Corners and midpoints, named, are V378; sides in line and equal gaps V379; roofs and bases level V380** |
 | Floors | Q and A add or take one *; pasting a copy stacks it on top * | Type a height or a count; dashed lines show every floor before Apply *; Ctrl and Up copies a floor above | Rank 9 should show the floors before they are made |
 | Which keys work now | A line at the bottom names them while a tool is in use * | A card appears on hovering over a tool | **Added to V377** |
 | Selecting | The left panel changes from Layers to Properties * | The right panel fills; with nothing selected it may stay open and say so | V377's panel on selection only agrees with Giraffe's |
+| Choosing several | Shift and click | Ctrl and click | Ours kept two at most, except with a box. **Both keys, V380** |
 | Right click | On a lot: set as the boundary, merge with the next, create a shape from it * | On a room: hide, isolate, duplicate above, flip, group * | A lot's row **added to V376's menu** |
 | Finding a tool | Space opens one search over every action * | A search box always at the bottom * | V377 keeps Find a tool on the bar |
 | Tools in view | Estimates of 15 to 40 | Estimates of 15 to 45 | V377's limit of 45 is not extreme; its aim of nine tools in the bar matters more |
@@ -385,6 +386,8 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 | G31 | 17602220-shortcuts-hotkeys | whole | P |
 | G32 | 14419269-the-pet-menu | first half | P |
 | G33 | 16994668-command-line | opening | P |
+| G34 | 18939562 (Align and Distribute), 17680380 (the Distribute node), 18939834 | whole, 2026-12-26: three or more, the outside two stay; equal gaps or middles; lining up is in plan only | P |
+| G35 | 18939558, 17104158, 12117935 | on heights, 2026-12-26: a handle on top, by whole levels; Shift, half a metre | P |
 | S1 | 17761357-system-requirements-and-supported-browsers | recommended setup | P |
 | S2 | 17764792-move-and-align-objects | whole | P |
 | S3 | 17764952-rotate-and-flip-mirror-objects | opening | P |
@@ -411,6 +414,7 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 | S23 | 17765831-agent-workflow-designing-a-multifamily-residential-building | first half | P |
 | S24 | 17764988-columns-and-beams | most | P |
 | S25 | 17764913-auto-diagrams-program-adjacency-and-site-diagrams | first half | P |
+| S26 | 17764790, 8556304, 17764835, 17764799 | on selecting, snapping and push/pull, 2026-12-26: Ctrl and click adds; a pushed face lines up with the same object's faces. No command that spaces evenly was found | P |
 | A1 | https://aecmag.com/technology/giraffe-for-urban-planning/ | AEC Magazine on Giraffe | S |
 | A2 | https://architosh.com/2025/09/tooltalk-giraffe-reimagines-urban-design-and-development/ | Architosh on Giraffe, 2025-09, prices | S |
 | A3 | https://aecmag.com/bim/snaptrude-reimagined/ | AEC Magazine on Snaptrude, 2025 | S |
