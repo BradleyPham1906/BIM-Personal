@@ -37,6 +37,7 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
      the boards too (__acad3dV175c) */
   function bimLayoutTabsDraw(){
     var box=document.getElementById('a3d-laytabs'),h;
+    document.body.classList.toggle('a3d-paper',bimSheetOnScreen()||!!A3D_CLB.open);   /* __acad3dV389: the way back to the model shows on a page */
     if(!box||A3D_LT_EDITING)return false;
     h=bimLayoutTabsHtml();
     if(h!==A3D_LT_HTML||box.innerHTML===''){box.innerHTML=h;A3D_LT_HTML=h;}
@@ -121,7 +122,7 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
   function bimLayoutTabMenu(ev,tab){
     var kind=tab.getAttribute('data-lt'),id=tab.getAttribute('data-ltsheet');
     if(kind==='board'){   /* __acad3dV175c: a board's tab has a board's menu, with Renumber */
-      bimLtMenuOpen(ev.clientX,ev.clientY,[['Renumber','renum'],'-'].concat(bimBoardMenuItems(id)),function(a){if(a==='renum')bimLayoutRename(id);else bimBoardMenuDo(a,id);});
+      bimLtMenuOpen(ev.clientX,ev.clientY,bimBoardMenuItems(id),function(a){if(a==='renum')bimLayoutRename(id);else bimBoardMenuDo(a,id);});
       return;
     }
     if(kind!=='sheet'){

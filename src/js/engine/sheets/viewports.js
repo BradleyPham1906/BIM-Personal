@@ -93,7 +93,7 @@ import { closeDlg } from '../ui/touch-input.js';
     return true;
   }
   function bimSetModelSpace(id){
-    if(!bimSheetOnScreen()){a3dToast('MSPACE works on a sheet: open one from the layout tabs');return false;}
+    if(!bimSheetOnScreen()){a3dToast('MSPACE works on a sheet: open one from Presentation, at the left');return false;}
     var sheet=bimSheetById(A3D.activeSheetId),vp=null,i;
     if(!sheet)return false;
     vp=bimSheetVp(sheet,id)||bimSheetVp(sheet,A3D.sheetSelVp);

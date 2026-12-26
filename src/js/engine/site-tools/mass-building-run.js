@@ -21,6 +21,7 @@ import { bimBldUseOf, bimBldUseSet } from '../bim/building-areas.js';
 import { bimCdSee } from '../map/clear-drawing.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimMassFtf, bimMeshSliceLoops, bimUsageById, bimUsageTarget } from '../bim/usages-live-areas.js';
+import { bimSgShow3d } from '../ui/step-go.js';
 
 
 
@@ -167,7 +168,7 @@ function bimMassToBuilding(ids,anew){
       r.said=bimMbSaid(r);
       a3dToast(r.said);
       if(A3D_BCA.open)bimCraftAppSync();
-      else{bimMbReveal();bimCdSee(A3D.objs.filter(function(o){return o.bim&&o.bim.building;}).map(function(o){return o.id;}));}   /* __acad3dV384 */
+      else{bimMbReveal();ids=A3D.objs.filter(function(o){return o.bim&&o.bim.building;}).map(function(o){return o.id;});if(!bimSgShow3d(ids))bimCdSee(ids);}   /* __acad3dV389 */   /* __acad3dV384 */
       return r;
     });
   }).then(done,function(e){console.warn('[BIM] Mass to building',e);return done(bimMbFail(e));});

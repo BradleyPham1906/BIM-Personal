@@ -24,7 +24,7 @@ import { bimPbMenu } from '../ui/path-bar.js';
 /* design-present.js -- V367 C-14 (docs/work-orders/v367/SPEC.md): PRESENTDESIGN. One press makes the report of the design, or
    fills the one there, brings the sun's results up to date, draws the pictures one at a time and starts the slide show at the
    first DA sheet. What is still missing is said in the Presentation panel, each thing with the button that gets it. */
-var A3D_PRD={busy:'',rev:-1,needs:[]};
+var A3D_PRD={busy:'',rev:-1,needs:[],ready:{}};
 function bimPrdNarrow(){return window.innerWidth<760;}
 /* the report's figures: [{id: 'DA-01', board, F: the placed figure}] */
 function bimPrdFigs(){
@@ -56,11 +56,19 @@ function bimPrdNeeds(){
     if(!by[q.id]){by[q.id]={id:q.id,figs:[]};L.push(by[q.id]);}
     by[q.id].figs.push({ok:ok,say:s[0]});act['$'+s[0]]=s[1];
   });
+  A3D_PRD.ready={};
+  L.forEach(function(s){A3D_PRD.ready[s.id]=s.figs.some(function(f){return f.ok;});});
   A3D_PRD.needs=bimDfNeeds(L).map(function(n){return {say:n.say,act:act['$'+n.say],sheets:n.sheets};});
   A3D_PRD.rev=A3D_REV;
   return A3D_PRD.needs;
 }
 function bimPrdNeedsText(N){return N.map(function(n){return n.say+': '+n.sheets.join(', ');}).join('; ');}
+/* __acad3dV389: the page the presentation opens on: the first design sheet with something to show, else the first design sheet, else the
+   first page. boards: the pages in order, ent: their sheet names, ready: by sheet name. Pure. */
+function bimPrdFirst(boards,ent,ready){
+  var D=boards.filter(function(id){return /^DA-/.test(ent[id]||'');});
+  return D.filter(function(id){return !!ready[ent[id]];})[0]||D[0]||boards[0];
+}
 /* the report's pictures drawn ahead, one a turn, so the page answers between them */
 function bimPrdWarm(){
   return new Promise(function(done){
@@ -92,7 +100,7 @@ function bimPresentDesign(){
   }).then(function(){step('Drawing the pictures ...');return bimPrdWarm();}).then(function(){
     var R=bimRptGet(),first,N;
     A3D_PRD.rev=-1;N=bimPrdNeeds();
-    first=R.boards.filter(function(id){return /^DA-/.test(R.entries[id]||'')&&bimBoardById(id);})[0]||R.boards[0];
+    first=bimPrdFirst(R.boards.filter(function(id){return !!bimBoardById(id);}),R.entries,A3D_PRD.ready);
     done();
     if(!bimSlideshowStart(first))return {error:'show'};
     if(N.length)a3dToast('Still missing: '+bimPrdNeedsText(N)+'. The buttons are in Presentation');

@@ -20,7 +20,7 @@ import { bimCsDocks } from './clean-screen.js';
      BIM mode also the palettes (Color, Issues, Library, ...), each opened on demand. Kept per browser. */
 
 var A3D_DOCK={home:null,next:null,ro:null,menu:null,tap:0};
-var BIM_UI_KEY='a3dUserInterface',BIM_UI_ITEMS=[['props','Properties'],['browser','Project Browser'],['nav','Navigation Bar'],['status','Status Bar']];
+var BIM_UI_KEY='a3dUserInterface',BIM_UI_ITEMS=[['props','Properties'],['browser','Project Browser'],['nav','Navigation Bar'],['status','Status Bar'],['tabs','Page and Sheet Tabs']];
 var BIM_DOCK_KEY='a3dDockSplit';
 
 /* ---- pure (tests/unit/revit-dock.test.mjs) ---- */
@@ -28,7 +28,7 @@ var BIM_DOCK_KEY='a3dDockSplit';
 function bimUiParse(s){
   var v={},o=null,i;
   try{o=JSON.parse(s||'null');}catch(e){o=null;}
-  for(i=0;i<BIM_UI_ITEMS.length;i++){var k=BIM_UI_ITEMS[i][0];v[k]=!(o&&typeof o==='object'&&o[k]===false);}
+  for(i=0;i<BIM_UI_ITEMS.length;i++){var k=BIM_UI_ITEMS[i][0];v[k]=k==='tabs'?!!(o&&o.tabs===true):!(o&&typeof o==='object'&&o[k]===false);}   /* __acad3dV389: the tabs at the bottom only when asked for */
   return v;
 }
 /* the Properties pane's share of the dock: a fraction kept between 0.15 and 0.85, 0.45 when none is kept */
@@ -47,7 +47,7 @@ function bimUiSet(k,on){
 function bimUiApply(){
   var v=bimUiGet(),b=document.body;
   b.classList.toggle('a3d-ui-noprops',!v.props);b.classList.toggle('a3d-ui-nobrowser',!v.browser);
-  b.classList.toggle('a3d-ui-nonav',!v.nav);b.classList.toggle('a3d-ui-nostatus',!v.status);
+  b.classList.toggle('a3d-ui-tabs',v.tabs);b.classList.toggle('a3d-ui-nonav',!v.nav);b.classList.toggle('a3d-ui-nostatus',!v.status);
   try{window.dispatchEvent(new Event('resize'));}catch(e){}
   return v;
 }

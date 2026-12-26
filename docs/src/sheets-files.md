@@ -14,8 +14,7 @@ order: 8
   Zoning and yield, or Access and people. Analyze's **Show in Presentation** does the same.
   - A board's page opens in the main view, with the panels beside it, and lays out by the room it
     has. **Esc** gives the drawing back.
-  - Drag a board to move it among the sheets; the sheets keep their own order, as the layout tabs
-    show it. Right-click it to present from it, print it alone, move it or remove it from the set.
+  - Drag a board to move it among the sheets; the sheets keep their own order. Right-click it to present from it, print it alone, move it or remove it from the set.
     Its data stays in Analyze.
   - **Present** shows it as on screen; the wheel scrolls it to its end, then goes on to the next
     page. **Print set** prints it on A3 landscape pages of its own, in its place in the set.
@@ -152,10 +151,11 @@ Text on a board can follow the project, so a board says what the model says.
   live objects are not up to date.
 - A key that is not a field stays as typed. The project's unit (m, cm, mm, feet, feet and inches) and its
   decimals are kept with the project.
-- **Layouts:** every drawing sheet and board is a layout, a page of the set, with a tab beside Model, numbered in
-  one series (A101, A102 ...). **+ Layout**, at the end of the tabs and in the Presentation panel, makes a drawing
-  sheet, a blank board, or a site analysis board. Double-click a sheet's tab to rename it, a board's tab to
-  renumber it; a number used twice is said in the Presentation panel.
+- **Layouts:** every drawing sheet and board is a layout, a page of the set, in the Presentation panel at the left, numbered
+  in one series (A101, A102 ...). **+ Layout**, in that panel, makes a drawing sheet, a blank board, or a site analysis
+  board. Double-click a page's name to change it; **Number**, in a board's right-click menu, changes its number. A
+  number used twice is said in the panel. The row of tabs at the foot of the window is put away: **All tools**, View,
+  **User Interface**, **Page and Sheet Tabs** brings it back.
 - **Snap, Grid and Ortho** are the status bar's, one set for the model, sheets and boards (F3, F9, F8). On a sheet
   they apply when a viewport is moved or sized: Grid keeps whole millimetres, Ortho a straight move, Snap catches the
   paper's and the other viewports' edges and middles. **Technical style** and **Presentation style**, beside them,

@@ -13,7 +13,7 @@ var BIM_CS_STEPS={
     ['Room','cmd:ROOM','room'],['Stair','cmd:STAIR','stair'],['Open in BIM','view:building'],['Measure','cmd:DIST','inqdist']],
   analyze:[['Analyze design','path:analyzedesign'],['Sun hours','cmd:SUNHOURS'],['Shadows','cmd:SUNSTUDY'],['Solar','cmd:SOLAR'],['Wind','cmd:WIND'],['Traffic','cmd:TRAFFIC'],
     ['Rain','cmd:RAINFLOW'],['Options','cmd:OPTIONS'],['Every analysis','tab:analyze']],
-  present:[['Present design','path:presentdesign'],['Sheets','tab:presentation'],['Rendered','cmd:RENDER'],['Walk','cmd:WALK'],['Section','cmd:SECTION'],
+  present:[['Present design','path:presentdesign'],['Sheets','page:sheets'],['Rendered','cmd:RENDER'],['Walk','cmd:WALK'],['Section','cmd:SECTION'],
     ['2D drawing','view:drawing'],['Quantities','view:quantities'],['Export','act:m:exportset'],['Print','cmd:PLOT']]
 };
 /* the views each step works in, named in its card */
@@ -49,13 +49,14 @@ function bimCsTools(step,role,has,touch){
   first.forEach(put);own.forEach(put);
   return out;
 }
-/* what is kept in this browser: {mode:'clean'|'full', panel, props, line, told}; before: this browser has used the app already */
+/* what is kept in this browser: {v, mode:'clean'|'full', panel, props, line, told}; before: this browser has used the app already */
 function bimCsRead(s,before){
-  var o=null,out={mode:'clean',panel:false,props:false,line:false,told:!before};
+  var o=null,out={v:2,mode:'clean',panel:true,props:false,line:false,told:!before};
   try{o=JSON.parse(s||'null');}catch(e){o=null;}
   if(!o||typeof o!=='object')return out;
   if(o.mode==='full')out.mode='full';
-  ['panel','props','line'].forEach(function(k){out[k]=o[k]===true;});
+  ['props','line'].forEach(function(k){out[k]=o[k]===true;});
+  if(o.v===2)out.panel=o.panel!==false;   /* V389: open until it is shut; what was kept before was shut by the app, not by the person */
   out.told=o.told!==false;
   return out;
 }

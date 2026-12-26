@@ -32,6 +32,7 @@ import { bimRptGet } from '../sheets/report-build.js';
 import { openDlg } from './touch-input.js';
 import { bimViewCur, bimViewGo } from './view-tabs.js';
 import { bimPaChips, bimPaSteps } from './path-steps.js';
+import { bimSgGo } from './step-go.js';
 import {
   bimCsClean, bimCsDraw, bimCsName, bimCsPathHtml, bimCsPick, bimCsSeat, bimCsSync, bimCsViewsHtml
 } from './clean-screen.js';
@@ -170,7 +171,7 @@ function bimPbDraw(){
   b=document.getElementById('a3d-path');
   if(!b){
     b=document.createElement('div');b.id='a3d-path';b.setAttribute('role','navigation');b.setAttribute('aria-label','Site to report');
-    b.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(!t)return;bimCsPick(k);bimPbOpen(P.open===k?'':k);});   /* __acad3dV377: a step pressed is the step in use */
+    b.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(!t)return;if(P.open!==k)bimSgGo(k);bimCsPick(k);bimPbOpen(P.open===k?'':k);});   /* __acad3dV377: a step pressed is the step in use */
     sh.appendChild(b);bimCsSeat(b);
   }
   bimCsName();
@@ -257,7 +258,7 @@ function bimPbAct(a){
     return true;
   }
   bimPbOpen('');
-  if(a.indexOf('step:')===0)return bimCsPick(a.slice(5));   /* __acad3dV377 */
+  if(a.indexOf('step:')===0){bimSgGo(a.slice(5));return bimCsPick(a.slice(5));}   /* __acad3dV377 */
   if(a.indexOf('view:')===0){bimViewGo(a.slice(5));return true;}
   if(a.indexOf('op:')===0){
     if(a==='op:compare')bimOcOpen();

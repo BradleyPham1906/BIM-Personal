@@ -9,7 +9,11 @@ order: 1
 The app opens on a clean screen: the drawing, with what the step in hand needs around it.
 
 - **The bar on top.** **Menu**, the project's name, the five steps, the design option, **Undo** and **Find a tool**. Press a step to
-  work in it: its card says what it needs, and the tools at the foot of the drawing change to its own.
+  work in it: its card says what it needs, and the tools at the foot of the drawing change to its own. **Analyze** opens the site's
+  analyses, **Present** the pages, and **Site**, **Mass** and **Building** go back to the model.
+- **The panel at the left** is open from the start: Layers, Presentation, Project Browser and the others, one tab each. Its arrow makes
+  it a narrow strip of those tabs, never less. It opens as you left it. On a tablet it is a drawer.
+- **A new building** opens in 3D, all of it in view.
 - **The tools of the step,** at most nine, in one bar at the foot of the drawing; the one in use is blue. **All tools**, at its end, opens the
   whole ribbon over the drawing. Choose a tool and it goes away again.
 - **The design's numbers,** in the drawing's top left corner. Press them for prices and yield.

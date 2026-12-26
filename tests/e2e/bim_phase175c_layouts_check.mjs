@@ -75,10 +75,10 @@ await page.fill('#a3d-laytabs input[data-ltrename]', 'B201'); await page.keyboar
 r = await page.evaluate(() => document.querySelectorAll('.a3d-prpdup').length);
 ck(r === 0, 'renumbered apart, nothing is said');
 
-// ---- a board's tab right-click: Renumber and the board's own menu
+// ---- a board's tab right-click: the board's own menu, with Number in it since V389
 await page.click('#a3d-laytabs [data-lt="board"]', { button: 'right' }); await W();
 r = await menu();
-ck(r[0] && r[0][1] === 'renum' && r.some((x) => x[1] === 'present'), 'a board\'s tab menu: Renumber, then the board\'s own');
+ck(r.some((x) => x[1] === 'renum') && r.some((x) => x[1] === 'present'), 'a board\'s tab menu: the board\'s own, with Number');
 await page.keyboard.press('Escape'); await page.evaluate(() => { const m = document.getElementById('a3d-ltmenu'); if (m) m.remove(); });
 
 // ---- a site analysis board from + Layout

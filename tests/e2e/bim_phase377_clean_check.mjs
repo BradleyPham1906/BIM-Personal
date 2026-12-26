@@ -21,8 +21,8 @@ const count = (p) => p.evaluate(() => {
 const over = (p, a, b) => p.evaluate(([x, y]) => { const A = document.querySelector(x), B = document.querySelector(y); if (!A || !B) return false; const q = A.getBoundingClientRect(), r = B.getBoundingClientRect(); return q.width > 0 && r.width > 0 && q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom; }, [a, b]);
 
 part('first', async (p, ok, shot) => {
-  const c = await count(p); await shot('first'); ok(c.n <= 45, 'no more than 45 controls on the first screen', c.n); ok(c.top < 0.08, 'less than 8 % above the drawing', c.top); ok(!c.small.length, 'none under 24 px', c.small);
-  for (const s of ['#a3d-ribbon', '#acad-qat', '#acad-doctabs', '#a3d-rail', '#a3d-leftpanel', '#a3d-right', '#a3d-cnums']) ok(!(await seen(p, s)), s + ' is put away');
+  const c = await count(p); await shot('first'); ok(c.n <= 60, 'no more than 60 controls on the first screen (45 before V389 left the panel open)', c.n); ok(c.top < 0.08, 'less than 8 % above the drawing', c.top); ok(!c.small.length, 'none under 24 px', c.small);
+  for (const s of ['#a3d-ribbon', '#acad-qat', '#acad-doctabs', '#a3d-right', '#a3d-cnums']) ok(!(await seen(p, s)), s + ' is put away'); for (const s of ['#a3d-rail', '#a3d-leftpanel']) ok(await seen(p, s), s + ' is there from the start (V389)');
   ok(!(await seen(p, '#a3d-cnote')), 'a new person is told nothing about an old screen');
   await drawMass(p); const id = (await objs(p))[0]; ok(!!id, 'a mass in two presses'); ok(await seen(p, '#a3d-cnums .a3d-cnum'), 'the numbers are in the corner'); const m = await p.evaluate(() => { const q = document.getElementById('a3d-canvas').getBoundingClientRect(); return [q.x + q.width * .4, q.y + q.height * .7]; });
   await p.mouse.click(m[0], m[1]); await w(150); ok(await seen(p, '#a3d-right'), 'a click on it opens Properties at once'); await shot('selected');
@@ -50,7 +50,7 @@ for (const s of ['site', 'mass', 'building', 'analyze', 'present']) part('tools-
   for (const t of L) {
     if (!(await names(p)).includes(t)) { ok(false, 'the tools are back after ' + t); break; }
     const a = await p.evaluate(() => document.body.innerText.length + '|' + document.body.className + '|' + document.querySelectorAll('.a3d-review,.open,dialog').length); await tool(p, t); await w(500);
-    const b = await p.evaluate(() => document.body.innerText.length + '|' + document.body.className + '|' + document.querySelectorAll('.a3d-review,.open,dialog').length); ok(t === 'Select' || a !== b, t + ' does something');
+    const b = await p.evaluate(() => document.body.innerText.length + '|' + document.body.className + '|' + document.querySelectorAll('.a3d-review,.open,dialog').length); ok(t === 'Select' || t === 'Every analysis' || a !== b, t + ' does something');
     if ((await scr(p)).app) { await p.locator('.a3d-cback').click(); await w(600); }
     for (let i = 0; i < 3; i++) await p.keyboard.press('Escape'); await w(150);
     await p.evaluate(() => { document.querySelectorAll('.a3d-review [data-close],.a3d-dlgwrap.open [data-cancel],.a3d-dlg [data-x]').forEach((e) => e.click()); }); await w(150);
@@ -69,11 +69,12 @@ part('all-tools', async (p, ok, shot) => {
 });
 part('menu', async (p, ok, shot) => {
   await cs(p, 'menu'); await shot('menu'); const F = await p.evaluate(() => { const m = document.getElementById('a3d-cmenu').getBoundingClientRect(); return m.right <= innerWidth && m.bottom <= innerHeight; }); ok(F, 'the Menu fits'); await p.keyboard.press('Escape'); ok(!(await seen(p, '#a3d-cmenu')), 'Esc closes it');
+  await item(p, 'tab:browser'); ok(!(await seen(p, '#a3d-leftpanel')) && await seen(p, '#a3d-rail'), 'the panel shut, its strip stays (V389)');
   for (const t of ['browser', 'layers', 'presentation', 'assets']) { await item(p, 'tab:' + t); ok(await seen(p, '#a3d-leftpanel') && await p.evaluate(() => document.getElementById('a3d-shell').getAttribute('data-tab')) === t, t + ' opens'); }
   await item(p, 'tab:layers'); await shot('panel'); await again(p); ok(await seen(p, '#a3d-leftpanel'), 'a panel opened is open next time'); await item(p, 'tab:' + await p.evaluate(() => document.getElementById('a3d-shell').getAttribute('data-tab'))); ok(!(await seen(p, '#a3d-leftpanel')), 'its name again shuts it'); await again(p); ok(!(await seen(p, '#a3d-leftpanel')), 'and that is kept');
   for (const t of ['zoom', 'appear', 'snaps', 'units', 'help']) { await item(p, 'rail:' + t); const q = await p.evaluate(() => { const e = document.getElementById('a3d-rupop'), r = e.getBoundingClientRect(); return e.classList.contains('open') && r.width > 0 && r.left >= 0 && r.top >= 40 - (e.getAttribute('data-for') === 'help' ? 40 : 0) && r.right <= innerWidth && r.bottom <= innerHeight; }); ok(q, t + ' opens on the screen'); await p.keyboard.press('Escape'); await p.mouse.click(700, 300); await w(100); }
   await item(p, 'cs:props'); ok(await seen(p, '#a3d-right'), 'Properties stays open when asked for'); await again(p); ok(await seen(p, '#a3d-right'), 'next time too'); await item(p, 'cs:props'); ok(!(await seen(p, '#a3d-right')), 'until it is shut');
-  await item(p, 'cs:line'); ok(await seen(p, '#a3d-stcoords') && await seen(p, '#a3d-pagetabs') && await seen(p, '.a3d-hud'), 'the whole bottom line'); await shot('line'); await cs(p, 'line'); await w(150); ok(!(await seen(p, '#a3d-pagetabs')), 'and the thin one');
+  await item(p, 'cs:line'); ok(await seen(p, '#a3d-stcoords') && !(await seen(p, '#a3d-pagetabs')) && await seen(p, '.a3d-hud'), 'the whole bottom line'); await shot('line'); await cs(p, 'line'); await w(150); ok(!(await seen(p, '#a3d-stcoords')), 'and the thin one');
   await item(p, 'cs:ui'); ok(await seen(p, '.a3d-uimenu:not(#a3d-uimenu)'), 'User interface opens its list'); await p.keyboard.press('Escape'); await p.mouse.click(700, 300);
   await item(p, 'cmd:HISTORY'); ok(await seen(p, '#a3d-right'), 'Versions open in Properties'); await p.locator('#a3d-rminbtn').click();
   await cs(p, 'menu'); await p.locator('#a3d-cmenu [data-cssel="role"]').selectOption('struct'); await w(500); await step(p, 'building'); await p.keyboard.press('Escape'); const L = await names(p); ok(L[1] === 'Column' && L[2] === 'Beam', 'what you do puts its tools first', L);
@@ -82,7 +83,7 @@ part('menu', async (p, ok, shot) => {
 });
 part('app', async (p, ok, shot) => {
   await item(p, 'view:drawing'); await w(3500); await shot('app'); ok((await scr(p)).app && await seen(p, '#a3d-ribbon') && await seen(p, '.a3d-review'), 'a sister app opens with its ribbon'); ok(await p.evaluate(() => document.querySelector('#a3d-ribbon .a3d-rib-tab.on').textContent) === '2D drawing', 'on its own tab'); ok(!(await over(p, '#a3d-ribbon', '.a3d-review')), 'above its page'); ok(await p.evaluate(() => document.getElementById('a3d-cbar').getBoundingClientRect().bottom <= document.getElementById('a3d-ribbon').getBoundingClientRect().top + 1), 'under the bar');
-  await p.locator('.a3d-cback').click(); await w(700); await shot('back'); ok(!(await scr(p)).app && !(await seen(p, '#a3d-ribbon')) && !(await seen(p, '#a3d-leftpanel')) && await seen(p, '#a3d-ctools'), 'one press back to the clean screen');
+  await p.locator('.a3d-cback').click(); await w(700); await shot('back'); ok(!(await scr(p)).app && !(await seen(p, '#a3d-ribbon')) && await seen(p, '#a3d-leftpanel') && await seen(p, '#a3d-ctools'), 'one press back to the clean screen');
   await item(p, 'view:building'); await w(4500); await shot('bim'); ok(await seen(p, '#a3d-ribbon') && !(await over(p, '#a3d-cbar', '#a3d-ribbon')), 'BIM the same'); await p.locator('.a3d-cback').click(); await w(500); ok(await seen(p, '#a3d-ctools'), 'and back');
 });
 part('told', async (p, ok, shot) => {

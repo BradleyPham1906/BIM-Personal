@@ -32,6 +32,7 @@ import {
   BIM_CS_MENU, BIM_CS_STEPS, BIM_CS_VIEWS, bimCsKeys, bimCsKind, bimCsProps, bimCsReach, bimCsRead, bimCsStep,
   bimCsTools
 } from './clean-tools.js';
+import { bimSgBusy, bimSgModel } from './step-go.js';
 import { bimCmdCatalog, bimCmdRun } from '../commands/command-catalogue.js';
 
 /* clean-screen.js -- V377 (docs/work-orders/v377/SPEC.md): the clean screen, a new first screen over the same parts. One bar on top
@@ -56,8 +57,8 @@ function bimCsClean(){return bimCsGet().mode==='clean';}
 function bimCsFloats(){return bimCsClean()&&!A3D_CS.app&&bimRightDesktop()&&!bimShellOverlay();}
 /* the dock at the left holds Properties: on the full screen, and beside a sister app's view */
 function bimCsDocks(){return !bimCsClean()||A3D_CS.app;}
-/* the left panel's place when it is shut: none on the clean screen; null: as the shell has it */
-function bimCsLeft(shut){return bimCsClean()&&!A3D_CS.app&&A3D_SHELL_TIER!=='phone'&&(shut||bimShellOverlay())?'0px':null;}
+/* the left panel's place: none for a tablet's drawer; null: as the shell has it, with the strip of its tabs left when it is shut (V389) */
+function bimCsLeft(){return bimCsClean()&&!A3D_CS.app&&A3D_SHELL_TIER!=='phone'&&bimShellOverlay()?'0px':null;}
 function bimCsPhone(){return A3D_SHELL_TIER==='phone';}
 
 /* ---- the bar ---- */
@@ -242,7 +243,7 @@ function bimCsView(tab){
     if(app)bimCdockSync();
     bimShellDockW();bimCsSync(true);
     try{window.dispatchEvent(new Event('resize'));}catch(e){}
-  }else if(tab&&!app&&!bimShellOverlay()&&!st.panel){st.panel=true;bimCsKeep();}   /* a panel asked for stays open next time */
+  }else if(tab&&!app&&!bimShellOverlay()&&!st.panel&&!bimSgBusy()){st.panel=true;bimCsKeep();}   /* a panel asked for stays open next time */
 }
 /* ---- All tools ---- */
 function bimCsAll(on){
@@ -334,9 +335,9 @@ function bimCsApply(){
   return true;
 }
 /* ---- a press ---- */
-function bimCsRun(id){
+function bimCsRun(id,menu){
   var k=bimCsKind(id),b;
-  if(k[0]==='view'){bimViewGo(k[1]);return true;}
+  if(k[0]==='view'){if(k[1]==='own')bimSgModel();bimViewGo(k[1]);return true;}   /* __acad3dV389: off a page of the set too */
   if(k[0]==='page')return bimPageTabGo(k[1]);
   if(k[0]==='rail'){
     if(k[1]==='capture'){bimSaveViewportPng();return true;}
@@ -344,7 +345,7 @@ function bimCsRun(id){
   }
   if(k[0]==='tab'){
     b=document.getElementById('a3d-shell');
-    if(b&&!A3D_CS.app&&!b.classList.contains('collapsed')&&b.getAttribute('data-tab')===k[1]&&!bimShellOverlay()){   /* shown already: shut */
+    if(menu&&b&&!A3D_CS.app&&!b.classList.contains('collapsed')&&b.getAttribute('data-tab')===k[1]&&!bimShellOverlay()){   /* shown already: shut */
       if(k[1]==='analyze')bimShellSetTab('browser');
       b.classList.add('collapsed');bimCsGet().panel=false;bimCsKeep();bimShellDockW();return true;
     }
@@ -380,7 +381,7 @@ function bimCsClick(ev){
   x=t.getAttribute('data-csdoc');
   bimCsMenu('');
   if(x){x=[].filter.call(document.querySelectorAll('#acad-doctabs [data-dt="doc"]'),function(e){return e.getAttribute('data-doc')===x;})[0];if(x)x.click();return;}
-  try{bimCsRun(k||t.getAttribute('data-csm'));}
+  try{bimCsRun(k||t.getAttribute('data-csm'),!!t.closest('#a3d-cmenu'));}
   catch(e){console.warn('[BIM] The clean screen could not run '+(k||t.getAttribute('data-csm')),e);a3dToast('That did not start: '+(e&&e.message||e));}
 }
 function bimCsStart(){
