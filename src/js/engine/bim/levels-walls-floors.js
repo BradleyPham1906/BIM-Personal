@@ -2,7 +2,6 @@ import { A3D, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimSyncStatusLevel, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEnsureBuildings } from './building-site-hierarchy.js';
-import { A3D_HUB } from '../history/hub-sync.js';
 import { bimFileNotWork } from '../io/file-save.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUnFeet, bimUnField } from '../properties/units-project.js';
@@ -10,7 +9,7 @@ import { bimRenderInto } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshBrowser } from '../sheets/presentation-panel.js';
-import { hubEmit } from '../hub/hub.js';
+import { A3D_HUB, hubEmit } from '../hub/hub.js';
 
   // ---- __acad3dV5: BIM Level Manager + Parametric Wall + Structural Floor ----
   function clampLevelHeight(h){

@@ -1,5 +1,4 @@
 import { a3dToast } from '../core/app-util.js';
-import { A3D_HUB } from '../history/hub-sync.js';
 import { A3D_BCA } from '../bim/bimcraft-app.js';
 import { bimBprGo } from '../bim/bim-press.js';
 import { A3D_CCA, civilCraftAppPress, civilCraftAppUrl } from '../civil/civilcraft-app.js';
@@ -194,6 +193,6 @@ function hubEmit(ev,data){
   return (A3D_HUB.on[ev]||[]).length;
 }
 export {
-  hubBimActs, hubCraftApi, hubCraftPress, hubEmit, hubHandOff, hubHandOffCmd, hubOn, hubRibbonModel, hubRun,
-  hubWinners
+  A3D_HUB, hubBimActs, hubCraftApi, hubCraftPress, hubEmit, hubHandOff, hubHandOffCmd, hubOn, hubRibbonModel,
+  hubRun, hubWinners
 };

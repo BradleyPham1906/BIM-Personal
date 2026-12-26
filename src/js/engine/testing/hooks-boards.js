@@ -5,7 +5,7 @@ import { UNDO_STACK } from '../drawing/plan-mode-sketch.js';
 import { bimGetActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimHubCanonical, bimHubHash } from '../history/hub-files.js';
 import {
-  A3D_HUB, bimHubApply, bimHubChoose, bimHubClose, bimHubFix, bimHubOpen, bimHubPull, bimHubPush,
+  A3D_HSY, bimHubApply, bimHubChoose, bimHubClose, bimHubFix, bimHubOpen, bimHubPull, bimHubPush,
   bimHubResolved, bimHubSet, bimHubState
 } from '../history/hub-sync.js';
 import {
@@ -368,8 +368,8 @@ import {
     fix:function(id,how){return bimHubFix(id,how);},
     apply:function(){return bimHubApply();},
     state:function(){return JSON.parse(JSON.stringify(bimHubState()));},
-    msg:function(){return A3D_HUB.msg;},
-    merge:function(){var M=A3D_HUB.merge;if(!M)return null;var Q=bimHubResolved(M);return {taken:M.taken.slice(),conflicts:M.conflicts.map(function(c){return {id:c.id,kind:c.kind,fields:c.fields.map(function(f){return f.f;}),choice:c.choice||null};}),orphans:Q.orphans};},
+    msg:function(){return A3D_HSY.msg;},
+    merge:function(){var M=A3D_HSY.merge;if(!M)return null;var Q=bimHubResolved(M);return {taken:M.taken.slice(),conflicts:M.conflicts.map(function(c){return {id:c.id,kind:c.kind,fields:c.fields.map(function(f){return f.f;}),choice:c.choice||null};}),orphans:Q.orphans};},
     saved:function(){return JSON.stringify(bimProjectRecord().hub||null);},
     file:function(o){var c=bimHubCanonical(o);return {text:c+'\n',hash:bimHubHash(c)};}
   };
