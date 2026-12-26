@@ -25,6 +25,7 @@ import {
 import { saveSoon } from '../core/objects-save.js';
 import { bimWirePresPanel } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from './discipline-tabs.js';
+import { bimCsLeft, bimCsView } from './clean-screen.js';
 import { bimRunAct } from './dock-tooltips.js';
 
   /* ================= __acad3dV150: the tool palette, on a phone and a tablet =================
@@ -287,8 +288,8 @@ import { bimRunAct } from './dock-tooltips.js';
       var sh=document.getElementById('a3d-shell'),w=bimLeftW(),g=document.getElementById('a3d-lgrip');
       document.documentElement.style.setProperty('--a3d-lp-w',w+'px');   /* __acad3dV166b */
       document.documentElement.style.setProperty('--a3d-left-w',
-        A3D_SHELL_TIER==='phone'?'0px':A3D_SHELL_TIER==='overlay'?'54px':   /* __acad3dV149: a drawer leaves the drawing where it is */
-        (sh&&sh.classList.contains('collapsed'))?'54px':(BIM_LEFT_RAIL+w)+'px');
+        bimCsLeft(!sh||sh.classList.contains('collapsed'))||(A3D_SHELL_TIER==='phone'?'0px':A3D_SHELL_TIER==='overlay'?'54px':   /* __acad3dV149: a drawer leaves the drawing where it is */
+        (sh&&sh.classList.contains('collapsed'))?'54px':(BIM_LEFT_RAIL+w)+'px'));   /* __acad3dV377: the clean screen draws to the edge */
       if(g){g.setAttribute('aria-valuenow',String(w));g.setAttribute('aria-valuemin',String(BIM_LEFT_MIN));g.setAttribute('aria-valuemax',String(bimLeftMax()));}
       var b=document.querySelector('#a3d-leftpanel [data-lpwidth]'),nx=bimLeftNext();
       if(b){b.setAttribute('aria-label','Panel width '+w+' px: '+(nx>w?'widen to '+nx:'back to '+nx));b.title=b.getAttribute('aria-label');}
@@ -325,6 +326,7 @@ import { bimRunAct } from './dock-tooltips.js';
     markupCraftAppTab(t,was);   /* __acad3dV342: and MarkupCraft */
     modelCraftAppTab(t,was);   /* __acad3dV343: and ModelCraft */
     detailCraftAppTab(t,was);   /* __acad3dV344: and DetailCraft */
+    bimCsView(t);   /* __acad3dV377 */
     return true;
   }
   function bimBuildShell(){

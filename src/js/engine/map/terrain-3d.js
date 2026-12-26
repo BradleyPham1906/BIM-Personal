@@ -70,6 +70,7 @@ import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimXvPos, bimXvUiSync } from '../views/explode-view.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
+import { bimCsSync } from '../ui/clean-screen.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
 import { bimFlwTick } from '../commands/flows-panel.js';
 
@@ -360,6 +361,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
   function paint(){
     var cv=el.cv;if(!cv||!el.ctx)return;
     A3D_LENS.cur=null;   /* __acad3dV136: the lens is worked out once per paint */
+    bimCsSync();   /* __acad3dV377: the clean screen follows the tool and the selection */
     bimXvUiSync();   /* __acad3dV275: the Explode view's button and slider */
     /* __acad3dV72: scale the context by the device pixel ratio and keep every drawing call
        below in CSS pixels. Done here rather than once in size() because any ctx.setTransform

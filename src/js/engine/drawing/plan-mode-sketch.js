@@ -55,6 +55,7 @@ import { bimPresValid } from '../sheets/boards.js';
 import { bimBrdRestored, bimBrdSnapSync } from '../sheets/board-edit.js';
 import { bimPresPanelRefresh, cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
 import { groundPoint } from '../bim/csg-booleans.js';
+import { bimCsIdle, bimCsSync } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 import { bimFlwCleanApps } from '../commands/flows-panel.js';
 
@@ -106,7 +107,10 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
   }
   function bimSyncStatusHint(){
     if(!el.sthint)return;
-    el.sthint.textContent=bimStatusHintText();
+    var h=bimStatusHintText();
+    if(h==='Ready')h=bimCsIdle()||h;   /* __acad3dV377: with nothing going on, the path's next step */
+    if(el.sthint.textContent!==h)el.sthint.textContent=h;
+    bimCsSync();
   }
   function bimSyncStatusLevel(){
     if(!el.stlevel)return;

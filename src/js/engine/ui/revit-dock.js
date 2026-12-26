@@ -5,6 +5,7 @@ import { paint } from '../map/terrain-3d.js';
 import { A3D_SHELL_TIER } from '../assets/library-drag.js';
 import { fitScene } from './tool-palette.js';
 import { bimZoomAbout } from '../sheets/presentation-panel.js';
+import { bimCsDocks } from './clean-screen.js';
 
 /* revit-dock.js -- V322: Revit's frame for both modes. The owner, 2026-11-29, with Revit's interface figures: "do we have
    exact set up like revit yet? ... the panels looks really messy with data that i have to scroll all the way down";
@@ -53,7 +54,7 @@ function bimUiApply(){
 
 /* ---- the left dock ---- */
 /* where Properties sat docked beside the drawing (its own query, V166d), not a drawer or a sheet */
-function bimDockDesktop(){return A3D_SHELL_TIER!=='phone'&&A3D_SHELL_TIER!=='overlay'&&bimRightDesktop();}
+function bimDockDesktop(){return A3D_SHELL_TIER!=='phone'&&A3D_SHELL_TIER!=='overlay'&&bimRightDesktop()&&bimCsDocks();}   /* __acad3dV377 */
 function bimDockFracGet(){var s=null;try{s=localStorage.getItem(BIM_DOCK_KEY);}catch(e){}return bimDockFrac(s);}
 function bimDockSetFrac(f){
   f=bimDockFrac(f);try{localStorage.setItem(BIM_DOCK_KEY,String(f));}catch(e){}

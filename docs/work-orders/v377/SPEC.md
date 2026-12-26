@@ -1,7 +1,7 @@
 # V377 design: the clean screen
 
 Research: `docs/research/research-giraffe-snaptrude.md` (4.3, 4.8, rank 5). The owner, 2026-12-25: "do what's best to, but do not remove any
-functions that we have. The goal is to make it clean." **State: approved 2026-12-25, all as recommended.** A clickable sketch of it is linked from the
+functions that we have. The goal is to make it clean." **State: approved 2026-12-25, all as recommended; built 2026-12-26 (`TASKS.md`).** A clickable sketch of it is linked from the
 Notion page. It changes V349c (the ribbon as the main screen): the ribbon stays, and is no longer what opens first.
 
 ## 1. What a person sees

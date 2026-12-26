@@ -1,0 +1,147 @@
+/* ---- V377: the clean screen (js/engine/ui/clean-screen.js, docs/work-orders/v377/SPEC.md). body.a3d-cs: the screen is on; .a3d-cs-app: a
+   sister app's view is open, with its ribbon and panels; .a3d-cs-all: the ribbon is open over the drawing; .a3d-cs-props: Properties shows;
+   .a3d-cs-line: the whole bottom line. What stood round the drawing is hidden here, never removed: the full screen has none of these rules. ---- */
+#a3d-cbar,#a3d-ctools,#a3d-cnums,#a3d-ckeys,#a3d-cunit,#a3d-cmore,.a3d-cviews{display:none}
+body.a3d-cs{--cs-bg:#1d2125;--cs-line:#33383f;--cs-ink:#e6e8eb;--cs-dim:#a4abb3;--cs-hov:#2f353c;--cs-on:#2563c9;--cs-top:52px}
+body.a3d-cs.light-theme{--cs-bg:#fff;--cs-line:#d3d7dc;--cs-ink:#1b1f24;--cs-dim:#565d66;--cs-hov:#eceef1;--cs-on:#1f5fc4}
+body.a3d-cs.acad-on{--a3d-top-h:var(--cs-top)}
+body.a3d-cs.a3d-tier-phone{--cs-top:calc(52px + env(safe-area-inset-top,0px))}
+body.a3d-cs.a3d-cs-app.a3d-ribbon{--a3d-top-h:calc(52px + var(--a3d-rib-h))}
+body.a3d-cs #acad-qat,body.a3d-cs #acad-doctabs{display:none}
+body.a3d-cs .a3d-cviews{display:flex}
+body.a3d-cs #acad-start{top:var(--cs-top)!important}
+
+/* the bar */
+body.a3d-cs #a3d-cbar{display:flex;align-items:center;gap:4px;height:52px;box-sizing:border-box;padding:0 8px;background:var(--cs-bg);border-bottom:1px solid var(--cs-line);color:var(--cs-ink);font:500 13px/1.2 Inter,"Segoe UI",system-ui,sans-serif}
+body.a3d-cs.a3d-tier-phone #a3d-cbar{height:var(--cs-top);padding-top:env(safe-area-inset-top,0px)}
+.a3d-cb{flex:0 0 auto;height:36px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.a3d-cb:hover,.a3d-cb[aria-expanded="true"]{background:var(--cs-hov)}
+.a3d-cname{flex:0 1 auto;min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;color:var(--cs-dim)}
+.a3d-cname i{display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#e3a64a;vertical-align:1px}
+.a3d-cback{display:none;font-weight:600}
+body.a3d-cs-app .a3d-cback{display:block}
+.a3d-csp{flex:1 1 0;min-width:0}
+body.a3d-cs #a3d-path{position:static;flex:0 0 auto;height:36px!important;gap:8px;font:500 13px/1 Inter,"Segoe UI",system-ui,sans-serif}
+body.a3d-cs #a3d-path .a3d-pa{height:36px;padding:0 13px;border-radius:8px;box-shadow:none;color:var(--cs-dim)}
+body.a3d-cs #a3d-path .a3d-pa:hover,body.a3d-cs #a3d-path .a3d-pa[aria-expanded="true"]{background:var(--cs-hov);color:var(--cs-ink)}
+body.a3d-cs #a3d-path .a3d-cstep[aria-current="step"]{background:var(--cs-hov);color:var(--cs-ink);font-weight:600}
+body.a3d-cs #a3d-path .opt{border:1px solid var(--cs-line)}
+body.a3d-cs .a3d-cb:focus-visible,body.a3d-cs #a3d-path .a3d-pa:focus-visible,#a3d-ctools button:focus-visible,#a3d-cnums button:focus-visible,#a3d-cmenu button:focus-visible,#a3d-cmenu select:focus-visible{outline:2px solid #4ea1ff;outline-offset:-2px}
+
+/* All tools: the ribbon over the drawing; beside a sister app it stands under the bar */
+body.a3d-cs:not(.a3d-cs-app) #a3d-ribbon{display:none;position:absolute;top:100%;left:0;right:0;box-shadow:0 14px 30px rgba(0,0,0,.4)}
+body.a3d-cs.a3d-cs-all:not(.a3d-cs-app) #a3d-ribbon{display:flex}
+body.a3d-cs.acad-startpage #a3d-ribbon{display:none!important}
+.a3d-rib-info .a3d-cpin{border:1px solid currentColor;font-weight:600}
+
+/* the left panel: put away when shut; opened, it is as it was, its tabs beside it */
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone) #a3d-shell.collapsed{display:none}
+
+/* the numbers in the drawing's corner; what stood in the row above the drawing floats with them */
+body.a3d-cs:not(.a3d-cs-app) #acad3d .a3d-tb{position:absolute;top:10px;left:12px;z-index:6;min-height:0;max-width:calc(100% - 190px);padding:0;border:0;background:none;overflow:visible;pointer-events:none}
+body.a3d-cs:not(.a3d-cs-app) #acad3d .a3d-tb>*{pointer-events:auto}
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #acad3d .a3d-hud{display:none}
+body.a3d-cs:not(.a3d-cs-app) #acad3d:has(.a3d-sheetview.open) .a3d-tb{display:none}
+body.a3d-cs:not(.a3d-cs-app) #a3d-cnums{display:flex;gap:6px;flex-wrap:wrap}
+body.a3d-cs #a3d-cnums:empty{display:none!important}
+.a3d-cnum{display:flex;align-items:center;gap:14px;min-height:40px;padding:5px 12px;border:1px solid var(--cs-line);border-radius:10px;background:var(--cs-bg);color:var(--cs-ink);font:500 13px/1.25 Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:left;cursor:pointer}
+.a3d-cnum:hover{background:var(--cs-hov)}
+.a3d-cnum small{display:block;font-size:11px;color:var(--cs-dim)}
+.a3d-cnum b{font-weight:600;white-space:nowrap}
+.a3d-cnum .over b{color:#ffb86b}
+body.light-theme .a3d-cnum .over b{color:#a34a00}
+body.a3d-cs #a3d-role{flex:0 1 auto;margin:0;padding:4px 6px;border:1px solid var(--cs-line);border-radius:10px;background:var(--cs-bg)}
+body.a3d-cs #a3d-role select,body.a3d-cs #a3d-role button{height:30px;flex-basis:auto}
+
+/* the step's tools */
+body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100% - 120px);box-sizing:border-box;padding:5px;overflow-x:auto;scrollbar-width:none;
+  border:1px solid var(--cs-line);border-radius:14px;background:var(--cs-bg);box-shadow:0 8px 24px rgba(0,0,0,.32)}
+#a3d-ctools button{flex:0 0 auto;height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--cs-ink);font:500 13px/1 Inter,"Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+#a3d-ctools button:hover{background:var(--cs-hov)}
+#a3d-ctools button.on{background:var(--cs-on);color:#fff}
+#a3d-ctools .a3d-call{position:sticky;right:0;margin-left:4px;border:1px solid var(--cs-line);background:var(--cs-bg);font-weight:600}
+body.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{left:calc((100% - var(--cs-props,0px))/2);max-width:calc(100% - var(--cs-props,0px) - 40px)}
+body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
+body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px)}
+body.a3d-cs-props:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 12px)}
+body.a3d-cs .a3d-tpal{display:none!important}
+body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{top:auto!important;bottom:calc(var(--cs-foot,30px) + 14px);left:auto!important;right:12px}
+body.a3d-cs-props:not(.a3d-cs-app) .a3d-navbar{right:calc(var(--cs-props,0px) + 12px)}
+body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar:not(:has(button.on)){display:none}
+body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:78px;left:12px}
+#a3d-cnote{position:absolute;z-index:27;left:50%;bottom:78px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:10px;background:var(--cs-bg);color:var(--cs-ink);font:13px/1.35 Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.32)}
+#a3d-cnote button{flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:8px;background:var(--cs-on);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+
+/* Properties over the drawing, on a computer; a tablet's drawer and a phone's sheet are as they were */
+@media (min-width:1025px) and (min-height:501px){
+  body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-overlay):not(.a3d-tier-phone) #a3d-right{display:none;position:absolute;z-index:27;top:10px;right:10px;bottom:10px;height:auto;max-height:none;border:1px solid var(--cs-line);border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.32)}
+  body.a3d-cs.a3d-cs-props:not(.a3d-cs-app):not(.a3d-tier-overlay):not(.a3d-tier-phone) #a3d-right{display:flex}
+}
+body.a3d-cs #acad3d .a3d-body{position:relative}
+
+/* the thin line: the level, snap, the unit, 2D or 3D, and what to do now; the rest opens with it */
+body.a3d-cs:not(.a3d-cs-app) #a3d-cunit,body.a3d-cs:not(.a3d-cs-app) #a3d-cmore{display:inline-flex}
+body.a3d-cs:not(.a3d-cs-app) #a3d-ckeys{display:inline-flex;gap:12px;color:#a4abb3;white-space:nowrap}
+.a3d-ckeys kbd{padding:1px 5px;border:1px solid var(--cs-line);border-radius:4px;font:600 11px/1.3 Inter,"Segoe UI",system-ui,sans-serif;color:#d5dae0;border-color:#4a515a}
+#a3d-cunit{order:-1}
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-statusbar>:is(#a3d-pagetabs,#a3d-stfile,#a3d-stinfo,#a3d-stcoords,#a3d-viewctl,#a3d-selt){display:none}
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-statusbar:not(.a3d-onsheet):not(:has(#a3d-laytabs :nth-child(3)))>#a3d-laytabs{display:none}
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-navgrp>:not(#a3d-flip){display:none}
+body.a3d-cs:not(.a3d-cs-app) #a3d-sthint{display:block}
+body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
+@media (min-width:721px) and (min-height:501px){body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-statusbar{height:30px}body.a3d-cs:not(.a3d-cs-app) .a3d-stlvl select{min-height:24px}}
+
+/* the Menu */
+#a3d-cmenu{position:fixed;z-index:9700;box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100vh - 72px);overflow:auto;padding:8px;border:1px solid var(--cs-line);border-radius:12px;background:var(--cs-bg);color:var(--cs-ink);font:13px/1.3 Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 18px 44px rgba(0,0,0,.42)}
+.a3d-cgrid{display:grid;grid-template-columns:repeat(6,max-content);gap:0 6px}
+#a3d-cmenu h3{margin:4px 10px 4px;font:600 12px/1.3 inherit;font-size:12px;color:var(--cs-dim)}
+#a3d-cmenu section{display:flex;flex-direction:column;min-width:0}
+#a3d-cmenu section button,.a3d-clist button{display:block;width:100%;min-height:32px;padding:6px 10px;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
+#a3d-cmenu button:hover{background:var(--cs-hov)}
+#a3d-cmenu button.on{font-weight:600;box-shadow:inset 3px 0 0 var(--cs-on);background:var(--cs-hov)}
+#a3d-cmenu label{display:block;padding:8px 10px 0;color:var(--cs-dim);font-size:12px}
+#a3d-cmenu select{display:block;width:100%;height:32px;margin-top:4px;border:1px solid var(--cs-line);border-radius:7px;background:var(--cs-bg);color:var(--cs-ink);font:inherit;font-size:13px}
+.a3d-clist{display:flex;flex-direction:column;min-width:240px}
+.a3d-clist small{margin-left:8px;color:var(--cs-dim)}
+.a3d-clist hr{width:100%;margin:6px 0;border:0;border-top:1px solid var(--cs-line)}
+.a3d-castep{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-width:1100px){.a3d-cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* a finger: 44 px, and the tools slide */
+@media (pointer:coarse){
+  .a3d-cb,body.a3d-cs #a3d-path .a3d-pa{height:44px}
+  body.a3d-cs #a3d-path{height:44px!important}
+  #a3d-ctools button,#a3d-cnote button{height:44px}
+  #a3d-cmenu section button,.a3d-clist button,#a3d-cmenu select{min-height:44px;font-size:15px}
+  #a3d-cmenu select{font-size:16px}
+  .a3d-castep{min-height:44px}
+}
+@media (max-width:759px),(max-height:500px){
+  .a3d-cname{max-width:none;flex:1 1 0;padding:0 6px}
+  .a3d-csp{display:none}
+  .a3d-cundo{padding:0 8px}
+  .a3d-cb{padding:0 9px}
+  .a3d-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #a3d-cmenu{width:calc(100vw - 16px)}
+  body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{left:8px;right:8px;bottom:8px;transform:none;max-width:none}
+  #a3d-cnote{bottom:74px;left:12px;right:12px;width:auto;transform:none}
+  body.a3d-cs:not(.a3d-cs-app) #acad3d .a3d-tb{left:8px;right:60px;max-width:none}
+  body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(166px + env(safe-area-inset-bottom,0px))}
+  .a3d-cnum{gap:10px;padding:4px 9px}
+}
+
+/* the tools' own list on a phone, where All tools opens it: one column, its groups in a row over it, the typed name only on wider screens */
+@media (max-width:560px){
+  .a3d-rkhead{gap:8px;padding:10px}
+  .a3d-rktitle{display:none}
+  #a3d-rupop.a3d-rksheet .a3d-rkfind{min-width:0;height:44px}
+  .a3d-rkclose{width:44px;height:44px}
+  .a3d-rkbar{gap:10px;padding:6px 10px}
+  .a3d-rkbar .a3d-rkshown{display:none}
+  .a3d-rkbody{flex-direction:column}
+  .a3d-rknav{width:auto;flex-direction:row;padding:6px 10px;border-right:0;border-bottom:1px solid #343a41;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .a3d-rkcat{width:auto;flex:0 0 auto;gap:6px;min-height:40px;white-space:nowrap}
+  .a3d-rknavh,.a3d-rknav .a3d-rknote,.a3d-rktool .a3d-rkcmd{display:none!important}
+  #a3d-rupop.a3d-rksheet .a3d-rukeys{padding:0 10px 12px}
+  #a3d-rupop.a3d-rksheet .a3d-rkrow.a3d-rktool{grid-template-columns:minmax(0,1fr) auto auto}
+}

@@ -4,7 +4,30 @@ order: 1
 ---
 # Getting started
 
-## The window
+## The screen
+
+The app opens on a clean screen: the drawing, with what the step in hand needs around it.
+
+- **The bar on top.** **Menu**, the project's name, the five steps, the design option, **Undo** and **Find a tool**. Press a step to
+  work in it: its card says what it needs, and the tools at the foot of the drawing change to its own.
+- **The tools of the step,** at most nine, in one bar at the foot of the drawing; the one in use is blue. **All tools**, at its end, opens the
+  whole ribbon over the drawing. Choose a tool and it goes away again.
+- **The design's numbers,** in the drawing's top left corner. Press them for prices and yield.
+- **Properties** opens for what you select, and closes when you let it go. Its arrow puts it away until the next selection.
+- **The line at the foot:** the unit, what to do next, the level, snap, ortho and grid. While something is selected or a tool is in use it
+  names the keys that work. The three dots at its end open the whole line.
+- **Menu** has the rest: the project's files, sharing, **Panels** (Layers, Project Browser, Presentation, Assets, Analyze), every
+  **view** (2D drawing, Parts, Steel, Quantities and the others), and settings. A panel you open stays open next time.
+- **Every tool in view.** **Pin**, at the end of the ribbon, or **Menu**, keeps the ribbon, the rail, the project tabs and Properties on the
+  screen, as they were before. **Clean screen**, at the same place, goes back. On a phone or a tablet, both are also under light and dark,
+  at the foot of the rail. The app opens as you left it.
+- A view such as 2D drawing or Building opens with its own ribbon and panels. **Back to the model** returns.
+- On a phone, and on a tablet held upright, the steps are one button, and the step's tools slide sideways. On a phone, **All tools** opens the
+  list of every tool, with its search.
+
+No tool or key was taken away: **Find a tool** and typed commands work the same on both screens.
+
+## The window with every tool in view
 
 - **Tabs along the top.** Start, then one tab per open project. **+** starts a new project, and
   each project keeps its own undo history.

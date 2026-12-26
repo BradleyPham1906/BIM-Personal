@@ -34,6 +34,7 @@ import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimToggleSun } from '../site/shadows.js';
 import { bimAnzAreasHtml } from '../structure/analysis-properties.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
+import { bimCsPropsSet } from '../ui/clean-screen.js';
 import { bimDesignPanelOpen } from '../commands/design-tools.js';
 
   /* ================= __acad3dV141: Properties' tabs, with nothing selected =================
@@ -79,6 +80,7 @@ import { bimDesignPanelOpen } from '../commands/design-tools.js';
   function bimPropReveal(name){
     var tb=bimPropTabOf(name);
     A3D_PROP_GROUPS_OPEN[name]=true;
+    bimCsPropsSet(true);   /* __acad3dV377 */
     if(A3D_AW.on)A3D_AW.props=true;   /* __acad3dV171c: in Analyze, the model's Properties, and a way back to the analysis above them */
     if(tb){A3D_PTAB=tb;try{localStorage.setItem(BIM_PTAB_KEY,tb);}catch(eS){}}
     return tb;

@@ -13,6 +13,7 @@ import { bimAnnotGripPoints } from '../annotation/annotation-grips.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimHatchOutline, bimIsHatch } from '../drawing/hatch.js';
 import { bimClineVisibleSeg, bimDrawingExtent2D, bimIsCline } from '../drawing/construction-lines.js';
+import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   // ---- __acad3dV37: ViewCube restyled to match Revit's. Revit's cube is a LIGHT solid cube with
@@ -72,7 +73,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.restore();
   }
   function drawCube(ctx,W,H,V){
-    var cx=W-72,cy=68,s=25,i,j;
+    var cx=W-72-bimCsInset(),cy=68,s=25,i,j;
     var pts=[];
     for(i=0;i<8;i++){
       var p=CORN[i];

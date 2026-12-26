@@ -168,7 +168,10 @@ V371 counts 96 and 112 homes at the six- and seven-storey boundaries on desktop 
 
 2026-12-25: V376 complete, safe dragging and answers at the pointer (`docs/work-orders/v376/`). A drag on a building only slides it; one knob turns it, and every other handle is one
 press away. The building under the pointer lights up, the selected one shows its side lengths and floor area, one typed number moves it that far, Ctrl and drag copies, and a
-right click or a held finger opens what can be done. V377, the clean screen, is next.
+right click or a held finger opens what can be done.
+
+2026-12-26: V377 complete, the clean screen (`docs/work-orders/v377/`). One bar on top, at most nine tools for the step in use, Properties on selection, one thin line below. The
+ribbon opens from All tools, and Pin brings back the screen of before. Nothing was removed: a unit test holds the 1,490 commands of the build before.
 
 2026-12-14: V349g, Home reworked for managing the work. The owner: "make it more intuitive and easy to manage stuff ...
 make sure you think it hard". Every part of V349a stays, reordered (`ui/home.js`): one action bar (Continue the open
