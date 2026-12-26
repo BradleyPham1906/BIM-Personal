@@ -41,15 +41,17 @@ function bimPtSetHandles(v){
   A3D.gizHidden=false;A3D.gizHover=null;A3D.gizHoverName=null;A3D.gizHoverHint=null;
   if(A3D.gizSet!=='full'){A3D.gizPivot=null;A3D.gizAlign='world';}   /* a pivot or a frame nobody can see would turn it about the wrong point */
   bimSyncStatusHint();paint();
-  a3dToast(A3D.gizSet==='full'?'All handles: arrows move, rings turn and tilt, boxes stretch':'Simple handles: drag to slide it, the knob turns it, Alt and drag lifts it');
+  a3dToast(A3D.gizSet==='full'?'All handles: arrows move, rings turn and tilt, boxes stretch':'Simple handles: drag to slide it, the arrow over its roof sets its height, the knob turns it, Alt and drag lifts it');
 }
-/* the knob for the gizmo g of this paint: g.knob, null when it cannot turn in this view */
-function bimPtKnob(g,V,W,H){
+/* what the handles of this paint keep clear of, P, and the part of the drawing nothing covers, B */
+function bimPtRoom(g,V,W,H){
   var P=[],q=bimSafeViewRect(),B={x0:0,y0:0,x1:W,y1:H};
   if(q&&q.w>120&&q.h>120)B={x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h};
   g.ids.forEach(function(id){var o=objById(id);if(o)P=P.concat(bimObjScreenPoints(o,V,W,H));});
-  return g.ring?bimShKnob(P,B):null;
+  return {P:P,B:B};
 }
+/* the knob for the gizmo g of this paint: g.knob, null when it cannot turn in this view */
+function bimPtKnob(g,R){return g.ring?bimShKnob(R.P,R.B):null;}
 function bimPtDrawKnob(ctx,g,hot){
   var k=g.knob,turning=!!(drag&&drag.rot),x,y,ax,ay,r=BIM_SH.r;
   if(turning){x=drag.x;y=drag.y;ax=g.ox;ay=g.oy;}
@@ -223,11 +225,11 @@ function bimPtDraw(ctx,V,W,H){
 window.__acad3dV376='simplehandles,knob,light,sidelengths,onenumber,ctrldragcopies,objectmenu,hideandshow';
 window.__a3dPointer=function(){
   paint();
-  return {set:bimPtSimple()?'simple':'full',knob:A3D.gizmo&&A3D.gizmo.knob?[A3D.gizmo.knob.x,A3D.gizmo.knob.y]:null,lit:A3D_PT.lit,labels:(A3D_PT.labels||[]).map(function(q){return {t:q.t,x:q.x,y:q.y,w:q.w,h:q.h,area:q.area};}),
+  return {set:bimPtSimple()?'simple':'full',knob:A3D.gizmo&&A3D.gizmo.knob?[A3D.gizmo.knob.x,A3D.gizmo.knob.y]:null,roof:A3D.gizmo&&A3D.gizmo.roof?JSON.parse(JSON.stringify(A3D.gizmo.roof)):null,lit:A3D_PT.lit,labels:(A3D_PT.labels||[]).map(function(q){return {t:q.t,x:q.x,y:q.y,w:q.w,h:q.h,area:q.area};}),
     lengths:bimPtLengths(),hidden:A3D_HID.n};
 };
 window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'simple':'full';};
 export {
   A3D_PT, bimPtDraw, bimPtDrawKnob, bimPtHover, bimPtKnob, bimPtLeave, bimPtLengthsToggle, bimPtMeasure,
-  bimPtSay, bimPtSetHandles, bimPtSetLit, bimPtSimple
+  bimPtRoom, bimPtSay, bimPtSetHandles, bimPtSetLit, bimPtSimple
 };

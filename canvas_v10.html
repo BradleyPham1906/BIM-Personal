@@ -65001,6 +65001,50 @@ function bimShKnob(P,B){
   return null;
 }
 function bimShHit(k,x,y){return !!k&&Math.sqrt((x-k.x)*(x-k.x)+(y-k.y)*(y-k.y))<=BIM_SH.pick;}
+/* __acad3dV381: the height handle. P the building's corners on screen, c the middle of its roof, u the way up there, B where a handle
+   can be pressed, k the turn knob: straight up from the roof until it is clear of the building; no room there, beside it. {x, y, ax, ay,
+   stem}, stem true when it stands on the roof; null where it cannot stand clear of the building. */
+function bimShHull(P){
+  var Q=P.slice().sort(function(a,b){return a[0]-b[0]||a[1]-b[1];});
+  function half(L){
+    var h=[];
+    L.forEach(function(p){
+      while(h.length>1&&(h[h.length-1][0]-h[h.length-2][0])*(p[1]-h[h.length-2][1])-(h[h.length-1][1]-h[h.length-2][1])*(p[0]-h[h.length-2][0])<=0)h.pop();
+      h.push(p);
+    });
+    h.pop();
+    return h;
+  }
+  return half(Q).concat(half(Q.slice().reverse()));
+}
+/* how far (x, y) is outside the hull; 0 or less on it */
+function bimShOff(h,x,y){
+  var most=-Infinity,least=Infinity;
+  h.forEach(function(a,i){
+    var b=h[(i+1)%h.length],ux=b[0]-a[0],uy=b[1]-a[1],l=Math.sqrt(ux*ux+uy*uy)||1,t=Math.max(0,Math.min(1,((x-a[0])*ux+(y-a[1])*uy)/(l*l))),dx=x-a[0]-ux*t,dy=y-a[1]-uy*t;
+    most=Math.max(most,((x-a[0])*uy-(y-a[1])*ux)/l);
+    least=Math.min(least,Math.sqrt(dx*dx+dy*dy));
+  });
+  return most>0?least:-least;
+}
+function bimShTop(P,c,u,B,k){
+  var h,x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,t,x,y,r=BIM_SH.r+2;
+  if(!P||!P.length||P.some(function(p){return !isFinite(p[0])||!isFinite(p[1])||p[2]<=0.05;}))return null;
+  P.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  if(Math.max(x1-x0,y1-y0)<BIM_SH.least)return null;
+  h=bimShHull(P);
+  if(h.length<3)return null;
+  function fits(){return x-r>=B.x0&&x+r<=B.x1&&y-r>=B.y0&&y+r<=B.y1&&!(k&&Math.sqrt((x-k.x)*(x-k.x)+(y-k.y)*(y-k.y))<2*BIM_SH.pick+4);}
+  for(t=BIM_SH.gap;t<4000;t+=4){
+    x=c[0]+u[0]*t;y=c[1]+u[1]*t;
+    if(bimShOff(h,x,y)>=BIM_SH.gap-6)break;
+  }
+  if(fits())return {x:x,y:y,ax:c[0],ay:c[1],stem:true};
+  y=c[1];
+  x=x1+BIM_SH.gap;if(fits())return {x:x,y:y,ax:x1,ay:y,stem:false};
+  x=x0-BIM_SH.gap;if(fits())return {x:x,y:y,ax:x0,ay:y,stem:false};
+  return null;
+}
 /* the angle the knob turns by: to the step, or as it is with Shift */
 function bimShAngle(rad,free){
   var s=BIM_SH.step*Math.PI/180;
@@ -65079,15 +65123,17 @@ function bimPtSetHandles(v){
   A3D.gizHidden=false;A3D.gizHover=null;A3D.gizHoverName=null;A3D.gizHoverHint=null;
   if(A3D.gizSet!=='full'){A3D.gizPivot=null;A3D.gizAlign='world';}   /* a pivot or a frame nobody can see would turn it about the wrong point */
   bimSyncStatusHint();paint();
-  a3dToast(A3D.gizSet==='full'?'All handles: arrows move, rings turn and tilt, boxes stretch':'Simple handles: drag to slide it, the knob turns it, Alt and drag lifts it');
+  a3dToast(A3D.gizSet==='full'?'All handles: arrows move, rings turn and tilt, boxes stretch':'Simple handles: drag to slide it, the arrow over its roof sets its height, the knob turns it, Alt and drag lifts it');
 }
-/* the knob for the gizmo g of this paint: g.knob, null when it cannot turn in this view */
-function bimPtKnob(g,V,W,H){
+/* what the handles of this paint keep clear of, P, and the part of the drawing nothing covers, B */
+function bimPtRoom(g,V,W,H){
   var P=[],q=bimSafeViewRect(),B={x0:0,y0:0,x1:W,y1:H};
   if(q&&q.w>120&&q.h>120)B={x0:q.x,y0:q.y,x1:q.x+q.w,y1:q.y+q.h};
   g.ids.forEach(function(id){var o=objById(id);if(o)P=P.concat(bimObjScreenPoints(o,V,W,H));});
-  return g.ring?bimShKnob(P,B):null;
+  return {P:P,B:B};
 }
+/* the knob for the gizmo g of this paint: g.knob, null when it cannot turn in this view */
+function bimPtKnob(g,R){return g.ring?bimShKnob(R.P,R.B):null;}
 function bimPtDrawKnob(ctx,g,hot){
   var k=g.knob,turning=!!(drag&&drag.rot),x,y,ax,ay,r=BIM_SH.r;
   if(turning){x=drag.x;y=drag.y;ax=g.ox;ay=g.oy;}
@@ -65261,7 +65307,7 @@ function bimPtDraw(ctx,V,W,H){
 window.__acad3dV376='simplehandles,knob,light,sidelengths,onenumber,ctrldragcopies,objectmenu,hideandshow';
 window.__a3dPointer=function(){
   paint();
-  return {set:bimPtSimple()?'simple':'full',knob:A3D.gizmo&&A3D.gizmo.knob?[A3D.gizmo.knob.x,A3D.gizmo.knob.y]:null,lit:A3D_PT.lit,labels:(A3D_PT.labels||[]).map(function(q){return {t:q.t,x:q.x,y:q.y,w:q.w,h:q.h,area:q.area};}),
+  return {set:bimPtSimple()?'simple':'full',knob:A3D.gizmo&&A3D.gizmo.knob?[A3D.gizmo.knob.x,A3D.gizmo.knob.y]:null,roof:A3D.gizmo&&A3D.gizmo.roof?JSON.parse(JSON.stringify(A3D.gizmo.roof)):null,lit:A3D_PT.lit,labels:(A3D_PT.labels||[]).map(function(q){return {t:q.t,x:q.x,y:q.y,w:q.w,h:q.h,area:q.area};}),
     lengths:bimPtLengths(),hidden:A3D_HID.n};
 };
 window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'simple':'full';};
@@ -67491,7 +67537,7 @@ function bimHtSetup(F,ids,mass){
   return {F:F,T:T};
 }
 /* a push: cur the face held {o, f, region}. Null for one that is not level. A sketch makes a roof when it is pulled up, and a base when it is pulled down */
-function bimHtPush(cur){
+function bimHtPush(cur,more){   /* __acad3dV381: more, the ids of what moves with it */
   var o=cur.o,f=cur.f,n=f.N[1],y=cur.region.C[1],R,F,b;
   if(!(Math.abs(n)>0.999))return null;
   R=cur.region.polys.map(function(P){return P.map(function(p){return [p[0],p[2]];});});
@@ -67499,7 +67545,7 @@ function bimHtPush(cur){
   else F=[{y:y,up:n>0,R:R,mass:bimHtMass(o)}];
   F.forEach(function(e){e.E=cur.region.edges.map(function(s){return [[s[0][0],s[0][2]],[s[1][0],s[1][2]]];});});
   b=f.kind!=='sketch'&&bimMnIs(o)?objBBox(o):null;
-  return bimHtSetup(F,[o.id],b?{o:o,y0:b.mn[1],y1:b.mx[1]}:null);
+  return bimHtSetup(F,[o.id].concat(more||[]),b?{o:o,y0:b.mn[1],y1:b.mx[1]}:null);
 }
 /* a lift of ids: the lowest base of what moves, and its highest top */
 function bimHtLift(ids){
@@ -67592,6 +67638,96 @@ function bimHtDraw(ctx,V,W,H,S,at,to){
   ctx.restore();
 }
 window.__acad3dV380='heights,reach,several,spaceevenly';
+/* roof-handle.js -- V381 (docs/work-orders/v381/SPEC.md): the height handle, an arrow that stands over the chosen building's roof. Dragged, the roof
+   is pushed as a held face is (V123, V380), with no face to take first, and what stands on the building goes with it; clicked, its height is typed. */
+var A3D_RH={sig:'',top:null};
+/* the roof of o: {pk what bimFaceTake takes, C its middle, y0 the base}. Null for what has no one level top that can be pushed */
+function bimRhTop(o){
+  var kind=bimFaceObjKind(o),m,q,s=0,sig,y1=-Infinity,y0=Infinity,L,pk,f,rg,had={};
+  if(!kind||kind==='sketch'||kind==='bim'||o.context||o.envelope||bimIsLocked(o)||(kind==='solid'&&!bimMnIs(o)))return null;
+  m=meshOf(o);
+  if(!m||!m.f||!m.f.length||m.f.length>BIM_DG.faces)return null;
+  q=bimObjOffset(o);
+  m.v.forEach(function(p,i){s+=(p[0]*7+p[1]*13+p[2]*29)*(i%97+1);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  sig=[o.id,m.v.length,m.f.length,s,q].join('|');
+  if(sig===A3D_RH.sig)return A3D_RH.top;
+  A3D_RH.sig=sig;A3D_RH.top=null;
+  L=m.f.map(function(r,i){return i;}).filter(function(i){return m.f[i]&&m.f[i].length>2&&m.f[i].every(function(k){return y1-m.v[k][1]<0.001;})&&bimNormalOk(faceNormal(bimFaceWorldPts(o,m,i)));});
+  if(!L.length)return null;
+  pk={o:o,fi:L[0],key:bimFaceKeyOf(o,m,L[0]),P:bimFaceCentroid(bimFaceWorldPts(o,m,L[0])),N:[0,1,0],outward:true};
+  f=bimFaceDescribe(o,pk.key,pk);
+  rg=f&&f.ok?bimFaceRegion(o,f):null;
+  if(!rg)return null;
+  /* two towers as high as each other in one shape: which one is not for a handle to say */
+  if(kind==='solid'){
+    (f.fis||[]).forEach(function(i){had[i]=1;});
+    if(L.some(function(i){return !had[i];}))return null;
+  }
+  A3D_RH.top={pk:pk,C:rg.C.slice(),y0:y0+q[1],y1:y1+q[1]};
+  return A3D_RH.top;
+}
+/* where it stands in this paint; R what it keeps clear of and the room there is (bimPtRoom) */
+function bimRhPlace(g,R,V,W,H){
+  var o=g.ids.length===1?objById(g.ids[0]):null,T,ar,k,l;
+  try{T=o?bimRhTop(o):null;}catch(e){console.warn('[BIM] The roof of '+o.name+' could not be read',e);}
+  ar=T&&bimFaceArrow({N:[0,1,0]},{C:T.C},V,W,H);   /* none in a plan: up points at the viewer */
+  if(!ar)return null;
+  l=Math.sqrt((ar.x1-ar.x0)*(ar.x1-ar.x0)+(ar.y1-ar.y0)*(ar.y1-ar.y0))||1;
+  k=bimShTop(R.P,[ar.x0,ar.y0],[(ar.x1-ar.x0)/l,(ar.y1-ar.y0)/l],R.B,g.knob);
+  if(k){k.id=o.id;k.cx=ar.x0;k.cy=ar.y0;}
+  return k;
+}
+/* the handle k once the middle of the roof is at c on screen */
+function bimRhMoved(k,c){var x=c[0]-k.cx,y=c[1]-k.cy;return {x:k.x+x,y:k.y+y,ax:k.ax+x,ay:k.ay+y,stem:k.stem};}
+function bimRhDraw(ctx,k,hot){
+  var ink=hot?'#ffd479':'#4ea1ff',x=k.x,y=k.y;
+  ctx.save();ctx.setLineDash([]);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(k.ax,k.ay);ctx.lineTo(x,y);
+  ctx.strokeStyle='rgba(13,17,23,0.7)';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=1.6;ctx.stroke();
+  if(k.stem){ctx.fillStyle=ink;ctx.beginPath();ctx.arc(k.ax,k.ay,3,0,Math.PI*2);ctx.fill();}
+  ctx.fillStyle=hot?'#ffd479':'#ffffff';ctx.strokeStyle='#0d1117';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.arc(x,y,BIM_SH.r,0,Math.PI*2);ctx.fill();ctx.stroke();
+  /* up and down */
+  ctx.fillStyle='#0d1117';
+  [-1,1].forEach(function(s){ctx.beginPath();ctx.moveTo(x,y+s*6.4);ctx.lineTo(x-3.8,y+s*1.6);ctx.lineTo(x+3.8,y+s*1.6);ctx.closePath();ctx.fill();});
+  ctx.restore();
+}
+/* the press arms a push of the roof; the first movement takes it (bimPushBegin) */
+function bimRhPress(k,xy,ev){var d=bimPushPress(xy,ev,false);d.roof=k;return d;}
+function bimRhTake(d){
+  var o=objById(d.roof.id),T=o&&bimRhTop(o),up;
+  if(!T||!bimFaceTake(T.pk))return false;
+  up=bimMnIs(o)?bimMnStack(o,false):[];
+  d.upIds=up.length?up.map(function(x){return x.id;}):null;
+  d.upSnaps=up.length?up.map(function(x){return JSON.parse(JSON.stringify(x));}):null;
+  return true;
+}
+/* its storeys, for the read-out; nothing for what has none */
+function bimRhStoreys(o){
+  var M=bimPtMeasure(o);
+  return M&&M.n>0?'   '+M.n+(M.n===1?' storey':' storeys'):'';
+}
+/* a click: its height, typed */
+function bimRhClick(rec){
+  if(A3D_CLICKBOX_T)clearTimeout(A3D_CLICKBOX_T);
+  setA3D_CLICKBOX_T(setTimeout(function(){
+    var o=objById(rec.roof.id),T;
+    setA3D_CLICKBOX_T(null);
+    if(drag||!o||A3D.sel!==o.id)return;
+    T=bimRhTop(o);
+    if(!T)return;
+    bimValueBox({x:rec.cx,y:rec.cy,label:'Height',unit:bimUnitLabel(),len:true,value:bimDispLen(T.y1-T.y0),
+      hint:'How high it is; Enter to apply, Esc to cancel',
+      submit:function(text){
+        var p=bimGizmoParseValue('len',text),t=objById(o.id)&&bimRhTop(objById(o.id));
+        if(p.error)return p.error;
+        if(!t||A3D.sel!==o.id)return 'The building has changed - choose it again';
+        if(!(p.v[0]>0))return 'Height has to be more than nought';
+        return bimPushValue(p.v[0]-(t.y1-t.y0),rec.roof);
+      }});
+  },A3D_GIZ.clickWait));
+}
+window.__acad3dV381='heighthandle';
   function bimGizmoVisible(){
     /* __acad3dV110: and not while the user has hidden it from the gizmo menu */
     return !!(A3D.on!==false)&&!A3D.sk&&!A3D.conPick&&!A3D.sheetCapture&&!A3D.gizHidden&&
@@ -67609,7 +67745,8 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
     if(now.length!==was.length)return null;
     var gi;
     for(gi=0;gi<now.length;gi++)if(was.indexOf(now[gi])<0)return null;
-    if(bimPtSimple())return bimShHit(g.knob,x,y)?{kind:'ring',rot:true,knob:true,giz:g}:null;   /* __acad3dV376: the simple set's one handle */
+    if(bimPtSimple())return bimShHit(g.knob,x,y)?{kind:'ring',rot:true,knob:true,giz:g}:   /* __acad3dV376: the simple set's knob */
+      bimShHit(g.roof,x,y)?{kind:'height',roof:g.roof,giz:g}:null;   /* __acad3dV381: and its height handle */
     /* __acad3dV110/V111: the order of precedence where handles meet. The centre square sits on the
        origin every arrow starts from; the arrows are what the user reaches for most; the plane
        squares sit between them and the scale boxes sit on the rings. Then the NEAR half of every
@@ -67677,6 +67814,7 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
   function bimGizmoHandleName(h){
     if(!h)return '';
     if(h.knob)return 'the turn knob';   /* __acad3dV376 */
+    if(h.kind==='height')return 'the height handle';   /* __acad3dV381 */
     if(h.rot)return 'the rotate ring';
     if(h.kind==='centre')return 'the free-move square';
     if(h.kind==='plane')return 'the '+h.plane.lab+' move square';
@@ -67727,7 +67865,9 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
     if(!g)return;
     A3D.gizmo=g;
     var few=bimPtSimple();
-    g.knob=few?bimPtKnob(g,V,W,H):null;   /* __acad3dV376 */
+    var room=few?bimPtRoom(g,V,W,H):null;
+    g.knob=few?bimPtKnob(g,room):null;   /* __acad3dV376 */
+    g.roof=few?bimRhPlace(g,room,V,W,H):null;   /* __acad3dV381 */
     var dk=(drag&&drag.giz)?drag.gk:null;
     var rotting=!!(drag&&drag.rot);
     var hov=(!drag)?A3D.gizHover:null;      /* __acad3dV111: highlight what the cursor is over */
@@ -67842,7 +67982,8 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
        __acad3dV111: with nothing being dragged the same box names the handle under the cursor,
        which is how a handle nobody has met before gets introduced. */
     var txt=(drag&&(drag.giz||drag.rot))?bimGizmoReadout(drag):(hov?A3D.gizHoverName:null);
-    var at=few?(drag?[drag.x,drag.y]:g.knob&&[g.knob.x,g.knob.y]):null;
+    var hk=hov==='height'?g.roof:g.knob,at=few?(drag?[drag.x,drag.y]:hk&&[hk.x,hk.y]):null;
+    if(g.roof&&!(drag&&drag.moved))bimRhDraw(ctx,g.roof,hov==='height'||!!(drag&&drag.roof));   /* __acad3dV381 */
     if(drag&&drag.lines)bimLuDraw(ctx,V,W,H,txt?bimGizHudBox(ctx,g,txt,at):null,drag.lines);   /* __acad3dV379: the lines and the equal gaps it is held by */
     if(drag&&drag.ht)bimHtDraw(ctx,V,W,H,drag.ht);   /* __acad3dV380: and what it is level with */
     if(txt)bimGizDrawHud(ctx,g,txt,!drag,at);
@@ -68425,6 +68566,7 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
      Shift and Alt in bimGizmoBegin, ORTHO's steps on a ring. The V123 suite drives each claim. */
   function bimGizmoHandleHint(h){
     if(!h)return '';
+    if(h.kind==='height')return 'The height handle: drag to make it taller or lower, click to type its height; Shift moves freely';   /* __acad3dV381 */
     var k=h.kind,kind=bimGizmoValueKind(h),what,mods;
     var ask=kind==='deg'?'an angle':(kind==='factor'?'a factor':(bimGizmoValueCount(kind)>1?'the distances':'a distance'));
     if(h.knob){what='drag to turn by 5 degrees';mods='Shift turns freely';}   /* __acad3dV376 */
@@ -69263,8 +69405,14 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
   /* TAKING A FACE. The object is selected, the face remembered by its key, its outward normal and a
      point on it; the gizmo steps aside (bimGizmoVisible) and the grips with it. */
   function bimFaceEnter(pk){
-    var o=pk.o,f=bimFaceDescribe(o,pk.key,pk);
+    var f=bimFaceTake(pk);
     if(!f){a3dToast('That face could not be read');return null;}
+    refreshTree();paint();
+    return f;
+  }
+  function bimFaceTake(pk){   /* __acad3dV381: with nothing drawn again, for the height handle: the building is chosen already */
+    var o=pk.o,f=bimFaceDescribe(o,pk.key,pk);
+    if(!f)return null;
     A3D.sel=o.id;A3D.selSet=[o.id];A3D.sel2=null;A3D.selGrid=null;
     A3D.face={id:o.id,key:pk.key,N:f.N.slice(),outward:true,
               seed:(f.seed||pk.P||null),dir:f.dir||null,hy:(f.hy!==undefined?f.hy:null),fi:pk.fi};
@@ -69272,7 +69420,6 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
     A3D.facePick=false;
     bimCloseGizmoMenu();
     A3D.gizHover=null;A3D.gizHoverName=null;A3D.gizHoverHint=null;
-    refreshTree();paint();
     return f;
   }
   function bimFaceExit(){
@@ -69473,8 +69620,9 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
     ctx.stroke();
     var held=drag&&drag.pp?bimPushHeld(drag):null;   /* __acad3dV380: what it is level with */
     if(held)bimHtDraw(ctx,V,W,H,held.S,drag.snapAt,drag.snapAt&&bimHtNearest(rg.edges,[0,0,0],drag.snapAt));
-    var ar=ok?bimFaceArrow(f,rg,V,W,H):null,c=toScreen(rg.C,V,W,H);
-    if(ar){
+    var ar=ok?bimFaceArrow(f,rg,V,W,H):null,c=toScreen(rg.C,V,W,H),rh=ar&&drag&&drag.pp&&drag.roof?bimRhMoved(drag.roof,c):null;
+    if(rh){bimRhDraw(ctx,rh,true);ar={x0:ar.x0,y0:ar.y0,x1:rh.x,y1:rh.y,sx:ar.sx,sy:ar.sy,len2:ar.len2};}   /* __acad3dV381: the handle stays under the pointer */
+    else if(ar){
       var ux=ar.x1-ar.x0,uy=ar.y1-ar.y0,L=Math.sqrt(ux*ux+uy*uy)||1,hd=A3D_GIZ.head,w=5.6;
       ux/=L;uy/=L;
       ctx.strokeStyle='rgba(13,17,23,0.85)';ctx.lineWidth=5.2;
@@ -69495,6 +69643,7 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
     ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';
     var tw=ctx.measureText(txt).width,bx=(ar?ar.x1:c[0])+14,by=(ar?ar.y1:c[1])-26;
     bx=Math.max(4,Math.min(bx,W-tw-24));by=Math.max(4,Math.min(by,H-28));
+    if(rh&&(W<600||ar.x1+tw+34>W-bimCsInset())){bx=Math.max(4,Math.min(c[0]-tw/2-8,W-tw-20));by=c[1]+16;}   /* __acad3dV381: no room beside it, on a phone: under the middle of the roof */
     ctx.fillStyle='rgba(13,17,23,0.88)';ctx.strokeStyle=ok?gold:grey;ctx.lineWidth=1;
     ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(bx,by,tw+16,20,4);else ctx.rect(bx,by,tw+16,20);
@@ -69560,6 +69709,7 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
   /* Begins a push of the held face. needArrow: a drag reads the cursor along the arrow, so a face
      whose arrow points at the camera cannot be dragged -- a typed value needs no arrow. */
   function bimPushBegin(d,needArrow){
+    if(d.roof&&!bimRhTake(d))return false;   /* __acad3dV381: the height handle takes the roof by itself */
     var cur=bimFaceCurrent();
     if(!cur)return false;
     var f=cur.f,o=cur.o;
@@ -69574,7 +69724,7 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
     d.snap0=JSON.parse(JSON.stringify(o));
     d.seed0=A3D.face&&A3D.face.seed?A3D.face.seed.slice():d.C0.slice();
     d.dist=0;d.lastOk=0;d.limit=null;d.snapAt=null;d.snapLevel=null;d.ht=null;
-    d.snaps=needArrow?bimPushSnapSetup(cur,V,W,H):null;
+    d.snaps=needArrow?bimPushSnapSetup(cur,V,W,H,d.upIds):null;
     d.range=bimPushRange(d,o);
     /* __acad3dV380: how high the face stands over the solid's base (a base, how far under its top), for the read-out */
     d.high=f.kind==='solid'&&Math.abs(f.N[1])>0.999?Math.abs(d.C0[1]-objBBox(o)[f.N[1]>0?'mn':'mx'][1]):null;
@@ -69590,7 +69740,7 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
   }
   /* What a push can land on: the points of everything else, as they are on screen when the drag
      begins (the view does not move during a drag), and for a level face the heights near it (V380). */
-  function bimPushSnapSetup(cur,V,W,H){
+  function bimPushSnapSetup(cur,V,W,H,more){   /* __acad3dV381: more, what moves with it */
     var out={pts:[],ht:null},o=cur.o,i,j,MAX=4000;
     if(!A3D_SNAP.point)return out;
     function put(P,map){
@@ -69599,12 +69749,12 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
     }
     for(i=0;i<A3D.objs.length&&out.pts.length<MAX;i++){
       var ob=A3D.objs[i];
-      if(ob.id===o.id||!bimLayerShown(ob)||!bimObjectVisibleOnLevel(ob))continue;
+      if(ob.id===o.id||(more&&more.indexOf(ob.id)>=0)||!bimLayerShown(ob)||!bimObjectVisibleOnLevel(ob))continue;
       var m=meshOf(ob),q=bimObjOffset(ob);
       if(m&&m.v)for(j=0;j<m.v.length&&out.pts.length<MAX;j++)put([m.v[j][0]+q[0],m.v[j][1]+q[1],m.v[j][2]+q[2]],!!ob.context);
       else if(ob.t==='sketch'&&ob.pts)for(j=0;j<ob.pts.length&&out.pts.length<MAX;j++)put(bimWorldPt(ob,ob.pts[j],ob.y),!!ob.context);
     }
-    try{out.ht=bimHtPush(cur);}catch(e){console.warn('[BIM] The heights near '+o.name+' could not be read',e);}
+    try{out.ht=bimHtPush(cur,more);}catch(e){console.warn('[BIM] The heights near '+o.name+' could not be read',e);}
     return out;
   }
   /* A point the pointer REACHES for, off to the side of the arrow, puts the face's plane through it -- SketchUp's
@@ -69721,6 +69871,14 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
       A3D.face.seed=[d.seed0[0]+d.N[0]*d.dist,d.seed0[1]+d.N[1]*d.dist,d.seed0[2]+d.N[2]*d.dist];
   }
   function bimPushApplyDist(d,dist){
+    var r;
+    if(!d.upIds)return bimPushFaceDist(d,dist);
+    bimGizmoRestoreObjs(d.upIds,d.upSnaps);   /* __acad3dV381: what stands on the building goes with its roof */
+    r=bimPushFaceDist(d,dist);
+    if(r.ok)d.upIds.forEach(function(id){var x=objById(id);if(x)x.pos=[x.pos[0],x.pos[1]+dist,x.pos[2]];});
+    return r;
+  }
+  function bimPushFaceDist(d,dist){
     var f=d.f;
     if(f.kind==='sketch')return bimPushSketchTo(d,dist);
     bimGizmoRestoreObjs([d.id],[d.snap0]);
@@ -69855,6 +70013,7 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
       if(o&&f.kind!=='wallTop'&&f.kind!=='wallEnd'&&f.kind!=='colTop')bimPropagateFrom([o.id],'rebuild');
     }
     if(d.limit)a3dToast(d.limit);
+    if(d.roof)A3D.face=null;   /* __acad3dV381: the building is chosen again, whole */
     A3D.meshes={};   /* the drag's parameter frames are not worth keeping */
     bimFlushMaterialized();
     refreshTree();refreshProps();paint();saveSoon();
@@ -69863,6 +70022,12 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
      took is given back. */
   function bimPushCancel(d,quiet){
     if(!d||!d.f)return false;
+    bimPushBack(d);
+    if(!quiet)a3dToast('Cancelled');
+    refreshTree();refreshProps();paint();saveSoon();
+    return true;
+  }
+  function bimPushBack(d){
     if(d.f.kind==='sketch'){
       var i,pi=-1,si=-1;
       for(i=0;i<A3D.objs.length;i++){if(A3D.objs[i].id===d.padId)pi=i;if(A3D.objs[i].id===d.sketchId)si=i;}
@@ -69877,10 +70042,9 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
       bimGizmoRestoreObjs([d.id],[d.snap0]);
       if(A3D.face&&d.f.kind==='solid')A3D.face.seed=d.seed0.slice();
     }
+    if(d.upIds)bimGizmoRestoreObjs(d.upIds,d.upSnaps);
+    if(d.roof)A3D.face=null;
     if(d.undoAt&&UNDO_STACK.length===d.undoAt)UNDO_STACK.pop();
-    if(!quiet)a3dToast('Cancelled');
-    refreshTree();refreshProps();paint();saveSoon();
-    return true;
   }
   /* The read-out while a face is pushed: its size as it is now, how far it has gone, what it landed on. */
   function bimPushReadout(d){
@@ -69894,6 +70058,7 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
     else if(d.high>=0&&d.high!==null)size='HEIGHT '+bimFmtLen(d.high+d.dist)+'  ';   /* __acad3dV380 */
     var s=size+(d.dist>=0?'+':'')+bimFmtLen(d.dist),held=bimPushHeld(d);
     if(held)s+='   '+held.say;
+    if(d.roof&&o&&!(held&&/storey/.test(held.say)))s+=bimRhStoreys(o);
     if(d.limit)s+='   LIMIT';
     return s;
   }
@@ -69929,11 +70094,12 @@ window.__acad3dV380='heights,reach,several,spaceevenly';
       }});
     return true;
   }
-  function bimPushValue(dist){
+  function bimPushValue(dist,roof){   /* __acad3dV381: roof, the height handle's */
     var rec=bimPushPress([0,0],null);
     rec.moved=true;
+    if(roof)rec.roof=roof;
     setDrag(rec);
-    if(!bimPushBegin(rec,false)){setDrag(null);return 'This face cannot move now';}
+    if(!bimPushBegin(rec,false)){setDrag(null);if(roof)A3D.face=null;return 'This face cannot move now';}
     if(!bimPushTo(dist,true)){
       var why=rec.limit;
       bimPushCancel(rec,true);setDrag(null);
@@ -92868,7 +93034,11 @@ function bimRptPlan(families) {
          they always did: pan, and add to the selection. */
       var gctrl=(ev.ctrlKey||ev.metaKey);
       var gcopy=gz&&(gz.kind==='axis'||gz.kind==='plane'||gz.kind==='centre')&&!ev.altKey;
-      if(gz&&(!gctrl||gcopy)){
+      if(gz&&gz.kind==='height'&&!gctrl){   /* __acad3dV381 */
+        bimCloseGizmoMenu();
+        drag=bimRhPress(gz.roof,xy,ev);paint();ev.preventDefault();return;
+      }
+      if(gz&&gz.kind!=='height'&&(!gctrl||gcopy)){
         bimCloseGizmoMenu();
         setA3D_MATERIALIZED([]);
         var gd=bimGizmoBegin(gz,xy,ev);
@@ -92946,7 +93116,7 @@ function bimRptPlan(families) {
       if(!drag.moved){
         if(Math.abs(xy[0]-drag.x0)<=A3D_GIZ.click&&Math.abs(xy[1]-drag.y0)<=A3D_GIZ.click)return;
         drag.moved=true;
-        if(!bimPushBegin(drag,true)){drag=null;paint();return;}
+        if(!bimPushBegin(drag,true)){if(drag.roof)A3D.face=null;drag=null;paint();return;}
       }
       if(!ev.shiftKey)drag.let=true;   /* __acad3dV380: Shift held lets go, once the Shift that took the face (Ctrl+Shift) has been let up */
       drag.free=!!ev.shiftKey&&!drag.fine&&(!!drag.let||!drag.entry);
@@ -93079,6 +93249,7 @@ function bimRptPlan(families) {
     }
     if(ppRec){   /* __acad3dV123: a push ends; a click on a held face asks for its value */
       if(moved&&ppRec.f)bimPushEnd(ppRec);
+      else if(!moved&&ppRec.roof){paint();bimRhClick(ppRec);}   /* __acad3dV381 */
       else if(!moved&&!ppRec.entry)bimFaceClickValue(ppRec);
       else paint();
       return;

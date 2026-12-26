@@ -111,7 +111,7 @@ function bimHtSetup(F,ids,mass){
   return {F:F,T:T};
 }
 /* a push: cur the face held {o, f, region}. Null for one that is not level. A sketch makes a roof when it is pulled up, and a base when it is pulled down */
-function bimHtPush(cur){
+function bimHtPush(cur,more){   /* __acad3dV381: more, the ids of what moves with it */
   var o=cur.o,f=cur.f,n=f.N[1],y=cur.region.C[1],R,F,b;
   if(!(Math.abs(n)>0.999))return null;
   R=cur.region.polys.map(function(P){return P.map(function(p){return [p[0],p[2]];});});
@@ -119,7 +119,7 @@ function bimHtPush(cur){
   else F=[{y:y,up:n>0,R:R,mass:bimHtMass(o)}];
   F.forEach(function(e){e.E=cur.region.edges.map(function(s){return [[s[0][0],s[0][2]],[s[1][0],s[1][2]]];});});
   b=f.kind!=='sketch'&&bimMnIs(o)?objBBox(o):null;
-  return bimHtSetup(F,[o.id],b?{o:o,y0:b.mn[1],y1:b.mx[1]}:null);
+  return bimHtSetup(F,[o.id].concat(more||[]),b?{o:o,y0:b.mn[1],y1:b.mx[1]}:null);
 }
 /* a lift of ids: the lowest base of what moves, and its highest top */
 function bimHtLift(ids){

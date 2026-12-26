@@ -86,4 +86,4 @@ passed threw the face to its own height (measured below).
 
 ## Not in it
 
-A typed gap. A pushed side that lines up with a neighbour's side or the lot line. A height handle that stands on a building's roof all the time, as Giraffe has.
+A typed gap. A pushed side that lines up with a neighbour's side or the lot line. A height handle that stands on a building's roof all the time, as Giraffe has: built in V381.

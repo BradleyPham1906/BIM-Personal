@@ -31,7 +31,8 @@ const choose = async (p, t) => { await p.locator('#a3d-objmenu button', { hasTex
 
 /* A: every point of the building answers as the building, and no drag tilts it */
 for (const [name, view, out] of [['grid-3d', 'v:iso', 3], ['grid-plan', 'v:top', 3], ['grid-close', 'v:iso', 0]]) part(name, async (p, ok, shot) => {
-  const m = await mass(p, { view, out }), pts = m.on.filter((_, i) => i % Math.ceil(m.on.length / 45) === 0), hy = (v) => v.map((q) => +(q[1] - v[0][1]).toFixed(4)).join();
+  const m = await mass(p, { view, out }); await sel(p, [m.id]); await w(500);   /* Properties opens over the drawing's right side: a point under it is the panel's, not the building's */
+  const free = await p.evaluate((L) => L.map((q) => (document.elementFromPoint(q[0], q[1]) || {}).id === 'a3d-canvas'), m.on), on = m.on.filter((_, i) => free[i]), pts = on.filter((_, i) => i % Math.ceil(on.length / 45) === 0), hy = (v) => v.map((q) => +(q[1] - v[0][1]).toFixed(4)).join();
   let handle = 0, tilt = 0, still = 0; const stuck = [];
   for (const q of pts) {
     await sel(p, [m.id]); await p.mouse.move(q[0] - 2, q[1]); await p.mouse.move(q[0], q[1]);
