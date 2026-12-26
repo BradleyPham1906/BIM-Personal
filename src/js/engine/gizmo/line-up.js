@@ -239,6 +239,6 @@ function bimLuShow(C,W){
   return {say:say,G:G,B:B};
 }
 export {
-  BIM_LU, bimLuAdd, bimLuGaps, bimLuMain, bimLuMid, bimLuMoved, bimLuOver, bimLuPick, bimLuShape, bimLuShow,
-  bimLuSides, bimLuSpan
+  BIM_LU, bimLuAdd, bimLuDot, bimLuGaps, bimLuMain, bimLuMid, bimLuMoved, bimLuNext, bimLuOver, bimLuPar,
+  bimLuPick, bimLuShape, bimLuShow, bimLuSides, bimLuSpan
 };

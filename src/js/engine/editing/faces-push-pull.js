@@ -18,6 +18,7 @@ import {
   A3D_GIZ, bimFaceWorldPts, bimPointInFace, bimRayHitObject, bimScreenRay
 } from '../gizmo/transform-gizmo.js';
 import { A3D_MODKEY } from '../ui/shortcuts.js';
+import { bimLuDraw } from '../gizmo/line-up-run.js';
 import { bimHtDraw, bimHtNearest } from '../gizmo/heights-run.js';
 import { bimRhDraw, bimRhMoved } from '../gizmo/roof-handle.js';
 import {
@@ -714,6 +715,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var tw=ctx.measureText(txt).width,bx=(ar?ar.x1:c[0])+14,by=(ar?ar.y1:c[1])-26;
     bx=Math.max(4,Math.min(bx,W-tw-24));by=Math.max(4,Math.min(by,H-28));
     if(rh&&(W<600||ar.x1+tw+34>W-bimCsInset())){bx=Math.max(4,Math.min(c[0]-tw/2-8,W-tw-20));by=c[1]+16;}   /* __acad3dV381: no room beside it, on a phone: under the middle of the roof */
+    if(held&&held.D)bimLuDraw(ctx,V,W,H,[bx,by,tw+16,20],held.D);   /* __acad3dV382: the lines and the equal gaps that hold a side */
     ctx.fillStyle='rgba(13,17,23,0.88)';ctx.strokeStyle=ok?gold:grey;ctx.lineWidth=1;
     ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(bx,by,tw+16,20,4);else ctx.rect(bx,by,tw+16,20);

@@ -33,4 +33,4 @@ Sources: `docs/research/research-giraffe-snaptrude.md`, G35 and S26.
 
 ## Not in it
 
-A typed gap. A pushed side that lines up with a neighbour's side or the lot line. One handle for several buildings at once.
+A typed gap. A pushed side that lines up with a neighbour's side or the lot line: built in V382. One handle for several buildings at once.

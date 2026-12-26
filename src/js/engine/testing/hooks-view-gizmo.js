@@ -348,7 +348,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!drag||!drag.pp)return null;
     return {moved:!!drag.moved,dist:drag.dist===undefined?null:drag.dist,limit:drag.limit||null,
             snapAt:drag.snapAt?drag.snapAt.slice():null,snapLevel:drag.snapLevel||null,typing:bimGizmoTyping(),
-            ht:bimPushHeld(drag)&&drag.ht.S?JSON.parse(JSON.stringify(drag.ht.S)):null,free:!!drag.free,   /* __acad3dV380 */
+            ht:bimPushHeld(drag)&&drag.ht.S?JSON.parse(JSON.stringify(drag.ht.S)):null,lines:bimPushHeld(drag)&&drag.ht.D?JSON.parse(JSON.stringify(drag.ht.D)):null,free:!!drag.free,   /* __acad3dV380 */
             kind:drag.f?drag.f.kind:null,fine:!!drag.fine,readout:drag.f?bimPushReadout(drag):null};
   };
   window.__a3dPushValue=function(dist){return bimPushValue(dist);};

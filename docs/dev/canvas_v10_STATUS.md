@@ -17931,3 +17931,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimFaceTake` is `bimFaceEnter` with nothing drawn again; `bimPushBack` is `bimPushCancel` the same way, so both run in the unit tests, where `refreshTree` never ends.
 - V376's browser check pressed two points that Properties covers once a building is selected. It now leaves those out. The app was right.
 - Numbers and checks: `docs/work-orders/v381/TASKS.md`.
+
+## Phase 382 (V382) - Pushed walls that line up (2026-12-26)
+
+- `gizmo/push-lines.js`: `bimPlSide` makes the pushed side a shape of one line, so `bimLuSides`, `bimLuNext`, `bimLuShow` and `bimLuDraw` (V379) serve it as they are. `bimPlPick` chooses along
+  the one way it goes, with `heights.js`' distances. `drag.snaps.pl` is what was read, `drag.ht.D` what is drawn.
+- `bimPlSwept` is the ground a side covers as it goes out: what stops it going into another building.
+- Neighbours are read at the first move, not at the press, and kept for the drag: the view does not move in one.
+- Numbers and checks: `docs/work-orders/v382/TASKS.md`.

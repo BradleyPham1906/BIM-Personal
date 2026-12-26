@@ -252,6 +252,7 @@ estimates. What two or more videos show, or a video and the help pages of 4.8, i
 | The project's figures | Floor area, ratio, open space and homes change during the drag * | A ring shows the area reached against the target; it changed during a drag in two videos, and only after the action in one | Our numbers bar exists; a target beside it is a later step |
 | Snapping | Hold S to snap; Shift keeps the angle * | On by itself; the pointer says what it caught (Midpoint, On Face); hold Alt to stop it | Ours said only SNAP. **Corners and midpoints, named, are V378; sides in line and equal gaps V379; roofs and bases level V380** |
 | Changing a height | A handle on top of the selected building | Push/pull, on the face | Ours needed a double-click on the roof. **A handle over the roof, V381** |
+| Pushing a side | Handles on the sides | A pushed face lines up with the same object's faces | Ours caught corners only. **In line with neighbours, itself and the lot, and equal gaps, V382** |
 | Floors | Q and A add or take one *; pasting a copy stacks it on top * | Type a height or a count; dashed lines show every floor before Apply *; Ctrl and Up copies a floor above | Rank 9 should show the floors before they are made |
 | Which keys work now | A line at the bottom names them while a tool is in use * | A card appears on hovering over a tool | **Added to V377** |
 | Selecting | The left panel changes from Layers to Properties * | The right panel fills; with nothing selected it may stay open and say so | V377's panel on selection only agrees with Giraffe's |
