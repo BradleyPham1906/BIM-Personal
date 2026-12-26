@@ -87,3 +87,79 @@ test('V337: every vendored edition (BimCraft, CivilCraft, CadCraft, PartCraft, T
     assert.ok(e2e.length > 0, name + ': its browser check');
   }
 });
+
+test('BimCraft reads the new live ribbon between builds, before checks, and a failed read blocks the update', () => {
+  const [calls, failed] = py(`
+calls = []
+def record(c, **kwargs):
+    calls.append(c[-1])
+    if c[-1] == 'tools/bim_tools.mjs':
+        raise U.Failed('no tools')
+U.run = record
+notes = {'checks': [], 'failed': []}
+U.checks('bimcraft-edition', False, [], notes)
+print(json.dumps([calls, notes['failed']]))`);
+  const build = 'tools/build_app.py';
+  assert.ok(calls.indexOf(build) < calls.indexOf('tools/bim_tools.mjs'));
+  assert.ok(calls.indexOf('tools/bim_tools.mjs') < calls.lastIndexOf(build));
+  assert.ok(calls.lastIndexOf(build) < calls.indexOf('check'));
+  assert.deepEqual(failed, ['no tools']);
+});
+
+test('That Open checks actual Three imports and accepts a later compatible layout', () => {
+  const result = py(`
+import tempfile
+with tempfile.TemporaryDirectory() as tmp:
+    modules = pathlib.Path(tmp)
+    front = modules / '@thatopen/components-front/dist/index.js'
+    front.parent.mkdir(parents=True)
+    front.write_text('import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";')
+    errors = []
+    try:
+        U.check_three_imports(modules, '0.188.0')
+    except U.Failed as e:
+        errors.append(str(e))
+    f = modules / 'three/examples/jsm/postprocessing/GTAOPass.js'
+    f.parent.mkdir(parents=True)
+    f.touch()
+    U.check_three_imports(modules, '0.188.0')
+    print(json.dumps(errors))`);
+  assert.equal(result.length, 1);
+  assert.match(result[0], /GTAOPass\.js/);
+});
+
+test('daily report uses PR age despite retries and stays open for failed, skipped and unreachable updates', () => {
+  const [stale, unknown, clean, skipped, refused, blocked, young] = py(`
+import upstream_status as S
+now = S.dt.datetime(2026, 12, 26, tzinfo=S.dt.timezone.utc)
+pr = {'headRefName':'upstream/demo','number':42,'createdAt':'2026-12-12T00:00:00Z','updatedAt':'2026-12-26T00:00:00Z'}
+row = {'what':'Three','where':'package','state':'unreachable (TimeoutError)','latest':None,'have':'0.1'}
+def report(rows=[], prs=[], attempts={}):
+    return S.summarize(rows, prs, attempts, now, 'https://example.org/run')
+print(json.dumps([report([], [pr], {'demo':'failed: browser'}), report([row]),
+    report([], [{'headRefName':'feature/demo'}, dict(pr, isCrossRepository=True)], {'demo':'merged'}),
+    report([], [pr]), report([], [], {'demo':'merge refused'}), report([], [], {'demo':'licence review required'}),
+    report([], [dict(pr, createdAt='2026-12-25T00:00:00Z')])]))`);
+  assert.match(stale[0], /Needs attention.*#42.*14 days open.*failed: browser/);
+  assert.match(stale[0], /example.org\/run/);
+  assert.doesNotMatch(unknown[0], /Every pinned upstream is current/);
+  assert.match(skipped[0], /no result this run/);
+  assert.doesNotMatch(young[0], /Needs attention/);
+  for (const r of [stale, unknown, skipped, refused, blocked, young]) assert.equal(r[1], true);
+  assert.equal(clean[1], false);
+});
+
+test('upstream workflow guards concurrent edits and runs valid shell steps on Linux', () => {
+  const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/upstream.yml'), 'utf8');
+  assert.match(workflow, /--force-with-lease=/);
+  assert.match(workflow, /--match-head-commit/);
+  const scripts = [...workflow.matchAll(/^        run: \|\r?\n((?:^          .*\r?\n?)+)/gm)];
+  assert.ok(scripts.length >= 5);
+  if (process.platform !== 'win32') {
+    for (const [, script] of scripts) {
+      const input = script.replace(/\$\{\{ steps.list.outputs.ids \}\}/g, 'thatopen bimcraft-edition');
+      const result = spawnSync('bash', ['-n'], { input, encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr);
+    }
+  }
+});

@@ -21,10 +21,19 @@ automatic. Every day `.github/workflows/upstream.yml`:
 3. **Proves it.** The checks below, browser suites included, run in the same job.
 4. **Merges or stops.** The result is a pull request "Upstream: ..." whose body is the script's report. "ready" (every
    check passed, no licence changed) is merged at once and Pages is redeployed. "blocked" (a LICENSE changed, or a licence
-   the library rule does not allow appeared) or "failed" (a check failed) stays open: the owner decides on a licence; Claude fixes a failed adapter on
-   that branch (the failing lines are in the report). New BimCraft commands are listed, not blocking: the audit's
+   the library rule does not allow appeared) or "failed" (a check failed) stays open: the owner decides on a licence; fix a failing adapter on a separate branch from main.
+   A manual commit at the tip stops the bot from replacing that branch. A lease protects concurrent edits. New BimCraft commands are listed, not blocking: the audit's
    overlap gate (`docs/research/duplication-audit.md`) decides whether the app exposes them.
-5. **Reports.** The "Upstream updates" issue stays open while anything is behind, closed when all are current.
+5. **Reports.** The Actions summary and the "Upstream updates" issue link to the latest run, list PR ages and name failed checks.
+   An open PR gets a **Needs attention** flag after 48 hours, measured from creation even if the bot edits it daily.
+   A failed check, unreachable registry, refused merge, licence hold or unresolved update keeps the issue open and fails the job.
+   Each update has 15 minutes before the job continues to the next one. A later daily run retries from main.
+
+The Craft checks use full headless Chromium. The headless shell can crash when an edition asks whether on-device speech
+recognition is available. Keep the full browser installed. For BimCraft the updater builds once to load the new edition,
+runs `node tools/bim_tools.mjs`, then rebuilds before validation. A missing Wall command stops the update.
+For That Open, check the module paths in the report against the installed Three.js package. Keep the last working
+bundle until both the import check and the normal build and IFC tests pass.
 
 Run any of it by hand: `python3 tools/upstream_update.py --list`, `python3 tools/upstream_update.py thatopen`, or the
 workflow's "Run workflow" button. Pull requests made by the workflow do not start CI (GitHub's rule for its own token);
