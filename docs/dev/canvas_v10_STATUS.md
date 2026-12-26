@@ -17884,3 +17884,14 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A suite written for the full screen needs it set: `tests/e2e/full_screen/` does it for the Python suites (`run_all.py`) and, with `node --import`, for the `.mjs` checks.
 - The list of every tool (`#a3d-rupop`) overlapped itself on a phone before this phase; All tools opens it there, so it now has one column.
 - Numbers and what was not run: `docs/work-orders/v377/TASKS.md`.
+
+## Phase 378 (V378) - Corner and midpoint snapping (2026-12-26)
+
+- `gizmo/drag-snaps.js` holds V112's `bimGizmoOwnPoints`, `bimGizmoSnapSetup` and `bimGizmoSnapVec`, moved from `gizmo-handles.js`, and the new points of a solid: `bimDgPoints` slices
+  the mesh a centimetre inside its base and roof, joins the sides with V376's `bimSdSides`, and moves each corner to the mesh's own vertex. Before, a plain mass gave no points at all.
+- Targets are read from the nearest object out until `A3D_GIZ.snapTgt` (6,000). Reading all of them took 260 ms at 3,000 buildings.
+- One move can meet several points; `bimDgSay` picks the one shown. It never changes the move.
+- `drag.snapSay` is the name in the read-out, `drag.snapKind` the mark.
+- A browser suite's early script (`add_init_script`) must not touch `localStorage`: from `file://`, the page can then read an older copy of it after a reload, find no list of
+  projects and open an empty one. `tests/e2e/full_screen/` and the 12 suites that ask for the full handles patch `Storage.prototype.getItem` instead.
+- Numbers and checks: `docs/work-orders/v378/TASKS.md`.

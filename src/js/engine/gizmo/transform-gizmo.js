@@ -7,7 +7,8 @@ import { bimIsLocked } from '../bim/import-compliance.js';
 import { bimLayerSelectable } from '../layers/layer-rules.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimPointSegDist } from '../render/viewcube.js';
-import { bimGizmoSnapSetup, bimGizmoStartMoving, bimGizmoStarts } from './gizmo-handles.js';
+import { bimGizmoSnapSetup } from './drag-snaps.js';
+import { bimGizmoStartMoving, bimGizmoStarts } from './gizmo-handles.js';
 import { setA3D_MATERIALIZED } from '../editing/precision-editing.js';
 import { bimHasBulge } from '../drawing/arc-storage.js';
 import { bimIsHatch } from '../drawing/hatch.js';
@@ -48,7 +49,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   var A3D_GIZ={arm:74,head:13,pick:10,minArm:26,edgeOn:0.16,ring:96,ringSeg:72,ringPick:9,
                centre:7,plane0:0.30,plane1:0.54,planeFlat:0.25,planeClear:14,box:5.5,arcSeg:24,arcFlat:0.22,
                viewRing:1.18,uniform:0.55,farFade:0.26,     /* __acad3dV111 */
-               snapSrc:24,snapTgt:400,fine:0.25,            /* __acad3dV112 */
+               snapSrc:96,snapTgt:6000,fine:0.25,           /* __acad3dV112; more points since V378 */
                click:3,                                     /* __acad3dV123: a press that travels no further is a click, */
                clickWait:280};                              /* and its value box waits out a double-click */
   var A3D_GIZ_AXES=[

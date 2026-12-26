@@ -2,9 +2,7 @@ import { bimV3Cross, bimV3Dot, bimV3Norm } from '../math/math.js';
 import { A3D, el } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs } from '../core/mesh-primitives.js';
-import {
-  A3D_SNAP, bimObjOffset, bimSnapCandidates, bimSyncStatusHint, pushUndo
-} from '../drawing/plan-mode-sketch.js';
+import { A3D_SNAP, bimObjOffset, bimSyncStatusHint, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispLen, bimUnitLabel } from '../properties/palette.js';
 import { bimUnFeet, bimUnMark, bimUnPart, bimUnTail, bimUnTyped } from '../properties/units-project.js';
@@ -18,6 +16,7 @@ import {
   A3D_GIZ, bimGizArcPt, bimGizAxis, bimGizInQuad, bimGizmoAngleAt, bimGizmoFrame, bimGizmoGeom, bimGizmoIds,
   bimGizmoKind, bimRayPlane
 } from './transform-gizmo.js';
+import { bimDgCaught, bimGizmoSnapSetup, bimGizmoSnapVec } from './drag-snaps.js';
 import { bimPushCancel, bimPushEnd, bimPushTo } from '../editing/push-pull.js';
 import { bimDuplicateObject } from '../editing/selection-tools.js';
 import {
@@ -25,10 +24,11 @@ import {
   bimRotateObjectInPlace, setA3D_MATERIALIZED
 } from '../editing/precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
-import { BIM_OSNAP_NAMES } from '../drawing/object-snaps.js';
+import { BIM_OSNAP_NAMES, bimOsnapDrawMarker } from '../drawing/object-snaps.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimRelinkCopies, bimRelinkNote } from '../assets/blocks.js';
 import { drag, refreshTree, setDrag } from '../sheets/presentation-panel.js';
+import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   function bimGizmoVisible(){
@@ -135,7 +135,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(dr.rot)return 'ROTATE Z  '+deg(-dr.rotAngle);
     var typed=bimGizmoTyping();                                  /* __acad3dV112 */
     if(typed!==null)return bimGizmoTypeLabel(dr)+'  '+(/^len/.test(bimGizmoValueKind(dr))&&bimUnFeet()?bimUnTyped(typed+'_'):typed+'_'+bimGizmoUnitSuffix(bimGizmoValueKind(dr)));   /* __acad3dV123 */
-    if(dr.snapAt)return bimGizmoPlainReadout(dr)+'   '+(BIM_OSNAP_NAMES[dr.snapKind]||'Snap');      /* __acad3dV112; __acad3dV376: what was caught */
+    if(dr.snapAt)return bimGizmoPlainReadout(dr)+'   '+(dr.snapSay||BIM_OSNAP_NAMES[dr.snapKind]||'Snap');      /* __acad3dV112; __acad3dV376: what was caught */
     return bimGizmoPlainReadout(dr);
   }
   /* __acad3dV123: the words of the value being typed, from the one function that names what a handle
@@ -260,14 +260,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     /* __acad3dV112: where a snap has caught, marked on the point it caught */
     if(drag&&drag.snapAt){
       var sm=toScreen(drag.snapAt,V,W,H);
-      if(isFinite(sm[0])&&isFinite(sm[1])){
-        ctx.strokeStyle='#ffd479';ctx.lineWidth=1.6;
-        ctx.strokeRect(sm[0]-6,sm[1]-6,12,12);
-        ctx.beginPath();
-        ctx.moveTo(sm[0]-9,sm[1]);ctx.lineTo(sm[0]+9,sm[1]);
-        ctx.moveTo(sm[0],sm[1]-9);ctx.lineTo(sm[0],sm[1]+9);
-        ctx.stroke();
-      }
+      if(isFinite(sm[0])&&isFinite(sm[1]))bimOsnapDrawMarker(ctx,sm[0],sm[1],drag.snapKind||'end');   /* __acad3dV378: the drawing tools' own mark for its kind */
     }
     if(few)bimPtDrawKnob(ctx,g,hov==='rotate');
     else{
@@ -365,7 +358,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(g.rings[i].pts[j][0]>maxX)maxX=g.rings[i].pts[j][0];
     }
     var bx=isFinite(maxX)?(maxX-tw-16):(g.ox+14),by=isFinite(minY)?(minY-28):(g.oy-30);
-    if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-tw-20));by=Math.max(4,Math.min(at[1]-34,cvH()-24));}
+    if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-bimCsInset()-tw-20));   /* __acad3dV378: clear of Properties */
+      by=Math.max(4,Math.min(at[1]-34,cvH()-24));}
     ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(bx,by,tw+16,20,4);
     else ctx.rect(bx,by,tw+16,20);
@@ -395,81 +389,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(hit.kind==='uniform')return bimGizmoBeginUniform(hit,xy);   /* __acad3dV111 */
     if(hit.kind==='tilt')return bimGizmoBeginTilt(hit,xy);
     return null;
-  }
-  /* __acad3dV112: OBJECT SNAPPING FOR THE GIZMO.
-
-     Until now a gizmo drag could land on the grid and on nothing else, while every drawing tool in
-     the app snapped to real geometry. A drafting program's move lands one point of what is moving
-     onto one point of what is not: a wall end onto another wall's end, a column centre onto a grid
-     node. That is what this does, and it does it through the freedom the handle allows -- along
-     the axis for an arrow, within the plane for a square -- so a constrained drag stays
-     constrained.
-
-     Sources are the selection's own plan points; targets are everything else's, at the same
-     elevation, from the same function the sketch tools use. Both are gathered once, at the start
-     of the drag: they cannot change while it runs, and gathering them per frame was the only way
-     this could be slow. */
-  function bimGizmoOwnPoints(ids){
-    var out=[],i,j;
-    for(i=0;i<ids.length;i++){
-      var o=objById(ids[i]);
-      if(!o)continue;
-      var q=bimObjOffset(o),y=null,pts=null;
-      if(o.t==='sketch'&&o.pts){y=(o.y||0)+q[1];pts=o.pts;}
-      else if(o.bim&&o.bim.centerline){y=(o.bim.baseY||0)+q[1];pts=o.bim.centerline;}
-      else if(o.bim&&o.bim.profile){y=(o.bim.baseY||0)+q[1];pts=o.bim.profile;}
-      else if(o.bim&&o.bim.center){y=(o.bim.baseY||0)+q[1];pts=[o.bim.center];}
-      else if(o.t==='room'&&o.pts){y=(o.y||0)+q[1];pts=o.pts;}
-      if(!pts)continue;
-      for(j=0;j<pts.length&&out.length<A3D_GIZ.snapSrc;j++)
-        out.push([pts[j][0]+q[0],y,pts[j][1]+q[2]]);
-    }
-    return out;
-  }
-  function bimGizmoSnapSetup(ids){
-    var src=bimGizmoOwnPoints(ids);
-    if(!src.length)return null;
-    var elevs=[],i,j,tg=[];
-    for(i=0;i<src.length;i++){
-      for(j=0;j<elevs.length;j++)if(Math.abs(elevs[j]-src[i][1])<0.05)break;
-      if(j===elevs.length)elevs.push(src[i][1]);
-    }
-    for(i=0;i<elevs.length;i++){
-      var c=bimSnapCandidates(elevs[i],ids);
-      for(j=0;j<c.length&&tg.length<A3D_GIZ.snapTgt;j++)tg.push([c[j][0],elevs[i],c[j][1],c[j][2]]);
-    }
-    return tg.length?{src:src,tgt:tg}:null;
-  }
-  /* The offset the handle would take if it landed a source point on a target point, tested against
-     the offset the cursor is asking for. An arrow may only move along its axis, so the candidate
-     offset is the component of (target - source) along it and the rest is residual; a square may
-     move anywhere in its plane, so the residual is only what leaves the plane. A candidate counts
-     when the point it lands on is within the snap threshold of the target ON SCREEN -- pixels,
-     because that is what the user is aiming with -- and when the landing is near where the cursor
-     already is, so a snap pulls rather than teleports. */
-  function bimGizmoSnapVec(v,dirs){
-    var sn=drag.snaps;
-    if(!A3D_SNAP.point||!sn)return null;
-    var V=camVecs(A3D.cam),W=cvW(),H=cvH(),i,j,k;
-    var best=null,bestD=1e9,px=A3D_SNAP.pxThreshold;
-    for(i=0;i<sn.src.length;i++)for(j=0;j<sn.tgt.length;j++){
-      var s=sn.src[i],t=sn.tgt[j];
-      var want=[t[0]-s[0],t[1]-s[1],t[2]-s[2]],cand=[0,0,0];
-      for(k=0;k<dirs.length;k++){
-        var d=dirs[k],a=want[0]*d[0]+want[1]*d[1]+want[2]*d[2];
-        cand[0]+=d[0]*a;cand[1]+=d[1]*a;cand[2]+=d[2]*a;
-      }
-      var land=[s[0]+cand[0],s[1]+cand[1],s[2]+cand[2]];
-      var sl=toScreen(land,V,W,H),st=toScreen(t,V,W,H);
-      var res=Math.sqrt((sl[0]-st[0])*(sl[0]-st[0])+(sl[1]-st[1])*(sl[1]-st[1]));
-      if(!isFinite(res)||res>px)continue;                 // the handle cannot reach this target
-      var now=[s[0]+v[0],s[1]+v[1],s[2]+v[2]];
-      var sn2=toScreen(now,V,W,H);
-      var pull=Math.sqrt((sl[0]-sn2[0])*(sl[0]-sn2[0])+(sl[1]-sn2[1])*(sl[1]-sn2[1]));
-      if(pull>px)continue;                                // the cursor is not near it yet
-      if(pull+res<bestD){bestD=pull+res;best={v:cand,at:land,tgt:t,kind:t[3]||'end'};}
-    }
-    return best;
   }
   /* __acad3dV112: Ctrl on a move handle copies. The copies are made where the originals are and
      the drag takes the COPIES, so the originals stay exactly where they were -- which is what
@@ -594,7 +513,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var gs=(A3D_SNAP.grid&&A3D_SNAP.gridSize>0)?A3D_SNAP.gridSize:0;
     if(gs)v=[Math.round(v[0]/gs)*gs,Math.round(v[1]/gs)*gs,Math.round(v[2]/gs)*gs];
     var sn=bimGizmoSnapVec(v,[drag.a,drag.b]);
-    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
+    bimDgCaught(drag,sn);
     if(sn)v=sn.v;
     A3D.gizPivot=[drag.O[0]+v[0],drag.O[1]+v[1],drag.O[2]+v[2]];
   }
@@ -1112,7 +1031,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var v=[drag.dir[0]*dist,drag.dir[1]*dist,drag.dir[2]*dist];
     /* __acad3dV112: a real point beats the grid -- the grid is where nothing else is */
     var sn=bimGizmoSnapVec(v,[drag.dir]);
-    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
+    bimDgCaught(drag,sn);
     if(sn){
       v=sn.v;
       dist=v[0]*drag.dir[0]+v[1]*drag.dir[1]+v[2]*drag.dir[2];
@@ -1140,7 +1059,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     /* __acad3dV112: within the plane, a source point may land on a target point */
     var sn=bimGizmoSnapVec(v,[drag.a,drag.b]);
-    drag.snapAt=sn?sn.at:null;drag.snapKind=sn?sn.kind:null;
+    bimDgCaught(drag,sn);
     if(sn){
       v=sn.v;
       drag.da=bimV3Dot(v,drag.a);drag.db=bimV3Dot(v,drag.b);
@@ -1336,7 +1255,6 @@ export {
   A3D_CLICKBOX_T, A3D_VALBOX, bimCloseGizmoMenu, bimCloseValueBox, bimDrawGizmo, bimFmtLen, bimGizmoApply,
   bimGizmoApplyRotate, bimGizmoBegin, bimGizmoClickValue, bimGizmoCommand, bimGizmoEndDrag,
   bimGizmoHandleHint, bimGizmoHandleName, bimGizmoHoverKey, bimGizmoParseValue, bimGizmoReadout,
-  bimGizmoRestoreObjs, bimGizmoSnapSetup, bimGizmoStartMoving, bimGizmoStarts, bimGizmoTypeKey,
-  bimGizmoTyping, bimGizmoWantsKey, bimOpenGizmoMenu, bimPickGizmo, bimRotatableSplit, bimTypingDrag,
-  bimValueBox, setA3D_CLICKBOX_T
+  bimGizmoRestoreObjs, bimGizmoStartMoving, bimGizmoStarts, bimGizmoTypeKey, bimGizmoTyping, bimGizmoWantsKey,
+  bimOpenGizmoMenu, bimPickGizmo, bimRotatableSplit, bimTypingDrag, bimValueBox, setA3D_CLICKBOX_T
 };

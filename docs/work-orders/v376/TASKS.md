@@ -16,7 +16,7 @@ Browser check: `tests/e2e/bim_phase376_pointer_check.mjs`, by parts.
 
 - **Hide is new.** The app could only switch a whole layer off. Hide is for the visit and for the screen: areas, studies, sheets, prints and exports still have the building.
 - **A building grabbed near the height of the eye** was refused ("you are looking along the ground"). It now slides by the point of its base below the grab.
-- **A snap says Endpoint, Node or Intersection.** A drag has never caught a midpoint, and does not catch another mass's corners; neither is added here.
+- **A snap says Endpoint, Node or Intersection.** A drag has never caught a midpoint, and does not catch another mass's corners; neither is added here. (Both added by V378.)
 
 ## Measured, 2026-12-25
 

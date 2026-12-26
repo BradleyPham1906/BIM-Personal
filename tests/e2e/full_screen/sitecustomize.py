@@ -3,8 +3,11 @@
 Python loads this by itself when its folder is on PYTHONPATH; run_all.py puts it there. A suite that sets the
 screen itself keeps what it set.
 """
-SET_FULL = ("try{if(!localStorage.getItem('a3dScreen'))"
-            "localStorage.setItem('a3dScreen','{\"mode\":\"full\"}');}catch(e){}")
+# It answers the app's own question instead of writing the browser's storage first: a script that touches localStorage
+# before the page has started can leave the page, after a reload, reading an older copy of it (measured, V378: the app then
+# opened an empty project at 15 reloads in 36, and at none in 36 without).
+SET_FULL = ("(function(){var get=Storage.prototype.getItem;Storage.prototype.getItem=function(k){"
+            "var v=get.apply(this,arguments);return v===null&&k==='a3dScreen'?'{\"mode\":\"full\"}':v;};})()")
 try:
     from playwright._impl._browser import Browser
 except ImportError:

@@ -63,7 +63,8 @@ async def run():
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)))
         # V376: the simple handles are the default; this suite is of the full set
-        await page.add_init_script("try{localStorage.setItem('acad3dGizSet','full')}catch(e){}")
+        await page.add_init_script("(function(){var get=Storage.prototype.getItem;Storage.prototype.getItem=function(k){var v=get.apply(this,arguments);"
+                                   "return v===null&&k==='acad3dGizSet'?'full':v;};})()")   # answers the app, never writes first: full_screen/sitecustomize.py
         await page.goto('file://' + str(HTML))
         await page.wait_for_timeout(2300)
 
