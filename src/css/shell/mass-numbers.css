@@ -18,3 +18,8 @@ body.light-theme .a3d-mnno{color:#5a6067}
   .a3d-mn button{min-width:44px}
   .a3d-mn input[type=number],.a3d-mnc select{font-size:16px}
 }
+/* ---- V385: the ready templates in the Mass card (js/engine/site-tools/start-kinds-run.js) ---- */
+.a3d-tp{margin-top:12px;padding-top:10px;border-top:1px solid #3a4048}
+.a3d-tp small{display:block;margin-top:8px;color:#9aa0a6;max-width:280px}
+body.light-theme .a3d-tp{border-color:#d5d9de}
+body.light-theme .a3d-tp small{color:#5a6067}

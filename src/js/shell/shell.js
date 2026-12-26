@@ -146,6 +146,7 @@
     ['LENGTHEN',['LEN'],'lengthen','Change a wall length at one end'],
     ['JOIN',['J'],'join','Join lines end to end into polylines, or two walls into one'],
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
+    ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],
     ['SETGAP',['GAP'],'setGap','Type the gap between two or more: the first one chosen stays, the others move'],
     ['DISTRIBUTE',['SPACEEVENLY'],'distribute','Space three or more evenly: the two at the ends stay, every gap is made the same'],
     ['ARRAYRECT',['AR','ARRAY','ARRAYCLASSIC'],'arrayRect','Rectangular array'],

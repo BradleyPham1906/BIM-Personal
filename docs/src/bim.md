@@ -65,6 +65,19 @@ the tool is ready to draw. There is no file to open and no form to fill in. The 
 Press a tool while a building is still opening and it starts when the building is there; Esc calls it off. A tool with a panel of its own,
 such as **Structural Analysis**, opens it. Building runs in the web version of the app, not in the file opened from disk.
 
+### Start from a template
+
+Three templates draw a first design: **Homes**, **Mixed use** and **Industrial**. Pick one on **Home**, under **Start from a template**: it makes
+a new project and asks for the address. Or, in any project with nothing drawn, press **Mass** in the path; they are under **Draw a mass**.
+
+- **Homes:** storeys of homes, as many as the lot's limits leave.
+- **Mixed use:** one storey of shops at the street, homes above it.
+- **Industrial:** a one-storey warehouse 9 m (29.5 ft) high, and a truck yard 41 m (135 ft) deep between it and the street. On a lot too
+  short for the yard, or one it would cut in pieces, the warehouse is drawn without one, and a message says so.
+
+One Undo takes it back, and everything in it can be changed. A template does not check that the zoning allows the use, and brings no prices.
+It never replaces a design: to try another, make a new option with an empty site. Templates you saved from your own projects are on Home too.
+
 ### A mass by its storeys
 
 Press **Mass** in the path at the top, then **Draw a mass**. It puts one on the lot, inside the setbacks, with 4 storeys or as many as fit.

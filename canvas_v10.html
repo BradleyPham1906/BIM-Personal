@@ -2222,7 +2222,7 @@ body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wra
 #acad-start .hm-go{background:#2f6fed;color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #acad-start .hm-qa{display:inline-flex;align-items:center;gap:8px;background:#252931;border:1px solid #363b44;border-radius:7px;color:#e6eaf0;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 #acad-start .hm-qa b{font-size:16px;line-height:1;color:#6f9cf5;font-weight:400}
-#acad-start .hm-qa:hover,#acad-start .hm-wscard:hover,#acad-start .hm-qa:focus-visible,#acad-start .hm-wscard:focus-visible{border-color:#2f6fed}
+#acad-start .hm-qa:hover,#acad-start .hm-wscard:hover,#acad-start .hm-kcard:hover,#acad-start .hm-qa:focus-visible,#acad-start .hm-wscard:focus-visible,#acad-start .hm-kcard:focus-visible{border-color:#2f6fed}
 #acad-start .hm-cols{display:flex;gap:24px;align-items:flex-start}
 #acad-start .hm-left{flex:1;min-width:0}
 #acad-start .hm-sec{margin-bottom:20px}
@@ -2256,7 +2256,7 @@ body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wra
 #acad-start .hm-nomatch,#acad-start .hm-empty{font-size:12.5px;color:#979da4;margin:10px 2px 0}
 /* the workspaces, compact */
 #acad-start .hm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-#acad-start .hm-wscard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:11px 12px;font:inherit;cursor:pointer}
+#acad-start .hm-wscard,#acad-start .hm-kcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:11px 12px;font:inherit;cursor:pointer}
 #acad-start .hm-wscard.hm-cur{border-left:3px solid #2f6fed}
 #acad-start .hm-wshd{display:flex;align-items:center;gap:8px}
 #acad-start .hm-wsn{display:inline-flex;flex:0 0 auto;width:20px;height:20px;border:1px solid #6f9cf5;border-radius:50%;align-items:center;justify-content:center;font-size:11px;color:#6f9cf5}
@@ -2296,7 +2296,7 @@ body.light-theme #acad-start .hm-rail{background:#eef0f3;border-color:#d5d9de}
 body.light-theme #acad-start .hm-nav{color:#2a2f36}
 body.light-theme #acad-start .hm-nav.hm-on,body.light-theme #acad-start .hm-nav:hover{background:#dde6f7;color:#10161e}
 body.light-theme #acad-start .hm-top h1,body.light-theme #acad-start .hm-h button,body.light-theme #acad-start .hm-wst,body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-pname,body.light-theme #acad-start .hm-proj dd,body.light-theme #acad-start .hm-pn,body.light-theme #acad-start .hm-nxt{color:#10161e}
-body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-proj,body.light-theme #acad-start .hm-prow{background:#fff;border-color:#d5d9de;color:#2a2f36}
+body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-kcard,body.light-theme #acad-start .hm-proj,body.light-theme #acad-start .hm-prow{background:#fff;border-color:#d5d9de;color:#2a2f36}
 body.light-theme #acad-start .hm-prow:hover{background:#f5f7fa}
 body.light-theme #acad-start .hm-plist,body.light-theme #acad-start .hm-prow,body.light-theme #acad-start .hm-timer{border-color:#d5d9de}
 body.light-theme #acad-start .hm-wsd,body.light-theme #acad-start .hm-none,body.light-theme #acad-start .hm-pm,body.light-theme #acad-start .hm-nxt small,body.light-theme #acad-start .hm-nomatch,body.light-theme #acad-start .hm-empty{color:#4a5059}
@@ -2442,6 +2442,11 @@ body.light-theme .a3d-mnno{color:#5a6067}
   .a3d-mn button{min-width:44px}
   .a3d-mn input[type=number],.a3d-mnc select{font-size:16px}
 }
+/* ---- V385: the ready templates in the Mass card (js/engine/site-tools/start-kinds-run.js) ---- */
+.a3d-tp{margin-top:12px;padding-top:10px;border-top:1px solid #3a4048}
+.a3d-tp small{display:block;margin-top:8px;color:#9aa0a6;max-width:280px}
+body.light-theme .a3d-tp{border-color:#d5d9de}
+body.light-theme .a3d-tp small{color:#5a6067}
 /* ---- V369: the options' menu in the path bar's card, and the options compared (js/engine/sheets/design-options.js) ---- */
 .a3d-pa.opt{color:#fff}
 .a3d-pa.opt::after{content:"";width:5px;height:5px;margin:-3px 2px 0 0;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
@@ -2917,7 +2922,7 @@ body.light-theme :where(button,a[href],summary,select,input,textarea,[role="butt
    chrome's buttons now light up while pressed. */
 .acad-qbtn:active,.acad-doctab:active,.a3d-rib-tab:active,.a3d-rib-tool:active:not([aria-disabled="true"]),.a3d-vt:active,
 #a3d-rail .a3d-railbtn:active,#a3d-rail .a3d-paneltoggle:active,.a3d-stbtn:active,.a3d-lpwbtn:active,.a3d-panelcollapse:active,
-#acad-start .hm-nav:active,#acad-start .hm-qa:active,#acad-start .hm-wscard:active,#acad-start .hm-flowcard:active,#acad-start .st-card:active,#acad-start .hm-pbtn:active,#acad-start .hm-prow:active{background:rgba(78,161,255,.22)}
+#acad-start .hm-nav:active,#acad-start .hm-qa:active,#acad-start .hm-wscard:active,#acad-start .hm-kcard:active,#acad-start .hm-flowcard:active,#acad-start .st-card:active,#acad-start .hm-pbtn:active,#acad-start .hm-prow:active{background:rgba(78,161,255,.22)}
 
 /* 4. The Home and Start pages: their buttons answer the pointer as the cards already do */
 #acad-start .hm-go,#acad-start .st-left button{transition:background-color .12s,border-color .12s,color .12s}
@@ -3283,6 +3288,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
     ['LENGTHEN',['LEN'],'lengthen','Change a wall length at one end'],
     ['JOIN',['J'],'join','Join lines end to end into polylines, or two walls into one'],
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
+    ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],
     ['SETGAP',['GAP'],'setGap','Type the gap between two or more: the first one chosen stays, the others move'],
     ['DISTRIBUTE',['SPACEEVENLY'],'distribute','Space three or more evenly: the two at the ends stay, every gap is made the same'],
     ['ARRAYRECT',['AR','ARRAY','ARRAYCLASSIC'],'arrayRect','Rectangular array'],
@@ -42029,6 +42035,87 @@ function bimFmCut(ring,p,n,area){
   /* Match bimPolyArea's order of operations when bracketing the target. */
   return clip(hi);
 }
+/* start-kinds.js -- V385 (docs/work-orders/v385/SPEC.md): the three ready templates, the pure part. What each is, the uses it needs, and
+   its first design inside the lot's limits. Lengths in metres, outlines [[x, z], ...]. */
+var BIM_TP_KINDS=[
+  {id:'homes',name:'Homes',text:'Storeys of homes, as many as the lot\'s limits leave.',draw:'Draw homes'},
+  {id:'mixed',name:'Mixed use',text:'Shops at the street, homes above them.',draw:'Draw mixed use'},
+  {id:'industrial',name:'Industrial',text:'A warehouse with a yard for trucks on the street side.',draw:'Draw a warehouse'}
+];
+/* the use the app has no other place for: starting values, a person's to change */
+var BIM_TP_WAREHOUSE={id:'use-ind',name:'Warehouse',color:'#4fae9b',gfa:0.95,nsa:0.85,ftf:9,params:[],formulas:[]};
+/* yard: 60 ft of apron and 75 ft to turn and park (Atlanta Regional Commission, Freight Design Guidelines, December 2024, p. 40) */
+var BIM_TP={yard:135*0.3048,deep:20,low:4.5};
+var BIM_TP_USES={homes:[['use-res',/resid|home|dwell/i]],mixed:[['use-res',/resid|home|dwell/i],['use-ret',/retail|shop/i]],
+  industrial:[['use-ind',/warehouse|industr/i]]};
+function bimTpKind(id){return BIM_TP_KINDS.filter(function(k){return k.id===id;})[0]||null;}
+/* the uses a kind needs: {use: its use in each place, add: those the project lacks}. L: the project's; D: the app's own */
+function bimTpUses(id,L,D){
+  var add=[],use=(BIM_TP_USES[id]||[]).map(function(w){
+    var u=L.filter(function(x){return x.id===w[0];})[0]||L.filter(function(x){return w[1].test(x.name);})[0];
+    if(!u){u=JSON.parse(JSON.stringify(D.concat([BIM_TP_WAREHOUSE]).filter(function(x){return x.id===w[0];})[0]));add.push(u);}
+    return u;
+  });
+  return {use:use,add:add};
+}
+/* one storey of another use under the rest. q as bimFmFirst's, and base {ftf, ratio}: {n, foot, by}, n with the base counted */
+function bimTpOver(q){
+  var foot=q.plate,n=q.most,by='most',h,area,k;
+  if(!(foot>0)||!(q.maxH>0||q.storeys>0||q.far>0))return null;
+  if(q.cover>0)foot=Math.min(foot,q.lot*q.cover/100);
+  if(q.maxH!=null){h=q.maxH+1e-6<q.base.ftf?0:1+Math.floor((q.maxH-q.base.ftf)/q.ftf+1e-6);if(h<=n){n=h;by='height';}}
+  if(q.storeys!=null&&q.storeys<n){n=q.storeys;by='storeys';}
+  if(n<1)return null;
+  if(q.far>0){
+    area=q.far*q.lot;
+    for(k=Math.min(2,n);k<=n;k++)if(foot*(q.base.ratio+(k-1)*q.ratio)>=area-1e-6)return {n:k,foot:area/(q.base.ratio+(k-1)*q.ratio),by:'far'};
+  }
+  return {n:n,foot:foot,by:by};
+}
+function bimTpHeight(n,ftf,base){return base?base.ftf+(n-1)*ftf:n*ftf;}
+function bimTpArea(R){return Math.abs(R.reduce(function(s,a,i){var b=R[(i+1)%R.length];return s+a[0]*b[1]-b[0]*a[1];},0))/2;}
+/* an outline cut at t from p along n, what is beyond kept: {ring, cuts: how often the line crosses it} */
+function bimTpCut(ring,p,n,t){
+  var d=ring.map(function(q){var x=(q[0]-p[0])*n[0]+(q[1]-p[1])*n[1]-t;return Math.abs(x)<1e-7?0:x;}),out=[],cuts=0;
+  ring.forEach(function(a,i){
+    var j=(i+1)%ring.length,b=ring[j],u;
+    if(d[i]>=0)out.push(a.slice());
+    if((d[i]<0)!==(d[j]<0))cuts++;
+    if(d[i]*d[j]<0){u=d[i]/(d[i]-d[j]);out.push([a[0]+u*(b[0]-a[0]),a[1]+u*(b[1]-a[1])]);}
+  });
+  return {ring:out,cuts:cuts};
+}
+/* the same, or null when nothing is there or the line would leave it in pieces */
+function bimTpBeyond(ring,p,n,t){
+  var c=bimTpCut(ring,p,n,t);
+  return c.cuts<=2&&c.ring.length>=3&&bimTpArea(c.ring)>1e-6?c.ring:null;
+}
+/* the part of an outline nearest p along n with this area: {ring, t: where it ends}, or null */
+function bimTpNear(ring,p,n,area){
+  var d=ring.map(function(q){return (q[0]-p[0])*n[0]+(q[1]-p[1])*n[1];}),lo=Math.min.apply(null,d),hi=Math.max.apply(null,d),m=[-n[0],-n[1]],i,mid,r;
+  if(!(area>0))return null;
+  if(area>=bimTpArea(ring)*(1-1e-9))return {ring:ring.map(function(q){return q.slice();}),t:hi};
+  for(i=0;i<60;i++){mid=(lo+hi)/2;if(bimTpArea(bimTpCut(ring,p,m,-mid).ring)<area)lo=mid;else hi=mid;}
+  r=bimTpBeyond(ring,p,m,-lo);
+  return r?{ring:r,t:lo}:null;
+}
+/* the warehouse and its yard: one use, so that Make building can make it. q: {plate, lot: outlines, front: {a, n}, area, cover, far, maxH,
+   ware: {ftf, gfa}}: {house, h, yard, no: why there is no yard}, or null when none fits */
+function bimTpIndustrial(q){
+  var a=q.front.a,n=q.front.n,h=q.maxH!=null?Math.min(q.ware.ftf,q.maxH):q.ware.ftf,plate=q.plate,yard=null,no='',far,most,cut;
+  if(!plate||plate.length<3||h<Math.min(BIM_TP.low,q.ware.ftf)-1e-6)return null;
+  far=Math.max.apply(null,plate.map(function(p){return (p[0]-a[0])*n[0]+(p[1]-a[1])*n[1];}));
+  if(far-BIM_TP.yard<BIM_TP.deep)no='room';
+  else{
+    cut=bimTpBeyond(plate,a,n,BIM_TP.yard);yard=bimTpBeyond(q.lot,a,[-n[0],-n[1]],-BIM_TP.yard);
+    if(cut&&yard)plate=cut;else{no='shape';yard=null;}
+  }
+  /* nothing known: as Draw a mass, 60 % of the lot at most */
+  most=Math.min(bimTpArea(plate),q.area*(q.cover>0?q.cover:q.far>0?100:60)/100);
+  if(q.far>0)most=Math.min(most,q.far*q.area/q.ware.gfa);
+  cut=bimTpNear(plate,a,n,most);
+  return cut?{house:cut.ring,h:h,yard:yard,no:no}:null;
+}
   /* ================= __acad3dV213: Generate massing (WO-06) =================
      docs/work-orders/v213/SPEC.md. Site analysis, Zoning, Generate massing: the zoning envelope (V160) filled storey by
      storey from the ground, each storey the envelope's plate at its ceiling (at most the coverage limit), until the
@@ -42302,17 +42389,23 @@ function bimMnSpot(ring,s){
 }
 /* {ring, n, u, ftf, y} for Draw a mass: the lot's envelope plate when it is empty and has limits, else a square of up to 20 m */
 /* __acad3dV375: size the first mass against the plate at its own height. */
-function bimMnFirst(P,z,C,ftf,g){
-  var G=bimZnLegs(P,z.frontLeg,z.legRoles),front=G.legs[G.front],top=C&&C.ok?C.hTop:null;
+/* the lot, its front, its height limit, and its buildable outline at a height */
+function bimMnLand(P,z,C){
+  var G=bimZnLegs(P,z.frontLeg,z.legRoles),top=C&&C.ok?C.hTop:null;
   var L=top!=null?C:{legs:G,zoning:z,rules:bimZnRules(z),convex:bimZnConvex(G.ring),split:null};
-  var n=1,k,plate,a,r,ring,free=top==null&&!z.far&&!z.maxStoreys;
+  return {G:G,front:G.legs[G.front],top:top,convex:L.convex,plate:function(h){return (bimZnPlate(L,top==null?h:Math.min(h,top),-1)||[]).map(function(c){return c.p;});}};
+}
+/* base: V385's storey of another use under the rest, {u, ftf, ratio} */
+function bimMnFirst(P,z,C,ftf,g,base){
+  var L=bimMnLand(P,z,C),G=L.G,front=L.front,top=L.top;
+  var n=1,k,plate,a,r,ring,q,free=top==null&&!z.far&&!z.maxStoreys;
   if(!front||(free&&G.area>1000))return null;
   for(k=0;k<4;k++){
-    plate=(bimZnPlate(L,top==null?n*ftf:Math.min(n*ftf,top),-1)||[]).map(function(c){return c.p;});
+    plate=L.plate(bimTpHeight(n,ftf,base));
     if(plate.length<3)return null;
     a=bimPolyArea(plate);
-    r=free?{n:4,foot:Math.min(a,G.area*Math.min(60,z.cover||60)/100),by:''}:
-      bimFmFirst({plate:a,lot:G.area,far:z.far,cover:z.cover,maxH:top,storeys:z.maxStoreys,ftf:ftf,ratio:g,most:BIM_MN_MAX});
+    q={plate:a,lot:G.area,far:z.far,cover:z.cover,maxH:top,storeys:z.maxStoreys,ftf:ftf,ratio:g,most:BIM_MN_MAX,base:base};
+    r=free?{n:4,foot:Math.min(a,G.area*Math.min(60,z.cover||60)/100),by:''}:base?bimTpOver(q):bimFmFirst(q);
     if(!r||r.foot<1)return null;
     if(n===r.n)break;
     n=r.n;
@@ -42320,10 +42413,10 @@ function bimMnFirst(P,z,C,ftf,g){
   ring=L.convex?bimFmCut(plate,front.a,front.n,r.foot):bimMassShrink(plate,a,r.foot);
   return ring&&ring.length>=3?{ring:ring,n:n,by:r.by}:null;
 }
-function bimMnNewPlan(){
-  var P=bimZnProperty(),z=bimZn(),u=bimMnUsage(z),ftf=u&&u.ftf>0?u.ftf:3,g=u&&u.gfa>0?u.gfa:1,C=P?bimZnCalc():null,F=bimDvFacts(),n=4,ring=null,a,most,i,G;
+function bimMnNewPlan(use,base){
+  var P=bimZnProperty(),z=bimZn(),u=use||bimMnUsage(z),ftf=u&&u.ftf>0?u.ftf:3,g=u&&u.gfa>0?u.gfa:1,C=P?bimZnCalc():null,F=bimDvFacts(),n=4,ring=null,a,most,i,G;
   if(P&&!bimMnList().length&&!F.gfa){
-    var first=bimMnFirst(P,z,C,ftf,g);
+    var first=bimMnFirst(P,z,C,ftf,g,base);
     if(first)return {ring:first.ring,n:first.n,u:u,ftf:ftf,y:(P.y||0)+bimObjOffset(P)[1],by:first.by};
   }
   if(!ring){
@@ -42331,25 +42424,39 @@ function bimMnNewPlan(){
     for(i=20;i>=5&&!ring;i-=5)ring=bimMnSpot(G,i);
     if(!ring)return null;
     n=4;
-    if(F.heightMax>0)n=Math.max(1,Math.min(n,Math.floor(F.heightMax/ftf+1e-6)));
-    if(F.gfaMax>0)n=Math.max(1,Math.min(n,Math.floor((F.gfaMax-(F.gfa||0))/(bimPolyArea(ring)*g)+1e-6)));
+    if(F.heightMax>0)n=Math.max(1,Math.min(n,Math.floor((F.heightMax-(base?base.ftf-ftf:0))/ftf+1e-6)));
+    if(F.gfaMax>0)n=Math.max(1,Math.min(n,Math.floor((F.gfaMax-(F.gfa||0)-(base?bimPolyArea(ring)*(base.ratio-g):0))/(bimPolyArea(ring)*g)+1e-6)));
     if(z.maxStoreys>0)n=Math.min(n,z.maxStoreys);
   }
   return {ring:ring,n:n,u:u,ftf:ftf,y:P?(P.y||0)+bimObjOffset(P)[1]:0};
 }
-function bimMnNew(){
-  var p=bimMnNewPlan(),o,k=1;
-  if(!p){a3dToast('There is no room left on the lot for another mass: draw one with Another shape');return null;}
-  while(A3D.objs.some(function(x){return x.name==='Mass '+k;}))k++;
+/* masses drawn in one undo step, the first of them selected, all of them in view. L: [{name, ring, y, h, u}]; more: draws what goes
+   with them; uses: those the project lacks */
+function bimMnPut(L,more,uses){
+  var ids;
   pushUndo();
-  o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:'Mass '+k,pos:[0,0,0],mesh:padMesh(sketchCCW(p.ring),p.y,p.n*p.ftf),col:p.u?p.u.color:'#9fb7d6',layer:A3D.activeLayer};
-  if(p.u)o.usage=p.u.id;
-  A3D.objs.push(o);A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];A3D_MN.pick=o.id;
-  bimCdSee([o.id]);   /* __acad3dV384 */
+  (uses||[]).forEach(function(u){bimUsages().push(u);});
+  ids=L.map(function(m){
+    var o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:m.name,pos:[0,0,0],mesh:padMesh(sketchCCW(m.ring),m.y,m.h),col:m.u?m.u.color:'#9fb7d6',layer:A3D.activeLayer};
+    if(m.u)o.usage=m.u.id;
+    A3D.objs.push(o);
+    return o.id;
+  });
+  if(more)more();
+  A3D.sel=ids[0];A3D.sel2=null;A3D.selSet=[ids[0]];A3D_MN.pick=ids[0];
+  bimCdSee(ids);   /* __acad3dV384 */
   refreshTree();refreshProps();paint();saveSoon();bimPbDraw();
   bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');
-  if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');
-  return o.id;
+  return ids;
+}
+function bimMnWhy(p){if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');}
+function bimMnNew(){
+  var p=bimMnNewPlan(),k=1,ids;
+  if(!p){a3dToast('There is no room left on the lot for another mass: draw one with Another shape');return null;}
+  while(A3D.objs.some(function(x){return x.name==='Mass '+k;}))k++;
+  ids=bimMnPut([{name:'Mass '+k,ring:p.ring,y:p.y,h:p.n*p.ftf,u:p.u}]);
+  bimMnWhy(p);
+  return ids[0];
 }
 /* ---- the row ---- */
 /* the minus, the number, the plus and Fill for one mass */
@@ -42418,6 +42525,107 @@ function bimMnWire(){
   },true);
   ['pointerup','pointercancel'].forEach(function(n){window.addEventListener(n,stop,true);});
   window.addEventListener('blur',stop);   /* the window's own: a button drawn again also blurs */
+}
+/* start-kinds-run.js -- V385 (docs/work-orders/v385/SPEC.md): the three ready templates in the app: a new project from Home, and the
+   first design from the path's Mass step. The project's kind is kept with its site (A3D.site.start). */
+function bimTpOf(){return A3D.site?bimTpKind(A3D.site.start):null;}
+/* nothing of the project's own is drawn yet */
+function bimTpEmpty(){return !bimMnList().length&&!(bimDvFacts().gfa>0)&&!bimBldValid(A3D.bimModel);}
+/* a name nothing else has */
+function bimTpName(t){
+  var k=1,n=t;
+  while(A3D.objs.some(function(o){return o.name===n;}))n=t+' '+(++k);
+  return n;
+}
+/* what a kind draws: {L: its masses, yard: {ring, y} or null, say}, or {no: why nothing can be drawn} */
+function bimTpPlan(id,U){
+  var z=bimZn(),P=bimZnProperty(),p,u=U[0],b=U[1],base,D,G,ring,r,y,w=100,s,m;
+  if(id!=='industrial'){
+    base=id==='mixed'?{ftf:b.ftf>0?b.ftf:3,ratio:b.gfa>0?b.gfa:1}:null;
+    p=bimMnNewPlan(u,base);
+    m=bimDvFacts().heightMax;
+    if(!p||(m>0&&bimTpHeight(p.n,p.ftf,base)>m+0.001))return {no:'Not one storey fits inside the lot\'s limits'};
+    if(!base)return {L:[{name:bimTpName('Homes'),ring:p.ring,y:p.y,h:p.n*p.ftf,u:u}],p:p,say:''};
+    r=[{name:bimTpName('Shops'),ring:p.ring,y:p.y,h:base.ftf,u:b}];
+    if(p.n>1)r.push({name:bimTpName('Homes'),ring:p.ring,y:p.y+base.ftf,h:(p.n-1)*p.ftf,u:u});
+    return {L:r,p:p,say:p.n>1?'':'Only the shops fit'};
+  }
+  if(P){
+    D=bimMnLand(P,z,bimZnCalc());G=D.G;y=(P.y||0)+bimObjOffset(P)[1];
+    if(!D.front)return {no:'The lot has no side on a street'};
+  }else{
+    s=(BIM_TP.yard+50)/2;y=0;ring=[[-w/2,s],[w/2,s],[w/2,-s],[-w/2,-s]];
+    D={top:null,front:{a:[-w/2,s],n:[0,-1]},plate:function(){return ring;}};G={ring:ring,area:w*2*s};z={cover:100};
+  }
+  r=bimTpIndustrial({plate:D.plate(D.top==null?u.ftf:Math.min(u.ftf,D.top)),lot:G.ring,front:D.front,area:G.area,cover:z.cover,far:z.far,maxH:D.top,ware:u});
+  if(!r)return {no:'No warehouse fits inside the lot\'s limits'};
+  p=[{name:bimTpName('Warehouse'),ring:r.house,y:y,h:r.h,u:u}];
+  m=bimUnLenOr(BIM_TP.yard,bimDispNum(BIM_TP.yard,1)+' m');
+  return {L:p,yard:r.yard?{ring:r.yard,y:y}:null,say:r.no==='room'?'No room for a truck yard '+m+' deep: the warehouse is drawn without one':
+    r.no?'The lot\'s shape leaves no yard in one piece: the warehouse is drawn without one':'With a truck yard '+m+' deep on the street side'};
+}
+/* the first design of a kind: its masses' ids, or null with the reason said */
+function bimTpDraw(id){
+  var S,p,ids;
+  if(!bimTpKind(id))return null;
+  if(!bimTpEmpty()){a3dToast('There is a design here already. Start a new option with an empty site, and use the template there');return null;}
+  S=bimTpUses(id,bimUsages(),BIM_USAGE_DEFAULTS);
+  p=bimTpPlan(id,S.use);
+  if(p.no){a3dToast(p.no);return null;}
+  ids=bimMnPut(p.L,function(){
+    if(!p.yard)return;
+    A3D.counts.sketch=(A3D.counts.sketch||0)+1;
+    A3D.objs.push({id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'sketch',name:bimTpName('Truck yard'),col:'#8a9099',pos:[0,0,0],pts:p.yard.ring,y:p.yard.y,on:null,layer:A3D.activeLayer});
+  },S.add);
+  if(p.say)a3dToast(p.say);else bimMnWhy(p.p);
+  return ids;
+}
+/* Draw a mass, wherever it is pressed: the project's template first, while nothing is drawn */
+function bimTpMass(){
+  var k=bimTpOf();
+  if(k&&bimTpEmpty())return bimTpDraw(k.id);
+  return bimMnNew();
+}
+/* the command: the Mass step's card, where the three are */
+function bimTpOpen(){
+  if(!bimTpEmpty()){a3dToast('There is a design here already. Start a new option with an empty site, and use the template there');return false;}
+  bimCsPick('mass');bimPbDraw();
+  return bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');
+}
+/* the row in the Mass card, while nothing is drawn */
+function bimTpRowHtml(){
+  var own=bimTpOf();
+  return '<div class="a3d-tp"><span id="a3d-tph">'+(own?'Or something else':'Or start from a template')+'</span><div class="a3d-pacb" role="group" aria-labelledby="a3d-tph">'+BIM_TP_KINDS.filter(function(k){return k!==own;}).map(function(k){
+    return '<button type="button" class="a3d-btn" data-paact="kind:'+k.id+'" title="'+bimEsc(k.text)+'">'+k.name+'</button>';}).join('')+
+    (own?'<button type="button" class="a3d-btn" data-paact="plain">A plain mass</button>':'')+'</div><small>A template does not check that the zoning allows the use.</small></div>';
+}
+/* a new project of a kind: its id, or null */
+function bimTpProject(id){
+  var k=bimTpKind(id),rec,S,doc;
+  if(!k)return null;
+  rec=JSON.parse(A3D_PROJECT_DEFAULTS);
+  rec.titleBlock.project=bimNextProjectName();rec.units=bimUnFresh();
+  rec.site=rec.site||{};rec.site.name=rec.site.name||'Site';rec.site.start=id;
+  S=bimTpUses(id,BIM_USAGE_DEFAULTS,BIM_USAGE_DEFAULTS);
+  if(S.add.length){rec.types=rec.types||{};rec.types.usage=JSON.parse(JSON.stringify(BIM_USAGE_DEFAULTS.concat(S.add)));}
+  doc=bimDocsAdd(rec,'create');
+  if(!doc)return null;
+  if(window.innerWidth>=760)a3dToast('New project '+rec.titleBlock.project+' from the template "'+k.name+'"');   /* on a phone it would cover the address */
+  bimTpSite();
+  return doc;
+}
+/* the address comes next */
+function bimTpSite(){setTimeout(function(){bimPbDraw();bimPbOpen(document.querySelector('#a3d-path [data-pa="site"]')?'site':'all');},80);}
+/* Home's cards: the three, and the person's own */
+function bimTpHome(){
+  return {kinds:BIM_TP_KINDS,own:A3D_FAMLIB.filter(function(e){return bimAssetKind(e)==='template';}).map(function(e){return {id:e.id,name:e.name,objs:e.count|0};})};
+}
+function bimTpHomeAct(k){
+  var e;
+  if(k.indexOf('own:')!==0)return !!bimTpProject(k);
+  e=A3D_FAMLIB.filter(function(x){return x.id===k.slice(4);})[0];
+  if(!e){a3dToast('That template is no longer in the library');return false;}
+  return !!bimTemplateUse(e);
 }
 
 /* floor-lines.js -- V384 (docs/work-orders/v384/SPEC.md): the lines of a mass. A line round it at every storey, and its edges without
@@ -70918,7 +71126,7 @@ function bimOmLock(ids){
 function bimOmRun(k){
   var ids=bimOmIds().filter(objById),id=ids[0],M,c;
   if(k==='lot'){bimSltUse();return;}
-  if(k==='mass'){bimMnNew();return;}
+  if(k==='mass'){bimTpMass();return;}
   if(k==='showall'){bimOmShowAll();return;}
   if(k==='fit'){fitScene();return;}
   if(k==='undo'){doUndo();return;}
@@ -83117,7 +83325,7 @@ function bimPdStOrder(codes){
     if(!r||typeof r!=='object')return true;
     function n(a){return Array.isArray(a)?a.length:0;}
     var hist=r.history&&Array.isArray(r.history.commits)?r.history.commits.length:0;
-    var site=r.site&&typeof r.site==='object'?Object.keys(r.site).filter(function(k){return k!=='name';}).length:0;
+    var site=r.site&&typeof r.site==='object'?Object.keys(r.site).filter(function(k){return k!=='name'&&k!=='start';}).length:0;
     var tb=r.titleBlock&&typeof r.titleBlock==='object'?['project','client','drawnBy','checkedBy'].filter(function(k){return String(r.titleBlock[k]||'').trim();}).length:0;
     var boards=r.pres&&Array.isArray(r.pres.boards)?r.pres.boards.length:0;
     return n(r.objs)+n(r.grids)+n(r.sheets)+n(r.views)+n(r.resultLayers)+n(r.classifications)+hist+site+tb+boards+
@@ -95955,6 +96163,12 @@ function bimHomeRoleHtml(o){
   else if(r)h=r.does.map(function(d){return b('rolerun',d[1],d[0]);}).join('')+b('rolepick','1','Change',' class="hm-rolex"');
   return '<div class="hm-role">'+h+'</div>';
 }
+/* __acad3dV385: the ready templates and the person's own; k: start-kinds-run.js's {kinds, own} */
+function bimHomeKindsHtml(k){
+  function b(id,n,t){return '<button type="button" class="hm-kcard" data-home="kind" data-k="'+bimHomeEsc(id)+'"><span class="hm-wst">'+bimHomeEsc(n)+'</span><span class="hm-wsd">'+bimHomeEsc(t)+'</span></button>';}
+  return '<div class="hm-ws hm-kinds">'+k.kinds.map(function(x){return b(x.id,x.name,x.text);}).join('')+
+    k.own.map(function(x){return b('own:'+x.id,x.name,'Your template'+(x.objs?', '+x.objs+' object'+(x.objs===1?'':'s'):''));}).join('')+'</div>';
+}
 /* the page; c: {now: Date, fold, projects: the project list in shell.js's order (or cards: V349a's HTML), q, sort,
    active: {id, name, objs, file} or null, apps: names with work kept, ws: the workspace cards, flow: the workflow chips,
    agenda: bimHomeAgenda's, timer: {ms, run, label}} */
@@ -95981,6 +96195,7 @@ function bimHomeHtml(c){
     '<button type="button" class="hm-qa" data-st="open" title="A project saved from this app (.acad3d.json)"><b aria-hidden="true">▤</b>Open project file</button>'+
     '<button type="button" class="hm-qa" data-home="file" title="DXF, DWG, IFC, PDF, SketchUp, STEP, LandXML and more: each goes to the app that reads it"><b aria-hidden="true">⤓</b>Open any file</button>'+
     '<button type="button" class="hm-qa" data-home="find" title="Search every tool and command (Ctrl+K)"><b aria-hidden="true">⌕</b>Find a tool</button></div>';
+  if(c.kinds)h+=bimHomeSec('kinds','Start from a template',fold,bimHomeKindsHtml(c.kinds));   /* __acad3dV385 */
   if(c.role&&c.role.role)h+=bimHomeSec('role',c.role.list?'What do you do?':bimRoHead(c.role.role),fold,bimHomeRoleHtml(c.role));   /* __acad3dV374d */
   h+='<div class="hm-cols"><div class="hm-left">';
   h+=bimHomeSec('recent','Projects',fold,bimHomeProjHtml(c),c.projects&&c.projects.length?'<span class="hm-count">'+c.projects.length+'</span>':'');
@@ -96050,7 +96265,7 @@ function bimHomeWire(pg){
 function bimHomePage(cards,active,list){
   var now=Date.now(),w=active?(A3D.workflow||bimWfNew()):null,ms=w?bimWfTimerMs(w,now):0;
   bimHomeWire(document.getElementById('acad-start'));
-  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,role:bimRoHome(),projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
+  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,kinds:bimTpHome(),role:bimRoHome(),projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
     apps:active?bimHomeAppsWith(A3D.crafts):[],ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(w,now):null,
     agenda:w?bimHomeAgenda(w,now,0,A3D.freport?frDueItems(frData()):null):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
 }
@@ -96087,6 +96302,7 @@ function bimHomeAct(el,s){
     saveSoon();s.rebuild();return true;
   }
   /* __acad3dV374d: what a person does, changed and started from here */
+  if(a==='kind'){bimTpHomeAct(k);return true;}   /* __acad3dV385 */
   if(a==='role'){bimRoChoose(k);return true;}
   if(a==='rolepick'){bimRoChange(k);s.rebuild();return true;}
   if(a==='rolerun'){space();setTimeout(function(){bimRoRun(k);},60);return true;}
@@ -96596,9 +96812,11 @@ function bimPbNumsHtml(F){
     (F.d.rest>0?'<p>'+bimPbNum('gfa',F.d.rest)+' of the GFA has no usage yet: counted whole, with no homes.</p>':'')+
     (F.deal?'<button type="button" class="a3d-btn" data-paact="deal">'+bimDcChip(F.deal)+'</button>':'');
 }
+/* V385: the ready templates, while nothing is drawn */
+function bimPbTemplate(F){return !F.p.masses&&!F.p.building&&!(F.d.gfa>0);}
 /* a step's one button: its words */
 function bimPbLabel(s,F){
-  if(s.act==='mass')return F.p.building&&A3D.objs.some(function(o){return !!o.made;})?'Change the masses':s.state==='done'?'Draw another mass':'Draw a mass';
+  if(s.act==='mass')return F.p.building&&A3D.objs.some(function(o){return !!o.made;})?'Change the masses':s.state==='done'?'Draw another mass':bimPbTemplate(F)&&bimTpOf()?bimTpOf().draw:'Draw a mass';   /* __acad3dV385 */
   return {location:'Set the location',property:'Draw the property line',makebuilding:F.p.changed?'Update the building':'Make building',building:'Open it in BIM',
     analyzedesign:s.state==='todo'?'Analyze design':'Analyze again',presentdesign:'Present design'}[s.act]||'';
 }
@@ -96609,11 +96827,11 @@ function bimPbStepHtml(s,F){
   var g=BIM_PA_GO[s.id],b=bimPbLabel(s,F);
   if(s.id==='site'&&!F.p.lot)g=null;
   if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
-  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b?'Not started':s.say)+'</span></div>'+
+  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b||s.act==='mass'&&s.state==='todo'?'Not started':s.say)+'</span></div>'+
     (s.id==='mass'?bimMnCardHtml():'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
     (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
-    (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+bimCsViewsHtml(s.id)+'</div>';
+    (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+(s.id==='mass'&&bimPbTemplate(F)?bimTpRowHtml():'')+bimCsViewsHtml(s.id)+'</div>';
 }
 /* V373: Analyze has no time zone and it did not come: the offset can be typed */
 function bimPbZoneHtml(){
@@ -96754,7 +96972,9 @@ function bimPbAct(a){
   else if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
   else if(a==='property')openPropertyDlg(null);
-  else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimMnNew();}
+  else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimTpMass();}
+  else if(a==='plain')bimMnNew();
+  else if(a.indexOf('kind:')===0)bimTpDraw(a.slice(5));
   else if(a==='shape')openDlg('box');
   else if(a==='makebuilding'){
     if(/^(replace|ask)$/.test(bimMbNow()))bimMbUpdate();
@@ -99932,6 +100152,7 @@ var BIM_WORDS=[
   [['truss','joist','framing'],['craft:bim:framing']],
   [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
   [['shear tab'],['craft:detail:act:sheartabs']],
+  [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE','path:mass']],
   [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
   [['space evenly','spread out','equal spacing','equal gaps'],['cmd:DISTRIBUTE','cmd:ALIGN','cmd:ARRAYRECT']],
   [['retaining wall'],['craft:bim:wall','craft:civil:cmd:pad','craft:civil:cmd:geo-soil']],
@@ -104222,6 +104443,7 @@ function bimWdNote(q,T){
     align:function(){openAlignDlg();},
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
+    startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},
     dimbase:function(){startDimChainTool('base');},   /* __acad3dV258 */
