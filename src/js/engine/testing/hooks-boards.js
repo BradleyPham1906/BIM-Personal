@@ -88,7 +88,7 @@ import {
 } from '../site/drone-panel.js';
 import { bimSaveCurrentView } from '../views/saved-views.js';
 import { A3D_XV, bimXvCommand, bimXvDy, bimXvPos, bimXvSet, bimXvState } from '../views/explode-view.js';
-import { bimLtMenuClose } from '../sheets/layout-tabs.js';
+import { bimLayoutNew, bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoLayoutSvg } from '../sheets/layout-open.js';
 import { bimBoardById, bimBoardHtmlFor } from '../sheets/boards.js';
 import {
@@ -116,6 +116,8 @@ import {
   bimLbdChartMenu, bimLbdCols, bimLbdKpiMenu, bimLbdRows, bimLbdRun, bimLbdSchedMenu, bimLbdState
 } from '../sheets/live-board-draw.js';
 import { A3D_BDE } from '../sheets/board-design-edit.js';
+import { A3D_LDR, bimLdrOn } from '../sheets/layout-view.js';
+import { bimLdrCatchable, bimLdrPrompt } from '../sheets/layout-draw-run.js';
 import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
@@ -134,6 +136,9 @@ import {
     return bimFigCat().map(function(E){return {f:E.f,kind:E.kind,cat:E.cat,name:E.name,kpis:E.kpis,has:E.f==='text'||!!bimFigSrc(ctx,E.f,null)};});
   };
   window.__a3dBrdCapture=function(kind,narrow){var c=bimFigCapture(kind,!!narrow);return {order:c.order,notes:!!c.notes,cls:c.order.map(function(f){return c.figs[f].cls||null;})};};
+  window.__a3dLayoutNew=function(){return bimLayoutNew();};
+  window.__a3dLdr=function(){var P=A3D_LDR;return {on:bimLdrOn(),id:P.id,tool:P.tool,pts:P.pts.length,vp:P.vp,z:P.z,x:P.x,y:P.y,fit:P.fit,snap:P.snap?P.snap.kind:null,typed:P.typed,word:P.word,say:bimLdrOn()?bimLdrPrompt():'',sel:A3D_BDE.sel.slice()};};   /* __acad3dV390 */
+  window.__a3dLdrCatch=function(){return bimLdrOn()?bimLdrCatchable().L.map(function(q){return q.slice();}):[];};
   window.__a3dBrdRecord=function(id){var b=bimBoardById(id);return b?JSON.parse(JSON.stringify(b)):null;};
   /* __acad3dV175c WO-18: a drawing layout's vector page, as Print and Print set write it */
   window.__a3dBdeSelect=function(ids){A3D_BDE.sel=(ids||[]).slice();refreshProps();return A3D_BDE.sel.length;};

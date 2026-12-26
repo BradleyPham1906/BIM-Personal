@@ -145,7 +145,7 @@ import { refreshBrowser } from './presentation-panel.js';
     if(vp.kind==='plan'){
       var lv=null,i;for(i=0;i<A3D.levels.length;i++)if(A3D.levels[i].id===vp.refId){lv=A3D.levels[i];break;}
       if(!lv)return {error:'Level no longer exists'};
-      return {label:'Floor Plan: '+lv.name,cam:{yaw:0,pitch:1.52,tx:0,ty:lv.elev+0.01,tz:0},flat:true,
+      return {label:'Floor Plan: '+lv.name,cam:{yaw:0,pitch:Math.PI/2-1e-6,tx:0,ty:lv.elev+0.01,tz:0},flat:true,
         levelId:lv.id,levelFilter:true,section:null};
     }
     if(vp.kind==='elevation'){
@@ -380,8 +380,8 @@ import { refreshBrowser } from './presentation-panel.js';
     ctx.fillText('Drawn by: '+(tb.drawnBy||'-')+'   Checked by: '+(tb.checkedBy||'-'),x+4,y+rowH*1.5);
     ctx.fillText((tb.client||''),x+4,y+rowH*2.5);
     ctx.fillText(new Date().toLocaleDateString(),x+w*0.62+4,y+rowH*2.5);
-    ctx.font='9px system-ui,sans-serif';ctx.fillText('Sheet Name',x+4,y+rowH*3.5-6);
-    ctx.font='11px system-ui,sans-serif';ctx.fillText(sheet.name||'Untitled',x+4,y+rowH*3.5+4);
+    ctx.font='6px system-ui,sans-serif';ctx.fillText('Sheet name',x+4,y+rowH*3.5-6.5);   /* __acad3dV390: the label over the name, not on it */
+    ctx.font='10px system-ui,sans-serif';ctx.fillText(sheet.name||'Untitled',x+4,y+rowH*3.5+3.5);
     ctx.font='bold 16px system-ui,sans-serif';ctx.textAlign='right';
     ctx.fillText(sheet.number||'',x+w-4,y+rowH*3);
     ctx.restore();

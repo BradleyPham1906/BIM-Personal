@@ -468,7 +468,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       var obCut=!(bimPresentGraphics()&&(bimResolveGraphics(ob,'presentation')||{}).shadow);
       var obq=bimXvPos(ob);   /* __acad3dV275 */
       for(j=0;j<m.v.length;j++){wv.push([m.v[j][0]+obq[0],m.v[j][1]+obq[1],m.v[j][2]+obq[2]]);}
-      var obFk=capMode&&!pic?-1:bimFlFtf(ob),obYs=null,obLo=Infinity,obHi=-Infinity;   /* __acad3dV384: a mass's floors, and no line across its flat faces; a plotted sheet as it was */
+      var obFk=capMode&&!pic&&!A3D.mapFrame?-1:bimFlFtf(ob),obYs=null,obLo=Infinity,obHi=-Infinity;   /* __acad3dV384: a mass's floors, and no line across its flat faces; a plotted sheet as it was; __acad3dV390: a viewport on a sheet like the model */
       if(obFk>0&&m.f.length<=4000&&bimFlShown(ob,obFk,V,W,H)){wv.forEach(function(p){obLo=Math.min(obLo,p[1]);obHi=Math.max(obHi,p[1]);});obYs=bimFlLevels(obLo,obHi,obFk);}
       var obCuts=function(P){var out=[];obYs.forEach(function(y){bimFlCut(P,y).forEach(function(s){out.push([toScreen(s[0],V,W,H),toScreen(s[1],V,W,H)]);});});return out;};
       var obSoft=pic&&pic.lines?pic.lines(m):obFk>=0&&!m.fe?(bimFlEdges(m)||{}).soft:null;   /* __acad3dV373: on a print, no line across a flat face */

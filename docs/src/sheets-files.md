@@ -19,14 +19,33 @@ order: 8
   - **Present** shows it as on screen; the wheel scrolls it to its end, then goes on to the next
     page. **Print set** prints it on A3 landscape pages of its own, in its place in the set.
 - **Printing one sheet:** `PLOT`.
-- **A sheet as a layout:** **Open as layout** on the sheet's bar (or `SHEETLAYOUT`) moves the sheet into the board
-  editor as a drawing layout, in its place in the set, with its number, name and page. Its frame and title block are
-  the board's own, each viewport becomes a map frame at its scale, and a rooms or levels schedule comes too. From
-  there you can draw on it, align things and work with layers, as on any board. Live values and charts are left out
-  of a drawing layout's Draw menu. **Work in viewport**, in a frame's Properties, opens its view in the model, and the
-  layout's tab brings you back. Print and Print set print it as one vector page, each frame's drawing clipped to the
-  frame. Undo brings the sheet back. A sheet whose size is not in the page gallery, or that holds another schedule,
-  says why it cannot move yet. Sheets are never moved on their own.
+- **An older sheet** opens as it was. **Draw on this sheet**, on its bar (or `SHEETLAYOUT`), makes it one to draw on, in its
+  place in the set, with its number, name and page. Each viewport keeps its scale, and a rooms or levels schedule comes too.
+  Undo brings the old sheet back. A sheet whose size is not in the page gallery, or that holds another schedule, says why it
+  cannot change yet. Older sheets are never changed on their own.
+
+## Draw on a sheet
+
+**+ Layout**, **Drawing sheet**, in the Presentation panel, opens a new sheet: the paper, its frame and title block, and a row
+of tools above it. It works as a layout in AutoCAD does.
+
+- **Line, Polyline, Rectangle, Circle, Arrow** (`L`, `PL`, `REC`, `C`): click the points. Type a length and press Enter for an
+  exact one, in millimetres of paper, or inches in a feet project. Enter ends a line, Enter again takes the same tool, Esc
+  leaves it. The line at the foot of the window says what to do next.
+- **Text** (`T`): click, then type on the paper.
+- **Viewport** (`MV`): click two corners, then choose the view. It gets a scale that fits. Double-click it to pan and zoom
+  inside it, and double-click the paper to go back. Scale and **Lock the view** are in Properties. Pulling its corner shows
+  more of the drawing and keeps the scale.
+- **Dimension** (`DIM`): click two points, then where the line goes. On the paper it gives the length on paper; over a viewport
+  that shows a plan or an elevation, the building's own length. It follows the viewport's scale. It does not follow a wall that
+  is moved later: draw it again.
+- **More** has the ellipse, polygon, star, image, legend, north arrow, scale bar, schedules, page size, the title block's words,
+  and the exports.
+- **Changing things:** click one, then drag it or its corners. A box dragged to the right takes what is inside it; to the left,
+  what it touches. Delete removes. Everything is on the project's layers.
+- **Moving about:** the wheel zooms, the middle button or two fingers pan, **Fit** shows the whole sheet.
+- Snap catches the ends and middles of what is on the paper; Ortho keeps lines straight (F3, F8).
+- Print, Print set and Present show the sheet as it is on screen.
 
 ## Present the design
 

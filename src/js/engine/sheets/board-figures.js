@@ -13,6 +13,7 @@ import { bimPgBoardPage, bimPgValid } from './page-sizes.js';
 import { bimDbFig, bimDbFigs, bimDbWhy } from './design-boards.js';
 import { bimRptTokens } from './report-build.js';
 import { bimBdsHtml } from './board-design.js';
+import { bimLdrHtml } from './layout-view.js';
 
   /* ================= __acad3dV172b: a board's figures, arranged =================
      docs/research/research-ladybug-weather-comfort.md, 13. Every figure the boards draw has a name of its own
@@ -254,6 +255,7 @@ import { bimBdsHtml } from './board-design.js';
     if(A3D_CLB.kind==='custom'){
       if(!B)return '<div class="a3d-clb-bar"><div class="a3d-clb-bart">Board</div><button type="button" class="a3d-clb-btn" data-clb="close" aria-label="Close the board">Close</button></div>'+
         '<div class="a3d-clb-page"><div class="a3d-clb-empty">This board is no longer in the set.</div></div>';
+      if(edit&&B.drawing&&bimPgBoardPage(B))return bimLdrHtml(B);   /* __acad3dV390: a sheet has its own screen */
       return bimBrdCustomHtml(B,edit);
     }
     if(B&&B.figs)figs=B.figs;
@@ -353,7 +355,7 @@ import { bimBdsHtml } from './board-design.js';
     var A=root&&root.querySelectorAll?root.querySelectorAll('.a3d-clb-arr'):[],i,p,cs,w,z;
     for(i=0;i<A.length;i++){
       p=A[i].parentNode;
-      if(!p)continue;
+      if(!p||(p.className==='a3d-ldr-pan'))continue;   /* __acad3dV390: a sheet's zoom is its own */
       cs=(p.ownerDocument.defaultView||window).getComputedStyle(p);
       w=p.clientWidth-(parseFloat(cs.paddingLeft)||0)-(parseFloat(cs.paddingRight)||0);
       z=w>0?Math.min(1,w/(parseFloat(A[i].getAttribute('data-w'))||BIM_BRD_W0)):1;   /* __acad3dV174c: a board's page, at its own width */

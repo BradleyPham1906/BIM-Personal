@@ -37,13 +37,14 @@ import {
 import { A3D_PAGES, bimPageKeyAct, bimPagesKeyDo } from './pages-display.js';
 import { bimSheetEvtToMM, bimSheetHitTest, bimSheetOnScreen } from './present.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
-import { bimLoLayoutSvg } from './layout-open.js';
+import { bimLoLayoutSvg, bimLoOpenSheet } from './layout-open.js';
 import { bimBoardPrintHtml, bimClbCss, bimPresSeq } from './boards.js';
 import { bimBoardKey, bimBoardLabel } from './board-figures.js';
 import {
   bimPgBoardPage, bimPgEnsureSheetSize, bimPgGalleryHtml, bimPgGalleryWire, bimPgSheetKey
 } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
+import { bimLprMissing, bimLprPicture } from './layout-print.js';
 import { refreshBrowser } from './presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
 
@@ -316,7 +317,7 @@ import { closeDlg } from '../ui/touch-input.js';
       if(!bimPgEnsureSheetSize(sk)){document.getElementById('a3d-dlgerr').textContent='That page size is not known';return;}
       closeDlg();
       var s=bimAddSheet(num,name||'Untitled',sk);
-      bimActivateView('sheet',s.id);   /* __acad3dV116: through the view path, so the view state says Sheet */
+      if(!bimLoOpenSheet(s.id,true))bimActivateView('sheet',s.id);   /* __acad3dV116: through the view path, so the view state says Sheet; __acad3dV390: ready to draw on */
     }
     d.addEventListener('click',function(ev){
       var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
@@ -780,8 +781,8 @@ import { closeDlg } from '../ui/touch-input.js';
     t(x+1.4,y+rowH*1.5,'Drawn by: '+(tb.drawnBy||'-')+'   Checked by: '+(tb.checkedBy||'-'),2.6,false);
     t(x+1.4,y+rowH*2.5,tb.client||'',2.6,false);
     t(vx+1.4,y+rowH*2.5,new Date().toLocaleDateString(),2.6,false);
-    t(x+1.4,y+rowH*3.5-2.0,'Sheet Name',3.0,false);
-    t(x+1.4,y+rowH*3.5+1.6,sheet.name||'Untitled',3.8,false);
+    t(x+1.4,y+rowH*3.5-2.2,'Sheet name',2.0,false);   /* __acad3dV390 */
+    t(x+1.4,y+rowH*3.5+1.2,sheet.name||'Untitled',3.3,false);
     t(x+w-1.4,y+rowH*3,sheet.number||'',5.4,true,'end');
     return parts.join('');
   }
@@ -808,12 +809,13 @@ import { closeDlg } from '../ui/touch-input.js';
         }else if(vp.kind==='plan'){
           try{
             inner=bimBuildPlanViewportSVG(vp,src,xMM,yMM,wMM,hMM,mode).svg;
+            if(sheet.own&&bimLprMissing(src,inner))inner=bimLprPicture(src,vp);   /* __acad3dV390: a mass or a stair has no line drawing yet: the picture the sheet shows */
           }catch(ePV){
             console.warn('[BIM] Vector plan viewport failed, falling back to raster: ',ePV);
             inner=bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM);
           }
         }else{
-          inner=bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM);
+          inner=sheet.own?bimLprPicture(src,vp):bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM);   /* __acad3dV390 */
         }
       }
       if(errMsg){
@@ -822,16 +824,16 @@ import { closeDlg } from '../ui/touch-input.js';
           '<text x="'+(xMM+wMM/2).toFixed(3)+'" y="'+(yMM+hMM/2).toFixed(3)+'" font-size="3.2" text-anchor="middle" dominant-baseline="middle" fill="#cc3333">'+bimEscXml(errMsg)+'</text>';
       }
       body.push('<g clip-path="url(#'+clipId+')">'+inner+'</g>');
-      body.push('<rect x="'+(xMM+0.15).toFixed(3)+'" y="'+(yMM+0.15).toFixed(3)+'" width="'+Math.max(0,wMM-0.3).toFixed(3)+'" height="'+Math.max(0,hMM-0.3).toFixed(3)+'" fill="none" stroke="#888888" stroke-width="0.3"/>');
+      body.push('<rect x="'+(xMM+0.15).toFixed(3)+'" y="'+(yMM+0.15).toFixed(3)+'" width="'+Math.max(0,wMM-0.3).toFixed(3)+'" height="'+Math.max(0,hMM-0.3).toFixed(3)+'" fill="none" stroke="'+(sheet.own?'#0b0b0b':'#888888')+'" stroke-width="0.3"/>');
       var scaleTxt=vp.kind==='schedule'?'':(vp.scaleMode==='ratio'?(' — 1 : '+vp.scaleDenom):' — Fit');
       var lbl=(vp.label||'')+scaleTxt;
-      body.push('<text x="'+(xMM+0.8).toFixed(3)+'" y="'+(yMM+hMM+2.6).toFixed(3)+'" font-size="3.0" font-weight="bold" fill="#222222">'+bimEscXml(lbl)+'</text>');
+      if(!vp.bare)body.push('<text x="'+(xMM+0.8).toFixed(3)+'" y="'+(yMM+hMM+2.6).toFixed(3)+'" font-size="3.0" font-weight="bold" fill="#222222">'+bimEscXml(lbl)+'</text>');
     }
-    body.push(bimBuildTitleBlockSVG(sheet));
+    if(!sheet.own)body.push(bimBuildTitleBlockSVG(sheet));
     return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+W+' '+H+'" width="'+W+'mm" height="'+H+'mm" font-family="system-ui,sans-serif">\n'+
       '<defs>'+defs.join('')+'</defs>\n'+
       '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#ffffff"/>\n'+
-      '<rect x="0.4" y="0.4" width="'+(W-0.8)+'" height="'+(H-0.8)+'" fill="none" stroke="#333333" stroke-width="0.5"/>\n'+
+      (sheet.own?'':'<rect x="0.4" y="0.4" width="'+(W-0.8)+'" height="'+(H-0.8)+'" fill="none" stroke="#333333" stroke-width="0.5"/>\n')+
       body.join('\n')+(extra?'\n'+extra:'')+'\n</svg>\n';
   }
   function bimExportSheetSVG(){
@@ -960,7 +962,8 @@ import { closeDlg } from '../ui/touch-input.js';
   }
 export {
   bimBuildPlanViewportSVG, bimBuildSheetSVG, bimExportSheetPNG, bimExportSheetSVG, bimKeyForControl,
-  bimOpenAddViewportDlg, bimOpenNewSheetDlg, bimOpenSheetPropsDlg, bimOpenTitleBlockDlg, bimPrintSet,
-  bimPrintSetHtml, bimPrintSheet, bimSetModelSpace, bimSetPaperSpace, bimSheetContextMenu, bimSheetDblClick,
-  bimSheetKey, bimSheetPointerDown, bimSheetPointerMove, bimSheetPointerUp, bimSheetVp, bimSheetWheel
+  bimNextScale, bimOpenAddViewportDlg, bimOpenNewSheetDlg, bimOpenSheetPropsDlg, bimOpenTitleBlockDlg,
+  bimPrintSet, bimPrintSetHtml, bimPrintSheet, bimRasterImageEmbed, bimSetModelSpace, bimSetPaperSpace,
+  bimSheetContextMenu, bimSheetDblClick, bimSheetKey, bimSheetPointerDown, bimSheetPointerMove,
+  bimSheetPointerUp, bimSheetVp, bimSheetWheel
 };

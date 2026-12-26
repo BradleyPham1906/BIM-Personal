@@ -86,7 +86,7 @@ test('WO-18 the vector page: the frames back as viewports at their scales and pa
     [['plan', 'lvl-0', 'ratio', 100], ['elevation', 'front', 'ratio', 200], ['schedule', 'rooms', 'fit', 100]]);
   assert.deepEqual(S.viewports[0].pan, [1.5, -2]);
   const svg = E.bimLoShapesSvg(B);
-  assert.match(svg, /<text x="10" y="[0-9.]+" font-size="3\.175"[^>]*fill="#112233">Note &amp; &lt;b&gt;<\/text>/);
+  assert.match(svg, /<text x="10" y="[0-9.]+" font-size="4\.233"[^>]*fill="#112233">Note &amp; &lt;b&gt;<\/text>/);
   assert.match(E.bimLoLayoutSvg({ ...B, objs: B.objs.concat([{ id: 'e10', t: 'kpi', x: 0, y: 0, w: 1, h: 1 }]) }, 'technical').why, /indicator/);
   assert.equal(E.bimLoLayoutSvg({ ...B, drawing: false }, 'technical').why, 'not a drawing layout');
 });

@@ -64,11 +64,12 @@ import {
   bimLayoutNew, bimLayoutTabsDraw, bimLtMenuOpen, bimRenderLayoutTabs, bimSheetMenu, bimSheetRename
 } from './layout-tabs.js';
 import { bimLyDupNumbers, bimLyLabel } from './layouts.js';
+import { bimLoOpenSheet } from './layout-open.js';
 import {
   bimBoardById, bimBoardMenu, bimBoardMenuDo, bimBoardMenuItems, bimBoardSetNum, bimLayoutAddMenu,
-  bimLyEntries, bimPresBoardThumb, bimPresMoveNear, bimPresOpenBoard, bimPresSeq
+  bimLyEntries, bimPresBoardThumb, bimPresData, bimPresMoveNear, bimPresOpenBoard, bimPresSeq
 } from './boards.js';
-import { bimBoardLabel } from './board-figures.js';
+import { bimBoardLabel, bimClbWhich } from './board-figures.js';
 import { bimPrdGet, bimPrdPanelHtml, bimPrdStudySet, bimPresentDesign } from './design-present.js';
 import { bimRptHas, bimRptMenu, bimRptStatus } from './report-build.js';
 import { groundPoint } from '../bim/csg-booleans.js';
@@ -114,7 +115,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
           '<div class="a3d-prpthumb a3d-prpbthumb"><iframe data-prpbframe="'+bimEsc(e.id)+'" tabindex="-1" aria-hidden="true" title=""></iframe></div>'+
           '<div class="a3d-prpcap"><span class="a3d-prpno">'+(i+1)+'</span>'+
           (A3D_PRP.edit===e.id?'<input type="text" class="a3d-prpren" maxlength="12" data-prpren="'+bimEsc(e.id)+'" value="'+bimEsc(e.b.num||'')+'" aria-label="The board\'s number">':'<span class="a3d-prpname">'+bimEsc(lab)+'</span>')+   /* __acad3dV389 */
-          '<span class="a3d-prptag">Board</span></div></div>';
+          '<span class="a3d-prptag">'+(e.b.drawing?'Sheet':'Board')+'</span></div></div>';
         continue;
       }
       s=e.s;d=bimPresThumbDims(s);lab=bimSheetLabel(s);
@@ -205,6 +206,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   function bimPresOpenPage(id){
     if(bimBoardById(id))return bimPresOpenBoard(id);   /* __acad3dV162 */
     if(!bimSheetById(id)){a3dToast('That page is no longer in the project');return false;}
+    if(!bimSheetById(id).viewports.length&&bimLoOpenSheet(id))return true;   /* __acad3dV390: a sheet with nothing on it opens to be drawn on */
     if(A3D_CLB.open)bimClbClose();
     if(bimSheetOnScreen()&&A3D_PAGES.display==='pages'){
       if(id!==A3D.activeSheetId)bimPagesSetCurrent(id);
@@ -215,6 +217,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   }
   function bimPresEditLayout(id){
     if(!bimSheetById(id))return false;
+    if(!bimSheetById(id).viewports.length&&bimLoOpenSheet(id))return true;   /* __acad3dV390 */
     bimPagesSetDisplay('layout');
     return bimActivateView('sheet',id);
   }
@@ -408,9 +411,11 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     }
 
     // ---- Sheets ----
-    h+=bimBrowserGroup('sheets','Sheets',A3D.sheets.length,0);
+    var lays=bimPresData().boards.filter(function(b){return b.drawing;});   /* __acad3dV390: the drawing layouts are sheets too */
+    h+=bimBrowserGroup('sheets','Sheets',A3D.sheets.length+lays.length,0);
     if(O.sheets){
-      if(!A3D.sheets.length)h+='<div class="a3d-bempty" style="padding-left:18px">none yet -- use + Sheet above</div>';
+      if(!A3D.sheets.length&&!lays.length)h+='<div class="a3d-bempty" style="padding-left:18px">none yet -- use + Sheet above</div>';
+      lays.forEach(function(b){h+=bimBrowserLeaf(bimLyLabel(b.num,b.name),{data:'data-a3dbsheetgo="'+bimEsc(b.id)+'"',sel:bimClbWhich()===b.id&&A3D_CLB.open,ico:'\u25a4'},1);});
       for(i=0;i<A3D.sheets.length;i++){
         var sh=A3D.sheets[i];
         h+=bimBrowserLeaf(bimSheetLabel(sh),{data:'data-a3dbsheetgo="'+sh.id+'"',   /* __acad3dV116 */

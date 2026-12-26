@@ -95,7 +95,7 @@ import {
 } from '../sheets/viewports.js';
 import { bimBrowserToggle } from './project-browser.js';
 import { A3D_LT_EDITING, bimLayoutRename, bimLayoutTabMenu, bimLtMenuClose } from '../sheets/layout-tabs.js';
-import { bimLoOpenSheet } from '../sheets/layout-open.js';
+import { bimLoGo, bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
 import { onDown, onMove, onUp, onWheel, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 import { bimSubmitTouchLen, onKey, onTouchEnd, onTouchMove, onTouchStart } from './touch-input.js';
@@ -228,7 +228,7 @@ import { size } from './canvas-size.js';
           '<button class="a3d-btn a3d-lyonly" id="a3d-sheettbedit" title="Edit title block info">Title Block</button>'+
           '<button class="a3d-btn a3d-lyonly" id="a3d-sheetpng" title="Export sheet as PNG">Export PNG</button>'+
           '<button class="a3d-btn a3d-lyonly" id="a3d-sheetsvg" title="Export sheet as vector SVG">Export SVG</button>'+
-          '<button class="a3d-btn a3d-lyonly" id="a3d-sheetlayout" title="Open this sheet as a layout in the board editor: its viewports become map frames (Undo brings the sheet back)">Open as layout</button>'+   /* __acad3dV175c WO-18 */
+          '<button class="a3d-btn a3d-btn-pri a3d-lyonly" id="a3d-sheetlayout" title="Lines, text, dimensions and viewports on this sheet (Undo brings the sheet back)">Draw on this sheet</button>'+   /* __acad3dV175c WO-18 */
           '<button class="a3d-btn a3d-btn-pri a3d-lyonly" id="a3d-sheetprint" title="Print sheet (vector)">Print</button>'+
           '<button class="a3d-btn a3d-btn-pri" id="a3d-sheetpresent" title="Present the pages full screen, one at a time, from this one">Present</button>'+   /* __acad3dV122 */
           '<button class="a3d-btn" id="a3d-sheetclose" title="Close (back to model)">× Close</button>'+
@@ -406,7 +406,7 @@ import { size } from './canvas-size.js';
       if((b=cl('[data-a3dbview3d]'))){bimActivateView('3d');return;}
       if((b=cl('[data-a3dbviewpreset]'))){bimActivateView('elev',b.getAttribute('data-a3dbviewpreset'));return;}
       if((b=cl('[data-a3dbviewgo]'))){bimActivateView('saved',b.getAttribute('data-a3dbviewgo'));return;}
-      if((b=cl('[data-a3dbsheetgo]'))){bimActivateView('sheet',b.getAttribute('data-a3dbsheetgo'));return;}
+      if((b=cl('[data-a3dbsheetgo]'))){bimLoGo(b.getAttribute('data-a3dbsheetgo'));return;}   /* __acad3dV390 */
       if((b=cl('[data-a3dbsched]'))){
         var k=b.getAttribute('data-a3dbsched');
         if(el.schedcat){el.schedcat.value=k;}
@@ -1026,7 +1026,7 @@ import { size } from './canvas-size.js';
         var k=tab.getAttribute('data-lt');
         if(k==='model')bimShowModel();
         else if(k==='new'){var r=tab.getBoundingClientRect();bimLayoutAddMenu(r.left,r.top-4);}   /* __acad3dV175c: + Layout */
-        else if(k==='sheet')bimActivateView('sheet',tab.getAttribute('data-ltsheet'));
+        else if(k==='sheet')bimLoGo(tab.getAttribute('data-ltsheet'));
         else if(k==='board')bimPresOpenBoard(tab.getAttribute('data-ltsheet'));
       });
       ltBox.addEventListener('dblclick',function(ev){

@@ -18,6 +18,8 @@ import { A3D_BIMG, bimBimgMissing, bimBimgUrl } from './board-images.js';
 import { bimLiveMarks, bimLiveShow } from './live-sources.js';
 import { bimLbdHtml } from './live-board-draw.js';
 import { bimBmapHtml } from './board-map.js';
+import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
+import { bimLdrDimText } from './layout-draw-run.js';
 
 
   /* ================= __acad3dV174a: a board's objects, drawn =================
@@ -95,6 +97,11 @@ import { bimBmapHtml } from './board-map.js';
     if(t==='sched'||t==='kpi'||t==='rchart')return bimLbdHtml(n,ox,oy,ctx);   /* __acad3dV175b */
     if(t==='border')return '<div'+bimBdsAttr(n,'a3d-clb-dbdr',ctx)+' style="'+bimBdsPos(bimBobBox(n),ox,oy)+'border:'+bimBdsPx(n.sw)+'px solid #0b0b0b;'+bimBdsComp(n,ctx)+'"></div>';
     b=bimBobBox(n);
+    if(t==='pline'||t==='dim'){   /* __acad3dV390: in millimetres, as the print draws them */
+      Wp=Math.max(0.1,b.w);Hp=Math.max(0.1,b.h);
+      return '<svg'+bimBdsAttr(n,'a3d-clb-dshp ln',ctx)+' xmlns="http://www.w3.org/2000/svg" style="left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;width:'+bimBdsPx(Wp)+'px;height:'+bimBdsPx(Hp)+'px;'+bimBdsComp(n,ctx)+
+        '" viewBox="0 0 '+Wp+' '+Hp+'">'+(t==='pline'?bimLdrPlineSvg(n,b.x,b.y,ctx.edit):bimLdrDimSvg(n,bimClbE(bimLdrDimText(n)),b.x,b.y,ctx.edit))+'</svg>';
+    }
     if(t==='line'){   /* a level line's box is 0 high, and an SVG of no size is not painted: it grows by its stroke and heads */
       S=bimBdsShape(n,ctx.edit);
       pd=bimBrdPx(Math.max(8,bimBdsPx(n.sw)*4)+2);Wp=bimBrdPx(S[1]+2*pd);Hp=bimBrdPx(S[2]+2*pd);
@@ -154,10 +161,14 @@ import { bimBmapHtml } from './board-map.js';
   /* __acad3dV174c: a title block's fields, from the project and the board: ISO 7200's eight mandatory ones (legal
      owner, identification number, date of issue, sheet number, title, approval person, creator, document type), or a
      US title strip with the same facts, stacked */
+  /* __acad3dV390: its fields, for the page and the print: [label, value] */
+  function bimBdsTbFields(n,B){
+    var tb=A3D.titleBlock||{},i=B?bimPresIndex(B.id):-1,N=bimPresSeq().length;
+    return [['Title',B?bimBoardLabel(B):''],['Project',bimProjectLabel()],['Legal owner',tb.client||''],['Created by',tb.drawnBy||''],['Approved by',tb.checkedBy||''],
+      ['Document type',B&&B.drawing?'Drawing':'Presentation board'],['Identification',n.num||''],['Date of issue',n.dt||bimBdsToday()],['Sheet',i>=0?(i+1)+' of '+N:'']];
+  }
   function bimBdsTblock(n,ox,oy,ctx){
-    var tb=A3D.titleBlock||{},B=ctx.B,i=B?bimPresIndex(B.id):-1,N=bimPresSeq().length,dt=n.dt||bimBdsToday(),F,h,c,fs=bimBdsPx(2.4),fl=bimBdsPx(1.8);
-    F=[['Title',B?bimBoardLabel(B):''],['Project',bimProjectLabel()],['Legal owner',tb.client||''],['Created by',tb.drawnBy||''],['Approved by',tb.checkedBy||''],
-      ['Document type','Presentation board'],['Identification',n.num||''],['Date of issue',dt],['Sheet',i>=0?(i+1)+' of '+N:'']];
+    var F=bimBdsTbFields(n,ctx.B),h,c,fs=bimBdsPx(2.4),fl=bimBdsPx(1.8);
     c=function(f,big){return '<div class="a3d-clb-dtbc"><span style="font-size:'+fl+'px">'+bimClbE(f[0])+'</span><b style="font-size:'+(big?bimBdsPx(4):fs)+'px">'+bimClbE(f[1]||'-')+'</b></div>';};
     if(n.st==='us')h='<div class="a3d-clb-dtbs">'+F.map(function(f,j){return c(f,j===0);}).join('')+'</div>';
     else h='<div class="a3d-clb-dtbi">'+c(F[0],true)+'<div class="a3d-clb-dtbr">'+c(F[1])+c(F[2])+'</div><div class="a3d-clb-dtbr">'+c(F[3])+c(F[4])+c(F[5])+'</div>'+
@@ -219,4 +230,7 @@ import { bimBmapHtml } from './board-map.js';
   }
   /* an image that arrives from the database: the open board drawn again with it, and the thumbnails */
   A3D_BIMG.redraw=function(){bimClbRefresh();};
-export { bimBdsAttr, bimBdsComp, bimBdsFigBoxer, bimBdsHtml, bimBdsPos, bimBdsPres, bimBdsPx, bimBdsToday };
+export {
+  bimBdsAttr, bimBdsComp, bimBdsFigBoxer, bimBdsHtml, bimBdsPos, bimBdsPres, bimBdsPx, bimBdsShown,
+  bimBdsTbFields, bimBdsToday
+};

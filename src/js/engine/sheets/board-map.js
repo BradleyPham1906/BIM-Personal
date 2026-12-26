@@ -17,6 +17,7 @@ import { bimBrdPx } from './board-figures.js';
 import { bimBobBox } from './board-objects.js';
 import { bimRptLegend } from './report-model.js';
 import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
+import { bimLprVpTitle } from './layout-print.js';
 
 
   /* ================= __acad3dV174d: map frames on a board, and their surround =================
@@ -31,8 +32,10 @@ import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
      - the scale bar is a 1-2-5 number, the largest whose two divisions fit between 15 and 40 per cent of the frame's
        width; metres to kilometres at 1000 m, feet to miles at a quarter mile (D15; the research's chooser, 240 of 240
        cases from 1:1 to 1:50,000,000). */
-  var A3D_BMAP={img:{},busy:false};
+  var A3D_BMAP={img:{},busy:false,f:1};
   function bimBmapPxMm(){return 96/25.4*2;}   /* drawn at twice the page's pixels, so print is crisp */
+  /* __acad3dV390: and at more when a sheet is looked at close up (A3D_BMAP.f), as far as 16 million pixels */
+  function bimBmapPxOf(n){var k=bimBmapPxMm(),f=A3D_BMAP.f||1;while(f>1&&n.w*n.h*k*k*f*f>16e6)f--;return k*f;}
   /* the sources a frame can show: the sheets' own, schedules aside */
   function bimBmapSources(){return bimSheetSourceOptions().filter(function(s){return s.kind!=='schedule';});}
   function bimBmapSrc(n){
@@ -62,10 +65,10 @@ import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
   /* the frame's picture, as a data URL, drawn when the model, the frame or the basemap's tiles have changed */
   function bimBmapHash(h,s){var i;for(i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return ((h<<5)-h+124)|0;}
   function bimBmapUrl(n,bid){
-    var src=bimBmapSrc(n),k=bimBmapPxMm(),key,cv,u,tiles=0,t,ck=(bid||'')+'|'+n.id;   /* ids repeat across boards: the board's id too */
+    var src=bimBmapSrc(n),k=bimBmapPxOf(n),key,cv,u,tiles=0,t,ck=(bid||'')+'|'+n.id;   /* ids repeat across boards: the board's id too */
     if(src.error)return {error:src.error};
     for(t in A3D_MAP.cache)if(A3D_MAP.cache.hasOwnProperty(t)&&A3D_MAP.cache[t].state==='ok')tiles=bimBmapHash(tiles,t);   /* __acad3dV178: which tiles, not how many */
-    key=A3D_REV+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
+    key=A3D_REV+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+k+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
     if(A3D_BMAP.img[ck]&&A3D_BMAP.img[ck].key===key)return {url:A3D_BMAP.img[ck].url};
     if(A3D_BMAP.busy)return {error:'A frame inside a frame is not drawn'};
     A3D_BMAP.busy=true;A3D.mapFrame=true;
@@ -149,7 +152,8 @@ import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
       r=bimBmapUrl(n,ctx.B?ctx.B.id:'');cr=bimBmapCreditText();
       if(r.error)return '<div'+attr('a3d-clb-dmap ph')+' style="'+pos+'"><span>'+bimClbE(r.error)+'</span></div>';
       return '<div'+attr('a3d-clb-dmap')+' style="'+pos+'"><img alt="'+bimClbE(n.nm||'Map frame')+'" src="'+r.url+'">'+
-        (cr?'<span class="a3d-clb-dmapcr" style="font-size:'+bimBdsPx(1.8)+'px">'+bimClbE(cr)+'</span>':'')+'</div>';
+        (cr?'<span class="a3d-clb-dmapcr" style="font-size:'+bimBdsPx(1.8)+'px">'+bimClbE(cr)+'</span>':'')+'</div>'+
+        (ctx.B&&ctx.B.drawing&&!n.nt?'<div class="a3d-clb-dmapt" style="left:'+bimBdsPx(n.x+0.8-ox)+'px;top:'+bimBdsPx(n.y+n.h+0.4-oy)+'px;font-size:'+bimBdsPx(3)+'px">'+bimClbE(bimLprVpTitle(n))+'</div>':'');   /* __acad3dV390: a view's title and scale, as it prints */
     }
     F=bimBmapFrameOf(n,ctx.allObjs||[]);
     if(n.t==='legend'){
@@ -183,4 +187,4 @@ import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
     }
     return '';
   }
-export { bimBmapBar, bimBmapFit, bimBmapHtml, bimBmapNiceDen, bimBmapSources };
+export { A3D_BMAP, bimBmapBar, bimBmapCreditText, bimBmapFit, bimBmapHtml, bimBmapNiceDen, bimBmapSources };

@@ -12,10 +12,12 @@ import {
 import { bimSheetOnScreen, bimSlideshowStart } from './present.js';
 import { bimOpenSheetPropsDlg, bimPrintSheet } from './viewports.js';
 import { bimLyTabs } from './layouts.js';
+import { bimLoOpenSheet } from './layout-open.js';
 import {
   bimBoardById, bimBoardMenuDo, bimBoardMenuItems, bimBoardSetNum, bimLayoutAddMenu, bimLyEntries,
   bimPresIndex, bimPresSeq, bimPresStep
 } from './boards.js';
+import { bimLdrOn } from './layout-view.js';
 import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV116: Model and layout tabs =================
@@ -46,7 +48,7 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
   function bimRenderLayoutTabs(){
     bimLayoutTabsDraw();
     var bar=document.getElementById('a3d-statusbar');
-    if(bar)bar.classList.toggle('a3d-onsheet',bimSheetOnScreen());   /* the model's level, coordinates and navigation step aside on paper; Snap, Grid and Ortho stay, one set for the model and every page (__acad3dV175c, D3) */
+    if(bar)bar.classList.toggle('a3d-onsheet',bimSheetOnScreen()||bimLdrOn());   /* the model's level, coordinates and navigation step aside on paper; Snap, Grid and Ortho stay, one set for the model and every page (__acad3dV175c, D3) */
     var sp=document.getElementById('a3d-stspace');
     if(sp){
       var onSheet=bimSheetOnScreen();
@@ -62,6 +64,8 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
   function bimLayoutNew(){
     var s=bimAddSheet(bimNextSheetNumber(),'Untitled',SHEET_NEW_SIZE);
     if(!s)return null;
+    var L=bimLoOpenSheet(s.id,true);   /* __acad3dV390: ready to draw on, with its frame and title block */
+    if(L){a3dToast('New sheet '+bimSheetLabel(s)+': press Viewport to show a plan on it');return L;}
     bimActivateView('sheet',s.id);
     a3dToast('New sheet '+bimSheetLabel(s));
     return s.id;

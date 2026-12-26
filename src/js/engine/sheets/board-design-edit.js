@@ -25,6 +25,9 @@ import { bimLbdChartMenu, bimLbdKpiMenu, bimLbdSchedMenu } from './live-board-dr
 import { bimBdsFigBoxer, bimBdsPos, bimBdsPres, bimBdsPx } from './board-design.js';
 import { bimBmapFit, bimBmapSources } from './board-map.js';
 import { bimBdePage } from './board-design-tools.js';
+import { bimLdrDimSync } from './layout-draw.js';
+import { bimLdrMore, bimLdrOn } from './layout-view.js';
+import { bimLdrDown, bimLdrLost, bimLdrMove, bimLdrOverlay, bimLdrUp } from './layout-point.js';
 import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
 
 
@@ -53,6 +56,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
   function bimBdeCommit(W,msg,sel){
     var F,T,Ly;
     bimBobLayApply(W,bimBdeFigBox(W),bimBdeMoveFig(W),false);   /* __acad3dV174b: the stacks laid out again */
+    bimLdrDimSync(W.objs);   /* __acad3dV390: a dimension stays on what it measures */
     F=bimBrdFigsValid(W.figs);
     if(!F){console.warn('[BIM] A board\'s new figures were not a list; nothing changed');return false;}
     T=bimBobValid(W.objs,F);Ly=bimBobLayValid(W.lay);
@@ -114,15 +118,18 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
   function bimBdeDrawKinds(){return [['rect','Rectangle'],['ellipse','Ellipse'],['line','Line'],['arrow','Arrow'],['poly','Polygon'],['star','Star'],['text','Text'],['image','Image…'],
     '-',['map','Map frame'],['legend','Legend'],['north','North arrow'],['sbar','Scale bar'],   /* __acad3dV174d */
     '-',['lvfield','Field\u2026'],['lvnumber','Number\u2026'],['lvsched','Schedule\u2026'],['lvkpi','Indicator\u2026'],['lvchart','Result chart\u2026']];}   /* __acad3dV175b */   /* __acad3dV175a: a value of the project, kept up to date */
+  /* __acad3dV390: one of its kinds chosen */
+  function bimBdeDrawDo(k,x,y){
+    if(k==='image')bimBdeAddImage();
+    else if(/^lv(field|number|sched|kpi|chart)$/.test(k))setTimeout(function(){   /* __acad3dV175b: the three kinds' menus too */
+      if(k==='lvfield')bimLvFieldMenu(x,y);else if(k==='lvnumber')bimLvNumberMenu(x,y);else if(k==='lvsched')bimLbdSchedMenu(x,y);else if(k==='lvkpi')bimLbdKpiMenu(x,y);else bimLbdChartMenu(x,y);
+    },0);   /* after this menu has closed */
+    else bimBdeAdd(k);
+  }
   function bimBdeDrawMenu(x,y){
+    if(bimLdrOn())return bimLdrMore(x,y);   /* __acad3dV390 */
     var Wd=bimBdeWork();   /* __acad3dV175c: a drawing layout's menu leaves out the live values and the charts (D4) */
-    bimLtMenuOpen(x,y,bimLoDrawKinds(bimBdeDrawKinds(),!!(Wd&&Wd.B&&Wd.B.drawing)).map(function(k){return k==='-'?k:[k[1],k[0]];}),function(k){
-      if(k==='image')bimBdeAddImage();
-      else if(/^lv(field|number|sched|kpi|chart)$/.test(k))setTimeout(function(){   /* __acad3dV175b: the three kinds' menus too */
-        if(k==='lvfield')bimLvFieldMenu(x,y);else if(k==='lvnumber')bimLvNumberMenu(x,y);else if(k==='lvsched')bimLbdSchedMenu(x,y);else if(k==='lvkpi')bimLbdKpiMenu(x,y);else bimLbdChartMenu(x,y);
-      },0);   /* after this menu has closed */
-      else bimBdeAdd(k);
-    });
+    bimLtMenuOpen(x,y,bimLoDrawKinds(bimBdeDrawKinds(),!!(Wd&&Wd.B&&Wd.B.drawing)).map(function(k){return k==='-'?k:[k[1],k[0]];}),function(k){bimBdeDrawDo(k,x,y);});
     return true;
   }
   /* a new object of a kind ('arrow' is a line with its head) on the current layer, at the top of the board's visible part */
@@ -247,6 +254,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
     return !!f&&(!s||(s.on&&!s.frozen&&!s.locked));
   }
   function bimBdeDown(ev){
+    if(bimLdrDown(ev))return;   /* __acad3dV390 */
     if(!bimBrdEditing()||(ev.button!==undefined&&ev.button>0))return;
     var t=ev.target,d=t&&t.closest?t.closest('.a3d-clb-dsn'):null,W,e,id,S,f,b;
     if(!d||t.closest('[data-brdmenu],[data-brdrsz]'))return;
@@ -267,8 +275,9 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
       bimBdeSelect(A3D_BDE.sel.indexOf(id)>=0?A3D_BDE.sel.filter(function(x){return x!==id;}):A3D_BDE.sel.concat([id]));
       ev.preventDefault();return;
     }
+    var held=bimLdrOn()&&A3D_BDE.sel.indexOf(id)>=0;   /* __acad3dV390: on a sheet a finger moves what is selected */
     if(A3D_BDE.sel.indexOf(id)<0)bimBdeSelect([id]);
-    if(ev.pointerType==='touch'&&!t.closest('[data-brdgrip]'))return;   /* a finger scrolls the board; Properties places it */
+    if(ev.pointerType==='touch'&&!held&&!t.closest('[data-brdgrip]'))return;   /* a finger scrolls the board; Properties places it */
     S=bimBdeSel(W).filter(function(x){return bimBdePickable(W,x);});
     if(!S.length)return;
     b=null;S.forEach(function(x){var q=bimBobBox(bimBobFind(W.objs,x).n,bimBdeFigBox(W));if(q)b=b?bimBobUnion(b,q):q;});
@@ -283,6 +292,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
     ev.preventDefault();
   }
   function bimBdeMoveEv(ev){
+    if(bimLdrMove(ev))return;   /* __acad3dV390 */
     var D=A3D_BDE.drag,b,k=bimBobPxMm(),dx,dy,px,py,f,w,h,s;
     if(!D||ev.pointerId!==D.pid)return;
     if(!D.moved&&Math.abs(ev.clientX-D.x0)<3&&Math.abs(ev.clientY-D.y0)<3)return;
@@ -312,6 +322,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
     ev.preventDefault();
   }
   function bimBdeUp(ev){
+    if(bimLdrUp(ev))return;   /* __acad3dV390 */
     var D=A3D_BDE.drag,f;
     if(!D||ev.pointerId!==D.pid)return;
     A3D_BDE.drag=null;
@@ -329,7 +340,10 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
     }
     bimBdeCommit(D.W,null,D.ids);
   }
+  /* __acad3dV390: a second finger: what the first began to move goes back */
+  function bimBdeDragOff(){var D=A3D_BDE.drag;if(D){A3D_BDE.drag=null;D.dom.forEach(function(e){e.style.transform='';});bimBdeOverlay(D.d,D.W,null);}}
   function bimBdeCancel(ev){
+    if(bimLdrOn()&&!A3D_BDE.drag){bimLdrLost();return;}
     var D=A3D_BDE.drag;
     if(!D||(ev&&ev.pointerId!==D.pid))return;
     A3D_BDE.drag=null;
@@ -392,7 +406,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
       b={x:b.x,y:b.y,w:b.w,h:b.h};
       if(live&&live.dx!==undefined){b.x+=live.dx;b.y+=live.dy;}
       if(live&&live.w!==undefined&&f.n.t!=='line'){b.w=Math.max(0.5,live.w);b.h=Math.max(0.5,live.h);}
-      hd=S.length===1&&f.n.t!=='fig'&&bimBdePickable(W,x);
+      hd=!bimLdrOn()&&S.length===1&&f.n.t!=='fig'&&bimBdePickable(W,x);
       h+='<div class="a3d-clb-dbox'+(f.n.mask?' mk':'')+'" style="'+bimBdsPos(b,0,0)+'">'+
         (hd?'<div class="a3d-clb-dhdl" data-bdh="se" title="Drag to size; Shift keeps its proportions" style="'+(f.n.t==='line'?'left:'+bimBdsPx(f.n.x+f.n.w-b.x)+'px;top:'+bimBdsPx(f.n.y+f.n.h-b.y)+'px':'right:0;bottom:0')+'"></div>':'')+'</div>';
     });
@@ -403,6 +417,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
       h+='<div class="a3d-clb-guide '+g[0]+(g[2]==='point'?'':' gap')+'" style="'+(g[0]==='x'?'left:'+bimBdsPx(g[1]):'top:'+bimBdsPx(g[1]))+'px"></div>';
     });
     o.innerHTML=h;
+    bimLdrOverlay();   /* __acad3dV390: a sheet's grips */
   }
   /* the board was drawn: the selection kept to what is still there and outlined */
   function bimBdeAfterDraw(b){
@@ -422,7 +437,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
     refreshProps();refreshLayers();
   }
 export {
-  A3D_BDE, bimBdeAdd, bimBdeAddImage, bimBdeAfterDraw, bimBdeCommit, bimBdeDo, bimBdeDrawMenu, bimBdeEsc,
-  bimBdeFigBox, bimBdeMoveFig, bimBdeName, bimBdeOwnsProps, bimBdePickable, bimBdeSel, bimBdeSelect,
-  bimBdeSet, bimBdeWantsKey, bimBdeWire, bimBdeWork
+  A3D_BDE, bimBdeAdd, bimBdeAddImage, bimBdeAfterDraw, bimBdeCommit, bimBdeDo, bimBdeDragOff, bimBdeDrawDo,
+  bimBdeDrawKinds, bimBdeDrawMenu, bimBdeEsc, bimBdeFigBox, bimBdeMoveFig, bimBdeName, bimBdeOwnsProps,
+  bimBdePickable, bimBdeSel, bimBdeSelect, bimBdeSet, bimBdeWantsKey, bimBdeWire, bimBdeWork
 };

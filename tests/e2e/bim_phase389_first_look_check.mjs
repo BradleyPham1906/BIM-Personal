@@ -5,7 +5,7 @@ import { town } from './helpers/masses.mjs';
 let bad = 0;
 const ok = (c, m, x) => { if (!c) bad++; console.log((c ? 'ok   ' : 'FAIL ') + m + (!c && x !== undefined ? '  ' + JSON.stringify(x) : '')); };
 const S = (p) => p.evaluate(() => { const v = (s) => { const e = document.querySelector(s); const r = e && e.getBoundingClientRect(); return !!e && e.getClientRects().length > 0 && r.width > 1 && r.right > 0 && getComputedStyle(e).visibility !== 'hidden'; }, sh = document.getElementById('a3d-shell'), sv = document.querySelector('.a3d-sheetview');
-  return { panel: v('#a3d-leftpanel'), rail: v('#a3d-rail'), tab: sh.getAttribute('data-tab'), shut: sh.classList.contains('collapsed'), lt: v('#a3d-laytabs'), pt: v('#a3d-pagetabs'), back: v('.a3d-cback'), paper: document.body.classList.contains('a3d-paper'), sheet: !!sv && sv.classList.contains('open'), flat: window.__a3dState().flat, overlap: v('#acad3d') && document.documentElement.scrollWidth > innerWidth + 1 }; });
+  return { panel: v('#a3d-leftpanel'), rail: v('#a3d-rail'), tab: sh.getAttribute('data-tab'), shut: sh.classList.contains('collapsed'), lt: v('#a3d-laytabs'), pt: v('#a3d-pagetabs'), back: v('.a3d-cback'), paper: document.body.classList.contains('a3d-paper'), sheet: !!sv && sv.classList.contains('open') || v('.a3d-ldr-stage'), flat: window.__a3dState().flat, overlap: v('#acad3d') && document.documentElement.scrollWidth > innerWidth + 1 }; });
 const step = async (p, id) => { await p.locator('#a3d-path [data-pa="' + id + '"]').click(); await w(900); };
 const esc = async (p) => { await p.keyboard.press('Escape'); await w(300); };
 const newSheet = async (p) => { await p.locator('.a3d-prp [data-prpact="layout"]').click(); await w(300); await p.locator('#a3d-ltmenu button').first().click(); await w(1200); };
@@ -31,7 +31,7 @@ const parts = {
     await esc(p); await step(p, 'present'); s = await S(p); await shot('step_present'); ok(s.tab === 'presentation' && s.panel, 'Present opens the pages', s);
     await esc(p); await newSheet(p); s = await S(p); await shot('sheet'); ok(s.sheet && s.back, 'a page is open, with a way back in the bar', s);
     ok(!s.lt && !s.pt, 'no tabs at the bottom', s);
-    const r = await p.evaluate(() => { const a = document.querySelector('.a3d-sheetwrap').getBoundingClientRect(), v = document.querySelector('.a3d-sheetview').getBoundingClientRect(); return [a.height, v.height]; }); ok(r[0] > r[1] * .8, 'the page has the whole view, not 46 parts of a hundred', r);
+    const r = await p.evaluate(() => { const a = document.querySelector('.a3d-ldr-stage').getBoundingClientRect(), v = document.querySelector('.a3d-ldr').getBoundingClientRect()   /* a new sheet since V390 */; return [a.height, v.height]; }); ok(r[0] > r[1] * .8, 'the page has the whole view, not 46 parts of a hundred', r);
     await step(p, 'mass'); s = await S(p); await shot('step_mass'); ok(!s.sheet && !s.paper && s.tab === 'layers', 'Mass goes back to the model and the panel there was', s);
     await esc(p); await step(p, 'present'); s = await S(p); ok(s.sheet, 'Present opens the first page', s);
     await esc(p); await p.locator('.a3d-cback').click(); await w(700); s = await S(p); ok(!s.sheet && !s.back, 'Back to the model, from the bar', s);

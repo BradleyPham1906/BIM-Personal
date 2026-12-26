@@ -14,7 +14,7 @@ import {
   bimLayoutNew, bimLtMenuOpen, bimRenderLayoutTabs, bimSheetMove, bimSheetMoveNear
 } from './layout-tabs.js';
 import { bimLyNextNumber, bimLyNumberValid } from './layouts.js';
-import { bimLoPrint } from './layout-open.js';
+import { bimLoLayoutSvg, bimLoPrint } from './layout-open.js';
 import { bimBoardKey, bimBoardKeyLabel, bimBoardLabel, bimBrdKeep, bimClbWhich } from './board-figures.js';
 import { bimBrdDupBoard, bimBrdEdit, bimBrdNewUi } from './board-edit.js';
 import { bimPgBoardPage } from './page-sizes.js';
@@ -269,8 +269,11 @@ import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './p
      and the board's markup with it */
   function bimPresBoardThumb(b,doc,key){
     try{
-      var T=A3D_PRP.bthumbs[b.id];
-      if(!T||T.key!==key)T=A3D_PRP.bthumbs[b.id]={key:key,html:bimBoardPrintHtml(bimBoardKey(b))};
+      var T=A3D_PRP.bthumbs[b.id],r;
+      if(!T||T.key!==key){
+        r=b.drawing?bimLoLayoutSvg(b,'technical'):null;   /* __acad3dV390: a sheet is its whole page, whatever its shape */
+        T=A3D_PRP.bthumbs[b.id]={key:key,html:r&&r.svg?'<style>body{background:#c9ccd1}body>svg{display:block;width:1280px;height:905px}</style>'+r.svg:bimBoardPrintHtml(bimBoardKey(b))};
+      }
       if(doc.__prpHtml!==T.html){
         doc.open();
         doc.write('<!doctype html><html><head><meta charset="utf-8"><style>'+bimClbCss()+
