@@ -580,11 +580,11 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
         bimCloseGizmoMenu();
         drag=bimSyPress(gz.bar,gz.part,xy,ev);paint();ev.preventDefault();return;
       }
-      if(gz&&gz.kind==='height'&&!gctrl){   /* __acad3dV381 */
+      if(gz&&(gz.kind==='height'||gz.kind==='side')&&!gctrl){   /* __acad3dV381, a side's V393 */
         bimCloseGizmoMenu();
         drag=bimRhPress(gz.roof,xy,ev);paint();ev.preventDefault();return;
       }
-      if(gz&&gz.kind!=='height'&&(!gctrl||gcopy)){
+      if(gz&&gz.kind!=='height'&&gz.kind!=='side'&&(!gctrl||gcopy)){
         bimCloseGizmoMenu();
         setA3D_MATERIALIZED([]);
         var gd=bimGizmoBegin(gz,xy,ev);

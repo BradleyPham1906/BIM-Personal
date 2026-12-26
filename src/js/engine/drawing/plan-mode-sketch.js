@@ -3,6 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs, meshOf } from '../core/mesh-primitives.js';
 import { bimEndSketch, finishPoly } from './command-ending.js';
 import { bimPromptFor } from './drawing-input.js';
+import { bimTyNext, bimTySay } from './type-fields.js';
 import { bimIsPoint } from './point-node.js';
 import { bimGetActiveLevel, bimSyncActiveGlobal, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
@@ -18,7 +19,7 @@ import { A3D_HID, bimLayerShown } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
-import { bimUnFeet, bimUnTyped } from '../properties/units-project.js';
+import { bimUnFeet } from '../properties/units-project.js';
 import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
@@ -85,7 +86,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       /* __acad3dV86: the AutoCAD prompt, plus whatever is being typed -- the command line is
          where a drafter looks to find out what the tool will accept next. */
       var pr=bimPromptFor(sk);
-      if(A3D_TYPING.active)pr+='  '+bimUnTyped(A3D_TYPING.buf);
+      if(A3D_TYPING.active)pr+='  '+bimTySay(A3D_TYPING)+bimTyNext(A3D_TYPING,sk);   /* __acad3dV393 */
       return pr;
     }
     /* __acad3dV123: PRESSPULL waiting for its click; a held face and what it takes */
@@ -172,7 +173,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       'Presentation appearance is ON — click for Technical (Phase 51 graphic overrides)':
       'Technical appearance — click for Presentation (Phase 51 graphic overrides)');
   }
-  var A3D_TYPING={active:false,buf:''};
+  var A3D_TYPING={active:false,buf:'',at:'',other:''};
   /* __acad3dV75: THE WORLD-OFFSET INVARIANT, in one place.
 
      An object's world geometry is its LOCAL geometry plus o.pos. That was already true of the

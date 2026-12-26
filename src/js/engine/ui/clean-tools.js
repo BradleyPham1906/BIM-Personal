@@ -74,6 +74,7 @@ function bimCsKeys(s,mod){
   var out=[];
   if(s.slide)return [['Shift',s.slide==='move'?'move freely':'slide freely'],['0-9','type a distance'],['Esc','put it back']];   /* __acad3dV379 */
   if(s.tool){
+    if(s.tab)return [['Tab',s.tab],['Enter','put it there'],['Esc','stop typing']];   /* __acad3dV393 */
     if(s.types)out.push(s.n?['0-9','type a length']:['x,y','type a point']);
     if(s.runs&&s.n)out.push(['Enter','finish']);
     if(s.types&&s.n)out.push(['U','last point back']);

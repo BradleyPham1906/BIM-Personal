@@ -252,12 +252,12 @@ estimates. What two or more videos show, or a video and the help pages of 4.8, i
 | The project's figures | Floor area, ratio, open space and homes change during the drag * | A ring shows the area reached against the target; it changed during a drag in two videos, and only after the action in one | Our numbers bar exists; a target beside it is a later step |
 | Snapping | Hold S to snap; Shift keeps the angle * | On by itself; the pointer says what it caught (Midpoint, On Face); hold Alt to stop it | Ours said only SNAP. **Corners and midpoints, named, are V378; sides in line and equal gaps V379; roofs and bases level V380** |
 | Changing a height | A handle on top of the selected building | Push/pull, on the face | Ours needed a double-click on the roof. **A handle over the roof, V381** |
-| Pushing a side | Handles on the sides | A pushed face lines up with the same object's faces | Ours caught corners only. **In line with neighbours, itself and the lot, and equal gaps, V382** |
-| Floors | Q and A add or take one *; pasting a copy stacks it on top * | Type a height or a count; dashed lines show every floor before Apply *; Ctrl and Up copies a floor above | Rank 9 should show the floors before they are made |
+| Pushing a side | Handles on the sides | A pushed face lines up with the same object's faces | Ours caught corners only. **In line with neighbours, itself and the lot, and equal gaps, V382; handles on the sides, V393** |
+| Floors | Q and A add or take one *; pasting a copy stacks it on top * | Type a height or a count; dashed lines show every floor before Apply *; Ctrl and Up copies a floor above | Rank 9 should show the floors before they are made. A paste on a building stands on its roof: **Built: V393** |
 | Which keys work now | A line at the bottom names them while a tool is in use * | A card appears on hovering over a tool | **Added to V377** |
 | Selecting | The left panel changes from Layers to Properties * | The right panel fills; with nothing selected it may stay open and say so | V377's panel on selection only agrees with Giraffe's |
 | Choosing several | Shift and click | Ctrl and click | Ours kept two at most, except with a box. **Both keys, V380** |
-| Right click | On a lot: set as the boundary, merge with the next, create a shape from it * | On a room: hide, isolate, duplicate above, flip, group * | A lot's row **added to V376's menu** |
+| Right click | On a lot: set as the boundary, merge with the next, create a shape from it * | On a room: hide, isolate, duplicate above, flip, group * | A lot's row **added to V376's menu**. The next lot and the shape: **Built: V393** |
 | Finding a tool | Space opens one search over every action * | A search box always at the bottom * | V377 keeps Find a tool on the bar |
 | Tools in view | Estimates of 15 to 40 | Estimates of 15 to 45 | V377's limit of 45 is not extreme; its aim of nine tools in the bar matters more |
 | The assistant | A chat at the side; reads a site's PDF and fills in the limits *; builds without asking first in one video, and only explains in another | A chat at the side; asks questions first, then shows a list of steps to approve * | Snaptrude's way is the safer one: `plan-live-and-ai.md` |
@@ -279,11 +279,12 @@ Added 2026-12-26, after the owner asked for the interface as well as the feature
 | Storeys | A copy to the floor above or below with Ctrl and an arrow; the floor below shows faintly under a plan, the one above as a dashed line | Storeys are added on the mass (V388). The copies, linked, and the faint floors: **Built: V391** |
 | Rooms | The program sheet and the model change each other; each room type has a target and what is achieved | Rooms and a schedule. The table, both ways, with targets: **Built: V392** |
 | Areas | A ring chart, orange when under and red when over the target, with a tolerance of 5%, and the floor area ratio | The numbers bar. The ring, the list and the targets: **Built: V392** |
-| Right click | Select the same type, label or tag; the last three commands; isolate, hide, lock | V376's menu. **No select the same, no last commands** |
+| Right click | Select the same type, label or tag; the last three commands; isolate, hide, lock | V376's menu. Select the same, show only this, the last commands: **Built: V393** |
 | Present | Views dragged from a list onto a sheet; scale, crop, arrows, text, notes, shapes; one button to update every view | V390 draws on the sheet and follows the model by itself. **No dragging from a list** |
 | Comments | Pinned to the model, answered in place | Field reports; live comments wait for a server |
 
-What is left of this, in the order proposed to the owner: side handles, a typed length then angle, and the extra right-click choices; views dragged onto sheets.
+What is left of this, in the order proposed to the owner: views dragged onto sheets and updated together, a light theme in reach, a bar that can be moved, panel layouts that are kept (V394).
+The side handles, a typed length then its angle, lots merged and the right-click choices were built in V393.
 
 ## 5. The ways forward, compared
 

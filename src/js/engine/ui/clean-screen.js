@@ -1,7 +1,8 @@
 import { A3D, A3D_DOCS } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { bimSyncStatusHint } from '../drawing/plan-mode-sketch.js';
+import { A3D_TYPING, bimSyncStatusHint } from '../drawing/plan-mode-sketch.js';
 import { BIM_COORD_TOOLS, bimCanClose } from '../drawing/drawing-input.js';
+import { bimTyNext } from '../drawing/type-fields.js';
 import { bimRightApply, bimRightDesktop } from '../history/branches-merge.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimEsc } from '../layers/layer-manager.js';
@@ -193,11 +194,11 @@ function bimCsSync(force){
   var P=A3D_CS,sk=A3D.sk,sel,f,sig,K,on,slide=drag&&drag.moved?drag.pp||(drag.body&&drag.gk!=='plane')?'move':drag.body?'slide':'':'';
   if(!P.ready||!bimCsClean())return;
   sel=bimCsSel();f=!!A3D.face||!!A3D.facePick;
-  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide,A3D_PA.open,bimSltShown()].join('|');
+  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide,A3D_PA.open,bimSltShown(),A3D_TYPING.active?'t'+A3D_TYPING.at:''].join('|');
   if(sig===P.sig&&!force)return;
   if(P.shut&&P.shut!==sel)P.shut='';
   P.sig=sig;
-  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,storeys:!!sel&&bimSyHas(),slide:slide},A3D_MODKEY);
+  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),tab:A3D_TYPING.active?bimTyNext(A3D_TYPING,sk).slice(8):'',runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,storeys:!!sel&&bimSyHas(),slide:slide},A3D_MODKEY);
   bimCsPut('a3d-ckeys',K.map(function(k){return '<span><kbd>'+bimEsc(k[0])+'</kbd> '+k[1]+'</span>';}).join(''));
   [].forEach.call(document.querySelectorAll('#a3d-ctools [data-csk],#a3d-ctools [data-csm="cs:select"],#a3d-ctools [data-csm="cs:pan"],#a3d-ctools [data-csm="cmd:PRESSPULL"]'),function(b){
     var id=b.getAttribute('data-csm');

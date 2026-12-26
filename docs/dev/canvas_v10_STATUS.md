@@ -18038,3 +18038,15 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A room has `areaType` ('gross', 'out'; none is net); the building has `areas.dev`. `bimIntLiveRooms` takes a room's name over its usage when the brief has that name.
 - Beside the model, `body.a3d-rt-half` gives `.a3d-vp` a margin of 44vh, and the canvas follows on `resize`. `bimPbDraw` closes the table when a page, a board or another app's view takes the drawing's place.
 - A command needs its name in `shell.js`'s list; the catalogue alone lets it be found but not typed.
+
+## Phase 393 (V393) - Side handles, a length then its angle, quick picks, lots merged, a paste that stacks (2026-12-26)
+
+- `docs/work-orders/v393/`. New: `gizmo/side-handles.js` (bimEh), `drawing/type-fields.js` (bimTy), `editing/quick-picks.js` (bimSm), `editing/clipboard.js` (bimCb), `map/lots-merge.js` and `map/lots-merge-run.js` (bimLj).
+- A side handle is a gizmo hit of kind `side` with its number; `d.roof` carries it, as the roof's does, and `d.deep` is the length across for the read-out. `bimEhPlace` moves one a quarter along its side when another handle is over it.
+- `A3D_TYPING` has two new fields: `at` ('', 'len', 'ang', 'w', 'd') and `other`, what the other field holds. A coordinate has neither.
+- A merged lot is a lot in `A3D_SLT.lots` with `parts` (the two), `lead` (the larger, whose zoning is read) and `mix` (two districts).
+- `bimLfOpen` took a neighbour that overlaps by a centimetre for no neighbour, so a merged lot in the middle of a block read as a corner lot. A neighbour up to 0.3 m inside now counts.
+- `groundPoint` answers `[x, y, z]`: a paste on the ground took y for z, and the browser check found it. The unit test's points had z = 0; they do not now.
+- The menu's `copy` row is Duplicate; `clip` is Copy. A row `run:<id>` runs a command again.
+- Properties floats over the drawing on the clean screen (V377), but `A3D_CHROME_SEL` left it out, so Zoom to fit put part of the design behind it. It is in the list now; an overlay taller than 60% of the
+  drawing takes from the side it hugs, never from the foot. The warning for chrome over 40% is said once.

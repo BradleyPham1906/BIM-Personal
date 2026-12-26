@@ -76,7 +76,7 @@ test('labels: from the side only the sides turned to the viewer; none for a shor
 const mass = { n: 1, locked: 0, mass: true, straight: true, storeys: 5, most: 200, face: true };
 const row = (R, k) => R.find((r) => r.k === k);
 test('the menu on a building has every row the design names', () => {
-  assert.deepEqual(E.bimOmRows(mass).map((r) => r.k), ['copy', 'turn', 'more', 'less', 'use', 'push', 'zoom', 'hide', 'lock', 'props', 'handles', 'delete']);
+  assert.deepEqual(E.bimOmRows(mass).map((r) => r.k), ['clip', 'copy', 'turn', 'more', 'less', 'use', 'push', 'zoom', 'same', 'only', 'hide', 'lock', 'props', 'handles', 'delete']);
   assert.ok(E.bimOmRows(mass).every((r) => !r.off));
 });
 test('a row that cannot run says why', () => {
@@ -90,7 +90,7 @@ test('a row that cannot run says why', () => {
   assert.ok(row(E.bimOmRows({ ...mass, n: 2, mass: false }), 'push').off);
 });
 test('the menu on the ground: the lot first when one is there', () => {
-  assert.deepEqual(E.bimOmRows({ n: 0, any: true, undo: true, hidden: 2 }).map((r) => r.k), ['mass', 'showall', 'fit', 'undo']);
+  assert.deepEqual(E.bimOmRows({ n: 0, any: true, undo: true, hidden: 2 }).map((r) => r.k), ['mass', 'showall', 'fit', 'choose', 'undo']);
   assert.equal(E.bimOmRows({ n: 0, lot: true })[0].k, 'lot');
   assert.ok(row(E.bimOmRows({ n: 0 }), 'showall').off);
 });

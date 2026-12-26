@@ -256,6 +256,6 @@ function bimTwPropsHtml(o){
   return n?bimPropRow('Linked copies','<span class="a3d-pstatic">'+n+'</span> <button data-propf="unique">Make unique</button>'):'';
 }
 export {
-  bimFcCan, bimFcCopy, bimFcIds, bimFcKey, bimFcMove, bimTwBuild, bimTwFree, bimTwKind, bimTwOthers,
-  bimTwPropsHtml, bimTwSeal, bimTwSync
+  bimFcCan, bimFcCopy, bimFcIds, bimFcKey, bimFcMove, bimFcName, bimTwBuild, bimTwFree, bimTwKind,
+  bimTwOthers, bimTwPropsHtml, bimTwSeal, bimTwSync
 };

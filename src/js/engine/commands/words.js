@@ -31,6 +31,8 @@ var BIM_WORDS=[
   [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE']],
   [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
   [['room table','space program','room list','brief','department areas'],['cmd:PROGRAM','cmd:AREAS']],
+  [['copy and paste','stack','put on top','tower on a podium'],['cmd:COPYCLIP','cmd:PASTECLIP']],
+  [['select all of the same type','select similar','isolate','show only this'],['cmd:SELECTSIMILAR','cmd:ISOLATEOBJECTS','cmd:UNISOLATEOBJECTS']],
   [['copy a floor','typical floor','duplicate storey','copy up'],['cmd:COPYUP','cmd:COPYDOWN','cmd:MAKEUNIQUE']],
   [['space evenly','spread out','equal spacing','equal gaps'],['cmd:DISTRIBUTE','cmd:ALIGN','cmd:ARRAYRECT']],
   [['retaining wall'],['craft:bim:wall','craft:civil:cmd:pad','craft:civil:cmd:geo-soil']],

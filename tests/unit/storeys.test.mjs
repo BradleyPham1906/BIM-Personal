@@ -96,7 +96,7 @@ test('a storey taken away asks about what is on it', async () => {
   fresh([lv('L0', 0)]); assert.equal(await E.bimStLess('b'), false);
 });
 test('the right-click menu offers it for what stands on a storey, and Ctrl with an arrow does it', () => {
-  const k = (F) => E.bimOmRows({ n: 1, locked: 0, mass: false, face: true, ...F }).map((r) => r.k); assert.deepEqual(k({ up: true, twins: true }).slice(0, 5), ['copy', 'up', 'down', 'unique', 'turn']); assert.ok(!k({}).includes('up'));
+  const k = (F) => E.bimOmRows({ n: 1, locked: 0, mass: false, face: true, ...F }).map((r) => r.k); assert.deepEqual(k({ up: true, twins: true }).slice(0, 6), ['clip', 'copy', 'up', 'down', 'unique', 'turn']); assert.ok(!k({}).includes('up'));
   fresh(); const { wall } = room4(); A.sel = wall.id; A.selSet = [wall.id]; const key = (key, m = {}) => E.bimFcKey({ key, ctrlKey: true, ...m });
   assert.equal(key('ArrowUp', { ctrlKey: false }), false); assert.equal(key('ArrowLeft'), false); assert.equal(key('ArrowUp'), true); assert.equal(walls().length, 2); assert.ok(walls()[1].twin); assert.equal(key('ArrowUp', { altKey: true }), true); assert.equal(walls().length, 3); assert.equal(walls()[2].twin, undefined);
 });

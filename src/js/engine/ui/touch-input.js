@@ -9,6 +9,7 @@ import { bimEndSketch } from '../drawing/command-ending.js';
 import {
   BIM_COORD_TOOLS, bimCommitTypedPoint, bimFinishCurrent, bimRepeatLastCommand, bimSketchKeyFor, onHover
 } from '../drawing/drawing-input.js';
+import { bimTyClear, bimTyKey } from '../drawing/type-fields.js';
 import { refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimIsoStop } from '../bim/interiors-views-model.js';
@@ -30,6 +31,7 @@ import { bimOmAt, bimOmByKey, bimOmKey } from '../editing/object-menu-run.js';
 import { cancelConstraintPick, pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
 import { bimFcKey } from '../editing/floor-copy.js';
+import { bimCbKey } from '../editing/clipboard.js';
 import { bimTogglePolar } from '../drawing/object-snaps.js';
 import { bimNudgeObject } from '../editing/modify-toolbox.js';
 import { bimAssetDragCancel } from '../assets/library-drag.js';
@@ -234,16 +236,12 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
        Option letters are read ONLY when nothing is typed, because 'c' and 'u' are not part of a
        coordinate: while a number is being entered they would be a typo, not a command. */
     if(A3D.sk&&BIM_COORD_TOOLS[A3D.sk.tool]){
+      if(bimTyKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV393: a length, Tab, its angle */
       if(!ev.ctrlKey&&!ev.metaKey&&(/^[0-9.,@<#-]$/.test(ev.key)||bimUnMark(ev.key,A3D_TYPING.buf))){
         A3D_TYPING.active=true;A3D_TYPING.buf+=ev.key;
         bimSyncStatusHint();paint();ev.preventDefault();ev.stopImmediatePropagation();return;
       }
       if(A3D_TYPING.active){
-        if(ev.key==='Backspace'){
-          A3D_TYPING.buf=A3D_TYPING.buf.slice(0,-1);
-          if(!A3D_TYPING.buf.length)A3D_TYPING.active=false;
-          bimSyncStatusHint();paint();ev.preventDefault();ev.stopImmediatePropagation();return;
-        }
         if(ev.key==='Enter'||ev.key===' '){
           var typedStr=A3D_TYPING.buf;
           A3D_TYPING.active=false;A3D_TYPING.buf='';
@@ -251,7 +249,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
           ev.preventDefault();ev.stopImmediatePropagation();return;
         }
         if(ev.key==='Escape'){
-          A3D_TYPING.active=false;A3D_TYPING.buf='';
+          bimTyClear();
           bimSyncStatusHint();paint();ev.preventDefault();ev.stopImmediatePropagation();return;
         }
       }else{
@@ -278,6 +276,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     if((ev.ctrlKey||ev.metaKey)&&((ev.key==='y'||ev.key==='Y')||(ev.shiftKey&&(ev.key==='z'||ev.key==='Z')))){
       doRedo();ev.preventDefault();ev.stopImmediatePropagation();return;
     }
+    if(bimCbKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV393: Ctrl+C, Ctrl+V */
     if((ev.ctrlKey||ev.metaKey)&&(ev.key==='d'||ev.key==='D')){
       duplicateSelection();ev.preventDefault();ev.stopImmediatePropagation();return;
     }
@@ -575,6 +574,6 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     exportpdf:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M8.5 13.5h1.2c.7 0 1.3.6 1.3 1.3s-.6 1.3-1.3 1.3H8.5v-2.6z"/>')
   };
 export {
-  A3DR_ICONS, bimSubmitTouchLen, bimSyncTouchLenInput, bimTouchDist, bimTouchFakeEvent, bimTouchMid, closeDlg,
-  onKey, onTouchEnd, onTouchMove, onTouchStart, openDlg, ric
+  A3DR_ICONS, BIM_IS_TOUCH, bimSubmitTouchLen, bimSyncTouchLenInput, bimTouchDist, bimTouchFakeEvent,
+  bimTouchMid, closeDlg, onKey, onTouchEnd, onTouchMove, onTouchStart, openDlg, ric
 };

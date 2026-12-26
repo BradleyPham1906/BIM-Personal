@@ -4,9 +4,10 @@ import {
 } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import {
-  A3D_TYPING, REDO_STACK, UNDO_STACK, bimSyncStatusBar, setREDO_STACK, setUNDO_STACK, setUndoSuspend
+  REDO_STACK, UNDO_STACK, bimSyncStatusBar, setREDO_STACK, setUNDO_STACK, setUndoSuspend
 } from '../drawing/plan-mode-sketch.js';
 import { bimEndSketch } from '../drawing/command-ending.js';
+import { bimTyClear } from '../drawing/type-fields.js';
 import { bimSyncActiveGlobal, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
 import { bimEnsureTypes } from '../bim/type-instance-params.js';
@@ -244,7 +245,7 @@ import { closeDlg } from './touch-input.js';
     var rt=A3D_DOC_RT[toId]||null;
     try{
       setUNDO_STACK(rt?rt.undo:[]);setREDO_STACK(rt?rt.redo:[]);
-      A3D_TYPING.active=false;A3D_TYPING.buf='';
+      bimTyClear();
       bimLoadProjectRecord(stB);
     }catch(eL){
       console.warn('[BIM] The project could not be loaded; the previous one is put back.',eL);

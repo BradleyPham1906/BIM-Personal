@@ -17,10 +17,11 @@ import { cvH, cvW } from './canvas-size.js';
 
      Selectors for every overlay that floats OVER the drawing area. Measured live: an element that
      is absent, hidden or collapsed contributes nothing, so one list is correct in every workspace
-     and at every window size without a per-layout branch. The left navigator and the right
-     inspector are NOT here -- they are laid out beside the canvas, not over it, so the canvas
-     rectangle already excludes them. */
-  var A3D_CHROME_SEL=['#a3d-dock .a3d-dockbody','#a3d-navgrp','#a3d-snapgrp','#a3d-ctools','.a3d-touchlen'];   /* __acad3dV109 */
+     and at every window size without a per-layout branch. The left navigator is NOT
+     here -- it is laid out beside the canvas, not over it, so the canvas rectangle already
+     excludes it. The right inspector floats over the drawing (V393): it is here, and where it is
+     beside the canvas it does not overlap and counts for nothing. */
+  var A3D_CHROME_SEL=['#a3d-dock .a3d-dockbody','#a3d-navgrp','#a3d-snapgrp','#a3d-ctools','.a3d-touchlen','#a3d-right'],A3D_CHROME_WIDE=false;   /* __acad3dV109 */
   function bimChromeRects(){
     var out=[],i,e,r;
     for(i=0;i<A3D_CHROME_SEL.length;i++){
@@ -56,17 +57,20 @@ import { cvH, cvW } from './canvas-size.js';
       var l=r.left-cr.left,t=r.top-cr.top,rt=r.right-cr.left,b=r.bottom-cr.top;
       if(rt<=0||l>=W||b<=0||t>=H)continue;                  // does not overlap the canvas at all
       var dTop=t,dBottom=H-b,dLeft=l,dRight=W-rt;
-      var m=Math.min(dTop,dBottom,dLeft,dRight);
-      if(m===dBottom)      ins.bottom=Math.max(ins.bottom,H-t);
-      else if(m===dTop)    ins.top=Math.max(ins.top,b);
+      var tall=b-t>H*0.6&&rt-l<W*0.4;                       // a tall one hugs a side, however near its ends are
+      var m=tall?Math.min(dLeft,dRight):Math.min(dTop,dBottom,dLeft,dRight);
+      if(!tall&&m===dBottom)   ins.bottom=Math.max(ins.bottom,H-t);
+      else if(!tall&&m===dTop) ins.top=Math.max(ins.top,b);
       else if(m===dLeft)   ins.left=Math.max(ins.left,rt);
       else                 ins.right=Math.max(ins.right,W-l);
     }
     if(ins.top+ins.bottom>H*0.4||ins.left+ins.right>W*0.4){
-      console.warn('[BIM] Floating chrome would cover more than 40% of the viewport; framing '+
+      if(!A3D_CHROME_WIDE)console.warn('[BIM] Floating chrome would cover more than 40% of the viewport; framing '+
                    'against the full canvas instead.');
+      A3D_CHROME_WIDE=true;   /* said once: this is asked for on every paint */
       return full;
     }
+    A3D_CHROME_WIDE=false;
     return {x:ins.left,y:ins.top,w:W-ins.left-ins.right,h:H-ins.top-ins.bottom,insets:ins};
   }
   /* Point the camera so that world point P projects to the CENTRE OF THE SAFE RECT rather than the

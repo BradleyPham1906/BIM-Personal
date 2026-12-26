@@ -9,6 +9,7 @@ import { BIM_SH, bimShTop } from './simple-handles.js';
 import { bimPtMeasure } from './pointer-answers.js';
 import { A3D_GIZ, bimFaceWorldPts } from './transform-gizmo.js';
 import { BIM_DG } from './drag-snaps.js';
+import { bimEhClick, bimEhDraw, bimEhTake } from './side-handles.js';
 import { A3D_CLICKBOX_T, bimGizmoParseValue, bimValueBox, setA3D_CLICKBOX_T } from './gizmo-handles.js';
 import {
   bimFaceArrow, bimFaceCentroid, bimFaceDescribe, bimFaceKeyOf, bimFaceObjKind, bimFaceRegion, bimFaceTake,
@@ -57,9 +58,10 @@ function bimRhPlace(g,R,V,W,H){
   return k;
 }
 /* the handle k once the middle of the roof is at c on screen */
-function bimRhMoved(k,c){var x=c[0]-k.cx,y=c[1]-k.cy;return {x:k.x+x,y:k.y+y,ax:k.ax+x,ay:k.ay+y,stem:k.stem};}
+function bimRhMoved(k,c){var x=c[0]-k.cx,y=c[1]-k.cy;return {x:k.x+x,y:k.y+y,ax:k.ax+x,ay:k.ay+y,stem:k.stem,u:k.u};}
 function bimRhDraw(ctx,k,hot){
   var ink=hot?'#ffd479':'#4ea1ff',x=k.x,y=k.y;
+  if(k.u){bimEhDraw(ctx,k,hot);return;}   /* __acad3dV393: a side's */
   ctx.save();ctx.setLineDash([]);ctx.lineCap='round';
   ctx.beginPath();ctx.moveTo(k.ax,k.ay);ctx.lineTo(x,y);
   ctx.strokeStyle='rgba(13,17,23,0.7)';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle=ink;ctx.lineWidth=1.6;ctx.stroke();
@@ -74,6 +76,7 @@ function bimRhDraw(ctx,k,hot){
 /* the press arms a push of the roof; the first movement takes it (bimPushBegin) */
 function bimRhPress(k,xy,ev){var d=bimPushPress(xy,ev,false);d.roof=k;return d;}
 function bimRhTake(d){
+  if(d.roof.side)return bimEhTake(d);   /* __acad3dV393 */
   var o=objById(d.roof.id),T=o&&bimRhTop(o),up;
   if(!T||!bimFaceTake(T.pk))return false;
   up=bimMnIs(o)?bimMnStack(o,false):[];
@@ -88,6 +91,7 @@ function bimRhStoreys(o){
 }
 /* a click: its height, typed */
 function bimRhClick(rec){
+  if(rec.roof.side){bimEhClick(rec);return;}   /* __acad3dV393 */
   if(A3D_CLICKBOX_T)clearTimeout(A3D_CLICKBOX_T);
   setA3D_CLICKBOX_T(setTimeout(function(){
     var o=objById(rec.roof.id),T;

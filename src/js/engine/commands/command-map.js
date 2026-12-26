@@ -96,9 +96,12 @@ import { bimSetSnap, bimSyncSnapPill } from '../ui/shortcuts.js';
 import { bimGizmoCommand } from '../gizmo/gizmo-handles.js';
 import { bimPressPullCommand } from '../editing/faces-push-pull.js';
 import { bimSeAsk, bimSpaceEvenly } from '../editing/space-evenly-run.js';
+import { bimOmShowAll } from '../editing/object-menu-run.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
 import { bimFcCopy, bimFcIds, bimTwFree } from '../editing/floor-copy.js';
+import { bimSmOnlyKeys, bimSmSameKeys } from '../editing/quick-picks.js';
+import { bimCbCopy, bimCbHere } from '../editing/clipboard.js';
 import { startMirrorTool, startPolarArrayTool, startRotateTool } from '../editing/precision-editing.js';
 import { bimTogglePolar, openOsnapDlg } from '../drawing/object-snaps.js';
 import {
@@ -332,6 +335,11 @@ import { bimDesignPanelOpen } from './design-tools.js';
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
     copyUp:function(){bimFcCopy(bimFcIds(),1,true);},   /* __acad3dV391 */
+    clipCopy:function(){bimCbCopy();},   /* __acad3dV393 */
+    clipPaste:function(){bimCbHere();},
+    selSame:function(){bimSmSameKeys();},
+    isolateObjs:function(){bimSmOnlyKeys();},
+    showAllObjs:function(){bimOmShowAll();},
     copyDown:function(){bimFcCopy(bimFcIds(),-1,true);},
     makeUnique:function(){bimTwFree(bimFcIds());},
     program:function(){bimRtOpen(true);},   /* __acad3dV392 */

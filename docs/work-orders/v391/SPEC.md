@@ -1,7 +1,7 @@
 # V391: the storeys list, a floor copied up or down, the storey below under the plan
 
 The owner, 2026-12-26: "merge pull request 297, then build the storeys list. make sure u follow these. u said there are more on snaptrude that we didn't cover. make sure u cover them all for me".
-The list they follow is in `docs/research/research-giraffe-snaptrude.md`, section 4.11; this phase is its Snaptrude lines 2, 5 and 9. State: `TASKS.md`.
+The list they follow is in `docs/research/research-giraffe-snaptrude.md`, section 4.10; this phase is its Snaptrude lines 2, 5 and 9. State: `TASKS.md`.
 
 ## Why
 

@@ -1,0 +1,52 @@
+== phl
+166 lots
+merge 190 area off 0
+[]
+side by side but not merged 2 [
+  [ 'a lot', 'a lot', 25.5 ],
+  [ 'a lot', 'a lot', 26 ]
+]
+== nyc
+186 lots
+merge 301 area off 0
+[]
+side by side but not merged 2 [
+  [ 'a lot', 'a lot', 4.5 ],
+  [ 'a lot', 'a lot', 30 ]
+]
+== nl
+214 lots
+merge 592 area off 3
+[
+  [
+    '60feccaa-8502-5acb-b635-5050d88eb479',
+    '91014442-8e20-5c78-a349-2a99b18d4d09',
+    '1519.4',
+    '-0.09',
+    '25.55',
+    2
+  ],
+  [
+    '8e9b9fdc-9f3a-59eb-aae6-3df7552ab1ed',
+    '576c6484-8fe6-5c5b-82ff-f51f6cb8ca09',
+    '2384.0',
+    '-0.00',
+    '17.60',
+    1
+  ],
+  [
+    'b145aab0-8def-5f2f-baa5-dcbf4b10b716',
+    'dc757eda-8a54-505b-80ac-81a9a965c6d7',
+    '6660.7',
+    '0.39',
+    '89.19',
+    1
+  ]
+]
+side by side but not merged 1 [
+  [
+    '98b15fa1-37f2-5255-b3ba-318bbfbe590a',
+    'cc50cfca-11f2-51b8-9d72-7dbd0a8791ee',
+    8.5
+  ]
+]
