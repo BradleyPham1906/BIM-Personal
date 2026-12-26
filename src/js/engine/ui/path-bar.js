@@ -13,6 +13,7 @@ import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
 import { bimAnalyzeDesign, bimDesignRec } from '../analysis/design-study.js';
 import { bimZnProperty } from '../site-analysis/zoning-envelope.js';
 import { bimMnCardHtml, bimMnNew } from '../site-tools/mass-numbers-run.js';
+import { bimTpDraw, bimTpMass, bimTpOf, bimTpRowHtml } from '../site-tools/start-kinds-run.js';
 import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimBldValid } from '../bim/bim-model.js';
 import { bimSltFold, bimSltFolded, bimSltFrom } from '../map/site-lots-run.js';
@@ -110,9 +111,11 @@ function bimPbNumsHtml(F){
     (F.d.rest>0?'<p>'+bimPbNum('gfa',F.d.rest)+' of the GFA has no usage yet: counted whole, with no homes.</p>':'')+
     (F.deal?'<button type="button" class="a3d-btn" data-paact="deal">'+bimDcChip(F.deal)+'</button>':'');
 }
+/* V385: the ready templates, while nothing is drawn */
+function bimPbTemplate(F){return !F.p.masses&&!F.p.building&&!(F.d.gfa>0);}
 /* a step's one button: its words */
 function bimPbLabel(s,F){
-  if(s.act==='mass')return F.p.building&&A3D.objs.some(function(o){return !!o.made;})?'Change the masses':s.state==='done'?'Draw another mass':'Draw a mass';
+  if(s.act==='mass')return F.p.building&&A3D.objs.some(function(o){return !!o.made;})?'Change the masses':s.state==='done'?'Draw another mass':bimPbTemplate(F)&&bimTpOf()?bimTpOf().draw:'Draw a mass';   /* __acad3dV385 */
   return {location:'Set the location',property:'Draw the property line',makebuilding:F.p.changed?'Update the building':'Make building',building:'Open it in BIM',
     analyzedesign:s.state==='todo'?'Analyze design':'Analyze again',presentdesign:'Present design'}[s.act]||'';
 }
@@ -123,11 +126,11 @@ function bimPbStepHtml(s,F){
   var g=BIM_PA_GO[s.id],b=bimPbLabel(s,F);
   if(s.id==='site'&&!F.p.lot)g=null;
   if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
-  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b?'Not started':s.say)+'</span></div>'+
+  return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b||s.act==='mass'&&s.state==='todo'?'Not started':s.say)+'</span></div>'+
     (s.id==='mass'?bimMnCardHtml():'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
     (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
-    (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+bimCsViewsHtml(s.id)+'</div>';
+    (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+(s.id==='mass'&&bimPbTemplate(F)?bimTpRowHtml():'')+bimCsViewsHtml(s.id)+'</div>';
 }
 /* V373: Analyze has no time zone and it did not come: the offset can be typed */
 function bimPbZoneHtml(){
@@ -268,7 +271,9 @@ function bimPbAct(a){
   else if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
   else if(a==='property')openPropertyDlg(null);
-  else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimMnNew();}
+  else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimTpMass();}
+  else if(a==='plain')bimMnNew();
+  else if(a.indexOf('kind:')===0)bimTpDraw(a.slice(5));
   else if(a==='shape')openDlg('box');
   else if(a==='makebuilding'){
     if(/^(replace|ask)$/.test(bimMbNow()))bimMbUpdate();

@@ -290,7 +290,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 3 | A clearer drawing: floor lines, colour by use, quiet streets, zoom to the new building, one card at a time | high | medium | 4.4, 4.8. **Built: V384** |
 | 4 | The limits filled in from the district, and a first building that uses them | high | medium | 4.4. **Already specified for Philadelphia: V375 parts A and B** (pull request 276). **Built: V375** |
 | 5 | A simple first screen: the five steps, one row of tools for the step in use, one number bar | high | medium | 4.3. **Built: V377** |
-| 6 | Three ready templates: homes, mixed use, industrial | high | medium | 4.6 |
+| 6 | Three ready templates: homes, mixed use, industrial | high | medium | 4.6. **Built: V385** |
 | 7 | Start with one small window: address, units, lot | medium | small | 4.8 |
 | 8 | Lots in more places, or draw a lot by clicking on the map | high | medium | 4.4: Austin |
 | 9 | Storeys changed on the building, by handle or key | medium | small | 4.8 |

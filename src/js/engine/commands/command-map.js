@@ -55,6 +55,7 @@ import { bimAccFetch } from '../site-analysis/access-data.js';
 import { bimSaRefresh, refreshProps } from '../site-analysis/panel.js';
 import { bimTrCommand } from '../simulation/traffic-ui.js';
 import { bimAwEnter, bimAwTraffic } from '../site-analysis/analysis-workspace.js';
+import { bimTpOpen } from '../site-tools/start-kinds-run.js';
 import { bimMbCommand } from '../site-tools/mass-building-run.js';
 import { bimTlCommand } from '../site-tools/panel.js';
 import { bimExportDWG } from '../io/dwg-io.js';
@@ -326,6 +327,7 @@ import { bimDesignPanelOpen } from './design-tools.js';
     align:function(){openAlignDlg();},
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
+    startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},
     dimbase:function(){startDimChainTool('base');},   /* __acad3dV258 */

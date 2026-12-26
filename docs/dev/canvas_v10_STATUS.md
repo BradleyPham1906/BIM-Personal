@@ -17959,3 +17959,14 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A key on the drawing asks `bimCdUnder` where the clean screen's numbers end.
 - `__a3dSelectFor` does not redraw: press the object when a check reads pixels.
 - Numbers and checks: `docs/work-orders/v384/TASKS.md`.
+
+## Phase 385 (V385) - Three ready templates (2026-12-26)
+
+- `site-tools/start-kinds.js` is pure: the three kinds, the uses each needs, and the first design inside the limits. `start-kinds-run.js` draws them and makes the project from Home.
+- The kind is `A3D.site.start`. Undo, saving and files carry it; `bimRecordEmpty` leaves it out, so an untouched project of a kind can still be cleared as empty.
+- `bimMnNewPlan(use, base)` and `bimMnFirst(..., base)` take one storey of another use under the rest. With neither, they do what they did. `bimMnPut` is the one place masses are put.
+- The Warehouse use is not in `BIM_USAGE_DEFAULTS`: it joins a project's uses with the industrial template, in the same undo step.
+- One use in the warehouse. Offices beside it were built first; Make building refused them (`bimMbStack`, `usages`: a level holds one use). The browser check now makes a building from the
+  mixed use and the industrial design.
+- **Draw a mass**, wherever it is pressed, goes through `bimTpMass`: a project's own template first, while nothing is drawn.
+- Home's cards have a class of their own (`hm-kcard`): V349a's check counts `hm-wscard`.

@@ -1,6 +1,7 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimDocsOpen } from './guide-versions.js';
+import { bimTpHome, bimTpHomeAct } from '../site-tools/start-kinds-run.js';
 import { saveSoon } from '../core/objects-save.js';
 import { frData, frItem, frOpenItem } from '../field/fr-panel.js';
 import { frDueItems } from '../field/fr-site.js';
@@ -180,6 +181,12 @@ function bimHomeRoleHtml(o){
   else if(r)h=r.does.map(function(d){return b('rolerun',d[1],d[0]);}).join('')+b('rolepick','1','Change',' class="hm-rolex"');
   return '<div class="hm-role">'+h+'</div>';
 }
+/* __acad3dV385: the ready templates and the person's own; k: start-kinds-run.js's {kinds, own} */
+function bimHomeKindsHtml(k){
+  function b(id,n,t){return '<button type="button" class="hm-kcard" data-home="kind" data-k="'+bimHomeEsc(id)+'"><span class="hm-wst">'+bimHomeEsc(n)+'</span><span class="hm-wsd">'+bimHomeEsc(t)+'</span></button>';}
+  return '<div class="hm-ws hm-kinds">'+k.kinds.map(function(x){return b(x.id,x.name,x.text);}).join('')+
+    k.own.map(function(x){return b('own:'+x.id,x.name,'Your template'+(x.objs?', '+x.objs+' object'+(x.objs===1?'':'s'):''));}).join('')+'</div>';
+}
 /* the page; c: {now: Date, fold, projects: the project list in shell.js's order (or cards: V349a's HTML), q, sort,
    active: {id, name, objs, file} or null, apps: names with work kept, ws: the workspace cards, flow: the workflow chips,
    agenda: bimHomeAgenda's, timer: {ms, run, label}} */
@@ -206,6 +213,7 @@ function bimHomeHtml(c){
     '<button type="button" class="hm-qa" data-st="open" title="A project saved from this app (.acad3d.json)"><b aria-hidden="true">▤</b>Open project file</button>'+
     '<button type="button" class="hm-qa" data-home="file" title="DXF, DWG, IFC, PDF, SketchUp, STEP, LandXML and more: each goes to the app that reads it"><b aria-hidden="true">⤓</b>Open any file</button>'+
     '<button type="button" class="hm-qa" data-home="find" title="Search every tool and command (Ctrl+K)"><b aria-hidden="true">⌕</b>Find a tool</button></div>';
+  if(c.kinds)h+=bimHomeSec('kinds','Start from a template',fold,bimHomeKindsHtml(c.kinds));   /* __acad3dV385 */
   if(c.role&&c.role.role)h+=bimHomeSec('role',c.role.list?'What do you do?':bimRoHead(c.role.role),fold,bimHomeRoleHtml(c.role));   /* __acad3dV374d */
   h+='<div class="hm-cols"><div class="hm-left">';
   h+=bimHomeSec('recent','Projects',fold,bimHomeProjHtml(c),c.projects&&c.projects.length?'<span class="hm-count">'+c.projects.length+'</span>':'');
@@ -275,7 +283,7 @@ function bimHomeWire(pg){
 function bimHomePage(cards,active,list){
   var now=Date.now(),w=active?(A3D.workflow||bimWfNew()):null,ms=w?bimWfTimerMs(w,now):0;
   bimHomeWire(document.getElementById('acad-start'));
-  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,role:bimRoHome(),projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
+  return bimHomeHtml({now:new Date(now),fold:bimHomeFold(),cards:cards,kinds:bimTpHome(),role:bimRoHome(),projects:list||null,q:A3D_HOME.q,sort:bimHomeSort(),active:active,
     apps:active?bimHomeAppsWith(A3D.crafts):[],ws:bimHomeWsCards(BIM_WORKSPACES,bimWsCur()),flow:active?bimWfChips(w,now):null,
     agenda:w?bimHomeAgenda(w,now,0,A3D.freport?frDueItems(frData()):null):null,timer:w?{ms:ms,run:!!w.timer.start,label:ms>=60000?bimWfDur(ms):(ms?'under a minute':'none yet')}:null});
 }
@@ -312,6 +320,7 @@ function bimHomeAct(el,s){
     saveSoon();s.rebuild();return true;
   }
   /* __acad3dV374d: what a person does, changed and started from here */
+  if(a==='kind'){bimTpHomeAct(k);return true;}   /* __acad3dV385 */
   if(a==='role'){bimRoChoose(k);return true;}
   if(a==='rolepick'){bimRoChange(k);s.rebuild();return true;}
   if(a==='rolerun'){space();setTimeout(function(){bimRoRun(k);},60);return true;}

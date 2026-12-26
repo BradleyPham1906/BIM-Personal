@@ -102,7 +102,7 @@ import { bimTabClaim } from './tab-lock.js';
     if(!r||typeof r!=='object')return true;
     function n(a){return Array.isArray(a)?a.length:0;}
     var hist=r.history&&Array.isArray(r.history.commits)?r.history.commits.length:0;
-    var site=r.site&&typeof r.site==='object'?Object.keys(r.site).filter(function(k){return k!=='name';}).length:0;
+    var site=r.site&&typeof r.site==='object'?Object.keys(r.site).filter(function(k){return k!=='name'&&k!=='start';}).length:0;
     var tb=r.titleBlock&&typeof r.titleBlock==='object'?['project','client','drawnBy','checkedBy'].filter(function(k){return String(r.titleBlock[k]||'').trim();}).length:0;
     var boards=r.pres&&Array.isArray(r.pres.boards)?r.pres.boards.length:0;
     return n(r.objs)+n(r.grids)+n(r.sheets)+n(r.views)+n(r.resultLayers)+n(r.classifications)+hist+site+tb+boards+

@@ -169,7 +169,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/field/                field reports: items pinned to the model, the daily report, the structure on site, sent and received as BCF (V363); the page people on site start from, a day added up, its weather and its print (V374, fr-site.js)
     src/js/engine/site-analysis/        Analyze workspace, site boards (climate, access, land use, zoning), sun path
     src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel; a mass by its storeys (V371, mass-numbers.js, mass-numbers-run.js)
-                                        first footprint and storey limits (V375, first-mass.js); a mass's floor lines (V384, floor-lines.js)
+                                        first footprint and storey limits (V375, first-mass.js); a mass's floor lines (V384, floor-lines.js); the three ready templates (V385, start-kinds.js, start-kinds-run.js)
     src/js/engine/simulation/           traffic network, demand, signals, sim, walkers, UI
     src/js/engine/ladybug/              Pyodide runtime, weather sources, analyses, figures, panel, Python adapter
     src/js/engine/analysis/             Analyze tab, result layers, simulation glue

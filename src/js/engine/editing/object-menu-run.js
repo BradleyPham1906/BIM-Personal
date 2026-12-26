@@ -7,7 +7,8 @@ import { A3D_HID } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
-import { BIM_MN_MAX, bimMnNew, bimMnSet, bimMnUse } from '../site-tools/mass-numbers-run.js';
+import { BIM_MN_MAX, bimMnSet, bimMnUse } from '../site-tools/mass-numbers-run.js';
+import { bimTpMass } from '../site-tools/start-kinds-run.js';
 import { A3D_SLT, bimSltOn, bimSltPress, bimSltUse } from '../map/site-lots-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPtMeasure, bimPtSetHandles, bimPtSimple } from '../gizmo/pointer-answers.js';
@@ -158,7 +159,7 @@ function bimOmLock(ids){
 function bimOmRun(k){
   var ids=bimOmIds().filter(objById),id=ids[0],M,c;
   if(k==='lot'){bimSltUse();return;}
-  if(k==='mass'){bimMnNew();return;}
+  if(k==='mass'){bimTpMass();return;}
   if(k==='showall'){bimOmShowAll();return;}
   if(k==='fit'){fitScene();return;}
   if(k==='undo'){doUndo();return;}

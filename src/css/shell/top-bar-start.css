@@ -102,7 +102,7 @@ body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wra
 #acad-start .hm-go{background:#2f6fed;color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #acad-start .hm-qa{display:inline-flex;align-items:center;gap:8px;background:#252931;border:1px solid #363b44;border-radius:7px;color:#e6eaf0;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
 #acad-start .hm-qa b{font-size:16px;line-height:1;color:#6f9cf5;font-weight:400}
-#acad-start .hm-qa:hover,#acad-start .hm-wscard:hover,#acad-start .hm-qa:focus-visible,#acad-start .hm-wscard:focus-visible{border-color:#2f6fed}
+#acad-start .hm-qa:hover,#acad-start .hm-wscard:hover,#acad-start .hm-kcard:hover,#acad-start .hm-qa:focus-visible,#acad-start .hm-wscard:focus-visible,#acad-start .hm-kcard:focus-visible{border-color:#2f6fed}
 #acad-start .hm-cols{display:flex;gap:24px;align-items:flex-start}
 #acad-start .hm-left{flex:1;min-width:0}
 #acad-start .hm-sec{margin-bottom:20px}
@@ -136,7 +136,7 @@ body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wra
 #acad-start .hm-nomatch,#acad-start .hm-empty{font-size:12.5px;color:#979da4;margin:10px 2px 0}
 /* the workspaces, compact */
 #acad-start .hm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-#acad-start .hm-wscard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:11px 12px;font:inherit;cursor:pointer}
+#acad-start .hm-wscard,#acad-start .hm-kcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:11px 12px;font:inherit;cursor:pointer}
 #acad-start .hm-wscard.hm-cur{border-left:3px solid #2f6fed}
 #acad-start .hm-wshd{display:flex;align-items:center;gap:8px}
 #acad-start .hm-wsn{display:inline-flex;flex:0 0 auto;width:20px;height:20px;border:1px solid #6f9cf5;border-radius:50%;align-items:center;justify-content:center;font-size:11px;color:#6f9cf5}
@@ -176,7 +176,7 @@ body.light-theme #acad-start .hm-rail{background:#eef0f3;border-color:#d5d9de}
 body.light-theme #acad-start .hm-nav{color:#2a2f36}
 body.light-theme #acad-start .hm-nav.hm-on,body.light-theme #acad-start .hm-nav:hover{background:#dde6f7;color:#10161e}
 body.light-theme #acad-start .hm-top h1,body.light-theme #acad-start .hm-h button,body.light-theme #acad-start .hm-wst,body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-pname,body.light-theme #acad-start .hm-proj dd,body.light-theme #acad-start .hm-pn,body.light-theme #acad-start .hm-nxt{color:#10161e}
-body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-proj,body.light-theme #acad-start .hm-prow{background:#fff;border-color:#d5d9de;color:#2a2f36}
+body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-kcard,body.light-theme #acad-start .hm-proj,body.light-theme #acad-start .hm-prow{background:#fff;border-color:#d5d9de;color:#2a2f36}
 body.light-theme #acad-start .hm-prow:hover{background:#f5f7fa}
 body.light-theme #acad-start .hm-plist,body.light-theme #acad-start .hm-prow,body.light-theme #acad-start .hm-timer{border-color:#d5d9de}
 body.light-theme #acad-start .hm-wsd,body.light-theme #acad-start .hm-none,body.light-theme #acad-start .hm-pm,body.light-theme #acad-start .hm-nxt small,body.light-theme #acad-start .hm-nomatch,body.light-theme #acad-start .hm-empty{color:#4a5059}

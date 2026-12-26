@@ -17,7 +17,7 @@ body.light-theme :where(button,a[href],summary,select,input,textarea,[role="butt
    chrome's buttons now light up while pressed. */
 .acad-qbtn:active,.acad-doctab:active,.a3d-rib-tab:active,.a3d-rib-tool:active:not([aria-disabled="true"]),.a3d-vt:active,
 #a3d-rail .a3d-railbtn:active,#a3d-rail .a3d-paneltoggle:active,.a3d-stbtn:active,.a3d-lpwbtn:active,.a3d-panelcollapse:active,
-#acad-start .hm-nav:active,#acad-start .hm-qa:active,#acad-start .hm-wscard:active,#acad-start .hm-flowcard:active,#acad-start .st-card:active,#acad-start .hm-pbtn:active,#acad-start .hm-prow:active{background:rgba(78,161,255,.22)}
+#acad-start .hm-nav:active,#acad-start .hm-qa:active,#acad-start .hm-wscard:active,#acad-start .hm-kcard:active,#acad-start .hm-flowcard:active,#acad-start .st-card:active,#acad-start .hm-pbtn:active,#acad-start .hm-prow:active{background:rgba(78,161,255,.22)}
 
 /* 4. The Home and Start pages: their buttons answer the pointer as the cards already do */
 #acad-start .hm-go,#acad-start .st-left button{transition:background-color .12s,border-color .12s,color .12s}

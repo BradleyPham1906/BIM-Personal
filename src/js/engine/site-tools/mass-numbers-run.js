@@ -15,6 +15,7 @@ import {
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMnRoom, bimMnStretch } from './mass-numbers.js';
 import { bimFmCut, bimFmFirst } from './first-mass.js';
+import { bimTpHeight, bimTpOver } from './start-kinds.js';
 import { bimMassShrink } from './massing.js';
 import { bimMbSeed } from './mass-building.js';
 import { bimCdSee, bimCdUse } from '../map/clear-drawing.js';
@@ -179,17 +180,23 @@ function bimMnSpot(ring,s){
 }
 /* {ring, n, u, ftf, y} for Draw a mass: the lot's envelope plate when it is empty and has limits, else a square of up to 20 m */
 /* __acad3dV375: size the first mass against the plate at its own height. */
-function bimMnFirst(P,z,C,ftf,g){
-  var G=bimZnLegs(P,z.frontLeg,z.legRoles),front=G.legs[G.front],top=C&&C.ok?C.hTop:null;
+/* the lot, its front, its height limit, and its buildable outline at a height */
+function bimMnLand(P,z,C){
+  var G=bimZnLegs(P,z.frontLeg,z.legRoles),top=C&&C.ok?C.hTop:null;
   var L=top!=null?C:{legs:G,zoning:z,rules:bimZnRules(z),convex:bimZnConvex(G.ring),split:null};
-  var n=1,k,plate,a,r,ring,free=top==null&&!z.far&&!z.maxStoreys;
+  return {G:G,front:G.legs[G.front],top:top,convex:L.convex,plate:function(h){return (bimZnPlate(L,top==null?h:Math.min(h,top),-1)||[]).map(function(c){return c.p;});}};
+}
+/* base: V385's storey of another use under the rest, {u, ftf, ratio} */
+function bimMnFirst(P,z,C,ftf,g,base){
+  var L=bimMnLand(P,z,C),G=L.G,front=L.front,top=L.top;
+  var n=1,k,plate,a,r,ring,q,free=top==null&&!z.far&&!z.maxStoreys;
   if(!front||(free&&G.area>1000))return null;
   for(k=0;k<4;k++){
-    plate=(bimZnPlate(L,top==null?n*ftf:Math.min(n*ftf,top),-1)||[]).map(function(c){return c.p;});
+    plate=L.plate(bimTpHeight(n,ftf,base));
     if(plate.length<3)return null;
     a=bimPolyArea(plate);
-    r=free?{n:4,foot:Math.min(a,G.area*Math.min(60,z.cover||60)/100),by:''}:
-      bimFmFirst({plate:a,lot:G.area,far:z.far,cover:z.cover,maxH:top,storeys:z.maxStoreys,ftf:ftf,ratio:g,most:BIM_MN_MAX});
+    q={plate:a,lot:G.area,far:z.far,cover:z.cover,maxH:top,storeys:z.maxStoreys,ftf:ftf,ratio:g,most:BIM_MN_MAX,base:base};
+    r=free?{n:4,foot:Math.min(a,G.area*Math.min(60,z.cover||60)/100),by:''}:base?bimTpOver(q):bimFmFirst(q);
     if(!r||r.foot<1)return null;
     if(n===r.n)break;
     n=r.n;
@@ -197,10 +204,10 @@ function bimMnFirst(P,z,C,ftf,g){
   ring=L.convex?bimFmCut(plate,front.a,front.n,r.foot):bimMassShrink(plate,a,r.foot);
   return ring&&ring.length>=3?{ring:ring,n:n,by:r.by}:null;
 }
-function bimMnNewPlan(){
-  var P=bimZnProperty(),z=bimZn(),u=bimMnUsage(z),ftf=u&&u.ftf>0?u.ftf:3,g=u&&u.gfa>0?u.gfa:1,C=P?bimZnCalc():null,F=bimDvFacts(),n=4,ring=null,a,most,i,G;
+function bimMnNewPlan(use,base){
+  var P=bimZnProperty(),z=bimZn(),u=use||bimMnUsage(z),ftf=u&&u.ftf>0?u.ftf:3,g=u&&u.gfa>0?u.gfa:1,C=P?bimZnCalc():null,F=bimDvFacts(),n=4,ring=null,a,most,i,G;
   if(P&&!bimMnList().length&&!F.gfa){
-    var first=bimMnFirst(P,z,C,ftf,g);
+    var first=bimMnFirst(P,z,C,ftf,g,base);
     if(first)return {ring:first.ring,n:first.n,u:u,ftf:ftf,y:(P.y||0)+bimObjOffset(P)[1],by:first.by};
   }
   if(!ring){
@@ -208,25 +215,39 @@ function bimMnNewPlan(){
     for(i=20;i>=5&&!ring;i-=5)ring=bimMnSpot(G,i);
     if(!ring)return null;
     n=4;
-    if(F.heightMax>0)n=Math.max(1,Math.min(n,Math.floor(F.heightMax/ftf+1e-6)));
-    if(F.gfaMax>0)n=Math.max(1,Math.min(n,Math.floor((F.gfaMax-(F.gfa||0))/(bimPolyArea(ring)*g)+1e-6)));
+    if(F.heightMax>0)n=Math.max(1,Math.min(n,Math.floor((F.heightMax-(base?base.ftf-ftf:0))/ftf+1e-6)));
+    if(F.gfaMax>0)n=Math.max(1,Math.min(n,Math.floor((F.gfaMax-(F.gfa||0)-(base?bimPolyArea(ring)*(base.ratio-g):0))/(bimPolyArea(ring)*g)+1e-6)));
     if(z.maxStoreys>0)n=Math.min(n,z.maxStoreys);
   }
   return {ring:ring,n:n,u:u,ftf:ftf,y:P?(P.y||0)+bimObjOffset(P)[1]:0};
 }
-function bimMnNew(){
-  var p=bimMnNewPlan(),o,k=1;
-  if(!p){a3dToast('There is no room left on the lot for another mass: draw one with Another shape');return null;}
-  while(A3D.objs.some(function(x){return x.name==='Mass '+k;}))k++;
+/* masses drawn in one undo step, the first of them selected, all of them in view. L: [{name, ring, y, h, u}]; more: draws what goes
+   with them; uses: those the project lacks */
+function bimMnPut(L,more,uses){
+  var ids;
   pushUndo();
-  o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:'Mass '+k,pos:[0,0,0],mesh:padMesh(sketchCCW(p.ring),p.y,p.n*p.ftf),col:p.u?p.u.color:'#9fb7d6',layer:A3D.activeLayer};
-  if(p.u)o.usage=p.u.id;
-  A3D.objs.push(o);A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];A3D_MN.pick=o.id;
-  bimCdSee([o.id]);   /* __acad3dV384 */
+  (uses||[]).forEach(function(u){bimUsages().push(u);});
+  ids=L.map(function(m){
+    var o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:m.name,pos:[0,0,0],mesh:padMesh(sketchCCW(m.ring),m.y,m.h),col:m.u?m.u.color:'#9fb7d6',layer:A3D.activeLayer};
+    if(m.u)o.usage=m.u.id;
+    A3D.objs.push(o);
+    return o.id;
+  });
+  if(more)more();
+  A3D.sel=ids[0];A3D.sel2=null;A3D.selSet=[ids[0]];A3D_MN.pick=ids[0];
+  bimCdSee(ids);   /* __acad3dV384 */
   refreshTree();refreshProps();paint();saveSoon();bimPbDraw();
   bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');
-  if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');
-  return o.id;
+  return ids;
+}
+function bimMnWhy(p){if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');}
+function bimMnNew(){
+  var p=bimMnNewPlan(),k=1,ids;
+  if(!p){a3dToast('There is no room left on the lot for another mass: draw one with Another shape');return null;}
+  while(A3D.objs.some(function(x){return x.name==='Mass '+k;}))k++;
+  ids=bimMnPut([{name:'Mass '+k,ring:p.ring,y:p.y,h:p.n*p.ftf,u:p.u}]);
+  bimMnWhy(p);
+  return ids[0];
 }
 /* ---- the row ---- */
 /* the minus, the number, the plus and Fill for one mass */
@@ -297,6 +318,7 @@ function bimMnWire(){
   window.addEventListener('blur',stop);   /* the window's own: a button drawn again also blurs */
 }
 export {
-  BIM_MN_MAX, bimMnCardHtml, bimMnFill, bimMnFits, bimMnIs, bimMnList, bimMnLoops, bimMnNew, bimMnOf,
-  bimMnRowHtml, bimMnSet, bimMnStack, bimMnUsage, bimMnUse, bimMnWire
+  BIM_MN_MAX, bimMnCardHtml, bimMnFill, bimMnFits, bimMnIs, bimMnLand, bimMnList, bimMnLoops, bimMnNew,
+  bimMnNewPlan, bimMnOf, bimMnPut, bimMnRowHtml, bimMnSet, bimMnStack, bimMnUsage, bimMnUse, bimMnWhy,
+  bimMnWire
 };
