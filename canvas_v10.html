@@ -50979,15 +50979,15 @@ function bimTakeoffBuilding(){
 /* markupcraft-app.js -- V342: MARKUP, the whole of MarkupCraft (getcadcraft/markupcraft, Apache-2.0) inside the app, as the
    Civil, CAD, Parts and Takeoff modes hold their sister apps. The owner, 2026-12-06 (docs/research/research-eight-apps.md
    D1, D2): the second of the four, its OCR in English only. Its browser edition 0.12.1 is committed under the app's name
-   (runtime/markupcraft-app/0.13.0, tools/markupcraft/copy_edition.py).
+   (runtime/markupcraft-app/0.16.0, tools/markupcraft/copy_edition.py).
    - Our plan goes to review: the drawing area, plotted as the PDF export makes it, opens in MarkupCraft as a sheet. It is
      sent by itself the first time the tab is shown with nothing open there; Send sheet sends the plan as it is now, a new
      sheet beside the earlier ones, so MarkupCraft's Compare can show what changed between them.
    - MarkupCraft's own toolbar is the ribbon's Markup tab; its clouds, callouts, stamps, measures, OCR, BCF and the marked-up
      PDF are its own.
    Over http(s) only: ES modules and import maps. research: docs/research/research-markupcraft.md. */
-var MARKUP_CRAFT_APP={version:'0.13.0',dir:'markupcraft-app/0.13.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
-  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/markupcraft-app/0.13.0/index.html'};
+var MARKUP_CRAFT_APP={version:'0.16.0',dir:'markupcraft-app/0.16.0/',page:'index.html',hw:'cc-hw-share',space:'cc-space',
+  pages:'https://bradleypham1906.github.io/BIM-Personal/runtime/markupcraft-app/0.16.0/index.html'};
 var A3D_MCA={open:false,el:null,frame:null,ready:false,st:'idle',sent:0,prev:'browser',ro:null,auto:true};
 
 /* ---- pure helpers (tests/unit/markupcraft-app.test.mjs) ---- */
@@ -51902,7 +51902,7 @@ function bimCraftDocsFromFile(map){
 function bimCraftDocWin(E){var D=E&&E.st(),w=null;try{w=D&&D.ready&&D.frame&&D.frame.contentWindow;}catch(e){w=null;}return w||null;}
 /* each edition's core folder, where its host.js is: named by the edition (0.12.1 by its version, 0.13.0 by major.minor),
    so not worked out from the page's address; tools/upstream_update.py keeps these paths current */
-var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.13/',partcraft:'apps/partcraft/0.13/',takeoffcraft:'apps/takeoffcraft/0.13/',markupcraft:'apps/markupcraft/0.13/',modelcraft:'apps/modelcraft/0.13/',detailcraft:'apps/detailcraft/0.13/'};
+var A3D_CRAFT_CORE={civilcraft:'apps/civilcraft/0.13/',cadcraft:'apps/cadcraft/0.13/',partcraft:'apps/partcraft/0.13/',takeoffcraft:'apps/takeoffcraft/0.13/',markupcraft:'apps/markupcraft/0.16/',modelcraft:'apps/modelcraft/0.13/',detailcraft:'apps/detailcraft/0.13/'};
 function bimCraftDocHost(w,app){
   var core=A3D_CRAFT_CORE[app],url,imp;
   if(!core)return Promise.reject(new Error('the app\'s core folder is not known'));
@@ -101402,6 +101402,7 @@ var HUB_CRAFT_TOOLS=[
   ["markup", "File", "act:page-move-up", "Move page earlier", "Move page earlier"],
   ["markup", "File", "act:page-move-down", "Move page later", "Move page later"],
   ["markup", "File", "act:page-insert-pdf", "Insert pages from a PDF…", "Insert pages from a PDF…"],
+  ["markup", "File", "act:page-replace", "Replace pages from a PDF…", "Replace pages from a PDF…"],
   ["markup", "File", "act:page-insert-blank", "Insert a blank page", "Insert a blank page"],
   ["markup", "File", "act:page-delete", "Delete pages…", "Delete pages…"],
   ["markup", "File", "act:page-extract", "Extract pages…", "Extract pages…"],
@@ -101444,10 +101445,12 @@ var HUB_CRAFT_TOOLS=[
   ["markup", "Annotate", "tool:note", "Note", "Sticky note (N)"],
   ["markup", "Annotate", "tool:stamp", "Stamp", "Stamp (S): choose the stamp in the panel, then click or drag on the sheet"],
   ["markup", "Measure", "tool:calibrate", "Calibrate", "Calibrate this sheet: pick two points a known distance apart, or choose a scale"],
-  ["markup", "Measure", "tool:measure", "Length", "Measure a length (M): two clicks. Calibrate the sheet first"],
+  ["markup", "Measure", "tool:measure", "Length", "Measure a length (M): two clicks. Without a scale it reads in sheet points, not to scale"],
   ["markup", "Measure", "tool:angle", "Angle", "Measure an angle (X): click one arm's end, the corner, then the other arm's end"],
   ["markup", "Measure", "tool:area", "Area", "Measure an area and its perimeter (Q): click the corners, double-click or Enter to finish"],
   ["markup", "Measure", "tool:count", "Count", "Count items (U): click each one; the marks are numbered with a running total"],
+  ["markup", "Measure", "tool:lengthnote", "Length note", "Length note: press on the point, drag to where the text goes, and type a length you know instead of measuring it"],
+  ["markup", "Measure", "tool:areanote", "Area note", "Area note: press on the point, drag to where the text goes, and type an area you know instead of measuring it"],
   ["model", "File", "act:new", "New", "New model"],
   ["model", "File", "act:open", "Open", "Open a World BIM Platform model (Ctrl+O)"],
   ["model", "File", "act:save", "Save", "Save the model to this computer (Ctrl+S)"],
