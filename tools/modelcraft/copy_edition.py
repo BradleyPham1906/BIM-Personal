@@ -12,11 +12,11 @@ takes a name of its own). ModelCraft shares BimCraft's shell, so BimCraft's bran
 tools/upstream_update.py rewrites the five pins when ModelCraft publishes a release."""
 import importlib.util, pathlib
 
-VERSION = '0.13.0'
-TAG = 'modelcraft-v0.13.0'
-ZIP_NAME = 'modelcraft-browser-edition-v0.13.0.zip'
-ZIP_SHA256 = '5c4e0b113fc0b9100be187ce0ec24e598518dcdc595a179edd58ceca67dfbf7f'
-TOP = 'modelcraft-browser-edition-v0.13.0/'
+VERSION = '0.16.0'
+TAG = 'modelcraft-v0.16.0'
+ZIP_NAME = 'modelcraft-browser-edition-v0.16.0.zip'
+ZIP_SHA256 = '4eb23c0c3071808d9fb770bbfb40afb82f20c611bbec359a5f8eb6217f4aba3b'
+TOP = 'modelcraft-browser-edition-v0.16.0/'
 
 HERE = pathlib.Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location('bimcraft_copy', HERE.parent / 'bimcraft' / 'copy_edition.py')
