@@ -25,7 +25,7 @@ Sources: `docs/research/research-giraffe-snaptrude.md`, G35 and S26.
 - **It is never on the building.** V376's rule stays: a press on the building itself only slides it. The handle goes straight up from the middle of the roof until it is 28 pixels or more clear
   of the building's outline. No room there, or the turn knob is there: beside the building, right, then left. No room there either: none, and a double-click on the roof still works.
 - **Which have one:** one selected mass, box, cylinder, wall or column, with one level top. Not: several selected, a ridge, two tops of the same height in one shape, a pinned
-  thing, the map's buildings, the zoning limit. Not in a plan, where up points at the viewer.
+  thing, the map's buildings, the zoning limit. Not in a plan, where up points at the viewer. Not on what is under 24 pixels on the screen, as with the turn knob.
 - **Only with the simple handles.** All handles has its own up arrow and stretch box.
 - **The push is V123's,** with V380's pulls, limits and one undo step. Escape puts it back. A stepped building's highest roof moves; its lower ones stay.
 - **What stands on a mass** goes with the handle, as it does with the storeys buttons (V371). A roof pushed after a double-click still moves that face alone.

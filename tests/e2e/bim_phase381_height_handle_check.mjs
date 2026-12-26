@@ -47,15 +47,24 @@ part('where', async (p, ok, shot) => {
     await p.mouse.move(700, 640); await p.mouse.down(); await p.mouse.move(760, 640 + (i % 2 ? 25 : -25), { steps: 3 }); await p.mouse.up(); await w(200); await sel(p, [by]); } for (let k = 0; k < 3; k++) { await p.locator('button[aria-label="Zoom Out"]').first().click(); await w(80); } }
   ok(n >= 14 && !bad.length, 'from ' + n + ' of 16 views it is there, never on its building or on the turn knob', [n, bad.slice(0, 2)]);
 });
+/* what else has a level top: a cylinder, a wall, a column */
+part('kinds', async (p, ok, shot) => {
+  await town(p, [[60, 60, 10, 10, 6]]); const mk = { cylinder: () => { const o = window.__a3dAdd('cyl', {}); return o.id; }, wall: () => window.__a3dWall([[0, 0], [6, 0]], 0.3, 3, 'center', false), column: () => window.__a3dColumnAt([20, 0], 0, 1, 1, 9) };
+  for (const n in mk) {
+    const r = await p.evaluate(`(${mk[n]})()`), id = r && r.id || r; await sel(p, [id]); await p.evaluate(() => window.__a3dRunAct('v:fit')); await w(700); const h = await handle(p); ok(h && h.at === 'height' && h.clear, 'a ' + n + ' has one', [id, h]); if (!h) continue;
+    const y = () => p.evaluate((i) => { const o = window.__a3dObjSnapshot(i); return o.bim ? o.bim.height : o.prm.Height; }, id), y0 = await y(), u = await undo(p);
+    await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.mouse.move(h.x, h.y - 40, { steps: 5 }); await w(80); const d = await held(p); await shot(n); await up(p); ok(await y() > y0 && await undo(p) === u + 1 && !(await face(p)) && /^HEIGHT/.test(d.readout), 'and it goes taller', [y0, await y(), d]);
+  }
+});
 /* by finger */
 part('phone', async (p, ok, shot) => {
   const [a] = await town(p, [[0, 0, 20, 14, 9]]); const q = await on(p, a); await p.touchscreen.tap(q[0], q[1]); await w(600); const h = await handle(p); await shot('phone'); ok(h && h.at === 'height' && h.clear, 'a tap on the building, and the handle is there', h);
   const c = await p.context().newCDPSession(p), t = (type, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: h.x, y }] }); await t('touchStart', h.y); for (let i = 1; i <= 10; i++) { await t('touchMove', h.y - i * 5); await w(20); } await w(100); const d = await held(p); await shot('phone_drag'); await t('touchEnd'); await w(400);
   const B = await box(p, a); ok(d && /^HEIGHT/.test(d.readout) && B[1][1] > 10 && same(B[1][0], 0) && !(await face(p)), 'a finger drags the roof up; the building stays chosen', [d, B[1]]);
 }, { ...devices['iPhone 13'] });
-/* a hundred masses */
+/* a hundred masses, V380's scene. A closer one is slower here for any push, old or new: the drawing is done without a graphics card */
 part('speed', async (p, ok) => {
-  const L = []; for (let i = 0; i < 100; i++) L.push([(i % 10) * 24, Math.floor(i / 10) * 24, 14, 12, 6 + (i * 7) % 23]); const ids = await town(p, L); await sel(p, [ids[55]]); await w(400); const h = await handle(p); ok(!!h, 'a handle among a hundred', h); if (!h) return;
+  const L = Array.from({ length: 100 }, (_, i) => [(i % 10) * 34 + (i * 7 % 5) * .6, ((i / 10) | 0) * 26 + (i * 3 % 4) * .7, 20 + i % 3, 12 + i % 4, 9 + i % 7]), ids = await town(p, L); await sel(p, [ids[55]]); await w(400); const h = await handle(p); ok(!!h, 'a handle among a hundred', h); if (!h) return;
   await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.evaluate(() => { const T = window.__T = []; let l = performance.now(); (function f() { const n = performance.now(); T.push(n - l); l = n; if (window.__T) requestAnimationFrame(f); })(); });
   for (let i = 1; i <= 90; i++) { await p.mouse.move(h.x, h.y - i); await w(8); } const T = await p.evaluate(() => { const t = window.__T.slice(1); window.__T = null; return t; }); await up(p); const s = T.slice().sort((x, y) => x - y), late = T.filter((x) => x > 33.4).length;
   console.log('  frames ' + T.length + ', middle ' + s[s.length >> 1].toFixed(1) + ' ms, slowest ' + s[s.length - 1].toFixed(1) + ' ms, over 33 ms ' + late); ok(late <= T.length * 0.05, '95 of 100 frames under 33 ms', [T.length, late, s.slice(-4)]);
