@@ -56,10 +56,11 @@ test('the step in use: the one pressed, else the path\'s next, else the last', (
   assert.equal(E.bimCsStep('', [{ id: 'site' }]), 'present');
 });
 test('what is kept: the clean screen first, one line for who knew the old one, and what was opened', () => {
-  assert.deepEqual(E.bimCsRead(null, false), { mode: 'clean', panel: false, props: false, line: false, told: true });
+  assert.deepEqual(E.bimCsRead(null, false), { v: 2, mode: 'clean', panel: true, props: false, line: false, told: true });
   assert.equal(E.bimCsRead(null, true).told, false);
   assert.equal(E.bimCsRead('{"mode":"full","panel":true}', true).mode, 'full');
-  assert.equal(E.bimCsRead('{"mode":"full","panel":true}', true).panel, true);
+  assert.equal(E.bimCsRead('{"mode":"clean","panel":false}', true).panel, true, 'V389: shut by the app before, not by the person');
+  assert.equal(E.bimCsRead('{"v":2,"mode":"clean","panel":false}', true).panel, false, 'shut by the person: it stays shut');
   assert.equal(E.bimCsRead('{"mode":"odd","panel":"yes"}', false).mode, 'clean');
   assert.equal(E.bimCsRead('not json', false).mode, 'clean');
 });

@@ -17,10 +17,12 @@ import { BIM_LB_FIGS, bimLbOnlyFigs } from '../ladybug/figures.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimBoardById, bimClbPrint } from '../sheets/boards.js';
 import {
-  bimBrdHtml, bimBrdZoom, bimClbLabel, bimClbWhich, bimFigCapCard, bimFigCapKpis
+  bimBrdHtml, bimBrdRec, bimBrdZoom, bimClbLabel, bimClbWhich, bimFigCapCard, bimFigCapKpis
 } from '../sheets/board-figures.js';
 import { A3D_BRD, bimBrdDlgClose, bimBrdEsc, bimBrdWire } from '../sheets/board-edit.js';
 import { A3D_BDE, bimBdeAfterDraw, bimBdeWantsKey } from '../sheets/board-design-edit.js';
+import { A3D_LDR, bimLdrAfter, bimLdrOn, bimLdrPaper, bimLdrResize } from '../sheets/layout-view.js';
+import { bimLdrKey } from '../sheets/layout-draw-run.js';
 import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-panel.js';
 
   /* ================= __acad3dV159: the Climate and risk board =================
@@ -45,6 +47,7 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     var a=document.activeElement,b=bimClbEl(),dl=A3D_BRD.dlg;   /* __acad3dV172b: Edit's dialogs are the board's */
     if(a&&a!==document.body&&!(b&&b.contains(a))&&!(dl&&dl.contains(a))&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return false;
     if(ev.key==='Escape'){ev.preventDefault();ev.stopImmediatePropagation();if(!bimBrdEsc())bimClbClose();return true;}   /* __acad3dV172b: a dialog, then Edit, then the board */
+    if(bimLdrKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return true;}   /* __acad3dV390: a sheet's tools and what is typed for them */
     if(bimBdeWantsKey(ev))return true;   /* __acad3dV174a: Ctrl+G and the order keys, while a board is designed */
     if(ev.ctrlKey||ev.metaKey||ev.altKey||/^F\d+$/.test(ev.key))return false;
     return true;
@@ -62,6 +65,7 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     cls='a3d-clb'+(A3D_CLB.tables?' tables':'')+bimClbWidthCls(w);
     if(b.className!==cls)b.className=cls;
     bimBrdZoom(b);   /* __acad3dV172b: an arranged board zoomed to the main view */
+    bimLdrResize();   /* __acad3dV390 */
   }
   function bimClbE(s){return bimEsc(String(s==null?'':s));}
   function bimClbTip(t){return ' data-tip="'+bimClbE(t)+'" tabindex="0"';}
@@ -455,7 +459,7 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     var was=A3D_CLB.open?bimClbWhich():null;   /* __acad3dV172b: a board of one's own is opened by its id */
     if(kind==='climate'||kind==='zoning'||kind==='access'){A3D_CLB.kind=kind;A3D_CLB.cid=null;}   /* __acad3dV160; __acad3dV161 */
     else if(kind&&bimBoardById(kind)&&bimBoardById(kind).kind==='custom'){A3D_CLB.kind='custom';A3D_CLB.cid=kind;}
-    if(was!==bimClbWhich()){A3D_CLB.edit=false;bimBrdDlgClose();}
+    if(was!==bimClbWhich()){A3D_CLB.edit=!!(bimBrdRec()&&bimBrdRec().drawing);bimBrdDlgClose();}   /* __acad3dV390: a sheet opens ready to draw on */
     var host=document.querySelector('.a3d-vp')||document.body,b=bimClbEl(),w;
     if(!b){
       b=document.createElement('div');
@@ -476,9 +480,10 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     bimBrdZoom(b);
     bimBdeAfterDraw(b);   /* __acad3dV174a: the selection and the layers panel */
     A3D_CLB.open=true;document.body.classList.add('a3d-clb-open');
+    bimLdrAfter(b);   /* __acad3dV390 */
     if(was!==bimClbWhich()){   /* a board opened, not one redrawn: the focus and the top go to it */
       b.scrollTop=0;
-      var c=b.querySelector('[data-clb="close"]');if(c)try{c.focus({preventScroll:true});}catch(eF){}
+      var c=(bimLdrOn()&&bimLdrPaper())||b.querySelector('[data-clb="close"]');if(c)try{c.focus({preventScroll:true});}catch(eF){}
     }
     bimPresPanelRefresh();
     return true;
@@ -488,6 +493,7 @@ import { bimPresPanelRefresh, bimPresThumbsQueue } from '../sheets/presentation-
     if(b){if(b.__clbRO){try{b.__clbRO.disconnect();}catch(eD){}}if(b.parentNode)b.parentNode.removeChild(b);}
     A3D_CLB.open=false;A3D_CLB.board=null;document.body.classList.remove('a3d-clb-open');
     A3D_CLB.edit=false;A3D_BRD.drag=null;bimBrdDlgClose();   /* __acad3dV172b */
+    if(A3D_LDR.id)bimLdrAfter(null);   /* __acad3dV390 */
     if(A3D_BDE.sel.length||A3D_BDE.was){A3D_BDE.sel=[];A3D_BDE.was=false;refreshProps();refreshLayers();}   /* __acad3dV174a: nothing of a closed board selected or listed */
     if(was)bimPresPanelRefresh();
     return true;

@@ -11,6 +11,7 @@ import {
   A3D_PAGES, bimPageScaleFor, bimPageSig, bimPagesScrollTo, bimPagesSetCurrent
 } from './pages-display.js';
 import { bimRenderLayoutTabs } from './layout-tabs.js';
+import { bimLoLayoutSvg } from './layout-open.js';
 import { bimBoardHtmlFor, bimPresSeq } from './boards.js';
 import { bimBoardKey, bimBoardLabel, bimBrdZoom } from './board-figures.js';
 import { refreshBrowser } from './presentation-panel.js';
@@ -152,7 +153,7 @@ import { refreshBrowser } from './presentation-panel.js';
   /* __acad3dV162: a board's page in Present: the board as on screen, over the black, scrolled with the
      wheel or a finger; the canvas stands aside */
   function bimSlideshowBoard(e){
-    var ov=A3D_SLIDESHOW.el,cv=A3D_SLIDESHOW.cv,bd=ov?ov.querySelector('.a3d-ssboard'):null,w,sig;
+    var ov=A3D_SLIDESHOW.el,cv=A3D_SLIDESHOW.cv,bd=ov?ov.querySelector('.a3d-ssboard'):null,w,sig,pg;
     if(!ov)return;
     if(!e){if(bd)bd.parentNode.removeChild(bd);cv.style.display='';return;}
     cv.style.display='none';
@@ -164,7 +165,8 @@ import { refreshBrowser } from './presentation-panel.js';
     bd.setAttribute('aria-label',bimBoardLabel(e.b)+' board');
     sig=e.b.id+'|'+A3D_REV+'|'+(w<760);   /* __acad3dV172b: a board of one's own by its id */
     if(bd.getAttribute('data-sssig')!==sig){
-      bd.innerHTML=bimBoardHtmlFor(bimBoardKey(e.b),w<760)+'<div class="a3d-clb-tip" role="tooltip" hidden></div>';
+      pg=e.b.drawing?bimLoLayoutSvg(e.b,A3D.presentMode?'presentation':'technical'):null;   /* __acad3dV390: a sheet is shown whole, as it prints */
+      bd.innerHTML=(pg&&pg.svg?'<div class="a3d-ldr-show">'+pg.svg+'</div>':bimBoardHtmlFor(bimBoardKey(e.b),w<760))+'<div class="a3d-clb-tip" role="tooltip" hidden></div>';
       bd.setAttribute('data-sssig',sig);bd.scrollTop=0;
     }
     bimBrdZoom(bd);   /* __acad3dV172b */

@@ -15,6 +15,7 @@ import { A3D_FAMLIB, bimAssetKind } from '../assets/family-library.js';
 import { bimDvFacts } from '../sheets/design-views.js';
 import { bimPbDraw, bimPbOpen } from '../ui/path-bar.js';
 import { bimStwOpen } from '../ui/start-window-run.js';
+import { bimSgShow3d } from '../ui/step-go.js';
 import { bimCsPick } from '../ui/clean-screen.js';
 
 /* start-kinds-run.js -- V385 (docs/work-orders/v385/SPEC.md): the three ready templates in the app: a new project from Home, and the
@@ -68,6 +69,7 @@ function bimTpDraw(id){
     A3D.counts.sketch=(A3D.counts.sketch||0)+1;
     A3D.objs.push({id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'sketch',name:bimTpName('Truck yard'),col:'#8a9099',pos:[0,0,0],pts:p.yard.ring,y:p.yard.y,on:null,layer:A3D.activeLayer});
   },S.add);
+  bimSgShow3d(ids);   /* __acad3dV389 */
   if(p.say)a3dToast(p.say);else bimMnWhy(p.p);
   return ids;
 }

@@ -56,7 +56,7 @@ test('V349g: each start is offered once, help is in the rail', () => {
   for (const k of ['data-st="open"', 'data-home="file"', 'data-home="space"', 'data-home="guide"', 'data-st="new"']) {
     assert.equal(a.split(k).length - 1, 1, k);
   }
-  assert.equal(a.split('data-home="find"').length - 1, 2);   /* the rail and the action bar */
+  assert.equal(a.split('data-home="find"').length - 1, 1);   /* V389: the rail; the bar on top has it too */
   assert.match(a, /data-home="save">Save to a file/);
   assert.match(a, /class="hm-warn">Not saved to a file/);
   assert.match(a, /No projects yet/);

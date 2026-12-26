@@ -1,0 +1,60 @@
+/* __acad3dV390: a sheet to draw on: its row of tools, the paper on a plain ground, and what is drawn over it */
+.a3d-ldr{position:absolute;inset:0;display:flex;flex-direction:column}
+.a3d-ldr-bar{position:relative;flex:0 0 auto;flex-wrap:nowrap;padding:5px 10px;gap:8px}
+.a3d-ldr-bar .a3d-clb-name{flex:0 20 150px;min-width:60px}
+.a3d-ldr-num{flex:0 0 auto;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.a3d-ldr-tools{display:flex;gap:2px;flex:1 1 auto;min-width:0;overflow-x:auto;justify-content:safe center;scrollbar-width:none}
+.a3d-ldr-tools::-webkit-scrollbar{display:none}
+.a3d-ldr-bar button[data-ldr],.a3d-ldr-tools button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:46px;height:42px;padding:2px 5px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:inherit;font-size:10.5px;line-height:1.15;cursor:pointer}
+.a3d-ldr-bar button[data-ldr]:hover,.a3d-ldr-tools button:hover{background:var(--band)}
+.a3d-ldr-bar button[aria-pressed="true"]{background:var(--s1);color:#fff}
+.a3d-ldr-bar button:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
+.a3d-ldr-bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.a3d-ldr-tools button.tx,.a3d-ldr-bar button.tx{font-size:12px}
+.a3d-ldr-zoom{display:flex;align-items:center;gap:0;flex:0 0 auto;font-size:12px}
+.a3d-ldr-zoom button[data-ldr]{min-width:30px;font-size:15px}
+.a3d-ldr-zoom button.tx{font-size:12px}
+.a3d-ldr-zoom span{min-width:40px;text-align:center;font-variant-numeric:tabular-nums}
+.a3d-ldr-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;background:#5b6067;touch-action:none;user-select:none;-webkit-user-select:none}
+body.light-theme .a3d-ldr-stage{background:#c9ccd1}
+.a3d-ldr-stage[data-tool]:not([data-tool="select"]),.a3d-ldr-stage[data-tool]:not([data-tool="select"]) *{cursor:crosshair!important}
+.a3d-ldr-pan{position:absolute;left:0;top:0}
+.a3d-ldr .a3d-clb-arrgrid{display:none}
+.a3d-ldr .a3d-clb-dsn.edit [data-bde]{outline:none}
+.a3d-ldr .a3d-clb-dsn.edit .a3d-clb-dmap{outline:1px solid #0b0b0b}
+body.a3d-drafting #a3d-navbar{display:none!important}
+.a3d-ldr .a3d-clb-dbox{outline-width:1px;outline-offset:0}
+.a3d-ldr .a3d-clb-dmap{overflow:hidden}
+.a3d-ldr-ov{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:9}
+.a3d-ldr-ov .pv{fill:none;stroke:#1f6fd1}
+.a3d-ldr-ov .vp{fill:none;stroke:#0b0b0b}
+.a3d-ldr-ov .win{fill:rgba(42,120,214,.14);stroke:#2a78d6}
+.a3d-ldr-ov .cross{fill:rgba(27,175,122,.14);stroke:#12855b}
+.a3d-ldr-ov .grip{fill:#2a78d6;stroke:#fff}
+.a3d-ldr-ov .snap{fill:none;stroke:#e8590c}
+.a3d-ldr-tip{position:absolute;z-index:10;pointer-events:none;padding:3px 7px;border-radius:5px;background:#1c2024;color:#fff;font-size:12px;white-space:pre;font-variant-numeric:tabular-nums}
+.a3d-ldr-write{position:absolute;z-index:11;box-sizing:border-box;margin:-3px 0 0 -5px;padding:2px 4px;border:1.5px solid #2a78d6;border-radius:3px;background:#fff;color:#0b0b0b;font-family:inherit;line-height:1.25;resize:none;overflow:hidden;white-space:pre;user-select:text;-webkit-user-select:text}
+/* the row on a narrow window: names go, icons stay; on a phone the tools have a row of their own */
+@media(max-width:1180px){.a3d-ldr-tools button span{display:none}.a3d-ldr-bar button[data-ldr],.a3d-ldr-tools button{min-width:36px;height:36px}}
+.a3d-clb.w-m .a3d-ldr-tools button span{display:none}
+.a3d-clb.w-m .a3d-ldr-tools button{min-width:36px;height:36px}
+.a3d-clb.w-s .a3d-ldr-bar{flex-wrap:wrap;gap:4px 6px}
+.a3d-clb.w-s .a3d-ldr-tools{order:9;flex:1 0 100%;justify-content:flex-start}
+.a3d-clb.w-s .a3d-ldr-tools button{min-width:42px;height:42px}
+.a3d-clb.w-s .a3d-ldr-bar .a3d-clb-name{flex:1 1 60px}
+.a3d-clb.w-s .a3d-ldr-bar [data-ldr="in"],.a3d-clb.w-s .a3d-ldr-bar [data-ldr="out"]{display:none}
+.a3d-clb.w-s .a3d-ldr .a3d-clb-arr.a3d-clb-dsn{zoom:var(--z,1)}
+@media print{.a3d-ldr,.a3d-ldr-stage,.a3d-ldr-pan{position:static;display:block;overflow:visible;background:none}.a3d-ldr-bar,.a3d-ldr-ov,.a3d-ldr-tip{display:none!important}}
+/* a plain sheet fits the window, whole */
+.a3d-sheetview .a3d-sheetwrap{align-items:center;min-height:0}
+.a3d-sheetview .a3d-sheetwrap canvas{max-width:100%;max-height:100%;box-shadow:0 2px 14px rgba(0,0,0,.35)}
+/* a view's title under its viewport */
+.a3d-clb-dmapt{position:absolute;white-space:nowrap;font-weight:700;line-height:1.1;color:#222;pointer-events:none}
+/* a window is never taller than the screen: its middle scrolls, its buttons stay. The page sizes have room beside each other */
+.a3d-dlg{max-height:calc(100% - 76px);display:flex;flex-direction:column}
+.a3d-dlg>*{flex:0 0 auto}
+.a3d-dlg>.a3d-dlgbody{flex:0 1 auto;min-height:0;overflow:auto}
+.a3d-dlg:has(.a3d-pggrowd){width:min(620px,92vw)}
+/* a sheet in Present: whole, in the middle */
+.a3d-ldr-show{position:absolute;inset:14px 14px 58px}
+.a3d-ldr-show>svg{display:block;width:100%;height:100%}

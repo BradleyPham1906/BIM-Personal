@@ -54,6 +54,8 @@ import { bimSheetVp } from '../sheets/viewports.js';
 import { bimRenderLayoutTabs } from '../sheets/layout-tabs.js';
 import { bimPresValid } from '../sheets/boards.js';
 import { bimBrdRestored, bimBrdSnapSync } from '../sheets/board-edit.js';
+import { bimLdrOn } from '../sheets/layout-view.js';
+import { bimLdrPrompt } from '../sheets/layout-draw-run.js';
 import { bimPresPanelRefresh, cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 import { bimCsIdle, bimCsSync } from '../ui/clean-screen.js';
@@ -68,6 +70,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
      whole reason the 2D bar could not simply be shown in this mode. */
   function bimStatusHintText(){
     var sk=A3D.sk,o,n;
+    if(bimLdrOn())return bimLdrPrompt();   /* __acad3dV390 */
     if(bimSheetOnScreen()){   /* __acad3dV116 */
       if(A3D_PAGES.display==='pages')   /* __acad3dV122: from the table the keys are read from */
         return 'Pages: scroll, or '+bimPageKeyWords('next')+' and '+bimPageKeyWords('prev')+' to turn a page; double-click a page to edit its layout';

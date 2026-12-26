@@ -16,6 +16,7 @@ import {
   bimBdeWork
 } from './board-design-edit.js';
 import { bimBdeArrange, bimBdeLaySet } from './board-design-tools.js';
+import { bimLdrDimText } from './layout-draw-run.js';
 import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } from './live-edit.js';
 
 
@@ -68,8 +69,8 @@ import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } fro
     n=bimBobFind(W.objs,S[0]).n;K=bimBobKind(n.t);
     lyId=bimBobLayer(n)?bimBobLayer(n).id:'';
     same=function(k){return S.every(function(x){var q=bimBobFind(W.objs,x).n;return q[k]===n[k];});};
-    h='<div class="a3d-ptypehd"><div class="a3d-ptypetx"><div class="a3d-ptypename">'+bimEsc(S.length>1?S.length+' board objects':bimBdeName(n,W))+'</div>'+
-      '<div class="a3d-ptypesub">'+bimEsc(S.length>1?'On the board':'Board '+(K?K[1].toLowerCase():n.t))+'</div></div></div>';
+    h='<div class="a3d-ptypehd"><div class="a3d-ptypetx"><div class="a3d-ptypename">'+bimEsc(S.length>1?S.length+(W.B.drawing?' objects':' board objects'):bimBdeName(n,W))+'</div>'+
+      '<div class="a3d-ptypesub">'+bimEsc(S.length>1?(W.B.drawing?'On the sheet':'On the board'):W.B.drawing&&K?K[1]+' on the sheet':'Board '+(K?K[1].toLowerCase():n.t))+'</div></div></div>';
     ly=bimLayerById(lyId);
     lt=ly&&isFinite(ly.transparency)?Math.min(90,+ly.transparency):0;lb=bimBobBlend(bimLayerBlend(ly));
     trs=same('tr')&&typeof n.tr==='number'?n.tr:'';
@@ -86,7 +87,7 @@ import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } fro
         if(b)g+=bimPropText('Place (mm)',Math.round(b.x)+', '+Math.round(b.y)+'; '+Math.round(b.w)+' x '+Math.round(b.h),true)+'<div class="a3d-pnote">Its handle and its corner on the board move and size it.</div>';
       }else{
         g+=bimBdeNum('X (mm)','x',n.x,1)+bimBdeNum('Y (mm)','y',n.y,1)+
-          bimBdeNum(n.t==='line'?'Run (mm)':'Width (mm)','w',n.w,1,n.t==='line'?undefined:0.5)+bimBdeNum(n.t==='line'?'Rise (mm)':'Height (mm)','h',n.h,1,n.t==='line'?undefined:0.5);
+          bimBdeNum(n.t==='line'||n.t==='dim'?'Run (mm)':'Width (mm)','w',n.w,1,n.t==='line'?undefined:0.5)+bimBdeNum(n.t==='line'||n.t==='dim'?'Rise (mm)':'Height (mm)','h',n.h,1,n.t==='line'?undefined:0.5);
       }
       h+=bimPropGroup('Dimensions',g);
       g='';
@@ -103,6 +104,10 @@ import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } fro
         '<div class="a3d-pnote">Its other fields come from the project (Project, Client, Drawn by, Checked by) and the board (its name, its place in the set).</div>';
       if(n.t==='poly')g+=bimBdeNum('Sides','n',n.n,1,3,60);
       if(n.t==='star')g+=bimBdeNum('Points','n',n.n,1,3,60)+bimBdeNum('Inner (%)','ri',n.ri*100,1,5,95);
+      if(n.t==='pline')g+=bimBdeChk('Closed','cl',n.cl);   /* __acad3dV390 */
+      if(n.t==='dim')g+=bimPropText('Measures',bimLdrDimText({dk:n.dk,off:n.off,x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fr:n.fr,ky:n.ky})+(n.den>1?' at 1:'+n.den:' on the paper'),true)+
+        bimPropRow('Direction','<select data-bdf="dk">'+bimBdeOpt('al','Along',n.dk)+bimBdeOpt('h','Across',n.dk)+bimBdeOpt('v','Up',n.dk)+'</select>')+bimBdeNum('Line stands off (mm)','off',n.off,1)+
+        bimBdeNum('Text height (mm)','th',n.th,0.5,1,50)+bimPropRow('Words instead','<input type="text" data-bdf="s" maxlength="80" value="'+bimEsc(n.s||'')+'" placeholder="Its length">')+bimBdeCol('Colour','col',n.col,false);
       if(n.t==='line')g+=bimBdeChk('Arrow at its start','a0',n.a0)+bimBdeChk('Arrow at its end','a1',n.a1);
       if(n.t==='text'){
         g+=(n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(n.s)+'</textarea>'))+bimBdeNum('Size (pt)','fs',n.fs,1,4,400)+bimBdeCol('Colour','col',n.col,false)+
@@ -156,6 +161,7 @@ import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } fro
       g+=bimPropRow('Scale','<select data-bdf="den">'+SHEET_SCALES.map(function(s){return bimBdeOpt(s.denom,s.label,n.den);}).join('')+
         (SHEET_SCALES.some(function(s){return s.denom===n.den;})?'':bimBdeOpt(n.den,'1:'+n.den,n.den))+'</select> '+bimBdeBtn('mapfit','Fit','The scale that shows the view whole'));
       g+=bimPropRow('Viewport',bimBdeBtn('mapwork','Work in viewport','Open this view in the model; the layout\'s tab brings it back'));   /* __acad3dV175c WO-18 */
+      g+=bimBdeChk('Lock the view','lk',n.lk)+(W&&W.B&&W.B.drawing?bimBdeChk('No title under it','nt',n.nt):'');   /* __acad3dV390 */
       g+=bimBdeNum('Pan across (m)','px',n.px,1)+bimBdeNum('Pan up (m)','py',n.py,1);
       g+='<div class="a3d-pnote">The site\'s shown data layers and the basemap are drawn in the frame, on screen and on paper; the basemap\'s credit is printed in its corner.</div>';
     }
@@ -209,9 +215,9 @@ import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } fro
       else if(f==='layer'){if(!t.value||!bimLayerById(t.value))return;o.layer=t.value;}
       else if(f==='fop'||f==='ri'){v=parseFloat(t.value);if(!isFinite(v))return;o[f]=Math.max(0,Math.min(1,v/100));}
       else if(f==='nm')o.nm=t.value.replace(/\s+/g,' ').trim()||null;
-      else if(f==='al'||f==='fit'||f==='fill'||f==='stroke'||f==='col'||f==='s'||f==='st'||f==='src'||f==='fr'||f==='ttl'||f==='nk'||f==='un'||f==='num')o[f]=t.value;
+      else if(f==='al'||f==='fit'||f==='fill'||f==='stroke'||f==='col'||f==='s'||f==='st'||f==='src'||f==='fr'||f==='ttl'||f==='nk'||f==='un'||f==='num'||f==='dk')o[f]=t.value;
       else if(f==='dt'){if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return;o.dt=t.value;}
-      else if(f==='a0'||f==='a1')o[f]=t.checked?true:null;
+      else if(f==='a0'||f==='a1'||f==='lk'||f==='cl'||f==='nt')o[f]=t.checked?true:null;
       else if(f==='fw')o.fw=t.checked?700:400;
       else{v=parseFloat(t.value);if(!isFinite(v))return;o[f]=v;}
       bimBdeSet(null,o);

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const at = '/opt/node-tools/node_modules/playwright';
 const { chromium } = createRequire(import.meta.url)(fs.existsSync(at) ? at : 'playwright');
 // It answers the app's own question and never touches localStorage itself: sitecustomize.py says why.
-const setFull = () => { const get = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { const v = get.apply(this, arguments); return v === null && k === 'a3dScreen' ? '{"mode":"full"}' : v; }; };
+const setFull = () => { const get = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { const v = get.apply(this, arguments); return v !== null ? v : k === 'a3dScreen' ? '{"mode":"full"}' : k === 'a3dUserInterface' ? '{"tabs":true}' : v; }; };
 const launch = chromium.launch.bind(chromium);
 chromium.launch = async (...a) => {
   const browser = await launch(...a), newContext = browser.newContext.bind(browser);

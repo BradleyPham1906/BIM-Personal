@@ -211,8 +211,7 @@ function bimHomeHtml(c){
        '<button type="button" class="hm-qa" data-st="new"><b aria-hidden="true">+</b>New project</button>'
       :'<button type="button" class="hm-go" data-st="new">+ New project</button>')+
     '<button type="button" class="hm-qa" data-st="open" title="A project saved from this app (.acad3d.json)"><b aria-hidden="true">▤</b>Open project file</button>'+
-    '<button type="button" class="hm-qa" data-home="file" title="DXF, DWG, IFC, PDF, SketchUp, STEP, LandXML and more: each goes to the app that reads it"><b aria-hidden="true">⤓</b>Open any file</button>'+
-    '<button type="button" class="hm-qa" data-home="find" title="Search every tool and command (Ctrl+K)"><b aria-hidden="true">⌕</b>Find a tool</button></div>';
+    '<button type="button" class="hm-qa" data-home="file" title="DXF, DWG, IFC, PDF, SketchUp, STEP, LandXML and more: each goes to the app that reads it"><b aria-hidden="true">⤓</b>Open any file</button>'+'</div>';   /* V389: Find a tool is in the list at the left, and in the bar on top */
   if(c.kinds)h+=bimHomeSec('kinds','Start from a template',fold,bimHomeKindsHtml(c.kinds));   /* __acad3dV385 */
   if(c.role&&c.role.role)h+=bimHomeSec('role',c.role.list?'What do you do?':bimRoHead(c.role.role),fold,bimHomeRoleHtml(c.role));   /* __acad3dV374d */
   h+='<div class="hm-cols"><div class="hm-left">';
@@ -246,7 +245,8 @@ function bimHomeHtml(c){
 }
 
 /* ---- live ---- */
-function bimHomeFold(){var s=null;try{s=localStorage.getItem(BIM_HOME_FOLD_KEY);}catch(e){}return bimHomeFoldParse(s);}
+/* V389: the workspaces and the workflow tools start folded, one press away, until the person folds or opens something */
+function bimHomeFold(){var s=null;try{s=localStorage.getItem(BIM_HOME_FOLD_KEY);}catch(e){}return bimHomeFoldParse(s===null?'{"ws":true,"flow":true}':s);}
 function bimHomeFoldSet(k){
   var f=bimHomeFold();
   if(BIM_HOME_SECS.indexOf(k)<0)return f;
@@ -293,6 +293,7 @@ function bimHomeAct(el,s){
   function space(){if(s.active())s.hide();else s.create();}
   if(a==='fold'){bimHomeFoldSet(k);s.rebuild();return true;}
   if(a==='top'){m=pg&&pg.querySelector('.hm-main');if(m)m.scrollTop=0;if(pg)pg.scrollTop=0;return true;}
+  if(a==='go'&&bimHomeFold()[k]){bimHomeFoldSet(k);s.rebuild();}   /* __acad3dV389: a folded part gone to opens */
   if(a==='go'){sec=pg&&pg.querySelector('[data-hmsec="'+k+'"]');if(sec&&sec.scrollIntoView)sec.scrollIntoView({block:'start'});return true;}
   if(a==='find'){if(window.openPalette)window.openPalette();else a3dToast('The tool search is still loading; try again in a moment');return true;}
   if(a==='guide'){bimDocsOpen('index.html');return true;}

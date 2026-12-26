@@ -14,20 +14,38 @@ order: 8
   Zoning and yield, or Access and people. Analyze's **Show in Presentation** does the same.
   - A board's page opens in the main view, with the panels beside it, and lays out by the room it
     has. **Esc** gives the drawing back.
-  - Drag a board to move it among the sheets; the sheets keep their own order, as the layout tabs
-    show it. Right-click it to present from it, print it alone, move it or remove it from the set.
+  - Drag a board to move it among the sheets; the sheets keep their own order. Right-click it to present from it, print it alone, move it or remove it from the set.
     Its data stays in Analyze.
   - **Present** shows it as on screen; the wheel scrolls it to its end, then goes on to the next
     page. **Print set** prints it on A3 landscape pages of its own, in its place in the set.
 - **Printing one sheet:** `PLOT`.
-- **A sheet as a layout:** **Open as layout** on the sheet's bar (or `SHEETLAYOUT`) moves the sheet into the board
-  editor as a drawing layout, in its place in the set, with its number, name and page. Its frame and title block are
-  the board's own, each viewport becomes a map frame at its scale, and a rooms or levels schedule comes too. From
-  there you can draw on it, align things and work with layers, as on any board. Live values and charts are left out
-  of a drawing layout's Draw menu. **Work in viewport**, in a frame's Properties, opens its view in the model, and the
-  layout's tab brings you back. Print and Print set print it as one vector page, each frame's drawing clipped to the
-  frame. Undo brings the sheet back. A sheet whose size is not in the page gallery, or that holds another schedule,
-  says why it cannot move yet. Sheets are never moved on their own.
+- **An older sheet** opens as it was. **Draw on this sheet**, on its bar (or `SHEETLAYOUT`), makes it one to draw on, in its
+  place in the set, with its number, name and page. Each viewport keeps its scale, and a rooms or levels schedule comes too.
+  Undo brings the old sheet back. A sheet whose size is not in the page gallery, or that holds another schedule, says why it
+  cannot change yet. Older sheets are never changed on their own.
+
+## Draw on a sheet
+
+**+ Layout**, **Drawing sheet**, in the Presentation panel, opens a new sheet: the paper, its frame and title block, and a row
+of tools above it. It works as a layout in AutoCAD does.
+
+- **Line, Polyline, Rectangle, Circle, Arrow** (`L`, `PL`, `REC`, `C`): click the points. Type a length and press Enter for an
+  exact one, in millimetres of paper, or inches in a feet project. Enter ends a line, Enter again takes the same tool, Esc
+  leaves it. The line at the foot of the window says what to do next.
+- **Text** (`T`): click, then type on the paper.
+- **Viewport** (`MV`): click two corners, then choose the view. It gets a scale that fits. Double-click it to pan and zoom
+  inside it, and double-click the paper to go back. Scale and **Lock the view** are in Properties. Pulling its corner shows
+  more of the drawing and keeps the scale.
+- **Dimension** (`DIM`): click two points, then where the line goes. On the paper it gives the length on paper; over a viewport
+  that shows a plan or an elevation, the building's own length. It follows the viewport's scale. It does not follow a wall that
+  is moved later: draw it again.
+- **More** has the ellipse, polygon, star, image, legend, north arrow, scale bar, schedules, page size, the title block's words,
+  and the exports.
+- **Changing things:** click one, then drag it or its corners. A box dragged to the right takes what is inside it; to the left,
+  what it touches. Delete removes. Everything is on the project's layers.
+- **Moving about:** the wheel zooms, the middle button or two fingers pan, **Fit** shows the whole sheet.
+- Snap catches the ends and middles of what is on the paper; Ortho keeps lines straight (F3, F8).
+- Print, Print set and Present show the sheet as it is on screen.
 
 ## Present the design
 
@@ -152,10 +170,11 @@ Text on a board can follow the project, so a board says what the model says.
   live objects are not up to date.
 - A key that is not a field stays as typed. The project's unit (m, cm, mm, feet, feet and inches) and its
   decimals are kept with the project.
-- **Layouts:** every drawing sheet and board is a layout, a page of the set, with a tab beside Model, numbered in
-  one series (A101, A102 ...). **+ Layout**, at the end of the tabs and in the Presentation panel, makes a drawing
-  sheet, a blank board, or a site analysis board. Double-click a sheet's tab to rename it, a board's tab to
-  renumber it; a number used twice is said in the Presentation panel.
+- **Layouts:** every drawing sheet and board is a layout, a page of the set, in the Presentation panel at the left, numbered
+  in one series (A101, A102 ...). **+ Layout**, in that panel, makes a drawing sheet, a blank board, or a site analysis
+  board. Double-click a page's name to change it; **Number**, in a board's right-click menu, changes its number. A
+  number used twice is said in the panel. The row of tabs at the foot of the window is put away: **All tools**, View,
+  **User Interface**, **Page and Sheet Tabs** brings it back.
 - **Snap, Grid and Ortho** are the status bar's, one set for the model, sheets and boards (F3, F9, F8). On a sheet
   they apply when a viewport is moved or sized: Grid keeps whole millimetres, Ortho a straight move, Snap catches the
   paper's and the other viewports' edges and middles. **Technical style** and **Presentation style**, beside them,

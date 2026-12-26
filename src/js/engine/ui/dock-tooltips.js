@@ -62,6 +62,7 @@ import { bimActivateView, bimSaveCurrentView } from '../views/saved-views.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { bimOpenNewSheetDlg, bimOpenTitleBlockDlg } from '../sheets/viewports.js';
+import { bimLoGo } from '../sheets/layout-open.js';
 import { bimExportPDF, bimExportPNG } from '../sheets/plan-print.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { openDlg, ric } from './touch-input.js';
@@ -270,7 +271,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:linkifc'||act==='bim:importcad'){var fi2=document.getElementById('a3d-filein');if(fi2){fi2.value='';fi2.click();}return;}
     if(act==='bim:saveview'){bimSaveCurrentView();return;}
     if(act==='v:walk'){bimWalkCommand();return;}   /* __acad3dV203 */
-    if(act==='bim:sheet'){if(A3D.sheets.length){bimActivateView('sheet',A3D.activeSheetId&&bimSheetById(A3D.activeSheetId)?A3D.activeSheetId:A3D.sheets[0].id);}else{bimOpenNewSheetDlg();}return;}   /* __acad3dV116 */
+    if(act==='bim:sheet'){if(!A3D.sheets.length&&bimLoGo())return;if(A3D.sheets.length){bimActivateView('sheet',A3D.activeSheetId&&bimSheetById(A3D.activeSheetId)?A3D.activeSheetId:A3D.sheets[0].id);}else{bimOpenNewSheetDlg();}return;}   /* __acad3dV116 */
     if(act==='bim:titleblock'){bimOpenTitleBlockDlg();return;}
     if(act==='bim:level'){if(typeof openAddLevelDlg==='function')openAddLevelDlg();else a3dToast('Add a level from the Project Browser');return;}
     if(act==='bim:layers'||act==='bim:levels'){a3dToast('Manage these in the Project Browser');return;}

@@ -266,6 +266,26 @@ estimates. What two or more videos show, or a video and the help pages of 4.8, i
 four videos. Giraffe shows a spinner after a save, a pause when stacking changes, a drawing refused because its layer was
 hidden, and an eyedropper that had to be used twice. Most demonstrations are cut or speeded up, so **they do not prove speed**.
 
+### 4.10 Snaptrude's interface, page by page (P for what its help says; neither app was used by hand)
+
+Added 2026-12-26, after the owner asked for the interface as well as the features: 37 of Snaptrude's help pages (S28 to S33).
+
+| Part of the screen | Snaptrude | Ours |
+|---|---|---|
+| The top | Four tabs: Program, Design, BIM, Present. A menu of proposals beside them | Five steps and the option menu |
+| The left | A tree that stays: building, storeys, site plans, 3D, sections, elevations | Hidden on our clean screen until V389; it now stays. **No list of storeys yet** |
+| The right | Tabs: comments, properties, areas, sustainability, adjacency, take-off | Properties on selection. **No areas panel that stays** |
+| The foot | One search box for tools and actions | Find a tool, in the bar. The row of sheet tabs went out in V389 |
+| Storeys | A copy to the floor above or below with Ctrl and an arrow; the floor below shows faintly under a plan, the one above as a dashed line | Storeys are added on the mass (V388). **No copy of a floor from a key, no faint floor below** |
+| Rooms | The program sheet and the model change each other; each room type has a target and what is achieved | Rooms and a schedule. **No targets, not both ways** |
+| Areas | A ring chart, orange when under and red when over the target, with a tolerance of 5%, and the floor area ratio | The numbers bar |
+| Right click | Select the same type, label or tag; the last three commands; isolate, hide, lock | V376's menu. **No select the same, no last commands** |
+| Present | Views dragged from a list onto a sheet; scale, crop, arrows, text, notes, shapes; one button to update every view | V390 draws on the sheet and follows the model by itself. **No dragging from a list** |
+| Comments | Pinned to the model, answered in place | Field reports; live comments wait for a server |
+
+What is left of this, in the order proposed to the owner: the storeys list with copy a floor and the faint floor below; the room table and areas panel;
+side handles, a typed length then angle, and the extra right-click choices; views dragged onto sheets.
+
 ## 5. The ways forward, compared
 
 | | A. Copy one of them | B. A simple screen over what we have | C. Tidy the ribbon |
@@ -421,6 +441,12 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 | S25 | 17764913-auto-diagrams-program-adjacency-and-site-diagrams | first half | P |
 | S26 | 17764790, 8556304, 17764835, 17764799 | on selecting, snapping and push/pull, 2026-12-26: Ctrl and click adds; a pushed face lines up with the same object's faces. No command that spaces evenly was found | P |
 | S27 | 17761330 | again, on drawing a site by hand, 2026-12-26: click each corner; Enter, a double click or the first corner ends it; exact lengths cannot be typed; corners and edges are dragged afterwards; a notice when the boundary crosses itself | P |
+| S28 | 11009841, 17761283, 17761284, 17761288, 17761362 | the interface, its tabs, shortcuts and moving about, 2026-12-26 | P |
+| S29 | 17761293, 17761321, 17761324, 17761325, 17764778, 17764782 | dashboard, spaces, buildings and storeys, copies, space types, proposals, 2026-12-26 | P |
+| S30 | 17761308, 17764772, 17764773, 17764774, 17764786, 17764903, 17764944 | program, adjacency, the areas panel, area and height lock, 2026-12-26 | P |
+| S31 | 17761349, 17764781, 17764904, 17764913, 17764932, 17765023, 17765048 | sheets in Present, layers, saved views, diagrams, comments, walkthroughs, 2026-12-26 | P |
+| S32 | 17764790, 17764799, 17764835, 17764856, 17764880, 17764945, 17764947 | selecting, push/pull, snapping, reference lines, measuring, right-click menus, hide and lock, 2026-12-26 | P |
+| S33 | 17761299, 17761305, 17764888, 17764897, 17765046 | the agent, BIM mode, smart layouts, templates, 2026-12-26 | P |
 | A1 | https://aecmag.com/technology/giraffe-for-urban-planning/ | AEC Magazine on Giraffe | S |
 | A2 | https://architosh.com/2025/09/tooltalk-giraffe-reimagines-urban-design-and-development/ | Architosh on Giraffe, 2025-09, prices | S |
 | A3 | https://aecmag.com/bim/snaptrude-reimagined/ | AEC Magazine on Snaptrude, 2025 | S |

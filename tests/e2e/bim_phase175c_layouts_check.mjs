@@ -32,8 +32,8 @@ let r = await menu();
 ck(['sheet', 'new', 'climate', 'zoning', 'access'].every((k) => r.some((x) => x[1] === k)), 'the tabs\' + opens + Layout: Drawing sheet, Board, the three site boards (' + r.map((x) => x[0]).join(' | ') + ')');
 await pick('sheet'); await W(600);
 let T = await tabs();
-const s1 = T.filter((x) => x.t === 'sheet')[0];
-ck(s1 && /^A101 - /.test(s1.label) && s1.on, 'Drawing sheet: a sheet A101, its tab on');
+const s1 = T.filter((x) => /^A101 - /.test(x.label))[0];   // since V390 a new sheet is a drawing layout, so its tab is a board's
+ck(s1 && s1.on && await page.evaluate(() => window.__a3dLdr().on), 'Drawing sheet: a sheet A101, its tab on, ready to draw on');
 
 // ---- a board from the panel's + Layout
 await page.evaluate(() => { const b = document.querySelector('#a3d-rail [data-tab="presentation"],[data-tab="presentation"]'); if (b) b.click(); });
@@ -44,41 +44,41 @@ await page.click('[data-prpact="layout"]'); await W();
 await pick('new'); await W(800);
 await page.evaluate(() => { const d = document.querySelector('.a3d-clb-dlg [data-brddlg="cancel"]'); if (d) d.click(); }); await W();
 T = await tabs();
-const b1 = T.filter((x) => x.t === 'board')[0];
+const b1 = T.filter((x) => x.t === 'board' && x.id !== s1.id)[0], TB = '#a3d-laytabs [data-ltsheet="' + (b1 && b1.id) + '"]', own = (L) => L.filter((x) => x.id === b1.id)[0];
 ck(b1 && /^A102 - /.test(b1.label) && b1.on, 'Board: a board numbered A102 in the same series, with its tab, on while it is open (' + (b1 && b1.label) + ')');
 ck(T[0].t === 'model' && T[T.length - 1].t === 'new', 'Model first, + last');
 
 // ---- a sheet's tab, then the board's tab
-await page.click('#a3d-laytabs [data-lt="sheet"]'); await W(600);
-r = await page.evaluate(() => window.__a3dSheetSpace().onSheet);
+await page.click('#a3d-laytabs [data-ltsheet="' + s1.id + '"]'); await W(600);
+r = await page.evaluate((id) => window.__a3dLdr().id === id, s1.id);
 ck(r, 'a sheet\'s tab opens the sheet');
-await page.click('#a3d-laytabs [data-lt="board"]'); await W(600);
+await page.click(TB); await W(600);
 r = await page.evaluate(() => window.__a3dClbState());
 ck(r.open && r.board === b1.id || (r.open && /board/.test(r.board || '')), 'a board\'s tab opens the board (' + JSON.stringify({ open: r.open, board: r.board }) + ')');
 T = await tabs();
 ck(T.filter((x) => x.on).length === 1 && T.filter((x) => x.on)[0].t === 'board', 'only the open board\'s tab is on');
 
 // ---- renumber the board by double-click, then a duplicate is said
-await page.dblclick('#a3d-laytabs [data-lt="board"]'); await W();
+await page.dblclick(TB); await W();
 await page.fill('#a3d-laytabs input[data-ltrename]', 'A101'); await page.keyboard.press('Enter'); await W(500);
 T = await tabs();
-ck(T.filter((x) => x.t === 'board')[0].label.indexOf('A101') === 0, 'double-click renumbers the board (' + T.filter((x) => x.t === 'board')[0].label + ')');
+ck(own(T).label.indexOf('A101') === 0, 'double-click renumbers the board (' + own(T).label + ')');
 r = await page.evaluate(() => { const d = document.querySelector('.a3d-prpdup'); return d ? d.textContent : ''; });
 ck(/A101/.test(r), 'a number used twice is said in the panel (' + r + ')');
-await page.dblclick('#a3d-laytabs [data-lt="board"]'); await W();
+await page.dblclick(TB); await W();
 await page.fill('#a3d-laytabs input[data-ltrename]', 'bad<'); await page.keyboard.press('Enter'); await W(400);
 T = await tabs();
-ck(T.filter((x) => x.t === 'board')[0].label.indexOf('A101') === 0, 'a number that is not good changes nothing');
+ck(own(T).label.indexOf('A101') === 0, 'a number that is not good changes nothing');
 await page.evaluate(() => window.__a3dUndo && window.__a3dUndo()); await W(400);
-await page.dblclick('#a3d-laytabs [data-lt="board"]'); await W();
+await page.dblclick(TB); await W();
 await page.fill('#a3d-laytabs input[data-ltrename]', 'B201'); await page.keyboard.press('Enter'); await W(500);
 r = await page.evaluate(() => document.querySelectorAll('.a3d-prpdup').length);
 ck(r === 0, 'renumbered apart, nothing is said');
 
-// ---- a board's tab right-click: Renumber and the board's own menu
-await page.click('#a3d-laytabs [data-lt="board"]', { button: 'right' }); await W();
+// ---- a board's tab right-click: the board's own menu, with Number in it since V389
+await page.click(TB, { button: 'right' }); await W();
 r = await menu();
-ck(r[0] && r[0][1] === 'renum' && r.some((x) => x[1] === 'present'), 'a board\'s tab menu: Renumber, then the board\'s own');
+ck(r.some((x) => x[1] === 'renum') && r.some((x) => x[1] === 'present'), 'a board\'s tab menu: the board\'s own, with Number');
 await page.keyboard.press('Escape'); await page.evaluate(() => { const m = document.getElementById('a3d-ltmenu'); if (m) m.remove(); });
 
 // ---- a site analysis board from + Layout

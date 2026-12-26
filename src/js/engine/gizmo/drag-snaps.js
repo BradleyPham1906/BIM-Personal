@@ -216,4 +216,4 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     d.snapSay=d.lines?d.lines.say:d.ht?d.ht.say:sn&&sn.say||'';
   }
 window.__acad3dV378='cornersnap,midpointsnap';
-export { BIM_DG, bimDgCaught, bimDgOwn, bimDgSolid, bimGizmoSnapSetup, bimGizmoSnapVec };
+export { BIM_DG, bimDgCaught, bimDgOwn, bimDgPoints, bimDgSolid, bimGizmoSnapSetup, bimGizmoSnapVec };

@@ -178,7 +178,7 @@
     ['UNDO',['U'],'undo','Undo the last change'],
     ['REDO',[],'redo','Redo what was undone'],
     /* __acad3dV116: the layout commands */
-    ['LAYOUT',['NEWSHEET'],'newSheet','New sheet, opened on its own layout tab'],
+    ['LAYOUT',['NEWSHEET'],'newSheet','New sheet, the last page in Presentation'],
     ['MODEL',[],'modelTab','Back to the Model tab'],
     ['MSPACE',['MS'],'mspace','Work in the model through a viewport on this sheet'],
     ['PSPACE',['PS'],'pspace','Back to paper space on this sheet'],

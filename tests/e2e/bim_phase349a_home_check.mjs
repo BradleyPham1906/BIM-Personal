@@ -46,7 +46,7 @@ ck(/^Continue .+→$/.test(f.go.trim()), 'with a project open, the main button c
 
 // 2. quick actions and the workspace cards, with chips
 const q = await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-qa')].map((b) => b.textContent.replace(/^./, '').trim()));
-ck(JSON.stringify(q) === JSON.stringify(['New project', 'Open project file', 'Open any file', 'Find a tool']), 'the action bar (' + q + ')');
+ck(JSON.stringify(q) === JSON.stringify(['New project', 'Open project file', 'Open any file']), 'the action bar (' + q + ')');
 const w = await page.evaluate(() => [...document.querySelectorAll('#acad-start .hm-wscard')].map((c) => ({ id: c.getAttribute('data-k'),
   chips: [...c.querySelectorAll('.hm-chip')].map((x) => x.textContent), text: c.querySelector('.hm-wsd').textContent })));
 ck(JSON.stringify(w.map((x) => x.id)) === JSON.stringify(['site', 'build', 'model', 'price', 'issue', 'final']), 'a card per workspace (' + w.map((x) => x.id) + ')');
@@ -80,6 +80,8 @@ await page.click('#acad-start [data-home="timer"][data-k="stop"]');
 ck(await page.evaluate(() => !document.querySelector('#acad-start .hm-run')), 'and stops');
 
 // 4. a section folds, and stays folded after a reload
+ck(await page.evaluate(() => document.querySelector('#acad-start [data-hmsec="ws"]').classList.contains('hm-folded')), 'the workspaces start folded (V389)');
+await page.click('#acad-start [data-home="fold"][data-k="ws"]');
 await page.click('#acad-start [data-home="fold"][data-k="ws"]');
 ck(await page.evaluate(() => document.querySelector('#acad-start [data-hmsec="ws"]').classList.contains('hm-folded')), 'the workspaces fold');
 await boot(); await home();

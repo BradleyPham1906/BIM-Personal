@@ -1,0 +1,58 @@
+import { A3D } from '../core/state.js';
+import { bimEscXml } from '../io/export-mappings.js';
+import { bimLayerShown } from '../layers/layer-rules.js';
+import { bimObjectLevelId } from '../views/saved-views.js';
+import { bimRasterImageEmbed } from './viewports.js';
+import { bimLmN } from './layout-merge.js';
+import { bimBdsShown, bimBdsTbFields } from './board-design.js';
+import { bimBmapCreditText } from './board-map.js';
+
+/* layout-print.js -- a sheet's print shows what its screen shows (docs/work-orders/v390/SPEC.md): its frame and title block as SVG, millimetres,
+   and which plans have to be printed as the picture because the line drawing leaves something out. The page itself is layout-open.js's. */
+
+/* the objects that are shown, in the order they are painted */
+function bimLprShown(B){return bimBdsShown(B.objs||[],{}).map(function(p){return p.n;});}
+/* a view's title: its name and its scale */
+function bimLprVpTitle(n){return (n.nm?n.nm+' \u2014 ':'')+'1 : '+n.den;}
+function bimLprBorder(n){return '<rect x="'+bimLmN(n.x)+'" y="'+bimLmN(n.y)+'" width="'+bimLmN(n.w)+'" height="'+bimLmN(n.h)+'" fill="none" stroke="#0b0b0b" stroke-width="'+bimLmN(n.sw||0.5)+'"/>';}
+/* the title block's rows, as the page lays them: [height, fields] */
+function bimLprRows(n,F){
+  if(n.st==='us')return F.map(function(f){return [1,[f]];});
+  return [[1.3,[F[0]]],[1,[F[1],F[2]]],[1,[F[3],F[4],F[5]]],[1,F.slice(6)]];
+}
+function bimLprTitle(n,B){
+  var R=bimLprRows(n,bimBdsTbFields(n,B)),sum=0,y=n.y,s='',k;
+  R.forEach(function(r){sum+=r[0];});k=n.h/sum;
+  s='<rect x="'+bimLmN(n.x)+'" y="'+bimLmN(n.y)+'" width="'+bimLmN(n.w)+'" height="'+bimLmN(n.h)+'" fill="#ffffff" stroke="#0b0b0b" stroke-width="0.5"/>';
+  R.forEach(function(r,i){
+    var h=r[0]*k,w=n.w/r[1].length;
+    if(i)s+='<line x1="'+bimLmN(n.x)+'" y1="'+bimLmN(y)+'" x2="'+bimLmN(n.x+n.w)+'" y2="'+bimLmN(y)+'" stroke="#0b0b0b" stroke-width="0.25"/>';
+    r[1].forEach(function(f,j){
+      var x=n.x+w*j,big=i===0?4:2.4,v=String(f[1]||'-'),max=Math.floor((w-2)/(big*0.52));
+      if(j)s+='<line x1="'+bimLmN(x)+'" y1="'+bimLmN(y)+'" x2="'+bimLmN(x)+'" y2="'+bimLmN(y+h)+'" stroke="#0b0b0b" stroke-width="0.25"/>';
+      if(v.length>max)v=v.slice(0,Math.max(1,max-1))+'\u2026';
+      s+='<text x="'+bimLmN(x+1.06)+'" y="'+bimLmN(y+h/2-big*0.25)+'" font-size="1.8" fill="#52514e">'+bimEscXml(f[0].toUpperCase())+'</text>'+
+        '<text x="'+bimLmN(x+1.06)+'" y="'+bimLmN(y+h/2+big*0.78)+'" font-size="'+big+'" font-weight="600" fill="#0b0b0b">'+bimEscXml(v)+'</text>';
+    });
+    y+=h;
+  });
+  return s;
+}
+/* a viewport as the picture its screen shows, map and open data in it, with their credit */
+function bimLprPicture(src,vp){
+  var s,cr,was=A3D.mapFrame;
+  A3D.mapFrame=true;
+  try{s=bimRasterImageEmbed(src,vp,vp.x,vp.y,vp.w,vp.h);cr=bimBmapCreditText();}finally{A3D.mapFrame=was;}
+  return s+(cr?'<text x="'+bimLmN(vp.x+vp.w-1)+'" y="'+bimLmN(vp.y+vp.h-0.9)+'" font-size="1.8" text-anchor="end" fill="#0b0b0b" stroke="#ffffff" stroke-width="0.5" paint-order="stroke">'+bimEscXml(cr)+'</text>':'');
+}
+/* the plan shows a solid, or a map or open data under it, that its line drawing leaves out */
+function bimLprMissing(src,svg){
+  return !!bimBmapCreditText()||A3D.objs.some(function(o){
+    var lv;
+    if(o.t!=='solid'||!bimLayerShown(o))return false;
+    lv=src.levelFilter?bimObjectLevelId(o):null;
+    if(lv&&lv!==src.levelId)return false;
+    return svg.indexOf('data-obj="'+bimEscXml(o.id)+'"')<0;
+  });
+}
+export { bimLprBorder, bimLprMissing, bimLprPicture, bimLprShown, bimLprTitle, bimLprVpTitle };

@@ -14,7 +14,7 @@ import {
   bimLayoutNew, bimLtMenuOpen, bimRenderLayoutTabs, bimSheetMove, bimSheetMoveNear
 } from './layout-tabs.js';
 import { bimLyNextNumber, bimLyNumberValid } from './layouts.js';
-import { bimLoPrint } from './layout-open.js';
+import { bimLoLayoutSvg, bimLoPrint } from './layout-open.js';
 import { bimBoardKey, bimBoardKeyLabel, bimBoardLabel, bimBrdKeep, bimClbWhich } from './board-figures.js';
 import { bimBrdDupBoard, bimBrdEdit, bimBrdNewUi } from './board-edit.js';
 import { bimPgBoardPage } from './page-sizes.js';
@@ -22,7 +22,7 @@ import { bimBimgLoad, bimBimgUsed } from './board-images.js';
 import { bimLvPrintNote } from './live-text.js';
 import { bimLiveStaleItems } from './live-sources.js';
 import { bimRptValid } from './report-build.js';
-import { A3D_PRP, bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
+import { A3D_PRP, bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV162: the boards are pages of the set =================
      docs/research/research-one-analyze-boards.md. A board is a page of the presentation beside the
@@ -67,7 +67,7 @@ import { A3D_PRP, bimPresPanelRefresh, refreshBrowser } from './presentation-pan
     P.boards.forEach(function(b){if(!seen[b.id])list.push(b);});
     list.forEach(function(b){if(!b.num)b.num=bimLyNextNumber(bimLyNumbers(),'A');});
   }
-  /* a board's number, from its layout tab. One undo step; a number that is not good, or the same, changes nothing */
+  /* a board's number, from its page in Presentation or its tab. One undo step; a number that is not good, or the same, changes nothing */
   function bimBoardSetNum(id,v){
     var b=bimBoardById(id),n=bimLyNumberValid(v);
     if(!b){a3dToast('That board is no longer in the set');return false;}
@@ -193,7 +193,7 @@ import { A3D_PRP, bimPresPanelRefresh, refreshBrowser } from './presentation-pan
     return true;
   }
   function bimBoardMenuItems(id){
-    var i=bimPresIndex(id),n=bimPresSeq().length,b=bimBoardById(id),c=!!(b&&b.kind==='custom'),it=[['Present from this page','present'],'-',['Open','open'],['Edit','edit'],['Print…','print']];   /* __acad3dV172b: Edit, Duplicate */
+    var i=bimPresIndex(id),n=bimPresSeq().length,b=bimBoardById(id),c=!!(b&&b.kind==='custom'),it=[['Present from this page','present'],'-',['Open','open'],['Edit','edit'],['Print…','print'],['Number…','renum']];   /* __acad3dV389: numbered in the panel, where the pages are */   /* __acad3dV172b: Edit, Duplicate */
     if(i>0||i<n-1)it.push('-');
     if(i>0)it.push(['Move up','earlier']);
     if(i>=0&&i<n-1)it.push(['Move down','later']);
@@ -206,6 +206,7 @@ import { A3D_PRP, bimPresPanelRefresh, refreshBrowser } from './presentation-pan
     if(a==='present')return bimSlideshowStart(id);
     if(a==='open')return bimPresOpenBoard(id);
     if(a==='edit')return bimPresOpenBoard(id)&&bimBrdEdit(true);   /* __acad3dV172b */
+    if(a==='renum')return bimPresRename(id);
     if(a==='dup')return !!bimBrdDupBoard(id);
     if(a==='print')return bimClbPrint(bimBoardKey(b));
     if(a==='earlier'||a==='later')return bimPresStep(id,a==='earlier'?-1:1);
@@ -268,8 +269,11 @@ import { A3D_PRP, bimPresPanelRefresh, refreshBrowser } from './presentation-pan
      and the board's markup with it */
   function bimPresBoardThumb(b,doc,key){
     try{
-      var T=A3D_PRP.bthumbs[b.id];
-      if(!T||T.key!==key)T=A3D_PRP.bthumbs[b.id]={key:key,html:bimBoardPrintHtml(bimBoardKey(b))};
+      var T=A3D_PRP.bthumbs[b.id],r;
+      if(!T||T.key!==key){
+        r=b.drawing?bimLoLayoutSvg(b,'technical'):null;   /* __acad3dV390: a sheet is its whole page, whatever its shape */
+        T=A3D_PRP.bthumbs[b.id]={key:key,html:r&&r.svg?'<style>body{background:#c9ccd1}body>svg{display:block;width:1280px;height:905px}</style>'+r.svg:bimBoardPrintHtml(bimBoardKey(b))};
+      }
       if(doc.__prpHtml!==T.html){
         doc.open();
         doc.write('<!doctype html><html><head><meta charset="utf-8"><style>'+bimClbCss()+

@@ -4,6 +4,7 @@ import { bimLayerTree } from '../layers/layers-panel.js';
 import { BIM_BRD_P0 } from './board-figures.js';
 import { bimBalLayout } from './board-arrange.js';
 import { bimLvBindValid, bimLvOvValid } from './live-text.js';
+import { bimLdrPtsValid } from './layout-draw.js';
 
 
   /* ================= __acad3dV174a: a board's objects, on the one layer table =================
@@ -34,7 +35,8 @@ import { bimLvBindValid, bimLvOvValid } from './live-text.js';
     return [['rect','Rectangle',1],['ellipse','Ellipse',1],['line','Line',1],['poly','Polygon',1],['star','Star',1],['text','Text',0],['image','Image',1],['fig','Figure',0],
       ['tblock','Title block',0],['border','Sheet frame',0],   /* __acad3dV174c */
       ['map','Map frame',0],['legend','Legend',0],['north','North arrow',0],['sbar','Scale bar',0],   /* __acad3dV174d */
-      ['sched','Schedule',0],['kpi','Indicator',0],['rchart','Result chart',0]];   /* __acad3dV175b */
+      ['sched','Schedule',0],['kpi','Indicator',0],['rchart','Result chart',0],
+      ['pline','Polyline',0],['dim','Dimension',0]];   /* __acad3dV390 */   /* __acad3dV175b */
   }
   function bimBobKind(t){var L=bimBobKinds(),i;for(i=0;i<L.length;i++)if(L[i][0]===t)return L[i];return null;}
   function bimBobMaskTypes(){return [['alpha','Alpha'],['vector','Vector'],['lum','Luminance']];}
@@ -44,6 +46,27 @@ import { bimLvBindValid, bimLvOvValid } from './live-text.js';
     if(v==='none')return 'none';
     if(typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v))return v.toLowerCase();
     return d;
+  }
+  /* __acad3dV390: a polyline's points, as parts of its box; a dimension's kind, its line's distance, its scale, and the
+     viewport it measures through with the two points as the view has them (layout-draw.js) */
+  function bimBobDrawn(n,r){
+    var P,ok;
+    if(n.t==='pline'){
+      P=bimLdrPtsValid(n.pts);if(!P)return false;
+      r.pts=P;if(n.cl===true)r.cl=true;
+      r.fill=bimBobCol(n.fill,'none');r.fop=bimBobNum(n.fop,0,1,1);r.stroke=bimBobCol(n.stroke,'#0b0b0b');r.sw=bimBobNum(n.sw,0,50,0.35);
+      return true;
+    }
+    r.dk=n.dk==='h'||n.dk==='v'?n.dk:'al';r.off=bimBobNum(n.off,-20000,20000,8);r.den=bimBobNum(n.den,1,1e8,1);
+    r.th=bimBobNum(n.th,1,50,2.5);r.col=bimBobCol(n.col,'#0b0b0b');if(r.col==='none')r.col='#0b0b0b';
+    if(typeof n.ky==='number'&&n.ky>1&&n.ky<1.1)r.ky=n.ky;
+    if(typeof n.s==='string'&&n.s.replace(/\s+/g,''))r.s=n.s.replace(/\s+/g,' ').trim().slice(0,80);
+    ok=function(L,k){return Array.isArray(L)&&L.length===k&&L.every(function(v){return typeof v==='number'&&isFinite(v);});};
+    if(typeof n.fr==='string'&&/^e\d{1,6}$/.test(n.fr)){
+      r.fr=n.fr;
+      if(ok(n.m,4)&&ok(n.fs,7)){r.m=n.m.slice();r.fs=n.fs.slice();if(typeof n.fv==='string')r.fv=n.fv.slice(0,120);}
+    }
+    return true;
   }
   /* one object, good, or null */
   function bimBobOne(n,seen){
@@ -67,7 +90,7 @@ import { bimLvBindValid, bimLvOvValid } from './live-text.js';
       return r;
     }
     r.x=bimBobNum(n.x,-2000,20000,0);r.y=bimBobNum(n.y,-2000,20000,0);
-    if(n.t==='line'){r.w=bimBobNum(n.w,-20000,20000,40);r.h=bimBobNum(n.h,-20000,20000,0);}
+    if(n.t==='line'||n.t==='dim'){r.w=bimBobNum(n.w,-20000,20000,40);r.h=bimBobNum(n.h,-20000,20000,0);}
     else{r.w=bimBobNum(n.w,0.5,20000,40);r.h=bimBobNum(n.h,0.5,20000,30);}
     if(K[2]&&(n.mask==='alpha'||n.mask==='vector'||n.mask==='lum'))r.mask=n.mask;
     if(n.t==='rect'||n.t==='ellipse'||n.t==='poly'||n.t==='star'){r.fill=bimBobCol(n.fill,'#c3c2b7');r.fop=bimBobNum(n.fop,0,1,1);}
@@ -79,6 +102,7 @@ import { bimLvBindValid, bimLvOvValid } from './live-text.js';
     if(n.t==='poly')r.n=Math.round(bimBobNum(n.n,3,60,6));
     if(n.t==='star'){r.n=Math.round(bimBobNum(n.n,3,60,5));r.ri=bimBobNum(n.ri,0.05,0.95,0.38);}
     if(n.t==='line'){if(n.a0===true)r.a0=true;if(n.a1===true)r.a1=true;}
+    if((n.t==='pline'||n.t==='dim')&&!bimBobDrawn(n,r))return null;   /* __acad3dV390 */
     if(n.t==='text'){
       r.s=typeof n.s==='string'?n.s.slice(0,4000):'Text';
       r.fs=bimBobNum(n.fs,4,400,14);
@@ -109,6 +133,8 @@ import { bimLvBindValid, bimLvOvValid } from './live-text.js';
     if(n.t==='map'){
       r.src=typeof n.src==='string'&&/^(plan|elevation|view):.{1,100}$/.test(n.src)?n.src:'';
       r.den=bimBobNum(n.den,1,1e8,500);r.px=bimBobNum(n.px,-1e7,1e7,0);r.py=bimBobNum(n.py,-1e7,1e7,0);
+      if(n.nt===true)r.nt=true;   /* __acad3dV390: no title under it */
+      if(n.lk===true)r.lk=true;   /* __acad3dV390: its view locked */
     }
     if(n.t==='legend'||n.t==='north'||n.t==='sbar'){if(typeof n.fr==='string'&&/^e\d{1,6}$/.test(n.fr))r.fr=n.fr;}
     if(n.t==='legend')r.ttl=typeof n.ttl==='string'?n.ttl.slice(0,80):'Legend';
@@ -219,7 +245,7 @@ import { bimLvBindValid, bimLvOvValid } from './live-text.js';
   }
   function bimBobBox(n,figBox){
     if(n.t==='fig')return figBox?figBox(n.k):null;
-    if(n.t==='line')return {x:Math.min(n.x,n.x+n.w),y:Math.min(n.y,n.y+n.h),w:Math.abs(n.w),h:Math.abs(n.h)};
+    if(n.t==='line'||n.t==='dim')return {x:Math.min(n.x,n.x+n.w),y:Math.min(n.y,n.y+n.h),w:Math.abs(n.w),h:Math.abs(n.h)};
     return {x:n.x,y:n.y,w:n.w,h:n.h};
   }
   function bimBobUnion(a,b){

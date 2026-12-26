@@ -17999,3 +17999,21 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A search uses `bimMapFind`, then `bimSltFrom(null)` or `bimDlStart()`. Not found or offline stays in the window. `A3D_STW.seq` drops an answer that comes after Skip.
 - A first visit is `a3dScreen` missing and none of `BIM_CS_USED` there, on the clean screen. "What do you do?" waits for the window.
 - Browser checks that open with `common.mjs` press Skip unless their part has `start: true`.
+
+## Phase 389 (V389) - The first look (2026-12-26)
+
+- `ui/step-go.js` is pure: where each step goes, and which panel it opens or gives back. `ui/path-bar.js` runs it.
+- The left panel was hidden by V377's own rule. It is open now; shut, its strip of tabs stays. A tablet keeps the drawer.
+- The tabs at the foot are off by default; Page and Sheet Tabs in User Interface brings them back.
+- V349a's, V374's, V377's and V175c's checks were changed where the owner's asks changed the app.
+
+## Phase 390 (V390) - Draw on a sheet (2026-12-26)
+
+- A new sheet is a board with `drawing`, in place of an old sheet: `bimLayoutNew`. Old sheets stay until `bimLoOpenSheet`. Every way to a page goes through `bimLoGo(id)`.
+- `sheets/layout-draw.js` is pure (prefix `bimLdr`). `layout-view.js` holds the state `A3D_LDR`, the paper and the bar; `layout-draw-run.js` the tool in hand; `layout-point.js` the pointer.
+- Everything is in page millimetres. A typed number is inches in a feet project, millimetres otherwise; a dimension over a viewport is the model's length, divided by its scale.
+- New object kinds: `pline` and `dim`. A map frame has `lk` (view locked) and `nt` (no title under it).
+- `layout-print.js` makes the vector page. A frame the line drawing would leave something out of (a mass, a map) is printed as its picture. Print, Print set, Present and the panel's picture all use `bimLoLayoutSvg`.
+- A plan in a frame is seen from straight above (`Math.PI/2-1e-6`): the old tilt showed a strip of the front wall.
+- `bimLdrObjAt` leaves out the sheet's own frame, so a press on it is a press on the paper.
+- Test hooks: `__a3dLdr`, `__a3dLdrCatch`, `__a3dLayoutNew`.

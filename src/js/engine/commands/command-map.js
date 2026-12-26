@@ -424,7 +424,7 @@ import { bimDesignPanelOpen } from './design-tools.js';
     newSheet:function(){bimLayoutNew();},          /* __acad3dV116: LAYOUT */
     modelTab:function(){bimShowModel();},          /* __acad3dV116: MODEL */
     mspace:function(){bimSetModelSpace(null);},    /* __acad3dV116: MSPACE */
-    pspace:function(){if(!bimSetPaperSpace()&&!bimSheetOnScreen())a3dToast('PSPACE works on a sheet: open one from the layout tabs');},   /* __acad3dV116 */
+    pspace:function(){if(!bimSetPaperSpace()&&!bimSheetOnScreen())a3dToast('PSPACE works on a sheet: open one from Presentation, at the left');},   /* __acad3dV116 */
     openJson:function(){bimFileOpen();},   /* __acad3dV172g */
     newProject:function(){bimStwNew();},
     closeProject:function(){bimDocsClose(A3D_DOCS.active);},

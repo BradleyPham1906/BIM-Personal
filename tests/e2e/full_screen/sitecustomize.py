@@ -7,7 +7,8 @@ screen itself keeps what it set.
 # before the page has started can leave the page, after a reload, reading an older copy of it (measured, V378: the app then
 # opened an empty project at 15 reloads in 36, and at none in 36 without).
 SET_FULL = ("(function(){var get=Storage.prototype.getItem;Storage.prototype.getItem=function(k){"
-            "var v=get.apply(this,arguments);return v===null&&k==='a3dScreen'?'{\"mode\":\"full\"}':v;};})()")
+            "var v=get.apply(this,arguments);return v!==null?v:k==='a3dScreen'?'{\"mode\":\"full\"}':"
+            "k==='a3dUserInterface'?'{\"tabs\":true}':v;};})()")   # V389: and the tabs at the bottom, which start hidden
 try:
     from playwright._impl._browser import Browser
 except ImportError:

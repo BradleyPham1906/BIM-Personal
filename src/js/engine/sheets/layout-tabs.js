@@ -12,10 +12,12 @@ import {
 import { bimSheetOnScreen, bimSlideshowStart } from './present.js';
 import { bimOpenSheetPropsDlg, bimPrintSheet } from './viewports.js';
 import { bimLyTabs } from './layouts.js';
+import { bimLoOpenSheet } from './layout-open.js';
 import {
   bimBoardById, bimBoardMenuDo, bimBoardMenuItems, bimBoardSetNum, bimLayoutAddMenu, bimLyEntries,
   bimPresIndex, bimPresSeq, bimPresStep
 } from './boards.js';
+import { bimLdrOn } from './layout-view.js';
 import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV116: Model and layout tabs =================
@@ -37,6 +39,7 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
      the boards too (__acad3dV175c) */
   function bimLayoutTabsDraw(){
     var box=document.getElementById('a3d-laytabs'),h;
+    document.body.classList.toggle('a3d-paper',bimSheetOnScreen()||!!A3D_CLB.open);   /* __acad3dV389: the way back to the model shows on a page */
     if(!box||A3D_LT_EDITING)return false;
     h=bimLayoutTabsHtml();
     if(h!==A3D_LT_HTML||box.innerHTML===''){box.innerHTML=h;A3D_LT_HTML=h;}
@@ -45,7 +48,7 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
   function bimRenderLayoutTabs(){
     bimLayoutTabsDraw();
     var bar=document.getElementById('a3d-statusbar');
-    if(bar)bar.classList.toggle('a3d-onsheet',bimSheetOnScreen());   /* the model's level, coordinates and navigation step aside on paper; Snap, Grid and Ortho stay, one set for the model and every page (__acad3dV175c, D3) */
+    if(bar)bar.classList.toggle('a3d-onsheet',bimSheetOnScreen()||bimLdrOn());   /* the model's level, coordinates and navigation step aside on paper; Snap, Grid and Ortho stay, one set for the model and every page (__acad3dV175c, D3) */
     var sp=document.getElementById('a3d-stspace');
     if(sp){
       var onSheet=bimSheetOnScreen();
@@ -61,6 +64,8 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
   function bimLayoutNew(){
     var s=bimAddSheet(bimNextSheetNumber(),'Untitled',SHEET_NEW_SIZE);
     if(!s)return null;
+    var L=bimLoOpenSheet(s.id,true);   /* __acad3dV390: ready to draw on, with its frame and title block */
+    if(L){a3dToast('New sheet '+bimSheetLabel(s)+': press Viewport to show a plan on it');return L;}
     bimActivateView('sheet',s.id);
     a3dToast('New sheet '+bimSheetLabel(s));
     return s.id;
@@ -121,7 +126,7 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
   function bimLayoutTabMenu(ev,tab){
     var kind=tab.getAttribute('data-lt'),id=tab.getAttribute('data-ltsheet');
     if(kind==='board'){   /* __acad3dV175c: a board's tab has a board's menu, with Renumber */
-      bimLtMenuOpen(ev.clientX,ev.clientY,[['Renumber','renum'],'-'].concat(bimBoardMenuItems(id)),function(a){if(a==='renum')bimLayoutRename(id);else bimBoardMenuDo(a,id);});
+      bimLtMenuOpen(ev.clientX,ev.clientY,bimBoardMenuItems(id),function(a){if(a==='renum')bimLayoutRename(id);else bimBoardMenuDo(a,id);});
       return;
     }
     if(kind!=='sheet'){

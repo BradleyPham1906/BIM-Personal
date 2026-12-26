@@ -17,6 +17,8 @@ import {
 import { bimBobSync } from './board-objects.js';
 import { bimBdeDrawMenu, bimBdeEsc, bimBdeWire } from './board-design-edit.js';
 import { bimBdePageDlg } from './board-design-tools.js';
+import { bimLdrEsc } from './layout-draw-run.js';
+import { bimLdrWire } from './layout-point.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
   /* ================= __acad3dV172b: Edit, on a board =================
@@ -86,6 +88,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
   /* Escape: a dialog first, then Edit; false when neither was open */
   function bimBrdEsc(){
     if(A3D_BRD.dlg){bimBrdDlgClose();return true;}
+    if(bimLdrEsc())return true;   /* __acad3dV390 */
     if(bimBdeEsc())return true;   /* __acad3dV174a: the selection, then the group one is in */
     if(A3D_CLB.edit){bimBrdEdit(false);return true;}
     return false;
@@ -489,6 +492,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     b.addEventListener('keydown',bimBrdKey);
     b.addEventListener('contextmenu',bimBrdCtx);
     bimBdeWire(b);   /* __acad3dV174a */
+    bimLdrWire(b);   /* __acad3dV390 */
   }
 export {
   A3D_BRD, bimBrdAddFig, bimBrdCatalogue, bimBrdDlgClose, bimBrdDlgOpen, bimBrdDup, bimBrdDupBoard,

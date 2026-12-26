@@ -28,6 +28,7 @@ import { bimLvGroup } from '../sheets/live-text.js';
 import { bimDvFacts, bimDvMine } from '../sheets/design-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { A3D_PA, bimPbDraw, bimPbOpen } from '../ui/path-bar.js';
+import { bimSgShow3d } from '../ui/step-go.js';
 
 /* mass-numbers-run.js -- V371 C-10 and C-11 (docs/work-orders/v371/SPEC.md): a mass by its storeys. A minus, a plus and a number in the
    path's Mass card and in Properties; Fill to the limit; Draw a mass on the lot. Storeys are not stored: they are the mass's height over
@@ -242,10 +243,11 @@ function bimMnPut(L,more,uses){
 }
 function bimMnWhy(p){if(p.by)a3dToast(p.n+(p.n===1?' storey: ':' storeys: ')+BIM_MN_BY[p.by]+' stops it there');}
 function bimMnNew(){
-  var p=bimMnNewPlan(),k=1,ids;
+  var p=bimMnNewPlan(),k=1,ids,first=!bimMnList().length;
   if(!p){a3dToast('There is no room left on the lot for another mass: draw one with Another shape');return null;}
   while(A3D.objs.some(function(x){return x.name==='Mass '+k;}))k++;
   ids=bimMnPut([{name:'Mass '+k,ring:p.ring,y:p.y,h:p.n*p.ftf,u:p.u}]);
+  if(first)bimSgShow3d(ids);   /* __acad3dV389: the first is seen in 3D; the next ones in the view they are drawn in */
   bimMnWhy(p);
   return ids[0];
 }

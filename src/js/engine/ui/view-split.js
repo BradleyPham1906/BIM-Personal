@@ -1,9 +1,9 @@
-import { A3D, el } from '../core/state.js';
+import { el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { SCHEDULE_DEFS, refreshSchedule } from '../structure/analysis-properties.js';
-import { bimActivateView } from '../views/saved-views.js';
 import { bimSheetOnScreen, bimShowModel } from '../sheets/present.js';
 import { bimLayoutNew } from '../sheets/layout-tabs.js';
+import { bimLoGo } from '../sheets/layout-open.js';
 import { refreshBrowser } from '../sheets/presentation-panel.js';
 import { bimViewCur, bimViewGo } from './view-tabs.js';
 
@@ -107,8 +107,7 @@ function bimPageTabGo(id){
   if(id==='markup'){bimViewGo('sheets');return true;}
   if(id==='model'){bimPageTabOwn(function(){if(el.schedwrap)el.schedwrap.classList.remove('open');if(bimSheetOnScreen())bimShowModel();});return true;}
   if(id==='sheets'){bimPageTabOwn(function(){
-    var s=(A3D.sheets||[])[0];
-    if(s)bimActivateView('sheet',s.id);else bimLayoutNew();
+    if(!bimLoGo())bimLayoutNew();   /* __acad3dV390 */
   });return true;}
   if(id==='schedules'){bimPageTabOwn(function(){
     var k=Object.keys(SCHEDULE_DEFS)[0];

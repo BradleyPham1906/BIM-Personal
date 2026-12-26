@@ -19,7 +19,7 @@ body.a3d-cs.a3d-tier-phone #a3d-cbar{height:var(--cs-top);padding-top:env(safe-a
 .a3d-cname{flex:0 1 auto;min-width:0;max-width:220px;overflow:hidden;text-overflow:ellipsis;color:var(--cs-dim)}
 .a3d-cname i{display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#e3a64a;vertical-align:1px}
 .a3d-cback{display:none;font-weight:600}
-body.a3d-cs-app .a3d-cback{display:block}
+body.a3d-cs-app .a3d-cback,body.a3d-paper .a3d-cback{display:block}
 .a3d-csp{flex:1 1 0;min-width:0}
 body.a3d-cs #a3d-path{position:static;flex:0 0 auto;height:36px!important;gap:8px;font:500 13px/1 Inter,"Segoe UI",system-ui,sans-serif}
 body.a3d-cs #a3d-path .a3d-pa{height:36px;padding:0 13px;border-radius:8px;box-shadow:none;color:var(--cs-dim)}
@@ -34,8 +34,8 @@ body.a3d-cs.a3d-cs-all:not(.a3d-cs-app) #a3d-ribbon{display:flex}
 body.a3d-cs.acad-startpage #a3d-ribbon{display:none!important}
 .a3d-rib-info .a3d-cpin{border:1px solid currentColor;font-weight:600}
 
-/* the left panel: put away when shut; opened, it is as it was, its tabs beside it */
-body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone) #a3d-shell.collapsed{display:none}
+/* the left panel: open from the start; shut, the strip of its tabs stays (V389). A tablet's is a drawer: nothing of it stands beside the drawing */
+body.a3d-cs.a3d-tier-overlay:not(.a3d-cs-app):not(.a3d-tier-phone) #a3d-shell.collapsed{display:none}
 
 /* the numbers in the drawing's corner; what stood in the row above the drawing floats with them */
 body.a3d-cs:not(.a3d-cs-app) #acad3d .a3d-tb{position:absolute;top:10px;left:12px;z-index:6;min-height:0;max-width:calc(100% - 190px);padding:0;border:0;background:none;overflow:visible;pointer-events:none}
@@ -87,8 +87,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-ckeys{display:inline-flex;gap:12px;color:#a4ab
 @media (hover:none) and (pointer:coarse){body.a3d-cs:not(.a3d-cs-app) #a3d-ckeys{display:none}}   /* __acad3dV379: no keys to press, and Snap stays in reach */
 .a3d-ckeys kbd{padding:1px 5px;border:1px solid var(--cs-line);border-radius:4px;font:600 11px/1.3 Inter,"Segoe UI",system-ui,sans-serif;color:#d5dae0;border-color:#4a515a}
 #a3d-cunit{order:-1}
-body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-statusbar>:is(#a3d-pagetabs,#a3d-stfile,#a3d-stinfo,#a3d-stcoords,#a3d-viewctl,#a3d-selt){display:none}
-body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-statusbar:not(.a3d-onsheet):not(:has(#a3d-laytabs :nth-child(3)))>#a3d-laytabs{display:none}
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-statusbar>:is(#a3d-stfile,#a3d-stinfo,#a3d-stcoords,#a3d-viewctl,#a3d-selt){display:none}
 body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-navgrp>:not(#a3d-flip){display:none}
 body.a3d-cs:not(.a3d-cs-app) #a3d-sthint{display:block}
 body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
