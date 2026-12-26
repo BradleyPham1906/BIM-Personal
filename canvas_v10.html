@@ -3249,7 +3249,7 @@ input.a3d-st-h{flex:0 0 68px;width:68px;text-align:right;padding:0 3px;font-size
 span.a3d-st-h{flex:0 0 auto;color:#a4abb3;font-size:11.5px;white-space:nowrap}
 .a3d-st-name{flex:1 1 0;min-width:0;padding:0 6px;border-color:#4ea1ff;background:#1f2327}
 .a3d-st-row:hover input.a3d-st-h,input.a3d-st-h:focus{border-color:#4a525c;background:#1f2327}
-.a3d-st-i{flex:0 0 22px;width:22px;height:26px;padding:0;border:0;border-radius:5px;background:none;color:#7d8590;font-size:15px;line-height:1;cursor:pointer}
+.a3d-st-i{flex:0 0 24px;width:24px;height:26px;padding:0;border:0;border-radius:5px;background:none;color:#7d8590;font-size:15px;line-height:1;cursor:pointer}
 .a3d-st-i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:middle}
 .a3d-st-i:hover{background:rgba(128,150,175,.25);color:#e6e8eb}
 .a3d-st-i.lit{color:#6fb2ff}
@@ -3267,6 +3267,134 @@ body.light-theme .a3d-st-i.lit{color:#1f5fc4}
   input.a3d-st-h,.a3d-st-name{height:36px;font-size:16px}
   input.a3d-st-h{flex-basis:88px;width:88px;border-color:#4a525c}
 }
+/* ---- V392: Program, the room table (js/engine/bim/room-table-run.js), over the drawing or under it; and Areas, beside Properties (area-panel-run.js) ---- */
+#a3d-roomtable,#a3d-areas{--rt-bg:#1b1f23;--rt-hd:#23282d;--rt-line:#33383f;--rt-soft:#2a2f35;--rt-ink:#e6e8eb;--rt-dim:#a4abb3;--rt-hov:#262b31;--rt-on:rgba(37,99,201,.3);--rt-under:#ffb86b;--rt-over:#ff8f86;
+  --ar0:#7d8590;--ar1:#338ced;--ar2:#e76624;--ar3:#00a888;--ar4:#d28e05;--ar5:#e24d8b;--ar6:#0aac23;--ar7:#9887ef;--ar8:#eb6263}
+body.light-theme #a3d-roomtable,body.light-theme #a3d-areas{--rt-bg:#fff;--rt-hd:#f3f5f7;--rt-line:#d3d7dc;--rt-soft:#e6e9ec;--rt-ink:#1b1f24;--rt-dim:#565d66;--rt-hov:#f3f5f7;--rt-on:rgba(37,99,201,.13);--rt-under:#a34a00;--rt-over:#b3261e;
+  --ar0:#8b93a0;--ar1:#257de0;--ar2:#f47230;--ar3:#00b894;--ar4:#f2a600;--ar5:#ee7fac;--ar6:#008a17;--ar7:#6a4ce2;--ar8:#ec4647}
+#a3d-roomtable{position:absolute;z-index:26;inset:0;box-sizing:border-box;padding-right:var(--cs-props,0px);display:flex;flex-direction:column;background:var(--rt-bg);color:var(--rt-ink);font:13px/1.35 Inter,"Segoe UI",system-ui,sans-serif}
+body.a3d-rt-half .a3d-vp{margin-bottom:44vh}
+body.a3d-rt-half #a3d-roomtable{inset:100% 0 auto 0;height:44vh;border-top:1px solid var(--rt-line)}
+body.a3d-rt-open:not(.a3d-rt-half) #a3d-ctools,body.a3d-rt-open:not(.a3d-rt-half) :is(#a3d-cnote,.a3d-navbar,.a3d-xvbar,#a3d-lots){display:none!important}
+body.a3d-cs.a3d-rt-half:not(.a3d-cs-app) .a3d-navbar{bottom:calc(var(--cs-foot,30px) + 14px + 44vh)}
+body.a3d-cs.a3d-rt-half:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px + 44vh)}
+body.a3d-cs.a3d-rt-half:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{bottom:calc(var(--cs-foot,30px) + 72px + 44vh)}
+.a3d-rt-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rt-line)}
+.a3d-rt-bar>b{font-size:15px;font-weight:600;margin-right:4px}
+.a3d-rt-sp{flex:1 1 0}
+#a3d-roomtable input,#a3d-roomtable select{box-sizing:border-box;height:28px;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;font:inherit}
+.a3d-rt-bar input,.a3d-rt-bar select{border-color:var(--rt-line)!important;padding:0 8px;min-width:0}
+.a3d-rt-bar input{flex:0 1 170px;width:170px;min-width:110px}
+.a3d-rt-b{flex:0 0 auto;height:28px;padding:0 10px;border:1px solid var(--rt-line);border-radius:6px;background:transparent;color:inherit;font:500 12.5px/1 Inter,"Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.a3d-rt-b:hover,.a3d-rt-b[aria-pressed="true"]{background:var(--rt-soft)}
+.a3d-rt-b.pri{border-color:#2563c9;background:#2563c9;color:#fff}
+.a3d-rt-b.x{width:28px;padding:0;border-color:transparent;font-size:17px;color:var(--rt-dim)}
+.a3d-rt-sc{flex:1 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
+.a3d-rt-sc table{width:100%;min-width:1080px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+.a3d-rt-sc th,.a3d-rt-sc td{height:34px;padding:0 4px;border-bottom:1px solid var(--rt-soft);text-align:left;font-weight:400;white-space:nowrap}
+.a3d-rt-sc td.n,.a3d-rt-sc th.n{text-align:right;padding-right:8px}
+.a3d-rt-sc td.m,.a3d-rt-sc .g .m{background:rgba(128,150,175,.07)}
+.a3d-rt-sc thead th{position:sticky;top:0;z-index:2;height:26px;border-bottom:0;background:var(--rt-hd);color:var(--rt-dim);font-size:12px;font-weight:500}
+.a3d-rt-sc thead tr+tr th{top:26px;height:30px;border-bottom:1px solid var(--rt-line)}
+.a3d-rt-sc thead .g th:not(:empty){padding-left:8px;color:var(--rt-ink);border-left:1px solid var(--rt-line)}
+.a3d-rt-sc thead button{padding:4px;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.a3d-rt-sc thead button:hover,.a3d-rt-sc [aria-sort] button{color:var(--rt-ink)}
+.a3d-rt-sc td input{width:100%;min-width:56px;padding:0 6px}
+.a3d-rt-sc td select{max-width:150px;padding:0 2px}
+.a3d-rt-sc select option,.a3d-rt-bar select option{background:var(--rt-bg);color:var(--rt-ink)}
+.a3d-rt-sc td input.n{text-align:right}
+.a3d-rt-sc td:nth-child(2):not(.n) input{min-width:100px}
+.a3d-rt-sc td.t{position:sticky;left:0;z-index:1;min-width:186px;padding-left:6px;background:var(--rt-bg)}
+.a3d-rt-sc td.t>div{display:flex;align-items:center;gap:2px}
+.a3d-rt-sc td.b{text-align:right;padding-right:6px}
+.a3d-rt-sc td.b .a3d-rt-b{height:26px;margin-left:2px;padding:0 8px}
+.a3d-rt-sc td.b .x{width:24px;padding:0}
+.a3d-rt-sc tr:hover td{background-color:var(--rt-hov)}
+.a3d-rt-sc td input:hover:not([readonly]),.a3d-rt-sc td select:hover{border-color:var(--rt-line)!important}
+#a3d-roomtable :is(input,select):focus{border-color:#4ea1ff!important;background:var(--rt-bg);outline:0}
+#a3d-roomtable button:focus-visible,#a3d-areas :is(button,select,input):focus-visible{outline:2px solid #4ea1ff;outline-offset:-1px}
+#a3d-roomtable input::placeholder{color:var(--rt-dim);opacity:1}
+.a3d-rt-sc input[readonly]{color:var(--rt-dim);cursor:default}
+.a3d-rt-sc tr.on td{background-color:var(--rt-on)}
+.a3d-rt-sc tr.on td.t{background:linear-gradient(var(--rt-on),var(--rt-on)),var(--rt-bg)}
+.a3d-rt-d th,.a3d-rt-d td{background:var(--rt-hd)!important;font-weight:600!important}
+.a3d-rt-d th{position:sticky;left:0;padding-left:12px!important}
+.a3d-rt-d i{display:inline-block;width:10px;height:10px;margin-right:8px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45);vertical-align:-1px}
+.a3d-rt-x{flex:0 0 22px;height:26px;padding:0;border:0;background:none;color:var(--rt-dim);font:inherit;text-align:center;line-height:26px;cursor:pointer}
+.a3d-rt-x:disabled{visibility:hidden}
+.a3d-rt-nr{display:flex;flex:1 1 0;min-width:0;padding-left:24px}
+.a3d-rt-nr input:first-child{flex:0 0 58px;min-width:0;width:58px}
+.a3d-rt-o td{color:var(--rt-dim)}
+.a3d-rt-wl{text-align:right!important}
+.a3d-rt-sc .a3d-rt-wl{padding:0}
+.a3d-rt-sc .a3d-rt-wl input{width:86px;padding:0 3px;text-align:right;font-size:12px}
+.a3d-rt-wl i{font-style:normal;padding:0 2px}
+.a3d-rt-f{white-space:nowrap}
+.a3d-rt-f small{margin-left:3px;font-size:11px}
+.a3d-rt-f.under,.a3d-rt-sc td.under input{color:var(--rt-under);font-weight:600}
+.a3d-rt-f.over,.a3d-rt-sc td.over input{color:var(--rt-over);font-weight:600}
+.a3d-rt-tip,.a3d-rt-sc>p{color:var(--rt-dim)}
+.a3d-rt-sc>p{padding:14px 16px;margin:0}
+.a3d-rt-new input{border-color:var(--rt-line)!important}
+.a3d-rt-sc tfoot th,.a3d-rt-sc tfoot td{position:sticky;bottom:0;background:var(--rt-hd)!important;border-top:1px solid var(--rt-line);font-weight:600}
+.a3d-rt-sc tfoot th{padding-left:12px}
+body.a3d-cs #a3d-path .prog[aria-current]{background:var(--cs-hov);color:var(--cs-ink);font-weight:600}
+#a3d-path .prog i{border-radius:2px}
+
+/* Properties | Areas */
+.a3d-rptab{height:26px;padding:0 6px;border:0;border-bottom:2px solid transparent;background:none;color:inherit;opacity:.65;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
+.a3d-rptab[aria-pressed="true"]{opacity:1;border-bottom-color:#4ea1ff}
+.a3d-rptab:hover{opacity:1}
+.a3d-rptab:focus-visible{outline:2px solid #4ea1ff;outline-offset:-1px}
+#a3d-areas{display:none;box-sizing:border-box;flex:1 1 auto;min-height:0;overflow:auto;padding:10px 14px 20px;color:var(--rt-ink);font:13px/1.4 Inter,"Segoe UI",system-ui,sans-serif}
+#a3d-propssec.a3d-ar-on #a3d-areas{display:block}
+#a3d-propssec.a3d-ar-on #a3d-propsbody{display:none}
+.a3d-ar-set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.a3d-ar-set label{display:flex;flex-direction:column;gap:3px;min-width:0;color:var(--rt-dim);font-size:12px}
+.a3d-ar-set select,.a3d-ar-ask input[type="number"]{box-sizing:border-box;height:28px;min-width:0;border:1px solid var(--rt-line);border-radius:6px;background:var(--rt-bg);color:var(--rt-ink);padding:0 6px;font:inherit;font-size:13px}
+.a3d-ar-ring{position:relative;width:min(220px,80%);margin:14px auto 6px}
+.a3d-ar-ring svg{display:block;width:100%}
+.a3d-ar-ring path{cursor:pointer;stroke:rgba(128,128,128,.45);stroke-width:.6;transition:opacity .12s}
+.a3d-ar-ring path.dim,.a3d-ar-bars .dim{opacity:.3}
+.a3d-ar-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;font-variant-numeric:tabular-nums}
+.a3d-ar-ring b{font-size:19px;font-weight:600}
+.a3d-ar-ring small{color:var(--rt-dim)}
+.a3d-ar-bars{display:flex;flex-direction:column;gap:7px;margin:14px 0 8px}
+.a3d-ar-bars>div{cursor:pointer}
+.a3d-ar-bars span{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a3d-ar-bars i{position:relative;display:block;height:12px;border-radius:0 4px 4px 0;background:var(--rt-soft)}
+.a3d-ar-bars b{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0}
+.a3d-ar-bars u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--rt-ink)}
+.a3d-ar-mode{display:flex;justify-content:center;gap:6px;margin:4px 0 10px}
+.a3d-ar-mode [aria-pressed="true"]{box-shadow:inset 0 0 0 1px #4ea1ff}
+#a3d-areas table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#a3d-areas th,#a3d-areas td{padding:4px 2px;border-bottom:1px solid var(--rt-soft);text-align:left;font-weight:400;vertical-align:top}
+#a3d-areas thead th{color:var(--rt-dim);font-size:12px}
+#a3d-areas .n{text-align:right;white-space:nowrap;padding-left:8px}
+#a3d-areas td b{font-weight:600}
+#a3d-areas td small{display:block;margin:0;color:var(--rt-dim);font-size:11px}
+#a3d-areas .a3d-rt-f small{color:inherit}
+#a3d-areas tbody th button{display:flex;align-items:baseline;gap:7px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+#a3d-areas tbody th button:disabled{cursor:default}
+#a3d-areas tbody th i{flex:0 0 10px;height:10px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+#a3d-areas tr.hot{background:var(--rt-hov)}
+#a3d-areas tr.on{background:var(--rt-on)}
+#a3d-areas tfoot :is(th,td){font-weight:600;border-bottom:0}
+.a3d-ar-ask{margin:12px 0;color:var(--rt-dim)}
+.a3d-ar-ask label{display:block;margin:6px 0}
+.a3d-ar-ask input[type="number"]{width:62px;margin:0 2px}
+@media (pointer:coarse){
+  #a3d-roomtable input,#a3d-roomtable select,.a3d-rt-b,.a3d-rt-x,.a3d-rt-sc td.b .a3d-rt-b{height:40px;font-size:16px}
+  .a3d-rt-b{font-size:14px;min-width:40px}
+  .a3d-rt-x{flex-basis:32px}
+  .a3d-rptab{height:40px;padding:0 12px}
+  .a3d-ar-set select,.a3d-ar-ask input[type="number"]{height:40px;font-size:16px}
+  .a3d-ar-ask input[type="checkbox"]{width:22px;height:22px;vertical-align:middle}
+  #a3d-right #a3d-areas .a3d-pedit{min-height:40px;min-width:64px;font-size:14px}
+  #a3d-areas tbody th button{min-height:36px;align-items:center}
+}
+@media (max-width:1100px){.a3d-rt-bar{overflow-x:auto;scrollbar-width:none}.a3d-rt-sp{display:none}.a3d-rt-bar>b{display:none}}
+@media (max-width:759px){.a3d-rt-sc td.t{min-width:164px;max-width:164px}.a3d-rt-bar{order:0}.a3d-rt-bar .x{position:sticky;right:-12px;background:var(--rt-bg)}}
 </style>
 </head>
 <body>
@@ -3362,7 +3490,7 @@ body.light-theme .a3d-st-i.lit{color:#1f5fc4}
     ['DESIGNTOOLS',['DEFINITIONS','DESIGNPYTHON'],'designtools','Design tools and Python or JSON definitions'],
     ['LAYOUTS',['ADAPTIVEPLAN'],'layouts','Generate, compare and resize programme layouts'],
     ['SITEDESIGN',['BIORETENTION','SLOPEPATH','PARKINGTREES'],'sitedesign','Parking, slope paths and water quality'],
-    ['BUBBLES',['BUBBLEDIAGRAM','ADJACENCY','PROGRAMME','PROGRAM'],'bubbles','The programme as a bubble diagram, its adjacency matrix and links suggested from parameters; CSV in, SVG out'],   /* __acad3dV234 */
+    ['BUBBLES',['BUBBLEDIAGRAM','ADJACENCY','PROGRAMME'],'bubbles','The programme as a bubble diagram, its adjacency matrix and links suggested from parameters; CSV in, SVG out'],   /* __acad3dV234 */
     ['WIND',['WINDFLOW','WINDLBM','CFD'],'wind','Wind around the buildings, qualitative: BimCraft\'s lattice Boltzmann solver, a speed plane at 1.5 m over the plan'],   /* __acad3dV221 */
     ['FACADE',['FACADEPHOTO','RECTIFY','PHOTOWALL'],'facade','Your photo rectified onto a wall of the selection: matching points clicked on both, its error from check points'],   /* __acad3dV192 */
     ['FIELDREPORT',['FREPORT','DAILYREPORT','PUNCHLIST','SITEISSUES'],'fieldreport','Field report: items pinned to the model with photos and comments, the daily report, the structure on site, sent and received as a BCF file'],   /* __acad3dV363 */
@@ -3422,6 +3550,11 @@ body.light-theme .a3d-st-i.lit{color:#1f5fc4}
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
     ['DRAWLOT',['LOTDRAW'],'drawLot','Draw the lot on the map, corner by corner'],
     ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],
+    ['PROGRAM',['ROOMTABLE'],'program','The rooms in a table: what is asked for beside what is in the model, both ways'],
+    ['AREAS',['AREAPANEL'],'areas','The areas by department, name, storey or use, against what is asked for'],
+    ['COPYUP',[],'copyUp','Copy what is chosen to the storey above, linked'],
+    ['COPYDOWN',[],'copyDown','Copy what is chosen to the storey below, linked'],
+    ['MAKEUNIQUE',[],'makeUnique','A linked copy on its own from now on'],
     ['SETGAP',['GAP'],'setGap','Type the gap between two or more: the first one chosen stays, the others move'],
     ['DISTRIBUTE',['SPACEEVENLY'],'distribute','Space three or more evenly: the two at the ends stay, every gap is made the same'],
     ['ARRAYRECT',['AR','ARRAY','ARRAYCLASSIC'],'arrayRect','Rectangular array'],
@@ -3478,7 +3611,7 @@ body.light-theme .a3d-st-i.lit{color:#1f5fc4}
     /* __acad3dV131: usages */
     ['USAGE',['US'],'usage','Give the selected rooms, floors or masses a usage (Residential, Office...); with none selected, the usages'],
     ['MAKEBUILDING',['MASSTOBUILDING','MB'],'makebuilding','Make the selected masses a BIM building: levels, outer walls and floors, with the same areas and usage'],   /* __acad3dV365 */
-    ['USAGES',['USES','PROGRAM'],'usages','The usages: each one\'s colour, area ratios, floor-to-floor height, parameters and formulas'],
+    ['USAGES',['USES'],'usages','The usages: each one\'s colour, area ratios, floor-to-floor height, parameters and formulas'],
     /* __acad3dV132: the map */
     ['MAP',['BASEMAP'],'map','The basemap under the drawing: off, street map, satellite, your own tiles -- each run the next'],
     ['FINDADDRESS',['ADDRESS','GEOCODE'],'findaddress','Find an address on OpenStreetMap and put the site there: model 0,0'],
@@ -16099,6 +16232,8 @@ function bimIntProgramItem(raw) {
   var count = (typeof r.count === 'number' && isFinite(r.count) && r.count >= 1) ? Math.floor(r.count) : 1;
   var areaMin = area(r.areaMin), areaMax = area(r.areaMax), tmp;
   if (areaMin !== null && areaMax !== null && areaMin > areaMax) { tmp = areaMin; areaMin = areaMax; areaMax = tmp; }
+  var ask = area(r.area);   /* __acad3dV392: the area asked for each, in the room table; a range typed since that leaves it out puts it aside */
+  if (!ask || (areaMin !== null && ask < areaMin) || (areaMax !== null && ask > areaMax)) ask = null;
   var level = (typeof r.level === 'number' && isFinite(r.level)) ? Math.floor(r.level) : null;
   var status = (r.status === 'unknown' || r.status === 'assumed' || r.status === 'confirmed') ? r.status : 'unknown';
   var params = {}, k;
@@ -16108,7 +16243,7 @@ function bimIntProgramItem(raw) {
     }
   }
   var open = (r.open === 'open' || r.open === 'closed' || r.open === 'auto') ? r.open : 'auto';
-  return { id: str(r.id), use: trim(r.use), count: count, areaMin: areaMin, areaMax: areaMax, rationale: str(r.rationale),
+  return { id: str(r.id), use: trim(r.use), count: count, area: ask, areaMin: areaMin, areaMax: areaMax, rationale: str(r.rationale),
     building: trim(r.building), level: level, group: trim(r.group), status: status, source: str(r.source), params: params, open: open };
 }
 function bimIntRelation(raw) {
@@ -16721,7 +16856,8 @@ function bimIsoWindows(p, windows, segs, samples) {
   }
   /* the building's rooms as facts, and the rooms left out with why */
   function bimIntLiveRooms(bid){
-    var lv=bimIntLevelsOf(bid),rooms=[],missing=[],i,o,q,pts,j;
+    var lv=bimIntLevelsOf(bid),rooms=[],missing=[],i,o,q,pts,j,by={};
+    bimIntProgOf(bimIntBuilding(bid)).items.forEach(function(it){by['k'+bimRtKey(it.use)]=it.use;});   /* __acad3dV392: a room called what the brief calls it is that, whatever its usage */
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
       if(!o||o.t!=='room'||!lv[o.levelId])continue;
@@ -16729,7 +16865,7 @@ function bimIsoWindows(p, windows, segs, samples) {
       if(!Array.isArray(o.pts)||o.pts.length<3){missing.push({id:o.id,name:o.name,why:'it has no outline'});continue;}
       q=bimObjOffset(o);pts=[];
       for(j=0;j<o.pts.length;j++)pts.push([o.pts[j][0]+q[0],o.pts[j][1]+q[2]]);
-      rooms.push({id:o.id,name:o.name,use:bimIntRoomUse(o),area:(typeof o.area==='number'&&isFinite(o.area))?o.area:null,pts:pts,levelId:o.levelId});
+      rooms.push({id:o.id,name:o.name,use:by['k'+bimRtKey(o.name)]||bimIntRoomUse(o),area:(typeof o.area==='number'&&isFinite(o.area))?o.area:null,pts:pts,levelId:o.levelId});
     }
     return {rooms:rooms,missing:missing};
   }
@@ -38542,6 +38678,7 @@ var BIM_ZD_SAY={
     bimAnalyzeRefresh();   /* __acad3dV141; __acad3dV162: the site analysis with it */
     bimAwTitleSync();   /* __acad3dV171b */
     bimStSoon();   /* __acad3dV391 */
+    bimRtSoon();bimArSoon(bimAwOwns()||bimBdeOwnsProps());   /* __acad3dV392 */
     if(!el.propsbody)return;
     if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
     if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimBdePropsHtml());bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
@@ -38892,6 +39029,7 @@ var BIM_ZD_SAY={
         var rrow=bimPropRow(rf.label,'<input type="text" data-roomf="'+rf.k+'"'+rext+' value="'+bimEsc(bimRoomField(o,rf.k))+'">'+(rf.k==='occupancy'?bimOccDatalist():''));
         if(rf.grp==='fin')finRows+=rrow;else idd+=rrow;
       }
+      idd+=bimPropRow('Counts as','<select data-propf="areatype">'+[['net','Net area'],['gross','Gross area'],['out','Not counted']].map(function(t){return '<option value="'+t[0]+'"'+(t[0]===(o.areaType||'net')?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select>');   /* __acad3dV392 */
       idd+=bimPropRow('Occupant Load','<span data-roomload="'+bimEsc(o.id)+'">'+bimEsc(bimRoomOccupantsText(o))+'</span>');   /* __acad3dV105 */
     }
     h+=bimPropGroup('Identity Data',idd);
@@ -80915,6 +81053,7 @@ function bimDcUseLast(){
     var objs=ids?ids.map(objById).filter(function(o){return !!o;}):A3D.objs,L=bimUsages(),by={},i,k,o,r,g,M=[];
     for(i=0;i<objs.length;i++){
       o=objs[i];
+      if(o.areaType==='out')continue;   /* __acad3dV392: a room left out of the areas */
       if(bimUsageTarget(o)&&o.usage&&bimUsageById(o.usage))M.push(bimUsageMeasure(o));
     }
     if(!ids)M=M.concat(bimUsageBuilding());   /* __acad3dV364 */
@@ -86727,6 +86866,729 @@ function bimStWire(){
     bimStMenu(w,R,R[+q.getAttribute('data-sti')],ev.clientX,ev.clientY);
   });
   bimStDraw();
+}
+/* room-table.js -- V392 (docs/work-orders/v392/SPEC.md): the room table's arithmetic. Pure. A row is one kind of room: what is asked
+   for (each, how many) beside what the model has. Areas are square metres. */
+var BIM_RT_FT2=0.3048*0.3048,BIM_RT_DEV=0.05;
+function bimRtKey(s){return String(s===null||s===undefined?'':s).replace(/\s+/g,' ').replace(/^ | $/g,'').toLowerCase();}
+function bimRtHas(o,k){return Object.prototype.hasOwnProperty.call(o,k);}
+/* the area asked for each: its own, else the middle of the range */
+function bimRtAsk(it){
+  if(!it)return null;
+  if(it.area>0)return it.area;
+  if(it.areaMin!==null&&it.areaMax!==null&&it.areaMax>0)return (it.areaMin+it.areaMax)/2;
+  return it.areaMin>0?it.areaMin:it.areaMax>0?it.areaMax:null;
+}
+/* achieved a against target t: d the difference, p of the target, f 'under' or 'over' outside the deviation */
+function bimRtDiff(a,t,dev){
+  var d,p;
+  if(!(t>0))return {d:null,p:null,f:''};
+  d=a-t;p=a/t;dev=dev>=0?dev:BIM_RT_DEV;
+  return {d:d,p:p,f:p<1-dev-1e-9?'under':p>1+dev+1e-9?'over':''};
+}
+/* items: the brief's {id, use, count, area, areaMin, areaMax, group}; rooms {id, use, name, number, dept, levelId, area, type}. o: {find, sort, down, dev, level(id) its name}
+   -> {depts: [{name, rows, ask, have}], rows, ask, have, short: rooms still to make}. A row: {key, name, dept, item, rooms, net: those counted, each, count, n, avg, ask, have, d, p, f} */
+function bimRtBuild(items,rooms,o){
+  var R=[],by={},D=[],dn={},out;
+  o=o||{};
+  function row(name,item){var k=bimRtKey(name),r=by['k'+k];if(!r){r=by['k'+k]={key:k,name:name,item:item||null,rooms:[],net:[]};R.push(r);}return r;}
+  items.forEach(function(it){row(it.use,it);});
+  rooms.forEach(function(q){var r=row(q.use||q.name||'Room',null);r.rooms.push(q);if(!q.type||q.type==='net')r.net.push(q);});
+  R.forEach(function(r){
+    var g={},n;
+    r.each=bimRtAsk(r.item);r.count=r.item?r.item.count:null;r.n=r.net.length;
+    r.have=r.net.reduce(function(s,q){return s+(q.area||0);},0);r.avg=r.n?r.have/r.n:null;
+    r.ask=r.each!==null?r.each*r.count:null;
+    r.dept=r.item&&r.item.group||'';
+    if(!r.dept){r.rooms.forEach(function(q){if(q.dept)g[q.dept]=(g[q.dept]||0)+1;});for(n in g)if(bimRtHas(g,n)&&(!r.dept||g[n]>g[r.dept]))r.dept=n;}
+    n=bimRtDiff(r.have,r.ask,o.dev);r.d=n.d;r.p=n.p;r.f=n.f;
+    n=bimRtDiff(r.n,r.count,0);r.cf=n.f;
+  });
+  out={rows:R,short:R.reduce(function(s,r){return s+(r.count>r.n?r.count-r.n:0);},0)};
+  if(o.find)R=R.filter(function(r){
+    var t=[r.name,r.dept].concat(r.rooms.map(function(q){return [q.name,q.number,q.dept,o.level?o.level(q.levelId):''].join(' ');})).join(' ').toLowerCase();
+    return o.find.toLowerCase().split(/\s+/).every(function(w){return t.indexOf(w)>=0;});
+  });
+  if(o.sort){
+    R=R.slice().sort(function(a,b){
+      var x=a[o.sort],y=b[o.sort];
+      if(o.sort==='name'){x=a.key;y=b.key;}
+      if(x===y)return 0;if(x===null)return 1;if(y===null)return -1;   /* no figure: last either way */
+      return (x<y?-1:1)*(o.down?-1:1);
+    });
+  }
+  R.forEach(function(r){var k='k'+bimRtKey(r.dept),d=dn[k];if(!d){d=dn[k]={name:r.dept,rows:[],ask:0,have:0};D.push(d);}d.rows.push(r);d.ask+=r.ask||0;d.have+=r.have;});
+  D.sort(function(a,b){return !a.name?1:!b.name?-1:bimRtKey(a.name)<bimRtKey(b.name)?-1:1;});
+  D.forEach(function(d){var n=bimRtDiff(d.have,d.ask,o.dev);d.d=n.d;d.p=n.p;d.f=n.f;});
+  out.depts=D;out.shown=R.length;
+  out.ask=D.reduce(function(s,d){return s+d.ask;},0);out.have=D.reduce(function(s,d){return s+d.have;},0);
+  D=bimRtDiff(out.have,out.ask,o.dev);out.d=D.d;out.p=D.p;out.f=D.f;
+  return out;
+}
+/* ---- a room's size ---- */
+/* along its longest side and across: {l, w, u: the direction of l, at: the corner both start from} */
+function bimRtSize(pts){
+  var i,p,q,d,best=-1,u=[1,0],a0=Infinity,a1=-Infinity,b0=Infinity,b1=-Infinity,a,b;
+  for(i=0;i<pts.length;i++){
+    p=pts[i];q=pts[(i+1)%pts.length];d=Math.sqrt((q[0]-p[0])*(q[0]-p[0])+(q[1]-p[1])*(q[1]-p[1]));
+    if(d>best+1e-6){best=d;u=[(q[0]-p[0])/d,(q[1]-p[1])/d];}
+  }
+  if(u[0]<-1e-9||(Math.abs(u[0])<1e-9&&u[1]<0))u=[-u[0],-u[1]];
+  pts.forEach(function(p){a=p[0]*u[0]+p[1]*u[1];b=-p[0]*u[1]+p[1]*u[0];a0=Math.min(a0,a);a1=Math.max(a1,a);b0=Math.min(b0,b);b1=Math.max(b1,b);});
+  return {l:a1-a0,w:b1-b0,u:u,at:[a0,b0]};
+}
+/* the outline for a typed area (its width stays), width (its area stays) or length (its width stays); from the same corner. null when it cannot be */
+function bimRtResize(pts,k,v,area){
+  var s=bimRtSize(pts),m=1,n=1;
+  if(!(v>0)||!(s.l>0)||!(s.w>0)||!(area>0))return null;
+  if(k==='area')m=v/area;else if(k==='l')m=v/s.l;else if(k==='w'){n=v/s.w;m=1/n;}else return null;
+  return pts.map(function(p){
+    var a=p[0]*s.u[0]+p[1]*s.u[1],b=-p[0]*s.u[1]+p[1]*s.u[0];
+    a=s.at[0]+(a-s.at[0])*m;b=s.at[1]+(b-s.at[1])*n;
+    return [a*s.u[0]-b*s.u[1],a*s.u[1]+b*s.u[0]];
+  });
+}
+/* rectangles for areas [m2], in rows beside a box {x0, z0, x1, z1} (null: at the origin), clear of one another */
+function bimRtPlace(areas,box){
+  var gap=1,x0=box?box.x1+3:0,z=box?box.z0:0,x=x0,deep=0,wide=Math.max(24,areas.reduce(function(s,a){return Math.max(s,Math.sqrt(a)*4.5);},0));
+  return areas.map(function(a){
+    var w=Math.max(0.5,Math.round(Math.sqrt(a/1.25)*10)/10),l=a/w,p;
+    if(x>x0&&x+l-x0>wide){x=x0;z+=deep+gap;deep=0;}
+    p=[[x,z],[x+l,z],[x+l,z+w],[x,z+w]];
+    x+=l+gap;deep=Math.max(deep,w);
+    return p;
+  });
+}
+/* ---- in and out ---- */
+/* cells copied from a spreadsheet: rows by lines, cells by tabs */
+function bimRtTabs(t){return String(t||'').replace(/\r\n?/g,'\n').replace(/\n+$/,'').split('\n').map(function(l){return l.split('\t').map(function(c){return c.replace(/^"([\s\S]*)"$/,'$1').replace(/""/g,'"');});});}
+function bimRtNum(s){var t=String(s===undefined||s===null?'':s).replace(/[,\s]/g,'').replace(/(sq\.?ft|sqft|sf|ft2|ft\u00b2|m2|m\u00b2|sqm)$/i,'');return t!==''&&isFinite(+t)?+t:null;}
+/* rows of a sheet as the brief: [{use, area, count, group}]. A header row says which column is which; without one: the name, then the first number is the area and the next the count,
+   and other words the department. feet: areas without a unit in their header are square feet */
+function bimRtRead(rows,feet){
+  var H,col={},i,j,out=[],unit=feet?BIM_RT_FT2:1,h,r,it,n;
+  rows=(rows||[]).filter(function(r){return r.some(function(c){return /\S/.test(c);});});
+  if(!rows.length)return [];
+  H=rows[0].map(function(c){return String(c).toLowerCase().replace(/\u00b2/g,'2');});
+  if(!H.some(function(c){return bimRtNum(c)!==null;}))for(j=0;j<H.length;j++){
+    h=H[j].replace(/[^a-z0-9#]+/g,' ').replace(/^ | $/g,'');
+    if(!h)continue;
+    if(/\b(department|dept|group|zone)\b/.test(h)){if(col.group===undefined)col.group=j;}
+    else if(/^(#|no|nr|qty)$|\b(count|quantity|number of|how many)\b/.test(h)){if(col.count===undefined)col.count=j;}
+    else if(/\b(area|size|nsf|sf|sqft|sqm|m2|ft2)\b/.test(h)&&!/\b(total|difference|model)\b/.test(h)){if(col.area===undefined){col.area=j;if(/\b(m2|sqm|sq m)\b/.test(h))unit=1;else if(/\b(ft2|sf|nsf|sqft|sq ft)\b/.test(h))unit=BIM_RT_FT2;}}
+    else if(/\b(name|use|room|space|label|type)\b/.test(h)&&col.use===undefined)col.use=j;
+  }
+  for(i=col.use===undefined?0:1;i<rows.length;i++){
+    r=rows[i];it={use:'',area:null,count:1,group:''};
+    if(col.use!==undefined){
+      it.use=r[col.use]||'';
+      if(col.area!==undefined)it.area=bimRtNum(r[col.area]);
+      if(col.count!==undefined)it.count=bimRtNum(r[col.count])||1;
+      if(col.group!==undefined)it.group=r[col.group]||'';
+    }else for(j=0,h=0;j<r.length;j++){
+      n=bimRtNum(r[j]);
+      if(n!==null){if(h===0)it.area=n;else if(h===1)it.count=n;h++;}
+      else if(!it.use)it.use=r[j];else if(!it.group)it.group=r[j];
+    }
+    it.use=it.use.replace(/\s+/g,' ').replace(/^ | $/g,'').slice(0,60);
+    it.group=it.group.replace(/\s+/g,' ').replace(/^ | $/g,'').slice(0,60);
+    if(!it.use)continue;
+    it.area=it.area>0?it.area*unit:null;it.count=Math.max(1,Math.min(500,Math.round(it.count)));
+    out.push(it);
+  }
+  return out;
+}
+/* the table as a CSV file: u {name of the unit, k: square metres in one} */
+function bimRtCsv(T,u){
+  function q(v){v=v===null||v===undefined?'':typeof v==='number'?String(Math.round(v*100)/100):String(v);if(/^[=+\-@]/.test(v)&&isNaN(+v))v="'"+v;return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  function a(v){return v===null?null:v/u.k;}
+  var L=[['Department','Name','Area each ('+u.name+')','Count','Area each in the model ('+u.name+')','Count in the model','Total asked for','Total in the model','Difference','Difference %']];
+  T.depts.forEach(function(d){d.rows.forEach(function(r){L.push([r.dept,r.name,a(r.each),r.count,a(r.avg),r.n,a(r.ask),a(r.have),a(r.d),r.p===null?null:(r.p-1)*100]);});});
+  L.push(['','Total',null,null,null,null,a(T.ask),a(T.have),a(T.d),T.p===null?null:(T.p-1)*100]);
+  return L.map(function(r){return r.map(q).join(',');}).join('\r\n')+'\r\n';
+}
+/* room-table-run.js -- V392 (docs/work-orders/v392/SPEC.md): Program, the room table over the drawing or under it. It reads the building's brief
+   (V179's programme) and its rooms, and changes either: every edit is one undo step, and the drawing and the table follow each other. */
+var A3D_RT={open:false,half:false,find:'',sort:'',down:false,exp:{},t:0,html:'',T:null,rows:{},draft:{},said:''};
+var BIM_RT_ANY=/^Room_\d+$/;   /* the name a room is born with */
+/* ---- facts ---- */
+function bimRtBld(){return bimIntBuilding();}
+function bimRtDev(){var b=bimRtBld(),d=b&&b.areas&&b.areas.dev;return d>=0?d:BIM_RT_DEV;}
+function bimRtSetDev(p){
+  var b=bimRtBld();
+  if(!b||!(p>=0&&p<=50)){a3dToast('A deviation is from 0 to 50 %');return false;}
+  pushUndo();b.areas=b.areas||{};b.areas.dev=p/100;
+  refreshProps();saveSoon();return true;
+}
+function bimRtLevelName(id){var l=bimLevelById(id);return l?l.name:'';}
+function bimRtTied(o){return !!(bimIsRegionDep(o)||bimGraphRoomSourceId(o));}
+/* the building's rooms as the table and the Areas panel read them */
+function bimRtRooms(){
+  var b=bimRtBld();
+  if(!b)return [];
+  return bimIntLiveRooms(b.id).rooms.map(function(r){
+    var o=objById(r.id),s=bimRtSize(r.pts);
+    return {id:r.id,use:BIM_RT_ANY.test(r.use)?'Room':r.use,name:o.name||'',number:o.number||'',dept:o.dept||'',levelId:r.levelId,area:r.area||0,type:o.areaType||'net',l:s.l,w:s.w,tied:bimRtTied(o)};
+  });
+}
+function bimRtNow(plain){
+  var b=bimRtBld(),A=A3D_RT;
+  return bimRtBuild(bimIntProgOf(b).items,bimRtRooms(),plain?{dev:bimRtDev()}:{find:A.find,sort:A.sort,down:A.down,dev:bimRtDev(),level:bimRtLevelName});
+}
+/* ---- changes ---- */
+/* one change, one undo step. fn(c: the brief, to change; rooms: change them in place) answers why not, or nothing */
+function bimRtDo(fn){
+  var b=bimRtBld(),c,held,err,keep;
+  if(!b){a3dToast('There is no building');return false;}
+  c=JSON.parse(JSON.stringify(bimIntProgOf(b)));keep=UNDO_STACK.length;
+  pushUndo();held=undoSuspend;setUndoSuspend(true);
+  try{
+    err=fn(c);
+    if(!err)b.programme=bimIntProgOf({programme:c});
+  }finally{setUndoSuspend(held);}
+  if(err){
+    if(UNDO_STACK.length>keep)UNDO_STACK.length=keep;   /* nothing was changed */
+    a3dToast(err);bimRtSoon(true);return false;
+  }
+  A3D.meshes={};refreshTree();refreshProps();paint();saveSoon();bimRtSoon(true);
+  return true;
+}
+function bimRtItemOf(c,r){
+  var i,k=r.key;
+  for(i=0;i<c.items.length;i++)if(bimRtKey(c.items[i].use)===k)return c.items[i];
+  return null;
+}
+/* the brief's line for a row; made when the row has only rooms */
+function bimRtNeed(c,r){
+  var it=bimRtItemOf(c,r);
+  if(it)return it;
+  it={id:'prg-'+Date.now().toString(36)+'-'+(A3D.seq++),use:r.name,count:Math.max(1,r.n),area:null,areaMin:null,areaMax:null,rationale:'',group:r.dept||''};
+  c.items.push(it);
+  return it;
+}
+/* the area asked for each, and the range the layouts and the checks of the brief read */
+function bimRtAskFor(it,x){
+  var d=Math.max(0.01,bimRtDev());
+  it.area=x;it.areaMin=x?x*(1-d):null;it.areaMax=x?x*(1+d):null;
+}
+function bimRtText(v){return String(v||'').replace(/\s+/g,' ').replace(/^ | $/g,'').slice(0,60);}
+/* a typed area in square metres, or null */
+function bimRtArea(s){var n=bimRtNum(s);return n>0?n*(bimUnFeet()?BIM_RT_FT2:1):null;}
+function bimRtRow(r,f,v){
+  if(!r)return false;
+  if(f==='use')return bimRtDo(function(c){
+    var x=bimRtText(v),it=bimRtItemOf(c,r),old=it&&it.use;
+    if(!x)return 'A room needs a name';
+    if(it&&bimRtKey(x)!==r.key&&c.items.some(function(q){return bimRtKey(q.use)===bimRtKey(x);}))return 'There is already a line called '+x;
+    if(it)it.use=x;
+    c.relations.forEach(function(q){if(q.a===old)q.a=x;if(q.b===old)q.b=x;});
+    r.rooms.forEach(function(q){var o=objById(q.id);if(bimRtKey(o.name)===r.key||BIM_RT_ANY.test(o.name))o.name=x;});   /* a room named otherwise, matched by its use, keeps its name */
+  });
+  if(f==='group')return bimRtDo(function(c){
+    var x=bimRtText(v),it=bimRtItemOf(c,r);
+    if(it)it.group=x;
+    r.rooms.forEach(function(q){objById(q.id).dept=x;});
+  });
+  if(f==='each')return bimRtDo(function(c){
+    var x=bimRtArea(v),it;
+    if(!x&&/\S/.test(v))return 'An area is a number above 0';
+    bimRtAskFor(bimRtNeed(c,r),x);
+  });
+  if(f==='count')return bimRtDo(function(c){
+    var x=Math.round(bimRtNum(v));
+    if(!(x>=1&&x<=500))return 'From 1 to 500 of one kind';
+    bimRtNeed(c,r).count=x;
+  });
+  if(f==='have'){
+    v=Math.round(bimRtNum(v));
+    if(!(v>=0&&v<=500)){a3dToast('From 0 to 500 rooms');bimRtSoon(true);return false;}
+    if(v>r.n)return bimRtMake([{r:r,n:v-r.n}]);
+    return v===r.n?false:bimRtDrop(r.net.slice(v).map(function(q){return q.id;}));
+  }
+  return false;
+}
+/* a room of its own: its number, name, department, storey, size, and what it counts as */
+function bimRtRoom(id,f,v){
+  var o=objById(id),k;
+  if(!o||o.t!=='room')return false;
+  if(bimIsLocked(o)){a3dToast(o.name+' is locked');bimRtSoon(true);return false;}
+  if(f==='level')return !!bimFcMove([id],v);
+  if(f==='number'||f==='dept'){k=bimSetRoomField(o,f,v);refreshProps();return k;}
+  if(f==='type')return bimRtDo(function(){if(v==='gross'||v==='out')o.areaType=v;else delete o.areaType;});
+  if(f==='name')return bimRtDo(function(){var x=bimRtText(v);if(!x)return 'A room needs a name';o.name=x;});
+  if(f==='area'||f==='w'||f==='l')return bimRtDo(function(){
+    var x=f==='area'?bimRtArea(v):v,P;
+    if(!(x>0))return f==='area'?'An area is a number above 0':'A length is above 0';
+    if(bimRtTied(o))return o.name+' follows what is round it: move that, and its area changes';
+    P=bimRtResize(o.pts,f,x,o.area);
+    if(!P)return o.name+' cannot take that size';
+    o.pts=P;o.area=bimPolyArea(P);
+  });
+  return false;
+}
+function bimRtDrop(ids){
+  var gone={},n;
+  ids=ids.filter(function(i){return !bimIsLocked(objById(i));});
+  if(!ids.length){a3dToast('Those rooms are locked');bimRtSoon(true);return false;}
+  ids.forEach(function(i){gone[i]=1;});n=ids.length;
+  if(!bimRtDo(function(){
+    A3D.objs=A3D.objs.filter(function(o){return !gone[o.id]&&!(o.t==='roomtag'&&gone[o.roomId]);});
+    A3D.selSet=(A3D.selSet||[]).filter(function(i){return !gone[i];});if(gone[A3D.sel])A3D.sel=A3D.selSet[0]||null;
+  }))return false;
+  a3dToast(n===1?'1 room removed':n+' rooms removed');
+  return true;
+}
+/* a room's box: it has no solid to ask */
+function bimRtBox(o){
+  var q=o.pos||[0,0,0],X=o.pts.map(function(p){return p[0]+q[0];}),Z=o.pts.map(function(p){return p[1]+q[2];});
+  return {mn:[Math.min.apply(null,X),0,Math.min.apply(null,Z)],mx:[Math.max.apply(null,X),0,Math.max.apply(null,Z)]};
+}
+/* rooms made in the drawing, beside what stands on the storey in use: L [{r: a row, n}] */
+function bimRtMake(L){
+  var b=bimRtBld(),l=bimLevelById(A3D.activeLevel),areas=[],ids=[],box=null,P,bad='';
+  L=L.filter(function(q){return q.n>0;});
+  L.forEach(function(q){var a=q.r.each||q.r.avg,i;if(!a)bad=bad||q.r.name;else for(i=0;i<q.n;i++)areas.push(a);});
+  if(bad&&!areas.length){a3dToast(bad+' needs an area first');return false;}
+  if(!areas.length)return false;
+  if(areas.length>500){a3dToast('At most 500 rooms at a time');return false;}
+  if(!l||l.buildingId!==b.id)l=A3D.levels.filter(function(q){return q.buildingId===b.id;})[0];
+  if(!l){a3dToast('The building has no storey');return false;}
+  A3D.objs.forEach(function(o){
+    var q;
+    if(o.context||o.t==='roomtag')return;
+    if(o.t==='room'&&o.levelId!==l.id)return;
+    q=o.t==='room'?bimRtBox(o):objBBox(o);
+    if(!q||!isFinite(q.mn[0])||q.mx[0]-q.mn[0]>400||q.mx[2]-q.mn[2]>400)return;   /* a street or a terrain is not a building */
+    box=box?{x0:Math.min(box.x0,q.mn[0]),z0:Math.min(box.z0,q.mn[2]),x1:Math.max(box.x1,q.mx[0]),z1:Math.max(box.z1,q.mx[2])}:{x0:q.mn[0],z0:q.mn[2],x1:q.mx[0],z1:q.mx[2]};
+  });
+  P=bimRtPlace(areas,box);
+  if(!bimRtDo(function(){
+    var k=0;
+    L.forEach(function(q){
+      var i,o;
+      if(!(q.r.each||q.r.avg))return;
+      for(i=0;i<q.n;i++){
+        A3D.counts.room=(A3D.counts.room||0)+1;
+        o={id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'room',name:q.r.name,col:'#7fd4c4',pos:[0,0,0],pts:P[k],y:l.elev,area:bimPolyArea(P[k]),levelId:l.id,layer:A3D.activeLayer};
+        if(q.r.dept)o.dept=q.r.dept;
+        o.number=bimNextRoomNumber(l.id);A3D.objs.push(o);ids.push(o.id);k++;
+      }
+    });
+    A3D.sel=ids[0];A3D.sel2=null;A3D.selSet=ids.slice();
+  }))return false;
+  a3dToast((ids.length===1?'1 room':ids.length+' rooms')+' made beside the building on '+l.name+': drag them into place');
+  return true;
+}
+/* new lines: [{use, area, count, group}]. One of a name there is changes it */
+function bimRtAdd(L){
+  if(!L.length){a3dToast('Nothing to read: a line is a name, an area and how many');return false;}
+  if(!bimRtDo(function(c){
+    L.forEach(function(q){
+      var it=bimRtItemOf(c,{key:bimRtKey(q.use)});
+      if(!it){it={id:'prg-'+Date.now().toString(36)+'-'+(A3D.seq++),use:q.use,count:1,area:null,areaMin:null,areaMax:null,rationale:'',group:''};c.items.push(it);}
+      it.count=q.count;if(q.area)bimRtAskFor(it,q.area);if(q.group)it.group=q.group;
+    });
+  }))return false;
+  if(L.length>1)a3dToast(L.length+' lines read');
+  return true;
+}
+function bimRtShow(ids){
+  ids=ids.filter(function(i){return !!objById(i);});
+  if(!ids.length){a3dToast('No room of this kind is drawn yet');return false;}
+  A3D.sel=ids[0];A3D.sel2=null;A3D.selSet=ids.slice();
+  if(A3D_RT.open&&!A3D_RT.half){if(bimRtWide())bimRtHalf(true);else bimRtOpen(false);}
+  refreshTree();refreshProps();paint();
+  return true;
+}
+/* ---- the page ---- */
+function bimRtWide(){return (window.innerWidth||1200)>=760&&(window.innerHeight||800)>=560;}
+function bimRtA(v){return v===null||v===undefined?'':bimUnFeet()?bimUnSq(v):bimDispNum(v,1);}
+function bimRtUnit(){return bimUnFeet()?'ft\u00b2':'m\u00b2';}
+function bimRtIn(k,v,label,num,more){return '<input type="text"'+(num?' inputmode="decimal" class="n"':'')+' data-rt="'+bimEsc(k)+'" value="'+bimEsc(v===null||v===undefined?'':String(v))+'" aria-label="'+bimEsc(label)+'"'+(more||'')+'>';}
+function bimRtFlag(f,d,p){
+  if(d===null)return ['',''];
+  var a=bimRtA(Math.abs(d)),q=Math.abs(Math.round((p-1)*100));
+  return ['<span class="a3d-rt-f '+f+'">'+(a==='0'?'':d>0?'+':'\u2212')+a+'</span>','<span class="a3d-rt-f '+f+'">'+(q?p>1?'+':'\u2212':'')+q+' %'+(f?' <small>'+f+'</small>':'')+'</span>'];
+}
+function bimRtLevels(ids){var s=[];ids.forEach(function(i){var n=bimRtLevelName(i);if(n&&s.indexOf(n)<0)s.push(n);});return s.length>2?s.length+' storeys':s.join(', ');}
+function bimRtRowHtml(r,i){
+  var A=A3D_RT,k='r'+i+':',F=bimRtFlag(r.f,r.d,r.p),open=!!A.exp[r.key],hot=A.half&&r.rooms.some(function(q){return (A3D.selSet||[]).indexOf(q.id)>=0;}),h;
+  A.rows['r'+i]=r;
+  h='<tr class="a3d-rt-r'+(hot?' on':'')+'"><td class="t"><div>'+
+    '<button type="button" class="a3d-rt-x" data-rtb="open:'+i+'" aria-expanded="'+open+'" aria-label="The rooms of '+bimEsc(r.name)+'"'+(r.rooms.length?'':' disabled')+'>'+(open?'\u25be':'\u25b8')+'</button>'+
+    bimRtIn(k+'use',r.name,'Name')+'</div></td>'+
+    '<td>'+bimRtIn(k+'group',r.dept,'Department',false,' list="a3d-rt-depts" placeholder="\u2014"')+'</td>'+
+    '<td>'+bimRtIn(k+'each',bimRtA(r.each),'Area asked for each',true,' placeholder="\u2014"')+'</td><td>'+bimRtIn(k+'count',r.count,'How many are asked for',true,' placeholder="\u2014"')+'</td>'+
+    '<td class="n m">'+bimRtA(r.avg)+'</td><td class="m'+(r.cf?' '+r.cf:'')+'">'+bimRtIn(k+'have',r.n,'How many are in the model',true)+'</td>'+
+    '<td class="n">'+bimRtA(r.ask)+'</td><td class="n m">'+(r.n?bimRtA(r.have):'')+'</td><td class="n">'+F[0]+'</td><td class="n">'+F[1]+'</td>'+
+    '<td>'+bimEsc(bimRtLevels(r.rooms.map(function(q){return q.levelId;})))+'</td><td class="b">'+
+    (r.count>r.n&&(r.each||r.avg)?'<button type="button" class="a3d-rt-b" data-rtb="make:'+i+'">Make '+(r.count-r.n)+'</button>':'')+
+    (r.rooms.length?'<button type="button" class="a3d-rt-b" data-rtb="show:'+i+'">Show</button>':'')+
+    (r.item?'<button type="button" class="a3d-rt-b x" data-rtb="del:'+i+'" title="Take the line out of the brief; its rooms stay" aria-label="Take '+bimEsc(r.name)+' out of the brief">\u00d7</button>':'')+'</td></tr>';
+  if(open)h+=r.rooms.map(function(q){return bimRtRoomHtml(q);}).join('');
+  return h;
+}
+function bimRtRoomHtml(q){
+  var k='o'+q.id+':',b=bimRtBld(),ro=q.tied?' readonly title="It follows what is round it"':'';
+  return '<tr class="a3d-rt-o'+(A3D_RT.half&&(A3D.selSet||[]).indexOf(q.id)>=0?' on':'')+'"><td class="t"><div><span class="a3d-rt-nr">'+bimRtIn(k+'number',q.number,'Number',false,' placeholder="No."')+bimRtIn(k+'name',q.name,'Name')+'</span></div></td>'+
+    '<td>'+bimRtIn(k+'dept',q.dept,'Department',false,' list="a3d-rt-depts" placeholder="\u2014"')+'</td>'+
+    '<td colspan="2" class="a3d-rt-wl">'+bimUnField('data-rt="'+bimEsc(k)+'w" aria-label="Width"'+ro,q.w)+'<i>\u00d7</i>'+bimUnField('data-rt="'+bimEsc(k)+'l" aria-label="Length"'+ro,q.l)+'</td>'+
+    '<td class="m">'+bimRtIn(k+'area',bimRtA(q.area),'Area',true,ro)+'</td><td colspan="5"><select data-rt="'+bimEsc(k)+'type" aria-label="Counts as">'+
+      [['net','Counts as net'],['gross','Counts as gross'],['out','Not counted']].map(function(t){return '<option value="'+t[0]+'"'+(t[0]===q.type?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select></td>'+
+    '<td><select data-rt="'+bimEsc(k)+'level" aria-label="Storey">'+A3D.levels.filter(function(l){return l.buildingId===b.id;}).map(function(l){return '<option value="'+bimEsc(l.id)+'"'+(l.id===q.levelId?' selected':'')+'>'+bimEsc(l.name)+'</option>';}).join('')+'</select></td>'+
+    '<td class="b"><button type="button" class="a3d-rt-b" data-rtb="room:'+bimEsc(q.id)+'">Show</button></td></tr>';
+}
+function bimRtHead(k,t,n,title){var A=A3D_RT,on=A.sort===k;return '<th scope="col"'+(n?' class="n"':'')+(on?' aria-sort="'+(A.down?'descending':'ascending')+'"':'')+'><button type="button" data-rtb="sort:'+k+'" title="'+bimEsc(title||'Sort')+'">'+t+(on?(A.down?' \u2193':' \u2191'):'')+'</button></th>';}
+function bimRtHtml(){
+  var A=A3D_RT,T=A.T=bimRtNow(false),b=bimRtBld(),i=0,D=A.draft,u=bimRtUnit(),depts={},h,F,B=bimEnsureBuildings(),map=bimRoomSchemeMap('dept');
+  A.rows={};
+  T.rows.forEach(function(r){if(r.dept)depts[r.dept]=1;r.rooms.forEach(function(q){if(q.dept)depts[q.dept]=1;});});
+  h='<div class="a3d-rt-bar"><b>Program</b>'+(B.length>1?'<select data-rtsel="bld" aria-label="Building">'+B.map(function(q){return '<option value="'+bimEsc(q.id)+'"'+(q.id===b.id?' selected':'')+'>'+bimEsc(q.name)+'</option>';}).join('')+'</select>':'')+
+    '<input type="search" data-rtsel="find" placeholder="Find a room" aria-label="Find a room" value="'+bimEsc(A.find)+'"><span class="a3d-rt-sp"></span>'+
+    (T.short?'<button type="button" class="a3d-rt-b pri" data-rtb="all">Make the '+T.short+' missing</button>':'')+
+    '<button type="button" class="a3d-rt-b" data-rtb="colour" aria-pressed="'+(A3D.roomScheme==='dept')+'">Colour by department</button>'+
+    '<button type="button" class="a3d-rt-b" data-rtb="open-csv">Open a CSV file</button><button type="button" class="a3d-rt-b" data-rtb="save-csv">Save as CSV</button>'+
+    '<button type="button" class="a3d-rt-b" data-rtb="areas">Areas</button>'+
+    (bimRtWide()?'<button type="button" class="a3d-rt-b" data-rtb="half">'+(A.half?'Whole page':'Beside the model')+'</button>':'')+
+    '<button type="button" class="a3d-rt-b x" data-rtb="shut" aria-label="Close the table">\u00d7</button></div>';
+  h+='<div class="a3d-rt-sc"><table><thead><tr class="g"><th colspan="2"></th><th colspan="2">Asked for</th><th colspan="2" class="m">In the model</th><th colspan="4">Total, '+u+'</th><th colspan="2"></th></tr><tr>'+
+    bimRtHead('name','Name')+'<th scope="col">Department</th>'+bimRtHead('each',u+' each',1)+bimRtHead('count','Count',1)+bimRtHead('avg',u+' each',1)+bimRtHead('n','Count',1)+
+    bimRtHead('ask','Asked for',1)+bimRtHead('have','In the model',1)+bimRtHead('d','Difference',1)+bimRtHead('p','%',1,'Orange: under. Red: over. Outside '+Math.round(bimRtDev()*100)+' %')+'<th scope="col">Storey</th><th></th></tr></thead>';
+  T.depts.forEach(function(d){
+    var c=map['k'+bimRtKey(d.name)];
+    F=bimRtFlag(d.f,d.d,d.p);
+    if(T.depts.length>1||d.name)h+='<tbody><tr class="a3d-rt-d"><th colspan="6" scope="rowgroup">'+(d.name?'<i style="background:'+(c?c.col:'#8b93a0')+'"></i>'+bimEsc(d.name):'No department')+'</th><td class="n">'+(d.ask?bimRtA(d.ask):'')+'</td><td class="n m">'+bimRtA(d.have)+'</td><td class="n">'+F[0]+'</td><td class="n">'+F[1]+'</td><td colspan="2"></td></tr>';
+    else h+='<tbody>';
+    d.rows.forEach(function(r){h+=bimRtRowHtml(r,i++);});
+    h+='</tbody>';
+  });
+  F=bimRtFlag(T.f,T.d,T.p);
+  h+='<tbody><tr class="a3d-rt-new"><td class="t"><div><span class="a3d-rt-x">+</span>'+bimRtIn('new:use',D.use,'A new room: its name',false,' placeholder="'+(T.rows.length?'Another room':'Type a room, such as Meeting room')+'"')+'</div></td><td>'+bimRtIn('new:group',D.group,'Its department',false,' list="a3d-rt-depts"')+
+    '</td><td>'+bimRtIn('new:area',D.area,'Area each',true,' placeholder="'+u+'"')+'</td><td>'+bimRtIn('new:count',D.count,'How many',true,' placeholder="Count"')+'</td><td colspan="8" class="a3d-rt-tip">'+(T.rows.length?'Enter adds it. ':'Enter adds it. Rows copied from a spreadsheet can be pasted here.')+'</td></tr></tbody>';
+  if(T.rows.length)h+='<tfoot><tr><th colspan="6" scope="row">Total, '+T.shown+(T.shown===1?' kind of room':' kinds of room')+'</th><td class="n">'+(T.ask?bimRtA(T.ask):'')+'</td><td class="n m">'+bimRtA(T.have)+'</td><td class="n">'+F[0]+'</td><td class="n">'+F[1]+'</td><td colspan="2"></td></tr></tfoot>';
+  return h+'</table>'+(A.find&&!T.shown?'<p>No room has \u201c'+bimEsc(A.find)+'\u201d in its name, number, department or storey.</p>':'')+'</div><datalist id="a3d-rt-depts">'+Object.keys(depts).sort().map(function(n){return '<option value="'+bimEsc(n)+'">';}).join('')+'</datalist>';
+}
+function bimRtEl(){return document.getElementById('a3d-roomtable');}
+function bimRtDraw(force){
+  var e=bimRtEl(),A=A3D_RT,h,a,k,s,l,at=null;
+  if(!e||!A.open)return;
+  a=document.activeElement;a=a&&e.contains(a)?a:null;
+  if(a&&!force&&a.value!==undefined&&a.value!==a.defaultValue&&/^INPUT$/.test(a.tagName)&&a.getAttribute('data-rt'))return;   /* being typed in */
+  try{h=bimRtHtml();}catch(er){console.warn('[BIM] The room table could not be drawn',er);return;}
+  if(h===A.html&&!force)return;
+  k=a&&(a.getAttribute('data-rt')?'[data-rt="'+a.getAttribute('data-rt')+'"]':a.getAttribute('data-rtsel')?'[data-rtsel="'+a.getAttribute('data-rtsel')+'"]':a.getAttribute('data-rtb')?'[data-rtb="'+a.getAttribute('data-rtb')+'"]':'');
+  if(a&&a.type==='search')at=a.selectionStart;
+  s=e.querySelector('.a3d-rt-sc');l=s?s.scrollLeft:0;s=s?s.scrollTop:0;
+  A.busy=true;A.html=h;e.innerHTML=h;A.busy=false;
+  a=e.querySelector('.a3d-rt-sc');a.scrollTop=s;a.scrollLeft=l;
+  if(A.next){k=A.next;A.next='';}
+  a=k&&e.querySelector(k);
+  if(a){a.focus({preventScroll:!A.jump});if(at!==null)a.setSelectionRange(at,at);else if(a.select&&a.tagName==='INPUT')a.select();}
+  A.jump=false;
+}
+function bimRtSoon(force){
+  var A=A3D_RT;
+  if(force)A.force=true;
+  if(!A.open||A.t||typeof setTimeout!=='function')return;
+  A.t=setTimeout(function(){var f=A.force;A.t=0;A.force=false;bimRtDraw(f);},30);
+}
+function bimRtHalf(on){A3D_RT.half=!!on&&bimRtWide();bimRtClass();bimRtSoon(true);return A3D_RT.half;}
+function bimRtClass(){
+  var b=document.body,A=A3D_RT;
+  b.classList.toggle('a3d-rt-open',A.open);b.classList.toggle('a3d-rt-half',A.open&&A.half);
+  setTimeout(function(){try{window.dispatchEvent(new Event('resize'));}catch(e){}},0);
+}
+function bimRtOpen(on){
+  var A=A3D_RT,e=bimRtEl(),vp;
+  if(on===undefined)on=!A.open;
+  if(on&&!e){
+    vp=document.querySelector('#acad3d .a3d-vp');
+    if(!vp)return false;
+    e=document.createElement('section');e.id='a3d-roomtable';e.setAttribute('aria-label','Program: the rooms, what is asked for and what is in the model');vp.appendChild(e);bimRtWire(e);
+  }
+  if(!e)return false;
+  if(on&&!A.open){if(bimViewCur()!=='own')bimViewGo('own');bimSgModel();}
+  if(A.open===!!on)return true;
+  A.open=!!on;A.html='';if(!on)A.half=false;
+  e.style.display=on?'':'none';
+  bimRtClass();bimPbDraw();
+  if(on){if(!bimShellOverlay())A.next='[data-rt="new:use"]';   /* on a phone that would bring the keyboard up */
+    bimRtDraw(true);}else e.innerHTML='';
+  return true;
+}
+/* something else takes the drawing's place: the whole page gives way, half of it stays */
+function bimRtYield(paper){if(A3D_RT.open&&(paper||!A3D_RT.half))bimRtOpen(false);}
+function bimRtIsOpen(){return A3D_RT.open;}
+/* the whole page is the table's: what is chosen in the drawing behind it does not open Properties over it */
+function bimRtWhole(){return A3D_RT.open&&!A3D_RT.half;}
+/* ---- presses and typing ---- */
+function bimRtNew(go){
+  var D=A3D_RT.draft,u=bimRtText(D.use),n=bimRtNum(D.count),a=bimRtArea(D.area);
+  if(!u||(!go&&!(a&&n>=1)))return false;
+  if(/\S/.test(D.area||'')&&!a){a3dToast('An area is a number above 0');return false;}
+  A3D_RT.draft={};A3D_RT.next='[data-rt="new:use"]';A3D_RT.jump=true;
+  return bimRtAdd([{use:u,area:a,count:Math.max(1,Math.min(500,Math.round(n)||1)),group:bimRtText(D.group)}]);
+}
+function bimRtChange(ev){
+  var t=ev.target,k=t.getAttribute('data-rt'),s=t.getAttribute('data-rtsel'),c,f,v=t.value;
+  if(s==='bld'){A3D.activeBuilding=v;c=A3D.levels.filter(function(l){return l.buildingId===v;})[0];if(c)A3D.activeLevel=c.id;refreshTree();refreshProps();bimRtSoon(true);return;}
+  if(!k||A3D_RT.busy||(t.tagName==='INPUT'&&v===t.defaultValue))return;
+  c=k.lastIndexOf(':');f=k.slice(c+1);k=k.slice(0,c);
+  if(k==='new'){A3D_RT.draft[f]=v;if(f==='count')bimRtNew(false);return;}
+  if(k.charAt(0)==='r')bimRtRow(A3D_RT.rows[k],f,v);
+  else bimRtRoom(k.slice(1),f,f==='w'||f==='l'?bimUnGet(t):v);
+}
+function bimRtPress(a){
+  var c=a.indexOf(':'),k=c<0?a:a.slice(0,c),x=c<0?'':a.slice(c+1),A=A3D_RT,r=A.rows['r'+x];
+  if(k==='shut')return bimRtOpen(false);
+  if(k==='half')return bimRtHalf(!A.half);
+  if(k==='open'){A.exp[r.key]=!A.exp[r.key];return bimRtSoon(true);}
+  if(k==='sort'){if(A.sort===x&&A.down){A.sort='';A.down=false;}else{A.down=A.sort===x;A.sort=x;}return bimRtSoon(true);}
+  if(k==='make')return bimRtMake([{r:r,n:r.count-r.n}]);
+  if(k==='all')return bimRtMake(A.T.rows.filter(function(q){return q.count>q.n;}).map(function(q){return {r:q,n:q.count-q.n};}));
+  if(k==='show')return bimRtShow(r.rooms.map(function(q){return q.id;}));
+  if(k==='room')return bimRtShow([x]);
+  if(k==='del')return bimRtDo(function(c){var u=r.item.use;c.items=c.items.filter(function(q){return bimRtKey(q.use)!==r.key;});c.relations=c.relations.filter(function(q){return q.a!==u&&q.b!==u;});});
+  if(k==='colour'){bimSetRoomScheme(A3D.roomScheme==='dept'?'':'dept');return bimRtSoon(true);}
+  if(k==='areas')return bimArOpen();
+  if(k==='save-csv')return bimRtSave();
+  if(k==='open-csv')return bimRtFile();
+  return false;
+}
+function bimRtSave(){
+  var b=bimRtBld(),t=bimRtCsv(bimRtNow(true),{name:bimUnFeet()?'ft2':'m2',k:bimUnFeet()?BIM_RT_FT2:1}),a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=String(b.name||'Program').replace(/[^\w\- ]+/g,'')+' program.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  return true;
+}
+function bimRtFile(){
+  var i=document.createElement('input');
+  i.type='file';i.accept='.csv,.tsv,.txt,text/csv';
+  i.addEventListener('change',function(){
+    var f=i.files&&i.files[0],R;
+    if(!f)return;
+    R=new FileReader();
+    R.onload=function(){var t=String(R.result);bimRtAdd(bimRtRead(t.indexOf('\t')>=0?bimRtTabs(t):bimPgCsv(t),bimUnFeet()));};
+    R.onerror=function(){a3dToast('That file could not be read');};
+    R.readAsText(f);
+  });
+  i.click();
+  return true;
+}
+function bimRtWire(e){
+  e.addEventListener('change',bimRtChange);
+  e.addEventListener('click',function(ev){var b=ev.target.closest('[data-rtb]');if(b){try{bimRtPress(b.getAttribute('data-rtb'));}catch(er){console.warn('[BIM] The room table could not do that',er);a3dToast('That did not work: '+(er&&er.message||er));}}});
+  e.addEventListener('input',function(ev){
+    var t=ev.target,k=t.getAttribute('data-rt');
+    if(t.getAttribute('data-rtsel')==='find'){A3D_RT.find=t.value.replace(/^\s+/,'');bimRtSoon(true);}
+    else if(k&&k.indexOf('new:')===0)A3D_RT.draft[k.slice(4)]=t.value;
+  });
+  e.addEventListener('paste',function(ev){
+    var t=ev.target.getAttribute&&ev.target.getAttribute('data-rt'),x=ev.clipboardData&&ev.clipboardData.getData('text/plain');
+    if(!t||t.indexOf('new:')!==0||!x||!/[\t\n]/.test(x.replace(/\s+$/,'')))return;
+    ev.preventDefault();A3D_RT.draft={};bimRtAdd(bimRtRead(bimRtTabs(x),bimUnFeet()));
+  });
+  e.addEventListener('keydown',function(ev){
+    var t=ev.target,k=t.getAttribute&&t.getAttribute('data-rt'),L,i,f;
+    ev.stopPropagation();   /* a letter typed here is not a drawing key */
+    if(ev.key==='Escape'){if(k&&t.value!==t.defaultValue&&t.tagName==='INPUT')t.value=t.defaultValue;else t.blur();return;}
+    if(!k||t.tagName!=='INPUT'||!/^(Enter|ArrowDown|ArrowUp)$/.test(ev.key))return;
+    ev.preventDefault();
+    if(k.indexOf('new:')===0&&ev.key==='Enter'){A3D_RT.draft[k.slice(4)]=t.value;bimRtNew(true);return;}
+    f=k.slice(k.lastIndexOf(':'));
+    L=[].filter.call(e.querySelectorAll('[data-rt]'),function(q){return q.getAttribute('data-rt').slice(-f.length)===f||(f===':each'&&q.getAttribute('data-rt')==='new:area');});
+    i=L.indexOf(t)+(ev.key==='ArrowUp'?-1:1);
+    if(L[i])A3D_RT.next='[data-rt="'+L[i].getAttribute('data-rt')+'"]';
+    if(t.value!==t.defaultValue){t.blur();bimRtSoon(true);}   /* its change runs, and the next cell has the focus once it is drawn */
+    else{A3D_RT.next='';if(L[i]){L[i].focus();L[i].select&&L[i].select();}}
+  });
+}
+/* area-panel.js -- V392 (docs/work-orders/v392/SPEC.md): the Areas panel's arithmetic. Pure. An entry is a room, or one storey of a mass, a floor or
+   the building made in BIM: {id, name, dept, use, levelId, elev, level, net, gross, out, gfa, n: rooms}. */
+var BIM_AR_VIEWS=[['net','Net area'],['gross','Gross area'],['out','Not counted'],['far','Floor area ratio'],['count','Number of rooms']];
+var BIM_AR_BY={net:['dept','name','level','use'],gross:['level','use','name'],out:['name','level'],far:['level','use'],count:['name','dept','level']};
+var BIM_AR_WORDS={dept:'Department',name:'Name',level:'Storey',use:'Use'};
+var BIM_AR_NONE={dept:'No department',name:'No name',level:'On no storey',use:'No use yet'};
+/* the groups of a view that is not offered them fall back to its first */
+function bimArBy(view,by){var L=BIM_AR_BY[view]||BIM_AR_BY.net;return L.indexOf(by)>=0?by:L[0];}
+/* o: {view, by, dept, level (filters, '' none), dev, site (m2), asks: the brief's [{name, dept, count, ask}] or null}
+   -> {rows: [{key, name, v, t, n, ids, d, p, f}], v, t, targets: they can be compared} */
+function bimArSum(L,o){
+  var by=bimArBy(o.view,o.by),G={},R=[],T=o.asks&&(o.view==='net'||o.view==='count')&&(by==='dept'||by==='name')&&!o.level,k=o.view==='count'?'n':o.view==='far'?'gfa':o.view,out,n;
+  function at(name,key){var g=G['k'+key];if(!g){g=G['k'+key]={key:key,name:name||BIM_AR_NONE[by],v:0,t:null,n:0,ids:[],elev:-1e9};R.push(g);}return g;}
+  L.forEach(function(e){
+    var v=e[k]||0,g;
+    if(!v||(o.dept&&e.dept!==o.dept)||(o.level&&(e.levelId||e.level)!==o.level))return;
+    if(k==='gfa'){if(!(o.site>0))return;v/=o.site;}
+    g=at(e[by],by==='level'?e.levelId||e.level||'':String(e[by]||'').toLowerCase());
+    g.v+=v;g.n++;if(e.id&&g.ids.indexOf(e.id)<0)g.ids.push(e.id);
+    if(typeof e.elev==='number')g.elev=e.elev;
+  });
+  if(T)o.asks.forEach(function(a){
+    var v=o.view==='count'?a.count:a.ask,g;
+    if(!(v>0)||(o.dept&&a.dept!==o.dept))return;
+    g=at(a[by],String(a[by]||'').toLowerCase());g.t=(g.t||0)+v;
+  });
+  R.sort(function(a,b){return by==='level'?b.elev-a.elev:b.v-a.v||(b.t||0)-(a.t||0)||(a.key<b.key?-1:1);});
+  out={by:by,rows:R,v:0,t:0,targets:!!T};
+  R.forEach(function(r){n=bimRtDiff(r.v,r.t,o.dev);r.d=n.d;r.p=n.p;r.f=n.f;out.v+=r.v;out.t+=r.t||0;});
+  n=bimRtDiff(out.v,out.t,o.dev);out.p=n.p;out.f=n.f;
+  return out;
+}
+/* the ring: rows as arcs of a circle of radius R, hole r, at c,c, with a gap of 2 px between them: [{key, d}] */
+function bimArRing(rows,c,R,r){
+  var sum=rows.reduce(function(s,q){return s+q.v;},0),L=rows.filter(function(q){return q.v>0;}),a=0,out=[];
+  function pt(q,w){return (c+q*Math.sin(w)).toFixed(2)+' '+(c-q*Math.cos(w)).toFixed(2);}
+  if(L.length===1)return [{key:L[0].key,d:'M'+pt(R,0)+'A'+R+' '+R+' 0 1 1 '+pt(R,Math.PI)+'A'+R+' '+R+' 0 1 1 '+pt(R,0)+'ZM'+pt(r,0)+'A'+r+' '+r+' 0 1 0 '+pt(r,Math.PI)+'A'+r+' '+r+' 0 1 0 '+pt(r,0)+'Z'}];
+  L.forEach(function(q){
+    var b=a+2*Math.PI*q.v/sum,go=Math.min(1/R,(b-a)/3),gi=Math.min(1/r,(b-a)/3),big=b-a>Math.PI?1:0;
+    out.push({key:q.key,d:'M'+pt(R,a+go)+'A'+R+' '+R+' 0 '+big+' 1 '+pt(R,b-go)+'L'+pt(r,b-gi)+'A'+r+' '+r+' 0 '+big+' 0 '+pt(r,a+gi)+'Z'});
+    a=b;
+  });
+  return out;
+}
+/* rows for the ring: the eight largest, and the rest as one, which has no colour of its own */
+function bimArFold(rows,most){
+  var L=rows.filter(function(q){return q.v>0;}).slice().sort(function(a,b){return b.v-a.v;}),head=L.slice(0,most),rest=L.slice(most);
+  if(rest.length)head.push({key:'\u0000rest',name:rest.length+' more',v:rest.reduce(function(s,q){return s+q.v;},0),ids:[],rest:true});
+  return head;
+}
+/* area-panel-run.js -- V392 (docs/work-orders/v392/SPEC.md): Areas, beside Properties: the areas as they are drawn, by storey, department, name or
+   use, with a ring or bars, and against what the brief asks for. */
+var A3D_AR={on:false,view:'net',by:'dept',dept:'',level:'',asks:true,bars:false,t:0,html:'',S:null,owned:false};
+var BIM_AR_COLS=['--ar1','--ar2','--ar3','--ar4','--ar5','--ar6','--ar7','--ar8'];
+/* ---- facts ---- */
+function bimArEntries(){
+  var L=[],b=A3D.bimModel,use=function(id){var u=id?bimUsageById(id):null;return u;};
+  bimRtRooms().forEach(function(r){
+    var o=objById(r.id),u=use(o.usage),l=bimLevelById(r.levelId);
+    L.push({id:r.id,name:r.use,dept:r.dept,use:u?u.name:'',levelId:r.levelId,level:l?l.name:'',elev:l?l.elev:null,net:r.type==='net'?r.area:0,gross:r.type==='gross'?r.area:0,out:r.type==='out'?r.area:0,gfa:0,n:1});
+  });
+  A3D.objs.forEach(function(o){
+    var k=bimUsageTarget(o),m,u,B,ftf;
+    if(k!=='mass'&&k!=='floor')return;
+    m=bimUsageMeasure(o);u=use(o.usage);B=k==='mass'?objBBox(o):null;ftf=bimMassFtf(o,u);
+    m.floors.forEach(function(f,i){
+      var y=B?B.mn[1]+i*ftf:null,l=B?bimStAt(A3D.levels,A3D.activeBuilding,y,Math.min(0.3,ftf/3)):bimLevelById(f.levelId);
+      L.push({id:o.id,name:o.name||'Mass',dept:'',use:u?u.name:'',levelId:l?l.id:'',level:l?l.name:'Level '+i,elev:l?l.elev:y,net:0,gross:f.gba,out:0,gfa:f.gba*(u?u.gfa:1),n:0});
+    });
+  });
+  if(b)(bimBldLevels()||[]).forEach(function(v){
+    var u=use(bimBldUseOf(b.use,v.guid)),l=bimStAt(A3D.levels,A3D.activeBuilding,v.elev,0.3);
+    if(v.gross>0)L.push({id:'',name:b.name||'Building',dept:'',use:u?u.name:'',levelId:l?l.id:'',level:l?l.name:v.name,elev:v.elev,net:0,gross:v.gross,out:0,gfa:v.gross*(u?u.gfa:1),n:0});
+  });
+  return L;
+}
+function bimArNow(){
+  var A=A3D_AR,F=bimPbFacts().d,L=bimArEntries(),site=F.farMax>0&&F.gfaMax>0?F.gfaMax/F.farMax:F.far>0?F.gfa/F.far:null,asks=null,S;
+  if(A.asks)asks=bimRtNow(true).rows.filter(function(r){return r.item;}).map(function(r){return {name:r.name,dept:r.dept,count:r.count,ask:r.ask||0};});
+  S=bimArSum(L,{view:A.view,by:A.by,dept:A.view==='gross'||A.view==='far'?'':A.dept,level:A.level,dev:bimRtDev(),site:site,asks:asks});
+  S.site=site;S.max=F.farMax;S.L=L;
+  return S;
+}
+/* ---- colour: a thing keeps its own, whatever is filtered: a use its own, a department the drawing's, the rest by their place among all there are */
+function bimArColours(S){
+  var m={},by=S.by,all={},n=0,map;
+  if(by==='use'){bimUsages().forEach(function(u){m[u.name.toLowerCase()]=u.color;});return m;}
+  if(by==='dept'){map=bimRoomSchemeMap('dept');Object.keys(map).forEach(function(k){m[k.slice(1)]=map[k].col;});return m;}
+  S.L.forEach(function(e){all[by==='level'?e.levelId||e.level||'':String(e[by]||'').toLowerCase()]=1;});
+  Object.keys(all).sort().forEach(function(k){if(k&&n<8)m[k]='var('+BIM_AR_COLS[n++]+')';});
+  return m;
+}
+/* ---- the panel ---- */
+function bimArV(v){return A3D_AR.view==='count'?String(Math.round(v)):A3D_AR.view==='far'?bimDispNum(v,2):bimRtA(v);}
+function bimArSel(k,label,L,v){return '<label>'+label+'<select data-ar="'+k+'">'+L.map(function(o){return '<option value="'+bimEsc(o[0])+'"'+(o[0]===v?' selected':'')+'>'+bimEsc(o[1])+'</option>';}).join('')+'</select></label>';}
+function bimArChart(S,C){
+  var F,mx,sum=S.v;
+  function col(q){return q.rest||!C[q.key]?'var(--ar0)':C[q.key];}
+  if(!(sum>0))return '';
+  if(A3D_AR.bars){
+    mx=S.rows.reduce(function(m,r){return Math.max(m,r.v,r.t||0);},0);
+    return '<div class="a3d-ar-bars" role="img" aria-label="Bars, the same figures as the list">'+S.rows.map(function(r){
+      return '<div data-ark="'+bimEsc(r.key)+'" title="'+bimEsc(r.name+': '+bimArV(r.v))+'"><span>'+bimEsc(r.name)+'</span><i><b style="width:'+(100*r.v/mx).toFixed(1)+'%;background:'+col(r)+'"></b>'+(r.t?'<u style="left:'+(100*r.t/mx).toFixed(1)+'%" title="Asked for '+bimEsc(bimArV(r.t))+'"></u>':'')+'</i></div>';}).join('')+'</div>';
+  }
+  F=bimArFold(S.rows,8);
+  return '<div class="a3d-ar-ring"><svg viewBox="0 0 180 180" role="img" aria-label="Ring, the same figures as the list">'+bimArRing(F,90,86,58).map(function(p){
+    var q=F.filter(function(r){return r.key===p.key;})[0];
+    return '<path data-ark="'+bimEsc(q.rest?'':q.key)+'" d="'+p.d+'" fill="'+col(q)+'" fill-rule="evenodd"><title>'+bimEsc(q.name+': '+bimArV(q.v)+', '+Math.round(100*q.v/sum)+' %')+'</title></path>';}).join('')+
+    '</svg><div><b>'+bimEsc(bimArV(S.v))+'</b><small>'+(A3D_AR.view==='count'?'rooms':A3D_AR.view==='far'?(S.max?'of '+bimDispNum(S.max,2)+' allowed':'FAR'):bimRtUnit()+(S.targets&&S.t?' of '+bimEsc(bimArV(S.t)):''))+'</small></div></div>';
+}
+function bimArHtml(){
+  var A=A3D_AR,S=A.S=bimArNow(),C=bimArColours(S),D={},V={},h,sel=A3D.selSet&&A3D.selSet.length?A3D.selSet:A3D.sel?[A3D.sel]:[],dept=A.view!=='gross'&&A.view!=='far',w=BIM_AR_VIEWS.filter(function(v){return v[0]===A.view;})[0][1],over=A.view==='far'&&S.max&&S.v>S.max*(1+1e-4);
+  S.L.forEach(function(e){if(e.dept)D[e.dept]=1;if(e.level)V[e.levelId||e.level]={n:e.level,y:e.elev};});
+  h='<div class="a3d-ar-set">'+bimArSel('view','Show',BIM_AR_VIEWS,A.view)+bimArSel('by','By',BIM_AR_BY[A.view].map(function(k){return [k,BIM_AR_WORDS[k]];}),S.by)+
+    (dept&&Object.keys(D).length?bimArSel('dept','Department',[['','All']].concat(Object.keys(D).sort().map(function(k){return [k,k];})),A.dept):'')+
+    bimArSel('level','Storey',[['','All']].concat(Object.keys(V).sort(function(a,b){return V[b].y-V[a].y;}).map(function(k){return [k,V[k].n];})),A.level)+'</div>';
+  if(A.view==='far'&&!S.site)return h+'<p>The ratio needs the lot: draw it, or find it by its address, in Site.</p>';
+  h+=bimArChart(S,C);
+  if(S.v>0)h+='<div class="a3d-ar-mode"><button type="button" class="a3d-pedit" data-arb="ring" aria-pressed="'+!A.bars+'">Ring</button><button type="button" class="a3d-pedit" data-arb="bars" aria-pressed="'+A.bars+'">Bars</button></div>';
+  if(!S.rows.length)h+='<p>'+(A.view==='net'||A.view==='count'?'No rooms yet. Draw them, or type what is needed in Program.':A.view==='out'?'Everything counts. A room can be left out in Program or in Properties.':'Nothing is drawn yet.')+'</p>';
+  else h+='<table aria-label="'+w+'"><thead><tr><th scope="col">'+BIM_AR_WORDS[S.by]+'</th><th scope="col" class="n">'+(A.view==='count'?'Rooms':A.view==='far'?'Ratio':bimRtUnit())+'</th><th scope="col" class="n">'+(S.targets?'Of asked':'Share')+'</th></tr></thead><tbody>'+S.rows.map(function(r){
+      var on=sel.some(function(i){return r.ids.indexOf(i)>=0;});
+      return '<tr data-ark="'+bimEsc(r.key)+'"'+(on?' class="on"':'')+'><th scope="row"><button type="button" data-arb="pick:'+bimEsc(r.key)+'"'+(r.ids.length?'':' disabled')+' title="Select them in the drawing"><i style="background:'+(C[r.key]||'var(--ar0)')+'"></i>'+bimEsc(r.name)+'</button></th><td class="n"><b>'+bimEsc(bimArV(r.v))+'</b>'+(S.targets&&r.t?'<small>'+bimEsc(bimArV(r.t))+'</small>':'')+'</td>'+
+        '<td class="n">'+(S.targets?r.p===null?'<small>not asked for</small>':'<span class="a3d-rt-f '+r.f+'">'+Math.round(100*r.p)+' %'+(r.f?'<small>'+r.f+'</small>':'')+'</span>':Math.round(100*r.v/S.v)+' %')+'</td></tr>';}).join('')+
+    '</tbody><tfoot><tr><th scope="row">Total</th><td class="n"><b>'+bimEsc(bimArV(S.v))+'</b>'+(S.targets&&S.t?'<small>'+bimEsc(bimArV(S.t))+'</small>':'')+'</td><td class="n">'+(S.targets&&S.p!==null?'<span class="a3d-rt-f '+S.f+'">'+Math.round(100*S.p)+' %'+(S.f?'<small>'+S.f+'</small>':'')+'</span>':A.view==='far'&&S.max?'<span class="a3d-rt-f '+(over?'over':'')+'">limit '+bimDispNum(S.max,2)+'</span>':'')+'</td></tr></tfoot></table>';
+  if(A.view==='net'||A.view==='count')h+='<div class="a3d-ar-ask"><label><input type="checkbox" data-ar="asks"'+(A.asks?' checked':'')+'> Compare with what is asked for</label>'+(A.asks?'<label>Allowed difference <input type="number" min="0" max="50" step="1" data-ar="dev" value="'+Math.round(bimRtDev()*1000)/10+'"> %</label>':'')+
+    (A.asks&&!S.targets?'<p>'+(A.level?'What is asked for is for the whole building, not for one storey.':'By department or by name.')+'</p>':'')+'</div>';
+  return h+'<button type="button" class="a3d-pedit" data-arb="table">Open the room table</button>';
+}
+function bimArEl(){return document.getElementById('a3d-areas');}
+function bimArSeen(){var e=bimArEl();return !!(e&&A3D_AR.on);}
+function bimArDraw(){
+  var e=bimArEl(),h,a,k,s;
+  if(!bimArSeen())return;
+  a=document.activeElement;a=a&&e.contains(a)?a:null;
+  if(a&&a.type==='number'&&a.value!==a.defaultValue)return;
+  try{h=bimArHtml();}catch(er){console.warn('[BIM] The areas could not be read',er);h='<p>The areas could not be read.</p>';}
+  if(h===A3D_AR.html)return;
+  k=a&&(a.getAttribute('data-ar')?'[data-ar="'+a.getAttribute('data-ar')+'"]':a.getAttribute('data-arb')?'[data-arb="'+a.getAttribute('data-arb').replace(/(["\\])/g,'\\$1')+'"]':'');
+  s=e.scrollTop;A3D_AR.html=h;e.innerHTML=h;e.scrollTop=s;
+  a=k&&e.querySelector(k);if(a)a.focus({preventScroll:true});
+}
+/* owned: an analysis or a board has the panel; when it takes it, it is seen */
+function bimArSoon(owned){if(owned&&!A3D_AR.owned&&A3D_AR.on)bimArTab(false);A3D_AR.owned=!!owned;if(!A3D_AR.on||A3D_AR.t||typeof setTimeout!=='function')return;A3D_AR.t=setTimeout(function(){A3D_AR.t=0;bimArDraw();},60);}
+/* Properties or Areas in the right panel */
+function bimArTab(on){
+  var s=document.getElementById('a3d-propssec');
+  A3D_AR.on=!!on;A3D_AR.html='';
+  if(!s)return false;
+  s.classList.toggle('a3d-ar-on',A3D_AR.on);
+  [].forEach.call(s.querySelectorAll('[data-rptab]'),function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-rptab')==='areas')===A3D_AR.on));});
+  bimArDraw();
+  return true;
+}
+function bimArOpen(){
+  var r=document.getElementById('a3d-right');
+  bimArTab(true);
+  if(bimCsPropsSet(true))return true;
+  if(bimShellOverlay()||!bimRightDesktop()){if(r)r.classList.add('open');}
+  else bimRightToggleMin(false);
+  return true;
+}
+function bimArWire(){
+  var s=document.getElementById('a3d-propssec'),e=bimArEl();
+  if(!s||!e)return;
+  s.addEventListener('click',function(ev){var b=ev.target.closest('[data-rptab]');if(b)bimArTab(b.getAttribute('data-rptab')==='areas');});
+  e.addEventListener('change',function(ev){
+    var k=ev.target.getAttribute('data-ar'),v=ev.target.value,A=A3D_AR;
+    if(!k)return;
+    if(k==='dev'){bimRtSetDev(parseFloat(v));A.html='';ev.target.blur();bimArDraw();return;}
+    if(k==='asks')A.asks=ev.target.checked;else A[k]=v;
+    if(k==='view')A.by=bimArBy(v,A.by);
+    bimArDraw();
+  });
+  e.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-arb],path[data-ark],.a3d-ar-bars [data-ark]'),k=b&&(b.getAttribute('data-arb')||'pick:'+b.getAttribute('data-ark')),r;
+    if(!b)return;
+    if(k==='ring'||k==='bars'){A3D_AR.bars=k==='bars';bimArDraw();return;}
+    if(k==='table'){bimRtOpen(true);return;}
+    r=A3D_AR.S.rows.filter(function(q){return 'pick:'+q.key===k;})[0];
+    if(r&&r.ids.length)bimRtShow(r.ids);
+  });
+  ['mouseover','mouseout'].forEach(function(n){e.addEventListener(n,function(ev){
+    var t=ev.target.closest('[data-ark]'),k=n==='mouseover'&&t?t.getAttribute('data-ark'):null;
+    [].forEach.call(e.querySelectorAll('[data-ark]'),function(q){q.classList.toggle('dim',k!==null&&q.tagName!=='TR'&&q.getAttribute('data-ark')!==k);q.classList.toggle('hot',k!==null&&q.getAttribute('data-ark')===k);});
+  });});
 }
 /* ================= __acad3dV275: the Explode view, the pure part =================
      docs/research/research-xr-interaction.md (E1, E2) and docs/work-orders/v275/SPEC.md. Storeys pulled apart upward for
@@ -95676,6 +96538,7 @@ function bimLdrMark(s,u){
   function refreshBrowser(){
     bimRenderLayoutTabs();   /* __acad3dV116 */
     bimStSoon();   /* __acad3dV391 */
+    bimRtSoon();bimArSoon(A3D_AR.owned);   /* __acad3dV392 */
     if(!el.browser)return;
     var h='',i,O=A3D_BROWSER_OPEN;
     h+=bimViewsBrowserHtml();   /* __acad3dV349b: the workspaces and their views, first */
@@ -96710,6 +97573,8 @@ function bimLdrMark(s,u){
     'bim:setgap':ric('<path d="M3 5v14h5V5zM16 5v14h5V5z"/><path d="M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2"/>'),   /* __acad3dV383 */
     'bim:copyup':ric('<rect x="4" y="14" width="16" height="6"/><path d="M12 11V3M8.5 6.5 12 3l3.5 3.5"/>'),   /* __acad3dV391 */
     'bim:copydown':ric('<rect x="4" y="4" width="16" height="6"/><path d="M12 13v8M8.5 17.5 12 21l3.5-3.5"/>'),
+    'bim:program':ric('<rect x="3.5" y="5" width="17" height="14"/><path d="M3.5 9.5h17M3.5 14h17M9.5 5v14"/>'),   /* __acad3dV392 */
+    'bim:areas':ric('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5V8M19.4 16.2 15.5 14"/>'),
     'bim:unique':ric('<path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M12 5v3M12 16v3"/>'),
     'bim:distribute':ric('<path d="M3 4v16M21 4v16"/><rect x="6.5" y="8" width="3" height="8"/><rect x="14.5" y="8" width="3" height="8"/>'),   /* __acad3dV380 */
     'bim:layers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
@@ -96967,7 +97832,7 @@ function bimLdrMark(s,u){
         {act:'bim:window',label:'Window',menu:[['bim:window','Window'],['bim:facadeopenings','Openings on a Facade'],['bim:facadegen','Facade Generator']]},   /* __acad3dV193 */
         {act:'bim:component',label:'Component',menu:[['bim:component','Place a Component'],['bim:famimport','Load a Family'],['bim:famsave','Save Selection to Library']]}
       ],small:['bim:column','bim:roof','bim:ceiling','bim:floor','bim:stair']},
-      {t:'Room & Area',small:['bim:room','bim:tagroom','bim:tagallrooms','bim:usage','bim:sightlines']},   /* __acad3dV131: Usage */
+      {t:'Room & Area',small:['bim:room','bim:tagroom','bim:tagallrooms','bim:usage','bim:program','bim:areas','bim:sightlines']},   /* __acad3dV131: Usage */
       {t:'Datum',small:['bim:level','bim:grid']},
       {t:'Work Plane',small:['v:top','v:front','v:right']}
     ]},
@@ -97112,7 +97977,7 @@ function bimLdrMark(s,u){
       'bim:makebuilding':'Make Building','bim:field':'Field','bim:fieldreport':'Field report','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Usage','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Usages','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
       'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','v:lengths':'Side Lengths','bim:sheet':'Sheet','bim:titleblock':'Title Block',
-      'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align','bim:distribute':'Space evenly','bim:setgap':'Set the gap','bim:copyup':'Copy to storey above','bim:copydown':'Copy to storey below','bim:unique':'Make unique',
+      'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align','bim:distribute':'Space evenly','bim:setgap':'Set the gap','bim:copyup':'Copy to storey above','bim:copydown':'Copy to storey below','bim:unique':'Make unique','bim:program':'Program','bim:areas':'Areas',
       'bim:layers':'Layers','bim:levels':'Levels','bim:classification':'Classifications','bim:units':'Project Units','bim:projinfo':'Project Info',
       'bim:purge':'Purge Unused','bim:mergewalls':'Merge Walls','bim:checkmodel':'Check Model',
       'bim:clonelinked':'Linked Clone','bim:syncclones':'Sync Clones','bim:presspull':'Push/Pull',   /* __acad3dV123 */
@@ -99107,7 +99972,7 @@ function bimPbSiteHtml(s,F,b,g){
 function bimPbCardHtml(k,F){
   if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
   var S=bimPaSteps(F.p);
-  return k==='options'?bimPbOptHtml(false):k==='nums'?bimPbNumsHtml(F):k==='all'?bimPbOptHtml(true)+S.map(function(s){return bimPbStepHtml(s,F);}).join('')+bimPbNumsHtml(F):
+  return k==='options'?bimPbOptHtml(false):k==='nums'?bimPbNumsHtml(F):k==='all'?bimPbOptHtml(true)+'<div class="a3d-pacb"><button type="button" class="a3d-btn" data-paact="program">Program, the room table</button></div>'+S.map(function(s){return bimPbStepHtml(s,F);}).join('')+bimPbNumsHtml(F):
     S.filter(function(s){return s.id===k;}).map(function(s){return bimPbStepHtml(s,F);}).join('');
 }
 /* V369: the options; short, as part of the phone's card, one line that opens the rest */
@@ -99122,13 +99987,15 @@ function bimPbOptHtml(short){
 }
 function bimPbMenu(){bimPbDraw();bimPbOpen('options')||(A3D_PA.more='menu',bimPbOpen('all'));return true;}
 /* ---- live ---- */
+var BIM_PA_SAID=/^(site|mass|building|analyze|present)$/;
 function bimPbDraw(){
+  if(bimRtIsOpen()&&(document.body.classList.contains('acad-startpage')||bimViewCur()!=='own'||bimSgPaper()))bimRtOpen(false);   /* __acad3dV392: something else has the drawing's place */
   var row=document.getElementById('acad-doctabs'),sh=document.getElementById('acad-shell'),b,r,last,W,h,F,P=A3D_PA;
   if(!row||!sh)return false;
   b=document.getElementById('a3d-path');
   if(!b){
     b=document.createElement('div');b.id='a3d-path';b.setAttribute('role','navigation');b.setAttribute('aria-label','Site to report');
-    b.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(!t)return;if(P.open!==k)bimSgGo(k);bimCsPick(k);bimPbOpen(P.open===k?'':k);});   /* __acad3dV377: a step pressed is the step in use */
+    b.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(!t)return;if(k==='program'){bimPbOpen('');bimRtOpen();return;}if(P.open!==k){if(BIM_PA_SAID.test(k))bimRtYield(k==='present');bimSgGo(k);}bimCsPick(k);bimPbOpen(P.open===k?'':k);});   /* __acad3dV377: a step pressed is the step in use */
     sh.appendChild(b);bimCsSeat(b);
   }
   bimCsName();
@@ -99203,6 +100070,7 @@ function bimPbOpen(k){
 }
 /* a card's button */
 function bimPbAct(a){
+  if(a==='program'){bimPbOpen('');return bimRtOpen(true);}   /* __acad3dV392 */
   if(a==='deal'){
     if(bimPbAt('deal'))return bimPbOpen('deal');
     A3D_PA.more='deal';return bimPbOpen(A3D_PA.open||(bimPbAt('all')?'all':'mass'));
@@ -99589,7 +100457,7 @@ var BIM_CS_ROLES={
 var BIM_CS_MENU=[
   ['Project',[['Home','cs:home'],['New project','cmd:NEW'],['Open a file','cmd:OPEN'],['Save','cmd:SAVE'],['Save as','cmd:SAVEAS'],['Redo','cmd:REDO'],['Versions','cmd:HISTORY'],['Close this project','cmd:CLOSE']]],
   ['Share',[['Export','act:m:exportset'],['Print','cmd:PLOT'],['Workflow','cmd:WORKFLOW'],['Share and sync','act:bim:hubsync'],['Sharing','act:bim:sharing']]],
-  ['Panels',[['Properties','cs:props'],['Project Browser','tab:browser'],['Layers','tab:layers'],['Presentation','tab:presentation'],['Assets','tab:assets'],['Analyze','tab:analyze']]],
+  ['Panels',[['Properties','cs:props'],['Areas','cs:areas'],['Program, the room table','cs:program'],['Project Browser','tab:browser'],['Layers','tab:layers'],['Presentation','tab:presentation'],['Assets','tab:assets'],['Analyze','tab:analyze']]],
   ['Views',[['Project model','view:own'],['Building','view:building'],['Site','view:site'],['2D drawing','view:drawing'],['3D model','view:model3d'],['Parts','view:parts'],['Steel','view:steel'],
     ['Quantities','view:quantities'],['Sheets and markup','view:sheets'],['Schedules','page:schedules'],['Storeys apart','cmd:EXPLODEVIEW']]],
   ['Settings',[['Zoom','rail:zoom'],['Light or dark','rail:appear'],['Snaps','rail:snaps'],['Units','rail:units'],['Save image','rail:capture'],['Keyboard shortcuts','rail:help'],['User guide','cmd:DOCS']]],
@@ -99792,8 +100660,11 @@ function bimCsNow(S){return bimCsStep(A3D_CS.step,S);}
 function bimCsPathHtml(S,W,option){
   var cur=bimCsNow(S),i,n=null;
   for(i=0;i<S.length;i++)if(S[i].id===cur)n=S[i];
+  var prog=bimRtIsOpen();   /* __acad3dV392: Program, the room table, is a place of its own: first of the steps */
+  if(prog)cur='';
+  if(W<1000&&prog)return '<button type="button" class="a3d-pa a3d-cstep prog" aria-current="page" data-pa="all" aria-haspopup="dialog" aria-label="Program: the steps from the site to the report"><i></i>Program \u25be</button>';
   if(W<1000)return '<button type="button" class="a3d-pa a3d-cstep '+n.state+'" aria-current="step" data-pa="all" aria-haspopup="dialog" aria-label="Step '+n.name+': the steps from the site to the report"><i></i>'+n.name+' \u25be</button>';
-  return '<div class="a3d-pasteps" role="group" aria-label="From the site to the report">'+S.map(function(s){
+  return '<div class="a3d-pasteps" role="group" aria-label="From the site to the report"><button type="button" class="a3d-pa a3d-cstep prog"'+(prog?' aria-current="page"':'')+' data-pa="program" title="The rooms: what is asked for, and what is in the model"><i></i>Program</button>'+S.map(function(s){
     return '<button type="button" class="a3d-pa a3d-cstep '+s.state+(s.next?' next':'')+'"'+(s.id===cur?' aria-current="step"':'')+' data-pa="'+s.id+'" aria-haspopup="dialog" title="'+bimEsc(s.say)+'" aria-label="'+s.name+': '+BIM_PA_SAY[s.state]+(s.next?', next':'')+'"><i></i>'+s.name+'</button>';
   }).join('')+'</div>'+option;
 }
@@ -99875,7 +100746,7 @@ function bimCsSync(force){
 }
 /* Properties over the drawing, or not; the compass makes room for it */
 function bimCsRight(sel){
-  var P=A3D_CS,on=bimCsFloats()&&bimCsProps({keep:bimCsGet().props,asked:P.asked||A3D_AW.on,sel:sel,shut:P.shut})&&!BIM_CS_STEPS[A3D_PA.open]&&!bimSltShown(),b=document.body,was=b.classList.contains('a3d-cs-props');
+  var P=A3D_CS,on=bimCsFloats()&&bimCsProps({keep:bimCsGet().props,asked:P.asked||A3D_AW.on,sel:bimRtWhole()?'':sel,shut:P.shut})&&!BIM_CS_STEPS[A3D_PA.open]&&!bimSltShown(),b=document.body,was=b.classList.contains('a3d-cs-props');
   if(on===was)return;
   b.classList.toggle('a3d-cs-props',on);
   P.inset=on?Math.round(document.getElementById('a3d-right').getBoundingClientRect().width)+12:0;
@@ -99933,7 +100804,7 @@ function bimCsPin(){
 /* ---- the Menu ---- */
 function bimCsMenuHtml(){
   var st=bimCsGet(),sh=document.getElementById('a3d-shell'),tab=sh&&!sh.classList.contains('collapsed')?sh.getAttribute('data-tab'):'',cur=bimViewCur(),role=bimRoNow(),ws=bimWsCur(),h='';
-  function on(id){return id==='cs:props'?document.body.classList.contains('a3d-cs-props'):id==='cs:line'?st.line:id==='tab:'+tab&&!A3D_CS.app||id==='view:'+cur;}
+  function on(id){return id==='cs:props'?document.body.classList.contains('a3d-cs-props')&&!A3D_AR.on:id==='cs:areas'?document.body.classList.contains('a3d-cs-props')&&A3D_AR.on:id==='cs:program'?bimRtIsOpen():id==='cs:line'?st.line:id==='tab:'+tab&&!A3D_CS.app||id==='view:'+cur;}
   function pick(id,label,first,L,v){return '<label>'+label+'<select data-cssel="'+id+'">'+first+L.map(function(r){return '<option value="'+r.id+'"'+(r.id===v?' selected':'')+'>'+bimEsc(r.name)+'</option>';}).join('')+'</select></label>';}
   h=BIM_CS_MENU.map(function(g){
     return '<section><h3>'+g[0]+'</h3>'+g[1].map(function(t){
@@ -100029,9 +100900,11 @@ function bimCsRun(id,menu){
   else if(k==='home'){b=document.querySelector('#acad-doctabs [data-dt="start"]');if(b)b.click();}
   else if(k==='props'){
     if(!bimCsFloats()){b=document.getElementById('a3d-right');if(b)b.classList.toggle('open');return true;}
-    b=!document.body.classList.contains('a3d-cs-props');
+    b=!document.body.classList.contains('a3d-cs-props')||A3D_AR.on;bimArTab(false);   /* __acad3dV392 */
     bimCsPropsSet(b);bimCsGet().props=b;bimCsKeep();bimCsSync(true);
   }
+  else if(k==='areas')bimArOpen();   /* __acad3dV392 */
+  else if(k==='program')bimRtOpen(true);
   else if(k==='line'){bimCsGet().line=!bimCsGet().line;bimCsKeep();document.body.classList.toggle('a3d-cs-line',bimCsGet().line);}
   else if(k==='ui')setTimeout(function(){bimUiMenu(document.querySelector('#a3d-cbar [data-cs="menu"]'));},0);
   else if(k==='full'||k==='clean')bimCsMode(k);
@@ -102617,6 +103490,7 @@ var BIM_WORDS=[
   [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','cmd:PROPERTYLINE']],
   [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE']],
   [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
+  [['room table','space program','room list','brief','department areas'],['cmd:PROGRAM','cmd:AREAS']],
   [['copy a floor','typical floor','duplicate storey','copy up'],['cmd:COPYUP','cmd:COPYDOWN','cmd:MAKEUNIQUE']],
   [['space evenly','spread out','equal spacing','equal gaps'],['cmd:DISTRIBUTE','cmd:ALIGN','cmd:ARRAYRECT']],
   [['retaining wall'],['craft:bim:wall','craft:civil:cmd:pad','craft:civil:cmd:geo-soil']],
@@ -102670,7 +103544,7 @@ function bimWdNote(q,T){
     'bim:foundslab':'foundslab','bim:property':'propertyline','bim:propshape':'propertyshape','bim:truenorth':'truenorth',
     'bim:alignment':'alignment','bim:usage':'usage','bim:usages':'usages','bim:makebuilding':'makebuilding','bim:map':'map','bim:findaddress':'findaddress',
     'bim:geoimport':'geoimport','bim:context':'context','bim:datalayers':'datalayers','m:exportgeojson':'geoexport','bim:roof':'roofTool','bim:stair':'stairTool','bim:dim':'bimDims','bim:text':'text',
-    'bim:section':'sectionTool','bim:ceiling':'ceilingTool','bim:offset':'offset','bim:trim':'trim','bim:align':'align','bim:distribute':'distribute','bim:setgap':'setGap','bim:copyup':'copyUp','bim:copydown':'copyDown','bim:unique':'makeUnique',
+    'bim:section':'sectionTool','bim:ceiling':'ceilingTool','bim:offset':'offset','bim:trim':'trim','bim:align':'align','bim:distribute':'distribute','bim:setgap':'setGap','bim:copyup':'copyUp','bim:copydown':'copyDown','bim:unique':'makeUnique','bim:program':'program','bim:areas':'areas',
     'bim:leader':'leader','bim:beam':'beamTool','bim:analyze':'analyze','bim:grid':'gridline','bim:column':'columnTool',
     'bim:door':'doorTool','bim:window':'windowTool','v:fit':'zoomFit','m:del':'del','m:dup':'duplicate','m:array':'arrayRect',
     'm:saveproj':'saveJson','m:openproj':'openJson','bim:mirror':'mirror','bim:rotate':'rotate','bim:polararray':'arrayPolar',
@@ -102787,7 +103661,7 @@ function bimWdNote(q,T){
     FOUNDATIONSLAB:'mat raft slab',COLUMN:'post pillar',BEAM:'girder joist',FLOOR:'slab deck',JOIN:'merge walls',OSNAP:'snap object',
     ORTHO:'orthogonal perpendicular',GRID:'snap grid',SHORTCUTS:'keyboard keys help hotkeys',LAYOUT:'sheet paper',PSPACE:'paper sheet',
     MSPACE:'model viewport',GIZMO:'transform move handles',BOUNDARY:'region outline',DIVIDE:'split equal points',MEASURE:'spacing points',
-    COPYUP:'copy to the storey above duplicate floor level story up linked instance',COPYDOWN:'copy to the storey below duplicate floor level story down linked instance',MAKEUNIQUE:'unlink linked copy instance independent',ALIGN:'line up',SETGAP:'set the gap between buildings distance apart spacing type',DISTRIBUTE:'space evenly even spacing equal gaps spread apart row arrange',BREAKATPOINT:'split',EXPORTPDF:'print save pdf',EXPORTPNG:'image picture screenshot',EXPORTDXF:'cad autocad',EXPORTDWG:'cad autocad save',
+    COPYUP:'copy to the storey above duplicate floor level story up linked instance',COPYDOWN:'copy to the storey below duplicate floor level story down linked instance',MAKEUNIQUE:'unlink linked copy instance independent',PROGRAM:'room table spreadsheet schedule of rooms brief targets space programme program net area',AREAS:'area panel ring chart net gross department target floor area ratio',ALIGN:'line up',SETGAP:'set the gap between buildings distance apart spacing type',DISTRIBUTE:'space evenly even spacing equal gaps spread apart row arrange',BREAKATPOINT:'split',EXPORTPDF:'print save pdf',EXPORTPNG:'image picture screenshot',EXPORTDXF:'cad autocad',EXPORTDWG:'cad autocad save',
     EXPORTSVG:'vector image',UNION:'boolean add merge combine',SUBTRACT:'boolean difference cut minus',INTERSECT:'boolean common',
     VIEW3D:'isometric iso 3d',VIEWTOP:'plan top',BOX:'cube block',CYLINDER:'tube pipe round',COMPONENT:'family furniture place',
     LEVEL:'storey story floor elevation',SAVEVIEW:'camera bookmark',ROOMTAG:'label tag room',ROOMCOLOR:'color fill scheme department',COLOURBY:'color colour lens legend scheme theme thematic height usage heatmap',
@@ -105175,6 +106049,8 @@ function bimWdNote(q,T){
     if(act==='bim:align'){openAlignDlg();return;}
     if(act==='bim:copyup'||act==='bim:copydown'){bimFcCopy(bimFcIds(),act==='bim:copyup'?1:-1,true);return;}   /* __acad3dV391 */
     if(act==='bim:unique'){bimTwFree(bimFcIds());return;}
+    if(act==='bim:program'){bimRtOpen(true);return;}   /* __acad3dV392 */
+    if(act==='bim:areas'){bimArOpen();return;}
     if(act==='bim:distribute'){bimSpaceEvenly();return;}   /* __acad3dV380 */
     if(act==='bim:setgap'){bimSeAsk();return;}   /* __acad3dV383 */
     if(act==='bim:checkmodel'){openCheckModelDlg();return;}
@@ -105298,8 +106174,9 @@ function bimWdNote(q,T){
            would have meant two appendChild calls and two chances to leave the palette half
            split if one of them threw. */
         '<div id="a3d-propssec">'+
-          '<div class="a3d-palhd"><span id="a3d-rpttl">Properties</span></div>'+   /* __acad3dV166d: the name its edge takes */
+          '<div class="a3d-palhd"><button type="button" class="a3d-rptab" data-rptab="props" aria-pressed="true"><span id="a3d-rpttl">Properties</span></button><button type="button" class="a3d-rptab" data-rptab="areas" aria-pressed="false">Areas</button></div>'+   /* __acad3dV166d: the name its edge takes */
           '<div id="a3d-propsbody" class="a3d-propsbody"></div>'+
+          '<div id="a3d-areas" aria-label="Areas"></div>'+   /* __acad3dV392 */
         '</div>'+
         '<div id="a3d-storeys"></div>'+   /* __acad3dV391 */
         '<div class="a3d-palhd a3d-palhd2">Project Browser'+
@@ -105499,6 +106376,7 @@ function bimWdNote(q,T){
     if(schedCsvBtn)schedCsvBtn.addEventListener('click',function(ev){ev.stopPropagation();bimExportScheduleCSV();});
     el.browser=root.querySelector('#a3d-browser');
     setTimeout(bimStWire,0);   /* __acad3dV391 */
+    setTimeout(bimArWire,0);   /* __acad3dV392 */
     el.schedwrap=root.querySelector('#a3d-schedwrap');
     el.schedtitle=root.querySelector('#a3d-schedtitle');
     if(el.browser)el.browser.addEventListener('click',function(ev){
@@ -105730,6 +106608,8 @@ function bimWdNote(q,T){
         refreshTree();paint();saveSoon();   /* __acad3dV101: labels and tags read the name */
       }else if(f==='storey'){
         if(!bimFcMove(bimFcIds(),inp.value))refreshProps();   /* __acad3dV391 */
+      }else if(f==='areatype'){
+        bimRtRoom(o.id,'type',inp.value);   /* __acad3dV392 */
       }else if(f==='layer'){
         bimObjSetLayer(o.id,inp.value);   /* __acad3dV121 */
       }else if(f==='posy'){
@@ -106917,6 +107797,8 @@ function bimWdNote(q,T){
     copyUp:function(){bimFcCopy(bimFcIds(),1,true);},   /* __acad3dV391 */
     copyDown:function(){bimFcCopy(bimFcIds(),-1,true);},
     makeUnique:function(){bimTwFree(bimFcIds());},
+    program:function(){bimRtOpen(true);},   /* __acad3dV392 */
+    areas:function(){bimArOpen();},
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */

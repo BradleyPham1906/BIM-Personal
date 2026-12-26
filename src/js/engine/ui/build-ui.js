@@ -87,6 +87,8 @@ import {
   bimActivateView, bimDeleteView, bimSaveCurrentView, bimToggleLevelFilter, refreshViews
 } from '../views/saved-views.js';
 import { bimStWire } from '../bim/storeys-run.js';
+import { bimRtRoom } from '../bim/room-table-run.js';
+import { bimArWire } from '../bim/area-panel-run.js';
 import { bimConfirmDeleteSheet, bimSheetById } from '../sheets/sheets.js';
 import { bimWirePages } from '../sheets/pages-display.js';
 import { bimShowModel, bimSlideshowStart } from '../sheets/present.js';
@@ -176,8 +178,9 @@ import { size } from './canvas-size.js';
            would have meant two appendChild calls and two chances to leave the palette half
            split if one of them threw. */
         '<div id="a3d-propssec">'+
-          '<div class="a3d-palhd"><span id="a3d-rpttl">Properties</span></div>'+   /* __acad3dV166d: the name its edge takes */
+          '<div class="a3d-palhd"><button type="button" class="a3d-rptab" data-rptab="props" aria-pressed="true"><span id="a3d-rpttl">Properties</span></button><button type="button" class="a3d-rptab" data-rptab="areas" aria-pressed="false">Areas</button></div>'+   /* __acad3dV166d: the name its edge takes */
           '<div id="a3d-propsbody" class="a3d-propsbody"></div>'+
+          '<div id="a3d-areas" aria-label="Areas"></div>'+   /* __acad3dV392 */
         '</div>'+
         '<div id="a3d-storeys"></div>'+   /* __acad3dV391 */
         '<div class="a3d-palhd a3d-palhd2">Project Browser'+
@@ -377,6 +380,7 @@ import { size } from './canvas-size.js';
     if(schedCsvBtn)schedCsvBtn.addEventListener('click',function(ev){ev.stopPropagation();bimExportScheduleCSV();});
     el.browser=root.querySelector('#a3d-browser');
     setTimeout(bimStWire,0);   /* __acad3dV391 */
+    setTimeout(bimArWire,0);   /* __acad3dV392 */
     el.schedwrap=root.querySelector('#a3d-schedwrap');
     el.schedtitle=root.querySelector('#a3d-schedtitle');
     if(el.browser)el.browser.addEventListener('click',function(ev){
@@ -608,6 +612,8 @@ import { size } from './canvas-size.js';
         refreshTree();paint();saveSoon();   /* __acad3dV101: labels and tags read the name */
       }else if(f==='storey'){
         if(!bimFcMove(bimFcIds(),inp.value))refreshProps();   /* __acad3dV391 */
+      }else if(f==='areatype'){
+        bimRtRoom(o.id,'type',inp.value);   /* __acad3dV392 */
       }else if(f==='layer'){
         bimObjSetLayer(o.id,inp.value);   /* __acad3dV121 */
       }else if(f==='posy'){

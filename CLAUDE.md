@@ -146,6 +146,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
                                         costs, income and yield on cost (V375, deal.js, deal-card.js)
                                         the storeys list and a storey's own plan (V391, storeys.js, storeys-run.js, storey-plan.js); a floor copied up or down, linked copies (editing/floor-copy.js)
+                                        Program, the room table both ways (V392, room-table.js, room-table-run.js), and the Areas panel beside Properties (area-panel.js, area-panel-run.js)
     src/js/engine/civil/                the Civil mode: CivilCraft's browser edition in a frame, LandXML both ways (V337)
     src/js/engine/cad/                  the CAD mode: CadCraft's browser edition in a frame, DXF both ways (V338)
     src/js/engine/parts/                the Parts mode: PartCraft's browser edition in a frame, STL both ways (V339)

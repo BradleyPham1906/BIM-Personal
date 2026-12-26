@@ -89,6 +89,8 @@ import { bimMatQty } from '../assets/material-cards.js';
 import { A3D_VIEW, bimObjectLevelId } from '../views/saved-views.js';
 import { bimSpLevel } from '../bim/storey-plan.js';
 import { bimStSoon } from '../bim/storeys-run.js';
+import { bimRtSoon } from '../bim/room-table-run.js';
+import { bimArSoon } from '../bim/area-panel-run.js';
 import { bimBoardShow } from '../sheets/boards.js';
 import { bimBdeOwnsProps } from '../sheets/board-design-edit.js';
 import { bimBdePropsHtml, bimBdePropsWire } from '../sheets/board-design-props.js';
@@ -368,6 +370,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     bimAnalyzeRefresh();   /* __acad3dV141; __acad3dV162: the site analysis with it */
     bimAwTitleSync();   /* __acad3dV171b */
     bimStSoon();   /* __acad3dV391 */
+    bimRtSoon();bimArSoon(bimAwOwns()||bimBdeOwnsProps());   /* __acad3dV392 */
     if(!el.propsbody)return;
     if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
     if(bimBdeOwnsProps()){bimRenderInto(el.propsbody,bimBdePropsHtml());bimBdePropsWire(el.propsbody);return;}   /* __acad3dV174a: a board's objects, while it is drawn on */
@@ -718,6 +721,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
         var rrow=bimPropRow(rf.label,'<input type="text" data-roomf="'+rf.k+'"'+rext+' value="'+bimEsc(bimRoomField(o,rf.k))+'">'+(rf.k==='occupancy'?bimOccDatalist():''));
         if(rf.grp==='fin')finRows+=rrow;else idd+=rrow;
       }
+      idd+=bimPropRow('Counts as','<select data-propf="areatype">'+[['net','Net area'],['gross','Gross area'],['out','Not counted']].map(function(t){return '<option value="'+t[0]+'"'+(t[0]===(o.areaType||'net')?' selected':'')+'>'+t[1]+'</option>';}).join('')+'</select>');   /* __acad3dV392 */
       idd+=bimPropRow('Occupant Load','<span data-roomload="'+bimEsc(o.id)+'">'+bimEsc(bimRoomOccupantsText(o))+'</span>');   /* __acad3dV105 */
     }
     h+=bimPropGroup('Identity Data',idd);

@@ -536,6 +536,8 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     'bim:setgap':ric('<path d="M3 5v14h5V5zM16 5v14h5V5z"/><path d="M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2"/>'),   /* __acad3dV383 */
     'bim:copyup':ric('<rect x="4" y="14" width="16" height="6"/><path d="M12 11V3M8.5 6.5 12 3l3.5 3.5"/>'),   /* __acad3dV391 */
     'bim:copydown':ric('<rect x="4" y="4" width="16" height="6"/><path d="M12 13v8M8.5 17.5 12 21l3.5-3.5"/>'),
+    'bim:program':ric('<rect x="3.5" y="5" width="17" height="14"/><path d="M3.5 9.5h17M3.5 14h17M9.5 5v14"/>'),   /* __acad3dV392 */
+    'bim:areas':ric('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5V8M19.4 16.2 15.5 14"/>'),
     'bim:unique':ric('<path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M12 5v3M12 16v3"/>'),
     'bim:distribute':ric('<path d="M3 4v16M21 4v16"/><rect x="6.5" y="8" width="3" height="8"/><rect x="14.5" y="8" width="3" height="8"/>'),   /* __acad3dV380 */
     'bim:layers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),

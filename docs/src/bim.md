@@ -33,6 +33,15 @@ Properties changes the type, and with it every instance.
   - `ROOMTAG` and `TAGALLROOMS` tag them.
   - `ROOMCOLOR` fills rooms by department or occupancy.
 - **Area plans:** `AREAPLAN` shows or hides the gross area inside the exterior walls on a level.
+- **Program**, the first tab at the top, is the table of the rooms: what is asked for beside what is in the model.
+  - Type a name, an area and how many on the last row, then Enter. Rows copied from a spreadsheet can be pasted there.
+  - **Make** draws the rooms still missing, beside the building. Drag them into place.
+  - The arrow opens a row into its rooms. A typed area keeps the room's width; a typed width keeps its area.
+  - **Beside the model** puts the table under the drawing. A room you choose lights its row, and **Show** finds a row's rooms.
+  - Orange is under what is asked for, red is over, outside the allowed difference.
+- **Areas**, beside Properties, adds the areas up by department, name, storey or use, as a ring or bars.
+  - It shows net or gross area, what is not counted, the floor area ratio, or the number of rooms.
+  - A room counts as net area until **Counts as**, in Properties, says otherwise.
 - **Usages:** `USAGE` gives rooms, floors or masses a use (residential, office...). `USAGES`
   edits the library of uses, each with its colour, area ratios and formulas. **Analysis > Areas
   by Usage** totals them live.

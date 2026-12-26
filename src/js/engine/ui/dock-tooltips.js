@@ -60,6 +60,8 @@ import { frPanelOpen } from '../field/fr-panel.js';
 import { bimDrnOpen } from '../site/drone-panel.js';
 import { openSaveAsFamilyDlg } from '../assets/scale-assets.js';
 import { bimActivateView, bimSaveCurrentView } from '../views/saved-views.js';
+import { bimRtOpen } from '../bim/room-table-run.js';
+import { bimArOpen } from '../bim/area-panel-run.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { bimOpenNewSheetDlg, bimOpenTitleBlockDlg } from '../sheets/viewports.js';
@@ -264,6 +266,8 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:align'){openAlignDlg();return;}
     if(act==='bim:copyup'||act==='bim:copydown'){bimFcCopy(bimFcIds(),act==='bim:copyup'?1:-1,true);return;}   /* __acad3dV391 */
     if(act==='bim:unique'){bimTwFree(bimFcIds());return;}
+    if(act==='bim:program'){bimRtOpen(true);return;}   /* __acad3dV392 */
+    if(act==='bim:areas'){bimArOpen();return;}
     if(act==='bim:distribute'){bimSpaceEvenly();return;}   /* __acad3dV380 */
     if(act==='bim:setgap'){bimSeAsk();return;}   /* __acad3dV383 */
     if(act==='bim:checkmodel'){openCheckModelDlg();return;}

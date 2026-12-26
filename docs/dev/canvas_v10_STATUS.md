@@ -18028,3 +18028,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `editing/floor-copy.js`: `o.twin={g,id,s}`, symmetrical, `s` a hash of the shape without the storey, the storey-filling height, the room number, the lock and links. `bimTwSync` runs at the
   start of `saveSoon`: the one that differs from its hash is the one that changed. `id` is the object's own id, so an ordinary copy, which has another, is not in the group.
 - Arrow-key moves had no undo step; `A3D_NUDGE` gives a run of presses one.
+
+## Phase 392 (V392) - Program, the room table, and the Areas panel (2026-12-26)
+
+- `bim/room-table.js` (prefix `bimRt`) and `bim/area-panel.js` (`bimAr`) are pure. The table is `#a3d-roomtable` in `.a3d-vp`, state `A3D_RT`; the panel is `#a3d-areas` in `#a3d-propssec`, state `A3D_AR`,
+  shown by the class `a3d-ar-on`. Both redraw from `refreshProps` and `refreshBrowser` (`bimRtSoon`, `bimArSoon`).
+- The brief is V179's `building.programme`; an item has a new field `area`. `areaMin` and `areaMax` are set round it, and `bimIntProgramItem` drops it when a range typed since leaves it out.
+- `bimRtDo(fn)` is the one way a change is made: one undo step, taken off again when `fn` answers why not.
+- A room has `areaType` ('gross', 'out'; none is net); the building has `areas.dev`. `bimIntLiveRooms` takes a room's name over its usage when the brief has that name.
+- Beside the model, `body.a3d-rt-half` gives `.a3d-vp` a margin of 44vh, and the canvas follows on `resize`. `bimPbDraw` closes the table when a page, a board or another app's view takes the drawing's place.
+- A command needs its name in `shell.js`'s list; the catalogue alone lets it be found but not typed.

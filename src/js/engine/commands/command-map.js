@@ -123,6 +123,8 @@ import { bimAttedit, openAttdefDlg } from '../assets/block-attribs.js';
 import { openBcloseDlg, openBeditDlg } from '../assets/block-editor.js';
 import { openMaterialsDlg } from '../assets/material-browser.js';
 import { A3D_VIEW } from '../views/saved-views.js';
+import { bimRtOpen } from '../bim/room-table-run.js';
+import { bimArOpen } from '../bim/area-panel-run.js';
 import { bimXvCommand } from '../views/explode-view.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen, bimShowModel } from '../sheets/present.js';
@@ -332,6 +334,8 @@ import { bimDesignPanelOpen } from './design-tools.js';
     copyUp:function(){bimFcCopy(bimFcIds(),1,true);},   /* __acad3dV391 */
     copyDown:function(){bimFcCopy(bimFcIds(),-1,true);},
     makeUnique:function(){bimTwFree(bimFcIds());},
+    program:function(){bimRtOpen(true);},   /* __acad3dV392 */
+    areas:function(){bimArOpen();},
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
