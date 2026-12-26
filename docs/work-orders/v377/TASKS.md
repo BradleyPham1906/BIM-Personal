@@ -33,4 +33,4 @@ Browser check: `tests/e2e/bim_phase377_clean_check.mjs`, by parts, 179 checks.
 
 ## Left for later
 
-A dragged mass still does not catch another mass's corners or midpoints. The start window, templates and the lighter ground are section 6 of the design.
+A dragged mass did not catch another mass's corners or midpoints; V378 added it. The start window, templates and the lighter ground are section 6 of the design.
