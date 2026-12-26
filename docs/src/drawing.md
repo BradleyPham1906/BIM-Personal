@@ -43,7 +43,10 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
 - **Moving:** drag a selected object to slide it. Type a distance and press Enter while you drag to move it that far, or type `X,Y`.
   Hold **Alt** to lift it, **Ctrl** (Cmd on a Mac) to drag a copy.
 - **Lining buildings up:** drag one near another and its corner, or the middle of its side, lands on the other's corner or middle. A square marks
-  a corner, a triangle a midpoint. It works on a roof too, and on a lot's lines. **Snap** (F3), at the foot, turns it off.
+  a corner, a triangle a midpoint. With no corner near, its side comes in line with a neighbour's side, or its middle with the neighbour's middle: a
+  dashed line shows it, and it still slides along that line. It works on a roof too, and with a lot's corners, sides and setback line.
+- **Equal gaps:** in a row, a building stops where the gap is the same as the next one, or halfway between two. A bar on each gap shows its length.
+- **To slide it freely,** hold **Shift**. **Snap** (F3), at the foot, turns all of this off, and `OSNAP` turns off one kind at a time.
 - **Turning:** drag the round knob beside it. It turns by 5 degrees; hold **Shift** to turn freely, or type the angle.
 - **What can be done to it:** right-click it, or hold a finger on it once it is selected: copy, turn, a storey more or less, its use, push a face,
   hide, lock, properties, delete. Shift+F10 opens the same menu. Right-click the ground for **Draw a mass**, **Show all** and **Zoom to fit**.

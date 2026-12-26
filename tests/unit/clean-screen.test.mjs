@@ -79,4 +79,5 @@ test('the bottom line names only the keys that work', () => {
   assert.equal(k({ tool: 'door', n: 0 }), 'Esc');
   assert.equal(k({ face: true }), '0-9 Enter Esc');
   assert.equal(k({ sel: true }), 'Arrows Delete Ctrl D Esc');
+  assert.equal(k({ sel: true, slide: true }), 'Shift 0-9 Esc');   /* V379 */
 });

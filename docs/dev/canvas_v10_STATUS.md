@@ -17895,3 +17895,17 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A browser suite's early script (`add_init_script`) must not touch `localStorage`: from `file://`, the page can then read an older copy of it after a reload, find no list of
   projects and open an empty one. `tests/e2e/full_screen/` and the 12 suites that ask for the full handles patch `Storage.prototype.getItem` instead.
 - Numbers and checks: `docs/work-orders/v378/TASKS.md`.
+
+## Phase 379 (V379) - Lining up sides, and equal gaps (2026-12-26)
+
+- With no corner near, `bimGizmoSnapVec` asks `bimLuSnap` (`gizmo/line-up-run.js`), which reads the neighbours once a drag (`drag.snaps.lu`), their sides only when they come near.
+  `gizmo/line-up.js` is pure: a shape is its straight sides with the way each faces; `bimLuSides` and `bimLuGaps` give the pulls, `bimLuPick` one or two of them, `bimLuShow` what is
+  said and drawn. `drag.lines` holds that; `bimLuDraw` draws it just before the read-out.
+- What keeps it from being sticky was measured, not guessed: a side goes with one that faces the same way, nothing is pulled into another building, and the map's buildings pull
+  half as far (`BIM_LU.weak`; the sixth value of a snap target is true for them). `experiments/giraffe-snaptrude/e07-drag-feel.mjs` has the numbers.
+- `drag.free` is Shift held during a slide, or on the knob: `bimGizmoSnapVec` then answers null. Alt could not be used: at the press it lifts.
+- `bimDgLot` gives a real lot's corners (`t:'property'`). V378 read only a lot drawn as a line, so one found by its address was never caught.
+- OSNAP has two more kinds, `line` and `gap`. `bimOsnapPolyPrims` reads the lines of a lot, a sketch, a wall.
+- In Node the drawing has no size: a unit test of a drag sets `el.cv` first (`tests/unit/line-up.test.mjs`).
+- The clean screen's Pan and Select were lit only at the next redraw; `bimCsRun` now calls `bimCsSync`.
+- Numbers and checks: `docs/work-orders/v379/TASKS.md`.

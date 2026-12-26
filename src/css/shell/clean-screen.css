@@ -82,6 +82,7 @@ body.a3d-cs #acad3d .a3d-body{position:relative}
 /* the thin line: the level, snap, the unit, 2D or 3D, and what to do now; the rest opens with it */
 body.a3d-cs:not(.a3d-cs-app) #a3d-cunit,body.a3d-cs:not(.a3d-cs-app) #a3d-cmore{display:inline-flex}
 body.a3d-cs:not(.a3d-cs-app) #a3d-ckeys{display:inline-flex;gap:12px;color:#a4abb3;white-space:nowrap}
+@media (hover:none) and (pointer:coarse){body.a3d-cs:not(.a3d-cs-app) #a3d-ckeys{display:none}}   /* __acad3dV379: no keys to press, and Snap stays in reach */
 .a3d-ckeys kbd{padding:1px 5px;border:1px solid var(--cs-line);border-radius:4px;font:600 11px/1.3 Inter,"Segoe UI",system-ui,sans-serif;color:#d5dae0;border-color:#4a515a}
 #a3d-cunit{order:-1}
 body.a3d-cs:not(.a3d-cs-app):not(.a3d-cs-line) #a3d-statusbar>:is(#a3d-pagetabs,#a3d-stfile,#a3d-stinfo,#a3d-stcoords,#a3d-viewctl,#a3d-selt){display:none}

@@ -649,7 +649,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
         drag.moved=true;
         bimGizmoStartMoving(drag);
       }
-      if(drag.knob)drag.free=!!ev.shiftKey;   /* __acad3dV376 */
+      if(drag.knob||(drag.body&&drag.gk==='plane'))drag.free=!!ev.shiftKey;   /* __acad3dV376; __acad3dV379: a slide too */
       if(drag.rot)bimGizmoApplyRotate(xy);else bimGizmoApply(xy);
       return;
     }

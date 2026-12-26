@@ -21,10 +21,11 @@ import { closeDlg } from '../ui/touch-input.js';
      NEArest only wins when nothing else is in range, as in AutoCAD, or it would hide every
      other snap on the line under the cursor. */
   var A3D_OSNAP={end:true,mid:true,cen:true,qua:true,int:true,per:true,tan:false,nea:false,node:true,
+    line:true,gap:true,   /* __acad3dV379: a drag's own two */
     polar:false,polarInc:45,polarTolDeg:3,lastKind:'',polarAngle:null};
-  var BIM_OSNAP_KINDS=['end','mid','cen','node','qua','int','per','tan','nea'];
+  var BIM_OSNAP_KINDS=['end','mid','cen','node','qua','int','per','tan','nea','line','gap'];
   var BIM_OSNAP_NAMES={end:'Endpoint',mid:'Midpoint',cen:'Center',node:'Node',qua:'Quadrant',
-    int:'Intersection',per:'Perpendicular',tan:'Tangent',nea:'Nearest'};
+    int:'Intersection',per:'Perpendicular',tan:'Tangent',nea:'Nearest',line:'Side or middle in line (dragging)',gap:'Equal gaps (dragging)'};
   function bimOsnapAngIn(a,a1,sw){
     /* is angle a on the arc that starts at a1 and sweeps sw (either sign)? */
     var t=sw>=0?a-a1:a1-a,TWO=Math.PI*2;
@@ -270,5 +271,5 @@ import { closeDlg } from '../ui/touch-input.js';
   }
 export {
   A3D_OSNAP, BIM_OSNAP_NAMES, bimOsnapCandidates, bimOsnapDrawMarker, bimOsnapModelPrims, bimOsnapPick,
-  bimPolarTrack, bimTogglePolar, openOsnapDlg, setOsnapModes
+  bimOsnapPolyPrims, bimPolarTrack, bimTogglePolar, openOsnapDlg, setOsnapModes
 };

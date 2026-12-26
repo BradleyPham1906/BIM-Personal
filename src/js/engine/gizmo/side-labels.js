@@ -48,4 +48,4 @@ function bimSdLabels(ring,to,eye){
 }
 /* do two boxes [x,y,w,h] meet */
 function bimSdMeet(p,q){return p[0]<q[0]+q[2]&&q[0]<p[0]+p[2]&&p[1]<q[1]+q[3]&&q[1]<p[1]+p[3];}
-export { BIM_SD, bimSdLabels, bimSdMeet, bimSdSides };
+export { BIM_SD, bimSdLabels, bimSdMeet, bimSdOut, bimSdSides };

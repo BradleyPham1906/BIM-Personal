@@ -2,11 +2,14 @@ import { A3D } from '../core/state.js';
 import { objById } from '../core/app-util.js';
 import { camVecs, meshOf } from '../core/mesh-primitives.js';
 import { A3D_SNAP, bimObjOffset, bimSnapCandidates } from '../drawing/plan-mode-sketch.js';
+import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { bimMnLoops } from '../site-tools/mass-numbers-run.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimSdSides } from './side-labels.js';
 import { A3D_GIZ } from './transform-gizmo.js';
+import { BIM_LU } from './line-up.js';
+import { bimLuSetup, bimLuSnap } from './line-up-run.js';
 import { A3D_OSNAP } from '../drawing/object-snaps.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { drag } from '../sheets/presentation-panel.js';
@@ -30,16 +33,16 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV378: an outline's corners and the middles of its straight sides: {c:[[x,z]], m:[[x,z]]}. The outline is read a little inside
      the shape, so each corner is moved to the shape's own (at: its points at that height) and dropped where it has none. Pure. */
   var BIM_DG={faces:2000,near:0.06};
+  function bimDgOwn(p,at){
+    var best=null,d=BIM_DG.near*BIM_DG.near;
+    at.forEach(function(q){var e=(q[0]-p[0])*(q[0]-p[0])+(q[1]-p[1])*(q[1]-p[1]);if(e<=d){d=e;best=q;}});
+    return best;
+  }
   function bimDgRing(ring,at){
     var S=bimSdSides(ring),c=[],m=[];
-    function own(p){
-      var best=null,d=BIM_DG.near*BIM_DG.near;
-      at.forEach(function(q){var e=(q[0]-p[0])*(q[0]-p[0])+(q[1]-p[1])*(q[1]-p[1]);if(e<=d){d=e;best=q;}});
-      return best;
-    }
     function put(L,p){if(!L.some(function(q){return Math.abs(q[0]-p[0])+Math.abs(q[1]-p[1])<1e-6;}))L.push([p[0],p[1]]);}
     S.forEach(function(s,i){
-      var a=own(s.a),b=own(s.b);
+      var a=bimDgOwn(s.a,at),b=bimDgOwn(s.b,at);
       if(a&&!(s.arc&&S[(i+S.length-1)%S.length].arc))put(c,a);
       if(a&&b&&!s.arc&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])>0.01)put(m,[(a[0]+b[0])/2,(a[1]+b[1])/2]);
     });
@@ -98,6 +101,18 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     return out;
   }
+  /* __acad3dV379: a lot found by its address or typed in as bearings (V378 read only one drawn as a line): its corners and the middles of its
+     sides, and its setback line's */
+  function bimDgLot(o){
+    var g=bimPropertyGeometry(o),y=(o.y||0)+bimObjOffset(o)[1],out=[];
+    [g.ring,g.setback&&g.setback.ring].forEach(function(R){
+      (R||[]).forEach(function(p,i){
+        var q=R[(i+1)%R.length];
+        out.push([p[0],y,p[1],'end','Corner'],[(p[0]+q[0])/2,y,(p[1]+q[1])/2,'mid','Midpoint']);
+      });
+    });
+    return out;
+  }
   /* two buildings in line meet at several points by the one move: the one said and marked is a corner before a middle, then the nearest to
      the eye, which the buildings do not hide, then the nearest to the pointer (xy on the screen; to gives [x, y, depth]). Pure. */
   function bimDgSay(best,all,xy,to){
@@ -110,9 +125,11 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return pick||best;
   }
   function bimGizmoSnapSetup(ids){
-    var src=bimGizmoOwnPoints(ids);
-    if(!src.length)return null;
-    var elevs=[],i,j,tg=[],mid=[0,0];
+    var src=bimGizmoOwnPoints(ids),lu=null;
+    var O=A3D.objs.filter(function(o){return ids.indexOf(o.id)<0&&bimLayerShown(o)&&bimObjectVisibleOnLevel(o);});
+    try{lu=bimLuSetup(ids,O);}catch(e){console.warn('[BIM] Nothing could be read to line up with',e);}   /* __acad3dV379 */
+    if(!src.length)return lu?{src:src,tgt:[],lu:lu}:null;
+    var elevs=[],i,j,tg=[],mid=[0,0],map={};
     for(i=0;i<src.length;i++){
       mid[0]+=src[i][0]/src.length;mid[1]+=src[i][2]/src.length;
       for(j=0;j<elevs.length;j++)if(Math.abs(elevs[j]-src[i][1])<0.05)break;
@@ -120,26 +137,30 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     function far(x,z){return (x-mid[0])*(x-mid[0])+(z-mid[1])*(z-mid[1]);}
     /* grid lines, drawn ends and construction lines: the nearest, at most half, so a map's streets leave room for the buildings */
-    for(i=0;i<elevs.length;i++)bimSnapCandidates(elevs[i],ids).forEach(function(c){tg.push([c[0],elevs[i],c[1],c[2]]);});
+    O.forEach(function(o){var q;if(o.t==='sketch'&&o.context&&o.pts){q=bimObjOffset(o);o.pts.forEach(function(p){map[(p[0]+q[0])+','+(p[1]+q[2])]=true;});}});
+    for(i=0;i<elevs.length;i++)bimSnapCandidates(elevs[i],ids).forEach(function(c){tg.push([c[0],elevs[i],c[1],c[2],'',!!map[c[0]+','+c[1]]]);});
     if(tg.length>A3D_GIZ.snapTgt/2)tg=tg.sort(function(a,b){return far(a[0],a[2])-far(b[0],b[2]);}).slice(0,A3D_GIZ.snapTgt/2);
     /* __acad3dV378: the buildings and the middles of what is drawn, read from the nearest out until there are enough: a site can have
        thousands around it, and a drag must start at once */
-    A3D.objs.filter(function(o){return ids.indexOf(o.id)<0&&bimLayerShown(o)&&bimObjectVisibleOnLevel(o);}).map(function(o){
-      var s=bimDgSolid(o),q=bimObjOffset(o),m=s?meshOf(o):null,p=m?m.v&&m.v[0]&&[m.v[0][0],m.v[0][2]]:((o.t==='sketch'?o.pts:o.bim&&o.bim.centerline)||[])[0];
+    O.map(function(o){
+      var s=bimDgSolid(o),q=bimObjOffset(o),m=s?meshOf(o):null,p=m?m.v&&m.v[0]&&[m.v[0][0],m.v[0][2]]:((o.t==='sketch'?o.pts:o.bim&&o.bim.centerline)||[])[0]||(bimIsProperty(o)?o.start:null);
       return p?{o:o,s:s,d:far(p[0]+q[0],p[1]+q[2])}:null;
     }).filter(Boolean).sort(function(a,b){return a.d-b.d;}).some(function(k){
       var L=[];
       try{
         if(k.s)L=bimDgPoints(k.o);
+        else if(bimIsProperty(k.o))L=bimDgLot(k.o);
         else elevs.forEach(function(y){L=L.concat(bimDgLineMids(k.o,y));});
       }catch(e){console.warn('[BIM] The corners of '+k.o.name+' could not be read for a snap',e);}
-      L.forEach(function(p){if(tg.length<A3D_GIZ.snapTgt)tg.push(p);});
+      L.forEach(function(p){p[5]=!!k.o.context;if(tg.length<A3D_GIZ.snapTgt)tg.push(p);});
       return tg.length>=A3D_GIZ.snapTgt;
     });
     tg=tg.filter(function(p){return A3D_OSNAP[p[3]||'end']!==false;});   /* OSNAP says which are looked for */
-    return tg.length?{src:src,tgt:tg}:null;
+    return tg.length||lu?{src:src,tgt:tg,lu:lu}:null;
   }
-  /* The offset the handle would take if it landed a source point on a target point, tested against
+  /* __acad3dV379: a point of the map's (the sixth is true) pulls half as far: a street of row houses has one every few metres, and a building
+     dragged about a lot there was caught on one more than half the time.
+     The offset the handle would take if it landed a source point on a target point, tested against
      the offset the cursor is asking for. An arrow may only move along its axis, so the candidate
      offset is the component of (target - source) along it and the rest is residual; a square may
      move anywhere in its plane, so the residual is only what leaves the plane. A candidate counts
@@ -148,7 +169,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      already is, so a snap pulls rather than teleports. */
   function bimGizmoSnapVec(v,dirs){
     var sn=drag.snaps;
-    if(!A3D_SNAP.point||!sn)return null;
+    if(!A3D_SNAP.point||!sn||drag.free)return null;   /* __acad3dV379: free, Shift held */
     var V=camVecs(A3D.cam),W=cvW(),H=cvH(),i,j,k;
     var best=null,bestD=1e9,px=A3D_SNAP.pxThreshold,all=[];
     var T=sn.tgt.map(function(t){return toScreen(t,V,W,H);});   /* __acad3dV378: each once, not once for each source */
@@ -170,13 +191,14 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         if(!isFinite(res)||res>px)continue;                 // the handle cannot reach this target
         var pull=Math.sqrt((sl[0]-sn2[0])*(sl[0]-sn2[0])+(sl[1]-sn2[1])*(sl[1]-sn2[1]));
         all.push({v:cand,at:land,tgt:t,kind:t[3]||'end',say:t[4]||''});
-        if(pull>px)continue;                                // the cursor is not near it yet
+        if(pull>(t[5]?px*BIM_LU.weak:px))continue;          // the cursor is not near it yet
         if(pull+res<bestD){bestD=pull+res;best=all[all.length-1];}
       }
     }
-    return best&&bimDgSay(best,all,drag.P0?toScreen([drag.P0[0]+v[0],drag.P0[1]+v[1],drag.P0[2]+v[2]],V,W,H):null,function(p){return toScreen(p,V,W,H);});
+    if(!best)return bimLuSnap(v,dirs);   /* __acad3dV379: no corner near: a side, a middle or an equal gap */
+    return bimDgSay(best,all,drag.P0?toScreen([drag.P0[0]+v[0],drag.P0[1]+v[1],drag.P0[2]+v[2]],V,W,H):null,function(p){return toScreen(p,V,W,H);});
   }
   /* what the read-out and the mark show */
-  function bimDgCaught(d,sn){d.snapAt=sn?sn.at:null;d.snapKind=sn?sn.kind:null;d.snapSay=sn?sn.say:'';}
+  function bimDgCaught(d,sn){d.lines=sn&&sn.lines||null;d.snapAt=sn&&sn.at||null;d.snapKind=sn&&sn.kind||null;d.snapSay=d.lines?d.lines.say:sn&&sn.say||'';}
 window.__acad3dV378='cornersnap,midpointsnap';
-export { bimDgCaught, bimGizmoSnapSetup, bimGizmoSnapVec };
+export { BIM_DG, bimDgCaught, bimDgOwn, bimDgSolid, bimGizmoSnapSetup, bimGizmoSnapVec };

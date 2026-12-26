@@ -20,6 +20,7 @@
   "A3D_RV",
   "A3D_SIM",
   "A3D_SLT",
+  "A3D_SNAP",
   "A3D_TCA",
   "A3D_UNITS",
   "A3D_WTR",
@@ -304,6 +305,7 @@
   "bimGeoidAt",
   "bimGizmoParseValue",
   "bimGizmoSnapSetup",
+  "bimGizmoSnapVec",
   "bimGizmoValueKind",
   "bimGlOverlay",
   "bimGlProjMatrix",
@@ -894,6 +896,7 @@
   "partCraftAppUrl",
   "setA3D_REV",
   "setBIM_PAT_SVG_SEQ",
+  "setDrag",
   "sketchCCW",
   "takeoffCraftAppKey",
   "takeoffCraftAppQty",
@@ -901,5 +904,6 @@
   "takeoffCraftAppSend",
   "takeoffCraftAppSig",
   "takeoffCraftAppSyncIn",
-  "takeoffCraftAppUrl"
+  "takeoffCraftAppUrl",
+  "toScreen"
 ]

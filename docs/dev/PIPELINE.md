@@ -173,6 +173,9 @@ right click or a held finger opens what can be done.
 2026-12-26: V377 complete, the clean screen (`docs/work-orders/v377/`). One bar on top, at most nine tools for the step in use, Properties on selection, one thin line below. The
 ribbon opens from All tools, and Pin brings back the screen of before. Nothing was removed: a unit test holds the 1,490 commands of the build before.
 
+2026-12-26: V379 complete, lining up sides and equal gaps (`docs/work-orders/v379/`). A building slid near others is pulled into line with their sides or middles, onto a lot's own and
+setback lines, and to an equal gap in a row, with the lengths shown. Shift held lets go.
+
 2026-12-26: V378 complete, corner and midpoint snapping (`docs/work-orders/v378/`). A dragged building lands its corners and side midpoints on another's, at the base and the roof,
 and on a lot's lines.
 

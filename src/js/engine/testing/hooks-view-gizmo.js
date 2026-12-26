@@ -114,6 +114,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!drag||!(drag.giz||drag.rot))return null;
     return {kind:drag.rot?'rotate':drag.gk,axis:drag.axis||null,fine:!!drag.fine,
             typing:bimGizmoTyping(),snapAt:drag.snapAt?drag.snapAt.slice():null,
+            lines:drag.lines?JSON.parse(JSON.stringify(drag.lines)):null,   /* __acad3dV379 */
             dist:drag.gizDist,angle:drag.rot?drag.rotAngle:(drag.tiltAngle||0),
             factor:drag.factor||null,copies:drag.copies?drag.copies.ids.slice():null,
             readout:bimGizmoReadout(drag)};   /* __acad3dV123: what the read-out says, unit and all */

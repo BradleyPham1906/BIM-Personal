@@ -17,6 +17,7 @@ import {
   bimGizmoKind, bimRayPlane
 } from './transform-gizmo.js';
 import { bimDgCaught, bimGizmoSnapSetup, bimGizmoSnapVec } from './drag-snaps.js';
+import { bimLuDraw } from './line-up-run.js';
 import { bimPushCancel, bimPushEnd, bimPushTo } from '../editing/push-pull.js';
 import { bimDuplicateObject } from '../editing/selection-tools.js';
 import {
@@ -135,7 +136,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(dr.rot)return 'ROTATE Z  '+deg(-dr.rotAngle);
     var typed=bimGizmoTyping();                                  /* __acad3dV112 */
     if(typed!==null)return bimGizmoTypeLabel(dr)+'  '+(/^len/.test(bimGizmoValueKind(dr))&&bimUnFeet()?bimUnTyped(typed+'_'):typed+'_'+bimGizmoUnitSuffix(bimGizmoValueKind(dr)));   /* __acad3dV123 */
-    if(dr.snapAt)return bimGizmoPlainReadout(dr)+'   '+(dr.snapSay||BIM_OSNAP_NAMES[dr.snapKind]||'Snap');      /* __acad3dV112; __acad3dV376: what was caught */
+    if(dr.snapAt||dr.lines)return bimGizmoPlainReadout(dr)+'   '+(dr.snapSay||BIM_OSNAP_NAMES[dr.snapKind]||'Snap');      /* __acad3dV112; __acad3dV376: what was caught */
     return bimGizmoPlainReadout(dr);
   }
   /* __acad3dV123: the words of the value being typed, from the one function that names what a handle
@@ -281,7 +282,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
        __acad3dV111: with nothing being dragged the same box names the handle under the cursor,
        which is how a handle nobody has met before gets introduced. */
     var txt=(drag&&(drag.giz||drag.rot))?bimGizmoReadout(drag):(hov?A3D.gizHoverName:null);
-    if(txt)bimGizDrawHud(ctx,g,txt,!drag,few?(drag?[drag.x,drag.y]:g.knob&&[g.knob.x,g.knob.y]):null);
+    var at=few?(drag?[drag.x,drag.y]:g.knob&&[g.knob.x,g.knob.y]):null;
+    if(drag&&drag.lines)bimLuDraw(ctx,V,W,H,txt?bimGizHudBox(ctx,g,txt,at):null);   /* __acad3dV379: the lines and the equal gaps it is held by */
+    if(txt)bimGizDrawHud(ctx,g,txt,!drag,at);
     ctx.restore();
   }
   /* One ring, one half. The far half is faded and thinner: it is behind the object, and drawing it
@@ -344,14 +347,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
   /* The read-out box, placed clear of the rings rather than beside the origin: at the origin it
      sat squarely on the witness lines during a rotation, covering the reading it accompanies. */
-  function bimGizDrawHud(ctx,g,txt,quiet,at){   /* __acad3dV376: at, beside the pointer or the knob */
+  /* where it is written: [x, y, width, height]. __acad3dV376: at, beside the pointer or the knob */
+  function bimGizHudBox(ctx,g,txt,at){
     ctx.save();
     ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';
     var tw=ctx.measureText(txt).width;
-    ctx.textAlign='left';ctx.textBaseline='middle';
-    ctx.fillStyle=quiet?'rgba(13,17,23,0.78)':'rgba(13,17,23,0.88)';
-    ctx.strokeStyle=quiet?'rgba(120,132,148,0.9)':'#4ea1ff';
-    ctx.lineWidth=1;
+    ctx.restore();
     var minY=Infinity,maxX=-Infinity,i,j;
     for(i=0;i<g.rings.length;i++)for(j=0;j<g.rings[i].pts.length;j++){
       if(g.rings[i].pts[j][1]<minY)minY=g.rings[i].pts[j][1];
@@ -360,12 +361,22 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var bx=isFinite(maxX)?(maxX-tw-16):(g.ox+14),by=isFinite(minY)?(minY-28):(g.oy-30);
     if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-bimCsInset()-tw-20));   /* __acad3dV378: clear of Properties */
       by=Math.max(4,Math.min(at[1]-34,cvH()-24));}
+    return [bx,by,tw+16,20];
+  }
+  function bimGizDrawHud(ctx,g,txt,quiet,at){
+    var r=bimGizHudBox(ctx,g,txt,at);
+    ctx.save();
+    ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';
+    ctx.textAlign='left';ctx.textBaseline='middle';
+    ctx.fillStyle=quiet?'rgba(13,17,23,0.78)':'rgba(13,17,23,0.88)';
+    ctx.strokeStyle=quiet?'rgba(120,132,148,0.9)':'#4ea1ff';
+    ctx.lineWidth=1;
     ctx.beginPath();
-    if(ctx.roundRect)ctx.roundRect(bx,by,tw+16,20,4);
-    else ctx.rect(bx,by,tw+16,20);
+    if(ctx.roundRect)ctx.roundRect(r[0],r[1],r[2],r[3],4);
+    else ctx.rect(r[0],r[1],r[2],r[3]);
     ctx.fill();ctx.stroke();
     ctx.fillStyle=quiet?'#c8d2dd':'#e6edf3';
-    ctx.fillText(txt,bx+8,by+10);
+    ctx.fillText(txt,r[0]+8,r[1]+10);
     ctx.restore();
   }
   /* Distance in the project's own unit, at a precision that is readable rather than exact --
@@ -771,7 +782,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     /* two or three lengths: along the square's own two axes, or the gizmo's X, Y and Z */
     var dirs=(kind==='len3'&&rec.fr)?[rec.fr.x,rec.fr.z,rec.fr.y]:[rec.a,rec.b],v=[0,0,0],i,k;
     for(i=0;i<dirs.length&&i<nums.length;i++)for(k=0;k<3;k++)v[k]+=dirs[i][k]*nums[i];
-    rec.da=nums[0];rec.db=nums[1];rec.snapAt=null;rec.gizVec=v;
+    rec.da=nums[0];rec.db=nums[1];bimDgCaught(rec,null);rec.gizVec=v;
     bimGizmoSetPos(v);
     paint();saveSoon();
     return {gk:rec.gk,ids:rec.ids,vec:v};
@@ -993,7 +1004,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!drag||drag.gk!=='axis')return;
     drag.gizDist=dist;
     drag.gizVec=[drag.dir[0]*dist,drag.dir[1]*dist,drag.dir[2]*dist];
-    drag.snapAt=null;
+    bimDgCaught(drag,null);
     bimGizmoSetPos(drag.gizVec);
     paint();saveSoon();
   }
