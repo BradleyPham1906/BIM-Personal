@@ -1,0 +1,27 @@
+/* ---- V387: the small window a new project starts with (js/engine/ui/start-window-run.js) ---- */
+#a3d-startw{position:fixed;z-index:9660;top:clamp(64px,18vh,190px);left:50%;transform:translateX(-50%);width:min(400px,calc(100vw - 16px));max-height:calc(100vh - 80px);overflow:auto;box-sizing:border-box;padding:18px 20px;border:1px solid #3a4048;border-radius:10px;background:#23272c;color:#d5d7da;box-shadow:0 16px 44px rgba(0,0,0,.5);font:13px/1.4 "Segoe UI",Inter,system-ui,sans-serif}
+#a3d-startw b{display:block;color:#fff;font-size:16px}
+#a3d-startw .a3d-swf{color:#9aa0a6}
+#a3d-startw label{display:flex;align-items:center;gap:12px;margin-top:12px}
+#a3d-startw input,#a3d-startw select{flex:1 1 auto;min-width:0;width:0;height:32px;margin-left:auto;box-sizing:border-box;padding:0 8px;border:1px solid #4a515a;border-radius:4px;background:#181b1f;color:#fff;font:inherit}
+#a3d-startw label input,#a3d-startw label select{flex:0 0 calc(100% - 72px)}
+#a3d-startw :focus-visible{outline:2px solid #4ea1ff;outline-offset:1px}
+#a3d-startw :disabled{opacity:.6}
+#a3d-startw p{margin:12px 0 0;color:#ffb86b}
+#a3d-startw p:empty{display:none}
+#a3d-startw .a3d-pacb{margin-top:16px}
+#a3d-startw .a3d-pacb .a3d-btn{min-height:32px}
+#a3d-startw [data-sw="skip"]{margin-left:auto}
+#a3d-startw small{display:block;margin-top:12px;color:#9aa0a6;font-size:11px}
+body.light-theme #a3d-startw{background:#fff;border-color:#c9ced4;color:#3c4146}
+body.light-theme #a3d-startw b{color:#17191c}
+body.light-theme #a3d-startw input,body.light-theme #a3d-startw select{background:#fff;color:#17191c;border-color:#b4bac1}
+body.light-theme #a3d-startw p{color:#a34a00}
+body.light-theme #a3d-startw small,body.light-theme #a3d-startw .a3d-swf{color:#5a6067}
+@media (max-width:759px){
+  #a3d-startw{top:calc(60px + env(safe-area-inset-top,0px));max-height:calc(100vh - 76px);padding:16px}
+  body.a3d-tier-phone:has(#a3d-startw) #a3d-toast{top:auto!important;bottom:calc(150px + env(safe-area-inset-bottom,0px))}   /* its messages stand below it */
+  #a3d-startw input,#a3d-startw select{height:40px;font-size:16px}
+  #a3d-startw .a3d-pacb .a3d-btn{min-height:40px}
+}
+@media (max-height:520px){#a3d-startw{top:8px;max-height:calc(100vh - 16px)}}

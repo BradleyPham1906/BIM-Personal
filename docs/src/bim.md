@@ -68,7 +68,7 @@ such as **Structural Analysis**, opens it. Building runs in the web version of t
 ### Start from a template
 
 Three templates draw a first design: **Homes**, **Mixed use** and **Industrial**. Pick one on **Home**, under **Start from a template**: it makes
-a new project and asks for the address. Or, in any project with nothing drawn, press **Mass** in the path; they are under **Draw a mass**.
+a new project and asks for its address, name and unit. Or, in any project with nothing drawn, press **Mass** in the path; they are under **Draw a mass**.
 
 - **Homes:** storeys of homes, as many as the lot's limits leave.
 - **Mixed use:** one storey of shops at the street, homes above it.

@@ -6,7 +6,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 export const w = (n) => new Promise((r) => setTimeout(r, n));
 export const SHOTS = process.env.SHOTS || '';
 export { devices };
-export async function open(ctx = {}, net = false) {
+/* ctx.start: stay on the window a first visit opens with (V387); otherwise it is skipped, as a person can */
+export async function open({ start = false, ...ctx } = {}, net = false) {
   const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(root)) { r.writeHead(404); return r.end(); } fs.readFile(p, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(net && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1' } } : {}) });
@@ -15,6 +16,7 @@ export async function open(ctx = {}, net = false) {
   await page.goto('http://127.0.0.1:' + srv.address().port + '/canvas_v10.html');
   await page.waitForFunction(() => window.__a3dMass && window.__a3dPresent && window.__a3dPath, null, { timeout: 60000 });
   await page.evaluate(() => window.__a3dEnter && window.__a3dEnter()); await w(1200);
+  if (!start) { const skip = page.locator('#a3d-startw [data-sw="skip"]'); if (await skip.count()) await skip.click(); }
   return { page, errs, shot: (n) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, n + '.png') }) : null), close: async () => { await b.close(); srv.close(); } };
 }
 export const facts = (page) => page.evaluate(() => window.__a3dPath.facts());

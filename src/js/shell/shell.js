@@ -564,7 +564,7 @@
     if(t){
       var k=t.getAttribute('data-dt');
       if(k==='start') showStart();
-      else if(k==='new') docAct('create');
+      else if(k==='new') docAct('start');   /* __acad3dV387 */
       else if(docAct('activate',t.getAttribute('data-doc'))) hideStart();
       return;
     }
@@ -578,7 +578,7 @@
     var st=e.target.closest&&e.target.closest('#acad-start [data-st]');
     if(!st) return;
     var a=st.getAttribute('data-st'), id=st.getAttribute('data-doc');
-    if(a==='new') docAct('create');
+    if(a==='new') docAct('start');
     else if(a==='open'){
       if(!window.__a3dRunCmd||!window.__a3dRunCmd('openJson')){
         console.warn('[BIM] The project file picker could not be opened');

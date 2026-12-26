@@ -27,10 +27,21 @@ The app opens on a clean screen: the drawing, with what the step in hand needs a
 
 No tool or key was taken away: **Find a tool** and typed commands work the same on both screens.
 
+## Start a project
+
+**New project** on Home, the **+** beside the tabs, `NEW`, and each ready template open one small window. It also opens on your first visit.
+
+- **Address:** a street and town, or a town alone. **Find the lot** shows the lots there; **Draw the lot** opens the map to press its corners on.
+- **Name:** left as it is, the project takes the street or the town as its name.
+- **Units:** metres, centimetres, millimetres, feet, or feet and inches.
+
+**Skip**, Esc or a press beside the window closes it. The project is there, with the name and unit you gave, and the address waits in the
+**Site** step.
+
 ## The window with every tool in view
 
 - **Tabs along the top.** Start, then one tab per open project. **+** starts a new project, and
-  each project keeps its own undo history.
+  each project keeps its own undo history. See [Start a project](#start-a-project).
 - **The path,** at the right of the project tabs: Site, Mass, Building, Analyze, Present. Each step is done, next, out of date
   or not started. Press one for what it needs and the button that does it; nothing runs until you press that. Beside it are the
   design's numbers: floor area, FAR, homes, height, coverage and storeys, in orange over a zoning limit. On a phone it is one

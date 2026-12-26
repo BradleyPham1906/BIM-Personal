@@ -7,6 +7,7 @@ import { A3D_FR, frPanelOpen } from '../field/fr-panel.js';
 import { bimRibWorkspace } from './ribbon.js';
 import { bimViewCur, bimViewGo } from './view-tabs.js';
 import { bimPbAct } from './path-bar.js';
+import { bimStwUp } from './start-window-run.js';
 import { BIM_ROLES, BIM_ROLE_WIDE, bimRoKind, bimRoRead, bimRoStart } from './roles.js';
 import { bimCsClean } from './clean-screen.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
@@ -105,6 +106,7 @@ function bimRoTick(){
   var e=document.getElementById('a3d-role');
   if(document.hidden||A3D_SPILL.loading||!A3D_DOCS.active)return;   /* the project is still being read, or Home is all there is */
   if(bimRoGet()){bimRoOff();return;}
+  if(!e&&bimStwUp())return;   /* __acad3dV387: one question at a time */
   if(A3D.objs.length||bimBldValid(A3D.bimModel)){bimRoPut('no');bimRoOff();return;}
   if(!e){if(!bimRoAsk())return;e=document.getElementById('a3d-role');}
   bimRoFit(e);
