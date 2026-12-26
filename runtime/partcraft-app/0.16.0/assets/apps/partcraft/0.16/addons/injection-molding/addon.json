@@ -1,0 +1,34 @@
+{
+  "id": "injection-molding",
+  "name": "Injection Molding Simulation",
+  "version": "0.1.10",
+  "apps": [
+    "partcraft"
+  ],
+  "api": "1.3",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": [
+    "panel",
+    "commands",
+    "jobs.run"
+  ],
+  "description": "Predict how a plastic part fills, packs, cools and warps in its mold: flow front, pressure, weld lines, air traps, sink marks, cycle time and cost, with a guided setup and a help panel that explains each result. Free with a SuperCad license. Results are predictions; a qualified molder or tool maker reviews them before steel is cut.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "help": "./help/help.js",
+  "default": "off",
+  "requires": {
+    "editions": [],
+    "capabilities": [],
+    "license": "supercad"
+  },
+  "honesty": "Results are predictions from simplified models, checked against closed-form answers (plate flow, slab cooling, beam warp, crystallization and cure kinetics, fiber orientation limits) and not compared with any other program or with any measured molded part. Material values are typical handbook values, editable, never a supplier's certified data. A qualified molder or tool maker reviews the part and the mold before steel is cut.",
+  "imports": {
+    "node": [
+      "fs",
+      "path",
+      "url"
+    ]
+  }
+}

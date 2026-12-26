@@ -1,0 +1,7 @@
+Great Vibes (Regular).
+Source: https://github.com/google/fonts/tree/main/ofl/greatvibes (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same source).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  8d509802186f1b51572531ecf313e8098f9a5bfdfaca93f0c9b34467f9982d15  GreatVibes-Regular.ttf

@@ -1,0 +1,7 @@
+Righteous (Regular).
+Source: https://github.com/google/fonts/tree/main/ofl/righteous (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same source).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  2ffb3fe5c27d7e6571210b800448c4e234e651b46c6b4426c1bb567e5341348a  Righteous-Regular.ttf

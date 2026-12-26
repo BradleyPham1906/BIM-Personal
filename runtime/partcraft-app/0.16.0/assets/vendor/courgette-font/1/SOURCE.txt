@@ -1,0 +1,7 @@
+Courgette (Regular).
+Source: https://github.com/google/fonts/tree/main/ofl/courgette (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same folder).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  099739d22e66ee2b80656bba63847f9ed419ad7e3969ba2c1d3c437c0d08f3e3  Courgette-Regular.ttf
