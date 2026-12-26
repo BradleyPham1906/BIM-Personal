@@ -1,0 +1,4 @@
+TypeScript 5.9.3 (npm "typescript", Microsoft) — License: Apache-2.0 (LICENSE.txt, ThirdPartyNoticeText.txt).
+typescript.mjs: lib/typescript.js from the npm tarball, unchanged but for one added last line (export default ts;) so a module
+worker can import it. lib.script.d.ts: the lib.es*.d.ts declaration files of the same tarball (no DOM), joined, their
+"reference" lines removed. Used by PartCraft to type-check TypeScript scripts; loaded only when one is checked.

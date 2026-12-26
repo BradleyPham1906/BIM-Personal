@@ -1,0 +1,8 @@
+Kalam (Regular, Bold).
+Source: https://github.com/google/fonts/tree/main/ofl/kalam (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same source).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  2f6576601db015d4f6c08678120277fc8510b98c06e932ce7a6a9cbff4cbdded  Kalam-Bold.ttf
+  57cecb63d4608019371954274ae1d8c397764debd5b19d4a33c1efa4dc923c0b  Kalam-Regular.ttf

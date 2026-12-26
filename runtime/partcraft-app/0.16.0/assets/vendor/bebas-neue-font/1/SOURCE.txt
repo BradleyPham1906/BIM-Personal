@@ -1,0 +1,7 @@
+Bebas Neue (Regular).
+Source: https://github.com/google/fonts/tree/main/ofl/bebasneue (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same source).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73  BebasNeue-Regular.ttf
