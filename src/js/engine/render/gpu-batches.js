@@ -8,6 +8,7 @@ import { BIM_SK_ROOF_NY, bimSkCol, bimSkRoofCol, bimSkRoofy } from './surface-ki
 import { A3D_GPU } from './webgpu.js';
 import { bimLensCol } from '../map/colour-lens.js';
 import { bimCtxSettings } from '../map/site-context.js';
+import { bimPsLit } from '../editing/pick-several.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimXvPos } from '../views/explode-view.js';
 
@@ -113,7 +114,7 @@ import { bimXvPos } from '../views/explode-view.js';
   function bimSceneExtra(list){A3D_SCENE_EXTRA=list||[];return A3D_SCENE_EXTRA.length;}
   function bimSceneExtras(){return A3D_SCENE_EXTRA;}
   function bimSceneSync(){
-    var B=bimScene(),i,o,m,id,c,seenN=0,mark=B.mark,totalFaces=0,hasTrans=false,sel=A3D.sel,sel2=A3D.sel2,noEdge=!bimCtxSettings().edges,v=[0,0,0,0,0,0,0,0],t0=performance.now(),rgbOf={},typeCol={};   /* __acad3dV156 */
+    var B=bimScene(),i,o,m,id,c,seenN=0,mark=B.mark,totalFaces=0,hasTrans=false,lit=bimPsLit(A3D),noEdge=!bimCtxSettings().edges,v=[0,0,0,0,0,0,0,0],t0=performance.now(),rgbOf={},typeCol={};   /* __acad3dV156 */
     B.st={draws:0,chunks:0,rebuilt:0,rebuiltVerts:0,uploads:0,uploadBytes:0,objects:0,culled:0,recorded:0};
     A3D.lastGlAlpha={};
     B.frame=(B.frame||0)+1;
@@ -144,7 +145,7 @@ import { bimXvPos } from '../views/explode-view.js';
         col=rgbOf[hx]||(rgbOf[hx]=bimHexToRgb(hx));
       }
       v[0]=op[0];v[1]=op[1];v[2]=op[2];v[3]=shown?la:-1;
-      v[4]=col?col[0]:0;v[5]=col?col[1]:0;v[6]=col?col[2]:0;v[7]=sel===id?1:(sel2===id?2:((noEdge&&o.context)?3:0));   /* __acad3dV202b: 3, a context object drawn without its edges */
+      v[4]=col?col[0]:0;v[5]=col?col[1]:0;v[6]=col?col[2]:0;v[7]=lit[id]||((noEdge&&o.context)?3:0);   /* __acad3dV380: all that is chosen; __acad3dV202b: 3, a context object drawn without its edges */
       bimGbPut(B,s,v);
       if(B.roof.hasOwnProperty(id)){   /* __acad3dV197: the roof row is the object's, in the roof colour when the palette chose its colour */
         var rc=kx?bimSkRoofCol():null,rgb=rc?(rgbOf[rc]||(rgbOf[rc]=bimHexToRgb(rc))):null;

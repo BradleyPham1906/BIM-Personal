@@ -30,6 +30,7 @@ import { bimTilClean } from '../map/tiles3d-layer.js';
 import { bimPtSay } from '../gizmo/pointer-answers.js';
 import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceHint, bimFaceObjKind } from '../editing/faces-push-pull.js';
+import { bimPsSay } from '../editing/pick-several.js';
 import {
   A3D_OSNAP, bimOsnapCandidates, bimOsnapModelPrims, bimOsnapPick, bimPolarTrack
 } from './object-snaps.js';
@@ -92,7 +93,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     if(A3D.gizHover&&A3D.gizHoverHint&&!drag&&A3D.gizmo)return A3D.gizHoverHint;
     var litSay=bimPtSay();if(litSay)return litSay;   /* __acad3dV376: what a press here would take */
     n=(A3D.selSet&&A3D.selSet.length)||0;
-    if(n>1)return n+' objects selected';
+    if(n>1)return bimPsSay(n);   /* __acad3dV380 */
     if(A3D.sel){
       o=objById(A3D.sel);
       /* bimObjTypeLabel is the Revit-shaped "Family : Type" string the Properties palette

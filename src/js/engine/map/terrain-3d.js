@@ -58,6 +58,8 @@ import { drawNotes } from '../annotation/annotation-overlay.js';
 import { drawZoomWindow } from '../ui/zoom-window-save-image.js';
 import { bimDrawGizmo } from '../gizmo/gizmo-handles.js';
 import { bimDrawFaceMode, bimFaceCurrent } from '../editing/faces-push-pull.js';
+import { bimPsInk, bimPsLit } from '../editing/pick-several.js';
+import { bimSeDraw } from '../editing/space-evenly-run.js';
 import { bimDrawGrips } from '../drawing/add-vertex.js';
 import { drawMarqueeRect } from '../editing/selection-tools.js';
 import { drawWipeouts } from '../drawing/hatch-more.js';
@@ -275,7 +277,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     gl.uniformMatrix4fv(G.loc.proj,false,bimGlProjMatrix(W,H,A3D.flat,A3D.cam.dist));
     gl.uniform3f(G.loc.light,LIGHT[0],LIGHT[1],LIGHT[2]);
     gl.uniform3f(G.loc.eye,V.eye[0],V.eye[1],V.eye[2]);   /* __acad3dV154 */
-    var live={},totalFaces=0,i,trans=[];   /* __acad3dV121 */
+    var live={},totalFaces=0,i,trans=[],lit=bimPsLit(A3D);   /* __acad3dV121 */
     A3D.lastGlAlpha={};
     for(i=0;i<A3D.objs.length;i++){
       var o=A3D.objs[i],m=meshOf(o);
@@ -295,11 +297,11 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       var la=bimLayerAlpha(o);
       A3D.lastGlAlpha[o.id]=la;
       if(la<1){trans.push([o,rec,la]);continue;}
-      bimGlDrawFaces(G,o,rec,1);draws++;
+      bimGlDrawFaces(G,o,rec,1,lit);draws++;
     }
     if(trans.length){
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-      for(i=0;i<trans.length;i++){bimGlDrawFaces(G,trans[i][0],trans[i][1],trans[i][2]);draws++;}
+      for(i=0;i<trans.length;i++){bimGlDrawFaces(G,trans[i][0],trans[i][1],trans[i][2],lit);draws++;}
       gl.depthMask(true);gl.disable(gl.BLEND);
     }
     // Edge outlines preserve the existing look, but only while the model is small enough that
@@ -310,15 +312,15 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       for(i=0;i<A3D.objs.length;i++){
         var o2=A3D.objs[i],rec2=G.bufs[o2.id];
         if(!rec2||!rec2.edge||!live[o2.id])continue;
-        if(noEdge2&&o2.context&&A3D.sel!==o2.id&&A3D.sel2!==o2.id)continue;
+        if(noEdge2&&o2.context&&!lit[o2.id])continue;
         var p2=bimXvPos(o2);gl.uniform3f(G.loc.offset,p2[0],p2[1],p2[2]);   /* __acad3dV275 */
         gl.uniform1f(G.loc.flatCol,1);
         gl.uniform1f(G.loc.pull,BIM_EDGE_PULL);   /* __acad3dV154 */
         var la2=bimLayerAlpha(o2);   /* __acad3dV121: the edges fade with their faces */
         gl.uniform1f(G.loc.alpha,la2);
         if(la2<1){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);}else gl.disable(gl.BLEND);
-        if(A3D.sel===o2.id)gl.uniform3f(G.loc.color,0.306,0.631,1.0);
-        else if(A3D.sel2===o2.id)gl.uniform3f(G.loc.color,1.0,0.706,0.329);
+        if(lit[o2.id]===2)gl.uniform3f(G.loc.color,1.0,0.706,0.329);
+        else if(lit[o2.id])gl.uniform3f(G.loc.color,0.306,0.631,1.0);
         else gl.uniform3f(G.loc.color,0.09,0.10,0.11);
         gl.bindBuffer(gl.ARRAY_BUFFER,rec2.edge);
         gl.enableVertexAttribArray(G.loc.pos);
@@ -485,11 +487,11 @@ import { bimFlwTick } from '../commands/flows-panel.js';
        they were left technical, and a sheet printed in one appearance showed in the other.
        Hatch PATTERN rendering is deliberately NOT consumed here -- the roadmap's own phase split
        puts "wires hatch/pattern into the BIM render" in Phase 53, not this one. */
-    var presentOn=bimPresentGraphics();   /* __acad3dV122 */
+    var presentOn=bimPresentGraphics(),lit=bimPsLit(A3D);   /* __acad3dV122; __acad3dV380: all that is chosen */
     for(i=0;i<polys.length;i++){
       var pl=polys[i],kk=0.45+0.55*Math.abs(bimV3Dot(pl.n,LIGHT));
       if(pic&&!A3D.flat&&pl.pts.some(function(p){return p[2]<=0.5;}))continue;   /* __acad3dV367: behind the eye */
-      if(!capMode&&A3D.sel===pl.o.id)kk=Math.min(1.35,kk+0.25);
+      if(!capMode&&lit[pl.o.id]===1)kk=Math.min(1.35,kk+0.25);
       ctx.beginPath();ctx.moveTo(pl.pts[0][0],pl.pts[0][1]);
       for(j=1;j<pl.pts.length;j++)ctx.lineTo(pl.pts[j][0],pl.pts[j][1]);
       ctx.closePath();
@@ -512,8 +514,8 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       /* __acad3dV200: a piece's cuts painted over in its own colour, so no hairline shows between pieces; an
          opaque piece only, where a second coat changes nothing */
       if(pl.edges&&!patFill&&ctx.globalAlpha>=1){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;ctx.stroke();}
-      var baseStroke=capMode?(rg?rg.lineColor:'rgba(0,0,0,0.55)'):((A3D.sel===pl.o.id)?'#4ea1ff':((A3D.sel2===pl.o.id)?'#ffb454':(rg?rg.lineColor:'rgba(0,0,0,0.35)')));   /* __acad3dV122 */
-      var baseLW=(!capMode&&(A3D.sel===pl.o.id||A3D.sel2===pl.o.id))?1.4:(rg?Math.max(0.3,Math.min(6,rg.lineWeight*BIM_LW_TO_PX)):0.7);
+      var baseStroke=capMode?(rg?rg.lineColor:'rgba(0,0,0,0.55)'):bimPsInk(lit,pl.o.id,rg?rg.lineColor:'rgba(0,0,0,0.35)');   /* __acad3dV122 */
+      var baseLW=(!capMode&&lit[pl.o.id])?1.4:(rg?Math.max(0.3,Math.min(6,rg.lineWeight*BIM_LW_TO_PX)):0.7);
       ctx.strokeStyle=baseStroke;
       ctx.lineWidth=baseLW;
       if(pl.edges){   /* __acad3dV200: only the sides on the face's own outline */
@@ -568,6 +570,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       bimDrawGizmo(ctx,V,W,H);   // __acad3dV76: after grips, so an arm never hides a grip
       bimDrawFaceMode(ctx,V,W,H,faceNow);
       bimPtDraw(ctx,V,W,H);   /* __acad3dV376: the light under the pointer, the side lengths */
+      bimSeDraw(ctx,V,W,H);   /* __acad3dV380: the gaps just made even */
       drawNorthArrow(ctx,V,W,H);   /* __acad3dV103 */
       drawMarqueeRect(ctx);
       drawZoomWindow(ctx);          // __acad3dV83

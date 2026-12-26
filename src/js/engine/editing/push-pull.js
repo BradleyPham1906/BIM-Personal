@@ -2,7 +2,9 @@ import { bimV3Dot } from '../math/math.js';
 import { A3D, SCALE, el } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs, mergePrm, meshOf, validatePrm } from '../core/mesh-primitives.js';
-import { A3D_SNAP, UNDO_STACK, bimObjOffset, bimWorldPt, pushUndo } from '../drawing/plan-mode-sketch.js';
+import {
+  A3D_SNAP, UNDO_STACK, bimObjOffset, bimWorldPt, objBBox, pushUndo
+} from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimSketchOutline } from '../drawing/point-node.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
@@ -15,6 +17,8 @@ import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_GIZ } from '../gizmo/transform-gizmo.js';
+import { BIM_HT, bimHtPick, bimHtReach } from '../gizmo/heights.js';
+import { bimHtCaught, bimHtPush } from '../gizmo/heights-run.js';
 import {
   A3D_CLICKBOX_T, bimFmtLen, bimGizmoParseValue, bimGizmoRestoreObjs, bimGizmoTyping, bimValueBox,
   setA3D_CLICKBOX_T
@@ -24,6 +28,7 @@ import {
 } from './faces-push-pull.js';
 import { bimFlushMaterialized, setA3D_MATERIALIZED } from './precision-editing.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
+import { A3D_OSNAP } from '../drawing/object-snaps.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimWallLength } from '../views/schedules.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
@@ -56,9 +61,11 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     d.sx=ar?ar.sx:0;d.sy=ar?ar.sy:0;d.len2=ar?ar.len2:1;
     d.snap0=JSON.parse(JSON.stringify(o));
     d.seed0=A3D.face&&A3D.face.seed?A3D.face.seed.slice():d.C0.slice();
-    d.dist=0;d.lastOk=0;d.limit=null;d.snapAt=null;d.snapLevel=null;
-    d.snaps=bimPushSnapSetup(o,f,V,W,H);
+    d.dist=0;d.lastOk=0;d.limit=null;d.snapAt=null;d.snapLevel=null;d.ht=null;
+    d.snaps=needArrow?bimPushSnapSetup(cur,V,W,H):null;
     d.range=bimPushRange(d,o);
+    /* __acad3dV380: how high the face stands over the solid's base (a base, how far under its top), for the read-out */
+    d.high=f.kind==='solid'&&Math.abs(f.N[1])>0.999?Math.abs(d.C0[1]-objBBox(o)[f.N[1]>0?'mn':'mx'][1]):null;
     if(f.kind==='sketch'){
       d.sketchId=o.id;d.sketchAt=A3D.objs.indexOf(o);
       d.padId='a3d-'+Date.now().toString(36)+'-'+(A3D.seq++);
@@ -70,57 +77,55 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return true;
   }
   /* What a push can land on: the points of everything else, as they are on screen when the drag
-     begins (the view does not move during a drag), and for a horizontal face the levels. */
-  function bimPushSnapSetup(o,f,V,W,H){
-    var out={pts:[],levels:[]},i,j,MAX=4000;
+     begins (the view does not move during a drag), and for a level face the heights near it (V380). */
+  function bimPushSnapSetup(cur,V,W,H){
+    var out={pts:[],ht:null},o=cur.o,i,j,MAX=4000;
     if(!A3D_SNAP.point)return out;
+    function put(P,map){
+      var s=toScreen(P,V,W,H),e=A3D_SNAP.pxThreshold;
+      if(s[2]>0.05&&s[0]>-e&&s[0]<W+e&&s[1]>-e&&s[1]<H+e)out.pts.push({x:s[0],y:s[1],P:P,map:map});
+    }
     for(i=0;i<A3D.objs.length&&out.pts.length<MAX;i++){
       var ob=A3D.objs[i];
       if(ob.id===o.id||!bimLayerShown(ob)||!bimObjectVisibleOnLevel(ob))continue;
-      var m=meshOf(ob),q=bimObjOffset(ob),P,s;
-      if(m&&m.v){
-        for(j=0;j<m.v.length&&out.pts.length<MAX;j++){
-          P=[m.v[j][0]+q[0],m.v[j][1]+q[1],m.v[j][2]+q[2]];s=toScreen(P,V,W,H);
-          if(isFinite(s[0])&&isFinite(s[1]))out.pts.push({x:s[0],y:s[1],P:P});
-        }
-      }else if(ob.t==='sketch'&&ob.pts){
-        for(j=0;j<ob.pts.length&&out.pts.length<MAX;j++){
-          P=bimWorldPt(ob,ob.pts[j],ob.y);s=toScreen(P,V,W,H);
-          if(isFinite(s[0])&&isFinite(s[1]))out.pts.push({x:s[0],y:s[1],P:P});
-        }
-      }
+      var m=meshOf(ob),q=bimObjOffset(ob);
+      if(m&&m.v)for(j=0;j<m.v.length&&out.pts.length<MAX;j++)put([m.v[j][0]+q[0],m.v[j][1]+q[1],m.v[j][2]+q[2]],!!ob.context);
+      else if(ob.t==='sketch'&&ob.pts)for(j=0;j<ob.pts.length&&out.pts.length<MAX;j++)put(bimWorldPt(ob,ob.pts[j],ob.y),!!ob.context);
     }
-    if(Math.abs(f.N[1])>0.999)
-      for(i=0;i<A3D.levels.length;i++)out.levels.push({elev:A3D.levels[i].elev,name:A3D.levels[i].name});
+    try{out.ht=bimHtPush(cur);}catch(e){console.warn('[BIM] The heights near '+o.name+' could not be read',e);}
     return out;
   }
-  /* A point under the cursor puts the face's plane through it -- SketchUp's inference; failing
-     that, a level within the snap distance of where the face would be. */
+  /* A point the pointer REACHES for, off to the side of the arrow, puts the face's plane through it -- SketchUp's
+     inference. __acad3dV380: only then. Straight up the arrow, a corner the pointer passes counts when the face is at
+     its height already, or every corner on the way threw the face to its own; and what the face comes level with holds
+     it. Never a corner it cannot go to. */
   function bimPushSnap(d,xy,dist){
-    var sn=d.snaps,best=null,bd=A3D_SNAP.pxThreshold,i;
-    if(!sn)return null;
+    var sn=d.snaps,rg=d.range||{lo:-Infinity,hi:Infinity},px=Math.sqrt(d.len2),far=Math.abs(dist)*px,ox=xy[0]-d.x0,oy=xy[1]-d.y0,
+        side=bimHtReach((ox*d.sx+oy*d.sy)/px,Math.abs(ox*d.sy-oy*d.sx)/px),n=d.N[1]>0?1:-1,best=null,bd=A3D_SNAP.pxThreshold,h=null,i;
+    if(!sn||!A3D_SNAP.point||d.free||(d.fine&&!side))return null;
     for(i=0;i<sn.pts.length;i++){
-      var p=sn.pts[i],dd=Math.sqrt((p.x-xy[0])*(p.x-xy[0])+(p.y-xy[1])*(p.y-xy[1]));
-      if(dd<bd){bd=dd;best={d:bimV3Dot([p.P[0]-d.C0[0],p.P[1]-d.C0[1],p.P[2]-d.C0[2]],d.N),at:p.P,level:null};}
+      var p=sn.pts[i],dd=Math.sqrt((p.x-xy[0])*(p.x-xy[0])+(p.y-xy[1])*(p.y-xy[1])),dl,off;
+      if(!(dd<bd)||(!side&&p.map&&dd>=A3D_SNAP.pxThreshold/2))continue;
+      dl=bimV3Dot([p.P[0]-d.C0[0],p.P[1]-d.C0[1],p.P[2]-d.C0[2]],d.N);off=Math.abs(dl-dist)*px;
+      if(dl<rg.lo-1e-9||dl>rg.hi+1e-9||(!side&&(Math.abs(dl)<1e-6||off>Math.min(far,p.map?BIM_HT.weak:BIM_HT.px))))continue;
+      bd=dd;best={d:dl,at:p.P,s:off};
     }
-    if(best)return best;
-    var px=Math.sqrt(d.len2),bl=null,bld=A3D_SNAP.pxThreshold;
-    for(i=0;i<sn.levels.length;i++){
-      var dl=(sn.levels[i].elev-d.C0[1])*d.N[1],gap=Math.abs(dl-dist)*px;
-      if(gap<bld){bld=gap;bl={d:dl,at:null,level:sn.levels[i].name};}
-    }
-    return bl;
+    if(sn.ht&&A3D_OSNAP.hgt!==false&&!(best&&side))h=bimHtPick(sn.ht.F,sn.ht.T,dist*n,px,n>0?rg.lo:-rg.hi,n>0?rg.hi:-rg.lo);
+    return h&&(!best||h.s<best.s)?{d:h.v*n,at:null}:best;
   }
   function bimPushApply(xy){
-    var d=drag,dx=xy[0]-d.x0,dy=xy[1]-d.y0;
+    var d=drag,dx=xy[0]-d.x0,dy=xy[1]-d.y0,S;
     if(d.fine){dx*=A3D_GIZ.fine;dy*=A3D_GIZ.fine;}
-    var dist=(dx*d.sx+dy*d.sy)/d.len2;
-    if(A3D_SNAP.grid&&A3D_SNAP.gridSize>0)dist=Math.round(dist/A3D_SNAP.gridSize)*A3D_SNAP.gridSize;
-    var sn=bimPushSnap(d,xy,dist);
-    d.snapAt=sn&&sn.at?sn.at:null;d.snapLevel=sn&&sn.level?sn.level:null;
+    var dist=(dx*d.sx+dy*d.sy)/d.len2,sn=bimPushSnap(d,xy,dist);
     if(sn)dist=sn.d;
+    else if(A3D_SNAP.grid&&A3D_SNAP.gridSize>0)dist=Math.round(dist/A3D_SNAP.gridSize)*A3D_SNAP.gridSize;
+    S=sn&&d.snaps.ht&&A3D_OSNAP.hgt!==false?bimHtCaught(d.snaps.ht,dist*d.N[1]):null;
+    d.snapAt=sn&&sn.at?sn.at:null;d.snapLevel=S&&S.level?S.level:null;
+    d.ht=sn?{d:dist,S:S,say:S&&S.say||(Math.abs(d.N[1])>0.999?'Level with the corner':'In line with the corner')}:null;
     bimPushTo(dist);
   }
+  /* __acad3dV380: what holds the face where it is, or null when it stopped short of it */
+  function bimPushHeld(d){return d&&d.ht&&Math.abs(d.dist-d.ht.d)<1e-6?d.ht:null;}
   /* HOW FAR A FACE CAN GO, worked out once from the object as the push found it: a size never below
      A3D_PUSH.min; a tube's radii in their order; a wall end no nearer its next corner than 5 cm; a
      solid's face never past a corner it is joined to -- behind it by less than A3D_PUSH.min, ahead of
@@ -374,9 +379,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     else if(o&&f.kind==='prm')size=f.dimName.toUpperCase()+' '+bimFmtLen(bimPrmDim(o,f.param))+'  ';
     else if(o&&(f.kind==='wallTop'||f.kind==='colTop'))size='HEIGHT '+bimFmtLen(o.bim.height)+'  ';
     else if(o&&f.kind==='wallEnd')size='LENGTH '+bimFmtLen(bimWallLength(o.bim.centerline,o.bim.closed,o.bim.bulges))+'  ';
-    var s=size+(d.dist>=0?'+':'')+bimFmtLen(d.dist);
-    if(d.snapLevel)s+='   '+String(d.snapLevel).toUpperCase();
-    else if(d.snapAt)s+='   SNAP';
+    else if(d.high>=0&&d.high!==null)size='HEIGHT '+bimFmtLen(d.high+d.dist)+'  ';   /* __acad3dV380 */
+    var s=size+(d.dist>=0?'+':'')+bimFmtLen(d.dist),held=bimPushHeld(d);
+    if(held)s+='   '+held.say;
     if(d.limit)s+='   LIMIT';
     return s;
   }
@@ -454,5 +459,5 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
 export {
   bimFaceClickValue, bimFaceValueBox, bimPickGrip, bimPushApply, bimPushBegin, bimPushCancel, bimPushEnd,
-  bimPushPress, bimPushReadout, bimPushTo, bimPushValue
+  bimPushHeld, bimPushPress, bimPushReadout, bimPushTo, bimPushValue
 };

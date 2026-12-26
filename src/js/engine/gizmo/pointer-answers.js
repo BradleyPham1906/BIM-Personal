@@ -12,7 +12,9 @@ import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { BIM_SH, bimShKnob, bimShRead } from './simple-handles.js';
 import { BIM_SD, bimSdLabels, bimSdMeet } from './side-labels.js';
+import { A3D_MODKEY } from '../ui/shortcuts.js';
 import { bimFmtLen } from './gizmo-handles.js';
+import { bimPsAll, bimPsSay } from '../editing/pick-several.js';
 import { pick } from '../drawing/sketch-constraints.js';
 import { bimObjScreenPoints } from '../editing/selection-tools.js';
 import { bimSafeViewRect } from '../ui/chrome-framing.js';
@@ -144,11 +146,13 @@ function bimPtDrawLit(ctx,V,W,H){
 }
 /* the status bar's words for it, or '' */
 function bimPtSay(){
-  var o=bimPtLit(),M;
+  var o=bimPtLit(),M,L=bimPsAll(A3D),on;
   if(!o)return '';
+  on=L.indexOf(o.id)>=0;
+  if(on&&L.length>1)return bimPsSay(L.length,true);   /* __acad3dV380 */
   M=bimPtMeasure(o);
   return o.name+(M?'  \u00b7  '+M.n+(M.n===1?' storey':' storeys'):'  \u00b7  '+bimObjTypeLabel(o))+
-    (A3D.sel===o.id||(A3D.selSet||[]).indexOf(o.id)>=0?'  \u00b7  drag to slide it, right-click for what it can do':'  \u00b7  click to select');
+    (on?'  \u00b7  drag to slide it, right-click for what it can do':'  \u00b7  click to select'+(A3D.sel?', '+A3D_MODKEY+'+click to add it':''));   /* __acad3dV380 */
 }
 /* ---- B2: lengths and area ---- */
 function bimPtLengths(){

@@ -80,4 +80,5 @@ test('the bottom line names only the keys that work', () => {
   assert.equal(k({ face: true }), '0-9 Enter Esc');
   assert.equal(k({ sel: true }), 'Arrows Delete Ctrl D Esc');
   assert.equal(k({ sel: true, slide: true }), 'Shift 0-9 Esc');   /* V379 */
+  assert.deepEqual(['slide', 'move'].map((slide) => E.bimCsKeys({ sel: true, slide }, 'Ctrl')[0][1]), ['slide freely', 'move freely']);   /* V380 */
 });

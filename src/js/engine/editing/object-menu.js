@@ -14,6 +14,7 @@ function bimOmRows(F){
   }
   add('copy','Copy','');
   add('turn','Turn 90 degrees',pin);
+  if(!one)add('even','Space evenly',F.n<3?'Select three or more':'');   /* V380 */
   if(one&&F.mass){
     var so=pin||(F.straight?'':'Not straight up');
     add('more','One storey more',so||(F.storeys>=F.most?'As many as a mass can have':''),true);

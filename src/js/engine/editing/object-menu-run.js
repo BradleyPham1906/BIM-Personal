@@ -16,6 +16,7 @@ import { bimCloseGizmoMenu, bimCloseValueBox } from '../gizmo/gizmo-handles.js';
 import {
   bimFaceEnter, bimFaceExit, bimFaceObjKind, bimFacePickAt, bimPressPullCommand
 } from './faces-push-pull.js';
+import { bimSpaceEvenly } from './space-evenly-run.js';
 import { bimOmRows, bimOmStep } from './object-menu.js';
 import { pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from './selection-tools.js';
@@ -164,6 +165,7 @@ function bimOmRun(k){
   if(!ids.length)return;
   if(k==='copy')duplicateSelection();
   else if(k==='turn'){c=bimGizmoOrigin(ids);if(c)bimRotateSelection(ids,[c[0],c[2]],Math.PI/2);}
+  else if(k==='even')bimSpaceEvenly();
   else if(k==='more'||k==='less'){M=bimPtMeasure(objById(id));if(M)bimMnSet(id,M.n+(k==='more'?1:-1));}
   else if(k==='use')bimOmUses(id);
   else if(k==='push'){if(A3D_OM.face&&A3D_OM.face.o.id===id)bimFaceEnter(A3D_OM.face);else bimPressPullCommand();}

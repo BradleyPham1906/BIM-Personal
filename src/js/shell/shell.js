@@ -146,6 +146,7 @@
     ['LENGTHEN',['LEN'],'lengthen','Change a wall length at one end'],
     ['JOIN',['J'],'join','Join lines end to end into polylines, or two walls into one'],
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
+    ['DISTRIBUTE',['SPACEEVENLY'],'distribute','Space three or more evenly: the two at the ends stay, every gap is made the same'],
     ['ARRAYRECT',['AR','ARRAY','ARRAYCLASSIC'],'arrayRect','Rectangular array'],
     ['ARRAYPOLAR',['ARP'],'arrayPolar','Polar array'],
     ['ROTATE',['RO'],'rotate','Rotate about a base point'],['ROTATECCW',['RCC'],'rotCCW','Rotate 90 CCW'],

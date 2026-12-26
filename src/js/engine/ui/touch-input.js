@@ -23,6 +23,7 @@ import { bimCloseRailPop } from './shortcuts.js';
 import { bimCancelZoomWindow } from './zoom-window-save-image.js';
 import { bimCloseGizmoMenu, bimGizmoTypeKey, bimTypingDrag } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceExit, bimFaceKeyFor, bimFaceKeyRun } from '../editing/faces-push-pull.js';
+import { bimPsPick } from '../editing/pick-several.js';
 import { bimOmAt, bimOmByKey, bimOmKey } from '../editing/object-menu-run.js';
 import { cancelConstraintPick, pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
@@ -67,6 +68,12 @@ import { bimZoomClamp, cvXY, drag, onDown, onMove, onUp, refreshTree } from '../
             A3D_TOUCH.mode='menu';
             if(navigator.vibrate)navigator.vibrate(12);
             bimOmAt(hx[0],hx[1],A3D_TOUCH.t0.clientX,A3D_TOUCH.t0.clientY);
+            return;
+          }
+          if(ho&&!A3D.conPick&&!A3D.face){   /* __acad3dV380: held on another thing, that one too */
+            A3D_TOUCH.mode='menu';
+            if(navigator.vibrate)navigator.vibrate(12);
+            a3dToast(bimPsPick(ho.id)+' selected. Hold another to add it; hold a selected one for the menu');
             return;
           }
           A3D_TOUCH.mode='marquee';
@@ -511,6 +518,7 @@ import { bimZoomClamp, cvXY, drag, onDown, onMove, onUp, refreshTree } from '../
     'bim:trim':ric('<circle cx="6" cy="6" r="2.4"/><circle cx="6" cy="18" r="2.4"/><path d="M8 7.5L20 17M8 16.5L20 7"/>'),
     'bim:offset':ric('<rect x="3" y="6" width="12" height="12"/><path d="M8 3h13v13" stroke-dasharray="3 2"/>'),
     'bim:align':ric('<path d="M3 3v18"/><rect x="7" y="5" width="9" height="4"/><rect x="7" y="14" width="13" height="4"/>'),
+    'bim:distribute':ric('<path d="M3 4v16M21 4v16"/><rect x="6.5" y="8" width="3" height="8"/><rect x="14.5" y="8" width="3" height="8"/>'),   /* __acad3dV380 */
     'bim:layers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
     'bim:units':ric('<path d="M3 9h18M3 15h18"/><path d="M7 9V6M12 9V5M17 9V6"/>'),
     'bim:classification':ric('<path d="M4 4h7v7H4z"/><path d="M13 4h7v7h-7z"/><path d="M4 13h7v7H4z"/><path d="M13 13h7v7h-7z"/>'),

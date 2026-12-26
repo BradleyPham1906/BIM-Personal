@@ -18,10 +18,11 @@ import {
   A3D_GIZ, bimFaceWorldPts, bimPointInFace, bimRayHitObject, bimScreenRay
 } from '../gizmo/transform-gizmo.js';
 import { A3D_MODKEY } from '../ui/shortcuts.js';
+import { bimHtDraw, bimHtNearest } from '../gizmo/heights-run.js';
 import {
   A3D_CLICKBOX_T, bimCloseGizmoMenu, bimCloseValueBox, bimFmtLen, setA3D_CLICKBOX_T
 } from '../gizmo/gizmo-handles.js';
-import { bimFaceValueBox, bimPushReadout } from './push-pull.js';
+import { bimFaceValueBox, bimPushHeld, bimPushReadout } from './push-pull.js';
 import { bimGraphRoomSourceId } from '../bim/dependency-graph.js';
 import { bimIsRegionDep } from '../bim/region-dependents.js';
 import { BIM_BULGE_EPS, bimBulgeArc, bimBulgeAt } from '../drawing/arc-storage.js';
@@ -680,6 +681,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.stroke();
     ctx.strokeStyle=ok?gold:grey;ctx.lineWidth=2;
     ctx.stroke();
+    var held=drag&&drag.pp?bimPushHeld(drag):null;   /* __acad3dV380: what it is level with */
+    if(held)bimHtDraw(ctx,V,W,H,held.S,drag.snapAt,drag.snapAt&&bimHtNearest(rg.edges,[0,0,0],drag.snapAt));
     var ar=ok?bimFaceArrow(f,rg,V,W,H):null,c=toScreen(rg.C,V,W,H);
     if(ar){
       var ux=ar.x1-ar.x0,uy=ar.y1-ar.y0,L=Math.sqrt(ux*ux+uy*uy)||1,hd=A3D_GIZ.head,w=5.6;

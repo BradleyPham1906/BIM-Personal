@@ -235,4 +235,7 @@ function bimBldCommit(text,name,opts){
 }
 /* the building's text, as bytes for BimCraft, or null */
 function bimBldBytes(){return bimBldValid(A3D.bimModel)?new TextEncoder().encode(A3D.bimModel.ifc):null;}
-export { A3D_BLD, bimBldBytes, bimBldCommit, bimBldDraw, bimBldLevels, bimBldRings, bimBldValid, bimBldWait };
+export {
+  A3D_BLD, bimBldBytes, bimBldCommit, bimBldDraw, bimBldHull, bimBldLevels, bimBldRings, bimBldValid,
+  bimBldWait
+};

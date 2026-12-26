@@ -16,7 +16,7 @@ import {
 import {
   A3D_FACE_KEYS, bimFaceCurrent, bimFaceHitAt, bimFaceList, bimFacePickAt
 } from '../editing/faces-push-pull.js';
-import { bimPickGrip, bimPushReadout, bimPushValue } from '../editing/push-pull.js';
+import { bimPickGrip, bimPushHeld, bimPushReadout, bimPushValue } from '../editing/push-pull.js';
 import { bimObjScreenPoints } from '../editing/selection-tools.js';
 import { bimChromeRects, bimSafeViewRect, bimWorldBounds, bimZoomToSelection } from '../ui/chrome-framing.js';
 import { bimShellAudit } from '../ui/left-shell.js';
@@ -115,6 +115,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return {kind:drag.rot?'rotate':drag.gk,axis:drag.axis||null,fine:!!drag.fine,
             typing:bimGizmoTyping(),snapAt:drag.snapAt?drag.snapAt.slice():null,
             lines:drag.lines?JSON.parse(JSON.stringify(drag.lines)):null,   /* __acad3dV379 */
+            ht:drag.ht?JSON.parse(JSON.stringify(drag.ht)):null,free:!!drag.free,   /* __acad3dV380 */
             dist:drag.gizDist,angle:drag.rot?drag.rotAngle:(drag.tiltAngle||0),
             factor:drag.factor||null,copies:drag.copies?drag.copies.ids.slice():null,
             readout:bimGizmoReadout(drag)};   /* __acad3dV123: what the read-out says, unit and all */
@@ -347,6 +348,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!drag||!drag.pp)return null;
     return {moved:!!drag.moved,dist:drag.dist===undefined?null:drag.dist,limit:drag.limit||null,
             snapAt:drag.snapAt?drag.snapAt.slice():null,snapLevel:drag.snapLevel||null,typing:bimGizmoTyping(),
+            ht:bimPushHeld(drag)&&drag.ht.S?JSON.parse(JSON.stringify(drag.ht.S)):null,free:!!drag.free,   /* __acad3dV380 */
             kind:drag.f?drag.f.kind:null,fine:!!drag.fine,readout:drag.f?bimPushReadout(drag):null};
   };
   window.__a3dPushValue=function(dist){return bimPushValue(dist);};
