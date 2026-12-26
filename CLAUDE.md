@@ -162,6 +162,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/assets/               library, families, blocks, templates, drag-in
     src/js/engine/io/                   project file (with the sister apps' work, V345); open any file, routed to the app that reads it (V347a); one export set, each file by the app that owns it (V347c); import DXF/IFC/OBJ/STL/SketchUp; DXF export
     src/js/engine/map/                  map tiles, open-data layers, CityJSON, LOD solids and roofs; the lot an address is in (V370, site-lots.js, site-lots-run.js); the site set up by itself (V373, site-setup.js)
+                                        a lot drawn on the map, corner by corner (V386, site-draw.js, site-draw-run.js)
                                         Philadelphia lot rules (V375, zoning-table.js, zoning-districts.js, site-lots-rules.js); colour by use, quiet streets, the new building in view (V384, clear-drawing.js)
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks

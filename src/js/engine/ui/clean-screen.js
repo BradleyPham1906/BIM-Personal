@@ -189,7 +189,7 @@ function bimCsSync(force){
   if(sig===P.sig&&!force)return;
   if(P.shut&&P.shut!==sel)P.shut='';
   P.sig=sig;
-  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,slide:slide},A3D_MODKEY);
+  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,slide:slide},A3D_MODKEY);
   bimCsPut('a3d-ckeys',K.map(function(k){return '<span><kbd>'+bimEsc(k[0])+'</kbd> '+k[1]+'</span>';}).join(''));
   [].forEach.call(document.querySelectorAll('#a3d-ctools [data-csk],#a3d-ctools [data-csm="cs:select"],#a3d-ctools [data-csm="cs:pan"],#a3d-ctools [data-csm="cmd:PRESSPULL"]'),function(b){
     var id=b.getAttribute('data-csm');

@@ -16,7 +16,7 @@ test('WO-01 bimPaSteps: five steps in order, each with its words and its action'
   assert.deepEqual(s.map((x) => x.id), ['site', 'mass', 'building', 'analyze', 'present']); assert.deepEqual(s.map((x) => x.name), ['Site', 'Mass', 'Building', 'Analyze', 'Present']);
   assert.deepEqual(s.map((x) => x.state), ['todo', 'todo', 'todo', 'todo', 'todo']); assert.deepEqual([s[0].say, s[0].act], ['Set the location', 'location']);
   assert.deepEqual([s[1].say, s[1].act], ['Draw a mass', 'mass']); assert.deepEqual(s.slice(2).map((x) => [x.say, x.act]), [['Draw a mass first', ''], ['Draw a mass first', ''], ['Draw a mass first', '']]);
-  assert.deepEqual([st({ lot: false })[0].say, st({ lot: false })[0].act], ['Draw the property line', 'property']);
+  assert.deepEqual([st({ lot: false })[0].say, st({ lot: false })[0].act], ['Draw the lot', 'drawlot']);
 });
 test('WO-01 bimPaSteps: one step is next: the first that is not done', () => {
   const next = (f) => st(f).filter((s) => s.next).map((s) => s.id).join();

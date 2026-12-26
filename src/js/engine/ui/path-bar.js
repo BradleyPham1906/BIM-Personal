@@ -17,6 +17,7 @@ import { bimTpDraw, bimTpMass, bimTpOf, bimTpRowHtml } from '../site-tools/start
 import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimBldValid } from '../bim/bim-model.js';
 import { bimSltFold, bimSltFolded, bimSltFrom } from '../map/site-lots-run.js';
+import { bimDlStart } from '../map/site-draw-run.js';
 import { A3D_STU, bimStuNoZone } from '../map/site-setup.js';
 import { bimDcChip, bimDcHtml, bimDcLive, bimDcSet, bimDcUseLast } from '../bim/deal-card.js';
 import { bimShellSetTab } from './tool-palette.js';
@@ -116,7 +117,7 @@ function bimPbTemplate(F){return !F.p.masses&&!F.p.building&&!(F.d.gfa>0);}
 /* a step's one button: its words */
 function bimPbLabel(s,F){
   if(s.act==='mass')return F.p.building&&A3D.objs.some(function(o){return !!o.made;})?'Change the masses':s.state==='done'?'Draw another mass':bimPbTemplate(F)&&bimTpOf()?bimTpOf().draw:'Draw a mass';   /* __acad3dV385 */
-  return {location:'Set the location',property:'Draw the property line',makebuilding:F.p.changed?'Update the building':'Make building',building:'Open it in BIM',
+  return {location:'Set the location',drawlot:'Draw the lot',makebuilding:F.p.changed?'Update the building':'Make building',building:'Open it in BIM',
     analyzedesign:s.state==='todo'?'Analyze design':'Analyze again',presentdesign:'Present design'}[s.act]||'';
 }
 var BIM_PA_GO={site:['Zoning limits','zoning'],analyze:['Open Analyze','analyses'],present:['Open Presentation','presentation']};
@@ -143,7 +144,7 @@ function bimPbSiteHtml(s,F,b,g){
   function btn(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="'+act+'">'+bimEsc(t)+'</button>';}
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
     '<form class="a3d-pafind" data-pbaddr="1"><input type="search" maxlength="200" placeholder="Street and town" aria-label="The site\'s address" value="'+bimEsc(A3D_PA.addr||A3D.site&&A3D.site.address||'')+'"><button type="submit" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'">Find</button></form>'+
-    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
+    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(s.act==='drawlot'?btn('property','Type its bearings'):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
 }
 function bimPbCardHtml(k,F){
   if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
@@ -270,6 +271,7 @@ function bimPbAct(a){
   if(a==='lotcard')bimSltFold(false);   /* __acad3dV384 */
   else if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
+  else if(a==='drawlot')bimDlStart();   /* __acad3dV386 */
   else if(a==='property')openPropertyDlg(null);
   else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimTpMass();}
   else if(a==='plain')bimMnNew();

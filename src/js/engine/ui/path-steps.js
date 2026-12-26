@@ -6,7 +6,7 @@ function bimPaSteps(f){
   var design=f.masses>0||f.building,S=[],i;
   function put(id,name,v){S.push({id:id,name:name,state:v[0],say:v[1],act:v[2],next:false});}
   function after(v){return design?v:['todo','Draw a mass first',''];}
-  put('site','Site',!f.place?['todo','Set the location','location']:!f.lot?['todo','Draw the property line','property']:
+  put('site','Site',!f.place?['todo','Set the location','location']:!f.lot?['todo','Draw the lot','drawlot']:
     ['done',f.limits===false?'No zoning limits yet':'The location and the property line are set','']);
   put('mass','Mass',design?['done','Drawn','mass']:['todo','Draw a mass','mass']);
   put('building','Building',after(!f.building?['todo','Make building','makebuilding']:

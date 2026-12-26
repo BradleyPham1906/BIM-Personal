@@ -17,6 +17,7 @@ import { bimRenderInto, refreshProps } from '../site-analysis/panel.js';
 import { A3D_DATA } from '../map/data-layers.js';
 import { bimDataPick } from '../map/find-open-data.js';
 import { bimSltPress } from '../map/site-lots-run.js';
+import { bimDlDrag, bimDlDropped } from '../map/site-draw-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimDragAnnotPoint } from '../annotation/annotation-grips.js';
 import { A3D_PT, bimPtSetLit } from '../gizmo/pointer-answers.js';
@@ -708,6 +709,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
           bimDragWallPoint(o,drag.idx,[snapped[0],snapped[1]]);
           bimPropagateFrom([o.id],'rebuild');   // __acad3dV52: live -- openings/rooms depending on this wall follow it
         }
+        else if(drag.kind==='lot'){if(bimDlDrag(o,drag.idx,[snapped[0],snapped[1]]))drag.moved=true;}   /* __acad3dV386 */
         else if(drag.kind==='annot'){   /* __acad3dV98 */
           bimDragAnnotPoint(o,drag.idx,[snapped[0],snapped[1]]);
         }
@@ -753,7 +755,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   }
   function onUp(ev){
     if(!drag)return;
-    var wasSk=drag.sk,moved=drag.moved,add=drag.add,pan=drag.pan&&!add,wasGrip=drag.grip,wasMarquee=drag.marquee;
+    var wasSk=drag.sk,moved=drag.moved,add=drag.add,pan=drag.pan&&!add,wasGrip=drag.grip,wasMarquee=drag.marquee,lotGrip=drag.kind==='lot'&&drag.objId;
     var wasGridMv=drag.gridMv;   /* __acad3dV98 */
     var mx0=drag.x0,my0=drag.y0,mx1=drag.x,my1=drag.y;
     /* __acad3dV76: the gizmo follows the same deferred-propagation rule the body drag uses --
@@ -790,7 +792,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
                        failed:gizFailed,angle:rotAngle,rotFailed:rotFailed});
       return;
     }
-    if(wasGrip){refreshTree();paint();saveSoon();return;}
+    if(wasGrip){if(moved&&lotGrip)bimDlDropped(objById(lotGrip));refreshTree();paint();saveSoon();return;}   /* __acad3dV386 */
     if(wasGridMv&&moved){refreshProps();paint();saveSoon();return;}   /* __acad3dV98 */
     if(wasMarquee){
       if(moved){

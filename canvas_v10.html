@@ -3288,6 +3288,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
     ['LENGTHEN',['LEN'],'lengthen','Change a wall length at one end'],
     ['JOIN',['J'],'join','Join lines end to end into polylines, or two walls into one'],
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
+    ['DRAWLOT',['LOTDRAW'],'drawLot','Draw the lot on the map, corner by corner'],
     ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],
     ['SETGAP',['GAP'],'setGap','Type the gap between two or more: the first one chosen stays, the others move'],
     ['DISTRIBUTE',['SPACEEVENLY'],'distribute','Space three or more evenly: the two at the ends stay, every gap is made the same'],
@@ -7710,7 +7711,7 @@ function bimInv6(A) {
   }
 
   // ---- __acad3dV4: Snaptrude-style 2D plan mode + sketch + Pad/Pocket ----
-  var SK_TOOLS={line:'Line',floor:'Floor',trim:'Trim',rect:'Rectangle',circle:'Circle',circle2p:'Circle 2P',circle3p:'Circle 3P',circlettr:'Circle TTR',ellipse:'Ellipse',revcloud:'Revision cloud',inqid:'ID',attdef:'Attribute definition',revolveaxis:'Revolve axis',occtedge:'Pick edges',jointaxis:'Joint hinge',donut:'Donut',wipeout:'Wipeout',dimbase:'Baseline dimension',dimcont:'Continued dimension',dimord:'Ordinate dimension',inqdist:'Distance',inqarea:'Area',arc:'Arc',polygon:'Polygon',point:'Point',xline:'Construction line',boundary:'Boundary',hatch:'Hatch',poly:'Polyline',wall:'Wall',column:'Column',door:'Door',window:'Window',room:'Room',roof:'Roof',stair:'Stair',dim:'Dimension',text:'Text',section:'Section',mirror:'Mirror',rotate:'Rotate',polararray:'Polar Array',familyplace:'Place Family',ceiling:'Ceiling',dimangular:'Angular Dim',dimradius:'Radius Dim',dimdiameter:'Diameter Dim',leader:'Leader',roomtag:'Tag Room',footing:'Isolated Footing',wallfoundation:'Wall Foundation',foundslab:'Foundation Slab'};
+  var SK_TOOLS={line:'Line',lot:'The lot',floor:'Floor',trim:'Trim',rect:'Rectangle',circle:'Circle',circle2p:'Circle 2P',circle3p:'Circle 3P',circlettr:'Circle TTR',ellipse:'Ellipse',revcloud:'Revision cloud',inqid:'ID',attdef:'Attribute definition',revolveaxis:'Revolve axis',occtedge:'Pick edges',jointaxis:'Joint hinge',donut:'Donut',wipeout:'Wipeout',dimbase:'Baseline dimension',dimcont:'Continued dimension',dimord:'Ordinate dimension',inqdist:'Distance',inqarea:'Area',arc:'Arc',polygon:'Polygon',point:'Point',xline:'Construction line',boundary:'Boundary',hatch:'Hatch',poly:'Polyline',wall:'Wall',column:'Column',door:'Door',window:'Window',room:'Room',roof:'Roof',stair:'Stair',dim:'Dimension',text:'Text',section:'Section',mirror:'Mirror',rotate:'Rotate',polararray:'Polar Array',familyplace:'Place Family',ceiling:'Ceiling',dimangular:'Angular Dim',dimradius:'Radius Dim',dimdiameter:'Diameter Dim',leader:'Leader',roomtag:'Tag Room',footing:'Isolated Footing',wallfoundation:'Wall Foundation',foundslab:'Foundation Slab'};
   var A3D_SNAP={point:true,grid:false,gridSize:0.5,ortho:false,pxThreshold:12};
   /* __acad3dV67: BIM status bar read-outs. Every field here reflects state the BIM engine
      actually owns -- A3D.sk, A3D.sel/selSet, A3D.levels/activeLevel, A3D_SNAP -- which is the
@@ -8375,7 +8376,7 @@ function bimInv6(A) {
   /* __acad3dV93: circle was missing. skPlacePoint has handled a typed circle radius since
      V87, but this gate is upstream of it, so the buffer never opened and the keystrokes fell
      through to the viewport. polygon joins on the same terms. */
-  var BIM_COORD_TOOLS={line:1,poly:1,wall:1,rect:1,stair:1,arc:1,circle:1,polygon:1,point:1,xline:1,boundary:1,hatch:1,
+  var BIM_COORD_TOOLS={line:1,poly:1,lot:1,wall:1,rect:1,stair:1,arc:1,circle:1,polygon:1,point:1,xline:1,boundary:1,hatch:1,
     /* __acad3dV255: the drafting track's point-taking tools, so a typed point, a typed distance and Enter reach them */
     move:1,copy:1,stretch:1,circle2p:1,circle3p:1,ellipse:1,revcloud:1,inqid:1,inqdist:1,inqarea:1,dimbase:1,dimcont:1,dimord:1,attdef:1,revolveaxis:1,donut:1,wipeout:1,circlettr:1,occtedge:1,jointaxis:1};
 
@@ -8435,12 +8436,13 @@ function bimInv6(A) {
        after you have drawn a series of two or more segments" -- so 3 points. PLINE's own
        transcripts offer Close after ONE segment -- so 2 points. */
     if(sk.tool==='line')return sk.pts.length>=3;
-    if(sk.tool==='poly')return sk.pts.length>=3;
+    if(sk.tool==='poly'||sk.tool==='lot')return sk.pts.length>=3;   /* __acad3dV386 */
     return false;
   }
   function bimCloseCurrent(){
     var sk=A3D.sk;if(!bimCanClose(sk))return false;
     if(sk.tool==='line')finishLine(true);
+    else if(sk.tool==='lot')bimDlDone();
     else finishPoly();
     bimSyncStatusHint();
     return true;
@@ -8449,6 +8451,7 @@ function bimInv6(A) {
     var sk=A3D.sk;if(!sk)return false;
     if(sk.tool==='line'){if(sk.pts.length>=2)finishLine(false);else{A3D.sk=null;paint();}}
     else if(sk.tool==='poly'){if(sk.pts.length>=2)finishPoly(true);else{A3D.sk=null;paint();}}   /* __acad3dV100: Enter ends it OPEN */
+    else if(sk.tool==='lot')bimDlDone();   /* __acad3dV386 */
     else if(sk.tool==='inqarea')bimInquiryFinish(sk);   /* __acad3dV255 */
     else if(sk.tool==='wipeout')bimWipeoutFinish(sk);   /* __acad3dV265 */
     else if(sk.tool==='occtedge')bimOcctEdgeFinish(sk);   /* __acad3dV266 */
@@ -8571,6 +8574,7 @@ function bimInv6(A) {
     var n=sk.pts?sk.pts.length:0;
     if(sk.tool==='line')return n?('Specify next point'+bimPromptOpts(sk)+':'):'Specify first point:';
     if(sk.tool==='poly')return n?('Specify next point'+bimPromptOpts(sk)+':'):'Specify start point:';
+    if(sk.tool==='lot')return bimDlPrompt(n);   /* __acad3dV386 */
     if(sk.tool==='rect')return n?'Specify other corner point:':'Specify first corner point:';
     if(sk.tool==='circle')return n?'Specify radius:':'Specify center point:';
     if(sk.tool==='circle2p')return n?'Specify second end point of circle\'s diameter:':'Specify first end point of circle\'s diameter:';
@@ -8648,6 +8652,7 @@ function bimInv6(A) {
      skipped and everything else behaves identically. */
   function skPlacePoint(gx,gz,xy){
     var sk=A3D.sk;if(!sk)return;
+    if(sk.tool==='lot'){bimDlPoint(sk,[gx,gz],xy);return;}   /* __acad3dV386 */
     if(bimIsDmTool(sk)){bimDmPoint(sk,[gx,gz]);return;}
     if(bimIsDrawExtra(sk)){bimDrawExtraPoint(sk,[gx,gz]);return;}   /* __acad3dV253 */
     if(bimIsInquiryTool(sk)){bimInquiryPoint(sk,[gx,gz]);return;}   /* __acad3dV255 */
@@ -9101,6 +9106,7 @@ function bimInv6(A) {
   function drawSkLivePreview(ctx,V,W,H){
     var sk=A3D.sk;
     if(!sk)return;
+    if(sk.tool==='lot')bimDlPreview(ctx,V,W,H,sk);   /* __acad3dV386 */
     if(sk.tool==='occtedge')bimOcctEdgeDraw(ctx,V,W,H);   /* __acad3dV266 */
     if(sk.pts.length&&sk.hover){
       var last=sk.pts[sk.pts.length-1];
@@ -58951,7 +58957,7 @@ window.__a3dClear=function(id){
   var BIM_WGS84_A=6378137,BIM_WGS84_E2=0.00669437999014,BIM_D2R=Math.PI/180;
   function bimMapSettings(){
     var m=(A3D.site&&A3D.site.map)||{};
-    return {style:BIM_MAP_STYLES[m.style]?m.style:'off',
+    return {style:bimDlMap(BIM_MAP_STYLES[m.style]?m.style:'off'),   /* __acad3dV386: a picture to draw a lot over */
       opacity:(typeof m.opacity==='number'&&m.opacity>=0.1&&m.opacity<=1)?m.opacity:1,
       url:typeof m.url==='string'?m.url:'',credit:typeof m.credit==='string'?m.credit:''};
   }
@@ -62302,6 +62308,8 @@ var BIM_SL_SERVICES=[
     url:'https://api.pdok.nl/kadaster/brk-kadastrale-kaart/ogc/v1/collections/perceel',
     keep:{id:'identificatie_lokaal_id',area:'kadastrale_grootte_waarde'},m2:1,limits:{}}
 ];
+/* __acad3dV386: a lot drawn by hand where no city's zoning is known */
+var BIM_SL_OWN={id:'own',name:'Drawn on the map',credit:'',terms:'',keep:{},m2:1,limits:{}};
 var BIM_SL_HALF=120,BIM_SL_REACH=30,BIM_SL_SAY={district:'the district',far:'the floor area ratio',maxH:'the height limit'};
 /* ---- the request ---- */
 function bimSltFields(s,zone){
@@ -62349,6 +62357,21 @@ function bimSltAsk(url){
 }
 function bimSltKey(){var o=bimMapOrigin();return o?o.lat+','+o.lon+','+bimTrueNorthDeg():'';}
 function bimSltSet(st,err){A3D_SLT.st=st;A3D_SLT.err=err||'';bimSltDraw();paint();}
+/* a service's lots and, where it has them, its zoning districts: a promise of {lots, zones, more, said}; it throws the reason */
+function bimSltFetch(s,a,org){
+  return Promise.all([bimSltAsk(bimSltUrl(s,a)),s.zone?bimSltAsk(bimSltUrl(s,a,true)).then(null,function(e){return {failed:bimCtxErr(bimMapHost(s.zone),e)};}):null]).then(function(J){
+    var r=bimSltRead(J[0],a,org,bimSltFields(s)),z,o;
+    if(r.error)throw {said:r.error};
+    o={lots:r.lots,zones:null,more:r.more,said:''};
+    if(J[1]){
+      z=J[1].failed?{error:J[1].failed}:bimSltRead(J[1],a,org,bimSltFields(s,true));
+      if(z.error)o.said='The zoning could not be read: '+z.error;else o.zones=z.lots;
+    }
+    return o;
+  });
+}
+/* the service whose zoning is read district by district here, or null */
+function bimSltCity(org){return bimSlFor(BIM_SL_SERVICES,org.lat,org.lon).filter(function(s){return s.zone&&s.table;})[0]||null;}
 /* the lots around the site's place: a promise of the state it ends in */
 function bimSltGet(){
   var S=A3D_SLT,org=bimMapOrigin(),s,a,n=++S.seq;
@@ -62357,17 +62380,11 @@ function bimSltGet(){
   if(!s){bimSltSet('none');return Promise.resolve('none');}
   a=bimSltArea(org);
   bimSltSet('busy');
-  return Promise.all([bimSltAsk(bimSltUrl(s,a)),s.zone?bimSltAsk(bimSltUrl(s,a,true)).then(null,function(e){return {failed:bimCtxErr(bimMapHost(s.zone),e)};}):null]).then(function(J){
-    var r,z,k;
+  return bimSltFetch(s,a,org).then(function(r){
+    var k;
     if(n!==S.seq)return S.st;
     if(S.key!==bimSltKey()||S.doc!==A3D_DOCS.active){bimSltClose();return '';}
-    r=bimSltRead(J[0],a,org,bimSltFields(s));
-    if(r.error)throw {said:r.error};
-    S.lots=r.lots;
-    if(J[1]){
-      z=J[1].failed?{error:J[1].failed}:bimSltRead(J[1],a,org,bimSltFields(s,true));
-      if(z.error)S.said='The zoning could not be read: '+z.error;else S.zones=z.lots;
-    }
+    S.lots=r.lots;S.zones=r.zones;S.said=r.said;
     if(r.more)S.said='Only the first '+r.lots.length+' lots came. '+S.said;
     if(!r.lots.length){bimSltSet('empty');return S.st;}
     k=bimSlPick(r.lots,[0,0],BIM_SL_REACH);
@@ -62419,6 +62436,7 @@ function bimSltAim(){
 }
 function drawSiteLots(ctx,V,W,H){
   var S=A3D_SLT,y=bimShadowGround();
+  bimDlFollow();   /* __acad3dV386 */
   if(S.st==='used'&&!objById(S.id)){bimSltClose();return;}   /* undone, or the lot taken away */
   if(A3D.sheetCapture||A3D_PLOT.on)return;
   if(S.st==='used'){if(!S.fold)bimSltDrawFront(ctx,V,W,H,y);return;}
@@ -62451,7 +62469,8 @@ function bimSltUse(){
   pushUndo();
   if(old)A3D.objs=A3D.objs.filter(function(o){return o!==old;});
   pr=bimNewProperty(P[0],legs);
-  pr.dataSource={layer:S.svc.name,credit:S.svc.credit,date:bimSaToday(),props:bimSlKeep(l.p,S.svc)};
+  if(l.drawn)pr.drawn=true;   /* __acad3dV386 */
+  pr.dataSource={layer:l.drawn?BIM_SL_OWN.name:S.svc.name,credit:l.drawn?'':S.svc.credit,date:bimSaToday(),props:bimSlKeep(l.p,S.svc)};
   A3D.objs.push(pr);A3D.sel=null;A3D.sel2=null;A3D.selSet=[];
   z=bimZn();
   setUndoSuspend(true);   /* bimZnEdit ends it */
@@ -62515,12 +62534,13 @@ function bimSltHtml(){
   var S=A3D_SLT,s=S.svc,h='',l,L,k,F,near,z;
   function b(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-slt="'+act+'">'+t+'</button>';}
   function row(x){return '<div class="a3d-sltb">'+x+'</div>';}
-  var other=b('property','Draw the property line')+b('import','Open a site file')+b('close','Close');
+  if(S.st==='draw'||S.st==='zoning')return bimDlCardHtml(b,row);   /* __acad3dV386 */
+  var type=b('property','Type its bearings'),other=type+b('import','Open a site file')+b('close','Close');
   if(S.st==='busy')return '<b>Finding the lots</b><p>Asking '+bimEsc(s.name)+' ...</p>'+row(b('close','Cancel'));
-  if(S.st==='none')return '<b>No lots here yet</b><p>No free lot service is set up for this place. Draw the property line, or open a GeoJSON or KML file of it.</p>'+row(other);
-  if(S.st==='empty')return '<b>No lots here</b><p>'+bimEsc(s.name)+' has no lot around this place.</p>'+row(other);
+  if(S.st==='none')return '<b>No lots here yet</b><p>No free lot service is set up for this place. Draw it on the map: press its corners. Or type its bearings, or open a GeoJSON or KML file of it.</p>'+row(b('draw','Draw the lot',true)+other);
+  if(S.st==='empty')return '<b>No lots here</b><p>'+bimEsc(s.name)+' has no lot around this place.</p>'+row(b('draw','Draw the lot',true)+other);
   if(S.st==='nofind')return '<b>'+(S.off?'The address search failed':'The address was not found')+'</b><p>'+bimEsc(S.err)+'</p>'+row(other);
-  if(S.st==='err')return '<b>The lots could not be read</b><p>'+bimEsc(S.err)+'.</p>'+row(b('again','Try again',true)+other);
+  if(S.st==='err')return '<b>The lots could not be read</b><p>'+bimEsc(S.err)+'.</p>'+row(b('again','Try again',true)+b('draw','Draw the lot')+other);
   if(S.st==='lots'){
     l=bimSltLot(S.sel);
     near=S.lots.map(function(q){return {q:q,d:(bimSlPick([q],[0,0],1e9)||{d:1e9}).d};}).sort(function(x,y){return x.d-y.d;}).slice(0,40);
@@ -62533,12 +62553,12 @@ function bimSltHtml(){
         '<p>'+(bimSltFound(L)?(L.base?'Zoning, before overlays: ':'Zoning: ')+bimEsc(bimSltFound(L))+'. ':'')+(L.missing.length?'Not published here: '+bimSltList(L.missing.map(function(m){return BIM_SL_SAY[m].replace('the ','');}))+'.':'')+'</p>';
     }
     return h+(S.said?'<p>'+bimEsc(S.said)+'</p>':'')+'<p class="a3d-sltn">An address can point at the lot next door: check it, or press another on the map.</p>'+
-      row((l?b('use','Use this lot',true):'')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
+      row((l?b('use','Use this lot',true):'')+b('draw','Draw it myself')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
   }
   if(S.st==='used'){
     if(S.fold)return '';   /* __acad3dV384: folded away */
     z=bimZn();F=S.lim.base?[]:['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
-    h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+(S.lim.base?" and the City's "+bimEsc(s.guide)+', for the base district, before overlays':'')+': '+bimEsc(bimSltFound(S.lim))+'.':bimEsc(s.name)+' publishes no limits.')+
+    h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+(S.lim.base?" and the City's "+bimEsc(s.guide)+', for the base district, before overlays':'')+': '+bimEsc(bimSltFound(S.lim))+'.':s===BIM_SL_OWN?'':bimEsc(s.name)+' publishes no limits.')+(S.own&&S.own.lot.drawn?' Traced by hand: a survey decides the real line. Drag a corner to move it.':'')+
       (F.length?' Add what you know; it can wait.':'')+'</p>'+bimSltFrontHtml()+bimSltSayHtml(S.lim)+bimSltOverHtml()+F.map(function(q){
         return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':q==='maxH'?' type="text" data-unlen="1" autocomplete="off"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
       '<p role="alert"></p>'+bimStuCardHtml()+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
@@ -62579,8 +62599,14 @@ function bimSltAct(a){
   if(a==='save')return bimSltSave();
   if(a==='again'){bimSltGet();return true;}
   if(a==='close'&&A3D_SLT.st==='used'){bimSltFold(true);paint();return true;}   /* __acad3dV384 */
+  if((a==='done'||a==='back'||a==='map')&&document.activeElement)document.activeElement.blur();   /* __acad3dV386: the keys go back to the drawing */
+  if(a==='done')return bimDlDone();
+  if(a==='map')return bimDlMapTurn();
+  if(a==='back')return bimUndoLastPoint();
+  if(A3D.sk&&A3D.sk.tool==='lot')cancelSketch();
   bimSltClose();paint();
-  if(a==='property')openPropertyDlg(null);
+  if(a==='draw')bimDlStart();
+  else if(a==='property')openPropertyDlg(null);
   else if(a==='import')bimGeoImportPick();
   return true;
 }
@@ -62601,10 +62627,14 @@ function bimSltFrom(q){
     }):'';
   }
   if(!here&&!/\S/.test(q)){a3dToast('Type an address or a place to find');return Promise.resolve('');}
-  if(!bimZnProperty())return Promise.resolve(go(true));
+  return bimSltReplace('Using another lot','Find another lot').then(go);
+}
+/* a lot there already is replaced only when asked: a promise of yes or no */
+function bimSltReplace(what,label){
+  if(!bimZnProperty())return Promise.resolve(true);
   return new Promise(function(res){
-    bimFileAsk('The site has a lot already','Using another lot replaces it and its zoning limits. What is drawn stays where it is on the plan. Undo brings the lot back.',
-      [{k:'yes',label:'Find another lot',pri:true},{k:'cancel',label:'Cancel'}],function(k){res(go(k==='yes'));});
+    bimFileAsk('The site has a lot already',what+' replaces it and its zoning limits. What is drawn stays where it is on the plan. Undo brings the lot back.',
+      [{k:'yes',label:label,pri:true},{k:'cancel',label:'Cancel'}],function(k){res(k==='yes');});
   });
 }
 /* __acad3dV375: apply recorded limits to a selected parcel.
@@ -62615,11 +62645,13 @@ function bimSltNear(l){
   if(S.own&&S.own.lot===l)return S.own.near;
   var p=bimMbSeed(bimSltOuter(l));
   return S.lots.filter(function(o){return o!==l;}).map(bimSltOuter).filter(function(r){
-    return r&&(!p||!bimPointInPoly(p,r));
+    var q=r&&l.drawn&&bimMbSeed(r);   /* __acad3dV386: the lots a drawn one is made of are not its neighbours */
+    return r&&(!p||!bimPointInPoly(p,r))&&!(q&&bimPointInPoly(q,bimSltOuter(l)));
   });
 }
 function bimSltRules(L,ring,area,near,front){
   var svc=A3D_SLT.svc;
+  if(svc===BIM_SL_OWN&&ring){front=front==null?0:front;L.run=bimLfFront(ring,ring.map(function(){return true;}),front).run;L.frontLeg=front;L.sure=true;return L;}   /* __acad3dV386: the first side drawn is the street's */
   if(!ring||!ring.length||!svc.table)return L;
   var T=bimStd(svc.table,'districts'),f=bimLfFront(ring,bimLfOpen(ring,near,2.5),front);
   L.frontLeg=f.front;L.run=f.run;L.corner=f.corner;
@@ -62693,6 +62725,7 @@ function bimSltFront(i){
   var S=A3D_SLT,P=bimZnProperty(),z,old=S.lim,L;
   if(S.st!=='used'||!P||P.id!==S.id||!S.own||!old||!old.run)return false;
   if(i<0||i>=bimSltOuter(S.own.lot).length||i!==Math.floor(i))return false;
+  if(P.drawn)S.own.lot.rings=[{pts:bimPropertyGeometry(P).ring,hole:false}];   /* __acad3dV386: its corners may have moved */
   z=bimZn();L=bimSltLimits(S.own.lot,i);
   bimZnEdit(function(){
     bimSltFace(z,L);
@@ -62727,6 +62760,193 @@ function bimSltPressSide(sx,sy){
     if(d<=best){best=d;hit=i;}
   });
   return hit>=0&&A3D_SLT.lim.run.indexOf(hit)<0&&bimSltFront(hit);
+}
+/* site-draw.js -- V386 (docs/work-orders/v386/SPEC.md): a lot drawn corner by corner. Pure: the corners as a ring, why a ring is not a
+   lot, whether the next side would cross one already drawn, and where to write the area. Corners are [x, z] in the plan's metres. */
+var BIM_DL={same:0.05,least:1};   /* metres between two presses taken as one corner; the smallest lot, m2 */
+var BIM_DL_WHY={few:'A lot needs 3 corners or more',cross:'Two sides cross: take the last corner back and place it again',small:'That is too small for a lot'};
+function bimDlLen(a,b){return Math.sqrt(Math.pow(b[0]-a[0],2)+Math.pow(b[1]-a[1],2));}
+/* the corners, none twice in a row, the first not again at the end */
+function bimDlRing(pts){
+  var R=[];
+  (pts||[]).forEach(function(p){if(!R.length||bimDlLen(R[R.length-1],p)>=BIM_DL.same)R.push([p[0],p[1]]);});
+  while(R.length>1&&bimDlLen(R[0],R[R.length-1])<BIM_DL.same)R.pop();
+  return R;
+}
+function bimDlTurn(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);}
+/* metres from p to the side a-b */
+function bimDlOff(p,a,b){
+  var dx=b[0]-a[0],dz=b[1]-a[1],n=dx*dx+dz*dz,t=n?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/n)):0;
+  return bimDlLen(p,[a[0]+t*dx,a[1]+t*dz]);
+}
+/* two sides with no corner in common meet: they cross, or one ends on the other */
+function bimDlMeet(a,b,c,d){
+  var e=0.01;
+  return bimDlTurn(a,b,c)*bimDlTurn(a,b,d)<0&&bimDlTurn(c,d,a)*bimDlTurn(c,d,b)<0||
+    bimDlOff(a,c,d)<e||bimDlOff(b,c,d)<e||bimDlOff(c,a,b)<e||bimDlOff(d,a,b)<e;
+}
+/* the side a-b goes back over the side b-c they share a corner with */
+function bimDlBack(a,b,c){
+  var n=bimDlLen(a,b)*bimDlLen(b,c);
+  return n>0&&((a[0]-b[0])*(c[0]-b[0])+(a[1]-b[1])*(c[1]-b[1]))/n>1-1e-9;
+}
+/* the side from the last corner to q would cross or run back over one already drawn; closing: q is the first corner */
+function bimDlHits(pts,q,closing){
+  var n=pts.length,a=pts[n-1],i;
+  if(n<2)return false;
+  if(bimDlBack(pts[n-2],a,q)||closing&&bimDlBack(a,q,pts[1]))return true;
+  for(i=closing?1:0;i<n-2;i++)if(bimDlMeet(a,q,pts[i],pts[i+1]))return true;
+  return false;
+}
+function bimDlArea(R){var s=0,i,b;for(i=0;i<R.length;i++){b=R[(i+1)%R.length];s+=R[i][0]*b[1]-b[0]*R[i][1];}return Math.abs(s)/2;}
+/* '' for a lot, or the name of what is wrong with it (BIM_DL_WHY) */
+function bimDlWhy(R){
+  var n=R.length,i,j;
+  if(n<3)return 'few';
+  for(i=0;i<n;i++){
+    if(bimDlBack(R[i],R[(i+1)%n],R[(i+2)%n]))return 'cross';
+    for(j=i+2;j<n;j++)if(!(i===0&&j===n-1)&&bimDlMeet(R[i],R[(i+1)%n],R[j],R[(j+1)%n]))return 'cross';
+  }
+  return bimDlArea(R)<BIM_DL.least?'small':'';
+}
+
+/* site-draw-run.js -- V386 (docs/work-orders/v386/SPEC.md): a lot drawn on the map. The drawing is the app's own tool (A3D.sk, 'lot'), so
+   snaps, typed lengths and the last point back are the ones there are; the card is the lots' own (site-lots-run.js), so what follows a
+   lot found by its address follows this one. Where the City's zoning is known it is asked for while the corners are pressed. */
+var A3D_DL={n:-1,city:null,key:'',map:''};
+/* the map to show, given the project's own: while a lot is drawn or its card is open, the satellite picture (finding an address turns the
+   street map on, which shows no fences or walls) or the one its card was asked for. The project's setting is not touched */
+function bimDlMap(style){
+  if(A3D_SLT.st!=='draw'&&A3D_SLT.st!=='zoning'&&!bimDlOpenLot())return style;
+  return A3D_DL.map||(style==='off'||style==='street'?'satellite':style);
+}
+function bimDlMapTurn(){A3D_DL.map=bimMapSettings().style==='street'?'satellite':'street';bimSltDraw();paint();}
+/* the drawn lot whose card is open: its corners can be dragged with nothing selected */
+function bimDlOpenLot(){
+  var S=A3D_SLT,o=S.st==='used'&&!S.fold&&S.own&&S.own.lot.drawn?objById(S.id):null;
+  return o?o.id:null;
+}
+function bimDlBegin(){
+  var org=bimMapOrigin(),s=org?bimSltCity(org):null,c=A3D.cam,plan=bimCameraIsPlan();
+  bimSltClose();closeDlg();
+  bimEnterDraftingMode();
+  bimRecordCmd(bimDlStart,'Draw the lot');
+  A3D.sel=null;A3D.sel2=null;A3D.selSet=[];
+  A3D.sk={tool:'lot',pts:[],y:0,on:null};
+  if(!plan||c.dist>500||Math.abs(c.tx)>300||Math.abs(c.tz)>300){c.tx=0;c.tz=0;c.dist=150;}
+  else if(c.dist<100)c.dist=100;   /* a new project's plan shows less than a lot */
+  A3D_DL.key=bimSltKey();A3D_DL.n=-1;A3D_DL.map='';
+  A3D_DL.city=s?bimSltFetch(s,bimSltArea(org),org).then(function(r){return r.zones?{svc:s,lots:r.lots,zones:r.zones}:null;}).then(null,function(e){
+    if(!(e&&(e.http||e.bad||e.said)))console.warn('[BIM] The zoning of a drawn lot',e);
+    return null;
+  }):null;
+  A3D_SLT.key=A3D_DL.key;A3D_SLT.doc=A3D_DOCS.active;
+  bimSltSet('draw');
+  return true;
+}
+/* the command and the buttons: a lot there already is replaced only when asked. A promise of whether the drawing began */
+function bimDlStart(){return bimSltReplace('Drawing a lot','Draw a lot').then(function(ok){return ok&&bimDlBegin();});}
+/* a corner pressed or typed. xy: the screen's point, when it was pressed */
+function bimDlPoint(sk,p,xy){
+  var P=sk.pts,n=P.length,V=camVecs(A3D.cam),touch=typeof window.matchMedia==='function'&&window.matchMedia('(pointer:coarse)').matches;
+  function by(q,px){var s=xy&&toScreen([q[0],sk.y,q[1]],V,cvW(),cvH());return bimDlRing([q,p]).length<2||!!s&&Math.abs(s[0]-xy[0])<px&&Math.abs(s[1]-xy[1])<px;}
+  if(n>=3&&by(P[0],touch?22:9))return bimDlDone();
+  if(n&&by(P[n-1],4))return n>=3&&bimDlDone();   /* a double click ends it */
+  if(n&&bimDlHits(P,p,false)){a3dToast('That side would cross one already drawn');return false;}
+  P.push(p);sk.hover=null;   /* a finger leaves no pointer behind */
+  bimSyncStatusHint();paint();
+  return true;
+}
+/* closed: the lot is made, or it says why not and goes on */
+function bimDlDone(){
+  var sk=A3D.sk,R,why,C=A3D_DL.city,key=A3D_DL.key,doc=A3D_SLT.doc,seq,wait;
+  if(!sk||sk.tool!=='lot')return false;
+  R=bimDlRing(sk.pts);why=bimDlWhy(R);
+  if(why){a3dToast(BIM_DL_WHY[why]);return false;}
+  A3D.sk=null;A3D_DL.city=null;
+  bimSyncStatusHint();
+  if(!C){bimDlUse(R,null);return true;}
+  bimSltSet('zoning');seq=A3D_SLT.seq;
+  wait=new Promise(function(res){setTimeout(function(){res(null);},8000);});   /* a slow answer does not hold the lot back */
+  Promise.race([C,wait]).then(function(city){
+    if(seq!==A3D_SLT.seq||key!==bimSltKey()||doc!==A3D_DOCS.active)return;
+    bimDlUse(R,city);
+  });
+  return true;
+}
+function bimDlUse(R,city){
+  var S=A3D_SLT,l={i:'drawn',drawn:true,rings:[{pts:R,hole:false}],p:{}};
+  S.svc=city?city.svc:BIM_SL_OWN;S.lots=(city?city.lots:[]).concat([l]);S.zones=city?city.zones:null;
+  S.sel=l.i;S.d=0;S.said='';S.st='lots';S.key=bimSltKey();S.doc=A3D_DOCS.active;
+  return bimSltUse();
+}
+/* ---- a corner dragged ---- */
+function bimDlCorners(o){
+  var g;
+  if(!bimIsProperty(o)||!o.drawn)return null;
+  g=bimTraverse(o.start,o.legs).ring;
+  return g.length===o.legs.length?g:null;
+}
+/* the corner i of the lot o, at p in the lot's own metres; refused when the sides would cross */
+function bimDlDrag(o,i,p){
+  var R=bimDlCorners(o);
+  if(!R||!R[i])return false;
+  R[i]=[p[0],p[1]];
+  if(bimDlRing(R).length!==R.length||bimDlWhy(R))return false;
+  o.start=R[0];o.legs=bimLegsFromRing(R);
+  return true;
+}
+/* let go: the limits that go by the lot's size or front are worked out again, in the same undo step */
+function bimDlDropped(o){
+  var S=A3D_SLT;
+  if(S.st==='used'&&S.id===o.id&&S.lim&&S.lim.run){setUndoSuspend(true);try{bimSltFront(bimZn().frontLeg||0);}finally{setUndoSuspend(false);}}
+}
+/* ---- the card ---- */
+function bimDlCardHtml(b,row){
+  var P=A3D.sk&&A3D.sk.pts||[],n=P.length,R=bimDlRing(P);
+  if(A3D_SLT.st==='zoning')return '<b>The lot</b><p>Looking up its zoning ...</p>';
+  return '<b>Draw the lot</b><p>'+(!n?'Press each corner. Start along the street: the first side is taken as the front.':n<3?'Press the next corner, or type a length.':'Press the next corner, or the first one again to close it.')+'</p>'+
+    '<p>'+(n?n+(n===1?' corner':' corners')+(R.length>2?', '+bimSltM2(bimDlArea(R)):''):'')+'</p>'+
+    (bimMapOrigin()?'':'<p>The site has no address yet, so there is no map under it.</p>')+
+    row((n>2?b('done','Finish',true):'')+(n?b('back','Corner back'):'')+(bimMapOrigin()?b('map',bimMapSettings().style==='street'?'Satellite':'Street map'):'')+b('close','Stop'));
+}
+/* on every paint while the card is up: it follows the corners, and goes with the tool */
+function bimDlFollow(){
+  var sk=A3D.sk;
+  if(A3D_SLT.st!=='draw')return;
+  if(!sk||sk.tool!=='lot'||A3D_SLT.doc!==A3D_DOCS.active){A3D_DL.city=null;bimSltClose();return;}
+  if(sk.pts.length!==A3D_DL.n){A3D_DL.n=sk.pts.length;bimSltDraw();}
+}
+/* ---- on the drawing: the land inside, each side's length, the area, the first corner once it can be closed ---- */
+function bimDlLabel(ctx,t,x,y,strong){
+  var w;
+  ctx.font=(strong?'600 13px':'11px')+' system-ui,sans-serif';w=ctx.measureText(t).width;
+  ctx.fillStyle='rgba(20,22,26,0.85)';ctx.fillRect(x-w/2-5,y-9,w+10,18);
+  ctx.fillStyle='#ffffff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);
+}
+function bimDlPreview(ctx,V,W,H,sk){
+  var h=sk.hover,P=sk.pts,n=P.length,q=h?[h.x,h.z]:null,R=bimDlRing(q?P.concat([q]):P),shut=n>2&&q&&bimDlRing([P[0],q]).length<2,bad=!!q&&n>1&&bimDlHits(P,q,shut),S,s,a,b,x=0,y=0;
+  function at(p){return toScreen([p[0],sk.y,p[1]],V,W,H);}
+  if(!n)return;
+  S=R.map(at);
+  ctx.save();
+  ctx.beginPath();S.forEach(function(p,i){if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);x+=p[0]/S.length;y+=p[1]/S.length;});ctx.closePath();
+  if(S.length>2){ctx.fillStyle=bad?'rgba(255,95,86,0.28)':'rgba(31,122,224,0.28)';ctx.fill();}
+  ctx.strokeStyle=bad?'#ff5f56':'#7db7ff';ctx.lineWidth=1.4;ctx.setLineDash([6,4]);ctx.stroke();ctx.setLineDash([]);
+  s=P.map(at);
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=3;ctx.beginPath();s.forEach(function(p,i){if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);});ctx.stroke();
+  for(var i=0;i<n;i++){
+    ctx.fillStyle='#1f7ae0';ctx.strokeStyle='#ffffff';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.arc(s[i][0],s[i][1],i===0&&n>2?8:4.5,0,Math.PI*2);ctx.fill();ctx.stroke();
+    if(!i)continue;
+    a=s[i-1];b=s[i];
+    if(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])>56)bimDlLabel(ctx,bimFmtLen(Math.sqrt(Math.pow(P[i][0]-P[i-1][0],2)+Math.pow(P[i][1]-P[i-1][1],2))),(a[0]+b[0])/2,(a[1]+b[1])/2);
+  }
+  if(R.length>2&&!bad&&bimDlArea(R)>=1)bimDlLabel(ctx,bimSltM2(bimDlArea(R)),x,y,true);
+  ctx.restore();
+}
+function bimDlPrompt(n){
+  return !n?'Draw the lot  \u00b7  press its first corner, at the street':n<3?'Draw the lot  \u00b7  press the next corner, or type a length + Enter':'Draw the lot  \u00b7  press the next corner, or the first one to close it';
 }
 
 
@@ -64647,6 +64867,7 @@ function bimTilesSelect(tile, eye, h, fov, maxSse, parentRefine) {
     if(!o)return null;
     if(o.t==='sketch')return {pts:o.pts,y:o.y,kind:'sketch'};
     if(o.t==='solid'&&o.bim&&o.bim.type==='wall'&&o.bim.centerline)return {pts:o.bim.centerline,y:o.bim.baseY,kind:'wall'};
+    var lot=bimDlCorners(o);if(lot)return {pts:lot,y:o.y||0,kind:'lot'};   /* __acad3dV386 */
     var ap=bimAnnotGripPoints(o);   /* __acad3dV98 */
     if(ap)return {pts:ap,y:o.y||0,kind:'annot'};
     return null;
@@ -70688,7 +70909,7 @@ window.__acad3dV382='pushlines';
       if(g.kind==='grid'){   /* __acad3dV98: live only while that grid is the selection */
         var sgG=bimSelectedGrid();
         if(!sgG||sgG.id!==g.objId)continue;
-      }else if(g.objId!==A3D.sel)continue;
+      }else if(g.objId!==(A3D.sel||bimDlOpenLot()))continue;   /* __acad3dV386 */
       var dx=g.x-x,dy=g.y-y,d=Math.sqrt(dx*dx+dy*dy);
       if(d<bestD){bestD=d;best=g;}
     }
@@ -71227,7 +71448,7 @@ function bimOmRun(k){
       }
       return;
     }
-    var o=objById(A3D.sel);
+    var o=objById(A3D.sel||bimDlOpenLot());   /* __acad3dV386 */
     if(bimIsLocked(o))return;
     var ep=bimGetEditablePoints(o);
     if(!ep)return;
@@ -93823,6 +94044,7 @@ function bimRptPlan(families) {
           bimDragWallPoint(o,drag.idx,[snapped[0],snapped[1]]);
           bimPropagateFrom([o.id],'rebuild');   // __acad3dV52: live -- openings/rooms depending on this wall follow it
         }
+        else if(drag.kind==='lot'){if(bimDlDrag(o,drag.idx,[snapped[0],snapped[1]]))drag.moved=true;}   /* __acad3dV386 */
         else if(drag.kind==='annot'){   /* __acad3dV98 */
           bimDragAnnotPoint(o,drag.idx,[snapped[0],snapped[1]]);
         }
@@ -93868,7 +94090,7 @@ function bimRptPlan(families) {
   }
   function onUp(ev){
     if(!drag)return;
-    var wasSk=drag.sk,moved=drag.moved,add=drag.add,pan=drag.pan&&!add,wasGrip=drag.grip,wasMarquee=drag.marquee;
+    var wasSk=drag.sk,moved=drag.moved,add=drag.add,pan=drag.pan&&!add,wasGrip=drag.grip,wasMarquee=drag.marquee,lotGrip=drag.kind==='lot'&&drag.objId;
     var wasGridMv=drag.gridMv;   /* __acad3dV98 */
     var mx0=drag.x0,my0=drag.y0,mx1=drag.x,my1=drag.y;
     /* __acad3dV76: the gizmo follows the same deferred-propagation rule the body drag uses --
@@ -93905,7 +94127,7 @@ function bimRptPlan(families) {
                        failed:gizFailed,angle:rotAngle,rotFailed:rotFailed});
       return;
     }
-    if(wasGrip){refreshTree();paint();saveSoon();return;}
+    if(wasGrip){if(moved&&lotGrip)bimDlDropped(objById(lotGrip));refreshTree();paint();saveSoon();return;}   /* __acad3dV386 */
     if(wasGridMv&&moved){refreshProps();paint();saveSoon();return;}   /* __acad3dV98 */
     if(wasMarquee){
       if(moved){
@@ -96692,7 +96914,7 @@ function bimPaSteps(f){
   var design=f.masses>0||f.building,S=[],i;
   function put(id,name,v){S.push({id:id,name:name,state:v[0],say:v[1],act:v[2],next:false});}
   function after(v){return design?v:['todo','Draw a mass first',''];}
-  put('site','Site',!f.place?['todo','Set the location','location']:!f.lot?['todo','Draw the property line','property']:
+  put('site','Site',!f.place?['todo','Set the location','location']:!f.lot?['todo','Draw the lot','drawlot']:
     ['done',f.limits===false?'No zoning limits yet':'The location and the property line are set','']);
   put('mass','Mass',design?['done','Drawn','mass']:['todo','Draw a mass','mass']);
   put('building','Building',after(!f.building?['todo','Make building','makebuilding']:
@@ -96817,7 +97039,7 @@ function bimPbTemplate(F){return !F.p.masses&&!F.p.building&&!(F.d.gfa>0);}
 /* a step's one button: its words */
 function bimPbLabel(s,F){
   if(s.act==='mass')return F.p.building&&A3D.objs.some(function(o){return !!o.made;})?'Change the masses':s.state==='done'?'Draw another mass':bimPbTemplate(F)&&bimTpOf()?bimTpOf().draw:'Draw a mass';   /* __acad3dV385 */
-  return {location:'Set the location',property:'Draw the property line',makebuilding:F.p.changed?'Update the building':'Make building',building:'Open it in BIM',
+  return {location:'Set the location',drawlot:'Draw the lot',makebuilding:F.p.changed?'Update the building':'Make building',building:'Open it in BIM',
     analyzedesign:s.state==='todo'?'Analyze design':'Analyze again',presentdesign:'Present design'}[s.act]||'';
 }
 var BIM_PA_GO={site:['Zoning limits','zoning'],analyze:['Open Analyze','analyses'],present:['Open Presentation','presentation']};
@@ -96844,7 +97066,7 @@ function bimPbSiteHtml(s,F,b,g){
   function btn(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="'+act+'">'+bimEsc(t)+'</button>';}
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
     '<form class="a3d-pafind" data-pbaddr="1"><input type="search" maxlength="200" placeholder="Street and town" aria-label="The site\'s address" value="'+bimEsc(A3D_PA.addr||A3D.site&&A3D.site.address||'')+'"><button type="submit" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'">Find</button></form>'+
-    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
+    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(s.act==='drawlot'?btn('property','Type its bearings'):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
 }
 function bimPbCardHtml(k,F){
   if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
@@ -96971,6 +97193,7 @@ function bimPbAct(a){
   if(a==='lotcard')bimSltFold(false);   /* __acad3dV384 */
   else if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
+  else if(a==='drawlot')bimDlStart();   /* __acad3dV386 */
   else if(a==='property')openPropertyDlg(null);
   else if(a==='mass'){if(A3D.objs.some(function(o){return !!o.made;}))bimMbUnmake('');else bimTpMass();}
   else if(a==='plain')bimMnNew();
@@ -97155,7 +97378,7 @@ function bimRoBegin(){
 var BIM_CS_MOST=9;
 /* the step in use: [name, id, the drawing tools it lights for] */
 var BIM_CS_STEPS={
-  site:[['Address','cs:address'],['Lots','path:lots'],['Property line','cmd:PROPERTYLINE'],['Zoning','cmd:ZONING'],['Map','cmd:MAP'],['Around it','cmd:CONTEXT'],
+  site:[['Address','cs:address'],['Lots','path:lots'],['Draw the lot','cmd:DRAWLOT','lot'],['Zoning','cmd:ZONING'],['Map','cmd:MAP'],['Around it','cmd:CONTEXT'],
     ['Survey','cmd:SURVEY'],['Civil','view:site'],['Measure','cmd:DIST','inqdist']],
   mass:[['Select','cs:select'],['Draw a mass','path:mass'],['Box','act:box'],['Push a face','cmd:PRESSPULL'],['Use','cmd:USAGE'],['Copy','cmd:COPY'],
     ['Costs','path:deal'],['3D model','view:model3d'],['Measure','cmd:DIST','inqdist']],
@@ -97399,7 +97622,7 @@ function bimCsSync(force){
   if(sig===P.sig&&!force)return;
   if(P.shut&&P.shut!==sel)P.shut='';
   P.sig=sig;
-  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,slide:slide},A3D_MODKEY);
+  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,slide:slide},A3D_MODKEY);
   bimCsPut('a3d-ckeys',K.map(function(k){return '<span><kbd>'+bimEsc(k[0])+'</kbd> '+k[1]+'</span>';}).join(''));
   [].forEach.call(document.querySelectorAll('#a3d-ctools [data-csk],#a3d-ctools [data-csm="cs:select"],#a3d-ctools [data-csm="cs:pan"],#a3d-ctools [data-csm="cmd:PRESSPULL"]'),function(b){
     var id=b.getAttribute('data-csm');
@@ -100152,6 +100375,7 @@ var BIM_WORDS=[
   [['truss','joist','framing'],['craft:bim:framing']],
   [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
   [['shear tab'],['craft:detail:act:sheartabs']],
+  [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','path:lots','cmd:PROPERTYLINE']],
   [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE','path:mass']],
   [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
   [['space evenly','spread out','equal spacing','equal gaps'],['cmd:DISTRIBUTE','cmd:ALIGN','cmd:ARRAYRECT']],
@@ -104443,6 +104667,7 @@ function bimWdNote(q,T){
     align:function(){openAlignDlg();},
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
+    drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},

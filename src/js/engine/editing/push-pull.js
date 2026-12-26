@@ -15,6 +15,7 @@ import { bimDispLen, bimUnitLabel } from '../properties/palette.js';
 import { bimUnFeet, bimUnTyped } from '../properties/units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { toScreen } from '../io/import-entry.js';
+import { bimDlOpenLot } from '../map/site-draw-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_GIZ } from '../gizmo/transform-gizmo.js';
 import { BIM_HT, bimHtPick, bimHtReach } from '../gizmo/heights.js';
@@ -473,7 +474,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(g.kind==='grid'){   /* __acad3dV98: live only while that grid is the selection */
         var sgG=bimSelectedGrid();
         if(!sgG||sgG.id!==g.objId)continue;
-      }else if(g.objId!==A3D.sel)continue;
+      }else if(g.objId!==(A3D.sel||bimDlOpenLot()))continue;   /* __acad3dV386 */
       var dx=g.x-x,dy=g.y-y,d=Math.sqrt(dx*dx+dy*dy);
       if(d<bestD){bestD=d;best=g;}
     }

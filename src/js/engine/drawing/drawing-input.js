@@ -31,6 +31,7 @@ import { bimOcctEdgeClick, bimOcctEdgeDraw, bimOcctEdgeFinish } from '../solids/
 import { bimJointAxisPoint } from '../assembly/joints.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimCdStreet } from '../map/clear-drawing.js';
+import { bimDlDone, bimDlPoint, bimDlPreview, bimDlPrompt } from '../map/site-draw-run.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPtHover } from '../gizmo/pointer-answers.js';
 import {
@@ -95,7 +96,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   /* __acad3dV93: circle was missing. skPlacePoint has handled a typed circle radius since
      V87, but this gate is upstream of it, so the buffer never opened and the keystrokes fell
      through to the viewport. polygon joins on the same terms. */
-  var BIM_COORD_TOOLS={line:1,poly:1,wall:1,rect:1,stair:1,arc:1,circle:1,polygon:1,point:1,xline:1,boundary:1,hatch:1,
+  var BIM_COORD_TOOLS={line:1,poly:1,lot:1,wall:1,rect:1,stair:1,arc:1,circle:1,polygon:1,point:1,xline:1,boundary:1,hatch:1,
     /* __acad3dV255: the drafting track's point-taking tools, so a typed point, a typed distance and Enter reach them */
     move:1,copy:1,stretch:1,circle2p:1,circle3p:1,ellipse:1,revcloud:1,inqid:1,inqdist:1,inqarea:1,dimbase:1,dimcont:1,dimord:1,attdef:1,revolveaxis:1,donut:1,wipeout:1,circlettr:1,occtedge:1,jointaxis:1};
 
@@ -155,12 +156,13 @@ import { cvH, cvW } from '../ui/canvas-size.js';
        after you have drawn a series of two or more segments" -- so 3 points. PLINE's own
        transcripts offer Close after ONE segment -- so 2 points. */
     if(sk.tool==='line')return sk.pts.length>=3;
-    if(sk.tool==='poly')return sk.pts.length>=3;
+    if(sk.tool==='poly'||sk.tool==='lot')return sk.pts.length>=3;   /* __acad3dV386 */
     return false;
   }
   function bimCloseCurrent(){
     var sk=A3D.sk;if(!bimCanClose(sk))return false;
     if(sk.tool==='line')finishLine(true);
+    else if(sk.tool==='lot')bimDlDone();
     else finishPoly();
     bimSyncStatusHint();
     return true;
@@ -169,6 +171,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var sk=A3D.sk;if(!sk)return false;
     if(sk.tool==='line'){if(sk.pts.length>=2)finishLine(false);else{A3D.sk=null;paint();}}
     else if(sk.tool==='poly'){if(sk.pts.length>=2)finishPoly(true);else{A3D.sk=null;paint();}}   /* __acad3dV100: Enter ends it OPEN */
+    else if(sk.tool==='lot')bimDlDone();   /* __acad3dV386 */
     else if(sk.tool==='inqarea')bimInquiryFinish(sk);   /* __acad3dV255 */
     else if(sk.tool==='wipeout')bimWipeoutFinish(sk);   /* __acad3dV265 */
     else if(sk.tool==='occtedge')bimOcctEdgeFinish(sk);   /* __acad3dV266 */
@@ -291,6 +294,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var n=sk.pts?sk.pts.length:0;
     if(sk.tool==='line')return n?('Specify next point'+bimPromptOpts(sk)+':'):'Specify first point:';
     if(sk.tool==='poly')return n?('Specify next point'+bimPromptOpts(sk)+':'):'Specify start point:';
+    if(sk.tool==='lot')return bimDlPrompt(n);   /* __acad3dV386 */
     if(sk.tool==='rect')return n?'Specify other corner point:':'Specify first corner point:';
     if(sk.tool==='circle')return n?'Specify radius:':'Specify center point:';
     if(sk.tool==='circle2p')return n?'Specify second end point of circle\'s diameter:':'Specify first end point of circle\'s diameter:';
@@ -368,6 +372,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      skipped and everything else behaves identically. */
   function skPlacePoint(gx,gz,xy){
     var sk=A3D.sk;if(!sk)return;
+    if(sk.tool==='lot'){bimDlPoint(sk,[gx,gz],xy);return;}   /* __acad3dV386 */
     if(bimIsDmTool(sk)){bimDmPoint(sk,[gx,gz]);return;}
     if(bimIsDrawExtra(sk)){bimDrawExtraPoint(sk,[gx,gz]);return;}   /* __acad3dV253 */
     if(bimIsInquiryTool(sk)){bimInquiryPoint(sk,[gx,gz]);return;}   /* __acad3dV255 */
@@ -821,6 +826,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   function drawSkLivePreview(ctx,V,W,H){
     var sk=A3D.sk;
     if(!sk)return;
+    if(sk.tool==='lot')bimDlPreview(ctx,V,W,H,sk);   /* __acad3dV386 */
     if(sk.tool==='occtedge')bimOcctEdgeDraw(ctx,V,W,H);   /* __acad3dV266 */
     if(sk.pts.length&&sk.hover){
       var last=sk.pts[sk.pts.length-1];
