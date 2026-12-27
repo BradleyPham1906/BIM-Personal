@@ -24,7 +24,7 @@ const near = (a, b, e, m) => assert.ok(Math.abs(a - b) <= (e === undefined ? 1e-
 
 const TOOL = { name: 'layout_bays', description: 'Lay rooms out on bays', group: 'edit',
   inputSchema: { type: 'object', required: ['bay'], properties: { bay: { type: 'number', minimum: 3, maximum: 12 }, count: { type: 'integer', default: 4 }, mode: { type: 'string', enum: ['spine', 'none'] } } } };
-/* BimCraft's own documented header (runtime/bimcraft-app/0.13.0/.../addons/python/scripts.js, lines 8 to 15) */
+/* BimCraft's own documented header (runtime/bimcraft-app/0.16.0/.../addons/python/scripts.js, lines 8 to 15) */
 const HEADER = '# button: Make a plate\n# input width: number(1..500) = 100 | Width in mm\n# input kind: choice(plate, tube) = plate | Kind\n# input name: text = Plate | Name\n# input solid: bool = true | Make it solid\n# input count: integer(1..10) = 3 | Copies\nprint(cadcraft.inputs)';
 test('WO-01 the schema check: types, ranges, enums, required, nested paths', () => {
   const c = fn('bimSchemaCheck');

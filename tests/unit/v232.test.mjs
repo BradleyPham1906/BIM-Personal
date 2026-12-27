@@ -4,7 +4,7 @@
      node --test --test-name-pattern="WO-01" tests/unit/v232.test.mjs
    A function not built yet fails its own cases and no others. The file is read as text.
    Expected values are worked by hand from the spec's sizes (BIM_NC); the import case is a graph in BimCraft's own
-   visual-script format (runtime/bimcraft-app/0.13.0/.../addons/visual-script/graph.js, its header). */
+   visual-script format (runtime/bimcraft-app/0.16.0/.../addons/visual-script/graph.js, its header). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
