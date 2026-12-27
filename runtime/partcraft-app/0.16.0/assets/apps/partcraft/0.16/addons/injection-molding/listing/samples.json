@@ -1,0 +1,52 @@
+[
+ {
+  "title": "Enclosure lid with ribs and screw bosses",
+  "filename": "enclosure-lid-ribs-bosses.partcraft.json",
+  "url": "https://cdn.getcadcraft.com/assets/data/injection-molding-samples/enclosure-lid-ribs-bosses.partcraft.json",
+  "bytes": 13959,
+  "shows": "The easy first run: a flat 70 x 45 mm lid in ABS, 2 mm wall, two ribs and four screw bosses, one 4 mm gate at the center of the underside.",
+  "lookFor": "The fill front spreading evenly from the gate (Front time plot), and the sink mark risk opposite the bosses and ribs (Sink plot).",
+  "grade": "abs",
+  "expected": "About 1.2 s fill, peak pressure about 17 MPa, cycle about 21 s, no short shot; sink marks of about 50 micrometers opposite the bosses and a shear stress warning. The run takes about a minute."
+ },
+ {
+  "title": "Thin-wall connector housing with windows and snap ridges",
+  "filename": "thin-wall-connector-snaps.partcraft.json",
+  "url": "https://cdn.getcadcraft.com/assets/data/injection-molding-samples/thin-wall-connector-snaps.partcraft.json",
+  "bytes": 19396,
+  "shows": "A 52 x 14 mm housing in ABS with a 0.9 mm wall, two windows and four small snap ridges, gated at one short end. The thin wall gives the highest pressure of the set.",
+  "lookFor": "Peak pressure and the shear rate and shear stress warnings; then set melt 215, mold 40 and fill time 1.5 s and run again: the pressure rises and a hesitation warning appears.",
+  "grade": "abs",
+  "expected": "About 0.6 s fill, peak pressure about 67 MPa, cycle about 10.5 s, no short shot, shear warnings. The colder, slower setting gives about 110 MPa. The run takes about half a minute."
+ },
+ {
+  "title": "Curved shell housing with one straight leg",
+  "filename": "curved-shell-housing-warp.partcraft.json",
+  "url": "https://cdn.getcadcraft.com/assets/data/injection-molding-samples/curved-shell-housing-warp.partcraft.json",
+  "bytes": 8574,
+  "shows": "A quarter-round shell (inner radius 14, wall 2, 26 long) in PC/ABS that carries on as a straight leg on one side only; the uneven shape is what bends the part after molding.",
+  "lookFor": "The warpage result and its causes (shrinkage and cooling difference); press Show on the model to see the part bend.",
+  "grade": "pc-abs",
+  "expected": "About 1.4 s fill, peak pressure about 9 MPa, cycle about 13 s, warpage about 0.05 mm (shrinkage about 70 % of it, cooling about 30 %). The run takes about 15 seconds."
+ },
+ {
+  "title": "Small cover for a four-cavity mold (runner balance)",
+  "filename": "multi-cavity-cover-runner.partcraft.json",
+  "url": "https://cdn.getcadcraft.com/assets/data/injection-molding-samples/multi-cavity-cover-runner.partcraft.json",
+  "bytes": 10998,
+  "shows": "One 36 x 24 mm cover in PP with two ribs; the mold is set to four identical cavities on an in-line (natural) runner, so the runner network is solved with the part.",
+  "lookFor": "The warning that the cavities fill apart in time, then switch the runner layout to balanced and run again: the imbalance goes away. A weld line also shows in the fill results.",
+  "grade": "pp-copo-20",
+  "expected": "Part fill about 0.8 s at about 2.7 MPa (cycle about 11.6 s). The natural runner fills the cavities about 150 % apart in time; the balanced runner gives 0 %. The run takes about 25 seconds."
+ },
+ {
+  "title": "Glass-filled L bracket (fiber orientation and warp)",
+  "filename": "glass-filled-bracket-fiber-warp.partcraft.json",
+  "url": "https://cdn.getcadcraft.com/assets/data/injection-molding-samples/glass-filled-bracket-fiber-warp.partcraft.json",
+  "bytes": 9092,
+  "shows": "A 3 mm L bracket (40 x 30 base, 25 tall upright, two mounting holes) in nylon with 30 % glass fiber; the fibers line up with the flow and shrink the part unevenly.",
+  "lookFor": "Warpage and its causes (fiber orientation is the largest), then move the gate to the corner of the base at 0, 0 and run again: the warpage doubles.",
+  "grade": "pa6-gf30",
+  "expected": "About 1.0 s fill, peak pressure about 2.3 MPa, cycle about 23 s, warpage about 0.14 mm (about 0.27 mm with the gate in the corner); sink mark risk at the thick corner. The run takes about 10 seconds."
+ }
+]

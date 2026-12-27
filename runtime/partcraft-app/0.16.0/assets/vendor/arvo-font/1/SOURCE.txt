@@ -1,0 +1,10 @@
+Arvo (Regular, Bold, Italic, Bold Italic).
+Source: https://github.com/google/fonts/tree/main/ofl/arvo (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same source).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  6239b2edee762db0ab99343137c9ba15ae81fc843da2e76a0a395781748cc21f  Arvo-Bold.ttf
+  fc29e57f5558873e41ca9ff9a9c77521565f12c6972756d0fbcc592e1f0f4edb  Arvo-BoldItalic.ttf
+  a2eb63a0771b8d13d8e54bf650a02aef813eeaa2e10f6298358e6b15d26c6686  Arvo-Italic.ttf
+  f41bd41471ec2db7140351bdde614da5341524503598ff7fe79f3c89c13b605e  Arvo-Regular.ttf

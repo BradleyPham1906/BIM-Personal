@@ -1,0 +1,7 @@
+Varela Round (Regular).
+Source: https://github.com/google/fonts/tree/main/ofl/varelaround (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same folder).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  e1e47eb66dbc2ddc106661338e712d9176c9e83c669a82fde155324823d03aa2  VarelaRound-Regular.ttf

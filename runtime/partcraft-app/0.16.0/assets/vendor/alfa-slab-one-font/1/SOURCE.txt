@@ -1,0 +1,7 @@
+Alfa Slab One (Regular).
+Source: https://github.com/google/fonts/tree/main/ofl/alfaslabone (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same source).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  28664afa698a3393bd5a29eec750230a0645c5301d62200e5f2d3a027fb2299d  AlfaSlabOne-Regular.ttf

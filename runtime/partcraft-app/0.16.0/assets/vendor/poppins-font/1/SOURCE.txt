@@ -1,0 +1,10 @@
+Poppins (Regular, Bold, Italic, Bold Italic).
+Source: https://github.com/google/fonts/tree/main/ofl/poppins (fetched 2026-12-13). Unmodified.
+Licence: SIL Open Font License 1.1 (LICENSE, from the same source).
+Used by PartCraft's sketch Text tool (text-font.js): letter outlines are read from these files into closed profiles.
+
+sha256:
+  983676516167748b74de6f4771fb384c664fd913acb8b471122ecacf5da5ea6c  Poppins-Bold.ttf
+  3572ac8116a0ac7317d342262b29937bcbaf94d8f03f90df6fe666fa7e2fb43a  Poppins-BoldItalic.ttf
+  4fa76ae75b40f926420514044722cb97f32186cafd3b38263cc34dad7174d46d  Poppins-Italic.ttf
+  7e65201e9b79159e2300267cc885e16c8dcef2424cdfa09a29bfb0980a94a7ba  Poppins-Regular.ttf
