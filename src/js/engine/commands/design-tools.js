@@ -173,8 +173,8 @@ import { bimSdkRun } from './flows-panel.js';
       if(!frame||!A3D_BCA.ready||!frame.contentWindow.bimcraftControl){setTimeout(start,200);return;}
       var doc=frame.contentDocument,script=doc.createElement('script');
       script.type='module';
-      script.textContent="import {createPyHost} from './assets/apps/bimcraft/0.13/addons/python/lib/client.js';"+
-        "import {makeToolHost} from './assets/apps/bimcraft/0.13/addons/python/lib/bridge.js';"+
+      script.textContent="import {createPyHost} from './assets/apps/bimcraft/0.16/addons/python/lib/client.js';"+
+        "import {makeToolHost} from './assets/apps/bimcraft/0.16/addons/python/lib/bridge.js';"+
         "window.dispatchEvent(new CustomEvent('design-python-ready',{detail:{createPyHost,makeToolHost}}));";
       var runtime=new URL('assets/vendor/cpython-wasi/3.14.7/',doc.baseURI).href;
       var timer=setTimeout(function(){finish('Could not load the BIM Python modules.');},15000);
@@ -186,7 +186,7 @@ import { bimSdkRun } from './flows-panel.js';
             if(BIM_DESIGN.runner!==job)throw new Error('Script stopped');
             var r=bimDesignCall(k,args);if(!r.ok)throw new Error(r.why);return r.result;
           }});
-          job.host=ev.detail.createPyHost({workerUrl:new URL('assets/apps/bimcraft/0.13/addons/python/lib/worker.js',doc.baseURI).href,
+          job.host=ev.detail.createPyHost({workerUrl:new URL('assets/apps/bimcraft/0.16/addons/python/lib/worker.js',doc.baseURI).href,
             runtime:{wasm:runtime+'python.wasm',stdlib:runtime+'python-stdlib.zip'},
             onOutput:function(stream,s){output=(output+s).slice(-32000);write(output);},
             handler:bridge.handler});
