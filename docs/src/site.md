@@ -182,7 +182,7 @@ tab opens it, any other tab leaves it, and so do `SITEWORKSPACE` (also `ANALYSIS
   last. Press an analysis in the model and it is drawn alone, with its key; tick others to draw them under it.
   Nothing opens in place: what you press is shown on the right. The search finds a category by its name, its
   question, its findings and the words of its analyses, their buttons and their settings.
-- **On the right, what you picked**, where Properties is while nothing is selected:
+- **On the right, what you picked**, under **Results**:
   - **Overview:** the site, the analyses run, the findings, the red flags first, the ten categories counted (each a
     link), what Analyze site fetched step by step, and **Analyze site**;
   - **a category:** its question, what was found, the analyses that answer it, its data (the context, the zoning,

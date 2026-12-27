@@ -7,6 +7,8 @@ import { A3D_MDC } from '../model/modelcraft-app.js';
 import { A3D_DTC } from '../detail/detailcraft-app.js';
 import { bimMirStart, bimMirStop } from '../bim/bim-mirror.js';
 import { bimShellDockW } from './tool-palette.js';
+import { bimCsOne } from './clean-screen.js';
+import { bimRpDraw, bimRpPane } from './right-tabs-run.js';
 
 /* __acad3dV349d: the docks fed by every app. The owner, 2026-12-06, the reference studio's frame: one left dock and one
    Properties pane whatever app draws the view. When a sister app's view is on screen on a computer, its own left panel
@@ -40,7 +42,7 @@ function bimCdockPick(list){
 }
 
 /* ---- live ---- */
-function bimCdockOn(){var b=document.body;return b.classList.contains('a3d-ribbon')&&b.classList.contains('a3d-revitdock');}
+function bimCdockOn(){var b=document.body;return b.classList.contains('a3d-ribbon')&&(b.classList.contains('a3d-revitdock')||bimCsOne());}   /* __acad3dV407 */
 function bimCdockDoc(D){try{return D.frame.contentDocument;}catch(e){return null;}}
 /* the icon font the copies' buttons draw with (Bootstrap Icons, MIT), from the app's own copy, once (as Civil's, V337) */
 function bimCdockIcons(d){
@@ -67,7 +69,7 @@ function bimCdockSync(){
   D=BIM_CDOCK_ST[id]();d=bimCdockDoc(D);
   if(!d)return '';
   S=bimCdockSides(d);
-  lp=document.getElementById('a3d-leftpanel');dock=document.getElementById('a3d-dockprops');
+  lp=document.getElementById('a3d-leftpanel');dock=bimRpPane();
   if(!S.left||!lp)return '';
   left=document.getElementById('a3d-craftleft');
   if(!left){left=document.createElement('div');left.id='a3d-craftleft';left.className='a3d-tabbody a3d-craft-left a3d-mir';lp.appendChild(left);}
@@ -82,7 +84,7 @@ function bimCdockSync(){
   d.documentElement.classList.add('a3d-docked');
   bimCdockIcons(d);
   A3D_CDOCK.id=id;
-  document.body.classList.add('a3d-craftdock');
+  document.body.classList.add('a3d-craftdock');bimRpDraw();
   /* the left panel, which the app shut for its own panels (V337c), opens again when they come in: they are in it now */
   sh=document.getElementById('a3d-shell');
   if(fresh&&sh&&sh.classList.contains('collapsed')){sh.classList.remove('collapsed');try{bimShellDockW();}catch(eW){}}

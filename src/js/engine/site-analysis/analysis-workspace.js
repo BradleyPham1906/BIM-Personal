@@ -42,6 +42,7 @@ import { bimShellDrawer, bimShellOverlay } from '../assets/library-drag.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimLkGround } from '../ui/light-look.js';
+import { bimCsClean } from '../ui/clean-screen.js';
 
   /* ================= __acad3dV171b: the analysis workspace =================
      docs/research/research-analysis-workspace.md. The site analysis is a place one goes into and leaves, as archiMap's
@@ -591,11 +592,11 @@ import { bimLkGround } from '../ui/light-look.js';
     var t=document.getElementById('a3d-rpttl');
     if(A3D_AW.on||document.getElementById('a3d-awbar'))bimAwBar();
     if(!t)return;
-    t.textContent=bimAwOwns()&&!A3D_AW.props?'Analysis':'Properties';
+    t.textContent=bimAwOwns()&&!A3D_AW.props&&!bimCsClean()?'Analysis':'Properties';   /* __acad3dV407: on the clean screen it has a tab of its own, Results */
   }
 export {
   A3D_AW, BIM_AW_FINDS, bimAwAct, bimAwAfterRun, bimAwBg, bimAwBgHex, bimAwBtn, bimAwClear, bimAwCtxCol,
   bimAwEnter, bimAwFocus, bimAwFocusNow, bimAwHd, bimAwInk, bimAwKeyHtml, bimAwLeave, bimAwListHtml,
-  bimAwLook, bimAwOwns, bimAwPick, bimAwRefresh, bimAwRender, bimAwRowWords, bimAwSec, bimAwShown, bimAwState,
-  bimAwTab, bimAwTick, bimAwTitleSync, bimAwTraffic
+  bimAwLook, bimAwOwns, bimAwPick, bimAwRefresh, bimAwRender, bimAwRowWords, bimAwSec, bimAwSelKey,
+  bimAwShown, bimAwState, bimAwTab, bimAwTick, bimAwTitleSync, bimAwTraffic
 };

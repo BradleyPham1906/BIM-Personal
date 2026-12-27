@@ -96,6 +96,7 @@ import { bimBoardShow } from '../sheets/boards.js';
 import { bimBdeOwnsProps } from '../sheets/board-design-edit.js';
 import { bimBdePropsHtml, bimBdePropsWire } from '../sheets/board-design-props.js';
 import { a3drIcon } from '../ui/discipline-tabs.js';
+import { bimRpDraw, bimRpSort } from '../ui/right-tabs-run.js';
 import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
 
   /* ---- the panel ---- */
@@ -371,6 +372,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     bimAnalyzeRefresh();   /* __acad3dV141; __acad3dV162: the site analysis with it */
     bimAwTitleSync();   /* __acad3dV171b */
     bimStSoon();   /* __acad3dV391 */
+    bimRpDraw();   /* __acad3dV407 */
     bimRtSoon();bimArSoon(bimAwOwns()||bimBdeOwnsProps());   /* __acad3dV392 */
     if(!el.propsbody)return;
     if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
@@ -758,7 +760,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       else h+='<div class="a3d-propnote">Boundary is a snapshot'+(o.sourceType?(' of its source '+o.sourceType):'')+' \u2014 it will not update if that shape is edited later.</div>';
     }
     h+='<div class="a3d-papply"><button data-propf="apply">Apply</button></div>';
-    bimRenderInto(el.propsbody,h);   /* __acad3dV118: the panel keeps the focus through its own rebuild */
+    bimRenderInto(el.propsbody,bimRpSort(h));   /* __acad3dV407: in its order; __acad3dV118: the panel keeps the focus through its own rebuild */
   }
   function bimMakeImportedSketch(pts,y,closed,bulges){
     if(!pts||pts.length<2)return null;

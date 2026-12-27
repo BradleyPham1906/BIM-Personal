@@ -20,7 +20,6 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
 import { bimLkInk } from '../ui/light-look.js';
-import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV103: the property ================= */
@@ -147,7 +146,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.sqrt(dx*dx+dy*dy);
     if(!(L>1e-9))return;
     dx/=L;dy/=L;
-    var cx=W-48-bimCsInset(),cy=78,R=22;
+    var cx=W-48,cy=78,R=22;
     ctx.save();
     ctx.fillStyle='rgba(20,22,26,0.8)';ctx.beginPath();ctx.arc(cx,cy,R+6,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle=bimLkInk('#8f97a3');ctx.lineWidth=1;ctx.stroke();

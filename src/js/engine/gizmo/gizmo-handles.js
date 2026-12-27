@@ -34,7 +34,6 @@ import { BIM_OSNAP_NAMES, bimOsnapDrawMarker } from '../drawing/object-snaps.js'
 import { saveSoon } from '../core/objects-save.js';
 import { bimRelinkCopies, bimRelinkNote } from '../assets/blocks.js';
 import { drag, refreshTree, setDrag } from '../sheets/presentation-panel.js';
-import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   function bimGizmoVisible(){
@@ -381,7 +380,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(g.rings[i].pts[j][0]>maxX)maxX=g.rings[i].pts[j][0];
     }
     var bx=isFinite(maxX)?(maxX-tw-16):(g.ox+14),by=isFinite(minY)?(minY-28):(g.oy-30);
-    if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-bimCsInset()-tw-20));   /* __acad3dV378: clear of Properties */
+    if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-tw-20));   /* __acad3dV378: clear of Properties */
       by=Math.max(4,Math.min(at[1]-34,cvH()-24));}
     return [bx,by,tw+16,20];
   }

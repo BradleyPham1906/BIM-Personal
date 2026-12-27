@@ -90,5 +90,5 @@ function bimCsReach(){
 }
 export {
   BIM_CS_MENU, BIM_CS_SET, BIM_CS_SHOW, BIM_CS_STEPS, BIM_CS_VIEWS, bimCsFor, bimCsKeys, bimCsKind,
-  bimCsProps, bimCsReach, bimCsRead, bimCsStep
+  bimCsReach, bimCsRead, bimCsStep
 };

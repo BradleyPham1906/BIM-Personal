@@ -8,7 +8,8 @@ import { bimTbGrip, bimTbNow } from './tool-place.js';
 import { BIM_TG_MOST, BIM_TG_SAY, bimTgGroups, bimTgPick, bimTgRow, bimTgTip } from './tool-groups.js';
 import { bimTgIcon } from './tool-icons.js';
 import { bimFbFit, bimFbRoom } from './fit-bar.js';
-import { A3D_CS, bimCsClean, bimCsInset, bimCsPhone, bimCsPut, bimCsRun } from './clean-screen.js';
+import { A3D_CS, bimCsClean, bimCsPhone, bimCsPut, bimCsRun } from './clean-screen.js';
+import { bimRpNums } from './right-tabs-run.js';
 import { bimCmdCatalog } from '../commands/command-catalogue.js';
 
 /* tool-bar.js -- V405 (docs/work-orders/v405/SPEC.md): the step's toolbar drawn: an icon and its name, a line between the groups (tool-groups.js), as many as fit and the
@@ -85,7 +86,7 @@ function bimTgFit(){
   if(up){room={x:0,w:r.height-(bimTbNow()==='left'?140:n?290:160)};bar.style.left=bar.style.maxWidth='';}
   else{
     m=bar.getBoundingClientRect();
-    room=bimFbRoom({w:r.width,left:0,right:Math.max(bimCsInset(),a?r.right-a.left:0),nav:n&&n.bottom>m.top&&n.top<m.bottom?n.width:0,gap:bimCsPhone()?8:12});
+    room=bimFbRoom({w:r.width,left:0,right:a?r.right-a.left:0,nav:n&&n.bottom>m.top&&n.top<m.bottom?n.width:0,gap:bimCsPhone()?8:12});
     bar.style.left=Math.round(room.x+room.w/2)+'px';bar.style.maxWidth=Math.round(room.w)+'px';
   }
   sizes=B.map(function(b,i){return size(b)+(i&&b.getAttribute('data-g')!==B[i-1].getAttribute('data-g')?9+g:0);});   /* the line before a group goes with its first tool */
@@ -99,6 +100,7 @@ function bimTgFit(){
   C.forEach(function(c){c.hidden=!row.some(function(t,i){return t.line&&see[row[i+1].id]===c.getAttribute('data-g');});});
   more.hidden=!F.more;
   document.body.style.setProperty('--tb-w',up&&bimTbNow()==='right'?bar.offsetWidth+10+'px':'0px');   /* __acad3dV404: the view buttons stand clear of a toolbar at the right */
+  bimRpNums();
   bimTgStop();
 }
 /* the buttons the arrow keys go along, and the one of them Tab stops at */
