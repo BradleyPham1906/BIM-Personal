@@ -640,6 +640,7 @@ import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
   /* __acad3dV107: the sun and its shadows, read from the functions the renderer uses. */
   window.__a3dSunCalc=function(lat,lon,tz,d,t){return bimSunCalc(lat,lon,tz,d,t);};
   window.__a3dSunSettings=function(){return bimSunSettings();};
+  window.__a3dZone=function(){var s=(A3D.site&&A3D.site.sun)||{};return {tz:s.tz===undefined?null:s.tz,zone:s.zone||'',auto:!!s.tzAuto};};   /* __acad3dV395 */
   window.__a3dSunNow=function(){return bimSunNow();};
   window.__a3dShadowInfo=function(){return A3D.lastShadows||null;};
   window.__a3dShadowPoints=function(id){

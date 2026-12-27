@@ -18060,3 +18060,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - The toolbar's edge is `a3dScreen.bar`, left out at the foot. Classes on the body: `a3d-tb-top`, `a3d-tb-left`, `a3d-tb-right`.
 - Panel layouts are in `a3dPanelLayouts`; `bimKlRead` takes anything and keeps what it knows, twenty at most.
 - Escape goes through `ui/touch-input.js`, which is on the window first and stops the event: a listener added later never hears it. A drag that Escape must stop is asked there (`bimVdStop`).
+
+## Phase 395 (V395) - A time zone that does not depend on one busy service (2026-12-27)
+
+- `docs/work-orders/v395/`. New: `site/zone-table.js` (written by `tools/zone_table.py`) and four rules in `site/site-zone.js` (bimSz). `bimStuZone` in `map/site-setup.js` uses them.
+- The address service calls Reunion, Guadeloupe and Bonaire by their mother country: `bimSzHome` refuses a zone more than 1.9 hours from the longitude's.
+- `api.weather.gov/points` redirects a place with more than four decimals or a last zero, so it gets three decimals and a plain number. It says Phoenix time for the Navajo Nation, so it is asked last.
+- The address search keeps to one a second (`A3D_MAP.lastFind`): a check that searches twice must wait, or the second does nothing but say so.
+- `window.__a3dZone()` gives the hours, the zone's name and whether the app found them.

@@ -314,7 +314,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 7 | Start with one small window: address, units, lot | medium | small | 4.8. **Built: V387** |
 | 8 | Lots in more places, or draw a lot by clicking on the map | high | medium | 4.4: Austin. **Built: V386** |
 | 9 | Storeys changed on the building, by handle or key | medium | small | 4.8. **Built: V388** |
-| 10 | A time zone that does not depend on one busy service | medium | small | e01 |
+| 10 | A time zone that does not depend on one busy service | medium | small | e01. **Built: V395** |
 | 11 | The Civil mode's parking layout reached from the step path | medium | medium | line 13 |
 | 12 | A link others can open to look | high for a team | large, needs a server | line 30 |
 | 13 | People editing together | high for a team | large; a server, or the office-network way the desktop Studio describes | line 29 |
@@ -352,7 +352,6 @@ the most the limits allow), `map/colour-lens.js:69` (colour by use), `assets/tem
 - How both feel in use, timed on the same lot: **the owner's own screen recording of each would settle it.**
 - User reviews of both; the pages at G2 and Canadian Architect that refused.
 - Speed with a real map, terrain and neighbours, on the owner's computer.
-- Whether the time zone service is busy for the owner too.
 - Five videos Google's model could not open, among them Snaptrude's on its Program and Present modes; the webinars of 40 to 60 minutes.
 - A dropped .rvt may be offered to the Takeoff mode (`io/file-route.js:23`), whose own help says it does not read them (not tried).
 

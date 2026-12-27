@@ -121,6 +121,7 @@ test('C-13 bimStuSay: servers that failed alike are named together', () => {
   const f = X.bimStuSay;
   assert.equal(f(['a.org timed out', 'b.org timed out', 'c.org timed out']), 'OpenStreetMap: a.org, b.org and c.org timed out');
   assert.equal(f(['a.org timed out', 'b.org answered HTTP 504']), 'OpenStreetMap: a.org timed out; b.org answered HTTP 504');
+  assert.equal(f(['a.org is busy', 'b.org timed out', 'c.org timed out']), 'OpenStreetMap: a.org is busy; b.org and c.org timed out');
   assert.equal(f([]), 'OpenStreetMap: no answer');
 });
 test('C-13 bimDelaunay: a kept triangulation is the same, and is not handed out to be changed', () => {

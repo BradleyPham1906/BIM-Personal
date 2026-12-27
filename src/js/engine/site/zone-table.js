@@ -1,0 +1,14 @@
+/* zone-table.js -- V395 (docs/work-orders/v395/SPEC.md): the 223 countries that keep one time all over, written by tools/zone_table.py from
+   the IANA time zone database's zone.tab and zone1970.tab (public domain), 2026-12-27. Never edited by hand. A row is a continent, then each
+   country's two letters (ISO 3166) with its zone's place: Asia/vnHo_Chi_Minh is vn, Asia/Ho_Chi_Minh. */
+var BIM_SZ_ONE=[
+  'Africa/aoLuanda bfOuagadougou biBujumbura bjPorto-Novo bwGaborone cfBangui cgBrazzaville ciAbidjan cmDouala djDjibouti dzAlgiers egCairo ehEl_Aaiun erAsmara etAddis_Ababa gaLibreville ghAccra gmBanjul gnConakry gqMalabo gwBissau keNairobi lrMonrovia lsMaseru lyTripoli maCasablanca mlBamako mrNouakchott mwBlantyre mzMaputo naWindhoek neNiamey ngLagos rwKigali sdKhartoum slFreetown snDakar soMogadishu ssJuba stSao_Tome szMbabane tdNdjamena tgLome tnTunis tzDar_es_Salaam ugKampala zaJohannesburg zmLusaka zwHarare',
+  'America/agAntigua aiAnguilla arArgentina/Buenos_Aires awAruba bbBarbados blSt_Barthelemy boLa_Paz bqKralendijk bsNassau bzBelize coBogota crCosta_Rica cuHavana cwCuracao dmDominica doSanto_Domingo gdGrenada gfCayenne gpGuadeloupe gtGuatemala gyGuyana hnTegucigalpa htPort-au-Prince jmJamaica knSt_Kitts kyCayman lcSt_Lucia mfMarigot mqMartinique msMontserrat niManagua paPanama peLima pmMiquelon prPuerto_Rico pyAsuncion srParamaribo svEl_Salvador sxLower_Princes tcGrand_Turk ttPort_of_Spain uyMontevideo vcSt_Vincent veCaracas vgTortola viSt_Thomas',
+  'Arctic/sjLongyearbyen',
+  'Asia/aeDubai afKabul amYerevan azBaku bdDhaka bhBahrain bnBrunei btThimphu cyNicosia geTbilisi hkHong_Kong ilJerusalem inKolkata iqBaghdad irTehran joAmman jpTokyo kgBishkek khPhnom_Penh kpPyongyang krSeoul kwKuwait kzAlmaty laVientiane lbBeirut lkColombo mmYangon moMacau myKuala_Lumpur npKathmandu omMuscat phManila pkKarachi psGaza qaQatar saRiyadh sgSingapore syDamascus thBangkok tjDushanbe tlDili tmAshgabat twTaipei uzSamarkand vnHo_Chi_Minh yeAden',
+  'Atlantic/bmBermuda cvCape_Verde fkStanley foFaroe gsSouth_Georgia isReykjavik shSt_Helena',
+  'Europe/adAndorra alTirane atVienna axMariehamn baSarajevo beBrussels bgSofia byMinsk chZurich czPrague deBerlin dkCopenhagen eeTallinn fiHelsinki frParis gbLondon ggGuernsey giGibraltar grAthens hrZagreb huBudapest ieDublin imIsle_of_Man itRome jeJersey liVaduz ltVilnius luLuxembourg lvRiga mcMonaco mdChisinau mePodgorica mkSkopje mtMalta nlAmsterdam noOslo plWarsaw roBucharest rsBelgrade seStockholm siLjubljana skBratislava smSan_Marino trIstanbul vaVatican',
+  'Indian/ccCocos cxChristmas ioChagos kmComoro mgAntananarivo muMauritius mvMaldives reReunion scMahe ytMayotte',
+  'Pacific/asPago_Pago ckRarotonga fjFiji guGuam mhMajuro mpSaipan ncNoumea nfNorfolk nrNauru nuNiue pnPitcairn pwPalau sbGuadalcanal tkFakaofo toTongatapu tvFunafuti vuEfate wfWallis wsApia'
+];
+export { BIM_SZ_ONE };
