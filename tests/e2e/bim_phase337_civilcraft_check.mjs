@@ -46,7 +46,7 @@ ck(imp.surfaces === 1, 'the site has a ground surface (' + JSON.stringify(imp) +
 const tabs0 = await page.evaluate(() => [...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => b.getAttribute('data-ribtab')));
 const tabLabel = await page.evaluate(() => (document.querySelector('#a3d-ribbon [data-ribtab="civil"]') || {}).textContent);
 const rail = await page.evaluate(() => getComputedStyle(document.querySelector('#a3d-rail .a3d-railbtn[data-tab="civilcraft"]')).display);
-ck(tabs0.indexOf('civil') > tabs0.indexOf('struct') && tabs0.indexOf('struct') > tabs0.indexOf('arch') && tabs0.indexOf('arch') >= 0 && tabLabel === 'Site' && rail === 'none', 'Site is a tab of the ribbon (civil, V349c) after arch and struct, not a rail button (' + tabs0.join(', ') + ')');
+ck(tabs0.indexOf('civil') > tabs0.indexOf('struct') && tabs0.indexOf('struct') > tabs0.indexOf('arch') && tabs0.indexOf('arch') >= 0 && tabLabel === 'Civil' && rail === 'none', 'Civil is a tab of the ribbon (V349c; its name, V404) after arch and struct, not a rail button (' + tabs0.join(', ') + ')');
 await page.click('#a3d-ribbon [data-ribtab="civil"]');
 await page.waitForFunction(() => window.__a3dCivilCraft.state().ready, null, { timeout: 90000 });
 await page.waitForFunction(() => { const f = document.querySelector('.a3d-cca iframe'); const t = f && f.contentWindow.civilcraft && f.contentWindow.civilcraft.project.state.surface.tin; return t && t.pts.length === 25; }, null, { timeout: 30000 }).catch(() => {});

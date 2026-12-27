@@ -26,7 +26,7 @@ merged when its check passes.
 | v405 | The toolbar: an icon, a name, groups, variants | none | complete | |
 | v406 | The left panel: names on the rail, one project list | none | complete | |
 | v407 | The right side: one fixed panel, four tabs | none | complete | |
-| v408 | All tools: seven tabs in place of sixteen | WO-01, WO-02 | C-00, C-03, C-04 | v404 |
+| v408 | All tools: seven tabs in place of sixteen | none | complete | |
 | v409 | The proof: measured again, five first-click tasks | none | C-01 to C-04 | after the rest |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25

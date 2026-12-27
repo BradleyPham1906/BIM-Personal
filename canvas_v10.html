@@ -2818,6 +2818,7 @@ body.a3d-ribbon #a3d-dock{display:none!important}
 .a3d-rib-tabs{display:flex;align-items:flex-end;gap:2px;height:24px;padding:0 8px;background:var(--n-1);overflow:hidden}
 .a3d-rib-tab{height:22px;padding:0 12px;border:0;border-radius:var(--r-field) var(--r-field) 0 0;background:transparent;color:var(--n-dim);font:inherit;cursor:pointer;white-space:nowrap}
 .a3d-rib-tab:hover{color:var(--n-ink);background:var(--n-2)}
+.a3d-rib-tab.now{margin-left:var(--s-3)}   /* V408: the sister app's, set apart from ours */
 .a3d-rib-tab.on{color:var(--n-ink);background:var(--n-1);box-shadow:inset 0 2px 0 #2f6fd6}
 .a3d-rib-panels{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:0 4px}
 .a3d-rib-panel{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08);padding:3px 4px 0;flex:0 0 auto}
@@ -69346,18 +69347,18 @@ window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'si
      dock. Every child of the list carries its place (data-rkord), so By group can put it back. */
   function bimShortcutsHtml(){
     var groups=bimShortcutGroups(),g,r,i,j,k,total=0,nav='',list='',ord=0,use=bimCmdUsage(),cat=bimCmdCatalog();
-    var pins=bimDockPins(A3D_DISC_CUR),tabs=A3DR_TABS,seen={},nTools=0,nPinned=0,tnav='',tlist='';
+    var pins=bimDockPins(A3D_DISC_CUR),clean=bimCsClean(),tabs=clean?bimAtTools():A3DR_TABS,seen={},nTools=0,nPinned=0,tnav='',tlist='';
     for(i=0;i<tabs.length;i++){
-      var tab=tabs[i],gid='tool:'+tab.id,grs=a3drTabGroups(tab),rows='',n=0,gi,ai,a;
+      var tab=tabs[i],gid='tool:'+tab.id,grs=a3drTabGroups(tab),rows='',n=0,nTwice=0,twice,gi,ai,a;
       for(gi=0;gi<grs.length;gi++)for(ai=0;ai<grs[gi].acts.length;ai++){
         a=grs[gi].acts[ai];
-        if(seen[a])continue;   /* every ribbon action, even one the search leaves out (BIM_ACT_HIDE) */
-        seen[a]=1;n++;
+        twice=!!seen[a];if(twice&&!clean)continue;   /* __acad3dV408: the clean screen's tabs each list all their tools; All lists one once */   /* every ribbon action, even one the search leaves out (BIM_ACT_HIDE) */
+        seen[a]=1;n++;if(twice)nTwice++;
         var it=bimCatForAct(cat,a),off=a3drIsUnimpl(a),lab=a3drLabel(a),pinned=pins.indexOf(a)>=0;
         var desc=off?'Not built yet':((it&&it.desc)||BIM_ACT_DESC[a]||'');
         var ks=(it&&it.keys)||null,nuse=(it&&use[it.id]&&use[it.id].n)||0;
-        if(pinned)nPinned++;
-        rows+='<div class="a3d-rkrow a3d-rktool'+(off?' off':'')+'" data-rkg="'+gid+'" data-rkkind="tool" data-rkact="'+bimEsc(a)+'" data-rkord="'+(ord++)+'"'+
+        if(pinned&&!twice)nPinned++;
+        rows+='<div class="a3d-rkrow a3d-rktool'+(off?' off':'')+'" data-rkg="'+gid+'" data-rkkind="tool" data-rkact="'+bimEsc(a)+'"'+(twice?' data-rktwice="1" hidden':'')+' data-rkord="'+(ord++)+'"'+
           ' data-rkname="'+bimEsc(String(lab).toLowerCase())+'" data-rkuse="'+nuse+'" data-rkpinned="'+(pinned?1:0)+'"'+
           ' data-rkhay="'+bimEsc((lab+' '+desc+' '+tab.name+' '+grs[gi].t+' '+(it?it.name+' '+it.aliases.join(' ')+' '+(it.terms||''):'')+' '+(ks?ks.join(' ')+' '+ks.join('+'):'')).toLowerCase())+'">'+
           '<button type="button" class="a3d-rkrun"'+(off?' disabled':' data-a3dr="'+bimEsc(a)+'"')+'>'+a3drIcon(a)+
@@ -69368,7 +69369,7 @@ window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'si
           ' aria-label="'+bimEsc((pinned?'Take '+lab+' off the dock':'Put '+lab+' on the dock'))+'" title="'+(pinned?'On the dock: click to take it off':'Put it on the dock')+'">'+A3DR_PIN_ICON+'</button>')+'</div>';
       }
       if(!n)continue;
-      nTools+=n;
+      nTools+=n-nTwice;
       var dn=tab.disc?bimDiscName(tab.disc):'';
       tnav+='<button type="button" class="a3d-rkcat" data-rkcat="'+gid+'"><span>'+bimEsc(tab.name)+(dn&&dn!==tab.name?' <i>'+bimEsc(dn)+'</i>':'')+'</span><span class="a3d-rkn">'+n+'</span></button>';
       tlist+='<div class="a3d-rkgrp" data-rkg="'+gid+'" data-rkord="'+(ord++)+'">'+bimEsc(tab.name)+'</div>'+rows;
@@ -69598,6 +69599,7 @@ window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'si
       if(!e.classList.contains('a3d-rkrow'))continue;
       var hay=norm(e.getAttribute('data-rkhay')||''),ok=(cat==='all'||e.getAttribute('data-rkg')===cat)&&words.every(function(w){return hay.indexOf(w)>=0;});
       if(ok&&kind!=='all'&&e.getAttribute('data-rkkind')!==kind)ok=false;
+      if(ok&&cat==='all'&&e.hasAttribute('data-rktwice'))ok=false;   /* __acad3dV408 */
       if(ok&&pinnedOnly&&e.getAttribute('data-rkpinned')!=='1')ok=false;
       e.hidden=!ok;if(ok){any=true;shown++;}
     }
@@ -101325,6 +101327,59 @@ window.__a3dVd={place:function(src,at){return bimVdPlace(src,at||null);},update:
   window.addEventListener('resize',function(){bimRgClose('resize');});
   bimHtListen(bimRgHands,true);
   a3drRegisterCommand({id:'x:ring',label:'Tool ring',run:function(){bimRgOpen({by:'button'});}});   /* the palette's button */
+/* all-tools.js -- V408 (docs/work-orders/v408/SPEC.md): All tools on the clean screen has seven tabs, by what a person is doing, in place
+   of sixteen: Build, Draw, Modify, Annotate, Site, View, Project. A tool is drawn once on a tab. While a sister app's view is open its own
+   tab stands last, and goes with it. A tool that is not built yet is not drawn; Find says so. The full screen keeps the tabs it had, and
+   the workspaces that choose among them. */
+/* [id, name, the tabs of discipline-tabs.js it is made of] */
+var BIM_AT_MAP=[['build','Build',['arch','struct']],['draw','Draw',['a3ddraft']],['modify','Modify',['a3dmodify']],['annotate','Annotate',['a3dannotate']],
+  ['site','Site',['a3dmassing']],['view','View',['a3dview']],['project','Project',['a3dinsert','a3dmanage']]];
+
+/* panels of one title become one, where the first stood; a tool met before is not drawn again; a panel left with nothing goes. New lists */
+function bimAtPanels(panels){
+  var out=[],at={},seen={};
+  panels.forEach(function(p){
+    var big=(p.big||[]).filter(function(b){if(seen[b.act])return false;seen[b.act]=1;return true;}),
+      small=(p.small||[]).filter(function(a){if(seen[a])return false;seen[a]=1;return true;}),q=at.hasOwnProperty(p.t)?at[p.t]:null;
+    if(!big.length&&!small.length)return;
+    if(!q){q=at[p.t]={t:p.t,big:[],small:[]};out.push(q);}
+    q.big=q.big.concat(big);q.small=q.small.concat(small);
+  });
+  return out;
+}
+/* tabs: [{id, name, panels, craft}]; view: the sister app's view that is open. [{id, name, panels, now}] */
+function bimAtTabs(tabs,map,view){
+  var used={},out=[];
+  map.forEach(function(m){
+    var P=[];
+    m[2].forEach(function(id){tabs.forEach(function(t){if(t.id===id){used[id]=1;P=P.concat(t.panels);}});});
+    P=bimAtPanels(P);
+    if(P.length)out.push({id:m[0],name:m[1],panels:P});
+  });
+  tabs.forEach(function(t){if(!used[t.id]&&t.craft&&t.craft===view)out.push({id:t.id,name:t.name,panels:t.panels,now:true});});
+  return out;
+}
+/* the tab a tab of before is in now */
+function bimAtOf(id){
+  for(var i=0;i<BIM_AT_MAP.length;i++)if(BIM_AT_MAP[i][0]===id||BIM_AT_MAP[i][2].indexOf(id)>=0)return BIM_AT_MAP[i][0];
+  return id;
+}
+/* the app's own tools in the seven, those that work, a big tool's other kinds beside it; a tab an add-on registered keeps its own place.
+   craft: the sister app's tab that is open, with its panels as the ribbon has them */
+function bimAtTools(craft){
+  var map=BIM_AT_MAP.slice(),own;
+  function works(a){return !a3drIsUnimpl(a);}
+  own=A3DR_TABS.map(function(t){
+    if(bimAtOf(t.id)===t.id)map.push([t.id,t.name,[t.id]]);
+    return {id:t.id,name:t.name,panels:t.panels.map(function(p){
+      var big=p.big||[],more=[];
+      big.forEach(function(b){(b.menu||[]).forEach(function(m){more.push(m[0]);});});
+      return {t:p.t,big:big.filter(function(b){return works(b.act);}),small:(p.small||[]).concat(more).filter(works)};
+    })};
+  });
+  if(craft)own.push({id:craft.id,name:craft.name,craft:craft.id,panels:craft.panels});
+  return bimAtTabs(own,map,craft?craft.id:'');
+}
 /* ribbon.js -- V318: one Revit-style ribbon and one view control bar for the whole app, both modes. The owner, 2026-11-29:
    "this nav bar should just be our main nav not just BIM mode"; "we missing this feature on our main app" (the view
    control bar); the BIM mode "still feel like an app in an app". Revit's layout (the owner's figures): the quick access
@@ -101404,7 +101459,7 @@ function bimRibHtml(model,cur,attr,extra,tabsEnd){
   var tab=null,i,h='<div class="a3d-rib-tabs" role="tablist">';
   for(i=0;i<model.length;i++){if(model[i].id===cur||(!tab&&i===model.length-1&&!cur))tab=model[i];}
   if(!tab)tab=model[0];
-  for(i=0;i<model.length;i++)h+='<button type="button" role="tab" class="a3d-rib-tab'+(model[i]===tab?' on':'')+'" aria-selected="'+(model[i]===tab)+'" data-ribtab="'+bimRibEsc(model[i].id)+'">'+bimRibEsc(model[i].name)+'</button>';
+  for(i=0;i<model.length;i++)h+='<button type="button" role="tab" class="a3d-rib-tab'+(model[i]===tab?' on':'')+(model[i].now?' now':'')+'" aria-selected="'+(model[i]===tab)+'" data-ribtab="'+bimRibEsc(model[i].id)+'">'+bimRibEsc(model[i].name)+'</button>';
   h+=(tabsEnd||'')+'</div><div class="a3d-rib-panels">';
   if(tab)tab.panels.forEach(function(p){
     h+='<section class="a3d-rib-panel"><div class="a3d-rib-tools">'+p.big.map(function(t){return bimRibTool(t,true,attr);}).join('')+
@@ -101500,12 +101555,17 @@ function bimRibDrop(b,on){
   A3D_RIB.drop=on?b.getAttribute('data-ribdrop'):null;
   if(on){r=b.getBoundingClientRect();var tl=p.querySelector('.a3d-rib-tools');tl.style.top=Math.round(r.bottom+2)+'px';tl.style.left=Math.round(Math.min(r.left,window.innerWidth-tl.offsetWidth-8))+'px';}
 }
+/* __acad3dV408: the clean screen's tabs, and the sister app's that is open */
+function bimRibSeven(full){
+  var craft=full.filter(function(t){return t.craft&&t.id===A3D_RIB.tab;})[0];
+  return bimAtTools(craft).map(function(t){return t.now?t:bimRibModel([t],a3drLabel,a3drIcon,a3drIsUnimpl)[0];});
+}
 /* the app's own ribbon, or the BIM mode's */
 function bimRibRender(){
   var el=bimRibEnsure();
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
-  var model=hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS,HUB_CRAFTS),end=bimWsButton()+bimRibUi();
+  var model=hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS,HUB_CRAFTS),clean=bimCsClean(),end=(clean?'':bimWsButton())+bimRibUi();
   var civ=A3D_RIB.tab==='civil'?civilCraftAppModel():null,attr='data-ribact',cad=A3D_RIB.tab==='cad'?cadCraftAppModel():null;
   if(A3D_RIB.tab==='cad'){   /* __acad3dV338: CadCraft's own toolbar, the same way */
     if(cad){model.forEach(function(t){if(t.id==='cad')t.panels=cad;});attr='data-ribcad';}
@@ -101552,10 +101612,11 @@ function bimRibRender(){
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribcca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribcca');
   }
   model.forEach(function(t){if(t.craft){var vn=bimViewById(bimViewOfTab(t.id,false));if(vn&&vn.tab===t.id)t.name=vn.name;}});   /* __acad3dV349b: a sister app's tab named by its view */
-  A3D_RIB.full=model;model=bimWsModel(model,A3D_RIB.tab);   /* __acad3dV347b: the workspace's tabs */
-  A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);
+  A3D_RIB.full=model;
+  if(!clean){model=bimWsModel(model,A3D_RIB.tab);A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);}   /* __acad3dV347b: the workspace's tabs */
   end+=bimCsPin();   /* __acad3dV377 */
-  if(bimWsrOn())el.innerHTML=bimRibHtml(bimWsrBuild(A3D_RIB.full),'ws:'+bimWsCur(),'data-ribact','','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV349c */
+  if(clean)el.innerHTML=bimRibHtml(bimRibSeven(model),bimAtOf(A3D_RIB.tab),attr,'','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV408 */
+  else if(bimWsrOn())el.innerHTML=bimRibHtml(bimWsrBuild(A3D_RIB.full),'ws:'+bimWsCur(),'data-ribact','','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV349c */
   else el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
   el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
@@ -101638,6 +101699,7 @@ function bimRibBimRender(el){
   if(!M){el.innerHTML='<div class="a3d-rib-tabs"><span class="a3d-rib-note">BIM</span>'+sync+'</div><div class="a3d-rib-panels">'+
     '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>'+bimViewsRow();bimVcRender();return true;}
   bimRibIcons();
+  if(bimCsClean())M.tabs=M.tabs.filter(function(t){return !t.craft;});   /* __acad3dV408: the other apps are in the views */
   el.innerHTML=bimRibHtml(M.tabs,M.cur,'data-ribbim','',sync);
   el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
@@ -105594,6 +105656,7 @@ function bimAsDraw(){
   var S=A3D_AS,b=document.querySelector('#a3d-cbar [data-cs="assist"]'),e=bimAsEl(),T,L,h,page,s,had;
   if(b){b.classList.toggle('on',S.open);b.setAttribute('aria-pressed',String(S.open));b.classList.toggle('dot',!S.open&&(!!S.wait||S.busy));}
   if(!S.open||!e)return;
+  if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}   /* words still to be drawn are in what is drawn here; later they would wipe how the answer ended */
   T=bimAsTalk();L=document.getElementById('a3d-aslog');page=!S.key||S.page==='key'?'key':S.page;
   h=page==='key'?bimAsKeyHtml(S,bimEsc):page==='set'?bimAsSetHtml({models:S.models,kind:(bimAsModel(S.models,S.kind)||{}).kind,used:T.used,keep:S.keep},bimEsc):
     T.log.length?T.log.map(function(x,i){return bimAsEntry(x,i,i===T.log.length-1,bimEsc);}).join('')+(S.busy&&!S.wait?'<div class="doing"><i></i>'+bimEsc(S.doing||'Thinking')+'</div>':''):bimAsEmptyHtml(bimAsStepNow(),bimEsc);
@@ -110239,7 +110302,21 @@ function bimWdNote(q,T){
       own.forEach(function(x){if(x.where.indexOf(t.where[0])<0)x.where.push(t.where[0]);x.bim=t.id;});
     });
     var rows=BIM_PL_ROWS.map(function(r){return {id:r[1],name:r[0],aliases:[],desc:r[2],cad:null,act:null,place:true,where:[],keys:null,terms:r[3]};});   /* __acad3dV404: what is a place, not a command */
-    return out.concat(rows,bim,hubCraftToolItems());   /* __acad3dV346: every sister app's tools, after the app's own */
+    out=out.concat(rows,bim,hubCraftToolItems());   /* __acad3dV346: every sister app's tools, after the app's own */
+    return out.concat(bimCmdSoon(out,all));
+  }
+  /* __acad3dV408: a tool that is not built yet is not drawn on the clean screen, so the search says so; one of the same name that works stands in for it */
+  function bimCmdSoon(cat,all){
+    var has={},out=[];
+    function key(s){return String(s).toUpperCase().replace(/[^A-Z0-9]+/g,'');}
+    cat.forEach(function(it){has[key(it.name)]=1;});
+    all.forEach(function(x){
+      var l=a3drLabel(x.act);
+      if(!a3drIsUnimpl(x.act)||has[key(l)])return;
+      has[key(l)]=1;
+      out.push({id:'act:'+x.act,name:l,aliases:[],desc:'Not built yet',soon:true,cad:null,act:x.act,where:[],keys:null,terms:l});
+    });
+    return out;
   }
   function bimCmdWords(s){return String(s||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return !!w;});}
   function bimKeyNorm(s){return String(s||'').toLowerCase().replace(/\s+/g,'').replace(/cmd|ctrl|control|meta|\u2318/g,'mod');}
@@ -110304,6 +110381,7 @@ function bimWdNote(q,T){
   }
   /* why an entry cannot run where the user is now, or '' */
   function bimCmdOff(it){
+    if(it.soon)return 'not built yet';
     if(it.craft)return bimStartShowing()?'open a project first':it.craft.tab==='bim'?hubBimToolOff():hubCraftToolOff(it.craft.tab,it.craft.tid);   /* __acad3dV346 */
     if(bimStartShowing())return (it.cad&&BIM_START_CMDS[it.cad])?'':'open a project first';
     if(it.place)return '';
@@ -110351,6 +110429,7 @@ function bimWdNote(q,T){
     if(direct.length)res=direct;
     res.sort(function(a,b){return (a.s-b.s)||(b.n-a.n)||(a.i-b.i);});
     if(s)res=bimCmdWorded(s,cat,res);
+    res=res.filter(function(r){return !r.it.soon;}).concat(res.filter(function(r){return r.it.soon;}));   /* __acad3dV408: what works leads */
     if(limit>0)res=res.slice(0,limit);
     return res.map(function(r){return bimCmdPublic(r.it,{hl:r.hl,typo:r.typo});});
   }
@@ -110366,6 +110445,7 @@ function bimWdNote(q,T){
     var cat=bimCmdCatalog(),it=null,i,ran;
     for(i=0;i<cat.length;i++)if(cat[i].id===id){it=cat[i];break;}
     if(!it){a3dToast('That command is not available');return false;}
+    if(it.soon){a3dToast(it.name+' is not built yet');return false;}
     if(it.place){ran=!bimCmdOff(it);if(ran)setTimeout(function(){bimCsRun(it.id);},0);}   /* __acad3dV404: after the press that chose it, which shuts what is open */
     else if(it.craft&&it.craft.tab==='bim')ran=!bimCmdOff(it)&&hubBimToolRun(it);   /* __acad3dV374 */
     else if(it.craft)ran=!bimCmdOff(it)&&hubCraftToolRun(it.craft.tab,it.craft.tid);   /* __acad3dV346: its app's tab, then the tool */
@@ -112606,7 +112686,8 @@ function bimWdNote(q,T){
     if(act==='bim:sheet'){if(!A3D.sheets.length&&bimLoGo())return;if(A3D.sheets.length){bimActivateView('sheet',A3D.activeSheetId&&bimSheetById(A3D.activeSheetId)?A3D.activeSheetId:A3D.sheets[0].id);}else{bimOpenNewSheetDlg();}return;}   /* __acad3dV116 */
     if(act==='bim:titleblock'){bimOpenTitleBlockDlg();return;}
     if(act==='bim:level'){if(typeof openAddLevelDlg==='function')openAddLevelDlg();else a3dToast('Add a level from the Project Browser');return;}
-    if(act==='bim:layers'||act==='bim:levels'){a3dToast('Manage these in the Project Browser');return;}
+    if(act==='bim:layers'){bimRoRun('tab:layers');return;}   /* __acad3dV408: each opens where it lives */
+    if(act==='bim:levels'){A3D_BROWSER_OPEN.storeys=true;bimRoRun('tab:browser');return;}
     if(act==='bim:classification'){openClassificationDlg();return;}
     if(act==='bim:uipanels'){var um=document.getElementById('a3d-uimenu');if(um)um.classList.toggle('open');return;}
     if(act==='bim:dimang'){startAngularDimTool();return;}

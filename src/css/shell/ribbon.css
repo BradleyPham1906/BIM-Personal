@@ -7,6 +7,7 @@ body.a3d-ribbon #a3d-dock{display:none!important}
 .a3d-rib-tabs{display:flex;align-items:flex-end;gap:2px;height:24px;padding:0 8px;background:var(--n-1);overflow:hidden}
 .a3d-rib-tab{height:22px;padding:0 12px;border:0;border-radius:var(--r-field) var(--r-field) 0 0;background:transparent;color:var(--n-dim);font:inherit;cursor:pointer;white-space:nowrap}
 .a3d-rib-tab:hover{color:var(--n-ink);background:var(--n-2)}
+.a3d-rib-tab.now{margin-left:var(--s-3)}   /* V408: the sister app's, set apart from ours */
 .a3d-rib-tab.on{color:var(--n-ink);background:var(--n-1);box-shadow:inset 0 2px 0 #2f6fd6}
 .a3d-rib-panels{flex:1;display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;padding:0 4px}
 .a3d-rib-panel{display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.08);padding:3px 4px 0;flex:0 0 auto}
