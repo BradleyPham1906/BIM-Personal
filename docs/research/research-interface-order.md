@@ -191,7 +191,7 @@ neutral grey, everything else a blue grey.
 | D6 | One family of blue greys for every panel, dark and light? | **Yes** | 4.7; it is what most of the screen has now |
 | D7 | The order, and who builds? | **V402 first, then in number order. Cline 17 pure functions with tests; Claude the rest** | V402 is useful whatever is decided for the others |
 
-Answers: none yet (2026-12-27).
+Answers (the owner, 2026-12-27): all seven **as recommended**, and V402 started with the extra fixes of `research-giraffe-snaptrude.md` 4.11.
 
 ## 12. References
 

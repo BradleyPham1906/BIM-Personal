@@ -4,10 +4,10 @@ import { bimIsPoint } from '../drawing/point-node.js';
 import { bimIsProperty } from '../site/property.js';
 import { bimIsAlignment } from '../site/alignment-profile.js';
 import { bimIsFooting } from '../bim/footings.js';
-import { bimTypeNameOf } from '../bim/type-instance-params.js';
+import { bimTypeSay } from '../bim/type-instance-params.js';
 import { bimDimKind } from '../annotation/dimensions.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimUnKnown, bimUnRead, bimUnText } from './units-text.js';
+import { bimUnKnown, bimUnNamed, bimUnRead, bimUnText } from './units-text.js';
 import { bimUnField, bimUnFresh, bimUnKeyed, bimUnTell } from './units-project.js';
 import { bimDgAn, bimIsDiag } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -15,6 +15,7 @@ import { paint } from '../map/terrain-3d.js';
 import { bimIsHatch } from '../drawing/hatch.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
 import { saveSoon } from '../core/objects-save.js';
+import { bimUsageUnits } from '../bim/usages-live-areas.js';
 
   // ---- __acad3dV36: Revit-shaped Properties palette. Revit's palette is: a type selector header
   // (thumbnail + "Family: Type" + Edit Type), then COLLAPSIBLE parameter groups (Constraints,
@@ -117,6 +118,7 @@ import { saveSoon } from '../core/objects-save.js';
       if(isFinite(dp))A3D_UNITS.dp=Math.max(0,Math.min(4,dp));
     }
     A3D.units=bimUnitState();   /* __acad3dV175a (D10): kept with the project */
+    bimUsageUnits();   /* __acad3dV402 */
     refreshProps();paint();saveSoon();
     return {key:A3D_UNITS.key,dp:bimUnitDp()};
   }
@@ -140,7 +142,7 @@ import { saveSoon } from '../core/objects-save.js';
     if(o&&o.t==='terrain')return 'Topography : TIN Surface';   /* __acad3dV108 */
     if(o.bim&&o.bim.type){
       var t=o.bim.type;
-      if(t==='wall'){var tn=bimTypeNameOf(o);return 'Walls : '+(tn||('Basic Wall '+(o.bim.thickness?(Math.round(o.bim.thickness*1000)+'mm'):'')));}
+      if(t==='wall'){var tn=bimTypeSay(o);return 'Walls : '+(tn||('Basic Wall '+(o.bim.thickness?bimUnNamed(Math.round(o.bim.thickness*1000)+'mm',[o.bim.thickness],A3D_UNITS.key):'')));}
       if(t==='floor')return 'Floors : Generic Floor';
       if(t==='ceiling')return 'Ceilings : Generic Ceiling';
       if(t==='roof')return 'Roofs : Basic Roof';
@@ -155,7 +157,7 @@ import { saveSoon } from '../core/objects-save.js';
     if(o.t==='roomtag')return 'Room Tags : Room Tag';   /* __acad3dV101 */
     if(bimIsProperty(o))return 'Site : Property Line';   /* __acad3dV103 */
     if(bimIsAlignment(o))return 'Site : Alignment';       /* __acad3dV127 */
-    if(bimIsFooting(o))return 'Structural Foundations : '+(bimTypeNameOf(o)||(o.bim.type==='footing'?'Isolated Footing':'Wall Foundation'));   /* __acad3dV102 */
+    if(bimIsFooting(o))return 'Structural Foundations : '+(bimTypeSay(o)||(o.bim.type==='footing'?'Isolated Footing':'Wall Foundation'));   /* __acad3dV102 */
     if(o.bim&&o.bim.structural==='foundation')return 'Structural Foundations : Foundation Slab';
     if(o.t==='dim')return 'Dimensions : '+(bimDimKind(o)==='linear'?'Linear':bimDimKind(o).charAt(0).toUpperCase()+bimDimKind(o).slice(1));
     if(o.t==='text')return 'Text Notes : Text';

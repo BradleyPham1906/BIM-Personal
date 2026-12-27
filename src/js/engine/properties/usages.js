@@ -6,7 +6,9 @@ import { bimEsc } from '../layers/layer-manager.js';
 import {
   A3D_PROP_GROUPS_OPEN, bimDispNum, bimLenLabel, bimPropGroup, bimPropRow, bimPropText
 } from './palette.js';
-import { bimUnAreaOr, bimUnFeet, bimUnField, bimUnGet, bimUnLenOr, bimUnSq } from './units-project.js';
+import {
+  bimUnAreaOr, bimUnFeet, bimUnField, bimUnGet, bimUnLenOr, bimUnNice, bimUnSq
+} from './units-project.js';
 import { bimBldUseChange, bimBldUseDrop } from './building-usage.js';
 import { bimAnalyzeDesign } from '../analysis/design-study.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
@@ -157,7 +159,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     while(taken(nm))nm=base+' '+(++n);
     pushUndo();
     var u={id:'use-'+Date.now().toString(36)+'-'+(A3D.seq++),name:nm,color:BIM_SCHEME_COLS[L.length%BIM_SCHEME_COLS.length],
-      gfa:0.9,nsa:0.8,ftf:3.2,params:[],formulas:[]};
+      gfa:0.9,nsa:0.8,ftf:bimUnNice(3.2),params:[],formulas:[]};
     L.push(u);
     A3D_USAGE_OPEN=u.id;
     refreshTree();refreshProps();saveSoon();

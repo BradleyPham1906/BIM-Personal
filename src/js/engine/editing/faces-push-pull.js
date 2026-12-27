@@ -6,7 +6,7 @@ import { bimObjOffset, bimSyncStatusHint, bimWorldElev, objBBox } from '../drawi
 import { bimEndSketch } from '../drawing/command-ending.js';
 import { bimIsPoint, bimSketchOutline } from '../drawing/point-node.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
-import { bimTypeNameOf } from '../bim/type-instance-params.js';
+import { bimTypeSay } from '../bim/type-instance-params.js';
 import { bimPointInPoly } from '../bim/rooms.js';
 import { bimLayerPickable, bimLayerShown } from '../layers/layer-rules.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
@@ -352,7 +352,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       }else f.why=bimFaceWhyPrm(o,key);
     }else if(kind==='wall'){
       var b=o.bim;
-      tn=bimTypeNameOf(o);
+      tn=bimTypeSay(o);
       if(key==='top')f.N=[0,1,0];
       else if(key==='bottom')f.N=[0,-1,0];
       else if(key==='start'||key==='end'){f.end=bimWallEndInfo(o,key);f.N=f.end?f.end.N.slice():[1,0,0];}
@@ -369,13 +369,13 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       else if(key==='opening')f.why='This face is an opening\'s - select the door or window to size or move it';   /* __acad3dV123 */
       else f.why='A wall\'s thickness comes from its type'+(tn?' ('+tn+')':'')+' - choose another type, or Edit Type, in Properties';
     }else if(kind==='column'){
-      tn=bimTypeNameOf(o);
+      tn=bimTypeSay(o);
       f.N=key==='top'?[0,1,0]:(key==='bottom'?[0,-1,0]:(bimNormalOk(ctx.N)?ctx.N.slice():[1,0,0]));
       if(key==='top'){f.ok=true;f.kind='colTop';f.dimName='Height';f.dim=o.bim.height;}
       else if(key==='bottom')f.why='A column stands on its level - its base is not pulled';
       else f.why='A column\'s width and depth come from its type'+(tn?' ('+tn+')':'')+' - choose another type, or Edit Type, in Properties';
     }else if(kind==='bim'){
-      tn=bimTypeNameOf(o);
+      tn=bimTypeSay(o);
       f.N=key==='top'?[0,1,0]:(key==='bottom'?[0,-1,0]:(bimNormalOk(ctx.N)?ctx.N.slice():[1,0,0]));
       var bt=o.bim?o.bim.type:o.t;
       if(bt==='familyInstance')f.why='An asset keeps its own shape - move it, or turn it with the ring';

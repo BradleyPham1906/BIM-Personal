@@ -18,7 +18,7 @@ import { bimFootingHostOf, bimFootingLength, bimFootingVolume, bimIsFooting } fr
 import { bimIsLocked } from '../bim/import-compliance.js';
 import {
   BIM_HATCH_PATTERNS, TYPE_CATS, bimMaterialCards, bimMaterialOf, bimObjMass, bimObjVolume, bimPatternDraws,
-  bimPatternLabel, bimResolveGraphics, bimTypeNameOf
+  bimPatternLabel, bimResolveGraphics, bimTypeNameOf, bimTypeSay
 } from '../bim/type-instance-params.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import {
@@ -398,7 +398,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
     var lvlName=bimLevelName((o.bim&&o.bim.levelId)||o.levelId||bimSpLevel(o))||'-';   /* __acad3dV391: a sketch's, by its height */
     var cons='';
     /* __acad3dV335: the building's types are BimCraft's (the BIM mode); an older project's element shows its type's name */
-    if(o.bim&&TYPE_CATS[o.bim.type]&&bimTypeNameOf(o))cons+=bimPropText('Type',bimTypeNameOf(o));
+    if(o.bim&&TYPE_CATS[o.bim.type]&&bimTypeNameOf(o))cons+=bimPropText('Type',bimTypeSay(o));
     cons+=bimObjectLevelId(o)&&bimLevelById(bimObjectLevelId(o))?bimPropRow('Level','<select data-propf="storey">'+A3D.levels.slice().sort(function(a,b){return b.elev-a.elev;}).map(function(l){return '<option value="'+bimEsc(l.id)+'"'+(l.id===bimObjectLevelId(o)?' selected':'')+'>'+bimEsc(l.name)+'</option>';}).join('')+'</select>'):bimPropText('Level',lvlName);   /* __acad3dV391 */
     /* __acad3dV77: Revit's own name for this field, and Revit's own home for Location Line --
        it constrains where the wall sits relative to its centreline, which is a constraint, not

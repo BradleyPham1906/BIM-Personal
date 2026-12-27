@@ -9,24 +9,26 @@ The owner's decisions (2026-11-14): for every phase below, all as its research r
 overrule any there). V177's D1 to D4 and That Open's four were answered 2026-11-13. The phases are numbered in one
 sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen decisions, 2026-11-15; 233 to 238 program to plan, the owner's ten decisions, 2026-11-16; 239 to 247 the physical world, the owner's answer 2026-11-22: standard and scalable, `research-physical-world.md` part 11; 353 to 361 adaptive layout, landscape and the plug-in path, the owner's eighteen decisions as recommended, 2026-12-12, `research-adaptive-layout.md` part 11), in `docs/dev/PIPELINE.md`; there are no "later" rows.
 
-## Ready for Cline, in order (0 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
+## Ready for Cline, in order (4 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
 
-No open Cline tasks in this queue.
-
-## Waiting for the owner's decisions: the order of the interface, V402 to V409 (2026-12-27)
-
-Not for Cline yet. Research: `docs/research/research-interface-order.md`, decisions D1 to D7 in its part 11. V402 needs none of them, only the owner's word to start.
-When a phase is decided, Claude does its C-00 and its row moves to *Ready for Cline*.
-
-| Phase | What | Cline | Claude | Needs |
+| Phase | What | Tasks | Where | Tests |
 |---|---|---|---|---|
-| v402 | Seven faults on the screen: covered and cut tools, Ctrl+A, the card over the numbers, m³ in a feet project | WO-01 to WO-04 | C-00, C-05 to C-08 | the word to start |
-| v403 | One look: sizes, colours and layers under names, and a check that keeps them | none | C-01 to C-06 | D6 |
-| v404 | One place for each thing: six zones, the Menu from 47 entries to 15, nothing removed | WO-01 to WO-03 | C-00, C-04 to C-08 | D4 |
-| v405 | The toolbar: an icon, a name, groups, variants | WO-01 to WO-03 | C-00, C-04 to C-06 | D1 |
-| v406 | The left panel: names on the rail, one project list | WO-01, WO-02 | C-00, C-03 to C-05 | D3 |
-| v407 | The right side: one fixed panel, four tabs | WO-01 to WO-03 | C-00, C-04 to C-06 | D2 |
-| v408 | All tools: seven tabs in place of sixteen | WO-01, WO-02 | C-00, C-03, C-04 | D5 |
+| v402 | Seven faults on the screen: the toolbar's room, an open panel's tools, volume and mass in the project's unit | WO-01 to WO-04 (4) | `v402/TASKS.md` | `v402/v402.test.mjs` |
+
+## Decided, in order: the order of the interface, V402 to V409 (2026-12-27)
+
+Research: `docs/research/research-interface-order.md`; the owner answered D1 to D7 as recommended, 2026-12-27. V402 is under way. For each of the
+others Claude does its C-00 first, and then its Cline tasks move to *Ready for Cline*.
+
+| Phase | What | Cline | Claude | After |
+|---|---|---|---|---|
+| v402 | Seven faults on the screen: covered and cut tools, Ctrl+A, the card over the numbers, m³ in a feet project | WO-01 to WO-04, ready above | C-05, C-07b, C-08 left | Cline's four |
+| v403 | One look: sizes, colours and layers under names, and a check that keeps them | none | C-01 to C-06 | v402 |
+| v404 | One place for each thing: six zones, the Menu from 47 entries to 15, nothing removed | WO-01 to WO-03 | C-00, C-04 to C-08 | v402 |
+| v405 | The toolbar: an icon, a name, groups, variants | WO-01 to WO-03 | C-00, C-04 to C-06 | v404 |
+| v406 | The left panel: names on the rail, one project list | WO-01, WO-02 | C-00, C-03 to C-05 | v404 |
+| v407 | The right side: one fixed panel, four tabs | WO-01 to WO-03 | C-00, C-04 to C-06 | v404 |
+| v408 | All tools: seven tabs in place of sixteen | WO-01, WO-02 | C-00, C-03, C-04 | v404 |
 | v409 | The proof: measured again, five first-click tasks | none | C-01 to C-04 | after the rest |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25

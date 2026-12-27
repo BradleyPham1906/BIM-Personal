@@ -176,7 +176,7 @@ ribbon opens from All tools, and Pin brings back the screen of before. Nothing w
 2026-12-27: V400 complete, a Revit file dropped here (`docs/work-orders/v400/`): a window shows its release, project and picture, and leads to Revit's own IFC export. Opening the building itself needs a library, the owner's decision: `docs/research/research-open-revit.md`.
 
 2026-12-27: V402 to V409 specified, the order of the interface (`docs/research/research-interface-order.md`): one place for each thing, one look, one toolbar pattern. Eight phases, 17 Cline
-functions with tests. Nothing built. Waiting for the owner's D1 to D7; V402 (faults) needs only the word to start.
+functions with tests. D1 to D7 answered as recommended the same day. V402 (faults) started: Ctrl+A, the card under the numbers, one grey, and sizes and storeys in feet are built; the toolbar's room and volume and mass wait for Cline's WO-01 to WO-04.
 
 2026-12-27: V401 complete, a link others can open to look (`docs/work-orders/v401/`): the design is packed inside the link and drawn by a small page of its own, `look.html` on Pages; it can be saved as one file too. No server.
 

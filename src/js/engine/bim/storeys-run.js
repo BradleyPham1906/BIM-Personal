@@ -8,7 +8,7 @@ import { bimIsLocked } from './import-compliance.js';
 import { bimFileAsk } from '../io/file-save.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
-import { bimUnAreaOr, bimUnField, bimUnGet, bimUnLenOr } from '../properties/units-project.js';
+import { bimUnAreaOr, bimUnField, bimUnGet, bimUnLenOr, bimUnNice } from '../properties/units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMnList, bimMnOf, bimMnSet } from '../site-tools/mass-numbers-run.js';
 import { bimBldLevels } from './bim-model.js';
@@ -30,7 +30,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
 /* storeys-run.js -- V391: the storeys list at the top of the left panel. The storeys of the project's building, of a mass, or of the building made in
    BIM, highest first: a press opens a storey's plan, + and - add and take away, a height typed moves the storeys over it, the eye shows a storey under
    the plan. Its arithmetic is bim/storeys.js; what a plan shows is bim/storey-plan.js; copying is editing/floor-copy.js. */
-var A3D_ST={pick:'',sel:null,form:null,t:0,n:3,name:''};
+var A3D_ST={pick:'',sel:null,form:null,t:0,n:0,name:''};
 var BIM_ST_EYE='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.8 10S4.8 4.6 10 4.6 18.2 10 18.2 10 15.2 15.4 10 15.4 1.8 10 1.8 10Z"/><circle cx="10" cy="10" r="2.6"/></svg>';
 function bimStHeld(id){return A3D.objs.some(function(o){return bimSpLevel(o)===id;});}
 /* what has storeys here: [{k, t, kind: 'levels' | 'mass' | 'made', id}] */
@@ -74,7 +74,7 @@ function bimStHtml(){
     (L.length>1?'<select id="a3d-st-which" aria-label="Which building">'+L.map(function(x){return '<option value="'+bimEsc(x.k)+'"'+(x===w?' selected':'')+'>'+bimEsc(x.t)+'</option>';}).join('')+'</select>':'')+
     '<span class="a3d-palbtns"><button type="button" class="a3d-palbtn" data-st="less" title="'+(fix?'Changed in BIM':'Take away the top storey')+'" aria-label="Take away the top storey"'+(fix?' disabled':'')+'>\u2212</button>'+
     '<button type="button" class="a3d-palbtn" data-st="more" title="'+(fix?'Changed in BIM':mass?'One storey more':'Add storeys')+'" aria-label="Add storeys"'+(fix?' disabled':'')+(T.form?' aria-expanded="true"':'')+'>+</button></span></div>';
-  if(T.form&&!mass&&!fix)h+='<div class="a3d-st-form"><label>How many <input type="number" id="a3d-st-n" min="1" max="60" step="1" value="1"></label><label>Height '+bimUnField('id="a3d-st-h"',T.n)+'</label>'+
+  if(T.form&&!mass&&!fix)h+='<div class="a3d-st-form"><label>How many <input type="number" id="a3d-st-n" min="1" max="60" step="1" value="1"></label><label>Height '+bimUnField('id="a3d-st-h"',T.n||bimUnNice(3))+'</label>'+
     '<label>Where <select id="a3d-st-w"><option value="up">On top</option><option value="down">Basement</option></select></label>'+
     '<span><button type="button" class="a3d-palbtn" data-st="shut">Cancel</button> <button type="button" class="a3d-palbtn pri" data-st="add">Add</button></span></div>';
   h+='<div class="a3d-st-rows">'+R.map(function(r,i){

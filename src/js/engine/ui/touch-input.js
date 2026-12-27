@@ -31,6 +31,7 @@ import { bimOmAt, bimOmByKey, bimOmKey } from '../editing/object-menu-run.js';
 import { cancelConstraintPick, pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
 import { bimFcKey } from '../editing/floor-copy.js';
+import { bimSmEvery } from '../editing/quick-picks.js';
 import { bimCbKey } from '../editing/clipboard.js';
 import { bimTogglePolar } from '../drawing/object-snaps.js';
 import { bimNudgeObject } from '../editing/modify-toolbox.js';
@@ -217,6 +218,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
       return;
     }
     if(bimKeyForControl(ev))return;   /* __acad3dV117: the one test, which knows a dropdown */
+    if(bimSmEvery(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV402: Ctrl+A */
     /* __acad3dV118: an open dialog owns the keyboard. Only Escape, which closes it, and the function
        keys, which set drawing aids, reach past it. Seven branches below used to check for a dialog
        one by one and the nudge keys and Undo / Redo did not: with the focus off a dialog's fields,

@@ -8,6 +8,8 @@ import { bimBuildWallGeometry, bimCarryBim, bimIsLocked } from './import-complia
 import { bimBuildColumnGeometry } from './columns-openings.js';
 import { bimBuildFloorGeometry } from './ceiling-floor-profile.js';
 import { bimMeshClosureCheck } from './stairs.js';
+import { bimUnNamed } from '../properties/units-text.js';
+import { A3D_UNITS } from '../properties/palette.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimAfterWallRebuild } from './region-dependents.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -675,6 +677,11 @@ import { refreshTree } from '../sheets/presentation-panel.js';
     var t=bimFindType(o.bim.typeCat||o.bim.type||'wall',o.bim.typeId);
     return t?t.name:null;
   }
+  /* __acad3dV402: its type's name as it is shown, its size in the project's unit */
+  function bimTypeSay(o){
+    var n=bimTypeNameOf(o),c=n&&TYPE_CATS[o.bim.typeCat||o.bim.type],t=c&&bimFindType(o.bim.typeCat||o.bim.type,o.bim.typeId);
+    return t&&t.params?bimUnNamed(n,c.typeParams.map(function(k){return t.params[k];}),A3D_UNITS.key):n;
+  }
   function bimInstancesOfType(cat,id){
     return A3D.objs.filter(function(o){return o.bim&&(o.bim.typeCat||o.bim.type)===cat&&o.bim.typeId===id;});
   }
@@ -736,5 +743,5 @@ export {
   bimMaterialByName, bimMaterialCards, bimMaterialOf, bimMaterialPattern, bimMergeRow, bimObjMass,
   bimObjVolume, bimPatternAlways, bimPatternDef, bimPatternDraws, bimPatternLabel, bimPatternRotation,
   bimPatternTileSize, bimRebuildWall, bimResolveGraphics, bimSetGraphicsOverride, bimSetMaterial,
-  bimSetTypeGraphics, bimSetWallTypeOf, bimTypeNameOf
+  bimSetTypeGraphics, bimSetWallTypeOf, bimTypeNameOf, bimTypeSay
 };

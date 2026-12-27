@@ -1,6 +1,6 @@
 # V403 work orders: one look
 
-Spec: `SPEC.md` in this folder. Research: `docs/research/research-interface-order.md`. **No task starts before the owner has answered D6.** V402 first.
+Spec: `SPEC.md` in this folder. Research: `docs/research/research-interface-order.md`. D6 answered as recommended (the owner, 2026-12-27). V402 first.
 Implementation target: local `main`. One task at a time, top to bottom. `[ ]` open, `[x]` done, `[skipped]` left for Claude.
 
 All `[Claude]`: they touch every stylesheet at once and the build tools, and each is a judgment of the eye.

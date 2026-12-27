@@ -1,6 +1,6 @@
 # V402 spec: seven faults on the screen
 
-Research: `docs/research/research-interface-order.md` (the owner's decisions: none needed for this phase: these are faults). Mock-up: `docs/research/experiments/v402-interface/mockup.html`.
+Research: `docs/research/research-interface-order.md` (the owner, 2026-12-27: "as recommended, start V402 with the extra fixes"). Mock-up: `docs/research/experiments/v402-interface/mockup.html`.
 Implementation target: local `main`. Written by Claude, 2026-12-27. Cline reads this with TASKS.md; keep it exact and plain.
 ## 1. What it does for the user
 
@@ -12,6 +12,9 @@ Nothing moves. What is there stops getting in its own way, at any window size:
 4. Volume and mass follow the project's unit: ft³ and lb in a feet project, m³ and kg in a metric one.
 5. Opening Analyze or Presentation from the left brings that step's tools; shutting it brings back the tools of before.
 6. The left panel has the same blue grey as the rest.
+7. The extra fixes, from the tests run again on 2026-12-27 (`research-giraffe-snaptrude.md` 4.11): in a feet project a wall's type is said in
+   feet and inches (Generic - 7 7/8"), and a new storey is a round number of feet (10'-0", not 10'-2 1/16"); a first visit is told that its work is
+   kept in this browser, not about a database.
 
 Measured before (e01, e03): 28 px of overlap at 1280 px with Analyze open, 9 px at 1440; Ctrl+A took 2,621 letters of the page and nothing of the model.
 
@@ -60,7 +63,9 @@ Room, `{x, w}`: where the toolbar's space starts, and how wide it is, in CSS pix
 
 ### Claude's
 - The toolbar: on every resize, and when a panel or the Assistant opens, `bimFbRoom` then `bimFbFit`; the lit tool is always among the shown (it takes the last place). `More` opens a small list of the rest. The `max-width` and `overflow-x` rules for it in `clean-screen.css` go. On an edge other than the foot (V394) the same two run on heights.
-- Select everything: objects drawn, not on a hidden, frozen or locked layer; nothing while a tool is running; not in `input`, `textarea`, `select` or an editable text; not while a page or a sister app is in front. It is a command too, *Select everything*, so Find a tool has it.
+- Select everything, `bimSmEvery` (built): objects drawn, not on a hidden, frozen or locked layer; nothing while a tool is running; not in `input`, `textarea` or an editable text; not while a page or a sister app is in front, though the key is still taken there, so the page's text is not chosen. The typed command SELECTALL stays as it was: AutoCAD's ALL, which also takes layers that are off.
+- Sizes in a type's name, `bimUnNamed` (built): only a figure that is one of the type's own sizes; the name kept in the project does not change.
+- Storeys, `bimUsageFirst`, `bimUsageUnits` (built): the starting uses, a new level and the storeys form take the nearest half foot in a feet project. When the unit is changed, the starting uses follow it only while nothing is drawn. A project saved before keeps its heights.
 
 ## 5. Order of the work
 

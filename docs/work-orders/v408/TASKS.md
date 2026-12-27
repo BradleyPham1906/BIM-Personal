@@ -1,6 +1,6 @@
 # V408 work orders: All tools
 
-Spec: `SPEC.md` in this folder. Research: `docs/research/research-interface-order.md`. **No task starts before the owner has answered D5.** After V404.
+Spec: `SPEC.md` in this folder. Research: `docs/research/research-interface-order.md`. D5 answered as recommended (the owner, 2026-12-27). After V404.
 Implementation target: local `main`. One task at a time, top to bottom. `[ ]` open, `[x]` done, `[skipped]` left for Claude.
 
 Every `[Cline]` task: add its function to the file it names, below the header comment and the earlier tasks' functions, and

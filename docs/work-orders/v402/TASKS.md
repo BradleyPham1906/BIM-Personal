@@ -1,6 +1,6 @@
 # V402 work orders: seven faults on the screen
 
-Spec: `SPEC.md` in this folder. Research: `docs/research/research-interface-order.md`. No decision is needed: these are faults. The owner says when to start.
+Spec: `SPEC.md` in this folder. Research: `docs/research/research-interface-order.md`. Started 2026-12-27 on the owner's word, with the extra fixes (SPEC 1, point 7).
 Implementation target: local `main`. One task at a time, top to bottom. `[ ]` open, `[x]` done, `[skipped]` left for Claude.
 
 Every `[Cline]` task: add its function to the file it names, below the header comment and the earlier tasks' functions, and
@@ -18,7 +18,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The file for WO-01 and WO-02
+## [x] C-00 [Claude] The file for WO-01 and WO-02
 
 - Make `src/js/engine/ui/fit-bar.js` with its header comment only, its line in `src/index.html` before `clean-screen.js`, then `npm run modules` and the build.
 
@@ -99,20 +99,27 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-06 [Claude] The step's card under the numbers, one grey
+## [x] C-06 [Claude] The step's card under the numbers, one grey
 
-- The card starts below `#a3d-cnums` when the two would meet. `src/css/shell/path-bar.css`, `src/css/shell/left-shell.css`.
+- The card starts below `#a3d-cnums` when the two would meet: `bimPbTop`, `bimPbPlace` in `src/js/engine/ui/path-bar.js`. The grey: `src/css/shell/left-shell.css`. Not yet seen in a browser: C-08.
 
 ---
 
-## [ ] C-07 [Claude] Select everything, and volume and mass in the project's unit
+## [x] C-07a [Claude] Select everything, and the extra fixes
 
-- SPEC 4, Claude's, second point. A unit test in `tests/unit/` for what counts as selectable.
-- Both places that write Volume (m³) and Mass (kg) read `bimUnMatter`.
+- SPEC 1, points 2 and 7. `tests/unit/screen-faults.test.mjs`.
+
+---
+
+## [ ] C-07b [Claude] Volume and mass in the project's unit
+
+- After WO-04. Both places that write Volume (m³) and Mass (kg) read `bimUnMatter`; so does a footing's Concrete (m³).
 
 ---
 
 ## [ ] C-08 [Claude] The check, once, before the phase closes
 
 - `tests/e2e/bim_phase402_screen_faults_check.mjs`: at 1024, 1280, 1440 and 1920 px, at a tablet and a phone, with each of nothing, Analyze, Properties and the Assistant open: no tool is covered or cut. Ctrl+A takes the model, and a field's text in a field.
+- Four older checks expect a home's storey of 3.1 m in a browser set to US English, where it is now 10 feet: `bim_phase131`, `bim_phase364`, `bim_phase371` and `bim_phase388`. Give them the new height.
+- The first storey a new project comes with is still 3 m, 9'-10 1/8": walls take their height from it, so many older checks do too. The owner is asked.
 - Move the tests to `tests/unit/v402.test.mjs`. The guide, PIPELINE, Notion.
