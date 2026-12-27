@@ -150,7 +150,8 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   metres otherwise; a project made before this stays as it was.
   - Type a length as you write it: `12'-6 1/2"`, `12' 6`, `12.5 ft`, `3.2 m`, `850 mm`. A unit you type wins over the
     project's. In feet and inches a bare number is inches; the length it will be is shown under the field as you type.
-  - Lot lines are in decimal feet, areas in square feet and acres.
+  - Lot lines are in decimal feet, areas in square feet and acres, volumes in cubic feet, earthwork in cubic yards, mass in pounds. The schedules follow, on screen, on a sheet and as CSV.
+  - In feet, storeys start at round heights: 10 feet for homes, 12 for offices, 15 for shops.
   - BIM, Civil, Model, Takeoff and Markup open in the same unit, and BIM changes with it while open. Close and open the
     others again. Parts and Detail keep their own.
   - Volumes, ground elevations, text heights and the analysis boards stay metric, and say so.

@@ -128,9 +128,30 @@ function bimLuNear(K,b,ok){
     return r.X;
   }).filter(Boolean);
 }
+/* __acad3dV410: how far a catch reaches, as a share of its usual pixels: all of it for a building BIM_LU.full px wide on the screen or more, less for a
+   smaller one, never under BIM_LU.low. Seen from far off, 12 px was a quarter of a building, and among others it was never free. Pure. */
+function bimLuReach(px){return px>0?Math.max(BIM_LU.low,Math.min(1,px/BIM_LU.full)):1;}
+/* the same for this drag, moved by v; only a building's: a column is small and still finds its grid */
+function bimLuReachNow(sn,v){
+  var K=sn&&sn.lu,b,V,W,H,y,c,a,p,q,x,z;
+  if(!K||!sn.body)return 1;
+  b=K.me.box;V=camVecs(A3D.cam);W=cvW();H=cvH();y=K.y+v[1];x=(b[0]+b[2])/2+v[0];z=(b[1]+b[3])/2+v[2];
+  a=toScreen([x,y,z],V,W,H);p=toScreen([x+K.size/2,y,z],V,W,H);q=toScreen([x,y,z+K.size/2],V,W,H);
+  c=2*Math.max(Math.sqrt((p[0]-a[0])*(p[0]-a[0])+(p[1]-a[1])*(p[1]-a[1])),Math.sqrt((q[0]-a[0])*(q[0]-a[0])+(q[1]-a[1])*(q[1]-a[1])));
+  return isFinite(c)?bimLuReach(c):1;
+}
+/* __acad3dV410: whether what moves, moved by v, stands in another of the project's buildings; one it stood in at the start does not count, nor the map's */
+function bimLuInside(K,v){
+  var Y=bimLuMoved(K.me,[v[0],v[2]]);
+  Y.box=[K.me.box[0]+v[0],K.me.box[1]+v[2],K.me.box[2]+v[0],K.me.box[3]+v[2]];Y.y0+=v[1];Y.y1+=v[1];
+  return bimLuNear(K,Y.box).some(function(t){
+    if(t.map||(t.was===undefined?(t.was=bimLuOver(K.me,t)):t.was))return false;
+    return bimLuOver(Y,t);
+  });
+}
 /* the drag's move v [x,y,z] along dirs, brought into line: {v, lines}, or null */
 function bimLuSnap(v,dirs){
-  var K=drag.snaps&&drag.snaps.lu,side=A3D_OSNAP.line!==false,gap=A3D_OSNAP.gap!==false,H=[],p=[v[0],v[2]],V,W,Hh,at,M,T,w,s,n=0,e;
+  var K=drag.snaps&&drag.snaps.lu,side=A3D_OSNAP.line!==false,gap=A3D_OSNAP.gap!==false,H=[],p=[v[0],v[2]],V,W,Hh,at,M,T,w,s,n=0,e,k=bimLuReachNow(drag.snaps,v);
   if(!K||drag.fine||(!side&&!gap)||!dirs.every(function(d){if(Math.abs(d[1])<1e-6){H.push([d[0],d[2]]);return true;}return Math.abs(d[1])>0.999999;})||!H.length)return null;
   V=camVecs(A3D.cam);W=cvW();Hh=cvH();
   at=drag.P0||[(K.me.box[0]+K.me.box[2])/2,K.y,(K.me.box[1]+K.me.box[3])/2];
@@ -158,7 +179,7 @@ function bimLuSnap(v,dirs){
   });
   e=BIM_LU.px/Math.min(px([1,0]),px([0,1]));
   T=T.filter(function(t){return !t.map||(n<BIM_LU.map&&!bimLuOver(M,t,e)&&++n);});   /* not the old building it is to replace */
-  w=bimLuPick(pulls(M),p,H.length>1?null:H[0],function(d){return d===p?far(d):px(d);},free);
+  w=bimLuPick(pulls(M),p,H.length>1?null:H[0],function(d){return (d===p?far(d):px(d))/k;},free);
   if(!w)return null;
   p=[p[0]+w.d[0],p[1]+w.d[1]];
   M=moved(p);s=bimLuShow(pulls(M),w.C);s.y=K.y+v[1];s.c=[(M.box[0]+M.box[2])/2,(M.box[1]+M.box[3])/2];
@@ -222,4 +243,7 @@ function bimLuDraw(ctx,V,W,H,box,D){
   ctx.restore();
 }
 window.__acad3dV379='lineup,equalgaps,lotsnap,shiftfree';
-export { bimLuDraw, bimLuInk, bimLuNear, bimLuRead, bimLuRec, bimLuSeg, bimLuSetup, bimLuSnap };
+export {
+  bimLuDraw, bimLuInk, bimLuInside, bimLuNear, bimLuReachNow, bimLuRead, bimLuRec, bimLuSeg, bimLuSetup,
+  bimLuSnap
+};

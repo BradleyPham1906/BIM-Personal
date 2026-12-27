@@ -9,7 +9,7 @@ import { toScreen } from '../io/import-entry.js';
 import { bimSdSides } from './side-labels.js';
 import { A3D_GIZ } from './transform-gizmo.js';
 import { BIM_LU } from './line-up.js';
-import { bimLuSetup, bimLuSnap } from './line-up-run.js';
+import { bimLuInside, bimLuReachNow, bimLuSetup, bimLuSnap } from './line-up-run.js';
 import { bimHtCaught, bimHtLift, bimHtSnap } from './heights-run.js';
 import { A3D_OSNAP } from '../drawing/object-snaps.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
@@ -158,7 +158,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       return tg.length>=A3D_GIZ.snapTgt;
     });
     tg=tg.filter(function(p){return A3D_OSNAP[p[3]||'end']!==false;});   /* OSNAP says which are looked for */
-    return tg.length||lu||ht?{src:src,tgt:tg,lu:lu,ht:ht}:null;
+    return tg.length||lu||ht?{src:src,tgt:tg,lu:lu,ht:ht,body:ids.every(function(id){var o=objById(id);return !!o&&bimDgSolid(o)&&!(o.bim&&o.bim.center);})}:null;
   }
   /* __acad3dV379: a point of the map's (the sixth is true) pulls half as far: a street of row houses has one every few metres, and a building
      dragged about a lot there was caught on one more than half the time.
@@ -175,8 +175,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!A3D_SNAP.point||!sn||drag.free)return null;   /* __acad3dV379: free, Shift held */
     ht=up&&sn.ht?bimHtSnap(sn.ht,v[1],Math.sqrt(drag.len2)):null;   /* __acad3dV380: straight up, what it comes level with is before a corner beside it */
     if(ht)return ht;
-    var V=camVecs(A3D.cam),W=cvW(),H=cvH(),i,j,k;
-    var best=null,bestD=1e9,px=A3D_SNAP.pxThreshold,all=[];
+    var V=camVecs(A3D.cam),W=cvW(),H=cvH(),i,j,k,seen={};
+    var best=null,px=A3D_SNAP.pxThreshold*bimLuReachNow(sn,v),all=[],near=[];   /* __acad3dV410: less for a building that is small on the screen */
     var T=sn.tgt.map(function(t){return toScreen(t,V,W,H);});   /* __acad3dV378: each once, not once for each source */
     for(i=0;i<sn.src.length;i++){
       var s=sn.src[i],sn2=toScreen([s[0]+v[0],s[1]+v[1],s[2]+v[2]],V,W,H);
@@ -197,9 +197,15 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         var pull=Math.sqrt((sl[0]-sn2[0])*(sl[0]-sn2[0])+(sl[1]-sn2[1])*(sl[1]-sn2[1]));
         all.push({v:cand,at:land,tgt:t,kind:t[3]||'end',say:t[4]||''});
         if(pull>(t[5]?px*BIM_LU.weak:px))continue;          // the cursor is not near it yet
-        if(pull+res<bestD){bestD=pull+res;best=all[all.length-1];}
+        near.push({c:all[all.length-1],d:pull+res});
       }
     }
+    /* __acad3dV410: the nearest that does not put it inside another building, as for the sides (V379) */
+    near.sort(function(a,b){return a.d-b.d;}).some(function(n){
+      var K=n.c.v.map(function(x){return Math.round(x*1e4);}).join();
+      if(sn.lu&&sn.body){if(seen[K]===undefined)seen[K]=bimLuInside(sn.lu,n.c.v);if(seen[K])return false;}
+      best=n.c;return true;
+    });
     if(!best)return up?null:bimLuSnap(v,dirs);   /* __acad3dV379: no corner near: a side, a middle or an equal gap */
     best=bimDgSay(best,all,drag.P0?toScreen([drag.P0[0]+v[0],drag.P0[1]+v[1],drag.P0[2]+v[2]],V,W,H):null,function(p){return toScreen(p,V,W,H);});
     return up?bimDgLevel(best,sn.ht):best;

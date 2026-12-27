@@ -149,3 +149,15 @@ test('among thousands a drag starts at once and keeps up', () => {
   for (let i = 0; i < 200; i++) { E.setDrag({ giz: true, gk: 'plane', P0: [-39, 0, 11], ids: ['me'], snaps }); E.bimGizmoSnapVec([i * 0.2, 0, -i * 0.1], flat); } E.setDrag(null); const move = (performance.now() - t) / 200;
   console.log('   3,100 buildings: start ' + start.toFixed(0) + ' ms, a move ' + move.toFixed(2) + ' ms'); assert.ok(start < 500, start); assert.ok(move < 8, move);
 });
+
+/* V410 (docs/work-orders/v410/SPEC.md): among many buildings */
+test('a catch reaches less for a building that is small on the screen', () => {
+  const f = E.bimLuReach; assert.equal(f(200), 1); assert.equal(f(120), 1); assert.equal(f(60), 0.5); assert.equal(f(10), 0.3, 'never less than this'); assert.equal(f(0), 1); assert.equal(f(NaN), 1);
+  const small = () => solid('me', rect(-40, 10, 3, 2)), at = (d) => go([next(), small()], 'me', [10, -30 + d]);
+  assert.ok(at(0.2), 'two pixels off, a building 30 pixels wide is in line'); assert.equal(at(0.5), null, 'five pixels off it is free, where a large one is caught at eight');
+});
+test('it is never caught to where it would stand in another of the project\'s; one it stood in at the start, or the map\'s, does not count', () => {
+  const inside = (t, v) => { E.A3D.objs = [t, me()]; const s = E.bimGizmoSnapSetup(['me']); return E.bimLuInside(s.lu, v); };
+  assert.equal(inside(next(), [65, 0, -28]), true); assert.equal(inside(next(), [0, 0, 1]), false); assert.equal(inside(next(map), [65, 0, -28]), false);
+  assert.equal(inside(solid('n', rect(-35, 12, 24, 14)), [1, 0, 1]), false);
+});

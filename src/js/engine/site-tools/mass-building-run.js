@@ -190,6 +190,6 @@ function bimMbPropsHtml(o){
     bimPropRow('',bimMbUpdateBtn()+'<button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>'));
   if(!ids.length||bimMbTargets(ids).length!==ids.length)return '';
   return bimPropGroup('Make Building',bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="makebuilding" title="Levels, outer walls and floors in BIM, with the same areas and usage">Make building</button>')+
-    bimPropText('Makes','Levels, 200 mm outer walls, floors and flat roofs in BIM'));
+    bimPropText('Makes','Levels, '+bimUnLenOr(0.2,'200 mm')+' outer walls, floors and flat roofs in BIM'));
 }
 export { A3D_MB, bimMassToBuilding, bimMbCommand, bimMbLayer, bimMbPropsHtml, bimMbSettle, bimMbTargets };

@@ -18123,3 +18123,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - The page is told nothing it does not check: every index, number, colour and length of words. Its policy is `default-src 'none'`.
 - The two shaders share uniforms, so both must be `highp`: with `mediump` in one the program does not link.
 - `tools/build_site.py --help` is not a help text: its first argument is the folder it writes to.
+
+## Phase 410 (V410) - Smoother dragging, and schedules in feet (2026-12-27)
+
+- `docs/work-orders/v410/`. New: `properties/units-amounts.js`, the schedules, usage areas, densities and earthwork in the project's unit. One volume or mass is `bimUnMatter` (V402).
+- Built at the same time as V402 in another session, which put right the same faults on the screen. V402's code was kept wherever both had one.
+- `bimLuReachNow` gives the share of its usual pixels a catch reaches, from the dragged building's size on the screen (`BIM_LU.full`, `BIM_LU.low`). It is 1 for a column. Both `bimGizmoSnapVec` and `bimLuSnap` use it.
+- A corner is no longer caught to where the building would stand in another (`bimLuInside`).
+- `bimUnSched` changes a schedule's headings and numbers together, by the unit at the end of the heading. A new schedule needs only `(m)`, `(m2)` or `(m3)` with the superscript there.

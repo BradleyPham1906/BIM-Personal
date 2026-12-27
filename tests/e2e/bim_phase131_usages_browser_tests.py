@@ -72,6 +72,7 @@ async def run():
         page.on('pageerror', lambda e: errs.append(str(e)))
         await within(page.goto('file://' + str(HTML)), 'goto')
         await page.wait_for_timeout(2300)
+        await page.evaluate("()=>window.__a3dSetUnits('m')")   # V410: its storeys and areas are metric
 
         async def safe(js, arg=None):
             try:
@@ -140,9 +141,9 @@ async def run():
             ck([u['name'] for u in lib] == ['Residential', 'Office', 'Retail', 'Hotel', 'Parking'],
                "five usages to start with (%s)" % [u['name'] for u in lib])
             res = lib[0] if lib else {}
-            ck(near(res.get('gfa'), 0.9) and near(res.get('nsa'), 0.8) and near(res.get('ftf'), 3.048)
+            ck(near(res.get('gfa'), 0.9) and near(res.get('nsa'), 0.8) and near(res.get('ftf'), 3.1)
                and res.get('params') == [{'key': 'unitSize', 'value': 75}] and res.get('formulas') == [{'key': 'units', 'expr': 'floor(NSA / unitSize)'}],
-               "Residential: GFA 90%, NSA 80%, 10 ft floors, a unit size and a units formula")
+               "Residential: GFA 90%, NSA 80%, 3.1 m floors, a unit size and a units formula")
             ck(await safe("()=>window.__a3dTypesOf('usage').length") == 5, "they are the types library's 'usage' list, saved with it")
 
             # ---------------------------------------------------------------------------------
@@ -277,7 +278,7 @@ async def run():
             await safe("(a)=>{window.__a3dSelectFor(a);window.__a3dRefreshProps();}", [b1, b2])
             await page.wait_for_timeout(200)
             h = await props_html()
-            ck('Usage (2 selected)' in h, "two masses selected: one Usage for both")
+            ck('Use (2 selected)' in h, "two masses selected: one Usage for both")
             await set_field('[data-propusage="set"]', 'use-hot')
             ck(await safe("(a)=>a.map(window.__a3dUsageOf)", [b1, b2]) == ['use-hot', 'use-hot'], "given to both at once")
             h = await props_html()
@@ -302,7 +303,7 @@ async def run():
             ck(near((await safe("()=>window.__a3dUsages()"))[1]['nsa'], 0.5) and 'from 0 to 100' in await toast(),
                "150%% is refused, and says why (%r)" % await toast())
             await set_field('[data-propusage="u:use-off:name"]', 'retail')
-            ck((await safe("()=>window.__a3dUsages()"))[1]['name'] == 'Office' and 'already a usage called' in await toast(),
+            ck((await safe("()=>window.__a3dUsages()"))[1]['name'] == 'Office' and 'already a use called' in await toast(),
                "a name another usage has is refused")
             await set_field('[data-propusage="u:use-off:ftf"]', '4')
             ck(near((await safe("()=>window.__a3dUsages()"))[1]['ftf'], 4), "the floor-to-floor height is set")

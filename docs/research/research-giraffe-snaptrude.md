@@ -300,14 +300,16 @@ of the other apps has been used by hand.
 | Pointer over a building; one typed number; Ctrl and drag; right click | nothing; not used; no copy; no menu | lights; moves by it; copies; its menu, at 72 of 72 points (e10) |
 | Speed, both builds on one machine | | no clear change; the turn figures only, see the file |
 
-**Still rough.**
+**Still rough on the day, and all five put right the same day (V402 and V410, `docs/work-orders/`).**
 
 - **Snapping in a crowd.** Dragged among 100 buildings, a building was held off the pointer's own place in 92 to 100 % of the steps, by 3 to 5 px in the
-  middle case (e11). It moves in small jumps. Snaptrude lets go while Alt is held, and Giraffe catches only while S is held (4.9); ours has a switch.
-- **Mixed units.** In a project in feet, Properties gives volume in cubic metres, mass in kilograms and a wall as 200 mm. A new storey is 10'-2 1/16".
-- **The left list** shows "Project model" six times on a new project.
-- **At 1440 px with Properties open** the tool bar runs under the zoom buttons.
-- **The first message** speaks of the browser's database.
+  middle case (e11). It moves in small jumps. Snaptrude lets go while Alt is held, and Giraffe catches only while S is held (4.9);
+  ours lets go while Shift is held (V379) and has a switch. An earlier version of this line left out Shift. **Since V410:** held in 19 to 47 % of the steps,
+  95 % of them within 2.8 to 4.7 px.
+- **Mixed units.** In a project in feet, Properties gives volume in cubic metres, mass in kilograms and a wall as 200 mm. A new storey is 10'-2 1/16". **Since V402 and V410** these are in feet and pounds, and a new storey is 10'-0".
+- **The left list** shows "Project model" six times on a new project. **Since V402** once.
+- **At 1440 px with Properties open** the tool bar runs under the zoom buttons. **Since V402** it stays clear of them.
+- **The first message** speaks of the browser's database. **Since V402** it says in plain words where the work is saved.
 
 ## 5. The ways forward, compared
 

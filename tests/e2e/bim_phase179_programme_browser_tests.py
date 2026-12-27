@@ -50,6 +50,7 @@ async def run():
         page.on('pageerror', lambda e: errs.append(str(e)))
         await within(page.goto('file://' + str(HTML)), 'goto')
         await page.wait_for_timeout(2300)
+        await page.evaluate("()=>window.__a3dSetUnits('m')")   # V410: its areas are typed in square metres
         ev = lambda js, a=None: within(page.evaluate(js, a) if a is not None else page.evaluate(js), js[:50])
 
         print('1. The table')

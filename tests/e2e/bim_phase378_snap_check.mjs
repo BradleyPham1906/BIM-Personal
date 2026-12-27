@@ -1,6 +1,7 @@
 /* bim_phase378_snap_check.mjs -- V378 (docs/work-orders/v378/SPEC.md): a dragged building catches the corners and midpoints of the others.
      node tests/e2e/bim_phase378_snap_check.mjs [part ...]      SHOTS=dir keeps the pictures. The parts run three at a time. */
 import { open, w, devices } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
+import { WIDE } from './helpers/masses.mjs';
 const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; };
 const solids = (p) => p.evaluate(() => window.__a3dState().objs.filter((o) => o.t === 'solid'));
 const verts = (p, id) => p.evaluate((i) => { const o = window.__a3dObjSnapshot(i), q = o.pos || [0, 0, 0]; return o.mesh.v.map((v) => v.map((x, k) => x + q[k])); }, id);
@@ -33,8 +34,9 @@ async function beside(p, a, v, k = 1) {   /* k: the second's size in plan, of th
 }
 /* presses the first at its middle and carries its point S until it is off px from the point T on the screen; the pointer is left down there */
 async function carry(p, m, S, T, off = [5, 3], press = true) {
+  if (press) { await sel(p, [m.a]); await w(200); }   /* V407: choosing it opens the panel, which moves what is drawn a little */
   const s0 = await p.evaluate((q) => window.__a3dWorldToScreen(q), S), t0 = await p.evaluate((q) => window.__a3dWorldToScreen(q), T), v0 = (await verts(p, m.a))[0]; let q = [m.at[0], m.at[1]], d = [t0[0] - s0[0] + off[0], t0[1] - s0[1] + off[1]];
-  if (press) { await sel(p, [m.a]); await p.mouse.move(q[0], q[1]); await p.mouse.down(); }
+  if (press) { await p.mouse.move(q[0], q[1]); await p.mouse.down(); }
   for (let i = 0; i < 14; i++) {
     q = [q[0] + d[0], q[1] + d[1]]; await p.mouse.move(q[0], q[1], { steps: 3 }); await w(40);
     const g = await live(p), v = (await verts(p, g && g.copies ? g.copies[0] : m.a))[0], now = [0, 1, 2].map((k) => S[k] + v[k] - v0[k]);
@@ -76,7 +78,7 @@ part('on-top', async (p, ok, shot) => {
 });
 /* Snap off: nothing is caught. Ctrl: the copy is caught by the one it was made from */
 part('off-and-copy', async (p, ok, shot) => {
-  const m = await two(p, [34, 0, 6], { view: 'v:top' }), S = [m.hi[0], m.lo[1], m.hi[2]], T = [m.lo[0] + 34, m.lo[1], m.hi[2] + 6]; const snap = p.locator('#a3d-statusbar .a3d-stbtn', { hasText: /^SNAP$/ }).first();
+  const m = await two(p, [34, 0, 6], { view: 'v:top' }), S = [m.hi[0], m.lo[1], m.hi[2]], T = [m.lo[0] + 34, m.lo[1], m.hi[2] + 6]; const snap = p.locator('#a3d-statusbar .a3d-stbtn', { hasText: /^Snap$/i }).first();
   await snap.click(); await w(150); let r = await carry(p, m, S, T); ok(!r.hit && !(r.g && r.g.snapAt), 'with Snap off nothing is caught', r.g); await p.keyboard.press('Escape'); await p.mouse.up(); await snap.click(); await w(200);
   await sel(p, [m.a]); await p.evaluate((b) => window.__a3dMoveObjects([b], 0, 0, 200), m.b); await w(200); const ww = m.hi[0] - m.lo[0]; await p.keyboard.down('Control'); r = await carry(p, m, [m.lo[0], m.lo[1], m.lo[2]], [m.lo[0], m.lo[1], m.hi[2]], [4, 4]); await shot('copy'); ok(r.hit, 'a copy is caught by the building it was made from', r.g); await p.mouse.up(); await p.keyboard.up('Control'); await w(250); ok((await solids(p)).length === 3, 'and there is a copy');
 });
@@ -97,7 +99,7 @@ part('phone', async (p, ok, shot) => {
 
 const pick = process.argv.slice(2), names = Object.keys(PARTS).filter((n) => !pick.length || pick.includes(n)); let bad = 0, all = 0;
 const run = async (n) => {
-  const { page, errs, shot, close } = await open(PARTS[n].ctx || {}), out = [], ok = (v, t, x) => { all++; if (!v) bad++; out.push((v ? '  ok   ' : '  FAIL ') + t + (v || x === undefined ? '' : '  ' + JSON.stringify(x))); };
+  const { page, errs, shot, close } = await open({ viewport: WIDE, ...PARTS[n].ctx }), out = [], ok = (v, t, x) => { all++; if (!v) bad++; out.push((v ? '  ok   ' : '  FAIL ') + t + (v || x === undefined ? '' : '  ' + JSON.stringify(x))); };
   try { await PARTS[n].f(page, ok, shot); } catch (e) { ok(false, 'ran to the end', String(e).slice(0, 300)); }
   ok(!errs.length, 'no page errors', errs); await close(); console.log(n + '\n' + out.join('\n'));
 };

@@ -8482,6 +8482,7 @@ function bimInv6(A) {
     if(A3D.facePick)return 'PRESSPULL: click a face to push or pull it, or Esc to cancel';
     var fcur=A3D.face?bimFaceCurrent():null;
     if(fcur)return bimFaceHint(fcur);
+    if(drag&&drag.giz&&drag.body)return drag.free?'Moving freely. Let go of Shift to line up again':'Moving: it lines up with what is near. Hold Shift to move it freely';   /* __acad3dV410 */
     /* __acad3dV123: the handle under the cursor, and what it does -- set by onHover, cleared the
        moment the cursor leaves it */
     if(A3D.gizHover&&A3D.gizHoverHint&&!drag&&A3D.gizmo)return A3D.gizHoverHint;
@@ -26575,6 +26576,37 @@ function bimUnTell(key){
   catch(e){console.warn('[BIM] The sister apps could not be told the project\'s unit.',e);return false;}
 }
 function bimUnFresh(){return bimUnNew(bimUnRaw(),typeof navigator==='undefined'?'':navigator.language);}
+/* units-amounts.js -- V410 (docs/work-orders/v410/SPEC.md): what units-project.js does for lengths and areas, for densities, earth and
+   the schedules (one volume or mass: bimUnMatter). In a metric project each gives back what it was handed. The model stays in metres. */
+/* a unit as it is written -> what it is in feet: [times, the unit]. Concrete and earth are in cubic yards, as they are ordered */
+var BIM_UN_US={'m':[1/0.3048,'ft'],'m\u00b2':[1/(0.3048*0.3048),'ft\u00b2'],'m\u00b3':[1/Math.pow(0.9144,3),'yd\u00b3'],'kg':[1/0.45359237,'lb'],'kg/m\u00b3':[Math.pow(0.3048,3)/0.45359237,'lb/ft\u00b3']};
+/* {label, k}: a label that ends in its unit, and what its value is multiplied by. feet: whether the project is in feet. Pure. */
+function bimUnLabelled(label,feet){
+  var s=String(label),m=/^(.*) \(([^()]+)\)$/.exec(s),u=feet&&m?BIM_UN_US[m[2]]:null;
+  if(!u)return {label:s,k:1};
+  if(m[2]==='m\u00b3'&&/^Volume/.test(s))return {label:m[1]+' (ft\u00b3)',k:27*u[0]};
+  return {label:m[1]+' ('+u[1]+')',k:u[0]};
+}
+/* a row of Properties: a quantity whose label ends in its metric unit */
+function bimUnQtyRow(label,v,dp){
+  var q=bimUnLabelled(label,bimUnFeet());
+  return bimPropText(q.label,bimDispNum(v===null||v===undefined?v:v*q.k,dp));
+}
+/* the same in a sentence: 12.5 m3 */
+function bimUnQty(v,unit,dp){
+  var u=bimUnFeet()?BIM_UN_US[unit]:null;
+  return (v*(u?u[0]:1)).toFixed(dp)+' '+(u?u[1]:unit);
+}
+/* a number kept in metres or square metres, as it is shown. As it is in a metric project. */
+function bimUnShow(v,unit){return bimUnFeet()&&typeof v==='number'?Math.round(v*BIM_UN_US[unit][0]*100)/100:v;}
+function bimUnWord(unit){return bimUnFeet()?BIM_UN_US[unit][1]:unit;}
+/* a schedule as the project writes it: {cols, rows} for its columns and rows, which stay as they are */
+function bimUnSched(cols,rows){
+  if(!bimUnFeet())return {cols:cols,rows:rows};
+  var Q=cols.map(function(c){return bimUnLabelled(c.label,true);});
+  return {cols:cols.map(function(c,i){return {key:c.key,label:Q[i].label,fmt:c.fmt};}),
+    rows:rows.map(function(r){var o={};cols.forEach(function(c,i){var v=r[c.key];o[c.key]=typeof v==='number'&&Q[i].k!==1?v*Q[i].k:v;});return o;})};
+}
   /* ================= __acad3dV131: usages in Properties ================= */
   var A3D_USAGE_OPEN=null;   /* the usage whose fields are open in the library, by id */
   function bimUsageSelTargets(){
@@ -39480,7 +39512,7 @@ var BIM_ZD_SAY={
       }
       matRows+=bimPropRow('Material','<select data-propmat="1">'+matOpts+'</select>');
       if(curMat){
-        matRows+=bimPropText('Density (kg/m\u00b3)',bimDispNum(curMat.density,0));
+        matRows+=bimUnQtyRow('Density (kg/m\u00b3)',curMat.density,0);
         /* __acad3dV77: a structural parameter the assigned card does not carry is OMITTED,
            not rendered as a blank. The shipped library defines density for every material
            and stiffness for none, so these two rows were permanently empty -- and a row
@@ -39636,7 +39668,7 @@ var BIM_ZD_SAY={
           dims+=bimPropText('Graded',gby?gby.name+(bimGradeStale(gby)?' (out of date: GRADE again)':''):'not yet: GRADE');
         }
         if(isFinite(parseFloat(o.gradeElev)))bimEarthwork().filter(function(r){return r.padId===o.id;}).forEach(function(r){
-          dims+=bimPropText('Earthwork',r.surface?('cut '+r.cut.toFixed(2)+' m\u00b3, fill '+r.fill.toFixed(2)+' m\u00b3 against '+r.surface+' (TIN prism)'+(r.note?'; '+r.note:'')):r.note);
+          dims+=bimPropText('Earthwork',r.surface?('cut '+bimUnQty(r.cut,'m\u00b3',2)+', fill '+bimUnQty(r.fill,'m\u00b3',2)+' against '+r.surface+' (TIN prism)'+(r.note?'; '+r.note:'')):r.note);
         });
       }
     }
@@ -43714,7 +43746,7 @@ function bimMnNewPlan(use,base){
   }
   if(!ring){
     G=P?bimZnLegs(P,z.frontLeg,z.legRoles).ring:null;
-    for(i=20;i>=5&&!ring;i-=5)ring=bimMnSpot(G,i);
+    for(i=20;i>=5&&!ring;i-=5)ring=bimMnSpot(G,bimUnNice(i));   /* __acad3dV410: 20 m, or 65'-6" */
     if(!ring)return null;
     n=4;
     if(F.heightMax>0)n=Math.max(1,Math.min(n,Math.floor((F.heightMax-(base?base.ftf-ftf:0))/ftf+1e-6)));
@@ -45141,7 +45173,7 @@ function bimMbPropsHtml(o){
     bimPropRow('',bimMbUpdateBtn()+'<button type="button" class="a3d-pedit" data-propusageact="unmake:'+bimEsc(o.id)+'">Use the mass again</button>'));
   if(!ids.length||bimMbTargets(ids).length!==ids.length)return '';
   return bimPropGroup('Make Building',bimPropRow('','<button type="button" class="a3d-pedit" data-propusageact="makebuilding" title="Levels, outer walls and floors in BIM, with the same areas and usage">Make building</button>')+
-    bimPropText('Makes','Levels, 200 mm outer walls, floors and flat roofs in BIM'));
+    bimPropText('Makes','Levels, '+bimUnLenOr(0.2,'200 mm')+' outer walls, floors and flat roofs in BIM'));
 }
 /* mass-remake.js -- V368 C-11 and C-12 (docs/work-orders/v368/SPEC.md): a building remembers the masses it was made from
    (A3D.bimModel.made = {ids, sig, text, fresh, us}), so a changed mass is one press to bring up to date, written anew and never on
@@ -69954,7 +69986,7 @@ window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'si
       return tg.length>=A3D_GIZ.snapTgt;
     });
     tg=tg.filter(function(p){return A3D_OSNAP[p[3]||'end']!==false;});   /* OSNAP says which are looked for */
-    return tg.length||lu||ht?{src:src,tgt:tg,lu:lu,ht:ht}:null;
+    return tg.length||lu||ht?{src:src,tgt:tg,lu:lu,ht:ht,body:ids.every(function(id){var o=objById(id);return !!o&&bimDgSolid(o)&&!(o.bim&&o.bim.center);})}:null;
   }
   /* __acad3dV379: a point of the map's (the sixth is true) pulls half as far: a street of row houses has one every few metres, and a building
      dragged about a lot there was caught on one more than half the time.
@@ -69971,8 +70003,8 @@ window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'si
     if(!A3D_SNAP.point||!sn||drag.free)return null;   /* __acad3dV379: free, Shift held */
     ht=up&&sn.ht?bimHtSnap(sn.ht,v[1],Math.sqrt(drag.len2)):null;   /* __acad3dV380: straight up, what it comes level with is before a corner beside it */
     if(ht)return ht;
-    var V=camVecs(A3D.cam),W=cvW(),H=cvH(),i,j,k;
-    var best=null,bestD=1e9,px=A3D_SNAP.pxThreshold,all=[];
+    var V=camVecs(A3D.cam),W=cvW(),H=cvH(),i,j,k,seen={};
+    var best=null,px=A3D_SNAP.pxThreshold*bimLuReachNow(sn,v),all=[],near=[];   /* __acad3dV410: less for a building that is small on the screen */
     var T=sn.tgt.map(function(t){return toScreen(t,V,W,H);});   /* __acad3dV378: each once, not once for each source */
     for(i=0;i<sn.src.length;i++){
       var s=sn.src[i],sn2=toScreen([s[0]+v[0],s[1]+v[1],s[2]+v[2]],V,W,H);
@@ -69993,9 +70025,15 @@ window.__a3dHandles=function(v){if(v)bimPtSetHandles(v);return bimPtSimple()?'si
         var pull=Math.sqrt((sl[0]-sn2[0])*(sl[0]-sn2[0])+(sl[1]-sn2[1])*(sl[1]-sn2[1]));
         all.push({v:cand,at:land,tgt:t,kind:t[3]||'end',say:t[4]||''});
         if(pull>(t[5]?px*BIM_LU.weak:px))continue;          // the cursor is not near it yet
-        if(pull+res<bestD){bestD=pull+res;best=all[all.length-1];}
+        near.push({c:all[all.length-1],d:pull+res});
       }
     }
+    /* __acad3dV410: the nearest that does not put it inside another building, as for the sides (V379) */
+    near.sort(function(a,b){return a.d-b.d;}).some(function(n){
+      var K=n.c.v.map(function(x){return Math.round(x*1e4);}).join();
+      if(sn.lu&&sn.body){if(seen[K]===undefined)seen[K]=bimLuInside(sn.lu,n.c.v);if(seen[K])return false;}
+      best=n.c;return true;
+    });
     if(!best)return up?null:bimLuSnap(v,dirs);   /* __acad3dV379: no corner near: a side, a middle or an equal gap */
     best=bimDgSay(best,all,drag.P0?toScreen([drag.P0[0]+v[0],drag.P0[1]+v[1],drag.P0[2]+v[2]],V,W,H):null,function(p){return toScreen(p,V,W,H);});
     return up?bimDgLevel(best,sn.ht):best;
@@ -70018,7 +70056,7 @@ window.__acad3dV378='cornersnap,midpointsnap';
    A shape: {L:[{a,b,u,o,len}] its straight sides (u along it; o the way out, null for a line), P its points, mid its middle or null, way the
    direction of its longest side or null, round, arc, R its outlines at the base, y0, y1 its base and top, line true for what has no inside (a lot,
    a drawn line, a grid)}. */
-var BIM_LU={par:0.0088,px:8,own:10,map:5,weak:0.5,small:0.2,least:0.3,bars:4,over:0.2};
+var BIM_LU={par:0.0088,px:8,own:10,map:5,weak:0.5,small:0.2,least:0.3,bars:4,over:0.2,full:120,low:0.3};
 function bimLuDot(p,q){return p[0]*q[0]+p[1]*q[1];}
 function bimLuPar(u,w){return Math.abs(u[0]*w[1]-u[1]*w[0])<BIM_LU.par;}   /* within half a degree */
 function bimLuSpan(P,u){
@@ -70359,9 +70397,30 @@ function bimLuNear(K,b,ok){
     return r.X;
   }).filter(Boolean);
 }
+/* __acad3dV410: how far a catch reaches, as a share of its usual pixels: all of it for a building BIM_LU.full px wide on the screen or more, less for a
+   smaller one, never under BIM_LU.low. Seen from far off, 12 px was a quarter of a building, and among others it was never free. Pure. */
+function bimLuReach(px){return px>0?Math.max(BIM_LU.low,Math.min(1,px/BIM_LU.full)):1;}
+/* the same for this drag, moved by v; only a building's: a column is small and still finds its grid */
+function bimLuReachNow(sn,v){
+  var K=sn&&sn.lu,b,V,W,H,y,c,a,p,q,x,z;
+  if(!K||!sn.body)return 1;
+  b=K.me.box;V=camVecs(A3D.cam);W=cvW();H=cvH();y=K.y+v[1];x=(b[0]+b[2])/2+v[0];z=(b[1]+b[3])/2+v[2];
+  a=toScreen([x,y,z],V,W,H);p=toScreen([x+K.size/2,y,z],V,W,H);q=toScreen([x,y,z+K.size/2],V,W,H);
+  c=2*Math.max(Math.sqrt((p[0]-a[0])*(p[0]-a[0])+(p[1]-a[1])*(p[1]-a[1])),Math.sqrt((q[0]-a[0])*(q[0]-a[0])+(q[1]-a[1])*(q[1]-a[1])));
+  return isFinite(c)?bimLuReach(c):1;
+}
+/* __acad3dV410: whether what moves, moved by v, stands in another of the project's buildings; one it stood in at the start does not count, nor the map's */
+function bimLuInside(K,v){
+  var Y=bimLuMoved(K.me,[v[0],v[2]]);
+  Y.box=[K.me.box[0]+v[0],K.me.box[1]+v[2],K.me.box[2]+v[0],K.me.box[3]+v[2]];Y.y0+=v[1];Y.y1+=v[1];
+  return bimLuNear(K,Y.box).some(function(t){
+    if(t.map||(t.was===undefined?(t.was=bimLuOver(K.me,t)):t.was))return false;
+    return bimLuOver(Y,t);
+  });
+}
 /* the drag's move v [x,y,z] along dirs, brought into line: {v, lines}, or null */
 function bimLuSnap(v,dirs){
-  var K=drag.snaps&&drag.snaps.lu,side=A3D_OSNAP.line!==false,gap=A3D_OSNAP.gap!==false,H=[],p=[v[0],v[2]],V,W,Hh,at,M,T,w,s,n=0,e;
+  var K=drag.snaps&&drag.snaps.lu,side=A3D_OSNAP.line!==false,gap=A3D_OSNAP.gap!==false,H=[],p=[v[0],v[2]],V,W,Hh,at,M,T,w,s,n=0,e,k=bimLuReachNow(drag.snaps,v);
   if(!K||drag.fine||(!side&&!gap)||!dirs.every(function(d){if(Math.abs(d[1])<1e-6){H.push([d[0],d[2]]);return true;}return Math.abs(d[1])>0.999999;})||!H.length)return null;
   V=camVecs(A3D.cam);W=cvW();Hh=cvH();
   at=drag.P0||[(K.me.box[0]+K.me.box[2])/2,K.y,(K.me.box[1]+K.me.box[3])/2];
@@ -70389,7 +70448,7 @@ function bimLuSnap(v,dirs){
   });
   e=BIM_LU.px/Math.min(px([1,0]),px([0,1]));
   T=T.filter(function(t){return !t.map||(n<BIM_LU.map&&!bimLuOver(M,t,e)&&++n);});   /* not the old building it is to replace */
-  w=bimLuPick(pulls(M),p,H.length>1?null:H[0],function(d){return d===p?far(d):px(d);},free);
+  w=bimLuPick(pulls(M),p,H.length>1?null:H[0],function(d){return (d===p?far(d):px(d))/k;},free);
   if(!w)return null;
   p=[p[0]+w.d[0],p[1]+w.d[1]];
   M=moved(p);s=bimLuShow(pulls(M),w.C);s.y=K.y+v[1];s.c=[(M.box[0]+M.box[2])/2,(M.box[1]+M.box[3])/2];
@@ -86479,6 +86538,9 @@ function bimPdStOrder(codes){
   j=late.length;
   return j?{ok:false,why:'out of the manual\'s order: '+late.join(', ')}:{ok:true};
 }
+  function bimAnzThree(g){   /* __acad3dV410: in the project's unit */
+    return ['GBA','GFA','NSA'].map(function(k){return k+' '+bimDispNum(bimUnShow(g[k],'m\u00b2'),2);}).join(' \u00b7 ')+' '+bimUnWord('m\u00b2');
+  }
   /* __acad3dV166b: the project's areas by usage, in Areas by usage's row: each usage, then the total */
   function bimAnzAreasHtml(){
     var s=bimUsageSummary(null),h='';
@@ -86488,12 +86550,12 @@ function bimPdStOrder(codes){
       for(k in g.values)if(g.values.hasOwnProperty(k))v.push(k+' '+bimUsageNum(g.values[k]));
       h+='<div class="a3d-anzarea" data-anzarea="'+bimEsc(g.usage)+'"><div class="a3d-anzareahd">'+bimUsageSwatch(g.color)+'<span class="a3d-anzareanm">'+bimEsc(g.name)+'</span>'+
         '<span class="a3d-anzarean">'+g.count+'</span></div>'+
-        '<div class="a3d-anzareav">GBA '+bimDispNum(g.GBA,2)+' \u00b7 GFA '+bimDispNum(g.GFA,2)+' \u00b7 NSA '+bimDispNum(g.NSA,2)+' m\u00b2</div>'+
+        '<div class="a3d-anzareav">'+bimAnzThree(g)+'</div>'+
         (v.length?'<div class="a3d-anzareav">'+bimEsc(v.join(', '))+'</div>':'')+
         (g.errors?'<div class="a3d-anzareav a3d-anzareaerr">'+g.errors+' formula error'+(g.errors===1?'':'s')+'</div>':'')+'</div>';
     });
     if(s.rows.length>1)h+='<div class="a3d-anzarea a3d-anzareatot"><div class="a3d-anzareahd"><span class="a3d-anzareanm">Total</span></div>'+
-      '<div class="a3d-anzareav">GBA '+bimDispNum(s.total.GBA,2)+' \u00b7 GFA '+bimDispNum(s.total.GFA,2)+' \u00b7 NSA '+bimDispNum(s.total.NSA,2)+' m\u00b2</div></div>';
+      '<div class="a3d-anzareav">'+bimAnzThree(s.total)+'</div></div>';
     return h;
   }
   /* __acad3dV335: the building's element schedules (rooms, doors, windows, walls, ceilings, columns, footings, beams) are
@@ -86568,12 +86630,12 @@ function bimPdStOrder(codes){
     var rows=def.build();
     if(!rows.length){el.schedbody.innerHTML='<div class="a3d-propnote">No '+def.label.toLowerCase()+' in the model yet.</div>';return;}
     var h='<table class="a3d-schedtbl"><thead><tr>';
-    var i,j;
-    for(j=0;j<def.cols.length;j++)h+='<th>'+def.cols[j].label+'</th>';
+    var i,j,S=bimUnSched(def.cols,rows);   /* __acad3dV410: in the project's unit */
+    for(j=0;j<S.cols.length;j++)h+='<th>'+S.cols[j].label+'</th>';
     h+='</tr></thead><tbody>';
     for(i=0;i<rows.length;i++){
       h+='<tr>';
-      for(j=0;j<def.cols.length;j++)h+='<td>'+bimFmtScheduleValue(rows[i][def.cols[j].key],def.cols[j].fmt)+'</td>';
+      for(j=0;j<S.cols.length;j++)h+='<td>'+bimFmtScheduleValue(S.rows[i][S.cols[j].key],S.cols[j].fmt)+'</td>';
       h+='</tr>';
     }
     h+='</tbody></table><div class="a3d-propnote">'+rows.length+' '+def.label.toLowerCase()+'</div>';
@@ -86585,7 +86647,7 @@ function bimPdStOrder(codes){
     if(!def)return;
     var rows=def.build();
     if(!rows.length){a3dToast('No '+def.label.toLowerCase()+' to export');return;}
-    var csv=bimScheduleToCSV(rows,def.cols);
+    var S=bimUnSched(def.cols,rows),csv=bimScheduleToCSV(S.rows,S.cols);
     bimTriggerDownload(csv,bimFileStem()+'-'+def.label.toLowerCase()+'_schedule.csv','text/csv');
     a3dToast('Exported '+bimFileStem()+'-'+def.label.toLowerCase()+'_schedule.csv ('+rows.length+' rows)');
   }
@@ -90669,6 +90731,7 @@ function bimXvNext(state,action) {
     if(!def)return;
     var rows=[];
     try{rows=def.build();}catch(eB){rows=[];}
+    def=bimUnSched(def.cols,rows);rows=def.rows;   /* __acad3dV410 */
     var pad=4,rowH=16,colW=w/Math.max(1,def.cols.length),i,j;
     ctx.font='bold 10px system-ui,sans-serif';ctx.fillStyle='#222';ctx.textAlign='left';ctx.textBaseline='middle';
     var cy=y+pad+rowH/2;
@@ -107576,7 +107639,8 @@ function bimWfBinderData(project){
   for(k in SCHEDULE_DEFS)if(SCHEDULE_DEFS.hasOwnProperty(k)){
     var d=SCHEDULE_DEFS[k],rows=[];
     try{rows=d.build()||[];}catch(eS){console.warn('[BIM] Report binder: schedule '+k,eS);rows=[];}
-    sch.push({label:d.label,cols:d.cols.map(function(c){return c.label;}),rows:rows.map(function(r){return d.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});})});
+    var U=bimUnSched(d.cols,rows);   /* __acad3dV410 */
+    sch.push({label:d.label,cols:U.cols.map(function(c){return c.label;}),rows:U.rows.map(function(r){return U.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});})});
   }
   return {project:project,when:Date.now(),counts:counts,schedules:sch,points:bimWfrPoints(),w:A3D.workflow||bimWfNew(),field:A3D.freport?frBinder(frData()):null};
 }

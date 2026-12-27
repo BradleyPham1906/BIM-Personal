@@ -35,6 +35,7 @@ import {
   bimDispNum, bimLenLabel, bimObjTypeLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText
 } from '../properties/palette.js';
 import { bimUnAreaRow, bimUnFeet, bimUnField, bimUnLenOr, bimUnLotOr } from '../properties/units-project.js';
+import { bimUnQty, bimUnQtyRow } from '../properties/units-amounts.js';
 import { bimUsageLibraryHtml, bimUsagePropsHtml } from '../properties/usages.js';
 import { bimBldUsageHtml } from '../properties/building-usage.js';
 import { bimIntPropsHtml } from '../properties/programme.js';
@@ -473,7 +474,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       }
       matRows+=bimPropRow('Material','<select data-propmat="1">'+matOpts+'</select>');
       if(curMat){
-        matRows+=bimPropText('Density (kg/m\u00b3)',bimDispNum(curMat.density,0));
+        matRows+=bimUnQtyRow('Density (kg/m\u00b3)',curMat.density,0);
         /* __acad3dV77: a structural parameter the assigned card does not carry is OMITTED,
            not rendered as a blank. The shipped library defines density for every material
            and stiffness for none, so these two rows were permanently empty -- and a row
@@ -629,7 +630,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
           dims+=bimPropText('Graded',gby?gby.name+(bimGradeStale(gby)?' (out of date: GRADE again)':''):'not yet: GRADE');
         }
         if(isFinite(parseFloat(o.gradeElev)))bimEarthwork().filter(function(r){return r.padId===o.id;}).forEach(function(r){
-          dims+=bimPropText('Earthwork',r.surface?('cut '+r.cut.toFixed(2)+' m\u00b3, fill '+r.fill.toFixed(2)+' m\u00b3 against '+r.surface+' (TIN prism)'+(r.note?'; '+r.note:'')):r.note);
+          dims+=bimPropText('Earthwork',r.surface?('cut '+bimUnQty(r.cut,'m\u00b3',2)+', fill '+bimUnQty(r.fill,'m\u00b3',2)+' against '+r.surface+' (TIN prism)'+(r.note?'; '+r.note:'')):r.note);
         });
       }
     }

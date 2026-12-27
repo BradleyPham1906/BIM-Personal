@@ -1,7 +1,7 @@
 /* bim_phase379_lineup_check.mjs -- V379 (docs/work-orders/v379/SPEC.md): a dragged building is pulled into line with its neighbours and to equal gaps.
      node tests/e2e/bim_phase379_lineup_check.mjs [part ...]      SHOTS=dir keeps the pictures. The parts run three at a time. */
 import { w, devices } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
-import { solids, verts, box, sel, live, same, town, on, slide, drop, runParts } from './helpers/masses.mjs';
+import { solids, verts, box, sel, live, same, town, on, slide, drop, runParts, WIDE } from './helpers/masses.mjs';
 const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; };
 /* the boxes written over the drawing: the lengths (18 high) and the read-out (20 high), as last drawn */
 const watch = (p) => p.evaluate(() => { const C = CanvasRenderingContext2D.prototype, f = C.roundRect; window.__bx = []; C.roundRect = function (x, y, a, h) { if (h === 20 || h === 18) window.__bx.push([x, y, a, h]); return f.apply(this, arguments); }; });
@@ -27,7 +27,7 @@ part('turned-plan', async (p, ok, shot) => {
   let r = await slide(p, a, t(9.2, -21.5)); await shot('turned-plan'); ok(r.g && /In line, equal gaps$/.test(r.g.readout) && gaps(r.g).map((x) => x.toFixed(3)).join() === '10.000,10.000', 'turned, they line up and space the same way', r.g);
   await drop(p); const V = await verts(p, a), N = await verts(p, b); ok(same(Math.min(...V.map(across)), Math.min(...N.map(across))), 'its front is in line with theirs');
   r = await slide(p, a, t(-9, .4)); ok(r.g && /In line/.test(r.g.readout), 'slid along the line, it stays on it', r.g && r.g.readout); await p.keyboard.press('Escape'); await p.mouse.up(); await w(250);
-  r = await slide(p, a, t(-.2, -.6)); ok(r.g && !lines(r.g) && gaps(r.g).length === 2, 'moved away from it, it leaves the line; the gap it keeps', r.g); await p.keyboard.press('Escape'); await p.mouse.up();
+  r = await slide(p, a, t(-.2, -.9)); ok(r.g && !lines(r.g) && gaps(r.g).length === 2, 'moved away from it, it leaves the line; the gap it keeps', r.g); await p.keyboard.press('Escape'); await p.mouse.up();
 });
 /* the lot as the app keeps it, with its setbacks */
 part('lot', async (p, ok, shot) => {
@@ -73,4 +73,4 @@ part('phone', async (p, ok, shot) => {
   ok(snap, 'no keys are named where there are none, so Snap is in reach'); ok(g && /In line, equal gaps$/.test(g.readout), 'a finger is helped too', g); ok(same(A[0][0], -6) && same(A[2][0], 10), 'and it stands in the row', A);
 }, devices['iPhone 13']);
 
-await runParts(PARTS);
+await runParts(PARTS, { viewport: WIDE });

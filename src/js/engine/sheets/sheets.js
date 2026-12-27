@@ -4,6 +4,7 @@ import { camVecs } from '../core/mesh-primitives.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimWithPlotPass } from '../layers/plot-by-layers.js';
 import { A3D_PLOT, bimLayerShown } from '../layers/layer-rules.js';
+import { bimUnSched } from '../properties/units-amounts.js';
 import { paint } from '../map/terrain-3d.js';
 import { VIEWS } from '../editing/modify-toolbox.js';
 import { bimWorldBounds } from '../ui/chrome-framing.js';
@@ -302,6 +303,7 @@ import { refreshBrowser } from './presentation-panel.js';
     if(!def)return;
     var rows=[];
     try{rows=def.build();}catch(eB){rows=[];}
+    def=bimUnSched(def.cols,rows);rows=def.rows;   /* __acad3dV410 */
     var pad=4,rowH=16,colW=w/Math.max(1,def.cols.length),i,j;
     ctx.font='bold 10px system-ui,sans-serif';ctx.fillStyle='#222';ctx.textAlign='left';ctx.textBaseline='middle';
     var cy=y+pad+rowH/2;

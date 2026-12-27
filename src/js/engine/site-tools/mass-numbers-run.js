@@ -7,7 +7,7 @@ import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
 import { bimFileAsk } from '../io/file-save.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
-import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
+import { bimUnAreaOr, bimUnLenOr, bimUnNice } from '../properties/units-project.js';
 import { bimUsageAssign, bimUsageOptionsHtml } from '../properties/usages.js';
 import {
   bimZn, bimZnCalc, bimZnConvex, bimZnHas, bimZnLegs, bimZnPlate, bimZnProperty, bimZnRules
@@ -214,7 +214,7 @@ function bimMnNewPlan(use,base){
   }
   if(!ring){
     G=P?bimZnLegs(P,z.frontLeg,z.legRoles).ring:null;
-    for(i=20;i>=5&&!ring;i-=5)ring=bimMnSpot(G,i);
+    for(i=20;i>=5&&!ring;i-=5)ring=bimMnSpot(G,bimUnNice(i));   /* __acad3dV410: 20 m, or 65'-6" */
     if(!ring)return null;
     n=4;
     if(F.heightMax>0)n=Math.max(1,Math.min(n,Math.floor((F.heightMax-(base?base.ftf-ftf:0))/ftf+1e-6)));
