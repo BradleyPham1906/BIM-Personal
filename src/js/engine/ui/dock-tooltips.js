@@ -65,6 +65,7 @@ import { bimArOpen } from '../bim/area-panel-run.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { bimOpenNewSheetDlg, bimOpenTitleBlockDlg } from '../sheets/viewports.js';
+import { A3D_BROWSER_OPEN } from './project-browser.js';
 import { bimLoGo } from '../sheets/layout-open.js';
 import { bimExportPDF, bimExportPNG } from '../sheets/plan-print.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
@@ -74,6 +75,7 @@ import {
   A3DR_TABS, A3DR_UNIMPL, a3drActOf, a3drExt, a3drIsUnimpl, a3drLabel, bimActUsed, bimBuildDock,
   bimOpenToolsPanel, setA3D_DISC_CUR
 } from './discipline-tabs.js';
+import { bimRoRun } from './roles-run.js';
 import { hubHandOff } from '../hub/hub.js';
 import { BIM_ACT_CMD, bimCmdCatalog } from '../commands/command-catalogue.js';
 import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
@@ -281,7 +283,8 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:sheet'){if(!A3D.sheets.length&&bimLoGo())return;if(A3D.sheets.length){bimActivateView('sheet',A3D.activeSheetId&&bimSheetById(A3D.activeSheetId)?A3D.activeSheetId:A3D.sheets[0].id);}else{bimOpenNewSheetDlg();}return;}   /* __acad3dV116 */
     if(act==='bim:titleblock'){bimOpenTitleBlockDlg();return;}
     if(act==='bim:level'){if(typeof openAddLevelDlg==='function')openAddLevelDlg();else a3dToast('Add a level from the Project Browser');return;}
-    if(act==='bim:layers'||act==='bim:levels'){a3dToast('Manage these in the Project Browser');return;}
+    if(act==='bim:layers'){bimRoRun('tab:layers');return;}   /* __acad3dV408: each opens where it lives */
+    if(act==='bim:levels'){A3D_BROWSER_OPEN.storeys=true;bimRoRun('tab:browser');return;}
     if(act==='bim:classification'){openClassificationDlg();return;}
     if(act==='bim:uipanels'){var um=document.getElementById('a3d-uimenu');if(um)um.classList.toggle('open');return;}
     if(act==='bim:dimang'){startAngularDimTool();return;}

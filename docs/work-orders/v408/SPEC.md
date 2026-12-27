@@ -1,7 +1,7 @@
 # V408 spec: All tools: seven tabs
 
-Research: `docs/research/research-interface-order.md` (the owner's decisions: D5, open). Mock-up: `docs/research/experiments/v402-interface/mockup.html`.
-Implementation target: local `main`. Written by Claude, 2026-12-27. Cline reads this with TASKS.md; keep it exact and plain.
+Research: `docs/research/research-interface-order.md` (the owner's decisions: D5, as recommended). Mock-up: `docs/research/experiments/v402-interface/mockup.html`.
+Implementation target: local `main`. Written and built by Claude, 2026-12-27.
 ## 1. What it does for the user
 
 All tools opens seven tabs, not sixteen: **Build, Draw, Modify, Annotate, Site, View, Project**. Each tool is drawn once on a tab. While a sister app's view is open its own tab stands last, marked, and goes when the view does. Pinned (V377), the ribbon has the same seven.
@@ -50,3 +50,15 @@ C-00, WO-01, WO-02, C-03, C-04. After V404.
 ## 6. Not in this phase
 
 New tools. The sister apps' own ribbons.
+
+## 7. As built (2026-12-27)
+
+- **The clean screen only.** Part 1 says "pinned, the same seven". Pinned is the full screen, which keeps its sixteen tabs and the workspaces that choose
+  among them: V404 to V407 left it as it was too, and people who know it keep it. A tab open there leads to the one of the seven it is in.
+- The list of workspaces is not on the clean screen's ribbon; the choice is in Settings.
+- The big tools with a menu (Box, Dimension) have their other kinds beside them, since a menu would hide a tool the tab says it has.
+- A tool may be on two tabs (Load Family is in Build and in Project): "drawn once" is once a tab. The phone's sheet has the same seven, and its All lists each once.
+- An add-on's own tab keeps its place, last. BimCraft's ribbon is its own; the other apps' tabs left it on the clean screen, since they are in Views.
+- Six tools are not built: Truss, Rebar, Tag by Category, Link CAD, Project Info, Purge Unused. They are not drawn; Find names them last, "not built yet".
+- Found by the check and put right: Layers and Levels, under Project, only said "Manage these in the Project Browser"; each now opens where it is.
+- Found by V398's check and put right: the note that an answer was cut short, or stopped, could be wiped by the answer's last words drawn after it.

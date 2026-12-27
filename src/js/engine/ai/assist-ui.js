@@ -101,6 +101,7 @@ function bimAsDraw(){
   var S=A3D_AS,b=document.querySelector('#a3d-cbar [data-cs="assist"]'),e=bimAsEl(),T,L,h,page,s,had;
   if(b){b.classList.toggle('on',S.open);b.setAttribute('aria-pressed',String(S.open));b.classList.toggle('dot',!S.open&&(!!S.wait||S.busy));}
   if(!S.open||!e)return;
+  if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}   /* words still to be drawn are in what is drawn here; later they would wipe how the answer ended */
   T=bimAsTalk();L=document.getElementById('a3d-aslog');page=!S.key||S.page==='key'?'key':S.page;
   h=page==='key'?bimAsKeyHtml(S,bimEsc):page==='set'?bimAsSetHtml({models:S.models,kind:(bimAsModel(S.models,S.kind)||{}).kind,used:T.used,keep:S.keep},bimEsc):
     T.log.length?T.log.map(function(x,i){return bimAsEntry(x,i,i===T.log.length-1,bimEsc);}).join('')+(S.busy&&!S.wait?'<div class="doing"><i></i>'+bimEsc(S.doing||'Thinking')+'</div>':''):bimAsEmptyHtml(bimAsStepNow(),bimEsc);

@@ -16,7 +16,8 @@ The app opens on a clean screen: the drawing, with what the step in hand needs a
 - **A new building** opens in 3D, all of it in view.
 - **The tools of the step,** at most nine, in one bar at the foot of the drawing, an icon and a name each, with a line between what picks, makes, changes
   and measures. The one in use is blue. Rest on a tool to read what it does and its short name to type. **All tools**, at the end, opens the
-  whole ribbon over the drawing. Choose a tool and it goes away again.
+  ribbon over the drawing. Its seven tabs are what you are doing: **Build, Draw, Modify, Annotate, Site, View** and **Project**. Choose a tool and it
+  goes away again. While another app's view is open, that app's own tab stands last.
 - **Other ways of a tool:** where there is a small arrow, press it, or hold the tool: *Draw a mass* has Box, Homes, Mixed use and Industrial; *Measure*
   has Measure area. The one you used last stays on the button. **More** holds the tools that do not fit.
 - **By the keyboard:** Tab to the bar, the arrow keys along it, Down for a tool's other ways, Enter to use it.
@@ -33,6 +34,7 @@ The app opens on a clean screen: the drawing, with what the step in hand needs a
 - **Menu** has the project's files and what you send of it. Every **view** (Civil, 2D drawing, Parts, Steel, Quantities and the others) is in
   **Project**, at the left. A panel you open stays open next time.
 - **Each thing has one place.** **Find a tool** says where at the end of its row: *Toolbar, Mass*, *Settings*, *All tools, Modify*.
+  A tool that is not built yet is not drawn; the search says *not built yet* and offers what works first.
 - **Every tool in view.** **Pin**, at the end of the ribbon, or **Settings**, **Pin all tools**, keeps the ribbon, the rail, the project tabs and Properties on the
   screen, as they were before. **Clean screen**, at the same place, goes back. The app opens as you left it.
 - A view such as 2D drawing or Building opens with its own ribbon and panels. **Back to the model** returns.
@@ -87,10 +89,10 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
 - **What do you do?** On your first visit the row above the drawing asks: architect, structural, civil, geotechnical or MEP
   engineer, surveyor, on site, or manager. An answer opens that workspace and gives **Home** a row of buttons to start with, such
   as Column, Beam and Footing; each works in an empty project. **Not now**, or the first thing you draw, sends the question
-  away for good. **Change**, on Home, picks another. Nothing is hidden: every tab is still under **All tools**. The choice is
+  away for good. **Change**, on Home, picks another. Nothing is hidden: every tool is still under **All tools**. The choice is
   kept in this browser, not in the project.
 - **Design options.** The name before the numbers (Option A) opens the options. See [Sheets and files](sheets-files.html).
-- **The ribbon.** Tools grouped by discipline:
+- **The ribbon,** pinned (**All tools**, then **Pin**), is the full screen. Tools grouped by discipline:
   - Architecture, Structure, Massing & Site, Drafting;
   - Modify, View, Insert, Manage.
 - **The dock,** at the bottom of the drawing. The tools pinned for the current discipline, with
