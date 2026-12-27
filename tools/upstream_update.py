@@ -36,7 +36,8 @@ LIC_TOKEN = re.compile(r'\b(MIT|ISC|BSD-[23]-Clause|Apache-2\.0|MPL-2\.0|A?L?GPL
 LIC_OK = {'MIT', 'ISC', 'BSD-2-Clause', 'BSD-3-Clause', 'Apache-2.0', 'MPL-2.0', 'OFL-1.1', 'Unlicense', 'PSF-2.0', 'Zlib',
           '0BSD', 'CC0-1.0'}
 E2E = {'thatopen': ['bim_phase334_ifc_check.mjs'],   # V334 removed Review and its check; Import IFC reads through That Open
-       'bimcraft-edition': ['bim_phase309_bimcraft_check.mjs', 'bim_phase327_handoff_check.mjs', 'bim_phase331_building_tools_check.mjs'],
+       'bimcraft-edition': ['bim_phase309_bimcraft_check.mjs', 'bim_phase327_handoff_check.mjs', 'bim_phase331_building_tools_check.mjs',
+                            'bim_phase373_first_press_check.mjs'],
        'bimcraft-core': ['bim_phase332_design_gone_check.mjs', 'bim_phase329_fixes_check.mjs'],
        'civilcraft-edition': ['bim_phase337_civilcraft_check.mjs'],
        'cadcraft-edition': ['bim_phase338_cadcraft_check.mjs'],

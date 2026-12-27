@@ -15,9 +15,12 @@ const list = E.bimCmdCatalog(), ids = new Set(list.map((c) => c.id));
 list.forEach((c) => { if (c.ribbon) ids.add('act:' + c.ribbon); });
 const menu = new Set(E.BIM_CS_MENU.flatMap((g) => g[1].map((t) => t[1])));
 
+/* tools an edition since has put under another name: each is asked for by the old one or, once that edition is in, the new one.
+   CivilCraft 0.16: the 0.10 copy is a choice in Save as. CadCraft 0.16: Linked drawings is its panel's own command. */
+const MOVED = { 'craft:civil:cmd:save-older': 'craft:civil:cmd:save-as', 'craft:cad:cmd:XREF': 'craft:cad:cmd:XREFPANEL' };
 test('every command from before is still in Find a tool', () => {
   assert.equal(before.commands.length, 1490);
-  assert.deepEqual(before.commands.filter((id) => !ids.has(id)), []);
+  assert.deepEqual(before.commands.filter((id) => !ids.has(id) && !ids.has(MOVED[id])), []);
 });
 test('every ribbon tool from before is still on the ribbon, which All tools opens', () => {
   const now = new Set(E.a3drAllCommands().map((a) => a.act));

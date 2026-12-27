@@ -51061,6 +51061,12 @@ function bimBprBare(d,sel){
   for(i=0;i<R.length;i++)if(R[i][3]===m[1]&&R[i][5])return [R[i][5],R[i][6]];
   return ['[data-mtool="'+m[1]+'"]',1];
 }
+/* does the tool draw, by its row there: such a tool needs a building open. One with no button of its own (Wall) draws, as above */
+function bimBprDraws(sel){
+  var R=HUB_BIM_TOOLS.rows,i,m=/data-ws-command="([a-z0-9.-]+)"/.exec(sel);
+  if(m)for(i=0;i<R.length;i++)if(R[i][3]===m[1])return !R[i][5]||!!R[i][6];
+  return false;
+}
 function bimBprDoc(){var d=null;try{d=A3D_BCA.frame&&A3D_BCA.frame.contentDocument;}catch(e){d=null;}return d;}
 /* the tool's own words for why it is off, without its name; '' when it is on */
 function bimBprOff(b,label){
@@ -51077,8 +51083,8 @@ function bimBprState(J){
   if(bare)b=d.querySelector(bare[0]);
   if(ready&&!bare&&J.tab&&!J.tabbed)J.tabbed=bimCraftAppPress('[role="tab"][data-ws-tab="'+J.tab+'"]');
   if(ready&&!bare&&(!J.tab||J.tabbed))b=d.querySelector(J.sel);
-  if(b)off=bimBprOff(b,J.label);else if(bare)off='it needs a wider screen than this one';
   c=ready?d.querySelector('[data-close-model]'):null;
+  if(b)off=bimPwOff(bimBprOff(b,J.label),!bare&&bimBprDraws(J.sel),!!c&&!c.disabled);else if(bare)off='it needs a wider screen than this one';
   if(!c||c.disabled||BIM_BPR_SHUT.test(off))J.at=0;else if(!J.at)J.at=now;
   c=!!J.at&&now-J.at>=A3D_BPR.settle;   /* its own buttons are on before a building is open, so with no ribbon they wait for it */
   return {ready:ready,there:bare?c:!!b,off:off,open:c||(!!off&&!J.at&&!BIM_BPR_SHUT.test(off)),
@@ -104403,6 +104409,11 @@ function bimPwNext(s){
   if(!s.ready)return 'wait';
   if(s.open)return s.there?'stop':'wait';
   return s.building||s.started?'wait':'new';
+}
+/* why a tool is off, '' when it is on. BimCraft 0.16 keeps its drawing tools on with nothing open, where a press brings up its own New
+   building window: for one that draws (its row in hub/bim-tools.js says so), no building open is a reason to wait, as it was in 0.13 */
+function bimPwOff(off,draws,open){
+  return off||(draws&&!open?'Open an IFC first.':'');
 }
 /* hub.js -- V326: the hub between the platform and its blocks. The owner, 2026-11-30: "our platform is like a playground,
    and these repo app (BIMcraft and that open) are like lego blocks. the playground must be able to accommodate the lego

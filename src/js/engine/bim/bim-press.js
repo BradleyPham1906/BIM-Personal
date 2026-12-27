@@ -8,7 +8,7 @@ import {
 import { bimBldBytes } from './bim-model.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { bimRibSoon } from '../ui/ribbon.js';
-import { bimPwNext } from '../hub/press-wait.js';
+import { bimPwNext, bimPwOff } from '../hub/press-wait.js';
 import { HUB_BIM_TOOLS } from '../hub/bim-tools.js';
 
 
@@ -28,6 +28,12 @@ function bimBprBare(d,sel){
   for(i=0;i<R.length;i++)if(R[i][3]===m[1]&&R[i][5])return [R[i][5],R[i][6]];
   return ['[data-mtool="'+m[1]+'"]',1];
 }
+/* does the tool draw, by its row there: such a tool needs a building open. One with no button of its own (Wall) draws, as above */
+function bimBprDraws(sel){
+  var R=HUB_BIM_TOOLS.rows,i,m=/data-ws-command="([a-z0-9.-]+)"/.exec(sel);
+  if(m)for(i=0;i<R.length;i++)if(R[i][3]===m[1])return !R[i][5]||!!R[i][6];
+  return false;
+}
 function bimBprDoc(){var d=null;try{d=A3D_BCA.frame&&A3D_BCA.frame.contentDocument;}catch(e){d=null;}return d;}
 /* the tool's own words for why it is off, without its name; '' when it is on */
 function bimBprOff(b,label){
@@ -44,8 +50,8 @@ function bimBprState(J){
   if(bare)b=d.querySelector(bare[0]);
   if(ready&&!bare&&J.tab&&!J.tabbed)J.tabbed=bimCraftAppPress('[role="tab"][data-ws-tab="'+J.tab+'"]');
   if(ready&&!bare&&(!J.tab||J.tabbed))b=d.querySelector(J.sel);
-  if(b)off=bimBprOff(b,J.label);else if(bare)off='it needs a wider screen than this one';
   c=ready?d.querySelector('[data-close-model]'):null;
+  if(b)off=bimPwOff(bimBprOff(b,J.label),!bare&&bimBprDraws(J.sel),!!c&&!c.disabled);else if(bare)off='it needs a wider screen than this one';
   if(!c||c.disabled||BIM_BPR_SHUT.test(off))J.at=0;else if(!J.at)J.at=now;
   c=!!J.at&&now-J.at>=A3D_BPR.settle;   /* its own buttons are on before a building is open, so with no ribbon they wait for it */
   return {ready:ready,there:bare?c:!!b,off:off,open:c||(!!off&&!J.at&&!BIM_BPR_SHUT.test(off)),

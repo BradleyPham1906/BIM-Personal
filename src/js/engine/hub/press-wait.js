@@ -9,4 +9,9 @@ function bimPwNext(s){
   if(s.open)return s.there?'stop':'wait';
   return s.building||s.started?'wait':'new';
 }
-export { bimPwNext };
+/* why a tool is off, '' when it is on. BimCraft 0.16 keeps its drawing tools on with nothing open, where a press brings up its own New
+   building window: for one that draws (its row in hub/bim-tools.js says so), no building open is a reason to wait, as it was in 0.13 */
+function bimPwOff(off,draws,open){
+  return off||(draws&&!open?'Open an IFC first.':'');
+}
+export { bimPwNext, bimPwOff };

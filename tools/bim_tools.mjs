@@ -16,7 +16,8 @@ const b = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swift
 await page.goto('http://127.0.0.1:' + srv.address().port + '/canvas_v10.html'); await w(2000);
 await page.evaluate(() => window.__a3dCommandRun('cmd:WALL'));
 const frame = () => page.frames().find((f) => f.url().includes('bimcraft-app'));
-const open = () => { const x = document.querySelector('[data-ws-block="ribbon"][data-ws-command="wall"]'); return !!x && x.getAttribute('aria-disabled') !== 'true'; };
+/* a building is open when it can be closed: 0.16 keeps Wall on with nothing open, and the view buttons off until there is a building */
+const open = () => { const x = document.querySelector('[data-ws-block="ribbon"][data-ws-command="wall"]'), c = document.querySelector('[data-close-model]'); return !!x && x.getAttribute('aria-disabled') !== 'true' && !!c && !c.disabled; };
 let ok = false; for (let i = 0; i < 120 && !ok; i++) { await w(250); ok = !!frame() && await frame().evaluate(open).catch(() => false); }
 if (!ok) { console.error('bim_tools: no building came open, so nothing was written'); process.exit(1); }
 await w(1000);

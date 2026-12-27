@@ -32,6 +32,9 @@ automatic. Every day `.github/workflows/upstream.yml`:
 The Craft checks use full headless Chromium. The headless shell can crash when an edition asks whether on-device speech
 recognition is available. Keep the full browser installed. For BimCraft the updater builds once to load the new edition,
 runs `node tools/bim_tools.mjs`, then rebuilds before validation. A missing Wall command stops the update.
+The list is read once a building can be closed there: 0.16 keeps its drawing tools on with nothing open. The first-press check
+(`bim_phase373_first_press_check.mjs`) runs with it, since that change made Wall open BimCraft's own window in a new project.
+A tool an edition moves or renames is noted in `MOVED` in `tests/unit/clean-screen.test.mjs`, once its new place is known.
 For That Open, check the module paths in the report against the installed Three.js package. Keep the last working
 bundle until both the import check and the normal build and IFC tests pass.
 
