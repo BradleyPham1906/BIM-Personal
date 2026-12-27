@@ -150,7 +150,7 @@ part('stop', { routes: replay({ osm: 'hang' }) }, async (page, ctx) => {
   await page.evaluate(() => window.__a3dSetSun('lat', '39.9')); await w(4500); const f = await facts(page);
   ok(f.around === 0, 'what comes for a site that has moved is dropped', f);
 });
-const find = async (page, q) => { await page.getByText('Find a tool').first().click(); await page.locator('#a3d-cmdpal input').fill(q); await w(250); await page.keyboard.press('Enter'); };
+const find = async (page, q) => { await page.getByRole('button', { name: 'Find a tool' }).first().click(); await page.locator('#a3d-cmdpal input').fill(q); await w(250); await page.keyboard.press('Enter'); };
 part('phone', { phone: true, routes: replay({}) }, async (page) => {
   await useLot(page); const t = await until(async () => (await facts(page)).around > 100, 15000), f = await facts(page); await shot(page, 'phone-site');
   ok(t >= 0 && f.tz === -5 && f.ground === 1, 'at 390 px the site sets itself up', f); ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, 'nothing is wider than the phone');
