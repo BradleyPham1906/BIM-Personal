@@ -12,6 +12,8 @@ on:
       - 'canvas_v10.html'
       - 'tests/e2e/**'
       - 'runtime/MANIFEST.json'
+      - 'tools/upstream_update.py'
+      - '.github/workflows/upstream-checks.yml'
   workflow_dispatch:
 
 permissions:
@@ -48,7 +50,8 @@ jobs:
           : > failed.md
           for f in $files; do
             echo "::group::$f"
-            if ! node "tests/e2e/$f" > out.txt 2>&1; then
+            # V377: they are written for the full screen; the clean one hides the tabs they press
+            if ! node --import ./tests/e2e/full_screen/full_screen.mjs "tests/e2e/$f" > out.txt 2>&1; then
               { echo "### \`tests/e2e/$f\`"; echo; echo '```'; grep -vE '^PASS' out.txt | tail -20; echo '```'; echo; } >> failed.md
             fi
             cat out.txt; echo "::endgroup::"

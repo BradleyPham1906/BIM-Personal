@@ -370,7 +370,8 @@ def checks(uid, skip_e2e, log, notes):
         steps += build + [['node', 'tools/bim_tools.mjs']]
     steps += build + [['npm', 'run', '-s', 'check'], ['npm', 'test']]
     if not skip_e2e:
-        steps += [['node', 'tests/e2e/' + f] for f in E2E[uid]]
+        # V377: on the full screen, as they were written, and as upstream-checks.yml runs them
+        steps += [['node', '--import', './tests/e2e/full_screen/full_screen.mjs', 'tests/e2e/' + f] for f in E2E[uid]]
     for c in steps:
         try:
             run(c, log=log)
