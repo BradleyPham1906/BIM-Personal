@@ -317,7 +317,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 10 | A time zone that does not depend on one busy service | medium | small | e01. **Built: V395** |
 | 11 | The Civil mode's parking layout reached from the step path | medium | medium | line 13. **Built: V396** |
 | 12 | A link others can open to look | high for a team | large, needs a server. **Built without one: V401** (the design is inside the link, so it cannot be taken back or follow later changes) | line 30 |
-| 13 | People editing together | high for a team | large; a server, or the office-network way the desktop Studio describes | line 29 |
+| 13 | People editing together | high for a team | large; a server, or the office-network way the desktop Studio describes. **Researched, waiting for the owner:** `research-live-editing.md` | line 29 |
 | 14 | An assistant for the brief and the zoning | high | large, a cost per use; MCP by the Studio is another way. **Built for the Site and Mass steps: V398; for Program, Building, Analyze and Present: V399** (the zoning test: `research-ai-zoning.md`) | lines 3, 31 |
 | 15 | Open a Revit model directly | medium | large. A young free library reads part of it: `research-open-revit.md`, the owner's decision. **Built without it: V400** (the file's own details, and the way to an IFC) | line 33 |
 
