@@ -53,6 +53,9 @@ import { refreshHud } from '../bim/region-regenerate.js';
 import { SCHEDULE_DEFS, bimScheduleKeys, refreshSchedule } from '../structure/analysis-properties.js';
 import { bimLibEntries } from '../assets/family-library.js';
 import { A3D_VIEW, bimActivateView } from '../views/saved-views.js';
+import { bimStSoon } from '../bim/storeys-run.js';
+import { bimRtSoon } from '../bim/room-table-run.js';
+import { A3D_AR, bimArSoon } from '../bim/area-panel-run.js';
 import { SHEET_PREVIEW_PXMM, bimRenderSheet, bimSheetById, bimSheetLabel } from './sheets.js';
 import {
   A3D_PAGES, bimPageSig, bimPagesScrollTo, bimPagesSetCurrent, bimPagesSetDisplay
@@ -72,6 +75,7 @@ import {
 import { bimBoardLabel, bimClbWhich } from './board-figures.js';
 import { bimPrdGet, bimPrdPanelHtml, bimPrdStudySet, bimPresentDesign } from './design-present.js';
 import { bimRptHas, bimRptMenu, bimRptStatus } from './report-build.js';
+import { bimVdHtml, bimVdWire } from './views-panel-run.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 import { bimViewsBrowserHtml } from '../ui/view-tabs.js';
 import { bimSgModel } from '../ui/step-go.js';
@@ -104,7 +108,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
       '<button type="button" class="a3d-prpbtn" data-prpact="print"'+(n?'':' disabled')+
         ' title="'+(n?'Print every page in one go -- Save as PDF in the print dialog makes a PDF':'No pages to print yet')+'">Print set</button>'+
       '<button type="button" class="a3d-prpbtn" data-prpact="report" title="The site analysis report: its boards, synced headings, PDF and PNG export with a manifest" aria-haspopup="menu">Report</button>'+   /* __acad3dV178 */
-      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+'<div class="a3d-prplist" data-prplist="1">';
+      '</div>'+bimPrdPanelHtml()+(bimRptHas()?'<div class="a3d-prpempty" data-prprpt="1">'+bimEsc(bimRptStatus())+'</div>':'')+bimLyDupNote()+bimVdHtml()+'<div class="a3d-prplist" data-prplist="1">';
     if(!n)h+='<div class="a3d-prpempty">No layouts yet. Every drawing sheet and board is a layout, a page of the set; + Layout makes the first.</div>';
     for(i=0;i<n;i++){
       e=Q[i];
@@ -264,6 +268,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   function bimWirePresPanel(panel){
     if(!panel||panel.getAttribute('data-prpwired'))return;
     panel.setAttribute('data-prpwired','1');
+    bimVdWire(panel);   /* __acad3dV394: the views, dragged onto a sheet */
     function inPrp(t){return !!(t&&t.closest&&t.closest('.a3d-prp'));}
     panel.addEventListener('click',function(ev){
       var t=ev.target,b;
@@ -335,6 +340,8 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
   }
   function refreshBrowser(){
     bimRenderLayoutTabs();   /* __acad3dV116 */
+    bimStSoon();   /* __acad3dV391 */
+    bimRtSoon();bimArSoon(A3D_AR.owned);   /* __acad3dV392 */
     if(!el.browser)return;
     var h='',i,O=A3D_BROWSER_OPEN;
     h+=bimViewsBrowserHtml();   /* __acad3dV349b: the workspaces and their views, first */
@@ -575,11 +582,11 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
         bimCloseGizmoMenu();
         drag=bimSyPress(gz.bar,gz.part,xy,ev);paint();ev.preventDefault();return;
       }
-      if(gz&&gz.kind==='height'&&!gctrl){   /* __acad3dV381 */
+      if(gz&&(gz.kind==='height'||gz.kind==='side')&&!gctrl){   /* __acad3dV381, a side's V393 */
         bimCloseGizmoMenu();
         drag=bimRhPress(gz.roof,xy,ev);paint();ev.preventDefault();return;
       }
-      if(gz&&gz.kind!=='height'&&(!gctrl||gcopy)){
+      if(gz&&gz.kind!=='height'&&gz.kind!=='side'&&(!gctrl||gcopy)){
         bimCloseGizmoMenu();
         setA3D_MATERIALIZED([]);
         var gd=bimGizmoBegin(gz,xy,ev);

@@ -7,6 +7,7 @@ import {
 import {
   addSketchObj, finishArc, finishCircle, finishPoly, finishPolygon, finishRect
 } from './command-ending.js';
+import { bimTyClear, bimTyDraw, bimTySay } from './type-fields.js';
 import {
   bimAddPoint, bimApplyBoundary, bimApplyHatchAt, bimClineCanSetMode, bimClineReadyDir, bimIsPoint,
   bimPlaceCline, bimPointMarkerSegs, bimSetClineMode
@@ -23,7 +24,7 @@ import { bimDimChainPoint, bimIsDimChainTool } from '../annotation/dim-tools.js'
 import { bimPresentGraphics } from '../layers/plot-by-layers.js';
 import { bimHexA, bimLayerAlpha, bimLayerLook, bimLayerShown } from '../layers/layer-rules.js';
 import { bimWideLook } from '../layers/object-look.js';
-import { bimUnAreaOr, bimUnLenOr, bimUnPart, bimUnTyped } from '../properties/units-project.js';
+import { bimUnAreaOr, bimUnLenOr, bimUnPart } from '../properties/units-project.js';
 import { bimLsPickPoint } from '../site-analysis/land-shape.js';
 import { bimAwCtxCol } from '../site-analysis/analysis-workspace.js';
 import { bimOcctRevolvePoint } from '../solids/occt-tools.js';
@@ -66,6 +67,7 @@ import { bimAttdefPlace } from '../assets/block-attribs.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
 import { groundPoint } from '../bim/csg-booleans.js';
+import { bimLkInk } from '../ui/light-look.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV86: AutoCAD-shaped drawing input =================
@@ -373,6 +375,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
      skipped and everything else behaves identically. */
   function skPlacePoint(gx,gz,xy){
     var sk=A3D.sk;if(!sk)return;
+    bimTyClear();   /* __acad3dV393: a click while a length is typed is the point */
     if(sk.tool==='lot'){bimDlPoint(sk,[gx,gz],xy);return;}   /* __acad3dV386 */
     if(bimIsDmTool(sk)){bimDmPoint(sk,[gx,gz]);return;}
     if(bimIsDrawExtra(sk)){bimDrawExtraPoint(sk,[gx,gz]);return;}   /* __acad3dV253 */
@@ -639,7 +642,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     }
     if(prog)ctx.setLineDash([5,4]);
     else if(look&&look.dash.length)ctx.setLineDash(look.dash);
-    ctx.strokeStyle=col;
+    ctx.strokeStyle=bimLkInk(col);   /* __acad3dV394 */
     ctx.lineWidth=look?look.width:1.6;
     ctx.stroke();
     ctx.setLineDash([]);
@@ -845,8 +848,10 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         ctx.strokeStyle='rgba(78,161,255,0.55)';ctx.lineWidth=1;ctx.setLineDash([2,4]);
         ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(pe[0],pe[1]);ctx.stroke();ctx.setLineDash([]);
       }
+      var aim=bimTyDraw(ctx,V,W,H,sk);   /* __acad3dV393: where what is typed would go */
+      if(aim)p2=aim;
       var mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
-      var label=(A3D_TYPING.active?(A3D_TYPING.buf?bimUnTyped(A3D_TYPING.buf):'0'):bimUnLenOr(sk.liveLen||0,(sk.liveLen||0).toFixed(2)));
+      var label=(A3D_TYPING.active?bimTySay(A3D_TYPING):bimUnLenOr(sk.liveLen||0,(sk.liveLen||0).toFixed(2)));
       if(!A3D_TYPING.active&&typeof sk.hover.polar==='number')label+=' < '+(Math.round(sk.hover.polar*100)/100)+'°';
       ctx.font='11px system-ui,sans-serif';
       var tw=ctx.measureText(label).width;

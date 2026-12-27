@@ -12,6 +12,7 @@ import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
+import { bimLkInk } from '../ui/light-look.js';
 
   /* ================= __acad3dV258: AutoCAD's dimension tools and style (D4) =================
      DIMBASELINE (DBA) and DIMCONTINUE (DCO) from a linear dimension, DIMORDINATE (DOR), and DIMSTYLE (D): one
@@ -166,7 +167,7 @@ import { closeDlg } from '../ui/touch-input.js';
     ctx.save();
     ctx.globalAlpha*=bimLayerAlpha(o);
     var col=sel?'#4ea1ff':(/^#[0-9a-fA-F]{6}$/.test(o.color||'')?o.color:'#b8c0ca');
-    ctx.strokeStyle=col;ctx.fillStyle=col;
+    ctx.strokeStyle=ctx.fillStyle=bimLkInk(col);   /* __acad3dV394 */
     ctx.lineWidth=sel?1.4:1;
     ctx.beginPath();ctx.moveTo(e1[0][0],e1[0][1]);ctx.lineTo(e1[1][0],e1[1][1]);ctx.stroke();
     ctx.beginPath();ctx.moveTo(e2[0][0],e2[0][1]);ctx.lineTo(e2[1][0],e2[1][1]);ctx.stroke();

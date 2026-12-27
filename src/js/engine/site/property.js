@@ -18,6 +18,7 @@ import { saveSoon } from '../core/objects-save.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
+import { bimLkInk } from '../ui/light-look.js';
 import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
@@ -141,7 +142,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var cx=W-48-bimCsInset(),cy=78,R=22;
     ctx.save();
     ctx.fillStyle='rgba(20,22,26,0.8)';ctx.beginPath();ctx.arc(cx,cy,R+6,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#8f97a3';ctx.lineWidth=1;ctx.stroke();
+    ctx.strokeStyle=bimLkInk('#8f97a3');ctx.lineWidth=1;ctx.stroke();
     ctx.fillStyle='#dfe4ea';
     ctx.beginPath();
     ctx.moveTo(cx+dx*R,cy+dy*R);
@@ -150,6 +151,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.lineTo(cx+dy*7-dx*R*0.55,cy-dx*7-dy*R*0.55);
     ctx.closePath();ctx.fill();
     ctx.font='bold 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle=bimLkInk('#dfe4ea');   /* __acad3dV394: it stands outside its plate */
     ctx.fillText('N',cx+dx*(R+14),cy+dy*(R+14));
     ctx.restore();
     A3D.lastNorth={dx:dx,dy:dy};

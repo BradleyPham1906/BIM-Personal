@@ -14,6 +14,7 @@ import { bimAnnotGripPoints } from '../annotation/annotation-grips.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimHatchOutline, bimIsHatch } from '../drawing/hatch.js';
 import { bimClineVisibleSeg, bimDrawingExtent2D, bimIsCline } from '../drawing/construction-lines.js';
+import { bimLkInk } from '../ui/light-look.js';
 import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
@@ -30,7 +31,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx,cy,r,0,Math.PI*2);
-    ctx.strokeStyle='rgba(150,158,168,0.55)';
+    ctx.strokeStyle=bimLkInk('rgba(150,158,168,0.55)');
     ctx.lineWidth=1.2;
     ctx.stroke();
     var dirs=[{l:'N',w:[0,0,-1]},{l:'E',w:[1,0,0]},{l:'S',w:[0,0,1]},{l:'W',w:[-1,0,0]}];
@@ -43,12 +44,12 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       if(len<0.08)continue; // direction is nearly edge-on; its label would sit on the centre
       var ux=d[0]/len,uy=d[1]/len;
       var lx=cx+ux*(r+7),ly=cy+uy*(r+7);
-      ctx.fillStyle=(dirs[i].l==='N')?'#e06a5a':'#aab2bb';
+      ctx.fillStyle=(dirs[i].l==='N')?'#e06a5a':bimLkInk('#aab2bb');
       ctx.fillText(dirs[i].l,lx,ly);
       ctx.beginPath();
       ctx.moveTo(cx+ux*(r-3),cy+uy*(r-3));
       ctx.lineTo(cx+ux*r,cy+uy*r);
-      ctx.strokeStyle=(dirs[i].l==='N')?'#e06a5a':'rgba(150,158,168,0.7)';
+      ctx.strokeStyle=(dirs[i].l==='N')?'#e06a5a':bimLkInk('rgba(150,158,168,0.7)');
       ctx.lineWidth=1.4;ctx.stroke();
     }
     ctx.restore();
@@ -69,7 +70,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.lineTo(x-w*0.34,y-h*0.02);
     ctx.lineTo(x-w*0.55,y-h*0.02);
     ctx.closePath();
-    ctx.fillStyle=hot?'#4ea1ff':'#c8ced6';
+    ctx.fillStyle=hot?'#4ea1ff':bimLkInk('#c8ced6');
     ctx.fill();
     ctx.restore();
   }

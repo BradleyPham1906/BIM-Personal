@@ -20,6 +20,7 @@ import { bimBdePageDlg } from './board-design-tools.js';
 import { BIM_LDR_TOOLS, bimLdrFit, bimLdrIn, bimLdrScale, bimLdrZoom } from './layout-draw.js';
 import { bimLdrTool } from './layout-draw-run.js';
 import { bimLdrOverlay } from './layout-point.js';
+import { bimVd3d } from './views-panel.js';
 
 /* layout-view.js -- a sheet on the screen (docs/work-orders/v390/SPEC.md): the paper on a plain ground, its row of tools, zoom and pan of the
    paper, and the view inside a viewport moved and scaled. The tools themselves are layout-draw-run.js.
@@ -122,6 +123,7 @@ function bimLdrFrame(id){var W=bimBdeWork(),f=W&&bimBobFind(W.objs,id);return f&
 function bimLdrEnter(id){
   var F=bimLdrFrame(id);
   if(!F)return false;
+  if(bimVd3d(F.src,A3D.views)){a3dToast('A 3D view is a picture: go to the view, turn it, and save it again');return false;}   /* __acad3dV394 */
   if(!bimBdePickable(bimBdeWork(),id)){a3dToast('Its layer is locked');return false;}
   bimLdrTool('select');bimBdeSelect([]);
   A3D_LDR.vp=id;bimLdrOverlay();bimSyncStatusHint();

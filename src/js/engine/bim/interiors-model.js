@@ -10,6 +10,7 @@ import { bimFindWallSegmentAt } from './columns-openings.js';
 import { A3D_CLB, bimClbE } from '../site-analysis/climate-board.js';
 import { BIM_OPENING_REPLACE_TOL } from './dependency-graph.js';
 import { bimUsageById } from './usages-live-areas.js';
+import { bimRtKey } from './room-table.js';
 
 
   /* ================= __acad3dV179: Interiors I1 on the live model =================
@@ -47,7 +48,8 @@ import { bimUsageById } from './usages-live-areas.js';
   }
   /* the building's rooms as facts, and the rooms left out with why */
   function bimIntLiveRooms(bid){
-    var lv=bimIntLevelsOf(bid),rooms=[],missing=[],i,o,q,pts,j;
+    var lv=bimIntLevelsOf(bid),rooms=[],missing=[],i,o,q,pts,j,by={};
+    bimIntProgOf(bimIntBuilding(bid)).items.forEach(function(it){by['k'+bimRtKey(it.use)]=it.use;});   /* __acad3dV392: a room called what the brief calls it is that, whatever its usage */
     for(i=0;i<A3D.objs.length;i++){
       o=A3D.objs[i];
       if(!o||o.t!=='room'||!lv[o.levelId])continue;
@@ -55,7 +57,7 @@ import { bimUsageById } from './usages-live-areas.js';
       if(!Array.isArray(o.pts)||o.pts.length<3){missing.push({id:o.id,name:o.name,why:'it has no outline'});continue;}
       q=bimObjOffset(o);pts=[];
       for(j=0;j<o.pts.length;j++)pts.push([o.pts[j][0]+q[0],o.pts[j][1]+q[2]]);
-      rooms.push({id:o.id,name:o.name,use:bimIntRoomUse(o),area:(typeof o.area==='number'&&isFinite(o.area))?o.area:null,pts:pts,levelId:o.levelId});
+      rooms.push({id:o.id,name:o.name,use:by['k'+bimRtKey(o.name)]||bimIntRoomUse(o),area:(typeof o.area==='number'&&isFinite(o.area))?o.area:null,pts:pts,levelId:o.levelId});
     }
     return {rooms:rooms,missing:missing};
   }
@@ -239,4 +241,4 @@ import { bimUsageById } from './usages-live-areas.js';
       body:bimIntBubbleSvg(rep,!!A3D_CLB.narrow)+leg,
       src:'the project\'s programme and the rooms drawn; routes by the doors, room centre to centre, an estimate'};
   }
-export { bimIntBubbleFig, bimIntBuilding, bimIntProgOf, bimIntReport, bimIntWarnOnce };
+export { bimIntBubbleFig, bimIntBuilding, bimIntLiveRooms, bimIntProgOf, bimIntReport, bimIntWarnOnce };

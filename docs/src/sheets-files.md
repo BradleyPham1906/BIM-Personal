@@ -36,6 +36,10 @@ of tools above it. It works as a layout in AutoCAD does.
 - **Viewport** (`MV`): click two corners, then choose the view. It gets a scale that fits. Double-click it to pan and zoom
   inside it, and double-click the paper to go back. Scale and **Lock the view** are in Properties. Pulling its corner shows
   more of the drawing and keeps the scale.
+- **Views**, in the Presentation panel: every plan, elevation, section and saved 3D view. Drag one onto the sheet, or press it for the
+  first free place. A 3D view is a picture and has no scale. **Save this view** adds the one on the screen.
+- **Update all views** (`UPDATEVIEWS`): the views follow the model by themselves; this fits them again when the design has grown out of
+  its frame. A view you scaled, moved or locked keeps what you gave it. With some chosen on the sheet, only those.
 - **Dimension** (`DIM`): click two points, then where the line goes. On the paper it gives the length on paper; over a viewport
   that shows a plan or an elevation, the building's own length. It follows the viewport's scale. It does not follow a wall that
   is moved later: draw it again.

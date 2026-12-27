@@ -509,7 +509,7 @@ import { bimRunAct } from './dock-tooltips.js';
     bimFrameBounds(bb);
   }
 export {
-  BIM_LEFT_KEEP, BIM_LEFT_MIN, BIM_LEFT_RAIL, bimBuildShell, bimLeftSetWidth, bimLeftState, bimShellDockW,
-  bimShellMore, bimShellSetTab, bimTPalAct, bimTPalActive, bimTPalDrop, bimTPalFold, bimTPalIc, bimTPalPlace,
-  bimTPalPrefs, bimTPalSync, bimTPalTool, bimWatchShell, fitScene
+  BIM_LEFT_KEEP, BIM_LEFT_MIN, BIM_LEFT_RAIL, bimBuildShell, bimLeftPrefs, bimLeftSetWidth, bimLeftState,
+  bimShellDockW, bimShellMore, bimShellSetTab, bimTPalAct, bimTPalActive, bimTPalDrop, bimTPalFold, bimTPalIc,
+  bimTPalPlace, bimTPalPrefs, bimTPalSync, bimTPalTool, bimWatchShell, fitScene
 };

@@ -72,8 +72,10 @@ import { frTick } from '../field/fr-panel.js';
 import { bimDrnDraw } from '../site/drone-panel.js';
 import { bimEntDrawTurns } from '../assets/scale-assets.js';
 import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.js';
+import { bimSpDraw } from '../bim/storey-plan.js';
 import { bimXvPos, bimXvUiSync } from '../views/explode-view.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
+import { bimLkGrid } from '../ui/light-look.js';
 import { bimCsSync } from '../ui/clean-screen.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
 import { bimFlwTick } from '../commands/flows-panel.js';
@@ -401,7 +403,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       if(!glOn)bimMapDraw2D(ctx,V,W,H);   /* __acad3dV132: the basemap; with WebGL on it is drawn there */
       bimMapFooterSync();
       if(!A3D_RV.drew){   /* __acad3dV194: a rendered picture has neither the grid nor the origin's axes over it */
-      ctx.strokeStyle=bimAwLook()?bimAwLook().grid:'#282c31';ctx.lineWidth=1;ctx.beginPath();   /* __acad3dV171b */
+      ctx.strokeStyle=bimAwLook()?bimAwLook().grid:bimLkGrid();ctx.lineWidth=1;ctx.beginPath();   /* __acad3dV171b */
       for(i=bimCdGrid()?-12:14;i<=12;i+=2){   /* __acad3dV384: it showed through the building */
         var g1=toScreen([i,0,-12],V,W,H),g2=toScreen([i,0,12],V,W,H);
         ctx.moveTo(g1[0],g1[1]);ctx.lineTo(g2[0],g2[1]);
@@ -445,6 +447,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     if(!capMode){try{bimIsoDraw(ctx,V,W,H);}catch(eIs){console.warn('[BIM] Sightlines could not be drawn',eIs);}}  /* __acad3dV182 */
     if(!capMode)drawResultLayers(ctx,V,W,H); /* __acad3dV148: the results kept as layers, over the live ones */
     if(pic&&pic.lot)drawProperties(ctx,V,W,H);   /* __acad3dV367: under the model */
+    if(!capMode)bimSpDraw(ctx,V,W,H);   /* __acad3dV391: the storeys under a storey's plan */
     if(!bare)drawDiagrams(ctx,V,W,H,'under');         /* __acad3dV164: the site analysis's bands, fills and shadows */
     var presentRooms=bimPresentGraphics();   /* __acad3dV122 */
     if(presentRooms&&!bare)drawRooms(ctx,V,W,H);

@@ -49,7 +49,7 @@ part('where', async (p, ok, shot) => {
 });
 /* what else has a level top: a cylinder, a wall, a column */
 part('kinds', async (p, ok, shot) => {
-  await town(p, [[60, 60, 10, 10, 6]]); const mk = { cylinder: () => { const o = window.__a3dAdd('cyl', {}); return o.id; }, wall: () => window.__a3dWall([[0, 0], [6, 0]], 0.3, 3, 'center', false), column: () => window.__a3dColumnAt([20, 0], 0, 1, 1, 9) };
+  await town(p, [[24, 24, 10, 10, 6]]); const mk = { cylinder: () => { const o = window.__a3dAdd('cyl', {}); return o.id; }, wall: () => window.__a3dWall([[0, 0], [6, 0]], 0.3, 3, 'center', false), column: () => window.__a3dColumnAt([20, 0], 0, 1, 1, 9) };
   for (const n in mk) {
     const r = await p.evaluate(`(${mk[n]})()`), id = r && r.id || r; await sel(p, [id]); await p.evaluate(() => window.__a3dRunAct('v:fit')); await w(700); const h = await handle(p); ok(h && h.at === 'height' && h.clear, 'a ' + n + ' has one', [id, h]); if (!h) continue;
     const y = () => p.evaluate((i) => { const o = window.__a3dObjSnapshot(i); return o.bim ? o.bim.height : o.prm.Height; }, id), y0 = await y(), u = await undo(p);

@@ -96,8 +96,12 @@ import { bimSetSnap, bimSyncSnapPill } from '../ui/shortcuts.js';
 import { bimGizmoCommand } from '../gizmo/gizmo-handles.js';
 import { bimPressPullCommand } from '../editing/faces-push-pull.js';
 import { bimSeAsk, bimSpaceEvenly } from '../editing/space-evenly-run.js';
+import { bimOmShowAll } from '../editing/object-menu-run.js';
 import { startConstraintTool } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
+import { bimFcCopy, bimFcIds, bimTwFree } from '../editing/floor-copy.js';
+import { bimSmOnlyKeys, bimSmSameKeys } from '../editing/quick-picks.js';
+import { bimCbCopy, bimCbHere } from '../editing/clipboard.js';
 import { startMirrorTool, startPolarArrayTool, startRotateTool } from '../editing/precision-editing.js';
 import { bimTogglePolar, openOsnapDlg } from '../drawing/object-snaps.js';
 import {
@@ -122,6 +126,8 @@ import { bimAttedit, openAttdefDlg } from '../assets/block-attribs.js';
 import { openBcloseDlg, openBeditDlg } from '../assets/block-editor.js';
 import { openMaterialsDlg } from '../assets/material-browser.js';
 import { A3D_VIEW } from '../views/saved-views.js';
+import { bimRtOpen } from '../bim/room-table-run.js';
+import { bimArOpen } from '../bim/area-panel-run.js';
 import { bimXvCommand } from '../views/explode-view.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen, bimShowModel } from '../sheets/present.js';
@@ -132,10 +138,13 @@ import { bimBoardShow } from '../sheets/boards.js';
 import { bimExportPDF } from '../sheets/plan-print.js';
 import { bimOcOpen } from '../sheets/design-options.js';
 import { bimPresentDesign } from '../sheets/design-present.js';
+import { bimVdUpdate } from '../sheets/views-panel-run.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
 import { bimPbMenu } from '../ui/path-bar.js';
 import { bimStwNew } from '../ui/start-window-run.js';
+import { bimLkLight, bimLkSet } from '../ui/light-look.js';
+import { bimCsClean, bimCsMenu } from '../ui/clean-screen.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
 import { hubHandOffCmd } from '../hub/hub.js';
 import { bimCmdHandOff } from './command-catalogue.js';
@@ -328,6 +337,19 @@ import { bimDesignPanelOpen } from './design-tools.js';
     align:function(){openAlignDlg();},
     distribute:function(){bimSpaceEvenly();},   /* __acad3dV380 */
     setGap:function(){bimSeAsk();},   /* __acad3dV383 */
+    copyUp:function(){bimFcCopy(bimFcIds(),1,true);},   /* __acad3dV391 */
+    lightLook:function(){bimLkSet(!bimLkLight());},   /* __acad3dV394 */
+    panelLayouts:function(){if(bimCsClean())setTimeout(function(){bimCsMenu('layouts');},0);else a3dToast('Panel layouts are in the Menu of the clean screen');},
+    updateViews:function(){bimVdUpdate();},
+    clipCopy:function(){bimCbCopy();},   /* __acad3dV393 */
+    clipPaste:function(){bimCbHere();},
+    selSame:function(){bimSmSameKeys();},
+    isolateObjs:function(){bimSmOnlyKeys();},
+    showAllObjs:function(){bimOmShowAll();},
+    copyDown:function(){bimFcCopy(bimFcIds(),-1,true);},
+    makeUnique:function(){bimTwFree(bimFcIds());},
+    program:function(){bimRtOpen(true);},   /* __acad3dV392 */
+    areas:function(){bimArOpen();},
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */

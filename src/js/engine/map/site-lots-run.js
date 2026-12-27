@@ -25,6 +25,7 @@ import {
   bimSltDrawFront, bimSltFace, bimSltFrontHtml, bimSltNear, bimSltOver, bimSltOverHtml, bimSltPressSide,
   bimSltRules, bimSltSayHtml
 } from './site-lots-rules.js';
+import { bimLjApart, bimLjAsk, bimLjMixHtml, bimLjPress, bimLjShapeOf } from './lots-merge-run.js';
 import { bimDlCardHtml, bimDlDone, bimDlFollow, bimDlMapTurn, bimDlStart } from './site-draw-run.js';
 import { bimSiteSetup, bimStuCardHtml } from './site-setup.js';
 import { paint } from './terrain-3d.js';
@@ -151,19 +152,20 @@ function bimSltLimits(l,front,near){
   var S=A3D_SLT,z=A3D.site&&A3D.site.zoning,p={},k,P,h;
   for(k in l.p)p[k]=l.p[k];
   if(S.zones){
-    P=bimSltOuter(l);P=P&&bimMbSeed(P);h=P&&bimSlPick(S.zones,P,0);
+    P=bimSltOuter(l.lead||l);P=P&&bimMbSeed(P);h=P&&bimSlPick(S.zones,P,0);
     if(h)S.zones.forEach(function(q){if(q.i===h.i)for(var f in q.p)p[f]=q.p[f];});
   }
   if(S.own&&S.own.lot===l&&S.lim)p[S.svc.limits.district]=S.lim.district;
   return bimSltRules(bimSlLimits(p,S.svc,z&&typeof z.res==='number'?z.res:100),bimSltOuter(l),bimSltSize(l),near||bimSltNear(l),front);
 }
-function bimSltSelect(i,d){var S=A3D_SLT;S.sel=i;S.d=d||0;bimSltDraw();paint();}
+function bimSltSelect(i,d){var S=A3D_SLT;S.join=false;S.sel=i;S.d=d||0;bimSltDraw();paint();}
 function bimSltOn(){return A3D_SLT.st==='lots'&&A3D_SLT.key===bimSltKey()&&A3D_SLT.doc===A3D_DOCS.active;}
 /* a press on the plan while the lots are offered: true when it chose one */
 function bimSltPress(sx,sy){
   if(A3D_SLT.st==='used')return !A3D_SLT.fold&&bimSltPressSide(sx,sy);
   var g=bimSltOn()?groundPoint(sx,sy,bimShadowGround()):null,k=g?bimSlPick(A3D_SLT.lots,[g[0],g[2]],0):null;
   if(!k)return false;
+  if(bimLjPress(k.i))return true;   /* __acad3dV393: the one to merge with */
   bimSltSelect(k.i,0);
   return true;
 }
@@ -295,16 +297,17 @@ function bimSltHtml(){
     if(l){
       L=bimSltLimits(l);k=bimSlKeep(l.p,s);
       h+='<p>'+(k.address&&k.id?'Lot '+bimEsc(k.id)+', ':'')+bimSltM2(bimSltSize(l))+' as drawn'+bimSltRecord(l)+(S.d>0?'. The address is '+bimUnLotOr(S.d,bimDispNum(S.d,0)+' m')+' outside it':'')+'.</p>'+
-        '<p>'+(bimSltFound(L)?(L.base?'Zoning, before overlays: ':'Zoning: ')+bimEsc(bimSltFound(L))+'. ':'')+(L.missing.length?'Not published here: '+bimSltList(L.missing.map(function(m){return BIM_SL_SAY[m].replace('the ','');}))+'.':'')+'</p>';
+        '<p>'+(bimSltFound(L)?(L.base?'Zoning, before overlays: ':'Zoning: ')+bimEsc(bimSltFound(L))+'. ':'')+(L.missing.length?'Not published here: '+bimSltList(L.missing.map(function(m){return BIM_SL_SAY[m].replace('the ','');}))+'.':'')+'</p>'+bimLjMixHtml(l);
     }
+    if(S.join)return h+'<p role="status"><b>Press the lot beside it on the map to merge the two.</b></p>'+row(b('nojoin','Stop merging')+b('close','Cancel'));
     return h+(S.said?'<p>'+bimEsc(S.said)+'</p>':'')+'<p class="a3d-sltn">An address can point at the lot next door: check it, or press another on the map.</p>'+
-      row((l?b('use','Use this lot',true):'')+b('draw','Draw it myself')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
+      row((l?b('use','Use this lot',true):'')+(l?b('join','Merge with the next lot')+(l.parts?b('apart','Take apart'):'')+b('shape','Shape from it'):'')+b('draw','Draw it myself')+b('close','Cancel'))+'<small>'+bimEsc(s.credit)+'.'+(s.terms?' '+bimEsc(s.terms)+'.':'')+'</small>';
   }
   if(S.st==='used'){
     if(S.fold)return '';   /* __acad3dV384: folded away */
     z=bimZn();F=S.lim.base?[]:['district','far','maxH'].filter(function(q){return z[q]===null||z[q]==='';});
     h='<b>The lot is drawn</b><p>'+(bimSltFound(S.lim)?'Filled in from '+bimEsc(s.name)+(S.lim.base?" and the City's "+bimEsc(s.guide)+', for the base district, before overlays':'')+': '+bimEsc(bimSltFound(S.lim))+'.':s===BIM_SL_OWN?'':bimEsc(s.name)+' publishes no limits.')+(S.own&&S.own.lot.drawn?' Traced by hand: a survey decides the real line. Drag a corner to move it.':'')+
-      (F.length?' Add what you know; it can wait.':'')+'</p>'+bimSltFrontHtml()+bimSltSayHtml(S.lim)+bimSltOverHtml()+F.map(function(q){
+      (F.length?' Add what you know; it can wait.':'')+'</p>'+bimLjMixHtml(S.own&&S.own.lot)+bimSltFrontHtml()+bimSltSayHtml(S.lim)+bimSltOverHtml()+F.map(function(q){
         return '<label class="a3d-slts"><span>'+(q==='district'?'District':q==='far'?'Floor area ratio':bimLenLabel('Height limit'))+'</span><input data-sltf="'+q+'"'+(q==='district'?' type="text" maxlength="40"':q==='maxH'?' type="text" data-unlen="1" autocomplete="off"':' type="number" min="0" step="any" inputmode="decimal"')+'></label>';}).join('')+
       '<p role="alert"></p>'+bimStuCardHtml()+row((F.length?b('save','Save the limits',true)+b('close','Later'):b('close','Done',true)))+'<small>Check the limits with the city before you rely on them.</small>';
     return h;
@@ -338,10 +341,13 @@ function bimSltFold(on){
 }
 function bimSltShown(){return A3D_SLT.st==='used'&&!A3D_SLT.fold;}
 function bimSltFolded(){return A3D_SLT.st==='used'&&!!A3D_SLT.fold;}
-function bimSltClose(){var S=A3D_SLT;S.fold=false;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';S.own=null;S.over=null;S.lim=null;bimSltDraw();}
+function bimSltClose(){var S=A3D_SLT;S.fold=false;S.join=false;S.seq++;S.st='';S.lots=[];S.zones=null;S.sel=-1;S.id='';S.own=null;S.over=null;S.lim=null;bimSltDraw();}
 function bimSltAct(a){
   if(a==='use')return !!bimSltUse();
   if(a==='save')return bimSltSave();
+  if(a==='join'||a==='nojoin')return bimLjAsk(a==='join');   /* __acad3dV393 */
+  if(a==='apart')return bimLjApart(A3D_SLT.sel);
+  if(a==='shape')return !!bimLjShapeOf(A3D_SLT.sel);
   if(a==='again'){bimSltGet();return true;}
   if(a==='close'&&A3D_SLT.st==='used'){bimSltFold(true);paint();return true;}   /* __acad3dV384 */
   if((a==='done'||a==='back'||a==='map')&&document.activeElement)document.activeElement.blur();   /* __acad3dV386: the keys go back to the drawing */

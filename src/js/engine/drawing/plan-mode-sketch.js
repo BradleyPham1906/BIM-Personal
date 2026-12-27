@@ -3,6 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { camVecs, meshOf } from '../core/mesh-primitives.js';
 import { bimEndSketch, finishPoly } from './command-ending.js';
 import { bimPromptFor } from './drawing-input.js';
+import { bimTyNext, bimTySay } from './type-fields.js';
 import { bimIsPoint } from './point-node.js';
 import { bimGetActiveLevel, bimSyncActiveGlobal, refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimEnsureBuildings } from '../bim/building-site-hierarchy.js';
@@ -18,7 +19,7 @@ import { A3D_HID, bimLayerShown } from '../layers/layer-rules.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
-import { bimUnFeet, bimUnTyped } from '../properties/units-project.js';
+import { bimUnFeet } from '../properties/units-project.js';
 import { A3D_CLB, bimClbOpen } from '../site-analysis/climate-board.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { A3D_BCA, bimCraftAppAct } from '../bim/bimcraft-app.js';
@@ -32,7 +33,7 @@ import { bimFmtLen } from '../gizmo/gizmo-handles.js';
 import { bimFaceCurrent, bimFaceHint, bimFaceObjKind } from '../editing/faces-push-pull.js';
 import { bimPsSay } from '../editing/pick-several.js';
 import {
-  A3D_OSNAP, bimOsnapCandidates, bimOsnapModelPrims, bimOsnapPick, bimPolarTrack
+  A3D_OSNAP, bimOsnapCandidates, bimOsnapModelPrims, bimOsnapPick, bimOsnapPolyPrims, bimPolarTrack
 } from './object-snaps.js';
 import {
   bimClineCrossings, bimClineSegIntersect, bimClipInfinite, bimDrawingExtent2D, bimIsCline
@@ -46,6 +47,7 @@ import { bimDrnClean } from '../site/drone-panel.js';
 import {
   A3D_VIEW, bimActivateView, bimCameraIsPlan, bimSetActiveView, refreshViews
 } from '../views/saved-views.js';
+import { bimSpSnaps } from '../bim/storey-plan.js';
 import { bimXvBeforeEdit } from '../views/explode-view.js';
 import { bimSheetById, bimSheetViewRefresh } from '../sheets/sheets.js';
 import { A3D_PAGES, bimPageKeyWords, bimPagesStale } from '../sheets/pages-display.js';
@@ -84,7 +86,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       /* __acad3dV86: the AutoCAD prompt, plus whatever is being typed -- the command line is
          where a drafter looks to find out what the tool will accept next. */
       var pr=bimPromptFor(sk);
-      if(A3D_TYPING.active)pr+='  '+bimUnTyped(A3D_TYPING.buf);
+      if(A3D_TYPING.active)pr+='  '+bimTySay(A3D_TYPING)+bimTyNext(A3D_TYPING,sk);   /* __acad3dV393 */
       return pr;
     }
     /* __acad3dV123: PRESSPULL waiting for its click; a held face and what it takes */
@@ -171,7 +173,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       'Presentation appearance is ON — click for Technical (Phase 51 graphic overrides)':
       'Technical appearance — click for Presentation (Phase 51 graphic overrides)');
   }
-  var A3D_TYPING={active:false,buf:''};
+  var A3D_TYPING={active:false,buf:'',at:'',other:''};
   /* __acad3dV75: THE WORLD-OFFSET INVARIANT, in one place.
 
      An object's world geometry is its LOCAL geometry plus o.pos. That was already true of the
@@ -301,6 +303,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
         if(ppm>1e-6){
           var tolW=A3D_SNAP.pxThreshold/ppm,cur=[gRaw[0],gRaw[2]];
           var mp=bimOsnapModelPrims(sk.y,sk.skip||null,sk);
+          bimSpSnaps(sk.y).forEach(function(l){mp.prims=mp.prims.concat(bimOsnapPolyPrims(l.pts,null,l.shut,[0,0]));});   /* __acad3dV391 */
           var oc=bimOsnapCandidates(mp.prims,cur,tolW,sk.pts.length?sk.pts[sk.pts.length-1]:null,A3D_OSNAP,mp.nodes);
           if(best)oc.push({p:best,kind:'end',d:bestD/ppm});
           var win=bimOsnapPick(oc);

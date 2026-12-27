@@ -42,7 +42,7 @@ function bimSdLabels(ring,to,eye){
     c=to(m);d=to([m[0]+n[0]*s.len*0.02,m[1]+n[1]*s.len*0.02]);
     ux/=L;uy/=L;
     if((d[0]-c[0])*uy-(d[1]-c[1])*ux<0){ux=-ux;uy=-uy;}
-    out.push({len:s.len,px:L,x:(a[0]+b[0])/2+uy*BIM_SD.off,y:(a[1]+b[1])/2-ux*BIM_SD.off});
+    out.push({len:s.len,px:L,ux:ux,uy:uy,x:(a[0]+b[0])/2+uy*BIM_SD.off,y:(a[1]+b[1])/2-ux*BIM_SD.off});
   });
   return out.sort(function(p,q){return q.px-p.px;}).slice(0,BIM_SD.most);
 }

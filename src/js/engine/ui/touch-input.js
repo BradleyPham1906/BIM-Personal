@@ -2,12 +2,14 @@ import { A3D, SCALE, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { TYPES, camVecs, mergePrm, validatePrm } from '../core/mesh-primitives.js';
 import {
-  A3D_SNAP, A3D_TYPING, bimCommitTypedLength, bimSyncStatusHint, doRedo, doUndo, syncSnapPill, toggleFlat
+  A3D_SNAP, A3D_TYPING, UNDO_STACK, bimCommitTypedLength, bimSyncStatusHint, doRedo, doUndo, pushUndo,
+  syncSnapPill, toggleFlat
 } from '../drawing/plan-mode-sketch.js';
 import { bimEndSketch } from '../drawing/command-ending.js';
 import {
   BIM_COORD_TOOLS, bimCommitTypedPoint, bimFinishCurrent, bimRepeatLastCommand, bimSketchKeyFor, onHover
 } from '../drawing/drawing-input.js';
+import { bimTyClear, bimTyKey } from '../drawing/type-fields.js';
 import { refreshLevels } from '../bim/levels-walls-floors.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimIsoStop } from '../bim/interiors-views-model.js';
@@ -28,6 +30,8 @@ import { bimPsPick } from '../editing/pick-several.js';
 import { bimOmAt, bimOmByKey, bimOmKey } from '../editing/object-menu-run.js';
 import { cancelConstraintPick, pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
+import { bimFcKey } from '../editing/floor-copy.js';
+import { bimCbKey } from '../editing/clipboard.js';
 import { bimTogglePolar } from '../drawing/object-snaps.js';
 import { bimNudgeObject } from '../editing/modify-toolbox.js';
 import { bimAssetDragCancel } from '../assets/library-drag.js';
@@ -36,6 +40,7 @@ import { add3d, saveSoon } from '../core/objects-save.js';
 import { bimStartShowing } from './project-tabs.js';
 import { A3D_SLIDESHOW, bimSheetOnScreen, bimSlideshowKey } from '../sheets/present.js';
 import { bimKeyForControl, bimSheetKey } from '../sheets/viewports.js';
+import { bimVdStop } from '../sheets/views-panel-run.js';
 import { bimZoomClamp, cvXY, drag, onDown, onMove, onUp, refreshTree } from '../sheets/presentation-panel.js';
 import { A3D_PA, bimPbOpen } from './path-bar.js';
 
@@ -179,11 +184,13 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     if(!isFinite(v)||v<=0){a3dToast('Enter a positive length');return;}
     bimCommitTypedLength(v);
   }
+  var A3D_NUDGE={id:null,t:0,mark:null};
   function onKey(ev){
     if(!A3D.on)return;
     if(A3D_BCA.open)return;   /* __acad3dV309: BimCraft's frame is over the app (V334: Review retired) */
     if(A3D_WALK.on)return;   /* __acad3dV203: walking, the keys are the walk's (walk/walk-controls.js): Space is a jump, not the last command again */
     /* __acad3dV124: a drag from the library is the innermost thing Escape can end */
+    if(ev.key==='Escape'&&bimVdStop()){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV394 */
     if(ev.key==='Escape'&&bimAssetDragCancel()){a3dToast('Nothing placed');ev.preventDefault();ev.stopImmediatePropagation();return;}
     if(ev.key==='Escape'&&bimIsoStop()){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV182: Sightlines ends first */
     if(A3D_SLIDESHOW.on){bimSlideshowKey(ev);return;}   /* __acad3dV122: nothing typed reaches the model */
@@ -231,16 +238,12 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
        Option letters are read ONLY when nothing is typed, because 'c' and 'u' are not part of a
        coordinate: while a number is being entered they would be a typo, not a command. */
     if(A3D.sk&&BIM_COORD_TOOLS[A3D.sk.tool]){
+      if(bimTyKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV393: a length, Tab, its angle */
       if(!ev.ctrlKey&&!ev.metaKey&&(/^[0-9.,@<#-]$/.test(ev.key)||bimUnMark(ev.key,A3D_TYPING.buf))){
         A3D_TYPING.active=true;A3D_TYPING.buf+=ev.key;
         bimSyncStatusHint();paint();ev.preventDefault();ev.stopImmediatePropagation();return;
       }
       if(A3D_TYPING.active){
-        if(ev.key==='Backspace'){
-          A3D_TYPING.buf=A3D_TYPING.buf.slice(0,-1);
-          if(!A3D_TYPING.buf.length)A3D_TYPING.active=false;
-          bimSyncStatusHint();paint();ev.preventDefault();ev.stopImmediatePropagation();return;
-        }
         if(ev.key==='Enter'||ev.key===' '){
           var typedStr=A3D_TYPING.buf;
           A3D_TYPING.active=false;A3D_TYPING.buf='';
@@ -248,7 +251,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
           ev.preventDefault();ev.stopImmediatePropagation();return;
         }
         if(ev.key==='Escape'){
-          A3D_TYPING.active=false;A3D_TYPING.buf='';
+          bimTyClear();
           bimSyncStatusHint();paint();ev.preventDefault();ev.stopImmediatePropagation();return;
         }
       }else{
@@ -275,6 +278,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     if((ev.ctrlKey||ev.metaKey)&&((ev.key==='y'||ev.key==='Y')||(ev.shiftKey&&(ev.key==='z'||ev.key==='Z')))){
       doRedo();ev.preventDefault();ev.stopImmediatePropagation();return;
     }
+    if(bimCbKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV393: Ctrl+C, Ctrl+V */
     if((ev.ctrlKey||ev.metaKey)&&(ev.key==='d'||ev.key==='D')){
       duplicateSelection();ev.preventDefault();ev.stopImmediatePropagation();return;
     }
@@ -345,10 +349,13 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
       }catch(eDel){console.warn('[BIM] Delete failed.',eDel);a3dToast('Could not delete the selection');}
       ev.preventDefault();ev.stopImmediatePropagation();return;
     }
+    if(bimFcKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV391 */
     if(bimSyKey(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV388 */
     var o=null,i;
     if(A3D.sel)for(i=0;i<A3D.objs.length;i++)if(A3D.objs[i].id===A3D.sel)o=A3D.objs[i];
     if(!o)return;
+    if(o.pos&&/^(Arrow(Left|Right|Up|Down)|Page(Up|Down))$/.test(ev.key)&&(A3D_NUDGE.id!==o.id||Date.now()-A3D_NUDGE.t>1000||A3D_NUDGE.mark!==UNDO_STACK[UNDO_STACK.length-1])){pushUndo();A3D_NUDGE.id=o.id;A3D_NUDGE.mark=UNDO_STACK[UNDO_STACK.length-1];}   /* __acad3dV391: a run of presses is one undo step; it was none */
+    A3D_NUDGE.t=Date.now();
     var nudged=bimNudgeObject(o,ev.key);
     if(nudged){ev.preventDefault();paint();saveSoon();}
   }
@@ -528,6 +535,11 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     'bim:offset':ric('<rect x="3" y="6" width="12" height="12"/><path d="M8 3h13v13" stroke-dasharray="3 2"/>'),
     'bim:align':ric('<path d="M3 3v18"/><rect x="7" y="5" width="9" height="4"/><rect x="7" y="14" width="13" height="4"/>'),
     'bim:setgap':ric('<path d="M3 5v14h5V5zM16 5v14h5V5z"/><path d="M8 12h8M10 10l-2 2 2 2M14 10l2 2-2 2"/>'),   /* __acad3dV383 */
+    'bim:copyup':ric('<rect x="4" y="14" width="16" height="6"/><path d="M12 11V3M8.5 6.5 12 3l3.5 3.5"/>'),   /* __acad3dV391 */
+    'bim:copydown':ric('<rect x="4" y="4" width="16" height="6"/><path d="M12 13v8M8.5 17.5 12 21l3.5-3.5"/>'),
+    'bim:program':ric('<rect x="3.5" y="5" width="17" height="14"/><path d="M3.5 9.5h17M3.5 14h17M9.5 5v14"/>'),   /* __acad3dV392 */
+    'bim:areas':ric('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5V8M19.4 16.2 15.5 14"/>'),
+    'bim:unique':ric('<path d="M9 7H7a5 5 0 0 0 0 10h2M15 7h2a5 5 0 0 1 0 10h-2M12 5v3M12 16v3"/>'),
     'bim:distribute':ric('<path d="M3 4v16M21 4v16"/><rect x="6.5" y="8" width="3" height="8"/><rect x="14.5" y="8" width="3" height="8"/>'),   /* __acad3dV380 */
     'bim:layers':ric('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
     'bim:units':ric('<path d="M3 9h18M3 15h18"/><path d="M7 9V6M12 9V5M17 9V6"/>'),
@@ -564,6 +576,6 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     exportpdf:ric('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M8.5 13.5h1.2c.7 0 1.3.6 1.3 1.3s-.6 1.3-1.3 1.3H8.5v-2.6z"/>')
   };
 export {
-  A3DR_ICONS, bimSubmitTouchLen, bimSyncTouchLenInput, bimTouchDist, bimTouchFakeEvent, bimTouchMid, closeDlg,
-  onKey, onTouchEnd, onTouchMove, onTouchStart, openDlg, ric
+  A3DR_ICONS, BIM_IS_TOUCH, bimSubmitTouchLen, bimSyncTouchLenInput, bimTouchDist, bimTouchFakeEvent,
+  bimTouchMid, closeDlg, onKey, onTouchEnd, onTouchMove, onTouchStart, openDlg, ric
 };

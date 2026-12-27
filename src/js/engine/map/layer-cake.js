@@ -13,6 +13,7 @@ import { setView } from '../editing/modify-toolbox.js';
 import { bimShadowGround } from '../site/shadows.js';
 import { bimCameraIsPlan } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
+import { bimLkInk } from '../ui/light-look.js';
 
 
   /* ================= __acad3dV173d: McHarg's layer cake =================
@@ -85,7 +86,7 @@ import { refreshTree } from '../sheets/presentation-panel.js';
         if(pts.length<4)continue;
         ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(k=1;k<4;k++)ctx.lineTo(pts[k][0],pts[k][1]);ctx.closePath();
         ctx.globalAlpha=0.06;ctx.fillStyle='#e8edf2';ctx.fill();
-        ctx.globalAlpha=0.45;ctx.strokeStyle='#e8edf2';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+        ctx.globalAlpha=0.45;ctx.strokeStyle=bimLkInk('#e8edf2');ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
         ctx.globalAlpha=1;ctx.textAlign='right';ctx.textBaseline='middle';
         p=pts[0][0]<pts[3][0]?pts[0]:pts[3];
         bimDgDrawText(ctx,T[i].name,p[0]-8,p[1],'#e8edf2',12,false);

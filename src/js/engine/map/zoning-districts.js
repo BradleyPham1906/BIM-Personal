@@ -37,7 +37,7 @@ function bimLfOpen(ring,others,reach){
           var d=poly[(j+1)%poly.length],u=d[0]-c[0],v=d[1]-c[1],det=nx*v-ny*u;
           if(Math.abs(det)<1e-12)return false;
           var distance=((c[0]-x)*v-(c[1]-y)*u)/det,f=((c[0]-x)*ny-(c[1]-y)*nx)/det;
-          return distance>=-1e-7&&distance<=reach&&f>=0&&f<=1;
+          return distance>=-0.3&&distance<=reach&&f>=0&&f<=1;   /* lots as cities draw them overlap by a hand: still beside it (V393) */
         });
       });
     }

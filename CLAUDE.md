@@ -143,8 +143,11 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/drawing/              drawing tools: lines, arcs, curves, construction lines, endings
     src/js/engine/editing/              selection, push/pull, offset/align/trim, precision, modify toolbox; the menu a right click opens (V376, object-menu.js, object-menu-run.js); choosing several and Space evenly (V380, pick-several.js, space-evenly.js, space-evenly-run.js), Set the gap in the same two (V383)
     src/js/engine/gizmo/                transform gizmo and its handles; the simple set, the light under the pointer, side lengths (V376, simple-handles.js, pointer-answers.js, side-labels.js); what a drag catches, corners and midpoints (V378, drag-snaps.js), sides in line and equal gaps (V379, line-up.js, line-up-run.js), roofs and bases level (V380, heights.js, heights-run.js), the height handle over a roof (V381, roof-handle.js), the storeys bar beside it and the keys [ and ] (V388, storey-handle.js, storey-handle-run.js), a pushed side in line (V382, push-lines.js)
+                                        an arrow on each side (V393, side-handles.js); a length, Tab, its angle (drawing/type-fields.js); select the same, show only this, the last commands (editing/quick-picks.js); copy and paste, on top of a building (editing/clipboard.js)
     src/js/engine/bim/                  BIM elements: walls, columns, openings, slabs, footings, grids, CSG, site hierarchy
                                         costs, income and yield on cost (V375, deal.js, deal-card.js)
+                                        the storeys list and a storey's own plan (V391, storeys.js, storeys-run.js, storey-plan.js); a floor copied up or down, linked copies (editing/floor-copy.js)
+                                        Program, the room table both ways (V392, room-table.js, room-table-run.js), and the Areas panel beside Properties (area-panel.js, area-panel-run.js)
     src/js/engine/civil/                the Civil mode: CivilCraft's browser edition in a frame, LandXML both ways (V337)
     src/js/engine/cad/                  the CAD mode: CadCraft's browser edition in a frame, DXF both ways (V338)
     src/js/engine/parts/                the Parts mode: PartCraft's browser edition in a frame, STL both ways (V339)
@@ -158,11 +161,11 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/layers/               layer manager, rules, panel, plot-by-layer
     src/js/engine/properties/           properties palette, usages, site data and standards fields; the project's unit, read and written (V374, units-text.js, units-project.js)
     src/js/engine/views/                saved views, sections, schedules
-    src/js/engine/sheets/               sheets, layouts, pages, presentation, editable boards; drawing on a sheet as in paper space (V390, layout-draw.js, layout-draw-run.js, layout-view.js, layout-point.js, layout-print.js)
+    src/js/engine/sheets/               sheets, layouts, pages, presentation, editable boards; drawing on a sheet as in paper space (V390, layout-draw.js, layout-draw-run.js, layout-view.js, layout-point.js, layout-print.js); the list of views dragged onto a sheet, Update all views (V394, views-panel.js, views-panel-run.js)
     src/js/engine/assets/               library, families, blocks, templates, drag-in
     src/js/engine/io/                   project file (with the sister apps' work, V345); open any file, routed to the app that reads it (V347a); one export set, each file by the app that owns it (V347c); import DXF/IFC/OBJ/STL/SketchUp; DXF export
     src/js/engine/map/                  map tiles, open-data layers, CityJSON, LOD solids and roofs; the lot an address is in (V370, site-lots.js, site-lots-run.js); the site set up by itself (V373, site-setup.js)
-                                        a lot drawn on the map, corner by corner (V386, site-draw.js, site-draw-run.js)
+                                        a lot drawn on the map, corner by corner (V386, site-draw.js, site-draw-run.js); two lots merged, a shape from a lot (V393, lots-merge.js, lots-merge-run.js)
                                         Philadelphia lot rules (V375, zoning-table.js, zoning-districts.js, site-lots-rules.js); colour by use, quiet streets, the new building in view (V384, clear-drawing.js)
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks
@@ -177,6 +180,7 @@ the <!-- @include --> lines of src/index.html. -->
     src/js/engine/standards/registry.js industry standards as data, with editions (V167)
     src/js/engine/history/              element history, branches and merge; design options (V369, options.js, options-run.js)
     src/js/engine/ui/                   UI build, chrome, tabs, docks/tooltips, project browser, guide; workspaces by stage (V347b, ui/workspaces.js); the Home page (V349a, ui/home.js); views named by content (V349b, ui/view-tabs.js); workspaces as ribbon tabs (V349c, ui/ws-ribbon.js); every app's panels in the docks (V349d, ui/craft-docks.js); split view and page tabs (V349e, ui/view-split.js); one status bar and the prompt line (V349f, ui/studio-bar.js); the path, always in view (V368, ui/path-bar.js); a start by role (V374, ui/roles.js, ui/roles-run.js); the clean screen, what opens first (V377, ui/clean-tools.js, ui/clean-screen.js, css/shell/clean-screen.css; the small window a new project starts with, V387, ui/start-window.js, ui/start-window-run.js; a step goes where it says, V389, ui/step-go.js; checks of the full screen run with tests/e2e/full_screen/)
+                                        the light look and its ground (V394, ui/light-look.js, css/workspace/light-look.css); the step's toolbar at any edge (ui/tool-place.js); panel layouts kept under a name (ui/kept-layouts.js)
     src/js/engine/workflow/             the project's workflow, local: notes, tasks, timer, calendar (V350a); restore points, issue a set, report binder (V350b, workflow/wf-records.js); the apps' own items opened from it (V350c, workflow/wf-apps.js); contacts and a call log (V350d, workflow/wf-people.js)
     src/js/engine/commands/             command catalogue and map (every sister app's tools in it, Ctrl+K, V346: hub/craft-search.js, its index written by tools/craft_tools.py; BimCraft's in hub/bim-tools.js, read from its running page by tools/bim_tools.mjs, and the words people use at work in commands/words.js, V374)
     src/js/engine/testing/              window.__a3d* hooks the suites drive

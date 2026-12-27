@@ -766,5 +766,5 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
   window.__a3dParseCoord=function(s){return bimParseCoordInput(s,A3D.sk);};
   window.__a3dSkPts=function(){return A3D.sk?A3D.sk.pts.map(function(p){return [p[0],p[1]];}):null;};
   window.__a3dPrompt=function(){return A3D.sk?bimPromptFor(A3D.sk):'Ready';};
-  window.__a3dTyping=function(){return {active:A3D_TYPING.active,buf:A3D_TYPING.buf};};
+  window.__a3dTyping=function(){return {active:A3D_TYPING.active,buf:A3D_TYPING.buf,at:A3D_TYPING.at,other:A3D_TYPING.other};};
   window.__a3dLastCmd=function(){return A3D.lastCmd?(A3D.lastCmd.label||''):null;};

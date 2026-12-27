@@ -8,6 +8,7 @@ import { bimFileTouch } from '../io/file-save.js';
 import { bimLayerDropUnselectable } from '../layers/select-change.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
+import { bimTwSync } from '../editing/floor-copy.js';
 import { A3D_SPILL, A3D_STORE, bimSpillSave } from './idb-store.js';
 import { bimAdoptLayers, bimRegenerateRegions, refreshHud } from '../bim/region-regenerate.js';
 import { A3D_TAB, bimTabReadOnlyEdit } from './tab-lock.js';
@@ -92,6 +93,7 @@ import { hubEmit } from '../hub/hub.js';
   /* V330: from bim/region-regenerate.js (plan-building-handover.md) */
   var A3D_SAVE_DUE=0;   /* __acad3dV172h: when the waiting save is due (core/offline.js) */
   function saveSoon(){
+    try{bimTwSync();}catch(eTw){console.warn('[BIM] The linked copies could not be made the same',eTw);}   /* __acad3dV391 */
     hubEmit('model.changed',{});   /* __acad3dV328 */
     bimAdoptLayers();   /* __acad3dV121 */
     if(bimLayerDropUnselectable()){refreshTree();refreshProps();paint();}   /* __acad3dV121 */

@@ -13,6 +13,7 @@ import { refreshHud } from '../bim/region-regenerate.js';
 import { bimAnnotationVisible, bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
+import { bimLkInk } from '../ui/light-look.js';
 
   // ---- __acad3dV13: Annotation (linear dimensions, text labels) + PNG/PDF export ----
   // ---- __acad3dV25: angular / radius / diameter dimensions + leaders. All stored as t:'dim'
@@ -143,7 +144,7 @@ import { closeDlg } from '../ui/touch-input.js';
     function S(p){return toScreen([p[0]+ox,y0,p[1]+oz],V,W,H);}
     ctx.save();
     ctx.globalAlpha*=bimLayerAlpha(o);   /* __acad3dV121: the layer's transparency */
-    ctx.strokeStyle=sel?'#4ea1ff':'#b8c0ca';
+    ctx.strokeStyle=sel?'#4ea1ff':bimLkInk('#b8c0ca');   /* __acad3dV394 */
     ctx.fillStyle=sel?'#9ec1ff':'#dfe4ea';
     ctx.lineWidth=sel?1.4:1;
     ctx.font='11px system-ui,sans-serif';

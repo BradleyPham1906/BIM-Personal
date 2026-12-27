@@ -27,6 +27,9 @@ The drafting tools work in plan, on the active level.
 - a coordinate;
 - **C** to close.
 
+**A length, then its angle.** Type the length, press **Tab**, type the angle, press **Enter**. Tab again goes back to the length. 0 is to the right and 90 is up.
+For a rectangle it is one side, Tab, the other side; the corner goes the way the pointer is.
+
 `OSNAP` turns object snaps on and off, `ORTHO` locks to right angles, and `GRID` shows the grid.
 
 ## Constraints
@@ -48,14 +51,20 @@ Dimensional constraints fix a size: `DCDISTANCE`, `DCANGLE`.
 - **Equal gaps:** in a row, a building stops where the gap is the same as the next one, or halfway between two. A bar on each gap shows its length.
 - **Height:** select one building and drag the round handle over its roof, up or down. Click the handle to type the height. What stands on the building
   goes with its roof. To push one face alone, double-click it.
+- **Length:** each side that faces you has a round handle. Drag it and that side moves in or out; click it to type the length across. In a plan every side has one.
 - **Storeys:** the bar beside that handle adds or takes away a storey; so do `]` and `[`. In a plan the bar stands over the building.
 - **Lining heights up:** push a roof up, or lift a building, and it is pulled level with a neighbour's roof, which is outlined. A roof also stops at the
   height limit, at a level and at whole storeys. A lifted building stops on the ground, or on the roof below it.
 - **Lining a wall up:** push a side of a building and it is pulled into line with a neighbour's side, with the lot line or the setback line, or to an equal gap.
 - **To move it freely,** hold **Shift**. **Snap** (F3), at the foot, turns all of this off, and `OSNAP` turns off one kind at a time.
 - **Turning:** drag the round knob beside it. It turns by 5 degrees; hold **Shift** to turn freely, or type the angle.
-- **What can be done to it:** right-click it, or hold a finger on it once it is selected: copy, turn, a storey more or less, its use, push a face,
+- **What can be done to it:** right-click it, or hold a finger on it once it is selected: copy, duplicate, turn, a storey more or less, its use, push a face,
   hide, lock, properties, delete. Shift+F10 opens the same menu. Right-click the ground for **Draw a mass**, **Show all** and **Zoom to fit**.
+- **Copy and paste:** `Ctrl+C` copies what is selected and `Ctrl+V` puts it where the pointer is. Over a building it lands on the roof, or on top of what
+  already stands there. It works from one project to another. The menu has **Copy** and **Paste here** or **Paste on top**.
+- **Select the same** (`SELECTSIMILAR`), in the menu: all of the same kind, use, room name, storey or layer, with how many. **Choose all**, on the ground, picks from the whole project.
+- **Show only this** (`ISOLATE`) hides everything else until **Show all**.
+- **Again:** the last command is in the menu of an object, and the last three in the menu of the ground.
 - **Hide** takes an object off the screen for this visit. It is still counted, printed and exported. **Show all** brings it back.
 - **Side lengths:** a selected mass shows the length of its sides and its floor area. **View > Side Lengths** turns them off.
 - **Space evenly** (`DISTRIBUTE`): select three or more, right-click, **Space evenly**. The two at the ends stay, and every gap is made the same.

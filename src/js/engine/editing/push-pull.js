@@ -401,9 +401,10 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     else if(o&&(f.kind==='wallTop'||f.kind==='colTop'))size='HEIGHT '+bimFmtLen(o.bim.height)+'  ';
     else if(o&&f.kind==='wallEnd')size='LENGTH '+bimFmtLen(bimWallLength(o.bim.centerline,o.bim.closed,o.bim.bulges))+'  ';
     else if(d.high>=0&&d.high!==null)size='HEIGHT '+bimFmtLen(d.high+d.dist)+'  ';   /* __acad3dV380 */
+    else if(d.deep>0)size='LENGTH '+bimFmtLen(d.deep+d.dist)+'  ';   /* __acad3dV393 */
     var s=size+(d.dist>=0?'+':'')+bimFmtLen(d.dist),held=bimPushHeld(d);
     if(held)s+='   '+held.say;
-    if(d.roof&&o&&!(held&&/storey/.test(held.say)))s+=bimRhStoreys(o);
+    if(d.roof&&!d.roof.side&&o&&!(held&&/storey/.test(held.say)))s+=bimRhStoreys(o);
     if(d.limit)s+='   LIMIT';
     return s;
   }

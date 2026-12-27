@@ -1,6 +1,5 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { bimThemeStore } from '../core/storage-theme.js';
 import { A3D_SNAP, bimSyncPresentPill } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_UNITS, bimSetUnits, bimUnitDp } from '../properties/palette.js';
@@ -18,6 +17,7 @@ import {
   A3DR_TABS, A3D_DISCIPLINES, A3D_DISC_CUR, a3drIcon, a3drIsUnimpl, a3drLabel, a3drTabGroups, bimDockPins,
   bimToggleDockPin
 } from './discipline-tabs.js';
+import { bimLkSet } from './light-look.js';
 import { bimCsClean, bimCsMode } from './clean-screen.js';
 import { BIM_ACT_CMD, BIM_ACT_DESC, bimCmdCatalog, bimCmdUsage } from '../commands/command-catalogue.js';
 import { A3DR_PIN_ICON, bimDockLabelsOn, bimSetDockLabels } from './dock-tooltips.js';
@@ -73,6 +73,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
       {keys:[A3D_MODKEY,'Z'],k:'z',mod:true,label:'Undo',cmd:'UNDO'},
       {keys:[A3D_MODKEY,'Y'],k:'y',mod:true,label:'Redo',cmd:'REDO'},
       {keys:[A3D_MODKEY,'D'],k:'d',mod:true,label:'Duplicate the selection',cmd:'COPY'},
+      {keys:[A3D_MODKEY,'Up'],k:null,label:'Copy the selection to the storey above, linked; Down, below; with Alt, not linked'},   /* __acad3dV391 */
       {keys:['Delete'],k:null,label:'Delete the selection',cmd:'ERASE'},
       {keys:['[',']'],k:null,alt:true,label:'One storey less or more on the selected masses'}   /* __acad3dV388 */
     ]},
@@ -439,11 +440,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
       }else if(key==='obday'||key==='obdusk'||key==='obnight'){
         bimObApply(key.slice(2));   /* __acad3dV225 */
       }else{
-        var light=(key==='light');
-        bimObApply(null);   /* __acad3dV225: the app's own light or dark, OpenBridge's palette off */
-        document.body.classList.toggle('light-theme',light);
-        bimThemeStore(light);   /* __acad3dV121b: under the app's own name, and read back at every start */
-        paint();
+        bimLkSet(key==='light');   /* __acad3dV394 */
       }
       bimOpenRailMenu('appear',document.querySelector('[data-a3drumenu="appear"]'));
       return true;

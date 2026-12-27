@@ -235,7 +235,7 @@ What their recordings show the hand doing (P), and the same tried in ours (M, e0
 | Right click | A menu: use, colour, layer, isolate, group [G32] | A menu [help page "Right-click menus"] | **No menu** |
 | Tools in view while drawing | One bar of about 19, movable to any edge [G33] | One row of 14 | Ribbon of 16 tabs, a second strip of 9, a side rail |
 | Start | One small window: address, units, pin or boundary, name | Name and units, then a site import window | An empty dark grid, with the steps at the top right |
-| Colour | Light ground, buildings by use | Light ground, spaces by department | Dark ground, one orange (a light theme exists) |
+| Colour | Light ground, buildings by use | Light ground, spaces by department | Dark ground, one orange (a light theme exists). By use, V384; a light ground by one press, **Built: V394** |
 
 **What this says.** The smoothness is not one large thing. It is about eight small answers given at the pointer: what am I on, how long is it,
 how far have I moved it, what else can I do here. Ours has the machinery for most of them, on the handles, not on the building.
@@ -252,12 +252,12 @@ estimates. What two or more videos show, or a video and the help pages of 4.8, i
 | The project's figures | Floor area, ratio, open space and homes change during the drag * | A ring shows the area reached against the target; it changed during a drag in two videos, and only after the action in one | Our numbers bar exists; a target beside it is a later step |
 | Snapping | Hold S to snap; Shift keeps the angle * | On by itself; the pointer says what it caught (Midpoint, On Face); hold Alt to stop it | Ours said only SNAP. **Corners and midpoints, named, are V378; sides in line and equal gaps V379; roofs and bases level V380** |
 | Changing a height | A handle on top of the selected building | Push/pull, on the face | Ours needed a double-click on the roof. **A handle over the roof, V381** |
-| Pushing a side | Handles on the sides | A pushed face lines up with the same object's faces | Ours caught corners only. **In line with neighbours, itself and the lot, and equal gaps, V382** |
-| Floors | Q and A add or take one *; pasting a copy stacks it on top * | Type a height or a count; dashed lines show every floor before Apply *; Ctrl and Up copies a floor above | Rank 9 should show the floors before they are made |
+| Pushing a side | Handles on the sides | A pushed face lines up with the same object's faces | Ours caught corners only. **In line with neighbours, itself and the lot, and equal gaps, V382; handles on the sides, V393** |
+| Floors | Q and A add or take one *; pasting a copy stacks it on top * | Type a height or a count; dashed lines show every floor before Apply *; Ctrl and Up copies a floor above | Rank 9 should show the floors before they are made. A paste on a building stands on its roof: **Built: V393** |
 | Which keys work now | A line at the bottom names them while a tool is in use * | A card appears on hovering over a tool | **Added to V377** |
 | Selecting | The left panel changes from Layers to Properties * | The right panel fills; with nothing selected it may stay open and say so | V377's panel on selection only agrees with Giraffe's |
 | Choosing several | Shift and click | Ctrl and click | Ours kept two at most, except with a box. **Both keys, V380** |
-| Right click | On a lot: set as the boundary, merge with the next, create a shape from it * | On a room: hide, isolate, duplicate above, flip, group * | A lot's row **added to V376's menu** |
+| Right click | On a lot: set as the boundary, merge with the next, create a shape from it * | On a room: hide, isolate, duplicate above, flip, group * | A lot's row **added to V376's menu**. The next lot and the shape: **Built: V393** |
 | Finding a tool | Space opens one search over every action * | A search box always at the bottom * | V377 keeps Find a tool on the bar |
 | Tools in view | Estimates of 15 to 40 | Estimates of 15 to 45 | V377's limit of 45 is not extreme; its aim of nine tools in the bar matters more |
 | The assistant | A chat at the side; reads a site's PDF and fills in the limits *; builds without asking first in one video, and only explains in another | A chat at the side; asks questions first, then shows a list of steps to approve * | Snaptrude's way is the safer one: `plan-live-and-ai.md` |
@@ -272,19 +272,19 @@ Added 2026-12-26, after the owner asked for the interface as well as the feature
 
 | Part of the screen | Snaptrude | Ours |
 |---|---|---|
-| The top | Four tabs: Program, Design, BIM, Present. A menu of proposals beside them | Five steps and the option menu |
-| The left | A tree that stays: building, storeys, site plans, 3D, sections, elevations | Hidden on our clean screen until V389; it now stays. **No list of storeys yet** |
-| The right | Tabs: comments, properties, areas, sustainability, adjacency, take-off | Properties on selection. **No areas panel that stays** |
+| The top | Four tabs: Program, Design, BIM, Present. A menu of proposals beside them | Five steps and the option menu. Program, a page of its own: **Built: V392** |
+| The left | A tree that stays: building, storeys, site plans, 3D, sections, elevations | Hidden on our clean screen until V389; it now stays. The list of storeys: **Built: V391** |
+| The right | Tabs: comments, properties, areas, sustainability, adjacency, take-off | Properties on selection, and Areas beside it: **Built: V392** |
 | The foot | One search box for tools and actions | Find a tool, in the bar. The row of sheet tabs went out in V389 |
-| Storeys | A copy to the floor above or below with Ctrl and an arrow; the floor below shows faintly under a plan, the one above as a dashed line | Storeys are added on the mass (V388). **No copy of a floor from a key, no faint floor below** |
-| Rooms | The program sheet and the model change each other; each room type has a target and what is achieved | Rooms and a schedule. **No targets, not both ways** |
-| Areas | A ring chart, orange when under and red when over the target, with a tolerance of 5%, and the floor area ratio | The numbers bar |
-| Right click | Select the same type, label or tag; the last three commands; isolate, hide, lock | V376's menu. **No select the same, no last commands** |
-| Present | Views dragged from a list onto a sheet; scale, crop, arrows, text, notes, shapes; one button to update every view | V390 draws on the sheet and follows the model by itself. **No dragging from a list** |
+| Storeys | A copy to the floor above or below with Ctrl and an arrow; the floor below shows faintly under a plan, the one above as a dashed line | Storeys are added on the mass (V388). The copies, linked, and the faint floors: **Built: V391** |
+| Rooms | The program sheet and the model change each other; each room type has a target and what is achieved | Rooms and a schedule. The table, both ways, with targets: **Built: V392** |
+| Areas | A ring chart, orange when under and red when over the target, with a tolerance of 5%, and the floor area ratio | The numbers bar. The ring, the list and the targets: **Built: V392** |
+| Right click | Select the same type, label or tag; the last three commands; isolate, hide, lock | V376's menu. Select the same, show only this, the last commands: **Built: V393** |
+| Present | Views dragged from a list onto a sheet; scale, crop, arrows, text, notes, shapes; one button to update every view | V390 draws on the sheet and follows the model by itself. Views dragged from a list, and updated in one press: **Built: V394** |
 | Comments | Pinned to the model, answered in place | Field reports; live comments wait for a server |
 
-What is left of this, in the order proposed to the owner: the storeys list with copy a floor and the faint floor below; the room table and areas panel;
-side handles, a typed length then angle, and the extra right-click choices; views dragged onto sheets.
+Everything on this list but the comments is built, the last of it in V394: views dragged onto sheets and updated together, a light look in reach with a light ground, a toolbar that can be moved, panel layouts that are kept.
+The side handles, a typed length then its angle, lots merged and the right-click choices were built in V393.
 
 ## 5. The ways forward, compared
 

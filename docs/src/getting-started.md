@@ -16,6 +16,10 @@ The app opens on a clean screen: the drawing, with what the step in hand needs a
 - **A new building** opens in 3D, all of it in view.
 - **The tools of the step,** at most nine, in one bar at the foot of the drawing; the one in use is blue. **All tools**, at its end, opens the
   whole ribbon over the drawing. Choose a tool and it goes away again.
+- **Move that bar** by the dots at its start: drag it to the foot, the top or a side of the drawing, or press the dots for the four places.
+- **Light or dark:** the half-moon at the top, `LIGHTLOOK`, or **Light look** in the Menu. The drawing's ground turns light too.
+- **Panel layouts,** in the Menu (`PANELLAYOUTS`): keep the panels and the bar as they stand under a name, and bring them back by one press.
+  **As it came** puts everything where it was at first. They are kept in this browser, not in the project.
 - **The design's numbers,** in the drawing's top left corner. Press them for prices and yield.
 - **Properties** opens for what you select, and closes when you let it go. Its arrow puts it away until the next selection.
 - **The line at the foot:** the unit, what to do next, the level, snap, ortho and grid. While something is selected or a tool is in use it

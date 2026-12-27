@@ -1,7 +1,8 @@
 import { A3D, A3D_DOCS } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { bimSyncStatusHint } from '../drawing/plan-mode-sketch.js';
+import { A3D_TYPING, bimSyncStatusHint } from '../drawing/plan-mode-sketch.js';
 import { BIM_COORD_TOOLS, bimCanClose } from '../drawing/drawing-input.js';
+import { bimTyNext } from '../drawing/type-fields.js';
 import { bimRightApply, bimRightDesktop } from '../history/branches-merge.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { bimEsc } from '../layers/layer-manager.js';
@@ -16,6 +17,8 @@ import { bimSyHas } from '../gizmo/storey-handle-run.js';
 import { bimDcChip } from '../bim/deal-card.js';
 import { A3D_SHELL_TIER, bimShellOverlay } from '../assets/library-drag.js';
 import { bimShellDockW, bimShellSetTab, bimTPalAct, bimTPalPlace } from './tool-palette.js';
+import { bimRtIsOpen, bimRtOpen, bimRtWhole } from '../bim/room-table-run.js';
+import { A3D_AR, bimArOpen, bimArTab } from '../bim/area-panel-run.js';
 import { drag } from '../sheets/presentation-panel.js';
 import { bimRibRender, bimRibWorkspace } from './ribbon.js';
 import { bimDockApply, bimUiMenu } from './revit-dock.js';
@@ -28,6 +31,9 @@ import { A3D_PA, BIM_PA_SAY, bimPbDraw, bimPbNum, bimPbOpen } from './path-bar.j
 import { bimStwFirst } from './start-window-run.js';
 import { BIM_ROLES } from './roles.js';
 import { bimRoNow, bimRoRun, bimRoSet } from './roles-run.js';
+import { bimLkBtn, bimLkLight, bimLkSet, bimLkSync } from './light-look.js';
+import { bimTbApply, bimTbGrip, bimTbWire } from './tool-place.js';
+import { bimKlHtml, bimKlWire } from './kept-layouts.js';
 import {
   BIM_CS_MENU, BIM_CS_STEPS, BIM_CS_VIEWS, bimCsKeys, bimCsKind, bimCsProps, bimCsReach, bimCsRead, bimCsStep,
   bimCsTools
@@ -71,10 +77,10 @@ function bimCsBuild(){
   b.innerHTML=bimCsBtn('data-cs="menu" class="a3d-cb"','Menu',' aria-haspopup="dialog" aria-expanded="false"')+
     bimCsBtn('data-cs="projects" class="a3d-cb a3d-cname"','',' aria-haspopup="menu" title="Projects"')+
     bimCsBtn('data-cs="view:own" class="a3d-cb a3d-cback"','Back to the model')+'<span class="a3d-csp"></span><span class="a3d-csp"></span>'+
-    bimCsBtn('data-cs="undo" class="a3d-cb a3d-cundo"','Undo',' title="Undo the last change"')+
+    bimCsBtn('data-cs="undo" class="a3d-cb a3d-cundo"','Undo',' title="Undo the last change"')+bimLkBtn()+
     bimCsBtn('data-cs="find" class="a3d-cb"','Find a tool',' title="Find any tool, in every app (Ctrl+K)"');
   sh.insertBefore(b,sh.firstChild);
-  e=document.createElement('div');e.id='a3d-ctools';e.setAttribute('role','toolbar');vp.appendChild(e);
+  e=document.createElement('div');e.id='a3d-ctools';e.setAttribute('role','toolbar');vp.appendChild(e);bimTbWire(e);bimTbApply();   /* __acad3dV394 */
   e=document.createElement('div');e.id='a3d-cnums';e.addEventListener('click',function(ev){var t=ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(k)bimPbOpen(A3D_PA.open===k?'':k);});
   tb.insertBefore(e,tb.firstChild);
   e=document.createElement('span');e.id='a3d-ckeys';e.className='a3d-ckeys';
@@ -123,8 +129,11 @@ function bimCsNow(S){return bimCsStep(A3D_CS.step,S);}
 function bimCsPathHtml(S,W,option){
   var cur=bimCsNow(S),i,n=null;
   for(i=0;i<S.length;i++)if(S[i].id===cur)n=S[i];
+  var prog=bimRtIsOpen();   /* __acad3dV392: Program, the room table, is a place of its own: first of the steps */
+  if(prog)cur='';
+  if(W<1000&&prog)return '<button type="button" class="a3d-pa a3d-cstep prog" aria-current="page" data-pa="all" aria-haspopup="dialog" aria-label="Program: the steps from the site to the report"><i></i>Program \u25be</button>';
   if(W<1000)return '<button type="button" class="a3d-pa a3d-cstep '+n.state+'" aria-current="step" data-pa="all" aria-haspopup="dialog" aria-label="Step '+n.name+': the steps from the site to the report"><i></i>'+n.name+' \u25be</button>';
-  return '<div class="a3d-pasteps" role="group" aria-label="From the site to the report">'+S.map(function(s){
+  return '<div class="a3d-pasteps" role="group" aria-label="From the site to the report"><button type="button" class="a3d-pa a3d-cstep prog"'+(prog?' aria-current="page"':'')+' data-pa="program" title="The rooms: what is asked for, and what is in the model"><i></i>Program</button>'+S.map(function(s){
     return '<button type="button" class="a3d-pa a3d-cstep '+s.state+(s.next?' next':'')+'"'+(s.id===cur?' aria-current="step"':'')+' data-pa="'+s.id+'" aria-haspopup="dialog" title="'+bimEsc(s.say)+'" aria-label="'+s.name+': '+BIM_PA_SAY[s.state]+(s.next?', next':'')+'"><i></i>'+s.name+'</button>';
   }).join('')+'</div>'+option;
 }
@@ -154,7 +163,7 @@ function bimCsToolsNow(step){
 function bimCsDraw(F){
   var S=bimPaSteps(F.p),step=bimCsNow(S),T=bimCsToolsNow(step),C,d,deal;
   if(!A3D_CS.ready)return;
-  bimCsPut('a3d-ctools',T.map(function(t){
+  bimCsPut('a3d-ctools',bimTbGrip()+T.map(function(t){
     return '<button type="button" data-csm="'+t[1]+'"'+(t[2]?' data-csk="'+t[2]+'"':'')+(/^cs:(select|pan)$/.test(t[1])?' aria-pressed="false"':'')+'>'+bimEsc(t[0])+'</button>';}).join('')+
     '<button type="button" class="a3d-call" data-cs="all" aria-expanded="'+A3D_CS.all+'">All tools</button>');
   document.getElementById('a3d-ctools').setAttribute('aria-label','Tools: '+step);
@@ -164,7 +173,7 @@ function bimCsDraw(F){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'><small>'+c.label+'</small><b>'+bimEsc(bimPbNum(c.k,c.v))+'</b></span>';}).join('')+'</button>':'')+
     (deal?'<button type="button" class="a3d-cnum a3d-cdeal" data-pa="deal" aria-haspopup="dialog" title="What it costs and earns">'+bimEsc(deal)+'</button>':''));
   d=document.getElementById('a3d-cunit');if(d&&d.textContent!==A3D_UNITS.key)d.textContent=A3D_UNITS.key;
-  bimCsNote();bimCsSync(true);bimSyncStatusHint();bimCdKeySync();
+  bimLkSync();bimCsNote();bimCsSync(true);bimSyncStatusHint();bimCdKeySync();
 }
 /* the project's name in the bar, and what of it is not in a file yet */
 function bimCsName(){
@@ -188,11 +197,11 @@ function bimCsSync(force){
   var P=A3D_CS,sk=A3D.sk,sel,f,sig,K,on,slide=drag&&drag.moved?drag.pp||(drag.body&&drag.gk!=='plane')?'move':drag.body?'slide':'':'';
   if(!P.ready||!bimCsClean())return;
   sel=bimCsSel();f=!!A3D.face||!!A3D.facePick;
-  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide,A3D_PA.open,bimSltShown()].join('|');
+  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide,A3D_PA.open,bimSltShown(),A3D_TYPING.active?'t'+A3D_TYPING.at:''].join('|');
   if(sig===P.sig&&!force)return;
   if(P.shut&&P.shut!==sel)P.shut='';
   P.sig=sig;
-  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,storeys:!!sel&&bimSyHas(),slide:slide},A3D_MODKEY);
+  K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),tab:A3D_TYPING.active?bimTyNext(A3D_TYPING,sk).slice(8):'',runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,storeys:!!sel&&bimSyHas(),slide:slide},A3D_MODKEY);
   bimCsPut('a3d-ckeys',K.map(function(k){return '<span><kbd>'+bimEsc(k[0])+'</kbd> '+k[1]+'</span>';}).join(''));
   [].forEach.call(document.querySelectorAll('#a3d-ctools [data-csk],#a3d-ctools [data-csm="cs:select"],#a3d-ctools [data-csm="cs:pan"],#a3d-ctools [data-csm="cmd:PRESSPULL"]'),function(b){
     var id=b.getAttribute('data-csm');
@@ -206,7 +215,7 @@ function bimCsSync(force){
 }
 /* Properties over the drawing, or not; the compass makes room for it */
 function bimCsRight(sel){
-  var P=A3D_CS,on=bimCsFloats()&&bimCsProps({keep:bimCsGet().props,asked:P.asked||A3D_AW.on,sel:sel,shut:P.shut})&&!BIM_CS_STEPS[A3D_PA.open]&&!bimSltShown(),b=document.body,was=b.classList.contains('a3d-cs-props');
+  var P=A3D_CS,on=bimCsFloats()&&bimCsProps({keep:bimCsGet().props,asked:P.asked||A3D_AW.on,sel:bimRtWhole()?'':sel,shut:P.shut})&&!BIM_CS_STEPS[A3D_PA.open]&&!bimSltShown(),b=document.body,was=b.classList.contains('a3d-cs-props');
   if(on===was)return;
   b.classList.toggle('a3d-cs-props',on);
   P.inset=on?Math.round(document.getElementById('a3d-right').getBoundingClientRect().width)+12:0;
@@ -264,7 +273,7 @@ function bimCsPin(){
 /* ---- the Menu ---- */
 function bimCsMenuHtml(){
   var st=bimCsGet(),sh=document.getElementById('a3d-shell'),tab=sh&&!sh.classList.contains('collapsed')?sh.getAttribute('data-tab'):'',cur=bimViewCur(),role=bimRoNow(),ws=bimWsCur(),h='';
-  function on(id){return id==='cs:props'?document.body.classList.contains('a3d-cs-props'):id==='cs:line'?st.line:id==='tab:'+tab&&!A3D_CS.app||id==='view:'+cur;}
+  function on(id){return id==='cs:props'?document.body.classList.contains('a3d-cs-props')&&!A3D_AR.on:id==='cs:areas'?document.body.classList.contains('a3d-cs-props')&&A3D_AR.on:id==='cs:program'?bimRtIsOpen():id==='cs:line'?st.line:id==='cs:light'?bimLkLight():id==='tab:'+tab&&!A3D_CS.app||id==='view:'+cur;}
   function pick(id,label,first,L,v){return '<label>'+label+'<select data-cssel="'+id+'">'+first+L.map(function(r){return '<option value="'+r.id+'"'+(r.id===v?' selected':'')+'>'+bimEsc(r.name)+'</option>';}).join('')+'</select></label>';}
   h=BIM_CS_MENU.map(function(g){
     return '<section><h3>'+g[0]+'</h3>'+g[1].map(function(t){
@@ -284,14 +293,15 @@ function bimCsMenu(k){
     if(!m)return false;
     had=m.contains(document.activeElement);
     m.parentNode.removeChild(m);
-    b=document.querySelector('#a3d-cbar [data-cs="'+A3D_CS.open+'"]');A3D_CS.open='';
+    b=document.querySelector('#a3d-cbar [data-cs="'+(A3D_CS.open==='layouts'?'menu':A3D_CS.open)+'"]');A3D_CS.open='';
     if(b){b.setAttribute('aria-expanded','false');if(had)b.focus();}
     return false;
   }
   if(m)bimCsMenu('');
-  b=document.querySelector('#a3d-cbar [data-cs="'+k+'"]');
-  m=document.createElement('div');m.id='a3d-cmenu';m.setAttribute('role','dialog');m.setAttribute('aria-label',k==='menu'?'Menu':'Projects');
-  m.innerHTML=k==='menu'?bimCsMenuHtml():bimCsProjectsHtml();
+  b=document.querySelector('#a3d-cbar [data-cs="'+(k==='layouts'?'menu':k)+'"]');
+  m=document.createElement('div');m.id='a3d-cmenu';m.setAttribute('role','dialog');m.setAttribute('aria-label',k==='menu'?'Menu':k==='layouts'?'Panel layouts':'Projects');
+  m.innerHTML=k==='menu'?bimCsMenuHtml():k==='layouts'?bimKlHtml():bimCsProjectsHtml();
+  if(k==='layouts')bimKlWire(m);
   m.addEventListener('change',function(ev){
     var s=ev.target.getAttribute('data-cssel'),v=ev.target.value;
     if(!s)return;
@@ -360,10 +370,14 @@ function bimCsRun(id,menu){
   else if(k==='home'){b=document.querySelector('#acad-doctabs [data-dt="start"]');if(b)b.click();}
   else if(k==='props'){
     if(!bimCsFloats()){b=document.getElementById('a3d-right');if(b)b.classList.toggle('open');return true;}
-    b=!document.body.classList.contains('a3d-cs-props');
+    b=!document.body.classList.contains('a3d-cs-props')||A3D_AR.on;bimArTab(false);   /* __acad3dV392 */
     bimCsPropsSet(b);bimCsGet().props=b;bimCsKeep();bimCsSync(true);
   }
+  else if(k==='areas')bimArOpen();   /* __acad3dV392 */
+  else if(k==='program')bimRtOpen(true);
   else if(k==='line'){bimCsGet().line=!bimCsGet().line;bimCsKeep();document.body.classList.toggle('a3d-cs-line',bimCsGet().line);}
+  else if(k==='light')bimLkSet(!bimLkLight());
+  else if(k==='layouts')bimCsMenu('layouts');   /* __acad3dV394 */
   else if(k==='ui')setTimeout(function(){bimUiMenu(document.querySelector('#a3d-cbar [data-cs="menu"]'));},0);
   else if(k==='full'||k==='clean')bimCsMode(k);
   return true;
@@ -377,6 +391,7 @@ function bimCsClick(ev){
   if(k==='told'){bimCsGet().told=true;bimCsKeep();bimCsNote();return;}
   if(k==='find'){if(window.openPalette)window.openPalette();return;}
   if(k==='undo'){bimCmdRun('cmd:UNDO');return;}
+  if(k==='light'){bimLkSet(!bimLkLight());return;}   /* __acad3dV394 */
   if(k==='line'||k==='full'||k==='clean')k='cs:'+k;
   x=t.getAttribute('data-csdoc');
   bimCsMenu('');
@@ -393,7 +408,7 @@ function bimCsStart(){
 }
 window.__a3dScreen=function(mode){if(mode)bimCsMode(mode);return {mode:bimCsGet().mode,step:A3D_PA.f?bimCsNow(bimPaSteps(A3D_PA.f.p)):'',app:A3D_CS.app,all:A3D_CS.all,kept:JSON.parse(JSON.stringify(bimCsGet())),reach:bimCsReach()};};
 export {
-  bimCsClean, bimCsDocks, bimCsDraw, bimCsFloats, bimCsIdle, bimCsInset, bimCsLeft, bimCsMode, bimCsName,
-  bimCsPathHtml, bimCsPick, bimCsPin, bimCsPropsSet, bimCsSeat, bimCsStart, bimCsSync, bimCsView,
-  bimCsViewsHtml
+  bimCsClean, bimCsDocks, bimCsDraw, bimCsFloats, bimCsGet, bimCsIdle, bimCsInset, bimCsKeep, bimCsLeft,
+  bimCsMenu, bimCsMode, bimCsName, bimCsPathHtml, bimCsPick, bimCsPin, bimCsPropsSet, bimCsSeat, bimCsStart,
+  bimCsSync, bimCsView, bimCsViewsHtml
 };

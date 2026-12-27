@@ -39,6 +39,14 @@ Press **Site** in the path at the top, type an address and press **Find**. The s
 one the address is in marked. Check it: an address can point at the lot next door. Press another on the map or choose it in the list, then
 press **Use this lot**. The property line is drawn and the zoning limits the city publishes are filled in. One Undo takes both back.
 
+### Two lots as one, and a shape from a lot
+
+- **Merge with the next lot,** on the card or by a right click on the lot: then press the lot beside it. The two become one, with both addresses and the areas added up.
+  Merge again for a third. **Take apart** undoes it. Where the two have different districts the card says so, and the larger lot's limits are shown.
+- **Shape from it** draws a closed shape along the lot's sides, to offset, draw in or pull up into a mass.
+
+This joins them in your drawing only: joining lots in law is for the city.
+
 ### A lot you draw
 
 Where no lots are published, or to draw your own, press **Draw the lot** in the Site step. The plan opens over the satellite picture;

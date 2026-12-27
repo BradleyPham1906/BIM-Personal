@@ -18017,3 +18017,46 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A plan in a frame is seen from straight above (`Math.PI/2-1e-6`): the old tilt showed a strip of the front wall.
 - `bimLdrObjAt` leaves out the sheet's own frame, so a press on it is a press on the paper.
 - Test hooks: `__a3dLdr`, `__a3dLdrCatch`, `__a3dLayoutNew`.
+
+## Phase 391 (V391) - The storeys list (2026-12-26)
+
+- `bim/storeys.js` is pure (prefix `bimSt`); `bim/storeys-run.js` is the panel `#a3d-storeys`, state `A3D_ST`, redrawn by `bimStSoon` from `refreshBrowser` and `refreshProps`.
+- A mass has no levels until one of its storeys is pressed: `bimStGo` makes them in one undo step, reusing any level at the same height.
+- `bim/storey-plan.js`: `A3D_SP.on` is true only for a plan the list opened (`bimActivateView('plan',id,{storey:true})`), so Undo keeps it and every other plan is as it was. `bimSpNow` is null
+  while a sheet is captured, so sheets and prints are unchanged; `bimSpOpen` is the same while the camera turns.
+- `bimObjectVisibleOnLevel` asks `bimSpShows`: a hidden thing is neither drawn nor picked.
+- `editing/floor-copy.js`: `o.twin={g,id,s}`, symmetrical, `s` a hash of the shape without the storey, the storey-filling height, the room number, the lock and links. `bimTwSync` runs at the
+  start of `saveSoon`: the one that differs from its hash is the one that changed. `id` is the object's own id, so an ordinary copy, which has another, is not in the group.
+- Arrow-key moves had no undo step; `A3D_NUDGE` gives a run of presses one.
+
+## Phase 392 (V392) - Program, the room table, and the Areas panel (2026-12-26)
+
+- `bim/room-table.js` (prefix `bimRt`) and `bim/area-panel.js` (`bimAr`) are pure. The table is `#a3d-roomtable` in `.a3d-vp`, state `A3D_RT`; the panel is `#a3d-areas` in `#a3d-propssec`, state `A3D_AR`,
+  shown by the class `a3d-ar-on`. Both redraw from `refreshProps` and `refreshBrowser` (`bimRtSoon`, `bimArSoon`).
+- The brief is V179's `building.programme`; an item has a new field `area`. `areaMin` and `areaMax` are set round it, and `bimIntProgramItem` drops it when a range typed since leaves it out.
+- `bimRtDo(fn)` is the one way a change is made: one undo step, taken off again when `fn` answers why not.
+- A room has `areaType` ('gross', 'out'; none is net); the building has `areas.dev`. `bimIntLiveRooms` takes a room's name over its usage when the brief has that name.
+- Beside the model, `body.a3d-rt-half` gives `.a3d-vp` a margin of 44vh, and the canvas follows on `resize`. `bimPbDraw` closes the table when a page, a board or another app's view takes the drawing's place.
+- A command needs its name in `shell.js`'s list; the catalogue alone lets it be found but not typed.
+
+## Phase 393 (V393) - Side handles, a length then its angle, quick picks, lots merged, a paste that stacks (2026-12-26)
+
+- `docs/work-orders/v393/`. New: `gizmo/side-handles.js` (bimEh), `drawing/type-fields.js` (bimTy), `editing/quick-picks.js` (bimSm), `editing/clipboard.js` (bimCb), `map/lots-merge.js` and `map/lots-merge-run.js` (bimLj).
+- A side handle is a gizmo hit of kind `side` with its number; `d.roof` carries it, as the roof's does, and `d.deep` is the length across for the read-out. `bimEhPlace` moves one a quarter along its side when another handle is over it.
+- `A3D_TYPING` has two new fields: `at` ('', 'len', 'ang', 'w', 'd') and `other`, what the other field holds. A coordinate has neither.
+- A merged lot is a lot in `A3D_SLT.lots` with `parts` (the two), `lead` (the larger, whose zoning is read) and `mix` (two districts).
+- `bimLfOpen` took a neighbour that overlaps by a centimetre for no neighbour, so a merged lot in the middle of a block read as a corner lot. A neighbour up to 0.3 m inside now counts.
+- `groundPoint` answers `[x, y, z]`: a paste on the ground took y for z, and the browser check found it. The unit test's points had z = 0; they do not now.
+- The menu's `copy` row is Duplicate; `clip` is Copy. A row `run:<id>` runs a command again.
+- Properties floats over the drawing on the clean screen (V377), but `A3D_CHROME_SEL` left it out, so Zoom to fit put part of the design behind it. It is in the list now; an overlay taller than 60% of the
+  drawing takes from the side it hugs, never from the foot. The warning for chrome over 40% is said once.
+
+## Phase 394 (V394) - Views dragged onto a sheet and updated together, the light look, a toolbar that moves, panel layouts (2026-12-26)
+
+- `docs/work-orders/v394/`. New: `sheets/views-panel.js` and `sheets/views-panel-run.js` (bimVd), `ui/light-look.js` (bimLk), `ui/tool-place.js` (bimTb), `ui/kept-layouts.js` (bimKl), `css/workspace/light-look.css`.
+- A placed view has `af`, the scale and pan it was fitted with (`bimVdSig`). Update fits it again only while they are still that; a change by hand makes it the person's own.
+- A saved 3D view is a viewport source now, resolved with `fixed`, its own camera and its Explode: a picture with no scale, no pan and no dimension of the model.
+- `bimLkInk(col)` is what a pale canvas line passes through; it answers the same colour in the dark look, on a sheet and in a plot.
+- The toolbar's edge is `a3dScreen.bar`, left out at the foot. Classes on the body: `a3d-tb-top`, `a3d-tb-left`, `a3d-tb-right`.
+- Panel layouts are in `a3dPanelLayouts`; `bimKlRead` takes anything and keeps what it knows, twenty at most.
+- Escape goes through `ui/touch-input.js`, which is on the window first and stops the event: a listener added later never hears it. A drag that Escape must stop is asked there (`bimVdStop`).

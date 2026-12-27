@@ -24,6 +24,7 @@ import {
   A3D_LDR, bimLdrFrame, bimLdrK, bimLdrLeave, bimLdrOn, bimLdrPage, bimLdrPx, bimLdrStage, bimLdrViewNow
 } from './layout-view.js';
 import { bimLdrOverlay } from './layout-point.js';
+import { bimVd3d, bimVdSig } from './views-panel.js';
 
 /* layout-draw-run.js -- drawing on a sheet (docs/work-orders/v390/SPEC.md): the tool in hand, its points by pointer, finger or typing, what they
    catch, and the preview. What the points make is layout-draw.js; the paper on the screen is layout-view.js. Millimetres on the paper. */
@@ -36,7 +37,7 @@ function bimLdrDimText(n){var v=bimLdrDimVal(n);return n.s||(n.fr||n.den>1?bimDi
 /* ---- what can be caught ---- */
 function bimLdrCam(F){
   var m=/^(plan|elevation|view):(.+)$/.exec(F.src||''),r=m?bimResolveViewportSource({kind:m[1],refId:m[2]}):null;
-  return r&&!r.error&&r.cam?r:null;
+  return r&&!r.error&&r.cam&&!r.fixed?r:null;
 }
 /* the model's points a viewport shows, on the paper */
 function bimLdrModelPts(F){
@@ -151,8 +152,8 @@ function bimLdrViews(pts){
   function make(v){
     var f;
     n.src=v;L.forEach(function(s){if(s.kind+':'+s.refId===v)n.nm=s.label;});
-    f=bimBmapFit(n);n.den=f.den;n.px=f.px;n.py=f.py;
-    A3D_LDR.tool='map';bimLdrKeep([n],'Viewport drawn at 1:'+n.den+'. Double-click it to pan and zoom in it');
+    f=bimBmapFit(n);n.den=f.den;n.px=f.px;n.py=f.py;n.af=bimVdSig(n);   /* __acad3dV394 */
+    A3D_LDR.tool='map';bimLdrKeep([n],bimVd3d(v,A3D.views)?'3D view placed as a picture':'Viewport drawn at 1:'+n.den+'. Double-click it to pan and zoom in it');
   }
   if(!n){A3D_LDR.pts=[];a3dToast('A viewport is 10 mm wide and high at least');bimLdrOverlay();return;}
   if(!L.length){A3D_LDR.pts=[];a3dToast('There is no plan or view to show: add a level first');bimLdrOverlay();return;}
@@ -234,6 +235,6 @@ function bimLdrPrompt(){
   return bimLdrSay(P.tool,P.pts.length,bimLdrImp());
 }
 export {
-  bimLdrCam, bimLdrCatchable, bimLdrDimText, bimLdrEsc, bimLdrFinish, bimLdrImp, bimLdrKey, bimLdrPaperLen,
-  bimLdrPoint, bimLdrPrompt, bimLdrTake, bimLdrTool, bimLdrWrite
+  bimLdrCam, bimLdrCatchable, bimLdrDimText, bimLdrEsc, bimLdrFinish, bimLdrImp, bimLdrKeep, bimLdrKey,
+  bimLdrPaperLen, bimLdrPoint, bimLdrPrompt, bimLdrTake, bimLdrTool, bimLdrWrite
 };

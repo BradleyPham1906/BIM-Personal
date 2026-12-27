@@ -20,6 +20,7 @@ import { bimDgCaught, bimGizmoSnapSetup, bimGizmoSnapVec } from './drag-snaps.js
 import { bimLuDraw } from './line-up-run.js';
 import { bimHtDraw } from './heights-run.js';
 import { bimRhDraw, bimRhPlace } from './roof-handle.js';
+import { bimEhDraw, bimEhHit, bimEhPlace } from './side-handles.js';
 import { bimSyPart } from './storey-handle.js';
 import { bimSyAt, bimSyDraw, bimSyHint } from './storey-handle-run.js';
 import { bimPushCancel, bimPushEnd, bimPushTo } from '../editing/push-pull.js';
@@ -56,7 +57,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var sy=bimPtSimple()?bimSyPart(g.storeys,x,y):null;   /* __acad3dV388: the storeys bar */
     if(sy)return {kind:'storeys',part:sy,bar:g.storeys,giz:g};
     if(bimPtSimple())return bimShHit(g.knob,x,y)?{kind:'ring',rot:true,knob:true,giz:g}:   /* __acad3dV376: the simple set's knob */
-      bimShHit(g.roof,x,y)?{kind:'height',roof:g.roof,giz:g}:null;   /* __acad3dV381: and its height handle */
+      bimShHit(g.roof,x,y)?{kind:'height',roof:g.roof,giz:g}:   /* __acad3dV381: and its height handle */
+      (gi=bimEhHit(g.sides,x,y))>=0?{kind:'side',i:gi,roof:g.sides[gi],giz:g}:null;   /* __acad3dV393: and one on each side */
     /* __acad3dV110/V111: the order of precedence where handles meet. The centre square sits on the
        origin every arrow starts from; the arrows are what the user reaches for most; the plane
        squares sit between them and the scale boxes sit on the rings. Then the NEAR half of every
@@ -119,6 +121,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(h.kind==='axis'||h.kind==='scale'||h.kind==='tilt')return h.kind+':'+h.axis;
     if(h.kind==='plane')return 'plane:'+h.plane.k;
     if(h.kind==='storeys')return 'storeys:'+h.part;   /* __acad3dV388 */
+    if(h.kind==='side')return 'side:'+h.i;   /* __acad3dV393 */
     return h.kind;
   }
   /* A handle's name as the user reads it -- Revit's axis letters, never the model's keys. */
@@ -127,6 +130,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(h.knob)return 'the turn knob';   /* __acad3dV376 */
     if(h.kind==='storeys')return '';   /* __acad3dV388: it says what it is itself */
     if(h.kind==='height')return 'the height handle';   /* __acad3dV381 */
+    if(h.kind==='side')return 'a side handle';   /* __acad3dV393 */
     if(h.rot)return 'the rotate ring';
     if(h.kind==='centre')return 'the free-move square';
     if(h.kind==='plane')return 'the '+h.plane.lab+' move square';
@@ -181,6 +185,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     g.knob=few?bimPtKnob(g,room):null;   /* __acad3dV376 */
     g.roof=few?bimRhPlace(g,room,V,W,H):null;   /* __acad3dV381 */
     g.storeys=few?bimSyAt(ctx,g,room):null;   /* __acad3dV388 */
+    g.sides=few?bimEhPlace(g,room,V,W,H):[];   /* __acad3dV393 */
     var dk=(drag&&drag.giz)?drag.gk:null;
     var rotting=!!(drag&&drag.rot);
     var hov=(!drag)?A3D.gizHover:null;      /* __acad3dV111: highlight what the cursor is over */
@@ -295,8 +300,9 @@ import { cvH, cvW } from '../ui/canvas-size.js';
        __acad3dV111: with nothing being dragged the same box names the handle under the cursor,
        which is how a handle nobody has met before gets introduced. */
     var txt=(drag&&(drag.giz||drag.rot))?bimGizmoReadout(drag):(hov?A3D.gizHoverName:null);
-    var hk=hov==='height'?g.roof:g.knob,at=few?(drag?[drag.x,drag.y]:hk&&[hk.x,hk.y]):null;
-    if(g.roof&&!(drag&&drag.moved))bimRhDraw(ctx,g.roof,hov==='height'||!!(drag&&drag.roof));   /* __acad3dV381 */
+    var hk=hov==='height'?g.roof:/^side:/.test(hov||'')?g.sides[+hov.slice(5)]:g.knob,at=few?(drag?[drag.x,drag.y]:hk&&[hk.x,hk.y]):null;
+    if(g.roof&&!(drag&&drag.moved))bimRhDraw(ctx,g.roof,hov==='height'||!!(drag&&drag.roof&&!drag.roof.side));   /* __acad3dV381 */
+    if(!(drag&&drag.moved))g.sides.forEach(function(k,i){bimEhDraw(ctx,k,hov==='side:'+i||!!(drag&&drag.roof&&drag.roof.side&&drag.roof.side.i===k.side.i));});   /* __acad3dV393 */
     if(g.storeys&&!(drag&&drag.moved))bimSyDraw(ctx,g.storeys,drag&&drag.st?(drag.off?null:drag.part):/^storeys:/.test(hov||'')?hov.slice(8):null);   /* __acad3dV388 */
     if(drag&&drag.lines)bimLuDraw(ctx,V,W,H,txt?bimGizHudBox(ctx,g,txt,at):null,drag.lines);   /* __acad3dV379: the lines and the equal gaps it is held by */
     if(drag&&drag.ht)bimHtDraw(ctx,V,W,H,drag.ht);   /* __acad3dV380: and what it is level with */
@@ -882,6 +888,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     if(!h)return '';
     if(h.kind==='storeys')return bimSyHint(h.part);   /* __acad3dV388 */
     if(h.kind==='height')return 'The height handle: drag to make it taller or lower, click to type its height; Shift moves freely';   /* __acad3dV381 */
+    if(h.kind==='side')return 'A side handle: drag to move this side in or out, click to type the length; Shift moves freely';   /* __acad3dV393 */
     var k=h.kind,kind=bimGizmoValueKind(h),what,mods;
     var ask=kind==='deg'?'an angle':(kind==='factor'?'a factor':(bimGizmoValueCount(kind)>1?'the distances':'a distance'));
     if(h.knob){what='drag to turn by 5 degrees';mods='Shift turns freely';}   /* __acad3dV376 */

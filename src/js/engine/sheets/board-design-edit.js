@@ -29,6 +29,8 @@ import { bimLdrDimSync } from './layout-draw.js';
 import { bimLdrMore, bimLdrOn } from './layout-view.js';
 import { bimLdrDown, bimLdrLost, bimLdrMove, bimLdrOverlay, bimLdrUp } from './layout-point.js';
 import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
+import { bimVdSig } from './views-panel.js';
+import { bimVdSync } from './views-panel-run.js';
 
 
   /* ================= __acad3dV174a: drawing on a board, in Edit =================
@@ -148,7 +150,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
     else if(kind==='map'){   /* __acad3dV174d: the first plan, at a scale that shows it whole */
       var srcs=bimBmapSources();
       if(!srcs.length){a3dToast('There is no plan or view to show: add a level first');return null;}
-      n.w=160;n.h=110;n.src=srcs[0].kind+':'+srcs[0].refId;var fit=bimBmapFit(n);n.den=fit.den;n.px=fit.px;n.py=fit.py;
+      n.w=160;n.h=110;n.src=srcs[0].kind+':'+srcs[0].refId;var fit=bimBmapFit(n);n.den=fit.den;n.px=fit.px;n.py=fit.py;n.af=bimVdSig(n);
     }else if(kind==='legend'||kind==='north'||kind==='sbar'){
       var fr=null;
       A3D_BDE.sel.forEach(function(x){var q=bimBobFind(W.objs,x);if(q&&q.n.t==='map')fr=q.n;});
@@ -433,6 +435,7 @@ import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
   }
   function bimBdeSync(){
     var W=bimBdeWork();
+    bimVdSync();   /* __acad3dV394 */
     if(W){A3D_BDE.sel=bimBdeSel(W);bimBdeOverlay(bimBdeDsn(),W,null);}
     refreshProps();refreshLayers();
   }

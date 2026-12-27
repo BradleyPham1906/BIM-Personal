@@ -1,0 +1,73 @@
+/* V394: the light look, finished (js/engine/ui/light-look.js). What was still dark, or pale words on white, in the panels, the bottom line,
+   the small menus and the full screen's strips. The two dark colours of before are unchanged; every rule here is the light look's alone. */
+.a3d-cb.a3d-clight{display:inline-flex;align-items:center;justify-content:center;width:36px;padding:0}
+.a3d-clight svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8}
+.a3d-clight .half{fill:currentColor;stroke:none}
+@media (pointer:coarse){.a3d-cb.a3d-clight{width:44px}}
+@media (max-width:759px),(max-height:500px){.a3d-cb.a3d-clight{display:none}}   /* in the Menu there: Light look */
+body.light-theme{--lk-ink:#1b1f24;--lk-dim:#565d66;--lk-line:#d3d7dc;--lk-hov:#eceef1;--lk-on:#dbe7ff}
+/* the left panel */
+body.light-theme :is(.a3d-palhd2,.a3d-palhd){color:var(--lk-ink);border-color:var(--lk-line)}
+body.light-theme .a3d-bsearch{border-color:var(--lk-line)}
+body.light-theme :is(.a3d-palbtn,.a3d-pedit,.a3d-btn:not(.a3d-btn-pri),.a3d-asact){background:#f3f4f6;border-color:#cfd4da;color:var(--lk-ink)}
+body.light-theme :is(.a3d-palbtn,.a3d-pedit,.a3d-btn:not(.a3d-btn-pri),.a3d-asact):hover{background:#e5e8ec;color:#000}
+body.light-theme :is(.a3d-btn.on,.a3d-shdisp .a3d-btn.on){background:#2f6fb8;border-color:#2f6fb8;color:#fff}
+body.light-theme .a3d-btn-pri{background:#2f6fb8;border-color:#2f6fb8;color:#fff}
+body.light-theme :is(.a3d-bsearch input,.a3d-assearch,.a3d-st-hd select,.a3d-st-form input,.a3d-st-form select){background:#fff;border-color:#c3c9d0;color:var(--lk-ink)}
+body.light-theme :is(.a3d-bsearch input,.a3d-assearch)::placeholder{color:#6b737c;opacity:1}
+body.light-theme .a3d-st-form label{color:var(--lk-dim)}
+body.light-theme :is(.a3d-bgrp,.a3d-bleaf){color:var(--lk-ink)}
+body.light-theme :is(.a3d-bgrp,.a3d-bleaf):hover{background:var(--lk-hov)}
+body.light-theme .a3d-bleaf.sel{background:var(--lk-on)}
+body.light-theme :is(.a3d-bico,.a3d-bcar,.a3d-bcount,.a3d-bsub,.a3d-bempty,.a3d-bdel,.a3d-prpcount,.a3d-prpempty){color:var(--lk-dim)}
+body.light-theme .a3d-pill{background:#dbe7ff;color:#12305f}
+body.light-theme .a3d-astile{background:#f7f8f9;border-color:#d9dde2;color:var(--lk-ink)}
+body.light-theme .a3d-astile:hover{background:#eef2f7}
+body.light-theme .a3d-asimg{background:#e6e9ec}
+body.light-theme :is(.a3d-asgrp,.a3d-asnote){background:transparent;color:var(--lk-dim);border-color:var(--lk-line)}
+body.light-theme .a3d-intarea :is(th,td),body.light-theme :is(th,td,.a3d-int-none){border-color:var(--lk-line)}
+body.light-theme #a3d-right :is(thead th,td.a3d-int-none,.a3d-int-none){color:var(--lk-dim);opacity:1}
+/* the bottom line */
+body.light-theme #a3d-statusbar{background:#fff;border-color:var(--lk-line);color:var(--lk-dim)}
+body.light-theme #a3d-statusbar :is(#a3d-sthint,.a3d-stcoords,.a3d-stlvl){color:var(--lk-ink)}
+body.light-theme #a3d-statusbar .a3d-stlvl select{background:#fff;border-color:#c3c9d0;color:var(--lk-ink)}
+body.light-theme #a3d-statusbar>*{border-color:var(--lk-line)}
+body.light-theme .a3d-stbtn{color:var(--lk-dim)}
+body.light-theme .a3d-stbtn:hover{background:var(--lk-hov);color:var(--lk-ink)}
+body.light-theme .a3d-stbtn.on{background:var(--lk-on);border-color:#a9c4f2;color:#12305f}
+body.light-theme .a3d-sbi{background:#f3f4f6;color:var(--lk-ink)}
+body.light-theme .a3d-stfile{background:#f3f4f6;color:var(--lk-ink)}
+body.light-theme.a3d-cs:not(.a3d-cs-app) #a3d-ckeys{color:var(--lk-dim)}
+body.light-theme #a3d-ckeys kbd{color:var(--lk-ink);border-color:#c3c9d0}
+/* the small menus */
+body.light-theme :is(#a3d-objmenu,#a3d-rupop:not(.a3d-rksheet),.a3d-ltmenu,.a3d-uimenu){background:#fff;border-color:var(--lk-line);color:var(--lk-ink);box-shadow:0 10px 28px rgba(20,28,38,.2)}
+body.light-theme :is(#a3d-objmenu button,.a3d-ltmenu button,#a3d-rupop:not(.a3d-rksheet) .a3d-ruitem,#a3d-rupop:not(.a3d-rksheet) .a3d-rurow,.a3d-uimenu label){color:var(--lk-ink)}
+body.light-theme :is(#a3d-objmenu button:hover,#a3d-objmenu button:focus,.a3d-ltmenu button:hover,#a3d-rupop:not(.a3d-rksheet) .a3d-ruitem:hover,.a3d-uimenu label:hover){background:var(--lk-hov)}
+body.light-theme #a3d-rupop:not(.a3d-rksheet) .a3d-ruitem.on{background:var(--lk-on);color:#12305f}
+body.light-theme #a3d-rupop:not(.a3d-rksheet) :is(input:not([type=checkbox]),select){background:#fff;border-color:#c3c9d0;color:var(--lk-ink)}
+body.light-theme :is(#a3d-objmenu .a3d-om-hd,#a3d-objmenu button small,#a3d-objmenu button[aria-disabled="true"],.a3d-uimenu-sep,.a3d-ruhd){color:var(--lk-dim)}
+body.light-theme :is(#a3d-objmenu .a3d-om-sep,.a3d-rusep){background:var(--lk-line)}
+body.light-theme .a3d-ltmenu hr{border-color:var(--lk-line)}
+body.light-theme .a3d-ltmenu button.a3d-ltdanger{color:#a3261f}
+body.light-theme .a3d-uimenu button i{color:#1f5fc4}
+body.light-theme #a3d-toast{background:#fff!important;color:var(--lk-ink)!important;border-color:#c3c9d0!important;box-shadow:0 6px 20px rgba(20,28,38,.18)}
+body.light-theme .a3d-xvbar{background:rgba(255,255,255,.94);border-color:var(--lk-line)}
+body.light-theme .a3d-xvbar button{color:var(--lk-ink)}
+body.light-theme .a3d-xvbar button:hover{background:var(--lk-hov);border-color:var(--lk-line)}
+body.light-theme .a3d-xvbar button.on{background:var(--lk-on);border-color:#a9c4f2}
+/* the full screen's strips, and the ribbon */
+body.light-theme #acad3d{background:#eef0f2}
+body.light-theme :is(#acad-qat,#acad-doctabs){background:#f7f8f9;color:var(--lk-ink)}
+body.light-theme .acad-doctab{background:#e6e9ec;color:var(--lk-dim)}
+body.light-theme .acad-doctab.active{background:#fff;color:var(--lk-ink)}
+body.light-theme .acad-doctab .dt-x{color:var(--lk-dim)}
+body.light-theme:not(.a3d-cs) #acad3d .a3d-tb{background:#fff;border-color:var(--lk-line);color:var(--lk-ink)}
+body.light-theme:not(.a3d-cs) :is(.a3d-pa,.a3d-panums){color:var(--lk-dim)}
+body.light-theme:not(.a3d-cs) :is(.a3d-pa:hover,.a3d-panums:hover,.a3d-pa[aria-expanded="true"]){background:var(--lk-hov);color:var(--lk-ink)}
+body.light-theme:not(.a3d-cs) .a3d-pa.opt{color:var(--lk-ink)}
+body.light-theme .a3d-panums .over{color:#a34a00}
+body.light-theme :is(.a3d-rib-title,.a3d-vt-ws){color:var(--lk-dim)}
+body.light-theme :is(.a3d-sheetview,.a3d-sheettb){background:#e3e6e9;border-color:var(--lk-line)}
+body.light-theme .a3d-sheetnum{color:var(--lk-ink)}
+body.light-theme :is(.a3d-hud,.a3d-hud *){color:var(--lk-dim)}
+body.light-theme:not(.a3d-cs) #acad-qat .acad-qtxt{color:var(--lk-ink)}

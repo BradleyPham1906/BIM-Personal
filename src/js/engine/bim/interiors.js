@@ -15,6 +15,8 @@ function bimIntProgramItem(raw) {
   var count = (typeof r.count === 'number' && isFinite(r.count) && r.count >= 1) ? Math.floor(r.count) : 1;
   var areaMin = area(r.areaMin), areaMax = area(r.areaMax), tmp;
   if (areaMin !== null && areaMax !== null && areaMin > areaMax) { tmp = areaMin; areaMin = areaMax; areaMax = tmp; }
+  var ask = area(r.area);   /* __acad3dV392: the area asked for each, in the room table; a range typed since that leaves it out puts it aside */
+  if (!ask || (areaMin !== null && ask < areaMin) || (areaMax !== null && ask > areaMax)) ask = null;
   var level = (typeof r.level === 'number' && isFinite(r.level)) ? Math.floor(r.level) : null;
   var status = (r.status === 'unknown' || r.status === 'assumed' || r.status === 'confirmed') ? r.status : 'unknown';
   var params = {}, k;
@@ -24,7 +26,7 @@ function bimIntProgramItem(raw) {
     }
   }
   var open = (r.open === 'open' || r.open === 'closed' || r.open === 'auto') ? r.open : 'auto';
-  return { id: str(r.id), use: trim(r.use), count: count, areaMin: areaMin, areaMax: areaMax, rationale: str(r.rationale),
+  return { id: str(r.id), use: trim(r.use), count: count, area: ask, areaMin: areaMin, areaMax: areaMax, rationale: str(r.rationale),
     building: trim(r.building), level: level, group: trim(r.group), status: status, source: str(r.source), params: params, open: open };
 }
 function bimIntRelation(raw) {

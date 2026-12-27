@@ -1,0 +1,34 @@
+/* V394: the step's toolbar at the edge the person chose (js/engine/ui/tool-place.js), and the window of kept panel layouts (kept-layouts.js) */
+#a3d-ctools .a3d-cgrip{position:sticky;left:0;z-index:1;width:24px;padding:0;background:var(--cs-bg);cursor:grab;touch-action:none}
+.a3d-cgrip i{display:block;width:8px;height:16px;margin:auto;background-image:radial-gradient(circle,var(--cs-dim) 1.2px,transparent 1.5px);background-size:4px 5.3px;pointer-events:none}
+body.a3d-tbdrag,body.a3d-tbdrag *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+body.a3d-tier-phone .a3d-cgrip{display:none}
+@media (max-width:759px),(max-height:500px){.a3d-cgrip{display:none}}
+@media (min-width:760px) and (min-height:501px){
+  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) #a3d-ctools{top:62px;bottom:auto}
+  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) .a3d-awbar{top:120px}
+  /* upright at a side: as tall as its tools, as long as they fit between what stands above and below them */
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right):not(.a3d-cs-app) #a3d-ctools{flex-direction:column;align-items:stretch;bottom:auto;top:50%;transform:translateY(-50%);max-width:none;overflow-x:hidden;overflow-y:auto}
+  body.a3d-cs.a3d-tb-left:not(.a3d-cs-app) #a3d-ctools{left:12px;max-height:calc(100% - 140px)}
+  body.a3d-cs.a3d-tb-right:not(.a3d-cs-app) #a3d-ctools{left:auto;right:12px;top:calc(50% + 10px);max-height:calc(100% - 290px)}
+  body.a3d-cs.a3d-tb-right.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{right:calc(var(--cs-props,0px) + 12px)}
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools button{text-align:left}
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-cgrip{position:sticky;top:0;width:auto;height:24px;min-height:24px}
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) .a3d-cgrip i{width:16px;height:8px;background-size:5.3px 4px}
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-call{position:sticky;bottom:0;margin:4px 0 0}
+  body.a3d-cs.a3d-tb-left:not(.a3d-cs-app) .a3d-xvbar{left:150px}
+  body.a3d-cs.a3d-tb-right:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 150px)}
+  body.a3d-cs:is(.a3d-tb-top,.a3d-tb-left,.a3d-tb-right):not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{bottom:calc(var(--cs-foot,30px) + 18px)}
+}
+.a3d-kl{width:min(380px,calc(100vw - 34px));padding:4px}
+.a3d-klrow{display:flex;gap:2px;align-items:center}
+#a3d-cmenu .a3d-klrow button{flex:0 0 auto;min-height:34px;padding:6px 10px;border:0;border-radius:7px;background:transparent;color:var(--cs-dim);font:inherit;font-size:12px;cursor:pointer}
+#a3d-cmenu .a3d-klrow [data-kl="go"]{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--cs-ink);font-size:13px;text-align:left}
+#a3d-cmenu .a3d-klrow button:hover{background:var(--cs-hov);color:var(--cs-ink)}
+.a3d-klrow small{margin-left:6px;color:var(--cs-dim)}
+.a3d-klnew{display:flex;align-items:flex-end;gap:8px;margin:8px 4px 0;padding-top:8px;border-top:1px solid var(--cs-line)}
+#a3d-cmenu .a3d-klnew label{flex:1 1 auto;min-width:0;padding:0}
+.a3d-klnew input{display:block;width:100%;height:34px;box-sizing:border-box;margin-top:4px;padding:0 8px;border:1px solid var(--cs-line);border-radius:7px;background:var(--cs-bg);color:var(--cs-ink);font:inherit;font-size:13px}
+.a3d-klnew .a3d-btn{height:34px}
+.a3d-kl p{min-height:18px;margin:6px 6px 0;color:var(--cs-dim)}
+@media (pointer:coarse){#a3d-cmenu .a3d-klrow button,.a3d-klnew input,.a3d-klnew .a3d-btn{min-height:44px}.a3d-klnew input{font-size:16px}}

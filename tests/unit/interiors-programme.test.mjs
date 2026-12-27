@@ -26,10 +26,10 @@ const B = { id: 'B', pts: [[4.2, 0], [7.2, 0], [7.2, 4], [4.2, 4]] };
 const C = { id: 'C', pts: [[7.4, 0], [10, 0], [10, 2], [7.4, 2]] };
 
 test('WO-01 a programme item: text trimmed, count at least 1, the area range in order, unknowns null; the brief fields (program-to-plan, 2026-11-16)', () => {
-  const full = { id: 'p1', use: 'Bedroom', count: 2, areaMin: 10, areaMax: 14, rationale: 'brief',
+  const full = { id: 'p1', use: 'Bedroom', count: 2, area: null, areaMin: 10, areaMax: 14, rationale: 'brief',
     building: '', level: null, group: '', status: 'unknown', source: '', params: {}, open: 'auto' };
   assert.deepEqual(fn('bimIntProgramItem')({ id: 'p1', use: ' Bedroom ', count: 2.7, areaMin: 14, areaMax: 10, rationale: 'brief' }), full);
-  assert.deepEqual(fn('bimIntProgramItem')({ count: 0, areaMin: -1 }), { id: '', use: '', count: 1, areaMin: null, areaMax: null, rationale: '',
+  assert.deepEqual(fn('bimIntProgramItem')({ count: 0, areaMin: -1 }), { id: '', use: '', count: 1, area: null, areaMin: null, areaMax: null, rationale: '',
     building: '', level: null, group: '', status: 'unknown', source: '', params: {}, open: 'auto' });
   assert.deepEqual(fn('bimIntProgramItem')(null).count, 1);
   const b = fn('bimIntProgramItem')({ use: 'Waiting', building: ' Clinic ', level: 1.6, group: 'Public', status: 'confirmed', source: 'brief rev B',

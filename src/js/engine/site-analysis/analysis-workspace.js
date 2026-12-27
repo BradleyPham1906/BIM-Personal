@@ -41,6 +41,7 @@ import { paint } from '../map/terrain-3d.js';
 import { bimShellDrawer, bimShellOverlay } from '../assets/library-drag.js';
 import { bimShellDockW, bimShellSetTab } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
+import { bimLkGround } from '../ui/light-look.js';
 
   /* ================= __acad3dV171b: the analysis workspace =================
      docs/research/research-analysis-workspace.md. The site analysis is a place one goes into and leaves, as archiMap's
@@ -116,8 +117,8 @@ import { saveSoon } from '../core/objects-save.js';
   }
   function bimAwRgb(hex){var n=parseInt(String(hex).slice(1),16);return [((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255];}
   /* the view's background, for WebGL, WebGPU and the canvas */
-  function bimAwBg(){var L=bimAwLook();return L?bimAwRgb(L.bg):[0.114,0.125,0.141];}
-  function bimAwBgHex(){var L=bimAwLook();return L?L.bg:'#1d2024';}
+  function bimAwBg(){var L=bimAwLook(),g=L?L.bg:bimLkGround();return g?bimAwRgb(g):[0.114,0.125,0.141];}   /* __acad3dV394: a light ground in the light look */
+  function bimAwBgHex(){var L=bimAwLook();return L?L.bg:bimLkGround()||'#1d2024';}
   /* a context object's quiet tone, by the kind Site Context recorded on it */
   function bimAwCtxCol(o){
     var L=bimAwLook(),k=o&&o.context&&o.context.kind;

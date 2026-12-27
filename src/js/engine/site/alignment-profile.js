@@ -17,6 +17,7 @@ import { fitScene } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { closeDlg } from '../ui/touch-input.js';
+import { bimLkInk } from '../ui/light-look.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV127: the alignment and its profile ================= */
@@ -294,7 +295,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       }
       var pg=o.profile?bimProfileGeom(o.profile,g):null;
       var line=bimAlignPolyline(g),sp=line.map(function(r){return toScreen([r.p[0],bimAlignDrawY(o,pg,r.s),r.p[1]],V,W,H);});
-      ctx.strokeStyle=col;ctx.lineWidth=sel?2.4:2;
+      ctx.strokeStyle=bimLkInk(col);ctx.lineWidth=sel?2.4:2;
       ctx.setLineDash([22,4,4,4]);
       ctx.beginPath();
       for(k=0;k<sp.length;k++){if(k===0)ctx.moveTo(sp[k][0],sp[k][1]);else ctx.lineTo(sp[k][0],sp[k][1]);}
@@ -366,7 +367,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         }
         rec.groundRuns=ground.length;
         if(pg&&!pg.error){
-          ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();
+          ctx.strokeStyle=bimLkInk(col);ctx.lineWidth=2.2;ctx.beginPath();
           var nS=Math.max(40,Math.ceil((pg.sta1-pg.sta0)/2));
           for(j=0;j<=nS;j++){var ss=pg.sta0+(pg.sta1-pg.sta0)*j/nS,ev=bimProfileElevAt(pg,ss),pp2=gs(ss,ev.elev);if(j===0)ctx.moveTo(pp2[0],pp2[1]);else ctx.lineTo(pp2[0],pp2[1]);}
           ctx.stroke();
@@ -600,7 +601,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var o=objById(m.id);if(!o)return;
     var y=(o.y||0)+bimObjOffset(o)[1],a=toScreen([m.p[0],y,m.p[1]],V,W,H),b=toScreen([m.foot[0],y,m.foot[1]],V,W,H);
     ctx.save();
-    ctx.strokeStyle='#ffd479';ctx.fillStyle='#ffd479';ctx.lineWidth=1.2;ctx.setLineDash([4,3]);
+    ctx.strokeStyle=ctx.fillStyle=bimLkInk('#ffd479');ctx.lineWidth=1.2;ctx.setLineDash([4,3]);
     ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.setLineDash([]);
     ctx.beginPath();ctx.moveTo(a[0]-5,a[1]-5);ctx.lineTo(a[0]+5,a[1]+5);ctx.moveTo(a[0]+5,a[1]-5);ctx.lineTo(a[0]-5,a[1]+5);ctx.stroke();
     ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';ctx.textBaseline='bottom';
