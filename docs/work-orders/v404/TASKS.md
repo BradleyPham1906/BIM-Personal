@@ -25,7 +25,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-01 [Cline] `bimPlOf(id, P)`
+## [ ] WO-01 [Claude] `bimPlOf(id, P)`
 
 - **Implement:** SPEC part 4, WO-01, in full.
 - **It must:** give the one zone a thing lives in.
@@ -42,7 +42,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimPlAudit(shown, P, twice)`
+## [ ] WO-02 [Claude] `bimPlAudit(shown, P, twice)`
 
 - **Implement:** SPEC part 4, WO-02, in full.
 - **It must:** find what stands away from its home, and what stands in two places without leave.
@@ -59,7 +59,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimPlLost(before, shown, all)`
+## [ ] WO-03 [Claude] `bimPlLost(before, shown, all)`
 
 - **Implement:** SPEC part 4, WO-03, in full.
 - **It must:** name everything the build before had that nothing reaches now.

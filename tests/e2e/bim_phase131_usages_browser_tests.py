@@ -140,9 +140,9 @@ async def run():
             ck([u['name'] for u in lib] == ['Residential', 'Office', 'Retail', 'Hotel', 'Parking'],
                "five usages to start with (%s)" % [u['name'] for u in lib])
             res = lib[0] if lib else {}
-            ck(near(res.get('gfa'), 0.9) and near(res.get('nsa'), 0.8) and near(res.get('ftf'), 3.1)
+            ck(near(res.get('gfa'), 0.9) and near(res.get('nsa'), 0.8) and near(res.get('ftf'), 3.048)
                and res.get('params') == [{'key': 'unitSize', 'value': 75}] and res.get('formulas') == [{'key': 'units', 'expr': 'floor(NSA / unitSize)'}],
-               "Residential: GFA 90%, NSA 80%, 3.1 m floors, a unit size and a units formula")
+               "Residential: GFA 90%, NSA 80%, 10 ft floors, a unit size and a units formula")
             ck(await safe("()=>window.__a3dTypesOf('usage').length") == 5, "they are the types library's 'usage' list, saved with it")
 
             # ---------------------------------------------------------------------------------

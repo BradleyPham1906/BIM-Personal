@@ -2,7 +2,7 @@
      node tests/e2e/bim_phase388_storeys_check.mjs [part ...]      SHOTS=dir keeps the pictures. The parts run three at a time. */
 import { w, devices } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { box, sel, same, town as build, on, runParts } from './helpers/masses.mjs';
-const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; };
+const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx: { locale: 'de-DE', ...ctx } }; };   /* V402: a metric project, whose storeys are 3.1 m */
 const F = 3.1;   /* a home's floor to floor */
 const undo = (p) => p.evaluate(() => window.__a3dUndoDepth()), top = async (p, id) => (await box(p, id))[1][1];
 const town = async (p, ...x) => { await p.evaluate(() => window.__a3dSetUnits && window.__a3dSetUnits('m')); return build(p, ...x); };

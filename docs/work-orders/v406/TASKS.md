@@ -24,7 +24,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-01 [Cline] `bimLlTree(d, open)`
+## [ ] WO-01 [Claude] `bimLlTree(d, open)`
 
 - **Implement:** SPEC part 4, WO-01, in full.
 - **It must:** give the project's one list as rows, each thing once.
@@ -41,7 +41,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimLlSeek(rows, q)`
+## [ ] WO-02 [Claude] `bimLlSeek(rows, q)`
 
 - **Implement:** SPEC part 4, WO-02, in full.
 - **It must:** keep the rows that match, under their heads.

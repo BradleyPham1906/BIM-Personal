@@ -54,13 +54,13 @@ body.a3d-cs #a3d-role{flex:0 1 auto;margin:0;padding:4px 6px;border:1px solid va
 body.a3d-cs #a3d-role select,body.a3d-cs #a3d-role button{height:30px;flex-basis:auto}
 
 /* the step's tools */
-body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;max-width:calc(100% - 120px);box-sizing:border-box;padding:5px;overflow-x:auto;scrollbar-width:none;
+body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;width:max-content;box-sizing:border-box;padding:5px;
   border:1px solid var(--cs-line);border-radius:14px;background:var(--cs-bg);box-shadow:0 8px 24px rgba(0,0,0,.32)}
 #a3d-ctools button{flex:0 0 auto;height:36px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--cs-ink);font:500 13px/1 Inter,"Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
 #a3d-ctools button:hover{background:var(--cs-hov)}
 #a3d-ctools button.on{background:var(--cs-on);color:#fff}
-#a3d-ctools .a3d-call{position:sticky;right:0;margin-left:4px;box-shadow:0 0 0 5px var(--cs-bg);border:1px solid var(--cs-line);background:var(--cs-bg);font-weight:600}
-body.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{left:calc((100% - var(--cs-props,0px))/2);max-width:calc(100% - var(--cs-props,0px) - 40px)}
+#a3d-ctools .a3d-call{margin-left:4px;border:1px solid var(--cs-line);background:var(--cs-bg);font-weight:600}
+#a3d-ctools button[hidden]{display:none}
 body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
 body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px)}
 /* V384: a message comes above the tools, not over the step's card */
@@ -126,7 +126,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
   .a3d-cwide{display:none}
   .a3d-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #a3d-cmenu{width:calc(100vw - 16px)}
-  body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{left:8px;right:8px;bottom:8px;transform:none;max-width:none}
+  body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{bottom:8px}
   #a3d-cnote{bottom:74px;left:12px;right:12px;width:auto;transform:none}
   body.a3d-cs:not(.a3d-cs-app) #acad3d .a3d-tb{left:8px;right:60px;max-width:none}
   body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(166px + env(safe-area-inset-bottom,0px))}

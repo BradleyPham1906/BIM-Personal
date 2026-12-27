@@ -24,7 +24,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-01 [Cline] `bimTgPick(tool, used)`
+## [ ] WO-01 [Claude] `bimTgPick(tool, used)`
 
 - **Implement:** SPEC part 4, WO-01, in full.
 - **It must:** put the variant used last on the button, and keep the button's own id as its slot.
@@ -41,7 +41,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimTgRow(groups, has, n)`
+## [ ] WO-02 [Claude] `bimTgRow(groups, has, n)`
 
 - **Implement:** SPEC part 4, WO-02, in full.
 - **It must:** lay the groups in one row with a line between them, and give back what does not fit.
@@ -58,7 +58,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimTgTip(name, key, hint)`
+## [ ] WO-03 [Claude] `bimTgTip(name, key, hint)`
 
 - **Implement:** SPEC part 4, WO-03, in full.
 - **It must:** write a tool's tooltip.

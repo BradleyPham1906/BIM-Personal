@@ -24,7 +24,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-01 [Cline] `bimAtPanels(panels)`
+## [ ] WO-01 [Claude] `bimAtPanels(panels)`
 
 - **Implement:** SPEC part 4, WO-01, in full.
 - **It must:** join panels of one name, and draw each tool once.
@@ -41,7 +41,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimAtTabs(tabs, map, view)`
+## [ ] WO-02 [Claude] `bimAtTabs(tabs, map, view)`
 
 - **Implement:** SPEC part 4, WO-02, in full.
 - **It must:** gather the source tabs into the map's, and add a sister app's tab only while its view is open.

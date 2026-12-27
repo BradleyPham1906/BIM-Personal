@@ -529,6 +529,7 @@
   "bimLenInputToMetres",
   "bimLensProps",
   "bimLensValue",
+  "bimLevelsFirst",
   "bimLfDepth",
   "bimLfFront",
   "bimLfOpen",

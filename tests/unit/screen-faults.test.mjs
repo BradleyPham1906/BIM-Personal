@@ -54,3 +54,8 @@ test('a card starts under the numbers only where the two would meet', () => {
   assert.equal(f(48, 500, 300, n), 108); assert.equal(f(48, 720, 300, n), 48, 'beside them'); assert.equal(f(48, 20, 280, n), 48);
   assert.equal(f(110, 500, 300, n), 110, 'already under them'); assert.equal(f(48, 500, 300, null), 48); assert.equal(f(48, 500, 300, { ...n, width: 0, height: 0 }), 48, 'no numbers yet');
 });
+test('the first storey of a new project is 10 feet in feet, 3 m in metres; one a person set stays', () => {
+  const f = E.bimLevelsFirst, L = () => [{ height: 3 }, { height: 4.2 }];
+  assert.deepEqual(JSON.parse(JSON.stringify(f(L(), true))), [{ height: 3.048 }, { height: 4.2 }]); assert.deepEqual(JSON.parse(JSON.stringify(f(f(L(), true), false))), L());
+  A.objs = []; A.levels = [{ id: 'lvl-0', name: 'Level 0', elev: 0, height: 3, buildingId: 'bldg-0' }]; unit('ft-in'); E.bimUsageUnits(); assert.equal(A.levels[0].height, 3.048); unit('m'); E.bimUsageUnits(); assert.equal(A.levels[0].height, 3);
+});

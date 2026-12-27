@@ -1,15 +1,12 @@
 /* V402's work-order tests (docs/work-orders/v402/SPEC.md): the toolbar in the room it has, the tools of the open panel, volume and mass in the project's unit.
-   Outside tests/unit/ while the work orders are open, so `npm test` stays green. Run them with:
-     node --test docs/work-orders/v402/v402.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v402/v402.test.mjs
-   A function not built yet fails its own cases and no others. Expected values are worked by hand from the spec. */
+   Expected values are worked by hand from the spec. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FROM = {
   'bimFbRoom': 'src/js/engine/ui/fit-bar.js',
   'bimFbFit': 'src/js/engine/ui/fit-bar.js',

@@ -30,6 +30,7 @@ import {
 import { bimDimKind } from '../annotation/dimensions.js';
 import { bimObjLookRows } from '../layers/object-look.js';
 import { bimEsc, bimLayerOptionsHtml } from '../layers/layer-manager.js';
+import { bimUnMatter } from '../properties/units-text.js';
 import {
   bimDispNum, bimLenLabel, bimObjTypeLabel, bimPropGroup, bimPropLen, bimPropLenText, bimPropRow, bimPropText
 } from '../properties/palette.js';
@@ -489,8 +490,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       var mVol=bimObjVolume(o),mMass=bimObjMass(o);
       // bimDispNum returns an em dash for null, which is the same 'no closed volume' signal
       // this row carried before -- now produced in one place instead of at every call site.
-      matRows+=bimPropText('Volume (m\u00b3)',bimDispNum(mVol,3));
-      matRows+=bimPropText('Mass (kg)',bimDispNum(mMass,1));
+      [['volume',mVol],['mass',mMass]].forEach(function(r){var t=bimUnMatter(r[0],r[1],bimUnFeet());matRows+=bimPropText(t[0],t[1]);});   /* __acad3dV402 */
       h+=bimPropGroup('Materials and Finishes',matRows);
     }
 
@@ -539,7 +539,7 @@ import { bimNoteHex } from '../testing/hooks-view-gizmo.js';
       if(o.bim.type==='footing')dims+=bimPropLenText('Length',o.bim.length);
       else dims+=bimPropLenText('Length',bimFootingLength(o));
       dims+=bimPropLenText('Thickness',o.bim.thickness);
-      dims+=bimPropText('Concrete (m\u00b3)',bimDispNum(bimFootingVolume(o),3));
+      dims+=bimPropText(bimUnMatter('volume',0,bimUnFeet())[0].replace('Volume','Concrete'),bimUnMatter('volume',bimFootingVolume(o),bimUnFeet())[1]);
     }else if(o.bim&&o.bim.type==='column'){
       dims+=bimPropLen('Width',o.bim.width,'cwidth');
       dims+=bimPropLen('Depth',o.bim.depth,'cdepth');

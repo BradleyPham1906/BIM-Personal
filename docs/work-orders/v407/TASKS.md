@@ -24,7 +24,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-01 [Cline] `bimRtTabs(s)`
+## [ ] WO-01 [Claude] `bimRtTabs(s)`
 
 - **Implement:** SPEC part 4, WO-01, in full.
 - **It must:** say which tabs there are, which one is on, and whether the panel is open.
@@ -41,7 +41,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Cline] `bimRtWide(want, page, left)`
+## [ ] WO-02 [Claude] `bimRtWide(want, page, left)`
 
 - **Implement:** SPEC part 4, WO-02, in full.
 - **It must:** keep the panel between 280 and 560 px and leave the drawing 480.
@@ -58,7 +58,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Cline] `bimRtOrder(groups, first)`
+## [ ] WO-03 [Claude] `bimRtOrder(groups, first)`
 
 - **Implement:** SPEC part 4, WO-03, in full.
 - **It must:** put the groups a person changes first, first.

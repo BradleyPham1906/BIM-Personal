@@ -8,14 +8,14 @@ import { bimTypeSay } from '../bim/type-instance-params.js';
 import { bimDimKind } from '../annotation/dimensions.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUnKnown, bimUnNamed, bimUnRead, bimUnText } from './units-text.js';
-import { bimUnField, bimUnFresh, bimUnKeyed, bimUnTell } from './units-project.js';
+import { bimUnFeet, bimUnField, bimUnFresh, bimUnKeyed, bimUnTell } from './units-project.js';
 import { bimDgAn, bimIsDiag } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimIsHatch } from '../drawing/hatch.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
 import { saveSoon } from '../core/objects-save.js';
-import { bimUsageUnits } from '../bim/usages-live-areas.js';
+import { bimLevelsFirst, bimUsageUnits } from '../bim/usages-live-areas.js';
 
   // ---- __acad3dV36: Revit-shaped Properties palette. Revit's palette is: a type selector header
   // (thumbnail + "Family: Type" + Edit Type), then COLLAPSIBLE parameter groups (Constraints,
@@ -68,7 +68,7 @@ import { bimUsageUnits } from '../bim/usages-live-areas.js';
     if(own)bimUnTell(key);   /* __acad3dV374c: a project that has set its unit sets the sister apps' too */
   }
   if(A3D.units)bimApplyUnitState(A3D.units);
-  else if(!A3D_BOOT_IDB)bimApplyUnitState(bimUnFresh());   /* __acad3dV374c: a first visit is a new project */
+  else if(!A3D_BOOT_IDB){bimApplyUnitState(bimUnFresh());bimLevelsFirst(A3D.levels,bimUnFeet());}   /* __acad3dV374c: a first visit is a new project */
   function bimUnitDef(){return BIM_UNITS[A3D_UNITS.key]||BIM_UNITS.m;}
   function bimUnitLabel(){return bimUnitDef().label;}
   function bimUnitDp(){

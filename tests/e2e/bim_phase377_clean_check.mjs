@@ -8,7 +8,7 @@ const cs = (p, k) => p.locator(`[data-cs="${k}"]:visible`).first().click();
 const item = async (p, id) => { if (!(await seen(p, '#a3d-cmenu'))) await cs(p, 'menu'); await p.locator(`#a3d-cmenu [data-csm="${id}"]`).first().click(); await w(350); };
 const tool = async (p, t) => { await p.locator('#a3d-ctools button', { hasText: new RegExp('^' + t + '$') }).click(); await w(300); };
 const step = async (p, k) => { await p.locator(`#a3d-path [data-pa="${k}"]`).click(); await w(250); };
-const names = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-ctools button:not(.a3d-cgrip)')].map((b) => b.textContent));
+const names = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-ctools button:not(.a3d-cgrip)')].filter((b) => b.getClientRects().length).map((b) => b.textContent));
 const objs = (p) => p.evaluate(() => window.__a3dState().objs.map((o) => o.id));
 const sel = async (p, a) => { await p.evaluate((x) => { window.__a3dSelectFor(x); }, a); await w(700); };   /* the hook does not paint: the screen's own half second */
 const again = async (p) => { await p.reload(); await p.waitForFunction(() => window.__a3dScreen && window.__a3dMass); await p.evaluate(() => window.__a3dEnter && window.__a3dEnter()); await w(1200); };

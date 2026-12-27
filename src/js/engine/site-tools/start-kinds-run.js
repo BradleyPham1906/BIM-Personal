@@ -10,7 +10,9 @@ import { bimMnLand, bimMnList, bimMnNew, bimMnNewPlan, bimMnPut, bimMnWhy } from
 import { bimBldValid } from '../bim/bim-model.js';
 import { bimDocsAdd, bimNextProjectName } from '../ui/project-tabs.js';
 import { bimTemplateUse } from '../assets/templates.js';
-import { BIM_USAGE_DEFAULTS, bimUsageFirst, bimUsageNeat, bimUsages } from '../bim/usages-live-areas.js';
+import {
+  BIM_USAGE_DEFAULTS, bimLevelsFirst, bimUsageFirst, bimUsageNeat, bimUsages
+} from '../bim/usages-live-areas.js';
 import { A3D_FAMLIB, bimAssetKind } from '../assets/family-library.js';
 import { bimDvFacts } from '../sheets/design-views.js';
 import { bimPbDraw, bimPbOpen } from '../ui/path-bar.js';
@@ -99,7 +101,7 @@ function bimTpProject(id){
   rec=JSON.parse(A3D_PROJECT_DEFAULTS);
   rec.titleBlock.project=bimNextProjectName();rec.units=bimUnFresh();
   rec.site=rec.site||{};rec.site.name=rec.site.name||'Site';rec.site.start=id;
-  S=bimTpUses(id,BIM_USAGE_DEFAULTS,BIM_USAGE_DEFAULTS);feet=/^ft/.test(rec.units.key);
+  S=bimTpUses(id,BIM_USAGE_DEFAULTS,BIM_USAGE_DEFAULTS);feet=/^ft/.test(rec.units.key);bimLevelsFirst(rec.levels,feet);
   if(S.add.length){rec.types=rec.types||{};rec.types.usage=bimUsageFirst(feet).concat(bimUsageNeat(JSON.parse(JSON.stringify(S.add)),feet));}
   doc=bimDocsAdd(rec,'create');
   if(!doc)return null;
