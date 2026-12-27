@@ -18107,3 +18107,10 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A board's text figure has `o.p`: 1 is a paragraph of up to 900 letters, 2 a line in large letters. Without it, the heading of before.
 - `bimDbA`, `bimDbL`, `bimDbAu`, `bimDbLu` write a design figure's areas and lengths in the project's unit. `{{key}}` in a text goes through `bimRptSay`, which adds the unit. `bimRptLiveDatum` still gives the raw metric value.
 - Doors and windows have no storey of their own: count them by `bim.hostWallId`.
+
+## Phase 400 (V400) - A Revit file dropped here (2026-12-27)
+
+- `docs/work-orders/v400/`. New: `io/revit-file.js`. `BIM_ROUTE_OWN` sends rvt, rfa, rte and rft to `'revit'`, `bimRvtOpen(file)`, which loads BimCraft's `rvt-reader.js` as a module and shows `bimRvtCard`.
+- The reader is given the file itself, so only the parts it needs are read. With `partial: true` a file cut short is read as far as it goes; its error code is `truncated`.
+- `BIM_ROUTE_READS.takeoff` still lists `rvt`, because its own page's Open does and a test compares the two; a file that one place owns never reaches that list.
+- `tests/unit/helpers/revit.mjs` makes a small file laid out as Revit's own, with no building. No real one is in the repository.

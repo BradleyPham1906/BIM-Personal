@@ -2,6 +2,7 @@ import { a3dToast } from '../core/app-util.js';
 import { bimOpenProjectFileObj } from './project-file.js';
 import { bimFileAsk } from './file-save.js';
 import { A3D_CRAFTDOC, bimCraftDocEntry, bimCraftDocOpenFiles } from './craft-docs.js';
+import { bimRvtOpen } from './revit-file.js';
 import { bimHandleImportFile } from './import-entry.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { frPanelOpen } from '../field/fr-panel.js';
@@ -28,9 +29,9 @@ var BIM_ROUTE_READS={
 };
 /* a file only one app writes goes there without a question */
 var BIM_ROUTE_OWN={civilcraft:'civil',ccsheets:'cad',partcraft:'parts',sc:'parts',solidcraft:'parts',takeoffcraft:'takeoff',
-  modelcraft:'model',detailcraft:'detail'};
+  modelcraft:'model',detailcraft:'detail',rvt:'revit',rfa:'revit',rte:'revit',rft:'revit'};   /* __acad3dV400: Takeoff's Open lists .rvt and then refuses it */
 var BIM_ROUTE_NAMES={project:'Open as a project',app:'Our model (import)',civil:'Civil',cad:'CAD',parts:'Parts',takeoff:'Takeoff',
-  markup:'Markup',model:'Model',detail:'Detail',field:'Field report'};
+  markup:'Markup',model:'Model',detail:'Detail',field:'Field report',revit:'Revit file'};
 /* the kind of a file, from its name and, for JSON, its first bytes: [kind, the extension that decides] */
 function bimRouteKind(name,head){
   var n=String(name||'').toLowerCase(),h=String(head||'').slice(0,600),m;
@@ -68,6 +69,7 @@ function bimRouteRemember(kind,target){
 function bimRouteGo(target,file){
   if(target==='project'){bimOpenProjectFileObj(file);return true;}
   if(target==='app'){bimHandleImportFile(file);return true;}
+  if(target==='revit')return bimRvtOpen(file);   /* __acad3dV400 */
   if(target==='field'){frPanelOpen();return frReceiveFile(file);}   /* __acad3dV363 */
   var E=bimCraftDocEntry(target),c=hubCraftOf(target),a=c&&hubCraftApi(c.block);
   if(!E||!a){a3dToast(file.name+': no app here opens it');return false;}
