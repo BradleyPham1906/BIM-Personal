@@ -1007,6 +1007,6 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
 export {
   A3D_ZN, BIM_ZN_ATTR, BIM_ZN_FIELDS, bimZn, bimZnAllows, bimZnArea2, bimZnAuto, bimZnBoardHtml, bimZnBuild,
   bimZnCalc, bimZnConvex, bimZnDesign, bimZnEdit, bimZnEnvelopeObj, bimZnFoundText, bimZnFromLayer, bimZnHas,
-  bimZnInset, bimZnLegs, bimZnNum, bimZnPlate, bimZnProperty, bimZnRemoveEnvelope, bimZnRules, bimZnSaHtml,
-  bimZnSet, bimZnStepAdd, bimZnStepDel
+  bimZnInset, bimZnLegs, bimZnNum, bimZnPlate, bimZnProperty, bimZnProposed, bimZnRemoveEnvelope, bimZnRules,
+  bimZnSaHtml, bimZnSet, bimZnStepAdd, bimZnStepDel
 };

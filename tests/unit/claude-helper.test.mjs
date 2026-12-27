@@ -26,14 +26,14 @@ const up = async (at) => { for (let i = 0; i < 60; i++) { try { return await web
 test('MCP: the version of now, the ones before, and what is not right', async () => {
   const h = home(), at = port(), A = start(h, at), B = start(home(), port());
   let r = await A.ask('server/discover', META); assert.deepEqual(r.result.supportedVersions, ['2026-07-28']); assert.equal(r.result.resultType, 'complete'); assert.equal(r.result._meta[KEY + 'serverInfo'].name, 'bim-personal'); assert.ok(r.result.ttlMs > 0);
-  r = await A.ask('tools/list', META); assert.deepEqual(r.result.tools.map((t) => t.name), ['read_project', 'compare_options', 'suggest_limits', 'place_mass', 'set_storeys', 'remove_mass', 'new_option', 'open_option', 'read_program', 'suggest_rooms', 'make_rooms', 'read_building', 'copy_storey', 'add_storeys', 'set_storey_height', 'remove_storey', 'make_building']); assert.ok(r.result.tools.every((t) => t.inputSchema.type === 'object' && t.description));
+  r = await A.ask('tools/list', META); assert.deepEqual(r.result.tools.map((t) => t.name), ['read_project', 'compare_options', 'suggest_limits', 'place_mass', 'set_storeys', 'remove_mass', 'new_option', 'open_option', 'read_program', 'suggest_rooms', 'make_rooms', 'read_building', 'copy_storey', 'add_storeys', 'set_storey_height', 'remove_storey', 'make_building', 'read_analysis', 'lay_out_parking', 'study_sun', 'read_sheets', 'make_sheets', 'write_summary']); assert.ok(r.result.tools.every((t) => t.inputSchema.type === 'object' && t.description));
   assert.equal((await A.ask('tools/list', {})).error.code, -32602); assert.equal((await A.ask('tools/list', { _meta: { [KEY + 'protocolVersion']: '2026-07-28' } })).error.code, -32602);
   r = await A.ask('tools/list', { _meta: { [KEY + 'protocolVersion']: '1900-01-01', [KEY + 'clientCapabilities']: {} } }); assert.equal(r.error.code, -32022); assert.deepEqual(r.error.data, { supported: ['2026-07-28'], requested: '1900-01-01' });
   assert.equal((await A.ask('resources/list', META)).error.code, -32601); assert.equal((await A.tool('delete_everything')).error.code, -32602);
   A.raw('not json\n'); await sleep(80); assert.equal(A.loose[0].error.code, -32700);
   /* an older Claude: the handshake first */
   assert.ok((await B.ask('server/discover', {})).error); r = await B.ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'x', version: '1' } }); assert.equal(r.result.protocolVersion, '2025-06-18'); assert.ok(r.result.capabilities.tools);
-  B.note('notifications/initialized'); r = await B.ask('tools/list', {}); assert.equal(r.result.tools.length, 17); assert.equal(r.result.resultType, undefined); assert.deepEqual((await B.ask('ping')).result, {});
+  B.note('notifications/initialized'); r = await B.ask('tools/list', {}); assert.equal(r.result.tools.length, 23); assert.equal(r.result.resultType, undefined); assert.deepEqual((await B.ask('ping')).result, {});
   assert.equal((await B.ask('initialize', { protocolVersion: '2099-01-01' })).result.protocolVersion, '2025-11-25');
   await A.stop(); await B.stop();
 });

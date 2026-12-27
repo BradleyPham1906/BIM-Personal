@@ -18097,3 +18097,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `--a3d-as-w` is the panel's width when the drawing makes room for it: anything `position:fixed` at the right must add it.
 - `A3D_CS.shut=bimCsSel()` keeps Properties from opening for this selection.
 - `window.__a3dAssist` has `url` (a stand-in's address), `open`, `st`; never the key. `tests/e2e/helpers/anthropic.mjs` is the stand-in.
+
+## Phase 399 (V399) - The assistant in every step (2026-12-27)
+
+- `docs/work-orders/v399/`. New: `ai/claude-rooms.js`, `claude-program.js`, `claude-building.js`, `claude-present.js` (Analyze and Present).
+- A reading is in `bimClAnswer`, a change in `BIM_CL_DO` (both `claude-tools.js`), its button in `BIM_CL_YES`, its waiting words in `BIM_AS_DOING`. `A.did` is what the "Done:" line says; `A.stays` leaves "Undo takes it back" out.
+- `bimPkLayWith(set, per)` lays parking out and says how many, in one undo step; when it cannot, the project is put back.
+- `bimPresentDesign(true)` makes the sheets without the slide show.
+- A board's text figure has `o.p`: 1 is a paragraph of up to 900 letters, 2 a line in large letters. Without it, the heading of before.
+- `bimDbA`, `bimDbL`, `bimDbAu`, `bimDbLu` write a design figure's areas and lengths in the project's unit. `{{key}}` in a text goes through `bimRptSay`, which adds the unit. `bimRptLiveDatum` still gives the raw metric value.
+- Doors and windows have no storey of their own: count them by `bim.hostWallId`.

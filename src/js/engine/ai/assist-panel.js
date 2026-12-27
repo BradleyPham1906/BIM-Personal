@@ -7,6 +7,8 @@ var BIM_AS_TRY={
   site:['Here is the zoning document. Put the limits for my district in','What can I build on this lot?'],
   mass:['Give me three options inside the limits','Place a 4-storey building, 60 by 90 ft'],
   building:['Copy the first floor up to all the floors above it','Make the building from the masses'],
+  analyze:['Is it within the limits?','How much parking is asked for? Lay it out','How much sun does it get?'],
+  present:['Make the sheets and a one-page summary','What is still missing on the sheets?'],
   all:['What do the limits leave me?','Is the design inside its limits?','Give me three options inside the limits']};
 function bimAsBtn(a,t,pri,more){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-as="'+a+'"'+(more||'')+'>'+t+'</button>';}
 /* an answer's words: lines, lists and bold, nothing else */
@@ -28,7 +30,7 @@ function bimAsHtml(s,esc){
   return out;
 }
 /* what a tool does while it runs */
-var BIM_AS_DOING={read_project:'Reading the project',compare_options:'Comparing the options',read_program:'Reading the program',read_building:'Reading the building'};
+var BIM_AS_DOING={read_project:'Reading the project',compare_options:'Comparing the options',read_program:'Reading the program',read_building:'Reading the building',read_analysis:'Checking the design',read_sheets:'Reading the sheets'};
 /* one entry of the conversation. e: {t: me, it, did, no, ask, question, steps, err, note} */
 function bimAsEntry(e,i,last,esc){
   var h;
@@ -46,7 +48,7 @@ function bimAsEntry(e,i,last,esc){
 /* the first page: the key */
 function bimAsKeyHtml(S,esc){
   return '<div class="page"><p>Ask in your own words. The assistant reads this project, asks what it needs to know, and shows each change before it is made. Undo takes any of them back.</p>'+
-    '<p>For now it fills in the program from a brief, sets zoning limits, places and reshapes masses, makes options to compare, and makes the building and copies its floors. It can read the rest.</p>'+
+    '<p>For now it fills in the program from a brief, sets zoning limits, places and reshapes masses, makes options to compare, makes the building and copies its floors, checks it and makes the sheets. It can read the rest.</p>'+
     '<h4>It works with your own Anthropic key</h4><ol><li>Make a key on <a href="'+BIM_AS_KEYS+'" target="_blank" rel="noopener noreferrer">Anthropic\u2019s page</a>. Anthropic charges you by use; a Claude plan does not cover it.</li>'+
     '<li>Set a <a href="'+BIM_AS_MONEY+'" target="_blank" rel="noopener noreferrer">spending limit</a> there.</li><li>Paste the key here.</li></ol>'+
     '<form data-asform="key"><label for="a3d-askey">Your key</label><input id="a3d-askey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."'+(S.checking?' disabled':'')+'>'+

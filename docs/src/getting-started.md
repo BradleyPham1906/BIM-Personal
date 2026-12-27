@@ -55,13 +55,17 @@ needs to know, and shows each change on the drawing before it is made. **Undo** 
   words. Untick what you do not want, then **Use these**. The words are as the assistant gave them: check them in the document, because it can be wrong.
 - **Buildings and options.** "Give me three options inside the limits", "make it one storey lower", "which has the most floor area?" It lists its steps first.
 - If something is not right, type what should be different. Nothing is made until you press.
-- For now it sets limits, places and reshapes masses, and makes options. It can read and explain the rest.
+- **Program.** Attach the client's brief: it becomes the room table, each line with where the brief says it. "Make the rooms" makes the missing ones.
+- **Building.** "Make the building", "copy floor 2 up to floor 5", "add two storeys on top". The card says what stands on a floor already.
+- **Analyze.** "Is it within the limits?" "Lay out parking, one space a home." "How much sun does it get?" Within the limits means the ones in your project, not the city's approval.
+- **Present.** "Make the sheets and a one-page summary." The summary's numbers follow the design when it changes. Read its words before you send it.
+- It does not draw the lot, a single wall or door, or on a sheet. It tells you where to do that.
 
 **It works with your own Anthropic key.** Make one on [Anthropic's page](https://platform.claude.com/keys/api-keys), set a
 [spending limit](https://platform.claude.com/settings/limits) there, and paste the key in the panel. Anthropic charges you by use; a Claude plan does not cover
 it. A few pages about your district cost less than a whole code. **Settings**, in the panel, chooses which Claude answers, shows what was used and forgets the key.
 
-What you type, the files you attach and the project's name, address, limits and masses go to Anthropic when you ask. The key stays in your browser and is never in
+What you type, the files you attach and what it reads of the project (its name, address, limits, masses, rooms, storeys and results) go to Anthropic when you ask. The key stays in your browser and is never in
 the project. Do not keep it on a computer that you share. The conversation is gone when you close the page; what was made stays in the project.
 
 If you have Claude on your computer, **Menu**, **Connect Claude** joins it to the open project instead. It asks for the same press before each change.

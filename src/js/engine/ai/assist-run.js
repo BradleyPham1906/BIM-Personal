@@ -255,7 +255,7 @@ function bimAsYes(){
   if(bimViewCur()!=='own')bimViewGo('own');
   Promise.resolve().then(q.p.go).then(function(o){
     if(o.error){gone(o.error);return;}
-    o.status='accepted';w.e.t='did';w.e.text='Done: '+bimAsWhat(q)+'. Undo takes it back';
+    o.status='accepted';w.e.t='did';w.e.text='Done: '+bimAsWhat(q)+'.'+(q.p.A.stays?'':' Undo takes it back');
     if(!A3D_CS.asked){A3D_CS.shut=bimCsSel();bimCsSync(true);}   /* Properties does not open over what was just made: the panel already stands beside it */
     bimAsDone(o);
   }).then(null,function(e){console.warn('[BIM] A change the assistant suggested',e);gone('the app could not make it');});

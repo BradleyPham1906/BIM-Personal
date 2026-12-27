@@ -1195,6 +1195,9 @@ body.a3d-clb-open #a3d-dock,body.a3d-clb-open .a3d-tpal{display:none!important}
 .a3d-clb-kcard .a3d-clb-kpi{background:var(--page)}
 .a3d-clb-tcard{position:absolute;inset:0;display:flex;align-items:flex-end}
 .a3d-clb-texth{flex:1 1 auto;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:650;margin:0;padding:8px 0 4px;border-top:1px solid var(--ring)}
+.a3d-clb-textp{flex:1 1 auto;align-self:flex-start;font-size:21px;line-height:1.5;color:var(--ink);margin:0;max-width:66em}
+.a3d-clb-textp.big{font-size:34px;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+.a3d-clb.w-s .a3d-clb-textp{font-size:16px}.a3d-clb.w-s .a3d-clb-textp.big{font-size:24px}
 .a3d-clb-ecard .a3d-clb-empty{padding:10px 0;font-size:12.5px}
 /* a figure's options: its numbers as a table, or both */
 .a3d-clb-fig.o-table .a3d-clb-chart,.a3d-clb-fig.o-table .a3d-clb-legend,.a3d-clb-fig.o-table .a3d-clb-row{display:none}
@@ -28379,7 +28382,7 @@ function bimDesignRec(kind){
 function bimDesignText(){
   var s=bimDesignRec('sun'),e=bimDesignRec('solar'),t=[],n=function(v){return bimDispNum(v,0);};
   if(e){
-    t.push('Roofs '+n(e.r.roofKwh/1000)+' MWh a year on '+n(e.r.roofArea)+' m\u00b2, facades '+n(e.r.facadeKwh/1000)+' MWh on '+n(e.r.facadeArea)+' m\u00b2 (clear sky)');
+    t.push('Roofs '+n(e.r.roofKwh/1000)+' MWh a year on '+bimUnAreaOr(e.r.roofArea,n(e.r.roofArea)+' m\u00b2')+', facades '+n(e.r.facadeKwh/1000)+' MWh on '+bimUnAreaOr(e.r.facadeArea,n(e.r.facadeArea)+' m\u00b2')+' (clear sky)');
     if(e.r.by==='parts')t.push('the building was studied by its parts, inside faces too: its walls do not close');
     else if(e.r.open)t.push(e.r.open+' level'+(e.r.open===1?'':'s')+' of the building left out: the walls do not close');
   }
@@ -43769,6 +43772,36 @@ function bimPkLay(){
     a3dToast(bimPkSay(N.n,S.ask.all,S.ask.g));
     return true;
   }).then(null,function(e){a3dToast(bimPkFail(e));bimPkShow();return false;});
+}
+/* V399: laid out with these settings (set) and these numbers asked for (per: the zoning record's own), in one undo step: a promise of
+   {n, asked, in_building, acc} or {error}. When it cannot be, everything is as it was */
+function bimPkLayWith(set,per){
+  var D=A3D_PK,r=bimPkRec(),was=D.set,snap,mark,S,s={},k,x;
+  if(D.busy)return Promise.resolve({error:'The parking is being laid out already.'});
+  snap=bimSnapshotState();pushUndo();mark=UNDO_STACK[UNDO_STACK.length-1];
+  function back(why){
+    D.busy=false;
+    if(UNDO_STACK[UNDO_STACK.length-1]===mark){UNDO_STACK.pop();bimRestoreState(snap);D.set=was;saveSoon();}
+    D.rev=-1;bimPkShow();
+    return {error:why};
+  }
+  D.busy=true;D.tried='';D.why='';
+  bimPkHeld(function(){
+    for(k in per)bimZnSet(k,per[k]);
+    for(k in bimPkSet())s[k]=bimPkSet()[k];
+    for(k in set)if(set[k]===false)delete s[k];else s[k]=set[k];
+    if(r){x={};for(k in r.park)x[k]=r.park[k];x.set=s;r.park=x;}else D.set=s;
+  });
+  D.rev=-1;S=bimPkNow();
+  if(!S)return Promise.resolve(back('There is no lot to park on.'));
+  return bimPkWork(S).then(function(N){
+    if(N===false)return back('The project changed meanwhile.');
+    if(!N)return back('No parking fits: a row and its aisle need '+bimUnLenOr(S.o.l+S.o.aisle,bimDispNum(S.o.l+S.o.aisle,1)+' m')+' of open ground, and a way in from the street.');
+    if(UNDO_STACK[UNDO_STACK.length-1]!==mark)pushUndo();
+    bimPkHeld(function(){bimPkPut(S,N);});
+    D.busy=false;saveSoon();bimPkShow();
+    return {n:N.n,asked:S.ask.all,in_building:S.ask.g,acc:bimPkRec().park.acc};
+  }).then(null,function(e){return back(bimPkFail(e)+'.');});
 }
 function bimPkHeld(f){var was=undoSuspend;setUndoSuspend(true);try{f();}finally{setUndoSuspend(was);}}
 /* the design changed: the parking is laid out again, as part of the same undo step. Called by the path, never while a pointer is down */
@@ -92795,7 +92828,7 @@ function bimLyDupNumbers(entries) {
   function bimBrdOpts(o){
     var r={};
     if(!o||typeof o!=='object')return r;
-    if(typeof o.t==='string'&&o.t.replace(/\s+/g,''))r.t=o.t.replace(/\s+/g,' ').trim().slice(0,200);
+    if(typeof o.t==='string'&&o.t.replace(/\s+/g,'')){if(o.p)r.p=o.p===2?2:1;r.t=o.t.replace(/\s+/g,' ').trim().slice(0,o.p?900:200);}   /* __acad3dV399: p, words to read, not a heading; 2, a line in large letters */
     if(o.show==='table'||o.show==='both')r.show=o.show;
     if(o.cond==='sun_wind'||o.cond==='shade_wind'||o.cond==='sun_still'||o.cond==='shade_still')r.cond=o.cond;
     ['va','vb'].forEach(function(k){if(typeof o[k]==='string'&&/^view-[\w-]{1,60}$/.test(o[k]))r[k]=o[k];});   /* __acad3dV367: the street views' own */
@@ -92883,6 +92916,7 @@ function bimLyDupNumbers(entries) {
   /* the card of one placed figure: numbered if it is a figure with data */
   function bimFigCardHtml(F,P,no){
     var E=bimFigEntry(F.f),o=F.o||{};
+    if(F.f==='text'&&o.p)return '<div class="a3d-clb-tcard"><p class="a3d-clb-textp'+(o.p===2?' big':'')+'">'+bimClbE(bimRptTokens(o.t,null))+'</p></div>';
     if(F.f==='text')return '<div class="a3d-clb-tcard"><h2 class="a3d-clb-texth">'+bimClbE(bimRptTokens(o.t||'A heading',null))+'</h2></div>';   /* __acad3dV178: {{key}} as its number's words */
     if(!P)return '<figure class="a3d-clb-card a3d-clb-ecard"><figcaption><div class="a3d-clb-fno">'+bimClbE(E?E.cat:'Figure')+'</div><h2 class="a3d-clb-h2">'+
       bimClbE(o.t||(E?E.name:F.f))+'</h2></figcaption><div class="a3d-clb-empty">'+bimClbE(bimFigHint(E))+'</div></figure>';
@@ -93466,7 +93500,7 @@ function bimLyDupNumbers(entries) {
     var f=ev.target,k=f&&f.getAttribute('data-brdform'),o={},el;
     if(!k)return;
     ev.preventDefault();
-    el=f.querySelector('[name="t"]');if(el)o.t=el.value;
+    el=f.querySelector('[name="t"]');if(el){o.t=el.value;if(el.hasAttribute('data-p'))o.p=+el.getAttribute('data-p');}
     el=f.querySelector('[name="show"]');if(el&&el.value)o.show=el.value;
     el=f.querySelector('[name="cond"]');if(el&&el.value)o.cond=el.value;
     ['va','vb'].forEach(function(n){el=f.querySelector('[name="'+n+'"]');if(el&&el.value)o[n]=el.value;});   /* __acad3dV367 */
@@ -93479,8 +93513,8 @@ function bimLyDupNumbers(entries) {
     if(!F)return false;
     E=bimFigEntry(F.f);o=F.o||{};
     function opt(v,t,cur){return '<option value="'+v+'"'+(v===(cur||'')?' selected':'')+'>'+bimClbE(t)+'</option>';}
-    h='<form class="a3d-clb-dlgf" data-brdform="'+F.k+'"><h2 class="a3d-clb-h2">'+bimClbE(F.f==='text'?'The heading':'Options: '+(E?E.name:F.f))+'</h2>'+
-      '<label>'+(F.f==='text'?'Heading':'Title, or empty for the figure\'s own')+'<input type="text" name="t" maxlength="200" value="'+bimClbE(o.t||'')+'"></label>'+
+    h='<form class="a3d-clb-dlgf" data-brdform="'+F.k+'"><h2 class="a3d-clb-h2">'+bimClbE(F.f==='text'?o.p?'The words':'The heading':'Options: '+(E?E.name:F.f))+'</h2>'+
+      '<label>'+(F.f==='text'?o.p?'Words. {{gfa}}, {{storeys}} and {{height}} are the design\'s own numbers':'Heading':'Title, or empty for the figure\'s own')+''+(o.p?'<textarea name="t" data-p="'+o.p+'" rows="6" maxlength="900">'+bimClbE(o.t)+'</textarea>':'<input type="text" name="t" maxlength="200" value="'+bimClbE(o.t||'')+'">')+'</label>'+
       (F.f!=='text'&&E&&!E.kpis?'<label>Show<select name="show">'+opt('','The chart; its numbers with Tables',o.show)+opt('table','Its numbers, as a table',o.show)+opt('both','The chart and its numbers',o.show)+'</select></label>':'')+
       (F.f==='lb.utci'?'<label>Condition<select name="cond">'+['sun_wind','shade_wind','sun_still','shade_still'].map(function(c){return opt(c,BIM_LB_COND[c],o.cond||'sun_wind');}).join('')+'</select></label>':'')+
       (F.f==='mdl.street'?['va','vb'].map(function(n,i){return '<label>'+(i?'Right':'Left')+' picture<select name="'+n+'">'+opt('','From the '+(i?'south-west':'south-east')+', made by the app',o[n])+
@@ -95331,6 +95365,11 @@ function bimDbWhy(f){
 function bimDbInt(v){return bimClimInt(v);}
 function bimDbNum(v,dp){return bimLvGroup(bimDispNum(v,dp));}
 function bimDbPicTxt(x,y,t,cls,anchor){return '<text class="'+cls+'" x="'+x+'" y="'+y+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+bimClbE(t)+'</text>';}
+/* V399: an area and a length as the project writes them: au and lu are their units, for a column's head */
+function bimDbAu(){return bimUnFeet()?'ft\u00b2':'m\u00b2';}
+function bimDbLu(){return bimUnFeet()?'ft':'m';}
+function bimDbA(v){return bimUnFeet()?bimUnSq(v):bimDbInt(v);}
+function bimDbL(v,dp){return bimDispNum(bimUnFeet()?v/0.3048:v,dp);}
 /* a length that reads well on a scale bar no longer than px pixels */
 function bimDbBar(k,px){var L=[200,100,50,20,10,5,2,1],i;for(i=0;i<L.length;i++)if(L[i]*k<=px)return L[i];return 0;}
 /* the pictures in cols columns, each with its caption, and a scale bar and north where it has them */
@@ -95338,13 +95377,13 @@ function bimDbPics(P,cols,label){
   var w=P[0].w,h=P[0].h,cap=26,gap=14,W=cols*w+(cols-1)*gap,rows=Math.ceil(P.length/cols),H=rows*(h+cap)+(rows-1)*gap,s;
   s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+bimClbE(label)+'">';
   P.forEach(function(p,i){
-    var x=(i%cols)*(w+gap),y=Math.floor(i/cols)*(h+cap+gap),b=p.k?bimDbBar(p.k,w*0.3):0,a;
+    var x=(i%cols)*(w+gap),y=Math.floor(i/cols)*(h+cap+gap),ft=bimUnFeet()?0.3048:1,b=p.k?bimDbBar(p.k*ft,w*0.3):0,a;
     if(p.url)s+='<image href="'+p.url+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
     else s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--page)"/>'+bimDbPicTxt(x+w/2,y+h/2,p.sub||'Could not be drawn','dvx','middle');
     s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="var(--ring)"/>'+bimDbPicTxt(x,y+h+17,p.cap,'lb');
     if(p.url&&p.sub)s+=bimDbPicTxt(x+w,y+h+17,p.sub,'dvx','end');
     if(p.url&&b){
-      s+='<path d="M'+(x+12)+' '+(y+h-16)+'v5h'+(b*p.k).toFixed(2)+'v-5" fill="none" stroke="#333" stroke-width="1.4"/><text x="'+(x+12+b*p.k+6).toFixed(2)+'" y="'+(y+h-9)+'" font-size="11" fill="#333">'+b+' m</text>';
+      s+='<path d="M'+(x+12)+' '+(y+h-16)+'v5h'+(b*p.k*ft).toFixed(2)+'v-5" fill="none" stroke="#333" stroke-width="1.4"/><text x="'+(x+12+b*p.k*ft+6).toFixed(2)+'" y="'+(y+h-9)+'" font-size="11" fill="#333">'+b+' '+bimDbLu()+'</text>';
     }
     if(p.url&&typeof p.north==='number'){
       a=x+w-22;
@@ -95355,10 +95394,11 @@ function bimDbPics(P,cols,label){
 }
 function bimDbKpis(){
   var F=bimDvFacts(),K=bimDfKpis({gfa:F.gfa,units:F.units,storeys:F.storeys,height:F.height,site:F.site,cover:F.cover,gfaMax:F.gfaMax,heightMax:F.heightMax,farMax:F.farMax,coverMax:F.coverMax}),
-    U={gfa:['m\u00b2',0],units:['',0],storeys:['',0],height:['m',1],far:['',2],cover:['%',1]},
+    ft=bimUnFeet(),U={gfa:[bimDbAu(),0],units:['',0],storeys:['',0],height:[bimDbLu(),1],far:['',2],cover:['%',1]},
     no={gfa:'Not computed: nothing is drawn yet',units:'No usage counts homes',storeys:'Not computed: nothing is drawn yet',height:'Not computed: nothing is drawn yet',
       far:F.site?'Not computed':'Needs the property line',cover:F.site?'Not computed':'Needs the property line'};
   if(!K.some(function(k){return k.v!==null;}))return null;
+  if(ft)K.forEach(function(k){var by=k.k==='gfa'?0.3048*0.3048:k.k==='height'?0.3048:1;if(k.v!==null)k.v/=by;if(k.max!==null)k.max/=by;});
   return {kpis:K.map(function(k){
     var u=U[k.k],lim=k.max===null?'':bimDbNum(k.max,u[1])+(u[0]?' '+u[0]:'');
     return bimClbKpi(k.label,k.v===null?'\u2014':bimDbNum(k.v,u[1]),k.v===null?'':u[0],
@@ -95374,10 +95414,10 @@ function bimDbAreas(){
   var R=bimDbRows(),T=R.total,x=0,s='';
   if(!R.rows.length)return null;
   R.rows.forEach(function(r){s+='<rect x="'+(x*10)+'" y="0" width="'+(r.share*10)+'" height="26" fill="'+r.col+'" stroke="var(--surf)"/>';x+=r.share;});
-  function tr(c,n,a,b,d,u,p,tag){return '<tr><'+tag+' class="n">'+(c?'<i style="background:'+c+'"></i>':'')+bimClbE(n)+'</'+tag+'>'+[a,b,d].map(function(v){return '<td>'+bimDbInt(v)+'</td>';}).join('')+'<td>'+(u===null?'\u2014':bimDbInt(u))+'</td><td>'+p+' %</td></tr>';}
-  return {cls:['a3d-clb-dv'],title:'Areas by usage',dek:bimDbInt(T.GFA)+' m\u00b2 of gross floor area as zoning counts it, of '+bimDbInt(T.GBA)+' m\u00b2 built',
+  function tr(c,n,a,b,d,u,p,tag){return '<tr><'+tag+' class="n">'+(c?'<i style="background:'+c+'"></i>':'')+bimClbE(n)+'</'+tag+'>'+[a,b,d].map(function(v){return '<td>'+bimDbA(v)+'</td>';}).join('')+'<td>'+(u===null?'\u2014':bimDbInt(u))+'</td><td>'+p+' %</td></tr>';}
+  return {cls:['a3d-clb-dv'],title:'Areas by usage',dek:bimDbA(T.GFA)+' '+bimDbAu()+' of gross floor area as zoning counts it, of '+bimDbA(T.GBA)+' '+bimDbAu()+' built',
     body:'<div class="a3d-clb-chart a3d-clb-dvbar"><svg viewBox="0 0 1000 26" preserveAspectRatio="none" role="img" aria-label="Share of the built area by usage">'+s+'</svg></div>'+
-      '<table class="a3d-clb-dvt"><thead><tr><th class="n">Usage</th><th>Built, GBA m\u00b2</th><th>Zoning, GFA m\u00b2</th><th>Net, NSA m\u00b2</th><th>Homes</th><th>Share</th></tr></thead><tbody>'+
+      '<table class="a3d-clb-dvt"><thead><tr><th class="n">Usage</th><th>Built, GBA '+bimDbAu()+'</th><th>Zoning, GFA '+bimDbAu()+'</th><th>Net, NSA '+bimDbAu()+'</th><th>Homes</th><th>Share</th></tr></thead><tbody>'+
       R.rows.map(function(r){return tr(r.col,r.name,r.GBA,r.GFA,r.NSA,r.units,r.share,'td');}).join('')+tr('','Total',T.GBA,T.GFA,T.NSA,T.units,100,'th')+'</tbody></table>',
     src:'the model\'s floors, with each usage\'s own ratios'};
 }
@@ -95389,13 +95429,13 @@ function bimDbStack(narrow){
     var y=b.y+b.h/2+8;
     s+='<rect x="'+b.x+'" y="'+(b.y+4)+'" width="'+b.w+'" height="'+b.h+'" fill="'+(b.col||'var(--base)')+'" stroke="var(--surf)"/>';
     if(last-y>=12||i===S.length-1&&last-y>=9){
-      s+='<path d="M'+(b.x+b.w+3)+' '+(b.y+b.h/2+4)+'H'+(W+8)+'" stroke="var(--grid)"/>'+bimDbPicTxt(W+12,y,String(b.name).slice(0,18),'lb')+bimDbPicTxt(W+(narrow?178:248),y,bimDbInt(b.gross)+' m\u00b2','dvx','end');
+      s+='<path d="M'+(b.x+b.w+3)+' '+(b.y+b.h/2+4)+'H'+(W+8)+'" stroke="var(--grid)"/>'+bimDbPicTxt(W+12,y,String(b.name).slice(0,18),'lb')+bimDbPicTxt(W+(narrow?178:248),y,bimDbA(b.gross)+' '+bimDbAu(),'dvx','end');
       last=y;
     }
   });
   L.forEach(function(l){tot+=l.gross;if(l.usage&&!seen['$'+l.usage]){seen['$'+l.usage]=1;leg.push([l.col,l.usage]);}});
-  return {cls:['a3d-clb-dv'],title:'The storeys',dek:L.length+' storey'+(L.length===1?'':'s')+', '+bimDbInt(tot)+' m\u00b2 built; each as wide as its area, as high as its height',
-    body:'<div class="a3d-clb-chart">'+s+'</svg></div>'+(leg.length?bimClbLeg(leg):'')+bimClbTable(['Storey','From, m','Height, m','Built, m\u00b2'],L.map(function(l){return [l.name,bimDispNum(l.elev,2),bimDispNum(l.h,2),bimDbInt(l.gross)];})),
+  return {cls:['a3d-clb-dv'],title:'The storeys',dek:L.length+' storey'+(L.length===1?'':'s')+', '+bimDbA(tot)+' '+bimDbAu()+' built; each as wide as its area, as high as its height',
+    body:'<div class="a3d-clb-chart">'+s+'</svg></div>'+(leg.length?bimClbLeg(leg):'')+bimClbTable(['Storey','From, '+bimDbLu(),'Height, '+bimDbLu(),'Built, '+bimDbAu()],L.map(function(l){return [l.name,bimDbL(l.elev,2),bimDbL(l.h,2),bimDbA(l.gross)];})),
     src:'the model\'s floors'};
 }
 function bimDbAxo(narrow){
@@ -95403,7 +95443,7 @@ function bimDbAxo(narrow){
   if(!P.length)return null;
   return {cls:['a3d-clb-dv'],title:'The design by usage',dek:'An axonometric from the south-east; the neighbours in grey',
     body:bimDbPics(P,1,'Axonometric of the design')+(R.rows.length?bimClbLeg(R.rows.map(function(r){return [r.col,r.name];})):'')+
-      bimClbTable(['Usage','Built, m\u00b2','Share'],R.rows.map(function(r){return [r.name,bimDbInt(r.GBA),r.share+' %'];})),src:'the model'};
+      bimClbTable(['Usage','Built, '+bimDbAu(),'Share'],R.rows.map(function(r){return [r.name,bimDbA(r.GBA),r.share+' %'];})),src:'the model'};
 }
 function bimDbShadow(narrow){
   var P=bimDvShadow(narrow?340:440),S=bimDvStudy(),b=bimDvBox(),F;
@@ -95419,8 +95459,8 @@ function bimDbElev(narrow){
   var P=bimDvElev(narrow?360:640,narrow?230:330),F;
   if(!P.length)return null;
   F=bimDvFacts();
-  return {cls:['a3d-clb-dv'],title:'Elevations',dek:(F.height?bimDispNum(F.height,1)+' m above the ground':'The design')+'; the four sides to one scale, by the plan\'s north',
-    body:bimDbPics(P,narrow?1:2,'Four elevations')+bimClbTable(['Storey','From, m','To, m'],bimDvLevels().map(function(l){return [l.name,bimDispNum(l.elev,2),bimDispNum(l.elev+l.h,2)];})),src:'the model, without its neighbours'};
+  return {cls:['a3d-clb-dv'],title:'Elevations',dek:(F.height?bimDbL(F.height,1)+' '+bimDbLu()+' above the ground':'The design')+'; the four sides to one scale, by the plan\'s north',
+    body:bimDbPics(P,narrow?1:2,'Four elevations')+bimClbTable(['Storey','From, '+bimDbLu(),'To, '+bimDbLu()],bimDvLevels().map(function(l){return [l.name,bimDbL(l.elev,2),bimDbL(l.elev+l.h,2)];})),src:'the model, without its neighbours'};
 }
 function bimDbStreet(narrow,o){
   var P=bimDvStreet(narrow?360:680,narrow?260:460,o);
@@ -95502,7 +95542,8 @@ function bimPrdWarm(){
     turn();
   });
 }
-function bimPresentDesign(){
+/* quiet (V399): the sheets made, and the first opened in place of the slide show */
+function bimPresentDesign(quiet){
   if(A3D_PRD.busy)return Promise.resolve({error:'busy'});
   if(!bimDfViews(bimDvBox()).length){a3dToast('Present design: draw a mass or make a building first');return Promise.resolve({error:'none'});}
   function step(t){A3D_PRD.busy=t;bimPresPanelRefresh();}
@@ -95520,6 +95561,7 @@ function bimPresentDesign(){
     A3D_PRD.rev=-1;N=bimPrdNeeds();
     first=bimPrdFirst(R.boards.filter(function(id){return !!bimBoardById(id);}),R.entries,A3D_PRD.ready);
     done();
+    if(quiet===true){bimPresOpenPage(first);return {first:first,needs:N};}
     if(!bimSlideshowStart(first))return {error:'show'};
     if(N.length)a3dToast('Still missing: '+bimPrdNeedsText(N)+'. The buttons are in Presentation');
     return {first:first,needs:N};
@@ -95773,10 +95815,17 @@ function bimRptPlan(families) {
     catch(eL){console.warn('[BIM] A report number could not be read: '+key,eL);return bimRptDatum({state:'failed'});}
     return bimRptDatum({value:q&&q.v!==null&&typeof q.v!=='undefined'?String(q.v):null,state:bimRptFromLive(q&&q.st),source:'live:'+key});
   }
+  /* V399: a live number as words, in the project's unit */
+  function bimRptSay(k,B){
+    var d=bimRptLiveDatum(k,B),q,kind=bimLiveKey(k)[2];
+    try{q=bimLiveGet(k,null,null,B||null);}catch(e){q=null;}
+    if(q&&typeof q.v==='number')d=bimRptDatum({value:kind==='area'?bimUnAreaOr(q.v,bimLvFormat(q.v,kind,0)):kind==='len'?bimUnLenOr(q.v,bimLvFormat(q.v,kind)):bimLvFormat(q.v,kind),state:d.state,source:d.source});
+    return bimRptText(d);
+  }
   /* a text with {{key}} tokens, each replaced by its number's words */
   function bimRptTokens(t,B){
     if(typeof t!=='string'||t.indexOf('{{')<0)return t;
-    return t.replace(/\{\{([a-z.]{2,20})\}\}/g,function(m,k){return bimLiveKey(k)?bimRptText(bimRptLiveDatum(k,B)):m;});
+    return t.replace(/\{\{([a-z.]{2,20})\}\}/g,function(m,k){return bimLiveKey(k)?bimRptSay(k,B):m;});
   }
   function bimRptHas(){var P=bimPresData();return !!(P.report&&Array.isArray(P.report.boards));}
   function bimRptGet(){return bimRptHas()?bimPresData().report:null;}
@@ -102897,7 +102946,7 @@ function bimClSetupHtml(S,esc){
     '<li><span>Open Terminal (on Windows, PowerShell), paste this line and press Enter.</span><div class="a3d-clline"><code tabindex="0" aria-label="The line to copy">'+esc(S.line)+'</code>'+bimClBtn('copy','Copy')+'</div></li>'+
     '<li><span>Open Claude again, then press Connect'+(S.st==='wait'?'; the app is looking for it now':'')+'.</span></li></ol>';
 }
-var BIM_CL_YES={limits:'Use these',place:'Place it',remove:'Take it out',option:'Make it',open:'Open it',rooms:'Use these',make:'Make them',copy:'Copy it',add:'Add them',building:'Make the building'};
+var BIM_CL_YES={limits:'Use these',place:'Place it',remove:'Take it out',option:'Make it',open:'Open it',rooms:'Use these',make:'Make them',copy:'Copy it',add:'Add them',building:'Make the building',park:'Lay it out',study:'Run it',sheets:'Make them',words:'Use it'};
 /* what a change is, in the card that asks. A: {kind, title, lines:[text], over:[text], rows, source, district, noPlace}; f(row): {now, next} as text */
 function bimClAskHtml(A,f,esc){
   var h='<b id="a3d-clah">'+esc(A.title)+'</b>';
@@ -103166,6 +103215,24 @@ function bimClAskHtml(A,f,esc){
     "  { name: 'make_building', title: 'Make masses into a building', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },",
     "    description: 'Shows the person masses to make into a building: levels, outer walls, floors and flat roofs. Without ids, every mass that is not one yet.',",
     "    inputSchema: { type: 'object', additionalProperties: false, properties: { masses: { type: 'array', maxItems: 60, items: { type: 'string', maxLength: 80 }, description: 'The ids read_building or read_project gives.' } } } },",
+    "  { name: 'read_analysis', title: 'Check the design', annotations: { readOnlyHint: true, openWorldHint: false },",
+    "    description: 'Reads how the design stands: floor area, ratio, height, storeys, coverage and homes, each beside its limit; what is outside the setbacks; the parking asked for and laid out; and the last sun studies. \"within\" is null when there is no limit or nothing to measure: say so, do not call it a pass. The limits are the ones in the project, not the city\\'s word.',",
+    "    inputSchema: { type: 'object', additionalProperties: false, properties: {} } },",
+    "  { name: 'lay_out_parking', title: 'Lay out parking', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },",
+    "    description: 'Shows the person parking to lay out on the open ground of the lot, round the buildings. Give a number of spaces only when the person or their document says it: never one from memory. The answer says how many fitted.',",
+    "    inputSchema: { type: 'object', additionalProperties: false, properties: { spaces_per_home: { type: 'number' }, spaces_per_area: { type: 'number', description: 'For floor that is not homes.' }, area_units: { type: 'string', enum: ['1,000 sq ft', '100 m2'], description: 'What spaces_per_area is for.' }, fill: { type: 'string', enum: ['needed', 'most'], description: '\"needed\": as many as are asked for. \"most\": as many as fit.' }, accessible: { type: 'integer', minimum: 0, maximum: 500, description: 'Only when a number is given. Without it the app follows its own rule.' } } } },",
+    "  { name: 'study_sun', title: 'Study the sun', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },",
+    "    description: 'Runs the app\\'s sun studies: hours of sun on the ground on the day chosen, and a year of clear-sky sun on roofs and facades. It takes up to a minute, needs the site\\'s place, and changes nothing of the design.',",
+    "    inputSchema: { type: 'object', additionalProperties: false, properties: {} } },",
+    "  { name: 'read_sheets', title: 'Read the sheets', annotations: { readOnlyHint: true, openWorldHint: false },",
+    "    description: 'Reads the pages of the project\\'s set, what is still missing on the design\\'s sheets, and the live numbers a summary can hold with their value now.',",
+    "    inputSchema: { type: 'object', additionalProperties: false, properties: {} } },",
+    "  { name: 'make_sheets', title: 'Make the sheets', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },",
+    "    description: 'Shows the person the design\\'s sheets to make from the model, or to bring up to date: context, areas, shadows, schedule, elevations, perspectives. It can take a minute or two.',",
+    "    inputSchema: { type: 'object', additionalProperties: false, properties: {} } },",
+    "  { name: 'write_summary', title: 'Write the one-page summary', annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },",
+    "    description: 'Shows the person a page with your words above the design\\'s key numbers, its picture and its areas. Call read_sheets first. For every number of the design write its live name, such as {{gfa}} or {{storeys}}, so that it stays right when the design changes: it is written with its unit. Say nothing the project does not show.',",
+    "    inputSchema: { type: 'object', required: ['title', 'text'], additionalProperties: false, properties: { title: { type: 'string', maxLength: 100 }, text: { type: 'string', maxLength: 600, description: 'One paragraph for a client, plain, 40 to 90 words.' } } } },",
     "];",
     "const doing = new Map();",
     "let old = false;",
@@ -103447,6 +103514,108 @@ function bimClPlanBuild(a){
       .concat(add?['Added to the building that is there']:[])},
     go:function(){return bimMassToBuilding(M.map(function(x){return x.id;})).then(function(r){return r.error?{error:r.said||'the building could not be made.'}:{floors:r.floors,walls:r.walls,floor_area:bimClAreaIn(r.area)};});}};
 }
+/* claude-present.js -- V399 (docs/work-orders/v399/SPEC.md): the Analyze and Present steps for Claude: the design beside its limits, its parking and
+   the sun's studies read, parking laid out, the studies run, the design's sheets made, and a page of words beside the design's own figures. The work is
+   the app's own: site-tools/parking-lot-run.js, analysis/design-study.js, sheets/design-present.js. */
+var BIM_CLS_NAME='Summary',BIM_CLS_KEYS=['site.area','far.gfa','gfa','gba','nsa','units','storeys','height','far','cover','rooms','rooms.area'];
+/* one check: is v within max. slack: what a rounded number may be over by */
+function bimClCheck(what,v,max,slack,say){
+  var none=v===null||v===undefined,lim=max>0;
+  return {what:what,design:none?null:say(v),limit:lim?say(max):null,within:none||!lim?null:v<=max+slack};
+}
+function bimClAnalysis(){
+  var F=bimDvFacts(),z=bimZnHas()?bimZn():{},C=bimZnHas()&&bimZnProperty()?bimZnCalc():null,out=C&&!C.error?bimZnProposed(C).outside:null,R=bimPkRec(),K=bimPkAsk(),
+    s=bimDesignRec('sun'),e=bimDesignRec('solar'),num=function(v){return bimClRound(v,2);},far=F.gfa&&F.site?F.gfa/F.site:null,cov=F.cover&&F.site?100*F.cover/F.site:null;
+  return {units:bimUnFeet()?'ft':'m',area_units:bimUnFeet()?'sq ft':'m2',limits_source:z.source||null,
+    checks:[bimClCheck('floor area',F.gfa,F.gfaMax,0.5,bimClA),bimClCheck('floor area ratio',far,F.farMax,F.site?0.5/F.site:0,num),bimClCheck('height',F.height,F.heightMax,0.01,bimClL),
+      bimClCheck('storeys',F.storeys,z.maxStoreys,0,num),bimClCheck('coverage percent',cov,F.coverMax,0.05,num),bimClCheck('homes',F.units,F.unitsMax,0,num)],
+    outside_the_setbacks:out?out.map(function(o){return o.name||'Part';}):null,setbacks_not_checked:out?null:C&&C.error?C.error:'There is no lot, or no limits were given.',
+    parking:{asked_for:K.all,in_the_building:K.g,on_the_lot:R?R.park.n:0,accessible_on_the_lot:R?R.park.acc:null,spaces_per_home:z.park||null,spaces_per_area_of_other_floor:z.parkNon?{spaces:bimClRound(bimUnFeet()?z.parkNon*0.9290304:z.parkNon,3),per:bimUnFeet()?'1,000 sq ft':'100 m2'}:null,laid_out:!!R},
+    sun:s?{ground_with_6_hours_or_more_percent:Math.round(s.r.sixPlus*100),day:s.r.date,out_of_date:s.why||null}:null,
+    sun_on_the_building_a_year:e?{roofs_mwh:Math.round(e.r.roofKwh/1000),facades_mwh:Math.round(e.r.facadeKwh/1000),clear_sky:true,out_of_date:e.why||null}:null,
+    studies_need:bimDesignMiss()||null};
+}
+function bimClPlanPark(a){
+  var set={},per={},v,K,now=bimPkRec(),lines=[],z=bimZnHas()?bimZn():{};
+  a=a||{};
+  if(!bimZnProperty()&&!now)return {error:'There is no lot to park on.'};
+  function ok(x,most){return typeof x==='number'&&isFinite(x)&&x>=0&&x<=most;}
+  if(a.spaces_per_home!==undefined){if(!ok(a.spaces_per_home,10))return {error:'spaces_per_home is from 0 to 10.'};per.park=bimClRound(a.spaces_per_home,3);}
+  if(a.spaces_per_area!==undefined){
+    if(a.area_units!=='1,000 sq ft'&&a.area_units!=='100 m2')return {error:'Say area_units: "1,000 sq ft" or "100 m2".'};
+    v=a.area_units==='100 m2'?a.spaces_per_area:a.spaces_per_area/0.9290304;
+    if(!ok(v,50))return {error:'spaces_per_area is too many.'};
+    per.parkNon=bimClRound(v,4);
+  }
+  if(a.fill==='most')set.most='most';else if(a.fill==='needed')set.most=false;
+  if(a.accessible!==undefined){if(!(a.accessible===Math.round(a.accessible)&&ok(a.accessible,500)))return {error:'accessible is a whole number from 0 to 500.'};set.acc=a.accessible;}
+  K=bimPkAsk();
+  if(per.park!==undefined)lines.push(per.park+' for each home'+(z.park?', '+bimClRound(z.park,3)+' now':''));
+  if(per.parkNon!==undefined)lines.push(bimClRound(a.spaces_per_area,3)+' for each '+a.area_units+' of other floor');
+  if(!lines.length)lines.push(K.all?K.all+(K.all===1?' space':' spaces')+' asked for'+(K.g?', '+K.g+' of them in the building':''):'No number is asked for yet');
+  lines.push(set.most==='most'?'As many as fit on the open ground':'As many as are asked for');
+  if(set.acc!==undefined)lines.push(set.acc+' accessible');
+  if(!K.all&&!(per.park>0||per.parkNon>0)&&set.most!=='most'&&!bimPkSet().most)return {error:'No spaces are asked for: ask the person how many for each home or area, or fill the open ground with fill "most".'};
+  return {A:{kind:'park',title:'Claude suggests '+(now?'laying the parking out again':'laying out parking'),did:'The parking',over:[],lines:lines.concat(['On the open ground round the buildings'])},
+    go:function(){return bimPkLayWith(set,per).then(function(r){return r.error?r:{spaces_on_the_lot:r.n,accessible:r.acc,in_the_building:r.in_building,asked_for:r.asked,short_by:Math.max(0,r.asked-r.in_building-r.n)};});}};
+}
+function bimClPlanSun(){
+  var m=bimDesignMiss();
+  if(m)return {error:m+'.'};
+  return {A:{kind:'study',title:'Claude suggests studying the sun',did:'The sun studied',stays:true,over:[],lines:['The hours of sun on the ground, and a year of sun on roofs and facades','Nothing of the design changes']},
+    go:function(){return bimAnalyzeDesign(true).then(function(r){var N=bimClAnalysis();return r.error?{error:r.error+'.'}:{sun:N.sun,sun_on_the_building_a_year:N.sun_on_the_building_a_year};});}};
+}
+/* ---- the sheets ---- */
+function bimClsHas(){return bimPresData().boards.filter(function(b){return b.kind==='custom'&&b.name===BIM_CLS_NAME;})[0]||null;}
+function bimClsNeeds(){return bimRptHas()?bimPrdNeeds().map(function(n){return {what:n.say,sheets:n.sheets};}):[];}
+function bimClSheets(){
+  return {pages:bimPresSeq().slice(0,80).map(function(q){return q.t==='board'?bimBoardLabel(q.b):bimSheetLabel(q.s);}),design_sheets_made:bimRptHas(),still_missing:bimClsNeeds(),summary_made:!!bimClsHas(),
+    numbers_for_the_summary:BIM_CLS_KEYS.reduce(function(o,k){o['{{'+k+'}}']=bimRptTokens('{{'+k+'}}',null);return o;},{})};
+}
+function bimClPlanSheets(){
+  var had=bimRptHas();
+  if(!bimDfViews(bimDvBox()).length)return {error:'Nothing is drawn yet: there must be a mass or a building.'};
+  return {A:{kind:'sheets',title:'Claude suggests '+(had?'bringing the design\'s sheets up to date':'making the design\'s sheets'),did:'The sheets',stays:had,over:[],
+    lines:had?['The sheets that show nothing yet are filled, the pictures drawn again','What was changed by hand on a sheet stays']:BIM_RPT_DA.map(function(s){return s.title;}).concat(['Site and sun are studied first where that is still to do'])},
+    go:function(){
+      return bimPresentDesign(true).then(function(r){
+        return r.error?{error:r.error==='busy'?'The sheets are being made already.':'The sheets could not be made.'}:{pages:bimClSheets().pages,still_missing:bimClsNeeds()};
+      });
+    }};
+}
+/* the page: words first, then the numbers, the picture and the areas, each only when there is something to show. An A3 sheet on its side holds it */
+function bimClsFigs(title,text){
+  var F=[{f:'text',x:0,y:0,w:12,h:0.5,o:{t:title,p:2}},{f:'text',x:0,y:0.5,w:12,h:1.3,o:{t:text,p:1}}],y=1.8,L;
+  if(!bimDbWhy('mdl.kpis')){F.push({f:'mdl.kpis',x:0,y:y,w:12,h:1.4});y+=1.4;}
+  if(!bimDbWhy('mdl.axo'))F.push({f:'mdl.axo',x:0,y:y,w:7,h:4.4});
+  L=['mdl.areas','mdl.stack'].filter(function(f){return !bimDbWhy(f);});
+  L.forEach(function(f,i){F.push({f:f,x:7,y:y+i*(4.4/L.length),w:5,h:4.4/L.length});});
+  return F;
+}
+function bimClPlanWords(a){
+  var title=bimClText(a&&a.title,100),text=bimClText(a&&a.text,900),bad=null,old=bimClsHas(),none;
+  if(!title||!text)return {error:'Give a title and the words.'};
+  if(text.length>600)return {error:'The words have '+text.length+' letters, and the page has room for 600. Make them shorter.'};
+  text.replace(/\{\{([^}]*)\}\}/g,function(m,k){if(BIM_CLS_KEYS.indexOf(k)<0&&!bad)bad=m;return m;});
+  if(bad)return {error:bimClText(bad,40)+' is not one of the numbers. There are '+BIM_CLS_KEYS.map(function(k){return '{{'+k+'}}';}).join(', ')+'.'};
+  (text.match(/\{\{([^}]*)\}\}/g)||[]).forEach(function(m){if(!none&&/^(Not available|Failed)/.test(bimRptTokens(m,null)))none=m;});
+  if(none)return {error:none+' has no value in this project yet: leave it out.'};
+  if(!bimDfViews(bimDvBox()).length)return {error:'Nothing is drawn yet: there must be a mass or a building.'};
+  return {A:{kind:'words',title:'Claude suggests a one-page summary',did:'The summary page',over:[],lines:[title,bimRptTokens(text,null),'With the key numbers, a picture of the design and its areas',old?'It takes the place of the page called '+BIM_CLS_NAME:'The first page of the set']},
+    go:function(){
+      var P=bimPresData(),B=bimClsHas(),n=0;
+      pushUndo();
+      if(B)bimBrdKeep(B,{name:B.name,figs:bimClsFigs(title,text),num:B.num});
+      else{
+        P.order=bimPresSeq().map(function(q){return q.id;});
+        P.boards.forEach(function(x){var m=/^board-c(\d+)$/.exec(x.id);if(m&&+m[1]>n)n=+m[1];});
+        B=bimBrdKeep({id:'board-c'+(n+1),kind:'custom'},{name:BIM_CLS_NAME,figs:bimClsFigs(title,text)});
+        P.boards.push(B);P.order.unshift(B.id);
+      }
+      saveSoon();bimPresPanelRefresh();bimPresOpenPage(B.id);bimClbRefresh();
+      return {page:BIM_CLS_NAME,place:P.order.indexOf(B.id)+1};
+    }};
+}
 /* claude-tools.js -- V398 (docs/work-orders/v398/SPEC.md): what Claude can do in the open project, for the assistant (assist-run.js) and for
    a Claude of the person's own (claude-link-run.js). bimClRead gives the project as
    plain data; bimClPlan works one change out without making it: {A: what the card shows, go: makes it, one undo step, at: [rings to draw]} or
@@ -103504,7 +103673,10 @@ function bimClOptions(){
   })};
 }
 /* what Claude may read at any time: data, or null when it is not a reading */
-function bimClAnswer(name){return name==='read_project'?bimClRead():name==='compare_options'?bimClOptions():name==='read_program'?bimClProgram():name==='read_building'?bimClBuilding():null;}
+function bimClAnswer(name){
+  var R={read_project:bimClRead,compare_options:bimClOptions,read_program:bimClProgram,read_building:bimClBuilding,read_analysis:bimClAnalysis,read_sheets:bimClSheets};
+  return Object.prototype.hasOwnProperty.call(R,name)?R[name]():null;
+}
 /* ---- one change, worked out ---- */
 /* the mass Claude means, by its id or its name: {o} or {error} */
 function bimClOne(v){
@@ -103633,7 +103805,8 @@ function bimClPlanOpen(a){
     go:function(){return bimOpOpen(o.branch).then(function(r){return r.error?{error:'The app could not open it: '+r.error}:{option:o.name,masses:bimMnList().length};});}};
 }
 var BIM_CL_DO={suggest_limits:bimClPlanLimits,place_mass:bimClPlanMass,set_storeys:bimClPlanStoreys,remove_mass:bimClPlanRemove,new_option:bimClPlanOption,open_option:bimClPlanOpen,suggest_rooms:bimClPlanRooms,make_rooms:bimClPlanMake,
-  copy_storey:bimClPlanCopy,add_storeys:bimClPlanAdd,set_storey_height:bimClPlanHigh,remove_storey:bimClPlanLess,make_building:bimClPlanBuild};
+  copy_storey:bimClPlanCopy,add_storeys:bimClPlanAdd,set_storey_height:bimClPlanHigh,remove_storey:bimClPlanLess,make_building:bimClPlanBuild,
+  lay_out_parking:bimClPlanPark,study_sun:bimClPlanSun,make_sheets:bimClPlanSheets,write_summary:bimClPlanWords};
 function bimClPlan(name,args){return Object.prototype.hasOwnProperty.call(BIM_CL_DO,name)?BIM_CL_DO[name](args||{}):{error:'The app does not know "'+bimClText(name,40)+'".'};}
 /* a change q ({name, args, p, rev, html}) as its card shows it */
 function bimClAskText(p){return p.A.kind==='rooms'?bimClAskHtml(p.A,function(){return bimClRoomsHtml(p.A,function(v){return bimRtA(v)+' '+bimRtUnit();},bimEsc);},bimEsc):bimClAskHtml(p.A,function(r){var t=bimClRowText(r,p.A.units);return {now:t.now,next:t.next+t.given};},bimEsc);}
@@ -103786,7 +103959,7 @@ function bimClYes(){
     if(S.ask!==q)return;
     if(r.error){bimClEnd({status:'not possible',note:r.error},r.error);return;}
     r.status='accepted';
-    bimClEnd(r,'Done. Undo takes it back');
+    bimClEnd(r,q.p.A.stays?'Done':'Done. Undo takes it back');
   }).then(null,function(e){
     console.warn('[BIM] A change Claude suggested',e);
     if(S.ask===q)bimClEnd({status:'not possible',note:'The app could not make it.'},'That did not work: '+(e&&e.message||e));
@@ -103950,6 +104123,24 @@ var BIM_AS_TOOLS=[
   {name:'make_building',
     description:'Shows the person masses to make into a building: levels, outer walls, floors and flat roofs. Without ids, every mass that is not one yet.',
     input_schema:{type:'object',additionalProperties:false,properties:{masses:{type:'array',maxItems:60,items:{type:'string',maxLength:80},description:'The ids read_building or read_project gives.'}}}},
+  {name:'read_analysis',
+    description:'Reads how the design stands: floor area, ratio, height, storeys, coverage and homes, each beside its limit; what is outside the setbacks; the parking asked for and laid out; and the last sun studies. "within" is null when there is no limit or nothing to measure: say so, do not call it a pass. The limits are the ones in the project, not the city\'s word.',
+    input_schema:{type:'object',additionalProperties:false,properties:{}}},
+  {name:'lay_out_parking',
+    description:'Shows the person parking to lay out on the open ground of the lot, round the buildings. Give a number of spaces only when the person or their document says it: never one from memory. The answer says how many fitted.',
+    input_schema:{type:'object',additionalProperties:false,properties:{spaces_per_home:{type:'number'},spaces_per_area:{type:'number',description:'For floor that is not homes.'},area_units:{type:'string',enum:['1,000 sq ft','100 m2'],description:'What spaces_per_area is for.'},fill:{type:'string',enum:['needed','most'],description:'"needed": as many as are asked for. "most": as many as fit.'},accessible:{type:'integer',minimum:0,maximum:500,description:'Only when a number is given. Without it the app follows its own rule.'}}}},
+  {name:'study_sun',
+    description:'Runs the app\'s sun studies: hours of sun on the ground on the day chosen, and a year of clear-sky sun on roofs and facades. It takes up to a minute, needs the site\'s place, and changes nothing of the design.',
+    input_schema:{type:'object',additionalProperties:false,properties:{}}},
+  {name:'read_sheets',
+    description:'Reads the pages of the project\'s set, what is still missing on the design\'s sheets, and the live numbers a summary can hold with their value now.',
+    input_schema:{type:'object',additionalProperties:false,properties:{}}},
+  {name:'make_sheets',
+    description:'Shows the person the design\'s sheets to make from the model, or to bring up to date: context, areas, shadows, schedule, elevations, perspectives. It can take a minute or two.',
+    input_schema:{type:'object',additionalProperties:false,properties:{}}},
+  {name:'write_summary',
+    description:'Shows the person a page with your words above the design\'s key numbers, its picture and its areas. Call read_sheets first. For every number of the design write its live name, such as {{gfa}} or {{storeys}}, so that it stays right when the design changes: it is written with its unit. Say nothing the project does not show.',
+    input_schema:{type:'object',required:['title','text'],additionalProperties:false,properties:{title:{type:'string',maxLength:100},text:{type:'string',maxLength:600,description:'One paragraph for a client, plain, 40 to 90 words.'}}}},
   {name:'ask_person',
     description:'Asks the person one question and waits for the answer. Give two to five short choices when there are natural ones; they can always type something else.',
     input_schema:{type:'object',required:['question'],additionalProperties:false,
@@ -103961,7 +104152,7 @@ var BIM_AS_TOOLS=[
 ];
 var BIM_AS_SYSTEM=[
 'You are the assistant inside BIM-Personal, a browser app that takes a building project from its site to its drawings in steps: Program, Site, Mass, Building, Analyze, Present. You sit in a panel beside the drawing of a person who designs or develops buildings.',
-'What you can do now: read the project and its program, fill in the room table from a client\'s brief and make its rooms, put in zoning limits, place, reshape, restack and take out building masses, start, open and compare design options, make masses into a building, and copy, add, heighten and take away its storeys. You cannot yet draw or change the lot, draw or move a single wall, door or room, or change the studies or the sheets. When asked for one of those, say so in a sentence and name the step of the app where the person does it.',
+'What you can do now: read the project and its program, fill in the room table from a client\'s brief and make its rooms, put in zoning limits, place, reshape, restack and take out building masses, start, open and compare design options, make masses into a building, and copy, add, heighten and take away its storeys, check the design against its limits, lay out parking, study the sun, make the design\'s sheets and write a one-page summary. You cannot yet draw or change the lot, draw or move a single wall, door or room, run the other studies, or draw on a sheet. When asked for one of those, say so in a sentence and name the step of the app where the person does it.',
 'Read the project before you suggest anything, and again before you rely on its numbers later: the person can change or undo things at any time.',
 'When something you need is missing and the project does not say it, ask with ask_person, one question at a time, and only what changes the result. Do not ask what you can read.',
 'When the work needs more than one change, show the steps with propose_steps first and wait. Then take them one by one. For a single change, suggest it straight away.',
@@ -104127,6 +104318,8 @@ var BIM_AS_TRY={
   site:['Here is the zoning document. Put the limits for my district in','What can I build on this lot?'],
   mass:['Give me three options inside the limits','Place a 4-storey building, 60 by 90 ft'],
   building:['Copy the first floor up to all the floors above it','Make the building from the masses'],
+  analyze:['Is it within the limits?','How much parking is asked for? Lay it out','How much sun does it get?'],
+  present:['Make the sheets and a one-page summary','What is still missing on the sheets?'],
   all:['What do the limits leave me?','Is the design inside its limits?','Give me three options inside the limits']};
 function bimAsBtn(a,t,pri,more){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-as="'+a+'"'+(more||'')+'>'+t+'</button>';}
 /* an answer's words: lines, lists and bold, nothing else */
@@ -104148,7 +104341,7 @@ function bimAsHtml(s,esc){
   return out;
 }
 /* what a tool does while it runs */
-var BIM_AS_DOING={read_project:'Reading the project',compare_options:'Comparing the options',read_program:'Reading the program',read_building:'Reading the building'};
+var BIM_AS_DOING={read_project:'Reading the project',compare_options:'Comparing the options',read_program:'Reading the program',read_building:'Reading the building',read_analysis:'Checking the design',read_sheets:'Reading the sheets'};
 /* one entry of the conversation. e: {t: me, it, did, no, ask, question, steps, err, note} */
 function bimAsEntry(e,i,last,esc){
   var h;
@@ -104166,7 +104359,7 @@ function bimAsEntry(e,i,last,esc){
 /* the first page: the key */
 function bimAsKeyHtml(S,esc){
   return '<div class="page"><p>Ask in your own words. The assistant reads this project, asks what it needs to know, and shows each change before it is made. Undo takes any of them back.</p>'+
-    '<p>For now it fills in the program from a brief, sets zoning limits, places and reshapes masses, makes options to compare, and makes the building and copies its floors. It can read the rest.</p>'+
+    '<p>For now it fills in the program from a brief, sets zoning limits, places and reshapes masses, makes options to compare, makes the building and copies its floors, checks it and makes the sheets. It can read the rest.</p>'+
     '<h4>It works with your own Anthropic key</h4><ol><li>Make a key on <a href="'+BIM_AS_KEYS+'" target="_blank" rel="noopener noreferrer">Anthropic\u2019s page</a>. Anthropic charges you by use; a Claude plan does not cover it.</li>'+
     '<li>Set a <a href="'+BIM_AS_MONEY+'" target="_blank" rel="noopener noreferrer">spending limit</a> there.</li><li>Paste the key here.</li></ol>'+
     '<form data-asform="key"><label for="a3d-askey">Your key</label><input id="a3d-askey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..."'+(S.checking?' disabled':'')+'>'+
@@ -104431,7 +104624,7 @@ function bimAsYes(){
   if(bimViewCur()!=='own')bimViewGo('own');
   Promise.resolve().then(q.p.go).then(function(o){
     if(o.error){gone(o.error);return;}
-    o.status='accepted';w.e.t='did';w.e.text='Done: '+bimAsWhat(q)+'. Undo takes it back';
+    o.status='accepted';w.e.t='did';w.e.text='Done: '+bimAsWhat(q)+'.'+(q.p.A.stays?'':' Undo takes it back');
     if(!A3D_CS.asked){A3D_CS.shut=bimCsSel();bimCsSync(true);}   /* Properties does not open over what was just made: the panel already stands beside it */
     bimAsDone(o);
   }).then(null,function(e){console.warn('[BIM] A change the assistant suggested',e);gone('the app could not make it');});

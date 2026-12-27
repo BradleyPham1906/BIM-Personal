@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { bimSunNow, bimSunSettings } from '../site/sun-position.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum, bimPropRow, bimPropText } from '../properties/palette.js';
+import { bimUnAreaOr } from '../properties/units-project.js';
 import { bimDsOwn, bimDsTargets } from './design-solids.js';
 import { A3D_SIM, bimSimStamp, bimSolarRun, bimSunHours } from './simulation.js';
 import { bimResKeyFrom, bimResNow } from './results-layers.js';
@@ -57,7 +58,7 @@ function bimDesignRec(kind){
 function bimDesignText(){
   var s=bimDesignRec('sun'),e=bimDesignRec('solar'),t=[],n=function(v){return bimDispNum(v,0);};
   if(e){
-    t.push('Roofs '+n(e.r.roofKwh/1000)+' MWh a year on '+n(e.r.roofArea)+' m\u00b2, facades '+n(e.r.facadeKwh/1000)+' MWh on '+n(e.r.facadeArea)+' m\u00b2 (clear sky)');
+    t.push('Roofs '+n(e.r.roofKwh/1000)+' MWh a year on '+bimUnAreaOr(e.r.roofArea,n(e.r.roofArea)+' m\u00b2')+', facades '+n(e.r.facadeKwh/1000)+' MWh on '+bimUnAreaOr(e.r.facadeArea,n(e.r.facadeArea)+' m\u00b2')+' (clear sky)');
     if(e.r.by==='parts')t.push('the building was studied by its parts, inside faces too: its walls do not close');
     else if(e.r.open)t.push(e.r.open+' level'+(e.r.open===1?'':'s')+' of the building left out: the walls do not close');
   }
@@ -122,5 +123,5 @@ function bimDesignPropsHtml(){
 }
 export {
   A3D_DST, bimAnalyzeDesign, bimDesignBoxHtml, bimDesignCard, bimDesignKeepSolar, bimDesignKeepSun,
-  bimDesignPropsHtml, bimDesignRec, bimDesignText
+  bimDesignMiss, bimDesignPropsHtml, bimDesignRec, bimDesignText
 };

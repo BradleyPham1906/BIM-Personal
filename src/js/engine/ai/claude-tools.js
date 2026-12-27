@@ -32,6 +32,9 @@ import { bimClPlanMake, bimClPlanRooms, bimClProgram } from './claude-program.js
 import {
   bimClBuilding, bimClPlanAdd, bimClPlanBuild, bimClPlanCopy, bimClPlanHigh, bimClPlanLess
 } from './claude-building.js';
+import {
+  bimClAnalysis, bimClPlanPark, bimClPlanSheets, bimClPlanSun, bimClPlanWords, bimClSheets
+} from './claude-present.js';
 import { bimSgShow3d } from '../ui/step-go.js';
 
 /* claude-tools.js -- V398 (docs/work-orders/v398/SPEC.md): what Claude can do in the open project, for the assistant (assist-run.js) and for
@@ -91,7 +94,10 @@ function bimClOptions(){
   })};
 }
 /* what Claude may read at any time: data, or null when it is not a reading */
-function bimClAnswer(name){return name==='read_project'?bimClRead():name==='compare_options'?bimClOptions():name==='read_program'?bimClProgram():name==='read_building'?bimClBuilding():null;}
+function bimClAnswer(name){
+  var R={read_project:bimClRead,compare_options:bimClOptions,read_program:bimClProgram,read_building:bimClBuilding,read_analysis:bimClAnalysis,read_sheets:bimClSheets};
+  return Object.prototype.hasOwnProperty.call(R,name)?R[name]():null;
+}
 /* ---- one change, worked out ---- */
 /* the mass Claude means, by its id or its name: {o} or {error} */
 function bimClOne(v){
@@ -220,7 +226,8 @@ function bimClPlanOpen(a){
     go:function(){return bimOpOpen(o.branch).then(function(r){return r.error?{error:'The app could not open it: '+r.error}:{option:o.name,masses:bimMnList().length};});}};
 }
 var BIM_CL_DO={suggest_limits:bimClPlanLimits,place_mass:bimClPlanMass,set_storeys:bimClPlanStoreys,remove_mass:bimClPlanRemove,new_option:bimClPlanOption,open_option:bimClPlanOpen,suggest_rooms:bimClPlanRooms,make_rooms:bimClPlanMake,
-  copy_storey:bimClPlanCopy,add_storeys:bimClPlanAdd,set_storey_height:bimClPlanHigh,remove_storey:bimClPlanLess,make_building:bimClPlanBuild};
+  copy_storey:bimClPlanCopy,add_storeys:bimClPlanAdd,set_storey_height:bimClPlanHigh,remove_storey:bimClPlanLess,make_building:bimClPlanBuild,
+  lay_out_parking:bimClPlanPark,study_sun:bimClPlanSun,make_sheets:bimClPlanSheets,write_summary:bimClPlanWords};
 function bimClPlan(name,args){return Object.prototype.hasOwnProperty.call(BIM_CL_DO,name)?BIM_CL_DO[name](args||{}):{error:'The app does not know "'+bimClText(name,40)+'".'};}
 /* a change q ({name, args, p, rev, html}) as its card shows it */
 function bimClAskText(p){return p.A.kind==='rooms'?bimClAskHtml(p.A,function(){return bimClRoomsHtml(p.A,function(v){return bimRtA(v)+' '+bimRtUnit();},bimEsc);},bimEsc):bimClAskHtml(p.A,function(r){var t=bimClRowText(r,p.A.units);return {now:t.now,next:t.next+t.given};},bimEsc);}
@@ -245,6 +252,6 @@ function bimClRings(at){
   return bimMnLoops(o,b.mn[1]+0.01).map(function(R){return {ring:R,y0:b.mn[1],y1:b.mn[1]+at.h};});
 }
 export {
-  bimClAgain, bimClAnswer, bimClArea, bimClAskText, bimClL, bimClLen, bimClOne, bimClPlan, bimClRead,
+  bimClA, bimClAgain, bimClAnswer, bimClArea, bimClAskText, bimClL, bimClLen, bimClOne, bimClPlan, bimClRead,
   bimClRings, bimClRound
 };

@@ -21,7 +21,8 @@ const page = await browser.newPage({ viewport: part === 'phone' ? { width: 390, 
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
 await page.goto(base + '/canvas_v10.html');
 await page.waitForFunction(() => window.__acad3dV367 && window.__a3dPresent, null, { timeout: 60000 });
-await page.evaluate(() => { window.__a3dEnter(); window.__V = {
+await page.evaluate(() => { window.__a3dEnter(); window.__a3dSetUnits('m');   // V399: the sheets are written in the project's unit; bim_phase399_assistant_steps_check.mjs has them in feet
+  window.__V = {
   box: (id, x, z, w, d, y, h, usage) => ({ id, t: 'solid', name: id, pos: [0, 0, 0], col: '#9fb7d6', usage, mesh: { v: [[x, y, z], [x + w, y, z], [x + w, y, z + d], [x, y, z + d], [x, y + h, z], [x + w, y + h, z], [x + w, y + h, z + d], [x, y + h, z + d]], f: [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] } }),
   gba: () => { const s = window.__a3dUsageSummary(null); return { t: Math.round(s.total.GBA * 100) / 100, by: Object.fromEntries(s.rows.map((r) => [r.usage, Math.round(r.GBA * 100) / 100])), units: s.rows.map((r) => r.values.units).filter((x) => x != null)[0] }; } }; });
 const J = JSON.stringify;
@@ -98,7 +99,7 @@ if (part === 'time') {
       await api.model.write('move', (q) => { const st = q.byGuid(lv), L = W.readWalls(q, st); const e = L.filter((k) => Math.abs(k.a[0] - k.b[0]) < 1 && k.a[0] > 39000)[0]; n = L.length; W.updateWall(q, e.guid, { a: [e.a[0] + 1000, e.a[1]], b: [e.b[0] + 1000, e.b[1]] }); return null; });
       return n; });
     ck(mv > 0, 'a wall moved in BIM');
-    await page.waitForTimeout(500); await page.click('#a3d-pagetabs [data-pt="model"]');
+    await page.waitForTimeout(500); await page.evaluate(() => document.querySelector('#a3d-pagetabs [data-pt="model"]').click());
     await until(() => Math.abs((window.__a3dBldUse.levels()[0] || {}).gross - 1230) < 0.5, null, 30000);
     const m = await read(), e1 = await page.evaluate(() => window.__a3dPresent.fig('mdl.elev').body);
     ck(/4,049|4,048/.test(m['DA-02'].txt) && /4,430/.test(m['DA-02'].txt) && e1 !== e0, 'the sheets follow: ' + (m['DA-02'].txt.match(/Gross floor area[^A-Z]{0,40}/) || [''])[0]);
