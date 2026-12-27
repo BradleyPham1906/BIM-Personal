@@ -2,6 +2,7 @@ import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimEsc } from '../layers/layer-manager.js';
+import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
 import { A3D_REV, saveSoon } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimLtMenuOpen } from './layout-tabs.js';
@@ -9,6 +10,7 @@ import { bimBoardById, bimBoardPrintHtml, bimClbCss, bimPresData, bimPresSeq } f
 import { bimBrdKeep } from './board-figures.js';
 import { bimPgBoardPage } from './page-sizes.js';
 import { bimBimgLoad, bimBimgUsed } from './board-images.js';
+import { bimLvFormat } from './live-text.js';
 import { bimLiveGet, bimLiveKey } from './live-sources.js';
 import { bimDvStudyValid } from './design-views.js';
 import {
@@ -51,10 +53,17 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     catch(eL){console.warn('[BIM] A report number could not be read: '+key,eL);return bimRptDatum({state:'failed'});}
     return bimRptDatum({value:q&&q.v!==null&&typeof q.v!=='undefined'?String(q.v):null,state:bimRptFromLive(q&&q.st),source:'live:'+key});
   }
+  /* V399: a live number as words, in the project's unit */
+  function bimRptSay(k,B){
+    var d=bimRptLiveDatum(k,B),q,kind=bimLiveKey(k)[2];
+    try{q=bimLiveGet(k,null,null,B||null);}catch(e){q=null;}
+    if(q&&typeof q.v==='number')d=bimRptDatum({value:kind==='area'?bimUnAreaOr(q.v,bimLvFormat(q.v,kind,0)):kind==='len'?bimUnLenOr(q.v,bimLvFormat(q.v,kind)):bimLvFormat(q.v,kind),state:d.state,source:d.source});
+    return bimRptText(d);
+  }
   /* a text with {{key}} tokens, each replaced by its number's words */
   function bimRptTokens(t,B){
     if(typeof t!=='string'||t.indexOf('{{')<0)return t;
-    return t.replace(/\{\{([a-z.]{2,20})\}\}/g,function(m,k){return bimLiveKey(k)?bimRptText(bimRptLiveDatum(k,B)):m;});
+    return t.replace(/\{\{([a-z.]{2,20})\}\}/g,function(m,k){return bimLiveKey(k)?bimRptSay(k,B):m;});
   }
   function bimRptHas(){var P=bimPresData();return !!(P.report&&Array.isArray(P.report.boards));}
   function bimRptGet(){return bimRptHas()?bimPresData().report:null;}

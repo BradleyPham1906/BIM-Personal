@@ -89,6 +89,7 @@ test('WO-06 bimMbSaid: what was made, or why not, in words', () => {
   const f = fn('bimMbSaid');
   assert.equal(f({ floors: 5, walls: 30, area: 2880.2, over: 0 }), 'Building made: 5 floors, 30 walls, 2880 m\u00b2');
   assert.equal(f({ floors: 1, walls: 4, area: 100, added: true, over: 1.4 }), 'Added to the building: 1 floor, 4 walls, 100 m\u00b2. The top 1.4 m of the mass is less than a floor and was left out');
+  assert.match(f({ floors: 1, walls: 4, area: 100, over: 1.4 }, (v) => v * 10 + ' ft\u00b2', (v) => v + ' ft'), /1000 ft\u00b2\. The top 1\.4 ft/);
   for (const k of ['none', 'courtyard', 'usages', 'levels', 'many', 'shape']) assert.ok(f({ error: k }).length > 30 && !/undefined|could not/.test(f({ error: k })), k);
   assert.equal(f({ error: 'x' }), 'The building could not be made: x');
 });

@@ -362,7 +362,7 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     var f=ev.target,k=f&&f.getAttribute('data-brdform'),o={},el;
     if(!k)return;
     ev.preventDefault();
-    el=f.querySelector('[name="t"]');if(el)o.t=el.value;
+    el=f.querySelector('[name="t"]');if(el){o.t=el.value;if(el.hasAttribute('data-p'))o.p=+el.getAttribute('data-p');}
     el=f.querySelector('[name="show"]');if(el&&el.value)o.show=el.value;
     el=f.querySelector('[name="cond"]');if(el&&el.value)o.cond=el.value;
     ['va','vb'].forEach(function(n){el=f.querySelector('[name="'+n+'"]');if(el&&el.value)o[n]=el.value;});   /* __acad3dV367 */
@@ -375,8 +375,8 @@ import { bimPresPanelRefresh } from './presentation-panel.js';
     if(!F)return false;
     E=bimFigEntry(F.f);o=F.o||{};
     function opt(v,t,cur){return '<option value="'+v+'"'+(v===(cur||'')?' selected':'')+'>'+bimClbE(t)+'</option>';}
-    h='<form class="a3d-clb-dlgf" data-brdform="'+F.k+'"><h2 class="a3d-clb-h2">'+bimClbE(F.f==='text'?'The heading':'Options: '+(E?E.name:F.f))+'</h2>'+
-      '<label>'+(F.f==='text'?'Heading':'Title, or empty for the figure\'s own')+'<input type="text" name="t" maxlength="200" value="'+bimClbE(o.t||'')+'"></label>'+
+    h='<form class="a3d-clb-dlgf" data-brdform="'+F.k+'"><h2 class="a3d-clb-h2">'+bimClbE(F.f==='text'?o.p?'The words':'The heading':'Options: '+(E?E.name:F.f))+'</h2>'+
+      '<label>'+(F.f==='text'?o.p?'Words. {{gfa}}, {{storeys}} and {{height}} are the design\'s own numbers':'Heading':'Title, or empty for the figure\'s own')+''+(o.p?'<textarea name="t" data-p="'+o.p+'" rows="6" maxlength="900">'+bimClbE(o.t)+'</textarea>':'<input type="text" name="t" maxlength="200" value="'+bimClbE(o.t||'')+'">')+'</label>'+
       (F.f!=='text'&&E&&!E.kpis?'<label>Show<select name="show">'+opt('','The chart; its numbers with Tables',o.show)+opt('table','Its numbers, as a table',o.show)+opt('both','The chart and its numbers',o.show)+'</select></label>':'')+
       (F.f==='lb.utci'?'<label>Condition<select name="cond">'+['sun_wind','shade_wind','sun_still','shade_still'].map(function(c){return opt(c,BIM_LB_COND[c],o.cond||'sun_wind');}).join('')+'</select></label>':'')+
       (F.f==='mdl.street'?['va','vb'].map(function(n,i){return '<label>'+(i?'Right':'Left')+' picture<select name="'+n+'">'+opt('','From the '+(i?'south-west':'south-east')+', made by the app',o[n])+

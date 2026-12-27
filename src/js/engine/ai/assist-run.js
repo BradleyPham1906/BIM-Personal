@@ -2,6 +2,7 @@ import { A3D_DOCS } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_REV } from '../core/objects-save.js';
+import { bimRtIsOpen } from '../bim/room-table-run.js';
 import { bimViewCur, bimViewGo } from '../ui/view-tabs.js';
 import { bimPbOpen } from '../ui/path-bar.js';
 import { bimClText } from './claude-link.js';
@@ -217,7 +218,7 @@ function bimAsDo(T,u,bad){
   if(why)return {error:'Not shown to the person: '+why+'.'};
   S.doing=BIM_AS_DOING[u.name]||'Thinking';bimAsDraw();
   o=bimClAnswer(u.name);
-  if(o){o.step_on_screen=A3D_CS.step||null;return o;}
+  if(o){o.step_on_screen=bimRtIsOpen()?'program':A3D_CS.step||null;return o;}
   if(u.name==='ask_person')return bimAsWait(T,{e:{t:'question',q:bimClText(v.question,300),choices:(v.choices||[]).map(function(c){return bimClText(c,80);}).filter(Boolean),live:true}});
   if(u.name==='propose_steps')return bimAsWait(T,{e:{t:'steps',title:bimClText(v.title,120),steps:v.steps.map(function(s){return bimClText(s,200);}),live:true}});
   p=bimClPlan(u.name,v);
@@ -235,7 +236,7 @@ function bimAsWait(T,w){
 }
 function bimAsDone(out){var w=A3D_AS.wait;if(!w)return;A3D_AS.wait=null;w.res(out);bimAsDraw();paint();}
 function bimAsAnswered(t){var w=A3D_AS.wait;w.e.live=false;w.e.a=t;bimAsDone({answer:t});}
-function bimAsWhat(q){return q.p.A.title.replace(/^Claude suggests /,'').replace(/^./,function(c){return c.toUpperCase();});}
+function bimAsWhat(q){return q.p.A.did||q.p.A.title.replace(/^Claude suggests /,'').replace(/^./,function(c){return c.toUpperCase();});}
 function bimAsNo(note){
   var w=A3D_AS.wait;
   if(!w||!w.q||w.q.busy)return;
@@ -254,7 +255,7 @@ function bimAsYes(){
   if(bimViewCur()!=='own')bimViewGo('own');
   Promise.resolve().then(q.p.go).then(function(o){
     if(o.error){gone(o.error);return;}
-    o.status='accepted';w.e.t='did';w.e.text='Done: '+bimAsWhat(q)+'. Undo takes it back';
+    o.status='accepted';w.e.t='did';w.e.text='Done: '+bimAsWhat(q)+'.'+(q.p.A.stays?'':' Undo takes it back');
     if(!A3D_CS.asked){A3D_CS.shut=bimCsSel();bimCsSync(true);}   /* Properties does not open over what was just made: the panel already stands beside it */
     bimAsDone(o);
   }).then(null,function(e){console.warn('[BIM] A change the assistant suggested',e);gone('the app could not make it');});

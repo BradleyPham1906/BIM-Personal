@@ -10,6 +10,7 @@ import { bimPropRow } from '../properties/palette.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMnIs, bimMnStack } from '../site-tools/mass-numbers-run.js';
 import { paint } from '../map/terrain-3d.js';
+import { delSelection } from './selection-tools.js';
 import { bimPropagateFrom } from '../bim/region-dependents.js';
 import { saveSoon } from '../core/objects-save.js';
 import { refreshHud } from '../bim/region-regenerate.js';
@@ -147,6 +148,33 @@ function bimFcName(o){
   return m[1]+m[2]+(n+1);
 }
 function bimFcCan(o){return !!o&&!o.context&&!o.envelope&&o.t!=='opening'&&!(o.bim&&(o.bim.building||o.bim.imported))&&!!(bimSpLevel(o)||(o.t!=='room'&&meshOf(o)));}
+/* the objects g.L of the storey g.from copied to g.to, or by g.dY without a storey; the copies' ids go in out */
+function bimFcPut(g,linked,out){
+  var dY=g.to?g.to.elev-g.from.elev:g.dY,P=[];
+  g.L.forEach(function(o){
+    var c=bimTwCopy(o),k;
+    for(k in c)if(k.charAt(0)==='_')delete c[k];
+    c.id=bimTwId();c.name=o.t==='room'&&!/_\d+$/.test(o.name)?o.name:bimFcName(o);
+    delete c.made;delete c.twin;delete c.locked;delete c.linkOffset;
+    if(c.mesh||typeof c.y==='number')bimShiftObjectY(c,dY);else c.pos=[c.pos[0],c.pos[1]+dY,c.pos[2]];
+    if(g.to){if(c.bim&&c.bim.levelId!==undefined)c.bim.levelId=g.to.id;if(c.levelId!==undefined)c.levelId=g.to.id;}
+    if(c.t==='room')c.number=bimNextRoomNumber(c.levelId);
+    A3D.objs.push(c);P.push([o,c]);out.push(c.id);
+  });
+  bimRelinkCopies(P,0,0,dY);
+  P.forEach(function(p){
+    var o=p[0],c=p[1],kind=bimTwKind(o),l=g.from,tall=kind&&l&&Math.abs(o.bim.height-l.height)<0.01&&Math.abs(l.height-g.to.height)>1e-6;
+    if(tall){c.bim.height=g.to.height;bimTwBuild(c);}
+    if(o.bim&&o.bim.type==='wall')bimTwCut(o,c);
+    if(tall&&kind==='wall')bimPropagateFrom([c.id],'rebuild');
+    if(linked&&o.t!=='roomtag'){
+      if(!o.twin||o.twin.id!==o.id)o.twin={g:bimTwId(),id:o.id,s:''};
+      c.twin={g:o.twin.g,id:c.id,s:''};
+    }
+  });
+  P.forEach(function(p){if(p[1].twin){bimTwSeal(p[0]);bimTwSeal(p[1]);}});
+  return P.length;
+}
 /* the objects ids copied dir (1 up, -1 down) a storey; a mass goes onto what stands over it. The ids of the copies, or null with the reason said */
 function bimFcCopy(ids,dir,linked){
   var S=ids.map(objById).filter(bimFcCan),G=[],F=[],out=[],twice=0,made='',bad='',held,mark,open=bimSpOpen(),to=null,pick={};
@@ -174,32 +202,7 @@ function bimFcCopy(ids,dir,linked){
       F.forEach(function(o){[o].concat(bimMnIs(o)?bimMnStack(o,dir<0):[]).forEach(function(x,i){var b=objBBox(x);if(dir>0){if(!i)lo=Math.min(lo,b.mn[1]);hi=Math.max(hi,b.mx[1]);}else{lo=Math.min(lo,b.mn[1]);if(!i)hi=Math.max(hi,b.mx[1]);}});});
       G.push({from:null,to:null,dY:dir>0?hi-lo:lo-hi,L:F});
     }
-    G.forEach(function(g){
-      var dY=g.to?g.to.elev-g.from.elev:g.dY,P=[];
-      g.L.forEach(function(o){
-        var c=bimTwCopy(o),k;
-        for(k in c)if(k.charAt(0)==='_')delete c[k];
-        c.id=bimTwId();c.name=o.t==='room'&&!/_\d+$/.test(o.name)?o.name:bimFcName(o);
-        delete c.made;delete c.twin;delete c.locked;delete c.linkOffset;
-        if(c.mesh||typeof c.y==='number')bimShiftObjectY(c,dY);else c.pos=[c.pos[0],c.pos[1]+dY,c.pos[2]];
-        if(g.to){if(c.bim&&c.bim.levelId!==undefined)c.bim.levelId=g.to.id;if(c.levelId!==undefined)c.levelId=g.to.id;}
-        if(c.t==='room')c.number=bimNextRoomNumber(c.levelId);
-        A3D.objs.push(c);P.push([o,c]);out.push(c.id);
-      });
-      bimRelinkCopies(P,0,0,dY);
-      P.forEach(function(p){
-        var o=p[0],c=p[1],kind=bimTwKind(o),l=g.from,tall=kind&&l&&Math.abs(o.bim.height-l.height)<0.01&&Math.abs(l.height-g.to.height)>1e-6;
-        if(tall){c.bim.height=g.to.height;bimTwBuild(c);}
-        if(o.bim&&o.bim.type==='wall')bimTwCut(o,c);
-        if(tall&&kind==='wall')bimPropagateFrom([c.id],'rebuild');
-        if(linked&&o.t!=='roomtag'){
-          if(!o.twin||o.twin.id!==o.id)o.twin={g:bimTwId(),id:o.id,s:''};
-          c.twin={g:o.twin.g,id:c.id,s:''};
-        }
-      });
-      P.forEach(function(p){if(p[1].twin){bimTwSeal(p[0]);bimTwSeal(p[1]);}});
-      if(P.length&&g.to)to=g.to;
-    });
+    G.forEach(function(g){if(bimFcPut(g,linked,out)&&g.to)to=g.to;});
   }finally{setUndoSuspend(held);}
   if(!out.length){
     if(UNDO_STACK[UNDO_STACK.length-1]===mark)UNDO_STACK.pop();
@@ -211,6 +214,25 @@ function bimFcCopy(ids,dir,linked){
   if(open&&to&&A3D_SP.only)bimStPlan(to.id);
   refreshTree();refreshHud();paint();saveSoon();
   a3dToast((A3D.selSet.length===1?'Copied':A3D.selSet.length+' copied')+(to?' to '+to.name+(made===to.name?', a new storey':''):dir>0?' on top':' underneath')+(linked?'. Linked: a change to one changes the other':''));
+  return out;
+}
+/* everything of a storey that can be copied, a room's tag with its room */
+function bimFcAll(id){return A3D.objs.filter(function(o){return bimSpLevel(o)===id&&(o.t==='roomtag'||bimFcCan(o));});}
+/* the storey from copied whole onto each storey of T, one step. clear: what stands on those is taken out first. The ids of the copies */
+function bimFcStorey(from,T,linked,clear){
+  var out=[],held;
+  pushUndo();held=undoSuspend;setUndoSuspend(true);
+  try{
+    if(clear){
+      A3D.selSet=A3D.objs.filter(function(o){var l=bimSpLevel(o);return l&&T.some(function(t){return t.id===l;});}).map(function(o){return o.id;});A3D.sel=A3D.selSet[0]||null;
+      if(A3D.selSet.length)delSelection();
+    }
+    T.forEach(function(t){
+      bimFcPut({from:from,to:t,L:bimFcAll(from.id).filter(function(o){return !(o.twin&&bimTwOthers(o).some(function(x){return bimSpLevel(x)===t.id;}));})},linked,out);   /* one linked there already stays */
+    });
+  }finally{setUndoSuspend(held);}
+  A3D.meshes={};A3D.selSet=[];A3D.sel=null;A3D.sel2=null;
+  refreshTree();refreshHud();refreshProps();paint();saveSoon();
   return out;
 }
 function bimFcIds(){return (A3D.selSet&&A3D.selSet.length?A3D.selSet.slice():A3D.sel?[A3D.sel]:[]).filter(objById);}
@@ -256,6 +278,6 @@ function bimTwPropsHtml(o){
   return n?bimPropRow('Linked copies','<span class="a3d-pstatic">'+n+'</span> <button data-propf="unique">Make unique</button>'):'';
 }
 export {
-  bimFcCan, bimFcCopy, bimFcIds, bimFcKey, bimFcMove, bimFcName, bimTwBuild, bimTwFree, bimTwKind,
-  bimTwOthers, bimTwPropsHtml, bimTwSeal, bimTwSync
+  bimFcAll, bimFcCan, bimFcCopy, bimFcIds, bimFcKey, bimFcMove, bimFcName, bimFcStorey, bimTwBuild, bimTwFree,
+  bimTwKind, bimTwOthers, bimTwPropsHtml, bimTwSeal, bimTwSync
 };

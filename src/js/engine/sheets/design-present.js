@@ -18,7 +18,7 @@ import { bimDfNeeds, bimDfViews } from './design-figures.js';
 import { A3D_DVP, bimDvBox, bimDvStudy, bimDvStudyValid, bimDvTime } from './design-views.js';
 import { bimDbFig, bimDbWhy } from './design-boards.js';
 import { bimRptFill, bimRptGet, bimRptHas, bimRptNew } from './report-build.js';
-import { bimPresPanelRefresh } from './presentation-panel.js';
+import { bimPresOpenPage, bimPresPanelRefresh } from './presentation-panel.js';
 import { bimPbMenu } from '../ui/path-bar.js';
 
 /* design-present.js -- V367 C-14 (docs/work-orders/v367/SPEC.md): PRESENTDESIGN. One press makes the report of the design, or
@@ -84,7 +84,8 @@ function bimPrdWarm(){
     turn();
   });
 }
-function bimPresentDesign(){
+/* quiet (V399): the sheets made, and the first opened in place of the slide show */
+function bimPresentDesign(quiet){
   if(A3D_PRD.busy)return Promise.resolve({error:'busy'});
   if(!bimDfViews(bimDvBox()).length){a3dToast('Present design: draw a mass or make a building first');return Promise.resolve({error:'none'});}
   function step(t){A3D_PRD.busy=t;bimPresPanelRefresh();}
@@ -102,6 +103,7 @@ function bimPresentDesign(){
     A3D_PRD.rev=-1;N=bimPrdNeeds();
     first=bimPrdFirst(R.boards.filter(function(id){return !!bimBoardById(id);}),R.entries,A3D_PRD.ready);
     done();
+    if(quiet===true){bimPresOpenPage(first);return {first:first,needs:N};}
     if(!bimSlideshowStart(first))return {error:'show'};
     if(N.length)a3dToast('Still missing: '+bimPrdNeedsText(N)+'. The buttons are in Presentation');
     return {first:first,needs:N};

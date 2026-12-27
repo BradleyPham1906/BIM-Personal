@@ -6,6 +6,7 @@ import {
 import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropGroup, bimPropRow, bimPropText } from '../properties/palette.js';
+import { bimUnAreaOr, bimUnFeet, bimUnLenOr } from '../properties/units-project.js';
 import { bimDbRoofs } from '../analysis/design-bodies.js';
 import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -165,7 +166,7 @@ function bimMassToBuilding(ids,anew){
       var r;
       if(!n){UNDO_STACK.pop();bimRestoreState(snap);saveSoon();return {error:'draw'};}
       r={floors:W.floors,walls:W.walls,roofs:W.roofs,area:area,added:add,again:!!b0&&!!anew,over:over};
-      r.said=bimMbSaid(r);
+      r.said=bimMbSaid(r,bimUnFeet()?function(v){return bimUnAreaOr(v);}:null,bimUnFeet()?function(v){return bimUnLenOr(v);}:null);
       a3dToast(r.said);
       if(A3D_BCA.open)bimCraftAppSync();
       else{bimMbReveal();ids=A3D.objs.filter(function(o){return o.bim&&o.bim.building;}).map(function(o){return o.id;});if(!bimSgShow3d(ids))bimCdSee(ids);}   /* __acad3dV389 */   /* __acad3dV384 */

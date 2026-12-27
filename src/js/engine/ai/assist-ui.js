@@ -1,6 +1,7 @@
 import { A3D_DOCS } from '../core/state.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_SHELL_TIER } from '../assets/library-drag.js';
+import { bimRtIsOpen } from '../bim/room-table-run.js';
 import { bimPbOpen } from '../ui/path-bar.js';
 import { bimClAskText } from './claude-tools.js';
 import { A3D_CL, bimClPut, bimClShut } from './claude-link-run.js';
@@ -16,7 +17,7 @@ import { A3D_CS } from '../ui/clean-screen.js';
 
 /* assist-ui.js -- V398 (docs/work-orders/v398/SPEC.md): the assistant's panel on the page: at the right of the drawing, which makes room for it on
    a computer; over it on a tablet; the lower part of the screen on a phone. The conversation itself is assist-run.js. */
-function bimAsStepNow(){return A3D_CS.step||'';}
+function bimAsStepNow(){return bimRtIsOpen()?'program':A3D_CS.step||'';}
 function bimAsEl(){return document.getElementById('a3d-assist');}
 function bimAsBuild(){
   var e=bimAsEl();
@@ -107,6 +108,7 @@ function bimAsDraw(){
     had=L.contains(document.activeElement);s=S.shown===page;   /* a page of its own opens at its top, the conversation at its end */
     S.html=h;S.shown=page;L.innerHTML=h;
     L.scrollTop=page||!T.log.length?0:L.scrollHeight;
+    if(S.wait&&L.lastElementChild&&L.lastElementChild.offsetHeight>L.clientHeight)L.scrollTop+=L.lastElementChild.getBoundingClientRect().top-L.getBoundingClientRect().top-8;   /* a card longer than the panel is read from its top */
     if(had&&s&&page!=='key')bimAsFocus();
   }
   L.setAttribute('aria-busy',String(S.busy&&!S.wait));

@@ -13,6 +13,9 @@
 .a3d-clb-kcard .a3d-clb-kpi{background:var(--page)}
 .a3d-clb-tcard{position:absolute;inset:0;display:flex;align-items:flex-end}
 .a3d-clb-texth{flex:1 1 auto;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:650;margin:0;padding:8px 0 4px;border-top:1px solid var(--ring)}
+.a3d-clb-textp{flex:1 1 auto;align-self:flex-start;font-size:21px;line-height:1.5;color:var(--ink);margin:0;max-width:66em}
+.a3d-clb-textp.big{font-size:34px;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+.a3d-clb.w-s .a3d-clb-textp{font-size:16px}.a3d-clb.w-s .a3d-clb-textp.big{font-size:24px}
 .a3d-clb-ecard .a3d-clb-empty{padding:10px 0;font-size:12.5px}
 /* a figure's options: its numbers as a table, or both */
 .a3d-clb-fig.o-table .a3d-clb-chart,.a3d-clb-fig.o-table .a3d-clb-legend,.a3d-clb-fig.o-table .a3d-clb-row{display:none}

@@ -166,16 +166,14 @@ function bimRtBox(o){
   var q=o.pos||[0,0,0],X=o.pts.map(function(p){return p[0]+q[0];}),Z=o.pts.map(function(p){return p[1]+q[2];});
   return {mn:[Math.min.apply(null,X),0,Math.min.apply(null,Z)],mx:[Math.max.apply(null,X),0,Math.max.apply(null,Z)]};
 }
-/* rooms made in the drawing, beside what stands on the storey in use: L [{r: a row, n}] */
-function bimRtMake(L){
-  var b=bimRtBld(),l=bimLevelById(A3D.activeLevel),areas=[],ids=[],box=null,P,bad='';
-  L=L.filter(function(q){return q.n>0;});
+/* where the rooms L [{r: a row, n}] go: {P: a ring each, l: the storey, at or the one in use} or {error}, beside what stands on it */
+function bimRtWhere(L,at){
+  var b=bimRtBld(),l=at||bimLevelById(A3D.activeLevel),areas=[],box=null,bad='';
   L.forEach(function(q){var a=q.r.each||q.r.avg,i;if(!a)bad=bad||q.r.name;else for(i=0;i<q.n;i++)areas.push(a);});
-  if(bad&&!areas.length){a3dToast(bad+' needs an area first');return false;}
-  if(!areas.length)return false;
-  if(areas.length>500){a3dToast('At most 500 rooms at a time');return false;}
+  if(!areas.length)return {error:bad?bad+' needs an area first':''};
+  if(areas.length>500)return {error:'At most 500 rooms at a time'};
   if(!l||l.buildingId!==b.id)l=A3D.levels.filter(function(q){return q.buildingId===b.id;})[0];
-  if(!l){a3dToast('The building has no storey');return false;}
+  if(!l)return {error:'The building has no storey'};
   A3D.objs.forEach(function(o){
     var q;
     if(o.context||o.t==='roomtag')return;
@@ -184,7 +182,15 @@ function bimRtMake(L){
     if(!q||!isFinite(q.mn[0])||q.mx[0]-q.mn[0]>400||q.mx[2]-q.mn[2]>400)return;   /* a street or a terrain is not a building */
     box=box?{x0:Math.min(box.x0,q.mn[0]),z0:Math.min(box.z0,q.mn[2]),x1:Math.max(box.x1,q.mx[0]),z1:Math.max(box.z1,q.mx[2])}:{x0:q.mn[0],z0:q.mn[2],x1:q.mx[0],z1:q.mx[2]};
   });
-  P=bimRtPlace(areas,box);
+  return {P:bimRtPlace(areas,box),l:l};
+}
+/* rooms made in the drawing: L [{r: a row, n}] */
+function bimRtMake(L,at){
+  var ids=[],P,l;
+  L=L.filter(function(q){return q.n>0;});
+  P=bimRtWhere(L,at);
+  if(P.error!==undefined){if(P.error)a3dToast(P.error);return false;}
+  l=P.l;P=P.P;
   if(!bimRtDo(function(){
     var k=0;
     L.forEach(function(q){
@@ -205,15 +211,26 @@ function bimRtMake(L){
 /* new lines: [{use, area, count, group}]. One of a name there is changes it */
 function bimRtAdd(L){
   if(!L.length){a3dToast('Nothing to read: a line is a name, an area and how many');return false;}
-  if(!bimRtDo(function(c){
+  if(!bimRtPut(L,[]))return false;
+  if(L.length>1)a3dToast(L.length+' lines read');
+  return true;
+}
+/* lines put in or changed, and those of the names X (as keys) taken out, in one step */
+function bimRtPut(L,X){
+  return bimRtDo(function(c){
+    X.forEach(function(k){bimRtLess(c,k);});
     L.forEach(function(q){
       var it=bimRtItemOf(c,{key:bimRtKey(q.use)});
       if(!it){it={id:'prg-'+Date.now().toString(36)+'-'+(A3D.seq++),use:q.use,count:1,area:null,areaMin:null,areaMax:null,rationale:'',group:''};c.items.push(it);}
       it.count=q.count;if(q.area)bimRtAskFor(it,q.area);if(q.group)it.group=q.group;
     });
-  }))return false;
-  if(L.length>1)a3dToast(L.length+' lines read');
-  return true;
+  });
+}
+/* a line out of the brief c, and what links it to others. The rooms drawn stay */
+function bimRtLess(c,k){
+  var u=c.items.filter(function(q){return bimRtKey(q.use)===k;}).map(function(q){return q.use;});
+  c.items=c.items.filter(function(q){return bimRtKey(q.use)!==k;});
+  c.relations=c.relations.filter(function(q){return u.indexOf(q.a)<0&&u.indexOf(q.b)<0;});
 }
 function bimRtShow(ids){
   ids=ids.filter(function(i){return !!objById(i);});
@@ -371,7 +388,7 @@ function bimRtPress(a){
   if(k==='all')return bimRtMake(A.T.rows.filter(function(q){return q.count>q.n;}).map(function(q){return {r:q,n:q.count-q.n};}));
   if(k==='show')return bimRtShow(r.rooms.map(function(q){return q.id;}));
   if(k==='room')return bimRtShow([x]);
-  if(k==='del')return bimRtDo(function(c){var u=r.item.use;c.items=c.items.filter(function(q){return bimRtKey(q.use)!==r.key;});c.relations=c.relations.filter(function(q){return q.a!==u&&q.b!==u;});});
+  if(k==='del')return bimRtPut([],[r.key]);
   if(k==='colour'){bimSetRoomScheme(A3D.roomScheme==='dept'?'':'dept');return bimRtSoon(true);}
   if(k==='areas')return bimArOpen();
   if(k==='save-csv')return bimRtSave();
@@ -427,6 +444,6 @@ function bimRtWire(e){
   });
 }
 export {
-  bimRtA, bimRtDev, bimRtIsOpen, bimRtNow, bimRtOpen, bimRtRoom, bimRtRooms, bimRtSetDev, bimRtShow,
-  bimRtSoon, bimRtUnit, bimRtWhole, bimRtYield
+  bimRtA, bimRtBox, bimRtDev, bimRtIsOpen, bimRtMake, bimRtNow, bimRtOpen, bimRtPut, bimRtRoom, bimRtRooms,
+  bimRtSetDev, bimRtShow, bimRtSoon, bimRtUnit, bimRtWhere, bimRtWhole, bimRtYield
 };

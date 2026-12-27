@@ -1,5 +1,6 @@
 import { bimSunDayText, bimSunNow } from '../site/sun-position.js';
 import { bimDispNum } from '../properties/palette.js';
+import { bimUnFeet, bimUnSq } from '../properties/units-project.js';
 import { bimClimInt } from '../site-analysis/climate-data.js';
 import { bimClbE, bimClbKpi, bimClbLeg, bimClbTable } from '../site-analysis/climate-board.js';
 import { bimUsageSummary } from '../bim/usages-live-areas.js';
@@ -32,6 +33,11 @@ function bimDbWhy(f){
 function bimDbInt(v){return bimClimInt(v);}
 function bimDbNum(v,dp){return bimLvGroup(bimDispNum(v,dp));}
 function bimDbPicTxt(x,y,t,cls,anchor){return '<text class="'+cls+'" x="'+x+'" y="'+y+'"'+(anchor?' text-anchor="'+anchor+'"':'')+'>'+bimClbE(t)+'</text>';}
+/* V399: an area and a length as the project writes them: au and lu are their units, for a column's head */
+function bimDbAu(){return bimUnFeet()?'ft\u00b2':'m\u00b2';}
+function bimDbLu(){return bimUnFeet()?'ft':'m';}
+function bimDbA(v){return bimUnFeet()?bimUnSq(v):bimDbInt(v);}
+function bimDbL(v,dp){return bimDispNum(bimUnFeet()?v/0.3048:v,dp);}
 /* a length that reads well on a scale bar no longer than px pixels */
 function bimDbBar(k,px){var L=[200,100,50,20,10,5,2,1],i;for(i=0;i<L.length;i++)if(L[i]*k<=px)return L[i];return 0;}
 /* the pictures in cols columns, each with its caption, and a scale bar and north where it has them */
@@ -39,13 +45,13 @@ function bimDbPics(P,cols,label){
   var w=P[0].w,h=P[0].h,cap=26,gap=14,W=cols*w+(cols-1)*gap,rows=Math.ceil(P.length/cols),H=rows*(h+cap)+(rows-1)*gap,s;
   s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+bimClbE(label)+'">';
   P.forEach(function(p,i){
-    var x=(i%cols)*(w+gap),y=Math.floor(i/cols)*(h+cap+gap),b=p.k?bimDbBar(p.k,w*0.3):0,a;
+    var x=(i%cols)*(w+gap),y=Math.floor(i/cols)*(h+cap+gap),ft=bimUnFeet()?0.3048:1,b=p.k?bimDbBar(p.k*ft,w*0.3):0,a;
     if(p.url)s+='<image href="'+p.url+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
     else s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--page)"/>'+bimDbPicTxt(x+w/2,y+h/2,p.sub||'Could not be drawn','dvx','middle');
     s+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="none" stroke="var(--ring)"/>'+bimDbPicTxt(x,y+h+17,p.cap,'lb');
     if(p.url&&p.sub)s+=bimDbPicTxt(x+w,y+h+17,p.sub,'dvx','end');
     if(p.url&&b){
-      s+='<path d="M'+(x+12)+' '+(y+h-16)+'v5h'+(b*p.k).toFixed(2)+'v-5" fill="none" stroke="#333" stroke-width="1.4"/><text x="'+(x+12+b*p.k+6).toFixed(2)+'" y="'+(y+h-9)+'" font-size="11" fill="#333">'+b+' m</text>';
+      s+='<path d="M'+(x+12)+' '+(y+h-16)+'v5h'+(b*p.k*ft).toFixed(2)+'v-5" fill="none" stroke="#333" stroke-width="1.4"/><text x="'+(x+12+b*p.k*ft+6).toFixed(2)+'" y="'+(y+h-9)+'" font-size="11" fill="#333">'+b+' '+bimDbLu()+'</text>';
     }
     if(p.url&&typeof p.north==='number'){
       a=x+w-22;
@@ -56,10 +62,11 @@ function bimDbPics(P,cols,label){
 }
 function bimDbKpis(){
   var F=bimDvFacts(),K=bimDfKpis({gfa:F.gfa,units:F.units,storeys:F.storeys,height:F.height,site:F.site,cover:F.cover,gfaMax:F.gfaMax,heightMax:F.heightMax,farMax:F.farMax,coverMax:F.coverMax}),
-    U={gfa:['m\u00b2',0],units:['',0],storeys:['',0],height:['m',1],far:['',2],cover:['%',1]},
+    ft=bimUnFeet(),U={gfa:[bimDbAu(),0],units:['',0],storeys:['',0],height:[bimDbLu(),1],far:['',2],cover:['%',1]},
     no={gfa:'Not computed: nothing is drawn yet',units:'No usage counts homes',storeys:'Not computed: nothing is drawn yet',height:'Not computed: nothing is drawn yet',
       far:F.site?'Not computed':'Needs the property line',cover:F.site?'Not computed':'Needs the property line'};
   if(!K.some(function(k){return k.v!==null;}))return null;
+  if(ft)K.forEach(function(k){var by=k.k==='gfa'?0.3048*0.3048:k.k==='height'?0.3048:1;if(k.v!==null)k.v/=by;if(k.max!==null)k.max/=by;});
   return {kpis:K.map(function(k){
     var u=U[k.k],lim=k.max===null?'':bimDbNum(k.max,u[1])+(u[0]?' '+u[0]:'');
     return bimClbKpi(k.label,k.v===null?'\u2014':bimDbNum(k.v,u[1]),k.v===null?'':u[0],
@@ -75,10 +82,10 @@ function bimDbAreas(){
   var R=bimDbRows(),T=R.total,x=0,s='';
   if(!R.rows.length)return null;
   R.rows.forEach(function(r){s+='<rect x="'+(x*10)+'" y="0" width="'+(r.share*10)+'" height="26" fill="'+r.col+'" stroke="var(--surf)"/>';x+=r.share;});
-  function tr(c,n,a,b,d,u,p,tag){return '<tr><'+tag+' class="n">'+(c?'<i style="background:'+c+'"></i>':'')+bimClbE(n)+'</'+tag+'>'+[a,b,d].map(function(v){return '<td>'+bimDbInt(v)+'</td>';}).join('')+'<td>'+(u===null?'\u2014':bimDbInt(u))+'</td><td>'+p+' %</td></tr>';}
-  return {cls:['a3d-clb-dv'],title:'Areas by usage',dek:bimDbInt(T.GFA)+' m\u00b2 of gross floor area as zoning counts it, of '+bimDbInt(T.GBA)+' m\u00b2 built',
+  function tr(c,n,a,b,d,u,p,tag){return '<tr><'+tag+' class="n">'+(c?'<i style="background:'+c+'"></i>':'')+bimClbE(n)+'</'+tag+'>'+[a,b,d].map(function(v){return '<td>'+bimDbA(v)+'</td>';}).join('')+'<td>'+(u===null?'\u2014':bimDbInt(u))+'</td><td>'+p+' %</td></tr>';}
+  return {cls:['a3d-clb-dv'],title:'Areas by usage',dek:bimDbA(T.GFA)+' '+bimDbAu()+' of gross floor area as zoning counts it, of '+bimDbA(T.GBA)+' '+bimDbAu()+' built',
     body:'<div class="a3d-clb-chart a3d-clb-dvbar"><svg viewBox="0 0 1000 26" preserveAspectRatio="none" role="img" aria-label="Share of the built area by usage">'+s+'</svg></div>'+
-      '<table class="a3d-clb-dvt"><thead><tr><th class="n">Usage</th><th>Built, GBA m\u00b2</th><th>Zoning, GFA m\u00b2</th><th>Net, NSA m\u00b2</th><th>Homes</th><th>Share</th></tr></thead><tbody>'+
+      '<table class="a3d-clb-dvt"><thead><tr><th class="n">Usage</th><th>Built, GBA '+bimDbAu()+'</th><th>Zoning, GFA '+bimDbAu()+'</th><th>Net, NSA '+bimDbAu()+'</th><th>Homes</th><th>Share</th></tr></thead><tbody>'+
       R.rows.map(function(r){return tr(r.col,r.name,r.GBA,r.GFA,r.NSA,r.units,r.share,'td');}).join('')+tr('','Total',T.GBA,T.GFA,T.NSA,T.units,100,'th')+'</tbody></table>',
     src:'the model\'s floors, with each usage\'s own ratios'};
 }
@@ -90,13 +97,13 @@ function bimDbStack(narrow){
     var y=b.y+b.h/2+8;
     s+='<rect x="'+b.x+'" y="'+(b.y+4)+'" width="'+b.w+'" height="'+b.h+'" fill="'+(b.col||'var(--base)')+'" stroke="var(--surf)"/>';
     if(last-y>=12||i===S.length-1&&last-y>=9){
-      s+='<path d="M'+(b.x+b.w+3)+' '+(b.y+b.h/2+4)+'H'+(W+8)+'" stroke="var(--grid)"/>'+bimDbPicTxt(W+12,y,String(b.name).slice(0,18),'lb')+bimDbPicTxt(W+(narrow?178:248),y,bimDbInt(b.gross)+' m\u00b2','dvx','end');
+      s+='<path d="M'+(b.x+b.w+3)+' '+(b.y+b.h/2+4)+'H'+(W+8)+'" stroke="var(--grid)"/>'+bimDbPicTxt(W+12,y,String(b.name).slice(0,18),'lb')+bimDbPicTxt(W+(narrow?178:248),y,bimDbA(b.gross)+' '+bimDbAu(),'dvx','end');
       last=y;
     }
   });
   L.forEach(function(l){tot+=l.gross;if(l.usage&&!seen['$'+l.usage]){seen['$'+l.usage]=1;leg.push([l.col,l.usage]);}});
-  return {cls:['a3d-clb-dv'],title:'The storeys',dek:L.length+' storey'+(L.length===1?'':'s')+', '+bimDbInt(tot)+' m\u00b2 built; each as wide as its area, as high as its height',
-    body:'<div class="a3d-clb-chart">'+s+'</svg></div>'+(leg.length?bimClbLeg(leg):'')+bimClbTable(['Storey','From, m','Height, m','Built, m\u00b2'],L.map(function(l){return [l.name,bimDispNum(l.elev,2),bimDispNum(l.h,2),bimDbInt(l.gross)];})),
+  return {cls:['a3d-clb-dv'],title:'The storeys',dek:L.length+' storey'+(L.length===1?'':'s')+', '+bimDbA(tot)+' '+bimDbAu()+' built; each as wide as its area, as high as its height',
+    body:'<div class="a3d-clb-chart">'+s+'</svg></div>'+(leg.length?bimClbLeg(leg):'')+bimClbTable(['Storey','From, '+bimDbLu(),'Height, '+bimDbLu(),'Built, '+bimDbAu()],L.map(function(l){return [l.name,bimDbL(l.elev,2),bimDbL(l.h,2),bimDbA(l.gross)];})),
     src:'the model\'s floors'};
 }
 function bimDbAxo(narrow){
@@ -104,7 +111,7 @@ function bimDbAxo(narrow){
   if(!P.length)return null;
   return {cls:['a3d-clb-dv'],title:'The design by usage',dek:'An axonometric from the south-east; the neighbours in grey',
     body:bimDbPics(P,1,'Axonometric of the design')+(R.rows.length?bimClbLeg(R.rows.map(function(r){return [r.col,r.name];})):'')+
-      bimClbTable(['Usage','Built, m\u00b2','Share'],R.rows.map(function(r){return [r.name,bimDbInt(r.GBA),r.share+' %'];})),src:'the model'};
+      bimClbTable(['Usage','Built, '+bimDbAu(),'Share'],R.rows.map(function(r){return [r.name,bimDbA(r.GBA),r.share+' %'];})),src:'the model'};
 }
 function bimDbShadow(narrow){
   var P=bimDvShadow(narrow?340:440),S=bimDvStudy(),b=bimDvBox(),F;
@@ -120,8 +127,8 @@ function bimDbElev(narrow){
   var P=bimDvElev(narrow?360:640,narrow?230:330),F;
   if(!P.length)return null;
   F=bimDvFacts();
-  return {cls:['a3d-clb-dv'],title:'Elevations',dek:(F.height?bimDispNum(F.height,1)+' m above the ground':'The design')+'; the four sides to one scale, by the plan\'s north',
-    body:bimDbPics(P,narrow?1:2,'Four elevations')+bimClbTable(['Storey','From, m','To, m'],bimDvLevels().map(function(l){return [l.name,bimDispNum(l.elev,2),bimDispNum(l.elev+l.h,2)];})),src:'the model, without its neighbours'};
+  return {cls:['a3d-clb-dv'],title:'Elevations',dek:(F.height?bimDbL(F.height,1)+' '+bimDbLu()+' above the ground':'The design')+'; the four sides to one scale, by the plan\'s north',
+    body:bimDbPics(P,narrow?1:2,'Four elevations')+bimClbTable(['Storey','From, '+bimDbLu(),'To, '+bimDbLu()],bimDvLevels().map(function(l){return [l.name,bimDbL(l.elev,2),bimDbL(l.elev+l.h,2)];})),src:'the model, without its neighbours'};
 }
 function bimDbStreet(narrow,o){
   var P=bimDvStreet(narrow?360:680,narrow?260:460,o);

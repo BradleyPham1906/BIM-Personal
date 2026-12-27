@@ -139,7 +139,7 @@ function bimClYes(){
     if(S.ask!==q)return;
     if(r.error){bimClEnd({status:'not possible',note:r.error},r.error);return;}
     r.status='accepted';
-    bimClEnd(r,'Done. Undo takes it back');
+    bimClEnd(r,q.p.A.stays?'Done':'Done. Undo takes it back');
   }).then(null,function(e){
     console.warn('[BIM] A change Claude suggested',e);
     if(S.ask===q)bimClEnd({status:'not possible',note:'The app could not make it.'},'That did not work: '+(e&&e.message||e));

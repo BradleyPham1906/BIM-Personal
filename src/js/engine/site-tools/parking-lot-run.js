@@ -1,7 +1,9 @@
 import { A3D } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
 import { meshOf } from '../core/mesh-primitives.js';
-import { bimObjOffset, objBBox, pushUndo, setUndoSuspend, undoSuspend } from '../drawing/plan-mode-sketch.js';
+import {
+  UNDO_STACK, bimObjOffset, bimRestoreState, bimSnapshotState, objBBox, pushUndo, setUndoSuspend, undoSuspend
+} from '../drawing/plan-mode-sketch.js';
 import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimPolyArea } from '../bim/rooms.js';
 import { bimLayerShown } from '../layers/layer-rules.js';
@@ -218,6 +220,36 @@ function bimPkLay(){
     return true;
   }).then(null,function(e){a3dToast(bimPkFail(e));bimPkShow();return false;});
 }
+/* V399: laid out with these settings (set) and these numbers asked for (per: the zoning record's own), in one undo step: a promise of
+   {n, asked, in_building, acc} or {error}. When it cannot be, everything is as it was */
+function bimPkLayWith(set,per){
+  var D=A3D_PK,r=bimPkRec(),was=D.set,snap,mark,S,s={},k,x;
+  if(D.busy)return Promise.resolve({error:'The parking is being laid out already.'});
+  snap=bimSnapshotState();pushUndo();mark=UNDO_STACK[UNDO_STACK.length-1];
+  function back(why){
+    D.busy=false;
+    if(UNDO_STACK[UNDO_STACK.length-1]===mark){UNDO_STACK.pop();bimRestoreState(snap);D.set=was;saveSoon();}
+    D.rev=-1;bimPkShow();
+    return {error:why};
+  }
+  D.busy=true;D.tried='';D.why='';
+  bimPkHeld(function(){
+    for(k in per)bimZnSet(k,per[k]);
+    for(k in bimPkSet())s[k]=bimPkSet()[k];
+    for(k in set)if(set[k]===false)delete s[k];else s[k]=set[k];
+    if(r){x={};for(k in r.park)x[k]=r.park[k];x.set=s;r.park=x;}else D.set=s;
+  });
+  D.rev=-1;S=bimPkNow();
+  if(!S)return Promise.resolve(back('There is no lot to park on.'));
+  return bimPkWork(S).then(function(N){
+    if(N===false)return back('The project changed meanwhile.');
+    if(!N)return back('No parking fits: a row and its aisle need '+bimUnLenOr(S.o.l+S.o.aisle,bimDispNum(S.o.l+S.o.aisle,1)+' m')+' of open ground, and a way in from the street.');
+    if(UNDO_STACK[UNDO_STACK.length-1]!==mark)pushUndo();
+    bimPkHeld(function(){bimPkPut(S,N);});
+    D.busy=false;saveSoon();bimPkShow();
+    return {n:N.n,asked:S.ask.all,in_building:S.ask.g,acc:bimPkRec().park.acc};
+  }).then(null,function(e){return back(bimPkFail(e)+'.');});
+}
 function bimPkHeld(f){var was=undoSuspend;setUndoSuspend(true);try{f();}finally{setUndoSuspend(was);}}
 /* the design changed: the parking is laid out again, as part of the same undo step. Called by the path, never while a pointer is down */
 function bimPkFollow(){
@@ -324,6 +356,6 @@ function bimPkStart(){
   });
 }
 export {
-  A3D_PK, bimPkAct, bimPkCardHtml, bimPkCount, bimPkField, bimPkFollow, bimPkLay, bimPkOut, bimPkPutSet,
-  bimPkRec, bimPkStart, bimPkWide
+  A3D_PK, bimPkAct, bimPkAsk, bimPkCardHtml, bimPkCount, bimPkField, bimPkFollow, bimPkLay, bimPkLayWith,
+  bimPkOut, bimPkPutSet, bimPkRec, bimPkSet, bimPkStart, bimPkWide
 };

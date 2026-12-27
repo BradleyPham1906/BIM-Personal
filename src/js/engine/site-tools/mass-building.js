@@ -93,7 +93,8 @@ function bimMbFit(have,want){
   return out;
 }
 /* what was made, or why not and what to do */
-function bimMbSaid(r){
+/* area and len: how the project writes an area and a length, or metres */
+function bimMbSaid(r,area,len){
   var E={none:'Select a mass first: a solid or a primitive that is not a building element',
     courtyard:'This mass has a courtyard. BIM\'s floors would fill it and count it, so it is not made: split the mass round the courtyard first',
     usages:'Floors at the same height have different usages, and a level holds one: give them one usage, or put them at different heights',
@@ -103,8 +104,8 @@ function bimMbSaid(r){
   function n(v,w){return v+' '+w+(v===1?'':'s');}
   r=r||{};
   if(r.error)return Object.prototype.hasOwnProperty.call(E,r.error)?E[r.error]:'The building could not be made: '+r.error;
-  s=(r.added?'Added to the building: ':r.again?'Building updated: ':'Building made: ')+n(r.floors,'floor')+', '+n(r.walls,'wall')+', '+(r.roofs?n(r.roofs,'roof')+', ':'')+Math.round(r.area)+' m\u00b2';
-  if(r.over>0.05)s+='. The top '+(Math.round(r.over*100)/100)+' m of the mass is less than a floor and was left out';
+  s=(r.added?'Added to the building: ':r.again?'Building updated: ':'Building made: ')+n(r.floors,'floor')+', '+n(r.walls,'wall')+', '+(r.roofs?n(r.roofs,'roof')+', ':'')+(area?area(r.area):Math.round(r.area)+' m\u00b2');
+  if(r.over>0.05)s+='. The top '+(len?len(r.over):(Math.round(r.over*100)/100)+' m')+' of the mass is less than a floor and was left out';
   return s;
 }
 export { bimMbFit, bimMbInset, bimMbRing, bimMbSaid, bimMbSeed, bimMbStack };

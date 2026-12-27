@@ -74,7 +74,7 @@ import { bimLdrHtml } from './layout-view.js';
   function bimBrdOpts(o){
     var r={};
     if(!o||typeof o!=='object')return r;
-    if(typeof o.t==='string'&&o.t.replace(/\s+/g,''))r.t=o.t.replace(/\s+/g,' ').trim().slice(0,200);
+    if(typeof o.t==='string'&&o.t.replace(/\s+/g,'')){if(o.p)r.p=o.p===2?2:1;r.t=o.t.replace(/\s+/g,' ').trim().slice(0,o.p?900:200);}   /* __acad3dV399: p, words to read, not a heading; 2, a line in large letters */
     if(o.show==='table'||o.show==='both')r.show=o.show;
     if(o.cond==='sun_wind'||o.cond==='shade_wind'||o.cond==='sun_still'||o.cond==='shade_still')r.cond=o.cond;
     ['va','vb'].forEach(function(k){if(typeof o[k]==='string'&&/^view-[\w-]{1,60}$/.test(o[k]))r[k]=o[k];});   /* __acad3dV367: the street views' own */
@@ -162,6 +162,7 @@ import { bimLdrHtml } from './layout-view.js';
   /* the card of one placed figure: numbered if it is a figure with data */
   function bimFigCardHtml(F,P,no){
     var E=bimFigEntry(F.f),o=F.o||{};
+    if(F.f==='text'&&o.p)return '<div class="a3d-clb-tcard"><p class="a3d-clb-textp'+(o.p===2?' big':'')+'">'+bimClbE(bimRptTokens(o.t,null))+'</p></div>';
     if(F.f==='text')return '<div class="a3d-clb-tcard"><h2 class="a3d-clb-texth">'+bimClbE(bimRptTokens(o.t||'A heading',null))+'</h2></div>';   /* __acad3dV178: {{key}} as its number's words */
     if(!P)return '<figure class="a3d-clb-card a3d-clb-ecard"><figcaption><div class="a3d-clb-fno">'+bimClbE(E?E.cat:'Figure')+'</div><h2 class="a3d-clb-h2">'+
       bimClbE(o.t||(E?E.name:F.f))+'</h2></figcaption><div class="a3d-clb-empty">'+bimClbE(bimFigHint(E))+'</div></figure>';
