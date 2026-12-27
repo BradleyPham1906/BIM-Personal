@@ -18114,3 +18114,12 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - The reader is given the file itself, so only the parts it needs are read. With `partial: true` a file cut short is read as far as it goes; its error code is `truncated`.
 - `BIM_ROUTE_READS.takeoff` still lists `rvt`, because its own page's Open does and a test compares the two; a file that one place owns never reaches that list.
 - `tests/unit/helpers/revit.mjs` makes a small file laid out as Revit's own, with no building. No real one is in the repository.
+
+## Phase 401 (V401) - A link others can open to look (2026-12-27)
+
+- `docs/work-orders/v401/`. New: `src/look/look.html`, the page; `io/look-page.js`, the same as text (`tools/embed_py.py`, which now writes `</`, `<!--` and `<script` with a backslash, as the one-file app holds it inside a script); `io/look-link.js`, the packing and the words; `io/look-link-run.js`, what is gathered and the window.
+- A link is `look.html#1.` and deflated JSON in base64url. The first number is the form's: change it when an old page could not read the new form, and keep reading the old one.
+- `bimLnkPack` keeps a shape once, by its corners from its own lowest corner, so storeys that are alike cost one shape. Everything is moved to the design's middle, so no place is in it.
+- The page is told nothing it does not check: every index, number, colour and length of words. Its policy is `default-src 'none'`.
+- The two shaders share uniforms, so both must be `highp`: with `mediump` in one the program does not link.
+- `tools/build_site.py --help` is not a help text: its first argument is the folder it writes to.

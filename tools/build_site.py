@@ -39,6 +39,7 @@ def main():
     shutil.copy(ROOT / 'canvas_v10.html', OUT / 'canvas_v10.html')
     for p in (ROOT / 'docs').glob('*.html'):
         shutil.copy(p, OUT / 'docs' / p.name)
+    shutil.copy(ROOT / 'src' / 'look' / 'look.html', OUT / 'look.html')   # V401: what a link to look opens
     n = 0
     for lab, src in build_docs.kept_versions():
         d = OUT / 'v' / lab.lower()
