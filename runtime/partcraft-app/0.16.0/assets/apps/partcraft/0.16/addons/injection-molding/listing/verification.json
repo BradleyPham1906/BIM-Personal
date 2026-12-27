@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "id": "imold-wizard",
+      "name": "Setup, mesh and one-click run",
+      "result": "A flat plate with one gate, a material and automatic cooling runs through every available module in order, progress never goes backward, and the same job gives the same numbers twice (test/ui.mjs)"
+    },
+    {
+      "id": "imold-fill",
+      "name": "Fill checks",
+      "result": "The engine lane tests the plate flow against 12 mu Q L / (w h^3) within 2 percent and a radial disc against its closed form; this add-on only draws and reports those results (test/e1.mjs, test/ui.mjs)"
+    },
+    {
+      "id": "imold-pack",
+      "name": "Packing summaries",
+      "result": "Packing numbers shown in the summary are the engine lane's own, checked in its tests; the panel adds no calculation (test/ui.mjs)"
+    },
+    {
+      "id": "imold-cool",
+      "name": "Cooling",
+      "result": "Coolant heat transfer and the slab cooling solution are checked in the engine lane against hand calculations and the one-dimensional series solution (test/e2.mjs)"
+    },
+    {
+      "id": "imold-warp",
+      "name": "Warpage",
+      "result": "Checked in the engine lane against a beam formula for a differential-shrinkage strip (test/e2.mjs)"
+    },
+    {
+      "id": "imold-cost",
+      "name": "Cost",
+      "result": "The cost rows equal a hand-worked sheet in the engine lane test; the panel shows the engine's numbers unchanged (test/e2.mjs, test/ui.mjs)"
+    },
+    {
+      "id": "imold-mold",
+      "name": "Mold block and automatic cooling",
+      "result": "The mold block equals the part bounds plus the margin on every side (180 x 130 x 80 mm for a 100 x 50 x 2 mm plate with a 40 mm margin) and the automatic layout puts three channels each side (test/ui.mjs)"
+    },
+    {
+      "id": "imold-sweep",
+      "name": "Material comparison and process window",
+      "result": "Two materials and a 2 x 2 window grid run through the pool; every grid cell is classed ok, short shot, over the pressure limit or failed (test/ui.mjs)"
+    },
+    {
+      "id": "imold-doe",
+      "name": "Design of experiments",
+      "result": "A full factorial plan with three levels and two factors has nine points from the low to the high end; a Latin hypercube is repeatable for one seed; a run with a short shot is never ranked best (test/ui.mjs)"
+    },
+    {
+      "id": "imold-plots",
+      "name": "Result plots",
+      "result": "Contour bodies cover every triangle, a manual range is honored, fill animation frames grow as the front moves, a probe at a node returns that node's value, and the filled area reaches 100 percent (test/ui.mjs)"
+    },
+    {
+      "id": "imold-output",
+      "name": "Reports, shared views and export",
+      "result": "The HTML report carries the verification note and the molder line, the PDF has a valid header, index offset and trailer, a shared view reads back read only with float32 values within 1e-6, an edited file is refused, and CSV, VTK and STL have the right counts (test/ui.mjs)"
+    },
+    {
+      "id": "imold-script",
+      "name": "Script API and headless runner",
+      "result": "A command line becomes a JSON job; a headless job list sets, runs, reports (HTML and PDF), exports, shares, compares, sweeps and runs a DOE without a page; an unknown verb answers with an error, not an exception (test/ui.mjs)"
+    },
+    {
+      "id": "imold-shell",
+      "name": "Wall thickness and shell",
+      "result": "Real meshes made by World BIM Platform's own mesher: a 24 x 14 mm plate with a 1.2 mm rib gives one region with a 2 mm plate and a 1.2 mm rib wall; a plate with a boss and a hole gives one region and a thick spot at the boss; a curved shell (quarter tube) has a 2 mm median wall; a watertight 100 x 50 x 2 mm box, also rotated and wound inward, gives a 2 mm shell; a solid cube is refused (test/integration.mjs)"
+    },
+    {
+      "id": "imold-fiber",
+      "name": "Fiber orientation and stiffness",
+      "result": "The Eshelby tensor equals its closed forms for a sphere and an infinite cylinder; Mori-Tanaka lies between the Reuss and Voigt bounds and returns the matrix at zero fiber; the orthotropic closure equals the exact isotropic and aligned fourth-order tensors and the exact fourth moments of a Bingham distribution to 2e-3; Folgar-Tucker steady shear with each closure was NOT compared with a published table (test/integration.mjs, test/e3.mjs)"
+    },
+    {
+      "id": "imold-contract",
+      "name": "Lanes agree on names and every setting does something",
+      "result": "One end-to-end run (plate with a thick rib, fill, pack, cool, crystallinity, fiber, birefringence, sink, warp, cycle, cost) has every documented field finite and of the right length; the thick rib cools later, a shorter fill time gives a higher pressure, a fiber-filled grade warps differently from the unfilled one; each of the 36 solver settings changes a result or a limit (test/integration.mjs)"
+    },
+    {
+      "id": "imold-notcompared",
+      "name": "Not compared",
+      "result": "No result of this add-on has been compared with a measured molded part or with any other program: thermal contact, sink depth, warpage of real parts, birefringence and the process add-ons (co-injection, gas assist, foam) are checked for hand-calculable cases and ordering only"
+    },
+    {
+      "id": "imold-gates",
+      "name": "Gate suggestions and runner balance",
+      "result": "The panel returns ranked gate positions on a plate, a suggested gate can be used, and an asynchronous multi-job runner returns results in job order (test/ui.mjs, test/e3.mjs); the runner balance numbers are the engine lane's own"
+    },
+    {
+      "id": "imold-advanced",
+      "name": "Other processes, fiber orientation and every solver setting",
+      "result": "The steps run in dependency order for crystallinity, fiber orientation, birefringence and warp; a fiber-filled grade warps differently from the unfilled grade; fiber orientation and Mori-Tanaka are checked against exact limits, and each solver setting has a proof that it changes a result (test/integration.mjs)"
+    }
+  ]
+}
