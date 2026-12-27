@@ -44,7 +44,7 @@ part('off-and-copy', async (p, ok, shot) => {
   const osnap = async (k, on) => { await p.evaluate(() => window.__a3dCommandRun('cmd:OSNAP')); await w(300); const e = p.locator('.a3d-dlg input[data-a3dos="' + k + '"]'); if (!(await e.count())) return false; if (on) await e.check(); else await e.uncheck(); await p.locator('.a3d-dlg [data-a3dlg="ok"]').click(); await w(200); return true; };
   ok(await osnap('gap', false), 'OSNAP has a box for equal gaps'); let r = await slide(p, a, d); ok(r.g && /In line$/.test(r.g.readout) && !gaps(r.g).length, 'off, it is only brought into line', r.g && r.g.readout); await back();
   await osnap('line', false); r = await slide(p, a, d); ok(r.g && !r.g.lines, 'both off, neither', r.g); await back(); await osnap('gap', true); await osnap('line', true);
-  const snap = p.locator('#a3d-statusbar .a3d-stbtn', { hasText: /^SNAP$/ }).first(); await snap.click(); await w(150); r = await slide(p, a, d); ok(r.g && !r.g.lines && !r.g.snapAt, 'with Snap off nothing pulls', r.g); await back(); await snap.click(); await w(200);
+  const snap = p.locator('#a3d-statusbar .a3d-stbtn', { hasText: /^Snap$/i }).first(); await snap.click(); await w(150); r = await slide(p, a, d); ok(r.g && !r.g.lines && !r.g.snapAt, 'with Snap off nothing pulls', r.g); await back(); await snap.click(); await w(200);
   r = await slide(p, c, [36.4, 2.6], { ctrl: true }); await p.keyboard.up('Control'); await shot('copy'); ok(r.id !== c, 'Ctrl makes a copy', r.id); ok(r.g && /equal gaps/i.test(r.g.readout) && gaps(r.g).join() === '10,10', 'and the copy keeps the gap of the row', r.g); await drop(p); ok((await solids(p)).length === 4, 'four buildings now');
 });
 /* an arrow of the full set of handles is pulled along itself */
@@ -69,7 +69,7 @@ part('speed', async (p, ok) => {
 part('phone', async (p, ok, shot) => {
   const [a] = await town(p, [[9, 27, 12, 9, 12], [0, -15.5, 12, 9, 9], [0, -.5, 12, 9, 9]], { view: 'v:top' }), at = await on(p, a), c = await p.context().newCDPSession(p), T = (type, q) => c.send('Input.dispatchTouchEvent', { type, touchPoints: q ? [{ x: q[0], y: q[1] }] : [] }), ws = (v) => p.evaluate((x) => window.__a3dWorldToScreen(x), v);
   await sel(p, [a]); await w(200); const s = await ws([9, 0, 27]), t = await ws([.4, 0, 14.9]), d = [t[0] - s[0], t[1] - s[1]]; await T('touchStart', at); for (let i = 1; i <= 8; i++) { await T('touchMove', [at[0] + d[0] * i / 8, at[1] + d[1] * i / 8]); await w(30); } const g = await live(p); await shot('phone'); await T('touchEnd'); await w(250);
-  const A = await box(p, a), snap = await p.evaluate(() => { const e = [...document.querySelectorAll('#a3d-statusbar .a3d-stbtn')].find((x) => /^SNAP$/.test(x.innerText.trim())), q = e.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && getComputedStyle(document.getElementById('a3d-ckeys')).display === 'none'; });
+  const A = await box(p, a), snap = await p.evaluate(() => { const e = [...document.querySelectorAll('#a3d-statusbar .a3d-stbtn')].find((x) => /^Snap$/i.test(x.innerText.trim())), q = e.getBoundingClientRect(); return q.left >= 0 && q.right <= innerWidth && getComputedStyle(document.getElementById('a3d-ckeys')).display === 'none'; });
   ok(snap, 'no keys are named where there are none, so Snap is in reach'); ok(g && /In line, equal gaps$/.test(g.readout), 'a finger is helped too', g); ok(same(A[0][0], -6) && same(A[2][0], 10), 'and it stands in the row', A);
 }, devices['iPhone 13']);
 

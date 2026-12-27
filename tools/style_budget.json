@@ -1,0 +1,70 @@
+{
+ "colour": {
+  "src/css/panels/bim-mirror.css": 1,
+  "src/css/panels/field-site.css": 1,
+  "src/css/panels/layers-presentation.css": 7,
+  "src/css/panels/properties-analyze.css": 8,
+  "src/css/panels/roles.css": 2,
+  "src/css/panels/room-table.css": 19,
+  "src/css/panels/storeys.css": 1,
+  "src/css/panels/workflow.css": 1,
+  "src/css/sheets/views-panel.css": 3,
+  "src/css/shell/assist.css": 5,
+  "src/css/shell/claude-link.css": 2,
+  "src/css/shell/clean-screen.css": 1,
+  "src/css/shell/left-shell.css": 6,
+  "src/css/shell/options.css": 4,
+  "src/css/shell/page.css": 2,
+  "src/css/shell/path-bar.css": 7,
+  "src/css/shell/ribbon.css": 5,
+  "src/css/shell/site-lots.css": 1,
+  "src/css/shell/top-bar-start.css": 13,
+  "src/css/site-analysis/workspace.css": 52,
+  "src/css/workspace/components.css": 60,
+  "src/css/workspace/design.css": 8,
+  "src/css/workspace/engine-chrome.css": 38,
+  "src/css/workspace/light-look.css": 3,
+  "src/css/workspace/polish.css": 1,
+  "src/css/workspace/review.css": 1,
+  "src/css/workspace/walk.css": 1,
+  "src/js/engine/annotation/inquiry.js": 1,
+  "src/js/engine/bim/levels-walls-floors.js": 2,
+  "src/js/engine/bim/room-table-run.js": 1,
+  "src/js/engine/editing/precision-editing.js": 2,
+  "src/js/engine/layers/analysis-data-rows.js": 9,
+  "src/js/engine/sheets/board-design-props.js": 2,
+  "src/js/engine/sheets/board-design.js": 2,
+  "src/js/engine/sheets/report-build.js": 1,
+  "src/js/engine/sheets/viewports.js": 2,
+  "src/js/engine/site-analysis/sun-panel.js": 1
+ },
+ "corner": {
+  "src/css/shell/claude-link.css": 1,
+  "src/css/shell/left-shell.css": 1,
+  "src/css/workspace/components.css": 3,
+  "src/js/engine/layers/analysis-data-rows.js": 1,
+  "src/js/engine/site-analysis/access-board.js": 2
+ },
+ "layer": {
+  "src/css/shell/command-palette.css": 1,
+  "src/css/shell/left-shell.css": 1,
+  "src/css/site-analysis/workspace.css": 1,
+  "src/css/workspace/engine-chrome.css": 1
+ },
+ "shadow": {
+  "src/css/shell/left-shell.css": 1
+ },
+ "text size": {
+  "src/css/panels/workflow.css": 1,
+  "src/css/shell/assist.css": 1,
+  "src/css/shell/clean-screen.css": 1,
+  "src/css/shell/top-bar-start.css": 1,
+  "src/css/workspace/components.css": 4,
+  "src/css/workspace/engine-chrome.css": 1,
+  "src/js/engine/bim/facade-generator.js": 1,
+  "src/js/engine/sheets/report-build.js": 2,
+  "src/js/engine/site-analysis/access-board.js": 1,
+  "src/js/engine/site/property.js": 1,
+  "src/js/engine/views/spreadsheet.js": 1
+ }
+}

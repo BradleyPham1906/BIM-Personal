@@ -1,21 +1,21 @@
 /* V394: the views in Presentation, dragged onto a sheet (js/engine/sheets/views-panel-run.js) */
-.a3d-vd{margin:0 4px 12px;border:1px solid #3a4048;border-radius:8px}
-.a3d-vd>summary{padding:8px 10px;font-weight:600;cursor:pointer}
+.a3d-vd{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
+.a3d-vd>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
 .a3d-vdbar{display:flex;flex-wrap:wrap;gap:5px;padding:0 8px 6px}
-.a3d-vdnote{padding:0 10px 4px;color:#9aa5b0}
+.a3d-vdnote{padding:0 10px 4px;color:var(--n-dim)}
 .a3d-vdlist{max-height:300px;overflow:auto;padding:0 4px 6px}
-.a3d-vdh{padding:7px 6px 3px;font-size:11px;font-weight:600;color:#9aa5b0}
-.a3d-vdrow{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:4px 6px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.a3d-vdh{padding:7px 6px 3px;font-size:var(--t-note);font-weight:var(--w-head);color:var(--n-dim)}
+.a3d-vdrow{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;padding:4px 6px;border:0;border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;text-align:left;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .a3d-vdrow:hover{background:rgba(255,255,255,.07)}
 .a3d-vdrow span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.a3d-vdrow small{flex:0 0 auto;font-size:11px;color:#9aa5b0}
-body.light-theme .a3d-vd{border-color:#d1d5db}
-body.light-theme .a3d-vdnote,body.light-theme .a3d-vdh,body.light-theme .a3d-vdrow small{color:#5a626b}
+.a3d-vdrow small{flex:0 0 auto;font-size:var(--t-note);color:var(--n-dim)}
+body.light-theme .a3d-vd{border-color:var(--n-line)}
+body.light-theme .a3d-vdnote,body.light-theme .a3d-vdh,body.light-theme .a3d-vdrow small{color:var(--n-dim)}
 body.light-theme .a3d-vdrow:hover{background:rgba(0,0,0,.05)}
 @media (pointer:coarse){.a3d-vdrow,.a3d-vdbar .a3d-prpbtn{min-height:44px}}
 /* what is being dragged: the frame it will have on the paper, or its name beside the pointer */
-.a3d-vdghost{position:fixed;z-index:99980;box-sizing:border-box;pointer-events:none;border:2px solid #2a78d6;background:rgba(42,120,214,.16);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.a3d-vdghost span{max-width:100%;box-sizing:border-box;padding:3px 8px;border-radius:5px;background:#1c2024;color:#fff;font:500 12px/1.3 Inter,system-ui,sans-serif;text-align:center}
+.a3d-vdghost{position:fixed;z-index:var(--z-top);box-sizing:border-box;pointer-events:none;border:2px solid #2a78d6;background:rgba(42,120,214,.16);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.a3d-vdghost span{max-width:100%;box-sizing:border-box;padding:3px 8px;border-radius:var(--r-field);background:var(--n-1);color:var(--n-ink);font:var(--w-name) var(--t-small)/1.3 var(--font);text-align:center}
 .a3d-vdghost.off{border-color:#c8322b;border-style:dashed;background:rgba(200,50,43,.12)}
 .a3d-vdghost.off span{background:#a3261f}
 .a3d-vdghost.chip{border:0;background:none;overflow:visible}

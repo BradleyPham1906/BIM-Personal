@@ -21,7 +21,7 @@ merged when its check passes.
 | Phase | What | Functions with tests | The rest | After |
 |---|---|---|---|---|
 | v402 | Seven faults on the screen: covered and cut tools, Ctrl+A, the card over the numbers, m³ in a feet project | none | complete | |
-| v403 | One look: sizes, colours and layers under names, and a check that keeps them | none | C-01 to C-06 | v402 |
+| v403 | One look: sizes, colours and layers under names, and a check that keeps them | none | complete | |
 | v404 | One place for each thing: six zones, the Menu from 47 entries to 15, nothing removed | WO-01 to WO-03 | C-00, C-04 to C-08 | v402 |
 | v405 | The toolbar: an icon, a name, groups, variants | WO-01 to WO-03 | C-00, C-04 to C-06 | v404 |
 | v406 | The left panel: names on the rail, one project list | WO-01, WO-02 | C-00, C-03 to C-05 | v404 |

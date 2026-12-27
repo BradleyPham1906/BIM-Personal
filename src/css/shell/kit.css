@@ -1,0 +1,17 @@
+/* ---- V403: the parts a panel is made of (docs/work-orders/v403/SPEC.md), drawn with tokens.css. New parts take these classes; joined early, so a panel's own
+   stylesheet can still say more. .u-btn a button, .u-ib an icon alone, .u-tool an icon over its name, .u-field, .u-tab, .u-row a line of a list, .u-head a panel's head ---- */
+small{font-size:var(--t-note)}
+.u-btn,.u-ib,.u-tool,.u-tab,.u-row{box-sizing:border-box;border:0;border-radius:var(--r-button);background:transparent;color:var(--n-ink);font:var(--w-name) var(--t-body)/1.2 var(--font);cursor:pointer}
+.u-btn{min-height:var(--h-control);padding:0 var(--s-4);border:1px solid var(--n-line);background:var(--n-2);white-space:nowrap}
+.u-ib{display:inline-grid;place-items:center;flex:0 0 auto;width:var(--h-control);height:var(--h-control);padding:0}
+.u-ib svg,.u-tool svg,.u-row svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.u-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);min-width:52px;height:var(--h-tool);padding:0 var(--s-3);font-size:var(--t-note);white-space:nowrap}
+.u-tab{min-height:var(--h-control);padding:0 var(--s-3);border-radius:0;color:var(--n-dim);border-bottom:2px solid transparent}
+.u-tab[aria-selected="true"]{color:var(--n-ink);font-weight:var(--w-head);border-bottom-color:var(--m-onink)}
+.u-row{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:28px;padding:0 var(--s-3);text-align:left}
+.u-head{display:flex;align-items:center;gap:var(--s-3);min-height:40px;padding:0 var(--s-3) 0 var(--s-4);color:var(--n-ink);font:var(--w-head) var(--t-body)/1.2 var(--font)}
+.u-field{box-sizing:border-box;height:var(--h-control);padding:0 var(--s-3);border:1px solid var(--n-line);border-radius:var(--r-field);background:var(--n-0);color:var(--n-ink);font:var(--w-body) var(--t-body)/1.2 var(--font)}
+:is(.u-btn,.u-ib,.u-tool,.u-tab,.u-row):hover{background:var(--n-3)}
+:is(.u-btn,.u-ib,.u-tool,.u-row):is(.on,[aria-pressed="true"]){background:var(--m-on);color:var(--n-white)}
+:is(.u-btn,.u-ib,.u-tool,.u-tab,.u-row,.u-field):focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
+@media (pointer:coarse){.u-btn,.u-tab,.u-row,.u-field{min-height:var(--h-touch)}.u-ib{width:var(--h-touch);height:var(--h-touch)}.u-field{font-size:var(--t-touch)}}
