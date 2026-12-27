@@ -120,7 +120,7 @@ Hetzner's prices (its page fills them in by script); what Liveblocks counts as a
 | L4 | Who may join a trial? | People the owner invites by name |
 | L5 | A limit each month | $5 to begin with, and a spending limit set before anyone is invited |
 
-Nothing is built until these are answered.
+**The owner, 2026-12-27:** "editing together can wait" (L1: later). The others stay open until then. Nothing is built.
 
 ## 12. References
 

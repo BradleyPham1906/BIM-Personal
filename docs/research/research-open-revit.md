@@ -2,6 +2,8 @@
 
 Rank 15 of `research-giraffe-snaptrude.md`. Read 2026-12-27. Levels: P read in its own source, S a dependable second source, U a pointer only.
 
+**Decided by the owner, 2026-12-27: "drop the library, stay with ifc".** `rvt` is not used, and nothing more is built for it. IFC from Revit is the way in (V400).
+
 ## 1. Abstract
 
 Can the app open the building in a Revit file without Revit, free, in the browser? The comparison note said that no free reader of the geometry was known to us. That is out of date: `rvt` (rvt-rs, Apache-2.0) reads projects saved in 2023 to 2025 in part,
@@ -72,8 +74,8 @@ How `rvt` does on real files from practice; the licences of its dependencies; it
 ## 11. The owner's decisions
 
 1. **May `rvt` 0.31.0 be built here, apart from the project, and tried?** The commands: unpack the crate and its WebAssembly part in a folder outside the repository, `cargo build` for `wasm32-unknown-unknown` with its locked dependencies from crates.io, then `wasm-bindgen`; no keys, nothing sent.
-   Two or three Revit files of the owner's, with an IFC export of each, would show how good it is. They would stay out of the repository, which is public. Open.
-2. If it does well: ship it as a preview, with a plain warning on every file, or wait for its 1.0? Open.
+   Two or three Revit files of the owner's, with an IFC export of each, would show how good it is. They would stay out of the repository, which is public. **Begun and dropped, 2026-12-27:** its build was started outside the project and stopped before it finished, on the owner's word. No Revit file was opened with it, so there is still no measurement of ours.
+2. If it does well: ship it as a preview, with a plain warning on every file, or wait for its 1.0? **Neither: the owner stays with IFC.**
 
 ## 12. References
 
