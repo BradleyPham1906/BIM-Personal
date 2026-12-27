@@ -11,17 +11,17 @@ const press = async (p, sel, t = 500) => { await p.locator(sel).click(); await w
 const at = async (p, x, y, z) => { const q = await ws(p, [x, y, z]); return q; };
 const click = async (p, x, y, z) => { const q = await at(p, x, y, z); await p.mouse.move(q[0] - 3, q[1] - 2); await p.mouse.move(q[0], q[1], { steps: 2 }); await p.mouse.click(q[0], q[1]); await w(150); };
 const line = async (p, y, P) => { await p.evaluate(() => window.__a3dCommandRun('cmd:PLINE')); await w(300); for (const q of P) await click(p, q[0], y, q[1]); await p.keyboard.press('Enter'); await w(300); await p.keyboard.press('Escape'); await w(200); };
-const parts = {
+const parts = {   /* V402: a US browser's storeys are 10 feet, 3.048 m */
   async mass() {
     const { page: p, errs, shot, close } = await open(); const [id] = await town(p, [[0, 0, 30, 16, 12.4]]); await sel(p, [id]); await w(400);
     let r = await rows(p); ok(r.length === 4 && /Level 3/.test(r[0].n) && /5,167/.test(r[0].a), 'a mass of four storeys, highest first, each with its area', r); await shot('mass');
     const b = await p.locator('#a3d-storeys').boundingBox(); ok(b && b.x < 330 && b.y < 260, 'the list is at the top of the left panel', b);
-    await press(p, '#a3d-storeys [data-st="more"]'); r = await rows(p); ok(r.length === 5 && Math.abs((await box(p, id))[1][1] - 15.5) < 0.01, 'plus: one storey more', r); await press(p, '#a3d-storeys [data-st="less"]'); ok((await rows(p)).length === 4, 'minus: one less');
+    await press(p, '#a3d-storeys [data-st="more"]'); r = await rows(p); ok(r.length === 5 && Math.abs((await box(p, id))[1][1] - 15.24) < 0.01, 'plus: one storey more', r); await press(p, '#a3d-storeys [data-st="less"]'); ok((await rows(p)).length === 4, 'minus: one less');
     await row(p, 'Level 1').locator('[data-st="go"]').click(); await w(900); let s = await S(p); r = await rows(p); ok(s.flat && s.levels.length === 4 && r[2].on, 'a storey pressed: its plan', { r, l: s.levels, f: s.flat }); await shot('plan');
     ok(r[3].eye === 'true' && r[1].eye === 'false', 'the eye of the storey below is open, the others are shut', r);
-    await line(p, 3.1, [[-15, -8], [0, -8], [0, 0], [-15, 0], [-15, -8]]); s = await S(p); const o = s.objs.filter((x) => x.t === 'sketch').pop(); ok(o && Math.abs(o.y - 3.1) < 0.01, 'what is drawn is on that storey', s.objs); await shot('drawn');
+    await line(p, 3.048, [[-15, -8], [0, -8], [0, 0], [-15, 0], [-15, -8]]); s = await S(p); const o = s.objs.filter((x) => x.t === 'sketch').pop(); ok(o && Math.abs(o.y - 3.048) < 0.01, 'what is drawn is on that storey', s.objs); await shot('drawn');
     if (o) {
-      await sel(p, [o.id]); await w(200); await p.keyboard.press('Control+ArrowUp'); await w(900); s = await S(p); r = await rows(p); const c = s.objs.filter((x) => x.t === 'sketch'); ok(c.length === 2 && Math.abs(c[1].y - 6.2) < 0.01 && c.every((x) => x.twin) && r[1].on, 'Ctrl+Up: a linked copy above, and its plan', { c, r }); await shot('copied');
+      await sel(p, [o.id]); await w(200); await p.keyboard.press('Control+ArrowUp'); await w(900); s = await S(p); r = await rows(p); const c = s.objs.filter((x) => x.t === 'sketch'); ok(c.length === 2 && Math.abs(c[1].y - 6.096) < 0.01 && c.every((x) => x.twin) && r[1].on, 'Ctrl+Up: a linked copy above, and its plan', { c, r }); await shot('copied');
       const q = await p.evaluate((i) => window.__a3dObjSnapshot(i).pts, o.id); await sel(p, [c[1].id]); await p.keyboard.press('ArrowRight'); await w(500); const d = await p.evaluate((i) => (window.__a3dObjSnapshot(i).pos || [0])[0], o.id); ok(Math.abs(d - 1) < 0.01, 'moved there, it moves below too', { d, q });
       await p.keyboard.press('Control+z'); await w(500); ok(Math.abs(await p.evaluate((i) => (window.__a3dObjSnapshot(i).pos || [0])[0], o.id)) < 0.01, 'one undo brings both back');
     }

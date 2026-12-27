@@ -4,7 +4,8 @@ import { bimSyncStatusLevel, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimEnsureBuildings } from './building-site-hierarchy.js';
 import { bimFileNotWork } from '../io/file-save.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimUnFeet, bimUnField } from '../properties/units-project.js';
+import { bimUnFeet, bimUnField, bimUnLenOr } from '../properties/units-project.js';
+import { bimUnStorey } from '../properties/units-amounts.js';
 import { bimRenderInto } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -44,7 +45,7 @@ import { A3D_HUB, hubEmit } from '../hub/hub.js';
     paint();
     bimFileNotWork();   /* __acad3dV172g: which level is current is kept, but it is not work on the model (D2) */
     saveSoon();
-    a3dToast('Active level: '+lvl.name+' (elevation '+lvl.elev+')');
+    a3dToast('Active level: '+lvl.name+' (elevation '+bimUnLenOr(lvl.elev,lvl.elev)+')');
   }
   function addLevel(){
     var top=0,i,inBldg=0;
@@ -54,13 +55,13 @@ import { A3D_HUB, hubEmit } from '../hub/hub.js';
       var t=A3D.levels[i].elev+A3D.levels[i].height;if(t>top)top=t;
     }
     pushUndo();
-    var lvl={id:'lvl-'+Date.now().toString(36)+'-'+(A3D.seq++),name:'Level '+inBldg,elev:top,height:3,buildingId:A3D.activeBuilding};
+    var lvl={id:'lvl-'+Date.now().toString(36)+'-'+(A3D.seq++),name:'Level '+inBldg,elev:top,height:bimUnStorey(),buildingId:A3D.activeBuilding};
     A3D.levels.push(lvl);
     A3D.activeLevel=lvl.id;
     bimSyncActiveGlobal();
     refreshLevels();
     saveSoon();
-    a3dToast(lvl.name+' added at elevation '+top);
+    a3dToast(lvl.name+' added at elevation '+bimUnLenOr(top,top));
   }
   /* V330: the levels panel, from bim/classification.js (plan-building-handover.md) */
   function refreshLevels(){

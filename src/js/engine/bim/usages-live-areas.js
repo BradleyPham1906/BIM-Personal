@@ -4,6 +4,8 @@ import { TYPES, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, objBBox } from '../drawing/plan-mode-sketch.js';
 import { bimEnsureTypes, bimMatRow, bimMergeRow } from './type-instance-params.js';
 import { bimPointInPoly, bimPolyArea } from './rooms.js';
+import { bimUnFeet } from '../properties/units-project.js';
+import { bimUnUses } from '../properties/units-amounts.js';
 import { bimBldLevels } from './bim-model.js';
 import { bimBldUseGroups } from './building-areas.js';
 import { bimChainEdgesToLoops } from '../views/section-tool.js';
@@ -29,7 +31,7 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
   var BIM_EXPR_FN={min:Math.min,max:Math.max,round:Math.round,floor:Math.floor,ceil:Math.ceil,abs:Math.abs,sqrt:Math.sqrt};
   function bimUsages(){
     bimEnsureTypes();
-    if(!Array.isArray(A3D.types.usage))A3D.types.usage=JSON.parse(JSON.stringify(BIM_USAGE_DEFAULTS));
+    if(!Array.isArray(A3D.types.usage))A3D.types.usage=bimUnUses(BIM_USAGE_DEFAULTS,bimUnFeet());   /* __acad3dV402 */
     return A3D.types.usage;
   }
   function bimUsageById(id){

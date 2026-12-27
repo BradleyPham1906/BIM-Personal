@@ -5,6 +5,7 @@ import { bimHistDoCommit, bimHistRestore, bimHistReveal } from '../history/branc
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimObjTypeLabel } from '../properties/palette.js';
+import { bimUnSched } from '../properties/units-amounts.js';
 import { BIM_XSET, bimXsetMake, bimXsetOff } from '../io/export-set.js';
 import { saveSoon } from '../core/objects-save.js';
 import { frData } from '../field/fr-panel.js';
@@ -93,7 +94,8 @@ function bimWfBinderData(project){
   for(k in SCHEDULE_DEFS)if(SCHEDULE_DEFS.hasOwnProperty(k)){
     var d=SCHEDULE_DEFS[k],rows=[];
     try{rows=d.build()||[];}catch(eS){console.warn('[BIM] Report binder: schedule '+k,eS);rows=[];}
-    sch.push({label:d.label,cols:d.cols.map(function(c){return c.label;}),rows:rows.map(function(r){return d.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});})});
+    var U=bimUnSched(d.cols,rows);   /* __acad3dV402 */
+    sch.push({label:d.label,cols:U.cols.map(function(c){return c.label;}),rows:U.rows.map(function(r){return U.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});})});
   }
   return {project:project,when:Date.now(),counts:counts,schedules:sch,points:bimWfrPoints(),w:A3D.workflow||bimWfNew(),field:A3D.freport?frBinder(frData()):null};
 }

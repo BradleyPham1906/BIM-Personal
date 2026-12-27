@@ -9,6 +9,7 @@ import { bimDimKind } from '../annotation/dimensions.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUnKnown, bimUnRead, bimUnText } from './units-text.js';
 import { bimUnField, bimUnFresh, bimUnKeyed, bimUnTell } from './units-project.js';
+import { bimUnStart } from './units-amounts.js';
 import { bimDgAn, bimIsDiag } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
@@ -67,7 +68,7 @@ import { saveSoon } from '../core/objects-save.js';
     if(own)bimUnTell(key);   /* __acad3dV374c: a project that has set its unit sets the sister apps' too */
   }
   if(A3D.units)bimApplyUnitState(A3D.units);
-  else if(!A3D_BOOT_IDB)bimApplyUnitState(bimUnFresh());   /* __acad3dV374c: a first visit is a new project */
+  else if(!A3D_BOOT_IDB){bimApplyUnitState(bimUnFresh());bimUnStart();}   /* __acad3dV374c: a first visit is a new project */
   function bimUnitDef(){return BIM_UNITS[A3D_UNITS.key]||BIM_UNITS.m;}
   function bimUnitLabel(){return bimUnitDef().label;}
   function bimUnitDp(){
@@ -111,7 +112,7 @@ import { saveSoon } from '../core/objects-save.js';
     return bimUnRead(s,A3D_UNITS.key);
   }
   function bimSetUnits(key,dp){
-    if(bimUnKnown(key)){A3D_UNITS.key=key;A3D_UNITS.own=true;bimUnTell(key);}
+    if(bimUnKnown(key)){A3D_UNITS.key=key;A3D_UNITS.own=true;bimUnTell(key);bimUnStart();}
     if(dp!==undefined&&dp!==null){
       dp=parseInt(dp,10);
       if(isFinite(dp))A3D_UNITS.dp=Math.max(0,Math.min(4,dp));

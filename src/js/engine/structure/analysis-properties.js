@@ -6,10 +6,14 @@ import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from '../io/project-file.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
+import { bimUnSched, bimUnShow, bimUnWord } from '../properties/units-amounts.js';
 import { bimUsageNum, bimUsageSwatch } from '../properties/usages.js';
 import { bimBuildAreaSchedule, bimUsageScheduleRows, bimUsageSummary } from '../bim/usages-live-areas.js';
 import { refreshBrowser } from '../sheets/presentation-panel.js';
 
+  function bimAnzThree(g){   /* __acad3dV402: in the project's unit */
+    return ['GBA','GFA','NSA'].map(function(k){return k+' '+bimDispNum(bimUnShow(g[k],'m\u00b2'),2);}).join(' \u00b7 ')+' '+bimUnWord('m\u00b2');
+  }
   /* __acad3dV166b: the project's areas by usage, in Areas by usage's row: each usage, then the total */
   function bimAnzAreasHtml(){
     var s=bimUsageSummary(null),h='';
@@ -19,12 +23,12 @@ import { refreshBrowser } from '../sheets/presentation-panel.js';
       for(k in g.values)if(g.values.hasOwnProperty(k))v.push(k+' '+bimUsageNum(g.values[k]));
       h+='<div class="a3d-anzarea" data-anzarea="'+bimEsc(g.usage)+'"><div class="a3d-anzareahd">'+bimUsageSwatch(g.color)+'<span class="a3d-anzareanm">'+bimEsc(g.name)+'</span>'+
         '<span class="a3d-anzarean">'+g.count+'</span></div>'+
-        '<div class="a3d-anzareav">GBA '+bimDispNum(g.GBA,2)+' \u00b7 GFA '+bimDispNum(g.GFA,2)+' \u00b7 NSA '+bimDispNum(g.NSA,2)+' m\u00b2</div>'+
+        '<div class="a3d-anzareav">'+bimAnzThree(g)+'</div>'+
         (v.length?'<div class="a3d-anzareav">'+bimEsc(v.join(', '))+'</div>':'')+
         (g.errors?'<div class="a3d-anzareav a3d-anzareaerr">'+g.errors+' formula error'+(g.errors===1?'':'s')+'</div>':'')+'</div>';
     });
     if(s.rows.length>1)h+='<div class="a3d-anzarea a3d-anzareatot"><div class="a3d-anzareahd"><span class="a3d-anzareanm">Total</span></div>'+
-      '<div class="a3d-anzareav">GBA '+bimDispNum(s.total.GBA,2)+' \u00b7 GFA '+bimDispNum(s.total.GFA,2)+' \u00b7 NSA '+bimDispNum(s.total.NSA,2)+' m\u00b2</div></div>';
+      '<div class="a3d-anzareav">'+bimAnzThree(s.total)+'</div></div>';
     return h;
   }
   /* __acad3dV335: the building's element schedules (rooms, doors, windows, walls, ceilings, columns, footings, beams) are
@@ -99,12 +103,12 @@ import { refreshBrowser } from '../sheets/presentation-panel.js';
     var rows=def.build();
     if(!rows.length){el.schedbody.innerHTML='<div class="a3d-propnote">No '+def.label.toLowerCase()+' in the model yet.</div>';return;}
     var h='<table class="a3d-schedtbl"><thead><tr>';
-    var i,j;
-    for(j=0;j<def.cols.length;j++)h+='<th>'+def.cols[j].label+'</th>';
+    var i,j,S=bimUnSched(def.cols,rows);   /* __acad3dV402: in the project's unit */
+    for(j=0;j<S.cols.length;j++)h+='<th>'+S.cols[j].label+'</th>';
     h+='</tr></thead><tbody>';
     for(i=0;i<rows.length;i++){
       h+='<tr>';
-      for(j=0;j<def.cols.length;j++)h+='<td>'+bimFmtScheduleValue(rows[i][def.cols[j].key],def.cols[j].fmt)+'</td>';
+      for(j=0;j<S.cols.length;j++)h+='<td>'+bimFmtScheduleValue(S.rows[i][S.cols[j].key],S.cols[j].fmt)+'</td>';
       h+='</tr>';
     }
     h+='</tbody></table><div class="a3d-propnote">'+rows.length+' '+def.label.toLowerCase()+'</div>';
@@ -116,7 +120,7 @@ import { refreshBrowser } from '../sheets/presentation-panel.js';
     if(!def)return;
     var rows=def.build();
     if(!rows.length){a3dToast('No '+def.label.toLowerCase()+' to export');return;}
-    var csv=bimScheduleToCSV(rows,def.cols);
+    var S=bimUnSched(def.cols,rows),csv=bimScheduleToCSV(S.rows,S.cols);
     bimTriggerDownload(csv,bimFileStem()+'-'+def.label.toLowerCase()+'_schedule.csv','text/csv');
     a3dToast('Exported '+bimFileStem()+'-'+def.label.toLowerCase()+'_schedule.csv ('+rows.length+' rows)');
   }

@@ -7,7 +7,7 @@ import { bimSdOut, bimSdSides } from './side-labels.js';
    A shape: {L:[{a,b,u,o,len}] its straight sides (u along it; o the way out, null for a line), P its points, mid its middle or null, way the
    direction of its longest side or null, round, arc, R its outlines at the base, y0, y1 its base and top, line true for what has no inside (a lot,
    a drawn line, a grid)}. */
-var BIM_LU={par:0.0088,px:8,own:10,map:5,weak:0.5,small:0.2,least:0.3,bars:4,over:0.2};
+var BIM_LU={par:0.0088,px:8,own:10,map:5,weak:0.5,small:0.2,least:0.3,bars:4,over:0.2,full:120,low:0.3};
 function bimLuDot(p,q){return p[0]*q[0]+p[1]*q[1];}
 function bimLuPar(u,w){return Math.abs(u[0]*w[1]-u[1]*w[0])<BIM_LU.par;}   /* within half a degree */
 function bimLuSpan(P,u){

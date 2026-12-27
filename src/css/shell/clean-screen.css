@@ -60,7 +60,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;b
 #a3d-ctools button:hover{background:var(--cs-hov)}
 #a3d-ctools button.on{background:var(--cs-on);color:#fff}
 #a3d-ctools .a3d-call{position:sticky;right:0;margin-left:4px;box-shadow:0 0 0 5px var(--cs-bg);border:1px solid var(--cs-line);background:var(--cs-bg);font-weight:600}
-body.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{left:calc((100% - var(--cs-props,0px))/2);max-width:calc(100% - var(--cs-props,0px) - 40px)}
+body.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{left:calc((100% - var(--cs-props,0px) - 48px)/2);max-width:calc(100% - var(--cs-props,0px) - 72px)}/* V402: clear of the zoom buttons */
 body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
 body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px)}
 /* V384: a message comes above the tools, not over the step's card */

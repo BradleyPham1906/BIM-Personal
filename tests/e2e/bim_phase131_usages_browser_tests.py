@@ -72,6 +72,7 @@ async def run():
         page.on('pageerror', lambda e: errs.append(str(e)))
         await within(page.goto('file://' + str(HTML)), 'goto')
         await page.wait_for_timeout(2300)
+        await page.evaluate("()=>window.__a3dSetUnits('m')")   # V402: its storeys and areas are metric
 
         async def safe(js, arg=None):
             try:

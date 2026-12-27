@@ -3,7 +3,8 @@ import { a3dToast } from '../core/app-util.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
-import { bimUnFresh, bimUnLenOr } from '../properties/units-project.js';
+import { bimUnFeet, bimUnLenOr } from '../properties/units-project.js';
+import { bimUnNewRec, bimUnStd, bimUnUses } from '../properties/units-amounts.js';
 import { bimZn, bimZnCalc, bimZnProperty } from '../site-analysis/zoning-envelope.js';
 import { BIM_TP, BIM_TP_KINDS, bimTpHeight, bimTpIndustrial, bimTpKind, bimTpUses } from './start-kinds.js';
 import { bimMnLand, bimMnList, bimMnNew, bimMnNewPlan, bimMnPut, bimMnWhy } from './mass-numbers-run.js';
@@ -62,6 +63,7 @@ function bimTpDraw(id){
   if(!bimTpKind(id))return null;
   if(!bimTpEmpty()){a3dToast('There is a design here already. Start a new option with an empty site, and use the template there');return null;}
   S=bimTpUses(id,bimUsages(),BIM_USAGE_DEFAULTS);
+  if(bimUnFeet())S.add.forEach(function(u){u.ftf=bimUnStd(u.ftf);});   /* __acad3dV402 */
   p=bimTpPlan(id,S.use);
   if(p.no){a3dToast(p.no);return null;}
   ids=bimMnPut(p.L,function(){
@@ -97,10 +99,10 @@ function bimTpProject(id){
   var k=bimTpKind(id),rec,S,doc;
   if(!k)return null;
   rec=JSON.parse(A3D_PROJECT_DEFAULTS);
-  rec.titleBlock.project=bimNextProjectName();rec.units=bimUnFresh();
+  rec.titleBlock.project=bimNextProjectName();bimUnNewRec(rec);
   rec.site=rec.site||{};rec.site.name=rec.site.name||'Site';rec.site.start=id;
   S=bimTpUses(id,BIM_USAGE_DEFAULTS,BIM_USAGE_DEFAULTS);
-  if(S.add.length){rec.types=rec.types||{};rec.types.usage=JSON.parse(JSON.stringify(BIM_USAGE_DEFAULTS.concat(S.add)));}
+  if(S.add.length){rec.types=rec.types||{};rec.types.usage=bimUnUses(BIM_USAGE_DEFAULTS.concat(S.add),/^ft/.test(rec.units.key));}
   doc=bimDocsAdd(rec,'create');
   if(!doc)return null;
   bimStwOpen();   /* __acad3dV387: its address, name and unit */

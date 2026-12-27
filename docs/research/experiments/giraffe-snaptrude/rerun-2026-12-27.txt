@@ -60,3 +60,7 @@ zoomed in 4 | buildings 7 | steps 84 | held away from the pointer 92 % | metres,
 == e03, December's build and today's in turn on one machine, run 2
 95 % of frames, ms: 1 building, drag 33 then 33, orbit 33 then 33; 100, drag 33 then 34, orbit 67 then 50; 500, drag 67 then 67, orbit 100 then 83
 With 100 and 500 today's drag met a nearer building in front, so it turned the view: those two drag figures are not of a drag.
+
+== e11-0 and e11-4 again, on V402's build
+zoomed in 0 | buildings 8 | steps 96 | held away from the pointer 22 % | metres, middle and 95 % 0.0 2.1 | pixels, middle and 95 % 0.0 2.3 | errors 0
+zoomed in 4 | buildings 7 | steps 84 | held away from the pointer 49 % | metres, middle and 95 % 0.0 1.5 | pixels, middle and 95 % 0.1 5.3 | errors 0

@@ -25,7 +25,7 @@ part('program', async (p, ok, shot) => {
   await S.end(ok);
 });
 part('building', async (p, ok, shot) => {
-  await p.evaluate(() => { window.__a3dSetUnits('ft'); window.__a3dWall([[0, 0], [10, 0], [10, 7], [0, 7]], 0.3, 3, 'center', true); }); await w(300);
+  await p.evaluate(() => { window.__a3dSetUnits('ft'); window.__a3dWall([[0, 0], [10, 0], [10, 7], [0, 7]], 0.3, 3.048, 'center', true); }); await w(300);   /* V402: a storey is 10 feet in a US browser */
   await p.evaluate(() => { window.__a3dDoorAt(window.__a3dState().objs.find((o) => o.bim && o.bim.type === 'wall').id, [5, 0]); window.__a3dCreateRoomAt([5, 3]); }); await w(400); await p.locator('#a3d-path [data-pa="building"]').click(); await w(500); const S = await assist(p), { A } = S, B = () => S.read('read_building'), one = async (words, ...u) => { A.say(u); A.say([text('Ok.')]); await S.say(words); await S.waits(); await w(300); return S.card.innerText(); }; let t = await S.log.innerText(), o = await B(); ok(/Copy the first floor/.test(t), 'in Building it offers its own things', t);
   ok(o.storeys.length === 1 && o.storeys[0].holds.walls === 1 && o.storeys[0].holds.doors === 1 && o.storeys[0].holds.rooms === 1 && o.storeys[0].room_area > 600, 'the building read', o); const f = o.storeys[0].name;
   /* two storeys, then the floor copied to them and to one more */
