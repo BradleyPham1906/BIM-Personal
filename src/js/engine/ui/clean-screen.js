@@ -167,7 +167,7 @@ function bimCsDraw(F){
     return '<button type="button" data-csm="'+t[1]+'"'+(t[2]?' data-csk="'+t[2]+'"':'')+(/^cs:(select|pan)$/.test(t[1])?' aria-pressed="false"':'')+'>'+bimEsc(t[0])+'</button>';}).join('')+
     '<button type="button" class="a3d-call" data-cs="all" aria-expanded="'+A3D_CS.all+'">All tools</button>');
   document.getElementById('a3d-ctools').setAttribute('aria-label','Tools: '+step);
-  C=bimPaChips(F.d,bimCsPhone()?3:6,function(){return 1;});
+  C=bimPaChips(F.d,bimCsPhone()?3:7,function(){return 1;});
   deal=F.deal?bimDcChip(F.deal):'';
   bimCsPut('a3d-cnums',(C.length?'<button type="button" class="a3d-cnum" data-pa="nums" aria-haspopup="dialog" aria-label="The design\'s numbers">'+C.map(function(c){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'><small>'+c.label+'</small><b>'+bimEsc(bimPbNum(c.k,c.v))+'</b></span>';}).join('')+'</button>':'')+

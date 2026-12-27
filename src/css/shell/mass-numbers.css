@@ -23,3 +23,8 @@ body.light-theme .a3d-mnno{color:#5a6067}
 .a3d-tp small{display:block;margin-top:8px;color:#9aa0a6;max-width:280px}
 body.light-theme .a3d-tp{border-color:#d5d9de}
 body.light-theme .a3d-tp small{color:#5a6067}
+
+/* ---- V396: parking in the Mass card (js/engine/site-tools/parking-lot-run.js) ---- */
+.a3d-pkc{margin-top:12px;padding-top:10px;border-top:1px solid #3a4048}
+.a3d-pkc select{flex-basis:120px}
+body.light-theme .a3d-pkc{border-color:#d5d9de}

@@ -18068,3 +18068,12 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `api.weather.gov/points` redirects a place with more than four decimals or a last zero, so it gets three decimals and a plain number. It says Phoenix time for the Navajo Nation, so it is asked last.
 - The address search keeps to one a second (`A3D_MAP.lastFind`): a check that searches twice must wait, or the second does nothing but say so.
 - `window.__a3dZone()` gives the hours, the zone's name and whether the app found them.
+
+## Phase 396 (V396) - Parking laid out from the steps (2026-12-27)
+
+- `docs/work-orders/v396/`. New: `site-tools/parking-lot.js` (pure) and `site-tools/parking-lot-run.js` (bimPk). The rows are CivilCraft's `parking.js`, imported when first asked for, never joined into the app.
+- The engine says nothing about reach: `bimPkTry` finds which aisles open on the street or on a drive, and `settle` in `bimPkFinish` lays out again without the rest, or the accessible spaces land in rows that are then dropped.
+- `o.parking` marks the four parts, `o.park` the paving that keeps the record. `o.park.sig` is what it was worked out from; `bimPkFollow`, on the path's half-second look, compares.
+- Parts of the app that go through every solid must leave `o.parking` alone or treat it as paint: the sun studies' stamp, the solids studied, the locked layer's fade.
+- The painter (prints and pictures) sorts by depth, which breaks thin flat pieces: parking is painted whole, first, in its own order (`bimPkOrder`), except where there is a terrain.
+- `window.__a3dPark` has `lay`, `out`, `set`, `rec`, `busy`, `stamp`.

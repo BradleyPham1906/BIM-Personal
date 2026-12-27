@@ -159,7 +159,7 @@ Ours: **yes**, **part** or **no**. "Not found" means not in the pages read, whic
 | 10 | Set height by storeys on the drawing | part: in the card and Properties | yes, handles [G6b] | part: by story [S4] |
 | 11 | Floors and use shown on the mass at once | part: colour by use is a choice; no floor lines | yes [G9, pictures] | yes [picture] |
 | 12 | Ready-made templates | part: saved by you, none ready (`assets/templates.js:21`) | yes: three kinds [G16] | part: templates you make [S12] |
-| 13 | Parking laid out | yes, in the Civil mode (`hub/craft-tools.js:71`); the step path only counts it | yes [G17] | yes, by an app and its agent [S22, S23] |
+| 13 | Parking laid out | yes, in the Civil mode (`hub/craft-tools.js:71`); the step path only counts it. **Built: V396** | yes [G17] | yes, by an app and its agent [S22, S23] |
 | 14 | Cut land into lots | no automatic split; lots can be drawn one by one (`site/property.js:225`) | yes [G6] | not found |
 | 15 | Room list with target areas | yes (`bim/program-io.js`) | part: usages and a spreadsheet [G18] | yes [S10] |
 | 16 | What must be near what | yes (`bim/interiors-model.js:164`; scoring under way, v354) | not found | yes, paid [S13] |
@@ -315,7 +315,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 8 | Lots in more places, or draw a lot by clicking on the map | high | medium | 4.4: Austin. **Built: V386** |
 | 9 | Storeys changed on the building, by handle or key | medium | small | 4.8. **Built: V388** |
 | 10 | A time zone that does not depend on one busy service | medium | small | e01. **Built: V395** |
-| 11 | The Civil mode's parking layout reached from the step path | medium | medium | line 13 |
+| 11 | The Civil mode's parking layout reached from the step path | medium | medium | line 13. **Built: V396** |
 | 12 | A link others can open to look | high for a team | large, needs a server | line 30 |
 | 13 | People editing together | high for a team | large; a server, or the office-network way the desktop Studio describes | line 29 |
 | 14 | An assistant for the brief and the zoning | high | large, a cost per use; MCP by the Studio is another way | lines 3, 31 |
@@ -390,7 +390,7 @@ All read 2026-12-25. Giraffe help pages are at `https://help.giraffe.build/en/ar
 | G14 | 18410248-terrain-overview | opening | P |
 | G15 | 17219557-extruding-push-pull | handles | P |
 | G16 | 17107455-residential-template | first half | P |
-| G17 | 12314095-calculating-parking | first half | P |
+| G17 | 12314095-calculating-parking | whole (2026-12-27) | P |
 | G18 | 18939802-spreadsheet-overview | opening | P |
 | G19 | 18939622-manage-design-options-with-scenarios | first half | P |
 | G20 | 18939340-troubleshoot-projects | editing together; not saved | P |

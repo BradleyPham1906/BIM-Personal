@@ -32,7 +32,7 @@ import {
 } from '../bim/program-lab-panel.js';
 import { A3D_PLY, bimLyDraw, bimLyPlace, bimLySetKey } from '../bim/program-layout-panel.js';
 import { bimApplyUnitState, bimUnitState } from '../properties/palette.js';
-import { A3D_SIM } from '../analysis/simulation.js';
+import { A3D_SIM, bimSimStamp } from '../analysis/simulation.js';
 import { bimResLayers } from '../analysis/results-layers.js';
 import { bimGcSum } from '../analysis/gpu-compute-ref.js';
 import {
@@ -49,6 +49,7 @@ import { A3D_CLB, bimClbEl, bimClbOpen } from '../site-analysis/climate-board.js
 import { bimZnCalc, bimZnSaHtml } from '../site-analysis/zoning-envelope.js';
 import { bimSaAct, refreshProps } from '../site-analysis/panel.js';
 import { bimMassGenerate } from '../site-tools/massing.js';
+import { A3D_PK, bimPkLay, bimPkOut, bimPkPutSet, bimPkRec } from '../site-tools/parking-lot-run.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimMeshBox } from '../render/gpu-batches.js';
 import { bimRvPlan } from '../render/rendered-scene.js';
@@ -269,6 +270,8 @@ import {
     src:function(id){var o=objById(id);return o&&o.bim&&o.bim.src?o.bim.src.from:null;},
     close:function(){bimFopClose();return true;}
   };
+  /* __acad3dV396: parking laid out from the steps, for the suites */
+  window.__a3dPark={lay:function(){return bimPkLay();},out:function(){return bimPkOut();},set:function(k,v){return bimPkPutSet(k,v);},rec:function(){var r=bimPkRec();return r?r.park:null;},busy:function(){return A3D_PK.busy;},stamp:function(){return bimSimStamp();}};
   /* __acad3dV213: massing, for the suites */
   window.__a3dMass={
     gen:function(){return bimMassGenerate();},
