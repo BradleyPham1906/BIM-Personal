@@ -13,6 +13,22 @@ sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen d
 
 No open Cline tasks in this queue.
 
+## Waiting for the owner's decisions: the order of the interface, V402 to V409 (2026-12-27)
+
+Not for Cline yet. Research: `docs/research/research-interface-order.md`, decisions D1 to D7 in its part 11. V402 needs none of them, only the owner's word to start.
+When a phase is decided, Claude does its C-00 and its row moves to *Ready for Cline*.
+
+| Phase | What | Cline | Claude | Needs |
+|---|---|---|---|---|
+| v402 | Seven faults on the screen: covered and cut tools, Ctrl+A, the card over the numbers, m³ in a feet project | WO-01 to WO-04 | C-00, C-05 to C-08 | the word to start |
+| v403 | One look: sizes, colours and layers under names, and a check that keeps them | none | C-01 to C-06 | D6 |
+| v404 | One place for each thing: six zones, the Menu from 47 entries to 15, nothing removed | WO-01 to WO-03 | C-00, C-04 to C-08 | D4 |
+| v405 | The toolbar: an icon, a name, groups, variants | WO-01 to WO-03 | C-00, C-04 to C-06 | D1 |
+| v406 | The left panel: names on the rail, one project list | WO-01, WO-02 | C-00, C-03 to C-05 | D3 |
+| v407 | The right side: one fixed panel, four tabs | WO-01 to WO-03 | C-00, C-04 to C-06 | D2 |
+| v408 | All tools: seven tabs in place of sixteen | WO-01, WO-02 | C-00, C-03, C-04 | D5 |
+| v409 | The proof: measured again, five first-click tasks | none | C-01 to C-04 | after the rest |
+
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 
 The first nine task lists contain 53 implementation orders plus 19 integration and record tasks. V230 and V232 add 20 implementation orders and four integration and record tasks.
