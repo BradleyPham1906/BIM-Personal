@@ -1,0 +1,21 @@
+46 files; 138 !important
+font-size 24 values; [('var(--t-note)', 164), ('var(--t-small)', 133), ('var(--t-body)', 78), ('var(--t-touch)', 30), ('var(--t-head)', 27), ('12px', 21), ('11.5px', 16), ('11px', 16), ('12.5px', 10), ('var(--t-title)', 4), ('13px', 4), ('0', 3), ('21px', 2), ('16px', 2)]
+border-radius 25 values; [('var(--r-field)', 151), ('var(--r-button)', 146), ('var(--r-panel)', 29), ('50%', 27), ('0', 8), ('7px', 5), ('6px', 4), ('3px', 4), ('var(--r-panel) var(--r-panel) 0 0', 3), ('0 var(--r-field) var(--r-field) 0', 3), ('12px', 3), ('2px', 3), ('8px', 3), ('var(--r-field) var(--r-field) 0 0', 2)]
+z-index 23 values; [('2', 9), ('1', 7), ('3', 4), ('30', 4), ('6', 3), ('25', 3), ('5', 2), ('26', 2), ('20', 2), ('9', 1), ('10', 1), ('11', 1), ('27', 1), ('150', 1)]
+gap 34 values; [('6px', 81), ('8px', 77), ('4px', 43), ('2px', 36), ('3px', 18), ('5px', 16), ('10px', 15), ('12px', 14), ('7px', 9), ('14px', 8), ('0', 7), ('1px', 5), ('var(--s-2)', 4), ('6px 8px', 4)]
+box-shadow 32 values; [('var(--e-menu)', 44), ('var(--e-window)', 10), ('none', 5), ('inset 0 0 0 1px rgba(128,128,128,.45)', 2), ('0 2px 14px rgba(0,0,0,.35)', 2), ('inset 0 2px 0 var(--m-onink)', 2), ('0 2px 8px rgba(0,0,0,.35)', 2), ('inset 3px 0 0 var(--m-onink)', 2), ('0 0 0 6px var(--n-1)', 2), ('0 0 0 1px rgba(255,255,255,.1)', 1), ('inset 3px 0 0 #e0603a', 1), ('0 -3px 0 var(--m-onink)', 1), ('0 3px 0 var(--m-onink)', 1), ('0 1px 4px rgba(0,0,0,.45)', 1)]
+font-weight 9 values; [('var(--w-head)', 129), ('600', 19), ('var(--w-body)', 15), ('var(--w-name)', 11), ('650', 11), ('700', 4), ('400', 4), ('620', 3), ('500', 2)]
+colours written out 122 hex in 278 places; 120 rgb in 262 places; colours by name 119 names in 3428 places
+most written-out colours by file:
+  60 written, 427 by name src/css/workspace/components.css
+  38 written, 402 by name src/css/workspace/engine-chrome.css
+  29 written, 19 by name src/css/site-analysis/boards-design.css
+  24 written, 188 by name src/css/site-analysis/workspace.css
+  24 written, 78 by name src/css/site-analysis/boards.css
+  13 written, 238 by name src/css/shell/top-bar-start.css
+  12 written, 94 by name src/css/sheets/layouts-pages-present.css
+  11 written, 23 by name src/css/sheets/layout-draw.css
+  8 written, 26 by name src/css/workspace/design.css
+  7 written, 281 by name src/css/panels/properties-analyze.css
+  7 written, 181 by name src/css/panels/layers-presentation.css
+  6 written, 86 by name src/css/shell/left-shell.css

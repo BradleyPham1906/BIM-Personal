@@ -1,0 +1,27 @@
+BEFORE V402 (f4069259)
+an icon and its name: {"#a3d-ctools":"0 of 10","#a3d-rail":"0 of 12"}
+right side shut, 1920 px: none
+right side shut, 1440 px: none
+right side shut, 1280 px: analyze Options, Every analysis
+right side shut, 1100 px: site Measure; mass Measure; building Measure; analyze Wind, Traffic, Rain, Options, Every analysis; present Export, Print
+right side shut, 1024 px: site Civil, Measure; mass 3D model, Measure; building Open in BIM, Measure; analyze Rain, Options, Every analysis; present Quantities, Export, Print
+right side open, 1920 px: none
+right side open, 1440 px: none
+right side open, 1280 px: site Measure; building Measure; analyze Options, Every analysis
+right side open, 1100 px: site Around it, Survey, Civil, Measure; mass Copy, Costs, 3D model, Measure; building Measure; analyze Wind, Traffic, Rain, Options, Every analysis; present Section, 2D drawing, Quantities, Export, Print
+right side open, 1024 px: site Civil, Measure; mass 3D model, Measure; building Open in BIM, Measure; analyze Rain, Options, Every analysis; present Quantities, Export, Print
+covered or cut in all: 59; errors []
+
+AFTER V408
+an icon and its name: {"#a3d-ctools":"7 of 7","#a3d-rail":"6 of 6"}
+right side shut, 1920 px: none
+right side shut, 1440 px: none
+right side shut, 1280 px: none
+right side shut, 1100 px: none
+right side shut, 1024 px: none
+right side open, 1920 px: none
+right side open, 1440 px: none
+right side open, 1280 px: none
+right side open, 1100 px: none
+right side open, 1024 px: none
+covered or cut in all: 0; errors []

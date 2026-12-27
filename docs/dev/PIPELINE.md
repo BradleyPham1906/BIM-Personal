@@ -182,6 +182,8 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-27: V405 complete, the toolbar (`docs/work-orders/v405/`): an icon over a name, four groups a step (`ui/tool-groups.js`), the other ways of a tool behind its arrow with the one used last on top, one Tab stop and the arrow keys (`ui/tool-bar.js`), and the icons the ribbon had none for (`ui/tool-icons.js`). Enter and Space now press the button that has the keyboard's focus.
 
+2026-12-27: V409, the proof (`docs/work-orders/v409/SPEC.md` part 7): V402 to V408 measured with the scripts that measured the screen before them. Every target met but one, four names that stand for two things each. The first-press sheet is ready for five people (`docs/research/experiments/v409-first-click/`); C-03 waits for them. The guide's first page has a picture of the six places, taken by `tools/guide_picture.mjs`; `build_docs.py` puts a `.webp` of `docs/src/img/` inside the page.
+
 2026-12-27: V408 complete, All tools on the clean screen (`docs/work-orders/v408/`): seven tabs, Build, Draw, Modify, Annotate, Site, View and Project, made from `A3DR_TABS` by the map in `ui/all-tools.js`; the open sister app's tab last. A tool that is not built yet is not drawn, and Find says so (`bimCmdSoon()`). The full screen keeps its sixteen tabs and its workspaces.
 
 2026-12-27: V407 complete, the right side of the clean screen (`docs/work-orders/v407/`): one panel beside the drawing, with Properties, Areas, Results and the Assistant as its tabs (`ui/right-tabs.js`, `ui/right-tabs-run.js`, `css/shell/right-panel.css`), a sister app's own Properties in the same tab. Its width is `--right-w`; `bimRpStill()` keeps what is drawn where it is on the screen. The full screen keeps its dock.

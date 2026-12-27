@@ -12,6 +12,7 @@ Writes docs/*.html from:
 
 No dependencies beyond Python's standard library, so the Pages workflow can run it as it is. With
 --check it writes nothing and exits 1 when docs/ is not what it would write."""
+import base64
 import html, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -58,6 +59,12 @@ def md(text):
     while i < len(lines):
         ln = lines[i]
         if not ln.strip():
+            i += 1
+            continue
+        pic = re.match(r'^!\[([^\]]+)\]\(([\w-]+\.webp)\)$', ln)   # V409: a picture of docs/src/img/, inside the page, which stays one file
+        if pic:
+            data = base64.b64encode((SRC / 'img' / pic.group(2)).read_bytes()).decode('ascii')
+            out.append('<img class="shot" alt="%s" src="data:image/webp;base64,%s">' % (html.escape(pic.group(1)), data))
             i += 1
             continue
         if ln.startswith('```'):
@@ -139,6 +146,7 @@ pre{background:var(--code);padding:12px;border-radius:8px;overflow:auto}pre code
 table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:14px;display:block;overflow-x:auto}
 th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}th{background:var(--side)}
 ul,ol{padding-left:22px}li{margin:3px 0}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin:12px 0}
 .toc{font-size:13px;color:var(--mut);margin:-4px 0 18px}.toc a{margin-right:12px}
 .cmd{border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:10px 0}
 .cmd h3{margin:0 0 4px;font-size:16px}.cmd .al{color:var(--mut);font-size:13px}.cmd .wh{color:var(--mut);font-size:13px}

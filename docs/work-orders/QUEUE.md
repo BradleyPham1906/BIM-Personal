@@ -15,8 +15,7 @@ No open Cline tasks in this queue. The owner, 2026-12-27: "no more cline u work 
 
 ## Decided, in order: the order of the interface, V402 to V409 (2026-12-27)
 
-Research: `docs/research/research-interface-order.md`; the owner answered D1 to D7 as recommended, 2026-12-27. V402 is complete. Claude builds the rest, each phase
-merged when its check passes.
+Research: `docs/research/research-interface-order.md`; the owner answered D1 to D7 as recommended, 2026-12-27. V402 to V408 are complete.
 
 | Phase | What | Functions with tests | The rest | After |
 |---|---|---|---|---|
@@ -27,7 +26,7 @@ merged when its check passes.
 | v406 | The left panel: names on the rail, one project list | none | complete | |
 | v407 | The right side: one fixed panel, four tabs | none | complete | |
 | v408 | All tools: seven tabs in place of sixteen | none | complete | |
-| v409 | The proof: measured again, five first-click tasks | none | C-01 to C-04 | after the rest |
+| v409 | The proof: measured again, five first-click tasks | none | C-03, once five people have tried it (`../research/experiments/v409-first-click/`) | the owner's test |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 
