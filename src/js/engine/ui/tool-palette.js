@@ -23,6 +23,7 @@ import {
   bimShellOverlay, setA3D_SHELL_OBS
 } from '../assets/library-drag.js';
 import { saveSoon } from '../core/objects-save.js';
+import { bimLlOn } from './left-list-run.js';
 import { bimWirePresPanel } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from './discipline-tabs.js';
 import { bimCsClean, bimCsLeft, bimCsRun, bimCsView } from './clean-screen.js';
@@ -210,7 +211,8 @@ import { bimRunAct } from './dock-tooltips.js';
      or moved from the keyboard as the W3C's window splitter is (role separator, its value, the arrow
      keys, Home and End, Enter to shut the panel). A computer's, and a tablet's on its side: a phone's
      and an upright tablet's drawer keeps its width, as Properties' sheet and drawer do. */
-  var BIM_LEFT_KEY='acad3dLeftPanel',BIM_LEFT_MIN=242,BIM_LEFT_MAX=560,BIM_LEFT_KEEP=320,BIM_LEFT_RAIL=54;
+  var BIM_LEFT_KEY='acad3dLeftPanel',BIM_LEFT_MIN=242,BIM_LEFT_MAX=560,BIM_LEFT_KEEP=320;
+  function bimLeftRail(){return bimLlOn()?64:54;}   /* __acad3dV406: with names under its icons; --rail-w in css/shell/left-list.css */
   function bimLeftPrefs(){try{var v=JSON.parse(localStorage.getItem(BIM_LEFT_KEY)||'null');return v&&typeof v==='object'?v:{};}catch(eL){return {};}}
   function bimLeftSave(p){try{localStorage.setItem(BIM_LEFT_KEY,JSON.stringify(p));}catch(eW){}}
   /* the widest it may be now: the drawing keeps BIM_LEFT_KEEP px beside Properties, where Properties
@@ -218,7 +220,7 @@ import { bimRunAct } from './dock-tooltips.js';
   function bimLeftMax(){
     var rp=document.getElementById('a3d-right'),rw=0,cs;
     if(rp&&!document.body.classList.contains('a3d-revitdock')){cs=getComputedStyle(rp);if(cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed')rw=rp.getBoundingClientRect().width;}   /* __acad3dV322: docked, it is in this panel */
-    return Math.max(BIM_LEFT_MIN,Math.min(BIM_LEFT_MAX,Math.floor((window.innerWidth||0)-BIM_LEFT_RAIL-rw-BIM_LEFT_KEEP)));
+    return Math.max(BIM_LEFT_MIN,Math.min(BIM_LEFT_MAX,Math.floor((window.innerWidth||0)-bimLeftRail()-rw-BIM_LEFT_KEEP)));
   }
   /* the width the panel gets: the one kept, within what the screen allows now; the one kept stays */
   function bimLeftW(){var p=bimLeftPrefs();return typeof p.w==='number'&&isFinite(p.w)?Math.max(BIM_LEFT_MIN,Math.min(bimLeftMax(),Math.round(p.w))):BIM_LEFT_MIN;}
@@ -260,7 +262,7 @@ import { bimRunAct } from './dock-tooltips.js';
       var w=Math.round(Math.max(BIM_LEFT_MIN,Math.min(bimLeftMax(),dr.w+ev.clientX-dr.x)));
       if(w===dr.now)return;
       dr.now=w;
-      root.style.setProperty('--a3d-lp-w',w+'px');root.style.setProperty('--a3d-left-w',(BIM_LEFT_RAIL+w)+'px');
+      root.style.setProperty('--a3d-lp-w',w+'px');root.style.setProperty('--a3d-left-w',(bimLeftRail()+w)+'px');
     });
     function end(ev,keep){
       if(!dr||ev.pointerId!==dr.id)return;
@@ -288,8 +290,8 @@ import { bimRunAct } from './dock-tooltips.js';
       var sh=document.getElementById('a3d-shell'),w=bimLeftW(),g=document.getElementById('a3d-lgrip');
       document.documentElement.style.setProperty('--a3d-lp-w',w+'px');   /* __acad3dV166b */
       document.documentElement.style.setProperty('--a3d-left-w',
-        bimCsLeft()||(A3D_SHELL_TIER==='phone'?'0px':A3D_SHELL_TIER==='overlay'?'54px':   /* __acad3dV149: a drawer leaves the drawing where it is */
-        (sh&&sh.classList.contains('collapsed'))?'54px':(BIM_LEFT_RAIL+w)+'px'));   /* __acad3dV377: the clean screen draws to the edge */
+        bimCsLeft()||(A3D_SHELL_TIER==='phone'?'0px':A3D_SHELL_TIER==='overlay'?bimLeftRail()+'px':   /* __acad3dV149: a drawer leaves the drawing where it is */
+        (sh&&sh.classList.contains('collapsed'))?bimLeftRail()+'px':(bimLeftRail()+w)+'px'));   /* __acad3dV377: the clean screen draws to the edge */
       if(g){g.setAttribute('aria-valuenow',String(w));g.setAttribute('aria-valuemin',String(BIM_LEFT_MIN));g.setAttribute('aria-valuemax',String(bimLeftMax()));}
       var b=document.querySelector('#a3d-leftpanel [data-lpwidth]'),nx=bimLeftNext();
       if(b){b.setAttribute('aria-label','Panel width '+w+' px: '+(nx>w?'widen to '+nx:'back to '+nx));b.title=b.getAttribute('aria-label');}
@@ -510,7 +512,7 @@ import { bimRunAct } from './dock-tooltips.js';
     bimFrameBounds(bb);
   }
 export {
-  BIM_LEFT_KEEP, BIM_LEFT_MIN, BIM_LEFT_RAIL, bimBuildShell, bimLeftPrefs, bimLeftSetWidth, bimLeftState,
+  BIM_LEFT_KEEP, BIM_LEFT_MIN, bimBuildShell, bimLeftPrefs, bimLeftRail, bimLeftSetWidth, bimLeftState,
   bimShellDockW, bimShellMore, bimShellSetTab, bimTPalAct, bimTPalActive, bimTPalDrop, bimTPalFold, bimTPalIc,
   bimTPalPlace, bimTPalPrefs, bimTPalSync, bimTPalTool, bimWatchShell, fitScene
 };

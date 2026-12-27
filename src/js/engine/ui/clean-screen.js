@@ -19,6 +19,7 @@ import { A3D_SHELL_TIER, bimShellDrawer, bimShellOverlay } from '../assets/libra
 import { bimShellDockW, bimShellSetTab, bimTPalAct, bimTPalPlace } from './tool-palette.js';
 import { bimRtIsOpen, bimRtOpen, bimRtWhole } from '../bim/room-table-run.js';
 import { A3D_AR, bimArOpen, bimArTab } from '../bim/area-panel-run.js';
+import { bimLlMode } from './left-list-run.js';
 import { bimLtMenuOpen } from '../sheets/layout-tabs.js';
 import { drag } from '../sheets/presentation-panel.js';
 import { bimRibRender, bimRibWorkspace } from './ribbon.js';
@@ -356,7 +357,7 @@ function bimCsApply(){
   if(!clean){b.classList.remove('a3d-cs-props');P.inset=0;}
   if(sh&&!bimShellOverlay()&&!P.app)sh.classList.toggle('collapsed',clean&&!st.panel);
   if(box)bimCsSeat(box);
-  bimDockApply();bimRightApply();bimShellDockW();bimRibRender();bimTPalPlace();
+  bimDockApply();bimRightApply();bimShellDockW();bimRibRender();bimTPalPlace();bimLlMode();
   bimPbDraw();
   try{window.dispatchEvent(new Event('resize'));}catch(e){}
   return true;

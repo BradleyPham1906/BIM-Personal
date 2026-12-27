@@ -89,7 +89,7 @@ It never replaces a design: to try another, make a new option with an empty site
 
 ### The storeys list
 
-At the top of the left panel, highest first, with each storey's floor area and height. With several buildings or masses, choose one there or in the drawing.
+At the top of **Project** in the left panel, highest first, with each storey's floor area and its height to the inch (hold the pointer over it for the whole figure). With several buildings or masses, choose one there or in the drawing.
 
 - **Press a storey** to open its plan with that storey alone. A mass shows as its outline, to draw rooms in. **Only this storey** shows or hides the rest;
   **Back to 3D** goes back.

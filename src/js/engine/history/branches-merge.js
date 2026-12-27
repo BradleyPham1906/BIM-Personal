@@ -13,7 +13,7 @@ import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimShellOverlay } from '../assets/library-drag.js';
-import { BIM_LEFT_KEEP, BIM_LEFT_MIN, BIM_LEFT_RAIL, bimShellDockW } from '../ui/tool-palette.js';
+import { BIM_LEFT_KEEP, BIM_LEFT_MIN, bimLeftRail, bimShellDockW } from '../ui/tool-palette.js';
 import { saveSoon } from '../core/objects-save.js';
 import { bimWallLength } from '../views/schedules.js';
 import { bimUsageSummary } from '../bim/usages-live-areas.js';
@@ -412,7 +412,7 @@ import { size } from '../ui/canvas-size.js';
   /* the widest Properties may be now: the drawing keeps BIM_LEFT_KEEP px beside the left panel at its
      narrowest, since the left panel gives way to Properties (V166b) but never below BIM_LEFT_MIN */
   function bimRightMax(){
-    return Math.max(BIM_RIGHT_MIN,Math.min(BIM_RIGHT_MAX,Math.floor((window.innerWidth||0)-BIM_LEFT_RAIL-BIM_LEFT_MIN-BIM_LEFT_KEEP)));
+    return Math.max(BIM_RIGHT_MIN,Math.min(BIM_RIGHT_MAX,Math.floor((window.innerWidth||0)-bimLeftRail()-BIM_LEFT_MIN-BIM_LEFT_KEEP)));
   }
   /* the width on screen, and the next step up within what the screen allows; from the widest, back to
      the narrowest -- V166b's rule for the left panel */

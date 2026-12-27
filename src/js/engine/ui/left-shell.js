@@ -74,6 +74,11 @@
        before being claimed. They went unseen until now because no suite had ever had a saved
        view AND a sheet in existence at the moment the audit ran. */
     {sel:'.a3d-bdel',why:'deletes a saved view or a sheet from the Project Browser'},
+    {sel:'#a3d-cset',why:'Settings, at the foot of the rail'},
+    {sel:'[data-a3dbgrp]',why:'a head of the Project list: opens and shuts it'},   /* __acad3dV406 */
+    {sel:'[data-lladd]',why:'the Add of a head of the Project list, or its first view'},
+    {sel:'.a3d-ll-go',why:'a row of the Project list: opens the view, sheet or schedule, or places the family'},
+    {sel:'[data-st]',why:'a storey: its plan, its menu, one more, one less'},
     {sel:'.a3d-row',why:'selects an object'},
     {sel:'.a3d-brow',why:'Project Browser row'},
     {sel:'.a3d-bgrp',why:'Project Browser group header'},

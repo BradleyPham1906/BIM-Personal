@@ -3,12 +3,14 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { bimObjOffset, pushUndo, setUndoSuspend, undoSuspend } from '../drawing/plan-mode-sketch.js';
 import { bimSyncActiveGlobal, refreshLevels } from './levels-walls-floors.js';
 import { bimObjectsOnLevel, bimShiftLevelContents, removeLevel } from './level-datum.js';
-import { setActiveBuilding } from './building-site-hierarchy.js';
+import { addBuilding, setActiveBuilding } from './building-site-hierarchy.js';
 import { bimIsLocked } from './import-compliance.js';
 import { bimFileAsk } from '../io/file-save.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimDispNum } from '../properties/palette.js';
-import { bimUnAreaOr, bimUnField, bimUnGet, bimUnLenOr, bimUnNice } from '../properties/units-project.js';
+import { bimDispLen, bimDispNum } from '../properties/palette.js';
+import {
+  bimUnAreaOr, bimUnFeet, bimUnField, bimUnGet, bimUnLenOr, bimUnNice
+} from '../properties/units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimMnList, bimMnOf, bimMnSet } from '../site-tools/mass-numbers-run.js';
 import { bimBldLevels } from './bim-model.js';
@@ -23,6 +25,8 @@ import { bimLevelAreas, bimLevelById } from '../views/schedules.js';
 import { bimActivateView, bimObjectLevelId } from '../views/saved-views.js';
 import { BIM_ST, bimStAt, bimStFaint, bimStMore, bimStMoves, bimStNext, bimStOf } from './storeys.js';
 import { A3D_SP, bimSpLevel, bimSpOpen } from './storey-plan.js';
+import { bimBrowserToggle } from '../ui/project-browser.js';
+import { bimLlHead, bimLlOn, bimLlOpen, bimLlQ } from '../ui/left-list-run.js';
 import { bimLvGroup } from '../sheets/live-text.js';
 import { bimDvHeld } from '../sheets/design-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
@@ -68,22 +72,29 @@ function bimStRows(w){
   return out.sort(function(a,b){return b.elev-a.elev;});
 }
 function bimStAreaText(a){return a>0?bimUnAreaOr(a,bimLvGroup(bimDispNum(a,0))+' m\u00b2'):'';}
+/* __acad3dV406: to the inch in the list; the whole figure is the field's own, and its title */
+function bimStInch(m){return bimUnFeet()?bimDispLen(Math.round(m/0.0254)*0.0254):bimDispNum(m,2)+' m';}
+function bimStField(ll,attrs,m){var h=bimUnField(attrs,m);return ll&&bimUnFeet()?h.replace(/ value="[^"]*">$/,' value="'+bimEsc(bimStInch(m))+'">'):h;}
 function bimStHtml(){
-  var L=bimStWhich(),w=bimStNow(L),R=bimStRows(w),P=bimSpOpen(),F=P?bimStFaint(A3D.levels,P.id,A3D_SP.eyes):{},T=A3D_ST,h,mass=w&&w.kind==='mass',fix=w&&w.kind==='made';
-  h='<div class="a3d-palhd a3d-st-hd"><span>Storeys</span>'+
+  var L=bimStWhich(),w=bimStNow(L),R=bimStRows(w),P=bimSpOpen(),F=P?bimStFaint(A3D.levels,P.id,A3D_SP.eyes):{},T=A3D_ST,h,mass=w&&w.kind==='mass',fix=w&&w.kind==='made',ll=bimLlOn(),q=ll?bimLlQ():'',bt;
+  if(q&&!R.some(function(r){return String(r.name).toLowerCase().indexOf(q)>=0;}))return '';   /* __acad3dV406 */
+  bt='<button type="button" class="a3d-palbtn" data-st="less" title="'+(fix?'Changed in BIM':'Take away the top storey')+'" aria-label="Take away the top storey"'+(fix?' disabled':'')+'>\u2212</button>'+
+    '<button type="button" class="a3d-palbtn" data-st="more" title="'+(fix?'Changed in BIM':mass?'One storey more':'Add storeys')+'" aria-label="Add storeys"'+(fix?' disabled':'')+(T.form?' aria-expanded="true"':'')+'>+</button>';
+  h=ll?bimLlHead('storeys','Storeys',R.length,(L.length?'<select id="a3d-st-which" aria-label="Which building">'+L.map(function(x){return '<option value="'+bimEsc(x.k)+'"'+(x===w?' selected':'')+'>'+bimEsc(x.t)+'</option>';}).join('')+'<option value="new">New building</option></select>':'')+bt):'<div class="a3d-palhd a3d-st-hd"><span>Storeys</span>'+
     (L.length>1?'<select id="a3d-st-which" aria-label="Which building">'+L.map(function(x){return '<option value="'+bimEsc(x.k)+'"'+(x===w?' selected':'')+'>'+bimEsc(x.t)+'</option>';}).join('')+'</select>':'')+
-    '<span class="a3d-palbtns"><button type="button" class="a3d-palbtn" data-st="less" title="'+(fix?'Changed in BIM':'Take away the top storey')+'" aria-label="Take away the top storey"'+(fix?' disabled':'')+'>\u2212</button>'+
-    '<button type="button" class="a3d-palbtn" data-st="more" title="'+(fix?'Changed in BIM':mass?'One storey more':'Add storeys')+'" aria-label="Add storeys"'+(fix?' disabled':'')+(T.form?' aria-expanded="true"':'')+'>+</button></span></div>';
+    '<span class="a3d-palbtns">'+bt+'</span></div>';
+  if(ll&&!bimLlOpen('storeys')&&!T.form)return h;
   if(T.form&&!mass&&!fix)h+='<div class="a3d-st-form"><label>How many <input type="number" id="a3d-st-n" min="1" max="60" step="1" value="1"></label><label>Height '+bimUnField('id="a3d-st-h"',T.n||bimUnNice(3))+'</label>'+
     '<label>Where <select id="a3d-st-w"><option value="up">On top</option><option value="down">Basement</option></select></label>'+
     '<span><button type="button" class="a3d-palbtn" data-st="shut">Cancel</button> <button type="button" class="a3d-palbtn pri" data-st="add">Add</button></span></div>';
   h+='<div class="a3d-st-rows">'+R.map(function(r,i){
+    if(q&&String(r.name).toLowerCase().indexOf(q)<0)return '';
     var on=!!P&&r.lv===P.id,eye=r.lv&&F[r.lv];
     return '<div class="a3d-st-row'+(on?' on':'')+'" data-sti="'+i+'">'+
       (T.name&&T.name===r.lv?'<input type="text" class="a3d-st-name" id="a3d-st-nm" maxlength="40" value="'+bimEsc(r.name)+'" aria-label="Name of the storey">':
         '<button type="button" class="a3d-st-go" data-st="go"'+(on?' aria-current="true"':'')+' title="Open its plan"><b>'+bimEsc(r.name||'Storey')+'</b><small>'+bimStAreaText(r.area)+'</small></button>')+
-      (r.set?bimUnField('class="a3d-st-h" data-sth="'+bimEsc(r.lv)+'" aria-label="Height of '+bimEsc(r.name)+'" title="Height, floor to floor"',r.h):
-        '<span class="a3d-st-h" title="'+(mass?'Every storey of a mass has the height its use gives':'Its height is changed in BIM')+'">'+bimUnLenOr(r.h,bimDispNum(r.h,2)+' m')+'</span>')+
+      (r.set?bimStField(ll,'class="a3d-st-h" data-sth="'+bimEsc(r.lv)+'" aria-label="Height of '+bimEsc(r.name)+'" title="Height, floor to floor'+(ll?': '+bimEsc(bimDispLen(r.h)):'')+'"',r.h):
+        '<span class="a3d-st-h" title="'+(mass?'Every storey of a mass has the height its use gives':'Its height is changed in BIM')+'">'+(ll?bimStInch(r.h):bimUnLenOr(r.h,bimDispNum(r.h,2)+' m'))+'</span>')+
       (P&&r.lv&&!on?'<button type="button" class="a3d-st-i'+(eye?' lit':'')+'" data-st="eye" aria-pressed="'+!!eye+'" title="Show it under this plan" aria-label="Show '+bimEsc(r.name)+' under this plan">'+BIM_ST_EYE+'</button>':'')+
       '<button type="button" class="a3d-st-i" data-st="menu" title="More" aria-label="More for '+bimEsc(r.name)+'">\u22ef</button></div>';
   }).join('')+'</div>';
@@ -233,6 +244,7 @@ function bimStMenu(w,R,r,x,y){
 }
 function bimStPress(ev){
   var t=ev.target.closest&&ev.target.closest('[data-st]'),k=t&&t.getAttribute('data-st'),w,R,r,q;
+  if(!t&&ev.target.closest&&ev.target.closest('[data-a3dbgrp]')){bimBrowserToggle('storeys');bimStForce();return;}   /* __acad3dV406 */
   if(!t||t.disabled)return;
   w=bimStNow(bimStWhich());R=bimStRows(w);q=t.closest('[data-sti]');r=q?R[+q.getAttribute('data-sti')]:null;
   if(k==='go'&&r)bimStGo(w,R,r);
@@ -250,7 +262,8 @@ function bimStPress(ev){
 }
 function bimStChange(ev){
   var t=ev.target,v,l;
-  if(t.id==='a3d-st-which'){A3D_ST.pick=t.value;A3D_ST.form=null;l=t.value.split(':');if(l[0]==='b'&&l[1]!==A3D.activeBuilding&&A3D.buildings.some(function(b){return b.id===t.value.slice(2);}))setActiveBuilding(t.value.slice(2));bimStForce();}
+  if(t.id==='a3d-st-which'&&t.value==='new'){bimStForce();addBuilding();A3D_ST.pick='b:'+A3D.activeBuilding;bimStForce();}   /* __acad3dV406 */
+  else if(t.id==='a3d-st-which'){A3D_ST.pick=t.value;A3D_ST.form=null;l=t.value.split(':');if(l[0]==='b'&&l[1]!==A3D.activeBuilding&&A3D.buildings.some(function(b){return b.id===t.value.slice(2);}))setActiveBuilding(t.value.slice(2));bimStForce();}
   else if(t.id==='a3d-st-only'){A3D_SP.only=t.checked;paint();bimStDraw();}
   else if(t.id==='a3d-st-nm'){
     v=String(t.value).trim();l=bimLevelById(A3D_ST.name);A3D_ST.name='';
@@ -278,4 +291,7 @@ function bimStWire(){
   });
   bimStDraw();
 }
-export { bimStAdd, bimStAll, bimStDrop, bimStHeight, bimStMake, bimStPlan, bimStSoon, bimStWire };
+export {
+  bimStAdd, bimStAll, bimStDrop, bimStForce, bimStHeight, bimStHtml, bimStMake, bimStPlan, bimStSoon,
+  bimStWire
+};

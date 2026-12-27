@@ -114,5 +114,5 @@ function bimViewsBrowserPick(id,ws){
 }
 export {
   bimViewById, bimViewCur, bimViewGo, bimViewNote, bimViewOfTab, bimViewsBrowserHtml, bimViewsBrowserPick,
-  bimViewsRow
+  bimViewsFor, bimViewsRow
 };

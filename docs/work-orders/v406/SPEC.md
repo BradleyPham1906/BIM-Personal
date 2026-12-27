@@ -1,6 +1,6 @@
 # V406 spec: the left panel: five names and one list
 
-Research: `docs/research/research-interface-order.md` (the owner's decisions: D3, open). Mock-up: `docs/research/experiments/v402-interface/mockup.html`.
+Research: `docs/research/research-interface-order.md` (D3, answered as recommended). Mock-up: `docs/research/experiments/v402-interface/mockup.html`.
 Implementation target: local `main`. Written by Claude, 2026-12-27. Cline reads this with TASKS.md; keep it exact and plain.
 ## 1. What it does for the user
 
@@ -21,7 +21,7 @@ On a phone the rail is the row at the foot, names kept.
 ## 3. Data
 
 `d = {storeys, views, sheets, schedules, families}`, each a list of `{id, name}`; a missing one is an empty one. `open = {storeys: 1, views: 1, ...}`.
-A head: `{id, name, depth: 0, count, add, open}`; `add` is what its Add makes, `'storey'`, `'sheet'`, `'family'`, or `''` when it has none. A row: `{id, name, depth: 1, kind}`; `kind` is the head's id.
+A head: `{id, name, depth: 0, count, add, open}`; `add` is what its Add makes, `'storey'`, `'view'`, `'sheet'`, `'family'`, or `''` when it has none. A row: `{id, name, depth: 1, kind}`; `kind` is the head's id.
 
 ## 4. Functions
 

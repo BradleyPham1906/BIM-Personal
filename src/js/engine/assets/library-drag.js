@@ -14,6 +14,7 @@ import { pick } from '../drawing/sketch-constraints.js';
 import { bimAssetAction, bimAssetsHtml, refreshAssets } from './library.js';
 import { bimShellDockW, bimShellMore, bimShellSetTab, bimTPalPlace } from '../ui/tool-palette.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
+import { bimLlOn, bimLlTitle } from '../ui/left-list-run.js';
 import { A3D_PRP, bimPresPanelHtml, bimPresThumbsQueue } from '../sheets/presentation-panel.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 import { bimDockApply } from '../ui/revit-dock.js';
@@ -116,7 +117,7 @@ import { bimDockApply } from '../ui/revit-dock.js';
     // The panel's header names the project and its site.
     var t=panel.querySelector('.a3d-projtitle'),s2=panel.querySelector('.a3d-projsub');
     if(t){
-      var pn=bimProjectLabel();   /* __acad3dV115: the one derivation of the name */
+      var pn=bimLlOn()?bimLlTitle(shell.getAttribute('data-tab')):bimProjectLabel();   /* __acad3dV406: the panel's own name; the bar has the project's */   /* __acad3dV115: the one derivation of the name */
       if(t.textContent!==pn){t.textContent=pn;did=true;}
     }
     if(s2){
