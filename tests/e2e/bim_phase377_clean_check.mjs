@@ -22,7 +22,7 @@ const count = (p) => p.evaluate(() => {
 const over = (p, a, b) => p.evaluate(([x, y]) => { const A = document.querySelector(x), B = document.querySelector(y); if (!A || !B) return false; const q = A.getBoundingClientRect(), r = B.getBoundingClientRect(); return q.width > 0 && r.width > 0 && q.left < r.right && r.left < q.right && q.top < r.bottom && r.top < q.bottom; }, [a, b]);
 
 part('first', async (p, ok, shot) => {
-  const c = await count(p); await shot('first'); ok(c.n <= 60, 'no more than 60 controls on the first screen, the rows of the project's list apart (45 before V389 left the panel open)', c.n); ok(c.top < 0.08, 'less than 8 % above the drawing', c.top); ok(!c.small.length, 'none under 24 px', c.small);
+  const c = await count(p); await shot('first'); ok(c.n <= 60, 'no more than 60 controls on the first screen, the rows of the list apart (45 before V389 left the panel open)', c.n); ok(c.top < 0.08, 'less than 8 % above the drawing', c.top); ok(!c.small.length, 'none under 24 px', c.small);
   for (const s of ['#a3d-ribbon', '#acad-qat', '#acad-doctabs', '#a3d-right', '#a3d-cnums']) ok(!(await seen(p, s)), s + ' is put away'); for (const s of ['#a3d-rail', '#a3d-leftpanel']) ok(await seen(p, s), s + ' is there from the start (V389)');
   ok(!(await seen(p, '#a3d-cnote')), 'a new person is told nothing about an old screen');
   await drawMass(p); const id = (await objs(p))[0]; ok(!!id, 'a mass in two presses'); ok(await seen(p, '#a3d-cnums .a3d-cnum'), 'the numbers are in the corner'); const m = await p.evaluate(() => { const q = document.getElementById('a3d-canvas').getBoundingClientRect(); return [q.x + q.width * .4, q.y + q.height * .7]; });
