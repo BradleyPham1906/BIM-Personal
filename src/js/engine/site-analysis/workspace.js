@@ -3,7 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimPad2, bimSunCalc, bimSunNum, bimSunSettings } from '../site/sun-position.js';
 import { bimTerrainRange, bimTerrainTin } from '../terrain/terrain-tin.js';
-import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
+import { bimIsLot, bimPropertyGeometry } from '../site/property.js';
 import { bimDispNum } from '../properties/palette.js';
 import { A3D_SIM } from '../analysis/simulation.js';
 import { bimStd } from '../standards/registry.js';
@@ -115,7 +115,7 @@ import { saveSoon } from '../core/objects-save.js';
       var hs=0,hm=0;for(i=0;i<bh.length;i++){hs+=bh[i];if(bh[i]>hm)hm=bh[i];}
       A.push({auto:'location.built',cat:'location',title:'Built context',value:bimSaN(cnt.buildings,'building')+rr+(bh.length?'; mean height '+(hs/bh.length).toFixed(1)+' m, tallest '+hm.toFixed(1)+' m':''),source:osm,date:od});
     }
-    var P=A3D.objs.filter(bimIsProperty);
+    var P=A3D.objs.filter(bimIsLot);
     if(P.length){
       var g=bimPropertyGeometry(P[0]);
       A.push({auto:'legal.boundary',cat:'legal',title:'Property line',value:P[0].name+': '+bimDispNum(g.area,1)+' m\u00b2, perimeter '+bimDispNum(g.perimeter,1)+' m'+(g.misclosure>0.001?'; does not close by '+bimDispNum(g.misclosure,3)+' m':'')+(P.length>1?' ('+P.length+' property lines)':''),

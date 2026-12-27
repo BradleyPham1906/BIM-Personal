@@ -29,7 +29,7 @@ import { bimUsageSummary } from '../bim/usages-live-areas.js';
 import { bimLvGroup } from '../sheets/live-text.js';
 import { bimDvFacts } from '../sheets/design-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
-import { A3D_PA, bimPbDraw, bimPbOpen } from '../ui/path-bar.js';
+import { A3D_PA, bimPbDraw, bimPbOpen, bimPbRedo } from '../ui/path-bar.js';
 
 /* parking-lot-run.js -- V396 (docs/work-orders/v396/SPEC.md): parking laid out from the steps. One press in the Mass card lays out the open
    ground of the lot, or a closed shape that is chosen; it follows the design, and is counted against the spaces asked for. The rows come
@@ -83,6 +83,7 @@ function bimPkBlocks(y,area,own){
   var made=A3D.objs.some(function(o){return !!o.made;}),shape='',most=Math.abs(bimPolyArea(area))/2,out=[],loose=[];
   A3D.objs.forEach(function(o){
     var b,m,q,P;
+    if(o.way){o.way.rings.forEach(function(q){out.push(q);});return;}   /* __acad3dV397: a new road is not parked on */
     if(o.parking||o.context||o.envelope||o.asset||o.id===own||!bimLayerShown(o)&&!o.made)return;
     if(o.t==='sketch'){
       P=bimPkRing(o);
@@ -171,7 +172,7 @@ function bimPkStroke(s){
   var x=s[1][0]-s[0][0],y=s[1][1]-s[0][1],l=Math.sqrt(x*x+y*y)||1,a=-y/l*0.05,b=x/l*0.05;
   return [[s[0][0]+a,s[0][1]+b],[s[0][0]-a,s[0][1]-b],[s[1][0]-a,s[1][1]-b],[s[1][0]+a,s[1][1]+b]];
 }
-function bimPkClear(){A3D.objs=A3D.objs.filter(function(o){return !o.parking;});}
+function bimPkClear(){A3D.objs=A3D.objs.filter(function(o){return !o.parking||o.parking==='way';});}
 /* N drawn in place of what was there; the parts keep their ids */
 function bimPkPut(S,N){
   var had={},set=bimPkSet(),ly=bimLayerByName('Parking'),fresh=!ly,G={pave:N.pave,acc:N.spaces.filter(function(s){return s.k!=='standard';}).map(function(s){return s.p;}).concat(N.hatch),line:bimPkLines(N).map(bimPkStroke),island:N.islands};
@@ -189,7 +190,7 @@ function bimPkPut(S,N){
 }
 function bimPkShow(){
   refreshTree();refreshLayers();refreshProps();paint();bimPbDraw();
-  if(/^(mass|all)$/.test(A3D_PA.open)&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(A3D_PA.open);
+  bimPbRedo('a3d-pkp',bimPkCardHtml);   /* __acad3dV397: where it stands, a field in hand or not */
 }
 function bimPkFail(e){
   A3D_PK.busy=false;
@@ -239,7 +240,7 @@ function bimPkFollow(){
 function bimPkOut(){
   var r=bimPkRec();
   A3D_PK.run++;A3D_PK.busy=false;
-  if(!A3D.objs.some(function(o){return !!o.parking;}))return false;
+  if(!A3D.objs.some(function(o){return !!o.parking&&o.parking!=='way';}))return false;
   if(r)A3D_PK.set=r.park.set||{};
   pushUndo();bimPkClear();saveSoon();bimPkShow();
   return true;
@@ -292,7 +293,7 @@ function bimPkCardHtml(){
   function f(k,t,i){return '<label><span>'+t+'</span>'+i+'</label>';}
   function num(k,v){return '<input type="text" inputmode="decimal" autocomplete="off" data-pk="'+k+'" value="'+bimEsc(v)+'">';}
   if(!r&&!S&&!bimPkRing(objById(A3D.sel)))return '';
-  h='<div class="a3d-dc a3d-pkc"><b>Parking</b>';n=S?S.ask:bimPkAsk();
+  h='<div class="a3d-dc a3d-pkc a3d-pkp"><b>Parking</b>';n=S?S.ask:bimPkAsk();
   if(D.busy)h+='<p aria-live="polite">Laying it out...</p>';
   else if(r){
     p=r.park;
@@ -310,7 +311,7 @@ function bimPkCardHtml(){
   return h+'</div>';
 }
 function bimPkAct(a){
-  if(a==='set'){A3D_PK.open=!A3D_PK.open;return bimPbOpen(A3D_PA.open);}
+  if(a==='set'){A3D_PK.open=!A3D_PK.open;return bimPbRedo('a3d-pkp',bimPkCardHtml);}
   if(a==='out')return bimPkOut();
   return bimPkLay();
 }

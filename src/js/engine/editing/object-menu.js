@@ -7,7 +7,8 @@ function bimOmRows(F){
   function add(k,t,off,sep){R.push({k:k,t:t,off:off||'',sep:!!sep});}
   if(!F.n){
     if(F.lot){add('lot','Use this lot','');add('join','Merge with the next lot...','');}
-    if(F.lot||F.own)add('shape','Make a shape from the lot','');   /* V393 */
+    if(F.lot||F.own)add('shape',F.part?'Make a shape from '+F.part:'Make a shape from the lot','');   /* V393 */
+    if(F.own)add('split',F.part?'Smaller lots...':'Split into smaller lots','');   /* V397 */
     add('mass','Draw a mass','',!!(F.lot||F.own));
     if(F.clip)add('paste','Paste here','');
     add('showall','Show all'+(F.hidden?' ('+F.hidden+' hidden)':''),F.hidden?'':'Nothing is hidden');

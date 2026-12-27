@@ -3,7 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { bimUndoHold, pushUndo, setBimUndoHold } from '../drawing/plan-mode-sketch.js';
 import { updateLevel } from '../bim/level-datum.js';
 import { A3D_SUNX, bimSunNum, bimSunSettings } from '../site/sun-position.js';
-import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
+import { bimIsLot, bimPropertyGeometry } from '../site/property.js';
 import { bimSelectedGrid } from '../bim/grid-editing.js';
 import { A3D_PLOT, bimLayerById, bimLayerEff } from '../layers/layer-rules.js';
 import { bimLayerChanged } from '../layers/select-change.js';
@@ -330,7 +330,7 @@ import { bimLkGround } from '../ui/light-look.js';
   function bimAwCatSub(k){return k.n?bimSaN(k.n,'finding')+(k.r?', '+bimSaN(k.r,'red flag'):''):'No findings yet';}
   /* where Analyze site starts: the site's place (or its address), its boundary, the button and how the run goes */
   function bimAwSiteHtml(){
-    var st=bimSunSettings(),placed=bimSunNum(st.lat)&&bimSunNum(st.lon),D=bimDgState(),R=A3D_SITERUN,P=A3D.objs.filter(bimIsProperty),h,dn,now;
+    var st=bimSunSettings(),placed=bimSunNum(st.lat)&&bimSunNum(st.lon),D=bimDgState(),R=A3D_SITERUN,P=A3D.objs.filter(bimIsLot),h,dn,now;
     h='<div class="a3d-awl-site" data-anzsec="site"><div class="a3d-awl-place">'+bimEsc(placed?bimSitePlaceText():'Not placed yet')+'</div>';
     if(!placed)h+='<input type="text" id="a3d-saaddr" class="a3d-awl-addr" data-saaddr="1" maxlength="200" enterkeyhint="search" autocomplete="off" placeholder="A street address or a place" aria-label="The site\'s address">';
     h+='<div class="a3d-awl-bd">'+(P.length?bimEsc(P[0].name+', '+bimDispNum(bimPropertyGeometry(P[0]).area,1)+' m\u00b2'):
@@ -436,7 +436,7 @@ import { bimLkGround } from '../ui/light-look.js';
   }
   /* the overview: the site, the red flags first, every category's findings counted, what the run fetched */
   function bimAwOverviewHtml(){
-    var D=bimDgState(),R=A3D_SITERUN,st=bimSunSettings(),placed=bimSunNum(st.lat)&&bimSunNum(st.lon),P=A3D.objs.filter(bimIsProperty),h,steps,n=0,
+    var D=bimDgState(),R=A3D_SITERUN,st=bimSunSettings(),placed=bimSunNum(st.lat)&&bimSunNum(st.lon),P=A3D.objs.filter(bimIsLot),h,steps,n=0,
       F=bimSaShown(),RF=F.filter(function(f){return f.cls==='redflag';});
     BIM_DG_AN.forEach(function(A){if(D.runs[A.id])n++;});
     h='<div class="a3d-awp a3d-sa" data-awpanel="overview">'+bimAwHd(null,0,'Overview','Analyze')+

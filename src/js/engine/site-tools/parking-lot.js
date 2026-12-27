@@ -283,7 +283,7 @@ function bimPkLines(N){
   return out;
 }
 /* ---- where the drawing is painted face by face (a print, a sheet): what lies flat on the ground goes under what stands on it ---- */
-var BIM_PK_ORDER={pave:1,acc:2,line:3,island:4};
+var BIM_PK_ORDER={way:0.5,pave:1,acc:2,line:3,island:4};
 /* 0 for a solid that ends below the paving, then the parking's own parts in their order, then the rest. V: its corners */
 function bimPkRank(o,V){return o.parking?BIM_PK_ORDER[o.parking]:{top:V.reduce(function(m,p){return Math.max(m,p[1]);},-Infinity)};}
 function bimPkUp(w){

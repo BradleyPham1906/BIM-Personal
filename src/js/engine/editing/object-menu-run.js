@@ -11,6 +11,7 @@ import { bimPropReveal } from '../analysis/analyze-tab.js';
 import { bimZnProperty } from '../site-analysis/zoning-envelope.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { BIM_MN_MAX, bimMnSet, bimMnUse } from '../site-tools/mass-numbers-run.js';
+import { bimLsAt, bimLsStart } from '../site-tools/lot-split-run.js';
 import { bimTpMass } from '../site-tools/start-kinds-run.js';
 import { A3D_SLT, bimSltOn, bimSltPress, bimSltUse } from '../map/site-lots-run.js';
 import { bimLjAsk, bimLjShapeOf } from '../map/lots-merge-run.js';
@@ -57,7 +58,7 @@ function bimOmClose(focus){
 function bimOmFacts(ground){
   var ids=ground?[]:bimOmIds().filter(objById),o=ids.length===1?objById(ids[0]):null,M=o?bimPtMeasure(o):null,F={n:ids.length,hidden:A3D_HID.n,clip:bimCbHas(),last:bimSmLast(3)};   /* __acad3dV393 */
   if(!ids.length){
-    F.lot=A3D_OM.lot>=0;F.own=A3D_OM.own&&!F.lot;F.undo=UNDO_STACK.length>0;F.any=A3D.objs.length>0;
+    F.lot=A3D_OM.lot>=0;F.own=A3D_OM.own&&!F.lot;F.part=F.own&&A3D_OM.part?A3D_OM.part.name:'';F.undo=UNDO_STACK.length>0;F.any=A3D.objs.length>0;
     return F;
   }
   F.locked=ids.filter(function(id){return bimIsLocked(objById(id));}).length;
@@ -118,6 +119,7 @@ function bimOmAt(x,y,cx,cy){
   A3D_OM.xy=[x,y];
   g=o?null:groundPoint(x,y,bimShadowGround());p=g?bimZnProperty():null;
   A3D_OM.own=!!p&&bimPointInPoly([g[0],g[2]],bimPropertyGeometry(p).ring||[]);   /* __acad3dV393 */
+  A3D_OM.part=g?bimLsAt([g[0],g[2]]):null;   /* __acad3dV397 */
   if(g&&bimSltOn()&&bimSltPress(x,y))A3D_OM.lot=A3D_SLT.sel;else A3D_OM.lot=-1;
   paint();
   bimOmOpen(!o,cx,cy);
@@ -131,7 +133,7 @@ function bimOmByKey(){
   var r,g,ids=bimOmIds();
   if(!A3D.on||A3D.sk||A3D.conPick||bimSheetOnScreen()||!el.cv)return false;
   paint();r=el.cv.getBoundingClientRect();g=A3D.gizmo;
-  A3D_OM.face=null;A3D_OM.xy=null;A3D_OM.own=!ids.length&&!!bimZnProperty();A3D_OM.lot=bimSltOn()?A3D_SLT.sel:-1;
+  A3D_OM.face=null;A3D_OM.xy=null;A3D_OM.own=!ids.length&&!!bimZnProperty();A3D_OM.part=null;A3D_OM.lot=bimSltOn()?A3D_SLT.sel:-1;
   bimOmOpen(!ids.length,r.left+(ids.length&&g?Math.max(0,Math.min(r.width,g.ox)):r.width/2),r.top+(ids.length&&g?Math.max(0,Math.min(r.height,g.oy)):r.height/3));
   return true;
 }
@@ -173,9 +175,10 @@ function bimOmRun(k){
   if(/^run:/.test(k)){bimCmdRun(k.slice(4));return;}   /* __acad3dV393 */
   if(k==='paste'){if(A3D_OM.xy)bimCbPaste(A3D_OM.xy[0],A3D_OM.xy[1]);else bimCbHere();return;}
   if(k==='join'){bimLjAsk(true);return;}
-  if(k==='shape'){if(ids.length||A3D_OM.lot<0)bimLjShapeOf(-1,ids.length?objById(id):bimZnProperty());else bimLjShapeOf(A3D_OM.lot);return;}
+  if(k==='shape'){if(ids.length||A3D_OM.lot<0)bimLjShapeOf(-1,ids.length?objById(id):A3D_OM.part||bimZnProperty());else bimLjShapeOf(A3D_OM.lot);return;}
   if(k==='choose'){bimSmChoose(at);return;}
   if(k==='lot'){bimSltUse();return;}
+  if(k==='split'){bimLsStart();return;}   /* __acad3dV397 */
   if(k==='mass'){bimTpMass();return;}
   if(k==='showall'){bimOmShowAll();return;}
   if(k==='fit'){fitScene();return;}

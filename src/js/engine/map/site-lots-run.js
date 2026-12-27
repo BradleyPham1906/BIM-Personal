@@ -389,7 +389,8 @@ function bimSltReplace(what,label){
   });
 }
 export {
-  A3D_SLT, BIM_SL_HALF, BIM_SL_OWN, bimSltAct, bimSltArea, bimSltAsk, bimSltCity, bimSltClose, bimSltDraw,
-  bimSltFetch, bimSltFold, bimSltFolded, bimSltFrom, bimSltKey, bimSltLimits, bimSltM2, bimSltOn, bimSltOuter,
-  bimSltPress, bimSltReplace, bimSltSelect, bimSltSet, bimSltShown, bimSltUse, drawSiteLots
+  A3D_SLT, BIM_SL_HALF, BIM_SL_OWN, BIM_SL_SERVICES, bimSltAct, bimSltArea, bimSltAsk, bimSltCity,
+  bimSltClose, bimSltDraw, bimSltFetch, bimSltFold, bimSltFolded, bimSltFrom, bimSltKey, bimSltLimits,
+  bimSltM2, bimSltOn, bimSltOuter, bimSltPress, bimSltReplace, bimSltSelect, bimSltSet, bimSltShown,
+  bimSltUse, drawSiteLots
 };

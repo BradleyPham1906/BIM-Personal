@@ -2565,6 +2565,11 @@ body.light-theme .a3d-tp small{color:#5a6067}
 .a3d-pkc{margin-top:12px;padding-top:10px;border-top:1px solid #3a4048}
 .a3d-pkc select{flex-basis:120px}
 body.light-theme .a3d-pkc{border-color:#d5d9de}
+/* ---- V397: smaller lots in the Site card (js/engine/site-tools/lot-split-run.js) ---- */
+.a3d-lsc fieldset{margin:8px 0;padding:0;border:0}
+.a3d-lsc legend{padding:0;font-weight:600}
+.a3d-lsc fieldset label{display:flex;justify-content:flex-start;gap:6px;min-height:24px;align-items:center}
+.a3d-lsc fieldset input{flex:none;width:auto;margin:0}
 /* ---- V369: the options' menu in the path bar's card, and the options compared (js/engine/sheets/design-options.js) ---- */
 .a3d-pa.opt{color:#fff}
 .a3d-pa.opt::after{content:"";width:5px;height:5px;margin:-3px 2px 0 0;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
@@ -3684,6 +3689,7 @@ body.a3d-tier-phone .a3d-cgrip{display:none}
     ['JOIN',['J'],'join','Join lines end to end into polylines, or two walls into one'],
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
     ['DRAWLOT',['LOTDRAW'],'drawLot','Draw the lot on the map, corner by corner'],
+    ['SPLITLOT',['SUBDIVIDE'],'splitLot','Split the lot into smaller lots, with a new road where one gives more'],
     ['PARKING',['PARKINGLAYOUT'],'parking','Parking laid out on the lot, round the buildings, and counted'],
     ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],
     ['PROGRAM',['ROOMTABLE'],'program','The rooms in a table: what is asked for beside what is in the model, both ways'],
@@ -12940,7 +12946,7 @@ function bimOpRows(list){
    which option it is of, so Undo after opening one goes back to the option it came from, never puts one option's design in another. */
 var A3D_OPT={busy:''};
 /* the site's own objects: the property line, the neighbours, the terrain, the zoning envelope */
-function bimOpSite(o){return !!(bimIsProperty(o)||o.t==='terrain'||o.context||o.envelope);}
+function bimOpSite(o){return !!(bimIsLot(o)||o.t==='terrain'||o.context||o.envelope);}
 function bimOpLive(){return {objs:A3D.objs,site:A3D.site,layers:A3D.layers,views:A3D.views,sheets:A3D.sheets,titleBlock:A3D.titleBlock};}
 /* an option's name: the one given, else its branch's */
 function bimOpName(b){var N=bimHist().names;return N&&typeof N['$'+b]==='string'?N['$'+b]:b==='main'?'Option A':b;}
@@ -14043,6 +14049,8 @@ function bimSrvAudit(user, action, elId, allowed, when) {
   }
   /* ================= __acad3dV103: the property ================= */
   function bimIsProperty(o){return !!(o&&o.t==='property'&&o.start&&o.legs&&o.legs.length);}
+  /* __acad3dV397: the site's own lot, not one of the smaller ones it is split into */
+  function bimIsLot(o){return bimIsProperty(o)&&!o.part;}
   /* The ONE derivation: corners, closure, area and setback line, in WORLD plan terms. */
   function bimPropertyGeometry(o){
     var q=bimObjOffset(o);
@@ -14057,7 +14065,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
   function bimSetbackViolations(o){
     var g=bimPropertyGeometry(o);
     if(!g.setback||g.setback.error)return {list:[],marks:[]};
-    var ring=g.setback.ring,list=[],marks=[],i,j,b,q,v,p,bad;
+    var ring=g.setback.ring,list=[],marks=[],i,j,b,q,v,p,bad,mine,at;
     function onEdge(pt){
       var k;
       for(k=0;k<ring.length;k++){
@@ -14069,12 +14077,14 @@ function bimSrvAudit(user, action, elId, allowed, when) {
     for(i=0;i<A3D.objs.length;i++){
       b=A3D.objs[i];
       if(!(b.t==='solid'&&b.bim&&BIM_SETBACK_TYPES[b.bim.type]&&b.mesh&&b.mesh.v))continue;
-      q=bimObjOffset(b);bad=false;
+      q=bimObjOffset(b);bad=false;at=[];mine=!o.part;
       for(j=0;j<b.mesh.v.length;j++){
         v=b.mesh.v[j];p=[v[0]+q[0],v[2]+q[2]];
-        if(!bimPointInPoly(p,ring)&&!onEdge(p)){bad=true;marks.push(p);}
+        if(!mine&&bimPointInPoly(p,g.ring))mine=true;   /* __acad3dV397: a house on the next lot is not this one's */
+        if(!bimPointInPoly(p,ring)&&!onEdge(p)){bad=true;at.push(p);}
       }
-      if(bad)list.push({id:b.id,name:b.name});
+      if(bad&&mine)marks=marks.concat(at);
+      if(bad&&mine)list.push({id:b.id,name:b.name});
     }
     return {list:list,marks:marks};
   }
@@ -14095,6 +14105,8 @@ function bimSrvAudit(user, action, elId, allowed, when) {
       sel=(o.id===A3D.sel||(A3D.selSet&&A3D.selSet.indexOf(o.id)>=0));
       ctx.save();
       ctx.globalAlpha*=bimLayerAlpha(o);   /* __acad3dV121: the layer's transparency */
+      if(o.part)bimLsDraw(ctx,V,W,H,o,S,sel);   /* __acad3dV397: a smaller lot: its number and area, no bearings */
+      else{
       ctx.strokeStyle=sel?'#4ea1ff':'#d8a657';ctx.lineWidth=sel?2.2:1.8;
       ctx.setLineDash([16,4,3,4,3,4]);
       ctx.beginPath();
@@ -14114,6 +14126,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
         ctx.translate((a[0]+b[0])/2,(a[1]+b[1])/2);ctx.rotate(ang);
         ctx.fillText(bimFormatBearing(o.legs[k].az)+'   '+bimUnLotOr(o.legs[k].d,o.legs[k].d.toFixed(2)+' m'),0,-3);
         ctx.restore();
+      }
       }
       if(S.g.setback&&S.g.setback.ring){
         var r=S.g.setback.ring;
@@ -23033,7 +23046,8 @@ function bimOpnToWall(rect, len, height) {
       }else if(bimIsProperty(o)){   /* __acad3dV103: WORLD points; %%d is the R12 degree mark */
         var pgD=bimPropertyGeometry(o),lk;
         poly(pgD.ring,true,lay);
-        for(lk=0;lk<o.legs.length&&lk+1<pgD.pts.length;lk++)
+        if(o.part)text(bimLsMid(pgD.ring),bimLsText(o).replace(/\u00b2/g,'2'),0.6,lay);   /* __acad3dV397 */
+        else for(lk=0;lk<o.legs.length&&lk+1<pgD.pts.length;lk++)
           text([(pgD.pts[lk][0]+pgD.pts[lk+1][0])/2,(pgD.pts[lk][1]+pgD.pts[lk+1][1])/2],
                bimFormatBearing(o.legs[lk].az,'%%d')+' '+o.legs[lk].d.toFixed(2),0.25,lay);
       }else if(o.t==='roomtag'){   /* __acad3dV101 */
@@ -23329,7 +23343,8 @@ function bimOpnToWall(rect, len, height) {
       }else if(bimIsProperty(o)){   /* __acad3dV103 */
         var pgS=bimPropertyGeometry(o),lks;
         poly(pgS.ring,true,lay,o.id,rg,false);
-        for(lks=0;lks<o.legs.length&&lks+1<pgS.pts.length;lks++)
+        if(o.part)text(bimLsMid(pgS.ring),bimLsText(o),0.25,lay,o.id,rg);   /* __acad3dV397 */
+        else for(lks=0;lks<o.legs.length&&lks+1<pgS.pts.length;lks++)
           text([(pgS.pts[lks][0]+pgS.pts[lks+1][0])/2,(pgS.pts[lks][1]+pgS.pts[lks+1][1])/2],
                bimFormatBearing(o.legs[lks].az)+' '+o.legs[lks].d.toFixed(2),0.25,lay,o.id,rg);
       }else if(o.t==='roomtag'){   /* __acad3dV101 */
@@ -29641,23 +29656,24 @@ function bimDr(o) {
    Numbers in our own form; the guide is not the code, and overlays may alter any of it. standards/registry.js reads it.
    h height in ft, st storeys, far ratio, occ coverage in % [inside lot, corner lot], front, side, rear yards in ft, rearPct the least rear
    yard as % of the depth, shallow a lot's depth in ft (upto: that or less, under: less) with no coverage limit and its own rear yard and remarks,
-   homes {one: a lot} or {per, first, then, over: [ft high, per]} in sq ft of lot a home, say the remarks of BIM_ZD_SAY. */
+   lot the least lot [width in ft, sq ft] (V397: read again from the same guide on 2026-12-27; the CA districts give the width as street
+   frontage), lotSay its remark, homes {one: a lot} or {per, first, then, over: [ft high, per]} in sq ft of lot a home, say the remarks of BIM_ZD_SAY. */
 var BIM_ZD_PHL={
-  'RSD-1':{h:38,occ:[35],front:35,side:15,rear:30,homes:{one:1}},
-  'RSD-2':{h:38,occ:[35],front:35,side:10,rear:30,homes:{one:1}},
-  'RSD-3':{h:38,occ:[30],front:25,side:10,rear:25,homes:{one:1},say:['sides25']},
-  'RSA-1':{h:38,occ:[30],front:25,side:10,rear:25,homes:{one:1},say:['sides25']},
-  'RSA-2':{h:38,occ:[40],front:15,side:8,rear:20,homes:{one:1}},
-  'RSA-3':{h:38,occ:[50],front:8,side:8,rear:15,homes:{one:1},say:['rear20']},
-  'RSA-4':{h:38,occ:[50],front:15,rear:20,homes:{one:1},say:['side8']},
-  'RSA-5':{h:38,occ:[75,80],rear:9,shallow:{upto:45,rear:7,say:['rear57']},homes:{one:1},say:['front','step']},
-  'RSA-6':{h:25,occ:[80],rear:7,shallow:{upto:45},homes:{one:1},say:['front','higher']},
-  'RTA-1':{h:38,occ:[50],front:8,side:8,rear:15,homes:{one:2},say:['rear20']},
-  'RTA-2':{h:35,st:3,occ:[75,80],rear:7,homes:{one:2},say:['front']},
-  'RM-1':{h:38,occ:[75,80],rear:9,shallow:{under:45,rear:7},homes:{per:360,first:1440,then:480},say:['front','step','bonus']},
-  'RM-2':{far:0.7,say:['yards34']},
-  'RM-3':{far:1.5,occ:[50],front:20,side:6,rear:20,say:['side16','bonus']},
-  'RM-4':{far:3.5,occ:[75,80],side:5,say:['bonus']},
+  'RSD-1':{lot:[75,10000],h:38,occ:[35],front:35,side:15,rear:30,homes:{one:1}},
+  'RSD-2':{lot:[65,7800],h:38,occ:[35],front:35,side:10,rear:30,homes:{one:1}},
+  'RSD-3':{lot:[50,5000],h:38,occ:[30],front:25,side:10,rear:25,homes:{one:1},say:['sides25']},
+  'RSA-1':{lot:[50,5000],h:38,occ:[30],front:25,side:10,rear:25,homes:{one:1},say:['sides25']},
+  'RSA-2':{lot:[35,3150],h:38,occ:[40],front:15,side:8,rear:20,homes:{one:1}},
+  'RSA-3':{lot:[25,2250],h:38,occ:[50],front:8,side:8,rear:15,homes:{one:1},say:['rear20']},
+  'RSA-4':{lot:[18,1620],lotSay:'lot4',h:38,occ:[50],front:15,rear:20,homes:{one:1},say:['side8']},
+  'RSA-5':{lot:[16,1440],lotSay:'lot5',h:38,occ:[75,80],rear:9,shallow:{upto:45,rear:7,say:['rear57']},homes:{one:1},say:['front','step']},
+  'RSA-6':{lot:[14,700],h:25,occ:[80],rear:7,shallow:{upto:45},homes:{one:1},say:['front','higher']},
+  'RTA-1':{lot:[25,2250],h:38,occ:[50],front:8,side:8,rear:15,homes:{one:2},say:['rear20']},
+  'RTA-2':{lot:[16,1080],h:35,st:3,occ:[75,80],rear:7,homes:{one:2},say:['front']},
+  'RM-1':{lot:[16,1440],lotSay:'lotm',h:38,occ:[75,80],rear:9,shallow:{under:45,rear:7},homes:{per:360,first:1440,then:480},say:['front','step','bonus']},
+  'RM-2':{lot:[50,15000],far:0.7,say:['yards34']},
+  'RM-3':{lot:[50,10000],far:1.5,occ:[50],front:20,side:6,rear:20,say:['side16','bonus']},
+  'RM-4':{lot:[20,2500],far:3.5,occ:[75,80],side:5,say:['bonus']},
   'RMX-1':{say:['plan']},
   'RMX-2':{say:['plan']},
   'RMX-3':{far:5,occ:[100],say:['occ90','yards25','bonus']},
@@ -29667,8 +29683,8 @@ var BIM_ZD_PHL={
   'CMX-3':{far:5,occ:[75,80],say:['used8','bonus']},
   'CMX-4':{far:5,occ:[100],say:['occ90','sky','bonus']},
   'CMX-5':{far:12,occ:[100],say:['far16','occ90','sky','bonus']},
-  'CA-1':{h:38,occ:[60]},
-  'CA-2':{h:38,occ:[100]},
+  'CA-1':{lot:[50,5000],h:38,occ:[60]},
+  'CA-2':{lot:[100,15000],h:38,occ:[100]},
   'IRMX':{h:60,far:5,occ:[75,80],say:['narrow','bonus']},
   'ICMX':{h:60,far:5,occ:[100],side:8,rear:8},
   'I-1':{far:5,occ:[100],say:['beside60']},
@@ -29700,6 +29716,9 @@ var BIM_ZD_SAY={
   far16:'The ratio is 16 on certain lots in Center City and University City.',
   narrow:'It is lower along a street 35 ft wide or less.',
   beside60:'Beside homes or a park: 60 ft high at most, and yards on that side.',
+  lot4:'The end houses of an attached row need 30 ft and 2,700 sq ft.',
+  lot5:'It is 960 sq ft in Council Districts 1, 2, 3, 5 and 7. Where three quarters of the lots beside it are small, a lot of 1,600 sq ft or more may be divided into lots of 800.',
+  lotm:'Where three quarters of the lots beside it are small, a lot of 1,920 sq ft or more may be divided into lots of 960.',
   park:'A park or open space: its own rules.'
 };
   /* ================= __acad3dV167: the standards registry =================
@@ -31716,7 +31735,7 @@ var BIM_ZD_SAY={
      origin; its ground is the lowest level's. Directions are true: an azimuth is measured clockwise
      from true north, which the plan turns by the site's true-north angle (north is -Z). */
   function bimDgSite(){
-    var P=A3D.objs.filter(bimIsProperty),ring=null,own,b=null,cx=0,cz=0,r=0,i;
+    var P=A3D.objs.filter(bimIsLot),ring=null,own,b=null,cx=0,cz=0,r=0,i;
     own=A3D.objs.filter(function(o){return o.t==='solid'&&!o.context&&o.mesh&&o.mesh.v&&o.mesh.v.length&&bimLayerShown(o);});
     if(own.length){b=bimWorldBounds(own.map(function(o){return o.id;}));if(b&&!(b.mn[0]<1e8))b=null;}
     if(P.length){try{ring=bimPropertyGeometry(P[0]).ring;}catch(eP){ring=null;}}
@@ -35125,7 +35144,7 @@ var BIM_ZD_SAY={
       var hs=0,hm=0;for(i=0;i<bh.length;i++){hs+=bh[i];if(bh[i]>hm)hm=bh[i];}
       A.push({auto:'location.built',cat:'location',title:'Built context',value:bimSaN(cnt.buildings,'building')+rr+(bh.length?'; mean height '+(hs/bh.length).toFixed(1)+' m, tallest '+hm.toFixed(1)+' m':''),source:osm,date:od});
     }
-    var P=A3D.objs.filter(bimIsProperty);
+    var P=A3D.objs.filter(bimIsLot);
     if(P.length){
       var g=bimPropertyGeometry(P[0]);
       A.push({auto:'legal.boundary',cat:'legal',title:'Property line',value:P[0].name+': '+bimDispNum(g.area,1)+' m\u00b2, perimeter '+bimDispNum(g.perimeter,1)+' m'+(g.misclosure>0.001?'; does not close by '+bimDispNum(g.misclosure,3)+' m':'')+(P.length>1?' ('+P.length+' property lines)':''),
@@ -36583,7 +36602,7 @@ var BIM_ZD_SAY={
     return !!(z&&(z.district||z.far!=null||z.maxH!=null||z.maxStoreys||z.skyH!=null||z.sideH!=null||z.rearH!=null||
       (z.frontSteps&&z.frontSteps.length)||(z.sideSteps&&z.sideSteps.length)||(z.rearSteps&&z.rearSteps.length)));
   }
-  function bimZnProperty(){var P=A3D.objs.filter(bimIsProperty);return P[0]||null;}
+  function bimZnProperty(){var P=A3D.objs.filter(bimIsLot);return P[0]||null;}
   /* one control: checked, kept, one undo step; a built envelope follows. A step is "frontSteps.0.h"
      (the height above which it applies) or ".s" (its setback); a side's role is "legRoles.2". */
   function bimZnSet(k,v){
@@ -41184,7 +41203,7 @@ var BIM_ZD_SAY={
   function bimAwCatSub(k){return k.n?bimSaN(k.n,'finding')+(k.r?', '+bimSaN(k.r,'red flag'):''):'No findings yet';}
   /* where Analyze site starts: the site's place (or its address), its boundary, the button and how the run goes */
   function bimAwSiteHtml(){
-    var st=bimSunSettings(),placed=bimSunNum(st.lat)&&bimSunNum(st.lon),D=bimDgState(),R=A3D_SITERUN,P=A3D.objs.filter(bimIsProperty),h,dn,now;
+    var st=bimSunSettings(),placed=bimSunNum(st.lat)&&bimSunNum(st.lon),D=bimDgState(),R=A3D_SITERUN,P=A3D.objs.filter(bimIsLot),h,dn,now;
     h='<div class="a3d-awl-site" data-anzsec="site"><div class="a3d-awl-place">'+bimEsc(placed?bimSitePlaceText():'Not placed yet')+'</div>';
     if(!placed)h+='<input type="text" id="a3d-saaddr" class="a3d-awl-addr" data-saaddr="1" maxlength="200" enterkeyhint="search" autocomplete="off" placeholder="A street address or a place" aria-label="The site\'s address">';
     h+='<div class="a3d-awl-bd">'+(P.length?bimEsc(P[0].name+', '+bimDispNum(bimPropertyGeometry(P[0]).area,1)+' m\u00b2'):
@@ -41290,7 +41309,7 @@ var BIM_ZD_SAY={
   }
   /* the overview: the site, the red flags first, every category's findings counted, what the run fetched */
   function bimAwOverviewHtml(){
-    var D=bimDgState(),R=A3D_SITERUN,st=bimSunSettings(),placed=bimSunNum(st.lat)&&bimSunNum(st.lon),P=A3D.objs.filter(bimIsProperty),h,steps,n=0,
+    var D=bimDgState(),R=A3D_SITERUN,st=bimSunSettings(),placed=bimSunNum(st.lat)&&bimSunNum(st.lon),P=A3D.objs.filter(bimIsLot),h,steps,n=0,
       F=bimSaShown(),RF=F.filter(function(f){return f.cls==='redflag';});
     BIM_DG_AN.forEach(function(A){if(D.runs[A.id])n++;});
     h='<div class="a3d-awp a3d-sa" data-awpanel="overview">'+bimAwHd(null,0,'Overview','Analyze')+
@@ -42913,7 +42932,7 @@ function bimPkLines(N){
   return out;
 }
 /* ---- where the drawing is painted face by face (a print, a sheet): what lies flat on the ground goes under what stands on it ---- */
-var BIM_PK_ORDER={pave:1,acc:2,line:3,island:4};
+var BIM_PK_ORDER={way:0.5,pave:1,acc:2,line:3,island:4};
 /* 0 for a solid that ends below the paving, then the parking's own parts in their order, then the rest. V: its corners */
 function bimPkRank(o,V){return o.parking?BIM_PK_ORDER[o.parking]:{top:V.reduce(function(m,p){return Math.max(m,p[1]);},-Infinity)};}
 function bimPkUp(w){
@@ -43478,6 +43497,7 @@ function bimPkBlocks(y,area,own){
   var made=A3D.objs.some(function(o){return !!o.made;}),shape='',most=Math.abs(bimPolyArea(area))/2,out=[],loose=[];
   A3D.objs.forEach(function(o){
     var b,m,q,P;
+    if(o.way){o.way.rings.forEach(function(q){out.push(q);});return;}   /* __acad3dV397: a new road is not parked on */
     if(o.parking||o.context||o.envelope||o.asset||o.id===own||!bimLayerShown(o)&&!o.made)return;
     if(o.t==='sketch'){
       P=bimPkRing(o);
@@ -43566,7 +43586,7 @@ function bimPkStroke(s){
   var x=s[1][0]-s[0][0],y=s[1][1]-s[0][1],l=Math.sqrt(x*x+y*y)||1,a=-y/l*0.05,b=x/l*0.05;
   return [[s[0][0]+a,s[0][1]+b],[s[0][0]-a,s[0][1]-b],[s[1][0]-a,s[1][1]-b],[s[1][0]+a,s[1][1]+b]];
 }
-function bimPkClear(){A3D.objs=A3D.objs.filter(function(o){return !o.parking;});}
+function bimPkClear(){A3D.objs=A3D.objs.filter(function(o){return !o.parking||o.parking==='way';});}
 /* N drawn in place of what was there; the parts keep their ids */
 function bimPkPut(S,N){
   var had={},set=bimPkSet(),ly=bimLayerByName('Parking'),fresh=!ly,G={pave:N.pave,acc:N.spaces.filter(function(s){return s.k!=='standard';}).map(function(s){return s.p;}).concat(N.hatch),line:bimPkLines(N).map(bimPkStroke),island:N.islands};
@@ -43584,7 +43604,7 @@ function bimPkPut(S,N){
 }
 function bimPkShow(){
   refreshTree();refreshLayers();refreshProps();paint();bimPbDraw();
-  if(/^(mass|all)$/.test(A3D_PA.open)&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(A3D_PA.open);
+  bimPbRedo('a3d-pkp',bimPkCardHtml);   /* __acad3dV397: where it stands, a field in hand or not */
 }
 function bimPkFail(e){
   A3D_PK.busy=false;
@@ -43634,7 +43654,7 @@ function bimPkFollow(){
 function bimPkOut(){
   var r=bimPkRec();
   A3D_PK.run++;A3D_PK.busy=false;
-  if(!A3D.objs.some(function(o){return !!o.parking;}))return false;
+  if(!A3D.objs.some(function(o){return !!o.parking&&o.parking!=='way';}))return false;
   if(r)A3D_PK.set=r.park.set||{};
   pushUndo();bimPkClear();saveSoon();bimPkShow();
   return true;
@@ -43687,7 +43707,7 @@ function bimPkCardHtml(){
   function f(k,t,i){return '<label><span>'+t+'</span>'+i+'</label>';}
   function num(k,v){return '<input type="text" inputmode="decimal" autocomplete="off" data-pk="'+k+'" value="'+bimEsc(v)+'">';}
   if(!r&&!S&&!bimPkRing(objById(A3D.sel)))return '';
-  h='<div class="a3d-dc a3d-pkc"><b>Parking</b>';n=S?S.ask:bimPkAsk();
+  h='<div class="a3d-dc a3d-pkc a3d-pkp"><b>Parking</b>';n=S?S.ask:bimPkAsk();
   if(D.busy)h+='<p aria-live="polite">Laying it out...</p>';
   else if(r){
     p=r.park;
@@ -43705,7 +43725,7 @@ function bimPkCardHtml(){
   return h+'</div>';
 }
 function bimPkAct(a){
-  if(a==='set'){A3D_PK.open=!A3D_PK.open;return bimPbOpen(A3D_PA.open);}
+  if(a==='set'){A3D_PK.open=!A3D_PK.open;return bimPbRedo('a3d-pkp',bimPkCardHtml);}
   if(a==='out')return bimPkOut();
   return bimPkLay();
 }
@@ -43716,6 +43736,551 @@ function bimPkStart(){
     if(ok){bimCdSee(A3D.objs.filter(function(o){return !!o.park;}).map(function(o){return o.id;}));bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');}
     return ok;
   });
+}
+/* lot-split.js -- V397 (docs/work-orders/v397/SPEC.md): a lot split into smaller lots, the part without the app. Pure. Every lot has at least the
+   width and the area asked for, and lies on a street or on a new road straight in from one; what is over is shared, so a row's lots are alike.
+   A row is worked out in (s, t): s along its street, t away from it. A road's edge, its turning circle with it, is the line t = 0: moving each
+   point by how far the edge is from the road's own line keeps every area, and straight cuts across s stay straight. */
+var BIM_LS={turn:29.2608,dead:45.72,most:228.6,near:0.002,max:300};   /* metres. 96 ft across, past 150 ft; past 750 ft a road needs its own approval: the fire code's Appendix D */
+function bimLsSum(R){var a=0,i,q;for(i=0;i<R.length;i++){q=R[(i+1)%R.length];a+=R[i][0]*q[1]-q[0]*R[i][1];}return a/2;}
+function bimLsArea(L){return L.reduce(function(s,R){return s+Math.abs(bimLsSum(R));},0);}
+/* the ring without points twice, points in the middle of a straight side, and spikes */
+function bimLsTidy(R,e){
+  var P=R.slice(),i,a,b,c,L,m=e||1e-6,go=true;
+  while(go&&P.length>2){
+    go=false;
+    for(i=0;i<P.length;i++){
+      a=P[(i+P.length-1)%P.length];b=P[i];c=P[(i+1)%P.length];
+      L=Math.sqrt((c[0]-a[0])*(c[0]-a[0])+(c[1]-a[1])*(c[1]-a[1]));
+      if(Math.abs(a[0]-b[0])<m&&Math.abs(a[1]-b[1])<m||L<m||Math.abs((c[0]-a[0])*(b[1]-a[1])-(c[1]-a[1])*(b[0]-a[0]))/L<m){P.splice(i,1);go=true;break;}
+    }
+  }
+  return P;
+}
+/* the simple ring R cut by the line where coordinate k is c: {a: the pieces above it, b: those below}. With a corner on the line, each
+   side is cut a hair away from it: two pieces that only touch there stay two */
+function bimLsCut(R,k,c){
+  if(R.some(function(p){return Math.abs(p[k]-c)<1e-6;}))return {a:bimLsCut1(R,k,c+2e-6).a,b:bimLsCut1(R,k,c-2e-6).b};
+  return bimLsCut1(R,k,c);
+}
+function bimLsCut1(R,k,c){
+  var n=R.length,X=[],at={},j=1-k,out={a:[],b:[]},S=R.map(function(p){return p[k]-c;});
+  R.forEach(function(p,i){
+    var q=R[(i+1)%n],x=S[i],y=S[(i+1)%n],t,z=[0,0];
+    if((x>=0)===(y>=0))return;
+    t=x/(x-y);z[k]=c;z[j]=p[j]+(q[j]-p[j])*t;
+    at[i]={i:i,up:y>=0,p:z};X.push(at[i]);
+  });
+  if(!X.length){out[S.some(function(v){return v>0;})?'a':'b'].push(R);return out;}
+  X.sort(function(x,y){return x.p[j]-y.p[j];});
+  X.forEach(function(x,i){   /* two at one point: the inside of the line runs from one way to the other */
+    var y=X[i+1],z=X[i+2];
+    if(i%2===0&&y&&z&&x.up===y.up){X[i+1]=z;X[i+2]=y;}
+  });
+  X.forEach(function(x,i){x.k=i;});
+  X.forEach(function(x0){
+    var P=[],x=x0,g=0,i;
+    while(x&&!x.used&&g++<X.length+1){
+      x.used=true;P.push(x.p);i=x.i;
+      do{i=(i+1)%n;P.push(R[i]);}while(!at[i]);
+      P.push(at[i].p);x=X[at[i].k^1];
+    }
+    P=bimLsTidy(P,1e-6);
+    if(P.length>2&&Math.abs(bimLsSum(P))>1e-4)out[x0.up?'a':'b'].push(P);
+  });
+  return out;
+}
+function bimLsCutAll(L,k,c){
+  var o={a:[],b:[]};
+  L.forEach(function(R){var x=bimLsCut(R,k,c);o.a=o.a.concat(x.a);o.b=o.b.concat(x.b);});
+  return o;
+}
+/* the land of L up to s, as a function of s: its cross-section is straight between two corners */
+function bimLsProfile(L){
+  var B=[],C=[0];
+  L.forEach(function(R){R.forEach(function(p){B.push(p[0]);});});
+  B=B.sort(function(a,b){return a-b;}).filter(function(x,i,A){return !i||x-A[i-1]>1e-7;});
+  function wide(s){
+    return L.reduce(function(w,R){
+      var X=[],i;
+      R.forEach(function(p,j){var q=R[(j+1)%R.length];if((p[0]<s)!==(q[0]<s))X.push(p[1]+(q[1]-p[1])*(s-p[0])/(q[0]-p[0]));});
+      X.sort(function(a,b){return a-b;});
+      for(i=0;i+1<X.length;i+=2)w+=X[i+1]-X[i];
+      return w;
+    },0);
+  }
+  var W=B.slice(1).map(function(b,i){var a=B[i],x=wide(a+(b-a)/4),y=wide(a+(b-a)*3/4),g=(y-x)*2;return [x-g/4,g];});   /* at its start, and how much it grows */
+  W.forEach(function(w,i){C.push(C[i]+(B[i+1]-B[i])*(w[0]+w[1]/2));});
+  function cum(s){
+    var i=0,d;
+    if(!(s>B[0]))return 0;
+    if(s>=B[B.length-1])return C[C.length-1];
+    while(B[i+1]<=s)i++;
+    d=B[i+1]-B[i];
+    return C[i]+(s-B[i])*(W[i][0]+W[i][1]*(s-B[i])/d/2);
+  }
+  return {cum:cum,all:C[C.length-1],at:function(v){
+    var a=B[0],b=B[B.length-1],i,m;
+    for(i=0;i<50;i++){m=(a+b)/2;if(cum(m)<v)a=m;else b=m;}
+    return (a+b)/2;
+  }};
+}
+/* where a row is cut: as many lots as have width w and area a; null when not even one does */
+function bimLsCuts(row,o){
+  var P=bimLsProfile(row.rings),len=row.hi-row.lo,n=Math.min(BIM_LS.max,Math.floor(len/o.w+1e-6)),k=row.det||1,top,i,out;
+  function widths(){var C=[],i;for(i=1;i<n;i++)C.push(row.lo+len*i/n);return C;}
+  function areas(){var C=[],i;for(i=1;i<n;i++)C.push(P.at(P.all*i/n));return C;}
+  function good(C){
+    var i,s0,s1;
+    for(i=0;i<n;i++){
+      s0=i?C[i-1]:row.lo;s1=i<n-1?C[i]:row.hi;
+      if(s1-s0<o.w-1e-4)return false;
+      if(((i<n-1?P.cum(s1):P.all)-(i?P.cum(s0):0))*k<o.a*(1-1e-4))return false;
+    }
+    return true;
+  }
+  top=Math.min(n,Math.floor(P.all*k/o.a+1e-3));
+  function most(F){
+    for(n=top;n>0;n--)for(i=0;i<F.length;i++){out=F[i]();if(good(out))return out;}
+    return null;
+  }
+  /* equal areas when they are asked for; else as many as fit, their widths equal where that can be */
+  return o.even==='areas'&&most([areas])||most([widths,areas]);
+}
+/* ---- the streets: the sides in one line are one street ---- */
+function bimLsStreets(S){
+  var R=S.ring,n=R.length,g=bimLsSum(R)>0?1:-1,seen={},on={},G=[];
+  var L=R.map(function(a,i){var b=R[(i+1)%n],x=b[0]-a[0],y=b[1]-a[1],l=Math.sqrt(x*x+y*y)||1;return {i:i,a:a,b:b,len:l,u:[x/l,y/l],n:[-y/l*g,x/l*g]};});
+  function dot(p,q){return p[0]*q[0]+p[1]*q[1];}
+  S.streets.forEach(function(i){if(L[i])on[i]=1;});
+  L.filter(function(l){return on[l.i];}).sort(function(a,b){return b.len-a.len;}).forEach(function(m){
+    var legs=[m],i;
+    if(seen[m.i])return;
+    seen[m.i]=1;
+    [1,n-1].forEach(function(d){for(i=(m.i+d)%n;on[i]&&!seen[i]&&dot(L[i].u,m.u)>Math.cos(Math.PI/9);i=(i+d)%n){seen[i]=1;if(d===1)legs.push(L[i]);else legs.unshift(L[i]);}});
+    /* the ways the side lines can run: square to the street, or as the lot's own sides do */
+    var T=[m.n],e=[L[(legs[0].i+n-1)%n],L[(legs[legs.length-1].i+1)%n]];
+    e.forEach(function(l,j){
+      var d=j?l.u:[-l.u[0],-l.u[1]];
+      if(!on[l.i]&&l.len>1&&dot(d,m.n)>Math.cos(Math.PI/6)&&!T.some(function(t){return dot(t,d)>Math.cos(Math.PI/180);}))T.push(d);
+    });
+    G.push({m:m,u:m.u,n:m.n,legs:legs,ways:T});
+  });
+  return G;
+}
+function bimLsOn(p,q,legs){
+  /* a side of a lot can run over a bend in the street too slight to keep a corner: both its ends and its middle are on it */
+  return [p,q,[(p[0]+q[0])/2,(p[1]+q[1])/2]].every(function(x){
+    return legs.some(function(l){var a=(x[0]-l.a[0])*l.u[0]+(x[1]-l.a[1])*l.u[1],d=(x[0]-l.a[0])*l.n[0]+(x[1]-l.a[1])*l.n[1];return Math.abs(d)<BIM_LS.near&&a>-BIM_LS.near&&a<l.len+BIM_LS.near;});
+  });
+}
+/* the lots along one street, their sides running along d, out of the pieces L of the land */
+function bimLsRow(g,d,L){
+  var o=g.m.a,u=g.u,k=u[0]*d[1]-u[1]*d[0],s=[];
+  function to(p){var x=p[0]-o[0],y=p[1]-o[1];return [(x*d[1]-y*d[0])/k,(u[0]*y-u[1]*x)/k];}
+  function back(p){return [o[0]+u[0]*p[0]+d[0]*p[1],o[1]+u[1]*p[0]+d[1]*p[1]];}
+  g.legs.forEach(function(l){s.push(to(l.a)[0],to(l.b)[0]);});
+  return {rings:L.map(function(R){return R.map(to);}),lo:Math.min.apply(null,s),hi:Math.max.apply(null,s),det:Math.abs(k),
+    back:function(R){return R.map(back);},
+    face:function(p,q){return bimLsOn(p,q,g.legs);}};
+}
+/* ---- a road straight in ---- */
+/* where the line u = x crosses R, going in: [[v in, side, v out, side], ...] */
+function bimLsRay(R,x){
+  var X=[],out=[],i;
+  R.forEach(function(p,j){var q=R[(j+1)%R.length];if((p[0]<x)!==(q[0]<x))X.push([p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]),j]);});
+  X.sort(function(a,b){return a[0]-b[0];});
+  for(i=0;i+1<X.length;i+=2)out.push([X[i][0],X[i][1],X[i+1][0],X[i+1][1]]);
+  return out;
+}
+/* a road h wide on each side in w (0: none on that side) of u = x: {edge(v), at: where its edge bends, a, z, len, dead, round}; null when it cannot be */
+function bimLsRoad(R,on,x,h,sides,S){
+  var one=sides.length===1,mid=one?x+sides[0]*h/2:x,r=S.turn/2,cx=one?r:0,E,q,i,u,I,vc=Infinity,P,z;
+  function first(at){return bimLsRay(R,at).filter(function(k){return on[k[1]];})[0];}
+  E=first(mid);
+  if(!E||!sides.every(function(d){var e=first(x+d*h*0.99);return e&&e[2]>E[0];})||one&&!first(x+sides[0]*h*0.01))return null;
+  z={a:E[0],z:E[2],len:E[2]-E[0],dead:!on[E[3]],round:false,at:[],edge:function(){return h;}};
+  if(!z.dead||z.len<=S.dead||!(r>h/(one?2:1)))return z;
+  for(i=-8;i<=8;i++){
+    u=x+(one?sides[0]*r:0)+r*0.999*i/8;
+    I=bimLsRay(R,u).filter(function(k){return k[2]>E[0]+h&&k[0]<E[2];})[0];
+    if(!I)return null;
+    vc=Math.min(vc,I[2]-Math.sqrt(Math.max(0,r*r-(r*i/8)*(r*i/8))));
+  }
+  q=one?r:Math.sqrt(r*r-h*h);
+  if(vc-r<E[0]+h)return null;
+  P=[[vc-q,h]];
+  for(i=one?-8:-Math.floor(8*Math.asin(q/r)/(Math.PI/2)-1e-9);i<=8;i++){u=Math.sin(i*Math.PI/16);P.push([vc+r*u,Math.max(P.length<2&&!one?h:0,cx+Math.sqrt(Math.max(0,r*r*(1-u*u))))]);}
+  P.push([vc+r+0.001,0]);
+  P=P.filter(function(p,j){return !j||p[0]>P[j-1][0]+1e-9;});
+  z.z=vc+r;z.len=vc+r-E[0];z.round=true;z.at=P.map(function(p){return p[0];});
+  z.edge=function(v){
+    var j;
+    if(v<=P[0][0])return h;
+    for(j=1;j<P.length;j++)if(v<=P[j][0])return P[j-1][1]+(P[j][1]-P[j-1][1])*(v-P[j-1][0])/(P[j][0]-P[j-1][0]);
+    return 0;
+  };
+  return z;
+}
+/* the ring with a corner wherever a side passes one of the values B of its coordinate k */
+function bimLsBend(R,k,B){
+  var out=[];
+  R.forEach(function(p,i){
+    var q=R[(i+1)%R.length],X;
+    out.push(p);
+    X=B.filter(function(b){return (p[k]<b-1e-9&&q[k]>b+1e-9)||(p[k]>b+1e-9&&q[k]<b-1e-9);}).map(function(b){return (b-p[k])/(q[k]-p[k]);}).sort(function(a,b){return a-b;});
+    X.forEach(function(t){out.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);});
+  });
+  return out;
+}
+/* roads straight in from the street g, their lots on both sides; lone: one more road along the lot's own side, with lots on one side of it */
+function bimLsComb(g,d,k,lone,S,legs){
+  var o=g.m.a,U=[d[1],-d[0]],R=S.ring.map(function(p){var x=p[0]-o[0],y=p[1]-o[1];return [x*U[0]+y*U[1],x*d[0]+y*d[1]];}),on={},x0=Infinity,x1=-Infinity,m=lone?1:0,D,B=[],x,out={rows:[],roads:[]};
+  function back(P){return P.map(function(p){return [o[0]+U[0]*p[0]+d[0]*p[1],o[1]+U[1]*p[0]+d[1]*p[1]];});}
+  g.legs.forEach(function(l){on[l.i]=1;});
+  legs.forEach(function(l){if(l.u[0]*g.u[0]+l.u[1]*g.u[1]<-0.8)on[l.i]=1;});   /* a street behind: the road can run through */
+  R.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);});
+  D=(x1-x0-(k+m)*S.road)/(2*k+m);
+  if(D<S.w)return null;
+  x=x0;
+  if(lone===1){B.push([x,x+S.road+D,x,S.road,[1]]);x+=S.road+D;}
+  while(k--){B.push([x,x+2*D+S.road,x+D+S.road/2,S.road/2,[1,-1]]);x+=2*D+S.road;}
+  if(lone===-1)B.push([x,x+S.road+D,x+S.road+D,S.road,[-1]]);
+  B.forEach(function(b){
+    var z=bimLsRoad(R,on,b[2],b[3],b[4],S),L,area=0,P=[];
+    if(!z)return;
+    L=bimLsCutAll(bimLsCutAll([R],0,b[0]).a,0,b[1]).b;
+    b[4].forEach(function(e){
+      var c=b[4].length>1?bimLsCutAll(L,0,b[2])[e>0?'a':'b']:L,I=bimLsRay(R,b[2]+e*b[3]).filter(function(i){return i[2]>z.a+0.01&&i[0]<z.z;})[0],W;
+      function un(Q){return back(bimLsTidy(bimLsBend(Q,0,z.at).map(function(p){return [b[2]+e*(p[1]+z.edge(p[0])),p[0]];}),1e-6));}
+      if(!I)return;
+      c=c.map(function(Q){return bimLsBend(Q,1,z.at).map(function(p){return [p[1],e*(p[0]-b[2])-z.edge(p[1])];});});
+      W=bimLsCutAll(c,1,0);
+      out.rows.push({rings:W.a,lo:I[0],hi:Math.min(I[2],z.z),back:un,face:function(p,q){
+        var a=(p[0]+q[0])/2-o[0],y=(p[1]+q[1])/2-o[1],v=a*d[0]+y*d[1];
+        return Math.abs(e*(a*U[0]+y*U[1]-b[2])-z.edge(v))<BIM_LS.near&&v>I[0]-0.01&&v<z.z+0.01&&Math.abs((q[0]-p[0])*d[0]+(q[1]-p[1])*d[1])>1e-4;
+      }});
+      W=bimLsCutAll(W.b,0,z.z+0.002).b;
+      z.at.forEach(function(s){var y=bimLsCutAll(W,0,s);P=P.concat(y.b);W=y.a;});
+      P.concat(W).forEach(function(Q){
+        if(Q.every(function(p){return p[0]>I[2]+0.01;}))return;
+        area+=Math.abs(bimLsSum(Q));out.roads.push(un(Q));
+      });
+      P=[];
+    });
+    out.ways=(out.ways||0)+1;out.area=(out.area||0)+area;out.len=Math.max(out.len||0,z.len);out.round=out.round||z.round;out.dead=out.dead||z.dead;
+  });
+  return out.ways?out:null;
+}
+/* ---- the whole lot ---- */
+/* S {ring, streets: [sides], w, a, road, turn, dead, even: 'widths' or 'areas', none: no new road}. {lots: [{ring, area, front: [is each side
+   on a street or a road]}], roads: [rings], ways, area (the roads'), len, round, dead, left (land in no lot), plain (how many lots without a road)} or null */
+function bimLsPlan(S){
+  var G=bimLsStreets(S),legs=[].concat.apply([],G.map(function(g){return g.legs;})),all=Math.abs(bimLsSum(S.ring)),C=[],best,one,most,plain;
+  function add(c){
+    if(!c)return;
+    c.cuts=c.rows.map(function(r){
+      r.rings=r.rings.filter(function(R){var Q=r.back(R);return Q.some(function(p,i){return r.face(p,Q[(i+1)%Q.length]);});});
+      return r.rings.length&&r.hi>r.lo?bimLsCuts(r,S):null;
+    });
+    c.n=c.cuts.reduce(function(n,x){return n+(x?x.length+1:0);},0);
+    c.area=c.area||0;c.ways=c.ways||0;c.i=C.length;
+    if(c.n)C.push(c);
+  }
+  G.forEach(function(g,i){
+    g.ways.forEach(function(d){
+      var k,m,c;
+      add({rows:[bimLsRow(g,d,[S.ring])],roads:[]});
+      /* streets on both sides: two rows, back to back */
+      G.slice(i+1).forEach(function(h){
+        var f,v,X;
+        if(g.n[0]*h.n[0]+g.n[1]*h.n[1]>-0.85)return;
+        f=function(p){return [(p[0]-g.m.a[0])*g.u[0]+(p[1]-g.m.a[1])*g.u[1],(p[0]-g.m.a[0])*g.n[0]+(p[1]-g.m.a[1])*g.n[1]];};
+        v=(f(h.m.a)[1]+f(h.m.b)[1])/4;X=bimLsCut(S.ring.map(f),1,v);
+        function un(R){return R.map(function(p){return [g.m.a[0]+g.u[0]*p[0]+g.n[0]*p[1],g.m.a[1]+g.u[1]*p[0]+g.n[1]*p[1]];});}
+        h.ways.forEach(function(e){add({rows:[bimLsRow(g,d,X.b.map(un)),bimLsRow(h,e,X.a.map(un))],roads:[]});});
+      });
+      if(S.none)return;
+      for(k=0;k<40;k++){
+        for(m=k?0:1,c=false;m<3;m++)if(k+(m?1:0)>0){var x=bimLsComb(g,d,k,[0,1,-1][m],S,legs);if(x)c=true;add(x);}
+        if(!c&&k>1)break;
+      }
+    });
+  });
+  C.sort(function(a,b){return b.n-a.n||a.area-b.area||a.i-b.i;});
+  /* the most lots, then the least road, among those with a road or without one; ok: is it good enough */
+  function pick(road,ok){
+    var best=null;
+    C.some(function(c){
+      var N;
+      if(!c.ways===road||!ok(c.n,(all-c.area)/c.n,c.area*0.9))return false;
+      if(best&&c.n<best.lots.length)return true;
+      N=bimLsMake(c,S,legs,all);
+      if(!N.lots.length||!ok(N.lots.length,(all-N.area-N.left)/N.lots.length,N.area))return false;
+      if(!best||N.lots.length>best.lots.length||N.lots.length===best.lots.length&&(N.area<best.area-0.01||Math.abs(N.area-best.area)<=0.01&&N.left<best.left-0.01))best=N;
+      return false;
+    });
+    return best;
+  }
+  one=pick(false,function(){return true;});plain=one?one.lots.length:0;
+  /* a road is worth it when the lots it adds hold more land than it takes; S.most: whenever it adds one */
+  most=pick(true,function(n){return n>plain;});
+  best=(S.most?most:most&&pick(true,function(n,a,road){return (n-plain)*a>=road;}))||one;
+  if(!best)return null;
+  best.plain=plain;
+  best.more=most&&most.lots.length>best.lots.length?{n:most.lots.length,ways:most.ways,area:most.area}:null;
+  return best;
+}
+/* the rings of the plan c */
+function bimLsMake(c,S,legs,all){
+  var lots=[],got=0,mm=function(p){return [Math.round(p[0]*1000)/1000,Math.round(p[1]*1000)/1000];};
+  c.rows.forEach(function(r,i){
+    var rest=r.rings,cuts=c.cuts[i];
+    if(!cuts)return;
+    cuts.concat([null]).forEach(function(s){
+      var x=s===null?{a:[],b:rest}:bimLsCutAll(rest,0,s),top=null;
+      rest=x.a;
+      x.b.forEach(function(Q){
+        var P=bimLsTidy(r.back(Q),0.0005),w=0,f,a=Math.abs(bimLsSum(P));
+        f=P.map(function(p,j){var q=P[(j+1)%P.length],y=r.face(p,q);if(y)w+=Math.sqrt((p[0]-q[0])*(p[0]-q[0])+(p[1]-q[1])*(p[1]-q[1]));return y||bimLsOn(p,q,legs);});
+        if(w>=S.w*0.8&&a>=S.a*0.999&&(!top||a>top.area))top={ring:P,area:a,front:f};
+      });
+      if(top)lots.push(top);
+    });
+  });
+  lots.forEach(function(l){got+=l.area;l.ring=l.ring.map(mm);});
+  return {lots:lots,roads:c.roads.map(function(R){return R.map(mm);}),ways:c.ways,area:c.area,len:c.len||0,round:!!c.round,dead:!!c.dead,left:Math.max(0,all-got-c.area)};
+}
+/* ---- words and numbers ---- */
+/* each side's setback, z {front, side, rear}: a side on a street or road is a front, the one facing it across the lot a rear */
+function bimLsBacks(l,z){
+  var R=l.ring,n=R.length,g=bimLsSum(R)>0?1:-1,N,m=-1;
+  N=R.map(function(a,i){var b=R[(i+1)%n],x=b[0]-a[0],y=b[1]-a[1],L=Math.sqrt(x*x+y*y)||1;if(l.front[i]&&(m<0||L>N0(m)))m=i;return [-y/L*g,x/L*g];});
+  function N0(i){var a=R[i],b=R[(i+1)%n];return Math.sqrt((a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1]));}
+  return R.map(function(a,i){
+    var k=l.front[i]?'front':m>=0&&N[i][0]*N[m][0]+N[i][1]*N[m][1]<-0.7?'rear':'side';
+    return +(z&&z[k])||0;
+  });
+}
+/* a point inside the ring, in the middle of its widest part */
+function bimLsMid(R){
+  var a=0,x=0,y=0,q,I,ys=R.map(function(p){return p[1];});
+  R.forEach(function(p,i){var b=R[(i+1)%R.length],c=p[0]*b[1]-b[0]*p[1];a+=c;x+=(p[0]+b[0])*c;y+=(p[1]+b[1])*c;});
+  q=Math.abs(a)>1e-9?[x/(3*a),y/(3*a)]:R[0];
+  I=bimLsRay(R.map(function(p){return [p[1],p[0]];}),q[1]);
+  if(!I.length)I=bimLsRay(R.map(function(p){return [p[1],p[0]];}),(Math.min.apply(null,ys)+Math.max.apply(null,ys))/2);
+  if(I.some(function(k){return q[0]>k[0]&&q[0]<k[2];}))return q;
+  I.sort(function(k,l){return (l[2]-l[0])-(k[2]-k[0]);});
+  return I.length?[(I[0][0]+I[0][2])/2,q[1]]:q;
+}
+/* lot-split-run.js -- V397 (docs/work-orders/v397/SPEC.md): the site's lot split into smaller lots from the Site step. The lots are pinned property
+   lines of their own on the layer Lots, o.part {k, area}, and the lot they come from stays as it is: it is still the one the zoning, the
+   studies and the sheets read (bimIsLot). A new road is flat paving, o.parking 'way'. The first lot keeps the record: o.split {set, sig,
+   ways, area, len, round, dead, left, plain, zone}. Worked out again when the lot, its zoning or a setting changes. */
+var A3D_LS={open:false,set:{},rev:-1,objs:null,now:null,tried:'',why:''};
+var BIM_LS_LIM={w:[2,500],a:[10,1e6],road:[3,40],turn:[0,60]};
+/* ---- the facts ---- */
+function bimLsParts(){return A3D.objs.filter(function(o){return !!o.part;});}
+function bimLsRec(){return A3D.objs.filter(function(o){return !!o.split;})[0]||null;}
+function bimLsSet(){var r=bimLsRec();return r?r.split.set||{}:A3D_LS.set;}
+/* the least lot of the zoning's own table, when the limits came from a city that has one: {code, w, a, say} in metres, or null */
+function bimLsZone(z){
+  var s=BIM_SL_SERVICES.filter(function(v){return v.table&&String(z.source||'').indexOf(v.name)===0;})[0],T=s&&bimStd(s.table,'districts'),k=String(z.district||'').trim().toUpperCase(),r=T&&Object.prototype.hasOwnProperty.call(T,k)?T[k]:null;
+  return r&&r.lot?{code:k,w:r.lot[0]*0.3048,a:r.lot[1]*0.09290304,say:r.lotSay?BIM_ZD_SAY[r.lotSay]:''}:null;
+}
+/* what the split is worked out from; null when there is no lot */
+function bimLsGround(){
+  var P=bimZnProperty(),z=bimZn(),G=P?bimZnLegs(P,z.frontLeg,z.legRoles):null,set=bimLsSet(),us,Z,S,on;
+  if(!G||G.ring.length<3)return null;
+  us=bimStdPlace()?bimStdPlace().cc==='us':bimUnFeet();Z=bimLsZone(z);
+  on=set.streets&&set.streets.n===G.ring.length?set.streets.on:G.legs.map(function(l,i){return l.role==='front'?i:-1;}).filter(function(i){return i>=0;});
+  /* where no table says: 50 ft and 5,000 sq ft, or 15 m and 450 m2; a road of 40 ft or 12 m with its sidewalks. Usual sizes, no rule */
+  S={ring:G.ring,streets:on,legs:G.legs,y:G.y0,zone:Z,us:us,even:set.even==='areas'?'areas':'widths',none:set.roads==='none',most:set.roads==='most',dead:BIM_LS.dead,
+    w:set.w||(Z?Z.w:us?15.24:15),a:set.a||(Z?Z.a:us?464.5152:450),road:set.road||(us?12.192:12),turn:set.turn>=0?set.turn:BIM_LS.turn,
+    yard:{front:+z.front||0,side:+z.side||0,rear:+z.rear||0}};
+  S.sig=JSON.stringify([S.ring,S.streets,S.w,S.a,S.road,S.turn,S.even,S.none,S.most,S.y,S.yard],function(k,v){return typeof v==='number'?Math.round(v*1000)/1000+0:v;});
+  return S;
+}
+function bimLsNow(){
+  var D=A3D_LS;
+  if(D.rev!==A3D_REV||D.objs!==A3D.objs){D.now=bimLsGround();D.rev=A3D_REV;D.objs=A3D.objs;}
+  return D.now;
+}
+/* the small lot under the point [x, z], or null */
+function bimLsAt(p){return bimLsParts().filter(function(o){return bimLayerShown(o)&&bimPointInPoly(p,bimPropertyGeometry(o).ring);})[0]||null;}
+/* ---- drawing it ---- */
+function bimLsClear(){A3D.objs=A3D.objs.filter(function(o){return !o.part&&o.parking!=='way';});}
+function bimLsPut(S,N){
+  var had=bimLsParts().map(function(o){return o.id;}),way=A3D.objs.filter(function(o){return o.parking==='way';})[0],set=bimLsSet(),ly=bimLayerByName('Lots')||bimLayerNew({name:'Lots',color:'#3f8f5b'}),was=A3D.counts.property||0,m;
+  bimLsClear();
+  if(N.roads.length){
+    m={v:[],f:[],fe:[]};
+    N.roads.forEach(function(P){
+      var q=padMesh(sketchCCW(P),S.y,0.03),n=m.v.length;
+      q.v.forEach(function(p){m.v.push(p.map(function(x){return Math.round(x*1000)/1000;}));});
+      q.f.forEach(function(f){m.f.push(f.map(function(k){return k+n;}));});
+    });
+    A3D.objs.push({id:way?way.id:'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:N.ways===1?'New road':'New roads',pos:[0,0,0],mesh:m,col:'#9a9fa5',layer:ly?ly.id:A3D.activeLayer,locked:true,
+      bim:{type:'road'},parking:'way',way:{rings:N.roads,area:Math.round(N.area)}});
+  }
+  N.lots.forEach(function(l,i){
+    var o=bimNewProperty(l.ring[0],bimLegsFromRing(l.ring)),b=bimLsBacks(l,S.yard);
+    if(had[i])o.id=had[i];
+    o.name='Lot '+(i+1);o.y=S.y;o.col='#3f8f5b';o.locked=true;o.part={k:i+1,area:Math.round(l.area*100)/100};
+    if(ly)o.layer=ly.id;
+    if(b.length===o.legs.length)o.setbacks=b;
+    if(!i)o.split={set:set,sig:S.sig,ways:N.ways,area:N.area,len:N.len,round:N.round,dead:N.dead,left:N.left,plain:N.plain,more:S.none?null:N.more};
+    A3D.objs.push(o);
+  });
+  A3D.counts.property=was;   /* they have names of their own */
+}
+function bimLsShow(){
+  refreshTree();refreshLayers();refreshProps();paint();bimPbDraw();
+  bimPbRedo('a3d-lsc',bimLsCardHtml);
+}
+function bimLsHeld(f){var was=undoSuspend;setUndoSuspend(true);try{f();}finally{setUndoSuspend(was);}}
+function bimLsLen(v){return bimUnLenOr(v,bimDispNum(v,1)+' m');}
+function bimLsSq(v){return bimUnAreaOr(v,bimLvGroup(bimDispNum(v,0))+' m\u00b2');}
+function bimLsNone(S){
+  return 'No lot of '+bimLsLen(S.w)+' by '+bimLsSq(S.a)+' fits'+(S.streets.length?', with a side on a street or a new road':': say which side is on a street')+'. Try smaller ones in Settings';
+}
+/* pressed: true when the lot was split */
+function bimLsLay(){
+  var S,N;
+  A3D_LS.rev=-1;S=bimLsNow();
+  if(!S){a3dToast('Draw the lot first');return false;}
+  N=bimLsPlan(S);
+  if(!N){A3D_LS.why=bimLsNone(S);a3dToast(A3D_LS.why);bimLsShow();return false;}
+  A3D_LS.why='';
+  pushUndo();bimLsHeld(function(){bimLsPut(S,N);});
+  saveSoon();bimLsShow();
+  a3dToast(N.lots.length+(N.lots.length===1?' lot fits':' lots')+(N.ways?', on '+(N.ways===1?'a new road':N.ways+' new roads'):''));
+  return true;
+}
+/* the lot, its zoning or a setting changed: split again, as part of the same undo step. Called by the path, never while a pointer is down */
+function bimLsFollow(){
+  var D=A3D_LS,r=bimLsRec(),S,N;
+  if(!r)return;
+  S=bimLsNow();
+  if(!S||S.sig===r.split.sig||S.sig===D.tried)return;
+  D.tried=S.sig;N=bimLsPlan(S);D.why=N?'':bimLsNone(S);
+  if(N)bimLsHeld(function(){bimLsPut(S,N);});
+  else a3dToast(D.why+'. The lots drawn are the earlier ones');
+  if(N){D.tried='';saveSoon();}
+  bimLsShow();
+}
+function bimLsOut(){
+  var r=bimLsRec();
+  if(!bimLsParts().length&&!A3D.objs.some(function(o){return o.parking==='way';}))return false;
+  if(r)A3D_LS.set=r.split.set||{};
+  A3D_LS.why='';
+  pushUndo();
+  if(bimLsParts().some(function(o){return o.id===A3D.sel;})){A3D.sel=null;A3D.selSet=[];}
+  bimLsClear();saveSoon();bimLsShow();
+  return true;
+}
+/* a setting: kept with the lots, in one undo step */
+function bimLsPutSet(k,v){
+  var r=bimLsRec(),s={},x,h=bimLsSet();
+  for(x in h)s[x]=h[x];
+  if(v===null||v===undefined||v===false)delete s[k];else s[k]=v;
+  A3D_LS.tried='';A3D_LS.why='';
+  if(!r){A3D_LS.set=s;A3D_LS.rev=-1;bimLsShow();return true;}
+  pushUndo();
+  x={};Object.keys(r.split).forEach(function(q){x[q]=r.split[q];});x.set=s;r.split=x;
+  A3D_LS.rev=-1;saveSoon();bimLsFollow();bimLsShow();
+  return true;
+}
+/* a field of the card */
+function bimLsField(t){
+  var k=t.getAttribute('data-ls'),L=BIM_LS_LIM[k],v,S,on;
+  if(k==='roads')return bimLsPutSet('roads',t.value||null);
+  if(k==='even')return bimLsPutSet('even',t.value==='areas'?'areas':null);
+  if(k.indexOf('st:')===0){
+    S=bimLsNow();if(!S)return false;
+    v=+k.slice(3);on=S.streets.filter(function(i){return i!==v;});
+    if(t.checked)on.push(v);
+    if(!on.length){a3dToast('A lot needs a street: tick another side first');t.checked=true;return false;}
+    return bimLsPutSet('streets',{n:S.ring.length,on:on.sort(function(a,b){return a-b;})});
+  }
+  v=String(t.value).trim();
+  if(v==='')v=null;
+  else if(k==='a'){v=parseFloat(v.replace(/[\s,]/g,''));if(bimUnFeet())v*=0.09290304;}
+  else v=bimUnGet(t);
+  if(v!==null&&!(v>=L[0]&&v<=L[1])){
+    a3dToast('From '+(k==='a'?bimLsSq(L[0])+' to '+bimLsSq(L[1]):bimLsLen(L[0])+' to '+bimLsLen(L[1])));
+    t.value=t.defaultValue;return false;
+  }
+  return bimLsPutSet(k,v);
+}
+/* ---- the card ---- */
+/* the way a side faces, from true north */
+function bimLsWay(l){
+  var a=Math.atan2(-l.n[0],l.n[1])*180/Math.PI-bimTrueNorthDeg();
+  return ['North','North-east','East','South-east','South','South-west','West','North-west'][Math.round(((a%360)+360)%360/45)%8];
+}
+function bimLsSizes(L){
+  var a=L.map(function(o){return o.part.area;}),x=Math.min.apply(null,a),y=Math.max.apply(null,a),s=bimLsSq(x),t=bimLsSq(y);
+  return s===t?s+(L.length>1?' each':''):s+' to '+t;
+}
+function bimLsCardHtml(){
+  var D=A3D_LS,S=bimZnProperty()?bimLsNow():null,r=bimLsRec(),L=bimLsParts(),p,h,all;
+  function b(a,t){return '<button type="button" class="a3d-btn" data-paact="ls:'+a+'">'+t+'</button>';}
+  function f(t,i){return '<label><span>'+t+'</span>'+i+'</label>';}
+  if(!S&&!L.length)return '';
+  h='<div class="a3d-dc a3d-pkc a3d-lsc"><b>Smaller lots</b>';
+  if(r){
+    p=r.split;all=S?Math.abs(bimPolyArea(S.ring)):0;
+    h+='<p>'+L.length+(L.length===1?' lot, ':' lots, ')+bimLsSizes(L)+'.</p>';
+    if(p.ways)h+='<p>'+(p.ways===1?'A new road, ':p.ways+' new roads, the longest ')+bimLsLen(p.len)+' long, '+(p.ways===1?'takes ':'take ')+(all?bimDispNum(100*p.area/all,0)+' % of the land':bimLsSq(p.area))+'. Without '+(p.ways===1?'it: ':'them: ')+(p.plain?p.plain+(p.plain===1?' lot':' lots'):'none')+'.</p>';
+    if(p.dead&&p.len>BIM_LS.dead)h+='<p>'+(p.round?'It ends in a turning circle, as the fire code used across the United States asks past 150 ft.':'It is a dead end with no turning circle: the fire code used across the United States asks for one past 150 ft.')+(p.len>BIM_LS.most?' Past 750 ft it also needs an approval of its own.':'')+'</p>';
+    if(p.more)h+='<p>With '+(p.more.ways===1?'a new road':p.more.ways+' new roads')+': '+p.more.n+' lots, but '+(p.more.ways===1?'it takes ':'they take ')+(all?bimDispNum(100*p.more.area/all,0)+' % of the land':bimLsSq(p.more.area))+', more than the added lots hold. To have '+(p.more.ways===1?'it':'them')+', set A new road to For most lots.</p>';
+    if(p.left>=1)h+='<p>'+bimLsSq(p.left)+' is in no lot.</p>';
+  }else h+='<p>Split this lot into as many as fit, each on a street or a new road.</p>';
+  if(D.why)h+='<p role="status">'+bimEsc(D.why)+'.</p>';
+  if(S&&S.zone)h+='<p>'+bimEsc(S.zone.code)+' asks for lots of at least '+bimLsLen(S.zone.w)+' by '+bimLsSq(S.zone.a)+'.'+(S.w<S.zone.w-0.001||S.a<S.zone.a-0.01?' <b>Yours are set smaller.</b>':'')+(S.zone.say?' '+bimEsc(S.zone.say):'')+'</p>';
+  h+='<div class="a3d-pacb">'+(L.length?(r?'':b('lay','Split it again'))+b('out','Take them out'):b('lay','Split into lots'))+(S?b('set',D.open?'Less':'Settings'):'')+'</div>';
+  if(!D.open||!S)return h+'</div>';
+  h+=f(bimLenLabel('Width, at least'),bimUnField('data-ls="w"',S.w))+
+    f('Area, at least ('+(bimUnFeet()?'ft\u00b2':'m\u00b2')+')','<input type="text" inputmode="decimal" autocomplete="off" data-ls="a" value="'+(bimUnFeet()?bimUnSq(S.a):bimDispNum(S.a,1))+'">')+
+    f('Make equal','<select data-ls="even"><option value="widths">Their widths</option><option value="areas"'+(S.even==='areas'?' selected':'')+'>Their areas</option></select>')+
+    f('A new road','<select data-ls="roads"><option value="">If worth it</option><option value="most"'+(S.most?' selected':'')+'>For most lots</option><option value="none"'+(S.none?' selected':'')+'>Never</option></select>');
+  if(!S.none)h+=f(bimLenLabel('Road, with its sidewalks'),bimUnField('data-ls="road"',S.road))+f(bimLenLabel('Turning circle, across'),bimUnField('data-ls="turn"',S.turn));
+  h+='<fieldset><legend>On a street</legend>'+S.legs.map(function(l,i){return {l:l,i:i};}).filter(function(x){return x.l.len>=3||S.streets.indexOf(x.i)>=0;}).slice(0,12).map(function(x){
+    return '<label><input type="checkbox" data-ls="st:'+x.i+'"'+(S.streets.indexOf(x.i)>=0?' checked':'')+'> '+bimLsWay(x.l)+' side, '+bimLsLen(x.l.len)+'</label>';}).join('')+'</fieldset>';
+  return h+'<small>A layout to study, not a legal subdivision: a surveyor draws that and the city approves it. '+(S.zone?'The least width and area are the zoning\'s, before overlays. ':'The least width and area are usual sizes, not a rule: type your city\'s. ')+'The setbacks of the zoning are drawn on each lot.</small></div>';
+}
+function bimLsAct(a){
+  if(a==='set'){A3D_LS.open=!A3D_LS.open;return bimPbRedo('a3d-lsc',bimLsCardHtml);}
+  return a==='out'?bimLsOut():bimLsLay();
+}
+/* the command */
+function bimLsStart(){
+  var ok=!!bimLsRec()||bimLsLay();
+  if(ok)bimCdSee(bimLsParts().map(function(o){return o.id;}));
+  if(bimZnProperty())bimPbOpen(document.querySelector('#a3d-path [data-pa="site"]')?'site':'all');
+  return ok;
+}
+/* ---- on the drawing ---- */
+/* a small lot's words: its number and its area */
+function bimLsText(o){return o.name+'  '+bimLsSq(o.part.area);}
+function bimLsDraw(ctx,V,W,H,o,S,sel){
+  var P=S.g.ring.map(function(p){return toScreen([p[0],S.y,p[1]],V,W,H);}),x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity,m,t,w,dark=!A3D.pic&&!A3D_PLOT.on&&!bimLkLight();
+  if(P.some(function(p){return !p||!isFinite(p[0]+p[1])||!A3D.flat&&p[2]<=0.5;}))return;
+  ctx.beginPath();
+  P.forEach(function(p,i){if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);});
+  ctx.closePath();
+  if(A3D.pic&&A3D.pic.lot){ctx.fillStyle=o.part.k%2?'rgba(63,143,91,0.16)':'rgba(63,143,91,0.08)';ctx.fill();}   /* only where it is drawn under the model */
+  ctx.strokeStyle=sel?'#4ea1ff':'#3f8f5b';ctx.lineWidth=sel?2.2:1.4;ctx.stroke();
+  if(A3D.pic&&!A3D.pic.notes)return;
+  m=bimLsMid(S.g.ring);m=toScreen([m[0],S.y,m[1]],V,W,H);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  t=bimLsSq(o.part.area);ctx.font='11px system-ui,sans-serif';w=ctx.measureText(t).width;
+  function say(s,y,b){
+    ctx.font=(b?'600 13px':'11px')+' system-ui,sans-serif';ctx.lineWidth=3;ctx.lineJoin='round';ctx.strokeStyle=dark?'rgba(20,24,28,0.9)':'rgba(255,255,255,0.9)';ctx.strokeText(s,m[0],y);ctx.fillStyle=dark?'#a9dfbd':'#17452a';ctx.fillText(s,m[0],y);
+  }
+  if(x1-x0>w+8&&y1-y0>34&&Math.abs(bimPolyArea(P))>55*(w+8)){say(String(o.part.k),m[1]-7,true);say(t,m[1]+8,false);}
+  else if(x1-x0>14&&y1-y0>14)say(String(o.part.k),m[1],true);
 }
 /* start-kinds-run.js -- V385 (docs/work-orders/v385/SPEC.md): the three ready templates in the app: a new project from Home, and the
    first design from the path's Mass step. The project's kind is kept with its site (A3D.site.start). */
@@ -72920,7 +73485,8 @@ function bimOmRows(F){
   function add(k,t,off,sep){R.push({k:k,t:t,off:off||'',sep:!!sep});}
   if(!F.n){
     if(F.lot){add('lot','Use this lot','');add('join','Merge with the next lot...','');}
-    if(F.lot||F.own)add('shape','Make a shape from the lot','');   /* V393 */
+    if(F.lot||F.own)add('shape',F.part?'Make a shape from '+F.part:'Make a shape from the lot','');   /* V393 */
+    if(F.own)add('split',F.part?'Smaller lots...':'Split into smaller lots','');   /* V397 */
     add('mass','Draw a mass','',!!(F.lot||F.own));
     if(F.clip)add('paste','Paste here','');
     add('showall','Show all'+(F.hidden?' ('+F.hidden+' hidden)':''),F.hidden?'':'Nothing is hidden');
@@ -72984,7 +73550,7 @@ function bimOmClose(focus){
 function bimOmFacts(ground){
   var ids=ground?[]:bimOmIds().filter(objById),o=ids.length===1?objById(ids[0]):null,M=o?bimPtMeasure(o):null,F={n:ids.length,hidden:A3D_HID.n,clip:bimCbHas(),last:bimSmLast(3)};   /* __acad3dV393 */
   if(!ids.length){
-    F.lot=A3D_OM.lot>=0;F.own=A3D_OM.own&&!F.lot;F.undo=UNDO_STACK.length>0;F.any=A3D.objs.length>0;
+    F.lot=A3D_OM.lot>=0;F.own=A3D_OM.own&&!F.lot;F.part=F.own&&A3D_OM.part?A3D_OM.part.name:'';F.undo=UNDO_STACK.length>0;F.any=A3D.objs.length>0;
     return F;
   }
   F.locked=ids.filter(function(id){return bimIsLocked(objById(id));}).length;
@@ -73045,6 +73611,7 @@ function bimOmAt(x,y,cx,cy){
   A3D_OM.xy=[x,y];
   g=o?null:groundPoint(x,y,bimShadowGround());p=g?bimZnProperty():null;
   A3D_OM.own=!!p&&bimPointInPoly([g[0],g[2]],bimPropertyGeometry(p).ring||[]);   /* __acad3dV393 */
+  A3D_OM.part=g?bimLsAt([g[0],g[2]]):null;   /* __acad3dV397 */
   if(g&&bimSltOn()&&bimSltPress(x,y))A3D_OM.lot=A3D_SLT.sel;else A3D_OM.lot=-1;
   paint();
   bimOmOpen(!o,cx,cy);
@@ -73058,7 +73625,7 @@ function bimOmByKey(){
   var r,g,ids=bimOmIds();
   if(!A3D.on||A3D.sk||A3D.conPick||bimSheetOnScreen()||!el.cv)return false;
   paint();r=el.cv.getBoundingClientRect();g=A3D.gizmo;
-  A3D_OM.face=null;A3D_OM.xy=null;A3D_OM.own=!ids.length&&!!bimZnProperty();A3D_OM.lot=bimSltOn()?A3D_SLT.sel:-1;
+  A3D_OM.face=null;A3D_OM.xy=null;A3D_OM.own=!ids.length&&!!bimZnProperty();A3D_OM.part=null;A3D_OM.lot=bimSltOn()?A3D_SLT.sel:-1;
   bimOmOpen(!ids.length,r.left+(ids.length&&g?Math.max(0,Math.min(r.width,g.ox)):r.width/2),r.top+(ids.length&&g?Math.max(0,Math.min(r.height,g.oy)):r.height/3));
   return true;
 }
@@ -73100,9 +73667,10 @@ function bimOmRun(k){
   if(/^run:/.test(k)){bimCmdRun(k.slice(4));return;}   /* __acad3dV393 */
   if(k==='paste'){if(A3D_OM.xy)bimCbPaste(A3D_OM.xy[0],A3D_OM.xy[1]);else bimCbHere();return;}
   if(k==='join'){bimLjAsk(true);return;}
-  if(k==='shape'){if(ids.length||A3D_OM.lot<0)bimLjShapeOf(-1,ids.length?objById(id):bimZnProperty());else bimLjShapeOf(A3D_OM.lot);return;}
+  if(k==='shape'){if(ids.length||A3D_OM.lot<0)bimLjShapeOf(-1,ids.length?objById(id):A3D_OM.part||bimZnProperty());else bimLjShapeOf(A3D_OM.lot);return;}
   if(k==='choose'){bimSmChoose(at);return;}
   if(k==='lot'){bimSltUse();return;}
+  if(k==='split'){bimLsStart();return;}   /* __acad3dV397 */
   if(k==='mass'){bimTpMass();return;}
   if(k==='showall'){bimOmShowAll();return;}
   if(k==='fit'){fitScene();return;}
@@ -90907,7 +91475,8 @@ function bimXvNext(state,action) {
       }else if(bimIsProperty(o)){   /* __acad3dV103 */
         var pgV=bimPropertyGeometry(o),lkv;
         poly(pgV.ring,true,o.id,null,rg,false);
-        for(lkv=0;lkv<o.legs.length&&lkv+1<pgV.pts.length;lkv++)
+        if(o.part)txt(bimLsMid(pgV.ring),bimLsText(o),2.4,o.id,null,rg);   /* __acad3dV397 */
+        else for(lkv=0;lkv<o.legs.length&&lkv+1<pgV.pts.length;lkv++)
           txt([(pgV.pts[lkv][0]+pgV.pts[lkv+1][0])/2,(pgV.pts[lkv][1]+pgV.pts[lkv+1][1])/2],
               bimFormatBearing(o.legs[lkv].az)+' '+o.legs[lkv].d.toFixed(2),2.4,o.id,null,rg);
       }else if(o.t==='roomtag'){   /* __acad3dV101 */
@@ -101572,7 +102141,7 @@ function bimPaRemake(o){
    opens a card with what it is waiting for and one button; nothing runs by itself. Where the row is too short for the steps, one
    chip: the next step and how many are done. The facts are worked out once for each state of the project, never while a pointer
    is down. */
-var A3D_PA={timer:0,down:false,rev:-1,objs:null,f:null,ms:0,last:'',open:'',from:null,ctx:null,w:{}};
+var A3D_PA={timer:0,down:false,rev:-1,objs:null,f:null,ms:0,last:'',open:'',from:null,redo:{},ctx:null,w:{}};
 var BIM_PA_SAY={done:'done',todo:'not started',old:'out of date',part:'something missing'};
 /* ---- the facts ---- */
 function bimPbFacts(){
@@ -101675,7 +102244,7 @@ function bimPbSiteHtml(s,F,b,g){
   function btn(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="'+act+'">'+bimEsc(t)+'</button>';}
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
     '<form class="a3d-pafind" data-pbaddr="1"><input type="search" maxlength="200" placeholder="Street and town" aria-label="The site\'s address" value="'+bimEsc(A3D_PA.addr||A3D.site&&A3D.site.address||'')+'"><button type="submit" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'">Find</button></form>'+
-    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(s.act==='drawlot'?btn('property','Type its bearings'):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
+    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(s.act==='drawlot'?btn('property','Type its bearings'):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+(F.p.lot?bimLsCardHtml():'')+bimCsViewsHtml(s.id)+'</div>';
 }
 function bimPbCardHtml(k,F){
   if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
@@ -101742,6 +102311,7 @@ function bimPbOpen(k){
       var key=ev.target.getAttribute('data-dc');
       if(key)bimDcSet(key,ev.target.value);
       if(ev.target.getAttribute('data-pk'))bimPkField(ev.target);   /* __acad3dV396 */
+      if(ev.target.getAttribute('data-ls'))bimLsField(ev.target);   /* __acad3dV397 */
     });
     c.addEventListener('submit',function(ev){
       var r;
@@ -101777,6 +102347,26 @@ function bimPbOpen(k){
   if((fresh||had)&&c.querySelector('button'))(k==='site'&&c.querySelector('input')||c.querySelector('button')).focus();
   return true;
 }
+/* __acad3dV397: one part of the open card, the one of this class, written again where it stands (html gives it): the focus and the rest of the
+   card stay. After the press or the Tab that asked for it, and never with a pointer down: then with the path's next tick */
+function bimPbRedo(cls,html){A3D_PA.redo[cls]=html;setTimeout(bimPbRedoNow,0);return true;}
+function bimPbRedoNow(){
+  var P=A3D_PA,R=P.redo;
+  if(P.down)return;
+  P.redo={};
+  Object.keys(R).forEach(function(cls){
+    var c=document.querySelector('#a3d-pacard .'+cls),f=document.activeElement,t=document.createElement('div'),k,n;
+    if(!c)return;
+    t.innerHTML=R[cls]();n=t.firstChild;
+    if(!n){bimPbOpen(P.open);return;}
+    k=c.contains(f)?['data-ls','data-pk','data-paact'].filter(function(a){return f.hasAttribute(a);})[0]:'';
+    k=k?'['+k+'="'+f.getAttribute(k)+'"]':'';
+    f=c.contains(f)?f:null;
+    c.parentNode.replaceChild(n,c);
+    f=f&&(k&&n.querySelector(k)||n.querySelector('button'));
+    if(f)f.focus();
+  });
+}
 /* a card's button */
 function bimPbAct(a){
   if(a==='program'){bimPbOpen('');return bimRtOpen(true);}   /* __acad3dV392 */
@@ -101786,6 +102376,7 @@ function bimPbAct(a){
   }
   if(a==='dc:last'){bimDcUseLast();return bimPbOpen(A3D_PA.open);}
   if(a.indexOf('pk:')===0)return bimPkAct(a.slice(3));   /* __acad3dV396 */
+  if(a.indexOf('ls:')===0)return bimLsAct(a.slice(3));   /* __acad3dV397 */
   if(a==='dc:lines'){bimPbOpen('');return bimPfmOpen();}
   if(a==='op:more'||a==='op:rename'){
     A3D_PA.more=a==='op:more'?'menu':'name';bimPbOpen(A3D_PA.open);
@@ -101825,7 +102416,7 @@ function bimPbAct(a){
 }
 function bimPbTick(){
   if(document.hidden||A3D_PA.down)return;
-  try{bimPkFollow();bimPbDraw();}catch(e){if(!A3D_PA.bad){A3D_PA.bad=true;console.warn('[BIM] The path bar could not be drawn',e);}}
+  try{bimPbRedoNow();bimLsFollow();bimPkFollow();bimPbDraw();}catch(e){if(!A3D_PA.bad){A3D_PA.bad=true;console.warn('[BIM] The path bar could not be drawn',e);}}
 }
 function bimPbStart(){
   var P=A3D_PA;
@@ -105407,6 +105998,7 @@ var BIM_WORDS=[
   [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
   [['shear tab'],['craft:detail:act:sheartabs']],
   [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','cmd:PROPERTYLINE']],
+  [['subdivide','subdivision','split the lot','split a lot','smaller lots','divide the land','plots','cul-de-sac'],['cmd:SPLITLOT']],
   [['parking','car park','parking lot','parking spaces','stalls'],['cmd:PARKING']],
   [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE']],
   [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
@@ -105587,6 +106179,7 @@ function bimWdNote(q,T){
     ORTHO:'orthogonal perpendicular',GRID:'snap grid',SHORTCUTS:'keyboard keys help hotkeys',LAYOUT:'sheet paper',PSPACE:'paper sheet',
     MSPACE:'model viewport',GIZMO:'transform move handles',BOUNDARY:'region outline',DIVIDE:'split equal points',MEASURE:'spacing points',
     COPYCLIP:'copy clipboard ctrl c',PASTECLIP:'paste clipboard ctrl v stack on top of building roof',SELECTSIMILAR:'select all of same type instances similar filter',ISOLATEOBJECTS:'isolate show only hide others',UNISOLATEOBJECTS:'show all unhide end isolate',
+    SPLITLOT:'subdivide subdivision lots parcels plots divide land new road cul-de-sac',
     PARKING:'car park lot stalls bays spaces cars surface accessible layout',
     LIGHTLOOK:'light dark theme white background day night appearance',PANELLAYOUTS:'save panel layout workspace arrangement toolbar position restore',UPDATEVIEWS:'refresh views sheets update all placed viewports',
     COPYUP:'copy to the storey above duplicate floor level story up linked instance',COPYDOWN:'copy to the storey below duplicate floor level story down linked instance',MAKEUNIQUE:'unlink linked copy instance independent',PROGRAM:'room table spreadsheet schedule of rooms brief targets space programme program net area',AREAS:'area panel ring chart net gross department target floor area ratio',ALIGN:'line up',SETGAP:'set the gap between buildings distance apart spacing type',DISTRIBUTE:'space evenly even spacing equal gaps spread apart row arrange',BREAKATPOINT:'split',EXPORTPDF:'print save pdf',EXPORTPNG:'image picture screenshot',EXPORTDXF:'cad autocad',EXPORTDWG:'cad autocad save',
@@ -107522,9 +108115,10 @@ function bimWdNote(q,T){
     return {edition:edition,P:rain.P,Rv:rain.Rv,acreFeet:rain.acreFeet,cubicFeet:rain.cubicFeet,area:bio.area};
   }
   function bimDsDrainage(){
-    var boundary=A3D.objs.filter(bimIsProperty)[0],rings=boundary?bimAdOutline(boundary):[],hard=[],box,area=0,covered=0,total=0;
+    var boundary=A3D.objs.filter(bimIsLot)[0],rings=boundary?bimAdOutline(boundary):[],hard=[],box,area=0,covered=0,total=0;
     A3D.objs.forEach(function(o){
       var kind=(o.bim||{}).type;
+      if(o.way){o.way.rings.forEach(function(P){hard.push([P]);});return;}   /* __acad3dV397 */
       if(o.park){o.park.rings.forEach(function(P){hard.push([P]);});return;}   /* __acad3dV396: its paving is in many pieces */
       if(o.impervious===true||kind==='roof'||kind==='floor'||kind==='paving'||o.massing){
         var loops=bimAdOutline(o);if(loops.length)hard.push(loops);
@@ -109738,6 +110332,7 @@ function bimWdNote(q,T){
     areas:function(){bimArOpen();},
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     parking:function(){bimPkStart();},   /* __acad3dV396 */
+    splitLot:function(){bimLsStart();},   /* __acad3dV397 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},
@@ -113162,6 +113757,8 @@ function bimSdkSnapshot(state, fields) {
     src:function(id){var o=objById(id);return o&&o.bim&&o.bim.src?o.bim.src.from:null;},
     close:function(){bimFopClose();return true;}
   };
+  /* __acad3dV397: the lot split into smaller lots, for the suites */
+  window.__a3dLotSplit={lay:function(){return bimLsLay();},out:function(){return bimLsOut();},set:function(k,v){return bimLsPutSet(k,v);},rec:function(){var r=bimLsRec();return r?r.split:null;}};
   /* __acad3dV396: parking laid out from the steps, for the suites */
   window.__a3dPark={lay:function(){return bimPkLay();},out:function(){return bimPkOut();},set:function(k,v){return bimPkPutSet(k,v);},rec:function(){var r=bimPkRec();return r?r.park:null;},busy:function(){return A3D_PK.busy;},stamp:function(){return bimSimStamp();}};
   /* __acad3dV213: massing, for the suites */

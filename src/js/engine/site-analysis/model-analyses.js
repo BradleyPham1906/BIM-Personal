@@ -2,7 +2,7 @@ import { A3D } from '../core/state.js';
 import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimSunCalc, bimSunNum, bimSunSettings } from '../site/sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
-import { bimIsProperty, bimPropertyGeometry } from '../site/property.js';
+import { bimIsLot, bimPropertyGeometry } from '../site/property.js';
 import { bimPointInPoly } from '../bim/rooms.js';
 import { A3D_PLOT, bimLayerShown } from '../layers/layer-rules.js';
 import { bimDispNum } from '../properties/palette.js';
@@ -108,7 +108,7 @@ import { bimShadowGround } from '../site/shadows.js';
      origin; its ground is the lowest level's. Directions are true: an azimuth is measured clockwise
      from true north, which the plan turns by the site's true-north angle (north is -Z). */
   function bimDgSite(){
-    var P=A3D.objs.filter(bimIsProperty),ring=null,own,b=null,cx=0,cz=0,r=0,i;
+    var P=A3D.objs.filter(bimIsLot),ring=null,own,b=null,cx=0,cz=0,r=0,i;
     own=A3D.objs.filter(function(o){return o.t==='solid'&&!o.context&&o.mesh&&o.mesh.v&&o.mesh.v.length&&bimLayerShown(o);});
     if(own.length){b=bimWorldBounds(own.map(function(o){return o.id;}));if(b&&!(b.mn[0]<1e8))b=null;}
     if(P.length){try{ring=bimPropertyGeometry(P[0]).ring;}catch(eP){ring=null;}}
