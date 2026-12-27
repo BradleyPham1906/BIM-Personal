@@ -26,7 +26,7 @@ import { bimSbarDraw, bimSbarStart } from './studio-bar.js';
 var BIM_VIEWS=[
   {id:'own',name:'Project model'},
   {id:'building',name:'Building',rail:'bimcraft'},
-  {id:'site',name:'Site',tab:'civil'},
+  {id:'site',name:'Civil',tab:'civil'},
   {id:'drawing',name:'2D drawing',tab:'cad'},
   {id:'model3d',name:'3D model',tab:'model'},
   {id:'parts',name:'Parts',tab:'parts'},

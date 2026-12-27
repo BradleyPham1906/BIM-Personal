@@ -1,5 +1,6 @@
 /* V391: the storeys list, a floor copied up or down, linked copies, the storey under the plan (docs/work-orders/v391/SPEC.md). Parts run side by side, two at a time.
    node tests/e2e/bim_phase391_storeys_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
+import { go } from './helpers/places.mjs';
 import { open, w } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { town, ws, solids, box, sel } from './helpers/masses.mjs';
 let bad = 0;
@@ -55,7 +56,7 @@ const parts = {
     for (const [n, c] of [['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }], ['tablet', { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true }]]) {
       const { page: p, errs, shot, close } = await open(c); await p.evaluate(() => document.querySelector('#a3d-shell [data-tab="browser"]') && window.__a3dShellDrawer && window.__a3dShellDrawer(true)); await w(500);
       let v = await p.locator('#a3d-storeys .a3d-st-row').first().isVisible();
-      if (!v) { await p.locator('#a3d-cbar [data-cs="menu"]').click(); await w(400); const b = p.locator('[data-csm*="browser"], [data-csm*="Browser"]').first(); if (await b.count()) await b.click(); await w(700); v = await p.locator('#a3d-storeys .a3d-st-row').first().isVisible(); }
+      if (!v) { await go(p, 'tab:browser'); await w(700); v = await p.locator('#a3d-storeys .a3d-st-row').first().isVisible(); }
       ok(v, n + ': the list is in the panel'); await shot(n);
       if (v) { const q = await p.evaluate(() => [...document.querySelectorAll('#a3d-storeys button')].map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height, r.right]; })); ok(q.every((x) => x[1] >= 36 && x[2] <= c.viewport.width), n + ': its buttons take a finger', q); }
       ok(!errs.length, n + ': no errors', errs); await close();

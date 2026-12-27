@@ -13,7 +13,7 @@ const cad = new Function('return [' + shell.slice(shell.indexOf('var CADCMDS=[')
 globalThis.window.__wsRegistry = cad.map((c) => ({ name: c[0], aliases: c[1], cad: c[2], desc: c[3] }));
 const list = E.bimCmdCatalog(), ids = new Set(list.map((c) => c.id));
 list.forEach((c) => { if (c.ribbon) ids.add('act:' + c.ribbon); });
-const menu = new Set(E.BIM_CS_MENU.flatMap((g) => g[1].map((t) => t[1])));
+const menu = new Set(E.bimCsReach());   /* V404: each in its zone, the Menu one of them */
 
 /* tools an edition since has put under another name: each is asked for by the old one or, once that edition is in, the new one.
    CivilCraft 0.16: the 0.10 copy is a choice in Save as. CadCraft 0.16: Linked drawings is its panel's own command. */
@@ -27,11 +27,11 @@ test('every ribbon tool from before is still on the ribbon, which All tools open
   assert.ok(before.ribbon.length > 100);
   assert.deepEqual(before.ribbon.filter((a) => !now.has(a)), []);
 });
-test('every view and rail panel from before is in the Menu', () => {
+test('every view and rail panel from before has its place', () => {
   assert.deepEqual(before.views.filter((v) => !menu.has('view:' + v)), []);
   assert.deepEqual(before.rail.filter((r) => !menu.has('tab:' + r) && !menu.has('rail:' + r)), []);
 });
-test('what stood in the top strips is in the Menu or the bar', () => {
+test('what stood in the top strips has its place', () => {
   for (const id of ['cmd:SAVE', 'cmd:OPEN', 'cmd:REDO', 'cmd:PLOT', 'cs:home', 'act:m:exportset', 'cmd:WORKFLOW', 'cmd:NEW', 'cmd:CLOSE', 'cs:full', 'cs:line', 'cs:ui']) assert.ok(menu.has(id), id);
 });
 test('every tool a step, a role or the Menu names is a tool there is', () => {

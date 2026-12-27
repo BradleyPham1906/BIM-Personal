@@ -183,7 +183,7 @@ import { size } from './canvas-size.js';
           '<div id="a3d-areas" aria-label="Areas"></div>'+   /* __acad3dV392 */
         '</div>'+
         '<div id="a3d-storeys"></div>'+   /* __acad3dV391 */
-        '<div class="a3d-palhd a3d-palhd2">Project Browser'+
+        '<div class="a3d-palhd a3d-palhd2">Project'+
           '<span class="a3d-palbtns">'+
             '<button class="a3d-palbtn" id="a3d-viewsave" title="Save current camera as a named view">+ View</button>'+
             '<button class="a3d-palbtn" id="a3d-sheetadd" title="New Sheet">+ Sheet</button>'+

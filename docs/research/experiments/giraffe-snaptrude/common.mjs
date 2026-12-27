@@ -7,11 +7,14 @@ export const w = (n) => new Promise((r) => setTimeout(r, n));
 export const SHOTS = process.env.SHOTS || '';
 export { devices };
 /* ctx.start: stay on the window a first visit opens with (V387); otherwise it is skipped, as a person can */
+export const noSpeech = (c) => c.addInitScript(() => { for (const R of [self.SpeechRecognition, self.webkitSpeechRecognition]) if (R && R.available) R.available = async () => 'unavailable'; });
 export async function open({ start = false, ...ctx } = {}, net = false) {
   const srv = http.createServer((q, r) => { const p = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (!p.startsWith(root)) { r.writeHead(404); return r.end(); } fs.readFile(p, (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(p)] || 'application/octet-stream' }); r.end(b); }); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(net && process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1' } } : {}) });
   const c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', ignoreHTTPSErrors: false, ...ctx }), page = await c.newPage(), errs = [];
+  /* the sister apps 0.16 ask whether speech can be recognised on the device: Playwright's headless shell crashes on that question, a full Chromium answers it (measured 2026-12-27) */
+  await noSpeech(c);
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await page.goto('http://127.0.0.1:' + srv.address().port + '/canvas_v10.html');
   await page.waitForFunction(() => window.__a3dMass && window.__a3dPresent && window.__a3dPath, null, { timeout: 60000 });

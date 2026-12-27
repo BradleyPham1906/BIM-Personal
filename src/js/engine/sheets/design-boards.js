@@ -111,7 +111,7 @@ function bimDbAxo(narrow){
   if(!P.length)return null;
   return {cls:['a3d-clb-dv'],title:'The design by usage',dek:'An axonometric from the south-east; the neighbours in grey',
     body:bimDbPics(P,1,'Axonometric of the design')+(R.rows.length?bimClbLeg(R.rows.map(function(r){return [r.col,r.name];})):'')+
-      bimClbTable(['Usage','Built, '+bimDbAu(),'Share'],R.rows.map(function(r){return [r.name,bimDbA(r.GBA),r.share+' %'];})),src:'the model'};
+      bimClbTable(['Use','Built, '+bimDbAu(),'Share'],R.rows.map(function(r){return [r.name,bimDbA(r.GBA),r.share+' %'];})),src:'the model'};
 }
 function bimDbShadow(narrow){
   var P=bimDvShadow(narrow?340:440),S=bimDvStudy(),b=bimDvBox(),F;

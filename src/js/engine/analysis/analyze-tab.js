@@ -161,9 +161,9 @@ import { bimDesignPanelOpen } from '../commands/design-tools.js';
     C.push({id:'lens',title:'Colour by',state:ls.by?'on':'off',status:ls.by?(BIM_LENS_LABEL[ls.by]||ls.by)+(ls.by==='prop'&&ls.prop?': '+ls.prop:''):'Off: colour the model by usage, level, type or any property',
       acts:[{act:'open:View',label:'Settings',pri:true}]});
     var us=bimUsageSummary(null);
-    C.push({id:'areas',title:'Areas by usage',state:null,status:us.rows.length?us.rows.length+' usage'+(us.rows.length===1?'':'s')+' on '+nU+' object'+(nU===1?'':'s')+', GBA '+bimDispNum(us.total.GBA,2)+' m\u00b2':'No usages given yet',
+    C.push({id:'areas',title:'Areas by use',state:null,status:us.rows.length?us.rows.length+' usage'+(us.rows.length===1?'':'s')+' on '+nU+' object'+(nU===1?'':'s')+', GBA '+bimDispNum(us.total.GBA,2)+' m\u00b2':'No usages given yet',
       extra:bimAnzAreasHtml(),   /* __acad3dV166b: the areas, in the row; the usages are in Properties, Project */
-      acts:[{act:'open:Usages',label:'Usages'}]});
+      acts:[{act:'open:Usages',label:'Uses'}]});
     C.push({id:'survey',title:'Survey check',state:nTer?(sv.fail?'fail':sv.warn?'warn':'on'):null,
       status:nTer?nTer+' surface'+(nTer===1?'':'s')+': '+sv.pass+' pass, '+sv.warn+' warn, '+sv.fail+' fail':'No survey surface yet: make one with SURVEY',
       acts:[{act:'survey:run',label:'Check',pri:true,off:nTer?'':'No survey surface yet'}]});

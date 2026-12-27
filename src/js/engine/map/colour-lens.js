@@ -23,7 +23,7 @@ import { bimXvPos } from '../views/explode-view.js';
 
   /* ================= __acad3dV136: the colour-by-property lens ================= */
   var BIM_LENS_BY=['usage','level','type','layer','material','height','prop'];
-  var BIM_LENS_LABEL={usage:'Usage',level:'Level',type:'Type',layer:'Layer',material:'Material',height:'Height',prop:'Property'};
+  var BIM_LENS_LABEL={usage:'Use',level:'Level',type:'Type',layer:'Layer',material:'Material',height:'Height',prop:'Property'};
   var BIM_LENS_RAMP=['#ffffb2','#fed976','#feb24c','#fd8d3c','#f03b20','#bd0026'];
   var BIM_LENS_NONE='#6b7480';
   var BIM_LENS_MAX_ROWS=14;

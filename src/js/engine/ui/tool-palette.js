@@ -25,7 +25,7 @@ import {
 import { saveSoon } from '../core/objects-save.js';
 import { bimWirePresPanel } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from './discipline-tabs.js';
-import { bimCsLeft, bimCsView } from './clean-screen.js';
+import { bimCsClean, bimCsLeft, bimCsRun, bimCsView } from './clean-screen.js';
 import { bimRunAct } from './dock-tooltips.js';
 
   /* ================= __acad3dV150: the tool palette, on a phone and a tablet =================
@@ -339,11 +339,11 @@ import { bimRunAct } from './dock-tooltips.js';
       '<button type="button" class="a3d-paneltoggle" data-toggle title="Show or hide the panel" aria-label="Show or hide the panel">'+bimRailIcon('panel')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="layers" data-short="Layers" title="Layers" aria-label="Layers">'+   /* __acad3dV121 */
       bimRailIcon('layers')+'</button>'+
-      '<button type="button" class="a3d-railbtn" data-tab="presentation" data-short="Present" title="Presentation" aria-label="Presentation">'+   /* __acad3dV122 */
+      '<button type="button" class="a3d-railbtn" data-tab="presentation" data-short="Present" title="Present" aria-label="Present">'+   /* __acad3dV122 */
       bimRailIcon('presentation')+'</button>'+
-      '<button type="button" class="a3d-railbtn active" data-tab="browser" data-short="Browser" title="Project Browser" aria-label="Project Browser">'+
+      '<button type="button" class="a3d-railbtn active" data-tab="browser" data-short="Project" title="Project" aria-label="Project">'+
       bimRailIcon('browser')+'</button>'+
-      '<button type="button" class="a3d-railbtn" data-tab="assets" data-short="Assets" title="Assets" aria-label="Assets">'+
+      '<button type="button" class="a3d-railbtn" data-tab="assets" data-short="Library" title="Library" aria-label="Library">'+
       bimRailIcon('assets')+'</button>'+
       '<button type="button" class="a3d-railbtn" data-tab="analyze" data-short="Analyze" title="Analyze" aria-label="Analyze">'+   /* __acad3dV141 */
       bimRailIcon('analyze')+'</button>'+
@@ -386,7 +386,8 @@ import { bimRunAct } from './dock-tooltips.js';
       if(tb){
         /* __acad3dV149: in a drawer layout the open tab's button shuts the drawer */
         if(bimShellOverlay()&&!sh.classList.contains('collapsed')&&sh.getAttribute('data-tab')===tb.getAttribute('data-tab')){bimShellDrawer(false);return;}
-        bimShellSetTab(tb.getAttribute('data-tab'));
+        if(bimCsClean())bimCsRun('tab:'+tb.getAttribute('data-tab'),true);   /* __acad3dV404: and beside the drawing */
+        else bimShellSetTab(tb.getAttribute('data-tab'));
         bimShellMore(false);
       }
     });

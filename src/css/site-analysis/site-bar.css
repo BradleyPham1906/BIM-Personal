@@ -1,6 +1,6 @@
 /* __acad3dV202b: the Site bar, the Data layers dialog, the place card and the map controls (docs/work-orders/v202/SPEC.md B2) */
 .a3d-sbr{position:absolute;top:8px;left:8px;right:8px;z-index:20;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:none}
-.a3d-sbr-g{display:flex;gap:2px;align-items:center;background:rgba(31,35,40,.94);border:1px solid var(--n-line);border-radius:var(--r-button);padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:auto}
+.a3d-sbr-g{display:flex;gap:2px;align-items:center;background:var(--n-1);border:1px solid var(--n-line);border-radius:var(--r-button);padding:3px;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:auto}
 .a3d-sbr-b,.a3d-sbr-menu button,.a3d-mapctl button,.a3d-sbr-dlg button,.a3d-sbr-pc button{font:var(--t-small)/1.2 var(--font);color:var(--n-ink);background:transparent;border:1px solid transparent;border-radius:var(--r-button);padding:5px 9px;cursor:pointer;white-space:nowrap}
 .a3d-sbr-b:hover,.a3d-sbr-menu button:hover,.a3d-mapctl button:hover,.a3d-sbr-dlg button:hover,.a3d-sbr-pc button:hover{background:var(--n-3);border-color:var(--n-line)}
 .a3d-sbr-find input{width:180px;font:var(--t-small) var(--font);color:var(--n-ink);background:var(--n-0);border:1px solid var(--n-line);border-radius:var(--r-button);padding:5px 8px}
@@ -27,7 +27,7 @@
 .a3d-sbr-df span{flex:1}
 .a3d-sbr-dlg button.pri{background:var(--m-on);border-color:var(--m-onink)}
 .a3d-sbr-x{font-size:var(--t-touch)!important;padding:0 7px!important}
-.a3d-sbr-pc{position:absolute;z-index:25;top:52px;right:8px;width:280px;max-height:calc(100% - 120px);overflow:auto;background:rgba(31,35,40,.97);border:1px solid var(--n-line);border-radius:var(--r-panel);box-shadow:var(--e-menu);color:var(--n-ink);padding:10px 12px}
+.a3d-sbr-pc{position:absolute;z-index:25;top:52px;right:8px;width:280px;max-height:calc(100% - 120px);overflow:auto;background:var(--n-1);border:1px solid var(--n-line);border-radius:var(--r-panel);box-shadow:var(--e-menu);color:var(--n-ink);padding:10px 12px}
 .a3d-sbr-ch{display:flex;justify-content:space-between;gap:8px}
 .a3d-sbr-ch b{display:block;color:var(--n-ink);font-size:var(--t-head)}
 .a3d-sbr-ch span{font-size:var(--t-note);color:var(--n-dim)}
@@ -38,7 +38,7 @@
 .a3d-sbr-ca{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .a3d-sbr-ca a{color:var(--m-onink);margin-right:6px}
 .a3d-mapctl{position:absolute;z-index:20;right:10px;bottom:70px;display:flex;flex-direction:column;gap:4px}
-.a3d-mapctl button{width:36px;height:36px;padding:0;background:rgba(31,35,40,.94);border-color:var(--n-line);box-shadow:0 2px 8px rgba(0,0,0,.35);font-size:var(--t-head);position:relative}
+.a3d-mapctl button{width:36px;height:36px;padding:0;background:var(--n-1);border-color:var(--n-line);box-shadow:0 2px 8px rgba(0,0,0,.35);font-size:var(--t-head);position:relative}
 .a3d-mapctl .a3d-needle{display:inline-block;color:var(--m-wrong);font-size:var(--t-small);transition:transform .15s}
 .a3d-mapctl i{position:absolute;left:0;right:0;bottom:1px;font-size:var(--t-note);font-style:normal;color:var(--n-dim)}
 /* a tablet: two cards a row; a phone: the bar scrolls sideways, one card a row, the place card a bottom sheet */

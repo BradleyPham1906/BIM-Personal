@@ -28,15 +28,7 @@ function bimLkSet(light){
   bimObApply(null);
   document.body.classList.toggle('light-theme',!!light);
   bimThemeStore(!!light);
-  bimLkSync();paint();
+  paint();
   return bimLkLight();
 }
-function bimLkSync(){
-  var b=document.querySelector('#a3d-cbar [data-cs="light"]'),on=bimLkLight();
-  if(!b)return;
-  b.setAttribute('aria-pressed',String(on));b.title=on?'Dark look':'Light look';b.setAttribute('aria-label',b.title);
-}
-function bimLkBtn(){
-  return '<button type="button" data-cs="light" class="a3d-cb a3d-clight"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="half" d="M12 4a8 8 0 0 1 0 16z"/></svg></button>';
-}
-export { bimLkBtn, bimLkGrid, bimLkGround, bimLkInk, bimLkLight, bimLkSet, bimLkSync };
+export { bimLkGrid, bimLkGround, bimLkInk, bimLkLight, bimLkSet };

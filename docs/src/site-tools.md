@@ -346,7 +346,7 @@ secondary copy and said so:
 
 ## Yield on cost
 
-After drawing a mass, open **Add prices** on the path. On a phone, open the path and scroll to the numbers.
+After drawing a mass, open **Cost** beside the numbers. On a phone, open the path and scroll to the numbers.
 Enter monthly rent by area or by home, then enter your costs. Prices by area follow the project units.
 The yield divides annual income after running costs by total cost. Change the design to see both amounts change.
 **All lines** opens the Pro forma. **Use my prices** copies prices saved in this browser into the empty fields.

@@ -192,7 +192,7 @@ tab opens it, any other tab leaves it, and so do `SITEWORKSPACE` (also `ANALYSIS
     the category it answers, the source and its date, the standards it used, and **Run again**, **Select** and
     **Reset**;
   - **one of the model's analyses** (colour by, areas, buildings, statistics, frame analysis, the survey, terrain,
-    grading, rain, solar): its state, its settings and its buttons. **Settings** or **Usages** there opens the
+    grading, rain, solar): its state, its settings and its buttons. **Settings** or **Uses** there opens the
     model's Properties, with a way back to the analysis above them.
 
   Select an element and Properties shows it, as anywhere; a line picked while something is selected shows its panel
@@ -816,7 +816,7 @@ city after its region (`us-pa:philadelphia`).
 
 ## People, vehicles and trees
 
-**Assets** has a group of models for scale and for the simulations: people (a man, a woman, a
+**Library** has a group of models for scale and for the simulations: people (a man, a woman, a
 child of 8, a seated person, a wheelchair user), a cycle and a cycle stand, a parking bay, three
 vehicles (a car, a delivery truck, a city bus) and two trees (a broadleaf and a conifer). Click one
 to place it in the middle of the view, or drag it where you want it. Each is sized to a source the

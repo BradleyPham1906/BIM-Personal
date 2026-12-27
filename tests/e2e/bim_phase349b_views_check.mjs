@@ -43,7 +43,7 @@ ck(geo.row <= geo.rib + 1 && geo.canvas >= geo.rib - 1, 'the row sits inside the
 
 // 2. the sister apps' ribbon tabs are named by view
 const names = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => [b.getAttribute('data-ribtab'), b.textContent.trim()])));
-ck(names.civil === 'Site' && names.cad === '2D drawing' && names.takeoff === 'Quantities' && names.markup === 'Sheets and markup' && names.model === '3D model' && names.detail === 'Steel',
+ck(names.civil === 'Civil' && names.cad === '2D drawing' && names.takeoff === 'Quantities' && names.markup === 'Sheets and markup' && names.model === '3D model' && names.detail === 'Steel',
   'the apps\' tabs are named by view (' + [names.civil, names.cad, names.takeoff, names.markup, names.model, names.detail] + ')');
 
 // 3. a view opens its app; the row marks it, says when it loads, and the model comes back

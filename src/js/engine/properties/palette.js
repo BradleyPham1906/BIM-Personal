@@ -133,7 +133,7 @@ import { bimLevelsFirst, bimUsageUnits } from '../bim/usages-live-areas.js';
   function bimPropGroup(name,rowsHtml){
     if(!rowsHtml)return '';
     var open=A3D_PROP_GROUPS_OPEN[name]!==false;
-    return '<div class="a3d-pgrp" data-a3dpgrp="'+bimEsc(name)+'">'+bimEsc(name)+
+    return '<div class="a3d-pgrp" data-a3dpgrp="'+bimEsc(name)+'">'+bimEsc(name==='Usages'?'Uses':name)+
       '<span class="a3d-pgcar">'+(open?'\u25b4':'\u25be')+'</span></div>'+
       (open?'<div class="a3d-pgbody">'+rowsHtml+'</div>':'');
   }

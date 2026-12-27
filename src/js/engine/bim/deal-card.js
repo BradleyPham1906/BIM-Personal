@@ -53,7 +53,7 @@ function bimDcSet(k,text){
   if(k==='by')bimDcFill();
   return true;
 }
-function bimDcChip(D){return D.yield==null?'Add prices':'Yield '+(D.yield*100).toFixed(2)+' %';}
+function bimDcChip(D){return D.yield==null?'Cost':'Yield '+(D.yield*100).toFixed(2)+' %';}
 function bimDcResults(){
   var P=bimPfmData(),W=bimPfmWork(),D=W.deal,needs=[],h,n;
   function row(name,v){return '<tr><th>'+name+'</th><td>'+(v==null?'\u2014':bimPfmMoney(v))+'</td></tr>';}
