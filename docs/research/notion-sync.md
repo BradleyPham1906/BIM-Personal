@@ -71,6 +71,7 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/dev/canvas_v10_STATUS.md` | `3fecbfcc3a388169bcdcfb4f0ab28149` |
 | `docs/src/` | `3fecbfcc3a38817784eccd9b91488ee9` |
 | `docs/research/plan-v167-v170.md` | `3fecbfcc3a3881de90ecc1541d3685ea` |
+| `docs/research/research-ai-zoning.md` (and `experiments/ai-zoning/`) | `443cbfcc3a38818f9df4ebc2b73b09de` |
 | `docs/research/research-access-people.md` | `3fecbfcc3a3881598684fed1479bb711` |
 | `docs/research/research-analysis-workspace.md` | `404cbfcc3a3881aaa157c4d99f450c3d` |
 | `docs/research/research-archimap-site-report.md` | `40bcbfcc3a3881d5985acef03d120b1b` |
