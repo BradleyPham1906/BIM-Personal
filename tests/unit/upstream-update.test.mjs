@@ -163,3 +163,12 @@ test('upstream workflow guards concurrent edits and runs valid shell steps on Li
     }
   }
 });
+
+test('a failed check is reported with its last lines and every failure further up', () => {
+  const many = (n, s) => Array.from({ length: n }, (_, i) => s + i);
+  const v = py('print(json.dumps([U.failed_lines("\\n".join(x)) for x in a["n"]]))',
+    { n: [['  FAIL Wall is ready  [5800 ms]', ...many(60, '  ok   step '), '1 part(s) failed'], many(3, 'line ')] });
+  const got = v[0].split('\n');
+  assert.equal(got[0], 'FAIL Wall is ready  [5800 ms]'); assert.equal(got[1], '...'); assert.equal(got.length, 27); assert.equal(got.at(-1), '1 part(s) failed');
+  assert.equal(v[1], 'line 0\nline 1\nline 2', 'a short one is given whole, once');
+});

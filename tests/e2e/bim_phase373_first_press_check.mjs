@@ -4,6 +4,8 @@
 import { createRequire } from 'node:module';
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import zlib from 'node:zlib'; import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(import.meta.url), root = path.resolve(path.dirname(here), '..', '..'), shots = process.env.SHOTS || '';
+/* the first press: 5 s (6 s with a building to open first); 8 s on GitHub's slower machine, for BimCraft 0.16, which loads more (the owner, 2026-12-27) */
+const limit = (s) => (process.env.GITHUB_ACTIONS ? 8 : s);
 const PARTS = {}, part = (n, o, f) => { PARTS[n] = { o, f }; };
 let fails = 0;
 const ok = (c, s, more) => { console.log((c ? '  ok   ' : '  FAIL ') + s + (more !== undefined ? '  [' + (typeof more === 'string' ? more : JSON.stringify(more)) + ']' : '')); if (!c) fails++; };
@@ -29,7 +31,7 @@ part('wall', {}, async (page) => {
   const u0 = await page.evaluate(() => window.__a3dUndoDepth ? window.__a3dUndoDepth() : -1);
   await tool(page, 'Wall').click();
   const t = await until(() => drawing(page), 12000); await shot(page, 'wall');
-  ok(t >= 0 && t < 5000, 'Wall in a new project is ready to draw within 5 s of one press', t + ' ms');
+  ok(t >= 0 && t < limit(5) * 1000, 'Wall in a new project is ready to draw within ' + limit(5) + ' s of one press', t + ' ms');
   ok((await said(page)) === 0, '"Open an IFC first" was never shown');
   ok((await inBim(page, () => document.querySelector('.ws-browser,.bc-left')?.innerText || '')).includes('Level 1'), 'the empty building has its levels');
   await page.keyboard.press('Escape'); await page.evaluate(() => document.querySelector('#a3d-rail .a3d-railbtn[data-tab="browser"]').click()); await w(1500);
@@ -43,7 +45,7 @@ part('early', {}, async (page) => {
   await building(page); await watch(page);
   await tool(page, 'Wall').click();
   const t = await until(() => drawing(page), 12000);
-  ok(t >= 0 && t < 6000, 'with a building made, Wall pressed before Building is open waits and draws', t + ' ms');
+  ok(t >= 0 && t < limit(6) * 1000, 'with a building made, Wall pressed before Building is open waits and draws within ' + limit(6) + ' s', t + ' ms');
   ok((await said(page)) === 0, '"Open an IFC first" was never shown');
   await page.keyboard.press('Escape'); await page.locator('#a3d-ribbon [role=tab]', { hasText: /^Analyze$/ }).first().click(); await w(500);
   await tool(page, 'Structural Analysis').click();
@@ -151,7 +153,7 @@ part('phone', { phone: true, routes: replay({}) }, async (page) => {
 });
 part('phonewall', { phone: true }, async (page) => {
   await watch(page); await find(page, 'WALL'); let q = await until(() => drawing(page), 12000); await shot(page, 'phone-wall');
-  ok(q >= 0 && q < 5000 && (await said(page)) === 0, 'at 390 px Wall, in a new project, is ready within 5 s of one press', q + ' ms');
+  ok(q >= 0 && q < limit(5) * 1000 && (await said(page)) === 0, 'at 390 px Wall, in a new project, is ready within ' + limit(5) + ' s of one press', q + ' ms');
   await page.keyboard.press('Escape'); for (let i = 0; i < 2; i++) { await page.evaluate(() => document.querySelector('#a3d-rail .a3d-railbtn[data-tab="browser"]').click()); await w(400); }   /* its panel, and shut again */
   await page.click('#a3d-path [data-pa="all"]'); await w(300); await page.locator('#a3d-pacard button', { hasText: 'Draw a mass' }).click(); await w(600); await page.keyboard.press('Escape');
   const make = page.locator('#a3d-pacard button:visible', { hasText: 'Make building' }); for (let i = 0; i < 3 && !(await make.count()); i++) { await page.click('#a3d-path [data-pa="all"]'); await w(400); } if (!(await make.count())) console.log('  card: ' + (await page.locator('#a3d-pacard').innerText().catch(() => 'shut')).replace(/\s+/g, ' ')); await make.click(); await page.waitForFunction(() => window.__a3dBuilding.state().bytes > 0, null, { timeout: 40000 }); await w(800);
