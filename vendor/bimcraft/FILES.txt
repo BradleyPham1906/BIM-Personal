@@ -1,4 +1,4 @@
-# BimCraft @ 9137282d7da2dc5224b9b274899469bf0d0454d8 (github.com/getcadcraft/bimcraft), copied unchanged by tools/bimcraft/copy_upstream.mjs
+# BimCraft @ 1164d3429a7bcd23a9d152e33793f07c5e06877b (github.com/getcadcraft/bimcraft), copied unchanged by tools/bimcraft/copy_upstream.mjs
 # libraries the copied files import (not copied: tools/bimcraft/build_bimcraft.mjs leaves them out): delaunator, manifold-3d, robust-predicates
 0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594  LICENSE
 cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c  NOTICE
@@ -154,7 +154,7 @@ d07342bd3d71961b128529f0ca64e2832629fdeb233c1a5b2a7cd85498c8e6f7  app/ifc/step.j
 ffd4306f21b368deae1d4b0f7f41b7ee5bd979ae75796403100b1c62b3d6e78b  app/keynotes.js
 5ae6bcb2c10d792a2d5d57056e7aeab38bcfbe618582b912721bb854d0ae3853  app/kind-template-store.js
 afb6183df9c73b54b332dd6e980396c412a9fada985803640071deeb6454b007  app/kind-templates.js
-352218cebef6c5bd6cfd335ac345cde2aee4e0c76f69d04190da996814cc8b44  app/lang/en.json
+1f2d1e13f38accf89b0dd290d2ed8168e0d5c7a188f47f4b00475dcf08af9167  app/lang/en.json
 3571a27977ea6a377ec9d2fb99d81de5f563603ef4fa9efde0e009c44cc70687  app/layer-scene.js
 cbbed8962e52e0166e0e725be9b110b8785f358f9c69a5a7a2ba07787e36138c  app/libitem.js
 b34a71e174d85fbaa67b98090e84ca8c778eaf1ad50e8e7d39ce6b17f0b8ad4c  app/link-look.js
