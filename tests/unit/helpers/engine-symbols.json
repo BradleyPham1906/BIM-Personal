@@ -406,6 +406,7 @@
   "bimGeoPublicState",
   "bimGeoidAt",
   "bimGetEditablePoints",
+  "bimGetScratchCanvas",
   "bimGizmoHandleHint",
   "bimGizmoHandleName",
   "bimGizmoHoverKey",

@@ -90345,7 +90345,9 @@ function bimXvNext(state,action) {
     };
   }
   function bimGetScratchCanvas(w,h){
-    if(!A3D_SHEET_SCRATCH)A3D_SHEET_SCRATCH=document.createElement('canvas');
+    /* its pixels are read back into files: kept in memory, not on the graphics card, a print took 10 s to come back from
+       a software one (2026-12-27). The first getContext decides. */
+    if(!A3D_SHEET_SCRATCH){A3D_SHEET_SCRATCH=document.createElement('canvas');A3D_SHEET_SCRATCH.getContext('2d',{willReadFrequently:true});}
     if(A3D_SHEET_SCRATCH.width!==w)A3D_SHEET_SCRATCH.width=w;
     if(A3D_SHEET_SCRATCH.height!==h)A3D_SHEET_SCRATCH.height=h;
     return A3D_SHEET_SCRATCH;
@@ -95275,7 +95277,7 @@ function bimPpSheet(all){
     cv=bimPpDraw(A3D.cam,A3D.flat,W,H,f*u);
   }
   out=document.createElement('canvas');out.width=Math.round(S.W*u);out.height=Math.round(S.H*u);
-  c=out.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,out.width,out.height);
+  c=out.getContext('2d',{willReadFrequently:true});c.fillStyle='#ffffff';c.fillRect(0,0,out.width,out.height);
   c.drawImage(cv,0,0,cv.width,cv.height,(S.W-w)/2*u,(S.H-h)/2*u,w*u,h*u);
   bimPpLine(c,u,S,plan);
   A3D_PPR.last={den:S.den,W:S.W,H:S.H,plan:plan};
