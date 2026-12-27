@@ -29,6 +29,7 @@ var BIM_WORDS=[
   [['shear tab'],['craft:detail:act:sheartabs']],
   [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','cmd:PROPERTYLINE']],
   [['ai','assistant','ask','chat','chatbot','artificial intelligence','claude'],['cmd:ASSISTANT','cmd:CLAUDE']],
+  [['share','share a link','send a link','send to a client','view only','web viewer'],['cmd:LOOKLINK']],
   [['connect claude','mcp'],['cmd:CLAUDE']],
   [['subdivide','subdivision','split the lot','split a lot','smaller lots','divide the land','plots','cul-de-sac'],['cmd:SPLITLOT']],
   [['parking','car park','parking lot','parking spaces','stalls'],['cmd:PARKING']],

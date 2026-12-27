@@ -241,6 +241,19 @@ worker, and the app opens, edits and saves without it.
 | survey points | `SURVEY` |
 | a project file | `OPEN` |
 
+### A link others can open to look
+
+Send someone the design with nothing to install and no account. In the **Present** step press **Send a link to look** (also in **Menu**, **Share**, or `LOOKLINK`).
+
+- **Copy the link** and paste it in a message. On a phone, **Send** opens the phone's own sharing.
+- **Save as a page** gives one file to send instead. It opens in any browser, offline too. Use it when the window says that the link is long.
+- **See it** shows what the other person will see.
+
+They can turn the design, come nearer, look from above and press a part for its name. They cannot change it.
+
+The design is inside the link itself. No server keeps it, so anyone who has the link can see it, it cannot be taken back, and a later change needs a new link. The place, the costs
+and your notes are not in it. **Show the buildings around it** is off at first, as they can show where the design is.
+
 ### Revit files
 
 The building in a Revit file (.rvt) is in a format that only Revit can fully read, so it does not open here directly. Drop the file on the app, or choose it in Import. A window shows

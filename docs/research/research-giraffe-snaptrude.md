@@ -176,7 +176,7 @@ Ours: **yes**, **part** or **no**. "Not found" means not in the pages read, whic
 | 27 | A report made in one press | yes (e01) | not found | part: diagrams and a documentation app [S22, S25] |
 | 28 | Pictures made by AI | no | yes [G8] | yes [S4b] |
 | 29 | Several people editing live | **no** in the web edition; the sister apps describe sessions on an office network, by the desktop Studio | yes, last save wins [G20] | yes, its maker says [S15] |
-| 30 | Send a view link | **no** | yes [G21] | yes, viewers only [S17] |
+| 30 | Send a view link | yes, a copy inside the link itself (V401) | yes [G21] | yes, viewers only [S17] |
 | 31 | An assistant that works on the model | **no** in the web edition; the sister apps describe one by MCP, by the desktop Studio | yes, and by MCP on Teams and Enterprise [G8, G30] | yes [S6] |
 | 32 | IFC and DWG | yes (`bim/bimcraft-app.js:144`, `io/dwg-io.js:13`) | DWG and DXF in; IFC and DXF out [G10, G22, G28] | yes, paid [S18] |
 | 33 | Open a Revit file | **no** model, IFC only; a window about the file, with the way to an IFC (V400) | no, through glTF [G23] | yes, to 150 MB, paid [S19] |
@@ -316,7 +316,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 9 | Storeys changed on the building, by handle or key | medium | small | 4.8. **Built: V388** |
 | 10 | A time zone that does not depend on one busy service | medium | small | e01. **Built: V395** |
 | 11 | The Civil mode's parking layout reached from the step path | medium | medium | line 13. **Built: V396** |
-| 12 | A link others can open to look | high for a team | large, needs a server | line 30 |
+| 12 | A link others can open to look | high for a team | large, needs a server. **Built without one: V401** (the design is inside the link, so it cannot be taken back or follow later changes) | line 30 |
 | 13 | People editing together | high for a team | large; a server, or the office-network way the desktop Studio describes | line 29 |
 | 14 | An assistant for the brief and the zoning | high | large, a cost per use; MCP by the Studio is another way. **Built for the Site and Mass steps: V398; for Program, Building, Analyze and Present: V399** (the zoning test: `research-ai-zoning.md`) | lines 3, 31 |
 | 15 | Open a Revit model directly | medium | large. A young free library reads part of it: `research-open-revit.md`, the owner's decision. **Built without it: V400** (the file's own details, and the way to an IFC) | line 33 |

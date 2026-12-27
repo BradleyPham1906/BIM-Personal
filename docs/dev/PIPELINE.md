@@ -175,6 +175,8 @@ ribbon opens from All tools, and Pin brings back the screen of before. Nothing w
 
 2026-12-27: V400 complete, a Revit file dropped here (`docs/work-orders/v400/`): a window shows its release, project and picture, and leads to Revit's own IFC export. Opening the building itself needs a library, the owner's decision: `docs/research/research-open-revit.md`.
 
+2026-12-27: V401 complete, a link others can open to look (`docs/work-orders/v401/`): the design is packed inside the link and drawn by a small page of its own, `look.html` on Pages; it can be saved as one file too. No server.
+
 2026-12-27: V399 complete, the assistant in every step (`docs/work-orders/v399/`): a brief becomes the room table, storeys are copied and added, the design is checked against its limits, parking is laid out, the sun studied, the sheets and a one-page summary made. Each change is shown first. Not tried with a real key yet.
 
 2026-12-27: V398 complete, an assistant beside the drawing (`docs/work-orders/v398/`): a chat at every step, with the person's own Anthropic key; it reads a zoning document into limits, places masses and makes options, each change shown first. Not tried with a real key yet.

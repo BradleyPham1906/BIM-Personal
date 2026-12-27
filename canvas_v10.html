@@ -2595,6 +2595,18 @@ body.light-theme :is(#a3d-clask,.a3d-asq) .a3d-clrows li{border-color:#dfe3e7}
   #a3d-claude .a3d-btn,#a3d-clask .a3d-btn,:is(#a3d-clask,.a3d-asq) .a3d-clrows label{min-height:44px}
   #a3d-clsign{bottom:calc(120px + env(safe-area-inset-bottom,0px));right:8px}
 }
+/* ---- V401: Send a link to look (js/engine/io/look-link-run.js) ---- */
+#a3d-lnk{position:fixed;z-index:9655;top:clamp(64px,14vh,150px);left:50%;transform:translateX(-50%);box-sizing:border-box;width:min(460px,calc(100vw - 16px));max-height:calc(100vh - 80px);padding:16px 18px;overflow:auto;border:1px solid #3a4048;border-radius:10px;background:#23272c;color:#d5d7da;font:13px/1.45 Inter,"Segoe UI",system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#a3d-lnk>b{display:block;color:#fff;font-size:16px;line-height:1.3}
+#a3d-lnk p{margin:8px 0 0}
+#a3d-lnk label{display:flex;gap:8px;align-items:center;min-height:32px;margin-top:6px}
+#a3d-lnk input{width:16px;height:16px;margin:0}
+#a3d-lnk small{display:block;margin-top:12px;color:#9aa0a6;font-size:12px}
+#a3d-lnk .say{color:#ffb86b}
+#a3d-lnk .a3d-pacb{margin-top:14px}
+#a3d-lnk .a3d-btn{min-height:32px;flex:none}
+#a3d-lnk .a3d-btn:disabled{opacity:.5}
+@media (pointer:coarse){#a3d-lnk .a3d-btn,#a3d-lnk label{min-height:44px}}
 /* ---- V398: the assistant beside the drawing (js/engine/ai/assist-ui.js) ---- */
 #a3d-assist{display:none;position:fixed;z-index:9620;top:var(--a3d-top-h,52px);right:0;bottom:0;width:380px;box-sizing:border-box;flex-direction:column;border-left:1px solid #3a4048;background:#1f2327;color:#d5d7da;font:13px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
 body.a3d-as-on #a3d-assist{display:flex}
@@ -3840,6 +3852,7 @@ body.a3d-tier-phone .a3d-cgrip{display:none}
     ['DRAWLOT',['LOTDRAW'],'drawLot','Draw the lot on the map, corner by corner'],
     ['ASSISTANT',['AI','ASK'],'assistant','The assistant beside the drawing: ask, attach a zoning document, get options. It works with your own Anthropic key'],
     ['CLAUDE',['CONNECTCLAUDE'],'connectClaude','Connect your own Claude to this project: it reads it and suggests limits, a mass and its storeys'],
+    ['LOOKLINK',['SENDLINK'],'lookLink','A link others open to look at the design in 3D, in any browser, with nothing to install'],
     ['SPLITLOT',['SUBDIVIDE'],'splitLot','Split the lot into smaller lots, with a new road where one gives more'],
     ['PARKING',['PARKINGLAYOUT'],'parking','Parking laid out on the lot, round the buildings, and counted'],
     ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],
@@ -102548,7 +102561,7 @@ function bimPbStepHtml(s,F){
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b||s.act==='mass'&&s.state==='todo'?'Not started':s.say)+'</span></div>'+
     (s.id==='mass'?bimMnCardHtml()+(F.p.masses||F.p.building||F.d.spaces!=null?bimPkCardHtml():''):'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
-    (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
+    (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+(s.id==='present'&&(F.p.masses||F.p.building)?'<button type="button" class="a3d-btn" data-paact="looklink">Send a link to look</button>':'')+   /* __acad3dV401 */
     (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+(s.id==='mass'&&bimPbTemplate(F)?bimTpRowHtml():'')+bimCsViewsHtml(s.id)+'</div>';
 }
 /* V373: Analyze has no time zone and it did not come: the offset can be typed */
@@ -102714,6 +102727,7 @@ function bimPbAct(a){
   if(a==='building'){bimShellSetTab('bimcraft');return true;}
   if(bimViewCur()!=='own')bimViewGo('own');
   if(a==='lotcard')bimSltFold(false);   /* __acad3dV384 */
+  else if(a==='looklink')bimLnkOpen();   /* __acad3dV401 */
   else if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
   else if(a==='drawlot')bimDlStart();   /* __acad3dV386 */
@@ -102895,6 +102909,384 @@ document.addEventListener('keydown',function(ev){
   if(ev.key==='Escape'&&bimStwEl()){ev.preventDefault();ev.stopPropagation();bimStwOff(true);}
 },true);
 window.addEventListener('a3ddocs',function(){if(bimStwEl()&&A3D_STW.doc!==A3D_DOCS.active)bimStwOff(false);});
+  /* look-page.js -- V401: the page a design is looked at on, as text, so that a design can be saved as one file that holds both.
+     Written by tools/embed_py.py from src/look/look.html: edit that, then run the tool. */
+  var BIM_LNK_PAGE=[
+    "<!DOCTYPE html>",
+    "<html lang=\"en\">",
+    "<head>",
+    "<meta charset=\"utf-8\">",
+    "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">",
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'\">",
+    "<meta name=\"robots\" content=\"noindex\">",
+    "<meta name=\"referrer\" content=\"no-referrer\">",
+    "<meta name=\"color-scheme\" content=\"light dark\">",
+    "<link rel=\"icon\" href=\"data:,\">",
+    "<title>A design to look at<\/title>",
+    "<\!-- look.html (V401): the page a person without the app sees a design on. The design is in the address, after the #, or in the page itself when it was",
+    "     saved as a file. It asks for nothing and sends nothing (the policy above), and changes nothing. Kept in the app too: src/js/engine/io/look-page.js. -->",
+    "<style>",
+    ":root{--bg:#e9edf1;--gr:#dfe3e6;--ink:#1c2126;--dim:#56606a;--card:#fffffff2;--line:#c9d0d6;--acc:#1f5f99}",
+    "@media (prefers-color-scheme:dark){:root{--bg:#1b2026;--gr:#262c33;--ink:#e8ecf0;--dim:#a9b3bd;--card:#20262df2;--line:#3a434c;--acc:#7db7ec}}",
+    "*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,\"Segoe UI\",sans-serif}",
+    "canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline-offset:-3px;cursor:grab}",
+    ".card{position:fixed;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}",
+    "#top{top:max(12px,env(safe-area-inset-top));left:12px;max-width:min(420px,calc(100vw - 24px))}",
+    "h1{font-size:18px;margin:0;overflow-wrap:anywhere}#top p{margin:2px 0 0;color:var(--dim);font-size:13px}",
+    "#num{top:12px;right:12px;width:290px;max-height:calc(100% - 90px);overflow:auto}",
+    "table{width:100%;border-collapse:collapse}th{font-weight:400;text-align:left;color:var(--dim);padding:3px 8px 3px 0}td{text-align:right;padding:3px 0;font-variant-numeric:tabular-nums}",
+    "td small{display:block;color:var(--dim)}.over{font-weight:600}i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;border:1px solid #0003}",
+    "#num h2{font-size:13px;margin:10px 0 2px}#num h2:first-child{margin-top:0}",
+    "#bar{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}",
+    "#bar>*{pointer-events:auto}button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;min-height:42px;cursor:pointer}",
+    "button[aria-pressed=true],button[aria-expanded=true]{border-color:var(--acc);color:var(--acc)}button:focus-visible,canvas:focus-visible{outline:3px solid var(--acc)}",
+    "#said{pointer-events:none;color:var(--dim);font-size:13px;background:var(--card);border-radius:8px;padding:6px 10px}",
+    "#sorry{inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px))}#sorry p{margin:6px 0 0}",
+    "#nb{display:none}[hidden]{display:none!important}",
+    "@media (max-width:760px){#nb{display:block}#bar{gap:6px}button{padding:9px 8px;font-size:14px}#num{top:auto;bottom:calc(var(--bar,42px) + 22px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;max-height:50%}#num:not(.open){display:none}#said{order:-1;flex-basis:100%}}",
+    "@media print{#bar{display:none}}",
+    "<\/style>",
+    "<\/head>",
+    "<body>",
+    "<canvas tabindex=\"0\" aria-label=\"The design in 3D. Arrow keys turn it, plus and minus bring it nearer or farther.\"><\/canvas>",
+    "<div id=\"top\" class=\"card\" hidden><h1><\/h1><p><\/p><\/div>",
+    "<div id=\"num\" class=\"card\" hidden><\/div>",
+    "<div id=\"bar\" hidden><button id=\"nb\" aria-expanded=\"false\" aria-controls=\"num\">Numbers<\/button><button id=\"home\">Whole design<\/button><button id=\"above\" aria-pressed=\"false\">From above<\/button><button id=\"turn\" aria-pressed=\"false\">Turn<\/button><span id=\"said\" role=\"status\"><\/span><\/div>",
+    "<div id=\"sorry\" class=\"card\" role=\"alert\" hidden><h1><\/h1><p><\/p><\/div>",
+    "<noscript>This page needs JavaScript to draw the design.<\/noscript>",
+    "<\script id=\"design\" type=\"text/plain\"><\/script>",
+    "<\script>",
+    "'use strict';",
+    "(function () {",
+    "  var $ = function (s) { return document.querySelector(s); }, MAX = 40e6, cv = $('canvas'), gl, D, S = {}, still = matchMedia('(prefers-reduced-motion:reduce)').matches;",
+    "  function el(t, s, c) { var e = document.createElement(t); if (s != null) e.textContent = s; if (c) e.className = c; return e; }",
+    "  function sorry(h, p) { $('#sorry h1').textContent = h; $('#sorry p').textContent = p; $('#sorry').hidden = false; ['#top', '#num', '#bar'].forEach(function (k) { $(k).hidden = true; }); }",
+    "  /* ---- the design read: 1. and deflated JSON in the letters an address may hold ---- */",
+    "  async function read(t) {",
+    "    var m = /^#?(\\d+)\\.([A-Za-z0-9_-]+)/.exec(t.trim()), b, u, i, r, x, n = 0, P = [];",
+    "    if (!m) throw new Error('none');",
+    "    if (m[1] !== '1') throw new Error('newer');",
+    "    b = atob(m[2].replace(/-/g, '+').replace(/_/g, '/')); u = new Uint8Array(b.length); for (i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);",
+    "    r = new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();",
+    "    for (;;) { x = await r.read(); if (x.done) break; n += x.value.length; if (n > MAX) throw new Error('big'); P.push(x.value); }",
+    "    return check(JSON.parse(await new Blob(P).text()));",
+    "  }",
+    "  var num = function (v) { if (typeof v !== 'number' || !isFinite(v) || Math.abs(v) > 1e8) throw new Error('number'); return v; }, str = function (v, n) { return String(v == null ? '' : v).slice(0, n); }, arr = function (v) { return Array.isArray(v) ? v : []; };",
+    "  function check(d) {   /* the address can be anybody's: only numbers, short words and colours go on */",
+    "    var M = arr(d.m).map(function (q) { var v = arr(q[0]).map(num), f = arr(q[1]).map(num), F = [], i = 0, n; while (i < f.length) { n = f[i]; if (!(n >= 3) || i + n >= f.length + 0) throw new Error('face'); F.push(f.slice(i + 1, i + 1 + n)); i += n + 1; }",
+    "      F.forEach(function (g) { g.forEach(function (k) { if (!(k >= 0 && k * 3 + 2 < v.length) || k % 1) throw new Error('corner'); }); }); return { v: v, f: F }; });",
+    "    var C = arr(d.c).map(function (c) { return /^#[0-9a-f]{6}$/i.test(c) ? c : '#b8c0c8'; });",
+    "    return { n: str(d.n, 120), d: str(d.d, 40), a: str(d.a, 300), g: num(d.g || 0), m: M, c: C, lot: arr(d.lot).map(function (L) { return arr(L).map(num); }),",
+    "      k: arr(d.k).slice(0, 20).map(function (r) { return [str(r[0], 60), str(r[1], 60), str(r[2], 60), !!r[3]]; }), u: arr(d.u).slice(0, 40).map(function (r) { return [str(r[0], 60), C[r[1]] || '#b8c0c8', str(r[2], 60)]; }),",
+    "      o: arr(d.o).map(function (o) { if (!M[o[0]]) throw new Error('mesh'); return { m: M[o[0]], p: [num(o[1]), num(o[2]), num(o[3])], c: C[o[4]] || '#b8c0c8', n: str(o[5], 80), u: str(o[6], 60), k: num(o[7] || 0) }; }) };",
+    "  }",
+    "  /* ---- the shapes: corners, sides seen from both ways, and the lines where a surface folds or ends ---- */",
+    "  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; }); }",
+    "  function build(d) {",
+    "    var V = [], L = [], R = [], lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];",
+    "    d.o.forEach(function (o) {",
+    "      var v = [], i, a, at = V.length / 9, col = rgb(o.c), E = {}, N = [];",
+    "      for (i = 0; i < o.m.v.length; i += 3) { a = [0, 1, 2].map(function (k) { return (o.m.v[i + k] + o.p[k]) / 100; }); v.push(a); if (o.k !== 1) a.forEach(function (x, k) { lo[k] = Math.min(lo[k], x); hi[k] = Math.max(hi[k], x); }); }",
+    "      o.m.f.forEach(function (f, fi) {",
+    "        var n = [0, 0, 0], j, A, B, l; for (j = 0; j < f.length; j++) { A = v[f[j]]; B = v[f[(j + 1) % f.length]]; n[0] += (A[1] - B[1]) * (A[2] + B[2]); n[1] += (A[2] - B[2]) * (A[0] + B[0]); n[2] += (A[0] - B[0]) * (A[1] + B[1]); }",
+    "        l = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map(function (x) { return x / l; }); N.push(n);",
+    "        for (j = 2; j < f.length; j++) [f[0], f[j - 1], f[j]].forEach(function (k) { V.push(v[k][0], v[k][1], v[k][2], n[0], n[1], n[2], col[0], col[1], col[2]); });",
+    "        for (j = 0; j < f.length; j++) { var p = v[f[j]].join(), q = v[f[(j + 1) % f.length]].join(), key = p < q ? p + '|' + q : q + '|' + p; (E[key] = E[key] || [f[j], f[(j + 1) % f.length], []])[2].push(fi); }",
+    "      });",
+    "      Object.keys(E).forEach(function (k) { var e = E[k], t = e[2], c = 0; if (t.length === 2) c = Math.abs([0, 1, 2].reduce(function (s, x) { return s + N[t[0]][x] * N[t[1]][x]; }, 0)); if (c < 0.9) L.push(v[e[0]][0], v[e[0]][1], v[e[0]][2], v[e[1]][0], v[e[1]][1], v[e[1]][2]); });",
+    "      R.push({ o: o, at: at, n: V.length / 9 - at });",
+    "    });",
+    "    var lot = []; d.lot.forEach(function (P) { for (var i = 0; i < P.length; i += 2) { var j = (i + 2) % P.length; lot.push(P[i] / 100, d.g / 100, P[i + 1] / 100, P[j] / 100, d.g / 100, P[j + 1] / 100); lo[0] = Math.min(lo[0], P[i] / 100); hi[0] = Math.max(hi[0], P[i] / 100); lo[2] = Math.min(lo[2], P[i + 1] / 100); hi[2] = Math.max(hi[2], P[i + 1] / 100); } });",
+    "    if (lo[0] > hi[0]) { lo = [-5, 0, -5]; hi = [5, 5, 5]; }",
+    "    lo[1] = Math.min(lo[1], d.g / 100);",
+    "    return { v: new Float32Array(V), l: new Float32Array(L), lot: new Float32Array(lot), r: R, lo: lo, hi: hi, g: d.g / 100 };",
+    "  }",
+    "  /* ---- drawing ---- */",
+    "  var VS = 'attribute vec3 p,n,c;uniform mat4 M;uniform vec3 S;uniform float g,flat_;varying vec3 vn,vc;varying vec3 vp;void main(){vec3 q=p;if(flat_>.5){float h=max(q.y-g,0.);q=vec3(q.x-S.x/S.y*h,g,q.z-S.z/S.y*h);}vn=n;vc=c;vp=q;gl_Position=M*vec4(q,1.);}',",
+    "    FS = 'precision highp float;varying vec3 vn,vc;varying vec3 vp;uniform vec3 S,E,T;uniform vec4 K;void main(){if(K.a>0.){gl_FragColor=vec4(K.rgb*K.a,K.a);return;}vec3 n=normalize(vn);if(dot(n,E-vp)<0.)n=-n;float l=.62+.3*max(dot(n,normalize(S)),0.)+.12*n.y;gl_FragColor=vec4(min(mix(vc,T,K.r)*l,1.),1.);}';",
+    "  function mul(a, b) { var o = [], i, j; for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) o[i * 4 + j] = a[j] * b[i * 4] + a[4 + j] * b[i * 4 + 1] + a[8 + j] * b[i * 4 + 2] + a[12 + j] * b[i * 4 + 3]; return o; }",
+    "  function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }",
+    "  function start() {",
+    "    gl = cv.getContext('webgl', { antialias: true, stencil: true, alpha: false });",
+    "    if (!gl) return;",
+    "    var P = gl.createProgram(); [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].forEach(function (q) { var s = gl.createShader(q[0]); gl.shaderSource(s, q[1]); gl.compileShader(s); gl.attachShader(P, s); });",
+    "    gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) { console.warn('The design could not be drawn: ' + gl.getProgramInfoLog(P)); gl = null; return; } gl.useProgram(P);",
+    "    S.u = {}; ['M', 'S', 'g', 'flat_', 'E', 'T', 'K'].forEach(function (k) { S.u[k] = gl.getUniformLocation(P, k); }); S.a = ['p', 'n', 'c'].map(function (k) { return gl.getAttribLocation(P, k); });",
+    "    S.b = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer(), gl.createBuffer()];",
+    "  }",
+    "  function load(B) {",
+    "    S.B = B; var r = Math.max(200, Math.hypot(B.hi[0] - B.lo[0], B.hi[2] - B.lo[2]) * 8), x = (B.lo[0] + B.hi[0]) / 2, z = (B.lo[2] + B.hi[2]) / 2, y = B.g - 0.02;",
+    "    S.floor = new Float32Array([x - r, y, z - r, x + r, y, z - r, x + r, y, z + r, x - r, y, z - r, x + r, y, z + r, x - r, y, z + r]);",
+    "    if (gl) [B.v, B.l, B.lot, S.floor].forEach(function (a, i) { gl.bindBuffer(gl.ARRAY_BUFFER, S.b[i]); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); });",
+    "  }",
+    "  function use(i, full) { gl.bindBuffer(gl.ARRAY_BUFFER, S.b[i]); S.a.forEach(function (a, k) { if (a < 0) return; if (full || !k) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, full ? 36 : 0, full ? k * 12 : 0); } else gl.disableVertexAttribArray(a); }); }",
+    "  function eye() { var c = Math.cos(S.p); return [S.at[0] + S.d * Math.sin(S.y) * c, S.at[1] + S.d * Math.sin(S.p), S.at[2] + S.d * Math.cos(S.y) * c]; }",
+    "  function axes() { var c = Math.cos(S.p), b = [Math.sin(S.y) * c, Math.sin(S.p), Math.cos(S.y) * c], r = [Math.cos(S.y), 0, -Math.sin(S.y)]; return [r, [b[1] * r[2] - b[2] * r[1], b[2] * r[0] - b[0] * r[2], b[0] * r[1] - b[1] * r[0]], b]; }",
+    "  function draw() {",
+    "    S.due = 0; if (!S.B) return;",
+    "    var k = Math.min(devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * k), H = Math.round(cv.clientHeight * k); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }",
+    "    if (S.turn) { S.y += 0.004; ask(); }",
+    "    if (!gl) return;",
+    "    var e = eye(), A = axes(), f = 1 / Math.tan(S.f / 2), n = Math.max(S.d / 400, 0.05), far = S.d * 12 + 400, i, V = [];",
+    "    for (i = 0; i < 3; i++) V.push(A[0][i], A[1][i], A[2][i], 0); V.push.apply(V, A.map(function (a) { return -(a[0] * e[0] + a[1] * e[1] + a[2] * e[2]); }).concat(1));",
+    "    var M = mul([f * H / W, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + n) / (n - far), -1, 0, 0, 2 * far * n / (n - far), 0], V), sun = [-0.55, 1, 0.42], bg = rgb(css('--bg')), gr = rgb(css('--gr')), ink = rgb(css('--ink')), acc = rgb(css('--acc')), U = S.u; S.M = M;",
+    "    gl.viewport(0, 0, W, H); gl.clearColor(bg[0], bg[1], bg[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);",
+    "    gl.uniformMatrix4fv(U.M, false, M); gl.uniform3fv(U.S, sun); gl.uniform3fv(U.E, e); gl.uniform3fv(U.T, acc); gl.uniform1f(U.g, S.B.g); gl.uniform1f(U.flat_, 0);",
+    "    function ink4(c, a) { gl.uniform4f(U.K, c[0], c[1], c[2], a); }",
+    "    gl.depthMask(false); use(3); ink4(gr, 1); gl.drawArrays(gl.TRIANGLES, 0, 6);",
+    "    gl.enable(gl.STENCIL_TEST); gl.stencilFunc(gl.EQUAL, 0, 255); gl.stencilOp(gl.KEEP, gl.KEEP, gl.INCR); gl.disable(gl.DEPTH_TEST); use(0, true); gl.uniform1f(U.flat_, 1); ink4([0, 0, 0], 0.16); gl.drawArrays(gl.TRIANGLES, 0, S.B.v.length / 9); gl.uniform1f(U.flat_, 0); gl.disable(gl.STENCIL_TEST);",
+    "    use(2); ink4(acc, 1); gl.drawArrays(gl.LINES, 0, S.B.lot.length / 3); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);",
+    "    use(0, true); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1); ink4([0, 0, 0], 0); gl.drawArrays(gl.TRIANGLES, 0, S.B.v.length / 9);",
+    "    if (S.sel) { gl.depthFunc(gl.LEQUAL); gl.uniform4f(U.K, 0.55, 0, 0, 0); gl.drawArrays(gl.TRIANGLES, S.sel.at, S.sel.n); gl.depthFunc(gl.LESS); }",
+    "    gl.disable(gl.POLYGON_OFFSET_FILL); use(1); ink4([0.1, 0.12, 0.14], 0.55); gl.drawArrays(gl.LINES, 0, S.B.l.length / 3);",
+    "  }",
+    "  function ask() { if (!S.due) S.due = requestAnimationFrame(draw); }",
+    "  function home() {   /* the whole design, from the south-east, clear of the cards */",
+    "    var B = S.B, r = Math.max(4, Math.hypot(B.hi[0] - B.lo[0], B.hi[1] - B.lo[1], B.hi[2] - B.lo[2]) / 2), a = cv.clientWidth / cv.clientHeight; S.f = 0.7;",
+    "    S.at = [0, 1, 2].map(function (i) { return (B.lo[i] + B.hi[i]) / 2; }); S.r = r; S.d = r / Math.sin(S.f / 2) / Math.min(1, a * 1.05) * 1.3; S.y = 0.75; S.p = 0.5; if (B.r.some(function (R) { return R.o.k === 1; })) { S.d *= 1.4; S.p = 0.85; } above(false); ask();   /* from higher up, to see over the neighbours */",
+    "  }",
+    "  function above(on) { S.up = on; $('#above').setAttribute('aria-pressed', on); if (on) { S.was = [S.y, S.p]; S.y = 0; S.p = 1.55; } else if (S.was) { S.y = S.was[0]; S.p = S.was[1]; S.was = null; } ask(); }",
+    "  function turn(on) { S.turn = on; $('#turn').setAttribute('aria-pressed', !!on); ask(); }",
+    "  function tilt(dx, dy) { S.y -= dx; S.p = Math.max(0.02, Math.min(1.55, S.p + dy)); if (S.up) { S.up = false; S.was = null; $('#above').setAttribute('aria-pressed', false); } ask(); }",
+    "  function slide(dx, dy) { var A = axes(), k = 2 * S.d * Math.tan(S.f / 2) / cv.clientHeight; [0, 1, 2].forEach(function (i) { S.at[i] += (-dx * A[0][i] + dy * A[1][i]) * k; }); ask(); }",
+    "  function near(k) { S.d = Math.max(S.r * 0.05, Math.min(S.r * 12, S.d * k)); ask(); }",
+    "  function say(t) { $('#said').textContent = t; $('#said').hidden = !t; }",
+    "  /* the numbers stay above the buttons, on however many lines these are */",
+    "  function clear() { document.documentElement.style.setProperty('--bar', $('#bar').offsetHeight + 'px'); }",
+    "  /* what is under a press: the nearest side the line of sight meets */",
+    "  function pick(x, y) {",
+    "    var A = axes(), t = Math.tan(S.f / 2), a = (x / cv.clientWidth * 2 - 1) * t * cv.clientWidth / cv.clientHeight, b = (1 - y / cv.clientHeight * 2) * t, e = eye(), r = [0, 1, 2].map(function (i) { return A[0][i] * a + A[1][i] * b - A[2][i]; }), V = S.B.v, best = 1e9, hit = null;",
+    "    S.B.r.forEach(function (R) { for (var i = R.at * 9; i < (R.at + R.n) * 9; i += 27) {",
+    "      var p = [V[i], V[i + 1], V[i + 2]], u = [V[i + 9] - p[0], V[i + 10] - p[1], V[i + 11] - p[2]], w = [V[i + 18] - p[0], V[i + 19] - p[1], V[i + 20] - p[2]], h = [r[1] * w[2] - r[2] * w[1], r[2] * w[0] - r[0] * w[2], r[0] * w[1] - r[1] * w[0]], d = u[0] * h[0] + u[1] * h[1] + u[2] * h[2]; if (Math.abs(d) < 1e-9) continue;",
+    "      var s = [e[0] - p[0], e[1] - p[1], e[2] - p[2]], f = (s[0] * h[0] + s[1] * h[1] + s[2] * h[2]) / d; if (f < 0 || f > 1) continue; var q = [s[1] * u[2] - s[2] * u[1], s[2] * u[0] - s[0] * u[2], s[0] * u[1] - s[1] * u[0]], g = (r[0] * q[0] + r[1] * q[1] + r[2] * q[2]) / d; if (g < 0 || f + g > 1) continue;",
+    "      var z = (w[0] * q[0] + w[1] * q[1] + w[2] * q[2]) / d; if (z > 0 && z < best) { best = z; hit = R; } } });",
+    "    S.sel = hit && hit.o.k !== 1 ? hit : null; say(S.sel ? [hit.o.n, hit.o.u].filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(', ') || 'Part of the design' : ''); ask();",
+    "  }",
+    "  function wire() {",
+    "    var P = new Map(), moved = 0, gap = 0, mid = null;",
+    "    function pinch() { var v = Array.from(P.values()); return [Math.hypot(v[0].x - v[1].x, v[0].y - v[1].y), { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2 }]; }",
+    "    cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button }); if (P.size === 1) moved = 0; if (P.size === 2) { var q = pinch(); gap = q[0]; mid = q[1]; moved = 99; } turn(false); });",
+    "    cv.addEventListener('pointermove', function (e) {",
+    "      var p = P.get(e.pointerId), dx, dy, q; if (!p) return; dx = e.clientX - p.x; dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);",
+    "      if (P.size === 2) { q = pinch(); if (q[0] > 0 && gap > 0) near(gap / q[0]); slide(q[1].x - mid.x, q[1].y - mid.y); gap = q[0]; mid = q[1]; } else if (P.size === 1 && moved > 4) { if (p.b === 2 || p.b === 1 || e.shiftKey || S.up) slide(dx, dy); else tilt(dx * 0.008, dy * 0.008); }",
+    "    });",
+    "    ['pointerup', 'pointercancel'].forEach(function (k) { cv.addEventListener(k, function (e) { var p = P.get(e.pointerId); P.delete(e.pointerId); if (k === 'pointerup' && p && moved <= 4 && !P.size) pick(e.clientX, e.clientY); }); });",
+    "    cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });",
+    "    cv.addEventListener('wheel', function (e) { e.preventDefault(); near(Math.exp(Math.max(-80, Math.min(80, e.deltaY * (e.deltaMode ? 20 : 1))) * 0.003)); }, { passive: false });",
+    "    cv.addEventListener('keydown', function (e) { var k = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key]; if (k) tilt(k[0], k[1]); else if (e.key === '+' || e.key === '=') near(0.85); else if (e.key === '-') near(1.18); else return; e.preventDefault(); });",
+    "    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); }); cv.addEventListener('webglcontextrestored', function () { start(); load(S.B); ask(); });",
+    "    $('#home').onclick = function () { S.sel = null; say(''); turn(false); S.was = null; home(); }; $('#above').onclick = function () { turn(false); above(!S.up); }; $('#turn').onclick = function () { if (S.up) above(false); turn(!S.turn); };",
+    "    $('#nb').onclick = function () { $('#nb').setAttribute('aria-expanded', $('#num').classList.toggle('open')); say(''); clear(); };",
+    "    addEventListener('resize', function () { clear(); ask(); }); addEventListener('hashchange', go); matchMedia('(prefers-color-scheme:dark)').addEventListener('change', ask);",
+    "  }",
+    "  function words(d) {",
+    "    var N = $('#num'), T, r; $('#top h1').textContent = d.n || 'A design'; document.title = d.n || 'A design to look at'; $('#top p').textContent = 'A copy' + (d.d ? ' made on ' + d.d : '') + ', to look at. Later changes are not in it.'; N.textContent = '';",
+    "    function row(a, b, c, o, col) { r = T.insertRow(); if (o) r.className = 'over'; var h = el('th'); if (col) { var i = el('i'); i.style.background = col; h.append(i); } h.append(a); h.scope = 'row'; r.append(h); var t = el('td', b); if (c) t.append(el('small', c)); r.append(t); }",
+    "    if (d.k.length) { N.append(el('h2', 'The numbers')); T = el('table'); d.k.forEach(function (k) { row(k[0], k[1], k[2], k[3]); }); N.append(T); }",
+    "    if (d.u.length) { N.append(el('h2', 'Uses, area built')); T = el('table'); d.u.forEach(function (u) { row(u[0], u[2], '', false, u[1]); }); N.append(T); }",
+    "    if (d.a) $('#top p').append(el('br'), 'Buildings around: ' + d.a);",
+    "    $('#top').hidden = $('#bar').hidden = false; N.hidden = $('#nb').hidden = !N.childNodes.length; $('#turn').hidden = still;",
+    "  }",
+    "  async function go() {",
+    "    var here = $('#design').textContent.trim(), t = here || location.hash;",
+    "    $('#sorry').hidden = true;",
+    "    try { D = await read(t); } catch (e) {",
+    "      if (e.message === 'none' && t.length < 2) return sorry('Nothing to show', 'This page draws a design from the link it is opened with, and this address has none.');",
+    "      if (e.message === 'newer') return sorry('A newer link', 'This link was made by a newer version. Open it again online, or ask for a new one.');",
+    "      return sorry(here ? 'This file is not whole' : 'This link is not whole', here ? 'Part of the design is missing from it. Ask for the file again.' : 'Part of it is missing. Some mail and message apps cut long links. Ask for it again, or for the design as a file.');",
+    "    }",
+    "    words(D); load(build(D)); home(); say(gl ? (matchMedia('(pointer:coarse)').matches ? 'Drag to turn, two fingers to move, pinch to come nearer. Tap a part for its name.' : 'Drag to turn, right button to move, wheel to come nearer. Press a part for its name.') : 'This browser cannot draw in 3D. The numbers are all here.');",
+    "  }",
+    "  start(); wire(); go();",
+    "  window.look = { st: function () { return { n: D && D.n, parts: S.B ? S.B.r.length : 0, sides: S.B ? S.B.v.length / 27 : 0, d: S.d, y: S.y, p: S.p, at: S.at, sel: S.sel && S.sel.o.n, gl: !!gl }; } };",
+    "})();",
+    "<\/script>",
+    "<\/body>",
+    "<\/html>"
+  ].join('\n')+'\n';
+/* io/look-link.js -- V401 (docs/work-orders/v401/SPEC.md): a design as a link that others open to look at. There is no server: the design itself, drawn and
+   packed small, is in the address after the #, which a browser never sends. The page that shows it is src/look/look.html, on Pages and here (look-page.js),
+   and it knows only what is packed below: shapes, colours, names, the lot, the numbers chosen. No place on earth, no costs, no notes.
+   {n name, d date, g ground, c colours, m meshes [corners, faces with their counts], o parts [mesh, x, y, z, colour, name, use, 1 for a neighbour],
+   lot rings, k numbers [name, value, limit, over], u uses [name, colour, area], a credit}; lengths in whole centimetres, about the design's middle. */
+/* good: RFC 9110 4.1 asks every server to take 8,000 letters of address, so programs that handle one mostly do; most: past this a file is the honest way */
+var BIM_LNK={v:'1',good:8000,most:60000,tris:400000,near:80};
+/* parts: [{v, f, p, col, name, use, near}]; ex: {name, date, ground, lot, nums, uses, credit}. Shapes that are the same are kept once */
+function bimLnkPack(parts,ex){
+  var D={n:String(ex.name||'').slice(0,120),d:String(ex.date||''),g:0,c:[],m:[],o:[],lot:[],k:ex.nums||[],u:[]},seen={},cols={},lo=[Infinity,Infinity],hi=[-Infinity,-Infinity],cx,cz,tris=0;
+  function cm(x){return Math.round(x*100);}
+  function col(h){
+    h=/^#[0-9a-f]{6}$/i.test(h)?h.toLowerCase():'#b8c0c8';
+    if(!cols.hasOwnProperty(h)){cols[h]=D.c.length;D.c.push(h);}
+    return cols[h];
+  }
+  parts.forEach(function(q){if(!q.near)q.v.forEach(function(p){[0,1].forEach(function(k){var x=p[k*2]+q.p[k*2];lo[k]=Math.min(lo[k],x);hi[k]=Math.max(hi[k],x);});});});
+  if(!isFinite(lo[0]))return null;
+  cx=(lo[0]+hi[0])/2;cz=(lo[1]+hi[1])/2;D.g=cm(ex.ground||0);
+  parts.forEach(function(q){
+    var V=q.v.map(function(p){return [cm(p[0]+q.p[0]-cx),cm(p[1]+q.p[1]),cm(p[2]+q.p[2]-cz)];}),m=[Infinity,Infinity,Infinity],at={},vs=[],to=[],fs=[],key;
+    V.forEach(function(p){for(var k=0;k<3;k++)m[k]=Math.min(m[k],p[k]);});
+    V.forEach(function(p){   /* corners less than a centimetre apart are one */
+      var r=[p[0]-m[0],p[1]-m[1],p[2]-m[2]],k=r.join();
+      if(!at.hasOwnProperty(k)){at[k]=vs.length/3;vs.push(r[0],r[1],r[2]);}
+      to.push(at[k]);
+    });
+    q.f.forEach(function(f){
+      var g=[];
+      f.forEach(function(i){var t=to[i];if(t!==undefined&&t!==g[g.length-1])g.push(t);});
+      if(g.length>1&&g[0]===g[g.length-1])g.pop();
+      if(g.length<3)return;
+      tris+=g.length-2;fs.push(g.length);g.forEach(function(i){fs.push(i);});
+    });
+    if(!fs.length)return;
+    key=vs.join()+'|'+fs.join();
+    if(!seen.hasOwnProperty(key)){seen[key]=D.m.length;D.m.push([vs,fs]);}
+    D.o.push([seen[key],m[0],m[1],m[2],col(q.col),String(q.name||'').slice(0,80),String(q.use||'').slice(0,60)].concat(q.near?[1]:[]));
+  });
+  if(!D.o.length)return null;
+  D.lot=(ex.lot||[]).map(function(R){var a=[];R.forEach(function(p){a.push(cm(p[0]-cx),cm(p[1]-cz));});return a;});
+  D.u=(ex.uses||[]).map(function(u){return [String(u[0]).slice(0,60),col(u[1]),u[2]];});
+  if(ex.credit)D.a=String(ex.credit).slice(0,300);
+  D.tris=tris;
+  return D;
+}
+/* packed letters an address may hold (RFC 4648's own alphabet for one), the form's number first */
+function bimLnkText(D){
+  if(typeof CompressionStream!=='function')return Promise.reject(new Error('this browser is too old to pack a design into a link'));
+  return new Response(new Blob([JSON.stringify(D,function(k,v){return k==='tris'?undefined:v;})]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer().then(function(b){
+    var u=new Uint8Array(b),s='',i;
+    for(i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+    return BIM_LNK.v+'.'+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  });
+}
+/* the page as one file, the design in it */
+function bimLnkFile(page,text){
+  var at='<script id="design" type="text/plain">',i=page.indexOf(at);
+  if(i<0||!/^[A-Za-z0-9._-]+$/.test(text))throw new Error('the page could not be made');
+  return page.slice(0,i+at.length)+text+page.slice(i+at.length);
+}
+/* how the link does for its length: 'good', 'long' (some programs cut it) or 'file' (too long to send) */
+function bimLnkFit(url){return url.length<=BIM_LNK.good?'good':url.length<=BIM_LNK.most?'long':'file';}
+/* the window: S {st: 'wait'|'ready'|'none'|'big'|'bad', why, nums, near, has: neighbours there are, len, fit, share} */
+function bimLnkHtml(S,esc){
+  var ok=S.st==='ready',file=ok&&S.fit==='file',long=ok&&S.fit!=='good',n=ok?String(S.len).replace(/\B(?=(\d{3})+$)/g,','):'';
+  function b(k,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-lnk="'+k+'"'+(ok||k==='close'?'':' disabled')+'>'+t+'</button>';}
+  function tick(k,t,on){return '<label><input type="checkbox" data-lnktick="'+k+'"'+(on?' checked':'')+'>'+t+'</label>';}
+  return '<b id="a3d-lnkh">Send a link to look</b><p>Whoever opens it sees the design in 3D, on a phone or a computer, with nothing to install. They cannot change it.</p>'+
+    (S.st==='none'?'<p class="say" role="status">Nothing is drawn yet. Draw a mass first.</p>':
+      tick('nums','Show the numbers',S.nums)+(S.has?tick('near','Show the buildings around it',S.near):'')+
+      '<p role="status"'+(long||S.st==='big'||S.st==='bad'?' class="say"':'')+'>'+(S.st==='wait'?'Making the link\u2026':S.st==='big'?'This design has too many small parts to send. Hide some layers, such as trees or furniture, and try again.':S.st==='bad'?'The link could not be made: '+esc(S.why)+'.':
+        file?'This design is too big for a link. Save it as a page and send the file.':long?'This link is long, '+n+' letters, and some mail and message apps cut long links. The page as a file is safer.':'The link is ready.')+'</p>')+
+    '<div class="a3d-pacb">'+(S.st==='none'?'':(file?'':b('copy','Copy the link',!long)+(S.share?b('share','Send\u2026',false):''))+b('file','Save as a page',long)+(file?'':b('see','See it',false)))+b('close','Close',false)+'</div>'+
+    (S.st==='none'?'':'<small>The design is inside the link itself; no server keeps it. So anyone who has the link can see it, it cannot be taken back, and a later change needs a new link. The place, the costs and your notes are not in it'+(S.has&&S.near?', but the buildings around it can show where it is':'')+'.</small>');
+}
+/* io/look-link-run.js -- V401: what is drawn gathered for a link, and the window that hands it over (the packing and the words: look-link.js). */
+var A3D_LNK={open:false,nums:true,near:false,st:'wait',why:'',text:'',url:'',rev:-1,n:0,html:''};
+function bimLnkUrl(text){return BIM_LB_PAGES.replace(/runtime\/$/,'look.html')+'#'+text;}
+function bimLnkNear(o){return !!(o.context&&o.context.kind==='buildings');}
+/* [parts, credit]: what shows, each part in its use's colour where it has one. The land's surface and the zoning envelope stay out; so do the neighbours,
+   unless asked for, and then only those by the design */
+function bimLnkParts(near){
+  var L=[],N=[],C={},b=bimPkWide(bimDvBox()),d=BIM_LNK.near;
+  bimGltfElements().forEach(function(e){
+    var o=e.o,p=bimObjOffset(o),u,mid,k,n;
+    if(o.envelope||(o.made&&A3D.bimModel)||o.t==='terrain'||(o.context&&!bimLnkNear(o)))return;
+    if(o.context){
+      if(!near)return;
+      mid=[0,0];n=e.mesh.v.length;e.mesh.v.forEach(function(q){mid[0]+=(q[0]+p[0])/n;mid[1]+=(q[2]+p[2])/n;});
+      k=b?Math.max(b.x0-mid[0],mid[0]-b.x1,b.z0-mid[1],mid[1]-b.z1):0;
+      if(k>d)return;
+      C[o.context.credit||BIM_CTX_OSM_CREDIT]=1;if(o.context.heightSource)C[o.context.heightSource.name]=1;
+      N.push({v:e.mesh.v,f:e.mesh.f,p:p,col:BIM_DV_NEAR,name:'',use:'',near:true});
+      return;
+    }
+    u=bimLensValue(o,{by:'usage'});
+    L.push({v:e.mesh.v,f:e.mesh.f,p:p,col:u&&u.col||e.col,name:o.name||'',use:u&&u.name||''});
+  });
+  return [L.concat(N),Object.keys(C).join(', ')];
+}
+function bimLnkMake(){
+  var S=A3D_LNK,G=bimLnkParts(S.near),b=bimDvBox(),d=new Date(),D,F=S.nums?bimPbFacts().d:null,P=bimZnProperty(),
+    lots=A3D.objs.filter(bimIsLot).map(function(o){return bimPropertyGeometry(o).ring;}).filter(function(r){return r&&r.length>2;}).slice(0,40);
+  if(!G[0].some(function(q){return !q.near;}))return null;
+  D=bimLnkPack(G[0],{name:bimProjectLabel(),credit:G[1],ground:P||b?bimDvGround(b):0,lot:lots,
+    date:d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()]+' '+d.getFullYear(),
+    nums:F?bimPaChips(F,1e9,function(){return 0;}).map(function(c){return [c.label,bimPbNum(c.k,c.v),c.max===null?'':(c.over?'over the limit of ':'limit ')+bimPbNum(c.k,c.max)].concat(c.over?[1]:[]);}):[],
+    uses:F?bimDbRows().rows.map(function(r){return [r.name,r.col,bimUnAreaOr(r.GBA,bimLvGroup(bimDispNum(r.GBA,0))+' m\u00b2')];}):[]});
+  return D;
+}
+/* made again when the model or a tick changed; a promise of the state */
+function bimLnkReady(){
+  var S=A3D_LNK,n=++S.n,D;
+  function end(st,why){if(n!==S.n)return S;S.st=st;S.why=why||'';bimLnkDraw();return S;}
+  S.rev=A3D_REV;S.st='wait';S.text=S.url='';
+  try{D=bimLnkMake();}
+  catch(e){console.warn('[BIM] The link could not be made',e);return Promise.resolve(end('bad',e&&e.message||String(e)));}
+  if(!D)return Promise.resolve(end('none'));
+  if(D.tris>BIM_LNK.tris)return Promise.resolve(end('big'));
+  return bimLnkText(D).then(function(t){if(n===S.n){S.text=t;S.url=bimLnkUrl(t);}return end('ready');},
+    function(e){console.warn('[BIM] The link could not be made',e);return end('bad',e&&e.message||String(e));});
+}
+function bimLnkDraw(){
+  var S=A3D_LNK,e=document.getElementById('a3d-lnk'),h,k,c;
+  if(!S.open)return;
+  h=bimLnkHtml({st:S.st,why:S.why,nums:S.nums,near:S.near,has:A3D.objs.some(bimLnkNear),len:S.url.length,fit:bimLnkFit(S.url),share:!!navigator.share},bimEsc);
+  if(!e){
+    e=document.createElement('div');e.id='a3d-lnk';e.setAttribute('role','dialog');e.setAttribute('aria-labelledby','a3d-lnkh');
+    e.addEventListener('click',bimLnkPress);e.addEventListener('change',bimLnkTick);document.body.appendChild(e);
+  }
+  if(S.html===h&&e.firstChild)return;
+  c=document.activeElement;k=e.contains(c)?c.getAttribute('data-lnk')?'[data-lnk="'+c.getAttribute('data-lnk')+'"]':'[data-lnktick="'+c.getAttribute('data-lnktick')+'"]':'';
+  S.html=h;e.innerHTML=h;
+  k=k&&e.querySelector(k);
+  if(k&&!k.disabled)k.focus();
+  else if(!e.contains(document.activeElement)&&S.st!=='wait'){k=e.querySelector('.a3d-btn-pri')||e.querySelector('button');if(k)k.focus();}
+}
+function bimLnkOpen(){
+  bimPbOpen('');A3D_LNK.open=true;A3D_LNK.html='';
+  bimLnkReady();bimLnkDraw();
+  return true;
+}
+function bimLnkShut(){
+  var e=document.getElementById('a3d-lnk');
+  A3D_LNK.open=false;
+  if(!e)return false;
+  if(e.contains(document.activeElement))document.activeElement.blur();
+  e.parentNode.removeChild(e);
+  return true;
+}
+function bimLnkTick(ev){
+  var k=ev.target.getAttribute('data-lnktick');
+  if(k!=='nums'&&k!=='near')return;
+  A3D_LNK[k]=!!ev.target.checked;bimLnkReady();
+}
+function bimLnkCopy(){
+  function no(){window.prompt('Copy the link:',A3D_LNK.url);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(A3D_LNK.url).then(function(){a3dToast('The link is copied. Paste it in a message');},no);
+  else no();
+}
+function bimLnkGo(a){
+  var S=A3D_LNK,w;
+  if(a==='copy')bimLnkCopy();
+  else if(a==='share')navigator.share({title:bimProjectLabel(),url:S.url}).catch(function(e){if(!e||e.name!=='AbortError'){console.warn('[BIM] The link was not sent; it is copied instead',e);bimLnkCopy();}});
+  else if(a==='file'){
+    try{bimTriggerDownload(bimLnkFile(BIM_LNK_PAGE,S.text),bimFileStem()+' to look at.html','text/html');a3dToast('Saved. Send the file: it opens in any browser');}
+    catch(e){console.warn('[BIM] The page could not be saved',e);a3dToast('The page could not be saved: '+(e&&e.message||e));}
+  }
+  else if(a==='see'){w=window.open(S.url,'_blank','noopener');if(w)w.opener=null;}
+}
+function bimLnkPress(ev){
+  var b=ev.target.closest&&ev.target.closest('[data-lnk]'),a=b&&!b.disabled&&b.getAttribute('data-lnk');
+  if(!a)return;
+  if(a==='close'){bimLnkShut();return;}
+  if(A3D_LNK.rev!==A3D_REV)bimLnkReady().then(function(S){if(S.st==='ready'&&!(bimLnkFit(S.url)==='file'&&a!=='file'))bimLnkGo(a);});   /* the design changed since */
+  else bimLnkGo(a);
+}
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Escape'||!A3D_LNK.open)return;
+  ev.preventDefault();ev.stopPropagation();bimLnkShut();
+},true);
+window.addEventListener('a3ddocs',bimLnkShut);   /* another project is on screen */
 /* claude-link.js -- V398 (docs/work-orders/v398/SPEC.md): what the person's own Claude sends, checked, and the words of the cards. Pure.
    What arrives is written by a program that may have read any document: every text is clipped, cleaned and escaped, every number has to be
    one the app's own fields would take, and nothing here changes the project. Lengths leave in metres. */
@@ -105279,7 +105671,7 @@ var BIM_CS_ROLES={
 /* the Menu: what stood in the four strips, the rail and the bar at the bottom. The projects open, the roles and the workspaces are lists of their own */
 var BIM_CS_MENU=[
   ['Project',[['Home','cs:home'],['New project','cmd:NEW'],['Open a file','cmd:OPEN'],['Save','cmd:SAVE'],['Save as','cmd:SAVEAS'],['Redo','cmd:REDO'],['Versions','cmd:HISTORY'],['Close this project','cmd:CLOSE']]],
-  ['Share',[['Export','act:m:exportset'],['Print','cmd:PLOT'],['Workflow','cmd:WORKFLOW'],['Assistant','cmd:ASSISTANT'],['Connect Claude','cmd:CLAUDE'],['Share and sync','act:bim:hubsync'],['Sharing','act:bim:sharing']]],
+  ['Share',[['Send a link to look','cmd:LOOKLINK'],['Export','act:m:exportset'],['Print','cmd:PLOT'],['Workflow','cmd:WORKFLOW'],['Assistant','cmd:ASSISTANT'],['Connect Claude','cmd:CLAUDE'],['Share and sync','act:bim:hubsync'],['Sharing','act:bim:sharing']]],
   ['Panels',[['Properties','cs:props'],['Areas','cs:areas'],['Program, the room table','cs:program'],['Project Browser','tab:browser'],['Layers','tab:layers'],['Presentation','tab:presentation'],['Assets','tab:assets'],['Analyze','tab:analyze']]],
   ['Views',[['Project model','view:own'],['Building','view:building'],['Site','view:site'],['2D drawing','view:drawing'],['3D model','view:model3d'],['Parts','view:parts'],['Steel','view:steel'],
     ['Quantities','view:quantities'],['Sheets and markup','view:sheets'],['Schedules','page:schedules'],['Storeys apart','cmd:EXPLODEVIEW']]],
@@ -108647,6 +109039,7 @@ var BIM_WORDS=[
   [['shear tab'],['craft:detail:act:sheartabs']],
   [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','cmd:PROPERTYLINE']],
   [['ai','assistant','ask','chat','chatbot','artificial intelligence','claude'],['cmd:ASSISTANT','cmd:CLAUDE']],
+  [['share','share a link','send a link','send to a client','view only','web viewer'],['cmd:LOOKLINK']],
   [['connect claude','mcp'],['cmd:CLAUDE']],
   [['subdivide','subdivision','split the lot','split a lot','smaller lots','divide the land','plots','cul-de-sac'],['cmd:SPLITLOT']],
   [['parking','car park','parking lot','parking spaces','stalls'],['cmd:PARKING']],
@@ -108831,6 +109224,7 @@ function bimWdNote(q,T){
     COPYCLIP:'copy clipboard ctrl c',PASTECLIP:'paste clipboard ctrl v stack on top of building roof',SELECTSIMILAR:'select all of same type instances similar filter',ISOLATEOBJECTS:'isolate show only hide others',UNISOLATEOBJECTS:'show all unhide end isolate',
     ASSISTANT:'ai assistant ask chat claude help me design zoning limits options mass read document',
     CLAUDE:'connect claude desktop mcp helper outside',
+    LOOKLINK:'share send url web client viewer view only read only present 3d link public',
     SPLITLOT:'subdivide subdivision lots parcels plots divide land new road cul-de-sac',
     PARKING:'car park lot stalls bays spaces cars surface accessible layout',
     LIGHTLOOK:'light dark theme white background day night appearance',PANELLAYOUTS:'save panel layout workspace arrangement toolbar position restore',UPDATEVIEWS:'refresh views sheets update all placed viewports',
@@ -112986,6 +113380,7 @@ function bimWdNote(q,T){
     parking:function(){bimPkStart();},   /* __acad3dV396 */
     splitLot:function(){bimLsStart();},   /* __acad3dV397 */
     assistant:function(){bimAsOpen();},connectClaude:function(){bimClOpen();},   /* __acad3dV398 */
+    lookLink:function(){bimLnkOpen();},   /* __acad3dV401 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},
@@ -116412,6 +116807,7 @@ function bimSdkSnapshot(state, fields) {
   };
   /* __acad3dV398: the link to Claude, for the suites */
   window.__a3dAssist={url:function(u){return bimAsUrl(u);},open:function(){return bimAsOpen();},st:function(){var S=A3D_AS,T=bimAsTalk();return {open:S.open,key:!!S.key,busy:S.busy,wait:S.wait?S.wait.e.t:'',msgs:JSON.parse(JSON.stringify(T.msgs)),owe:T.owe.length,log:T.log.map(function(e){return {t:e.t,text:e.text||e.q||e.title||''};}),used:T.used,kind:S.kind,models:S.models.map(function(m){return m.kind;})};}};
+  window.__a3dLook={open:function(){return bimLnkOpen();},make:function(){return bimLnkMake();},st:function(){return JSON.parse(JSON.stringify(A3D_LNK));}};   /* __acad3dV401 */
   window.__a3dClaude={url:function(u){return bimClUrl(u);},key:function(){return bimClKey();},st:function(){return {st:A3D_CL.st,say:A3D_CL.say,ask:A3D_CL.ask?A3D_CL.ask.name:'',last:A3D_CL.last};},
     read:function(){return bimClRead();},answer:function(n){return bimClAnswer(n);},plan:function(n,a){var p=bimClPlan(n,a);return p.error?{error:p.error}:{A:p.A,at:bimClRings(p.at)};},on:function(){return bimClOn();},off:function(){return bimClOff();}};
   /* __acad3dV397: the lot split into smaller lots, for the suites */

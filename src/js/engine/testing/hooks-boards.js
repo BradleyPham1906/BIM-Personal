@@ -124,6 +124,7 @@ import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
 import { bimWsChoose, bimWsCur } from '../ui/workspaces.js';
+import { A3D_LNK, bimLnkMake, bimLnkOpen } from '../io/look-link-run.js';
 import { bimClAnswer, bimClPlan, bimClRead, bimClRings } from '../ai/claude-tools.js';
 import { A3D_CL, bimClKey, bimClOff, bimClOn, bimClUrl } from '../ai/claude-link-run.js';
 import { A3D_AS, bimAsTalk, bimAsUrl } from '../ai/assist-run.js';
@@ -277,6 +278,7 @@ import {
   };
   /* __acad3dV398: the link to Claude, for the suites */
   window.__a3dAssist={url:function(u){return bimAsUrl(u);},open:function(){return bimAsOpen();},st:function(){var S=A3D_AS,T=bimAsTalk();return {open:S.open,key:!!S.key,busy:S.busy,wait:S.wait?S.wait.e.t:'',msgs:JSON.parse(JSON.stringify(T.msgs)),owe:T.owe.length,log:T.log.map(function(e){return {t:e.t,text:e.text||e.q||e.title||''};}),used:T.used,kind:S.kind,models:S.models.map(function(m){return m.kind;})};}};
+  window.__a3dLook={open:function(){return bimLnkOpen();},make:function(){return bimLnkMake();},st:function(){return JSON.parse(JSON.stringify(A3D_LNK));}};   /* __acad3dV401 */
   window.__a3dClaude={url:function(u){return bimClUrl(u);},key:function(){return bimClKey();},st:function(){return {st:A3D_CL.st,say:A3D_CL.say,ask:A3D_CL.ask?A3D_CL.ask.name:'',last:A3D_CL.last};},
     read:function(){return bimClRead();},answer:function(n){return bimClAnswer(n);},plan:function(n,a){var p=bimClPlan(n,a);return p.error?{error:p.error}:{A:p.A,at:bimClRings(p.at)};},on:function(){return bimClOn();},off:function(){return bimClOff();}};
   /* __acad3dV397: the lot split into smaller lots, for the suites */

@@ -37,6 +37,7 @@ import { bimRptGet } from '../sheets/report-build.js';
 import { openDlg } from './touch-input.js';
 import { bimViewCur, bimViewGo } from './view-tabs.js';
 import { bimPaChips, bimPaSteps } from './path-steps.js';
+import { bimLnkOpen } from '../io/look-link-run.js';
 import { bimSgGo, bimSgPaper } from './step-go.js';
 import {
   bimCsClean, bimCsDraw, bimCsName, bimCsPathHtml, bimCsPick, bimCsSeat, bimCsSync, bimCsViewsHtml
@@ -136,7 +137,7 @@ function bimPbStepHtml(s,F){
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b||s.act==='mass'&&s.state==='todo'?'Not started':s.say)+'</span></div>'+
     (s.id==='mass'?bimMnCardHtml()+(F.p.masses||F.p.building||F.d.spaces!=null?bimPkCardHtml():''):'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
-    (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
+    (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+(s.id==='present'&&(F.p.masses||F.p.building)?'<button type="button" class="a3d-btn" data-paact="looklink">Send a link to look</button>':'')+   /* __acad3dV401 */
     (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+(s.id==='mass'&&bimPbTemplate(F)?bimTpRowHtml():'')+bimCsViewsHtml(s.id)+'</div>';
 }
 /* V373: Analyze has no time zone and it did not come: the offset can be typed */
@@ -302,6 +303,7 @@ function bimPbAct(a){
   if(a==='building'){bimShellSetTab('bimcraft');return true;}
   if(bimViewCur()!=='own')bimViewGo('own');
   if(a==='lotcard')bimSltFold(false);   /* __acad3dV384 */
+  else if(a==='looklink')bimLnkOpen();   /* __acad3dV401 */
   else if(a==='lots')bimSltFrom(null);
   else if(a==='location')bimPrdGet('location');
   else if(a==='drawlot')bimDlStart();   /* __acad3dV386 */

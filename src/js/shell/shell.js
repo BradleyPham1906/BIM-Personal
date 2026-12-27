@@ -149,6 +149,7 @@
     ['DRAWLOT',['LOTDRAW'],'drawLot','Draw the lot on the map, corner by corner'],
     ['ASSISTANT',['AI','ASK'],'assistant','The assistant beside the drawing: ask, attach a zoning document, get options. It works with your own Anthropic key'],
     ['CLAUDE',['CONNECTCLAUDE'],'connectClaude','Connect your own Claude to this project: it reads it and suggests limits, a mass and its storeys'],
+    ['LOOKLINK',['SENDLINK'],'lookLink','A link others open to look at the design in 3D, in any browser, with nothing to install'],
     ['SPLITLOT',['SUBDIVIDE'],'splitLot','Split the lot into smaller lots, with a new road where one gives more'],
     ['PARKING',['PARKINGLAYOUT'],'parking','Parking laid out on the lot, round the buildings, and counted'],
     ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],

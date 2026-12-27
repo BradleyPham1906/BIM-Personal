@@ -147,4 +147,4 @@ function bimDbFig(f,o,narrow){
   if(f==='mdl.options')return bimOcFig();
   return f==='mdl.street'?bimDbStreet(!!narrow,o):null;
 }
-export { bimDbFig, bimDbFigs, bimDbWhy };
+export { bimDbFig, bimDbFigs, bimDbRows, bimDbWhy };
