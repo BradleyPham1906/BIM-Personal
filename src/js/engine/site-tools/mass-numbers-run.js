@@ -214,7 +214,7 @@ function bimMnNewPlan(use,base){
   }
   if(!ring){
     G=P?bimZnLegs(P,z.frontLeg,z.legRoles).ring:null;
-    for(i=20;i>=5&&!ring;i-=5)ring=bimMnSpot(G,bimUnNice(i));   /* __acad3dV402: 20 m, or 65'-6" */
+    for(i=20;i>=5&&!ring;i-=5)ring=bimMnSpot(G,bimUnNice(i));   /* __acad3dV410: 20 m, or 65'-6" */
     if(!ring)return null;
     n=4;
     if(F.heightMax>0)n=Math.max(1,Math.min(n,Math.floor((F.heightMax-(base?base.ftf-ftf:0))/ftf+1e-6)));
@@ -268,7 +268,7 @@ function bimMnCardHtml(){
   o=objById(A3D.sel);if(L.indexOf(o)<0)o=objById(A3D_MN.pick);if(L.indexOf(o)<0)o=L[0];
   A3D_MN.pick=o.id;M=bimMnOf(o);u=o.usage?bimUsageById(o.usage):null;un=M.m.values.units;
   return '<div class="a3d-mnc">'+(L.length>1?'<label><span>Mass</span><select data-mn="pick">'+L.map(function(x){return '<option value="'+bimEsc(x.id)+'"'+(x===o?' selected':'')+'>'+bimEsc(x.name||'Mass')+'</option>';}).join('')+'</select></label>':'')+
-    '<label><span>Usage</span><select data-mn="use" data-mnid="'+bimEsc(o.id)+'">'+bimUsageOptionsHtml(u?u.id:'')+'</select></label>'+
+    '<label><span>Use</span><select data-mn="use" data-mnid="'+bimEsc(o.id)+'">'+bimUsageOptionsHtml(u?u.id:'')+'</select></label>'+
     '<div class="a3d-mnl"><span>Storeys</span>'+bimMnRowHtml(o)+'</div>'+
     '<p>'+bimUnLenOr(M.h,bimDispNum(M.h,1)+' m')+' high, '+bimUnAreaOr(M.gfa,bimLvGroup(bimDispNum(M.gfa,0))+' m\u00b2')+' of floor'+(typeof un==='number'?', '+un+' home'+(un===1?'':'s'):'')+'</p></div>';
 }

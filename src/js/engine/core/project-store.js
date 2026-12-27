@@ -346,9 +346,10 @@ import { bimTabClaim } from './tab-lock.js';
         }
         retire.forEach(function(p){bimRetire(p.key,p.raw);});
         var nT=tplIds.length;
-        /* __acad3dV402: a first visit has moved nothing, so it is told only where its work is; else what was moved, in plain words */
-        if(!L.projects.length&&!nT&&!L.library)bimStoreToast('Your work saves by itself in this browser. Use Save to keep a copy as a file.');
-        else bimStoreToast('Your saved work moved to this browser\'s larger storage: '+nP+' project'+(nP===1?'':'s')+(nT?', '+nT+' template'+(nT===1?'':'s'):'')+(L.library?', the Assets library':'')+'. Nothing was lost. Use Save to keep a copy as a file.');
+        /* __acad3dV402: a first visit has nothing older: it is told what it needs, not what was moved */
+        bimStoreToast(nP===1&&!nT&&!L.library&&!A3D.objs.length?'Your work is kept in this browser as you go. Save puts a copy in a file.':
+          'Your work is now kept in the browser as you go: '+nP+' project'+(nP===1?'':'s')+
+          (nT?', '+nT+' template'+(nT===1?'':'s'):'')+(L.library?', the Assets library':'')+', each copy checked. Save puts a copy in a file.');
         bimStoreLoadActive(function(){
           bimStoreFlushDirty();
           bimTabClaim(A3D_DOCS.active);

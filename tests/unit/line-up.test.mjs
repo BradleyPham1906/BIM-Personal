@@ -150,7 +150,7 @@ test('among thousands a drag starts at once and keeps up', () => {
   console.log('   3,100 buildings: start ' + start.toFixed(0) + ' ms, a move ' + move.toFixed(2) + ' ms'); assert.ok(start < 500, start); assert.ok(move < 8, move);
 });
 
-/* V402 (docs/work-orders/v402/SPEC.md): among many buildings */
+/* V410 (docs/work-orders/v410/SPEC.md): among many buildings */
 test('a catch reaches less for a building that is small on the screen', () => {
   const f = E.bimLuReach; assert.equal(f(200), 1); assert.equal(f(120), 1); assert.equal(f(60), 0.5); assert.equal(f(10), 0.3, 'never less than this'); assert.equal(f(0), 1); assert.equal(f(NaN), 1);
   const small = () => solid('me', rect(-40, 10, 3, 2)), at = (d) => go([next(), small()], 'me', [10, -30 + d]);

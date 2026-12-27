@@ -13,10 +13,11 @@ import {
   A3D_AS, BIM_AS_KIND, bimAsAnswered, bimAsAttach, bimAsDone, bimAsForget, bimAsGo, bimAsKeyLoad, bimAsKeyTry,
   bimAsModelNow, bimAsNew, bimAsNo, bimAsSay, bimAsStop, bimAsTalk, bimAsYes
 } from './assist-run.js';
-import { A3D_CS } from '../ui/clean-screen.js';
+import { bimTgFit } from '../ui/tool-bar.js';
+import { A3D_CS, bimCsSync } from '../ui/clean-screen.js';
 
-/* assist-ui.js -- V398 (docs/work-orders/v398/SPEC.md): the assistant's panel on the page: at the right of the drawing, which makes room for it on
-   a computer; over it on a tablet; the lower part of the screen on a phone. The conversation itself is assist-run.js. */
+/* assist-ui.js -- V398 (docs/work-orders/v398/SPEC.md): the assistant's panel on the page: a tab of the right panel on
+   a computer (V407); over it on a tablet; the lower part of the screen on a phone. The conversation itself is assist-run.js. */
 function bimAsStepNow(){return bimRtIsOpen()?'program':A3D_CS.step||'';}
 function bimAsEl(){return document.getElementById('a3d-assist');}
 function bimAsBuild(){
@@ -100,6 +101,7 @@ function bimAsDraw(){
   var S=A3D_AS,b=document.querySelector('#a3d-cbar [data-cs="assist"]'),e=bimAsEl(),T,L,h,page,s,had;
   if(b){b.classList.toggle('on',S.open);b.setAttribute('aria-pressed',String(S.open));b.classList.toggle('dot',!S.open&&(!!S.wait||S.busy));}
   if(!S.open||!e)return;
+  if(S.raf){cancelAnimationFrame(S.raf);S.raf=0;}   /* words still to be drawn are in what is drawn here; later they would wipe how the answer ended */
   T=bimAsTalk();L=document.getElementById('a3d-aslog');page=!S.key||S.page==='key'?'key':S.page;
   h=page==='key'?bimAsKeyHtml(S,bimEsc):page==='set'?bimAsSetHtml({models:S.models,kind:(bimAsModel(S.models,S.kind)||{}).kind,used:T.used,keep:S.keep},bimEsc):
     T.log.length?T.log.map(function(x,i){return bimAsEntry(x,i,i===T.log.length-1,bimEsc);}).join('')+(S.busy&&!S.wait?'<div class="doing"><i></i>'+bimEsc(S.doing||'Thinking')+'</div>':''):bimAsEmptyHtml(bimAsStepNow(),bimEsc);
@@ -122,7 +124,7 @@ function bimAsOpen(){
   bimAsKeyLoad();bimAsBuild();
   bimPbOpen('');
   if(A3D_CL.open)bimClShut();
-  S.open=true;document.body.classList.add('a3d-as-on');
+  S.open=true;A3D_CS.off='';document.body.classList.add('a3d-as-on');bimCsSync(true);bimTgFit();   /* __acad3dV407: a tab of the right panel, on a computer */
   bimAsDraw();bimAsFocus();
   if(S.key&&!S.models.length)bimAsModelNow().then(function(m){   /* a key that no longer works is said before a question is typed */
     if(m.fail&&bimAsWhy(m.fail.status,m.fail.err).key){S.page='key';S.keySay=bimAsWhy(m.fail.status,m.fail.err).say;}
@@ -133,7 +135,7 @@ function bimAsOpen(){
 function bimAsShut(){
   var e=bimAsEl();
   if(!A3D_AS.open)return false;
-  A3D_AS.open=false;document.body.classList.remove('a3d-as-on');
+  A3D_AS.open=false;document.body.classList.remove('a3d-as-on');bimCsSync(true);bimTgFit();
   if(e&&e.contains(document.activeElement))document.activeElement.blur();
   bimAsDraw();
   return true;
@@ -146,4 +148,4 @@ window.addEventListener('a3ddocs',function(){
   if(A3D_AS.busy)bimAsStop();
   A3D_AS.files=[];bimAsDraw();
 });
-export { bimAsDraw, bimAsFocus, bimAsLive, bimAsOpen, bimAsToggle };
+export { bimAsDraw, bimAsFocus, bimAsLive, bimAsOpen, bimAsShut, bimAsToggle };

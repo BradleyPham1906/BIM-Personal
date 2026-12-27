@@ -5,7 +5,7 @@ import { paint } from '../map/terrain-3d.js';
 import { A3D_SHELL_TIER } from '../assets/library-drag.js';
 import { fitScene } from './tool-palette.js';
 import { bimZoomAbout } from '../sheets/presentation-panel.js';
-import { bimCsDocks } from './clean-screen.js';
+import { bimCsDocks, bimCsFlip, bimCsShow } from './clean-screen.js';
 
 /* revit-dock.js -- V322: Revit's frame for both modes. The owner, 2026-11-29, with Revit's interface figures: "do we have
    exact set up like revit yet? ... the panels looks really messy with data that i have to scroll all the way down";
@@ -20,7 +20,7 @@ import { bimCsDocks } from './clean-screen.js';
      BIM mode also the palettes (Color, Issues, Library, ...), each opened on demand. Kept per browser. */
 
 var A3D_DOCK={home:null,next:null,ro:null,menu:null,tap:0};
-var BIM_UI_KEY='a3dUserInterface',BIM_UI_ITEMS=[['props','Properties'],['browser','Project Browser'],['nav','Navigation Bar'],['status','Status Bar'],['tabs','Page and Sheet Tabs']];
+var BIM_UI_KEY='a3dUserInterface',BIM_UI_ITEMS=[['props','Properties'],['browser','Project'],['nav','Navigation Bar'],['status','Status Bar'],['tabs','Page and Sheet Tabs']];
 var BIM_DOCK_KEY='a3dDockSplit';
 
 /* ---- pure (tests/unit/revit-dock.test.mjs) ---- */
@@ -153,11 +153,13 @@ function bimNavEnsure(){
   if(!v)return null;
   if(!n){
     n=document.createElement('div');n.id='a3d-navbar';n.className='a3d-navbar';n.setAttribute('role','toolbar');n.setAttribute('aria-label','Navigation bar');n.setAttribute('aria-orientation','vertical');
-    n.innerHTML='<button type="button" data-nav="fit" title="Zoom to Fit" aria-label="Zoom to Fit"><svg viewBox="0 0 18 18"><path d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4"/><rect x="6" y="6" width="6" height="6" rx="1"/></svg></button>'+
+    n.innerHTML='<button type="button" class="a3d-navcs" data-nav="flip">2D</button>'+
+      '<button type="button" data-nav="fit" title="Zoom to Fit" aria-label="Zoom to Fit"><svg viewBox="0 0 18 18"><path d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4"/><rect x="6" y="6" width="6" height="6" rx="1"/></svg></button>'+
       '<button type="button" data-nav="in" title="Zoom In" aria-label="Zoom In"><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M8 5.5v5M5.5 8h5M12 12l3.5 3.5"/></svg></button>'+
-      '<button type="button" data-nav="out" title="Zoom Out" aria-label="Zoom Out"><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M5.5 8h5M12 12l3.5 3.5"/></svg></button>';
+      '<button type="button" data-nav="out" title="Zoom Out" aria-label="Zoom Out"><svg viewBox="0 0 18 18"><circle cx="8" cy="8" r="5"/><path d="M5.5 8h5M12 12l3.5 3.5"/></svg></button>'+
+      '<button type="button" class="a3d-navcs" data-nav="show" title="Display: storeys apart, side lengths, zoom to a part" aria-label="Display" aria-haspopup="menu"><svg viewBox="0 0 18 18"><path d="M1.5 9S4.5 4 9 4s7.5 5 7.5 5-3 5-7.5 5S1.5 9 1.5 9z"/><circle cx="9" cy="9" r="2.2"/></svg></button>';   /* __acad3dV404 */
     document.body.appendChild(n);
-    n.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-nav]');if(b)bimNavAct(b.getAttribute('data-nav'));});
+    n.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('[data-nav]');if(b)bimNavAct(b.getAttribute('data-nav'),b);});
     if(window.ResizeObserver){A3D_DOCK.ro=new ResizeObserver(bimNavPlace);A3D_DOCK.ro.observe(v);}
     window.addEventListener('resize',function(){bimNavPlace();bimDockApply();});   /* Properties' query can change where the shell's tier does not */
   }
@@ -172,7 +174,9 @@ function bimNavPlace(){
   n.style.top=Math.round(r.top+(A3D_BCA.open?126:150))+'px';   /* under BimCraft's view cube, or the app's north arrow */n.style.left=Math.round(r.right-n.offsetWidth-10)+'px';
   n.hidden=!(r.width>0&&r.height>0);
 }
-function bimNavAct(a){
+function bimNavAct(a,b){
+  if(a==='show'){bimCsShow(b);return;}
+  if(a==='flip'){a=document.getElementById('a3d-flip');if(a)a.click();bimCsFlip();return;}
   if(A3D_BCA.open){bimNavBim(a);return;}
   try{
     if(a==='fit')fitScene();else bimZoomAbout(a==='in'?0.8:1.25);
@@ -208,7 +212,7 @@ function bimUiMenu(anchor){
   pals=bimUiPalettes();
   if(pals.length){h+='<div class="a3d-uimenu-sep">Palettes</div>';pals.forEach(function(p){h+='<button type="button" role="menuitemcheckbox" aria-checked="'+p.on+'" data-uipal="'+p.id+'"><i>'+(p.on?'✓':'')+'</i>'+p.label+'</button>';});}
   m.innerHTML=h;document.body.appendChild(m);A3D_DOCK.menu=m;
-  var r=anchor.getBoundingClientRect();m.style.top=Math.round(r.bottom+2)+'px';m.style.left=Math.round(Math.min(r.left,window.innerWidth-m.offsetWidth-8))+'px';
+  var r=anchor.getBoundingClientRect();m.style.right='auto';m.style.left='0px';m.style.left=Math.round(Math.max(8,Math.min(r.left,window.innerWidth-m.offsetWidth-8)))+'px';m.style.top=Math.round(Math.max(8,Math.min(r.bottom+2,window.innerHeight-m.offsetHeight-8)))+'px';   /* __acad3dV404: from Settings, at the foot, it stays in the window */
   m.addEventListener('click',function(ev){
     var b=ev.target&&ev.target.closest&&ev.target.closest('button');if(!b)return;
     if(b.hasAttribute('data-uiitem'))bimUiSet(b.getAttribute('data-uiitem'));

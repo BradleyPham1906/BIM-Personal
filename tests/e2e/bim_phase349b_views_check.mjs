@@ -43,7 +43,7 @@ ck(geo.row <= geo.rib + 1 && geo.canvas >= geo.rib - 1, 'the row sits inside the
 
 // 2. the sister apps' ribbon tabs are named by view
 const names = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#a3d-ribbon [data-ribtab]')].map((b) => [b.getAttribute('data-ribtab'), b.textContent.trim()])));
-ck(names.civil === 'Site' && names.cad === '2D drawing' && names.takeoff === 'Quantities' && names.markup === 'Sheets and markup' && names.model === '3D model' && names.detail === 'Steel',
+ck(names.civil === 'Civil' && names.cad === '2D drawing' && names.takeoff === 'Quantities' && names.markup === 'Sheets and markup' && names.model === '3D model' && names.detail === 'Steel',
   'the apps\' tabs are named by view (' + [names.civil, names.cad, names.takeoff, names.markup, names.model, names.detail] + ')');
 
 // 3. a view opens its app; the row marks it, says when it loads, and the model comes back
@@ -67,7 +67,7 @@ await page.evaluate(() => { const b = document.querySelector('.a3d-railbtn[data-
 await page.waitForTimeout(300);
 const tree = await page.evaluate(() => ({ grp: !!document.querySelector('[data-a3dbgrp="workspaces"]'), leaves: document.querySelectorAll('[data-a3dbvw]').length,
   price: !!document.querySelector('[data-a3dbvw="quantities"][data-a3dbws="price"]') }));
-ck(tree.grp && tree.leaves === 16 && tree.price, 'the browser has Workspaces with their views (' + tree.leaves + ' views)');
+ck(tree.grp && tree.leaves === 21 && tree.price, 'the browser has Workspaces with their views (' + tree.leaves + ' views)');
 await page.click('[data-a3dbvw="quantities"][data-a3dbws="price"]');
 await page.waitForTimeout(600);
 r = await row();

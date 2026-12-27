@@ -48,7 +48,9 @@ function bimUnGet(i){
 }
 function bimUnRow(label,attrs,metres){return '<div class="a3d-dlgrow"><label>'+bimEsc(bimLenLabel(label))+'</label>'+bimUnField(attrs,metres)+'</div>';}
 /* a dialog's suggestion: 1 m is 3'-6", not 3'-3 3/8" */
-function bimUnNice(m){return bimUnFeet()&&m?Math.max(1,Math.round(m/0.1524))*0.1524:m;}
+function bimUnNice(m){return bimUnFeet()&&m?bimUnHalf(m):m;}
+/* the nearest half foot: 3.1 m is 10'-0", not 10'-2 1/16" */
+function bimUnHalf(m){return Math.round(Math.max(1,Math.round(m/0.1524))*0.1524*1e6)/1e6;}
 /* under the field, while it is typed in: how it will be read (D4: a bare number is inches) */
 function bimUnHint(ev){
   var i=ev.target,d=document.getElementById('a3d-unhint'),t='',r,s;
@@ -81,6 +83,6 @@ function bimUnTell(key){
 }
 function bimUnFresh(){return bimUnNew(bimUnRaw(),typeof navigator==='undefined'?'':navigator.language);}
 export {
-  bimUnAreaOr, bimUnAreaRow, bimUnFeet, bimUnField, bimUnFresh, bimUnGet, bimUnKeyed, bimUnLenOr, bimUnLotOr,
-  bimUnMark, bimUnNice, bimUnPart, bimUnRow, bimUnSq, bimUnTail, bimUnTell, bimUnTyped
+  bimUnAreaOr, bimUnAreaRow, bimUnFeet, bimUnField, bimUnFresh, bimUnGet, bimUnHalf, bimUnKeyed, bimUnLenOr,
+  bimUnLotOr, bimUnMark, bimUnNice, bimUnPart, bimUnRow, bimUnSq, bimUnTail, bimUnTell, bimUnTyped
 };

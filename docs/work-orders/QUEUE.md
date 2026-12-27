@@ -11,7 +11,22 @@ sequence, 175c to 361 (228 to 232 are algorithmic design, the owner's thirteen d
 
 ## Ready for Cline, in order (0 tasks; v202, v205, v178, v182, v193, v213 to v216, v218 to v220, v227 to v229, v246, v248, v274, v275, v276, v304, v224, v225, v192, v221, v234, v235, v236 and v277a closed (v234: its WO-08 core; the rest of the workspace left open in v234/TASKS.md), v191, v217 and v226 parked 2026-12-10)
 
-No open Cline tasks in this queue.
+No open Cline tasks in this queue. The owner, 2026-12-27: "no more cline u work on them all": Claude builds V402 to V409, the `[Cline]` functions too.
+
+## Decided, in order: the order of the interface, V402 to V409 (2026-12-27)
+
+Research: `docs/research/research-interface-order.md`; the owner answered D1 to D7 as recommended, 2026-12-27. V402 to V408 are complete.
+
+| Phase | What | Functions with tests | The rest | After |
+|---|---|---|---|---|
+| v402 | Seven faults on the screen: covered and cut tools, Ctrl+A, the card over the numbers, m³ in a feet project | none | complete | |
+| v403 | One look: sizes, colours and layers under names, and a check that keeps them | none | complete | |
+| v404 | One place for each thing: six zones, the Menu from 47 entries to 15, nothing removed | none | complete | |
+| v405 | The toolbar: an icon, a name, groups, variants | none | complete | |
+| v406 | The left panel: names on the rail, one project list | none | complete | |
+| v407 | The right side: one fixed panel, four tabs | none | complete | |
+| v408 | All tools: seven tabs in place of sixteen | none | complete | |
+| v409 | The proof: measured again, five first-click tasks | none | C-03, once five people have tried it (`../research/experiments/v409-first-click/`) | the owner's test |
 
 ## V353 to V361 and V230 and V232 integrated locally, 2026-12-25
 

@@ -16,11 +16,11 @@ const base = 'http://127.0.0.1:' + srv.address().port;
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 let pass = 0, fail = 0;
 const ck = (ok, msg) => { if (ok) pass++; else fail++; console.log((ok ? 'PASS ' : 'FAIL ') + msg); };
-const page = await browser.newPage(part === 'phone' ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1600, height: 900 } });
+const page = await browser.newPage(part === 'phone' ? { locale: 'de-DE', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { locale: 'de-DE', viewport: { width: 1600, height: 900 } });
 const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
 await page.goto(base + '/canvas_v10.html');
 await page.waitForFunction(() => window.__acad3dV371 && window.__a3dPath, null, { timeout: 60000 });
-await page.evaluate(() => { window.__a3dEnter(); window.__a3dSetUnits('m');   /* V402: its storeys are metric */ window.__V = {
+await page.evaluate(() => { window.__a3dEnter(); window.__V = {
   box: (id, x, z, w, d, y, h, usage) => ({ id, t: 'solid', name: id, pos: [0, 0, 0], col: '#9fb7d6', usage, mesh: { v: [[x, y, z], [x + w, y, z], [x + w, y, z + d], [x, y, z + d], [x, y + h, z], [x + w, y + h, z], [x + w, y + h, z + d], [x, y + h, z + d]], f: [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]] } }),
   gba: () => { const s = window.__a3dUsageSummary(null); return { t: Math.round(s.total.GBA * 100) / 100, by: Object.fromEntries(s.rows.map((r) => [r.usage, Math.round(r.GBA * 100) / 100])), units: s.rows.map((r) => r.values.units).filter((x) => x != null)[0] }; } }; });
 const J = JSON.stringify;

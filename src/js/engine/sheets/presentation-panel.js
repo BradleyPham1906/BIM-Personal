@@ -63,6 +63,7 @@ import {
 import { bimSheetOnScreen, bimSlideshowStart } from './present.js';
 import { bimPrintSet } from './viewports.js';
 import { A3D_BROWSER_OPEN, bimBrowserGroup, bimBrowserLeaf } from '../ui/project-browser.js';
+import { bimLlDraw, bimLlOn } from '../ui/left-list-run.js';
 import {
   bimLayoutNew, bimLayoutTabsDraw, bimLtMenuOpen, bimRenderLayoutTabs, bimSheetMenu, bimSheetRename
 } from './layout-tabs.js';
@@ -343,6 +344,7 @@ import { bimDevicePixelRatio } from '../ui/canvas-size.js';
     bimStSoon();   /* __acad3dV391 */
     bimRtSoon();bimArSoon(A3D_AR.owned);   /* __acad3dV392 */
     if(!el.browser)return;
+    if(bimLlOn()){bimLlDraw();return;}   /* __acad3dV406 */
     var h='',i,O=A3D_BROWSER_OPEN;
     h+=bimViewsBrowserHtml();   /* __acad3dV349b: the workspaces and their views, first */
 

@@ -8,29 +8,37 @@ order: 1
 
 The app opens on a clean screen: the drawing, with what the step in hand needs around it.
 
-- **The bar on top.** **Menu**, the project's name, the five steps, the design option, **Undo** and **Find a tool**. Press a step to
+- **The bar on top.** **Menu**, the project's name, the five steps, the design option, **Undo** and **Redo**, the **Assistant**, **Find a tool**, **Share** and the button that shows or hides the panel at the right. Press a step to
   work in it: its card says what it needs, and the tools at the foot of the drawing change to its own. **Analyze** opens the site's
   analyses, **Present** the pages, and **Site**, **Mass** and **Building** go back to the model.
-- **The panel at the left** is open from the start: Layers, Presentation, Project Browser and the others, one tab each. Its arrow makes
+- **The panel at the left** is open from the start: Project, Layers, Library, Analyze and Present, one tab each, with **Settings** at the foot. Its arrow makes
   it a narrow strip of those tabs, never less. It opens as you left it. On a tablet it is a drawer.
 - **A new building** opens in 3D, all of it in view.
-- **The tools of the step,** at most nine, in one bar at the foot of the drawing; the one in use is blue. **All tools**, at its end, opens the
-  whole ribbon over the drawing. Choose a tool and it goes away again.
+- **The tools of the step,** at most nine, in one bar at the foot of the drawing, an icon and a name each, with a line between what picks, makes, changes
+  and measures. The one in use is blue. Rest on a tool to read what it does and its short name to type. **All tools**, at the end, opens the
+  ribbon over the drawing. Its seven tabs are what you are doing: **Build, Draw, Modify, Annotate, Site, View** and **Project**. Choose a tool and it
+  goes away again. While another app's view is open, that app's own tab stands last.
+- **Other ways of a tool:** where there is a small arrow, press it, or hold the tool: *Draw a mass* has Box, Homes, Mixed use and Industrial; *Measure*
+  has Measure area. The one you used last stays on the button. **More** holds the tools that do not fit.
+- **By the keyboard:** Tab to the bar, the arrow keys along it, Down for a tool's other ways, Enter to use it.
 - **Move that bar** by the dots at its start: drag it to the foot, the top or a side of the drawing, or press the dots for the four places.
-- **Light or dark:** the half-moon at the top, `LIGHTLOOK`, or **Light look** in the Menu. The drawing's ground turns light too.
-- **Panel layouts,** in the Menu (`PANELLAYOUTS`): keep the panels and the bar as they stand under a name, and bring them back by one press.
+- **How it is seen:** the buttons under the cube: 2D or 3D, fit, closer, further, and **Display** (storeys apart, side lengths, zoom to a part).
+- **Settings,** at the foot of the left strip: **Look** (light or dark), snaps, units, keyboard shortcuts, the guide, and which parts of the screen show.
+- **Light or dark:** **Settings**, **Look**, or `LIGHTLOOK`. The drawing's ground turns light too.
+- **Panel layouts,** in **Settings** (`PANELLAYOUTS`): keep the panels and the bar as they stand under a name, and bring them back by one press.
   **As it came** puts everything where it was at first. They are kept in this browser, not in the project.
 - **The design's numbers,** in the drawing's top left corner. Press them for prices and yield.
 - **Properties** opens for what you select, and closes when you let it go. Its arrow puts it away until the next selection.
 - **The line at the foot:** the unit, what to do next, the level, snap, ortho and grid. While something is selected or a tool is in use it
-  names the keys that work. The three dots at its end open the whole line.
-- **Menu** has the rest: the project's files, sharing, **Panels** (Layers, Project Browser, Presentation, Assets, Analyze), every
-  **view** (2D drawing, Parts, Steel, Quantities and the others), and settings. A panel you open stays open next time.
-- **Every tool in view.** **Pin**, at the end of the ribbon, or **Menu**, keeps the ribbon, the rail, the project tabs and Properties on the
-  screen, as they were before. **Clean screen**, at the same place, goes back. On a phone or a tablet, both are also under light and dark,
-  at the foot of the rail. The app opens as you left it.
+  names the keys that work. **Settings**, **Whole bottom line** opens the rest of it.
+- **Menu** has the project's files and what you send of it. Every **view** (Civil, 2D drawing, Parts, Steel, Quantities and the others) is in
+  **Project**, at the left. A panel you open stays open next time.
+- **Each thing has one place.** **Find a tool** says where at the end of its row: *Toolbar, Mass*, *Settings*, *All tools, Modify*.
+  A tool that is not built yet is not drawn; the search says *not built yet* and offers what works first.
+- **Every tool in view.** **Pin**, at the end of the ribbon, or **Settings**, **Pin all tools**, keeps the ribbon, the rail, the project tabs and Properties on the
+  screen, as they were before. **Clean screen**, at the same place, goes back. The app opens as you left it.
 - A view such as 2D drawing or Building opens with its own ribbon and panels. **Back to the model** returns.
-- On a phone, and on a tablet held upright, the steps are one button, and the step's tools slide sideways. On a phone, **All tools** opens the
+- On a phone, and on a tablet held upright, the steps are one button, and the step's tools that do not fit are under **More**. On a phone, **All tools** opens the
   list of every tool, with its search.
 
 No tool or key was taken away: **Find a tool** and typed commands work the same on both screens.
@@ -81,24 +89,34 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
 - **What do you do?** On your first visit the row above the drawing asks: architect, structural, civil, geotechnical or MEP
   engineer, surveyor, on site, or manager. An answer opens that workspace and gives **Home** a row of buttons to start with, such
   as Column, Beam and Footing; each works in an empty project. **Not now**, or the first thing you draw, sends the question
-  away for good. **Change**, on Home, picks another. Nothing is hidden: every tab is still under **All tools**. The choice is
+  away for good. **Change**, on Home, picks another. Nothing is hidden: every tool is still under **All tools**. The choice is
   kept in this browser, not in the project.
 - **Design options.** The name before the numbers (Option A) opens the options. See [Sheets and files](sheets-files.html).
-- **The ribbon.** Tools grouped by discipline:
+- **The ribbon,** pinned (**All tools**, then **Pin**), is the full screen. Tools grouped by discipline:
   - Architecture, Structure, Massing & Site, Drafting;
   - Modify, View, Insert, Manage.
 - **The dock,** at the bottom of the drawing. The tools pinned for the current discipline, with
   **All tools** and the search beside them.
-- **The left rail,** a column of panels:
+- **The left panel,** open from the start. Press a name to change what it shows:
+  - **Project:** the whole project in one list, **Storeys, Views, Sheets, Schedules** and **Families**, each with how many there
+    are. Press a name to open or shut it, a row to open that view, sheet or schedule, and **plus** to add one. The search over
+    it looks through all of it. The last line in the list of buildings, beside Storeys, is **New building**.
   - **Layers:** the layer tree, with the objects on each layer; below it, **Analysis** (the
     results you keep as layers) and **Data** (the site's data layers). See
     [Analysis](analysis.html).
-  - **Presentation:** the pages of the set, to present and print.
-  - **Project Browser:** views, sheets, schedules, families.
-  - **Assets:** a library of models, blocks and templates. Drag one onto the drawing.
+  - **Library:** a library of models, blocks and templates. Drag one onto the drawing.
   - **Analyze:** every analysis, in four groups, with a search. See [Analysis](analysis.html).
-- **Properties,** on the right. With an object selected, its properties. With nothing selected,
-  three tabs:
+  - **Present:** the pages of the set, to present and print.
+  - **Settings,** at the foot.
+- **The panel at the right,** beside the drawing. Press a thing and it opens; its tabs are:
+  - **Properties:** of what is selected, what you change most first. In **Building** and the other apps' views, their own;
+  - **Areas:** what is asked for and what is drawn;
+  - **Results:** what Analyze found, while Analyze is open or has run;
+  - **Assistant:** it stays on while you select other things.
+
+  Its arrow shuts it for what is selected; select something else, or press the button at the bar's right end, and it is back. What is
+  drawn stays where it is on the screen.
+- **Properties with nothing selected** has three parts:
   - **Project:** project, client and site name, the usages, and the statistics, including the
     app's version.
   - **Site:** Location (latitude, longitude, true north, the sun's date and time), Map, Site
@@ -106,17 +124,17 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   - **View:** active level and layer, colour by, appearance.
   - **Project** also holds the **History**: see [Sheets and files](sheets-files.html).
   - The analyses' settings are in **Analyze**, in each analysis's row.
-- **Sizing Properties.** Drag the panel's left edge, with the mouse or a finger (240 to 560 px). The
-  drawing keeps at least 320 px beside the left panel. Double-click the edge to put it back. Or press
-  the arrows button beside the word Properties: each press widens the panel a step (240, 320, 400,
-  480, 560), and from the widest it goes back to 240. From the keyboard, Tab to the edge:
+- **Sizing the panel at the right.** Drag its left edge, with the mouse or a finger (280 to 560 px). The
+  drawing keeps at least 480 px. Double-click the edge to put it back. One press on the edge widens the
+  panel a step (280, 320, 400, 480, 560), and from the widest it goes back to the narrowest. From the
+  keyboard, Tab to the edge:
   - **Left** widens it and **Right** narrows it, 16 px, 64 px with **Shift**;
   - **Home** and **End** make it the narrowest and the widest;
-  - **Enter** minimises it; Enter on the arrow beside Properties shows it again.
+  - **Enter** shuts it.
 
-  The arrow beside the word Properties minimises the panel to a strip. The width and the strip are
-  remembered. On a phone, or a tablet held upright, Properties is a sheet or a drawer, and its arrow
-  closes it.
+  The width is remembered. On a phone, or a tablet held upright, the panel is a sheet or a drawer, and
+  the Assistant has its own. On the full screen Properties is in the dock, from 240 px, and its arrow
+  makes it a strip.
 - **Sizing the left panel.** Drag its right edge, with the mouse or a finger (242 to 560 px). The
   drawing keeps at least 320 px beside Properties. Double-click the edge to put it back. Or press the
   arrows button beside the panel's collapse: each press widens it a step (242, 320, 400, 480, 560),
@@ -132,7 +150,7 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   metres otherwise; a project made before this stays as it was.
   - Type a length as you write it: `12'-6 1/2"`, `12' 6`, `12.5 ft`, `3.2 m`, `850 mm`. A unit you type wins over the
     project's. In feet and inches a bare number is inches; the length it will be is shown under the field as you type.
-  - Lot lines are in decimal feet, areas in square feet and acres, volumes in cubic feet, concrete and earth in cubic yards, mass in pounds.
+  - Lot lines are in decimal feet, areas in square feet and acres, volumes in cubic feet, earthwork in cubic yards, mass in pounds. The schedules follow, on screen, on a sheet and as CSV.
   - In feet, storeys start at round heights: 10 feet for homes, 12 for offices, 15 for shops.
   - BIM, Civil, Model, Takeoff and Markup open in the same unit, and BIM changes with it while open. Close and open the
     others again. Parts and Detail keep their own.

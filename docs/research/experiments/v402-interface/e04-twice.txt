@@ -1,0 +1,45 @@
+before: 33 names in two places or more; 26 of them without All tools
+   Site: bar, menu, ribbon
+   Building: bar, card, menu, ribbon
+   Analyze: bar, rail, card, menu
+   Light look: bar, menu
+   Layers: rail, menu
+   Presentation: rail, card, menu
+   Project Browser: rail, menu
+   Assets: rail, menu
+   Zoom: rail, menu
+   Snaps: rail, menu
+   Units: rail, line, menu
+   Save image: rail, menu
+   Keyboard shortcuts: rail, menu
+   Civil: card, tools
+   3D model: card, tools, menu, ribbon
+   Make building: card, tools
+   Steel: card, menu, ribbon
+   Parts: card, menu, ribbon
+   Analyze design: card, tools
+   Present design: card, tools
+   Send a link to look: card, menu
+   2D drawing: card, tools, menu, ribbon
+   Sheets and markup: card, menu, ribbon
+   Quantities: card, tools, menu, ribbon
+   Export: tools, menu
+   Print: tools, menu
+after: 25 names in two places or more; 17 of them without All tools
+   Building: bar, card, browser, ribbon
+   Analyze: bar, rail, card, ribbon
+   Present: bar, rail
+   Civil: card, browser, ribbon
+   3D model: card, browser, ribbon
+   Make building: card, tools
+   Steel: card, browser, ribbon
+   Parts: card, browser, ribbon
+   Analyze design: card, tools
+   Present design: card, tools
+   Send a link to look: card, menu
+   2D drawing: card, browser, ribbon
+   Sheets and markup: card, browser, ribbon
+   Quantities: card, browser, ribbon
+   Sheets: tools, browser
+   Export: tools, menu
+   Print: tools, menu

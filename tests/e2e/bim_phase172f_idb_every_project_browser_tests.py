@@ -128,7 +128,7 @@ async def drive(ck):
         ks = await keys()
         ck(ks == ['acad3dProjectsV2', 'acad3dTheme'], 'every older key is removed; the index and the preferences stay (%s)' % ks)
         ck('w-legacy-1' in await objs(), 'the model on screen is the stored one')
-        tt = [x for x in await toasts() if 'moved to this browser' in x]
+        tt = [x for x in await toasts() if 'now kept in the browser' in x]
         ck(len(tt) == 1 and '2 projects' in tt[0] and '1 template' in tt[0] and 'Assets library' in tt[0], 'one toast says what moved (%s)' % tt)
         names = [d['name'] for d in (await safe("()=>window.__a3dDocs.list()") or [])]
         ck(sorted(names) == ['Old Tower', 'Parked Pier'], 'the list names both (%s)' % names)

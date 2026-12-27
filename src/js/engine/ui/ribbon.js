@@ -16,6 +16,7 @@ import {
 import { paint } from '../map/terrain-3d.js';
 import { bimShellSetTab, fitScene } from './tool-palette.js';
 import { A3DR_TABS, a3drIcon, a3drIsUnimpl, a3drLabel } from './discipline-tabs.js';
+import { bimAtOf, bimAtTools } from './all-tools.js';
 import { bimUiMenu } from './revit-dock.js';
 import {
   bimWsButton, bimWsChoose, bimWsCur, bimWsHere, bimWsMenu, bimWsModel, bimWsOf
@@ -23,7 +24,7 @@ import {
 import { bimViewById, bimViewGo, bimViewOfTab, bimViewsRow } from './view-tabs.js';
 import { bimWsrBuild, bimWsrCraft, bimWsrOn, bimWsrOwn } from './ws-ribbon.js';
 import { bimCdockSync } from './craft-docks.js';
-import { bimCsPin } from './clean-screen.js';
+import { bimCsClean, bimCsPin } from './clean-screen.js';
 import { HUB_CRAFTS, HUB_MANIFESTS } from '../hub/manifests.js';
 import { hubRibbonModel, hubRun } from '../hub/hub.js';
 import { bimRunAct } from './dock-tooltips.js';
@@ -107,7 +108,7 @@ function bimRibHtml(model,cur,attr,extra,tabsEnd){
   var tab=null,i,h='<div class="a3d-rib-tabs" role="tablist">';
   for(i=0;i<model.length;i++){if(model[i].id===cur||(!tab&&i===model.length-1&&!cur))tab=model[i];}
   if(!tab)tab=model[0];
-  for(i=0;i<model.length;i++)h+='<button type="button" role="tab" class="a3d-rib-tab'+(model[i]===tab?' on':'')+'" aria-selected="'+(model[i]===tab)+'" data-ribtab="'+bimRibEsc(model[i].id)+'">'+bimRibEsc(model[i].name)+'</button>';
+  for(i=0;i<model.length;i++)h+='<button type="button" role="tab" class="a3d-rib-tab'+(model[i]===tab?' on':'')+(model[i].now?' now':'')+'" aria-selected="'+(model[i]===tab)+'" data-ribtab="'+bimRibEsc(model[i].id)+'">'+bimRibEsc(model[i].name)+'</button>';
   h+=(tabsEnd||'')+'</div><div class="a3d-rib-panels">';
   if(tab)tab.panels.forEach(function(p){
     h+='<section class="a3d-rib-panel"><div class="a3d-rib-tools">'+p.big.map(function(t){return bimRibTool(t,true,attr);}).join('')+
@@ -203,12 +204,17 @@ function bimRibDrop(b,on){
   A3D_RIB.drop=on?b.getAttribute('data-ribdrop'):null;
   if(on){r=b.getBoundingClientRect();var tl=p.querySelector('.a3d-rib-tools');tl.style.top=Math.round(r.bottom+2)+'px';tl.style.left=Math.round(Math.min(r.left,window.innerWidth-tl.offsetWidth-8))+'px';}
 }
+/* __acad3dV408: the clean screen's tabs, and the sister app's that is open */
+function bimRibSeven(full){
+  var craft=full.filter(function(t){return t.craft&&t.id===A3D_RIB.tab;})[0];
+  return bimAtTools(craft).map(function(t){return t.now?t:bimRibModel([t],a3drLabel,a3drIcon,a3drIsUnimpl)[0];});
+}
 /* the app's own ribbon, or the BIM mode's */
 function bimRibRender(){
   var el=bimRibEnsure();
   if(!el)return false;
   if(A3D_RIB.mode==='bim')return bimRibBimRender(el);
-  var model=hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS,HUB_CRAFTS),end=bimWsButton()+bimRibUi();
+  var model=hubRibbonModel(bimRibModel(A3DR_TABS,a3drLabel,a3drIcon,a3drIsUnimpl),HUB_MANIFESTS,HUB_CRAFTS),clean=bimCsClean(),end=(clean?'':bimWsButton())+bimRibUi();
   var civ=A3D_RIB.tab==='civil'?civilCraftAppModel():null,attr='data-ribact',cad=A3D_RIB.tab==='cad'?cadCraftAppModel():null;
   if(A3D_RIB.tab==='cad'){   /* __acad3dV338: CadCraft's own toolbar, the same way */
     if(cad){model.forEach(function(t){if(t.id==='cad')t.panels=cad;});attr='data-ribcad';}
@@ -255,10 +261,11 @@ function bimRibRender(){
       end+bimRibTool({id:'help',label:'Help'},false,'data-ribcca')+bimRibTool({id:'settings',label:'Settings'},false,'data-ribcca');
   }
   model.forEach(function(t){if(t.craft){var vn=bimViewById(bimViewOfTab(t.id,false));if(vn&&vn.tab===t.id)t.name=vn.name;}});   /* __acad3dV349b: a sister app's tab named by its view */
-  A3D_RIB.full=model;model=bimWsModel(model,A3D_RIB.tab);   /* __acad3dV347b: the workspace's tabs */
-  A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);
+  A3D_RIB.full=model;
+  if(!clean){model=bimWsModel(model,A3D_RIB.tab);A3D_RIB.tab=bimWsHere(model,A3D_RIB.tab);}   /* __acad3dV347b: the workspace's tabs */
   end+=bimCsPin();   /* __acad3dV377 */
-  if(bimWsrOn())el.innerHTML=bimRibHtml(bimWsrBuild(A3D_RIB.full),'ws:'+bimWsCur(),'data-ribact','','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV349c */
+  if(clean)el.innerHTML=bimRibHtml(bimRibSeven(model),bimAtOf(A3D_RIB.tab),attr,'','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV408 */
+  else if(bimWsrOn())el.innerHTML=bimRibHtml(bimWsrBuild(A3D_RIB.full),'ws:'+bimWsCur(),'data-ribact','','<span class="a3d-rib-info">'+end+'</span>');   /* __acad3dV349c */
   else el.innerHTML=bimRibHtml(model,A3D_RIB.tab,attr,'','<span class="a3d-rib-info">'+end+'</span>');
   el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);
@@ -341,6 +348,7 @@ function bimRibBimRender(el){
   if(!M){el.innerHTML='<div class="a3d-rib-tabs"><span class="a3d-rib-note">BIM</span>'+sync+'</div><div class="a3d-rib-panels">'+
     '<span class="a3d-rib-note">'+(A3D_BCA.ready?'This BIM layout has its own toolbar; choose AutoRev in Settings, Layout, for the ribbon':'Loading BIM...')+'</span></div>'+bimViewsRow();bimVcRender();return true;}
   bimRibIcons();
+  if(bimCsClean())M.tabs=M.tabs.filter(function(t){return !t.craft;});   /* __acad3dV408: the other apps are in the views */
   el.innerHTML=bimRibHtml(M.tabs,M.cur,'data-ribbim','',sync);
   el.insertAdjacentHTML('beforeend',bimViewsRow());   /* __acad3dV349b */
   bimRibFit(el);

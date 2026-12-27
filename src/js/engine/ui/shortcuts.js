@@ -17,6 +17,7 @@ import {
   A3DR_TABS, A3D_DISCIPLINES, A3D_DISC_CUR, a3drIcon, a3drIsUnimpl, a3drLabel, a3drTabGroups, bimDockPins,
   bimToggleDockPin
 } from './discipline-tabs.js';
+import { bimAtTools } from './all-tools.js';
 import { bimLkSet } from './light-look.js';
 import { bimCsClean, bimCsMode } from './clean-screen.js';
 import { BIM_ACT_CMD, BIM_ACT_DESC, bimCmdCatalog, bimCmdUsage } from '../commands/command-catalogue.js';
@@ -102,18 +103,18 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
      dock. Every child of the list carries its place (data-rkord), so By group can put it back. */
   function bimShortcutsHtml(){
     var groups=bimShortcutGroups(),g,r,i,j,k,total=0,nav='',list='',ord=0,use=bimCmdUsage(),cat=bimCmdCatalog();
-    var pins=bimDockPins(A3D_DISC_CUR),tabs=A3DR_TABS,seen={},nTools=0,nPinned=0,tnav='',tlist='';
+    var pins=bimDockPins(A3D_DISC_CUR),clean=bimCsClean(),tabs=clean?bimAtTools():A3DR_TABS,seen={},nTools=0,nPinned=0,tnav='',tlist='';
     for(i=0;i<tabs.length;i++){
-      var tab=tabs[i],gid='tool:'+tab.id,grs=a3drTabGroups(tab),rows='',n=0,gi,ai,a;
+      var tab=tabs[i],gid='tool:'+tab.id,grs=a3drTabGroups(tab),rows='',n=0,nTwice=0,twice,gi,ai,a;
       for(gi=0;gi<grs.length;gi++)for(ai=0;ai<grs[gi].acts.length;ai++){
         a=grs[gi].acts[ai];
-        if(seen[a])continue;   /* every ribbon action, even one the search leaves out (BIM_ACT_HIDE) */
-        seen[a]=1;n++;
+        twice=!!seen[a];if(twice&&!clean)continue;   /* __acad3dV408: the clean screen's tabs each list all their tools; All lists one once */   /* every ribbon action, even one the search leaves out (BIM_ACT_HIDE) */
+        seen[a]=1;n++;if(twice)nTwice++;
         var it=bimCatForAct(cat,a),off=a3drIsUnimpl(a),lab=a3drLabel(a),pinned=pins.indexOf(a)>=0;
         var desc=off?'Not built yet':((it&&it.desc)||BIM_ACT_DESC[a]||'');
         var ks=(it&&it.keys)||null,nuse=(it&&use[it.id]&&use[it.id].n)||0;
-        if(pinned)nPinned++;
-        rows+='<div class="a3d-rkrow a3d-rktool'+(off?' off':'')+'" data-rkg="'+gid+'" data-rkkind="tool" data-rkact="'+bimEsc(a)+'" data-rkord="'+(ord++)+'"'+
+        if(pinned&&!twice)nPinned++;
+        rows+='<div class="a3d-rkrow a3d-rktool'+(off?' off':'')+'" data-rkg="'+gid+'" data-rkkind="tool" data-rkact="'+bimEsc(a)+'"'+(twice?' data-rktwice="1" hidden':'')+' data-rkord="'+(ord++)+'"'+
           ' data-rkname="'+bimEsc(String(lab).toLowerCase())+'" data-rkuse="'+nuse+'" data-rkpinned="'+(pinned?1:0)+'"'+
           ' data-rkhay="'+bimEsc((lab+' '+desc+' '+tab.name+' '+grs[gi].t+' '+(it?it.name+' '+it.aliases.join(' ')+' '+(it.terms||''):'')+' '+(ks?ks.join(' ')+' '+ks.join('+'):'')).toLowerCase())+'">'+
           '<button type="button" class="a3d-rkrun"'+(off?' disabled':' data-a3dr="'+bimEsc(a)+'"')+'>'+a3drIcon(a)+
@@ -124,7 +125,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
           ' aria-label="'+bimEsc((pinned?'Take '+lab+' off the dock':'Put '+lab+' on the dock'))+'" title="'+(pinned?'On the dock: click to take it off':'Put it on the dock')+'">'+A3DR_PIN_ICON+'</button>')+'</div>';
       }
       if(!n)continue;
-      nTools+=n;
+      nTools+=n-nTwice;
       var dn=tab.disc?bimDiscName(tab.disc):'';
       tnav+='<button type="button" class="a3d-rkcat" data-rkcat="'+gid+'"><span>'+bimEsc(tab.name)+(dn&&dn!==tab.name?' <i>'+bimEsc(dn)+'</i>':'')+'</span><span class="a3d-rkn">'+n+'</span></button>';
       tlist+='<div class="a3d-rkgrp" data-rkg="'+gid+'" data-rkord="'+(ord++)+'">'+bimEsc(tab.name)+'</div>'+rows;
@@ -284,7 +285,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
   function bimCloseRailPop(){
     var p=document.getElementById('a3d-rupop');
     if(p)p.classList.remove('open');
-    var opened=document.querySelectorAll('#a3d-railutil .a3d-ru.on'),i;
+    var opened=document.querySelectorAll('#a3d-railutil .a3d-ru.on,#a3d-cset.on'),i;
     for(i=0;i<opened.length;i++)opened[i].classList.remove('on');
   }
   function bimRailMenuHtml(id){
@@ -298,7 +299,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
     if(id==='appear'){
       var pres=!!bimPresentModeOn();
       var light=document.body.classList.contains('light-theme');
-      return '<div class="a3d-ruhd">Appearance</div>'+
+      return '<div class="a3d-ruhd">Look</div>'+
         '<button class="a3d-ruitem'+(pres?'':' on')+'" data-a3druitem="appear:technical">Technical</button>'+
         '<button class="a3d-ruitem'+(pres?' on':'')+'" data-a3druitem="appear:presentation">Presentation</button>'+
         '<div class="a3d-rusep"></div>'+
@@ -354,6 +355,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
       if(!e.classList.contains('a3d-rkrow'))continue;
       var hay=norm(e.getAttribute('data-rkhay')||''),ok=(cat==='all'||e.getAttribute('data-rkg')===cat)&&words.every(function(w){return hay.indexOf(w)>=0;});
       if(ok&&kind!=='all'&&e.getAttribute('data-rkkind')!==kind)ok=false;
+      if(ok&&cat==='all'&&e.hasAttribute('data-rktwice'))ok=false;   /* __acad3dV408 */
       if(ok&&pinnedOnly&&e.getAttribute('data-rkpinned')!=='1')ok=false;
       e.hidden=!ok;if(ok){any=true;shown++;}
     }
@@ -375,11 +377,11 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
     p.classList.add('open');
     btn.classList.add('on');
     var r=btn.getBoundingClientRect(),hb;
-    if(!r.width){hb=document.querySelector('#a3d-cbar [data-cs="menu"]');if(hb)r=hb.getBoundingClientRect();}   /* __acad3dV377: the rail is put away */
+    if(!r.width){hb=document.getElementById('a3d-cset');if(hb&&!hb.getBoundingClientRect().width)hb=document.querySelector('#a3d-cbar [data-cs="menu"]');if(hb)r=hb.getBoundingClientRect();}   /* __acad3dV377: the rail is put away */
     // measure AFTER the content is in, then clamp -- the height is not knowable before
     var pw=p.offsetWidth,ph=p.offsetHeight;
     var left=r.right+8,top=r.top+r.height/2-ph/2;
-    if(hb||btn.closest('#a3d-cbar')){left=r.left;top=r.bottom+4;}   /* __acad3dV377: under the Menu */
+    if((hb||btn).closest('#a3d-cbar')){left=r.left;top=r.bottom+4;}   /* __acad3dV377: under the Menu */
     if(left+pw>window.innerWidth-8)left=Math.max(8,r.left-pw-8);
     if(top+ph>window.innerHeight-8)top=window.innerHeight-8-ph;
     if(top<8)top=8;
@@ -454,5 +456,5 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
   }
 export {
   A3D_KEYS, A3D_MODKEY, bimCatForAct, bimCloseRailPop, bimEnsureRailStack, bimFilterShortcuts,
-  bimOpenRailMenu, bimSetSnap, bimShortcutGroups, bimSyncSnapPill
+  bimOpenRailMenu, bimRailAction, bimSetSnap, bimShortcutGroups, bimSyncSnapPill
 };

@@ -18124,11 +18124,10 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - The two shaders share uniforms, so both must be `highp`: with `mediump` in one the program does not link.
 - `tools/build_site.py --help` is not a help text: its first argument is the folder it writes to.
 
-## Phase 402 (V402) - Smoother dragging, and feet throughout (2026-12-27)
+## Phase 410 (V410) - Smoother dragging, and schedules in feet (2026-12-27)
 
-- `docs/work-orders/v402/`. New: `properties/units-amounts.js`, volumes, masses, densities and schedules in the project's unit, and the storeys a project in feet starts with.
+- `docs/work-orders/v410/`. New: `properties/units-amounts.js`, the schedules, usage areas, densities and earthwork in the project's unit. One volume or mass is `bimUnMatter` (V402).
+- Built at the same time as V402 in another session, which put right the same faults on the screen. V402's code was kept wherever both had one.
 - `bimLuReachNow` gives the share of its usual pixels a catch reaches, from the dragged building's size on the screen (`BIM_LU.full`, `BIM_LU.low`). It is 1 for a column. Both `bimGizmoSnapVec` and `bimLuSnap` use it.
 - A corner is no longer caught to where the building would stand in another (`bimLuInside`).
 - `bimUnSched` changes a schedule's headings and numbers together, by the unit at the end of the heading. A new schedule needs only `(m)`, `(m2)` or `(m3)` with the superscript there.
-- `bimUnStart` changes an empty project's first level and uses when its unit is chosen. It does nothing once `A3D.objs` holds anything, so choosing a unit never changes a design.
-- A browser check in a US browser now has storeys of 3.048 m. Set the unit to `m` first when a check counts in 3.1.

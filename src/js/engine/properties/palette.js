@@ -4,18 +4,18 @@ import { bimIsPoint } from '../drawing/point-node.js';
 import { bimIsProperty } from '../site/property.js';
 import { bimIsAlignment } from '../site/alignment-profile.js';
 import { bimIsFooting } from '../bim/footings.js';
-import { bimTypeNameOf } from '../bim/type-instance-params.js';
+import { bimTypeSay } from '../bim/type-instance-params.js';
 import { bimDimKind } from '../annotation/dimensions.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { bimUnKnown, bimUnRead, bimUnText } from './units-text.js';
-import { bimUnField, bimUnFresh, bimUnKeyed, bimUnTell } from './units-project.js';
-import { bimUnStart } from './units-amounts.js';
+import { bimUnKnown, bimUnNamed, bimUnRead, bimUnText } from './units-text.js';
+import { bimUnFeet, bimUnField, bimUnFresh, bimUnKeyed, bimUnTell } from './units-project.js';
 import { bimDgAn, bimIsDiag } from '../standards/registry.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimIsHatch } from '../drawing/hatch.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
 import { saveSoon } from '../core/objects-save.js';
+import { bimLevelsFirst, bimUsageUnits } from '../bim/usages-live-areas.js';
 
   // ---- __acad3dV36: Revit-shaped Properties palette. Revit's palette is: a type selector header
   // (thumbnail + "Family: Type" + Edit Type), then COLLAPSIBLE parameter groups (Constraints,
@@ -68,7 +68,7 @@ import { saveSoon } from '../core/objects-save.js';
     if(own)bimUnTell(key);   /* __acad3dV374c: a project that has set its unit sets the sister apps' too */
   }
   if(A3D.units)bimApplyUnitState(A3D.units);
-  else if(!A3D_BOOT_IDB){bimApplyUnitState(bimUnFresh());bimUnStart();}   /* __acad3dV374c: a first visit is a new project */
+  else if(!A3D_BOOT_IDB){bimApplyUnitState(bimUnFresh());bimLevelsFirst(A3D.levels,bimUnFeet());}   /* __acad3dV374c: a first visit is a new project */
   function bimUnitDef(){return BIM_UNITS[A3D_UNITS.key]||BIM_UNITS.m;}
   function bimUnitLabel(){return bimUnitDef().label;}
   function bimUnitDp(){
@@ -112,12 +112,13 @@ import { saveSoon } from '../core/objects-save.js';
     return bimUnRead(s,A3D_UNITS.key);
   }
   function bimSetUnits(key,dp){
-    if(bimUnKnown(key)){A3D_UNITS.key=key;A3D_UNITS.own=true;bimUnTell(key);bimUnStart();}
+    if(bimUnKnown(key)){A3D_UNITS.key=key;A3D_UNITS.own=true;bimUnTell(key);}
     if(dp!==undefined&&dp!==null){
       dp=parseInt(dp,10);
       if(isFinite(dp))A3D_UNITS.dp=Math.max(0,Math.min(4,dp));
     }
     A3D.units=bimUnitState();   /* __acad3dV175a (D10): kept with the project */
+    bimUsageUnits();   /* __acad3dV402 */
     refreshProps();paint();saveSoon();
     return {key:A3D_UNITS.key,dp:bimUnitDp()};
   }
@@ -132,7 +133,7 @@ import { saveSoon } from '../core/objects-save.js';
   function bimPropGroup(name,rowsHtml){
     if(!rowsHtml)return '';
     var open=A3D_PROP_GROUPS_OPEN[name]!==false;
-    return '<div class="a3d-pgrp" data-a3dpgrp="'+bimEsc(name)+'">'+bimEsc(name)+
+    return '<div class="a3d-pgrp" data-a3dpgrp="'+bimEsc(name)+'">'+bimEsc(name==='Usages'?'Uses':name)+
       '<span class="a3d-pgcar">'+(open?'\u25b4':'\u25be')+'</span></div>'+
       (open?'<div class="a3d-pgbody">'+rowsHtml+'</div>':'');
   }
@@ -141,7 +142,7 @@ import { saveSoon } from '../core/objects-save.js';
     if(o&&o.t==='terrain')return 'Topography : TIN Surface';   /* __acad3dV108 */
     if(o.bim&&o.bim.type){
       var t=o.bim.type;
-      if(t==='wall'){var tn=bimTypeNameOf(o);return 'Walls : '+(tn||('Basic Wall '+(o.bim.thickness?(Math.round(o.bim.thickness*1000)+'mm'):'')));}
+      if(t==='wall'){var tn=bimTypeSay(o);return 'Walls : '+(tn||('Basic Wall '+(o.bim.thickness?bimUnNamed(Math.round(o.bim.thickness*1000)+'mm',[o.bim.thickness],A3D_UNITS.key):'')));}
       if(t==='floor')return 'Floors : Generic Floor';
       if(t==='ceiling')return 'Ceilings : Generic Ceiling';
       if(t==='roof')return 'Roofs : Basic Roof';
@@ -156,7 +157,7 @@ import { saveSoon } from '../core/objects-save.js';
     if(o.t==='roomtag')return 'Room Tags : Room Tag';   /* __acad3dV101 */
     if(bimIsProperty(o))return 'Site : Property Line';   /* __acad3dV103 */
     if(bimIsAlignment(o))return 'Site : Alignment';       /* __acad3dV127 */
-    if(bimIsFooting(o))return 'Structural Foundations : '+(bimTypeNameOf(o)||(o.bim.type==='footing'?'Isolated Footing':'Wall Foundation'));   /* __acad3dV102 */
+    if(bimIsFooting(o))return 'Structural Foundations : '+(bimTypeSay(o)||(o.bim.type==='footing'?'Isolated Footing':'Wall Foundation'));   /* __acad3dV102 */
     if(o.bim&&o.bim.structural==='foundation')return 'Structural Foundations : Foundation Slab';
     if(o.t==='dim')return 'Dimensions : '+(bimDimKind(o)==='linear'?'Linear':bimDimKind(o).charAt(0).toUpperCase()+bimDimKind(o).slice(1));
     if(o.t==='text')return 'Text Notes : Text';

@@ -61,6 +61,8 @@ zoomed in 4 | buildings 7 | steps 84 | held away from the pointer 92 % | metres,
 95 % of frames, ms: 1 building, drag 33 then 33, orbit 33 then 33; 100, drag 33 then 34, orbit 67 then 50; 500, drag 67 then 67, orbit 100 then 83
 With 100 and 500 today's drag met a nearer building in front, so it turned the view: those two drag figures are not of a drag.
 
-== e11-0 and e11-4 again, on V402's build
-zoomed in 0 | buildings 8 | steps 96 | held away from the pointer 22 % | metres, middle and 95 % 0.0 2.1 | pixels, middle and 95 % 0.0 2.3 | errors 0
-zoomed in 4 | buildings 7 | steps 84 | held away from the pointer 49 % | metres, middle and 95 % 0.0 1.5 | pixels, middle and 95 % 0.1 5.3 | errors 0
+== e11-0 and e11-4 again, the building chosen before it is measured (since V407 that opens the panel, which moves the view): main at V409, then V410
+V409: zoomed in 0 | buildings 8 | steps 96 | held away from the pointer 100 % | metres, middle and 95 % 2.9 10.0 | pixels, middle and 95 % 2.9 6.5 | errors 0
+V409: zoomed in 4 | buildings 8 | steps 96 | held away from the pointer 88 % | metres, middle and 95 % 1.2 14.4 | pixels, middle and 95 % 4.9 127.0 | errors 0
+V410: zoomed in 0 | buildings 8 | steps 96 | held away from the pointer 19 % | metres, middle and 95 % 0.0 2.7 | pixels, middle and 95 % 0.0 2.8 | errors 0
+V410: zoomed in 4 | buildings 8 | steps 96 | held away from the pointer 47 % | metres, middle and 95 % 0.0 2.3 | pixels, middle and 95 % 0.0 4.7 | errors 0

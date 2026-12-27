@@ -12,7 +12,9 @@ import { bimFcIds } from './floor-copy.js';
 import { bimLevelById } from '../views/schedules.js';
 import { bimUsageById } from '../bim/usages-live-areas.js';
 import { bimSpLevel } from '../bim/storey-plan.js';
-import { refreshTree } from '../sheets/presentation-panel.js';
+import { bimSheetOnScreen } from '../sheets/present.js';
+import { drag, refreshTree } from '../sheets/presentation-panel.js';
+import { bimViewCur } from '../ui/view-tabs.js';
 import { bimCmdRecent } from '../commands/command-catalogue.js';
 
 /* quick-picks.js -- V393 (docs/work-orders/v393/SPEC.md): Select the same, Show only this, and Choose all, from the right-click menu. */
@@ -68,6 +70,13 @@ function bimSmChoose(at){
   var L=bimSmAll(),R=[{k:'all',t:'Everything',n:L.length,ids:L.map(function(o){return o.id;})}].concat(bimSmGroups(L));
   bimOmShow('Choose all',bimSmRows(R),at[0],at[1],function(k){bimSmPick(R,k);});
 }
+/* __acad3dV402: Ctrl+A. The key is ours wherever the drawing is, so the page's own text is never chosen; what is seen and may be chosen is,
+   unless something is being drawn, dragged or picked, or a window or another page is in front */
+function bimSmEvery(ev){
+  if(!(ev.ctrlKey||ev.metaKey)||ev.shiftKey||ev.altKey||(ev.key!=='a'&&ev.key!=='A'))return false;
+  if(!(el.dlg||drag||A3D.sk||A3D.face||A3D.facePick||A3D.conPick||bimSheetOnScreen()||bimViewCur()!=='own'))bimSelectByRule(bimSmAll());
+  return true;
+}
 /* what stays when only these are shown: they, their openings and tags, and the wall an opening is in. {id:1} */
 function bimSmKeep(ids,L){
   var K={};
@@ -106,4 +115,4 @@ function bimSmAsked(run){
 }
 function bimSmSameKeys(){bimSmAsked(function(ids){var r=el.cv.getBoundingClientRect();bimSmSame(ids,[r.left+r.width/2-100,r.top+r.height/3]);});}
 function bimSmOnlyKeys(){bimSmAsked(bimSmOnly);}
-export { bimSmChoose, bimSmLast, bimSmOnly, bimSmOnlyKeys, bimSmSame, bimSmSameKeys };
+export { bimSmChoose, bimSmEvery, bimSmLast, bimSmOnly, bimSmOnlyKeys, bimSmSame, bimSmSameKeys };

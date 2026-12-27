@@ -4,7 +4,7 @@
 .a3d-bca .a3d-bca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-bca .a3d-rvw-status a{color:inherit}
 /* a mode of the left rail: beside the rail and under the top bar, so the rail switches it */
-.a3d-review.a3d-bca{left:54px;top:var(--a3d-top-h,0px);z-index:9590}
+.a3d-review.a3d-bca{left:var(--rail-w);top:var(--a3d-top-h,0px);z-index:calc(var(--z-page) + 2)}
 body.a3d-bcamode #a3d-dock,body.a3d-bcamode .a3d-tpal{display:none!important}
 body.a3d-tier-phone .a3d-review.a3d-bca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 /* __acad3dV310: one slim bar, the status in it */
@@ -17,11 +17,11 @@ body.a3d-tier-phone .a3d-bca .a3d-bca-bar .a3d-bca-status{order:9;flex-basis:100
 .a3d-review.a3d-bca{bottom:26px}
 .a3d-bca .a3d-bca-quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* __acad3dV320: Design and Review in the app's shell too: under the ribbon, beside the rail (the rail's other modes close them) */
-body.a3d-ribbon .a3d-review:not(.a3d-bca){top:var(--a3d-top-h);left:54px}
+body.a3d-ribbon .a3d-review:not(.a3d-bca){top:var(--a3d-top-h);left:var(--rail-w)}
 body.a3d-tier-phone .a3d-review:not(.a3d-bca){left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 
 /* __acad3dV337: the Civil mode (civil/civilcraft-app.js): CivilCraft in a frame over the drawing area, under its slim bar */
-.a3d-review.a3d-cca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-review.a3d-cca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-cca .a3d-cca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-cca .a3d-cca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-cca .a3d-cca-name{align-self:center;margin-right:4px}
@@ -36,7 +36,7 @@ body.a3d-tier-phone .a3d-cca .a3d-cca-bar .a3d-cca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="civilcraft"]{display:none}
 body.a3d-ribbon .a3d-cca .a3d-cca-web{display:none}
 /* __acad3dV338: the CAD mode (cad/cadcraft-app.js): CadCraft the same way */
-.a3d-review.a3d-kca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-review.a3d-kca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-kca .a3d-kca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-kca .a3d-kca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-kca .a3d-kca-name{align-self:center;margin-right:4px}
@@ -49,7 +49,7 @@ body.a3d-tier-phone .a3d-kca .a3d-kca-bar .a3d-kca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="cadcraft"]{display:none}
 body.a3d-ribbon .a3d-kca .a3d-kca-web{display:none}
 /* __acad3dV339: the Parts mode (parts/partcraft-app.js): PartCraft the same way */
-.a3d-review.a3d-pca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-review.a3d-pca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-pca .a3d-pca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-pca .a3d-pca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-pca .a3d-pca-name{align-self:center;margin-right:4px}
@@ -62,7 +62,7 @@ body.a3d-tier-phone .a3d-pca .a3d-pca-bar .a3d-pca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="partcraft"]{display:none}
 body.a3d-ribbon .a3d-pca .a3d-pca-web{display:none}
 /* __acad3dV341: the Takeoff mode (takeoff/takeoffcraft-app.js): TakeoffCraft the same way */
-.a3d-review.a3d-tca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-review.a3d-tca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-tca .a3d-tca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-tca .a3d-tca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-tca .a3d-tca-name{align-self:center;margin-right:4px}
@@ -75,7 +75,7 @@ body.a3d-tier-phone .a3d-tca .a3d-tca-bar .a3d-tca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="takeoffcraft"]{display:none}
 body.a3d-ribbon .a3d-tca .a3d-tca-web{display:none}
 /* __acad3dV342: the Markup mode (markup/markupcraft-app.js): MarkupCraft the same way */
-.a3d-review.a3d-mca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-review.a3d-mca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-mca .a3d-mca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-mca .a3d-mca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-mca .a3d-mca-name{align-self:center;margin-right:4px}
@@ -88,7 +88,7 @@ body.a3d-tier-phone .a3d-mca .a3d-mca-bar .a3d-mca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="markupcraft"]{display:none}
 body.a3d-ribbon .a3d-mca .a3d-mca-web{display:none}
 /* __acad3dV343: the Model mode (model/modelcraft-app.js): ModelCraft the same way */
-.a3d-review.a3d-mdc{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-review.a3d-mdc{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-mdc .a3d-mdc-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-mdc .a3d-mdc-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-mdc .a3d-mdc-name{align-self:center;margin-right:4px}
@@ -101,7 +101,7 @@ body.a3d-tier-phone .a3d-mdc .a3d-mdc-bar .a3d-mdc-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="modelcraft"]{display:none}
 body.a3d-ribbon .a3d-mdc .a3d-mdc-web{display:none}
 /* __acad3dV344: the Detail mode (detail/detailcraft-app.js): DetailCraft the same way */
-.a3d-review.a3d-dtc{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:9590}
+.a3d-review.a3d-dtc{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-dtc .a3d-dtc-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-dtc .a3d-dtc-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-dtc .a3d-dtc-name{align-self:center;margin-right:4px}

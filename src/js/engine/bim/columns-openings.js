@@ -5,7 +5,7 @@ import { padMesh, sketchCCW } from '../drawing/drawing-input.js';
 import { bimIsPoint } from '../drawing/point-node.js';
 import { bimProfileProblem, bimSweepMesh } from './section-profiles.js';
 import { bimBuildWallGeometry } from './import-compliance.js';
-import { bimTypeNameOf } from './type-instance-params.js';
+import { bimTypeSay } from './type-instance-params.js';
 import { bimMeshClosureCheck } from './stairs.js';
 import { paint } from '../map/terrain-3d.js';
 import { BIM_OPENING_REPLACE_TOL } from './dependency-graph.js';
@@ -85,7 +85,7 @@ import { csgSubtract, meshPolys, polysToMesh } from './csg-booleans.js';
     // __acad3dV81: orientation is carried through a resize; editing width must not straighten it.
     /* __acad3dV126: a section's size is the section's */
     if(o.bim.section&&(Math.abs(newW-o.bim.width)>1e-9||Math.abs(newDep-o.bim.depth)>1e-9)){
-      a3dToast(o.name+'\'s size is set by its section ('+(bimTypeNameOf(o)||'its type')+'): choose another type to change it');
+      a3dToast(o.name+'\'s size is set by its section ('+(bimTypeSay(o)||'its type')+'): choose another type to change it');
       return false;
     }
     var res=bimBuildColumnGeometry(o.bim.center,o.bim.baseY,newW,newDep,newH,o.bim.rotation||0,o.bim.section||null);

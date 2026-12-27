@@ -176,7 +176,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ht=up&&sn.ht?bimHtSnap(sn.ht,v[1],Math.sqrt(drag.len2)):null;   /* __acad3dV380: straight up, what it comes level with is before a corner beside it */
     if(ht)return ht;
     var V=camVecs(A3D.cam),W=cvW(),H=cvH(),i,j,k,seen={};
-    var best=null,px=A3D_SNAP.pxThreshold*bimLuReachNow(sn,v),all=[],near=[];   /* __acad3dV402: less for a building that is small on the screen */
+    var best=null,px=A3D_SNAP.pxThreshold*bimLuReachNow(sn,v),all=[],near=[];   /* __acad3dV410: less for a building that is small on the screen */
     var T=sn.tgt.map(function(t){return toScreen(t,V,W,H);});   /* __acad3dV378: each once, not once for each source */
     for(i=0;i<sn.src.length;i++){
       var s=sn.src[i],sn2=toScreen([s[0]+v[0],s[1]+v[1],s[2]+v[2]],V,W,H);
@@ -200,7 +200,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         near.push({c:all[all.length-1],d:pull+res});
       }
     }
-    /* __acad3dV402: the nearest that does not put it inside another building, as for the sides (V379) */
+    /* __acad3dV410: the nearest that does not put it inside another building, as for the sides (V379) */
     near.sort(function(a,b){return a.d-b.d;}).some(function(n){
       var K=n.c.v.map(function(x){return Math.round(x*1e4);}).join();
       if(sn.lu&&sn.body){if(seen[K]===undefined)seen[K]=bimLuInside(sn.lu,n.c.v);if(seen[K])return false;}

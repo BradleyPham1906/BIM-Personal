@@ -94,7 +94,7 @@ function bimWfBinderData(project){
   for(k in SCHEDULE_DEFS)if(SCHEDULE_DEFS.hasOwnProperty(k)){
     var d=SCHEDULE_DEFS[k],rows=[];
     try{rows=d.build()||[];}catch(eS){console.warn('[BIM] Report binder: schedule '+k,eS);rows=[];}
-    var U=bimUnSched(d.cols,rows);   /* __acad3dV402 */
+    var U=bimUnSched(d.cols,rows);   /* __acad3dV410 */
     sch.push({label:d.label,cols:U.cols.map(function(c){return c.label;}),rows:U.rows.map(function(r){return U.cols.map(function(c){return bimFmtScheduleValue(r[c.key],c.fmt);});})});
   }
   return {project:project,when:Date.now(),counts:counts,schedules:sch,points:bimWfrPoints(),w:A3D.workflow||bimWfNew(),field:A3D.freport?frBinder(frData()):null};

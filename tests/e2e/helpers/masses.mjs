@@ -1,5 +1,7 @@
 /* masses.mjs -- what the browser checks of dragging share (V379, V380): made-up masses, a point that is on one, a slide to an exact place, and the parts of a check run. */
 import { open, w } from '../../../docs/research/experiments/giraffe-snaptrude/common.mjs';
+/* V410: the panel stands beside the drawing since V407, 320 px of it: a page whose drawing is as wide as before, for a check that drags far: runParts(PARTS, { viewport: WIDE }) */
+export const WIDE = { width: 1760, height: 900 };
 export const solids = (p) => p.evaluate(() => window.__a3dState().objs.filter((o) => o.t === 'solid').map((o) => o.id));
 export const verts = (p, id) => p.evaluate((i) => { const o = window.__a3dObjSnapshot(i), q = o.pos || [0, 0, 0]; return o.mesh.v.map((v) => v.map((x, k) => x + q[k])); }, id);
 export const box = async (p, id) => { const V = await verts(p, id); return [0, 1, 2].map((k) => [Math.min(...V.map((q) => q[k])), Math.max(...V.map((q) => q[k]))]); };
@@ -43,10 +45,10 @@ export async function slide(p, id, d, { at = null, ctrl = false } = {}) {
 }
 export const drop = async (p) => { await p.mouse.up(); await w(250); };
 /* a check's parts: {name: {f, ctx the browser's settings}}. Run three at a time, or only those named on the command line; a part named speed runs alone, last */
-export async function runParts(PARTS) {
+export async function runParts(PARTS, all0 = {}) {
   const pick = process.argv.slice(2), names = Object.keys(PARTS).filter((n) => !pick.length || pick.includes(n)); let bad = 0, all = 0;
   const run = async (n) => {
-    const { page, errs, shot, close } = await open(PARTS[n].ctx || {}), out = [], ok = (v, t, x) => { all++; if (!v) bad++; out.push((v ? '  ok   ' : '  FAIL ') + t + (v || x === undefined ? '' : '  ' + JSON.stringify(x))); };
+    const { page, errs, shot, close } = await open({ ...all0, ...PARTS[n].ctx }), out = [], ok = (v, t, x) => { all++; if (!v) bad++; out.push((v ? '  ok   ' : '  FAIL ') + t + (v || x === undefined ? '' : '  ' + JSON.stringify(x))); };
     try { await PARTS[n].f(page, ok, shot); } catch (e) { ok(false, 'ran to the end', String(e).slice(0, 300)); }
     ok(!errs.length, 'no page errors', errs); await close(); console.log(n + '\n' + out.join('\n'));
   };

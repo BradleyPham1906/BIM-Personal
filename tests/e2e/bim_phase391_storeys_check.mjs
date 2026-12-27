@@ -1,5 +1,6 @@
 /* V391: the storeys list, a floor copied up or down, linked copies, the storey under the plan (docs/work-orders/v391/SPEC.md). Parts run side by side, two at a time.
    node tests/e2e/bim_phase391_storeys_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
+import { go } from './helpers/places.mjs';
 import { open, w } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { town, ws, solids, box, sel } from './helpers/masses.mjs';
 let bad = 0;
@@ -11,7 +12,7 @@ const press = async (p, sel, t = 500) => { await p.locator(sel).click(); await w
 const at = async (p, x, y, z) => { const q = await ws(p, [x, y, z]); return q; };
 const click = async (p, x, y, z) => { const q = await at(p, x, y, z); await p.mouse.move(q[0] - 3, q[1] - 2); await p.mouse.move(q[0], q[1], { steps: 2 }); await p.mouse.click(q[0], q[1]); await w(150); };
 const line = async (p, y, P) => { await p.evaluate(() => window.__a3dCommandRun('cmd:PLINE')); await w(300); for (const q of P) await click(p, q[0], y, q[1]); await p.keyboard.press('Enter'); await w(300); await p.keyboard.press('Escape'); await w(200); };
-const parts = {   /* V402: a US browser's storeys are 10 feet, 3.048 m */
+const parts = {
   async mass() {
     const { page: p, errs, shot, close } = await open(); const [id] = await town(p, [[0, 0, 30, 16, 12.4]]); await sel(p, [id]); await w(400);
     let r = await rows(p); ok(r.length === 4 && /Level 3/.test(r[0].n) && /5,167/.test(r[0].a), 'a mass of four storeys, highest first, each with its area', r); await shot('mass');
@@ -55,7 +56,7 @@ const parts = {   /* V402: a US browser's storeys are 10 feet, 3.048 m */
     for (const [n, c] of [['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }], ['tablet', { viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true }]]) {
       const { page: p, errs, shot, close } = await open(c); await p.evaluate(() => document.querySelector('#a3d-shell [data-tab="browser"]') && window.__a3dShellDrawer && window.__a3dShellDrawer(true)); await w(500);
       let v = await p.locator('#a3d-storeys .a3d-st-row').first().isVisible();
-      if (!v) { await p.locator('#a3d-cbar [data-cs="menu"]').click(); await w(400); const b = p.locator('[data-csm*="browser"], [data-csm*="Browser"]').first(); if (await b.count()) await b.click(); await w(700); v = await p.locator('#a3d-storeys .a3d-st-row').first().isVisible(); }
+      if (!v) { await go(p, 'tab:browser'); await w(700); v = await p.locator('#a3d-storeys .a3d-st-row').first().isVisible(); }
       ok(v, n + ': the list is in the panel'); await shot(n);
       if (v) { const q = await p.evaluate(() => [...document.querySelectorAll('#a3d-storeys button')].map((b) => { const r = b.getBoundingClientRect(); return [r.width, r.height, r.right]; })); ok(q.every((x) => x[1] >= 36 && x[2] <= c.viewport.width), n + ': its buttons take a finger', q); }
       ok(!errs.length, n + ': no errors', errs); await close();

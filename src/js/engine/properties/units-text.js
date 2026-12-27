@@ -43,6 +43,31 @@ function bimUnText(m,key,dp){
   if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');
   return (/^-0$/.test(s)?'0':s)+' '+key;
 }
+/* V402: a volume (cubic metres) or a mass (kilograms) in the project's unit, [label, text]; no more figures than are known */
+function bimUnMatter(kind,v,feet){
+  var vol=kind==='volume',unit=vol?(feet?'ft\u00b3':'m\u00b3'):(feet?'lb':'kg'),x,d,p;
+  var label=(vol?'Volume':'Mass')+' ('+unit+')';
+  if(typeof v!=='number'||!isFinite(v))return [label,'\u2014'];
+  x=feet?v/(vol?0.028316846592:0.45359237):v;
+  d=Math.abs(x)<10?2:Math.abs(x)<100?1:0;
+  p=x.toFixed(d).split('.');
+  p[0]=p[0].replace(/\B(?=(\d{3})+$)/g,',');
+  return [label,p.join('.')];
+}
+/* V402: a type's name that states its size, in a project in feet: Generic - 200mm is Generic - 7 7/8". Only a size the type has (sizes, in
+   metres), so a figure a person wrote for something else stays as it is. */
+function bimUnNamed(name,sizes,key){
+  var s=String(name);
+  if(key!=='ft'&&key!=='ft-in')return s;
+  return s.replace(/\d+(?:\.\d+)?(?: ?x ?\d+(?:\.\d+)?)* ?mm\b/g,function(t){
+    var all=true,out=t.replace(/ ?mm$/,'').split(/ ?x ?/).map(function(n){
+      var m=(sizes||[]).filter(function(v){return typeof v==='number'&&Math.abs(v*1000-n)<=0.5+1e-6;})[0];
+      if(m===undefined){all=false;return '';}
+      return bimUnText(m,key).replace(/^0'-(?:0 (?=\d))?/,'');
+    });
+    return all?out.join(' x '):t;
+  });
+}
 function bimUnPlain(o){return !!o&&typeof o==='object'&&!Array.isArray(o);}
 /* WO-04: what to keep under cc-units, with the length's unit set and all else a person chose kept */
 function bimUnStar(raw,key){
@@ -67,4 +92,4 @@ function bimUnNew(raw,lang){
   if(!s||bimUnKnown(s))r.own=true;
   return r;
 }
-export { bimUnKnown, bimUnNew, bimUnRead, bimUnStar, bimUnStarOf, bimUnText };
+export { bimUnKnown, bimUnMatter, bimUnNamed, bimUnNew, bimUnRead, bimUnStar, bimUnStarOf, bimUnText };

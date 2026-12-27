@@ -196,10 +196,20 @@ function bimPbDraw(){
     b.innerHTML=h;P.last=h;
     if(!pricing&&P.open&&P.more!=='name'&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(bimPbAt(P.open)?P.open:'');   /* the card follows what it says */
   }
-  if(bimCsClean())bimCsDraw(F);   /* __acad3dV377: the step's tools and the numbers in the drawing's corner */
+  if(bimCsClean()){bimCsDraw(F);bimPbPlace();}   /* __acad3dV377: the step's tools and the numbers in the drawing's corner */
   return true;
 }
 function bimPbAt(k){return document.querySelector('#a3d-path [data-pa="'+k+'"]')||bimCsClean()&&document.querySelector('#a3d-cnums [data-pa="'+k+'"]')||null;}
+/* __acad3dV402: how far down a card starts. from: under its button; x, w: its left edge and width; n: the numbers' box, or null */
+function bimPbTop(from,x,w,n){return n&&n.width&&n.height&&n.bottom>from&&x<n.right&&x+w>n.left?n.bottom+6:from;}
+/* the open card, under its button, and under the numbers where the two would meet; as tall as there is room for */
+function bimPbPlace(){
+  var c=document.getElementById('a3d-pacard'),t=c&&bimPbAt(A3D_PA.open),e=document.getElementById('a3d-cnums'),top;
+  if(!t)return;
+  top=Math.round(bimPbTop(t.getBoundingClientRect().bottom+4,parseFloat(c.style.left),c.offsetWidth,e&&!e.contains(t)?e.getBoundingClientRect():null));
+  c.style.top=top+'px';
+  c.style.maxHeight=Math.round(Math.max(120,Math.min(window.innerHeight*0.7,window.innerHeight-top-8)))+'px';
+}
 function bimPbOpen(k){
   var P=A3D_PA,c=document.getElementById('a3d-pacard'),t=k&&bimPbAt(k),r,w,had,fresh=P.open!==k;
   if(!t){
@@ -249,8 +259,8 @@ function bimPbOpen(k){
   c.setAttribute('aria-label',k==='deal'||P.more==='deal'?'Yield on cost':k==='nums'?'The design\'s numbers':k==='all'?'The path from the site to the report':t.textContent);
   c.innerHTML=bimPbCardHtml(k,bimPbFacts());
   r=t.getBoundingClientRect();w=c.offsetWidth;
-  c.style.top=Math.round(r.bottom+4)+'px';
   c.style.left=Math.round(Math.max(8,Math.min(window.innerWidth-w-8,r.left)))+'px';
+  bimPbPlace();
   if((fresh||had)&&c.querySelector('button'))(k==='site'&&c.querySelector('input')||c.querySelector('button')).focus();
   return true;
 }

@@ -26,7 +26,7 @@ import { bimSbarDraw, bimSbarStart } from './studio-bar.js';
 var BIM_VIEWS=[
   {id:'own',name:'Project model'},
   {id:'building',name:'Building',rail:'bimcraft'},
-  {id:'site',name:'Site',tab:'civil'},
+  {id:'site',name:'Civil',tab:'civil'},
   {id:'drawing',name:'2D drawing',tab:'cad'},
   {id:'model3d',name:'3D model',tab:'model'},
   {id:'parts',name:'Parts',tab:'parts'},
@@ -95,8 +95,6 @@ function bimViewGo(id){
 function bimViewsBrowserHtml(){
   var h=bimBrowserGroup('workspaces','Workspaces',null,0),cur=bimViewCur(),wc=bimWsCur();
   if(!A3D_BROWSER_OPEN.workspaces)return h;
-  /* __acad3dV402: the app's own model once, over the workspaces: it is the same one in each */
-  h+=bimBrowserLeaf(bimViewById('own').name,{data:'data-a3dbvw="own"',sel:cur==='own',ico:'▢',title:'Open the project\'s own model'},1);
   BIM_WORKSPACES.forEach(function(w){
     if(!w.tabs)return;
     var key='ws_'+w.id;
@@ -104,7 +102,6 @@ function bimViewsBrowserHtml(){
     if(!A3D_BROWSER_OPEN[key])return;
     bimViewsFor(w).forEach(function(id){
       var v=bimViewById(id);
-      if(id==='own')return;
       h+=bimBrowserLeaf(v.name,{data:'data-a3dbvw="'+id+'" data-a3dbws="'+w.id+'"',sel:(w.id===wc&&id===cur),ico:'▢',title:'Open '+v.name+' in '+w.name},2);
     });
   });
@@ -117,5 +114,5 @@ function bimViewsBrowserPick(id,ws){
 }
 export {
   bimViewById, bimViewCur, bimViewGo, bimViewNote, bimViewOfTab, bimViewsBrowserHtml, bimViewsBrowserPick,
-  bimViewsRow
+  bimViewsFor, bimViewsRow
 };

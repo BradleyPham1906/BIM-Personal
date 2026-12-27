@@ -46,6 +46,7 @@ ck(p1.some((t) => t.startsWith('Quantities: ')) && p1.some((t) => !t.includes(':
 ck(!p1.some((t) => /: (File|Edit)$/.test(t)), 'the sister apps\' File and Edit menus are left out');
 
 // 3. a sister app's tool runs: its view opens
+await page.waitForTimeout(3000);   /* the apps that load say so once, and the ribbon is drawn again */
 const tool = await page.$('#a3d-ribbon [data-ribcraft^="takeoff|"]:not([aria-disabled="true"])');
 ck(!!tool, 'Quantities\' tools are in the tab');
 if (tool) {

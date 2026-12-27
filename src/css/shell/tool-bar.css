@@ -1,0 +1,32 @@
+/* V405: the step's toolbar: an icon over its name, a line between the groups, an arrow where a tool has other ways (js/engine/ui/tool-bar.js) */
+#a3d-ctools [hidden]{display:none!important}
+#a3d-ctools .a3d-ct{flex:0 0 auto;display:flex;border-radius:var(--r-button)}
+#a3d-ctools button{flex:0 0 auto;height:48px;box-sizing:border-box;padding:0 8px;border:0;border-radius:var(--r-button);background:transparent;color:var(--cs-ink);font:var(--w-name) var(--t-small)/1 var(--font);white-space:nowrap;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#a3d-ctools :is([data-csm],[data-cs="more"],[data-cs="all"]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:52px}
+#a3d-ctools svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#a3d-ctools button:hover{background:var(--cs-hov)}
+#a3d-ctools button.on{background:var(--cs-on);color:var(--n-white)}
+#a3d-ctools .ways [data-csm]{padding-right:4px;border-radius:var(--r-button) 0 0 var(--r-button)}
+#a3d-ctools .a3d-ctv{width:24px;padding:0;border-radius:0 var(--r-button) var(--r-button) 0;color:var(--cs-dim)}
+#a3d-ctools .a3d-ctv svg{display:block;width:16px;height:16px;margin:auto}
+#a3d-ctools .a3d-ctv:hover{color:var(--cs-ink)}
+#a3d-ctools .a3d-cline{flex:0 0 1px;align-self:center;height:32px;margin:0 4px;background:var(--cs-line)}
+.a3d-ltmenu.a3d-ctmenu button{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 14px 6px 10px}
+.a3d-ctmenu svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.a3d-ctmenu [aria-checked="true"]{font-weight:var(--w-head)}
+.a3d-ctmenu button:focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
+@media (min-width:760px) and (min-height:501px){
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools [data-csm]{flex:1 1 auto}
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-cline{width:auto;height:1px;align-self:stretch;margin:4px 6px}
+}
+@media (pointer:coarse){
+  #a3d-ctools .a3d-ctv{width:32px}
+  .a3d-ltmenu.a3d-ctmenu button{min-height:44px;font-size:var(--t-touch)}
+}
+@media (max-width:759px),(max-height:500px){
+  #a3d-ctools button{padding:0 5px;font-size:var(--t-note)}
+  #a3d-ctools :is([data-csm],[data-cs="more"],[data-cs="all"]){min-width:44px}
+  #a3d-ctools .a3d-ctv{width:24px}
+  #a3d-ctools .a3d-cline{margin:0 1px}
+}

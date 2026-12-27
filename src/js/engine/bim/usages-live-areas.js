@@ -4,8 +4,7 @@ import { TYPES, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, objBBox } from '../drawing/plan-mode-sketch.js';
 import { bimEnsureTypes, bimMatRow, bimMergeRow } from './type-instance-params.js';
 import { bimPointInPoly, bimPolyArea } from './rooms.js';
-import { bimUnFeet } from '../properties/units-project.js';
-import { bimUnUses } from '../properties/units-amounts.js';
+import { bimUnFeet, bimUnHalf } from '../properties/units-project.js';
 import { bimBldLevels } from './bim-model.js';
 import { bimBldUseGroups } from './building-areas.js';
 import { bimChainEdgesToLoops } from '../views/section-tool.js';
@@ -26,12 +25,32 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
     {id:'use-car',name:'Parking',color:'#8a9099',gfa:0.95,nsa:0,ftf:3,
       params:[{key:'bayArea',value:30}],formulas:[{key:'bays',expr:'floor(GFA / bayArea)'}]}
   ];
+  /* __acad3dV402: the uses a project starts with; in feet a storey is a round number of them, 10'-0" and not 10'-2 1/16" */
+  function bimUsageNeat(L,feet){if(feet)L.forEach(function(u){u.ftf=bimUnHalf(u.ftf);});return L;}
+  function bimUsageFirst(feet){return bimUsageNeat(JSON.parse(JSON.stringify(BIM_USAGE_DEFAULTS)),feet);}
+  /* the storeys a project comes with: 3 m, or 10 feet; one a person set stays */
+  function bimLevelsFirst(L,feet){
+    var h=bimUnHalf(3);
+    (L||[]).forEach(function(l){if(Math.abs(l.height-3)<1e-9||Math.abs(l.height-h)<1e-9)l.height=feet?h:3;});
+    return L;
+  }
+  /* the project's unit was changed: with nothing drawn yet, the heights nobody changed follow it */
+  function bimUsageUnits(){
+    var feet=bimUnFeet(),L=A3D.types&&A3D.types.usage;
+    if(A3D.objs.length)return;
+    bimLevelsFirst(A3D.levels,feet);
+    if(!Array.isArray(L))return;
+    BIM_USAGE_DEFAULTS.forEach(function(d){
+      var h=bimUnHalf(d.ftf);
+      L.forEach(function(u){if(u.id===d.id&&(Math.abs(u.ftf-d.ftf)<1e-9||Math.abs(u.ftf-h)<1e-9))u.ftf=feet?h:d.ftf;});
+    });
+  }
   /* the names a formula can always read, and the functions it can call */
   var BIM_EXPR_NAMES={gba:1,gfa:1,nsa:1,levels:1,height:1,footprint:1};
   var BIM_EXPR_FN={min:Math.min,max:Math.max,round:Math.round,floor:Math.floor,ceil:Math.ceil,abs:Math.abs,sqrt:Math.sqrt};
   function bimUsages(){
     bimEnsureTypes();
-    if(!Array.isArray(A3D.types.usage))A3D.types.usage=bimUnUses(BIM_USAGE_DEFAULTS,bimUnFeet());   /* __acad3dV402 */
+    if(!Array.isArray(A3D.types.usage))A3D.types.usage=bimUsageFirst(bimUnFeet());
     return A3D.types.usage;
   }
   function bimUsageById(id){
@@ -337,6 +356,7 @@ import { bimLevelAreas, bimLevelName, bimWallLength } from '../views/schedules.j
   /* __acad3dV102 */
 export {
   BIM_EXPR_NAMES, BIM_USAGE_DEFAULTS, bimBuildAreaSchedule, bimBuildBeamSchedule, bimBuildDoorSchedule,
-  bimBuildWallSchedule, bimExpr, bimExprParse, bimMassFtf, bimMeshSliceArea, bimMeshSliceLoops, bimUsageById,
-  bimUsageKeyProblem, bimUsageMeasure, bimUsageScheduleRows, bimUsageSummary, bimUsageTarget, bimUsages
+  bimBuildWallSchedule, bimExpr, bimExprParse, bimLevelsFirst, bimMassFtf, bimMeshSliceArea,
+  bimMeshSliceLoops, bimUsageById, bimUsageFirst, bimUsageKeyProblem, bimUsageMeasure, bimUsageNeat,
+  bimUsageScheduleRows, bimUsageSummary, bimUsageTarget, bimUsageUnits, bimUsages
 };

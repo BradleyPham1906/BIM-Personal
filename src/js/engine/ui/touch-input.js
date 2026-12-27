@@ -31,6 +31,7 @@ import { bimOmAt, bimOmByKey, bimOmKey } from '../editing/object-menu-run.js';
 import { cancelConstraintPick, pick } from '../drawing/sketch-constraints.js';
 import { delSelection, duplicateSelection } from '../editing/selection-tools.js';
 import { bimFcKey } from '../editing/floor-copy.js';
+import { bimSmEvery } from '../editing/quick-picks.js';
 import { bimCbKey } from '../editing/clipboard.js';
 import { bimTogglePolar } from '../drawing/object-snaps.js';
 import { bimNudgeObject } from '../editing/modify-toolbox.js';
@@ -43,6 +44,7 @@ import { bimKeyForControl, bimSheetKey } from '../sheets/viewports.js';
 import { bimVdStop } from '../sheets/views-panel-run.js';
 import { bimZoomClamp, cvXY, drag, onDown, onMove, onUp, refreshTree } from '../sheets/presentation-panel.js';
 import { A3D_PA, bimPbOpen } from './path-bar.js';
+import { bimTgOwn } from './tool-bar.js';
 
   // ---- __acad3dV8: Touch input (single-finger nav/select/move, long-press marquee, two-finger pinch/pan, touch-aim sketch placement) ----
   var BIM_IS_TOUCH=(('ontouchstart' in window)||(navigator.maxTouchPoints>0));
@@ -196,6 +198,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
     if(A3D_SLIDESHOW.on){bimSlideshowKey(ev);return;}   /* __acad3dV122: nothing typed reaches the model */
     /* __acad3dV115: the Start page covers the project behind it; a key typed there is not for it */
     if(bimStartShowing())return;
+    if(bimTgOwn(ev))return;   /* __acad3dV405: a button reached with the keys has them */
     if(bimClbKey(ev))return;   /* __acad3dV162: a board's page owns the keys, as a sheet's does */
     if(bimSheetOnScreen()&&bimSheetKey(ev))return;   /* __acad3dV116 */
     /* __acad3dV112: a gizmo drag is listening. Digits build an exact value, Enter applies it,
@@ -217,6 +220,7 @@ import { A3D_PA, bimPbOpen } from './path-bar.js';
       return;
     }
     if(bimKeyForControl(ev))return;   /* __acad3dV117: the one test, which knows a dropdown */
+    if(bimSmEvery(ev)){ev.preventDefault();ev.stopImmediatePropagation();return;}   /* __acad3dV402: Ctrl+A */
     /* __acad3dV118: an open dialog owns the keyboard. Only Escape, which closes it, and the function
        keys, which set drawing aids, reach past it. Seven branches below used to check for a dialog
        one by one and the nudge keys and Undo / Redo did not: with the focus off a dialog's fields,

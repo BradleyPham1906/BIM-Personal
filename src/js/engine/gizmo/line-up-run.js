@@ -16,7 +16,6 @@ import { bimFmtLen } from './gizmo-handles.js';
 import { A3D_OSNAP, bimOsnapPolyPrims } from '../drawing/object-snaps.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
 import { drag } from '../sheets/presentation-panel.js';
-import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
 /* line-up-run.js -- V379 (docs/work-orders/v379/SPEC.md): the model read for line-up.js, and what it caught drawn. Read once at the start of a drag:
@@ -129,7 +128,7 @@ function bimLuNear(K,b,ok){
     return r.X;
   }).filter(Boolean);
 }
-/* __acad3dV402: how far a catch reaches, as a share of its usual pixels: all of it for a building BIM_LU.full px wide on the screen or more, less for a
+/* __acad3dV410: how far a catch reaches, as a share of its usual pixels: all of it for a building BIM_LU.full px wide on the screen or more, less for a
    smaller one, never under BIM_LU.low. Seen from far off, 12 px was a quarter of a building, and among others it was never free. Pure. */
 function bimLuReach(px){return px>0?Math.max(BIM_LU.low,Math.min(1,px/BIM_LU.full)):1;}
 /* the same for this drag, moved by v; only a building's: a column is small and still finds its grid */
@@ -141,7 +140,7 @@ function bimLuReachNow(sn,v){
   c=2*Math.max(Math.sqrt((p[0]-a[0])*(p[0]-a[0])+(p[1]-a[1])*(p[1]-a[1])),Math.sqrt((q[0]-a[0])*(q[0]-a[0])+(q[1]-a[1])*(q[1]-a[1])));
   return isFinite(c)?bimLuReach(c):1;
 }
-/* __acad3dV402: whether what moves, moved by v, stands in another of the project's buildings; one it stood in at the start does not count, nor the map's */
+/* __acad3dV410: whether what moves, moved by v, stands in another of the project's buildings; one it stood in at the start does not count, nor the map's */
 function bimLuInside(K,v){
   var Y=bimLuMoved(K.me,[v[0],v[2]]);
   Y.box=[K.me.box[0]+v[0],K.me.box[1]+v[2],K.me.box[2]+v[0],K.me.box[3]+v[2]];Y.y0+=v[1];Y.y1+=v[1];
@@ -176,7 +175,7 @@ function bimLuSnap(v,dirs){
   M=moved(p);
   T=bimLuNear(K,M.box,function(r){   /* what is seen: its point nearest to the one that moves */
     var x=(M.box[0]+M.box[2])/2,z=(M.box[1]+M.box[3])/2,q=toScreen([Math.max(r.box[0],Math.min(r.box[2],x)),K.y+v[1],Math.max(r.box[1],Math.min(r.box[3],z))],V,W,Hh);
-    return q[2]>0.5&&q[0]>=0&&q[0]<=W-bimCsInset()&&q[1]>=0&&q[1]<=Hh;
+    return q[2]>0.5&&q[0]>=0&&q[0]<=W&&q[1]>=0&&q[1]<=Hh;
   });
   e=BIM_LU.px/Math.min(px([1,0]),px([0,1]));
   T=T.filter(function(t){return !t.map||(n<BIM_LU.map&&!bimLuOver(M,t,e)&&++n);});   /* not the old building it is to replace */

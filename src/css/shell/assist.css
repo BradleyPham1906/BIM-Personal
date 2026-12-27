@@ -1,18 +1,16 @@
 /* ---- V398: the assistant beside the drawing (js/engine/ai/assist-ui.js) ---- */
-#a3d-assist{display:none;position:fixed;z-index:9620;top:var(--a3d-top-h,52px);right:0;bottom:0;width:380px;box-sizing:border-box;flex-direction:column;border-left:1px solid #3a4048;background:#1f2327;color:#d5d7da;font:13px/1.5 Inter,"Segoe UI",system-ui,sans-serif}
+#a3d-assist{display:none;position:fixed;z-index:calc(var(--z-zone) + 2);top:var(--a3d-top-h,52px);right:0;bottom:0;width:380px;box-sizing:border-box;flex-direction:column;border-left:1px solid var(--n-line);background:var(--n-1);color:var(--n-ink);font:var(--t-body)/1.5 var(--font)}
 body.a3d-as-on #a3d-assist{display:flex}
 /* on a computer the drawing, and all that stands on it, moves over */
 @media (min-width:1101px) and (min-height:501px){
-  body.a3d-as-on{--a3d-as-w:380px}
-  body.a3d-as-on #acad3d{right:var(--a3d-as-w)}
-  body.a3d-as-on :is(#a3d-clsign,#a3d-clask){right:calc(var(--a3d-as-w) + 12px)}
-  body.a3d-as-on.a3d-cs-props:not(.a3d-cs-app) :is(#a3d-clsign,#a3d-clask){right:calc(var(--a3d-as-w) + var(--cs-props,0px) + 12px)}
+  body.a3d-as-on:not(.a3d-rp-one){--right-w:380px}   /* the full screen; on the clean one it is a tab of the right panel (right-panel.css) */
+  body.a3d-as-on:not(.a3d-rp-one) #acad3d{right:var(--right-w)}
 }
-@media (max-width:1100px){#a3d-assist{box-shadow:-14px 0 40px rgba(0,0,0,.4)}}
-#a3d-assist header{display:flex;align-items:center;gap:4px;flex:none;padding:8px 8px 8px 16px;border-bottom:1px solid #3a4048}
-#a3d-assist header b{margin-right:auto;color:#fff;font-size:15px}
+@media (max-width:1100px){#a3d-assist{box-shadow:var(--e-window)}}
+#a3d-assist header{display:flex;align-items:center;gap:4px;flex:none;padding:8px 8px 8px 16px;border-bottom:1px solid var(--n-line)}
+#a3d-assist header b{margin-right:auto;color:var(--n-ink);font-size:var(--t-head)}
 #a3d-assist header .a3d-btn{border-color:transparent;background:none}
-#a3d-assist header .a3d-btn:hover{background:#2f353c}
+#a3d-assist header .a3d-btn:hover{background:var(--n-3)}
 #a3d-assist .a3d-btn{min-height:32px}
 #a3d-aslog{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px;outline:none}
 #a3d-aslog>*+*{margin-top:12px}
@@ -20,67 +18,67 @@ body.a3d-as-on #a3d-assist{display:flex}
 #a3d-aslog p+p,#a3d-aslog p+ul,#a3d-aslog p+ol,#a3d-aslog ul+p,#a3d-aslog ol+p{margin-top:8px}
 #a3d-aslog :is(ul,ol){margin:0;padding-left:20px}
 #a3d-aslog li+li{margin-top:4px}
-#a3d-aslog small{display:block;margin-top:8px;color:#9aa0a6;font-size:12px}
-#a3d-aslog a{color:#7db8ff}
-#a3d-aslog .me{margin-left:36px;padding:8px 12px;border-radius:12px 12px 3px 12px;background:#2c4a6e;color:#fff;overflow-wrap:anywhere}
-#a3d-aslog .it{color:#e4e6e9;overflow-wrap:anywhere}
-#a3d-aslog .it b{color:#fff}
-#a3d-aslog :is(.did,.no,.note){padding-left:10px;border-left:3px solid #3fb27f;color:#b9bec4}
-#a3d-aslog :is(.no,.note){border-color:#5a626b}
-#a3d-aslog .err{padding:10px 12px;border:1px solid #8a5a2a;border-radius:8px;color:#ffc98f}
-#a3d-aslog .warn{color:#ffb86b}
+#a3d-aslog small{display:block;margin-top:8px;color:var(--n-dim);font-size:var(--t-small)}
+#a3d-aslog a{color:var(--m-onink)}
+#a3d-aslog .me{margin-left:36px;padding:8px 12px;border-radius:var(--r-panel) var(--r-panel) var(--r-field) var(--r-panel);background:var(--m-soft);color:var(--n-white);overflow-wrap:anywhere}
+#a3d-aslog .it{color:var(--n-ink);overflow-wrap:anywhere}
+#a3d-aslog .it b{color:var(--n-ink)}
+#a3d-aslog :is(.did,.no,.note){padding-left:10px;border-left:3px solid #3fb27f;color:var(--n-ink)}
+#a3d-aslog :is(.no,.note){border-color:var(--n-line)}
+#a3d-aslog .err{padding:10px 12px;border:1px solid #8a5a2a;border-radius:var(--r-button);color:var(--m-care)}
+#a3d-aslog .warn{color:var(--m-care)}
 #a3d-aslog .a3d-pacb{margin-top:12px}
-#a3d-aslog .doing{color:#9aa0a6}
+#a3d-aslog .doing{color:var(--n-dim)}
 #a3d-aslog .doing i{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:#4ea1ff;animation:a3d-aspulse 1.2s ease-in-out infinite}
 @keyframes a3d-aspulse{50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){#a3d-aslog .doing i{animation:none}}
-.a3d-asq{padding:12px 14px;border:1px solid #56606b;border-radius:10px;background:#282d33}
-.a3d-asq>b{display:block;color:#fff;font-size:14px;line-height:1.35}
+.a3d-asq{padding:12px 14px;border:1px solid var(--n-line);border-radius:var(--r-panel);background:var(--n-2)}
+.a3d-asq>b{display:block;color:var(--n-ink);font-size:var(--t-head);line-height:1.35}
 .a3d-asq>b+*{margin-top:8px!important}
 .a3d-asq .picks{display:flex;flex-direction:column;gap:6px}
 #a3d-assist .picks .a3d-btn,#a3d-assist .hello .a3d-btn{display:block;width:100%;height:auto;min-height:36px;padding:7px 12px;text-align:left;white-space:normal;line-height:1.35}
 #a3d-assist .hello .a3d-btn{margin-top:8px}
-#a3d-assist .file{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:0 6px 6px 0;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.12);font-size:12px;overflow-wrap:anywhere}
+#a3d-assist .file{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin:0 6px 6px 0;padding:3px 8px;border-radius:var(--r-button);background:rgba(255,255,255,.12);font-size:var(--t-small);overflow-wrap:anywhere}
 #a3d-assist .file button{min-width:24px;min-height:24px;padding:0;border:0;background:none;color:inherit;font:16px/1 inherit;cursor:pointer}
-#a3d-asfiles small{display:block;margin:0 0 6px;color:#9aa0a6}
-#a3d-assist .page h4{margin:16px 0 6px;color:#fff;font-size:13px}
+#a3d-asfiles small{display:block;margin:0 0 6px;color:var(--n-dim)}
+#a3d-assist .page h4{margin:16px 0 6px;color:var(--n-ink);font-size:var(--t-body)}
 #a3d-assist .page form{margin-top:14px}
-#a3d-assist .page label{display:block;margin-bottom:4px;color:#fff}
+#a3d-assist .page label{display:block;margin-bottom:4px;color:var(--n-ink)}
 #a3d-assist .page label.tick{display:flex;align-items:center;gap:8px;min-height:32px;margin:4px 0 0;color:inherit}
 #a3d-assist .page label.tick input{width:16px;height:16px;margin:0}
-#a3d-assist :is(textarea,select,input[type=password]){box-sizing:border-box;width:100%;padding:8px 10px;border:1px solid #56606b;border-radius:8px;background:#15181b;color:#fff;font:inherit}
+#a3d-assist :is(textarea,select,input[type=password]){box-sizing:border-box;width:100%;padding:8px 10px;border:1px solid var(--n-line);border-radius:var(--r-button);background:var(--n-0);color:var(--n-ink);font:inherit}
 #a3d-assist :is(select,input[type=password]){height:36px}
 #a3d-assist textarea{display:block;min-height:56px;max-height:180px;resize:none}
-#a3d-assist>form{flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #3a4048}
+#a3d-assist>form{flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--n-line)}
 #a3d-assist>form .row{display:flex;align-items:center;gap:8px;margin-top:8px}
 #a3d-assist>form .row span{flex:1}
 #a3d-assist:is(.nokey,.set)>form,#a3d-assist.nokey header :is([data-as="new"],[data-as="set"]){display:none}
-#a3d-assist :focus-visible{outline:2px solid #4ea1ff;outline-offset:1px}
+#a3d-assist :focus-visible{outline:2px solid var(--m-onink);outline-offset:1px}
 #a3d-aslog:focus-visible{outline-offset:-2px}
-.a3d-cas.on,.a3d-cas.on:hover{background:var(--cs-on,#1f6fd0);color:#fff}
+.a3d-cas.on,.a3d-cas.on:hover{background:var(--cs-on,var(--m-on));color:var(--n-white)}
 .a3d-cas.dot::after{content:"";display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:#e0a040;vertical-align:1px}
-body.light-theme #a3d-assist{background:#fff;border-color:#c9ced4;color:#3c4146}
-body.light-theme #a3d-assist :is(header,form){border-color:#dfe3e7}
-body.light-theme #a3d-assist header .a3d-btn:hover{background:#eceff2}
-body.light-theme #a3d-assist :is(header b,.it b,.page h4,.page label),body.light-theme .a3d-asq>b{color:#17191c}
-body.light-theme #a3d-aslog .it{color:#25292d}
-body.light-theme #a3d-aslog .me{background:#dceafb;color:#17191c}
+body.light-theme #a3d-assist{background:var(--n-1);border-color:var(--n-line);color:var(--n-ink)}
+body.light-theme #a3d-assist :is(header,form){border-color:var(--n-line)}
+body.light-theme #a3d-assist header .a3d-btn:hover{background:var(--n-3)}
+body.light-theme #a3d-assist :is(header b,.it b,.page h4,.page label),body.light-theme .a3d-asq>b{color:var(--n-ink)}
+body.light-theme #a3d-aslog .it{color:var(--n-ink)}
+body.light-theme #a3d-aslog .me{background:var(--n-3);color:var(--n-ink)}
 body.light-theme #a3d-assist .file{background:rgba(0,0,0,.07)}
-body.light-theme #a3d-assist :is(small,.doing,.did,.no,.note){color:#5a6067}
-body.light-theme #a3d-aslog a{color:#0b62c4}
-body.light-theme #a3d-aslog .err{border-color:#d9a066;color:#8a3f00}
-body.light-theme #a3d-aslog .warn{color:#a34a00}
-body.light-theme .a3d-asq{border-color:#b4bac1;background:#f6f8fa}
-body.light-theme #a3d-assist :is(textarea,select,input[type=password]){border-color:#9aa2ab;background:#fff;color:#17191c}
+body.light-theme #a3d-assist :is(small,.doing,.did,.no,.note){color:var(--n-dim)}
+body.light-theme #a3d-aslog a{color:var(--m-onink)}
+body.light-theme #a3d-aslog .err{border-color:#d9a066;color:var(--m-care)}
+body.light-theme #a3d-aslog .warn{color:var(--m-care)}
+body.light-theme .a3d-asq{border-color:var(--n-line);background:var(--n-2)}
+body.light-theme #a3d-assist :is(textarea,select,input[type=password]){border-color:var(--n-line);background:var(--n-1);color:var(--n-ink)}
 /* a phone: the lower part, the drawing above it */
 @media (max-width:759px){   /* the row of buttons stays below it */
-  #a3d-assist{left:0;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));width:auto;height:min(52vh,470px);border-left:0;border-top:1px solid #3a4048;border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+  #a3d-assist{left:0;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));width:auto;height:min(52vh,470px);border-left:0;border-top:1px solid var(--n-line);border-radius:var(--r-panel) var(--r-panel) 0 0;box-shadow:var(--e-menu)}
   body.a3d-as-on:not(:has(#a3d-assist.nokey)) #acad3d{bottom:calc(58px + env(safe-area-inset-bottom,0px) + min(52vh,470px) - 14px)}
   body.a3d-as-on :is(#a3d-ctools,#a3d-statusbar,#a3d-role,.a3d-rdrawerbtn){display:none!important}   /* back when it is closed */
   body.a3d-as-on #a3d-assist.nokey{height:auto;top:calc(var(--a3d-top-h,52px) + 8px)}
   #a3d-assist>form{padding-bottom:10px}
   #a3d-assist .a3d-btn,.a3d-asq .a3d-clrows label{min-height:44px}
-  #a3d-assist :is(textarea,select,input[type=password]){font-size:16px}   /* smaller, and the phone zooms in */
+  #a3d-assist :is(textarea,select,input[type=password]){font-size:var(--t-touch)}   /* smaller, and the phone zooms in */
   #a3d-assist :is(select,input[type=password]){height:44px}
   #a3d-assist textarea{min-height:44px;height:44px}
   #a3d-assist header{padding-top:4px;padding-bottom:4px}

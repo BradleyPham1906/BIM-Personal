@@ -98,6 +98,7 @@ import {
   bimSheetDblClick, bimSheetPointerDown, bimSheetPointerMove, bimSheetPointerUp, bimSheetWheel
 } from '../sheets/viewports.js';
 import { bimBrowserToggle } from './project-browser.js';
+import { bimLlPress } from './left-list-run.js';
 import { A3D_LT_EDITING, bimLayoutRename, bimLayoutTabMenu, bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoGo, bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
@@ -158,7 +159,7 @@ import { size } from './canvas-size.js';
     root.innerHTML=''+
     '<div class="a3d-tb">'+
       '<button class="a3d-btn a3d-drawerbtn" data-a3d="drawer" title="Show panel">\u2630</button>'+
-      '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Props</button>'+
+      '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Properties</button>'+
       '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.kmz,.cityjson,.xml,.landxml,.pdf,.las,.laz,.3dm,.usdz,.dae,.fbx,.ply,.3mf,.bcf,.bcfzip,.civilcraft,.takeoffcraft,.modelcraft,.detailcraft,.ccsheets,.sc,.solidcraft,.rvt,.rfa,.rte,.rft" style="display:none">'+
       '<input type="file" id="a3d-projin" accept=".json,.gz,application/json,application/gzip" style="display:none">'+   /* __acad3dV115 */
       '<span class="a3d-hud">View: <b id="a3d-view">Home</b><span id="a3d-count">0 objects</span></span>'+
@@ -178,12 +179,12 @@ import { size } from './canvas-size.js';
            would have meant two appendChild calls and two chances to leave the palette half
            split if one of them threw. */
         '<div id="a3d-propssec">'+
-          '<div class="a3d-palhd"><button type="button" class="a3d-rptab" data-rptab="props" aria-pressed="true"><span id="a3d-rpttl">Properties</span></button><button type="button" class="a3d-rptab" data-rptab="areas" aria-pressed="false">Areas</button></div>'+   /* __acad3dV166d: the name its edge takes */
+          '<div class="a3d-palhd"><div class="a3d-rptabs" role="tablist" aria-label="The right panel"><button type="button" role="tab" class="a3d-rptab" data-rptab="props" aria-selected="true"><span id="a3d-rpttl">Properties</span></button><button type="button" role="tab" class="a3d-rptab" data-rptab="areas" aria-selected="false">Areas</button><button type="button" role="tab" class="a3d-rptab" data-rptab="results" aria-selected="false" hidden>Results</button><button type="button" role="tab" class="a3d-rptab" data-rptab="assistant" aria-selected="false" hidden>Assistant</button></div></div>'+   /* __acad3dV166d: the name its edge takes */
           '<div id="a3d-propsbody" class="a3d-propsbody"></div>'+
           '<div id="a3d-areas" aria-label="Areas"></div>'+   /* __acad3dV392 */
         '</div>'+
         '<div id="a3d-storeys"></div>'+   /* __acad3dV391 */
-        '<div class="a3d-palhd a3d-palhd2">Project Browser'+
+        '<div class="a3d-palhd a3d-palhd2">Project'+
           '<span class="a3d-palbtns">'+
             '<button class="a3d-palbtn" id="a3d-viewsave" title="Save current camera as a named view">+ View</button>'+
             '<button class="a3d-palbtn" id="a3d-sheetadd" title="New Sheet">+ Sheet</button>'+
@@ -267,13 +268,13 @@ import { size } from './canvas-size.js';
         'Level <select id="a3d-stlevel"></select></label>'+
       '<span id="a3d-stcoords" class="a3d-stcoords" title="Cursor position on the active level plane">\u2014</span>'+
       '<span id="a3d-snapgrp">'+
-        '<button class="a3d-stbtn" data-a3dsnap="point" title="Object snap (F3)">'+PILL_SNAP+'<span>SNAP</span></button>'+
-        '<button class="a3d-stbtn" data-a3dsnap="ortho" title="Ortho lock (F8)">'+PILL_ORTHO+'<span>ORTHO</span></button>'+
-        '<button class="a3d-stbtn" data-a3dsnap="grid" title="Grid snap (F9)">'+PILL_GRID+'<span>GRID</span></button>'+
+        '<button class="a3d-stbtn" data-a3dsnap="point" title="Object snap (F3)">'+PILL_SNAP+'<span>Snap</span></button>'+
+        '<button class="a3d-stbtn" data-a3dsnap="ortho" title="Ortho lock (F8)">'+PILL_ORTHO+'<span>Ortho</span></button>'+
+        '<button class="a3d-stbtn" data-a3dsnap="grid" title="Grid snap (F9)">'+PILL_GRID+'<span>Grid</span></button>'+
       '</span>'+
       '<span id="a3d-navgrp">'+   /* __acad3dV109: the view controls, beside the drawing aids */
-        '<button class="a3d-stbtn" data-a3dnav="pan" title="Pan">'+PILL_PAN+'<span>PAN</span></button>'+
-        '<button class="a3d-stbtn on" data-a3dnav="orbit" title="Orbit">'+PILL_ORBIT+'<span>ORBIT</span></button>'+
+        '<button class="a3d-stbtn" data-a3dnav="pan" title="Pan">'+PILL_PAN+'<span>Pan</span></button>'+
+        '<button class="a3d-stbtn on" data-a3dnav="orbit" title="Orbit">'+PILL_ORBIT+'<span>Orbit</span></button>'+
         '<button class="a3d-stbtn a3d-stview" id="a3d-flip" data-a3dnav="flip" title="Go to 2D (Shift + &gt;)">2D</button>'+
         '<button class="a3d-stbtn a3d-stview" id="a3d-present" data-a3dnav="present" title="Technical or Presentation style: how the drawing looks (graphic overrides from Phase 51). Present, in the Presentation panel, is the slideshow">Technical style</button>'+
       '</span>'+
@@ -403,6 +404,7 @@ import { size } from './canvas-size.js';
         }
         return;
       }
+      if((b=cl('[data-lladd]'))){bimLlPress(b.getAttribute('data-lladd'),b);return;}   /* __acad3dV406 */
       if(g){bimBrowserToggle(g.getAttribute('data-a3dbgrp'));return;}
       var vw=ev.target.closest&&ev.target.closest('[data-a3dbvw]');   /* __acad3dV349b: a view of a workspace */
       if(vw){bimViewsBrowserPick(vw.getAttribute('data-a3dbvw'),vw.getAttribute('data-a3dbws'));setTimeout(refreshBrowser,300);return;}

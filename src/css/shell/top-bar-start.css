@@ -2,23 +2,23 @@
    which every surface below it is positioned against: 28 + 24 px, and 22 + 22 in the compact
    tier. ---- */
 :root{--a3d-top-h:52px}
-#acad-shell{position:fixed;top:0;left:0;right:0;z-index:9600;font:12px/1.2 "Segoe UI",Inter,system-ui,sans-serif;user-select:none;color:#d5d7da}
-#acad-qat{display:flex;align-items:center;height:28px;background:#171a1c;padding:0 6px;gap:2px}
-.acad-logo{width:26px;height:22px;background:#c22026;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:3px;font-size:13px;letter-spacing:-1px;margin-right:4px}
-.acad-qbtn{width:25px;height:24px;background:transparent;border:0;color:#c9cbce;border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.acad-qbtn:hover{background:#3a3d40;color:#fff}
+#acad-shell{position:fixed;top:0;left:0;right:0;z-index:var(--z-zone);font:var(--t-small)/1.2 var(--font);user-select:none;color:var(--n-ink)}
+#acad-qat{display:flex;align-items:center;height:28px;background:var(--n-0);padding:0 6px;gap:2px}
+.acad-logo{width:26px;height:22px;background:#c22026;color:#fff;font-weight:var(--w-head);display:flex;align-items:center;justify-content:center;border-radius:var(--r-field);font-size:var(--t-body);letter-spacing:-1px;margin-right:4px}
+.acad-qbtn{width:25px;height:24px;background:transparent;border:0;color:var(--n-ink);border-radius:var(--r-field);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.acad-qbtn:hover{background:var(--n-3);color:var(--n-ink)}
 .acad-qbtn svg{width:15px;height:15px}
-.acad-qsep{width:1px;height:16px;background:#33363a;margin:0 3px}
+.acad-qsep{width:1px;height:16px;background:var(--n-3);margin:0 3px}
 #acad-qat .acad-spring{flex:1}
-#acad-doctabs{display:flex;align-items:flex-end;height:24px;background:#1d2022;padding:0 6px;gap:2px}
-.acad-doctab{height:21px;padding:0 16px;font-size:11px;background:#26282b;color:#a9abae;border:0;border-radius:4px 4px 0 0;cursor:pointer;font-family:inherit}
-.acad-doctab.active{background:#33363a;color:#fff}
-.acad-doctab.acad-plus{padding:0 9px;font-weight:700}
+#acad-doctabs{display:flex;align-items:flex-end;height:24px;background:var(--n-1);padding:0 6px;gap:2px}
+.acad-doctab{height:21px;padding:0 16px;font-size:var(--t-note);background:var(--n-2);color:var(--n-dim);border:0;border-radius:var(--r-field) var(--r-field) 0 0;cursor:pointer;font-family:inherit}
+.acad-doctab.active{background:var(--n-3);color:var(--n-ink)}
+.acad-doctab.acad-plus{padding:0 9px;font-weight:var(--w-head)}
 /* __acad3dV115: one tab per open project, each with its own close button */
 .acad-doctab.dt-doc{display:inline-flex;align-items:center;gap:8px;max-width:230px;padding:0 6px 0 14px}
 .acad-doctab .dt-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.acad-doctab .dt-x{flex:0 0 auto;width:16px;height:16px;line-height:16px;text-align:center;border-radius:3px;color:#7c8187;font-size:13px}
-.acad-doctab .dt-x:hover{background:#4a4e54;color:#fff}
+.acad-doctab .dt-x{flex:0 0 auto;width:16px;height:16px;line-height:16px;text-align:center;border-radius:var(--r-field);color:var(--n-dim);font-size:var(--t-body)}
+.acad-doctab .dt-x:hover{background:var(--n-line);color:var(--n-ink)}
 /* the left shell starts below the top bar */
 body.acad-on #a3d-shell{top:var(--a3d-top-h) !important}
 body.light-theme #acad-shell{filter:none}
@@ -29,40 +29,40 @@ body.light-theme #acad-shell{filter:none}
   #acad-doctabs{height:22px}
 }
 /* the command palette opens below the top bar */
-body.acad-on #a3d-cmdpal{top:210px!important;z-index:9700!important}
+body.acad-on #a3d-cmdpal{top:210px!important;z-index:var(--z-menu)!important}
 
 /* ---- the Start page ---- */
-#acad-start{position:fixed;left:0;right:0;top:var(--a3d-top-h);bottom:0;background:#20232a;z-index:9550;display:none;overflow-y:auto;font-family:Inter,system-ui,sans-serif}
+#acad-start{position:fixed;left:0;right:0;top:var(--a3d-top-h);bottom:0;background:var(--n-1);z-index:var(--z-page);display:none;overflow-y:auto;font-family:Inter,system-ui,sans-serif}
 #acad-start.show{display:block}
 #acad-start .st-wrap{max-width:860px;margin:44px auto;padding:0 32px}
-#acad-start h1{color:#fff;font-size:26px;margin:0 0 4px}
-#acad-start .st-sub{color:#8b9096;font-size:13px;margin-bottom:26px}
+#acad-start h1{color:var(--n-ink);font-size:var(--t-title);margin:0 0 4px}
+#acad-start .st-sub{color:var(--n-dim);font-size:var(--t-body);margin-bottom:26px}
 #acad-start .st-cols{display:flex;gap:36px;align-items:flex-start}
 #acad-start .st-left{flex:0 0 200px;display:flex;flex-direction:column;gap:10px}
-#acad-start .st-left button{background:#2f6fed;color:#fff;border:0;border-radius:7px;padding:11px 0;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit}
-#acad-start .st-left button.st-sec{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45}
+#acad-start .st-left button{background:var(--m-on);color:var(--n-white);border:0;border-radius:var(--r-button);padding:11px 0;font-size:var(--t-body);font-weight:var(--w-head);cursor:pointer;font-family:inherit}
+#acad-start .st-left button.st-sec{background:var(--n-2);color:var(--n-ink);border:1px solid var(--n-line)}
 #acad-start .st-right{flex:1}
-#acad-start .st-sect{color:#9aa0a6;font-size:11px;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px}
+#acad-start .st-sect{color:var(--n-dim);font-size:var(--t-note);margin-bottom:10px}
 #acad-start .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
-#acad-start .st-card{background:#282c33;border:1px solid #343943;border-radius:9px;padding:14px;cursor:pointer;transition:border-color .12s}
-#acad-start .st-card:hover{border-color:#4ea1ff}
-#acad-start .st-card .st-name{color:#e8eaed;font-size:13.5px;font-weight:650;margin-bottom:3px}
-#acad-start .st-card .st-meta{color:#7f858c;font-size:11.5px}
+#acad-start .st-card{background:var(--n-2);border:1px solid var(--n-line);border-radius:var(--r-button);padding:14px;cursor:pointer;transition:border-color .12s}
+#acad-start .st-card:hover{border-color:var(--m-onink)}
+#acad-start .st-card .st-name{color:var(--n-ink);font-size:var(--t-body);font-weight:var(--w-head);margin-bottom:3px}
+#acad-start .st-card .st-meta{color:var(--n-dim);font-size:var(--t-small)}
 /* __acad3dV115: a closed project can be deleted from here */
 #acad-start .st-card.st-has-del{position:relative;padding-right:74px}
-#acad-start .st-del{position:absolute;top:12px;right:12px;background:transparent;border:1px solid #3a3f47;color:#9aa0a6;border-radius:5px;font:inherit;font-size:11px;padding:3px 9px;cursor:pointer}
-#acad-start .st-del:hover{border-color:#e06c6c;color:#ffb4b4}
-#acad-start .st-empty{color:#7f858c;font-size:12.5px}
+#acad-start .st-del{position:absolute;top:12px;right:12px;background:transparent;border:1px solid var(--n-line);color:var(--n-dim);border-radius:var(--r-field);font:inherit;font-size:var(--t-note);padding:3px 9px;cursor:pointer}
+#acad-start .st-del:hover{border-color:#e06c6c;color:var(--m-wrong)}
+#acad-start .st-empty{color:var(--n-dim);font-size:var(--t-body)}
 
 /* ---- the left panel in the BIM workspace. Its header names the project and the site (V80). ---- */
 body.a3d-mode #a3d-leftpanel .a3d-projhead > div:first-child{display:block;min-width:0}
-body.a3d-mode #a3d-leftpanel .a3d-projtitle{font-size:12px;font-weight:700;max-width:100%}
-body.a3d-mode #a3d-leftpanel .a3d-projsub{font-size:10px;margin-top:1px;gap:6px}
-body.a3d-mode #a3d-leftpanel .a3d-projsub .a3d-pill{font-size:9px;padding:1px 5px}
+body.a3d-mode #a3d-leftpanel .a3d-projtitle{font-size:var(--t-small);font-weight:var(--w-head);max-width:100%}
+body.a3d-mode #a3d-leftpanel .a3d-projsub{font-size:var(--t-note);margin-top:1px;gap:6px}
+body.a3d-mode #a3d-leftpanel .a3d-projsub .a3d-pill{font-size:var(--t-note);padding:1px 5px}
 body.a3d-mode #a3d-leftpanel .a3d-projhead{justify-content:space-between;align-items:center;padding:5px 8px;min-height:0;height:auto;border-bottom:1px solid rgba(255,255,255,.06)}
 /* __acad3dV65: the Project Browser nested in the panel is a section of it, not a panel of its
    own, and the panel is the one scroll container */
-body.a3d-tree-docked #a3d-leftpanel{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#4a5058 transparent}
+body.a3d-tree-docked #a3d-leftpanel{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--n-line) transparent}
 /* __acad3dV199: a panel that scrolls keeps its content inside the scroll bar (Analyze was cut by its width), in the dark */
 body.a3d-tree-docked #a3d-leftpanel .a3d-tabbody,body.a3d-tree-docked #a3d-leftpanel .a3d-projhead{min-width:calc(var(--a3d-lp-w,242px) - 16px)}
 body.light-theme.a3d-tree-docked #a3d-leftpanel{scrollbar-color:#b8bec6 transparent}
@@ -78,117 +78,117 @@ body.a3d-tree-docked #a3d-shell[data-tab="browser"] #a3d-leftpanel{overflow:hidd
 body.a3d-tree-docked #a3d-leftpanel > .a3d-tree > #a3d-browser{flex:1 1 auto;min-height:120px;overflow:auto;}
 /* __acad3dV66: section headers take the panel's quiet, inset treatment, and wrap, so every
    action button stays reachable at any panel width */
-body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd{background:transparent;padding:11px 12px 7px;font-size:12px;font-weight:900;letter-spacing:.01em;}
+body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd{background:transparent;padding:11px 12px 7px;font-size:var(--t-small);font-weight:var(--w-head);letter-spacing:.01em;}
 body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd{flex-wrap:wrap;row-gap:5px}
 body.a3d-tree-docked #a3d-leftpanel > .a3d-tree .a3d-palhd .a3d-palbtns{flex-wrap:wrap;flex:1 1 100%;justify-content:flex-start;}
 /* __acad3dV172g: a tab whose project has work not in a file (D2) */
 .acad-doctab .dt-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#e3a64a;margin-left:2px}
 /* __acad3dV349a: the Home page (ui/home.js); __acad3dV349g: arranged for managing the work */
-#acad-start.hm-page{overflow:hidden;z-index:9650}
-#acad-start .hm{display:flex;height:100%;color:#d6dae0}
-#acad-start .hm-rail{flex:0 0 200px;display:flex;flex-direction:column;gap:2px;padding:14px 10px;background:#1a1d22;border-right:1px solid #2e333a;overflow-y:auto}
-#acad-start .hm-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;border-radius:6px;color:#c9cdd2;text-align:left;padding:9px 12px;font:inherit;font-size:13.5px;cursor:pointer;text-decoration:none}
-#acad-start .hm-nav:hover,#acad-start .hm-nav:focus-visible{background:#262a31;color:#fff}
-#acad-start .hm-nav.hm-on{background:#263246;color:#fff}
-#acad-start .hm-nav kbd{font:11px/1 inherit;color:#8b9096;border:1px solid #3a4049;border-radius:4px;padding:2px 5px}
+#acad-start.hm-page{overflow:hidden;z-index:var(--z-card)}
+#acad-start .hm{display:flex;height:100%;color:var(--n-ink)}
+#acad-start .hm-rail{flex:0 0 200px;display:flex;flex-direction:column;gap:2px;padding:14px 10px;background:var(--n-1);border-right:1px solid var(--n-line);overflow-y:auto}
+#acad-start .hm-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;background:none;border:0;border-radius:var(--r-button);color:var(--n-ink);text-align:left;padding:9px 12px;font:inherit;font-size:var(--t-body);cursor:pointer;text-decoration:none}
+#acad-start .hm-nav:hover,#acad-start .hm-nav:focus-visible{background:var(--n-2);color:var(--n-ink)}
+#acad-start .hm-nav.hm-on{background:var(--n-3);color:var(--n-ink)}
+#acad-start .hm-nav kbd{font:11px/1 inherit;color:var(--n-dim);border:1px solid var(--n-line);border-radius:var(--r-field);padding:2px 5px}
 #acad-start .hm-fill{flex:1}
-#acad-start .hm-note{margin:12px 4px 2px;padding-top:12px;border-top:1px solid #2e333a;font-size:12px;line-height:1.45;color:#8b9096}
+#acad-start .hm-note{margin:12px 4px 2px;padding-top:12px;border-top:1px solid var(--n-line);font-size:var(--t-small);line-height:1.45;color:var(--n-dim)}
 #acad-start .hm-main{flex:1;overflow-y:auto;padding:24px 32px 40px}
 #acad-start .hm-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
-#acad-start .hm-top h1{margin:0 0 2px;font-size:26px;color:#fff}
-#acad-start .hm-date{font-size:13px;color:#8b9096}
+#acad-start .hm-top h1{margin:0 0 2px;font-size:var(--t-title);color:var(--n-ink)}
+#acad-start .hm-date{font-size:var(--t-body);color:var(--n-dim)}
 /* the action bar: the main start, then the others, all one row that wraps */
 #acad-start .hm-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-#acad-start .hm-go{background:#2f6fed;color:#fff;border:0;border-radius:7px;padding:10px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#acad-start .hm-qa{display:inline-flex;align-items:center;gap:8px;background:#252931;border:1px solid #363b44;border-radius:7px;color:#e6eaf0;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap}
-#acad-start .hm-qa b{font-size:16px;line-height:1;color:#6f9cf5;font-weight:400}
+#acad-start .hm-go{background:var(--m-on);color:var(--n-white);border:0;border-radius:var(--r-button);padding:10px 16px;font:inherit;font-size:var(--t-body);font-weight:var(--w-head);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acad-start .hm-qa{display:inline-flex;align-items:center;gap:8px;background:var(--n-2);border:1px solid var(--n-line);border-radius:var(--r-button);color:var(--n-ink);padding:9px 14px;font:inherit;font-size:var(--t-body);font-weight:var(--w-head);cursor:pointer;white-space:nowrap}
+#acad-start .hm-qa b{font-size:var(--t-touch);line-height:1;color:var(--m-onink);font-weight:var(--w-body)}
 #acad-start .hm-qa:hover,#acad-start .hm-wscard:hover,#acad-start .hm-kcard:hover,#acad-start .hm-qa:focus-visible,#acad-start .hm-wscard:focus-visible,#acad-start .hm-kcard:focus-visible{border-color:#2f6fed}
 #acad-start .hm-cols{display:flex;gap:24px;align-items:flex-start}
 #acad-start .hm-left{flex:1;min-width:0}
 #acad-start .hm-sec{margin-bottom:20px}
-#acad-start .hm-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px}
-#acad-start .hm-h button{display:flex;flex:1;justify-content:space-between;align-items:center;background:none;border:0;color:#e6eaf0;font:inherit;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer;order:1}
-#acad-start .hm-h i{font-style:normal;color:#8b9096}
-#acad-start .hm-count{font-size:11.5px;font-weight:600;color:#aeb3ba;background:#1d2128;border:1px solid #3a4049;border-radius:10px;padding:1px 8px;order:2}
+#acad-start .hm-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:var(--t-head)}
+#acad-start .hm-h button{display:flex;flex:1;justify-content:space-between;align-items:center;background:none;border:0;color:var(--n-ink);font:inherit;font-size:var(--t-head);font-weight:var(--w-head);padding:4px 0;cursor:pointer;order:1}
+#acad-start .hm-h i{font-style:normal;color:var(--n-dim)}
+#acad-start .hm-count{font-size:var(--t-small);font-weight:var(--w-head);color:var(--n-dim);background:var(--n-1);border:1px solid var(--n-line);border-radius:var(--r-panel);padding:1px 8px;order:2}
 #acad-start .hm-folded .hm-body{display:none}
-#acad-start .hm-tag{margin-left:8px;font-size:11px;font-weight:600;color:#9cc0ff;background:#1f2b40;border-radius:4px;padding:1px 6px;vertical-align:1px}
-#acad-start .hm-warn{color:#f0b75a!important}
+#acad-start .hm-tag{margin-left:8px;font-size:var(--t-note);font-weight:var(--w-head);color:var(--m-onink);background:var(--n-2);border-radius:var(--r-field);padding:1px 6px;vertical-align:1px}
+#acad-start .hm-warn{color:var(--m-care)!important}
 /* the projects: a find box, a sort, one row each with its state and its own buttons */
 #acad-start .hm-ptools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-#acad-start .hm-find{flex:1;min-width:0;background:#1d2128;border:1px solid #3a4049;border-radius:6px;color:#e6eaf0;padding:8px 10px;font:inherit;font-size:13px}
+#acad-start .hm-find{flex:1;min-width:0;background:var(--n-1);border:1px solid var(--n-line);border-radius:var(--r-button);color:var(--n-ink);padding:8px 10px;font:inherit;font-size:var(--t-body)}
 #acad-start .hm-find:focus{outline:none;border-color:#2f6fed}
-#acad-start .hm-sort{display:inline-flex;border:1px solid #3a4049;border-radius:6px;overflow:hidden}
-#acad-start .hm-sort button{background:none;border:0;color:#aeb3ba;padding:7px 11px;font:inherit;font-size:12.5px;cursor:pointer}
-#acad-start .hm-sort button[aria-pressed="true"]{background:#263246;color:#fff}
-#acad-start .hm-plist{list-style:none;margin:0;padding:0;border:1px solid #363b44;border-radius:8px;overflow:hidden;max-height:min(46vh,430px);overflow-y:auto}
-#acad-start .hm-prow{display:flex;align-items:center;gap:10px;padding:0 10px 0 0;background:#252931;border-top:1px solid #30353d}
+#acad-start .hm-sort{display:inline-flex;border:1px solid var(--n-line);border-radius:var(--r-button);overflow:hidden}
+#acad-start .hm-sort button{background:none;border:0;color:var(--n-dim);padding:7px 11px;font:inherit;font-size:var(--t-body);cursor:pointer}
+#acad-start .hm-sort button[aria-pressed="true"]{background:var(--n-3);color:var(--n-ink)}
+#acad-start .hm-plist{list-style:none;margin:0;padding:0;border:1px solid var(--n-line);border-radius:var(--r-button);overflow:hidden;max-height:min(46vh,430px);overflow-y:auto}
+#acad-start .hm-prow{display:flex;align-items:center;gap:10px;padding:0 10px 0 0;background:var(--n-2);border-top:1px solid var(--n-line)}
 #acad-start .hm-prow:first-child{border-top:0}
 #acad-start .hm-prow[hidden],#acad-start .hm-nomatch[hidden]{display:none}
 #acad-start .hm-prow.hm-active{box-shadow:inset 3px 0 0 #2f6fed}
 #acad-start .hm-pmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;background:none;border:0;color:inherit;padding:10px 12px;font:inherit;cursor:pointer}
-#acad-start .hm-pn{font-size:13.5px;font-weight:650;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#acad-start .hm-pm{font-size:12px;color:#979da4}
+#acad-start .hm-pn{font-size:var(--t-body);font-weight:var(--w-head);color:var(--n-ink);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acad-start .hm-pm{font-size:var(--t-small);color:var(--n-dim)}
 #acad-start .hm-pact{display:flex;gap:6px;flex:0 0 auto}
-#acad-start .hm-pbtn{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45;border-radius:6px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
-#acad-start .hm-pdel:hover{border-color:#e06c6c!important;color:#ffb4b4!important}
-#acad-start .hm-prow:hover{background:#2a2e36}
+#acad-start .hm-pbtn{background:var(--n-2);color:var(--n-ink);border:1px solid var(--n-line);border-radius:var(--r-button);padding:6px 11px;font:inherit;font-size:var(--t-body);cursor:pointer}
+#acad-start .hm-pdel:hover{border-color:#e06c6c!important;color:var(--m-wrong)!important}
+#acad-start .hm-prow:hover{background:var(--n-2)}
 #acad-start .hm-ptail{display:flex;justify-content:flex-end;margin-top:8px}
-#acad-start .hm-nomatch,#acad-start .hm-empty{font-size:12.5px;color:#979da4;margin:10px 2px 0}
+#acad-start .hm-nomatch,#acad-start .hm-empty{font-size:var(--t-body);color:var(--n-dim);margin:10px 2px 0}
 /* the workspaces, compact */
 #acad-start .hm-ws{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-#acad-start .hm-wscard,#acad-start .hm-kcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:11px 12px;font:inherit;cursor:pointer}
+#acad-start .hm-wscard,#acad-start .hm-kcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--n-2);border:1px solid var(--n-line);border-radius:var(--r-button);color:var(--n-ink);padding:11px 12px;font:inherit;cursor:pointer}
 #acad-start .hm-wscard.hm-cur{border-left:3px solid #2f6fed}
 #acad-start .hm-wshd{display:flex;align-items:center;gap:8px}
-#acad-start .hm-wsn{display:inline-flex;flex:0 0 auto;width:20px;height:20px;border:1px solid #6f9cf5;border-radius:50%;align-items:center;justify-content:center;font-size:11px;color:#6f9cf5}
-#acad-start .hm-wst{font-size:14px;font-weight:700;color:#fff}
-#acad-start .hm-wsd{font-size:12.5px;line-height:1.4;color:#aeb3ba;flex:1}
+#acad-start .hm-wsn{display:inline-flex;flex:0 0 auto;width:20px;height:20px;border:1px solid var(--m-onink);border-radius:50%;align-items:center;justify-content:center;font-size:var(--t-note);color:var(--m-onink)}
+#acad-start .hm-wst{font-size:var(--t-head);font-weight:var(--w-head);color:var(--n-ink)}
+#acad-start .hm-wsd{font-size:var(--t-body);line-height:1.4;color:var(--n-dim);flex:1}
 #acad-start .hm-chips{display:flex;flex-wrap:wrap;gap:5px}
-#acad-start .hm-chip{font-size:11px;padding:1px 6px;border-radius:4px;background:#1d2128;border:1px solid #3a4049;color:#c9cdd2}
+#acad-start .hm-chip{font-size:var(--t-note);padding:1px 6px;border-radius:var(--r-field);background:var(--n-1);border:1px solid var(--n-line);color:var(--n-ink)}
 /* this project: beside the list on a wide screen, under it on a narrow one */
-#acad-start .hm-proj{flex:0 0 320px;position:sticky;top:0;background:#252931;border:1px solid #363b44;border-radius:8px;padding:14px;box-sizing:border-box}
-#acad-start .hm-h2{margin:0 0 4px;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#8b9096}
-#acad-start .hm-pname{font-size:16px;font-weight:700;color:#fff;margin-bottom:8px;word-break:break-word}
-#acad-start .hm-proj dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 10px;font-size:12.5px}
-#acad-start .hm-proj dt{color:#8b9096}
-#acad-start .hm-proj dd{margin:0;text-align:right;color:#e6eaf0}
+#acad-start .hm-proj{flex:0 0 320px;position:sticky;top:0;background:var(--n-2);border:1px solid var(--n-line);border-radius:var(--r-button);padding:14px;box-sizing:border-box}
+#acad-start .hm-h2{margin:0 0 4px;font-size:var(--t-small);color:var(--n-dim)}
+#acad-start .hm-pname{font-size:var(--t-touch);font-weight:var(--w-head);color:var(--n-ink);margin-bottom:8px;word-break:break-word}
+#acad-start .hm-proj dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 10px;font-size:var(--t-body)}
+#acad-start .hm-proj dt{color:var(--n-dim)}
+#acad-start .hm-proj dd{margin:0;text-align:right;color:var(--n-ink)}
 #acad-start .hm-save{width:100%;margin-bottom:10px;border-color:#8a6a2f!important}
-#acad-start .hm-timer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;margin-bottom:12px;border-top:1px solid #343943;border-bottom:1px solid #343943;font-size:12.5px}
+#acad-start .hm-timer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;margin-bottom:12px;border-top:1px solid var(--n-line);border-bottom:1px solid var(--n-line);font-size:var(--t-body)}
 #acad-start .hm-timer span{display:flex;gap:6px;align-items:center}
-#acad-start .hm-run{font-style:normal;color:#7fd18b}
+#acad-start .hm-run{font-style:normal;color:var(--m-good)}
 #acad-start .hm-proj .hm-sec{margin-bottom:12px}
 #acad-start .hm-next{list-style:none;margin:0 0 8px;padding:0}
 #acad-start .hm-nx{display:flex;align-items:flex-start;gap:8px;padding:5px 0}
-#acad-start .hm-nx input{margin:3px 0 0;accent-color:#2f6fed;cursor:pointer}
+#acad-start .hm-nx input{margin:3px 0 0;accent-color:var(--m-on);cursor:pointer}
 #acad-start .hm-evdot{flex:0 0 auto;width:8px;height:8px;margin:5px 3px 0;border-radius:50%;background:#6f9cf5}
-#acad-start .hm-nxt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:0;color:#e6eaf0;font:inherit;font-size:13px;cursor:pointer}
+#acad-start .hm-nxt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:none;border:0;padding:0;color:var(--n-ink);font:inherit;font-size:var(--t-body);cursor:pointer}
 #acad-start .hm-nxt span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#acad-start .hm-nxt small{font-size:11.5px;color:#979da4}
-#acad-start .hm-late .hm-nxt small{color:#f0b75a}
-#acad-start .hm-more{background:none;border:0;padding:0 0 8px;color:#7fb0ff;font:inherit;font-size:12px;cursor:pointer}
+#acad-start .hm-nxt small{font-size:var(--t-small);color:var(--n-dim)}
+#acad-start .hm-late .hm-nxt small{color:var(--m-care)}
+#acad-start .hm-more{background:none;border:0;padding:0 0 8px;color:var(--m-onink);font:inherit;font-size:var(--t-small);cursor:pointer}
 #acad-start .hm-add{display:flex;gap:6px}
-#acad-start .hm-add input{min-width:0;background:#1d2128;border:1px solid #3a4049;border-radius:6px;color:#e6eaf0;padding:6px 8px;font:inherit;font-size:12.5px}
+#acad-start .hm-add input{min-width:0;background:var(--n-1);border:1px solid var(--n-line);border-radius:var(--r-button);color:var(--n-ink);padding:6px 8px;font:inherit;font-size:var(--t-body)}
 #acad-start .hm-add input[name="title"]{flex:1}
 #acad-start .hm-add input[name="due"]{flex:0 0 128px;color-scheme:dark}
-#acad-start .hm-add button{background:#2b2f36;color:#c9cdd2;border:1px solid #383d45;border-radius:6px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer}
-#acad-start .hm-none{font-size:12.5px;color:#aeb3ba;margin:0 0 8px}
-body.light-theme #acad-start .hm{color:#2a2f36}
-body.light-theme #acad-start .hm-rail{background:#eef0f3;border-color:#d5d9de}
-body.light-theme #acad-start .hm-nav{color:#2a2f36}
-body.light-theme #acad-start .hm-nav.hm-on,body.light-theme #acad-start .hm-nav:hover{background:#dde6f7;color:#10161e}
-body.light-theme #acad-start .hm-top h1,body.light-theme #acad-start .hm-h button,body.light-theme #acad-start .hm-wst,body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-pname,body.light-theme #acad-start .hm-proj dd,body.light-theme #acad-start .hm-pn,body.light-theme #acad-start .hm-nxt{color:#10161e}
-body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-kcard,body.light-theme #acad-start .hm-proj,body.light-theme #acad-start .hm-prow{background:#fff;border-color:#d5d9de;color:#2a2f36}
-body.light-theme #acad-start .hm-prow:hover{background:#f5f7fa}
-body.light-theme #acad-start .hm-plist,body.light-theme #acad-start .hm-prow,body.light-theme #acad-start .hm-timer{border-color:#d5d9de}
-body.light-theme #acad-start .hm-wsd,body.light-theme #acad-start .hm-none,body.light-theme #acad-start .hm-pm,body.light-theme #acad-start .hm-nxt small,body.light-theme #acad-start .hm-nomatch,body.light-theme #acad-start .hm-empty{color:#4a5059}
-body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-pbtn,body.light-theme #acad-start .hm-add button,body.light-theme #acad-start .hm-count,body.light-theme #acad-start .hm-find,body.light-theme #acad-start .hm-add input{background:#f3f5f8;border-color:#cfd4da;color:#2a2f36}
+#acad-start .hm-add button{background:var(--n-2);color:var(--n-ink);border:1px solid var(--n-line);border-radius:var(--r-button);padding:6px 10px;font:inherit;font-size:var(--t-body);cursor:pointer}
+#acad-start .hm-none{font-size:var(--t-body);color:var(--n-dim);margin:0 0 8px}
+body.light-theme #acad-start .hm{color:var(--n-ink)}
+body.light-theme #acad-start .hm-rail{background:var(--n-3);border-color:var(--n-line)}
+body.light-theme #acad-start .hm-nav{color:var(--n-ink)}
+body.light-theme #acad-start .hm-nav.hm-on,body.light-theme #acad-start .hm-nav:hover{background:var(--n-3);color:var(--n-ink)}
+body.light-theme #acad-start .hm-top h1,body.light-theme #acad-start .hm-h button,body.light-theme #acad-start .hm-wst,body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-pname,body.light-theme #acad-start .hm-proj dd,body.light-theme #acad-start .hm-pn,body.light-theme #acad-start .hm-nxt{color:var(--n-ink)}
+body.light-theme #acad-start .hm-qa,body.light-theme #acad-start .hm-wscard,body.light-theme #acad-start .hm-kcard,body.light-theme #acad-start .hm-proj,body.light-theme #acad-start .hm-prow{background:var(--n-1);border-color:var(--n-line);color:var(--n-ink)}
+body.light-theme #acad-start .hm-prow:hover{background:var(--n-2)}
+body.light-theme #acad-start .hm-plist,body.light-theme #acad-start .hm-prow,body.light-theme #acad-start .hm-timer{border-color:var(--n-line)}
+body.light-theme #acad-start .hm-wsd,body.light-theme #acad-start .hm-none,body.light-theme #acad-start .hm-pm,body.light-theme #acad-start .hm-nxt small,body.light-theme #acad-start .hm-nomatch,body.light-theme #acad-start .hm-empty{color:var(--n-dim)}
+body.light-theme #acad-start .hm-chip,body.light-theme #acad-start .hm-pbtn,body.light-theme #acad-start .hm-add button,body.light-theme #acad-start .hm-count,body.light-theme #acad-start .hm-find,body.light-theme #acad-start .hm-add input{background:var(--n-0);border-color:var(--n-line);color:var(--n-ink)}
 body.light-theme #acad-start .hm-add input[name="due"]{color-scheme:light}
-body.light-theme #acad-start .hm-sort{border-color:#cfd4da}
-body.light-theme #acad-start .hm-sort button{color:#4a5059}
-body.light-theme #acad-start .hm-sort button[aria-pressed="true"],body.light-theme #acad-start .hm-tag{background:#dde6f7;color:#10161e}
-body.light-theme #acad-start .hm-warn,body.light-theme #acad-start .hm-late .hm-nxt small{color:#9a5b00!important}
+body.light-theme #acad-start .hm-sort{border-color:var(--n-line)}
+body.light-theme #acad-start .hm-sort button{color:var(--n-dim)}
+body.light-theme #acad-start .hm-sort button[aria-pressed="true"],body.light-theme #acad-start .hm-tag{background:var(--n-3);color:var(--n-ink)}
+body.light-theme #acad-start .hm-warn,body.light-theme #acad-start .hm-late .hm-nxt small{color:var(--m-care)!important}
 @media(max-width:1100px){#acad-start .hm-proj{flex-basis:280px}}
 @media(max-width:900px){#acad-start .hm-cols{flex-direction:column;align-items:stretch}#acad-start .hm-proj{flex:none;width:100%;position:static}}
-@media(max-width:640px){#acad-start .hm{flex-direction:column}#acad-start .hm-rail{flex:none;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid #2e333a}
+@media(max-width:640px){#acad-start .hm{flex-direction:column}#acad-start .hm-rail{flex:none;flex-direction:row;overflow-x:auto;padding:6px;border-right:0;border-bottom:1px solid var(--n-line)}
   #acad-start .hm-fill,#acad-start .hm-note,#acad-start .hm-nav kbd{display:none}#acad-start .hm-nav{white-space:nowrap;flex:none}
   #acad-start .hm-main{padding:16px}#acad-start .hm-top{flex-direction:column}
   #acad-start .hm-go{flex:1 1 100%}#acad-start .hm-qa{flex:1 1 calc(50% - 4px);justify-content:center;padding:10px 8px}
@@ -197,12 +197,12 @@ body.light-theme #acad-start .hm-warn,body.light-theme #acad-start .hm-late .hm-
 @media(pointer:coarse){#acad-start .hm button,#acad-start .hm .hm-nav,#acad-start .hm input:not([type=checkbox]){min-height:44px;min-width:44px}
   #acad-start .hm-nx{align-items:center}#acad-start .hm-nxt{justify-content:center}#acad-start .hm-nx input[type=checkbox]{width:24px;height:24px;margin:0}}
 /* __acad3dV349f: the file toolbar's words (Home, Export, Find a tool) */
-.acad-qbtn.acad-qtxt{width:auto;padding:0 8px;font:12px/1 Inter,system-ui,"Segoe UI",sans-serif;white-space:nowrap}
-.acad-qbtn.acad-qtxt:hover{background:#30353b;color:#fff}
+.acad-qbtn.acad-qtxt{width:auto;padding:0 8px;font:var(--t-small)/1 var(--font);white-space:nowrap}
+.acad-qbtn.acad-qtxt:hover{background:var(--n-3);color:var(--n-ink)}
 @media (max-width:640px){.acad-qbtn.acad-qtxt[data-acad-ui="export"]{display:none}}
 /* __acad3dV350a: Home's workflow tools */
 #acad-start .hm-flow{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-#acad-start .hm-flowcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:#252931;border:1px solid #363b44;border-radius:8px;color:#d6dae0;padding:12px;font:inherit;cursor:pointer}
+#acad-start .hm-flowcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--n-2);border:1px solid var(--n-line);border-radius:var(--r-button);color:var(--n-ink);padding:12px;font:inherit;cursor:pointer}
 #acad-start .hm-flowcard:hover{border-color:#2f6fd6}
-#acad-start .hm-flowgo{margin-top:4px;color:#7fb0ff;font-size:12px}
-body.light-theme #acad-start .hm-flowcard{background:#fff;border-color:#d6d9de;color:#22262b}
+#acad-start .hm-flowgo{margin-top:4px;color:var(--m-onink);font-size:var(--t-small)}
+body.light-theme #acad-start .hm-flowcard{background:var(--n-1);border-color:var(--n-line);color:var(--n-ink)}

@@ -1,36 +1,36 @@
 /* ---- V368: the path from the site to the report, at the right of the project tabs' row (js/engine/ui/path-bar.js). The widths
    here are the ones bimPbStepW and bimPbChipW add to the words. ---- */
 #acad-shell{--pa-done:#5fbf86;--pa-warn:#e3a64a}
-#a3d-path{position:absolute;right:6px;display:flex;align-items:center;gap:12px;font:600 11px/1 "Segoe UI",Inter,system-ui,sans-serif}
+#a3d-path{position:absolute;right:6px;display:flex;align-items:center;gap:12px;font:var(--w-head) var(--t-note)/1 var(--font)}
 .a3d-pasteps{display:flex;height:100%;align-items:center}
-.a3d-pa{display:inline-flex;align-items:center;gap:6px;height:100%;min-height:20px;padding:0 8px;border:0;background:transparent;color:#a9abae;font:inherit;white-space:nowrap;cursor:pointer;border-radius:4px}
+.a3d-pa{display:inline-flex;align-items:center;gap:6px;height:100%;min-height:20px;padding:0 8px;border:0;background:transparent;color:var(--n-dim);font:inherit;white-space:nowrap;cursor:pointer;border-radius:var(--r-field)}
 .a3d-pa i,.a3d-pact i{flex:0 0 auto;width:9px;height:9px;box-sizing:border-box;border-radius:50%;border:1.5px solid #8b9096}
 .a3d-pa.done i,.a3d-pacs.done i{border-color:var(--pa-done,#5fbf86);background:var(--pa-done,#5fbf86)}
 .a3d-pa.old i,.a3d-pa.part i,.a3d-pacs.old i,.a3d-pacs.part i{border-color:var(--pa-warn,#e3a64a);background:linear-gradient(90deg,var(--pa-warn,#e3a64a) 50%,transparent 50%)}
-.a3d-pa.next,.a3d-pa.chip{color:#fff}
-.a3d-pa.next{box-shadow:inset 0 -2px 0 #4ea1ff}
-.a3d-pa:hover,.a3d-panums:hover,.a3d-pa[aria-expanded="true"]{background:#33363a;color:#fff}
-.a3d-pa:focus-visible,.a3d-panums:focus-visible{outline:2px solid #4ea1ff;outline-offset:-2px}
-.a3d-panums{display:inline-flex;align-items:center;height:100%;min-height:20px;padding:0;border:0;border-radius:4px;background:transparent;color:#c9cbce;font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.a3d-pa.next,.a3d-pa.chip{color:var(--n-ink)}
+.a3d-pa.next{box-shadow:inset 0 -2px 0 var(--m-onink)}
+.a3d-pa:hover,.a3d-panums:hover,.a3d-pa[aria-expanded="true"]{background:var(--n-3);color:var(--n-ink)}
+.a3d-pa:focus-visible,.a3d-panums:focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
+.a3d-panums{display:inline-flex;align-items:center;height:100%;min-height:20px;padding:0;border:0;border-radius:var(--r-field);background:transparent;color:var(--n-ink);font:inherit;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
 .a3d-panums span{padding:0 6px}
-.a3d-panums span+span{border-left:1px solid #3a3f47}
-.a3d-panums .over{color:#ffb86b}
-#a3d-pacard{position:fixed;z-index:9650;width:max-content;min-width:220px;max-width:min(360px,calc(100vw - 16px));max-height:70vh;overflow:auto;box-sizing:border-box;padding:12px;border:1px solid #3a4048;border-radius:8px;background:#23272c;color:#d5d7da;box-shadow:0 10px 30px rgba(0,0,0,.45);font:12px/1.4 "Segoe UI",Inter,system-ui,sans-serif}
-.a3d-pacs+.a3d-pacs,.a3d-pacs+table,.a3d-pacs+p{margin-top:10px;padding-top:10px;border-top:1px solid #3a4048}
+.a3d-panums span+span{border-left:1px solid var(--n-line)}
+.a3d-panums .over{color:var(--m-care)}
+#a3d-pacard{position:fixed;z-index:var(--z-card);width:max-content;min-width:220px;max-width:min(360px,calc(100vw - 16px));max-height:70vh;overflow:auto;box-sizing:border-box;padding:12px;border:1px solid var(--n-line);border-radius:var(--r-button);background:var(--n-1);color:var(--n-ink);box-shadow:var(--e-menu);font:var(--t-small)/1.4 var(--font)}
+.a3d-pacs+.a3d-pacs,.a3d-pacs+table,.a3d-pacs+p{margin-top:10px;padding-top:10px;border-top:1px solid var(--n-line)}
 .a3d-pact{display:flex;align-items:baseline;gap:8px}
-.a3d-pact b{color:#fff}
+.a3d-pact b{color:var(--n-ink)}
 .a3d-pacb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .a3d-pacb .a3d-btn{min-height:28px}
 #a3d-pacard p{margin:0}
 #a3d-pacard table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-#a3d-pacard th{text-align:left;font-weight:400;padding:3px 14px 3px 0}
-#a3d-pacard td{padding:3px 0;color:#fff}
-#a3d-pacard td+td{padding-left:14px;color:#9aa0a6}
-#a3d-pacard .over td{color:#ffb86b}
-body.light-theme #a3d-pacard{background:#fff;border-color:#c9ced4;color:#3c4146}
-body.light-theme .a3d-pact b,body.light-theme #a3d-pacard td{color:#17191c}
-body.light-theme #a3d-pacard td+td{color:#5a6067}
-body.light-theme #a3d-pacard .over td{color:#a34a00}
+#a3d-pacard th{text-align:left;font-weight:var(--w-body);padding:3px 14px 3px 0}
+#a3d-pacard td{padding:3px 0;color:var(--n-ink)}
+#a3d-pacard td+td{padding-left:14px;color:var(--n-dim)}
+#a3d-pacard .over td{color:var(--m-care)}
+body.light-theme #a3d-pacard{background:var(--n-1);border-color:var(--n-line);color:var(--n-ink)}
+body.light-theme .a3d-pact b,body.light-theme #a3d-pacard td{color:var(--n-ink)}
+body.light-theme #a3d-pacard td+td{color:var(--n-dim)}
+body.light-theme #a3d-pacard .over td{color:var(--m-care)}
 @media (max-width:759px){
   #a3d-pacard{width:calc(100vw - 16px);max-width:none}
   .a3d-pacb .a3d-btn{min-height:40px;flex:1 1 auto}
@@ -38,23 +38,23 @@ body.light-theme #a3d-pacard .over td{color:#a34a00}
 
 /* ---- V375: what a lot's district allows, on its card (js/engine/map/site-lots-rules.js) ---- */
 #a3d-lots ul{margin:4px 0 0;padding-left:18px}
-#a3d-lots li span{color:#9aa0a6}
-#a3d-lots a{color:#7db7ff}
-body.light-theme #a3d-lots a{color:#0b5cad}
-body.light-theme #a3d-lots li span{color:#5a6067}
+#a3d-lots li span{color:var(--n-dim)}
+#a3d-lots a{color:var(--m-onink)}
+body.light-theme #a3d-lots a{color:var(--m-onink)}
+body.light-theme #a3d-lots li span{color:var(--n-dim)}
 
 /* ---- V375: the Yield card (js/engine/bim/deal-card.js) ---- */
-.a3d-dc>b{display:block;color:#fff;font-size:13px}
+.a3d-dc>b{display:block;color:var(--n-ink);font-size:var(--t-body)}
 .a3d-dc label{display:flex;align-items:center;gap:8px;margin-top:6px}
 .a3d-dc label>span{flex:1 1 150px}
-.a3d-dc input,.a3d-dc select{flex:0 1 96px;min-width:0;height:28px;box-sizing:border-box;padding:0 6px;border:1px solid #4a515a;border-radius:4px;background:#181b1f;color:#fff;font:inherit}
+.a3d-dc input,.a3d-dc select{flex:0 1 96px;min-width:0;height:28px;box-sizing:border-box;padding:0 6px;border:1px solid var(--n-line);border-radius:var(--r-field);background:var(--n-0);color:var(--n-ink);font:inherit}
 .a3d-dc input{text-align:right;font-variant-numeric:tabular-nums}
-.a3d-dc [data-dcres]{margin-top:10px;padding-top:8px;border-top:1px solid #3a4048}
+.a3d-dc [data-dcres]{margin-top:10px;padding-top:8px;border-top:1px solid var(--n-line)}
 #a3d-pacard .a3d-dc [data-dcres] td{text-align:right}
 #a3d-pacard .a3d-dc p{margin-top:6px}
-.a3d-dc small{display:block;margin-top:8px;color:#9aa0a6;font-size:11px}
-body.light-theme .a3d-dc>b{color:#17191c}
-body.light-theme .a3d-dc input,body.light-theme .a3d-dc select{background:#fff;color:#17191c;border-color:#b4bac1}
-body.light-theme .a3d-dc [data-dcres]{border-color:#d6d9de}
-body.light-theme .a3d-dc small{color:#5a6067}
-@media (max-width:759px){.a3d-dc input,.a3d-dc select{height:44px;font-size:16px}.a3d-dc .a3d-btn{min-height:44px}}
+.a3d-dc small{display:block;margin-top:8px;color:var(--n-dim);font-size:var(--t-note)}
+body.light-theme .a3d-dc>b{color:var(--n-ink)}
+body.light-theme .a3d-dc input,body.light-theme .a3d-dc select{background:var(--n-1);color:var(--n-ink);border-color:var(--n-line)}
+body.light-theme .a3d-dc [data-dcres]{border-color:var(--n-line)}
+body.light-theme .a3d-dc small{color:var(--n-dim)}
+@media (max-width:759px){.a3d-dc input,.a3d-dc select{height:44px;font-size:var(--t-touch)}.a3d-dc .a3d-btn{min-height:44px}}

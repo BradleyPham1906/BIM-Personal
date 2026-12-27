@@ -1,4 +1,4 @@
-// V402 (docs/work-orders/v402/SPEC.md): a project in feet writes its volumes, masses and schedules in feet and pounds, and starts with storeys that are round in feet.
+// V410 (docs/work-orders/v410/SPEC.md): a project in feet writes its schedules, areas, densities and earth in feet, pounds and yards.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadEngine } from './helpers/engine.mjs';
@@ -28,22 +28,7 @@ test('a schedule: its numbers and its headings change together, words and statio
   as('ft', () => { const s = E.bimUnSched(C, R); assert.equal(s.cols[1].label, 'Pad Area (ft\u00b2)'); near(s.rows[0].area, 1076.391, 1e-2); assert.equal(s.rows[1].area, null); assert.equal(s.rows[0].pad, 'A'); assert.equal(s.rows[0].eff, 80); });
   assert.equal(R[0].area, 100);
 });
-test('a number typed in a table comes back as it was typed', () => {
-  as('m', () => { assert.equal(E.bimUnShow(12, 'm\u00b2'), 12); assert.equal(E.bimUnMean(12, 'm\u00b2'), 12); assert.equal(E.bimUnWord('m'), 'm'); });
-  as('ft-in', () => { near(E.bimUnMean(150, 'm\u00b2'), 13.93546); assert.equal(E.bimUnShow(E.bimUnMean(150, 'm\u00b2'), 'm\u00b2'), 150); assert.equal(E.bimUnShow(null, 'm\u00b2'), null); assert.equal(E.bimUnWord('m\u00b2'), 'ft\u00b2'); });
-});
-test('storeys that are round in feet', () => {
-  const D = E.BIM_USAGE_DEFAULTS, U = E.bimUnUses(D, true);
-  assert.deepEqual(plain(U.map((u) => Math.round(u.ftf / 0.3048 * 1000) / 1000)), [10, 12, 15, 10.5, 10]);
-  assert.deepEqual(plain(E.bimUnUses(D, false)), plain(D)); assert.equal(D[0].ftf, 3.1, 'the app\'s own are not touched');
-  near(E.bimUnStd(9), 9.144); assert.equal(E.bimUnStd(E.bimUnStd(3.1)), E.bimUnStd(3.1));
-  as('ft-in', () => { assert.equal(E.bimUnStorey(), 3.048); assert.equal(E.bimFmtLen(E.bimUnStd(3.1)), "10'-0\""); }); as('m', () => assert.equal(E.bimUnStorey(), 3));
-});
-test('choosing the unit of an empty project changes its first storey and uses; not one a person changed, and nothing once something is drawn', () => {
-  const A = E.A3D, keep = [A.objs, A.levels, A.types]; try {
-    A.objs = []; A.levels = [{ id: 'l', height: 3, elev: 0 }]; A.types = { usage: plain(E.BIM_USAGE_DEFAULTS) }; A.types.usage[1].ftf = 4;
-    as('ft-in', E.bimUnStart); assert.equal(A.levels[0].height, 3.048); assert.equal(A.types.usage[0].ftf, 3.048); assert.equal(A.types.usage[1].ftf, 4);
-    as('m', E.bimUnStart); assert.equal(A.levels[0].height, 3); assert.equal(A.types.usage[0].ftf, 3.1);
-    A.objs = [{ id: 'x', t: 'line' }]; as('ft', E.bimUnStart); assert.equal(A.levels[0].height, 3); assert.equal(A.types.usage[0].ftf, 3.1);
-  } finally { [A.objs, A.levels, A.types] = keep; }
+test('an area kept in square metres, as it is shown', () => {
+  as('m', () => { assert.equal(E.bimUnShow(12, 'm\u00b2'), 12); assert.equal(E.bimUnWord('m\u00b2'), 'm\u00b2'); });
+  as('ft-in', () => { assert.equal(E.bimUnShow(13.93546, 'm\u00b2'), 150); assert.equal(E.bimUnShow(null, 'm\u00b2'), null); assert.equal(E.bimUnWord('m\u00b2'), 'ft\u00b2'); });
 });

@@ -4,6 +4,9 @@ import { A3D_KEYS } from '../ui/shortcuts.js';
 import { bimStartShowing } from '../ui/project-tabs.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { a3drIsUnimpl, a3drLabel } from '../ui/discipline-tabs.js';
+import { BIM_CS_STEPS } from '../ui/clean-tools.js';
+import { BIM_PL_ROWS, bimPlSay } from '../ui/places.js';
+import { bimCsClean, bimCsRun } from '../ui/clean-screen.js';
 import { hubBimActs, hubHandOff } from '../hub/hub.js';
 import {
   hubBimToolItems, hubBimToolOff, hubBimToolRun, hubCraftToolItems, hubCraftToolOff, hubCraftToolRun
@@ -184,7 +187,22 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
       if(!own.length){bim.push(t);return;}
       own.forEach(function(x){if(x.where.indexOf(t.where[0])<0)x.where.push(t.where[0]);x.bim=t.id;});
     });
-    return out.concat(bim,hubCraftToolItems());   /* __acad3dV346: every sister app's tools, after the app's own */
+    var rows=BIM_PL_ROWS.map(function(r){return {id:r[1],name:r[0],aliases:[],desc:r[2],cad:null,act:null,place:true,where:[],keys:null,terms:r[3]};});   /* __acad3dV404: what is a place, not a command */
+    out=out.concat(rows,bim,hubCraftToolItems());   /* __acad3dV346: every sister app's tools, after the app's own */
+    return out.concat(bimCmdSoon(out,all));
+  }
+  /* __acad3dV408: a tool that is not built yet is not drawn on the clean screen, so the search says so; one of the same name that works stands in for it */
+  function bimCmdSoon(cat,all){
+    var has={},out=[];
+    function key(s){return String(s).toUpperCase().replace(/[^A-Z0-9]+/g,'');}
+    cat.forEach(function(it){has[key(it.name)]=1;});
+    all.forEach(function(x){
+      var l=a3drLabel(x.act);
+      if(!a3drIsUnimpl(x.act)||has[key(l)])return;
+      has[key(l)]=1;
+      out.push({id:'act:'+x.act,name:l,aliases:[],desc:'Not built yet',soon:true,cad:null,act:x.act,where:[],keys:null,terms:l});
+    });
+    return out;
   }
   function bimCmdWords(s){return String(s||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(w){return !!w;});}
   function bimKeyNorm(s){return String(s||'').toLowerCase().replace(/\s+/g,'').replace(/cmd|ctrl|control|meta|\u2318/g,'mod');}
@@ -249,14 +267,17 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
   }
   /* why an entry cannot run where the user is now, or '' */
   function bimCmdOff(it){
+    if(it.soon)return 'not built yet';
     if(it.craft)return bimStartShowing()?'open a project first':it.craft.tab==='bim'?hubBimToolOff():hubCraftToolOff(it.craft.tab,it.craft.tid);   /* __acad3dV346 */
     if(bimStartShowing())return (it.cad&&BIM_START_CMDS[it.cad])?'':'open a project first';
+    if(it.place)return '';
     if(bimSheetOnScreen())return (it.cad?BIM_SHEET_CMDS[it.cad]:BIM_SHEET_ACTS[it.act])?'':'works on the model, not a sheet';
     return '';
   }
   function bimCmdPublic(it,extra){
-    var o={id:it.id,name:it.name,aliases:it.aliases.slice(),desc:it.desc,kind:it.craft?'craft':it.cad?'cmd':'act',cad:it.cad,act:it.act||it.ribbon||null,
+    var o={id:it.id,name:it.name,aliases:it.aliases.slice(),desc:it.desc,kind:it.place?'place':it.craft?'craft':it.cad?'cmd':'act',cad:it.cad,act:it.act||it.ribbon||null,
       where:it.where.slice(),keys:it.keys?it.keys.slice():null,off:bimCmdOff(it)};
+    if(bimCsClean()&&!it.craft)o.place=bimPlSay([it.id].concat(it.act||it.ribbon?['act:'+(it.act||it.ribbon)]:[]),it.where,BIM_CS_STEPS);   /* __acad3dV404 */
     if(extra)for(var k in extra)if(extra.hasOwnProperty(k))o[k]=extra[k];
     return o;
   }
@@ -294,6 +315,7 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     if(direct.length)res=direct;
     res.sort(function(a,b){return (a.s-b.s)||(b.n-a.n)||(a.i-b.i);});
     if(s)res=bimCmdWorded(s,cat,res);
+    res=res.filter(function(r){return !r.it.soon;}).concat(res.filter(function(r){return r.it.soon;}));   /* __acad3dV408: what works leads */
     if(limit>0)res=res.slice(0,limit);
     return res.map(function(r){return bimCmdPublic(r.it,{hl:r.hl,typo:r.typo});});
   }
@@ -309,7 +331,9 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     var cat=bimCmdCatalog(),it=null,i,ran;
     for(i=0;i<cat.length;i++)if(cat[i].id===id){it=cat[i];break;}
     if(!it){a3dToast('That command is not available');return false;}
-    if(it.craft&&it.craft.tab==='bim')ran=!bimCmdOff(it)&&hubBimToolRun(it);   /* __acad3dV374 */
+    if(it.soon){a3dToast(it.name+' is not built yet');return false;}
+    if(it.place){ran=!bimCmdOff(it);if(ran)setTimeout(function(){bimCsRun(it.id);},0);}   /* __acad3dV404: after the press that chose it, which shuts what is open */
+    else if(it.craft&&it.craft.tab==='bim')ran=!bimCmdOff(it)&&hubBimToolRun(it);   /* __acad3dV374 */
     else if(it.craft)ran=!bimCmdOff(it)&&hubCraftToolRun(it.craft.tab,it.craft.tid);   /* __acad3dV346: its app's tab, then the tool */
     else if(it.cad)ran=!!(window.__a3dRunCmd&&window.__a3dRunCmd(it.cad));
     else{

@@ -93,7 +93,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
     if(A3D.facePick)return 'PRESSPULL: click a face to push or pull it, or Esc to cancel';
     var fcur=A3D.face?bimFaceCurrent():null;
     if(fcur)return bimFaceHint(fcur);
-    if(drag&&drag.giz&&drag.body)return drag.free?'Moving freely. Let go of Shift to line up again':'Moving: it lines up with what is near. Hold Shift to move it freely';   /* __acad3dV402 */
+    if(drag&&drag.giz&&drag.body)return drag.free?'Moving freely. Let go of Shift to line up again':'Moving: it lines up with what is near. Hold Shift to move it freely';   /* __acad3dV410 */
     /* __acad3dV123: the handle under the cursor, and what it does -- set by onHover, cleared the
        moment the cursor leaves it */
     if(A3D.gizHover&&A3D.gizHoverHint&&!drag&&A3D.gizmo)return A3D.gizHoverHint;
