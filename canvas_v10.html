@@ -103045,7 +103045,7 @@ function bimClLimitsNow(){
 function bimClMassNow(o){
   var M=bimMnOf(o),u=o.usage?bimUsageById(o.usage):null,b=objBBox(o),up=bimMnStack(o,true);
   return {id:o.id,name:o.name||'Mass',use:u?u.name:null,storeys:M.n,storey_height:bimClL(M.ftf),height:bimClL(M.h),base_above_ground:bimClL(b.mn[1]-bimDvFacts().ground),
-    floor_area:bimClA(M.gfa),footprint:bimClA(M.gfa/Math.max(1,M.n)),stands_on:up.map(function(x){return x.id;}),storeys_can_change:M.straight};
+    floor_area:bimClA(M.gfa),footprint:bimClA(M.m.GBA/Math.max(1,M.n)),stands_on:up.map(function(x){return x.id;}),storeys_can_change:M.straight};
 }
 /* the outline a building may have at the ground: its size along the front and back from it */
 function bimClYard(h){
