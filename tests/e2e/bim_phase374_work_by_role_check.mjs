@@ -1,5 +1,6 @@
 /* bim_phase374_work_by_role_check.mjs -- V374, work by role, a part of the phase at a time. Part A: the phone, by real swipes and taps.
      node tests/e2e/bim_phase374_work_by_role_check.mjs [part ...]      SHOTS=dir keeps the pictures */
+import { go } from './helpers/places.mjs'; import { noSpeech } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process';
 const { chromium, devices } = createRequire(import.meta.url)(fs.existsSync('/opt/node-tools/node_modules/playwright') ? '/opt/node-tools/node_modules/playwright' : 'playwright');
 const root = path.resolve(import.meta.dirname, '../..'), w = (n) => new Promise((r) => setTimeout(r, n)), shots = process.env.SHOTS;
@@ -16,11 +17,11 @@ async function swipe(p, dx, dy) { const c = await p.context().newCDPSession(p), 
 /* slide the bar until the button can be touched, then touch it */
 async function press(p, t, down) { for (let i = 0; i < 7; i++) { const b = await box(p, tab(t)); if (b && b.hit) { await p.touchscreen.tap(b.x, b.y); return b; } await swipe(p, down ? 0 : -150, down ? -120 : 0); } return null; }
 async function opened(p, t) { for (let i = 0; i < 40; i++) { if (await seen(p, t) >= 0) break; await w(250); } await w(2500); return seen(p, t); }
-for (const t of ['bimcraft', 'civilcraft', 'cadcraft', 'partcraft', 'takeoffcraft', 'markupcraft', 'modelcraft', 'detailcraft']) part(t, phone, async (p, ok) => {
-  const b = await press(p, t); ok(!!b, 'its button is reached by sliding the bar'); if (!b) return; ok(b.w >= 44 && b.h >= 44, 'and is a finger wide', b);
-  const s = await opened(p, t); ok(s >= 0.95, 'its page is uncovered', Math.round(s * 100) + ' %'); ok(await shut(p), 'the drawer stays shut');
-  const c = await box(p, tab(t)); ok(!!c && c.hit, 'its tab is still in view'); ok(await p.evaluate((q) => { const e = document.querySelector(q); return e.classList.contains('active') && getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'; }, tab(t)), 'and is shown as the one open');
-  if (c) { await p.touchscreen.tap(c.x, c.y); await w(500); ok(!(await shut(p)), 'its button again opens the drawer'); await p.touchscreen.tap(c.x, c.y); await w(500); ok(await shut(p), 'and shuts it'); }
+/* V404: an app is a view of the project, listed in Project; its own tab left the rail */
+const VIEW = { bimcraft: 'view:building', civilcraft: 'view:site', cadcraft: 'view:drawing', partcraft: 'view:parts', takeoffcraft: 'view:quantities', markupcraft: 'view:sheets', modelcraft: 'view:model3d', detailcraft: 'view:steel' };
+for (const t in VIEW) part(t, phone, async (p, ok) => {
+  await go(p, VIEW[t]); const s = await opened(p, t); ok(s >= 0.95, 'its page is uncovered', Math.round(s * 100) + ' %'); ok(await shut(p), 'the drawer is shut');
+  const b = await box(p, '#a3d-cbar .a3d-cback'); ok(!!b && b.hit && b.h >= 40, 'the way back is in view, a finger high', b); await p.locator('#a3d-cbar .a3d-cback').tap(); await w(500); ok(await seen(p, t) <= 0, 'and leads back to the model');
 });
 part('home', phone, async (p, ok, shot) => {
   await p.getByText('Home', { exact: true }).first().tap(); await w(900); await shot('home');
@@ -30,15 +31,14 @@ part('home', phone, async (p, ok, shot) => {
 });
 for (const [k, t] of [['price', 'takeoffcraft'], ['issue', 'markupcraft'], ['model', 'modelcraft']]) part('card-' + k, phone, async (p, ok) => { await p.getByText('Home', { exact: true }).first().tap(); await w(900); await p.locator('[data-home="fold"][data-k="ws"]').tap(); await w(300); await p.locator('.hm-wscard[data-k="' + k + '"]').tap(); const s = await opened(p, t); ok(s >= 0.95, 'Home\'s card opens its app, uncovered', Math.round(s * 100) + ' %'); });
 part('bar', phone, async (p, ok, shot) => {
-  await shot('bar'); const m = '#a3d-rail .a3d-railmore', cut = await p.evaluate(() => { const e = document.querySelector('#a3d-rail .a3d-railmore').getBoundingClientRect().left; return [...document.querySelectorAll('#a3d-rail .a3d-railbtn')].some((x) => { const r = x.getBoundingClientRect(); return r.left < e - 15 && r.right > e + 15; }); }); ok(cut, 'a tab cut in half says there are more'); let b = await box(p, m); ok(!!b && b.hit && b.w >= 44, 'More is on the screen before any sliding', b);
-  await p.touchscreen.tap(b.x, b.y); await w(400); await shot('more'); ok(await p.evaluate(() => { const u = document.getElementById('a3d-railutil'), r = u.getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + 24); return r.width > 40 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && u.contains(e); }), 'and opens its tools'); await p.touchscreen.tap(b.x, b.y); await w(300);
-  for (let i = 0; i < 5; i++) await swipe(p, -200, 0); await shot('bar-end'); b = await box(p, tab('detailcraft')); const e = await box(p, m); ok(!!b && b.hit && b.x + b.w / 2 <= e.x - e.w / 2 + 1, 'at the end the last tab is clear of More', [b, e]);
-  for (let i = 0; i < 5; i++) await swipe(p, 200, 0); await press(p, 'layers'); await w(600); await shot('layers'); ok(!(await shut(p)), 'Layers still opens its drawer');
+  await shot('bar'); const m = '#a3d-cset'; ok(await p.evaluate(() => [...document.querySelectorAll('#a3d-rail button')].filter((x) => x.getClientRects().length).every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; })), 'V404: five panels and Settings, all in view'); let b = await box(p, m); ok(!!b && b.hit && b.w >= 44, 'Settings is on the screen before any sliding', b);
+  await p.touchscreen.tap(b.x, b.y); await w(400); await shot('more'); ok(await p.evaluate(() => { const u = document.getElementById('a3d-cmenu'), r = u.getBoundingClientRect(); return r.width > 40 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), 'and opens its list'); await p.touchscreen.tap(b.x, b.y); await w(300);
+  await press(p, 'layers'); await w(600); await shot('layers'); ok(!(await shut(p)), 'Layers still opens its drawer');
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the page itself does not slide');
 });
-part('side', side, async (p, ok, shot) => { await shot('side'); const b = await press(p, 'bimcraft', true); ok(!!b, 'on its side, BIM is reached'); const s = await opened(p, 'bimcraft'); await shot('side-bim'); ok(s >= 0.95 && await shut(p), 'and uncovered', Math.round(s * 100) + ' %'); });
-part('tablet', tablet, async (p, ok, shot) => { const b = await press(p, 'bimcraft', true); ok(!!b, 'on an upright tablet, BIM is reached'); const s = await opened(p, 'bimcraft'); await shot('tablet'); ok(s >= 0.95 && await shut(p), 'and uncovered', Math.round(s * 100) + ' %'); });
-part('desk', desk, async (p, ok, shot) => { await p.click(tab('layers')); await w(300); await p.click(tab('bimcraft')); const s = await opened(p, 'bimcraft'); await shot('desk'); ok(s >= 0 && !(await shut(p)), 'on a computer the panel stays beside BIM, as before', s); });
+part('side', side, async (p, ok, shot) => { await shot('side'); await go(p, VIEW.bimcraft); const s = await opened(p, 'bimcraft'); await shot('side-bim'); ok(s >= 0.95 && await shut(p), 'and uncovered', Math.round(s * 100) + ' %'); });
+part('tablet', tablet, async (p, ok, shot) => { await go(p, VIEW.bimcraft); const s = await opened(p, 'bimcraft'); await shot('tablet'); ok(s >= 0.95 && await shut(p), 'and uncovered', Math.round(s * 100) + ' %'); });
+part('desk', desk, async (p, ok, shot) => { await go(p, VIEW.bimcraft); const s = await opened(p, 'bimcraft'); await shot('desk'); ok(s >= 0 && !(await shut(p)), 'on a computer the panel stays beside BIM, as before', s); });
 /* ---- part B: Find a tool, in the words people use ---- */
 const E01 = path.join(root, 'docs/research/experiments/v374-work-by-role/e01-words.mjs');
 const find = async (p, q) => { await p.evaluate(() => { const i = document.querySelector('#a3d-cmdpal input'); if (!document.getElementById('a3d-cmdpal').classList.contains('show')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })); i.focus(); }); await p.fill('#a3d-cmdpal input', q); await w(250); return p.evaluate(() => ({ rows: [...document.querySelectorAll('#a3d-cmdpal .a3d-cmdrow[data-idx] .a3d-cmdname')].map((e) => e.textContent.trim()), note: (document.querySelector('#a3d-cmdpal .a3d-cmdnote') || {}).textContent || '', tell: (document.querySelector('#a3d-cmdpal .a3d-cmdtell') || {}).href || '' })); };
@@ -66,7 +66,7 @@ const TABLE = (() => { const s = fs.readFileSync(path.join(root, 'src/js/engine/
 /* ---- part C: feet and inches, set once ---- */
 const units = (p) => p.evaluate(() => ({ key: window.__a3dUnits().key, cc: localStorage.getItem('cc-units') }));
 const star = (r) => { try { return JSON.parse(r.cc).star.length; } catch { return null; } };
-const setUnit = async (p, k, touch) => { const go = (q) => (touch ? p.tap(q) : p.click(q)); const U = '#a3d-railutil [data-a3drumenu="units"]'; if (!(await p.isVisible(U))) { await go('#a3d-rail .a3d-railmore'); await w(350); } await go(U); await w(350); await go('[data-a3druitem="units:' + k + '"]'); await w(500); };
+const setUnit = async (p, k, touch) => { const go = (q) => (touch ? p.tap(q) : p.click(q)); const U = '#a3d-cmenu [data-csm="rail:units"]'; if (!(await p.isVisible('#a3d-rail'))) { await go('#a3d-cbar [data-cs="panel"]'); await w(300); } await go('#a3d-cset'); await w(350); await go(U); await w(350); await go('[data-a3druitem="units:' + k + '"]'); await w(500); };
 const field = (f) => '#a3d-propsbody [data-propf="' + f + '"]';
 const wallH = (p) => p.evaluate(() => window.__a3dObjects().find((o) => o.bim && o.bim.type === 'wall').bim.height);
 const addWall = (p, h) => p.evaluate((x) => { const o = window.__a3dWall([[0, 0], [8, 0]], 0.2, x, 'center', false); window.__a3dSelectFor([o.id || o]); window.__a3dRefreshProps(); }, h);
@@ -118,7 +118,8 @@ part('units-old', desk, async (p, ok) => {
   await p.evaluate(() => { const d = window.__a3dDocs; d.activate(d.create()); }); await w(900); const n = await units(p); ok(n.key === 'ft-in' && star(n) === 'ft-in', 'a new one beside it is in feet and inches', n); await c2.close();
 });
 part('units-phone', phone, async (p, ok, shot) => {
-  await addWall(p, 3); await w(300); await p.tap('.a3d-rdrawerbtn'); await w(700); const H = field('height'); await p.locator(H).scrollIntoViewIfNeeded(); await p.tap(H); await p.fill(H, ''); await p.type(H, '10\u2019 6\u201d'); await w(200); await shot('units-phone');
+  const skip = p.locator('#a3d-startw [data-sw="skip"]'); if (await skip.count()) await skip.tap(); await w(300);
+  await addWall(p, 3); await w(300); await p.locator('.a3d-rdrawerbtn:visible,#a3d-cbar [data-cs="props"]:visible').first().tap(); await w(700); const H = field('height'); await p.locator(H).scrollIntoViewIfNeeded(); await p.tap(H); await p.fill(H, ''); await p.type(H, '10\u2019 6\u201d'); await w(200); await shot('units-phone');
   const r = await p.evaluate(() => { const e = document.getElementById('a3d-unhint'), b = e && e.getBoundingClientRect(); return e && { t: e.textContent, in: b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight }; }); ok(!!r && r.in && r.t === "= 10'-6\"", 'a phone\'s curly marks are read, and it says so on the screen', r);
   await p.keyboard.press('Enter'); await w(300); ok(Math.abs(await wallH(p) - 3.2004) < 1e-9, 'the wall is 10\' 6" high', await wallH(p)); ok(await p.evaluate((q) => { const e = document.querySelector(q); return e.scrollWidth <= e.clientWidth + 1; }, H), 'the field shows all of it');
 });
@@ -204,9 +205,9 @@ part('site-60', desk, async (p, ok) => {
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), url = 'http://127.0.0.1:' + srv.address().port + '/canvas_v10.html';
 const todo = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PARTS); let bad = 0;
 async function run(n) {
-  const out = [n], P = PARTS[n], c = await b.newContext(typeof P.o === 'function' ? P.o() : P.o), p = await c.newPage(), errs = []; p.setDefaultTimeout(9000); p.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  const out = [n], P = PARTS[n], c = await b.newContext(typeof P.o === 'function' ? P.o() : P.o), p = (await noSpeech(c), await c.newPage()), errs = []; p.setDefaultTimeout(9000); p.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   const ok = (v, s, x) => { out.push((v ? '  ok    ' : '  FAIL  ') + s + (v || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!v) bad++; }, shot = (s) => (shots ? p.screenshot({ path: path.join(shots, 'v374-' + s + '.png') }) : null);
-  try { await p.goto(url); await w(2300); await P.f(p, ok, shot); } catch (e) { ok(false, 'ran to its end', String(e).slice(0, 300)); }
+  try { await p.goto(url); await w(2300); await P.f(p, ok, shot); } catch (e) { ok(false, 'ran to its end', String(e).slice(0, 300)); await shot(n + '-stopped'); }
   ok(!errs.length, 'no page errors', errs.slice(0, 3)); await c.close(); console.log(out.join('\n'));
 }
 await Promise.all(Array.from({ length: Math.min(4, os.cpus().length) }, async () => { for (let n; (n = todo.shift());) await run(n); }));

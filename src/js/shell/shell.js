@@ -322,6 +322,7 @@
     function rowHtml(c,i){
       var meta='';
       if(c.off)meta+='<span class="a3d-cmdoff">'+escH(c.off)+'</span>';
+      else if(c.place)meta+='<span class="a3d-cmdwhere"'+(c.where.length?' title="Under All tools: '+escH(c.where.join('; '))+'"':'')+'>'+escH(c.place)+'</span>';   /* __acad3dV404: where it lives */
       else if(c.where&&c.where.length)meta+='<span class="a3d-cmdwhere" title="On the ribbon: '+escH(c.where.join('; '))+'">'+escH(c.where[0])+(c.where.length>1?' +'+(c.where.length-1):'')+'</span>';
       if(c.aliases&&c.aliases.length)meta+='<span class="a3d-cmdkey" title="Also typed as '+escH(c.aliases.join(', '))+'">'+escH(c.aliases[0])+'</span>';
       meta+=kbdHtml(c.keys);

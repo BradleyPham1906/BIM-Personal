@@ -1,13 +1,15 @@
 /* bim_phase394_views_look_check.mjs -- V394 (docs/work-orders/v394/SPEC.md): views dragged onto a sheet and updated together, the light look, the toolbar at
    another edge, and panel layouts kept under a name.
      node tests/e2e/bim_phase394_views_look_check.mjs [part ...]      SHOTS=dir keeps the pictures. */
+import { go } from './helpers/places.mjs';
 import { w, devices, toasts } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { sel, town, runParts } from './helpers/masses.mjs';
 const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; };
 const L = (p) => p.evaluate(() => window.__a3dLdr()), objs = (p) => p.evaluate(() => { const B = window.__a3dBrdRecord(window.__a3dLdr().id); return B ? B.objs : []; });
 const maps = async (p) => (await objs(p)).filter((n) => n.t === 'map'), undo = (p) => p.evaluate(() => window.__a3dUndoDepth());
 const at = (p, x, y) => p.evaluate(([x, y]) => { const s = window.__a3dLdr(), r = document.querySelector('.a3d-ldr-stage').getBoundingClientRect(), k = s.z * 96 / 25.4; return [r.left + s.x + x * k, r.top + s.y + y * k]; }, [x, y]);
-const menu = async (p, t) => { await p.locator('#a3d-cbar [data-cs="menu"]').click(); await p.locator('#a3d-cmenu button', { hasText: t }).first().click(); await w(700); };
+const AT = { Presentation: 'tab:presentation', Layers: 'tab:layers', Properties: 'cs:props', 'Whole bottom line': 'cs:line', 'Panel layouts': 'cs:layouts', 'Pin all tools': 'cs:full' };   /* V404: each where it lives */
+const menu = async (p, t) => { await go(p, AT[t]); await w(400); }, look = async (p, k) => { await go(p, 'rail:appear'); await p.locator('#a3d-rupop [data-a3druitem="appear:' + k + '"]').click(); await w(400); };
 const rows = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-leftpanel [data-vdsrc]')].map((b) => [b.dataset.vdsrc, b.innerText.replace(/\s+/g, ' ')]));
 const drag = async (p, src, to, mid) => { const b = p.locator('#a3d-leftpanel [data-vdsrc="' + src + '"]'); await b.scrollIntoViewIfNeeded(); const q = await b.boundingBox(); await p.mouse.move(q.x + 40, q.y + q.height / 2); await p.mouse.down(); await p.mouse.move(q.x + 80, q.y + 30, { steps: 3 }); await p.mouse.move(to[0], to[1], { steps: 6 }); if (mid) await mid(); await p.mouse.up(); await w(900); };
 const box = (p, s) => p.evaluate((q) => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.width && getComputedStyle(e).visibility !== 'hidden' ? [r.left, r.top, r.right, r.bottom].map(Math.round) : null; }, s);
@@ -44,8 +46,8 @@ part('update', async (p, ok, shot) => {
   await p.locator('[data-vd="update"]').click(); await w(600); ok(await said(p, '1 view updated on 1 sheet'), 'and says what it did', await p.evaluate(() => window.__tl)); await shot('one');
 });
 part('look', async (p, ok, shot) => {
-  const [a] = await town(p, [[0, 0, 24, 16, 12], [40, 6, 14, 14, 6]]), light = () => p.evaluate(() => document.body.classList.contains('light-theme')), B = p.locator('#a3d-cbar [data-cs="light"]');
-  const ic = await box(p, '#a3d-cbar [data-cs="light"] svg'); ok(ic && ic[2] - ic[0] === 18, 'the light button has its half-moon', ic); await B.click(); await w(400); ok(await light() && await B.getAttribute('aria-pressed') === 'true', 'one press: light'); await sel(p, [a]); await w(400); await shot('light');
+  const [a] = await town(p, [[0, 0, 24, 16, 12], [40, 6, 14, 14, 6]]), light = () => p.evaluate(() => document.body.classList.contains('light-theme'));
+  await look(p, 'light'); ok(await light(), 'Settings, Look: light'); await p.mouse.click(700, 160); await w(200); await sel(p, [a]); await w(400); await shot('light');
   const dark = await p.evaluate(() => { const lum = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c), a = m ? m[1].split(/[ ,/]+/).map(Number) : [255, 255, 255, 0]; return a[3] === undefined || a[3] > 0.6 ? (a[0] + a[1] + a[2]) / 3 : 255; }; return ['#acad3d', '#a3d-leftpanel', '#a3d-statusbar', '#a3d-ctools', '#a3d-right', '#a3d-cbar', '#acad3d .a3d-vp'].filter((s) => { const e = document.querySelector(s); return e && e.getBoundingClientRect().width && lum(getComputedStyle(e).backgroundColor) < 120; }); }); ok(!dark.length, 'nothing big is dark any more', dark);
   await p.reload(); await p.waitForFunction(() => window.__a3dPath); await w(1200); ok(await light(), 'kept after a reload'); await p.evaluate(() => window.__a3dCommandRun('cmd:LIGHTLOOK')); await w(300); ok(!(await light()), 'the command goes back to dark');
 });
@@ -69,7 +71,7 @@ part('layouts', async (p, ok, shot) => {
 });
 const fits = async (p, ok, shot, n) => { ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'nothing wider than the screen'); await shot(n); };
 part('phone', async (p, ok, shot) => {
-  await town(p, [[0, 0, 24, 16, 12]]); ok(!(await box(p, '.a3d-cgrip')), 'no grip on a phone: the toolbar keeps the foot'); ok(!(await box(p, '#a3d-cbar [data-cs="light"]')), 'the light button gives way'); await menu(p, 'Light look'); ok(await p.evaluate(() => document.body.classList.contains('light-theme')), 'it is in the Menu'); await fits(p, ok, shot, 'phone'); await menu(p, 'Panel layouts'); await fits(p, ok, shot, 'phone_layouts'); await p.keyboard.press('Escape'); await w(200);
+  await town(p, [[0, 0, 24, 16, 12]]); ok(!(await box(p, '.a3d-cgrip')), 'no grip on a phone: the toolbar keeps the foot'); await look(p, 'light'); ok(await p.evaluate(() => document.body.classList.contains('light-theme')), 'light, from Settings'); await p.mouse.click(200, 300); await w(200); await fits(p, ok, shot, 'phone'); await menu(p, 'Panel layouts'); await fits(p, ok, shot, 'phone_layouts'); await p.keyboard.press('Escape'); await w(200);
   await menu(p, 'Presentation'); await shot('phone_views'); await p.locator('#a3d-leftpanel [data-vdsrc]').first().click(); await w(1200); ok((await maps(p)).length === 1, 'a press puts a view on a new sheet'); await fits(p, ok, shot, 'phone_sheet');
 }, devices['iPhone 13']);
 part('tablet', async (p, ok, shot) => {

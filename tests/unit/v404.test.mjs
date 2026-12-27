@@ -1,15 +1,11 @@
-/* V404's work-order tests (docs/work-orders/v404/SPEC.md): one home for each thing.
-   Outside tests/unit/ while the work orders are open, so `npm test` stays green. Run them with:
-     node --test docs/work-orders/v404/v404.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v404/v404.test.mjs
-   A function not built yet fails its own cases and no others. Expected values are worked by hand from the spec. */
+/* V404 (docs/work-orders/v404/SPEC.md): one home for each thing. Expected values are worked by hand from the spec. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FROM = {
   'bimPlOf': 'src/js/engine/ui/places.js',
   'bimPlAudit': 'src/js/engine/ui/places.js',

@@ -32,7 +32,7 @@ function bimBldUsageHtml(){
   var b=A3D.bimModel,L,use,r='',drawn={},made;
   if(!bimBldValid(b))return '';
   L=bimBldLevels();use=b.use||null;
-  r+=bimPropRow('Usage','<select data-propusage="bld:" aria-label="Usage of the building">'+bimBldUseOptions(use&&use.all||(use&&use.lv&&Object.keys(use.lv).length?'__level':''),false)+'</select>');
+  r+=bimPropRow('Use','<select data-propusage="bld:" aria-label="Usage of the building">'+bimBldUseOptions(use&&use.all||(use&&use.lv&&Object.keys(use.lv).length?'__level':''),false)+'</select>');
   if(!L)r+=bimPropText('Levels',A3D_BLD.meas==='failed'?'Could not be measured':'Measuring...');
   else{
     A3D.objs.forEach(function(o){if(o.bim&&o.bim.building&&o.bim.type==='wall')drawn['$'+o.bim.storey]=1;});

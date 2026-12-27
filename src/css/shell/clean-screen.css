@@ -1,13 +1,25 @@
 /* ---- V377: the clean screen (js/engine/ui/clean-screen.js, docs/work-orders/v377/SPEC.md). body.a3d-cs: the screen is on; .a3d-cs-app: a
    sister app's view is open, with its ribbon and panels; .a3d-cs-all: the ribbon is open over the drawing; .a3d-cs-props: Properties shows;
    .a3d-cs-line: the whole bottom line. What stood round the drawing is hidden here, never removed: the full screen has none of these rules. ---- */
-#a3d-cbar,#a3d-ctools,#a3d-cnums,#a3d-ckeys,#a3d-cunit,#a3d-cmore,.a3d-cviews{display:none}
+#a3d-cbar,#a3d-ctools,#a3d-cnums,#a3d-ckeys{display:none}
+#a3d-cunit,.a3d-cviews,.a3d-cset,.a3d-navcs{display:none!important}
 body.a3d-cs{--cs-bg:var(--n-1);--cs-line:var(--n-line);--cs-ink:var(--n-ink);--cs-dim:var(--n-dim);--cs-hov:var(--n-3);--cs-on:var(--m-on);--cs-top:52px}
 body.a3d-cs.acad-on{--a3d-top-h:var(--cs-top)}
 body.a3d-cs.a3d-tier-phone{--cs-top:calc(52px + env(safe-area-inset-top,0px))}
 body.a3d-cs.a3d-cs-app.a3d-ribbon{--a3d-top-h:calc(52px + var(--a3d-rib-h))}
 body.a3d-cs #acad-qat,body.a3d-cs #acad-doctabs{display:none}
-body.a3d-cs .a3d-cviews{display:flex}
+body.a3d-cs .a3d-cviews{display:flex!important}
+/* V404: Settings at the rail's foot in place of the six small buttons; BIM is a view, not a panel */
+body.a3d-cs #a3d-railutil,body.a3d-cs .a3d-railmore,body.a3d-cs #a3d-rail .a3d-railbtn[data-tab$="craft"]{display:none!important}
+body.a3d-cs .a3d-cset{display:grid!important}
+body.a3d-cs.a3d-tier-phone .a3d-cset{display:flex!important}
+body.a3d-cs .a3d-cic,body.a3d-cs .a3d-cb:is([data-cs="find"],[data-cs="assist"]){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+body.a3d-cs .a3d-cic{width:36px;padding:0}
+.a3d-cb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.a3d-cright[aria-pressed="true"]{background:var(--cs-hov)}
+body.a3d-cs:not(.a3d-tier-overlay) .a3d-cpan,body.a3d-tier-phone .a3d-cic:is(.a3d-cpan,.a3d-cshare,.a3d-cright){display:none!important}
+body.a3d-tier-overlay.a3d-cs:not(.a3d-tier-phone):not(.a3d-cs-app) .a3d-tb>[data-a3d],body.a3d-cs:not(.a3d-tier-phone) .a3d-rdrawerbtn{display:none!important}
+@media (max-width:1180px){#a3d-cbar .a3d-cwide{display:none!important}}   /* the bar's words give way before its buttons do */
 body.a3d-cs #acad-start{top:var(--cs-top)!important}
 
 /* the bar */
@@ -66,8 +78,14 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px)}
 body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 72px)}
 body.a3d-cs-props:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 12px)}
 body.a3d-cs .a3d-tpal{display:none!important}
-body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{top:auto!important;bottom:calc(var(--cs-foot,30px) + 14px);left:auto!important;right:calc(var(--a3d-as-w,0px) + 12px)}
-body.a3d-cs-props:not(.a3d-cs-app) .a3d-navbar{right:calc(var(--a3d-as-w,0px) + var(--cs-props,0px) + 12px)}
+/* V404: the view buttons, one group under the cube */
+body.a3d-cs:not(.a3d-cs-app) .a3d-navcs{display:grid!important}
+body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button{width:32px;height:32px;font:var(--w-head) var(--t-small)/1 var(--font)}
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone) #a3d-flip{display:none}
+body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{left:auto!important;right:calc(var(--a3d-as-w,0px) + var(--tb-w,0px) + 12px)}
+body.a3d-tier-overlay.a3d-cs:has(#a3d-right.open) .a3d-navbar{display:none}
+@media (max-height:560px){body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button:not(.a3d-navcs){display:none}}   /* a phone on its side: 2D or 3D, and Display with the rest */
+body.a3d-cs-props:not(.a3d-cs-app) .a3d-navbar{right:calc(var(--a3d-as-w,0px) + var(--cs-props,0px) + var(--tb-w,0px) + 12px)}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar:not(:has(button.on)){display:none}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:78px;left:12px}
 #a3d-cnote{position:absolute;z-index:27;left:50%;bottom:78px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
@@ -81,7 +99,7 @@ body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:78px;left:12px}
 body.a3d-cs #acad3d .a3d-body{position:relative}
 
 /* the thin line: the level, snap, the unit, 2D or 3D, and what to do now; the rest opens with it */
-body.a3d-cs:not(.a3d-cs-app) #a3d-cunit,body.a3d-cs:not(.a3d-cs-app) #a3d-cmore{display:inline-flex}
+body.a3d-cs:not(.a3d-cs-app) #a3d-cunit{display:inline-flex!important}
 body.a3d-cs:not(.a3d-cs-app) #a3d-ckeys{display:inline-flex;gap:12px;color:var(--n-dim);white-space:nowrap}
 @media (hover:none) and (pointer:coarse){body.a3d-cs:not(.a3d-cs-app) #a3d-ckeys{display:none}}   /* __acad3dV379: no keys to press, and Snap stays in reach */
 .a3d-ckeys kbd{padding:1px 5px;border:1px solid var(--cs-line);border-radius:var(--r-field);font:var(--w-head) var(--t-note)/1.3 var(--font);color:var(--n-ink);border-color:var(--n-line)}
@@ -94,7 +112,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
 
 /* the Menu */
 #a3d-cmenu{position:fixed;z-index:var(--z-menu);box-sizing:border-box;max-width:calc(100vw - 16px);max-height:calc(100vh - 72px);overflow:auto;padding:8px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.3 var(--font);box-shadow:var(--e-window)}
-.a3d-cgrid{display:grid;grid-template-columns:repeat(6,max-content);gap:0 6px}
+.a3d-cgrid{display:grid;grid-template-columns:repeat(2,max-content);gap:0 6px}
 #a3d-cmenu h3{margin:4px 10px 4px;font:600 12px/1.3 inherit;font-size:var(--t-small);color:var(--cs-dim)}
 #a3d-cmenu section{display:flex;flex-direction:column;min-width:0}
 #a3d-cmenu section button,.a3d-clist button{display:block;width:100%;min-height:32px;padding:6px 10px;border:0;border-radius:var(--r-button);background:transparent;color:inherit;font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
@@ -106,11 +124,12 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
 .a3d-clist small{margin-left:8px;color:var(--cs-dim)}
 .a3d-clist hr{width:100%;margin:6px 0;border:0;border-top:1px solid var(--cs-line)}
 .a3d-castep{padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:var(--w-head);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-@media (max-width:1100px){.a3d-cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* a finger: 44 px, and the tools slide */
 @media (pointer:coarse){
   .a3d-cb,body.a3d-cs #a3d-path .a3d-pa{height:44px}
+  body.a3d-cs .a3d-cic{width:44px}
+  body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button{width:44px;height:44px}
   body.a3d-cs #a3d-path{height:44px!important}
   #a3d-ctools button,#a3d-cnote button{height:44px}
   #a3d-cmenu section button,.a3d-clist button,#a3d-cmenu select{min-height:44px;font-size:var(--t-head)}
@@ -120,9 +139,8 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
 @media (max-width:759px),(max-height:500px){
   .a3d-cname{max-width:none;flex:1 1 0;padding:0 6px}
   .a3d-csp{display:none}
-  .a3d-cundo{padding:0 8px}
   .a3d-cb{padding:0 9px}
-  .a3d-cwide{display:none}
+  .a3d-cwide{display:none!important}
   .a3d-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #a3d-cmenu{width:calc(100vw - 16px)}
   body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{bottom:8px}

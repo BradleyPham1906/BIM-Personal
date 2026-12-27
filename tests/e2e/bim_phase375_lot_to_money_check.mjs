@@ -40,7 +40,7 @@ PARTS.mass = async (page, ok, shot) => {
 };
 PARTS.money = async (page, ok, shot) => {
   await use(page, 'CMX-3'); await page.locator('#a3d-lots [data-slt="close"]').last().click(); await draw(page); await page.keyboard.press('Escape'); await w(900);
-  const chip = page.locator('#a3d-path [data-pa="deal"]'); ok(/Add prices/.test(await chip.innerText().catch(() => '')), 'the path asks for prices'); await chip.click(); await w(250);
+  const chip = page.locator('#a3d-cnums [data-pa="deal"]'); ok(/Cost/.test(await chip.innerText().catch(() => '')), 'the path asks for prices'); await chip.click(); await w(250);
   for (const [k, v] of [['rent', '25'], ['vacancy', '5'], ['opex', '35'], ['land', '6000000'], ['build', '2500'], ['soft', '20'], ['cap', '5.5']]) { const i = page.locator('#a3d-pacard input[data-dc="' + k + '"]'); await i.fill(v); await i.press('Tab'); }
   await w(900); const y = await chip.innerText(), card = await text(page, '#a3d-pacard'); ok(/^Yield \d+\.\d\d %$/.test(y), 'seven prices give a yield on the path', y); ok(card.includes(y.replace('Yield ', '')) && /Total cost/.test(card) && /not a valuation/.test(card), 'the card says the same, and what it is'); await shot('money');
   const cost0 = await page.evaluate(() => window.__a3dPfm.work().cost), n0 = (await facts(page)).n[0]; await page.evaluate((n) => window.__a3dMn.set(window.__a3dMn.list()[0].id, n), n0 + 4); await w(1200);

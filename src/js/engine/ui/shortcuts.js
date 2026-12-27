@@ -284,7 +284,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
   function bimCloseRailPop(){
     var p=document.getElementById('a3d-rupop');
     if(p)p.classList.remove('open');
-    var opened=document.querySelectorAll('#a3d-railutil .a3d-ru.on'),i;
+    var opened=document.querySelectorAll('#a3d-railutil .a3d-ru.on,#a3d-cset.on'),i;
     for(i=0;i<opened.length;i++)opened[i].classList.remove('on');
   }
   function bimRailMenuHtml(id){
@@ -298,7 +298,7 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
     if(id==='appear'){
       var pres=!!bimPresentModeOn();
       var light=document.body.classList.contains('light-theme');
-      return '<div class="a3d-ruhd">Appearance</div>'+
+      return '<div class="a3d-ruhd">Look</div>'+
         '<button class="a3d-ruitem'+(pres?'':' on')+'" data-a3druitem="appear:technical">Technical</button>'+
         '<button class="a3d-ruitem'+(pres?' on':'')+'" data-a3druitem="appear:presentation">Presentation</button>'+
         '<div class="a3d-rusep"></div>'+
@@ -375,11 +375,11 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
     p.classList.add('open');
     btn.classList.add('on');
     var r=btn.getBoundingClientRect(),hb;
-    if(!r.width){hb=document.querySelector('#a3d-cbar [data-cs="menu"]');if(hb)r=hb.getBoundingClientRect();}   /* __acad3dV377: the rail is put away */
+    if(!r.width){hb=document.getElementById('a3d-cset');if(hb&&!hb.getBoundingClientRect().width)hb=document.querySelector('#a3d-cbar [data-cs="menu"]');if(hb)r=hb.getBoundingClientRect();}   /* __acad3dV377: the rail is put away */
     // measure AFTER the content is in, then clamp -- the height is not knowable before
     var pw=p.offsetWidth,ph=p.offsetHeight;
     var left=r.right+8,top=r.top+r.height/2-ph/2;
-    if(hb||btn.closest('#a3d-cbar')){left=r.left;top=r.bottom+4;}   /* __acad3dV377: under the Menu */
+    if((hb||btn).closest('#a3d-cbar')){left=r.left;top=r.bottom+4;}   /* __acad3dV377: under the Menu */
     if(left+pw>window.innerWidth-8)left=Math.max(8,r.left-pw-8);
     if(top+ph>window.innerHeight-8)top=window.innerHeight-8-ph;
     if(top<8)top=8;
@@ -454,5 +454,5 @@ import { A3D_OB, bimObApply, bimObSummary } from './openbridge-ui.js';
   }
 export {
   A3D_KEYS, A3D_MODKEY, bimCatForAct, bimCloseRailPop, bimEnsureRailStack, bimFilterShortcuts,
-  bimOpenRailMenu, bimSetSnap, bimShortcutGroups, bimSyncSnapPill
+  bimOpenRailMenu, bimRailAction, bimSetSnap, bimShortcutGroups, bimSyncSnapPill
 };

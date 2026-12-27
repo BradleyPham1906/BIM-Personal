@@ -8,27 +8,29 @@ order: 1
 
 The app opens on a clean screen: the drawing, with what the step in hand needs around it.
 
-- **The bar on top.** **Menu**, the project's name, the five steps, the design option, **Undo** and **Find a tool**. Press a step to
+- **The bar on top.** **Menu**, the project's name, the five steps, the design option, **Undo** and **Redo**, the **Assistant**, **Find a tool**, **Share** and the button that shows or hides Properties. Press a step to
   work in it: its card says what it needs, and the tools at the foot of the drawing change to its own. **Analyze** opens the site's
   analyses, **Present** the pages, and **Site**, **Mass** and **Building** go back to the model.
-- **The panel at the left** is open from the start: Layers, Presentation, Project Browser and the others, one tab each. Its arrow makes
+- **The panel at the left** is open from the start: Project, Layers, Library, Analyze and Present, one tab each, with **Settings** at the foot. Its arrow makes
   it a narrow strip of those tabs, never less. It opens as you left it. On a tablet it is a drawer.
 - **A new building** opens in 3D, all of it in view.
 - **The tools of the step,** at most nine, in one bar at the foot of the drawing; the one in use is blue. **All tools**, at its end, opens the
   whole ribbon over the drawing. Choose a tool and it goes away again.
 - **Move that bar** by the dots at its start: drag it to the foot, the top or a side of the drawing, or press the dots for the four places.
-- **Light or dark:** the half-moon at the top, `LIGHTLOOK`, or **Light look** in the Menu. The drawing's ground turns light too.
-- **Panel layouts,** in the Menu (`PANELLAYOUTS`): keep the panels and the bar as they stand under a name, and bring them back by one press.
+- **How it is seen:** the buttons under the cube: 2D or 3D, fit, closer, further, and **Display** (storeys apart, side lengths, zoom to a part).
+- **Settings,** at the foot of the left strip: **Look** (light or dark), snaps, units, keyboard shortcuts, the guide, and which parts of the screen show.
+- **Light or dark:** **Settings**, **Look**, or `LIGHTLOOK`. The drawing's ground turns light too.
+- **Panel layouts,** in **Settings** (`PANELLAYOUTS`): keep the panels and the bar as they stand under a name, and bring them back by one press.
   **As it came** puts everything where it was at first. They are kept in this browser, not in the project.
 - **The design's numbers,** in the drawing's top left corner. Press them for prices and yield.
 - **Properties** opens for what you select, and closes when you let it go. Its arrow puts it away until the next selection.
 - **The line at the foot:** the unit, what to do next, the level, snap, ortho and grid. While something is selected or a tool is in use it
-  names the keys that work. The three dots at its end open the whole line.
-- **Menu** has the rest: the project's files, sharing, **Panels** (Layers, Project Browser, Presentation, Assets, Analyze), every
-  **view** (2D drawing, Parts, Steel, Quantities and the others), and settings. A panel you open stays open next time.
-- **Every tool in view.** **Pin**, at the end of the ribbon, or **Menu**, keeps the ribbon, the rail, the project tabs and Properties on the
-  screen, as they were before. **Clean screen**, at the same place, goes back. On a phone or a tablet, both are also under light and dark,
-  at the foot of the rail. The app opens as you left it.
+  names the keys that work. **Settings**, **Whole bottom line** opens the rest of it.
+- **Menu** has the project's files and what you send of it. Every **view** (Civil, 2D drawing, Parts, Steel, Quantities and the others) is in
+  **Project**, at the left. A panel you open stays open next time.
+- **Each thing has one place.** **Find a tool** says where at the end of its row: *Toolbar, Mass*, *Settings*, *All tools, Modify*.
+- **Every tool in view.** **Pin**, at the end of the ribbon, or **Settings**, **Pin all tools**, keeps the ribbon, the rail, the project tabs and Properties on the
+  screen, as they were before. **Clean screen**, at the same place, goes back. The app opens as you left it.
 - A view such as 2D drawing or Building opens with its own ribbon and panels. **Back to the model** returns.
 - On a phone, and on a tablet held upright, the steps are one button, and the step's tools slide sideways. On a phone, **All tools** opens the
   list of every tool, with its search.
@@ -93,9 +95,9 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   - **Layers:** the layer tree, with the objects on each layer; below it, **Analysis** (the
     results you keep as layers) and **Data** (the site's data layers). See
     [Analysis](analysis.html).
-  - **Presentation:** the pages of the set, to present and print.
-  - **Project Browser:** views, sheets, schedules, families.
-  - **Assets:** a library of models, blocks and templates. Drag one onto the drawing.
+  - **Present:** the pages of the set, to present and print.
+  - **Project:** storeys, views, sheets, schedules, families.
+  - **Library:** a library of models, blocks and templates. Drag one onto the drawing.
   - **Analyze:** every analysis, in four groups, with a search. See [Analysis](analysis.html).
 - **Properties,** on the right. With an object selected, its properties. With nothing selected,
   three tabs:

@@ -281,7 +281,7 @@ is uploaded. The model comes in where it was drawn, in metres:
   texture's file is named in Properties. An unpainted face is SketchUp's white.
 - **Glass.** A see-through material goes on a sub-layer of its tag at the material's transparency,
   for example "site_kit - Windows - 65% see-through". This app keeps transparency on layers.
-- **Components.** Each component that has a name is kept in **Assets** → **Blocks** as a block
+- **Components.** Each component that has a name is kept in **Library** → **Blocks** as a block
   from SketchUp, with what is inside it. It is kept in its own frame, and its insertion point is
   the block's base point. Groups, and components left with SketchUp's own name (Component#1), stay
   in the model only. Opening the same file again replaces its blocks.
@@ -290,7 +290,7 @@ is uploaded. The model comes in where it was drawn, in metres:
 - **Undo.** The whole file is one undo step. The blocks stay in the library, which is kept apart
   from any project.
 
-The library's **Import** in **Assets** also takes a `.skp` file. It keeps the file's components as
+The library's **Import** also takes a `.skp` file. It keeps the file's components as
 blocks and places nothing.
 
 Limits: 250,000 triangles a file; a block of up to 6,000 triangles, and as many blocks as fit in

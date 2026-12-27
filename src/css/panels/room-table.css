@@ -7,7 +7,6 @@ body.light-theme #a3d-roomtable,body.light-theme #a3d-areas{--rt-on:rgba(37,99,2
 body.a3d-rt-half .a3d-vp{margin-bottom:44vh}
 body.a3d-rt-half #a3d-roomtable{inset:100% 0 auto 0;height:44vh;border-top:1px solid var(--rt-line)}
 body.a3d-rt-open:not(.a3d-rt-half) #a3d-ctools,body.a3d-rt-open:not(.a3d-rt-half) :is(#a3d-cnote,.a3d-navbar,.a3d-xvbar,#a3d-lots){display:none!important}
-body.a3d-cs.a3d-rt-half:not(.a3d-cs-app) .a3d-navbar{bottom:calc(var(--cs-foot,30px) + 14px + 44vh)}
 body.a3d-cs.a3d-rt-half:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px + 44vh)}
 body.a3d-cs.a3d-rt-half:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{bottom:calc(var(--cs-foot,30px) + 72px + 44vh)}
 .a3d-rt-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--rt-line)}

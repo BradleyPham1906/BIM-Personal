@@ -23,13 +23,13 @@ const measure = (p) => p.evaluate(() => {
 const PARTS = {}, ctx = { dark: {}, light: {}, 'dark-panels': {}, 'light-panels': {}, phone: devices['iPhone 13'], 'phone-light': devices['iPhone 13'], tablet: devices['iPad (gen 7)'] };
 const states = (n) => async (p, snap) => {
   const act = async (k, f) => { try { await f(); await w(450); await snap(k); } catch (e) { await snap(k, String(e).slice(0, 140)); } }, esc = async () => { await p.keyboard.press('Escape'); await w(120); };
-  if (/light/.test(n)) await p.evaluate(() => { document.querySelector('#a3d-cbar [data-cs="light"]').click(); }); await w(300);
+  if (/light/.test(n)) await p.evaluate(() => { window.__a3dCommandRun('cmd:LIGHTLOOK'); }); await w(300);
   if (/phone|tablet/.test(n)) { await act('first', async () => {}); await act('steps', () => p.locator('#a3d-path [data-pa="all"]').click()); await esc(); await act('menu', () => p.locator('#a3d-cbar [data-cs="menu"]').click()); await esc(); await act('find', () => p.evaluate(() => window.openPalette())); return; }
   await act('empty', async () => {}); await town(p, [[0, 0, 30, 16, 12.4], [40, 0, 24, 20, 18.6]]);
   if (/panels/.test(n)) {
     for (const t of ['layers', 'assets', 'analyze', 'presentation']) await act('panel-' + t, () => p.locator('#a3d-rail .a3d-railbtn[data-tab="' + t + '"]').click());
     await p.locator('#a3d-rail .a3d-railbtn[data-tab="browser"]').click(); await act('assistant', () => p.locator('#a3d-cbar [data-cs="assist"]').click()); await p.locator('#a3d-cbar [data-cs="assist"]').click();
-    await act('program', () => p.locator('#a3d-path [data-pa="program"]').click()); await act('areas', () => p.evaluate(() => { document.querySelector('#a3d-cbar [data-cs="menu"]').click(); document.querySelector('#a3d-cmenu [data-csm="cs:areas"]').click(); }));
+    await act('program', () => p.locator('#a3d-path [data-pa="program"]').click()); await esc(); await act('settings', () => p.locator('#a3d-cset').click()); await esc(); await act('areas', async () => { if (!(await p.evaluate(() => document.body.classList.contains('a3d-cs-props')))) await p.locator('#a3d-cbar [data-cs="props"]').click(); await p.locator('#a3d-right button', { hasText: /^Areas$/ }).first().click(); });
     await act('workflow', () => p.evaluate(() => window.__a3dCommandRun('cmd:WORKFLOW'))); await esc(); await act('home', () => p.evaluate(() => { document.querySelector('#a3d-cbar [data-cs="menu"]').click(); document.querySelector('#a3d-cmenu [data-csm="cs:home"]').click(); })); return;
   }
   await act('selected', async () => { const b = await p.locator('#a3d-canvas').boundingBox(); await p.mouse.click(b.x + b.width * .45, b.y + b.height * .6); await p.keyboard.press('Control+a'); });

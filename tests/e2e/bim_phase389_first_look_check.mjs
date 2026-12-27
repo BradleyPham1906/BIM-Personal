@@ -1,5 +1,6 @@
 /* V389: the first impression, the panel at the left and the pages (docs/work-orders/v389/SPEC.md). Parts run side by side, two at a time.
    node tests/e2e/bim_phase389_first_look_check.mjs [part ...]; SHOTS=<folder> keeps pictures. */
+import { go } from './helpers/places.mjs';
 import { open, w } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
 import { town } from './helpers/masses.mjs';
 let bad = 0;
@@ -41,15 +42,15 @@ const parts = {
     const B = p.locator('.a3d-prp .a3d-prpbrd').first(); await B.click({ button: 'right' }); await w(300); await p.locator('#a3d-ltmenu button', { hasText: 'Number' }).click(); await w(300);
     await p.locator('.a3d-prp input.a3d-prpren').fill('B-07'); await p.keyboard.press('Enter'); await w(500); ok(/B-07/.test(await B.innerText()), 'a board is numbered in the panel', await B.innerText());
     /* the tabs, for who wants them */
-    await p.locator('#a3d-cbar [data-cs="menu"]').click(); await w(300); await p.locator('[data-csm="cs:ui"]').click(); await w(400); await p.locator('.a3d-uimenu [data-uiitem="tabs"]').click(); await w(400); s = await S(p); await shot('tabs_on'); ok(s.lt && s.pt, 'User interface brings the tabs back', s);
+    await go(p, 'cs:ui'); await w(400); await p.locator('.a3d-uimenu [data-uiitem="tabs"]').click(); await w(400); s = await S(p); await shot('tabs_on'); ok(s.lt && s.pt, 'User interface brings the tabs back', s);
     ok(!errs.length, 'no errors on the page', errs); await close();
   },
   async made() {
     const { page: p, errs, shot, close } = await open();
-    if (!(await S(p)).flat) { await p.locator('#a3d-flip').click(); await w(600); }
+    if (!(await S(p)).flat) { await p.locator('#a3d-navbar [data-nav="flip"]').click(); await w(600); }
     ok((await S(p)).flat, 'the drawing is a plan');
     await step(p, 'mass'); await p.locator('#a3d-pacard [data-paact^="kind:"]').first().click(); await w(1500); await shot('made_template'); ok(!(await S(p)).flat, 'a template drawn from a plan is seen in 3D');
-    await esc(p); await p.locator('#a3d-flip').click(); await w(700); ok((await S(p)).flat, 'a plan again');
+    await esc(p); await p.locator('#a3d-navbar [data-nav="flip"]').click(); await w(700); ok((await S(p)).flat, 'a plan again');
     await step(p, 'building'); await p.locator('#a3d-pacard [data-paact="makebuilding"]').click(); await p.waitForFunction(() => window.__a3dState().objs.some((o) => o.bim && o.bim.building), null, { timeout: 60000 }).catch(() => 0); await w(1500); await shot('made_building'); ok(!(await S(p)).flat, 'a building made from a plan is seen in 3D');
     await esc(p); await step(p, 'present'); await shot('made_present'); await p.locator('#a3d-pacard [data-paact="presentdesign"]').click(); await p.waitForSelector('.a3d-show.open, #a3d-slideshow.open, .a3d-slideshow.open', { timeout: 90000 }).catch(() => 0); await w(2500); await shot('made_show');
     ok(!errs.length, 'no errors on the page', errs); await close();
