@@ -286,6 +286,29 @@ Added 2026-12-26, after the owner asked for the interface as well as the feature
 Everything on this list but the comments is built, the last of it in V394: views dragged onto sheets and updated together, a light look in reach with a light ground, a toolbar that can be moved, panel layouts that are kept.
 The side handles, a typed length then its angle, lots merged and the right-click choices were built in V393.
 
+### 4.11 The same tests on the app after the work (M, 2026-12-27)
+
+The tests of 4.2, 4.3 and 4.8 run again on main at a71c26e1 (`experiments/giraffe-snaptrude/rerun-2026-12-27.txt`). Only ours was run: neither
+of the other apps has been used by hand.
+
+| | 2026-12-25 | 2026-12-27 |
+|---|---|---|
+| Controls on the first screen, 1440 by 900 | 110, 53 of them under 24 px | 61, none under 24 px |
+| Height above the drawing | 203 px | 52 px |
+| Points on a building where a handle took the drag, three steps out | 65 of 148 | 0 of 95 |
+| Drags that tilted it | 43 | 0 |
+| Pointer over a building; one typed number; Ctrl and drag; right click | nothing; not used; no copy; no menu | lights; moves by it; copies; its menu, at 72 of 72 points (e10) |
+| Speed, both builds on one machine | | no clear change; the turn figures only, see the file |
+
+**Still rough.**
+
+- **Snapping in a crowd.** Dragged among 100 buildings, a building was held off the pointer's own place in 92 to 100 % of the steps, by 3 to 5 px in the
+  middle case (e11). It moves in small jumps. Snaptrude lets go while Alt is held, and Giraffe catches only while S is held (4.9); ours has a switch.
+- **Mixed units.** In a project in feet, Properties gives volume in cubic metres, mass in kilograms and a wall as 200 mm. A new storey is 10'-2 1/16".
+- **The left list** shows "Project model" six times on a new project.
+- **At 1440 px with Properties open** the tool bar runs under the zoom buttons.
+- **The first message** speaks of the browser's database.
+
 ## 5. The ways forward, compared
 
 | | A. Copy one of them | B. A simple screen over what we have | C. Tidy the ribbon |
