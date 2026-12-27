@@ -70,6 +70,11 @@ function bimCsStep(picked,S){
   for(i=0;i<S.length;i++)if(S[i].next)return S[i].id;
   return 'present';
 }
+/* __acad3dV402: whose tools an open panel of the left brings: Analyze's and Presentation's are their steps' */
+function bimCsFor(step,panel){
+  var P={analyze:'analyze',presentation:'present'};
+  return P.hasOwnProperty(panel)?P[panel]:step;
+}
 /* the keys that work now: [key, what it does]. s: {tool, n points, types (it takes typed points), runs (a run of points Enter ends), closes, face, sel, slide ('slide' while something is slid, 'move' while it is lifted or a face is pushed)} */
 function bimCsKeys(s,mod){
   var out=[];
@@ -96,6 +101,6 @@ function bimCsReach(){
   return Object.keys(R);
 }
 export {
-  BIM_CS_MENU, BIM_CS_STEPS, BIM_CS_VIEWS, bimCsKeys, bimCsKind, bimCsProps, bimCsReach, bimCsRead, bimCsStep,
-  bimCsTools
+  BIM_CS_MENU, BIM_CS_STEPS, BIM_CS_VIEWS, bimCsFor, bimCsKeys, bimCsKind, bimCsProps, bimCsReach, bimCsRead,
+  bimCsStep, bimCsTools
 };

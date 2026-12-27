@@ -21,6 +21,7 @@ import {
   A3D_SPILL, A3D_STORE, bimIdbDel, bimIdbGet, bimIsIdbPointer, bimSpillSave
 } from '../core/idb-store.js';
 import { refreshHud } from '../bim/region-regenerate.js';
+import { bimLevelsFirst } from '../bim/usages-live-areas.js';
 import { bimJournalWrite, bimProjectRead } from '../core/project-store.js';
 import { A3D_TAB, bimTabClaim } from '../core/tab-lock.js';
 import {
@@ -366,6 +367,7 @@ import { closeDlg } from './touch-input.js';
     var rec=JSON.parse(A3D_PROJECT_DEFAULTS);
     rec.titleBlock.project=bimNextProjectName();
     rec.units=bimUnFresh();   /* __acad3dV374c */
+    bimLevelsFirst(rec.levels,/^ft/.test(rec.units.key));   /* __acad3dV402 */
     var id=bimDocsAdd(rec,'create');
     if(id&&quiet!==true)a3dToast('New project: '+rec.titleBlock.project);   /* __acad3dV387: its start window says it */
     return id;

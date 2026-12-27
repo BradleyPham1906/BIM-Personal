@@ -19,6 +19,7 @@ import { A3D_SHELL_TIER, bimShellOverlay } from '../assets/library-drag.js';
 import { bimShellDockW, bimShellSetTab, bimTPalAct, bimTPalPlace } from './tool-palette.js';
 import { bimRtIsOpen, bimRtOpen, bimRtWhole } from '../bim/room-table-run.js';
 import { A3D_AR, bimArOpen, bimArTab } from '../bim/area-panel-run.js';
+import { bimLtMenuOpen } from '../sheets/layout-tabs.js';
 import { drag } from '../sheets/presentation-panel.js';
 import { bimRibRender, bimRibWorkspace } from './ribbon.js';
 import { bimDockApply, bimUiMenu } from './revit-dock.js';
@@ -33,13 +34,14 @@ import { bimAsToggle } from '../ai/assist-ui.js';
 import { BIM_ROLES } from './roles.js';
 import { bimRoNow, bimRoRun, bimRoSet } from './roles-run.js';
 import { bimLkBtn, bimLkLight, bimLkSet, bimLkSync } from './light-look.js';
-import { bimTbApply, bimTbGrip, bimTbWire } from './tool-place.js';
+import { bimTbApply, bimTbGrip, bimTbNow, bimTbWire } from './tool-place.js';
 import { bimKlHtml, bimKlWire } from './kept-layouts.js';
 import {
-  BIM_CS_MENU, BIM_CS_STEPS, BIM_CS_VIEWS, bimCsKeys, bimCsKind, bimCsProps, bimCsReach, bimCsRead, bimCsStep,
-  bimCsTools
+  BIM_CS_MENU, BIM_CS_STEPS, BIM_CS_VIEWS, bimCsFor, bimCsKeys, bimCsKind, bimCsProps, bimCsReach, bimCsRead,
+  bimCsStep, bimCsTools
 } from './clean-tools.js';
 import { bimSgBusy, bimSgModel } from './step-go.js';
+import { bimFbFit, bimFbRoom } from './fit-bar.js';
 import { bimCmdCatalog, bimCmdRun } from '../commands/command-catalogue.js';
 
 /* clean-screen.js -- V377 (docs/work-orders/v377/SPEC.md): the clean screen, a new first screen over the same parts. One bar on top
@@ -48,7 +50,7 @@ import { bimCmdCatalog, bimCmdRun } from '../commands/command-catalogue.js';
    Nothing is taken away: All tools opens the ribbon as it is, and pinned it is the screen of before (V349c). The parts that stood
    round the drawing are hidden by css/shell/clean-screen.css, not removed. A sister app's view keeps its ribbon and panels. */
 var BIM_CS_KEY='a3dScreen',BIM_CS_USED=['a3d-role-v1','a3d-workspace-v1','a3dUserInterface','a3dDockSplit','acad3dLeftPanel','acad3dGizSet'];
-var A3D_CS={st:null,ready:false,step:'',app:false,all:false,asked:false,shut:'',open:'',sig:'',html:{},has:null,tools:[],toolsFor:''};
+var A3D_CS={st:null,ready:false,step:'',app:false,all:false,asked:false,shut:'',open:'',sig:'',html:{},has:null,tools:[],toolsFor:'',tab:''};
 
 /* ---- what is kept ---- */
 function bimCsGet(){
@@ -83,6 +85,8 @@ function bimCsBuild(){
     bimCsBtn('data-cs="find" class="a3d-cb" aria-label="Find a tool"','Find<span class="a3d-cwide"> a tool</span>',' title="Find any tool, in every app (Ctrl+K)"');
   sh.insertBefore(b,sh.firstChild);
   e=document.createElement('div');e.id='a3d-ctools';e.setAttribute('role','toolbar');vp.appendChild(e);bimTbWire(e);bimTbApply();   /* __acad3dV394 */
+  if(window.ResizeObserver)new ResizeObserver(bimCsFit).observe(vp);   /* __acad3dV402 */
+  window.addEventListener('resize',bimCsFit);
   e=document.createElement('div');e.id='a3d-cnums';e.addEventListener('click',function(ev){var t=ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(k)bimPbOpen(A3D_PA.open===k?'':k);});
   tb.insertBefore(e,tb.firstChild);
   e=document.createElement('span');e.id='a3d-ckeys';e.className='a3d-ckeys';
@@ -141,7 +145,7 @@ function bimCsPathHtml(S,W,option){
 }
 function bimCsPick(id){
   if(!bimCsClean()||!BIM_CS_STEPS[id])return false;
-  A3D_CS.step=id;bimPbDraw();
+  A3D_CS.step=id;A3D_CS.tab='';bimPbDraw();
   return true;
 }
 /* the views a step works in, in its card */
@@ -162,11 +166,38 @@ function bimCsToolsNow(step){
   A3D_CS.toolsFor=k;A3D_CS.tools=bimCsTools(step,role,A3D_CS.has,touch);
   return A3D_CS.tools;
 }
+/* __acad3dV402: the toolbar stands in the room between what is at its two ends, and shows the tools that fit; the rest are under More. Its lit tool always shows */
+function bimCsFit(){
+  var bar=document.getElementById('a3d-ctools'),vp=bar&&bar.parentNode,up=/^(left|right)$/.test(bimTbNow())&&!bimCsPhone(),B,r,n,m,more,room,g=2,z,a,sizes,F,on,end;
+  if(!A3D_CS.ready||!bimCsClean()||A3D_CS.app||!bar.getClientRects().length)return;
+  B=[].slice.call(bar.querySelectorAll('[data-csm]'));more=bar.querySelector('[data-cs="more"]');
+  if(!more)return;
+  B.concat(more).forEach(function(b){b.hidden=false;});
+  r=vp.getBoundingClientRect();z=document.getElementById('a3d-navbar');n=z&&z.getClientRects().length?z.getBoundingClientRect():null;
+  a=document.getElementById('a3d-assist');a=a&&a.getClientRects().length?a.getBoundingClientRect():null;if(a&&(a.left<=r.left+60||a.left>=r.right))a=null;   /* a narrow window has the Assistant over the drawing */
+  if(up){room={x:0,w:r.height-(bimTbNow()==='left'?140:n?290:160)};bar.style.left=bar.style.maxWidth='';}
+  else{
+    m=bar.getBoundingClientRect();
+    room=bimFbRoom({w:r.width,left:0,right:Math.max(bimCsInset(),a?r.right-a.left:0),nav:n&&n.bottom>m.top&&n.top<m.bottom?n.width:0,gap:bimCsPhone()?8:12});
+    bar.style.left=Math.round(room.x+room.w/2)+'px';bar.style.maxWidth=Math.round(room.w)+'px';
+  }
+  sizes=B.map(function(b){return up?b.offsetHeight:b.offsetWidth;});
+  end=[].slice.call(bar.children).reduce(function(s,b){return B.indexOf(b)<0&&b!==more&&b.getClientRects().length?s+(up?b.offsetHeight:b.offsetWidth)+g+4:s;},12);
+  F=bimFbFit(sizes,room.w-end,g,(up?more.offsetHeight:more.offsetWidth)+g);
+  on=B.map(function(b){return b.classList.contains('on');}).indexOf(true);
+  B.forEach(function(b,i){b.hidden=F.more&&(on>=F.n?i>=F.n-1&&i!==on:i>=F.n);});
+  more.hidden=!F.more;
+}
+function bimCsMore(b){
+  var L=[].filter.call(document.querySelectorAll('#a3d-ctools [data-csm]'),function(x){return x.hidden;}),r=b.getBoundingClientRect();
+  bimLtMenuOpen(r.left,Math.max(60,r.top-L.length*34-14),L.map(function(x){return [x.textContent,x.getAttribute('data-csm')];}),function(id){bimCsRun(id);});
+}
 function bimCsDraw(F){
-  var S=bimPaSteps(F.p),step=bimCsNow(S),T=bimCsToolsNow(step),C,d,deal;
+  var S=bimPaSteps(F.p),sh=document.getElementById('a3d-shell'),step=bimCsFor(bimCsNow(S),sh&&!sh.classList.contains('collapsed')?A3D_CS.tab:''),T=bimCsToolsNow(step),C,d,deal;
   if(!A3D_CS.ready)return;
   bimCsPut('a3d-ctools',bimTbGrip()+T.map(function(t){
     return '<button type="button" data-csm="'+t[1]+'"'+(t[2]?' data-csk="'+t[2]+'"':'')+(/^cs:(select|pan)$/.test(t[1])?' aria-pressed="false"':'')+'>'+bimEsc(t[0])+'</button>';}).join('')+
+    '<button type="button" data-cs="more" aria-haspopup="menu" title="The step\'s other tools" hidden>More</button>'+
     '<button type="button" class="a3d-call" data-cs="all" aria-expanded="'+A3D_CS.all+'">All tools</button>');
   document.getElementById('a3d-ctools').setAttribute('aria-label','Tools: '+step);
   C=bimPaChips(F.d,bimCsPhone()?3:7,function(){return 1;});
@@ -175,7 +206,7 @@ function bimCsDraw(F){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'><small>'+c.label+'</small><b>'+bimEsc(bimPbNum(c.k,c.v))+'</b></span>';}).join('')+'</button>':'')+
     (deal?'<button type="button" class="a3d-cnum a3d-cdeal" data-pa="deal" aria-haspopup="dialog" title="What it costs and earns">'+bimEsc(deal)+'</button>':''));
   d=document.getElementById('a3d-cunit');if(d&&d.textContent!==A3D_UNITS.key)d.textContent=A3D_UNITS.key;
-  bimLkSync();bimCsNote();bimCsSync(true);bimSyncStatusHint();bimCdKeySync();
+  bimLkSync();bimCsNote();bimCsSync(true);bimCsFit();bimSyncStatusHint();bimCdKeySync();
 }
 /* the project's name in the bar, and what of it is not in a file yet */
 function bimCsName(){
@@ -210,6 +241,7 @@ function bimCsSync(force){
     on=id==='cs:select'?!sk&&!f&&A3D.navMode!=='pan':id==='cs:pan'?A3D.navMode==='pan':id==='cmd:PRESSPULL'?f&&!sk:!!sk&&b.getAttribute('data-csk')===sk.tool;
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
   });
+  bimCsFit();
   if(sel&&sel!==P.was)bimSltFold(true);   /* __acad3dV384: something else is selected: the lot's card makes room */
   P.was=sel;
   P.late=A3D_PA.down;   /* Properties waits for the pointer: it does not open under a drag */
@@ -222,6 +254,7 @@ function bimCsRight(sel){
   b.classList.toggle('a3d-cs-props',on);
   P.inset=on?Math.round(document.getElementById('a3d-right').getBoundingClientRect().width)+12:0;
   document.documentElement.style.setProperty('--cs-props',P.inset+'px');
+  bimCsFit();
   setTimeout(paint,0);
 }
 function bimCsInset(){return A3D_CS.inset||0;}
@@ -246,6 +279,7 @@ function bimCsIdle(){
 function bimCsView(tab){
   var P=A3D_CS,app=bimViewCur()!=='own',sh=document.getElementById('a3d-shell'),st=bimCsGet();
   if(!P.ready||!bimCsClean()||!sh)return;
+  if(tab&&!app&&!bimSgBusy()&&P.tab!==tab){P.tab=tab;bimPbDraw();}   /* __acad3dV402: Analyze and Presentation bring their steps' tools */
   if(app!==P.app){
     P.app=app;document.body.classList.toggle('a3d-cs-app',app);
     bimCsAll(false);
@@ -390,6 +424,7 @@ function bimCsClick(ev){
   k=t.getAttribute('data-cs');
   if(k==='menu'||k==='projects'){bimCsMenu(k);return;}
   if(k==='all'){bimCsAll();return;}
+  if(k==='more'){bimCsMore(t);return;}   /* __acad3dV402 */
   if(k==='told'){bimCsGet().told=true;bimCsKeep();bimCsNote();return;}
   if(k==='find'){if(window.openPalette)window.openPalette();return;}
   if(k==='undo'){bimCmdRun('cmd:UNDO');return;}
@@ -411,7 +446,7 @@ function bimCsStart(){
 }
 window.__a3dScreen=function(mode){if(mode)bimCsMode(mode);return {mode:bimCsGet().mode,step:A3D_PA.f?bimCsNow(bimPaSteps(A3D_PA.f.p)):'',app:A3D_CS.app,all:A3D_CS.all,kept:JSON.parse(JSON.stringify(bimCsGet())),reach:bimCsReach()};};
 export {
-  A3D_CS, bimCsClean, bimCsDocks, bimCsDraw, bimCsFloats, bimCsGet, bimCsIdle, bimCsInset, bimCsKeep,
-  bimCsLeft, bimCsMenu, bimCsMode, bimCsName, bimCsPathHtml, bimCsPick, bimCsPin, bimCsPropsSet, bimCsSeat,
-  bimCsSel, bimCsStart, bimCsSync, bimCsView, bimCsViewsHtml
+  A3D_CS, bimCsClean, bimCsDocks, bimCsDraw, bimCsFit, bimCsFloats, bimCsGet, bimCsIdle, bimCsInset,
+  bimCsKeep, bimCsLeft, bimCsMenu, bimCsMode, bimCsName, bimCsPathHtml, bimCsPick, bimCsPin, bimCsPropsSet,
+  bimCsSeat, bimCsSel, bimCsStart, bimCsSync, bimCsView, bimCsViewsHtml
 };

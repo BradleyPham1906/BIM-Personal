@@ -1,6 +1,6 @@
 /* the panel scrolls, not the list in it: the search stays at its top while the list goes under it */
 .a3d-analyze-wrap>.a3d-anz{overflow:visible}
-.a3d-anz>.a3d-anzsearch{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px #2c2c2c}
+.a3d-anz>.a3d-anzsearch{position:sticky;top:0;z-index:2;box-shadow:0 0 0 6px #202428}
 body.light-theme .a3d-anz>.a3d-anzsearch{box-shadow:0 0 0 6px #fff}
 body.light-theme .a3d-salink,body.light-theme .a3d-sacap{color:#555}
 .a3d-safind{border-left:3px solid #8b949e;padding:4px 0 6px 8px;margin:0 0 6px}

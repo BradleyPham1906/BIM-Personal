@@ -1,0 +1,64 @@
+bar (13): Menu | Projects | The rooms: what is asked for, and what is in the model | Site: not started, next | Mass: done | Building: not started | Analyze: not started | Present: not started | Design options | Undo the last change | Light look | Ask the assistant, beside the drawing | Find a tool
+rail (13): Show or hide the panel | Layers | Presentation | Project Browser | Assets | Analyze | BIM | Zoom | Appearance | Snaps | Units | Save image | Keyboard shortcuts
+nav (3): Zoom to Fit | Zoom In | Zoom Out
+line (6): Object snap (F3) | Ortho lock (F8) | Grid snap (F9) | Go to 2D (>) | Units | The whole bottom line
+card site (3): Find | Set the location | Civil
+tools site (11): Move the toolbar | Address | Lots | Draw the lot | Zoning | Map | Around it | Survey | Civil | Measure | All tools
+card mass (8): Mass 1Mass 1 copy | NoneResidentialOfficeRetailHotelParking | One storey less | One storey more | Fill to the limit | Draw another mass | Another shape | 3D model
+tools mass (11): Move the toolbar | Select | Draw a mass | Box | Push a face | Use | Copy | Costs | 3D model | Measure | All tools
+card building (4): Make building | Building | Steel | Parts
+tools building (11): Move the toolbar | Select | Make building | Wall | Door | Window | Room | Stair | Open in BIM | Measure | All tools
+card analyze (2): Analyze design | Open Analyze
+tools analyze (11): Move the toolbar | Analyze design | Sun hours | Shadows | Solar | Wind | Traffic | Rain | Options | Every analysis | All tools
+card present (6): Present design | Send a link to look | Open Presentation | 2D drawing | Sheets and markup | Quantities
+tools present (11): Move the toolbar | Present design | Sheets | Rendered | Walk | Section | 2D drawing | Quantities | Export | Print | All tools
+menu (47): Home | New project | Open a file | Save | Save as | Redo | Versions | Close this project | Send a link to look | Export | Print | Workflow | Assistant | Connect Claude | Share and sync | Sharing | Properties | Areas | Program, the room table | Project Browser | Layers | Presentation | Assets | Analyze | Project model | Building | Site | 2D drawing | 3D model | Parts | Steel | Quantities | Sheets and markup | Schedules | Storeys apart | Zoom | Light or dark | Snaps | Units | Save image | Keyboard shortcuts | User guide | Light look | Pin all tools | Panel layouts… | Whole bottom line | User interface
+browser (15): Panel width 242 px: widen to 320 | Collapse the panel | Take away the top storey | Add storeys | Open its plan | More for Level 3 | More for Level 2 | More for Level 1 | More for Level 0 | Save current camera as a named view | New Sheet | Add Level | Add Building | Save selection as a Family | Import OBJ/STL as a Family
+ribbon (42): Architecture | Structure | Drafting | Annotate | Insert | View | Modify | Massing & Site | Manage | Site | 2D drawing | Parts | Quantities | Sheets and markup | 3D model | Steel | Workspace: the tabs and panels a stage of the work needs | User Interface: which panels, bars and palettes show | Keep the ribbon and the panels open, as before | Wall | Door | Window | Component | Column | Roof | Ceiling | Floor | Stair | Room | Tag Room | Tag All Rooms | Usage | Program | Areas | Sightlines | Level | Grid | Top | Front | Right | Project model | Building
+
+in two places or more:
+  5  Move the toolbar: tools site, tools mass, tools building, tools analyze, tools present
+  5  All tools: tools site, tools mass, tools building, tools analyze, tools present
+  4  3D model: card mass, tools mass, menu, ribbon
+  4  2D drawing: card present, tools present, menu, ribbon
+  4  Quantities: card present, tools present, menu, ribbon
+  3  Units: rail, line, menu
+  3  Measure: tools site, tools mass, tools building
+  3  Building: card building, menu, ribbon
+  3  Steel: card building, menu, ribbon
+  3  Parts: card building, menu, ribbon
+  3  Sheets and markup: card present, menu, ribbon
+  2  Light look: bar, menu
+  2  Layers: rail, menu
+  2  Presentation: rail, menu
+  2  Project Browser: rail, menu
+  2  Assets: rail, menu
+  2  Analyze: rail, menu
+  2  Zoom: rail, menu
+  2  Snaps: rail, menu
+  2  Save image: rail, menu
+  2  Keyboard shortcuts: rail, menu
+  2  Civil: card site, tools site
+  2  Select: tools mass, tools building
+  2  Make building: card building, tools building
+  2  Wall: tools building, ribbon
+  2  Door: tools building, ribbon
+  2  Window: tools building, ribbon
+  2  Room: tools building, ribbon
+  2  Stair: tools building, ribbon
+  2  Analyze design: card analyze, tools analyze
+  2  Present design: card present, tools present
+  2  Send a link to look: card present, menu
+  2  Export: tools present, menu
+  2  Print: tools present, menu
+  2  Areas: menu, ribbon
+  2  Project model: menu, ribbon
+  2  Site: menu, ribbon
+
+side panel open at 1280 {"tools":[316,808,968,856],"zoom":[940,760,976,856],"side":[990,62,1270,860],"overlap":"28 px wide","shown":11,"covered":["3D model","Measure","All tools"]}
+
+side panel open at 1440 {"tools":[335,808,1109,856],"zoom":[1100,760,1136,856],"side":[1150,62,1430,860],"overlap":"9 px wide","shown":11,"covered":[]}
+
+side panel open at 1920 {"tools":[575,808,1349,856],"zoom":[1580,760,1616,856],"side":[1630,62,1910,860],"overlap":"0 px wide","shown":11,"covered":[]}
+Ctrl+A with the drawing in focus: letters of the page selected 2621; Properties shows "OverviewAnalyze · metricAnalyze site get"
+errors []

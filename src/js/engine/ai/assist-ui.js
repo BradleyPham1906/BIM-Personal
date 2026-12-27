@@ -13,7 +13,7 @@ import {
   A3D_AS, BIM_AS_KIND, bimAsAnswered, bimAsAttach, bimAsDone, bimAsForget, bimAsGo, bimAsKeyLoad, bimAsKeyTry,
   bimAsModelNow, bimAsNew, bimAsNo, bimAsSay, bimAsStop, bimAsTalk, bimAsYes
 } from './assist-run.js';
-import { A3D_CS } from '../ui/clean-screen.js';
+import { A3D_CS, bimCsFit } from '../ui/clean-screen.js';
 
 /* assist-ui.js -- V398 (docs/work-orders/v398/SPEC.md): the assistant's panel on the page: at the right of the drawing, which makes room for it on
    a computer; over it on a tablet; the lower part of the screen on a phone. The conversation itself is assist-run.js. */
@@ -122,7 +122,7 @@ function bimAsOpen(){
   bimAsKeyLoad();bimAsBuild();
   bimPbOpen('');
   if(A3D_CL.open)bimClShut();
-  S.open=true;document.body.classList.add('a3d-as-on');
+  S.open=true;document.body.classList.add('a3d-as-on');bimCsFit();
   bimAsDraw();bimAsFocus();
   if(S.key&&!S.models.length)bimAsModelNow().then(function(m){   /* a key that no longer works is said before a question is typed */
     if(m.fail&&bimAsWhy(m.fail.status,m.fail.err).key){S.page='key';S.keySay=bimAsWhy(m.fail.status,m.fail.err).say;}
@@ -133,7 +133,7 @@ function bimAsOpen(){
 function bimAsShut(){
   var e=bimAsEl();
   if(!A3D_AS.open)return false;
-  A3D_AS.open=false;document.body.classList.remove('a3d-as-on');
+  A3D_AS.open=false;document.body.classList.remove('a3d-as-on');bimCsFit();
   if(e&&e.contains(document.activeElement))document.activeElement.blur();
   bimAsDraw();
   return true;

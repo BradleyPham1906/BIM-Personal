@@ -2,7 +2,7 @@
 #a3d-leftpanel .a3d-tabbody{display:flex;flex-direction:column;min-height:0;flex:1;min-width:242px}
 :root{--a3d-left-w:296px}
 #a3d-shell{position:fixed;left:0;top:0;bottom:0;z-index:90;display:flex;font-family:Inter,Work Sans,Arial,sans-serif;color:#fff;pointer-events:none}
-#a3d-rail{width:54px;height:100%;background:#262626;border-right:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;pointer-events:auto}
+#a3d-rail{width:54px;height:100%;background:#1d2125;border-right:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;pointer-events:auto}
 #a3d-rail button{color:#fff}
 #a3d-rail .a3d-paneltoggle{width:34px;height:34px;border:0;border-radius:9px;background:transparent;display:grid;place-items:center;cursor:pointer;margin-bottom:4px}
 #a3d-rail .a3d-paneltoggle{color:#9aa3ad}
@@ -16,7 +16,7 @@ body.light-theme #a3d-rail .a3d-paneltoggle:hover{background:rgba(0,0,0,.06);col
 #a3d-rail .a3d-railbtn:hover{background:rgba(255,255,255,.08);color:#fff}
 #a3d-rail .a3d-railbtn.active{background:rgba(255,255,255,.12);color:#fff}
 .a3d-railspacer{flex:1}
-#a3d-leftpanel{width:var(--a3d-lp-w,242px);height:100%;background:#2c2c2c;border-right:1px solid rgba(255,255,255,.1);pointer-events:auto;display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease,opacity .16s ease;box-shadow:12px 0 34px rgba(0,0,0,.18)}
+#a3d-leftpanel{width:var(--a3d-lp-w,242px);height:100%;background:#202428;border-right:1px solid rgba(255,255,255,.1);pointer-events:auto;display:flex;flex-direction:column;overflow:hidden;transition:width .18s ease,opacity .16s ease;box-shadow:12px 0 34px rgba(0,0,0,.18)}
 #a3d-shell.collapsed #a3d-leftpanel{width:0;opacity:0;border-right:0}
 /* __acad3dV166b: the panel's edge, dragged to size it as Properties' is; inside the panel, so the
    drawing beside it keeps every pixel */
@@ -74,15 +74,15 @@ body.a3d-tier-phone #a3d-rail .a3d-railbtn::after,body.a3d-tier-phone #a3d-rail 
 body.a3d-tier-phone #a3d-rail .a3d-railbtn svg,body.a3d-tier-phone #a3d-rail .a3d-railmore svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.6}
 body.a3d-tier-phone #a3d-rail .a3d-railbtn.active,body.a3d-tier-phone #a3d-rail .a3d-railmore.on{color:#fff;background:rgba(255,255,255,.08)}
 /* __acad3dV374a: More stays at the right over the sliding tabs, and the fade beside it says there are more */
-body.a3d-tier-phone #a3d-rail .a3d-railmore{flex:0 0 60px;width:60px;margin-left:16px;position:sticky;right:0;z-index:1;border-radius:0;background:#262626;padding-right:env(safe-area-inset-right,0px)}
-body.a3d-tier-phone #a3d-rail .a3d-railmore.on{background:#3a3a3a}
-body.a3d-tier-phone #a3d-rail .a3d-railmore::before{content:'';position:absolute;right:100%;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(38,38,38,0),#262626);pointer-events:none}
+body.a3d-tier-phone #a3d-rail .a3d-railmore{flex:0 0 60px;width:60px;margin-left:16px;position:sticky;right:0;z-index:1;border-radius:0;background:#1d2125;padding-right:env(safe-area-inset-right,0px)}
+body.a3d-tier-phone #a3d-rail .a3d-railmore.on{background:#2f353c}
+body.a3d-tier-phone #a3d-rail .a3d-railmore::before{content:'';position:absolute;right:100%;top:0;bottom:0;width:22px;background:linear-gradient(90deg,rgba(29,33,37,0),#1d2125);pointer-events:none}
 body.light-theme.a3d-tier-phone #a3d-rail .a3d-railmore{background:#f6f6f4}
 body.light-theme.a3d-tier-phone #a3d-rail .a3d-railmore.on{background:#e6e6e3}
 body.light-theme.a3d-tier-phone #a3d-rail .a3d-railmore::before{background:linear-gradient(90deg,rgba(246,246,244,0),#f6f6f4)}
 body.a3d-tier-phone #a3d-shell.collapsed:not([data-tab$="craft"]) #a3d-rail .a3d-railbtn.active{color:#9aa3ad;background:transparent}   /* shut: no tab is the one showing */
 body.a3d-tier-phone #a3d-railutil{display:none}
-body.a3d-tier-phone.a3d-railutil-open #a3d-railutil{display:flex;flex-direction:column;gap:4px;position:fixed;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:6px;background:#262626;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+body.a3d-tier-phone.a3d-railutil-open #a3d-railutil{display:flex;flex-direction:column;gap:4px;position:fixed;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:6px;background:#1d2125;border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 body.a3d-tier-phone.a3d-railutil-open #a3d-railutil .a3d-ru{width:44px;height:44px}
 body.a3d-tier-phone #a3d-leftpanel{left:0;width:min(360px,88vw);border-radius:0 14px 0 0}
 body.a3d-tier-phone #a3d-shell.collapsed #a3d-leftpanel{width:min(360px,88vw)}

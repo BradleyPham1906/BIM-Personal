@@ -1,6 +1,6 @@
 import { paint } from '../map/terrain-3d.js';
 import { bimLtMenuOpen } from '../sheets/layout-tabs.js';
-import { bimCsGet, bimCsKeep } from './clean-screen.js';
+import { bimCsFit, bimCsGet, bimCsKeep } from './clean-screen.js';
 
 /* tool-place.js -- V394 (docs/work-orders/v394/SPEC.md): the step's toolbar stands where the person puts it: at the foot, the top or a side of
    the drawing. Its grip is dragged, or pressed for the four places, or moved with the arrow keys. A phone keeps it at the foot.
@@ -24,7 +24,7 @@ function bimTbApply(){
 function bimTbSet(p){
   p=bimTbValid(p);
   if(p===bimTbNow())return p;
-  bimCsGet().bar=p;bimCsKeep();bimTbApply();paint();
+  bimCsGet().bar=p;bimCsKeep();bimTbApply();bimCsFit();paint();
   return p;
 }
 function bimTbGrip(){
