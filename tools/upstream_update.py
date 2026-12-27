@@ -55,6 +55,13 @@ class Failed(Exception):
     pass
 
 
+def failed_lines(out, last=25, most=40):
+    """The last lines of a failed command, after any line further up that says what failed."""
+    lines = out.strip().splitlines()
+    up = [x for x in lines[:-last] if re.match(r'\s*(FAIL\b|not ok\b)', x)][:most]
+    return '\n'.join(up + (['...'] if up else []) + lines[-last:])
+
+
 def run(cmd, cwd=ROOT, log=None):
     """Runs a command; raises Failed with its last lines when it fails."""
     # V374c: the browser checks are written in metres; a US English browser starts a new project in feet
@@ -63,7 +70,7 @@ def run(cmd, cwd=ROOT, log=None):
     if log is not None:
         log.append('$ ' + ' '.join(cmd) + '\n' + '\n'.join(out.strip().splitlines()[-12:]))
     if p.returncode:
-        raise Failed('`%s` failed:\n%s' % (' '.join(cmd), '\n'.join(out.strip().splitlines()[-25:])))
+        raise Failed('`%s` failed:\n%s' % (' '.join(cmd), failed_lines(out)))
     return out
 
 
