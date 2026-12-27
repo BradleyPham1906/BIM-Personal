@@ -2560,6 +2560,11 @@ body.light-theme .a3d-mnno{color:#5a6067}
 .a3d-tp small{display:block;margin-top:8px;color:#9aa0a6;max-width:280px}
 body.light-theme .a3d-tp{border-color:#d5d9de}
 body.light-theme .a3d-tp small{color:#5a6067}
+
+/* ---- V396: parking in the Mass card (js/engine/site-tools/parking-lot-run.js) ---- */
+.a3d-pkc{margin-top:12px;padding-top:10px;border-top:1px solid #3a4048}
+.a3d-pkc select{flex-basis:120px}
+body.light-theme .a3d-pkc{border-color:#d5d9de}
 /* ---- V369: the options' menu in the path bar's card, and the options compared (js/engine/sheets/design-options.js) ---- */
 .a3d-pa.opt{color:#fff}
 .a3d-pa.opt::after{content:"";width:5px;height:5px;margin:-3px 2px 0 0;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
@@ -3679,6 +3684,7 @@ body.a3d-tier-phone .a3d-cgrip{display:none}
     ['JOIN',['J'],'join','Join lines end to end into polylines, or two walls into one'],
     ['ALIGN',['AL'],'align','Align objects to the first selected'],
     ['DRAWLOT',['LOTDRAW'],'drawLot','Draw the lot on the map, corner by corner'],
+    ['PARKING',['PARKINGLAYOUT'],'parking','Parking laid out on the lot, round the buildings, and counted'],
     ['TEMPLATE',['STARTFROM'],'startTemplate','Start a design from a template: homes, mixed use or industrial'],
     ['PROGRAM',['ROOMTABLE'],'program','The rooms in a table: what is asked for beside what is in the model, both ways'],
     ['AREAS',['AREAPANEL'],'areas','The areas by department, name, storey or use, against what is asked for'],
@@ -24599,7 +24605,7 @@ function bimOpnToWall(rect, len, height) {
   function bimLayerAlpha(o){
     var ly=bimLayerOf(o),t=ly?+ly.transparency:0,a=(isFinite(t)&&t>0)?1-Math.min(90,t)/100:1;
     if(A3D_PLOT.on)return A3D_PLOT.pres?a:1;
-    if(bimObjLayerState(o).locked)a*=1-BIM_LOCK_FADE/100;
+    if(!o.parking&&bimObjLayerState(o).locked)a*=1-BIM_LOCK_FADE/100;   /* __acad3dV396: parking is pinned, not set aside */
     return a;
   }
   function bimLayerLook(o){
@@ -27755,7 +27761,7 @@ function bimDsOuter(parts,bodies){
 function bimDsAll(){
   var made=bimBldValid(A3D.bimModel),rest=[],parts=[],B,out,top=-Infinity,roofs;
   A3D.objs.forEach(function(o){
-    if(!o||o.envelope||(o.made&&made))return;   /* __acad3dV367: the zoning envelope is not a building */
+    if(!o||o.envelope||o.parking||(o.made&&made))return;   /* __acad3dV367: the zoning envelope is not a building */
     if(o.bim&&o.bim.building){if(bimDsSolid(o))parts.push(o);}else rest.push(o);
   });
   if(!parts.length)return {objs:rest,roofs:[],by:''};
@@ -27828,11 +27834,11 @@ function bimDsStudy(ids){
   function bimSimRampCol(f){f=Math.max(0,Math.min(1,f));return BIM_SIM_RAMP[Math.min(BIM_SIM_RAMP.length-1,Math.floor(f*BIM_SIM_RAMP.length))];}
   /* the model's shape, to say when a result is out of date */
   function bimSimStamp(){
-    var s=A3D.objs.length+':',i,o,m;
-    for(i=0;i<A3D.objs.length;i++){o=A3D.objs[i];m=o.mesh;s+=(m&&m.v?m.v.length:0)+(o.pos?','+o.pos.join(','):'')+(o.survey?'s'+o.survey.length+'r'+(o.rev||0):'')+';';}
+    var L=A3D.objs.filter(function(q){return !q.parking;}),s=L.length+':',i,o,m;   /* __acad3dV396: paint on the ground shades nothing */
+    for(i=0;i<L.length;i++){o=L[i];m=o.mesh;s+=(m&&m.v?m.v.length:0)+(o.pos?','+o.pos.join(','):'')+(o.survey?'s'+o.survey.length+'r'+(o.rev||0):'')+';';}
     var h=0,j,k;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;
     /* __acad3dV172c: where the vertices are, not only how many: a mesh reshaped with the same count changed nothing above */
-    for(i=0;i<A3D.objs.length;i++){m=A3D.objs[i].mesh;if(!m||!m.v)continue;
+    for(i=0;i<L.length;i++){m=L[i].mesh;if(!m||!m.v)continue;
       for(j=0;j<m.v.length;j++)for(k=0;k<3;k++)h=(h*31+Math.round((m.v[j][k]||0)*1000))|0;}
     return h+':'+(bimTrueNorthDeg())+':'+JSON.stringify(bimSunSettings());
   }
@@ -37376,7 +37382,8 @@ var BIM_ZD_SAY={
     });
     row('Inside the envelope','Every element, in plan and in height','Every element',has?(pr.outside.length?pr.outside.length+' outside':'All inside'):'—',has?!pr.outside.length:null);
     R.push({grp:'Parking'});
-    row('Parking spaces','Required at the yield',C.parking+' required','Not modelled',null);
+    var pk=bimPkCount();   /* __acad3dV396 */
+    row('Parking spaces','Required at the yield',C.parking+' required',pk===null?'Not modelled':pk+' laid out',pk===null?null:pk>=C.parking);
     return R;
   }
   function bimZnTableHtml(C){
@@ -42621,6 +42628,312 @@ function bimFmCut(ring,p,n,area){
   /* Match bimPolyArea's order of operations when bracketing the target. */
   return clip(hi);
 }
+/* parking-lot.js -- V396 (docs/work-orders/v396/SPEC.md): parking on the lot round the buildings, the part without the app. Pure.
+   CivilCraft's own engine (runtime/civilcraft-app, parking.js: rows, islands, accessible spaces) lays the rows out; it does not say whether
+   a car can get to them. This file adds that: a drive across the rows, the way in from the street, only the rows a car can reach,
+   and no more of them than are needed. A plan is worked out in a frame turned so the rows run along u. */
+var BIM_PK={clear:1.5,edge:1.5,step:0.25,island:1.8,run:10};
+/* a space, its aisle and a drive, in metres. United States: 9 by 18 ft on a 24 ft aisle, usual sizes and no rule; elsewhere S, the registry's */
+function bimPkSizes(us,S){return us?{w:2.7432,l:5.4864,aisle:7.3152,drive:6.096,edge:1.524}:{w:S.width,l:S.length,aisle:S.aisle90,drive:5.5,edge:BIM_PK.edge};}
+/* spaces asked for: a home, and for each 100 m2 of other floor; g: those in the design's own garages. {all, lot} */
+function bimPkNeed(homes,other,park,per,g){
+  var all=Math.max(0,Math.ceil((homes||0)*(park||0)+(other||0)/100*(per||0)-1e-9));
+  return {all:all,lot:Math.max(0,all-(g||0))};
+}
+function bimPkTo(p,F){return [p[0]*F.c+p[1]*F.s,p[1]*F.c-p[0]*F.s];}
+function bimPkAt(p,F){return [p[0]*F.c-p[1]*F.s,p[0]*F.s+p[1]*F.c];}
+function bimPkBox(u0,u1,v0,v1){return [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];}
+function bimPkSum(P){var a=0,i,q;for(i=0;i<P.length;i++){q=P[(i+1)%P.length];a+=P[i][0]*q[1]-q[0]*P[i][1];}return a/2;}
+/* P inside the convex Q */
+function bimPkClip(P,Q){
+  var s=bimPkSum(Q)<0?-1:1,out=P,i;
+  function cut(R,a,b){
+    var o=[];
+    function side(p){return s*((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]));}
+    R.forEach(function(p,j){
+      var q=R[(j+1)%R.length],x=side(p),y=side(q),t;
+      if(x>=0)o.push(p);
+      if((x>0&&y<0)||(x<0&&y>0)){t=x/(x-y);o.push([p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]);}
+    });
+    return o;
+  }
+  for(i=0;i<Q.length&&out.length;i++)out=cut(out,Q[i],Q[(i+1)%Q.length]);
+  return out;
+}
+/* a building and the ground kept clear round it: one outline when it has no sharp corner and none that goes in, else its own and a strip along each side */
+function bimPkGrow(P,d){
+  var out=[P],s=bimPkSum(P)<0?-1:1,M=P.map(function(p,i){
+    var a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length],x=p[0]-a[0],y=p[1]-a[1],u=b[0]-p[0],v=b[1]-p[1],l=Math.sqrt(x*x+y*y),m=Math.sqrt(u*u+v*v),k;
+    if(l<1e-6||m<1e-6)return null;
+    x/=l;y/=l;u/=m;v/=m;k=1+x*u+y*v;
+    return s*(x*v-y*u)<-1e-9||k<0.5?null:[p[0]+s*d*(y+v)/k,p[1]-s*d*(x+u)/k];
+  });
+  if(M.every(Boolean))return [M];
+  P.forEach(function(a,i){
+    var b=P[(i+1)%P.length],x=b[0]-a[0],y=b[1]-a[1],l=Math.sqrt(x*x+y*y);
+    if(l<1e-6)return;
+    x*=d/l;y*=d/l;
+    out.push([[a[0]-x-y,a[1]-y+x],[b[0]+x-y,b[1]+y+x],[b[0]+x+y,b[1]+y-x],[a[0]-x+y,a[1]-y-x]]);
+  });
+  return out;
+}
+/* which ways the rows may run, and where a drive may cross them: [{deg, u}], u null for none; the likeliest first */
+function bimPkTries(S){
+  var D=[],out=[];
+  function add(d){d=((d%180)+180)%180;if(!D.some(function(x){var e=Math.abs(x-d);return e<1||e>179;}))D.push(d);}
+  function by(L){
+    return L.map(function(s){var x=s[1][0]-s[0][0],y=s[1][1]-s[0][1];return {l:Math.sqrt(x*x+y*y),d:Math.atan2(y,x)*180/Math.PI};})
+      .sort(function(a,b){return b.l-a.l;});
+  }
+  by(S.fronts).slice(0,2).concat(by(S.area.map(function(p,i){return [p,S.area[(i+1)%S.area.length]];})).slice(0,1)).forEach(function(e){add(e.d);add(e.d+90);});
+  D.slice(0,4).forEach(function(d){
+    var t=d*Math.PI/180,F={c:Math.cos(t),s:Math.sin(t)},A=S.area.map(function(p){return bimPkTo(p,F)[0];}),w=S.o.drive,
+      lo=Math.min.apply(null,A)+0.3,hi=Math.max.apply(null,A)-0.3-w,U=[],i;
+    function at(u){if(u>=lo-0.01&&u<=hi+0.01&&!U.some(function(x){return x!==null&&Math.abs(x-u)<0.5;}))U.push(u);}
+    U.push(null);at(lo);at(hi);
+    S.holes.forEach(function(H){var h=H.map(function(p){return bimPkTo(p,F)[0];});at(Math.min.apply(null,h)-S.clear-w);at(Math.max.apply(null,h)+S.clear);});
+    U=U.slice(0,9);
+    for(i=1;i<6;i++)at(lo+(hi-lo)*i/6);
+    U.forEach(function(u,k){out.push({deg:d,u:u,k:k});});
+  });
+  return out.sort(function(a,b){return a.k-b.k;});
+}
+/* one plan, or null when nothing fits. lay: the engine's layout(); S: {area, holes, grown, fronts, at, clear, o}; cut: ground left out */
+function bimPkTry(lay,S,T,cut){
+  var t=T.deg*Math.PI/180,F={c:Math.cos(t),s:Math.sin(t)},o=S.o,w=o.drive,to=function(p){return bimPkTo(p,F);},
+    A=S.area.map(to),H=S.grown.concat(cut||[]).map(function(h){return h.map(to);}),X=S.fronts.map(function(f){return f.map(to);}),B=[],L,G,V,v,run=null,R;
+  function inside(P,p){var c=false,i,j;for(i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>p[1])!==(P[j][1]>p[1])&&p[0]<(P[j][0]-P[i][0])*(p[1]-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;return c;}
+  function clear(p){return !H.some(function(h){return inside(h,p);});}
+  function near(p){
+    return X.some(function(f){
+      var x=f[1][0]-f[0][0],y=f[1][1]-f[0][1],k=Math.max(0,Math.min(1,((p[0]-f[0][0])*x+(p[1]-f[0][1])*y)/(x*x+y*y||1)));
+      x=f[0][0]+x*k-p[0];y=f[0][1]+y*k-p[1];
+      return x*x+y*y<0.25;
+    });
+  }
+  /* how far from the middle of an end, going d, to the street; null when something is in the way or it is farther than most */
+  function out(p,d,half,most){
+    var s,q;
+    for(s=0;s<=most+1e-9;s+=BIM_PK.step){
+      q=[p[0]+d[0]*s,p[1]+d[1]*s];
+      if(!inside(A,q))return near(q)?s:null;
+      if(!clear(q)||!clear([q[0]-d[1]*half,q[1]+d[0]*half])||!clear([q[0]+d[1]*half,q[1]-d[0]*half]))return null;
+    }
+    return null;
+  }
+  if(T.u!==null){   /* the drive: the stretches of it that are on the lot and clear of the buildings */
+    V=A.map(function(p){return p[1];});
+    for(v=Math.min.apply(null,V);v<=Math.max.apply(null,V)+BIM_PK.step;v+=BIM_PK.step){
+      if([0.02,0.25,0.5,0.75,0.98].every(function(k){var p=[T.u+w*k,v];return inside(A,p)&&clear(p);})){if(!run)run=[v,v];run[1]=v;}
+      else{if(run&&run[1]-run[0]>=w)B.push(run);run=null;}
+    }
+    if(run&&run[1]-run[0]>=w)B.push(run);
+    if(!B.length)return null;
+  }
+  L=lay(S.area.map(function(p){return {x:p[0],y:p[1]};}),{units:'m',region:'us',angle:90,traffic:'two',stallW:o.w,stallL:o.l,aisleW:o.aisle,orientation:T.deg,setback:o.edge,
+    islandW:BIM_PK.island,maxRun:BIM_PK.run,endIslands:true,accessible:o.acc===undefined?null:o.acc,entrance:{x:S.at[0],y:S.at[1]},
+    holes:S.grown.concat(cut||[],B.map(function(b){return bimPkBox(T.u,T.u+w,b[0],b[1]).map(function(p){return bimPkAt(p,F);});})).map(function(h){return h.map(function(p){return {x:p[0],y:p[1]};});})});
+  if(!L.counts.total)return null;
+  function box(P){
+    var q=P.map(function(p){return to([p.x,p.y]);}),u=q.map(function(p){return p[0];}),z=q.map(function(p){return p[1];});
+    return {u0:Math.min.apply(null,u),u1:Math.max.apply(null,u),v0:Math.min.apply(null,z),v1:Math.max.apply(null,z)};
+  }
+  G=L.aisles.map(function(a){var b=box(a.poly);b.n=0;b.link=[];b.in0=b.u0;b.in1=b.u1;return b;});
+  function put(list,kind){
+    return list.map(function(s){
+      var b=box(s.poly),u=(b.u0+b.u1)/2,z=(b.v0+b.v1)/2;
+      b.k=kind||s.kind;
+      b.a=G.map(function(a,i){return i;}).filter(function(i){var a=G[i];return u>a.u0-0.01&&u<a.u1+0.01&&z>a.v0-o.l&&z<a.v1+o.l;})[0];
+      b.up=b.a!==undefined&&z>(G[b.a].v0+G[b.a].v1)/2;
+      if(!kind&&b.a!==undefined)G[b.a].n++;
+      return b;
+    });
+  }
+  R={T:T,F:F,A:A,B:B,G:G,spaces:put(L.stalls),hatch:put(L.accessAisles,'aisle'),islands:put(L.islands,'island'),need:L.counts.required,cut:cut||[]};
+  /* which aisle opens on which stretch of the drive, and which end of what opens on the street */
+  G.forEach(function(a,i){
+    var m=(a.v0+a.v1)/2,h=(a.v1-a.v0)/2*0.9,most=2*o.w+o.edge+0.5;
+    B.forEach(function(b,j){
+      var gap=T.u>a.u1-0.2?T.u-a.u1:a.u0-T.u-w,right=T.u>a.u1-0.2,q=right?a.u1:a.u0,s;
+      if(gap<-0.2||gap>most||a.v0<b[0]-0.3||a.v1>b[1]+0.3)return;
+      for(s=0;s<gap;s+=BIM_PK.step)if(!clear([q+(right?s:-s),m])||!inside(A,[q+(right?s:-s),m]))return;
+      a.link.push({b:j,right:right,to:right?T.u:T.u+w});
+    });
+    a.out=[[a.u0,-1],[a.u1,1]].map(function(e){var d=out([e[0],m],[e[1],0],h,most);return d===null?null:{i:i,side:e[1],d:d,l:a.u1-a.u0};}).filter(Boolean)[0]||null;
+  });
+  R.gate=B.map(function(b,j){
+    return [[b[0],-1],[b[1],1]].map(function(e){var d=out([T.u+w/2,e[0]],[0,e[1]],w*0.4,w+1);return d===null?null:{b:j,side:e[1],d:d};}).filter(Boolean)[0]||null;
+  });
+  bimPkJoin(R);
+  R.n=0;R.paved=0;
+  G.forEach(function(a){if(a.on){R.n+=a.n;R.paved+=(a.u1-a.u0)*(a.v1-a.v0);}});
+  B.forEach(function(b,j){if(R.used[j])R.paved+=w*(R.used[j][1]-R.used[j][0]);});
+  return R.n?R:null;
+}
+/* the fewest ways in from the street that reach all a car can reach: a drive first, then the longest aisle. Marks each aisle on, and
+   how much of each stretch of the drive is used. skip: {i: true}, aisles taken as if they were not there */
+function bimPkJoin(R,skip){
+  var no=skip||{},on={},bOn={},used=R.B.map(function(){return null;}),gates=[],L=R.gate.filter(Boolean).concat(R.G.map(function(a,i){return no[i]?null:a.out;}).filter(Boolean).sort(function(a,b){return b.l-a.l;}));
+  function use(j,a,b){used[j]=used[j]?[Math.min(used[j][0],a),Math.max(used[j][1],b)]:[a,b];}
+  function flood(g){
+    var q=[g.b===undefined?['a',g.i]:['b',g.b]],x;
+    while(q.length){
+      x=q.shift();
+      if(x[0]==='a'){
+        if(on[x[1]]||no[x[1]])continue;
+        on[x[1]]=true;
+        R.G[x[1]].link.forEach(function(k){use(k.b,R.G[x[1]].v0,R.G[x[1]].v1);q.push(['b',k.b]);});
+      }else{
+        if(bOn[x[1]])continue;
+        bOn[x[1]]=true;
+        R.G.forEach(function(a,i){if(a.link.some(function(k){return k.b===x[1];}))q.push(['a',i]);});
+      }
+    }
+  }
+  L.forEach(function(g){
+    if(g.b===undefined?on[g.i]:bOn[g.b])return;
+    if(g.b!==undefined&&!R.G.some(function(a,i){return !no[i]&&a.link.some(function(k){return k.b===g.b;});}))return;   /* a drive to nothing */
+    gates.push(g);flood(g);
+  });
+  gates.forEach(function(g){if(g.b!==undefined&&used[g.b])use(g.b,R.B[g.b][g.side<0?0:1],R.B[g.b][g.side<0?0:1]);});
+  if(!skip){R.G.forEach(function(a,i){a.on=!!on[i];});R.used=used;R.gates=gates;}
+  return Object.keys(on).length;
+}
+/* is plan a better than b: as many as are needed (need 0: the most), then the least paving for each */
+function bimPkBetter(a,b,need){
+  var x,y;
+  if(!a||!b)return !!a;
+  x=need?Math.min(a.n,need):a.n;y=need?Math.min(b.n,need):b.n;
+  return x!==y?x>y:a.paved/a.n<b.paved/b.n-1e-6;
+}
+/* the ground an aisle and its spaces take, from u0 to u1, back on the lot */
+function bimPkHole(R,a,l,u0,u1){return bimPkBox(u0===undefined?a.u0-0.05:u0,u1===undefined?a.u1+0.05:u1,a.v0-l+0.05,a.v1+l-0.05).map(function(p){return bimPkAt(p,R.F);});}
+/* the best plan finished: what no car can reach is left out and laid again, then what is not needed, from the far end */
+function bimPkFinish(lay,S,R,need){
+  var k,q,L,ex,n,no,side,far,l=S.o.l,tries=0,fixed={};
+  function key(a){return Math.round(a.v0)+'|'+Math.round(a.u0);}
+  function off(a){var c=bimPkAt([(a.u0+a.u1)/2,(a.v0+a.v1)/2],R.F),x=c[0]-S.at[0],y=c[1]-S.at[1];return x*x+y*y;}
+  /* laid again until a car reaches every row of it, so that the accessible spaces are never in one that is left out */
+  function settle(r){
+    var i,out;
+    for(i=0;r&&i<5;i++){
+      out=r.G.filter(function(x){return !x.on&&x.n;});
+      if(!out.length)return r;
+      r=bimPkTry(lay,S,r.T,r.cut.concat(out.map(function(x){return bimPkHole(r,x,l);})));
+    }
+    return null;
+  }
+  function again(h){q=settle(bimPkTry(lay,S,R.T,R.cut.concat(h)));return !!q;}
+  R=settle(R)||R;
+  if(!need)return R;
+  while(R.n>need&&tries++<8){   /* whole aisles, the farthest from the building first; several at once while there is much too much */
+    ex=R.n-need;n=R.G.filter(function(x){return x.on;}).length;no={};L=[];
+    R.G.map(function(x,i){return {x:x,i:i,d:off(x)};}).filter(function(e){return e.x.on&&!fixed[key(e.x)];}).sort(function(e,f){return f.d-e.d;}).forEach(function(e){
+      if(e.x.n>ex||(L.length&&ex-e.x.n<need*0.2))return;
+      no[e.i]=true;
+      if(bimPkJoin(R,no)!==n-L.length-1){delete no[e.i];return;}
+      L.push(e.x);ex-=e.x.n;
+    });
+    if(!L.length)break;
+    if(again(L.map(function(x){return bimPkHole(R,x,l);}))&&q.n>=need&&q.n<R.n)R=q;else L.forEach(function(x){fixed[key(x)]=1;});
+  }
+  for(tries=0;tries<3&&R.n>need;tries++){   /* then an aisle made shorter */
+    L=R.G.filter(function(x){return x.on&&x.n>2;}).sort(function(x,y){return off(y)-off(x);});
+    far=null;
+    L.some(function(x){
+      side=x.link.length?(x.link[0].right?-1:1):x.out?-x.out.side:1;
+      for(k=Math.ceil((R.n-need)/2)+1;k>0;k--){
+        if(k*S.o.w>x.u1-x.u0-2*S.o.w)continue;
+        if(again([side<0?bimPkHole(R,x,l,undefined,x.u0+k*S.o.w):bimPkHole(R,x,l,x.u1-k*S.o.w)])&&q.n>=need&&q.n<R.n){far=q;return true;}
+      }
+      return false;
+    });
+    if(!far)break;
+    R=far;
+  }
+  return R;
+}
+/* a finished plan as outlines on the lot: {n, acc, van, short, ways, area, pave, spaces, hatch, islands} */
+function bimPkDraw(S,R){
+  var o=S.o,w=o.drive,pave=[],sum=0,N={n:0,acc:0,van:0,short:0,ways:R.gates.length};
+  function at(P){return P.map(function(p){return bimPkAt(p,R.F);});}
+  function road(P){var c=bimPkClip(R.A,P),s=Math.abs(bimPkSum(c));if(c.length>2&&s>0.05){pave.push(at(c));sum+=s;}}
+  function on(L){return L.filter(function(s){return s.a!==undefined&&R.G[s.a].on;});}
+  function ring(b){return at(bimPkBox(b.u0,b.u1,b.v0,b.v1));}
+  var E={};
+  R.gates.forEach(function(g){if(g.b===undefined)E[g.i]=g;});
+  R.G.forEach(function(a,i){
+    var u0=a.u0,u1=a.u1,g=E[i];
+    if(!a.on)return;
+    a.link.forEach(function(k){if(k.right)u1=Math.max(u1,k.to);else u0=Math.min(u0,k.to);});
+    if(g&&g.side<0)u0=Math.min(u0,a.u0-g.d-o.aisle);
+    if(g&&g.side>0)u1=Math.max(u1,a.u1+g.d+o.aisle);
+    road(bimPkBox(u0,u1,a.v0,a.v1));
+  });
+  R.B.forEach(function(b,j){
+    var v=R.used[j],g=R.gates.filter(function(x){return x.b===j;})[0];
+    if(!v)return;
+    v=[Math.max(b[0],v[0]),Math.min(b[1],v[1])];
+    if(g){if(g.side<0)v[0]=b[0]-g.d-w;else v[1]=b[1]+g.d+w;}
+    road(bimPkBox(R.T.u,R.T.u+w,v[0],v[1]));
+  });
+  /* the spaces: each row's paving in one piece */
+  var rows={},sp=on(R.spaces),ha=on(R.hatch);
+  sp.concat(ha).forEach(function(s){var k=s.a+(s.up?'+':'-');(rows[k]=rows[k]||[]).push(s);});
+  Object.keys(rows).forEach(function(k){
+    var run=null;
+    rows[k].sort(function(a,b){return a.u0-b.u0;}).forEach(function(s){
+      if(run&&s.u0-run.u1<0.05){run.u1=s.u1;return;}
+      if(run)road(bimPkBox(run.u0,run.u1,run.v0,run.v1));
+      run={u0:s.u0,u1:s.u1,v0:s.v0,v1:s.v1};
+    });
+    if(run)road(bimPkBox(run.u0,run.u1,run.v0,run.v1));
+  });
+  sp.forEach(function(s){N.n++;if(s.k!=='standard')N.acc++;if(s.k==='van')N.van++;});
+  N.short=Math.max(0,R.need-N.acc);
+  N.area=sum;N.pave=pave;
+  N.spaces=sp.map(function(s){return {p:ring(s),k:s.k,up:s.up};});N.hatch=ha.map(ring);N.islands=on(R.islands).map(ring);
+  return N;
+}
+/* the painted lines: the two sides of every space once each, and three strokes over the ground beside an accessible one: [[a, b], ...] */
+function bimPkLines(N){
+  var seen={},out=[];
+  function side(a,b){
+    var k=[a,b].map(function(p){return Math.round(p[0]*20)+','+Math.round(p[1]*20);}).sort().join('|');
+    if(!seen[k]){seen[k]=1;out.push([a,b]);}
+  }
+  N.spaces.forEach(function(s){side(s.p[0],s.p[3]);side(s.p[1],s.p[2]);});
+  N.hatch.forEach(function(p){
+    side(p[0],p[3]);side(p[1],p[2]);
+    [0.2,0.45,0.7].forEach(function(f){
+      function on(a,b,k){return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];}
+      out.push([on(p[0],p[3],f),on(p[1],p[2],f+0.12)]);
+    });
+  });
+  return out;
+}
+/* ---- where the drawing is painted face by face (a print, a sheet): what lies flat on the ground goes under what stands on it ---- */
+var BIM_PK_ORDER={pave:1,acc:2,line:3,island:4};
+/* 0 for a solid that ends below the paving, then the parking's own parts in their order, then the rest. V: its corners */
+function bimPkRank(o,V){return o.parking?BIM_PK_ORDER[o.parking]:{top:V.reduce(function(m,p){return Math.max(m,p[1]);},-Infinity)};}
+function bimPkUp(w){
+  var a=0,i,q;
+  for(i=0;i<w.length;i++){q=w[(i+1)%w.length];a+=w[i][2]*q[0]-q[2]*w[i][0];}
+  return a>1e-9;
+}
+/* the order of the faces, far to near; with parking on open ground, that first. On a terrain it is one of its faces like any other */
+function bimPkOrder(L){
+  var on=L.some(function(p){return p.o.parking;})&&!L.some(function(p){return p.o.t==='terrain';}),y=Infinity;
+  if(on)L.forEach(function(p){if(p.o.parking&&p.o.mesh)y=Math.min(y,p.o.mesh.v[0][1]);});
+  function c(p){return !on?0:typeof p.at==='number'?p.at:p.at&&p.at.top<=y+0.02?0:5;}
+  return function(a,b){return c(a)-c(b)||b.z-a.z;};
+}
+/* in words: how many against what is needed */
+function bimPkSay(n,need,g){
+  var t=n+(n===1?' space':' spaces')+(g?' on the lot and '+g+' in the building':''),all=n+(g||0);
+  if(!need)return t;
+  return t+'. '+need+(need===1?' is':' are')+' needed: '+(all===need?'just enough':all>need?(all-need)+' to spare':(need-all)+' short');
+}
 /* start-kinds.js -- V385 (docs/work-orders/v385/SPEC.md): the three ready templates, the pure part. What each is, the uses it needs, and
    its first design inside the lot's limits. Lengths in metres, outlines [[x, z], ...]. */
 var BIM_TP_KINDS=[
@@ -43112,6 +43425,297 @@ function bimMnWire(){
   },true);
   ['pointerup','pointercancel'].forEach(function(n){window.addEventListener(n,stop,true);});
   window.addEventListener('blur',stop);   /* the window's own: a button drawn again also blurs */
+}
+/* parking-lot-run.js -- V396 (docs/work-orders/v396/SPEC.md): parking laid out from the steps. One press in the Mass card lays out the open
+   ground of the lot, or a closed shape that is chosen; it follows the design, and is counted against the spaces asked for. The rows come
+   from CivilCraft's own engine, loaded when first asked for; parking-lot.js says which of them a car can reach. Drawn as pinned solids
+   on a locked layer, Parking; the paving keeps the record: o.park {set, n, acc, van, short, ways, area, sig}. */
+var A3D_PK={eng:null,run:0,busy:false,why:'',open:false,set:{},rev:-1,objs:null,now:null,tried:''};
+var BIM_PK_UNDER=2.5;   /* what starts higher than this over the lot has parking under it */
+var BIM_PK_DRAW=[['pave','paving','#8d9298',0,0.04],['acc','accessible','#2f6db5',0.04,0.03],['line','marking','#f7f8f9',0.07,0.02],['island','planting','#86a874',0,0.18]];
+/* ---- the engine ---- */
+function bimPkEngine(){
+  var D=A3D_PK;
+  if(!D.eng){
+    D.eng=Promise.resolve().then(function(){
+      return new Function('u','return import(u);')(new URL(String(bimLbBase())+CIVIL_CRAFT_APP.dir+'assets/apps/civilcraft/0.13/parking.js',document.baseURI).href);
+    }).then(function(m){return m.layout;});
+    D.eng.then(null,function(){D.eng=null;});
+  }
+  return D.eng;
+}
+/* ---- the facts ---- */
+function bimPkRec(){return A3D.objs.filter(function(o){return !!o.park;})[0]||null;}
+function bimPkSet(){var r=bimPkRec();return r?r.park.set||{}:A3D_PK.set;}
+function bimPkUs(){var p=bimStdPlace();return p?p.cc==='us':bimUnFeet();}
+/* the sizes in use: the usual ones of the place, and what was typed */
+function bimPkOpts(){
+  var r=bimPkRec(),S=bimPkSet(),us=r?!!r.park.us:bimPkUs(),o=bimPkSizes(us,{width:bimStd('parking.bay','width'),length:bimStd('parking.bay','length'),aisle90:bimStd('parking.bay','aisle90')});
+  ['w','l','aisle'].forEach(function(k){if(S[k]>0)o[k]=S[k];});
+  o.us=us;if(S.edge>=0)o.edge=S.edge;o.acc=S.acc>=0?S.acc:null;
+  return o;
+}
+/* what the design asks for: {homes, other (m2), g (spaces in its garages), all, lot} */
+function bimPkAsk(){
+  var F=bimDvFacts(),z=bimZn(),homes=0,other=F.rest||0,g=0,n;
+  bimUsageSummary(null).rows.forEach(function(r){
+    if(typeof r.values.bays==='number')g+=r.values.bays;
+    else if(typeof r.values.units==='number')homes+=r.values.units;
+    else other+=r.GFA;
+  });
+  n=bimPkNeed(homes,other,z.park,z.parkNon,g);
+  return {homes:homes,other:other,g:g,all:n.all,lot:n.lot};
+}
+/* a closed shape that parking can be laid out in: [[x, z], ...] */
+function bimPkRing(o){
+  var q,P;
+  if(!o||o.t!=='sketch'||o.closed===false||!o.pts||o.pts.length<3)return null;
+  q=bimObjOffset(o);P=bimFlattenSketch(o,0.05);
+  return P&&P.length>2?P.map(function(p){return [p[0]+q[0],p[1]+q[2]];}):null;
+}
+/* the outlines that stand in the way at height y: every solid from the ground to where a car drives under, and the other closed shapes */
+function bimPkBlocks(y,area,own){
+  var made=A3D.objs.some(function(o){return !!o.made;}),shape='',most=Math.abs(bimPolyArea(area))/2,out=[],loose=[];
+  A3D.objs.forEach(function(o){
+    var b,m,q,P;
+    if(o.parking||o.context||o.envelope||o.asset||o.id===own||!bimLayerShown(o)&&!o.made)return;
+    if(o.t==='sketch'){
+      P=bimPkRing(o);
+      if(P&&Math.abs(bimPolyArea(P))>1&&Math.abs(bimPolyArea(P))<most){out.push(P);shape=shape||o.name||'one of them';}
+      return;
+    }
+    if(o.bim&&o.bim.building&&made||!meshOf(o))return;
+    b=objBBox(o);
+    if(b.mn[1]>y+BIM_PK_UNDER||b.mx[1]<y+0.3)return;
+    if(bimMnIs(o)){
+      [Math.max(y,b.mn[1])+0.05,Math.min(y+BIM_PK_UNDER,b.mx[1])-0.05].forEach(function(h){bimMnLoops(o,h).forEach(function(l){out.push(l);});});
+      return;
+    }
+    m=meshOf(o);q=bimObjOffset(o);
+    P=bimBldHull(m.v.map(function(v){return [v[0]+q[0],v[2]+q[2]];}));
+    if(P.length>2)loose.push(P);
+  });
+  if(loose.length>40)loose=[bimBldHull([].concat.apply([],loose))];   /* a whole building of parts: the ground it covers */
+  return {holes:bimPkFew(out.concat(loose)),shape:shape};
+}
+/* each outline once */
+function bimPkFew(L){
+  var seen={};
+  return L.filter(function(P){var k=P.map(function(p){return Math.round(p[0]*20)+','+Math.round(p[1]*20);}).sort().join('|');if(seen[k])return false;seen[k]=1;return true;});
+}
+/* everything a plan is worked out from, and one string for it; null when there is no lot and no shape */
+function bimPkGround(){
+  var P=bimZnProperty(),z=bimZn(),G=P?bimZnLegs(P,z.frontLeg,z.legRoles):null,set=bimPkSet(),own=set.area?objById(set.area):null,area=bimPkRing(own),S,n=bimPkAsk(),fronts=[],y,c,t=0;
+  if(!area&&!G)return null;
+  y=P?(P.y||0)+bimObjOffset(P)[1]:(own.y||0)+bimObjOffset(own)[1];
+  if(G)G.legs.forEach(function(l){if(l.role==='front')fronts.push([l.a,l.b]);});
+  if(area){
+    S=area.map(function(p,i){return [p,area[(i+1)%area.length]];});
+    c=S.filter(function(s){return fronts.some(function(f){return s.every(function(p){return bimPkFar(p,f)<1;});});});
+    fronts=c.length?c:S;
+  }else area=G.ring;
+  c=bimPkBlocks(y,area,own&&own.id);
+  S={area:area,holes:c.holes,shape:c.shape,fronts:fronts,clear:BIM_PK.clear,o:bimPkOpts(),y:y,need:set.most?0:n.lot,ask:n};
+  S.grown=[].concat.apply([],S.holes.map(function(h){return bimPkGrow(h,BIM_PK.clear);}));
+  c=[0,0];
+  S.holes.forEach(function(h){var a=Math.abs(bimPolyArea(h)),m=bimPkMid(h);c[0]+=m[0]*a;c[1]+=m[1]*a;t+=a;});
+  S.at=t?[c[0]/t,c[1]/t]:bimPkMid(area);
+  S.sig=JSON.stringify([S.area,S.holes,S.fronts,S.o,S.y,S.need],function(k,v){return typeof v==='number'?Math.round(v*1000)/1000+0:v;});
+  return S;
+}
+function bimPkMid(P){return [P.reduce(function(s,p){return s+p[0];},0)/P.length,P.reduce(function(s,p){return s+p[1];},0)/P.length];}
+function bimPkFar(p,f){
+  var x=f[1][0]-f[0][0],y=f[1][1]-f[0][1],k=Math.max(0,Math.min(1,((p[0]-f[0][0])*x+(p[1]-f[0][1])*y)/(x*x+y*y||1)));
+  x=f[0][0]+x*k-p[0];y=f[0][1]+y*k-p[1];
+  return Math.sqrt(x*x+y*y);
+}
+/* once for each state of the project */
+function bimPkNow(){
+  var D=A3D_PK;
+  if(D.rev!==A3D_REV||D.objs!==A3D.objs){D.now=bimPkGround();D.rev=A3D_REV;D.objs=A3D.objs;}
+  return D.now;
+}
+/* ---- laying it out ---- */
+/* the plan for S, a little at a time so the page never stops: a promise of what to draw, null when nothing fits, false when another began */
+function bimPkWork(S){
+  var run=++A3D_PK.run,best=null,T=bimPkTries(S),i=0;
+  return bimPkEngine().then(function(lay){
+    return new Promise(function(res,rej){
+      (function on(){
+        var t=Date.now(),r;
+        try{
+          if(run!==A3D_PK.run){res(false);return;}
+          while(i<T.length&&Date.now()-t<20){r=bimPkTry(lay,S,T[i++]);if(bimPkBetter(r,best,S.need))best=r;}
+          if(i<T.length){setTimeout(on,0);return;}
+          res(best?bimPkDraw(S,bimPkFinish(lay,S,best,S.need)):null);
+        }catch(e){rej(e);}
+      })();
+    });
+  });
+}
+function bimPkMesh(L,y,h){
+  var v=[],f=[];
+  L.forEach(function(P){
+    var m=padMesh(sketchCCW(P),y,h),n=v.length;
+    m.v.forEach(function(p){v.push(p.map(function(x){return Math.round(x*1000)/1000;}));});
+    m.f.forEach(function(q){f.push(q.map(function(k){return k+n;}));});
+  });
+  return {v:v,f:f,fe:[]};   /* fe: no edge is drawn over it */
+}
+function bimPkStroke(s){
+  var x=s[1][0]-s[0][0],y=s[1][1]-s[0][1],l=Math.sqrt(x*x+y*y)||1,a=-y/l*0.05,b=x/l*0.05;
+  return [[s[0][0]+a,s[0][1]+b],[s[0][0]-a,s[0][1]-b],[s[1][0]-a,s[1][1]-b],[s[1][0]+a,s[1][1]+b]];
+}
+function bimPkClear(){A3D.objs=A3D.objs.filter(function(o){return !o.parking;});}
+/* N drawn in place of what was there; the parts keep their ids */
+function bimPkPut(S,N){
+  var had={},set=bimPkSet(),ly=bimLayerByName('Parking'),fresh=!ly,G={pave:N.pave,acc:N.spaces.filter(function(s){return s.k!=='standard';}).map(function(s){return s.p;}).concat(N.hatch),line:bimPkLines(N).map(bimPkStroke),island:N.islands};
+  A3D.objs.forEach(function(o){if(o.parking)had[o.parking]=o.id;});
+  if(fresh){ly=bimLayerNew({name:'Parking',color:'#8d9298'});if(ly)ly.locked=true;}   /* a press goes through to the lot */
+  bimPkClear();
+  BIM_PK_DRAW.forEach(function(d){
+    var o;
+    if(!G[d[0]].length)return;
+    o={id:had[d[0]]||'a3d-'+Date.now().toString(36)+'-'+(A3D.seq++),t:'solid',name:d[0]==='pave'?'Parking':'Parking, '+d[1],pos:[0,0,0],mesh:bimPkMesh(G[d[0]],S.y+d[3],d[4]),col:d[2],
+      layer:ly?ly.id:A3D.activeLayer,locked:true,bim:{type:d[1]},parking:d[0]};
+    if(d[0]==='pave')o.park={us:S.o.us,set:set,n:N.n,acc:N.acc,van:N.van,short:N.short,ways:N.ways,area:Math.round(N.area),sig:S.sig,rings:N.pave.map(function(P){return P.map(function(p){return [Math.round(p[0]*1000)/1000,Math.round(p[1]*1000)/1000];});})};
+    A3D.objs.push(o);
+  });
+}
+function bimPkShow(){
+  refreshTree();refreshLayers();refreshProps();paint();bimPbDraw();
+  if(/^(mass|all)$/.test(A3D_PA.open)&&!document.querySelector('#a3d-pacard input:focus,#a3d-pacard select:focus'))bimPbOpen(A3D_PA.open);
+}
+function bimPkFail(e){
+  A3D_PK.busy=false;
+  console.warn('[BIM] The parking could not be laid out',e);
+  A3D_PK.why='The parking engine could not be loaded: it needs the app\'s web address, or the internet';
+  return A3D_PK.why;
+}
+/* pressed: a promise of true when something was laid out */
+function bimPkLay(){
+  var S,D=A3D_PK,o=objById(A3D.sel),had=bimPkRec();
+  if(!had&&bimPkRing(o)&&!o.areaType)D.set={w:D.set.w,l:D.set.l,aisle:D.set.aisle,edge:D.set.edge,acc:D.set.acc,most:D.set.most,area:o.id};
+  D.rev=-1;S=bimPkNow();
+  if(!S){a3dToast('Draw the lot first, or choose a closed shape to park in');return Promise.resolve(false);}
+  D.busy=true;D.why='';bimPkShow();
+  return bimPkWork(S).then(function(N){
+    if(N===false)return false;
+    D.busy=false;
+    if(!N){
+      if(!had)D.set={w:D.set.w,l:D.set.l,aisle:D.set.aisle,edge:D.set.edge,acc:D.set.acc,most:D.set.most};
+      a3dToast('No parking fits: a row and its aisle need '+bimUnLenOr(S.o.l+S.o.aisle,bimDispNum(S.o.l+S.o.aisle,1)+' m')+' of open ground, and a way in from the street'+(S.shape?'. The shapes drawn on the lot are kept clear, such as '+S.shape+': choose one to park in it':''));bimPkShow();return false;
+    }
+    pushUndo();bimPkHeld(function(){bimPkPut(S,N);});
+    saveSoon();bimPkShow();
+    a3dToast(bimPkSay(N.n,S.ask.all,S.ask.g));
+    return true;
+  }).then(null,function(e){a3dToast(bimPkFail(e));bimPkShow();return false;});
+}
+function bimPkHeld(f){var was=undoSuspend;setUndoSuspend(true);try{f();}finally{setUndoSuspend(was);}}
+/* the design changed: the parking is laid out again, as part of the same undo step. Called by the path, never while a pointer is down */
+function bimPkFollow(){
+  var D=A3D_PK,r,S;
+  if(D.busy)return;
+  r=bimPkRec();
+  if(!r)return;
+  S=bimPkNow();
+  if(!S||S.sig===r.park.sig||S.sig===D.tried)return;
+  D.busy=true;D.tried=S.sig;
+  bimPkWork(S).then(function(N){
+    D.busy=false;
+    if(N===false||A3D_PA.down||bimPkRec()!==r||bimPkNow()!==S){D.tried='';return;}   /* changed again meanwhile: the next look sees it */
+    D.why='';
+    bimPkHeld(function(){if(N)bimPkPut(S,N);else{D.set=r.park.set||{};bimPkClear();}});
+    saveSoon();bimPkShow();
+    if(!N)a3dToast('The parking no longer fits and was taken out. Undo brings it back');
+  }).then(null,function(e){a3dToast(bimPkFail(e));bimPkShow();});
+}
+function bimPkOut(){
+  var r=bimPkRec();
+  A3D_PK.run++;A3D_PK.busy=false;
+  if(!A3D.objs.some(function(o){return !!o.parking;}))return false;
+  if(r)A3D_PK.set=r.park.set||{};
+  pushUndo();bimPkClear();saveSoon();bimPkShow();
+  return true;
+}
+/* a setting: kept with the parking, in one undo step, and laid out again by bimPkFollow */
+function bimPkPutSet(k,v){
+  var r=bimPkRec(),s={},x;
+  for(x in bimPkSet())s[x]=bimPkSet()[x];
+  if(v===null||v===undefined||v===false)delete s[k];else s[k]=v;
+  A3D_PK.tried='';
+  if(!r){A3D_PK.set=s;A3D_PK.rev=-1;bimPkShow();return true;}
+  pushUndo();
+  x={};Object.keys(r.park).forEach(function(q){x[q]=r.park[q];});x.set=s;r.park=x;
+  saveSoon();bimPkShow();bimPkFollow();
+  return true;
+}
+var BIM_PK_LIM={w:[2,5],l:[3.5,12],aisle:[3,15],edge:[0,30],acc:[0,500]};
+/* a field of the card */
+function bimPkField(t){
+  var k=t.getAttribute('data-pk'),v,L=BIM_PK_LIM[k];
+  if(k==='most')return bimPkPutSet('most',t.value==='most');
+  if(k==='park'||k==='per'){
+    v=parseFloat(String(t.value).replace(',','.'));
+    if(k==='per'&&bimUnFeet())v=v/0.9290304;   /* for each 1,000 square feet */
+    A3D_PK.tried='';
+    v=bimZnSet(k==='per'?'parkNon':'park',isFinite(v)?Math.round(v*1e4)/1e4:0);
+    bimPkShow();
+    return v;
+  }
+  v=String(t.value).trim()===''?null:k==='acc'?Math.round(Number(t.value)):bimUnGet(t);
+  if(v!==null&&!(v>=L[0]&&v<=L[1])){
+    a3dToast(k==='acc'?'From 0 to 500 accessible spaces, or nothing for the rule':'From '+bimUnLenOr(L[0],L[0]+' m')+' to '+bimUnLenOr(L[1],L[1]+' m'));
+    t.value=t.defaultValue;return false;
+  }
+  return bimPkPutSet(k,v);
+}
+/* a frame of the design, {x0, x1, y0, y1, z0, z1}, with its parking */
+function bimPkWide(b){
+  var r=bimPkRec();
+  if(!b||!r)return b;
+  r.park.rings.forEach(function(P){P.forEach(function(p){b.x0=Math.min(b.x0,p[0]);b.x1=Math.max(b.x1,p[0]);b.z0=Math.min(b.z0,p[1]);b.z1=Math.max(b.z1,p[1]);});});
+  return b;
+}
+/* ---- the card ---- */
+/* {n, acc, g} for the design's numbers: on the lot and in the building; null when no parking was laid out */
+function bimPkCount(){var r=bimPkRec();return r?r.park.n+bimPkAsk().g:null;}
+function bimPkCardHtml(){
+  var D=A3D_PK,r=bimPkRec(),S=r||bimZnProperty()||bimPkRing(objById(A3D.sel))?bimPkNow():null,h,n,o,z,p;
+  function b(a,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="pk:'+a+'">'+t+'</button>';}
+  function f(k,t,i){return '<label><span>'+t+'</span>'+i+'</label>';}
+  function num(k,v){return '<input type="text" inputmode="decimal" autocomplete="off" data-pk="'+k+'" value="'+bimEsc(v)+'">';}
+  if(!r&&!S&&!bimPkRing(objById(A3D.sel)))return '';
+  h='<div class="a3d-dc a3d-pkc"><b>Parking</b>';n=S?S.ask:bimPkAsk();
+  if(D.busy)h+='<p aria-live="polite">Laying it out...</p>';
+  else if(r){
+    p=r.park;
+    h+='<p>'+bimPkSay(p.n,n.all,n.g)+'.</p><p>'+(p.acc===0?'None of them accessible':p.acc+' of them accessible'+(p.van?', '+p.van+' with room for a van':''))+(p.short?', '+p.short+' more should be':'')+'. '+bimUnAreaOr(p.area,bimLvGroup(bimDispNum(p.area,0))+' m\u00b2')+' of paving, '+
+      p.ways+(p.ways===1?' way':' ways')+' in from the street.</p>'+(D.why?'<p>Out of date. '+bimEsc(D.why)+'.</p>':'');
+  }else h+='<p>'+(n.lot?n.lot+(n.lot===1?' space is':' spaces are')+' needed on the lot. ':'')+'Laid out round the buildings, and again when they change.</p>';
+  h+='<div class="a3d-pacb">'+(r?(D.why?b('lay','Lay it out again',true):'')+b('out','Take it out'):b('lay','Lay out parking'))+b('set',D.open?'Less':'Settings')+'</div>';
+  if(!D.open||!S)return h+'</div>';
+  o=S.o;z=bimZn();p=bimPkSet();
+  h+=f('park','Spaces a home',num('park',bimDispNum(z.park,2)))+f('per','Spaces for '+(bimUnFeet()?'1,000 ft\u00b2':'100 m\u00b2')+' of other floor',num('per',bimDispNum(bimUnFeet()?z.parkNon*0.9290304:z.parkNon,2)))+
+    f('most','How many','<select data-pk="most"><option value="need">As needed</option><option value="most"'+(p.most?' selected':'')+'>All that fit</option></select>')+
+    f('w',bimLenLabel('Space, width'),bimUnField('data-pk="w"',o.w))+f('l',bimLenLabel('Space, length'),bimUnField('data-pk="l"',o.l))+f('aisle',bimLenLabel('Aisle'),bimUnField('data-pk="aisle"',o.aisle))+
+    f('edge',bimLenLabel('Kept clear at the edges'),bimUnField('data-pk="edge"',o.edge))+f('acc','Accessible spaces','<input type="text" inputmode="numeric" autocomplete="off" data-pk="acc" placeholder="by the rule" value="'+(o.acc===null?'':o.acc)+'">')+
+    '<small>The spaces asked for are your numbers, not the city\'s rule. Accessible spaces follow the United States\' (2010 ADA Standards, 208.2) unless you type a number: elsewhere, check the local one. A layout to study, flat on the lot; grading and angled rows are in Civil.</small>';
+  return h+'</div>';
+}
+function bimPkAct(a){
+  if(a==='set'){A3D_PK.open=!A3D_PK.open;return bimPbOpen(A3D_PA.open);}
+  if(a==='out')return bimPkOut();
+  return bimPkLay();
+}
+/* the command: laid out, and the card that says what came of it */
+function bimPkStart(){
+  if(bimPkRec()){bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');return Promise.resolve(true);}
+  return bimPkLay().then(function(ok){
+    if(ok){bimCdSee(A3D.objs.filter(function(o){return !!o.park;}).map(function(o){return o.id;}));bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');}
+    return ok;
+  });
 }
 /* start-kinds-run.js -- V385 (docs/work-orders/v385/SPEC.md): the three ready templates in the app: a new project from Home, and the
    first design from the path's Mass step. The project's kind is kept with its site (A3D.site.start). */
@@ -64371,14 +64975,19 @@ function bimStuTick(){
       if(obFk>0&&m.f.length<=4000&&bimFlShown(ob,obFk,V,W,H)){wv.forEach(function(p){obLo=Math.min(obLo,p[1]);obHi=Math.max(obHi,p[1]);});obYs=bimFlLevels(obLo,obHi,obFk);}
       var obCuts=function(P){var out=[];obYs.forEach(function(y){bimFlCut(P,y).forEach(function(s){out.push([toScreen(s[0],V,W,H),toScreen(s[1],V,W,H)]);});});return out;};
       var obSoft=pic&&pic.lines?pic.lines(m):obFk>=0&&!m.fe?(bimFlEdges(m)||{}).soft:null;   /* __acad3dV373: on a print, no line across a flat face */
+      var obAt=bimPkRank(ob,wv);   /* __acad3dV396 */
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],wpts=[],zs=0;
         for(k=0;k<fc.length;k++)wpts.push(wv[fc[k]]);
+        if(ob.parking){   /* flat on the ground: its top only, whole, in its own order */
+          if(bimPkUp(wpts))polys.push({o:ob,pts:wpts.map(paintProj),z:0,at:obAt,n:[0,1,0],col:col,lens:!!lcol,lock:obLock,la:obLa});
+          continue;
+        }
         var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView,obSoft&&fc.length===3?obSoft[j]:null):null,q;   /* __acad3dV200 */
         if(pcs){
           for(q=0;q<pcs.length;q++){
             var ps=pcs[q].s;
-            polys.push({o:ob,pts:ps,z:(ps[0][2]+ps[1][2]+ps[2][2])/3,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,edges:pcs[q].e,cuts:obYs&&obCuts(pcs[q].w)});
+            polys.push({o:ob,pts:ps,at:obAt,z:(ps[0][2]+ps[1][2]+ps[2][2])/3,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,edges:pcs[q].e,cuts:obYs&&obCuts(pcs[q].w)});
           }
           continue;
         }
@@ -64386,10 +64995,10 @@ function bimStuTick(){
           var sp2=toScreen(wv[fc[k]],V,W,H);
           pts.push(sp2);zs+=sp2[2];
         }
-        polys.push({o:ob,pts:pts,z:zs/fc.length,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,cuts:obYs&&obCuts(wpts)});   /* __acad3dV121, __acad3dV136 */
+        polys.push({o:ob,pts:pts,at:obAt,z:zs/fc.length,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,cuts:obYs&&obCuts(wpts)});   /* __acad3dV121, __acad3dV136 */
       }
     }
-    polys.sort(function(a,b){return b.z-a.z;});
+    polys.sort(bimPkOrder(polys));
     /* __acad3dV60: Phase 52a -- Presentation mode consumes the Phase 51 graphic override data
        (fill, line color/weight, opacity, shadow) here, in the one face-draw loop every solid
        (wall/floor/ceiling/column/roof/stair/door/window) already funnels through. Deliberately
@@ -64428,8 +65037,8 @@ function bimStuTick(){
       if(pl.edges&&!patFill&&ctx.globalAlpha>=1){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;ctx.stroke();}
       var baseStroke=capMode?(rg?rg.lineColor:'rgba(0,0,0,0.55)'):bimPsInk(lit,pl.o.id,rg?rg.lineColor:'rgba(0,0,0,0.35)');   /* __acad3dV122 */
       var baseLW=(!capMode&&lit[pl.o.id])?1.4:(rg?Math.max(0.3,Math.min(6,rg.lineWeight*BIM_LW_TO_PX)):0.7);
-      ctx.strokeStyle=baseStroke;
-      ctx.lineWidth=baseLW;
+      ctx.strokeStyle=pl.o.parking?shade(baseFill,kk):baseStroke;   /* __acad3dV396: no line across paving */
+      ctx.lineWidth=pl.o.parking?0.5:baseLW;
       if(pl.edges){   /* __acad3dV200: only the sides on the face's own outline */
         ctx.beginPath();
         for(j=0;j<3;j++)if(pl.edges[j]){ctx.moveTo(pl.pts[j][0],pl.pts[j][1]);ctx.lineTo(pl.pts[(j+1)%3][0],pl.pts[(j+1)%3][1]);}
@@ -93586,10 +94195,10 @@ function bimDvPicture(view,w,h){
   return u;
 }
 function bimDvShow(o){return !o.envelope;}
-function bimDvPlain(o){return o.context||!bimDvMine(o)?BIM_DV_NEAR:BIM_DV_PLAIN;}
+function bimDvPlain(o){return o.parking?o.col:o.context||!bimDvMine(o)?BIM_DV_NEAR:BIM_DV_PLAIN;}
 function bimDvUsageCol(o){
   var u;
-  if(!bimDvMine(o))return BIM_DV_NEAR;
+  if(!bimDvMine(o))return o.parking?o.col:BIM_DV_NEAR;   /* __acad3dV396 */
   u=bimLensValue(o,{by:'usage'});
   return u&&u.col?u.col:BIM_DV_NONE;
 }
@@ -93622,7 +94231,7 @@ function bimDvSun(date,time){
 }
 /* ---- the pictures of each figure: [{id, cap, url, w, h, k: pixels a metre, or 0, sub, north}] ---- */
 function bimDvAxo(w,h,box,id){   /* box, id: another frame and its name (design-options.js) */
-  var b=box||bimDvBox(),v=bimDfViews(b)[0],a,f;
+  var b=box||bimPkWide(bimDvBox()),v=bimDfViews(b)[0],a,f;   /* __acad3dV396: its parking in the picture */
   if(!v)return [];
   a=bimDvAim(v.eye,v.at);f=bimDvFit(a.yaw,a.pitch,b,w,h);
   return [{id:'axo',cap:'From the south-east',w:w,h:h,k:0,url:bimDvPicture({id:(id||'axo')+'|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvUsageCol,sig:'use'},w,h)}];
@@ -100928,7 +101537,7 @@ function bimPaSteps(f){
   return S;
 }
 /* WO-02: the design's numbers {k, label, v, max, over} that fit W px; one over its limit is the last to go */
-var BIM_PA_NUMS=[['gfa','GFA','gfaMax'],['far','FAR','farMax'],['units','Homes','unitsMax'],['height','Height','heightMax'],['cover','Coverage','coverMax'],['storeys','Storeys','']];
+var BIM_PA_NUMS=[['gfa','GFA','gfaMax'],['far','FAR','farMax'],['units','Homes','unitsMax'],['height','Height','heightMax'],['cover','Coverage','coverMax'],['storeys','Storeys',''],['spaces','Spaces','']];
 function bimPaChips(d,W,width){
   var C=[],keep={},left=W,full=false;
   d=d||{};
@@ -100979,7 +101588,7 @@ function bimPbFacts(){
   s=bimDesignRec('sun');e=bimDesignRec('solar');R=bimRptGet();
   if(R)bimPrdNeeds().forEach(function(n){n.sheets.forEach(function(x){N[x]=1;});});
   P.f={deal:d.gfa?bimPfmWork().deal:null,d:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,unitsMax:d.unitsMax,height:d.height,heightMax:d.heightMax,
-      cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,storeys:d.storeys,rest:d.rest},
+      cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,storeys:d.storeys,spaces:bimPkCount(),rest:d.rest},
     p:{place:!bimSunNow(true).missing||bimStuNoZone(),lot:!!bimZnProperty(),limits:!!(d.farMax||d.heightMax),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
       study:s&&e&&!s.why&&!e.why?'ok':s||e?'old':'none',sheets:R?R.boards.filter(function(id){return !!bimBoardById(id);}).length:0,missing:Object.keys(N).length}};
   P.rev=A3D_REV;P.objs=A3D.objs;P.ms=Date.now()-t;
@@ -101050,7 +101659,7 @@ function bimPbStepHtml(s,F){
   if(s.id==='site'&&!F.p.lot)g=null;
   if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b||s.act==='mass'&&s.state==='todo'?'Not started':s.say)+'</span></div>'+
-    (s.id==='mass'?bimMnCardHtml():'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
+    (s.id==='mass'?bimMnCardHtml()+(F.p.masses||F.p.building||F.d.spaces!=null?bimPkCardHtml():''):'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
     (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
     (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+(s.id==='mass'&&bimPbTemplate(F)?bimTpRowHtml():'')+bimCsViewsHtml(s.id)+'</div>';
@@ -101132,6 +101741,7 @@ function bimPbOpen(k){
     c.addEventListener('change',function(ev){
       var key=ev.target.getAttribute('data-dc');
       if(key)bimDcSet(key,ev.target.value);
+      if(ev.target.getAttribute('data-pk'))bimPkField(ev.target);   /* __acad3dV396 */
     });
     c.addEventListener('submit',function(ev){
       var r;
@@ -101175,6 +101785,7 @@ function bimPbAct(a){
     A3D_PA.more='deal';return bimPbOpen(A3D_PA.open||(bimPbAt('all')?'all':'mass'));
   }
   if(a==='dc:last'){bimDcUseLast();return bimPbOpen(A3D_PA.open);}
+  if(a.indexOf('pk:')===0)return bimPkAct(a.slice(3));   /* __acad3dV396 */
   if(a==='dc:lines'){bimPbOpen('');return bimPfmOpen();}
   if(a==='op:more'||a==='op:rename'){
     A3D_PA.more=a==='op:more'?'menu':'name';bimPbOpen(A3D_PA.open);
@@ -101214,7 +101825,7 @@ function bimPbAct(a){
 }
 function bimPbTick(){
   if(document.hidden||A3D_PA.down)return;
-  try{bimPbDraw();}catch(e){if(!A3D_PA.bad){A3D_PA.bad=true;console.warn('[BIM] The path bar could not be drawn',e);}}
+  try{bimPkFollow();bimPbDraw();}catch(e){if(!A3D_PA.bad){A3D_PA.bad=true;console.warn('[BIM] The path bar could not be drawn',e);}}
 }
 function bimPbStart(){
   var P=A3D_PA;
@@ -102002,7 +102613,7 @@ function bimCsDraw(F){
     return '<button type="button" data-csm="'+t[1]+'"'+(t[2]?' data-csk="'+t[2]+'"':'')+(/^cs:(select|pan)$/.test(t[1])?' aria-pressed="false"':'')+'>'+bimEsc(t[0])+'</button>';}).join('')+
     '<button type="button" class="a3d-call" data-cs="all" aria-expanded="'+A3D_CS.all+'">All tools</button>');
   document.getElementById('a3d-ctools').setAttribute('aria-label','Tools: '+step);
-  C=bimPaChips(F.d,bimCsPhone()?3:6,function(){return 1;});
+  C=bimPaChips(F.d,bimCsPhone()?3:7,function(){return 1;});
   deal=F.deal?bimDcChip(F.deal):'';
   bimCsPut('a3d-cnums',(C.length?'<button type="button" class="a3d-cnum" data-pa="nums" aria-haspopup="dialog" aria-label="The design\'s numbers">'+C.map(function(c){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'><small>'+c.label+'</small><b>'+bimEsc(bimPbNum(c.k,c.v))+'</b></span>';}).join('')+'</button>':'')+
@@ -104796,6 +105407,7 @@ var BIM_WORDS=[
   [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
   [['shear tab'],['craft:detail:act:sheartabs']],
   [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','cmd:PROPERTYLINE']],
+  [['parking','car park','parking lot','parking spaces','stalls'],['cmd:PARKING']],
   [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE']],
   [['set the gap','gap between','distance between','spacing'],['cmd:SETGAP','cmd:DISTRIBUTE']],
   [['room table','space program','room list','brief','department areas'],['cmd:PROGRAM','cmd:AREAS']],
@@ -104975,6 +105587,7 @@ function bimWdNote(q,T){
     ORTHO:'orthogonal perpendicular',GRID:'snap grid',SHORTCUTS:'keyboard keys help hotkeys',LAYOUT:'sheet paper',PSPACE:'paper sheet',
     MSPACE:'model viewport',GIZMO:'transform move handles',BOUNDARY:'region outline',DIVIDE:'split equal points',MEASURE:'spacing points',
     COPYCLIP:'copy clipboard ctrl c',PASTECLIP:'paste clipboard ctrl v stack on top of building roof',SELECTSIMILAR:'select all of same type instances similar filter',ISOLATEOBJECTS:'isolate show only hide others',UNISOLATEOBJECTS:'show all unhide end isolate',
+    PARKING:'car park lot stalls bays spaces cars surface accessible layout',
     LIGHTLOOK:'light dark theme white background day night appearance',PANELLAYOUTS:'save panel layout workspace arrangement toolbar position restore',UPDATEVIEWS:'refresh views sheets update all placed viewports',
     COPYUP:'copy to the storey above duplicate floor level story up linked instance',COPYDOWN:'copy to the storey below duplicate floor level story down linked instance',MAKEUNIQUE:'unlink linked copy instance independent',PROGRAM:'room table spreadsheet schedule of rooms brief targets space programme program net area',AREAS:'area panel ring chart net gross department target floor area ratio',ALIGN:'line up',SETGAP:'set the gap between buildings distance apart spacing type',DISTRIBUTE:'space evenly even spacing equal gaps spread apart row arrange',BREAKATPOINT:'split',EXPORTPDF:'print save pdf',EXPORTPNG:'image picture screenshot',EXPORTDXF:'cad autocad',EXPORTDWG:'cad autocad save',
     EXPORTSVG:'vector image',UNION:'boolean add merge combine',SUBTRACT:'boolean difference cut minus',INTERSECT:'boolean common',
@@ -106912,6 +107525,7 @@ function bimWdNote(q,T){
     var boundary=A3D.objs.filter(bimIsProperty)[0],rings=boundary?bimAdOutline(boundary):[],hard=[],box,area=0,covered=0,total=0;
     A3D.objs.forEach(function(o){
       var kind=(o.bim||{}).type;
+      if(o.park){o.park.rings.forEach(function(P){hard.push([P]);});return;}   /* __acad3dV396: its paving is in many pieces */
       if(o.impervious===true||kind==='roof'||kind==='floor'||kind==='paving'||o.massing){
         var loops=bimAdOutline(o);if(loops.length)hard.push(loops);
       }
@@ -109123,6 +109737,7 @@ function bimWdNote(q,T){
     program:function(){bimRtOpen(true);},   /* __acad3dV392 */
     areas:function(){bimArOpen();},
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
+    parking:function(){bimPkStart();},   /* __acad3dV396 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},
@@ -112547,6 +113162,8 @@ function bimSdkSnapshot(state, fields) {
     src:function(id){var o=objById(id);return o&&o.bim&&o.bim.src?o.bim.src.from:null;},
     close:function(){bimFopClose();return true;}
   };
+  /* __acad3dV396: parking laid out from the steps, for the suites */
+  window.__a3dPark={lay:function(){return bimPkLay();},out:function(){return bimPkOut();},set:function(k,v){return bimPkPutSet(k,v);},rec:function(){var r=bimPkRec();return r?r.park:null;},busy:function(){return A3D_PK.busy;},stamp:function(){return bimSimStamp();}};
   /* __acad3dV213: massing, for the suites */
   window.__a3dMass={
     gen:function(){return bimMassGenerate();},

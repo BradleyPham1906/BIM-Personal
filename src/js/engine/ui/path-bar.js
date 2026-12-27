@@ -13,6 +13,9 @@ import { bimUnAreaOr, bimUnLenOr } from '../properties/units-project.js';
 import { bimAnalyzeDesign, bimDesignRec } from '../analysis/design-study.js';
 import { bimZnProperty } from '../site-analysis/zoning-envelope.js';
 import { bimMnCardHtml, bimMnNew } from '../site-tools/mass-numbers-run.js';
+import {
+  bimPkAct, bimPkCardHtml, bimPkCount, bimPkField, bimPkFollow
+} from '../site-tools/parking-lot-run.js';
 import { bimTpDraw, bimTpMass, bimTpOf, bimTpRowHtml } from '../site-tools/start-kinds-run.js';
 import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimBldValid } from '../bim/bim-model.js';
@@ -59,7 +62,7 @@ function bimPbFacts(){
   s=bimDesignRec('sun');e=bimDesignRec('solar');R=bimRptGet();
   if(R)bimPrdNeeds().forEach(function(n){n.sheets.forEach(function(x){N[x]=1;});});
   P.f={deal:d.gfa?bimPfmWork().deal:null,d:{gfa:d.gfa,gfaMax:d.gfaMax,far:d.gfa&&d.site?d.gfa/d.site:null,farMax:d.farMax,units:d.units,unitsMax:d.unitsMax,height:d.height,heightMax:d.heightMax,
-      cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,storeys:d.storeys,rest:d.rest},
+      cover:d.cover&&d.site?100*d.cover/d.site:null,coverMax:d.coverMax,storeys:d.storeys,spaces:bimPkCount(),rest:d.rest},
     p:{place:!bimSunNow(true).missing||bimStuNoZone(),lot:!!bimZnProperty(),limits:!!(d.farMax||d.heightMax),masses:masses,building:bld,changed:/^(replace|ask)$/.test(bimMbNow()),
       study:s&&e&&!s.why&&!e.why?'ok':s||e?'old':'none',sheets:R?R.boards.filter(function(id){return !!bimBoardById(id);}).length:0,missing:Object.keys(N).length}};
   P.rev=A3D_REV;P.objs=A3D.objs;P.ms=Date.now()-t;
@@ -130,7 +133,7 @@ function bimPbStepHtml(s,F){
   if(s.id==='site'&&!F.p.lot)g=null;
   if(s.id==='site')return bimPbSiteHtml(s,F,b,g);
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.say===b||s.act==='mass'&&s.state==='todo'?'Not started':s.say)+'</span></div>'+
-    (s.id==='mass'?bimMnCardHtml():'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
+    (s.id==='mass'?bimMnCardHtml()+(F.p.masses||F.p.building||F.d.spaces!=null?bimPkCardHtml():''):'')+(s.id==='analyze'?bimPbZoneHtml():'')+   /* __acad3dV371 */
     (b||g?'<div class="a3d-pacb">'+(b?'<button type="button" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'" data-paact="'+s.act+'">'+bimEsc(b)+'</button>':'')+
     (s.act==='mass'?'<button type="button" class="a3d-btn" data-paact="shape">Another shape</button>':'')+
     (g?'<button type="button" class="a3d-btn" data-paact="go:'+g[1]+'">'+g[0]+'</button>':'')+'</div>':'')+(s.id==='mass'&&bimPbTemplate(F)?bimTpRowHtml():'')+bimCsViewsHtml(s.id)+'</div>';
@@ -212,6 +215,7 @@ function bimPbOpen(k){
     c.addEventListener('change',function(ev){
       var key=ev.target.getAttribute('data-dc');
       if(key)bimDcSet(key,ev.target.value);
+      if(ev.target.getAttribute('data-pk'))bimPkField(ev.target);   /* __acad3dV396 */
     });
     c.addEventListener('submit',function(ev){
       var r;
@@ -255,6 +259,7 @@ function bimPbAct(a){
     A3D_PA.more='deal';return bimPbOpen(A3D_PA.open||(bimPbAt('all')?'all':'mass'));
   }
   if(a==='dc:last'){bimDcUseLast();return bimPbOpen(A3D_PA.open);}
+  if(a.indexOf('pk:')===0)return bimPkAct(a.slice(3));   /* __acad3dV396 */
   if(a==='dc:lines'){bimPbOpen('');return bimPfmOpen();}
   if(a==='op:more'||a==='op:rename'){
     A3D_PA.more=a==='op:more'?'menu':'name';bimPbOpen(A3D_PA.open);
@@ -294,7 +299,7 @@ function bimPbAct(a){
 }
 function bimPbTick(){
   if(document.hidden||A3D_PA.down)return;
-  try{bimPbDraw();}catch(e){if(!A3D_PA.bad){A3D_PA.bad=true;console.warn('[BIM] The path bar could not be drawn',e);}}
+  try{bimPkFollow();bimPbDraw();}catch(e){if(!A3D_PA.bad){A3D_PA.bad=true;console.warn('[BIM] The path bar could not be drawn',e);}}
 }
 function bimPbStart(){
   var P=A3D_PA;

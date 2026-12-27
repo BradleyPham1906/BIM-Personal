@@ -319,7 +319,7 @@ function civilCraftAppTab(t,was){
 function civilCraftAppCommand(){bimShellSetTab(A3D_CCA.open?(A3D_CCA.prev||'browser'):'civilcraft');}
 
 export {
-  A3D_CCA, civilCraftAppAct, civilCraftAppBring, civilCraftAppCmd, civilCraftAppCommand, civilCraftAppDoc,
-  civilCraftAppLoad, civilCraftAppModel, civilCraftAppPress, civilCraftAppSend, civilCraftAppSig,
-  civilCraftAppTab, civilCraftAppUrl, civilCraftAppWin, civilCraftAppXml
+  A3D_CCA, CIVIL_CRAFT_APP, civilCraftAppAct, civilCraftAppBring, civilCraftAppCmd, civilCraftAppCommand,
+  civilCraftAppDoc, civilCraftAppLoad, civilCraftAppModel, civilCraftAppPress, civilCraftAppSend,
+  civilCraftAppSig, civilCraftAppTab, civilCraftAppUrl, civilCraftAppWin, civilCraftAppXml
 };

@@ -125,6 +125,22 @@ With a mass there already, the next one goes in the free part of the lot. **Anot
   allows.
 - One Undo takes back a press, or a run of quick presses.
 
+### Parking on the lot
+
+With a mass or a building on the lot, press **Mass** in the path, then **Lay out parking** (or type PARKING). It fills the open ground with rows of
+spaces: paving, lines, accessible spaces, islands and the way in from the street. It keeps clear of the buildings, and draws only rows a car can reach.
+
+- **How many.** It draws what is needed and no more: one space for each home until you change it in **Settings**. The card says how many are to spare
+  or short. **All that fit** fills the lot.
+- **It follows the design.** Move the building or add a storey, and it is laid out again. One Undo takes back both.
+- **Settings:** spaces a home and for other floor, the size of a space, the aisle, the strip kept clear along the edges, the accessible spaces.
+- **In a yard of its own:** choose a closed shape first. Without one, other closed shapes on the lot are kept clear.
+- **Under a building** that starts 2.5 m or more above the lot, parking goes on underneath.
+- **Take it out** removes it.
+
+The numbers asked for are yours, not the city's. The accessible spaces follow the United States' rule (2010 ADA Standards, 208.2) unless you type a
+number: elsewhere, check the local one. It is a layout to study, flat on the lot. Angled rows, grading and changes by hand are in the Civil mode.
+
 ### From a mass to a building
 
 Select one or more masses and press **Make building** in Properties (also on the Massing & Site tab, or type

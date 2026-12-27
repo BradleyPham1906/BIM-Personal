@@ -7,6 +7,7 @@ import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { BIM_SETBACK_TYPES, bimPropertyGeometry } from '../site/property.js';
 import { A3D_PLOT, bimLayerShown } from '../layers/layer-rules.js';
 import { bimZn, bimZnDesign, bimZnHas, bimZnProperty } from '../site-analysis/zoning-envelope.js';
+import { bimPkWide } from '../site-tools/parking-lot-run.js';
 import { bimBldLevels } from '../bim/bim-model.js';
 import { bimBldUseOf } from '../bim/building-areas.js';
 import { toScreen } from '../io/import-entry.js';
@@ -153,10 +154,10 @@ function bimDvPicture(view,w,h){
   return u;
 }
 function bimDvShow(o){return !o.envelope;}
-function bimDvPlain(o){return o.context||!bimDvMine(o)?BIM_DV_NEAR:BIM_DV_PLAIN;}
+function bimDvPlain(o){return o.parking?o.col:o.context||!bimDvMine(o)?BIM_DV_NEAR:BIM_DV_PLAIN;}
 function bimDvUsageCol(o){
   var u;
-  if(!bimDvMine(o))return BIM_DV_NEAR;
+  if(!bimDvMine(o))return o.parking?o.col:BIM_DV_NEAR;   /* __acad3dV396 */
   u=bimLensValue(o,{by:'usage'});
   return u&&u.col?u.col:BIM_DV_NONE;
 }
@@ -189,7 +190,7 @@ function bimDvSun(date,time){
 }
 /* ---- the pictures of each figure: [{id, cap, url, w, h, k: pixels a metre, or 0, sub, north}] ---- */
 function bimDvAxo(w,h,box,id){   /* box, id: another frame and its name (design-options.js) */
-  var b=box||bimDvBox(),v=bimDfViews(b)[0],a,f;
+  var b=box||bimPkWide(bimDvBox()),v=bimDfViews(b)[0],a,f;   /* __acad3dV396: its parking in the picture */
   if(!v)return [];
   a=bimDvAim(v.eye,v.at);f=bimDvFit(a.yaw,a.pitch,b,w,h);
   return [{id:'axo',cap:'From the south-east',w:w,h:h,k:0,url:bimDvPicture({id:(id||'axo')+'|'+w,cam:f.cam,flat:true,lot:true,show:bimDvShow,col:bimDvUsageCol,sig:'use'},w,h)}];

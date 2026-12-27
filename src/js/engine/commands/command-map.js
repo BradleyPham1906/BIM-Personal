@@ -55,6 +55,7 @@ import { bimAccFetch } from '../site-analysis/access-data.js';
 import { bimSaRefresh, refreshProps } from '../site-analysis/panel.js';
 import { bimTrCommand } from '../simulation/traffic-ui.js';
 import { bimAwEnter, bimAwTraffic } from '../site-analysis/analysis-workspace.js';
+import { bimPkStart } from '../site-tools/parking-lot-run.js';
 import { bimTpOpen } from '../site-tools/start-kinds-run.js';
 import { bimMbCommand } from '../site-tools/mass-building-run.js';
 import { bimTlCommand } from '../site-tools/panel.js';
@@ -351,6 +352,7 @@ import { bimDesignPanelOpen } from './design-tools.js';
     program:function(){bimRtOpen(true);},   /* __acad3dV392 */
     areas:function(){bimArOpen();},
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
+    parking:function(){bimPkStart();},   /* __acad3dV396 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},

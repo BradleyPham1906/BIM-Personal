@@ -26,6 +26,7 @@ import { bimAdBounds, bimAdOutline } from '../bim/adaptive-plan.js';
     var boundary=A3D.objs.filter(bimIsProperty)[0],rings=boundary?bimAdOutline(boundary):[],hard=[],box,area=0,covered=0,total=0;
     A3D.objs.forEach(function(o){
       var kind=(o.bim||{}).type;
+      if(o.park){o.park.rings.forEach(function(P){hard.push([P]);});return;}   /* __acad3dV396: its paving is in many pieces */
       if(o.impervious===true||kind==='roof'||kind==='floor'||kind==='paving'||o.massing){
         var loops=bimAdOutline(o);if(loops.length)hard.push(loops);
       }

@@ -128,7 +128,7 @@ import { cvScale } from '../ui/canvas-size.js';
   function bimLayerAlpha(o){
     var ly=bimLayerOf(o),t=ly?+ly.transparency:0,a=(isFinite(t)&&t>0)?1-Math.min(90,t)/100:1;
     if(A3D_PLOT.on)return A3D_PLOT.pres?a:1;
-    if(bimObjLayerState(o).locked)a*=1-BIM_LOCK_FADE/100;
+    if(!o.parking&&bimObjLayerState(o).locked)a*=1-BIM_LOCK_FADE/100;   /* __acad3dV396: parking is pinned, not set aside */
     return a;
   }
   function bimLayerLook(o){

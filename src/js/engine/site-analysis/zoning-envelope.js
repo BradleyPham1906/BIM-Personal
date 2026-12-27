@@ -16,6 +16,7 @@ import {
   bimClbTable, bimClbTicks, bimClbTip
 } from './climate-board.js';
 import { bimSaRefresh, refreshProps } from './panel.js';
+import { bimPkCount } from '../site-tools/parking-lot-run.js';
 import { bimBldLevels } from '../bim/bim-model.js';
 import { bimDataFeats, bimDataList } from '../map/data-layers.js';
 import { bimDataModel } from '../map/find-open-data.js';
@@ -854,7 +855,8 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
     });
     row('Inside the envelope','Every element, in plan and in height','Every element',has?(pr.outside.length?pr.outside.length+' outside':'All inside'):'—',has?!pr.outside.length:null);
     R.push({grp:'Parking'});
-    row('Parking spaces','Required at the yield',C.parking+' required','Not modelled',null);
+    var pk=bimPkCount();   /* __acad3dV396 */
+    row('Parking spaces','Required at the yield',C.parking+' required',pk===null?'Not modelled':pk+' laid out',pk===null?null:pk>=C.parking);
     return R;
   }
   function bimZnTableHtml(C){

@@ -29,6 +29,7 @@ import { bimAnimSync } from '../site-analysis/motion.js';
 import { drawDiagramLegend } from '../site-analysis/model-analyses.js';
 import { bimTrDraw } from '../simulation/traffic-draw.js';
 import { bimAwBg, bimAwBgHex, bimAwCtxCol, bimAwLook } from '../site-analysis/analysis-workspace.js';
+import { bimPkOrder, bimPkRank, bimPkUp } from '../site-tools/parking-lot.js';
 import { bimFlCut, bimFlEdges, bimFlFtf, bimFlLevels, bimFlShown } from '../site-tools/floor-lines.js';
 import { bimLbsDraw } from '../ladybug/studies.js';
 import { shade, toScreen } from '../io/import-entry.js';
@@ -475,14 +476,19 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       if(obFk>0&&m.f.length<=4000&&bimFlShown(ob,obFk,V,W,H)){wv.forEach(function(p){obLo=Math.min(obLo,p[1]);obHi=Math.max(obHi,p[1]);});obYs=bimFlLevels(obLo,obHi,obFk);}
       var obCuts=function(P){var out=[];obYs.forEach(function(y){bimFlCut(P,y).forEach(function(s){out.push([toScreen(s[0],V,W,H),toScreen(s[1],V,W,H)]);});});return out;};
       var obSoft=pic&&pic.lines?pic.lines(m):obFk>=0&&!m.fe?(bimFlEdges(m)||{}).soft:null;   /* __acad3dV373: on a print, no line across a flat face */
+      var obAt=bimPkRank(ob,wv);   /* __acad3dV396 */
       for(j=0;j<m.f.length;j++){
         var fc=m.f[j],pts=[],wpts=[],zs=0;
         for(k=0;k<fc.length;k++)wpts.push(wv[fc[k]]);
+        if(ob.parking){   /* flat on the ground: its top only, whole, in its own order */
+          if(bimPkUp(wpts))polys.push({o:ob,pts:wpts.map(paintProj),z:0,at:obAt,n:[0,1,0],col:col,lens:!!lcol,lock:obLock,la:obLa});
+          continue;
+        }
         var fn=faceNormal(wpts),pcs=obCut?bimPaintPieces(wpts,paintBudget,0,paintProj,paintView,obSoft&&fc.length===3?obSoft[j]:null):null,q;   /* __acad3dV200 */
         if(pcs){
           for(q=0;q<pcs.length;q++){
             var ps=pcs[q].s;
-            polys.push({o:ob,pts:ps,z:(ps[0][2]+ps[1][2]+ps[2][2])/3,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,edges:pcs[q].e,cuts:obYs&&obCuts(pcs[q].w)});
+            polys.push({o:ob,pts:ps,at:obAt,z:(ps[0][2]+ps[1][2]+ps[2][2])/3,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,edges:pcs[q].e,cuts:obYs&&obCuts(pcs[q].w)});
           }
           continue;
         }
@@ -490,10 +496,10 @@ import { bimFlwTick } from '../commands/flows-panel.js';
           var sp2=toScreen(wv[fc[k]],V,W,H);
           pts.push(sp2);zs+=sp2[2];
         }
-        polys.push({o:ob,pts:pts,z:zs/fc.length,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,cuts:obYs&&obCuts(wpts)});   /* __acad3dV121, __acad3dV136 */
+        polys.push({o:ob,pts:pts,at:obAt,z:zs/fc.length,n:fn,col:col,lens:!!lcol,lock:obLock,la:obLa,cuts:obYs&&obCuts(wpts)});   /* __acad3dV121, __acad3dV136 */
       }
     }
-    polys.sort(function(a,b){return b.z-a.z;});
+    polys.sort(bimPkOrder(polys));
     /* __acad3dV60: Phase 52a -- Presentation mode consumes the Phase 51 graphic override data
        (fill, line color/weight, opacity, shadow) here, in the one face-draw loop every solid
        (wall/floor/ceiling/column/roof/stair/door/window) already funnels through. Deliberately
@@ -532,8 +538,8 @@ import { bimFlwTick } from '../commands/flows-panel.js';
       if(pl.edges&&!patFill&&ctx.globalAlpha>=1){ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=1;ctx.stroke();}
       var baseStroke=capMode?(rg?rg.lineColor:'rgba(0,0,0,0.55)'):bimPsInk(lit,pl.o.id,rg?rg.lineColor:'rgba(0,0,0,0.35)');   /* __acad3dV122 */
       var baseLW=(!capMode&&lit[pl.o.id])?1.4:(rg?Math.max(0.3,Math.min(6,rg.lineWeight*BIM_LW_TO_PX)):0.7);
-      ctx.strokeStyle=baseStroke;
-      ctx.lineWidth=baseLW;
+      ctx.strokeStyle=pl.o.parking?shade(baseFill,kk):baseStroke;   /* __acad3dV396: no line across paving */
+      ctx.lineWidth=pl.o.parking?0.5:baseLW;
       if(pl.edges){   /* __acad3dV200: only the sides on the face's own outline */
         ctx.beginPath();
         for(j=0;j<3;j++)if(pl.edges[j]){ctx.moveTo(pl.pts[j][0],pl.pts[j][1]);ctx.lineTo(pl.pts[(j+1)%3][0],pl.pts[(j+1)%3][1]);}
