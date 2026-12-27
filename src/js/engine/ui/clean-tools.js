@@ -1,34 +1,13 @@
+import { BIM_TG_MOST, BIM_TG_ROLES, BIM_TG_STEPS, bimTgFlat, bimTgGroups, bimTgRow } from './tool-groups.js';
+
 /* clean-tools.js -- V377 (docs/work-orders/v377/SPEC.md): what the clean screen shows. Pure. Nothing here removes a tool: the nine of a
    step are a way in; All tools is the ribbon as it was, the Menu holds what stood round the drawing, and Find a tool finds every one.
    An id is a row of Find a tool (cmd:, act:, craft:), path: a button of the path's cards, tab: a panel of the left rail, view: a view of
    V349b, rail: one of the rail's menus, or cs: a move of the clean screen itself. */
-var BIM_CS_MOST=9;
-/* the step in use: [name, id, the drawing tools it lights for] */
-var BIM_CS_STEPS={
-  site:[['Address','cs:address'],['Lots','path:lots'],['Draw the lot','cmd:DRAWLOT','lot'],['Zoning','cmd:ZONING'],['Map','cmd:MAP'],['Around it','cmd:CONTEXT'],
-    ['Survey','cmd:SURVEY'],['Measure','cmd:DIST','inqdist']],
-  mass:[['Select','cs:select'],['Draw a mass','path:mass'],['Box','act:box'],['Push a face','cmd:PRESSPULL'],['Use','cmd:USAGE'],['Copy','cmd:COPY'],
-    ['Cost','path:deal'],['Measure','cmd:DIST','inqdist']],
-  building:[['Select','cs:select'],['Make building','path:makebuilding'],['Wall','cmd:WALL','wall'],['Door','cmd:DOOR','door'],['Window','cmd:WINDOW','window'],
-    ['Room','cmd:ROOM','room'],['Stair','cmd:STAIR','stair'],['Measure','cmd:DIST','inqdist']],
-  analyze:[['Analyze design','path:analyzedesign'],['Sun hours','cmd:SUNHOURS'],['Shadows','cmd:SUNSTUDY'],['Solar','cmd:SOLAR'],['Wind','cmd:WIND'],['Traffic','cmd:TRAFFIC'],
-    ['Rain','cmd:RAINFLOW'],['Options','cmd:OPTIONS']],
-  present:[['Present design','path:presentdesign'],['Sheets','page:sheets'],['Rendered','cmd:RENDER'],['Walk','cmd:WALK'],['Section','cmd:SECTION'],
-    ['Export','act:m:exportset'],['Print','cmd:PLOT']]
-};
+/* __acad3dV405: the tools are tool-groups.js's; here as rows [name, id, the drawing tool it lights for], step by step */
+var BIM_CS_STEPS=(function(){var o={},k;for(k in BIM_TG_STEPS)o[k]=bimTgFlat(BIM_TG_STEPS[k]);return o;})(),BIM_CS_ROLES=BIM_TG_ROLES;
 /* the views each step works in, named in its card */
 var BIM_CS_VIEWS={site:['site'],mass:['model3d'],building:['building','steel','parts'],analyze:[],present:['drawing','sheets','quantities']};
-/* what a role puts first in a step; the step's own tools follow until there are nine */
-var BIM_CS_ROLES={
-  arch:{building:[['Section','cmd:SECTION']]},
-  struct:{building:[['Column','cmd:COLUMN'],['Beam','cmd:BEAM'],['Footing','cmd:FOOTING']],analyze:[['Structure','cmd:ANALYZE']]},
-  civil:{site:[['Open LandXML','cmd:LANDXMLIN'],['Alignment','cmd:ALIGNMENT'],['Cut and fill','cmd:CUTFILL']]},
-  geo:{site:[['Survey','cmd:SURVEY'],['Slopes','cmd:SLOPEMAP'],['Spot heights','cmd:SPOTELEV'],['Field report','cmd:FIELDREPORT']]},
-  survey:{site:[['Survey','cmd:SURVEY'],['Check a survey','cmd:SURVEYCHECK'],['Open LandXML','cmd:LANDXMLIN']]},
-  mep:{building:[['Duct','craft:bim:duct'],['Pipe','craft:bim:pipe'],['Electrical','craft:bim:electrical'],['Equipment','craft:bim:mep.equipment']]},
-  site:{present:[['Field report','cmd:FIELDREPORT'],['Workflow','cmd:WORKFLOW']]},
-  manager:{present:[['Workflow','cmd:WORKFLOW'],['Issue a set','cmd:ISSUESET']]}
-};
 /* the Menu: the project, and what is sent of it. The projects open are a list of their own; everything else has its own zone (places.js, V404) */
 var BIM_CS_MENU=[
   ['Project',[['Home','cs:home'],['New project','cmd:NEW'],['Open a file','cmd:OPEN'],['Save','cmd:SAVE'],['Save as','cmd:SAVEAS'],['Versions','cmd:HISTORY'],['Close this project','cmd:CLOSE']]],
@@ -45,14 +24,9 @@ var BIM_CS_LEFT=[['Project','tab:browser'],['Layers','tab:layers'],['Library','t
 /* what the drawing shows, under Display of the view buttons */
 var BIM_CS_SHOW=[['Storeys apart','cmd:EXPLODEVIEW'],['Side lengths','act:v:lengths']];
 function bimCsKind(id){var i=String(id).indexOf(':');return [id.slice(0,i),id.slice(i+1)];}
-/* a step's tools for a role: Select stays first, the role's come next, then the step's own; none twice, nine at most, only those there */
+/* the nine a step starts with, for a role */
 function bimCsTools(step,role,has,touch){
-  var own=BIM_CS_STEPS[step]||BIM_CS_STEPS.site,first=((BIM_CS_ROLES[role]||{})[step])||[],seen={},out=[];
-  function put(t){if(out.length<BIM_CS_MOST&&!seen[t[1]]&&(!has||has(t[1]))){seen[t[1]]=1;out.push(t);}}
-  if(own[0][1]==='cs:select')put(own[0]);
-  if(touch)put(['Pan','cs:pan']);   /* a finger has no middle button */
-  first.forEach(put);own.forEach(put);
-  return out;
+  return bimTgRow(bimTgGroups(step,role,touch),has||function(){return true;},BIM_TG_MOST).row.filter(function(t){return !t.line;}).map(function(t){return [t.name,t.id];});
 }
 /* what is kept in this browser: {v, mode:'clean'|'full', panel, props, line, told}; before: this browser has used the app already */
 function bimCsRead(s,before){
@@ -116,5 +90,5 @@ function bimCsReach(){
 }
 export {
   BIM_CS_MENU, BIM_CS_SET, BIM_CS_SHOW, BIM_CS_STEPS, BIM_CS_VIEWS, bimCsFor, bimCsKeys, bimCsKind,
-  bimCsProps, bimCsReach, bimCsRead, bimCsStep, bimCsTools
+  bimCsProps, bimCsReach, bimCsRead, bimCsStep
 };

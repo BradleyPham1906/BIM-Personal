@@ -1,6 +1,7 @@
 import { paint } from '../map/terrain-3d.js';
 import { bimLtMenuOpen } from '../sheets/layout-tabs.js';
-import { bimCsFit, bimCsGet, bimCsKeep } from './clean-screen.js';
+import { A3D_TG, bimTgFit, bimTgWays } from './tool-bar.js';
+import { bimCsGet, bimCsKeep } from './clean-screen.js';
 
 /* tool-place.js -- V394 (docs/work-orders/v394/SPEC.md): the step's toolbar stands where the person puts it: at the foot, the top or a side of
    the drawing. Its grip is dragged, or pressed for the four places, or moved with the arrow keys. A phone keeps it at the foot.
@@ -24,7 +25,7 @@ function bimTbApply(){
 function bimTbSet(p){
   p=bimTbValid(p);
   if(p===bimTbNow())return p;
-  bimCsGet().bar=p;bimCsKeep();bimTbApply();bimCsFit();paint();
+  bimCsGet().bar=p;bimCsKeep();bimTbApply();bimTgFit();paint();
   return p;
 }
 function bimTbGrip(){
@@ -61,7 +62,7 @@ function bimTbWire(bar){
     ev.stopPropagation();
     if(!A3D_TB.skip)bimTbMenu();
   });
-  bar.addEventListener('contextmenu',function(ev){ev.preventDefault();bimTbMenu();});
+  bar.addEventListener('contextmenu',function(ev){var s=ev.target.closest('.a3d-ct.ways');ev.preventDefault();if(!s)bimTbMenu();else if(!A3D_TG.held)bimTgWays(s);});   /* __acad3dV405: a tool's other ways */
   bar.addEventListener('keydown',function(ev){
     var k={ArrowUp:'top',ArrowDown:'foot',ArrowLeft:'left',ArrowRight:'right'}[ev.key];
     if(!k||!ev.target.closest('.a3d-cgrip'))return;

@@ -6,13 +6,12 @@ body.a3d-tier-phone .a3d-cgrip{display:none}
 @media (max-width:759px),(max-height:500px){.a3d-cgrip{display:none}}
 @media (min-width:760px) and (min-height:501px){
   body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) #a3d-ctools{top:62px;bottom:auto}
-  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) .a3d-awbar{top:120px}
+  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) .a3d-awbar{top:132px}
   /* upright at a side: as tall as its tools, as long as they fit between what stands above and below them */
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right):not(.a3d-cs-app) #a3d-ctools{flex-direction:column;align-items:stretch;bottom:auto;top:50%;transform:translateY(-50%);max-width:none}
   body.a3d-cs.a3d-tb-left:not(.a3d-cs-app) #a3d-ctools{left:12px;max-height:calc(100% - 140px)}
   body.a3d-cs.a3d-tb-right:not(.a3d-cs-app) #a3d-ctools{left:auto;right:12px;top:calc(50% + 10px);max-height:calc(100% - 290px)}
   body.a3d-cs.a3d-tb-right.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{right:calc(var(--cs-props,0px) + 12px)}
-  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools button{text-align:left}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-cgrip{width:auto;height:24px;min-height:24px}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) .a3d-cgrip i{width:16px;height:8px;background-size:5.3px 4px}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-call{margin:4px 0 0}

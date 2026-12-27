@@ -3378,15 +3378,10 @@ body.a3d-cs #a3d-role select,body.a3d-cs #a3d-role button{height:30px;flex-basis
 /* the step's tools */
 body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;width:max-content;box-sizing:border-box;padding:5px;
   border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);box-shadow:var(--e-menu)}
-#a3d-ctools button{flex:0 0 auto;height:36px;padding:0 12px;border:0;border-radius:var(--r-button);background:transparent;color:var(--cs-ink);font:var(--w-name) var(--t-body)/1 var(--font);white-space:nowrap;cursor:pointer}
-#a3d-ctools button:hover{background:var(--cs-hov)}
-#a3d-ctools button.on{background:var(--cs-on);color:var(--n-white)}
-#a3d-ctools .a3d-call{margin-left:4px;border:1px solid var(--cs-line);background:var(--cs-bg);font-weight:var(--w-head)}
-#a3d-ctools button[hidden]{display:none}
 body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
-body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px)}
+body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 136px)}
 /* V384: a message comes above the tools, not over the step's card */
-body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 72px)}
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 84px)}
 body.a3d-cs-props:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 12px)}
 body.a3d-cs .a3d-tpal{display:none!important}
 /* V404: the view buttons, one group under the cube */
@@ -3398,8 +3393,8 @@ body.a3d-tier-overlay.a3d-cs:has(#a3d-right.open) .a3d-navbar{display:none}
 @media (max-height:560px){body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button:not(.a3d-navcs){display:none}}   /* a phone on its side: 2D or 3D, and Display with the rest */
 body.a3d-cs-props:not(.a3d-cs-app) .a3d-navbar{right:calc(var(--a3d-as-w,0px) + var(--cs-props,0px) + var(--tb-w,0px) + 12px)}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar:not(:has(button.on)){display:none}
-body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:78px;left:12px}
-#a3d-cnote{position:absolute;z-index:27;left:50%;bottom:78px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
+body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:90px;left:12px}
+#a3d-cnote{position:absolute;z-index:27;left:50%;bottom:90px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
 #a3d-cnote button{flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:var(--r-button);background:var(--cs-on);color:var(--n-white);font:inherit;font-weight:var(--w-head);cursor:pointer}
 
 /* Properties over the drawing, on a computer; a tablet's drawer and a phone's sheet are as they were */
@@ -3442,7 +3437,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
   body.a3d-cs .a3d-cic{width:44px}
   body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button{width:44px;height:44px}
   body.a3d-cs #a3d-path{height:44px!important}
-  #a3d-ctools button,#a3d-cnote button{height:44px}
+  #a3d-cnote button{height:44px}
   #a3d-cmenu section button,.a3d-clist button,#a3d-cmenu select{min-height:44px;font-size:var(--t-head)}
   #a3d-cmenu select{font-size:var(--t-touch)}
   .a3d-castep{min-height:44px}
@@ -3455,9 +3450,9 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
   .a3d-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #a3d-cmenu{width:calc(100vw - 16px)}
   body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{bottom:8px}
-  #a3d-cnote{bottom:74px;left:12px;right:12px;width:auto;transform:none}
+  #a3d-cnote{bottom:86px;left:12px;right:12px;width:auto;transform:none}
   body.a3d-cs:not(.a3d-cs-app) #acad3d .a3d-tb{left:8px;right:60px;max-width:none}
-  body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(166px + env(safe-area-inset-bottom,0px))}
+  body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(178px + env(safe-area-inset-bottom,0px))}
   .a3d-cnum{gap:10px;padding:4px 9px}
 }
 @media (max-width:359px){.a3d-cname{display:none}.a3d-cb{padding:0 6px}}   /* the row at the top: the project's name is in the Menu too */
@@ -3720,6 +3715,38 @@ body.light-theme :is(.a3d-sheetview,.a3d-sheettb){background:#e3e6e9;border-colo
 body.light-theme .a3d-sheetnum{color:var(--lk-ink)}
 body.light-theme :is(.a3d-hud,.a3d-hud *){color:var(--lk-dim)}
 body.light-theme:not(.a3d-cs) #acad-qat .acad-qtxt{color:var(--lk-ink)}
+/* V405: the step's toolbar: an icon over its name, a line between the groups, an arrow where a tool has other ways (js/engine/ui/tool-bar.js) */
+#a3d-ctools [hidden]{display:none!important}
+#a3d-ctools .a3d-ct{flex:0 0 auto;display:flex;border-radius:var(--r-button)}
+#a3d-ctools button{flex:0 0 auto;height:48px;box-sizing:border-box;padding:0 8px;border:0;border-radius:var(--r-button);background:transparent;color:var(--cs-ink);font:var(--w-name) var(--t-small)/1 var(--font);white-space:nowrap;cursor:pointer;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#a3d-ctools :is([data-csm],[data-cs="more"],[data-cs="all"]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:52px}
+#a3d-ctools svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#a3d-ctools button:hover{background:var(--cs-hov)}
+#a3d-ctools button.on{background:var(--cs-on);color:var(--n-white)}
+#a3d-ctools .ways [data-csm]{padding-right:4px;border-radius:var(--r-button) 0 0 var(--r-button)}
+#a3d-ctools .a3d-ctv{width:24px;padding:0;border-radius:0 var(--r-button) var(--r-button) 0;color:var(--cs-dim)}
+#a3d-ctools .a3d-ctv svg{display:block;width:16px;height:16px;margin:auto}
+#a3d-ctools .a3d-ctv:hover{color:var(--cs-ink)}
+#a3d-ctools .a3d-cline{flex:0 0 1px;align-self:center;height:32px;margin:0 4px;background:var(--cs-line)}
+.a3d-ltmenu.a3d-ctmenu button{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 14px 6px 10px}
+.a3d-ctmenu svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.a3d-ctmenu [aria-checked="true"]{font-weight:var(--w-head)}
+.a3d-ctmenu button:focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
+@media (min-width:760px) and (min-height:501px){
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools [data-csm]{flex:1 1 auto}
+  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-cline{width:auto;height:1px;align-self:stretch;margin:4px 6px}
+}
+@media (pointer:coarse){
+  #a3d-ctools .a3d-ctv{width:32px}
+  .a3d-ltmenu.a3d-ctmenu button{min-height:44px;font-size:var(--t-touch)}
+}
+@media (max-width:759px),(max-height:500px){
+  #a3d-ctools button{padding:0 5px;font-size:var(--t-note)}
+  #a3d-ctools :is([data-csm],[data-cs="more"],[data-cs="all"]){min-width:44px}
+  #a3d-ctools .a3d-ctv{width:24px}
+  #a3d-ctools .a3d-cline{margin:0 1px}
+}
 /* V394: the step's toolbar at the edge the person chose (js/engine/ui/tool-place.js), and the window of kept panel layouts (kept-layouts.js) */
 #a3d-ctools .a3d-cgrip{width:24px;padding:0;background:var(--cs-bg);cursor:grab;touch-action:none}
 .a3d-cgrip i{display:block;width:8px;height:16px;margin:auto;background-image:radial-gradient(circle,var(--cs-dim) 1.2px,transparent 1.5px);background-size:4px 5.3px;pointer-events:none}
@@ -3728,13 +3755,12 @@ body.a3d-tier-phone .a3d-cgrip{display:none}
 @media (max-width:759px),(max-height:500px){.a3d-cgrip{display:none}}
 @media (min-width:760px) and (min-height:501px){
   body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) #a3d-ctools{top:62px;bottom:auto}
-  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) .a3d-awbar{top:120px}
+  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) .a3d-awbar{top:132px}
   /* upright at a side: as tall as its tools, as long as they fit between what stands above and below them */
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right):not(.a3d-cs-app) #a3d-ctools{flex-direction:column;align-items:stretch;bottom:auto;top:50%;transform:translateY(-50%);max-width:none}
   body.a3d-cs.a3d-tb-left:not(.a3d-cs-app) #a3d-ctools{left:12px;max-height:calc(100% - 140px)}
   body.a3d-cs.a3d-tb-right:not(.a3d-cs-app) #a3d-ctools{left:auto;right:12px;top:calc(50% + 10px);max-height:calc(100% - 290px)}
   body.a3d-cs.a3d-tb-right.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{right:calc(var(--cs-props,0px) + 12px)}
-  body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools button{text-align:left}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-cgrip{width:auto;height:24px;min-height:24px}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) .a3d-cgrip i{width:16px;height:8px;background-size:5.3px 4px}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-call{margin:4px 0 0}
@@ -92277,14 +92303,14 @@ function bimXvNext(state,action) {
     var m=document.getElementById('a3d-ltmenu');
     if(m&&m.parentNode)m.parentNode.removeChild(m);
   }
-  /* items: [label, act, danger] or '-' for a rule */
+  /* items: [label, act, danger, icon] or '-' for a rule */
   function bimLtMenuOpen(x,y,items,handler){
     bimLtMenuClose();
     var m=document.createElement('div'),h='',i;
     m.id='a3d-ltmenu';m.className='a3d-ltmenu';
     for(i=0;i<items.length;i++){
       if(items[i]==='-'){h+='<hr>';continue;}
-      h+='<button data-ltm="'+items[i][1]+'"'+(items[i][2]?' class="a3d-ltdanger"':'')+'>'+bimEsc(items[i][0])+'</button>';
+      h+='<button data-ltm="'+items[i][1]+'"'+(items[i][2]?' class="a3d-ltdanger"':'')+'>'+(items[i][3]||'')+bimEsc(items[i][0])+'</button>';
     }
     m.innerHTML=h;
     document.body.appendChild(m);
@@ -99964,6 +99990,7 @@ window.__a3dVd={place:function(src,at){return bimVdPlace(src,at||null);},update:
     if(A3D_SLIDESHOW.on){bimSlideshowKey(ev);return;}   /* __acad3dV122: nothing typed reaches the model */
     /* __acad3dV115: the Start page covers the project behind it; a key typed there is not for it */
     if(bimStartShowing())return;
+    if(bimTgOwn(ev))return;   /* __acad3dV405: a button reached with the keys has them */
     if(bimClbKey(ev))return;   /* __acad3dV162: a board's page owns the keys, as a sheet's does */
     if(bimSheetOnScreen()&&bimSheetKey(ev))return;   /* __acad3dV116 */
     /* __acad3dV112: a gizmo drag is listening. Digits build an exact value, Enter applies it,
@@ -105383,7 +105410,7 @@ function bimAsOpen(){
   bimAsKeyLoad();bimAsBuild();
   bimPbOpen('');
   if(A3D_CL.open)bimClShut();
-  S.open=true;document.body.classList.add('a3d-as-on');bimCsFit();
+  S.open=true;document.body.classList.add('a3d-as-on');bimTgFit();
   bimAsDraw();bimAsFocus();
   if(S.key&&!S.models.length)bimAsModelNow().then(function(m){   /* a key that no longer works is said before a question is typed */
     if(m.fail&&bimAsWhy(m.fail.status,m.fail.err).key){S.page='key';S.keySay=bimAsWhy(m.fail.status,m.fail.err).say;}
@@ -105394,7 +105421,7 @@ function bimAsOpen(){
 function bimAsShut(){
   var e=bimAsEl();
   if(!A3D_AS.open)return false;
-  A3D_AS.open=false;document.body.classList.remove('a3d-as-on');bimCsFit();
+  A3D_AS.open=false;document.body.classList.remove('a3d-as-on');bimTgFit();
   if(e&&e.contains(document.activeElement))document.activeElement.blur();
   bimAsDraw();
   return true;
@@ -105622,7 +105649,7 @@ function bimTbApply(){
 function bimTbSet(p){
   p=bimTbValid(p);
   if(p===bimTbNow())return p;
-  bimCsGet().bar=p;bimCsKeep();bimTbApply();bimCsFit();paint();
+  bimCsGet().bar=p;bimCsKeep();bimTbApply();bimTgFit();paint();
   return p;
 }
 function bimTbGrip(){
@@ -105659,7 +105686,7 @@ function bimTbWire(bar){
     ev.stopPropagation();
     if(!A3D_TB.skip)bimTbMenu();
   });
-  bar.addEventListener('contextmenu',function(ev){ev.preventDefault();bimTbMenu();});
+  bar.addEventListener('contextmenu',function(ev){var s=ev.target.closest('.a3d-ct.ways');ev.preventDefault();if(!s)bimTbMenu();else if(!A3D_TG.held)bimTgWays(s);});   /* __acad3dV405: a tool's other ways */
   bar.addEventListener('keydown',function(ev){
     var k={ArrowUp:'top',ArrowDown:'foot',ArrowLeft:'left',ArrowRight:'right'}[ev.key];
     if(!k||!ev.target.closest('.a3d-cgrip'))return;
@@ -105768,37 +105795,154 @@ function bimKlWire(m){
   });
 }
 window.__a3dKl={now:function(){return bimKlNow();},list:function(){return bimKlList();},apply:function(s){return bimKlApply(s);}};
+/* tool-groups.js -- V405 (docs/work-orders/v405/SPEC.md): the toolbar's tools in four groups a step: pick, make, change, know. Pure.
+   A tool: {name, id, icon, lit, more}: icon, one of tool-icons.js or of the ribbon's own; lit, the drawing tools it lights for; more, its variants, itself first. The one
+   used last is on the button. An id is one of clean-tools.js. Not here, for want of a command of their own: two lots merged (in the Lots card) and a building made again
+   (Make building does it, once there is one). */
+var BIM_TG_MOST=9;
+function bimTgT(name,id,icon,lit,more){
+  var t={name:name,id:id,icon:icon};
+  if(lit)t.lit=lit;
+  if(more)t.more=[{name:name,id:id,icon:icon}].concat(more.map(function(m){return {name:m[0],id:m[1],icon:m[2]};}));
+  return t;
+}
+var BIM_TG_SELECT=bimTgT('Select','cs:select','select'),BIM_TG_PAN=bimTgT('Pan','cs:pan','pan'),
+  BIM_TG_MEASURE=bimTgT('Measure','cmd:DIST','bim:dim',['inqdist','inqarea'],[['Measure area','cmd:AREA','area']]),BIM_TG_ROOM=bimTgT('Room','cmd:ROOM','bim:room',['room']);
+/* step: [pick, make, change, know] */
+var BIM_TG_STEPS={
+  site:[[bimTgT('Address','cs:address','bim:findaddress')],
+    [bimTgT('Lots','path:lots','lots',['lot'],[['Draw the lot','cmd:DRAWLOT','bim:property'],['Split the lot','cmd:SPLITLOT','split']])],
+    [bimTgT('Zoning','cmd:ZONING','zoning')],
+    [bimTgT('Map','cmd:MAP','bim:map',null,[['Around it','cmd:CONTEXT','bim:context'],['Data layers','cmd:DATALAYERS','bim:datalayers']]),bimTgT('Survey','cmd:SURVEY','survey'),BIM_TG_MEASURE]],
+  mass:[[BIM_TG_SELECT],
+    [bimTgT('Draw a mass','path:mass','mass',null,[['Box','act:box','box'],['Homes','path:kind:homes','homes'],['Mixed use','path:kind:mixed','mixed'],['Industrial','path:kind:industrial','industrial']])],
+    [bimTgT('Push a face','cmd:PRESSPULL','bim:presspull'),bimTgT('Copy','cmd:COPY','dup',null,[['Copy up','cmd:COPYUP','bim:copyup'],['Array','cmd:ARRAYRECT','array']])],
+    [bimTgT('Use','cmd:USAGE','bim:usage'),bimTgT('Cost','path:deal','cost'),BIM_TG_MEASURE]],
+  building:[[BIM_TG_SELECT],
+    [bimTgT('Wall','cmd:WALL','bim:wall',['wall']),bimTgT('Door','cmd:DOOR','bim:door',['door']),
+      bimTgT('Window','cmd:WINDOW','bim:window',['window'],[['Facade openings','act:bim:facadeopenings','bim:facadeopenings'],['Facade generator','act:bim:facadegen','bim:facadegen']]),BIM_TG_ROOM,bimTgT('Stair','cmd:STAIR','bim:stair',['stair'])],
+    [bimTgT('Make building','path:makebuilding','bim:makebuilding')],
+    [BIM_TG_MEASURE]],
+  analyze:[[bimTgT('Analyze design','path:analyzedesign','bim:checkmodel')],
+    [bimTgT('Sun hours','cmd:SUNHOURS','sun',null,[['Solar','cmd:SOLAR','solar']]),bimTgT('Shadows','cmd:SUNSTUDY','shadow'),bimTgT('Wind','cmd:WIND','bim:wind'),bimTgT('Rain','cmd:RAINFLOW','rain'),bimTgT('Traffic','cmd:TRAFFIC','traffic')],
+    [],
+    [bimTgT('Options','cmd:OPTIONS','options')]],
+  present:[[bimTgT('Present design','path:presentdesign','present')],
+    [bimTgT('Rendered','cmd:RENDER','rendered'),bimTgT('Walk','cmd:WALK','v:walk'),bimTgT('Section','cmd:SECTION','bim:section')],
+    [bimTgT('Sheets','page:sheets','bim:sheet')],
+    [bimTgT('Export','act:m:exportset','exportset'),bimTgT('Print','cmd:PLOT','print')]],
+  program:[[BIM_TG_SELECT],[BIM_TG_ROOM,bimTgT('Relations','cmd:BUBBLES','bim:bubbles')],[],[bimTgT('Areas','cs:areas','bim:areas'),BIM_TG_MEASURE]]
+};
+/* what a role puts first in Make: [name, id, icon] */
+var BIM_TG_ROLES={
+  arch:{building:[['Section','cmd:SECTION','bim:section']]},
+  struct:{building:[['Column','cmd:COLUMN','bim:column'],['Beam','cmd:BEAM','bim:beam'],['Footing','cmd:FOOTING','bim:footing']],analyze:[['Structure','cmd:ANALYZE','bim:analyze']]},
+  civil:{site:[['Open LandXML','cmd:LANDXMLIN','landxml'],['Alignment','cmd:ALIGNMENT','bim:alignment'],['Cut and fill','cmd:CUTFILL','cutfill']]},
+  geo:{site:[['Slopes','cmd:SLOPEMAP','slopes'],['Spot heights','cmd:SPOTELEV','spot'],['Field report','cmd:FIELDREPORT','bim:fieldreport']]},
+  survey:{site:[['Check a survey','cmd:SURVEYCHECK','surveycheck'],['Open LandXML','cmd:LANDXMLIN','landxml']]},
+  mep:{building:[['Duct','craft:bim:duct','duct'],['Pipe','craft:bim:pipe','pipe'],['Electrical','craft:bim:electrical','electrical'],['Equipment','craft:bim:mep.equipment','equipment']]},
+  site:{present:[['Field report','cmd:FIELDREPORT','bim:fieldreport'],['Workflow','cmd:WORKFLOW','workflow']]},
+  manager:{present:[['Workflow','cmd:WORKFLOW','workflow'],['Issue a set','cmd:ISSUESET','issue']]}
+};
+/* what a tool does, where it is not a command that says so itself */
+var BIM_TG_SAY={
+  'cs:select':'pick what is in the drawing','cs:pan':'move the view with one finger','cs:address':'find the lot by its address','path:lots':'choose the lot from those around',
+  'path:mass':'the first mass, from the lot and its limits','path:kind:homes':'a first design of homes','path:kind:mixed':'a first design of shops with homes above','path:kind:industrial':'a first design of a warehouse',
+  'path:deal':'what it costs, earns and yields','path:makebuilding':'walls, floors and roofs from the masses, and again after a change','path:analyzedesign':'sun hours and a year of sun, in one press',
+  'path:presentdesign':'the sheets, made from the model','page:sheets':'the set of sheets','cs:areas':'the areas against what is asked for','act:box':'a box by its corner and sizes',
+  'act:bim:facadeopenings':'openings laid out on a facade','act:bim:facadegen':'a facade from a pattern','act:m:exportset':'PDF, DWG, IFC and more in one zip'
+};
+/* a step's groups for a role, a finger's Pan among them; nothing twice */
+function bimTgGroups(step,role,touch){
+  var G=BIM_TG_STEPS[step]||BIM_TG_STEPS.site,own=((BIM_TG_ROLES[role]||{})[step])||[],ids={};
+  own.forEach(function(t){ids[t[1]]=1;});
+  return G.map(function(g,i){
+    var L=g.filter(function(t){return !ids[t.id];});
+    if(i===0&&touch)L=L.concat([BIM_TG_PAN]);   /* a finger has no middle button */
+    return i===1?own.map(function(t){return bimTgT(t[0],t[1],t[2]);}).concat(L):L;
+  });
+}
+/* the same as rows [name, id, the first drawing tool it lights for], every variant after its tool */
+function bimTgFlat(groups){
+  var out=[],seen={};
+  groups.forEach(function(g){g.forEach(function(t){(t.more||[t]).forEach(function(v){
+    if(seen[v.id])return;
+    seen[v.id]=1;out.push(t.lit&&v.id===t.id?[v.name,v.id,t.lit[0]]:[v.name,v.id]);
+  });});});
+  return out;
+}
+/* what is on a tool's button: the variant used last, or the tool itself; how many ways it has */
+function bimTgPick(tool,used){
+  var m=tool.more||[],v=tool,i;
+  for(i=0;i<m.length;i++)if(m[i].id===used[tool.id])v=m[i];
+  return {slot:tool.id,name:v.name,id:v.id,icon:v.icon,more:m.length};
+}
+/* the first n tools that are there, a line between two groups that both show something; and the others that are there */
+function bimTgRow(groups,has,n){
+  var row=[],more=[],left=n;
+  groups.forEach(function(g){
+    var first=true;
+    g.forEach(function(t){
+      if(!has(t.id))return;
+      if(left<=0){more.push(t);return;}
+      if(first&&row.length)row.push({line:true});
+      first=false;row.push(t);left--;
+    });
+  });
+  return {row:row,more:more};
+}
+function bimTgTip(name,key,hint){return name+(key?' ('+key+')':'')+(hint?': '+hint:'');}
+/* tool-icons.js -- V405 (docs/work-orders/v405/SPEC.md): the toolbar's icons the ribbon has none for, on its grid: 24 by 24, one line of 1.6, round ends, no fill, the
+   colour of the text. Drawn for this app. bimTgIcon(name) gives one of these, or the ribbon's own (touch-input.js). */
+var BIM_TG_ICONS={
+  select:'<path d="M6 3.5l12 9.2-5.6.7-2.9 5.6z"/>',
+  pan:'<path d="M12 3.5v17M3.5 12h17M9.8 5.7L12 3.5l2.2 2.2M9.8 18.3l2.2 2.2 2.2-2.2M5.7 9.8L3.5 12l2.2 2.2M18.3 9.8l2.2 2.2-2.2 2.2"/>',
+  lots:'<path d="M3.5 6l17-2.5v17l-17-2.5z"/><path d="M9.5 5.1v13.8M15 4.3v8.2M9.5 12.2l11 .4"/>',
+  split:'<path d="M4 4.5h16v15H4z"/><path d="M12 2.5v19" stroke-dasharray="3 2.4"/>',
+  zoning:'<path d="M3 20.5h18"/><path d="M6 20.5V11h12v9.5"/><path d="M4 11V4.5h16V11" stroke-dasharray="2.6 2.2"/>',
+  survey:'<path d="M12 9.5l-5.5 11M12 9.5l5.5 11M12 9.5v11"/><rect x="8.5" y="3.5" width="7" height="6" rx="1"/><path d="M15.5 6.5h3"/>',
+  area:'<path d="M5 6.5l12-2 2.5 12.5-13 2z"/><path d="M8.5 15.5l7-7M8 11l3.2-3.2M13 16l3-3"/>',
+  mass:'<path d="M3.5 20.5V11l6-2.5v12M9.5 8.5l5 2.5v9.5"/><path d="M14.5 6l0-2.5 6 2.5v14.5h-17"/><path d="M14.5 6v5"/>',
+  homes:'<path d="M3.5 11.5L9 6.5l5.5 5v9h-11z"/><path d="M12 9l3.5-3.5 5 5v10h-6"/><path d="M7.5 20.5v-4.5h3v4.5"/>',
+  mixed:'<path d="M5.5 20.5v-17h13v17"/><path d="M3 20.5h18M4 14.5h16"/><path d="M9 7h2M13 7h2M9 10.5h2M13 10.5h2M12 14.5v6"/>',
+  industrial:'<path d="M3.5 20.5V9.5l5.5 3.5V9.5l5.5 3.5V9.5l6 3.5v7.5z"/><path d="M8 20.5v-3.5h4v3.5"/>',
+  cost:'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5.5c0 1.7 3.1 3 7 3s7-1.3 7-3V6.5M5 12v5.5c0 1.7 3.1 3 7 3s7-1.3 7-3V12"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3L7 7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/>',
+  solar:'<path d="M3 20.5l3-9h12l3 9z"/><path d="M4.5 16h15M10 11.5l-1 9M14 11.5l1 9"/><path d="M8.5 7a3.5 3.5 0 0 1 7 0M12 1.5v0M5.5 4.5l1 .7M18.5 4.5l-1 .7"/>',
+  shadow:'<path d="M4 16.5V6l5-2.5 4 2v11z"/><path d="M4 16.5l4.5 4h12.5l-8-4"/>',
+  rain:'<path d="M7 13.5a3.8 3.8 0 0 1 .3-7.5 5 5 0 0 1 9.5 1 3.3 3.3 0 0 1 .2 6.5z"/><path d="M8.5 16.5l-1 3.5M12.5 16.5l-1 3.5M16.5 16.5l-1 3.5"/>',
+  traffic:'<path d="M4 16.5v-4l2-5.5h12l2 5.5v4z"/><path d="M4.5 12h15"/><path d="M6 16.5v2.5M18 16.5v2.5"/><path d="M7.5 14.3h1M15.5 14.3h1"/>',
+  options:'<rect x="3.5" y="4.5" width="7" height="15" rx="1"/><rect x="13.5" y="4.5" width="7" height="15" rx="1" stroke-dasharray="2.6 2.2"/>',
+  present:'<path d="M3 4h18M4.5 4v11h15V4M12 15v3M8 21l4-3 4 3"/><path d="M8 11.5l2.5-3 2 2 3.5-3.5"/>',
+  rendered:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 4.2a8.5 8.5 0 0 1-10 11.9"/><path d="M8.3 7.5a5 5 0 0 0-1.3 2"/>',
+  print:'<path d="M7 9V3.5h10V9"/><path d="M7 17H4V9h16v8h-3"/><path d="M7 14h10v6.5H7z"/>',
+  landxml:'<path d="M3 18l5-5 4 3 9-8"/><path d="M12 3v6.5M9.3 7L12 9.7 14.7 7"/><path d="M3 21h18"/>',
+  cutfill:'<path d="M3 9c4-5 7-5 9 1s5 7 9 3"/><path d="M3 12h18" stroke-dasharray="2.6 2.2"/><path d="M6 17v3.5M4.3 18.7h3.4M16.3 18.7h3.4"/>',
+  slopes:'<path d="M3 19.5h18L21 6z"/><path d="M8.5 19.5a6 6 0 0 0-1-3.2"/>',
+  spot:'<path d="M9 13.5l6 6M15 13.5l-6 6"/><path d="M12 16.5V4.5h8M12 8.5h5"/>',
+  surveycheck:'<path d="M9 8.5l-5 12M9 8.5l3 7M9 8.5v7"/><rect x="5.5" y="3" width="7" height="5.5" rx="1"/><path d="M13.5 17.5l2.5 2.5 5-5.5"/>',
+  duct:'<path d="M3.5 8.5h9.5a3 3 0 0 1 3 3v9M3.5 15h6v5.5"/><path d="M3.5 6.5v10.5M7.5 20.5h10.5"/>',
+  pipe:'<path d="M5.5 9h7a2.5 2.5 0 0 1 2.5 2.5v7M5.5 14h4.5v4.5"/><path d="M3 7.5h2.5v8H3zM8.5 18.5h8V21h-8z"/>',
+  electrical:'<path d="M13 3L5.5 13.5h5.5L10 21l8-11h-6z"/>',
+  equipment:'<rect x="3.5" y="6" width="17" height="12.5" rx="1"/><circle cx="9.5" cy="12.2" r="3.5"/><path d="M9.5 8.7v7M6 12.2h7M16 9.5h2M16 12.2h2M16 15h2"/>',
+  workflow:'<path d="M4 6l1.5 1.5L8 4.7M4 12.3l1.5 1.5L8 11M4 18.6l1.5 1.5L8 17.3M11.5 6.5h9M11.5 12.7h9M11.5 19h9"/>',
+  issue:'<path d="M3.5 11.5L20.5 4l-4.5 16-4.5-6.5z"/><path d="M11.5 13.5l9-9.5"/>',
+  more:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="2.6"/>',
+  all:'<rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><path d="M16.8 13.5v6.5M13.5 16.8h6.5"/>',
+  ways:'<path d="M7.5 10l4.5 4.5L16.5 10"/>'
+};
+function bimTgIcon(name){
+  var h=BIM_TG_ICONS.hasOwnProperty(name)?'<svg viewBox="0 0 24 24" fill="none">'+BIM_TG_ICONS[name]+'</svg>':A3DR_ICONS[name]||'';
+  return h.replace('<svg ','<svg aria-hidden="true" ');
+}
 /* clean-tools.js -- V377 (docs/work-orders/v377/SPEC.md): what the clean screen shows. Pure. Nothing here removes a tool: the nine of a
    step are a way in; All tools is the ribbon as it was, the Menu holds what stood round the drawing, and Find a tool finds every one.
    An id is a row of Find a tool (cmd:, act:, craft:), path: a button of the path's cards, tab: a panel of the left rail, view: a view of
    V349b, rail: one of the rail's menus, or cs: a move of the clean screen itself. */
-var BIM_CS_MOST=9;
-/* the step in use: [name, id, the drawing tools it lights for] */
-var BIM_CS_STEPS={
-  site:[['Address','cs:address'],['Lots','path:lots'],['Draw the lot','cmd:DRAWLOT','lot'],['Zoning','cmd:ZONING'],['Map','cmd:MAP'],['Around it','cmd:CONTEXT'],
-    ['Survey','cmd:SURVEY'],['Measure','cmd:DIST','inqdist']],
-  mass:[['Select','cs:select'],['Draw a mass','path:mass'],['Box','act:box'],['Push a face','cmd:PRESSPULL'],['Use','cmd:USAGE'],['Copy','cmd:COPY'],
-    ['Cost','path:deal'],['Measure','cmd:DIST','inqdist']],
-  building:[['Select','cs:select'],['Make building','path:makebuilding'],['Wall','cmd:WALL','wall'],['Door','cmd:DOOR','door'],['Window','cmd:WINDOW','window'],
-    ['Room','cmd:ROOM','room'],['Stair','cmd:STAIR','stair'],['Measure','cmd:DIST','inqdist']],
-  analyze:[['Analyze design','path:analyzedesign'],['Sun hours','cmd:SUNHOURS'],['Shadows','cmd:SUNSTUDY'],['Solar','cmd:SOLAR'],['Wind','cmd:WIND'],['Traffic','cmd:TRAFFIC'],
-    ['Rain','cmd:RAINFLOW'],['Options','cmd:OPTIONS']],
-  present:[['Present design','path:presentdesign'],['Sheets','page:sheets'],['Rendered','cmd:RENDER'],['Walk','cmd:WALK'],['Section','cmd:SECTION'],
-    ['Export','act:m:exportset'],['Print','cmd:PLOT']]
-};
+/* __acad3dV405: the tools are tool-groups.js's; here as rows [name, id, the drawing tool it lights for], step by step */
+var BIM_CS_STEPS=(function(){var o={},k;for(k in BIM_TG_STEPS)o[k]=bimTgFlat(BIM_TG_STEPS[k]);return o;})(),BIM_CS_ROLES=BIM_TG_ROLES;
 /* the views each step works in, named in its card */
 var BIM_CS_VIEWS={site:['site'],mass:['model3d'],building:['building','steel','parts'],analyze:[],present:['drawing','sheets','quantities']};
-/* what a role puts first in a step; the step's own tools follow until there are nine */
-var BIM_CS_ROLES={
-  arch:{building:[['Section','cmd:SECTION']]},
-  struct:{building:[['Column','cmd:COLUMN'],['Beam','cmd:BEAM'],['Footing','cmd:FOOTING']],analyze:[['Structure','cmd:ANALYZE']]},
-  civil:{site:[['Open LandXML','cmd:LANDXMLIN'],['Alignment','cmd:ALIGNMENT'],['Cut and fill','cmd:CUTFILL']]},
-  geo:{site:[['Survey','cmd:SURVEY'],['Slopes','cmd:SLOPEMAP'],['Spot heights','cmd:SPOTELEV'],['Field report','cmd:FIELDREPORT']]},
-  survey:{site:[['Survey','cmd:SURVEY'],['Check a survey','cmd:SURVEYCHECK'],['Open LandXML','cmd:LANDXMLIN']]},
-  mep:{building:[['Duct','craft:bim:duct'],['Pipe','craft:bim:pipe'],['Electrical','craft:bim:electrical'],['Equipment','craft:bim:mep.equipment']]},
-  site:{present:[['Field report','cmd:FIELDREPORT'],['Workflow','cmd:WORKFLOW']]},
-  manager:{present:[['Workflow','cmd:WORKFLOW'],['Issue a set','cmd:ISSUESET']]}
-};
 /* the Menu: the project, and what is sent of it. The projects open are a list of their own; everything else has its own zone (places.js, V404) */
 var BIM_CS_MENU=[
   ['Project',[['Home','cs:home'],['New project','cmd:NEW'],['Open a file','cmd:OPEN'],['Save','cmd:SAVE'],['Save as','cmd:SAVEAS'],['Versions','cmd:HISTORY'],['Close this project','cmd:CLOSE']]],
@@ -105815,14 +105959,9 @@ var BIM_CS_LEFT=[['Project','tab:browser'],['Layers','tab:layers'],['Library','t
 /* what the drawing shows, under Display of the view buttons */
 var BIM_CS_SHOW=[['Storeys apart','cmd:EXPLODEVIEW'],['Side lengths','act:v:lengths']];
 function bimCsKind(id){var i=String(id).indexOf(':');return [id.slice(0,i),id.slice(i+1)];}
-/* a step's tools for a role: Select stays first, the role's come next, then the step's own; none twice, nine at most, only those there */
+/* the nine a step starts with, for a role */
 function bimCsTools(step,role,has,touch){
-  var own=BIM_CS_STEPS[step]||BIM_CS_STEPS.site,first=((BIM_CS_ROLES[role]||{})[step])||[],seen={},out=[];
-  function put(t){if(out.length<BIM_CS_MOST&&!seen[t[1]]&&(!has||has(t[1]))){seen[t[1]]=1;out.push(t);}}
-  if(own[0][1]==='cs:select')put(own[0]);
-  if(touch)put(['Pan','cs:pan']);   /* a finger has no middle button */
-  first.forEach(put);own.forEach(put);
-  return out;
+  return bimTgRow(bimTgGroups(step,role,touch),has||function(){return true;},BIM_TG_MOST).row.filter(function(t){return !t.line;}).map(function(t){return [t.name,t.id];});
 }
 /* what is kept in this browser: {v, mode:'clean'|'full', panel, props, line, told}; before: this browser has used the app already */
 function bimCsRead(s,before){
@@ -105891,8 +106030,8 @@ var BIM_PLACES={kinds:{step:'bar',path:'tools',view:'left',tab:'left',page:'left
   var P={menu:['cs:home','cmd:NEW','cmd:OPEN','cmd:SAVE','cmd:SAVEAS','cmd:HISTORY','cmd:CLOSE','cmd:LOOKLINK','act:m:exportset','cmd:PLOT','rail:capture','cmd:WORKFLOW','act:bim:hubsync','act:bim:sharing','cmd:CLAUDE'],
     set:['cmd:DOCS'],bar:['cs:projects','cmd:UNDO','cmd:REDO','cs:program','cs:find'],right:['cs:props','cs:areas','cmd:ASSISTANT'],view:['rail:zoom','cmd:EXPLODEVIEW','act:v:lengths'],
     tools:['cs:select','cs:pan','cs:address','act:box','page:sheets']},o={},z;
-  P.tools=P.tools.concat('DRAWLOT ZONING MAP CONTEXT SURVEY DIST PRESSPULL USAGE COPY WALL DOOR WINDOW ROOM STAIR SUNHOURS SUNSTUDY SOLAR WIND TRAFFIC RAINFLOW OPTIONS RENDER WALK SECTION COLUMN BEAM FOOTING ANALYZE LANDXMLIN ALIGNMENT CUTFILL SLOPEMAP SPOTELEV FIELDREPORT SURVEYCHECK ISSUESET'
-    .split(' ').map(function(n){return 'cmd:'+n;}),['craft:bim:duct','craft:bim:pipe','craft:bim:electrical','craft:bim:mep.equipment']);
+  P.tools=P.tools.concat('SPLITLOT DATALAYERS COPYUP ARRAYRECT AREA BUBBLES DRAWLOT ZONING MAP CONTEXT SURVEY DIST PRESSPULL USAGE COPY WALL DOOR WINDOW ROOM STAIR SUNHOURS SUNSTUDY SOLAR WIND TRAFFIC RAINFLOW OPTIONS RENDER WALK SECTION COLUMN BEAM FOOTING ANALYZE LANDXMLIN ALIGNMENT CUTFILL SLOPEMAP SPOTELEV FIELDREPORT SURVEYCHECK ISSUESET'
+    .split(' ').map(function(n){return 'cmd:'+n;}),['act:bim:facadeopenings','act:bim:facadegen','craft:bim:duct','craft:bim:pipe','craft:bim:electrical','craft:bim:mep.equipment']);
   for(z in P)P[z].forEach(function(id){o[id]=z;});
   return o;
 })()};
@@ -105903,6 +106042,7 @@ var BIM_PL_TWICE={
   'path:deal':['view'],   /* the yield is one of the design's numbers, in the drawing's corner */
   'act:m:exportset':['tools'],'cmd:PLOT':['tools'],   /* Present ends with them */
   'cmd:LOOKLINK':['bar'],   /* Share, in one press; the other ways are in the Menu */
+  'cs:areas':['tools'],   /* beside the room table, its answer */
   'cmd:WORKFLOW':['tools'],   /* what a manager and a person on site present is their tasks */
   'cmd:ASSISTANT':['bar'],   /* asked from anywhere: it opens at the right */
   'rail:units':['line'],   /* the unit in use is always read there; a press changes it */
@@ -106026,13 +106166,199 @@ function bimFbFit(sizes,room,gap,more){
   for(i=0;i<sizes.length;i++){sum+=sizes[i]+gap;if(sum>room)break;n++;}
   return {n:n,more:true};
 }
+/* tool-bar.js -- V405 (docs/work-orders/v405/SPEC.md): the step's toolbar drawn: an icon and its name, a line between the groups (tool-groups.js), as many as fit and the
+   rest under More. A press runs what is on the button; its arrow, a held press or an arrow key across the bar opens the other ways, and the one used last stays on top.
+   One Tab stop for the tools, the arrow keys go along them. The grip and the four edges are tool-place.js. */
+var BIM_TG_KEY='a3dToolsUsed',A3D_TG={key:'',groups:[],has:null,by:{},used:null,at:'',hold:0,held:false,x:0,y:0,open:'',was:''};
+function bimTgUsed(){
+  var u=null;
+  if(A3D_TG.used)return A3D_TG.used;
+  try{u=JSON.parse(localStorage.getItem(BIM_TG_KEY)||'null');}catch(e){console.warn('[BIM] The tools used last could not be read',e);}
+  return A3D_TG.used=u&&typeof u==='object'?u:{};
+}
+function bimTgKeep(slot,id){
+  bimTgUsed()[slot]=id;
+  try{localStorage.setItem(BIM_TG_KEY,JSON.stringify(A3D_TG.used));}catch(e){console.warn('[BIM] The tool used last was not kept',e);}
+}
+/* the step's groups for this person, each tool with the ways that are there */
+function bimTgNow(step){
+  var T=A3D_TG,role=bimRoNow(),touch=bimShellOverlay(),k=step+'|'+role+'|'+touch,by={},has;
+  if(!T.has){
+    bimCmdCatalog().forEach(function(c){by[c.id]=c;if(c.ribbon)by['act:'+c.ribbon]=by['act:'+c.ribbon]||c;});
+    if(by['cmd:WALL']){T.by=by;T.key='';T.has=function(id){return !/^(cmd|act|craft):/.test(id)||!!T.by[id];};}   /* else the commands are still being read */
+  }
+  if(T.key===k)return T.groups;
+  has=T.has||function(){return true;};
+  T.key=k;
+  T.groups=bimTgGroups(step,role,touch).map(function(g){return g.filter(function(t){return has(t.id);}).map(function(t){
+    return t.more?{name:t.name,id:t.id,icon:t.icon,lit:t.lit,more:t.more.filter(function(v){return has(v.id);})}:t;});});
+  return T.groups;
+}
+/* what a tool's tooltip says: its name, the short name typed for it, and what it does */
+function bimTgSay(t){
+  var c=A3D_TG.by[t.id],k=c&&(c.aliases||[]).filter(function(a){return a.length<4;})[0],h=BIM_TG_SAY[t.id]||(c&&c.desc)||'';
+  return bimTgTip(t.name,k||'',/^[A-Z][a-z' ]/.test(h)?h.charAt(0).toLowerCase()+h.slice(1):h);
+}
+function bimTgHtml(step){
+  var used=bimTgUsed(),h='',n=0;
+  bimTgNow(step).forEach(function(g,i){
+    if(!g.length)return;
+    if(n++)h+='<i class="a3d-cline" data-g="'+i+'"></i>';
+    g.forEach(function(t){
+      var p=bimTgPick(t,used),ways=p.more>1;
+      h+='<div class="a3d-ct'+(ways?' ways':'')+'" data-slot="'+t.id+'" data-g="'+i+'"><button type="button" tabindex="-1" data-csm="'+p.id+'"'+(t.lit?' data-csk="'+t.lit.join(' ')+'"':'')+(/^cs:(select|pan)$/.test(t.id)?' aria-pressed="false"':'')+
+        ' title="'+bimEsc(bimTgSay(p))+'">'+bimTgIcon(p.icon)+'<span>'+bimEsc(p.name)+'</span></button>'+
+        (ways?'<button type="button" class="a3d-ctv" tabindex="-1" data-cs="ways" aria-haspopup="menu" aria-expanded="false" aria-label="Other ways: '+bimEsc(p.name)+'" title="Other ways">'+bimTgIcon('ways')+'</button>':'')+'</div>';
+    });
+  });
+  return bimTbGrip()+h+'<button type="button" tabindex="-1" data-cs="more" aria-haspopup="menu" title="The step\'s other tools" hidden>'+bimTgIcon('more')+'<span>More</span></button><i class="a3d-cline"></i>'+
+    '<button type="button" class="a3d-call" tabindex="-1" data-cs="all" aria-expanded="'+A3D_CS.all+'" title="'+bimTgTip('All tools','','every tool of the app, by kind')+'">'+bimTgIcon('all')+'<span>All tools</span></button>';
+}
+function bimTgBar(){return document.getElementById('a3d-ctools');}
+function bimTgSlot(id){return [].filter.call(bimTgBar().querySelectorAll('.a3d-ct'),function(e){return e.getAttribute('data-slot')===id;})[0]||null;}
+function bimTgDraw(step){
+  var bar=bimTgBar(),f=bar&&bar.contains(document.activeElement)?document.activeElement:null,s=f&&f.closest('.a3d-ct'),k=f&&f.getAttribute('data-cs'),b;
+  if(!bimCsPut('a3d-ctools',bimTgHtml(step)))return;
+  bar.setAttribute('aria-label','Tools: '+step);
+  bimTgFit();
+  if(!f)return;   /* the buttons are new: the focus stays where it was */
+  b=s?bimTgSlot(s.getAttribute('data-slot')):bar.querySelector('[data-cs="'+k+'"]');
+  b=b&&(s?b.querySelector('[data-csm]'):b);
+  if(b)b.focus({preventScroll:true});
+}
+function bimTgUp(){return /^(left|right)$/.test(bimTbNow())&&!bimCsPhone();}
+/* __acad3dV402: the toolbar stands in the room between what is at its two ends, and shows the tools that fit, nine at most; the rest are under More. Its lit tool always shows */
+function bimTgFit(){
+  var bar=bimTgBar(),vp=bar&&bar.parentNode,up=bimTgUp(),B,C,r,n,m,more,room,g=2,z,a,sizes,F,on,end,row,extra,over,see={};
+  if(!A3D_CS.ready||!bimCsClean()||A3D_CS.app||!bar.getClientRects().length)return;
+  function size(e){return up?e.offsetHeight:e.offsetWidth;}
+  B=[].slice.call(bar.querySelectorAll('.a3d-ct'));C=[].slice.call(bar.querySelectorAll('.a3d-cline[data-g]'));more=bar.querySelector('[data-cs="more"]');
+  if(!more)return;
+  B.concat(C,more).forEach(function(b){b.hidden=false;});
+  r=vp.getBoundingClientRect();z=document.getElementById('a3d-navbar');n=z&&z.getClientRects().length?z.getBoundingClientRect():null;
+  a=document.getElementById('a3d-assist');a=a&&a.getClientRects().length?a.getBoundingClientRect():null;if(a&&(a.left<=r.left+60||a.left>=r.right))a=null;   /* a narrow window has the Assistant over the drawing */
+  if(up){room={x:0,w:r.height-(bimTbNow()==='left'?140:n?290:160)};bar.style.left=bar.style.maxWidth='';}
+  else{
+    m=bar.getBoundingClientRect();
+    room=bimFbRoom({w:r.width,left:0,right:Math.max(bimCsInset(),a?r.right-a.left:0),nav:n&&n.bottom>m.top&&n.top<m.bottom?n.width:0,gap:bimCsPhone()?8:12});
+    bar.style.left=Math.round(room.x+room.w/2)+'px';bar.style.maxWidth=Math.round(room.w)+'px';
+  }
+  sizes=B.map(function(b,i){return size(b)+(i&&b.getAttribute('data-g')!==B[i-1].getAttribute('data-g')?9+g:0);});   /* the line before a group goes with its first tool */
+  end=[].slice.call(bar.children).reduce(function(s,b){return B.indexOf(b)<0&&C.indexOf(b)<0&&b!==more&&b.getClientRects().length?s+size(b)+g+4:s;},12);
+  over=B.length>BIM_TG_MOST;extra=size(more)+g;
+  F=bimFbFit(sizes.slice(0,BIM_TG_MOST),room.w-end-(over?extra:0),g,over?0:extra);
+  F.more=F.more||over;
+  on=B.map(function(b){return !!b.querySelector('.on');}).indexOf(true);
+  B.forEach(function(b,i){b.hidden=F.more&&(on>=F.n?i>=F.n-1&&i!==on:i>=F.n);if(!b.hidden)see[b.getAttribute('data-slot')]=b.getAttribute('data-g');});
+  row=bimTgRow(A3D_TG.groups,function(id){return see.hasOwnProperty(id);},B.length).row;
+  C.forEach(function(c){c.hidden=!row.some(function(t,i){return t.line&&see[row[i+1].id]===c.getAttribute('data-g');});});
+  more.hidden=!F.more;
+  document.body.style.setProperty('--tb-w',up&&bimTbNow()==='right'?bar.offsetWidth+10+'px':'0px');   /* __acad3dV404: the view buttons stand clear of a toolbar at the right */
+  bimTgStop();
+}
+/* the buttons the arrow keys go along, and the one of them Tab stops at */
+function bimTgStops(){return [].filter.call(bimTgBar().querySelectorAll('.a3d-ct:not([hidden])>[data-csm],[data-cs="more"]:not([hidden]),[data-cs="all"]'),function(b){return b.getClientRects().length;});}
+function bimTgName(b){var s=b.closest('.a3d-ct');return s?s.getAttribute('data-slot'):b.getAttribute('data-cs');}
+function bimTgStop(){
+  var L=bimTgStops(),at=L.filter(function(b){return bimTgName(b)===A3D_TG.at;})[0]||L[0];
+  [].forEach.call(bimTgBar().querySelectorAll('button[tabindex="0"]:not(.a3d-cgrip)'),function(b){if(b!==at)b.tabIndex=-1;});
+  if(at)at.tabIndex=0;
+}
+/* a menu of tools beside a button of the bar, on the side the drawing is */
+function bimTgMenu(b,L,now,pick){
+  var r=b.getBoundingClientRect(),m=bimLtMenuOpen(0,0,L.map(function(v){return [v.name,v.id,false,bimTgIcon(v.icon)];}),pick),q=(m.classList.add('a3d-ctmenu'),m.getBoundingClientRect()),at=bimTgUp()?bimTbNow():bimTbNow()==='top'&&!bimCsPhone()?'top':'foot',T=bimTgBar().getBoundingClientRect(),x=r.left,y=T.top-q.height-6,B,i;
+  if(at==='top')y=T.bottom+6;
+  else if(at==='left'){x=T.right+6;y=r.top;}
+  else if(at==='right'){x=T.left-q.width-6;y=r.top;}
+  m.style.left=Math.round(Math.max(8,Math.min(x,window.innerWidth-q.width-8)))+'px';m.style.top=Math.round(Math.max(8,Math.min(y,window.innerHeight-q.height-8)))+'px';
+  m.setAttribute('role','menu');
+  B=[].slice.call(m.querySelectorAll('button'));
+  B.forEach(function(e){var on=e.getAttribute('data-ltm')===now;e.setAttribute('role',now?'menuitemradio':'menuitem');if(now)e.setAttribute('aria-checked',String(on));if(on)i=e;});
+  m.addEventListener('keydown',function(ev){
+    var k=B.indexOf(document.activeElement),d={ArrowDown:1,ArrowUp:-1}[ev.key];
+    if(d)B[(k+d+B.length)%B.length].focus();
+    else if(ev.key==='Home')B[0].focus();
+    else if(ev.key==='End')B[B.length-1].focus();
+    else if(ev.key==='Escape'||ev.key==='Tab'){bimLtMenuClose();b.focus({preventScroll:true});}
+    else return;
+    ev.preventDefault();ev.stopPropagation();
+  });
+  (i||B[0]).focus({preventScroll:true});
+  return m;
+}
+/* the other ways of a tool; the one chosen stays on its button */
+function bimTgWays(s){
+  var slot=s.getAttribute('data-slot'),t=null;
+  if(A3D_TG.was===slot){A3D_TG.was='';return false;}   /* its arrow pressed again: shut */
+  A3D_TG.groups.forEach(function(g){g.forEach(function(x){if(x.id===slot)t=x;});});
+  if(!t||!t.more)return false;
+  A3D_TG.open=slot;
+  bimTgMenu(s.querySelector('[data-csm]'),t.more,bimTgPick(t,bimTgUsed()).id,function(id){bimTgUse(slot,id);});
+  return true;
+}
+function bimTgUse(slot,id){
+  bimTgKeep(slot,id);A3D_TG.at=slot;
+  bimPbDraw();
+  slot=bimTgSlot(slot);if(slot&&!slot.hidden)slot.querySelector('[data-csm]').focus({preventScroll:true});
+  bimCsRun(id);
+}
+/* what does not fit, each with all its ways */
+function bimTgMore(b){
+  var L=[],of={},shut={};
+  [].forEach.call(bimTgBar().querySelectorAll('.a3d-ct[hidden]'),function(e){shut[e.getAttribute('data-slot')]=1;});
+  A3D_TG.groups.forEach(function(g){g.forEach(function(t){if(shut[t.id])(t.more||[t]).forEach(function(v){of[v.id]=t;L.push(v);});});});
+  if(L.length)bimTgMenu(b,L,'',function(id){if(of[id].more)bimTgKeep(of[id].id,id);bimPbDraw();bimCsRun(id);});
+}
+/* the drawing's own keys leave these alone: every key in a menu of the bar, the arrows along the bar, and Enter or Space on a button reached with the keyboard, which until
+   V405 ran the last command again instead. A button pressed with the mouse does not hold them, and a line being drawn has them first */
+function bimTgOwn(ev){
+  var t=ev.target;
+  if(!t||!t.closest||ev.ctrlKey||ev.metaKey||ev.altKey)return false;
+  if(t.closest('.a3d-ctmenu'))return true;
+  if(ev.key==='Enter'||ev.key===' ')return !A3D.sk&&!!t.closest('button')&&t.matches(':focus-visible');
+  return /^(Arrow(Left|Right|Up|Down)|Home|End)$/.test(ev.key)&&!!t.closest('#a3d-ctools button');
+}
+function bimTgKeys(ev){
+  var b=ev.target.closest('button'),up=bimTgUp(),L,i,d,s;
+  if(!b||b.classList.contains('a3d-cgrip')||ev.ctrlKey||ev.metaKey)return;
+  L=bimTgStops();i=L.indexOf(b);d=up?{ArrowDown:1,ArrowUp:-1}[ev.key]:{ArrowRight:1,ArrowLeft:-1}[ev.key];s=b.closest('.a3d-ct');
+  if(d)i=(i+d+L.length)%L.length;
+  else if(ev.key==='Home')i=0;
+  else if(ev.key==='End')i=L.length-1;
+  else if((up?/^Arrow(Left|Right)$/:/^Arrow(Up|Down)$/).test(ev.key)){
+    ev.preventDefault();ev.stopPropagation();
+    A3D_TG.was='';
+    if(s&&s.classList.contains('ways'))bimTgWays(s);else if(b.getAttribute('data-cs')==='more')bimTgMore(b);
+    return;
+  }else return;
+  ev.preventDefault();ev.stopPropagation();
+  A3D_TG.at=bimTgName(L[i]);bimTgStop();L[i].focus({preventScroll:true});
+}
+function bimTgWire(bar){
+  var T=A3D_TG;
+  function off(){clearTimeout(T.hold);T.hold=0;}
+  window.addEventListener('pointerdown',function(){T.was=document.querySelector('#a3d-ltmenu.a3d-ctmenu')?T.open:'';},true);   /* before the menu shuts itself */
+  bar.addEventListener('pointerdown',function(ev){
+    var s=ev.target.closest('.a3d-ct.ways');
+    T.held=false;off();
+    if(!s||ev.button>0||ev.target.closest('.a3d-ctv'))return;
+    T.x=ev.clientX;T.y=ev.clientY;
+    T.hold=setTimeout(function(){T.hold=0;T.held=true;T.was='';bimTgWays(s);},450);
+  });
+  bar.addEventListener('pointermove',function(ev){if(T.hold&&Math.abs(ev.clientX-T.x)+Math.abs(ev.clientY-T.y)>10)off();});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(k){bar.addEventListener(k,off);});
+  bar.addEventListener('click',function(ev){if(T.held){T.held=false;ev.stopPropagation();ev.preventDefault();}},true);
+  bar.addEventListener('focusin',function(ev){var b=ev.target.closest('button');if(b&&!b.matches('.a3d-cgrip,.a3d-ctv')){T.at=bimTgName(b);bimTgStop();}});
+  bar.addEventListener('keydown',bimTgKeys);
+}
+window.__acad3dV405='toolgroups,icons,ways,onestop';
 /* clean-screen.js -- V377 (docs/work-orders/v377/SPEC.md): the clean screen, a new first screen over the same parts. One bar on top
    (Menu, the project, the five steps of the path, the option, Undo, Find a tool), the drawing to its edges with the design's numbers in
    its corner, one floating bar of the step's tools with All tools at its end, Properties only for what is selected, a thin line below.
    Nothing is taken away: All tools opens the ribbon as it is, and pinned it is the screen of before (V349c). The parts that stood
    round the drawing are hidden by css/shell/clean-screen.css, not removed. A sister app's view keeps its ribbon and panels. */
 var BIM_CS_KEY='a3dScreen',BIM_CS_USED=['a3d-role-v1','a3d-workspace-v1','a3dUserInterface','a3dDockSplit','acad3dLeftPanel','acad3dGizSet'];
-var A3D_CS={st:null,ready:false,step:'',app:false,all:false,asked:false,shut:'',open:'',sig:'',html:{},has:null,tools:[],toolsFor:'',tab:''};
+var A3D_CS={st:null,ready:false,step:'',app:false,all:false,asked:false,shut:'',open:'',sig:'',html:{},tab:''};
 
 /* ---- what is kept ---- */
 function bimCsGet(){
@@ -106074,9 +106400,9 @@ function bimCsBuild(){
     bimCsBtn('data-cs="props" class="a3d-cb a3d-cic a3d-cright" aria-label="Properties" aria-pressed="false"',bimCsIc('right'),' title="Show or hide Properties"');
   e=document.querySelector('#a3d-rail');if(e&&!document.getElementById('a3d-cset'))e.insertAdjacentHTML('beforeend','<button type="button" id="a3d-cset" class="a3d-railbtn a3d-cset" data-cs="settings" data-short="Settings" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">'+bimCsIc('set')+'</button>');
   sh.insertBefore(b,sh.firstChild);
-  e=document.createElement('div');e.id='a3d-ctools';e.setAttribute('role','toolbar');vp.appendChild(e);bimTbWire(e);bimTbApply();   /* __acad3dV394 */
-  if(window.ResizeObserver)new ResizeObserver(bimCsFit).observe(vp);   /* __acad3dV402 */
-  window.addEventListener('resize',bimCsFit);
+  e=document.createElement('div');e.id='a3d-ctools';e.setAttribute('role','toolbar');vp.appendChild(e);bimTbWire(e);bimTgWire(e);bimTbApply();   /* __acad3dV394 */
+  if(window.ResizeObserver)new ResizeObserver(bimTgFit).observe(vp);   /* __acad3dV402 */
+  window.addEventListener('resize',bimTgFit);
   e=document.createElement('div');e.id='a3d-cnums';e.addEventListener('click',function(ev){var t=ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(k)bimPbOpen(A3D_PA.open===k?'':k);});
   tb.insertBefore(e,tb.firstChild);
   e=document.createElement('span');e.id='a3d-ckeys';e.className='a3d-ckeys';
@@ -106142,61 +106468,17 @@ function bimCsViewsHtml(id){
   var L=bimCsClean()?BIM_CS_VIEWS[id]||[]:[];
   return L.length?'<div class="a3d-pacb a3d-cviews">'+L.map(function(v){return '<button type="button" class="a3d-btn" data-paact="view:'+v+'">'+bimEsc(bimViewById(v).name)+'</button>';}).join('')+'</div>':'';
 }
-/* ---- the step's tools ---- */
-function bimCsToolsNow(step){
-  var role=bimRoNow(),touch=bimShellOverlay(),k=step+'|'+role+'|'+touch;
-  if(A3D_CS.toolsFor===k)return A3D_CS.tools;
-  if(!A3D_CS.has){
-    var by={};
-    bimCmdCatalog().forEach(function(c){by[c.id]=1;if(c.ribbon)by['act:'+c.ribbon]=1;});
-    if(!by['cmd:WALL'])return bimCsTools(step,role,null,touch);   /* the commands are still being read */
-    A3D_CS.has=function(id){return !/^(cmd|act|craft):/.test(id)||!!by[id];};
-  }
-  A3D_CS.toolsFor=k;A3D_CS.tools=bimCsTools(step,role,A3D_CS.has,touch);
-  return A3D_CS.tools;
-}
-/* __acad3dV402: the toolbar stands in the room between what is at its two ends, and shows the tools that fit; the rest are under More. Its lit tool always shows */
-function bimCsFit(){
-  var bar=document.getElementById('a3d-ctools'),vp=bar&&bar.parentNode,up=/^(left|right)$/.test(bimTbNow())&&!bimCsPhone(),B,r,n,m,more,room,g=2,z,a,sizes,F,on,end;
-  if(!A3D_CS.ready||!bimCsClean()||A3D_CS.app||!bar.getClientRects().length)return;
-  B=[].slice.call(bar.querySelectorAll('[data-csm]'));more=bar.querySelector('[data-cs="more"]');
-  if(!more)return;
-  B.concat(more).forEach(function(b){b.hidden=false;});
-  r=vp.getBoundingClientRect();z=document.getElementById('a3d-navbar');n=z&&z.getClientRects().length?z.getBoundingClientRect():null;
-  a=document.getElementById('a3d-assist');a=a&&a.getClientRects().length?a.getBoundingClientRect():null;if(a&&(a.left<=r.left+60||a.left>=r.right))a=null;   /* a narrow window has the Assistant over the drawing */
-  if(up){room={x:0,w:r.height-(bimTbNow()==='left'?140:n?290:160)};bar.style.left=bar.style.maxWidth='';}
-  else{
-    m=bar.getBoundingClientRect();
-    room=bimFbRoom({w:r.width,left:0,right:Math.max(bimCsInset(),a?r.right-a.left:0),nav:n&&n.bottom>m.top&&n.top<m.bottom?n.width:0,gap:bimCsPhone()?8:12});
-    bar.style.left=Math.round(room.x+room.w/2)+'px';bar.style.maxWidth=Math.round(room.w)+'px';
-  }
-  sizes=B.map(function(b){return up?b.offsetHeight:b.offsetWidth;});
-  end=[].slice.call(bar.children).reduce(function(s,b){return B.indexOf(b)<0&&b!==more&&b.getClientRects().length?s+(up?b.offsetHeight:b.offsetWidth)+g+4:s;},12);
-  F=bimFbFit(sizes,room.w-end,g,(up?more.offsetHeight:more.offsetWidth)+g);
-  on=B.map(function(b){return b.classList.contains('on');}).indexOf(true);
-  B.forEach(function(b,i){b.hidden=F.more&&(on>=F.n?i>=F.n-1&&i!==on:i>=F.n);});
-  more.hidden=!F.more;
-  document.body.style.setProperty('--tb-w',up&&bimTbNow()==='right'?bar.offsetWidth+10+'px':'0px');   /* __acad3dV404: the view buttons stand clear of a toolbar at the right */
-}
-function bimCsMore(b){
-  var L=[].filter.call(document.querySelectorAll('#a3d-ctools [data-csm]'),function(x){return x.hidden;}),r=b.getBoundingClientRect();
-  bimLtMenuOpen(r.left,Math.max(60,r.top-L.length*34-14),L.map(function(x){return [x.textContent,x.getAttribute('data-csm')];}),function(id){bimCsRun(id);});
-}
 function bimCsDraw(F){
-  var S=bimPaSteps(F.p),sh=document.getElementById('a3d-shell'),step=bimCsFor(bimCsNow(S),sh&&!sh.classList.contains('collapsed')?A3D_CS.tab:''),T=bimCsToolsNow(step),C,d,deal;
+  var S=bimPaSteps(F.p),sh=document.getElementById('a3d-shell'),step=bimCsFor(bimCsNow(S),sh&&!sh.classList.contains('collapsed')?A3D_CS.tab:''),C,d,deal;
   if(!A3D_CS.ready)return;
-  bimCsPut('a3d-ctools',bimTbGrip()+T.map(function(t){
-    return '<button type="button" data-csm="'+t[1]+'"'+(t[2]?' data-csk="'+t[2]+'"':'')+(/^cs:(select|pan)$/.test(t[1])?' aria-pressed="false"':'')+'>'+bimEsc(t[0])+'</button>';}).join('')+
-    '<button type="button" data-cs="more" aria-haspopup="menu" title="The step\'s other tools" hidden>More</button>'+
-    '<button type="button" class="a3d-call" data-cs="all" aria-expanded="'+A3D_CS.all+'">All tools</button>');
-  document.getElementById('a3d-ctools').setAttribute('aria-label','Tools: '+step);
+  bimTgDraw(bimRtIsOpen()?'program':step);   /* __acad3dV405 */
   C=bimPaChips(F.d,bimCsPhone()?3:7,function(){return 1;});
   deal=F.deal?bimDcChip(F.deal):'';
   bimCsPut('a3d-cnums',(C.length?'<button type="button" class="a3d-cnum" data-pa="nums" aria-haspopup="dialog" aria-label="The design\'s numbers">'+C.map(function(c){
     return '<span'+(c.over?' class="over" title="Over the limit of '+bimPbNum(c.k,c.max)+'"':'')+'><small>'+c.label+'</small><b>'+bimEsc(bimPbNum(c.k,c.v))+'</b></span>';}).join('')+'</button>':'')+
     (deal?'<button type="button" class="a3d-cnum a3d-cdeal" data-pa="deal" aria-haspopup="dialog" title="What it costs and earns">'+bimEsc(deal)+'</button>':''));
   d=document.getElementById('a3d-cunit');if(d&&d.textContent!==A3D_UNITS.key)d.textContent=A3D_UNITS.key;
-  bimCsFlip();bimCsNote();bimCsSync(true);bimCsFit();bimSyncStatusHint();bimCdKeySync();
+  bimCsFlip();bimCsNote();bimCsSync(true);bimTgFit();bimSyncStatusHint();bimCdKeySync();
 }
 /* the project's name in the bar, and what of it is not in a file yet */
 function bimCsName(){
@@ -106228,10 +106510,10 @@ function bimCsSync(force){
   bimCsPut('a3d-ckeys',K.map(function(k){return '<span><kbd>'+bimEsc(k[0])+'</kbd> '+k[1]+'</span>';}).join(''));
   [].forEach.call(document.querySelectorAll('#a3d-ctools [data-csk],#a3d-ctools [data-csm="cs:select"],#a3d-ctools [data-csm="cs:pan"],#a3d-ctools [data-csm="cmd:PRESSPULL"]'),function(b){
     var id=b.getAttribute('data-csm');
-    on=id==='cs:select'?!sk&&!f&&A3D.navMode!=='pan':id==='cs:pan'?A3D.navMode==='pan':id==='cmd:PRESSPULL'?f&&!sk:!!sk&&b.getAttribute('data-csk')===sk.tool;
+    on=id==='cs:select'?!sk&&!f&&A3D.navMode!=='pan':id==='cs:pan'?A3D.navMode==='pan':id==='cmd:PRESSPULL'?f&&!sk:!!sk&&(b.getAttribute('data-csk')||'').split(' ').indexOf(sk.tool)>=0;
     b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));
   });
-  bimCsFit();
+  bimTgFit();
   if(sel&&sel!==P.was)bimSltFold(true);   /* __acad3dV384: something else is selected: the lot's card makes room */
   P.was=sel;
   P.late=A3D_PA.down;   /* Properties waits for the pointer: it does not open under a drag */
@@ -106245,7 +106527,7 @@ function bimCsRight(sel){
   was=document.querySelector('#a3d-cbar [data-cs="props"]');if(was)was.setAttribute('aria-pressed',String(on));
   P.inset=on?Math.round(document.getElementById('a3d-right').getBoundingClientRect().width)+12:0;
   document.documentElement.style.setProperty('--cs-props',P.inset+'px');
-  bimCsFit();
+  bimTgFit();
   setTimeout(paint,0);
 }
 function bimCsInset(){return A3D_CS.inset||0;}
@@ -106348,7 +106630,7 @@ function bimCsMenu(k){
     if(!s)return;
     bimCsMenu('');
     if(s==='role')bimRoSet(v);else bimRibWorkspace(v,'arch');
-    A3D_CS.toolsFor='';bimPbDraw();
+    A3D_TG.key='';bimPbDraw();
   });
   document.body.appendChild(m);A3D_CS.open=k;
   r=b.getBoundingClientRect();
@@ -106434,7 +106716,8 @@ function bimCsClick(ev){
   k=t.getAttribute('data-cs');
   if(k==='menu'||k==='projects'||k==='settings'){bimCsMenu(k);return;}
   if(k==='all'){bimCsAll();return;}
-  if(k==='more'){bimCsMore(t);return;}   /* __acad3dV402 */
+  if(k==='more'){bimTgMore(t);return;}   /* __acad3dV402 */
+  if(k==='ways'){bimTgWays(t.closest('.a3d-ct'));return;}   /* __acad3dV405 */
   if(k==='told'){bimCsGet().told=true;bimCsKeep();bimCsNote();return;}
   if(k==='find'){if(window.openPalette)window.openPalette();return;}
   if(k==='share'){bimCmdRun('cmd:LOOKLINK');return;}

@@ -7,9 +7,9 @@ const scr = (p) => p.evaluate(() => window.__a3dScreen());
 const seen = (p, s) => p.evaluate((q) => { const e = document.querySelector(q); if (!e) return false; const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && c.visibility !== 'hidden' && r.bottom > 0 && r.right > 0 && r.left < innerWidth && r.top < innerHeight; }, s);
 const cs = (p, k) => p.locator(`[data-cs="${k}"]:visible`).first().click();
 const item = async (p, id) => { await go(p, id); };
-const tool = async (p, t) => { await p.locator('#a3d-ctools button', { hasText: new RegExp('^' + t + '$') }).click(); await w(300); };
+const tool = async (p, t) => { await p.locator('#a3d-ctools button:not(.a3d-cgrip,.a3d-ctv)', { hasText: new RegExp('^' + t + '$') }).click(); await w(300); };
 const step = async (p, k) => { await p.locator(`#a3d-path [data-pa="${k}"]`).click(); await w(250); };
-const names = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-ctools button:not(.a3d-cgrip)')].filter((b) => b.getClientRects().length).map((b) => b.textContent));
+const names = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-ctools button:not(.a3d-cgrip,.a3d-ctv)')].filter((b) => b.getClientRects().length).map((b) => b.textContent));
 const objs = (p) => p.evaluate(() => window.__a3dState().objs.map((o) => o.id));
 const sel = async (p, a) => { await p.evaluate((x) => { window.__a3dSelectFor(x); }, a); await w(700); };   /* the hook does not paint: the screen's own half second */
 const again = async (p) => { await p.reload(); await p.waitForFunction(() => window.__a3dScreen && window.__a3dMass); await p.evaluate(() => window.__a3dEnter && window.__a3dEnter()); await w(1200); };

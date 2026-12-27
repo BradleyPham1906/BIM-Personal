@@ -100,14 +100,14 @@ import { bimPresPanelRefresh, bimPresRename, refreshBrowser } from './presentati
     var m=document.getElementById('a3d-ltmenu');
     if(m&&m.parentNode)m.parentNode.removeChild(m);
   }
-  /* items: [label, act, danger] or '-' for a rule */
+  /* items: [label, act, danger, icon] or '-' for a rule */
   function bimLtMenuOpen(x,y,items,handler){
     bimLtMenuClose();
     var m=document.createElement('div'),h='',i;
     m.id='a3d-ltmenu';m.className='a3d-ltmenu';
     for(i=0;i<items.length;i++){
       if(items[i]==='-'){h+='<hr>';continue;}
-      h+='<button data-ltm="'+items[i][1]+'"'+(items[i][2]?' class="a3d-ltdanger"':'')+'>'+bimEsc(items[i][0])+'</button>';
+      h+='<button data-ltm="'+items[i][1]+'"'+(items[i][2]?' class="a3d-ltdanger"':'')+'>'+(items[i][3]||'')+bimEsc(items[i][0])+'</button>';
     }
     m.innerHTML=h;
     document.body.appendChild(m);

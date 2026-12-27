@@ -6,7 +6,7 @@ import { town } from './helpers/masses.mjs';
 const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; };
 const seen = (p, s) => p.evaluate((q) => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, s);
 const cs = (p, k) => p.locator(`[data-cs="${k}"]:visible`).first().click();
-const names = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-ctools button:not(.a3d-cgrip)')].filter((b) => b.getClientRects().length).map((b) => b.textContent));
+const names = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-ctools button:not(.a3d-cgrip,.a3d-ctv)')].filter((b) => b.getClientRects().length).map((b) => b.textContent));
 const all = (p) => p.evaluate(() => { window.__a3dSelectFor(window.__a3dState().objs.filter((o) => o.t === 'solid').map((o) => o.id).slice(0, 1)); });
 /* each button shown: whole inside the drawing, itself on top at five points, no two over each other */
 const faults = (p) => p.evaluate(() => {
@@ -31,7 +31,7 @@ part('none', (p, ok, shot) => widths(p, ok, shot, ['nothing', 'properties']));
 part('analyze', (p, ok, shot) => widths(p, ok, shot, ['analyze']));
 part('assistant', (p, ok, shot) => widths(p, ok, shot, ['assistant', 'properties']));
 part('more', async (p, ok, shot) => {
-  await town(p, [[0, 0, 30, 16, 12.4]]); await p.setViewportSize({ width: 1024, height: 800 }); await all(p); await w(900); await p.locator('#a3d-path [data-pa="site"]').click(); await w(300); await p.keyboard.press('Escape'); await w(700);   /* V404: Site has the most tools now */
+  await town(p, [[0, 0, 30, 16, 12.4]]); await p.setViewportSize({ width: 960, height: 800 }); await all(p); await w(900); await p.evaluate(() => { document.querySelector('#a3d-path [data-pa="building"],#a3d-path [data-pa="all"]').click(); }); if (await p.locator('#a3d-pacard [data-paact="step:building"]').count()) await p.locator('#a3d-pacard [data-paact="step:building"]').first().click(); await w(300); await p.keyboard.press('Escape'); await w(700);   /* V405: Building has the widest bar */
   const L = await names(p); ok(L.includes('More') && L[L.length - 1] === 'All tools', 'where they do not all fit, More is there', L); await p.locator('#a3d-ctools [data-cs="more"]').click(); await w(200); await shot('more');
   const R = await p.evaluate(() => [...document.querySelectorAll('#a3d-ltmenu button')].map((b) => b.textContent)); ok(R.length > 0 && !R.some((n) => L.includes(n)), 'it lists the others', R);
   const last = R.includes('Measure') ? 'Measure' : R[0]; await p.locator('#a3d-ltmenu button', { hasText: new RegExp('^' + last + '$') }).click(); await w(700); if (last === 'Measure') ok((await names(p)).includes('Measure'), 'the tool in use is among those shown', await names(p)); ok(!(await faults(p)).length, 'none cut', await faults(p)); await p.keyboard.press('Escape');

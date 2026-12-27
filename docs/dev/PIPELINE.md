@@ -180,6 +180,8 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-27: V403 complete, one look (`docs/work-orders/v403/`): every size, corner, layer and grey under a name in `src/css/shell/tokens.css`, dark and light; `tools/check_style.py`, in `npm run check`, lets the count of written-out values only go down.
 
+2026-12-27: V405 complete, the toolbar (`docs/work-orders/v405/`): an icon over a name, four groups a step (`ui/tool-groups.js`), the other ways of a tool behind its arrow with the one used last on top, one Tab stop and the arrow keys (`ui/tool-bar.js`), and the icons the ribbon had none for (`ui/tool-icons.js`). Enter and Space now press the button that has the keyboard's focus.
+
 2026-12-27: V404 complete, one place for each thing (`docs/work-orders/v404/`): `src/js/engine/ui/places.js` names the one zone of every button, held by `tests/unit/places.test.mjs`. The Menu has fifteen entries, Settings is at the foot of the left strip, the views are in Project, the view buttons stand under the cube, and Find says where a thing is.
 
 2026-12-27: V401 complete, a link others can open to look (`docs/work-orders/v401/`): the design is packed inside the link and drawn by a small page of its own, `look.html` on Pages; it can be saved as one file too. No server.
