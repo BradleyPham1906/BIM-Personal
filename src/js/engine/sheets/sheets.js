@@ -235,7 +235,9 @@ import { refreshBrowser } from './presentation-panel.js';
     };
   }
   function bimGetScratchCanvas(w,h){
-    if(!A3D_SHEET_SCRATCH)A3D_SHEET_SCRATCH=document.createElement('canvas');
+    /* its pixels are read back into files: kept in memory, not on the graphics card, a print took 10 s to come back from
+       a software one (2026-12-27). The first getContext decides. */
+    if(!A3D_SHEET_SCRATCH){A3D_SHEET_SCRATCH=document.createElement('canvas');A3D_SHEET_SCRATCH.getContext('2d',{willReadFrequently:true});}
     if(A3D_SHEET_SCRATCH.width!==w)A3D_SHEET_SCRATCH.width=w;
     if(A3D_SHEET_SCRATCH.height!==h)A3D_SHEET_SCRATCH.height=h;
     return A3D_SHEET_SCRATCH;

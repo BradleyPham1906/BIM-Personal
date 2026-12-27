@@ -111,7 +111,7 @@ function bimPpSheet(all){
     cv=bimPpDraw(A3D.cam,A3D.flat,W,H,f*u);
   }
   out=document.createElement('canvas');out.width=Math.round(S.W*u);out.height=Math.round(S.H*u);
-  c=out.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,out.width,out.height);
+  c=out.getContext('2d',{willReadFrequently:true});c.fillStyle='#ffffff';c.fillRect(0,0,out.width,out.height);
   c.drawImage(cv,0,0,cv.width,cv.height,(S.W-w)/2*u,(S.H-h)/2*u,w*u,h*u);
   bimPpLine(c,u,S,plan);
   A3D_PPR.last={den:S.den,W:S.W,H:S.H,plan:plan};

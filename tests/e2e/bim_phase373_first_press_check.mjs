@@ -59,7 +59,13 @@ part('early', {}, async (page) => {
   if (await d.count()) { await d.click(); q = await until(async () => /Daylight/.test(await palette(page)), 3000); ok(q >= 0, 'Daylight Analysis shows its panel', q + ' ms'); } else ok(false, 'Daylight Analysis is on the ribbon');
 });
 /* a file the page hands over: its bytes and name */
-const gets = async (page, go) => { const [d] = await Promise.all([page.waitForEvent('download'), go()]); const p = await d.path(); return { name: d.suggestedFilename(), b: fs.readFileSync(p) }; };
+/* what was pressed, the file the app offered and what it said, each with its time in ms: told when no file comes */
+const trace = (page) => page.evaluate(() => { const T = window.__t373 = [], t0 = performance.now(), at = (s) => T.push(Math.round(performance.now() - t0) + ' ' + s); if (window.__t373on) return; window.__t373on = 1; const say = (s) => window.__t373.push(Math.round(performance.now()) + ' ' + s);
+  at('from ' + Math.round(t0)); ['pointerdown', 'click', 'keydown'].forEach((k) => document.addEventListener(k, (e) => say(k + ' ' + (e.key || (e.target.textContent || e.target.id || e.target.tagName).trim().slice(0, 24))), true));
+  const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { say('offers ' + this.download + ' ' + this.href.slice(0, 5)); return c.call(this); };
+  new PerformanceObserver((l) => l.getEntries().forEach((e) => say('busy ' + Math.round(e.duration)))).observe({ entryTypes: ['longtask'] }); });
+const traced = (page) => page.evaluate(() => 'now ' + Math.round(performance.now()) + '; ' + window.__t373.join('; ') + '; says: ' + [...document.querySelectorAll('[class*=toast],[id*=toast]')].map((x) => x.textContent).join(' | ').slice(0, 300)).catch((e) => 'the page did not answer: ' + String(e).slice(0, 100));
+const gets = async (page, go) => { await trace(page); let d; try { [d] = await Promise.all([page.waitForEvent('download'), go()]); } catch (e) { throw new Error(String(e).split('\n')[0] + ' -- ' + await traced(page)); } const p = await d.path(); return { name: d.suggestedFilename(), b: fs.readFileSync(p) }; };
 const jpegOf = (b) => { const s = b.indexOf(Buffer.from([0xff, 0xd8, 0xff])), e = b.indexOf(Buffer.from('\nendstream'), s); return b.subarray(s, e); };
 /* the picture as drawn on the sheet: how much of it is not white, its corners, and the building's width in mm at half height */
 const look = (page, mime, b, mm) => page.evaluate(async ([m, s, W]) => { const i = new Image(); i.src = 'data:' + m + ';base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
@@ -149,7 +155,7 @@ part('phone', { phone: true, routes: replay({}) }, async (page) => {
   await useLot(page); const t = await until(async () => (await facts(page)).around > 100, 15000), f = await facts(page); await shot(page, 'phone-site');
   ok(t >= 0 && f.tz === -5 && f.ground === 1, 'at 390 px the site sets itself up', f); ok((await page.evaluate(() => document.documentElement.scrollWidth)) <= 390, 'nothing is wider than the phone');
   await done(page); await w(400); await shot(page, 'phone-after'); await find(page, 'VIEWTOP'); await w(400);
-  const r = await gets(page, () => find(page, 'EXPORTPDF')).catch((e) => ({ name: String(e).slice(0, 200) })); if (shots && r.b) fs.writeFileSync(path.join(shots, 'v373-phone.pdf'), r.b); ok(!!r.b, 'the plan prints', r.name);
+  const r = await gets(page, () => find(page, 'EXPORTPDF')).catch((e) => ({ name: String(e).slice(0, 1500) })); if (shots && r.b) fs.writeFileSync(path.join(shots, 'v373-phone.pdf'), r.b); ok(!!r.b, 'the plan prints', r.name);
 });
 part('phonewall', { phone: true }, async (page) => {
   await watch(page); await find(page, 'WALL'); let q = await until(() => drawing(page), 12000); await shot(page, 'phone-wall');
@@ -183,7 +189,7 @@ async function run(name) {
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   if (P.o.routes) await P.o.routes(ctx);
   try { await page.goto(P.o.file ? 'file://' + path.join(root, 'canvas_v10.html') : 'http://127.0.0.1:' + srv.address().port + '/canvas_v10.html'); await w(2300); await P.f(page, ctx); }
-  catch (e) { ok(false, name + ' ran to its end', String(e).slice(0, 400)); await shot(page, name + '-stopped'); }
+  catch (e) { ok(false, name + ' ran to its end', String(e).slice(0, 1500)); await shot(page, name + '-stopped'); }
   ok(!errs.length, 'no page errors', errs.slice(0, 3));
   await browser.close(); srv.close();
 }
