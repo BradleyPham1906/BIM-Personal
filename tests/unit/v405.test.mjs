@@ -1,15 +1,12 @@
-/* V405's work-order tests (docs/work-orders/v405/SPEC.md): the toolbar's groups.
-   Outside tests/unit/ while the work orders are open, so `npm test` stays green. Run them with:
-     node --test docs/work-orders/v405/v405.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v405/v405.test.mjs
-   A function not built yet fails its own cases and no others. Expected values are worked by hand from the spec. */
+/* V405 (docs/work-orders/v405/SPEC.md): the toolbar's groups. Expected values are worked by hand from the spec. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadEngine } from './helpers/engine.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const FROM = {
   'bimTgPick': 'src/js/engine/ui/tool-groups.js',
   'bimTgRow': 'src/js/engine/ui/tool-groups.js',
@@ -65,4 +62,25 @@ test('WO-03 bimTgTip: name, key, what it does; no empty brackets', () => {
   assert.equal(f('Wall', '', 'draw a wall by its ends'), 'Wall: draw a wall by its ends');
   assert.equal(f('Wall', 'WA', ''), 'Wall (WA)');
   assert.equal(f('Wall', null, undefined), 'Wall');
+});
+
+const E = loadEngine(), every = Object.values(E.BIM_TG_STEPS).flat(2).flatMap((t) => t.more || [t]).concat(Object.values(E.BIM_TG_ROLES).flatMap((r) => Object.values(r).flat()).map((t) => ({ name: t[0], id: t[1], icon: t[2] })));
+test('every tool and every other way of one has an icon, and a tool of its own words where it is not a command', () => {
+  assert.deepEqual(every.filter((t) => !/^<svg aria-hidden="true" /.test(E.bimTgIcon(t.icon))).map((t) => t.name), []);
+  assert.deepEqual(every.filter((t) => !/^(cmd|craft):/.test(t.id) && !E.BIM_TG_SAY[t.id]).map((t) => t.id), []);
+});
+test('a tool with other ways is the first of them, and no step has a tool twice', () => {
+  for (const [k, G] of Object.entries(E.BIM_TG_STEPS)) {
+    const T = G.flat(), ids = T.flatMap((t) => (t.more || [t]).map((v) => v.id));
+    assert.equal(G.length, 4, k); assert.ok(T.length <= 9, k); assert.equal(new Set(ids).size, ids.length, k);
+    for (const t of T) if (t.more) assert.deepEqual([t.more[0].id, t.more[0].name], [t.id, t.name]);
+  }
+});
+test('a role\'s own tools go first in Make, and Pan is with Select under a finger', () => {
+  const G = E.bimTgGroups('building', 'struct', true);
+  assert.deepEqual(G.map((g) => g.map((t) => t.name)), [['Select', 'Pan'], ['Column', 'Beam', 'Footing', 'Wall', 'Door', 'Window', 'Room', 'Stair'], ['Make building'], ['Measure']]);
+  assert.deepEqual(E.bimTgGroups('site', 'survey', false)[1].map((t) => t.name), ['Check a survey', 'Open LandXML', 'Lots']);
+});
+test('as rows: each other way after its tool, the drawing tool with the first', () => {
+  assert.deepEqual(E.bimTgFlat([[E.BIM_TG_STEPS.site[3][2]]]), [['Measure', 'cmd:DIST', 'inqdist'], ['Measure area', 'cmd:AREA']]);
 });

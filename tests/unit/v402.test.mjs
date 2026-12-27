@@ -2,29 +2,9 @@
    Expected values are worked by hand from the spec. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadEngine } from './helpers/engine.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const FROM = {
-  'bimFbRoom': 'src/js/engine/ui/fit-bar.js',
-  'bimFbFit': 'src/js/engine/ui/fit-bar.js',
-  'bimCsFor': 'src/js/engine/ui/clean-tools.js',
-  'bimUnMatter': 'src/js/engine/properties/units-text.js'
-};   // each function and the file it is written in
-function load() {
-  const out = {};
-  const ref = process.env.WO_REF ? fs.readFileSync(process.env.WO_REF, 'utf8') : '';
-  for (const file of new Set(Object.values(FROM))) {
-    const p = path.join(ROOT, file);
-    const src = fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/^import \{[^}]*\} from '[^']+';\n/gm, '').replace(/\nexport \{[^}]*\};\s*$/, '\n') : '';
-    const names = Object.keys(FROM).filter((n) => FROM[n] === file);
-    Object.assign(out, new Function(src + '\n' + ref + '\nreturn {' + names.map((n) => n + ':typeof ' + n + "==='function'?" + n + ':undefined').join(',') + '};')());
-  }
-  return out;
-}
-const X = load();
+const X = loadEngine();
 const fn = (n) => { assert.equal(typeof X[n], 'function', n + ' is not built yet'); return X[n]; };
 
 test('WO-01 bimFbRoom: the free width between the left panel, the right panel and the view buttons', () => {

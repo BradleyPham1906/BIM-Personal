@@ -14,8 +14,12 @@ The app opens on a clean screen: the drawing, with what the step in hand needs a
 - **The panel at the left** is open from the start: Project, Layers, Library, Analyze and Present, one tab each, with **Settings** at the foot. Its arrow makes
   it a narrow strip of those tabs, never less. It opens as you left it. On a tablet it is a drawer.
 - **A new building** opens in 3D, all of it in view.
-- **The tools of the step,** at most nine, in one bar at the foot of the drawing; the one in use is blue. **All tools**, at its end, opens the
+- **The tools of the step,** at most nine, in one bar at the foot of the drawing, an icon and a name each, with a line between what picks, makes, changes
+  and measures. The one in use is blue. Rest on a tool to read what it does and its short name to type. **All tools**, at the end, opens the
   whole ribbon over the drawing. Choose a tool and it goes away again.
+- **Other ways of a tool:** where there is a small arrow, press it, or hold the tool: *Draw a mass* has Box, Homes, Mixed use and Industrial; *Measure*
+  has Measure area. The one you used last stays on the button. **More** holds the tools that do not fit.
+- **By the keyboard:** Tab to the bar, the arrow keys along it, Down for a tool's other ways, Enter to use it.
 - **Move that bar** by the dots at its start: drag it to the foot, the top or a side of the drawing, or press the dots for the four places.
 - **How it is seen:** the buttons under the cube: 2D or 3D, fit, closer, further, and **Display** (storeys apart, side lengths, zoom to a part).
 - **Settings,** at the foot of the left strip: **Look** (light or dark), snaps, units, keyboard shortcuts, the guide, and which parts of the screen show.
@@ -32,7 +36,7 @@ The app opens on a clean screen: the drawing, with what the step in hand needs a
 - **Every tool in view.** **Pin**, at the end of the ribbon, or **Settings**, **Pin all tools**, keeps the ribbon, the rail, the project tabs and Properties on the
   screen, as they were before. **Clean screen**, at the same place, goes back. The app opens as you left it.
 - A view such as 2D drawing or Building opens with its own ribbon and panels. **Back to the model** returns.
-- On a phone, and on a tablet held upright, the steps are one button, and the step's tools slide sideways. On a phone, **All tools** opens the
+- On a phone, and on a tablet held upright, the steps are one button, and the step's tools that do not fit are under **More**. On a phone, **All tools** opens the
   list of every tool, with its search.
 
 No tool or key was taken away: **Find a tool** and typed commands work the same on both screens.

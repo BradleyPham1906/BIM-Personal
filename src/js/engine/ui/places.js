@@ -5,8 +5,8 @@ var BIM_PLACES={kinds:{step:'bar',path:'tools',view:'left',tab:'left',page:'left
   var P={menu:['cs:home','cmd:NEW','cmd:OPEN','cmd:SAVE','cmd:SAVEAS','cmd:HISTORY','cmd:CLOSE','cmd:LOOKLINK','act:m:exportset','cmd:PLOT','rail:capture','cmd:WORKFLOW','act:bim:hubsync','act:bim:sharing','cmd:CLAUDE'],
     set:['cmd:DOCS'],bar:['cs:projects','cmd:UNDO','cmd:REDO','cs:program','cs:find'],right:['cs:props','cs:areas','cmd:ASSISTANT'],view:['rail:zoom','cmd:EXPLODEVIEW','act:v:lengths'],
     tools:['cs:select','cs:pan','cs:address','act:box','page:sheets']},o={},z;
-  P.tools=P.tools.concat('DRAWLOT ZONING MAP CONTEXT SURVEY DIST PRESSPULL USAGE COPY WALL DOOR WINDOW ROOM STAIR SUNHOURS SUNSTUDY SOLAR WIND TRAFFIC RAINFLOW OPTIONS RENDER WALK SECTION COLUMN BEAM FOOTING ANALYZE LANDXMLIN ALIGNMENT CUTFILL SLOPEMAP SPOTELEV FIELDREPORT SURVEYCHECK ISSUESET'
-    .split(' ').map(function(n){return 'cmd:'+n;}),['craft:bim:duct','craft:bim:pipe','craft:bim:electrical','craft:bim:mep.equipment']);
+  P.tools=P.tools.concat('SPLITLOT DATALAYERS COPYUP ARRAYRECT AREA BUBBLES DRAWLOT ZONING MAP CONTEXT SURVEY DIST PRESSPULL USAGE COPY WALL DOOR WINDOW ROOM STAIR SUNHOURS SUNSTUDY SOLAR WIND TRAFFIC RAINFLOW OPTIONS RENDER WALK SECTION COLUMN BEAM FOOTING ANALYZE LANDXMLIN ALIGNMENT CUTFILL SLOPEMAP SPOTELEV FIELDREPORT SURVEYCHECK ISSUESET'
+    .split(' ').map(function(n){return 'cmd:'+n;}),['act:bim:facadeopenings','act:bim:facadegen','craft:bim:duct','craft:bim:pipe','craft:bim:electrical','craft:bim:mep.equipment']);
   for(z in P)P[z].forEach(function(id){o[id]=z;});
   return o;
 })()};
@@ -17,6 +17,7 @@ var BIM_PL_TWICE={
   'path:deal':['view'],   /* the yield is one of the design's numbers, in the drawing's corner */
   'act:m:exportset':['tools'],'cmd:PLOT':['tools'],   /* Present ends with them */
   'cmd:LOOKLINK':['bar'],   /* Share, in one press; the other ways are in the Menu */
+  'cs:areas':['tools'],   /* beside the room table, its answer */
   'cmd:WORKFLOW':['tools'],   /* what a manager and a person on site present is their tasks */
   'cmd:ASSISTANT':['bar'],   /* asked from anywhere: it opens at the right */
   'rail:units':['line'],   /* the unit in use is always read there; a press changes it */

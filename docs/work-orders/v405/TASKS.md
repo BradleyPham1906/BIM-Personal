@@ -8,7 +8,7 @@ change nothing else: not another file, not the `import`/`export` lines, not `can
 only: `var`, `function`; no `let`, `const`, arrow functions, classes, template strings or spread. Use only the names listed.
 Implement the whole function; never a placeholder or a `WO-` throw stub.
 
-The tests are in `docs/work-orders/v405/v405.test.mjs`, outside `npm test` while the orders are open. They were proven
+The tests are in `tests/unit/v405.test.mjs` since it was built (2026-12-27). They were proven
 against a reference implementation, not kept: all pass with it, none without. After each task:
 
     node --test --test-name-pattern="WO-01" docs/work-orders/v405/v405.test.mjs
@@ -18,13 +18,13 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-00 [Claude] The groups
+## [x] C-00 [Claude] The groups
 
 - Make `src/js/engine/ui/tool-groups.js` with its header comment and `BIM_TG_STEPS` as SPEC 3, each id looked up in the command catalogue; its line in `src/index.html` before `clean-screen.js`; `npm run modules`, the build.
 
 ---
 
-## [ ] WO-01 [Claude] `bimTgPick(tool, used)`
+## [x] WO-01 [Claude] `bimTgPick(tool, used)`
 
 - **Implement:** SPEC part 4, WO-01, in full.
 - **It must:** put the variant used last on the button, and keep the button's own id as its slot.
@@ -41,7 +41,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-02 [Claude] `bimTgRow(groups, has, n)`
+## [x] WO-02 [Claude] `bimTgRow(groups, has, n)`
 
 - **Implement:** SPEC part 4, WO-02, in full.
 - **It must:** lay the groups in one row with a line between them, and give back what does not fit.
@@ -58,7 +58,7 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] WO-03 [Claude] `bimTgTip(name, key, hint)`
+## [x] WO-03 [Claude] `bimTgTip(name, key, hint)`
 
 - **Implement:** SPEC part 4, WO-03, in full.
 - **It must:** write a tool's tooltip.
@@ -75,19 +75,33 @@ Scores are from `../ROUTING.md`.
 
 ---
 
-## [ ] C-04 [Claude] The icons
+## [x] C-04 [Claude] The icons
 
 - One look: 24 grid, 1.6 line, round ends, no fill, as `A3DR_ICONS`. Reuse what is there; draw the rest. Each shown to the owner in one sheet, 20 px, dark and light.
 
 ---
 
-## [ ] C-05 [Claude] The bar drawn, the variants, the keys
+## [x] C-05 [Claude] The bar drawn, the variants, the keys
 
 - SPEC 4, Claude's. `bimCsReach()` reads the groups and their variants, so V377's test still proves nothing was lost.
 
 ---
 
-## [ ] C-06 [Claude] The check, once, before the phase closes
+## [x] C-06 [Claude] The check, once, before the phase closes
 
 - `tests/e2e/bim_phase405_toolbar_check.mjs`: every step, by mouse, keys and finger, at each of the four edges; a variant is chosen, used, and still on top after a reload. Six widths: nothing cut.
 - Tests to `tests/unit/`. The guide, PIPELINE, Notion.
+
+---
+
+Done, 2026-12-27. As built, where it differs from the lines above:
+
+- The bar is drawn in a file of its own, `src/js/engine/ui/tool-bar.js`; `clean-screen.js` is 60 lines shorter.
+- **Names kept** where a thing already has one in the cards and in Find: Draw a mass, Push a face, Make building, Analyze design, Present design. One name each (V404) comes first.
+- **Left out, for want of a command of their own:** two lots merged (it is in the Lots card), and *make it again* (Make building does it, once there is a building).
+- **Program** has Select, Room, Relations, Areas and Measure, shown while the table is beside the drawing. *Rooms* is the table itself, already open.
+- **The grip** is a Tab stop of its own beside the tools' one, because the arrow keys move the bar on it (V394).
+- **More** has the other ways of each tool it holds, so none is lost on a phone.
+- **Found and mended:** Enter or Space on a button reached with the keyboard ran the last command again instead of the button, everywhere in the app; and with something selected
+  the arrow keys would have moved it instead of going along the bar (`bimTgOwn`, first in the key chain).
+- The icons on one sheet, dark and light, at 20 px: `docs/research/experiments/v405-toolbar/icons.html`, written by `icons.mjs` there.

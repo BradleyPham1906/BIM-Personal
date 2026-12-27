@@ -67,15 +67,10 @@ body.a3d-cs #a3d-role select,body.a3d-cs #a3d-role button{height:30px;flex-basis
 /* the step's tools */
 body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;width:max-content;box-sizing:border-box;padding:5px;
   border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);box-shadow:var(--e-menu)}
-#a3d-ctools button{flex:0 0 auto;height:36px;padding:0 12px;border:0;border-radius:var(--r-button);background:transparent;color:var(--cs-ink);font:var(--w-name) var(--t-body)/1 var(--font);white-space:nowrap;cursor:pointer}
-#a3d-ctools button:hover{background:var(--cs-hov)}
-#a3d-ctools button.on{background:var(--cs-on);color:var(--n-white)}
-#a3d-ctools .a3d-call{margin-left:4px;border:1px solid var(--cs-line);background:var(--cs-bg);font-weight:var(--w-head)}
-#a3d-ctools button[hidden]{display:none}
 body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
-body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 124px)}
+body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 136px)}
 /* V384: a message comes above the tools, not over the step's card */
-body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 72px)}
+body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 84px)}
 body.a3d-cs-props:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 12px)}
 body.a3d-cs .a3d-tpal{display:none!important}
 /* V404: the view buttons, one group under the cube */
@@ -87,8 +82,8 @@ body.a3d-tier-overlay.a3d-cs:has(#a3d-right.open) .a3d-navbar{display:none}
 @media (max-height:560px){body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button:not(.a3d-navcs){display:none}}   /* a phone on its side: 2D or 3D, and Display with the rest */
 body.a3d-cs-props:not(.a3d-cs-app) .a3d-navbar{right:calc(var(--a3d-as-w,0px) + var(--cs-props,0px) + var(--tb-w,0px) + 12px)}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar:not(:has(button.on)){display:none}
-body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:78px;left:12px}
-#a3d-cnote{position:absolute;z-index:27;left:50%;bottom:78px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
+body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:90px;left:12px}
+#a3d-cnote{position:absolute;z-index:27;left:50%;bottom:90px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
 #a3d-cnote button{flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:var(--r-button);background:var(--cs-on);color:var(--n-white);font:inherit;font-weight:var(--w-head);cursor:pointer}
 
 /* Properties over the drawing, on a computer; a tablet's drawer and a phone's sheet are as they were */
@@ -131,7 +126,7 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
   body.a3d-cs .a3d-cic{width:44px}
   body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button{width:44px;height:44px}
   body.a3d-cs #a3d-path{height:44px!important}
-  #a3d-ctools button,#a3d-cnote button{height:44px}
+  #a3d-cnote button{height:44px}
   #a3d-cmenu section button,.a3d-clist button,#a3d-cmenu select{min-height:44px;font-size:var(--t-head)}
   #a3d-cmenu select{font-size:var(--t-touch)}
   .a3d-castep{min-height:44px}
@@ -144,9 +139,9 @@ body.a3d-cs:not(.a3d-cs-app) #a3d-statusbar .a3d-stbtn{min-height:24px}
   .a3d-cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #a3d-cmenu{width:calc(100vw - 16px)}
   body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{bottom:8px}
-  #a3d-cnote{bottom:74px;left:12px;right:12px;width:auto;transform:none}
+  #a3d-cnote{bottom:86px;left:12px;right:12px;width:auto;transform:none}
   body.a3d-cs:not(.a3d-cs-app) #acad3d .a3d-tb{left:8px;right:60px;max-width:none}
-  body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(166px + env(safe-area-inset-bottom,0px))}
+  body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(178px + env(safe-area-inset-bottom,0px))}
   .a3d-cnum{gap:10px;padding:4px 9px}
 }
 @media (max-width:359px){.a3d-cname{display:none}.a3d-cb{padding:0 6px}}   /* the row at the top: the project's name is in the Menu too */
