@@ -47,7 +47,7 @@ await page.click('.a3d-uimenu [data-uiitem="nav"]');
 const navOff = (await box('#a3d-navbar')).d;
 await page.click('#a3d-ribbon [data-ribui]'); await page.click('.a3d-uimenu [data-uiitem="nav"]');
 const navOn = (await box('#a3d-navbar')).d;
-ck(items.length === 4 && navOff === 'none' && navOn !== 'none', 'View > User Interface turns the navigation bar off and on (' + items.join(', ') + ')');
+ck(items.length === 5 && navOff === 'none' && navOn !== 'none', 'View > User Interface turns the navigation bar off and on (' + items.join(', ') + ')');
 if (shots) await page.screenshot({ path: path.join(shots, 'v322-design.png') });
 
 // the BIM mode: BimCraft's Properties in the same pane, its browser under it as a tree, its right panel a palette shut until chosen

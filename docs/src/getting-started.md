@@ -8,7 +8,7 @@ order: 1
 
 The app opens on a clean screen: the drawing, with what the step in hand needs around it.
 
-- **The bar on top.** **Menu**, the project's name, the five steps, the design option, **Undo** and **Redo**, the **Assistant**, **Find a tool**, **Share** and the button that shows or hides Properties. Press a step to
+- **The bar on top.** **Menu**, the project's name, the five steps, the design option, **Undo** and **Redo**, the **Assistant**, **Find a tool**, **Share** and the button that shows or hides the panel at the right. Press a step to
   work in it: its card says what it needs, and the tools at the foot of the drawing change to its own. **Analyze** opens the site's
   analyses, **Present** the pages, and **Site**, **Mass** and **Building** go back to the model.
 - **The panel at the left** is open from the start: Project, Layers, Library, Analyze and Present, one tab each, with **Settings** at the foot. Its arrow makes
@@ -106,8 +106,15 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   - **Analyze:** every analysis, in four groups, with a search. See [Analysis](analysis.html).
   - **Present:** the pages of the set, to present and print.
   - **Settings,** at the foot.
-- **Properties,** on the right. With an object selected, its properties. With nothing selected,
-  three tabs:
+- **The panel at the right,** beside the drawing. Press a thing and it opens; its tabs are:
+  - **Properties:** of what is selected, what you change most first. In **Building** and the other apps' views, their own;
+  - **Areas:** what is asked for and what is drawn;
+  - **Results:** what Analyze found, while Analyze is open or has run;
+  - **Assistant:** it stays on while you select other things.
+
+  Its arrow shuts it for what is selected; select something else, or press the button at the bar's right end, and it is back. What is
+  drawn stays where it is on the screen.
+- **Properties with nothing selected** has three parts:
   - **Project:** project, client and site name, the usages, and the statistics, including the
     app's version.
   - **Site:** Location (latitude, longitude, true north, the sun's date and time), Map, Site
@@ -115,17 +122,17 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   - **View:** active level and layer, colour by, appearance.
   - **Project** also holds the **History**: see [Sheets and files](sheets-files.html).
   - The analyses' settings are in **Analyze**, in each analysis's row.
-- **Sizing Properties.** Drag the panel's left edge, with the mouse or a finger (240 to 560 px). The
-  drawing keeps at least 320 px beside the left panel. Double-click the edge to put it back. Or press
-  the arrows button beside the word Properties: each press widens the panel a step (240, 320, 400,
-  480, 560), and from the widest it goes back to 240. From the keyboard, Tab to the edge:
+- **Sizing the panel at the right.** Drag its left edge, with the mouse or a finger (280 to 560 px). The
+  drawing keeps at least 480 px. Double-click the edge to put it back. One press on the edge widens the
+  panel a step (280, 320, 400, 480, 560), and from the widest it goes back to the narrowest. From the
+  keyboard, Tab to the edge:
   - **Left** widens it and **Right** narrows it, 16 px, 64 px with **Shift**;
   - **Home** and **End** make it the narrowest and the widest;
-  - **Enter** minimises it; Enter on the arrow beside Properties shows it again.
+  - **Enter** shuts it.
 
-  The arrow beside the word Properties minimises the panel to a strip. The width and the strip are
-  remembered. On a phone, or a tablet held upright, Properties is a sheet or a drawer, and its arrow
-  closes it.
+  The width is remembered. On a phone, or a tablet held upright, the panel is a sheet or a drawer, and
+  the Assistant has its own. On the full screen Properties is in the dock, from 240 px, and its arrow
+  makes it a strip.
 - **Sizing the left panel.** Drag its right edge, with the mouse or a finger (242 to 560 px). The
   drawing keeps at least 320 px beside Properties. Double-click the edge to put it back. Or press the
   arrows button beside the panel's collapse: each press widens it a step (242, 320, 400, 480, 560),

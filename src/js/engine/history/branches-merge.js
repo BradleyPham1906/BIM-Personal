@@ -17,7 +17,9 @@ import { BIM_LEFT_KEEP, BIM_LEFT_MIN, bimLeftRail, bimShellDockW } from '../ui/t
 import { saveSoon } from '../core/objects-save.js';
 import { bimWallLength } from '../views/schedules.js';
 import { bimUsageSummary } from '../bim/usages-live-areas.js';
-import { bimCsFloats, bimCsPropsSet } from '../ui/clean-screen.js';
+import { bimRpWide } from '../ui/right-tabs.js';
+import { bimCsOne, bimCsPropsSet, bimCsSync } from '../ui/clean-screen.js';
+import { A3D_RP, bimRpRoom, bimRpStill } from '../ui/right-tabs-run.js';
 import { size } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV151: branches and merge (the Hub's H2) =================
@@ -411,7 +413,14 @@ import { size } from '../ui/canvas-size.js';
   }
   /* the widest Properties may be now: the drawing keeps BIM_LEFT_KEEP px beside the left panel at its
      narrowest, since the left panel gives way to Properties (V166b) but never below BIM_LEFT_MIN */
+  /* __acad3dV407: the clean screen's one panel: 280 to 560, the drawing keeping 480 beside the left panel at its narrowest; where there is not that much, 280 */
+  function bimRightMin(){return bimCsOne()?280:BIM_RIGHT_MIN;}
+  function bimRightOne(want){
+    var sh=document.getElementById('a3d-shell');
+    return bimRpWide(want,window.innerWidth||0,bimLeftRail()+(sh&&sh.classList.contains('collapsed')?0:BIM_LEFT_MIN))||280;
+  }
   function bimRightMax(){
+    if(bimCsOne())return bimRightOne(BIM_RIGHT_MAX);
     return Math.max(BIM_RIGHT_MIN,Math.min(BIM_RIGHT_MAX,Math.floor((window.innerWidth||0)-bimLeftRail()-BIM_LEFT_MIN-BIM_LEFT_KEEP)));
   }
   /* the width on screen, and the next step up within what the screen allows; from the widest, back to
@@ -421,21 +430,22 @@ import { size } from '../ui/canvas-size.js';
   function bimRightNext(){
     var w=bimRightW(),mx=bimRightMax(),i;
     for(i=0;i<BIM_RIGHT_STEPS.length;i++)if(BIM_RIGHT_STEPS[i]>w&&BIM_RIGHT_STEPS[i]<=mx)return BIM_RIGHT_STEPS[i];
-    return w<mx?mx:BIM_RIGHT_MIN;
+    return w<mx?mx:bimRightMin();
   }
   function bimRightStep(){return bimRightSetWidth(bimRightNext());}
   function bimRightApply(){
     var rp=document.getElementById('a3d-right'),p=bimRightPrefs();
     if(!rp)return null;
-    document.body.classList.toggle('a3d-rmin',!!p.min&&bimRightDesktop()&&!bimCsFloats());   /* minimised is a computer's; a phone or tablet closes the panel */
-    var w=isFinite(p.w)?Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),p.w)):null;   /* __acad3dV166d: within what the screen allows now; the one kept stays */
-    rp.style.width=(w&&bimRightDesktop()&&(!p.min||bimCsFloats()))?w+'px':'';
+    document.body.classList.toggle('a3d-rmin',!!p.min&&bimRightDesktop()&&!bimCsOne());   /* minimised is a computer's; a phone or tablet closes the panel */
+    var one=bimCsOne(),w=one?bimRightOne(p.w):isFinite(p.w)?Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),p.w)):null;   /* __acad3dV166d: within what the screen allows now; the one kept stays */
+    rp.style.width=(w&&bimRightDesktop()&&(!p.min||one))?w+'px':'';
     var b=document.getElementById('a3d-rminbtn');
-    if(b){b.setAttribute('aria-pressed',p.min?'true':'false');b.title=p.min?'Show the Properties panel':'Minimise the Properties panel';}
+    if(b){b.setAttribute('aria-pressed',p.min?'true':'false');b.title=one?'Shut the panel':p.min?'Show the Properties panel':'Minimise the Properties panel';b.setAttribute('aria-label',b.title);}
     bimShellDockW();   /* __acad3dV166b: the left panel keeps the drawing its room */
+    bimRpRoom();
     /* __acad3dV166d: the edge's value and range, and where the button's next press goes */
     var cw=bimRightW(),mx=bimRightMax(),nx=bimRightNext(),g=rp.querySelector('.a3d-rgrip'),wb=rp.querySelector('[data-rpwidth]');
-    if(g){g.setAttribute('aria-valuenow',String(cw));g.setAttribute('aria-valuemin',String(BIM_RIGHT_MIN));g.setAttribute('aria-valuemax',String(mx));}
+    if(g){g.setAttribute('aria-valuenow',String(cw));g.setAttribute('aria-valuemin',String(bimRightMin()));g.setAttribute('aria-valuemax',String(mx));}
     if(wb){wb.setAttribute('aria-label','Properties width '+cw+' px: '+(nx>cw?'widen to '+nx:'back to '+nx));wb.title=wb.getAttribute('aria-label');}
     return {w:rp.getBoundingClientRect().width,min:!!p.min,kept:typeof p.w==='number'?p.w:null,max:mx,next:nx,docked:bimRightDesktop(),mq:BIM_RIGHT_SHEET_MQ,
       grip:!!(g&&getComputedStyle(g).display!=='none'),button:!!(wb&&getComputedStyle(wb).display!=='none')};
@@ -443,9 +453,9 @@ import { size } from '../ui/canvas-size.js';
   function bimRightSetWidth(w){
     var p=bimRightPrefs();
     if(w===null)delete p.w;   /* __acad3dV166d: null forgets it, as the edge's double click does */
-    else p.w=Math.round(Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),w)));
+    else p.w=Math.round(Math.max(bimRightMin(),Math.min(bimRightMax(),w)));
     bimRightSave(p);
-    var r=bimRightApply();try{size();paint();}catch(eS){}
+    var r;bimRpStill(function(){r=bimRightApply();});paint();
     return r;
   }
   function bimRightToggleMin(on){
@@ -458,7 +468,7 @@ import { size } from '../ui/canvas-size.js';
     if(!rp||rp.querySelector('.a3d-rgrip'))return;
     /* __acad3dV166d: the edge is the W3C's window splitter -- a focusable separator named by the
        header's "Properties", its width as its value */
-    var g=document.createElement('div');g.className='a3d-rgrip';g.tabIndex=0;g.title='Drag to resize; double-click to put it back';
+    var g=document.createElement('div');g.className='a3d-rgrip';g.tabIndex=0;g.title='Drag or press to resize; double-click to put it back';
     g.setAttribute('role','separator');g.setAttribute('aria-orientation','vertical');g.setAttribute('aria-controls','a3d-right');g.setAttribute('aria-labelledby','a3d-rpttl');
     rp.insertBefore(g,rp.firstChild);
     /* the phone's sheet: a grab bar that raises it and lowers it */
@@ -492,34 +502,35 @@ import { size } from '../ui/canvas-size.js';
     });
     g.addEventListener('pointermove',function(ev){
       if(!dr||ev.pointerId!==dr.id)return;
-      var w=Math.round(Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),dr.w+dr.x-ev.clientX)));
+      var w=Math.round(Math.max(bimRightMin(),Math.min(bimRightMax(),dr.w+dr.x-ev.clientX)));
       if(w===dr.now)return;
-      dr.now=w;rp.style.width=w+'px';bimShellDockW();try{size();paint();}catch(eS){}
+      dr.now=w;bimRpStill(function(){rp.style.width=w+'px';bimShellDockW();});paint();
     });
     function end(ev,keep){
       if(!dr||ev.pointerId!==dr.id)return;
       var w=dr.now;dr=null;
+      if(keep&&w===null&&bimCsOne()){clearTimeout(A3D_RP.tap);A3D_RP.tap=setTimeout(bimRightStep,320);}   /* __acad3dV407: a press without a drag: the next width (WCAG 2.2, 2.5.7), once a double click has had its turn */
       g.classList.remove('drag');document.body.classList.remove('a3d-rpdrag');
       if(keep&&w!==null)bimRightSetWidth(w);
-      else{bimRightApply();try{size();paint();}catch(eS){}}
+      else{bimRpStill(function(){bimRightApply();});paint();}
     }
     g.addEventListener('pointerup',function(ev){end(ev,true);});
     g.addEventListener('pointercancel',function(ev){end(ev,false);});
-    g.addEventListener('dblclick',function(){bimRightSetWidth(null);});
+    g.addEventListener('dblclick',function(){clearTimeout(A3D_RP.tap);bimRightSetWidth(null);});
     /* the keys: the splitter moves the way the arrow points, so Left widens Properties, which is to its
        right; Home and End the narrowest and the widest; Enter minimises it, the focus going to the
        minimise button, whose Enter brings it back. A focused separator keeps its keys from the model (V166b). */
     g.addEventListener('keydown',function(ev){
       var k=ev.key,st=ev.shiftKey?64:16;
       if(k==='ArrowLeft'||k==='ArrowRight'){ev.preventDefault();bimRightSetWidth(bimRightW()+(k==='ArrowLeft'?st:-st));return;}
-      if(k==='Home'||k==='End'){ev.preventDefault();bimRightSetWidth(k==='Home'?BIM_RIGHT_MIN:bimRightMax());return;}
+      if(k==='Home'||k==='End'){ev.preventDefault();bimRightSetWidth(k==='Home'?bimRightMin():bimRightMax());return;}
       if(k==='Enter'){
         ev.preventDefault();
         bimRightToggleMin(true);
         var mb=document.getElementById('a3d-rminbtn');if(mb)mb.focus();
       }
     });
-    window.addEventListener('resize',function(){bimRightApply();});
+    window.addEventListener('resize',function(){bimRightApply();bimCsSync(true);});
     bimRightApply();
   }
   /* setters: other files assign these through them (an ES module cannot assign to an import) */

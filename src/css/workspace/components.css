@@ -188,7 +188,7 @@ body.light-theme .a3d-rktitle{color:var(--n-ink)}body.light-theme .a3d-rkcat{col
 #a3d-touchlen-input{width:70px;background:var(--n-1);border:1px solid var(--n-line);color:var(--n-ink);border-radius:var(--r-field);padding:6px;font-size:var(--t-body)}
 .a3d-tl-set{background:var(--m-on);border:1px solid #3f75a8;color:var(--n-ink);border-radius:var(--r-field);padding:6px 10px;font-size:var(--t-small);cursor:pointer}
 /* __acad3dV182: the Sightlines chip */
-.a3d-iso{position:fixed;right:12px;bottom:56px;z-index:calc(var(--z-window) - 4);max-width:min(300px,calc(100vw - 24px));background:var(--n-1);color:var(--n-ink);border:1px solid var(--n-line);border-radius:var(--r-button);padding:8px 10px;font:var(--t-small)/1.4 var(--font);box-shadow:var(--e-menu)}
+.a3d-iso{position:fixed;right:calc(var(--right-w,0px) + 12px);bottom:56px;z-index:calc(var(--z-window) - 4);max-width:min(300px,calc(100vw - 24px));background:var(--n-1);color:var(--n-ink);border:1px solid var(--n-line);border-radius:var(--r-button);padding:8px 10px;font:var(--t-small)/1.4 var(--font);box-shadow:var(--e-menu)}
 .a3d-iso-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .a3d-iso-h button{margin-left:auto;background:var(--n-line);color:var(--n-ink);border:0;border-radius:var(--r-field);padding:3px 8px;min-height:28px;cursor:pointer}
 .a3d-iso-k{color:var(--n-dim);font-size:var(--t-note)}
@@ -227,7 +227,7 @@ body.light-theme .a3d-rktitle{color:var(--n-ink)}body.light-theme .a3d-rkcat{col
 .a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
 .a3d-pfm-r dt{color:var(--n-dim)}
 .a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.a3d-til-credit{position:fixed;right:8px;bottom:34px;z-index:calc(var(--z-window) - 4);background:rgba(20,23,26,.72);color:var(--n-ink);font:var(--t-note)/1.3 var(--font);padding:2px 6px;border-radius:var(--r-field);max-width:60vw;pointer-events:none}
+.a3d-til-credit{position:fixed;right:calc(var(--right-w,0px) + 8px);bottom:34px;z-index:calc(var(--z-window) - 4);background:rgba(20,23,26,.72);color:var(--n-ink);font:var(--t-note)/1.3 var(--font);padding:2px 6px;border-radius:var(--r-field);max-width:60vw;pointer-events:none}
 .a3d-til-credit.a3d-wtr-note{bottom:56px}   /* __acad3dV220: above the tiles' credit */
 .a3d-shr-log{max-height:160px;overflow:auto;font-size:var(--t-note);color:var(--n-ink);font-variant-numeric:tabular-nums}
 .a3d-shr-res{margin-left:6px;font-weight:var(--w-head)}

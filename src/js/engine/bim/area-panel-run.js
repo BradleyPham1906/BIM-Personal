@@ -19,6 +19,7 @@ import {
 } from './area-panel.js';
 import { bimPbFacts } from '../ui/path-bar.js';
 import { bimCsPropsSet } from '../ui/clean-screen.js';
+import { bimRpDraw, bimRpWire } from '../ui/right-tabs-run.js';
 
 /* area-panel-run.js -- V392 (docs/work-orders/v392/SPEC.md): Areas, beside Properties: the areas as they are drawn, by storey, department, name or
    use, with a ring or bars, and against what the brief asks for. */
@@ -120,7 +121,7 @@ function bimArTab(on){
   A3D_AR.on=!!on;A3D_AR.html='';
   if(!s)return false;
   s.classList.toggle('a3d-ar-on',A3D_AR.on);
-  [].forEach.call(s.querySelectorAll('[data-rptab]'),function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-rptab')==='areas')===A3D_AR.on));});
+  bimRpDraw();   /* __acad3dV407 */
   bimArDraw();
   return true;
 }
@@ -135,7 +136,7 @@ function bimArOpen(){
 function bimArWire(){
   var s=document.getElementById('a3d-propssec'),e=bimArEl();
   if(!s||!e)return;
-  s.addEventListener('click',function(ev){var b=ev.target.closest('[data-rptab]');if(b)bimArTab(b.getAttribute('data-rptab')==='areas');});
+  bimRpWire();   /* __acad3dV407 */
   e.addEventListener('change',function(ev){
     var k=ev.target.getAttribute('data-ar'),v=ev.target.value,A=A3D_AR;
     if(!k)return;

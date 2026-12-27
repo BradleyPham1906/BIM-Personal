@@ -1,5 +1,5 @@
 /* ---- V370: the lot offered for an address (js/engine/map/site-lots-run.js): over the plan's lower edge, so the lots stay in view ---- */
-#a3d-lots{position:fixed;z-index:var(--z-zone);right:24px;bottom:56px;width:min(340px,calc(100vw - 16px));max-height:46vh;overflow:auto;box-sizing:border-box;padding:12px 14px;border:1px solid var(--n-line);border-radius:var(--r-button);background:var(--n-1);color:var(--n-ink);box-shadow:var(--e-menu);font:var(--t-small)/1.45 var(--font)}
+#a3d-lots{position:fixed;z-index:var(--z-zone);right:calc(var(--right-w,0px) + 24px);bottom:56px;width:min(340px,calc(100vw - 16px));max-height:46vh;overflow:auto;box-sizing:border-box;padding:12px 14px;border:1px solid var(--n-line);border-radius:var(--r-button);background:var(--n-1);color:var(--n-ink);box-shadow:var(--e-menu);font:var(--t-small)/1.45 var(--font)}
 #a3d-lots b{display:block;color:var(--n-ink);font-size:var(--t-body)}
 #a3d-lots p{margin:6px 0 0}
 #a3d-lots p:empty{display:none}

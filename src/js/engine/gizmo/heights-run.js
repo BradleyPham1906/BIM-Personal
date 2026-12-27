@@ -17,7 +17,6 @@ import { A3D_OSNAP, bimOsnapDrawMarker } from '../drawing/object-snaps.js';
 import { bimMassFtf, bimMeshSliceArea, bimUsageById } from '../bim/usages-live-areas.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { drag } from '../sheets/presentation-panel.js';
-import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
 /* heights-run.js -- V380 (docs/work-orders/v380/SPEC.md): the model read for heights.js, once, when a push or a lift begins; what it caught is drawn here. */
@@ -59,7 +58,7 @@ function bimHtSetup(F,ids,mass){
     var p=[Math.max(r.box[0],Math.min(r.box[2],(b[0]+b[2])/2)),Math.max(r.box[1],Math.min(r.box[3],(b[1]+b[3])/2))],m=[(r.box[0]+r.box[2])/2,(r.box[1]+r.box[3])/2];
     return [[p[0],X.y0,p[1]],[p[0],X.y1,p[1]],[m[0],X.y1,m[1]]].some(function(s){
       s=toScreen(s,V,W,H);
-      return s[2]>0.5&&s[0]>=0&&s[0]<=W-bimCsInset()&&s[1]>=0&&s[1]<=H;
+      return s[2]>0.5&&s[0]>=0&&s[0]<=W&&s[1]>=0&&s[1]<=H;
     });
   }
   /* near first, and of those that are as near the larger: a slab before the columns under it */

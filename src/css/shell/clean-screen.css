@@ -1,5 +1,5 @@
 /* ---- V377: the clean screen (js/engine/ui/clean-screen.js, docs/work-orders/v377/SPEC.md). body.a3d-cs: the screen is on; .a3d-cs-app: a
-   sister app's view is open, with its ribbon and panels; .a3d-cs-all: the ribbon is open over the drawing; .a3d-cs-props: Properties shows;
+   sister app's view is open, with its ribbon and panels; .a3d-cs-all: the ribbon is open over the drawing; .a3d-cs-props: the right panel shows (right-panel.css);
    .a3d-cs-line: the whole bottom line. What stood round the drawing is hidden here, never removed: the full screen has none of these rules. ---- */
 #a3d-cbar,#a3d-ctools,#a3d-cnums,#a3d-ckeys{display:none}
 #a3d-cunit,.a3d-cviews,.a3d-cset,.a3d-navcs{display:none!important}
@@ -67,30 +67,23 @@ body.a3d-cs #a3d-role select,body.a3d-cs #a3d-role button{height:30px;flex-basis
 /* the step's tools */
 body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;width:max-content;box-sizing:border-box;padding:5px;
   border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);box-shadow:var(--e-menu)}
-body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
+body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:calc(62px + var(--nums-more,0px))}
 body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 136px)}
 /* V384: a message comes above the tools, not over the step's card */
 body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 84px)}
-body.a3d-cs-props:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 12px)}
 body.a3d-cs .a3d-tpal{display:none!important}
 /* V404: the view buttons, one group under the cube */
 body.a3d-cs:not(.a3d-cs-app) .a3d-navcs{display:grid!important}
 body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button{width:32px;height:32px;font:var(--w-head) var(--t-small)/1 var(--font)}
 body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone) #a3d-flip{display:none}
-body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{left:auto!important;right:calc(var(--a3d-as-w,0px) + var(--tb-w,0px) + 12px)}
+body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{left:auto!important;right:calc(var(--right-w,0px) + var(--tb-w,0px) + 12px)}
 body.a3d-tier-overlay.a3d-cs:has(#a3d-right.open) .a3d-navbar{display:none}
 @media (max-height:560px){body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button:not(.a3d-navcs){display:none}}   /* a phone on its side: 2D or 3D, and Display with the rest */
-body.a3d-cs-props:not(.a3d-cs-app) .a3d-navbar{right:calc(var(--a3d-as-w,0px) + var(--cs-props,0px) + var(--tb-w,0px) + 12px)}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar:not(:has(button.on)){display:none}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:90px;left:12px}
 #a3d-cnote{position:absolute;z-index:27;left:50%;bottom:90px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
 #a3d-cnote button{flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:var(--r-button);background:var(--cs-on);color:var(--n-white);font:inherit;font-weight:var(--w-head);cursor:pointer}
 
-/* Properties over the drawing, on a computer; a tablet's drawer and a phone's sheet are as they were */
-@media (min-width:1025px) and (min-height:501px){
-  body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-overlay):not(.a3d-tier-phone) #a3d-right{display:none;position:absolute;z-index:27;top:10px;right:10px;bottom:10px;height:auto;max-height:none;border:1px solid var(--cs-line);border-radius:var(--r-panel);overflow:hidden;box-shadow:var(--e-menu)}
-  body.a3d-cs.a3d-cs-props:not(.a3d-cs-app):not(.a3d-tier-overlay):not(.a3d-tier-phone) #a3d-right{display:flex}
-}
 body.a3d-cs #acad3d .a3d-body{position:relative}
 
 /* the thin line: the level, snap, the unit, 2D or 3D, and what to do now; the rest opens with it */

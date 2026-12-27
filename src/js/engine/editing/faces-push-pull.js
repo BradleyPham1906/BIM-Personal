@@ -33,7 +33,6 @@ import { bimWallLength } from '../views/schedules.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { cvXY, drag, refreshTree } from '../sheets/presentation-panel.js';
-import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV123: FACES -- PUSH AND PULL =================
@@ -714,7 +713,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';
     var tw=ctx.measureText(txt).width,bx=(ar?ar.x1:c[0])+14,by=(ar?ar.y1:c[1])-26;
     bx=Math.max(4,Math.min(bx,W-tw-24));by=Math.max(4,Math.min(by,H-28));
-    if(rh&&(W<600||ar.x1+tw+34>W-bimCsInset())){bx=Math.max(4,Math.min(c[0]-tw/2-8,W-tw-20));by=c[1]+16;}   /* __acad3dV381: no room beside it, on a phone: under the middle of the roof */
+    if(rh&&(W<600||ar.x1+tw+34>W)){bx=Math.max(4,Math.min(c[0]-tw/2-8,W-tw-20));by=c[1]+16;}   /* __acad3dV381: no room beside it, on a phone: under the middle of the roof */
     if(held&&held.D)bimLuDraw(ctx,V,W,H,[bx,by,tw+16,20],held.D);   /* __acad3dV382: the lines and the equal gaps that hold a side */
     ctx.fillStyle='rgba(13,17,23,0.88)';ctx.strokeStyle=ok?gold:grey;ctx.lineWidth=1;
     ctx.beginPath();

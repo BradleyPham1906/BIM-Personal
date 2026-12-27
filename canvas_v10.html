@@ -1718,7 +1718,7 @@ body.light-theme .a3d-rktitle{color:var(--n-ink)}body.light-theme .a3d-rkcat{col
 #a3d-touchlen-input{width:70px;background:var(--n-1);border:1px solid var(--n-line);color:var(--n-ink);border-radius:var(--r-field);padding:6px;font-size:var(--t-body)}
 .a3d-tl-set{background:var(--m-on);border:1px solid #3f75a8;color:var(--n-ink);border-radius:var(--r-field);padding:6px 10px;font-size:var(--t-small);cursor:pointer}
 /* __acad3dV182: the Sightlines chip */
-.a3d-iso{position:fixed;right:12px;bottom:56px;z-index:calc(var(--z-window) - 4);max-width:min(300px,calc(100vw - 24px));background:var(--n-1);color:var(--n-ink);border:1px solid var(--n-line);border-radius:var(--r-button);padding:8px 10px;font:var(--t-small)/1.4 var(--font);box-shadow:var(--e-menu)}
+.a3d-iso{position:fixed;right:calc(var(--right-w,0px) + 12px);bottom:56px;z-index:calc(var(--z-window) - 4);max-width:min(300px,calc(100vw - 24px));background:var(--n-1);color:var(--n-ink);border:1px solid var(--n-line);border-radius:var(--r-button);padding:8px 10px;font:var(--t-small)/1.4 var(--font);box-shadow:var(--e-menu)}
 .a3d-iso-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .a3d-iso-h button{margin-left:auto;background:var(--n-line);color:var(--n-ink);border:0;border-radius:var(--r-field);padding:3px 8px;min-height:28px;cursor:pointer}
 .a3d-iso-k{color:var(--n-dim);font-size:var(--t-note)}
@@ -1757,7 +1757,7 @@ body.light-theme .a3d-rktitle{color:var(--n-ink)}body.light-theme .a3d-rkcat{col
 .a3d-pfm-r{display:grid;grid-template-columns:auto auto;gap:2px 16px;margin:10px 0 4px}
 .a3d-pfm-r dt{color:var(--n-dim)}
 .a3d-pfm-r dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
-.a3d-til-credit{position:fixed;right:8px;bottom:34px;z-index:calc(var(--z-window) - 4);background:rgba(20,23,26,.72);color:var(--n-ink);font:var(--t-note)/1.3 var(--font);padding:2px 6px;border-radius:var(--r-field);max-width:60vw;pointer-events:none}
+.a3d-til-credit{position:fixed;right:calc(var(--right-w,0px) + 8px);bottom:34px;z-index:calc(var(--z-window) - 4);background:rgba(20,23,26,.72);color:var(--n-ink);font:var(--t-note)/1.3 var(--font);padding:2px 6px;border-radius:var(--r-field);max-width:60vw;pointer-events:none}
 .a3d-til-credit.a3d-wtr-note{bottom:56px}   /* __acad3dV220: above the tiles' credit */
 .a3d-shr-log{max-height:160px;overflow:auto;font-size:var(--t-note);color:var(--n-ink);font-variant-numeric:tabular-nums}
 .a3d-shr-res{margin-left:6px;font-weight:var(--w-head)}
@@ -2030,7 +2030,7 @@ body.a3d-ribbon .a3d-dtc .a3d-dtc-web{display:none}
 #a3d-shell[data-tab="bimcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-bim-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
 /* __acad3dV337: the Civil mode has CivilCraft's own panels in its frame: the left panel keeps only the project's head */
 #a3d-shell[data-tab="civilcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="cadcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="partcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="takeoffcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="markupcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="modelcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit),#a3d-shell[data-tab="detailcraft"] #a3d-leftpanel > :not(.a3d-projhead):not(.a3d-craft-left):not(#a3d-dockprops):not(#a3d-docksplit){display:none!important}
-body.a3d-bimpanels #a3d-right{display:none!important}
+body.a3d-bimpanels:not(.a3d-rp-one) #a3d-right{display:none!important}
 /* __acad3dV349d: a sister app's panels in the docks (ui/craft-docks.js): its tree fills the left panel under the project's
    head, its right panel the dock's Properties pane in place of ours; without the dock they stay in its page */
 .a3d-craft-left,#a3d-craftprops{display:none}
@@ -2117,7 +2117,7 @@ body.light-theme .a3d-mir .bc-h,body.light-theme .a3d-mir details.bc-set > summa
 .a3d-bimpal-body ul{list-style:none;padding-left:6px}
 /* __acad3dV350a: the Workflow panel (workflow/wf-panel.js): a palette at the right, over the drawing, so the timer runs
    while one works; notes, tasks, timer and calendar under the project's summary chips */
-.a3d-wf{position:fixed;right:14px;top:132px;z-index:calc(var(--z-card) + 2);width:min(390px,calc(100vw - 28px));max-height:calc(100vh - 190px);display:flex;flex-direction:column;
+.a3d-wf{position:fixed;right:calc(var(--right-w,0px) + 14px);top:132px;z-index:calc(var(--z-card) + 2);width:min(390px,calc(100vw - 28px));max-height:calc(100vh - 190px);display:flex;flex-direction:column;
   background:var(--n-1);border:1px solid var(--n-line);border-radius:var(--r-button);box-shadow:var(--e-menu);color:var(--n-ink);font:var(--t-body)/1.45 var(--font)}
 .a3d-wf-hd{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--n-line)}
 .a3d-wf-hd b{font-size:var(--t-body)}
@@ -2530,7 +2530,7 @@ body.light-theme .a3d-dc [data-dcres]{border-color:var(--n-line)}
 body.light-theme .a3d-dc small{color:var(--n-dim)}
 @media (max-width:759px){.a3d-dc input,.a3d-dc select{height:44px;font-size:var(--t-touch)}.a3d-dc .a3d-btn{min-height:44px}}
 /* ---- V370: the lot offered for an address (js/engine/map/site-lots-run.js): over the plan's lower edge, so the lots stay in view ---- */
-#a3d-lots{position:fixed;z-index:var(--z-zone);right:24px;bottom:56px;width:min(340px,calc(100vw - 16px));max-height:46vh;overflow:auto;box-sizing:border-box;padding:12px 14px;border:1px solid var(--n-line);border-radius:var(--r-button);background:var(--n-1);color:var(--n-ink);box-shadow:var(--e-menu);font:var(--t-small)/1.45 var(--font)}
+#a3d-lots{position:fixed;z-index:var(--z-zone);right:calc(var(--right-w,0px) + 24px);bottom:56px;width:min(340px,calc(100vw - 16px));max-height:46vh;overflow:auto;box-sizing:border-box;padding:12px 14px;border:1px solid var(--n-line);border-radius:var(--r-button);background:var(--n-1);color:var(--n-ink);box-shadow:var(--e-menu);font:var(--t-small)/1.45 var(--font)}
 #a3d-lots b{display:block;color:var(--n-ink);font-size:var(--t-body)}
 #a3d-lots p{margin:6px 0 0}
 #a3d-lots p:empty{display:none}
@@ -2624,7 +2624,7 @@ body.light-theme #a3d-startw small,body.light-theme #a3d-startw .a3d-swf{color:v
 :is(#a3d-clask,.a3d-asq) .a3d-clrows div.warn{color:var(--m-care)}
 #a3d-claude :focus-visible,#a3d-clask :focus-visible,#a3d-clsign:focus-visible{outline:2px solid var(--m-onink);outline-offset:1px}
 #a3d-clsign{position:fixed;z-index:calc(var(--z-page) + 1);right:12px;bottom:152px;height:32px;padding:0 12px;border:1px solid var(--n-line);border-radius:16px;background:var(--n-1);color:var(--n-ink);font:var(--w-name) var(--t-small)/1 var(--font);cursor:pointer}
-body.a3d-cs-props:not(.a3d-cs-app) :is(#a3d-clsign,#a3d-clask){right:calc(var(--cs-props,0px) + 12px)}
+:is(#a3d-clsign,#a3d-clask){right:calc(var(--right-w,0px) + 12px)}
 body.light-theme :is(#a3d-claude,#a3d-clask,#a3d-clsign){background:var(--n-1);border-color:var(--n-line);color:var(--n-ink)}
 body.light-theme :is(#a3d-claude,#a3d-clask)>b,body.light-theme :is(#a3d-clask,.a3d-asq) .a3d-clrows label,body.light-theme #a3d-claude p.on{color:var(--n-ink)}
 body.light-theme #a3d-claude a{color:var(--m-onink)}
@@ -2655,10 +2655,8 @@ body.light-theme :is(#a3d-clask,.a3d-asq) .a3d-clrows li{border-color:var(--n-li
 body.a3d-as-on #a3d-assist{display:flex}
 /* on a computer the drawing, and all that stands on it, moves over */
 @media (min-width:1101px) and (min-height:501px){
-  body.a3d-as-on{--a3d-as-w:380px}
-  body.a3d-as-on #acad3d{right:var(--a3d-as-w)}
-  body.a3d-as-on :is(#a3d-clsign,#a3d-clask){right:calc(var(--a3d-as-w) + 12px)}
-  body.a3d-as-on.a3d-cs-props:not(.a3d-cs-app) :is(#a3d-clsign,#a3d-clask){right:calc(var(--a3d-as-w) + var(--cs-props,0px) + 12px)}
+  body.a3d-as-on:not(.a3d-rp-one){--right-w:380px}   /* the full screen; on the clean one it is a tab of the right panel (right-panel.css) */
+  body.a3d-as-on:not(.a3d-rp-one) #acad3d{right:var(--right-w)}
 }
 @media (max-width:1100px){#a3d-assist{box-shadow:var(--e-window)}}
 #a3d-assist header{display:flex;align-items:center;gap:4px;flex:none;padding:8px 8px 8px 16px;border-bottom:1px solid var(--n-line)}
@@ -3310,7 +3308,7 @@ body.a3d-mode #a3d-leftpanel .a3d-projsub .a3d-pill{font-size:var(--t-note)}
 /* 8. Drop-down lists open dark in the dark theme, instead of a bright white list over a dark app */
 body:not(.light-theme) select{color-scheme:dark}
 /* ---- V377: the clean screen (js/engine/ui/clean-screen.js, docs/work-orders/v377/SPEC.md). body.a3d-cs: the screen is on; .a3d-cs-app: a
-   sister app's view is open, with its ribbon and panels; .a3d-cs-all: the ribbon is open over the drawing; .a3d-cs-props: Properties shows;
+   sister app's view is open, with its ribbon and panels; .a3d-cs-all: the ribbon is open over the drawing; .a3d-cs-props: the right panel shows (right-panel.css);
    .a3d-cs-line: the whole bottom line. What stood round the drawing is hidden here, never removed: the full screen has none of these rules. ---- */
 #a3d-cbar,#a3d-ctools,#a3d-cnums,#a3d-ckeys{display:none}
 #a3d-cunit,.a3d-cviews,.a3d-cset,.a3d-navcs{display:none!important}
@@ -3378,30 +3376,23 @@ body.a3d-cs #a3d-role select,body.a3d-cs #a3d-role button{height:30px;flex-basis
 /* the step's tools */
 body.a3d-cs:not(.a3d-cs-app) #a3d-ctools{position:absolute;z-index:26;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:2px;width:max-content;box-sizing:border-box;padding:5px;
   border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);box-shadow:var(--e-menu)}
-body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:62px}
+body.a3d-cs:not(.a3d-cs-app) .a3d-awbar{top:calc(62px + var(--nums-more,0px))}
 body.a3d-cs:not(.a3d-cs-app) #a3d-lots{bottom:calc(var(--cs-foot,30px) + 136px)}
 /* V384: a message comes above the tools, not over the step's card */
 body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{top:auto!important;bottom:calc(var(--cs-foot,30px) + 84px)}
-body.a3d-cs-props:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 12px)}
 body.a3d-cs .a3d-tpal{display:none!important}
 /* V404: the view buttons, one group under the cube */
 body.a3d-cs:not(.a3d-cs-app) .a3d-navcs{display:grid!important}
 body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button{width:32px;height:32px;font:var(--w-head) var(--t-small)/1 var(--font)}
 body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-phone) #a3d-flip{display:none}
-body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{left:auto!important;right:calc(var(--a3d-as-w,0px) + var(--tb-w,0px) + 12px)}
+body.a3d-cs:not(.a3d-cs-app) .a3d-navbar{left:auto!important;right:calc(var(--right-w,0px) + var(--tb-w,0px) + 12px)}
 body.a3d-tier-overlay.a3d-cs:has(#a3d-right.open) .a3d-navbar{display:none}
 @media (max-height:560px){body.a3d-cs:not(.a3d-cs-app) .a3d-navbar button:not(.a3d-navcs){display:none}}   /* a phone on its side: 2D or 3D, and Display with the rest */
-body.a3d-cs-props:not(.a3d-cs-app) .a3d-navbar{right:calc(var(--a3d-as-w,0px) + var(--cs-props,0px) + var(--tb-w,0px) + 12px)}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar:not(:has(button.on)){display:none}
 body.a3d-cs:not(.a3d-cs-app) .a3d-xvbar{bottom:90px;left:12px}
 #a3d-cnote{position:absolute;z-index:27;left:50%;bottom:90px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;padding:8px 8px 8px 14px;border:1px solid var(--cs-line);border-radius:var(--r-panel);background:var(--cs-bg);color:var(--cs-ink);font:var(--t-body)/1.35 var(--font);box-shadow:var(--e-menu)}
 #a3d-cnote button{flex:0 0 auto;height:32px;padding:0 12px;border:0;border-radius:var(--r-button);background:var(--cs-on);color:var(--n-white);font:inherit;font-weight:var(--w-head);cursor:pointer}
 
-/* Properties over the drawing, on a computer; a tablet's drawer and a phone's sheet are as they were */
-@media (min-width:1025px) and (min-height:501px){
-  body.a3d-cs:not(.a3d-cs-app):not(.a3d-tier-overlay):not(.a3d-tier-phone) #a3d-right{display:none;position:absolute;z-index:27;top:10px;right:10px;bottom:10px;height:auto;max-height:none;border:1px solid var(--cs-line);border-radius:var(--r-panel);overflow:hidden;box-shadow:var(--e-menu)}
-  body.a3d-cs.a3d-cs-props:not(.a3d-cs-app):not(.a3d-tier-overlay):not(.a3d-tier-phone) #a3d-right{display:flex}
-}
 body.a3d-cs #acad3d .a3d-body{position:relative}
 
 /* the thin line: the level, snap, the unit, 2D or 3D, and what to do now; the rest opens with it */
@@ -3520,7 +3511,7 @@ body.light-theme .a3d-st-i.lit{color:var(--m-onink)}
   --ar0:#7d8590;--ar1:#338ced;--ar2:#e76624;--ar3:#00a888;--ar4:#d28e05;--ar5:#e24d8b;--ar6:#0aac23;--ar7:#9887ef;--ar8:#eb6263}
 body.light-theme #a3d-roomtable,body.light-theme #a3d-areas{--rt-on:rgba(37,99,201,.13);
   --ar0:#8b93a0;--ar1:#257de0;--ar2:#f47230;--ar3:#00b894;--ar4:#f2a600;--ar5:#ee7fac;--ar6:#008a17;--ar7:#6a4ce2;--ar8:#ec4647}
-#a3d-roomtable{position:absolute;z-index:26;inset:0;box-sizing:border-box;padding-right:var(--cs-props,0px);display:flex;flex-direction:column;background:var(--rt-bg);color:var(--rt-ink);font:var(--t-body)/1.35 var(--font)}
+#a3d-roomtable{position:absolute;z-index:26;inset:0;box-sizing:border-box;display:flex;flex-direction:column;background:var(--rt-bg);color:var(--rt-ink);font:var(--t-body)/1.35 var(--font)}
 body.a3d-rt-half .a3d-vp{margin-bottom:44vh}
 body.a3d-rt-half #a3d-roomtable{inset:100% 0 auto 0;height:44vh;border-top:1px solid var(--rt-line)}
 body.a3d-rt-open:not(.a3d-rt-half) #a3d-ctools,body.a3d-rt-open:not(.a3d-rt-half) :is(#a3d-cnote,.a3d-navbar,.a3d-xvbar,#a3d-lots){display:none!important}
@@ -3590,7 +3581,7 @@ body.a3d-cs #a3d-path .prog[aria-current]{background:var(--cs-hov);color:var(--c
 
 /* Properties | Areas */
 .a3d-rptab{height:26px;padding:0 6px;border:0;border-bottom:2px solid transparent;background:none;color:inherit;opacity:.65;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
-.a3d-rptab[aria-pressed="true"]{opacity:1;border-bottom-color:var(--m-onink)}
+.a3d-rptab[aria-selected="true"]{opacity:1;border-bottom-color:var(--m-onink)}
 .a3d-rptab:hover{opacity:1}
 .a3d-rptab:focus-visible{outline:2px solid var(--m-onink);outline-offset:-1px}
 #a3d-areas{display:none;box-sizing:border-box;flex:1 1 auto;min-height:0;overflow:auto;padding:10px 14px 20px;color:var(--rt-ink);font:var(--t-body)/1.4 var(--font)}
@@ -3802,6 +3793,39 @@ body #a3d-leftpanel .a3d-ll-hd :is(.a3d-palbtn,.a3d-ll-add){flex-basis:40px;widt
 body.a3d-cs #a3d-leftpanel .a3d-projhead{height:48px}
 }
 @media(prefers-reduced-motion:reduce){.a3d-ll-car{transition:none}}
+/* ---- V407: the right side of the clean screen, one panel beside the drawing: Properties, Areas, Results, the Assistant (js/engine/ui/right-tabs-run.js).
+   body: .a3d-rp-one it is the one panel (a computer), .a3d-cs-props it shows; --right-w: its width, 0 when it is shut ---- */
+body.a3d-rp-one #a3d-right{display:none;position:relative;min-width:0;border-left:1px solid var(--n-line)}
+body.a3d-rp-one.a3d-cs-props #a3d-right{display:flex}
+body.a3d-rp-one .a3d-rgrip{left:0}
+body.a3d-rp-one .a3d-rpwbtn{display:none}   /* a press on the edge does what it did: the next width */
+.a3d-rptabs{display:flex;min-width:0;margin-right:auto}
+.a3d-rptab[hidden]{display:none}
+body.a3d-cs #a3d-right .a3d-palhd{box-sizing:border-box;flex:0 0 auto;height:40px;padding:0 var(--s-2) 0 var(--s-3);gap:0}
+body.a3d-cs #a3d-right .a3d-rptab{height:40px;padding:0 clamp(var(--s-2),calc(var(--right-w,320px) / 10 - 24px),var(--s-3));color:var(--n-dim);font:var(--w-name) var(--t-body)/1.2 var(--font);opacity:1}
+body.a3d-cs #a3d-right .a3d-rptab:hover{color:var(--n-ink)}
+body.a3d-cs #a3d-right .a3d-rptab[aria-selected="true"]{color:var(--n-ink);font-weight:var(--w-head)}
+/* the Assistant under its tab, which names it and shuts it */
+#a3d-propssec>#a3d-assist{display:none;position:static;z-index:auto;flex:1 1 auto;width:auto;min-height:0;border:0;box-shadow:none}
+#a3d-propssec.a3d-rp-as>#a3d-assist{display:flex}
+#a3d-propssec.a3d-rp-as>:is(#a3d-propsbody,#a3d-areas){display:none}
+#a3d-propssec>#a3d-assist header{justify-content:flex-end;padding:var(--s-2) var(--s-3)}
+#a3d-propssec>#a3d-assist header :is(b,[data-as="close"]){display:none}
+#a3d-propssec>#a3d-assist.nokey header{display:none}
+/* a sister app's own Properties, in the same tab while its view is open */
+#a3d-propssec>:is(#a3d-bimprops,#a3d-craftprops){display:none}
+#a3d-propssec.a3d-rp-mir>:is(#a3d-bimprops,#a3d-craftprops):not(:empty){display:block;flex:1 1 auto;min-height:0;overflow:auto}
+#a3d-propssec.a3d-rp-mir>#a3d-propsbody{display:none}
+/* Results is a tab, so Properties needs no way back to it */
+body.a3d-cs #a3d-right .a3d-awp-backrow{display:none}
+body.a3d-cs #a3d-propsbody .a3d-ptypehd+.a3d-pgrp{border-top:0;margin-top:0}
+/* what can be changed is a field, a list with it; what is only read is text */
+body.a3d-cs #a3d-propsbody select{appearance:none;padding-right:var(--s-6);background-image:linear-gradient(45deg,transparent 50%,var(--n-dim) 50%),linear-gradient(-45deg,transparent 50%,var(--n-dim) 50%);background-position:right 12px center,right 8px center;background-size:4px 4px;background-repeat:no-repeat}
+/* the numbers at the top leave the cube its place */
+body.a3d-rp-one:not(.a3d-cs-app) #acad3d .a3d-tb{max-width:calc(100% - 190px - var(--right-w,0px))}
+/* a phone: its way in, under the cube and not over it */
+body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) .a3d-rdrawerbtn{position:absolute;top:104px;right:-48px;height:var(--h-touch);padding:0 var(--s-4);border-radius:var(--r-button);background:var(--n-1);font-size:var(--t-body)}
+body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) #a3d-cnums{max-width:calc(100vw - 144px)}
 /* V394: the step's toolbar at the edge the person chose (js/engine/ui/tool-place.js), and the window of kept panel layouts (kept-layouts.js) */
 #a3d-ctools .a3d-cgrip{width:24px;padding:0;background:var(--cs-bg);cursor:grab;touch-action:none}
 .a3d-cgrip i{display:block;width:8px;height:16px;margin:auto;background-image:radial-gradient(circle,var(--cs-dim) 1.2px,transparent 1.5px);background-size:4px 5.3px;pointer-events:none}
@@ -3809,18 +3833,17 @@ body.a3d-tbdrag,body.a3d-tbdrag *{cursor:grabbing!important;user-select:none;-we
 body.a3d-tier-phone .a3d-cgrip{display:none}
 @media (max-width:759px),(max-height:500px){.a3d-cgrip{display:none}}
 @media (min-width:760px) and (min-height:501px){
-  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) #a3d-ctools{top:62px;bottom:auto}
-  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) .a3d-awbar{top:132px}
+  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) #a3d-ctools{top:calc(62px + var(--nums-more,0px));bottom:auto}
+  body.a3d-cs.a3d-tb-top:not(.a3d-cs-app) .a3d-awbar{top:calc(132px + var(--nums-more,0px))}
   /* upright at a side: as tall as its tools, as long as they fit between what stands above and below them */
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right):not(.a3d-cs-app) #a3d-ctools{flex-direction:column;align-items:stretch;bottom:auto;top:50%;transform:translateY(-50%);max-width:none}
   body.a3d-cs.a3d-tb-left:not(.a3d-cs-app) #a3d-ctools{left:12px;max-height:calc(100% - 140px)}
   body.a3d-cs.a3d-tb-right:not(.a3d-cs-app) #a3d-ctools{left:auto;right:12px;top:calc(50% + 10px);max-height:calc(100% - 290px)}
-  body.a3d-cs.a3d-tb-right.a3d-cs-props:not(.a3d-cs-app) #a3d-ctools{right:calc(var(--cs-props,0px) + 12px)}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-cgrip{width:auto;height:24px;min-height:24px}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) .a3d-cgrip i{width:16px;height:8px;background-size:5.3px 4px}
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-call{margin:4px 0 0}
   body.a3d-cs.a3d-tb-left:not(.a3d-cs-app) .a3d-xvbar{left:150px}
-  body.a3d-cs.a3d-tb-right:not(.a3d-cs-app) #a3d-lots{right:calc(var(--cs-props,0px) + 150px)}
+  body.a3d-cs.a3d-tb-right:not(.a3d-cs-app) #a3d-lots{right:calc(var(--right-w,0px) + 150px)}
   body.a3d-cs:is(.a3d-tb-top,.a3d-tb-left,.a3d-tb-right):not(.a3d-cs-app):not(.a3d-tier-phone):not(.acad-startpage) #a3d-toast{bottom:calc(var(--cs-foot,30px) + 18px)}
 }
 .a3d-kl{width:min(380px,calc(100vw - 34px));padding:4px}
@@ -8152,7 +8175,7 @@ function bimInv6(A) {
       if(!tx){
         tx=document.createElement('div');
         tx.id='a3d-toast';
-        tx.style.cssText='position:fixed;left:calc((100vw + var(--a3d-left-w,0px) - var(--a3d-as-w,0px)) / 2);transform:translateX(-50%);top:108px;max-width:min(560px,calc(100vw - 32px));background:var(--n-2);color:var(--n-ink);border:1px solid var(--n-line);border-radius:var(--r-button);padding:8px 14px;font-size:var(--t-small);z-index:calc(var(--z-top) + 1);opacity:0;transition:opacity .25s;pointer-events:none;';
+        tx.style.cssText='position:fixed;left:calc((100vw + var(--a3d-left-w,0px) - var(--right-w,0px)) / 2);transform:translateX(-50%);top:108px;max-width:min(560px,calc(100vw - var(--a3d-left-w,0px) - var(--right-w,0px) - 32px));background:var(--n-2);color:var(--n-ink);border:1px solid var(--n-line);border-radius:var(--r-button);padding:8px 14px;font-size:var(--t-small);z-index:calc(var(--z-top) + 1);opacity:0;transition:opacity .25s;pointer-events:none;';
         /* __acad3dV199: at the top of the drawing area, under its header: at the bottom it covered the tool bar and the
            status bar (SNAP on a phone) */
         /* __acad3dV115: on the page, not inside the drawing area: the Start page sits above the
@@ -13090,7 +13113,14 @@ function bimSzFirst(L,ask,wait){
   }
   /* the widest Properties may be now: the drawing keeps BIM_LEFT_KEEP px beside the left panel at its
      narrowest, since the left panel gives way to Properties (V166b) but never below BIM_LEFT_MIN */
+  /* __acad3dV407: the clean screen's one panel: 280 to 560, the drawing keeping 480 beside the left panel at its narrowest; where there is not that much, 280 */
+  function bimRightMin(){return bimCsOne()?280:BIM_RIGHT_MIN;}
+  function bimRightOne(want){
+    var sh=document.getElementById('a3d-shell');
+    return bimRpWide(want,window.innerWidth||0,bimLeftRail()+(sh&&sh.classList.contains('collapsed')?0:BIM_LEFT_MIN))||280;
+  }
   function bimRightMax(){
+    if(bimCsOne())return bimRightOne(BIM_RIGHT_MAX);
     return Math.max(BIM_RIGHT_MIN,Math.min(BIM_RIGHT_MAX,Math.floor((window.innerWidth||0)-bimLeftRail()-BIM_LEFT_MIN-BIM_LEFT_KEEP)));
   }
   /* the width on screen, and the next step up within what the screen allows; from the widest, back to
@@ -13100,21 +13130,22 @@ function bimSzFirst(L,ask,wait){
   function bimRightNext(){
     var w=bimRightW(),mx=bimRightMax(),i;
     for(i=0;i<BIM_RIGHT_STEPS.length;i++)if(BIM_RIGHT_STEPS[i]>w&&BIM_RIGHT_STEPS[i]<=mx)return BIM_RIGHT_STEPS[i];
-    return w<mx?mx:BIM_RIGHT_MIN;
+    return w<mx?mx:bimRightMin();
   }
   function bimRightStep(){return bimRightSetWidth(bimRightNext());}
   function bimRightApply(){
     var rp=document.getElementById('a3d-right'),p=bimRightPrefs();
     if(!rp)return null;
-    document.body.classList.toggle('a3d-rmin',!!p.min&&bimRightDesktop()&&!bimCsFloats());   /* minimised is a computer's; a phone or tablet closes the panel */
-    var w=isFinite(p.w)?Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),p.w)):null;   /* __acad3dV166d: within what the screen allows now; the one kept stays */
-    rp.style.width=(w&&bimRightDesktop()&&(!p.min||bimCsFloats()))?w+'px':'';
+    document.body.classList.toggle('a3d-rmin',!!p.min&&bimRightDesktop()&&!bimCsOne());   /* minimised is a computer's; a phone or tablet closes the panel */
+    var one=bimCsOne(),w=one?bimRightOne(p.w):isFinite(p.w)?Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),p.w)):null;   /* __acad3dV166d: within what the screen allows now; the one kept stays */
+    rp.style.width=(w&&bimRightDesktop()&&(!p.min||one))?w+'px':'';
     var b=document.getElementById('a3d-rminbtn');
-    if(b){b.setAttribute('aria-pressed',p.min?'true':'false');b.title=p.min?'Show the Properties panel':'Minimise the Properties panel';}
+    if(b){b.setAttribute('aria-pressed',p.min?'true':'false');b.title=one?'Shut the panel':p.min?'Show the Properties panel':'Minimise the Properties panel';b.setAttribute('aria-label',b.title);}
     bimShellDockW();   /* __acad3dV166b: the left panel keeps the drawing its room */
+    bimRpRoom();
     /* __acad3dV166d: the edge's value and range, and where the button's next press goes */
     var cw=bimRightW(),mx=bimRightMax(),nx=bimRightNext(),g=rp.querySelector('.a3d-rgrip'),wb=rp.querySelector('[data-rpwidth]');
-    if(g){g.setAttribute('aria-valuenow',String(cw));g.setAttribute('aria-valuemin',String(BIM_RIGHT_MIN));g.setAttribute('aria-valuemax',String(mx));}
+    if(g){g.setAttribute('aria-valuenow',String(cw));g.setAttribute('aria-valuemin',String(bimRightMin()));g.setAttribute('aria-valuemax',String(mx));}
     if(wb){wb.setAttribute('aria-label','Properties width '+cw+' px: '+(nx>cw?'widen to '+nx:'back to '+nx));wb.title=wb.getAttribute('aria-label');}
     return {w:rp.getBoundingClientRect().width,min:!!p.min,kept:typeof p.w==='number'?p.w:null,max:mx,next:nx,docked:bimRightDesktop(),mq:BIM_RIGHT_SHEET_MQ,
       grip:!!(g&&getComputedStyle(g).display!=='none'),button:!!(wb&&getComputedStyle(wb).display!=='none')};
@@ -13122,9 +13153,9 @@ function bimSzFirst(L,ask,wait){
   function bimRightSetWidth(w){
     var p=bimRightPrefs();
     if(w===null)delete p.w;   /* __acad3dV166d: null forgets it, as the edge's double click does */
-    else p.w=Math.round(Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),w)));
+    else p.w=Math.round(Math.max(bimRightMin(),Math.min(bimRightMax(),w)));
     bimRightSave(p);
-    var r=bimRightApply();try{size();paint();}catch(eS){}
+    var r;bimRpStill(function(){r=bimRightApply();});paint();
     return r;
   }
   function bimRightToggleMin(on){
@@ -13137,7 +13168,7 @@ function bimSzFirst(L,ask,wait){
     if(!rp||rp.querySelector('.a3d-rgrip'))return;
     /* __acad3dV166d: the edge is the W3C's window splitter -- a focusable separator named by the
        header's "Properties", its width as its value */
-    var g=document.createElement('div');g.className='a3d-rgrip';g.tabIndex=0;g.title='Drag to resize; double-click to put it back';
+    var g=document.createElement('div');g.className='a3d-rgrip';g.tabIndex=0;g.title='Drag or press to resize; double-click to put it back';
     g.setAttribute('role','separator');g.setAttribute('aria-orientation','vertical');g.setAttribute('aria-controls','a3d-right');g.setAttribute('aria-labelledby','a3d-rpttl');
     rp.insertBefore(g,rp.firstChild);
     /* the phone's sheet: a grab bar that raises it and lowers it */
@@ -13171,34 +13202,35 @@ function bimSzFirst(L,ask,wait){
     });
     g.addEventListener('pointermove',function(ev){
       if(!dr||ev.pointerId!==dr.id)return;
-      var w=Math.round(Math.max(BIM_RIGHT_MIN,Math.min(bimRightMax(),dr.w+dr.x-ev.clientX)));
+      var w=Math.round(Math.max(bimRightMin(),Math.min(bimRightMax(),dr.w+dr.x-ev.clientX)));
       if(w===dr.now)return;
-      dr.now=w;rp.style.width=w+'px';bimShellDockW();try{size();paint();}catch(eS){}
+      dr.now=w;bimRpStill(function(){rp.style.width=w+'px';bimShellDockW();});paint();
     });
     function end(ev,keep){
       if(!dr||ev.pointerId!==dr.id)return;
       var w=dr.now;dr=null;
+      if(keep&&w===null&&bimCsOne()){clearTimeout(A3D_RP.tap);A3D_RP.tap=setTimeout(bimRightStep,320);}   /* __acad3dV407: a press without a drag: the next width (WCAG 2.2, 2.5.7), once a double click has had its turn */
       g.classList.remove('drag');document.body.classList.remove('a3d-rpdrag');
       if(keep&&w!==null)bimRightSetWidth(w);
-      else{bimRightApply();try{size();paint();}catch(eS){}}
+      else{bimRpStill(function(){bimRightApply();});paint();}
     }
     g.addEventListener('pointerup',function(ev){end(ev,true);});
     g.addEventListener('pointercancel',function(ev){end(ev,false);});
-    g.addEventListener('dblclick',function(){bimRightSetWidth(null);});
+    g.addEventListener('dblclick',function(){clearTimeout(A3D_RP.tap);bimRightSetWidth(null);});
     /* the keys: the splitter moves the way the arrow points, so Left widens Properties, which is to its
        right; Home and End the narrowest and the widest; Enter minimises it, the focus going to the
        minimise button, whose Enter brings it back. A focused separator keeps its keys from the model (V166b). */
     g.addEventListener('keydown',function(ev){
       var k=ev.key,st=ev.shiftKey?64:16;
       if(k==='ArrowLeft'||k==='ArrowRight'){ev.preventDefault();bimRightSetWidth(bimRightW()+(k==='ArrowLeft'?st:-st));return;}
-      if(k==='Home'||k==='End'){ev.preventDefault();bimRightSetWidth(k==='Home'?BIM_RIGHT_MIN:bimRightMax());return;}
+      if(k==='Home'||k==='End'){ev.preventDefault();bimRightSetWidth(k==='Home'?bimRightMin():bimRightMax());return;}
       if(k==='Enter'){
         ev.preventDefault();
         bimRightToggleMin(true);
         var mb=document.getElementById('a3d-rminbtn');if(mb)mb.focus();
       }
     });
-    window.addEventListener('resize',function(){bimRightApply();});
+    window.addEventListener('resize',function(){bimRightApply();bimCsSync(true);});
     bimRightApply();
   }
   /* setters: other files assign these through them (an ES module cannot assign to an import) */
@@ -14477,7 +14509,7 @@ function bimSrvAudit(user, action, elId, allowed, when) {
     var dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.sqrt(dx*dx+dy*dy);
     if(!(L>1e-9))return;
     dx/=L;dy/=L;
-    var cx=W-48-bimCsInset(),cy=78,R=22;
+    var cx=W-48,cy=78,R=22;
     ctx.save();
     ctx.fillStyle='rgba(20,22,26,0.8)';ctx.beginPath();ctx.arc(cx,cy,R+6,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle=bimLkInk('#8f97a3');ctx.lineWidth=1;ctx.stroke();
@@ -26841,6 +26873,8 @@ function bimBldUseDrop(id){
   function bimIntNumIn(key,v,min){
     return '<input type="number" step="any"'+(min!==undefined?' min="'+min+'"':'')+' data-intprog="'+bimEsc(key)+'" value="'+(v===null||v===undefined?'':bimEsc(String(v)))+'">';
   }
+  /* __acad3dV407: kept in square metres, written in the project's unit */
+  function bimIntArea(v){return v!==null&&v!==undefined&&bimUnFeet()?Math.round(v/0.09290304*10)/10:v;}
   function bimIntMatchText(m){
     if(!m)return '';
     if(m.status==='short')return 'short: '+m.have+' of '+m.need;
@@ -26859,14 +26893,14 @@ function bimBldUseDrop(id){
     h+=bimPropText('Building',(rep.building.name||'Building')+': '+rep.rooms.length+' room'+(rep.rooms.length===1?'':'s')+' read');
     for(i=0;i<rep.warnings.length;i++)h+='<div class="a3d-prow ro"><div class="a3d-pval a3d-int-warn" role="note">'+bimEsc(rep.warnings[i])+'</div></div>';
     h+='<button type="button" data-design-open="layout">Layouts</button> <button type="button" data-design-open="tools">Design tools</button> <button type="button" data-design-open="model">Model graph</button>';
-    h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Programme"><thead><tr><th>Use</th><th>Count</th><th>Min m²</th><th>Max m²</th><th>Why</th><th>In the model</th><th></th></tr></thead><tbody>';
+    h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Programme"><thead><tr><th>Use</th><th>Count</th><th>Min '+bimRtUnit()+'</th><th>Max '+bimRtUnit()+'</th><th>Why</th><th>In the model</th><th></th></tr></thead><tbody>';
     for(i=0;i<rep.items.length;i++){
       it=rep.items[i];m=rep.matches[i];
       if(it.use&&uses.indexOf(it.use)<0)uses.push(it.use);
       h+='<tr><td><input type="text" data-intprog="i:'+bimEsc(it.id)+':use" value="'+bimEsc(it.use)+'" aria-label="Use"></td>'+
         '<td>'+bimIntNumIn('i:'+it.id+':count',it.count,1)+'</td>'+
-        '<td>'+bimIntNumIn('i:'+it.id+':areaMin',it.areaMin,0)+'</td>'+
-        '<td>'+bimIntNumIn('i:'+it.id+':areaMax',it.areaMax,0)+'</td>'+
+        '<td>'+bimIntNumIn('i:'+it.id+':areaMin',bimIntArea(it.areaMin),0)+'</td>'+
+        '<td>'+bimIntNumIn('i:'+it.id+':areaMax',bimIntArea(it.areaMax),0)+'</td>'+
         '<td><input type="text" data-intprog="i:'+bimEsc(it.id)+':rationale" value="'+bimEsc(it.rationale)+'" aria-label="Why"></td>'+
         '<td>'+bimIntPill(m.status,bimIntMatchText(m))+'</td>'+
         '<td><button type="button" class="a3d-bdel" data-intprogact="idel:'+bimEsc(it.id)+'" title="Remove this use">×</button></td></tr>';
@@ -26874,14 +26908,14 @@ function bimBldUseDrop(id){
     if(!rep.items.length)h+='<tr><td colspan="7" class="a3d-int-none">No uses yet. A room is matched to a use by its usage, else by its name.</td></tr>';
     h+='</tbody></table></div>';
     h+=bimPropRow('','<button type="button" class="a3d-pedit" data-intprogact="iadd">Add use</button>');
-    h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Relations"><thead><tr><th>Use</th><th>Relation</th><th>Use</th><th>Kind</th><th>Within m</th><th>Status</th><th>In the model</th><th></th></tr></thead><tbody>';
+    h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Relations"><thead><tr><th>Use</th><th>Relation</th><th>Use</th><th>Kind</th><th>Within '+(bimUnFeet()?'ft':'m')+'</th><th>Status</th><th>In the model</th><th></th></tr></thead><tbody>';
     for(i=0;i<rep.relations.length;i++){
       r=rep.relations[i];ck=rep.checks[i];
       h+='<tr><td><select data-intprog="r:'+i+':a" aria-label="First use">'+bimIntOpts(uses.indexOf(r.a)<0?[r.a].concat(uses):uses,r.a)+'</select></td>'+
         '<td><select data-intprog="r:'+i+':rel" aria-label="Relation">'+bimIntOpts(BIM_INT_RELS,r.rel,BIM_INT_REL_WORDS)+'</select></td>'+
         '<td><select data-intprog="r:'+i+':b" aria-label="Second use">'+bimIntOpts(uses.indexOf(r.b)<0?[r.b].concat(uses):uses,r.b)+'</select></td>'+
         '<td><select data-intprog="r:'+i+':kind" aria-label="Kind">'+bimIntOpts(BIM_INT_KINDS,r.kind)+'</select></td>'+
-        '<td>'+(r.rel==='near'?bimIntNumIn('r:'+i+':nearM',r.nearM,0):'')+'</td>'+
+        '<td>'+(r.rel==='near'?bimIntNumIn('r:'+i+':nearM',bimUnFeet()&&r.nearM?Math.round(r.nearM/0.3048*10)/10:r.nearM,0):'')+'</td>'+
         '<td><select data-intprog="r:'+i+':status" aria-label="Status">'+bimIntOpts(['suggested','approved','rejected'],r.status)+'</select></td>'+
         '<td>'+bimIntPill(ck.status,ck.status+': '+ck.why)+'</td>'+
         '<td><button type="button" class="a3d-bdel" data-intprogact="rdel:'+i+'" title="Remove this relation">×</button></td></tr>';
@@ -26925,7 +26959,7 @@ function bimBldUseDrop(id){
         if(fld==='rationale'){it.rationale=String(v||'').slice(0,200);return;}
         x=v===''?null:parseFloat(v);
         if(fld==='count'){if(!(x>=1))return 'A count is 1 or more';it.count=Math.floor(x);return;}
-        if(fld==='areaMin'||fld==='areaMax'){if(x!==null&&!(x>=0))return 'An area is a number, 0 or more';it[fld]=x;return;}
+        if(fld==='areaMin'||fld==='areaMax'){if(x!==null&&!(x>=0))return 'An area is a number, 0 or more';it[fld]=x!==null&&bimUnFeet()?x*0.09290304:x;return;}
         return 'Unknown field';
       });
     }
@@ -26934,7 +26968,7 @@ function bimBldUseDrop(id){
       return bimIntProgEdit(function(c){
         var r=c.relations[ri],x;
         if(!r)return 'That relation is gone';
-        if(rf==='nearM'){x=parseFloat(v);if(!(x>0))return 'A distance is above 0 m';r.nearM=x;return;}
+        if(rf==='nearM'){x=parseFloat(v);if(!(x>0))return 'A distance is above 0';r.nearM=bimUnFeet()?x*0.3048:x;return;}
         r[rf]=v;
         if(!bimIntRelation(r))return 'A relation joins two different uses';
       });
@@ -39344,6 +39378,7 @@ var BIM_ZD_SAY={
     bimAnalyzeRefresh();   /* __acad3dV141; __acad3dV162: the site analysis with it */
     bimAwTitleSync();   /* __acad3dV171b */
     bimStSoon();   /* __acad3dV391 */
+    bimRpDraw();   /* __acad3dV407 */
     bimRtSoon();bimArSoon(bimAwOwns()||bimBdeOwnsProps());   /* __acad3dV392 */
     if(!el.propsbody)return;
     if(bimAwOwns()){bimAwRender();return;}   /* __acad3dV171b: the one analysis; __acad3dV171c: or what was picked */
@@ -39731,7 +39766,7 @@ var BIM_ZD_SAY={
       else h+='<div class="a3d-propnote">Boundary is a snapshot'+(o.sourceType?(' of its source '+o.sourceType):'')+' \u2014 it will not update if that shape is edited later.</div>';
     }
     h+='<div class="a3d-papply"><button data-propf="apply">Apply</button></div>';
-    bimRenderInto(el.propsbody,h);   /* __acad3dV118: the panel keeps the focus through its own rebuild */
+    bimRenderInto(el.propsbody,bimRpSort(h));   /* __acad3dV407: in its order; __acad3dV118: the panel keeps the focus through its own rebuild */
   }
   function bimMakeImportedSketch(pts,y,closed,bulges){
     if(!pts||pts.length<2)return null;
@@ -41802,7 +41837,7 @@ var BIM_ZD_SAY={
     var t=document.getElementById('a3d-rpttl');
     if(A3D_AW.on||document.getElementById('a3d-awbar'))bimAwBar();
     if(!t)return;
-    t.textContent=bimAwOwns()&&!A3D_AW.props?'Analysis':'Properties';
+    t.textContent=bimAwOwns()&&!A3D_AW.props&&!bimCsClean()?'Analysis':'Properties';   /* __acad3dV407: on the clean screen it has a tab of its own, Results */
   }
   /* ================= __acad3dV172: the site analysis tools: the grid =================
      docs/research/research-site-analysis-tools.md. Every tool reads and writes one grid over the lot and around it, its
@@ -51337,7 +51372,7 @@ function bimCraftAppFit(){
    over the drawing area, shut until one is chosen in View > User Interface, as Revit opens its browsers. A phone or
    tablet, with no dock, keeps both of BimCraft's left palettes in the left panel. */
 function bimCraftAppPanels(){
-  var D=A3D_BCA,d,P,B,L,R,lp=document.getElementById('a3d-leftpanel'),dock=document.getElementById('a3d-dockprops'),left,props,right;
+  var D=A3D_BCA,d,P,B,L,R,lp=document.getElementById('a3d-leftpanel'),dock=bimRpPane(),left,props,right;
   if(!D.open||!D.ready)return false;
   try{d=D.frame.contentDocument;}catch(e){d=null;}
   if(!d)return false;
@@ -51363,7 +51398,7 @@ function bimCraftAppPanels(){
     }
     if(!D.mirR||D.mirR.src!==R){bimMirStop(D.mirR);D.mirR=bimMirStart(R,right.querySelector('.a3d-bimpal-body'),D.frame.contentWindow);}
   }
-  document.body.classList.add('a3d-bimpanels');
+  document.body.classList.add('a3d-bimpanels');bimRpDraw();
   setTimeout(bimCraftAppFit,0);
   return true;
 }
@@ -67093,7 +67128,7 @@ function bimTilesSelect(tile, eye, h, fov, maxSse, parentRefine) {
     ctx.restore();
   }
   function drawCube(ctx,W,H,V){
-    var cx=W-72-bimCsInset(),cy=68,s=25,i,j;
+    var cx=W-72,cy=68,s=25,i,j;
     var pts=[];
     for(i=0;i<8;i++){
       var p=CORN[i];
@@ -70348,7 +70383,7 @@ function bimLuSnap(v,dirs){
   M=moved(p);
   T=bimLuNear(K,M.box,function(r){   /* what is seen: its point nearest to the one that moves */
     var x=(M.box[0]+M.box[2])/2,z=(M.box[1]+M.box[3])/2,q=toScreen([Math.max(r.box[0],Math.min(r.box[2],x)),K.y+v[1],Math.max(r.box[1],Math.min(r.box[3],z))],V,W,Hh);
-    return q[2]>0.5&&q[0]>=0&&q[0]<=W-bimCsInset()&&q[1]>=0&&q[1]<=Hh;
+    return q[2]>0.5&&q[0]>=0&&q[0]<=W&&q[1]>=0&&q[1]<=Hh;
   });
   e=BIM_LU.px/Math.min(px([1,0]),px([0,1]));
   T=T.filter(function(t){return !t.map||(n<BIM_LU.map&&!bimLuOver(M,t,e)&&++n);});   /* not the old building it is to replace */
@@ -70540,7 +70575,7 @@ function bimHtSetup(F,ids,mass){
     var p=[Math.max(r.box[0],Math.min(r.box[2],(b[0]+b[2])/2)),Math.max(r.box[1],Math.min(r.box[3],(b[1]+b[3])/2))],m=[(r.box[0]+r.box[2])/2,(r.box[1]+r.box[3])/2];
     return [[p[0],X.y0,p[1]],[p[0],X.y1,p[1]],[m[0],X.y1,m[1]]].some(function(s){
       s=toScreen(s,V,W,H);
-      return s[2]>0.5&&s[0]>=0&&s[0]<=W-bimCsInset()&&s[1]>=0&&s[1]<=H;
+      return s[2]>0.5&&s[0]>=0&&s[0]<=W&&s[1]>=0&&s[1]<=H;
     });
   }
   /* near first, and of those that are as near the larger: a slab before the columns under it */
@@ -71211,7 +71246,7 @@ function bimPlNear(Q){
   V=camVecs(A3D.cam);W=cvW();H=cvH();y=Q.S.M.y0;
   Q.T=bimLuNear(Q.K,Q.box,function(r){
     var q=toScreen([Math.max(r.box[0],Math.min(r.box[2],Q.mid[0])),y,Math.max(r.box[1],Math.min(r.box[3],Q.mid[1]))],V,W,H);
-    return q[2]>0.5&&q[0]>=0&&q[0]<=W-bimCsInset()&&q[1]>=0&&q[1]<=H;
+    return q[2]>0.5&&q[0]>=0&&q[0]<=W&&q[1]>=0&&q[1]<=H;
   }).filter(function(t){t.was=!!Q.X&&bimLuOver(Q.X,t);return !t.map||(!t.was&&n++<BIM_LU.map);});
   Q.back=Q.X?bimLuNext(Q.X,Q.T,Q.S.u,[-Q.S.n[0],-Q.S.n[1]]):null;
   return Q.T;
@@ -71581,7 +71616,7 @@ window.__acad3dV382='pushlines';
       if(g.rings[i].pts[j][0]>maxX)maxX=g.rings[i].pts[j][0];
     }
     var bx=isFinite(maxX)?(maxX-tw-16):(g.ox+14),by=isFinite(minY)?(minY-28):(g.oy-30);
-    if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-bimCsInset()-tw-20));   /* __acad3dV378: clear of Properties */
+    if(at&&isFinite(at[0])&&isFinite(at[1])){bx=Math.max(4,Math.min(at[0]+18,cvW()-tw-20));   /* __acad3dV378: clear of Properties */
       by=Math.max(4,Math.min(at[1]-34,cvH()-24));}
     return [bx,by,tw+16,20];
   }
@@ -73165,7 +73200,7 @@ window.__acad3dV382='pushlines';
     ctx.font='600 12px "Segoe UI",Inter,system-ui,sans-serif';
     var tw=ctx.measureText(txt).width,bx=(ar?ar.x1:c[0])+14,by=(ar?ar.y1:c[1])-26;
     bx=Math.max(4,Math.min(bx,W-tw-24));by=Math.max(4,Math.min(by,H-28));
-    if(rh&&(W<600||ar.x1+tw+34>W-bimCsInset())){bx=Math.max(4,Math.min(c[0]-tw/2-8,W-tw-20));by=c[1]+16;}   /* __acad3dV381: no room beside it, on a phone: under the middle of the roof */
+    if(rh&&(W<600||ar.x1+tw+34>W)){bx=Math.max(4,Math.min(c[0]-tw/2-8,W-tw-20));by=c[1]+16;}   /* __acad3dV381: no room beside it, on a phone: under the middle of the roof */
     if(held&&held.D)bimLuDraw(ctx,V,W,H,[bx,by,tw+16,20],held.D);   /* __acad3dV382: the lines and the equal gaps that hold a side */
     ctx.fillStyle='rgba(13,17,23,0.88)';ctx.strokeStyle=ok?gold:grey;ctx.lineWidth=1;
     ctx.beginPath();
@@ -90133,7 +90168,7 @@ function bimArTab(on){
   A3D_AR.on=!!on;A3D_AR.html='';
   if(!s)return false;
   s.classList.toggle('a3d-ar-on',A3D_AR.on);
-  [].forEach.call(s.querySelectorAll('[data-rptab]'),function(b){b.setAttribute('aria-pressed',String((b.getAttribute('data-rptab')==='areas')===A3D_AR.on));});
+  bimRpDraw();   /* __acad3dV407 */
   bimArDraw();
   return true;
 }
@@ -90148,7 +90183,7 @@ function bimArOpen(){
 function bimArWire(){
   var s=document.getElementById('a3d-propssec'),e=bimArEl();
   if(!s||!e)return;
-  s.addEventListener('click',function(ev){var b=ev.target.closest('[data-rptab]');if(b)bimArTab(b.getAttribute('data-rptab')==='areas');});
+  bimRpWire();   /* __acad3dV407 */
   e.addEventListener('change',function(ev){
     var k=ev.target.getAttribute('data-ar'),v=ev.target.value,A=A3D_AR;
     if(!k)return;
@@ -102582,7 +102617,7 @@ function bimCdockPick(list){
 }
 
 /* ---- live ---- */
-function bimCdockOn(){var b=document.body;return b.classList.contains('a3d-ribbon')&&b.classList.contains('a3d-revitdock');}
+function bimCdockOn(){var b=document.body;return b.classList.contains('a3d-ribbon')&&(b.classList.contains('a3d-revitdock')||bimCsOne());}   /* __acad3dV407 */
 function bimCdockDoc(D){try{return D.frame.contentDocument;}catch(e){return null;}}
 /* the icon font the copies' buttons draw with (Bootstrap Icons, MIT), from the app's own copy, once (as Civil's, V337) */
 function bimCdockIcons(d){
@@ -102609,7 +102644,7 @@ function bimCdockSync(){
   D=BIM_CDOCK_ST[id]();d=bimCdockDoc(D);
   if(!d)return '';
   S=bimCdockSides(d);
-  lp=document.getElementById('a3d-leftpanel');dock=document.getElementById('a3d-dockprops');
+  lp=document.getElementById('a3d-leftpanel');dock=bimRpPane();
   if(!S.left||!lp)return '';
   left=document.getElementById('a3d-craftleft');
   if(!left){left=document.createElement('div');left.id='a3d-craftleft';left.className='a3d-tabbody a3d-craft-left a3d-mir';lp.appendChild(left);}
@@ -102624,7 +102659,7 @@ function bimCdockSync(){
   d.documentElement.classList.add('a3d-docked');
   bimCdockIcons(d);
   A3D_CDOCK.id=id;
-  document.body.classList.add('a3d-craftdock');
+  document.body.classList.add('a3d-craftdock');bimRpDraw();
   /* the left panel, which the app shut for its own panels (V337c), opens again when they come in: they are in it now */
   sh=document.getElementById('a3d-shell');
   if(fresh&&sh&&sh.classList.contains('collapsed')){sh.classList.remove('collapsed');try{bimShellDockW();}catch(eW){}}
@@ -105474,8 +105509,8 @@ function bimAsAttach(L){
     }).then(null,function(e){console.warn('[BIM] A file could not be read',e);a3dToast('"'+g.name+'" could not be read: '+(e&&e.message||e));});
   })).then(function(){bimAsDraw();bimAsFocus();});
 }
-/* assist-ui.js -- V398 (docs/work-orders/v398/SPEC.md): the assistant's panel on the page: at the right of the drawing, which makes room for it on
-   a computer; over it on a tablet; the lower part of the screen on a phone. The conversation itself is assist-run.js. */
+/* assist-ui.js -- V398 (docs/work-orders/v398/SPEC.md): the assistant's panel on the page: a tab of the right panel on
+   a computer (V407); over it on a tablet; the lower part of the screen on a phone. The conversation itself is assist-run.js. */
 function bimAsStepNow(){return bimRtIsOpen()?'program':A3D_CS.step||'';}
 function bimAsEl(){return document.getElementById('a3d-assist');}
 function bimAsBuild(){
@@ -105581,7 +105616,7 @@ function bimAsOpen(){
   bimAsKeyLoad();bimAsBuild();
   bimPbOpen('');
   if(A3D_CL.open)bimClShut();
-  S.open=true;document.body.classList.add('a3d-as-on');bimTgFit();
+  S.open=true;A3D_CS.off='';document.body.classList.add('a3d-as-on');bimCsSync(true);bimTgFit();   /* __acad3dV407: a tab of the right panel, on a computer */
   bimAsDraw();bimAsFocus();
   if(S.key&&!S.models.length)bimAsModelNow().then(function(m){   /* a key that no longer works is said before a question is typed */
     if(m.fail&&bimAsWhy(m.fail.status,m.fail.err).key){S.page='key';S.keySay=bimAsWhy(m.fail.status,m.fail.err).say;}
@@ -105592,7 +105627,7 @@ function bimAsOpen(){
 function bimAsShut(){
   var e=bimAsEl();
   if(!A3D_AS.open)return false;
-  A3D_AS.open=false;document.body.classList.remove('a3d-as-on');bimTgFit();
+  A3D_AS.open=false;document.body.classList.remove('a3d-as-on');bimCsSync(true);bimTgFit();
   if(e&&e.contains(document.activeElement))document.activeElement.blur();
   bimAsDraw();
   return true;
@@ -106411,7 +106446,7 @@ function bimTgFit(){
   if(up){room={x:0,w:r.height-(bimTbNow()==='left'?140:n?290:160)};bar.style.left=bar.style.maxWidth='';}
   else{
     m=bar.getBoundingClientRect();
-    room=bimFbRoom({w:r.width,left:0,right:Math.max(bimCsInset(),a?r.right-a.left:0),nav:n&&n.bottom>m.top&&n.top<m.bottom?n.width:0,gap:bimCsPhone()?8:12});
+    room=bimFbRoom({w:r.width,left:0,right:a?r.right-a.left:0,nav:n&&n.bottom>m.top&&n.top<m.bottom?n.width:0,gap:bimCsPhone()?8:12});
     bar.style.left=Math.round(room.x+room.w/2)+'px';bar.style.maxWidth=Math.round(room.w)+'px';
   }
   sizes=B.map(function(b,i){return size(b)+(i&&b.getAttribute('data-g')!==B[i-1].getAttribute('data-g')?9+g:0);});   /* the line before a group goes with its first tool */
@@ -106425,6 +106460,7 @@ function bimTgFit(){
   C.forEach(function(c){c.hidden=!row.some(function(t,i){return t.line&&see[row[i+1].id]===c.getAttribute('data-g');});});
   more.hidden=!F.more;
   document.body.style.setProperty('--tb-w',up&&bimTbNow()==='right'?bar.offsetWidth+10+'px':'0px');   /* __acad3dV404: the view buttons stand clear of a toolbar at the right */
+  bimRpNums();
   bimTgStop();
 }
 /* the buttons the arrow keys go along, and the one of them Tab stops at */
@@ -106523,13 +106559,43 @@ function bimTgWire(bar){
   bar.addEventListener('keydown',bimTgKeys);
 }
 window.__acad3dV405='toolgroups,icons,ways,onestop';
+/* right-tabs.js -- V407 (docs/work-orders/v407/SPEC.md): the right side is one panel beside the drawing, with tabs: Properties, Areas,
+   Results, the Assistant. Here, without the page: which tabs there are and which is on, how wide it is, and the order of Properties'
+   groups. On the page it is right-tabs-run.js. (bimRt names are the room table's, V392.) */
+/* the groups a person changes most; how a thing is filed and drawn in print comes last */
+var BIM_RP_FIRST=['Use','Building','Asset','Dimensions','Setbacks','Constraints','Materials and Finishes','Finishes','Clearance','Graphics'];
+var BIM_RP_LAST=['Graphics \u2014 Technical','Graphics \u2014 Presentation','Identity Data','LOD','SketchUp','Dependencies','History'];
+
+/* s: {sel, shut, asked, building, results}: what is selected; what the panel was shut for; the tab pressed last; whether there is a
+   building, and an analysis. A tab asked for stays while other things are selected. {open, tabs:[{id, name, on}]} */
+function bimRpTabs(s){
+  var T=[['props','Properties',true],['areas','Areas',!!s.building],['results','Results',!!s.results],['assistant','Assistant',true]],tabs,on='',open;
+  tabs=T.filter(function(t){return t[2];});
+  tabs.forEach(function(t){if(t[0]===s.asked)on=t[0];});
+  if(!on)on='props';
+  open=on==='props'&&s.asked!=='props'?!!s.sel&&s.shut!==s.sel:true;
+  return {open:open,tabs:tabs.map(function(t){return {id:t[0],name:t[1],on:t[0]===on};})};
+}
+/* the width it gets: 280 to 560, the drawing keeping 480 beside the left panel, whose right edge is left; 0: there is no room for both */
+function bimRpWide(want,page,left){
+  var most=Math.min(560,page-left-480);
+  if(page<720||most<280)return 0;
+  return Math.min(most,Math.max(280,want||320));
+}
+/* the groups with rows in them: those named first, in that order, then the others as they came. The same objects, in a new list */
+function bimRpOrder(groups,first){
+  var full=groups.filter(function(g){return g.rows>0;}),out=[];
+  first.forEach(function(t){full.forEach(function(g){if(g.title===t&&out.indexOf(g)<0)out.push(g);});});
+  full.forEach(function(g){if(out.indexOf(g)<0)out.push(g);});
+  return out;
+}
 /* clean-screen.js -- V377 (docs/work-orders/v377/SPEC.md): the clean screen, a new first screen over the same parts. One bar on top
    (Menu, the project, the five steps of the path, the option, Undo, Find a tool), the drawing to its edges with the design's numbers in
    its corner, one floating bar of the step's tools with All tools at its end, Properties only for what is selected, a thin line below.
    Nothing is taken away: All tools opens the ribbon as it is, and pinned it is the screen of before (V349c). The parts that stood
    round the drawing are hidden by css/shell/clean-screen.css, not removed. A sister app's view keeps its ribbon and panels. */
 var BIM_CS_KEY='a3dScreen',BIM_CS_USED=['a3d-role-v1','a3d-workspace-v1','a3dUserInterface','a3dDockSplit','acad3dLeftPanel','acad3dGizSet'];
-var A3D_CS={st:null,ready:false,step:'',app:false,all:false,asked:false,shut:'',open:'',sig:'',html:{},tab:''};
+var A3D_CS={st:null,ready:false,step:'',app:false,all:false,asked:false,off:'',open:'',sig:'',html:{},tab:''};
 
 /* ---- what is kept ---- */
 function bimCsGet(){
@@ -106541,10 +106607,10 @@ function bimCsGet(){
 }
 function bimCsKeep(){try{localStorage.setItem(BIM_CS_KEY,JSON.stringify(bimCsGet()));}catch(e){console.warn('[BIM] The screen chosen could not be kept in this browser',e);}}
 function bimCsClean(){return bimCsGet().mode==='clean';}
-/* Properties floats over the drawing: on a computer, in the app's own view */
-function bimCsFloats(){return bimCsClean()&&!A3D_CS.app&&bimRightDesktop()&&!bimShellOverlay();}
-/* the dock at the left holds Properties: on the full screen, and beside a sister app's view */
-function bimCsDocks(){return !bimCsClean()||A3D_CS.app;}
+/* __acad3dV407: one panel at the right, beside the drawing: on a computer, whatever app draws the view */
+function bimCsOne(){return bimCsClean()&&bimRightDesktop()&&!bimShellOverlay();}
+/* the dock at the left holds Properties: on the full screen */
+function bimCsDocks(){return !bimCsClean();}
 /* the left panel's place: none for a tablet's drawer; null: as the shell has it, with the strip of its tabs left when it is shut (V389) */
 function bimCsLeft(){return bimCsClean()&&!A3D_CS.app&&A3D_SHELL_TIER!=='phone'&&bimShellOverlay()?'0px':null;}
 function bimCsPhone(){return A3D_SHELL_TIER==='phone';}
@@ -106568,7 +106634,7 @@ function bimCsBuild(){
     bimCsBtn('data-cs="assist" class="a3d-cb a3d-cas"',bimCsIc('ask')+'<span class="a3d-cwide">Assistant</span>',' aria-pressed="false" aria-label="Assistant" title="Ask the assistant, beside the drawing"')+   /* __acad3dV398 */
     bimCsBtn('data-cs="find" class="a3d-cb" aria-label="Find a tool"',bimCsIc('find')+'<span class="a3d-cwide">Find a tool</span>',' title="Find any tool, in every app ('+A3D_MODKEY+' K)"')+
     bimCsBtn('data-cs="share" class="a3d-cb a3d-cic a3d-cshare" aria-label="Share"',bimCsIc('share'),' title="Share: a link others open to look at the design"')+
-    bimCsBtn('data-cs="props" class="a3d-cb a3d-cic a3d-cright" aria-label="Properties" aria-pressed="false"',bimCsIc('right'),' title="Show or hide Properties"');
+    bimCsBtn('data-cs="props" class="a3d-cb a3d-cic a3d-cright" aria-label="The right panel" aria-pressed="false"',bimCsIc('right'),' title="Show or hide the right panel: Properties, Areas, Results, Assistant"');
   e=document.querySelector('#a3d-rail');if(e&&!document.getElementById('a3d-cset'))e.insertAdjacentHTML('beforeend','<button type="button" id="a3d-cset" class="a3d-railbtn a3d-cset" data-cs="settings" data-short="Settings" title="Settings" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">'+bimCsIc('set')+'</button>');
   sh.insertBefore(b,sh.firstChild);
   e=document.createElement('div');e.id='a3d-ctools';e.setAttribute('role','toolbar');vp.appendChild(e);bimTbWire(e);bimTgWire(e);bimTbApply();   /* __acad3dV394 */
@@ -106673,9 +106739,8 @@ function bimCsSync(force){
   var P=A3D_CS,sk=A3D.sk,sel,f,sig,K,on,slide=drag&&drag.moved?drag.pp||(drag.body&&drag.gk!=='plane')?'move':drag.body?'slide':'':'';
   if(!P.ready||!bimCsClean())return;
   sel=bimCsSel();f=!!A3D.face||!!A3D.facePick;
-  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.shut,P.app,A3D_AW.on,A3D.navMode,slide,A3D_PA.open,bimSltShown(),A3D_TYPING.active?'t'+A3D_TYPING.at:''].join('|');
+  sig=[sk?sk.tool:'',sk&&sk.pts?sk.pts.length:0,sel,f,P.asked,P.off,bimRpKey(sel),A3D_AS.open,A3D_AR.on,A3D.navMode,slide,A3D_PA.open,bimSltShown(),A3D_TYPING.active?'t'+A3D_TYPING.at:''].join('|');
   if(sig===P.sig&&!force)return;
-  if(P.shut&&P.shut!==sel)P.shut='';
   P.sig=sig;
   K=bimCsKeys({tool:sk&&sk.tool,n:sk&&sk.pts?sk.pts.length:0,types:!!(sk&&BIM_COORD_TOOLS[sk.tool]),tab:A3D_TYPING.active?bimTyNext(A3D_TYPING,sk).slice(8):'',runs:!!(sk&&/^(line|poly|lot|wall|stair)$/.test(sk.tool)),closes:!!(sk&&sk.pts&&bimCanClose(sk)),face:f,sel:!!sel,storeys:!!sel&&bimSyHas(),slide:slide},A3D_MODKEY);
   bimCsPut('a3d-ckeys',K.map(function(k){return '<span><kbd>'+bimEsc(k[0])+'</kbd> '+k[1]+'</span>';}).join(''));
@@ -106688,25 +106753,27 @@ function bimCsSync(force){
   if(sel&&sel!==P.was)bimSltFold(true);   /* __acad3dV384: something else is selected: the lot's card makes room */
   P.was=sel;
   P.late=A3D_PA.down;   /* Properties waits for the pointer: it does not open under a drag */
-  if(!P.late)bimCsRight(sel);
+  if(!P.late)bimCsRight();
 }
-/* Properties over the drawing, or not; the compass makes room for it */
-function bimCsRight(sel){
-  var P=A3D_CS,on=bimCsFloats()&&bimCsProps({keep:bimCsGet().props,asked:P.asked||A3D_AW.on,sel:bimRtWhole()?'':sel,shut:P.shut})&&!BIM_CS_STEPS[A3D_PA.open]&&!bimSltShown(),b=document.body,was=b.classList.contains('a3d-cs-props');
-  if(on===was)return;
-  b.classList.toggle('a3d-cs-props',on);
-  was=document.querySelector('#a3d-cbar [data-cs="props"]');if(was)was.setAttribute('aria-pressed',String(on));
-  P.inset=on?Math.round(document.getElementById('a3d-right').getBoundingClientRect().width)+12:0;
-  document.documentElement.style.setProperty('--cs-props',P.inset+'px');
-  bimTgFit();
-  setTimeout(paint,0);
+/* __acad3dV407: the right panel beside the drawing, or not; a step's card has its place to itself, but the Assistant stays (ui/right-tabs-run.js) */
+function bimCsRight(){
+  var P=A3D_CS,b=document.body,one=bimCsOne(),was=b.classList.contains('a3d-cs-props'),T,on;
+  if(P.off&&P.off!==bimRpKey(bimCsSel()))P.off='';
+  T=bimRpNow();on=one&&T.open&&(A3D_AS.open||!BIM_CS_STEPS[A3D_PA.open]&&!bimSltShown());
+  if(on!==was){
+    bimRpStill(function(){b.classList.toggle('a3d-cs-props',on);bimRpDraw(T);if(on)bimRightApply();else bimShellDockW();});
+    was=document.querySelector('#a3d-cbar [data-cs="props"]');if(was)was.setAttribute('aria-pressed',String(on));
+    bimTgFit();setTimeout(paint,0);
+  }else bimRpDraw(T);
 }
-function bimCsInset(){return A3D_CS.inset||0;}
-/* Properties asked for with nothing selected (a card, a command), or shut by its own button; false when it does not float */
+/* Properties asked for with nothing selected (a card, a command), or the panel shut by a button of its own; false when it is not beside the drawing */
 function bimCsPropsSet(on){
-  if(!bimCsFloats())return false;
+  var P=A3D_CS;
+  if(!bimCsOne())return false;
   if(on===undefined)on=!document.body.classList.contains('a3d-cs-props');
-  A3D_CS.asked=!!on;A3D_CS.shut=on?'':bimCsSel();
+  P.asked=!!on;P.off=on?'':bimRpKey(bimCsSel());
+  if(!on)bimArTab(false);
+  if(A3D_AS.open&&(!on||!A3D_AS.busy))bimAsShut();   /* what it is doing for a person does not send it away */
   if(!on&&bimCsGet().props){bimCsGet().props=false;bimCsKeep();}
   bimCsSync(true);
   return true;
@@ -106753,7 +106820,7 @@ function bimCsPin(){
 /* ---- the Menu ---- */
 function bimCsMenuHtml(M){
   var st=bimCsGet(),sh=document.getElementById('a3d-shell'),tab=sh&&!sh.classList.contains('collapsed')?sh.getAttribute('data-tab'):'',cur=bimViewCur(),role=bimRoNow(),ws=bimWsCur(),h='';
-  function on(id){return id==='cs:props'?document.body.classList.contains('a3d-cs-props')&&!A3D_AR.on:id==='cs:areas'?document.body.classList.contains('a3d-cs-props')&&A3D_AR.on:id==='cs:program'?bimRtIsOpen():id==='cs:line'?st.line:id==='tab:'+tab&&!A3D_CS.app||id==='view:'+cur;}
+  function on(id){return id==='cs:props'||id==='cs:areas'?document.body.classList.contains('a3d-cs-props')&&bimRpOn(bimRpNow())===id.slice(3):id==='cs:program'?bimRtIsOpen():id==='cs:line'?st.line:id==='tab:'+tab&&!A3D_CS.app||id==='view:'+cur;}
   function pick(id,label,first,L,v){return '<label>'+label+'<select data-cssel="'+id+'">'+first+L.map(function(r){return '<option value="'+r.id+'"'+(r.id===v?' selected':'')+'>'+bimEsc(r.name)+'</option>';}).join('')+'</select></label>';}
   h=M.map(function(g){
     return '<section><h3>'+g[0]+'</h3>'+g[1].map(function(t){
@@ -106828,14 +106895,14 @@ function bimCsSeat(box){
 function bimCsApply(){
   var b=document.body,st=bimCsGet(),clean=st.mode==='clean',P=A3D_CS,sh=document.getElementById('a3d-shell'),box=document.getElementById('a3d-path');
   if(!P.ready&&!bimCsBuild())return false;
-  P.ready=true;P.sig='';P.asked=false;P.shut='';
+  P.ready=true;P.sig='';P.asked=false;P.off='';
   bimCsAll(false);bimCsMenu('');bimPbOpen('');
   P.app=clean&&bimViewCur()!=='own';
   b.classList.toggle('a3d-cs',clean);b.classList.toggle('a3d-cs-app',P.app);b.classList.toggle('a3d-cs-line',clean&&st.line);
-  if(!clean){b.classList.remove('a3d-cs-props');P.inset=0;}
+  if(!clean){b.classList.remove('a3d-cs-props');bimRpRoom();}
   if(sh&&!bimShellOverlay()&&!P.app)sh.classList.toggle('collapsed',clean&&!st.panel);
   if(box)bimCsSeat(box);
-  bimDockApply();bimRightApply();bimShellDockW();bimRibRender();bimTPalPlace();bimLlMode();
+  bimDockApply();bimRightApply();bimShellDockW();bimRibRender();bimTPalPlace();bimLlMode();bimRpDraw();
   bimPbDraw();
   try{window.dispatchEvent(new Event('resize'));}catch(e){}
   return true;
@@ -106866,9 +106933,8 @@ function bimCsRun(id,menu){
   else if(k==='address'){bimPbOpen(document.querySelector('#a3d-path [data-pa="site"]')?'site':'all');}
   else if(k==='home'){b=document.querySelector('#acad-doctabs [data-dt="start"]');if(b)b.click();}
   else if(k==='props'){
-    if(!bimCsFloats()){b=document.getElementById('a3d-right');if(b)b.classList.toggle('open');return true;}
-    b=!document.body.classList.contains('a3d-cs-props')||A3D_AR.on;bimArTab(false);   /* __acad3dV392 */
-    bimCsPropsSet(b);bimCsGet().props=b;bimCsKeep();bimCsSync(true);
+    if(!bimCsOne()){b=document.getElementById('a3d-right');if(b)b.classList.toggle('open');return true;}
+    bimRpGo('props');bimCsGet().props=true;bimCsKeep();   /* __acad3dV407 */
   }
   else if(k==='areas')bimArOpen();   /* __acad3dV392 */
   else if(k==='program')bimRtOpen(true);
@@ -106894,6 +106960,7 @@ function bimCsClick(ev){
   if(k==='share'){bimCmdRun('cmd:LOOKLINK');return;}
   if(k==='undo'||k==='redo'){bimCmdRun('cmd:'+k.toUpperCase());return;}
   if(k==='assist'){bimAsToggle();return;}   /* __acad3dV398 */
+  if(k==='props'&&bimCsOne()){bimCsMenu('');bimRpToggle();return;}   /* __acad3dV407 */
   if(/^(line|full|clean|panel|props)$/.test(k))k='cs:'+k;
   x=t.getAttribute('data-csdoc');
   bimCsMenu('');
@@ -106909,6 +106976,136 @@ function bimCsStart(){
   }catch(e){document.body.classList.remove('a3d-cs');bimCsGet().mode='full';console.warn('[BIM] The clean screen could not start; the full screen stays',e);a3dToast('The clean screen could not start; every tool is on the full one');}
 }
 window.__a3dScreen=function(mode){if(mode)bimCsMode(mode);return {mode:bimCsGet().mode,step:A3D_PA.f?bimCsNow(bimPaSteps(A3D_PA.f.p)):'',app:A3D_CS.app,all:A3D_CS.all,kept:JSON.parse(JSON.stringify(bimCsGet())),reach:bimCsReach()};};
+/* right-tabs-run.js -- V407 (docs/work-orders/v407/SPEC.md): the right side of the clean screen on the page. One panel, #a3d-right, beside
+   the drawing and not over it; its tabs, Properties, Areas, Results and the Assistant; a sister app's own Properties in the same tab
+   while its view is open. The drawing gets narrower and what is in it stays where it is on the screen, so that nothing moves from under
+   the pointer. On a tablet and a phone the panel is the drawer and the sheet it was, and the Assistant has its own; the full screen has
+   Properties and Areas in its dock, as before. The rules are right-tabs.js. */
+var A3D_RP={doc:null,last:'props',pin:null};
+/* how far from the eye the drawing is held still: at the thing selected when the panel opened, and there again when it shuts, so that opening
+   and shutting it leave the view where it was; a parallel view is one distance */
+function bimRpFar(R,c){
+  var o=!A3D.flat&&A3D.sel?objById(A3D.sel):null,p=document.body.classList.contains('a3d-cs-props')?A3D_RP.pin:null,z;
+  if(!p&&o)try{p=bimGizmoCenter(o);}catch(e){console.warn('[BIM] No middle for what is selected',e);}
+  A3D_RP.pin=p;
+  z=p&&!A3D.flat?(R.eye[0]-p[0])*R.d[0]+(R.eye[1]-p[1])*R.d[1]+(R.eye[2]-p[2])*R.d[2]:c.dist;
+  return Math.max(z>0.5?z:c.dist,0.5);
+}
+function bimRpSec(){return document.getElementById('a3d-propssec');}
+/* where a sister app's Properties are shown: in this panel, or in the full screen's dock */
+function bimRpPane(){return bimCsOne()?bimRpSec():document.getElementById('a3d-dockprops');}
+/* the tab that is on now, by what is open: each has its own switch, so a command that opens one needs to know nothing of this file */
+function bimRpAsked(){
+  return A3D_AS.open&&bimCsOne()?'assistant':A3D_AR.on?'areas':A3D_AW.on&&bimAwOwns()&&!A3D_AW.props?'results':'';
+}
+/* what the panel was shut for: another selection, another analysis or another view opens it again */
+function bimRpKey(sel){
+  var k=A3D_AW.on&&A3D_AW.pick;
+  return [sel,A3D_AW.on?1:0,k?k.k+':'+k.id:'',A3D_AW.on?bimAwFocusNow()||'':'',A3D_CS.app?1:0].join('|');
+}
+function bimRpNow(){
+  var P=A3D_CS,sel=bimRtWhole()?'':bimCsSel(),off=!!P.off&&P.off===bimRpKey(bimCsSel()),asked=bimRpAsked();
+  if(off&&asked==='results')asked='';   /* shut, Analyze's answer waits behind its button */
+  if(!asked&&!off&&(P.asked||bimCsGet().props||A3D_AW.on||P.app))asked='props';
+  return bimRpTabs({sel:sel,shut:off?sel:'',asked:asked,
+    building:A3D_AR.on||bimRtIsOpen()||A3D.objs.some(function(o){return !o.context&&(o.t==='solid'||o.t==='room'||!!o.bim);}),
+    results:!P.app&&(A3D_AW.on||!!bimDgState().last)});
+}
+function bimRpOn(T){return T.tabs.filter(function(t){return t.on;})[0].id;}
+/* the tabs as they are now, and what stands under them */
+function bimRpDraw(T){
+  var s=bimRpSec(),clean=bimCsClean(),one=A3D_CS.ready&&bimCsOne(),on,e,pane;
+  if(!s||!A3D_CS.ready)return;
+  T=T||bimRpNow();on=clean?bimRpOn(T):A3D_AR.on?'areas':'props';
+  if(one&&document.body.classList.contains('a3d-cs-props'))A3D_RP.last=on;
+  document.body.classList.toggle('a3d-rp-one',one);
+  [].forEach.call(s.querySelectorAll('[data-rptab]'),function(b){
+    var k=b.getAttribute('data-rptab');
+    b.hidden=clean?!T.tabs.some(function(t){return t.id===k;}):k!=='props'&&k!=='areas';
+    b.setAttribute('aria-selected',String(k===on));b.tabIndex=k===on?0:-1;
+  });
+  e=document.getElementById('a3d-assist');
+  if(e&&(e.parentNode===s)!==one)(one?s:document.body).appendChild(e);
+  pane=bimRpPane();
+  ['a3d-bimprops','a3d-craftprops'].forEach(function(id){e=document.getElementById(id);if(e&&pane&&e.parentNode!==pane)pane.appendChild(e);});
+  s.classList.toggle('a3d-rp-as',one&&on==='assistant');
+  s.classList.toggle('a3d-rp-mir',one&&on==='props'&&A3D_CS.app&&!!s.querySelector(':scope>:is(#a3d-bimprops,#a3d-craftprops):not(:empty)'));
+}
+/* the numbers over the drawing go on two lines where there is not the width for one; what stands under them moves down as much */
+function bimRpNums(){
+  var e=document.getElementById('a3d-cnums'),h=e&&e.getClientRects().length?e.offsetHeight-42:0;
+  document.body.style.setProperty('--nums-more',(h>8&&!document.body.classList.contains('a3d-tier-phone')?h:0)+'px');
+}
+/* the page's fixed parts keep clear of it */
+function bimRpRoom(){
+  var r=document.getElementById('a3d-right'),on=document.body.classList.contains('a3d-cs-props');
+  document.documentElement.style.setProperty('--right-w',(on&&r?Math.round(r.getBoundingClientRect().width):0)+'px');
+}
+/* a change of the drawing's width, with what is drawn left where it is on the screen: the eye goes aside by what the middle went */
+function bimRpStill(fn){
+  var v=el.cv&&el.cv.parentNode,c=A3D.cam,a,b,R,k;
+  function mid(){var r=v.getBoundingClientRect();return r.width>0?r.left+r.width/2:null;}
+  R=camVecs(c);k=bimRpFar(R,c);
+  a=v&&A3D_RP.doc===A3D_DOCS.active?mid():null;A3D_RP.doc=A3D_DOCS.active;   /* another project's view is its own */
+  fn();
+  bimRpRoom();
+  if(!v||!A3D.on)return;
+  try{size();}catch(e){console.warn('[BIM] The drawing could not take its new width',e);}
+  b=mid();
+  if(a===null||b===null||Math.abs(a-b)<0.5||!(cvH()>0))return;
+  k*=(b-a)/(1.2*cvH());
+  c.tx+=R.r[0]*k;c.ty+=R.r[1]*k;c.tz+=R.r[2]*k;
+  paint();
+}
+/* a tab pressed */
+function bimRpGo(t){
+  var r=document.getElementById('a3d-right'),one=bimCsOne(),clean=bimCsClean();
+  if(t==='assistant'){if(!one&&r)r.classList.remove('open');return bimAsOpen();}
+  if(one&&A3D_AS.open)bimAsShut();
+  bimArTab(t==='areas');
+  if(t==='results'){if(!A3D_AW.on)bimAwEnter();A3D_AW.props=false;A3D_AW.over=bimAwSelKey();}
+  else if(clean&&t==='props'&&A3D_AW.on){A3D_AW.over=null;A3D_AW.props=true;}
+  refreshProps();
+  if(!clean)return true;
+  if(!bimCsPropsSet(true)&&r&&!bimRightDesktop())r.classList.add('open');
+  return true;
+}
+/* the button at the bar's right end: shuts it, or brings it back as it was left */
+function bimRpToggle(){
+  var on=!document.body.classList.contains('a3d-cs-props'),t=A3D_RP.last;
+  bimCsGet().props=on;bimCsKeep();
+  if(!on)return bimCsPropsSet(false);
+  return bimRpGo(bimRpNow().tabs.some(function(x){return x.id===t;})&&t!=='results'?t:'props');
+}
+function bimRpWire(){
+  var s=bimRpSec();
+  if(!s)return;
+  s.addEventListener('click',function(ev){var b=ev.target.closest('[data-rptab]');if(b)bimRpGo(b.getAttribute('data-rptab'));});
+  s.addEventListener('keydown',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-rptab]'),L,i;
+    if(!b||!/^(ArrowLeft|ArrowRight|Home|End)$/.test(ev.key))return;
+    ev.preventDefault();ev.stopPropagation();
+    L=[].filter.call(s.querySelectorAll('[data-rptab]'),function(x){return !x.hidden;});i=L.indexOf(b);
+    i=ev.key==='Home'?0:ev.key==='End'?L.length-1:(i+(ev.key==='ArrowRight'?1:L.length-1))%L.length;
+    bimRpGo(L[i].getAttribute('data-rptab'));L[i].focus();
+  });
+}
+/* Properties of a thing, its groups in the order a person changes them; the clean screen's */
+function bimRpSort(html){
+  var t,G=[],L=[],g=null,first,last,F;
+  if(!bimCsClean())return html;
+  t=document.createElement('template');t.innerHTML=html;
+  [].slice.call(t.content.childNodes).forEach(function(n){
+    if(n.nodeType===1&&n.classList.contains('a3d-pgrp')){g={title:n.getAttribute('data-a3dpgrp'),rows:1,n:[n]};G.push(g);}
+    else if(g)g.n.push(n);   /* its rows, and a note under them */
+  });
+  if(g)L=g.n.splice(g.n[1]&&g.n[1].nodeType===1&&g.n[1].classList.contains('a3d-pgbody')?2:1);   /* what ends the panel, the notes and Apply, still ends it */
+  first=G.filter(function(x){return BIM_RP_LAST.indexOf(x.title)<0;});last=G.filter(function(x){return BIM_RP_LAST.indexOf(x.title)>=0;});
+  F=bimRpOrder(first,BIM_RP_FIRST).concat(bimRpOrder(last,BIM_RP_LAST));
+  F.forEach(function(x){x.n.forEach(function(n){t.content.appendChild(n);});});
+  L.forEach(function(n){t.content.appendChild(n);});
+  return t.innerHTML;
+}
 
 
   /* ================= __acad3dV232: The graph canvas, the pure part =================
@@ -112499,7 +112696,7 @@ function bimWdNote(q,T){
     root.innerHTML=''+
     '<div class="a3d-tb">'+
       '<button class="a3d-btn a3d-drawerbtn" data-a3d="drawer" title="Show panel">\u2630</button>'+
-      '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Props</button>'+
+      '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Properties</button>'+
       '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.kmz,.cityjson,.xml,.landxml,.pdf,.las,.laz,.3dm,.usdz,.dae,.fbx,.ply,.3mf,.bcf,.bcfzip,.civilcraft,.takeoffcraft,.modelcraft,.detailcraft,.ccsheets,.sc,.solidcraft,.rvt,.rfa,.rte,.rft" style="display:none">'+
       '<input type="file" id="a3d-projin" accept=".json,.gz,application/json,application/gzip" style="display:none">'+   /* __acad3dV115 */
       '<span class="a3d-hud">View: <b id="a3d-view">Home</b><span id="a3d-count">0 objects</span></span>'+
@@ -112519,7 +112716,7 @@ function bimWdNote(q,T){
            would have meant two appendChild calls and two chances to leave the palette half
            split if one of them threw. */
         '<div id="a3d-propssec">'+
-          '<div class="a3d-palhd"><button type="button" class="a3d-rptab" data-rptab="props" aria-pressed="true"><span id="a3d-rpttl">Properties</span></button><button type="button" class="a3d-rptab" data-rptab="areas" aria-pressed="false">Areas</button></div>'+   /* __acad3dV166d: the name its edge takes */
+          '<div class="a3d-palhd"><div class="a3d-rptabs" role="tablist" aria-label="The right panel"><button type="button" role="tab" class="a3d-rptab" data-rptab="props" aria-selected="true"><span id="a3d-rpttl">Properties</span></button><button type="button" role="tab" class="a3d-rptab" data-rptab="areas" aria-selected="false">Areas</button><button type="button" role="tab" class="a3d-rptab" data-rptab="results" aria-selected="false" hidden>Results</button><button type="button" role="tab" class="a3d-rptab" data-rptab="assistant" aria-selected="false" hidden>Assistant</button></div></div>'+   /* __acad3dV166d: the name its edge takes */
           '<div id="a3d-propsbody" class="a3d-propsbody"></div>'+
           '<div id="a3d-areas" aria-label="Areas"></div>'+   /* __acad3dV392 */
         '</div>'+

@@ -16,7 +16,6 @@ import { bimFmtLen } from './gizmo-handles.js';
 import { A3D_OSNAP, bimOsnapPolyPrims } from '../drawing/object-snaps.js';
 import { bimIsCline } from '../drawing/construction-lines.js';
 import { drag } from '../sheets/presentation-panel.js';
-import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
 /* line-up-run.js -- V379 (docs/work-orders/v379/SPEC.md): the model read for line-up.js, and what it caught drawn. Read once at the start of a drag:
@@ -155,7 +154,7 @@ function bimLuSnap(v,dirs){
   M=moved(p);
   T=bimLuNear(K,M.box,function(r){   /* what is seen: its point nearest to the one that moves */
     var x=(M.box[0]+M.box[2])/2,z=(M.box[1]+M.box[3])/2,q=toScreen([Math.max(r.box[0],Math.min(r.box[2],x)),K.y+v[1],Math.max(r.box[1],Math.min(r.box[3],z))],V,W,Hh);
-    return q[2]>0.5&&q[0]>=0&&q[0]<=W-bimCsInset()&&q[1]>=0&&q[1]<=Hh;
+    return q[2]>0.5&&q[0]>=0&&q[0]<=W&&q[1]>=0&&q[1]<=Hh;
   });
   e=BIM_LU.px/Math.min(px([1,0]),px([0,1]));
   T=T.filter(function(t){return !t.map||(n<BIM_LU.map&&!bimLuOver(M,t,e)&&++n);});   /* not the old building it is to replace */

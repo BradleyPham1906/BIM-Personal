@@ -3,10 +3,8 @@
 body.a3d-as-on #a3d-assist{display:flex}
 /* on a computer the drawing, and all that stands on it, moves over */
 @media (min-width:1101px) and (min-height:501px){
-  body.a3d-as-on{--a3d-as-w:380px}
-  body.a3d-as-on #acad3d{right:var(--a3d-as-w)}
-  body.a3d-as-on :is(#a3d-clsign,#a3d-clask){right:calc(var(--a3d-as-w) + 12px)}
-  body.a3d-as-on.a3d-cs-props:not(.a3d-cs-app) :is(#a3d-clsign,#a3d-clask){right:calc(var(--a3d-as-w) + var(--cs-props,0px) + 12px)}
+  body.a3d-as-on:not(.a3d-rp-one){--right-w:380px}   /* the full screen; on the clean one it is a tab of the right panel (right-panel.css) */
+  body.a3d-as-on:not(.a3d-rp-one) #acad3d{right:var(--right-w)}
 }
 @media (max-width:1100px){#a3d-assist{box-shadow:var(--e-window)}}
 #a3d-assist header{display:flex;align-items:center;gap:4px;flex:none;padding:8px 8px 8px 16px;border-bottom:1px solid var(--n-line)}

@@ -182,6 +182,8 @@ functions with tests. D1 to D7 answered as recommended the same day. V402 (fault
 
 2026-12-27: V405 complete, the toolbar (`docs/work-orders/v405/`): an icon over a name, four groups a step (`ui/tool-groups.js`), the other ways of a tool behind its arrow with the one used last on top, one Tab stop and the arrow keys (`ui/tool-bar.js`), and the icons the ribbon had none for (`ui/tool-icons.js`). Enter and Space now press the button that has the keyboard's focus.
 
+2026-12-27: V407 complete, the right side of the clean screen (`docs/work-orders/v407/`): one panel beside the drawing, with Properties, Areas, Results and the Assistant as its tabs (`ui/right-tabs.js`, `ui/right-tabs-run.js`, `css/shell/right-panel.css`), a sister app's own Properties in the same tab. Its width is `--right-w`; `bimRpStill()` keeps what is drawn where it is on the screen. The full screen keeps its dock.
+
 2026-12-27: V406 complete, the left panel of the clean screen (`docs/work-orders/v406/`): a rail with names, one head for its five panels, and the project as one list of five heads (`ui/left-list.js`, `ui/left-list-run.js`, `css/shell/left-list.css`), its storeys drawn by `bim/storeys-run.js` under the same head. The full screen keeps the browser it had. The rail's width is `--rail-w` in CSS and `bimLeftRail()` in code.
 
 2026-12-27: V404 complete, one place for each thing (`docs/work-orders/v404/`): `src/js/engine/ui/places.js` names the one zone of every button, held by `tests/unit/places.test.mjs`. The Menu has fifteen entries, Settings is at the foot of the left strip, the views are in Project, the view buttons stand under the cube, and Find says where a thing is.

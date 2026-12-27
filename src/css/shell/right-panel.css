@@ -1,0 +1,33 @@
+/* ---- V407: the right side of the clean screen, one panel beside the drawing: Properties, Areas, Results, the Assistant (js/engine/ui/right-tabs-run.js).
+   body: .a3d-rp-one it is the one panel (a computer), .a3d-cs-props it shows; --right-w: its width, 0 when it is shut ---- */
+body.a3d-rp-one #a3d-right{display:none;position:relative;min-width:0;border-left:1px solid var(--n-line)}
+body.a3d-rp-one.a3d-cs-props #a3d-right{display:flex}
+body.a3d-rp-one .a3d-rgrip{left:0}
+body.a3d-rp-one .a3d-rpwbtn{display:none}   /* a press on the edge does what it did: the next width */
+.a3d-rptabs{display:flex;min-width:0;margin-right:auto}
+.a3d-rptab[hidden]{display:none}
+body.a3d-cs #a3d-right .a3d-palhd{box-sizing:border-box;flex:0 0 auto;height:40px;padding:0 var(--s-2) 0 var(--s-3);gap:0}
+body.a3d-cs #a3d-right .a3d-rptab{height:40px;padding:0 clamp(var(--s-2),calc(var(--right-w,320px) / 10 - 24px),var(--s-3));color:var(--n-dim);font:var(--w-name) var(--t-body)/1.2 var(--font);opacity:1}
+body.a3d-cs #a3d-right .a3d-rptab:hover{color:var(--n-ink)}
+body.a3d-cs #a3d-right .a3d-rptab[aria-selected="true"]{color:var(--n-ink);font-weight:var(--w-head)}
+/* the Assistant under its tab, which names it and shuts it */
+#a3d-propssec>#a3d-assist{display:none;position:static;z-index:auto;flex:1 1 auto;width:auto;min-height:0;border:0;box-shadow:none}
+#a3d-propssec.a3d-rp-as>#a3d-assist{display:flex}
+#a3d-propssec.a3d-rp-as>:is(#a3d-propsbody,#a3d-areas){display:none}
+#a3d-propssec>#a3d-assist header{justify-content:flex-end;padding:var(--s-2) var(--s-3)}
+#a3d-propssec>#a3d-assist header :is(b,[data-as="close"]){display:none}
+#a3d-propssec>#a3d-assist.nokey header{display:none}
+/* a sister app's own Properties, in the same tab while its view is open */
+#a3d-propssec>:is(#a3d-bimprops,#a3d-craftprops){display:none}
+#a3d-propssec.a3d-rp-mir>:is(#a3d-bimprops,#a3d-craftprops):not(:empty){display:block;flex:1 1 auto;min-height:0;overflow:auto}
+#a3d-propssec.a3d-rp-mir>#a3d-propsbody{display:none}
+/* Results is a tab, so Properties needs no way back to it */
+body.a3d-cs #a3d-right .a3d-awp-backrow{display:none}
+body.a3d-cs #a3d-propsbody .a3d-ptypehd+.a3d-pgrp{border-top:0;margin-top:0}
+/* what can be changed is a field, a list with it; what is only read is text */
+body.a3d-cs #a3d-propsbody select{appearance:none;padding-right:var(--s-6);background-image:linear-gradient(45deg,transparent 50%,var(--n-dim) 50%),linear-gradient(-45deg,transparent 50%,var(--n-dim) 50%);background-position:right 12px center,right 8px center;background-size:4px 4px;background-repeat:no-repeat}
+/* the numbers at the top leave the cube its place */
+body.a3d-rp-one:not(.a3d-cs-app) #acad3d .a3d-tb{max-width:calc(100% - 190px - var(--right-w,0px))}
+/* a phone: its way in, under the cube and not over it */
+body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) .a3d-rdrawerbtn{position:absolute;top:104px;right:-48px;height:var(--h-touch);padding:0 var(--s-4);border-radius:var(--r-button);background:var(--n-1);font-size:var(--t-body)}
+body.a3d-tier-phone.a3d-cs:not(.a3d-cs-app) #a3d-cnums{max-width:calc(100vw - 144px)}

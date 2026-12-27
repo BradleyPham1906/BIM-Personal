@@ -8,7 +8,6 @@ import {
 import { bimLuNear, bimLuRead, bimLuRec, bimLuSetup } from './line-up-run.js';
 import { A3D_OSNAP } from '../drawing/object-snaps.js';
 import { bimObjectVisibleOnLevel } from '../views/saved-views.js';
-import { bimCsInset } from '../ui/clean-screen.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
 /* push-lines.js -- V382 (docs/work-orders/v382/SPEC.md): a side of a building that is pushed is pulled into line with what is near it, and to an equal
@@ -86,7 +85,7 @@ function bimPlNear(Q){
   V=camVecs(A3D.cam);W=cvW();H=cvH();y=Q.S.M.y0;
   Q.T=bimLuNear(Q.K,Q.box,function(r){
     var q=toScreen([Math.max(r.box[0],Math.min(r.box[2],Q.mid[0])),y,Math.max(r.box[1],Math.min(r.box[3],Q.mid[1]))],V,W,H);
-    return q[2]>0.5&&q[0]>=0&&q[0]<=W-bimCsInset()&&q[1]>=0&&q[1]<=H;
+    return q[2]>0.5&&q[0]>=0&&q[0]<=W&&q[1]>=0&&q[1]<=H;
   }).filter(function(t){t.was=!!Q.X&&bimLuOver(Q.X,t);return !t.map||(!t.was&&n++<BIM_LU.map);});
   Q.back=Q.X?bimLuNext(Q.X,Q.T,Q.S.u,[-Q.S.n[0],-Q.S.n[1]]):null;
   return Q.T;

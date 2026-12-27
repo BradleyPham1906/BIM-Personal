@@ -159,7 +159,7 @@ import { size } from './canvas-size.js';
     root.innerHTML=''+
     '<div class="a3d-tb">'+
       '<button class="a3d-btn a3d-drawerbtn" data-a3d="drawer" title="Show panel">\u2630</button>'+
-      '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Props</button>'+
+      '<button class="a3d-btn a3d-rdrawerbtn" data-a3d="rdrawer" title="Show properties">Properties</button>'+
       '<input type="file" id="a3d-filein" accept=".dxf,.dwg,.step,.stp,.iges,.igs,.ifc,.obj,.stl,.glb,.gltf,.skp,.json,.geojson,.kml,.kmz,.cityjson,.xml,.landxml,.pdf,.las,.laz,.3dm,.usdz,.dae,.fbx,.ply,.3mf,.bcf,.bcfzip,.civilcraft,.takeoffcraft,.modelcraft,.detailcraft,.ccsheets,.sc,.solidcraft,.rvt,.rfa,.rte,.rft" style="display:none">'+
       '<input type="file" id="a3d-projin" accept=".json,.gz,application/json,application/gzip" style="display:none">'+   /* __acad3dV115 */
       '<span class="a3d-hud">View: <b id="a3d-view">Home</b><span id="a3d-count">0 objects</span></span>'+
@@ -179,7 +179,7 @@ import { size } from './canvas-size.js';
            would have meant two appendChild calls and two chances to leave the palette half
            split if one of them threw. */
         '<div id="a3d-propssec">'+
-          '<div class="a3d-palhd"><button type="button" class="a3d-rptab" data-rptab="props" aria-pressed="true"><span id="a3d-rpttl">Properties</span></button><button type="button" class="a3d-rptab" data-rptab="areas" aria-pressed="false">Areas</button></div>'+   /* __acad3dV166d: the name its edge takes */
+          '<div class="a3d-palhd"><div class="a3d-rptabs" role="tablist" aria-label="The right panel"><button type="button" role="tab" class="a3d-rptab" data-rptab="props" aria-selected="true"><span id="a3d-rpttl">Properties</span></button><button type="button" role="tab" class="a3d-rptab" data-rptab="areas" aria-selected="false">Areas</button><button type="button" role="tab" class="a3d-rptab" data-rptab="results" aria-selected="false" hidden>Results</button><button type="button" role="tab" class="a3d-rptab" data-rptab="assistant" aria-selected="false" hidden>Assistant</button></div></div>'+   /* __acad3dV166d: the name its edge takes */
           '<div id="a3d-propsbody" class="a3d-propsbody"></div>'+
           '<div id="a3d-areas" aria-label="Areas"></div>'+   /* __acad3dV392 */
         '</div>'+

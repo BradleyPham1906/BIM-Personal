@@ -9,6 +9,7 @@ import { bimMapOrigin } from '../map/map-tiles.js';
 import { bimShellSetTab } from '../ui/tool-palette.js';
 import { bimRibMode } from '../ui/ribbon.js';
 import { bimNavPlace } from '../ui/revit-dock.js';
+import { bimRpDraw, bimRpPane } from '../ui/right-tabs-run.js';
 import { hubEmit } from '../hub/hub.js';
 import { bimDesignMirror } from '../commands/design-tools.js';
 
@@ -306,7 +307,7 @@ function bimCraftAppFit(){
    over the drawing area, shut until one is chosen in View > User Interface, as Revit opens its browsers. A phone or
    tablet, with no dock, keeps both of BimCraft's left palettes in the left panel. */
 function bimCraftAppPanels(){
-  var D=A3D_BCA,d,P,B,L,R,lp=document.getElementById('a3d-leftpanel'),dock=document.getElementById('a3d-dockprops'),left,props,right;
+  var D=A3D_BCA,d,P,B,L,R,lp=document.getElementById('a3d-leftpanel'),dock=bimRpPane(),left,props,right;
   if(!D.open||!D.ready)return false;
   try{d=D.frame.contentDocument;}catch(e){d=null;}
   if(!d)return false;
@@ -332,7 +333,7 @@ function bimCraftAppPanels(){
     }
     if(!D.mirR||D.mirR.src!==R){bimMirStop(D.mirR);D.mirR=bimMirStart(R,right.querySelector('.a3d-bimpal-body'),D.frame.contentWindow);}
   }
-  document.body.classList.add('a3d-bimpanels');
+  document.body.classList.add('a3d-bimpanels');bimRpDraw();
   setTimeout(bimCraftAppFit,0);
   return true;
 }

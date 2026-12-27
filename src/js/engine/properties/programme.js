@@ -5,8 +5,10 @@ import { bimIntRelation } from '../bim/interiors.js';
 import { bimIntBuilding, bimIntProgOf, bimIntReport, bimIntWarnOnce } from '../bim/interiors-model.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimPropRow, bimPropText } from './palette.js';
+import { bimUnFeet } from './units-project.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { saveSoon } from '../core/objects-save.js';
+import { bimRtUnit } from '../bim/room-table-run.js';
 
 
   /* ================= __acad3dV179: the Programme in Properties =================
@@ -24,6 +26,8 @@ import { saveSoon } from '../core/objects-save.js';
   function bimIntNumIn(key,v,min){
     return '<input type="number" step="any"'+(min!==undefined?' min="'+min+'"':'')+' data-intprog="'+bimEsc(key)+'" value="'+(v===null||v===undefined?'':bimEsc(String(v)))+'">';
   }
+  /* __acad3dV407: kept in square metres, written in the project's unit */
+  function bimIntArea(v){return v!==null&&v!==undefined&&bimUnFeet()?Math.round(v/0.09290304*10)/10:v;}
   function bimIntMatchText(m){
     if(!m)return '';
     if(m.status==='short')return 'short: '+m.have+' of '+m.need;
@@ -42,14 +46,14 @@ import { saveSoon } from '../core/objects-save.js';
     h+=bimPropText('Building',(rep.building.name||'Building')+': '+rep.rooms.length+' room'+(rep.rooms.length===1?'':'s')+' read');
     for(i=0;i<rep.warnings.length;i++)h+='<div class="a3d-prow ro"><div class="a3d-pval a3d-int-warn" role="note">'+bimEsc(rep.warnings[i])+'</div></div>';
     h+='<button type="button" data-design-open="layout">Layouts</button> <button type="button" data-design-open="tools">Design tools</button> <button type="button" data-design-open="model">Model graph</button>';
-    h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Programme"><thead><tr><th>Use</th><th>Count</th><th>Min m²</th><th>Max m²</th><th>Why</th><th>In the model</th><th></th></tr></thead><tbody>';
+    h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Programme"><thead><tr><th>Use</th><th>Count</th><th>Min '+bimRtUnit()+'</th><th>Max '+bimRtUnit()+'</th><th>Why</th><th>In the model</th><th></th></tr></thead><tbody>';
     for(i=0;i<rep.items.length;i++){
       it=rep.items[i];m=rep.matches[i];
       if(it.use&&uses.indexOf(it.use)<0)uses.push(it.use);
       h+='<tr><td><input type="text" data-intprog="i:'+bimEsc(it.id)+':use" value="'+bimEsc(it.use)+'" aria-label="Use"></td>'+
         '<td>'+bimIntNumIn('i:'+it.id+':count',it.count,1)+'</td>'+
-        '<td>'+bimIntNumIn('i:'+it.id+':areaMin',it.areaMin,0)+'</td>'+
-        '<td>'+bimIntNumIn('i:'+it.id+':areaMax',it.areaMax,0)+'</td>'+
+        '<td>'+bimIntNumIn('i:'+it.id+':areaMin',bimIntArea(it.areaMin),0)+'</td>'+
+        '<td>'+bimIntNumIn('i:'+it.id+':areaMax',bimIntArea(it.areaMax),0)+'</td>'+
         '<td><input type="text" data-intprog="i:'+bimEsc(it.id)+':rationale" value="'+bimEsc(it.rationale)+'" aria-label="Why"></td>'+
         '<td>'+bimIntPill(m.status,bimIntMatchText(m))+'</td>'+
         '<td><button type="button" class="a3d-bdel" data-intprogact="idel:'+bimEsc(it.id)+'" title="Remove this use">×</button></td></tr>';
@@ -57,14 +61,14 @@ import { saveSoon } from '../core/objects-save.js';
     if(!rep.items.length)h+='<tr><td colspan="7" class="a3d-int-none">No uses yet. A room is matched to a use by its usage, else by its name.</td></tr>';
     h+='</tbody></table></div>';
     h+=bimPropRow('','<button type="button" class="a3d-pedit" data-intprogact="iadd">Add use</button>');
-    h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Relations"><thead><tr><th>Use</th><th>Relation</th><th>Use</th><th>Kind</th><th>Within m</th><th>Status</th><th>In the model</th><th></th></tr></thead><tbody>';
+    h+='<div class="a3d-int-scroll"><table class="a3d-int-tbl" aria-label="Relations"><thead><tr><th>Use</th><th>Relation</th><th>Use</th><th>Kind</th><th>Within '+(bimUnFeet()?'ft':'m')+'</th><th>Status</th><th>In the model</th><th></th></tr></thead><tbody>';
     for(i=0;i<rep.relations.length;i++){
       r=rep.relations[i];ck=rep.checks[i];
       h+='<tr><td><select data-intprog="r:'+i+':a" aria-label="First use">'+bimIntOpts(uses.indexOf(r.a)<0?[r.a].concat(uses):uses,r.a)+'</select></td>'+
         '<td><select data-intprog="r:'+i+':rel" aria-label="Relation">'+bimIntOpts(BIM_INT_RELS,r.rel,BIM_INT_REL_WORDS)+'</select></td>'+
         '<td><select data-intprog="r:'+i+':b" aria-label="Second use">'+bimIntOpts(uses.indexOf(r.b)<0?[r.b].concat(uses):uses,r.b)+'</select></td>'+
         '<td><select data-intprog="r:'+i+':kind" aria-label="Kind">'+bimIntOpts(BIM_INT_KINDS,r.kind)+'</select></td>'+
-        '<td>'+(r.rel==='near'?bimIntNumIn('r:'+i+':nearM',r.nearM,0):'')+'</td>'+
+        '<td>'+(r.rel==='near'?bimIntNumIn('r:'+i+':nearM',bimUnFeet()&&r.nearM?Math.round(r.nearM/0.3048*10)/10:r.nearM,0):'')+'</td>'+
         '<td><select data-intprog="r:'+i+':status" aria-label="Status">'+bimIntOpts(['suggested','approved','rejected'],r.status)+'</select></td>'+
         '<td>'+bimIntPill(ck.status,ck.status+': '+ck.why)+'</td>'+
         '<td><button type="button" class="a3d-bdel" data-intprogact="rdel:'+i+'" title="Remove this relation">×</button></td></tr>';
@@ -108,7 +112,7 @@ import { saveSoon } from '../core/objects-save.js';
         if(fld==='rationale'){it.rationale=String(v||'').slice(0,200);return;}
         x=v===''?null:parseFloat(v);
         if(fld==='count'){if(!(x>=1))return 'A count is 1 or more';it.count=Math.floor(x);return;}
-        if(fld==='areaMin'||fld==='areaMax'){if(x!==null&&!(x>=0))return 'An area is a number, 0 or more';it[fld]=x;return;}
+        if(fld==='areaMin'||fld==='areaMax'){if(x!==null&&!(x>=0))return 'An area is a number, 0 or more';it[fld]=x!==null&&bimUnFeet()?x*0.09290304:x;return;}
         return 'Unknown field';
       });
     }
@@ -117,7 +121,7 @@ import { saveSoon } from '../core/objects-save.js';
       return bimIntProgEdit(function(c){
         var r=c.relations[ri],x;
         if(!r)return 'That relation is gone';
-        if(rf==='nearM'){x=parseFloat(v);if(!(x>0))return 'A distance is above 0 m';r.nearM=x;return;}
+        if(rf==='nearM'){x=parseFloat(v);if(!(x>0))return 'A distance is above 0';r.nearM=bimUnFeet()?x*0.3048:x;return;}
         r[rf]=v;
         if(!bimIntRelation(r))return 'A relation joins two different uses';
       });

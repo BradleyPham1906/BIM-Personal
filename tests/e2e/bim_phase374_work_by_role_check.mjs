@@ -24,12 +24,12 @@ for (const t in VIEW) part(t, phone, async (p, ok) => {
   const b = await box(p, '#a3d-cbar .a3d-cback'); ok(!!b && b.hit && b.h >= 40, 'the way back is in view, a finger high', b); await p.locator('#a3d-cbar .a3d-cback').tap(); await w(500); ok(await seen(p, t) <= 0, 'and leads back to the model');
 });
 part('home', phone, async (p, ok, shot) => {
-  await p.getByText('Home', { exact: true }).first().tap(); await w(900); await shot('home');
+  await p.locator('#a3d-cbar [data-cs="menu"]').tap(); await w(300); await p.locator('#a3d-cmenu [data-csm="cs:home"]').tap(); await w(900); await shot('home');
   ok(await p.evaluate(() => [...document.querySelectorAll('.hm-nav')].every((e) => e.scrollWidth <= e.clientWidth + 1)), 'Home\'s own links do not run into each other');
   const r = await p.evaluate(() => { const m = document.querySelector('.hm'); return { wide: Math.round(Math.max(...[...m.querySelectorAll('.hm-main *')].map((e) => e.getBoundingClientRect().right))), small: [...m.querySelectorAll('button,a,input:not([type=checkbox])')].filter((e) => e.getClientRects().length && (e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)).map((e) => e.className || e.tagName) }; });
   ok(r.wide <= 390, 'Home is no wider than the screen', r.wide); ok(!r.small.length, 'and everything to press is 44 px', r.small);
 });
-for (const [k, t] of [['price', 'takeoffcraft'], ['issue', 'markupcraft'], ['model', 'modelcraft']]) part('card-' + k, phone, async (p, ok) => { await p.getByText('Home', { exact: true }).first().tap(); await w(900); await p.locator('[data-home="fold"][data-k="ws"]').tap(); await w(300); await p.locator('.hm-wscard[data-k="' + k + '"]').tap(); const s = await opened(p, t); ok(s >= 0.95, 'Home\'s card opens its app, uncovered', Math.round(s * 100) + ' %'); });
+for (const [k, t] of [['price', 'takeoffcraft'], ['issue', 'markupcraft'], ['model', 'modelcraft']]) part('card-' + k, phone, async (p, ok) => { await p.locator('#a3d-cbar [data-cs="menu"]').tap(); await w(300); await p.locator('#a3d-cmenu [data-csm="cs:home"]').tap(); await w(900); await p.locator('[data-home="fold"][data-k="ws"]').tap(); await w(300); await p.locator('.hm-wscard[data-k="' + k + '"]').tap(); const s = await opened(p, t); ok(s >= 0.95, 'Home\'s card opens its app, uncovered', Math.round(s * 100) + ' %'); });
 part('bar', phone, async (p, ok, shot) => {
   await shot('bar'); const m = '#a3d-cset'; ok(await p.evaluate(() => [...document.querySelectorAll('#a3d-rail button')].filter((x) => x.getClientRects().length).every((x) => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; })), 'V404: five panels and Settings, all in view'); let b = await box(p, m); ok(!!b && b.hit && b.w >= 44, 'Settings is on the screen before any sliding', b);
   await p.touchscreen.tap(b.x, b.y); await w(400); await shot('more'); ok(await p.evaluate(() => { const u = document.getElementById('a3d-cmenu'), r = u.getBoundingClientRect(); return r.width > 40 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }), 'and opens its list'); await p.touchscreen.tap(b.x, b.y); await w(300);
@@ -204,8 +204,10 @@ part('site-60', desk, async (p, ok) => {
 /* ---- run ---- */
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), url = 'http://127.0.0.1:' + srv.address().port + '/canvas_v10.html';
 const todo = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(PARTS); let bad = 0;
+/* the question of a role in the bar, and the path with its numbers, are the full screen's: the clean one asks in its start window (V387) */
+const FULL = /^(ask|role-phone$|units-site$|site-desk$)/, full = () => { const get = Storage.prototype.getItem; Storage.prototype.getItem = function (k) { const v = get.apply(this, arguments); return v !== null ? v : k === 'a3dScreen' ? '{"mode":"full"}' : v; }; };
 async function run(n) {
-  const out = [n], P = PARTS[n], c = await b.newContext(typeof P.o === 'function' ? P.o() : P.o), p = (await noSpeech(c), await c.newPage()), errs = []; p.setDefaultTimeout(9000); p.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  const out = [n], P = PARTS[n], c = await b.newContext(typeof P.o === 'function' ? P.o() : P.o), p = (await noSpeech(c), FULL.test(n) && await c.addInitScript(full), await c.newPage()), errs = []; p.setDefaultTimeout(9000); p.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   const ok = (v, s, x) => { out.push((v ? '  ok    ' : '  FAIL  ') + s + (v || x === undefined ? '' : ' ' + JSON.stringify(x))); if (!v) bad++; }, shot = (s) => (shots ? p.screenshot({ path: path.join(shots, 'v374-' + s + '.png') }) : null);
   try { await p.goto(url); await w(2300); await P.f(p, ok, shot); } catch (e) { ok(false, 'ran to its end', String(e).slice(0, 300)); await shot(n + '-stopped'); }
   ok(!errs.length, 'no page errors', errs.slice(0, 3)); await c.close(); console.log(out.join('\n'));

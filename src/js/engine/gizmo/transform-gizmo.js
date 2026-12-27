@@ -620,6 +620,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
 export {
   A3D_GIZ, A3D_ORIGIN_AXES, bimBodyDragStart, bimFaceWorldPts, bimGizArcPt, bimGizAxis, bimGizInQuad,
-  bimGizmoAngleAt, bimGizmoFrame, bimGizmoGeom, bimGizmoIds, bimGizmoKind, bimGizmoOrigin, bimPointInFace,
-  bimRayHitObject, bimRayPlane, bimScreenRay
+  bimGizmoAngleAt, bimGizmoCenter, bimGizmoFrame, bimGizmoGeom, bimGizmoIds, bimGizmoKind, bimGizmoOrigin,
+  bimPointInFace, bimRayHitObject, bimRayPlane, bimScreenRay
 };

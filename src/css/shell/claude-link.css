@@ -30,7 +30,7 @@
 :is(#a3d-clask,.a3d-asq) .a3d-clrows div.warn{color:var(--m-care)}
 #a3d-claude :focus-visible,#a3d-clask :focus-visible,#a3d-clsign:focus-visible{outline:2px solid var(--m-onink);outline-offset:1px}
 #a3d-clsign{position:fixed;z-index:calc(var(--z-page) + 1);right:12px;bottom:152px;height:32px;padding:0 12px;border:1px solid var(--n-line);border-radius:16px;background:var(--n-1);color:var(--n-ink);font:var(--w-name) var(--t-small)/1 var(--font);cursor:pointer}
-body.a3d-cs-props:not(.a3d-cs-app) :is(#a3d-clsign,#a3d-clask){right:calc(var(--cs-props,0px) + 12px)}
+:is(#a3d-clsign,#a3d-clask){right:calc(var(--right-w,0px) + 12px)}
 body.light-theme :is(#a3d-claude,#a3d-clask,#a3d-clsign){background:var(--n-1);border-color:var(--n-line);color:var(--n-ink)}
 body.light-theme :is(#a3d-claude,#a3d-clask)>b,body.light-theme :is(#a3d-clask,.a3d-asq) .a3d-clrows label,body.light-theme #a3d-claude p.on{color:var(--n-ink)}
 body.light-theme #a3d-claude a{color:var(--m-onink)}
