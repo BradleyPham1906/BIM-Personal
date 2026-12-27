@@ -8,7 +8,7 @@ import {
   bimHistBranchDelete, bimHistBranchNew, bimHistBranches, bimHistDirty, bimHistSwitch
 } from './branches-merge.js';
 import { bimOpCarry, bimOpNext } from './options.js';
-import { bimIsProperty } from '../site/property.js';
+import { bimIsLot } from '../site/property.js';
 import { bimFileAsk } from '../io/file-save.js';
 import { A3D_DST } from '../analysis/design-study.js';
 import { refreshProps } from '../site-analysis/panel.js';
@@ -22,7 +22,7 @@ import { A3D_REV, saveSoon, setA3D_REV } from '../core/objects-save.js';
    which option it is of, so Undo after opening one goes back to the option it came from, never puts one option's design in another. */
 var A3D_OPT={busy:''};
 /* the site's own objects: the property line, the neighbours, the terrain, the zoning envelope */
-function bimOpSite(o){return !!(bimIsProperty(o)||o.t==='terrain'||o.context||o.envelope);}
+function bimOpSite(o){return !!(bimIsLot(o)||o.t==='terrain'||o.context||o.envelope);}
 function bimOpLive(){return {objs:A3D.objs,site:A3D.site,layers:A3D.layers,views:A3D.views,sheets:A3D.sheets,titleBlock:A3D.titleBlock};}
 /* an option's name: the one given, else its branch's */
 function bimOpName(b){var N=bimHist().names;return N&&typeof N['$'+b]==='string'?N['$'+b]:b==='main'?'Option A':b;}

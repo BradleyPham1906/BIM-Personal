@@ -29,7 +29,7 @@ test('the menu: what is copied can be pasted, on a building on top; the last com
   const k = (F) => E.bimOmRows(F).map((r) => r.k), t = (F, q) => (E.bimOmRows(F).find((r) => r.k === q) || {}).t, one = { n: 1, locked: 0, clip: true };
   assert.equal(t({ ...one, roof: true }, 'paste'), 'Paste on top'); assert.equal(t(one, 'paste'), 'Paste here'); assert.ok(!k({ n: 1, locked: 0 }).includes('paste')); assert.ok(k({ n: 0, clip: true }).includes('paste'));
   const last = [{ k: 'run:a', t: 'Again: A' }, { k: 'run:b', t: 'Again: B' }]; assert.deepEqual(k({ n: 0, last }).slice(-2), ['run:a', 'run:b']); assert.deepEqual(k({ ...one, last }).slice(-2), ['run:a', 'delete']);
-  assert.deepEqual(k({ n: 0, lot: true }).slice(0, 4), ['lot', 'join', 'shape', 'mass']); assert.deepEqual(k({ n: 0, own: true }).slice(0, 2), ['shape', 'mass']); assert.ok(k({ n: 1, locked: 0, prop: true }).includes('shape')); assert.ok(k({ ...one, hidden: 3 }).includes('showall'));
+  assert.deepEqual(k({ n: 0, lot: true }).slice(0, 4), ['lot', 'join', 'shape', 'mass']); assert.deepEqual(k({ n: 0, own: true }).slice(0, 3), ['shape', 'split', 'mass']); assert.ok(k({ n: 1, locked: 0, prop: true }).includes('shape')); assert.ok(k({ ...one, hidden: 3 }).includes('showall'));
 });
 test('where a paste lands: in the middle of the pointer; on a roof inside it, or over its middle when it is larger', () => {
   const b = (x, z, w, d) => ({ mn: [x, 0, z], mx: [x + w, 9, z + d] }), r = b(100, 0, 20, 20), f = (...a) => [...E.bimCbLand(...a)]; assert.deepEqual(f(b(0, 0, 10, 10), [50, 50], null), [45, 45]); assert.deepEqual(f(b(0, 0, 10, 10), [101, 10], r), [100, 5]);

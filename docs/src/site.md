@@ -28,6 +28,7 @@ Each map's credit is shown on the drawing. Tiles are cached in the browser.
 ## Property lines
 
 - `DRAWLOT` draws the lot on the map, corner by corner (below).
+- `SPLITLOT` splits the lot into smaller lots (below).
 - `PROPERTYLINE` draws a property by its bearings and distances.
 - `PROPERTYFROMSHAPE` makes one from a drawn shape.
 
@@ -84,6 +85,20 @@ The lot's card folds away when you go on. **About this lot**, in the Site step, 
 - **Anywhere else,** draw the property line or open a GeoJSON or KML file of it; the card has both.
 - **Owners are never kept.** Names, mail addresses and property values are not asked for here, and are dropped from any layer you load
   and from an older project when you open it.
+
+### Split the lot into smaller lots
+
+With a lot in place, press **Site** in the path, then **Split into lots** (or type SPLITLOT, or right-click the lot). It is cut into as many lots as fit, each on a street or a new
+road, numbered and with its area. The zoning's setbacks are drawn on each.
+
+- **A new road** goes straight in from the street when the lots it adds hold more land than it takes. The card says how much land that is and how many lots there would be without it.
+  In **Settings**, A new road can be **For most lots** or **Never**.
+- **A dead end** longer than 150 ft gets a turning circle 96 ft across, as the fire code used across the United States asks. Past 750 ft it needs an approval of its own.
+- **Width and area, at least** come from the zoning where the limits were filled in from Philadelphia. Anywhere else they start at usual sizes, which are not a rule: type your city's.
+- **On a street:** tick the sides of the lot that are. Nothing is cut off from every street and road.
+- Change the lot, its zoning or a setting, and it is split again. **Take them out** or Undo brings back the one lot. That lot is there all along: the zoning and the studies still read it.
+
+It is a layout to study, not a legal subdivision: a surveyor draws that, and the city approves it.
 
 ## Site context in one click
 

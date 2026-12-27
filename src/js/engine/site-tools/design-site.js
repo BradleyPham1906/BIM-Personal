@@ -1,5 +1,5 @@
 import { A3D } from '../core/state.js';
-import { bimIsProperty } from '../site/property.js';
+import { bimIsLot } from '../site/property.js';
 import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimRainFlow } from '../analysis/simulation.js';
@@ -23,9 +23,10 @@ import { bimAdBounds, bimAdOutline } from '../bim/adaptive-plan.js';
     return {edition:edition,P:rain.P,Rv:rain.Rv,acreFeet:rain.acreFeet,cubicFeet:rain.cubicFeet,area:bio.area};
   }
   function bimDsDrainage(){
-    var boundary=A3D.objs.filter(bimIsProperty)[0],rings=boundary?bimAdOutline(boundary):[],hard=[],box,area=0,covered=0,total=0;
+    var boundary=A3D.objs.filter(bimIsLot)[0],rings=boundary?bimAdOutline(boundary):[],hard=[],box,area=0,covered=0,total=0;
     A3D.objs.forEach(function(o){
       var kind=(o.bim||{}).type;
+      if(o.way){o.way.rings.forEach(function(P){hard.push([P]);});return;}   /* __acad3dV397 */
       if(o.park){o.park.rings.forEach(function(P){hard.push([P]);});return;}   /* __acad3dV396: its paving is in many pieces */
       if(o.impervious===true||kind==='roof'||kind==='floor'||kind==='paving'||o.massing){
         var loops=bimAdOutline(o);if(loops.length)hard.push(loops);

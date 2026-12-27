@@ -3,23 +3,24 @@
    Numbers in our own form; the guide is not the code, and overlays may alter any of it. standards/registry.js reads it.
    h height in ft, st storeys, far ratio, occ coverage in % [inside lot, corner lot], front, side, rear yards in ft, rearPct the least rear
    yard as % of the depth, shallow a lot's depth in ft (upto: that or less, under: less) with no coverage limit and its own rear yard and remarks,
-   homes {one: a lot} or {per, first, then, over: [ft high, per]} in sq ft of lot a home, say the remarks of BIM_ZD_SAY. */
+   lot the least lot [width in ft, sq ft] (V397: read again from the same guide on 2026-12-27; the CA districts give the width as street
+   frontage), lotSay its remark, homes {one: a lot} or {per, first, then, over: [ft high, per]} in sq ft of lot a home, say the remarks of BIM_ZD_SAY. */
 var BIM_ZD_PHL={
-  'RSD-1':{h:38,occ:[35],front:35,side:15,rear:30,homes:{one:1}},
-  'RSD-2':{h:38,occ:[35],front:35,side:10,rear:30,homes:{one:1}},
-  'RSD-3':{h:38,occ:[30],front:25,side:10,rear:25,homes:{one:1},say:['sides25']},
-  'RSA-1':{h:38,occ:[30],front:25,side:10,rear:25,homes:{one:1},say:['sides25']},
-  'RSA-2':{h:38,occ:[40],front:15,side:8,rear:20,homes:{one:1}},
-  'RSA-3':{h:38,occ:[50],front:8,side:8,rear:15,homes:{one:1},say:['rear20']},
-  'RSA-4':{h:38,occ:[50],front:15,rear:20,homes:{one:1},say:['side8']},
-  'RSA-5':{h:38,occ:[75,80],rear:9,shallow:{upto:45,rear:7,say:['rear57']},homes:{one:1},say:['front','step']},
-  'RSA-6':{h:25,occ:[80],rear:7,shallow:{upto:45},homes:{one:1},say:['front','higher']},
-  'RTA-1':{h:38,occ:[50],front:8,side:8,rear:15,homes:{one:2},say:['rear20']},
-  'RTA-2':{h:35,st:3,occ:[75,80],rear:7,homes:{one:2},say:['front']},
-  'RM-1':{h:38,occ:[75,80],rear:9,shallow:{under:45,rear:7},homes:{per:360,first:1440,then:480},say:['front','step','bonus']},
-  'RM-2':{far:0.7,say:['yards34']},
-  'RM-3':{far:1.5,occ:[50],front:20,side:6,rear:20,say:['side16','bonus']},
-  'RM-4':{far:3.5,occ:[75,80],side:5,say:['bonus']},
+  'RSD-1':{lot:[75,10000],h:38,occ:[35],front:35,side:15,rear:30,homes:{one:1}},
+  'RSD-2':{lot:[65,7800],h:38,occ:[35],front:35,side:10,rear:30,homes:{one:1}},
+  'RSD-3':{lot:[50,5000],h:38,occ:[30],front:25,side:10,rear:25,homes:{one:1},say:['sides25']},
+  'RSA-1':{lot:[50,5000],h:38,occ:[30],front:25,side:10,rear:25,homes:{one:1},say:['sides25']},
+  'RSA-2':{lot:[35,3150],h:38,occ:[40],front:15,side:8,rear:20,homes:{one:1}},
+  'RSA-3':{lot:[25,2250],h:38,occ:[50],front:8,side:8,rear:15,homes:{one:1},say:['rear20']},
+  'RSA-4':{lot:[18,1620],lotSay:'lot4',h:38,occ:[50],front:15,rear:20,homes:{one:1},say:['side8']},
+  'RSA-5':{lot:[16,1440],lotSay:'lot5',h:38,occ:[75,80],rear:9,shallow:{upto:45,rear:7,say:['rear57']},homes:{one:1},say:['front','step']},
+  'RSA-6':{lot:[14,700],h:25,occ:[80],rear:7,shallow:{upto:45},homes:{one:1},say:['front','higher']},
+  'RTA-1':{lot:[25,2250],h:38,occ:[50],front:8,side:8,rear:15,homes:{one:2},say:['rear20']},
+  'RTA-2':{lot:[16,1080],h:35,st:3,occ:[75,80],rear:7,homes:{one:2},say:['front']},
+  'RM-1':{lot:[16,1440],lotSay:'lotm',h:38,occ:[75,80],rear:9,shallow:{under:45,rear:7},homes:{per:360,first:1440,then:480},say:['front','step','bonus']},
+  'RM-2':{lot:[50,15000],far:0.7,say:['yards34']},
+  'RM-3':{lot:[50,10000],far:1.5,occ:[50],front:20,side:6,rear:20,say:['side16','bonus']},
+  'RM-4':{lot:[20,2500],far:3.5,occ:[75,80],side:5,say:['bonus']},
   'RMX-1':{say:['plan']},
   'RMX-2':{say:['plan']},
   'RMX-3':{far:5,occ:[100],say:['occ90','yards25','bonus']},
@@ -29,8 +30,8 @@ var BIM_ZD_PHL={
   'CMX-3':{far:5,occ:[75,80],say:['used8','bonus']},
   'CMX-4':{far:5,occ:[100],say:['occ90','sky','bonus']},
   'CMX-5':{far:12,occ:[100],say:['far16','occ90','sky','bonus']},
-  'CA-1':{h:38,occ:[60]},
-  'CA-2':{h:38,occ:[100]},
+  'CA-1':{lot:[50,5000],h:38,occ:[60]},
+  'CA-2':{lot:[100,15000],h:38,occ:[100]},
   'IRMX':{h:60,far:5,occ:[75,80],say:['narrow','bonus']},
   'ICMX':{h:60,far:5,occ:[100],side:8,rear:8},
   'I-1':{far:5,occ:[100],say:['beside60']},
@@ -62,6 +63,9 @@ var BIM_ZD_SAY={
   far16:'The ratio is 16 on certain lots in Center City and University City.',
   narrow:'It is lower along a street 35 ft wide or less.',
   beside60:'Beside homes or a park: 60 ft high at most, and yards on that side.',
+  lot4:'The end houses of an attached row need 30 ft and 2,700 sq ft.',
+  lot5:'It is 960 sq ft in Council Districts 1, 2, 3, 5 and 7. Where three quarters of the lots beside it are small, a lot of 1,600 sq ft or more may be divided into lots of 800.',
+  lotm:'Where three quarters of the lots beside it are small, a lot of 1,920 sq ft or more may be divided into lots of 960.',
   park:'A park or open space: its own rules.'
 };
 export { BIM_ZD_PHL, BIM_ZD_SAY };

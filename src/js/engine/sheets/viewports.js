@@ -22,6 +22,8 @@ import { bimLookPlotAttrs, bimLookPlotGraphics, bimWithPlotPass } from '../layer
 import { bimLayerShown } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUnLenOr } from '../properties/units-project.js';
+import { bimLsMid } from '../site-tools/lot-split.js';
+import { bimLsText } from '../site-tools/lot-split-run.js';
 import { bimFlattenSketch } from '../drawing/arc-storage.js';
 import { bimHatchGraphics, bimHatchOutline, bimIsHatch } from '../drawing/hatch.js';
 import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js';
@@ -709,7 +711,8 @@ import { closeDlg } from '../ui/touch-input.js';
       }else if(bimIsProperty(o)){   /* __acad3dV103 */
         var pgV=bimPropertyGeometry(o),lkv;
         poly(pgV.ring,true,o.id,null,rg,false);
-        for(lkv=0;lkv<o.legs.length&&lkv+1<pgV.pts.length;lkv++)
+        if(o.part)txt(bimLsMid(pgV.ring),bimLsText(o),2.4,o.id,null,rg);   /* __acad3dV397 */
+        else for(lkv=0;lkv<o.legs.length&&lkv+1<pgV.pts.length;lkv++)
           txt([(pgV.pts[lkv][0]+pgV.pts[lkv+1][0])/2,(pgV.pts[lkv][1]+pgV.pts[lkv+1][1])/2],
               bimFormatBearing(o.legs[lkv].az)+' '+o.legs[lkv].d.toFixed(2),2.4,o.id,null,rg);
       }else if(o.t==='roomtag'){   /* __acad3dV101 */

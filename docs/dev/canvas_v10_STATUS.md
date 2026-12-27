@@ -18077,3 +18077,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - Parts of the app that go through every solid must leave `o.parking` alone or treat it as paint: the sun studies' stamp, the solids studied, the locked layer's fade.
 - The painter (prints and pictures) sorts by depth, which breaks thin flat pieces: parking is painted whole, first, in its own order (`bimPkOrder`), except where there is a terrain.
 - `window.__a3dPark` has `lay`, `out`, `set`, `rec`, `busy`, `stamp`.
+
+## Phase 397 (V397) - A lot split into smaller lots (2026-12-27)
+
+- `docs/work-orders/v397/`. New: `site-tools/lot-split.js` (pure) and `site-tools/lot-split-run.js` (bimLs).
+- A smaller lot is a `property` object with `o.part` {k, area}; the first keeps the record, `o.split`. The lot they come from has no `part`: read the site's lot with `bimIsLot`, any property line with `bimIsProperty`.
+- The road is one flat solid, `o.parking` 'way', with its rings in `o.way`. Parking's own clearing leaves it alone, and its layout takes the rings as obstacles.
+- `bimLsCut` cuts a hair to each side of a corner that is on the line, so pieces that only touch there stay apart.
+- A lot's side can run over a bend in the street too slight to keep a corner: `bimLsOn` asks its ends and its middle, not one side of the street for all of it.
+- `bimPbRedo(class, html)` writes one part of the path's open card again where it stands, after the event that asked and never with a pointer down (a button replaced under the pointer loses its click). `bimPbOpen` moves the focus to the address box.
+- `window.__a3dLotSplit` has `lay`, `out`, `set`, `rec`.

@@ -17,6 +17,8 @@ import { bimDxfLayerName, bimDxfPair, bimWallOpeningBreaks } from './dxf-export.
 import { bimLayerEff } from '../layers/layer-rules.js';
 import { bimLinetypeDef } from '../layers/select-change.js';
 import { bimUnLenOr } from '../properties/units-project.js';
+import { bimLsMid } from '../site-tools/lot-split.js';
+import { bimLsText } from '../site-tools/lot-split-run.js';
 import { BIM_DXF_HATCH_OUT, dxfPatternLines, dxfPatternTile } from './dxf-entities.js';
 import { BIM_BULGE_EPS, bimBulgeAt, bimHasBulge } from '../drawing/arc-storage.js';
 import { bimHatchGraphics, bimIsHatch } from '../drawing/hatch.js';
@@ -229,7 +231,8 @@ import { bimClineVisibleSeg, bimIsCline } from '../drawing/construction-lines.js
       }else if(bimIsProperty(o)){   /* __acad3dV103: WORLD points; %%d is the R12 degree mark */
         var pgD=bimPropertyGeometry(o),lk;
         poly(pgD.ring,true,lay);
-        for(lk=0;lk<o.legs.length&&lk+1<pgD.pts.length;lk++)
+        if(o.part)text(bimLsMid(pgD.ring),bimLsText(o).replace(/\u00b2/g,'2'),0.6,lay);   /* __acad3dV397 */
+        else for(lk=0;lk<o.legs.length&&lk+1<pgD.pts.length;lk++)
           text([(pgD.pts[lk][0]+pgD.pts[lk+1][0])/2,(pgD.pts[lk][1]+pgD.pts[lk+1][1])/2],
                bimFormatBearing(o.legs[lk].az,'%%d')+' '+o.legs[lk].d.toFixed(2),0.25,lay);
       }else if(o.t==='roomtag'){   /* __acad3dV101 */

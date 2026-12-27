@@ -28,3 +28,8 @@ body.light-theme .a3d-tp small{color:#5a6067}
 .a3d-pkc{margin-top:12px;padding-top:10px;border-top:1px solid #3a4048}
 .a3d-pkc select{flex-basis:120px}
 body.light-theme .a3d-pkc{border-color:#d5d9de}
+/* ---- V397: smaller lots in the Site card (js/engine/site-tools/lot-split-run.js) ---- */
+.a3d-lsc fieldset{margin:8px 0;padding:0;border:0}
+.a3d-lsc legend{padding:0;font-weight:600}
+.a3d-lsc fieldset label{display:flex;justify-content:flex-start;gap:6px;min-height:24px;align-items:center}
+.a3d-lsc fieldset input{flex:none;width:auto;margin:0}

@@ -10,6 +10,7 @@ import { bimLayerAlpha, bimLayerPickable, bimLayerShown } from '../layers/layer-
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimUnAreaOr, bimUnFeet, bimUnLotOr } from '../properties/units-project.js';
+import { bimLsDraw } from '../site-tools/lot-split-run.js';
 import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimPointSegDist } from '../render/viewcube.js';
@@ -24,6 +25,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
 
   /* ================= __acad3dV103: the property ================= */
   function bimIsProperty(o){return !!(o&&o.t==='property'&&o.start&&o.legs&&o.legs.length);}
+  /* __acad3dV397: the site's own lot, not one of the smaller ones it is split into */
+  function bimIsLot(o){return bimIsProperty(o)&&!o.part;}
   /* The ONE derivation: corners, closure, area and setback line, in WORLD plan terms. */
   function bimPropertyGeometry(o){
     var q=bimObjOffset(o);
@@ -38,7 +41,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   function bimSetbackViolations(o){
     var g=bimPropertyGeometry(o);
     if(!g.setback||g.setback.error)return {list:[],marks:[]};
-    var ring=g.setback.ring,list=[],marks=[],i,j,b,q,v,p,bad;
+    var ring=g.setback.ring,list=[],marks=[],i,j,b,q,v,p,bad,mine,at;
     function onEdge(pt){
       var k;
       for(k=0;k<ring.length;k++){
@@ -50,12 +53,14 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     for(i=0;i<A3D.objs.length;i++){
       b=A3D.objs[i];
       if(!(b.t==='solid'&&b.bim&&BIM_SETBACK_TYPES[b.bim.type]&&b.mesh&&b.mesh.v))continue;
-      q=bimObjOffset(b);bad=false;
+      q=bimObjOffset(b);bad=false;at=[];mine=!o.part;
       for(j=0;j<b.mesh.v.length;j++){
         v=b.mesh.v[j];p=[v[0]+q[0],v[2]+q[2]];
-        if(!bimPointInPoly(p,ring)&&!onEdge(p)){bad=true;marks.push(p);}
+        if(!mine&&bimPointInPoly(p,g.ring))mine=true;   /* __acad3dV397: a house on the next lot is not this one's */
+        if(!bimPointInPoly(p,ring)&&!onEdge(p)){bad=true;at.push(p);}
       }
-      if(bad)list.push({id:b.id,name:b.name});
+      if(bad&&mine)marks=marks.concat(at);
+      if(bad&&mine)list.push({id:b.id,name:b.name});
     }
     return {list:list,marks:marks};
   }
@@ -76,6 +81,8 @@ import { cvH, cvW } from '../ui/canvas-size.js';
       sel=(o.id===A3D.sel||(A3D.selSet&&A3D.selSet.indexOf(o.id)>=0));
       ctx.save();
       ctx.globalAlpha*=bimLayerAlpha(o);   /* __acad3dV121: the layer's transparency */
+      if(o.part)bimLsDraw(ctx,V,W,H,o,S,sel);   /* __acad3dV397: a smaller lot: its number and area, no bearings */
+      else{
       ctx.strokeStyle=sel?'#4ea1ff':'#d8a657';ctx.lineWidth=sel?2.2:1.8;
       ctx.setLineDash([16,4,3,4,3,4]);
       ctx.beginPath();
@@ -95,6 +102,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
         ctx.translate((a[0]+b[0])/2,(a[1]+b[1])/2);ctx.rotate(ang);
         ctx.fillText(bimFormatBearing(o.legs[k].az)+'   '+bimUnLotOr(o.legs[k].d,o.legs[k].d.toFixed(2)+' m'),0,-3);
         ctx.restore();
+      }
       }
       if(S.g.setback&&S.g.setback.ring){
         var r=S.g.setback.ring;
@@ -241,6 +249,7 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     return pr;
   }
 export {
-  BIM_SETBACK_TYPES, bimClosureText, bimIsProperty, bimNewProperty, bimPickProperty, bimPropertyFromSketch,
-  bimPropertyGeometry, bimSetbackViolations, drawNorthArrow, drawProperties, openPropertyDlg
+  BIM_SETBACK_TYPES, bimClosureText, bimIsLot, bimIsProperty, bimNewProperty, bimPickProperty,
+  bimPropertyFromSketch, bimPropertyGeometry, bimSetbackViolations, drawNorthArrow, drawProperties,
+  openPropertyDlg
 };

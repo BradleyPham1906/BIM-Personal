@@ -109,7 +109,7 @@ help articles, via search summaries.
 | **Solar and shadow** | Sunlight exposure against targets | Sun position and shadows exist |
 | **Terrain** | Contours and elevation | TIN terrain, contours and earthwork (V108) |
 | **Parking layout** | Car parks laid out to ratios | **Missing** |
-| **Subdivision** | Lots by width or area, along a skeleton | **Missing** |
+| **Subdivision** | Lots by width or area, along a skeleton | Missing when this was written. **Built: V397** |
 | **Generative design and Flows** | Envelope, subdivision, parking and skeleton generators, and node graphs | **Missing** |
 | **Calculator and pro forma** | Excel-like assumptions: costs, rent, yield, sale price | Areas and schedules. **No costs or formulas** |
 | **Scenarios, Paper, Chat AI** | Options, presentations, an assistant | Sheets and presentation exist; **scenarios are planned** |

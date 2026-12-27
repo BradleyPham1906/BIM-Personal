@@ -16,6 +16,7 @@ import { bimMnCardHtml, bimMnNew } from '../site-tools/mass-numbers-run.js';
 import {
   bimPkAct, bimPkCardHtml, bimPkCount, bimPkField, bimPkFollow
 } from '../site-tools/parking-lot-run.js';
+import { bimLsAct, bimLsCardHtml, bimLsField, bimLsFollow } from '../site-tools/lot-split-run.js';
 import { bimTpDraw, bimTpMass, bimTpOf, bimTpRowHtml } from '../site-tools/start-kinds-run.js';
 import { bimMbMake, bimMbNow, bimMbUnmake, bimMbUpdate } from '../site-tools/mass-remake.js';
 import { bimBldValid } from '../bim/bim-model.js';
@@ -46,7 +47,7 @@ import {
    opens a card with what it is waiting for and one button; nothing runs by itself. Where the row is too short for the steps, one
    chip: the next step and how many are done. The facts are worked out once for each state of the project, never while a pointer
    is down. */
-var A3D_PA={timer:0,down:false,rev:-1,objs:null,f:null,ms:0,last:'',open:'',from:null,ctx:null,w:{}};
+var A3D_PA={timer:0,down:false,rev:-1,objs:null,f:null,ms:0,last:'',open:'',from:null,redo:{},ctx:null,w:{}};
 var BIM_PA_SAY={done:'done',todo:'not started',old:'out of date',part:'something missing'};
 /* ---- the facts ---- */
 function bimPbFacts(){
@@ -149,7 +150,7 @@ function bimPbSiteHtml(s,F,b,g){
   function btn(act,t,pri){return '<button type="button" class="a3d-btn'+(pri?' a3d-btn-pri':'')+'" data-paact="'+act+'">'+bimEsc(t)+'</button>';}
   return '<div class="a3d-pacs '+s.state+'"><div class="a3d-pact"><i></i>'+bimPbStepName(s)+'<span>'+bimEsc(s.state==='done'?s.say:F.p.place?'Find the lot':'Start with the address')+'</span></div>'+
     '<form class="a3d-pafind" data-pbaddr="1"><input type="search" maxlength="200" placeholder="Street and town" aria-label="The site\'s address" value="'+bimEsc(A3D_PA.addr||A3D.site&&A3D.site.address||'')+'"><button type="submit" class="a3d-btn'+(s.next?' a3d-btn-pri':'')+'">Find</button></form>'+
-    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(s.act==='drawlot'?btn('property','Type its bearings'):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+bimCsViewsHtml(s.id)+'</div>';
+    '<div class="a3d-pacb">'+(bimSltFolded()?btn('lotcard','About this lot'):'')+(F.p.place&&!F.p.lot?btn('lots','Lots around the location'):'')+(b?btn(s.act,b):'')+(s.act==='drawlot'?btn('property','Type its bearings'):'')+(g?btn('go:'+g[1],g[0]):'')+'</div>'+(F.p.lot?bimLsCardHtml():'')+bimCsViewsHtml(s.id)+'</div>';
 }
 function bimPbCardHtml(k,F){
   if(k==='deal'||A3D_PA.more==='deal')return bimDcHtml();
@@ -216,6 +217,7 @@ function bimPbOpen(k){
       var key=ev.target.getAttribute('data-dc');
       if(key)bimDcSet(key,ev.target.value);
       if(ev.target.getAttribute('data-pk'))bimPkField(ev.target);   /* __acad3dV396 */
+      if(ev.target.getAttribute('data-ls'))bimLsField(ev.target);   /* __acad3dV397 */
     });
     c.addEventListener('submit',function(ev){
       var r;
@@ -251,6 +253,26 @@ function bimPbOpen(k){
   if((fresh||had)&&c.querySelector('button'))(k==='site'&&c.querySelector('input')||c.querySelector('button')).focus();
   return true;
 }
+/* __acad3dV397: one part of the open card, the one of this class, written again where it stands (html gives it): the focus and the rest of the
+   card stay. After the press or the Tab that asked for it, and never with a pointer down: then with the path's next tick */
+function bimPbRedo(cls,html){A3D_PA.redo[cls]=html;setTimeout(bimPbRedoNow,0);return true;}
+function bimPbRedoNow(){
+  var P=A3D_PA,R=P.redo;
+  if(P.down)return;
+  P.redo={};
+  Object.keys(R).forEach(function(cls){
+    var c=document.querySelector('#a3d-pacard .'+cls),f=document.activeElement,t=document.createElement('div'),k,n;
+    if(!c)return;
+    t.innerHTML=R[cls]();n=t.firstChild;
+    if(!n){bimPbOpen(P.open);return;}
+    k=c.contains(f)?['data-ls','data-pk','data-paact'].filter(function(a){return f.hasAttribute(a);})[0]:'';
+    k=k?'['+k+'="'+f.getAttribute(k)+'"]':'';
+    f=c.contains(f)?f:null;
+    c.parentNode.replaceChild(n,c);
+    f=f&&(k&&n.querySelector(k)||n.querySelector('button'));
+    if(f)f.focus();
+  });
+}
 /* a card's button */
 function bimPbAct(a){
   if(a==='program'){bimPbOpen('');return bimRtOpen(true);}   /* __acad3dV392 */
@@ -260,6 +282,7 @@ function bimPbAct(a){
   }
   if(a==='dc:last'){bimDcUseLast();return bimPbOpen(A3D_PA.open);}
   if(a.indexOf('pk:')===0)return bimPkAct(a.slice(3));   /* __acad3dV396 */
+  if(a.indexOf('ls:')===0)return bimLsAct(a.slice(3));   /* __acad3dV397 */
   if(a==='dc:lines'){bimPbOpen('');return bimPfmOpen();}
   if(a==='op:more'||a==='op:rename'){
     A3D_PA.more=a==='op:more'?'menu':'name';bimPbOpen(A3D_PA.open);
@@ -299,7 +322,7 @@ function bimPbAct(a){
 }
 function bimPbTick(){
   if(document.hidden||A3D_PA.down)return;
-  try{bimPkFollow();bimPbDraw();}catch(e){if(!A3D_PA.bad){A3D_PA.bad=true;console.warn('[BIM] The path bar could not be drawn',e);}}
+  try{bimPbRedoNow();bimLsFollow();bimPkFollow();bimPbDraw();}catch(e){if(!A3D_PA.bad){A3D_PA.bad=true;console.warn('[BIM] The path bar could not be drawn',e);}}
 }
 function bimPbStart(){
   var P=A3D_PA;
@@ -314,4 +337,6 @@ function bimPbStart(){
   P.timer=setInterval(bimPbTick,500);
   bimPbTick();
 }
-export { A3D_PA, BIM_PA_SAY, bimPbAct, bimPbDraw, bimPbFacts, bimPbMenu, bimPbNum, bimPbOpen, bimPbStart };
+export {
+  A3D_PA, BIM_PA_SAY, bimPbAct, bimPbDraw, bimPbFacts, bimPbMenu, bimPbNum, bimPbOpen, bimPbRedo, bimPbStart
+};

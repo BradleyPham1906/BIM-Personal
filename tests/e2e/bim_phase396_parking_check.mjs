@@ -6,8 +6,8 @@ import { LOTS, answer } from '../unit/helpers/philadelphia.mjs';
 const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; }, rec = (p) => p.evaluate(() => window.__a3dPark.rec()), undo = (p) => p.evaluate(() => window.__a3dUndoDepth());
 const parts = (p) => p.evaluate(() => window.__a3dState().objs.map((o) => window.__a3dObjSnapshot(o.id)).filter((o) => o.parking).map((o) => ({ id: o.id, k: o.parking, v: o.mesh.v.length, name: o.name })));
 const step = async (p, phone) => { if (!(await p.locator('#a3d-pacard').count())) await p.locator(phone ? '#a3d-path [data-pa="all"]' : '#a3d-path [data-pa="mass"]').first().click(); await w(350); };
-const card = (p) => p.locator('#a3d-pacard .a3d-pkc').innerText(), still = async (p) => { await w(700); for (let i = 0; i < 40 && await p.evaluate(() => window.__a3dPark.busy()); i++) await w(150); await w(300); };
-const press = async (p, t) => { await p.locator('#a3d-pacard .a3d-pkc button', { hasText: t }).first().click(); await still(p); };
+const card = (p) => p.locator('#a3d-pacard .a3d-pkp').innerText(), still = async (p) => { await w(700); for (let i = 0; i < 40 && await p.evaluate(() => window.__a3dPark.busy()); i++) await w(150); await w(300); };
+const press = async (p, t) => { await p.locator('#a3d-pacard .a3d-pkp button', { hasText: t }).first().click(); await still(p); };
 /* a lot of w by d about the middle, its street to the north, and the masses given */
 async function site(p, W, D, L, o) {
   const ids = await town(p, L, o);
@@ -57,7 +57,7 @@ part('boards', async (p, ok, shot) => {
   if (process.env.SHOTS) (await import('node:fs')).writeFileSync(process.env.SHOTS + '/axo.png', Buffer.from(after.split(',')[1] || '', 'base64')); void shot;
 });
 part('phone', async (p, ok, shot) => {
-  await p.evaluate(() => window.__a3dSetUnits('ft')); await site(p, 70, 60, [[0, 8, 24, 14, 12]]); await step(p, true); await press(p, 'Lay out parking'); await press(p, 'Settings'); await p.locator('#a3d-pacard .a3d-pkc').scrollIntoViewIfNeeded(); await shot('phone'); const r = await rec(p), t = await card(p); ok(r && r.n > 0 && /ft/.test(t), 'laid out on a phone, in feet', t);
-  const R = await p.evaluate(() => [...document.querySelectorAll('.a3d-pkc button,.a3d-pkc input,.a3d-pkc select')].map((x) => { const q = x.getBoundingClientRect(); return [q.height, q.left >= 0 && q.right <= innerWidth]; })); ok(R.length > 9 && R.every((q) => q[0] >= 40 && q[1]), 'its fields are big enough for a finger, and on the screen', R);
+  await p.evaluate(() => window.__a3dSetUnits('ft')); await site(p, 70, 60, [[0, 8, 24, 14, 12]]); await step(p, true); await press(p, 'Lay out parking'); await press(p, 'Settings'); await p.locator('#a3d-pacard .a3d-pkp').scrollIntoViewIfNeeded(); await shot('phone'); const r = await rec(p), t = await card(p); ok(r && r.n > 0 && /ft/.test(t), 'laid out on a phone, in feet', t);
+  const R = await p.evaluate(() => [...document.querySelectorAll('.a3d-pkp button,.a3d-pkp input,.a3d-pkp select')].map((x) => { const q = x.getBoundingClientRect(); return [q.height, q.left >= 0 && q.right <= innerWidth]; })); ok(R.length > 9 && R.every((q) => q[0] >= 40 && q[1]), 'its fields are big enough for a finger, and on the screen', R);
 }, { ...devices['iPhone 13'] });
 await runParts(PARTS);

@@ -160,7 +160,7 @@ Ours: **yes**, **part** or **no**. "Not found" means not in the pages read, whic
 | 11 | Floors and use shown on the mass at once | part: colour by use is a choice; no floor lines | yes [G9, pictures] | yes [picture] |
 | 12 | Ready-made templates | part: saved by you, none ready (`assets/templates.js:21`) | yes: three kinds [G16] | part: templates you make [S12] |
 | 13 | Parking laid out | yes, in the Civil mode (`hub/craft-tools.js:71`); the step path only counts it. **Built: V396** | yes [G17] | yes, by an app and its agent [S22, S23] |
-| 14 | Cut land into lots | no automatic split; lots can be drawn one by one (`site/property.js:225`) | yes [G6] | not found |
+| 14 | Cut land into lots | no automatic split; lots can be drawn one by one (`site/property.js:225`). **Built: V397** | yes [G6] | not found |
 | 15 | Room list with target areas | yes (`bim/program-io.js`) | part: usages and a spreadsheet [G18] | yes [S10] |
 | 16 | What must be near what | yes (`bim/interiors-model.js:164`; scoring under way, v354) | not found | yes, paid [S13] |
 | 17 | Rooms laid out for you | yes (`bim/program-layout.js`) | part: apartments on a floor, beta [G29] | yes, paid [S13] |

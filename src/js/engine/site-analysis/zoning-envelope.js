@@ -4,7 +4,7 @@ import { meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, pushUndo, setUndoSuspend } from '../drawing/plan-mode-sketch.js';
 import { earClip } from '../drawing/drawing-input.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
-import { BIM_SETBACK_TYPES, bimIsProperty, bimPropertyGeometry } from '../site/property.js';
+import { BIM_SETBACK_TYPES, bimIsLot, bimPropertyGeometry } from '../site/property.js';
 import { bimPointInPoly } from '../bim/rooms.js';
 import { bimLayerByName, bimLayerNew } from '../layers/select-change.js';
 import { refreshLayers } from '../layers/analysis-data-rows.js';
@@ -56,7 +56,7 @@ import { bimPresThumbsQueue, refreshTree } from '../sheets/presentation-panel.js
     return !!(z&&(z.district||z.far!=null||z.maxH!=null||z.maxStoreys||z.skyH!=null||z.sideH!=null||z.rearH!=null||
       (z.frontSteps&&z.frontSteps.length)||(z.sideSteps&&z.sideSteps.length)||(z.rearSteps&&z.rearSteps.length)));
   }
-  function bimZnProperty(){var P=A3D.objs.filter(bimIsProperty);return P[0]||null;}
+  function bimZnProperty(){var P=A3D.objs.filter(bimIsLot);return P[0]||null;}
   /* one control: checked, kept, one undo step; a built envelope follows. A step is "frontSteps.0.h"
      (the height above which it applies) or ".s" (its setback); a side's role is "legRoles.2". */
   function bimZnSet(k,v){
