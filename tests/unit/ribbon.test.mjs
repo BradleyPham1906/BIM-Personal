@@ -16,6 +16,15 @@ test('small tools stack in threes, as Revit stacks them', () => {
   assert.deepEqual(E.bimRibStacks([1, 2, 3, 4, 5]), [[1, 2, 3], [4, 5]]);
   assert.deepEqual(E.bimRibStacks([]), []);
 });
+test('tools a BIM group keeps under its arrow drop down from their panel; a panel with none has no such button', () => {
+  const t = (id) => ({ id, label: id, icon: '' }), M = [{ id: 'a', name: 'A', panels: [{ title: 'Room & Area', big: [t('one')], small: [], more: [t('w1'), t('w2'), t('w3'), t('w4')] }, { title: 'Datum', big: [], small: [t('two')] }] }];
+  const h = E.bimRibHtml(M, 'a', 'data-ribbim', ''), [room, datum] = h.split('</section>');
+  const more = room.slice(room.indexOf('a3d-rib-more'));
+  assert.ok(room.includes('data-ribdrop="Room &amp; Area: more"') && more.includes('title="More Room &amp; Area tools"'));
+  assert.deepEqual([...more.matchAll(/data-ribbim="(\w+)"/g)].map((m) => m[1]), ['w1', 'w2', 'w3', 'w4']);
+  assert.equal(more.split('class="a3d-rib-stack"').length - 1, 2);
+  assert.ok(!datum.includes('data-ribdrop'));
+});
 test('the real tab definitions make a ribbon with Revit\'s first tab', () => {
   const M = E.bimRibModel(E.A3DR_TABS, E.a3drLabel, E.a3drIcon, E.a3drIsUnimpl);
   assert.equal(M[0].name, 'Architecture');

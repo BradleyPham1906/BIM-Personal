@@ -104,6 +104,16 @@ function bimRibTool(t,big,attr){
   return '<button type="button" class="a3d-rib-tool'+(big?' a3d-rib-big':'')+(t.on?' on':'')+'" '+attr+'="'+bimRibEsc(t.id)+'"'+(t.off?' aria-disabled="true"':'')+
     ' title="'+bimRibEsc(t.title||t.label)+'">'+(t.icon||'')+'<span>'+bimRibEsc(t.label)+'</span></button>';
 }
+function bimRibColumns(list,attr){return bimRibStacks(list).map(function(s){return '<div class="a3d-rib-stack">'+s.map(function(t){return bimRibTool(t,false,attr);}).join('')+'</div>';}).join('');}
+/* the tools a group of BimCraft's keeps under its own arrow (since its 0.16): dropped down from the panel, as a folded panel's are;
+   in a folded panel they are with its others (ribbon.css) */
+function bimRibMore(p,attr){
+  if(!p.more||!p.more.length)return '';
+  var t=bimRibEsc(p.title),say='More '+t+' tools';
+  return '<div class="a3d-rib-collapsed a3d-rib-more"><button type="button" class="a3d-rib-tool a3d-rib-big a3d-rib-drop" data-ribdrop="'+t+': more" aria-expanded="false" aria-label="'+say+'" title="'+say+'">'+
+    BIM_RIB_DROPICON+'<span>More \u25be</span></button><div class="a3d-rib-tools">'+bimRibColumns(p.more,attr)+'</div></div>';
+}
+var BIM_RIB_DROPICON='<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="3" width="12" height="12" rx="2" fill="none" stroke="currentColor"/><path d="M6.5 8l2.5 2.5L11.5 8" fill="none" stroke="currentColor"/></svg>';
 function bimRibHtml(model,cur,attr,extra,tabsEnd){
   var tab=null,i,h='<div class="a3d-rib-tabs" role="tablist">';
   for(i=0;i<model.length;i++){if(model[i].id===cur||(!tab&&i===model.length-1&&!cur))tab=model[i];}
@@ -112,7 +122,7 @@ function bimRibHtml(model,cur,attr,extra,tabsEnd){
   h+=(tabsEnd||'')+'</div><div class="a3d-rib-panels">';
   if(tab)tab.panels.forEach(function(p){
     h+='<section class="a3d-rib-panel"><div class="a3d-rib-tools">'+p.big.map(function(t){return bimRibTool(t,true,attr);}).join('')+
-      bimRibStacks(p.small).map(function(s){return '<div class="a3d-rib-stack">'+s.map(function(t){return bimRibTool(t,false,attr);}).join('')+'</div>';}).join('')+
+      bimRibColumns(p.small,attr)+bimRibMore(p,attr)+
       '</div><div class="a3d-rib-title">'+bimRibEsc(p.title)+'</div></section>';
   });
   return h+(extra||'')+'</div>';
@@ -190,7 +200,7 @@ function bimRibFit(el){
   for(i=ps.length-1;i>=0&&box.scrollWidth>box.clientWidth+1;i--){
     var p=ps[i],t=(p.querySelector('.a3d-rib-title')||{}).textContent||'',b=document.createElement('button');
     b.type='button';b.className='a3d-rib-tool a3d-rib-big a3d-rib-drop';b.setAttribute('data-ribdrop',t);b.setAttribute('aria-expanded','false');
-    b.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="3" width="12" height="12" rx="2" fill="none" stroke="currentColor"/><path d="M6.5 8l2.5 2.5L11.5 8" fill="none" stroke="currentColor"/></svg><span>'+bimRibEsc(t||'More')+' ▾</span>';
+    b.innerHTML=BIM_RIB_DROPICON+'<span>'+bimRibEsc(t||'More')+' ▾</span>';
     p.classList.add('a3d-rib-collapsed');p.insertBefore(b,p.firstChild);
   }
   if(A3D_RIB.drop){var d=box.querySelector('[data-ribdrop="'+A3D_RIB.drop.replace(/"/g,'')+'"]');if(d)bimRibDrop(d,true);else A3D_RIB.drop=null;}
@@ -202,7 +212,7 @@ function bimRibDrop(b,on){
   on=on===undefined?!p.classList.contains('open'):on;
   p.classList.toggle('open',on);b.setAttribute('aria-expanded',String(on));
   A3D_RIB.drop=on?b.getAttribute('data-ribdrop'):null;
-  if(on){r=b.getBoundingClientRect();var tl=p.querySelector('.a3d-rib-tools');tl.style.top=Math.round(r.bottom+2)+'px';tl.style.left=Math.round(Math.min(r.left,window.innerWidth-tl.offsetWidth-8))+'px';}
+  if(on){r=b.getBoundingClientRect();var tl=p.querySelector('.a3d-rib-tools');tl.style.top=Math.round(r.bottom+2)+'px';tl.style.left=Math.round(Math.max(8,Math.min(r.left,window.innerWidth-tl.offsetWidth-8)))+'px';}
 }
 /* __acad3dV408: the clean screen's tabs, and the sister app's that is open */
 function bimRibSeven(full){
@@ -280,21 +290,22 @@ function bimRibBimPress(sel){
   if(b){b.click();bimRibSoon();return true;}
   return false;
 }
-/* BimCraft's ribbon as the same model: its tabs, the open tab's groups, their large tools and stacks */
+/* BimCraft's ribbon as the same model: its tabs, the open tab's groups, their large tools, stacks and what is under their arrow */
 function bimRibBimModel(d){
   var tabs=[].slice.call(d.querySelectorAll('.ws-ribbon-tabs [role="tab"][data-ws-tab]')),cur=null,panel,out=[];
-  var tool=function(b){var ic=b.querySelector('svg');return {id:b.getAttribute('data-ws-command'),label:b.getAttribute('aria-label')||b.textContent.trim(),
-    icon:ic?ic.outerHTML:'',off:b.getAttribute('aria-disabled')==='true',on:b.getAttribute('aria-pressed')==='true',title:b.getAttribute('title')||''};};
+  var tool=function(b){var ic=b.querySelector('svg,i.bi');return {id:b.getAttribute('data-ws-command'),label:b.getAttribute('aria-label')||b.textContent.trim(),
+    icon:!ic?'':ic.matches('svg')?ic.outerHTML:'<i class="'+bimRibEsc(ic.className)+'" aria-hidden="true"></i>',off:b.getAttribute('aria-disabled')==='true',on:b.getAttribute('aria-pressed')==='true',title:b.getAttribute('title')||''};};
   tabs.forEach(function(t){if(t.getAttribute('aria-selected')==='true')cur=t.getAttribute('data-ws-tab');});
   if(A3D_RIB.xtab)cur=A3D_RIB.xtab;
   panel=d.querySelector('.ws-ribbon[data-ws-tab-id="'+cur+'"]')||d.querySelector('.ws-ribbon');
   tabs.forEach(function(t){
     var id=t.getAttribute('data-ws-tab'),m={id:id,name:t.textContent.trim(),panels:[]};
     if(id===cur&&panel&&!A3D_RIB.xtab)[].slice.call(panel.querySelectorAll('section.ws-group')).forEach(function(g){
-      var p={title:(g.querySelector('.ws-group-title')||{}).textContent||'',big:[],small:[]},tools=g.querySelector('.ws-group-tools')||g;
+      var p={title:(g.querySelector('.ws-group-title')||{}).textContent||'',big:[],small:[],more:[]},tools=g.querySelector('.ws-group-tools')||g;
       [].slice.call(tools.children).forEach(function(c){
         if(c.matches('button.ws-tool'))p.big.push(tool(c));
         else if(c.classList.contains('ws-stack'))[].slice.call(c.querySelectorAll('button.ws-tool')).forEach(function(b){p.small.push(tool(b));});
+        else if(c.classList.contains('ws-group-more'))[].slice.call(c.querySelectorAll('button.ws-tool')).forEach(function(b){p.more.push(tool(b));});
       });
       m.panels.push(p);
     });

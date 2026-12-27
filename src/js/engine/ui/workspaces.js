@@ -136,4 +136,7 @@ function bimWsMenu(anchor,model,after){
   setTimeout(function(){document.addEventListener('pointerdown',function off(ev){if(m.contains(ev.target)||ev.target===anchor||anchor.contains(ev.target))return;document.removeEventListener('pointerdown',off,true);if(m.parentNode)m.parentNode.removeChild(m);A3D_WS.menu=null;},true);},0);
   return m;
 }
-export { BIM_WORKSPACES, bimWsButton, bimWsChoose, bimWsCur, bimWsHere, bimWsMenu, bimWsModel, bimWsOf };
+export {
+  BIM_WORKSPACES, bimWsButton, bimWsChoose, bimWsCur, bimWsGet, bimWsHere, bimWsMenu, bimWsModel, bimWsOf,
+  bimWsTabs
+};

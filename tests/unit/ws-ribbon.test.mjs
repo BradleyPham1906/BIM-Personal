@@ -36,4 +36,9 @@ test('V349c: one tab per workspace; the chosen one holds its tabs\' panels in th
   assert.deepEqual(m.map((t) => t.id), ['ws:price', 'ws:issue']);
   assert.deepEqual(m[0].panels.map((p) => p.title), ['Text', 'Quantities: Takeoff', 'Quantities: Export']);
   assert.deepEqual(m[1].panels, []);
+  // a tab the person added to the workspace, or took away, is in its tab as in its menu; with every one taken away, its own set
+  const mine = (tabs) => E.bimWsrModel(list, full, rows, 'price', (t) => ({ takeoff: 'Quantities', cad: '2D drawing' })[t], tabs)[0].panels.map((p) => p.title);
+  assert.deepEqual(mine(['takeoff', 'a3dannotate', 'cad']), ['Text', '2D drawing: Draw', 'Quantities: Takeoff', 'Quantities: Export']);
+  assert.deepEqual(mine(['a3dannotate']), ['Text']);
+  assert.deepEqual(mine([]), ['Text', 'Quantities: Takeoff', 'Quantities: Export']);
 });

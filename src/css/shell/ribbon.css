@@ -42,9 +42,12 @@ body.light-theme .a3d-rib-panel{border-right-color:rgba(0,0,0,.08)}
 .a3d-rib-stack .a3d-rib-tool > i.bi{font-size:var(--t-head);display:inline-block}
 .a3d-rib-collapsed > .a3d-rib-tools{display:none}
 .a3d-rib-collapsed > .a3d-rib-title{display:none}
-.a3d-rib-collapsed.open > .a3d-rib-tools{display:flex;position:fixed;z-index:var(--z-card);padding:6px;gap:4px;background:var(--n-2);border:1px solid var(--n-line);border-radius:var(--r-button);box-shadow:var(--e-menu)}
+.a3d-rib-collapsed.open > .a3d-rib-tools{display:flex;flex-wrap:wrap;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);position:fixed;z-index:var(--z-card);padding:6px;gap:4px;background:var(--n-2);border:1px solid var(--n-line);border-radius:var(--r-button);box-shadow:var(--e-menu)}
+/* a group's further tools (More) once its whole panel is folded: with the panel's others, no second drop-down */
+.a3d-rib-panel.a3d-rib-collapsed .a3d-rib-more > .a3d-rib-drop{display:none}
+.a3d-rib-panel.a3d-rib-collapsed .a3d-rib-more > .a3d-rib-tools{display:flex;flex-wrap:wrap;width:auto;position:static;padding:0;gap:2px;background:none;border:0;box-shadow:none}
 .a3d-rib-collapsed.open > .a3d-rib-drop{background:rgba(59,130,246,.22)}
-body.light-theme .a3d-rib-collapsed.open > .a3d-rib-tools{background:var(--n-1);border-color:var(--n-line)}
+body.light-theme .a3d-rib-collapsed.open:not(.a3d-rib-more) > .a3d-rib-tools,body.light-theme .a3d-rib-panel:not(.a3d-rib-collapsed) .a3d-rib-more.open > .a3d-rib-tools{background:var(--n-1);border-color:var(--n-line)}
 /* __acad3dV349b: the views row under the ribbon (ui/view-tabs.js) */
 .a3d-vtabs{display:flex;align-items:stretch;gap:2px;height:24px;flex:0 0 24px;padding:0 8px;background:var(--n-0);border-top:1px solid #101214;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .a3d-vt-ws{display:flex;align-items:center;padding-right:10px;margin-right:4px;border-right:1px solid var(--n-line);color:var(--n-dim);font-weight:var(--w-head);white-space:nowrap}
