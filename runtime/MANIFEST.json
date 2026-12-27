@@ -266,14 +266,6 @@
    "licence": "Apache-2.0 (CadCraft); its libraries under MIT, ISC, BSD-3-Clause, Apache-2.0 and OFL-1.1 (THIRD_PARTY.md in the folder), approved by the owner 2026-12-05 (research-v336-gaps.md decision 2)"
   },
   {
-   "path": "detailcraft-app/0.13.0/FILES.json",
-   "bytes": 151551,
-   "sha256": "481074c93f72531753ad721a87e5dd54f2afca71ff282c016a3f21a29c8f46e2",
-   "tree": "detailcraft-app/0.13.0",
-   "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.13.0/detailcraft-browser-edition-v0.13.0.zip (SHA-256 30f45c1ba5e15e48a604fb4c0f4d13cc35745d828f4771b32e95548572fab52f), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 1,200 files",
-   "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
-  },
-  {
    "path": "thatopen/3.6.1/bim-thatopen.min.js",
    "bytes": 2660125,
    "sha256": "22dd899a5a1c5c33f5dfaf4f6b31d177efa793f97f3b03b3ebba9d1badb4db5a",
@@ -444,6 +436,14 @@
    "tree": "modelcraft-app/0.16.0",
    "from": "https://github.com/getcadcraft/modelcraft/releases/download/modelcraft-v0.16.0/modelcraft-browser-edition-v0.16.0.zip (SHA-256 4eb23c0c3071808d9fb770bbfb40afb82f20c611bbec359a5f8eb6217f4aba3b), English only, under the app's name and look (V310), copied by tools/modelcraft/copy_edition.py; its FILES.json pins each of its 4,361 files",
    "licence": "Apache-2.0 (ModelCraft); its libraries under MIT, ISC, Apache-2.0, OFL-1.1 and the Unlicense (research-eight-apps.md): THIRD_PARTY.md in the folder"
+  },
+  {
+   "path": "detailcraft-app/0.16.0/FILES.json",
+   "bytes": 130967,
+   "sha256": "28dc22789e46ca8b56eb0560175a1dbe85355750a4ad6adc82e6c41347de1e2b",
+   "tree": "detailcraft-app/0.16.0",
+   "from": "https://github.com/getcadcraft/detailcraft/releases/download/detailcraft-v0.16.0/detailcraft-browser-edition-v0.16.0.zip (SHA-256 c145bac627f72c26edf63062bc27f6896640098cbd879a4191c91cd71968e122), English only, under the app's name and look (V310), copied by tools/detailcraft/copy_edition.py; its FILES.json pins each of its 1,043 files",
+   "licence": "Apache-2.0 (DetailCraft); its libraries under MIT, ISC and OFL-1.1 (research-eight-apps.md): THIRD_PARTY.md in the folder"
   }
  ],
  "three": "0.187.0",
