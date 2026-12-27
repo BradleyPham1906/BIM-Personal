@@ -1,0 +1,62 @@
+Run again 2026-12-27 on main at a71c26e1, against the results of 2026-12-25 (the e0x-*.txt files).
+
+== e04-desk
+1440x900 {"controls":61,"under24":0,"drawing":"69 %","aboveDrawing":"52 px","repeated":[["Project model",6],["Site",4],["Untitled project",2],["3D model",2],["Parts",2],["2D drawing",2]],"textSizes":["10.5px","10px","11.5px","11px","12.5px","12px","13px","15px","16px","9px"],"ribbonTabs":0}
+
+== e04-big
+1920x1080 {"controls":61,"under24":0,"drawing":"76 %","aboveDrawing":"52 px","repeated":[["Project model",6],["Site",4],["Untitled project",2],["Level 0",2],["Steel",2],["3D model",2],["Parts",2],["Quantities",2]],"textSizes":["10.5px","10px","11.5px","11px","12.5px","12px","13px","15px","16px","9.5px","9px"],"ribbonTabs":0}
+
+== e04-phone
+390x844 {"controls":23,"under24":0,"drawing":"76 %","aboveDrawing":"52 px","repeated":[],"textSizes":["12px","13px"],"ribbonTabs":0}
+
+== e04-tablet
+820x1180 {"controls":29,"under24":0,"drawing":"88 %","aboveDrawing":"52 px","repeated":[],"textSizes":["10.5px","11px","13px"],"ribbonTabs":0}
+
+== e05-moments
+points on the building 255
+hover over an unselected mass changes the picture: true
+one click selects: "a3d-my5y6eqi-1"
+a point of the building with no handle: [792,344]
+drag, then 10 and Enter: moved, in metres [0.194,0,0.164] | after the button is let go [0.194,0,0.164]
+drag, then 10' and Enter: moved, in metres [2.331,0,1.964] | after the button is let go [2.331,0,1.964]
+drag, then 10',0 and Enter: moved, in metres [3.048,0,0] | after the button is let go [3.048,0,0]
+Control + drag on the building: copies 1 | the mass itself moved false
+Alt + drag on the building: copies 0 | the mass itself moved true
+right click on the mass: Model Browser | Snap Toggles | Navigation Pill | View HUD // The site | Draw a mass | Show all | Nothing is hidden | Zoom to fit | Choose all... | Undo | Again: The default 3D view | elements 532 548
+errors 0 
+
+== e05-tilt
+points on the building 95 | of them a handle answers instead 0 | handle beside the building 11
+drags started on the building where a handle answered 0 | tilted more than 1 degree 0 | degrees 
+
+errors 0 
+
+== e02-iso-0
+prompts {"":54,"building":41}
+iso zoomed out 0 | points 41 | not on the building or a handle 102 | {"moved flat":41}
+
+
+== e02-iso-3
+prompts {"":82,"building":12,"handle: storeys:n":1}
+iso zoomed out 3 | points 13 | not on the building or a handle 130 | {"moved flat":12,"nothing":1}
+956 312 handle: storeys:n > nothing
+
+== e02-plan-0
+prompts {"":54,"building":41}
+plan zoomed out 0 | points 41 | not on the building or a handle 102 | {"moved flat":41}
+
+
+== e10
+selected {"Mass 1 | Copy | Duplicate":72}
+not selected {"Mass 1 | Copy | Duplicate":72}
+errors 0
+
+== e11-0
+zoomed in 0 | buildings 8 | steps 96 | held away from the pointer 100 % | metres, middle and 95 % 2.6 8.1 | pixels, middle and 95 % 3.0 6.8 | errors 0
+
+== e11-4
+zoomed in 4 | buildings 7 | steps 84 | held away from the pointer 92 % | metres, middle and 95 % 1.3 5.5 | pixels, middle and 95 % 4.6 11.0 | errors 0
+
+== e03, December's build and today's in turn on one machine, run 2
+95 % of frames, ms: 1 building, drag 33 then 33, orbit 33 then 33; 100, drag 33 then 34, orbit 67 then 50; 500, drag 67 then 67, orbit 100 then 83
+With 100 and 500 today's drag met a nearer building in front, so it turned the view: those two drag figures are not of a drag.
