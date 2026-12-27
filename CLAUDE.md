@@ -129,6 +129,7 @@ the <!-- @include --> lines of src/index.html. -->
 
     src/index.html                      the page; the order every css/js file is joined in
     src/css/shell/                      top bar, command palette, left shell, page base
+                                        the names every panel is drawn with, tokens.css, and the parts, kit.css (V403): use a name, never a written-out size or colour; tools/check_style.py counts
     src/css/panels/                     layers, presentation, properties and Analyze panels
     src/css/workspace/                  components, engine chrome, responsive (phone/tablet), presentation polish (polish.css, loaded last)
     src/css/sheets/                     layouts, pages, present mode

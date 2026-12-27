@@ -1,15 +1,15 @@
 /* __acad3dV206: the Review view's frame, bar and status line. V334: Review is retired (plan-building-handover.md); the
    BIM mode (bim/bimcraft-app.js) keeps using the frame (a3d-review), its bar and its status line */
-.a3d-review{position:fixed;inset:0;z-index:30000;display:flex;flex-direction:column;background:var(--bg,#191919);color:var(--text,#fff);
-  font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+.a3d-review{position:fixed;inset:0;z-index:calc(var(--z-report) + 3);display:flex;flex-direction:column;background:var(--bg,var(--n-0));color:var(--text,var(--n-white));
+  font:var(--t-body)/1.35 var(--font)}
 .a3d-rvw-bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 16px;border-bottom:1px solid rgba(128,128,128,.3)}
-.a3d-rvw-bar button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.45);border-radius:7px;
+.a3d-rvw-bar button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(128,128,128,.45);border-radius:var(--r-button);
   padding:6px 11px;min-height:32px;cursor:pointer;white-space:nowrap}
 .a3d-rvw-bar button:hover{background:rgba(128,128,128,.15)}
-.a3d-rvw-bar button.on{background:#3a6fd8;border-color:#3a6fd8;color:#fff}
-.a3d-rvw-status{padding:6px 16px;border-top:1px solid rgba(128,128,128,.3);font-size:12px;opacity:.85;min-height:18px}
+.a3d-rvw-bar button.on{background:var(--m-on);border-color:#3a6fd8;color:var(--n-white)}
+.a3d-rvw-status{padding:6px 16px;border-top:1px solid rgba(128,128,128,.3);font-size:var(--t-small);opacity:.85;min-height:18px}
 @media (pointer:coarse){.a3d-rvw-bar button{min-height:40px;padding:8px 12px}}
 @media (max-width:760px){
   .a3d-rvw-bar{gap:4px;padding:6px 16px}
-  .a3d-rvw-bar button{font-size:12px;padding:7px 9px}
+  .a3d-rvw-bar button{font-size:var(--t-small);padding:7px 9px}
 }

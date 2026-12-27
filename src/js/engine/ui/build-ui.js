@@ -267,13 +267,13 @@ import { size } from './canvas-size.js';
         'Level <select id="a3d-stlevel"></select></label>'+
       '<span id="a3d-stcoords" class="a3d-stcoords" title="Cursor position on the active level plane">\u2014</span>'+
       '<span id="a3d-snapgrp">'+
-        '<button class="a3d-stbtn" data-a3dsnap="point" title="Object snap (F3)">'+PILL_SNAP+'<span>SNAP</span></button>'+
-        '<button class="a3d-stbtn" data-a3dsnap="ortho" title="Ortho lock (F8)">'+PILL_ORTHO+'<span>ORTHO</span></button>'+
-        '<button class="a3d-stbtn" data-a3dsnap="grid" title="Grid snap (F9)">'+PILL_GRID+'<span>GRID</span></button>'+
+        '<button class="a3d-stbtn" data-a3dsnap="point" title="Object snap (F3)">'+PILL_SNAP+'<span>Snap</span></button>'+
+        '<button class="a3d-stbtn" data-a3dsnap="ortho" title="Ortho lock (F8)">'+PILL_ORTHO+'<span>Ortho</span></button>'+
+        '<button class="a3d-stbtn" data-a3dsnap="grid" title="Grid snap (F9)">'+PILL_GRID+'<span>Grid</span></button>'+
       '</span>'+
       '<span id="a3d-navgrp">'+   /* __acad3dV109: the view controls, beside the drawing aids */
-        '<button class="a3d-stbtn" data-a3dnav="pan" title="Pan">'+PILL_PAN+'<span>PAN</span></button>'+
-        '<button class="a3d-stbtn on" data-a3dnav="orbit" title="Orbit">'+PILL_ORBIT+'<span>ORBIT</span></button>'+
+        '<button class="a3d-stbtn" data-a3dnav="pan" title="Pan">'+PILL_PAN+'<span>Pan</span></button>'+
+        '<button class="a3d-stbtn on" data-a3dnav="orbit" title="Orbit">'+PILL_ORBIT+'<span>Orbit</span></button>'+
         '<button class="a3d-stbtn a3d-stview" id="a3d-flip" data-a3dnav="flip" title="Go to 2D (Shift + &gt;)">2D</button>'+
         '<button class="a3d-stbtn a3d-stview" id="a3d-present" data-a3dnav="present" title="Technical or Presentation style: how the drawing looks (graphic overrides from Phase 51). Present, in the Presentation panel, is the slideshow">Technical style</button>'+
       '</span>'+

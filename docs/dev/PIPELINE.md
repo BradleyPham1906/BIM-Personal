@@ -178,6 +178,8 @@ ribbon opens from All tools, and Pin brings back the screen of before. Nothing w
 2026-12-27: V402 to V409 specified, the order of the interface (`docs/research/research-interface-order.md`): one place for each thing, one look, one toolbar pattern. Eight phases, 17 Cline
 functions with tests. D1 to D7 answered as recommended the same day. V402 (faults) complete: the toolbar in the room it has, with More for the rest; an open panel's tools; Ctrl+A; the card under the numbers; one grey; sizes, storeys, volume and mass in feet. Claude builds V403 to V409 as well (the owner: no more Cline).
 
+2026-12-27: V403 complete, one look (`docs/work-orders/v403/`): every size, corner, layer and grey under a name in `src/css/shell/tokens.css`, dark and light; `tools/check_style.py`, in `npm run check`, lets the count of written-out values only go down.
+
 2026-12-27: V401 complete, a link others can open to look (`docs/work-orders/v401/`): the design is packed inside the link and drawn by a small page of its own, `look.html` on Pages; it can be saved as one file too. No server.
 
 2026-12-27: V399 complete, the assistant in every step (`docs/work-orders/v399/`): a brief becomes the room table, storeys are copied and added, the design is checked against its limits, parking is laid out, the sun studied, the sheets and a one-page summary made. Each change is shown first. Not tried with a real key yet.
