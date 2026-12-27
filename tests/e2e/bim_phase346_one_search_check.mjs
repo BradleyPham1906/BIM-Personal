@@ -5,6 +5,7 @@
    Uses the Playwright and Chromium preinstalled in the container (/opt/node-tools, /opt/pw-browsers). */
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { fileURLToPath } from 'node:url';
+import { loadEngine } from '../unit/helpers/engine.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
@@ -36,8 +37,19 @@ const search = (p, q) => p.evaluate((q) => window.__a3dCommandSearch(q, 80), q);
 const fil = await search(page, 'fillet');
 const own = fil.findIndex((r) => r.kind !== 'craft'), cad = fil.findIndex((r) => r.kind === 'craft' && /^CAD /.test(r.where[0]));
 ck(own === 0 && cad > 0, 'FILLET: the app\'s own command first, then CAD\'s fillet (' + fil.slice(0, 4).map((r) => r.name + ' @ ' + r.where[0]).join('; ') + ')');
-const all = await page.evaluate(() => window.__a3dCommandCatalog().filter((r) => r.kind === 'craft').length);
-ck(all === 859, 'every sister app\'s tool is in the catalogue once: 862 places, 859 tools (' + all + ')');
+// what must be there is read from the index (tools/craft_tools.py and tools/bim_tools.mjs write it from the vendored editions; npm run
+// check proves it current), so a new edition's tools are asked for by name. Seven toolbars; BIM's ribbon joined them in V374
+const { HUB_CRAFT_TOOLS: T, HUB_BIM_TOOLS: B, hubBimActs } = loadEngine();
+const cat = await page.evaluate(() => window.__a3dCommandCatalog().map((r) => ({ id: r.id, kind: r.kind, act: r.act, where: r.where })));
+const n = {}; cat.filter((r) => r.kind === 'craft').forEach((r) => { n[r.id] = (n[r.id] || 0) + 1; });
+const seven = [...new Set(T.map((r) => 'craft:' + r[0] + ':' + r[2]))], bim = B.rows.map((r) => 'craft:bim:' + r[3]), known = new Set([...seven, ...bim]);
+const lost = seven.filter((id) => !n[id]), twice = Object.keys(n).filter((id) => n[id] > 1), strange = Object.keys(n).filter((id) => !known.has(id));
+ck(seven.length > 800 && new Set(T.map((r) => r[0])).size === 7 && !lost.length && !twice.length && !strange.length,
+  'every sister app\'s tool is in the catalogue once: ' + T.length + ' places, ' + seven.length + ' tools (lost: ' + lost.slice(0, 5) + '; twice: ' + twice.slice(0, 5) + '; not in the index: ' + strange.slice(0, 5) + ')');
+// a BIM tool one of the app's own actions already opens is that action's row, with its place in BIM (V374); every other is a row of its own
+const acts = hubBimActs(), joined = B.rows.filter((r) => !n['craft:bim:' + r[3]]);
+const nowhere = joined.filter((r) => !acts[r[3]] || !cat.some((c) => c.kind !== 'craft' && c.where.includes('BIM › ' + r[1] + ' › ' + r[2])));
+ck(B.rows.length > 100 && joined.length < B.rows.length / 2 && !nowhere.length, 'every tool of BIM\'s ribbon too: ' + B.rows.length + ', ' + joined.length + ' of them on the app\'s own row (nowhere: ' + nowhere.map((r) => r[3]).join(', ') + ')');
 
 // 2. in the palette: Detail's beam, chosen, opens the Detail tab and starts the tool there
 await page.evaluate(() => window.openPalette('detail beam'));

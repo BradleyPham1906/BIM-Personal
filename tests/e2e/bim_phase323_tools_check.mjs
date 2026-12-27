@@ -45,15 +45,19 @@ const theirs = await fr().evaluate(() => {
 const ribAll = await fr().evaluate(() => { const out = new Set(); for (const t of document.querySelectorAll('.ws-ribbon-tabs [role=tab][data-ws-tab]')) { t.click(); document.querySelectorAll('.ws-ribbon button.ws-tool[data-ws-command]').forEach((b) => out.add(b.getAttribute('data-ws-command'))); } return [...out]; });
 const ours = new Set();
 const tabs = await page.$$eval('#a3d-ribbon [data-ribtab]', (b) => b.map((x) => x.getAttribute('data-ribtab')));
-for (const t of tabs) { await page.click('#a3d-ribbon [data-ribtab="' + t + '"]'); await page.waitForTimeout(500);
+// BIM's own tabs and Add-Ins; the others are the sister apps' (V337c), each of which leaves BIM when chosen, so none is pressed here
+const bimTabs = [...await fr().evaluate(() => [...document.querySelectorAll('.ws-ribbon-tabs [role=tab][data-ws-tab]')].map((t) => t.getAttribute('data-ws-tab'))), 'add-ins'];
+const others = tabs.filter((t) => !bimTabs.includes(t));
+ck(bimTabs.every((t) => tabs.includes(t)) && JSON.stringify(others) === JSON.stringify(['civil', 'cad', 'parts', 'takeoff', 'markup', 'model', 'detail']), 'the tabs are BimCraft\'s, Add-Ins and the seven sister apps\' (' + others.join(', ') + ')');
+for (const t of bimTabs) { await page.click('#a3d-ribbon [data-ribtab="' + t + '"]'); await page.waitForTimeout(500);
   (await page.$$eval('#a3d-ribbon [data-ribbim]', (b) => b.map((x) => x.getAttribute('data-ribbim')))).forEach((v) => ours.add(v)); }
 const lostRib = ribAll.filter((c) => !ours.has(c)), lostX = theirs.x.filter((s) => !ours.has('x:' + s));
 ck(ribAll.length >= 90 && lostRib.length === 0, 'every command of BimCraft\'s Revit-style ribbon is in ours (' + ribAll.length + '; not reached: ' + lostRib.join(', ') + ')');
 ck(theirs.x.length >= 40 && lostX.length === 0, 'every tool BimCraft\'s ribbon leaves out (its 3D toolbar, its title bar) is added to ours (' + theirs.x.length + '; not reached: ' + lostX.join(', ') + ')');
 ck(tabs.includes('add-ins'), 'a tab of tools with no place of their own: Add-Ins (' + tabs.join(', ') + ')');
-// a tool of the ribbon as a person reaches it: in its folded panel's drop-down when the panel is folded
+// a tool of the ribbon as a person reaches it: in its folded panel's drop-down when the panel is folded, else in its group's More
 const press = async (ribbim) => { const q = '#a3d-ribbon [data-ribbim="' + ribbim.replace(/"/g, '\\"') + '"]';
-  const drop = await page.evaluate((qq) => { const b = document.querySelector(qq), p = b && b.closest('.a3d-rib-collapsed'); return p && !p.classList.contains('open') ? p.querySelector('[data-ribdrop]').getAttribute('data-ribdrop') : null; }, q);
+  const drop = await page.evaluate((qq) => { const b = document.querySelector(qq), p = b && (b.closest('section.a3d-rib-collapsed') || b.closest('.a3d-rib-collapsed')); return p && !p.classList.contains('open') ? p.querySelector('[data-ribdrop]').getAttribute('data-ribdrop') : null; }, q);
   if (drop) { await page.click('#a3d-ribbon [data-ribdrop="' + drop + '"]'); await page.waitForTimeout(200); }
   await page.click(q); };
 // they work: View, Presentation, Walk; View, Windows, 3D; Add-Ins, Print stage; the VR button is there, off without a headset
@@ -80,6 +84,20 @@ await page.click('#a3d-ribbon [data-ribtab="add-ins"]'); await page.waitForTimeo
 await press(await page.$eval('#a3d-ribbon [data-ribbim^="x:[data-addon-tool"]', (b) => b.getAttribute('data-ribbim'))); await page.waitForTimeout(1200);
 const stage = await fr().evaluate(() => [...document.querySelectorAll('[role=dialog], dialog[open], .bc-panel, section')].some((e) => /print/i.test(e.getAttribute('aria-label') || '') && e.getBoundingClientRect().width > 0) || /print/i.test((document.querySelector('[data-rpane]:not([hidden])') || {}).getAttribute?.('data-rpane') || ''));
 ck(stage, 'Add-Ins: Print stage opens in BIM');
+// a tool BimCraft keeps under a group's arrow (0.16): in ours it drops down from its panel's More, or is in its folded panel, and works
+const more = async (w) => { await page.setViewportSize({ width: w, height: 900 }); await page.click('#a3d-ribbon [data-ribtab="structure"]'); await page.waitForTimeout(300);
+  await page.click('#a3d-ribbon [data-ribtab="architecture"]'); await page.waitForTimeout(600);
+  const at = await page.evaluate(() => { const b = document.querySelector('#a3d-ribbon [data-ribbim="wall.rect"]'); return { seen: b.getClientRects().length > 0, folded: !!b.closest('section.a3d-rib-collapsed') }; });
+  await press('wall.rect'); await page.waitForTimeout(700);
+  const r = await page.evaluate(() => { const b = document.querySelector('#a3d-ribbon [data-ribbim="wall.rect"]'), q = b.getBoundingClientRect(), t = b.closest('.a3d-rib-collapsed.open').querySelector(':scope > .a3d-rib-tools').getBoundingClientRect(); return { lit: b.classList.contains('on'), inside: q.width > 0 && t.left >= 0 && t.right <= innerWidth && t.bottom <= innerHeight }; });
+  const on = await fr().evaluate(() => { const b = document.querySelector('[data-ws-block="ribbon"][data-ws-command="wall.rect"]'), m = document.querySelector('[data-mtool="wrect"]'); return [b, m].map((x) => x && x.getAttribute('aria-pressed')); });
+  if (shots) await page.screenshot({ path: path.join(shots, 'v323-more-' + w + '.png') });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.evaluate(() => { const d = document.querySelector('#a3d-ribbon .a3d-rib-collapsed.open > [data-ribdrop]'); if (d) d.click(); });
+  return { ...at, ...r, on }; };
+const m1 = await more(1600), m2 = await more(1100); await page.setViewportSize({ width: 1600, height: 900 });   /* under 1100 px or so BimCraft takes its own ribbon down */
+ck([m1, m2].every((m) => !m.seen && m.lit && m.inside && m.on.every((x) => x === 'true')) && !m1.folded && m2.folded,
+  'a tool under a group\'s arrow: Build, More, Wall rectangle at 1600 px, and in the folded Build panel at 1100 px, starts in BIM and is lit (' + JSON.stringify([m1, m2]) + ')');
 // the app's Undo in the BIM mode is the BIM model's
 const u = await page.evaluate(() => { let n = 0; const d = document.querySelector('.a3d-bca-frame').contentDocument, b = d.querySelector('.ws-titlebar [data-ws-command="undo"]'); b.addEventListener('click', () => n++); window.__a3dRunCmd('undo'); return n; });
 ck(u === 1, 'Undo in the BIM mode is the BIM model\'s undo');

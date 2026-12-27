@@ -1,5 +1,5 @@
 import { a3dToast } from '../core/app-util.js';
-import { BIM_WORKSPACES, bimWsCur, bimWsOf } from './workspaces.js';
+import { BIM_WORKSPACES, bimWsCur, bimWsGet, bimWsOf, bimWsTabs } from './workspaces.js';
 import { bimViewById, bimViewCur, bimViewGo, bimViewOfTab } from './view-tabs.js';
 import { HUB_CRAFT_TOOLS } from '../hub/craft-tools.js';
 import { hubCraftToolOff, hubCraftToolRun } from '../hub/craft-search.js';
@@ -39,15 +39,16 @@ function bimWsrOwnPanels(tab,out){
     return {title:p.title,big:(p.big||[]).map(f),small:(p.small||[]).map(f)};
   });
 }
-/* the ribbon in a workspace: one tab per workspace; the chosen one's panels from its tabs, in the ribbon's order */
-function bimWsrModel(list,full,rows,cur,viewName){
+/* the ribbon in a workspace: one tab per workspace; the chosen one's panels from its tabs, in the ribbon's order; mine: the
+   chosen one's tabs as the person has them (workspaces.js, bimWsTabs), its own while there are none, so it is never empty */
+function bimWsrModel(list,full,rows,cur,viewName,mine){
   var w=null;
   list.forEach(function(x){if(x.id===cur)w=x;});
   return list.filter(function(x){return !!x.tabs;}).map(function(x){
     var m={id:'ws:'+x.id,name:x.name,panels:[]};
     if(x!==w)return m;
     (full||[]).forEach(function(t){
-      if(x.tabs.indexOf(t.id)<0)return;
+      if((mine&&mine.length?mine:x.tabs).indexOf(t.id)<0)return;
       m.panels=m.panels.concat(t.craft?bimWsrCraftPanels(rows,t.id,viewName(t.id)||t.name,!!x.out):bimWsrOwnPanels(t,!!x.out));
     });
     return m;
@@ -59,7 +60,7 @@ function bimWsrOn(){var c=bimWsCur(),w=bimWsOf(c);return !!(w&&w.tabs);}
 /* the ribbon's tabs and panels in a workspace, each sister app's tool marked when it cannot run now */
 function bimWsrBuild(full){
   var m=bimWsrModel(BIM_WORKSPACES,full,typeof HUB_CRAFT_TOOLS!=='undefined'?HUB_CRAFT_TOOLS:[],bimWsCur(),function(tab){
-    var v=bimViewById(bimViewOfTab(tab,false));return v&&v.tab===tab?v.name:'';});
+    var v=bimViewById(bimViewOfTab(tab,false));return v&&v.tab===tab?v.name:'';},bimWsTabs(bimWsGet(),bimWsCur()));
   m.forEach(function(t){t.panels.forEach(function(p){p.small.forEach(function(x){
     if(x.attr!=='data-ribcraft')return;
     var i=x.id.indexOf('|'),why=hubCraftToolOff(x.id.slice(0,i),x.id.slice(i+1));
