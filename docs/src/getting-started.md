@@ -95,14 +95,17 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   - Modify, View, Insert, Manage.
 - **The dock,** at the bottom of the drawing. The tools pinned for the current discipline, with
   **All tools** and the search beside them.
-- **The left rail,** a column of panels:
+- **The left panel,** open from the start. Press a name to change what it shows:
+  - **Project:** the whole project in one list, **Storeys, Views, Sheets, Schedules** and **Families**, each with how many there
+    are. Press a name to open or shut it, a row to open that view, sheet or schedule, and **plus** to add one. The search over
+    it looks through all of it. The last line in the list of buildings, beside Storeys, is **New building**.
   - **Layers:** the layer tree, with the objects on each layer; below it, **Analysis** (the
     results you keep as layers) and **Data** (the site's data layers). See
     [Analysis](analysis.html).
-  - **Present:** the pages of the set, to present and print.
-  - **Project:** storeys, views, sheets, schedules, families.
   - **Library:** a library of models, blocks and templates. Drag one onto the drawing.
   - **Analyze:** every analysis, in four groups, with a search. See [Analysis](analysis.html).
+  - **Present:** the pages of the set, to present and print.
+  - **Settings,** at the foot.
 - **Properties,** on the right. With an object selected, its properties. With nothing selected,
   three tabs:
   - **Project:** project, client and site name, the usages, and the statistics, including the

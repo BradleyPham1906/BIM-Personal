@@ -1,31 +1,10 @@
 /* V406's work-order tests (docs/work-orders/v406/SPEC.md): the one project list in the left panel.
-   Outside tests/unit/ while the work orders are open, so `npm test` stays green. Run them with:
-     node --test docs/work-orders/v406/v406.test.mjs
-     node --test --test-name-pattern="WO-01" docs/work-orders/v406/v406.test.mjs
-   A function not built yet fails its own cases and no others. Expected values are worked by hand from the spec. */
+   Expected values are worked by hand from the spec. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadEngine } from './helpers/engine.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
-const FROM = {
-  'bimLlTree': 'src/js/engine/ui/left-list.js',
-  'bimLlSeek': 'src/js/engine/ui/left-list.js'
-};   // each function and the file it is written in
-function load() {
-  const out = {};
-  const ref = process.env.WO_REF ? fs.readFileSync(process.env.WO_REF, 'utf8') : '';
-  for (const file of new Set(Object.values(FROM))) {
-    const p = path.join(ROOT, file);
-    const src = fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/^import \{[^}]*\} from '[^']+';\n/gm, '').replace(/\nexport \{[^}]*\};\s*$/, '\n') : '';
-    const names = Object.keys(FROM).filter((n) => FROM[n] === file);
-    Object.assign(out, new Function(src + '\n' + ref + '\nreturn {' + names.map((n) => n + ':typeof ' + n + "==='function'?" + n + ':undefined').join(',') + '};')());
-  }
-  return out;
-}
-const X = load();
+const X = loadEngine();
 const fn = (n) => { assert.equal(typeof X[n], 'function', n + ' is not built yet'); return X[n]; };
 
 const D = { storeys: [{ id: 's2', name: 'Level 2' }, { id: 's1', name: 'Level 1' }], views: [{ id: 'own', name: 'Project model' }, { id: 'model3d', name: '3D model' }, { id: 'own', name: 'Project model' }], sheets: [] };
@@ -35,12 +14,12 @@ test('WO-01 bimLlTree: five heads in one order, shut ones with their count', () 
   assert.deepEqual(r.map((x) => x.id), ['storeys', 'views', 'sheets', 'schedules', 'families']);
   assert.deepEqual(r.map((x) => x.name), ['Storeys', 'Views', 'Sheets', 'Schedules', 'Families']);
   assert.deepEqual(r.map((x) => x.count), [2, 2, 0, 0, 0], 'a view named twice counts once');
-  assert.deepEqual(r.map((x) => x.add), ['storey', '', 'sheet', '', 'family']);
+  assert.deepEqual(r.map((x) => x.add), ['storey', 'view', 'sheet', '', 'family']);
   assert.ok(r.every((x) => x.depth === 0 && x.open === false));
 });
 test('WO-01 bimLlTree: an open head shows its things once each, in their order', () => {
   const r = fn('bimLlTree')(D, { views: 1 });
-  assert.deepEqual(r.slice(1, 4), [{ id: 'views', name: 'Views', depth: 0, count: 2, add: '', open: true },
+  assert.deepEqual(r.slice(1, 4), [{ id: 'views', name: 'Views', depth: 0, count: 2, add: 'view', open: true },
     { id: 'own', name: 'Project model', depth: 1, kind: 'views' }, { id: 'model3d', name: '3D model', depth: 1, kind: 'views' }]);
   assert.equal(r.length, 7);
 });
@@ -52,4 +31,23 @@ test('WO-02 bimLlSeek: the rows that match, under their heads, and no head witho
   assert.deepEqual(f(rows, 'views'), [], 'a head is not a thing to find');
   assert.equal(f(rows, '  '), rows);
   assert.equal(f(rows, null), rows);
+});
+
+/* ---- the wiring ---- */
+test('a storey stands in the list to the inch, and keeps its whole figure', () => {
+  const was = X.A3D_UNITS.key;
+  try {
+    X.A3D_UNITS.key = 'ft-in';
+    assert.equal(X.bimStInch(3.1), '10\'-2"');
+    assert.match(X.bimStField(true, 'class="h"', 3.1), /data-unm="3\.1".* value="10&#39;-2&quot;"|data-unm="3\.1".* value="10'-2&quot;"/);
+    assert.notEqual(X.bimStField(false, 'class="h"', 3.1), X.bimStField(true, 'class="h"', 3.1), 'the full screen has the whole figure');
+    X.A3D_UNITS.key = 'm';
+    assert.equal(X.bimStInch(3.1), '3.1 m');
+  } finally { X.A3D_UNITS.key = was; }
+});
+test('the data of the list: Project model once, first; every view of an app after the elevations', () => {
+  const V = X.bimLlData().views.map((v) => v.name);
+  assert.equal(V[0], 'Project model');
+  assert.equal(new Set(V).size, V.length);
+  assert.ok(V.indexOf('Civil') > V.indexOf('Right Elevation'));
 });

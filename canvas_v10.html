@@ -101,9 +101,9 @@ body.light-theme #a3d-cmdpal .a3d-cmdfoot{border-top-color:rgba(0,0,0,.08)}
 
 /* ---- the left shell: the rail, and the panel it opens ---- */
 #a3d-leftpanel .a3d-tabbody{display:flex;flex-direction:column;min-height:0;flex:1;min-width:242px}
-:root{--a3d-left-w:296px}
+:root{--a3d-left-w:296px;--rail-w:54px}   /* --rail-w: __acad3dV406 */
 #a3d-shell{position:fixed;left:0;top:0;bottom:0;z-index:90;display:flex;font-family:Inter,Work Sans,Arial,sans-serif;color:var(--n-ink);pointer-events:none}
-#a3d-rail{width:54px;height:100%;background:var(--n-1);border-right:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;pointer-events:auto}
+#a3d-rail{width:var(--rail-w);height:100%;background:var(--n-1);border-right:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;pointer-events:auto}
 #a3d-rail button{color:var(--n-ink)}
 #a3d-rail .a3d-paneltoggle{width:34px;height:34px;border:0;border-radius:var(--r-button);background:transparent;display:grid;place-items:center;cursor:pointer;margin-bottom:4px}
 #a3d-rail .a3d-paneltoggle{color:var(--n-dim)}
@@ -157,8 +157,8 @@ body.light-theme .a3d-panelcollapse:hover{background:rgba(0,0,0,.06);color:var(-
 .a3d-railmore{display:none}
 body.a3d-tier-overlay #a3d-shell{z-index:calc(var(--z-zone) + 3)}
 body.a3d-tier-overlay #a3d-rail{position:relative;z-index:2}
-body.a3d-tier-overlay #a3d-leftpanel{position:fixed;z-index:3;top:var(--a3d-top-h);bottom:0;left:54px;width:min(340px,calc(100vw - 54px - 24px));height:auto;box-shadow:var(--e-window);transition:transform .18s ease,opacity .16s ease}
-body.a3d-tier-overlay #a3d-shell.collapsed #a3d-leftpanel{width:min(340px,calc(100vw - 54px - 24px));transform:translateX(-104%);opacity:0;visibility:hidden;pointer-events:none}
+body.a3d-tier-overlay #a3d-leftpanel{position:fixed;z-index:3;top:var(--a3d-top-h);bottom:0;left:var(--rail-w);width:min(340px,calc(100vw - var(--rail-w) - 24px));height:auto;box-shadow:var(--e-window);transition:transform .18s ease,opacity .16s ease}
+body.a3d-tier-overlay #a3d-shell.collapsed #a3d-leftpanel{width:min(340px,calc(100vw - var(--rail-w) - 24px));transform:translateX(-104%);opacity:0;visibility:hidden;pointer-events:none}
 body.a3d-tier-overlay #a3d-shell:not(.collapsed) #a3d-shellscrim{display:block;position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.38);pointer-events:auto}
 /* __acad3dV374a: a phone on its side: the rail is shorter than its tabs, so it slides up and down */
 body.a3d-tier-overlay:not(.a3d-tier-phone) #a3d-rail{overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:none}
@@ -1916,7 +1916,7 @@ body.light-theme .a3d-rktitle{color:var(--n-ink)}body.light-theme .a3d-rkcat{col
 .a3d-bca .a3d-bca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-bca .a3d-rvw-status a{color:inherit}
 /* a mode of the left rail: beside the rail and under the top bar, so the rail switches it */
-.a3d-review.a3d-bca{left:54px;top:var(--a3d-top-h,0px);z-index:calc(var(--z-page) + 2)}
+.a3d-review.a3d-bca{left:var(--rail-w);top:var(--a3d-top-h,0px);z-index:calc(var(--z-page) + 2)}
 body.a3d-bcamode #a3d-dock,body.a3d-bcamode .a3d-tpal{display:none!important}
 body.a3d-tier-phone .a3d-review.a3d-bca{left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 /* __acad3dV310: one slim bar, the status in it */
@@ -1929,11 +1929,11 @@ body.a3d-tier-phone .a3d-bca .a3d-bca-bar .a3d-bca-status{order:9;flex-basis:100
 .a3d-review.a3d-bca{bottom:26px}
 .a3d-bca .a3d-bca-quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* __acad3dV320: Design and Review in the app's shell too: under the ribbon, beside the rail (the rail's other modes close them) */
-body.a3d-ribbon .a3d-review:not(.a3d-bca){top:var(--a3d-top-h);left:54px}
+body.a3d-ribbon .a3d-review:not(.a3d-bca){top:var(--a3d-top-h);left:var(--rail-w)}
 body.a3d-tier-phone .a3d-review:not(.a3d-bca){left:0;bottom:calc(58px + env(safe-area-inset-bottom,0px))}
 
 /* __acad3dV337: the Civil mode (civil/civilcraft-app.js): CivilCraft in a frame over the drawing area, under its slim bar */
-.a3d-review.a3d-cca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
+.a3d-review.a3d-cca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-cca .a3d-cca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-cca .a3d-cca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-cca .a3d-cca-name{align-self:center;margin-right:4px}
@@ -1948,7 +1948,7 @@ body.a3d-tier-phone .a3d-cca .a3d-cca-bar .a3d-cca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="civilcraft"]{display:none}
 body.a3d-ribbon .a3d-cca .a3d-cca-web{display:none}
 /* __acad3dV338: the CAD mode (cad/cadcraft-app.js): CadCraft the same way */
-.a3d-review.a3d-kca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
+.a3d-review.a3d-kca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-kca .a3d-kca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-kca .a3d-kca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-kca .a3d-kca-name{align-self:center;margin-right:4px}
@@ -1961,7 +1961,7 @@ body.a3d-tier-phone .a3d-kca .a3d-kca-bar .a3d-kca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="cadcraft"]{display:none}
 body.a3d-ribbon .a3d-kca .a3d-kca-web{display:none}
 /* __acad3dV339: the Parts mode (parts/partcraft-app.js): PartCraft the same way */
-.a3d-review.a3d-pca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
+.a3d-review.a3d-pca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-pca .a3d-pca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-pca .a3d-pca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-pca .a3d-pca-name{align-self:center;margin-right:4px}
@@ -1974,7 +1974,7 @@ body.a3d-tier-phone .a3d-pca .a3d-pca-bar .a3d-pca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="partcraft"]{display:none}
 body.a3d-ribbon .a3d-pca .a3d-pca-web{display:none}
 /* __acad3dV341: the Takeoff mode (takeoff/takeoffcraft-app.js): TakeoffCraft the same way */
-.a3d-review.a3d-tca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
+.a3d-review.a3d-tca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-tca .a3d-tca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-tca .a3d-tca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-tca .a3d-tca-name{align-self:center;margin-right:4px}
@@ -1987,7 +1987,7 @@ body.a3d-tier-phone .a3d-tca .a3d-tca-bar .a3d-tca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="takeoffcraft"]{display:none}
 body.a3d-ribbon .a3d-tca .a3d-tca-web{display:none}
 /* __acad3dV342: the Markup mode (markup/markupcraft-app.js): MarkupCraft the same way */
-.a3d-review.a3d-mca{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
+.a3d-review.a3d-mca{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-mca .a3d-mca-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-mca .a3d-mca-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-mca .a3d-mca-name{align-self:center;margin-right:4px}
@@ -2000,7 +2000,7 @@ body.a3d-tier-phone .a3d-mca .a3d-mca-bar .a3d-mca-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="markupcraft"]{display:none}
 body.a3d-ribbon .a3d-mca .a3d-mca-web{display:none}
 /* __acad3dV343: the Model mode (model/modelcraft-app.js): ModelCraft the same way */
-.a3d-review.a3d-mdc{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
+.a3d-review.a3d-mdc{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-mdc .a3d-mdc-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-mdc .a3d-mdc-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-mdc .a3d-mdc-name{align-self:center;margin-right:4px}
@@ -2013,7 +2013,7 @@ body.a3d-tier-phone .a3d-mdc .a3d-mdc-bar .a3d-mdc-status{order:9;flex-basis:100
 body.a3d-ribbon #a3d-rail .a3d-railbtn[data-tab="modelcraft"]{display:none}
 body.a3d-ribbon .a3d-mdc .a3d-mdc-web{display:none}
 /* __acad3dV344: the Detail mode (detail/detailcraft-app.js): DetailCraft the same way */
-.a3d-review.a3d-dtc{left:54px;top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
+.a3d-review.a3d-dtc{left:var(--rail-w);top:var(--a3d-top-h,0px);bottom:26px;z-index:calc(var(--z-page) + 2)}
 .a3d-dtc .a3d-dtc-frame{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .a3d-dtc .a3d-dtc-bar{align-items:center;flex-wrap:nowrap;padding:5px 12px;gap:6px}
 .a3d-dtc .a3d-dtc-name{align-self:center;margin-right:4px}
@@ -3747,6 +3747,61 @@ body.light-theme:not(.a3d-cs) #acad-qat .acad-qtxt{color:var(--lk-ink)}
   #a3d-ctools .a3d-ctv{width:24px}
   #a3d-ctools .a3d-cline{margin:0 1px}
 }
+/* ---- V406: the left panel of the clean screen (js/engine/ui/left-list-run.js): a rail with names, one head for its five panels, the project's one list.
+   The full screen has none of these rules. ---- */
+body.a3d-cs:not(.a3d-tier-phone){--rail-w:64px}
+body.a3d-cs:not(.a3d-tier-phone) #a3d-rail{padding:var(--s-2) var(--s-2) var(--s-3);gap:var(--s-1);box-sizing:border-box}
+body.a3d-cs:not(.a3d-tier-phone) #a3d-rail .a3d-railbtn{width:100%;height:50px;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:var(--s-2);flex:0 0 auto}
+body.a3d-cs:not(.a3d-tier-phone) #a3d-rail .a3d-railbtn[data-tab$="craft"]{display:none!important}
+body.a3d-cs:not(.a3d-tier-phone) #a3d-rail .a3d-railbtn::after{content:attr(data-short);font:var(--w-name) var(--t-note)/1 var(--font)}
+body.a3d-cs #a3d-rail .a3d-railbtn.active{background:var(--m-soft);color:var(--n-ink)}
+body.a3d-cs:not(.a3d-tier-phone) #a3d-shell.collapsed #a3d-rail .a3d-railbtn.active{background:transparent;color:var(--n-dim)}   /* shut: no panel is the one showing */
+
+/* one head: the panel's name, its width, shut */
+body.a3d-cs.a3d-mode #a3d-leftpanel .a3d-projhead{position:sticky;top:0;z-index:3;height:40px;box-sizing:border-box;padding:0 var(--s-2) 0 var(--s-4);background:var(--n-1);border-bottom:1px solid var(--n-line);flex:0 0 auto}
+body.a3d-cs.a3d-mode #a3d-leftpanel .a3d-projtitle{font-size:var(--t-head);font-weight:var(--w-head)}
+body.a3d-cs #a3d-leftpanel .a3d-projsub,body.a3d-cs #a3d-leftpanel :is(.a3d-lyttl,.a3d-prpttl,.a3d-awl-ttl){display:none}
+body.a3d-cs #a3d-leftpanel :is(.a3d-lyp,.a3d-prp,.a3d-assets,.a3d-anz){padding-left:var(--s-4);padding-right:var(--s-4)}
+body.a3d-cs #a3d-leftpanel :is(.a3d-lyhd,.a3d-prphd,.a3d-prpbar,.a3d-awl-hd){padding-left:0;padding-right:0;margin-left:0;margin-right:0}
+body.a3d-cs #a3d-leftpanel :is(.a3d-bsearch input,.a3d-lysearch,.a3d-assearch,.a3d-anzsearch){height:32px;min-height:32px;box-sizing:border-box;margin-left:0;margin-right:0;padding:0 var(--s-3);font-size:var(--t-body);border-radius:var(--r-field)}
+
+/* the project's one list: it scrolls whole, under its search */
+body.a3d-cs.a3d-tree-docked #a3d-leftpanel > .a3d-tree{display:block;overflow-y:auto;overflow-x:hidden;border-top:0;margin-top:0;scrollbar-width:thin}
+body.a3d-cs #a3d-leftpanel .a3d-tree>.a3d-palhd2{display:none}
+body.a3d-cs #a3d-leftpanel .a3d-bsearch{position:sticky;top:0;z-index:2;padding:var(--s-3) var(--s-4);background:var(--n-1);border-bottom:0}
+body.a3d-cs.a3d-tree-docked #a3d-leftpanel > .a3d-tree > #a3d-browser{overflow:visible;min-height:0;padding:0 0 var(--s-5);font-size:var(--t-body)}
+body.a3d-cs #a3d-leftpanel .a3d-schedwrap{position:sticky;bottom:0;background:var(--n-1);border-top:1px solid var(--n-line)}
+body.a3d-cs #a3d-storeys{border-bottom:0}
+body.a3d-cs #a3d-storeys .a3d-st-rows{max-height:none;overflow:visible;padding:0}
+body.a3d-cs #a3d-storeys .a3d-st-row{min-height:30px;padding:0 var(--s-2) 0 var(--s-6)}
+body.a3d-cs #a3d-storeys .a3d-st-go{height:30px;align-items:center;padding:0 var(--s-2) 0 var(--s-1)}
+.a3d-ll-hd{display:flex;align-items:center;gap:var(--s-2);height:34px;padding:0 var(--s-3) 0 var(--s-2);color:var(--n-ink);font-size:var(--t-body)}
+.a3d-ll-nm{flex:1 0 auto;display:flex;align-items:center;gap:var(--s-2);height:30px;padding:0 var(--s-2);border:0;border-radius:var(--r-button);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.a3d-ll-nm b{font-weight:var(--w-head)}
+.a3d-ll-nm .a3d-bcount{margin-left:var(--s-1)}
+.a3d-ll-car{flex:0 0 14px;width:14px;height:14px;fill:none;stroke:var(--n-dim);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .12s}
+.a3d-ll-nm[aria-expanded="true"] .a3d-ll-car{transform:rotate(90deg)}
+.a3d-ll-hd select{flex:0 1 96px;min-width:0;height:28px;border:1px solid var(--n-line);border-radius:var(--r-field);background:var(--n-1);color:var(--n-ink);font:inherit}
+body #a3d-leftpanel .a3d-ll-hd :is(.a3d-palbtn,.a3d-ll-add){flex:0 0 28px;width:28px;height:28px;padding:0;border:0;border-radius:var(--r-button);background:none;color:var(--n-dim);font:var(--w-body) var(--t-touch)/1 var(--font);cursor:pointer}
+body #a3d-leftpanel .a3d-ll-hd :is(.a3d-palbtn,.a3d-ll-add):is(:hover,[aria-expanded="true"]){background:var(--n-3);color:var(--n-ink)}
+.a3d-ll-hd .a3d-palbtn:disabled{opacity:.4;cursor:default}
+.a3d-ll-row{display:flex;align-items:center;min-height:30px;padding:0 var(--s-3) 0 var(--s-6)}
+.a3d-ll-row:hover,.a3d-ll-nm:hover,body.a3d-cs #a3d-storeys .a3d-st-row:hover{background:var(--n-3)}
+.a3d-ll-row.on,body.a3d-cs #a3d-storeys .a3d-st-row.on{background:var(--m-soft)}
+.a3d-ll-go{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:var(--s-3);height:30px;padding:0 var(--s-2) 0 var(--s-1);border:0;border-radius:var(--r-field);background:none;color:var(--n-ink);font:inherit;text-align:left;cursor:pointer}
+.a3d-ll-go small{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--n-dim);font-size:var(--t-small)}
+.a3d-ll-row .a3d-bdel{width:26px;height:26px;opacity:0;border-radius:var(--r-field)}
+.a3d-ll-row:hover .a3d-bdel,.a3d-ll-row .a3d-bdel:focus-visible{opacity:1}
+.a3d-ll-none{padding:var(--s-2) var(--s-4) var(--s-3) var(--s-6);color:var(--n-dim);font-size:var(--t-small)}
+#a3d-leftpanel :is(.a3d-ll-nm,.a3d-ll-add,.a3d-ll-go,.a3d-bdel):focus-visible,body.a3d-cs #a3d-rail button:focus-visible{outline:2px solid var(--m-onink);outline-offset:-2px}
+@media(pointer:coarse){
+.a3d-ll-hd,.a3d-ll-nm,.a3d-ll-row,.a3d-ll-go,body.a3d-cs #a3d-storeys :is(.a3d-st-row,.a3d-st-go){height:44px;min-height:44px}
+body #a3d-leftpanel .a3d-ll-hd :is(.a3d-palbtn,.a3d-ll-add){flex-basis:40px;width:40px;height:40px}
+.a3d-ll-row .a3d-bdel{width:40px;height:40px;opacity:1}
+.a3d-ll-hd select{height:36px}
+body.a3d-cs #a3d-leftpanel .a3d-projhead{height:48px}
+}
+@media(prefers-reduced-motion:reduce){.a3d-ll-car{transition:none}}
 /* V394: the step's toolbar at the edge the person chose (js/engine/ui/tool-place.js), and the window of kept panel layouts (kept-layouts.js) */
 #a3d-ctools .a3d-cgrip{width:24px;padding:0;background:var(--cs-bg);cursor:grab;touch-action:none}
 .a3d-cgrip i{display:block;width:8px;height:16px;margin:auto;background-image:radial-gradient(circle,var(--cs-dim) 1.2px,transparent 1.5px);background-size:4px 5.3px;pointer-events:none}
@@ -10770,7 +10825,7 @@ function bimTyKey(ev){
         return '<div class="a3d-dlgrow">'+
           '<input type="text" data-clsf="code" data-clsid="'+c.id+'" value="'+bimEsc(c.code)+'" style="max-width:100px" title="Code">'+
           '<input type="text" data-clsf="description" data-clsid="'+c.id+'" value="'+bimEsc(c.description)+'" placeholder="Description" style="flex:1 1 auto" title="Description">'+
-          '<span class="a3d-pstatic" title="Objects using this classification">'+n+'</span>'+
+          '<button type="button" data-clssel="'+c.id+'" title="Select what has this classification"'+(n?'':' disabled')+'>Select '+n+'</button>'+   /* __acad3dV406: the browser's row did this; its new list has no classifications */
           '<button data-clsdel="'+c.id+'" title="Delete">×</button></div>';
       }).join('');
     }
@@ -10794,6 +10849,8 @@ function bimTyKey(ev){
       }
       var del=ev.target&&ev.target.closest?ev.target.closest('[data-clsdel]'):null;
       if(del){removeClassification(del.getAttribute('data-clsdel'));reopen();return;}
+      var pick=ev.target&&ev.target.closest?ev.target.closest('[data-clssel]'):null;
+      if(pick){closeDlg();bimSelectByRule(A3D.objs.filter(function(o){return o.classId===pick.getAttribute('data-clssel');}));return;}
       var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
       if(b)closeDlg();
     });
@@ -13034,7 +13091,7 @@ function bimSzFirst(L,ask,wait){
   /* the widest Properties may be now: the drawing keeps BIM_LEFT_KEEP px beside the left panel at its
      narrowest, since the left panel gives way to Properties (V166b) but never below BIM_LEFT_MIN */
   function bimRightMax(){
-    return Math.max(BIM_RIGHT_MIN,Math.min(BIM_RIGHT_MAX,Math.floor((window.innerWidth||0)-BIM_LEFT_RAIL-BIM_LEFT_MIN-BIM_LEFT_KEEP)));
+    return Math.max(BIM_RIGHT_MIN,Math.min(BIM_RIGHT_MAX,Math.floor((window.innerWidth||0)-bimLeftRail()-BIM_LEFT_MIN-BIM_LEFT_KEEP)));
   }
   /* the width on screen, and the next step up within what the screen allows; from the widest, back to
      the narrowest -- V166b's rule for the left panel */
@@ -80609,6 +80666,11 @@ function bimDcUseLast(){
        before being claimed. They went unseen until now because no suite had ever had a saved
        view AND a sheet in existence at the moment the audit ran. */
     {sel:'.a3d-bdel',why:'deletes a saved view or a sheet from the Project Browser'},
+    {sel:'#a3d-cset',why:'Settings, at the foot of the rail'},
+    {sel:'[data-a3dbgrp]',why:'a head of the Project list: opens and shuts it'},   /* __acad3dV406 */
+    {sel:'[data-lladd]',why:'the Add of a head of the Project list, or its first view'},
+    {sel:'.a3d-ll-go',why:'a row of the Project list: opens the view, sheet or schedule, or places the family'},
+    {sel:'[data-st]',why:'a storey: its plan, its menu, one more, one less'},
     {sel:'.a3d-row',why:'selects an object'},
     {sel:'.a3d-brow',why:'Project Browser row'},
     {sel:'.a3d-bgrp',why:'Project Browser group header'},
@@ -81040,7 +81102,7 @@ function bimDcUseLast(){
     // The panel's header names the project and its site.
     var t=panel.querySelector('.a3d-projtitle'),s2=panel.querySelector('.a3d-projsub');
     if(t){
-      var pn=bimProjectLabel();   /* __acad3dV115: the one derivation of the name */
+      var pn=bimLlOn()?bimLlTitle(shell.getAttribute('data-tab')):bimProjectLabel();   /* __acad3dV406: the panel's own name; the bar has the project's */   /* __acad3dV115: the one derivation of the name */
       if(t.textContent!==pn){t.textContent=pn;did=true;}
     }
     if(s2){
@@ -81382,7 +81444,8 @@ function bimDcUseLast(){
      or moved from the keyboard as the W3C's window splitter is (role separator, its value, the arrow
      keys, Home and End, Enter to shut the panel). A computer's, and a tablet's on its side: a phone's
      and an upright tablet's drawer keeps its width, as Properties' sheet and drawer do. */
-  var BIM_LEFT_KEY='acad3dLeftPanel',BIM_LEFT_MIN=242,BIM_LEFT_MAX=560,BIM_LEFT_KEEP=320,BIM_LEFT_RAIL=54;
+  var BIM_LEFT_KEY='acad3dLeftPanel',BIM_LEFT_MIN=242,BIM_LEFT_MAX=560,BIM_LEFT_KEEP=320;
+  function bimLeftRail(){return bimLlOn()?64:54;}   /* __acad3dV406: with names under its icons; --rail-w in css/shell/left-list.css */
   function bimLeftPrefs(){try{var v=JSON.parse(localStorage.getItem(BIM_LEFT_KEY)||'null');return v&&typeof v==='object'?v:{};}catch(eL){return {};}}
   function bimLeftSave(p){try{localStorage.setItem(BIM_LEFT_KEY,JSON.stringify(p));}catch(eW){}}
   /* the widest it may be now: the drawing keeps BIM_LEFT_KEEP px beside Properties, where Properties
@@ -81390,7 +81453,7 @@ function bimDcUseLast(){
   function bimLeftMax(){
     var rp=document.getElementById('a3d-right'),rw=0,cs;
     if(rp&&!document.body.classList.contains('a3d-revitdock')){cs=getComputedStyle(rp);if(cs.display!=='none'&&cs.position!=='absolute'&&cs.position!=='fixed')rw=rp.getBoundingClientRect().width;}   /* __acad3dV322: docked, it is in this panel */
-    return Math.max(BIM_LEFT_MIN,Math.min(BIM_LEFT_MAX,Math.floor((window.innerWidth||0)-BIM_LEFT_RAIL-rw-BIM_LEFT_KEEP)));
+    return Math.max(BIM_LEFT_MIN,Math.min(BIM_LEFT_MAX,Math.floor((window.innerWidth||0)-bimLeftRail()-rw-BIM_LEFT_KEEP)));
   }
   /* the width the panel gets: the one kept, within what the screen allows now; the one kept stays */
   function bimLeftW(){var p=bimLeftPrefs();return typeof p.w==='number'&&isFinite(p.w)?Math.max(BIM_LEFT_MIN,Math.min(bimLeftMax(),Math.round(p.w))):BIM_LEFT_MIN;}
@@ -81432,7 +81495,7 @@ function bimDcUseLast(){
       var w=Math.round(Math.max(BIM_LEFT_MIN,Math.min(bimLeftMax(),dr.w+ev.clientX-dr.x)));
       if(w===dr.now)return;
       dr.now=w;
-      root.style.setProperty('--a3d-lp-w',w+'px');root.style.setProperty('--a3d-left-w',(BIM_LEFT_RAIL+w)+'px');
+      root.style.setProperty('--a3d-lp-w',w+'px');root.style.setProperty('--a3d-left-w',(bimLeftRail()+w)+'px');
     });
     function end(ev,keep){
       if(!dr||ev.pointerId!==dr.id)return;
@@ -81460,8 +81523,8 @@ function bimDcUseLast(){
       var sh=document.getElementById('a3d-shell'),w=bimLeftW(),g=document.getElementById('a3d-lgrip');
       document.documentElement.style.setProperty('--a3d-lp-w',w+'px');   /* __acad3dV166b */
       document.documentElement.style.setProperty('--a3d-left-w',
-        bimCsLeft()||(A3D_SHELL_TIER==='phone'?'0px':A3D_SHELL_TIER==='overlay'?'54px':   /* __acad3dV149: a drawer leaves the drawing where it is */
-        (sh&&sh.classList.contains('collapsed'))?'54px':(BIM_LEFT_RAIL+w)+'px'));   /* __acad3dV377: the clean screen draws to the edge */
+        bimCsLeft()||(A3D_SHELL_TIER==='phone'?'0px':A3D_SHELL_TIER==='overlay'?bimLeftRail()+'px':   /* __acad3dV149: a drawer leaves the drawing where it is */
+        (sh&&sh.classList.contains('collapsed'))?bimLeftRail()+'px':(bimLeftRail()+w)+'px'));   /* __acad3dV377: the clean screen draws to the edge */
       if(g){g.setAttribute('aria-valuenow',String(w));g.setAttribute('aria-valuemin',String(BIM_LEFT_MIN));g.setAttribute('aria-valuemax',String(bimLeftMax()));}
       var b=document.querySelector('#a3d-leftpanel [data-lpwidth]'),nx=bimLeftNext();
       if(b){b.setAttribute('aria-label','Panel width '+w+' px: '+(nx>w?'widen to '+nx:'back to '+nx));b.title=b.getAttribute('aria-label');}
@@ -89148,22 +89211,29 @@ function bimStRows(w){
   return out.sort(function(a,b){return b.elev-a.elev;});
 }
 function bimStAreaText(a){return a>0?bimUnAreaOr(a,bimLvGroup(bimDispNum(a,0))+' m\u00b2'):'';}
+/* __acad3dV406: to the inch in the list; the whole figure is the field's own, and its title */
+function bimStInch(m){return bimUnFeet()?bimDispLen(Math.round(m/0.0254)*0.0254):bimDispNum(m,2)+' m';}
+function bimStField(ll,attrs,m){var h=bimUnField(attrs,m);return ll&&bimUnFeet()?h.replace(/ value="[^"]*">$/,' value="'+bimEsc(bimStInch(m))+'">'):h;}
 function bimStHtml(){
-  var L=bimStWhich(),w=bimStNow(L),R=bimStRows(w),P=bimSpOpen(),F=P?bimStFaint(A3D.levels,P.id,A3D_SP.eyes):{},T=A3D_ST,h,mass=w&&w.kind==='mass',fix=w&&w.kind==='made';
-  h='<div class="a3d-palhd a3d-st-hd"><span>Storeys</span>'+
+  var L=bimStWhich(),w=bimStNow(L),R=bimStRows(w),P=bimSpOpen(),F=P?bimStFaint(A3D.levels,P.id,A3D_SP.eyes):{},T=A3D_ST,h,mass=w&&w.kind==='mass',fix=w&&w.kind==='made',ll=bimLlOn(),q=ll?bimLlQ():'',bt;
+  if(q&&!R.some(function(r){return String(r.name).toLowerCase().indexOf(q)>=0;}))return '';   /* __acad3dV406 */
+  bt='<button type="button" class="a3d-palbtn" data-st="less" title="'+(fix?'Changed in BIM':'Take away the top storey')+'" aria-label="Take away the top storey"'+(fix?' disabled':'')+'>\u2212</button>'+
+    '<button type="button" class="a3d-palbtn" data-st="more" title="'+(fix?'Changed in BIM':mass?'One storey more':'Add storeys')+'" aria-label="Add storeys"'+(fix?' disabled':'')+(T.form?' aria-expanded="true"':'')+'>+</button>';
+  h=ll?bimLlHead('storeys','Storeys',R.length,(L.length?'<select id="a3d-st-which" aria-label="Which building">'+L.map(function(x){return '<option value="'+bimEsc(x.k)+'"'+(x===w?' selected':'')+'>'+bimEsc(x.t)+'</option>';}).join('')+'<option value="new">New building</option></select>':'')+bt):'<div class="a3d-palhd a3d-st-hd"><span>Storeys</span>'+
     (L.length>1?'<select id="a3d-st-which" aria-label="Which building">'+L.map(function(x){return '<option value="'+bimEsc(x.k)+'"'+(x===w?' selected':'')+'>'+bimEsc(x.t)+'</option>';}).join('')+'</select>':'')+
-    '<span class="a3d-palbtns"><button type="button" class="a3d-palbtn" data-st="less" title="'+(fix?'Changed in BIM':'Take away the top storey')+'" aria-label="Take away the top storey"'+(fix?' disabled':'')+'>\u2212</button>'+
-    '<button type="button" class="a3d-palbtn" data-st="more" title="'+(fix?'Changed in BIM':mass?'One storey more':'Add storeys')+'" aria-label="Add storeys"'+(fix?' disabled':'')+(T.form?' aria-expanded="true"':'')+'>+</button></span></div>';
+    '<span class="a3d-palbtns">'+bt+'</span></div>';
+  if(ll&&!bimLlOpen('storeys')&&!T.form)return h;
   if(T.form&&!mass&&!fix)h+='<div class="a3d-st-form"><label>How many <input type="number" id="a3d-st-n" min="1" max="60" step="1" value="1"></label><label>Height '+bimUnField('id="a3d-st-h"',T.n||bimUnNice(3))+'</label>'+
     '<label>Where <select id="a3d-st-w"><option value="up">On top</option><option value="down">Basement</option></select></label>'+
     '<span><button type="button" class="a3d-palbtn" data-st="shut">Cancel</button> <button type="button" class="a3d-palbtn pri" data-st="add">Add</button></span></div>';
   h+='<div class="a3d-st-rows">'+R.map(function(r,i){
+    if(q&&String(r.name).toLowerCase().indexOf(q)<0)return '';
     var on=!!P&&r.lv===P.id,eye=r.lv&&F[r.lv];
     return '<div class="a3d-st-row'+(on?' on':'')+'" data-sti="'+i+'">'+
       (T.name&&T.name===r.lv?'<input type="text" class="a3d-st-name" id="a3d-st-nm" maxlength="40" value="'+bimEsc(r.name)+'" aria-label="Name of the storey">':
         '<button type="button" class="a3d-st-go" data-st="go"'+(on?' aria-current="true"':'')+' title="Open its plan"><b>'+bimEsc(r.name||'Storey')+'</b><small>'+bimStAreaText(r.area)+'</small></button>')+
-      (r.set?bimUnField('class="a3d-st-h" data-sth="'+bimEsc(r.lv)+'" aria-label="Height of '+bimEsc(r.name)+'" title="Height, floor to floor"',r.h):
-        '<span class="a3d-st-h" title="'+(mass?'Every storey of a mass has the height its use gives':'Its height is changed in BIM')+'">'+bimUnLenOr(r.h,bimDispNum(r.h,2)+' m')+'</span>')+
+      (r.set?bimStField(ll,'class="a3d-st-h" data-sth="'+bimEsc(r.lv)+'" aria-label="Height of '+bimEsc(r.name)+'" title="Height, floor to floor'+(ll?': '+bimEsc(bimDispLen(r.h)):'')+'"',r.h):
+        '<span class="a3d-st-h" title="'+(mass?'Every storey of a mass has the height its use gives':'Its height is changed in BIM')+'">'+(ll?bimStInch(r.h):bimUnLenOr(r.h,bimDispNum(r.h,2)+' m'))+'</span>')+
       (P&&r.lv&&!on?'<button type="button" class="a3d-st-i'+(eye?' lit':'')+'" data-st="eye" aria-pressed="'+!!eye+'" title="Show it under this plan" aria-label="Show '+bimEsc(r.name)+' under this plan">'+BIM_ST_EYE+'</button>':'')+
       '<button type="button" class="a3d-st-i" data-st="menu" title="More" aria-label="More for '+bimEsc(r.name)+'">\u22ef</button></div>';
   }).join('')+'</div>';
@@ -89313,6 +89383,7 @@ function bimStMenu(w,R,r,x,y){
 }
 function bimStPress(ev){
   var t=ev.target.closest&&ev.target.closest('[data-st]'),k=t&&t.getAttribute('data-st'),w,R,r,q;
+  if(!t&&ev.target.closest&&ev.target.closest('[data-a3dbgrp]')){bimBrowserToggle('storeys');bimStForce();return;}   /* __acad3dV406 */
   if(!t||t.disabled)return;
   w=bimStNow(bimStWhich());R=bimStRows(w);q=t.closest('[data-sti]');r=q?R[+q.getAttribute('data-sti')]:null;
   if(k==='go'&&r)bimStGo(w,R,r);
@@ -89330,7 +89401,8 @@ function bimStPress(ev){
 }
 function bimStChange(ev){
   var t=ev.target,v,l;
-  if(t.id==='a3d-st-which'){A3D_ST.pick=t.value;A3D_ST.form=null;l=t.value.split(':');if(l[0]==='b'&&l[1]!==A3D.activeBuilding&&A3D.buildings.some(function(b){return b.id===t.value.slice(2);}))setActiveBuilding(t.value.slice(2));bimStForce();}
+  if(t.id==='a3d-st-which'&&t.value==='new'){bimStForce();addBuilding();A3D_ST.pick='b:'+A3D.activeBuilding;bimStForce();}   /* __acad3dV406 */
+  else if(t.id==='a3d-st-which'){A3D_ST.pick=t.value;A3D_ST.form=null;l=t.value.split(':');if(l[0]==='b'&&l[1]!==A3D.activeBuilding&&A3D.buildings.some(function(b){return b.id===t.value.slice(2);}))setActiveBuilding(t.value.slice(2));bimStForce();}
   else if(t.id==='a3d-st-only'){A3D_SP.only=t.checked;paint();bimStDraw();}
   else if(t.id==='a3d-st-nm'){
     v=String(t.value).trim();l=bimLevelById(A3D_ST.name);A3D_ST.name='';
@@ -92223,6 +92295,104 @@ function bimXvNext(state,action) {
       '<span class="a3d-bname">'+bimEsc(label)+'</span>'+
       (extra||'')+'</div>';
   }
+/* left-list.js -- V406: the Project panel's one list, as rows: five heads and, under an open one, its things, each once. Never a third level.
+   Pure (tests/unit/v406.test.mjs); ui/left-list-run.js draws it. docs/work-orders/v406/SPEC.md. */
+/* each head: its id, its name, what its Add makes */
+var BIM_LL_HEADS=[['storeys','Storeys','storey'],['views','Views','view'],['sheets','Sheets','sheet'],['schedules','Schedules',''],['families','Families','family']];
+function bimLlTree(d,open){
+  var out=[];
+  BIM_LL_HEADS.forEach(function(k){
+    var seen={},items=(d[k[0]]||[]).filter(function(x){if(seen['i:'+x.id])return false;seen['i:'+x.id]=1;return true;}),is=!!(open&&open[k[0]]);
+    out.push({id:k[0],name:k[1],depth:0,count:items.length,add:k[2],open:is});
+    if(is)items.forEach(function(x){out.push({id:x.id,name:x.name,depth:1,kind:k[0]});});
+  });
+  return out;
+}
+/* the rows whose name holds what was typed, each group after its head */
+function bimLlSeek(rows,q){
+  var s=String(q===null||q===undefined?'':q).trim().toLowerCase(),out=[],head=null;
+  if(!s)return rows;
+  rows.forEach(function(r){
+    if(r.depth===0){head=r;return;}
+    if(String(r.name).toLowerCase().indexOf(s)<0)return;
+    if(head){out.push(head);head=null;}
+    out.push(r);
+  });
+  return out;
+}
+/* left-list-run.js -- V406: the left panel of the clean screen. Its rail has names, its five panels have one head, and the Project panel is one list
+   (ui/left-list.js). The full screen keeps the browser it had (sheets/presentation-panel.js). A press on a row is answered where it was, in
+   ui/build-ui.js, by the same data- names; the storeys are drawn by bim/storeys-run.js under this list's head. */
+var BIM_LL_TABS={browser:'Project',layers:'Layers',assets:'Library',analyze:'Analyze',presentation:'Present'};
+var BIM_LL_RAIL=['browser','layers','assets','analyze','presentation'],BIM_LL_WAS=['layers','presentation','browser','assets','analyze'];
+var BIM_LL_CAR='<svg class="a3d-ll-car" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+var BIM_LL_ADD={view:'Save this view',sheet:'New sheet',family:'Add a family',storey:'Add storeys'};
+var BIM_LL_NONE={sheets:'No sheets yet',families:'No families yet',views:'',schedules:''};
+var A3D_LL={asked:false};
+function bimLlOn(){return A3D_CS.ready&&bimCsClean();}
+function bimLlQ(){return String(A3D.browserFilter||'').trim().toLowerCase();}
+function bimLlOpen(id){return !!bimLlQ()||!!A3D_BROWSER_OPEN[id];}
+/* one head: its name opens and shuts it, extra stands before its Add */
+function bimLlHead(id,name,count,extra){
+  var o=bimLlOpen(id);
+  return '<div class="a3d-ll-hd" data-llh="'+id+'"><button type="button" class="a3d-ll-nm" data-a3dbgrp="'+id+'" aria-expanded="'+o+'">'+BIM_LL_CAR+'<b>'+bimEsc(name)+'</b><span class="a3d-bcount">'+count+'</span></button>'+(extra||'')+'</div>';
+}
+/* what the list holds: each thing with how its row is pressed, whether it is the one open, a note beside it, what takes it away */
+function bimLlData(){
+  var cur=bimViewCur(),own=cur==='own',V=[],S=[],F,lays=bimPresData().boards.filter(function(b){return b.drawing;}),paper=!!(el.sheetview&&el.sheetview.classList.contains('open'));
+  V.push({id:'own',name:'Project model',at:'data-lladd="model"',on:own&&A3D_VIEW.kind==='3d'&&!A3D.activeViewId&&!paper&&!A3D_CLB.open,t:'The model in 3D'});
+  A3D.views.forEach(function(v){V.push({id:'v:'+v.id,name:v.name,at:'data-a3dbviewgo="'+bimEsc(v.id)+'"',on:own&&A3D.activeViewId===v.id,note:v.section?'Section':v.flat?'2D':'',del:'data-a3dbviewdel="'+bimEsc(v.id)+'"',t:'Open this view'});});
+  ['front','back','left','right'].forEach(function(k){V.push({id:'e:'+k,name:VIEWS[k].label,at:'data-a3dbviewpreset="'+k+'"',on:own&&A3D_VIEW.kind==='elev'&&A3D_VIEW.id===k});});
+  bimViewsFor(null).forEach(function(id){var v=bimViewById(id);if(id!=='own')V.push({id:id,name:v.name,at:'data-a3dbvw="'+id+'"',on:id===cur,t:'Open '+v.name});});
+  lays.forEach(function(b){S.push({id:b.id,name:bimLyLabel(b.num,b.name),at:'data-a3dbsheetgo="'+bimEsc(b.id)+'"',on:bimClbWhich()===b.id&&A3D_CLB.open});});
+  A3D.sheets.forEach(function(s){S.push({id:s.id,name:bimSheetLabel(s),at:'data-a3dbsheetgo="'+bimEsc(s.id)+'"',on:A3D.activeSheetId===s.id&&paper,del:'data-a3dbsheetdel="'+bimEsc(s.id)+'"'});});
+  F=bimLibEntries('model').map(function(f){return {id:f.id,name:f.name,cat:String(f.category||''),at:'data-a3dbfam="'+bimEsc(f.id)+'"',note:f.category||'',del:'data-a3dbfamdel="'+bimEsc(f.id)+'"',t:'Press, then press where it goes'};})
+    .sort(function(a,b){return a.cat.localeCompare(b.cat)||String(a.name).localeCompare(String(b.name));});
+  return {views:V,sheets:S,families:F,schedules:bimScheduleKeys().filter(function(k){return SCHEDULE_DEFS[k];}).map(function(k){
+    return {id:k,name:SCHEDULE_DEFS[k].label,at:'data-a3dbsched="'+k+'"',on:!!(el.schedcat&&el.schedcat.value===k&&el.schedwrap&&el.schedwrap.classList.contains('open')),n:function(){try{return SCHEDULE_DEFS[k].build().length;}catch(e){return '';}}};})};
+}
+function bimLlHtml(){
+  var d=bimLlData(),by={},open={},q=bimLlQ(),R;
+  ['views','sheets','schedules','families'].forEach(function(k){open[k]=bimLlOpen(k);d[k].forEach(function(x){by[k+':'+x.id]=x;});});
+  R=bimLlSeek(bimLlTree(d,open).filter(function(r){return r.id!=='storeys'||r.depth;}),q);   /* the storeys are drawn by their own panel */
+  return R.map(function(r){
+    var x,n;
+    if(!r.depth)return bimLlHead(r.id,r.name,r.count,r.add?'<button type="button" class="a3d-ll-add" data-lladd="'+r.add+'" title="'+BIM_LL_ADD[r.add]+'" aria-label="'+BIM_LL_ADD[r.add]+'"'+(r.add==='family'?' aria-haspopup="menu"':'')+'>+</button>':'')+
+      (r.open&&!r.count&&BIM_LL_NONE[r.id]?'<div class="a3d-ll-none">'+BIM_LL_NONE[r.id]+'</div>':'');
+    x=by[r.kind+':'+r.id];n=x.n?x.n():x.note||'';
+    return '<div class="a3d-ll-row'+(x.on?' on':'')+'"><button type="button" class="a3d-ll-go" '+x.at+(x.on?' aria-current="true"':'')+(x.t?' title="'+bimEsc(x.t)+'"':'')+'><span class="a3d-bname">'+bimEsc(r.name)+'</span>'+
+      (n!==''?'<small>'+bimEsc(n)+'</small>':'')+'</button>'+(x.del?'<button type="button" class="a3d-bdel" '+x.del+' title="Take it away" aria-label="Take '+bimEsc(r.name)+' away">\u00d7</button>':'')+'</div>';
+  }).join('');
+}
+/* what a button in the list is, to find it again after a new drawing */
+function bimLlKeyOf(b){var i,a;if(!b)return '';for(i=0;i<b.attributes.length;i++){a=b.attributes[i];if(/^data-(a3db|lladd)/.test(a.name))return '['+a.name+'="'+a.value.replace(/["\\]/g,'\\$&')+'"]';}return '';}
+function bimLlDraw(){
+  var b=el.browser,h=bimLlHtml(),k='',f;
+  if(!h&&bimLlQ())h='<div class="a3d-ll-none" role="status">'+(bimStHtml()?'':'Nothing in the project by that name')+'</div>';
+  if(!b||b._ll===h)return;
+  f=document.activeElement;if(f&&b.contains(f))k=bimLlKeyOf(f);
+  b._ll=h;b.innerHTML=h;
+  f=k&&b.querySelector(k);if(f)f.focus({preventScroll:true});
+}
+/* an Add pressed, or Project model */
+function bimLlPress(k,b){
+  var r;
+  if(k==='model'){if(bimViewCur()!=='own'||A3D_CLB.open)bimCsRun('view:own',true);if(A3D_VIEW.kind!=='3d'||A3D.activeViewId)bimActivateView('3d');setTimeout(refreshBrowser,300);}
+  else if(k==='view')bimSaveCurrentView();
+  else if(k==='sheet')bimOpenNewSheetDlg();
+  else if(k==='family'){r=b.getBoundingClientRect();bimLtMenuOpen(r.right-200,r.bottom+4,[['From what is selected','save'],['Import a model (OBJ, STL, SketchUp)','import']],function(x){(x==='save'?document.getElementById('a3d-famsave'):document.getElementById('a3d-famimport')).click();});}
+}
+/* the rail in the order of its names, the search over the whole list; the full screen has them as they stood */
+function bimLlMode(){
+  var on=bimLlOn(),rail=document.getElementById('a3d-rail'),q=document.querySelector('.a3d-bsearch'),st=document.getElementById('a3d-storeys'),at;
+  if(rail&&(at=rail.querySelector('.a3d-railbtn[data-tab="bimcraft"]')))(on?BIM_LL_RAIL:BIM_LL_WAS).forEach(function(t){var b=rail.querySelector('.a3d-railbtn[data-tab="'+t+'"]');if(b)rail.insertBefore(b,at);});
+  if(q&&st&&el.browser)st.parentNode.insertBefore(q,on?st:el.browser);
+  if(q){q=q.querySelector('input');q.placeholder=on?'Search the project':'Search';q.setAttribute('aria-label','Search the project');}
+  if(el.browser)el.browser._ll='';
+  if(!A3D_LL.asked){A3D_LL.asked=true;A3D_BROWSER_OPEN.storeys=true;}
+  refreshBrowser();bimStForce();bimCleanShell();
+}
+function bimLlTitle(tab){return BIM_LL_TABS[tab]||'Project';}
   /* ================= __acad3dV116: Model and layout tabs =================
      AutoCAD's tabs at the left of the status bar: Model, then one tab per sheet, then + for a new
      one. Drawn from A3D.sheets on every refresh -- the same list the Project Browser's Sheets group
@@ -99300,6 +99470,7 @@ window.__a3dVd={place:function(src,at){return bimVdPlace(src,at||null);},update:
     bimStSoon();   /* __acad3dV391 */
     bimRtSoon();bimArSoon(A3D_AR.owned);   /* __acad3dV392 */
     if(!el.browser)return;
+    if(bimLlOn()){bimLlDraw();return;}   /* __acad3dV406 */
     var h='',i,O=A3D_BROWSER_OPEN;
     h+=bimViewsBrowserHtml();   /* __acad3dV349b: the workspaces and their views, first */
 
@@ -106664,7 +106835,7 @@ function bimCsApply(){
   if(!clean){b.classList.remove('a3d-cs-props');P.inset=0;}
   if(sh&&!bimShellOverlay()&&!P.app)sh.classList.toggle('collapsed',clean&&!st.panel);
   if(box)bimCsSeat(box);
-  bimDockApply();bimRightApply();bimShellDockW();bimRibRender();bimTPalPlace();
+  bimDockApply();bimRightApply();bimShellDockW();bimRibRender();bimTPalPlace();bimLlMode();
   bimPbDraw();
   try{window.dispatchEvent(new Event('resize'));}catch(e){}
   return true;
@@ -112573,6 +112744,7 @@ function bimWdNote(q,T){
         }
         return;
       }
+      if((b=cl('[data-lladd]'))){bimLlPress(b.getAttribute('data-lladd'),b);return;}   /* __acad3dV406 */
       if(g){bimBrowserToggle(g.getAttribute('data-a3dbgrp'));return;}
       var vw=ev.target.closest&&ev.target.closest('[data-a3dbvw]');   /* __acad3dV349b: a view of a workspace */
       if(vw){bimViewsBrowserPick(vw.getAttribute('data-a3dbvw'),vw.getAttribute('data-a3dbws'));setTimeout(refreshBrowser,300);return;}

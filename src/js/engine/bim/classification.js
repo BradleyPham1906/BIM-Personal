@@ -1,6 +1,7 @@
 import { A3D, el } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
+import { bimSelectByRule } from '../layers/select-change.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { saveSoon } from '../core/objects-save.js';
@@ -82,7 +83,7 @@ import { closeDlg } from '../ui/touch-input.js';
         return '<div class="a3d-dlgrow">'+
           '<input type="text" data-clsf="code" data-clsid="'+c.id+'" value="'+bimEsc(c.code)+'" style="max-width:100px" title="Code">'+
           '<input type="text" data-clsf="description" data-clsid="'+c.id+'" value="'+bimEsc(c.description)+'" placeholder="Description" style="flex:1 1 auto" title="Description">'+
-          '<span class="a3d-pstatic" title="Objects using this classification">'+n+'</span>'+
+          '<button type="button" data-clssel="'+c.id+'" title="Select what has this classification"'+(n?'':' disabled')+'>Select '+n+'</button>'+   /* __acad3dV406: the browser's row did this; its new list has no classifications */
           '<button data-clsdel="'+c.id+'" title="Delete">×</button></div>';
       }).join('');
     }
@@ -106,6 +107,8 @@ import { closeDlg } from '../ui/touch-input.js';
       }
       var del=ev.target&&ev.target.closest?ev.target.closest('[data-clsdel]'):null;
       if(del){removeClassification(del.getAttribute('data-clsdel'));reopen();return;}
+      var pick=ev.target&&ev.target.closest?ev.target.closest('[data-clssel]'):null;
+      if(pick){closeDlg();bimSelectByRule(A3D.objs.filter(function(o){return o.classId===pick.getAttribute('data-clssel');}));return;}
       var b=ev.target&&ev.target.closest?ev.target.closest('[data-a3dlg]'):null;
       if(b)closeDlg();
     });

@@ -98,6 +98,7 @@ import {
   bimSheetDblClick, bimSheetPointerDown, bimSheetPointerMove, bimSheetPointerUp, bimSheetWheel
 } from '../sheets/viewports.js';
 import { bimBrowserToggle } from './project-browser.js';
+import { bimLlPress } from './left-list-run.js';
 import { A3D_LT_EDITING, bimLayoutRename, bimLayoutTabMenu, bimLtMenuClose } from '../sheets/layout-tabs.js';
 import { bimLoGo, bimLoOpenSheet } from '../sheets/layout-open.js';
 import { bimLayoutAddMenu, bimPresOpenBoard } from '../sheets/boards.js';
@@ -403,6 +404,7 @@ import { size } from './canvas-size.js';
         }
         return;
       }
+      if((b=cl('[data-lladd]'))){bimLlPress(b.getAttribute('data-lladd'),b);return;}   /* __acad3dV406 */
       if(g){bimBrowserToggle(g.getAttribute('data-a3dbgrp'));return;}
       var vw=ev.target.closest&&ev.target.closest('[data-a3dbvw]');   /* __acad3dV349b: a view of a workspace */
       if(vw){bimViewsBrowserPick(vw.getAttribute('data-a3dbvw'),vw.getAttribute('data-a3dbws'));setTimeout(refreshBrowser,300);return;}
