@@ -28,6 +28,7 @@ var BIM_WORDS=[
   [['base plate','steel connection'],['craft:detail:act:baseplate','craft:detail:act:sheartabs','cmd:DETAIL']],
   [['shear tab'],['craft:detail:act:sheartabs']],
   [['lot','draw a lot','draw the site','parcel','plot','site boundary','property boundary'],['cmd:DRAWLOT','cmd:PROPERTYLINE']],
+  [['ai','assistant','claude','connect claude','chatbot','artificial intelligence','mcp'],['cmd:CLAUDE']],
   [['subdivide','subdivision','split the lot','split a lot','smaller lots','divide the land','plots','cul-de-sac'],['cmd:SPLITLOT']],
   [['parking','car park','parking lot','parking spaces','stalls'],['cmd:PARKING']],
   [['template','start from a template','homes','apartments','mixed use','warehouse','industrial','logistics'],['cmd:TEMPLATE']],

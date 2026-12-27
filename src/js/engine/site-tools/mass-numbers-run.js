@@ -98,8 +98,9 @@ function bimMnDone(){
   refreshProps();paint();saveSoon();bimPbDraw();
   if(/^(mass|all)$/.test(A3D_PA.open))bimPbOpen(A3D_PA.open);
 }
-/* n storeys: a promise of true, or false with the reason said. run: what a run of changes that is one undo step goes by, when not by the mass */
-function bimMnSet(id,n,run){
+/* n storeys: a promise of true, or false with the reason said. run: what a run of changes that is one undo step goes by, when not by the mass; sure: what stands on it has
+   been said already (V398) */
+function bimMnSet(id,n,run,sure){
   var o=objById(id),M,up,key;
   if(!bimMnIs(o))return Promise.resolve(false);
   M=bimMnOf(o);n=Math.round(Number(n));
@@ -114,7 +115,7 @@ function bimMnSet(id,n,run){
     bimMnDone();
     return true;
   }
-  if(up.length<2||A3D_MN.ok===key)return Promise.resolve(go());
+  if(sure||up.length<2||A3D_MN.ok===key)return Promise.resolve(go());
   return new Promise(function(res){
     bimFileAsk(up.length+' masses stand on this one','They move up or down with it.',[{k:'yes',label:'Move them with it',pri:true},{k:'cancel',label:'Cancel'}],function(k){
       if(k!=='yes'){bimMnDone();res(false);return;}
@@ -320,7 +321,7 @@ function bimMnWire(){
   window.addEventListener('blur',stop);   /* the window's own: a button drawn again also blurs */
 }
 export {
-  BIM_MN_MAX, bimMnCardHtml, bimMnFill, bimMnFits, bimMnIs, bimMnLand, bimMnList, bimMnLoops, bimMnNew,
-  bimMnNewPlan, bimMnOf, bimMnPut, bimMnRowHtml, bimMnSet, bimMnStack, bimMnUsage, bimMnUse, bimMnWhy,
-  bimMnWire
+  BIM_MN_BY, BIM_MN_MAX, bimMnCardHtml, bimMnFill, bimMnFits, bimMnIs, bimMnLand, bimMnList, bimMnLoops,
+  bimMnNew, bimMnNewPlan, bimMnOf, bimMnOver, bimMnPut, bimMnRowHtml, bimMnSet, bimMnStack, bimMnUsage,
+  bimMnUse, bimMnWhy, bimMnWire
 };

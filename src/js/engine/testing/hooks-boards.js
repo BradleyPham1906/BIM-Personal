@@ -124,6 +124,8 @@ import {
   bimLvAct, bimLvAddNumber, bimLvInsertField, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvTextPatch
 } from '../sheets/live-edit.js';
 import { bimWsChoose, bimWsCur } from '../ui/workspaces.js';
+import { bimClPlan, bimClRead, bimClRings } from '../ai/claude-tools.js';
+import { A3D_CL, bimClKey, bimClOff, bimClOn, bimClUrl } from '../ai/claude-link-run.js';
 import { A3D_OB, bimObApply, bimObCheck, bimObSummary } from '../ui/openbridge-ui.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 import {
@@ -271,6 +273,9 @@ import {
     src:function(id){var o=objById(id);return o&&o.bim&&o.bim.src?o.bim.src.from:null;},
     close:function(){bimFopClose();return true;}
   };
+  /* __acad3dV398: the link to Claude, for the suites */
+  window.__a3dClaude={url:function(u){return bimClUrl(u);},key:function(){return bimClKey();},st:function(){return {st:A3D_CL.st,say:A3D_CL.say,ask:A3D_CL.ask?A3D_CL.ask.name:'',last:A3D_CL.last};},
+    read:function(){return bimClRead();},plan:function(n,a){var p=bimClPlan(n,a);return p.error?{error:p.error}:{A:p.A,at:bimClRings(p.at)};},on:function(){return bimClOn();},off:function(){return bimClOff();}};
   /* __acad3dV397: the lot split into smaller lots, for the suites */
   window.__a3dLotSplit={lay:function(){return bimLsLay();},out:function(){return bimLsOut();},set:function(k,v){return bimLsPutSet(k,v);},rec:function(){var r=bimLsRec();return r?r.split:null;}};
   /* __acad3dV396: parking laid out from the steps, for the suites */
