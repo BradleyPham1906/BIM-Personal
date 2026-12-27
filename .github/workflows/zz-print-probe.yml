@@ -26,6 +26,5 @@ jobs:
       - env:
           LANGUAGE: en_GB
         run: |
-          lscpu | grep -E 'Model name|^CPU\(s\)'; bad=0
-          for i in 1 2 3; do node --import ./tests/e2e/full_screen/full_screen.mjs tests/e2e/bim_phase373_first_press_check.mjs > out.txt 2>&1 || bad=1; echo "run $i"; grep -E 'FAIL|Wall in a new|print|A3 at|part' out.txt | cut -c1-1700; done
-          exit $bad
+          lscpu | grep -E 'Model name'
+          for f in "" 1; do for q in plan phone disk; do echo "MODE fix=$f $q"; FIX=$f timeout 100 node --import ./tests/e2e/full_screen/full_screen.mjs tests/e2e/_t373.mjs $q 2>&1 | grep -E '   T |FAIL' | cut -c1-900; done; done
