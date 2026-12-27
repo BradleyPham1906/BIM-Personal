@@ -173,6 +173,8 @@ right click or a held finger opens what can be done.
 2026-12-26: V377 complete, the clean screen (`docs/work-orders/v377/`). One bar on top, at most nine tools for the step in use, Properties on selection, one thin line below. The
 ribbon opens from All tools, and Pin brings back the screen of before. Nothing was removed: a unit test holds the 1,490 commands of the build before.
 
+2026-12-27: V395 complete, the time zone (`docs/work-orders/v395/`): a country that keeps one time all over is answered in the app; elsewhere Open-Meteo, its second address and the US National Weather Service in turn. Open from the comparison: parking from the step path (rank 11); sharing and the assistant wait for a server.
+
 2026-12-26: V394 complete, views onto sheets and the look (`docs/work-orders/v394/`): the views in a list, dragged onto a sheet and updated in one press; the light look by one press with a light ground; the step's toolbar at any edge; panel layouts kept under a name. With it every line of the owner's list of gaps against Giraffe and Snaptrude that needs no server is built. Open: the time zone service (rank 10), parking from the path (rank 11); sharing and AI wait for the owner.
 2026-12-26: V393 complete, side handles and quick picks (`docs/work-orders/v393/`): an arrow on each side of the chosen building, a length then Tab then its angle, select the same, show only this, the last commands, two lots merged, a paste that stacks.
 2026-12-26: V392 complete, Program and Areas (`docs/work-orders/v392/`): the rooms in a table, asked for beside in the model, each changing the other; and a panel of areas against what is asked for.

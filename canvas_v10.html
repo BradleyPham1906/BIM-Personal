@@ -10597,8 +10597,23 @@ function bimTyKey(ev){
     a3dToast('Grid '+g.name+' placed');
     return g;
   }
+/* zone-table.js -- V395 (docs/work-orders/v395/SPEC.md): the 223 countries that keep one time all over, written by tools/zone_table.py from
+   the IANA time zone database's zone.tab and zone1970.tab (public domain), 2026-12-27. Never edited by hand. A row is a continent, then each
+   country's two letters (ISO 3166) with its zone's place: Asia/vnHo_Chi_Minh is vn, Asia/Ho_Chi_Minh. */
+var BIM_SZ_ONE=[
+  'Africa/aoLuanda bfOuagadougou biBujumbura bjPorto-Novo bwGaborone cfBangui cgBrazzaville ciAbidjan cmDouala djDjibouti dzAlgiers egCairo ehEl_Aaiun erAsmara etAddis_Ababa gaLibreville ghAccra gmBanjul gnConakry gqMalabo gwBissau keNairobi lrMonrovia lsMaseru lyTripoli maCasablanca mlBamako mrNouakchott mwBlantyre mzMaputo naWindhoek neNiamey ngLagos rwKigali sdKhartoum slFreetown snDakar soMogadishu ssJuba stSao_Tome szMbabane tdNdjamena tgLome tnTunis tzDar_es_Salaam ugKampala zaJohannesburg zmLusaka zwHarare',
+  'America/agAntigua aiAnguilla arArgentina/Buenos_Aires awAruba bbBarbados blSt_Barthelemy boLa_Paz bqKralendijk bsNassau bzBelize coBogota crCosta_Rica cuHavana cwCuracao dmDominica doSanto_Domingo gdGrenada gfCayenne gpGuadeloupe gtGuatemala gyGuyana hnTegucigalpa htPort-au-Prince jmJamaica knSt_Kitts kyCayman lcSt_Lucia mfMarigot mqMartinique msMontserrat niManagua paPanama peLima pmMiquelon prPuerto_Rico pyAsuncion srParamaribo svEl_Salvador sxLower_Princes tcGrand_Turk ttPort_of_Spain uyMontevideo vcSt_Vincent veCaracas vgTortola viSt_Thomas',
+  'Arctic/sjLongyearbyen',
+  'Asia/aeDubai afKabul amYerevan azBaku bdDhaka bhBahrain bnBrunei btThimphu cyNicosia geTbilisi hkHong_Kong ilJerusalem inKolkata iqBaghdad irTehran joAmman jpTokyo kgBishkek khPhnom_Penh kpPyongyang krSeoul kwKuwait kzAlmaty laVientiane lbBeirut lkColombo mmYangon moMacau myKuala_Lumpur npKathmandu omMuscat phManila pkKarachi psGaza qaQatar saRiyadh sgSingapore syDamascus thBangkok tjDushanbe tlDili tmAshgabat twTaipei uzSamarkand vnHo_Chi_Minh yeAden',
+  'Atlantic/bmBermuda cvCape_Verde fkStanley foFaroe gsSouth_Georgia isReykjavik shSt_Helena',
+  'Europe/adAndorra alTirane atVienna axMariehamn baSarajevo beBrussels bgSofia byMinsk chZurich czPrague deBerlin dkCopenhagen eeTallinn fiHelsinki frParis gbLondon ggGuernsey giGibraltar grAthens hrZagreb huBudapest ieDublin imIsle_of_Man itRome jeJersey liVaduz ltVilnius luLuxembourg lvRiga mcMonaco mdChisinau mePodgorica mkSkopje mtMalta nlAmsterdam noOslo plWarsaw roBucharest rsBelgrade seStockholm siLjubljana skBratislava smSan_Marino trIstanbul vaVatican',
+  'Indian/ccCocos cxChristmas ioChagos kmComoro mgAntananarivo muMauritius mvMaldives reReunion scMahe ytMayotte',
+  'Pacific/asPago_Pago ckRarotonga fjFiji guGuam mhMajuro mpSaipan ncNoumea nfNorfolk nrNauru nuNiue pnPitcairn pwPalau sbGuadalcanal tkFakaofo toTongatapu tvFunafuti vuEfate wfWallis wsApia'
+];
 /* site-zone.js -- V373 (docs/work-orders/v373/SPEC.md): the site's time zone, the pure part: read from Open-Meteo's answer, and
-   kept with the site's sun record. What the owner typed is never replaced; what the app found goes when the site moves. */
+   kept with the site's sun record. What the owner typed is never replaced; what the app found goes when the site moves.
+   V395 (docs/work-orders/v395/SPEC.md): where the zone comes from. A country that keeps one time all over is answered here, with no
+   service; anywhere else the free services are asked in turn, the next one as soon as one fails or keeps us waiting. */
 
 /* WO-02: the service's answer -> {tz, zone}: hours from UTC and the zone's IANA name; null when it holds no offset */
 function bimSzRead(js){
@@ -10617,6 +10632,58 @@ function bimSzKeep(sun,got,std){
   if(!typed){o.tz=typeof std==='number'?std:got.tz;o.tzAuto=true;}
   if(got.zone)o.zone=got.zone;
   return o;
+}
+/* V395: the zone of a country that keeps one time all over; '' for any other, and where the place is too far from that zone's hours to be
+   the country's own land (Reunion and Guadeloupe are found as France). std: a zone's name -> its standard hours from UTC, or null */
+function bimSzHome(cc,lon,std){
+  var i,j,at,W,z,h;
+  cc=String(cc||'').toLowerCase();
+  if(!/^[a-z]{2}$/.test(cc)||typeof lon!=='number'||!isFinite(lon))return '';
+  for(i=0;i<BIM_SZ_ONE.length;i++){
+    at=BIM_SZ_ONE[i].indexOf('/');W=BIM_SZ_ONE[i].slice(at+1).split(' ');
+    for(j=0;j<W.length;j++)if(W[j].slice(0,2)===cc){
+      z=BIM_SZ_ONE[i].slice(0,at+1)+W[j].slice(2);h=std(z);
+      if(h===null)return '';
+      at=Math.abs(h-lon/15)%24;
+      return Math.min(at,24-at)<=1.9?z:'';
+    }
+  }
+  return '';
+}
+/* the services for a place, in the order they are asked: {host, url, gov}. The National Weather Service knows the United States only:
+   cc says so where the country is known, else the place does */
+function bimSzAsks(lat,lon,cc){
+  var us=cc?String(cc).toLowerCase()==='us':(lat>=24.4&&lat<=49.5&&lon>= -125&&lon<= -66.9)||(lat>=51&&lat<=71.6&&lon<= -129)||(lat>=18.8&&lat<=28.5&&lon>= -178.5&&lon<= -154.7);
+  var q='?latitude='+lat.toFixed(4)+'&longitude='+lon.toFixed(4)+'&timezone=auto';
+  var L=[{host:'api.open-meteo.com',url:'https://api.open-meteo.com/v1/forecast'+q},{host:'air-quality-api.open-meteo.com',url:'https://air-quality-api.open-meteo.com/v1/air-quality'+q}];
+  if(us)L.push({host:'api.weather.gov',url:'https://api.weather.gov/points/'+Math.round(lat*1e3)/1e3+','+Math.round(lon*1e3)/1e3,gov:true});
+  return L;
+}
+/* the National Weather Service's answer -> {tz, zone}, in standard time; null when it names no zone this browser knows */
+function bimSzReadGov(js,std){
+  var z=js&&js.properties&&js.properties.timeZone,h=typeof z==='string'&&z?std(z):null;
+  return typeof h==='number'?{tz:h,zone:z}:null;
+}
+/* the first good answer of ask(L[0]), ask(L[1]) ...: the next is asked when the newest fails, or has said nothing for wait ms. None:
+   rejects with each one's error, in order */
+function bimSzFirst(L,ask,wait){
+  return new Promise(function(res,rej){
+    var E=[],i=0,left=L.length,over=false,t=0;
+    function end(f,v){over=true;clearTimeout(t);f(v);}
+    function next(){
+      var k=i;
+      clearTimeout(t);
+      if(over||k>=L.length)return;
+      i++;
+      if(i<L.length)t=setTimeout(next,wait);
+      ask(L[k]).then(function(g){if(!over)end(res,g);},function(e){
+        E[k]=e;left--;
+        if(over)return;
+        if(!left)end(rej,E);else if(k===i-1)next();
+      });
+    }
+    next();
+  });
 }
   /* ================= __acad3dV107: sun position =================
      The NOAA Solar Calculator equations (after Meeus, Astronomical Algorithms) as NOAA's
@@ -63621,6 +63688,7 @@ function bimDlPrompt(n){
    the status bar, with Stop and Try again. Each part is one undo step. A part that comes after the site has moved or another project
    was opened is dropped. The zone is asked for on its own too: when an address is found, and by Analyze when the site has none. */
 var A3D_STU={seq:0,key:'',run:false,P:{},got:null,stops:[],timer:0,html:{},zone:null,why:'',hide:0,on:false};
+var BIM_STU_NEXT=2000;   /* ms a service may say nothing before the next is asked too (V395) */
 var BIM_STU_PARTS=[['zone','time zone'],['ground','ground'],['around','buildings, roads, rail and water']];
 /* the site a request is for: its place, its north and its project */
 function bimStuKey(){var o=bimMapOrigin();return o?[A3D_DOCS.active,o.lat,o.lon,bimTrueNorthDeg()].join('|'):'';}
@@ -63630,38 +63698,55 @@ function bimStuNoZone(){var m=bimSunNow(true).missing;return !!m&&m.length===1&&
 function bimStuIdle(){
   return new Promise(function(res){(function look(){if(A3D.sk||A3D_PA.down)setTimeout(look,200);else res();})();});
 }
-/* ---- the zone: a promise of '', or why it did not come ---- */
+/* the country the site was found in, while the site is still there (0.02 degrees, 2 km at most); '' when it is not known (V395) */
+function bimStuCountry(o){
+  var p=bimStdPlace();
+  return p&&p.src==='search'&&Math.abs(p.lat-o.lat)<=0.02&&Math.abs(p.lon-o.lon)<=0.02?p.cc:'';
+}
+/* ---- the zone: a promise of '', or why it did not come. V395: the country's own where it keeps one time all over, else the first
+   service that answers ---- */
 function bimStuZone(){
-  var S=A3D_STU,key=bimStuKey(),sun=A3D.site&&A3D.site.sun||{},o=bimMapOrigin(),url;
+  var S=A3D_STU,key=bimStuKey(),sun=A3D.site&&A3D.site.sun||{},o=bimMapOrigin(),cc,home,L;
   if(!o)return Promise.resolve('the site has no location yet');
   if(bimSunNum(sun.tz)&&sun.zone)return Promise.resolve('');
   if(typeof fetch!=='function')return Promise.resolve('this browser cannot fetch it');
   if(S.zone&&S.zone.key===key)return S.zone.p;
-  url='https://api.open-meteo.com/v1/forecast?latitude='+o.lat.toFixed(4)+'&longitude='+o.lon.toFixed(4)+'&timezone=auto';
-  function ask(again){
-    return bimMcFetch(url).then(function(r){return r.json().then(null,function(){throw {bad:true};});}).then(function(js){var g=bimSzRead(js);if(!g)throw {bad:true};return g;},
-      function(e){if(again&&!(e&&(e.http||e.timeout||e.bad)))return ask(false);throw e;});   /* a dropped line is asked once more */
+  function std(z){return bimSunZoneStd(z,new Date().getFullYear());}
+  cc=bimStuCountry(o);home=bimSzHome(cc,o.lon,std);L=bimSzAsks(o.lat,o.lon,cc);
+  function ask(q,again){
+    return bimMcFetch(q.url).then(function(r){return r.json().then(null,function(){throw {bad:true};});}).then(function(js){var g=q.gov?bimSzReadGov(js,std):bimSzRead(js);if(!g)throw {bad:true};return g;},
+      function(e){if(again&&!(e&&(e.http||e.timeout||e.bad)))return ask(q,false);throw e;});   /* a dropped line is asked once more */
   }
   S.zone={key:key};
-  S.zone.p=ask(true).then(function(g){
+  S.zone.p=(home?Promise.resolve({tz:std(home),zone:home}):bimSzFirst(L,function(q){return ask(q,q===L[0]);},BIM_STU_NEXT)).then(function(g){
     return bimStuIdle().then(function(){
-      var std;
+      var h;
       S.zone=null;
       if(bimStuKey()!==key)return 'the site has moved';
-      std=g.zone?bimSunZoneStd(g.zone,new Date().getFullYear()):null;
+      h=g.zone?std(g.zone):null;
       pushUndo();
-      A3D.site.sun=bimSzKeep(A3D.site.sun||{},g,std===null?undefined:std);
+      A3D.site.sun=bimSzKeep(A3D.site.sun||{},g,h===null?undefined:h);
       S.why='';refreshProps();paint();saveSoon();
       return '';
     });
-  }).then(null,function(e){S.zone=null;S.why=bimCtxErr('api.open-meteo.com',e);return S.why;});
+  }).then(null,function(E){
+    S.zone=null;
+    if(!Array.isArray(E)){console.warn('[BIM] The time zone',E);S.why='it could not be kept';}
+    else S.why=bimStuList(E.map(function(e,i){return bimCtxErr(L[i].host,e);}));
+    return S.why;
+  });
   return S.zone.p;
 }
-/* OpenStreetMap's servers, each asked: together when they failed alike */
-function bimStuSay(M){
-  var H=M.map(function(m){return m.split(' ')[0];}),W=M.map(function(m){return m.slice(m.indexOf(' ')+1);});
-  return 'OpenStreetMap: '+(M.length>1&&W.every(function(w){return w===W[0];})?H.slice(0,-1).join(', ')+' and '+H[H.length-1]+' '+W[0]:M.join('; ')||'no answer');
+/* several servers, each asked, 'host words' each: those that failed alike are named together */
+function bimStuList(M){
+  var G=[];
+  M.forEach(function(m){
+    var at=m.indexOf(' '),g=G.filter(function(x){return x.w===m.slice(at+1);})[0];
+    if(g)g.h.push(m.slice(0,at));else G.push({w:m.slice(at+1),h:[m.slice(0,at)]});
+  });
+  return G.map(function(g){return (g.h.length>1?g.h.slice(0,-1).join(', ')+' and ':'')+g.h[g.h.length-1]+' '+g.w;}).join('; ');
 }
+function bimStuSay(M){return 'OpenStreetMap: '+(bimStuList(M)||'no answer');}
 /* ---- the set-up ---- */
 function bimStuPut(k,st,say){A3D_STU.P[k]={st:st,say:say||''};bimStuDraw();}
 function bimStuBusy(){return BIM_STU_PARTS.some(function(p){var q=A3D_STU.P[p[0]];return !!q&&q.st==='busy';});}
@@ -112069,6 +112154,7 @@ function bimSdkSnapshot(state, fields) {
   /* __acad3dV107: the sun and its shadows, read from the functions the renderer uses. */
   window.__a3dSunCalc=function(lat,lon,tz,d,t){return bimSunCalc(lat,lon,tz,d,t);};
   window.__a3dSunSettings=function(){return bimSunSettings();};
+  window.__a3dZone=function(){var s=(A3D.site&&A3D.site.sun)||{};return {tz:s.tz===undefined?null:s.tz,zone:s.zone||'',auto:!!s.tzAuto};};   /* __acad3dV395 */
   window.__a3dSunNow=function(){return bimSunNow();};
   window.__a3dShadowInfo=function(){return A3D.lastShadows||null;};
   window.__a3dShadowPoints=function(id){

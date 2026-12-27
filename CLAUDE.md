@@ -169,7 +169,7 @@ the <!-- @include --> lines of src/index.html. -->
                                         Philadelphia lot rules (V375, zoning-table.js, zoning-districts.js, site-lots-rules.js); colour by use, quiet streets, the new building in view (V384, clear-drawing.js)
     src/js/engine/terrain/              terrain TIN, breaklines, grading
     src/js/engine/survey/               survey arithmetic and checks
-    src/js/engine/site/                 property, alignment/profile, sun position, shadows
+    src/js/engine/site/                 property, alignment/profile, sun position, shadows; where the time zone comes from (V395, site-zone.js; zone-table.js, written by tools/zone_table.py)
     src/js/engine/field/                field reports: items pinned to the model, the daily report, the structure on site, sent and received as BCF (V363); the page people on site start from, a day added up, its weather and its print (V374, fr-site.js)
     src/js/engine/site-analysis/        Analyze workspace, site boards (climate, access, land use, zoning), sun path
     src/js/engine/site-tools/           V172 site tools: grid, capacity, suitability, panel; a mass by its storeys (V371, mass-numbers.js, mass-numbers-run.js)
