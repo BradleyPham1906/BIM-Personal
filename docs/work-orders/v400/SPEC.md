@@ -1,6 +1,6 @@
 # V400: a Revit file dropped here
 
-Rank 15 of `docs/research/research-giraffe-snaptrude.md`, the part that needs no new library. The research and the owner's open decision: `docs/research/research-open-revit.md`. State: `TASKS.md`.
+Rank 15 of `docs/research/research-giraffe-snaptrude.md`, the part that needs no new library. The research and the owner's decision (stay with IFC, 2026-12-27): `docs/research/research-open-revit.md`. State: `TASKS.md`.
 
 ## Before
 
@@ -20,4 +20,4 @@ The file is read on the computer. Nothing is sent. It works on a phone.
 
 ## Not in it
 
-The building itself. That needs a library, `rvt`, and a new library is the owner's to approve; the note has the evidence.
+The building itself. That needs a library, `rvt`, which the owner decided against on 2026-12-27; the note has the evidence.
