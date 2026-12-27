@@ -5,6 +5,7 @@
   python3 tools/embed_py.py --check  exit 1 when a pair differs
 
   src/py/bim_ladybug.py -> src/js/engine/ladybug/adapter-py.js  (BIM_LB_PY, the Ladybug analyses)
+  src/helper/bim-claude-link.mjs -> src/js/engine/ai/helper-text.js  (BIM_CL_HELPER, V398: the program the person runs, Node)
 
 An adapter is the app's own Python (read it, edit it, run it natively in the suites' reference). Its worker writes
 it into Pyodide's site-packages beside the pinned wheels, so it travels inside the app's build, versioned with the
@@ -20,6 +21,10 @@ PAIRS = [
      agree). The worker writes it into Pyodide's site-packages beside the pinned wheels; Ladybug's own code runs
      unchanged beneath it (docs/research/research-ladybug-weather-comfort.md). */
   var BIM_LB_PY=[
+'''},
+    {'py': 'src/helper/bim-claude-link.mjs', 'js': 'js/engine/ai/helper-text.js', 'head': '''  /* helper-text.js -- V398: the helper that joins the person's own Claude to the page, as text, so that Connect Claude can save it to their
+     computer from the one-file app too. Written by tools/embed_py.py from src/helper/bim-claude-link.mjs: edit that, then run the tool. */
+  var BIM_CL_HELPER=[
 '''},
 ]
 

@@ -137,6 +137,8 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     ORTHO:'orthogonal perpendicular',GRID:'snap grid',SHORTCUTS:'keyboard keys help hotkeys',LAYOUT:'sheet paper',PSPACE:'paper sheet',
     MSPACE:'model viewport',GIZMO:'transform move handles',BOUNDARY:'region outline',DIVIDE:'split equal points',MEASURE:'spacing points',
     COPYCLIP:'copy clipboard ctrl c',PASTECLIP:'paste clipboard ctrl v stack on top of building roof',SELECTSIMILAR:'select all of same type instances similar filter',ISOLATEOBJECTS:'isolate show only hide others',UNISOLATEOBJECTS:'show all unhide end isolate',
+    ASSISTANT:'ai assistant ask chat claude help me design zoning limits options mass read document',
+    CLAUDE:'connect claude desktop mcp helper outside',
     SPLITLOT:'subdivide subdivision lots parcels plots divide land new road cul-de-sac',
     PARKING:'car park lot stalls bays spaces cars surface accessible layout',
     LIGHTLOOK:'light dark theme white background day night appearance',PANELLAYOUTS:'save panel layout workspace arrangement toolbar position restore',UPDATEVIEWS:'refresh views sheets update all placed viewports',

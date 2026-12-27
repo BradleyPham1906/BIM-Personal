@@ -38,6 +38,6 @@ the limits, which Giraffe shows in three videos, is a good first job for it.
 
 ## 4. To research before step 1 and step 3
 
-- Step 1: researched 2026-12-27 in `research-ai-zoning.md`: reading limits from a city's document tested, six ways to connect compared, a person's own Claude linked to the open app by MCP in a trial. It recommends that link first, then the Ask
-  button with a person's own key. The owner has not chosen yet.
+- Step 1: researched 2026-12-27 in `research-ai-zoning.md`: reading limits from a city's document tested, six ways to connect compared, a person's own Claude linked to the open app by MCP in a trial. **Built 2026-12-27 as V398:** the owner chose an
+  assistant panel inside the app at every step, first with their own key; the link stays as an extra.
 - Step 3: hosts and their prices, where data is kept, sign-in, backups, and what it costs with 10, 100 and 1000 people. No host is recommended yet.

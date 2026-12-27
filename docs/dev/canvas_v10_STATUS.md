@@ -18087,3 +18087,13 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - A lot's side can run over a bend in the street too slight to keep a corner: `bimLsOn` asks its ends and its middle, not one side of the street for all of it.
 - `bimPbRedo(class, html)` writes one part of the path's open card again where it stands, after the event that asked and never with a pointer down (a button replaced under the pointer loses its click). `bimPbOpen` moves the focus to the address box.
 - `window.__a3dLotSplit` has `lay`, `out`, `set`, `rec`.
+
+## Phase 398 (V398) - An assistant beside the drawing (2026-12-27)
+
+- `docs/work-orders/v398/`. New: `ai/assist-*.js` (bimAs, state `A3D_AS`), `css/shell/assist.css`; `ai/claude-*.js` (bimCl, state `A3D_CL`) and `src/helper/` for the link to a separate Claude.
+- A tool is in three places: `assist-tools.js`, the helper, and `BIM_CL_DO` in `claude-tools.js`. A unit test holds the first two together word for word; edit the helper, then `python3 tools/embed_py.py`.
+- A plan is `{A: what the card says, at: what is drawn, go()}`; `bimClAgain(q)` works it out again before it is made. `go()` is one undo step.
+- A message of the person's must hold the results of every tool the answer before it asked for, first. What a stopped run still owes waits in the conversation's `owe`.
+- `--a3d-as-w` is the panel's width when the drawing makes room for it: anything `position:fixed` at the right must add it.
+- `A3D_CS.shut=bimCsSel()` keeps Properties from opening for this selection.
+- `window.__a3dAssist` has `url` (a stand-in's address), `open`, `st`; never the key. `tests/e2e/helpers/anthropic.mjs` is the stand-in.

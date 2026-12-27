@@ -76,6 +76,7 @@ import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.j
 import { bimSpDraw } from '../bim/storey-plan.js';
 import { bimXvPos, bimXvUiSync } from '../views/explode-view.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
+import { drawClaudeAsk } from '../ai/claude-draw.js';
 import { bimLkGrid } from '../ui/light-look.js';
 import { bimCsSync } from '../ui/clean-screen.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
@@ -569,6 +570,7 @@ import { bimFlwTick } from '../commands/flows-panel.js';
     drawGrids(ctx,V,W,H);
     drawDataLayers(ctx,V,W,H);     /* __acad3dV134: the public record, under the property lines */
     drawSiteLots(ctx,V,W,H);       /* __acad3dV370 */
+    drawClaudeAsk(ctx,V,W,H);      /* __acad3dV398: a change Claude suggests, before it is made */
     drawLayerCake(ctx,V,W,H);      /* __acad3dV173d: the tiers' frames and names */
     drawProperties(ctx,V,W,H);     /* __acad3dV103: under the model, like grids */
     drawAlignments(ctx,V,W,H);     /* __acad3dV127 */

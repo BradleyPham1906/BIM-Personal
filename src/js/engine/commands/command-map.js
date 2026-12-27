@@ -145,6 +145,8 @@ import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimOpenToolsPanel } from '../ui/discipline-tabs.js';
 import { bimPbMenu } from '../ui/path-bar.js';
 import { bimStwNew } from '../ui/start-window-run.js';
+import { bimClOpen } from '../ai/claude-link-run.js';
+import { bimAsOpen } from '../ai/assist-ui.js';
 import { bimLkLight, bimLkSet } from '../ui/light-look.js';
 import { bimCsClean, bimCsMenu } from '../ui/clean-screen.js';
 import { bimWfOpen } from '../workflow/wf-panel.js';
@@ -355,6 +357,7 @@ import { bimDesignPanelOpen } from './design-tools.js';
     drawLot:function(){bimDlStart();},   /* __acad3dV386 */
     parking:function(){bimPkStart();},   /* __acad3dV396 */
     splitLot:function(){bimLsStart();},   /* __acad3dV397 */
+    assistant:function(){bimAsOpen();},connectClaude:function(){bimClOpen();},   /* __acad3dV398 */
     startTemplate:function(){bimTpOpen();},   /* __acad3dV385 */
     join:function(){bimJoinCommand();},   /* __acad3dV250: polylines first, then walls */
     moveTool:function(){startMoveTool();},
