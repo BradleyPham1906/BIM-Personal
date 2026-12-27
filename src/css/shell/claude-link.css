@@ -16,29 +16,29 @@
 #a3d-claude .a3d-clline code{flex:1 1 auto;min-width:0;padding:6px 8px;border:1px solid #4a515a;border-radius:4px;background:#181b1f;color:#fff;overflow-wrap:anywhere;user-select:all}
 #a3d-claude .a3d-btn,#a3d-clask .a3d-btn{min-height:32px;flex:none}
 #a3d-claude .a3d-pacb,#a3d-clask .a3d-pacb{margin-top:14px}
-#a3d-claude .say,#a3d-clask .warn{color:#ffb86b}
+#a3d-claude .say,:is(#a3d-clask,.a3d-asq) .warn{color:#ffb86b}
 #a3d-claude p>i,#a3d-clsign i{display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:#e0a040}
 #a3d-claude p.on>i,#a3d-clsign.on i{background:#3fb27f}
 #a3d-claude p.on{color:#fff}
-#a3d-clask .a3d-clrows{margin:10px 0 0;padding:0;list-style:none}
-#a3d-clask .a3d-clrows li{padding:7px 0;border-top:1px solid #3a4048}
-#a3d-clask .a3d-clrows label{display:flex;align-items:center;gap:8px;min-height:24px;color:#fff;cursor:pointer}
-#a3d-clask .a3d-clrows label b{margin-left:auto;white-space:nowrap}
-#a3d-clask .a3d-clrows input{flex:none;width:16px;height:16px;margin:0}
-#a3d-clask .a3d-clrows div{padding-left:24px;color:#a9aeb4;font-size:12px;overflow-wrap:anywhere}
-#a3d-clask .a3d-clrows div.warn{color:#ffb86b}
+:is(#a3d-clask,.a3d-asq) .a3d-clrows{margin:10px 0 0;padding:0;list-style:none}
+:is(#a3d-clask,.a3d-asq) .a3d-clrows li{padding:7px 0;border-top:1px solid #3a4048}
+:is(#a3d-clask,.a3d-asq) .a3d-clrows label{display:flex;align-items:center;gap:8px;min-height:24px;color:#fff;cursor:pointer}
+:is(#a3d-clask,.a3d-asq) .a3d-clrows label b{margin-left:auto;white-space:nowrap}
+:is(#a3d-clask,.a3d-asq) .a3d-clrows input{flex:none;width:16px;height:16px;margin:0}
+:is(#a3d-clask,.a3d-asq) .a3d-clrows div{padding-left:24px;color:#a9aeb4;font-size:12px;overflow-wrap:anywhere}
+:is(#a3d-clask,.a3d-asq) .a3d-clrows div.warn{color:#ffb86b}
 #a3d-claude :focus-visible,#a3d-clask :focus-visible,#a3d-clsign:focus-visible{outline:2px solid #4ea1ff;outline-offset:1px}
 #a3d-clsign{position:fixed;z-index:9560;right:12px;bottom:152px;height:32px;padding:0 12px;border:1px solid #3a4048;border-radius:16px;background:#23272c;color:#d5d7da;font:500 12px/1 Inter,"Segoe UI",system-ui,sans-serif;cursor:pointer}
 body.a3d-cs-props:not(.a3d-cs-app) :is(#a3d-clsign,#a3d-clask){right:calc(var(--cs-props,0px) + 12px)}
 body.light-theme :is(#a3d-claude,#a3d-clask,#a3d-clsign){background:#fff;border-color:#c9ced4;color:#3c4146}
-body.light-theme :is(#a3d-claude,#a3d-clask)>b,body.light-theme #a3d-clask .a3d-clrows label,body.light-theme #a3d-claude p.on{color:#17191c}
+body.light-theme :is(#a3d-claude,#a3d-clask)>b,body.light-theme :is(#a3d-clask,.a3d-asq) .a3d-clrows label,body.light-theme #a3d-claude p.on{color:#17191c}
 body.light-theme #a3d-claude a{color:#0b62c4}
 body.light-theme #a3d-claude .a3d-clline code{background:#f4f6f8;color:#17191c;border-color:#b4bac1}
-body.light-theme :is(#a3d-claude small,#a3d-clask small,#a3d-clask .a3d-clrows div){color:#5a6067}
-body.light-theme :is(#a3d-claude .say,#a3d-clask .warn,#a3d-clask .a3d-clrows div.warn){color:#a34a00}
-body.light-theme #a3d-clask .a3d-clrows li{border-color:#dfe3e7}
+body.light-theme :is(#a3d-claude small,#a3d-clask small,:is(#a3d-clask,.a3d-asq) .a3d-clrows div){color:#5a6067}
+body.light-theme :is(#a3d-claude .say,:is(#a3d-clask,.a3d-asq) .warn,:is(#a3d-clask,.a3d-asq) .a3d-clrows div.warn){color:#a34a00}
+body.light-theme :is(#a3d-clask,.a3d-asq) .a3d-clrows li{border-color:#dfe3e7}
 @media (max-width:759px){
   #a3d-claude,#a3d-clask{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-height:62vh;transform:none}
-  #a3d-claude .a3d-btn,#a3d-clask .a3d-btn,#a3d-clask .a3d-clrows label{min-height:44px}
+  #a3d-claude .a3d-btn,#a3d-clask .a3d-btn,:is(#a3d-clask,.a3d-asq) .a3d-clrows label{min-height:44px}
   #a3d-clsign{bottom:calc(120px + env(safe-area-inset-bottom,0px));right:8px}
 }

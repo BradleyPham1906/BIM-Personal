@@ -134,6 +134,7 @@ function bimClSetupHtml(S,esc){
     '<li><span>Open Terminal (on Windows, PowerShell), paste this line and press Enter.</span><div class="a3d-clline"><code tabindex="0" aria-label="The line to copy">'+esc(S.line)+'</code>'+bimClBtn('copy','Copy')+'</div></li>'+
     '<li><span>Open Claude again, then press Connect'+(S.st==='wait'?'; the app is looking for it now':'')+'.</span></li></ol>';
 }
+var BIM_CL_YES={limits:'Use these',place:'Place it',remove:'Take it out',option:'Make it',open:'Open it'};
 /* what a change is, in the card that asks. A: {kind, title, lines:[text], over:[text], rows, source, district, noPlace}; f(row): {now, next} as text */
 function bimClAskHtml(A,f,esc){
   var h='<b id="a3d-clah">'+esc(A.title)+'</b>';
@@ -144,7 +145,7 @@ function bimClAskHtml(A,f,esc){
         (r.condition?'<div class="warn">Only if: '+esc(r.condition)+'</div>':'')+(r.check?'<div class="warn">Claude is not sure of this one: check it in the document</div>':'')+'</li>';
     }).join('')+'</ul>'+(A.noPlace?'<p class="warn">The app has no place for: '+esc(A.noPlace)+'</p>':'')+'<small>The words are as Claude gave them. The city\u2019s own text decides.</small>';
   }else h+='<p>'+A.lines.map(esc).join('<br>')+'</p>'+(A.over.length?'<p class="warn">Past the limits: '+A.over.map(esc).join('; ')+'</p>':'');
-  return h+'<div class="a3d-pacb">'+bimClBtn('yes',A.kind==='limits'?'Use these':A.kind==='place'?'Place it':'Change it',true)+bimClBtn('no','No, leave it')+'</div>';
+  return h+'<div class="a3d-pacb">'+bimClBtn('yes',BIM_CL_YES[A.kind]||'Change it',true)+bimClBtn('no','No, leave it')+'</div>';
 }
 export {
   BIM_CL_FILE, BIM_CL_FT, BIM_CL_LIMITS, BIM_CL_NOPLACE, BIM_CL_V, bimClAskHtml, bimClCardHtml, bimClCode,

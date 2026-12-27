@@ -46,6 +46,26 @@ No tool or key was taken away: **Find a tool** and typed commands work the same 
 **Skip**, Esc or a press beside the window closes it. The project is there, with the name and unit you gave, and the address waits in the
 **Site** step.
 
+## The assistant
+
+**Assistant**, in the row at the top, opens a chat beside the drawing. Say what you want in your own words. It reads the project, asks what it
+needs to know, and shows each change on the drawing before it is made. **Undo** takes a change back.
+
+- **Limits from a document.** Attach the zoning document (a PDF, a picture or a text file) and name your district. Each number comes with its page and its
+  words. Untick what you do not want, then **Use these**. The words are as the assistant gave them: check them in the document, because it can be wrong.
+- **Buildings and options.** "Give me three options inside the limits", "make it one storey lower", "which has the most floor area?" It lists its steps first.
+- If something is not right, type what should be different. Nothing is made until you press.
+- For now it sets limits, places and reshapes masses, and makes options. It can read and explain the rest.
+
+**It works with your own Anthropic key.** Make one on [Anthropic's page](https://platform.claude.com/keys/api-keys), set a
+[spending limit](https://platform.claude.com/settings/limits) there, and paste the key in the panel. Anthropic charges you by use; a Claude plan does not cover
+it. A few pages about your district cost less than a whole code. **Settings**, in the panel, chooses which Claude answers, shows what was used and forgets the key.
+
+What you type, the files you attach and the project's name, address, limits and masses go to Anthropic when you ask. The key stays in your browser and is never in
+the project. Do not keep it on a computer that you share. The conversation is gone when you close the page; what was made stays in the project.
+
+If you have Claude on your computer, **Menu**, **Connect Claude** joins it to the open project instead. It asks for the same press before each change.
+
 ## The window with every tool in view
 
 - **Tabs along the top.** Start, then one tab per open project. **+** starts a new project, and

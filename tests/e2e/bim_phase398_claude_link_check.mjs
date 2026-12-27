@@ -2,22 +2,11 @@
      node tests/e2e/bim_phase398_claude_link_check.mjs [part ...]      SHOTS=dir keeps the pictures. This computer only: no internet, no Claude. */
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { w, devices, toasts } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs';
-import { runParts, sel, town } from './helpers/masses.mjs'; import { HELPER, claude, pair } from './helpers/claude.mjs';
+import { runParts } from './helpers/masses.mjs'; import { HELPER, SF2, box, claude, lot, pair } from './helpers/claude.mjs';
 const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; }, FT = 0.3048, undo = (p) => p.evaluate(() => window.__a3dUndoDepth()), st = (p) => p.evaluate(() => window.__a3dClaude.st()), zn = (p) => p.evaluate(() => ({ ...(window.__a3dSite().zoning || {}) }));
 const objs = (p) => p.evaluate(() => window.__a3dState().objs.map((o) => window.__a3dObjSnapshot(o.id))), masses = async (p) => (await objs(p)).filter((o) => o.t === 'solid'), until = async (f, n = 60) => { for (let i = 0; i < n; i++) { if (await f()) return true; await w(150); } return false; };
 const card = (p) => p.locator('#a3d-claude'), ask = (p) => p.locator('#a3d-clask'), press = async (p, a) => { await p.locator('[data-cl="' + a + '"]').first().click(); await w(500); }, open = async (p) => { await p.evaluate(() => window.__a3dCommandRun('cmd:CLAUDE')); await w(300); };
 const join = async (p) => { const L = await pair(p), C = claude(L); await open(p); await press(p, 'on'); await until(async () => (await st(p)).st === 'on'); await press(p, 'close'); return { L, C }; };
-/* a lot of these corners, its first side the street; no building yet */
-async function lot(p, P) {
-  await town(p, [[0, 0, 10, 10, 6]]);
-  await p.evaluate((P) => { const all = window.__a3dState().objs.map((o) => window.__a3dObjSnapshot(o.id)); all.push({ id: 'LOT', t: 'sketch', name: 'LOT', pos: [0, 0, 0], pts: P, closed: true, y: 0, col: '#222222', layer: all[0].layer }); window.__a3dTestSetObjs(all); window.__a3dPropertyFromSketch('LOT'); }, P);
-  await p.evaluate(() => window.__a3dTestSetObjs(window.__a3dState().objs.filter((x) => x.id !== 'LOT' && x.t !== 'solid').map((x) => window.__a3dObjSnapshot(x.id)))); await sel(p, []); await w(300); await p.evaluate(() => window.__a3dRunAct('v:fit')); await w(700);
-}
-const box = (W, D) => [[-W / 2, -D / 2], [W / 2, -D / 2], [W / 2, D / 2], [-W / 2, D / 2]];
-const SF2 = { units: 'ft', source: 'Austin code 25-2-492, 2026', district: 'SF-2', no_place: 'impervious cover, 45 percent', limits: [
-  { what: 'height', value: 35, where: 'p. 16', quote: 'MAXIMUM HEIGHT: 35 FEET' }, { what: 'front_setback', value: 25, where: 'p. 16', quote: 'FRONT YARD 25' }, { what: 'side_setback', value: 5, where: 'p. 16', quote: 'INTERIOR SIDE YARD 5', condition: 'not on a corner lot' },
-  { what: 'rear_setback', value: 10, where: 'p. 16', quote: 'REAR YARD 10' }, { what: 'coverage_percent', value: 40, where: 'p. 16', quote: 'MAXIMUM BUILDING COVERAGE 40%', check: true }] };
-
 part('connect', async (p, ok, shot) => {
   await toasts(p); const L = await pair(p); await p.locator('#a3d-cbar button', { hasText: 'Menu' }).first().click(); await w(300); await p.locator('#a3d-cmenu button', { hasText: 'Connect Claude' }).click(); await w(400); let t = await card(p).innerText(); await shot('card');
   ok(/Save the helper[\s\S]*Copy[\s\S]*Connect/.test(t) && /setup [A-Z2-7]{20} http/.test(t), 'from the Menu: the three steps and the line', t);

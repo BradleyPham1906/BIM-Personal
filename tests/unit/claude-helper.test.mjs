@@ -1,5 +1,5 @@
 /* V398: the helper as Claude runs it (src/helper/bim-claude-link.mjs): both kinds of MCP, only the paired page is answered, two of them at once, setup and remove. On this computer only. */
-import test from 'node:test';
+import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import http from 'node:http'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
@@ -8,9 +8,10 @@ const FILE = fileURLToPath(new URL('../../src/helper/bim-claude-link.mjs', impor
 const META = { _meta: { [KEY + 'protocolVersion']: '2026-07-28', [KEY + 'clientCapabilities']: {} } }, sleep = (n) => new Promise((r) => setTimeout(r, n));
 function home(pairs = [{ code: CODE, origin: FROM }]) { const h = fs.mkdtempSync(path.join(os.tmpdir(), 'link-')); if (pairs) { fs.mkdirSync(h + '/.bim-claude-link'); fs.writeFileSync(h + '/.bim-claude-link/pairs.json', JSON.stringify(pairs)); } return h; }
 const env = (h, port, more) => ({ PATH: h + '/bin', HOME: h, USERPROFILE: h, BIM_LINK_PORT: String(port), ...more }), port = () => 20000 + crypto.randomInt(20000);
-/* one helper, and what Claude would write to it */
+/* one helper, and what Claude would write to it. One left by a test that failed is ended, or the run would wait for it */
+const kids = []; after(() => kids.forEach((c) => c.kill()));
 function start(h, at) {
-  const c = spawn(process.execPath, [FILE], { env: env(h, at), stdio: ['pipe', 'pipe', 'inherit'] }), wait = new Map(); let buf = '', n = 0; const loose = [];
+  const c = spawn(process.execPath, [FILE], { env: env(h, at), stdio: ['pipe', 'pipe', 'inherit'] }), wait = new Map(); let buf = '', n = 0; const loose = []; kids.push(c);
   c.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const m = JSON.parse(buf.slice(0, i)); buf = buf.slice(i + 1); if (wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id); } else loose.push(m); } });
   const ask = (method, params, id = ++n) => new Promise((r) => { wait.set(id, r); c.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method, params }) + '\n'); });
   return { ask, loose, note: (method, params) => c.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params }) + '\n'), raw: (s) => c.stdin.write(s), tool: (name, args = {}, id) => ask('tools/call', { ...META, name, arguments: args }, id), stop: () => new Promise((r) => { c.on('exit', r); c.stdin.end(); }) };
@@ -25,14 +26,14 @@ const up = async (at) => { for (let i = 0; i < 60; i++) { try { return await web
 test('MCP: the version of now, the ones before, and what is not right', async () => {
   const h = home(), at = port(), A = start(h, at), B = start(home(), port());
   let r = await A.ask('server/discover', META); assert.deepEqual(r.result.supportedVersions, ['2026-07-28']); assert.equal(r.result.resultType, 'complete'); assert.equal(r.result._meta[KEY + 'serverInfo'].name, 'bim-personal'); assert.ok(r.result.ttlMs > 0);
-  r = await A.ask('tools/list', META); assert.deepEqual(r.result.tools.map((t) => t.name), ['read_project', 'suggest_limits', 'place_mass', 'set_storeys']); assert.ok(r.result.tools.every((t) => t.inputSchema.type === 'object' && t.description));
+  r = await A.ask('tools/list', META); assert.deepEqual(r.result.tools.map((t) => t.name), ['read_project', 'compare_options', 'suggest_limits', 'place_mass', 'set_storeys', 'remove_mass', 'new_option', 'open_option']); assert.ok(r.result.tools.every((t) => t.inputSchema.type === 'object' && t.description));
   assert.equal((await A.ask('tools/list', {})).error.code, -32602); assert.equal((await A.ask('tools/list', { _meta: { [KEY + 'protocolVersion']: '2026-07-28' } })).error.code, -32602);
   r = await A.ask('tools/list', { _meta: { [KEY + 'protocolVersion']: '1900-01-01', [KEY + 'clientCapabilities']: {} } }); assert.equal(r.error.code, -32022); assert.deepEqual(r.error.data, { supported: ['2026-07-28'], requested: '1900-01-01' });
   assert.equal((await A.ask('resources/list', META)).error.code, -32601); assert.equal((await A.tool('delete_everything')).error.code, -32602);
   A.raw('not json\n'); await sleep(80); assert.equal(A.loose[0].error.code, -32700);
   /* an older Claude: the handshake first */
   assert.ok((await B.ask('server/discover', {})).error); r = await B.ask('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'x', version: '1' } }); assert.equal(r.result.protocolVersion, '2025-06-18'); assert.ok(r.result.capabilities.tools);
-  B.note('notifications/initialized'); r = await B.ask('tools/list', {}); assert.equal(r.result.tools.length, 4); assert.equal(r.result.resultType, undefined); assert.deepEqual((await B.ask('ping')).result, {});
+  B.note('notifications/initialized'); r = await B.ask('tools/list', {}); assert.equal(r.result.tools.length, 8); assert.equal(r.result.resultType, undefined); assert.deepEqual((await B.ask('ping')).result, {});
   assert.equal((await B.ask('initialize', { protocolVersion: '2099-01-01' })).result.protocolVersion, '2025-11-25');
   await A.stop(); await B.stop();
 });

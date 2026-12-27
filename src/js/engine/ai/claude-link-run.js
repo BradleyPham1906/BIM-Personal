@@ -1,16 +1,14 @@
-import { A3D, A3D_DOCS } from '../core/state.js';
+import { A3D_DOCS } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
-import { A3D_PLOT } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
-import { toScreen } from '../io/import-entry.js';
 import { paint } from '../map/terrain-3d.js';
 import { A3D_SHELL_TIER } from '../assets/library-drag.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimViewCur, bimViewGo } from '../ui/view-tabs.js';
 import { bimPbOpen } from '../ui/path-bar.js';
-import { BIM_CL_FILE, BIM_CL_V, bimClAskHtml, bimClCardHtml, bimClCode, bimClLine } from './claude-link.js';
+import { BIM_CL_FILE, BIM_CL_V, bimClCardHtml, bimClCode, bimClLine } from './claude-link.js';
 import { BIM_CL_HELPER } from './helper-text.js';
-import { bimClPlan, bimClRead, bimClRings, bimClRowText } from './claude-tools.js';
+import { bimClAgain, bimClAnswer, bimClAskText, bimClPlan } from './claude-tools.js';
 
 /* claude-link-run.js -- V398 (docs/work-orders/v398/SPEC.md): the app's end of the link to the person's own Claude, on the page. Claude starts
    the helper (src/helper/bim-claude-link.mjs); this page asks the helper for work, on this computer only and only after Connect is pressed. A read
@@ -98,8 +96,8 @@ function bimClReply(id,out){if(A3D_CL.ctl)bimClPost('/done',{id:id,out:out}).the
 function bimClWork(m,n){
   var S=A3D_CL,p,out;
   try{
-    if(m.name==='read_project'){
-      out=bimClRead();
+    out=bimClAnswer(m.name);
+    if(out){
       if(S.last)out.last_suggestion=S.last;
       if(S.ask)out.waiting='The person is still looking at a change you suggested.';
       bimClReply(m.id,out);return;
@@ -129,16 +127,11 @@ function bimClEnd(out,say){
 }
 function bimClNo(){bimClEnd({status:'refused',note:'The person refused it. Nothing was changed.'});}
 function bimClYes(){
-  var S=A3D_CL,q=S.ask,p,off={};
+  var S=A3D_CL,q=S.ask,p;
   if(!q||q.busy)return;
-  if(A3D_REV!==q.rev){   /* the project changed while the card was up: worked out again, and shown again if it is not the same */
-    p=bimClPlan(q.name,q.args);
-    if(p.error){bimClEnd({status:'not possible',note:p.error},'The project has changed, and this no longer fits it');return;}
-    if(q.p.A.rows)q.p.A.rows.forEach(function(r){off[r.what]=r.off;});
-    if(p.A.rows)p.A.rows.forEach(function(r){r.off=off[r.what];});
-    p.was=q.html;q.p=p;q.rev=A3D_REV;
-    if(p.was!==bimClAskText(p)){bimClAskDraw();a3dToast('The project has changed: look at it again');return;}
-  }
+  p=bimClAgain(q);   /* the project may have changed while the card was up */
+  if(p.error){bimClEnd({status:'not possible',note:p.error},'The project has changed, and this no longer fits it');return;}
+  if(p){bimClAskDraw();a3dToast('The project has changed: look at it again');return;}
   if(q.p.A.rows&&!q.p.A.rows.some(function(r){return !r.off;})){a3dToast('Nothing is ticked');return;}
   q.busy=true;
   if(bimViewCur()!=='own')bimViewGo('own');
@@ -153,7 +146,6 @@ function bimClYes(){
   });
 }
 /* ---- on the page ---- */
-function bimClAskText(p){return bimClAskHtml(p.A,function(r){var t=bimClRowText(r,p.A.units);return {now:t.now,next:t.next+t.given};},bimEsc);}
 function bimClAskDraw(first){
   var S=A3D_CL,q=S.ask,e=document.getElementById('a3d-clask');
   if(!q)return;
@@ -235,24 +227,6 @@ function bimClPress(ev){
   else if(a==='yes')bimClYes();
   else if(a==='no')bimClNo();
 }
-/* the shape a change would make, over the drawing until the person has chosen; never on a sheet or a print */
-function drawClaudeAsk(ctx,V,W,H){
-  var q=A3D_CL.ask,L;
-  if(!q||!q.p.at||A3D.sheetCapture||A3D_PLOT.on)return;
-  L=bimClRings(q.p.at);
-  ctx.save();ctx.strokeStyle='#d9773c';ctx.fillStyle='rgba(217,119,60,0.16)';ctx.lineWidth=2;ctx.setLineDash([7,4]);
-  L.forEach(function(s){
-    [s.y0,s.y1].forEach(function(y,k){
-      ctx.beginPath();
-      s.ring.forEach(function(p,j){var c=toScreen([p[0],y,p[1]],V,W,H);if(j)ctx.lineTo(c[0],c[1]);else ctx.moveTo(c[0],c[1]);});
-      ctx.closePath();if(k)ctx.fill();ctx.stroke();
-    });
-    ctx.beginPath();
-    if(s.ring.length<=24)s.ring.forEach(function(p){var a=toScreen([p[0],s.y0,p[1]],V,W,H),b=toScreen([p[0],s.y1,p[1]],V,W,H);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);});
-    ctx.stroke();
-  });
-  ctx.restore();
-}
 document.addEventListener('keydown',function(ev){
   if(ev.key!=='Escape'||!A3D_CL.open)return;
   ev.preventDefault();ev.stopPropagation();bimClShut();
@@ -263,4 +237,4 @@ window.addEventListener('a3ddocs',function(){
 });
 /* the page loaded again in the tab the person had connected: the link goes on */
 setTimeout(function(){if(bimClGet('sessionStorage',BIM_CL_ON)&&A3D_CL.st==='off')bimClOn();},1500);
-export { A3D_CL, bimClKey, bimClOff, bimClOn, bimClOpen, bimClUrl, drawClaudeAsk };
+export { A3D_CL, bimClGet, bimClKey, bimClOff, bimClOn, bimClOpen, bimClPut, bimClShut, bimClUrl };

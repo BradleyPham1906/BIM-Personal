@@ -98,7 +98,7 @@ Two tools were offered: read the limits, propose limits. The question box was th
 
 City-by-city tables stop here (the owner, 2026-12-27). Philadelphia's stays.
 
-**For the owner to decide:** which way to build first, A or C. Building has not been approved.
+**Decided 2026-12-27.** A was built first. The owner then said that the assistant must be part of the app at every step, as Snaptrude's is, and chose C: a panel beside the drawing with the owner's own key. A stays as an extra. Both are V398.
 
 ## 6. Sources (read 2026-12-27)
 

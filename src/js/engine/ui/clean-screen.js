@@ -29,6 +29,7 @@ import { bimPageTabGo } from './view-split.js';
 import { bimPaChips, bimPaSteps } from './path-steps.js';
 import { A3D_PA, BIM_PA_SAY, bimPbDraw, bimPbNum, bimPbOpen } from './path-bar.js';
 import { bimStwFirst } from './start-window-run.js';
+import { bimAsToggle } from '../ai/assist-ui.js';
 import { BIM_ROLES } from './roles.js';
 import { bimRoNow, bimRoRun, bimRoSet } from './roles-run.js';
 import { bimLkBtn, bimLkLight, bimLkSet, bimLkSync } from './light-look.js';
@@ -78,7 +79,8 @@ function bimCsBuild(){
     bimCsBtn('data-cs="projects" class="a3d-cb a3d-cname"','',' aria-haspopup="menu" title="Projects"')+
     bimCsBtn('data-cs="view:own" class="a3d-cb a3d-cback"','Back to the model')+'<span class="a3d-csp"></span><span class="a3d-csp"></span>'+
     bimCsBtn('data-cs="undo" class="a3d-cb a3d-cundo"','Undo',' title="Undo the last change"')+bimLkBtn()+
-    bimCsBtn('data-cs="find" class="a3d-cb"','Find a tool',' title="Find any tool, in every app (Ctrl+K)"');
+    bimCsBtn('data-cs="assist" class="a3d-cb a3d-cas"','Assistant',' aria-pressed="false" title="Ask the assistant, beside the drawing"')+   /* __acad3dV398 */
+    bimCsBtn('data-cs="find" class="a3d-cb" aria-label="Find a tool"','Find<span class="a3d-cwide"> a tool</span>',' title="Find any tool, in every app (Ctrl+K)"');
   sh.insertBefore(b,sh.firstChild);
   e=document.createElement('div');e.id='a3d-ctools';e.setAttribute('role','toolbar');vp.appendChild(e);bimTbWire(e);bimTbApply();   /* __acad3dV394 */
   e=document.createElement('div');e.id='a3d-cnums';e.addEventListener('click',function(ev){var t=ev.target.closest('[data-pa]'),k=t&&t.getAttribute('data-pa');if(k)bimPbOpen(A3D_PA.open===k?'':k);});
@@ -391,6 +393,7 @@ function bimCsClick(ev){
   if(k==='told'){bimCsGet().told=true;bimCsKeep();bimCsNote();return;}
   if(k==='find'){if(window.openPalette)window.openPalette();return;}
   if(k==='undo'){bimCmdRun('cmd:UNDO');return;}
+  if(k==='assist'){bimAsToggle();return;}   /* __acad3dV398 */
   if(k==='light'){bimLkSet(!bimLkLight());return;}   /* __acad3dV394 */
   if(k==='line'||k==='full'||k==='clean')k='cs:'+k;
   x=t.getAttribute('data-csdoc');
@@ -408,7 +411,7 @@ function bimCsStart(){
 }
 window.__a3dScreen=function(mode){if(mode)bimCsMode(mode);return {mode:bimCsGet().mode,step:A3D_PA.f?bimCsNow(bimPaSteps(A3D_PA.f.p)):'',app:A3D_CS.app,all:A3D_CS.all,kept:JSON.parse(JSON.stringify(bimCsGet())),reach:bimCsReach()};};
 export {
-  bimCsClean, bimCsDocks, bimCsDraw, bimCsFloats, bimCsGet, bimCsIdle, bimCsInset, bimCsKeep, bimCsLeft,
-  bimCsMenu, bimCsMode, bimCsName, bimCsPathHtml, bimCsPick, bimCsPin, bimCsPropsSet, bimCsSeat, bimCsStart,
-  bimCsSync, bimCsView, bimCsViewsHtml
+  A3D_CS, bimCsClean, bimCsDocks, bimCsDraw, bimCsFloats, bimCsGet, bimCsIdle, bimCsInset, bimCsKeep,
+  bimCsLeft, bimCsMenu, bimCsMode, bimCsName, bimCsPathHtml, bimCsPick, bimCsPin, bimCsPropsSet, bimCsSeat,
+  bimCsSel, bimCsStart, bimCsSync, bimCsView, bimCsViewsHtml
 };

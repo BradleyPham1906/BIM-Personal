@@ -318,7 +318,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 11 | The Civil mode's parking layout reached from the step path | medium | medium | line 13. **Built: V396** |
 | 12 | A link others can open to look | high for a team | large, needs a server | line 30 |
 | 13 | People editing together | high for a team | large; a server, or the office-network way the desktop Studio describes | line 29 |
-| 14 | An assistant for the brief and the zoning | high | large, a cost per use; MCP by the Studio is another way. **Tested 2026-12-27, not built: `research-ai-zoning.md`** | lines 3, 31 |
+| 14 | An assistant for the brief and the zoning | high | large, a cost per use; MCP by the Studio is another way. **Built for the Site and Mass steps: V398** (the zoning test: `research-ai-zoning.md`) | lines 3, 31 |
 | 15 | Open a Revit model directly | medium | large; no free reader of its geometry is known to us | line 33 |
 
 Keep, because they are better here: offline use, no account, wind and energy, the full phone app, civil and steel, and boards made in one press.

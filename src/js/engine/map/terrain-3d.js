@@ -76,7 +76,7 @@ import { bimCameraIsPlan, bimObjectVisibleOnLevel } from '../views/saved-views.j
 import { bimSpDraw } from '../bim/storey-plan.js';
 import { bimXvPos, bimXvUiSync } from '../views/explode-view.js';
 import { bimSyncTouchLenInput } from '../ui/touch-input.js';
-import { drawClaudeAsk } from '../ai/claude-link-run.js';
+import { drawClaudeAsk } from '../ai/claude-draw.js';
 import { bimLkGrid } from '../ui/light-look.js';
 import { bimCsSync } from '../ui/clean-screen.js';
 import { cvH, cvScale, cvW } from '../ui/canvas-size.js';
