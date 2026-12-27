@@ -1,4 +1,4 @@
-# BimCraft @ e3a300e0789243143f43b78176158456009b790b (github.com/getcadcraft/bimcraft), copied unchanged by tools/bimcraft/copy_upstream.mjs
+# BimCraft @ 9137282d7da2dc5224b9b274899469bf0d0454d8 (github.com/getcadcraft/bimcraft), copied unchanged by tools/bimcraft/copy_upstream.mjs
 # libraries the copied files import (not copied: tools/bimcraft/build_bimcraft.mjs leaves them out): delaunator, manifold-3d, robust-predicates
 0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594  LICENSE
 cfaa71fce2eb8c5c2e2246a543985c7c3ca4bb86c32fd84d654c3db71081353c  NOTICE
