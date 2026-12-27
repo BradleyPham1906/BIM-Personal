@@ -179,7 +179,7 @@ Ours: **yes**, **part** or **no**. "Not found" means not in the pages read, whic
 | 30 | Send a view link | **no** | yes [G21] | yes, viewers only [S17] |
 | 31 | An assistant that works on the model | **no** in the web edition; the sister apps describe one by MCP, by the desktop Studio | yes, and by MCP on Teams and Enterprise [G8, G30] | yes [S6] |
 | 32 | IFC and DWG | yes (`bim/bimcraft-app.js:144`, `io/dwg-io.js:13`) | DWG and DXF in; IFC and DXF out [G10, G22, G28] | yes, paid [S18] |
-| 33 | Open a Revit file | **no** model, IFC only; the BIM mode shows a card about the file | no, through glTF [G23] | yes, to 150 MB, paid [S19] |
+| 33 | Open a Revit file | **no** model, IFC only; a window about the file, with the way to an IFC (V400) | no, through glTF [G23] | yes, to 150 MB, paid [S19] |
 | 34 | Go back to an earlier version | yes (`history/`, `workflow/wf-store.js:103`) | yes, Team plans [G24] | not found |
 | 35 | Works with no connection | yes, drawing and saving (`core/offline.js:42`); not maps or address search | not found; warns when it cannot save [G20] | not found |
 | 36 | Full app on a phone | yes (e04) | part: a look and save app, Enterprise [G25]; the full app refuses phones | not found; Chrome on a computer is what it tests [S1] |
@@ -319,7 +319,7 @@ Value and size are judgements, from the evidence above. Small: about one work or
 | 12 | A link others can open to look | high for a team | large, needs a server | line 30 |
 | 13 | People editing together | high for a team | large; a server, or the office-network way the desktop Studio describes | line 29 |
 | 14 | An assistant for the brief and the zoning | high | large, a cost per use; MCP by the Studio is another way. **Built for the Site and Mass steps: V398; for Program, Building, Analyze and Present: V399** (the zoning test: `research-ai-zoning.md`) | lines 3, 31 |
-| 15 | Open a Revit model directly | medium | large; no free reader of its geometry is known to us | line 33 |
+| 15 | Open a Revit model directly | medium | large. A young free library reads part of it: `research-open-revit.md`, the owner's decision. **Built without it: V400** (the file's own details, and the way to an IFC) | line 33 |
 
 Keep, because they are better here: offline use, no account, wind and energy, the full phone app, civil and steel, and boards made in one press.
 
@@ -353,7 +353,7 @@ the most the limits allow), `map/colour-lens.js:69` (colour by use), `assets/tem
 - User reviews of both; the pages at G2 and Canadian Architect that refused.
 - Speed with a real map, terrain and neighbours, on the owner's computer.
 - Five videos Google's model could not open, among them Snaptrude's on its Program and Present modes; the webinars of 40 to 60 minutes.
-- A dropped .rvt may be offered to the Takeoff mode (`io/file-route.js:23`), whose own help says it does not read them (not tried).
+- A dropped .rvt may be offered to the Takeoff mode (`io/file-route.js:23`), whose own help says it does not read them. Tried and put right in V400.
 
 ## 11. The owner's decisions
 

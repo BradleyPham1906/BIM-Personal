@@ -805,6 +805,8 @@
   "bimRvTerrainItem",
   "bimRvUnit",
   "bimRvWeatherFrame",
+  "bimRvtCard",
+  "bimRvtHtml",
   "bimSafeViewRect",
   "bimSbarHtml",
   "bimSbarPrompt",

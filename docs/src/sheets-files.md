@@ -232,7 +232,8 @@ worker, and the app opens, edits and saves without it.
 
 | Format | Command |
 |---|---|
-| DXF, IFC, OBJ, STL | `IMPORTCAD` |
+| DXF, DWG, IFC, STEP, IGES, glTF, OBJ, STL | `IMPORTCAD` |
+| Revit (.rvt, .rfa) | `IMPORTCAD`: what the file says, and the way to an IFC (below) |
 | IFC as a linked model | `LINKIFC` |
 | GeoJSON, KML | `GEOIMPORT` |
 | CityJSON | `CITYJSONIN` (or `IMPORTCAD` with a `.city.json` file) |
@@ -240,7 +241,15 @@ worker, and the app opens, edits and saves without it.
 | survey points | `SURVEY` |
 | a project file | `OPEN` |
 
-DWG, STEP and IGES are not read: export DXF or IFC from the other program instead.
+### Revit files
+
+The building in a Revit file (.rvt) is in a format that only Revit can fully read, so it does not open here directly. Drop the file on the app, or choose it in Import. A window shows
+what the file says about itself: the Revit release, the project, and the picture saved in it. Then:
+
+1. In Revit: **File**, **Export**, **IFC**. Any of its IFC2x3 or IFC4 setups will do.
+2. In the window, press **Choose the IFC file**.
+
+The file is read on your computer and is not sent anywhere. No Revit? Ask whoever sent the file for an IFC export.
 
 ### SketchUp files
 

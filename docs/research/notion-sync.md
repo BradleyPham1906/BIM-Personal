@@ -72,6 +72,7 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/src/` | `3fecbfcc3a38817784eccd9b91488ee9` |
 | `docs/research/plan-v167-v170.md` | `3fecbfcc3a3881de90ecc1541d3685ea` |
 | `docs/research/research-ai-zoning.md` (and `experiments/ai-zoning/`) | `443cbfcc3a38818f9df4ebc2b73b09de` |
+| `docs/research/research-open-revit.md` | `443cbfcc3a388149b92cef01a35c39c7` |
 | `docs/research/research-access-people.md` | `3fecbfcc3a3881598684fed1479bb711` |
 | `docs/research/research-analysis-workspace.md` | `404cbfcc3a3881aaa157c4d99f450c3d` |
 | `docs/research/research-archimap-site-report.md` | `40bcbfcc3a3881d5985acef03d120b1b` |
@@ -97,7 +98,7 @@ Search Notion before creating anything, so nothing is made twice.
 | `docs/research/research-direct-manipulation.md` | `3fecbfcc3a3881eb8b12d278112ac615` |
 | `docs/research/research-field-autonomy.md` | `3fecbfcc3a38819990fed43c7289488e` |
 | `docs/research/research-giraffe.md` | `3fecbfcc3a3881e5a131fafce16dcc73` |
-| `docs/research/research-giraffe-snaptrude.md` (and `experiments/giraffe-snaptrude/`) | `441cbfcc3a3881f2b268f87850dac4db` (tasks V376 to V399: `441cbfcc3a388151b99dffa51c4206fe`, `441cbfcc3a3881cb8e80d06be2386399`, `442cbfcc3a38816ca9add92a073aac19`, `442cbfcc3a388153a2efd05909561036`, `442cbfcc3a388176add1ee18c063469c`, `442cbfcc3a38814b8da9d516f903b370`, `442cbfcc3a3881c9882ff7184009fe7c`, `442cbfcc3a388193b072c50d09a9091d`, `442cbfcc3a388105965fc17283bd3650`, `442cbfcc3a3881359b46f280f05612a0`, `442cbfcc3a3881ffb8e4d9ee1d9a0ce2`, `442cbfcc3a388143b2c8c872517d3d51`, `442cbfcc3a38814aa51df59667ca576d`, `442cbfcc3a388182ab93e7388fc1f15b`, `442cbfcc3a388136831fddfe791337d2`, `442cbfcc3a3881198841dfdfe4c51a09`, `442cbfcc3a388107bcd1d07a919a32a7`, `442cbfcc3a388148aab6e22e10a5958a`, `442cbfcc3a38811a987bf3ab3928a03d`, `443cbfcc3a3881cb8d9adf0cdc70459d`, `443cbfcc3a3881068c35eaeda45815ec`, `443cbfcc3a38816bb4a8d4b981ed410d`, `443cbfcc3a3881d9b9bed8b8bd5c758a`, `443cbfcc3a3881268312f0a04f7d9501`) |
+| `docs/research/research-giraffe-snaptrude.md` (and `experiments/giraffe-snaptrude/`) | `441cbfcc3a3881f2b268f87850dac4db` (tasks V376 to V400: `441cbfcc3a388151b99dffa51c4206fe`, `441cbfcc3a3881cb8e80d06be2386399`, `442cbfcc3a38816ca9add92a073aac19`, `442cbfcc3a388153a2efd05909561036`, `442cbfcc3a388176add1ee18c063469c`, `442cbfcc3a38814b8da9d516f903b370`, `442cbfcc3a3881c9882ff7184009fe7c`, `442cbfcc3a388193b072c50d09a9091d`, `442cbfcc3a388105965fc17283bd3650`, `442cbfcc3a3881359b46f280f05612a0`, `442cbfcc3a3881ffb8e4d9ee1d9a0ce2`, `442cbfcc3a388143b2c8c872517d3d51`, `442cbfcc3a38814aa51df59667ca576d`, `442cbfcc3a388182ab93e7388fc1f15b`, `442cbfcc3a388136831fddfe791337d2`, `442cbfcc3a3881198841dfdfe4c51a09`, `442cbfcc3a388107bcd1d07a919a32a7`, `442cbfcc3a388148aab6e22e10a5958a`, `442cbfcc3a38811a987bf3ab3928a03d`, `443cbfcc3a3881cb8d9adf0cdc70459d`, `443cbfcc3a3881068c35eaeda45815ec`, `443cbfcc3a38816bb4a8d4b981ed410d`, `443cbfcc3a3881d9b9bed8b8bd5c758a`, `443cbfcc3a3881268312f0a04f7d9501`, `443cbfcc3a3881f1ac49ec83b2f540fe`) |
 | `docs/research/research-ladybug-tools.md` | `405cbfcc3a38819dbbdce4dc211a6b8f` |
 | `docs/research/research-ladybug-weather-comfort.md` | `40acbfcc3a388171a683cf330197d199` |
 | `docs/research/research-ladybug-sun-radiation.md` | `40bcbfcc3a3881ec9351cd2a8a19e78c` |
