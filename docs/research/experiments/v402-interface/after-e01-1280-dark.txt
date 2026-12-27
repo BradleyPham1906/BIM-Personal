@@ -1,0 +1,325 @@
+
+## 01-empty
+controls: 75
+zones: [["a3d-leftpanel",30],["a3d-ctools",11],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["other:a3d-role",2]]
+icon: 36
+iconAndWord: 17
+wordOnly: 26
+noName: 0
+under24: 0
+drawing: 63
+heights: [["30",22],["36",15],["48",11],["50",6],["28",5],["32",5],["24",4],["26",1],["34",1]]
+radii: [["8px",39],["4px",25],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3]]
+fonts: [["13px",30],["11px",10],["12px",9],["16px",5],["15px",3],["0px",1]]
+weights: [["400",32],["500",18],["600",8]]
+families: [["Inter",58]]
+textColours: 3
+backs: 5
+
+## 02-site
+controls: 85
+zones: [["a3d-leftpanel",36],["a3d-ctools",11],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-pacard",4],["a3d-cnums",2]]
+icon: 34
+iconAndWord: 15
+wordOnly: 35
+noName: 0
+under24: 0
+drawing: 59
+heights: [["30",24],["36",15],["48",11],["28",7],["26",6],["50",6],["32",5],["24",4],["42",2],["34",1]]
+radii: [["4px",37],["8px",36],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3],["12px",2]]
+fonts: [["13px",38],["12px",19],["11px",18],["15px",8],["16px",4],["0px",1]]
+weights: [["400",49],["500",28],["600",10],["700",1]]
+families: [["Inter",88]]
+textColours: 3
+backs: 6
+
+## 02-mass
+controls: 91
+zones: [["a3d-leftpanel",36],["a3d-ctools",12],["a3d-pacard",9],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 35
+iconAndWord: 16
+wordOnly: 36
+noName: 0
+under24: 0
+drawing: 55
+heights: [["30",24],["36",15],["48",12],["26",9],["28",7],["50",6],["32",5],["24",4],["42",2],["34",1]]
+radii: [["4px",40],["8px",37],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3],["12px",2]]
+fonts: [["13px",38],["12px",27],["11px",18],["15px",8],["16px",4],["0px",1]]
+weights: [["400",56],["500",29],["600",10],["700",1]]
+families: [["Inter",96]]
+textColours: 4
+backs: 6
+
+## 02-building
+controls: 86
+zones: [["a3d-leftpanel",36],["a3d-ctools",12],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-pacard",4],["a3d-cnums",2]]
+icon: 35
+iconAndWord: 17
+wordOnly: 36
+noName: 0
+under24: 0
+drawing: 60
+heights: [["30",24],["36",15],["48",12],["28",8],["26",6],["50",6],["32",5],["24",4],["42",2],["34",1]]
+radii: [["8px",39],["4px",38],["12px",2],["8px 0px 0px 8px",2],["0px 8px 8px 0px",2]]
+fonts: [["13px",38],["12px",22],["11px",18],["15px",8],["16px",4],["0px",1]]
+weights: [["400",50],["500",30],["600",10],["700",1]]
+families: [["Inter",91]]
+textColours: 4
+backs: 6
+
+## 02-analyze
+controls: 69
+zones: [["a3d-leftpanel",22],["a3d-ctools",10],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2],["a3d-pacard",2],["other:a3d-awbar-row",1]]
+icon: 31
+iconAndWord: 13
+wordOnly: 29
+noName: 0
+under24: 6
+drawing: 60
+heights: [["36",15],["32",13],["48",10],["50",6],["24",5],["34",4],["28",3],["17",2],["30",2],["42",2]]
+radii: [["8px",40],["4px",11],["0px",7],["12px",2],["8px 0px 0px 8px",1],["0px 8px 8px 0px",1]]
+fonts: [["13px",28],["12px",21],["11px",18],["15px",2],["0px",1]]
+weights: [["400",28],["500",24],["600",17],["700",1]]
+families: [["Inter",70]]
+textColours: 4
+backs: 6
+
+## 02-present
+controls: 63
+zones: [["a3d-leftpanel",14],["a3d-ctools",9],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-pacard",6],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 29
+iconAndWord: 13
+wordOnly: 31
+noName: 0
+under24: 0
+drawing: 57
+heights: [["28",18],["36",15],["48",9],["50",6],["32",5],["24",4],["30",2],["42",2],["34",1]]
+radii: [["8px",40],["4px",20],["12px",2]]
+fonts: [["12px",32],["13px",16],["11px",12],["15px",2],["0px",1]]
+weights: [["400",29],["500",23],["600",10],["700",1]]
+families: [["Inter",63]]
+textColours: 4
+backs: 6
+
+## 03-mass-nocard
+controls: 82
+zones: [["a3d-leftpanel",36],["a3d-ctools",12],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 35
+iconAndWord: 16
+wordOnly: 32
+noName: 0
+under24: 0
+drawing: 62
+heights: [["30",24],["36",15],["48",12],["26",6],["50",6],["32",5],["24",4],["28",4],["42",2],["34",1]]
+radii: [["8px",37],["4px",34],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3],["12px",2]]
+fonts: [["13px",38],["11px",18],["12px",15],["15px",8],["16px",4],["0px",1]]
+weights: [["400",45],["500",29],["600",10]]
+families: [["Inter",84]]
+textColours: 4
+backs: 5
+
+## 04-selected
+controls: 88
+zones: [["a3d-leftpanel",35],["a3d-ctools",10],["a3d-right",9],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 36
+iconAndWord: 17
+wordOnly: 34
+noName: 0
+under24: 0
+drawing: 40
+heights: [["30",24],["36",15],["48",10],["26",6],["50",6],["28",5],["32",5],["24",4],["40",3],["42",2],["34",1]]
+radii: [["8px",42],["4px",30],["0px",3],["12px",2],["8px 0px 0px 8px",2],["0px 8px 8px 0px",2]]
+fonts: [["13px",42],["12px",37],["11px",29],["15px",6],["16px",5],["0px",1]]
+weights: [["400",61],["600",31],["500",28]]
+families: [["Inter",93],["-apple-system",27]]
+textColours: 4
+backs: 6
+
+## 05-rightclick
+controls: 101
+zones: [["a3d-leftpanel",35],["other:a3d-objmenu",17],["a3d-right",9],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-ctools",6],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 32
+iconAndWord: 14
+wordOnly: 51
+noName: 0
+under24: 0
+drawing: 29
+heights: [["30",41],["36",15],["26",6],["48",6],["50",6],["28",5],["32",5],["24",4],["40",3],["42",2],["34",1]]
+radii: [["4px",47],["8px",40],["0px",3],["12px",2],["8px 0px 0px 8px",1],["0px 8px 8px 0px",1]]
+fonts: [["13px",59],["12px",35],["11px",25],["15px",6],["16px",5],["0px",1]]
+weights: [["400",77],["600",29],["500",25]]
+families: [["Inter",104],["-apple-system",27]]
+textColours: 4
+backs: 6
+
+## 06-menu
+controls: 72
+zones: [["a3d-leftpanel",17],["a3d-cmenu",15],["a3d-ctools",12],["a3d-cbar",8],["a3d-path",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2],["a3d-rail",1]]
+icon: 28
+iconAndWord: 16
+wordOnly: 40
+noName: 0
+under24: 0
+drawing: 62
+heights: [["32",20],["30",15],["36",15],["48",12],["24",4],["28",2],["42",2],["50",1]]
+radii: [["8px",42],["4px",21],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3],["12px",2]]
+fonts: [["13px",46],["11px",12],["12px",11],["16px",2],["0px",1]]
+weights: [["400",38],["500",23],["600",9],["700",2]]
+families: [["Inter",72]]
+textColours: 4
+backs: 4
+
+## 07-find
+controls: 73
+zones: [["a3d-leftpanel",35],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-ctools",3],["a3d-cnums",2],["other:a3d-cmdinput",1]]
+icon: 29
+iconAndWord: 12
+wordOnly: 30
+noName: 0
+under24: 1
+drawing: 30
+heights: [["30",24],["36",15],["50",6],["28",5],["32",5],["24",4],["26",4],["48",3],["42",2],["23",1],["34",1]]
+radii: [["8px",35],["4px",30],["12px",2],["0px",1],["8px 0px 0px 8px",1],["0px 8px 8px 0px",1]]
+fonts: [["13px",108],["11px",43],["12px",13],["15px",7],["16px",5],["0px",1]]
+weights: [["600",90],["400",48],["500",39]]
+families: [["Inter",177]]
+textColours: 5
+backs: 5
+
+## 08-alltools
+controls: 119
+zones: [["a3d-ribbon",50],["a3d-leftpanel",28],["a3d-ctools",12],["a3d-cbar",8],["a3d-path",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-rail",4]]
+icon: 64
+iconAndWord: 49
+wordOnly: 46
+noName: 0
+under24: 46
+drawing: 51
+heights: [["18",28],["30",21],["36",15],["48",12],["23",9],["22",7],["32",5],["24",4],["26",4],["50",4],["58",4],["28",3],["20",2]]
+radii: [["4px",64],["8px",32],["0px",9],["4px 4px 0px 0px",7],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3]]
+fonts: [["11px",70],["13px",32],["12px",14],["15px",4],["16px",3],["0px",1]]
+weights: [["400",94],["500",22],["600",8]]
+families: [["Inter",124]]
+textColours: 4
+backs: 4
+
+## 09-assistant
+controls: 88
+zones: [["a3d-leftpanel",35],["a3d-ctools",10],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-assist",5],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-right",4],["a3d-cnums",2]]
+icon: 36
+iconAndWord: 17
+wordOnly: 36
+noName: 0
+under24: 3
+drawing: 40
+heights: [["30",24],["36",15],["48",10],["32",6],["50",6],["26",5],["28",5],["24",4],["40",3],["16",2],["42",2],["34",1]]
+radii: [["8px",41],["4px",31],["0px",5],["12px",2],["8px 0px 0px 8px",2],["0px 8px 8px 0px",2]]
+fonts: [["13px",51],["11px",18],["12px",15],["15px",6],["16px",5],["0px",1]]
+weights: [["400",54],["500",28],["600",13],["700",1]]
+families: [["Inter",96]]
+textColours: 4
+backs: 5
+
+## 10-panel-browser
+controls: 46
+zones: [["a3d-ctools",12],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 31
+iconAndWord: 13
+wordOnly: 13
+noName: 0
+under24: 0
+drawing: 80
+heights: [["36",15],["48",12],["50",6],["32",5],["24",4],["42",2],["34",1]]
+radii: [["8px",28],["4px",9],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3],["12px",2]]
+fonts: [["13px",16],["11px",9],["12px",9],["0px",1]]
+weights: [["500",23],["400",6],["600",6]]
+families: [["Inter",35]]
+textColours: 4
+backs: 4
+
+## 10-panel-layers
+controls: 69
+zones: [["a3d-leftpanel",23],["a3d-ctools",12],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 49
+iconAndWord: 13
+wordOnly: 14
+noName: 0
+under24: 12
+drawing: 62
+heights: [["36",15],["24",12],["48",12],["50",6],["22",5],["32",5],["16",3],["30",2],["42",2],["14",1],["20",1],["34",1]]
+radii: [["8px",38],["4px",15],["0px",4],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3],["12px",2]]
+fonts: [["13px",16],["12px",14],["11px",12],["15px",2],["0px",1]]
+weights: [["500",23],["400",14],["600",8]]
+families: [["Inter",45]]
+textColours: 4
+backs: 5
+
+## 10-panel-assets
+controls: 63
+zones: [["a3d-leftpanel",17],["a3d-ctools",12],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 41
+iconAndWord: 22
+wordOnly: 18
+noName: 0
+under24: 0
+drawing: 62
+heights: [["36",15],["48",12],["110",9],["50",6],["27",5],["32",5],["24",4],["30",2],["42",2],["34",1]]
+radii: [["8px",39],["4px",14],["8px 0px 0px 8px",3],["0px 8px 8px 0px",3],["12px",2]]
+fonts: [["11px",32],["13px",16],["12px",9],["15px",2],["0px",1]]
+weights: [["400",29],["500",23],["600",8]]
+families: [["Inter",60]]
+textColours: 4
+backs: 6
+
+## 10-panel-analyze
+controls: 83
+zones: [["a3d-leftpanel",22],["a3d-right",16],["a3d-ctools",10],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2],["other:a3d-awbar-row",1]]
+icon: 32
+iconAndWord: 13
+wordOnly: 42
+noName: 0
+under24: 6
+drawing: 39
+heights: [["36",15],["32",13],["35",10],["48",10],["50",6],["24",5],["34",4],["40",4],["17",2],["26",2],["30",2],["42",2],["28",1]]
+radii: [["8px",52],["0px",11],["4px",9],["12px",2],["8px 0px 0px 8px",1],["0px 8px 8px 0px",1]]
+fonts: [["13px",39],["11px",39],["12px",29],["15px",3],["0px",1]]
+weights: [["400",51],["500",40],["600",20]]
+families: [["Inter",70],["-apple-system",41]]
+textColours: 4
+backs: 6
+
+## 10-panel-presentation
+controls: 57
+zones: [["a3d-leftpanel",14],["a3d-ctools",9],["a3d-cbar",8],["a3d-path",7],["a3d-rail",7],["a3d-statusbar",5],["other:a3d-navbar",5],["a3d-cnums",2]]
+icon: 29
+iconAndWord: 13
+wordOnly: 25
+noName: 0
+under24: 0
+drawing: 63
+heights: [["36",15],["28",12],["48",9],["50",6],["32",5],["24",4],["30",2],["42",2],["34",1]]
+radii: [["8px",40],["4px",14],["12px",2]]
+fonts: [["12px",24],["13px",16],["11px",12],["15px",2],["0px",1]]
+weights: [["500",23],["400",22],["600",10]]
+families: [["Inter",55]]
+textColours: 4
+backs: 6
+
+## 11-full
+controls: 113
+zones: [["a3d-ribbon",48],["a3d-rail",13],["a3d-statusbar",10],["a3d-leftpanel",10],["other:acad-qat",9],["a3d-path",8],["a3d-right",8],["acad-doctabs",3],["other:a3d-navbar",3],["other:a3d-xvbar",1]]
+icon: 48
+iconAndWord: 26
+wordOnly: 59
+noName: 0
+under24: 57
+drawing: 54
+heights: [["18",17],["24",17],["22",16],["28",11],["20",9],["23",9],["30",8],["26",6],["36",6],["58",4],["21",3],["19",2],["34",1]]
+radii: [["4px",53],["8px",26],["4px 4px 0px 0px",19],["0px",11]]
+fonts: [["11px",82],["12px",28],["13px",4],["0px",1],["15px",1]]
+weights: [["400",92],["600",23],["700",1]]
+families: [["Inter",113],["-apple-system",3]]
+textColours: 5
+backs: 7
+
+errors []

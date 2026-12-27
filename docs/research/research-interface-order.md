@@ -193,6 +193,10 @@ neutral grey, everything else a blue grey.
 
 Answers (the owner, 2026-12-27): all seven **as recommended**, and V402 started with the extra fixes of `research-giraffe-snaptrude.md` 4.11.
 
+**Outcome (2026-12-27).** V402 to V408 are built and measured again: `docs/work-orders/v409/SPEC.md`, part 7. Tool buttons covered or cut went from 59 to 0, text sizes on the first screen
+from 10 to 5, the Menu from 47 entries to 15, and no command was lost. Not yet known: whether people find things faster, which only the first-press test can say. The independent second
+reader the protocol asks for has not read this note.
+
 ## 12. References
 
 All read 2026-12-27.

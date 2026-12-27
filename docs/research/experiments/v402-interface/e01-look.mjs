@@ -19,7 +19,7 @@ const measure = () => p.evaluate(() => {
 const out = {}; const snap = async (n) => { await w(700); await shot(tag + n); const m = await measure(); out[n] = m; console.log('\n## ' + n + '\n' + Object.entries(m).map(([k, v]) => k + ': ' + JSON.stringify(v)).join('\n')); };
 const tryit = async (n, f) => { try { await f(); await snap(n); } catch (e) { console.log('\n## ' + n + ' NOT REACHED ' + String(e).slice(0, 160)); } };
 const esc = async () => { await p.keyboard.press('Escape'); await w(250); };
-if (light) { await p.evaluate(() => { const b = document.querySelector('#a3d-cbar [data-cs="light"], #a3d-cbar .a3d-clight, #a3d-cbar [data-cs="cs:light"]'); if (b) b.click(); }); await w(500); }
+if (light) { await p.evaluate(() => { const b = document.querySelector('#a3d-cbar [data-cs="light"], #a3d-cbar .a3d-clight, #a3d-cbar [data-cs="cs:light"]'); if (b) b.click(); else document.body.classList.add('light-theme'); });   /* since V404 the look is in Settings */ await w(500); }
 await snap('01-empty');
 await town(p, [[0, 0, 30, 16, 12.4], [40, 0, 24, 20, 18.6]]); await w(500);
 for (const s of ['site', 'mass', 'building', 'analyze', 'present']) { await tryit('02-' + s, async () => { await p.locator('#a3d-path [data-pa="' + s + '"]').click(); await w(900); }); await esc(); }
@@ -31,5 +31,5 @@ await tryit('07-find', async () => { await p.locator('#a3d-cbar [data-cs="find"]
 await tryit('08-alltools', async () => { await p.locator('#a3d-ctools [data-cs="all"]').click(); }); await esc();
 await tryit('09-assistant', async () => { await p.locator('#a3d-cbar [data-cs="assist"]').click(); }); await p.locator('#a3d-cbar [data-cs="assist"]').click().catch(() => 0);
 for (const t of ['browser', 'layers', 'assets', 'analyze', 'presentation']) await tryit('10-panel-' + t, async () => { await p.locator('#a3d-rail .a3d-railbtn[data-tab="' + t + '"]').click(); });
-await tryit('11-full', async () => { await p.locator('#a3d-cbar [data-cs="menu"]').click(); await w(300); await p.locator('[data-csm="cs:full"]').click(); });
+await tryit('11-full', async () => { const set = p.locator('#a3d-rail [data-cs="settings"]'); await ((await set.count()) ? set : p.locator('#a3d-cbar [data-cs="menu"]')).click(); await w(300); await p.locator('[data-csm="cs:full"]').click(); });
 console.log('\nerrors ' + JSON.stringify(errs)); await close();

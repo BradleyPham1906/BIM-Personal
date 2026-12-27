@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First press: the watcher's sheet</title>
+<style>
+:root{color-scheme:light dark;--ink:#1c2126;--soft:#5b6670;--line:#c9d0d6;--back:#fff;--mark:#1f5fbf;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--ink:#e8ecef;--soft:#a3adb6;--line:#3b444c;--back:#1c2024;--mark:#7fb0f5;--on:#10151a}}
+*{box-sizing:border-box}body{margin:0 auto;padding:20px 16px 60px;max-width:760px;background:var(--back);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+h1{font-size:26px;line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin:28px 0 8px}p,li{max-width:66ch}ol{padding-left:22px}
+select,button,output{font:inherit}select,button{min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--back);color:inherit;padding:0 12px}
+button{cursor:pointer}button.go{background:var(--mark);color:var(--on);border-color:var(--mark)}:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.who{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.who button[aria-pressed=true]{background:var(--mark);color:var(--on);border-color:var(--mark)}
+.t{border-top:1px solid var(--line);padding:12px 0}.t p{margin:0 0 8px;font-size:18px}.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.r select{flex:1 1 230px;min-width:0}.r output{min-width:64px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;font-weight:400}th{color:var(--soft)}
+.paper{display:none}@media print{.screen{display:none}.paper{display:block}body{max-width:none;padding:0;font-size:12px}.paper td{height:30px}}
+</style></head><body>
+<h1>First press: the watcher's sheet</h1>
+<p>Five people who have not seen the app, one at a time. Each tries the screen before and the screen now. You read a task aloud, then watch what they press first.</p>
+<div class="screen">
+<h2>Before you start</h2>
+<ol>
+<li>Open both screens on one computer, in a window of the same size: <a href="https://github.com/BradleyPham1906/BIM-Personal/raw/f4069259c08a0708ee58544bf99bdb8bb8ccc729/canvas_v10.html">before (a file: save it, then open it)</a> and <a href="https://bradleypham1906.github.io/BIM-Personal/">now</a>.</li>
+<li>In each, start a new project and draw one block of a few storeys. Go back to that same state before every task.</li>
+<li>Say: "I am trying the screen, not you. Say what you are looking for." Then read the task and nothing else. Do not point, nod or explain.</li>
+<li>Press Start as you finish reading. Press Stop at their first press, and choose where it was. If they read the answer off the screen, that counts as a press. After a minute, choose "Gave up".</li>
+</ol>
+<p>No names: the people are 1 to 5. What you write stays in this browser until you copy it.</p>
+<h2>Who, and which screen</h2>
+<div class="who" id="who" role="group" aria-label="Person"></div><div class="who" id="scr" role="group" aria-label="Screen"></div><p id="ord"></p>
+<div id="tasks"></div>
+<h2>Results</h2><table><thead><tr><th>Task</th><th>Before</th><th>Now</th></tr></thead><tbody id="sum"></tbody></table><p id="say" role="status"></p>
+<div class="r"><button class="go" id="copy">Copy the results</button><button id="clear">Clear everything</button></div>
+</div>
+<div class="paper"><p>Write the place of the first press and the seconds. Odd people try the screen before first; even people the screen now.</p><div id="paper"></div></div>
+<script>
+/* where a task can be done from, on each screen (README.md says how that was found). Find and the Assistant lead anywhere, so they are not counted */
+var PLACES=['Menu','The steps, at the top','Top right: undo, look, Assistant, Find','Icons at the far left','The panel at the left','Settings','The drawing itself','The numbers over the drawing','The cube or the view buttons','The tools at the foot','The panel at the right','The line at the bottom','Somewhere else','Gave up'];
+var TASKS=[
+ ['Make this block two storeys taller.',['The drawing itself', 'The panel at the left', 'The steps, at the top', 'The tools at the foot'],['The drawing itself', 'The panel at the left', 'The steps, at the top', 'The tools at the foot']],
+ ['See it from straight above.',['The cube or the view buttons', 'The line at the bottom'],['The cube or the view buttons']],
+ ['Find how much floor area there is.',['The numbers over the drawing'],['The numbers over the drawing']],
+ ['Change it to the light look.',['Top right: undo, look, Assistant, Find', 'Icons at the far left', 'Menu'],['Settings']],
+ ['Print a sheet.',['Menu', 'The steps, at the top', 'Icons at the far left', 'The panel at the left'],['Menu', 'The steps, at the top', 'Icons at the far left', 'The panel at the left']]];
+var KEY='first-press-v409',D={},who=1,scr='',t0={};
+try{D=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){D={};}
+function $(i){return document.getElementById(i);}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){$('say').textContent='This browser does not keep the results: copy them before you close the page.';}}
+function id(p,s,t){return p+s+t;}
+function right(s,t,r){return !!r&&TASKS[t][s==='b'?1:2].indexOf(r.p)>=0;}
+function first(){return who%2?'b':'n';}
+function pick(){
+  $('who').innerHTML=[1,2,3,4,5].map(function(n){return '<button data-w="'+n+'" aria-pressed="'+(n===who)+'">Person '+n+'</button>';}).join('');
+  $('scr').innerHTML=[['b','Before'],['n','Now']].map(function(s){return '<button data-s="'+s[0]+'" aria-pressed="'+(s[0]===scr)+'">'+s[1]+'</button>';}).join('');
+  $('ord').textContent='Person '+who+' tries the screen '+(first()==='b'?'before':'now')+' first, then the other.';
+  $('tasks').innerHTML=TASKS.map(function(T,i){var r=D[id(who,scr,i)]||{};
+    return '<div class="t"><p>'+(i+1)+'. '+T[0]+'</p><div class="r"><button class="go" data-t="'+i+'">Start</button><output id="o'+i+'">'+(r.s!=null?r.s+' s':'')+'</output><select data-p="'+i+'" aria-label="First press, task '+(i+1)+'"><option value="">First press\u2026</option>'+
+      PLACES.map(function(p){return '<option'+(p===r.p?' selected':'')+'>'+p+'</option>';}).join('')+'</select></div></div>';}).join('');
+}
+function sum(){
+  var tot={b:0,n:0},done={b:0,n:0},worse=[];
+  $('sum').innerHTML=TASKS.map(function(T,i){var c={b:0,n:0},d={b:0,n:0};
+    ['b','n'].forEach(function(s){for(var p=1;p<6;p++){var r=D[id(p,s,i)];if(r&&r.p){d[s]++;if(right(s,i,r))c[s]++;}}tot[s]+=c[s];done[s]+=d[s];});
+    if(d.b===5&&d.n===5&&c.n<c.b)worse.push(i+1);
+    return '<tr><td>'+T[0]+'</td><td>'+c.b+' of '+d.b+'</td><td>'+c.n+' of '+d.n+'</td></tr>';}).join('')+'<tr><td>All</td><td>'+tot.b+' of '+done.b+'</td><td>'+tot.n+' of '+done.n+'</td></tr>';
+  $('say').textContent=done.b<25||done.n<25?'First presses in the right place. It is judged when all 25 of both screens are in.':
+    (tot.n>=20&&!worse.length?'Passed: '+tot.n+' of 25, and no task went worse.':'Not passed: '+tot.n+' of 25 (20 needed)'+(worse.length?'; worse than before: task '+worse.join(', '):'')+'.')+' Five people find large faults; they do not prove a small difference.';
+}
+function all(){pick();sum();}
+document.addEventListener('click',function(e){var b=e.target.closest('button'),i,r;if(!b)return;
+  if(b.dataset.w){who=+b.dataset.w;scr=first();t0={};all();}
+  else if(b.dataset.s){scr=b.dataset.s;t0={};all();}
+  else if(b.dataset.t){i=b.dataset.t;
+    if(t0[i]){r=D[id(who,scr,i)]=D[id(who,scr,i)]||{};r.s=Math.round((Date.now()-t0[i])/100)/10;delete t0[i];b.textContent='Start';$('o'+i).textContent=r.s+' s';keep();}
+    else{t0[i]=Date.now();b.textContent='Stop';$('o'+i).textContent='\u2026';}}
+  else if(b.id==='copy'){
+    var L=['person\tscreen\ttask\tfirst press\tseconds\tright place'];for(var p=1;p<6;p++)['b','n'].forEach(function(s){TASKS.forEach(function(T,k){var q=D[id(p,s,k)];if(q)L.push([p,s==='b'?'before':'now',k+1,q.p||'',q.s==null?'':q.s,q.p?(right(s,k,q)?'yes':'no'):''].join('\t'));});});
+    (navigator.clipboard?navigator.clipboard.writeText(L.join('\n')):Promise.reject()).then(function(){b.textContent='Copied';},function(){window.prompt('Copy this:',L.join('\n'));});}
+  else if(b.id==='clear'&&window.confirm('Clear all five people\u2019s results?')){D={};keep();all();}
+});
+document.addEventListener('change',function(e){var i=e.target.dataset.p,r;if(i==null)return;r=D[id(who,scr,i)]=D[id(who,scr,i)]||{};r.p=e.target.value;keep();sum();});
+$('paper').innerHTML='<table><tr><th>Task</th><th>Screen</th>'+[1,2,3,4,5].map(function(n){return '<th>Person '+n+'</th>';}).join('')+'</tr>'+TASKS.map(function(T,i){return ['Before','Now'].map(function(s,k){return '<tr>'+(k?'':'<td rowspan="2">'+(i+1)+'. '+T[0]+'</td>')+'<td>'+s+'</td><td></td><td></td><td></td><td></td><td></td></tr>';}).join('');}).join('')+'</table>';
+scr=first();all();
+</script></body></html>

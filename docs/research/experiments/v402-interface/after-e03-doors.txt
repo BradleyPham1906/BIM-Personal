@@ -1,0 +1,43 @@
+bar (15): Menu | Projects | The rooms: what is asked for, and what is in the model | Site: not started, next | Mass: done | Building: not started | Analyze: not started | Present: not started | Design options | Undo | Redo | Assistant | Find a tool | Share | The right panel
+rail (7): Show or hide the panel | Project | Layers | Library | Analyze | Present | Settings
+nav (5): Go to 2D (>) | Zoom to Fit | Zoom In | Zoom Out | Display
+line (4): Object snap (F3) | Ortho lock (F8) | Grid snap (F9) | Units
+card site (3): Find | Set the location | Civil
+tools site (11): Move the toolbar | Address: find the lot by its address | Lots: choose the lot from those around | Other ways: Lots | Zoning: the site's zoning: district, uses, FAR, height, setb | Map: the basemap under the drawing: off, street map, satelli | Other ways: Map | Survey: make a terrain surface from survey points: contours, | Measure (DI): measure the distance and angle between two poi | Other ways: Measure | All tools: every tool of the app, by kind
+card mass (8): Mass 1Mass 1 copy | NoneResidentialOfficeRetailHotelParking | One storey less | One storey more | Fill to the limit | Draw another mass | Another shape | 3D model
+tools mass (12): Move the toolbar | Select: pick what is in the drawing | Draw a mass: the first mass, from the lot and its limits | Other ways: Draw a mass | Push a face (PP): push or pull a face: click the face, then  | Copy (CO): copy selection from a base point | Other ways: Copy | Use (US): give the selected rooms, floors or masses a usage  | Cost: what it costs, earns and yields | Measure (DI): measure the distance and angle between two poi | Other ways: Measure | All tools: every tool of the app, by kind
+card building (4): Make building | Building | Steel | Parts
+tools building (12): Move the toolbar | Select: pick what is in the drawing | Wall (WA): draw a wall (A for arc segments) | Door (DR): place a door in a wall | Window (WIN): place a window in a wall | Other ways: Window | Room (RM): make a room from an enclosed region | Stair: draw a stair run | Make building: walls, floors and roofs from the masses, and  | Measure (DI): measure the distance and angle between two poi | Other ways: Measure | All tools: every tool of the app, by kind
+card analyze (2): Analyze design | Open Analyze
+tools analyze (10): Move the toolbar | Analyze design: sun hours and a year of sun, in one press | Sun hours: hours of direct sun on the ground through the sit | Other ways: Sun hours | Shadows: show or hide the shadows on the ground and the sun  | Wind (CFD): wind around the buildings, qualitative: BimCraft | Rain: where rain runs and ponds on the terrain: flow lines a | Traffic: simulate traffic and people around the site: cars o | Options: compare the design options side by side, and open o | All tools: every tool of the app, by kind
+card present (6): Present design | Send a link to look | Open Presentation | 2D drawing | Sheets and markup | Quantities
+tools present (9): Move the toolbar | Present design: the sheets, made from the model | Rendered: the model rendered in daylight: materials, the sun | Walk: walk through the model as a person: walls stop you, st | Section (SEC): cut a section through the model | Sheets: the set of sheets | Export: PDF, DWG, IFC and more in one zip | Print: plot the open sheet, or model space to PDF | All tools: every tool of the app, by kind
+menu (15): Home | New project | Open a file | Save | Save as | Versions | Close this project | Send a link to look | Export | Print | Save a picture | Workflow | Sync with GitHub | People and roles | Connect Claude
+browser (32): Panel width 242 px: widen to 320 | Collapse the panel | Storeys6 | Take away the top storey | Add storeys | Open its plan | More for Level 5 | More for Level 4 | More for Level 3 | More for Level 2 | More for Level 1 | More for Level 0 | Views13 | Save this view | The model in 3D | Front Elevation | Back Elevation | Left Elevation | Right Elevation | Open Building | Open Civil | Open 2D drawing | Open 3D model | Open Parts | Open Steel | Open Quantities | Open Sheets and markup | Sheets0 | New sheet | Schedules5 | Families0 | Add a family
+ribbon (50): Build | Draw | Modify | Annotate | Site | View | Project | User Interface: which panels, bars and palettes show | Keep the ribbon and the panels open, as before | Wall | Door | Window | Component | Column | Roof | Ceiling | Floor | Stair | Join Walls | Openings on a Facade | Facade Generator | Load Family | Save to Library | Room | Tag Room | Tag All Rooms | Use | Program | Areas | Sightlines | Level | Grid | Top | Front | Right | Beam | Analyze | Form-find | Isolated Footing | Wall Foundation | Foundation Slab | Project model | Building | Civil | 2D drawing | 3D model | Parts | Steel | Quantities | Sheets and markup
+
+in two places or more:
+  5  Move the toolbar: tools site, tools mass, tools building, tools analyze, tools present
+  5  All tools: every tool of the app, by kind: tools site, tools mass, tools building, tools analyze, tools present
+  3  Measure (DI): measure the distance and angle between two poi: tools site, tools mass, tools building
+  3  Other ways: Measure: tools site, tools mass, tools building
+  2  Project: rail, ribbon
+  2  Analyze: rail, ribbon
+  2  Civil: card site, ribbon
+  2  3D model: card mass, ribbon
+  2  Select: pick what is in the drawing: tools mass, tools building
+  2  Building: card building, ribbon
+  2  Steel: card building, ribbon
+  2  Parts: card building, ribbon
+  2  Send a link to look: card present, menu
+  2  2D drawing: card present, ribbon
+  2  Sheets and markup: card present, ribbon
+  2  Quantities: card present, ribbon
+
+side panel open at 1280 {"tools":[327,796,939,856],"zoom":[908,202,948,378],"side":[960,52,1280,870],"overlap":"31 px wide","shown":10,"covered":[]}
+
+side panel open at 1440 {"tools":[397,796,1029,856],"zoom":[1068,202,1108,378],"side":[1120,52,1440,870],"overlap":"0 px wide","shown":10,"covered":[]}
+
+side panel open at 1920 {"tools":[637,796,1269,856],"zoom":[1548,202,1588,378],"side":[1600,52,1920,870],"overlap":"0 px wide","shown":10,"covered":[]}
+Ctrl+A with the drawing in focus: letters of the page selected 0; Properties shows "Mass 1Generic ModelsUse▴Use (2 selected)"
+errors []
