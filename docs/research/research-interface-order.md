@@ -32,7 +32,7 @@ and seven tabs in place of sixteen. No function is removed. Eight phases, V402 t
 | H2 | The same function stands in several places | **Held.** 36 names in two or more; 3D model, 2D drawing and Quantities in four (e03) |
 | H3 | Icons and words are used without a rule | **Held.** 21 buttons are an icon alone, 32 a word alone, 3 both (e01) |
 | H4 | There is no shared scale of sizes and colours | **Held.** e02, part 6 |
-| H5 | Professional products keep each kind of thing in a fixed area | **Held** in the seven design tools read (4.1) |
+| H5 | Professional products keep each kind of thing in a fixed area | **Held** in the seven products compared (4.1) |
 | H6 | Floating panels are the modern choice | **Refuted.** Figma shipped them, measured, and went back to docked ones (4.4) |
 | H7 | Nothing overlaps at common sizes | **Refuted.** At 1280 px with Analyze open the zoom buttons cover the toolbar's last three tools (e03) |
 
