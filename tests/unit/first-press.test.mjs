@@ -35,6 +35,22 @@ test('WO-01 bimPwNext: a tool off for a reason of its own stops at once; time ru
   assert.equal(f(st({ ready: false, ms: 30000 })), 'stop');
 });
 
+test('a drawing tool that is on with no building open waits for one; one that needs none is pressed', () => {
+  const off = fn('bimPwOff'), next = fn('bimPwNext');
+  assert.equal(off('', true, false), 'Open an IFC first.', 'BimCraft 0.16: Wall is on with nothing open');
+  assert.equal(next(st({ off: off('', true, false) })), 'new');
+  assert.equal(next(st({ started: true, off: off('', true, false) })), 'wait');
+  assert.equal(next(st({ open: true, off: off('', true, true) })), 'press');
+  assert.equal(next(st({ off: off('', false, false) })), 'press', 'Settings');
+  assert.equal(off('Select an element in the active view.', true, true), 'Select an element in the active view.', 'its own reason is kept');
+});
+
+test('which of BimCraft\'s tools draw: Wall, with no button of its own, is one', () => {
+  const f = X.bimBprDraws, sel = (c) => '[data-ws-block="ribbon"][data-ws-command="' + c + '"]';
+  assert.equal(f(sel('wall')), true); assert.equal(f('[data-ws-command="door"]'), true);
+  assert.equal(f(sel('view.edges')), false); assert.equal(f('.ws-titlebar [data-ws-command="open"]'), false, 'Open IFC needs none');
+});
+
 /* ---- WO-02 ---- */
 test('WO-02 bimSzRead: the zone and its offset', () => {
   const f = fn('bimSzRead');

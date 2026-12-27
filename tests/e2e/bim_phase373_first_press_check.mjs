@@ -175,7 +175,7 @@ async function run(name) {
     if (!p.startsWith(root) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); }
     r.writeHead(200, { 'Content-Type': types[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
-  const P = PARTS[name], browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.HTTPS_PROXY && P.o.net ? { proxy: { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1' } } : {}) });
+  const P = PARTS[name], browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'], ...(process.env.HTTPS_PROXY && P.o.net ? { proxy: { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1' } } : {}) });
   const ctx = await browser.newContext(P.o.phone ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1600, height: 900 } });
   const page = await ctx.newPage(), errs = []; page.setDefaultTimeout(9000);
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
@@ -188,5 +188,8 @@ async function run(name) {
 const want = process.argv.slice(2);
 if (want.length === 1) { console.log(want[0]); await run(want[0]); process.exit(fails ? 1 : 0); }
 const todo = (want.length ? want : Object.keys(PARTS).filter((n) => !PARTS[n].o.byHand)).slice(); let bad = 0;
-await Promise.all([0, 1, 2].map(async () => { for (let n; (n = todo.shift());) await new Promise((res) => { const c = spawn(process.execPath, [here, n], { env: process.env }); let o = ''; c.stdout.on('data', (x) => { o += x; }); c.stderr.on('data', (x) => { o += x; }); c.on('close', (k) => { console.log(o.trimEnd()); if (k) bad++; res(); }); }); }));
+/* the parts that time the first press go first, one at a time, so that they time the app and not three browsers at once */
+const timed = todo.filter((n) => ['wall', 'early', 'phonewall'].includes(n)), rest = todo.filter((n) => !timed.includes(n));
+const run1 = async (list) => { for (let n; (n = list.shift());) await new Promise((res) => { const c = spawn(process.execPath, [...(PARTS[n].o.phone ? [] : process.execArgv), here, n], { env: process.env }); let o = ''; c.stdout.on('data', (x) => { o += x; }); c.stderr.on('data', (x) => { o += x; }); c.on('close', (k) => { console.log(o.trimEnd()); if (k) bad++; res(); }); }); };
+await run1(timed); await Promise.all([0, 1, 2].map(() => run1(rest)));
 console.log(bad ? bad + ' part(s) failed' : 'all parts passed'); process.exit(bad ? 1 : 0);
