@@ -278,4 +278,4 @@ function bimStWire(){
   });
   bimStDraw();
 }
-export { bimStMake, bimStPlan, bimStSoon, bimStWire };
+export { bimStAdd, bimStAll, bimStDrop, bimStHeight, bimStMake, bimStPlan, bimStSoon, bimStWire };

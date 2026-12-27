@@ -38,7 +38,7 @@ test('the tools the helper has too are the same, word for word', () => {
   const mine = plain(E.BIM_AS_TOOLS).filter((t) => !['ask_person', 'propose_steps'].includes(t.name));
   assert.deepEqual(mine, T.map((t) => ({ name: t.name, description: t.description, input_schema: t.inputSchema })));
   /* and the app knows every one */
-  for (const t of mine) assert.ok(/^(read_project|compare_options)$/.test(t.name) || !/does not know/.test(E.bimClPlan(t.name, {}).error || ''), t.name);
+  for (const t of mine) assert.ok(/^(read_|compare_)/.test(t.name) || !/does not know/.test(E.bimClPlan(t.name, {}).error || ''), t.name);
 });
 test('what a tool is given is held to its fields', () => {
   const f = (n, v) => E.bimAsFits(E.bimAsTool(n).input_schema, v);

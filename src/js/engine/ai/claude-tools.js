@@ -18,6 +18,7 @@ import { delSelection } from '../editing/selection-tools.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimUsageById, bimUsages } from '../bim/usages-live-areas.js';
+import { bimRtA, bimRtUnit } from '../bim/room-table-run.js';
 import { bimLvGroup } from '../sheets/live-text.js';
 import { bimDvFacts } from '../sheets/design-views.js';
 import { bimOcAll } from '../sheets/design-options.js';
@@ -26,6 +27,11 @@ import {
   BIM_CL_FT, BIM_CL_LIMITS, BIM_CL_NOPLACE, bimClAskHtml, bimClFit, bimClOver, bimClReadLimits, bimClReadMass,
   bimClSource, bimClSpan, bimClStoreys, bimClText, bimClUse
 } from './claude-link.js';
+import { bimClRoomsHtml } from './claude-rooms.js';
+import { bimClPlanMake, bimClPlanRooms, bimClProgram } from './claude-program.js';
+import {
+  bimClBuilding, bimClPlanAdd, bimClPlanBuild, bimClPlanCopy, bimClPlanHigh, bimClPlanLess
+} from './claude-building.js';
 import { bimSgShow3d } from '../ui/step-go.js';
 
 /* claude-tools.js -- V398 (docs/work-orders/v398/SPEC.md): what Claude can do in the open project, for the assistant (assist-run.js) and for
@@ -85,7 +91,7 @@ function bimClOptions(){
   })};
 }
 /* what Claude may read at any time: data, or null when it is not a reading */
-function bimClAnswer(name){return name==='read_project'?bimClRead():name==='compare_options'?bimClOptions():null;}
+function bimClAnswer(name){return name==='read_project'?bimClRead():name==='compare_options'?bimClOptions():name==='read_program'?bimClProgram():name==='read_building'?bimClBuilding():null;}
 /* ---- one change, worked out ---- */
 /* the mass Claude means, by its id or its name: {o} or {error} */
 function bimClOne(v){
@@ -111,7 +117,7 @@ function bimClRowText(r,units){
 function bimClPlanLimits(a){
   var A=bimClReadLimits(a,BIM_ZN_FIELDS);
   if(A.error)return A;
-  A.kind='limits';A.title='Claude suggests these limits';
+  A.kind='limits';A.title='Claude suggests these limits';A.did='The limits';
   return {A:A,go:function(){
     var L=A.rows.filter(function(r){return !r.off;}),z=bimZn(),kept=false,k,D;
     if(!L.length)return {error:'none'};
@@ -213,10 +219,11 @@ function bimClPlanOpen(a){
   return {A:{kind:'open',title:'Claude suggests opening '+o.name,over:[],lines:['What is on screen now is kept as it is']},
     go:function(){return bimOpOpen(o.branch).then(function(r){return r.error?{error:'The app could not open it: '+r.error}:{option:o.name,masses:bimMnList().length};});}};
 }
-var BIM_CL_DO={suggest_limits:bimClPlanLimits,place_mass:bimClPlanMass,set_storeys:bimClPlanStoreys,remove_mass:bimClPlanRemove,new_option:bimClPlanOption,open_option:bimClPlanOpen};
+var BIM_CL_DO={suggest_limits:bimClPlanLimits,place_mass:bimClPlanMass,set_storeys:bimClPlanStoreys,remove_mass:bimClPlanRemove,new_option:bimClPlanOption,open_option:bimClPlanOpen,suggest_rooms:bimClPlanRooms,make_rooms:bimClPlanMake,
+  copy_storey:bimClPlanCopy,add_storeys:bimClPlanAdd,set_storey_height:bimClPlanHigh,remove_storey:bimClPlanLess,make_building:bimClPlanBuild};
 function bimClPlan(name,args){return Object.prototype.hasOwnProperty.call(BIM_CL_DO,name)?BIM_CL_DO[name](args||{}):{error:'The app does not know "'+bimClText(name,40)+'".'};}
 /* a change q ({name, args, p, rev, html}) as its card shows it */
-function bimClAskText(p){return bimClAskHtml(p.A,function(r){var t=bimClRowText(r,p.A.units);return {now:t.now,next:t.next+t.given};},bimEsc);}
+function bimClAskText(p){return p.A.kind==='rooms'?bimClAskHtml(p.A,function(){return bimClRoomsHtml(p.A,function(v){return bimRtA(v)+' '+bimRtUnit();},bimEsc);},bimEsc):bimClAskHtml(p.A,function(r){var t=bimClRowText(r,p.A.units);return {now:t.now,next:t.next+t.given};},bimEsc);}
 /* the project changed while the card was up: worked out again. '' when it is the same, 'changed' to show it again, or {error} */
 function bimClAgain(q){
   var p,off={},was=q.html;
@@ -232,8 +239,12 @@ function bimClAgain(q){
 function bimClRings(at){
   var o=at&&at.of,b;
   if(!at)return [];
+  if(at.list)return at.list;
   if(!o)return [{ring:at.ring,y0:at.y,y1:at.y+at.h}];
   b=objBBox(o);
   return bimMnLoops(o,b.mn[1]+0.01).map(function(R){return {ring:R,y0:b.mn[1],y1:b.mn[1]+at.h};});
 }
-export { bimClAgain, bimClAnswer, bimClAskText, bimClPlan, bimClRead, bimClRings };
+export {
+  bimClAgain, bimClAnswer, bimClArea, bimClAskText, bimClL, bimClLen, bimClOne, bimClPlan, bimClRead,
+  bimClRings, bimClRound
+};

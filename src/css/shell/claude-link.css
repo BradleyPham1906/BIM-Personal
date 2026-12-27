@@ -22,6 +22,7 @@
 #a3d-claude p.on{color:#fff}
 :is(#a3d-clask,.a3d-asq) .a3d-clrows{margin:10px 0 0;padding:0;list-style:none}
 :is(#a3d-clask,.a3d-asq) .a3d-clrows li{padding:7px 0;border-top:1px solid #3a4048}
+:is(#a3d-clask,.a3d-asq) .a3d-clrows li.dept{padding:12px 0 4px;border:0;color:#a9aeb4;font-weight:600}
 :is(#a3d-clask,.a3d-asq) .a3d-clrows label{display:flex;align-items:center;gap:8px;min-height:24px;color:#fff;cursor:pointer}
 :is(#a3d-clask,.a3d-asq) .a3d-clrows label b{margin-left:auto;white-space:nowrap}
 :is(#a3d-clask,.a3d-asq) .a3d-clrows input{flex:none;width:16px;height:16px;margin:0}
@@ -36,6 +37,7 @@ body.light-theme #a3d-claude a{color:#0b62c4}
 body.light-theme #a3d-claude .a3d-clline code{background:#f4f6f8;color:#17191c;border-color:#b4bac1}
 body.light-theme :is(#a3d-claude small,#a3d-clask small,:is(#a3d-clask,.a3d-asq) .a3d-clrows div){color:#5a6067}
 body.light-theme :is(#a3d-claude .say,:is(#a3d-clask,.a3d-asq) .warn,:is(#a3d-clask,.a3d-asq) .a3d-clrows div.warn){color:#a34a00}
+body.light-theme :is(#a3d-clask,.a3d-asq) .a3d-clrows li.dept{color:#5a6067}
 body.light-theme :is(#a3d-clask,.a3d-asq) .a3d-clrows li{border-color:#dfe3e7}
 @media (max-width:759px){
   #a3d-claude,#a3d-clask{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-height:62vh;transform:none}
