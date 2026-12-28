@@ -78525,21 +78525,20 @@ function bimDcUseLast(){
   }
   /* JOIN: lines join into polylines; two walls merge as before. */
   function bimJoinCommand(){
-    var L=bimJoinLines();
+    var n=bimJoinLines();
     if(bimJoinSelection())return;
-    if(L.n||!L.other){a3dToast('Join: select two or more lines that meet end to end, or two walls');return;}   /* __acad3dV413 */
+    if(n){a3dToast('Join: select two or more lines that meet end to end, or two walls');return;}   /* __acad3dV413 */
     applyMergeWalls();
   }
-  /* __acad3dV413: how many of what is selected are lines, and how many are not */
+  /* __acad3dV413: how many of what is selected are lines */
   function bimJoinLines(){
-    var n=0,other=0;
-    bimDmSelIds().forEach(function(id){var o=objById(id);if(!o)return;if(o.t==='sketch'&&o.closed===false)n++;else other++;});
-    return {n:n,other:other};
+    var n=0;
+    bimDmSelIds().forEach(function(id){var o=objById(id);if(o&&o.t==='sketch'&&o.closed===false)n++;});
+    return n;
   }
-  /* Join is Building's for its walls (the hub's wall.join); it is the drawing's own for lines, and with nothing selected no building is started to say so */
+  /* Join is Building's for its walls (the hub's wall.join); it is the drawing's own once a line is selected */
   function bimJoinOurs(){
-    var L=bimJoinLines();
-    return !A3D_BCA.open&&(L.n>0||!L.other);
+    return !A3D_BCA.open&&bimJoinLines()>0;
   }
   /* ---------- OVERKILL (OV) ---------- */
   /* One polyline without its repeated vertices (and without a closing vertex that repeats the first). */

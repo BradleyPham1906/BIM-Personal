@@ -39,7 +39,7 @@ test('Join is the drawing\'s own for lines, and Building\'s for its walls', () =
   const line = (id) => ({ id, t: 'sketch', closed: false, pts: [[0, 0], [1, 0]] }), box = (id) => ({ id, t: 'box' });
   E.A3D.objs = [line('a'), line('b'), box('m')];
   const sel = (...ids) => { E.A3D.selSet = ids; E.A3D.sel = ids[0] || null; return E.bimJoinOurs(); };
-  assert.equal(sel('a', 'b'), true, 'two lines'); assert.equal(sel('a'), true, 'one line: told what it needs'); assert.equal(sel(), true, 'nothing: told what it needs');
+  assert.equal(sel('a', 'b'), true, 'two lines'); assert.equal(sel('a'), true, 'one line: told what it needs'); assert.equal(sel(), false, 'nothing: Building\'s wall join, as before');
   assert.equal(sel('m'), false, 'a building goes to Building');
 });
 

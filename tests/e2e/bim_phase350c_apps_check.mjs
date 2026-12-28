@@ -51,6 +51,8 @@ await page.evaluate(() => { if (!document.getElementById('a3d-wf')) window.__a3d
 await page.click('#a3d-wf [data-wfapp="review"]');
 const saidSheet = await page.waitForFunction(() => /Client review link: Markup offers it once a sheet is open/.test([...document.querySelectorAll('#a3d-toast')].map((t) => t.textContent).join(' | ')), null, { timeout: 30000 }).then(() => true, () => false);
 ck(saidSheet, 'Client review link with no sheet in Markup says it needs one (' + (await toast()).slice(0, 120) + ')');
+/* V373: a project with nothing drawn has no plan to send, so something is drawn first */
+await page.evaluate(() => window.__a3dColumnAt([0, 0]));
 await page.evaluate(() => window.__a3dMarkupCraft.send());
 await page.waitForFunction(() => { const f = window.__a3dMarkupCraft.state().frame; return f && f.contentWindow.markupcraft && f.contentWindow.markupcraft.files.length; }, null, { timeout: 60000 }).catch(() => {});
 await open('review', frameOf.markupcraft, "[...d.querySelectorAll('dialog[open]')].some((x)=>/client review link/i.test(x.textContent))", 'Client review link opens Markup\'s review link dialog');
