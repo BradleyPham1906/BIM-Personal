@@ -132,7 +132,7 @@ import { bimDesignPanelOpen } from '../commands/design-tools.js';
   function bimAnzTerrainShown(){return A3D.objs.filter(function(o){return o.t==='terrain'&&o.survey&&o.tview&&o.tview!=='cutfill';})[0]||null;}
   /* Add as layer, on the analyses whose result is a picture on the plan */
   function bimAnzLayerAct(id){
-    var tip='Keep it as a layer, in Layers under Analysis',s,o;
+    var tip='Keep it as a layer, in Layers',s,o;
     if(id==='sunhours'||id==='rain'){
       s=id==='sunhours'?A3D_SIM.sun:A3D_SIM.rain;
       return {act:'layer:'+id,label:'Add as layer',lay:true,tip:tip,off:!s?'Run it first':bimResHolds(s)?'This run is a layer already':''};

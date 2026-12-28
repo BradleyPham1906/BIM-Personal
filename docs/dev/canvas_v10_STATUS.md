@@ -18146,3 +18146,10 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 ## Phase 413a (V413) - No sheet tabs on the clean screen (2026-12-28)
 
 - V389 changed the default alone: a browser with `a3dUserInterface` `{"tabs":true}` still drew the page and sheet tabs at the foot. The clean screen now never does (`layouts-pages-present.css`), and its User interface menu has no switch for them (`bimUiList`, `ui/revit-dock.js`). The full screen keeps both.
+
+## Phase 413b (V413) - Layers: one list, one pick, the same controls on an object's row (2026-12-28)
+
+- `docs/work-orders/v413/`. A layer's row and an object's were lit apart, and the panel's Delete took the layer whatever was lit. `bimLyPicked` (`layers/layer-pick.js`) is now the one answer to what is picked: the drawing's or board's selection, else a result or data layer, else the layer pressed. Every row's light and Delete ask it.
+- `o.off`, saved with the object, hides it alone. `bimLayerShown` and `bimSelOk` read it, so drawing, picking, sheets, prints and glTF follow; DXF writes group 60. The right-click menu's Hide (`A3D_HID`) stays for the visit only.
+- An object's row (`layers/object-rows.js`) sets `o.color` for a line and `o.col` for the rest. Hatches, dimensions, room tags and openings show a dot: they are drawn in styles of their own.
+- Analysis and Data are rows of the list (`data-lykind`), not sections. The two group eyes and the hooks `__a3dLySecVisible` and `__a3dLySecHidden` are gone.

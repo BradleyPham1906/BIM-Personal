@@ -3,6 +3,7 @@ import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimLayerOf } from './layer-rules.js';
 import { A3D_LY, bimLyRowHtml } from './layers-panel.js';
+import { bimLyPickedLayer } from './layer-pick.js';
 import { bimLyDataRowHtml, bimLyResRowHtml, refreshLayers } from './analysis-data-rows.js';
 import { bimEsc } from './layer-manager.js';
 import { bimResLayers } from '../analysis/results-layers.js';
@@ -78,7 +79,7 @@ import { saveSoon } from '../core/objects-save.js';
       else ml++;
     }
     if(sa.length)h+=bimLyGroupHtml('Site analyses (OpenStreetMap and the sources each names)',sa.length,
-      sa.map(function(l){return bimLyRowHtml(l,1,0,0,false,A3D_LY.sel,A3D.activeLayer);}).join(''));
+      sa.map(function(l){return bimLyRowHtml(l,1,0,0,false,bimLyPickedLayer(),A3D.activeLayer);}).join(''));
     h+=bimLyGroupHtml('The model',ml,'<div class="a3d-lyempty a3d-lyhint">'+ml+' layer'+(ml===1?'':'s')+' drawn here, with no outside source: Drawing order lists them</div>');
     return h;
   }
@@ -94,7 +95,7 @@ import { saveSoon } from '../core/objects-save.js';
     for(i=0;i<A3D.layers.length;i++){
       L=A3D.layers[i];
       if(!m[L.id]||!hit(L.name))continue;
-      h+=bimLyRowHtml(L,0,m[L.id],0,false,A3D_LY.sel,A3D.activeLayer);n+=m[L.id];
+      h+=bimLyRowHtml(L,0,m[L.id],0,false,bimLyPickedLayer(),A3D.activeLayer);n+=m[L.id];
     }
     s=A3D_DATA.sel;D=s?bimDataById(s.layer):null;
     if(D&&hit(D.name)){h+=bimLyGroupHtml('Data',1,bimLyDataRowHtml(D));n++;}

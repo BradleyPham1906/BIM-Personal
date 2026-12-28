@@ -1,10 +1,10 @@
 import { A3D } from '../core/state.js';
-import { TYPES } from '../core/mesh-primitives.js';
-import { bimIsLocked } from '../bim/import-compliance.js';
-import { bimLayerById, bimLayerEff, bimLayerLook, bimLayerOf } from './layer-rules.js';
+import { bimLayerById, bimLayerEff, bimLayerOf } from './layer-rules.js';
 import { BIM_EYE_OFF, BIM_EYE_ON, BIM_LOCK_OFF, BIM_LOCK_ON, bimLayerUnder } from './select-change.js';
 import { bimLyListBy, bimLyListByHtml, bimLyListBySelect } from './list-by.js';
-import { bimLySectionsHtml } from './analysis-data-rows.js';
+import { bimLyPickedLayer } from './layer-pick.js';
+import { bimLyObjHtml } from './object-rows.js';
+import { bimLyMoreRowsHtml } from './analysis-data-rows.js';
 import { bimEsc } from './layer-manager.js';
 import { bimCakeBtnHtml } from '../map/layer-cake.js';
 import { bimBdeLyCount, bimBdeLyIndex, bimBdeLyRows } from '../sheets/board-design-props.js';
@@ -91,18 +91,9 @@ import { ric } from '../ui/touch-input.js';
     h+=bimLyTgl('lylock',l.id,!!l.locked,l.locked?'Unlock '+nm:'Lock '+nm,BIM_LY_IC.locked,BIM_LY_IC.unlocked);
     return h+'</div>';
   }
-  function bimLyObjHtml(o,depth){
-    var sel=(A3D.sel===o.id||(A3D.selSet&&A3D.selSet.indexOf(o.id)>=0)),pin=bimIsLocked(o);
-    var ty=(o.bim&&o.bim.type)||o.t,dot=(o.t==='sketch')?bimLayerLook(o).color:(o.col||(TYPES[o.t]||{}).c||'#7f9db8');
-    return '<div class="a3d-lyobj'+(sel?' sel':'')+'" data-lyobj="'+bimEsc(o.id)+'" draggable="true" style="padding-left:'+(22+depth*14)+
-      'px" title="'+bimEsc(o.name)+' -- drag onto a layer to move it there">'+
-      '<span class="a3d-lydot" style="background:'+bimEsc(dot)+'"></span>'+
-      '<span class="a3d-lynm">'+bimEsc(o.name)+'</span><span class="a3d-lyty">'+bimEsc(ty)+'</span>'+
-      bimLyTgl('lypin',o.id,pin,pin?'Unpin '+o.name:'Pin '+o.name,BIM_LY_IC.locked,BIM_LY_IC.unlocked)+'</div>';
-  }
   function bimLayersPanelHtml(){
     var con=bimLayerContents(),f=String(A3D_LY.filter||'').toLowerCase(),cur=A3D.activeLayer;
-    var sel=bimLayerById(A3D_LY.sel)?A3D_LY.sel:cur,memo={},seen={};
+    var sel=bimLyPickedLayer(),memo={},seen={},more;   /* __acad3dV413: lit only when it is the pick; the current layer has its dot */
     function hit(s){return String(s).toLowerCase().indexOf(f)>=0;}
     function match(l){
       if(memo.hasOwnProperty(l.id))return memo[l.id];
@@ -118,7 +109,7 @@ import { ric } from '../ui/touch-input.js';
       bimLyBtn('cur','Make the selected layer current',BIM_LY_IC.make)+
       bimLyBtn('up','Move the selected layer up: a layer higher in the list is drawn over those below on a board',BIM_LY_IC.up)+
       bimLyBtn('down','Move the selected layer down',BIM_LY_IC.down)+   /* __acad3dV174a */
-      bimLyBtn('del','Delete the selected layer',BIM_LY_IC.del)+
+      bimLyBtn('del','Delete what is picked: a layer, an object, a result or a data layer',BIM_LY_IC.del)+
       bimLyBtn('lpm','Layer Properties Manager (LAYER)',BIM_LY_IC.lpm)+
       '</span></div><input type="text" class="a3d-lysearch" data-lysearch="1" placeholder="Search layers and objects" value="'+
       bimEsc(A3D_LY.filter||'')+'" aria-label="Search layers and objects"><div class="a3d-lylist" data-lylist="1">';
@@ -135,8 +126,9 @@ import { ric } from '../ui/touch-input.js';
       objs.forEach(function(o){if(!f||hit(o.name)||hit(l.name))h+=bimLyObjHtml(o,depth+1);});
     }
     A3D.layers.forEach(function(l){if(!bimLayerParentOk(l))render(l,0);});
-    if(f&&!Object.keys(seen).length)h+='<div class="a3d-lyempty">Nothing matches</div>';
-    return h+'</div>'+bimLySectionsHtml(f)+'</div>';   /* __acad3dV148: the results and the data, below the layers */
+    more=bimLyMoreRowsHtml(f);h+=more;   /* __acad3dV413: results and data layers, rows of the one list */
+    if(f&&!more&&!Object.keys(seen).length)h+='<div class="a3d-lyempty">Nothing matches</div>';
+    return h+'</div></div>';
   }
 export {
   A3D_LY, BIM_LY_IC, bimLayerContents, bimLayerKids, bimLayerParentOk, bimLayerTree, bimLayersPanelHtml,

@@ -378,7 +378,7 @@ import { bimGeoToModel, bimMapSettings } from '../map/map-tiles.js';
       var stl=S?bimAccStaleText(S):'',lay=bimResLayers().some(function(R){return R.kind==='walk';});
       s+='<p class="a3d-clsum">'+bimEsc(p.join(' · '))+'. Data of '+bimEsc((S&&S.fetched)||(P&&P.fetched))+'.'+(stl?' '+bimEsc(stl):'')+'</p>'+
         '<div class="a3d-saacts"><button type="button" class="a3d-anzbtn pri" data-saact="accboard" title="The board is a page of the set: it opens here and presents and prints with the sheets">Show in Presentation</button>'+
-        (S?'<button type="button" class="a3d-anzbtn" data-saact="acclayer"'+(lay?' disabled title="The walk times are a layer already (Layers, Analysis)"':' title="Draw the walk times on the plan, under Analysis in Layers"')+'>Walk times layer</button>':'')+
+        (S?'<button type="button" class="a3d-anzbtn" data-saact="acclayer"'+(lay?' disabled title="The walk times are a layer already (in Layers)"':' title="Draw the walk times on the plan, under Analysis in Layers"')+'>Walk times layer</button>':'')+
         '<button type="button" class="a3d-anzbtn" data-saact="accget">Refresh</button></div>';
     }else s+='<p class="a3d-clsum">Walk times along the streets to daily needs and transit, the streets the lot fronts and how well they connect, and the census tract\'s people with their margins of error: from OpenStreetMap and the US Census, free.</p>'+
       '<div class="a3d-saacts"><button type="button" class="a3d-anzbtn pri" data-saact="accget">Get access and people</button><button type="button" class="a3d-anzbtn" data-saact="accboard" title="The board is a page of the set: it opens here and presents and prints with the sheets">Show in Presentation</button></div>';

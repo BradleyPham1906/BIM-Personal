@@ -18,7 +18,6 @@ import { bimImportSurvey } from '../site/alignment-profile.js';
 import { bimLayerById } from '../layers/layer-rules.js';
 import { bimLayersPanelHtml } from '../layers/layers-panel.js';
 import { bimDataLayerMove, bimLyListBy, bimLyListBySet } from '../layers/list-by.js';
-import { bimLySecHidden, bimLySecVisible } from '../layers/analysis-data-rows.js';
 import { bimUsageAdd, bimUsageAssign, bimUsageRemove } from '../properties/usages.js';
 import { A3D_STD_UI, bimStdCommand, bimStdPackLook } from '../properties/site-standards.js';
 import {
@@ -469,8 +468,6 @@ import { BIM_CMD_MAP, BIM_SHEET_CMDS, BIM_START_CMDS } from '../commands/command
   window.__a3dSaStandard=function(){return {cats:BIM_SA_CATS.map(function(c){return {id:c.id,n:c.n};})};};   /* __acad3dV164: no stages, no checklists */
   window.__a3dSaAuto=function(){return bimSaAuto();};
   window.__a3dSaSlope=function(tin){return bimSaSlope(tin);};
-  window.__a3dLySecVisible=function(key,v){return bimLySecVisible(key,v);};
-  window.__a3dLySecHidden=function(key){return bimLySecHidden(key);};
   window.__a3dSaFill=function(){return bimSaFill();};
   window.__a3dSaNumber=function(id){var f=bimSaFind(id);return f&&f.auto?bimSaNumber(f):null;};
   /* __acad3dV164: Analyze site and the analyses in the model */

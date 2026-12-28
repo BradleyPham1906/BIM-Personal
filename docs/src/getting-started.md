@@ -101,9 +101,8 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   - **Project:** the whole project in one list, **Storeys, Views, Sheets, Schedules** and **Families**, each with how many there
     are. Press a name to open or shut it, a row to open that view, sheet or schedule, and **plus** to add one. The search over
     it looks through all of it. The last line in the list of buildings, beside Storeys, is **New building**.
-  - **Layers:** the layer tree, with the objects on each layer; below it, **Analysis** (the
-    results you keep as layers) and **Data** (the site's data layers). See
-    [Analysis](analysis.html).
+  - **Layers:** the layer tree, with the objects on each layer. The results you keep as layers and
+    the site's data layers are in the same list. See [Layers](drawing.html#layers).
   - **Library:** a library of models, blocks and templates. Drag one onto the drawing.
   - **Analyze:** every analysis, in four groups, with a search. See [Analysis](analysis.html).
   - **Present:** the pages of the set, to present and print.

@@ -73,7 +73,7 @@ import { cvScale } from '../ui/canvas-size.js';
   }
   function bimLayerShown(o){
     var s=bimObjLayerState(o);
-    return s.on&&!s.frozen&&(s.plot||!A3D_PLOT.on);
+    return !o.off&&s.on&&!s.frozen&&(s.plot||!A3D_PLOT.on);   /* __acad3dV413: o.off, hidden by its own eye in Layers */
   }
   /* __acad3dV325: Revit's selection toggles, at the status bar's end (ui/revit-dock.js): links (an xref, the project's
      BIM building), underlay (what is on a level other than the active one) and pinned (an object pinned in the Layers
@@ -92,7 +92,7 @@ import { cvScale } from '../ui/canvas-size.js';
      a print and an export have it: it is a way of looking, not a layer switched off. */
   var A3D_HID={ids:{},n:0};
   function bimHidden(o){return A3D_HID.n>0&&!A3D.sheetCapture&&!A3D_PLOT.on&&!!(o&&A3D_HID.ids[o.id]);}
-  function bimSelOk(o){return !bimHidden(o)&&bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
+  function bimSelOk(o){return !o.off&&!bimHidden(o)&&bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
   function bimLayerPickable(o){
     var s=bimObjLayerState(o);
     return s.on&&!s.frozen&&!s.locked&&bimSelOk(o);

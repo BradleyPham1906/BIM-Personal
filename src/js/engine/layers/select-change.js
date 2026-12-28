@@ -2,7 +2,7 @@ import { A3D, el } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import {
-  A3D_SELT, bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff, bimLayerOf, bimLayerPickable,
+  A3D_SELT, bimHidden, bimLayerBlend, bimLayerById, bimLayerChain, bimLayerEff, bimLayerOf, bimLayerPickable,
   bimLayerSelectable, bimLayerShown, bimLayerZero, bimObjLayerState, bimSelOk
 } from './layer-rules.js';
 import { bimLayerRecordPrev } from './layer-commands.js';
@@ -24,6 +24,7 @@ import { closeDlg, ric } from '../ui/touch-input.js';
      frozen or locked layer: saveSoon drops one (bimLayerDropUnselectable). */
   function bimLayerPickRefusal(o){
     var s=bimObjLayerState(o);
+    if(o.off||bimHidden(o))return o.name+' is hidden: press its eye in Layers to show it';   /* __acad3dV413 */
     if(s.on&&!s.frozen&&!s.locked&&!bimSelOk(o))return o.name+' cannot be selected: '+((o.xref||(o.bim&&o.bim.building))?'Select links':(o.locked&&A3D_SELT.pinned===false?'Select pinned elements':'Select underlay elements'))+' is off in the status bar';   /* __acad3dV325 */
     if(s.on&&!s.frozen&&!s.locked)return '';
     return o.name+' is on a layer that is '+(!s.on?'off':(s.frozen?'frozen':'locked'))+': it cannot be selected';

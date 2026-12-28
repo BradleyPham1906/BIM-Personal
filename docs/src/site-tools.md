@@ -45,7 +45,7 @@ cells of 2 m, 4 m and so on, so there are never more than 250,000 cells.
   half a cell of it.
 - Areas are therefore good to about a cell's width along their edges.
 
-**Outputs are layers.** Every run's output is a layer in **Layers**, under Analysis, with its
+**Outputs are layers.** Every run's output is a layer in **Layers**, with its
 key.
 - A run's output is shown alone: the other tools' layers are hidden, as the workspace shows one
   analysis at a time. **Show** in the tool, or the eye in Layers, brings any of them back.

@@ -676,7 +676,7 @@ It works out:
 
 Analyze site draws the walk times in the model, on Layers, Site analysis (Walk times). The plan
 overlay of earlier versions is still there on request: `WALKTIMES` adds it as a **Walk times** layer
-under Analysis in Layers, and it follows the access data.
+in Layers, and it follows the access data.
 
 The people's figures are for the tract, its county and its state: population and density, age,
 households, income, renting, homes empty, households without a car, and how people get to work.

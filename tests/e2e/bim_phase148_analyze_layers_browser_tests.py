@@ -85,7 +85,7 @@ PANEL = """(id)=>{window.__a3dAwPick('card',id);var p=document.querySelector('#a
 
 LYROWS = """()=>[].map.call(document.querySelectorAll('#a3d-leftpanel [data-lyres]'),function(e){var b=e.querySelector('.a3d-lybadge'),r=e.getBoundingClientRect();
   return {key:e.getAttribute('data-lyres'),name:(e.querySelector('.a3d-lynm')||{}).textContent,badge:b?b.textContent:null,sel:e.classList.contains('sel'),dim:e.classList.contains('dim'),h:Math.round(r.height),
-    sec:e.closest('[data-lysec]').getAttribute('data-lysec')};})"""
+    sec:e.getAttribute('data-lykind')};})"""
 
 
 async def run():
@@ -316,12 +316,12 @@ async def run():
             # ---------------------------------------------------------------------------------
             print("\n-- 4. Layers: the Analysis section")
             await tab('layers')
-            secs = await safe("()=>[].map.call(document.querySelectorAll('#a3d-leftpanel .a3d-lyp [data-lysec]'),function(e){return [e.getAttribute('data-lysec'),e.querySelector('.a3d-lysecttl').textContent,e.querySelector('.a3d-lycnt').textContent];})")
-            ck(secs == [['analysis', 'Analysis', '1'], ['data', 'Data', '']], "below the layer tree: Analysis (1) and Data (%s)" % secs)
-            # AMENDED FOR V158: the groups are rows of the tree, right after the last layer row (as Context is)
-            after = await safe("()=>{var r=document.querySelectorAll('#a3d-leftpanel [data-lylist] .a3d-lyrow'),s=document.querySelector('#a3d-leftpanel [data-lysec=\"analysis\"]');return r[r.length-1].getBoundingClientRect().bottom<=s.getBoundingClientRect().top+1;}")
+            # AMENDED FOR V413: no Analysis and Data groups under the list: a result is a row of it, after the layers
+            one = await safe("()=>{var L=document.querySelector('#a3d-leftpanel [data-lylist]');return [document.querySelectorAll('#a3d-leftpanel .a3d-lyp [data-lysec]').length,L.querySelectorAll('[data-lykind=\"analysis\"]').length,L.querySelectorAll('[data-lykind=\"data\"]').length];}")
+            ck(one == [0, 1, 0], "in the one list: the result's row, and nothing of Data while there is none (%s)" % one)
+            after = await safe("()=>{var r=document.querySelectorAll('#a3d-leftpanel [data-lylist] .a3d-lyrow'),s=document.querySelector('#a3d-leftpanel [data-lykind=\"analysis\"]');return r[r.length-1].getBoundingClientRect().bottom<=s.getBoundingClientRect().top+1;}")
             ck(after, "after the layers, not among them")
-            # ADDED IN V165: nor among them to a drag. A sub-layer let go over the Analysis heading is
+            # ADDED IN V165: nor among them to a drag. A sub-layer let go over the result's row is
             # refused there and stays under its parent, while the tree's room below its rows takes it.
             # The drop is sent only where the dragover took it, as a browser does.
             par = await safe("()=>window.__a3dLayerNew({name:'Drag parent'})")
@@ -331,7 +331,7 @@ async def run():
                 await page.click('#a3d-leftpanel [data-lytog="%s"]' % par)
                 await page.wait_for_timeout(120)
             dz = await safe("""(k)=>{var out={};
-              ['[data-lysec="analysis"] .a3d-lysecttl','[data-lylist]'].forEach(function(q,i){
+              ['[data-lykind="analysis"] .a3d-lynm','[data-lylist]'].forEach(function(q,i){
                 var src=document.querySelector('#a3d-leftpanel [data-lyid="'+k+'"]'),dst=document.querySelector('#a3d-leftpanel '+q),dt=new DataTransfer();
                 src.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:dt}));
                 var ov=new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:dt});dst.dispatchEvent(ov);
@@ -342,12 +342,10 @@ async def run():
                 src.dispatchEvent(new DragEvent('dragend',{bubbles:true,dataTransfer:dt}));});
               return out;}""", kid)
             ck(par and kid and dz and dz.get('took') is False and dz.get('parent') == par and dz.get('list') is True,
-               "nor to a drag: a sub-layer let go over the Analysis heading is refused and stays under its parent; the room below the rows takes it (%s)" % dz)
+               "nor to a drag: a sub-layer let go over the result's row is refused and stays under its parent; the room below the rows takes it (%s)" % dz)
             await safe("()=>{window.__a3dUndo();window.__a3dUndo();}")
             await page.wait_for_timeout(120)
             ck(not [y for y in (await safe("()=>window.__a3dLayers()") or []) if y['id'] in (par, kid)], "two undos take the two layers away")
-            hint = await safe("()=>(document.querySelector('#a3d-leftpanel [data-lysec=\"data\"] .a3d-lyhint')||{}).textContent")
-            ck(hint and 'Data Layers' in hint, "an empty Data section says where its layers come from (%s)" % hint)
             Y = await lyrows()
             ck(len(Y) == 1 and Y[0]['key'] == 'res:' + sid and Y[0]['sel'], "the new layer's row, opened (%s)" % Y)
             det = await safe("""()=>{var d=document.querySelector('#a3d-leftpanel [data-lyresd]');if(!d)return null;var r=d.querySelector('[data-lyresop]');
@@ -595,13 +593,9 @@ async def run():
             ck(len(await safe("()=>window.__a3dDataLayers()") or []) == 1 and [y for y in await lyrows() if y['sec'] == 'data'], "and an undo brings it back, to both")
             await page.fill('#a3d-leftpanel [data-lysearch]', 'zon')
             await page.wait_for_timeout(120)
-            sv = await safe("()=>[].map.call(document.querySelectorAll('#a3d-leftpanel [data-lysec]'),function(e){return e.getAttribute('data-lysec');})")
-            ck(sv == ['data'] and len([y for y in await lyrows()]) == 1, "the layers' search reaches these rows: 'zon' leaves Zoning alone (%s)" % sv)
+            sv = [y['sec'] for y in await lyrows()]
+            ck(sv == ['data'], "the layers' search reaches these rows: 'zon' leaves Zoning alone (%s)" % sv)
             await page.fill('#a3d-leftpanel [data-lysearch]', '')
-            await page.click('#a3d-leftpanel [data-lysectog="analysis"]')
-            await page.wait_for_timeout(100)
-            ck(not [y for y in await lyrows() if y['sec'] == 'analysis'], "a section closes to its heading")
-            await page.click('#a3d-leftpanel [data-lysectog="analysis"]')
             await page.wait_for_timeout(100)
 
             # ---------------------------------------------------------------------------------
@@ -697,9 +691,9 @@ async def run():
                 await p.click('#a3d-rail [data-tab="layers"]')
                 await p.wait_for_timeout(250)
                 await sf("""()=>{window.__a3dTestSetObjs([]);}""")
-                t2 = await sf("""()=>{var tree=document.querySelector('#a3d-leftpanel > .a3d-tree'),h=document.querySelector('#a3d-leftpanel [data-lysec="analysis"] .a3d-lysechd');
+                t2 = await sf("""()=>{var tree=document.querySelector('#a3d-leftpanel > .a3d-tree'),h=document.querySelector('#a3d-leftpanel .a3d-lyrow');
                   return [tree?getComputedStyle(tree).display:'none',h?Math.round(h.getBoundingClientRect().height):0];}""") or ['?', 0]
-                ck(t2[0] == 'none' and (t2[1] >= 40 if touch else 26 <= t2[1] <= 30), "%s: on Layers too, and its section headings %d px" % (name, t2[1]))
+                ck(t2[0] == 'none' and (t2[1] >= 40 if touch else 24 <= t2[1] <= 30), "%s: on Layers too, and its rows %d px" % (name, t2[1]))
                 ck(not perr, "%s: no page errors (%s)" % (name, perr[:2]))
             except Stalled as s:
                 ck(False, "%s: the harness stalled at %s" % (name, s))

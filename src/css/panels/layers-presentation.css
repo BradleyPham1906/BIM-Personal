@@ -47,7 +47,7 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lyrow,.a3d-lyobj{display:flex;align-items:center;gap:3px;height:26px;padding-right:2px;border-radius:var(--r-button);cursor:grab;user-select:none}
 .a3d-lyrow:hover,.a3d-lyobj:hover{background:rgba(255,255,255,.06)}
 .a3d-lyrow.sel,.a3d-lyobj.sel{background:rgba(78,161,255,.18)}
-.a3d-lyrow.dim .a3d-lynm{color:var(--n-dim)}
+:is(.a3d-lyrow,.a3d-lyobj).dim .a3d-lynm{color:var(--n-dim)}
 .a3d-lyrow.cur .a3d-lynm{font-weight:var(--w-head);color:var(--n-ink)}
 .a3d-lycar{width:16px;height:16px;flex:0 0 16px;border:0;background:transparent;color:var(--n-dim);display:grid;place-items:center;padding:0;cursor:pointer}
 .a3d-lysw{width:14px;height:14px;flex:0 0 14px;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:var(--r-field);background:none;cursor:pointer}
@@ -64,10 +64,10 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lystat:hover{color:var(--n-ink)}
 .a3d-lystat.on{color:var(--m-onink)}
 .a3d-lydot{width:8px;height:8px;flex:0 0 8px;border-radius:var(--r-field)}
-.a3d-lyty{flex:0 0 auto;color:var(--n-dim);font-size:var(--t-note)}
+.a3d-lyty{flex:0 40 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--n-dim);font-size:var(--t-note)}
 .a3d-lyobj .a3d-lynm{color:var(--n-dim)}
 .a3d-lyempty{padding:8px;color:var(--n-dim)}
-/* __acad3dV148: Layers' Analysis and Data sections */
+/* __acad3dV148: results and data layers; .a3d-lysec, a group when listed by source (V413: rows of the one list otherwise) */
 .a3d-lysec{margin:0;padding:0}   /* __acad3dV158: a layer group in the tree, as Context is */
 .a3d-lysechd{display:flex;align-items:center;gap:3px;height:26px;padding:0 2px 0 4px;border-radius:var(--r-button);user-select:none}
 .a3d-lysechd:hover{background:rgba(255,255,255,.06)}
@@ -75,14 +75,11 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lysec.dim .a3d-lysecttl{color:var(--n-dim)}
 .a3d-lygsw{width:14px;height:14px;flex:0 0 14px;border-radius:var(--r-field);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .a3d-lyspc{visibility:hidden;pointer-events:none}
-.a3d-lylist+.a3d-lysec{margin-top:-20px}   /* right under the layers, over most of the list's drop room */
-.a3d-lyres .a3d-lyspc,.a3d-lyres .a3d-lyspc+.a3d-lyspc{margin-left:-3px}   /* its wider gap: the eye in the layers' eye column */
-.a3d-lyres{display:flex;align-items:center;gap:6px;height:28px;padding:0 2px 0 22px;border-radius:var(--r-button);cursor:pointer;user-select:none;min-width:0}
+.a3d-lyres{display:flex;align-items:center;gap:3px;height:26px;padding:0 2px 0 4px;border-radius:var(--r-button);cursor:pointer;user-select:none;min-width:0}
 .a3d-lyres:hover{background:rgba(255,255,255,.06)}
 .a3d-lyres.sel{background:rgba(78,161,255,.18)}
 .a3d-lyres.dim .a3d-lynm{color:var(--n-dim)}
 .a3d-lyres.a3d-dropbefore{box-shadow:0 -2px 0 var(--m-onink)}
-.a3d-lyramp{flex:0 0 18px;width:18px;height:12px;border-radius:var(--r-field);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .a3d-lybadge{flex:0 0 auto;font-size:var(--t-note);padding:1px 6px;border-radius:var(--r-button);background:rgba(255,183,77,.18);color:var(--m-care);white-space:nowrap}
 .a3d-lybadge.gone{background:rgba(239,83,80,.18);color:var(--m-wrong)}
 .a3d-lyresd{margin:2px 2px 6px 22px;padding:8px 9px;border-radius:var(--r-button);background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:8px;font-size:var(--t-small);min-width:0}
@@ -102,11 +99,11 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lyhint{padding:4px 8px 8px 26px;line-height:1.4}
 @media(pointer:coarse){
 .a3d-lysechd{height:40px}
-.a3d-lyres{height:44px}
-.a3d-lyres .a3d-lyi{width:36px;height:36px;flex-basis:36px}
+:is(.a3d-lyrow,.a3d-lyobj,.a3d-lyres){height:44px}   /* __acad3dV413: every row of the list alike */
+.a3d-lyi{width:36px;height:36px;flex-basis:36px}
 .a3d-lyresacts button{min-height:36px;padding:0 14px}
 .a3d-lyopl input[type=range]{height:32px}
-.a3d-lysec .a3d-lycar{width:32px;height:32px;flex-basis:32px}
+.a3d-lycar{width:32px;height:32px;flex-basis:32px}
 }
 /* on a phone the docked tree is forced on (V67); it is still the Project Browser tab's alone, or it
    lies over Analyze and Layers */

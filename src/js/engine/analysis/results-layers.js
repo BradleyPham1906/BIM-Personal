@@ -96,7 +96,7 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
       R={kind:'terrain',mode:mode,name:BIM_TVIEW_LABEL[mode]+', '+o.name,src:o.id,opacity:0.55};
     }else if(kind==='walk'){   /* __acad3dV161 */
       if(!bimAccHas()){a3dToast('Get access and people first (Site analysis), then add the walk times as a layer');return null;}
-      if(bimResLayers().some(function(x){return x.kind==='walk';})){a3dToast('The walk times are a layer already, in Layers under Analysis');return null;}
+      if(bimResLayers().some(function(x){return x.kind==='walk';})){a3dToast('The walk times are a layer already, in Layers');return null;}
       R={kind:'walk',name:'Walk times',src:'access',opacity:0.9};
     }else return null;
     pushUndo();
@@ -106,9 +106,8 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
     bimResLayers().unshift(R);   /* a new layer goes on top */
     if(o&&o.tview===mode)delete o.tview;   /* the surface's own colours step aside for the layer's */
     A3D_LY.rsel='res:'+R.id;
-    if(A3D_LY.secShut)delete A3D_LY.secShut.analysis;
     refreshLayers();refreshProps();paint();saveSoon();bimAnalyzeRefresh();
-    if(!opts.quiet)a3dToast(R.name+' is a layer now, in Layers under Analysis');
+    if(!opts.quiet)a3dToast(R.name+' is a layer now, in Layers');
     return R;
   }
   /* Update: run it again, on the layer's own date and surface */

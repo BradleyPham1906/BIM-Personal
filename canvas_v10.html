@@ -295,7 +295,7 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lyrow,.a3d-lyobj{display:flex;align-items:center;gap:3px;height:26px;padding-right:2px;border-radius:var(--r-button);cursor:grab;user-select:none}
 .a3d-lyrow:hover,.a3d-lyobj:hover{background:rgba(255,255,255,.06)}
 .a3d-lyrow.sel,.a3d-lyobj.sel{background:rgba(78,161,255,.18)}
-.a3d-lyrow.dim .a3d-lynm{color:var(--n-dim)}
+:is(.a3d-lyrow,.a3d-lyobj).dim .a3d-lynm{color:var(--n-dim)}
 .a3d-lyrow.cur .a3d-lynm{font-weight:var(--w-head);color:var(--n-ink)}
 .a3d-lycar{width:16px;height:16px;flex:0 0 16px;border:0;background:transparent;color:var(--n-dim);display:grid;place-items:center;padding:0;cursor:pointer}
 .a3d-lysw{width:14px;height:14px;flex:0 0 14px;padding:0;border:1px solid rgba(255,255,255,.25);border-radius:var(--r-field);background:none;cursor:pointer}
@@ -312,10 +312,10 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lystat:hover{color:var(--n-ink)}
 .a3d-lystat.on{color:var(--m-onink)}
 .a3d-lydot{width:8px;height:8px;flex:0 0 8px;border-radius:var(--r-field)}
-.a3d-lyty{flex:0 0 auto;color:var(--n-dim);font-size:var(--t-note)}
+.a3d-lyty{flex:0 40 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--n-dim);font-size:var(--t-note)}
 .a3d-lyobj .a3d-lynm{color:var(--n-dim)}
 .a3d-lyempty{padding:8px;color:var(--n-dim)}
-/* __acad3dV148: Layers' Analysis and Data sections */
+/* __acad3dV148: results and data layers; .a3d-lysec, a group when listed by source (V413: rows of the one list otherwise) */
 .a3d-lysec{margin:0;padding:0}   /* __acad3dV158: a layer group in the tree, as Context is */
 .a3d-lysechd{display:flex;align-items:center;gap:3px;height:26px;padding:0 2px 0 4px;border-radius:var(--r-button);user-select:none}
 .a3d-lysechd:hover{background:rgba(255,255,255,.06)}
@@ -323,14 +323,11 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lysec.dim .a3d-lysecttl{color:var(--n-dim)}
 .a3d-lygsw{width:14px;height:14px;flex:0 0 14px;border-radius:var(--r-field);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .a3d-lyspc{visibility:hidden;pointer-events:none}
-.a3d-lylist+.a3d-lysec{margin-top:-20px}   /* right under the layers, over most of the list's drop room */
-.a3d-lyres .a3d-lyspc,.a3d-lyres .a3d-lyspc+.a3d-lyspc{margin-left:-3px}   /* its wider gap: the eye in the layers' eye column */
-.a3d-lyres{display:flex;align-items:center;gap:6px;height:28px;padding:0 2px 0 22px;border-radius:var(--r-button);cursor:pointer;user-select:none;min-width:0}
+.a3d-lyres{display:flex;align-items:center;gap:3px;height:26px;padding:0 2px 0 4px;border-radius:var(--r-button);cursor:pointer;user-select:none;min-width:0}
 .a3d-lyres:hover{background:rgba(255,255,255,.06)}
 .a3d-lyres.sel{background:rgba(78,161,255,.18)}
 .a3d-lyres.dim .a3d-lynm{color:var(--n-dim)}
 .a3d-lyres.a3d-dropbefore{box-shadow:0 -2px 0 var(--m-onink)}
-.a3d-lyramp{flex:0 0 18px;width:18px;height:12px;border-radius:var(--r-field);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .a3d-lybadge{flex:0 0 auto;font-size:var(--t-note);padding:1px 6px;border-radius:var(--r-button);background:rgba(255,183,77,.18);color:var(--m-care);white-space:nowrap}
 .a3d-lybadge.gone{background:rgba(239,83,80,.18);color:var(--m-wrong)}
 .a3d-lyresd{margin:2px 2px 6px 22px;padding:8px 9px;border-radius:var(--r-button);background:rgba(255,255,255,.04);display:flex;flex-direction:column;gap:8px;font-size:var(--t-small);min-width:0}
@@ -350,11 +347,11 @@ body.light-theme .a3d-prptag{color:var(--n-dim);border-color:rgba(0,0,0,.18)}
 .a3d-lyhint{padding:4px 8px 8px 26px;line-height:1.4}
 @media(pointer:coarse){
 .a3d-lysechd{height:40px}
-.a3d-lyres{height:44px}
-.a3d-lyres .a3d-lyi{width:36px;height:36px;flex-basis:36px}
+:is(.a3d-lyrow,.a3d-lyobj,.a3d-lyres){height:44px}   /* __acad3dV413: every row of the list alike */
+.a3d-lyi{width:36px;height:36px;flex-basis:36px}
 .a3d-lyresacts button{min-height:36px;padding:0 14px}
 .a3d-lyopl input[type=range]{height:32px}
-.a3d-lysec .a3d-lycar{width:32px;height:32px;flex-basis:32px}
+.a3d-lycar{width:32px;height:32px;flex-basis:32px}
 }
 /* on a phone the docked tree is forced on (V67); it is still the Project Browser tab's alone, or it
    lies over Analyze and Layers */
@@ -4109,7 +4106,7 @@ body.a3d-tier-phone .a3d-cgrip{display:none}
     ['CLIMATE',['CLIMATEBOARD','CLIMATEANALYSIS','WINDROSE','PSYCHROMETRIC','DEGREEDAYS','SEISMIC','AIRQUALITY'],'climate','The Climate and risk board: temperature, rain, hourly heat map, wind rose, sun path, degree days, solar, psychrometric comfort, air quality, earthquakes'],
     ['ACCESS',['ACCESSBOARD','PEOPLEBOARD','WALKABILITY','DEMOGRAPHICS'],'access','The Access and people board: the walk-time map, daily needs, transit, the street hierarchy and frontage, connectivity, and the census tract against its county and state'],   /* __acad3dV161 */
     ['ACCESSGET',['GETACCESS','CENSUSGET','WALKABILITYDATA'],'accessget','Get walk times to daily needs and transit, the streets the lot fronts, connectivity, and the census tract\'s people, from OpenStreetMap and the US Census (free, no key)'],   /* __acad3dV161 */
-    ['WALKTIMES',['WALKSHED','ISOCHRONES','SERVICEAREA'],'walktimes','Draw the walk times (5, 10 and 15 minutes along the streets from the lot) on the plan, as a layer under Analysis'],
+    ['WALKTIMES',['WALKSHED','ISOCHRONES','SERVICEAREA'],'walktimes','Draw the walk times (5, 10 and 15 minutes along the streets from the lot) on the plan, as a layer'],
     ['CLIMATEGET',['GETCLIMATE','WEATHERDATA','CLIMATEDATA'],'climateget','Get the site\'s climate (ten years of ERA5), air quality (PM2.5) and earthquakes within 100 km, from free open sources'],   /* __acad3dV159 */
     ['ANALYZESITE',['SITEANALYZE','RUNSITEANALYSIS','SAFILL','SITEANALYSISFILL','SAFROMMODEL'],'analyzesite','Analyze site: get what is around the site from free open data and draw each analysis in the model -- compass, sun paths, shadows, winds, views, noise, contours, slope, aspect, water flow, ponds, flood zones, street hierarchy, cycling stress, transit, walk times, daily needs, vehicle access -- on Layers, Site analysis; one undo step'],   /* __acad3dV164; __acad3dV165; __acad3dV166 */
     ['PLAY',['ANIMATE','PAUSE','MOTION','PLAYANALYSIS'],'animplay','Play or pause the site analysis in motion: marching dashes along flows, walks and transit, winds drawn on, the distance rings growing, the layers in turn, the sun and the shadows through the day; Stop in the status bar gives the still drawing back'],   /* __acad3dV170 */
@@ -23252,6 +23249,7 @@ function bimOpnToWall(rect, len, height) {
     out+=P(0,'ENDTAB')+P(0,'ENDSEC')+P(0,'SECTION')+P(2,'ENTITIES');
     var stats={lwpolyline:0,line:0,text:0,skipped:0};
     var EX=[0,0,0];   /* __acad3dV104: the current object's offset */
+    var INV='';   /* __acad3dV413: an object hidden by its own eye is written invisible, group 60, as its layer's off is */
     function DX(p){return (p[0]+EX[0]).toFixed(6);}
     function DY(p){return (-(p[1]+EX[2])).toFixed(6);}   /* north up: DXF +Y is -Z */
     function layerOf(o){
@@ -23273,7 +23271,7 @@ function bimOpnToWall(rect, len, height) {
       return s;
     }
     function poly(pts,closed,lay,bulges,o){
-      out+=P(0,'LWPOLYLINE')+P(8,lay)+own(o)+P(100,'AcDbEntity')+P(100,'AcDbPolyline')+P(90,pts.length)+P(70,closed?1:0)+
+      out+=P(0,'LWPOLYLINE')+P(8,lay)+INV+own(o)+P(100,'AcDbEntity')+P(100,'AcDbPolyline')+P(90,pts.length)+P(70,closed?1:0)+
         (o&&o.plWidth>0?P(43,(+o.plWidth).toFixed(6)):'');   /* __acad3dV265: its constant width */
       var q;
       for(q=0;q<pts.length;q++){
@@ -23288,7 +23286,7 @@ function bimOpnToWall(rect, len, height) {
       var g=bimHatchGraphics(o),pat=g.pattern||'diagonal',solid=pat==='solid',def=bimPatternDef(pat);
       var loops=[{pts:o.pts,bulges:o.bulges||null,flag:3}].concat((o.holes||[]).map(function(h){return {pts:h.pts,bulges:h.bulges||null,flag:2};}));
       var name=BIM_DXF_HATCH_OUT[pat]||'ANSI31',k,j;
-      out+=P(0,'HATCH')+P(8,lay)+own(o)+P(100,'AcDbEntity')+P(100,'AcDbHatch')+P(10,'0.0')+P(20,'0.0')+P(30,'0.0')+
+      out+=P(0,'HATCH')+P(8,lay)+INV+own(o)+P(100,'AcDbEntity')+P(100,'AcDbHatch')+P(10,'0.0')+P(20,'0.0')+P(30,'0.0')+
         P(210,'0.0')+P(220,'0.0')+P(230,'1.0')+P(2,name)+P(70,solid?1:0)+P(71,0)+P(91,loops.length);
       for(k=0;k<loops.length;k++){
         var L=loops[k],hb=bimHasBulge(L.bulges);
@@ -23314,17 +23312,18 @@ function bimOpnToWall(rect, len, height) {
       out+=P(98,0);
     }
     function line(a,b,lay){
-      out+=P(0,'LINE')+P(8,lay)+P(10,DX(a))+P(20,DY(a))+P(30,'0.0')+P(11,DX(b))+P(21,DY(b))+P(31,'0.0');
+      out+=P(0,'LINE')+P(8,lay)+INV+P(10,DX(a))+P(20,DY(a))+P(30,'0.0')+P(11,DX(b))+P(21,DY(b))+P(31,'0.0');
       stats.line++;
     }
     function text(pt,str,h,lay,rot){
-      out+=P(0,'TEXT')+P(8,lay)+P(10,DX(pt))+P(20,DY(pt))+P(30,'0.0')+P(40,h.toFixed(4))+P(1,String(str).replace(/[\r\n]+/g,' '))+
+      out+=P(0,'TEXT')+P(8,lay)+INV+P(10,DX(pt))+P(20,DY(pt))+P(30,'0.0')+P(40,h.toFixed(4))+P(1,String(str).replace(/[\r\n]+/g,' '))+
         (rot?P(50,(+rot).toFixed(4)):'');   /* __acad3dV254: its rotation, degrees counter-clockwise */
       stats.text++;
     }
     for(i=0;i<A3D.objs.length;i++){
       var o=A3D.objs[i],lay=layerOf(o),b=o.bim;
       EX=bimExportOffset(o);   /* __acad3dV104 */
+      INV=o.off?P(60,1):'';
       if(b&&b.type==='wall'&&b.centerline){
         poly(b.centerline,!!b.closed,lay);
         if(b.innerLoop&&b.outerLoop){
@@ -24920,7 +24919,7 @@ function bimOpnToWall(rect, len, height) {
   }
   function bimLayerShown(o){
     var s=bimObjLayerState(o);
-    return s.on&&!s.frozen&&(s.plot||!A3D_PLOT.on);
+    return !o.off&&s.on&&!s.frozen&&(s.plot||!A3D_PLOT.on);   /* __acad3dV413: o.off, hidden by its own eye in Layers */
   }
   /* __acad3dV325: Revit's selection toggles, at the status bar's end (ui/revit-dock.js): links (an xref, the project's
      BIM building), underlay (what is on a level other than the active one) and pinned (an object pinned in the Layers
@@ -24939,7 +24938,7 @@ function bimOpnToWall(rect, len, height) {
      a print and an export have it: it is a way of looking, not a layer switched off. */
   var A3D_HID={ids:{},n:0};
   function bimHidden(o){return A3D_HID.n>0&&!A3D.sheetCapture&&!A3D_PLOT.on&&!!(o&&A3D_HID.ids[o.id]);}
-  function bimSelOk(o){return !bimHidden(o)&&bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
+  function bimSelOk(o){return !o.off&&!bimHidden(o)&&bimSelToggleOk(o,A3D_SELT,A3D.activeLevel,bimObjectLevelId(o));}
   function bimLayerPickable(o){
     var s=bimObjLayerState(o);
     return s.on&&!s.frozen&&!s.locked&&bimSelOk(o);
@@ -25006,6 +25005,7 @@ function bimOpnToWall(rect, len, height) {
      frozen or locked layer: saveSoon drops one (bimLayerDropUnselectable). */
   function bimLayerPickRefusal(o){
     var s=bimObjLayerState(o);
+    if(o.off||bimHidden(o))return o.name+' is hidden: press its eye in Layers to show it';   /* __acad3dV413 */
     if(s.on&&!s.frozen&&!s.locked&&!bimSelOk(o))return o.name+' cannot be selected: '+((o.xref||(o.bim&&o.bim.building))?'Select links':(o.locked&&A3D_SELT.pinned===false?'Select pinned elements':'Select underlay elements'))+' is off in the status bar';   /* __acad3dV325 */
     if(s.on&&!s.frozen&&!s.locked)return '';
     return o.name+' is on a layer that is '+(!s.on?'off':(s.frozen?'frozen':'locked'))+': it cannot be selected';
@@ -25594,18 +25594,9 @@ function bimOpnToWall(rect, len, height) {
     h+=bimLyTgl('lylock',l.id,!!l.locked,l.locked?'Unlock '+nm:'Lock '+nm,BIM_LY_IC.locked,BIM_LY_IC.unlocked);
     return h+'</div>';
   }
-  function bimLyObjHtml(o,depth){
-    var sel=(A3D.sel===o.id||(A3D.selSet&&A3D.selSet.indexOf(o.id)>=0)),pin=bimIsLocked(o);
-    var ty=(o.bim&&o.bim.type)||o.t,dot=(o.t==='sketch')?bimLayerLook(o).color:(o.col||(TYPES[o.t]||{}).c||'#7f9db8');
-    return '<div class="a3d-lyobj'+(sel?' sel':'')+'" data-lyobj="'+bimEsc(o.id)+'" draggable="true" style="padding-left:'+(22+depth*14)+
-      'px" title="'+bimEsc(o.name)+' -- drag onto a layer to move it there">'+
-      '<span class="a3d-lydot" style="background:'+bimEsc(dot)+'"></span>'+
-      '<span class="a3d-lynm">'+bimEsc(o.name)+'</span><span class="a3d-lyty">'+bimEsc(ty)+'</span>'+
-      bimLyTgl('lypin',o.id,pin,pin?'Unpin '+o.name:'Pin '+o.name,BIM_LY_IC.locked,BIM_LY_IC.unlocked)+'</div>';
-  }
   function bimLayersPanelHtml(){
     var con=bimLayerContents(),f=String(A3D_LY.filter||'').toLowerCase(),cur=A3D.activeLayer;
-    var sel=bimLayerById(A3D_LY.sel)?A3D_LY.sel:cur,memo={},seen={};
+    var sel=bimLyPickedLayer(),memo={},seen={},more;   /* __acad3dV413: lit only when it is the pick; the current layer has its dot */
     function hit(s){return String(s).toLowerCase().indexOf(f)>=0;}
     function match(l){
       if(memo.hasOwnProperty(l.id))return memo[l.id];
@@ -25621,7 +25612,7 @@ function bimOpnToWall(rect, len, height) {
       bimLyBtn('cur','Make the selected layer current',BIM_LY_IC.make)+
       bimLyBtn('up','Move the selected layer up: a layer higher in the list is drawn over those below on a board',BIM_LY_IC.up)+
       bimLyBtn('down','Move the selected layer down',BIM_LY_IC.down)+   /* __acad3dV174a */
-      bimLyBtn('del','Delete the selected layer',BIM_LY_IC.del)+
+      bimLyBtn('del','Delete what is picked: a layer, an object, a result or a data layer',BIM_LY_IC.del)+
       bimLyBtn('lpm','Layer Properties Manager (LAYER)',BIM_LY_IC.lpm)+
       '</span></div><input type="text" class="a3d-lysearch" data-lysearch="1" placeholder="Search layers and objects" value="'+
       bimEsc(A3D_LY.filter||'')+'" aria-label="Search layers and objects"><div class="a3d-lylist" data-lylist="1">';
@@ -25638,8 +25629,9 @@ function bimOpnToWall(rect, len, height) {
       objs.forEach(function(o){if(!f||hit(o.name)||hit(l.name))h+=bimLyObjHtml(o,depth+1);});
     }
     A3D.layers.forEach(function(l){if(!bimLayerParentOk(l))render(l,0);});
-    if(f&&!Object.keys(seen).length)h+='<div class="a3d-lyempty">Nothing matches</div>';
-    return h+'</div>'+bimLySectionsHtml(f)+'</div>';   /* __acad3dV148: the results and the data, below the layers */
+    more=bimLyMoreRowsHtml(f);h+=more;   /* __acad3dV413: results and data layers, rows of the one list */
+    if(f&&!more&&!Object.keys(seen).length)h+='<div class="a3d-lyempty">Nothing matches</div>';
+    return h+'</div></div>';
   }
 
   /* ================= __acad3dV173c: Layers, listed by drawing order, source or selection =================
@@ -25707,7 +25699,7 @@ function bimOpnToWall(rect, len, height) {
       else ml++;
     }
     if(sa.length)h+=bimLyGroupHtml('Site analyses (OpenStreetMap and the sources each names)',sa.length,
-      sa.map(function(l){return bimLyRowHtml(l,1,0,0,false,A3D_LY.sel,A3D.activeLayer);}).join(''));
+      sa.map(function(l){return bimLyRowHtml(l,1,0,0,false,bimLyPickedLayer(),A3D.activeLayer);}).join(''));
     h+=bimLyGroupHtml('The model',ml,'<div class="a3d-lyempty a3d-lyhint">'+ml+' layer'+(ml===1?'':'s')+' drawn here, with no outside source: Drawing order lists them</div>');
     return h;
   }
@@ -25723,7 +25715,7 @@ function bimOpnToWall(rect, len, height) {
     for(i=0;i<A3D.layers.length;i++){
       L=A3D.layers[i];
       if(!m[L.id]||!hit(L.name))continue;
-      h+=bimLyRowHtml(L,0,m[L.id],0,false,A3D_LY.sel,A3D.activeLayer);n+=m[L.id];
+      h+=bimLyRowHtml(L,0,m[L.id],0,false,bimLyPickedLayer(),A3D.activeLayer);n+=m[L.id];
     }
     s=A3D_DATA.sel;D=s?bimDataById(s.layer):null;
     if(D&&hit(D.name)){h+=bimLyGroupHtml('Data',1,bimLyDataRowHtml(D));n++;}
@@ -25735,6 +25727,155 @@ function bimOpnToWall(rect, len, height) {
     if(v==='source')return bimLyBySourceHtml(f);
     if(v==='selection')return bimLyBySelectionHtml(f);
     return '';
+  }
+  /* ================= __acad3dV413: one thing picked in the Layers panel =================
+     The owner (2026-12-28): "when i tried to delete certain layer or object in the layer, i select both layer and
+     object". A layer's row and an object's were lit apart, and the panel's Delete only ever took the layer. Now the
+     panel has one pick: what is chosen in the drawing (or on a board), else the opened result or data layer, else
+     the layer pressed. Its row alone is lit, and Delete, the button or the key, takes that and nothing else.
+     Listed by selection, the rows are the layers of what is chosen, so there a layer is picked beside it. */
+  function bimLySelIds(){return (A3D.selSet&&A3D.selSet.length)?A3D.selSet.slice():(A3D.sel?[A3D.sel]:[]);}
+  function bimLyPicked(){
+    var ids=bimLySelIds(),sig=ids.join(','),s;
+    if(ids.length&&A3D_LY.sel&&A3D_LY.selAt!==sig)A3D_LY.sel=null;   /* chosen since the layer was pressed: the last one counts */
+    if(ids.length&&!(bimLyListBy()==='selection'&&bimLayerById(A3D_LY.sel)))return {t:'obj',ids:ids};
+    if(bimBdeOwnsProps())return {t:'board',ids:A3D_BDE.sel.slice()};
+    s=String(A3D_LY.rsel||'');
+    if(s&&(s.indexOf('res:')===0?bimResById(s.slice(4)):bimDataById(s.slice(5))))return {t:'res',id:s};
+    if(bimLayerById(A3D_LY.sel))return {t:'layer',id:A3D_LY.sel};
+    return null;
+  }
+  function bimLyIsPicked(t,id){var P=bimLyPicked();return !!P&&P.t===t&&P.id===id;}
+  function bimLyPickedLayer(){var P=bimLyPicked();return P&&P.t==='layer'?P.id:null;}
+  /* the layer the other buttons act on: the one pressed or just made, else the chosen object's, else the current one */
+  function bimLyActLayer(){
+    var P=bimLyPicked(),o=P&&P.t==='obj'?objById(P.ids[0]):null;
+    return bimLayerById(A3D_LY.sel)||(o?bimLayerOf(o):null)||bimLayerById(A3D.activeLayer);
+  }
+  /* a layer to act on, with what is chosen in the drawing left as it is: a new layer, whose name is being typed */
+  function bimLySetLayer(id){A3D_LY.sel=id;A3D_LY.selAt=bimLySelIds().join(',');}
+  function bimLyLetGo(){
+    var had=bimLySelIds().length>0;
+    A3D.sel=null;A3D.sel2=null;A3D.selSet=[];A3D.selGrid=null;
+    if(A3D_BDE.sel.length)bimBdeSelect([]);
+    if(had){refreshTree();refreshProps();paint();}
+  }
+  function bimLyPickLayer(id){
+    if(bimLyListBy()!=='selection')bimLyLetGo();
+    A3D_LY.rsel=null;bimLySetLayer(id);
+    refreshLayers();
+  }
+  /* a result's or a data layer's row: picked and opened; pressed again while it is the pick, shut */
+  function bimLyPickRes(k){
+    var on=bimLyIsPicked('res',k);
+    bimLyLetGo();
+    A3D_LY.sel=null;A3D_LY.rsel=on?null:k;
+    refreshLayers();
+  }
+  function bimLyPickObj(id){
+    var o=objById(id),why;
+    if(!o)return;
+    why=bimLayerPickRefusal(o);   /* the one refusal */
+    if(why){a3dToast(why);return;}
+    A3D_LY.sel=null;A3D_LY.rsel=null;
+    A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
+    refreshTree();refreshProps();paint();
+  }
+  function bimLyDeletePicked(){
+    var P=bimLyPicked();
+    if(!P){a3dToast('Press a layer or an object first, then Delete');return false;}
+    if(P.t==='obj')return delSelection();
+    if(P.t==='board')return bimBdeDo('del',P.ids);
+    if(P.t==='res')return P.id.indexOf('res:')===0?bimResultLayerRemove(P.id.slice(4)):bimLyDataRemove(P.id);
+    if(!bimLayerDelete(P.id))return false;
+    A3D_LY.sel=null;refreshLayers();
+    return true;
+  }
+  function bimLyDataRemove(k){
+    var ok=bimDataRemove(k.slice(5));
+    if(A3D_LY.rsel===k)A3D_LY.rsel=null;
+    refreshLayers();
+    return ok;
+  }
+  /* the Delete key with nothing chosen in the drawing: the pick, while the panel is there to show it */
+  function bimLyDeleteKey(){
+    var h=document.querySelector('#a3d-leftpanel .a3d-lyp');
+    return !!(h&&h.getClientRects().length&&bimLyPicked())&&bimLyDeletePicked();
+  }
+  /* ================= __acad3dV413: an object's row has a layer's controls =================
+     The owner (2026-12-28): "objects under layer should share same system like layers where i can color, show hide".
+     Its colour, its eye and its lock stand in the columns of a layer's row, and a double-click renames it. An object
+     hidden by its eye (o.off, saved) is as if its layer were off for it alone: not drawn, not caught, not printed.
+     The right-click menu's Hide (A3D_HID) is for this visit; the same eye brings either back. */
+  var BIM_LYO_NOCOL={hatch:1,dim:1,roomtag:1,opening:1,diag:1};   /* drawn in a style of their own: a dot, not a colour to change */
+  function bimObjColour(o){return o.t==='sketch'?bimLayerLook(o).color:(o.col||(TYPES[o.t]||{}).c||'#7f9db8');}
+  function bimObjSetColour(id,v){
+    var o=objById(id);
+    v=String(v||'').toLowerCase();
+    if(!o||BIM_LYO_NOCOL[o.t]||!/^#[0-9a-f]{6}$/.test(v))return false;
+    if(String(bimObjColour(o)).toLowerCase()===v)return true;
+    pushUndo();
+    if(o.t==='sketch')o.color=v;else o.col=v;   /* a line's own colour is o.color (V257) */
+    refreshTree();paint();saveSoon();
+    return true;
+  }
+  function bimObjIsOff(o){return !!o.off||bimHidden(o);}
+  function bimObjSetShown(id,on){
+    var o=objById(id);
+    if(!o)return false;
+    if(on===!bimObjIsOff(o))return true;
+    if(!on||o.off)pushUndo();
+    if(on){
+      delete o.off;
+      if(A3D_HID.ids[o.id]){delete A3D_HID.ids[o.id];A3D_HID.n--;}
+    }else o.off=true;
+    bimLayerChanged();
+    return true;
+  }
+  function bimObjRename(id,name){
+    var o=objById(id);
+    name=String(name||'').replace(/^\s+|\s+$/g,'').slice(0,60);
+    if(!o||!name||name===o.name)return false;
+    pushUndo();
+    o.name=name;
+    refreshTree();paint();saveSoon();
+    return true;
+  }
+  function bimLyObjHtml(o,depth){
+    var sel=(A3D.sel===o.id||(A3D.selSet&&A3D.selSet.indexOf(o.id)>=0)),pin=bimIsLocked(o),off=bimObjIsOff(o);
+    var ty=(o.bim&&o.bim.type)||o.t,col=bimObjColour(o),id=bimEsc(o.id),nm=bimEsc(o.name),ck=!BIM_LYO_NOCOL[o.t]&&/^#[0-9a-fA-F]{6}$/.test(col);
+    return '<div class="a3d-lyobj'+(sel?' sel':'')+(off?' dim':'')+'" data-lyobj="'+id+'" draggable="true" style="padding-left:'+(22+depth*14)+
+      'px" title="'+nm+' -- drag onto a layer to move it there">'+
+      (ck?'<input type="color" class="a3d-lysw" data-lyocol="'+id+'" value="'+col.toLowerCase()+'" title="Color of '+nm+'" aria-label="Color of '+nm+'">'
+        :'<span class="a3d-lydot" style="background:'+bimEsc(col)+'"></span>')+
+      (A3D_LY.oedit===o.id?'<input type="text" class="a3d-lyren" data-lyoren="'+id+'" value="'+nm+'" maxlength="60" aria-label="Name of the object">'
+        :'<span class="a3d-lynm" data-lyoname="'+id+'">'+nm+'</span>')+'<span class="a3d-lyty">'+bimEsc(ty)+'</span>'+
+      bimLyTgl('lyoon',o.id,off,(off?'Show ':'Hide ')+o.name,BIM_LY_IC.off,BIM_LY_IC.on)+'<span class="a3d-lyi a3d-lyspc" aria-hidden="true"></span>'+
+      bimLyTgl('lypin',o.id,pin,pin?'Unlock '+o.name:'Lock '+o.name,BIM_LY_IC.locked,BIM_LY_IC.unlocked)+'</div>';
+  }
+  /* the name typed: Enter or leaving the field keeps it, Escape does not */
+  function bimLyObjEndEdit(inp,cancel){
+    var id=inp.getAttribute('data-lyoren');
+    if(A3D_LY.oedit!==id)return;
+    A3D_LY.oedit=null;
+    if(cancel||!bimObjRename(id,inp.value))refreshLayers();
+  }
+  function bimWireObjRows(panel){
+    function fld(ev){var t=ev.target;return t&&t.hasAttribute&&t.hasAttribute('data-lyoren')?t:null;}
+    panel.addEventListener('dblclick',function(ev){
+      var n=ev.target.closest?ev.target.closest('.a3d-lyp [data-lyoname]'):null,inp;
+      if(!n)return;
+      A3D_LY.oedit=n.getAttribute('data-lyoname');refreshLayers();
+      inp=panel.querySelector('[data-lyoren]');
+      if(inp){inp.focus();inp.select();}
+    });
+    panel.addEventListener('change',function(ev){var t=ev.target;if(t.hasAttribute('data-lyocol'))bimObjSetColour(t.getAttribute('data-lyocol'),t.value);});
+    panel.addEventListener('keydown',function(ev){
+      var t=fld(ev);
+      if(!t||(ev.key!=='Enter'&&ev.key!=='Escape'))return;
+      ev.preventDefault();ev.stopPropagation();bimLyObjEndEdit(t,ev.key==='Escape');
+    });
+    panel.addEventListener('focusout',function(ev){var t=fld(ev);if(t)bimLyObjEndEdit(t,false);});
   }
   /* ================= __acad3dV148: Analysis and Data, in Layers =================
      A row's key is its section and its id: res:<id> a result layer, data:<id> a data layer. */
@@ -25783,9 +25924,8 @@ function bimOpnToWall(rect, len, height) {
   }
   function bimLyResRowHtml(R){
     var key='res:'+R.id,sel=A3D_LY.rsel===key,hid=R.visible===false,gone=bimResGone(R),st=!gone&&bimResStale(R),h;
-    h='<div class="a3d-lyres'+(sel?' sel':'')+(hid?' dim':'')+'" data-lyres="'+bimEsc(key)+'" draggable="true" aria-expanded="'+sel+'">'+
-      '<span class="a3d-lyramp" style="background:'+bimResSwatch(R)+'"></span>'+bimLyNameHtml(key,R.name)+
-      (gone?'<span class="a3d-lybadge gone" title="'+(R.kind==='walk'?'The access data it showed is gone':'The surface it showed is gone')+'">Gone</span>':st?'<span class="a3d-lybadge" title="The model has changed since it was run">Out of date</span>':'')+
+    h=bimLyResStart(key,'analysis',sel,bimLyIsPicked('res',key),hid,R.name,bimResSwatch(R))+bimLyNameHtml(key,R.name)+
+      (gone?'<span class="a3d-lybadge gone" title="'+(R.kind==='walk'?'The access data it showed is gone':'The surface it showed is gone')+'">Gone</span>':st?'<span class="a3d-lybadge" title="The model has changed since it was run">Out of date</span>':'')+'<span class="a3d-lyty">result</span>'+
       bimLyTgl('lyreson',key,hid,hid?'Show '+R.name:'Hide '+R.name,BIM_LY_IC.off,BIM_LY_IC.on)+'<span class="a3d-lyi a3d-lyspc" aria-hidden="true"></span><span class="a3d-lyi a3d-lyspc" aria-hidden="true"></span>'+'</div>';   /* __acad3dV158: in the eye column */
     if(sel)h+='<div class="a3d-lyresd" data-lyresd="'+bimEsc(key)+'">'+bimLyOpacityHtml(key,R.name,bimResOpacity(R))+bimResLegendHtml(R)+
       '<div class="a3d-lyresmeta">'+bimEsc(bimResMetaText(R))+'</div><div class="a3d-lyresacts">'+
@@ -25795,9 +25935,8 @@ function bimOpnToWall(rect, len, height) {
   }
   function bimLyDataRowHtml(L){
     var key='data:'+L.id,sel=A3D_LY.rsel===key,hid=!L.visible,n=bimDataFeats(L.id).length,h;
-    h='<div class="a3d-lyres'+(sel?' sel':'')+(hid?' dim':'')+'" data-lyres="'+bimEsc(key)+'" draggable="true" aria-expanded="'+sel+'">'+   /* __acad3dV173c: dragged to its place */
-      '<span class="a3d-lyramp" style="background:'+bimDataSwatch(L)+'"></span>'+bimLyNameHtml(key,L.name)+   /* __acad3dV173a: its classes */
-      (L.status&&L.status.error?'<span class="a3d-lybadge gone" title="'+bimEsc(bimDataStatusText(L))+'">Failed</span>':'')+
+    h=bimLyResStart(key,'data',sel,bimLyIsPicked('res',key),hid,L.name,bimDataSwatch(L))+bimLyNameHtml(key,L.name)+   /* __acad3dV173a: its classes */
+      (L.status&&L.status.error?'<span class="a3d-lybadge gone" title="'+bimEsc(bimDataStatusText(L))+'">Failed</span>':'')+'<span class="a3d-lyty">data</span>'+
       bimLyTgl('lyreson',key,hid,hid?'Show '+L.name:'Hide '+L.name,BIM_LY_IC.off,BIM_LY_IC.on)+'<span class="a3d-lyi a3d-lyspc" aria-hidden="true"></span><span class="a3d-lyi a3d-lyspc" aria-hidden="true"></span>'+'</div>';
     if(sel)h+='<div class="a3d-lyresd" data-lyresd="'+bimEsc(key)+'">'+bimLyOpacityHtml(key,L.name,bimDataOpacity(L))+bimDataLegendHtml(L)+
       '<div class="a3d-lyresmeta">'+bimEsc(bimDataStatusText(L)+(n?'; '+n+' feature'+(n===1?'':'s'):'')+(L.filter?'. '+bimDataFilterText(L):'')+(L.credit?'. Source: '+L.credit:''))+'</div><div class="a3d-lyresacts">'+
@@ -25806,47 +25945,20 @@ function bimOpnToWall(rect, len, height) {
       '<button type="button" class="danger" data-lyresdel="'+bimEsc(key)+'">Remove</button></div></div>';
     return h;
   }
-  function bimLySectionsHtml(f){
-    var shut=A3D_LY.secShut||{},rb='',db='';
+  /* __acad3dV413: in the one list, after the layers, each a row like theirs: no Analysis and Data under it, and nothing when there are none */
+  function bimLyMoreRowsHtml(f){
+    var h='';
     function hit(s){return !f||String(s).toLowerCase().indexOf(f)>=0;}
-    bimResLayers().forEach(function(R){if(hit(R.name))rb+=bimLyResRowHtml(R);});
-    bimDataListTopFirst().forEach(function(L){if(hit(L.name))db+=bimLyDataRowHtml(L);});   /* __acad3dV173c: the top row draws on top (D3) */
-    /* __acad3dV158: the group's row, a layer row's columns: caret, status, swatch, name, count, eye */
-    function sec(key,label,n,body,empty){
-      if(f&&!body)return '';
-      var open=!!f||!shut[key],off=bimLySecHidden(key),sw=key==='analysis'?'linear-gradient(135deg,#f6c445,#e0603b 55%,#2f7fe0)':'#7f9db8';
-      return '<div class="a3d-lysec'+(off?' dim':'')+'" data-lysec="'+key+'"><div class="a3d-lysechd"><button type="button" class="a3d-lycar" data-lysectog="'+key+'" aria-expanded="'+open+'" title="'+
-        (open?'Close ':'Open ')+label+'" aria-label="'+(open?'Close ':'Open ')+label+'">'+(open?BIM_LY_IC.open:BIM_LY_IC.closed)+'</button>'+
-        '<span class="a3d-lystat" aria-hidden="true"></span><span class="a3d-lygsw" style="background:'+sw+'"></span>'+
-        '<span class="a3d-lynm a3d-lysecttl">'+label+'</span><span class="a3d-lycnt">'+(n||'')+'</span>'+
-        bimLyTgl('lysecon',key,off,(off?'Show ':'Hide ')+'everything in '+label,BIM_LY_IC.off,BIM_LY_IC.on)+'<span class="a3d-lyi a3d-lyspc" aria-hidden="true"></span><span class="a3d-lyi a3d-lyspc" aria-hidden="true"></span>'+'</div>'+
-        (open?(body||'<div class="a3d-lyempty a3d-lyhint">'+empty+'</div>'):'')+'</div>';
-    }
-    return sec('analysis','Analysis',bimResLayers().length,rb,'Results you keep from Analyze, with Add as layer, are listed here')+
-      sec('data','Data',bimDataList().length,db,'Data layers added in Properties, Site, Data Layers, are listed here');
+    bimResLayers().forEach(function(R){if(hit(R.name))h+=bimLyResRowHtml(R);});
+    bimDataListTopFirst().forEach(function(L){if(hit(L.name))h+=bimLyDataRowHtml(L);});   /* __acad3dV173c: the top row draws on top (D3) */
+    return h;
   }
-  /* __acad3dV158: a group is hidden when it holds layers and none of them shows */
-  function bimLySecItems(key){return key==='analysis'?bimResLayers():key==='data'?bimDataList():null;}
-  function bimLySecHidden(key){
-    var L=bimLySecItems(key)||[],i;
-    if(!L.length)return false;
-    for(i=0;i<L.length;i++)if(key==='analysis'?L[i].visible!==false:!!L[i].visible)return false;
-    return true;
-  }
-  /* the group's eye: everything in it shown, or hidden, in one undo step */
-  function bimLySecVisible(key,v){
-    var L=bimLySecItems(key),i;
-    if(!L)return null;
-    if(!L.length){a3dToast('Nothing in '+(key==='analysis'?'Analysis':'Data')+' yet');return null;}
-    if(v===undefined)v=bimLySecHidden(key);
-    v=!!v;
-    pushUndo();
-    for(i=0;i<L.length;i++){
-      L[i].visible=v;
-      if(key==='data'&&!v&&A3D_DATA.sel&&A3D_DATA.sel.layer===L[i].id)A3D_DATA.sel=null;
-    }
-    refreshLayers();refreshProps();paint();saveSoon();
-    return v;
+  /* a row's start, in a layer row's columns: caret, status, swatch */
+  function bimLyResStart(key,kind,open,pick,hid,name,sw){
+    var t=(open?'Close ':'Open ')+bimEsc(name);
+    return '<div class="a3d-lyres'+(pick?' sel':'')+(hid?' dim':'')+'" data-lyres="'+bimEsc(key)+'" data-lykind="'+kind+'" draggable="true"><button type="button" class="a3d-lycar" data-lyrescar="'+
+      bimEsc(key)+'" aria-expanded="'+open+'" title="'+t+'" aria-label="'+t+'">'+(open?BIM_LY_IC.open:BIM_LY_IC.closed)+'</button><span class="a3d-lystat" aria-hidden="true"></span>'+
+      '<span class="a3d-lygsw a3d-lyramp" style="background:'+sw+'"></span>';
   }
   /* ---- a row's actions, either section ---- */
   function bimLyResVisible(k){
@@ -25874,13 +25986,9 @@ function bimOpnToWall(rect, len, height) {
     return ok;
   }
   function bimLyResRemove(k){
-    var s=bimLyKey(k),ok;
+    var s=bimLyKey(k);
     if(s.t==='res')return bimResultLayerRemove(s.id);
-    if(s.t!=='data')return false;
-    ok=bimDataRemove(s.id);
-    if(A3D_LY.rsel===k)A3D_LY.rsel=null;
-    refreshLayers();
-    return ok;
+    return s.t==='data'&&bimLyDataRemove(k);
   }
   /* the opacity while it is dragged: shown, not yet an edit; let go, it is one undo step */
   function bimLyResOpPreview(inp){
@@ -25912,8 +26020,7 @@ function bimOpnToWall(rect, len, height) {
   }
   function bimLyResClick(t){
     var b,k;
-    if((b=t.closest('[data-lysectog]'))){k=b.getAttribute('data-lysectog');A3D_LY.secShut=A3D_LY.secShut||{};A3D_LY.secShut[k]=!A3D_LY.secShut[k];refreshLayers();return true;}
-    if((b=t.closest('[data-lysecon]'))){bimLySecVisible(b.getAttribute('data-lysecon'));return true;}   /* __acad3dV158 */
+    if((b=t.closest('[data-lyrescar]'))){k=b.getAttribute('data-lyrescar');A3D_LY.rsel=A3D_LY.rsel===k?null:k;refreshLayers();return true;}   /* __acad3dV413 */
     if((b=t.closest('[data-lyreson]'))){bimLyResVisible(b.getAttribute('data-lyreson'));return true;}
     if((b=t.closest('[data-lyresupd]'))){bimResultLayerUpdate(bimLyKey(b.getAttribute('data-lyresupd')).id);return true;}
     if((b=t.closest('[data-lyresdel]'))){bimLyResRemove(b.getAttribute('data-lyresdel'));return true;}
@@ -25921,7 +26028,7 @@ function bimOpnToWall(rect, len, height) {
     if((b=t.closest('[data-lyresset]'))){bimAnzAct('open:Data Layers');return true;}
     if((b=t.closest('[data-lydmv]'))){k=b.getAttribute('data-lydmv');bimDataLayerStep(k.slice(k.indexOf(':')+1),k.slice(0,k.indexOf(':')));return true;}   /* __acad3dV173c */
     if(t.closest('input')||t.closest('[data-lyresd]'))return !!t.closest('[data-lyresd],[data-lyres]');
-    if((b=t.closest('[data-lyres]'))){k=b.getAttribute('data-lyres');A3D_LY.rsel=A3D_LY.rsel===k?null:k;refreshLayers();return true;}
+    if((b=t.closest('[data-lyres]'))){bimLyPickRes(b.getAttribute('data-lyres'));return true;}   /* __acad3dV413 */
     return false;
   }
   function bimLayersPanelRefresh(){
@@ -25944,33 +26051,24 @@ function bimOpnToWall(rect, len, height) {
     if(!cancel)bimLayerSet(id,'name',inp.value);
     refreshLayers();
   }
-  function bimLySelectObj(id){
-    var o=objById(id);
-    if(!o)return;
-    var why=bimLayerPickRefusal(o);   /* the one refusal */
-    if(why){a3dToast(why);return;}
-    A3D.sel=o.id;A3D.sel2=null;A3D.selSet=[o.id];
-    refreshTree();refreshProps();paint();
-  }
   function bimLyAct(a){
-    var sel=bimLayerById(A3D_LY.sel)||bimLayerById(A3D.activeLayer),n;
+    if(a==='del'){bimLyDeletePicked();return;}   /* __acad3dV413 */
+    var sel=bimLyActLayer(),n;
     if(a==='new'){
       n=bimLayerNew({from:sel?sel.id:null});
-      if(n){A3D_LY.sel=n.id;A3D_LY.edit=n.id;refreshLayers();bimLyFocusEdit();}
+      if(n){bimLySetLayer(n.id);A3D_LY.edit=n.id;refreshLayers();bimLyFocusEdit();}
     }else if(a==='sub'){
       if(!sel)return;
       n=bimLayerNew({parent:sel.id});
-      if(n){A3D_LY.open[sel.id]=true;A3D_LY.sel=n.id;A3D_LY.edit=n.id;refreshLayers();bimLyFocusEdit();}
+      if(n){A3D_LY.open[sel.id]=true;bimLySetLayer(n.id);A3D_LY.edit=n.id;refreshLayers();bimLyFocusEdit();}
     }else if(a==='std'){
       openAddLayerDlg();
     }else if(a==='cur'){
       if(sel)bimLayerMakeCurrent(sel.id);
-    }else if(a==='del'){
-      if(sel&&bimLayerDelete(sel.id)){A3D_LY.sel=A3D.activeLayer;refreshLayers();}
     }else if(a==='lpm'){
       bimLayerManagerOpen();
     }else if(a==='up'||a==='down'){   /* __acad3dV174a: R3 */
-      if(sel){A3D_LY.sel=sel.id;bimLayerStep(sel.id,a==='up'?-1:1);}
+      if(sel){bimLySetLayer(sel.id);bimLayerStep(sel.id,a==='up'?-1:1);}
     }
   }
   /* one set of delegated listeners on the left panel, which outlives the Layers tab's markup */
@@ -25985,16 +26083,17 @@ function bimOpnToWall(rect, len, height) {
         if((b=t.closest('[data-lyact]'))){bimLyAct(b.getAttribute('data-lyact'));return;}
         if(t.closest('[data-lycake]')){bimCakeSet();return;}   /* __acad3dV173d */
         if((b=t.closest('[data-lytog]'))){l=b.getAttribute('data-lytog');A3D_LY.open[l]=!A3D_LY.open[l];refreshLayers();return;}
-        if((b=t.closest('[data-lycur]'))){if(bimLayerMakeCurrent(b.getAttribute('data-lycur')))A3D_LY.sel=A3D.activeLayer;refreshLayers();return;}
+        if((b=t.closest('[data-lycur]'))){bimLayerMakeCurrent(b.getAttribute('data-lycur'));refreshLayers();return;}
         if((b=t.closest('[data-lyon]'))){l=bimLayerById(b.getAttribute('data-lyon'));if(l)bimLayerSet(l.id,'visible',l.visible===false);return;}
         if((b=t.closest('[data-lyfrz]'))){l=bimLayerById(b.getAttribute('data-lyfrz'));if(l)bimLayerSet(l.id,'frozen',!l.frozen);return;}
         if((b=t.closest('[data-lylock]'))){l=bimLayerById(b.getAttribute('data-lylock'));if(l)bimLayerSet(l.id,'locked',!l.locked);return;}
         if((b=t.closest('[data-lypin]'))){var po=objById(b.getAttribute('data-lypin'));if(po)bimSetLocked(po,!bimIsLocked(po));return;}
-        if(t.closest('.a3d-lysec')){bimLyResClick(t);return;}   /* __acad3dV148: Analysis and Data */
+        if((b=t.closest('[data-lyoon]'))){var eo=objById(b.getAttribute('data-lyoon'));if(eo)bimObjSetShown(eo.id,bimObjIsOff(eo));return;}   /* __acad3dV413 */
+        if(t.closest('.a3d-lyres,.a3d-lyresd')){bimLyResClick(t);return;}   /* __acad3dV148: a result or a data layer */
         if(t.closest('input'))return;
         if((b=t.closest('[data-lybo]'))){var bo=b.getAttribute('data-lybo');bimBdeSelect(ev.shiftKey||ev.ctrlKey||ev.metaKey?(A3D_BDE.sel.indexOf(bo)>=0?A3D_BDE.sel.filter(function(x){return x!==bo;}):A3D_BDE.sel.concat([bo])):[bo]);return;}   /* __acad3dV174a: a board's object */
-        if((b=t.closest('[data-lyobj]'))){A3D_BDE.sel=[];bimLySelectObj(b.getAttribute('data-lyobj'));return;}   /* __acad3dV174a: a model object: the board's selection let go */
-        if((b=t.closest('[data-lyid]'))){A3D_LY.sel=b.getAttribute('data-lyid');refreshLayers();return;}
+        if((b=t.closest('[data-lyobj]'))){A3D_BDE.sel=[];bimLyPickObj(b.getAttribute('data-lyobj'));return;}   /* __acad3dV174a: a model object: the board's selection let go */
+        if((b=t.closest('[data-lyid]'))){bimLyPickLayer(b.getAttribute('data-lyid'));return;}   /* __acad3dV413 */
       }catch(eL){
         console.warn('[BIM] A Layers panel action failed',eL);
         a3dToast('That layer action could not be completed');
@@ -26005,7 +26104,7 @@ function bimOpnToWall(rect, len, height) {
       if(rn){A3D_LY.redit=rn.getAttribute('data-lyresname');refreshLayers();bimLyResFocusEdit();return;}
       var n=inLyp(ev.target)?ev.target.closest('[data-lyname]'):null;
       if(!n)return;
-      A3D_LY.edit=n.getAttribute('data-lyname');A3D_LY.sel=A3D_LY.edit;
+      A3D_LY.edit=n.getAttribute('data-lyname');bimLySetLayer(A3D_LY.edit);
       refreshLayers();bimLyFocusEdit();
     });
     panel.addEventListener('change',function(ev){
@@ -26027,6 +26126,7 @@ function bimOpnToWall(rect, len, height) {
       var t=ev.target;
       if(t&&t.hasAttribute&&t.hasAttribute('data-lyren'))bimLyEndEdit(t,false);
     });
+    bimWireObjRows(panel);   /* __acad3dV413 */
     /* drag an object onto a layer to move it there; a layer onto a layer to put it under it, or onto
        the list below the rows to bring it back to the top */
     panel.addEventListener('dragstart',function(ev){
@@ -26041,7 +26141,7 @@ function bimOpnToWall(rect, len, height) {
     });
     panel.addEventListener('dragover',function(ev){
       var t=ev.target;
-      if(A3D_LY.drag&&inLyp(t)&&(t.closest('[data-lyid]')||t.closest('[data-lylist]')))ev.preventDefault();
+      if(A3D_LY.drag&&inLyp(t)&&/^(obj|layer):/.test(A3D_LY.drag)&&!t.closest('.a3d-lyres,.a3d-lyresd')&&(t.closest('[data-lyid]')||t.closest('[data-lylist]')))ev.preventDefault();   /* __acad3dV413: not onto a result or a data layer */
       else if(A3D_LY.drag&&A3D_LY.drag.indexOf('rl:')===0&&inLyp(t)&&t.closest('[data-lyres^="res:"]'))ev.preventDefault();
       else if(A3D_LY.drag&&A3D_LY.drag.indexOf('dl:')===0&&inLyp(t)&&t.closest('[data-lyres^="data:"]'))ev.preventDefault();   /* __acad3dV173c */
     });
@@ -28793,7 +28893,7 @@ function bimDesignPropsHtml(){
       R={kind:'terrain',mode:mode,name:BIM_TVIEW_LABEL[mode]+', '+o.name,src:o.id,opacity:0.55};
     }else if(kind==='walk'){   /* __acad3dV161 */
       if(!bimAccHas()){a3dToast('Get access and people first (Site analysis), then add the walk times as a layer');return null;}
-      if(bimResLayers().some(function(x){return x.kind==='walk';})){a3dToast('The walk times are a layer already, in Layers under Analysis');return null;}
+      if(bimResLayers().some(function(x){return x.kind==='walk';})){a3dToast('The walk times are a layer already, in Layers');return null;}
       R={kind:'walk',name:'Walk times',src:'access',opacity:0.9};
     }else return null;
     pushUndo();
@@ -28803,9 +28903,8 @@ function bimDesignPropsHtml(){
     bimResLayers().unshift(R);   /* a new layer goes on top */
     if(o&&o.tview===mode)delete o.tview;   /* the surface's own colours step aside for the layer's */
     A3D_LY.rsel='res:'+R.id;
-    if(A3D_LY.secShut)delete A3D_LY.secShut.analysis;
     refreshLayers();refreshProps();paint();saveSoon();bimAnalyzeRefresh();
-    if(!opts.quiet)a3dToast(R.name+' is a layer now, in Layers under Analysis');
+    if(!opts.quiet)a3dToast(R.name+' is a layer now, in Layers');
     return R;
   }
   /* Update: run it again, on the layer's own date and surface */
@@ -29067,7 +29166,7 @@ function bimDesignPropsHtml(){
   function bimAnzTerrainShown(){return A3D.objs.filter(function(o){return o.t==='terrain'&&o.survey&&o.tview&&o.tview!=='cutfill';})[0]||null;}
   /* Add as layer, on the analyses whose result is a picture on the plan */
   function bimAnzLayerAct(id){
-    var tip='Keep it as a layer, in Layers under Analysis',s,o;
+    var tip='Keep it as a layer, in Layers',s,o;
     if(id==='sunhours'||id==='rain'){
       s=id==='sunhours'?A3D_SIM.sun:A3D_SIM.rain;
       return {act:'layer:'+id,label:'Add as layer',lay:true,tip:tip,off:!s?'Run it first':bimResHolds(s)?'This run is a layer already':''};
@@ -39141,7 +39240,7 @@ var BIM_ZD_SAY={
       var stl=S?bimAccStaleText(S):'',lay=bimResLayers().some(function(R){return R.kind==='walk';});
       s+='<p class="a3d-clsum">'+bimEsc(p.join(' · '))+'. Data of '+bimEsc((S&&S.fetched)||(P&&P.fetched))+'.'+(stl?' '+bimEsc(stl):'')+'</p>'+
         '<div class="a3d-saacts"><button type="button" class="a3d-anzbtn pri" data-saact="accboard" title="The board is a page of the set: it opens here and presents and prints with the sheets">Show in Presentation</button>'+
-        (S?'<button type="button" class="a3d-anzbtn" data-saact="acclayer"'+(lay?' disabled title="The walk times are a layer already (Layers, Analysis)"':' title="Draw the walk times on the plan, under Analysis in Layers"')+'>Walk times layer</button>':'')+
+        (S?'<button type="button" class="a3d-anzbtn" data-saact="acclayer"'+(lay?' disabled title="The walk times are a layer already (in Layers)"':' title="Draw the walk times on the plan, under Analysis in Layers"')+'>Walk times layer</button>':'')+
         '<button type="button" class="a3d-anzbtn" data-saact="accget">Refresh</button></div>';
     }else s+='<p class="a3d-clsum">Walk times along the streets to daily needs and transit, the streets the lot fronts and how well they connect, and the census tract\'s people with their margins of error: from OpenStreetMap and the US Census, free.</p>'+
       '<div class="a3d-saacts"><button type="button" class="a3d-anzbtn pri" data-saact="accget">Get access and people</button><button type="button" class="a3d-anzbtn" data-saact="accboard" title="The board is a page of the set: it opens here and presents and prints with the sheets">Show in Presentation</button></div>';
@@ -80789,7 +80888,9 @@ function bimDcUseLast(){
     {sel:'[data-dgact]',why:'a site analysis element: reset it to the analysis, or run the analysis again'},
     {sel:'[data-anzact]',why:'an analysis: run it, show or hide it, or open its settings in Properties'},
     {sel:'[data-anztog]',why:'an analysis row: opens and closes it, to its whole status, legend and other actions'},   /* __acad3dV148 */
-    {sel:'[data-lysectog]',why:'opens or closes the Analysis or Data section of the Layers panel'},
+    {sel:'[data-lyrescar]',why:'opens or closes a result layer or a data layer in the Layers panel'},   /* __acad3dV413 */
+    {sel:'[data-lyoon]',why:'shows or hides an object in the Layers panel'},
+    {sel:'[data-lyocol]',why:'an object\'s own colour, in the Layers panel'},
     {sel:'[data-lyreson]',why:'shows or hides a result layer or a data layer'},
     {sel:'[data-lyresupd]',why:'runs a result layer again, on its own date and surface'},
     {sel:'[data-lyresrn]',why:'renames a result layer or a data layer'},
@@ -100457,6 +100558,7 @@ window.__a3dVd={place:function(src,at){return bimVdPlace(src,at||null);},update:
     if((ev.key==='Delete'||ev.key==='Backspace')&&!ev.ctrlKey&&!ev.metaKey){
       try{
         if(A3D.sel||(A3D.selSet&&A3D.selSet.length)||bimSelectedGrid())delSelection();   /* __acad3dV98's test */
+        else bimLyDeleteKey();   /* __acad3dV413: the pick of the Layers panel */
       }catch(eDel){console.warn('[BIM] Delete failed.',eDel);a3dToast('Could not delete the selection');}
       ev.preventDefault();ev.stopImmediatePropagation();return;
     }
@@ -115381,8 +115483,6 @@ function bimSdkSnapshot(state, fields) {
   window.__a3dSaStandard=function(){return {cats:BIM_SA_CATS.map(function(c){return {id:c.id,n:c.n};})};};   /* __acad3dV164: no stages, no checklists */
   window.__a3dSaAuto=function(){return bimSaAuto();};
   window.__a3dSaSlope=function(tin){return bimSaSlope(tin);};
-  window.__a3dLySecVisible=function(key,v){return bimLySecVisible(key,v);};
-  window.__a3dLySecHidden=function(key){return bimLySecHidden(key);};
   window.__a3dSaFill=function(){return bimSaFill();};
   window.__a3dSaNumber=function(id){var f=bimSaFind(id);return f&&f.auto?bimSaNumber(f):null;};
   /* __acad3dV164: Analyze site and the analyses in the model */
