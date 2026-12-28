@@ -1,0 +1,20 @@
+{
+  "@locale": "lt",
+  "@name": "Lietuvių",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Judesio vadovas (C++)",
+  "pass": "Paveikslas",
+  "pass_shaded": "Šešėliuota",
+  "pass_wire": "Karkasas",
+  "pass_depth": "Gylis",
+  "pass_ids": "Objektų spalvos",
+  "quality": "Kraštų ir šešėlių kokybė",
+  "quality_low": "Žema",
+  "quality_medium": "Vidutinė",
+  "quality_high": "Aukšta",
+  "quality_extreme": "Ekstremali",
+  "no_frames": "Judesio vadovo variklis piešia tik atskirus paveikslus, ne animacijas.",
+  "no_camera": "Judesio vadovo variklis piešia tik perspektyvinius ir lygiagrečiuosius vaizdus.",
+  "no_scene": "Nėra ko piešti: scenoje nėra paviršių.",
+  "too_big": "Modelis arba paveikslas per didelis judesio vadovo varikliui. Sumažinkite kokybę arba dydį."
+}

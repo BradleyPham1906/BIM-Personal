@@ -1,0 +1,70 @@
+{
+  "format": "cadcraft-intersection-pack",
+  "version": 1,
+  "id": "us-wa",
+  "name": "US, Washington State DOT (selected values)",
+  "edition": "Design Manual M 22-01.24, November 2026",
+  "source": "Washington State DOT Design Manual Chapter 1310. Washington projects only, not a national standard; traffic side from Florida Statutes 316.081 (US-001). Starting values from the cited items (radius: US-011); every other starting width is an illustrative round number.",
+  "traffic": "right",
+  "sets": {
+    "ft": {
+      "lane": 12,
+      "median": 0,
+      "shoulder": 0,
+      "gutter": 0,
+      "curb": 0,
+      "walk": 0,
+      "slope": 0.02,
+      "radius": 30,
+      "bay": 100,
+      "taper": 75,
+      "merge": 120,
+      "beyond": 30
+    }
+  },
+  "checks": {
+    "turnLane": {
+      "min": 3.048,
+      "ft": {
+        "min": 10
+      },
+      "level": "mandatory",
+      "source": "Washington State DOT, Design Manual M 22-01.24, Chapter 1310 Intersections, November 2026, Exhibit 1310-15 notes (US-007)",
+      "applies": "Washington left-turn storage lane, minimum",
+      "turns": "left"
+    },
+    "storage": {
+      "min": 30.48,
+      "ft": {
+        "min": 100
+      },
+      "level": "mandatory",
+      "source": "Washington State DOT, Design Manual M 22-01.24, Chapter 1310 Intersections, November 2026, 1310.02(13)(a) (US-027)",
+      "applies": "Washington one-way left-turn lane, minimum storage",
+      "turns": "left"
+    },
+    "taper": {
+      "min": 12.192,
+      "ft": {
+        "min": 40
+      },
+      "level": "mandatory",
+      "source": "Washington State DOT, Design Manual M 22-01.24, Chapter 1310 Intersections, November 2026, Exhibit 1310-26 (US-034)",
+      "applies": "Washington right-turn lane taper, posted speed below 40 mph",
+      "turns": "right"
+    },
+    "skew": {
+      "max": 30,
+      "level": "mandatory",
+      "source": "Washington State DOT, Design Manual M 22-01.24, Chapter 1310 Intersections, November 2026, 1310.02(2), p. 1310-2 (US-043)",
+      "applies": "intersection angle 60 to 120 degrees, 90 desirable"
+    }
+  },
+  "sight": {
+    "gap": 7.5,
+    "setback": 5.4864,
+    "eye": 1.0668,
+    "object": 1.0668,
+    "source": "Washington State DOT, Design Manual M 22-01.24, Chapter 1310 Intersections, November 2026, 1310.02(10), p. 1310-5 (US-083); Washington State DOT, Design Manual M 22-01.24, Chapter 1310 Intersections, November 2026, 1310.02(10), p. 1310-5 (US-084); Washington State DOT, Design Manual M 22-01.24, Chapter 1310 Intersections, November 2026, 1310.02(10) (US-085); Washington State DOT, Design Manual M 22-01.24, Chapter 1310 Intersections, November 2026, Exhibit 1310-3, p. 1310-7 (US-086). Time gap is for a passenger car turning left from a stop onto two lanes, grades 3% or less (single-unit truck or bus 9.5 s, WB-40 / WB-67 11.5 s; subtract 1.0 s for crossing or right turn; more for extra lanes and upgrades). Setback is for new intersections."
+  }
+}

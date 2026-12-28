@@ -1,0 +1,18 @@
+{
+  "id": "site-ch-terrain",
+  "name": "Ground surface (Switzerland)",
+  "version": "0.16.0",
+  "apps": [
+    "civilcraft"
+  ],
+  "api": "1.0",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": [
+    "network"
+  ],
+  "description": "Fetches the ground round the point from swisstopo heights and draws it as the existing ground surface (Switzerland only; © Data: swisstopo). It asks only when you press its button in Surface › More › Address to site. No key; the answer is kept 24 hours in this browser.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "default": "off"
+}

@@ -1,0 +1,20 @@
+{
+  "@locale": "he",
+  "@name": "עברית",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "מדריך תנועה (C++)",
+  "pass": "תמונה",
+  "pass_shaded": "מוצלל",
+  "pass_wire": "שלד",
+  "pass_depth": "עומק",
+  "pass_ids": "צבעי אובייקטים",
+  "quality": "איכות קצוות וצללים",
+  "quality_low": "נמוכה",
+  "quality_medium": "בינונית",
+  "quality_high": "גבוהה",
+  "quality_extreme": "קיצונית",
+  "no_frames": "מנוע מדריך התנועה מצייר תמונות בודדות בלבד, לא אנימציות.",
+  "no_camera": "מנוע מדריך התנועה מצייר תצוגות פרספקטיבה ומקביליות בלבד.",
+  "no_scene": "אין מה לצייר: לסצנה אין פאות.",
+  "too_big": "המודל או התמונה גדולים מדי עבור מנוע מדריך התנועה. הורידו את האיכות או את הגודל."
+}

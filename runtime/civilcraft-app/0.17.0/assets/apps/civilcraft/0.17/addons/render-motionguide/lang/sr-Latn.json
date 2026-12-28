@@ -1,0 +1,20 @@
+{
+  "@locale": "sr-Latn",
+  "@name": "Srpski (latinica)",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Motion guide (C++)",
+  "pass": "Slika",
+  "pass_shaded": "Senčeno",
+  "pass_wire": "Žičani model",
+  "pass_depth": "Dubina",
+  "pass_ids": "Boje objekata",
+  "quality": "Kvalitet ivica i senki",
+  "quality_low": "Nizak",
+  "quality_medium": "Srednji",
+  "quality_high": "Visok",
+  "quality_extreme": "Ekstreman",
+  "no_frames": "Motion guide mehanizam crta samo pojedinačne slike, ne animacije.",
+  "no_camera": "Motion guide mehanizam crta samo perspektivne i paralelne prikaze.",
+  "no_scene": "Nema šta da se nacrta: scena nema površi.",
+  "too_big": "Model ili slika su preveliki za Motion guide mehanizam. Smanji kvalitet ili veličinu."
+}

@@ -1,0 +1,20 @@
+{
+  "@locale": "uz",
+  "@name": "Oʻzbekcha",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Harakat qoʻllanmasi (C++)",
+  "pass": "Rasm",
+  "pass_shaded": "Soyalangan",
+  "pass_wire": "Karkas",
+  "pass_depth": "Chuqurlik",
+  "pass_ids": "Obyekt ranglari",
+  "quality": "Chekka va soya sifati",
+  "quality_low": "Past",
+  "quality_medium": "Oʻrta",
+  "quality_high": "Yuqori",
+  "quality_extreme": "Juda yuqori",
+  "no_frames": "Harakat qoʻllanmasi dvigateli faqat bitta rasmni chizadi, animatsiyani emas.",
+  "no_camera": "Harakat qoʻllanmasi dvigateli faqat perspektiv va parallel koʻrinishlarni chizadi.",
+  "no_scene": "Chizish uchun hech narsa yoʻq: sahnada yuzlar yoʻq.",
+  "too_big": "Model yoki rasm harakat qoʻllanmasi dvigateli uchun juda katta. Sifatni yoki oʻlchamni pasaytiring."
+}

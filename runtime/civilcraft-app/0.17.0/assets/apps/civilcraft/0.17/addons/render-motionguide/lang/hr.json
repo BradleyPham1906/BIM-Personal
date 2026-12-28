@@ -1,0 +1,20 @@
+{
+  "@locale": "hr",
+  "@name": "Hrvatski",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Vodič za pokret (C++)",
+  "pass": "Slika",
+  "pass_shaded": "Sjenčano",
+  "pass_wire": "Žičani model",
+  "pass_depth": "Dubina",
+  "pass_ids": "Boje objekata",
+  "quality": "Kvaliteta rubova i sjena",
+  "quality_low": "Niska",
+  "quality_medium": "Srednja",
+  "quality_high": "Visoka",
+  "quality_extreme": "Ekstremna",
+  "no_frames": "Motor vodiča za pokret crta samo pojedinačne slike, ne animacije.",
+  "no_camera": "Motor vodiča za pokret crta samo perspektivne i paralelne poglede.",
+  "no_scene": "Ništa nije za crtanje: scena nema ploha.",
+  "too_big": "Model ili slika su preveliki za motor vodiča za pokret. Smanjite kvalitetu ili veličinu."
+}

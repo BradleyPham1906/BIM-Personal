@@ -1,0 +1,20 @@
+{
+  "@locale": "pl",
+  "@name": "Polski",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Przewodnik ruchu (C++)",
+  "pass": "Obraz",
+  "pass_shaded": "Cieniowany",
+  "pass_wire": "Szkieletowy",
+  "pass_depth": "Głębia",
+  "pass_ids": "Kolory obiektów",
+  "quality": "Jakość krawędzi i cieni",
+  "quality_low": "Niska",
+  "quality_medium": "Średnia",
+  "quality_high": "Wysoka",
+  "quality_extreme": "Ekstremalna",
+  "no_frames": "Silnik przewodnika ruchu rysuje tylko pojedyncze obrazy, a nie animacje.",
+  "no_camera": "Silnik przewodnika ruchu rysuje tylko widoki perspektywiczne i równoległe.",
+  "no_scene": "Nie ma nic do narysowania: scena nie zawiera ścian.",
+  "too_big": "Model lub obraz jest zbyt duży dla silnika przewodnika ruchu. Obniż jakość lub rozmiar."
+}

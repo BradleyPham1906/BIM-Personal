@@ -1,0 +1,19 @@
+{
+  "id": "site-ch-flood",
+  "name": "Flood maps (Switzerland)",
+  "version": "0.16.0",
+  "apps": [
+    "civilcraft",
+    "bimcraft"
+  ],
+  "api": "1.0",
+  "license": "Apache-2.0",
+  "entry": "./main.js",
+  "permissions": [
+    "network"
+  ],
+  "description": "Asks the Swiss federal map service whether a point lies in its mapped surface runoff or river and lake flood areas (Switzerland only). It asks only when you press Run or its button. No key; answers are kept for the session.",
+  "author": "World BIM Platform",
+  "lang": "./lang/",
+  "default": "off"
+}

@@ -1,0 +1,92 @@
+{
+  "format": "cadcraft-intersection-pack",
+  "version": 1,
+  "id": "us-fl",
+  "name": "US, Florida DOT (selected values)",
+  "edition": "FDOT Design Manual, January 1, 2026",
+  "source": "Florida DOT Design Manual Chapters 210 and 212. Florida projects only, not a national standard. Starting values from the cited items (radius: US-008, lane: US-003, taper: US-031); every other starting width is an illustrative round number.",
+  "traffic": "right",
+  "sets": {
+    "ft": {
+      "lane": 12,
+      "median": 0,
+      "shoulder": 0,
+      "gutter": 0,
+      "curb": 0,
+      "walk": 0,
+      "slope": 0.02,
+      "radius": 25,
+      "bay": 100,
+      "taper": 50,
+      "merge": 120,
+      "beyond": 30
+    }
+  },
+  "checks": {
+    "radius": {
+      "min": 4.572,
+      "max": 7.62,
+      "ft": {
+        "min": 15,
+        "max": 25
+      },
+      "level": "recommended",
+      "source": "Florida DOT, FDOT Design Manual 625-000-002, Chapter 212 Intersections, January 1, 2026, 212.12.1 (US-008)",
+      "applies": "Florida C4-C6 without parking or bike lane; passenger vehicles; 25 ft or more at minor cross streets on new work"
+    },
+    "lane": {
+      "min": 3.048,
+      "ft": {
+        "min": 10
+      },
+      "level": "mandatory",
+      "source": "Florida DOT, FDOT Design Manual 625-000-002, Chapter 210 Arterials and Collectors, January 1, 2026, Table 210.2.1, p. 210-3 (US-003)",
+      "applies": "Florida travel lanes; the minimum is 10 to 12 ft by context class and design speed, so check the table for yours"
+    },
+    "turnLane": {
+      "min": 3.048,
+      "ft": {
+        "min": 10
+      },
+      "level": "mandatory",
+      "source": "Florida DOT, FDOT Design Manual 625-000-002, Chapter 210 Arterials and Collectors, January 1, 2026, Table 210.2.1, p. 210-3 (US-004)",
+      "applies": "Florida turn lanes; 10 to 12 ft by context class and design speed"
+    },
+    "storage": {
+      "min": 15.24,
+      "ft": {
+        "min": 50
+      },
+      "level": "recommended",
+      "source": "Florida DOT, FDOT Design Manual 625-000-002, Chapter 212 Intersections, January 1, 2026, 212.14.2, p. 212-49 (US-029)",
+      "applies": "Florida minimum queue, low volume C1, C2, C3R (100 ft in C2T, C3C, C4-C6: US-030)"
+    },
+    "taper": {
+      "min": 15.24,
+      "ft": {
+        "min": 50
+      },
+      "level": "mandatory",
+      "source": "Florida DOT, FDOT Design Manual 625-000-002, Chapter 212 Intersections, January 1, 2026, 212.14.3 (US-031)",
+      "applies": "Florida approach end taper, single turn lane (100 ft for two or more: US-032)"
+    },
+    "skew": {
+      "max": 15,
+      "level": "recommended",
+      "source": "Florida DOT, FDOT Design Manual 625-000-002, Chapter 212 Intersections, January 1, 2026, 212.5 (US-045)",
+      "applies": "angles below 75 degrees should be avoided"
+    },
+    "crossSlope": {
+      "max": 4,
+      "level": "mandatory",
+      "source": "Florida DOT, FDOT Design Manual 625-000-002, Chapter 210 Arterials and Collectors, January 1, 2026, Figure 210.2.1 notes (US-046)",
+      "applies": "Florida tangent lanes, design speed 45 mph or less, maximum"
+    },
+    "grade": {
+      "max": 3,
+      "level": "recommended",
+      "source": "Florida DOT, FDOT Design Manual 625-000-002, Chapter 212 Intersections, January 1, 2026, 212.8 (US-052)",
+      "applies": "Florida intersecting roads near the intersection: avoid above 3%; should not exceed 6%"
+    }
+  }
+}

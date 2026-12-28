@@ -1,0 +1,20 @@
+{
+  "@locale": "nb",
+  "@name": "Norsk bokmål",
+  "@note": "Draft translation, not yet reviewed by a native speaker",
+  "name": "Bevegelsesveiledning (C++)",
+  "pass": "Bilde",
+  "pass_shaded": "Skygget",
+  "pass_wire": "Trådramme",
+  "pass_depth": "Dybde",
+  "pass_ids": "Objektfarger",
+  "quality": "Kant- og skyggekvalitet",
+  "quality_low": "Lav",
+  "quality_medium": "Middels",
+  "quality_high": "Høy",
+  "quality_extreme": "Ekstrem",
+  "no_frames": "Bevegelsesveiledning-motoren tegner bare enkeltbilder, ikke animasjoner.",
+  "no_camera": "Bevegelsesveiledning-motoren tegner bare perspektiv- og parallelle visninger.",
+  "no_scene": "Det er ingenting å tegne: scenen har ingen flater.",
+  "too_big": "Modellen eller bildet er for stort for bevegelsesveiledning-motoren. Senk kvaliteten eller størrelsen."
+}
