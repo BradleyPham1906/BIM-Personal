@@ -1,6 +1,7 @@
 import { A3D, A3D_DOCS } from '../core/state.js';
+import { a3dToast } from '../core/app-util.js';
 import { bimSzAsks, bimSzFirst, bimSzHome, bimSzKeep, bimSzRead, bimSzReadGov } from '../site/site-zone.js';
-import { bimSunNow, bimSunNum, bimSunZoneStd } from '../site/sun-position.js';
+import { bimSunNow, bimSunNum, bimSunText, bimSunZoneStd } from '../site/sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimStdPlace } from '../standards/registry.js';
@@ -12,8 +13,6 @@ import { bimCtxApply, bimCtxErr, bimCtxGround, bimCtxOverpass } from './surround
 import { paint } from './terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 import { A3D_PA } from '../ui/path-bar.js';
-
-
 
 /* site-setup.js -- V373 C-13 (docs/work-orders/v373/SPEC.md): the site, set up by itself once its lot is used. The time zone, then the
    ground, placed as soon as it comes, then the buildings, roads, rail and water around it: about 0.2 MB, free services and no key
@@ -69,6 +68,21 @@ function bimStuZone(){
     return S.why;
   });
   return S.zone.p;
+}
+/* __acad3dV417: a place typed in, or shadows asked for, where only the zone is missing: found by itself a moment later (the second of two
+   numbers typed is waited for), and said. false: something else is missing, or it cannot be asked for here */
+function bimStuZoneSoon(){
+  var S=A3D_STU;
+  if(!bimStuNoZone()||typeof fetch!=='function')return false;
+  clearTimeout(S.soon);
+  S.soon=setTimeout(function(){
+    if(!bimStuNoZone())return;
+    bimStuZone().then(function(why){
+      if(why==='the site has moved')return;
+      a3dToast(why?'The time zone did not come ('+why+'): set the UTC offset in Properties, with nothing selected':'Sun: '+bimSunText(bimSunNow(true)));
+    });
+  },1200);
+  return true;
 }
 /* after an undo: the zone found for this very place, when the state gone back to was kept before it came */
 function bimStuZoneBack(){
@@ -208,4 +222,4 @@ function bimStuTick(){
   bimStuDraw();
   if(!S.run&&!S.html.bar){clearInterval(S.timer);S.timer=0;}
 }
-export { A3D_STU, bimSiteSetup, bimStuCardHtml, bimStuNoZone, bimStuZone, bimStuZoneBack };
+export { A3D_STU, bimSiteSetup, bimStuCardHtml, bimStuNoZone, bimStuZone, bimStuZoneBack, bimStuZoneSoon };

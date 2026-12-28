@@ -64,7 +64,7 @@ import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
       {t:'Create',big:[
         {act:'v:iso',label:'3D View',menu:[['v:iso','Default 3D View'],['v:home','Home'],['v:fit','Fit to Model']]},
         {act:'bim:section',label:'Section'}
-      ],small:['v:top','v:front','v:right','bim:saveview','v:walk','v:lengths']},   /* __acad3dV376: the side lengths */
+      ],small:['v:top','v:front','v:right','bim:saveview','v:walk','v:lengths','v:apart']},   /* __acad3dV376: the side lengths */
       {t:'Section',small:['m:exitsection','m:flipsection']},
       {t:'Sheet Composition',small:['bim:sheet','bim:titleblock']},
       {t:'Windows',small:['bim:uipanels']}
@@ -169,7 +169,7 @@ import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
       'bim:tagroom':'Tag Room','bim:tagallrooms':'Tag All Rooms','bim:tagcat':'Tag by Category','bim:level':'Level','bim:grid':'Grid',
       'bim:makebuilding':'Make Building','bim:field':'Field','bim:fieldreport':'Field report','bim:facade':'Facade Photo','bim:wind':'Wind','bim:bubbles':'Bubble Diagram','bim:beam':'Beam','bim:analyze':'Analyze','bim:truss':'Truss','bim:formfind':'Form-find','bim:brace':'Brace','bim:foundwall':'Wall Foundation','bim:footing':'Isolated Footing','bim:property':'Property Line','bim:propshape':'Property from Shape','bim:truenorth':'True North','bim:alignment':'Alignment','bim:usage':'Use','bim:proforma':'Pro forma','bim:flows':'Flows','bim:hubsync':'Share & Sync','bim:sharing':'Sharing','bim:tiles3d':'3D Tiles','bim:water':'Water','bim:drone':'Drone Capture','bim:gpucheck':'GPU Check','bim:apps':'Apps','bim:facadeopenings':'Openings on a Facade','bim:facadegen':'Facade Generator','bim:sightlines':'Sightlines','bim:usages':'Uses','bim:map':'Map','bim:findaddress':'Find Address','bim:geoimport':'Import GeoJSON','bim:context':'Site Context','bim:datalayers':'Data Layers','m:exportgeojson':'GeoJSON',
       'bim:foundslab':'Foundation Slab','bim:rebar':'Rebar','bim:linkifc':'Link IFC','bim:linkcad':'Link CAD',
-      'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','v:lengths':'Side Lengths','bim:sheet':'Sheet','bim:titleblock':'Title Block',
+      'bim:importcad':'Import CAD','bim:saveview':'Save View','v:walk':'Walk','v:lengths':'Side Lengths','v:apart':'Storeys Apart','bim:sheet':'Sheet','bim:titleblock':'Title Block',
       'bim:uipanels':'User Interface','bim:trim':'Trim','bim:offset':'Offset','bim:align':'Align','bim:distribute':'Space evenly','bim:setgap':'Set the gap','bim:copyup':'Copy to storey above','bim:copydown':'Copy to storey below','bim:unique':'Make unique','bim:program':'Program','bim:areas':'Areas',
       'bim:layers':'Layers','bim:levels':'Levels','bim:classification':'Classifications','bim:units':'Project Units','bim:projinfo':'Project Info',
       'bim:purge':'Purge Unused','bim:mergewalls':'Merge Walls','bim:checkmodel':'Check Model',

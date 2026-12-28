@@ -18,7 +18,6 @@ import { bimMeshThumb } from '../assets/scale-assets.js';
 import { refreshFamilyPanel } from '../assets/blocks.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 
-
   /* ================= __acad3dV195: glTF and GLB, in and out =================
      docs/research/research-gltf.md. glTF 2.0 (Khronos) is the format models move between programs in: furniture,
      trees, cars and people from model libraries, and the model out to Blender, SketchUp, a headset. It is read and

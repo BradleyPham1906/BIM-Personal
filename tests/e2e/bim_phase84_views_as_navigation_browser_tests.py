@@ -54,6 +54,7 @@ Run:  python3 bim_phase84_views_as_navigation_browser_tests.py [path/to/canvas_v
 import asyncio, pathlib, sys
 
 from playwright.async_api import async_playwright
+from helpers.asks import answer_asks   # V417: the app asks in its own box
 
 HTML = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else \
     pathlib.Path(__file__).resolve().parents[2] / 'canvas_v10.html'
@@ -152,6 +153,7 @@ async def run():
         ctx = await browser.new_context(viewport={'width': 1600, 'height': 950},
                                         device_scale_factor=2)
         page = await ctx.new_page()
+        await answer_asks(page, lambda m: True)
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)))
         await page.goto('file://' + str(HTML))
@@ -321,7 +323,7 @@ async def run():
         # ------------------------------------------------------------------ 6
         print("\n-- 6. a saved view carries its own tool set")
         made = await page.evaluate("""()=>{
-          window.prompt=function(){return 'Saved Iso';};
+          window.__askName='Saved Iso';
           const b=document.getElementById('a3d-viewsave');
           if(!b)return 'no save button';
           b.click();
@@ -355,7 +357,7 @@ async def run():
         print("     elevation appeared in the palette list and NOWHERE in the browser tree.")
         await click_leaf(page, 'a3dbplan', lvl)
         made2d = await page.evaluate("""()=>{
-          window.prompt=function(){return 'Saved Plan';};
+          window.__askName='Saved Plan';
           const b=document.getElementById('a3d-viewsave');
           if(!b)return 'no save button';
           b.click();

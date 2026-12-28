@@ -62,10 +62,10 @@ body.light-theme .a3d-awchip.add{border-color:rgba(0,0,0,.4)}
 .a3d-awl-dot{flex:0 0 auto;width:8px;height:8px;margin:0 21px 0 3px;box-sizing:border-box;border-radius:50%;border:1.5px solid #6b7280}
 .a3d-awl-nm{flex:1 1 auto;min-width:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:6px 0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a3d-awl-st{flex:0 0 auto;font-size:var(--t-note);color:var(--n-dim);white-space:nowrap}
-button.a3d-awl-row{width:100%;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left;justify-content:space-between}
+button.a3d-awl-row{width:100%;box-sizing:border-box;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;text-align:left;justify-content:space-between}
 .a3d-awl-ov{padding-left:8px;font-weight:var(--w-head)}
 .a3d-awl-ov .a3d-awl-nm{flex:0 0 auto}
-.a3d-awl-ov .a3d-awl-st{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.a3d-awl-ov .a3d-awl-st{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .a3d-awl-row.pick,.a3d-awl-cat.pick,.a3d-awl-row.pick:hover,.a3d-awl-cat.pick:hover{background:var(--m-soft);color:var(--n-ink)}
 .a3d-awl-row.pick .a3d-awl-st,.a3d-awl-cat.pick .a3d-awl-no,.a3d-awl-cat.pick .a3d-awl-fn{color:var(--n-ink)}
 .a3d-awl-row.focus .a3d-awl-nm,.a3d-awl-row.add .a3d-awl-nm{font-weight:var(--w-head)}

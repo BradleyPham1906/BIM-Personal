@@ -6,7 +6,6 @@ import { bimBalLayout } from './board-arrange.js';
 import { bimLvBindValid, bimLvOvValid } from './live-text.js';
 import { bimLdrPtsValid } from './layout-draw.js';
 
-
   /* ================= __acad3dV174a: a board's objects, on the one layer table =================
      docs/research/research-presentation-boards.md, 11a (R1 to R4, the owner, 2026-11-08: "everything should be one
      just like autocad layer system"). A board is paper space, as an AutoCAD layout is: its rectangles, ellipses,

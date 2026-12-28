@@ -23,8 +23,6 @@ import {
 import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
 import { bimBdeAdd, bimBdeWork } from './board-design-edit.js';
 
-
-
   /* ================= __acad3dV175b: schedules, single indicators and result charts on a board =================
      docs/research/research-presentation-live.md (D1, D2, D3, D8, D13) and docs/work-orders/v175/SPEC-v175b.md.
      Three kinds of board object drawn from the model each time the board is, saving only what they show:

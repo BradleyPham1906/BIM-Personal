@@ -10,7 +10,7 @@ import { A3D_STORE, bimIdbDel, bimIdbGet, bimIdbPut } from '../core/idb-store.js
 import { bimDocEntry, bimDocName, bimDocsSave } from '../ui/project-tabs.js';
 import { frData, frImageHashes } from '../field/fr-panel.js';
 import { bimBimgLoad, bimBimgUsed } from '../sheets/board-images.js';
-
+import { bimCsPhone } from '../ui/clean-screen.js';
 
   /* ================= __acad3dV172g: files as the real save =================
      docs/research/research-local-storage.md, part 14 (D2, D4, D5; the owner's G1-G5, 2026-11-07). The browser keeps a
@@ -102,7 +102,7 @@ import { bimBimgLoad, bimBimgUsed } from '../sheets/board-images.js';
       var e=bimDocEntry(id);
       if(p||!e||e.warned||e.fileName)return;
       e.warned=1;bimDocsSave();
-      a3dToast('This browser may clear its copy of your projects. Use Save (Ctrl+S) to keep "'+bimDocName(id)+'" as a file.');
+      a3dToast('This browser may clear its copy of your projects. Use Save'+(bimCsPhone()?'':' (Ctrl+S)')+' to keep "'+bimDocName(id)+'" as a file.',true);
     });
   }
   function bimFileMark(id,name,via,type,mod,rev){
@@ -207,14 +207,19 @@ import { bimBimgLoad, bimBimgUsed } from '../sheets/board-images.js';
       '<div class="a3d-filedlg-ft">'+h+'</div></div>';
     d.querySelector('.a3d-filedlg-t').textContent=title;
     d.querySelector('.a3d-filedlg-x').textContent=text;
-    var done=false;
+    var done=false,was=document.activeElement;
     function end(k){
       if(done)return;done=true;
       document.removeEventListener('keydown',key,true);
       if(d.parentNode)d.parentNode.removeChild(d);
+      if(was&&was!==document.body&&document.contains(was)&&was.focus)was.focus();   /* __acad3dV417: back where it was asked */
       cb(k);
     }
-    function key(ev){if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();end('cancel');}}
+    function key(ev){
+      var L,i;
+      if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();end('cancel');return;}
+      if(ev.key==='Tab'){L=[].slice.call(d.querySelectorAll('input,button'));i=L.indexOf(document.activeElement)+(ev.shiftKey?-1:1);ev.preventDefault();L[(i+L.length)%L.length].focus();}   /* __acad3dV417: the keyboard stays in the question */
+    }
     d.addEventListener('click',function(ev){
       var b=ev.target.closest&&ev.target.closest('[data-a3dfd]');
       if(b){end(b.getAttribute('data-a3dfd'));return;}

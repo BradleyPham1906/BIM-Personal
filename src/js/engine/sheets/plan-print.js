@@ -20,8 +20,6 @@ import { bimPlMeasure, bimPlSheet } from './plan-sheet.js';
 import { bimDvFit } from './design-views.js';
 import { cvH, cvW } from '../ui/canvas-size.js';
 
-
-
 /* plan-print.js -- V373 C-12 (docs/work-orders/v373/SPEC.md): what is on the screen, printed: Export PDF, Export PNG, Plot, and the
    sheet Markup is sent are all this one picture. In plan: the design, its lot, what is drawn and the context in grey, in parallel on a
    white A3 at a true scale (plan-sheet.js), with a line under it; the PDF says its scale, so a reader measures by it. In 3D: the view

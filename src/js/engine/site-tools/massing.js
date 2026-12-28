@@ -135,12 +135,4 @@ import { refreshTree } from '../sheets/presentation-panel.js';
       (C.farGFA!==null&&sum>=C.farGFA-1?'the FAR governs':'the envelope governs')+'; coverage alone would allow '+bimClimInt(cap.capacity)+' m²)');
     return made;
   }
-  function bimMassRemove(){
-    var n=A3D.objs.filter(function(q){return q.massing;}).length;
-    if(!n)return 0;
-    pushUndo();
-    A3D.objs=A3D.objs.filter(function(q){return !q.massing;});
-    refreshTree();refreshProps();paint();saveSoon();
-    return n;
-  }
 export { bimMassGenerate, bimMassShrink };

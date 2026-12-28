@@ -21,7 +21,6 @@ import { bimBmapHtml } from './board-map.js';
 import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
 import { bimLdrDimText } from './layout-draw-run.js';
 
-
   /* ================= __acad3dV174a: a board's objects, drawn =================
      docs/research/research-presentation-boards.md, 5.1 (D1: HTML and SVG, as the boards are) and 11a (R1 to R4).
      The objects are drawn in paint order (bimBobPaint: the layers from the bottom of the list up, the list's order

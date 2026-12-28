@@ -536,7 +536,7 @@ import {
       var r=el.cv.getBoundingClientRect();return [s[0],s[1],s[0]+r.left,s[1]+r.top];},
     /* the saved views' Explode settings, a view saved by name, an element's position and the undo list's length */
     views:function(){return A3D.views.map(function(v){return v.explode||null;});},
-    save:function(n){var p=window.prompt;window.prompt=function(){return n;};try{bimSaveCurrentView();}finally{window.prompt=p;}return A3D.views.length;},
+    save:function(n){bimSaveCurrentView(n);return A3D.views.length;},
     pos:function(id){var o=objById(id);return o?JSON.stringify(o):null;},
     undo:function(){return UNDO_STACK.length;}
   };

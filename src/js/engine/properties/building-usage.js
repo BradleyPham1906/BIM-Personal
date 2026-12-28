@@ -14,8 +14,6 @@ import { saveSoon } from '../core/objects-save.js';
 import { bimUsageById, bimUsages } from '../bim/usages-live-areas.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 
-
-
 /* building-usage.js -- V364 C-12 (docs/work-orders/v364/SPEC.md): the BIM building's usage in Properties: one for the whole
    building, and any level its own (bim/building-areas.js), with each level's area to the outside of its walls and inside
    them. Shown with an element of the building selected and on the project's own page. Its masses, if it was made from some

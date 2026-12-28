@@ -55,7 +55,7 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     'con:angle':'Fix the angle between two sketch lines','con:pointonline':'Keep a sketch point on a line',
     'con:midpoint':'Keep a sketch point at the middle of a line','con:symmetric_pt':'Make two sketch points symmetric about a point',
     'con:symmetric_line':'Make two sketch points symmetric about a line','bim:dimang':'Angular dimension',
-    'bim:dimrad':'Radius dimension','bim:dimdia':'Diameter dimension','bim:saveview':'Save the current view to the Project Browser','v:lengths':'Show or hide the side lengths and the floor area on the selected building','v:walk':'Walk through the model as a person (Esc to leave)',
+    'bim:dimrad':'Radius dimension','bim:dimdia':'Diameter dimension','bim:saveview':'Save the current view to the Project Browser','v:apart':'Pull the storeys apart to see each floor, and put them back','v:lengths':'Show or hide the side lengths and the floor area on the selected building','v:walk':'Walk through the model as a person (Esc to leave)',
     'bim:linkifc':'Link an IFC file','bim:importcad':'Import a CAD file','m:exitsection':'Leave the section view',
     'm:flipsection':'Look at the section from the other side','bim:titleblock':'Edit the title block the sheets share',
     'bim:uipanels':'Show or hide the interface panels','bim:clonelinked':'Make a linked clone of the selection',
@@ -79,7 +79,7 @@ import { BIM_CMD_MAP, BIM_SHEET_ACTS, BIM_SHEET_CMDS, BIM_START_CMDS } from './c
     ARRAYPOLAR:'circular radial repeat',DIST:'distance length measure',DIMLINEAR:'dimension measure',MTEXT:'label note annotation words',
     TEXT:'label note annotation words',HATCH:'fill pattern poche',LAYER:'layers visibility',ZOOM:'fit extents all',UNDO:'back revert',
     REDO:'again forward',ROTATE:'turn spin angle',SCALE:'resize size bigger smaller',PLOT:'print pdf paper',SAVE:'export file download',SAVEAS:'save as new file copy compressed gzip',   /* __acad3dV172g */
-    
+
     OPEN:'load file import project',NEW:'project file blank',RECTANG:'box square',CIRCLE:'round',PLINE:'polyline path lines',
     LINE:'segment',SELECTALL:'everything select',CLEAR:'deselect none',ANALYZE:'structural frame solve stiffness forces moments deflection bimcraft',
     USAGE:'program use department gross floor area gfa gba nsa net saleable lettable yield efficiency residential office retail',   /* __acad3dV131 */

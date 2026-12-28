@@ -94,13 +94,6 @@ function hubWinners(){
   if(s&&typeof s==='object')for(k in s)o[k]=s[k];
   return o;
 }
-function hubChoose(cap,domain,block){
-  var s={};try{s=JSON.parse(localStorage.getItem(A3D_HUB.key)||'{}')||{};}catch(e){s={};}
-  if(block)s[cap+'@'+domain]=block;else delete s[cap+'@'+domain];
-  try{localStorage.setItem(A3D_HUB.key,JSON.stringify(s));}catch(e2){}
-  hubEmit('hub.winners',{cap:cap,domain:domain,block:block});
-  return hubWinners();
-}
 function hubDomain(){
   if(typeof A3D_BCA!=='undefined'&&A3D_BCA.open)return 'building';
   if(typeof A3D_CCA!=='undefined'&&A3D_CCA.open)return 'civil';   /* __acad3dV337 */
@@ -155,7 +148,6 @@ function hubCraftPress(block,sel){
   setTimeout(go,0);
   return true;
 }
-function hubCivilPress(sel){return hubCraftPress('civilcraft',sel);}
 /* __acad3dV327: an app action whose capability belongs to another block (D2): the app's building tools open the BIM
    mode and start BimCraft's own tool there, on the project's building; true when it was handed off */
 function hubHandOff(act,cmd){

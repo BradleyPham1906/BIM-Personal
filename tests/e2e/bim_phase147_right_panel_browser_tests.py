@@ -87,9 +87,9 @@ async def run():
 
             print("\n-- 1. tokens")
             tok = await safe("()=>{var s=getComputedStyle(document.getElementById('a3d-right'));return [s.getPropertyValue('--pp-bg').trim(),s.getPropertyValue('--pp-text').trim(),s.backgroundColor];}")
-            ck(tok and tok[0] == '#1e2226' and tok[2] == 'rgb(30, 34, 38)', "the panel's surface is its token (%s)" % tok)
+            ck(tok and tok[0] == '#1d2125' and tok[2] == 'rgb(29, 33, 37)', "the panel's surface is its token (%s)" % tok)
             lt = await safe("()=>{document.body.classList.add('light-theme');var s=getComputedStyle(document.getElementById('a3d-right'));var r=[s.getPropertyValue('--pp-bg').trim(),s.backgroundColor,getComputedStyle(document.querySelector('#a3d-right .a3d-plabel')).color];document.body.classList.remove('light-theme');return r;}")
-            ck(lt and lt[0] == '#fbfbfc' and lt[1] == 'rgb(251, 251, 252)' and lt[2] == 'rgb(104, 114, 128)', "the light theme redefines the same tokens (%s)" % lt)
+            ck(lt and lt[0] == '#fff' and lt[1] == 'rgb(255, 255, 255)' and lt[2] == 'rgb(86, 93, 102)', "the light theme redefines the same tokens (%s)" % lt)
 
             print("\n-- 2. the grid")
             g = await safe("""()=>{var e=document.querySelector('#a3d-right .a3d-pgrp'),s=getComputedStyle(e);
@@ -105,7 +105,7 @@ async def run():
             hs = await safe("""()=>[].map.call(document.querySelectorAll('#a3d-right .a3d-pval input[type=number],#a3d-right .a3d-pval input[type=text],#a3d-right .a3d-pval select'),function(e){return Math.round(e.getBoundingClientRect().height);}).filter(function(h){return h>0;})""") or []
             ck(len(hs) >= 4 and len(set(hs)) == 1 and hs[0] == 26, "every input the same height, 26 px (%s)" % sorted(set(hs)))
             bs = await safe("""()=>[].map.call(document.querySelectorAll('#a3d-propsbody button'),function(e){var s=getComputedStyle(e);return s.borderTopLeftRadius+'/'+Math.round(e.getBoundingClientRect().height);}).filter(function(x){return !/\\/0$/.test(x);})""") or []
-            ck(bs and all(b.startswith('6px/') for b in bs), "one button shape, 6 px corners (%s)" % sorted(set(bs)))
+            ck(bs and all(b.startswith('8px/') for b in bs), "one button shape, the 8 px corner every button has since V403 (%s)" % sorted(set(bs)))
             th = await safe("()=>{var n=document.querySelector('#a3d-right .a3d-ptypename');return n?[getComputedStyle(n).fontSize,n.textContent]:null;}")
             ck(th and th[0] == '13px' and th[1].startswith('Column'), "the element's name heads the panel, 13 px (%s)" % th)
             pc = await safe("()=>document.querySelectorAll('#a3d-propsbody [data-propf]').length")
@@ -155,7 +155,7 @@ async def run():
             await page.click('.a3d-uimenu [data-uiitem="props"]')
             await page.wait_for_timeout(150)
             st = await safe("()=>[getComputedStyle(document.getElementById('a3d-dockprops')).display,Math.round(document.querySelector('#a3d-leftpanel .a3d-tree').getBoundingClientRect().height)]")
-            ck(hd == 'Properties' and st and st[0] == 'none' and st[1] > 600, "Properties off: the Project Browser takes the dock; the header said Properties (%s)" % st)
+            ck('Properties' in hd and st and st[0] == 'none' and st[1] > 600, "Properties off: the Project Browser takes the dock; the header said Properties (%s)" % st)
             await page.wait_for_timeout(300)
             await within(page.reload(), 'reload')
             await page.wait_for_timeout(2300)

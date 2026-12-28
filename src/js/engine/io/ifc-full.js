@@ -20,14 +20,6 @@ import { refreshTree } from '../sheets/presentation-panel.js';
    IFC class under a layer named after the file; its GlobalId, storey and property sets are kept for Properties; the
    storeys become levels. When That Open cannot be loaded the walls-and-slabs reader (import-ifc.js) is used. */
   var BIM_IFC={maxTris:1500000,warnTris:300000,maxSets:40,maxProps:80,maxText:200};
-  function bimIfcVal(v){
-    if(v==null)return '';
-    if(typeof v==='object'&&v.value!==undefined)v=v.value;
-    if(typeof v==='number')return String(Math.abs(v)>=1e-4||v===0?+v.toPrecision(6):v);
-    if(typeof v==='boolean')return v?'Yes':'No';
-    if(Array.isArray(v))return v.map(bimIfcVal).join(', ');
-    return String(v);
-  }
   /* every element's meshes, in metres with +Y up, as parts: [{id, type, guid, name, col, opacity, mesh}], each element
      one welded mesh (all its pieces), in the colour that covers most of it; at most maxTris triangles */
   /* the storeys, as levels: [{id, name, elev}] (metres, in the model's frame) */

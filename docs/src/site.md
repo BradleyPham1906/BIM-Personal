@@ -849,8 +849,9 @@ in leaf all year, and its page says so.
 
 ## Sun and shadows
 
-`SUNSTUDY` shows the shadows and the sun path for the site's date and time. They are set in
-**Properties > Site > Location**. The sun's position follows NOAA's equations. A deciduous tree from
+`SUNSTUDY`, or **Shadows** in the Analyze step, shows the shadows and the sun path for the site's date and time: in plan,
+and the shadows in the 3D view too. The date and time are set in **Properties > Site > Location**; type a latitude and
+longitude there and the time zone is found. The sun's position follows NOAA's equations. A deciduous tree from
 **Assets** casts its trunk's shadow only on a date outside its growing season. **Play** in the status bar
 moves the sun through the study's day, or through the year (see The analyses in motion and The sun path).
 

@@ -36,6 +36,7 @@ exception is a FAIL naming where it stopped (V123).
 """
 import asyncio, pathlib, sys, tempfile, traceback
 from playwright.async_api import async_playwright
+from helpers.asks import answer_asks   # V417: the app asks in its own box
 
 HTML = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else \
     pathlib.Path(__file__).resolve().parents[2] / 'canvas_v10.html'
@@ -117,6 +118,7 @@ async def run():
             else:
                 await d.dismiss()
         page.on('dialog', lambda d: asyncio.ensure_future(on_dialog(d)))
+        await answer_asks(page, lambda m: dialog_answer['seen'].append(m) or dialog_answer['accept'])
 
         # an entry stored before V124 -- no kind, no thumbnail -- seeded from a blank page on the
         # same origin with the app closed (V115: never from an init script)
@@ -715,10 +717,9 @@ async def run():
             ok = await safe("""()=>{window.__a3dToolsPanel();var b=document.querySelector('#a3d-rupop [data-a3dr="bim:component"]');if(!b)return false;
               b.click();return true;}""")
             await page.wait_for_timeout(400)
-            ck('bim:component' in acts and ok and await safe("()=>document.getElementById('a3d-shell').getAttribute('data-tab')") == 'assets'
-               and not await safe("()=>window.__a3dAssetsUI().closed.families")
-               and 'Drag a model onto the drawing' in await toast(),
-               "the toolbar's Component opens the library at its models (%s, %r)" % (ok, await toast()))
+            # AMENDED FOR V333: Component is Building's, which a file opened from the computer has not
+            ck('bim:component' in acts and ok and 'web version' in await toast(),
+               "the toolbar's Component is Building's, and a file on the computer says where that runs (%s, %r)" % (ok, await toast()))
             await safe("()=>window.__a3dSelectFor([])")
             await tab('browser')
             await tab('assets')

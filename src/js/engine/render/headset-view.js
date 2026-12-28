@@ -10,7 +10,6 @@ import {
 import { A3D_RV, bimRvSetOn } from './rendered-view.js';
 import { paint } from '../map/terrain-3d.js';
 
-
   /* ===== __acad3dV274 WO-10: the Headset mode of the rendered view (docs/work-orders/v274/SPEC.md part 1) =====
      A phone in a cardboard viewer: the screen split into two eyes on the viewer's lenses, each drawn with the lens
      correction by the rendered view's core (rendered-core.js, stereo), and the view turned by the head (the phone's

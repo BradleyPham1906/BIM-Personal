@@ -1,7 +1,5 @@
 import { bimDispNum } from '../properties/palette.js';
 
-
-
   /* ================= __acad3dV175a: live text on a board, the pure part =================
      docs/research/research-presentation-live.md (D1 to D16, accepted by the owner 2026-11-11) and
      docs/work-orders/v175/SPEC.md. A text object of a board can be live: its words come from the model each time the

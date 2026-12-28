@@ -192,7 +192,7 @@ function bimVdWire(panel){
       if(bimShellOverlay())bimShellDrawer(false);
       bimVdPlace(b.getAttribute('data-vdsrc'),null);
     }else if(b.getAttribute('data-vd')==='update')bimVdUpdate();
-    else{bimSaveCurrentView();bimPresPanelRefresh();}
+    else bimSaveCurrentView();
   });
 }
 window.__a3dVd={place:function(src,at){return bimVdPlace(src,at||null);},update:function(){return bimVdUpdate();}};

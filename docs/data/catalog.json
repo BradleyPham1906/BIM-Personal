@@ -1,6 +1,6 @@
 {
  "version": {
-  "v": "V416",
+  "v": "V417",
   "date": "2026-12-28"
  },
  "commands": [
@@ -17695,6 +17695,18 @@
    ],
    "keys": null,
    "anchor": "craft-parts-cmd-export-stl"
+  },
+  {
+   "id": "act:v:apart",
+   "name": "STOREYSAPART",
+   "aliases": [],
+   "desc": "Pull the storeys apart to see each floor, and put them back",
+   "kind": "act",
+   "where": [
+    "View › Create"
+   ],
+   "keys": null,
+   "anchor": "act-v-apart"
   },
   {
    "id": "cmd:STRETCH",

@@ -20,7 +20,6 @@ import { bimIdbDel, bimIdbGet, bimIdbPut } from '../core/idb-store.js';
 import { bimShadowGround } from '../site/shadows.js';
 import { cvXY } from '../sheets/presentation-panel.js';
 
-
   /* ================= __acad3dV205 WO-06: splat captures as a backdrop, in the app =================
      docs/work-orders/v205/SPEC.md and docs/research/research-notion-v192-splats.md (the owner, 2026-11-14: as the
      research recommends). A .splat capture (antimatter15's format) is opened as a picture to trace against, never as

@@ -29,6 +29,7 @@ import { bimDvFacts, bimDvMine } from '../sheets/design-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { A3D_PA, bimPbDraw, bimPbOpen } from '../ui/path-bar.js';
 import { bimSgShow3d } from '../ui/step-go.js';
+import { bimCsPick } from '../ui/clean-screen.js';
 
 /* mass-numbers-run.js -- V371 C-10 and C-11 (docs/work-orders/v371/SPEC.md): a mass by its storeys. A minus, a plus and a number in the
    path's Mass card and in Properties; Fill to the limit; Draw a mass on the lot. Storeys are not stored: they are the mass's height over
@@ -238,7 +239,7 @@ function bimMnPut(L,more,uses){
   if(more)more();
   A3D.sel=ids[0];A3D.sel2=null;A3D.selSet=[ids[0]];A3D_MN.pick=ids[0];
   bimCdSee(ids);   /* __acad3dV384 */
-  refreshTree();refreshProps();paint();saveSoon();bimPbDraw();
+  refreshTree();refreshProps();paint();saveSoon();bimCsPick('mass');bimPbDraw();   /* __acad3dV417 */
   bimPbOpen(document.querySelector('#a3d-path [data-pa="mass"]')?'mass':'all');
   return ids;
 }

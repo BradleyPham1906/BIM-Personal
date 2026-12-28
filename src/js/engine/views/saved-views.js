@@ -3,6 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSyncActiveGlobal, refreshLevels, setActiveLevel } from '../bim/levels-walls-floors.js';
 import { bimFileNotWork } from '../io/file-save.js';
+import { bimAskText } from '../ui/ask.js';
 import { bimHidden } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { A3D_CLB, bimClbClose } from '../site-analysis/climate-board.js';
@@ -16,7 +17,7 @@ import { A3D_SP, bimSpShows } from '../bim/storey-plan.js';
 import { bimXvHold, bimXvUiSync } from './explode-view.js';
 import { bimSheetById, bimSheetLabel } from '../sheets/sheets.js';
 import { bimCloseSheetView, bimOpenSheetView } from '../sheets/present.js';
-import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
+import { bimPresPanelRefresh, refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
 
   // ---- __acad3dV23: Saved views + view-specific annotations + level filtering ----
   // Saved views capture camera/mode/level/section (the section's cut PLANE only -- the cut-mesh
@@ -35,16 +36,15 @@ import { refreshBrowser, refreshTree } from '../sheets/presentation-panel.js';
       explode:A3D.explode&&A3D.explode.on?{on:true,amount:A3D.explode.amount}:null   /* __acad3dV275 */
     };
   }
-  function bimSaveCurrentView(){
-    var name=window.prompt('Name this view','View '+(A3D.views.length+1));
-    if(name===null)return;
+  function bimSaveCurrentView(name){
+    if(typeof name!=='string'){bimAskText('Name this view','View '+(A3D.views.length+1),'Save the view',bimSaveCurrentView);return;}   /* __acad3dV417 */
     name=String(name).trim();
     if(!name){a3dToast('View name cannot be empty');return;}
     bimXvHold(true);pushUndo();bimXvHold(false);   /* __acad3dV275: a view taken keeps the Explode view */
     var v=bimCaptureView(name);
     A3D.views.push(v);
     bimSetActiveView('saved',v.id,v);   /* __acad3dV119: the saved view is the one on screen, and named so */
-    refreshViews();paint();saveSoon();
+    refreshViews();bimPresPanelRefresh();paint();saveSoon();
     a3dToast('Saved view "'+name+'"');
   }
   function bimApplyView(id){

@@ -4,6 +4,7 @@ import { bimObjOffset } from '../drawing/plan-mode-sketch.js';
 import { bimIsLot, bimPropertyGeometry } from '../site/property.js';
 import { bimTriggerDownload } from '../annotation/annotation-pick.js';
 import { bimFileStem } from './project-file.js';
+import { bimAskText } from '../ui/ask.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimDispNum } from '../properties/palette.js';
 import { bimUnAreaOr } from '../properties/units-project.js';
@@ -13,6 +14,7 @@ import { BIM_LB_PAGES } from '../ladybug/runtime.js';
 import { bimGltfElements } from './gltf.js';
 import { bimLensValue } from '../map/colour-lens.js';
 import { BIM_CTX_OSM_CREDIT } from '../map/site-context.js';
+import { A3D_MODKEY } from '../ui/shortcuts.js';
 import { A3D_REV } from '../core/objects-save.js';
 import { bimProjectLabel } from '../ui/project-tabs.js';
 import { bimLvGroup } from '../sheets/live-text.js';
@@ -104,7 +106,7 @@ function bimLnkTick(ev){
   A3D_LNK[k]=!!ev.target.checked;bimLnkReady();
 }
 function bimLnkCopy(){
-  function no(){window.prompt('Copy the link:',A3D_LNK.url);}
+  function no(){bimAskText('Copy the link: it is chosen, press '+A3D_MODKEY+' C',A3D_LNK.url,'Done',function(){});}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(A3D_LNK.url).then(function(){a3dToast('The link is copied. Paste it in a message');},no);
   else no();
 }

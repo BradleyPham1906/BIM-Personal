@@ -32,9 +32,9 @@ const ids = await page.evaluate(() => {
 });
 await page.evaluate(() => window.__a3dRunCmd('zoomextents') || window.__a3dRunCmd('ze')); await W8(400);
 const before = JSON.stringify(await page.evaluate((I) => [I.a, I.b, I.c].map((i) => window.__a3dExplode.pos(i)), ids));
-// the bar is over the view; the slider shows once it is on
+// V417: the bar shows once it is on
 let ui = await page.evaluate(() => { const b = document.querySelector('.a3d-xvbar'); const r = b && b.querySelector('[data-xv="amount"]'); return { bar: !!b && b.offsetParent !== null, slider: !!r && r.style.display !== 'none' }; });
-ck(ui.bar && !ui.slider, 'the Explode button is over the view, its slider hidden while off (' + JSON.stringify(ui) + ')');
+ck(!ui.bar && !ui.slider, 'V417: the Explode bar is out of the way until EXPLODEVIEW or Storeys Apart opens it (' + JSON.stringify(ui) + ')');
 // EXPLODEVIEW: on at half
 await page.evaluate(() => window.__a3dRunCmd('explodeview')); await W8(300);
 let st = await page.evaluate(() => window.__a3dExplode.state());

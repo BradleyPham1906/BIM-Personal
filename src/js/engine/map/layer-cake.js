@@ -15,7 +15,6 @@ import { bimCameraIsPlan } from '../views/saved-views.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { bimLkInk } from '../ui/light-look.js';
 
-
   /* ================= __acad3dV173d: McHarg's layer cake =================
      McHarg's method (Design with Nature, 1969, as quoted in the research): each factor its own
      transparent map, stacked over the base. The owner's D13: the site analyses and the data layers

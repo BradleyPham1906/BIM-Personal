@@ -12,7 +12,6 @@ import { BIM_OPENING_REPLACE_TOL } from './dependency-graph.js';
 import { bimUsageById } from './usages-live-areas.js';
 import { bimRtKey } from './room-table.js';
 
-
   /* ================= __acad3dV179: Interiors I1 on the live model =================
      docs/work-orders/v179/SPEC.md part 5, WO-10 and WO-11. The programme is the building's own (b.programme, saved
      and undone with the buildings): items by use, relations between uses. A room's use is its usage's name, else its

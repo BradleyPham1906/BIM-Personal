@@ -2,7 +2,6 @@ import { bimEsc } from '../layers/layer-manager.js';
 import { bimStd } from '../standards/registry.js';
 import { SHEET_SIZES } from './sheets.js';
 
-
   /* ================= __acad3dV174c: pages, from the standards registry =================
      docs/research/research-presentation-boards.md, 4.5, 5.5 (D12 to D14). Every size is a registry record with its
      edition (paper.iso216, paper.ansi, paper.arch), stored once, short side by long side, and turned by an

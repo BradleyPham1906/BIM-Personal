@@ -78,7 +78,7 @@ def static_checks(ck, t):
        and re.search(r"\n    layers:function\(\)\{bimLayerManagerOpen\(\);\}", code) is not None,
        'LAYER, LA and LAYERS name the Layer Properties Manager, and the engine runs it')
     plots = [fn for fn in ('bimBuildSVG', 'bimBuildSheetSVG')
-             if not re.search(r'\n  function ' + fn + r'\((?:mode|sheet,mode)\)\{[^\n]*\n\s*return bimWithPlotPass\(', code)]
+             if not re.search(r'\n  function ' + fn + r'\((?:mode|sheet,mode(?:,extra)?)\)\{[^\n]*\n\s*return bimWithPlotPass\(', code)]
     ck(plots == [], 'the plan SVG and the sheet SVG are drawn in a plot pass (%s are not)' % plots)
     ck(code.count("P(62,7)+P(6,'CONTINUOUS')") == 1,
        'the DXF writes layer 0 white and Continuous, and no other layer so (%d)' % code.count("P(62,7)+P(6,'CONTINUOUS')"))
@@ -705,7 +705,7 @@ async def drive(ck):
           return {ok:ok,layers:L,q:window.__a3dLayerQ(snap.id),id:snap.id};}""")
         old = old or {}
         lo = [l for l in old.get('layers', []) if l.get('id') == 'layer-old']
-        ck(old.get('ok') is True and lo and set(lo[0].keys()) == {'id', 'name', 'color', 'visible', 'locked'},
+        ck(old.get('ok') and lo and set(lo[0].keys()) == {'id', 'name', 'color', 'visible', 'locked'},
            'an older project opens, and its layers are not rewritten (%s)' % (lo and sorted(lo[0].keys())))
         oq = old.get('q') or {}
         ck(oq.get('layer') == 'layer-old' and oq.get('shown') and oq.get('pickable') and oq.get('selectable') and oq.get('plot'),

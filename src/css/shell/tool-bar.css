@@ -21,7 +21,7 @@
   body.a3d-cs:is(.a3d-tb-left,.a3d-tb-right) #a3d-ctools .a3d-cline{width:auto;height:1px;align-self:stretch;margin:4px 6px}
 }
 @media (pointer:coarse){
-  #a3d-ctools .a3d-ctv{width:32px}
+  #a3d-ctools .a3d-ctv{width:44px}
   .a3d-ltmenu.a3d-ctmenu button{min-height:44px;font-size:var(--t-touch)}
 }
 @media (max-width:759px),(max-height:500px){
@@ -30,3 +30,4 @@
   #a3d-ctools .a3d-ctv{width:24px}
   #a3d-ctools .a3d-cline{margin:0 1px}
 }
+@media (pointer:coarse) and (max-width:759px),(pointer:coarse) and (max-height:500px){#a3d-ctools .a3d-ctv{width:36px}}   /* V417 */

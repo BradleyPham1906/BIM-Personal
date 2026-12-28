@@ -5,7 +5,9 @@ import { w } from '../../docs/research/experiments/giraffe-snaptrude/common.mjs'
 import { box, sel, live, on, slide, drop, town, runParts } from './helpers/masses.mjs';
 const PARTS = {}, part = (n, f, ctx) => { PARTS[n] = { f, ctx }; }, hint = (p) => p.evaluate(() => window.__a3dStatusHint());
 const press = async (p, id) => { const c = await on(p, id); await p.mouse.click(c[0], c[1]); await w(700); };
-const props = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-propsbody .a3d-prow')].map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
+/* V415: a group is one line until it is opened */
+const props = async (p) => { for (let i = 0; i < 12; i++) { const g = p.locator('#a3d-propsbody .a3d-pgrp[aria-expanded="false"]:visible'); if (!await g.count()) break; await g.first().click(); await w(120); } return rows(p); };
+const rows = (p) => p.evaluate(() => [...document.querySelectorAll('#a3d-propsbody .a3d-prow')].map((r) => r.innerText.replace(/\s+/g, ' ').trim()));
 part('crowd', async (p, ok, shot) => {
   const L = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) L.push([i * 27 + (j * 7) % 5, j * 24 + (i * 5) % 4, 14 + (i + j) % 3 * 2, 12 + (i * j) % 3, 12 + (i * 3 + j) % 4 * 3]);
   const ids = await town(p, L, { view: 'v:top', out: 3 }), id = ids[12], c = await on(p, id), b0 = await box(p, id); await sel(p, [id]); await w(150);

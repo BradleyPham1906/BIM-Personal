@@ -63,6 +63,7 @@ import { openSaveAsFamilyDlg } from '../assets/scale-assets.js';
 import { bimActivateView, bimSaveCurrentView } from '../views/saved-views.js';
 import { bimRtOpen } from '../bim/room-table-run.js';
 import { bimArOpen } from '../bim/area-panel-run.js';
+import { bimXvCommand } from '../views/explode-view.js';
 import { bimSheetById } from '../sheets/sheets.js';
 import { bimSheetOnScreen } from '../sheets/present.js';
 import { bimOpenNewSheetDlg, bimOpenTitleBlockDlg } from '../sheets/viewports.js';
@@ -294,6 +295,7 @@ import { bimFlwOpen } from '../commands/flows-panel.js';
     if(act==='bim:dimdia'){startRadialDimTool(true);return;}
     if(act==='bim:leader'){startLeaderTool();return;}
     if(act==='v:lengths'){bimPtLengthsToggle();return;}   /* __acad3dV376 */
+    if(act==='v:apart'){bimXvCommand();return;}   /* __acad3dV417 */
     if(act==='v:fit'){fitScene();return;}
     if(act==='v:iso'){setView('iso');return;}
     if(act.indexOf('v:')===0){setView(act.slice(2));return;}

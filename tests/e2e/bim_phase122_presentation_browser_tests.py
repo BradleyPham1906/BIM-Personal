@@ -22,6 +22,7 @@ phase to, asserted on the model and on the pixels the pages are drawn with, ever
 """
 import asyncio, base64, math, pathlib, re, sys
 from playwright.async_api import async_playwright
+from helpers.asks import answer_asks   # V417: the app asks in its own box
 
 HTML = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else \
     pathlib.Path(__file__).resolve().parents[2] / 'canvas_v10.html'
@@ -121,6 +122,7 @@ async def drive(ck):
             dialogs.append(d.message)
             await d.accept()
         page.on('dialog', lambda d: asyncio.ensure_future(on_dialog(d)))
+        await answer_asks(page, lambda m: dialogs.append(m) or True)
         ev = page.evaluate
 
         async def safe(js, arg=None):

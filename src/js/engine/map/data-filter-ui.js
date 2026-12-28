@@ -10,7 +10,6 @@ import { bimDataById, bimDataFeats } from './data-layers.js';
 import { paint } from './terrain-3d.js';
 import { saveSoon } from '../core/objects-save.js';
 
-
   /* ================= __acad3dV173b: a data layer's filter and labels, applied and set =================
      L.filter is CQL2 text (map/layer-filter.js), L.label one field or a template (map/data-labels.js).
      A filter limits what is drawn, picked, classified and labelled, as ArcGIS's definition query

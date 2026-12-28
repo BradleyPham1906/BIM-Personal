@@ -18,8 +18,6 @@ import { bimDvFacts, bimDvRest } from './design-views.js';
 import { bimLbdState, bimLbdTitle } from './live-board-draw.js';
 import { bimBdsToday } from './board-design.js';
 
-
-
   /* ================= __acad3dV175a: live text on a board, its sources =================
      docs/research/research-presentation-live.md, 4.2, 5.1 (b) and part 7; docs/work-orders/v175/SPEC.md.
      A field's key is looked up in a fixed table (bimLiveKeys) and never evaluated (D14). Every source here is a cheap

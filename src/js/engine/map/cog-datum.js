@@ -3,7 +3,6 @@ import { bimGeoDatums } from '../standards/registry.js';
 import { bimLbBase } from '../ladybug/runtime.js';
 import { BIM_RV_FILE, bimRvSources } from '../render/rendered-view.js';
 
-
   /* ===== __acad3dV202c: heights on one datum (docs/work-orders/v202/SPEC.md, part C) =====
      Cloud-optimised GeoTIFFs (GEM-15, PROJ's geoid grids) are read by geotiff.js 3.0.5 (MIT, runtime/geotiff,
      loaded only when a fetch needs it; the owner, 2026-11-21) through bimCogRead (WO-28). The geoids put every
