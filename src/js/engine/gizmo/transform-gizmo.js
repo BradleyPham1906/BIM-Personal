@@ -1,7 +1,7 @@
 import { bimV3Dot } from '../math/math.js';
 import { A3D } from '../core/state.js';
 import { a3dToast, objById } from '../core/app-util.js';
-import { TYPES, camVecs, faceNormal, meshOf } from '../core/mesh-primitives.js';
+import { TYPES, camMid, camVecs, faceNormal, meshOf } from '../core/mesh-primitives.js';
 import { bimObjOffset, bimWorldElev, pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimIsLocked } from '../bim/import-compliance.js';
 import { bimLayerSelectable } from '../layers/layer-rules.js';
@@ -315,11 +315,11 @@ import { cvH, cvW } from '../ui/canvas-size.js';
     var V=camVecs(A3D.cam),W=cvW(),H=cvH(),f=H*1.2;
     if(A3D.flat){
       var k=f/Math.max(A3D.cam.dist,0.5);
-      var xc=(sx-W/2)/k,yc=(H/2-sy)/k;
+      var xc=(sx-camMid(W,H))/k,yc=(H/2-sy)/k;
       return {o:[V.eye[0]+V.r[0]*xc+V.u[0]*yc,V.eye[1]+V.r[1]*xc+V.u[1]*yc,V.eye[2]+V.r[2]*xc+V.u[2]*yc],
               d:[-V.d[0],-V.d[1],-V.d[2]]};
     }
-    var a=(sx-W/2)/f,b=(H/2-sy)/f;
+    var a=(sx-camMid(W,H))/f,b=(H/2-sy)/f;
     var d=[V.r[0]*a+V.u[0]*b-V.d[0],V.r[1]*a+V.u[1]*b-V.d[1],V.r[2]*a+V.u[2]*b-V.d[2]];
     var L=Math.sqrt(d[0]*d[0]+d[1]*d[1]+d[2]*d[2])||1;
     return {o:V.eye.slice(),d:[d[0]/L,d[1]/L,d[2]/L]};
@@ -620,6 +620,6 @@ import { cvH, cvW } from '../ui/canvas-size.js';
   }
 export {
   A3D_GIZ, A3D_ORIGIN_AXES, bimBodyDragStart, bimFaceWorldPts, bimGizArcPt, bimGizAxis, bimGizInQuad,
-  bimGizmoAngleAt, bimGizmoCenter, bimGizmoFrame, bimGizmoGeom, bimGizmoIds, bimGizmoKind, bimGizmoOrigin,
-  bimPointInFace, bimRayHitObject, bimRayPlane, bimScreenRay
+  bimGizmoAngleAt, bimGizmoFrame, bimGizmoGeom, bimGizmoIds, bimGizmoKind, bimGizmoOrigin, bimPointInFace,
+  bimRayHitObject, bimRayPlane, bimScreenRay
 };

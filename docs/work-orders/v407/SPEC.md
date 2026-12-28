@@ -57,7 +57,7 @@ Panels people pull out into windows. A second panel on the right. New analyses.
 - The wiring is its own file, `src/js/engine/ui/right-tabs-run.js`, with `src/css/shell/right-panel.css`.
 - **What is drawn stays where it is on the screen** when the panel opens, shuts or is sized; the camera does not keep its middle. A mass pressed would
   otherwise go from under the pointer, and the second press of a double click would miss. It is exact at the depth of what is selected; in a
-  perspective view what is nearer or farther moves a little.
+  perspective view what is nearer or farther moves a little. Since V411 it is exact at every depth.
 - A window of 1025 to 1066 px has the panel at 280 and the drawing under 480; 1024 and under has the drawer and the sheet, as before.
 - Results is a tab while Analyze is open or has run. Shut there, it stays shut until something else is picked.
 - A step's card has the panel's place while it is open, except when the Assistant is on.

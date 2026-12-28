@@ -18131,3 +18131,9 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `bimLuReachNow` gives the share of its usual pixels a catch reaches, from the dragged building's size on the screen (`BIM_LU.full`, `BIM_LU.low`). It is 1 for a column. Both `bimGizmoSnapVec` and `bimLuSnap` use it.
 - A corner is no longer caught to where the building would stand in another (`bimLuInside`).
 - `bimUnSched` changes a schedule's headings and numbers together, by the unit at the end of the heading. A new schedule needs only `(m)`, `(m2)` or `(m3)` with the superscript there.
+
+## Phase 411 (V411) - What is drawn stays still when the right panel opens (2026-12-28)
+
+- `docs/work-orders/v411/`. V407 moved the camera to make up for the drawing getting narrower, which is right at one depth only. Now the projection goes off centre: `A3D.cam.sh`, in heights of the drawing.
+- Anything that projects a point or turns a pixel into a ray uses `camMid(W,H)`, never `W/2`. Anything that puts the camera somewhere sets `sh` to 0. `tests/unit/camera-aside.test.mjs` holds the readers together.
+- The split view (V349e) watches the drawing as well as what it stands in, so a panel opened beside it leaves no empty strip.

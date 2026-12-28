@@ -84,6 +84,7 @@ import { cvH, cvW } from './canvas-size.js';
      for the offset we want is the whole of this function. */
   function bimAimAtSafeCentre(c,P){
     var W=cvW(),H=cvH();
+    c.sh=0;
     if(W<1||H<1){c.tx=P[0];c.ty=P[1];c.tz=P[2];return {w:1,h:1};}
     var s=bimSafeViewRect();
     if(s.w<40||s.h<40){c.tx=P[0];c.ty=P[1];c.tz=P[2];return s;}

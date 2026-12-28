@@ -196,6 +196,10 @@ import { A3D, SCALE } from './state.js';
     return y;
   }
 
+  /* __acad3dV411: where on the drawing the camera looks: its middle, or as much aside as A3D.cam.sh says, in heights of the drawing. A panel that opens
+     beside it changes sh and not the camera, so nothing drawn moves on the screen, near or far; whatever puts the camera somewhere sets it to 0.
+     Everything that projects a point, or turns a pixel into a ray, asks here. */
+  function camMid(W,H){return W/2+(A3D.cam.sh||0)*H;}
   function camVecs(c){
     var cy=Math.cos(c.yaw),sy=Math.sin(c.yaw),cp=Math.cos(c.pitch),sp=Math.sin(c.pitch);
     var d=[cp*sy,sp,cp*cy];
@@ -204,4 +208,4 @@ import { A3D, SCALE } from './state.js';
     return {d:d,r:r,u:u,eye:[c.tx+d[0]*c.dist,c.ty+d[1]*c.dist,c.tz+d[2]*c.dist]};
   }
 
-export { LIGHT, TYPES, camVecs, faceNormal, mergePrm, meshMinY, meshOf, mkBoxP, mkCylP, validatePrm };
+export { LIGHT, TYPES, camMid, camVecs, faceNormal, mergePrm, meshMinY, meshOf, mkBoxP, mkCylP, validatePrm };

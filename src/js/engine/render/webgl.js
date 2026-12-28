@@ -1,4 +1,4 @@
-import { faceNormal } from '../core/mesh-primitives.js';
+import { camMid, faceNormal } from '../core/mesh-primitives.js';
 import { bimFlEdges, bimFlLines } from '../site-tools/floor-lines.js';
 import { A3D_WALK } from '../walk/walk-mode.js';
 
@@ -32,18 +32,18 @@ import { A3D_WALK } from '../walk/walk-mode.js';
     ]);
   }
   function bimGlProjMatrix(W,H,flat,camDist){
-    var near=camDist>1000?camDist/2000:(A3D_WALK.on?0.05:0.5),far=Math.max(4000,camDist*8);   /* __acad3dV133e: the view's own depth; __acad3dV203: 5 cm while walking, so a wall at arm's length is drawn */
+    var aside=2*camMid(W,H)/W-1,near=camDist>1000?camDist/2000:(A3D_WALK.on?0.05:0.5),far=Math.max(4000,camDist*8);   /* __acad3dV133e: the view's own depth; __acad3dV203: 5 cm while walking, so a wall at arm's length is drawn */
     if(flat){
       var k=H*1.2/Math.max(camDist,0.5);
       return new Float32Array([
         k/(W/2),0,0,0, 0,k/(H/2),0,0,
-        0,0,-2/(far-near),0, 0,0,-(far+near)/(far-near),1
+        0,0,-2/(far-near),0, aside,0,-(far+near)/(far-near),1
       ]);
     }
     var f=H*1.2;
     return new Float32Array([
       f/(W/2),0,0,0, 0,f/(H/2),0,0,
-      0,0,-(far+near)/(far-near),-1, 0,0,-2*far*near/(far-near),0
+      -aside,0,-(far+near)/(far-near),-1, 0,0,-2*far*near/(far-near),0
     ]);
   }
   function bimGlCompile(gl,type,src){

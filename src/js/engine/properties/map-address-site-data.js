@@ -145,7 +145,7 @@ import { closeDlg } from '../ui/touch-input.js';
     A3D.site.map=A3D.site.map||{};
     if(!BIM_MAP_STYLES[A3D.site.map.style])A3D.site.map.style='street';
     bimMapForgetFailures();
-    A3D.cam.tx=0;A3D.cam.tz=0;
+    A3D.cam.tx=0;A3D.cam.tz=0;A3D.cam.sh=0;
     refreshProps();paint();saveSoon();
     a3dToast('Found '+(name||(lat.toFixed(5)+', '+lon.toFixed(5)))+'. Model 0,0 is there now. Search: Nominatim, \u00a9 OpenStreetMap contributors');
     bimStuZone();   /* __acad3dV373 */

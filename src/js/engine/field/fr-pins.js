@@ -1,5 +1,6 @@
 import { A3D, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
+import { camMid } from '../core/mesh-primitives.js';
 import { bimAlignGeom, bimAlignStationOffset, bimIsAlignment } from '../site/alignment-profile.js';
 import { paint } from '../map/terrain-3d.js';
 import { bimViewportCanvas } from '../ui/zoom-window-save-image.js';
@@ -124,10 +125,10 @@ import { bimViewCur, bimViewGo } from '../ui/view-tabs.js';
   /* ---- drawn over the model (terrain-3d.js, after the notes) ---- */
   function frProj(p,V,W,H){
     var x=p[0]-V.eye[0],y=p[1]-V.eye[1],z=p[2]-V.eye[2],xc=x*V.r[0]+y*V.r[1]+z*V.r[2],yc=x*V.u[0]+y*V.u[1]+z*V.u[2],zc=x*V.d[0]+y*V.d[1]+z*V.d[2],k,f;
-    if(A3D.flat){k=H*1.2/Math.max(A3D.cam.dist,0.5);return [W/2+xc*k,H/2-yc*k];}
+    if(A3D.flat){k=H*1.2/Math.max(A3D.cam.dist,0.5);return [camMid(W,H)+xc*k,H/2-yc*k];}
     if(-zc<0.2)return null;
     f=H*1.2;
-    return [W/2+xc*f/(-zc),H/2-yc*f/(-zc)];
+    return [camMid(W,H)+xc*f/(-zc),H/2-yc*f/(-zc)];
   }
   function frDraw(ctx,V,W,H){
     A3D_FRPIN.hits=[];
@@ -155,7 +156,7 @@ import { bimViewCur, bimViewGo } from '../ui/view-tabs.js';
   function frPinView(p){
     var c=p&&p.cam;
     if(!c)return false;
-    A3D.cam.yaw=c.yaw;A3D.cam.pitch=c.pitch;A3D.cam.dist=c.dist;A3D.cam.tx=c.tx;A3D.cam.ty=c.ty;A3D.cam.tz=c.tz;
+    A3D.cam.yaw=c.yaw;A3D.cam.pitch=c.pitch;A3D.cam.dist=c.dist;A3D.cam.tx=c.tx;A3D.cam.ty=c.ty;A3D.cam.tz=c.tz;A3D.cam.sh=0;
     try{paint();}catch(eP){console.warn('[Field] The view could not be drawn',eP);}
     return true;
   }

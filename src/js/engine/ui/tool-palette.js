@@ -498,7 +498,7 @@ import { bimRunAct } from './dock-tooltips.js';
      into a 3D view. */
   function bimFrameNothing(){
     var c=A3D.cam;
-    c.dist=DEFCAM.dist;c.tx=DEFCAM.tx;c.ty=DEFCAM.ty;c.tz=DEFCAM.tz;
+    c.dist=DEFCAM.dist;c.tx=DEFCAM.tx;c.ty=DEFCAM.ty;c.tz=DEFCAM.tz;c.sh=0;
     paint();bimFileNotWork();saveSoon();   /* __acad3dV172g */
   }
   function fitScene(){

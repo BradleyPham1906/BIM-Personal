@@ -93,7 +93,7 @@ import { bimFlwCleanApps } from '../commands/flows-panel.js';
       A3D.field=bimFldClean(st&&st.field);   /* __acad3dV224: the field's bearings and steps */
       A3D.freport=frClean(st&&st.freport);   /* __acad3dV363: the field report */
       A3D.proforma=bimPfmClean(st&&st.proforma);   /* __acad3dV214: the pro forma's lines, costs and cap rate */   /* __acad3dV205: the splat captures' records (their bytes are in the browser) */
-      if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;}
+      if(st&&st.cam&&typeof st.cam.dist==='number'){A3D.cam=st.cam;A3D.cam.sh=0;}
       if(st&&typeof st.seq==='number'){A3D.seq=st.seq;}
       if(st&&st.counts){A3D.counts=st.counts;}
       if(st&&st.levels){

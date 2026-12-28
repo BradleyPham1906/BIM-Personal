@@ -44,7 +44,7 @@ function bimDlBegin(){
   bimRecordCmd(bimDlStart,'Draw the lot');
   A3D.sel=null;A3D.sel2=null;A3D.selSet=[];
   A3D.sk={tool:'lot',pts:[],y:0,on:null};
-  if(!plan||c.dist>500||Math.abs(c.tx)>300||Math.abs(c.tz)>300){c.tx=0;c.tz=0;c.dist=150;}
+  if(!plan||c.dist>500||Math.abs(c.tx)>300||Math.abs(c.tz)>300){c.tx=0;c.tz=0;c.sh=0;c.dist=150;}
   else if(c.dist<100)c.dist=100;   /* a new project's plan shows less than a lot */
   A3D_DL.key=bimSltKey();A3D_DL.n=-1;A3D_DL.map='';
   A3D_DL.city=s?bimSltFetch(s,bimSltArea(org),org).then(function(r){return r.zones?{svc:s,lots:r.lots,zones:r.zones}:null;}).then(null,function(e){

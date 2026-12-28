@@ -1,5 +1,6 @@
 import { A3D, el } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
+import { camMid } from '../core/mesh-primitives.js';
 import { selSketch } from '../drawing/plan-mode-sketch.js';
 import { doPad, doPocket } from '../drawing/point-node.js';
 import { bimLandXmlImport } from '../terrain/breaklines.js';
@@ -107,11 +108,11 @@ import { closeDlg } from '../ui/touch-input.js';
     var zc=x*V.d[0]+y*V.d[1]+z*V.d[2];
     if(A3D.flat){
       var k=H*1.2/Math.max(A3D.cam.dist,0.5);
-      return [W/2+xc*k,H/2-yc*k,Math.max(-zc,0.5)];
+      return [camMid(W,H)+xc*k,H/2-yc*k,Math.max(-zc,0.5)];
     }
     var w=-zc;if(w<0.5)w=0.5;
     var f=H*1.2;
-    return [W/2+xc*f/w,H/2-yc*f/w,w];
+    return [camMid(W,H)+xc*f/w,H/2-yc*f/w,w];
   }
   function shade(hex,k){
     var n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
