@@ -1,5 +1,6 @@
 import {
-  A3D, A3D_BOOT_IDB, A3D_DOCS, A3D_DOCS_KEY, A3D_DOC_PREFIX, A3D_JOURNAL_PREFIX, A3D_NO_STORAGE, LSK
+  A3D, A3D_BOOT_IDB, A3D_BOOT_OLD, A3D_DOCS, A3D_DOCS_KEY, A3D_DOC_PREFIX, A3D_JOURNAL_PREFIX, A3D_NO_STORAGE,
+  LSK
 } from './state.js';
 import { a3dToast } from './app-util.js';
 import { paint } from '../map/terrain-3d.js';
@@ -372,7 +373,27 @@ import { bimTabClaim } from './tab-lock.js';
   }
 
   /* ---- start ---- */
+  /* __acad3dV416: the project an older version left in localStorage. It was read in the middle of the page's start, where any
+     reader that needs a value of a later file stopped it: the drawing came back without its name, levels or sheets */
+  function bimStoreOld(){
+    var o=A3D_BOOT_OLD,ent;
+    if(!o)return false;
+    try{
+      bimLoadProjectRecord(o.st);
+      ent=bimDocEntry(A3D_DOCS.active);
+      if(ent){ent.name=bimProjectLabel();ent.objs=A3D.objs.length;}
+      paint();bimDocsNotify('activate',A3D_DOCS.active);
+    }catch(e){
+      console.warn('[BIM] The last project could not be read in full.',e);
+      try{localStorage.setItem(LSK+'Unread',o.raw);}   /* as it was, under a key nothing writes over */
+      catch(eK){console.warn('[BIM] Nor could it be set aside.',eK);}
+      bimStoreToast('Your last project could not be read in full. A copy of it as it was is kept in this browser.');
+    }
+    A3D_SPILL.loading=false;
+    return true;
+  }
   function bimStoreStart(){
+    bimStoreOld();
     bimIdbOpen(function(err){
       if(err){
         if(A3D_STORE.v2){

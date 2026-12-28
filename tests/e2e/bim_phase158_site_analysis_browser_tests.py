@@ -66,6 +66,11 @@ async def run():
             await route.fulfill(status=200, body=terrarium_png(int(m.group(1)), int(m.group(2)), int(m.group(3))), headers={
                 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*'})
         await ctx.route('https://s3.amazonaws.com/**', ter_route)
+        # AMENDED FOR V202: the app asks 3DEP, the bridge inventory, the city's heights and GEM-15 first; here they have nothing, so the ground is the tiles'
+        for h in ('https://elevation.nationalmap.gov/**', 'https://storage.googleapis.com/**'):
+            await ctx.route(h, lambda r: r.abort())
+        await ctx.route('https://services.arcgis.com/**', lambda r: r.fulfill(status=200, body='{"type":"FeatureCollection","features":[]}',
+                                                                              headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'}))
         await ctx.route('https://data.example.org/**', lambda r: r.fulfill(status=200, body='{"type":"FeatureCollection","features":[]}',
                                                                         headers={'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json'}))
 

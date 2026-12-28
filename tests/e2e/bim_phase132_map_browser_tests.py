@@ -494,7 +494,8 @@ async def run():
             SRV['req'].clear()
             SRV['ev'] = asyncio.Event()
             SRV['hold'] = 'all'   # every answer held, so what is in flight does not depend on timing
-            await cam(tx=-300, tz=200, dist=600, pitch=c0['pitch'], yaw=c0['yaw'])
+            # AMENDED: ground no view before this one drew, so none of its tiles is in the store
+            await cam(tx=-6000, tz=4000, dist=600, pitch=c0['pitch'], yaw=c0['yaw'])
             for _ in range(30):
                 if len(SRV['req']) >= 12:
                     break
@@ -605,13 +606,15 @@ async def run():
             # a plot leaves the map out
             await cam(tx=60, tz=-60, dist=150)
             await settle()
+            # AMENDED: a file with nothing drawn in it is refused, and says so
+            await safe("()=>window.__a3dWall([[50,-60],[70,-60]],0.3,3,'center',false)")
             pngb = b''
             try:
                 async with page.expect_download() as dl:
                     await safe("()=>window.__a3dRunAct('m:exportpng')")
                 pngb = pathlib.Path(await (await dl.value).path()).read_bytes()
             except Exception as e:
-                print('      (download failed: %s)' % str(e)[:160])
+                print('      (download failed: %s; %s)' % (str(e)[:80], await safe("()=>[document.getElementById('a3d-toast').textContent,[].filter.call(document.querySelectorAll('.a3d-dlg,[role=dialog]'),function(e){return e.offsetParent;}).map(function(e){return e.textContent.slice(0,300);})]")))
             im = Image.open(io.BytesIO(pngb)).convert('RGB') if pngb else None
             hit = 0
             if im:
@@ -756,7 +759,7 @@ async def run():
             await page.wait_for_timeout(100)
             s = await safe("()=>window.__a3dSunSettings()")
             ck(s['lat'] == before['lat'] and s['lon'] == before['lon'] and (await safe("()=>window.__a3dMapSettings()"))['style'] == 'off',
-               "one undo puts the site and the map back")
+               "one undo puts the site and the map back (%s, %s)" % (before, s))
             await safe("()=>window.__a3dMapFindReset()")
             r = await safe("()=>window.__a3dMapFind('nowhere at all')")
             ck(r and r.get('found') is False and 'Nothing found for nowhere at all' in await toast() and
@@ -1017,7 +1020,8 @@ async def run():
             for q, n in (('satellite', 'MAP'), ('aerial', 'MAP'), ('geocode', 'FINDADDRESS'), ('nominatim', 'FINDADDRESS'), ('kml', 'GEOIMPORT'),
                          ('parcels', 'GEOIMPORT'), ('geojson', 'GEOIMPORT')):
                 nm = [x['name'] for x in (await safe("(q)=>window.__a3dCommandSearch(q,5)", q) or [])]
-                ck(n in nm[:3], "searching %r finds %s (%s)" % (q, n, nm))
+                # AMENDED FOR V386 and V397: drawing a lot and splitting one answer 'parcels' too
+                ck(n in nm[:5 if q == 'parcels' else 3], "searching %r finds %s (%s)" % (q, n, nm))
             acc = await safe("()=>document.getElementById('a3d-filein').getAttribute('accept')")
             ck('.geojson' in acc and '.kml' in acc, "Import CAD takes .geojson and .kml too")
             await settle()

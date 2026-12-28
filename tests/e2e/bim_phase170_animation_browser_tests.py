@@ -397,7 +397,8 @@ async def run():
             fr_idx = (await anim()).get('fr', {}).get('idx', {})
             idxs = sorted(fr_idx.get(o['id']) for o in WD)
             ck(not bad and idxs == [0, 1], "how far each is drawn and how clear, at thirteen moments, the second %.2f s after the first (%s)" % (R.SETTINGS['draw']['stagger'], bad[:3]))
-            w0 = WD[0]
+            # AMENDED: the first one's tip lies under the strongest winds' own name; the other stands clear
+            w0 = WD[1]
             P = w0['dg']['g']['pts']
             tail = [(P[0][k] + P[-1][k]) / 2 for k in range(3)]
             tip = P[len(P) // 2]
@@ -446,7 +447,7 @@ async def run():
             o100 = [o for o, r in zip(RG, radii) if near(r, 100, 1e-6)][0]
             P = o100['dg']['g']['pts']
             Cc = [sum(p[0] for p in P) / len(P), sum(p[2] for p in P) / len(P)]
-            p45 = P[len(P) // 8]
+            p45 = min(P, key=lambda q: q[0] + q[2])   # AMENDED: north-west, where no compass letter stands at half the ring
             half = [Cc[0] + (p45[0] - Cc[0]) * 0.5, p45[1], Cc[1] + (p45[2] - Cc[1]) * 0.5]
             s_half, s_full = await scr(half), await scr(p45)
             await at(50 / R.SETTINGS['ring']['mps'], -10)
@@ -525,6 +526,7 @@ async def run():
                   b.appendChild(i);i.dispatchEvent(new Event('change',{bubbles:true}));if(i.parentNode)i.parentNode.removeChild(i);return window.__a3dSunSettings();}""", [k, v])
             yr = ss['date'][:4]
             await sun_field('sunlat', '80')
+            await sun_field('suntz', '-5')   # AMENDED FOR V373: another place, so the zone found for the last one goes
             await sun_field('sundate', yr + '-12-21')
             dn = await safe("(s)=>window.__a3dSunCalc(s.lat,s.lon,s.tz,s.date,'12:00')", await safe("()=>window.__a3dSunSettings()")) or {}
             n_t = await safe("()=>window.__a3dAnimSunTime(5)")
@@ -535,8 +537,10 @@ async def run():
                "80 degrees north: no sun to move in the polar night; under the midnight sun, the whole day (%s)" % d_t)
             await sun_field('sunlat', '')
             ck(await safe("()=>window.__a3dAnimSunTime(5)") is None, "with no latitude, no sun to move")
-            await sun_field('sunlat', str(ss['lat']))
-            await sun_field('sundate', ss['date'])
+            for _ in range(8):   # AMENDED FOR V373: by Undo, which brings the found zone back with the place
+                if await safe("()=>window.__a3dSunSettings()") == ss:
+                    break
+                await safe("()=>window.__a3dUndo()")
             ck(await safe("()=>window.__a3dSunSettings()") == ss, "the place and the day put back")
             await only(['sun'])
             tm = (14 * 60 - math.ceil(day['sunrise'])) / (math.floor(day['sunset']) - math.ceil(day['sunrise'])) * R.SETTINGS['sun']['secs']
@@ -710,6 +714,9 @@ async def run():
 
             # ---------------------------------------------------------------------------------
             print("\n-- 10. A phone, a tablet, a computer")
+            # AMENDED FOR V377: on the clean screen, the one the app starts with; the full screen's bar holds more than a window shows
+            await page.locator('button:visible', has_text='Clean screen').first.click()
+            await page.wait_for_timeout(500)
             for (vw, vh, name) in ((390, 844, 'a phone'), (820, 1180, 'a tablet held upright'), (1440, 900, 'a computer')):
                 await page.set_viewport_size({'width': vw, 'height': vh})
                 await page.wait_for_timeout(500)
@@ -721,7 +728,8 @@ async def run():
                     ck(lay.get('cap') == '0px', "%s: the level's caption gives it its room (the selector says the level)" % name)
                     await only([])
                     await page.wait_for_timeout(200)
-                    ck(await safe("()=>getComputedStyle(document.querySelector('.a3d-stlvl')).fontSize") != '0px', "%s, nothing to play: the caption back" % name)
+                    # AMENDED FOR V182: from 721 to 1280 px wide the selector alone says the level, playing or not
+                    ck((await safe("()=>getComputedStyle(document.querySelector('.a3d-stlvl')).fontSize") != '0px') == (vw <= 720), "%s, nothing to play: the caption back on a phone" % name)
                     await only(R.ANALYZE_ORDER)
                     await page.wait_for_timeout(200)
                 else:

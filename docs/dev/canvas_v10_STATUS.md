@@ -18167,3 +18167,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `docs/work-orders/v415/`. The panel is put together as before. On the clean screen `bimPropGroup` always gives a group's rows, and `bimPqShort` (`properties/props-short-run.js`) then shuts the groups, reading from the rows what each line says. A new group needs nothing: its line shows its first value. `bimPqSum` and `BIM_PQ_LESS` (`props-short.js`) are where to say it better.
 - What is open is `A3D_PQ.kept`, by kind and group, in `acad3dPropShort`. `A3D_PROP_GROUPS_OPEN[name]===true` is a command asking, and wins until the group is pressed.
 - The engine's files are one function: a second `function` of the same name silently replaces the first. A first draft's `bimPsAll` replaced pick-several.js's. V413's rule in `npm run check` catches this now.
+
+## Phase 416 (V416) - The fifteen faults the old checks found (2026-12-28)
+
+- `docs/work-orders/v416/`. What was left failing for a real reason once the old browser checks were brought up to date, put right together.
+- A project of a version before V172f was read by `core/state.js` during the page's start. Its readers use values of files that come later (`BIM_DRN_CAMS`, `BIM_DIMSTYLE_DEFAULT` and more), so one threw and the rest of the project was dropped. `A3D_BOOT_OLD` now holds the record and `bimStoreOld` reads it at the start of `bimStoreStart`, by `bimLoadProjectRecord`. Nothing reads a project while the files are still being set up; a unit test holds that.
+- A sheet or board on its own screen is `A3D_CLB.open`, not `bimSheetOnScreen()`: anything that asks "is the model showing" asks both.
+- The dock is not drawn with the ribbon on. What was pinned on it is the ribbon's Pinned panel (`bimRibPinned`), drawn once a person has changed the pins.
+

@@ -455,7 +455,9 @@ async def run():
             f.write_text(xmlin.replace('Existing Ground', 'From IMPORTCAD'), encoding='utf-8')
             n0 = len(await safe("()=>window.__a3dState().objs"))
             await page.set_input_files('#a3d-filein', str(f))
-            await page.wait_for_timeout(500)
+            # AMENDED AFTER V413: a file more than one app opens asks which (V347a); our own model is chosen
+            await page.locator('[role=dialog] button', has_text='Our model').first.click()
+            await page.wait_for_timeout(700)
             objs = await safe("()=>window.__a3dState().objs")
             ck(len(objs) == n0 + 1 and objs[-1]['t'] == 'terrain' and objs[-1]['name'] == 'From IMPORTCAD' and len(objs[-1]['faces']) == 2,
                "IMPORTCAD reads a .xml as LandXML (%s)" % await toast())

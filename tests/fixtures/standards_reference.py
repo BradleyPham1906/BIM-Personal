@@ -229,7 +229,14 @@ SOURCE_HOSTS = {'content.tfl.gov.uk', 'assets.publishing.service.gov.uk', 'www.g
                 'www.iso.org', 'www.asme.org',   # AMENDED FOR V174c: the drawing sheets' standards
                 'arxiv.org', 'mtreiber.de', 'ops.fhwa.dot.gov', 'www.fdot.gov', 'onlinepubs.trb.org', 'www.sandiego.gov', 'github.com',   # AMENDED FOR V171: traffic's sources
                 'www.zoneomics.com',   # AMENDED FOR V172: Chalfont's site capacity calculation, in Zoneomics' copy of the code
-                'www.utci.org'}   # AMENDED FOR V172b: UTCI's program and poster
+                'www.utci.org',   # AMENDED FOR V172b: UTCI's program and poster
+                # AMENDED 2026-12-28: the sources of the topics in LATER
+                'extapps.dec.ny.gov', 'research.fs.usda.gov', 'services.arcgis.com', 'trerc.tamu.edu', 'www.access-board.gov',
+                'www.hendersoncountync.gov', 'www.law.cornell.edu', 'www.phila.gov', 'zr.planning.nyc.gov'}
+# AMENDED 2026-12-28: topics added after V172b. Their numbers are held by the unit tests of the phases that brought them;
+# here they are only named, so a topic added or lost is still noticed.
+LATER = {'ada.door', 'ctx.heights', 'geo.datums', 'int.zone', 'lot.edge', 'lot.nc', 'lot.nyc', 'reuse.nyc', 'reuse.tamu', 'route.aba',
+         'route.ada', 'stair.riser', 'walk.rules', 'water.nys', 'wood.elastic', 'zone.phl'}
 
 
 # ---- the constants before V167, from the kept build ----

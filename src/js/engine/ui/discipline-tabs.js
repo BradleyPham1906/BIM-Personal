@@ -290,13 +290,13 @@ import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
   function bimSetDockPin(act,on){
     var pins=bimDockPins(A3D_DISC_CUR),ix=pins.indexOf(act),lab=a3drLabel(act);
     if(on&&ix<0){
-      if(pins.length>=A3D_DOCK_PIN_MAX){a3dToast('The dock holds '+A3D_DOCK_PIN_MAX+' tools: take one off first');return false;}
+      if(pins.length>=A3D_DOCK_PIN_MAX){a3dToast(A3D_DOCK_PIN_MAX+' tools can be pinned: unpin one first');return false;}
       pins.push(act);
     }else if(!on&&ix>=0)pins.splice(ix,1);
     else return true;
     var p=bimLoadUIPanelPrefs();p.dockPins=p.dockPins||{};p.dockPins[A3D_DISC_CUR]=pins;bimSaveUIPanelPrefs(p);
     bimBuildDock();
-    a3dToast(on?lab+' is on the dock':lab+' is off the dock; it stays in All tools');
+    a3dToast(on?lab+' is pinned':lab+' is no longer pinned; it stays in All tools');
     return true;
   }
   function bimToggleDockPin(p,act){
@@ -306,8 +306,8 @@ import { bimLoadUIPanelPrefs, bimSaveUIPanelPrefs } from './build-ui.js';
     for(i=0;i<rows.length;i++){
       var a=rows[i].getAttribute('data-rkact'),pin=now.indexOf(a)>=0,b=rows[i].querySelector('[data-rkpin]'),l=a3drLabel(a);
       rows[i].setAttribute('data-rkpinned',pin?'1':'0');
-      if(b){b.setAttribute('aria-pressed',pin?'true':'false');b.setAttribute('aria-label',pin?'Take '+l+' off the dock':'Put '+l+' on the dock');
-        b.title=pin?'On the dock: click to take it off':'Put it on the dock';}
+      if(b){b.setAttribute('aria-pressed',pin?'true':'false');b.setAttribute('aria-label',pin?'Unpin '+l:'Pin '+l);
+        b.title=pin?'Pinned: click to unpin it':'Pin it: here, and at the end of the ribbon';}
     }
     var pc=p.querySelector('.a3d-rkpinn');if(pc)pc.textContent=String(now.length);
     var f=p.querySelector('.a3d-rkfind');bimFilterShortcuts(p,f?f.value:'');

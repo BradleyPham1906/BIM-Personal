@@ -68,10 +68,21 @@ async def run():
 
         mk = {'n': 0}
 
+        async def model():
+            # AMENDED AFTER V413: wall, stair and room are Building's (V331, the owner, 2026-12-05). A command that opened
+            # Building is followed by going back to the project's model, as a person does
+            if await page.evaluate("()=>window.__a3dBimCraft.state().open"):
+                await page.locator('text="Project model"').first.click()
+                await page.wait_for_timeout(300)
+
+        async def building():
+            return await page.evaluate("()=>!!window.__a3dBimCraft.state().open")
+
         async def fresh():
             # every scene carries a marker with a NEW id, so an Undo that restores some OLDER
             # snapshot (from an earlier scene) cannot pass for undoing this command
             mk['n'] += 1
+            await model()
             mk['id'] = 'MK%d' % mk['n']
             await page.evaluate("""(id)=>{window.__a3dTestSetObjs([{id:id,t:'sketch',name:id,col:'#5ec4b8',
                 pos:[0,0,0],pts:[[40,40],[41,40]],y:0,closed:false}]);window.__a3dFlat(true);window.__a3dTestPaint();}""", mk['id'])
@@ -139,12 +150,9 @@ async def run():
 
         await fresh()
         await cmd('wall')
-        await pts('0,0', '6,0', '6,4')
-        await key('Escape')
-        w = [o for o in await objs() if o.get('t') == 'solid' and (o.get('bim') or {}).get('type') == 'wall']
-        cl = (w[0].get('bim') or {}).get('centerline') if w else None
-        ck(len(w) == 1 and cl and len(cl) == 3 and not (w[0].get('bim') or {}).get('closed'),
-           "WALL chain, three points, Escape: the wall is kept, open, along all 3 points (%s)" % cl)
+        ck(await building() and len(await objs()) == 0, "WALL opens Building, and draws nothing in the model")
+        await model()
+        ck(not await building() and await prompt() == 'Ready', "and the model is there again, nothing left running (%r)" % await prompt())
 
         await fresh()
         await cmd('arc')
@@ -154,13 +162,8 @@ async def run():
            "ARC with two of its three points: Escape makes nothing (no half arc)")
 
         await fresh()
-        st_ok = await cmd('stairTool')
-        await pts('0,0', '4,0')
-        st_pts = await page.evaluate("()=>window.__a3dSkPts()")
-        await key('Escape')
-        dlg = await page.evaluate("()=>!!document.querySelector('.a3d-dlg')")
-        ck(st_ok and st_pts and len(st_pts) == 2 and len(await objs()) == 0 and not dlg and await prompt() == 'Ready',
-           "STAIR is not a drawing command: Escape cancels it, no stair and no dialog (dialog %s)" % dlg)
+        await cmd('stairTool')
+        ck(await building() and len(await objs()) == 0, "STAIR opens Building too")
 
         # ------------------------------------------------ 2. Enter
         print("\n-- 2. Enter ends PLINE OPEN; C closes it")
@@ -207,8 +210,7 @@ async def run():
         s = sketches(await objs())
         pr = await prompt()
         ck(len(s) == 1, "LINE, two points, then the Room command: the line is kept (%d)" % len(s))
-        ck('Room' in pr or 'room' in pr.lower() or pr != 'Ready',
-           "and the Room command is the one now running (%r)" % pr)
+        ck(await building(), "and Room is Building's: it is open (%r)" % pr)
         await key('Escape')
 
         await fresh()
@@ -267,33 +269,14 @@ async def run():
         ck(n1 == 1 and n2 == 0 and await marker_only(),
            "a rectangle is undoable too -- no drawing command was before V100 (%d -> %d)" % (n1, n2))
 
-        print("\n-- 5. a wall chain: Escape builds it, Enter still asks for its parameters")
+        print("\n-- 5. a drawing interrupted by one of Building's tools")
         await fresh()
+        await cmd('poly')
+        await pts('0,0', '5,0', '5,2')
         await cmd('wall')
-        await pts('0,0', '5,0')
-        await key('Escape')
-        dlg = await page.evaluate("()=>!!document.querySelector('.a3d-dlg')")
-        w = [o for o in await objs() if (o.get('bim') or {}).get('type') == 'wall']
-        ck(len(w) == 1 and not dlg,
-           "Escape builds the wall and leaves NO dialog behind (walls %d, dialog %s)" % (len(w), dlg))
-        th = (w[0].get('bim') or {}).get('thickness') if w else None
-        ck(th == 0.3, "with the thickness the dialog would have offered (%s)" % th)
-        await fresh()
-        await cmd('wall')
-        await pts('0,0', '5,0')
-        await cmd('line')
-        dlg = await page.evaluate("()=>!!document.querySelector('.a3d-dlg')")
-        w = [o for o in await objs() if (o.get('bim') or {}).get('type') == 'wall']
-        ck(len(w) == 1 and not dlg and await prompt() != 'Ready',
-           "a wall chain interrupted by LINE is built, no dialog, and LINE runs (%d, %s)" % (len(w), dlg))
-        await key('Escape')
-        await fresh()
-        await cmd('wall')
-        await pts('0,0', '5,0')
-        await key('Enter')
-        dlg = await page.evaluate("()=>!!document.querySelector('.a3d-dlg')")
-        ck(dlg, "Enter on a wall chain still opens the parameters dialog")
-        await page.evaluate("()=>{var d=document.querySelector('.a3d-dlg [data-a3dlg=\"cancel\"]');if(d)d.click();}")
+        s = sketches(await objs())
+        ck(len(s) == 1 and len(s[0]['pts']) == 3 and await building(),
+           "PLINE, three points, then WALL: the polyline is kept and Building opens (%d)" % len(s))
 
         ck(not errs, "no uncaught page errors (%s)" % errs[:3])
         await browser.close()

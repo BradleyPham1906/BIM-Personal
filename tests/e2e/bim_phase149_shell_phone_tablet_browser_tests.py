@@ -103,9 +103,12 @@ async def run():
             ck(acad and acad['b'] <= rail['y'] + 1, "and the drawing area stops above it (%d <= %d)" % (acad['b'], rail['y']))
             tabs = await safe("""()=>[].map.call(document.querySelectorAll('#a3d-rail .a3d-railbtn,#a3d-rail .a3d-railmore'),function(e){var r=e.getBoundingClientRect();
               return {k:e.getAttribute('data-tab')||'more',w:Math.round(r.width),h:Math.round(r.height),x:Math.round(r.left),r:Math.round(r.right),lab:getComputedStyle(e,'::after').content};})""") or []
-            ck([t['k'] for t in tabs] == ['layers', 'presentation', 'browser', 'assets', 'analyze', 'more'], "its tabs: Layers, Present, Browser, Assets, Analyze, and More (%s)" % [t['k'] for t in tabs])   # AMENDED FOR V159: Site analysis is inside Analyze
-            ck(all(t['h'] >= 44 and t['w'] >= 44 and t['x'] >= 0 and t['r'] <= 390 for t in tabs), "every tab 44 px or more, on the screen (%s)" % [(t['w'], t['h']) for t in tabs])
-            ck([t['lab'] for t in tabs] == ['"Layers"', '"Present"', '"Browser"', '"Assets"', '"Analyze"', '"More"'], "each labelled under its icon (%s)" % [t['lab'] for t in tabs])   # AMENDED FOR V159: Site analysis is inside Analyze
+            # AMENDED FOR V349: the sister apps' tabs follow on the full screen, and the bar slides
+            tabs = [t for t in tabs if t['w'] and t['h']]
+            more = [t for t in tabs if t['k'] == 'more'][0]
+            ck([t['k'] for t in tabs[:5]] == ['layers', 'presentation', 'browser', 'assets', 'analyze'], "its tabs: Layers, Present, Browser, Assets, Analyze, and More (%s)" % [t['k'] for t in tabs])   # AMENDED FOR V159: Site analysis is inside Analyze
+            ck(all(t['h'] >= 44 and t['w'] >= 44 and t['x'] >= 0 for t in tabs) and all(t['r'] <= 390 for t in tabs[:5]) and (tabs[-1]['r'] <= 390 or await safe("()=>{var r=document.getElementById('a3d-rail');return r.scrollWidth>r.clientWidth&&getComputedStyle(r).overflowX==='auto';}")), "every tab 44 px or more, the panels' on the screen, the rest a slide away (%s)" % [(t['w'], t['h']) for t in tabs])
+            ck([t['lab'] for t in tabs[:5]] + [more['lab']] == ['"Layers"', '"Present"', '"Project"', '"Library"', '"Analyze"', '"More"'], "each labelled under its icon (%s)" % [t['lab'] for t in tabs])   # AMENDED FOR V159: Site analysis is inside Analyze
             ck(not shown(await safe(BOX, '#a3d-rail .a3d-paneltoggle')) and not shown(await safe(BOX, '.a3d-drawerbtn')),
                "the rail's panel toggle and the toolbar's menu button give way to the tabs")
             # the drawer

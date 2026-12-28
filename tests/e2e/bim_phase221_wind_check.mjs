@@ -31,15 +31,19 @@ ck(await ev(() => { window.__a3dRunCmd('wind'); return !!document.getElementById
 ck((await page.textContent('#a3d-wind')).includes('Qualitative: not a design wind or a comfort assessment'), 'the panel carries the label');
 const r0 = await ev(() => window.__a3dWind.run());
 ck(r0 && r0.error === 'No buildings or solids to put in the wind', 'with no buildings, Run says so (' + JSON.stringify(r0) + ')');
-// a 12 m wall, 6 m high, across a west wind
-await ev(() => window.__a3dCurvedWall([[0, -6], [0, 6]], [0], 0.4, 6, 'center', false));
-await ev(() => { window.__a3dWind.set('dir', 270); window.__a3dWind.set('speed', 5); window.__a3dWind.size(8000, 0.5); });
+// AMENDED AFTER V413: a grid too coarse to see a 0.4 m wall refuses it; so the refusal is checked, then a block 12 m thick
+await ev(() => { window.__a3dCurvedWall([[0, -6], [0, 6]], [0], 0.4, 6, 'center', false); window.__a3dWind.size(20000, 0.5); });
+const thin = await ev(() => window.__a3dWind.run());
+ck(/too slim for the wind grid/.test((thin && thin.error) || ''), 'a 0.4 m wall is refused, with the reason (' + JSON.stringify(thin) + ')');
+await ev(() => window.__a3dTestSetObjs([]));
+await ev(() => window.__a3dCurvedWall([[0, -6], [0, 6]], [0], 12, 12, 'center', false));
+await ev(() => { window.__a3dWind.set('dir', 270); window.__a3dWind.set('speed', 5); window.__a3dWind.size(20000, 0.5); });
 const r1 = await ev(() => window.__a3dWind.run());
-ck(r1 && r1.cells > 0 && r1.cells <= 8000 && r1.blocks === 1, 'Run sets up the lattice: ' + JSON.stringify(r1));
+ck(r1 && r1.cells > 0 && r1.cells <= 20000 && r1.blocks === 1, 'Run sets up the lattice: ' + JSON.stringify(r1));
 await page.waitForFunction(() => { const s = window.__a3dWind.state(); return s.st === 'done' || s.st === 'error'; }, null, { timeout: 120000 });
 const s1 = await ev(() => window.__a3dWind.state());
 ck(s1.st === 'done' && s1.done === s1.dom.steps, 'BimCraft\'s solver ran every step in its worker (' + s1.st + ' ' + s1.done + '/' + (s1.dom && s1.dom.steps) + (s1.err ? ' ' + s1.err : '') + ')');
-ck(s1.lo < 5 && s1.hi > 0 && Number.isFinite(s1.hi), 'the plane reads slower wind behind the wall: ' + s1.lo.toFixed(2) + ' to ' + s1.hi.toFixed(2) + ' m/s against 5');
+ck(s1.lo < 5 && s1.hi > 0 && Number.isFinite(s1.hi), 'the plane reads slower wind behind the block: ' + s1.lo.toFixed(2) + ' to ' + s1.hi.toFixed(2) + ' m/s against 5');
 await page.waitForTimeout(400);
 const s2 = await ev(() => window.__a3dWind.state());
 ck(s2.drawn > 0, 'the plane is drawn over the plan (' + s2.drawn + ' cells)');
@@ -48,7 +52,7 @@ await ev(() => window.__a3dRunCmd('analyses'));
 await page.waitForTimeout(400);
 const row = await ev(() => document.body.innerText.includes('Wind (qualitative)'));
 ck(row, 'Analyze lists Wind (qualitative)');
-await ev(() => window.__a3dWind.size(8000, 4));
+await ev(() => window.__a3dWind.size(20000, 4));
 await ev(() => window.__a3dWind.run());
 await page.waitForTimeout(300);
 await ev(() => window.__a3dWind.stop());

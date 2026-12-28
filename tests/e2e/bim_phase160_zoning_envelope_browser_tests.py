@@ -589,13 +589,14 @@ async def run():
             await safe("()=>{window.__a3dZnEdit(false);window.__a3dAnzView('site');window.__a3dSaGoto('legal');}")   # AMENDED FOR V171c: 2. Legal picked, its data on the right
             await page.wait_for_timeout(200)
             sec = await safe("()=>{var s=document.querySelector('#a3d-propsbody [data-znsec]');return s?{t:s.textContent,btn:[].map.call(s.querySelectorAll('[data-saact]'),function(b){return b.getAttribute('data-saact');})}:null;}") or {}
-            ck('Zoning and yield' in sec.get('t', '') and 'achievable (FAR governs)' in sec['t'] and sec.get('btn') == ['znedit', 'znbuild', 'znboard'], "Site analysis has Zoning and yield: its summary, Edit, Rebuild, the board (%s)" % sec.get('btn'))
+            ck('Zoning and yield' in sec.get('t', '') and 'achievable (FAR governs)' in sec['t'] and sec.get('btn') == ['znedit', 'znbuild', 'znmass', 'znboard'], "Site analysis has Zoning and yield: its summary, Edit, Rebuild, the first mass (V375), the board (%s)" % sec.get('btn'))
             await safe("()=>document.querySelector('[data-znsec] [data-saact=\"znedit\"]').click()")
             await page.wait_for_timeout(150)
             fields = await safe("()=>[].map.call(document.querySelectorAll('[data-znsec] [data-znf]'),function(e){return e.getAttribute('data-znf');})") or []
             want = ['district', 'uses', 'far', 'maxH', 'maxStoreys', 'cover', 'front', 'frontLeg', 'baseH', 'step', 'skyH', 'skyR', 'side', 'sideH', 'sideR', 'sideSteps.0.h', 'sideSteps.0.s',
                     'rear', 'rearH', 'rearR', 'legRoles.0', 'legRoles.1', 'legRoles.2', 'legRoles.3', 'f2f', 'eff', 'unit', 'res', 'park', 'parkNon', 'source']
-            ck(fields == want, "the form: the controls, the front, the sides, the rear, the lot's sides, the yield (%s)" % [x for x in want if x not in fields])
+            want.insert(fields.index('homes') if 'homes' in fields else 0, 'homes')   # AMENDED FOR V375: the homes the lot's rule allows
+            ck(fields == want, "the form: the controls, the front, the sides, the rear, the lot's sides, the yield (%s)" % [[x for x in want if x not in fields], [x for x in fields if x not in want]])
             ck('Use R7-2 · FAR 3.44 · 30.5 m' in (await safe("()=>document.querySelector('[data-znsec] [data-saact=\"znlayer\"]').textContent") or ''), "the layer under the lot offered in one button")
             await safe("""()=>{var e=document.querySelector('[data-znsec] [data-znf="far"]');e.value='3.5';e.dispatchEvent(new Event('change',{bubbles:true}));}""")
             await page.wait_for_timeout(150)

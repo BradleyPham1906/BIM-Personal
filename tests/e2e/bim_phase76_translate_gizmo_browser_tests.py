@@ -293,7 +293,7 @@ async def run():
            "no tool is running to begin with")
         ck(await page.evaluate("()=>window.__a3dGizmo()") is not None,
            "and the gizmo is up")
-        await page.evaluate("()=>window.__a3dStairToolStart()")
+        await page.evaluate("()=>window.__a3dRunCmd('poly')")
         await page.wait_for_timeout(300)
         tool = await page.evaluate("()=>window.__a3dActiveSketchTool()")
         ck(tool is not None, "a sketch tool is now running (%s)" % tool)

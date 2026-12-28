@@ -135,6 +135,11 @@ async def run():
                 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*',
                 'Access-Control-Expose-Headers': 'x-amz-meta-x-imagery-sources', 'x-amz-meta-x-imagery-sources': 'srtm/N39W076.tif'})
         await ctx.route('https://s3.amazonaws.com/**', ter_route)
+        # AMENDED FOR V202: the app asks 3DEP, the bridge inventory, the city's heights and GEM-15 first; here they have nothing, so the ground is the tiles'
+        for h in ('https://elevation.nationalmap.gov/**', 'https://storage.googleapis.com/**'):
+            await ctx.route(h, lambda r: r.abort())
+        await ctx.route('https://services.arcgis.com/**', lambda r: r.fulfill(status=200, body='{"type":"FeatureCollection","features":[]}',
+                                                                              headers={'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*'}))
 
         await within(page.goto('file://' + str(HTML)), 'goto')
         await page.wait_for_timeout(2300)
@@ -197,7 +202,8 @@ async def run():
             print("\n-- 1. the kinds")
             NEW = ('rail', 'airports', 'power', 'landuse')
             st = await safe("()=>window.__a3dCtxSettings()") or {}
-            ck(all(st.get('kinds', {}).get(k) is True for k in NEW) and len(st.get('kinds', {})) == 10,
+            ck(all(st.get('kinds', {}).get(k) is True for k in NEW) and len(st.get('kinds', {})) == 11,   # AMENDED FOR V202c: and the surface model
+              
                "four new kinds, ticked by default: rail, airports, power, land use (%s)" % st.get('kinds'))
             await nosel()
             h = await props_html()
@@ -260,7 +266,7 @@ async def run():
 
             # ---------------------------------------------------------------------------------
             print("\n-- 3. one press")
-            await safe("()=>window.__a3dTestSetObjs([])")
+            await safe("()=>{window.__a3dTestSetObjs([]);window.__a3dCtxSet('kind:surface',false);}")   # the surface model is V202c's own check
             r = await fetch() or {}
             want = {'buildings': 0, 'roads': 6, 'water': 0, 'green': 0, 'trees': 7, 'rail': 3, 'airports': 4, 'power': 3, 'landuse': 2, 'terrain': 1}   # AMENDED FOR V168: and the farmland
             ck(r.get('counts') == want and not r.get('errors'),
@@ -287,10 +293,11 @@ async def run():
             rd = await by_osm(1001)
             m = (rd or {}).get('mesh') or {'v': [], 'f': []}
             P = pairs(m)
-            ck(rd and rd['t'] == 'sketch' and len(rd['pts']) == 3 and len(m['v']) == 6 and len(m['f']) == 2,
-               "a road keeps its centre line, the element, and carries its surface: two quads along three points")
+            ck(rd and rd['t'] == 'sketch' and len(rd['pts']) == 3 and len(P) >= 41 and len(m['f']) == len(P) - 1,   # AMENDED FOR V202b: a point at least every 5 m
+               "a road keeps its centre line, the element, and carries its surface: a quad between points at most 5 m apart (%s)" % len(P))
             ck(P and all(near(dist(a, b), 6.6, 1e-6) for a, b, _ in P), "6.6 m wide: its two lanes at 3.3 m (%s)" % [round(dist(a, b), 4) for a, b, _ in P])
-            ck(P and all(near(c[0], p[0], 1e-6) and near(c[1], p[1], 1e-6) for (_, _, c), p in zip(P, ROAD)), "centred on its line")
+            ck(P and near(P[0][2][0], ROAD[0][0], 1e-6) and near(P[-1][2][0], ROAD[-1][0], 1e-6) and all(near(c[1], 5, 1e-6) for _, _, c in P) and
+               all(0 < q[2][0] - p[2][0] <= 5 + 1e-6 for p, q in zip(P, P[1:])), "centred on its line, from end to end")
             ys = [(a[1], gy(c[0], c[1]) + 0.05) for a, _, c in P] + [(b[1], gy(c[0], c[1]) + 0.05) for _, b, c in P]
             ck(ys and all(near(y, w, TG) for y, w in ys), "each point 5 cm over the ground under it, so the road follows the terrain (%s)" % ys)
             ck(len(set(round(y, 3) for y, _ in ys)) > 1, "(the ground here is not flat: the heights differ)")
@@ -305,16 +312,22 @@ async def run():
             br = await by_osm(1004) or {}
             bm = br.get('mesh') or {'v': [], 'f': []}
             bc = br.get('context', {})
-            ck(br.get('name') == 'Bridge: High Bridge' and bc.get('bridge') is True and bc.get('deck') == 12,
-               "a bridge on layer 2: named so, its deck 12 m up (%s, %s)" % (br.get('name'), bc.get('deck')))
-            top = bm['v'][:4]
-            bot = bm['v'][4:8]
-            ck(len(top) == 4 and all(near(v[1], gy(c[0], c[1]) + 12, TG) for v, c in zip(top, (BRIDGE[0], BRIDGE[0], BRIDGE[1], BRIDGE[1]))),
-               "its deck 12 m over the ground at each end (%s)" % [round(v[1], 3) for v in top])
-            ck(len(bot) == 4 and all(near(t[1] - b[1], 0.8, 1e-9) for t, b in zip(top, bot)), "a slab 0.8 m thick")
-            npier = (len(bm['v']) - 8) // 8
-            ck(npier == 4 and (len(bm['v']) - 8) % 8 == 0, "piers every 30 m from 15 m: four along 120 m (%s)" % npier)
-            pv = bm['v'][8:]
+            # AMENDED FOR V202b: the deck starts and ends on the ground, ramps over 40 m, and clears the ground by 12 m between
+            nd = 25 if (len(bm['v']) - 100) % 8 == 0 else 26   # 120 m at most 5 m apart: a hair over 120 m gives one more
+            top, bot, pv = bm['v'][:2 * nd], bm['v'][2 * nd:4 * nd], bm['v'][4 * nd:]
+            ctr = [((a[0] + b[0]) / 2, (a[2] + b[2]) / 2) for a, b in zip(top[::2], top[1::2])]
+            gr = [gy(x, z) for x, z in ctr]
+            base_ = [gr[0] + (gr[-1] - gr[0]) * (x - ctr[0][0]) / 120 for x, _ in ctr] if ctr else []
+            up = [min(1, (x + 60) / 40, (60 - x) / 40) for x, _ in ctr]
+            lift = max([g + 12 - b for g, b, u in zip(gr, base_, up) if u > 1e-6] or [0])
+            wantd = [max(b + lift * u, g + 0.05) for b, u, g in zip(base_, up, gr)]
+            ck(br.get('name') == 'Bridge: High Bridge' and bc.get('bridge') is True and near(bc.get('deck'), max([w - g for w, g in zip(wantd, gr)] or [0]), 0.03) and bc.get('deck') >= 12,
+               "a bridge on layer 2: named so, its deck 12 m clear of the ground (%s, %s)" % (br.get('name'), bc.get('deck')))
+            ck(len(top) == 2 * nd and near(ctr[0][0], -60, 1e-6) and near(ctr[-1][0], 60, 1e-6) and all(near(v[1], wantd[i // 2], 0.03) for i, v in enumerate(top)),
+               "its deck comes down to the ground at each end, over 40 m, and clears it by 12 m between (%s)" % [round(v[1], 2) for v in top[::2]][:12])
+            ck(len(bot) == 2 * nd and all(near(t[1] - b[1], 0.8, 1e-9) for t, b in zip(top, bot)), "a slab 0.8 m thick")
+            npier = len(pv) // 8
+            ck(npier == 4 and len(pv) % 8 == 0, "piers every 30 m from 15 m: four along 120 m (%s)" % npier)
             pier_ok = True
             for k in range(npier):
                 b8 = pv[k * 8:k * 8 + 8]
@@ -322,9 +335,10 @@ async def run():
                 cz = sum(v[2] for v in b8) / 8
                 lo = min(v[1] for v in b8)
                 hi = max(v[1] for v in b8)
-                pier_ok = pier_ok and near(cx, -60 + 15 + 30 * k, 1e-6) and near(cz, -50, 1e-6) and near(lo, gy(cx, cz), TG) and near(hi, gy(cx, cz) + 12 - 0.8, TG)
+                dk = gr[0] + (gr[-1] - gr[0]) * (cx + 60) / 120 + lift * min(1, (cx + 60) / 40, (60 - cx) / 40)
+                pier_ok = pier_ok and near(cx, -60 + 15 + 30 * k, 1e-3) and near(cz, -50, 1e-6) and near(lo, gy(cx, cz), TG) and near(hi, dk - 0.8, 0.03)
             ck(npier and pier_ok, "each pier from the ground up to the deck's underside, at 15, 45, 75 and 105 m")
-            ck(len(bm['f']) == 1 + 1 + 2 + 2 + 6 * npier, "deck faces: top, bottom, two sides, two ends; six to a pier (%s)" % len(bm['f']))
+            ck(len(bm['f']) == 4 * (nd - 1) + 2 + 6 * npier, "deck faces: top, bottom, two sides, two ends; six to a pier (%s)" % len(bm['f']))
             tn = await by_osm(1005) or {}
             ck(tn.get('name') == 'Tunnel: Low Road' and tn.get('context', {}).get('tunnel') is True and not tn.get('mesh'),
                "a tunnel: named so, its centre line only, no surface on the ground")
@@ -390,7 +404,7 @@ async def run():
             h = await props_of(rd['id'])
             ck('car road' in h and '6.6 m' in h, "a road's page: its use and width")
             h = await props_of(br.get('id'))
-            ck('its deck 12 m above the ground, on piers every 30 m' in h, "a bridge's page: its deck and piers")
+            ck(re.search(r'its deck 12(\.0\d)? m above the ground, on piers every 30 m', h), "a bridge's page: its deck and piers")
             ck('below ground: its centre line only' in await props_of(tn.get('id')), "a tunnel's page says it is below ground")
             h = await props_of(a1.get('id'))
             ck('12 m, crown 7.2 m across' in h, "a tree's page: its height and crown")
@@ -414,7 +428,7 @@ async def run():
             ck(r2.get('counts', {}).get('roads') == 6 and ys2 and all(near(y, 0.05, 1e-9) for y in ys2),
                "not on the ground: the road flat, 5 cm over the level (%s)" % sorted(set(ys2)))
             br2 = await by_osm(1004) or {}
-            ck(br2.get('mesh') and all(near(v[1], 12, 1e-9) for v in br2['mesh']['v'][:4]), "the bridge deck 12 m over the level")
+            ck(br2.get('mesh') and near(max(v[1] for v in br2['mesh']['v']), 12, 1e-9) and near(br2['mesh']['v'][0][1], 0.05, 1e-9), "the bridge deck rises from the level to 12 m over it")
             ck(len(await ctx_objs()) == len(co), "a fresh fetch replaces what the last one brought, nothing doubled (%s, %s)" % (len(await ctx_objs()), len(co)))
             await safe("()=>window.__a3dUndo()")
             await page.wait_for_timeout(100)

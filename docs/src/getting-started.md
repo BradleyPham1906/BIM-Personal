@@ -95,8 +95,7 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
 - **The ribbon,** pinned (**All tools**, then **Pin**), is the full screen. Tools grouped by discipline:
   - Architecture, Structure, Massing & Site, Drafting;
   - Modify, View, Insert, Manage.
-- **The dock,** at the bottom of the drawing. The tools pinned for the current discipline, with
-  **All tools** and the search beside them.
+  - Last, **Pinned**: the tools you pin in **All tools**, once you have pinned one.
 - **The left panel,** open from the start. Press a name to change what it shows:
   - **Project:** the whole project in one list, **Storeys, Views, Sheets, Schedules** and **Families**, each with how many there
     are. Press a name to open or shut it, a row to open that view, sheet or schedule, and **plus** to add one. The search over
@@ -171,7 +170,7 @@ If you have Claude on your computer, **Menu**, **Connect Claude** joins it to th
   - **A tablet on its side, or a computer:** the panel sits beside the drawing, as before.
   - The panel starts closed on a phone or an upright tablet, and the layout follows the screen as
     it turns.
-  - **The tool palette** takes the dock's place: Select, Pan, Line, Rectangle, Circle, Wall,
+  - **The tool palette** holds the tools: Select, Pan, Line, Rectangle, Circle, Wall,
     Door, Window, Dimension, Delete, and **More** for every other tool and the search. The tool in
     use is filled in blue; Select puts it away. Drag the palette by its grip: let go near the left
     or right edge and it stands upright there, anywhere else it lies flat. The chevron folds it to
@@ -223,7 +222,7 @@ Every command and every ribbon tool is in one search:
 - Type **?** to search the keyboard shortcuts instead.
 
 `SHORTCUTS` opens the tools and shortcuts panel: every tool by group, every key, and a pin on each
-tool to put it on the dock.
+tool to keep it in **Pinned**, there and at the end of the ribbon.
 
 ## Saving
 

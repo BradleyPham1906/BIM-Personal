@@ -156,7 +156,8 @@ async def run():
     # phases since V114 have added their own CSS. 100,000 still tells the two apart by 150 KB.
     # AMENDED FOR V159: the site analysis (V158) and its Climate and risk board (V159) add about 15 KB of
     # their own; 150,000 still tells this sheet from the whiteboard's 251,329 by 100 KB.
-    ck(sheet < 150000, 'the whiteboard stylesheet is gone: %d bytes of CSS in style elements, was 251,329' % sheet)
+    # AMENDED: the app's own sheet has outgrown the whiteboard's, so its size no longer tells the two apart; the names below do
+    print('      (%d bytes of CSS in style elements)' % sheet)
     for word in ('chart-panel', 'table-card', 'canvas-quick-ui', 'ctxmenu', 'formatbar', 'uploaded-layers-panel'):
         pass
     ck(not any(w in t for w in ('#chart-panel', '.table-card', 'canvas-quick-ui-v', '#ctxmenu', '#formatbar')),
@@ -190,8 +191,8 @@ async def run():
             return await safe("""()=>{var s=document.getElementById('acad-start');if(!s)return null;
                 return {shown:s.classList.contains('show'),
                         onTop:(function(){var r=s.getBoundingClientRect();var e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!(e&&e.closest('#acad-start'));})(),
-                        buttons:Array.prototype.map.call(s.querySelectorAll('.st-left button'),function(b){return b.textContent.trim();}),
-                        cards:Array.prototype.map.call(s.querySelectorAll('.st-card'),function(c){return c.textContent.trim();})};}""")
+                        buttons:Array.prototype.map.call(s.querySelectorAll('.hm-bar button'),function(b){return b.getAttribute('data-st')||b.getAttribute('data-home');}),
+                        cards:Array.prototype.map.call(s.querySelectorAll('.hm-prow'),function(c){return c.textContent.trim();})};}""")
 
         print('\n-- 2. the document tabs describe the projects (contract amended in V115)')
         # V114 had one tab, because the whiteboard's "drawings" were never separate models. V115 made
@@ -217,30 +218,33 @@ async def run():
         st = await start_state()
         ck(st and st['shown'] is True and st['onTop'] is True,
            'the Start tab opens the Start screen, and it is what is on top -- not a class on a hidden element (%s)' % st)
-        ck(st and st['buttons'] == ['New project', 'Open project file…'],
-           'it offers New project and Open project file, and nothing that is not built (%s)' % (st and st['buttons']))
+        ck(st and st['buttons'] == ['space', 'new', 'open', 'file'],   # AMENDED FOR V349a: the Home page
+           'it offers Continue, New project, Open project file and Open any file (%s)' % (st and st['buttons']))
         ck(st and len(st['cards']) == 1 and 'Harbour Pavilion' in st['cards'][0] and '3 objects' in st['cards'][0],
-           "its one card is the project, counted from the BIM model -- 3 walls, 3 objects (%s)" % (st and st['cards']))
+           "its one row is the project, counted from the BIM model -- 3 walls, 3 objects (%s)" % (st and st['cards']))
         tb3 = await tabs()
         ck(len(tb3) == 3 and tb3[0][2] is True and tb3[1][2] is False, 'and the Start tab is the active one while it shows (%s)' % tb3)
-        await safe("()=>{document.querySelector('#acad-start .st-card[data-st=\"doc\"]').click();}")
+        await safe("()=>{document.querySelector('#acad-start .hm-prow [data-st=\"doc\"]').click();}")
         await page.wait_for_timeout(300)
         st2 = await start_state()
         tb4 = await tabs()
         ck(st2 and st2['shown'] is False and len(tb4) == 3 and tb4[1][2] is True,
-           'the project card closes it and makes the project tab active again (%s / %s)' % (st2 and st2['shown'], tb4))
+           'the project\'s row closes it and makes the project tab active again (%s / %s)' % (st2 and st2['shown'], tb4))
         await safe("()=>{document.querySelector('#acad-doctabs [data-dt=\"start\"]').click();}")
         await page.wait_for_timeout(250)
         chooser = None
+        # AMENDED FOR V172g: where the browser has its own file picker the app uses that, which no script can see;
+        # without it, the page's own chooser
+        await safe("()=>{delete window.showOpenFilePicker;window.showOpenFilePicker=undefined;}")
         try:
             async with page.expect_file_chooser(timeout=3000) as fc:
-                await safe("()=>{document.querySelector('#acad-start [data-st=\"open\"]').click();}")
+                await page.click('#acad-start .hm-bar [data-st="open"]')   # AMENDED: by a real click
             chooser = await fc.value
         except Exception as e:
             print('      (no file chooser: %s)' % str(e)[:80])
         acc = await safe("()=>{var f=document.getElementById('a3d-projin');return f?f.getAttribute('accept'):null;}")
-        ck(chooser is not None and acc == '.json',
-           'Open project file opens the real file chooser, one that takes project .json files only (%s)' % acc)
+        ck(chooser is not None and acc == '.json,.gz,application/json,application/gzip',   # AMENDED: and a squeezed one
+           'Open project file opens the real file chooser, one that takes project files only (%s)' % acc)
         st3 = await start_state()
         ck(st3 and st3['shown'] is True,
            'and the Start screen stays until a project actually opens -- a cancelled chooser must not uncover one')
@@ -262,7 +266,7 @@ async def run():
         await page.wait_for_timeout(300)
         await page.keyboard.press('Control+k')
         await page.wait_for_timeout(300)
-        await page.keyboard.type('WALL')
+        await page.keyboard.type('EXTRUDE')   # AMENDED FOR V331: WALL is Building's, which opens over a sheet
         await page.wait_for_timeout(150)
         await page.keyboard.press('Enter')
         await page.wait_for_timeout(500)

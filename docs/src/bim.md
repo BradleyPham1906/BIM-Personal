@@ -52,12 +52,9 @@ Properties changes the type, and with it every instance.
 - **Foundations:** `FOOTING`, `WALLFOUNDATION`, `FOUNDATIONSLAB`. `FOOTINGSALL` puts a footing
   under every column.
 - **Loads:**
-  - Floor loads are set per level (**Analyze > Frame analysis**, for the active level).
-  - `TRIBAREA` shows the tributary areas.
-  - `LOAD` adds a load to a member.
-  - `SUPPORT` sets a column's support.
-- **The frame:** `ANALYZE` solves it and shows forces and deflection over the model.
-  `ANALYZEOFF` hides them.
+  - Floor loads, loads on a member and supports are set in **Building**, on its Structure tab.
+- **The frame:** `ANALYZE` opens Building's frame analysis, which shows forces and deflection
+  over the model.
 
 ## Massing
 

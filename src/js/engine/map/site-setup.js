@@ -1,5 +1,4 @@
 import { A3D, A3D_DOCS } from '../core/state.js';
-import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSzAsks, bimSzFirst, bimSzHome, bimSzKeep, bimSzRead, bimSzReadGov } from '../site/site-zone.js';
 import { bimSunNow, bimSunNum, bimSunZoneStd } from '../site/sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
@@ -58,7 +57,7 @@ function bimStuZone(){
       S.zone=null;
       if(bimStuKey()!==key)return 'the site has moved';
       h=g.zone?std(g.zone):null;
-      pushUndo();
+      S.have={key:key,g:g,h:h};   /* __acad3dV416: no undo step of its own: it belongs to the place just found; undoing something else puts it back (bimStuZoneBack) */
       A3D.site.sun=bimSzKeep(A3D.site.sun||{},g,h===null?undefined:h);
       S.why='';refreshProps();paint();saveSoon();
       return '';
@@ -70,6 +69,13 @@ function bimStuZone(){
     return S.why;
   });
   return S.zone.p;
+}
+/* after an undo: the zone found for this very place, when the state gone back to was kept before it came */
+function bimStuZoneBack(){
+  var H=A3D_STU.have,sun=A3D.site&&A3D.site.sun||{};
+  if(!H||bimSunNum(sun.tz)||H.key!==bimStuKey())return false;
+  A3D.site.sun=bimSzKeep(sun,H.g,H.h===null?undefined:H.h);
+  return true;
 }
 /* several servers, each asked, 'host words' each: those that failed alike are named together */
 function bimStuList(M){
@@ -202,4 +208,4 @@ function bimStuTick(){
   bimStuDraw();
   if(!S.run&&!S.html.bar){clearInterval(S.timer);S.timer=0;}
 }
-export { A3D_STU, bimSiteSetup, bimStuCardHtml, bimStuNoZone, bimStuZone };
+export { A3D_STU, bimSiteSetup, bimStuCardHtml, bimStuNoZone, bimStuZone, bimStuZoneBack };

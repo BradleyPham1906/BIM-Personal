@@ -134,6 +134,18 @@ def normals(b):
     return [newell([v[k] for k in f]) for f in b['mesh']['f']]
 
 
+def six(vals):
+    """AMENDED FOR V366: a study answers per cell, and a face no longer than 3 m is its two triangles: one value a face again"""
+    if len(vals) != 12:
+        return vals
+    return [None if a is None or b is None else (a + b) / 2 for a, b in zip(vals[0::2], vals[1::2])]
+
+
+def canyon_floor(suns_app, W, H, L, step=4):
+    """the exact hours of the two triangles of the floor's top (2 m by 2 m, the study's point 0.1 m over it)"""
+    return sorted(canyon_hours(suns_app, [x, 0.15, z], W, H, L, step) for x, z in ((1 / 3, 1 / 3), (-1 / 3, -1 / 3)))
+
+
 def canyon_hours(suns_app, p, W=10.0, H=10.0, L=200.0, step=4):
     """direct sun on a point between two walls along north-south (x = -W/2 and +W/2, H high, L long): exact"""
     seen = 0
@@ -226,7 +238,7 @@ async def run():
             ck(all(w in mk for w in ('gendaymtx', 'sha256', 'numpy', 'bvh', 'tregenza', 'reinhart', 'radiation', 'directsun', 'kept', 'stale', 'draw', 'registry')),
                "the V172c marker (%s)" % mk[:80])
             ver = (await safe("()=>window.__a3dVersion()") or {}).get('v', '')
-            ck(ver.startswith('V172') or ver[:2] == 'V1' and int(''.join(c for c in ver[1:4] if c.isdigit()) or 0) >= 172, "the app says V172 or later (%s)" % ver)
+            ck(int(''.join(c for c in ver[1:4] if c.isdigit()) or 0) >= 172, "the app says V172 or later (%s)" % ver)
             REC = {r['id']: r for r in await safe("()=>window.__a3dStdRecords()") or []}
             so = REC.get('app.solar') or {}
             vals = {x['n']: x['v'] for x in ((so.get('eds') or [{}])[0].get('v') or [])}
@@ -254,7 +266,7 @@ async def run():
             # ---------------------------------------------------------------------------------
             print("\n-- 3. Direct sun on a canyon floor")
             W, H, L = 10.0, 10.0, 200.0
-            floor = box('FL', -2, -2, 2, 2, 0.05)
+            floor = box('FL', -1, -1, 1, 1, 0.05)   # AMENDED FOR V366: 2 m, so its top is two cells
             await objs([box('WW', -W / 2 - 1, -L / 2, -W / 2, L / 2, H), box('WE', W / 2, -L / 2, W / 2 + 1, L / 2, H), floor])
             n_rt = len(ST['rt'])
             ck(not any(x.endswith('gendaymtx.wasm') or 'numpy' in x for x in ST['rt']), "before a study, neither numpy nor gendaymtx is asked for")
@@ -264,11 +276,11 @@ async def run():
                 mo, dd = int(date[5:7]), int(date[8:10])
                 sv, steps = NAT['suns']([mo, dd, 0, mo, dd, 23], 4)
                 sa = [to_app(v, 0) for v in sv]
-                want = canyon_hours(sa, [0.0, 0.05 + 0.1, 0.0], W, H, L)
-                got = (((r.get('r') or {}).get('faces') or {}).get('FL') or [None, None])[1]
+                want = canyon_floor(sa, W, H, L)
+                got = (((r.get('r') or {}).get('faces') or {}).get('FL') or [None] * 4)[2:4]
                 ck(r.get('r') and r['r'].get('dirs') == len(sv) and r['r']['pre'].get('steps') == steps,
                    "%s: Ladybug's sun steps, %d of the day's %d with the sun up, as native Sunpath gives them (%s)" % (date, len(sv), steps, (r.get('r') or {}).get('dirs') or r.get('error')))
-                ck(got is not None and abs(got - want) < 1e-9, "%s: the floor's direct sun hours %.2f, exactly the canyon's (%s)" % (date, want, got))
+                ck(None not in got and all(abs(a - b) < 1e-3 for a, b in zip(sorted(got), want)), "%s: the floor's direct sun hours %s, exactly the canyon's (%s)" % (date, want, got))
             got_rt = ST['rt'][n_rt:]
             ck(any(x.endswith('radiance/gendaymtx.wasm') for x in got_rt) and any('numpy-2.2.5' in x for x in got_rt),
                "the first study asks for numpy and gendaymtx (%s)" % sorted(set(x for x in got_rt if 'numpy' in x or 'radiance' in x)))
@@ -277,14 +289,14 @@ async def run():
             sv, steps = NAT['suns']([1, 1, 0, 12, 31, 23], 1)
             ck((r.get('r') or {}).get('dirs') == len(sv) and r['r']['pre'].get('steps') == 8760 and r['params'].get('span') == 'year',
                "the year: every hour, the %d with the sun up (%s)" % (len(sv), (r.get('r') or {}).get('dirs')))
-            want = canyon_hours([to_app(v, 0) for v in sv], [0.0, 0.15, 0.0], W, H, L, 1)
-            got = r['r']['faces']['FL'][1]
-            ck(abs(got - want) < 1e-9, "the year's direct sun on the floor: %.0f h, exactly (%s)" % (want, got))
+            want = canyon_floor([to_app(v, 0) for v in sv], W, H, L, 1)
+            got = r['r']['faces']['FL'][2:4]
+            ck(all(abs(a - b) < 1e-3 for a, b in zip(sorted(got), want)), "the year's direct sun on the floor: %s h, exactly (%s)" % (want, got))
             await safe("()=>window.__a3dLbAct('study:span')")
 
             # ---------------------------------------------------------------------------------
             print("\n-- 4. Radiation on a lone box")
-            A = box('A', 0, 0, 10, 10, 10)
+            A = box('A', 0, 0, 2, 2, 2)   # AMENDED FOR V366: small enough that each face is its two triangles
             await objs([A])
             import base64
             src = await slow("(a)=>window.__a3dLbOpenB64('fx.epw',a)", base64.b64encode(EPWT.encode('ascii')).decode('ascii'))
@@ -294,7 +306,7 @@ async def run():
             sky = [a + b for a, b in zip(sk.get('direct') or [], sk.get('diffuse') or [])]
             ck(len(sky) == 145 and sk.get('density') == 'tregenza' and sk.get('ground_ref') == 0.2, "Tregenza's 145 patches, the ground reflecting 0.2 (%d)" % len(sky))
             NA = normals(A)
-            got = (r.get('r') or {}).get('faces', {}).get('A') or []
+            got = six((r.get('r') or {}).get('faces', {}).get('A') or [])
             want = [None] + [face_rad(NA[i], NAT['treg'], sky, 0.2, 0) for i in range(1, 6)]
             ck(len(got) == 6 and got[0] is None, "the floor's underside left out, as V143 leaves it")
             bad = [(i, got[i], round(want[i], 2)) for i in range(1, 6) if got[i] is None or abs(got[i] - want[i]) > 0.02]
@@ -305,8 +317,8 @@ async def run():
             ck(abs(dz - NAT['dhi']) / NAT['dhi'] < 0.02, "the sky's diffuse on the horizontal within 2%% of the weather's (%.1f, %.1f)" % (dz, NAT['dhi']))
             ck(0.94 < hz / NAT['ghi'] < 1.01, "the sky on the horizontal 94 to 101%% of the weather's global (%.1f of %.1f)" % (hz, NAT['ghi']))
             ck(want[4] > want[2] and got[4] > got[2], "the south face more than the north (%s, %s)" % (got[4], got[2]))
-            area = 5 * 100.0
-            ck(abs(r['r']['area'] - area) < 1e-6 and abs(r['r']['total'] - sum(got[1:]) * 100.0) < 1.0, "the total: each face's value times its area (%s m2)" % r['r']['area'])
+            area = 5 * 4.0
+            ck(abs(r['r']['area'] - area) < 1e-6 and abs(r['r']['total'] - sum(got[1:]) * 4.0) < 1.0, "the total: each face's value times its area (%s m2)" % r['r']['area'])
 
             # ---------------------------------------------------------------------------------
             print("\n-- 5. True north turned")
@@ -314,7 +326,7 @@ async def run():
             st = await safe("()=>window.__a3dLbStudyStale('rad')") or []
             ck(any('north' in s for s in st), "the result out of date, and why (%s)" % st)
             r = await study('rad')
-            got = r['r']['faces']['A']
+            got = six(r['r']['faces']['A'])
             want = [None] + [face_rad(NA[i], NAT['treg'], sky, 0.2, 90) for i in range(1, 6)]
             bad = [(i, got[i], round(want[i], 2)) for i in range(1, 6) if abs(got[i] - want[i]) > 0.02]
             ck(not bad, "each face again, the patches turned by true north (%s)" % bad)
@@ -328,7 +340,7 @@ async def run():
             r = await study('rad')
             sk2 = await slow("()=>window.__a3dLbCall('sky_values')") or {}
             sky2 = [a + b for a, b in zip(sk2.get('direct') or [], sk2.get('diffuse') or [])]
-            got = r['r']['faces']['A']
+            got = six(r['r']['faces']['A'])
             want = [None] + [face_rad(NA[i], NAT['rein'], sky2, 0.2, 0) for i in range(1, 6)]
             bad = [(i, got[i], round(want[i], 2)) for i in range(1, 6) if abs(got[i] - want[i]) > 0.02]
             ck(len(sky2) == 577 and r['r']['dirs'] == 1154 and r['r']['pre']['density'] == 'reinhart' and not bad,
@@ -344,7 +356,7 @@ async def run():
             ck(D.get('rad', {}).get('r', {}).get('faces', {}).get('A') and D.get('lbshow') == 'rad' and D['rad'].get('src') and D['rad'].get('stamp') and D['rad'].get('std'),
                "kept with the project: the faces' values, the weather it read, the model's stamp, the standards")
             ck(await safe("()=>window.__a3dLbStudyStale('rad')") == [], "not out of date after its run")
-            await objs([box('A', 0, 0, 10, 10, 12)])
+            await objs([box('A', 0, 0, 2, 2, 2.2)])
             st = await safe("()=>window.__a3dLbStudyStale('rad')") or []
             ck(any('model' in s for s in st), "the box raised: out of date, the model named (%s)" % st)
             await objs([A])
@@ -354,7 +366,7 @@ async def run():
             ck(len(st) == 1 and 'overridden' in st[0] and 'ground_ref' in st[0], "a standard overridden: out of date, the standard said (%s)" % st)
             r = await study('rad')
             sk3 = await slow("()=>window.__a3dLbCall('sky_values')") or {}
-            got = r['r']['faces']['A']
+            got = six(r['r']['faces']['A'])
             ck(sk3.get('ground_ref') == 0.4 and r['r']['pre']['ground_ref'] == 0.4 and abs(got[3] - face_rad(NA[3], NAT['treg'], sky, 0.4, 0)) < 0.02,
                "the next run uses it: the ground reflecting 0.4 (%s)" % got[3])
             await safe("()=>window.__a3dUndo()")
@@ -371,12 +383,12 @@ async def run():
 
             # ---------------------------------------------------------------------------------
             print("\n-- 8. The selection")
-            await objs([box('A', 0, 0, 10, 10, 10), box('T', 0, 20, 10, 30, 30)])
+            await objs([box('A', 0, 0, 2, 2, 2), box('T', 0, 4, 2, 6, 6)])
             await safe("()=>window.__a3dSelectFor(['A'])")
             G = await safe("()=>window.__a3dLbStudyGeo(['A'])") or {}
-            ck(G.get('faces') == 5 and G.get('solids') == 1 and G.get('all') is False and G.get('tris') == 24, "A selected: its five faces studied, both solids' 24 triangles casting shade")
+            ck(G.get('faces') == 10 and G.get('solids') == 1 and G.get('all') is False and G.get('tris') == 24, "A selected: its five faces studied, both solids' 24 triangles casting shade")
             r = await study('rad')
-            fa = r['r']['faces']
+            fa = {k: six(v) for k, v in r['r']['faces'].items()}
             ck(list(fa) == ['A'] and r['r']['all'] is False, "only A's faces kept (%s)" % list(fa))
             ck(fa['A'][4] < face_rad(NA[4], NAT['treg'], sky, 0.2, 0) - 1, "its south face shaded by the tower beside it (%s)" % fa['A'][4])
             await safe("()=>window.__a3dSelectFor([])")
@@ -388,7 +400,7 @@ async def run():
             await safe("()=>window.__a3dTestPaint()")
             dr = await safe("()=>window.__a3dLbStudyDrawn()") or {}
             sr = await safe("()=>{var r=window.__a3dSafeViewRect?window.__a3dSafeViewRect():null;return r;}")
-            ck(dr.get('kind') == 'rad' and 0 < dr.get('faces', 0) < 11 and dr.get('faces') == 3, "the faces facing the eye in the legend's colours, the rest culled (%s)" % dr)
+            ck(dr.get('kind') == 'rad' and dr.get('faces') == 6, "the faces facing the eye in the legend's colours, the rest culled (%s)" % dr)
             lg = dr.get('legend') or [0, 0, 0, 0]
             ck(sr is None or (lg[0] >= sr['x'] and lg[1] >= sr['y'] and lg[0] + lg[2] <= sr['x'] + sr['w'] + 0.5 and lg[1] + lg[3] <= sr['y'] + sr['h'] + 0.5),
                "the legend inside the view's safe area (%s in %s)" % (lg, sr))

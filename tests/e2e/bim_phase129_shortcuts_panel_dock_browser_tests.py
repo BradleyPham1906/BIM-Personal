@@ -180,14 +180,14 @@ async def run():
             # ---------------------------------------------------------------------------------
             print("\n-- 2. categories on the left, with counts, and one list")
             p = await panel()
-            # AMENDED FOR V130: All, On the dock, then every group (the tools', then the keys') in the list's order
+            # AMENDED FOR V130: All, Pinned, then every group (the tools', then the keys') in the list's order
             names = [c['name'] for c in p['cats']]
-            ck(names[:2] == ['All', 'On the dock'] and [c['name'] for c in p['cats'][2:]] == p['grps'],
-               "the categories are All, On the dock, then every group in the list's order (%s)" % names)
+            ck(names[:2] == ['All', 'Pinned'] and [c['name'] for c in p['cats'][2:]] == p['grps'],
+               "the categories are All, Pinned, then every group in the list's order (%s)" % names)
             per = {}
             for r in p['rows']:
                 per[r['g']] = per.get(r['g'], 0) + 1
-            ck(all(c['n'] == per.get(c['id'], -1) for c in p['cats'][2:]) and p['cats'][0]['n'] == len(p['rows']),   # AMENDED FOR V130: past On the dock
+            ck(all(c['n'] == per.get(c['id'], -1) for c in p['cats'][2:]) and p['cats'][0]['n'] == len(p['rows']),   # AMENDED FOR V130: past Pinned
                "each category counts its own rows, and All counts them all (%d)" % p['cats'][0]['n'])
             ck(p['cats'][0]['on'] and p['cats'][0]['pressed'] == 'true' and not any(c['on'] for c in p['cats'][1:]),
                "All is the category chosen when it opens")
@@ -306,60 +306,25 @@ async def run():
             await close_all()
             await safe("()=>window.__a3dDockLabels(true)")
             await page.wait_for_timeout(200)
-            d = await dock()
-            ck(d['names'], "tool names are on by default")
-            ck(d['btns'] and all(b['lbl'] and b['aria'].startswith(b['lbl']) for b in d['btns']),
-               "every tool on the dock has its name under its icon (%s)" % [b['lbl'] for b in d['btns']][:8])
-            clipped = [b['lbl'] for b in d['btns'] if b['clipped']]
-            ck(len(clipped) <= 2, "and the names fit (cut short: %s)" % clipped)
-            # AMENDED FOR V130: "every group is named under its tools" and "each group's overflow says
-            # More" are retired with the groups: the dock is one row of pinned tools
-            ck(not any(b['title'] for b in d['btns']) and not any(c['title'] for c in d['cars']),
-               "no native title, which would show a second, plainer tooltip on top of the real one")
-            # AMENDED FOR V130: the one-row dock's pill is compact, its full name in its accessible name
-            ck(d['pill'] and d['pill']['text'] == 'Search' and d['pill']['kbd'].endswith('K') and d['pill']['aria'] == 'Search tools and commands',
-               "search is a labelled pill with its keys (%s)" % d['pill'])
-            ck(d['h'] <= 150 and d['bottom'] <= 950 and d['left'] >= 0 and d['right'] <= 1600,
-               "with names on, the dock still leaves the drawing its room (%.0fpx tall)" % d['h'])
-            await page.click('#a3d-dsearch')
+            # AMENDED FOR V416: the floating dock gave way to the ribbon (V318); what is pinned stands there, once the person pins
+            ck(await safe("()=>!document.querySelector('#a3d-ribbon .a3d-rib-pinned')"), "nothing pinned by the person: no Pinned panel")
+            await safe("()=>window.__a3dSetDockPin('bim:roof',true)")
+            await page.wait_for_timeout(200)
+            pan = "()=>[...document.querySelectorAll('#a3d-ribbon .a3d-rib-pinned [data-ribact]')].map(e=>{var s=e.querySelector('span'),r=e.getBoundingClientRect();return {act:e.getAttribute('data-ribact'),lab:s&&s.offsetWidth?s.textContent:null,name:e.getAttribute('aria-label')||e.title||e.textContent,w:r.width,seen:r.width>0&&r.right<=1600};})"
+            d = await safe(pan)
+            ck([b['act'] for b in d] == await safe("()=>window.__a3dDockPins('arch')") and all(b['seen'] and b['lab'] for b in d),
+               "with one pinned, the panel holds what is pinned, each with its name (%s)" % [b['lab'] for b in d])
+            await page.keyboard.press('Control+k')
             await page.wait_for_timeout(250)
-            ck(await safe("()=>document.getElementById('a3d-cmdpal').classList.contains('show')"), "the pill opens the command search")
+            ck(await safe("()=>document.getElementById('a3d-cmdpal').classList.contains('show')"), "Ctrl+K opens the command search")
             await close_all()
 
             # ---------------------------------------------------------------------------------
             print("\n-- 7. tooltips: name, keys, what to type, what it does, where it lives")
-            wall = await centre('#a3d-dock .a3d-dbtn[data-a3dr="bim:wall"]')
-            await page.mouse.move(800, 300)
-            await page.wait_for_timeout(100)
-            await page.mouse.move(wall[0], wall[1])
-            await page.wait_for_timeout(90)
-            ck(await tip() is None, "a pointer only passing over does not flash one")
-            await page.wait_for_timeout(600)
-            t = await tip()
-            ck(t and t.startswith('Wall') and 'Type WALL or WA' in t, "a pause on Wall shows its tooltip (%r)" % t)
-            geo = await safe("""()=>{var t=document.getElementById('a3d-tip').getBoundingClientRect(),b=document.querySelector('#a3d-dock .a3d-dbtn[data-a3dr="bim:wall"]');
-              var r=b.getBoundingClientRect();return {above:t.bottom<=r.top,in:t.left>=0&&t.right<=1600&&t.top>=0,
-              role:document.getElementById('a3d-tip').getAttribute('role'),desc:b.getAttribute('aria-describedby')};}""")
-            ck(geo and geo['above'] and geo['in'], "above the button and inside the window (%s)" % geo)
-            ck(geo and geo['role'] == 'tooltip' and geo['desc'] == 'a3d-tip', "a role=tooltip that describes the button (%s)" % geo)
             data = await safe("()=>window.__a3dDockTip('bim:wall')")
             ck(data and data['where'] and data['desc'], "it says what it does and where on the ribbon it lives (%s)" % data)
-            await page.mouse.move(800, 300)
-            await page.wait_for_timeout(120)
-            ck(await tip() is None, "leaving the button hides it")
             rt = await safe("()=>window.__a3dDockTip('s:rect')")
             ck(rt and rt['type'] and rt['name'] == 'Rect', "a drafting tool's tooltip also names what to type (%s)" % (rt and rt['type']))
-            await safe("()=>document.getElementById('a3d-discsel').focus()")   # AMENDED FOR V130: the pinned tools follow the discipline
-            await page.keyboard.press('Tab')
-            await page.wait_for_timeout(60)
-            ft = await safe("()=>{var a=document.activeElement;return a&&a.getAttribute('data-a3dtip');}")
-            t = await tip()
-            ck(ft and t and t.startswith(await safe("(s)=>window.__a3dDockTip(s).name", ft)),
-               "reached by the keyboard, a tool shows its tooltip at once (%s: %r)" % (ft, t))
-            await page.keyboard.press('Escape')
-            await page.wait_for_timeout(60)
-            ck(await tip() is None, "and Escape puts it away")
-            await blur()
             # AMENDED FOR V130: the unbuilt tools are greyed rows of the tools panel
             unimpl = await safe("()=>{window.__a3dToolsPanel();var e=document.querySelector('#a3d-rupop .a3d-rktool.off');var a=e?e.getAttribute('data-rkact'):null;document.querySelector('#a3d-rupop [data-rkclose]').click();return a;}")
             ud = await safe("(s)=>window.__a3dDockTip(s)", unimpl) if unimpl else None
@@ -371,34 +336,23 @@ async def run():
             # ---------------------------------------------------------------------------------
             print("\n-- 8. icons only, from Appearance, and remembered")
             items = await safe("()=>{var p=window.__a3dRailOpen('appear');return p?p.items:null;}")
-            ck(items and 'Tool names on the dock' in str(items) and 'Icons only' in str(items),
+            ck(items and 'Names on pinned tools' in str(items) and 'Icons only' in str(items),
                "Appearance offers tool names or icons only (%s)" % items)
             on_now = await safe("()=>document.querySelector('#a3d-rupop [data-a3druitem=\"appear:docknames\"]').classList.contains('on')")
             ck(on_now, "with Tool names marked as the current choice")
-            names_h = d['h']
             await safe("()=>window.__a3dRailClick('appear:dockicons')")
             await page.wait_for_timeout(250)
-            d2 = await dock()
-            ck(not d2['names'] and all(b['lbl'] is None for b in d2['btns']) and d2['h'] < names_h,
-               "Icons only takes the names off and the dock gets shorter (%.0f -> %.0fpx)" % (names_h, d2['h']))
-            ck(all(b['aria'] for b in d2['btns']) and not any(b['title'] for b in d2['btns']),
-               "each button keeps its name for a screen reader")
-            w2 = await centre('#a3d-dock .a3d-dbtn[data-a3dr="bim:wall"]')
-            await page.mouse.move(800, 300)
-            await page.mouse.move(w2[0], w2[1])
-            await page.wait_for_timeout(700)
-            t = await tip()
-            ck(t and t.startswith('Wall'), "and the tooltip gives the name back on a pause (%r)" % t)
-            await page.mouse.move(800, 300)
+            d2 = await safe(pan)
+            ck(d2 and all(b['lab'] is None and b['name'] for b in d2) and sum(b['w'] for b in d2) < sum(b['w'] for b in d),
+               "Icons only takes the names off the pinned tools, which keep them for a screen reader")
             await within(page.reload(), 'reload')
             await page.wait_for_timeout(2300)
-            d3 = await dock()
-            ck(not d3['names'] and await safe("()=>window.__a3dDockLabels()") is False, "the choice outlives a reload")
+            d3 = await safe(pan)
+            ck(d3 and all(b['lab'] is None for b in d3) and await safe("()=>window.__a3dDockLabels()") is False, "the choice, and the pins, outlive a reload")
             await safe("()=>window.__a3dRailOpen('appear')")
             await safe("()=>window.__a3dRailClick('appear:docknames')")
             await page.wait_for_timeout(250)
-            d4 = await dock()
-            ck(d4['names'] and all(b['lbl'] for b in d4['btns']), "and Tool names puts them back")
+            ck(all(b['lab'] for b in await safe(pan)), "and Tool names puts them back")
             ck(not errs, "no page errors (%s)" % errs[:3])
         except Stalled as e:
             ck(False, "the suite ran to the end (stalled at %s)" % e)

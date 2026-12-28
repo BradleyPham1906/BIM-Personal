@@ -95,8 +95,8 @@ async def run():
             ck(mv and int(mv.group(1)) >= 150, "the app says V150 or later (%s)" % (mv and mv.group(1)))
             T = await safe("()=>window.__a3dToolPal()") or {}
             cv = await safe(CANVAS)
-            ck(T.get('shown') and T.get('tools') == ['select', 'pan', 's:line', 's:rect', 's:circle', 'bim:wall', 'bim:door', 'bim:window', 'bim:dim', 'm:del', 'more'],
-               "a palette of the essentials: Select, Pan, Line, Rectangle, Circle, Wall, Door, Window, Dimension, Delete, All tools (%s)" % T.get('tools'))
+            ck(T.get('shown') and T.get('tools') == ['select', 'pan', 's:line', 's:rect', 's:circle', 'bim:wall', 'bim:door', 'bim:window', 'bim:dim', 'm:del', 'x:ring', 'more'],   # AMENDED FOR V372: and the tool ring
+               "a palette of the essentials: Select, Pan, Line, Rectangle, Circle, Wall, Door, Window, Dimension, Delete, the ring, All tools (%s)" % T.get('tools'))
             ck(await safe("()=>getComputedStyle(document.getElementById('a3d-dock')).display") == 'none', "the dock gives way to it")
             ck(T.get('orient') == 'v' and T['x'] + T['w'] <= cv[2] and T['x'] + T['w'] >= cv[2] - 20 and T['y'] >= cv[1] and T['y'] + T['h'] <= cv[3],
                "upright on the right edge, over the drawing (%s)" % {k: T.get(k) for k in ('x', 'y', 'w', 'h')})
@@ -105,12 +105,13 @@ async def run():
             look = await safe("()=>{var s=getComputedStyle(document.getElementById('a3d-tpal'));return [s.borderRadius,s.backdropFilter||s.webkitBackdropFilter,s.position];}")
             ck(look and look[0] == '24px' and 'blur' in (look[1] or '') and look[2] == 'fixed', "a frosted, rounded capsule (%s)" % look)
             ck(T.get('active') == 'select' and await safe("()=>document.querySelector('#a3d-tpal [data-tpact=\"select\"]').classList.contains('on')"), "Select is the tool in use at the start, filled")
-            await p.tap('#a3d-tpal [data-tpact="bim:wall"]')
+            # AMENDED FOR V331: Wall opens Building, which has its own tools; a drawing tool stays on this drawing
+            await p.tap('#a3d-tpal [data-tpact="s:circle"]')
             await p.wait_for_timeout(200)
-            st = await safe("()=>[window.__a3dToolPal().active,(window.__a3dState().sk||{}).tool,document.querySelector('#a3d-tpal [data-tpact=\"bim:wall\"]').getAttribute('aria-pressed'),document.querySelector('#a3d-tpal [data-tpact=\"select\"]').classList.contains('on')]")
-            ck(st == ['bim:wall', 'wall', 'true', False], "Wall starts the wall tool and is filled; Select is not (%s)" % st)
-            bg = await safe("()=>getComputedStyle(document.querySelector('#a3d-tpal [data-tpact=\"bim:wall\"]')).backgroundColor")
-            ck(bg == 'rgb(10, 132, 255)', "filled in blue (%s)" % bg)
+            st = await safe("()=>[window.__a3dToolPal().active,(window.__a3dState().sk||{}).tool,document.querySelector('#a3d-tpal [data-tpact=\"s:circle\"]').getAttribute('aria-pressed'),document.querySelector('#a3d-tpal [data-tpact=\"select\"]').classList.contains('on')]")
+            ck(st == ['s:circle', 'circle', 'true', False], "Circle starts the circle tool and is filled; Select is not (%s)" % st)
+            bg = await safe("()=>getComputedStyle(document.querySelector('#a3d-tpal [data-tpact=\"s:circle\"]')).backgroundColor")
+            ck(bg == 'rgb(37, 99, 201)', "filled in blue (%s)" % bg)
             await p.tap('#a3d-tpal [data-tpact="select"]')
             await p.wait_for_timeout(200)
             ck(await safe("()=>[window.__a3dToolPal().active,!!window.__a3dState().sk]") == ['select', False], "Select puts the tool away")
@@ -173,9 +174,9 @@ async def run():
             cur = await safe("()=>{var c=document.querySelector('#a3d-tpal [data-tpcur]'),r=c.getBoundingClientRect();return [r.width,r.height,c.getAttribute('data-for'),getComputedStyle(c).borderRadius];}")
             ck(T.get('min') and T['w'] <= 64 and T['h'] <= 64 and cur and cur[0] >= 44 and cur[2] == 'select' and cur[3] == '50%',
                "the chevron folds it to one round button showing the tool in use (%s, %s)" % ({k: T.get(k) for k in ('w', 'h')}, cur))
-            await safe("()=>window.__a3dToolPalAct('bim:door')")
+            await safe("()=>window.__a3dToolPalAct('s:rect')")
             await p.wait_for_timeout(100)
-            ck(await safe("()=>document.querySelector('#a3d-tpal [data-tpcur]').getAttribute('data-for')") == 'bim:door', "folded, it shows the tool now in use: Door")
+            ck(await safe("()=>document.querySelector('#a3d-tpal [data-tpcur]').getAttribute('data-for')") == 's:rect', "folded, it shows the tool now in use: Rectangle")
             await safe("()=>window.__a3dToolPalAct('select')")
             await drag(p, '#a3d-tpal [data-tpcur]', (300, 300))
             T = await safe("()=>window.__a3dToolPal()") or {}
@@ -183,7 +184,7 @@ async def run():
             await p.tap('#a3d-tpal [data-tpcur]')
             await p.wait_for_timeout(200)
             T = await safe("()=>window.__a3dToolPal()") or {}
-            ck(not T.get('min') and len(T.get('tools', [])) == 11 and T['w'] > 100, "a tap on it opens the palette again (%s)" % {k: T.get(k) for k in ('w', 'h')})
+            ck(not T.get('min') and len(T.get('tools', [])) == 12 and T['w'] > 100, "a tap on it opens the palette again (%s)" % {k: T.get(k) for k in ('w', 'h')})
             await p.tap('[data-a3d="rdrawer"]')
             await p.wait_for_timeout(250)
             ck(not (await safe("()=>window.__a3dToolPal()") or {}).get('shown'), "Properties' sheet open, the palette steps aside")
@@ -211,7 +212,7 @@ async def run():
             await p.wait_for_timeout(150)
             tb = await safe("()=>document.getElementById('a3d-toast').getBoundingClientRect().bottom")
             ck(tb is not None and tb <= T['y'], "a message shows above it (%s <= %s)" % (tb, T.get('y')))
-            await p.tap('#a3d-tpal [data-tpact="bim:wall"]')
+            await p.tap('#a3d-tpal [data-tpact="s:line"]')
             await p.wait_for_timeout(200)
             tl = await safe("()=>{var e=document.querySelector('.a3d-touchlen');if(!e||getComputedStyle(e).display==='none')return null;return e.getBoundingClientRect().bottom;}")
             ck(tl is None or tl <= T['y'], "and the typed-length box (%s)" % tl)
@@ -227,7 +228,7 @@ async def run():
         b, c, p, safe, errs = await open_page(pw, {'width': 1500, 'height': 950}, False)
         try:
             T = await safe("()=>window.__a3dToolPal()") or {}
-            ck(T.get('shown') is False and await safe("()=>getComputedStyle(document.getElementById('a3d-dock')).display") != 'none', "no palette: the dock, as it was")
+            ck(T.get('shown') is False and await safe("()=>{var e=document.getElementById('a3d-ribbon');return !!e&&e.getBoundingClientRect().height>40;}"), "no palette: the ribbon, V349c's")
             ck(not errs, "no page errors (%s)" % errs[:3])
         except Stalled as s:
             ck(False, "computer: the harness stalled at %s" % s)

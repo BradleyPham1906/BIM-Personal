@@ -80,6 +80,10 @@ body.light-theme #a3d-tip strong{color:var(--n-ink)}body.light-theme .a3d-tiptyp
 .a3d-status{overflow-x:auto;scrollbar-width:none}.a3d-status::-webkit-scrollbar{display:none}
 .a3d-status>*:not(.a3d-sthint):not(.a3d-stspring){flex-shrink:0}
 .a3d-laytabs{white-space:nowrap}
+/* V416: the bar's own tools stay on the screen: what it says of the selection gives way first, then the words beside the icons, then the pointer's place */
+.a3d-status>#a3d-stinfo{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:1700px){#a3d-snapgrp .a3d-stbtn svg~span,#a3d-navgrp .a3d-stbtn:not(.a3d-stview) svg~span{display:none}}
+@media(max-width:1500px){.a3d-stcoords{display:none}}
 @media(max-width:1280px){.a3d-stcoords{display:none}#a3d-navgrp .a3d-stbtn:not(.a3d-stview) span{display:none}.a3d-stlvl{font-size:0;gap:0}.a3d-stlvl select{font-size:var(--t-note)}}
 .a3d-stcoords{font-variant-numeric:tabular-nums;color:var(--n-ink);white-space:nowrap;min-width:150px;text-align:right}
 .a3d-stlvl{display:flex;align-items:center;gap:5px;white-space:nowrap}

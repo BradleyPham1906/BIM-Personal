@@ -159,18 +159,17 @@ async def run():
             return sel
 
         # ------------------------------------------------ 1. the owner's scenario
-        print("\n-- 1. a room inside four separate lines, made with the Room tool")
+        print("\n-- 1. a room inside four separate lines, ")
         await scene(FOUR + [ln('L5', [12, -1], [12, 5])])   # L5: on the plan, bounding nothing
-        await palette_run(page, 'Room')
-        c = await scr([1.5, 2.0])
-        await page.mouse.click(c[0], c[1])
+        # AMENDED FOR V333: the Room tool is Building's; the app's own room is made as the tool made it, at the point
+        await page.evaluate("()=>window.__a3dCreateRoomAt([1.5,2.0])")
         await page.wait_for_timeout(300)
         rooms = [i for i in await ids() if i not in ('L1', 'L2', 'L3', 'L4', 'L5')]
         rid = rooms[0] if rooms else None
         r0 = await snap(rid)
         reg0 = (r0 or {}).get('region') or {}
         ck(not r0.get('missing') and r0.get('t') == 'room' and near(r0['area'], 24.0, 1e-6),
-           "clicking inside four separate lines makes a 6 x 4 room (%s)" % (r0 and r0.get('area')))
+           "a point inside four separate lines makes a 6 x 4 room (%s)" % (r0 and r0.get('area')))
         ck(sorted(reg0.get('members') or []) == ['L1', 'L2', 'L3', 'L4'] and r0.get('sourceType') == 'region',
            "it records ALL FOUR lines as what bounds it (%s, %s)" % (reg0.get('members'), r0 and r0.get('sourceType')))
         rel_ok = True

@@ -128,6 +128,11 @@ async def drive(ck):
 
         async def click_sel(sel, wait=350):
             """A real pointer click on the first VISIBLE element the selector finds."""
+            # AMENDED FOR V389: a sheet brings the Present panel; the views are in the Project panel, a press away
+            if ('data-a3db' in sel or sel in ('#a3d-lvladd', '#a3d-viewsave')) and not await safe(
+                    "(q)=>[].some.call(document.querySelectorAll(q),function(e){return e.getBoundingClientRect().width>0;})", sel):
+                await page.click('#a3d-rail .a3d-railbtn[data-tab="browser"]')
+                await page.wait_for_timeout(250)
             box = await safe("""(q)=>{var es=document.querySelectorAll(q),i,r;
                 for(i=0;i<es.length;i++){r=es[i].getBoundingClientRect();
                   if(r.width>0&&r.height>0&&getComputedStyle(es[i]).visibility!=='hidden'){
@@ -184,10 +189,10 @@ async def drive(ck):
 
         # -------------------------------------------------------------------------------------------
         print('\n-- 1. the view dropdown is gone')
-        await click_xy(260, 14, 200)   # where the label sat, right of the Plot button
+        # AMENDED FOR V405: Export stands where the label sat, so nothing is clicked there
         gone = await safe("(hooks)=>[!!document.querySelector('.acad-ws'),!!document.getElementById('acad-wsmenu'),"
                           "hooks.filter(function(n){return typeof window[n]!=='undefined';})]", GONE_HOOKS)
-        ck(gone == [False, False, []], 'no label, no menu -- not even after a click where it sat -- and none of its hooks (%s)' % gone)
+        ck(gone == [False, False, []], 'no label, no menu -- and none of its hooks (%s)' % gone)
         qat = await safe("()=>Array.prototype.map.call(document.querySelectorAll('#acad-qat .acad-qbtn'),function(b){return b.getAttribute('data-acad-act');})")
         n0 = len((await safe("()=>window.__a3dState().objs")) or [])
         await safe("()=>window.__a3dWall([[0,0],[5,0]],0.3,3,'center',false)")
@@ -195,7 +200,7 @@ async def drive(ck):
         n1 = len((await safe("()=>window.__a3dState().objs")) or [])
         await click_sel('#acad-qat .acad-qbtn[data-acad-act="undo"]')
         n2 = len((await safe("()=>window.__a3dState().objs")) or [])
-        ck(qat == ['saveJson', 'openJson', 'undo', 'redo', 'print'] and n1 == n0 + 1 and n2 == n0,
+        ck([q for q in qat if q] == ['saveJson', 'openJson', 'undo', 'redo', 'print'] and n1 == n0 + 1 and n2 == n0,
            'the quick-access bar keeps its five buttons, and its Undo undoes (%s; %d -> %d -> %d)' % (qat, n0, n1, n2))
 
         # -------------------------------------------------------------------------------------------
@@ -387,21 +392,22 @@ async def drive(ck):
            % (e0 and e0['hud'], e1 and e1['hud'], e2 and e2['hud']))
         await consistent('back in the Front Elevation')
 
-        # a sheet opened over a section leaves it live, and the Model tab comes back to it
+        # a sheet opened over a section leaves it live, and the Model tab comes back to it (AMENDED FOR V416: a sheet is drawn
+        # on its own screen since V390, over the view's record; the name over the drawing is the sheet's)
         await click_sel('#a3d-leftpanel [data-a3dbplan]')
         await draw_section()
-        await click_sel('#a3d-laytabs [data-lt="sheet"][data-ltsheet="%s"]' % sid)
+        await click_sel('#a3d-laytabs [data-lt="sheet"],#a3d-laytabs [data-lt="board"]')   # AMENDED FOR V390: the one sheet, whose id changes once it is opened there
         m1 = await view()
         await click_sel('#a3d-laytabs [data-lt="model"]')
         m2 = await view()
-        ck(m1 and m1['kind'] == 'sheet' and m1['section'] and m2 and m2['kind'] == 'section' and m2['section'] and m2['hud'] == 'Section',
+        ck(m1 and m1['hud'] != 'Section' and m1['section'] and m2 and m2['kind'] == 'section' and m2['section'] and m2['hud'] == 'Section',
            'a sheet opened over a section leaves the cut live, and the Model tab goes back to the section (%s -> %s)'
            % (m1 and m1['hud'], m2 and m2['hud']))
         await consistent('back in the section from the sheet')
 
         # ... and when the section is ended behind the sheet -- a switch to another project and back --
         # the Model tab goes back to the view the section was cut from, not to a section that is gone
-        await click_sel('#a3d-laytabs [data-lt="sheet"][data-ltsheet="%s"]' % sid)
+        await click_sel('#a3d-laytabs [data-lt="sheet"],#a3d-laytabs [data-lt="board"]')   # AMENDED FOR V390: the one sheet, whose id changes once it is opened there
         home = await safe("()=>window.__a3dDocs.active()")
         other = await safe("()=>window.__a3dDocs.create()")
         await page.wait_for_timeout(300)
@@ -412,7 +418,7 @@ async def drive(ck):
         await click_sel('#a3d-laytabs [data-lt="model"]')
         m4 = await view()
         t4 = await safe("()=>{var t=document.getElementById('a3d-toast');return t?t.textContent:'';}")
-        ck(bool(other) and m3 and m3['kind'] == 'sheet' and not m3['section'] and m4 and m4['kind'] == 'plan'
+        ck(bool(other) and m3 and not m3['section'] and m4 and m4['kind'] == 'plan'
            and m4['pitch'] > 1.4 and 'no longer open' not in (t4 or ''),
            'with the section ended behind the sheet, the Model tab goes back to the plan it was cut from (%s -> %s; %r)'
            % (m3 and m3['hud'], m4 and m4['hud'], t4))
@@ -598,10 +604,11 @@ async def drive(ck):
             var s=b.querySelector('svg'),r=s?s.getBoundingClientRect():null;
             return {tab:b.getAttribute('data-tab'),text:b.textContent.trim(),aria:b.getAttribute('aria-label'),title:b.getAttribute('title'),
                     icon:!!(s&&s.children.length&&r&&r.width>=14&&r.height>=14)};})""") or []
-        ck([(r['tab'], r['aria'], r['title']) for r in rail] == [('layers', 'Layers', 'Layers'), ('presentation', 'Presentation', 'Presentation'),
-                                                                 ('browser', 'Project Browser', 'Project Browser'), ('assets', 'Assets', 'Assets'),
+        # AMENDED FOR V404 (the names) AND V309-V344 (the sister apps' own buttons stand below ours)
+        ck([(r['tab'], r['aria'], r['title']) for r in rail[:5]] == [('layers', 'Layers', 'Layers'), ('presentation', 'Present', 'Present'),
+                                                                 ('browser', 'Project', 'Project'), ('assets', 'Library', 'Library'),
                                                                  ('analyze', 'Analyze', 'Analyze')]   # AMENDED FOR V141: Analyze below Assets; FOR V159: Site analysis inside it
-           and all(r['text'] == '' and r['icon'] for r in rail),
+           and all(r['text'] == '' and r['icon'] for r in rail[:5]) and all(r['text'] == '' and r['aria'] and r['title'].startswith(r['aria']) for r in rail[5:]),
            'the rail buttons -- AMENDED FOR V121: Layers first; FOR V122: Presentation second -- icons only, each named for what it opens (%s)' % rail)
 
         async def panel():

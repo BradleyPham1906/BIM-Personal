@@ -71,7 +71,7 @@ const sheets0 = await dlgs();
 await page.locator('#a3d-leftpanel .a3d-bim-left details[data-pb-group="sheets"] > summary').click({ button: 'right' });
 const ctx = await page.$$eval('.a3d-uimenu [data-ctx]', (b) => b.map((x) => x.textContent));
 await page.locator('.a3d-uimenu [data-ctx]', { hasText: 'New sheet' }).click();
-await page.waitForTimeout(1500);
+for (let i = 0; i < 40 && (await dlgs()) <= sheets0; i++) await page.waitForTimeout(250);   // AMENDED AFTER V413: waits for the window, up to 10 s
 const sheets1 = await dlgs();
 ck(ctx.some((t) => /New sheet/.test(t)) && sheets1 > sheets0, 'right click on Sheets offers its actions; New sheet opens BIM\'s new sheet (' + ctx.join(', ') + '; dialogs ' + sheets0 + ' to ' + sheets1 + ')');
 await page.keyboard.press('Escape'); await page.waitForTimeout(400);

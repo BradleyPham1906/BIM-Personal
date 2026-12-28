@@ -18,6 +18,8 @@ const ck = (ok, msg) => { if (ok) pass++; else fail++; console.log((ok ? 'PASS '
 const errs = [];
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
 const page = await ctx.newPage();
+/* AMENDED FOR V389: Home's workflow tools start folded, one press away */
+const unfold = () => page.evaluate(() => { const b = document.querySelector('#acad-start [data-hmsec="flow"] h2 [data-home="fold"]'); if (b && b.getAttribute('aria-expanded') === 'false') b.click(); });
 page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
 page.on('console', (m) => { if (m.type() === 'error') errs.push('console: ' + m.text().slice(0, 300)); });
 const boot = async () => {
@@ -65,7 +67,7 @@ await page.waitForSelector('#a3d-wf [data-wfform="contact"]');
 ck(/Zoe Tran/.test(await page.textContent('#a3d-wf .a3d-wf-body')) && /^Contacts 2, 1 call$/.test((await chips())[4]), 'after a reload the contacts and the call are kept');
 await page.keyboard.press('Escape');
 await page.click('#acad-doctabs [data-dt="start"]'); await page.waitForSelector('#acad-start.show .hm');
-await page.click('#acad-start .hm-flowcard[data-k="people"]');
+await unfold(); await page.click('#acad-start .hm-flowcard[data-k="people"]');
 await page.waitForSelector('#a3d-wf');
 ck(await page.evaluate(() => document.querySelector('#a3d-wf [data-wftab="people"]').classList.contains('on')), 'Home\'s New contact card opens the Contacts tab');
 

@@ -68,9 +68,11 @@ const got3 = await until(() => { const r = window.__v351rows(); return r['Doors,
 ck(Dr.d9 && Dr.d10 && got3, 'two doors placed: a row for each size (' + JSON.stringify(await rows()) + ')');
 const n3 = (await page.evaluate(() => window.__v351all())).length;
 
+// AMENDED AFTER V413: a wall's area is net of its doors: 18 less 0.9 x 2.1 and 1.0 x 2.1 is 14.01; with one door gone and
+// one wall half a metre higher, 18 + 2 less 1.89 is 18.11
 // 4. the walls made 250 mm (Properties' rebuild): the 250 mm rows come in, the 200 mm rows go to 0, none removed
 await page.evaluate((w) => { window.__a3dRebuildWall(w.a, 0.25); window.__a3dRebuildWall(w.b, 0.25); }, W);
-const got4 = await until(() => { const r = window.__v351rows(); return r['Walls, 250 mm, area'] === 18 && r['Walls, 200 mm, area'] === 0; });
+const got4 = await until(() => { const r = window.__v351rows(); return r['Walls, 250 mm, area'] === 14.01 && r['Walls, 200 mm, area'] === 0; });
 const r4 = await rows(), s4 = await status();
 ck(got4 && r4['Walls, 200 mm, length'] === 0 && r4['Walls, 200 mm, volume'] === 0 && r4['Walls, 250 mm, length'] === 6,
   'walls made 250 mm: their rows come in and the 200 mm rows go to 0 (' + JSON.stringify(r4) + ')');
@@ -86,7 +88,7 @@ const pin = (await st()).project;
 await page.evaluate(() => { const tb = window.__a3dTitleBlockGet(); tb.project = 'V351 renamed project'; window.__a3dTitleBlockSet(tb); });
 await page.waitForTimeout(300);
 await page.evaluate((w) => window.__a3dRebuildWall(w.a, undefined, 3.5), W);
-const got6 = await until(() => window.__v351rows()['Walls, 250 mm, area'] === 20);
+const got6 = await until(() => window.__v351rows()['Walls, 250 mm, area'] === 18.11);
 const all6 = await page.evaluate(() => window.__v351all());
 const ours6 = all6.filter((i) => i.project !== undefined);
 ck(got6 && pin && all6.length === n3 + 3 && ours6.every((i) => i.project === pin) && (await st()).project === pin,
@@ -101,7 +103,7 @@ const ms7 = Date.now() - t0;
 const r7 = await rows(), names7 = Object.keys(r7);
 ck(got7 && !names7.some((n) => /^Walls, 0 mm/.test(n)) && names7.some((n) => /^Doors: .+: count$/.test(n)) && names7.some((n) => /^Windows: .+: count$/.test(n)),
   'the sample building applied: its rows by type in ' + ms7 + ' ms from the apply, doors and windows by type, no "Walls, 0 mm" (' + names7.filter((n) => /^(Walls|Doors|Windows):/.test(n)).slice(0, 6).join(' | ') + ')');
-ck(r7['Walls, 250 mm, area'] === 20, 'our own walls stay beside the building\'s (' + r7['Walls, 250 mm, area'] + ')');
+ck(r7['Walls, 250 mm, area'] === 18.11, 'our own walls stay beside the building\'s (' + r7['Walls, 250 mm, area'] + ')');
 
 // 8. a send while BIM's apply is in flight waits for it
 await page.evaluate(() => { window.__v351go = null; window.__a3dBimCraft.state().applying = new Promise((r) => { window.__v351go = r; }); });

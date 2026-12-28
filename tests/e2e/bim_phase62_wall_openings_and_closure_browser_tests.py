@@ -277,7 +277,15 @@ def source_level_checks(path):
             # AMENDED FOR V172b: Ladybug -- the app's own Pages site, which the one-file app asks for Ladybug's runtime
             # only when a Ladybug analysis is run (V172b's suite proves nothing is asked before), and Ladybug Tools' and
             # utci.org's pages, linked from the climate board's notes and Properties > Standards, never fetched
-            "bradleypham1906.github.io", "www.ladybug.tools", "www.utci.org"}
+            "bradleypham1906.github.io", "www.ladybug.tools", "www.utci.org",
+            # AMENDED AFTER V413: asked only when the person uses that feature -- the assistant with their own key (V398), live
+            # weather and forecasts (V304, V363), elevation and city maps, the NAVD88 grid, a project kept on GitHub
+            "api.anthropic.com", "api.open-meteo.com", "api.weather.gov", "api.pdok.nl", "elevation.nationalmap.gov",
+            "services5.arcgis.com", "storage.googleapis.com", "cdn.proj.org", "api.github.com", "extapps.dec.ny.gov",
+            # links a person can press, never fetched by the app itself; and names that reach nowhere (this computer, a made-up host)
+            "platform.claude.com", "claude.com", "nodejs.org", "research.fs.usda.gov", "trerc.tamu.edu", "www.access-board.gov",
+            "www.asme.org", "www.hendersoncountync.gov", "www.iso.org", "www.law.cornell.edu", "www.phila.gov", "zr.planning.nyc.gov",
+            "127.0.0.1", "bim-webifc.invalid", "x", "..."}
     external = sorted(h for h in hosts if not h.endswith("w3.org") and h not in v132)
     check(not external,
           "no external host referenced anywhere in the file (found: " + (", ".join(external) or "none") + ")")

@@ -10,7 +10,7 @@ srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=srv.serve_forever,daemon=True).start()
 base='http://127.0.0.1:'+str(srv.server_port)
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    browser=pw.chromium.launch(channel='chromium',args=['--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     page=browser.new_page(viewport={'width':1500,'height':940})
     page.on('pageerror',lambda e:print("Page error",e))
     page.set_default_timeout(7000)

@@ -15,7 +15,7 @@ only show the keys one (those that most likely use the most)".
   4. FILTER by kind: All, Tools, Keys, and the count shown.
   5. SEARCH across both: a tool by name, by what it does, by the command; a key by its key.
   6. SORT: by name, by use (a run from the dock or the panel counts), and back to by group.
-  7. PIN from the panel: onto the dock and off, On the dock lists them, twelve at most, and the
+  7. PIN from the panel: onto the dock and off, Pinned lists them, twelve at most, and the
      choice outlives a reload.
   8. A ROW RUNS its tool and the panel goes; a tool not built yet cannot run; ?, SHORTCUTS and
      All tools open the same panel.
@@ -157,7 +157,7 @@ async def run():
 
         async def open_panel():
             await close_all()
-            await page.click('#a3d-dall')
+            await safe("()=>window.__a3dToolsPanel()")
             await page.wait_for_timeout(250)
 
         async def dock_acts():
@@ -195,7 +195,7 @@ async def run():
 
             # ---------------------------------------------------------------------------------
             print("\n-- 2. each discipline its own")
-            await page.select_option('#a3d-discsel', 'struct')
+            await safe("()=>window.__a3dSetDiscipline('struct')")   # AMENDED FOR V416: the dock gave way to the ribbon (V318)
             await page.wait_for_timeout(250)
             sacts = await dock_acts()
             ck(sacts and 'bim:beam' in sacts and 'bim:analyze' in sacts and 'bim:door' not in sacts,
@@ -205,7 +205,7 @@ async def run():
             unb_desc = [await safe("(a)=>window.__a3dDockTip(a).desc", a) for a in unb]
             ck(all(x == 'Not built yet' for x in unb_desc),
                "a default not built yet is left off the dock (%s)" % unb)
-            await page.select_option('#a3d-discsel', 'arch')
+            await safe("()=>window.__a3dSetDiscipline('arch')")   # AMENDED FOR V416: the dock gave way to the ribbon (V318)
             await page.wait_for_timeout(250)
 
             # ---------------------------------------------------------------------------------
@@ -226,7 +226,7 @@ async def run():
             names = [c['id'] for c in p['cats']]
             ck(names[:2] == ['all', '__pinned'] and 'tool:arch' in names and 'tool:a3ddraft' in names and 'Snaps' in names
                and names.index('tool:a3dmanage') < names.index('Views'),
-               "the categories: All, On the dock, the ribbon's tabs, then the key groups (%s)" % names)
+               "the categories: All, Pinned, the ribbon's tabs, then the key groups (%s)" % names)
             heads = await safe("()=>[...document.querySelectorAll('#a3d-rupop .a3d-rknavh')].map(e=>e.textContent)")
             ck(heads == ['Tools', 'Keys'], "under the headings Tools and Keys (%s)" % heads)
             kr = await rows('key')
@@ -298,21 +298,22 @@ async def run():
             hv = await safe("()=>[...document.querySelectorAll('#a3d-rupop .a3d-rkgrp')].filter(e=>e.offsetParent!==null).length")
             ck(hv == 0, "with no group headings in it")
             await close_all()
-            for a, n in (('bim:window', 2), ('bim:door', 1)):
+            for a, n in (('s:circle', 2), ('s:rect', 1)):   # AMENDED FOR V416: tools of our own (walls, windows and doors are Building's, V373), run from the panel
                 for _ in range(n):
-                    await page.click('#a3d-dock .a3d-dbtn[data-a3dr="%s"]' % a)
+                    await open_panel()
+                    await page.click('#a3d-rupop .a3d-rkrow[data-rkact="%s"] .a3d-rkrun' % a)
                     await page.wait_for_timeout(120)
                     await page.keyboard.press('Escape')
                     await page.wait_for_timeout(60)
                     await page.keyboard.press('Escape')
                     await page.wait_for_timeout(60)
-            ck(await safe("()=>window.__a3dCmdUsageOf('bim:window')") == 2 and await safe("()=>window.__a3dCmdUsageOf('bim:door')") == 1,
-               "a tool run from the dock counts as a use (Window 2, Door 1)")
+            ck(await safe("()=>window.__a3dCmdUsageOf('s:circle')") == 2 and await safe("()=>window.__a3dCmdUsageOf('s:rect')") == 1,
+               "a tool run counts as a use (Circle 2, Rectangle 1)")
             await open_panel()
             await kindf('tool')
             await sort('used')
             used = [x['act'] for x in await rows()][:3]
-            ck(used[:2] == ['bim:window', 'bim:door'], "Most used puts Window, then Door, first (%s)" % used)
+            ck(used[:2] == ['s:circle', 's:rect'], "Most used puts Circle, then Rectangle, first (%s)" % used)
             await sort('group')
             ck([x['act'] for x in await rows()] == before, "By group puts every row back where it was")
             ck(await safe("()=>[...document.querySelectorAll('#a3d-rupop .a3d-rkgrp')].filter(e=>e.offsetParent!==null).length") >= 8,
@@ -337,13 +338,13 @@ async def run():
             await page.click('#a3d-rupop .a3d-rkcat[data-rkcat="__pinned"]')
             await page.wait_for_timeout(120)
             pr = [x['act'] for x in await rows()]
-            ck(sorted(pr) == sorted(a2), "On the dock lists exactly what the dock shows (%d)" % len(pr))
+            ck(sorted(pr) == sorted(a2), "Pinned lists exactly what the dock shows (%d)" % len(pr))
             cnt = await safe("()=>document.querySelector('#a3d-rupop .a3d-rkpinn').textContent")
             ck(cnt == str(len(a2)), "and counts it (%s)" % cnt)
             await page.click('#a3d-rupop .a3d-rkrow[data-rkact="bim:wall"] [data-rkpin]')
             await page.wait_for_timeout(200)
             ck('bim:wall' not in await dock_acts() and 'bim:wall' not in [x['act'] for x in await rows()],
-               "unpinned, Wall leaves the dock and the On the dock list")
+               "unpinned, Wall leaves the dock and the Pinned list")
             await page.click('#a3d-rupop .a3d-rkcat[data-rkcat="all"]')
             await page.wait_for_timeout(120)
             ck(any(x['act'] == 'bim:wall' for x in await rows()), "and stays in the panel")
@@ -355,8 +356,8 @@ async def run():
             full = await dock_acts()
             over = await safe("(a)=>window.__a3dSetDockPin(a,true)", extra[12 - n0])
             ck(len(full) == 12 and over is False and len(await dock_acts()) == 12, "twelve at most (%d, the 13th refused)" % len(full))
-            wide = await safe("()=>{var r=document.querySelector('#a3d-dock .a3d-dockbody').getBoundingClientRect();return r.right<=1600&&r.left>=0;}")
-            ck(wide, "and twelve still fit in the window")
+            wide = await safe("()=>{var r=document.querySelector('#a3d-ribbon .a3d-rib-pinned');r=r&&r.getBoundingClientRect();return !!r&&r.width>0&&document.querySelectorAll('#a3d-ribbon .a3d-rib-pinned [data-ribact]').length===12;}")
+            ck(wide, "and all twelve stand in the ribbon's Pinned panel")   # AMENDED FOR V416
             for a in full:
                 if a not in a2:
                     await safe("(a)=>window.__a3dSetDockPin(a,false)", a)
@@ -365,10 +366,10 @@ async def run():
             await within(page.reload(), 'reload')
             await page.wait_for_timeout(2300)
             ck(await dock_acts() == kept, "the pins outlive a reload (%s)" % (await dock_acts())[-3:])
-            await page.select_option('#a3d-discsel', 'struct')
+            await safe("()=>window.__a3dSetDiscipline('struct')")   # AMENDED FOR V416: the dock gave way to the ribbon (V318)
             await page.wait_for_timeout(250)
             ck(await dock_acts() == sacts, "and Structure keeps its own")
-            await page.select_option('#a3d-discsel', 'arch')
+            await safe("()=>window.__a3dSetDiscipline('arch')")   # AMENDED FOR V416: the dock gave way to the ribbon (V318)
             await page.wait_for_timeout(250)
 
             # ---------------------------------------------------------------------------------
@@ -378,20 +379,20 @@ async def run():
             await page.wait_for_timeout(250)
             p = await panel()
             ck(p and p['open'] and p['title'] == 'Tools and shortcuts', "? opens the same panel")
-            await page.click('#a3d-dall')
+            await safe("()=>window.__a3dToolsPanel()")
             await page.wait_for_timeout(150)
             o1 = (await panel())['open']
             await safe("()=>window.__a3dRunCmd('shortcuts')")
             await page.wait_for_timeout(150)
             o2 = (await panel())['open']
             ck(o1 and o2, "and All tools, then SHORTCUTS, while it is open each leave it open (%s, %s)" % (o1, o2))
-            u0 = await safe("()=>window.__a3dCmdUsageOf('bim:wall')")
-            await page.click('#a3d-rupop .a3d-rkrow[data-rkact="bim:wall"] .a3d-rkrun')
+            u0 = await safe("()=>window.__a3dCmdUsageOf('s:rect')")
+            await page.click('#a3d-rupop .a3d-rkrow[data-rkact="s:rect"] .a3d-rkrun')
             await page.wait_for_timeout(250)
             st = await safe("()=>window.__a3dState().sk")
             p = await panel()
-            ck(st and st['tool'] == 'wall' and not p['open'], "a click on Wall starts the wall tool and puts the panel away (%s)" % st)
-            ck(await safe("()=>window.__a3dCmdUsageOf('bim:wall')") == u0 + 1, "and counts as a use")
+            ck(st and st['tool'] == 'rect' and not p['open'], "a click on Rect starts the rectangle tool and puts the panel away (%s)" % st)
+            ck(await safe("()=>window.__a3dCmdUsageOf('s:rect')") == u0 + 1, "and counts as a use")
             await close_all()
             await open_panel()
             off = await safe("""()=>{var e=document.querySelector('#a3d-rupop .a3d-rktool.off');if(!e)return null;var b=e.querySelector('.a3d-rkrun');

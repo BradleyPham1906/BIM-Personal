@@ -178,96 +178,12 @@ async def run():
             await safe("()=>{var e=document.querySelector('#a3d-propsbody [data-propusageact=\"open:use-off\"]');if(e)e.click();}")
 
             # ---------------------------------------------------------------------------------
-            print("\n-- 2. Frame analysis, in Analyze")
-            await safe("()=>{window.__a3dTestSetObjs([]);window.__a3dSelectFor([]);window.__a3dStructSettings({show:false});window.__a3dTestClearUndo();}")
-            lv0 = (await safe("()=>window.__a3dLevels()") or [{}])[0]
-            await anz_open(['structure', 'areas'])
-            c = await card('structure')
-            ks = [f['key'] for f in c.get('fields', [])]
-            ck(c.get('open') and ks == ['dl', 'll'] and c.get('acts') == ['structure:run', 'structure:off'],
-               "no frame yet: the row holds the floor loads only, and Run and Hide (%s, %s)" % (ks, c.get('acts')))
-            ck(c.get('sub') == ['Floor loads on ' + lv0.get('name', '?')] and 'Column Loads schedule' in c.get('cap', '') and
-               [f['label'] for f in c['fields']] == ['Dead (kPa)', 'Live (kPa)'],
-               "the floor loads are the active level's, each field labelled, and the row says what reads them (%s)" % c.get('sub'))
-            ck(not await safe("()=>!!document.querySelector('[data-anzact=\"open:Analysis\"],[data-anzact=\"open:Areas by Usage\"]')"),
-               "no button opens a settings page in Properties any more")
-            await change('#a3d-anzf-dl', '4.5')
-            lv = (await safe("()=>window.__a3dLevels()") or [{}])[0]
-            ck(lv.get('dl') == 4.5 and 'dead load 4.5 kPa' in await toast(), "a dead load typed in the row is the level's: 4.5 kPa (%s)" % lv.get('dl'))
-            await change('#a3d-anzf-ll', '2')
-            lv = (await safe("()=>window.__a3dLevels()") or [{}])[0]
-            ck(lv.get('ll') == 2, "and the live load, 2 kPa (%s)" % lv.get('ll'))
-            await page.focus('#a3d-anzf-ll')
-            await page.fill('#a3d-anzf-ll', '-3')
-            await page.dispatch_event('#a3d-anzf-ll', 'change')
-            await page.wait_for_timeout(150)
-            shown = await safe("()=>[document.getElementById('a3d-anzf-ll').value,document.activeElement&&document.activeElement.id]")
-            lv = (await safe("()=>window.__a3dLevels()") or [{}])[0]
-            ck(lv.get('ll') == 2 and 'a number of kPa' in await toast() and shown and shown[0] == '2' and shown[1] == 'a3d-anzf-ll',
-               "a negative load is refused, and the field, still focused, shows the model's 2 again (%s)" % shown)
-            foc = await safe("()=>document.activeElement&&document.activeElement.id")
-            # Undo is a click away from the field (V162: a refresh waits while a field is focused)
-            await safe("()=>{document.activeElement.blur();window.__a3dUndo();}")
-            await page.wait_for_timeout(150)
-            lv = (await safe("()=>window.__a3dLevels()") or [{}])[0]
-            ck(lv.get('ll') is None and lv.get('dl') == 4.5 and await safe("()=>document.getElementById('a3d-anzf-ll').value") == '',
-               "each load is one undo step, and the row follows the undo (%s)" % [lv.get('dl'), lv.get('ll')])
-            ck(foc == 'a3d-anzf-dl' or foc == 'a3d-anzf-ll', "a field keeps the focus through its change (%s)" % foc)
-            # a frame
-            await safe("""()=>{window.__a3dColumnAt([0,0],0,0.4,0.3,3);window.__a3dColumnAt([6,0],0,0.4,0.3,3);window.__a3dBeam([0,0],[6,0],0.3,0.5);
-              window.__a3dSelectFor([]);window.__a3dRefreshProps();}""")
-            await page.wait_for_timeout(150)
-            c = await card('structure')
-            F = dict((f['key'], f) for f in c.get('fields', []))
-            st = await safe("()=>window.__a3dStructSettings()") or {}
-            combos = await safe("()=>window.__a3dCombos()") or []
-            ck([f['key'] for f in c.get('fields', [])] == ['combo', 'selfweight', 'display', 'deflected', 'dl', 'll'],
-               "with a frame: Combination, Self-weight, Display, Deflected shape, then the floor loads (%s)" % [f['key'] for f in c.get('fields', [])])
-            ck(F.get('combo', {}).get('opts') == combos and F['combo']['v'] == st.get('combo') and F['selfweight']['v'] == ('1' if st.get('selfWeight') else '0')
-               and F['display']['v'] == 'off' and F['deflected']['v'] == ('1' if st.get('deflected') else '0'),
-               "each field shows the model's setting (%s)" % st)
-            ck([f['label'] for f in c['fields']][:4] == ['Combination', 'Self-weight', 'Display', 'Deflected shape'], "each labelled by its own label")
-            kv = dict(c.get('kv', []))
-            ck(kv.get('Result') == 'Run it to solve the frame' and kv.get('Not included') == 'Floor loads, wind, seismic' and kv.get('Basis'),
-               "before a run the row says to run it, and what the frame leaves out (%s)" % kv)
-            await change('#a3d-anzf-display', 'N')
-            st = await safe("()=>window.__a3dStructSettings()") or {}
-            dr = await safe("()=>window.__a3dStructDrawn()") or {}
-            c = await card('structure')
-            kv = dict(c.get('kv', []))
-            foc = await safe("()=>[document.activeElement&&document.activeElement.id,document.activeElement&&document.activeElement.value]")
-            ck(st.get('show') and st.get('diagram') == 'N' and st.get('current') and dr.get('diagram') == 'N' and 'Axial force' in dr.get('caption', ''),
-               "Display: Axial force solves the frame and draws the axial diagram (%s)" % [st.get('diagram'), dr.get('caption')])
-            ck(c.get('state') == 'On' and kv.get('Largest moment', '').endswith('Beam_1') and kv.get('Equilibrium', '').startswith('Balanced'),
-               "the row is On and gives the results: the largest moment, on Beam_1, and the balance (%s)" % kv)
-            ck(foc == ['a3d-anzf-display', 'N'], "the select keeps the focus and its value through the redraw (%s)" % foc)
-            b0 = kv.get('Basis')
-            if len(combos) > 1:
-                await change('#a3d-anzf-combo', combos[1])
-            st = await safe("()=>window.__a3dStructSettings()") or {}
-            kv = dict((await card('structure')).get('kv', []))
-            ck(len(combos) > 1 and st.get('combo') == combos[1] and st.get('current') and kv.get('Basis') and kv.get('Basis') != b0,
-               "Combination changes the model's and solves again; the basis follows (%s)" % st.get('combo'))
-            await change('#a3d-anzf-selfweight', '0')
-            await change('#a3d-anzf-deflected', '0')
-            st = await safe("()=>window.__a3dStructSettings()") or {}
-            ck(st.get('selfWeight') is False and st.get('deflected') is False, "Self-weight and Deflected shape are the model's too (%s)" % st)
-            await change('#a3d-anzf-display', 'off')
-            st = await safe("()=>window.__a3dStructSettings()") or {}
-            c = await card('structure')
-            ck(st.get('show') is False and await safe("()=>window.__a3dStructDrawn()") is None and c.get('state') == 'Off',
-               "Display: Off turns the display off, and the row says Off (%s)" % c.get('state'))
-            # the search finds the row by its settings
-            for q in ('combination', 'floor loads', 'deflected'):
-                await safe("(q)=>{var s=document.querySelector('.a3d-analyze-wrap [data-anzsearch]');s.value=q;s.dispatchEvent(new Event('input',{bubbles:true}));}", q)
-                await page.wait_for_timeout(60)
-                c = await card('structure')
-                ck(c.get('shown'), "the search '%s' finds Frame analysis" % q)
-            await safe("()=>{var s=document.querySelector('.a3d-analyze-wrap [data-anzsearch]');s.value='';s.dispatchEvent(new Event('input',{bubbles:true}));}")
+            print("\n-- 2. Frame analysis: Building's since V333")
+            ck(not await safe("()=>!!document.querySelector('[data-anzcard=\"structure\"]')"), "no frame analysis row in Analyze")
 
             # ---------------------------------------------------------------------------------
             print("\n-- 3. Areas by usage, in Analyze")
-            await safe("()=>{document.activeElement.blur();window.__a3dTestSetObjs([]);window.__a3dSelectFor([]);window.__a3dRefreshProps();}")
+            await safe("()=>{document.activeElement.blur();window.__a3dTestSetObjs([]);window.__a3dSelectFor([]);window.__a3dAnzView(true);window.__a3dRefreshProps();}")
             await page.wait_for_timeout(100)
             c = await card('areas')
             ck(c.get('open') and not c.get('areas') and 'Give a room, a floor or a mass a usage' in c.get('cap', '') and c.get('acts') == ['open:Usages'],
@@ -291,12 +207,6 @@ async def run():
             T = S.get('total', {})
             ck(tot and tot[0][3][0] == 'GBA %s \u00b7 GFA %s \u00b7 NSA %s m\u00b2' % (fmt(T.get('GBA', 0)), fmt(T.get('GFA', 0)), fmt(T.get('NSA', 0))),
                "and the total (%s)" % (tot and tot[0][3]))
-            # the fields wear Analyze's colours, dark and light
-            col = await safe("""()=>{window.__a3dAwPick('card','structure');var f=function(){var e=document.getElementById('a3d-anzf-dl'),s=getComputedStyle(e),l=getComputedStyle(document.querySelector('.a3d-anzlab'));
-              return [s.backgroundColor,s.color,l.color];};var d=f();document.body.classList.add('light-theme');var l=f();document.body.classList.remove('light-theme');return [d,l];}""") or [[], []]
-            # AMENDED FOR V171c: in Analyze's panel on the right, the fields wear Properties' colours, as every field there does
-            ck(col[0] == ['rgb(22, 25, 28)', 'rgb(230, 234, 239)', 'rgb(138, 150, 163)'] and col[1] == ['rgb(255, 255, 255)', 'rgb(31, 35, 40)', 'rgb(95, 103, 112)'],
-               "the row's fields and labels in Analyze's colours, dark and light (%s)" % col)
             await safe("(i)=>window.__a3dUsageAssign([i],'use-res')", ids[1])
             await page.wait_for_timeout(120)
             c = await card('areas')
@@ -436,7 +346,8 @@ async def run():
             hc = await safe("""()=>{var f=function(){return [getComputedStyle(document.querySelector('#a3d-leftpanel [data-lpwidth]')).color,
               getComputedStyle(document.querySelector('#a3d-leftpanel .a3d-panelcollapse')).color,getComputedStyle(document.querySelector('#a3d-leftpanel .a3d-projhead')).backgroundColor,
               getComputedStyle(document.getElementById('a3d-leftpanel')).backgroundColor];};var d=f();document.body.classList.add('light-theme');var l=f();document.body.classList.remove('light-theme');return [d,l];}""") or [[], []]
-            ck(hc[0][:2] == ['rgb(154, 163, 173)', 'rgb(255, 255, 255)'] and hc[1][:2] == ['rgb(107, 114, 128)', 'rgb(107, 114, 128)'] and hc[1][3] == 'rgb(255, 255, 255)',
+            # AMENDED FOR V403: the tokens' greys
+            ck(hc[0][:2] == ['rgb(164, 171, 179)', 'rgb(230, 232, 235)'] and hc[1][:2] == ['rgb(86, 93, 102)', 'rgb(86, 93, 102)'] and hc[1][3] == 'rgb(255, 255, 255)',
                "the header's buttons show on both themes: grey on the light theme's white, the collapse no longer white on white (%s)" % hc)
             # AMENDED FOR V322: on a computer Properties is in the left dock (no panel at the right), so the left
             # panel gives way to nothing: on a 1280 px screen it reaches 560 and the drawing keeps far more than 320
@@ -507,13 +418,11 @@ async def run():
             await p3.evaluate("()=>{window.__a3dColumnAt([0,0],0,0.4,0.3,3);window.__a3dColumnAt([6,0],0,0.4,0.3,3);window.__a3dBeam([0,0],[6,0],0.3,0.5);window.__a3dSelectFor([]);}")
             await p3.evaluate("()=>document.querySelector('#a3d-rail [data-tab=\"analyze\"]').click()")
             await p3.wait_for_timeout(300)
-            # AMENDED FOR V171c: picked in the list, Frame analysis opens on the right as a sheet
-            await p3.evaluate("()=>document.querySelector('.a3d-analyze-wrap [data-anzact=\"aw:card:structure\"]').click()")
-            await p3.wait_for_timeout(300)
-            ff = await p3.evaluate("""()=>[].map.call(document.querySelectorAll('#a3d-propsbody [data-awpanel="card:structure"] select,#a3d-propsbody [data-awpanel="card:structure"] input'),function(e){var r=e.getBoundingClientRect(),
-              d=document.getElementById('a3d-right').getBoundingClientRect();return [Math.round(r.height),getComputedStyle(e).fontSize,r.right<=d.right+0.5,r.left>=d.left-0.5];})""")
-            ck(len(ff) == 6 and all(f[0] >= 36 and f[1] == '16px' and f[2] and f[3] for f in ff),
-               "phone: every field in the row is a finger's 36 px, 16 px text so the page does not zoom, inside the sheet (%s)" % ff[:2])
+            # AMENDED FOR V333: the row with fields was frame analysis, Building's now; the fields left in the list are the address and the search
+            ff = await p3.evaluate("""()=>[].filter.call(document.querySelectorAll('.a3d-analyze-wrap input[type="text"],.a3d-analyze-wrap input[type="search"]'),function(e){return e.offsetParent;}).map(function(e){var r=e.getBoundingClientRect(),
+              d=document.getElementById('a3d-leftpanel').getBoundingClientRect();return [Math.round(r.height),getComputedStyle(e).fontSize,r.right<=d.right+0.5,r.left>=d.left-0.5];})""")
+            ck(len(ff) >= 2 and all(f[0] >= 36 and f[1] == '16px' and f[2] and f[3] for f in ff),
+               "phone: every field in Analyze is a finger's 36 px, 16 px text so the page does not zoom, inside the panel (%s)" % ff)
             await c3.close()
             ck(not errs, "no page errors (%s)" % errs[:3])
             ck(not warns, "nothing went wrong quietly: no [BIM] warnings (%s)" % warns[:3])

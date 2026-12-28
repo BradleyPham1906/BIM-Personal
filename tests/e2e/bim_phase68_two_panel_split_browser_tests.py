@@ -111,8 +111,9 @@ async def run():
         print("     " + json.dumps({k: s[k] for k in ('props', 'browser', 'right', 'vp')}))
         ck(s['props']['shown'] is True, "Properties is rendered")
         ck(s['browser']['shown'] is True, "the Project Browser is rendered")
-        ck(s['propsRightOfViewport'] is True,
-           "Properties sits to the RIGHT of the drawing area (x=%d, viewport ends at %d)"
+        # AMENDED FOR THE ONE DOCK: the inspector stands in the dock at the left, a pane of its own over the browser
+        ck(s['propsRightOfViewport'] is False and s['props']['x'] < s['vp']['x'],
+           "Properties sits beside the drawing area, in the dock (x=%d, viewport ends at %d)"
            % (s['props']['x'], s['vp']['x'] + s['vp']['w']))
         ck(s['browserLeftOfViewport'] is True,
            "the Project Browser sits to the LEFT of the drawing area (x=%d)" % s['browser']['x'])
@@ -153,7 +154,7 @@ async def run():
         print("\n-- 4. it moved as one node, header included")
         ck(await page.evaluate("""()=>{const r=document.getElementById('a3d-right');
           const hd=[...r.querySelectorAll('.a3d-palhd')].map(e=>e.textContent.trim());
-          return hd.indexOf('Properties')>=0;}"""),
+          return hd.some(t=>t.indexOf('Properties')===0);}"""),
            "the 'Properties' header travelled with the body into the right pane")
         ck(await page.evaluate("""()=>{const d=document.getElementById('a3d-leftpanel');
           return [...d.querySelectorAll('.a3d-palhd')].every(e=>e.textContent.trim()!=='Properties');}"""),

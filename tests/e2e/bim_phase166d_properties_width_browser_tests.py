@@ -194,7 +194,8 @@ async def run():
                 ks.append((await share()).get('now'))
             ck(ks == ['50', '55', '50', '85', '15', '30'], "Down gives Properties 5 more, Up 5 less, End the most, Home the least, Enter the next step (%s)" % ks)
             fb = (await share()).get('bg')
-            ck(fb == 'rgb(59, 130, 246)', "focused from the keyboard, the splitter shows it (%s)" % fb)
+            ck(fb == 'rgb(37, 99, 201)',   # AMENDED FOR V403: the named accent
+               "focused from the keyboard, the splitter shows it (%s)" % fb)
             leak = await safe("""()=>{var n=0,f=function(){n++;};document.addEventListener('keydown',f);var g=document.getElementById('a3d-docksplit');
               ['w','f','Delete','ArrowLeft'].forEach(function(k){g.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}));});document.removeEventListener('keydown',f);return n;}""")
             ck(leak == 0, "the keys are the splitter's: none reaches the model's shortcuts (%s)" % leak)
