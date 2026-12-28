@@ -1,0 +1,24 @@
+/* V419: title blocks as designs (js/engine/sheets/title-block*.js): on the sheet, filled in where they stand, edited in place, and to choose from */
+.a3d-tb{position:absolute}
+.a3d-tb svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.a3d-tb-under{position:absolute;inset:0;opacity:.28;pointer-events:none}
+.a3d-tb-under *{pointer-events:none!important}
+.a3d-tb-page{position:absolute;left:0;top:0}
+.a3d-tb-bart{flex:0 1 auto;min-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-body);font-weight:var(--w-head);color:var(--ink)}
+.a3d-tb-fill{position:absolute;z-index:11;box-sizing:border-box;padding:4px;border-radius:var(--r-button);background:var(--n-1);color:var(--n-ink)}
+.a3d-tb-fill input{display:block;width:100%;box-sizing:border-box;min-height:28px;padding:3px 6px;border:1px solid var(--s1);border-radius:var(--r-field);background:var(--n-ink);color:var(--n-1);font:inherit;font-size:var(--t-body)}
+.a3d-tb-fill span{display:block;padding:3px 2px 0;font-size:var(--t-note);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.light-theme .a3d-tb-fill input{background:var(--n-1);color:var(--n-ink)}
+.a3d-tb-sc{color:var(--n-dim);font-size:var(--t-small)}
+.a3d-tbl{margin:0 4px 12px;border:1px solid var(--n-line);border-radius:var(--r-button)}
+.a3d-tbl>summary{padding:8px 10px;font-weight:var(--w-head);cursor:pointer}
+.a3d-tbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px;padding:2px 8px 8px}
+.a3d-tbtile{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:44px;padding:5px;border:1px solid var(--n-line);border-radius:var(--r-field);background:transparent;color:inherit;font:inherit;font-size:var(--t-note);text-align:left;cursor:grab;touch-action:pan-y}
+.a3d-tbtile:hover{border-color:var(--s1,currentColor)}
+.a3d-tbtile .pic{display:flex;align-items:center;justify-content:center;height:58px;overflow:hidden;pointer-events:none}
+.a3d-tbtile .pic svg{max-width:100%;max-height:100%;width:100%;height:100%}
+.a3d-tbtile small{color:var(--n-dim)}
+@media(pointer:coarse){.a3d-tb-fill input{min-height:40px}}
+.a3d-ldr-ov rect.fld{fill:var(--s1);fill-opacity:.12;stroke:none}
+.a3d-ldr-ov text.fld{fill:var(--s1)}
+.a3d-ldr-stage.onfld,.a3d-ldr-stage.onfld *{cursor:text!important}

@@ -17,6 +17,8 @@ import { bimLvFormat, bimLvOvState, bimLvSubst } from './live-text.js';
 import { bimDvFacts, bimDvRest } from './design-views.js';
 import { bimLbdState, bimLbdTitle } from './live-board-draw.js';
 import { bimBdsToday } from './board-design.js';
+import { bimTbField } from './title-block.js';
+import { bimTbAll, bimTbHas, bimTbOf, bimTbOwnValue } from './title-block-run.js';
 
   /* ================= __acad3dV175a: live text on a board, its sources =================
      docs/research/research-presentation-live.md, 4.2, 5.1 (b) and part 7; docs/work-orders/v175/SPEC.md.
@@ -31,6 +33,7 @@ import { bimBdsToday } from './board-design.js';
     return [['project.name','Project name','text','Project'],['project.client','Client','text','Project'],
       ['project.drawnBy','Drawn by','text','Project'],['project.checkedBy','Checked by','text','Project'],['date','Today\'s date','text','Project'],
       ['board.name','Board name','text','Board'],['board.number','Board number','count','Board'],['board.count','Boards and sheets in the set','count','Board'],
+      ['sheet.number','Sheet number','text','Board'],['sheet.issued','Date of issue','text','Board'],['sheet.kind','Document type','text','Board'],   /* __acad3dV419 */
       ['gfa','Gross floor area','area','Building'],['gba','Gross building area','area','Building'],['nsa','Net sellable area','area','Building'],
       ['units','Homes','count','Building'],['height','Height','len','Building'],['storeys','Storeys','count','Building'],['far','Floor area ratio','ratio','Building'],['cover','Site coverage','pct','Building'],   /* __acad3dV367 */
       ['rooms.area','Room area','area','Building'],['rooms','Rooms','count','Building'],['levels','Levels','count','Building'],
@@ -46,6 +49,7 @@ import { bimBdsToday } from './board-design.js';
     if(typeof key!=='string')return null;
     if(A.hasOwnProperty(key))key=A[key];
     for(i=0;i<L.length;i++)if(L[i][0]===key)return L[i];
+    for(i=0,L=bimTbHas().f;i<L.length;i++)if('tb.'+L[i].k===key)return [key,L[i].nm,'text','Title block'];   /* __acad3dV419: a field made here */
     return null;
   }
   /* ---- the sources: {st: 'ok', 'none' (nothing to show yet), 'gone' (its source was removed) or 'stale' (kept, out of
@@ -143,6 +147,10 @@ import { bimBdsToday } from './board-design.js';
     if(key==='board.name')return B?bimLiveOk(bimBoardLabel(B)):bimLiveNone('Not on a board');
     if(key==='board.number'){i=B?bimPresIndex(B.id):-1;return i>=0?bimLiveOk(i+1):bimLiveNone('This board is not in the set');}
     if(key==='board.count')return bimLiveOk(bimPresSeq().length);
+    if(key==='sheet.number'){i=bimTbOf(B);return bimLiveTextOf((i&&i.num)||(B&&B.num),'Sheet number');}   /* __acad3dV419 */
+    if(key==='sheet.issued'){i=bimTbOf(B);return bimLiveOk((i&&i.dt)||bimBdsToday());}
+    if(key==='sheet.kind')return bimLiveOk(B&&B.drawing?'Drawing':'Presentation board');
+    if(key.indexOf('tb.')===0){i=bimLiveKey(key);return bimLiveTextOf(bimTbOwnValue(key.slice(3),B),i?i[1]:key);}
     if(key==='gfa')return bimLiveGfaOf();
     if(/^(gba|nsa|units|height|storeys|far|cover)$/.test(key))return bimLiveDesign(key);
     if(key==='rooms.area')return bimLiveRooms(true);
@@ -160,7 +168,7 @@ import { bimBdsToday } from './board-design.js';
   function bimLiveGet(key,id,nm,B){
     var sig=A3D_REV+'|'+A3D_UNITS.key+'|'+bimUnitDp()+'|'+bimBdsToday(),mk,r;
     if(sig!==A3D_LIVE.sig){A3D_LIVE.sig=sig;A3D_LIVE.memo={};}
-    mk=key+'|'+(id||'')+'|'+(key.indexOf('board.')===0&&B?B.id:'');
+    mk=key+'|'+(id||'')+'|'+(/^(board|sheet|tb)\./.test(key)&&B?B.id:'');
     if(A3D_LIVE.memo.hasOwnProperty(mk))return A3D_LIVE.memo[mk];
     if(A3D_LIVE.busy){console.warn('[BIM] A live field was asked for while another was being computed; it is left empty: '+key);return bimLiveNone('Not computed');}
     A3D_LIVE.busy=true;
@@ -184,7 +192,7 @@ import { bimBdsToday } from './board-design.js';
       if(rank[q.st]>rank[R.st])R.st=q.st;
       if(q.why&&R.why.indexOf(q.why)<0)R.why.push(q.why);
       R.keys.push(E[0]);
-      if(q.st==='none'||q.st==='gone')return '—';
+      if(q.st==='none'||q.st==='gone')return edit&&B&&B.tbed?'['+(bimTbField(bimTbAll(),E[0])||E)[1]+']':'—';   /* __acad3dV419: a title block being edited says which field is empty */
       return bimLvFormat(q.v,E[2],dp===undefined?null:dp);
     }
     if(!b)return R;

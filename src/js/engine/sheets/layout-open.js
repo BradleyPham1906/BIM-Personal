@@ -19,11 +19,14 @@ import { bimBoardById, bimPresData, bimPresOpenBoard, bimPresSeq } from './board
 import { bimBrdKeep } from './board-figures.js';
 import { bimBobKind } from './board-objects.js';
 import { bimPgBoardPage, bimPgDims, bimPgFamilies, bimPgSize } from './page-sizes.js';
+import { A3D_BIMG, bimBimgUrl } from './board-images.js';
 import { bimTsPrint } from './type-draw.js';
 import { bimBmapFit } from './board-map.js';
 import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
 import { bimLprBorder, bimLprShown, bimLprTitle } from './layout-print.js';
 import { bimLdrDimText } from './layout-draw-run.js';
+import { bimTbById, bimTbFirst, bimTbSvg } from './title-block-run.js';
+import { bimVlOf } from './view-layers-run.js';
 import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
 
   /* ================= __acad3dV175c WO-18: one editor, one print, in the app =================
@@ -86,6 +89,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     ly=(bimLayerById(A3D.activeLayer)||bimLayerZero()).id;
     plan=bimLoFromSheet(sh,bimBmapFit,ly);
     if(plan.why){a3dToast(bimSheetLabel(sh)+' cannot open as a layout yet: '+plan.why);return null;}
+    if(isNew)bimTbFirst(plan.rec.objs,bimPgDims(plan.rec.page.key,plan.rec.page.o),plan.rec.num);   /* __acad3dV419: the set's title block */
     P=bimPresData();
     P.boards.forEach(function(b){var mm=/^board-c(\d+)$/.exec(b.id);if(mm&&+mm[1]>n)n=+mm[1];});
     bid='board-c'+(n+1);
@@ -134,7 +138,7 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     if(!pg)return null;
     bimLprShown(B).forEach(function(n){
       var v;
-      if(n.t==='map'){v=bimLmFrameToVp({id:n.id,src:n.src,label:n.nm||'',x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fit:false});v.pan=[n.px||0,n.py||0];v.scaleMode='ratio';v.bare=!!n.nt;vps.push(v);}
+      if(n.t==='map'){v=bimLmFrameToVp({id:n.id,src:n.src,label:n.nm||'',x:n.x,y:n.y,w:n.w,h:n.h,den:n.den,fit:false});v.pan=[n.px||0,n.py||0];v.scaleMode='ratio';v.bare=!!n.nt;v.vh=bimVlOf(n);vps.push(v);}
       else if(n.t==='sched')vps.push({id:n.id,kind:'schedule',refId:n.src,label:n.ttl||'',x:n.x,y:n.y,w:n.w,h:n.h,scaleMode:'fit',scaleDenom:100});
       else if(n.t==='tblock')tb=n;
     });
@@ -150,21 +154,24 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     return h;
   }
   /* its shapes and text as SVG, millimetres, as the board draws them */
-  function bimLoShapesSvg(B){
-    var s='';
-    bimLprShown(B).forEach(function(n){
-      var st=' fill="'+(n.fill&&n.fill!=='none'?n.fill:'none')+'"'+(n.fop!=null&&n.fop<1?' fill-opacity="'+n.fop+'"':'')+
-        ' stroke="'+(n.stroke&&n.stroke!=='none'?n.stroke:'none')+'" stroke-width="'+bimLmN(n.sw||0)+'"';
-      if(n.t==='border')s+=bimLprBorder(n);   /* __acad3dV390 */
-      else if(n.t==='tblock')s+=bimLprTitle(n,B);
-      else if(n.t==='rect')s+='<rect x="'+bimLmN(n.x)+'" y="'+bimLmN(n.y)+'" width="'+bimLmN(n.w)+'" height="'+bimLmN(n.h)+'" rx="'+bimLmN(n.r||0)+'"'+st+'/>';
-      else if(n.t==='ellipse')s+='<ellipse cx="'+bimLmN(n.x+n.w/2)+'" cy="'+bimLmN(n.y+n.h/2)+'" rx="'+bimLmN(n.w/2)+'" ry="'+bimLmN(n.h/2)+'"'+st+'/>';
-      else if(n.t==='line')s+='<line x1="'+bimLmN(n.x)+'" y1="'+bimLmN(n.y)+'" x2="'+bimLmN(n.x+n.w)+'" y2="'+bimLmN(n.y+n.h)+'"'+st+'/>'+bimLoHeads(n);
-      else if(n.t==='pline')s+=bimLdrPlineSvg(n,0,0,false);   /* __acad3dV390 */
-      else if(n.t==='dim')s+=bimLdrDimSvg(n,bimEscXml(bimLdrDimText(n)),0,0,false);
-      else if(n.t==='text')s+=bimTsPrint(n,B);   /* __acad3dV418: the lines the screen has; a wrapped text was one long line */
-    });
-    return s;
+  function bimLoShapesSvg(B){return bimLprShown(B).map(function(n){return bimLoShapeSvg(n,B,false);}).join('');}
+  /* one object, millimetres; screen: a picture by its address in this page, for a title block on the sheet (V419) */
+  function bimLoShapeSvg(n,B,screen){
+    var st=' fill="'+(n.fill&&n.fill!=='none'?n.fill:'none')+'"'+(n.fop!=null&&n.fop<1?' fill-opacity="'+n.fop+'"':'')+
+      ' stroke="'+(n.stroke&&n.stroke!=='none'?n.stroke:'none')+'" stroke-width="'+bimLmN(n.sw||0)+'"',u;
+    if(n.t==='border')return bimLprBorder(n);   /* __acad3dV390 */
+    if(n.t==='tblock')return n.d&&bimTbById(n.d)?bimTbSvg(n,B,screen):bimLprTitle(n,B);
+    if(n.t==='rect')return '<rect x="'+bimLmN(n.x)+'" y="'+bimLmN(n.y)+'" width="'+bimLmN(n.w)+'" height="'+bimLmN(n.h)+'" rx="'+bimLmN(n.r||0)+'"'+st+'/>';
+    if(n.t==='ellipse')return '<ellipse cx="'+bimLmN(n.x+n.w/2)+'" cy="'+bimLmN(n.y+n.h/2)+'" rx="'+bimLmN(n.w/2)+'" ry="'+bimLmN(n.h/2)+'"'+st+'/>';
+    if(n.t==='line')return '<line x1="'+bimLmN(n.x)+'" y1="'+bimLmN(n.y)+'" x2="'+bimLmN(n.x+n.w)+'" y2="'+bimLmN(n.y+n.h)+'"'+st+'/>'+bimLoHeads(n);
+    if(n.t==='pline')return bimLdrPlineSvg(n,0,0,false);   /* __acad3dV390 */
+    if(n.t==='dim')return bimLdrDimSvg(n,bimEscXml(bimLdrDimText(n)),0,0,false);
+    if(n.t==='text')return bimTsPrint(n,B);   /* __acad3dV418: the lines the screen has; a wrapped text was one long line */
+    if(n.t==='image'){   /* __acad3dV419: in a title block */
+      u=n.src?bimBimgUrl(n.src):null;if(u&&!screen)u=A3D_BIMG.data[n.src];
+      return u?'<image href="'+u+'" x="'+bimLmN(n.x)+'" y="'+bimLmN(n.y)+'" width="'+bimLmN(n.w)+'" height="'+bimLmN(n.h)+'" preserveAspectRatio="xMidYMid '+(n.fit==='fit'?'meet':'slice')+'"/>':'';
+    }
+    return '';
   }
   /* the vector page of a drawing layout, or null (with why) when it holds a kind the vector page does not draw */
   function bimLoLayoutSvg(B,mode){
@@ -190,4 +197,4 @@ import { bimPresPanelRefresh, refreshBrowser } from './presentation-panel.js';
     a3dToast('Printing '+bimLyLabel(B.num||'',B.name||'')+' as one vector page -- Save as PDF in the print dialog makes a PDF');
     return true;
   }
-export { bimLoDrawKinds, bimLoGo, bimLoLayoutSvg, bimLoOpenSheet, bimLoPrint, bimLoWorkIn };
+export { bimLoDrawKinds, bimLoGo, bimLoLayoutSvg, bimLoOpenSheet, bimLoPrint, bimLoShapeSvg, bimLoWorkIn };

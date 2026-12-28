@@ -2,7 +2,7 @@ import { A3D } from '../core/state.js';
 import { camVecs } from '../core/mesh-primitives.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
 import { bimPresentGraphics } from '../layers/plot-by-layers.js';
-import { A3D_PLOT } from '../layers/layer-rules.js';
+import { A3D_PLOT, bimViewHides } from '../layers/layer-rules.js';
 import { bimResSwatch } from '../layers/analysis-data-rows.js';
 import { bimResGone } from '../analysis/results-layers.js';
 import { bimClbE } from '../site-analysis/climate-board.js';
@@ -19,6 +19,7 @@ import { bimRptLegend } from './report-model.js';
 import { bimBdsAttr, bimBdsComp, bimBdsPos, bimBdsPx } from './board-design.js';
 import { bimLprVpTitle } from './layout-print.js';
 import { bimVd3d } from './views-panel.js';
+import { bimVlIn, bimVlOf } from './view-layers-run.js';
 
   /* ================= __acad3dV174d: map frames on a board, and their surround =================
      docs/research/research-presentation-boards.md, 4.6, 5.5 (D15 to D18). A map frame is a board object that shows a
@@ -72,7 +73,7 @@ import { bimVd3d } from './views-panel.js';
     var src=bimBmapSrc(n),k=bimBmapPxOf(n),key,cv,u,tiles,ck=(bid||'')+'|'+n.id+(A3D_PLOT.on?'|p':'');   /* __acad3dV418: the screen's and the plot's kept apart, or each throws the other's out */
     tiles=bimBmapTiles();   /* ids repeat across boards: the board's id too */
     if(src.error)return {error:src.error};
-    key=bimModelRev()+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+k+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
+    key=bimModelRev()+'|'+n.src+'|'+n.w+'|'+n.h+'|'+n.den+'|'+n.px+'|'+n.py+'|'+bimVlOf(n).join(',')+'|'+k+'|'+tiles+'|'+(A3D_PLOT.on?'p':'s')+'|'+(bimPresentGraphics()?1:0);
     if(A3D_BMAP.img[ck]&&A3D_BMAP.img[ck].key===key)return {url:A3D_BMAP.img[ck].url};
     if(A3D_BMAP.busy)return {error:'A frame inside a frame is not drawn'};
     A3D_BMAP.busy=true;A3D.mapFrame=true;
@@ -88,7 +89,7 @@ import { bimVd3d } from './views-panel.js';
   function bimBmapCreditText(){
     var st=bimMapSettings(),out=[],d=[];
     if(st.style!=='off'&&bimMapCredit(st))out.push(bimMapCredit(st));
-    bimDataList().forEach(function(L){if(L.visible&&L.credit&&d.indexOf(L.credit)<0)d.push(L.credit);});
+    bimDataList().forEach(function(L){if(L.visible&&!bimViewHides(L.id)&&L.credit&&d.indexOf(L.credit)<0)d.push(L.credit);});
     if(d.length)out.push('Data: '+d.join('; '));
     return out.join(' | ');
   }
@@ -112,13 +113,13 @@ import { bimVd3d } from './views-panel.js';
     var out=[],credits=[];
     bimDataList().forEach(function(L){
       var ds,rows;
-      if(!L.visible)return;
+      if(!L.visible||bimViewHides(L.id))return;
       if(L.by){try{ds=bimDataLensScale(L);rows=ds?bimLensRows(ds.scale,ds.none):[];}catch(e){rows=[];}}
       if(rows&&rows.length){out.push({h:L.name});var Lg=bimRptLegend(rows,12);Lg.rows.forEach(function(r){out.push({c:r.col,t:r.name});});if(Lg.more)out.push({m:'and '+Lg.more+' more'});}   /* __acad3dV178: never cut off silently */
       else out.push({c:/^#[0-9a-fA-F]{6}$/.test(L.color||'')?L.color:'#7f9db8',t:L.name});
       if(L.credit&&credits.indexOf(L.credit)<0)credits.push(L.credit);
     });
-    (A3D.resultLayers||[]).forEach(function(R){if(R.visible!==false&&!bimResGone(R))out.push({c:bimResSwatch(R),t:R.name});});
+    (A3D.resultLayers||[]).forEach(function(R){if(R.visible!==false&&!bimViewHides(R.id)&&!bimResGone(R))out.push({c:bimResSwatch(R),t:R.name});});
     return {rows:out,credits:credits};
   }
   /* the scale bar's numbers: frame width mm, scale denominator, 'm' or 'ft' -> {seg, label, segs, barMm} */
@@ -149,7 +150,12 @@ import { bimVd3d } from './views-panel.js';
     return n.fr?null:first;
   }
   /* ---- drawn ---- */
+  /* __acad3dV420: with the view's own layers, and its legend with its view's */
   function bimBmapHtml(n,ox,oy,ctx){
+    var F=n.t==='map'?n:n.t==='legend'?bimBmapFrameOf(n,ctx.allObjs||[]):null;
+    return F?bimVlIn(F,function(){return bimBmapDraw(n,ox,oy,ctx);}):bimBmapDraw(n,ox,oy,ctx);
+  }
+  function bimBmapDraw(n,ox,oy,ctx){
     var b=bimBobBox(n),pos=bimBdsPos(b,ox,oy)+bimBdsComp(n,ctx),attr,F,r,h,a,bar,W,s,i,x,cr;
     attr=function(cls){return bimBdsAttr(n,cls,ctx);};
     if(n.t==='map'){

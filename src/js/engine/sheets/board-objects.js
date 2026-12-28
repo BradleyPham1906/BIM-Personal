@@ -6,6 +6,8 @@ import { bimTsKeep } from './type-set.js';
 import { bimBalLayout } from './board-arrange.js';
 import { bimLvBindValid, bimLvOvValid } from './live-text.js';
 import { bimLdrPtsValid } from './layout-draw.js';
+import { bimTbKeepOn } from './title-block.js';
+import { bimVlKeepOn } from './view-layers.js';
 
   /* ================= __acad3dV174a: a board's objects, on the one layer table =================
      docs/research/research-presentation-boards.md, 11a (R1 to R4, the owner, 2026-11-08: "everything should be one
@@ -124,6 +126,7 @@ import { bimLdrPtsValid } from './layout-draw.js';
       r.st=n.st==='us'?'us':'iso';
       if(typeof n.num==='string')r.num=n.num.replace(/\s+/g,' ').trim().slice(0,40);   /* its identification number */
       if(typeof n.dt==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(n.dt))r.dt=n.dt;   /* its date of issue, kept */
+      bimTbKeepOn(n,r);   /* __acad3dV419: its design, and its sheet's own fields */
     }
     if(n.t==='border')r.sw=bimBobNum(n.sw,0.1,5,0.7);
     /* __acad3dV174d: a map frame's view, scale and pan; the surround's frame, and their own settings */
@@ -132,6 +135,7 @@ import { bimLdrPtsValid } from './layout-draw.js';
       r.den=bimBobNum(n.den,1,1e8,500);r.px=bimBobNum(n.px,-1e7,1e7,0);r.py=bimBobNum(n.py,-1e7,1e7,0);
       if(n.nt===true)r.nt=true;   /* __acad3dV390: no title under it */
       if(typeof n.af==='string'&&/^[\d.eE+|-]{1,60}$/.test(n.af))r.af=n.af;   /* __acad3dV394: the fit it was placed with */
+      bimVlKeepOn(n,r);   /* __acad3dV420: the layers it hides */
       if(n.lk===true)r.lk=true;   /* __acad3dV390: its view locked */
     }
     if(n.t==='legend'||n.t==='north'||n.t==='sbar'){if(typeof n.fr==='string'&&/^e\d{1,6}$/.test(n.fr))r.fr=n.fr;}

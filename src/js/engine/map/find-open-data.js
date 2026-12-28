@@ -5,7 +5,7 @@ import { bimLegsFromRing, bimTrueNorthDeg } from '../survey/survey-arithmetic.js
 import { bimClosureText, bimNewProperty, bimPropertyGeometry } from '../site/property.js';
 import { bimPointInPoly, bimPolyArea } from '../bim/rooms.js';
 import { BIM_SCHEME_COLS } from '../bim/room-colour-fill.js';
-import { A3D_PLOT } from '../layers/layer-rules.js';
+import { A3D_PLOT, bimViewHides } from '../layers/layer-rules.js';
 import { bimLayersPanelRefresh } from '../layers/analysis-data-rows.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimGeoParts, bimGeoPositions } from '../properties/map-address-site-data.js';
@@ -331,7 +331,7 @@ import { cvH } from '../ui/canvas-size.js';
       if(close)ctx.closePath();
     }
     for(i=0;i<L.length;i++){
-      if(!L[i].visible)continue;
+      if(!L[i].visible||bimViewHides(L[i].id))continue;   /* __acad3dV420 */
       c=bimDataModel(L[i]);
       if(!c)continue;
       y=y0+bimCakeLift('data',L[i].id);   /* __acad3dV173d: its tier in the layer cake */

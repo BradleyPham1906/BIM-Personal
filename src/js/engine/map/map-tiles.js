@@ -3,7 +3,7 @@ import { a3dToast } from '../core/app-util.js';
 import { pushUndo } from '../drawing/plan-mode-sketch.js';
 import { bimSunNum, bimSunSettings } from '../site/sun-position.js';
 import { bimTrueNorthDeg } from '../survey/survey-arithmetic.js';
-import { A3D_PLOT } from '../layers/layer-rules.js';
+import { A3D_PLOT, bimViewHides } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { refreshProps } from '../site-analysis/panel.js';
 import { bimAwBg, bimAwLook } from '../site-analysis/analysis-workspace.js';
@@ -41,7 +41,7 @@ import { cvScale } from '../ui/canvas-size.js';
   var BIM_WGS84_A=6378137,BIM_WGS84_E2=0.00669437999014,BIM_D2R=Math.PI/180;
   function bimMapSettings(){
     var m=(A3D.site&&A3D.site.map)||{};
-    return {style:bimDlMap(BIM_MAP_STYLES[m.style]?m.style:'off'),   /* __acad3dV386: a picture to draw a lot over */
+    return {style:bimViewHides('basemap')?'off':bimDlMap(BIM_MAP_STYLES[m.style]?m.style:'off'),   /* __acad3dV386: a picture to draw a lot over */
       opacity:(typeof m.opacity==='number'&&m.opacity>=0.1&&m.opacity<=1)?m.opacity:1,
       url:typeof m.url==='string'?m.url:'',credit:typeof m.credit==='string'?m.credit:''};
   }

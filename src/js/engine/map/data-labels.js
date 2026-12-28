@@ -1,6 +1,7 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimPolyArea } from '../bim/rooms.js';
+import { bimViewHides } from '../layers/layer-rules.js';
 import { bimDgDrawText } from '../site-analysis/model-layers.js';
 import { toScreen } from '../io/import-entry.js';
 import { bimDataMask } from './data-filter-ui.js';
@@ -120,7 +121,7 @@ import { bimDataModel } from './find-open-data.js';
     var L=bimDataList(),Q=[],placed=[],i,j,c,an,F,mask,t,p,b,wd,n=0,x0,free;
     A3D.lastDataLabels=0;
     for(i=L.length-1;i>=0;i--){
-      if(!L[i].visible||!L[i].label)continue;
+      if(!L[i].visible||!L[i].label||bimViewHides(L[i].id))continue;
       c=bimDataModel(L[i]);
       if(!c)continue;
       an=bimDataAnchors(L[i],c);F=bimDataFeats(L[i].id);mask=bimDataMask(L[i]);

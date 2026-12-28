@@ -19,7 +19,7 @@ import {
   BIM_PAT_SVG_SEQ, bimEscXml, bimExportOffset, bimPatternRegistry, setBIM_PAT_SVG_SEQ
 } from '../io/export-mappings.js';
 import { bimLookPlotAttrs, bimLookPlotGraphics, bimWithPlotPass } from '../layers/plot-by-layers.js';
-import { bimLayerShown } from '../layers/layer-rules.js';
+import { bimLayerShown, bimWithViewLayers } from '../layers/layer-rules.js';
 import { bimEsc } from '../layers/layer-manager.js';
 import { bimUnLenOr } from '../properties/units-project.js';
 import { bimLsMid } from '../site-tools/lot-split.js';
@@ -498,12 +498,8 @@ import { closeDlg } from '../ui/touch-input.js';
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     function submit(){
-      A3D.titleBlock={
-        project:d.querySelector('[data-a3dp="project"]').value,
-        client:d.querySelector('[data-a3dp="client"]').value,
-        drawnBy:d.querySelector('[data-a3dp="drawnBy"]').value,
-        checkedBy:d.querySelector('[data-a3dp="checkedBy"]').value
-      };
+      if(!A3D.titleBlock)A3D.titleBlock={};
+      ['project','client','drawnBy','checkedBy'].forEach(function(k){A3D.titleBlock[k]=d.querySelector('[data-a3dp="'+k+'"]').value;});   /* __acad3dV419: the fields made for the title blocks stay */
       closeDlg();
       bimSheetViewRefresh();saveSoon();
     }
@@ -805,6 +801,7 @@ import { closeDlg } from '../ui/touch-input.js';
       var clipId='a3dvpclip'+i;
       defs.push('<clipPath id="'+clipId+'"><rect x="'+xMM.toFixed(3)+'" y="'+yMM.toFixed(3)+'" width="'+wMM.toFixed(3)+'" height="'+hMM.toFixed(3)+'"/></clipPath>');
       var errMsg=null,inner='';
+      bimWithViewLayers(vp.vh,function(){   /* __acad3dV420: the view's own layers */
       if(vp.kind==='schedule'){
         inner=bimBuildScheduleImageEmbed(vp,xMM,yMM,wMM,hMM);
       }else{
@@ -823,6 +820,7 @@ import { closeDlg } from '../ui/touch-input.js';
           inner=sheet.own?bimLprPicture(src,vp):bimRasterImageEmbed(src,vp,xMM,yMM,wMM,hMM);   /* __acad3dV390 */
         }
       }
+      });
       if(errMsg){
         console.warn('[BIM] Sheet viewport '+vp.id+' could not be resolved: '+errMsg);
         inner='<rect x="'+xMM.toFixed(3)+'" y="'+yMM.toFixed(3)+'" width="'+wMM.toFixed(3)+'" height="'+hMM.toFixed(3)+'" fill="#f4f4f4"/>'+

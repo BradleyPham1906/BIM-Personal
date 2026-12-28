@@ -1,7 +1,9 @@
 import { A3D } from '../core/state.js';
 import { a3dToast } from '../core/app-util.js';
 import { bimLayerById, bimLayerZero } from '../layers/layer-rules.js';
+import { bimEsc } from '../layers/layer-manager.js';
 import { bimStd } from '../standards/registry.js';
+import { bimLibEntries } from '../assets/family-library.js';
 import { bimPresIndex } from './boards.js';
 import { bimBrdRec } from './board-figures.js';
 import { bimBrdDlgClose, bimBrdDlgOpen } from './board-edit.js';
@@ -16,6 +18,8 @@ import { bimBdsToday } from './board-design.js';
 import {
   A3D_BDE, bimBdeCommit, bimBdeFigBox, bimBdeMoveFig, bimBdePickable, bimBdeSel, bimBdeWork
 } from './board-design-edit.js';
+import { bimTbStarts } from './title-block.js';
+import { bimTbById, bimTbFollow, bimTbHas, bimTbMake, bimTbOnto } from './title-block-run.js';
 
   /* ================= __acad3dV174b, __acad3dV174c: a board's arranging tools and its page =================
      Align, distribute and tidy the selection (board-arrange.js); a layer's stack on this board; the board's page from
@@ -64,12 +68,14 @@ import {
     var B=bimBrdRec(),cur,o,tb='none',d,st;
     if(!B){a3dToast('Only a board in the set can have a page');return false;}
     cur=B.page?B.page.key:'iso-A3';o=B.page?B.page.o:'l';
-    (B.objs||[]).forEach(function(n){if(n.t==='tblock')tb=n.st;});
+    (B.objs||[]).forEach(function(n){if(n.t==='tblock')tb=n.d&&bimTbById(n.d)?'d:'+n.d:n.st;});
     d=bimBrdDlgOpen('<div class="a3d-clb-dlghd"><h2 class="a3d-clb-h2">The board\'s page</h2><p class="a3d-clb-dek">A size from the standards (ISO 216, ASME Y14.1, the Architectural sizes). The board becomes that page: on screen, in Present and on paper, one page at its own size.</p></div>'+
       '<div data-pggal="1">'+bimPgGalleryHtml(cur,o)+'</div>'+
       '<form class="a3d-clb-dlgf" data-bdpgform="1"><label>Title block<select name="tb">'+
         '<option value="none"'+(tb==='none'?' selected':'')+'>None</option><option value="iso"'+(tb==='iso'?' selected':'')+'>ISO 5457 frame and ISO 7200 title block, at the bottom right</option>'+
-        '<option value="us"'+(tb==='us'?' selected':'')+'>A frame and a title strip at the right (US practice)</option></select></label>'+
+        '<option value="us"'+(tb==='us'?' selected':'')+'>A frame and a title strip at the right (US practice)</option>'+
+        bimTbStarts().slice(2).map(function(s){return ['s:'+s[0],s[1]];}).concat(bimTbHas().d.map(function(q){return ['d:'+q.id,q.nm+', in this project'];}),bimLibEntries('tblock').map(function(q){return ['l:'+q.id,q.name+', in your library'];}))
+          .map(function(q){return '<option value="'+bimEsc(q[0])+'"'+(tb===q[0]?' selected':'')+'>'+bimEsc(q[1])+'</option>';}).join('')+'</select></label>'+
       '<div class="a3d-clb-dlgb">'+(B.page?'<button type="button" class="a3d-clb-btn" data-bdpg="none">No page</button>':'')+'<button type="button" class="a3d-clb-btn" data-brddlg="cancel">Cancel</button><button type="submit" class="a3d-clb-btn pri">Apply</button></div></form>','The board\'s page',true);
     st=bimPgGalleryWire(d,cur,o,null);
     d.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest?ev.target.closest('[data-bdpg]'):null;if(b){bimBrdDlgClose();bimBdePageSet(null,null,'none');}});
@@ -93,14 +99,23 @@ import {
   }
   /* a page (key null: none) and a title block ('none', 'iso', 'us'), the frame and block put on the current layer */
   function bimBdePageSet(key,o,tb){
-    var W=bimBdeWork(),d,ly=bimLayerById(A3D.activeLayer)||bimLayerZero(),ml,m,sw,id,msg;
+    var W=bimBdeWork(),d,ly=bimLayerById(A3D.activeLayer)||bimLayerZero(),ml,m,sw,id,msg,had=W&&W.objs.filter(function(n){return n.t==='tblock';})[0],ds;
     if(!W)return false;
     W.objs=W.objs.filter(function(n){return n.t!=='tblock'&&n.t!=='border';});
     if(!key){W.page=null;W.pageOff=true;return bimBdeCommit(W,'No page: the board flows, and prints in A3 strips that may cut a figure in two',[]);}
     W.page={key:key,o:o==='p'?'p':'l'};
     d=bimPgDims(key,W.page.o);
     msg=bimPgLabel(key,W.page.o);
-    if(tb==='iso'){
+    if(/^[dsl]:/.test(tb)){   /* __acad3dV419: a design, in the frame, with what was filled in */
+      ds=tb.charAt(0)==='d'?bimTbById(tb.slice(2)):bimTbMake(tb.charAt(0),tb.slice(2));
+      if(!ds)return false;
+      ml=bimStd('drawing.iso5457','margin_left');m=bimStd('drawing.iso5457','margin');
+      W.objs.push({id:bimBobNewId(W.objs),t:'border',layer:ly.id,x:ml,y:m,w:d.w-ml-m,h:d.h-2*m,sw:bimStd('drawing.iso5457','frame')});
+      id=bimTbOnto(W.objs,d,ds,'iso',ly.id);
+      if(had)['num','dt','f'].forEach(function(k){if(had[k]!==undefined)id[k]=had[k];});
+      if(!id.dt)id.dt=bimBdsToday();
+      bimTbFollow(id,W.B);
+    }else if(tb==='iso'){
       ml=bimStd('drawing.iso5457','margin_left');m=bimStd('drawing.iso5457','margin');sw=bimStd('drawing.iso5457','frame');
       id=bimBobNewId(W.objs);W.objs.push({id:id,t:'border',layer:ly.id,x:ml,y:m,w:d.w-ml-m,h:d.h-2*m,sw:sw});
       var tw=Math.min(bimStd('drawing.iso7200','width'),d.w-ml-m);

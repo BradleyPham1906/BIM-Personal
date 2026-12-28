@@ -1,0 +1,17 @@
+/* V420: Layers in this view, in Properties (js/engine/sheets/view-layers-run.js) */
+.a3d-vl{max-height:300px;overflow:auto;margin:2px 0 6px}
+.a3d-vlr{display:flex;align-items:center;gap:8px;min-height:26px;font-size:var(--t-small)}
+.a3d-vlr .nm,.a3d-vlc .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#a3d-right #a3d-propsbody .a3d-vlr .a3d-lyi{width:26px;flex:0 0 26px;padding:0;border:0;background:none;color:var(--n-ink)}
+#a3d-right #a3d-propsbody .a3d-vlr .a3d-lyi.on{color:var(--n-dim)}
+.a3d-vlr.dim .nm{color:var(--n-dim)}
+.a3d-vlr.dim .a3d-lydot{opacity:.4}
+.a3d-vlsp{flex:0 0 26px}
+.a3d-vloff{order:3;margin-left:auto;font-size:var(--t-note);color:var(--n-dim);white-space:nowrap}
+.a3d-vlcopy{margin:6px 0;padding:6px 8px;border:1px solid var(--n-line);border-radius:var(--r-field)}
+.a3d-vlh{padding:4px 0 2px;font-size:var(--t-note);color:var(--n-dim)}
+.a3d-vlc{display:flex;align-items:center;gap:8px;min-height:28px;font-size:var(--t-small);cursor:pointer}
+@media(pointer:coarse){.a3d-vlsp{flex-basis:40px}.a3d-vlr,.a3d-vlc{min-height:40px}#a3d-right #a3d-propsbody .a3d-vlr .a3d-lyi{width:40px;height:40px;flex-basis:40px}}
+.a3d-ldr .a3d-ldr-pr{display:none;position:absolute;right:var(--s-3);bottom:var(--s-3);min-height:var(--h-touch)}
+body.a3d-tier-phone .a3d-ldr .a3d-ldr-pr{display:block}
+@media print{.a3d-ldr .a3d-ldr-pr{display:none!important}}

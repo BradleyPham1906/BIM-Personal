@@ -24,6 +24,8 @@ import { bimLdrOverlay } from './layout-point.js';
 import {
   bimVd3d, bimVdAt, bimVdFree, bimVdGroups, bimVdRefit, bimVdSay, bimVdSig, bimVdSize
 } from './views-panel.js';
+import { bimTbeEnd } from './title-block-edit.js';
+import { bimTbDrop, bimTbListPress } from './title-block-list.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
 /* views-panel-run.js -- V394 (docs/work-orders/v394/SPEC.md): a view dragged from the list in Presentation onto the sheet, or placed by a press;
@@ -105,6 +107,8 @@ function bimVdName(src){
 /* at: [x, y] mm on the paper, or null for the first free place */
 function bimVdPlace(src,at){
   var pg,s,W,n,F,b,name=bimVdName(src),made,box;
+  if(src.indexOf('tb:')===0)return bimTbDrop(src.slice(3));   /* __acad3dV419 */
+  bimTbeEnd();
   if(!name){a3dToast('That view is no longer in the project');return null;}
   if(!bimVdSheet())return null;
   pg=bimLdrPage();s=bimVdSize(pg);W=bimBdeWork();box=bimBdeFigBox(W);
@@ -122,7 +126,7 @@ function bimVdPlace(src,at){
 function bimVdGhost(ev){
   var D=A3D_VD.drag,g=D.g,S=bimLdrOn()?bimLdrStage():null,r=S&&S.getBoundingClientRect(),pg,s,b,q,p,on;
   D.at=null;D.ok=false;
-  if(S&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){
+  if(D.src.indexOf('tb:')!==0&&S&&ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom){
     pg=bimLdrPage();p=bimLdrMm(ev);s=bimVdSize(pg);q=1/bimLdrPx();
     on=p[0]>=0&&p[1]>=0&&p[0]<=pg.w&&p[1]<=pg.h;
     b=on?bimVdAt(pg,p,s):{x:p[0]-s.w/2,y:p[1]-s.h/2,w:s.w,h:s.h};
@@ -134,10 +138,10 @@ function bimVdGhost(ev){
   }
   p=document.getElementById('a3d-shell');p=p&&p.getBoundingClientRect();
   on=!p||ev.clientX>p.right;
-  D.ok=on&&!S;
+  D.ok=on&&(!S||D.src.indexOf('tb:')===0);
   g.className='a3d-vdghost chip';g.style.width=g.style.height='';
   g.style.left=ev.clientX+12+'px';g.style.top=ev.clientY+12+'px';
-  g.firstChild.textContent=D.name+(D.ok?': let go for a new sheet':'');
+  g.firstChild.textContent=D.name+(D.ok?S?': let go to use it here':': let go for a new sheet':'');
 }
 function bimVdEnd(){
   var D=A3D_VD.drag;
@@ -177,7 +181,7 @@ function bimVdDown(ev){
   var b=ev.target.closest?ev.target.closest('[data-vdsrc]'):null;
   if(!b||ev.button>0||A3D_VD.drag)return;
   A3D_VD.skip=false;   /* a new press is its own */
-  A3D_VD.drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,src:b.getAttribute('data-vdsrc'),name:b.firstChild.textContent,g:null};
+  A3D_VD.drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,src:b.getAttribute('data-vdsrc'),name:b.getAttribute('data-vdnm')||b.firstChild.textContent,g:null};
   window.addEventListener('pointermove',bimVdMove,true);window.addEventListener('pointerup',bimVdUp,true);
   window.addEventListener('pointercancel',bimVdEnd,true);
 }
@@ -189,6 +193,7 @@ function bimVdWire(panel){
     if(!b||b.disabled)return;
     if(b.hasAttribute('data-vdsrc')){
       if(A3D_VD.skip)return;
+      if(b.getAttribute('data-vdsrc').indexOf('tb:')===0){b=[b.getAttribute('data-vdsrc').slice(3),b.getBoundingClientRect()];bimTbListPress(b[0],b[1].left,b[1].bottom+4);return;}   /* __acad3dV419 */
       if(bimShellOverlay())bimShellDrawer(false);
       bimVdPlace(b.getAttribute('data-vdsrc'),null);
     }else if(b.getAttribute('data-vd')==='update')bimVdUpdate();
@@ -196,4 +201,4 @@ function bimVdWire(panel){
   });
 }
 window.__a3dVd={place:function(src,at){return bimVdPlace(src,at||null);},update:function(){return bimVdUpdate();}};
-export { bimVdHtml, bimVdStop, bimVdSync, bimVdUpdate, bimVdWire };
+export { bimVdHtml, bimVdSheet, bimVdStop, bimVdSync, bimVdUpdate, bimVdWire };
