@@ -18191,3 +18191,11 @@ Spec `docs/work-orders/v374`; research `docs/research/research-work-by-role.md`;
 - `.a3d-clb svg text` in `boards.css` beats an attribute, so a line's look is written in its `style`.
 - Sheets were slow, on main too: a view on a sheet and a page's picture in the list were kept by `A3D_REV`, which moves on every save, so a word written on a sheet drew every view again (16 pictures, 0.9 s of a stopped page, 48 boxes in the model). A change to the paper alone is saved with `savePaper()`, and views are kept by `bimModelRev()`. Anything that changes the model must go on calling `saveSoon()`, or its views stay old.
 - The flicker: a page's picture was rewritten in an emptied frame, and the sheet's views were put in anew at each redraw. `bimPresThumbSwap` puts the new one in once it can be shown; `bimClbDraw` keeps a picture that is the same. `tests/e2e/bim_phase418_sheet_speed_check.mjs` counts both.
+
+## Phase 419 (V419) - Title blocks, filled in and edited on the sheet (2026-12-28)
+
+- `docs/work-orders/v419/`. A title block is a design kept once in the set (`A3D.pres.tb`: `d` designs, `f` fields made here, `def` what a new sheet gets). A sheet's `tblock` names its design by `d` and keeps its own values in `f`; the project's are in `A3D.titleBlock.x`. One without `d` is drawn as it always was, until Edit title block is pressed.
+- A field in a design is a text with `{{tb.x1}}`; a person sees and types `[Status]` (`bimTbWords`, `bimTbTokens`). `board-objects.js` and `bimPresValid` keep what they know: anything new in the record goes in `bimTbKeepOn` or `bimTbKeepAll`, or it is lost on opening.
+- While a design is edited, `bimBrdRec()` gives a record made from it (`bimTbeRec`, with `tbed`), so every tool of the sheet works on it, and `bimBdeCommit` writes it back (`bimTbePut`). A tool that writes to the board some other way would write into that copy: ask `bimTbeOn()` first.
+- A field in Properties lost what was typed: other `change` listeners on the panel draw it again first, with the old value. Listen in the capture phase and stop the event, as `bimTsWire` does.
+- Not read: Revit's `.rfa`. A title block from a DWG, DXF, PDF or picture is V420.

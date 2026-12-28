@@ -21,6 +21,8 @@ import { bimTsPropsHtml } from './type-panel.js';
 import { bimLdrDimText } from './layout-draw-run.js';
 import { bimLvAct, bimLvOverride, bimLvPropsHtml, bimLvSetDp, bimLvSetText } from './live-edit.js';
 import { bimVd3d, bimVdSig } from './views-panel.js';
+import { bimTbWords } from './title-block.js';
+import { bimTbAll, bimTbPropsHtml } from './title-block-run.js';
 
   /* ================= __acad3dV174a: a board's objects in the Layers tab and the Properties panel =================
      No panel of their own (the owner, 2026-11-08): a board's objects are listed in the Layers tab under the layer
@@ -73,6 +75,7 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
     same=function(k){return S.every(function(x){var q=bimBobFind(W.objs,x).n;return q[k]===n[k];});};
     h='<div class="a3d-ptypehd"><div class="a3d-ptypetx"><div class="a3d-ptypename">'+bimEsc(S.length>1?S.length+(W.B.drawing?' objects':' board objects'):bimBdeName(n,W))+'</div>'+
       '<div class="a3d-ptypesub">'+bimEsc(S.length>1?(W.B.drawing?'On the sheet':'On the board'):W.B.drawing&&K?K[1]+' on the sheet':'Board '+(K?K[1].toLowerCase():n.t))+'</div></div></div>';
+    if(S.length===1&&n.t==='tblock')h+=bimTbPropsHtml(n,W);   /* __acad3dV419: its fields first */
     ly=bimLayerById(lyId);
     lt=ly&&isFinite(ly.transparency)?Math.min(90,+ly.transparency):0;lb=bimBobBlend(bimLayerBlend(ly));
     trs=same('tr')&&typeof n.tr==='number'?n.tr:'';
@@ -81,8 +84,8 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
     g+=bimPropRow('Transparency','<input type="number" data-bdf="tr" min="0" max="90" step="5" value="'+trs+'" placeholder="ByLayer ('+lt+')" title="Empty: ByLayer">');
     g+=bimPropRow('Blend','<select data-bdf="bm">'+bimBdeOpt('','ByLayer ('+(lb?lb[1]:'Normal')+')',bms)+bimBobBlends().map(function(x){return bimBdeOpt(x[0],x[1],bms);}).join('')+'</select>');
     if(!bimBdsPres())g+='<div class="a3d-pnote">Transparency and blend modes show in the Presentation appearance (Pres in the status bar) and in Present.</div>';
-    h+=bimPropGroup('Graphics',g);
-    if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(n.s)+'</textarea>'));   /* __acad3dV418 */
+    if(!W.B.tbed)h+=bimPropGroup('Graphics',g);   /* __acad3dV419: a title block is on one layer */
+    if(S.every(function(x){return bimBobFind(W.objs,x).n.t==='text';}))h+=bimTsPropsHtml(n,S,n.bind&&n.bind.k==='num'?'':bimPropRow('Text','<textarea data-bdf="s" rows="3" maxlength="4000">'+bimEsc(W.B.tbed?bimTbWords(n.s,bimTbAll()):n.s)+'</textarea>'));   /* __acad3dV418 */
     if(S.length===1){
       g='';
       if(n.t==='fig'){
@@ -95,16 +98,13 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
       h+=bimPropGroup('Dimensions',g);
       g='';
       if(n.t!=='fig')g+=bimPropRow('Name','<input type="text" data-bdf="nm" maxlength="80" value="'+bimEsc(n.nm||'')+'" placeholder="'+bimEsc(bimBdeName(n,W))+'">');
-      if(K&&K[2])g+=bimPropRow('Mask','<select data-bdf="mask">'+bimBdeOpt('','Not a mask',n.mask||'')+bimBobMaskTypes().map(function(m){return bimBdeOpt(m[0],m[1],n.mask||'');}).join('')+'</select>')+
+      if(K&&K[2]&&!W.B.tbed)g+=bimPropRow('Mask','<select data-bdf="mask">'+bimBdeOpt('','Not a mask',n.mask||'')+bimBobMaskTypes().map(function(m){return bimBdeOpt(m[0],m[1],n.mask||'');}).join('')+'</select>')+
         (n.mask?'<div class="a3d-pnote">It clips the objects of its layer drawn above it, up to the layer\'s next mask.</div>':'');
       if(n.fill!==undefined)g+=bimBdeCol('Fill','fill',n.fill,true)+bimBdeNum('Fill opacity (%)','fop',n.fop*100,5,0,100);
       if(n.stroke!==undefined)g+=bimBdeCol('Stroke','stroke',n.stroke,true)+bimBdeNum('Stroke (mm)','sw',n.sw,0.05,0,50);
       if(n.r!==undefined)g+=bimBdeNum('Corner (mm)','r',n.r,0.5,0);
       if(n.t==='border')g+=bimBdeNum('Line (mm)','sw',n.sw,0.05,0.1,5);   /* __acad3dV174c */
       g+=bimBdeMapProps(n,W);   /* __acad3dV174d */
-      if(n.t==='tblock')g+=bimPropRow('Number','<input type="text" data-bdf="num" maxlength="40" value="'+bimEsc(n.num||'')+'">')+
-        bimPropRow('Date of issue','<input type="date" data-bdf="dt" value="'+bimEsc(n.dt||'')+'">')+bimPropRow('Style','<select data-bdf="st">'+bimBdeOpt('iso','ISO 7200, at the bottom right',n.st)+bimBdeOpt('us','A title strip (US practice)',n.st)+'</select>')+
-        '<div class="a3d-pnote">Its other fields come from the project (Project, Client, Drawn by, Checked by) and the board (its name, its place in the set).</div>';
       if(n.t==='poly')g+=bimBdeNum('Sides','n',n.n,1,3,60);
       if(n.t==='star')g+=bimBdeNum('Points','n',n.n,1,3,60)+bimBdeNum('Inner (%)','ri',n.ri*100,1,5,95);
       if(n.t==='pline')g+=bimBdeChk('Closed','cl',n.cl);   /* __acad3dV390 */
@@ -123,7 +123,7 @@ import { bimVd3d, bimVdSig } from './views-panel.js';
       (S.length>=2?'<div class="a3d-bdeacts" role="group" aria-label="Distribute">'+(S.length>=3?bimBdeBtn('dist-x','Distribute across','Equal gaps between the outermost two')+bimBdeBtn('dist-y','Distribute down','Equal gaps between the outermost two'):'')+
         bimBdeBtn('tidy-x','Tidy across','The most common gap between all')+bimBdeBtn('tidy-y','Tidy down','The most common gap between all')+'</div>':'')+
       '<div class="a3d-pnote">'+(S.length===1?'One object aligns to the page.':'The selection aligns to its own bounds.')+' Dragging, an edge catches others\' edges, centres and equal gaps (Snap, F3).</div>');
-    h+=bimBdeLayHtml(W,S,lyId);
+    if(!W.B.tbed)h+=bimBdeLayHtml(W,S,lyId);
     h+=bimPropGroup('Draw order','<div class="a3d-bdeacts">'+bimBdeBtn('front','To front','Ctrl+Shift+]: within its layer')+bimBdeBtn('forward','Forward','Ctrl+]')+
       bimBdeBtn('backward','Backward','Ctrl+[')+bimBdeBtn('back','To back','Ctrl+Shift+[')+bimBdeBtn('dup','Duplicate','Ctrl+D')+bimBdeBtn('del','Delete','Delete',true)+'</div>'+
       '<div class="a3d-pnote">The layers set what is drawn over what: a layer higher in the Layers list is drawn over those below.</div>');

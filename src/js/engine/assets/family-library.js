@@ -161,7 +161,7 @@ import { refreshFamilyPanel } from './blocks.js';
   var A3D_TEMPLATE_PREFIX='acad3dTemplateV1:';
   function bimAssetKind(e){
     var k=e&&e.kind;
-    return (k==='block'||k==='template')?k:'model';
+    return (k==='block'||k==='template'||k==='tblock')?k:'model';   /* __acad3dV419: and title blocks (sheets/title-block-list.js) */
   }
   /* the user's entries of one kind, in the library's own order */
   function bimLibEntries(kind){

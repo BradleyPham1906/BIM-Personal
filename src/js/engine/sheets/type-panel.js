@@ -20,6 +20,7 @@ import { bimBdsFigBoxer } from './board-design.js';
 import { bimBdeCommit, bimBdeSel, bimBdeSelect, bimBdeWork } from './board-design-edit.js';
 import { bimBdePageDlg } from './board-design-tools.js';
 import { A3D_LDR } from './layout-view.js';
+import { bimTbePropsHtml } from './title-block-edit.js';
 import { bimPresPanelRefresh } from './presentation-panel.js';
 
 /* type-panel.js -- V418 (docs/work-orders/v418/SPEC.md): a text's settings in Properties, and the Styles tab beside it. A control says what it
@@ -80,6 +81,7 @@ function bimTsPropsHtml(n,S,wordsRow){
 /* nothing selected on a sheet: the page */
 function bimTsPageHtml(){
   var B=bimBrdRec(),pg=bimPgBoardPage(B);
+  if(B.tbed)return bimTbePropsHtml();   /* __acad3dV419 */
   return '<div class="a3d-ptypehd"><div class="a3d-ptypetx"><div class="a3d-ptypename">'+bimEsc((B.num?B.num+' ':'')+(B.name||'Untitled'))+'</div><div class="a3d-ptypesub">The page</div></div></div>'+
     bimPropGroup('Page',bimPropText('Size',pg.label,true)+'<div class="a3d-pnote">'+bimTsAct('page','Page size and title block\u2026')+'</div>')+
     '<div class="a3d-pnote">Click something on the page to change it.</div>';

@@ -53,6 +53,22 @@ of tools above it. It works as a layout in AutoCAD does.
 - Snap catches the ends and middles of what is on the paper; Ortho keeps lines straight (F3, F8).
 - Print, Print set and Present show the sheet as it is on screen.
 
+## Title blocks
+
+- **Fill one in on the sheet:** double-click a field, type, press Enter. Tab goes to the next. The line under the box says whether it
+  is for **every sheet**, as the client is, or for **this sheet**, as the number is. The same fields are in Properties, with the title
+  block selected. What the app counts, such as 2 of 12, is not typed.
+- **Change its design:** select it and press **Edit title block** in Properties. It opens where it stands, large, with the rest of the
+  sheet pale. Use the line, shape, text and **Picture** tools, for a logo say; move, delete and restyle what is there. **Done**, or Esc,
+  goes back, and every sheet with that title block has the change. **Only this sheet** makes a copy for the one you are on.
+- **Add field** puts one in: from the project, from the sheet, or a new one of your own, for every sheet or for each sheet. In a text,
+  a field is written by its name in brackets: `Status: [Status]`. Rename or delete yours in Properties while you edit.
+- **Choose another:** **Title blocks**, in the Presentation panel, has the ones in this project, the ones in your library and five to
+  start from. Drag one onto the sheet, or press it to give it to this sheet or to all of them. What was filled in stays. New sheets get
+  the one last given to all. They are also in **Page size and title block**.
+- **Save to the library** keeps one for your other projects, on this computer. Its own fields come with it, without what was typed.
+- Title blocks on older sheets look as they did until you edit them. A Revit title block family (`.rfa`) cannot be opened.
+
 ## Type and styles
 
 The panel at the right has two tabs beside a sheet: **Properties** and **Styles**.

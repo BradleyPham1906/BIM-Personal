@@ -22,6 +22,8 @@ import { bimTsHtml } from './type-draw.js';
 import { bimBmapHtml } from './board-map.js';
 import { bimLdrDimSvg, bimLdrPlineSvg } from './layout-draw.js';
 import { bimLdrDimText } from './layout-draw-run.js';
+import { bimTbById, bimTbHtml } from './title-block-run.js';
+import { bimTbeUnder } from './title-block-edit.js';
 
   /* ================= __acad3dV174a: a board's objects, drawn =================
      docs/research/research-presentation-boards.md, 5.1 (D1: HTML and SVG, as the boards are) and 11a (R1 to R4).
@@ -93,7 +95,7 @@ import { bimLdrDimText } from './layout-draw-run.js';
   function bimBdsNode(n,ox,oy,ctx){
     var t=n.t,b,S,h,u,pd,Wp,Hp,Lv;
     if(t==='fig')return bimBdsFig(n,ox,oy,ctx);
-    if(t==='tblock')return bimBdsTblock(n,ox,oy,ctx);   /* __acad3dV174c */
+    if(t==='tblock')return n.d&&bimTbById(n.d)?bimTbHtml(n,ox,oy,ctx):bimBdsTblock(n,ox,oy,ctx);   /* __acad3dV419 */   /* __acad3dV174c */
     if(t==='map'||t==='legend'||t==='north'||t==='sbar')return bimBmapHtml(n,ox,oy,ctx);   /* __acad3dV174d */
     if(t==='sched'||t==='kpi'||t==='rchart')return bimLbdHtml(n,ox,oy,ctx);   /* __acad3dV175b */
     if(t==='border')return '<div'+bimBdsAttr(n,'a3d-clb-dbdr',ctx)+' style="'+bimBdsPos(bimBobBox(n),ox,oy)+'border:'+bimBdsPx(n.sw)+'px solid #0b0b0b;'+bimBdsComp(n,ctx)+'"></div>';
@@ -118,7 +120,7 @@ import { bimLdrDimText } from './layout-draw-run.js';
         Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;
         if(!Lv||!Lv.hint){
           S=bimTsHtml(n,Lv?Lv.s:n.s,!!ctx.edit&&!A3D_PLOT.on);
-          return '<div'+bimBdsAttr(n,'a3d-clb-dtxt ts'+(Lv?' lv':''),ctx)+' style="'+bimBdsPos({x:b.x,y:b.y,w:S[1],h:S[2]},ox,oy)+bimBdsComp(n,ctx)+'">'+S[0]+(Lv&&ctx.edit&&!A3D_PLOT.on?bimLiveMarks(Lv):'')+'</div>';
+          return '<div'+bimBdsAttr(n,'a3d-clb-dtxt ts'+(Lv?' lv':''),ctx)+' style="'+bimBdsPos({x:b.x,y:b.y,w:S[1],h:S[2]},ox,oy)+bimBdsComp(n,ctx)+'">'+S[0]+(Lv&&ctx.edit&&!A3D_PLOT.on&&!(ctx.B&&ctx.B.tbed)?bimLiveMarks(Lv):'')+'</div>';
         }
       }
       h='left:'+bimBdsPx(b.x-ox)+'px;top:'+bimBdsPx(b.y-oy)+'px;';
@@ -126,7 +128,7 @@ import { bimLdrDimText } from './layout-draw-run.js';
       if(n.fit==='fixed')h+='height:'+bimBdsPx(b.h)+'px;overflow:hidden;';
       h+='font-size:'+bimBrdPx((n.fs||14)*0.352778*bimBobPxMm())+'px;font-weight:'+(n.fw||400)+';text-align:'+(n.al||'left')+';color:'+(n.col||'#0b0b0b')+';';
       Lv=n.bind?bimLiveShow(n,ctx.B||null,!!ctx.edit&&!A3D_PLOT.on):null;   /* __acad3dV175a: a live text's words, from the project now */
-      return '<div'+bimBdsAttr(n,'a3d-clb-dtxt'+(n.fit==='auto-w'?' aw':'')+(Lv?' lv':''),ctx)+' style="'+h+(Lv&&Lv.hint?'font-size:'+bimBrdPx(Math.min(n.fs||14,9)*0.352778*bimBobPxMm())+'px;font-weight:400;font-style:italic;':'')+bimBdsComp(n,ctx)+'">'+bimClbE(Lv?Lv.s:n.s)+(Lv&&ctx.edit&&!A3D_PLOT.on?bimLiveMarks(Lv):'')+'</div>';
+      return '<div'+bimBdsAttr(n,'a3d-clb-dtxt'+(n.fit==='auto-w'?' aw':'')+(Lv?' lv':''),ctx)+' style="'+h+(Lv&&Lv.hint?'font-size:'+bimBrdPx(Math.min(n.fs||14,9)*0.352778*bimBobPxMm())+'px;font-weight:400;font-style:italic;':'')+bimBdsComp(n,ctx)+'">'+bimClbE(Lv?Lv.s:n.s)+(Lv&&ctx.edit&&!A3D_PLOT.on&&!(ctx.B&&ctx.B.tbed)?bimLiveMarks(Lv):'')+'</div>';
     }
     if(t==='image'){
       u=n.src?bimBimgUrl(n.src):null;
@@ -232,7 +234,7 @@ import { bimLdrDimText } from './layout-draw-run.js';
     h='<section class="a3d-clb-arr a3d-clb-dsn'+(ctx.edit?' edit':'')+(pg?' pg':'')+'" aria-label="'+(pg?bimClbE('The board\'s page, '+pg.label):'The board')+'" style="height:'+bimBdsPx(H+(ctx.edit&&!pg?60:0))+'px'+
       (pg?';width:'+bimBdsPx(pg.w)+'px" data-w="'+bimBdsPx(pg.w):'')+'">';
     if(ctx.edit)h+='<div class="a3d-clb-arrgrid'+(A3D_SNAP.grid?' on':'')+'" aria-hidden="true" style="height:100%"></div>';
-    h+='<div class="a3d-clb-dcv">'+body+'</div>';
+    h+='<div class="a3d-clb-dcv">'+(B.tbed?bimTbeUnder():'')+body+'</div>';   /* __acad3dV419 */
     if(ctx.edit)h+='<div class="a3d-clb-dsel" aria-hidden="true"></div>';
     return h+'</section>';
   }

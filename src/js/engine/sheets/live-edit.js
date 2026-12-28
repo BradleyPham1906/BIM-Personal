@@ -14,6 +14,8 @@ import { bimLiveKey, bimLiveKeys, bimLiveShow } from './live-sources.js';
 import { bimLbdRun } from './live-board-draw.js';
 import { A3D_BDE, bimBdeAdd, bimBdeCommit, bimBdeSel, bimBdeSet, bimBdeWork } from './board-design-edit.js';
 import { bimBdeBtn, bimBdeOpt } from './board-design-props.js';
+import { bimTbTokens } from './title-block.js';
+import { bimTbAct, bimTbAll } from './title-block-run.js';
 
   /* ================= __acad3dV175a: live text on a board, in Edit =================
      docs/research/research-presentation-live.md, 4.3 to 4.6; docs/work-orders/v175/SPEC.md. The board's Draw menu
@@ -43,6 +45,7 @@ import { bimBdeBtn, bimBdeOpt } from './board-design-props.js';
   function bimLvSetText(s){
     var T=bimLvTarget(false);
     if(!T||(T.n.bind&&T.n.bind.k==='num'))return false;
+    if(T.W.B.tbed)s=bimTbTokens(s,bimTbAll());   /* __acad3dV419 */
     var P=bimLvTextPatch(T.n,String(s).slice(0,4000)),E=bimTsEdit(T.n,P.s===undefined?T.n.s:P.s);   /* __acad3dV418: its styles stay on what they were on */
     P.pp=E.pp;P.rr=E.rr;
     bimBdeSet(T.n.id,P);
@@ -147,6 +150,7 @@ import { bimBdeBtn, bimBdeOpt } from './board-design-props.js';
   function bimLvPropsHtml(n,W){
     var b=n.bind,R,E,g='',src,acts='';
     if(n.t!=='text')return '';
+    if(W.B.tbed)return bimPropGroup('Fields','<div class="a3d-pnote">'+bimTbAct('field','Add field\u2026','At the end of this text')+'</div><div class="a3d-pnote">A field is written by its name, [Client].</div>');   /* __acad3dV419 */
     if(!b)return bimPropGroup('Live','<div class="a3d-bdeacts">'+bimBdeBtn('lv-field','Insert field…','A value of the project, kept up to date')+'</div>'+
       '<div class="a3d-pnote">A field shows a value of the project and follows it: the project\'s name, the site area, the gross floor area. It is written {{key}} in the text.</div>');
     R=bimLiveShow(n,W.B,false);

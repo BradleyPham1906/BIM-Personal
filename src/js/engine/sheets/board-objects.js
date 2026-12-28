@@ -6,6 +6,7 @@ import { bimTsKeep } from './type-set.js';
 import { bimBalLayout } from './board-arrange.js';
 import { bimLvBindValid, bimLvOvValid } from './live-text.js';
 import { bimLdrPtsValid } from './layout-draw.js';
+import { bimTbKeepOn } from './title-block.js';
 
   /* ================= __acad3dV174a: a board's objects, on the one layer table =================
      docs/research/research-presentation-boards.md, 11a (R1 to R4, the owner, 2026-11-08: "everything should be one
@@ -124,6 +125,7 @@ import { bimLdrPtsValid } from './layout-draw.js';
       r.st=n.st==='us'?'us':'iso';
       if(typeof n.num==='string')r.num=n.num.replace(/\s+/g,' ').trim().slice(0,40);   /* its identification number */
       if(typeof n.dt==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(n.dt))r.dt=n.dt;   /* its date of issue, kept */
+      bimTbKeepOn(n,r);   /* __acad3dV419: its design, and its sheet's own fields */
     }
     if(n.t==='border')r.sw=bimBobNum(n.sw,0.1,5,0.7);
     /* __acad3dV174d: a map frame's view, scale and pan; the surround's frame, and their own settings */

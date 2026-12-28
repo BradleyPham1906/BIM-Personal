@@ -27,6 +27,7 @@ import {
   BIM_ENT, bimAssetThumb, bimEntLib, bimEntPlace, bimImportFamilyFile, openSaveAsFamilyDlg
 } from './scale-assets.js';
 import { bimInsertBlock, bimPlaceFamilyInstance, openSaveBlockDlg, refreshFamilyPanel } from './blocks.js';
+import { bimTbDrop } from '../sheets/title-block-list.js';
 import { refreshTree } from '../sheets/presentation-panel.js';
 import { groundPoint } from '../bim/csg-booleans.js';
 
@@ -123,6 +124,13 @@ import { groundPoint } from '../bim/csg-booleans.js';
     }
     if(!q&&!tpls.length)body='<div class="a3d-asempty">No templates yet: click Template to keep this project as a start for new ones.</div>';
     h+=grp('templates','Templates',tpls.length+' item(s)',body,true);
+    var tbl=bimLibEntries('tblock');body='';   /* __acad3dV419 */
+    for(i=0;i<tbl.length;i++){
+      if(!bimAssetMatch(q,[tbl[i].name||'','title block','sheet']))continue;
+      body+=tile('tblock:'+tbl[i].id,tbl[i],'for the open sheet',true,'');
+    }
+    if(!q&&!tbl.length)body='<div class="a3d-asempty">No title blocks yet: Presentation has the ones to start from, and Save to the library.</div>';
+    h+=grp('tblocks','Title blocks',tbl.length+' item(s)',body,true);
     // Annotation -- placed, so none needs a selection
     body='';
     for(i=0;i<BIM_NOTE_KINDS.length;i++){
@@ -211,6 +219,7 @@ import { groundPoint } from '../bim/csg-booleans.js';
       if(!blk){a3dToast('That block is no longer in the library');return false;}
       return !!bimInsertBlock(blk,at||bimViewCentrePlan());
     }
+    if(kind==='tblock')return !!bimTbDrop('l:'+key);   /* __acad3dV419 */
     if(kind==='template'){
       var tpl=bimFamilyLibraryGet(key);
       if(!tpl){a3dToast('That template is no longer in the library');return false;}

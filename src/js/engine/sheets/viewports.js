@@ -498,12 +498,8 @@ import { closeDlg } from '../ui/touch-input.js';
       '<div class="a3d-dlgft"><button data-a3dlg="cancel">Cancel</button><button data-a3dlg="ok">OK</button></div>';
     el.root.appendChild(d);el.dlg=d;
     function submit(){
-      A3D.titleBlock={
-        project:d.querySelector('[data-a3dp="project"]').value,
-        client:d.querySelector('[data-a3dp="client"]').value,
-        drawnBy:d.querySelector('[data-a3dp="drawnBy"]').value,
-        checkedBy:d.querySelector('[data-a3dp="checkedBy"]').value
-      };
+      if(!A3D.titleBlock)A3D.titleBlock={};
+      ['project','client','drawnBy','checkedBy'].forEach(function(k){A3D.titleBlock[k]=d.querySelector('[data-a3dp="'+k+'"]').value;});   /* __acad3dV419: the fields made for the title blocks stay */
       closeDlg();
       bimSheetViewRefresh();saveSoon();
     }

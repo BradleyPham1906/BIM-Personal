@@ -14,6 +14,7 @@ import { bimDbFig, bimDbFigs, bimDbWhy } from './design-boards.js';
 import { bimRptTokens } from './report-build.js';
 import { bimBdsHtml } from './board-design.js';
 import { bimLdrHtml } from './layout-view.js';
+import { bimTbeRec } from './title-block-edit.js';
 
   /* ================= __acad3dV172b: a board's figures, arranged =================
      docs/research/research-ladybug-weather-comfort.md, 13. Every figure the boards draw has a name of its own
@@ -245,7 +246,7 @@ import { bimLdrHtml } from './layout-view.js';
   function bimBoardKeyLabel(key){var b=bimBoardById(key);return b&&b.kind==='custom'?bimBoardLabel(b):bimBoardName(key);}
   /* the record of the board being drawn: its own, in the set, or null */
   function bimBrdRec(){
-    if(A3D_CLB.kind==='custom')return bimBoardById(A3D_CLB.cid);
+    if(A3D_CLB.kind==='custom')return bimTbeRec(bimBoardById(A3D_CLB.cid));   /* __acad3dV419: or its title block's design, while that is edited */
     return bimBoardById('board-'+A3D_CLB.kind);
   }
   /* the main board, editable: what Edit draws and drags (a board without a list, as it is laid out now) */

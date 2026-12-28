@@ -23,6 +23,7 @@ import { BIM_LDR_TOOLS, bimLdrFit, bimLdrIn, bimLdrScale, bimLdrZoom } from './l
 import { bimLdrTool } from './layout-draw-run.js';
 import { bimLdrOverlay } from './layout-point.js';
 import { bimVd3d } from './views-panel.js';
+import { A3D_TBE, bimTbeBar, bimTbeCheck, bimTbeOn } from './title-block-edit.js';
 
 /* layout-view.js -- a sheet on the screen (docs/work-orders/v390/SPEC.md): the paper on a plain ground, its row of tools, zoom and pan of the
    paper, and the view inside a viewport moved and scaled. The tools themselves are layout-draw-run.js.
@@ -41,15 +42,16 @@ var BIM_LDR_ICONS={select:'M5 3l13 8-6 1.5L9 19z',line:'M4 20L20 4M3 19h3v3H3zM1
   arrow:'M5 19L18 6M18 13V6h-7',text:'M5 6V4h14v2M12 4v16M9 20h6',tframe:'M4 4h16v16H4zM8 9V8h8v1M12 8v8M10.5 16h3',dim:'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3',map:'M3 5h18v14H3zM7 15l3-5 3 4 2-2 2 3z'};
 function bimLdrIcon(k){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BIM_LDR_ICONS[k]+'"/></svg>';}
 function bimLdrBar(B){
-  var h='<div class="a3d-clb-bar a3d-ldr-bar"><input type="text" class="a3d-clb-name" data-brdname="1" maxlength="80" value="'+bimClbE(B.name||'')+'" aria-label="The sheet\'s name" title="The sheet\'s name">'+
-    '<span class="a3d-ldr-num">'+bimClbE(B.num||'')+'</span><div class="a3d-ldr-tools" role="toolbar" aria-label="Draw on the sheet">';
+  var E=B.tbed?bimTbeBar():null,h='<div class="a3d-clb-bar a3d-ldr-bar">'+(E?E[0]:'<input type="text" class="a3d-clb-name" data-brdname="1" maxlength="80" value="'+bimClbE(B.name||'')+'" aria-label="The sheet\'s name" title="The sheet\'s name">'+
+    '<span class="a3d-ldr-num">'+bimClbE(B.num||'')+'</span>')+'<div class="a3d-ldr-tools" role="toolbar" aria-label="Draw on the sheet">';
   BIM_LDR_TOOLS.forEach(function(t){
+    if(E&&(t[0]==='dim'||t[0]==='map'))return;   /* __acad3dV419: not in a title block */
     h+='<button type="button" data-ldr="t:'+t[0]+'" aria-pressed="'+(A3D_LDR.tool===t[0])+'" title="'+t[1]+(t[2].length?' ('+t[2][0]+', then Enter)':'')+'">'+bimLdrIcon(t[0])+'<span>'+t[1]+'</span></button>';
   });
-  return h+'<button type="button" class="tx" data-brd="draw" aria-haspopup="menu" title="Schedules, north arrow, scale bar, legend, pictures, page and exports">More</button></div>'+
+  return h+(E?E[1]:'<button type="button" class="tx" data-brd="draw" aria-haspopup="menu" title="Schedules, north arrow, scale bar, legend, pictures, page and exports">More</button>')+'</div>'+
     '<div class="a3d-ldr-zoom"><button type="button" class="tx" data-ldr="fit" title="The whole sheet in view">Fit</button><button type="button" data-ldr="out" aria-label="Zoom out">\u2212</button>'+
     '<span id="a3d-ldr-pc"></span><button type="button" data-ldr="in" aria-label="Zoom in">+</button></div>'+
-    '<button type="button" class="a3d-clb-btn" data-clb="print">Print</button><button type="button" class="a3d-clb-btn" data-clb="close" aria-label="Close the sheet">Close</button></div>';
+    (E?E[2]:'<button type="button" class="a3d-clb-btn" data-clb="print">Print</button><button type="button" class="a3d-clb-btn" data-clb="close" aria-label="Close the sheet">Close</button>')+'</div>';
 }
 function bimLdrHtml(B){
   var ctx={edit:true,narrow:false,caps:{},no:0,B:B};
@@ -64,19 +66,21 @@ function bimLdrAfter(b){
   }
   if(A3D_LDR.id!==A3D_CLB.cid){bimLdrReset();A3D_LDR.id=A3D_CLB.cid;A3D_LDR.fit=true;A3D_BMAP.f=1;}
   A3D_LDR.cache=null;A3D_LDR.drag=null;
+  if(bimTbeCheck()){bimClbOpen();bimBdeSelect([]);return;}   /* __acad3dV419 */
   S=b.querySelector('.a3d-ldr-stage');d=bimLdrPaper();
   if(!S||!d)return;
   o=document.createElementNS('http://www.w3.org/2000/svg','svg');o.setAttribute('class','a3d-ldr-ov');o.setAttribute('aria-hidden','true');
   d.appendChild(o);
   d.setAttribute('aria-label','The sheet: pick a tool to draw, or click something to change it');
   bimLdrPlace();bimLdrFoot();bimLdrOverlay();
-  o=[A3D_LDR.id,bimLdrPage().label,bimBrdRec().num,bimBrdRec().name].join('|');   /* __acad3dV418: the panel says which page this is */
+  o=[A3D_LDR.id,bimLdrPage().label,bimBrdRec().num,bimBrdRec().name,bimTbeOn()].join('|');   /* __acad3dV418: the panel says which page this is */
   if(o!==A3D_TS.page){A3D_TS.page=o;if(!A3D_BDE.sel.length)refreshProps();}
 }
 function bimLdrReset(){
   var P=A3D_LDR;
   P.tool='select';P.last=null;P.pts=[];P.at=null;P.snap=null;P.typed='';P.word='';P.say='';P.down=P.drag=P.grip=P.box=P.pan=P.vp=P.pend=P.cache=P.edit=null;P.touch={};P.space=false;
   clearTimeout(P.timer);
+  A3D_TBE.id=null;A3D_TBE.rec=null;   /* __acad3dV419 */
 }
 /* the model's level, coordinates and navigation step aside at the foot, as on a plain sheet */
 function bimLdrFoot(){
@@ -108,6 +112,14 @@ function bimLdrZoomAt(f,cx,cy){
   r=S.getBoundingClientRect();cx=cx===undefined?r.width/2:cx-r.left;cy=cy===undefined?r.height/2:cy-r.top;
   z=bimLdrZoom(P.z,f,bimLdrFit(r.width,r.height,pg.w,pg.h,k,26));
   P.x=cx-(cx-P.x)*z/P.z;P.y=cy-(cy-P.y)*z/P.z;P.z=z;P.fit=false;
+  bimLdrPlace();bimLdrOverlay();
+}
+/* __acad3dV419: a part of the paper, large in the stage */
+function bimLdrLook(b){
+  var P=A3D_LDR,S=bimLdrStage(),k=bimLdrK();
+  if(!S||S.clientWidth<40)return;
+  P.z=Math.max(0.1,Math.min(6,S.clientWidth*0.86/(b.w*k),S.clientHeight*0.8/(b.h*k)));P.fit=false;
+  P.x=S.clientWidth/2-(b.x+b.w/2)*k*P.z;P.y=S.clientHeight/2-(b.y+b.h/2)*k*P.z;
   bimLdrPlace();bimLdrOverlay();
 }
 function bimLdrFitNow(){A3D_LDR.fit=true;bimLdrPlace();bimLdrOverlay();}
@@ -160,7 +172,7 @@ function bimLdrWheel(ev){
   var F,V,p,den;
   if(!bimLdrOn()||!ev.target.closest('.a3d-ldr-stage'))return;
   ev.preventDefault();
-  if(ev.target.closest('textarea')||!ev.deltaY)return;
+  if(ev.target.closest('textarea,.a3d-tb-fill')||!ev.deltaY)return;
   F=A3D_LDR.vp?bimLdrFrame(A3D_LDR.vp):null;p=bimLdrMm(ev);
   if(F&&!F.lk&&bimLdrIn(F,p)&&!ev.ctrlKey){
     if(A3D_LDR.wheelAt&&ev.timeStamp-A3D_LDR.wheelAt<90)return;   /* a touch pad's flood of small steps is one step of scale at a time */
@@ -217,6 +229,6 @@ function bimLdrClick(ev){
 }
 export {
   A3D_LDR, bimLdrAfter, bimLdrClick, bimLdrEnter, bimLdrFrame, bimLdrHtml, bimLdrK, bimLdrKeepView,
-  bimLdrLeave, bimLdrMm, bimLdrMore, bimLdrOn, bimLdrPage, bimLdrPaper, bimLdrPlace, bimLdrPx, bimLdrResize,
-  bimLdrStage, bimLdrViewNow, bimLdrViewShow, bimLdrWheel, bimLdrZoomAt
+  bimLdrLeave, bimLdrLook, bimLdrMm, bimLdrMore, bimLdrOn, bimLdrPage, bimLdrPaper, bimLdrPlace, bimLdrPx,
+  bimLdrResize, bimLdrStage, bimLdrViewNow, bimLdrViewShow, bimLdrWheel, bimLdrZoomAt
 };

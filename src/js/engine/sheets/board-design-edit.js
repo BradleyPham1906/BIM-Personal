@@ -32,6 +32,9 @@ import { bimLdrDown, bimLdrLost, bimLdrMove, bimLdrOverlay, bimLdrUp } from './l
 import { bimLvFieldMenu, bimLvNumberMenu } from './live-edit.js';
 import { bimVdSig } from './views-panel.js';
 import { bimVdSync } from './views-panel-run.js';
+import { bimTbBack, bimTbFree } from './title-block.js';
+import { bimTbBox } from './title-block-run.js';
+import { bimTbeAt, bimTbePut } from './title-block-edit.js';
 
   /* ================= __acad3dV174a: drawing on a board, in Edit =================
      docs/research/research-presentation-boards.md, 11a. The board's Draw menu puts a rectangle, an ellipse, a line, an
@@ -63,6 +66,7 @@ import { bimVdSync } from './views-panel-run.js';
     F=bimBrdFigsValid(W.figs);
     if(!F){console.warn('[BIM] A board\'s new figures were not a list; nothing changed');return false;}
     T=bimBobValid(W.objs,F);Ly=bimBobLayValid(W.lay);
+    if(W.B.tbed)return bimTbePut(T||[],msg,sel);   /* __acad3dV419: a title block's design, not the sheet's own objects */
     pushUndo();
     W.B.figs=F;W.B.objs=T||[];
     if(Ly)W.B.lay=Ly;else delete W.B.lay;
@@ -164,8 +168,12 @@ import { bimVdSync } from './views-panel-run.js';
     }
     else return null;
     if(extra)for(f in extra)if(extra.hasOwnProperty(f))n[f]=extra[f];
+    if(W.B.tbed){   /* __acad3dV419: inside the title block, and no larger than it */
+      var Eb=bimTbeAt().n,sz=n.t==='line'?1:Math.min(1,Eb.w*0.6/n.w,Eb.h*0.6/n.h),at;
+      n.w*=sz;n.h*=sz;at=bimTbFree(bimTbBack(W.objs,bimTbBox(Eb)),Eb.w,Eb.h,n.w,n.h||1);n.x=Eb.x+at[0];n.y=Eb.y+at[1];if(n.t==='image')n.fit='fit';
+    }
     W.objs.push(n);
-    if(!bimBdeCommit(W,(bimBobKind(n.t)||['',kind])[1]+' drawn on layer '+(bimBobLayer(n)?bimBobLayer(n).name:'')+': drag it into place',[id]))return null;
+    if(!bimBdeCommit(W,W.B.tbed?(bimBobKind(n.t)||['',kind])[1]+' added: drag it into place':(bimBobKind(n.t)||['',kind])[1]+' drawn on layer '+(bimBobLayer(n)?bimBobLayer(n).name:'')+': drag it into place',[id]))return null;
     return id;
   }
   /* an image picked from the device: a new one, or (swap) the image of an image object */

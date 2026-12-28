@@ -1,3 +1,4 @@
+import { a3dToast } from '../core/app-util.js';
 import { bimDispLen, bimUnitLabel } from '../properties/palette.js';
 import { bimClbE } from '../site-analysis/climate-board.js';
 import { bimBobBox, bimBobFind } from './board-objects.js';
@@ -16,6 +17,8 @@ import {
   bimLdrCam, bimLdrCatchable, bimLdrDimText, bimLdrFinish, bimLdrImp, bimLdrPaperLen, bimLdrPoint, bimLdrTake,
   bimLdrTool, bimLdrWrite
 } from './layout-draw-run.js';
+import { bimTbFillAt } from './title-block-run.js';
+import { bimTbListen } from './title-block-edit.js';
 
 /* layout-point.js -- the pointer and the fingers on a sheet, and what is drawn over it: the preview, the point caught, the grips, the box
    (docs/work-orders/v390/SPEC.md). board-design-edit.js asks these first; false gives the press to it, which selects and moves as on a board. */
@@ -125,7 +128,7 @@ function bimLdrLost(){var P=A3D_LDR;P.pan=P.drag=P.grip=P.box=P.down=P.pinch=nul
 /* a double click: into a viewport, or out of it; a text's words */
 function bimLdrDbl(ev){
   var P=A3D_LDR,t=ev.target,e,W,f,p,F;
-  if(!bimLdrOn()||!t.closest('.a3d-ldr-stage')||t.closest('textarea'))return;
+  if(!bimLdrOn()||!t.closest('.a3d-ldr-stage')||t.closest('textarea,.a3d-tb-fill'))return;
   if(P.tool==='line'||P.tool==='pline'){bimLdrFinish();return;}
   if(P.tool!=='select')return;
   p=bimLdrMm(ev);
@@ -133,9 +136,11 @@ function bimLdrDbl(ev){
   e=bimLdrObjAt(ev);W=bimBdeWork();f=e&&bimBobFind(W.objs,e);
   if(!f)return;
   if(f.n.t==='map')bimLdrEnter(f.n.id);
-  else if(f.n.t==='text'&&!f.n.bind&&bimBdePickable(W,f.n.id))bimLdrWrite([f.n.x,f.n.y],f.n.id);
+  else if(f.n.t==='text'&&(!f.n.bind||W.B.tbed)&&bimBdePickable(W,f.n.id))bimLdrWrite([f.n.x,f.n.y],f.n.id);
+  else if(f.n.t==='tblock'&&bimBdePickable(W,f.n.id)&&!bimTbFillAt(f.n.id,p))a3dToast('No field there to fill in. Edit title block, in Properties, changes the rest');   /* __acad3dV419 */
 }
 function bimLdrWire(b){
+  bimTbListen(b);   /* __acad3dV419 */
   b.addEventListener('click',bimLdrClick);
   b.addEventListener('dblclick',bimLdrDbl);
   b.addEventListener('wheel',bimLdrWheel,{passive:false});
